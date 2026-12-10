@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.aether.mob.RideableAnimal;
 import com.jaymoskitchen.pw.client.stamina.DodgeClient;
 import com.jaymoskitchen.pw.core.MountClimb;

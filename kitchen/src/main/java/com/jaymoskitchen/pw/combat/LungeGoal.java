@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.KMth;
 import java.util.EnumSet;
 import com.jaymoskitchen.pw.core.Dismember;
 import com.jaymoskitchen.pw.power.darktide.DarktideStatus;
@@ -115,7 +116,7 @@ public final class LungeGoal extends Goal {
 			this.done = true;
 			return;
 		}
-		double speed = Mth.clamp(along.length() * SPEED_PER_BLOCK, MIN_SPEED, MAX_SPEED);
+		double speed = KMth.clamp(along.length() * SPEED_PER_BLOCK, MIN_SPEED, MAX_SPEED);
 		along = along.normalize();
 		this.mob.setPose(Pose.STANDING);
 		this.mob.setDeltaMovement(along.x * speed, LIFT, along.z * speed);

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -101,7 +102,7 @@ public final class IncomingBlowsClient {
 			return 0;
 		}
 		PlayerInfo info = minecraft.getConnection().getPlayerInfo(player.getUUID());
-		return info == null ? 0 : Mth.clamp(info.getLatency() / 50, 0, MAX_PING_TICKS);
+		return info == null ? 0 : KMth.clamp(info.getLatency() / 50, 0, MAX_PING_TICKS);
 	}
 
 	/** A player's swing at you: the star at their weapon hand and the bell, as a monster's wind-up shows everyone. */
@@ -153,7 +154,8 @@ public final class IncomingBlowsClient {
 		graphics.fill(x + half, y - half, x + half + 1, y + half + 1, argb);
 	}
 
-	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	private static void draw(GuiGraphicsExtractor graphics) {
+		DeltaTracker delta = net.minecraft.client.Minecraft.getInstance().getDeltaTracker();
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
 		if (CUES.isEmpty() || player == null || minecraft.level == null) {
@@ -173,7 +175,7 @@ public final class IncomingBlowsClient {
 			// 0: straight ahead (drawn above the crosshair), clockwise round to behind (below)
 			float bearing = (float) Math.toDegrees(Mth.atan2(to.z, to.x)) - 90.0F - yaw;
 			float elapsed = now - cue.start() + partial;
-			float share = Mth.clamp(elapsed / cue.ticks(), 0.0F, 1.0F);
+			float share = KMth.clamp(elapsed / cue.ticks(), 0.0F, 1.0F);
 			float radius = Mth.lerp(share, START_RADIUS, END_RADIUS);
 			Guard.Shown shown = player.getAttached(Guard.SHOWN);
 			int keen = shown != null ? shown.keen() : 0;

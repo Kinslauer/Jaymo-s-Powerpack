@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -95,11 +96,11 @@ public final class SpearCouch {
 
 	/** A charge's brace: eased in over its first few ticks. */
 	public static float charge(float ticksUsing) {
-		return CHARGE_PUSH * Ease.inOutSine(Mth.clamp(ticksUsing / 5.0F, 0.0F, 1.0F));
+		return CHARGE_PUSH * Ease.inOutSine(KMth.clamp(ticksUsing / 5.0F, 0.0F, 1.0F));
 	}
 
 	private static float progress(float t, float from, float to) {
-		return Mth.clamp((t - from) / (to - from), 0.0F, 1.0F);
+		return KMth.clamp((t - from) / (to - from), 0.0F, 1.0F);
 	}
 
 	/** The couch for one hand: the turn and shift that carry the spear's own hold onto the shaft's line. */

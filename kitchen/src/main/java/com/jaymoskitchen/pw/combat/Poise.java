@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import io.netty.buffer.ByteBuf;
 import java.util.Map;
@@ -56,7 +57,7 @@ public final class Poise {
 
 		/** How full the bar is: 0 untouched, 1 broken. */
 		public float fill() {
-			return this.max <= 0.0F ? 0.0F : net.minecraft.util.Mth.clamp(1.0F - this.left / this.max, 0.0F, 1.0F);
+			return this.max <= 0.0F ? 0.0F : com.jaymoskitchen.KMth.clamp(1.0F - this.left / this.max, 0.0F, 1.0F);
 		}
 	}
 
@@ -293,7 +294,7 @@ public final class Poise {
 		}
 		if (bar.left < max) {
 			boolean still = FieryCombat.guarding(body) || body.getDeltaMovement().horizontalDistanceSqr() < 0.0004;
-			float health = body.getMaxHealth() <= 0.0F ? 1.0F : net.minecraft.util.Mth.clamp(body.getHealth() / body.getMaxHealth(), 0.0F, 1.0F);
+			float health = body.getMaxHealth() <= 0.0F ? 1.0F : com.jaymoskitchen.KMth.clamp(body.getHealth() / body.getMaxHealth(), 0.0F, 1.0F);
 			float rate = REGEN_PER_TICK * (still ? STILL_MULTIPLIER : 1.0F) * (HURT_FLOOR + (1.0F - HURT_FLOOR) * health);
 			bar.left = Math.min(max, bar.left + rate);
 			sync(body, bar, max, bar.left >= max);

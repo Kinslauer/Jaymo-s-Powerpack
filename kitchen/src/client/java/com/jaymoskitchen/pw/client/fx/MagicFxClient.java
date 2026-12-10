@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.fx;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.core.fx.MagicFx;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -10,7 +11,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -203,7 +204,7 @@ public final class MagicFxClient {
 
 	/** How high a wave {@code width} across stands at its full height. */
 	static float waveHeight(float width) {
-		return Mth.clamp(width * WAVE_HEIGHT, WAVE_HEIGHT_MIN, WAVE_HEIGHT_MAX);
+		return KMth.clamp(width * WAVE_HEIGHT, WAVE_HEIGHT_MIN, WAVE_HEIGHT_MAX);
 	}
 
 	/** The spray a wave throws off its crest each tick, and the murk in its trough. */
@@ -243,7 +244,7 @@ public final class MagicFxClient {
 		if (shape.kind() == MagicFx.BLAST) {
 			// motes thrown out of it, so the burst leaves something in the air as the shell thins
 			RandomSource random = minecraft.level.getRandom();
-			int motes = Mth.clamp(Math.round(shape.size() * BLAST_MOTES_PER_BLOCK), 4, MagicFx.BLAST_MOTES);
+			int motes = KMth.clamp(Math.round(shape.size() * BLAST_MOTES_PER_BLOCK), 4, MagicFx.BLAST_MOTES);
 			for (int i = 0; i < motes; i++) {
 				Vec3 way = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian());
 				if (way.lengthSqr() < 1.0E-6) {
@@ -255,7 +256,7 @@ public final class MagicFxClient {
 		}
 	}
 
-	private static void render(LevelRenderContext context) {
+	private static void render(LevelSubmitContext context) {
 		if (SHAPES.isEmpty()) {
 			return;
 		}
@@ -267,7 +268,7 @@ public final class MagicFxClient {
 		PoseStack poseStack = context.poseStack();
 		for (Live live : SHAPES) {
 			MagicFx.Shape s = live.shape;
-			float life = Mth.clamp((live.age + partial) / s.ticks(), 0.0F, 1.0F);
+			float life = KMth.clamp((live.age + partial) / s.ticks(), 0.0F, 1.0F);
 			Vec3 at = new Vec3(s.x(), s.y(), s.z()).subtract(camera);
 			switch (s.kind()) {
 				case MagicFx.BEAM -> drawBeam(collector, poseStack, at, at.add(s.dx(), s.dy(), s.dz()), s.size(), s.color(), time, life);
@@ -285,8 +286,8 @@ public final class MagicFxClient {
 					life);
 				case MagicFx.POOL -> {
 					float age = live.age + partial;
-					float open = Mth.clamp(age / Math.max(1.0F, s.dx()), 0.0F, 1.0F);
-					float close = Mth.clamp((s.ticks() - age) / Math.min(POOL_CLOSE, s.ticks() * 0.4F), 0.0F, 1.0F);
+					float open = KMth.clamp(age / Math.max(1.0F, s.dx()), 0.0F, 1.0F);
+					float close = KMth.clamp((s.ticks() - age) / Math.min(POOL_CLOSE, s.ticks() * 0.4F), 0.0F, 1.0F);
 					drawPool(collector, poseStack, at, s.size() * (0.25F + 0.75F * (1.0F - (1.0F - open) * (1.0F - open))), s.color(), time,
 						Math.min(open * 2.0F, close));
 				}
@@ -423,7 +424,7 @@ public final class MagicFxClient {
 	 * running out over it. {@code fade} 0-1 how solid. Public so a pool that follows something can be drawn every frame.
 	 */
 	public static void drawPool(SubmitNodeCollector collector, PoseStack poseStack, Vec3 at, float radius, int color, float time, float fade) {
-		float f = Mth.clamp(fade, 0.0F, 1.0F);
+		float f = KMth.clamp(fade, 0.0F, 1.0F);
 		if (radius <= 0.02F || f <= 0.01F) {
 			return;
 		}
@@ -446,7 +447,7 @@ public final class MagicFxClient {
 		if (r <= 0.0F) {
 			return 1.0F;
 		}
-		return Mth.clamp(Math.min(age / r, (ticks - age) / r), 0.0F, 1.0F);
+		return KMth.clamp(Math.min(age / r, (ticks - age) / r), 0.0F, 1.0F);
 	}
 
 	/**
@@ -576,7 +577,7 @@ public final class MagicFxClient {
 		Vec3 c = at.add(n.scale(SCORCH_LIFT));
 		float open = Math.min(1.0F, life * 12.0F);
 		float fade = life > 1.0F - SCORCH_FADE ? (1.0F - life) / SCORCH_FADE : 1.0F;
-		float heat = Mth.clamp(1.0F - life / SCORCH_GLOW_LIFE, 0.0F, 1.0F);
+		float heat = KMth.clamp(1.0F - life / SCORCH_GLOW_LIFE, 0.0F, 1.0F);
 		// the mark, its colour going from the glow to the cool as the heat leaves it
 		int mark = (int)(SCORCH_ALPHA * fade * open) << 24 | mix(cool, color, heat * heat);
 		float r = radius * (0.6F + 0.4F * open);
@@ -658,7 +659,7 @@ public final class MagicFxClient {
 
 	/** One orb: a white-hot heart in a ball of the colour, see-through at the rim. {@code fade} 0-1 how solid. */
 	public static void drawOrb(SubmitNodeCollector collector, PoseStack poseStack, Vec3 at, float radius, int color, float time, float fade) {
-		float f = Mth.clamp(fade, 0.0F, 1.0F);
+		float f = KMth.clamp(fade, 0.0F, 1.0F);
 		if (radius <= 0.01F || f <= 0.01F) {
 			return;
 		}
@@ -822,7 +823,7 @@ public final class MagicFxClient {
 	 */
 	public static void drawTornado(SubmitNodeCollector collector, PoseStack poseStack, Vec3 at, float radius, float height,
 		int color, float time, float fade) {
-		float f = Mth.clamp(fade, 0.0F, 1.0F);
+		float f = KMth.clamp(fade, 0.0F, 1.0F);
 		if (f <= 0.02F || radius <= 0.05F || height <= 0.1F) {
 			return;
 		}
@@ -880,9 +881,9 @@ public final class MagicFxClient {
 	}
 
 	private static int shade(int rgb, float k) {
-		int r = Mth.clamp(Math.round(((rgb >> 16) & 0xFF) * k), 0, 255);
-		int g = Mth.clamp(Math.round(((rgb >> 8) & 0xFF) * k), 0, 255);
-		int b = Mth.clamp(Math.round((rgb & 0xFF) * k), 0, 255);
+		int r = KMth.clamp(Math.round(((rgb >> 16) & 0xFF) * k), 0, 255);
+		int g = KMth.clamp(Math.round(((rgb >> 8) & 0xFF) * k), 0, 255);
+		int b = KMth.clamp(Math.round((rgb & 0xFF) * k), 0, 255);
 		return r << 16 | g << 8 | b;
 	}
 
@@ -936,7 +937,7 @@ public final class MagicFxClient {
 			this.hasPhysics = false;
 			this.fullSize = SIZE * size * (0.75F + this.random.nextFloat() * 0.5F);
 			this.quadSize = this.fullSize;
-			this.lifetime = Math.round((LIFE_MIN + this.random.nextInt(LIFE_MAX - LIFE_MIN + 1)) * Mth.clamp(size, 1.0F, 2.0F));
+			this.lifetime = Math.round((LIFE_MIN + this.random.nextInt(LIFE_MAX - LIFE_MIN + 1)) * KMth.clamp(size, 1.0F, 2.0F));
 			this.phase = this.random.nextFloat() * Mth.TWO_PI;
 			int c = mix(color, 0xFFFFFF, WHITEN);
 			this.setColor((c >> 16 & 0xFF) / 255.0F, (c >> 8 & 0xFF) / 255.0F, (c & 0xFF) / 255.0F);
@@ -950,15 +951,15 @@ public final class MagicFxClient {
 			this.yd += LIFT;
 			this.setSpriteFromAge(this.sprites);
 			float t = this.age / (float)this.lifetime;
-			this.alpha = t < 0.7F ? 1.0F : Mth.clamp(1.0F - (t - 0.7F) / 0.3F, 0.0F, 1.0F);
+			this.alpha = t < 0.7F ? 1.0F : KMth.clamp(1.0F - (t - 0.7F) / 0.3F, 0.0F, 1.0F);
 		}
 
 		@Override
 		public float getQuadSize(float partial) {
 			float age = this.age + partial;
-			float t = Mth.clamp(age / this.lifetime, 0.0F, 1.0F);
+			float t = KMth.clamp(age / this.lifetime, 0.0F, 1.0F);
 			// in fast, then slowly down to a third
-			float grow = Mth.clamp(age / 2.0F, 0.3F, 1.0F);
+			float grow = KMth.clamp(age / 2.0F, 0.3F, 1.0F);
 			return this.fullSize * grow * (1.0F - 0.65F * t) * (1.0F + TWINKLE * Mth.sin(this.phase + age * TWINKLE_SPEED));
 		}
 
@@ -1018,7 +1019,7 @@ public final class MagicFxClient {
 
 		@Override
 		public float getQuadSize(float partial) {
-			float t = Mth.clamp((this.age + partial) / this.lifetime, 0.0F, 1.0F);
+			float t = KMth.clamp((this.age + partial) / this.lifetime, 0.0F, 1.0F);
 			return this.fullSize * (1.0F + SWELL * t);
 		}
 
@@ -1140,7 +1141,7 @@ public final class MagicFxClient {
 			} else {
 				this.setPos(this.x, this.y + DRIFT, this.z);
 			}
-			this.alpha = t < 0.15F ? t / 0.15F : t > 0.75F ? Mth.clamp((1.0F - t) / 0.25F, 0.0F, 1.0F) : 1.0F;
+			this.alpha = t < 0.15F ? t / 0.15F : t > 0.75F ? KMth.clamp((1.0F - t) / 0.25F, 0.0F, 1.0F) : 1.0F;
 		}
 
 		@Override

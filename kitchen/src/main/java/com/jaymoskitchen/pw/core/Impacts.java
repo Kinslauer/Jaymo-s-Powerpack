@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.core;
 
+import com.jaymoskitchen.KMth;
 import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -73,7 +74,7 @@ public final class Impacts {
 		if (entity instanceof Player player && com.jaymoskitchen.pw.power.web.WebSymbiote.suitShown(player)) {
 			heft *= SUIT_HEFT;
 		}
-		return Mth.clamp(heft, 0.1F, MAX_HEFT);
+		return KMth.clamp(heft, 0.1F, MAX_HEFT);
 	}
 
 	private static boolean heavyMob(LivingEntity entity, float heft) {
@@ -104,7 +105,7 @@ public final class Impacts {
 			return;
 		}
 		float heft = heft(entity);
-		float strength = Mth.clamp(STEP_PER_HEFT * (heft - 1.0F), STEP_MIN, STEP_MAX);
+		float strength = KMth.clamp(STEP_PER_HEFT * (heft - 1.0F), STEP_MIN, STEP_MAX);
 		double range = STEP_RANGE + STEP_RANGE_PER_HEFT * heft;
 		if (entity instanceof ServerPlayer player) {
 			// the Great Ape's strides shake on their own (ZFighterLineage)
@@ -138,11 +139,11 @@ public final class Impacts {
 		// one camera response per blow (docs/LookAndFeel-Plan.md f3); Kitchen's own string's blows kick them here too
 		boolean clash = false;
 		if (victim instanceof ServerPlayer player && !clash) {
-			hit(player, Mth.clamp(TAKEN_PER_DAMAGE * damage * Mth.sqrt(attackerHeft), TAKEN_MIN, TAKEN_MAX), from);
+			hit(player, KMth.clamp(TAKEN_PER_DAMAGE * damage * Mth.sqrt(attackerHeft), TAKEN_MIN, TAKEN_MAX), from);
 		}
 		Vec3 struck = victim.getBoundingBox().getCenter();
 		if (attacker instanceof ServerPlayer player && player != victim && !clash) {
-			hit(player, Mth.clamp(DEALT_PER_DAMAGE * damage * Mth.sqrt(attackerHeft * Math.max(1.0F, heft(victim))), DEALT_MIN, DEALT_MAX), struck);
+			hit(player, KMth.clamp(DEALT_PER_DAMAGE * damage * Mth.sqrt(attackerHeft * Math.max(1.0F, heft(victim))), DEALT_MIN, DEALT_MAX), struck);
 		}
 		if (attacker != null && attackerHeft >= BIG_HIT_HEFT) {
 			float strength = Math.min(DEALT_MAX, DEALT_PER_DAMAGE * damage * attackerHeft) * BIG_HIT_SHARE;

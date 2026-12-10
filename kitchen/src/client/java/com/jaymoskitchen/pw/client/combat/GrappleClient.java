@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.combat.Seize;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -109,7 +110,7 @@ public final class GrappleClient {
 		float yaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F;
 		float pitch = (float) -(Mth.atan2(to.y, to.horizontalDistance()) * Mth.RAD_TO_DEG);
 		player.setYRot(player.getYRot() + Mth.wrapDegrees(yaw - player.getYRot()) * TURN);
-		player.setXRot(Mth.clamp(player.getXRot() + (pitch - player.getXRot()) * TURN, -90.0F, 90.0F));
+		player.setXRot(KMth.clamp(player.getXRot() + (pitch - player.getXRot()) * TURN, -90.0F, 90.0F));
 		player.setYHeadRot(player.getYRot());
 	}
 }

@@ -117,7 +117,10 @@ public enum ArmourKind {
 		if (has(path, CLOTH_WORDS)) {
 			return CLOTH;
 		}
-		Holder<SoundEvent> sound = equippable.equipSound();
+		Holder<SoundEvent> sound = equippable.equipSound().orElse(null);
+		if (sound == null) {
+			return PLATE;
+		}
 		if (sound.value() == SoundEvents.ARMOR_EQUIP_LEATHER.value()) {
 			return CLOTH;
 		}

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.core.Carry;
 import com.jaymoskitchen.pw.core.LockOn;
@@ -363,7 +364,7 @@ public final class CombatMode {
 		// (the place's own swing, or the one picked for it: StringPicks)
 		int shownIndex = lunge ? Shown.SPRINT : StringPicks.swing(player, family, index);
 		// a quicker weapon swings quicker (within reason), the other grip slower or quicker, a riposte quickest of all
-		float rate = Mth.clamp((float) player.getAttributeValue(Attributes.ATTACK_SPEED) / family.speed, 0.75F, 1.35F);
+		float rate = KMth.clamp((float) player.getAttributeValue(Attributes.ATTACK_SPEED) / family.speed, 0.75F, 1.35F);
 		float pace = Grip.pace(player);
 		int impact = Math.max(1, Math.round(family.peak(shownIndex) / rate * pace));
 		int gap = Math.max(1, Math.round(family.recovery / rate * pace));
@@ -589,7 +590,7 @@ public final class CombatMode {
 			return false;
 		}
 		AABB box = target.getBoundingBox();
-		Vec3 nearest = new Vec3(Mth.clamp(eye.x, box.minX, box.maxX), Mth.clamp(eye.y, box.minY, box.maxY), Mth.clamp(eye.z, box.minZ, box.maxZ));
+		Vec3 nearest = new Vec3(KMth.clamp(eye.x, box.minX, box.maxX), KMth.clamp(eye.y, box.minY, box.maxY), KMth.clamp(eye.z, box.minZ, box.maxZ));
 		if (nearest.distanceToSqr(eye) > reach * reach) {
 			return false;
 		}
@@ -664,7 +665,7 @@ public final class CombatMode {
 		STEADY.put(target, target.level().getGameTime() + STEADY_TICKS);
 		// (thrown into a wall, it bangs on it)
 		WallBang.knocked(target, player);
-		double upgrade = Mth.clamp(player.getAttributeValue(Attributes.ATTACK_KNOCKBACK) / HEAVY_FULL, 0.0, 1.0);
+		double upgrade = KMth.clamp(player.getAttributeValue(Attributes.ATTACK_KNOCKBACK) / HEAVY_FULL, 0.0, 1.0);
 		double along = Mth.lerp(upgrade, HEAVY_ALONG, HEAVY_ALONG_MOST);
 		Vec3 thrown = new Vec3(away.x * along, Mth.lerp(upgrade, HEAVY_UP, HEAVY_UP_MOST), away.z * along);
 		knock(target, v -> new Vec3(thrown.x, Math.max(v.y, thrown.y), thrown.z));

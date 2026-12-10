@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.client.LockOnClient;
 import com.jaymoskitchen.pw.combat.Poise;
@@ -38,7 +39,8 @@ public final class PostureBar {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosPowers.id("posture_bar"), PostureBar::render);
 	}
 
-	private static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	private static void render(GuiGraphicsExtractor graphics) {
+		DeltaTracker delta = net.minecraft.client.Minecraft.getInstance().getDeltaTracker();
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.player == null || minecraft.level == null) {
 			return;
@@ -62,14 +64,14 @@ public final class PostureBar {
 		} else if (lastFilled == Long.MIN_VALUE || now - lastFilled > LINGER + FADE) {
 			return;
 		}
-		float alpha = fill > 0.0F ? 1.0F : 1.0F - Mth.clamp((now - lastFilled - LINGER) / (float) FADE, 0.0F, 1.0F);
-		float shown = fill > 0.0F ? fill : Math.max(0.0F, lastFill * (1.0F - Mth.clamp((now - lastFilled) / (float) LINGER, 0.0F, 1.0F)));
+		float alpha = fill > 0.0F ? 1.0F : 1.0F - KMth.clamp((now - lastFilled - LINGER) / (float) FADE, 0.0F, 1.0F);
+		float shown = fill > 0.0F ? fill : Math.max(0.0F, lastFill * (1.0F - KMth.clamp((now - lastFilled) / (float) LINGER, 0.0F, 1.0F)));
 		int x = graphics.guiWidth() / 2 - WIDTH / 2, y = TOP;
 		int a = Math.round(alpha * 255.0F) << 24;
 		graphics.fill(x - 1, y - 1, x + WIDTH + 1, y + HEIGHT + 1, a | BACK);
 		graphics.fill(x, y, x + WIDTH, y + HEIGHT, a | EMPTY);
 		// from both ends toward the middle
-		int half = Math.round(WIDTH / 2.0F * Mth.clamp(shown, 0.0F, 1.0F));
+		int half = Math.round(WIDTH / 2.0F * KMth.clamp(shown, 0.0F, 1.0F));
 		int colour = colour(shown);
 		boolean flash = broken || !broken && Poise.onEdge(target, minecraft.player);
 		if (flash && (now / FLASH) % 2 == 0) {
@@ -88,7 +90,7 @@ public final class PostureBar {
 		if (fill < 0.5F) {
 			return lerp(WHITE, ORANGE, fill / 0.5F);
 		}
-		return lerp(ORANGE, RED, Mth.clamp((fill - 0.5F) / 0.4F, 0.0F, 1.0F));
+		return lerp(ORANGE, RED, KMth.clamp((fill - 0.5F) / 0.4F, 0.0F, 1.0F));
 	}
 
 	private static int lerp(int from, int to, float t) {

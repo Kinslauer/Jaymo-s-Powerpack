@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.pw.power.darktide.DarktideStatus;
 import java.util.ArrayList;
 import java.util.Map;
@@ -150,7 +151,7 @@ public final class ShieldShatter {
 		Vec3 line = from == null ? null : at.subtract(from).multiply(1.0, 0.0, 1.0);
 		ClashFx.splinters(level, at, line, ClashFx.SHATTER_SHARDS / 2, ClashFx.WOOD);
 		ClashFx.splinters(level, at, line, ClashFx.SHATTER_SHARDS - ClashFx.SHATTER_SHARDS / 2, ClashFx.DARK_WOOD);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.WOOD_BREAK, holder instanceof Player ? SoundSource.PLAYERS : SoundSource.HOSTILE, 1.0F,
+		level.playSound(null, at.x, at.y, at.z, BlockSfx.breakOf(SoundEvents.WOOD), holder instanceof Player ? SoundSource.PLAYERS : SoundSource.HOSTILE, 1.0F,
 			0.7F + holder.getRandom().nextFloat() * 0.2F);
 	}
 

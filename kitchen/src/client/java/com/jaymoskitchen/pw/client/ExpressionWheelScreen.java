@@ -84,7 +84,7 @@ final class ExpressionWheelScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+	public void extractBackground(final GuiGraphicsExtractor graphics) {
 		// no blur: the world stays in view
 	}
 
@@ -150,7 +150,9 @@ final class ExpressionWheelScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+	public void extractRenderState(final GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+		float a = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		LocalPlayer player = minecraft.player;
 		if (player == null) {
 			return;

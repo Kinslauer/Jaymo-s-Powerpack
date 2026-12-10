@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -53,13 +54,13 @@ public final class GuardTrack {
 			leadY = 0.0F;
 		} else {
 			// into the turn, then back to the middle
-			leadX = Mth.clamp(leadX + dYaw, -TURN_ANGLE_MOST / TURN_ANGLE, TURN_ANGLE_MOST / TURN_ANGLE);
-			leadY = Mth.clamp(leadY + dPitch, -TURN_ANGLE_MOST / TURN_ANGLE, TURN_ANGLE_MOST / TURN_ANGLE);
+			leadX = KMth.clamp(leadX + dYaw, -TURN_ANGLE_MOST / TURN_ANGLE, TURN_ANGLE_MOST / TURN_ANGLE);
+			leadY = KMth.clamp(leadY + dPitch, -TURN_ANGLE_MOST / TURN_ANGLE, TURN_ANGLE_MOST / TURN_ANGLE);
 			float keep = (float) Math.exp(-SETTLE * dt);
 			leadX *= keep;
 			leadY *= keep;
 		}
-		float look = Mth.clamp(pitch / LOOK_FULL, -1.0F, 1.0F);
+		float look = KMth.clamp(pitch / LOOK_FULL, -1.0F, 1.0F);
 		int stance = com.jaymoskitchen.pw.combat.GuardStances.stance(player);
 		float baseY = 0.0F, baseTilt = 0.0F;
 		if (stance != com.jaymoskitchen.pw.combat.GuardStances.MID) {
@@ -69,8 +70,8 @@ public final class GuardTrack {
 			baseTilt = -stance * STANCE_TILT;
 			look *= STANCE_LOOK;
 		}
-		float x = Mth.clamp(leadX * TURN_MOVE, -TURN_MOST, TURN_MOST);
-		float y = baseY - look * LOOK_RISE - Mth.clamp(leadY * TURN_MOVE, -TURN_MOST, TURN_MOST);
+		float x = KMth.clamp(leadX * TURN_MOVE, -TURN_MOST, TURN_MOST);
+		float y = baseY - look * LOOK_RISE - KMth.clamp(leadY * TURN_MOVE, -TURN_MOST, TURN_MOST);
 		return new float[] {x, y, -leadX * TURN_ANGLE, baseTilt + look * LOOK_TILT - leadY * TURN_ANGLE};
 	}
 }

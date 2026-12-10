@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.client.LockOnClient;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
@@ -61,7 +62,7 @@ public final class GuardClient {
 		if (flat.lengthSqr() < 1.0E-4) {
 			return;
 		}
-		double speed = Mth.clamp((gap - reach + 1.0) * LUNGE_PER_BLOCK, LUNGE_MIN, LUNGE_MAX);
+		double speed = KMth.clamp((gap - reach + 1.0) * LUNGE_PER_BLOCK, LUNGE_MIN, LUNGE_MAX);
 		Vec3 dir = flat.normalize();
 		player.setDeltaMovement(dir.x * speed, player.getDeltaMovement().y, dir.z * speed);
 		lungeWait = LUNGE_COOLDOWN;

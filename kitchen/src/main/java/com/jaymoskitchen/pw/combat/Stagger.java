@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.compat.KingdomsCompat;
 import com.jaymoskitchen.pw.core.Fractures;
@@ -147,7 +148,7 @@ public final class Stagger {
 			return false;
 		}
 		LAST.put(victim, now);
-		float over = Mth.clamp((hard - STAGGER_AT) / (1.0F - STAGGER_AT), 0.0F, 1.0F);
+		float over = KMth.clamp((hard - STAGGER_AT) / (1.0F - STAGGER_AT), 0.0F, 1.0F);
 		int ticks = LEAST_TICKS + Math.round(over * (MOST_TICKS - LEAST_TICKS));
 		victim.setAttached(REEL, new Reel(now, ticks, side));
 		REELING.put(victim, by == null ? null : by.getUUID());

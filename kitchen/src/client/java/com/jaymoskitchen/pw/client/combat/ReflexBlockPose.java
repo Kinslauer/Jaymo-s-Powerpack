@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.combat.ReflexBlock;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
@@ -35,7 +36,7 @@ public final class ReflexBlockPose {
 		if (age < 0.0F || age >= ReflexBlock.TICKS) {
 			return 0.0F;
 		}
-		return Mth.clamp(Math.min((age + 1.0F) / UP, (ReflexBlock.TICKS - age) / DOWN), 0.0F, 1.0F);
+		return KMth.clamp(Math.min((age + 1.0F) / UP, (ReflexBlock.TICKS - age) / DOWN), 0.0F, 1.0F);
 	}
 
 	public static void apply(LivingEntity body, @Nullable ModelPart rightArm, @Nullable ModelPart leftArm, float partial) {

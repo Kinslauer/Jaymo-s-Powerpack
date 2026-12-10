@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.mixin;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.client.MotionSettings;
 import com.jaymoskitchen.pw.combat.Armed;
 import com.jaymoskitchen.pw.combat.Guard;
@@ -52,8 +53,8 @@ abstract class GuardFirstPersonMixin {
 			float since = player.level().getGameTime() - met.time() + partial;
 			if (since >= 0.0F && since < IMPACT_TICKS) {
 				// sharp snap in on the first tick, smooth spring back to guard
-				float rise = Mth.clamp(since / 1.2F, 0.0F, 1.0F);
-				float fade = 1.0F - Mth.clamp((since - 1.2F) / (IMPACT_TICKS - 1.2F), 0.0F, 1.0F);
+				float rise = KMth.clamp(since / 1.2F, 0.0F, 1.0F);
+				float fade = 1.0F - KMth.clamp((since - 1.2F) / (IMPACT_TICKS - 1.2F), 0.0F, 1.0F);
 				float k = rise * fade * fade * (MotionSettings.reduced() ? 0.35F : 1.0F);
 				float weight = met.parried() ? 0.65F : 1.2F;
 				rz = 0.12F * weight * k;

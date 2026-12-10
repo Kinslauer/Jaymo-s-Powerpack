@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.stamina;
 
+import com.jaymoskitchen.KMth;
 import net.minecraft.util.Mth;
 
 /**

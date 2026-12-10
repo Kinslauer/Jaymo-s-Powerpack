@@ -110,7 +110,7 @@ public final class WallBang {
 		}
 		if (state != null) {
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), at.x, at.y, at.z, 24, 0.3, 0.4, 0.3, 0.12);
-			level.playSound(null, at.x, at.y, at.z, state.getSoundType().getBreakSound(), SoundSource.PLAYERS, 1.0F, 0.6F);
+			level.playSound(null, at.x, at.y, at.z, com.jaymoskitchen.BlockSfx.breakOf(state, level), SoundSource.PLAYERS, 1.0F, 0.6F);
 		}
 		level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 10, 0.2, 0.3, 0.2, 0.3);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.0F, 0.55F);

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.core.Expressions;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.HumanoidModel;
@@ -53,7 +54,7 @@ final class ExpressionPose {
 		ModelPart main = right ? h.rightArm : h.leftArm, off = right ? h.leftArm : h.rightArm;
 		float out = right ? 1.0F : -1.0F;
 		// a backfire: the last half slumps
-		float sag = how == Expressions.BACKFIRE ? Mth.clamp((t - length * 0.45F) / 6.0F, 0.0F, 1.0F) * k : 0.0F;
+		float sag = how == Expressions.BACKFIRE ? KMth.clamp((t - length * 0.45F) / 6.0F, 0.0F, 1.0F) * k : 0.0F;
 		float w = k * (1.0F - sag);
 		switch (Expressions.NAMES[index]) {
 			case "growl" -> {
@@ -74,7 +75,7 @@ final class ExpressionPose {
 				arm(h.leftArm, w, -1.15F - twitch, 0.5F, 0.0F);
 			}
 			case "throat" -> {
-				float across = Mth.clamp((t - 6.0F) / 10.0F, 0.0F, 1.0F);
+				float across = KMth.clamp((t - 6.0F) / 10.0F, 0.0F, 1.0F);
 				arm(main, w, -1.95F, -out * Mth.lerp(across, 0.8F, -0.2F), 0.0F);
 				h.head.xRot = Mth.lerp(w, h.head.xRot, -0.2F);
 			}
@@ -85,7 +86,7 @@ final class ExpressionPose {
 				arm(h.leftArm, w, -0.6F, 0.0F, -1.2F);
 			}
 			case "kiss" -> {
-				float blow = Mth.clamp((t - 10.0F) / 5.0F, 0.0F, 1.0F);
+				float blow = KMth.clamp((t - 10.0F) / 5.0F, 0.0F, 1.0F);
 				arm(main, w, Mth.lerp(blow, -2.05F, -1.45F), -out * Mth.lerp(blow, 0.5F, 0.0F), 0.0F);
 			}
 			case "wink" -> {
@@ -150,7 +151,7 @@ final class ExpressionPose {
 				arm(h.leftArm, w, 0.55F, 0.0F, -0.05F);
 			}
 			case "curtsy" -> {
-				float dip = Mth.clamp(Math.min(t, length - t) / 8.0F, 0.0F, 1.0F) * w;
+				float dip = KMth.clamp(Math.min(t, length - t) / 8.0F, 0.0F, 1.0F) * w;
 				ModelPart back = right ? h.leftLeg : h.rightLeg;
 				back.xRot = Mth.lerp(dip, back.xRot, 0.45F);
 				arm(h.rightArm, w, -0.3F, 0.0F, 0.4F);

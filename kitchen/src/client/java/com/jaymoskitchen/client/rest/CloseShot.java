@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.rest;
 
+import com.jaymoskitchen.KMth;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -53,7 +54,7 @@ public final class CloseShot {
 			// (the pillow view looks along the bed)
 			startYaw = eyeYaw;
 		}
-		float rise = Mth.clamp((now - startMs) / (float) CLOSE_RISE_MS, 0.0F, 1.0F);
+		float rise = KMth.clamp((now - startMs) / (float) CLOSE_RISE_MS, 0.0F, 1.0F);
 		double a = startYaw * Mth.DEG_TO_RAD;
 		// (along the bed from the pillow: the way the pillow view looks)
 		Vec3 foot = new Vec3(-Math.sin(a), 0.0, Math.cos(a)), across = new Vec3(foot.z, 0.0, -foot.x);

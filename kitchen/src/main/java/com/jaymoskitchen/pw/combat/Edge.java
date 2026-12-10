@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.KMth;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -75,7 +76,7 @@ public final class Edge {
 			return 0;
 		}
 		CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-		return data == null ? 0 : Mth.clamp(data.copyTag().getIntOr(KEY, 0), 0, MAX);
+		return data == null ? 0 : KMth.clamp(data.copyTag().getIntOr(KEY, 0), 0, MAX);
 	}
 
 	/** {@code amount} duller. */
@@ -93,7 +94,7 @@ public final class Edge {
 	}
 
 	private static void set(ItemStack stack, int value) {
-		int to = Mth.clamp(value, 0, MAX);
+		int to = KMth.clamp(value, 0, MAX);
 		CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
 			if (to <= 0) {
 				tag.remove(KEY);

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.core.fx;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -481,7 +482,7 @@ public final class MagicFx {
 	public static void burst(ServerLevel level, double x, double y, double z, int color, float size, int count, double dx, double dy, double dz) {
 		float radius = (float)Math.max(0.4, Math.max(dx, Math.max(dy, dz)) * 2.0);
 		blast(level, new Vec3(x, y, z), radius, color, BLAST_TICKS);
-		level.sendParticles(wisp(color, size), x, y, z, Mth.clamp(count / 3, 2, BLAST_MOTES), dx, dy, dz, 0.02);
+		level.sendParticles(wisp(color, size), x, y, z, KMth.clamp(count / 3, 2, BLAST_MOTES), dx, dy, dz, 0.02);
 	}
 
 	/** How thick (blocks) and how long (ticks) the beam is that stands where a row of particles drew a line. */

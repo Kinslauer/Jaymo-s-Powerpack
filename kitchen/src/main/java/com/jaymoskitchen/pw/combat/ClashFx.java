@@ -1,5 +1,7 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.KMth;
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -199,10 +201,10 @@ public final class ClashFx {
 		if (attacker == null && from == null) {
 			return;
 		}
-		int chips = Mth.clamp(Mth.ceil(taken * CHIPS_PER_DAMAGE), 1, CHIP_MAX);
+		int chips = KMth.clamp(Mth.ceil(taken * CHIPS_PER_DAMAGE), 1, CHIP_MAX);
 		met(level, defender, guard, attacker, from, BLOCK_SPARKS + Math.min(6, (int)(taken / 3.0F)), BLOCK_SCALE, chips);
 		if (woodenGuard(guard)) {
-			level.playSound(null, defender.getX(), defender.getY(), defender.getZ(), SoundEvents.WOOD_HIT, SoundSource.NEUTRAL, 0.7F,
+			level.playSound(null, defender.getX(), defender.getY(), defender.getZ(), BlockSfx.hit(SoundEvents.WOOD), SoundSource.NEUTRAL, 0.7F,
 				0.8F + defender.getRandom().nextFloat() * 0.3F);
 		}
 		// an axe wears a shield faster; one on its last points breaks of it
@@ -243,7 +245,7 @@ public final class ClashFx {
 
 	private static Burst burst(@Nullable Vec3 line, int count, float scale, int color, boolean wood) {
 		Vec3 l = line == null || line.lengthSqr() < 1.0E-6 ? Vec3.ZERO : line.normalize();
-		return new Burst((float)l.x, (float)l.y, (float)l.z, Mth.clamp(count, 1, MAX_BURST), scale, color, wood);
+		return new Burst((float)l.x, (float)l.y, (float)l.z, KMth.clamp(count, 1, MAX_BURST), scale, color, wood);
 	}
 
 	private static void send(ServerLevel level, Vec3 at, Burst burst) {

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.core.Emotes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -38,8 +39,8 @@ public final class EmoteFirstPerson {
 	public static @Nullable Hands hands(Player player, float partialTicks) {
 		float c = Emotes.clapping(player, partialTicks);
 		if (c >= 0.0F) {
-			float k = Mth.clamp((Emotes.CLAP_HOLD - c) / 5.0F, 0.0F, 1.0F) * Mth.clamp((c + 3.0F) / 3.0F, 0.0F, 1.0F);
-			float open = Mth.clamp(c / Emotes.CLAP_OPEN, 0.0F, 1.0F);
+			float k = KMth.clamp((Emotes.CLAP_HOLD - c) / 5.0F, 0.0F, 1.0F) * KMth.clamp((c + 3.0F) / 3.0F, 0.0F, 1.0F);
+			float open = KMth.clamp(c / Emotes.CLAP_OPEN, 0.0F, 1.0F);
 			open = 1.0F - (1.0F - open) * (1.0F - open);
 			Place p = new Place(0.36F, -0.95F, -0.6F, 15.0F, Mth.lerp(open, 40.0F, 30.0F));
 			return new Hands(p, p, smooth(k));
@@ -68,7 +69,7 @@ public final class EmoteFirstPerson {
 			case Emotes.SNAP -> {
 				float flick = g > 3.0F && g < 6.0F ? 6.0F : 0.0F;
 				yield new Hands(new Place(0.42F, -0.9F, -0.6F, 25.0F + flick, 8.0F + flick), null,
-					Mth.clamp(Math.min(g, Emotes.TICKS[0] - g) / 3.0F, 0.0F, 1.0F));
+					KMth.clamp(Math.min(g, Emotes.TICKS[0] - g) / 3.0F, 0.0F, 1.0F));
 			}
 			case Emotes.SHUSH -> new Hands(new Place(0.28F, -0.84F, -0.45F, 8.0F, 25.0F), null, k);
 			case Emotes.BIRD_CALL -> {

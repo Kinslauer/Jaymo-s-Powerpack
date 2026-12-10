@@ -43,14 +43,14 @@ public class FlatButton extends Button {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
 		if (this.vanilla && UiStyle.GREY) {
 			UiStyle.vanillaButton(graphics, Minecraft.getInstance().font, getX(), getY(), getWidth(), getHeight(), getMessage(), -1,
-				isHoveredOrFocused(), this.active);
+				(isHovered() || isFocused()), this.active);
 			return;
 		}
 		UiStyle.button(graphics, Minecraft.getInstance().font, getX(), getY(), getWidth(), getHeight(), getMessage(), this.accent,
-			isHoveredOrFocused(), this.active);
+			(isHovered() || isFocused()), this.active);
 	}
 
 	/** Vanilla's button builder, making a flat button: the same calls, plus {@link #accent}. */

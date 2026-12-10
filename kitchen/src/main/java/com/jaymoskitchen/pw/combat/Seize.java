@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.core.BlastGore;
 import com.jaymoskitchen.pw.core.Carry;
@@ -544,7 +545,7 @@ public final class Seize {
 			}
 			if (state.phase == SLAM) {
 				long up = now - state.since;
-				hang(holder, foe, state, Mth.clamp(up / (float) SLAM_LIFT_TICKS, 0.0F, 1.0F));
+				hang(holder, foe, state, KMth.clamp(up / (float) SLAM_LIFT_TICKS, 0.0F, 1.0F));
 				if (up >= SLAM_LIFT_TICKS) {
 					it.remove();
 					slamDown(holder, foe, state);
@@ -582,7 +583,7 @@ public final class Seize {
 		if (grab == null) {
 			return null;
 		}
-		float lift = grab.phase() == SLAM ? Mth.clamp((player.level().getGameTime() - grab.since()) / (float) SLAM_LIFT_TICKS, 0.0F, 1.0F) : 0.0F;
+		float lift = grab.phase() == SLAM ? KMth.clamp((player.level().getGameTime() - grab.since()) / (float) SLAM_LIFT_TICKS, 0.0F, 1.0F) : 0.0F;
 		Vec3[] hands = hands(holder, grab.both(), lift);
 		return new double[] {hands[0].x, hands[0].y, hands[0].z, hands[1].x, hands[1].y, hands[1].z, grab.both() ? 1.0 : 0.0};
 	}
@@ -703,7 +704,7 @@ public final class Seize {
 		float yaw = holder.getYRot() * Mth.DEG_TO_RAD;
 		Vec3 ahead = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
 		Vec3 right = new Vec3(-ahead.z, 0.0, ahead.x);
-		double pitch = Mth.clamp(holder.getXRot(), -60.0F, 60.0F) / 60.0;
+		double pitch = KMth.clamp(holder.getXRot(), -60.0F, 60.0F) / 60.0;
 		double up = holder.getBbHeight() * HAND_HEIGHT - pitch * HAND_PITCH * scale;
 		// heaved up over the head for a slam
 		up = Mth.lerp(lift * lift, up, holder.getBbHeight() + SLAM_HIGH * scale);
@@ -806,10 +807,10 @@ public final class Seize {
 		}
 		long held = now - state.windSince;
 		state.wind = WIND_NONE;
-		float power = Mth.clamp((held - TAP_TICKS) / (float) (WIND_TICKS - TAP_TICKS), 0.0F, 1.0F);
+		float power = KMth.clamp((held - TAP_TICKS) / (float) (WIND_TICKS - TAP_TICKS), 0.0F, 1.0F);
 		if (wind == WIND_THROW) {
 			HOLDS.remove(holder.getUUID());
-			throwIt(holder, foe, state, Mth.clamp(held / (float) WIND_TICKS, 0.0F, 1.0F));
+			throwIt(holder, foe, state, KMth.clamp(held / (float) WIND_TICKS, 0.0F, 1.0F));
 			return;
 		}
 		if (held <= TAP_TICKS) {
@@ -881,9 +882,9 @@ public final class Seize {
 		ServerLevel level = holder.level();
 		holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		int spare = foe instanceof Mob mob ? Wrestle.brawn(holder) - (Wrestle.need(mob) - Wrestle.BASE_BRAWN) : 0;
-		double strength = Mth.clamp(1.0 + spare * THROW_BRAWN - THROW_BRAWN, THROW_BRAWN_MIN, THROW_BRAWN_MAX);
+		double strength = KMth.clamp(1.0 + spare * THROW_BRAWN - THROW_BRAWN, THROW_BRAWN_MIN, THROW_BRAWN_MAX);
 		// a small thing flies further than a big one
-		double bulk = Mth.clamp(BlastGore.MAN_BULK / Math.max(0.1, BlastGore.bulk(foe)), 0.6, 1.5);
+		double bulk = KMth.clamp(BlastGore.MAN_BULK / Math.max(0.1, BlastGore.bulk(foe)), 0.6, 1.5);
 		// a Z Fighter's fists throw harder (ZFighterGrab)
 		double fists = com.jaymoskitchen.pw.power.zfighter.ZFighterGrab.grappleThrowScale(holder);
 		double speed = Math.min(THROW_CAP * fists, Mth.lerp(power, THROW_MIN, THROW_MAX) * strength * bulk * fists);

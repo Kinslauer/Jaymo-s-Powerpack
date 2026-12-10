@@ -22,6 +22,9 @@ import net.minecraft.world.entity.player.Player;
  * go wrong by itself. The server keeps its own time; this ring is only what you see.
  */
 public final class ExpressionBuild {
+	/** The left mouse button is held (26.4 has no poll for it: kept by {@code mixin.MouseLeftMixin}). */
+	public static boolean leftDown;
+
 	/** The ring's radius and how many segments make it (gui pixels). */
 	private static final int RING = 11, SEGMENTS = 40;
 	private static final int EMPTY = 0x50FFFFFF, FILLED = 0xD0F0E8D8, BAND = 0x60FFD860, BAND_FILLED = 0xFFFFD040, OVER = 0xFFE04030;
@@ -75,12 +78,13 @@ public final class ExpressionBuild {
 			index = -1;
 			return;
 		}
-		if (mouse && !minecraft.mouseHandler.isLeftPressed()) {
+		if (mouse && !leftDown) {
 			letGo();
 		}
 	}
 
-	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	private static void draw(GuiGraphicsExtractor graphics) {
+		DeltaTracker delta = net.minecraft.client.Minecraft.getInstance().getDeltaTracker();
 		Minecraft minecraft = Minecraft.getInstance();
 		if (index < 0 || minecraft.level == null) {
 			return;

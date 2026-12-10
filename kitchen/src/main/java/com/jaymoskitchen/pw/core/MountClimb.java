@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.core;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.aether.mob.RideableAnimal;
 import com.jaymoskitchen.pw.aether.mob.WingedAnimal;

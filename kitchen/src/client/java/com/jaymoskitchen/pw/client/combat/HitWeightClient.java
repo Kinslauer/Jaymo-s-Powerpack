@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.client.HitStopClient;
 import com.jaymoskitchen.pw.client.ScreenShake;
 import com.jaymoskitchen.pw.client.sound.MusicFilter;
@@ -178,7 +179,7 @@ public final class HitWeightClient {
 		}
 		float age = pushAge + partialTicks;
 		float k = age < PUSH_IN ? age / PUSH_IN : (1.0F - (age - PUSH_IN) / Math.max(1.0F, pushTicks - PUSH_IN));
-		k = Mth.clamp(k, 0.0F, 1.0F);
+		k = KMth.clamp(k, 0.0F, 1.0F);
 		float depth = pushDepth * k * k * Math.min(1.0F, ScreenShake.intensity())
 			* (com.jaymoskitchen.pw.client.MotionSettings.reduced() ? com.jaymoskitchen.pw.client.MotionSettings.REDUCED_SHARE : 1.0F);
 		if (depth > 0.0F) {

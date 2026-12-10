@@ -54,7 +54,8 @@ abstract class EmoteFirstPersonMixin {
 			}
 			poseStack.pushPose();
 			EmoteFirstPerson.place(poseStack, place, emote.k(), arm, CarryPose.FIRST_PERSON_EQUIP);
-			((CarryArmInvoker)this).jaymoskitchen$renderPlayerArm(poseStack, collector, light, CarryPose.FIRST_PERSON_EQUIP, 0.0F, arm, player);
+			((CarryArmInvoker)this).jaymoskitchen$renderPlayerArm(poseStack, collector, light, CarryPose.FIRST_PERSON_EQUIP, 0.0F,
+				arm == player.avatarRenderState.mainArm ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND, arm, player);
 			poseStack.popPose();
 		}
 		poseStack.popPose();

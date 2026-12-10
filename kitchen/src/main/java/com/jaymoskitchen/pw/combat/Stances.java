@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.boxing.PressurePoints;
 import com.jaymoskitchen.pw.core.fx.MagicFx;
@@ -128,7 +129,7 @@ public final class Stances {
 			ServerLevel level = player.level();
 			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.plant").withStyle(ChatFormatting.GRAY));
 			MagicFx.pool(level, player.position().add(0.0, 0.05, 0.0), 0.9F, 0xB8A888, 14);
-			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ANVIL_PLACE, SoundSource.PLAYERS, 0.25F, 0.6F);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), BlockSfx.place(SoundEvents.ANVIL), SoundSource.PLAYERS, 0.25F, 0.6F);
 		}
 	}
 

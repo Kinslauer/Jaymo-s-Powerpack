@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.core.wounds.Downed;
 import com.jaymoskitchen.pw.freerun.Freerun;
 import com.jaymoskitchen.pw.power.darktide.DarktideStatus;
@@ -127,7 +128,7 @@ public final class ShieldVault {
 			if (d > REACH + slack + e.getBbWidth() * 0.5 || d < 0.01) {
 				continue;
 			}
-			double angle = Math.toDegrees(Math.acos(Mth.clamp(to.normalize().dot(ahead), -1.0, 1.0)));
+			double angle = Math.toDegrees(Math.acos(KMth.clamp(to.normalize().dot(ahead), -1.0, 1.0)));
 			if (angle <= AHEAD + slack * 10.0 && d < best) {
 				foe = e;
 				best = d;
@@ -145,7 +146,7 @@ public final class ShieldVault {
 	public static Vec3 push(Player player, LivingEntity foe) {
 		Vec3 to = foe.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 		Vec3 flat = to.normalize().scale((to.length() + LAND_BEYOND) / AIR_SPAN);
-		return new Vec3(flat.x, Mth.clamp(UP_BASE + UP_PER_HEIGHT * foe.getBbHeight(), UP_MIN, UP_MAX), flat.z);
+		return new Vec3(flat.x, KMth.clamp(UP_BASE + UP_PER_HEIGHT * foe.getBbHeight(), UP_MIN, UP_MAX), flat.z);
 	}
 
 	/** The client vaulted (or tried) over {@code id}'s shield: checked, then the look, his guard broken, and the landing watched. */

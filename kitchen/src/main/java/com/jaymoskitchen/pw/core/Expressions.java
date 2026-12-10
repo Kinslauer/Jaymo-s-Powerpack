@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.core;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
@@ -219,7 +220,7 @@ public final class Expressions {
 				pitch = 1.3F;
 			}
 			case "knuckles" -> {
-				sound = SoundEvents.BONE_BLOCK_BREAK;
+				sound = BlockSfx.breakOf(SoundEvents.BONE_BLOCK);
 				pitch = 1.8F;
 			}
 			case "throat" -> {
@@ -239,7 +240,7 @@ public final class Expressions {
 				pitch = 1.2F;
 			}
 			case "chicken" -> {
-				sound = SoundEvents.CHICKEN_AMBIENT_BABY.value();
+				sound = com.jaymoskitchen.BlockSfx.get(SoundEvents.BABY_CHICKEN_SOUND_SET.ambientSound());
 				pitch = 0.8F;
 			}
 			case "belch" -> {

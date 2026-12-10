@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.freerun;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.client.PoseBlend;
 import com.jaymoskitchen.pw.client.power.web.FirstPersonCompat;
 import com.jaymoskitchen.pw.freerun.FastRun;

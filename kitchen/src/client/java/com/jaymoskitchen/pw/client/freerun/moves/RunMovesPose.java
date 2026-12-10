@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.freerun.moves;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.freerun.moves.Breach;
 import com.jaymoskitchen.pw.freerun.moves.Leap;
 import com.jaymoskitchen.pw.freerun.moves.LongJump;

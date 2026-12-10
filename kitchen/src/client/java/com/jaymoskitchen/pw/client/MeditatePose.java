@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.core.Meditate;
 import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -88,7 +89,7 @@ public final class MeditatePose {
 				// the body keeps the seat's way; the head looks about within reason
 				float head = state.bodyRot + state.yRot;
 				state.bodyRot = meditating.seatYaw();
-				state.yRot = Mth.clamp(Mth.wrapDegrees(head - meditating.seatYaw()), -SEAT_LOOK, SEAT_LOOK);
+				state.yRot = KMth.clamp(Mth.wrapDegrees(head - meditating.seatYaw()), -SEAT_LOOK, SEAT_LOOK);
 			}
 		}
 		// a sit begun on the knee starts from it (as far down as the knee was last drawn)
@@ -287,7 +288,7 @@ public final class MeditatePose {
 	}
 
 	private static float smooth(float t) {
-		t = Mth.clamp(t, 0.0F, 1.0F);
+		t = KMth.clamp(t, 0.0F, 1.0F);
 		return t * t * (3.0F - 2.0F * t);
 	}
 

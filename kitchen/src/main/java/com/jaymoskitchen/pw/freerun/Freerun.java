@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.freerun;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.core.Ledge;
 import com.jaymoskitchen.pw.core.wounds.Breaks;

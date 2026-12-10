@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.core.BladeBlood;
 import com.jaymoskitchen.pw.core.Dismember;
@@ -89,7 +90,7 @@ public final class HitSounds {
 			}
 		}
 		Vec3 at = victim.getBoundingBox().getCenter();
-		play(level, at, sound, Mth.clamp(VOLUME + amount * VOLUME_PER_DAMAGE, VOLUME, VOLUME_MAX), 1.0F);
+		play(level, at, sound, KMth.clamp(VOLUME + amount * VOLUME_PER_DAMAGE, VOLUME, VOLUME_MAX), 1.0F);
 	}
 
 	/** A limb of {@code body} has just broken at {@code at}: bone snaps, metal buckles. */

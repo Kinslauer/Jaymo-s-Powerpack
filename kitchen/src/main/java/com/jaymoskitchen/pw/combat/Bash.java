@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.core.HitStop;
 import com.jaymoskitchen.pw.core.fx.MagicFx;
@@ -314,7 +315,7 @@ public final class Bash {
 
 	/** How full a charge held {@code held} ticks past its start is (0-1). */
 	private static float share(long held) {
-		return Mth.clamp(held / (float) (CHARGE_FULL - CHARGE_MIN), 0.0F, 1.0F);
+		return KMth.clamp(held / (float) (CHARGE_FULL - CHARGE_MIN), 0.0F, 1.0F);
 	}
 
 	private static void playerKick(ServerPlayer player) {

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.core;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.core.wounds.BodyPart;
 import io.netty.buffer.ByteBuf;
@@ -73,7 +74,7 @@ public final class HitReactions {
 		if (damage < MIN_DAMAGE) {
 			return 0.0F;
 		}
-		return Mth.clamp(damage / volume(entity) / DAMAGE_PER_VOLUME, MIN_STRENGTH, MAX_STRENGTH);
+		return KMth.clamp(damage / volume(entity) / DAMAGE_PER_VOLUME, MIN_STRENGTH, MAX_STRENGTH);
 	}
 
 	/** {@code victim} was just hit by {@code source} on {@code landed} (null: not known: the body) for {@code damage}, and lives. */

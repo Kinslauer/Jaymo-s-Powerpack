@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.combat.Bash;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -49,7 +50,7 @@ public final class BashPose {
 		}
 		float age = entity.level().getGameTime() - move.start() + partialTicks;
 		if (move.charging()) {
-			state.setData(KEY, new Posed(move.kind(), Mth.clamp(age / (Bash.CHARGE_FULL - Bash.CHARGE_MIN), 0.0F, 1.0F)));
+			state.setData(KEY, new Posed(move.kind(), KMth.clamp(age / (Bash.CHARGE_FULL - Bash.CHARGE_MIN), 0.0F, 1.0F)));
 			return;
 		}
 		float p = age / move.ticks();

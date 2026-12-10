@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.power.web;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.power.web.WebParkour;
 import com.jaymoskitchen.pw.power.web.WebWallRun;
 import com.mojang.blaze3d.vertex.PoseStack;

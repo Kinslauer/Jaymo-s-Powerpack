@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.core.Dismember;
 import com.jaymoskitchen.pw.core.wounds.BodyPlan;
@@ -91,7 +92,7 @@ public final class GuardStances {
 
 	/** Puts {@code player}'s guard on {@code stance} (clamped to the three). */
 	public static void set(Player player, int stance) {
-		int to = Mth.clamp(stance, LOW, HIGH);
+		int to = KMth.clamp(stance, LOW, HIGH);
 		if (to == MID) {
 			player.removeAttached(STANCE);
 		} else {
@@ -105,7 +106,7 @@ public final class GuardStances {
 			return MID;
 		}
 		Integer stance = player.getAttached(STANCE);
-		return stance == null ? MID : Mth.clamp(stance, LOW, HIGH);
+		return stance == null ? MID : KMth.clamp(stance, LOW, HIGH);
 	}
 
 	/** The line a body part is on: the head high, the legs low, the trunk and arms the middle. */
@@ -180,7 +181,7 @@ public final class GuardStances {
 
 	/** {@code mob}'s coming blow is on {@code line} until {@code until} (game time). */
 	public static void aim(Mob mob, int line, long until) {
-		AIMED.put(mob, new Aimed(Mth.clamp(line, LOW, HIGH), until));
+		AIMED.put(mob, new Aimed(KMth.clamp(line, LOW, HIGH), until));
 	}
 
 	/** {@code mob}'s blow has landed (or gone): its line is forgotten. */

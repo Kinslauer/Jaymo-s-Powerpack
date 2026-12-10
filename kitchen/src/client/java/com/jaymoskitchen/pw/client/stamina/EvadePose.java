@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.stamina;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.client.KneeBend;
 import com.jaymoskitchen.pw.client.PoseBlend;
 import com.jaymoskitchen.pw.client.power.web.FirstPersonCompat;

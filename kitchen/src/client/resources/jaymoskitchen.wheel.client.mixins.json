@@ -8,6 +8,7 @@
 		"EmoteFirstPersonMixin",
 		"MeditateAvatarRendererMixin",
 		"MeditateModelFeatureRendererMixin",
+		"MouseLeftMixin",
 		"SitInputMixin"
 	],
 	"injectors": {

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.core.Impacts;
 import io.netty.buffer.ByteBuf;
@@ -89,18 +90,18 @@ public final class HitWeight {
 		}
 		Vec3 at = victim.getBoundingBox().getCenter();
 		SoundSource channel = attacker instanceof Player ? SoundSource.PLAYERS : SoundSource.HOSTILE;
-		float heft = Mth.sqrt(Mth.clamp(Impacts.heft(attacker), 0.5F, 4.0F));
-		float low = Mth.clamp(LOW_VOLUME + taken * LOW_PER_DAMAGE, LOW_VOLUME, LOW_VOLUME_MAX);
+		float heft = Mth.sqrt(KMth.clamp(Impacts.heft(attacker), 0.5F, 4.0F));
+		float low = KMth.clamp(LOW_VOLUME + taken * LOW_PER_DAMAGE, LOW_VOLUME, LOW_VOLUME_MAX);
 		float lowPitch = Math.max(LOW_PITCH_MIN, (LOW_PITCH - taken * LOW_PITCH_PER_DAMAGE) / heft);
 		double speed = attacker.getAttributes().hasAttribute(Attributes.ATTACK_SPEED) ? attacker.getAttributeValue(Attributes.ATTACK_SPEED) : 2.0;
-		float crisp = Mth.clamp(CRISP_VOLUME + taken * CRISP_PER_DAMAGE, CRISP_VOLUME, CRISP_VOLUME_MAX);
-		float crispPitch = Mth.clamp(CRISP_PITCH + (float) speed * CRISP_PITCH_PER_SPEED, CRISP_PITCH_MIN, CRISP_PITCH_MAX);
+		float crisp = KMth.clamp(CRISP_VOLUME + taken * CRISP_PER_DAMAGE, CRISP_VOLUME, CRISP_VOLUME_MAX);
+		float crispPitch = KMth.clamp(CRISP_PITCH + (float) speed * CRISP_PITCH_PER_SPEED, CRISP_PITCH_MIN, CRISP_PITCH_MAX);
 		level.playSound(null, at.x, at.y, at.z, LOW, channel, low, wander(level, lowPitch));
 		level.playSound(null, at.x, at.y, at.z, CRISP, channel, crisp, wander(level, crispPitch));
 	}
 
 	private static float wander(ServerLevel level, float pitch) {
-		return Mth.clamp(pitch + (level.getRandom().nextFloat() - 0.5F) * 2.0F * SPREAD, 0.5F, 2.0F);
+		return KMth.clamp(pitch + (level.getRandom().nextFloat() - 0.5F) * 2.0F * SPREAD, 0.5F, 2.0F);
 	}
 
 	private static void afterDeath(LivingEntity body, DamageSource source) {
@@ -111,7 +112,7 @@ public final class HitWeight {
 
 	/** {@code player}'s blow finished {@code body}: the push on their view. Public for the finishers. */
 	public static void push(ServerPlayer player, LivingEntity body) {
-		float depth = Math.min(PUSH_MAX, PUSH * Mth.sqrt(Mth.clamp(Impacts.heft(body), 1.0F, 4.0F)));
+		float depth = Math.min(PUSH_MAX, PUSH * Mth.sqrt(KMth.clamp(Impacts.heft(body), 1.0F, 4.0F)));
 		ServerPlayNetworking.send(player, new Push(depth, PUSH_TICKS));
 	}
 }

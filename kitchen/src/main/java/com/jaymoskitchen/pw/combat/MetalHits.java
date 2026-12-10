@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.core.ArmourKind;
 import com.jaymoskitchen.pw.power.zfighter.ZFighterAndroid;
@@ -8,6 +9,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -34,7 +37,7 @@ import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BaseFireBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -93,14 +96,14 @@ public final class MetalHits {
 	private static final Set<String> ARMOUR_WORDS = Set.of("plate", "mail", "harness", "iron", "steel", "chainmail", "netherite",
 		"copper", "gold", "bronze");
 	/** Stone that throws a spark when steel strikes it. */
-	private static final Set<SoundType> STONE_SOUNDS = Set.of(SoundType.STONE, SoundType.DEEPSLATE, SoundType.DEEPSLATE_BRICKS,
-		SoundType.DEEPSLATE_TILES, SoundType.POLISHED_DEEPSLATE, SoundType.BASALT, SoundType.TUFF, SoundType.NETHER_ORE);
+	private static final Set<ResourceKey<BlockSoundSet>> STONE_SOUNDS = Set.of(BlockSoundSets.STONE, BlockSoundSets.DEEPSLATE, BlockSoundSets.DEEPSLATE_BRICKS,
+		BlockSoundSets.DEEPSLATE_TILES, BlockSoundSets.POLISHED_DEEPSLATE, BlockSoundSets.BASALT, BlockSoundSets.TUFF, BlockSoundSets.NETHER_ORE);
 	/** What dry fire takes hold of: dry plants, hay and cobweb. */
 	private static final Set<Block> TINDER = Set.of(Blocks.SHORT_GRASS, Blocks.TALL_GRASS, Blocks.FERN, Blocks.LARGE_FERN, Blocks.DEAD_BUSH,
 		Blocks.HAY_BLOCK, Blocks.COBWEB);
-	private static final Set<SoundType> METAL_SOUNDS = Set.of(SoundType.METAL, SoundType.ANVIL, SoundType.LANTERN, SoundType.NETHERITE_BLOCK,
-		SoundType.CHAIN, SoundType.COPPER, SoundType.COPPER_BULB, SoundType.COPPER_GRATE, SoundType.COPPER_GOLEM_STATUE,
-		SoundType.TRIAL_SPAWNER, SoundType.VAULT, SoundType.HEAVY_CORE, SoundType.IRON);
+	private static final Set<ResourceKey<BlockSoundSet>> METAL_SOUNDS = Set.of(BlockSoundSets.METAL, BlockSoundSets.ANVIL, BlockSoundSets.LANTERN, BlockSoundSets.NETHERITE_BLOCK,
+		BlockSoundSets.CHAIN, BlockSoundSets.COPPER, BlockSoundSets.COPPER_BULB, BlockSoundSets.COPPER_GRATE, BlockSoundSets.COPPER_GOLEM_STATUE,
+		BlockSoundSets.TRIAL_SPAWNER, BlockSoundSets.VAULT, BlockSoundSets.HEAVY_CORE, BlockSoundSets.IRON);
 
 	private static final Map<UUID, Long> LAST_BLOCK = new HashMap<>();
 
@@ -196,7 +199,7 @@ public final class MetalHits {
 		if (!metal) {
 			// steel on stone: the edge suffers, and now and then a few dull sparks (more off an ore)
 			Edge.dull(player.getMainHandItem(), Edge.STONE);
-			boolean ore = struck.getSoundType() == SoundType.DEEPSLATE || struck.getSoundType() == SoundType.NETHER_ORE
+			boolean ore = struck.getSounds().filter(k -> k == BlockSoundSets.DEEPSLATE || k == BlockSoundSets.NETHER_ORE).isPresent()
 				|| net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(struck.getBlock()).getPath().endsWith("_ore");
 			if (level.getRandom().nextFloat() < (ore ? ORE_CHANCE : STONE_CHANCE)) {
 				ClashFx.sparks(level, at, player.getEyePosition().subtract(at), ore ? ORE_SPARKS : STONE_SPARKS, STONE_SCALE);
@@ -221,12 +224,12 @@ public final class MetalHits {
 
 	/** A metal block: it sounds like metal, or it's in {@link #METAL_BLOCKS}. */
 	public static boolean metalBlock(BlockState state) {
-		return !state.isAir() && (state.is(METAL_BLOCKS) || METAL_SOUNDS.contains(state.getSoundType()));
+		return !state.isAir() && (state.is(METAL_BLOCKS) || state.getSounds().filter(METAL_SOUNDS::contains).isPresent());
 	}
 
 	/** A stone block steel strikes sparks off: by its sound (stone, deepslate, tuff, basalt, nether ore). */
 	public static boolean stoneBlock(BlockState state) {
-		return !state.isAir() && STONE_SOUNDS.contains(state.getSoundType());
+		return !state.isAir() && state.getSounds().filter(STONE_SOUNDS::contains).isPresent();
 	}
 
 	/**
@@ -329,7 +332,7 @@ public final class MetalHits {
 		}
 		Vec3 toward = attacker.position().subtract(victim.position()).multiply(1.0, 0.0, 1.0);
 		toward = toward.lengthSqr() > 1.0E-6 ? toward.normalize() : Vec3.ZERO;
-		double y = Mth.clamp(attacker.getY() + attacker.getBbHeight() * 0.6, box.minY + 0.1, box.maxY - 0.1);
+		double y = KMth.clamp(attacker.getY() + attacker.getBbHeight() * 0.6, box.minY + 0.1, box.maxY - 0.1);
 		return new Vec3(victim.getX() + toward.x * box.getXsize() * 0.5, y, victim.getZ() + toward.z * box.getZsize() * 0.5);
 	}
 

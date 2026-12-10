@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.combat.Crowds;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -48,14 +49,14 @@ public final class CrowdTurnClient {
 		float done = ease((ticks - 1) / (float)Crowds.TURN_TICKS_EASED), now = ease(ticks / (float)Crowds.TURN_TICKS_EASED);
 		float share = done >= 1.0F ? 1.0F : (now - done) / (1.0F - done);
 		float newYaw = player.getYRot() + Mth.wrapDegrees(yaw - player.getYRot()) * share;
-		float newPitch = Mth.clamp(player.getXRot() + (pitch - player.getXRot()) * share, -90.0F, 90.0F);
+		float newPitch = KMth.clamp(player.getXRot() + (pitch - player.getXRot()) * share, -90.0F, 90.0F);
 		player.setYRot(newYaw);
 		player.setYHeadRot(newYaw);
 		player.setXRot(newPitch);
 	}
 
 	private static float ease(float t) {
-		t = Mth.clamp(t, 0.0F, 1.0F);
+		t = KMth.clamp(t, 0.0F, 1.0F);
 		return t * t * (3.0F - 2.0F * t);
 	}
 }

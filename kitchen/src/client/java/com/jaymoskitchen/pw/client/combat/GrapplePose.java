@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.client.PoseBlend;
 import com.jaymoskitchen.pw.combat.Seize;
 import net.minecraft.client.Minecraft;
@@ -90,11 +91,11 @@ public final class GrapplePose {
 			aimY = Mth.wrapDegrees(yaw - avatar.bodyRot) * Mth.DEG_TO_RAD;
 			pitchDown = (float) -Mth.atan2(to.y, horizontal);
 		}
-		float turn = Mth.clamp(aimY * BODY_TURN, -BODY_TURN_MAX, BODY_TURN_MAX);
+		float turn = KMth.clamp(aimY * BODY_TURN, -BODY_TURN_MAX, BODY_TURN_MAX);
 		float out = -Mth.HALF_PI + pitchDown;
 		if (grab.phase() == Seize.MISS) {
 			// the hands close on air: clapped past each other, the body stumbling on after them
-			float t = Mth.clamp(age / Seize.STUMBLE_TICKS, 0.0F, 1.0F);
+			float t = KMth.clamp(age / Seize.STUMBLE_TICKS, 0.0F, 1.0F);
 			float lean = STUMBLE_LEAN * Mth.sin(Mth.PI * Math.min(1.0F, t * 1.4F));
 			f.set(PoseBlend.HIP_PITCH, lean);
 			for (int arm : grab.both() ? new int[] {mainArm, offArm} : new int[] {mainArm}) {
@@ -109,17 +110,17 @@ public final class GrapplePose {
 			return;
 		}
 		// how far through the sweep: out wide first, then forward and in onto it; full once caught
-		float t = grab.phase() == Seize.CHARGE ? Mth.clamp(age / Seize.CHARGE_TICKS, 0.0F, 1.0F) : 1.0F;
+		float t = grab.phase() == Seize.CHARGE ? KMth.clamp(age / Seize.CHARGE_TICKS, 0.0F, 1.0F) : 1.0F;
 		float open = PoseBlend.smooth(t / SWEEP_OPEN);
 		float close = t <= SWEEP_OPEN ? 0.0F : 1.0F - (1.0F - (t - SWEEP_OPEN) / (1.0F - SWEEP_OPEN)) * (1.0F - (t - SWEEP_OPEN) / (1.0F - SWEEP_OPEN));
 		float lean = LEAN * close;
 		f.set(PoseBlend.HIP_YAW, turn * close);
 		f.set(PoseBlend.HIP_PITCH, lean);
 		float reachX = out - lean;
-		float wound = grab.wind() == Seize.WIND_NONE ? 0.0F : Mth.clamp((now - grab.windSince()) / Seize.WIND_TICKS, 0.0F, 1.0F);
+		float wound = grab.wind() == Seize.WIND_NONE ? 0.0F : KMth.clamp((now - grab.windSince()) / Seize.WIND_TICKS, 0.0F, 1.0F);
 		float heave = 0.0F;
 		if (grab.phase() == Seize.SLAM) {
-			heave = Mth.clamp(age / Seize.SLAM_LIFT_TICKS, 0.0F, 1.0F);
+			heave = KMth.clamp(age / Seize.SLAM_LIFT_TICKS, 0.0F, 1.0F);
 		} else if (grab.wind() == Seize.WIND_THROW) {
 			heave = wound * 0.8F;
 		}

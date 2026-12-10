@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.BlockSfx;
 import java.util.ArrayList;
 import java.util.Locale;
 import java.util.List;
@@ -117,7 +118,7 @@ public final class Shields {
 			return damage;
 		}
 		Vec3 at = victim.getBoundingBox().getCenter();
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.CHAIN_HIT, victim.getSoundSource(), 0.9F, 0.9F);
+		level.playSound(null, at.x, at.y, at.z, BlockSfx.hit(SoundEvents.CHAIN), victim.getSoundSource(), 0.9F, 0.9F);
 		ClashFx.sparks(level, at, at.subtract(attacker.getEyePosition()), 3, 0.5F);
 		return damage * (1.0F - HOOK_THROUGH);
 	}

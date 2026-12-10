@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.client.power.zfighter.ZFighterKiGlow;
 import com.jaymoskitchen.pw.core.Powers;
@@ -403,7 +404,7 @@ public final class LockOnClient {
 		List<Region> regions = LockOnRegions.regions(current);
 		int at = regions.indexOf(LockOnRegions.fit(current, region));
 		// a scroll down (negative) moves the aim down the body
-		int next = Mth.clamp(at - steps, 0, regions.size() - 1);
+		int next = KMth.clamp(at - steps, 0, regions.size() - 1);
 		if (next != at) {
 			region = regions.get(next);
 			eased = false;
@@ -461,10 +462,10 @@ public final class LockOnClient {
 		Vec3 to = LockOnRegions.point(target, LockOnRegions.fit(target, region), eye).subtract(eye);
 		float yaw = (float)(Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F;
 		float pitch = (float)-(Mth.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * Mth.RAD_TO_DEG);
-		float dYaw = Mth.clamp(Mth.wrapDegrees(yaw - player.getYRot()) * EASE, -MAX_TURN, MAX_TURN);
-		float dPitch = Mth.clamp((pitch - player.getXRot()) * EASE, -MAX_TURN, MAX_TURN);
+		float dYaw = KMth.clamp(Mth.wrapDegrees(yaw - player.getYRot()) * EASE, -MAX_TURN, MAX_TURN);
+		float dPitch = KMth.clamp((pitch - player.getXRot()) * EASE, -MAX_TURN, MAX_TURN);
 		player.setYRot(player.getYRot() + dYaw);
-		player.setXRot(Mth.clamp(player.getXRot() + dPitch, -90.0F, 90.0F));
+		player.setXRot(KMth.clamp(player.getXRot() + dPitch, -90.0F, 90.0F));
 		easedYaw = player.getYRot();
 		easedPitch = player.getXRot();
 		eased = true;
@@ -478,7 +479,8 @@ public final class LockOnClient {
 	}
 
 	/** A bracket round the target, in his ki colour, breathing a little; gone a moment after the pick (SHOWN_MS). */
-	private static void marker(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	private static void marker(GuiGraphicsExtractor graphics) {
+		DeltaTracker delta = net.minecraft.client.Minecraft.getInstance().getDeltaTracker();
 		Minecraft minecraft = Minecraft.getInstance();
 		LivingEntity target = target(minecraft);
 		LocalPlayer player = minecraft.player;

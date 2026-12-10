@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.core.Emotes;
 import com.jaymoskitchen.pw.core.Powers;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -94,7 +95,7 @@ public final class EmotePose {
 		if (t == null) {
 			return;
 		}
-		float k = Mth.clamp(Math.min(t, Emotes.WAVE_TICKS - t) / EASE, 0.0F, 1.0F);
+		float k = KMth.clamp(Math.min(t, Emotes.WAVE_TICKS - t) / EASE, 0.0F, 1.0F);
 		k = k * k * (3.0F - 2.0F * k);
 		boolean right = state.mainArm == HumanoidArm.RIGHT;
 		ModelPart arm = right ? h.rightArm : h.leftArm;
@@ -110,9 +111,9 @@ public final class EmotePose {
 	 * and opening out again over {@link Emotes#CLAP_OPEN} ticks; the arms ease down over the last few ticks of the hold.
 	 */
 	private static void clap(HumanoidModel<?> h, float t) {
-		float k = Mth.clamp((Emotes.CLAP_HOLD - t) / EASE, 0.0F, 1.0F);
+		float k = KMth.clamp((Emotes.CLAP_HOLD - t) / EASE, 0.0F, 1.0F);
 		k = k * k * (3.0F - 2.0F * k);
-		float open = Mth.clamp(t / Emotes.CLAP_OPEN, 0.0F, 1.0F);
+		float open = KMth.clamp(t / Emotes.CLAP_OPEN, 0.0F, 1.0F);
 		open = 1.0F - (1.0F - open) * (1.0F - open);
 		float in = CLAP_IN - CLAP_APART * open;
 		h.rightArm.xRot = Mth.lerp(k, h.rightArm.xRot, -1.3F);
@@ -125,7 +126,7 @@ public final class EmotePose {
 
 	/** The whistle: the main hand brought up to the lips, the head tipped back a touch, eased in and out. */
 	private static void whistle(HumanoidModel<?> h, AvatarRenderState state, float t) {
-		float k = Mth.clamp(Math.min(t, Emotes.WHISTLE_TICKS - t) / EASE, 0.0F, 1.0F);
+		float k = KMth.clamp(Math.min(t, Emotes.WHISTLE_TICKS - t) / EASE, 0.0F, 1.0F);
 		k = k * k * (3.0F - 2.0F * k);
 		boolean right = state.mainArm == HumanoidArm.RIGHT;
 		ModelPart arm = right ? h.rightArm : h.leftArm;
@@ -253,7 +254,7 @@ public final class EmotePose {
 		boolean right = state.mainArm == HumanoidArm.RIGHT;
 		ModelPart main = right ? h.rightArm : h.leftArm, off = right ? h.leftArm : h.rightArm;
 		float out = right ? 1.0F : -1.0F;
-		float flick = t > 10.0F ? Mth.clamp((t - 10.0F) / 6.0F, 0.0F, 1.0F) : 0.0F;
+		float flick = t > 10.0F ? KMth.clamp((t - 10.0F) / 6.0F, 0.0F, 1.0F) : 0.0F;
 		h.body.xRot = Mth.lerp(k, h.body.xRot, 0.28F);
 		h.body.y = Mth.lerp(k, h.body.y, 2.0F);
 		h.head.y = Mth.lerp(k, h.head.y, 2.6F);
@@ -344,7 +345,7 @@ public final class EmotePose {
 
 	/** The beckon: off hand out, palm up; the main hand out too, its forearm curling back toward you twice. */
 	private static void beckon(HumanoidModel<?> h, AvatarRenderState state, float t) {
-		float k = Mth.clamp(Math.min(t, Emotes.TAUNT_TICKS - t) / EASE, 0.0F, 1.0F);
+		float k = KMth.clamp(Math.min(t, Emotes.TAUNT_TICKS - t) / EASE, 0.0F, 1.0F);
 		k = k * k * (3.0F - 2.0F * k);
 		boolean right = state.mainArm == HumanoidArm.RIGHT;
 		ModelPart main = right ? h.rightArm : h.leftArm, off = right ? h.leftArm : h.rightArm;
@@ -366,7 +367,7 @@ public final class EmotePose {
 	 * the legs set wide.
 	 */
 	private static void showman(HumanoidModel<?> h, float t) {
-		float k = Mth.clamp(Math.min(t, Emotes.TAUNT_TICKS - t) / EASE, 0.0F, 1.0F);
+		float k = KMth.clamp(Math.min(t, Emotes.TAUNT_TICKS - t) / EASE, 0.0F, 1.0F);
 		k = k * k * (3.0F - 2.0F * k);
 		float curl = Math.max(0.0F, Mth.sin(t * 0.42F));
 		h.body.xRot = Mth.lerp(k, h.body.xRot, 0.45F);
@@ -394,7 +395,7 @@ public final class EmotePose {
 
 	/** Eased 0..1..0 over a gesture {@code length} ticks long. */
 	static float ease(float t, float length) {
-		float k = Mth.clamp(Math.min(t, length - t) / EASE, 0.0F, 1.0F);
+		float k = KMth.clamp(Math.min(t, length - t) / EASE, 0.0F, 1.0F);
 		return k * k * (3.0F - 2.0F * k);
 	}
 
@@ -412,7 +413,7 @@ public final class EmotePose {
 		float out = right ? 1.0F : -1.0F;
 		switch (kind) {
 			case Emotes.SNAP -> {
-				k = ease(t, length) > 0.0F ? Mth.clamp(Math.min(t, length - t) / 3.0F, 0.0F, 1.0F) : 0.0F;
+				k = ease(t, length) > 0.0F ? KMth.clamp(Math.min(t, length - t) / 3.0F, 0.0F, 1.0F) : 0.0F;
 				float flick = t > 3.0F && t < 6.0F ? 0.25F : 0.0F;
 				main.xRot = Mth.lerp(k, main.xRot, -1.25F - flick);
 				main.yRot = Mth.lerp(k, main.yRot, -out * 0.15F);

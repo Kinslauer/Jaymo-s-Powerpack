@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.client.PoseBlend;
 import com.jaymoskitchen.pw.client.PoseTakeover;
 import com.jaymoskitchen.pw.client.power.wind.CombatAnimCompat;
@@ -156,14 +157,14 @@ public final class ParryPose {
 				if (!parry.claw() && parry.stance() != GuardStances.MID) {
 					// (guard stances) held on its line, the look only tips it a little further along it
 					boolean high = parry.stance() == GuardStances.HIGH;
-					float look = Mth.clamp(state.xRot / LOOK_FULL, -1.0F, 1.0F) * (high ? -1.0F : 1.0F);
-					float t = Mth.clamp(STANCE_SHARE + look * STANCE_LOOK, 0.0F, 1.0F);
+					float look = KMth.clamp(state.xRot / LOOK_FULL, -1.0F, 1.0F) * (high ? -1.0F : 1.0F);
+					float t = KMth.clamp(STANCE_SHARE + look * STANCE_LOOK, 0.0F, 1.0F);
 					arms = mixed(arms, high ? HIGH : LOW, t);
 					hips = mixed(hips, high ? HIGH_HIPS : LOW_HIPS, t);
 				} else if (!parry.claw()) {
 					// (Andy, 2026-12-01: "the blade to track within the camera for blocking") held up, the guard follows the
 					// eyes: raised toward the high line looking up, dropped toward the low line looking down
-					float look = Mth.clamp(state.xRot / LOOK_FULL, -1.0F, 1.0F);
+					float look = KMth.clamp(state.xRot / LOOK_FULL, -1.0F, 1.0F);
 					float[] toward = look < 0.0F ? HIGH : LOW, towardHips = look < 0.0F ? HIGH_HIPS : LOW_HIPS;
 					float t = Math.abs(look) * LOOK_SHARE;
 					arms = mixed(arms, toward, t);

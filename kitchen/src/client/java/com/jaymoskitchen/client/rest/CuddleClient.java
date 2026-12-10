@@ -196,11 +196,11 @@ public final class CuddleClient {
 		Button yes = letIn == null ? null : letIn.get(), no = notTonight == null ? null : notTonight.get();
 		boolean open = asker >= 0;
 		if (yes != null) {
-			yes.visible = open;
+			yes.setVisible(open);
 			yes.setMessage(letInLabel());
 		}
 		if (no != null) {
-			no.visible = open;
+			no.setVisible(open);
 		}
 	}
 

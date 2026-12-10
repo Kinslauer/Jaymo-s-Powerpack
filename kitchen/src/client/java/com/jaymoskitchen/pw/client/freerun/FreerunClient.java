@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.freerun;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.client.LedgeClient;
 import com.jaymoskitchen.pw.core.Ledge;
 import com.jaymoskitchen.pw.freerun.FastRun;

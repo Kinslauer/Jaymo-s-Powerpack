@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -40,7 +41,7 @@ public final class HeavyHold {
 			}
 			float go = released - start;
 			if (released < 0L || age <= go) {
-				float k = Mth.clamp((age - CATCH) / CREEP, 0.0F, 1.0F);
+				float k = KMth.clamp((age - CATCH) / CREEP, 0.0F, 1.0F);
 				float wound = Math.min(Math.max(impact * WOUND, CATCH + WOUND_LEAST), Math.max(CATCH, impact - WOUND_LEAST));
 				return CATCH + (wound - CATCH) * k * (2.0F - k);
 			}

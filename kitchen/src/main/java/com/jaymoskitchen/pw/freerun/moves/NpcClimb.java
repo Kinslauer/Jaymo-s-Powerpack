@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.freerun.moves;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.core.ArmourEase;
 import com.jaymoskitchen.pw.core.Ledge;

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.core.LockOn;
 import io.netty.buffer.ByteBuf;
@@ -115,9 +116,9 @@ public final class IncomingBlows {
 
 	private static void send(ServerPlayer target, LivingEntity attacker, int ticks, boolean heavy, boolean yellow, boolean tell) {
 		if (ServerPlayNetworking.canSend(target, Incoming.TYPE)) {
-			ServerPlayNetworking.send(target, new Incoming(attacker.getId(), Mth.clamp(ticks, MIN_TICKS, MAX_TICKS), heavy, tell, yellow));
+			ServerPlayNetworking.send(target, new Incoming(attacker.getId(), KMth.clamp(ticks, MIN_TICKS, MAX_TICKS), heavy, tell, yellow));
 		}
 		// in Time Flow the blow is marked over its attacker from now, and met as it comes (docs/Crowd-Fights-Plan.md, steps 2 and 3)
-		com.jaymoskitchen.pw.power.chrono.ChronoFlow.coming(target, attacker, Mth.clamp(ticks, MIN_TICKS, MAX_TICKS), heavy);
+		com.jaymoskitchen.pw.power.chrono.ChronoFlow.coming(target, attacker, KMth.clamp(ticks, MIN_TICKS, MAX_TICKS), heavy);
 	}
 }

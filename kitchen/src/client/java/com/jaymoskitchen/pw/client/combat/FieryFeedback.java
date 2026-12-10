@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.client.power.zfighter.ZFighterImpactFramesClient;
 import com.jaymoskitchen.pw.combat.FieryCombat;
@@ -110,7 +111,7 @@ public final class FieryFeedback {
 			if (entity == minecraft.player) {
 				// A guarded hit arrives as "guard", never as "hurt".
 				hurtAt = ticks;
-				hurtStrength = Mth.clamp(strength / 12.0F, 0.2F, 1.0F);
+				hurtStrength = KMth.clamp(strength / 12.0F, 0.2F, 1.0F);
 			}
 			return;
 		}
@@ -146,10 +147,11 @@ public final class FieryFeedback {
 	private static void sound(LivingEntity entity, String name, float volume, float pitch) {
 		SoundEvent event = SOUNDS.computeIfAbsent(name, key -> SoundEvent.createVariableRangeEvent(JaymosPowers.id("fiery." + key)));
 		entity.level().playLocalSound(entity.getX(), entity.getY(), entity.getZ(), event, SoundSource.PLAYERS, volume,
-			Mth.clamp(pitch, 0.5F, 2.0F), false);
+			KMth.clamp(pitch, 0.5F, 2.0F), false);
 	}
 
-	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	private static void draw(GuiGraphicsExtractor graphics) {
+		DeltaTracker delta = net.minecraft.client.Minecraft.getInstance().getDeltaTracker();
 		float partial = delta.getGameTimeDeltaPartialTick(false);
 		float impact = ticks - impactAt + partial;
 		if (impact >= 0.0F && impact < IMPACT_TICKS && ZFighterImpactFramesClient.enabled()) {
@@ -164,7 +166,7 @@ public final class FieryFeedback {
 	/** Our own orange crosshair burst, deliberately separate from the monochrome world shader. */
 	private static void ring(GuiGraphicsExtractor graphics, float t) {
 		int cx = graphics.guiWidth() / 2, cy = graphics.guiHeight() / 2;
-		float radius = Mth.lerp(Mth.clamp(t, 0.0F, 1.0F), 8.0F, 42.0F);
+		float radius = Mth.lerp(KMth.clamp(t, 0.0F, 1.0F), 8.0F, 42.0F);
 		int alpha = Math.round(255.0F * (1.0F - t) * (1.0F - t));
 		int colour = alpha << 24 | 0xFF7A18;
 		int segments = 40;

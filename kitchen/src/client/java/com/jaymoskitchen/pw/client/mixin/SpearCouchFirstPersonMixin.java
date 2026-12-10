@@ -48,8 +48,8 @@ abstract class SpearCouchFirstPersonMixin {
 		SpearCouch.couch(pose, hand == InteractionHand.MAIN_HAND ? player.getMainArm() : player.getMainArm().getOpposite(), reach);
 	}
 
-	@WrapOperation(method = "submitArmWithItem", at = @At(value = "INVOKE",
-		target = "Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;swingArm(FLcom/mojang/blaze3d/vertex/PoseStack;ILnet/minecraft/world/entity/HumanoidArm;)V"))
+	@WrapOperation(method = "submitArmWithItem", require = 0, at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;swingArmWithItem(FLcom/mojang/blaze3d/vertex/PoseStack;ILnet/minecraft/world/entity/HumanoidArm;)V"))
 	private void jaymoskitchen$noSpearSwing(FirstPersonHandsAndItemsRenderer self, float attack, PoseStack pose, int side, HumanoidArm arm,
 		Operation<Void> original, @Local(argsOnly = true) ItemStack stack) {
 		if (!SpearCouch.spear(stack)) {
@@ -57,13 +57,27 @@ abstract class SpearCouchFirstPersonMixin {
 		}
 	}
 
-	@WrapOperation(method = "submitArmWithItem", at = @At(value = "INVOKE",
-		target = "Lnet/minecraft/client/model/effects/SpearAnimations;firstPersonAttack(FLcom/mojang/blaze3d/vertex/PoseStack;ILnet/minecraft/world/entity/HumanoidArm;)V"))
-	private void jaymoskitchen$noSpearStab(float attack, PoseStack pose, int side, HumanoidArm arm, Operation<Void> original,
-		@Local(argsOnly = true) ItemStack stack) {
-		if (!SpearCouch.spear(stack)) {
-			original.call(attack, pose, side, arm);
+	/** (26.4: the swing and the spear's stab moved into applyItemSwingAnimation, which has the hand, not the stack) */
+	@WrapOperation(method = "applyItemSwingAnimation", require = 0, at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;swingArmWithItem(FLcom/mojang/blaze3d/vertex/PoseStack;ILnet/minecraft/world/entity/HumanoidArm;)V"))
+	private void jaymoskitchen$noSpearSwingIn(FirstPersonHandsAndItemsRenderer self, float attack, PoseStack pose, int side, HumanoidArm arm,
+		Operation<Void> original, @Local(argsOnly = true) InteractionHand hand) {
+		if (!jaymoskitchen$spearIn(hand)) {
+			original.call(self, attack, pose, side, arm);
 		}
+	}
+
+	@WrapOperation(method = "applyItemSwingAnimation", require = 0, at = @At(value = "INVOKE",
+		target = "Lnet/minecraft/client/model/effects/SpearAnimations;firstPersonAttack(FLcom/mojang/blaze3d/vertex/PoseStack;I)V"))
+	private void jaymoskitchen$noSpearStab(float attack, PoseStack pose, int side, Operation<Void> original, @Local(argsOnly = true) InteractionHand hand) {
+		if (!jaymoskitchen$spearIn(hand)) {
+			original.call(attack, pose, side);
+		}
+	}
+
+	private static boolean jaymoskitchen$spearIn(InteractionHand hand) {
+		var player = net.minecraft.client.Minecraft.getInstance().player;
+		return player != null && SpearCouch.spear(player.getItemInHand(hand));
 	}
 
 	@WrapOperation(method = "submitArmWithItem", at = @At(value = "INVOKE",

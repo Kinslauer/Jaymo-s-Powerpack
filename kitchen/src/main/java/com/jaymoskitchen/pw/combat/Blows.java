@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.pw.armory.WarArms;
 import com.jaymoskitchen.pw.compat.BetterCombatWeapons;
 import com.jaymoskitchen.pw.core.ArmourFace;
@@ -364,12 +365,12 @@ public final class Blows {
 				sparks = bites ? 6 : 4;
 			}
 			case MAIL -> {
-				sound = bites ? SoundEvents.CHAIN_BREAK : SoundEvents.CHAIN_HIT;
+				sound = bites ? BlockSfx.breakOf(SoundEvents.CHAIN) : BlockSfx.hit(SoundEvents.CHAIN);
 				pitch = bites ? 1.1F : 1.3F;
 				sparks = bites ? 0 : 3;
 			}
 			default -> {
-				sound = SoundEvents.WOOL_HIT;
+				sound = BlockSfx.hit(SoundEvents.WOOL);
 				pitch = 0.8F;
 				sparks = 0;
 			}

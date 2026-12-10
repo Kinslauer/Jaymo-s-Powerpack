@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.armory.NpcHolster;
 import com.jaymoskitchen.pw.client.PoseBlend;
@@ -303,8 +304,8 @@ public final class ArmedPose {
 		}
 		PoseBlend.Frame f = new PoseBlend.Frame(h);
 		boolean right = held.right();
-		float walk = Mth.clamp(state.walkAnimationSpeed / WALK_FULL, 0.0F, 1.0F);
-		float run = Mth.clamp((state.walkAnimationSpeed - RUN_FROM) / (RUN_FULL - RUN_FROM), 0.0F, 1.0F);
+		float walk = KMth.clamp(state.walkAnimationSpeed / WALK_FULL, 0.0F, 1.0F);
+		float run = KMth.clamp((state.walkAnimationSpeed - RUN_FROM) / (RUN_FULL - RUN_FROM), 0.0F, 1.0F);
 		float still = 1.0F - walk;
 		float crouch = state.isCrouching ? 1.0F : 0.0F;
 		float breath = Mth.sin(state.ageInTicks * Mth.TWO_PI / BREATH_TICKS) * still;
@@ -500,7 +501,7 @@ public final class ArmedPose {
 	}
 
 	private static float smooth(float t) {
-		t = Mth.clamp(t, 0.0F, 1.0F);
+		t = KMth.clamp(t, 0.0F, 1.0F);
 		return t * t * (3.0F - 2.0F * t);
 	}
 }

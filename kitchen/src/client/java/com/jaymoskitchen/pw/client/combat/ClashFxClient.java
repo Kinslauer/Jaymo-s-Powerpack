@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.combat.ClashFx;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.minecraft.client.Camera;
@@ -64,14 +65,14 @@ public final class ClashFxClient {
 	/** A shower of sparks at {@code at}, made here (no packet): see {@link ClashFx#sparks}. */
 	public static void sparks(ClientLevel level, Vec3 at, @Nullable Vec3 line, int count, float scale) {
 		Vec3 l = line == null || line.lengthSqr() < 1.0E-6 ? Vec3.ZERO : line.normalize();
-		level.addParticle(new ClashFx.Burst((float)l.x, (float)l.y, (float)l.z, Mth.clamp(count, 1, ClashFx.MAX_BURST), scale, 0xFFFFFF, false),
+		level.addParticle(new ClashFx.Burst((float)l.x, (float)l.y, (float)l.z, KMth.clamp(count, 1, ClashFx.MAX_BURST), scale, 0xFFFFFF, false),
 			true, false, at.x, at.y, at.z, 0.0, 0.0, 0.0);
 	}
 
 	/** Shards of wood at {@code at}, made here (no packet): see {@link ClashFx#splinters}. */
 	public static void splinters(ClientLevel level, Vec3 at, @Nullable Vec3 line, int count, int color) {
 		Vec3 l = line == null || line.lengthSqr() < 1.0E-6 ? Vec3.ZERO : line.normalize();
-		level.addParticle(new ClashFx.Burst((float)l.x, (float)l.y, (float)l.z, Mth.clamp(count, 1, ClashFx.MAX_BURST), 1.0F, color, true),
+		level.addParticle(new ClashFx.Burst((float)l.x, (float)l.y, (float)l.z, KMth.clamp(count, 1, ClashFx.MAX_BURST), 1.0F, color, true),
 			true, false, at.x, at.y, at.z, 0.0, 0.0, 0.0);
 	}
 
@@ -103,7 +104,7 @@ public final class ClashFxClient {
 	}
 
 	private static TextureAtlasSprite fierySprite(SpriteSet sprites, int first, int frame, int frames) {
-		return sprites.get(first + Mth.clamp(frame, 0, frames - 1), SPRITE_COUNT - 1);
+		return sprites.get(first + KMth.clamp(frame, 0, frames - 1), SPRITE_COUNT - 1);
 	}
 
 
@@ -196,10 +197,10 @@ public final class ClashFxClient {
 				float k = t / 0.3F;
 				this.setColor(1.0F, Mth.lerp(k, 0.98F, 0.78F), Mth.lerp(k, 0.82F, 0.28F));
 			} else {
-				float k = Mth.clamp((t - 0.3F) / 0.7F, 0.0F, 1.0F);
+				float k = KMth.clamp((t - 0.3F) / 0.7F, 0.0F, 1.0F);
 				this.setColor(Mth.lerp(k, 1.0F, 0.78F), Mth.lerp(k, 0.78F, 0.2F), Mth.lerp(k, 0.28F, 0.06F));
 			}
-			this.alpha = t < 0.66F ? 1.0F : Mth.clamp(1.0F - (t - 0.66F) / 0.34F, 0.0F, 1.0F);
+			this.alpha = t < 0.66F ? 1.0F : KMth.clamp(1.0F - (t - 0.66F) / 0.34F, 0.0F, 1.0F);
 		}
 
 		@Override
@@ -240,7 +241,7 @@ public final class ClashFxClient {
 
 		@Override
 		public float getQuadSize(float partial) {
-			float t = Mth.clamp((this.age + partial) / this.lifetime, 0.0F, 1.0F);
+			float t = KMth.clamp((this.age + partial) / this.lifetime, 0.0F, 1.0F);
 			return this.fullSize * (1.0F - 0.55F * t) * this.tailScale;
 		}
 
@@ -280,7 +281,7 @@ public final class ClashFxClient {
 		public void tick() {
 			super.tick();
 			setSprite(fierySprite(sprites, clash ? CLASH_SPRITE : PARRY_SPRITE, age * 5 / lifetime, 5));
-			this.alpha = Mth.clamp((lifetime - age) / 2.0F, 0.0F, 1.0F);
+			this.alpha = KMth.clamp((lifetime - age) / 2.0F, 0.0F, 1.0F);
 		}
 
 		@Override
@@ -310,12 +311,12 @@ public final class ClashFxClient {
 		public void tick() {
 			super.tick();
 			setSprite(fierySprite(sprites, RING_SPRITE, age * 8 / lifetime, 8));
-			this.alpha = Mth.clamp((lifetime - age) / 2.0F, 0.0F, 1.0F);
+			this.alpha = KMth.clamp((lifetime - age) / 2.0F, 0.0F, 1.0F);
 		}
 
 		@Override
 		public float getQuadSize(float partial) {
-			return Mth.lerp(Mth.clamp((age + partial) / lifetime, 0.0F, 1.0F), 0.35F, 1.4F);
+			return Mth.lerp(KMth.clamp((age + partial) / lifetime, 0.0F, 1.0F), 0.35F, 1.4F);
 		}
 
 		@Override
@@ -359,7 +360,7 @@ public final class ClashFxClient {
 				this.roll += this.spin;
 			}
 			int fadeFrom = this.lifetime - 8;
-			this.alpha = this.age < fadeFrom ? 1.0F : Mth.clamp(1.0F - (this.age - fadeFrom) / 8.0F, 0.0F, 1.0F);
+			this.alpha = this.age < fadeFrom ? 1.0F : KMth.clamp(1.0F - (this.age - fadeFrom) / 8.0F, 0.0F, 1.0F);
 		}
 
 		@Override

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.freerun.moves;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.client.freerun.AirFlipClient;
 import com.jaymoskitchen.pw.client.freerun.FreerunClient;

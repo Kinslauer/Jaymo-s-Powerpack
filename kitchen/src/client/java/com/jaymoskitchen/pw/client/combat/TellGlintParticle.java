@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.combat.AttackTells;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -114,7 +115,7 @@ public final class TellGlintParticle extends SingleQuadParticle {
 		this.oRoll = this.roll;
 		this.roll += SPIN;
 		int fadeFrom = this.lifetime - 2;
-		this.alpha = this.age < fadeFrom ? 1.0F : Mth.clamp(1.0F - (this.age - fadeFrom) / 2.0F, 0.0F, 1.0F);
+		this.alpha = this.age < fadeFrom ? 1.0F : KMth.clamp(1.0F - (this.age - fadeFrom) / 2.0F, 0.0F, 1.0F);
 	}
 
 	@Override
@@ -122,14 +123,14 @@ public final class TellGlintParticle extends SingleQuadParticle {
 		float t = this.age + partial;
 		if (t < POP) {
 			// pop: from a speck to past full
-			return this.fullSize * OVERSHOOT * Mth.clamp(0.25F + 0.75F * t / POP, 0.0F, 1.0F);
+			return this.fullSize * OVERSHOOT * KMth.clamp(0.25F + 0.75F * t / POP, 0.0F, 1.0F);
 		}
 		float shrinkFrom = this.lifetime - 3;
 		if (t < shrinkFrom) {
 			// settle back to full
-			return this.fullSize * Mth.lerp(Mth.clamp((t - POP) / 2.0F, 0.0F, 1.0F), OVERSHOOT, 1.0F);
+			return this.fullSize * Mth.lerp(KMth.clamp((t - POP) / 2.0F, 0.0F, 1.0F), OVERSHOOT, 1.0F);
 		}
-		return this.fullSize * Mth.clamp(1.0F - (t - shrinkFrom) / 3.0F * 0.8F, 0.0F, 1.0F);
+		return this.fullSize * KMth.clamp(1.0F - (t - shrinkFrom) / 3.0F * 0.8F, 0.0F, 1.0F);
 	}
 
 	@Override

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.freerun.moves.NpcClimb;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;

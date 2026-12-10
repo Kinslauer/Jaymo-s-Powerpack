@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.BlockSfx;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -206,7 +207,7 @@ public final class HuskBurrow {
 			husk.setTarget(waker);
 		}
 		if (husk.level() instanceof ServerLevel level) {
-			level.playSound(null, husk.getX(), husk.getY(), husk.getZ(), SoundEvents.SAND_BREAK, SoundSource.HOSTILE, 1.0F, 0.7F);
+			level.playSound(null, husk.getX(), husk.getY(), husk.getZ(), BlockSfx.breakOf(SoundEvents.SAND), SoundSource.HOSTILE, 1.0F, 0.7F);
 		}
 	}
 
@@ -267,7 +268,7 @@ public final class HuskBurrow {
 		husk.setPose(Pose.CROUCHING);
 		SINKING.put(husk, SINK_TICKS);
 		if (husk.level() instanceof ServerLevel level) {
-			level.playSound(null, husk.getX(), husk.getY(), husk.getZ(), SoundEvents.SAND_BREAK, SoundSource.HOSTILE, 1.0F, 0.6F);
+			level.playSound(null, husk.getX(), husk.getY(), husk.getZ(), BlockSfx.breakOf(SoundEvents.SAND), SoundSource.HOSTILE, 1.0F, 0.6F);
 		}
 	}
 
@@ -322,7 +323,7 @@ public final class HuskBurrow {
 				SPRAY, 0.4, 0.1, 0.4, 0.15);
 		}
 		if (left % SOUND_EVERY == 0) {
-			level.playSound(null, husk.getX(), husk.getY(), husk.getZ(), SoundEvents.SAND_HIT, SoundSource.HOSTILE, 0.9F, 0.8F);
+			level.playSound(null, husk.getX(), husk.getY(), husk.getZ(), BlockSfx.hit(SoundEvents.SAND), SoundSource.HOSTILE, 0.9F, 0.8F);
 		}
 	}
 }

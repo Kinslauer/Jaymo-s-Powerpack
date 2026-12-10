@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.hud;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.core.Emotes;
 import java.util.ArrayList;
@@ -44,7 +45,8 @@ public final class BirdCallHud {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosPowers.id("bird_call"), BirdCallHud::draw);
 	}
 
-	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	private static void draw(GuiGraphicsExtractor graphics) {
+		DeltaTracker delta = net.minecraft.client.Minecraft.getInstance().getDeltaTracker();
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.player == null || minecraft.level == null || MARKS.isEmpty()) {
 			return;
@@ -55,7 +57,7 @@ public final class BirdCallHud {
 		Camera camera = minecraft.gameRenderer.mainCamera();
 		for (Mark m : MARKS) {
 			long left = m.until - now;
-			int alpha = Mth.clamp((int)(255 * Math.min(1.0F, left / (float)FADE_TICKS)), 16, 255);
+			int alpha = KMth.clamp((int)(255 * Math.min(1.0F, left / (float)FADE_TICKS)), 16, 255);
 			Vec3 d = m.at.subtract(camera.position());
 			Vector3fc forward = camera.forwardVector(), side = camera.leftVector(), up = camera.upVector();
 			double z = d.x * forward.x() + d.y * forward.y() + d.z * forward.z();
@@ -74,8 +76,8 @@ public final class BirdCallHud {
 				sy = h * 0.5 - y / len * h;
 			}
 			boolean edge = sx < EDGE || sy < EDGE || sx > w - EDGE || sy > h - EDGE;
-			sx = Mth.clamp(sx, EDGE, w - EDGE);
-			sy = Mth.clamp(sy, EDGE + 10, h - EDGE);
+			sx = KMth.clamp(sx, EDGE, w - EDGE);
+			sy = KMth.clamp(sy, EDGE + 10, h - EDGE);
 			int cx = (int)sx, cy = (int)sy;
 			int c = alpha << 24 | COLOR;
 			// a small diamond

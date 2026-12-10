@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.client.MotionSettings;
 import com.jaymoskitchen.pw.client.PoseTakeover;
 import com.jaymoskitchen.pw.combat.BeastMoments;
@@ -97,7 +98,7 @@ public final class BeastMomentsClient {
 		if (taken < big) {
 			return;
 		}
-		JOLTS.put(entity.getId(), new Jolt(Mth.clamp(taken / (big * 2.5F), 0.45F, 1.0F), Util.getMillis()));
+		JOLTS.put(entity.getId(), new Jolt(KMth.clamp(taken / (big * 2.5F), 0.45F, 1.0F), Util.getMillis()));
 	}
 
 	/** From the renderer's extract: this frame's moments on a beast, or none. */
@@ -114,9 +115,9 @@ public final class BeastMomentsClient {
 		if (t != null && t.on(tick)) {
 			float in = now - t.at(), left = t.at() + t.ticks() - now;
 			heavy = t.heavy();
-			tell = smooth(Mth.clamp(in / SETTLE, 0.0F, 1.0F));
+			tell = smooth(KMth.clamp(in / SETTLE, 0.0F, 1.0F));
 			if (left < LUNGE) {
-				lunge = smooth(Mth.clamp(1.0F - left / LUNGE, 0.0F, 1.0F));
+				lunge = smooth(KMth.clamp(1.0F - left / LUNGE, 0.0F, 1.0F));
 				tell *= 1.0F - lunge;
 			}
 		}
@@ -217,7 +218,7 @@ public final class BeastMomentsClient {
 					poseStack.translate(0.0F, -h * BACK_SINK * s, 0.0F);
 					noseDown(poseStack, w, BACK_PITCH * s);
 				}
-				case REAR -> rearAbout(poseStack, w, REAR_UP * Mth.sin(Mth.PI * Mth.clamp(m.reactT() * 1.15F, 0.0F, 1.0F)));
+				case REAR -> rearAbout(poseStack, w, REAR_UP * Mth.sin(Mth.PI * KMth.clamp(m.reactT() * 1.15F, 0.0F, 1.0F)));
 				case SKITTER -> rearAbout(poseStack, w, SKITTER_LIFT * s * (0.8F + 0.2F * Mth.sin(m.age() * 2.1F)));
 				case VEER -> poseStack.rotate(Axis.ZP.rotationDegrees(VEER_TILT * s));
 			}
@@ -276,7 +277,7 @@ public final class BeastMomentsClient {
 			switch (m.react()) {
 				case BACK -> turn(rig.head(), 0.4F * s, 0.0F);
 				case REAR -> {
-					float up = Mth.sin(Mth.PI * Mth.clamp(m.reactT() * 1.15F, 0.0F, 1.0F));
+					float up = Mth.sin(Mth.PI * KMth.clamp(m.reactT() * 1.15F, 0.0F, 1.0F));
 					turnAll(rig.front(), -1.3F * up);
 					turn(rig.head(), -0.45F * up, 0.0F);
 				}
@@ -329,7 +330,7 @@ public final class BeastMomentsClient {
 	/** Up fast, held, eased out over the last of it. */
 	private static float bump(float p, float in, float holdTo) {
 		float e = p < in ? p / in : p < holdTo ? 1.0F : 1.0F - (p - holdTo) / (1.0F - holdTo);
-		return smooth(Mth.clamp(e, 0.0F, 1.0F));
+		return smooth(KMth.clamp(e, 0.0F, 1.0F));
 	}
 
 	private static float smooth(float t) {

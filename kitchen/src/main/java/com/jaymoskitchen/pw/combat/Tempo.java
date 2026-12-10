@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import io.netty.buffer.ByteBuf;
 import java.lang.invoke.MethodHandle;
@@ -219,7 +220,7 @@ public final class Tempo {
 	public static int shakyTicks(Player player) {
 		double speed = player.getAttributes().hasAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED)
 			? player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED) : SHAKY_BASE_SPEED;
-		float cut = (float)net.minecraft.util.Mth.clamp(speed / SHAKY_BASE_SPEED - 1.0, 0.0, SHAKY_FAST_CUT);
+		float cut = (float)com.jaymoskitchen.KMth.clamp(speed / SHAKY_BASE_SPEED - 1.0, 0.0, SHAKY_FAST_CUT);
 		return Math.max(1, Math.round(SHAKY_TICKS * (1.0F - cut)));
 	}
 

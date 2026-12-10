@@ -96,7 +96,9 @@ public final class StringPickScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(final GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+		float a = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
 		int x = left(), y = top();
 		UiStyle.panelFramed(graphics, x, y, W, boxHeight(), UiStyle.ACCENT);
 		graphics.centeredText(font, title, x + W / 2, y + PAD, UiStyle.ACCENT);
@@ -106,6 +108,6 @@ public final class StringPickScreen extends Screen {
 		}
 		graphics.text(font, Component.translatable("screen.jaymoskitchen.string_pick.hint"), x + PAD, y + PAD + TITLE + family.blows() * ROW + 4,
 			UiStyle.DIM, false);
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 	}
 }
