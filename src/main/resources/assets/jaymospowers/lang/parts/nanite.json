@@ -714,6 +714,8 @@
 	"jaymosnanites.world.free": "Powers are free for everyone here, as in creative. (/nanoworld costs on to make them cost energy in survival)",
 	"jaymosnanites.world.no_such_power": "No power called \"%s\" (try: all, %s)",
 	"jaymosnanites.world.now_cost": "Powers now cost energy in survival in this world.",
+	"jaymosnanites.command.maxed": "Every nanite power is open and on for %s player(s), energy and minerals full.",
+	"jaymosnanites.command.reset": "Nanites back to the starter powers for %s player(s).",
 	"jaymosnanites.world.now_free": "Powers are now free for everyone in this world, as in creative.",
 	"jaymosnanites.world.power_allowed": "The %s power is now allowed in this world.",
 	"jaymosnanites.world.power_off": "The %s power is now switched off for everyone in this world.",

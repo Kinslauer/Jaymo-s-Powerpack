@@ -63,6 +63,7 @@ public final class NaniteTests {
 		NanoOpening.fresh(player, NanoState.DEFAULT.withAbsorbed(true));
 		check(helper, NanoOpening.open(player, NanoFeatures.GLIDER), "a new host has the glider");
 		check(helper, NanoOpening.open(player, NanoFeatures.SUIT), "a new host has the suit");
+		check(helper, NanoOpening.open(player, NanoFeatures.SWARM), "a new host has the scout swarm (the first form)");
 		check(helper, !NanoOpening.open(player, NanoFeatures.BALL), "a new host doesn't have the ball yet");
 		check(helper, !NanoOpening.mastered(player), "a new host hasn't mastered them all");
 		helper.succeed();
@@ -76,6 +77,18 @@ public final class NaniteTests {
 		check(helper, NanoOpening.openNext(player), "there's a next power to open");
 		check(helper, (player.getAttached(NanoOpening.OPENED) & NanoOpening.ORDER[0]) != 0, "the first in order is open now");
 		check(helper, (NanoAttachments.get(player).features() & NanoOpening.ORDER[0]) != 0, "and switched on");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void maxCommandOpensEverything(final GameTestHelper helper) {
+		// (/nanites max) every power open and on, energy and minerals full: mastered
+		final ServerPlayer player = survivor(helper);
+		final NanoState state = NanoOpening.openAll(player, NanoOpening.fresh(player, NanoState.DEFAULT.withAbsorbed(true)));
+		NanoAttachments.set(player, state);
+		check(helper, NanoOpening.mastered(player), "every power is open");
+		check(helper, (NanoAttachments.get(player).features() & NanoFeatures.ALL) == NanoFeatures.ALL, "and switched on");
+		check(helper, Minerals.store(player) >= Minerals.MOST, "the mineral store is full");
 		helper.succeed();
 	}
 

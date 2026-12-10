@@ -690,14 +690,15 @@ public final class PowerWheel extends Screen {
 
 		// forms
 		if (form == NanoForm.HUMAN) {
-			if (state.feature(NanoFeatures.BALL)) {
-				slots.add(new Slot(Txt.s("wheel.ball", "Ball"), Txt.s("wheel.ball.does", "Roll up into a ball: fast, bouncy, and no fall damage."), busy, icon(Items.SLIME_BALL),
-					() -> act(NanoPayloads.Action.BALL_KEY)).quick(quick(Gestures.BALL, Txt.s("wheel.ball.gesture", "sprint, then %s", crouch), NanoInput.BALL_KEY)));
-			}
+			// the scout swarm first: the first form a new host has (Andy 2026-12-10); picked again ("Pull together", first too) it reforms
 			if (state.feature(NanoFeatures.SWARM)) {
 				slots.add(priced(player, new Slot(Txt.s("wheel.swarm", "Scout swarm"), Txt.s("wheel.swarm.does", "Come apart into a cloud of cubes and fly through tiny gaps."), riding ? busy : null,
 					icon(Items.AMETHYST_SHARD), () -> act(NanoPayloads.Action.SWARM)).quick(quick(Gestures.SWARM, crouch + " + " + jump, NanoInput.SWARM_KEY)),
 					com.jaymospowers.power.nanite.form.EnergyRules.SWARM_START, com.jaymospowers.power.nanite.form.EnergyRules.SWARM * 20.0F));
+			}
+			if (state.feature(NanoFeatures.BALL)) {
+				slots.add(new Slot(Txt.s("wheel.ball", "Ball"), Txt.s("wheel.ball.does", "Roll up into a ball: fast, bouncy, and no fall damage."), busy, icon(Items.SLIME_BALL),
+					() -> act(NanoPayloads.Action.BALL_KEY)).quick(quick(Gestures.BALL, Txt.s("wheel.ball.gesture", "sprint, then %s", crouch), NanoInput.BALL_KEY)));
 			}
 		}
 		if ((form == NanoForm.HUMAN || form == NanoForm.GLIDER) && state.feature(NanoFeatures.THRUST)) {

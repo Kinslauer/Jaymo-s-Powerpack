@@ -150,6 +150,13 @@ public final class Swarms {
 		Heritage.unlock(player, Heritage.Kind.SWARM);
 	}
 
+	/** ({@code /kingdom heritage unlock <players> swarm}) The Swarm woke in {@code player}: kept on the world for their later lives. */
+	static void wake(ServerPlayer player) {
+		MinecraftServer server = player.level().getServer();
+		Stack was = stack(server, player.getUUID());
+		put(server, player.getUUID(), new Stack(true, was.death(), was.deathAt(), was.upload(), was.uploadAt()));
+	}
+
 	/** (Jaymo's Powers, the nanite wheel; every power open) {@code player} uploads their stack as they are now. False without MCA's look. */
 	public static boolean upload(ServerPlayer player) {
 		CompoundTag face = McaCompat.faceOf(player);
