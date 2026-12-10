@@ -84,7 +84,7 @@ public final class BuildNews {
 
 	/** What {@code f}'s builders are putting up now (the first of their works), or null. */
 	static Works.@Nullable Project underway(MinecraftServer server, Faction f) {
-		List<Works.Project> projects = Works.of(server, f.id()).projects();
+		List<Works.Project> projects = HouseOrders.own(server, f.id(), Works.of(server, f.id()).projects());
 		return projects.isEmpty() ? null : projects.getFirst();
 	}
 

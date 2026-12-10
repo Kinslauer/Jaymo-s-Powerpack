@@ -221,7 +221,9 @@ public final class Hails {
 		 * (Andy's picks b2, f4, BubbleTalk) Thank them for a favour, once you're up; and downed: Help me, I can manage, Watch out
 		 * (a foe near), Leave me. Last again.
 		 */
-		THANK_HELP(Topic.WORDS), HELP_ME(Topic.DOWNED), MANAGE(Topic.DOWNED), WATCH_OUT(Topic.DOWNED), LEAVE_ME(Topic.DOWNED);
+		THANK_HELP(Topic.WORDS), HELP_ME(Topic.DOWNED), MANAGE(Topic.DOWNED), WATCH_OUT(Topic.DOWNED), LEAVE_ME(Topic.DOWNED),
+		/** (Andy's house commission picks) a town's foreman at work: have its builders put up a house for you ({@link HouseOrders}). Last again. */
+		HOUSE_ORDER(Topic.KNOW);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
@@ -484,6 +486,8 @@ public final class Hails {
 		}
 		// (a town's steward deals in property: Landlord)
 		long moment = Moments.offered(player, who) | (Landlord.offered(player, who) ? Act.PROPERTY.hiBit() : 0L)
+			// (a town's foreman takes orders for houses: HouseOrders)
+			| (HouseOrders.offered(player, who) ? Act.HOUSE_ORDER.hiBit() : 0L)
 			// (what you overheard of them, and a shove to answer: Overhearing)
 			| Overhearing.more(player, who);
 		// (your spouse, of an evening: come to bed, SharedBeds)
@@ -1032,6 +1036,7 @@ public final class Hails {
 			case ASK_DOING -> doing(level, player, mob);
 			case ASK_ROOM -> Lodging.ask(level, player, mob);
 			case PROPERTY -> Landlord.ask(level, player, mob);
+			case HOUSE_ORDER -> HouseOrders.ask(level, player, mob);
 			case ASK_OVERHEARD -> Overhearing.ask(level, player, mob);
 			case COME_TO_BED -> SharedBeds.callToBed(level, player, mob);
 			case SPARE_WATER -> WaterAsks.spare(level, player, mob);

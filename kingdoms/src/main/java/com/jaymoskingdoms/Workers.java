@@ -345,6 +345,10 @@ public final class Workers {
 			// (0.7.341) a town's hunter out on a wounded beast's blood trail
 			return true;
 		}
+		if (Folk.isBuilder(w.role()) && HouseSites.night(level, w)) {
+			// a builder at a far commission's camp: to his tent for the night, up at dawn
+			return true;
+		}
 		if (!Worker.isWork(w.role()) || Homes.bedtime(level) && !Rickshaws.onDuty(mob) || mob.isSleeping() || mob.isBaby() || Frights.afraid(mob.getUUID())
 			|| mob.getLastHurtByMob() != null && mob.tickCount - mob.getLastHurtByMobTimestamp() < FLEE_TICKS || McaCompat.busy(mob) || Downed.helping(mob)) {
 			return false;

@@ -97,10 +97,16 @@ public final class Construction {
 		@Nullable Item fetch;
 		int amount;
 		boolean working;
+		/** Where he keeps to while working (the depot, or a far commission's site). */
+		@Nullable BlockPos home;
+		/** The commission whose crate his load came out of (null: the town's storage). */
+		@Nullable String from;
 	}
 
 	private static final Map<UUID, Job> JOBS = new HashMap<>();
 	private static final Map<String, Planner.Layout> LAYOUTS = new HashMap<>();
+	/** The layouts of players' commissions ({@link HouseOrders}), by their order's id. */
+	private static final Map<Planner.Layout, String> ORDERS = new java.util.IdentityHashMap<>();
 	/** Faction id → game time it may look in its storage again (it ran out). */
 	private static final Map<Integer, Long> WAITING = new HashMap<>();
 	/** Faction id → game time it may look for a site again (it found none). */
@@ -119,6 +125,7 @@ public final class Construction {
 	static void clear() {
 		JOBS.clear();
 		LAYOUTS.clear();
+		ORDERS.clear();
 		WAITING.clear();
 		NEXT_PLAN.clear();
 		Planner.clear();
@@ -195,7 +202,31 @@ public final class Construction {
 		}
 		l = Planner.layout(level, f, p.entry(), entry.maker().make(level, f, p.variant()), p.origin(), p.rotation(), p.plot() >= 0, p.ruins());
 		LAYOUTS.put(key, l);
+		HouseOrders.Order o = HouseOrders.of(level.getServer(), f.id(), p);
+		if (o != null) {
+			ORDERS.put(l, o.id);
+		}
 		return l;
+	}
+
+	/** The commission {@code l} is being built for, or null for the town's own work. */
+	static HouseOrders.@Nullable Order order(ServerLevel level, Planner.Layout l) {
+		String id = ORDERS.get(l);
+		HouseOrders.Order o = id == null ? null : HouseOrders.get(level.getServer(), id);
+		return o != null && o.stage == HouseOrders.BUILDING ? o : null;
+	}
+
+	/** Fill still to go under a project's floor (whole cobblestone), for the columns not yet readied. */
+	static int fillLeft(ServerLevel level, Faction f, Works.Project p) {
+		Planner.Layout l = layout(level, f, p);
+		if (l == null || p.stage() == Works.BUILD) {
+			return 0;
+		}
+		int n = 0;
+		for (int i = p.stage() == Works.PREP ? p.index() : 0; i < l.footprint(); i++) {
+			n += fill(level, l, i);
+		}
+		return n;
 	}
 
 	/** What's left to pay for on a project (whole raw items), less what's already on site. */
@@ -233,16 +264,24 @@ public final class Construction {
 			idle(level, f, b, job, now, true);
 			return;
 		}
-		Works.Project p = projects.get(Math.floorMod(b.getUUID().hashCode(), projects.size()));
+		// (a player's commission comes before the town's growth, a rebuilding before both: HouseOrders)
+		Works.Project p = HouseOrders.pick(level, f, projects, projects.get(Math.floorMod(b.getUUID().hashCode(), projects.size())));
 		Planner.Layout l = layout(level, f, p);
 		if (l == null) {
 			JaymosKingdoms.LOGGER.warn("{}'s {} at {} has no blueprint any more: dropped", f.name(), p.entry(), p.origin());
 			cancel(level, f, p);
 			return;
 		}
-		if (!job.working) {
+		HouseOrders.Order order = order(level, l);
+		if (order != null) {
+			// (out at a far site, the land round him stays loaded)
+			HouseSites.keepBuilder(level, b);
+		}
+		BlockPos home = order != null && order.far ? p.origin() : Builders.depot(f);
+		if (!job.working || !home.equals(job.home)) {
 			job.working = true;
-			b.setHomeTo(Builders.depot(f), WORK_RADIUS);
+			job.home = home;
+			b.setHomeTo(home, order != null && order.far ? HouseSites.CAMP_FAR * 4 : WORK_RADIUS);
 		}
 		b.setSite(p.origin());
 		switch (job.phase) {
@@ -256,7 +295,7 @@ public final class Construction {
 			}
 			case STAKE -> stake(level, f, p, l, b, job, now);
 			case FETCH -> {
-				if (approach(level, b, job, Builders.depot(f), DEPOT_REACH, VERTICAL_SLACK, now)) {
+				if (approach(level, b, job, source(f, order, l), DEPOT_REACH, VERTICAL_SLACK, now)) {
 					job.phase = LOAD;
 					job.actAt = now + LOAD_TICKS;
 				}
@@ -277,6 +316,14 @@ public final class Construction {
 		return job;
 	}
 
+	/** Where a builder fetches materials: a commission's crate, else the town's depot. */
+	private static BlockPos source(Faction f, HouseOrders.@Nullable Order order, Planner.Layout l) {
+		if (order == null) {
+			return Builders.depot(f);
+		}
+		return order.crate != null ? order.crate : l.center();
+	}
+
 	/** The raw item a load pays in (stone pays for cobblestone). */
 	private static Item raw(Item item) {
 		return item == Items.STONE ? Items.COBBLESTONE : item;
@@ -291,11 +338,21 @@ public final class Construction {
 		BlockPos depot = Builders.depot(f);
 		if (b.isCarrying()) {
 			b.setTask("returning");
+			// (a load out of a commission's crate goes back to it)
+			HouseOrders.Order from = job.from == null ? null : HouseOrders.get(level.getServer(), job.from);
+			if (from != null && from.crate != null) {
+				if (approach(level, b, job, from.crate, DEPOT_REACH, VERTICAL_SLACK, now)) {
+					HouseSites.giveBack(level, from, b.takeCarried());
+					job.from = null;
+				}
+				return;
+			}
 			if (approach(level, b, job, depot, DEPOT_REACH, VERTICAL_SLACK, now)) {
 				ItemStack left = Storage.put(level, f, b.takeCarried());
 				if (!left.isEmpty()) {
 					Block.popResource(level, depot, left);
 				}
+				job.from = null;
 			}
 			return;
 		}
@@ -322,10 +379,11 @@ public final class Construction {
 			return;
 		}
 		Need need = deficit(level, p, l, inflight(level, f, b));
+		HouseOrders.Order order = order(level, l);
 		if (need == null) {
 			job.phase = WORK;
 			b.setTask("building");
-		} else if (WAITING.getOrDefault(f.id(), 0L) > now) {
+		} else if (order != null ? HouseSites.waiting(order, now) : WAITING.getOrDefault(f.id(), 0L) > now) {
 			job.phase = IDLE;
 			b.setTask("waiting for materials");
 		} else {
@@ -399,7 +457,8 @@ public final class Construction {
 
 	/** At the storage: takes the load out of the real containers (or finds there's none left, and waits). */
 	private static void load(ServerLevel level, Faction f, Works.Project p, Planner.Layout l, Worker b, Job job, long now) {
-		BlockPos depot = Builders.depot(f);
+		HouseOrders.Order order = order(level, l);
+		BlockPos depot = source(f, order, l);
 		b.getLookControl().setLookAt(depot.getX() + 0.5, depot.getY() + 0.5, depot.getZ() + 0.5);
 		if (now < job.actAt) {
 			return;
@@ -409,9 +468,16 @@ public final class Construction {
 			job.phase = WORK;
 			return;
 		}
-		ItemStack load = Storage.take(level, f, Materials.accepts(need.item()), need.amount());
+		// (a commission's materials come out of its crate, any wood or stone of the kind: HouseSites)
+		ItemStack load = order != null ? HouseSites.take(level, order, need.item(), need.amount())
+			: Storage.take(level, f, Materials.accepts(need.item()), need.amount());
 		if (load.isEmpty()) {
-			WAITING.put(f.id(), now + WAIT_TICKS);
+			if (order != null) {
+				HouseSites.waitFor(order, now);
+				HouseOrders.outOf(level.getServer(), order, need.item());
+			} else {
+				WAITING.put(f.id(), now + WAIT_TICKS);
+			}
 			JaymosKingdoms.LOGGER.debug("{}'s builders are out of {}", f.name(), need.item());
 			job.phase = IDLE;
 			b.setTask("waiting for materials");
@@ -421,6 +487,7 @@ public final class Construction {
 		level.playSound(null, depot, SoundEvents.BARREL_OPEN, SoundSource.NEUTRAL, 0.5F, 0.9F + level.getRandom().nextFloat() * 0.2F);
 		b.setCarried(load);
 		job.fetch = need.item();
+		job.from = order != null ? order.id : null;
 		job.phase = HAUL;
 		b.setTask("hauling");
 	}
@@ -447,6 +514,7 @@ public final class Construction {
 		Works.putProject(level.getServer(), f.id(), cur.withCredit(credit));
 		level.playSound(null, b.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.4F, 0.8F);
 		job.fetch = null;
+		job.from = null;
 		job.phase = WORK;
 		job.placed = 0;
 		job.actAt = now + PLACE_TICKS / 2;
@@ -475,6 +543,9 @@ public final class Construction {
 			return;
 		}
 		Palette palette = Palette.at(level, f.seat());
+		HouseOrders.Order order = order(level, l);
+		// (a commission's sign says whose it is)
+		String whose = order != null ? order.ownerName : f.name();
 		Direction toSeat = Direction.getApproximateNearest(f.seat().getX() - l.center().getX(), 0, f.seat().getZ() - l.center().getZ());
 		List<BlockPos> stakes = new ArrayList<>();
 		int[][] corners = {{l.min().getX() - 1, l.min().getZ() - 1}, {l.max().getX() + 1, l.min().getZ() - 1}, {l.min().getX() - 1, l.max().getZ() + 1},
@@ -498,7 +569,7 @@ public final class Construction {
 			}
 			if (i == signAt) {
 				String[] signLines = {
-					f.name(),
+					whose,
 					Component.translatableWithFallback("building.jaymoskingdoms." + p.entry(), p.entry()).getString(),
 					Component.translatable("sign.jaymoskingdoms.under_construction").getString(),
 					""
@@ -516,7 +587,7 @@ public final class Construction {
 			level.setBlock(top, state, Block.UPDATE_ALL);
 			effects(level, top, state);
 			if (i == signAt && level.getBlockEntity(top) instanceof SignBlockEntity sign) {
-				Component[] lines = {Component.literal(f.name()), Component.translatableWithFallback("building.jaymoskingdoms." + p.entry(), p.entry()),
+				Component[] lines = {Component.literal(whose), Component.translatableWithFallback("building.jaymoskingdoms." + p.entry(), p.entry()),
 					Component.translatable("sign.jaymoskingdoms.under_construction"), Component.empty()};
 				sign.setText(new SignText(List.of(lines), List.of(lines), DyeColor.BLACK, false), SignTextSlot.FRONT);
 				level.sendBlockUpdated(top, state, state, Block.UPDATE_ALL);
@@ -525,6 +596,10 @@ public final class Construction {
 		}
 		b.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		Works.putProject(level.getServer(), f.id(), cur.withStakes(stakes).at(Works.PREP, 0));
+		if (order != null) {
+			// the crate by the stakes, a camp if it's far, and the owner told
+			HouseSites.staked(level, f, order, l);
+		}
 		decide(level, f, cur, l, b, job, now);
 	}
 
@@ -556,7 +631,7 @@ public final class Construction {
 		for (int skip = 0; skip < SKIP_PER_TICK && cur.stage() == Works.BUILD && cur.index() < l.ops().size(); skip++) {
 			Planner.Op op = l.ops().get(cur.index());
 			BlockState there = level.getBlockState(op.pos());
-			if (there != op.state() && (l.plot() || there.isAir() || clearable(there) || (l.ruins() && Ruins.tearable(level, op.pos(), there)))) {
+			if (there != op.state() && layable(level, l, op.pos(), there)) {
 				break;
 			}
 			cur = cur.at(Works.BUILD, cur.index() + 1);
@@ -618,6 +693,10 @@ public final class Construction {
 
 	/** What may be broken where the building goes: anything breakable on a plot; else natural ground, or an old structure's blocks on a site over one. */
 	private static boolean breakable(ServerLevel level, Planner.Layout l, BlockPos at, BlockState state) {
+		if (ORDERS.containsKey(l)) {
+			// a commission: the land's own ground and plants, and the trees in the way, never anything a player placed
+			return (HouseSites.tree(state) || clearable(state)) && !Placed.any(level, at);
+		}
 		if (l.plot()) {
 			return state.getDestroySpeed(level, at) >= 0;
 		}
@@ -631,6 +710,14 @@ public final class Construction {
 			return l.ruins() && Ruins.tearable(level, at, state);
 		}
 		return breakable(level, l, at, state);
+	}
+
+	/** Where an op's block isn't laid yet, whether it's to be (what stands there may be cleared for it). */
+	private static boolean layable(ServerLevel level, Planner.Layout l, BlockPos at, BlockState there) {
+		if (ORDERS.containsKey(l)) {
+			return there.isAir() || breakable(level, l, at, there);
+		}
+		return l.plot() || there.isAir() || clearable(there) || (l.ruins() && Ruins.tearable(level, at, there));
 	}
 
 	/** A broken block goes into storage: anything on a plot; an old structure's blocks (not the land's own dirt and stone). */
@@ -648,7 +735,7 @@ public final class Construction {
 	}
 
 	/** How many blocks of fill column {@code i} needs under its floor (only where the building has a floor block). */
-	private static int fill(ServerLevel level, Planner.Layout l, int i) {
+	static int fill(ServerLevel level, Planner.Layout l, int i) {
 		BlockPos column = l.column(i);
 		if (!l.filled().contains(column)) {
 			return 0;
@@ -738,6 +825,12 @@ public final class Construction {
 				continue;
 			}
 			if (digs(level, l, at, state)) {
+				HouseOrders.Order order = HouseSites.tree(state) ? order(level, l) : null;
+				if (order != null) {
+					// a tree in the way of a commission: felled whole, its logs into the owner's crate
+					HouseSites.fell(level, order, at);
+					continue;
+				}
 				remove(level, f, at, state, salvaged(l, state), !l.plot());
 				if (y == floor && l.ruins() && !Storehouse.ground(state)) {
 					patch(level, at);
@@ -806,12 +899,17 @@ public final class Construction {
 		if (there == op.state()) {
 			return true;
 		}
+		HouseOrders.Order order = order(level, l);
 		if (!there.isAir() && !there.canBeReplaced()) {
 			if (!breakable(level, l, at, there)) {
 				// built since the site was chosen: left alone
 				return true;
 			}
-			remove(level, f, at, there, salvaged(l, there), !l.plot());
+			if (order != null && HouseSites.tree(there)) {
+				HouseSites.fell(level, order, at);
+			} else {
+				remove(level, f, at, there, salvaged(l, there), !l.plot());
+			}
 		}
 		if (!op.state().getCollisionShape(level, at).isEmpty()) {
 			for (LivingEntity in : level.getEntitiesOfClass(LivingEntity.class, new AABB(at), LivingEntity::isAlive)) {
@@ -836,6 +934,11 @@ public final class Construction {
 			}
 		}
 		effects(level, at, state);
+		if (order != null) {
+			// (the owner's from the first block: anyone else breaking it is a vandal)
+			Placed.placed(order.owner, level, at, state);
+			HouseOrders.laid(level.getServer(), order);
+		}
 		return true;
 	}
 
@@ -875,6 +978,22 @@ public final class Construction {
 				level.setBlock(stake, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 			}
 		}
+		HouseOrders.Order order = order(level, l);
+		if (order != null) {
+			// a player's commission: not the town's building; its groundwork and hand-over next (HouseOrders)
+			Works.update(server, f.id(), s -> {
+				List<Works.Project> projects = new ArrayList<>(s.projects());
+				projects.removeIf(x -> x.same(p));
+				return s.withProjects(projects);
+			});
+			LAYOUTS.values().removeIf(x -> x == l);
+			ORDERS.remove(l);
+			Planner.forget(f.id());
+			level.playSound(null, l.center(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.0F, 1.0F);
+			JaymosKingdoms.LOGGER.info("{} finished {}'s {} at {}", f.name(), order.ownerName, p.entry(), p.origin());
+			HouseOrders.finished(level, f, order);
+			return;
+		}
 		Works.update(server, f.id(), s -> {
 			List<Works.Project> projects = new ArrayList<>(s.projects());
 			projects.removeIf(x -> x.same(p));
@@ -901,6 +1020,12 @@ public final class Construction {
 
 	/** Drops a project (half-built as it stands); its stakes are pulled and what was on site goes back to storage. */
 	static void cancel(ServerLevel level, Faction f, Works.Project p) {
+		HouseOrders.Order order = HouseOrders.of(level.getServer(), f.id(), p);
+		if (order != null) {
+			cancel(level, f, p, order);
+			HouseOrders.lost(level, order);
+			return;
+		}
 		for (BlockPos stake : p.stakes()) {
 			BlockState state = level.getBlockState(stake);
 			if (state.getBlock() instanceof FenceBlock || state.getBlock() instanceof SignBlock || SignpostCompat.isSignpost(state)) {
@@ -913,6 +1038,31 @@ public final class Construction {
 			projects.removeIf(x -> x.same(p));
 			return s.withProjects(projects);
 		});
+		Planner.forget(f.id());
+	}
+
+	/** Drops a commission's project ({@link HouseOrders}): its stakes pulled and what was on site back in the owner's crate. */
+	static void cancel(ServerLevel level, Faction f, Works.Project p, HouseOrders.Order order) {
+		Works.Project cur = Works.project(level.getServer(), f.id(), p);
+		Works.Project at = cur != null ? cur : p;
+		for (BlockPos stake : at.stakes()) {
+			BlockState state = level.getBlockState(stake);
+			if (state.getBlock() instanceof FenceBlock || state.getBlock() instanceof SignBlock || SignpostCompat.isSignpost(state)) {
+				level.setBlock(stake, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+			}
+		}
+		at.credit().forEach((key, eighths) -> {
+			if (eighths >= Materials.WHOLE) {
+				HouseSites.giveBack(level, order, new ItemStack(Materials.item(key), eighths / Materials.WHOLE));
+			}
+		});
+		Works.update(level.getServer(), f.id(), s -> {
+			List<Works.Project> projects = new ArrayList<>(s.projects());
+			projects.removeIf(x -> x.same(p));
+			return s.withProjects(projects);
+		});
+		ORDERS.values().removeIf(order.id::equals);
+		LAYOUTS.values().removeIf(x -> x.entry().equals(p.entry()) && x.min().equals(p.origin()));
 		Planner.forget(f.id());
 	}
 
@@ -930,11 +1080,16 @@ public final class Construction {
 		for (int i = p.stage() == Works.BUILD ? p.index() : 0; i < l.ops().size(); i++) {
 			Planner.Op op = l.ops().get(i);
 			BlockState there = level.getBlockState(op.pos());
-			if (there != op.state() && (l.plot() || clearable(there) || (l.ruins() && Ruins.tearable(level, op.pos(), there)))) {
+			if (there != op.state() && layable(level, l, op.pos(), there)) {
 				if (!there.isAir() && salvaged(l, there)) {
 					remove(level, f, op.pos(), there, true, !l.plot());
 				}
 				level.setBlock(op.pos(), shaped(level, op.pos(), op.state()), Block.UPDATE_CLIENTS);
+				HouseOrders.Order order = order(level, l);
+				if (order != null) {
+					Placed.placed(order.owner, level, op.pos(), op.state());
+					HouseOrders.laid(level.getServer(), order);
+				}
 			}
 		}
 		finish(level, f, Works.project(level.getServer(), f.id(), p) == null ? p : Works.project(level.getServer(), f.id(), p), l);
@@ -956,9 +1111,13 @@ public final class Construction {
 		if (l == null || cur == null || blocks <= 0 || !Loaded.made(level, l.min().getX() - 1, l.min().getZ() - 1, l.max().getX() + 1, l.max().getZ() + 1)) {
 			return 0;
 		}
+		HouseOrders.Order order = order(level, l);
 		if (cur.stage() == Works.STAKE) {
-			// (no stakes for a site that went up overnight)
+			// (no stakes for a site that went up overnight; a commission's crate and camp go up all the same)
 			cur = cur.at(Works.PREP, 0);
+			if (order != null) {
+				HouseSites.staked(level, f, order, l);
+			}
 		}
 		Map<String, Integer> credit = new HashMap<>(cur.credit());
 		int done = 0;
@@ -981,7 +1140,7 @@ public final class Construction {
 					continue;
 				}
 				Materials.Cost cost = cost(level, l, cur.stage(), i);
-				if (cost != null && !pay(level, f, credit, cost)) {
+				if (cost != null && !pay(level, f, order, credit, cost)) {
 					break;
 				}
 				if (cur.stage() == Works.PREP) {
@@ -1006,15 +1165,15 @@ public final class Construction {
 	/** A block of the layout still to lay (what {@link #work} stops at). */
 	private static boolean wanted(ServerLevel level, Planner.Layout l, Planner.Op op) {
 		BlockState there = level.getBlockState(op.pos());
-		return there != op.state() && (l.plot() || there.isAir() || clearable(there) || (l.ruins() && Ruins.tearable(level, op.pos(), there)));
+		return there != op.state() && layable(level, l, op.pos(), there);
 	}
 
 	/** Takes {@code cost} off the site's pile ({@code credit}), topping it up from storage a load at a time. False if storage is short. */
-	private static boolean pay(ServerLevel level, Faction f, Map<String, Integer> credit, Materials.Cost cost) {
+	private static boolean pay(ServerLevel level, Faction f, HouseOrders.@Nullable Order order, Map<String, Integer> credit, Materials.Cost cost) {
 		String key = Materials.key(cost.item());
 		int have = credit.getOrDefault(key, 0);
 		while (have < cost.eighths()) {
-			ItemStack load = Storage.take(level, f, Materials.accepts(cost.item()), LOAD_MAX);
+			ItemStack load = order != null ? HouseSites.take(level, order, cost.item(), LOAD_MAX) : Storage.take(level, f, Materials.accepts(cost.item()), LOAD_MAX);
 			if (load.isEmpty()) {
 				credit.put(key, have);
 				return false;

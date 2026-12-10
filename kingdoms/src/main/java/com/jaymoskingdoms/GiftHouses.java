@@ -23,8 +23,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * (Village mods patch 5, Andy's pick "a town builds you a house") Once a town holds you in the highest regard
  * ({@link #GIFT_REPUTATION}, revered), it offers, once, to build you a house of your own. Ask about town business there
- * to take it up ({@link TalkErrands}): its builders put a house up like any plan given ({@link Commissions#gift}), out of
- * its own stores, and when it stands it's yours. You're told where it is; if you have no homestead yet, it becomes your
+ * to take it up ({@link TalkErrands}): it goes like any house ordered from its builders ({@link HouseOrders}): you choose
+ * the design and set the spot, the town pays, and when it stands it's yours. You're told where it is; if you have no homestead yet, it becomes your
  * homestead ({@link Homesteads#grant}), so the land round it is yours to work. One offer a town, never again, and
  * nothing is lost by leaving it.
  */
@@ -131,20 +131,41 @@ public final class GiftHouses {
 		return f == null || !builds(f) ? null : f;
 	}
 
-	/** {@link TalkErrands}: {@code player} takes the town up on its offer; its builders queue the house. */
+	/**
+	 * {@link TalkErrands}: {@code player} takes the town up on its offer. It goes as any house ordered from its builders
+	 * ({@link HouseOrders}, Andy's pick o5): they choose the design and set the spot; the town pays.
+	 */
 	static void accept(ServerPlayer player, LivingEntity speaker) {
 		ServerLevel level = (ServerLevel)speaker.level();
-		MinecraftServer server = level.getServer();
 		Faction f = town(player, speaker);
 		if (f == null || !offered(player, speaker)) {
 			return;
 		}
-		if (!Commissions.gift(server, f, player, HOUSE)) {
-			Speech.tell(level, speaker, player, Component.translatable("gift_house.jaymoskingdoms.busy"), Speech.WHITE);
-			return;
+		HouseOrders.promisedHouse(level, player, speaker, f);
+	}
+
+	/** {@code f} has offered {@code player} a house they haven't taken up yet. */
+	static boolean promised(MinecraftServer server, UUID player, int faction) {
+		Gift gift = of(server, player, faction);
+		return gift != null && gift.stage() == OFFERED;
+	}
+
+	/** {@link HouseOrders}: the promised house is ordered (its plan in hand). */
+	static void asked(MinecraftServer server, UUID player, int faction) {
+		put(server, player, faction, new Gift(ASKED, BlockPos.ZERO, false));
+	}
+
+	/** {@link HouseOrders}: the promised house was called off; the offer stands again. */
+	static void reoffer(MinecraftServer server, UUID player, int faction) {
+		Gift gift = of(server, player, faction);
+		if (gift != null && gift.stage() == ASKED) {
+			put(server, player, faction, new Gift(OFFERED, BlockPos.ZERO, true));
 		}
-		put(server, player.getUUID(), f.id(), new Gift(ASKED, BlockPos.ZERO, false));
-		Speech.tell(level, speaker, player, Component.translatable("gift_house.jaymoskingdoms.accepted", f.name()), Speech.GOLD);
+	}
+
+	/** {@link HouseOrders}: the promised house is handed over, at {@code at} (they were there to hear it). */
+	static void handed(MinecraftServer server, UUID player, int faction, BlockPos at) {
+		put(server, player, faction, new Gift(BUILT, at, true));
 	}
 
 	/** {@link Commissions}: the house {@code f} was building for {@code player} is finished (the newest of its houses). */
