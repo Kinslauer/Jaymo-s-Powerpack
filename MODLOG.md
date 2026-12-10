@@ -13978,3 +13978,8 @@ The control hints offered "U giant" while gliding, rolling or on thrusters, but 
 ## 0.32.88 (2026-12-10): Fix a server crash from the Tinkerer's visits (#3049)
 
 The server no longer crashes when the Tinkerer (or one of his echoes) leaves the road while he is walking it.
+
+## 0.32.89 (2026-12-10): Downed hails: lock-on key and the hail wheel's clicks live while down (#3050)
+
+- For Kingdoms' hail wheel while you're downed (Andy's pick b2): awake and down, the lock-on key stays live when Kingdoms sets `LockOnClient.downedHails`, and a press of attack or use gets through while its wheel is up (`LockOnClient.hailWheelUp`), though neither reads as held (`DownedKeysMixin`). Without Kingdoms nothing changes.
+- Built; not played.
