@@ -792,8 +792,12 @@ public final class HairGrowth {
 		if (s.length() <= CROPPED) {
 			return "";
 		}
-		String base = s.styled(BASE);
-		if (base.isBlank()) {
+		return scalpOf(s.styled(BASE), who);
+	}
+
+	/** MCA's base layer {@code base} cut to the head (MCA's short base for {@code who} by UUID if blank): {@link #scalp}'s cap. */
+	public static String scalpOf(@Nullable String base, UUID who) {
+		if (base == null || base.isBlank()) {
 			base = "mca:skins/layered_hair/base/" + (1 + Math.floorMod(who.getLeastSignificantBits() >>> 8, MCA_BASES)) + ".png";
 		}
 		return HairCuts.cut(base, 0);

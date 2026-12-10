@@ -27,6 +27,11 @@ public final class McaCreatorStyle {
 	private static final int SLIDER_FILL = 0x38FFD54A, SLIDER_FILL_OFF = 0x20808080, HANDLE_W = 6;
 	/** The frame round MCA's editor: its two 175-wide columns, tabs at {@code height / 2 - 105}, Done at {@code + 98}. */
 	private static final int FRAME_HALF_W = 183, FRAME_TOP_OFF = 113, FRAME_H = 239;
+
+	/** The inside bottom of the frame round MCA's editor (what its right column has to stay above). */
+	public static int frameInsideBottom(int height) {
+		return height / 2 - FRAME_TOP_OFF + FRAME_H - 6;
+	}
 	/** The card round MCA's name page: its heading at {@code height / 2 - 24}, Accept ending at {@code + 102}. */
 	private static final int INTRO_HALF_W = 104, INTRO_TOP_OFF = 42, INTRO_H = 158;
 

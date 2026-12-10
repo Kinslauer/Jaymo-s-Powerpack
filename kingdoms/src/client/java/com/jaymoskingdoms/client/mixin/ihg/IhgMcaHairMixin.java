@@ -44,12 +44,14 @@ abstract class IhgMcaHairMixin<S extends HumanoidRenderState, M extends Humanoid
 		VillagerVisuals visuals = VillagerVisuals.require(state);
 		int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0F);
 		int color = this.getColor(state, tickDelta);
+		// (in the 3D editor: the base as Done leaves it, in the colour being picked, IhgHair.keptLayer)
+		int layerColor = IhgHair.layerColor(state, a, color);
 		for (LayeredHair.Category category : LayeredHair.Category.RENDER_ORDER) {
-			String layer = visuals.layeredHair(category);
-			if (IhgHair.keepsLayer(category, layer)) {
+			String layer = IhgHair.keptLayer(state, a, category, visuals.layeredHair(category));
+			if (layer != null) {
 				Identifier texture = this.cached(layer, Identifier::parse);
 				if (this.canUse(texture)) {
-					this.renderModel(pose, collector, light, this.model, color, texture, overlay, visible, glowing, state);
+					this.renderModel(pose, collector, light, this.model, layerColor, texture, overlay, visible, glowing, state);
 				}
 			}
 		}
