@@ -1034,6 +1034,26 @@ hash = "8ee12af81d76e34d04a3f82cb4da8bd50604f413cab20a9f011ed509b6e6b628"
 preserve = true
 
 [[files]]
+file = "resourcepacks/fa-creepers-v2-2.pw.toml"
+hash = "ef13554e58b1195ef02119c3bee2b357fb5e04d2585eddd7db3abd6efff548e3"
+metafile = true
+
+[[files]]
+file = "resourcepacks/fa-details-v2-4.pw.toml"
+hash = "d415e33452215d8ed340c6ebc3d1a94830c56ad63cf96ddbbfbba5a28511d1dd"
+metafile = true
+
+[[files]]
+file = "resourcepacks/fa-player-v1-1.pw.toml"
+hash = "8eb7a7c6c0c63afe9001eea19eb5ef74953427304107b5771d4683b2a1cc6178"
+metafile = true
+
+[[files]]
+file = "resourcepacks/freshanimations-v1-11-1-26-1.pw.toml"
+hash = "25b8a2c76b4b37d01f70e4a9bbb05b8380ea3566cb0fbb2dd55c2f548b1b8bff"
+metafile = true
+
+[[files]]
 file = "servers.dat"
 hash = "6adbfac397c1f71c7c98e61aae71fd9870f1fa132eabdf3b3395af3327a3f3a3"
 preserve = true
