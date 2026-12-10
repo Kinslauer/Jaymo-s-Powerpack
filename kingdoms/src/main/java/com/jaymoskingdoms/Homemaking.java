@@ -114,8 +114,10 @@ final class Homemaking {
 	static final int LINES = 3;
 
 	/** What one material costs at market (thousandths of an emerald each; a copper bit is 100). */
-	static final Map<String, Long> PRICES = Map.of("log", 100L, "cobblestone", 50L, "iron", 500L, "flint", 50L, "string", 50L, "paper", 100L,
-		"book", 400L, "blaze_rod", 1000L);
+	static final Map<String, Long> PRICES = Map.ofEntries(Map.entry("log", 100L), Map.entry("cobblestone", 50L), Map.entry("iron", 500L),
+		Map.entry("flint", 50L), Map.entry("string", 50L), Map.entry("paper", 100L), Map.entry("book", 400L), Map.entry("blaze_rod", 1000L),
+		Map.entry("axe", 600L), Map.entry("pickaxe", 900L), Map.entry("leather", 300L), Map.entry("planks", 25L), Map.entry("slab", 25L),
+		Map.entry("glass", 100L), Map.entry("honey", 300L), Map.entry("vine", 50L), Map.entry("flower", 50L), Map.entry("stone_slab", 50L));
 
 	/** One material of a job block's cost: what will do, how many, and its kind ({@link #PRICES}). */
 	record Cost(String kind, Predicate<ItemStack> what, int count) {
@@ -561,6 +563,19 @@ final class Homemaking {
 		}
 		if (block == Blocks.BREWING_STAND) {
 			return List.of(cobble(3), item("blaze_rod", Items.BLAZE_ROD, 1));
+		}
+		// ((Andy's pick w1) Homesteads' benches, from their own recipes: HomesteadTrades)
+		HomesteadTrades bench = HomesteadTrades.ofBench(block);
+		if (bench != null) {
+			return switch (bench) {
+				case LUMBERJACK -> List.of(logs1, item("iron", Items.IRON_INGOT, 1), new Cost("axe", stack -> stack.is(ItemTags.AXES), 1));
+				case TRAPPER -> List.of(item("string", Items.STRING, 1), item("leather", Items.LEATHER, 1), new Cost("planks", stack -> stack.is(ItemTags.PLANKS), 1));
+				case BEEKEEPER -> List.of(item("honey", Items.HONEY_BOTTLE, 1), item("glass", Items.GLASS, 1), item("stone_slab", Items.SMOOTH_STONE_SLAB, 1),
+					item("iron", Items.IRON_INGOT, 1));
+				case PROSPECTOR -> List.of(item("pickaxe", Items.IRON_PICKAXE, 1), item("iron", Items.IRON_INGOT, 1), new Cost("slab", stack -> HomesteadTrades.block(stack, net.minecraft.tags.BlockTags.SLABS), 1));
+				case FORAGER -> List.of(item("vine", Items.VINE, 1), new Cost("flower", stack -> HomesteadTrades.block(stack, net.minecraft.tags.BlockTags.SMALL_FLOWERS), 1),
+					new Cost("planks", stack -> stack.is(ItemTags.PLANKS), 1));
+			};
 		}
 		// (another mod's job block: a couple of logs' worth of joinery)
 		return List.of(logs2);

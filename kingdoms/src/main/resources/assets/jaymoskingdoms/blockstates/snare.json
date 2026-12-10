@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "set=true": {
+      "model": "jaymoskingdoms:block/snare"
+    },
+    "set=false": {
+      "model": "jaymoskingdoms:block/snare_sprung"
+    }
+  }
+}

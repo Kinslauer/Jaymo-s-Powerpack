@@ -3823,3 +3823,22 @@ Off whenever Jaymo's Powers is installed (Powers' own shadowboxing wins).
 
 - `RotorEntity.furl` now also holds a waterwheel still (its brake), with a wooden knock and the chain instead of the canvas flap. Kingdoms' watermill millers let the wheel turn at dawn and hold it at dusk. A player's waterwheel is never braked unless something calls it.
 - Built only; not played.
+
+## 0.8.16 (2026-12-10): F blocks only in combat mode, solid load bars, first-person view switches (#3079)
+
+- F (guard), and the bash, kick, grab and shield bang that ride on it, now work only in combat mode. Outside it, F swaps hands as in plain Minecraft.
+- Kitchen draws its own hold and gauge bars when Powers isn't installed: one solid filling bar each, no more blocks of text on the action bar.
+- Lifting a body (and taking hold of one) shows no load bar any more, as in the main pack. Heaving, tossing, butchering and searching keep theirs.
+- Two switches on the ] wheel's Skills slice, kept between sessions: Stance Hands (your fists or weapon raised in a guard in first person) and Climbing View (climbing a wall or ladder in first person, the view eases back off the wall).
+
+## 0.8.17 (2026-12-10): a ragdoll's arm no longer stays sticking up in the air (#3080)
+
+- Andy's clip: a body thrown down came to rest with one arm standing straight up, and punching it did nothing. The arm balanced up there (or rested in the air at the end of its swing) slowly enough that the body was taken for still and went to sleep. Now a limb left raised with nothing under its end is tipped over, a little more each tick, out to its own side, then the way it leans, then back, until it falls; the body doesn't sleep while it does. A blow starts it again. A limb leant on a wall stays where it is.
+- The throw that left the arm up in the clip no longer does: since the Ragdoll Deaths patches merged today, solid bodies tell real stillness from a slow balance. This covers what's left.
+- Code: `RigidParts.tipStandingLimbs` (`STANDING_LIMB_TICKS`, `STANDING_UP`, `STANDING_TIP`), counted in `stirring()`. New check in `tools/ragdoll_sim/RagdollSimCheck` (an arm set straight up falls).
+- Checked in the ragdoll sims, not played.
+
+## 0.8.18 (2026-12-10): a spider killed by an ordinary hit always leaves a body (#3082)
+
+- Andy's clip: a spider punched to death sank into the ground and left no body. It had been smashed: any spider kill had a 1 in 4 chance to burst it into legs that sink away, and that read as a body falling through the floor. Now a full-size spider is smashed only by a crushing blow (a mace or other heavy blunt blow, a slam, a long fall, something falling on it); any other kill leaves its body. Cave spiders and other small ones still smash on any kill.
+- Code: `SpiderCrush.crushed` (the any-kill chance removed).

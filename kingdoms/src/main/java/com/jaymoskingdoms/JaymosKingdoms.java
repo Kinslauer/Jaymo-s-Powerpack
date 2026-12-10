@@ -1257,6 +1257,16 @@ public final class JaymosKingdoms implements ModInitializer {
 		Tag.register();
 		Families.register();
 		Routines.register();
+		// (Andy's Homesteads picks, 2026-12-10) farmstead households get a day of their own, and go to market
+		Steadings.register();
+		SteadingTrips.register();
+		Lumberjacks.register();
+		Trappers.register();
+		SteadingRounds.register();
+		Beekeepers.register();
+		Prospectors.register();
+		Foragers.register();
+		Seams.register();
 		Courses.register();
 		ErrandWork.register();
 		HomeErrands.register();
@@ -1315,6 +1325,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		SoulJars.register();
 		// the elemental spell tomes: left-click bolts, a loaded page on right click
 		Tomes.register();
+		// (casters who fight with a tome)
+		TomeCasters.register();
 		// a forbidden rite of blood magic: a captive made into a great foe (and its attachment)
 		BruteRite.register();
 		LOGGER.debug("thrall attachment: {}", Thralls.TAG);

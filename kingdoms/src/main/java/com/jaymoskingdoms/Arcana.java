@@ -346,8 +346,14 @@ public final class Arcana {
 		}
 	}
 
-	/** What {@code player} is looking at (a living thing within reach), or null. */
-	public static @Nullable LivingEntity sighted(Player player) {
+	/**
+	 * What {@code player} is looking at (a living thing within reach), or null. One of the folk casting from a tome
+	 * ({@link TomeCasters}) has no crosshair: what they "look at" is whom they cast the spell at.
+	 */
+	public static @Nullable LivingEntity sighted(LivingEntity player) {
+		if (!(player instanceof Player)) {
+			return TomeCasters.aim(player);
+		}
 		Vec3 eye = player.getEyePosition();
 		Vec3 end = eye.add(player.getLookAngle().scale(SCROLL_REACH));
 		AABB box = player.getBoundingBox().expandTowards(player.getLookAngle().scale(SCROLL_REACH)).inflate(1.0);
@@ -357,19 +363,25 @@ public final class Arcana {
 		return e instanceof LivingEntity l && player.hasLineOfSight(l) ? l : null;
 	}
 
-	private static boolean raising(ServerLevel level, Player player, float power) {
+	static boolean raising(ServerLevel level, LivingEntity player, float power) {
 		Climate climate = Climate.at(level, player.blockPosition());
 		int life = (int) (SCROLL_THRALL_LIFE * power);
 		// (a held spell: broken, the dead fall back)
 		java.util.UUID master = player.getUUID();
-		Concentration.hold(player, "raising", life, () -> Thralls.release(level, master));
-		Thralls.raise(level, Sorcery.zombieOf(climate), Sorcery.groundNear(level, player), -1, player.getUUID(), true, life, null);
-		Thralls.raise(level, Sorcery.skeletonOf(climate), Sorcery.groundNear(level, player), -1, player.getUUID(), true, life, null);
+		// one of the folk off a tome (TomeCasters): raised for their side, at their foe, and no held spell to break
+		boolean byPlayer = player instanceof Player;
+		int faction = byPlayer ? -1 : TomeCasters.faction(player);
+		LivingEntity foe = byPlayer ? null : sighted(player);
+		if (byPlayer) {
+			Concentration.hold(player, "raising", life, () -> Thralls.release(level, master));
+		}
+		Thralls.raise(level, Sorcery.zombieOf(climate), Sorcery.groundNear(level, player), faction, master, byPlayer, life, foe);
+		Thralls.raise(level, Sorcery.skeletonOf(climate), Sorcery.groundNear(level, player), faction, master, byPlayer, life, foe);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.EVOKER_PREPARE_SUMMON, SoundSource.PLAYERS, 1.0F, 0.8F);
 		return true;
 	}
 
-	private static boolean draining(ServerLevel level, Player player, float power) {
+	static boolean draining(ServerLevel level, LivingEntity player, float power) {
 		LivingEntity target = sighted(player);
 		if (target == null) {
 			return false;
@@ -378,7 +390,7 @@ public final class Arcana {
 		return true;
 	}
 
-	private static boolean fire(ServerLevel level, Player player, float power) {
+	static boolean fire(ServerLevel level, LivingEntity player, float power) {
 		Vec3 look = player.getLookAngle();
 		int spread = power > 1.0F ? 2 : 1;
 		for (int i = -spread; i <= spread; i++) {
@@ -405,7 +417,7 @@ public final class Arcana {
 		return true;
 	}
 
-	private static boolean arcane(ServerLevel level, Player player, float power) {
+	static boolean arcane(ServerLevel level, LivingEntity player, float power) {
 		LivingEntity target = sighted(player);
 		if (target == null) {
 			return false;

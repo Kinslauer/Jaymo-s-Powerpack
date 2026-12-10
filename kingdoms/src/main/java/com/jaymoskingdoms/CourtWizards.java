@@ -136,6 +136,8 @@ public final class CourtWizards {
 			}
 			PathfinderMob mob = w.mob();
 			LivingEntity foe = FOES.get(mob);
+			// one who carries a tome: mana back, a charge carried on (TomeCasters)
+			TomeCasters.tick(level, w, e -> foe(w, e), e -> ally(w, e));
 			if (mob.tickCount % 10 != 0) {
 				return foe != null;
 			}
@@ -206,14 +208,18 @@ public final class CourtWizards {
 			mob.getNavigation().moveTo(foe, FIGHT_SPEED);
 			return;
 		}
-		if (d < KEEP_AWAY) {
+		// (out of a tome's mana, they back off further while it comes back: TomeCasters)
+		double keep = TomeCasters.keepAway(mob, KEEP_AWAY);
+		if (d < keep) {
 			Vec3 away = mob.position().subtract(foe.position()).multiply(1.0, 0.0, 1.0);
 			away = away.lengthSqr() < 1.0E-4 ? mob.getLookAngle().reverse() : away.normalize();
-			Vec3 to = mob.position().add(away.scale(KEEP_AWAY));
+			Vec3 to = mob.position().add(away.scale(keep));
 			mob.getNavigation().moveTo(to.x, to.y, to.z, FIGHT_SPEED);
 		} else {
 			mob.getNavigation().stop();
 		}
+		// the tome in the off hand, for one who carries it (TomeCasters), beside the staff's own spells
+		TomeCasters.fight(level, w, foe, null);
 		if (mob.tickCount % Sorcery.CAST_TICKS != 0) {
 			return;
 		}

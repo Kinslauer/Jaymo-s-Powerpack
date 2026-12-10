@@ -82,6 +82,8 @@ final class Routines {
 	static final long LUNCH_FROM = 5000L, LUNCH_TO = 7000L;
 	/** (0.6.9) A stranger is anyone with less reputation than this with the realm. */
 	static final int STRANGER_REP = 50;
+	/** (l2) A lumberjack's woodpile this near home is where firewood is bought (blocks). */
+	static final double PILE_REACH = 64.0;
 	/**
 	 * ({@link Surroundings}) The share of free villagers' picks taken from what they've seen round them (the rest are the
 	 * hour's pastimes, as ever); how much a bite found takes off hunger; how far they step from a danger, and how long they keep
@@ -208,8 +210,9 @@ final class Routines {
 			return;
 		}
 		long t = Royals.timeOfDay(level);
-		for (Faction f : Factions.all(server)) {
-			if (f.fallen() || !f.type().isRealm() || !level.isPositionEntityTicking(f.seat())) {
+		// (a farmstead's household too, its own little town: Steadings)
+		for (Faction f : Steadings.withAll(server)) {
+			if (f.fallen() || !Steadings.lived(f) || !level.isPositionEntityTicking(f.seat())) {
 				continue;
 			}
 			Landmarks marks = LANDMARKS.get(f.id());
@@ -217,7 +220,7 @@ final class Routines {
 				marks = landmarks(level, f.seat(), now);
 				LANDMARKS.put(f.id(), marks);
 			}
-			List<Villager> folk = level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(WATCHED), Villager::isAlive);
+			List<Villager> folk = Steadings.folk(level, f, WATCHED);
 			for (Villager v : folk) {
 				Doing d = DOING.get(v.getUUID());
 				if (!free(v, t)) {
@@ -451,7 +454,11 @@ final class Routines {
 			// (on a horse mill's bar, or leading the town's mill horse: MillHands, MillHorses)
 			|| MillHands.busy(v) || MillHorses.leading(v)
 			// (sitting down to talk, or the barkeep taking them drinks: SitDownTalks)
-			|| SitDownTalks.busy(v));
+			|| SitDownTalks.busy(v)
+			// (a farmstead lumberjack at a tree or the woodpile, a trapper at the snares: Lumberjacks, Trappers)
+			|| Lumberjacks.busy(v) || Trappers.busy(v)
+			// (a farmstead beekeeper's, prospector's or forager's round: SteadingRounds)
+			|| SteadingRounds.busy(v));
 	}
 
 	/** {@link NpcTasks}: the routine {@code v} is about just now ({@link Kind#key}), or null. */
@@ -543,6 +550,10 @@ final class Routines {
 			return;
 		}
 		Kind kind = planned != null ? planned : kinds.get(random.nextInt(kinds.size()));
+		if (Steadings.is(f)) {
+			// (a farmstead has no market, shop or temple: that time goes on the household's own work)
+			kind = steadingKind(kind, marks, random);
+		}
 		Doing d = switch (kind) {
 			case WATER -> {
 				// ((e1) their own water fetched home, poured into the cauldron or the barrel outside: WaterChores; with no
@@ -615,7 +626,7 @@ final class Routines {
 			}
 			case WATCH -> {
 				List<net.minecraft.server.level.ServerPlayer> strangers = level.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class,
-					new AABB(v.blockPosition()).inflate(CALL_RANGE), p -> !p.isSpectator() && !p.isInvisible() && Reputation.get(p, f.id()) < STRANGER_REP);
+					new AABB(v.blockPosition()).inflate(CALL_RANGE), p -> !p.isSpectator() && !p.isInvisible() && stranger(f, v, p));
 				yield strangers.isEmpty() ? null : following(kind, strangers.get(random.nextInt(strangers.size())), now, LINGER_MIN);
 			}
 			case DANCE -> {
@@ -631,6 +642,13 @@ final class Routines {
 			}
 			case FIREWOOD -> {
 				BlockPos bed = McaCompat.home(v).filter(h -> h.dimension() == level.dimension()).map(GlobalPos::pos).orElse(v.blockPosition());
+				// ((Andy's pick l2) a farmstead lumberjack's woodpile near: a log off it, paid for, rather than the woods: Lumberjacks)
+				java.util.Map.Entry<java.util.UUID, BlockPos> pile = HomesteadTrades.of(v) == HomesteadTrades.LUMBERJACK ? null
+					: Lumberjacks.pileNear(level, bed, PILE_REACH, v);
+				BlockPos log = pile == null || NpcPockets.purse(level, v) < Lumberjacks.LOG_PRICE ? null : Lumberjacks.takeFrom(level, pile.getValue());
+				if (log != null) {
+					yield at(level, v, kind, log, now, LINGER_MIN / 3);
+				}
 				yield at(level, v, kind, HomeErrands.tree(level, bed), now, Math.min(linger, LINGER_MIN));
 			}
 			case WASH -> {
@@ -648,7 +666,9 @@ final class Routines {
 				}
 				Doing gift = new Doing(kind, Courses.aim(level, v, door, 2), now, LINGER_MIN / 3);
 				gift.recipient = friend;
-				gift.carried = HomeErrands.gift(level, f, random);
+				// ((f2) a bouquet or a potted flower from a forager, bought, half the time there's one put by)
+				ItemStack flowers = random.nextBoolean() ? Foragers.giftFor(level, f, v) : ItemStack.EMPTY;
+				gift.carried = flowers.isEmpty() ? HomeErrands.gift(level, f, random) : flowers;
 				yield gift;
 			}
 			case VISIT -> {
@@ -699,6 +719,24 @@ final class Routines {
 			// (a step that can't be had today, no friend about, no temple near: struck off, on to the next)
 			DayPlans.finished(v, planned, t);
 		}
+	}
+
+	/**
+	 * (Andy's pick w2) What a farmstead household does instead of the town's parts of a day ({@link Steadings}): the
+	 * garden, the beasts or the house for the market and the shops, reading for the temple, home for a fire they haven't got.
+	 */
+	private static Kind steadingKind(Kind kind, Landmarks marks, RandomSource random) {
+		return switch (kind) {
+			case MARKET, SHOP -> new Kind[] {Kind.GARDEN, Kind.ANIMALS, Kind.CHORES, Kind.FIREWOOD}[random.nextInt(4)];
+			case PRAY -> Kind.READ;
+			case FIRE, DANCE -> marks.fires().isEmpty() ? Kind.HOME : kind;
+			default -> kind;
+		};
+	}
+
+	/** (WATCH) {@code p} is a stranger to {@code v}'s town; on a farmstead, to {@code v} (no warmth with them yet: MCA's hearts). */
+	private static boolean stranger(Faction f, Villager v, net.minecraft.server.level.ServerPlayer p) {
+		return Steadings.is(f) ? McaCompat.heartsOf(v, p) <= 0 : Reputation.get(p, f.id()) < STRANGER_REP;
 	}
 
 	/** A water errand: fetching it, a drink, skipping stones. */
@@ -860,7 +898,12 @@ final class Routines {
 			}
 			// ((e3, e5, e6) what the errand leaves behind: ErrandWork)
 			switch (d.kind) {
-				case MARKET -> d.carried = ErrandWork.buy(level, f, v, random);
+				case MARKET -> {
+					// (a farmstead has no stalls: nothing bought, nobody's coin lost: Steadings)
+					if (!Steadings.is(f)) {
+						d.carried = ErrandWork.buy(level, f, v, random);
+					}
+				}
 				case ANIMALS -> {
 					if (d.other != null) {
 						ErrandWork.animals(level, f, v, d.other);
@@ -1002,7 +1045,10 @@ final class Routines {
 			case READ -> ErrandWork.read(level, v, d.at, level.getRandom());
 			case FIREWOOD -> {
 				// ((n1) home with it, stacked in the stove's fuel; no stove, in the chest)
-				ItemStack wood = HomeErrands.firewood(level, f, level.getRandom());
+				ItemStack wood = Lumberjacks.isPile(level, d.at) ? Lumberjacks.buy(level, v, d.at) : ItemStack.EMPTY;
+				if (wood.isEmpty()) {
+					wood = HomeErrands.firewood(level, f, level.getRandom());
+				}
 				BlockPos stove = HomeErrands.stove(level, v);
 				BlockPos to = stove != null ? stove : ErrandWork.homeChest(level, v);
 				if (to == null) {

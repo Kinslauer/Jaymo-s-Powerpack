@@ -334,7 +334,7 @@ public final class Meals {
 		long day = Festivals.day(level);
 		int slot = t >= LUNCH_FROM && t < LUNCH_TO ? 0 : t >= SUPPER_FROM && t < SUPPER_TO ? 1 : -1;
 		RandomSource random = level.getRandom();
-		for (Faction f : Factions.all(server)) {
+		for (Faction f : Steadings.withAll(server)) {
 			if (f.fallen() || f.type() == FactionType.BARBARIAN || !level.isPositionEntityTicking(f.seat())) {
 				continue;
 			}
@@ -346,7 +346,7 @@ public final class Meals {
 			if (now % STAFF_EVERY == 0) {
 				staff(level, f, eateries, day);
 			}
-			List<Villager> folk = level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(WATCHED), Villager::isAlive);
+			List<Villager> folk = Steadings.folk(level, f, WATCHED);
 			for (Villager v : folk) {
 				if (cook(v) && !Visitors.is(v)) {
 					cookAt(level, f, v, eateries, t, now);
