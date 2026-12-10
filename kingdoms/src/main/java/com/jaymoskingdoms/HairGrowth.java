@@ -694,8 +694,9 @@ public final class HairGrowth {
 	/** The layers MCA should show for {@code s}, under a wig if {@code wig} (the wig hides the hair's back and front, ties and all). */
 	static String[] shown(State s, UUID who, boolean wig) {
 		if (IHG) {
-			// Immersive Hair Growth draws the hair itself (HairLooks); MCA keeps only the beard, and a wig
-			return new String[] {"", HairCuts.beard("", s.beardStage()), wig ? WIG_BACK : "", "", ""};
+			// Immersive Hair Growth draws the hair itself (HairLooks); MCA keeps the beard, a wig, and the base of the hair
+			// as a cap painted on the scalp under the 3D hair ({@link #scalp})
+			return new String[] {scalp(s, who), HairCuts.beard("", s.beardStage()), wig ? WIG_BACK : "", "", ""};
 		}
 		float l = s.length();
 		int rows = l <= 0 ? 0 : Math.min(HairCuts.BODY_ROWS, (int)Math.floor(l));
@@ -742,6 +743,28 @@ public final class HairGrowth {
 			out[EXTRA] = "";
 		}
 		return out;
+	}
+
+	/** MCA's short base hair (the cap over the top, back and sides of the head), one per person by UUID, for anyone without one. */
+	private static final int MCA_BASES = 6;
+
+	/**
+	 * Under Immersive Hair Growth: MCA's base layer for {@code s}, cut to the head (no rows down the body), to lie under the 3D
+	 * hair. Andy (2026-12-10): "hair clips still clip as they dont follow the player's head so there are various baldspots".
+	 * The mod's hair is modelled over a player skin that has hair painted on: its strands leave gaps (the sides above the
+	 * ears, between the locks at the back) where that painted hair shows. An MCA body's skin is bare, so every gap, and
+	 * every lock swinging off the head, showed bare scalp. MCA's base is that painted hair, in the hair's colour. Nothing
+	 * for a shaved or bald head (nothing of the mod's shows either).
+	 */
+	static String scalp(State s, UUID who) {
+		if (s.length() <= CROPPED) {
+			return "";
+		}
+		String base = s.styled(BASE);
+		if (base.isBlank()) {
+			base = "mca:skins/layered_hair/base/" + (1 + Math.floorMod(who.getLeastSignificantBits() >>> 8, MCA_BASES)) + ".png";
+		}
+		return HairCuts.cut(base, 0);
 	}
 
 	/** Whether {@code who} wears a wig: one on their head, or (a judge, a lord, a crowned head) as their station does. */

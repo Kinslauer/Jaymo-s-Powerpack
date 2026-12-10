@@ -25,6 +25,8 @@ import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.conczin.mca.client.gui.DestinyScreen;
 import net.conczin.mca.client.render.VillagerVisuals;
+import net.conczin.mca.resources.data.skin.LayeredHair;
+import net.conczin.mca.client.model.CommonVillagerModel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -82,9 +84,13 @@ public final class IhgHair {
 	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("jaymoskingdoms/hair");
 	private static final boolean[] NOTED = new boolean[2];
 
-	/** Whether MCA's hair layer {@code layer} still shows under Immersive Hair Growth's hair: a beard, or a wig. */
-	public static boolean keepsLayer(@Nullable String layer) {
-		return layer != null && !layer.isBlank() && (HairCuts.beardOf(layer) >= 0 || HairGrowth.WIG_BACK.equals(layer));
+	/**
+	 * Whether MCA's hair layer {@code layer} (of {@code category}) still shows under Immersive Hair Growth's hair: a beard, a
+	 * wig, or the base (the server sends a short one, cut to the head: painted hair under the 3D hair, {@code HairGrowth.scalp}).
+	 */
+	public static boolean keepsLayer(LayeredHair.Category category, @Nullable String layer) {
+		return layer != null && !layer.isBlank()
+			&& (category == LayeredHair.Category.BASE || HairCuts.beardOf(layer) >= 0 || HairGrowth.WIG_BACK.equals(layer));
 	}
 
 	private static boolean lookedFirstPerson;
@@ -171,18 +177,19 @@ public final class IhgHair {
 		float r = (rgb >> 16 & 0xFF) / 255.0F, g = (rgb >> 8 & 0xFF) / 255.0F, b = (rgb & 0xFF) / 255.0F;
 		// the mod's sway on a player in the world; else (a villager, or any preview) the hair at rest. Either way the hair
 		// is kept out of the body as the head and body turn: without a frame it hangs straight through the shoulders and chest
-		HairPhysics.Pose sway = e instanceof AbstractClientPlayer player && HairClientConfig.ENABLE_PHYSICS.get() && !previewing
-			? HairPhysics.update(player, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), state.ageInTicks, model.head.xRot)
-			: new HairPhysics.Pose();
+		AbstractClientPlayer swaying = e instanceof AbstractClientPlayer player && HairClientConfig.ENABLE_PHYSICS.get() && !previewing ? player : null;
 		boolean upright = upright(e);
 		HumanoidModel<?> carrier = carrier(model);
 		if (carrier != null) {
-			JOBS.put(state, new Job(hair, bangs, r, g, b, sway, upright));
+			JOBS.put(state, new Job(hair, bangs, r, g, b, swaying, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), state.ageInTicks, upright));
 			submit(collector, carrier, state, pose, light);
 			return;
 		}
+		HairPhysics.Pose sway = swaying != null
+			? HairPhysics.update(swaying, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), state.ageInTicks, model.head.xRot)
+			: new HairPhysics.Pose();
 		pose.pushPose();
-		model.head.translateAndRotate(pose);
+		onHead(model, pose, false);
 		sway.setFrame(model.head, model.body, upright);
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(TEXTURE), (p, consumer) -> {
 			hair.render(p, consumer, light, OverlayTexture.NO_OVERLAY, r, g, b, sway);
@@ -191,8 +198,59 @@ public final class IhgHair {
 		pose.popPose();
 	}
 
-	/** What one draw of the hair needs, kept for its model's turn to be drawn ({@link #drawPosed}). */
-	private record Job(JsonHairModel hair, JsonHairModel bangs, float r, float g, float b, HairPhysics.Pose sway, boolean upright) {
+	/**
+	 * {@code pose} moved onto {@code model}'s head as MCA draws its heads ({@code CommonVillagerModel.renderCommon}): scaled by
+	 * the body's head size about the neck (a child's big head), then the head's own place and turn. MCA leaves the model's
+	 * root out, so the hair does too, unless {@code withRoot} and the model isn't one of MCA's.
+	 */
+	private static void onHead(HumanoidModel<?> model, PoseStack pose, boolean withRoot) {
+		if (model instanceof CommonVillagerModel<?> mca) {
+			float head = mca.getDimensions().getHead();
+			if (head > 0.0F && head != 1.0F) {
+				pose.scale(head, head, head);
+			}
+		} else if (withRoot) {
+			model.root().translateAndRotate(pose);
+		}
+		model.head.translateAndRotate(pose);
+	}
+
+	/**
+	 * What one draw of the hair needs, kept for its model's turn to be drawn ({@link #drawPosed}). The sway of a player's hair
+	 * is worked out there, once, from the head as it is drawn ({@link #sway}).
+	 */
+	private static final class Job {
+		final JsonHairModel hair, bangs;
+		final float r, g, b, partialTick, ageInTicks;
+		final @Nullable AbstractClientPlayer swaying;
+		final boolean upright;
+		HairPhysics.@Nullable Pose sway;
+
+		Job(JsonHairModel hair, JsonHairModel bangs, float r, float g, float b, @Nullable AbstractClientPlayer swaying, float partialTick,
+			float ageInTicks, boolean upright) {
+			this.hair = hair;
+			this.bangs = bangs;
+			this.r = r;
+			this.g = g;
+			this.b = b;
+			this.swaying = swaying;
+			this.partialTick = partialTick;
+			this.ageInTicks = ageInTicks;
+			this.upright = upright;
+		}
+
+		/**
+		 * The sway for a head pitched {@code headPitch} as it is drawn. The mod hangs a player's locks against the head's
+		 * pitch (so they fall, not stick out from the head as it nods); it was given the pitch from before our stances,
+		 * swings, downed and ragdoll poses were laid on, so a head bowed at the draw had its locks lifted off the back of it
+		 * (a bare patch) or pushed into it. Worked out once a frame (the mod's swing steps on with each call).
+		 */
+		HairPhysics.Pose sway(float headPitch) {
+			if (this.sway == null) {
+				this.sway = this.swaying != null ? HairPhysics.update(this.swaying, this.partialTick, this.ageInTicks, headPitch) : new HairPhysics.Pose();
+			}
+			return this.sway;
+		}
 	}
 
 	/** Each render state's hair this frame (render thread only; a state no longer drawn lets its entry go). */
@@ -258,12 +316,12 @@ public final class IhgHair {
 		if (job == null || !h.root().visible || !h.head.visible) {
 			return;
 		}
+		HairPhysics.Pose sway = job.sway(h.head.xRot);
 		pose.pushPose();
-		h.root().translateAndRotate(pose);
-		h.head.translateAndRotate(pose);
-		job.sway().setFrame(h.head, h.body, job.upright());
-		job.hair().render(pose.last(), buffer, light, OverlayTexture.NO_OVERLAY, job.r(), job.g(), job.b(), job.sway());
-		job.bangs().render(pose.last(), buffer, light, OverlayTexture.NO_OVERLAY, job.r(), job.g(), job.b());
+		onHead(h, pose, true);
+		sway.setFrame(h.head, h.body, job.upright);
+		job.hair.render(pose.last(), buffer, light, OverlayTexture.NO_OVERLAY, job.r, job.g, job.b, sway);
+		job.bangs.render(pose.last(), buffer, light, OverlayTexture.NO_OVERLAY, job.r, job.g, job.b);
 		pose.popPose();
 	}
 
