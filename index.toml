@@ -437,7 +437,7 @@ preserve = true
 
 [[files]]
 file = "config/entity_texture_features.json"
-hash = "bd66edf9d1a72cd717bbe9b17b41ffd16963b089493e5ddae3d3ad69153105ba"
+hash = "c9b722a8cc86bc0f9053bb3bb107c82fb3415f0e755a6667006f50c718bef9b5"
 preserve = true
 
 [[files]]
@@ -472,7 +472,7 @@ preserve = true
 
 [[files]]
 file = "config/iris.properties"
-hash = "03c1ea838f7672a642fe0b4a6443f2aa6a4a38f012a9935259e3f981422cc919"
+hash = "2af57a9aa86815c247989b3ad294b25fa398cbe540bc0a1b1300fbfa5a635f1c"
 preserve = true
 
 [[files]]
@@ -899,8 +899,8 @@ hash = "6091413174f518974b14f8ad5634e72db76c7c65923130e205a6d41f8761d0bf"
 metafile = true
 
 [[files]]
-file = "mods/jaymos-kitchen-0-8-18-mc26-4.pw.toml"
-hash = "9d04c3c714584d7f8120709fc5c6a2af5c5231572af5f32039b849a7f59ca07f"
+file = "mods/jaymos-kitchen-0-8-20-mc26-4.pw.toml"
+hash = "1899fcf99cfc7370dee940565caf1084bdc48d1661ecf9447bfb65e9467fc0f7"
 metafile = true
 
 [[files]]

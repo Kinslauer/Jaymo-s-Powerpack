@@ -12,7 +12,7 @@
   "emissiveRenderMode": "DULL",
   "alwaysCheckVanillaEmissiveSuffix": true,
   "enableArmorAndTrims": true,
-  "skinFeaturesEnabled": true,
+  "skinFeaturesEnabled": false,
   "skinTransparencyMode": "ETF_SKINS_ONLY",
   "skinTransparencyInExtraPixels": true,
   "skinFeaturesEnableTransparency": true,
