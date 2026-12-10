@@ -735,6 +735,10 @@ final class SteadingTrips {
 			}
 			earned += price;
 		}
+		// ((p3) a prospector sells word of a good seam near the town, for its builders to mine: Seams)
+		if (trade == HomesteadTrades.PROSPECTOR) {
+			earned += Seams.sell(level, v, j.away());
+		}
 		if (earned > 0) {
 			NpcPockets.receive(level, v, PurseContents.contentsOf(coin, earned));
 			level.playSound(null, v.getX(), v.getY(), v.getZ(), SoundEvents.VILLAGER_TRADE, SoundSource.NEUTRAL, 0.7F, 1.0F);

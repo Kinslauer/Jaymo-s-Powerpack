@@ -58,13 +58,26 @@ final class Prospectors {
 	static final int EVERY = 40;
 	static final int LINES = 3;
 
-	/** One showing of ore a prospector saw: where, what kind ({@link #kind}), and on what day. */
-	record Sighting(BlockPos pos, String kind, long day) {
+	/**
+	 * One showing of ore a prospector saw: where, what kind ({@link #kind}), on what day, how much of it showed round there
+	 * ({@link #SEAM_LOOK}), the farmstead they came from, and whether word of it has been sold to a town ({@link Seams}).
+	 */
+	record Sighting(BlockPos pos, String kind, long day, int size, int steading, boolean sold) {
 		static final Codec<Sighting> CODEC = RecordCodecBuilder.create(i -> i.group(
 			BlockPos.CODEC.fieldOf("pos").forGetter(Sighting::pos),
 			Codec.STRING.fieldOf("kind").forGetter(Sighting::kind),
-			Codec.LONG.fieldOf("day").forGetter(Sighting::day)).apply(i, Sighting::new));
+			Codec.LONG.fieldOf("day").forGetter(Sighting::day),
+			Codec.INT.optionalFieldOf("size", 1).forGetter(Sighting::size),
+			Codec.INT.optionalFieldOf("steading", 0).forGetter(Sighting::steading),
+			Codec.BOOL.optionalFieldOf("sold", false).forGetter(Sighting::sold)).apply(i, Sighting::new));
+
+		Sighting asSold() {
+			return new Sighting(pos, kind, day, size, steading, true);
+		}
 	}
+
+	/** How far round a showing they look to judge the seam (blocks). */
+	static final int SEAM_LOOK = 3;
 
 	/** On the Overworld: each prospector's last few showings, by their id. Saved. */
 	static final AttachmentType<Map<String, List<Sighting>>> SEEN = AttachmentRegistry.create(JaymosKingdoms.id("ore_sightings"),
@@ -226,7 +239,7 @@ final class Prospectors {
 			// (a few taps at the rock, then a test hole where it shows, if the ground may be broken)
 			lvl.playSound(null, at, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 1.0F, 0.8F);
 			lvl.playSound(null, at, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 1.0F, 1.1F);
-			saw(lvl, who, new Sighting(at.immutable(), kind, day));
+			saw(lvl, who, new Sighting(at.immutable(), kind, day, seam(lvl, at, state.getBlock()), r.steading, false));
 			if (mayDig(lvl, at)) {
 				r.bag.addAll(Block.getDrops(state, lvl, at, null, who, new ItemStack(Items.IRON_PICKAXE)));
 				lvl.destroyBlock(at, false, who);
@@ -274,6 +287,26 @@ final class Prospectors {
 			}
 		}
 		return false;
+	}
+
+	/** How many blocks of {@code ore} show within {@link #SEAM_LOOK} of {@code at}. */
+	private static int seam(ServerLevel level, BlockPos at, Block ore) {
+		int n = 0;
+		for (BlockPos p : BlockPos.betweenClosed(at.offset(-SEAM_LOOK, -SEAM_LOOK, -SEAM_LOOK), at.offset(SEAM_LOOK, SEAM_LOOK, SEAM_LOOK))) {
+			if (level.getBlockState(p).is(ore)) {
+				n++;
+			}
+		}
+		return n;
+	}
+
+	/** (Seams) Word of {@code s} sold: kept as sold among {@code v}'s showings. */
+	static void sold(MinecraftServer server, UUID v, Sighting s) {
+		Map<String, List<Sighting>> all = new HashMap<>(seen(server));
+		List<Sighting> mine = new ArrayList<>(all.getOrDefault(v.toString(), List.of()));
+		mine.replaceAll(o -> o.equals(s) ? o.asSold() : o);
+		all.put(v.toString(), List.copyOf(mine));
+		Factions.level(server).setAttached(SEEN, Map.copyOf(all));
 	}
 
 	private static Map<String, List<Sighting>> seen(MinecraftServer server) {

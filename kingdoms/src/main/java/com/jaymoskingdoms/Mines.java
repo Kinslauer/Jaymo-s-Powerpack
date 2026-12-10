@@ -47,6 +47,8 @@ import org.jspecify.annotations.Nullable;
 public final class Mines {
 	/** How far from the seat a mine may go (blocks; a realm's nearest clears its castle), and how often a settlement without one looks (ticks). */
 	static final int SITE_MIN = 14, SITE_MIN_REALM = Citadel.HALF + Citadel.TOWER_HALF + 6, SITE_MAX = 72, SITE_STEP = 3;
+	/** A mine into a prospector's seam has its mouth within this far of it. */
+	static final int SEAM_SITE = 12;
 	static final long LOOK_TICKS = 400L, RETRY_TICKS = 6000L;
 	/** A cliff: the land this many blocks ahead rises at least this high, and this many of the blocks it digs first are rock. */
 	static final int CLIFF_AHEAD = 3, CLIFF_HIGH = 5, CLIFF_ROCK = 5;
@@ -236,7 +238,9 @@ public final class Mines {
 		}
 		for (Faction f : Factions.all(server)) {
 			if (f.fallen() || f.type() == FactionType.BARBARIAN || Blueprint.catalogue(f.type()).isEmpty() || of(server, f.id()) != null
-				|| NEXT_LOOK.getOrDefault(f.id(), 0L) > now || !level.isPositionEntityTicking(f.seat()) || Builders.crew(level, f).isEmpty()) {
+				|| NEXT_LOOK.getOrDefault(f.id(), 0L) > now || !level.isPositionEntityTicking(f.seat()) || Builders.crew(level, f).isEmpty()
+				// ((Andy's Homesteads pick p3) word of a prospector's seam bought: its mine goes there instead, Seams)
+				|| Seams.waiting(server, f.id())) {
 				continue;
 			}
 			Mine mine = site(level, f);
@@ -244,19 +248,24 @@ public final class Mines {
 				NEXT_LOOK.put(f.id(), now + RETRY_TICKS);
 				continue;
 			}
-			put(server, f.id(), mine);
-			// its mouth (or its pit and shed) is kept among the buildings, so nothing's built on it
-			BlockPos[] box = mine.pit() != 0 ? MinePit.footprint(mine) : null;
-			BlockPos a = box != null ? box[0] : mine.entrance().relative(mine.facing().getOpposite()).relative(mine.side(), -2);
-			BlockPos b = box != null ? box[1] : mine.cell(COVER).relative(mine.side(), 2).atY(mine.entrance().getY() + HIGH + 1);
-			Works.update(server, f.id(), s -> {
-				List<Works.Built> built = new ArrayList<>(s.built());
-				built.add(new Works.Built("mine", min(a, b), max(a, b)));
-				return s.withBuilt(built);
-			});
-			JaymosKingdoms.LOGGER.info("{} begins a mine at {} facing {} ({})", f.name(), mine.entrance(), mine.facing(),
-				mine.pit() < 0 ? "Dungeons and Taverns' miner's pit" : mine.pit() > 0 ? "an open pit" : mine.flat() > 1 ? "into a cliff" : "a shaft");
+			begin(server, f, mine);
 		}
+	}
+
+	/** {@code f} starts {@code mine}: it's their mine now, and its mouth (or pit and shed) is kept among their buildings. */
+	static void begin(MinecraftServer server, Faction f, Mine mine) {
+		put(server, f.id(), mine);
+		// its mouth (or its pit and shed) is kept among the buildings, so nothing's built on it
+		BlockPos[] box = mine.pit() != 0 ? MinePit.footprint(mine) : null;
+		BlockPos a = box != null ? box[0] : mine.entrance().relative(mine.facing().getOpposite()).relative(mine.side(), -2);
+		BlockPos b = box != null ? box[1] : mine.cell(COVER).relative(mine.side(), 2).atY(mine.entrance().getY() + HIGH + 1);
+		Works.update(server, f.id(), s -> {
+			List<Works.Built> built = new ArrayList<>(s.built());
+			built.add(new Works.Built("mine", min(a, b), max(a, b)));
+			return s.withBuilt(built);
+		});
+		JaymosKingdoms.LOGGER.info("{} begins a mine at {} facing {} ({})", f.name(), mine.entrance(), mine.facing(),
+			mine.pit() < 0 ? "Dungeons and Taverns' miner's pit" : mine.pit() > 0 ? "an open pit" : mine.flat() > 1 ? "into a cliff" : "a shaft");
 	}
 
 	private static BlockPos min(BlockPos a, BlockPos b) {
@@ -285,18 +294,30 @@ public final class Mines {
 				return pit;
 			}
 		}
+		return ring(level, seat, f.type().isRealm() ? SITE_MIN_REALM : SITE_MIN, SITE_MAX, SITE_STEP, taken);
+	}
+
+	/**
+	 * (Andy's Homesteads pick p3) A mouth for a mine into a seam a prospector found at {@code seam}: the nearest rock or
+	 * cliff face within {@link #SEAM_SITE} of it, else open ground for a shaft; or null.
+	 */
+	static @Nullable Mine siteNear(ServerLevel level, BlockPos seam) {
+		return ring(level, seam, 0, SEAM_SITE, 1, taken(level.getServer()));
+	}
+
+	/** The nearest rock or cliff face round {@code centre} ({@code least} to {@code max} out, every {@code step}), else the nearest open ground fit for a shaft; or null. */
+	private static @Nullable Mine ring(ServerLevel level, BlockPos centre, int least, int max, int step, List<int[]> taken) {
 		Mine shaft = null;
 		double shaftD = Double.MAX_VALUE;
 		Mine cliff = null;
 		double cliffD = Double.MAX_VALUE;
-		int least = f.type().isRealm() ? SITE_MIN_REALM : SITE_MIN;
-		for (int dx = -SITE_MAX; dx <= SITE_MAX; dx += SITE_STEP) {
-			for (int dz = -SITE_MAX; dz <= SITE_MAX; dz += SITE_STEP) {
+		for (int dx = -max; dx <= max; dx += step) {
+			for (int dz = -max; dz <= max; dz += step) {
 				double d = Math.sqrt(dx * dx + dz * dz);
-				if (d < least || d > SITE_MAX || d >= cliffD) {
+				if (d < least || d > max || d >= cliffD) {
 					continue;
 				}
-				BlockPos column = seat.offset(dx, 0, dz);
+				BlockPos column = centre.offset(dx, 0, dz);
 				if (!com.jaymoskingdoms.Loaded.made(level, column)) {
 					continue;
 				}
