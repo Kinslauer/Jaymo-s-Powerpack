@@ -93,6 +93,8 @@ public final class PowerWheel extends Screen {
 	private int ticks;
 	/** Still holding the key that opened it (letting go uses what you point at). */
 	private boolean held = true;
+	/** The key that opened it when that's not the wheel's own: the ] wheel's (its hint names it, and it closes it). */
+	private @Nullable KeyMapping opener;
 
 	private PowerWheel(final List<Tab> tabs) {
 		super(Txt.t("wheel.title", "Power wheel"));
@@ -103,12 +105,26 @@ public final class PowerWheel extends Screen {
 
 	/** Opens the wheel with what you can do right now (and pages for your suit's enchantments, if it has any). */
 	public static void open(final Minecraft minecraft, final LocalPlayer player) {
+		open(minecraft, player, null);
+	}
+
+	/**
+	 * The same, opened from another menu by {@code opener} (the ] wheel's Nanites slot): it stays open until a pick, a press
+	 * of {@code opener} or Esc, and says so by that key's name, as the wheel's own key may be unbound (Andy's clip showed
+	 * "press Not Bound again"). What's picked is what a tap of ] repeats ({@code WheelRepeat}).
+	 */
+	public static void open(final Minecraft minecraft, final LocalPlayer player, final @Nullable KeyMapping opener) {
 		final List<Tab> tabs = tabsFor(player);
 		if (tabs.isEmpty()) {
 			NanoInput.label(Txt.s("wheel.all_off", "Every power is switched off (press %s)", NanoInput.MENU_KEY.getTranslatedKeyMessage().getString()));
 			return;
 		}
-		minecraft.gui.setScreen(new PowerWheel(tabs));
+		final PowerWheel wheel = new PowerWheel(tabs);
+		if (opener != null) {
+			wheel.opener = opener;
+			wheel.held = false;
+		}
+		minecraft.gui.setScreen(wheel);
 		if (!NanoSettings.wheelUsed) {
 			NanoSettings.wheelUsed = true;
 			NanoSettings.save();
@@ -198,11 +214,34 @@ public final class PowerWheel extends Screen {
 			return;
 		}
 		slot.use().run();
+		// (Andy, 2026-12-10) a tap of ] does this again while the ] wheel's last pick is Nanites
+		final String name = slot.name();
+		com.jaymospowers.client.WheelRepeat.remember("nanites", () -> repeat(name));
+	}
+
+	/** A pick named {@code name}, made again by a tap of ]: as it is now (it may not work right now, and says why). */
+	private static void repeat(final String name) {
+		final LocalPlayer player = Minecraft.getInstance().player;
+		if (player == null || !NanoAttachments.get(player).absorbed()) {
+			return;
+		}
+		for (Tab page : tabsFor(player)) {
+			for (Slot slot : page.slots()) {
+				if (slot.name().equals(name)) {
+					if (slot.whyNot() != null) {
+						NanoInput.label(slot.whyNot());
+					} else {
+						slot.use().run();
+					}
+					return;
+				}
+			}
+		}
 	}
 
 	@Override
 	public boolean keyPressed(final KeyEvent event) {
-		if (NanoInput.WHEEL_KEY.matches(event)) {
+		if (NanoInput.WHEEL_KEY.matches(event) || this.opener != null && this.opener.matches(event)) {
 			if (!this.held) {
 				this.choose(this.hovered); // opened with a tap: the key again uses what you point at (or just closes)
 			}
@@ -450,7 +489,7 @@ public final class PowerWheel extends Screen {
 			}
 		}
 		// the name of the one you point at, by its box, and what it does (or why not) in the middle
-		final String key = NanoInput.WHEEL_KEY.getTranslatedKeyMessage().getString();
+		final String key = (this.opener != null ? this.opener : NanoInput.WHEEL_KEY).getTranslatedKeyMessage().getString();
 		final List<FormattedCharSequence> lines = new ArrayList<>();
 		final int wide = Math.min(radius * 2 - SLOT * 2 - 8, 140);
 		final String title;

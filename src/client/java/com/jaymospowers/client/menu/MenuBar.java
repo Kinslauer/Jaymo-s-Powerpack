@@ -53,8 +53,8 @@ final class MenuBar {
 	private record Plate(String group, int x, int w) {
 	}
 
-	/** The bar's plates, where the open page's name goes (-1: no room for it), and the look button. */
-	private record Bar(List<Plate> plates, int nameX, int buttonX) {
+	/** The bar's plates, where the open page's name goes (-1: no room for it), the look button, and the Settings gear (the far end). */
+	private record Bar(List<Plate> plates, int nameX, int buttonX, int gearX) {
 	}
 
 	/** Whether {@code page} gets the side list (a full-width page keeps the bar, as the side list would cover it). */
@@ -75,7 +75,9 @@ final class MenuBar {
 		Font font = Minecraft.getInstance().font;
 		List<Plate> plates = new ArrayList<>();
 		int total = 0;
-		int buttonX = screen.width - 4 - BTN_W;
+		int gearX = screen.width - 4 - BTN_W;
+		// (the look button, when it shows, sits left of the gear; the plates keep left of whichever is leftmost)
+		int buttonX = showButton() ? gearX - 4 - BTN_W : gearX;
 		List<String> groups = new ArrayList<>();
 		int natural = 0;
 		for (String group : MenuTabs.GROUPS) {
@@ -100,7 +102,7 @@ final class MenuBar {
 		for (Plate p : plates) {
 			placed.add(new Plate(p.group(), x0 + p.x(), p.w()));
 		}
-		return new Bar(placed, name ? x0 + total : -1, buttonX);
+		return new Bar(placed, name ? x0 + total : -1, buttonX, gearX);
 	}
 
 	/** A dropdown's box: where it is and how many rows show. */
@@ -213,13 +215,38 @@ final class MenuBar {
 		}
 	}
 
+	/** The Settings gear: a cog drawn in fills, gold while the Settings page is open or under the mouse. */
+	private static void gearButton(GuiGraphicsExtractor graphics, int x, int y, int w, int h, boolean hover, boolean here) {
+		graphics.fill(x, y, x + w, y + h, hover || here ? GOLD_EDGE : PowerScreen.COLOR_LIGHT);
+		graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, hover ? PowerScreen.COLOR_WELL_LIGHT : here ? PowerScreen.COLOR_BODY : PowerScreen.COLOR_TAB);
+		int color = hover || here ? PowerScreen.COLOR_GOLD : PowerScreen.COLOR_TEXT, gx = x + (w - 9) / 2, gy = y + (h - 9) / 2;
+		// the wheel's ring (a 7x7 square with its corners cut) with a hole, and four teeth
+		graphics.fill(gx + 2, gy + 1, gx + 7, gy + 8, color);
+		graphics.fill(gx + 1, gy + 2, gx + 8, gy + 7, color);
+		graphics.fill(gx + 4, gy, gx + 5, gy + 9, color);
+		graphics.fill(gx, gy + 4, gx + 9, gy + 5, color);
+		int hole = hover ? PowerScreen.COLOR_WELL_LIGHT : here ? PowerScreen.COLOR_BODY : PowerScreen.COLOR_TAB;
+		graphics.fill(gx + 3, gy + 3, gx + 6, gy + 6, hole);
+	}
+
+	/** Opens the Settings page from {@code page}. */
+	private static void toSettings(MenuTabs.Tab page) {
+		for (MenuTabs.Tab t : MenuTabs.shown()) {
+			if (MenuTabs.isSettings(t)) {
+				go(page, t);
+				return;
+			}
+		}
+	}
+
 	private static void drawBar(Screen screen, GuiGraphicsExtractor graphics, int mouseX, int mouseY, MenuTabs.Tab page) {
 		Font font = Minecraft.getInstance().font;
 		Bar bar = bar(screen, page);
 		track(screen, bar, mouseX, mouseY);
 		graphics.fill(0, 0, screen.width, MenuTabs.BAR_H, PowerScreen.COLOR_EDGE | 0xFF000000);
 		graphics.fill(0, MenuTabs.BAR_H - 1, screen.width, MenuTabs.BAR_H, GOLD_EDGE);
-		String pageGroup = MenuTabs.groupOf(page);
+		// (the Settings page is on its gear, in no group)
+		String pageGroup = MenuTabs.isSettings(page) ? "" : MenuTabs.groupOf(page);
 		for (Plate p : bar.plates()) {
 			boolean picked = p.group().equals(pageGroup), hot = p.group().equals(open);
 			int y = MenuTabs.STRIP_Y, h = MenuTabs.STRIP_H;
@@ -245,7 +272,10 @@ final class MenuBar {
 		if (showButton()) {
 			lookButton(graphics, bar.buttonX(), MenuTabs.STRIP_Y, BTN_W, MenuTabs.STRIP_H, true, overButton);
 		}
-		Component tip = overButton ? Component.translatable("menu.jaymospowers.bar.to_side") : null;
+		boolean overGear = in(mouseX, mouseY, bar.gearX(), MenuTabs.STRIP_Y, BTN_W, MenuTabs.STRIP_H);
+		gearButton(graphics, bar.gearX(), MenuTabs.STRIP_Y, BTN_W, MenuTabs.STRIP_H, overGear, MenuTabs.isSettings(page));
+		Component tip = overButton ? Component.translatable("menu.jaymospowers.bar.to_side")
+			: overGear ? Component.translatable("menu.jaymospowers.tab.settings") : null;
 		Component lockedTitle = null;
 		Drop d = drop(screen, bar, open);
 		if (d != null) {
@@ -368,9 +398,16 @@ final class MenuBar {
 			UiStyle.scrollbar(graphics, w - 4, top, view, view, total, sideScroll);
 		}
 		int fy = screen.height - SIDE_FOOT + 4;
-		boolean overButton = in(mouseX, mouseY, 6, fy, w - 12, 14);
+		int gearX = w - 6 - BTN_W;
+		boolean overGear = in(mouseX, mouseY, gearX, fy, BTN_W, 14);
+		boolean overButton = !overGear && in(mouseX, mouseY, 6, fy, gearX - 10, 14);
 		lookButton(graphics, 6, fy, 18, 14, false, overButton);
-		graphics.text(font, Component.translatable("menu.jaymospowers.side.to_bar"), 28, fy + 3, overButton ? PowerScreen.COLOR_GOLD : PowerScreen.COLOR_DIM, false);
+		UiStyle.line(graphics, font, Component.translatable("menu.jaymospowers.side.to_bar"), 28, fy + 3, gearX - 32,
+			overButton ? PowerScreen.COLOR_GOLD : PowerScreen.COLOR_DIM);
+		gearButton(graphics, gearX, fy, BTN_W, 14, overGear, MenuTabs.isSettings(page));
+		if (overGear && tip == null) {
+			tip = Component.translatable("menu.jaymospowers.tab.settings");
+		}
 		if (tip != null && lockedTitle != null) {
 			UiStyle.hoverLocked(graphics, font, lockedTitle, null, tip, mouseX, mouseY);
 		} else if (tip != null) {
@@ -411,6 +448,8 @@ final class MenuBar {
 			}
 			if (showButton() && in(mouseX, mouseY, bar.buttonX(), MenuTabs.STRIP_Y, BTN_W, MenuTabs.STRIP_H)) {
 				MenuTabs.setLook(true);
+			} else if (in(mouseX, mouseY, bar.gearX(), MenuTabs.STRIP_Y, BTN_W, MenuTabs.STRIP_H)) {
+				toSettings(page);
 			}
 			return true;
 		}
@@ -427,7 +466,10 @@ final class MenuBar {
 			return false;
 		}
 		if (mouseY >= bottom) {
-			if (in(mouseX, mouseY, 6, bottom + 4, w - 12, 14)) {
+			int gearX = w - 6 - BTN_W;
+			if (in(mouseX, mouseY, gearX, bottom + 4, BTN_W, 14)) {
+				toSettings(page);
+			} else if (in(mouseX, mouseY, 6, bottom + 4, gearX - 10, 14)) {
 				MenuTabs.setLook(false);
 			}
 			return true;

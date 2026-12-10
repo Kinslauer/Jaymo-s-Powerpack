@@ -45,12 +45,38 @@ public final class AutoHudToggle {
 	}
 
 	private static int set(FabricClientCommandSource source, boolean on) {
-		if (!apply(on)) {
+		if (!set(on)) {
 			source.sendError(Component.translatable("message.jaymospowers.autohud.missing"));
 			return 0;
 		}
-		ZFighterClientConfig.set(OFF, on ? "false" : "true");
 		return said(source, on);
+	}
+
+	/** Whether Auto HUD is installed, so there's something to switch. */
+	public static boolean available() {
+		return net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("autohud");
+	}
+
+	/** Whether Auto HUD hides the HUD now: its own switch when found, else the kept pick. */
+	public static boolean on() {
+		look();
+		if (actDynamic != null) {
+			try {
+				return (boolean)actDynamic.invoke();
+			} catch (Throwable e) {
+				// the kept pick below
+			}
+		}
+		return !"true".equals(ZFighterClientConfig.get(OFF, "false"));
+	}
+
+	/** Turns Auto HUD's hiding on or off and keeps the pick, as {@code /autohud} does; false when Auto HUD isn't there. */
+	public static boolean set(boolean on) {
+		if (!apply(on)) {
+			return false;
+		}
+		ZFighterClientConfig.set(OFF, on ? "false" : "true");
+		return true;
 	}
 
 	/** Says whether Auto HUD is hiding the HUD right now (its key may have flipped it since the command). */

@@ -57,6 +57,14 @@ final class DogWheelScreen extends Screen {
 			this.chosen = true;
 			if (this.selected >= 0 && this.dog != null) {
 				ClientPlayNetworking.send(new DogTricks.Call(this.selected));
+				// (Andy, 2026-12-10) a tap of ] whistles this again while the ] wheel's last pick is the dog
+				int trick = this.selected;
+				com.jaymoskingdoms.client.WheelRepeatShare.remember("dog", () -> {
+					LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
+					if (player != null && DogTricksClient.nearest(player) != null) {
+						ClientPlayNetworking.send(new DogTricks.Call(trick));
+					}
+				});
 			}
 			onClose();
 		}
