@@ -138,7 +138,6 @@ final class TownWork {
 		Make.of(Items.JUNGLE_LOG, 1, Items.JUNGLE_PLANKS, 4, 2), Make.of(Items.ACACIA_LOG, 1, Items.ACACIA_PLANKS, 4, 2),
 		new Make(Items.OAK_PLANKS, 2, null, 0, Items.STICK, 4, 32, 1)};
 	/** The Tanning Rack: rotten flesh and rabbit hides tanned to leather. */
-	private static final Make[] TRAPPER = {Make.of(Items.ROTTEN_FLESH, 4, Items.LEATHER, 1, 2), Make.of(Items.RABBIT_HIDE, 4, Items.LEATHER, 1, 2)};
 	/** The Honey Bottling Station: honey bottled, comb and string made candles. */
 	private static final Make[] BEEKEEPER = {new Make(Items.HONEY_BLOCK, 1, Items.GLASS_BOTTLE, 4, Items.HONEY_BOTTLE, 4, 0, 1),
 		new Make(Items.HONEYCOMB, 1, Items.STRING, 1, Items.CANDLE, 1, 16, 2)};
@@ -415,7 +414,8 @@ final class TownWork {
 		if (homestead != null) {
 			return switch (homestead) {
 				case LUMBERJACK -> makeOrdered(level, f, stores, LUMBERJACK);
-				case TRAPPER -> makeOrdered(level, f, stores, TRAPPER);
+				// ((t3) hides hang on the rack a day before they're leather: scraping while one hangs)
+				case TRAPPER -> Trappers.tending(level, site);
 				case BEEKEEPER -> makeOrdered(level, f, stores, BEEKEEPER);
 				case PROSPECTOR -> makeOrdered(level, f, stores, PROSPECTOR) || makeOrdered(level, f, stores, SMITH);
 				case FORAGER -> makeOrdered(level, f, stores, FORAGER);

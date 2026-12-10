@@ -82,6 +82,8 @@ final class Routines {
 	static final long LUNCH_FROM = 5000L, LUNCH_TO = 7000L;
 	/** (0.6.9) A stranger is anyone with less reputation than this with the realm. */
 	static final int STRANGER_REP = 50;
+	/** (l2) A lumberjack's woodpile this near home is where firewood is bought (blocks). */
+	static final double PILE_REACH = 64.0;
 	/**
 	 * ({@link Surroundings}) The share of free villagers' picks taken from what they've seen round them (the rest are the
 	 * hour's pastimes, as ever); how much a bite found takes off hunger; how far they step from a danger, and how long they keep
@@ -452,7 +454,9 @@ final class Routines {
 			// (on a horse mill's bar, or leading the town's mill horse: MillHands, MillHorses)
 			|| MillHands.busy(v) || MillHorses.leading(v)
 			// (sitting down to talk, or the barkeep taking them drinks: SitDownTalks)
-			|| SitDownTalks.busy(v));
+			|| SitDownTalks.busy(v)
+			// (a farmstead lumberjack at a tree or the woodpile, a trapper at the snares: Lumberjacks, Trappers)
+			|| Lumberjacks.busy(v) || Trappers.busy(v));
 	}
 
 	/** {@link NpcTasks}: the routine {@code v} is about just now ({@link Kind#key}), or null. */
@@ -636,6 +640,13 @@ final class Routines {
 			}
 			case FIREWOOD -> {
 				BlockPos bed = McaCompat.home(v).filter(h -> h.dimension() == level.dimension()).map(GlobalPos::pos).orElse(v.blockPosition());
+				// ((Andy's pick l2) a farmstead lumberjack's woodpile near: a log off it, paid for, rather than the woods: Lumberjacks)
+				java.util.Map.Entry<java.util.UUID, BlockPos> pile = HomesteadTrades.of(v) == HomesteadTrades.LUMBERJACK ? null
+					: Lumberjacks.pileNear(level, bed, PILE_REACH, v);
+				BlockPos log = pile == null || NpcPockets.purse(level, v) < Lumberjacks.LOG_PRICE ? null : Lumberjacks.takeFrom(level, pile.getValue());
+				if (log != null) {
+					yield at(level, v, kind, log, now, LINGER_MIN / 3);
+				}
 				yield at(level, v, kind, HomeErrands.tree(level, bed), now, Math.min(linger, LINGER_MIN));
 			}
 			case WASH -> {
@@ -1030,7 +1041,10 @@ final class Routines {
 			case READ -> ErrandWork.read(level, v, d.at, level.getRandom());
 			case FIREWOOD -> {
 				// ((n1) home with it, stacked in the stove's fuel; no stove, in the chest)
-				ItemStack wood = HomeErrands.firewood(level, f, level.getRandom());
+				ItemStack wood = Lumberjacks.isPile(level, d.at) ? Lumberjacks.buy(level, v, d.at) : ItemStack.EMPTY;
+				if (wood.isEmpty()) {
+					wood = HomeErrands.firewood(level, f, level.getRandom());
+				}
 				BlockPos stove = HomeErrands.stove(level, v);
 				BlockPos to = stove != null ? stove : ErrandWork.homeChest(level, v);
 				if (to == null) {

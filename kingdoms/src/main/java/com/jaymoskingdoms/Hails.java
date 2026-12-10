@@ -1127,6 +1127,12 @@ public final class Hails {
 		}
 		// ((Andy's picks w3, g1) at their trade's bench, or on the way to market and back: their own words for it)
 		Component trade = SteadingTrips.line(level, mob);
+		if (trade == null && mob instanceof Villager out) {
+			trade = Lumberjacks.line(level, out);
+			if (trade == null) {
+				trade = Trappers.line(level, out);
+			}
+		}
 		if (trade == null && mob instanceof Villager worker && WorkScenes.working(worker) && HomesteadTrades.of(worker) != null) {
 			trade = Component.translatable("hail.jaymoskingdoms.doing.work." + HomesteadTrades.of(worker).id() + "." + random.nextInt(LINES));
 		}
