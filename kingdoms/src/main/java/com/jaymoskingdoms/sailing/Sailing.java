@@ -36,6 +36,7 @@ public final class Sailing {
 
 	public static void register() {
 		Ship.register();
+		ShipSounds.register();
 		Flooding.register();
 		Berths.register();
 		MeldedGuns.register();

@@ -690,6 +690,7 @@ public final class Ship extends Entity {
 		}
 		Vec3 from = this.position();
 		float yawFrom = this.getYRot();
+		double sailWas = this.sail;
 		ServerPlayer pilot = this.pilot();
 		// (0.7.42) a crewed ship with nobody at her wheel is sailed by her captain, if she still has one
 		Input steered = pilot == null && this.crew != null && captaincy != null ? captaincy.helm(level, this, this.crew) : null;
@@ -880,6 +881,8 @@ public final class Ship extends Entity {
 		if (this.speed > 0.05) {
 			com.jaymoskingdoms.WorldSounds.hull(level, this, new Vec3(this.getX(), this.getY() + h.draft, this.getZ()), this.speed, this.sail > 0.0);
 		}
+		// her own recorded creaks, canvas and storm groans (ShipSounds)
+		ShipSounds.tick(level, this, h, this.speed, this.sail, sailWas, flying);
 		if (pilot != null && this.tickCount % 10 == 0) {
 			pilot.sendOverlayMessage(this.readout(level, h, row, sails || flying ? top : oars ? rowTop : PADDLE));
 		}

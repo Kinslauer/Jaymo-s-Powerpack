@@ -6,7 +6,7 @@ Writes replacements into src/main/resources/resourcepacks/vanilla_style/assets/<
 mods' own jars never change. Two kinds:
 - CLEANED (licence allows changes: Cube Animals CC0, Vanilla Constructs MIT, Eternal Nether MIT): their own pixels,
   smoothed (jitter removed) and folded into a few ramp steps.
-- PAINTED (all rights reserved or limited licence: Shippy Ships, Cooking for Blockheads, Stellarity, Knight Armor): fresh
+- PAINTED (all rights reserved or limited licence: Cooking for Blockheads, Stellarity, Knight Armor): fresh
   paintings. The original is looked at only to know what the item is; no pixel is copied. Shapes are drawn here, the
   colours come from vanilla's own ramps or the dye colours, and the knight armour starts from vanilla's iron armour.
 Simply Tents and the knight weapons are on 3D (GeckoLib / custom) models, so a flat icon would not show: skipped.
@@ -21,7 +21,7 @@ OUT = ROOT / "src/main/resources/resourcepacks/vanilla_style/assets"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fish_icons  # noqa: E402
 import powers_reason  # noqa: E402
-from vstyle import MAT, hx  # noqa: E402
+from vstyle import hx  # noqa: E402
 
 
 def save(mod, rel, img):
@@ -60,62 +60,6 @@ def outline_pass(cells, rampof):
 			lv = 1 if lit else 0
 		px[x, y] = r[max(0, min(len(r) - 1, lv))] + (255,)
 	return img
-
-
-# ---------------------------------------------------------------------------------------------------------------- sails
-CLOTH = [(0x7a, 0x7e, 0x88), (0xa4, 0xa8, 0xb2), (0xd0, 0xd3, 0xda), (0xf0, 0xf1, 0xf4)]
-RED = [(0x5c, 0x1a, 0x18), (0x8e, 0x2a, 0x26), (0xc2, 0x3a, 0x34), (0xde, 0x58, 0x4e)]
-GRID = 10  # the cloth's painted area, 10 wide and 9 tall
-
-
-def _g(*rows):
-	return rows
-
-
-SAILS = {
-	"base": lambda x, y: False,
-	"brick": lambda x, y: y % 3 == 2 or (x + (y // 3) * 2) % 4 == 0,
-	"checker": lambda x, y: (x // 2 + y // 2) % 2 == 0,
-	"circle": lambda x, y: (x - 4.5) ** 2 + (y - 4) ** 2 <= 9,
-	"creeper": lambda x, y: (y in (2, 3) and x in (2, 3, 6, 7)) or (y in (4, 5) and x in (4, 5)) or (y in (6, 7) and x in (3, 4, 5, 6) and not (y == 7 and x in (4, 5))),
-	"cross": lambda x, y: abs(abs(x - 4.5) - abs(y - 4) * 1.1) < 0.8,
-	"flow": lambda x, y: (x + y) % 5 in (0, 1) and (x - y) % 4 != 0 or (x * 2 + y) % 7 == 0,
-	"flower": lambda x, y: (x, y) in {(4, 1), (5, 1), (2, 3), (3, 3), (6, 3), (7, 3), (3, 5), (6, 5), (4, 6), (5, 6)} or (x, y) in {(4, 3), (5, 3), (4, 4), (5, 4)},
-	"globe": lambda x, y: ((x - 4.5) ** 2 + (y - 4) ** 2 <= 16 and ((x - 4.5) ** 2 + (y - 4) ** 2 >= 9 or y == 4 or x in (4, 5))),
-	"guster": lambda x, y: (x, y) in {(2, 1), (3, 1), (4, 1), (5, 1), (6, 2), (6, 3), (5, 4), (4, 4), (3, 4), (3, 3), (4, 3), (3, 6), (4, 6), (5, 6), (6, 6), (7, 6), (2, 5), (7, 5)},
-	"large_checker": lambda x, y: (x // 3 + y // 3) % 2 == 0,
-	"large_stripes": lambda x, y: x // 3 % 2 == 0,
-	"mojang": lambda x, y: (x in (1, 2) and 1 <= y <= 7) or (x in (7, 8) and 1 <= y <= 7) or (y == x - 1 and 2 <= x <= 4) or (y == 9 - x and 5 <= x <= 7 and y >= 2),
-	"piglin": lambda x, y: (2 <= x <= 7 and 3 <= y <= 6 and not (x in (3, 6) and y in (4, 5))) or (x in (1, 8) and y == 2),
-	"rhombus": lambda x, y: abs(x - 4.5) + abs(y - 4) * 1.1 <= 4.2,
-	"skull": lambda x, y: (2 <= x <= 7 and 1 <= y <= 5 and not (x in (3, 6) and y in (3, 4)) and not (x in (4, 5) and y == 5)) or (x in (3, 4, 5, 6) and y in (6, 7) and (x + y) % 2 == 1),
-	"straight_cross": lambda x, y: x in (4, 5) or y in (3, 4),
-	"stripes": lambda x, y: x % 4 in (0, 1),
-	"vanilla_stripes": lambda x, y: y % 4 in (0, 1),
-}
-
-
-def sail(pattern):
-	cells = {}
-	for x in range(1, 15):
-		for y in (1, 2):
-			cells[(x, y)] = ("wood", 2)
-	for y in range(3, 14):
-		x0, x1 = (2, 13) if y < 12 else (3, 12) if y == 12 else (4, 11)
-		for x in range(x0, x1 + 1):
-			cells[(x, y)] = ("cloth", 2)
-	for y in range(4, 13):
-		for x in range(3, 13):
-			if (x, y) in cells and SAILS[pattern](x - 3, y - 4):
-				cells[(x, y)] = ("red", 2)
-	# shade: the right column and the lower rows a step darker, the top-left a step lighter
-	for (x, y), (part, lv) in list(cells.items()):
-		if part == "wood":
-			continue
-		lv = 2 + (1 if (x <= 4 and y <= 6) else 0) - (1 if (x >= 12 or y >= 12) else 0)
-		cells[(x, y)] = (part, lv)
-	rampof = {"wood": [tuple(c) for c in MAT["wood"][:4]], "cloth": CLOTH, "red": RED}
-	return outline_pass(cells, rampof)
 
 
 # --------------------------------------------------------------------------------------------------------------- ovens
@@ -344,8 +288,6 @@ def main(jars, van):
 				 "withered_blackstone", "withered_blackstone_top", "withered_coal_block", "withered_quartz_block"):
 		clean_file(eb / (name + ".png"), "eternalnether", "block/" + name + ".png", 24, False)
 	clean_file(jars / "eternal-nether-TIviaC6F/assets/eternalnether/textures/item/netherite_bell.png", "eternalnether", "item/netherite_bell.png", 16, True)
-	for p in SAILS:
-		save("shippy-ships", "item/%s_sail_pattern.png" % p, sail(p))
 	for d in DYES:
 		save("cookingforblockheads", "block/%s_oven_front.png" % d, oven(d, False))
 		save("cookingforblockheads", "block/%s_oven_front_active.png" % d, oven(d, True))

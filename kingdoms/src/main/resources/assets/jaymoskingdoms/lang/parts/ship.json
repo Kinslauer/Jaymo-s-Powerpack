@@ -57,5 +57,9 @@
   "ship.jaymoskingdoms.want.chest": "a chest",
   "ship.jaymoskingdoms.crew.helm_held": "Her captain has the helm. Kill him first.",
   "ship.jaymoskingdoms.crew.hold": "The hold of %s",
-  "ship.jaymoskingdoms.crew.hold_guarded": "Her crew still guard the hold."
+  "ship.jaymoskingdoms.crew.hold_guarded": "Her crew still guard the hold.",
+  "subtitles.jaymoskingdoms.ship.creak": "Ship timbers creak",
+  "subtitles.jaymoskingdoms.ship.sail": "Sails flap",
+  "subtitles.jaymoskingdoms.ship.sail_set": "Sails rustle",
+  "subtitles.jaymoskingdoms.ship.storm": "Ship groans in the storm"
 }
