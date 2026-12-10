@@ -1,0 +1,86 @@
+package com.jaymoskitchen.combat;
+
+import com.jaymoskitchen.freerun.KitchenFreerun;
+
+/**
+ * Jaymo's Powers' combat, carried into Kitchen for players without Powers (Andy's Vanilla+ picks, 2026-12-10): lock-ons,
+ * guards and parries, clashes, bashes, kicks and shoves, grapples, staggers and posture, hit reactions, hit-stop and the
+ * shakes, the mobs' tells and moves, and Kitchen's own combat mode and strings ({@code CombatMode}, in place of Combo
+ * Clash) with Fiery Combat's swings. Left out: everything that needs a power, Kingdoms or Powers' wounds, and stamina
+ * (moves are free). The code lives in {@code com.jaymoskitchen.pw}, laid out as Powers' own. With Powers installed all
+ * of it stays off and Powers' own runs ({@link KitchenFreerun#enabled}; the mixins too).
+ */
+public final class KitchenCombat {
+	/** Classes whose static attachment types must exist before the first world loads (so saved ones are read back). */
+	private static final String[] HOLDERS = {
+		"combat.Armed", "combat.Bash", "combat.BeastMoments", "combat.BladeStyle", "combat.CombatMode", "combat.CombatStance",
+		"combat.FieryCombat", "combat.Flourish", "combat.Grip", "combat.Grounded", "combat.Guard", "combat.GuardStances",
+		"combat.HeavyHold", "combat.HitStreak", "combat.PassiveBlocks", "combat.Poise", "combat.ReflexBlock", "combat.Seize",
+		"combat.Stagger", "combat.StringPicks", "combat.Tempo", "combat.Vulnerable", "core.LockOn",
+		"power.darktide.DarktideStatus",
+	};
+
+	private KitchenCombat() {
+	}
+
+	public static void init() {
+		if (!KitchenFreerun.enabled()) {
+			return;
+		}
+		// in Powers' own order
+		com.jaymoskitchen.pw.core.Wrestle.init();
+		com.jaymoskitchen.pw.core.LockOn.init();
+		com.jaymoskitchen.pw.combat.LockedSwings.init();
+		com.jaymoskitchen.pw.combat.Guard.init();
+		com.jaymoskitchen.pw.combat.Grip.init();
+		com.jaymoskitchen.pw.combat.StringPicks.init();
+		com.jaymoskitchen.pw.combat.Vent.init();
+		com.jaymoskitchen.pw.combat.HyperArmor.init();
+		com.jaymoskitchen.pw.combat.WallBang.init();
+		com.jaymoskitchen.pw.combat.Chamber.init();
+		com.jaymoskitchen.pw.combat.GuardKey.init();
+		com.jaymoskitchen.pw.combat.CombatAttrs.init();
+		com.jaymoskitchen.pw.combat.CritCue.init();
+		com.jaymoskitchen.pw.combat.ShieldBang.init();
+		com.jaymoskitchen.pw.combat.Shove.init();
+		com.jaymoskitchen.pw.combat.Bash.init();
+		com.jaymoskitchen.pw.combat.GroundFight.init();
+		com.jaymoskitchen.pw.combat.Seize.init();
+		com.jaymoskitchen.pw.combat.SwapString.init();
+		com.jaymoskitchen.pw.combat.Flourish.init();
+		com.jaymoskitchen.pw.combat.FieryCombat.init();
+		com.jaymoskitchen.pw.combat.DashAttack.init();
+		com.jaymoskitchen.pw.combat.ClashFx.init();
+		com.jaymoskitchen.pw.combat.MetalHits.init();
+		com.jaymoskitchen.pw.combat.HitSounds.init();
+		com.jaymoskitchen.pw.combat.HitWeight.init();
+		com.jaymoskitchen.pw.combat.Edge.init();
+		com.jaymoskitchen.pw.core.fx.MagicFx.init();
+		com.jaymoskitchen.pw.combat.ShieldShatter.init();
+		com.jaymoskitchen.pw.combat.AttackTells.init();
+		com.jaymoskitchen.pw.combat.Pounce.init();
+		com.jaymoskitchen.pw.combat.HuskBurrow.init();
+		com.jaymoskitchen.pw.combat.IncomingBlows.init();
+		com.jaymoskitchen.pw.combat.Crowds.init();
+		com.jaymoskitchen.pw.combat.HitStreak.init();
+		com.jaymoskitchen.pw.combat.ShieldVault.init();
+		// (Powers starts this from its wounds)
+		com.jaymoskitchen.pw.combat.HitShare.init();
+		com.jaymoskitchen.pw.core.Shakes.register();
+		com.jaymoskitchen.pw.core.HitStop.register();
+		com.jaymoskitchen.pw.core.HitReactions.register();
+		com.jaymoskitchen.pw.core.Impacts.init();
+		com.jaymoskitchen.pw.combat.Stagger.init();
+		com.jaymoskitchen.pw.core.ArmourHoles.init();
+		// Kitchen's own string in place of Combo Clash (combat mode, its stance and its tempo too), and the stun it hands out
+		com.jaymoskitchen.pw.combat.CombatMode.init();
+		com.jaymoskitchen.pw.power.darktide.DarktideStatus.init();
+		for (String holder : HOLDERS) {
+			try {
+				Class.forName("com.jaymoskitchen.pw." + holder, true, KitchenCombat.class.getClassLoader());
+			} catch (ClassNotFoundException e) {
+				throw new IllegalStateException(e);
+			}
+		}
+	}
+}

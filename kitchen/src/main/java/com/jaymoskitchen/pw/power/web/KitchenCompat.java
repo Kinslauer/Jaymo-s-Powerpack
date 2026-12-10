@@ -24,4 +24,43 @@ public final class KitchenCompat {
 	public static boolean isLimp(Entity entity) {
 		return LivingRagdolls.isLimp(entity);
 	}
+
+	public static boolean isRising(Entity entity) {
+		return com.jaymoskitchen.ragdoll.GetUp.rising(entity);
+	}
+
+	/** A player lying limp (a living ragdoll). */
+	public static boolean limp(Entity entity) {
+		return entity instanceof Player && LivingRagdolls.isLimp(entity);
+	}
+
+	/** A mob lying limp. */
+	public static boolean limpMob(Entity entity) {
+		return entity instanceof net.minecraft.world.entity.Mob && com.jaymoskitchen.ragdoll.MobRagdolls.isLimp(entity);
+	}
+
+	public static void letGoLimp(net.minecraft.world.entity.Mob mob) {
+		com.jaymoskitchen.ragdoll.MobRagdolls.letGo(mob);
+	}
+
+	public static boolean throwLimp(net.minecraft.world.entity.Mob mob, double vx, double vy, double vz) {
+		return com.jaymoskitchen.ragdoll.MobRagdolls.thrown(mob, vx, vy, vz);
+	}
+
+	public static void knockLimp(net.minecraft.server.level.ServerPlayer player, double vx, double vy, double vz) {
+		LivingRagdolls.knock(player, vx, vy, vz);
+	}
+
+	public static boolean knockBackLimp(net.minecraft.world.entity.Mob mob, double vx, double vy, double vz) {
+		return com.jaymoskitchen.ragdoll.MobRagdolls.knockedBack(mob, vx, vy, vz);
+	}
+
+	public static boolean gripLimp(net.minecraft.world.entity.Mob mob, boolean both, net.minecraft.world.phys.Vec3 right,
+		net.minecraft.world.phys.Vec3 left) {
+		return com.jaymoskitchen.ragdoll.MobRagdolls.grip(mob, both, right.x, right.y, right.z, left.x, left.y, left.z);
+	}
+
+	public static int brawn(Player player) {
+		return com.jaymoskitchen.corpse.Hauling.brawn(player);
+	}
 }

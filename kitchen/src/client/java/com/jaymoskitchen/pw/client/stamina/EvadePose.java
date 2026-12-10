@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Cancels are hard cuts, both ways</b> (Andy, 2026-12-03: "the cancel should actually cancel the previous animation
  * and clearly play the dash, and the dash itself can be canceled into the punch animation, dont try to blend it ...
  * 'animation cancelling' for a reason"). A dodge out of a swing has the whole body from its first frame: the swing stops
- * being drawn ({@link #holdsBody}; Combo Clash's clip is cut, {@code ComboClashClient#cutForDodge}, and not drawn while the
+ * being drawn ({@link #holdsBody}; Combo Clash's clip is cut, {@code CombatModeClient#cutForDodge}, and not drawn while the
  * dodge has the body, {@code PlayerPoserMixin}) and the dash's limbs and turn are all there at once. A blow thrown out of a
  * dodge takes the body back the same frame its own motion starts, with no fade either way ({@link #cutIn}).</li>
  * </ul>

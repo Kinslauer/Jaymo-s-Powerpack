@@ -3698,3 +3698,13 @@ The wok, the bamboo steamer and the floor cushions had their drop rules written 
 - **Off whenever Jaymo's Powers is installed**: Powers' fuller version runs and Kitchen's code, mixins, items and recipes stay out (freerun/KitchenFreerun, freerun/FreerunMixins), so the pack plays as before.
 - The code is Powers' own, copied under `com.jaymoskitchen.pw` with stand-ins for the parts that need powers, Kingdoms or wounds. With Player Animation Library installed the vaults, flips, slides and landings play its clips (LGPL-3.0 Legends Mod Core clips, credited in player_animations/legends_core/CREDITS).
 - Built; dedicated server and client boot tested. Not played.
+
+## 0.8.1 (2026-12-10): dark UI mode - Kitchen screens follow it (#3056)
+
+- **Dark UI** (`/uilook dark`, set in Jaymo's Powers): the Kitchen's screens follow through KitchenUi (generated with Powers' UiStyle): charcoal vanilla windows with white words on the vanilla look, brighter dim text and hints on both dark looks.
+- Built and compiled; not played.
+
+## 0.8.2 (2026-12-10): menu text stays inside its panel (#3058)
+
+- `KitchenUi.panel`, `panelFramed` and `window` note where each panel is drawn, so Powers' text-room net keeps a line too long for a Kitchen panel sliding inside it instead of running past the edge (shared style regenerated from `tools/ui_style/core.java.txt`).
+- Built; not played.

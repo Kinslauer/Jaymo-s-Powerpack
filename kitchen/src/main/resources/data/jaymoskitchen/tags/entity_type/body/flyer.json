@@ -1,0 +1,27 @@
+{
+	"replace": false,
+	"values": [
+		"minecraft:chicken",
+		"minecraft:parrot",
+		"minecraft:bat",
+		"minecraft:phantom",
+		"minecraft:vex",
+		"minecraft:allay",
+		{
+			"id": "cubeanimals:eagle",
+			"required": false
+		},
+		{
+			"id": "cubeanimals:barnowl",
+			"required": false
+		},
+		{
+			"id": "cubeanimals:toucan",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:deep_gloomwing",
+			"required": false
+		}
+	]
+}

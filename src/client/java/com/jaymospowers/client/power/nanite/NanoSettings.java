@@ -26,6 +26,7 @@ public final class NanoSettings {
 		boolean shimmer = true;
 		boolean glow = true;
 		boolean climbView = true;
+		boolean swarmView = true;
 		boolean labels = true;
 		boolean hints = true;
 		/** Gestures switched on (Gestures bits); missing in older settings files, so null means all on. */
@@ -57,6 +58,7 @@ public final class NanoSettings {
 			shimmer = saved.shimmer;
 			glow = saved.glow;
 			climbView = saved.climbView;
+			swarmView = saved.swarmView;
 			labels = saved.labels;
 			hints = saved.hints;
 			wheelUsed = saved.wheelUsed;
@@ -83,6 +85,7 @@ public final class NanoSettings {
 		saved.shimmer = shimmer;
 		saved.glow = glow;
 		saved.climbView = climbView;
+		saved.swarmView = swarmView;
 		saved.labels = labels;
 		saved.hints = hints;
 		saved.wheelUsed = wheelUsed;
@@ -124,6 +127,8 @@ public final class NanoSettings {
 	public static volatile boolean glow = true;
 	/** Climbing in first person, the view eases back off the wall so you can see your goo crawl. */
 	public static volatile boolean climbView = true;
+	/** As a scout swarm in first person, the view drops back behind the cloud so you can see what you've become. */
+	public static volatile boolean swarmView = true;
 	/** Show the form's name for a moment when you change form ("Ball form", "Scout swarm"...). */
 	public static volatile boolean labels = true;
 	/** The list of what your keys do in the form you're in (top-left corner). */

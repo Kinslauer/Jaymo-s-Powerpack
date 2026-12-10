@@ -118,7 +118,7 @@ public final class RuinFolk {
 			if (player.isSpectator()) {
 				continue;
 			}
-			StructureStart start = level.structureManager().getStructureWithPieceAt(player.blockPosition(), OldRuins.RUINS);
+			StructureStart start = com.jaymoskingdoms.Loaded.structureWithPieceAt(level, player.blockPosition(), h -> h.is(OldRuins.RUINS));
 			if (start.isValid()) {
 				long key = start.getChunkPos().pack();
 				List<Long> peopled = level.getAttachedOrElse(PEOPLED, List.<Long>of());
@@ -245,7 +245,7 @@ public final class RuinFolk {
 	 * (one saved map) each time for each city and its target.
 	 */
 	private static ItemStack map(ServerLevel level, Villager v, People p) {
-		StructureStart here = level.structureManager().getStructureWithPieceAt(v.blockPosition(), OldRuins.RUINS);
+		StructureStart here = com.jaymoskingdoms.Loaded.structureWithPieceAt(level, v.blockPosition(), h -> h.is(OldRuins.RUINS));
 		long key = here.isValid() ? here.getChunkPos().pack() : v.blockPosition().asLong();
 		BlockPos found = MAPPED.get(key);
 		if (found == null && !MAPPED.containsKey(key)) {

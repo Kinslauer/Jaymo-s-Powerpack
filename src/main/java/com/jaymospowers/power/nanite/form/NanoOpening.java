@@ -13,7 +13,8 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * The nanite powers open bit by bit (Andy's nanite pick B5): a new host starts with the easy ones ({@link #STARTER}: the
- * glider, the soft landing, flowing up steps, bare-hand tools and the suit) and the rest open one at a time, in
+ * scout swarm, the glider, the soft landing, flowing up steps, bare-hand tools and the suit; the swarm is the first form, Andy
+ * 2026-12-10) and the rest open one at a time, in
  * {@link #ORDER}, after days of use: three days of using the nanites for each, fewer as a Tinkerer's level grows (two from
  * level 10, one from 20). Tock says when one opens and shows how it works ({@link NanoPayloads.TockOrder#OPENED}). Anyone in
  * creative has them all. A power that isn't open yet can't be switched on (see {@code NanoServer.toggle}).
@@ -21,12 +22,12 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class NanoOpening {
 	/** What a new host starts with; and the switches that aren't powers of their own (always open). */
-	public static final int STARTER = NanoFeatures.GLIDER | NanoFeatures.CUSHION | NanoFeatures.FLOW | NanoFeatures.TOOLS | NanoFeatures.SUIT;
+	public static final int STARTER = NanoFeatures.SWARM | NanoFeatures.GLIDER | NanoFeatures.CUSHION | NanoFeatures.FLOW | NanoFeatures.TOOLS | NanoFeatures.SUIT;
 	public static final int ALWAYS = NanoFeatures.MASTER | NanoFeatures.COPY_NAME;
 	/** The rest, in the order they open. */
 	public static final int[] ORDER = {NanoFeatures.CLIMB, NanoFeatures.BALL, NanoFeatures.SQUEEZE, NanoFeatures.SLIP, NanoFeatures.BRIDGE,
 		NanoFeatures.SCAN, NanoFeatures.WALL, NanoFeatures.BLOCK, NanoFeatures.BOAT, NanoFeatures.LANDING, NanoFeatures.THRUST, NanoFeatures.GRAPPLE,
-		NanoFeatures.SAY, NanoFeatures.CHAMELEON, NanoFeatures.KINETIC, NanoFeatures.DECOY, NanoFeatures.SWARM, NanoFeatures.MIMIC,
+		NanoFeatures.SAY, NanoFeatures.CHAMELEON, NanoFeatures.KINETIC, NanoFeatures.DECOY, NanoFeatures.MIMIC,
 		NanoFeatures.MOB_COPY, NanoFeatures.SIZE, NanoFeatures.SEEDS};
 	/** Days of use for each power to open: at most, and at least. */
 	static final int DAYS = 3, FEWEST = 1;
@@ -100,6 +101,18 @@ public final class NanoOpening {
 				instanceof Integer n ? n : 0;
 		}
 		return Math.max(FEWEST, DAYS - level / LEVELS_A_DAY);
+	}
+
+	/**
+	 * (Test command {@code /nanites max}) Every power open and switched on, as if mastered: no days of use left to wait, and
+	 * the energy pool and mineral store full. A Tinkerer so is "mastered" (Kingdoms then wakes the Swarm heritage in them).
+	 */
+	public static NanoState openAll(final ServerPlayer player, final NanoState state) {
+		player.setAttached(OPENED, NanoFeatures.ALL | ALWAYS);
+		player.setAttached(USED_DAYS, 0);
+		player.setAttached(Minerals.STORE, Minerals.MOST);
+		NanoAttachments.setEnergy(player, EnergyRules.MAX);
+		return state.withFeatures(NanoFeatures.ALL);
 	}
 
 	/** Opens the next power in {@link #ORDER} for {@code player}, switches it on, and has Tock show them; false if all are open. */

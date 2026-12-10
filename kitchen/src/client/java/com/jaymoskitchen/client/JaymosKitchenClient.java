@@ -41,6 +41,7 @@ public class JaymosKitchenClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		// Powers' freerunning, for players without Powers (off when Powers is installed)
 		com.jaymoskitchen.client.freerun.KitchenFreerunClient.init();
+		com.jaymoskitchen.client.combat.KitchenCombatClient.init();
 		// (Andy's menu picks) our items' long tooltip lines wait behind Shift: after every other tooltip listener
 		net.minecraft.resources.Identifier fold = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskitchen", "fold_tooltip");
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, fold);

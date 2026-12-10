@@ -523,7 +523,7 @@ public final class CorpseEaters {
 
 	/** Under a hanging tree, now and then, a nest (none near already). */
 	private static void gibbet(ServerLevel level, BlockPos near, RandomSource random) {
-		if (!level.structureManager().getStructureWithPieceAt(near, GIBBETS).isValid()) {
+		if (!Loaded.structureWithPieceAt(level, near, h -> h.is(GIBBETS)).isValid()) {
 			return;
 		}
 		for (int tries = 0; tries < 6; tries++) {

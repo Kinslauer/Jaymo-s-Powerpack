@@ -34,13 +34,23 @@ public final class KitchenUi {
 	 * Text keeps its light colours here; on a grey panel Jaymo's Powers draws it dark ({@link #panel} marks the frame).
 	 */
 	public static final boolean GREY = grey();
-	public static final int PANEL = c(0xD0101018, 0xFFC6C6C6), ROW = c(0x30FFFFFF, 0x18000000), ROW_ALT = c(0x18FFFFFF, 0x0C000000),
+	/**
+	 * The dark UI (Andy, 2026-12-10: "our UI is a bit bright, maybe add an alternate mode"): on the vanilla look, with
+	 * {@code /uilook dark} (the marker {@code config/jaymospowers-dark-ui}), the same vanilla windows and buttons in charcoal,
+	 * the words white with vanilla's shadow. {@link #GREY} still says the shapes are vanilla's; colours that were picked to
+	 * read on the light grey ask {@link #LIGHT}. The Reason look is dark already and stays as it is. Read once at start.
+	 */
+	public static final boolean NIGHT = GREY && night();
+	/** The light grey vanilla look: vanilla's shapes in vanilla's inventory grey, words drawn dark. */
+	public static final boolean LIGHT = GREY && !NIGHT;
+	public static final int PANEL = c(0xD0101018, 0xFFC6C6C6, 0xFF2C2C2C), ROW = c(0x30FFFFFF, 0x18000000), ROW_ALT = c(0x18FFFFFF, 0x0C000000),
 		ROW_HOVER = c(0x50FFFFFF, 0x38000000), ROW_PICKED = c(0x40FFFFFF, 0x28000000), CHIP = c(0xA0000000, 0xFF8B8B8B), TEXT = 0xFFFFFFFF,
-		DIM = 0xFFA8A8B8, HINT = 0xFF707080, BAR_BACK = c(0xFF303030, 0xFF555555), WELL_EDGE = c(0xFF34343E, 0xFF373737),
-		WELL = c(0xFF0C0C12, 0xFF8B8B8B), BUTTON_RIM_OFF = c(0xA0505050, 0xFF8B8B8B), WHEEL_DISC = 0xA0101018;
-	/** The H character menu's solid window ({@link #window}, {@link #recess}). */
-	public static final int WINDOW_EDGE = c(0xFF0A0A0E, 0xFF000000), WINDOW_LIGHT = c(0xFF4A4A52, 0xFFFFFFFF), WINDOW_SHADE = c(0xFF141418, 0xFF555555),
-		WINDOW_BODY = c(0xFF2B2B2F, 0xFFC6C6C6), WINDOW_CANVAS = c(0xFF1E1E22, 0xFF8B8B8B), WINDOW_WELL_LIGHT = c(0xFF3E3E46, 0xFFFFFFFF);
+		DIM = 0xFFC8C8C8, HINT = 0xFFA8A8A8, BAR_BACK = c(0xFF303030, 0xFF555555, 0xFF1A1A1A), WELL_EDGE = c(0xFF34343E, 0xFF373737, 0xFF101010),
+		WELL = c(0xFF0C0C12, 0xFF8B8B8B, 0xFF1E1E1E), BUTTON_RIM_OFF = c(0xA0505050, 0xFF8B8B8B), WHEEL_DISC = 0xA0101018;
+	/** The H character menu's solid window ({@link #window}, {@link #recess}); on the dark UI, charcoal. */
+	public static final int WINDOW_EDGE = c(0xFF0A0A0E, 0xFF000000, 0xFF000000), WINDOW_LIGHT = c(0xFF4A4A52, 0xFFFFFFFF, 0xFF4A4A4A),
+		WINDOW_SHADE = c(0xFF141418, 0xFF555555, 0xFF161616), WINDOW_BODY = c(0xFF2B2B2F, 0xFFC6C6C6, 0xFF2C2C2C),
+		WINDOW_CANVAS = c(0xFF1E1E22, 0xFF8B8B8B, 0xFF1E1E1E), WINDOW_WELL_LIGHT = c(0xFF3E3E46, 0xFFFFFFFF, 0xFF3C3C3C);
 	/** The pack's one gold, green (good, ready, done) and red (bad, missing, broken), the same on screens and the HUD. */
 	public static final int GOLD = 0xFFFFD54A, GOOD = 0xFF66C266, BAD = 0xFFE05050;
 	/** Books, letters and pages: the paper, its darker edge, the ink and faint ink (a struck line, a margin note). */
@@ -67,20 +77,69 @@ public final class KitchenUi {
 		return Files.exists(FabricLoader.getInstance().getConfigDir().resolve("jaymospowers-vanilla-look"));
 	}
 
+	private static boolean night() {
+		// (the dark UI's marker, written by Jaymo's Powers' UiLook: /uilook dark, or the pause menu's button)
+		return Files.exists(FabricLoader.getInstance().getConfigDir().resolve("jaymospowers-dark-ui"));
+	}
+
+	/** A colour by look: the Reason look's, the light vanilla look's; the dark UI takes the Reason one (both are dark). */
 	private static int c(int dark, int grey) {
-		return GREY ? grey : dark;
+		return LIGHT ? grey : dark;
+	}
+
+	/** A colour by look, with the dark UI's own ({@code night}). */
+	private static int c(int dark, int grey, int night) {
+		return NIGHT ? night : GREY ? grey : dark;
 	}
 
 	/** Shared by the three mods through Fabric Loader's object share: true from a grey panel being drawn to the end of the frame. */
 	private static boolean @Nullable [] ink;
 
-	/** Marks this frame as drawn on a grey panel, so text after it is drawn dark and without a shadow (Powers' {@code GreyInk}). */
+	/**
+	 * Marks this frame as drawn on a grey panel, so text after it is drawn dark and without a shadow (Powers' {@code GreyInk}).
+	 * Not on the dark UI: its words stay light.
+	 */
 	private static void inked() {
+		if (NIGHT) {
+			return;
+		}
 		if (ink == null) {
 			FabricLoader.getInstance().getObjectShare().putIfAbsent("jaymos:grey_ink", new boolean[1]);
 			ink = FabricLoader.getInstance().getObjectShare().get("jaymos:grey_ink") instanceof boolean[] shared ? shared : new boolean[1];
 		}
 		ink[0] = true;
+	}
+
+	/** How many panels a frame notes for {@link #room}. */
+	private static final int ROOMS = 24;
+
+	/**
+	 * Shared by the three mods through Fabric Loader's object share: the panels drawn on screen this frame, as a count then
+	 * left, top, right, bottom of each in screen pixels. Powers' {@code TextRoom} reads them.
+	 */
+	private static int @Nullable [] rooms;
+
+	/**
+	 * Notes a panel, so a line of text that starts in it but would run past its edge slides back and forth inside it
+	 * (Powers' {@code TextRoom}, Andy 2026-12-10: "the text on a lot of menus is fallen off") instead of spilling out.
+	 * Only plain moves of the drawing are followed; a panel drawn scaled or turned is left out.
+	 */
+	private static void room(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
+		if (rooms == null) {
+			FabricLoader.getInstance().getObjectShare().putIfAbsent("jaymos:text_rooms", new int[1 + 4 * ROOMS]);
+			rooms = FabricLoader.getInstance().getObjectShare().get("jaymos:text_rooms") instanceof int[] shared ? shared : new int[1 + 4 * ROOMS];
+		}
+		org.joml.Matrix3x2fc pose = graphics.pose();
+		int n = rooms[0];
+		if (n >= (rooms.length - 1) / 4 || pose.m00() != 1.0F || pose.m11() != 1.0F || pose.m01() != 0.0F || pose.m10() != 0.0F) {
+			return;
+		}
+		int ox = Math.round(pose.m20()), oy = Math.round(pose.m21());
+		rooms[1 + 4 * n] = x + ox;
+		rooms[2 + 4 * n] = y + oy;
+		rooms[3 + 4 * n] = x + w + ox;
+		rooms[4 + 4 * n] = y + h + oy;
+		rooms[0] = n + 1;
 	}
 
 	/** The panel and its stripe (on the vanilla look, vanilla's window and no stripe: vanilla has none). */
@@ -90,6 +149,7 @@ public final class KitchenUi {
 
 	/** The same, with another fill (a lighter one where what's behind should show). */
 	public static void panel(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int accent, int fill) {
+		room(graphics, x, y, w, h);
 		if (GREY) {
 			window(graphics, x, y, w, h);
 			return;
@@ -99,13 +159,14 @@ public final class KitchenUi {
 	}
 
 	/** The thin gold of {@link #frame}. */
-	public static final int FRAME = c(0xFFB8924A, 0xFF6A6A6A);
+	public static final int FRAME = c(0xFFB8924A, 0xFF6A6A6A, 0xFF6A6A6A);
 
 	/**
 	 * The framed panel the picker screens use (character creation, patrons): the {@link #panel}'s fill, then a {@link #frame}
 	 * in place of its stripe. On the vanilla look it is vanilla's plain window, as {@link #panel} is there.
 	 */
 	public static void panelFramed(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int accent) {
+		room(graphics, x, y, w, h);
 		if (GREY) {
 			window(graphics, x, y, w, h);
 			return;
@@ -183,6 +244,7 @@ public final class KitchenUi {
 			vanillaWindow(graphics, x, y, w, h);
 			return;
 		}
+		room(graphics, x, y, w, h);
 		graphics.fill(x, y, x + w, y + h, WINDOW_EDGE);
 		graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, WINDOW_SHADE);
 		graphics.fill(x + 1, y + 1, x + w - 3, y + h - 3, WINDOW_LIGHT);
@@ -191,6 +253,12 @@ public final class KitchenUi {
 
 	/** How far down and right the vanilla look's hard drop shadow falls, and how dark it is. */
 	public static final int DROP = 2, DROP_SHADOW = 0x80000000;
+	/**
+	 * A {@link #vanillaWindow}'s inside, white bevel and grey bevel: vanilla's inventory greys, or on the dark UI charcoal
+	 * (#2C2C2C, near vanilla's own dark pop-up) with a dim bevel (Andy's pick, 2026-12-10).
+	 */
+	public static final int VANILLA_BODY = NIGHT ? 0xFF2C2C2C : 0xFFC6C6C6, VANILLA_LIGHT = NIGHT ? 0xFF4A4A4A : 0xFFFFFFFF,
+		VANILLA_SHADE = NIGHT ? 0xFF161616 : 0xFF555555;
 
 	/**
 	 * Vanilla's own window, pixel for pixel as {@code textures/gui/container/inventory.png} draws its edge (Andy, 2026-12-09:
@@ -200,24 +268,25 @@ public final class KitchenUi {
 	 * solid dark step down and to the right like the shadow under Minecraft's text, so it stands off the world.
 	 */
 	public static void vanillaWindow(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
+		room(graphics, x, y, w, h);
 		if (w < 8 || h < 8) {
 			graphics.fill(x, y, x + w, y + h, 0xFF000000);
-			graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xFFC6C6C6);
+			graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, VANILLA_BODY);
 			return;
 		}
 		silhouette(graphics, x + DROP, y + DROP, w, h, DROP_SHADOW);
 		silhouette(graphics, x, y, w, h, 0xFF000000);
 		int r = x + w, b = y + h;
 		// the grey inside, the white bevel (top and left, and the inner corner pixel), the grey bevel (bottom and right)
-		graphics.fill(x + 1, y + 2, r - 2, b - 3, 0xFFC6C6C6);
-		graphics.fill(x + 2, b - 3, x + 3, b - 2, 0xFFC6C6C6);
-		graphics.fill(x + 2, y + 1, r - 3, y + 3, 0xFFFFFFFF);
-		graphics.fill(x + 1, y + 2, x + 3, b - 3, 0xFFFFFFFF);
-		graphics.fill(x + 3, y + 3, x + 4, y + 4, 0xFFFFFFFF);
-		graphics.fill(r - 3, y + 3, r - 1, b - 3, 0xFF555555);
-		graphics.fill(x + 3, b - 3, r - 1, b - 2, 0xFF555555);
-		graphics.fill(x + 3, b - 2, r - 2, b - 1, 0xFF555555);
-		graphics.fill(r - 4, b - 4, r - 3, b - 3, 0xFF555555);
+		graphics.fill(x + 1, y + 2, r - 2, b - 3, VANILLA_BODY);
+		graphics.fill(x + 2, b - 3, x + 3, b - 2, VANILLA_BODY);
+		graphics.fill(x + 2, y + 1, r - 3, y + 3, VANILLA_LIGHT);
+		graphics.fill(x + 1, y + 2, x + 3, b - 3, VANILLA_LIGHT);
+		graphics.fill(x + 3, y + 3, x + 4, y + 4, VANILLA_LIGHT);
+		graphics.fill(r - 3, y + 3, r - 1, b - 3, VANILLA_SHADE);
+		graphics.fill(x + 3, b - 3, r - 1, b - 2, VANILLA_SHADE);
+		graphics.fill(x + 3, b - 2, r - 2, b - 1, VANILLA_SHADE);
+		graphics.fill(r - 4, b - 4, r - 3, b - 3, VANILLA_SHADE);
 	}
 
 	/** Vanilla's window shape (corners cut as in {@link #vanillaWindow}) filled in one colour: its rim, or its shadow. */
@@ -796,7 +865,7 @@ public final class KitchenUi {
 	 */
 	public static void gradientRim(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int accent, boolean picked) {
 		if (!lit()) {
-			int light = picked ? accent : 0xFFFFFFFF, shade = picked ? accent : 0xFF555555;
+			int light = picked ? accent : NIGHT ? 0xFF5A5A5A : 0xFFFFFFFF, shade = picked ? accent : NIGHT ? 0xFF161616 : 0xFF555555;
 			graphics.fill(x, y, x + w, y + 1, light);
 			graphics.fill(x, y + 1, x + 1, y + h, light);
 			graphics.fill(x, y + h - 1, x + w, y + h, shade);

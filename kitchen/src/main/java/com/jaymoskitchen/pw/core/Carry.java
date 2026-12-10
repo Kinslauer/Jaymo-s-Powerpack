@@ -35,4 +35,23 @@ public final class Carry {
 		Long at = entity.getAttached(THROWN);
 		return LivingRagdolls.isLimp(entity) || at != null && entity.level().getGameTime() - at < THROWN_TICKS;
 	}
+
+	/** Nobody is tied up in Kitchen. */
+	public static boolean bound(Entity entity) {
+		return false;
+	}
+
+	/** Players don't carry one another in Kitchen (Kitchen's own corpse hauling is apart from this). */
+	public static boolean canBeCarriedBy(net.minecraft.world.entity.player.Player player, Entity entity) {
+		return false;
+	}
+
+	/** A villager: vanilla's or a wandering trader (and anything else filed as a villager). */
+	public static boolean isVillager(Entity entity) {
+		return entity instanceof net.minecraft.world.entity.npc.villager.AbstractVillager;
+	}
+
+	public static boolean grabFish(net.minecraft.server.level.ServerPlayer player) {
+		return false;
+	}
 }

@@ -102,7 +102,7 @@ public final class WitchThralls {
 
 	/** The witch's hut {@code pos} is in, or null. */
 	private static @Nullable StructureStart hut(ServerLevel level, BlockPos pos) {
-		StructureStart start = level.structureManager().getStructureWithPieceAt(pos, holder -> holder.is(BuiltinStructures.SWAMP_HUT));
+		StructureStart start = com.jaymoskingdoms.Loaded.structureWithPieceAt(level, pos, holder -> holder.is(BuiltinStructures.SWAMP_HUT));
 		return start.isValid() ? start : null;
 	}
 

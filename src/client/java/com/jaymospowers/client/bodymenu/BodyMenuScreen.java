@@ -179,7 +179,7 @@ final class BodyMenuScreen extends Screen {
 	private void vanilla(GuiGraphicsExtractor graphics) {
 		int left = left(), top = top(), w = menuWidth(), h = titleBand() + rows.size() * rowStep() - BUTTON_GAP + EDGE;
 		UiStyle.window(graphics, left, top - EDGE + 4, w, h + EDGE - 4);
-		UiStyle.line(graphics, font, title, left + EDGE + 1, top + 3, w - (EDGE + 1) * 2, 0xFF404040);
+		UiStyle.line(graphics, font, title, left + EDGE + 1, top + 3, w - (EDGE + 1) * 2, UiStyle.LIGHT ? 0xFF404040 : UiStyle.TEXT);
 		for (int i = 0; i < rows.size(); i++) {
 			int y = top + titleBand() + i * rowStep();
 			UiStyle.vanillaButton(graphics, font, left + EDGE, y, w - EDGE * 2, BUTTON_H, label(i), left + EDGE + 6, i == hovered, true);

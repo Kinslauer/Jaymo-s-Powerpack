@@ -6766,7 +6766,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 	}
 
 	/**
-	 * The powers screen: a button on the pause menu opens it; every power has a switch that says how to use it when you
+	 * The powers screen (its key or the H menu's tab opens it): every power has a switch that says how to use it when you
 	 * point at it; clicking one switches the power off in the world, and on again; its key opens it in the game.
 	 */
 	private static void menu(final ClientGameTestContext context, final TestServerContext server) {
@@ -6775,12 +6775,8 @@ public class ActionScreenshots implements FabricClientGameTest {
 		context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
 		context.waitTicks(5);
 		logPowers(server, "before");
-		context.runOnClient(client -> client.gui.setScreen(new net.minecraft.client.gui.screens.PauseScreen(true)));
-		context.waitTicks(5);
-		context.runOnClient(client -> System.out.println("[nanotech-test] menu: pause menu has the Nanites button: "
-			+ (findWidget(client, "Nanites") != null)));
-		context.takeScreenshot("menu-pause");
-		clickWidget(context, "Nanites");
+		// (no pause menu button since Andy's 2026-12-10 ask: the screen is opened as its key and the H menu's tab do)
+		context.runOnClient(client -> client.gui.setScreen(new com.jaymospowers.client.power.nanite.NanoScreen(null)));
 		context.waitTicks(5);
 		context.runOnClient(client -> System.out.println("[nanotech-test] menu: after clicking it: " + client.gui.screen().getClass().getSimpleName()
 			+ " \"" + client.gui.screen().getTitle().getString() + "\""));

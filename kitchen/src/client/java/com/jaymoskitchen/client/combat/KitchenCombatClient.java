@@ -1,0 +1,39 @@
+package com.jaymoskitchen.client.combat;
+
+import com.jaymoskitchen.combat.KitchenCombat;
+import com.jaymoskitchen.freerun.KitchenFreerun;
+
+/** The client half of Kitchen's combat ({@link KitchenCombat}): keys, poses, effects and the combat mode, in Powers' order. */
+public final class KitchenCombatClient {
+	private KitchenCombatClient() {
+	}
+
+	public static void init() {
+		if (!KitchenFreerun.enabled()) {
+			return;
+		}
+		com.jaymoskitchen.pw.client.combat.HitShareClient.register();
+		com.jaymoskitchen.pw.client.LockOnClient.init();
+		com.jaymoskitchen.pw.client.combat.GuardClient.init();
+		com.jaymoskitchen.pw.client.combat.FieryCombatClient.init();
+		com.jaymoskitchen.pw.client.combat.PostureBar.init();
+		com.jaymoskitchen.pw.client.combat.GrappleClient.init();
+		com.jaymoskitchen.pw.client.combat.GuardKeyClient.init();
+		com.jaymoskitchen.pw.client.combat.CritPunchClient.init();
+		com.jaymoskitchen.pw.client.combat.IncomingBlowsClient.init();
+		com.jaymoskitchen.pw.client.combat.CrowdTurnClient.init();
+		com.jaymoskitchen.pw.client.combat.TellGlintParticle.register();
+		com.jaymoskitchen.pw.client.combat.ShieldBangClient.init();
+		com.jaymoskitchen.pw.client.combat.ShoveClient.init();
+		com.jaymoskitchen.pw.client.combat.BashClient.init();
+		com.jaymoskitchen.pw.client.combat.ClashFxClient.init();
+		com.jaymoskitchen.pw.client.fx.MagicFxClient.init();
+		com.jaymoskitchen.pw.client.ScreenShake.init();
+		com.jaymoskitchen.pw.client.combat.BlowTooltips.init();
+		com.jaymoskitchen.pw.client.HitStopClient.init();
+		com.jaymoskitchen.pw.client.combat.HitWeightClient.init();
+		com.jaymoskitchen.pw.client.HitReactionsClient.init();
+		// Kitchen's own combat mode: the grave key, the string's clicks and the launcher
+		com.jaymoskitchen.pw.client.combat.CombatModeClient.init();
+	}
+}

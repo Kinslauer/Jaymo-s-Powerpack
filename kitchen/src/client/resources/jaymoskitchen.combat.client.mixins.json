@@ -1,0 +1,32 @@
+{
+	"required": true,
+	"package": "com.jaymoskitchen.pw.client.mixin",
+	"plugin": "com.jaymoskitchen.freerun.FreerunMixins",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ArmedAvatarRendererMixin",
+		"ArmedModelFeatureRendererMixin",
+		"CombatLauncherInputMixin",
+		"CombatLivingRendererMixin",
+		"CombatStanceFirstPersonMixin",
+		"DodgeAvatarRendererMixin",
+		"GrappledInputMixin",
+		"GuardFirstPersonMixin",
+		"GuardKeyHoldMixin",
+		"HeldInputMixin",
+		"HitFlashMixin",
+		"HitPoseModelFeatureRendererMixin",
+		"HitStopModelFeatureRendererMixin",
+		"HitWeightDamageEventMixin",
+		"ImpactPostMixin",
+		"LimbPickMixin",
+		"MotionVideoSettingsMixin",
+		"ScreenShakeMixin",
+		"SpearCouchFirstPersonMixin",
+		"StaggerLivingEntityRendererMixin",
+		"StanceScrollMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

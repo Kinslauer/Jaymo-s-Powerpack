@@ -23981,3 +23981,38 @@ and stagger back. A blow thrown at a man who got clear whiffs. Watching still te
 now so does each style's own punch when it lands. For the rest of the day after a bout, either fighter will "Speak of
 the fist" and teach you his style the way a teacher does. Hand wraps are no longer needed to learn from a teacher.
 Bouts are still a show (nobody is really hurt), and yielding, betting and the champion work as before.
+
+## 0.18.90 (2026-12-10): Swarm heritage: the op unlock lasts into a new life (#3054)
+
+- `/kingdom heritage unlock <players> swarm` now wakes the Swarm as if earned: it's kept on the world, so it opens again after Reincarnate and a new life starts from the stack (Swarms.wake). Before, the op unlock was wiped with the body.
+- Built; not played.
+
+## 0.18.91 (2026-12-10): Structure checks and town fitting no longer hold the server up while land is being made (#3055)
+
+Kingdoms' checks of which structure someone stands in (the journal's places, the old ruins' folk and their maps, the
+desert pyramid's sand worm, the fortress knight, witch huts' thralls, hanging-tree nests, mineshafts, hermitages,
+Illager structures, trade cities' coin, the pilgrims' road, taverns' adventurers, echoes and place films) now read only
+land that's already made and loaded, so they never make the server wait on chunks still being generated when someone
+arrives in fresh land. A structure whose middle isn't loaded yet is noticed a moment later, once it is. Fitting a newly
+found town's trades now waits while the server is behind, and keeps only the land the town needs loaded (at most 7
+chunks round its middle, down from 12).
+- Classes: `Loaded` (new `structuresWithPieceAt`), `JournalLog`, `oldage.RuinFolk`, `beasts.SandWorm`,
+  `nether.FortressKnight`, `monsters.WitchThralls`, `monsters.corpse.CorpseEaters`, `mineshafts.Mineshafts`, `Hermits`,
+  `IllagerTongue`, `TradeCities`, `Pilgrims`, `Adventurers`, `Echoes`, `films.PlaceIntros`, `TownFitting`.
+- Built; not played.
+
+## 0.18.92 (2026-12-10): dark UI mode - talk windows follow it (#3056)
+
+- **Talk windows on the dark UI** (`/uilook dark`, set in Jaymo's Powers): the talk wheels, speaker box, MCA's answer column, illager talk, story scenes and lore captions keep vanilla's shapes but in charcoal, with white words and vanilla's shadow; the lit arm is white (TalkLook LIGHT, HailsClient, TreeWheel, TypedLine). Kingdoms' screens follow through Ui (generated with Powers' UiStyle): charcoal windows, brighter dim text and hints on both dark looks.
+- Built and compiled; not played.
+
+## 0.18.93 (2026-12-10): Questions people come over with are on the hail wheel at once (#3057)
+
+- **A guard's bout, toll, search or any other question someone comes over to ask** is now put to you as they ask it, as a hail: the hail wheel opens on its Reply ring with the real answers (for a bout: You're on, Not today, I don't fight dogs, Could you tell me more), and a right click (no wheel up) opens the talk box on it. Before, the question only reached you once a right click got through to the server, and with the hail wheel up on them the wheel takes that click: the wheel offered only "Is that so? Go on.", the talk ended, and there was no way to accept or refuse (Andy's clip 2026-12-10 03-55-55).
+- `Approaches.arrive` sends the `TalkNet.Ask` (as `ask`) for every asking topic but quests, which still open the quest screen on a right click.
+- Built; not played.
+
+## 0.18.94 (2026-12-10): menu text stays inside its panel (#3058)
+
+- `Ui.panel`, `Ui.panelFramed` and `Ui.window` note where each panel is drawn, so Powers' text-room net keeps a line too long for a Kingdoms panel sliding inside it instead of running past the edge (shared style regenerated from `tools/ui_style/core.java.txt`).
+- Built; not played.

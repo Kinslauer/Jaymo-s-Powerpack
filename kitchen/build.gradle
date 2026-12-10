@@ -46,6 +46,8 @@ dependencies {
 	// Player Animation Library (MIT, by ZigyTheBird and KosmX): the freerun's moves (vaults, flips, slides, landings)
 	// play through it when it's installed (pw/client/compat/CoreMotionPal), as in Jaymo's Powers; the same file the pack ships
 	compileOnly "maven.modrinth:player-animation-library:fN0Xg4Uq"
+	// Better Combat (All Rights Reserved; compiled against only, never shipped): its weapon attributes name a held weapon's kind, read only when it's loaded
+	compileOnly "maven.modrinth:better-combat:8Vyq1h9a"
 }
 
 def langParts = file("src/main/resources/assets/jaymoskitchen/lang/parts")

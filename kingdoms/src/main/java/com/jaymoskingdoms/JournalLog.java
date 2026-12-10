@@ -110,11 +110,10 @@ public final class JournalLog {
 		ServerLevel level = player.level();
 		BlockPos at = player.blockPosition();
 		var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-		for (Structure structure : level.structureManager().getAllStructuresAt(at).keySet()) {
-			StructureStart start = level.structureManager().getStructureWithPieceAt(at.getX(), at.getY(), at.getZ(), structure);
-			if (start == null || !start.isValid()) {
-				continue;
-			}
+		// (only chunks made and loaded: the vanilla lookups load or make the start chunks on the server thread)
+		for (Map.Entry<Structure, StructureStart> e : Loaded.structuresWithPieceAt(level, at).entrySet()) {
+			Structure structure = e.getKey();
+			StructureStart start = e.getValue();
 			Identifier id = registry.getKey(structure);
 			if (id == null || id.getNamespace().equals(JaymosKingdoms.MOD_ID)) {
 				// (our own settlements are written under the map)

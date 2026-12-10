@@ -82,7 +82,7 @@ public final class TreeWheel {
 		fillSlices(g, cx, cy, inner + 1, r - 1, n, fills);
 		// the dividers between them
 		if (n > 1) {
-			int line = TalkLook.VANILLA ? 0xFF555555 : 0x70FFFFFF;
+			int line = TalkLook.LIGHT ? 0xFF555555 : 0x70FFFFFF;
 			for (int i = 0; i < n; i++) {
 				double t = -Math.PI / 2.0 + (i + 0.5) * slice;
 				for (int d = inner + 2; d < r - 1; d += 2) {
@@ -266,8 +266,8 @@ public final class TreeWheel {
 			g.fill(cx - 1, cy - 1, cx + 2, cy + 2, TalkLook.ARM);
 			return;
 		}
-		Ui.disc(g, cx, cy, radius, lit ? Ui.fade(accent, pressed ? 0.7F : 0.45F) : TalkLook.VANILLA ? 0x40000000 : 0x60000000);
-		ring(g, cx, cy, radius, lit ? TalkLook.ink(accent) : TalkLook.VANILLA ? 0x80555555 : 0x40FFFFFF);
+		Ui.disc(g, cx, cy, radius, lit ? Ui.fade(accent, pressed ? 0.7F : 0.45F) : TalkLook.LIGHT ? 0x40000000 : 0x60000000);
+		ring(g, cx, cy, radius, lit ? TalkLook.ink(accent) : TalkLook.LIGHT ? 0x80555555 : 0x40FFFFFF);
 		String text = Ui.cut(font, words.getString(), radius * 2 + 10);
 		int color = lit ? TalkLook.ink(Ui.mix(accent, 0xFFFFFFFF, 0.4F)) : TalkLook.ink(TalkLook.FAINT);
 		g.text(font, text, cx - font.width(text) / 2 + 1, cy - 3 + (pressed && lit ? 1 : 0), color, TalkLook.shadow());

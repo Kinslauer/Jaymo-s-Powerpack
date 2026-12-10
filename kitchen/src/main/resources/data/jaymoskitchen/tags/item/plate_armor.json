@@ -1,0 +1,166 @@
+{
+	"replace": false,
+	"values": [
+		"minecraft:iron_helmet",
+		"minecraft:iron_chestplate",
+		"minecraft:iron_leggings",
+		"minecraft:iron_boots",
+		"minecraft:golden_helmet",
+		"minecraft:golden_chestplate",
+		"minecraft:golden_leggings",
+		"minecraft:golden_boots",
+		"minecraft:diamond_helmet",
+		"minecraft:diamond_chestplate",
+		"minecraft:diamond_leggings",
+		"minecraft:diamond_boots",
+		"minecraft:netherite_helmet",
+		"minecraft:netherite_chestplate",
+		"minecraft:netherite_leggings",
+		"minecraft:netherite_boots",
+		{
+			"id": "minecraft:copper_helmet",
+			"required": false
+		},
+		{
+			"id": "minecraft:copper_chestplate",
+			"required": false
+		},
+		{
+			"id": "minecraft:copper_leggings",
+			"required": false
+		},
+		{
+			"id": "minecraft:copper_boots",
+			"required": false
+		},
+		"minecraft:turtle_helmet",
+		{
+			"id": "jaymospowers:bog_iron_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:bog_iron_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:bog_iron_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:bog_iron_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:null_iron_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:null_iron_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:null_iron_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:null_iron_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:burrukai_plate_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:burrukai_plate_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:burrukai_plate_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:burrukai_plate_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:zanite_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:zanite_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:zanite_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:zanite_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:arkenium_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:arkenium_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:arkenium_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:arkenium_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:gravitite_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:gravitite_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:gravitite_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:gravitite_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:neptune_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:neptune_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:neptune_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:neptune_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:tinker_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:tinker_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:tinker_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:tinker_boots",
+			"required": false
+		}
+	]
+}

@@ -44,8 +44,13 @@ public final class StringPickScreen extends Screen {
 		Minecraft.getInstance().gui.setScreen(new StringPickScreen(held.copy()));
 	}
 
+	/** The hint under the blows, wrapped to the panel (it ran past the edge on one line). */
+	private List<net.minecraft.util.FormattedCharSequence> hint() {
+		return font.split(Component.translatable("screen.jaymospowers.string_pick.hint"), W - 2 * PAD);
+	}
+
 	private int boxHeight() {
-		return PAD * 2 + TITLE + StringPicks.BLOWS * ROW + ROW;
+		return PAD * 2 + TITLE + StringPicks.BLOWS * ROW + 4 + hint().size() * UiStyle.LINE;
 	}
 
 	private int left() {
@@ -109,13 +114,15 @@ public final class StringPickScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		int x = left(), y = top();
 		UiStyle.panelFramed(graphics, x, y, W, boxHeight(), UiStyle.ACCENT);
-		graphics.centeredText(font, title, x + W / 2, y + PAD, UiStyle.ACCENT);
+		UiStyle.lineCentred(graphics, font, title, x + W / 2, y + PAD, W - 2 * PAD, UiStyle.ACCENT);
 		for (int place = 0; place < StringPicks.BLOWS; place++) {
 			String key = place == StringPicks.FINISHER ? "screen.jaymospowers.string_pick.finisher" : "screen.jaymospowers.string_pick.blow";
 			graphics.text(font, Component.translatable(key, place + 1), x + PAD, y + PAD + TITLE + place * ROW + 5, UiStyle.TEXT, false);
 		}
-		graphics.text(font, Component.translatable("screen.jaymospowers.string_pick.hint"), x + PAD, y + PAD + TITLE + StringPicks.BLOWS * ROW + 4,
-			UiStyle.DIM, false);
+		List<net.minecraft.util.FormattedCharSequence> hint = hint();
+		for (int i = 0; i < hint.size(); i++) {
+			graphics.text(font, hint.get(i), x + PAD, y + PAD + TITLE + StringPicks.BLOWS * ROW + 4 + i * UiStyle.LINE, UiStyle.DIM, false);
+		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}
 }

@@ -22,8 +22,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Nanotech Body screen: every power with an on/off switch (point at one to see how to use it), and the
- * look settings that only change what you see. Opened with its key (I unless you change it), from the pause
- * menu, or with {@code /nano menu}. Everything here can also be done with the {@code /nano} chat command.
+ * look settings that only change what you see. Opened with its key (I unless you change it), from the H menu's
+ * tab, or with {@code /nano menu}. Everything here can also be done with the {@code /nano} chat command.
  */
 public final class NanoScreen extends OptionsSubScreen {
 	/** The power switches on screen, to keep them showing what the world says (it has the last word). */
@@ -171,6 +171,10 @@ public final class NanoScreen extends OptionsSubScreen {
 			}),
 			lookSwitch("climbview", "Climbing view", "While climbing in first person, the view eases back off the wall so you can see yourself.",
 				NanoSettings.climbView, value -> NanoSettings.climbView = value));
+		this.list.addSmall(
+			lookSwitch("swarmview", "Swarm view", "As a scout swarm in first person, the view drops back behind your cloud of cubes so you can see"
+				+ " yourself fly.", NanoSettings.swarmView, value -> NanoSettings.swarmView = value),
+			null);
 		this.list.addSmall(
 			lookSwitch("hands", "Cube hands", "Your first-person hands made of cubes too.", NanoSettings.cubeHands, value -> NanoSettings.cubeHands = value),
 			lookSwitch("armor", "Cube armor", "Armor drawn as cubes over the body.", NanoSettings.cubeArmor, value -> NanoSettings.cubeArmor = value));

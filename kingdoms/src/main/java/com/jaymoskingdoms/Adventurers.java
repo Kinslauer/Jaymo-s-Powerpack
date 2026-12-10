@@ -379,10 +379,9 @@ public final class Adventurers {
 			int cx = player.getBlockX() >> 4, cz = player.getBlockZ() >> 4;
 			for (int x = cx - CHUNKS; x <= cx + CHUNKS; x++) {
 				for (int z = cz - CHUNKS; z <= cz + CHUNKS; z++) {
-					if (!level.hasChunk(x, z)) {
-						continue;
-					}
-					for (StructureStart start : level.structureManager().startsForStructure(x, z, s -> structures.wrapAsHolder(s).is(TAVERNS))) {
+					// (only chunks made and loaded, start chunks too: hasChunk is also true of a chunk still being made, and
+					// the vanilla startsForStructure loads or makes each tavern's start chunk on the server thread)
+					for (StructureStart start : Loaded.startsForStructure(level, x, z, s -> structures.wrapAsHolder(s).is(TAVERNS))) {
 						String key = "s" + start.getChunkPos().x() + "," + start.getChunkPos().z();
 						if (start.isValid() && done.add(key) && !start.getPieces().isEmpty()) {
 							// (the tavern itself, its first pieces: not the pens and the trees about it)

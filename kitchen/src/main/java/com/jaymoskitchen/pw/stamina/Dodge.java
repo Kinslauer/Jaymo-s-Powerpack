@@ -52,7 +52,7 @@ import net.minecraft.world.phys.Vec3;
  * <li>A backward dash and then Jump is the backflip ({@link #chainOnBackDash}).</li>
  * </ul>
  * For {@link #EVADE_TICKS} of a dash and {@link #EVADE_ROLL_TICKS} of a roll a melee blow or a projectile misses you. A dash ends
- * a swing under way, Combo Clash's string keeping its place ({@code ComboClashCompat#dodged}).
+ * a swing under way, Combo Clash's string keeping its place ({@code CombatMode#dodged}).
  * <p>Movement is the client's: it goes at once and tells the server ({@link Start}, {@link Extend}); the server checks the
  * rules, spends, opens the evasion, and tells the powers ({@link #onDodge}). {@link #ROLLING} is synced, so everyone sees it
  * ({@code EvadePose}). While it rolls the body is a block high at most ({@link #rollingLow}), so a roll goes under a low gap.

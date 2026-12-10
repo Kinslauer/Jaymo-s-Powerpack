@@ -1,0 +1,201 @@
+{
+	"replace": false,
+	"values": [
+		"minecraft:leather_helmet",
+		"minecraft:leather_chestplate",
+		"minecraft:leather_leggings",
+		"minecraft:leather_boots",
+		{
+			"id": "jaymospowers:caveman_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:caveman_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:caveman_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:caveman_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:dark_caveman_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:dark_caveman_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:dark_caveman_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:dark_caveman_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:trapper_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:trapper_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:trapper_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:trapper_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:dark_trapper_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:dark_trapper_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:dark_trapper_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:dark_trapper_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:barbarian_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:barbarian_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:barbarian_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:barbarian_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:dark_barbarian_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:dark_barbarian_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:dark_barbarian_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:dark_barbarian_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:beast_pelt_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:beast_pelt_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:beast_pelt_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:beast_pelt_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:ichorcloth_hood",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:ichorcloth_robe",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:ichorcloth_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:ichorcloth_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:mailed_cap",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:mailed_jack",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:mailed_chausses",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:mailed_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:studded_cap",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:studded_brigandine",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:studded_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:studded_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:hunters_leathers_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:hunters_leathers_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:hunters_leathers_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:hunters_leathers_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:alchemists_coat_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:alchemists_coat_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:alchemists_coat_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:alchemists_coat_boots",
+			"required": false
+		}
+	]
+}

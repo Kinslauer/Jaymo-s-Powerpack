@@ -1128,6 +1128,12 @@ public final class Approaches {
 		} else {
 			player.sendOverlayMessage(Component.translatable("talk.jaymoskingdoms.hint.pardon", Introductions.called(player, a.mob)).withStyle(ChatFormatting.GRAY));
 		}
+		if (asks(a.topic) && a.topic != QUEST_OFFER && a.topic != QUEST_CHECK) {
+			// (Andy 2026-12-10, a guard's bout: the hail wheel only had "Is that so? Go on.", and the talk was over) the question is
+			// put to you as they ask it, a hail (AskHails): its answers are on the wheel's Reply ring at once, and a right click
+			// opens the talk box on it. It used to wait for a right click to reach the server, which the wheel (up on them) takes.
+			ask(player, a);
+		}
 	}
 
 	/** The player right-clicked them: the answers (and, until they've said it, "tell me more"). */
