@@ -45,6 +45,7 @@
 		"StructurePieceAtMixin",
 		"SkyfallStopMixin",
 		"SeaTidesFluidMixin",
+		"SeaTidesRandomTickMixin",
 		"ArmourWearStackMixin",
 		"CollideMoveMixin",
 		"ElementalWrathDamageMixin",

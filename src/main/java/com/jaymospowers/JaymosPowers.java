@@ -188,6 +188,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.core.LimbEaters.init();
 		com.jaymospowers.core.PortalSpreadQuiet.init();
 		com.jaymospowers.core.InfernoPreset.init();
+		// Flowing Fluids' water moves only near players
+		com.jaymospowers.compat.FlowingFluidsCompat.init();
 		com.jaymospowers.core.TreeFire.init();
 		// (0.15.143) giants (the Great Ape, a Behemoth...) reach as far as they've grown
 		com.jaymospowers.core.GiantReach.init();
