@@ -32,8 +32,11 @@ import net.minecraft.world.item.Items;
  * blunt finisher, and its slams and crushes.
  * <p>(0.5.44) Andy: "smaller spiders should be smashed on every kill, and a chance for any spider to smash from any
  * weapon, not just blunt." A small one (no wider than {@link #SMALL_WIDTH}: a cave spider, a shrunken or young spider)
- * is smashed by any kill, and any other spider killed by anyone, with anything, is smashed {@link #ANY_KILL_CHANCE} of
- * the time. Deaths with nobody behind them (poison, burning, drowning) still leave a body, unless they crush.
+ * is smashed by any kill, and any other spider killed by anyone, with anything, was smashed a quarter of
+ * the time (no longer: see below). Deaths with nobody behind them (poison, burning, drowning) still leave a body, unless they crush.
+ * <p>Andy (2026-12-10, a clip of a spider punched to death: "the spider clipped through the ground and didnt leave a
+ * corpse"): the chance smash on an ordinary kill read as a body sinking into the ground, not a smash. A full-size spider
+ * now smashes only from a crushing blow (above); small ones still smash on any kill.
  */
 public final class SpiderCrush {
 	/** What a crushing death squashes into legs instead of a corpse. */
@@ -45,9 +48,6 @@ public final class SpiderCrush {
 
 	/** A spider this narrow or narrower (blocks; a cave spider is 0.7, a spider 1.4) is smashed by any kill. */
 	static final float SMALL_WIDTH = 1.0F;
-	/** The chance any other spider's kill, by any weapon, smashes it. */
-	static final float ANY_KILL_CHANCE = 0.25F;
-
 	/** Legs left, at random between these (a spider has eight; the rest are pulp). */
 	static final int LEGS_MIN = 2, LEGS_MAX = 6;
 	/** How hard the legs fly out (blocks a tick), sideways and up. */
@@ -88,7 +88,7 @@ public final class SpiderCrush {
 			// not a kill: poison, burning, drowning leave the body
 			return false;
 		}
-		return mob.getBbWidth() <= SMALL_WIDTH || mob.getRandom().nextFloat() < ANY_KILL_CHANCE;
+		return mob.getBbWidth() <= SMALL_WIDTH;
 	}
 
 	/** {@code mob} is crushed: its legs scatter, its loot (and gear) drops loose, and it leaves no corpse. */
