@@ -1266,6 +1266,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Beekeepers.register();
 		Prospectors.register();
 		Foragers.register();
+		Seams.register();
 		Courses.register();
 		ErrandWork.register();
 		HomeErrands.register();
