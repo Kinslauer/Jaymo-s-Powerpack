@@ -151,4 +151,17 @@ public final class FishTests {
 		check(helper, Carry.inArms(player) == null, "and out of hand");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aSmallFishIsDrawnAsFarAsItsBubblesShow(final GameTestHelper helper) {
+		// (Andy, 2026-12-09, of the bubbles and boils: "they should be visible") a perch's box is 0.2 across: the game alone
+		// would draw it only within about 13 blocks
+		water(helper);
+		final EntityType<?> type = FishSpecies.type(Species.PERCH);
+		check(helper, type != null, "the perch is registered");
+		final LivingEntity perch = (LivingEntity) helper.spawn(type, new BlockPos(1, 1, 1));
+		check(helper, perch.shouldRenderAtSqrDistance(40.0 * 40.0), "a perch 40 blocks off is drawn");
+		check(helper, !perch.shouldRenderAtSqrDistance(60.0 * 60.0), "but not one 60 blocks off");
+		helper.succeed();
+	}
 }
