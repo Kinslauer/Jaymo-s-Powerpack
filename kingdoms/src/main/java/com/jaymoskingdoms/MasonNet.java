@@ -26,6 +26,8 @@ public final class MasonNet {
 	public static final int COPY = 6;
 	/** Ask for the full material list of the plan on the table ({@code PlanMaterialsScreen}). */
 	public static final int MATERIALS = 7;
+	/** Look at a world design, or a pattern book ({@link HouseView#look}), as a turnable model. */
+	public static final int LOOK = 8, LOOK_BOOK = 9;
 
 	/** A design on the world: its name, size, blocks, who drew it, and whether a settlement's builders can put it up. */
 	public record Design(String name, int w, int d, int h, int blocks, String author, boolean crews) {
