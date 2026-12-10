@@ -189,15 +189,13 @@ public final class Pilgrims {
 
 	/** The old people whose city {@code at} stands in, or null. */
 	private static @Nullable String city(ServerLevel level, BlockPos at) {
-		String[] found = new String[1];
-		StructureStart start = level.structureManager().getStructureWithPieceAt(at, (Holder<Structure> h) -> {
-			String people = h.unwrapKey().map(k -> people(k.identifier().getNamespace(), k.identifier().getPath())).orElse(null);
-			if (people != null) {
-				found[0] = people;
-			}
-			return people != null;
-		});
-		return start.isValid() ? found[0] : null;
+		StructureStart start = Loaded.structureWithPieceAt(level, at, h -> people(h) != null);
+		return start.isValid() ? people(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).wrapAsHolder(start.getStructure())) : null;
+	}
+
+	/** The old people whose city {@code h} is, or null. */
+	private static @Nullable String people(Holder<Structure> h) {
+		return h.unwrapKey().map(k -> people(k.identifier().getNamespace(), k.identifier().getPath())).orElse(null);
 	}
 
 	private static @Nullable String people(String namespace, String path) {

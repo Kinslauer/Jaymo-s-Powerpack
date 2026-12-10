@@ -68,8 +68,11 @@ import org.jspecify.annotations.Nullable;
 public final class TownFitting {
 	/** How often (ticks) players' towns are looked for; how long (ticks) a town's land may take to load before it is fitted as it stands. */
 	static final int EVERY = 40, WAIT_TICKS = 600;
-	/** The most chunks round a town's middle kept loaded while it is fitted. */
-	static final int LOAD_RADIUS_MOST = 12;
+	/**
+	 * The most chunks round a town's middle kept loaded while it is fitted. The widest village (its pieces within 80 blocks
+	 * of its middle, its box padded 12 more for the ground worked round it, and 16 beyond that for its halls) reaches 7.
+	 */
+	static final int LOAD_RADIUS_MOST = 7;
 	/** Meat hooks hung by each butcher block, looked for this far round it. */
 	static final int HOOKS = 2, HOOK_REACH = 3;
 	/** How far out from a house's walls its chopping block may go. */
@@ -134,9 +137,17 @@ public final class TownFitting {
 		if (p == null) {
 			return;
 		}
+		if (TownWakes.behind(server)) {
+			// (no land is asked for or fitted while the server is behind, and the wait for the land doesn't run down meanwhile)
+			pending = new Pending(p.key(), p.start(), p.since() + EVERY);
+			return;
+		}
 		BoundingBox box = p.start().getBoundingBox();
 		ChunkPos middle = ChunkPos.containing(box.getCenter());
-		int radius = Math.min(LOAD_RADIUS_MOST, (Math.max(box.getXSpan(), box.getZSpan()) / 2 + HALL_GAP + 16) / 16 + 1);
+		// (the chunks out to the farthest of the box and 16 blocks round it, the land the fitting is waited on for)
+		int radius = Math.min(LOAD_RADIUS_MOST, Math.max(
+			Math.max(middle.x() - (box.minX() - 16 >> 4), (box.maxX() + 16 >> 4) - middle.x()),
+			Math.max(middle.z() - (box.minZ() - 16 >> 4), (box.maxZ() + 16 >> 4) - middle.z())));
 		boolean ready = Loaded.made(level, box.minX() - 16, box.minZ() - 16, box.maxX() + 16, box.maxZ() + 16);
 		if (!ready && level.getGameTime() - p.since() < WAIT_TICKS) {
 			level.getChunkSource().addTicketWithRadius(LOADING, middle, radius);

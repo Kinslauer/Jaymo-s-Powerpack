@@ -151,7 +151,7 @@ public class SandWorm extends ActingMonster {
 			if (player.isSpectator() || player.isCreative()) {
 				continue;
 			}
-			StructureStart start = level.structureManager().getStructureWithPieceAt(player.blockPosition(), holder -> holder.is(BuiltinStructures.DESERT_PYRAMID));
+			StructureStart start = com.jaymoskingdoms.Loaded.structureWithPieceAt(level, player.blockPosition(), holder -> holder.is(BuiltinStructures.DESERT_PYRAMID));
 			if (!start.isValid()) {
 				continue;
 			}

@@ -48,7 +48,7 @@ public final class Mineshafts {
 
 	/** The mineshaft with a piece at {@code pos}, or an invalid start. */
 	static StructureStart at(ServerLevel level, BlockPos pos) {
-		return level.structureManager().getStructureWithPieceAt(pos, SHAFTS);
+		return com.jaymoskingdoms.Loaded.structureWithPieceAt(level, pos, h -> h.is(SHAFTS));
 	}
 
 	/** Whether {@code pos} is in one of a mineshaft's pieces. */

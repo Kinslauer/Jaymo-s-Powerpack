@@ -105,6 +105,32 @@ public final class Loaded {
 	}
 
 	/**
+	 * Every structure with a piece at {@code pos}, each with its start, read only from chunks made and loaded: what
+	 * StructureManager.getAllStructuresAt and getStructureWithPieceAt give together, in the order of {@code pos}'s chunk's
+	 * references. Those vanilla calls get that chunk and each structure's start chunk with getChunk, loading or making them
+	 * on the server thread. Empty when {@code pos}'s chunk isn't loaded; a structure whose start chunk isn't loaded is missed.
+	 */
+	public static Map<Structure, StructureStart> structuresWithPieceAt(ServerLevel level, BlockPos pos) {
+		LevelChunk here = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+		if (here == null || !level.isInValidBounds(pos)) {
+			return Map.of();
+		}
+		Map<Structure, StructureStart> found = new java.util.LinkedHashMap<>();
+		for (Map.Entry<Structure, LongSet> e : here.getAllReferences().entrySet()) {
+			for (long ref : e.getValue()) {
+				ChunkPos from = ChunkPos.unpack(ref);
+				LevelChunk origin = level.getChunkSource().getChunkNow(from.x(), from.z());
+				StructureStart start = origin == null ? null : origin.getStartForStructure(e.getKey());
+				if (start != null && start.isValid() && level.structureManager().structureHasPieceAt(pos, start)) {
+					found.put(e.getKey(), start);
+					break;
+				}
+			}
+		}
+		return found;
+	}
+
+	/**
 	 * StructureManager.startsForStructure over chunks made and loaded only: the structures {@code which} accepts that
 	 * reach the chunk at {@code chunkX, chunkZ} (its references), from start chunks that are loaded. The vanilla call gets
 	 * that chunk and every start chunk it references with getChunk, loading or making them on the server thread. Empty
