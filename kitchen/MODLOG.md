@@ -3830,3 +3830,10 @@ Off whenever Jaymo's Powers is installed (Powers' own shadowboxing wins).
 - Kitchen draws its own hold and gauge bars when Powers isn't installed: one solid filling bar each, no more blocks of text on the action bar.
 - Lifting a body (and taking hold of one) shows no load bar any more, as in the main pack. Heaving, tossing, butchering and searching keep theirs.
 - Two switches on the ] wheel's Skills slice, kept between sessions: Stance Hands (your fists or weapon raised in a guard in first person) and Climbing View (climbing a wall or ladder in first person, the view eases back off the wall).
+
+## 0.8.17 (2026-12-10): a ragdoll's arm no longer stays sticking up in the air (#3080)
+
+- Andy's clip: a body thrown down came to rest with one arm standing straight up, and punching it did nothing. The arm balanced up there (or rested in the air at the end of its swing) slowly enough that the body was taken for still and went to sleep. Now a limb left raised with nothing under its end is tipped over, a little more each tick, out to its own side, then the way it leans, then back, until it falls; the body doesn't sleep while it does. A blow starts it again. A limb leant on a wall stays where it is.
+- The throw that left the arm up in the clip no longer does: since the Ragdoll Deaths patches merged today, solid bodies tell real stillness from a slow balance. This covers what's left.
+- Code: `RigidParts.tipStandingLimbs` (`STANDING_LIMB_TICKS`, `STANDING_UP`, `STANDING_TIP`), counted in `stirring()`. New check in `tools/ragdoll_sim/RagdollSimCheck` (an arm set straight up falls).
+- Checked in the ragdoll sims, not played.
