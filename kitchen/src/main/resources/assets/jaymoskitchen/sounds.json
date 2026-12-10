@@ -466,5 +466,70 @@
         "preload": true
       }
     ]
+  },
+  "fiery.metal_clash": {
+    "sounds": [
+      "jaymoskitchen:fiery/metal_clash"
+    ]
+  },
+  "fiery.metal_guard": {
+    "sounds": [
+      "jaymoskitchen:fiery/metal_guard"
+    ]
+  },
+  "fiery.slam_impact": {
+    "sounds": [
+      "jaymoskitchen:fiery/slam_impact"
+    ]
+  },
+  "fiery.weapon_light": {
+    "sounds": [
+      "jaymoskitchen:fiery/weapon/light"
+    ]
+  },
+  "fiery.weapon_medium": {
+    "sounds": [
+      "jaymoskitchen:fiery/weapon/medium"
+    ]
+  },
+  "fiery.weapon_heavy": {
+    "sounds": [
+      "jaymoskitchen:fiery/weapon/heavy"
+    ]
+  },
+  "fiery.slash_1": {
+    "sounds": [
+      "jaymoskitchen:fiery/hit/slash_hit1"
+    ]
+  },
+  "fiery.slash_2": {
+    "sounds": [
+      "jaymoskitchen:fiery/hit/slash_hit2"
+    ]
+  },
+  "fiery.slash_3": {
+    "sounds": [
+      "jaymoskitchen:fiery/hit/slash_hit3"
+    ]
+  },
+  "fiery.blunt_1": {
+    "sounds": [
+      "jaymoskitchen:fiery/hit/blunt_hit1"
+    ]
+  },
+  "fiery.blunt_2": {
+    "sounds": [
+      "jaymoskitchen:fiery/hit/blunt_hit2"
+    ]
+  },
+  "fiery.blunt_3": {
+    "sounds": [
+      "jaymoskitchen:fiery/hit/blunt_hit3"
+    ]
+  },
+  "fiery.blunt_4": {
+    "sounds": [
+      "jaymoskitchen:fiery/hit/blunt_hit_hard"
+    ]
   }
 }

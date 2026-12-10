@@ -511,7 +511,7 @@ public final class SeaTides {
 
 		/** Looks at the next rows; true once the survey is done. */
 		boolean step(ServerLevel home) {
-			int s = home.getSeaLevel() - 1;
+			int s = com.jaymospowers.compat.Stacked.seaLevel(home) - 1;
 			BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 			long r2 = (long) RADIUS * RADIUS;
 			int last = Math.min(RADIUS, row + ROWS_A_TICK - 1);
@@ -551,7 +551,7 @@ public final class SeaTides {
 
 	/** Joins a survey's columns up: how far the sea is from land, the cells over it, and the low ground joined to it. */
 	private static void finish(ServerLevel home, int cx, int cz, byte[] kind, int[] dist) {
-		int s = home.getSeaLevel() - 1;
+		int s = com.jaymospowers.compat.Stacked.seaLevel(home) - 1;
 		int size = RADIUS * 2 + 1;
 		LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();

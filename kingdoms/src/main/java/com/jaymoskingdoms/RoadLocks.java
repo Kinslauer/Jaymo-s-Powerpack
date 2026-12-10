@@ -26,6 +26,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.entity.monster.skeleton.Stray;
 import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.player.Player;
@@ -309,17 +310,31 @@ public final class RoadLocks {
 	 * and then if a deed opened it, they took it before, or their past does. The server checks this when the answer comes in.
 	 */
 	public static boolean allowed(MinecraftServer server, @Nullable Player player, @Nullable Start start, Past past) {
-		if (basic(start)) {
-			return true;
-		}
-		return !shut(server, start) && (deedOpen(server, player, start) || took(player, start) || pastOpens(start, past));
+		return basic(start) || !shut(server, start) && (op(player) || earnedBy(server, player, start, past));
 	}
 
-	/** The keys of the locked roads {@code player} can take whatever their past (a deed, ops or a road they took), sent to their screen. */
+	/** Whether {@code start} is open to {@code player} by what they did: a deed, a road they took, or their past (ops not counted). */
+	private static boolean earnedBy(MinecraftServer server, @Nullable Player player, Start start, Past past) {
+		return deedOpen(server, player, start) || took(player, start) || pastOpens(start, past);
+	}
+
+	/**
+	 * (2026-12-10) Andy: "opped users should be able to pick any of the locked starts". An op (a gamemaster) may take any
+	 * locked road on the story screen, without its deed or past. A road ops forced shut ({@code /kingdom roads lock}) stays
+	 * shut to them too, so the lock can still be tried out. Fate still deals only roads earned ({@link #fateMay}).
+	 */
+	static boolean op(@Nullable Player player) {
+		return player instanceof ServerPlayer sp && sp.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+	}
+
+	/**
+	 * The keys of the locked roads {@code player} can take whatever their past (a deed, ops or a road they took), sent to their
+	 * screen; (2026-12-10) every road not forced shut when they are an op ({@link #op}).
+	 */
 	static List<String> opened(MinecraftServer server, @Nullable Player player) {
 		List<String> out = new ArrayList<>();
 		for (Start s : LOCKS.keySet()) {
-			if (!shut(server, s) && (deedOpen(server, player, s) || took(player, s))) {
+			if (!shut(server, s) && (op(player) || deedOpen(server, player, s) || took(player, s))) {
 				out.add(key(s));
 			}
 		}
@@ -339,7 +354,7 @@ public final class RoadLocks {
 
 	/** Whether fate may choose {@code start} for {@code player}: a road they can take with the story they have. */
 	static boolean fateMay(MinecraftServer server, ServerPlayer player, Start start) {
-		return allowed(server, player, start, q -> {
+		return basic(start) || !shut(server, start) && earnedBy(server, player, start, q -> {
 			LifeStory.Answer a = LifeStory.answer(player, q);
 			return a == null ? null : a.key();
 		});

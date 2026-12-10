@@ -14070,3 +14070,19 @@ now read only land that's already made and loaded, so they never make the server
 - The dark-screen look no longer lists Shippy's hold screens (`DarkPanels`), and the Reason look pack drops its 19 repainted Shippy sail-pattern icons (`tools/vanilla_style/other_mods.py`, `docs/Vanilla-Style.md`).
 - Old worlds with Shippy ships in them will lose those ships (Andy: past worlds don't matter).
 - Built; not played.
+
+## 0.33.0 (2026-12-10): Sea tides find the sea in a stacked world (#3090)
+
+- The moving sea (`/tides on`) watched no shore at all on a One Dimension world (the friends' server): it looked for the sea at the level's own sea level, which in a stacked world is the top band's (the Cloud Sea's, -64). It now reads the Overworld band's own sea level, shifted into place (`Stacked.seaLevel`). The tidal stream along the shore (`TideStream`) had the same fault on the server and is fixed the same way; on the client it still reads the level's own.
+- Built; checked by compiling. Not run in a stacked world.
+
+## 0.33.1 (2026-12-10): Idle camera comes back cleanly, bandages stay under the nanite suit (#3094)
+
+- Andy (clips 2026-12-10 08-22): "the cutscenes are buggy on reentry, the nanite suit clips with the bandages when you crouch and move". Gone by stills from the clips.
+- **Coming back from the idle camera**: when the idle camera (Ji AFK Cinematic) let go, the view swooped in through your head, sat in first person with your body gone for most of a second, then backed out to the shoulder. All through the idle shots Shoulder Surfing kept measuring how far it could sit behind you along the shot's own direction (often into the ground), so its kept distance had shrunk to nothing and grew back out from your eyes afterwards, drawing you see-through while it was that close. Now, as the idle camera gives the view back, Shoulder Surfing starts over from its settled view: you're straight back behind your shoulder (`AfkCameraReturn`, `AfkCameraReturnMixin` on `CinematicCameraManager.deactivate`; nothing happens without Shoulder Surfing).
+- **Bandages and splints under the nanite suit**: linen, rags, splints and open cuts were only hidden under real armour in a slot, so the nanite suit's own armour (in the slots you leave empty) and the Rig's plates (worn, or poured by the nanites; they leave the equipment slots) had them drawn on top as if the limb were bare, standing out through the thin under-suit wherever a crouch or a stride turned the leg. They now stay hidden under every part the suit or the Rig covers (`DressingsLayer.suitSlots`, `RigSuit.drawnSlots`).
+- Built; checked by compiling. Not played.
+
+## 0.33.2 (2026-12-10): Fix a server crash from a corpse's spurting stumps (#3092)
+
+The server no longer crashes when a corpse that lost a limb or its head had more blood still to pour out than a whole body's share. The spurting and the draining corpse's blood kept their amounts under the same saved name, so one read the other's.

@@ -101,6 +101,40 @@ public final class IhgHair {
 			&& (category == LayeredHair.Category.BASE || HairCuts.beardOf(layer) >= 0 || HairGrowth.WIG_BACK.equals(layer));
 	}
 
+	/**
+	 * The MCA layer to draw for {@code layer} (of {@code category}) under the 3D hair {@code a} on {@code state}, or null for
+	 * none. In the 3D editor the figure is you as MCA has you now, so it still wears its old base: on a player on MCA's own
+	 * hair that is the whole flat style, down the body (Andy's 2026-12-10 clip: a bald pick still showed long hair, long
+	 * flat hair hung under every length, and a grey 3D afro sat over dark hair). There the base is shown as Done will leave
+	 * it ({@code HairGrowth.scalp}): cut to the head, and nothing on a bald or cropped pick.
+	 */
+	public static @Nullable String keptLayer(HumanoidRenderState state, HairAppearance a, LayeredHair.Category category, @Nullable String layer) {
+		if (category == LayeredHair.Category.BASE) {
+			Entity e = entity(state);
+			if (e != null && HairEditorScreen.previewing(e)) {
+				return a.length() <= 0 ? null : HairGrowth.scalpOf(layer, e.getUUID());
+			}
+		}
+		return keepsLayer(category, layer) ? layer : null;
+	}
+
+	/**
+	 * The colour (ARGB) to draw the hair of {@code e} in: a colour being picked in its editor shows on the preview,
+	 * on the 3D hair and on MCA's layers under it alike; else the colour MCA gives the hair ({@code mcaColor}).
+	 */
+	private static int tint(@Nullable Entity e, HairAppearance a, int mcaColor) {
+		if (e == null || !HairEditorScreen.previewing(e)) {
+			return mcaColor;
+		}
+		HairAppearance stored = ClientAppearanceSync.stored(e);
+		return stored == null || stored.color() != a.color() ? 0xFF000000 | a.color() & 0xFFFFFF : mcaColor;
+	}
+
+	/** {@link #tint} for an MCA render {@code state}. */
+	public static int layerColor(HumanoidRenderState state, HairAppearance a, int mcaColor) {
+		return tint(entity(state), a, mcaColor);
+	}
+
 	private static boolean lookedFirstPerson;
 	private static java.lang.invoke.MethodHandle fpCameraEntity;
 	private static java.lang.invoke.MethodHandle palFirstPerson;
@@ -179,9 +213,8 @@ public final class IhgHair {
 		Minecraft mc = Minecraft.getInstance();
 		Entity e = entity(state);
 		boolean previewing = e != null && HairEditorScreen.previewing(e);
-		HairAppearance stored = e == null ? null : ClientAppearanceSync.stored(e);
 		// a colour being picked shows on the preview; else the hair is the colour MCA gives it
-		int rgb = previewing && (stored == null || stored.color() != a.color()) ? a.color() : mcaColor;
+		int rgb = tint(e, a, mcaColor);
 		float r = (rgb >> 16 & 0xFF) / 255.0F, g = (rgb >> 8 & 0xFF) / 255.0F, b = (rgb & 0xFF) / 255.0F;
 		// the mod's sway on a player in the world; else (a villager, or any preview) the hair at rest. Either way the hair
 		// is kept out of the body as the head and body turn: without a frame it hangs straight through the shoulders and chest
