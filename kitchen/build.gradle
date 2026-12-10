@@ -45,7 +45,7 @@ dependencies {
 	compileOnly fileTree("../libs") { include "mca-fabric-*.jar" }
 	// Player Animation Library (MIT, by ZigyTheBird and KosmX): the freerun's moves (vaults, flips, slides, landings)
 	// play through it when it's installed (pw/client/compat/CoreMotionPal), as in Jaymo's Powers; the same file the pack ships
-	compileOnly "maven.modrinth:player-animation-library:xJ30QmpE"
+	compileOnly "maven.modrinth:player-animation-library:fN0Xg4Uq"
 }
 
 def langParts = file("src/main/resources/assets/jaymoskitchen/lang/parts")

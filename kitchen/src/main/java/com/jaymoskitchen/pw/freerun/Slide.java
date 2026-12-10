@@ -174,7 +174,7 @@ public final class Slide {
 		player.setAttached(SLIDING, true);
 		player.causeFoodExhaustion(EXHAUSTION);
 		Freerun.moved(player);
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SAND_STEP, SoundSource.PLAYERS, 0.8F, 0.7F);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.jaymoskitchen.BlockSfx.step(SoundEvents.SAND), SoundSource.PLAYERS, 0.8F, 0.7F);
 	}
 
 	static void end(ServerPlayer player) {

@@ -112,7 +112,7 @@ public final class PoseBlend {
 				track = new Track(now);
 				this.tracks.put(id, track);
 			}
-			float dt = Mth.clamp((now - track.last) / 1.0E9F, 0.0F, MAX_DT);
+			float dt = com.jaymoskitchen.KMth.clamp((now - track.last) / 1.0E9F, 0.0F, MAX_DT);
 			track.last = now;
 			track.dt = dt;
 			track.framed = false;
@@ -177,7 +177,7 @@ public final class PoseBlend {
 
 		/** The weight clamped to 0-1 (for anything that mustn't overshoot). */
 		public float amount() {
-			return Mth.clamp(this.weight, 0.0F, 1.0F);
+			return com.jaymoskitchen.KMth.clamp(this.weight, 0.0F, 1.0F);
 		}
 
 		/** Whether the pose is wanted now. */
@@ -470,7 +470,7 @@ public final class PoseBlend {
 
 	/** 0 before {@code a}, 1 after {@code b}, eased between. */
 	public static float seg(float t, float a, float b) {
-		float x = Mth.clamp((t - a) / (b - a), 0.0F, 1.0F);
+		float x = com.jaymoskitchen.KMth.clamp((t - a) / (b - a), 0.0F, 1.0F);
 		return x * x * (3.0F - 2.0F * x);
 	}
 
@@ -481,7 +481,7 @@ public final class PoseBlend {
 
 	/** Eased 0-1. */
 	public static float smooth(float t) {
-		float x = Mth.clamp(t, 0.0F, 1.0F);
+		float x = com.jaymoskitchen.KMth.clamp(t, 0.0F, 1.0F);
 		return x * x * (3.0F - 2.0F * x);
 	}
 

@@ -497,7 +497,7 @@ public final class FreerunClient {
 		}
 		Vec3 tangent = new Vec3(-best.getStepZ(), 0.0, best.getStepX());
 		along = heading.dot(tangent) >= 0.0 ? tangent : tangent.scale(-1.0);
-		maxTicks = Freerun.RUN_TICKS[Mth.clamp(Freerun.perk(player, Freerun.Perk.WALL_RUNNER), 1, Freerun.RUN_TICKS.length) - 1];
+		maxTicks = Freerun.RUN_TICKS[com.jaymoskitchen.KMth.clamp(Freerun.perk(player, Freerun.Perk.WALL_RUNNER), 1, Freerun.RUN_TICKS.length) - 1];
 		speed = Math.min(WebWallRun.RUN_SPEED_MAX, Math.max(WebWallRun.RUN_SPEED_MIN, flat.length()));
 		up = Math.min(WebWallRun.RUN_LIFT_MAX, Math.max(v.y, WebWallRun.RUN_LIFT));
 		ran |= 1 << best.get3DDataValue();
@@ -574,7 +574,7 @@ public final class FreerunClient {
 		}
 		sneakTicks = 0;
 		slideDir = runDir.lengthSqr() > 0.5 ? runDir : Vec3.directionFromRotation(0.0F, player.getYRot());
-		slideSpeed = Mth.clamp(runSpeed * Slide.BOOST, Slide.MIN_SPEED, Slide.MAX_SPEED);
+		slideSpeed = com.jaymoskitchen.KMth.clamp(runSpeed * Slide.BOOST, Slide.MIN_SPEED, Slide.MAX_SPEED);
 		slideWait = 0;
 		slideSkips = 0;
 		keepProne = false;
@@ -594,7 +594,7 @@ public final class FreerunClient {
 		}
 		sneakTicks = 0;
 		slideDir = dir.normalize();
-		slideSpeed = Mth.clamp(speed * Slide.BOOST, Slide.MIN_SPEED, Slide.MAX_SPEED);
+		slideSpeed = com.jaymoskitchen.KMth.clamp(speed * Slide.BOOST, Slide.MIN_SPEED, Slide.MAX_SPEED);
 		slideWait = 0;
 		keepProne = false;
 		player.setDeltaMovement(slideDir.x * slideSpeed, player.getDeltaMovement().y, slideDir.z * slideSpeed);
@@ -737,7 +737,7 @@ public final class FreerunClient {
 			upRan |= 1 << face.get3DDataValue();
 			return false;
 		}
-		int rank = Mth.clamp(Freerun.perk(player, Freerun.Perk.WALL_RUNNER), 0, Freerun.UP_HEIGHT.length - 1);
+		int rank = com.jaymoskitchen.KMth.clamp(Freerun.perk(player, Freerun.Perk.WALL_RUNNER), 0, Freerun.UP_HEIGHT.length - 1);
 		upMax = (int)Math.round(Freerun.UP_HEIGHT[rank] / ((Freerun.UP_START + Freerun.UP_END) * 0.5));
 		upRan |= 1 << face.get3DDataValue();
 		upSliding = false;
@@ -839,7 +839,7 @@ public final class FreerunClient {
 		if (dist < 0.0) {
 			return false;
 		}
-		double speed = Mth.clamp((dist - 0.3 + 0.05) / HOP_DRAG_SUM, 0.15, 0.7);
+		double speed = com.jaymoskitchen.KMth.clamp((dist - 0.3 + 0.05) / HOP_DRAG_SUM, 0.15, 0.7);
 		player.setDeltaMovement(dir.getStepX() * speed, Freerun.HOP_UP, dir.getStepZ() * speed);
 		start(player, Freerun.HOP, face, BlockPos.ZERO);
 		hopFace = dir;
@@ -916,7 +916,7 @@ public final class FreerunClient {
 			}
 			return;
 		}
-		int rank = Mth.clamp(Freerun.perk(player, Freerun.Perk.CLIMBER), 0, Freerun.POLE_CLIMB.length - 1);
+		int rank = com.jaymoskitchen.KMth.clamp(Freerun.perk(player, Freerun.Perk.CLIMBER), 0, Freerun.POLE_CLIMB.length - 1);
 		double vy = input.shift() ? -Freerun.POLE_SLIDE : up ? Freerun.POLE_CLIMB[rank] : 0.0;
 		player.setDeltaMovement(face.getStepX() * HUG, vy, face.getStepZ() * HUG);
 		player.resetFallDistance();
@@ -1047,7 +1047,7 @@ public final class FreerunClient {
 	}
 
 	private static double approach(double from, double to, double step) {
-		return from + Mth.clamp(to - from, -step, step);
+		return from + com.jaymoskitchen.KMth.clamp(to - from, -step, step);
 	}
 
 	/** In place of the player's travel while hanging from a bar: settle under it and stay there. */

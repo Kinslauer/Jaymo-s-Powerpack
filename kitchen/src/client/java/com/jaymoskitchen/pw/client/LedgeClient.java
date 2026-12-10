@@ -85,7 +85,7 @@ public final class LedgeClient {
 
 	/** How far through the climb the local player is (0-1) at {@code partialTick}, or -1 while hanging (or not on a ledge). */
 	public static float localProgress(float partialTick) {
-		return phase == Phase.CLIMB ? Mth.clamp((ticks + partialTick) / climbTicks(), 0.0F, 1.0F) : -1.0F;
+		return phase == Phase.CLIMB ? com.jaymoskitchen.KMth.clamp((ticks + partialTick) / climbTicks(), 0.0F, 1.0F) : -1.0F;
 	}
 
 	/** (0.15.108) The local player is hanging (caught and not yet climbing). */
@@ -485,7 +485,7 @@ public final class LedgeClient {
 	}
 
 	private static float smooth(float t) {
-		float c = Mth.clamp(t, 0.0F, 1.0F);
+		float c = com.jaymoskitchen.KMth.clamp(t, 0.0F, 1.0F);
 		return c * c * (3.0F - 2.0F * c);
 	}
 

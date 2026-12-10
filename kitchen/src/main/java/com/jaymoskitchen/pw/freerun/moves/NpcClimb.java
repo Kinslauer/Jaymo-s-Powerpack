@@ -25,7 +25,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -227,8 +226,8 @@ public final class NpcClimb {
 			// square against the wall on its own side, its feet as far under the edge as a hanging player's (for its size)
 			double half = mob.getBbWidth() / 2.0;
 			double off = 0.5 + half + Ledge.HANG_GAP;
-			double wx = face.getStepX() != 0 ? x - face.getStepX() * off : Mth.clamp(from.x, x - 0.5 + half, x + 0.5 - half);
-			double wz = face.getStepZ() != 0 ? z - face.getStepZ() * off : Mth.clamp(from.z, z - 0.5 + half, z + 0.5 - half);
+			double wx = face.getStepX() != 0 ? x - face.getStepX() * off : com.jaymoskitchen.KMth.clamp(from.x, x - 0.5 + half, x + 0.5 - half);
+			double wz = face.getStepZ() != 0 ? z - face.getStepZ() * off : com.jaymoskitchen.KMth.clamp(from.z, z - 0.5 + half, z + 0.5 - half);
 			double drop = Ledge.HANG_FEET_BELOW_EDGE * mob.getBbHeight() / 1.8;
 			double hangY = Math.max(from.y, y - drop);
 			Vec3 hang = new Vec3(wx, hangY, wz);
@@ -319,13 +318,13 @@ public final class NpcClimb {
 	}
 
 	private static float smooth(float t) {
-		t = Mth.clamp(t, 0.0F, 1.0F);
+		t = com.jaymoskitchen.KMth.clamp(t, 0.0F, 1.0F);
 		return t * t * (3.0F - 2.0F * t);
 	}
 
 	private static void sound(ServerLevel level, Mob mob, BlockPos pos, float pitch) {
-		SoundType sound = level.getBlockState(pos).getSoundType();
-		level.playSound(null, mob.getX(), mob.getY() + 1.6, mob.getZ(), sound.getHitSound(), SoundSource.HOSTILE,
-			sound.getVolume() * 0.7F, sound.getPitch() * pitch);
+		net.minecraft.world.level.block.sounds.BlockSoundSet sound = level.getBlockState(pos).getSounds(level);
+		level.playSound(null, mob.getX(), mob.getY() + 1.6, mob.getZ(), com.jaymoskitchen.BlockSfx.get(sound.hitSound()), SoundSource.HOSTILE,
+			sound.volume() * 0.7F, sound.pitch() * pitch);
 	}
 }

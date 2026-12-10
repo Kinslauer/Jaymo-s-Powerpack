@@ -116,7 +116,7 @@ public final class RunMovesPose {
 			case RunMoves.BREACH -> {
 				// the body along the leap: upright is 90 degrees up, so looking up 30 degrees past level is a 60 degree tip
 				poseStack.translate(0.0F, middle, 0.0F);
-				poseStack.rotateDegrees(Axis.XP, -Mth.clamp(90.0F + state.xRot, BREACH_TIP_MIN, BREACH_TIP_MAX) * m.e());
+				poseStack.rotateDegrees(Axis.XP, -com.jaymoskitchen.KMth.clamp(90.0F + state.xRot, BREACH_TIP_MIN, BREACH_TIP_MAX) * m.e());
 				poseStack.translate(0.0F, -middle, 0.0F);
 			}
 			case RunMoves.LONG_JUMP -> {
@@ -175,7 +175,7 @@ public final class RunMovesPose {
 			}
 			case RunMoves.LONG_JUMP -> {
 				// the arms wheel up and over and back down; the legs come up together to reach for the far side
-				float share = Mth.clamp(m.age() / LongJump.POSE_TICKS, 0.0F, 1.0F);
+				float share = com.jaymoskitchen.KMth.clamp(m.age() / LongJump.POSE_TICKS, 0.0F, 1.0F);
 				float arm = -3.0F + share * 3.6F;
 				set(h.rightArm, arm, 0.0F, 0.25F, e);
 				set(h.leftArm, arm, 0.0F, -0.25F, e);
@@ -205,7 +205,7 @@ public final class RunMovesPose {
 		}
 		float knee, elbow = 0.0F;
 		switch (m.kind()) {
-			case RunMoves.LONG_JUMP -> knee = LONG_JUMP_KNEE * Mth.sin(Mth.clamp(m.age() / LongJump.POSE_TICKS, 0.0F, 1.0F) * Mth.PI) * m.e();
+			case RunMoves.LONG_JUMP -> knee = LONG_JUMP_KNEE * Mth.sin(com.jaymoskitchen.KMth.clamp(m.age() / LongJump.POSE_TICKS, 0.0F, 1.0F) * Mth.PI) * m.e();
 			case RunMoves.SAFETY_TAP -> knee = SAFETY_KNEE * m.e();
 			case SKY -> {
 				knee = SKY_KNEE * m.e();

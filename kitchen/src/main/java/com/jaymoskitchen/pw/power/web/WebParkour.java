@@ -25,7 +25,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -221,7 +220,7 @@ public final class WebParkour {
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_JUMP, SoundSource.PLAYERS, 0.7F, 1.4F);
 				dust(level, player, side, 8);
 			}
-			case SLIDE -> level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SAND_STEP, SoundSource.PLAYERS, 0.8F, 0.7F);
+			case SLIDE -> level.playSound(null, player.getX(), player.getY(), player.getZ(), com.jaymoskitchen.BlockSfx.step(SoundEvents.SAND), SoundSource.PLAYERS, 0.8F, 0.7F);
 			default -> {
 			}
 		}
@@ -279,8 +278,8 @@ public final class WebParkour {
 		Vec3 at = side == null ? player.position().add(0.0, 0.1, 0.0) : player.position().add(side.getStepX() * 0.4, 1.0, side.getStepZ() * 0.4);
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), at.x, at.y, at.z, count, 0.15, 0.15, 0.15, 0.05);
 		if (side != null) {
-			SoundType sound = state.getSoundType();
-			level.playSound(null, at.x, at.y, at.z, sound.getStepSound(), SoundSource.PLAYERS, sound.getVolume() * 0.4F, sound.getPitch());
+			net.minecraft.world.level.block.sounds.BlockSoundSet sound = state.getSounds(level);
+			level.playSound(null, at.x, at.y, at.z, com.jaymoskitchen.BlockSfx.get(sound.stepSound()), SoundSource.PLAYERS, sound.volume() * 0.4F, sound.pitch());
 		}
 	}
 }

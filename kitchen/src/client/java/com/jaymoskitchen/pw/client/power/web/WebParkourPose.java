@@ -187,13 +187,13 @@ public final class WebParkourPose {
 		}
 		float age = time - started[1];
 		float length = kind == WebParkour.VAULT ? WebParkour.VAULT_TICKS : kind == WebParkour.WALL_JUMP ? WebParkour.WALL_JUMP_TICKS : 0.0F;
-		float p = length > 0.0F ? Mth.clamp(age / length, 0.0F, 1.0F) : 0.0F;
-		float in = length > 0.0F ? Mth.sin(Mth.PI * p) : smooth(Mth.clamp(age / EASE_IN, 0.0F, 1.0F));
+		float p = length > 0.0F ? com.jaymoskitchen.KMth.clamp(age / length, 0.0F, 1.0F) : 0.0F;
+		float in = length > 0.0F ? Mth.sin(Mth.PI * p) : smooth(com.jaymoskitchen.KMth.clamp(age / EASE_IN, 0.0F, 1.0F));
 		boolean tendrils = web && kind == WebParkour.CLING && entity instanceof net.minecraft.world.entity.player.Player player
 			&& com.jaymoskitchen.pw.power.web.WebSymbiote.suitShown(player);
 		// moving on the wall (shimmy or climb): how much it's crawling, eased so the limbs settle when it stops
 		float speed = (float)Math.sqrt(Mth.square(entity.getX() - entity.xo) + Mth.square(entity.getY() - entity.yo) + Mth.square(entity.getZ() - entity.zo));
-		float crawlWant = kind == WebParkour.CLING ? Mth.clamp(speed / CRAWL_FULL, 0.0F, 1.0F) : 0.0F;
+		float crawlWant = kind == WebParkour.CLING ? com.jaymoskitchen.KMth.clamp(speed / CRAWL_FULL, 0.0F, 1.0F) : 0.0F;
 		started[2] = Mth.lerp(0.15F, started[2], crawlWant);
 		// (0.21.40) a freerunner's grip gone: sliding down the wall (the only way a cling moves down), eased in
 		boolean sliding = !web && kind == WebParkour.CLING && entity.getY() - entity.yo < -(ladder ? LADDER_SLIDE : SLIP_DETECT);
@@ -230,7 +230,7 @@ public final class WebParkourPose {
 			avatar.isCrouching = false;
 		}
 		state.setData(KEY, new Pose(kind, WebParkour.variant(move), p, Math.min(1.0F, in * (length > 0.0F ? 1.6F : 1.0F)), time, tendrils, started[2],
-			(float) y, (float) ((y - across[4] + across[2]) % 4096.0), smooth(Mth.clamp(started[3], 0.0F, 1.0F)), (float) across[5], turn, ceiling));
+			(float) y, (float) ((y - across[4] + across[2]) % 4096.0), smooth(com.jaymoskitchen.KMth.clamp(started[3], 0.0F, 1.0F)), (float) across[5], turn, ceiling));
 	}
 
 	/**
@@ -253,7 +253,7 @@ public final class WebParkourPose {
 			return 0.0F;
 		}
 		float bodyYaw = Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
-		return Mth.clamp(Mth.wrapDegrees(bodyYaw - block.getValue(LadderBlock.FACING).getOpposite().toYRot()), -LADDER_TURN_MAX, LADDER_TURN_MAX);
+		return com.jaymoskitchen.KMth.clamp(Mth.wrapDegrees(bodyYaw - block.getValue(LadderBlock.FACING).getOpposite().toYRot()), -LADDER_TURN_MAX, LADDER_TURN_MAX);
 	}
 
 	/** After the body faces its way: tip over in a vault, lie back in a slide, lean into the wall in a cling. */
@@ -350,8 +350,8 @@ public final class WebParkourPose {
 					}
 					case 1 -> {
 						// lazy: left hand planted down by the hip, right arm out; the legs scissor over, right leg first
-						float lead = Mth.sin(Mth.PI * Mth.clamp(pose.p() * 1.4F, 0.0F, 1.0F));
-						float trail = Mth.sin(Mth.PI * Mth.clamp(pose.p() * 1.4F - 0.4F, 0.0F, 1.0F));
+						float lead = Mth.sin(Mth.PI * com.jaymoskitchen.KMth.clamp(pose.p() * 1.4F, 0.0F, 1.0F));
+						float trail = Mth.sin(Mth.PI * com.jaymoskitchen.KMth.clamp(pose.p() * 1.4F - 0.4F, 0.0F, 1.0F));
 						set(h.leftArm, -0.15F, 0.0F, -0.25F, e);
 						set(h.rightArm, -1.0F, 0.0F, 1.4F, e);
 						set(h.rightLeg, -1.5F * lead, 0.0F, 0.5F * lead, e);
@@ -590,11 +590,11 @@ public final class WebParkourPose {
 	 */
 	static void reachSide(float side, float up, float upper, float lower, float[] out) {
 		float d = (float) Math.sqrt(side * side + up * up);
-		d = Mth.clamp(d, Math.abs(upper - lower) + 0.5F, upper + lower - 0.001F);
+		d = com.jaymoskitchen.KMth.clamp(d, Math.abs(upper - lower) + 0.5F, upper + lower - 0.001F);
 		float at = (float) Math.atan2(side, -up);
-		float alpha = (float) Math.acos(Mth.clamp((upper * upper + d * d - lower * lower) / (2.0F * upper * d), -1.0F, 1.0F));
+		float alpha = (float) Math.acos(com.jaymoskitchen.KMth.clamp((upper * upper + d * d - lower * lower) / (2.0F * upper * d), -1.0F, 1.0F));
 		out[0] = at - alpha;
-		out[1] = Mth.PI - (float) Math.acos(Mth.clamp((upper * upper + lower * lower - d * d) / (2.0F * upper * lower), -1.0F, 1.0F));
+		out[1] = Mth.PI - (float) Math.acos(com.jaymoskitchen.KMth.clamp((upper * upper + lower * lower - d * d) / (2.0F * upper * lower), -1.0F, 1.0F));
 	}
 
 	/**
@@ -633,8 +633,8 @@ public final class WebParkourPose {
 			return;
 		}
 		d = Math.max(d, Math.abs(upper - lower) + 0.5F);
-		float bend = Mth.PI - (float) Math.acos(Mth.clamp((upper * upper + lower * lower - d * d) / (2.0F * upper * lower), -1.0F, 1.0F));
-		float alpha = (float) Math.acos(Mth.clamp((upper * upper + d * d - lower * lower) / (2.0F * upper * d), -1.0F, 1.0F));
+		float bend = Mth.PI - (float) Math.acos(com.jaymoskitchen.KMth.clamp((upper * upper + lower * lower - d * d) / (2.0F * upper * lower), -1.0F, 1.0F));
+		float alpha = (float) Math.acos(com.jaymoskitchen.KMth.clamp((upper * upper + d * d - lower * lower) / (2.0F * upper * d), -1.0F, 1.0F));
 		out[0] = at - alpha;
 		out[1] = bend;
 	}
@@ -657,7 +657,7 @@ public final class WebParkourPose {
 				com.jaymoskitchen.pw.client.KneeBend.bend(h.leftLeg, VAULT_TUCK_KNEE * swing * e);
 			}
 			case 1 -> {
-				float trail = Mth.sin(Mth.PI * Mth.clamp(p * 1.4F - 0.4F, 0.0F, 1.0F));
+				float trail = Mth.sin(Mth.PI * com.jaymoskitchen.KMth.clamp(p * 1.4F - 0.4F, 0.0F, 1.0F));
 				com.jaymoskitchen.pw.client.KneeBend.bend(h.leftArm, -0.3F * e, ELBOW, false);
 				com.jaymoskitchen.pw.client.KneeBend.bend(h.rightLeg, 0.35F * swing * e);
 				com.jaymoskitchen.pw.client.KneeBend.bend(h.leftLeg, 1.2F * trail * e);

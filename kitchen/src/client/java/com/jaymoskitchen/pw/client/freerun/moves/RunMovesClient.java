@@ -27,7 +27,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -112,14 +111,14 @@ public final class RunMovesClient {
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(RunMovesClient::tick);
 		// the charge jump's bar takes the XP bar's place, as a horse's does
-		HudElementRegistry.replaceElement(VanillaHudElements.INFO_BAR, old -> (graphics, delta) -> {
+		HudElementRegistry.replaceElement(VanillaHudElements.INFO_BAR, old -> graphics -> {
 			if (!renderCharge(graphics)) {
-				old.extractRenderState(graphics, delta);
+				old.extractRenderState(graphics);
 			}
 		});
-		HudElementRegistry.replaceElement(VanillaHudElements.EXPERIENCE_LEVEL, old -> (graphics, delta) -> {
+		HudElementRegistry.replaceElement(VanillaHudElements.EXPERIENCE_LEVEL, old -> graphics -> {
 			if (!showing()) {
-				old.extractRenderState(graphics, delta);
+				old.extractRenderState(graphics);
 			}
 		});
 	}
@@ -228,7 +227,7 @@ public final class RunMovesClient {
 		}
 		Vec3 v = player.getDeltaMovement();
 		float yaw = player.getYRot() * Mth.DEG_TO_RAD;
-		double speed = Mth.clamp(v.horizontalDistance() * AirRoll.BOOST + AirRoll.ADD, AirRoll.MIN_SPEED, AirRoll.MAX_SPEED);
+		double speed = com.jaymoskitchen.KMth.clamp(v.horizontalDistance() * AirRoll.BOOST + AirRoll.ADD, AirRoll.MIN_SPEED, AirRoll.MAX_SPEED);
 		player.setDeltaMovement(-Mth.sin(yaw) * speed, v.y + AirRoll.LIFT, Mth.cos(yaw) * speed);
 		airRolled = true;
 		keepSprint = 10;
@@ -249,7 +248,7 @@ public final class RunMovesClient {
 		}
 		Vec3 v = player.getDeltaMovement();
 		float yaw = player.getYRot() * Mth.DEG_TO_RAD;
-		double speed = Mth.clamp(v.horizontalDistance() * Leap.BOOST, Leap.MIN_SPEED, Leap.MAX_SPEED);
+		double speed = com.jaymoskitchen.KMth.clamp(v.horizontalDistance() * Leap.BOOST, Leap.MIN_SPEED, Leap.MAX_SPEED);
 		player.setDeltaMovement(-Mth.sin(yaw) * speed, Math.min(v.y, Leap.UP_CAP), Mth.cos(yaw) * speed);
 		leapt = true;
 		longJumped = true;
@@ -272,7 +271,7 @@ public final class RunMovesClient {
 		}
 		Vec3 v = player.getDeltaMovement();
 		float yaw = player.getYRot() * Mth.DEG_TO_RAD;
-		double speed = Mth.clamp(v.horizontalDistance() * LongJump.BOOST, LongJump.MIN_SPEED, LongJump.MAX_SPEED);
+		double speed = com.jaymoskitchen.KMth.clamp(v.horizontalDistance() * LongJump.BOOST, LongJump.MIN_SPEED, LongJump.MAX_SPEED);
 		if (TraceurBoots.wears(player)) speed *= 1.0 + TraceurBoots.LONG_JUMP_BONUS;
 		player.setDeltaMovement(-Mth.sin(yaw) * speed, LongJump.UP, Mth.cos(yaw) * speed);
 		longJumped = true;
@@ -550,15 +549,15 @@ public final class RunMovesClient {
 	private static void drawJumpBar(GuiGraphicsExtractor graphics, float fill, float peak, boolean peaked) {
 		int left = (graphics.guiWidth() - 182) / 2;
 		int top = graphics.guiHeight() - 29;
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, JUMP_BAR, left, top, 182, 5);
+		graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, JUMP_BAR, left, top, 182, 5);
 		int filled = Math.round(182 * fill);
 		if (filled > 0) {
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, JUMP_BAR_FILL, 182, 5, 0, 0, left, top, filled, 5);
+			graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, JUMP_BAR_FILL, 182, 5, 0, 0, left, top, filled, 5);
 		}
 		if (peaked) {
 			// the peak: where the full leap is (the perk keeps it in one spot; without it, it moves every charge)
 			int from = left + Math.round(182 * peak), to = Math.min(left + 181, from + Math.round(182 * ChargeJump.PEAK_WIDTH));
-			int edge = Mth.clamp(left + filled, from, to);
+			int edge = com.jaymoskitchen.KMth.clamp(left + filled, from, to);
 			graphics.fill(from, top + 1, edge, top + 4, PEAK_FILLED);
 			graphics.fill(edge, top + 1, to, top + 4, PEAK_EMPTY);
 		}

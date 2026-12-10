@@ -63,11 +63,11 @@ public final class NpcClimbPose {
 		} else if (t < pull.before()) {
 			climb = new Climb(Part.HANG, (t - pull.jump() - pull.wall()) / Math.max(1, pull.hang()), t);
 		} else {
-			climb = new Climb(Part.PULL, Mth.clamp((t - pull.before()) / Math.max(1, pull.ticks()), 0.0F, 1.0F), t);
+			climb = new Climb(Part.PULL, com.jaymoskitchen.KMth.clamp((t - pull.before()) / Math.max(1, pull.ticks()), 0.0F, 1.0F), t);
 		}
 		float head = state.bodyRot + state.yRot;
 		state.bodyRot = pull.direction().toYRot();
-		state.yRot = Mth.clamp(Mth.wrapDegrees(head - state.bodyRot), -70.0F, 70.0F);
+		state.yRot = com.jaymoskitchen.KMth.clamp(Mth.wrapDegrees(head - state.bodyRot), -70.0F, 70.0F);
 		state.walkAnimationSpeed = 0.0F;
 		state.setData(KEY, climb);
 	}

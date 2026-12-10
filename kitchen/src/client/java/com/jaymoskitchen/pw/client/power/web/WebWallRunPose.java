@@ -135,7 +135,7 @@ public final class WebWallRunPose {
 		track.z = z;
 		float weight;
 		if (onWall) {
-			weight = smooth(Mth.clamp((time - track.started) / EASE_IN, 0.0F, 1.0F));
+			weight = smooth(com.jaymoskitchen.KMth.clamp((time - track.started) / EASE_IN, 0.0F, 1.0F));
 		} else {
 			// off the wall: ease out, unless a wall kick or another move has the body
 			float out = (time - track.ended) / EASE_OUT;
@@ -152,7 +152,7 @@ public final class WebWallRunPose {
 			return;
 		}
 		float bodyYaw = Mth.rotLerp(partialTicks, entity.yBodyRotO, entity.yBodyRot);
-		float turn = Mth.clamp(Mth.wrapDegrees(bodyYaw - track.runYaw), -90.0F, 90.0F);
+		float turn = com.jaymoskitchen.KMth.clamp(Mth.wrapDegrees(bodyYaw - track.runYaw), -90.0F, 90.0F);
 		state.setData(KEY, new Run(track.side, (float) (Mth.TWO_PI * track.run / STRIDE_LENGTH), weight, turn));
 	}
 
@@ -200,7 +200,7 @@ public final class WebWallRunPose {
 		// the shoulders twist against the hips
 		h.body.yRot = Mth.lerp(e, h.body.yRot, TWIST * s);
 		// head held level against the slant, looking ahead, still turning to the look (the body was turned to the run)
-		float look = Mth.clamp(h.head.yRot + run.turn() * Mth.DEG_TO_RAD, -HEAD_TURN_MAX, HEAD_TURN_MAX);
+		float look = com.jaymoskitchen.KMth.clamp(h.head.yRot + run.turn() * Mth.DEG_TO_RAD, -HEAD_TURN_MAX, HEAD_TURN_MAX);
 		h.head.yRot = Mth.lerp(e, h.head.yRot, look - TWIST * s);
 		h.head.zRot = Mth.lerp(e, h.head.zRot, -run.side() * LEAN * 0.6F * Mth.DEG_TO_RAD);
 		h.head.xRot = Mth.lerp(e, h.head.xRot, h.head.xRot - 0.1F);

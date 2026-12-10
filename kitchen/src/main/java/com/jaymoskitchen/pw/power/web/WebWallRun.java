@@ -28,7 +28,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -160,9 +159,9 @@ public final class WebWallRun {
 			return;
 		}
 		BlockState state = level.getBlockState(pos);
-		SoundType sound = state.getSoundType();
+		net.minecraft.world.level.block.sounds.BlockSoundSet sound = state.getSounds(level);
 		Vec3 at = player.position().add(face.getStepX() * 0.4, 0.4, face.getStepZ() * 0.4);
-		level.playSound(null, at.x, at.y, at.z, sound.getStepSound(), SoundSource.PLAYERS, sound.getVolume() * 0.35F, sound.getPitch());
+		level.playSound(null, at.x, at.y, at.z, com.jaymoskitchen.BlockSfx.get(sound.stepSound()), SoundSource.PLAYERS, sound.volume() * 0.35F, sound.pitch());
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), at.x, at.y, at.z, 4, 0.05, 0.2, 0.05, 0.05);
 	}
 

@@ -38,7 +38,13 @@ public final class BlockSfx {
 
 	public static SoundEvent hitOf(BlockState state, LevelReader level) { return get(state.getSounds(level).hitSound()); }
 
-	private static SoundEvent get(Optional<Holder<SoundEvent>> sound) {
+	/** Whether a block sounds like glass (its sound set is vanilla's glass one). */
+	public static boolean isGlass(BlockState state) {
+		return state.getSounds().filter(net.minecraft.world.level.block.sounds.BlockSoundSets.GLASS::equals).isPresent();
+	}
+
+	/** One sound out of a sound set, or silence if the set leaves it empty. */
+	public static SoundEvent get(Optional<Holder<SoundEvent>> sound) {
 		return sound.map(Holder::value).orElse(SILENT);
 	}
 }

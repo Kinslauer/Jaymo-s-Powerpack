@@ -70,12 +70,12 @@ public final class BarHangPose {
 		// square to the way they caught it, the head free to look about within reason
 		float head = state.bodyRot + state.yRot;
 		state.bodyRot = Direction.from2DDataValue(face).toYRot();
-		state.yRot = Mth.clamp(Mth.wrapDegrees(head - state.bodyRot), -70.0F, 70.0F);
+		state.yRot = com.jaymoskitchen.KMth.clamp(Mth.wrapDegrees(head - state.bodyRot), -70.0F, 70.0F);
 		state.walkAnimationSpeed = 0.0F;
 		// (ParCool track A) moving along the run: read from the body's own motion, so it shows for everyone
 		double dx = entity.getX() - entity.xo, dz = entity.getZ() - entity.zo;
-		float moving = Mth.clamp((float)(Math.sqrt(dx * dx + dz * dz) / Freerun.BAR_MOVE_SPEED), 0.0F, 1.0F);
-		state.setData(KEY, new Hang(time - started, Mth.clamp((time - started) / EASE_IN, 0.0F, 1.0F), moving < 0.15F ? 0.0F : moving));
+		float moving = com.jaymoskitchen.KMth.clamp((float)(Math.sqrt(dx * dx + dz * dz) / Freerun.BAR_MOVE_SPEED), 0.0F, 1.0F);
+		state.setData(KEY, new Hang(time - started, com.jaymoskitchen.KMth.clamp((time - started) / EASE_IN, 0.0F, 1.0F), moving < 0.15F ? 0.0F : moving));
 	}
 
 	/** After the body faces its way: the pendulum swing from the hands. */

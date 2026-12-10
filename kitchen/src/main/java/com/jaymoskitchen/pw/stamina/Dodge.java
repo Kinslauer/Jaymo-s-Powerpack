@@ -358,7 +358,7 @@ public final class Dodge {
 		dir = dir.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : dir.normalize();
 		player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, FLIP));
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.5F, 1.5F);
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.5F, 1.1F);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), com.jaymoskitchen.BlockSfx.step(SoundEvents.WOOL), SoundSource.PLAYERS, 0.5F, 1.1F);
 		for (Listener listener : LISTENERS) {
 			listener.dodged(player, dir);
 		}
@@ -423,7 +423,7 @@ public final class Dodge {
 		// (a landing roll with a spirit out is its pulled dash: upright)
 		player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, start.dash() || spiritCarries(player) ? DASH : ROLL));
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.PLAYERS, 0.7F, 1.4F);
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.6F, 0.8F);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), com.jaymoskitchen.BlockSfx.step(SoundEvents.WOOL), SoundSource.PLAYERS, 0.6F, 0.8F);
 		skid(level, player, dir);
 		for (Listener listener : LISTENERS) {
 			listener.dodged(player, dir);
@@ -478,7 +478,7 @@ public final class Dodge {
 			EVADES_UNTIL.put(player.getUUID(), now + drawn(ROLL));
 			return;
 		}
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.7F, 0.7F);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.jaymoskitchen.BlockSfx.step(SoundEvents.WOOL), SoundSource.PLAYERS, 0.7F, 0.7F);
 	}
 
 	/** A sprinting jump the spirit threw into a leap (spirit-stands b9): the roll's feathers, the dodge's wait. */
@@ -566,7 +566,7 @@ public final class Dodge {
 		if (backward && source.is(DamageTypes.ARROW) && source.getDirectEntity() instanceof AbstractArrow arrow && ready(player) && false) {
 			arrow.setDeltaMovement(arrow.getDeltaMovement().scale(-KNOCK_SPEED));
 			KNOCK_READY.put(player.getUUID(), level.getGameTime() + rest(player));
-			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.8F, 1.2F);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), com.jaymoskitchen.BlockSfx.hit(SoundEvents.CHAIN), SoundSource.PLAYERS, 0.8F, 1.2F);
 		}
 		level.sendParticles(ParticleTypes.SWEEP_ATTACK, player.getX(), player.getY() + 1.0, player.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.6F, 1.6F);

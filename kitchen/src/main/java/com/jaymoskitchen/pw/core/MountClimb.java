@@ -115,7 +115,7 @@ public final class MountClimb {
 
 		public static Kind of(int i) {
 			Kind[] all = values();
-			return all[Mth.clamp(i, 0, all.length - 1)];
+			return all[com.jaymoskitchen.KMth.clamp(i, 0, all.length - 1)];
 		}
 	}
 

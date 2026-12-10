@@ -105,7 +105,7 @@ public final class LedgePose {
 			}
 			climb = LedgeClient.localProgress(partialTicks);
 		} else {
-			climb = hold.climbing() ? Mth.clamp((player.level().getGameTime() - hold.start() + partialTicks) / hold.climbTicks(), 0.0F, 1.0F) : -1.0F;
+			climb = hold.climbing() ? com.jaymoskitchen.KMth.clamp((player.level().getGameTime() - hold.start() + partialTicks) / hold.climbTicks(), 0.0F, 1.0F) : -1.0F;
 		}
 		if (climb >= 1.0F) {
 			state.setData(KEY, null);
@@ -114,7 +114,7 @@ public final class LedgePose {
 		// square to the wall, the head free to look about within reason
 		float head = state.bodyRot + state.yRot;
 		state.bodyRot = hold.direction().toYRot();
-		state.yRot = Mth.clamp(Mth.wrapDegrees(head - state.bodyRot), -70.0F, 70.0F);
+		state.yRot = com.jaymoskitchen.KMth.clamp(Mth.wrapDegrees(head - state.bodyRot), -70.0F, 70.0F);
 		state.walkAnimationSpeed = 0.0F;
 		boolean prone = hold.prone() && climb >= 0.0F;
 		if (prone) {
@@ -126,7 +126,7 @@ public final class LedgePose {
 		// (ParCool track A) moving along the wall: the shimmy (read from the body's own motion, so it shows for everyone)
 		net.minecraft.core.Direction right = hold.direction().getClockWise();
 		double moved = (player.getX() - player.xo) * right.getStepX() + (player.getZ() - player.zo) * right.getStepZ();
-		float shuffle = climb < 0.0F ? Mth.clamp((float)(moved / Ledge.SHIMMY_SPEED), -1.0F, 1.0F) : 0.0F;
+		float shuffle = climb < 0.0F ? com.jaymoskitchen.KMth.clamp((float)(moved / Ledge.SHIMMY_SPEED), -1.0F, 1.0F) : 0.0F;
 		state.setData(KEY, new State(climb, player.tickCount + partialTicks, prone, Math.abs(shuffle) < 0.15F ? 0.0F : shuffle));
 	}
 
@@ -351,7 +351,7 @@ public final class LedgePose {
 	}
 
 	private static float smooth(float t) {
-		float c = Mth.clamp(t, 0.0F, 1.0F);
+		float c = com.jaymoskitchen.KMth.clamp(t, 0.0F, 1.0F);
 		return c * c * (3.0F - 2.0F * c);
 	}
 

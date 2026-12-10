@@ -33,7 +33,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -784,8 +783,8 @@ public final class Ledge {
 
 	/** The held block's own sound, as the hands take it or the knee goes on. */
 	private static void sound(ServerLevel level, ServerPlayer player, BlockPos pos, float volume, float pitch) {
-		SoundType sound = level.getBlockState(pos).getSoundType();
-		level.playSound(null, player.getX(), player.getY() + 1.6, player.getZ(), sound.getHitSound(), SoundSource.PLAYERS,
-			sound.getVolume() * volume, sound.getPitch() * pitch);
+		net.minecraft.world.level.block.sounds.BlockSoundSet sound = level.getBlockState(pos).getSounds(level);
+		level.playSound(null, player.getX(), player.getY() + 1.6, player.getZ(), com.jaymoskitchen.BlockSfx.get(sound.hitSound()), SoundSource.PLAYERS,
+			sound.volume() * volume, sound.pitch() * pitch);
 	}
 }

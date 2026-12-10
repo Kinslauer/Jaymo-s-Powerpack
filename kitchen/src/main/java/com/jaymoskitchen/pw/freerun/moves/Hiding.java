@@ -29,7 +29,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -160,8 +159,8 @@ public final class Hiding {
 	}
 
 	private static void rustle(ServerLevel level, BlockPos pos, BlockState state) {
-		SoundType sound = state.getSoundType();
-		level.playSound(null, pos, sound.getBreakSound(), SoundSource.BLOCKS, sound.getVolume() * 0.6F, sound.getPitch() * 0.9F);
+		net.minecraft.world.level.block.sounds.BlockSoundSet sound = state.getSounds(level);
+		level.playSound(null, pos, com.jaymoskitchen.BlockSfx.get(sound.breakSound()), SoundSource.BLOCKS, sound.volume() * 0.6F, sound.pitch() * 0.9F);
 	}
 
 	private static void tick(MinecraftServer server) {

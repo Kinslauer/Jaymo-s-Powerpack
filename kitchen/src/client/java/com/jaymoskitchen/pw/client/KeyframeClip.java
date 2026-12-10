@@ -101,7 +101,7 @@ public final class KeyframeClip {
 		if (keys == null || keys.isEmpty()) {
 			return 0.0F;
 		}
-		float time = Mth.clamp(share, 0.0F, 1.0F) * this.length;
+		float time = com.jaymoskitchen.KMth.clamp(share, 0.0F, 1.0F) * this.length;
 		if (time <= keys.get(0).time) {
 			return keys.get(0).value[axis];
 		}

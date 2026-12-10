@@ -195,7 +195,7 @@ public final class KneeBend {
 	 */
 	private record Knee(float angle, float joint, float xc, float zc, boolean sideways, float sin, float cos, float tilt) {
 		Knee(float angle, float joint, float xc, float zc, boolean sideways) {
-			this(angle, joint, xc, zc, sideways, Mth.sin(angle), Mth.cos(angle), (float) Math.tan(Mth.clamp(angle * 0.5F, -MAX_HALF, MAX_HALF)));
+			this(angle, joint, xc, zc, sideways, Mth.sin(angle), Mth.cos(angle), (float) Math.tan(com.jaymoskitchen.KMth.clamp(angle * 0.5F, -MAX_HALF, MAX_HALF)));
 		}
 
 		/** A corner where it's drawn (in the part's pixels). */

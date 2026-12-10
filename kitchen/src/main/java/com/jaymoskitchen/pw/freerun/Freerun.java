@@ -49,7 +49,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
@@ -426,7 +425,7 @@ public final class Freerun {
 				player.getY() + up, player.getZ() + face.getStepZ() * (player.getBbWidth() * 0.5 + reach));
 			BlockState state = level.getBlockState(pos);
 			if (state.getCollisionShape(level, pos).isEmpty() || state.is(NO_CLIMB) || state.is(BlockTags.ICE) || state.is(BlockTags.LEAVES)
-				|| state.getSoundType() == SoundType.GLASS) {
+				|| com.jaymoskitchen.BlockSfx.isGlass(state)) {
 				return false;
 			}
 		}
@@ -472,7 +471,7 @@ public final class Freerun {
 			if (state.getCollisionShape(level, pos).isEmpty()) {
 				continue;
 			}
-			if (state.is(NO_CLIMB) || state.is(BlockTags.ICE) || state.is(BlockTags.LEAVES) || state.getSoundType() == SoundType.GLASS) {
+			if (state.is(NO_CLIMB) || state.is(BlockTags.ICE) || state.is(BlockTags.LEAVES) || com.jaymoskitchen.BlockSfx.isGlass(state)) {
 				return false;
 			}
 			any = true;
@@ -712,9 +711,9 @@ public final class Freerun {
 			case BAR -> {
 				player.setAttached(HANG, Direction.fromYRot(player.getYRot()).get2DDataValue());
 				player.resetFallDistance();
-				SoundType sound = level.getBlockState(pos).getSoundType();
-				level.playSound(null, player.getX(), player.getY() + 1.9, player.getZ(), sound.getHitSound(), SoundSource.PLAYERS, sound.getVolume() * 0.8F,
-					sound.getPitch() * 0.8F);
+				net.minecraft.world.level.block.sounds.BlockSoundSet sound = level.getBlockState(pos).getSounds(level);
+				level.playSound(null, player.getX(), player.getY() + 1.9, player.getZ(), com.jaymoskitchen.BlockSfx.get(sound.hitSound()), SoundSource.PLAYERS, sound.volume() * 0.8F,
+					sound.pitch() * 0.8F);
 			}
 			default -> {
 			}
@@ -763,13 +762,13 @@ public final class Freerun {
 
 	/** The ticks {@code player}'s grip lasts on a wall (Climber's rank, 0 for anyone), before they start to slip. */
 	public static int grip(Player player) {
-		int ticks = GRIP_TICKS[Mth.clamp(perk(player, Perk.CLIMBER), 0, GRIP_TICKS.length - 1)];
+		int ticks = GRIP_TICKS[com.jaymoskitchen.KMth.clamp(perk(player, Perk.CLIMBER), 0, GRIP_TICKS.length - 1)];
 		return ticks == UNLIMITED_GRIP ? ticks : Math.round(ticks * com.jaymoskitchen.pw.core.ArmourEase.plateEase(player, com.jaymoskitchen.pw.core.ArmourEase.PLATE_CLIMB));
 	}
 
 	/** {@code player}'s climbing speed up a wall (blocks/tick), by Climber's rank (0 for anyone), and their Agility. */
 	public static double climbSpeed(Player player) {
-		return CLIMB_SPEED[Mth.clamp(perk(player, Perk.CLIMBER), 0, CLIMB_SPEED.length - 1)] * com.jaymoskitchen.pw.core.Agility.factor(player)
+		return CLIMB_SPEED[com.jaymoskitchen.KMth.clamp(perk(player, Perk.CLIMBER), 0, CLIMB_SPEED.length - 1)] * com.jaymoskitchen.pw.core.Agility.factor(player)
 			* com.jaymoskitchen.pw.core.ArmourEase.plateEase(player, com.jaymoskitchen.pw.core.ArmourEase.PLATE_CLIMB);
 	}
 
@@ -818,15 +817,15 @@ public final class Freerun {
 				case UP_RUN -> 24 + UP_SLIDE_TICKS + SERVER_SLACK_TICKS;
 				case POLE -> POLE_MAX_TICKS + SERVER_SLACK_TICKS;
 				case CLING -> grip(player) + SLIP_TICKS + SERVER_SLACK_TICKS;
-				case WALL_RUN -> RUN_TICKS[Mth.clamp(perk(player, Perk.WALL_RUNNER), 1, RUN_TICKS.length) - 1] + SERVER_SLACK_TICKS;
+				case WALL_RUN -> RUN_TICKS[com.jaymoskitchen.KMth.clamp(perk(player, Perk.WALL_RUNNER), 1, RUN_TICKS.length) - 1] + SERVER_SLACK_TICKS;
 				default -> BAR_MAX_TICKS + SERVER_SLACK_TICKS;
 			};
 			// (review) the climbs are the client's, but the server holds them to their own speeds and heights
 			double rise = player.getY() - doing.lastY;
 			boolean overrun = switch (doing.kind) {
-				case UP_RUN -> player.getY() > doing.startY + UP_HEIGHT[Mth.clamp(perk(player, Perk.WALL_RUNNER), 0, UP_HEIGHT.length - 1)] + 0.5
+				case UP_RUN -> player.getY() > doing.startY + UP_HEIGHT[com.jaymoskitchen.KMth.clamp(perk(player, Perk.WALL_RUNNER), 0, UP_HEIGHT.length - 1)] + 0.5
 					|| -rise > UP_SLIDE * 2.0 + 0.1;
-				case POLE -> rise > POLE_CLIMB[Mth.clamp(perk(player, Perk.CLIMBER), 0, POLE_CLIMB.length - 1)] * 2.0 + 0.1 || -rise > POLE_SLIDE * 2.0 + 0.1;
+				case POLE -> rise > POLE_CLIMB[com.jaymoskitchen.KMth.clamp(perk(player, Perk.CLIMBER), 0, POLE_CLIMB.length - 1)] * 2.0 + 0.1 || -rise > POLE_SLIDE * 2.0 + 0.1;
 				case CLING -> rise > climbSpeed(player) * 2.0 + 0.1;
 				default -> false;
 			};
@@ -941,8 +940,8 @@ public final class Freerun {
 			level.sendParticles(ParticleTypes.SPLASH, player.getX(), player.getY() + 0.1, player.getZ(), 20, 0.4, 0.05, 0.4, 0.1);
 		} else if (!state.isAir()) {
 			level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), player.getX(), player.getY() + 0.1, player.getZ(), 16, 0.35, 0.1, 0.35, 0.1);
-			SoundType sound = state.getSoundType();
-			level.playSound(null, player.getX(), player.getY(), player.getZ(), sound.getBreakSound(), SoundSource.PLAYERS, sound.getVolume(), sound.getPitch() * 0.8F);
+			net.minecraft.world.level.block.sounds.BlockSoundSet sound = state.getSounds(level);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), com.jaymoskitchen.BlockSfx.get(sound.breakSound()), SoundSource.PLAYERS, sound.volume(), sound.pitch() * 0.8F);
 		}
 		if (big) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.freerun.leap_of_faith").withStyle(ChatFormatting.GRAY));

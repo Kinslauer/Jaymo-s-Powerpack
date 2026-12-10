@@ -251,7 +251,7 @@ public final class EvadePose {
 		}
 		// a blow thrown out of it takes the body back at once: a hard cut, not a fade
 		float body = Float.isNaN(track.cut) ? 1.0F : 0.0F;
-		float limbs = body * smooth(Mth.clamp(Math.min(straightIn ? 1.0F : t / LIMBS_IN, (length - t) / LIMBS_OUT), 0.0F, 1.0F));
+		float limbs = body * smooth(com.jaymoskitchen.KMth.clamp(Math.min(straightIn ? 1.0F : t / LIMBS_IN, (length - t) / LIMBS_OUT), 0.0F, 1.0F));
 		System.arraycopy(frame, 0, track.shown, 0, EvadeKeys.SLOTS);
 		track.turn = turn;
 		track.at = time;
@@ -273,13 +273,13 @@ public final class EvadePose {
 			float degrees = turn * body * Mth.RAD_TO_DEG;
 			state.bodyRot += degrees;
 			// the eyes stay on what they were on, as far as a neck turns; in a roll they go with it
-			state.yRot = roll ? state.yRot * (1.0F - limbs) : Mth.clamp(Mth.wrapDegrees(state.yRot - degrees), -75.0F, 75.0F);
+			state.yRot = roll ? state.yRot * (1.0F - limbs) : com.jaymoskitchen.KMth.clamp(Mth.wrapDegrees(state.yRot - degrees), -75.0F, 75.0F);
 		}
 		state.setData(KEY, new Evade(now.kind(), t, t / length, now.x(), now.z(), frame, body, limbs, false));
 	}
 
 	private static float smooth(float k) {
-		k = Mth.clamp(k, 0.0F, 1.0F);
+		k = com.jaymoskitchen.KMth.clamp(k, 0.0F, 1.0F);
 		return k * k * (3.0F - 2.0F * k);
 	}
 
@@ -299,7 +299,7 @@ public final class EvadePose {
 	}
 
 	private static float flipTuck(float share) {
-		return Mth.clamp(Math.min(share / FLIP_IN, (1.0F - share) / FLIP_OUT), 0.0F, 1.0F);
+		return com.jaymoskitchen.KMth.clamp(Math.min(share / FLIP_IN, (1.0F - share) / FLIP_OUT), 0.0F, 1.0F);
 	}
 
 	// ---- the whole body ----------------------------------------------------------------------------------------------
@@ -381,7 +381,7 @@ public final class EvadePose {
 	}
 
 	private static void leg(ModelPart leg, float thigh, float side, float limbs) {
-		set(leg, thigh, side * EvadeKeys.SPLAY * Mth.clamp(-thigh, 0.0F, 1.0F), limbs);
+		set(leg, thigh, side * EvadeKeys.SPLAY * com.jaymoskitchen.KMth.clamp(-thigh, 0.0F, 1.0F), limbs);
 		// (on the hips, whatever a walk or a crouch did with them)
 		leg.y = Mth.lerp(limbs, leg.y, 12.0F);
 		leg.z = Mth.lerp(limbs, leg.z, 0.0F);
@@ -452,7 +452,7 @@ public final class EvadePose {
 			poseStack.rotate(new Quaternionf().rotateZ(VIEW_TILT * right / length * e));
 			return;
 		}
-		float over = Mth.clamp(t / (now.kind() == Dodge.FLIP ? Dodge.FLIP_TICKS : Dodge.ROLL_TICKS), 0.0F, 1.0F);
+		float over = com.jaymoskitchen.KMth.clamp(t / (now.kind() == Dodge.FLIP ? Dodge.FLIP_TICKS : Dodge.ROLL_TICKS), 0.0F, 1.0F);
 		if (now.kind() == Dodge.ROLL) {
 			poseStack.translate(0.0F, VIEW_DIP_ROLL * Mth.sin(Mth.PI * over), 0.0F);
 		}

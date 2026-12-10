@@ -9,7 +9,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
@@ -34,7 +33,7 @@ public final class FreerunWalls {
 
 	/** Whether a block is one nobody climbs or runs up (ice, glass, leaves and {@link Freerun#NO_CLIMB}). */
 	public static boolean slippery(BlockState state) {
-		return state.is(Freerun.NO_CLIMB) || state.is(BlockTags.ICE) || state.is(BlockTags.LEAVES) || state.getSoundType() == SoundType.GLASS;
+		return state.is(Freerun.NO_CLIMB) || state.is(BlockTags.ICE) || state.is(BlockTags.LEAVES) || com.jaymoskitchen.BlockSfx.isGlass(state);
 	}
 
 	/** A wall you can run up: there on side {@code face} within {@code reach}, tall enough, and nothing slippery in it. */

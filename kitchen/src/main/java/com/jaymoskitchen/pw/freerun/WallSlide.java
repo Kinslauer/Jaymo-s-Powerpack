@@ -29,7 +29,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -217,8 +216,8 @@ public final class WallSlide {
 	/** The wall's own scrape under the hands. */
 	private static void scrape(ServerPlayer player, Direction face, float volume) {
 		ServerLevel level = player.level();
-		SoundType sound = level.getBlockState(wallBlock(player, face, SERVER_REACH * 0.5, 1.2)).getSoundType();
-		level.playSound(null, player.getX(), player.getY() + 1.4, player.getZ(), sound.getStepSound(), SoundSource.PLAYERS,
-			sound.getVolume() * volume, sound.getPitch() * 0.8F);
+		net.minecraft.world.level.block.sounds.BlockSoundSet sound = level.getBlockState(wallBlock(player, face, SERVER_REACH * 0.5, 1.2)).getSounds(level);
+		level.playSound(null, player.getX(), player.getY() + 1.4, player.getZ(), com.jaymoskitchen.BlockSfx.get(sound.stepSound()), SoundSource.PLAYERS,
+			sound.volume() * volume, sound.pitch() * 0.8F);
 	}
 }

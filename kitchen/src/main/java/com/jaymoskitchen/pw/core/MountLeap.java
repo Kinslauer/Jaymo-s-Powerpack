@@ -156,7 +156,7 @@ public final class MountLeap {
 		way = way.lengthSqr() > 1.0E-4 ? way.normalize() : leap.way;
 		if (Dodge.dodgeBy(player, way)) {
 			player.setAttached(Dodge.ROLLING, new Dodge.Rolling(player.level().getGameTime(), (float)way.x, (float)way.z, Dodge.ROLL));
-			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.6F, 0.8F);
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), com.jaymoskitchen.BlockSfx.step(SoundEvents.WOOL), SoundSource.PLAYERS, 0.6F, 0.8F);
 		}
 	}
 }

@@ -91,7 +91,7 @@ public final class MountClimbPose {
 		}
 
 		float share(float partialTicks) {
-			return Mth.clamp((this.age + partialTicks) / this.ticks, 0.0F, 1.0F);
+			return com.jaymoskitchen.KMth.clamp((this.age + partialTicks) / this.ticks, 0.0F, 1.0F);
 		}
 
 		/** Where the path starts this frame: {@link #from}, carried along by the mount if this climb follows it. */
@@ -300,7 +300,7 @@ public final class MountClimbPose {
 		}
 		Easing e = EASING.get(mountId);
 		if (e != null) {
-			float t = 1.0F - Mth.clamp((e.age + partialTicks) / MOUNT_EASE, 0.0F, 1.0F);
+			float t = 1.0F - com.jaymoskitchen.KMth.clamp((e.age + partialTicks) / MOUNT_EASE, 0.0F, 1.0F);
 			// the share runs on to the end as it eases, so a pose drawn from it (the elephant's trunk) lets go instead of holding, then snapping
 			return new float[] {e.style, e.side, e.from * t, Mth.lerp(1.0F - t, e.share, 1.0F)};
 		}
@@ -408,7 +408,7 @@ public final class MountClimbPose {
 				}
 			}
 			// a vault rises over the rump and settles; a stirrup climb lifts a little past the seat and sits down
-			float over = Mth.sin(Mth.PI * Mth.clamp((s - 0.2F) / 0.6F, 0.0F, 1.0F)) * hump;
+			float over = Mth.sin(Mth.PI * com.jaymoskitchen.KMth.clamp((s - 0.2F) / 0.6F, 0.0F, 1.0F)) * hump;
 			Vec3 path = new Vec3(d.x * across, d.y * up + over, d.z * across);
 			// (a vault runs on through it, so its path is from where the body really is, not from where it began)
 			return c.kind == Kind.ON_VAULT ? path : path.subtract(at.subtract(from));
@@ -426,7 +426,7 @@ public final class MountClimbPose {
 		Vec3 d = from.subtract(at);
 		float across = 1.0F - smooth(0.2F, 0.85F, s);
 		// down from the saddle like a drop: slow off the seat, quick to the ground
-		float t = Mth.clamp((s - 0.25F) / 0.55F, 0.0F, 1.0F);
+		float t = com.jaymoskitchen.KMth.clamp((s - 0.25F) / 0.55F, 0.0F, 1.0F);
 		float down = 1.0F - t * t;
 		return new Vec3(d.x * across, d.y * down, d.z * across);
 	}
@@ -495,7 +495,7 @@ public final class MountClimbPose {
 	}
 
 	private static float smooth(float from, float to, float s) {
-		float t = Mth.clamp((s - from) / (to - from), 0.0F, 1.0F);
+		float t = com.jaymoskitchen.KMth.clamp((s - from) / (to - from), 0.0F, 1.0F);
 		return t * t * (3.0F - 2.0F * t);
 	}
 

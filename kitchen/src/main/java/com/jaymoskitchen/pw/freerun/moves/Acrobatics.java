@@ -202,7 +202,7 @@ public final class Acrobatics {
 		WebPower.pose(player, WebPose.STAND_BACKFLIP, 1);
 		ServerLevel level = player.level();
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.4F, 1.4F);
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.6F, 0.9F);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), com.jaymoskitchen.BlockSfx.step(SoundEvents.WOOL), SoundSource.PLAYERS, 0.6F, 0.9F);
 		player.addTag(Freerun.XP_TAG);
 	}
 }

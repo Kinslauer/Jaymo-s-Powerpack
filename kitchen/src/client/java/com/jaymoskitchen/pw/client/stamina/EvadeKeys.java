@@ -65,7 +65,7 @@ public final class EvadeKeys {
 		}
 		float[] a = keys[i], b = keys[i + 1];
 		float span = b[T] - a[T];
-		float u = Mth.clamp((t - a[T]) / span, 0.0F, 1.0F);
+		float u = com.jaymoskitchen.KMth.clamp((t - a[T]) / span, 0.0F, 1.0F);
 		float u2 = u * u, u3 = u2 * u;
 		for (int s = SPIN; s < SLOTS; s++) {
 			float ma = i == 0 ? 0.0F : slope(keys, i, s) * span;
@@ -89,7 +89,7 @@ public final class EvadeKeys {
 			low = Math.max(low, box(spin, lean, arm, out, 2.0F, -2.0F, 2.0F, -2.0F, ELBOW, 0.0F, elbow, 2.0F));
 			low = Math.max(low, box(spin, lean, arm, out, 2.0F, -2.0F, 2.0F, ELBOW, 10.0F, ELBOW, elbow, 2.0F));
 			float thigh = f[THIGH_R + side] * limbs, knee = f[KNEE_R + side] * limbs;
-			float splay = SPLAY * Mth.clamp(-thigh, 0.0F, 1.0F);
+			float splay = SPLAY * com.jaymoskitchen.KMth.clamp(-thigh, 0.0F, 1.0F);
 			low = Math.max(low, box(spin, 0.0F, thigh, splay, 12.0F, -2.0F, 2.0F, 0.0F, 6.0F, 0.0F, knee, 2.0F));
 			low = Math.max(low, box(spin, 0.0F, thigh, splay, 12.0F, -2.0F, 2.0F, 6.0F, 12.0F, 6.0F, knee, 2.0F));
 		}

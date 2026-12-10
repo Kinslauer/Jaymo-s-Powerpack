@@ -52,7 +52,7 @@ public final class BalancePose {
 		}
 		float time = entity.level().getGameTime() + partialTicks;
 		float started = STARTED.computeIfAbsent(entity.getId(), id -> time);
-		float in = Mth.clamp((time - started) / EASE_IN, 0.0F, 1.0F);
+		float in = com.jaymoskitchen.KMth.clamp((time - started) / EASE_IN, 0.0F, 1.0F);
 		state.setData(KEY, new Balance(time, in * in * (3.0F - 2.0F * in)));
 	}
 
