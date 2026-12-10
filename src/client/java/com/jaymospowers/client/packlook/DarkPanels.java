@@ -23,8 +23,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 /**
- * Andy's UI checklist, the other mods' screens he picked: Cooking for Blockheads and Pantry, Shippy Ships' holds, the
- * rune altar, the spell binding table, the elephant's packs, the creeper minion tracker, Better Advancements' window and
+ * Andy's UI checklist, the other mods' screens he picked: Cooking for Blockheads and Pantry, the rune
+ * altar, the spell binding table, the elephant's packs, the creeper minion tracker, Better Advancements' window and
  * Simple Voice Chat's panels are drawn in vanilla's light inventory grey, next to our dark screens.
  *
  * <p>Nothing of theirs is copied or shipped. When one of the textures in {@link #TEXTURES} is read from its own mod, the
@@ -51,7 +51,6 @@ public final class DarkPanels {
 		id("cookingforblockheads", "gui"), id("cookingforblockheads", "oven"), id("cookingforblockheads", "spice_rack"),
 		id("cookingforblockheads", "container/chicken_sink"), id("cookingforblockheads", "container/cookie_jar"),
 		id("pantryforblockheads", "container/artisan_press"),
-		id("shippy-ships", "6x21"), id("shippy-ships", "9x11"),
 		id("runes", "crafting_altar"),
 		id("mutantmonsters", "creeper_minion_tracker"),
 		id("naturalist", "container/elephant"),
@@ -71,10 +70,6 @@ public final class DarkPanels {
 		"net.blay09.mods.cookingforblockheads.client.gui.screen.ChickenSinkScreen",
 		"net.blay09.mods.cookingforblockheads.client.gui.screen.CookieJarScreen",
 		"net.blay09.mods.pantryforblockheads.client.screen.ArtisanPressScreen",
-		"com.caesiusleo.shippyships.client.Ship4XLContainerScreen",
-		"com.caesiusleo.shippyships.client.ShipContainerScreen",
-		"com.caesiusleo.shippyships.client.ShipDoubleLargeContainerScreen",
-		"com.caesiusleo.shippyships.client.ShipLargeContainerScreen",
 		"net.runes.client.RuneCraftingScreen",
 		"fuzs.mutantmonsters.common.client.gui.screens.CreeperMinionTrackerScreen",
 		"com.crispytwig.naturalist.client.gui.screens.inventory.ElephantInventoryScreen",

@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  * <li><b>Currents</b>: running water (waterfalls, springs, any flowing block) carries what floats in it
  * downstream, {@link #CURRENT} on top of the game's own push, half again in rain and twice in a storm: swimmers, boats
- * (Shippy Ships' and our ships too, anything standing on the flow), items and mobs. Each side moves what it owns: the
+ * (our helm ships too, anything standing on the flow), items and mobs. Each side moves what it owns: the
  * server mobs, items and empty boats, a player's own client the player and the boat they steer ({@code CurrentsClient}).
  * In the still sea near a coast the tide runs along the shore instead ({@link TideStream}).</li>
  * <li><b>Splashes</b>: something big ({@link #SPLASH_WIDTH} wide or more: a giant, a great whale breaching, a ship) coming

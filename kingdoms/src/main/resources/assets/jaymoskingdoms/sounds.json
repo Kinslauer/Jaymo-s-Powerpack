@@ -7528,5 +7528,45 @@
 			}
 		],
 		"subtitle": "subtitles.jaymoskingdoms.snow.step"
+	},
+	"ship.creak": {
+		"subtitle": "subtitles.jaymoskingdoms.ship.creak",
+		"sounds": [
+			"jaymoskingdoms:ship/creak_1",
+			"jaymoskingdoms:ship/creak_2",
+			"jaymoskingdoms:ship/creak_3",
+			"jaymoskingdoms:ship/creak_4",
+			"jaymoskingdoms:ship/creak_5",
+			"jaymoskingdoms:ship/creak_6",
+			"jaymoskingdoms:ship/creak_7",
+			"jaymoskingdoms:ship/creak_8",
+			"jaymoskingdoms:ship/creak_9",
+			"jaymoskingdoms:ship/creak_10"
+		]
+	},
+	"ship.sail": {
+		"subtitle": "subtitles.jaymoskingdoms.ship.sail",
+		"sounds": [
+			"jaymoskingdoms:ship/sail_1",
+			"jaymoskingdoms:ship/sail_2",
+			"jaymoskingdoms:ship/sail_3",
+			"jaymoskingdoms:ship/sail_4"
+		]
+	},
+	"ship.sail_set": {
+		"subtitle": "subtitles.jaymoskingdoms.ship.sail_set",
+		"sounds": [
+			"jaymoskingdoms:ship/sail_set"
+		]
+	},
+	"ship.storm": {
+		"subtitle": "subtitles.jaymoskingdoms.ship.storm",
+		"sounds": [
+			"jaymoskingdoms:ship/storm_1",
+			"jaymoskingdoms:ship/storm_2",
+			"jaymoskingdoms:ship/storm_3",
+			"jaymoskingdoms:ship/storm_4",
+			"jaymoskingdoms:ship/storm_5"
+		]
 	}
 }

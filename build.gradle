@@ -314,12 +314,11 @@ def packMods = [
 	// Mod Menu (MIT, TerraformersMC; shipped unchanged): the Mods button on the title and pause screens, with each mod's
 	// settings, Touch'n Motion's and EMF Compat's among them. Client-only; it bundles Text Placeholder API.
 	[dep: "maven.modrinth:modmenu:kyy7dbrZ", cf: [308702, 8958984]],
-	// Sailing. Shippy Ships and Old Cannons (by Caesius_Leo; custom licence: "Include this mod in public or private
-	// Minecraft modpacks, provided proper credit is given"; downloaded by id, never copied or taken apart): sailboat,
-	// cog, caravel and galleon you craft and sail (crew, storms, sinking, wrecks you can loot), and cannons that mount on
-	// them for naval battles. Both need Ingenium API (MIT, same author). Client and server.
+	// Old Cannons (by Caesius_Leo; custom licence: "Include this mod in public or private Minecraft modpacks, provided
+	// proper credit is given"; downloaded by id, never copied or taken apart): old-school cannons. Needs Ingenium API
+	// (MIT, same author). Client and server. The same author's Shippy Ships left on 2026-12-10 (Andy: its ships use
+	// oversized blocks and our helm ships, Kingdoms sailing/, do the job better); Old Cannons never needed it.
 	[dep: "maven.modrinth:ingeniumapi:VYmEo1o8", cf: [1609990, 8956937]],
-	[dep: "maven.modrinth:shippy-ships:q3Hz6ClL", cf: [1551850, 9106490]],
 	[dep: "maven.modrinth:oldcannons:Lpxyj63b", cf: [1610113, 8974890]],
 	// QOL (0.15.3), all shipped unchanged. Auto HUD (LGPL-3.0, Crendgrim): hides the hotbar, hearts, hunger and the rest
 	// while nothing on them changes, and brings each back when it does. Client-only.
