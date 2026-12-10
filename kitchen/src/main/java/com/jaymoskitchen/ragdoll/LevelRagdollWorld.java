@@ -34,10 +34,35 @@ public final class LevelRagdollWorld implements RagdollWorld {
 	/** Never counted as moving into the body: the body's own entity (a corpse, or a living player ragdolling). */
 	private final Entity self;
 	private final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+	/**
+	 * The chunk last read and its packed position ({@link #NO_CHUNK} for none), so a body's blocks are read from chunks
+	 * already loaded and never through the level, whose reads load (and on the server, make) a missing chunk and queue the
+	 * chunk tickets' updates on every miss of its small cache. Forgotten at the start of each look, so a chunk that
+	 * unloaded since is never read.
+	 */
+	private net.minecraft.world.level.chunk.@org.jspecify.annotations.Nullable LevelChunk chunk;
+	private long chunkKey = NO_CHUNK;
+	private static final long NO_CHUNK = Long.MIN_VALUE;
 
 	public LevelRagdollWorld(Level level, Entity self) {
 		this.level = level;
 		this.self = self;
+	}
+
+	/** The loaded chunk holding the column at {@code x}, {@code z}, or null if it isn't loaded; never loads one. */
+	private net.minecraft.world.level.chunk.@org.jspecify.annotations.Nullable LevelChunk chunkAt(int x, int z) {
+		long key = net.minecraft.world.level.ChunkPos.pack(x >> 4, z >> 4);
+		if (key != chunkKey) {
+			chunkKey = key;
+			chunk = level.getChunkSource().getChunkNow(x >> 4, z >> 4);
+		}
+		return chunk;
+	}
+
+	/** The block at {@link #cursor}, from a loaded chunk; {@code unloaded} where its chunk isn't loaded. */
+	private BlockState blockAt(BlockState unloaded) {
+		net.minecraft.world.level.chunk.LevelChunk at = chunkAt(cursor.getX(), cursor.getZ());
+		return at == null ? unloaded : at.getBlockState(cursor);
 	}
 
 	@Override
@@ -58,11 +83,13 @@ public final class LevelRagdollWorld implements RagdollWorld {
 		}
 		y0 = Math.max(y0, level.getMinY());
 		y1 = Math.min(y1, level.getMaxY());
+		chunkKey = NO_CHUNK;
 		for (int bx = x0; bx <= x1; bx++) {
 			for (int bz = z0; bz <= z1; bz++) {
 				for (int by = y0; by <= y1; by++) {
 					cursor.set(bx, by, bz);
-					BlockState state = level.getBlockState(cursor);
+					// (land not loaded is a wall: a body never falls into it)
+					BlockState state = blockAt(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
 					if (state.isAir()) {
 						continue;
 					}
@@ -308,7 +335,9 @@ public final class LevelRagdollWorld implements RagdollWorld {
 
 	@Override
 	public int medium(double x, double y, double z) {
-		BlockState state = level.getBlockState(cursor.set(Math.floor(x), Math.floor(y), Math.floor(z)));
+		cursor.set(Math.floor(x), Math.floor(y), Math.floor(z));
+		chunkKey = NO_CHUNK;
+		BlockState state = blockAt(net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
 		if (state.is(net.minecraft.world.level.block.Blocks.COBWEB)) {
 			return WEB;
 		}
@@ -326,7 +355,8 @@ public final class LevelRagdollWorld implements RagdollWorld {
 	@Override
 	public boolean current(double x, double y, double z, double[] out) {
 		cursor.set(Math.floor(x), Math.floor(y), Math.floor(z));
-		BlockState state = level.getBlockState(cursor);
+		chunkKey = NO_CHUNK;
+		BlockState state = blockAt(net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
 		if (state.is(net.minecraft.world.level.block.Blocks.BUBBLE_COLUMN)) {
 			out[0] = out[2] = 0.0;
 			out[1] = state.getValue(net.minecraft.world.level.block.BubbleColumnBlock.DRAG_DOWN) ? MAGMA_PULL : SOUL_SAND_LIFT;
@@ -356,10 +386,16 @@ public final class LevelRagdollWorld implements RagdollWorld {
 		if ((long) (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1) > MAX_BLOCKS) {
 			return;
 		}
+		chunkKey = NO_CHUNK;
 		for (int bx = x0; bx <= x1; bx++) {
-			for (int by = y0; by <= y1; by++) {
-				for (int bz = z0; bz <= z1; bz++) {
-					if (!(level.getBlockEntity(cursor.set(bx, by, bz))
+			for (int bz = z0; bz <= z1; bz++) {
+				net.minecraft.world.level.chunk.LevelChunk at = chunkAt(bx, bz);
+				if (at == null || at.getBlockEntities().isEmpty()) {
+					continue;
+				}
+				for (int by = y0; by <= y1; by++) {
+					// (read from the chunk's own map: no block entity is made, and no chunk is loaded)
+					if (!(at.getBlockEntities().get(cursor.set(bx, by, bz))
 						instanceof net.minecraft.world.level.block.piston.PistonMovingBlockEntity moving)) {
 						continue;
 					}
@@ -381,7 +417,9 @@ public final class LevelRagdollWorld implements RagdollWorld {
 	@Override
 	public int fluid(double x, double y, double z) {
 		cursor.set(x, y, z);
-		FluidState fluid = level.getFluidState(cursor);
+		chunkKey = NO_CHUNK;
+		net.minecraft.world.level.chunk.LevelChunk at = chunkAt(cursor.getX(), cursor.getZ());
+		FluidState fluid = at == null ? net.minecraft.world.level.material.Fluids.EMPTY.defaultFluidState() : at.getFluidState(cursor);
 		if (fluid.isEmpty()) {
 			return AIR;
 		}
