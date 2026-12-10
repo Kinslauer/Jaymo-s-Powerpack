@@ -1,0 +1,21 @@
+{
+  "conditions": [
+    {
+      "profession": "homesteads:forager",
+      "satisfaction_boost": 25
+    }
+  ],
+  "responses": {
+    "good": "gift.jaymoskingdoms.forager",
+    "better": "gift.jaymoskingdoms.forager",
+    "best": "gift.jaymoskingdoms.forager"
+  },
+  "items": {
+    "jaymoskitchen:wooden_basket": 1,
+    "minecraft:wheat_seeds": 1,
+    "minecraft:beetroot_seeds": 1,
+    "minecraft:melon_seeds": 1,
+    "minecraft:pumpkin_seeds": 1,
+    "minecraft:torchflower_seeds": 1
+  }
+}

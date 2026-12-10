@@ -1,0 +1,17 @@
+{
+  "conditions": [
+    {
+      "profession": "homesteads:bee_keeper",
+      "satisfaction_boost": 25
+    }
+  ],
+  "responses": {
+    "good": "gift.jaymoskingdoms.beekeeper",
+    "better": "gift.jaymoskingdoms.beekeeper",
+    "best": "gift.jaymoskingdoms.beekeeper"
+  },
+  "items": {
+    "minecraft:glass_bottle": 1,
+    "minecraft:shears": 1
+  }
+}

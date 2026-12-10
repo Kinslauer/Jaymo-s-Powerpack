@@ -1,0 +1,17 @@
+{
+  "conditions": [
+    {
+      "profession": "homesteads:home_steader",
+      "satisfaction_boost": 25
+    }
+  ],
+  "responses": {
+    "good": "gift.jaymoskingdoms.trapper",
+    "better": "gift.jaymoskingdoms.trapper",
+    "best": "gift.jaymoskingdoms.trapper"
+  },
+  "items": {
+    "minecraft:shears": 1,
+    "minecraft:string": 1
+  }
+}

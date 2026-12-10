@@ -794,6 +794,11 @@ final class WorkScenes {
 
 	/** The tool of each trade (null for one with no scene here: a nitwit, an unemployed villager, a settlement's own workers). */
 	static @Nullable Item tool(Holder<VillagerProfession> trade) {
+		// ((Andy's pick w3) Homesteads' five: an axe, a skinning knife, a honey bottle, a gold pan, a basket)
+		HomesteadTrades homestead = HomesteadTrades.of(trade);
+		if (homestead != null) {
+			return homestead.tool();
+		}
 		VillagerProfession p = trade.value();
 		if (p == Professions.COOK) {
 			return item("jaymoskitchen:iron_knife", Items.WOODEN_SHOVEL);
@@ -832,6 +837,12 @@ final class WorkScenes {
 			return Items.LEATHER;
 		}
 		return null;
+	}
+
+	/** (w3) The bubble over one of Homesteads' trades at work: their tool ({@link HomesteadTrades#toolOfBubble}); 0 for anyone else. */
+	static byte bubble(Villager v) {
+		HomesteadTrades t = working(v) ? HomesteadTrades.of(v) : null;
+		return t == null ? 0 : (byte)(HomesteadTrades.WORK_BUBBLES + t.ordinal());
 	}
 
 	/** One of {@code item}, marked as the work's (see {@link #MARK}). */

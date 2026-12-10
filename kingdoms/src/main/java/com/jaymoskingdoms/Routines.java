@@ -208,8 +208,9 @@ final class Routines {
 			return;
 		}
 		long t = Royals.timeOfDay(level);
-		for (Faction f : Factions.all(server)) {
-			if (f.fallen() || !f.type().isRealm() || !level.isPositionEntityTicking(f.seat())) {
+		// (a farmstead's household too, its own little town: Steadings)
+		for (Faction f : Steadings.withAll(server)) {
+			if (f.fallen() || !Steadings.lived(f) || !level.isPositionEntityTicking(f.seat())) {
 				continue;
 			}
 			Landmarks marks = LANDMARKS.get(f.id());
@@ -217,7 +218,7 @@ final class Routines {
 				marks = landmarks(level, f.seat(), now);
 				LANDMARKS.put(f.id(), marks);
 			}
-			List<Villager> folk = level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(WATCHED), Villager::isAlive);
+			List<Villager> folk = Steadings.folk(level, f, WATCHED);
 			for (Villager v : folk) {
 				Doing d = DOING.get(v.getUUID());
 				if (!free(v, t)) {
@@ -543,6 +544,10 @@ final class Routines {
 			return;
 		}
 		Kind kind = planned != null ? planned : kinds.get(random.nextInt(kinds.size()));
+		if (Steadings.is(f)) {
+			// (a farmstead has no market, shop or temple: that time goes on the household's own work)
+			kind = steadingKind(kind, marks, random);
+		}
 		Doing d = switch (kind) {
 			case WATER -> {
 				// ((e1) their own water fetched home, poured into the cauldron or the barrel outside: WaterChores; with no
@@ -615,7 +620,7 @@ final class Routines {
 			}
 			case WATCH -> {
 				List<net.minecraft.server.level.ServerPlayer> strangers = level.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class,
-					new AABB(v.blockPosition()).inflate(CALL_RANGE), p -> !p.isSpectator() && !p.isInvisible() && Reputation.get(p, f.id()) < STRANGER_REP);
+					new AABB(v.blockPosition()).inflate(CALL_RANGE), p -> !p.isSpectator() && !p.isInvisible() && stranger(f, v, p));
 				yield strangers.isEmpty() ? null : following(kind, strangers.get(random.nextInt(strangers.size())), now, LINGER_MIN);
 			}
 			case DANCE -> {
@@ -699,6 +704,24 @@ final class Routines {
 			// (a step that can't be had today, no friend about, no temple near: struck off, on to the next)
 			DayPlans.finished(v, planned, t);
 		}
+	}
+
+	/**
+	 * (Andy's pick w2) What a farmstead household does instead of the town's parts of a day ({@link Steadings}): the
+	 * garden, the beasts or the house for the market and the shops, reading for the temple, home for a fire they haven't got.
+	 */
+	private static Kind steadingKind(Kind kind, Landmarks marks, RandomSource random) {
+		return switch (kind) {
+			case MARKET, SHOP -> new Kind[] {Kind.GARDEN, Kind.ANIMALS, Kind.CHORES, Kind.FIREWOOD}[random.nextInt(4)];
+			case PRAY -> Kind.READ;
+			case FIRE, DANCE -> marks.fires().isEmpty() ? Kind.HOME : kind;
+			default -> kind;
+		};
+	}
+
+	/** (WATCH) {@code p} is a stranger to {@code v}'s town; on a farmstead, to {@code v} (no warmth with them yet: MCA's hearts). */
+	private static boolean stranger(Faction f, Villager v, net.minecraft.server.level.ServerPlayer p) {
+		return Steadings.is(f) ? McaCompat.heartsOf(v, p) <= 0 : Reputation.get(p, f.id()) < STRANGER_REP;
 	}
 
 	/** A water errand: fetching it, a drink, skipping stones. */
@@ -860,7 +883,12 @@ final class Routines {
 			}
 			// ((e3, e5, e6) what the errand leaves behind: ErrandWork)
 			switch (d.kind) {
-				case MARKET -> d.carried = ErrandWork.buy(level, f, v, random);
+				case MARKET -> {
+					// (a farmstead has no stalls: nothing bought, nobody's coin lost: Steadings)
+					if (!Steadings.is(f)) {
+						d.carried = ErrandWork.buy(level, f, v, random);
+					}
+				}
 				case ANIMALS -> {
 					if (d.other != null) {
 						ErrandWork.animals(level, f, v, d.other);

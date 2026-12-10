@@ -1,0 +1,16 @@
+{
+  "conditions": [
+    {
+      "profession": "homesteads:prospector",
+      "satisfaction_boost": 25
+    }
+  ],
+  "responses": {
+    "good": "gift.jaymoskingdoms.prospector",
+    "better": "gift.jaymoskingdoms.prospector",
+    "best": "gift.jaymoskingdoms.prospector"
+  },
+  "items": {
+    "#minecraft:pickaxes": 1
+  }
+}

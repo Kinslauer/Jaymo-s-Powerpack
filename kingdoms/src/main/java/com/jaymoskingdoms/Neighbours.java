@@ -266,8 +266,8 @@ final class Neighbours {
 		}
 		RESTING.values().removeIf(until -> until < now);
 		RandomSource random = level.getRandom();
-		for (Faction f : Factions.all(server)) {
-			if (f.fallen() || !f.type().isRealm() || !level.isPositionEntityTicking(f.seat()) || random.nextFloat() >= MEET_CHANCE) {
+		for (Faction f : Steadings.withAll(server)) {
+			if (f.fallen() || !Steadings.lived(f) || !level.isPositionEntityTicking(f.seat()) || random.nextFloat() >= MEET_CHANCE) {
 				continue;
 			}
 			int under = 0;
@@ -280,7 +280,8 @@ final class Neighbours {
 				// (each meeting is in the map twice, once for each of the two)
 				continue;
 			}
-			List<Villager> folk = level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(WATCHED), v -> v.isAlive() && free(v, t));
+			List<Villager> folk = new java.util.ArrayList<>(Steadings.folk(level, f, WATCHED));
+			folk.removeIf(v -> !free(v, t));
 			if (folk.size() < 2) {
 				continue;
 			}

@@ -232,8 +232,8 @@ final class SitDownTalks {
 		}
 		RESTING.values().removeIf(until -> until < now);
 		meets(level, t, now);
-		for (Faction f : Factions.all(server)) {
-			if (f.fallen() || !f.type().isRealm() || !level.isPositionEntityTicking(f.seat())) {
+		for (Faction f : Steadings.withAll(server)) {
+			if (f.fallen() || !Steadings.lived(f) || !level.isPositionEntityTicking(f.seat())) {
 				continue;
 			}
 			begin(level, f, t, now);
@@ -270,7 +270,8 @@ final class SitDownTalks {
 		if (mine >= (tavern != null ? TAVERN_MOST + 1 : MOST) || random.nextFloat() > START_CHANCE * (tavern != null ? 2.0F : 1.0F)) {
 			return;
 		}
-		List<Villager> folk = level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(FOLK), v -> fit(v, t, now));
+		List<Villager> folk = new ArrayList<>(Steadings.folk(level, f, FOLK));
+		folk.removeIf(v -> !fit(v, t, now));
 		if (folk.size() < 2) {
 			return;
 		}
