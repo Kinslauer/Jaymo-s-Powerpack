@@ -24148,3 +24148,9 @@ From Andy's clip ("buggy intro editor, and hanging color picker"):
 ## 0.19.9 (2026-12-10): Less lag from guards and errands that can't reach where they're sent (#3093)
 
 A hall or gate guard whose post can't be reached, and anyone else sent again and again to a spot there's no way to, no longer searches for a path there every second. The first failure waits a second as before, and each failure there in a row waits twice as long, up to ten seconds. These searches were a large part of the server's time in a stall after a teleport.
+
+## 0.19.10 (2026-12-10): Kingdoms settings on the Settings page, horse and dog wheel taps repeat (#3096)
+
+- Powers' new Settings page lists Kingdoms' own settings (`KingdomsSettings`): the night vision filter, the story narrator and story music, the microphone (Windows only), and the shared bed's close shot and hearts. Their buttons and commands still work.
+- A tap of ] after picking on the horse or dog wheel repeats that pick (`WheelRepeatShare`).
+- Built; checked by compiling. Not played.
