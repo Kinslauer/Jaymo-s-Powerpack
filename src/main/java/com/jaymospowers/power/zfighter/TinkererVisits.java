@@ -330,15 +330,15 @@ public final class TinkererVisits {
 				}
 			}
 		}
-		for (Iterator<Mob> it = ON_ROAD.iterator(); it.hasNext();) {
-			Mob npc = it.next();
+		// a copy: step() can discard him (the unload event then takes him off ON_ROAD) or bring another one on
+		for (Mob npc : List.copyOf(ON_ROAD)) {
 			if (!npc.isAlive() || !(npc.level() instanceof ServerLevel level)) {
-				it.remove();
+				ON_ROAD.remove(npc);
 				continue;
 			}
 			step(level, npc, now);
 			if (npc.isRemoved()) {
-				it.remove();
+				ON_ROAD.remove(npc);
 			}
 		}
 	}
