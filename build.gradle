@@ -461,8 +461,8 @@ def packMods = [
 	// (Powers' HearthsteadPreset); Kingdoms places, settles and works them (HearthVillages). 1.29.0, client and server.
 	[dep: "curse.maven:hearthstead-biome-villages-1751072:9917945", cf: [1751072, 9917945]],
 	// Homesteads (all rights reserved; linked, never edited): lone farmsteads and hamlets out in the wilds, the
-	// countryside between our villages and towns. 3.0.0. Server-side worldgen.
-	[dep: "maven.modrinth:homesteads:xYCdL31w", cf: [1336255, 9234266]],
+	// countryside between our villages and towns. 3.0.1. Its five trades get their work from Kingdoms (Steadings, SteadingWork).
+	[dep: "maven.modrinth:homesteads:aFhoa5XF", cf: [1336255, 10157052]],
 	// Seven-mods picks (0.20.85, Andy 2026-11-05, picklist "Seven mods"; all shipped unchanged, never edited):
 	// Better Advancements ("Don't Be a Jerk" licence, way2muchnoise): a bigger, zoomable advancements screen that holds
 	// modded trees. Client-only. 0.6.0.81. Fancy Toasts (MIT, Bivrik): nicer advancement and recipe toasts made to go

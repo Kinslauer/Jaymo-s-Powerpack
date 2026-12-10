@@ -1,0 +1,16 @@
+{
+  "conditions": [
+    {
+      "profession": "homesteads:lumber_jack",
+      "satisfaction_boost": 25
+    }
+  ],
+  "responses": {
+    "good": "gift.jaymoskingdoms.lumberjack",
+    "better": "gift.jaymoskingdoms.lumberjack",
+    "best": "gift.jaymoskingdoms.lumberjack"
+  },
+  "items": {
+    "#minecraft:axes": 1
+  }
+}

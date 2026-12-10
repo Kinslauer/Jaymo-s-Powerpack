@@ -1125,6 +1125,15 @@ public final class Hails {
 			Speech.sayTo(level, mob, player, where, Speech.WHITE);
 			return;
 		}
+		// ((Andy's picks w3, g1) at their trade's bench, or on the way to market and back: their own words for it)
+		Component trade = SteadingTrips.line(level, mob);
+		if (trade == null && mob instanceof Villager worker && WorkScenes.working(worker) && HomesteadTrades.of(worker) != null) {
+			trade = Component.translatable("hail.jaymoskingdoms.doing.work." + HomesteadTrades.of(worker).id() + "." + random.nextInt(LINES));
+		}
+		if (trade != null) {
+			Speech.sayTo(level, mob, player, trade, Speech.WHITE);
+			return;
+		}
 		byte icon = ThoughtBubbles.current(player, mob);
 		// ((r11) what's next in their day, unless something's pressing on them: DayPlans)
 		Component plan = icon == ThoughtBubbles.HUNGRY || icon == ThoughtBubbles.FRIGHTENED ? null : DayPlans.line(level, mob);

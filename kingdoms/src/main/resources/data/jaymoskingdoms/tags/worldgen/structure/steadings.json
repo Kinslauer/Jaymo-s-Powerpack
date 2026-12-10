@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "#jaymoskingdoms:homesteads_by_towns",
+      "required": false
+    },
+    {
+      "id": "homesteads:prospector_badlands_camp",
+      "required": false
+    },
+    {
+      "id": "homesteads:prospector_cave_camp",
+      "required": false
+    },
+    {
+      "id": "mvs:barn",
+      "required": false
+    }
+  ]
+}

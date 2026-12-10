@@ -126,7 +126,15 @@ final class OwnWants {
 				new Want(Items.COCOA_BEANS, 8, 3, 10))),
 			// (a sexton: candles for the graves, a sponge for the blood, and good iron for the golems)
 			Map.entry(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.SEXTON).orElseThrow(), List.of(new Want(Items.CANDLE, 6, 3, 10),
-				new Want(Items.SPONGE, 1, 6, 4), new Want(Items.IRON_INGOT, 4, 5, 8))));
+				new Want(Items.SPONGE, 1, 6, 4), new Want(Items.IRON_INGOT, 4, 5, 8))),
+			// ((Andy's pick w4) Homesteads' five: a better axe, shears for the hides, glass bottles, a sturdy pick, a basket or seeds;
+			// the same things given as a gift please them most, data/mca/gifts/homestead_*.json)
+			Map.entry(HomesteadTrades.LUMBERJACK.key(), List.of(new Want(Items.IRON_AXE, 1, 6, 2), new Want(Items.STONE_AXE, 1, 2, 4))),
+			Map.entry(HomesteadTrades.TRAPPER.key(), List.of(new Want(Items.SHEARS, 1, 4, 3), new Want(Items.STRING, 12, 2, 12))),
+			Map.entry(HomesteadTrades.BEEKEEPER.key(), List.of(new Want(Items.GLASS_BOTTLE, 8, 3, 10), new Want(Items.SHEARS, 1, 4, 3))),
+			Map.entry(HomesteadTrades.PROSPECTOR.key(), List.of(new Want(Items.IRON_PICKAXE, 1, 7, 2), new Want(Items.STONE_PICKAXE, 1, 2, 4))),
+			Map.entry(HomesteadTrades.FORAGER.key(), withKitchen(List.of(new Want(Items.WHEAT_SEEDS, 16, 2, 12), new Want(Items.BEETROOT_SEEDS, 16, 2, 12)),
+				"wooden_basket", 1, 3, 4)));
 		byNature = Map.ofEntries(
 			Map.entry("greedy", List.of(new Want(Items.GOLD_NUGGET, 18, 3, 10), new Want(Items.RAW_GOLD, 2, 5, 8), new Want(Items.DIAMOND, 1, 14, 2))),
 			Map.entry("gloomy", List.of(new Want(Items.CANDLE, 4, 3, 10), new Want(Items.WITHER_ROSE, 1, 10, 2), new Want(Items.MUSIC_DISC_11, 1, 14, 1))),

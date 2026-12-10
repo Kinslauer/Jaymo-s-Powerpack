@@ -119,11 +119,11 @@ final class Needs {
 		}
 		long t = Royals.timeOfDay(level);
 		java.util.Set<UUID> seen = new java.util.HashSet<>();
-		for (Faction f : Factions.all(server)) {
-			if (f.fallen() || !f.type().isRealm() || !level.isPositionEntityTicking(f.seat())) {
+		for (Faction f : Steadings.withAll(server)) {
+			if (f.fallen() || !Steadings.lived(f) || !level.isPositionEntityTicking(f.seat())) {
 				continue;
 			}
-			for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(WATCHED), Villager::isAlive)) {
+			for (Villager v : Steadings.folk(level, f, WATCHED)) {
 				if (!seen.add(v.getUUID())) {
 					continue;
 				}

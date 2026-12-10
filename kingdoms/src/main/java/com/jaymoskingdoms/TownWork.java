@@ -132,6 +132,23 @@ final class TownWork {
 	}
 
 	/** A trade another mod adds, that we know nothing of: the town's common work. */
+	/** (Homesteads' trades) The Wood Work Log: logs cut to planks, planks to sticks. */
+	private static final Make[] LUMBERJACK = {Make.of(Items.OAK_LOG, 1, Items.OAK_PLANKS, 4, 2), Make.of(Items.SPRUCE_LOG, 1, Items.SPRUCE_PLANKS, 4, 2),
+		Make.of(Items.BIRCH_LOG, 1, Items.BIRCH_PLANKS, 4, 2), Make.of(Items.DARK_OAK_LOG, 1, Items.DARK_OAK_PLANKS, 4, 2),
+		Make.of(Items.JUNGLE_LOG, 1, Items.JUNGLE_PLANKS, 4, 2), Make.of(Items.ACACIA_LOG, 1, Items.ACACIA_PLANKS, 4, 2),
+		new Make(Items.OAK_PLANKS, 2, null, 0, Items.STICK, 4, 32, 1)};
+	/** The Tanning Rack: rotten flesh and rabbit hides tanned to leather. */
+	private static final Make[] TRAPPER = {Make.of(Items.ROTTEN_FLESH, 4, Items.LEATHER, 1, 2), Make.of(Items.RABBIT_HIDE, 4, Items.LEATHER, 1, 2)};
+	/** The Honey Bottling Station: honey bottled, comb and string made candles. */
+	private static final Make[] BEEKEEPER = {new Make(Items.HONEY_BLOCK, 1, Items.GLASS_BOTTLE, 4, Items.HONEY_BOTTLE, 4, 0, 1),
+		new Make(Items.HONEYCOMB, 1, Items.STRING, 1, Items.CANDLE, 1, 16, 2)};
+	/** The Prospector's Bench: gravel sifted for flint (and the smith's smelting, below). */
+	private static final Make[] PROSPECTOR = {new Make(Items.GRAVEL, 4, null, 0, Items.FLINT, 1, 0, 2)};
+	/** The Forager Bench: flowers ground to dyes, bones to meal for the beds. */
+	private static final Make[] FORAGER = {Make.of(Items.DANDELION, 1, Items.DYE.pick(net.minecraft.world.item.DyeColor.YELLOW), 1, 4), Make.of(Items.POPPY, 1, Items.DYE.pick(net.minecraft.world.item.DyeColor.RED), 1, 4),
+		Make.of(Items.CORNFLOWER, 1, Items.DYE.pick(net.minecraft.world.item.DyeColor.BLUE), 1, 4), Make.of(Items.LILY_OF_THE_VALLEY, 1, Items.DYE.pick(net.minecraft.world.item.DyeColor.WHITE), 1, 4),
+		Make.of(Items.BLUE_ORCHID, 1, Items.DYE.pick(net.minecraft.world.item.DyeColor.LIGHT_BLUE), 1, 4), Make.of(Items.ALLIUM, 1, Items.DYE.pick(net.minecraft.world.item.DyeColor.MAGENTA), 1, 4),
+		Make.of(Items.OXEYE_DAISY, 1, Items.DYE.pick(net.minecraft.world.item.DyeColor.LIGHT_GRAY), 1, 4), Make.of(Items.BONE, 1, Items.BONE_MEAL, 3, 2)};
 	private static final Make[] ANY = {new Make(Items.GRAVEL, 4, null, 0, Items.FLINT, 1, 0, 1), Make.of(Items.BONE, 1, Items.BONE_MEAL, 3, 2),
 		new Make(Items.SAND, 8, Items.COAL, 1, Items.GLASS, 8, 16, 1)};
 
@@ -393,9 +410,20 @@ final class TownWork {
 		if (trade.is(VillagerProfession.LIBRARIAN) || trade.is(VillagerProfession.CARTOGRAPHER)) {
 			return makeOrdered(level, f, stores, PAPER);
 		}
+		// ((Andy's pick w2) Homesteads' five at their benches: wood cut, hides tanned, honey bottled, gravel sifted, dyes made)
+		HomesteadTrades homestead = HomesteadTrades.of(trade);
+		if (homestead != null) {
+			return switch (homestead) {
+				case LUMBERJACK -> makeOrdered(level, f, stores, LUMBERJACK);
+				case TRAPPER -> makeOrdered(level, f, stores, TRAPPER);
+				case BEEKEEPER -> makeOrdered(level, f, stores, BEEKEEPER);
+				case PROSPECTOR -> makeOrdered(level, f, stores, PROSPECTOR) || makeOrdered(level, f, stores, SMITH);
+				case FORAGER -> makeOrdered(level, f, stores, FORAGER);
+			};
+		}
 		return makeOrdered(level, f, stores, trade.is(VillagerProfession.BUTCHER) ? BUTCHER : trade.is(VillagerProfession.MASON) ? MASON
 			: trade.is(VillagerProfession.FLETCHER) ? FLETCHER : trade.is(VillagerProfession.LEATHERWORKER) ? LEATHER
-			: trade.is(VillagerProfession.CLERIC) ? CLERIC : name.equals("prospector") ? SMITH : ANY);
+			: trade.is(VillagerProfession.CLERIC) ? CLERIC : ANY);
 	}
 
 	/** Prioritizes recipes whose output is short of a standing stock order ({@link StockOrders}), then falls back to normal order. */

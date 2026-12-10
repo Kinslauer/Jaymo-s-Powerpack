@@ -46,7 +46,8 @@ public final class ThoughtBubbles {
 
 	/** The item an errand bubble ({@link #ERRANDS} and up) shows, or null if {@code icon} isn't one. */
 	public static net.minecraft.world.item.@org.jspecify.annotations.Nullable Item errandItem(byte icon) {
-		return ErrandWork.iconItem(icon);
+		net.minecraft.world.item.Item tool = HomesteadTrades.toolOfBubble(icon);
+		return tool != null ? tool : ErrandWork.iconItem(icon);
 	}
 
 	static final int SCAN_EVERY = 10;
@@ -208,6 +209,11 @@ public final class ThoughtBubbles {
 		byte errand = ErrandWork.bubble(v);
 		if (errand > 0) {
 			return errand;
+		}
+		// ((Andy's pick w3) a farmstead trade at its bench: its tool: WorkScenes)
+		byte work = WorkScenes.bubble(v);
+		if (work > 0) {
+			return work;
 		}
 		if (lateEvening) {
 			return SLEEPY;
