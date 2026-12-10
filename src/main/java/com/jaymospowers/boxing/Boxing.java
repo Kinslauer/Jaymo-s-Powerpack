@@ -118,7 +118,51 @@ public final class Boxing {
 	static final int IMMUNITY_GATE = 10;
 
 	/** The punches of the strings. The lead hand is the left, but the Bastion stands southpaw: its lead is the right. */
-	public enum Punch { JAB, CROSS, LEAD_HOOK, REAR_HOOK, UPPERCUT, PULL_COUNTER, STRAIGHT }
+	public enum Punch {
+		JAB, CROSS, LEAD_HOOK, REAR_HOOK, UPPERCUT, PULL_COUNTER, STRAIGHT,
+		// (Andy, 2026-12-10, "More animations?": four more for each style's string, picked on the menu's Fists pages)
+		/** The lead hook dug in under the ribs. */
+		LEAD_BODY_HOOK,
+		/** Half hook, half uppercut: the lead fist scooped in under the elbow, to the liver. */
+		SHOVEL_HOOK,
+		/** An uppercut off the lead hand. */
+		LEAD_UPPERCUT,
+		/** Two jabs in one: a flick to find the range, then the real one. */
+		DOUBLE_JAB,
+		/** The jab with the knees bent, to the chest. */
+		BODY_JAB,
+		/** The rear straight thrown as the lead foot steps in, the whole body behind it. */
+		STEP_STRAIGHT,
+		/** The rear hand looped over the top of the foe's guard. */
+		OVERHAND,
+		/** A lead hook thrown as the boxer pivots off the line, so the foe comes on into nothing. */
+		CHECK_HOOK,
+		/** The cross bent down to the body. */
+		BODY_CROSS;
+
+		/** Whether the lead hand throws it (else the rear). */
+		public boolean lead() {
+			return switch (this) {
+				case JAB, LEAD_HOOK, LEAD_BODY_HOOK, SHOVEL_HOOK, LEAD_UPPERCUT, DOUBLE_JAB, BODY_JAB, CHECK_HOOK -> true;
+				default -> false;
+			};
+		}
+
+		/** Whether it goes to the body (aimed low; it costs the one hit extra wind: {@link #bodyShot}). */
+		public boolean body() {
+			return this == LEAD_BODY_HOOK || this == SHOVEL_HOOK || this == BODY_JAB || this == BODY_CROSS;
+		}
+
+		/** Whether it is a hook (swept in from the side). */
+		public boolean hook() {
+			return this == LEAD_HOOK || this == REAR_HOOK || this == LEAD_BODY_HOOK || this == CHECK_HOOK;
+		}
+
+		/** Whether it rises from below (an uppercut, or the shovel hook's scoop). */
+		public boolean rising() {
+			return this == UPPERCUT || this == LEAD_UPPERCUT || this == SHOVEL_HOOK;
+		}
+	}
 
 	/** The three styles. Their order is saved: add new ones at the end. */
 	public enum Style {
@@ -151,9 +195,13 @@ public final class Boxing {
 		 */
 		public java.util.List<Punch> pool() {
 			return switch (this) {
-				case ARROW_SLIT -> java.util.List.of(Punch.JAB, Punch.LEAD_HOOK, Punch.CROSS, Punch.UPPERCUT);
-				case LONG_GUARD -> java.util.List.of(Punch.JAB, Punch.CROSS, Punch.STRAIGHT);
-				case BASTION -> java.util.List.of(Punch.JAB, Punch.CROSS);
+				// (Andy, 2026-12-10: four more each)
+				case ARROW_SLIT -> java.util.List.of(Punch.JAB, Punch.LEAD_HOOK, Punch.CROSS, Punch.UPPERCUT,
+					Punch.REAR_HOOK, Punch.LEAD_BODY_HOOK, Punch.SHOVEL_HOOK, Punch.LEAD_UPPERCUT);
+				case LONG_GUARD -> java.util.List.of(Punch.JAB, Punch.CROSS, Punch.STRAIGHT,
+					Punch.DOUBLE_JAB, Punch.BODY_JAB, Punch.STEP_STRAIGHT, Punch.OVERHAND);
+				case BASTION -> java.util.List.of(Punch.JAB, Punch.CROSS,
+					Punch.REAR_HOOK, Punch.CHECK_HOOK, Punch.LEAD_UPPERCUT, Punch.BODY_CROSS);
 			};
 		}
 
@@ -190,8 +238,10 @@ public final class Boxing {
 	 */
 	public static final AttachmentType<Integer> LOOK = AttachmentRegistry.create(JaymosPowers.id("boxing_look"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	/** Where {@link #LOOK} keeps the punch (five bits, above the spent bits) and the count (eight bits, above that). */
+	static final int LOOK_PUNCH_SHIFT = 2, LOOK_COUNT_SHIFT = 7;
 	/** Where {@link #LOOK} keeps the windup (ticks, five bits), above the punch count. */
-	static final int LOOK_WINDUP_SHIFT = 14;
+	static final int LOOK_WINDUP_SHIFT = 15;
 	public static final int FRESH = 0, TIRING = 1, GASSED = 2;
 
 	private static final Identifier SPEED = JaymosPowers.id("boxing_speed");
@@ -313,6 +363,27 @@ public final class Boxing {
 		return level(player, style) >= MAX_LEVEL;
 	}
 
+	/**
+	 * The punches {@code player} may set {@code style}'s string to: the style's own ({@link Style#pool}), and once it is
+	 * mastered, every punch of every style they know (Andy, 2026-12-10). Both sides (levels are told to their owner).
+	 */
+	public static java.util.List<Punch> pickable(Player player, Style style) {
+		if (!mastered(player, style)) {
+			return style.pool();
+		}
+		java.util.List<Punch> all = new java.util.ArrayList<>(style.pool());
+		for (Style other : Style.values()) {
+			if (other != style && level(player, other) > 0) {
+				for (Punch punch : other.pool()) {
+					if (!all.contains(punch)) {
+						all.add(punch);
+					}
+				}
+			}
+		}
+		return all;
+	}
+
 	/** Whether {@code player} may learn {@code style} now: not known yet, and every style they do know is mastered. */
 	public static boolean canLearn(Player player, Style style) {
 		if (level(player, style) > 0) {
@@ -409,7 +480,7 @@ public final class Boxing {
 	/** The last punch {@code player} was seen to throw, or null (both sides). */
 	public static @Nullable Punch shownPunch(Player player) {
 		Integer look = player.getAttached(LOOK);
-		int index = look == null ? 0 : look >> 2 & 0xF;
+		int index = look == null ? 0 : look >> LOOK_PUNCH_SHIFT & 0x1F;
 		return index >= 1 && index <= Punch.values().length ? Punch.values()[index - 1] : null;
 	}
 
@@ -541,7 +612,7 @@ public final class Boxing {
 		state.last = punch;
 		// everyone is told which punch it is (and how spent the boxer is), for the poses
 		int windup = windupAt(level(boxer, style));
-		boxer.setAttached(LOOK, (gassed ? GASSED : tiring(boxer) ? TIRING : FRESH) | punch.ordinal() + 1 << 2 | (state.shown++ & 0xFF) << 6
+		boxer.setAttached(LOOK, (gassed ? GASSED : tiring(boxer) ? TIRING : FRESH) | punch.ordinal() + 1 << LOOK_PUNCH_SHIFT | (state.shown++ & 0xFF) << LOOK_COUNT_SHIFT
 			| windup << LOOK_WINDUP_SHIFT);
 		state.lastPunch = now;
 		boolean heavy = strong != null && strong.heavy();
@@ -563,7 +634,7 @@ public final class Boxing {
 		Punch punch = state.last;
 		boolean heavy = state.strong != null && state.strong.heavy();
 		state.strong = null;
-		float pitch = punch == Punch.JAB ? 1.3F : punch == Punch.CROSS ? 0.9F : heavy ? 0.7F : 1.05F;
+		float pitch = soundPitch(punch, heavy);
 		boxer.level().playSound(null, boxer.getX(), boxer.getEyeY(), boxer.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.25F, pitch + 0.4F);
 	}
 
@@ -576,7 +647,7 @@ public final class Boxing {
 		boolean gassed = state.windGassed;
 		boolean heavy = strong != null && strong.heavy();
 		state.strong = null;
-		float pitch = punch == Punch.JAB ? 1.3F : punch == Punch.CROSS ? 0.9F : heavy ? 0.7F : 1.05F;
+		float pitch = soundPitch(punch, heavy);
 		double reach = RANGE + (strong == null ? 0.0 : strong.reach());
 		if (!target.isAlive() || target.getBoundingBox().distanceToSqr(boxer.getEyePosition()) > reach * reach
 			|| BoxingEvades.outOfReach(boxer, target, now)) {
@@ -615,10 +686,47 @@ public final class Boxing {
 		BoxingTraining.landed(boxer, target, now);
 		if (!blocked) {
 			PressurePoints.landed(boxer, target);
+			bodyShot(target, punch);
 		}
 		ItemStack gear = com.jaymospowers.baubles.HandPlace.main(boxer);
 		if (BoxingGear.isGear(gear)) {
 			gear.hurtAndBreak(1, boxer, InteractionHand.MAIN_HAND);
+		}
+	}
+
+	/** A punch's sound pitch: the jabs high and quick, the straights lower, a body shot a dull thud, a heavy one lowest. */
+	static float soundPitch(@Nullable Punch punch, boolean heavy) {
+		if (heavy) {
+			return 0.7F;
+		}
+		if (punch == null) {
+			return 1.05F;
+		}
+		return punch.body() ? 0.8F : switch (punch) {
+			case JAB, DOUBLE_JAB -> 1.3F;
+			case CROSS, STEP_STRAIGHT, OVERHAND -> 0.9F;
+			default -> 1.05F;
+		};
+	}
+
+	/** What a body shot that gets through takes off a player's stamina (half-feathers), on top of the blow. */
+	static final float BODY_WIND = 2.0F;
+	/** ... and off a fighting NPC's wind (Kingdoms' NpcStamina, out of its 20). */
+	static final float BODY_WIND_NPC = 3.0F;
+
+	/**
+	 * A body shot ({@link Punch#body}) that got through costs {@code target} extra wind (Andy, 2026-12-10: "Body shots aim
+	 * low and cost the foe extra wind"): a player's stamina drains, a Kingdoms fighter's wind is spent.
+	 */
+	static void bodyShot(LivingEntity target, @Nullable Punch punch) {
+		if (punch == null || !punch.body()) {
+			return;
+		}
+		if (target instanceof ServerPlayer player) {
+			Feathers.drain(player, BODY_WIND);
+		} else if (target instanceof net.minecraft.world.entity.Mob mob) {
+			com.jaymospowers.compat.KingdomsCompat.call("NpcStamina", "spend", new Class<?>[] {net.minecraft.world.entity.Mob.class, float.class}, null,
+				mob, BODY_WIND_NPC);
 		}
 	}
 
@@ -652,7 +760,7 @@ public final class Boxing {
 			state.step++;
 		}
 		state.last = punch;
-		boxer.setAttached(LOOK, (gassed ? GASSED : tiring(boxer) ? TIRING : FRESH) | punch.ordinal() + 1 << 2 | (state.shown++ & 0xFF) << 6
+		boxer.setAttached(LOOK, (gassed ? GASSED : tiring(boxer) ? TIRING : FRESH) | punch.ordinal() + 1 << LOOK_PUNCH_SHIFT | (state.shown++ & 0xFF) << LOOK_COUNT_SHIFT
 			| Mth.clamp(windup, 1, 31) << LOOK_WINDUP_SHIFT);
 		state.lastPunch = now;
 		if (strong != null && strong.heavy()) {
@@ -701,7 +809,7 @@ public final class Boxing {
 		state.landed = now;
 		Punch punch = state.last;
 		boolean heavy = strong != null && strong.heavy();
-		float pitch = punch == Punch.JAB ? 1.3F : punch == Punch.CROSS ? 0.9F : heavy ? 0.7F : 1.05F;
+		float pitch = soundPitch(punch, heavy);
 		level.playSound(null, target.getX(), target.getEyeY(), target.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, heavy ? 1.0F : 0.8F, pitch);
 		boolean blocked = blockedBy(target, boxer);
 		if (strong != null) {
@@ -713,6 +821,7 @@ public final class Boxing {
 		BoxingTraining.landed(boxer, target, now);
 		if (!blocked) {
 			PressurePoints.landed(boxer, target);
+			bodyShot(target, punch);
 		}
 		ItemStack gear = com.jaymospowers.baubles.HandPlace.main(boxer);
 		if (BoxingGear.isGear(gear)) {
