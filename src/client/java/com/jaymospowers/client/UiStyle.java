@@ -91,6 +91,38 @@ public final class UiStyle {
 		ink[0] = true;
 	}
 
+	/** How many panels a frame notes for {@link #room}. */
+	private static final int ROOMS = 24;
+
+	/**
+	 * Shared by the three mods through Fabric Loader's object share: the panels drawn on screen this frame, as a count then
+	 * left, top, right, bottom of each in screen pixels. Powers' {@code TextRoom} reads them.
+	 */
+	private static int @Nullable [] rooms;
+
+	/**
+	 * Notes a panel, so a line of text that starts in it but would run past its edge slides back and forth inside it
+	 * (Powers' {@code TextRoom}, Andy 2026-12-10: "the text on a lot of menus is fallen off") instead of spilling out.
+	 * Only plain moves of the drawing are followed; a panel drawn scaled or turned is left out.
+	 */
+	private static void room(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
+		if (rooms == null) {
+			FabricLoader.getInstance().getObjectShare().putIfAbsent("jaymos:text_rooms", new int[1 + 4 * ROOMS]);
+			rooms = FabricLoader.getInstance().getObjectShare().get("jaymos:text_rooms") instanceof int[] shared ? shared : new int[1 + 4 * ROOMS];
+		}
+		org.joml.Matrix3x2fc pose = graphics.pose();
+		int n = rooms[0];
+		if (n >= (rooms.length - 1) / 4 || pose.m00() != 1.0F || pose.m11() != 1.0F || pose.m01() != 0.0F || pose.m10() != 0.0F) {
+			return;
+		}
+		int ox = Math.round(pose.m20()), oy = Math.round(pose.m21());
+		rooms[1 + 4 * n] = x + ox;
+		rooms[2 + 4 * n] = y + oy;
+		rooms[3 + 4 * n] = x + w + ox;
+		rooms[4 + 4 * n] = y + h + oy;
+		rooms[0] = n + 1;
+	}
+
 	/** The panel and its stripe. */
 	public static void panel(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int accent) {
 		panel(graphics, x, y, w, h, accent, PANEL);
@@ -98,6 +130,7 @@ public final class UiStyle {
 
 	/** The same, with another fill (a lighter one where what's behind should show). */
 	public static void panel(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int accent, int fill) {
+		room(graphics, x, y, w, h);
 		if (GREY) {
 			// (vanilla's inventory window, with the stripe inside its bevel)
 			window(graphics, x, y, w, h);
@@ -116,6 +149,7 @@ public final class UiStyle {
 	 * in place of its stripe.
 	 */
 	public static void panelFramed(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int accent) {
+		room(graphics, x, y, w, h);
 		if (GREY) {
 			window(graphics, x, y, w, h);
 		} else {
@@ -188,6 +222,7 @@ public final class UiStyle {
 	 * inventory, in dark tones, because it sits where the inventory does. Other screens use {@link #panel}.
 	 */
 	public static void window(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
+		room(graphics, x, y, w, h);
 		if (GREY) {
 			inked();
 		}
