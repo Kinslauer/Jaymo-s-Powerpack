@@ -116,8 +116,13 @@ public final class RagdollBody {
 	 * physics, and the parts take up the points again the moment it's let go.
 	 */
 	public static boolean solidParts = true;
+	/** Whether solid bodies move on their own at all: fall reflexes and a corpse's twitches (see RigidParts#reflexes). */
+	public static boolean reflexes = true;
 	private RigidParts rigid;
 	private boolean rigidFailed;
+	/** Dead (a corpse): its limbs twitch a few times once it's down (RigidParts#twitch); a downed body's don't. */
+	private boolean dead;
+	private long seed = 0x5EEDL;
 	private final double[] gripX = new double[2], gripY = new double[2], gripZ = new double[2];
 
 	public RagdollBody(RagdollRig rig) {
@@ -183,9 +188,21 @@ public final class RagdollBody {
 				rigidFailed = true;
 			} else {
 				rigid.setLost(lost);
+				rigid.dead = dead;
+				rigid.seed(seed);
 			}
 		}
 		return rigidFailed ? null : rigid;
+	}
+
+	/** This body is dead (a corpse's): once it's down its limbs twitch a few times, weaker each time, then it lies still. */
+	public void setDead(boolean dead, long seed) {
+		this.dead = dead;
+		this.seed = seed;
+		if (rigid != null) {
+			rigid.dead = dead;
+			rigid.seed(seed);
+		}
 	}
 
 	public int lostParts() {
@@ -471,6 +488,10 @@ public final class RagdollBody {
 			px[i] -= vx;
 			py[i] -= vy;
 			pz[i] -= vz;
+		}
+		if (rigid != null && vx * vx + vy * vy + vz * vz > RigidParts.FALL_AGAIN * RigidParts.FALL_AGAIN) {
+			// knocked flying again: thrown arms and all
+			rigid.fallAgain();
 		}
 		wake();
 	}
@@ -903,7 +924,7 @@ public final class RagdollBody {
 				rigidFailed = true;
 			} else {
 				grounded = rigid.grounded();
-				settleCheck();
+				settleCheck(rigid.moved);
 				return;
 			}
 		} else if (rigid != null) {
@@ -970,13 +991,13 @@ public final class RagdollBody {
 		if (grounded) {
 			rescale(pinned ? GROUND_DAMP * PIN_DAMP : GROUND_DAMP);
 		}
-		settleCheck();
+		settleCheck(-1.0);
 	}
 
 	/** Asleep or not, after a tick's step. */
-	private void settleCheck() {
+	/** Asleep or not: {@code went} is how far the furthest point really went this tick, or -1 to judge by its speed. */
+	private void settleCheck(double went) {
 		int n = rig.count;
-		// asleep or not?
 		double moved = 0;
 		for (int i = 0; i < n; i++) {
 			if (lost[i]) {
@@ -986,13 +1007,17 @@ public final class RagdollBody {
 			moved = Math.max(moved, vx * vx + vy * vy + vz * vz);
 		}
 		moved = Math.sqrt(moved);
+		if (went >= 0.0) {
+			// (solid parts: a part buzzing in place against the ground is fast but goes nowhere)
+			moved = Math.min(moved, went);
+		}
 		if (asleep) {
 			if (moved > (rig.chain() ? CHAIN_WAKE : SLEEP_SPEED * 3)) {
 				wake();
 			} else {
 				stop();
 			}
-		} else if (moved < SLEEP_SPEED && grounded && !gripped()) {
+		} else if (moved < SLEEP_SPEED && grounded && !gripped() && (rigid == null || !rigid.stirring())) {
 			if (++quiet >= SLEEP_TICKS) {
 				asleep = true;
 				sleepingFor = 0;
@@ -1000,7 +1025,9 @@ public final class RagdollBody {
 			}
 		} else {
 			quiet = 0;
-			if (rig.chain()) {
+			if (rig.chain() || went >= 0.0 && !rigid.stirring()) {
+				// (solid parts too: a limb wedged between the ground, the other limbs and its joint's stop can buzz in
+				// place for ever)
 				settleChain();
 			}
 		}
@@ -1008,7 +1035,8 @@ public final class RagdollBody {
 
 	/**
 	 * (0.5.47) A snake wedged among blocks can buzz on the spot for ever (its bends pushing against the blocks): lying
-	 * on something and gone nowhere in {@link #CHAIN_SETTLE_TICKS}, it falls asleep where it is.
+	 * on something and gone nowhere in {@link #CHAIN_SETTLE_TICKS}, it falls asleep where it is. So can a body of solid
+	 * parts with a limb wedged in place.
 	 */
 	private void settleChain() {
 		if (!grounded || gripped()) {

@@ -41,6 +41,8 @@ final class RigidParts {
 	 */
 	private static final double TOPPLE_UPRIGHT = 0.6, TOPPLE_SPIN = 1.5, TOPPLE_MOVING = 0.3, TOPPLE_LEANING = 0.05,
 		TOPPLE_FREE = 1.5;
+	/** A person's trunk turning over faster than this (radians a second) tips over the way it turns. */
+	private static final double TOPPLE_TURNING = 0.5;
 	private static final double LAVA_LIFT = 27.0, LAVA_DRAG = 14.0, LAVA_SPIN_DRAG = 10.0;
 
 	final RagdollRig rig;
@@ -66,6 +68,8 @@ final class RigidParts {
 	private RagdollWorld tickWorld;
 	private final RagdollWorld.Boxes found = new RagdollWorld.Boxes();
 	private boolean grounded;
+	/** A person's trunk or head on something (not just the feet): down, the fall over. */
+	private boolean trunkDown;
 	/** Being tipped over (see {@link #topple}): the speed it was given is its fall, not a knock. */
 	private boolean toppling;
 	/** Parts the body has lost (see {@link #setLost}). */
@@ -73,6 +77,35 @@ final class RigidParts {
 	/** A blow on one point since the last step (see {@link #struck}): the point, and its extra speed (blocks a tick). */
 	private int struckPoint = -1;
 	private double struckX, struckY, struckZ;
+
+	/**
+	 * Andy's picks from Ragdoll Deaths (2026-12-10), its Reflexes ported: while a person goes over, the arms are thrown
+	 * out toward the ground in a forward fall, and in a backward one the chin tucks and the arms go back and out; once
+	 * down, a dead body's limbs jerk a few times, weaker each time, and it lies still. A reflex pulls a joint like a soft
+	 * spring with a ceiling tied to the limb's own weight, so it can throw an arm about but never hold the body up.
+	 */
+	private static final double REFLEX_HERTZ = 5.0, REFLEX_DAMPING = 1.0, GRAVITY = 32.0;
+	/** A trunk leaning further than this from upright (radians) is going over, and the reflexes start. */
+	private static final double FALLING_LEAN = 0.45;
+	/**
+	 * Landed: the trunk or head on something, or past this many ticks (or lying on something) and the trunk slower than
+	 * this (blocks a second, squared).
+	 */
+	private static final int LANDING_TICKS = 6;
+	private static final double LANDED_SPEED = 1.5, LYING_LEAN = 1.2;
+	/** How long after landing a dead body twitches, and when a body that never comes down stops trying (ticks). */
+	private static final int TWITCH_TICKS = 30, GIVE_UP_TICKS = 120;
+	/** Knocked this hard (blocks a tick) after landing, a body goes over again: the reflexes start afresh. */
+	static final double FALL_AGAIN = 0.3;
+	/** A dead body twitches after landing (a corpse); a downed one doesn't. */
+	boolean dead;
+	private long seed = 0x5EEDL;
+	private java.util.Random random;
+	private int age, landedAt = -1;
+	private boolean reflexesDone;
+	private int[] nextTwitch, twitchUntil;
+	/** Each joint's weight on it: the child part's weight times how far its middle is from the joint. */
+	private double[] weightTorque;
 
 	private RigidParts(RagdollRig rig, int partCount) {
 		this.rig = rig;
@@ -379,6 +412,14 @@ final class RigidParts {
 	}
 
 	private RigidParts finish() {
+		nextTwitch = new int[joints.length];
+		twitchUntil = new int[joints.length];
+		weightTorque = new double[joints.length];
+		for (int j = 0; j < joints.length; j++) {
+			int part = j + 1;
+			double lever = Math.sqrt(anchorX[part] * anchorX[part] + anchorY[part] * anchorY[part] + anchorZ[part] * anchorZ[part]);
+			weightTorque[j] = fullMass[part] * GRAVITY * lever;
+		}
 		island = new Island(parts, joints);
 		island.ignoreOverlaps();
 		world.colliders = new Colliders();
@@ -446,6 +487,15 @@ final class RigidParts {
 			if (part != 0) {
 				double k = parts[part].mass / TICK;
 				parts[0].applyImpulse(struckX * k, struckY * k, struckZ * k, body.x[struckPoint], body.y[struckPoint], body.z[struckPoint]);
+			} else {
+				// a blow on the trunk itself (the chest, a hip): read back, it only came in as its share of the trunk's points;
+				// the rest of it lands at the point struck, so a blow high on the trunk tips it and one low swings the legs
+				int own = 0;
+				for (int i = 0; i < rig.count; i++) {
+					own += owner[i] == 0 ? 1 : 0;
+				}
+				double k = parts[0].mass / TICK * (own - 1.0) / Math.max(1, own);
+				parts[0].applyImpulse(struckX * k, struckY * k, struckZ * k, body.x[struckPoint], body.y[struckPoint], body.z[struckPoint]);
 			}
 			struckPoint = -1;
 		}
@@ -454,6 +504,7 @@ final class RigidParts {
 		} else {
 			toppling = false;
 		}
+		reflexes();
 		tickWorld = rw;
 		world.gravity = -gravity * GRAVITY_SCALE;
 		world.worldStamp++;
@@ -467,11 +518,20 @@ final class RigidParts {
 		}
 		push(body);
 		grounded = false;
-		for (Body b : parts) {
-			for (int m = 0; m < b.heldCount() && !grounded; m++) {
+		trunkDown = false;
+		for (int i = 0; i < parts.length; i++) {
+			Body b = parts[i];
+			boolean on = false, onWorld = false;
+			for (int m = 0; m < b.heldCount(); m++) {
 				// a contact under the part's middle: it's lying on something
-				grounded = held(b, m) < -0.25 * b.halfHeight();
+				if (held(b, m) < -0.25 * b.halfHeight()) {
+					on = true;
+					onWorld |= !ours(b.heldWith(m));
+				}
 			}
+			grounded |= on;
+			// (on the ground or a block, not on its own legs)
+			trunkDown |= onWorld && (i == 0 || i == 1 && rig.shape == RagdollRig.Shape.HUMANOID);
 		}
 	}
 
@@ -494,10 +554,16 @@ final class RigidParts {
 			// already on its way somewhere (knocked, thrown, dropping onto what's left of it): it falls by itself
 			return;
 		}
+		boolean starting = !toppling;
 		toppling = true;
 		double lean = Math.hypot(m[1], m[7]);
+		double spin = Math.hypot(t.wx, t.wz);
 		if (rig.shape == RagdollRig.Shape.HUMANOID) {
-			if (speed > TOPPLE_MOVING) {
+			if (starting && spin > TOPPLE_TURNING) {
+				// already turning over as it starts (the killing blow struck high or low): the way that turn carries its top
+				dx = -t.wz;
+				dz = t.wx;
+			} else if (speed > TOPPLE_MOVING) {
 				dx = t.vx;
 				dz = t.vz;
 			} else if (lean > TOPPLE_LEANING) {
@@ -546,16 +612,175 @@ final class RigidParts {
 			}
 		}
 		double ox = t.x + dx * edge, oz = t.z + dz * edge;
-		for (Body b : parts) {
+		double twx = t.wx, twy = t.wy, twz = t.wz;
+		for (int i = 0; i < parts.length; i++) {
+			Body b = parts[i];
 			double rx = b.x - ox, ry = b.y - low, rz = b.z - oz;
-			b.wx = wx;
-			b.wy = 0.0;
-			b.wz = wz;
+			// a limb a reflex is moving keeps its own turn against the trunk (its arm thrown out as it goes over)
+			boolean moving = i > 0 && joints[i - 1].hasMuscle();
+			double sx = moving ? b.wx - twx : 0.0, sy = moving ? b.wy - twy : 0.0, sz = moving ? b.wz - twz : 0.0;
+			b.wx = wx + sx;
+			b.wy = sy;
+			b.wz = wz + sz;
 			b.vx = -wz * ry;
 			b.vy = wz * rx - wx * rz;
 			b.vz = wx * ry;
 		}
 		island.wake();
+	}
+
+	/** The seed for this body's twitches. */
+	void seed(long seed) {
+		this.seed = seed;
+		this.random = null;
+	}
+
+	/** Knocked flying again after it came down: the reflexes start afresh for the new fall. */
+	void fallAgain() {
+		if (landedAt >= 0 || reflexesDone) {
+			age = 0;
+			landedAt = -1;
+			reflexesDone = false;
+			java.util.Arrays.fill(nextTwitch, 0);
+			java.util.Arrays.fill(twitchUntil, 0);
+		}
+	}
+
+	/** Whether the body still moves on its own (a reflex or a twitch to come): it isn't let fall asleep. */
+	boolean stirring() {
+		return RagdollBody.reflexes && !reflexesDone && joints.length > 0 && (landedAt < 0 ? age <= GIVE_UP_TICKS : dead && age - landedAt < TWITCH_TICKS);
+	}
+
+	/** Sets every joint's muscle for the coming tick (see {@link #REFLEX_HERTZ}). */
+	private void reflexes() {
+		if (reflexesDone || joints.length == 0 || !RagdollBody.reflexes) {
+			return;
+		}
+		int tick = age++;
+		if (random == null) {
+			random = new java.util.Random(seed);
+		}
+		Body t = parts[0];
+		double[] m = matrix(t.qx, t.qy, t.qz, t.qw);
+		// how far the trunk leans from upright, and which way the chest faces: down (forward fall) or up (backward)
+		double lean = Math.acos(Math.max(-1.0, Math.min(1.0, m[4])));
+		double facing = m[5];
+		boolean forward = facing < -0.3, backward = facing > 0.3;
+		boolean slow = t.vx * t.vx + t.vy * t.vy + t.vz * t.vz < LANDED_SPEED;
+		if (landedAt < 0 && tick > 0 && (trunkDown || slow && (tick > LANDING_TICKS || grounded && lean > LYING_LEAN))) {
+			landedAt = tick;
+		}
+		boolean person = rig.shape == RagdollRig.Shape.HUMANOID;
+		double reflex = person && landedAt < 0 && tick > 0 && tick <= GIVE_UP_TICKS ? Math.max(0.0, Math.min(1.0, (lean - FALLING_LEAN) / 0.5)) : 0.0;
+		boolean twitching = dead && landedAt >= 0 && tick - landedAt < TWITCH_TICKS;
+		boolean anyAlive = false;
+		for (int j = 0; j < joints.length; j++) {
+			int part = j + 1;
+			if (gone[part]) {
+				joints[j].relax();
+				continue;
+			}
+			if (twitching && twitch(j, tick)) {
+				anyAlive = true;
+				continue;
+			}
+			double[] q = reflex > 0.01 ? reflexPose(part, forward, backward) : null;
+			if (q == null) {
+				joints[j].relax();
+				continue;
+			}
+			anyAlive = true;
+			joints[j].muscle(q[0], q[1], q[2], q[3], REFLEX_HERTZ, REFLEX_DAMPING, reflex * weightTorque[j] * reach(part));
+		}
+		// down and the twitches over, or it never came down: limp for good
+		boolean over = landedAt >= 0 && !twitching || tick > GIVE_UP_TICKS;
+		if (!anyAlive && over) {
+			reflexesDone = true;
+			for (Joint joint : joints) {
+				joint.relax();
+			}
+		}
+	}
+
+	/** How much stronger than its own weight a part's reflex is: enough to throw the limb about, never to lift the body. */
+	private double reach(int part) {
+		return part == 1 ? 2.0 : part <= 3 && rig.shape == RagdollRig.Shape.HUMANOID ? 2.2 : 1.3;
+	}
+
+	/**
+	 * A person's part's wanted turn from the trunk during a fall reflex, or null for none. Our rest pose has the arms
+	 * down and the head up, the body facing +Z with its right at -X: a turn about X lifts an arm forward (negative) or
+	 * back (positive) and tips the head down (positive); about Z swings the left arm out (positive), the right (negative).
+	 */
+	private static double[] reflexPose(int part, boolean forward, boolean backward) {
+		boolean arm = part == 2 || part == 3;
+		if (forward && arm) {
+			// falling on its face: the arms thrown out ahead, toward the ground
+			return turn(-2.0, 0.0);
+		} else if (backward && part == 1) {
+			// falling on its back: the chin tucks in
+			return turn(0.55, 0.0);
+		} else if (backward && arm) {
+			// and the arms go back and out to meet the ground
+			return turn(0.6 * 0.7, (part == 3 ? 0.6 : -0.6) * 0.7);
+		}
+		return null;
+	}
+
+	/** The turn Rz(z) * Rx(x) as a quaternion. */
+	private static double[] turn(double x, double z) {
+		double[] rx = {Math.sin(x * 0.5), 0.0, 0.0, Math.cos(x * 0.5)};
+		double[] rz = {0.0, 0.0, Math.sin(z * 0.5), Math.cos(z * 0.5)};
+		return mul(rz, rx);
+	}
+
+	/**
+	 * After landing, a limb now and then jerks a little from wherever it lies, weaker each time. True while joint
+	 * {@code j} is in the middle of one.
+	 */
+	private boolean twitch(int j, int tick) {
+		if (nextTwitch[j] == 0) {
+			nextTwitch[j] = landedAt + 2 + random.nextInt(8);
+		}
+		if (tick < nextTwitch[j]) {
+			return false;
+		}
+		Joint joint = joints[j];
+		if (tick >= twitchUntil[j]) {
+			if (twitchUntil[j] > nextTwitch[j]) {
+				// that jerk is over; the next comes a little later
+				nextTwitch[j] = tick + 4 + random.nextInt(9);
+				twitchUntil[j] = 0;
+				joint.relax();
+				return false;
+			}
+			twitchUntil[j] = tick + 2;
+			// a small turn about a random axis, from the pose the limb lies in
+			Body a = joint.a, b = joint.b;
+			double angle = 0.25 + 0.25 * random.nextDouble();
+			double ax = random.nextDouble() - 0.5, ay = random.nextDouble() - 0.5, az = random.nextDouble() - 0.5;
+			double al = Math.sqrt(ax * ax + ay * ay + az * az);
+			if (al < 1.0E-6) {
+				ax = 1.0;
+				al = 1.0;
+			}
+			double s = Math.sin(angle * 0.5) / al;
+			double[] rel = mul(new double[] {-a.qx, -a.qy, -a.qz, a.qw}, new double[] {b.qx, b.qy, b.qz, b.qw});
+			double[] q = mul(rel, new double[] {ax * s, ay * s, az * s, Math.cos(angle * 0.5)});
+			double fade = 1.0 - (double) (tick - landedAt) / TWITCH_TICKS;
+			joint.muscle(q[0], q[1], q[2], q[3], 7.0, 0.7, 0.9 * fade * weightTorque[j] * reach(j + 1));
+		}
+		return true;
+	}
+
+	/** Whether {@code b} is one of this body's own parts. */
+	private boolean ours(Body b) {
+		for (Body p : parts) {
+			if (p == b) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** How far above the part's middle (blocks) its contact {@code m} of the last step was. */
@@ -766,8 +991,27 @@ final class RigidParts {
 		}
 	}
 
+	/**
+	 * How far the furthest point really went this tick (blocks), or -1 if the parts were refitted since the last: what
+	 * says whether the body is still, as a part buzzing in place against the ground (fast, going nowhere) is.
+	 */
+	double moved = -1.0;
+
 	/** Puts every point where its part holds it, with its speed as the part moves it there. */
 	private void push(RagdollBody body) {
+		boolean was = wrote;
+		double most = 0.0;
+		for (int i = 0; i < rig.count; i++) {
+			if (was && !body.lost(i)) {
+				Body b = parts[owner[i]];
+				double[] m = matrix(b.qx, b.qy, b.qz, b.qw);
+				double dx = b.x + m[0] * localX[i] + m[1] * localY[i] + m[2] * localZ[i] - wroteX[i];
+				double dy = b.y + m[3] * localX[i] + m[4] * localY[i] + m[5] * localZ[i] - wroteY[i];
+				double dz = b.z + m[6] * localX[i] + m[7] * localY[i] + m[8] * localZ[i] - wroteZ[i];
+				most = Math.max(most, dx * dx + dy * dy + dz * dz);
+			}
+		}
+		moved = was ? Math.sqrt(most) : -1.0;
 		for (int i = 0; i < rig.count; i++) {
 			Body b = parts[owner[i]];
 			double[] m = matrix(b.qx, b.qy, b.qz, b.qw);

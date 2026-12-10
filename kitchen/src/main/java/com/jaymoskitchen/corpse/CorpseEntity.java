@@ -788,6 +788,8 @@ public class CorpseEntity extends Entity {
 		this.rigWidth = body.rig.width;
 		this.rigHeight = body.rig.height;
 		this.rigMeasure = body.rig.measure;
+		// just dead: once down, its limbs twitch a few times (Ragdoll Deaths' twitches, Andy's pick), not a reloaded one's
+		body.setDead(true, getUUID().getLeastSignificantBits() ^ level().getGameTime());
 		this.ragdoll = new CorpseRagdoll(this, body, keel);
 	}
 
