@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.core.Meditate;
 import com.jaymoskitchen.pw.core.ShadowArts;
 import com.jaymoskitchen.pw.core.Shadowbox;
@@ -418,7 +419,7 @@ public final class ShadowArtsPose {
 	}
 
 	static float smooth(float t) {
-		t = Mth.clamp(t, 0.0F, 1.0F);
+		t = KMth.clamp(t, 0.0F, 1.0F);
 		return t * t * (3.0F - 2.0F * t);
 	}
 

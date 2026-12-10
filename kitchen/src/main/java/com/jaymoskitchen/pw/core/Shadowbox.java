@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.core;
 
+import com.jaymoskitchen.KMth;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
@@ -105,7 +106,7 @@ public final class Shadowbox {
 	 */
 	public record Step(@Nullable Move move, int into, int length, int art) {
 		public float progress(float partialTicks) {
-			return Mth.clamp((into + partialTicks) / (float)length, 0.0F, 1.0F);
+			return KMth.clamp((into + partialTicks) / (float)length, 0.0F, 1.0F);
 		}
 	}
 
@@ -117,7 +118,7 @@ public final class Shadowbox {
 
 	/** Where he is {@code ticks} into shadowboxing with {@code combos} combos unlocked. */
 	public static Step step(long ticks, int combos) {
-		int n = Mth.clamp(combos, 0, UNLOCKS.length);
+		int n = KMth.clamp(combos, 0, UNLOCKS.length);
 		int t = (int)Math.floorMod(ticks, (long)LENGTHS[n]);
 		for (Beat[] combo : PLAYLISTS[n]) {
 			if (t < BEAT) {
