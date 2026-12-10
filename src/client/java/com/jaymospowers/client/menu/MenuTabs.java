@@ -78,7 +78,7 @@ public final class MenuTabs {
 	public static int SIDE;
 	/** The order the tabs come in (Kingdoms' fall between these). */
 	public static final int ORDER_INVENTORY = -10, ORDER_CHARACTER = 0, ORDER_BAUBLES = 4, ORDER_BACKPACK = 6, ORDER_POWERS = 10,
-		ORDER_MAP = 50, ORDER_FIELD_GUIDE = 52, ORDER_SOUNDS = 55, ORDER_NOTICES = 70;
+		ORDER_STRINGS = 23, ORDER_MAP = 50, ORDER_FIELD_GUIDE = 52, ORDER_SOUNDS = 55, ORDER_NOTICES = 70;
 
 	/**
 	 * One tab. {@code owns}: whether a screen is this tab's page (it gets the menu drawn on it); {@code anchor}: the page's
@@ -466,6 +466,13 @@ public final class MenuTabs {
 		locked("backpack", () -> Component.translatable("menu.jaymospowers.locked.backpack"));
 		register("powers", ORDER_POWERS, PowerScreen::menuIcon, Component.translatable("menu.jaymospowers.tab.powers"),
 			() -> Minecraft.getInstance().gui.setScreen(new PowerScreen()), s -> s instanceof PowerScreen, s -> ((PowerScreen)s).corner(), () -> true);
+		// (Andy, 2026-12-10) strings for fists and every weapon kind held, and the fighting and boxing styles, beside Forms
+		register("strings", ORDER_STRINGS, () -> new ItemStack(Items.LEATHER), Component.translatable("menu.jaymospowers.tab.strings"),
+			() -> Minecraft.getInstance().gui.setScreen(new com.jaymospowers.client.combat.StringsStylesScreen()),
+			s -> s instanceof com.jaymospowers.client.combat.StringsStylesScreen, s -> ((com.jaymospowers.client.combat.StringsStylesScreen)s).corner(),
+			() -> com.jaymospowers.client.combat.StringsStylesScreen.available(player()));
+		locked("strings", () -> Component.translatable("menu.jaymospowers.locked.strings"));
+		group("strings", "powers");
 		register("map", ORDER_MAP, () -> new ItemStack(Items.MAP), Component.translatable("menu.jaymospowers.tab.map"),
 			() -> Minecraft.getInstance().gui.setScreen(new MapScreen()), s -> s instanceof MapScreen, s -> ((MapScreen)s).corner(), () -> true);
 		register("sounds", ORDER_SOUNDS, () -> new ItemStack(Items.NOTE_BLOCK), Component.translatable("menu.jaymospowers.tab.sounds"),
