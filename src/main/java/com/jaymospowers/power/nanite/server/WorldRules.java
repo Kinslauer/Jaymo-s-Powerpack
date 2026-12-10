@@ -6,6 +6,8 @@ import com.mojang.brigadier.context.CommandContext;
 import com.jaymospowers.power.nanite.NaniteBody;
 import com.jaymospowers.power.nanite.form.NanoAttachments;
 import com.jaymospowers.power.nanite.form.NanoFeatures;
+import com.jaymospowers.power.nanite.form.NanoOpening;
+import com.jaymospowers.power.nanite.form.NanoState;
 import com.jaymospowers.power.nanite.form.WorldPowers;
 import com.jaymospowers.power.nanite.net.NanoPayloads;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -16,6 +18,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,6 +54,10 @@ public final class WorldRules {
 				.then(Commands.literal("costs")
 					.then(Commands.literal("off").executes(context -> flag(context, WorldPowers.FREE_PLAY, true)))
 					.then(Commands.literal("on").executes(context -> flag(context, WorldPowers.FREE_PLAY, false))));
+			// (Andy 2026-12-10) test commands for ops: no slash commands for player features, so these are only for testing
+			dispatcher.register(Commands.literal("nanites").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.then(Commands.literal("max").then(Commands.argument("players", EntityArgument.players()).executes(context -> max(context, true))))
+				.then(Commands.literal("reset").then(Commands.argument("players", EntityArgument.players()).executes(context -> max(context, false)))));
 			// (the mod's starter switch is gone: nobody gets free nanites in the pack, the Mad Tinkerer gives them; Andy's nanite pick I5)
 			dispatcher.register(root
 				.then(Commands.argument("power", StringArgumentType.word())
@@ -59,6 +66,30 @@ public final class WorldRules {
 					.then(Commands.literal("off").executes(context -> set(context, false)))
 					.then(Commands.literal("on").executes(context -> set(context, true)))));
 		});
+	}
+
+	/**
+	 * {@code /nanites max <players>}: nanites put in them if they have none, every power open and switched on, energy and minerals
+	 * full (see NanoOpening.openAll). {@code /nanites reset <players>}: back to a new host's starter powers.
+	 */
+	private static int max(final CommandContext<CommandSourceStack> context, final boolean max) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+		int n = 0;
+		for (ServerPlayer player : EntityArgument.getPlayers(context, "players")) {
+			NanoState state = NanoAttachments.get(player);
+			if (!max && !state.absorbed()) {
+				continue;
+			}
+			if (!state.absorbed()) {
+				state = NanoOpening.fresh(player, state.withAbsorbed(true));
+			}
+			NanoServer.setForm(player, max ? NanoOpening.openAll(player, state) : NanoOpening.fresh(player, state));
+			n++;
+		}
+		final int count = n;
+		NaniteBody.LOG.info("[nanotech] {}: nanites {} for {} player(s)", context.getSource().getTextName(), max ? "maxed" : "reset", count);
+		context.getSource().sendSuccess(() -> (max ? Txt.t("command.maxed", "Every nanite power is open and on for %s player(s), energy and minerals full.", count)
+			: Txt.t("command.reset", "Nanites back to the starter powers for %s player(s).", count)).withStyle(ChatFormatting.AQUA), true);
+		return count;
 	}
 
 	private static int list(final CommandContext<CommandSourceStack> context) {

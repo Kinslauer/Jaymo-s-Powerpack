@@ -1320,6 +1320,10 @@ public final class Heritage {
 			unlockPlayers.then(Commands.literal(kind.key()).executes(c -> {
 				int n = 0;
 				for (ServerPlayer p : EntityArgument.getPlayers(c, "players")) {
+					if (kind == Kind.SWARM) {
+						// (Andy 2026-12-10) woken as if earned: kept on the world, so it opens again in a new life
+						Swarms.wake(p);
+					}
 					unlock(p, kind);
 					n++;
 				}

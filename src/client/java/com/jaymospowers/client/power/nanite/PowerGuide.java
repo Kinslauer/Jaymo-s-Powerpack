@@ -80,6 +80,10 @@ public final class PowerGuide {
 		final String sizeKey = key(NanoInput.SIZE_KEY);
 		final String bridgeKey = key(NanoInput.BRIDGE_KEY);
 		return List.of(
+			power(NanoFeatures.SWARM, "swarm", "Scout swarm", Txt.s("power.swarm.how", "hold crouch and press jump"),
+				"Your body becomes a flying cloud of its cubes that fits through one-block holes; mobs can't target you. Jump rises,"
+					+ " crouch sinks. The same keys again pull you back together.",
+				Txt.s("guide.cost_line", "%s.", energy(com.jaymospowers.power.nanite.form.EnergyRules.SWARM_START, com.jaymospowers.power.nanite.form.EnergyRules.SWARM * second))),
 			power(NanoFeatures.GLIDER, "glider", "Glider", Txt.s("power.glider.how", "jump while falling"),
 				"A wing of cubes catches the air and you sail where you look. Look down to dive faster, up to float slower. Landing ends it."
 					+ " (A real elytra wins.)", null),
@@ -117,10 +121,6 @@ public final class PowerGuide {
 				"You become a copy of it (up to iron golem size): its size, color and sounds too, and mobs of that kind leave you alone,"
 					+ " unless you hit one or it saw you change. Double-tap crouch looking away to change back.",
 				Txt.s("guide.cost_line", "%s.", energy(com.jaymospowers.power.nanite.form.EnergyRules.MOB_START, com.jaymospowers.power.nanite.form.EnergyRules.MOB * second))),
-			power(NanoFeatures.SWARM, "swarm", "Scout swarm", Txt.s("power.swarm.how", "hold crouch and press jump"),
-				"Your body becomes a flying cloud of its cubes that fits through one-block holes; mobs can't target you. Jump rises,"
-					+ " crouch sinks. The same keys again pull you back together.",
-				Txt.s("guide.cost_line", "%s.", energy(com.jaymospowers.power.nanite.form.EnergyRules.SWARM_START, com.jaymospowers.power.nanite.form.EnergyRules.SWARM * second))),
 			power(NanoFeatures.THRUST, "thrust", "Thrusters", Txt.s("power.thrust.how", "jump twice quickly"),
 				"Jets of nanites fire from your palms and feet (jump while gliding works too; right above the ground, hold the second"
 					+ " jump a moment). Fly where you look; jump climbs, crouch"
