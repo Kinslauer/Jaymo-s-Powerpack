@@ -99,10 +99,14 @@ final class HallWatch {
 		if (guard.position().distanceToSqr(at) > leash * leash) {
 			long now = level.getGameTime();
 			Long next = NEXT_ASK.get(guard);
-			if (next == null || now >= next) {
+			// (never asked in the air: no path is made off the ground, and asking would drop the one they're walking)
+			if ((next == null || now >= next) && (guard.onGround() || guard.isInLiquid())) {
 				boolean going = guard.getNavigation().moveTo(at.x, at.y, at.z, RETURN_SPEED);
 				Path path = guard.getNavigation().getPath();
-				NEXT_ASK.put(guard, now + (going && path != null && path.canReach() ? ASK_EVERY : NO_WAY_WAIT));
+				// no way: no path, or one that ends where they stand; a leg that goes part of the way is walked and asked again
+				boolean noWay = !going || path == null || !path.canReach() && path.getEndNode() != null
+					&& path.getEndNode().asBlockPos().distManhattan(guard.blockPosition()) <= 1;
+				NEXT_ASK.put(guard, now + (noWay ? NO_WAY_WAIT : ASK_EVERY));
 			}
 			return true;
 		}
