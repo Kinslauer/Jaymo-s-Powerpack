@@ -180,6 +180,12 @@ public final class TreeWheel {
 	 */
 	public static void arms(GuiGraphicsExtractor g, Font font, int cx, int cy, int radius, String[] labels, int[][] boxes, int accent,
 		@Nullable Component hub, int lit, long openedAt, boolean pressed, long pickedAt, float flash, @Nullable List<WheelCentre.Line> centre) {
+		arms(g, font, cx, cy, radius, labels, boxes, null, accent, hub, lit, openedAt, pressed, pickedAt, flash, centre);
+	}
+
+	/** {@link #arms}, with the spokes {@code dim} marks greyed (they can't be picked: no coin for the fine, no food to give). */
+	public static void arms(GuiGraphicsExtractor g, Font font, int cx, int cy, int radius, String[] labels, int[][] boxes, boolean @Nullable [] dim,
+		int accent, @Nullable Component hub, int lit, long openedAt, boolean pressed, long pickedAt, float flash, @Nullable List<WheelCentre.Line> centre) {
 		int n = labels.length;
 		double step = step(n);
 		int r = sprung(radius, openedAt);
@@ -209,10 +215,12 @@ public final class TreeWheel {
 				g.pose().translate(mx, my);
 				g.pose().scale(Math.max(0.01F, pop));
 				g.pose().translate(-mx, -my);
-				TalkLook.option(g, font, b[0], b[1], b[2], b[3], labels[i], LABEL_PAD, i == lit && !pressed, pressed && i == lit, pressed && i != lit);
+				TalkLook.option(g, font, b[0], b[1], b[2], b[3], labels[i], LABEL_PAD, i == lit && !pressed, pressed && i == lit,
+					pressed && i != lit || dim != null && dim[i]);
 				g.pose().popMatrix();
 			} else {
-				TalkLook.option(g, font, b[0], b[1], b[2], b[3], labels[i], LABEL_PAD, i == lit && !pressed, pressed && i == lit, pressed && i != lit);
+				TalkLook.option(g, font, b[0], b[1], b[2], b[3], labels[i], LABEL_PAD, i == lit && !pressed, pressed && i == lit,
+					pressed && i != lit || dim != null && dim[i]);
 			}
 		}
 		if (hub != null) {
@@ -223,6 +231,29 @@ public final class TreeWheel {
 		if (lit >= 0 && lit < n) {
 			int[] b = boxes[lit];
 			ripple(g, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, pickedAt, accent);
+		}
+	}
+
+	/**
+	 * The line you'd say for what's pointed at, in a talk box under your name, its bottom right corner at {@code right,
+	 * bottom} ({@code width} wide at most, three rows at most).
+	 */
+	public static void sayBox(GuiGraphicsExtractor g, Font font, Component name, Component line, int nameColor, int right, int bottom, int width) {
+		List<net.minecraft.util.FormattedCharSequence> rows = font.split(line, width - DialogueCinematic.BOX_PAD * 2);
+		rows = rows.subList(0, Math.min(3, rows.size()));
+		int wide = font.width(name);
+		for (net.minecraft.util.FormattedCharSequence row : rows) {
+			wide = Math.max(wide, font.width(row));
+		}
+		int rowHigh = font.lineHeight + 1;
+		int x0 = right - wide - DialogueCinematic.BOX_PAD * 2, y0 = bottom - DialogueCinematic.BOX_PAD * 2 - (rows.size() + 1) * rowHigh - 2;
+		TalkLook.box(g, x0, y0, right, bottom);
+		int y = y0 + DialogueCinematic.BOX_PAD;
+		TalkLook.text(g, font, name.getVisualOrderText(), x0 + DialogueCinematic.BOX_PAD, y, nameColor);
+		y += rowHigh + 2;
+		for (net.minecraft.util.FormattedCharSequence row : rows) {
+			TalkLook.text(g, font, row, x0 + DialogueCinematic.BOX_PAD, y, TalkLook.TEXT);
+			y += rowHigh;
 		}
 	}
 

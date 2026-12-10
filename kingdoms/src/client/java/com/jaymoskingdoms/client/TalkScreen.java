@@ -12,9 +12,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -34,7 +32,11 @@ import net.minecraft.network.chat.Component;
  * then their reply. Without MCA this screen draws the box itself.
  *
  * <p>A talk that can be asked anything ({@link AskTopics}) also has a box to type a question in under the answers (Enter
- * asks it); its follow-up questions are in the column with the rest.
+ * asks it); its follow-up questions are on the wheel with the rest.
+ *
+ * <p>Andy (2026-12-09, pick s1): the answers leave the column and go on a wheel as the talk's do ({@link TreeWheel}): they
+ * are Reply's ring (the only tree here, so it opens straight into it), with Leave in the middle; past {@link #PER_RING}
+ * the last spoke is More... and right click or Backspace comes back. Pointing at one shows the line you'd say for it.
  */
 final class TalkScreen extends Screen {
 	private static final boolean MCA = FabricLoader.getInstance().isModLoaded("mca");
@@ -50,8 +52,14 @@ final class TalkScreen extends Screen {
 	private final TypedLine line = new TypedLine();
 	/** Without MCA: their lines still to come after the one in the box, each up once the one before is clicked on. */
 	private final java.util.ArrayDeque<Component> rest = new java.util.ArrayDeque<>();
-	/** The column's buttons (and the type box), shown once their line is out and read. */
+	/** The type box, shown once their line is out and read. */
 	private final List<AbstractWidget> column = new ArrayList<>();
+	/** Most spokes on the wheel at once; where the shown ones start; the spoke pointed at; when the ring came up and a pick was made (ms). */
+	static final int PER_RING = 8, RADIUS = 40, MORE = -3;
+	private int from;
+	private int pointed = TreeWheel.NONE;
+	private List<Integer> spokes = List.of();
+	private long openedAt = net.minecraft.util.Util.getMillis(), pickedAt;
 	/** The next talk from this entity takes typing ({@link AskTopics.Typable}). */
 	private static int typableId = -1;
 
@@ -108,38 +116,38 @@ final class TalkScreen extends Screen {
 			}
 		}
 		this.column.clear();
-		List<Button> rows = new ArrayList<>();
-		for (int i = 0; i < this.ask.options().size(); i++) {
-			int option = i;
-			Button b = Button.builder(this.ask.options().get(i), button -> pick(option)).build();
-			b.active = this.ask.enabled().get(i);
-			rows.add(b);
-		}
-		// as wide as the longest label needs, never narrower than MCA's, never past a third of the screen
-		int cap = Math.max(IllagerTalkScreen.MIN_WIDTH, Math.min(IllagerTalkScreen.MAX_WIDTH, this.width / 3));
-		int want = this.typed ? BOX_W : IllagerTalkScreen.MIN_WIDTH;
-		for (Button b : rows) {
-			want = Math.max(want, this.font.width(b.getMessage()) + IllagerTalkScreen.LABEL_PAD);
-		}
-		int wide = Math.min(want, Math.max(cap, this.typed ? BOX_W : 0));
-		int right = this.width - IllagerTalkScreen.RIGHT_GAP, left = right - wide;
-		int y = IllagerTalkScreen.TOP;
-		for (Button b : rows) {
-			b.setRectangle(wide, IllagerTalkScreen.BUTTON_H, left, y);
-			if (this.font.width(b.getMessage()) > wide - 4) {
-				b.setTooltip(Tooltip.create(b.getMessage()));
-			}
-			addRenderableWidget(b);
-			this.column.add(b);
-			y += IllagerTalkScreen.ROW;
-		}
 		if (this.typed) {
-			this.box = new EditBox(this.font, left, y, wide, IllagerTalkScreen.BUTTON_H, Component.translatable("talk.jaymoskingdoms.ask.box"));
+			int wide = BOX_W;
+			int right = this.width - IllagerTalkScreen.RIGHT_GAP;
+			this.box = new EditBox(this.font, right - wide, this.height - IllagerTalkScreen.BOX_FOOT - IllagerTalkScreen.BUTTON_H, wide,
+				IllagerTalkScreen.BUTTON_H, Component.translatable("talk.jaymoskingdoms.ask.box"));
 			this.box.setMaxLength(AskTopics.LONGEST);
 			this.box.setHint(Component.translatable("talk.jaymoskingdoms.ask.box"));
 			addRenderableWidget(this.box);
 			this.column.add(this.box);
 		}
+	}
+
+	/** The spokes shown now: the answers from {@link #from}, with More... to the rest when they don't all fit. */
+	private List<Integer> shown() {
+		int n = this.ask.options().size();
+		List<Integer> out = new ArrayList<>();
+		if (n <= PER_RING) {
+			for (int i = 0; i < n; i++) {
+				out.add(i);
+			}
+			return out;
+		}
+		int start = Math.min(this.from, n - 1);
+		for (int i = start; i < Math.min(n, start + PER_RING - 1); i++) {
+			out.add(i);
+		}
+		out.add(MORE);
+		return out;
+	}
+
+	private Component labelOf(int spoke) {
+		return spoke == MORE ? Component.translatable("gui.jaymoskingdoms.talk.more") : this.ask.options().get(spoke);
 	}
 
 	/** Whether the answers show: their line is all out and you've clicked on it. */
@@ -177,13 +185,67 @@ final class TalkScreen extends Screen {
 		if (clickLine()) {
 			return true;
 		}
-		return super.mouseClicked(event, doubleClick);
+		if (super.mouseClicked(event, doubleClick)) {
+			return true;
+		}
+		if (!answersUp()) {
+			return false;
+		}
+		if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+			return back();
+		}
+		if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) {
+			return false;
+		}
+		if (this.pointed == TreeWheel.HUB) {
+			// (Leave, in the middle: the talk ends, unanswered)
+			onClose();
+			return true;
+		}
+		if (this.pointed < 0 || this.pointed >= this.spokes.size()) {
+			return false;
+		}
+		int spoke = this.spokes.get(this.pointed);
+		if (spoke == MORE) {
+			this.from += PER_RING - 1;
+			if (this.from >= this.ask.options().size()) {
+				this.from = 0;
+			}
+			this.openedAt = net.minecraft.util.Util.getMillis();
+			click(1.35F);
+			return true;
+		}
+		if (!this.ask.enabled().get(spoke)) {
+			return true;
+		}
+		this.pickedAt = net.minecraft.util.Util.getMillis();
+		pick(spoke);
+		return true;
+	}
+
+	/** Back from More...'s next answers to the first (right click, Backspace). */
+	private boolean back() {
+		if (this.from == 0) {
+			return false;
+		}
+		this.from = Math.max(0, this.from - (PER_RING - 1));
+		this.openedAt = net.minecraft.util.Util.getMillis();
+		click(1.35F);
+		return true;
+	}
+
+	private static void click(float pitch) {
+		Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+			net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), pitch, 0.3F));
 	}
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
 		boolean typing = this.box != null && this.box.isFocused() && this.box.visible;
 		if (!typing && event.key() == InputConstants.KEY_SPACE && clickLine()) {
+			return true;
+		}
+		if (!typing && event.key() == InputConstants.KEY_BACKSPACE && back()) {
 			return true;
 		}
 		if (typing && (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER)) {
@@ -235,13 +297,43 @@ final class TalkScreen extends Screen {
 		for (AbstractWidget w : this.column) {
 			w.visible = up;
 		}
-		if (up) {
-			IllagerTalkScreen.panel(graphics, this.column);
-		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		this.pointed = TreeWheel.NONE;
+		if (up) {
+			wheel(graphics, mouseX, mouseY);
+		}
 		if (!MCA) {
 			this.line.draw(graphics, this.font, this.title, IllagerTalkScreen.NAME_COLOR, a, IllagerTalkScreen.BOX_MARGIN,
 				this.height - IllagerTalkScreen.BOX_FOOT);
+		}
+	}
+
+	/** The answers on Reply's ring, Leave in the middle; the line you'd say for the one pointed at under it. */
+	private void wheel(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		List<Integer> now = shown();
+		if (!now.equals(this.spokes)) {
+			this.spokes = now;
+			this.openedAt = net.minecraft.util.Util.getMillis();
+		}
+		String[] labels = new String[now.size()];
+		boolean[] dim = new boolean[now.size()];
+		for (int i = 0; i < labels.length; i++) {
+			labels[i] = Ui.cut(this.font, labelOf(now.get(i)).getString(), TreeWheel.LABEL_MAX);
+			dim[i] = now.get(i) != MORE && !this.ask.enabled().get(now.get(i));
+		}
+		int cx = this.width - IllagerTalkScreen.RIGHT_GAP - TreeWheel.rightRoom(this.font, labels) - 2 - RADIUS;
+		int cy = Math.max(RADIUS + TreeWheel.LABEL_HIGH + 12, this.height * 2 / 5);
+		int[][] boxes = TreeWheel.boxes(this.font, cx, cy, RADIUS, labels);
+		this.pointed = TreeWheel.armAt(mouseX, mouseY, cx, cy, RADIUS, boxes, true);
+		boolean pressed = net.minecraft.util.Util.getMillis() - this.pickedAt < TreeWheel.PICK_MS;
+		TreeWheel.arms(graphics, this.font, cx, cy, RADIUS, labels, boxes, dim, TreeWheel.REPLY, Component.translatable("gui.jaymoskingdoms.talk.leave"),
+			this.pointed, this.openedAt, pressed, this.pickedAt, 0.0F, null);
+		if (this.pointed >= 0 && this.pointed < now.size() && now.get(this.pointed) != MORE && Minecraft.getInstance().player != null) {
+			Component shownLabel = this.ask.options().get(now.get(this.pointed));
+			Component said = SaidLines.of(shownLabel);
+			int bottom = this.box != null ? this.box.getY() - 4 : this.height - IllagerTalkScreen.BOX_FOOT;
+			TreeWheel.sayBox(graphics, this.font, Minecraft.getInstance().player.getDisplayName(), said != null ? said : shownLabel,
+				DialogueCinematic.NAME_COLOR, this.width - IllagerTalkScreen.RIGHT_GAP, bottom, 190);
 		}
 	}
 }
