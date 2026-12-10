@@ -14063,3 +14063,10 @@ now read only land that's already made and loaded, so they never make the server
 - Tide-held water (`SeaTides.held`) is left alone by Flowing Fluids' refill/dry random ticks too (`SeaTidesRandomTickMixin`, applied after theirs); `SeaTidesFluidMixin` now runs before its flow cancel (priority 900).
 - **Trash Slot** (Twelve Iterations, modpacks allowed) joins the pack. The Powers tab on the inventory's left edge moves down 33 px when Trash Slot is installed, below the trash slot.
 - Built only; not played. Not checked: a boot with Flowing Fluids and Kingdoms' Tsunamis/Dynamic Waters rivers together, how lakes settle with the plug pass off.
+
+## 0.32.99 (2026-12-10): Shippy Ships removed from the pack (#3077)
+
+- **Shippy Ships is out** (Andy: its ships are built from oversized blocks, and our own helm ships do the job better). Its jar is no longer downloaded into the pack; Ingenium API stays for Old Cannons, which never needed Shippy. Our helm ships (Kingdoms `sailing/`) are untouched, and they now carry their own recorded creaks, sail flaps and storm groans (see Kingdoms' note).
+- The dark-screen look no longer lists Shippy's hold screens (`DarkPanels`), and the Reason look pack drops its 19 repainted Shippy sail-pattern icons (`tools/vanilla_style/other_mods.py`, `docs/Vanilla-Style.md`).
+- Old worlds with Shippy ships in them will lose those ships (Andy: past worlds don't matter).
+- Built; not played.

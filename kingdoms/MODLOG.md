@@ -24075,3 +24075,12 @@ chunks round its middle, down from 12).
 - **Miller** (`Millers`): lets the wheel turn at dawn and puts the brake on at dusk, and holds it in a flood (water up at the hub) or while the river is frozen round it, with new lines for each. With more than one mill, grinds at a turning watermill first, then a turning windmill, then the horse mill.
 - **Spare grinding goes toward gunpowder**: after wheat, bones are ground first (bone meal for the powder makers), before sugar cane, cocoa and flowers.
 - Built only; not played. Not checked: a watermill going up on a real river bank (with Dynamic Waters or Flowing Fluids currents), the wheel turning in place.
+
+## 0.19.1 (2026-12-10): Ship sounds: creaks, sails and storms (#3077)
+
+- **Helm ships sound like ships** (Andy, when Shippy Ships left: "we should reuse the sounds"). Shippy's licence forbids copying its files, so the same three jobs are done with fresh CC0 Freesound recordings (credited in `sounds/ship/CREDITS.txt`), on top of the game sounds a hull already made under way:
+  - **Creaking timbers** (`ship.creak`, 10 recordings): often under way and louder the faster she goes; now and then while she lies still afloat; deeper on a bigger ship; more and louder in a storm.
+  - **Sails** (`ship.sail`, 4): canvas flaps and snaps while her sails are set, harder and more often in a strong wind or when she points too close to the wind to fill them. Letting the sails fall or furling them rustles (`ship.sail_set`).
+  - **Storms** (`ship.storm`, 5): under a thunderstorm her hull groans and the swell heaves against her.
+- Class: `sailing/ShipSounds`, called from `Ship.tick`. Subtitles in `lang/parts/ship.json`.
+- Built; not played or listened to in game.
