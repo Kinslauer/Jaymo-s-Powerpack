@@ -59,11 +59,10 @@ import org.jspecify.annotations.Nullable;
  * <li><b>The Sit key</b> (] by default): sits you on the seat under you or the one you look at, else on the ground, at
  * once. Pressed again while sat, it goes round the ways of sitting ({@link Meditate#POSES}). Downed beside a wall, it
  * sits you up against it ({@code DownedLie#sitKey}), and pressed again lays you back down.</li>
- * <li><b>In midair</b> (Andy: "the sit key in midair should swap the falling pose and it should remember the last you
- * chose next fall"): the Sit key goes round the falling poses instead ({@link #FALL_POSES} of them: FreefallPose's
- * styles, all but the brace for the ground, which still comes before landing). The one you land on is kept
- * ({@link #FALL_POSE}, saved with the player and seen by everyone) and every fall after uses it in place of the random
- * pick, until you choose another. After the last pose the key goes back to random falls, then round again.</li>
+ * <li><b>Falling poses</b> (Andy, 2026-11-13, moved 2026-12-10: "switch the freefall animation swap to shift, and now you
+ * get a random freefall animation that you can lock"): the Settings page locks one of the {@link #FALL_POSES} falling poses
+ * ({@link #FALL_POSE}, saved with the player and seen by everyone; {@link FallPick}), or none for a random pick each fall.
+ * Sneak held in a fall dives ({@link FreefallDive}). The Sit key no longer swaps them in midair.</li>
  * <li><b>Sat still</b> (Andy: "sitting should stop you from moving so you can ride other physics objects, like the
  * gravity earthboard"): the walking keys do nothing while you sit, and being carried or pushed no longer gets you up.
  * Sit on an earthboard (lying where it was dropped, or flown by someone else: the Sit key with your feet on or over it)
@@ -91,19 +90,19 @@ public final class Sitting {
 	static final int FIRE_HEAL_EVERY = 100;
 	static final double FIRE_WARMTH = 10.0;
 
-	/** How many falling poses the Sit key goes round in midair: FreefallPose.Style's first ones (all but the brace, last). */
+	/** How many falling poses there are to lock in Settings: FreefallPose.Style's first ones (not the brace or the dive). */
 	public static final int FALL_POSES = 12;
-	/** (Andy, 2026-11-13) The falling pose this player chose with the Sit key in midair (0 to {@link #FALL_POSES} - 1); none: each fall picks at random. */
+	/** The falling pose this player locked in Settings (0 to {@link #FALL_POSES} - 1); none: each fall picks at random. */
 	public static final AttachmentType<Integer> FALL_POSE = AttachmentRegistry.create(JaymosPowers.id("fall_pose"),
 		builder -> builder.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 
-	/** Client → server: the Sit key was pressed in midair, while falling pose {@code shown} (-1: none known) was on. */
-	public record FallKey(int shown) implements CustomPacketPayload {
-		public static final Type<FallKey> TYPE = new Type<>(JaymosPowers.id("fall_pose_key"));
-		public static final StreamCodec<ByteBuf, FallKey> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, FallKey::shown, FallKey::new);
+	/** Client → server: the falling pose picked in Settings (0 to {@link #FALL_POSES} - 1; -1: random falls). */
+	public record FallPick(int pose) implements CustomPacketPayload {
+		public static final Type<FallPick> TYPE = new Type<>(JaymosPowers.id("fall_pose_pick"));
+		public static final StreamCodec<ByteBuf, FallPick> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, FallPick::pose, FallPick::new);
 
 		@Override
-		public Type<FallKey> type() {
+		public Type<FallPick> type() {
 			return TYPE;
 		}
 	}
@@ -128,8 +127,8 @@ public final class Sitting {
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Key.TYPE, Key.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Key.TYPE, (payload, ctx) -> key(ctx.player()));
-		PayloadTypeRegistry.serverboundPlay().register(FallKey.TYPE, FallKey.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(FallKey.TYPE, (payload, ctx) -> fallKey(ctx.player(), payload.shown()));
+		PayloadTypeRegistry.serverboundPlay().register(FallPick.TYPE, FallPick.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(FallPick.TYPE, (payload, ctx) -> fallPick(ctx.player(), payload.pose()));
 		UseBlockCallback.EVENT.register(Sitting::use);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> BY_FIRE.remove(handler.player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> BY_FIRE.clear());
@@ -273,31 +272,15 @@ public final class Sitting {
 	}
 
 	/**
-	 * The Sit key in midair: the falling pose after the one chosen before (none chosen: after the one showing,
-	 * {@code shown}, as the player's own screen draws it), kept for this fall and the ones after. After the last pose
-	 * comes random again (nothing chosen: each fall picks its own), then round to the first.
+	 * (Andy, 2026-12-10) The falling pose picked in Settings ({@code FallPick}): one of the {@link #FALL_POSES} kept for every
+	 * fall, or any other number for random falls again. The Sit key no longer goes round them in midair.
 	 */
-	private static void fallKey(ServerPlayer player, int shown) {
-		if (Meditate.sitting(player) || boardUnder(player) != null) {
-			// over a flown earthboard (or already sat on one, off the ground): the Sit key sits, not the fall
-			key(player);
-			return;
-		}
-		if (player.onGround() || !player.isAlive() || player.isSpectator() || player.isPassenger() || player.isInWater()
-			|| player.getAbilities().flying || player.isFallFlying()) {
-			return;
-		}
-		Integer chosen = player.getAttached(FALL_POSE);
-		if (chosen != null && chosen >= FALL_POSES - 1) {
-			// after the last pose comes random again (Andy: "please", to a way back to random falls)
+	private static void fallPick(ServerPlayer player, int pose) {
+		if (pose >= 0 && pose < FALL_POSES) {
+			player.setAttached(FALL_POSE, pose);
+		} else {
 			player.removeAttached(FALL_POSE);
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.fall_pose.random").withStyle(ChatFormatting.GRAY));
-			return;
 		}
-		int from = chosen != null ? chosen : shown >= 0 && shown < FALL_POSES ? shown : -1;
-		int next = Math.floorMod(from + 1, FALL_POSES);
-		player.setAttached(FALL_POSE, next);
-		player.sendOverlayMessage(Component.translatable("message.jaymospowers.fall_pose." + next).withStyle(ChatFormatting.GRAY));
 	}
 
 	/** Each tick a player has sat settled ({@code ticks} since): the fire's warmth and a slow heal beside it. */

@@ -98,7 +98,7 @@ public final class AimCrosshair {
 			return fallback;
 		}
 
-		String id() {
+		public String id() {
 			return name().toLowerCase(Locale.ROOT);
 		}
 	}
@@ -111,8 +111,24 @@ public final class AimCrosshair {
 		return Style.parse(ZFighterClientConfig.get(KEY_HAND, "vanilla"), Style.VANILLA);
 	}
 
-	private static boolean zoomShrinks() {
+	/** Whether the crosshair shrinks with the view's zoom ({@code /crosshair zoom}). */
+	public static boolean zoomShrinks() {
 		return !"off".equals(ZFighterClientConfig.get(KEY_ZOOM, "on"));
+	}
+
+	/** The style picked for a weapon in hand ({@code weapon}) or the bare hand. */
+	public static Style style(boolean weapon) {
+		return weapon ? weaponStyle() : handStyle();
+	}
+
+	/** Picks the style for a weapon in hand or the bare hand, as {@code /crosshair weapon|hand} does (the Settings page). */
+	public static void setStyle(boolean weapon, Style style) {
+		ZFighterClientConfig.set(weapon ? KEY_WEAPON : KEY_HAND, style.id());
+	}
+
+	/** Whether it shrinks with the zoom, as {@code /crosshair zoom} sets it (the Settings page). */
+	public static void setZoom(boolean on) {
+		ZFighterClientConfig.set(KEY_ZOOM, on ? "on" : "off");
 	}
 
 	private AimCrosshair() {
@@ -170,13 +186,13 @@ public final class AimCrosshair {
 	}
 
 	private static int pick(FabricClientCommandSource source, String key, String which, Style style) {
-		ZFighterClientConfig.set(key, style.id());
+		setStyle(KEY_WEAPON.equals(key), style);
 		source.sendFeedback(Component.translatable("message.jaymospowers.crosshair.set_" + which, style.id()));
 		return Command.SINGLE_SUCCESS;
 	}
 
 	private static int zoom(FabricClientCommandSource source, boolean on) {
-		ZFighterClientConfig.set(KEY_ZOOM, on ? "on" : "off");
+		setZoom(on);
 		source.sendFeedback(Component.translatable(on ? "message.jaymospowers.crosshair.set_zoom_on" : "message.jaymospowers.crosshair.set_zoom_off"));
 		return Command.SINGLE_SUCCESS;
 	}

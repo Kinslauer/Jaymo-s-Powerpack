@@ -51,10 +51,10 @@ import org.jspecify.annotations.Nullable;
  * held by a web, a grip or a power, downed, limp as a ragdoll. Someone carrying a body only kicks their legs (the arms
  * keep the hold). On landing it eases out over {@link #LAND_FADE} ticks. Your own body isn't tipped over in first person.
  * <p>
- * A player can choose their own: the Sit key in midair goes round the styles ({@link Sitting#FALL_POSE}, Andy 2026-11-13:
- * "the sit key in midair should swap the falling pose and it should remember the last you chose next fall"). The chosen
- * one turns in at once, and every fall after holds it from start to finish in place of the random picks, still bracing
- * for the ground before landing.
+ * A player can lock their own in Settings ({@link Sitting#FALL_POSE}; Andy 2026-12-10: "now you get a random freefall
+ * animation that you can lock", moved off the Sit key). The locked one turns in at once, and every fall after holds it
+ * from start to finish in place of the random picks, still bracing for the ground before landing. Sneak held after
+ * {@code FreefallDive#MIN_FALL} blocks turns the body into the dive ({@link Style#DIVE}) and back out when let go.
  */
 public final class FreefallPose {
 	// ===== the knobs ================================================================================================
@@ -85,6 +85,8 @@ public final class FreefallPose {
 	 * {@code DIVE_PITCH} (head pointing down at the ground, not lying flat) by a fall of {@code DIVE_FULL} blocks/tick.
 	 */
 	static final float DIVE_START = 20.0F, DIVE_PITCH = 150.0F, DIVE_FULL = 2.6F;
+	/** The Sneak dive ({@link Style#DIVE}) tips from {@code DIVE_START} to {@code DIVE_PITCH} over this many ticks. */
+	static final float DIVE_TIP_TICKS = 14.0F;
 	// ================================================================================================================
 
 	/**
@@ -245,6 +247,10 @@ public final class FreefallPose {
 		if (!(entity instanceof Player player)) {
 			return false;
 		}
+		// (Andy's clip, 2026-12-10) a nanite body in any form but its own shape (the scout swarm, the ball, a block...) isn't falling
+		if (com.jaymospowers.power.nanite.form.NanoAttachments.get(player).form() != com.jaymospowers.power.nanite.form.NanoForm.HUMAN) {
+			return true;
+		}
 		if (player.isSpectator() || player.getAbilities().flying || controlled(player)
 			// a ledge hang or climb, a freerun move (wall run, bar hang...), a web's ragdoll after the lines snap
 			|| com.jaymospowers.core.Ledge.onLedge(player) || player.hasAttached(com.jaymospowers.freerun.Freerun.MOVE)
@@ -327,19 +333,20 @@ public final class FreefallPose {
 	}
 
 	/**
-	 * For the Sit key: -2 if this player isn't falling the way these poses show (on the ground, flying, diving, held...:
-	 * the key sits as usual), else the pose their fall shows now (-1: none yet), to go on to the next.
+	 * (Andy, 2026-12-10) Whether {@code player} may dive with Sneak now ({@link FreefallDiveClient}): a body that falls this
+	 * way and isn't held, flying or in another move; not a wind user (they dive anyway), not spread in a sky dive, not in a Z
+	 * Fighter's flight or on nanite jets (Sneak is theirs there).
 	 */
-	public static int fallKeyShown(Player player) {
-		if (player.onGround() || !person(player) || otherwise(player) || dives(player)) {
-			return -2;
-		}
-		Track track = TRACKS.get(player.getId());
-		Style shown = track == null ? null : track.to != Style.IMPACT ? track.to : track.from != Style.IMPACT ? track.from : null;
-		if (shown == null) {
-			shown = chosen(player);
-		}
-		return shown == null ? -1 : shown.ordinal();
+	static boolean canDive(Player player) {
+		return person(player) && !otherwise(player) && !dives(player) && !com.jaymospowers.freerun.moves.SkyDive.active(player)
+			&& !player.hasAttached(com.jaymospowers.power.zfighter.ZFighterPower.FLIGHT)
+			&& !com.jaymospowers.power.web.WebNanoGear.has(player, com.jaymospowers.power.web.WebNanoGear.BIT_JETPACK);
+	}
+
+	/** Diving with Sneak ({@link com.jaymospowers.core.FreefallDive}): your own body at once, everyone else's as the server says. */
+	private static boolean diving(LivingEntity entity) {
+		return entity instanceof Player player && (com.jaymospowers.core.FreefallDive.active(player)
+			|| player == Minecraft.getInstance().player && FreefallDiveClient.diving());
 	}
 
 	/** The fall's animations, picked when it starts (all one chosen pose, if the player chose one). */
@@ -370,8 +377,11 @@ public final class FreefallPose {
 		Style chosen = chosen(entity);
 		if (track.drop != Drop.SHORT && known && age > BRACE_AFTER && below / Math.max(falling, 0.1F) < BRACE_TICKS) {
 			want = Style.IMPACT;
+		} else if (diving(entity)) {
+			// (Andy, 2026-12-10) Sneak held: head first, turning in from the pose before like any other change, and back out
+			want = Style.DIVE;
 		} else if (chosen != null) {
-			// chosen with the Sit key (maybe just now, mid-fall: it turns in like any other change)
+			// locked in Settings (maybe just now, mid-fall: it turns in like any other change)
 			want = chosen;
 		} else if (age > SECOND_TICKS && (track.drop == Drop.LONG || below > LONG_DROP * 0.5)) {
 			want = track.second;
@@ -561,7 +571,7 @@ public final class FreefallPose {
 	 * forward, face to the ground; {@link #roll} over to the right; {@link #yaw} turned to the left). {@code age}: ticks
 	 * since it began; {@code t}: the animation clock.
 	 */
-	/** (The Sit key's falling poses are the first {@link Sitting#FALL_POSES} of these, in this order: the brace stays last.) */
+	/** (The falling poses Settings can lock are the first {@link Sitting#FALL_POSES} of these, in this order: the brace and the dive come after.) */
 	public enum Style {
 		/** Our own flail (this class's first one): arms thrown up and out, windmilling, legs kicking apart, looking down at the ground. */
 		WINDMILL {
@@ -812,6 +822,27 @@ public final class FreefallPose {
 				put(o, LEFT_ARM, -2.5F, 0.5F, 0.3F);
 				put(o, RIGHT_LEG, -0.45F, 0.0F, 0.03F);
 				put(o, LEFT_LEG, -0.35F, 0.0F, -0.03F);
+			}
+		},
+		/**
+		 * (Andy, 2026-12-10) The freefall dive, Sneak held ({@code core.FreefallDive}): Leap of Faith's and the wind's dive, head
+		 * first, arms swept back along the sides, legs together, chin up to see the ground; tipping over from
+		 * {@link #DIVE_START} degrees to {@link #DIVE_PITCH} over {@link #DIVE_TIP_TICKS}. Never picked at random or locked.
+		 */
+		DIVE {
+			@Override
+			void pose(float[] o, float age, float t) {
+				put(o, HEAD, -0.9F, 0.0F, 0.0F);
+				put(o, RIGHT_ARM, 0.35F, 0.0F, 0.25F);
+				put(o, LEFT_ARM, 0.35F, 0.0F, -0.25F);
+				put(o, RIGHT_LEG, 0.05F + Mth.sin(t * 0.3F) * 0.04F, 0.0F, 0.03F);
+				put(o, LEFT_LEG, 0.05F - Mth.sin(t * 0.3F) * 0.04F, 0.0F, -0.03F);
+			}
+
+			@Override
+			float pitch(float age, float t, int seed) {
+				float k = Mth.clamp(age / DIVE_TIP_TICKS, 0.0F, 1.0F);
+				return Mth.lerp(k * k * (3.0F - 2.0F * k), DIVE_START, DIVE_PITCH);
 			}
 		};
 

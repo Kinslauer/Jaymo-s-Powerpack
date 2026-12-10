@@ -133,6 +133,25 @@ public final class RigSuit {
 	 */
 	public static final RenderStateDataKey<int[]> POURED = RenderStateDataKey.create(() -> "jaymospowers:rig_suit_poured");
 
+	/**
+	 * (Andy 2026-12-10, "the nanite suit clips with the bandages when you crouch and move") The armour slots (SuitRules'
+	 * bits) the Rig's plates are drawn over this frame, worn or poured by the nanite suit: its pieces leave the render
+	 * state's equipment ({@link #extract}), so what hides under armour asks here too ({@code DressingsLayer}).
+	 */
+	public static int drawnSlots(net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState state) {
+		float[] ages = state.getData(AGES);
+		if (ages == null) {
+			return 0;
+		}
+		int slots = 0;
+		for (int i = 0; i < ages.length && i < PIECES.length; i++) {
+			if (ages[i] >= 0.0F) {
+				slots |= com.jaymospowers.power.nanite.form.SuitRules.bit(PIECES[i].slot);
+			}
+		}
+		return slots;
+	}
+
 	/** The armour slots (SuitRules' bits) drawn as poured plates this frame. */
 	public static int pouredSlots(net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState state) {
 		int[] poured = state.getData(POURED);

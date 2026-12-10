@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.jaymospowers.client.power.nanite.cloud.CloudCapture;
 import com.jaymospowers.client.power.nanite.cloud.CloudRegistry;
 import com.jaymospowers.client.power.nanite.cloud.Layer;
 import com.jaymospowers.client.power.nanite.cloud.PlayerFrame;
@@ -75,7 +76,9 @@ public abstract class McaBodyCubesMixin {
 		final AvatarRenderState avatar = (AvatarRenderState) state;
 		// (MCA's pictures are made in game and can be remade under the same name: plain textures, no machined tiles)
 		final RenderType drawType = avatar.isInvisible ? renderType : RenderTypes.entityCutout(texture);
-		frame.addLayer(new Layer(model, state, drawType, light, overlay, color, uvMapping, 1.0F, poseStack.last().copy(), collector, outlineColor, texture, null));
+		// (the layer may have been handed the cloud's stand-in queue, CloudCapture: the cubes are drawn into the real one)
+		frame.addLayer(new Layer(model, state, drawType, light, overlay, color, uvMapping, 1.0F, poseStack.last().copy(), CloudCapture.unwrap(collector),
+			outlineColor, texture, null));
 		if (frame.vanillaToo) {
 			original.call(collector, model, state, poseStack, renderType, light, overlay, color, uvMapping, outlineColor);
 		}

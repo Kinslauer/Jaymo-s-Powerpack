@@ -87,5 +87,21 @@
 	"menu.jaymospowers.character.ki.tip": "Your ki, spent on blasts and flight and gathered back by charging up.",
 	"menu.jaymospowers.character.no_power.tip": "Your power hasn't woken yet.",
 	"menu.jaymospowers.character.mastery.tip": "Mastery grows as you use your power, and unlocks its abilities in turn. The Powers page has the rest.",
-	"menu.jaymospowers.notices.tips.tip": "The cards in the top right corner that tell you something once. Press to turn them off or on."
+	"menu.jaymospowers.notices.tips.tip": "The cards in the top right corner that tell you something once. Press to turn them off or on.",
+	"menu.jaymospowers.tab.settings": "Settings",
+	"menu.jaymospowers.settings.title": "Settings",
+	"menu.jaymospowers.settings.keys": "Controls...",
+	"menu.jaymospowers.settings.keys.tip": "Keys are set in Controls, with the rest of the game's.",
+	"menu.jaymospowers.settings.open": "Open...",
+	"menu.jaymospowers.settings.next_start": "(from next start)",
+	"menu.jaymospowers.settings.how": "Click for the next choice, right click for the one before.",
+	"menu.jaymospowers.settings.on": "On",
+	"menu.jaymospowers.settings.off": "Off",
+	"menu.jaymospowers.settings.section.look": "Look",
+	"menu.jaymospowers.settings.section.motion": "Camera and motion",
+	"menu.jaymospowers.settings.section.blood": "Blood",
+	"menu.jaymospowers.settings.section.hud": "HUD and hints",
+	"menu.jaymospowers.settings.section.moving": "Moving",
+	"menu.jaymospowers.settings.section.sound": "Sound",
+	"menu.jaymospowers.settings.section.powers": "Powers"
 }

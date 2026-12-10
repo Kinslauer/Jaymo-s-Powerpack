@@ -651,6 +651,11 @@ final class ActionWheelScreen extends Screen {
 			player.sendOverlayMessage(ReadyMove.unbound()
 				? Component.translatable("message.jaymospowers.ready_move.unbound", name)
 				: Component.translatable("message.jaymospowers.ready_move.readied", name, ReadyMove.keyName()));
+			// (Andy, 2026-12-10: a tap "should always get you the last action") a tap of ] uses this move too
+			if (slot != last()) {
+				last = slot;
+				save();
+			}
 			return;
 		}
 		if (slot != last()) {
@@ -670,10 +675,24 @@ final class ActionWheelScreen extends Screen {
 		super.removed();
 	}
 
-	/** A tap of ]: whatever was picked last on the wheel (Sit at first); with an expression being built, lets it go. */
+	/**
+	 * A tap of ]: whatever was picked last on the wheel (Sit at first), on the ground or in the air; with an expression being
+	 * built, lets it go. (Andy, 2026-12-10: "a tap should always get you the last action") A power move picked on the Powers
+	 * ring is used, as a tap of its key ({@link ReadyMove#tap}); a slot that opens a menu repeats what was picked inside it
+	 * this session ({@link WheelRepeat}), and opens the menu only until something has been.
+	 */
 	static void tap(Player player) {
 		if (ExpressionBuild.building()) {
 			ExpressionBuild.letGo();
+			return;
+		}
+		if (keySlot(last())) {
+			ReadyMove.tap(last() - KEY_BASE);
+			return;
+		}
+		Runnable inner = last() >= 0 && last() < IDS.length ? WheelRepeat.of(IDS[last()]) : null;
+		if (inner != null) {
+			inner.run();
 			return;
 		}
 		if (last() == EXPRESSIONS) {
@@ -776,7 +795,9 @@ final class ActionWheelScreen extends Screen {
 			}
 			case NANITES -> {
 				if (com.jaymospowers.power.nanite.form.NanoAttachments.get(player).absorbed() && player instanceof net.minecraft.client.player.LocalPlayer local) {
-					Minecraft.getInstance().schedule(() -> com.jaymospowers.client.power.nanite.PowerWheel.open(Minecraft.getInstance(), local));
+					// (its hint names ], which opened it: the wheel's own key may be unbound)
+					Minecraft.getInstance().schedule(() -> com.jaymospowers.client.power.nanite.PowerWheel.open(Minecraft.getInstance(), local,
+						MeditateClient.sitKey()));
 				}
 			}
 			case ARSENAL_PLACES -> {
@@ -807,7 +828,7 @@ final class ActionWheelScreen extends Screen {
 				java.nio.file.Path file = file();
 				if (java.nio.file.Files.exists(file)) {
 					int read = Integer.parseInt(java.nio.file.Files.readString(file).trim());
-					if (read >= 0 && read < IDS.length || draughtOf(read) != null) {
+					if (read >= 0 && read < IDS.length || draughtOf(read) != null || read >= KEY_BASE && read < KEY_BASE + KEY_SLOTS.length) {
 						last = read;
 					}
 				}

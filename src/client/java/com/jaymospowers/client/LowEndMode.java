@@ -107,7 +107,12 @@ public final class LowEndMode {
 	}
 
 	private static int toggle(FabricClientCommandSource source, boolean wanted) {
-		Minecraft client = source.getClient();
+		set(source.getClient(), wanted);
+		return Command.SINGLE_SUCCESS;
+	}
+
+	/** Switches low-end mode on or off, as {@code /lowend} does (the Settings page's switch). */
+	public static void set(Minecraft client, boolean wanted) {
 		client.execute(() -> LookSwitch.runWhenIdle(client, () -> {
 			if (wanted != on) {
 				Properties state = load();
@@ -121,7 +126,6 @@ public final class LowEndMode {
 				LookSwitch.begin(client);
 			}
 		}));
-		return Command.SINGLE_SUCCESS;
 	}
 
 	/** True when this install has never launched with the pack: no low-end file yet ({@link NewPlayerDefaults}). */

@@ -59,6 +59,7 @@ final class HeritageScreen extends Screen {
 	}
 
 	static void register() {
+		HeritageToast.register();
 		ClientPlayNetworking.registerGlobalReceiver(Heritage.Open.TYPE, (payload, context) -> {
 			owed |= payload.forced();
 			context.client().gui.setScreen(new HeritageScreen(payload.forced()));

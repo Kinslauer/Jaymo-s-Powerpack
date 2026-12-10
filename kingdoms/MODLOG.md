@@ -24144,3 +24144,19 @@ From Andy's clip ("buggy intro editor, and hanging color picker"):
 - **Colour picker hanging off the frame**: MCA sizes its colour pickers to the bottom of the screen, not of our frame, so on the Hair page the natural hair colour square hung out under the frame. A picker that would run past the frame is now as tall as the room left in it and as wide as the column (`McaEditorFitMixin`, `McaCreatorStyle.frameInsideBottom`). Same for the skin and eye pickers.
 - **3D hair editor preview**: the figure in the 3D hair editor still wore your old MCA flat hair under the 3D hair, so picking Bald still showed hair, long flat strands hung down the body at every length, and a grey 3D afro sat over dark hair. The figure now shows the base as Done will leave it: cut to the head, none on a bald or cropped pick, and in the colour being picked (`IhgHair.keptLayer`, `IhgHair.layerColor`, `HairGrowth.scalpOf`).
 - Built and compiled; not played.
+
+## 0.19.9 (2026-12-10): Less lag from guards and errands that can't reach where they're sent (#3093)
+
+A hall or gate guard whose post can't be reached, and anyone else sent again and again to a spot there's no way to, no longer searches for a path there every second. The first failure waits a second as before, and each failure there in a row waits twice as long, up to ten seconds. These searches were a large part of the server's time in a stall after a teleport.
+
+## 0.19.10 (2026-12-10): Kingdoms settings on the Settings page, horse and dog wheel taps repeat (#3096)
+
+- Powers' new Settings page lists Kingdoms' own settings (`KingdomsSettings`): the night vision filter, the story narrator and story music, the microphone (Windows only), and the shared bed's close shot and hearts. Their buttons and commands still work.
+- A tap of ] after picking on the horse or dog wheel repeats that pick (`WheelRepeatShare`).
+- Built; checked by compiling. Not played.
+
+## 0.19.11 (2026-12-10): heritage unlock toast, 3D hair as nanite cubes (#3095)
+
+- **Heritage unlock toast**: waking an earned heritage (Swarm, Endborn, Dragonblood, Stormborn, Deepborn, Hollow, Divine-born, Bio-built) no longer prints "Something old stirs in your blood" in chat. It waits until your next respawn after a death, then comes up as one toast in the advancement frame: "New heritage unlocked" over the heritage's name, with its icon from the heritage screen and the low amethyst chime. Several woken since your last death share one toast (all names on a line when they fit, else they take turns with their icons). A heritage a life-story road hands you stays silent. `Heritage.UNSHOWN` (saved, kept through death), `Heritage.Awoke`, `HeritageToast`, `LifeStory` uses `unlockQuietly`.
+- **3D hair in a nanite form**: when Jaymo's Powers turns a nanite host's worn things into the cloud's cubes, Immersive Hair Growth's hair goes as one-texel cubes in its own colour (built once per hair look from the hair's faces), so it flies apart with the swarm and comes back on the head instead of floating where the head was. `IhgHair.cubeHair`, asked through the object share (`jaymospowers:cloud_capture`).
+- Compiled; not played. The toast and the hair cubes were not seen in game.

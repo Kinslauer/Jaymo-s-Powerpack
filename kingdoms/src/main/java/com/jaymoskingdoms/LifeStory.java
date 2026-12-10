@@ -1451,7 +1451,8 @@ public final class LifeStory {
 		}
 		if (road != null && road.makes() != null) {
 			heritage = road.makes();
-			Heritage.unlock(player, heritage);
+			// (no toast: the player picked this road themselves)
+			Heritage.unlockQuietly(player, heritage);
 		}
 		// (Andy, 2026-11-17) a bound blood's faith is its patron's, whatever page came back (Faiths.bound)
 		Patron bound = Faiths.bound(heritage);
@@ -1596,7 +1597,7 @@ public final class LifeStory {
 			return;
 		}
 		if (road.makes() != null && heritage != road.makes()) {
-			Heritage.unlock(player, road.makes());
+			Heritage.unlockQuietly(player, road.makes());
 			Heritage.set(player, road.makes());
 			HeritageVariants.choose(player, road.makes(), payload.look());
 			Stats.attributes(player);

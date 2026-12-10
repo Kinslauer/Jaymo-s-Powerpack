@@ -34,12 +34,17 @@ public final class CritPunchClient {
 			.then(ClientCommands.literal("off").executes(c -> set(c.getSource(), false)))));
 	}
 
-	private static boolean on() {
+	public static boolean on() {
 		return !"off".equals(ZFighterClientConfig.get(KEY, "on"));
 	}
 
-	private static int set(net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource source, boolean on) {
+	/** Switches the crit punch on or off, as {@code /critpunch} does (the Settings page's switch). */
+	public static void set(boolean on) {
 		ZFighterClientConfig.set(KEY, on ? "on" : "off");
+	}
+
+	private static int set(net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource source, boolean on) {
+		set(on);
 		source.sendFeedback(Component.translatable(on ? "message.jaymospowers.critpunch.on" : "message.jaymospowers.critpunch.off"));
 		return Command.SINGLE_SUCCESS;
 	}

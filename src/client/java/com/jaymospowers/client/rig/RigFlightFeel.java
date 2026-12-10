@@ -57,11 +57,11 @@ public final class RigFlightFeel {
 	}
 
 	/** Whether a take-off from the ground goes straight on into full flight. */
-	static boolean jetStart() {
+	public static boolean jetStart() {
 		return "true".equals(ZFighterClientConfig.get(KEY_JET_START, "false"));
 	}
 
-	static void toggleJetStart() {
+	public static void toggleJetStart() {
 		ZFighterClientConfig.set(KEY_JET_START, Boolean.toString(!jetStart()));
 	}
 
