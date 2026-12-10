@@ -89,7 +89,7 @@ public final class ScreenShake {
 		}
 	}
 
-	static void init() {
+	public static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(Shakes.Shake.TYPE, (payload, context) -> add(payload.strength(), payload.ticks(), payload.from()));
 		ClientTickEvents.END_CLIENT_TICK.register(ScreenShake::tick);
 		intensity = percent() / 100.0F;
