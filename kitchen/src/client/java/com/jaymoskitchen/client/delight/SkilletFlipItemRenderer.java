@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.delight;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.client.mixin.CuboidItemModelWrapperAccessor;
 import com.jaymoskitchen.delight.SkilletItem;
@@ -84,7 +85,7 @@ public class SkilletFlipItemRenderer implements ItemModel {
 				poseStack.translate(0.5, 1 / 16.0F, 0.5);
 				if (argument.flipTimestamp != -1 && argument.displayContext != ItemDisplayContext.GUI) {
 					float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-					animation = Mth.clamp(((level.getGameTime() - argument.flipTimestamp) + partial) / SkilletItem.FLIP_TIME, 0, 1);
+					animation = KMth.clamp(((level.getGameTime() - argument.flipTimestamp) + partial) / SkilletItem.FLIP_TIME, 0, 1);
 					poseStack.translate(0, FLIP_HEIGHT * Mth.sin(animation * Mth.PI), 0);
 					poseStack.rotateDegrees(Axis.XP, 180 * (argument.flipped ? animation + 1.0F : animation));
 				} else {
@@ -160,7 +161,7 @@ public class SkilletFlipItemRenderer implements ItemModel {
 			return;
 		}
 		float partial = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
-		float animation = Mth.clamp(((level.getGameTime() - time) + partial) / SkilletItem.FLIP_TIME, 0, 1);
+		float animation = KMth.clamp(((level.getGameTime() - time) + partial) / SkilletItem.FLIP_TIME, 0, 1);
 		float angle = (-Mth.sin(animation * Mth.TWO_PI) * ARM_TIP + ARM_REST) * (float) (Math.PI / 180.0);
 		if (arm == HumanoidArm.LEFT) {
 			model.leftArm.xRot = angle;

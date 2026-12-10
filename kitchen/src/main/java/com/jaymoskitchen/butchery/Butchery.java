@@ -22,7 +22,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
@@ -78,11 +78,11 @@ public final class Butchery {
 	public static void register() {
 		ResourceKey<Block> hookKey = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("meat_hook"));
 		MEAT_HOOK = Registry.register(BuiltInRegistries.BLOCK, hookKey, new MeatHookBlock(BlockBehaviour.Properties.of()
-			.mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.CHAIN).noOcclusion().noCollision().setId(hookKey)));
+			.mapColor(MapColor.METAL).strength(2.0F).sound(BlockSoundSets.CHAIN).noOcclusion().noCollision().setId(hookKey)));
 		blockItem("meat_hook", MEAT_HOOK);
 		ResourceKey<Block> grateKey = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("blood_grate"));
 		BLOOD_GRATE = Registry.register(BuiltInRegistries.BLOCK, grateKey, new BloodGrateBlock(BlockBehaviour.Properties.of()
-			.mapColor(MapColor.METAL).strength(3.0F).sound(SoundType.IRON).noOcclusion().setId(grateKey)));
+			.mapColor(MapColor.METAL).strength(3.0F).sound(BlockSoundSets.IRON).noOcclusion().setId(grateKey)));
 		blockItem("blood_grate", BLOOD_GRATE);
 		ResourceKey<Item> bottleKey = ResourceKey.create(Registries.ITEM, JaymosKitchen.id("blood_bottle"));
 		BLOOD_BOTTLE = Registry.register(BuiltInRegistries.ITEM, bottleKey, new BloodBottleItem(new Item.Properties()
@@ -94,20 +94,20 @@ public final class Butchery {
 		// offal is set down on the ground as a gut pile (OffalPileBlock), like a loose stone; it keeps its item name
 		ResourceKey<Block> pileKey = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("offal_pile"));
 		OFFAL_PILE = Registry.register(BuiltInRegistries.BLOCK, pileKey, new OffalPileBlock(BlockBehaviour.Properties.of()
-			.mapColor(MapColor.COLOR_RED).instabreak().sound(SoundType.SLIME_BLOCK).noCollision().noOcclusion().randomTicks()
+			.mapColor(MapColor.COLOR_RED).instabreak().sound(BlockSoundSets.SLIME_BLOCK).noCollision().noOcclusion().randomTicks()
 			.setId(pileKey)));
 		OFFAL = item("offal", properties -> new BlockItem(OFFAL_PILE, properties), new Item.Properties().food(food(2, 0.1F)));
 		COOKED_OFFAL = item("cooked_offal", Item::new, new Item.Properties().food(food(5, 0.6F)));
 		// (Andy, 2026-11-19: "intestines and offal should fall from gibs") a heap of gut rope, set down as a gut pile is
 		ResourceKey<Block> gutKey = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("intestines_pile"));
 		INTESTINES_PILE = Registry.register(BuiltInRegistries.BLOCK, gutKey, new OffalPileBlock(BlockBehaviour.Properties.of()
-			.mapColor(MapColor.COLOR_PINK).instabreak().sound(SoundType.SLIME_BLOCK).noCollision().noOcclusion().randomTicks()
+			.mapColor(MapColor.COLOR_PINK).instabreak().sound(BlockSoundSets.SLIME_BLOCK).noCollision().noOcclusion().randomTicks()
 			.setId(gutKey)));
 		INTESTINES = item("intestines", properties -> new BlockItem(INTESTINES_PILE, properties), new Item.Properties().food(food(2, 0.1F)));
 		// ("crushing should leave white debris and smaller offal like pebbles called brain matter")
 		ResourceKey<Block> brainKey = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("brain_matter_pile"));
 		BRAIN_MATTER_PILE = Registry.register(BuiltInRegistries.BLOCK, brainKey, new BrainMatterBlock(BlockBehaviour.Properties.of()
-			.mapColor(MapColor.TERRACOTTA_WHITE).instabreak().sound(SoundType.SLIME_BLOCK).noCollision().noOcclusion().randomTicks()
+			.mapColor(MapColor.TERRACOTTA_WHITE).instabreak().sound(BlockSoundSets.SLIME_BLOCK).noCollision().noOcclusion().randomTicks()
 			.setId(brainKey)));
 		BRAIN_MATTER = item("brain_matter", properties -> new BlockItem(BRAIN_MATTER_PILE, properties), new Item.Properties());
 		SUPPLE_LEATHER = item("supple_leather", Item::new, new Item.Properties());
@@ -115,13 +115,13 @@ public final class Butchery {
 		HARDENED_LEATHER = item("hardened_leather", Item::new, new Item.Properties());
 		ResourceKey<Block> rugKey = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("hide_rug"));
 		HIDE_RUG = Registry.register(BuiltInRegistries.BLOCK, rugKey, new net.minecraft.world.level.block.CarpetBlock(BlockBehaviour.Properties.of()
-			.mapColor(MapColor.COLOR_BROWN).strength(0.1F).sound(SoundType.WOOL).ignitedByLava().setId(rugKey)));
+			.mapColor(MapColor.COLOR_BROWN).strength(0.1F).sound(BlockSoundSets.WOOL).ignitedByLava().setId(rugKey)));
 		blockItem("hide_rug", HIDE_RUG);
 		// each animal's own rug, tinted and named for it (HideOrigin)
 		com.jaymoskitchen.tanning.HideOrigin.registerRugs(id -> {
 			ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id(id));
 			Block rug = Registry.register(BuiltInRegistries.BLOCK, key, new net.minecraft.world.level.block.CarpetBlock(BlockBehaviour.Properties.of()
-				.mapColor(MapColor.COLOR_BROWN).strength(0.1F).sound(SoundType.WOOL).ignitedByLava().setId(key)));
+				.mapColor(MapColor.COLOR_BROWN).strength(0.1F).sound(BlockSoundSets.WOOL).ignitedByLava().setId(key)));
 			blockItem(id, rug);
 			return rug;
 		});

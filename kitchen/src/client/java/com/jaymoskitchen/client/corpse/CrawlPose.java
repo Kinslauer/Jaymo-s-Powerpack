@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.corpse;
 
+import com.jaymoskitchen.KMth;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -122,9 +123,9 @@ public final class CrawlPose {
 		float yaw = state.yRot * Mth.DEG_TO_RAD;
 		float pitch = state.xRot * Mth.DEG_TO_RAD;
 		float lift = Math.abs(sin) * effort * HEAD_LIFT;
-		head.xRot = Mth.lerp(amount, head.xRot, -Mth.HALF_PI + Mth.clamp(pitch, -0.6F, 0.8F) - lift + 0.3F);
+		head.xRot = Mth.lerp(amount, head.xRot, -Mth.HALF_PI + KMth.clamp(pitch, -0.6F, 0.8F) - lift + 0.3F);
 		head.yRot = Mth.lerp(amount, head.yRot, 0.0F);
-		head.zRot = Mth.lerp(amount, head.zRot, -Mth.clamp(yaw, -1.2F, 1.2F));
+		head.zRot = Mth.lerp(amount, head.zRot, -KMth.clamp(yaw, -1.2F, 1.2F));
 	}
 
 	/** Where in the stroke: a slow struggle, quicker for the ground it covers. */

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.cooking.hands;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.cooking.Quality;
 import com.jaymoskitchen.cooking.Sear;
 import java.util.ArrayList;
@@ -57,7 +58,7 @@ final class SearRun extends Run {
 	private void endRound(int result) {
 		results.add(result);
 		feedback = FEEDBACK_TICKS;
-		table.playBlock(result == 0 ? SoundEvents.FIRE_EXTINGUISH : SoundEvents.ANVIL_PLACE, 0.5F, result == 2 ? 1.6F : result == 1 ? 1.2F : 0.8F);
+		table.playBlock(result == 0 ? SoundEvents.FIRE_EXTINGUISH : BlockSfx.place(SoundEvents.ANVIL), 0.5F, result == 2 ? 1.6F : result == 1 ? 1.2F : 0.8F);
 		table.level.sendParticles(result == 0 ? ParticleTypes.SMOKE : ParticleTypes.FLAME, table.pos.getX() + 0.5, table.pos.getY() + 1.0,
 			table.pos.getZ() + 0.5, 4, 0.15, 0.05, 0.15, 0.02);
 		table.sync(table.level.getServer().getTickCount(), true);

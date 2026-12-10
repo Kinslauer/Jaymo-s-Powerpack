@@ -1,5 +1,6 @@
 package com.jaymoskitchen.horse;
 
+import com.jaymoskitchen.BlockSfx;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -43,7 +44,7 @@ public class CartItem extends Item {
 			return InteractionResult.FAIL;
 		}
 		level.addFreshEntity(cart);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
+		level.playSound(null, at.x, at.y, at.z, BlockSfx.place(SoundEvents.WOOD), SoundSource.BLOCKS, 1.0F, 0.8F);
 		context.getItemInHand().consume(1, player);
 		return InteractionResult.SUCCESS_SERVER;
 	}

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.cooking.Dish;
 import com.jaymoskitchen.cooking.Smoke;
 import java.util.Map;
@@ -106,7 +107,7 @@ final class SmokerView {
 		graphics.fillGradient(boxL, baseY - 40, boxR, baseY - 8, glow & 0x00FFFFFF, (0x90 << 24) | (glow & 0x00FFFFFF));
 		for (int x = boxL + 4; x < boxR - 4; x += 8) {
 			float flick = Mth.sin(time * 0.3F + x * 0.37F) * 0.5F + 0.5F;
-			int ember = lerp(0xFF3A1A10, glow, Mth.clamp(heat * 1.2F * (0.6F + 0.4F * flick), 0.0F, 1.0F));
+			int ember = lerp(0xFF3A1A10, glow, KMth.clamp(heat * 1.2F * (0.6F + 0.4F * flick), 0.0F, 1.0F));
 			graphics.fill(x, baseY - 8, x + 6, baseY - 3, ember);
 		}
 
@@ -138,9 +139,9 @@ final class SmokerView {
 					color = OUTLINE;
 				} else {
 					int[] shade = SHADES.get(c);
-					color = lerp(shade[0], shade[1], Mth.clamp(cure, 0.0F, 1.0F));
+					color = lerp(shade[0], shade[1], KMth.clamp(cure, 0.0F, 1.0F));
 					if (c != 'h') {
-						color = lerp(color, 0xFF141010, Mth.clamp(scorch, 0.0F, 1.0F) * 0.85F);
+						color = lerp(color, 0xFF141010, KMth.clamp(scorch, 0.0F, 1.0F) * 0.85F);
 					}
 				}
 				graphics.fill(left + x * SCALE, spriteTop + y * SCALE, left + (x + 1) * SCALE, spriteTop + (y + 1) * SCALE, color);

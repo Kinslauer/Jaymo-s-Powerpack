@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.corpse;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.corpse.Reanimation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -54,7 +55,7 @@ public final class ReanimatePose {
 			float steps = k * FITS;
 			float step = (float) Math.floor(steps);
 			float into = steps - step;
-			float jerked = (step + Mth.clamp(into * 2.5F, 0.0F, 1.0F)) / FITS;
+			float jerked = (step + KMth.clamp(into * 2.5F, 0.0F, 1.0F)) / FITS;
 			return 90.0F * jerked;
 		}
 		float k = (t - TIP_END) / (1.0F - TIP_END);
@@ -68,7 +69,7 @@ public final class ReanimatePose {
 			return;
 		}
 		float up = upDegrees(t);
-		float lying = 1.0F - Mth.clamp(up / 90.0F, 0.0F, 1.0F);
+		float lying = 1.0F - KMth.clamp(up / 90.0F, 0.0F, 1.0F);
 		poseStack.translate(0.0F, LIFT * lying, 0.0F);
 		// (about the feet: the origin here is where they stand) the twitch while it lies there
 		float twitch = t <= ARMS_SHARE ? Mth.sin(state.ageInTicks * 2.1F) * 1.5F : 0.0F;
@@ -85,7 +86,7 @@ public final class ReanimatePose {
 			return;
 		}
 		// the arms come up in the first part, in two jerks, then stay up and reaching
-		float arms = t <= ARMS_SHARE ? (t < ARMS_SHARE * 0.5F ? 0.4F : 1.0F) * Mth.clamp(t / (ARMS_SHARE * 0.35F), 0.0F, 1.0F) : 1.0F;
+		float arms = t <= ARMS_SHARE ? (t < ARMS_SHARE * 0.5F ? 0.4F : 1.0F) * KMth.clamp(t / (ARMS_SHARE * 0.35F), 0.0F, 1.0F) : 1.0F;
 		float shake = Mth.sin(living.ageInTicks * 1.7F) * 0.05F;
 		humanoid.rightArm.xRot = ARMS_UP * arms + shake;
 		humanoid.leftArm.xRot = ARMS_UP * arms - shake;

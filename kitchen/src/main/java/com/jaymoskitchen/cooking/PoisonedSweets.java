@@ -1,5 +1,6 @@
 package com.jaymoskitchen.cooking;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.JaymosKitchen;
 import com.mojang.serialization.Codec;
 import java.util.List;
@@ -48,7 +49,7 @@ import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CakeBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
@@ -110,7 +111,7 @@ public final class PoisonedSweets {
 			DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
 		ResourceKey<Block> cakeKey = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("toxic_cake"));
 		TOXIC_CAKE = Registry.register(BuiltInRegistries.BLOCK, cakeKey, new ToxicCakeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GREEN)
-			.forceSolidOn().strength(0.5F).sound(SoundType.WOOL).pushReaction(net.minecraft.world.level.material.PushReaction.POPPED).setId(cakeKey)));
+			.forceSolidOn().strength(0.5F).sound(BlockSoundSets.WOOL).pushReaction(net.minecraft.world.level.material.PushReaction.POPPED).setId(cakeKey)));
 		ResourceKey<EntityType<?>> entityKey = ResourceKey.create(Registries.ENTITY_TYPE, JaymosKitchen.id("toxic_cake"));
 		CAKE_ENTITY = Registry.register(BuiltInRegistries.ENTITY_TYPE, entityKey, EntityType.Builder.<ToxicCakeEntity>of(ToxicCakeEntity::new, MobCategory.MISC)
 			.noLootTable().sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).build(entityKey));
@@ -236,7 +237,7 @@ public final class PoisonedSweets {
 					}
 				}
 				server.broadcastEntityEvent(this, SPLAT_EVENT);
-				playSound(SoundEvents.SLIME_BLOCK_HIT, 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
+				playSound(BlockSfx.hit(SoundEvents.SLIME_BLOCK), 1.0F, (random.nextFloat() - random.nextFloat()) * 0.2F + 1.0F);
 				discard();
 			}
 		}

@@ -15,6 +15,10 @@ import org.spongepowered.asm.mixin.Mixin;
  */
 @Mixin(WaterFluid.class)
 abstract class RainRefillMixin extends Fluid {
+	private RainRefillMixin(Fluid.Properties properties) {
+		super(properties);
+	}
+
 	@Override
 	protected boolean isRandomlyTicking() {
 		return true;

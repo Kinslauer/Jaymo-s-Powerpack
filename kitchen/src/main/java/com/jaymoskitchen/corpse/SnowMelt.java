@@ -1,5 +1,9 @@
 package com.jaymoskitchen.corpse;
 
+import net.minecraft.world.item.Items;
+import net.minecraft.core.particles.ItemParticleOption;
+import com.jaymoskitchen.KMth;
+import com.jaymoskitchen.BlockSfx;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -40,7 +44,7 @@ public final class SnowMelt {
 
 	/** How far through its melt it is, 0 to 1, for drawing. */
 	public static float progress(float deathTime) {
-		return Mth.clamp(deathTime / MELT_TICKS, 0.0F, 1.0F);
+		return KMth.clamp(deathTime / MELT_TICKS, 0.0F, 1.0F);
 	}
 
 	/** One tick of melting, in place of {@code LivingEntity#tickDeath} (both sides). */
@@ -57,13 +61,13 @@ public final class SnowMelt {
 		level.sendParticles(ParticleTypes.SNOWFLAKE, golem.getX(), golem.getY() + height, golem.getZ(), FLAKES_PER_TICK,
 			width * 0.4, 0.05, width * 0.4, 0.01);
 		if (golem.deathTime == 1) {
-			level.playSound(null, golem.getX(), golem.getY(), golem.getZ(), SoundEvents.SNOW_BREAK, SoundSource.NEUTRAL, 1.0F, 0.8F);
+			level.playSound(null, golem.getX(), golem.getY(), golem.getZ(), BlockSfx.breakOf(SoundEvents.SNOW), SoundSource.NEUTRAL, 1.0F, 0.8F);
 		} else if (golem.deathTime % CRUNCH_EVERY == 0) {
-			level.playSound(null, golem.getX(), golem.getY(), golem.getZ(), SoundEvents.POWDER_SNOW_STEP, SoundSource.NEUTRAL, 0.6F,
+			level.playSound(null, golem.getX(), golem.getY(), golem.getZ(), BlockSfx.step(SoundEvents.POWDER_SNOW), SoundSource.NEUTRAL, 0.6F,
 				0.7F + level.getRandom().nextFloat() * 0.2F);
 		}
 		if (golem.deathTime >= MELT_TICKS) {
-			level.sendParticles(ParticleTypes.ITEM_SNOWBALL, golem.getX(), golem.getY() + 0.2, golem.getZ(), 12, 0.3, 0.1, 0.3, 0.1);
+			level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.SNOWBALL), golem.getX(), golem.getY() + 0.2, golem.getZ(), 12, 0.3, 0.1, 0.3, 0.1);
 			leaveSnow(level, golem.blockPosition());
 			// no puff of smoke (vanilla's event 60): there's nothing left of it but the snow
 			golem.remove(Entity.RemovalReason.KILLED);

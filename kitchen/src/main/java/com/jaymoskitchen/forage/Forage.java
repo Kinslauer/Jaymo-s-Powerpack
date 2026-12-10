@@ -26,7 +26,7 @@ import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FlowerPotBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity.Occupant;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -78,13 +78,13 @@ public final class Forage {
 		PUFFBALL_BLOCK = mushroom("puffball", Block.box(2, 0, 4, 12, 7, 13), MapColor.SNOW, 0, false);
 
 		MYCELIAL_SOIL = block("mycelial_soil", MycelialSoilBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY)
-			.strength(0.6F).sound(SoundType.ROOTED_DIRT).randomTicks());
+			.strength(0.6F).sound(BlockSoundSets.ROOTED_DIRT).randomTicks());
 		TRUFFLE_SOIL = block("truffle_soil", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.6F)
-			.sound(SoundType.ROOTED_DIRT));
+			.sound(BlockSoundSets.ROOTED_DIRT));
 		CULTIVATION_LOG = block("cultivation_log", CultivationLogBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
-			.strength(1.5F).sound(SoundType.WOOD).noOcclusion().randomTicks().ignitedByLava().lightLevel(Forage::logLight));
+			.strength(1.5F).sound(BlockSoundSets.WOOD).noOcclusion().randomTicks().ignitedByLava().lightLevel(Forage::logLight));
 		HARVEST_HIVE = block("harvest_hive", HarvestHiveBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
-			.strength(0.6F).sound(SoundType.WOOD).ignitedByLava());
+			.strength(0.6F).sound(BlockSoundSets.WOOD).ignitedByLava());
 		HIVE_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKitchen.id("harvest_hive"),
 			new BlockEntityType<>(HarvestHiveEntity::new, Set.of(HARVEST_HIVE)));
 
@@ -149,7 +149,7 @@ public final class Forage {
 	/** A small mushroom block and its flower pot. */
 	private static Block mushroom(String id, VoxelShape shape, MapColor color, int light, boolean lateSummerOnly) {
 		Block block = block(id, p -> new ForageMushroomBlock(shape, lateSummerOnly, p), BlockBehaviour.Properties.of().mapColor(color)
-			.noCollision().instabreak().randomTicks().sound(SoundType.FUNGUS).offsetType(BlockBehaviour.OffsetType.XZ)
+			.noCollision().instabreak().randomTicks().sound(BlockSoundSets.FUNGUS).offsetType(BlockBehaviour.OffsetType.XZ)
 			.lightLevel(state -> light).pushReaction(PushReaction.POPPED));
 		block("potted_" + id, p -> new FlowerPotBlock(block, p), BlockBehaviour.Properties.of().instabreak().noOcclusion()
 			.lightLevel(state -> light).pushReaction(PushReaction.POPPED));

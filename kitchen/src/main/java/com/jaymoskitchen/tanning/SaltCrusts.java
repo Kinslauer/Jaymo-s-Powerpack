@@ -21,7 +21,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -52,7 +52,7 @@ public final class SaltCrusts {
 	static void register() {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("salt_crust"));
 		SALT_CRUST = Registry.register(BuiltInRegistries.BLOCK, key, new CrustBlock(BlockBehaviour.Properties.of()
-			.mapColor(MapColor.QUARTZ).strength(0.4F).sound(SoundType.CALCITE).noCollision().noOcclusion().setId(key)));
+			.mapColor(MapColor.QUARTZ).strength(0.4F).sound(BlockSoundSets.CALCITE).noCollision().noOcclusion().setId(key)));
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKitchen.id("salt_flats"), CrustFeature.FLATS);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKitchen.id("cave_salt"), CrustFeature.CAVES);
 		ResourceKey<PlacedFeature> flats = ResourceKey.create(Registries.PLACED_FEATURE, JaymosKitchen.id("salt_flats"));

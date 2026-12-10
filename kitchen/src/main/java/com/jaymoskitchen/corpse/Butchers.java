@@ -1,5 +1,7 @@
 package com.jaymoskitchen.corpse;
 
+import com.jaymoskitchen.KMth;
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.KingdomsMoney;
 import com.jaymoskitchen.net.Payloads;
@@ -242,7 +244,7 @@ public final class Butchers {
 
 	/** 0 (clumsy) to 4 (master), a fifth of butchers each, for the screen and for gossip. */
 	public static int tier(float skill) {
-		return Mth.clamp((int) ((skill - MIN_SKILL) / ((MAX_SKILL - MIN_SKILL) / 5.0F)), 0, 4);
+		return KMth.clamp((int) ((skill - MIN_SKILL) / ((MAX_SKILL - MIN_SKILL) / 5.0F)), 0, 4);
 	}
 
 	public static int price(Villager butcher, boolean big) {
@@ -255,7 +257,7 @@ public final class Butchers {
 	 */
 	public static int price(Villager butcher, boolean big, Player player) {
 		int hearts = LIKING == null ? 0 : LIKING.applyAsInt(butcher, player);
-		float share = Mth.clamp(1.0F - hearts * LIKED_OFF_PER_HEART, LIKED_LEAST, DISLIKED_MOST);
+		float share = KMth.clamp(1.0F - hearts * LIKED_OFF_PER_HEART, LIKED_LEAST, DISLIKED_MOST);
 		return Math.max(1, Math.round(asking(butcher.getUUID()) * (big ? PRICE_BIG : PRICE_SMALL) * share));
 	}
 
@@ -657,7 +659,7 @@ public final class Butchers {
 					if (hook != null && Hanging.hangable(body) && job.owner().equals(TOWN)) {
 						// the town's: up on the hook, worked a step at a time through the day
 						body.hangOn(hook);
-						level.playSound(null, hook, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
+						level.playSound(null, hook, BlockSfx.place(SoundEvents.CHAIN), SoundSource.BLOCKS, 1.0F, 0.8F);
 						job = job.next(DRESS);
 					} else if (hook != null && Hanging.hangable(body)) {
 						// (0.5.51) up on the hook, bled as he works it

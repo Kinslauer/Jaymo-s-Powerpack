@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.archery;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.JaymosKitchen;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -91,8 +92,8 @@ public final class HeadWounds {
 		}
 		float size = Math.min(WOUND, Math.min(wide, tall));
 		float half = size / 2.0F;
-		at[across] = Mth.clamp(at[across], min[across] + half, max[across] - half);
-		at[down] = Mth.clamp(at[down], min[down] + half, max[down] - half);
+		at[across] = KMth.clamp(at[across], min[across] + half, max[across] - half);
+		at[down] = KMth.clamp(at[down], min[down] + half, max[down] - half);
 		float trickle = flat ? 0.0F : Math.min(TRICKLE, max[down] - (at[down] + half));
 
 		float[] normal = new float[3];

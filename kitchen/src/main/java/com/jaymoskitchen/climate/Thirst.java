@@ -1,5 +1,6 @@
 package com.jaymoskitchen.climate;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.ModItems;
 import com.jaymoskitchen.Stacked;
@@ -175,7 +176,7 @@ public final class Thirst {
 	}
 
 	static void set(ServerPlayer player, int water) {
-		water = Mth.clamp(water, 0, MAX);
+		water = KMth.clamp(water, 0, MAX);
 		if (water == MAX) {
 			player.removeAttached(WATER);
 		} else if (water != water(player)) {

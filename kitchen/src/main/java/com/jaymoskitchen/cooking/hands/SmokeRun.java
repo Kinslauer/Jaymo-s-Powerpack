@@ -1,5 +1,6 @@
 package com.jaymoskitchen.cooking.hands;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.cooking.Quality;
 import com.jaymoskitchen.cooking.Smoke;
 import java.util.HashMap;
@@ -73,7 +74,7 @@ final class SmokeRun extends Run {
 			gustTicks = Smoke.GUST_TICKS_MIN + random.nextInt(Smoke.GUST_TICKS_MAX - Smoke.GUST_TICKS_MIN);
 			nextGust = Smoke.GUST_GAP_MIN + random.nextInt(Smoke.GUST_GAP_MAX - Smoke.GUST_GAP_MIN);
 		}
-		heat = Mth.clamp(heat, 0.0F, 1.0F);
+		heat = KMth.clamp(heat, 0.0F, 1.0F);
 		if (heat >= Smoke.BAND_MIN && heat <= Smoke.BAND_MAX) {
 			cure++;
 		} else if (heat < Smoke.BAND_MIN && cure > 0) {

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.fresh;
 
+import com.jaymoskitchen.BlockSfx;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -70,7 +71,7 @@ public class CheeseWheelBlock extends Block {
 			} else {
 				server.setBlock(pos, state.setValue(CUT, cut), Block.UPDATE_ALL);
 			}
-			server.playSound(null, pos, SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 0.8F, 1.2F);
+			server.playSound(null, pos, BlockSfx.breakOf(SoundEvents.WOOL), SoundSource.BLOCKS, 0.8F, 1.2F);
 		}
 		return InteractionResult.SUCCESS;
 	}

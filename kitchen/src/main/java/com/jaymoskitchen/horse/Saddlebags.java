@@ -52,7 +52,7 @@ public final class Saddlebags {
 	}
 
 	public static void register() {
-		HolderGetter<EntityType<?>> entityTypes = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.ENTITY_TYPE);
+		HolderGetter<EntityType<?>> entityTypes = BuiltInRegistries.ENTITY_TYPE;
 		SADDLEBAG = item("saddlebag", SaddlebagItem::new, new Item.Properties()
 			.stacksTo(1)
 			.component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)

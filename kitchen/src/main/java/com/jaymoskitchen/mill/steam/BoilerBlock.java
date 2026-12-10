@@ -1,5 +1,6 @@
 package com.jaymoskitchen.mill.steam;
 
+import com.jaymoskitchen.BlockSfx;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -124,7 +125,7 @@ public class BoilerBlock extends BaseEntityBlock {
 		}
 		if (random.nextInt(heat == 2 ? 3 : 10) == 0) {
 			// the metal ticking as it heats
-			level.playLocalSound(x, y - 0.5, z, SoundEvents.COPPER_STEP, SoundSource.BLOCKS, 0.3F, 1.6F + random.nextFloat() * 0.3F, false);
+			level.playLocalSound(x, y - 0.5, z, BlockSfx.step(SoundEvents.COPPER), SoundSource.BLOCKS, 0.3F, 1.6F + random.nextFloat() * 0.3F, false);
 		}
 	}
 

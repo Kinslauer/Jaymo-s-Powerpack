@@ -36,7 +36,7 @@ import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
@@ -104,7 +104,7 @@ public final class EnderDelight {
 			BlockBehaviour.Properties.ofFullCopy(Blocks.SWEET_BERRY_BUSH));
 		CHORUSFLAME_BUSH = block("chorusflame_bush", ChorusflameBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.SWEET_BERRY_BUSH));
 		CHORUS_CRATE = block("chorus_crate", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0F, 3.0F)
-			.sound(SoundType.WOOD));
+			.sound(BlockSoundSets.WOOD));
 
 		// the plants are planted from what they give
 		VOIDPEPPER = item("voidpepper", p -> new BlockItem(VOIDPEPPER_BUSH, p), plant());

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.climate;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.Stacked;
 import com.jaymoskitchen.season.Seasons;
 import java.util.List;
@@ -25,7 +26,7 @@ final class AirGauge {
 
 	/** The signal, 0 to 15, for air of {@code air} body heat: the scale from {@link #COLDEST} to {@link #HOTTEST}. */
 	static int scale(float air) {
-		return Mth.clamp(Math.round((air - COLDEST) / (HOTTEST - COLDEST) * 15.0F), 0, 15);
+		return KMth.clamp(Math.round((air - COLDEST) / (HOTTEST - COLDEST) * 15.0F), 0, 15);
 	}
 
 	/** The air at {@code at}, in body heat: negative is cold, positive hot. Mirrors the world terms of {@link BodyHeat#ambient} (kept apart: that one is a person's, with wet, clothes and meals). */
@@ -98,7 +99,7 @@ final class AirGauge {
 		if (air >= 0.0F) {
 			air -= reach(level, at, false);
 		}
-		return Mth.clamp(air, BodyHeat.MIN - 10.0F, BodyHeat.MAX + 10.0F);
+		return KMth.clamp(air, BodyHeat.MIN - 10.0F, BodyHeat.MAX + 10.0F);
 	}
 
 	/** The strongest heat (or chill) reaching {@code at} through open air from close by, less with distance: as {@code BodyHeat#reach} reads it for a person. */

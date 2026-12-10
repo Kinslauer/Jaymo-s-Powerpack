@@ -1,5 +1,6 @@
 package com.jaymoskitchen.butchery;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.corpse.Scavengers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -86,7 +87,7 @@ public class OffalPileBlock extends Block {
 			if (!player.getAbilities().instabuild) {
 				player.getInventory().placeItemBackInInventory(new ItemStack(this.asItem()), Prediction.SERVER_ONLY);
 			}
-			level.playSound(null, pos, this.soundType.getPlaceSound(), SoundSource.PLAYERS, 0.4F, 0.8F + level.getRandom().nextFloat() * 0.4F);
+			level.playSound(null, pos, BlockSfx.placeOf(state, level), SoundSource.PLAYERS, 0.4F, 0.8F + level.getRandom().nextFloat() * 0.4F);
 			level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
 		}
 		return InteractionResult.SUCCESS;

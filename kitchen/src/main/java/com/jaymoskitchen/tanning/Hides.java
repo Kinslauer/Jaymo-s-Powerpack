@@ -24,7 +24,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -118,14 +118,14 @@ public final class Hides {
 		// salt is set down on the ground as a salt lick (SaltLickBlock), which draws game; it keeps its item name
 		ResourceKey<Block> lickKey = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("salt_lick"));
 		SALT_LICK = Registry.register(BuiltInRegistries.BLOCK, lickKey, new com.jaymoskitchen.butchery.SaltLickBlock(BlockBehaviour.Properties.of()
-			.mapColor(MapColor.QUARTZ).instabreak().sound(SoundType.SAND).noCollision().noOcclusion().randomTicks().setId(lickKey)));
+			.mapColor(MapColor.QUARTZ).instabreak().sound(BlockSoundSets.SAND).noCollision().noOcclusion().randomTicks().setId(lickKey)));
 		ResourceKey<Item> saltKey = ResourceKey.create(Registries.ITEM, JaymosKitchen.id("salt"));
 		SALT = Registry.register(BuiltInRegistries.ITEM, saltKey, new BlockItem(SALT_LICK, new Item.Properties().setId(saltKey)));
 		RESIN = item("resin", new Item.Properties());
 
 		ResourceKey<Block> rackKey = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("drying_rack"));
 		DRYING_RACK = Registry.register(BuiltInRegistries.BLOCK, rackKey, new DryingRackBlock(BlockBehaviour.Properties.of()
-			.mapColor(MapColor.WOOD).strength(1.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava().setId(rackKey)));
+			.mapColor(MapColor.WOOD).strength(1.0F).sound(BlockSoundSets.WOOD).noOcclusion().ignitedByLava().setId(rackKey)));
 		ResourceKey<Item> rackItem = ResourceKey.create(Registries.ITEM, JaymosKitchen.id("drying_rack"));
 		Registry.register(BuiltInRegistries.ITEM, rackItem, new BlockItem(DRYING_RACK, new Item.Properties().setId(rackItem).useBlockDescriptionPrefix()));
 		DRYING_RACK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKitchen.id("drying_rack"),

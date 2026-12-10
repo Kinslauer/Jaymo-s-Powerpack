@@ -1,5 +1,6 @@
 package com.jaymoskitchen.butchery;
 
+import com.jaymoskitchen.BlockSfx;
 import com.geckolib.animatable.GeoBlockEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -8,6 +9,7 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.util.GeckoLibUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -67,7 +69,7 @@ public class BoneStandEntity extends BlockEntity implements GeoBlockEntity {
 		if (!player.hasInfiniteMaterials()) {
 			held.shrink(1);
 		}
-		level.playSound(null, worldPosition, SoundEvents.BONE_BLOCK_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+		level.playSound(null, worldPosition, BlockSfx.place(SoundEvents.BONE_BLOCK), SoundSource.BLOCKS, 1.0F, 1.0F);
 		markUpdated();
 		return InteractionResult.SUCCESS;
 	}
@@ -79,7 +81,7 @@ public class BoneStandEntity extends BlockEntity implements GeoBlockEntity {
 		}
 		if (!level.isClientSide()) {
 			pose = (pose + 1) % kind.poses().size();
-			level.playSound(null, worldPosition, SoundEvents.BONE_BLOCK_HIT, SoundSource.BLOCKS, 0.8F, 1.1F);
+			level.playSound(null, worldPosition, BlockSfx.hit(SoundEvents.BONE_BLOCK), SoundSource.BLOCKS, 0.8F, 1.1F);
 			markUpdated();
 		}
 		return InteractionResult.SUCCESS;
@@ -93,7 +95,7 @@ public class BoneStandEntity extends BlockEntity implements GeoBlockEntity {
 			player.getInventory().placeItemBackInInventory(bones.copy(), Prediction.SERVER_ONLY);
 			bones = ItemStack.EMPTY;
 			pose = 0;
-			level.playSound(null, worldPosition, SoundEvents.BONE_BLOCK_BREAK, SoundSource.BLOCKS, 0.8F, 1.0F);
+			level.playSound(null, worldPosition, BlockSfx.breakOf(SoundEvents.BONE_BLOCK), SoundSource.BLOCKS, 0.8F, 1.0F);
 			markUpdated();
 		}
 		return InteractionResult.SUCCESS;
@@ -135,7 +137,7 @@ public class BoneStandEntity extends BlockEntity implements GeoBlockEntity {
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
 		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
 		saveAdditional(output);
 		return output.buildResult();

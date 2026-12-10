@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.ModItems;
 import com.jaymoskitchen.cooking.Dish;
 import com.jaymoskitchen.cooking.Grill;
@@ -484,7 +485,7 @@ public class CookingScreen extends Screen {
 			gustTicks = Smoke.GUST_TICKS_MIN + random.nextInt(Smoke.GUST_TICKS_MAX - Smoke.GUST_TICKS_MIN);
 			nextGust = Smoke.GUST_GAP_MIN + random.nextInt(Smoke.GUST_GAP_MAX - Smoke.GUST_GAP_MIN);
 		}
-		heat = Mth.clamp(heat, 0.0F, 1.0F);
+		heat = KMth.clamp(heat, 0.0F, 1.0F);
 
 		if (heat >= Smoke.BAND_MIN && heat <= Smoke.BAND_MAX) {
 			cureTicks++;
@@ -581,7 +582,7 @@ public class CookingScreen extends Screen {
 
 	private void drawSearing(GuiGraphicsExtractor graphics, int x, int y, float a) {
 		// the marker moves in whole ticks; draw it partway to its next spot so it glides
-		float marker = Mth.clamp(searMarker + (searFeedback == 0 ? searDirection * searSpeed * a : 0.0F), 0.0F, 1.0F);
+		float marker = KMth.clamp(searMarker + (searFeedback == 0 ? searDirection * searSpeed * a : 0.0F), 0.0F, 1.0F);
 		SearView.draw(graphics, this.font, dish, this.width / 2, y + 50, x + 20, x + PANEL_W - 20, y + PANEL_H - 26, marker,
 			searZone, searRound, searResults, searFeedback, animClock + a);
 	}

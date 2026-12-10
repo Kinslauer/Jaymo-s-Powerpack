@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.corpse;
 
+import com.jaymoskitchen.KMth;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.util.Mth;
@@ -54,7 +55,7 @@ final class PoseEase {
 			ease.changed = now;
 			this.eases.put(id, ease);
 		}
-		float dt = Mth.clamp((now - ease.last) / 1.0E9F, 0.0F, MAX_DT);
+		float dt = KMth.clamp((now - ease.last) / 1.0E9F, 0.0F, MAX_DT);
 		ease.last = now;
 		if (on != ease.on) {
 			ease.on = on;
@@ -68,7 +69,7 @@ final class PoseEase {
 			ease.velocity += (STIFFNESS * (target - ease.weight) - damping * ease.velocity) * h;
 			ease.weight += ease.velocity * h;
 		}
-		ease.weight = Mth.clamp(ease.weight, 0.0F, MAX);
+		ease.weight = KMth.clamp(ease.weight, 0.0F, MAX);
 		if (!on && ease.weight < SETTLED && Math.abs(ease.velocity) < SETTLED * 10.0F) {
 			this.eases.remove(id);
 			return null;

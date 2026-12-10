@@ -1,5 +1,6 @@
 package com.jaymoskitchen.delight;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.cooking.Dish;
 import com.jaymoskitchen.cooking.Quality;
 import java.util.function.Supplier;
@@ -178,7 +179,7 @@ public class PieBlock extends Block {
 		if (level instanceof ServerLevel server) {
 			takeBite(level, pos, state);
 			Block.popResource(level, pos, slice(qualityOf(state)));
-			level.playSound(null, pos, SoundEvents.WOOL_BREAK, SoundSource.PLAYERS, 0.8F, 0.8F);
+			level.playSound(null, pos, BlockSfx.breakOf(SoundEvents.WOOL), SoundSource.PLAYERS, 0.8F, 0.8F);
 			crumbs(server, pos, state);
 			player.awardStat(Stats.ITEM_USED.get(knife.getItem()));
 		}

@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.grower.TreeGrower;
@@ -89,9 +89,9 @@ public final class Olives {
 		OLIVE_OIL = item("olive_oil", OliveOilItem::new, new Item.Properties().stacksTo(16));
 
 		BlockBehaviour.Properties wood = BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(2.0F, 3.0F)
-			.sound(SoundType.WOOD).ignitedByLava();
+			.sound(BlockSoundSets.WOOD).ignitedByLava();
 		OLIVE_LOG = block("olive_log", RotatedPillarBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_LIGHT_GRAY)
-			.strength(2.0F).sound(SoundType.WOOD).ignitedByLava());
+			.strength(2.0F).sound(BlockSoundSets.WOOD).ignitedByLava());
 		OLIVE_PLANKS = block("olive_planks", Block::new, wood);
 		OLIVE_STAIRS = block("olive_stairs", p -> new StairBlock(OLIVE_PLANKS.defaultBlockState(), p), BlockBehaviour.Properties.ofFullCopy(OLIVE_PLANKS));
 		OLIVE_SLAB = block("olive_slab", SlabBlock::new, BlockBehaviour.Properties.ofFullCopy(OLIVE_PLANKS));
@@ -101,10 +101,10 @@ public final class Olives {
 		OLIVE_LEAVES = block("olive_leaves", OliveLeavesBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.ACACIA_LEAVES)
 			.mapColor(MapColor.TERRACOTTA_GREEN));
 		OLIVE_SAPLING = block("olive_sapling", p -> new SaplingBlock(
-			new TreeGrower("jaymoskitchen_olive", WeightedList.of(OLIVE_TREE), WeightedList.of(), WeightedList.of(), OLIVE_TREE), p),
+			new TreeGrower(WeightedList.of(OLIVE_TREE), WeightedList.of(), WeightedList.of(), OLIVE_TREE), p),
 			BlockBehaviour.Properties.ofFullCopy(Blocks.ACACIA_SAPLING));
 		AMPHORA = block("amphora", AmphoraBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(0.6F)
-			.sound(SoundType.DECORATED_POT).noOcclusion());
+			.sound(BlockSoundSets.DECORATED_POT).noOcclusion());
 		AMPHORA_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKitchen.id("amphora"),
 			new BlockEntityType<>(AmphoraEntity::new, Set.of(AMPHORA)));
 

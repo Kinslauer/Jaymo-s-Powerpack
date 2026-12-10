@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.corpse;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.corpse.Gnawing;
 import it.unimi.dsi.fastutil.ints.Int2LongMap;
 import it.unimi.dsi.fastutil.ints.Int2LongOpenHashMap;
@@ -165,7 +166,7 @@ public final class GnawPose {
 	}
 
 	private static float smooth(float t) {
-		float x = Mth.clamp(t, 0.0F, 1.0F);
+		float x = KMth.clamp(t, 0.0F, 1.0F);
 		return x * x * (3.0F - 2.0F * x);
 	}
 

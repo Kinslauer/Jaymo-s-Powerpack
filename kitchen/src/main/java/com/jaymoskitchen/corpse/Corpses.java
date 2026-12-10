@@ -36,7 +36,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -198,7 +198,7 @@ public final class Corpses {
 				.mapColor(MapColor.WOOD)
 				.instrument(NoteBlockInstrument.BASS)
 				.strength(2.5F)
-				.sound(nether ? SoundType.STEM : SoundType.WOOD)
+				.sound(nether ? BlockSoundSets.STEM : BlockSoundSets.WOOD)
 				.setId(blockKey);
 			Block block = Registry.register(BuiltInRegistries.BLOCK, blockKey, new Block(nether ? properties : properties.ignitedByLava()));
 			if (wood.equals("oak")) {
@@ -213,7 +213,7 @@ public final class Corpses {
 		ResourceKey<Block> ashKey = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("ash_pile"));
 		ASH_PILE = Registry.register(BuiltInRegistries.BLOCK, ashKey,
 			new AshPileBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(0.5F)
-				.sound(SoundType.SAND).setId(ashKey)));
+				.sound(BlockSoundSets.SAND).setId(ashKey)));
 		ResourceKey<Item> ashItemKey = ResourceKey.create(Registries.ITEM, JaymosKitchen.id("ash_pile"));
 		Registry.register(BuiltInRegistries.ITEM, ashItemKey,
 			new BlockItem(ASH_PILE, new Item.Properties().setId(ashItemKey).useBlockDescriptionPrefix()));

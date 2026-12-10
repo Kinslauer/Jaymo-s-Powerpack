@@ -1,11 +1,13 @@
 package com.jaymoskitchen.mill.power;
 
+import com.jaymoskitchen.BlockSfx;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -149,8 +151,8 @@ public class RotorEntity extends BlockEntity {
 		}
 		furled = furl;
 		if (level instanceof ServerLevel server) {
-			server.playSound(null, worldPosition, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, furl ? 0.7F : 0.9F);
-			server.playSound(null, worldPosition, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.5F, 0.6F);
+			server.playSound(null, worldPosition, BlockSfx.place(SoundEvents.WOOL), SoundSource.BLOCKS, 1.0F, furl ? 0.7F : 0.9F);
+			server.playSound(null, worldPosition, BlockSfx.place(SoundEvents.CHAIN), SoundSource.BLOCKS, 0.5F, 0.6F);
 			if (furl) {
 				// it stops at once: the next check would leave its machine working a moment longer
 				check(server);
@@ -341,7 +343,7 @@ public class RotorEntity extends BlockEntity {
 		// (s1) the creak comes oftener, louder and a little higher the faster it turns
 		float pace = Math.min(1.5F, Math.abs(now));
 		if (now != 0.0F && level.getRandom().nextFloat() < pace / CREAK_CHANCE * 1.5F) {
-			level.playSound(null, worldPosition, SoundEvents.WOOD_STEP, SoundSource.BLOCKS, 0.25F + 0.25F * pace,
+			level.playSound(null, worldPosition, BlockSfx.step(SoundEvents.WOOD), SoundSource.BLOCKS, 0.25F + 0.25F * pace,
 				0.45F + 0.15F * pace + level.getRandom().nextFloat() * 0.15F);
 		}
 	}
@@ -368,7 +370,7 @@ public class RotorEntity extends BlockEntity {
 			fitted[i] = new Sail(sail.kind, Math.max(0.0F, life), torn);
 			if (torn) {
 				// it goes with a rip and a flap of rags
-				level.playSound(null, worldPosition, SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 1.2F, 0.6F);
+				level.playSound(null, worldPosition, BlockSfx.breakOf(SoundEvents.WOOL), SoundSource.BLOCKS, 1.2F, 0.6F);
 				level.sendParticles(ParticleTypes.POOF, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5,
 					6, Rotor.WINDMILL.radius / 2.0, Rotor.WINDMILL.radius / 2.0, Rotor.WINDMILL.radius / 2.0, 0.02);
 			}
@@ -441,7 +443,7 @@ public class RotorEntity extends BlockEntity {
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
 		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
 		output.putFloat("Speed", speed);
 		output.store("Sails", DyeColor.CODEC.listOf(), List.of(sails));

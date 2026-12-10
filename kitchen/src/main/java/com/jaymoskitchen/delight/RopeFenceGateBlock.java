@@ -10,7 +10,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FenceGateBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
@@ -27,7 +27,7 @@ public class RopeFenceGateBlock extends FenceGateBlock {
 	 * Its own kind of "wood": the sounds of a lead being tied and untied. Not registered (that would give it sign
 	 * textures to look for); the gate only reads its sounds.
 	 */
-	private static final WoodType ROPE = new WoodType("jaymoskitchen_rope", BlockSetType.OAK, SoundType.WOOL, SoundType.WOOL,
+	private static final WoodType ROPE = new WoodType("jaymoskitchen_rope", BlockSetType.DEFAULT_WOOD, BlockSoundSets.WOOL, BlockSoundSets.WOOL,
 		SoundEvents.LEAD_TIED, SoundEvents.LEAD_UNTIED);
 	private static final VoxelShape Z_SHAPE = Block.box(0.0D, 0.0D, 7.0D, 16.0D, 14.0D, 9.0D);
 	private static final VoxelShape X_SHAPE = Block.box(7.0D, 0.0D, 0.0D, 9.0D, 14.0D, 16.0D);

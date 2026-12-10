@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.climate;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.climate.Shivering;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -80,7 +81,7 @@ public final class ShiverView {
 		if (twitchesLeft <= 0) {
 			return 0.0F;
 		}
-		float t = Mth.clamp((twitchTick + partialTicks) / TWITCH_TICKS, 0.0F, 1.0F);
+		float t = KMth.clamp((twitchTick + partialTicks) / TWITCH_TICKS, 0.0F, 1.0F);
 		return Mth.sin(t * Mth.PI);
 	}
 

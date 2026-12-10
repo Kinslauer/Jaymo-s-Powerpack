@@ -1,5 +1,6 @@
 package com.jaymoskitchen.farmwater;
 
+import com.jaymoskitchen.BlockSfx;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -91,7 +92,7 @@ public class ScarecrowBlock extends HorizontalDirectionalBlock implements Entity
 		}
 		if (state.getValue(WOKEN) && (held.is(Items.HAY_BLOCK) || held.is(Items.WHEAT))) {
 			if (level.getBlockEntity(pos) instanceof FarmhandEntity keep && Farmhand.mend(keep, held, player)) {
-				level.playSound(null, pos, SoundEvents.GRASS_BREAK, SoundSource.BLOCKS, 0.8F, 1.0F);
+				level.playSound(null, pos, BlockSfx.breakOf(SoundEvents.GRASS), SoundSource.BLOCKS, 0.8F, 1.0F);
 				return InteractionResult.SUCCESS;
 			}
 			return InteractionResult.CONSUME;

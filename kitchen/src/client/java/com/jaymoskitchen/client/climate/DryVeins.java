@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.climate;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.climate.Thirst;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -59,7 +60,7 @@ public final class DryVeins {
 			return;
 		}
 		float target = player.isCreative() || player.isSpectator() ? 0.0F
-			: Mth.clamp((FROM + 1 - Thirst.water(player)) / (float) (FROM + 1), 0.0F, 1.0F);
+			: KMth.clamp((FROM + 1 - Thirst.water(player)) / (float) (FROM + 1), 0.0F, 1.0F);
 		shown = target > shown ? Math.min(target, shown + CREEP) : Math.max(target, shown - RECEDE);
 	}
 
@@ -72,7 +73,7 @@ public final class DryVeins {
 		float alpha = Mth.lerp(t, ALPHA_FAINT, ALPHA_FULL);
 		int w = graphics.guiWidth(), h = graphics.guiHeight();
 		for (int i = 0; i < LAYERS; i++) {
-			float part = Mth.clamp(reach - i, 0.0F, 1.0F);
+			float part = KMth.clamp(reach - i, 0.0F, 1.0F);
 			if (part <= 0.0F) {
 				break;
 			}

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.cooking;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.net.Payloads.SimUpdate;
 import java.util.HashMap;
 import java.util.List;
@@ -143,7 +144,7 @@ public final class Minigames {
 		var sound = switch (dish.method()) {
 			case ROAST -> SoundEvents.CAMPFIRE_CRACKLE;
 			case STIR -> SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT;
-			default -> SoundEvents.WOOD_HIT;
+			default -> BlockSfx.hit(SoundEvents.WOOD);
 		};
 		player.level().playSound(null, pos, sound, SoundSource.BLOCKS, 1.0F, 1.0F);
 		ServerPlayNetworking.send(player, new SimUpdate(dish.ordinal(), SimUpdate.STATUS_STARTED, 0));

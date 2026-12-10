@@ -1,5 +1,6 @@
 package com.jaymoskitchen.corpse;
 
+import com.jaymoskitchen.BlockSfx;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -90,7 +91,7 @@ public class AshPileBlock extends Block {
             10 + layers * 4, 0.3, top * 0.4, 0.3, 0.05);
         server.sendParticles(ParticleTypes.ASH, pos.getX() + 0.5, pos.getY() + top, pos.getZ() + 0.5, 12 + layers * 4, 0.35, 0.15, 0.35, 0.02);
         server.sendParticles(ParticleTypes.WHITE_ASH, pos.getX() + 0.5, pos.getY() + top, pos.getZ() + 0.5, 6 + layers * 2, 0.3, 0.2, 0.3, 0.02);
-        server.playSound(null, pos, SoundEvents.SAND_BREAK, SoundSource.BLOCKS, 0.6F, 1.4F);
+        server.playSound(null, pos, BlockSfx.breakOf(SoundEvents.SAND), SoundSource.BLOCKS, 0.6F, 1.4F);
         server.removeBlock(pos, false);
     }
 }

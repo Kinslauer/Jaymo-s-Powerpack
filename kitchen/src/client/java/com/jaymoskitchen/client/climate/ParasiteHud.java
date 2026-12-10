@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.climate;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.climate.ParasiteEffect;
 import com.jaymoskitchen.net.Payloads;
@@ -53,7 +54,7 @@ public final class ParasiteHud {
 		}
 		if (flash > FLASH_TICKS - DOUBLE_TICKS) {
 			// doubled over with it
-			player.setXRot(Mth.clamp(player.getXRot() + DOUBLE_OVER / DOUBLE_TICKS, -90.0F, 90.0F));
+			player.setXRot(KMth.clamp(player.getXRot() + DOUBLE_OVER / DOUBLE_TICKS, -90.0F, 90.0F));
 		}
 		flash--;
 	}
@@ -65,7 +66,7 @@ public final class ParasiteHud {
 		}
 		float partial = delta.getGameTimeDeltaPartialTick(false);
 		boolean cramping = ParasiteEffect.cramping(player.getEffect(ParasiteEffect.PARASITE));
-		float f = flash <= 0 ? 0.0F : Mth.clamp((flash - partial) / FLASH_TICKS, 0.0F, 1.0F);
+		float f = flash <= 0 ? 0.0F : KMth.clamp((flash - partial) / FLASH_TICKS, 0.0F, 1.0F);
 		if (!cramping && f <= 0.0F) {
 			return;
 		}

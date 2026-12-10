@@ -1,5 +1,6 @@
 package com.jaymoskitchen.mill.steam;
 
+import com.jaymoskitchen.BlockSfx;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -75,7 +76,7 @@ public class FireboxBlock extends BaseEntityBlock {
 			if (!firebox.stoke(stack, player)) {
 				return InteractionResult.FAIL;
 			}
-			level.playSound(null, pos, SoundEvents.GRAVEL_PLACE, SoundSource.BLOCKS, 0.6F, 0.7F);
+			level.playSound(null, pos, BlockSfx.place(SoundEvents.GRAVEL), SoundSource.BLOCKS, 0.6F, 0.7F);
 		}
 		return InteractionResult.SUCCESS;
 	}

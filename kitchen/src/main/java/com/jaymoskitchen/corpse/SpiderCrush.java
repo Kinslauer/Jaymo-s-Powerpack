@@ -1,5 +1,6 @@
 package com.jaymoskitchen.corpse;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.JaymosKitchen;
 import java.util.List;
 import net.minecraft.core.Registry;
@@ -147,7 +148,7 @@ public final class SpiderCrush {
 			drop(level, x, y, z, stack);
 		}
 		level.playSound(null, x, y, z, SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, 1.0F, 0.6F);
-		level.playSound(null, x, y, z, SoundEvents.BONE_BLOCK_BREAK, SoundSource.HOSTILE, 0.9F, 1.4F);
+		level.playSound(null, x, y, z, BlockSfx.breakOf(SoundEvents.BONE_BLOCK), SoundSource.HOSTILE, 0.9F, 1.4F);
 	}
 
 	private static void drop(ServerLevel level, double x, double y, double z, ItemStack stack) {

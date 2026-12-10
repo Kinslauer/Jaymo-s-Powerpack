@@ -1,5 +1,6 @@
 package com.jaymoskitchen.cooking.hands;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.ModItems;
 import com.jaymoskitchen.cooking.Prep;
 import java.util.HashMap;
@@ -86,7 +87,7 @@ class DoughRun extends Run {
 		if (direction != lastKnead) {
 			kneads++;
 			lastKnead = direction;
-			table.playBlock(SoundEvents.SLIME_BLOCK_STEP, 0.6F, 0.8F + kneads * 0.02F);
+			table.playBlock(BlockSfx.step(SoundEvents.SLIME_BLOCK), 0.6F, 0.8F + kneads * 0.02F);
 			Vec3 top = Geometry.topCenter(table.level, table.pos);
 			table.level.sendParticles(ParticleTypes.CLOUD, top.x, top.y, top.z, 2, 0.15, 0.02, 0.15, 0.01);
 			if (kneads >= Prep.KNEADS) {

@@ -13,7 +13,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -44,13 +44,13 @@ public final class ButcherShop {
 		ResourceKey<Item> minceKey = ResourceKey.create(Registries.ITEM, JaymosKitchen.id("mince"));
 		MINCE = Registry.register(BuiltInRegistries.ITEM, minceKey, new Item(new Item.Properties()
 			.food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(2).saturationModifier(0.2F).build()).setId(minceKey)));
-		MINCER = block("mincer", new MincerBlock(props("mincer").mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.IRON).noOcclusion()));
-		BONE_BARREL = block("bone_barrel", new Block(props("bone_barrel").mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.BONE_BLOCK)
+		MINCER = block("mincer", new MincerBlock(props("mincer").mapColor(MapColor.METAL).strength(2.5F).sound(BlockSoundSets.IRON).noOcclusion()));
+		BONE_BARREL = block("bone_barrel", new Block(props("bone_barrel").mapColor(MapColor.WOOD).strength(2.0F).sound(BlockSoundSets.BONE_BLOCK)
 			.ignitedByLava()));
-		HEAD_MOUNT = block("head_mount", new HeadMountBlock(props("head_mount").mapColor(MapColor.WOOD).strength(1.0F).sound(SoundType.WOOD)
+		HEAD_MOUNT = block("head_mount", new HeadMountBlock(props("head_mount").mapColor(MapColor.WOOD).strength(1.0F).sound(BlockSoundSets.WOOD)
 			.noOcclusion().ignitedByLava()));
 		BUTCHER_DISPLAY = block("butcher_display", new ButcherDisplayBlock(props("butcher_display").mapColor(MapColor.WOOD).strength(2.0F)
-			.sound(SoundType.WOOD).noOcclusion().ignitedByLava()));
+			.sound(BlockSoundSets.WOOD).noOcclusion().ignitedByLava()));
 		BUTCHER_DISPLAY_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKitchen.id("butcher_display"),
 			new BlockEntityType<>(ButcherDisplayEntity::new, Set.of(BUTCHER_DISPLAY)));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {

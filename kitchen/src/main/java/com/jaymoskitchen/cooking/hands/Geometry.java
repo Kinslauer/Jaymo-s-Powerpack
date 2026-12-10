@@ -1,5 +1,6 @@
 package com.jaymoskitchen.cooking.hands;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.delight.CookwareBlock;
 import net.blay09.mods.cookingforblockheads.block.OvenBlock;
 import net.minecraft.core.BlockPos;
@@ -74,7 +75,7 @@ public final class Geometry {
 		if (v < -0.2 || v > 1.2 || u < -0.2 || u > 1.2) {
 			return Float.NaN;
 		}
-		return (float) Mth.clamp(u, 0.0, 1.0);
+		return (float) KMth.clamp(u, 0.0, 1.0);
 	}
 
 	/** The signed turn (radians, -pi to pi) from angle {@code from} to {@code to}. */

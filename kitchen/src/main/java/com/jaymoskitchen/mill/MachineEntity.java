@@ -1,9 +1,12 @@
 package com.jaymoskitchen.mill;
 
+import com.jaymoskitchen.KMth;
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.mill.power.ShaftDriven;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.UUIDUtil;
@@ -113,7 +116,7 @@ public class MachineEntity extends BlockEntity implements WorldlyContainer, Shaf
 	/** How far through the current item or load, 0..1. */
 	public float workFraction() {
 		float needed = kind().horse ? Mth.TWO_PI * kind().effort : kind().effort;
-		return Mth.clamp(progress / needed, 0.0F, 1.0F);
+		return KMth.clamp(progress / needed, 0.0F, 1.0F);
 	}
 
 	// --- using it ---
@@ -353,7 +356,7 @@ public class MachineEntity extends BlockEntity implements WorldlyContainer, Shaf
 				if (kind() == MachineKind.CHOPPING_BLOCK) {
 					// they fly off the block
 					Block.popResource(level, worldPosition.above(), planks);
-					level.playSound(null, worldPosition, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 0.8F, 1.0F);
+					level.playSound(null, worldPosition, BlockSfx.breakOf(SoundEvents.WOOD), SoundSource.BLOCKS, 0.8F, 1.0F);
 				} else {
 					output(planks);
 				}
@@ -589,7 +592,7 @@ public class MachineEntity extends BlockEntity implements WorldlyContainer, Shaf
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
 		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
 		writeShared(output);
 		output.putInt("WorkerId", workerId);

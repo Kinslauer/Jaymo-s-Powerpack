@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.corpse;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.client.bb.BbModel;
 import com.jaymoskitchen.corpse.Gib;
@@ -117,12 +118,12 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 	record Cut(float fromU0, float fromV0, float fromU1, float fromV1, float u0, float v0, float u1, float v1) implements UvMapping {
 		@Override
 		public float getU(float u) {
-			return Mth.lerp(Mth.clamp((u - fromU0) / (fromU1 - fromU0), 0.0F, 1.0F), u0, u1);
+			return Mth.lerp(KMth.clamp((u - fromU0) / (fromU1 - fromU0), 0.0F, 1.0F), u0, u1);
 		}
 
 		@Override
 		public float getV(float v) {
-			return Mth.lerp(Mth.clamp((v - fromV0) / (fromV1 - fromV0), 0.0F, 1.0F), v0, v1);
+			return Mth.lerp(KMth.clamp((v - fromV0) / (fromV1 - fromV0), 0.0F, 1.0F), v0, v1);
 		}
 	}
 	/** Each chunk's box and skin, worked out once. */
@@ -259,7 +260,7 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		int inside = gib.piece();
 		if (inside != Gib.CHUNK) {
 			build();
-			Inside[] looks = gore[Mth.clamp(inside, 1, gore.length - 1)];
+			Inside[] looks = gore[KMth.clamp(inside, 1, gore.length - 1)];
 			Inside which = looks[Math.floorMod(gib.getId() * 31 + 7, looks.length)];
 			if (inside == Gib.TATTERS) {
 				Tatters cloth = tatters(gib, partialTicks);
@@ -343,7 +344,7 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		for (int axis = 0; axis < 3; axis++) {
 			float size = hi[axis] - lo[axis];
 			float length = size <= CHUNK_WHOLE ? size
-				: Mth.clamp(size * (CHUNK_SHARE_MIN + random.nextFloat() * (CHUNK_SHARE_MAX - CHUNK_SHARE_MIN)), CHUNK_MIN, Math.min(CHUNK_MAX, size));
+				: KMth.clamp(size * (CHUNK_SHARE_MIN + random.nextFloat() * (CHUNK_SHARE_MAX - CHUNK_SHARE_MIN)), CHUNK_MIN, Math.min(CHUNK_MAX, size));
 			// torn along whole pixels of the skin
 			if (length < size) {
 				length = Math.max(1.0F, Math.round(length));
@@ -380,7 +381,7 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 			for (int i = 0; i < 4; i++) {
 				float[] at = {vertices[i].x(), vertices[i].y(), vertices[i].z()};
 				for (int axis = 0; axis < 3; axis++) {
-					at[axis] = axis == flat ? side : Mth.clamp(at[axis], from[axis], to[axis]);
+					at[axis] = axis == flat ? side : KMth.clamp(at[axis], from[axis], to[axis]);
 				}
 				System.arraycopy(at, 0, corners, i * 3, 3);
 				if (torn && bleeds) {

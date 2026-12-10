@@ -1,5 +1,6 @@
 package com.jaymoskitchen.climate;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.Stacked;
 import com.jaymoskitchen.delight.RichSoilFarmlandBlock;
 import com.jaymoskitchen.farm.FertileFarmlandBlock;
@@ -236,7 +237,7 @@ public final class ClimateGrowth {
 		for (int i = 1; i < MAP_AT.length; i++) {
 			if (t <= MAP_AT[i]) {
 				float f = (t - MAP_AT[i - 1]) / (MAP_AT[i] - MAP_AT[i - 1]);
-				warmth = Mth.lerp(Mth.clamp(f, 0.0F, 1.0F), MAP_WARMTH[i - 1], MAP_WARMTH[i]);
+				warmth = Mth.lerp(KMth.clamp(f, 0.0F, 1.0F), MAP_WARMTH[i - 1], MAP_WARMTH[i]);
 				break;
 			}
 		}

@@ -30,7 +30,7 @@ import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.item.component.CookingFuel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -105,12 +105,12 @@ public final class DelightHome {
 
 				// cooking block
 				COOKING_BLOCK = block("cooking_block", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)
-					.strength(5.0F, 6.0F).sound(SoundType.METAL));
+					.strength(5.0F, 6.0F).sound(BlockSoundSets.METAL));
 				item("cooking_block", COOKING_BLOCK, new Item.Properties(), FUNCTIONAL, 0);
 
 				// baskets
-				WOODEN_BASKET = block("wooden_basket", BasketBlock::new, BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.WOOD).noOcclusion());
-				BAMBOO_BASKET = block("bamboo_basket", BasketBlock::new, BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.BAMBOO_WOOD).noOcclusion());
+				WOODEN_BASKET = block("wooden_basket", BasketBlock::new, BlockBehaviour.Properties.of().strength(1.5F).sound(BlockSoundSets.WOOD).noOcclusion());
+				BAMBOO_BASKET = block("bamboo_basket", BasketBlock::new, BlockBehaviour.Properties.of().strength(1.5F).sound(BlockSoundSets.BAMBOO_WOOD).noOcclusion());
 				BASKET_ENTITY = blockEntity("basket", new BlockEntityType<>(BasketBlockEntity::new, Set.of(WOODEN_BASKET, BAMBOO_BASKET)));
 				item("wooden_basket", WOODEN_BASKET, new Item.Properties(), FUNCTIONAL, WOODEN_FUEL);
 				item("bamboo_basket", BAMBOO_BASKET, new Item.Properties(), FUNCTIONAL, WOODEN_FUEL);
@@ -120,9 +120,9 @@ public final class DelightHome {
 			BlockBehaviour.Properties properties = BlockBehaviour.Properties.ofFullCopy(Blocks.BARREL);
 			boolean nether = wood.equals("crimson") || wood.equals("warped");
 			switch (wood) {
-				case "cherry" -> properties.sound(SoundType.CHERRY_WOOD);
-				case "bamboo" -> properties.sound(SoundType.BAMBOO_WOOD);
-				case "crimson", "warped" -> properties.sound(SoundType.NETHER_WOOD);
+				case "cherry" -> properties.sound(BlockSoundSets.CHERRY_WOOD);
+				case "bamboo" -> properties.sound(BlockSoundSets.BAMBOO_WOOD);
+				case "crimson", "warped" -> properties.sound(BlockSoundSets.NETHER_WOOD);
 				default -> {
 				}
 			}
@@ -135,7 +135,7 @@ public final class DelightHome {
 
 		// crates of crops
 		for (String crop : List.of("carrot", "potato", "beetroot", "cabbage", "tomato", "onion")) {
-			Block crate = block(crop + "_crate", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0F, 3.0F).sound(SoundType.WOOD));
+			Block crate = block(crop + "_crate", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(2.0F, 3.0F).sound(BlockSoundSets.WOOD));
 			item(crop + "_crate", crate, new Item.Properties(), BUILDING, 0);
 		}
 
@@ -145,9 +145,9 @@ public final class DelightHome {
 		item("rice_bale", bale, new Item.Properties(), BUILDING, 0);
 		item("rice_bag", block("rice_bag", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.WOOL.white())), new Item.Properties(), BUILDING, 0);
 		item("safety_net", block("safety_net", SafetyNetBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.CARPET.brown())
-			.strength(0.2F).sound(SoundType.WOOL).bounceRestitution(0.6F)), new Item.Properties(), BUILDING, NET_FUEL);
+			.strength(0.2F).sound(BlockSoundSets.WOOL).bounceRestitution(0.6F)), new Item.Properties(), BUILDING, NET_FUEL);
 		item("canvas_rug", block("canvas_rug", CanvasRugBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.CARPET.white())
-			.sound(SoundType.GRASS).strength(0.2F)), new Item.Properties(), BUILDING, 0);
+			.sound(BlockSoundSets.GRASS).strength(0.2F)), new Item.Properties(), BUILDING, 0);
 		item("tatami", block("tatami", TatamiBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.WOOL.white())), new Item.Properties(), BUILDING, 0);
 		item("full_tatami_mat", block("full_tatami_mat", TatamiBlock.Mat::new, BlockBehaviour.Properties.ofFullCopy(Blocks.WOOL.white())
 			.strength(0.3F)), new Item.Properties(), BUILDING, 0);

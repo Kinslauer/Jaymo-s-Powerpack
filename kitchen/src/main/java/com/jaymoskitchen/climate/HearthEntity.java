@@ -1,5 +1,6 @@
 package com.jaymoskitchen.climate;
 
+import com.jaymoskitchen.BlockSfx;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -122,7 +123,7 @@ public class HearthEntity extends BlockEntity {
 		fuel = Math.min(MAX_FUEL, fuel + ticks);
 		setChanged();
 		if (level instanceof ServerLevel server) {
-			server.playSound(null, worldPosition, cold() ? SoundEvents.GLASS_PLACE : SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.6F,
+			server.playSound(null, worldPosition, cold() ? BlockSfx.place(SoundEvents.GLASS) : SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.6F,
 				cold() ? 1.3F : 1.0F);
 			if (!getBlockState().getValue(HearthBlock.LIT)) {
 				server.setBlock(worldPosition, getBlockState().setValue(HearthBlock.LIT, true), Block.UPDATE_ALL);

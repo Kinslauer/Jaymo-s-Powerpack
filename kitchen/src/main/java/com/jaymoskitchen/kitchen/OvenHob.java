@@ -1,5 +1,6 @@
 package com.jaymoskitchen.kitchen;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.JaymosKitchen;
 import com.mojang.serialization.Codec;
 import java.util.Map;
@@ -297,7 +298,7 @@ public final class OvenHob {
 				}
 			}
 			changed(level, pos, state, oven);
-			level.playSound(null, pos, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 0.7F, 1.1F);
+			level.playSound(null, pos, BlockSfx.place(SoundEvents.LANTERN), SoundSource.BLOCKS, 0.7F, 1.1F);
 		}
 		return InteractionResult.SUCCESS;
 	}

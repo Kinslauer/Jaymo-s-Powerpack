@@ -4,6 +4,7 @@ import com.jaymoskitchen.fresh.Freshness;
 import com.jaymoskitchen.vintner.Juice;
 import com.jaymoskitchen.vintner.Vintage;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -477,7 +478,7 @@ public class CaskEntity extends BlockEntity {
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
 		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
 		writeShared(output);
 		return output.buildResult();

@@ -1,5 +1,7 @@
 package com.jaymoskitchen.fresh;
 
+import com.jaymoskitchen.KMth;
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.stomach.RawFood;
 import com.mojang.serialization.Codec;
@@ -111,7 +113,7 @@ public final class Freshness {
 				if (!player.getAbilities().instabuild) {
 					salt.shrink(Mth.positiveCeilDiv(food.getCount(), PER_SALT));
 				}
-				level.playSound(null, player.blockPosition(), SoundEvents.SAND_PLACE, SoundSource.PLAYERS, 0.6F, 1.4F);
+				level.playSound(null, player.blockPosition(), BlockSfx.place(SoundEvents.SAND), SoundSource.PLAYERS, 0.6F, 1.4F);
 			}
 			return InteractionResult.SUCCESS;
 		});
@@ -157,7 +159,7 @@ public final class Freshness {
 		if (made == null) {
 			return -1.0F;
 		}
-		return Mth.clamp(1.0F - (float)(today - made) / days(stack), 0.0F, 1.0F);
+		return KMth.clamp(1.0F - (float)(today - made) / days(stack), 0.0F, 1.0F);
 	}
 
 	/** Marks {@code stack} preserved (the smoker's minigame does, and every way in {@link Curing}). */

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.ragdoll;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.client.mixin.ModelPartAccessor;
 import java.util.ArrayList;
 import java.util.List;
@@ -176,7 +177,7 @@ public final class ChainSpine {
 				// hanging, swung the further the lower it hangs
 				float h = a - DRAPE_REST - bend;
 				float lag = 1.0F + h * DRAPE_LAG;
-				float out1 = Mth.clamp(swingLeft * side * lag, -1.2F, 1.2F), back = Mth.clamp(swingBack * lag, -1.2F, 1.2F);
+				float out1 = KMth.clamp(swingLeft * side * lag, -1.2F, 1.2F), back = KMth.clamp(swingBack * lag, -1.2F, 1.2F);
 				along = DRAPE_REST + DRAPE_BEND + Mth.sin(out1) * h;
 				down = DRAPE_BEND + Mth.cos(out1) * Mth.cos(back) * h;
 				ox = fx * Mth.sin(back) * h;
@@ -207,7 +208,7 @@ public final class ChainSpine {
 		float bx = Mth.sin(yaw), bz = -Mth.cos(yaw), rx = -Mth.cos(yaw), rz = -Mth.sin(yaw);
 		float hold = Math.min(HOLD_BEHIND, spine.length * 0.5F) * blocks;
 		float drop = Math.max(hand - HANG_CLEAR * scale, 0.05F);
-		float back = Mth.clamp(swingBack, -0.8F, 0.8F), side = Mth.clamp(swingLeft, -0.8F, 0.8F);
+		float back = KMth.clamp(swingBack, -0.8F, 0.8F), side = KMth.clamp(swingLeft, -0.8F, 0.8F);
 		int samples = DRAPE_POINTS;
 		float[] out = new float[samples * 3];
 		for (int i = 0; i < samples; i++) {

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.climate;
 
+import net.minecraft.core.particles.BubbleColumnUpParticleOptions;
 import com.jaymoskitchen.JaymosKitchen;
 import com.mojang.serialization.MapCodec;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
@@ -23,7 +24,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -52,11 +53,12 @@ public final class Springs {
 	static void register() {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("spring_rock"));
 		SPRING_ROCK = Registry.register(BuiltInRegistries.BLOCK, key, new SpringRockBlock(BlockBehaviour.Properties.of()
-			.mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(2.0F, 6.0F).sound(SoundType.STONE).randomTicks().setId(key)));
+			.mapColor(MapColor.STONE).requiresCorrectToolForDrops().strength(2.0F, 6.0F).sound(BlockSoundSets.STONE).randomTicks().setId(key)));
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, JaymosKitchen.id("spring_rock"));
 		Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(SPRING_ROCK, new Item.Properties().useBlockDescriptionPrefix().setId(itemKey)));
 		// a point of interest, so a spring can be found from afar (Kingdoms' villagers point the way to the nearest)
-		net.fabricmc.fabric.api.object.builder.v1.world.poi.PoiHelper.register(JaymosKitchen.id("spring"), 0, 1, SPRING_ROCK);
+		com.jaymoskitchen.mixin.PoiTypesInvoker.jaymoskitchen$register(ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, JaymosKitchen.id("spring")),
+			java.util.Set.copyOf(SPRING_ROCK.getStateDefinition().getPossibleStates()), 0, 1);
 		Registry.register(BuiltInRegistries.FEATURE_TYPE, JaymosKitchen.id("hill_spring"), HillSpringFeature.CODEC);
 		ResourceKey<PlacedFeature> placed = ResourceKey.create(Registries.PLACED_FEATURE, JaymosKitchen.id("hill_spring"));
 		BiomeModifications.addFeature(BiomeSelectors.tag(BiomeTags.IS_HILL).or(BiomeSelectors.tag(BiomeTags.IS_MOUNTAIN))
@@ -102,7 +104,7 @@ public final class Springs {
 				return;
 			}
 			// bubbles rising through the spring, and now and then its trickle
-			level.addParticle(ParticleTypes.BUBBLE_COLUMN_UP, pos.getX() + 0.3 + random.nextDouble() * 0.4, pos.getY() + 1.05,
+			level.addParticle(BubbleColumnUpParticleOptions.HALF_POP, pos.getX() + 0.3 + random.nextDouble() * 0.4, pos.getY() + 1.05,
 				pos.getZ() + 0.3 + random.nextDouble() * 0.4, 0.0, 0.04, 0.0);
 			if (random.nextInt(40) == 0) {
 				level.playLocalSound(above, SoundEvents.WATER_AMBIENT, SoundSource.BLOCKS, 0.4F, 1.2F + random.nextFloat() * 0.3F, false);

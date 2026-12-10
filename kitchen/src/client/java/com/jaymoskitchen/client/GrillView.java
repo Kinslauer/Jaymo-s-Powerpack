@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.cooking.Dish;
 import com.jaymoskitchen.cooking.Grill;
 import java.util.HashMap;
@@ -218,13 +219,13 @@ final class GrillView {
 	/** Raw → cooked as doneness reaches golden, then browning, then burning to black. */
 	static int color(int raw, int cooked, float doneness) {
 		if (doneness <= Grill.GOLDEN) {
-			return lerp(raw, cooked, Mth.clamp(doneness / Grill.GOLDEN, 0.0F, 1.0F));
+			return lerp(raw, cooked, KMth.clamp(doneness / Grill.GOLDEN, 0.0F, 1.0F));
 		}
 		if (doneness <= Grill.BURNT) {
 			// golden to deep brown
 			return lerp(cooked, darken(cooked, 0.7F), (doneness - Grill.GOLDEN) / (Grill.BURNT - Grill.GOLDEN));
 		}
-		float t = Mth.clamp((doneness - Grill.BURNT) / (Grill.ASH - Grill.BURNT), 0.0F, 1.0F);
+		float t = KMth.clamp((doneness - Grill.BURNT) / (Grill.ASH - Grill.BURNT), 0.0F, 1.0F);
 		return t < 0.5F
 			? lerp(darken(cooked, 0.7F), BURNT, t * 2.0F)
 			: lerp(BURNT, ASH, (t - 0.5F) * 2.0F);

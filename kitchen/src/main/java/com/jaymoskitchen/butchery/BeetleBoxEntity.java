@@ -1,6 +1,8 @@
 package com.jaymoskitchen.butchery;
 
+import com.jaymoskitchen.BlockSfx;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -101,7 +103,7 @@ public class BeetleBoxEntity extends BlockEntity {
 		if (!player.hasInfiniteMaterials()) {
 			held.shrink(1);
 		}
-		level.playSound(null, worldPosition, SoundEvents.BONE_BLOCK_PLACE, SoundSource.BLOCKS, 0.8F, 0.9F);
+		level.playSound(null, worldPosition, BlockSfx.place(SoundEvents.BONE_BLOCK), SoundSource.BLOCKS, 0.8F, 0.9F);
 		player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.bones.beetles_at_work", CLEAN_TICKS / 24000L));
 		markUpdated();
 		return InteractionResult.SUCCESS;
@@ -123,7 +125,7 @@ public class BeetleBoxEntity extends BlockEntity {
 			}
 			player.getInventory().placeItemBackInInventory(bones.copy(), Prediction.SERVER_ONLY);
 			bones = ItemStack.EMPTY;
-			level.playSound(null, worldPosition, SoundEvents.BONE_BLOCK_BREAK, SoundSource.BLOCKS, 0.8F, 1.0F);
+			level.playSound(null, worldPosition, BlockSfx.breakOf(SoundEvents.BONE_BLOCK), SoundSource.BLOCKS, 0.8F, 1.0F);
 			markUpdated();
 		}
 		return InteractionResult.SUCCESS;
@@ -167,7 +169,7 @@ public class BeetleBoxEntity extends BlockEntity {
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
 		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
 		saveAdditional(output);
 		return output.buildResult();

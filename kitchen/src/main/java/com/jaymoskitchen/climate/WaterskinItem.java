@@ -1,5 +1,6 @@
 package com.jaymoskitchen.climate;
 
+import com.jaymoskitchen.KMth;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -202,7 +203,7 @@ public final class WaterskinItem extends Item {
 
 	@Override
 	public int getBarWidth(ItemStack stack) {
-		return Mth.clamp(Math.round(13.0F * water(stack).sips() / maxSips()), 0, 13);
+		return KMth.clamp(Math.round(13.0F * water(stack).sips() / maxSips()), 0, 13);
 	}
 
 	@Override

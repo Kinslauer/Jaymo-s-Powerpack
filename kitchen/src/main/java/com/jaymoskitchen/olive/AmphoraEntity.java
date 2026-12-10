@@ -1,5 +1,6 @@
 package com.jaymoskitchen.olive;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.brewing.Brew;
 import com.jaymoskitchen.brewing.Brewing;
 import com.mojang.serialization.Codec;
@@ -109,7 +110,7 @@ public class AmphoraEntity extends BlockEntity {
 			if (held.isEmpty() && player.isShiftKeyDown()) {
 				this.sealed = false;
 				this.fired = 0;
-				play(SoundEvents.DECORATED_POT_HIT, 1.2F);
+				play(BlockSfx.hit(SoundEvents.DECORATED_POT), 1.2F);
 				changed();
 				return InteractionResult.SUCCESS_SERVER;
 			}
@@ -156,7 +157,7 @@ public class AmphoraEntity extends BlockEntity {
 			if (!creative) {
 				held.shrink(1);
 			}
-			play(SoundEvents.MUD_PLACE, 1.0F);
+			play(BlockSfx.place(SoundEvents.MUD), 1.0F);
 			changed();
 			return InteractionResult.SUCCESS_SERVER;
 		}

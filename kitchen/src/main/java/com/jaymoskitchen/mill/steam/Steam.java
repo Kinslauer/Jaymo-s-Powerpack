@@ -16,7 +16,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -53,12 +53,12 @@ public final class Steam {
 
 	public static void register() {
 		FIREBOX = block("firebox", FireboxBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
-			.instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(2.0F, 6.0F).sound(SoundType.STONE)
+			.instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(2.0F, 6.0F).sound(BlockSoundSets.STONE)
 			.lightLevel(state -> state.getValue(FireboxBlock.LIT) ? 13 : 0));
 		COPPER_BOILER = block("copper_boiler", props -> new BoilerBlock(BoilerMetal.COPPER, props), metal(MapColor.COLOR_ORANGE));
 		BRONZE_BOILER = block("bronze_boiler", props -> new BoilerBlock(BoilerMetal.BRONZE, props), metal(MapColor.TERRACOTTA_ORANGE));
 		ENGINE = block("steam_engine", SteamEngineBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
-			.requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(SoundType.METAL).noOcclusion());
+			.requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(BlockSoundSets.METAL).noOcclusion());
 		FIREBOX_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKitchen.id("firebox"),
 			new BlockEntityType<>(FireboxEntity::new, Set.of(FIREBOX)));
 		BOILER_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKitchen.id("boiler"),
@@ -88,7 +88,7 @@ public final class Steam {
 
 	/** A riveted drum: mined with a pickaxe; red-hot, it glows. */
 	private static BlockBehaviour.Properties metal(MapColor colour) {
-		return BlockBehaviour.Properties.of().mapColor(colour).requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(SoundType.COPPER)
+		return BlockBehaviour.Properties.of().mapColor(colour).requiresCorrectToolForDrops().strength(3.0F, 6.0F).sound(BlockSoundSets.COPPER)
 			.lightLevel(state -> state.getValue(BoilerBlock.HEAT) == 2 ? 9 : 0);
 	}
 

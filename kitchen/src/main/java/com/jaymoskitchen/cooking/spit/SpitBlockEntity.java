@@ -1,7 +1,10 @@
 package com.jaymoskitchen.cooking.spit;
 
+import com.jaymoskitchen.KMth;
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.JaymosKitchen;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.Registries;
@@ -159,7 +162,7 @@ public class SpitBlockEntity extends BlockEntity {
 		dressed = corpse.dressed();
 		done[0] = 0.0F;
 		corpse.discard();
-		server.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.WOOD_HIT, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.7F);
+		server.playSound(null, worldPosition, net.minecraft.sounds.BlockSfx.hit(SoundEvents.WOOD), net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.7F);
 		markUpdated();
 		return true;
 	}
@@ -223,7 +226,7 @@ public class SpitBlockEntity extends BlockEntity {
 		ItemStack chunk;
 		if (whole()) {
 			java.util.List<ItemStack> meat = SpitBlock.wholePieces(stack, level);
-			chunk = meat.isEmpty() ? ItemStack.EMPTY : meat.get(Mth.clamp(pieces - chunks, 0, meat.size() - 1)).copyWithCount(1);
+			chunk = meat.isEmpty() ? ItemStack.EMPTY : meat.get(KMth.clamp(pieces - chunks, 0, meat.size() - 1)).copyWithCount(1);
 			chunks -= 1;
 			if (chunks <= 0) {
 				// down to the bones
@@ -233,7 +236,7 @@ public class SpitBlockEntity extends BlockEntity {
 		} else if (body) {
 			chunk = SpitBlock.cookedProduct(stack, level).get(0).copyWithCount(1);
 			chunks -= 1;
-			done[i] = Mth.clamp(done[i] - CHUNK, 0.0F, BURNT);
+			done[i] = KMth.clamp(done[i] - CHUNK, 0.0F, BURNT);
 			if (chunks <= 0) {
 				clear(i);
 			}
@@ -323,7 +326,7 @@ public class SpitBlockEntity extends BlockEntity {
 			any = true;
 			float before = be.done[i];
 			float rate = before < COOKED ? 1.0F / (whole ? WHOLE_COOK_TICKS : COOK_TICKS) : 1.0F / (whole ? WHOLE_BURNT_TICKS : BURNT_TICKS);
-			be.done[i] = Mth.clamp(before + rate, 0.0F, BURNT);
+			be.done[i] = KMth.clamp(before + rate, 0.0F, BURNT);
 			changed |= (before >= COOKED) != (be.done[i] >= COOKED) || (before >= BURNT) != (be.done[i] >= BURNT);
 		}
 		if (any && (changed || ++be.cookTicks % 20 == 0)) {
@@ -374,7 +377,7 @@ public class SpitBlockEntity extends BlockEntity {
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
 		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
 		writeShared(output);
 		return output.buildResult();

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.delight;
 
+import com.jaymoskitchen.BlockSfx;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -83,7 +84,7 @@ public class MushroomColonyBlock extends VegetationBlock implements Bonemealable
 			if (held.is(Delight.KNIVES)) {
 				mushrooms.setCount(age);
 				level.setBlock(pos, state.setValue(COLONY_AGE, 0), Block.UPDATE_CLIENTS);
-				level.playSound(null, pos, getSoundType(state).getBreakSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
+				level.playSound(null, pos, BlockSfx.breakOf(state, level), SoundSource.BLOCKS, 1.0F, 1.0F);
 				popResource(level, pos, mushrooms);
 				if (level instanceof ServerLevel server) {
 					held.hurtAndBreak(1, player, hand);

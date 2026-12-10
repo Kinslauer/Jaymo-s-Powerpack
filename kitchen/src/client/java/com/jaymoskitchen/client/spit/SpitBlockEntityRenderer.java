@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.spit;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.client.corpse.Dressed;
 import com.jaymoskitchen.cooking.spit.GreatSpitBlock;
 import com.jaymoskitchen.cooking.spit.SpitBlock;
@@ -104,7 +105,7 @@ public class SpitBlockEntityRenderer implements BlockEntityRenderer<SpitBlockEnt
 			RIP_START.remove(be.getBlockPos());
 			ripStart = null;
 		}
-		state.rip = ripStart == null ? 0 : (int) Mth.clamp(8 - (be.getLevel().getGameTime() - ripStart), 0, 8);
+		state.rip = ripStart == null ? 0 : (int) KMth.clamp(8 - (be.getLevel().getGameTime() - ripStart), 0, 8);
 		state.corpseEntity = null;
 		state.corpseState = null;
 		state.corpseRenderer = null;

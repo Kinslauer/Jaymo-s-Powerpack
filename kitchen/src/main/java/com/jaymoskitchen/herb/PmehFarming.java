@@ -1,5 +1,6 @@
 package com.jaymoskitchen.herb;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.ModItems;
 import com.jaymoskitchen.delight.WildCropBlock;
@@ -27,7 +28,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmlandBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.GenerationStep;
@@ -71,9 +72,9 @@ public final class PmehFarming {
 		GRADE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosKitchen.id("pmeh_grade"),
 			DataComponentType.<Integer>builder().persistent(Codec.intRange(SCRAGGLY, PRIME)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 		WILD_PMEH = block("wild_pmeh", WildCropBlock::new, BlockBehaviour.Properties.of()
-			.mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.POPPED));
+			.mapColor(MapColor.PLANT).noCollision().instabreak().sound(BlockSoundSets.CROP).pushReaction(PushReaction.POPPED));
 		CROP = block("pmeh_crop", PmehCropBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().randomTicks()
-			.instabreak().sound(SoundType.CROP).pushReaction(PushReaction.POPPED));
+			.instabreak().sound(BlockSoundSets.CROP).pushReaction(PushReaction.POPPED));
 		ResourceKey<Item> seedsKey = ResourceKey.create(Registries.ITEM, JaymosKitchen.id("pmeh_seeds"));
 		SEEDS = Registry.register(BuiltInRegistries.ITEM, seedsKey, new BlockItem(CROP, new Item.Properties().useItemDescriptionPrefix().setId(seedsKey)));
 		ResourceKey<Item> freshKey = ResourceKey.create(Registries.ITEM, JaymosKitchen.id("fresh_pmeh"));
@@ -115,7 +116,7 @@ public final class PmehFarming {
 	}
 
 	public static ItemStack stamp(ItemStack stack, int grade) {
-		stack.set(GRADE, Mth.clamp(grade, SCRAGGLY, PRIME));
+		stack.set(GRADE, KMth.clamp(grade, SCRAGGLY, PRIME));
 		return stack;
 	}
 

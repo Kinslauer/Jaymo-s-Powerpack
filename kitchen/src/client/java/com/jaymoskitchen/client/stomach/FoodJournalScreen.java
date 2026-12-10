@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.stomach;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.client.KitchenUi;
 import com.jaymoskitchen.stomach.Variety;
 import java.util.ArrayList;
@@ -115,7 +116,7 @@ public class FoodJournalScreen extends Screen {
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
 		int page = mouseX < pageX(1) ? 0 : 1;
-		scroll[page] = Mth.clamp(scroll[page] - (int) Math.signum(scrollY), 0, maxScroll(page));
+		scroll[page] = KMth.clamp(scroll[page] - (int) Math.signum(scrollY), 0, maxScroll(page));
 		return true;
 	}
 

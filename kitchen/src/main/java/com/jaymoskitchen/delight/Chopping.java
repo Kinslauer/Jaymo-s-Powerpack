@@ -1,5 +1,6 @@
 package com.jaymoskitchen.delight;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.ModItems;
 import com.jaymoskitchen.cooking.Dish;
 import java.util.List;
@@ -110,7 +111,7 @@ public final class Chopping {
 			Item steak = BuiltInRegistries.ITEM.getOptional(POWERS_TUNA_STEAK).orElse(null);
 			if (steak != null) {
 				Float kg = weight(stack);
-				int steaks = kg == null ? TUNA_STEAKS_LEAST : Mth.clamp(Math.round(kg / KG_PER_TUNA_STEAK), TUNA_STEAKS_LEAST, TUNA_STEAKS_MOST);
+				int steaks = kg == null ? TUNA_STEAKS_LEAST : KMth.clamp(Math.round(kg / KG_PER_TUNA_STEAK), TUNA_STEAKS_LEAST, TUNA_STEAKS_MOST);
 				return List.of(new ItemStack(steak, steaks), new ItemStack(Items.BONE_MEAL, 2));
 			}
 		}
@@ -166,7 +167,7 @@ public final class Chopping {
 	/** (0.5.92) Fillets from a cod or salmon: by its weight, if Powers' fishing weighed it. */
 	private static int fillets(ItemStack stack) {
 		Float kg = weight(stack);
-		return kg == null ? FISH_FILLETS : Mth.clamp(Math.round(kg / KG_PER_FILLET), FILLETS_LEAST, FILLETS_MOST);
+		return kg == null ? FISH_FILLETS : KMth.clamp(Math.round(kg / KG_PER_FILLET), FILLETS_LEAST, FILLETS_MOST);
 	}
 
 	/** The weight (kg) Powers' fishing put on {@code stack}, or null (none, or no Powers). */

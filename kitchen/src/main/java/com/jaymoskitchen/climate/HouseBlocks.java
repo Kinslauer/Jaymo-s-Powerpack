@@ -10,7 +10,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
@@ -43,23 +43,23 @@ public final class HouseBlocks {
 		// wood, so a builder crew pays for one as for any plank (Kingdoms' Materials reads the note-block instrument)
 		ResourceKey<Block> barrelKey = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("rain_barrel"));
 		RAIN_BARREL = Registry.register(BuiltInRegistries.BLOCK, barrelKey, new RainBarrelBlock(BlockBehaviour.Properties.of()
-			.mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava().noOcclusion().setId(barrelKey)));
+			.mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(BlockSoundSets.WOOD).ignitedByLava().noOcclusion().setId(barrelKey)));
 		ResourceKey<Item> barrelItem = ResourceKey.create(Registries.ITEM, JaymosKitchen.id("rain_barrel"));
 		RAIN_BARREL_ITEM = Registry.register(BuiltInRegistries.ITEM, barrelItem, new BlockItem(RAIN_BARREL,
 			new Item.Properties().useBlockDescriptionPrefix().setId(barrelItem)));
 		ResourceKey<Block> gaugeKey = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("air_gauge"));
 		GAUGE = Registry.register(BuiltInRegistries.BLOCK, gaugeKey, new GaugeBlock(BlockBehaviour.Properties.of()
-			.mapColor(MapColor.GOLD).strength(1.0F).sound(SoundType.COPPER).noOcclusion().pushReaction(PushReaction.POPPED).setId(gaugeKey)));
+			.mapColor(MapColor.GOLD).strength(1.0F).sound(BlockSoundSets.COPPER).noOcclusion().pushReaction(PushReaction.POPPED).setId(gaugeKey)));
 		ResourceKey<Item> gaugeItem = ResourceKey.create(Registries.ITEM, JaymosKitchen.id("air_gauge"));
 		GAUGE_ITEM = Registry.register(BuiltInRegistries.ITEM, gaugeItem, new BlockItem(GAUGE,
 			new Item.Properties().useBlockDescriptionPrefix().setId(gaugeItem)));
 		// (water picks) the bark rain catcher, the sun still and the dew cloth
 		BARK_CATCHER = block("bark_catcher", BarkCatcherBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
-			.instrument(NoteBlockInstrument.BASS).strength(1.0F).sound(SoundType.WOOD).ignitedByLava().noOcclusion());
+			.instrument(NoteBlockInstrument.BASS).strength(1.0F).sound(BlockSoundSets.WOOD).ignitedByLava().noOcclusion());
 		SUN_STILL = block("sun_still", SunStillBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.NONE)
-			.strength(0.5F).sound(SoundType.GLASS).noOcclusion().pushReaction(PushReaction.POPPED));
+			.strength(0.5F).sound(BlockSoundSets.GLASS).noOcclusion().pushReaction(PushReaction.POPPED));
 		DEW_CLOTH = block("dew_cloth", DewClothBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOL)
-			.strength(0.2F).sound(SoundType.WOOL).ignitedByLava().noOcclusion().pushReaction(PushReaction.POPPED));
+			.strength(0.2F).sound(BlockSoundSets.WOOL).ignitedByLava().noOcclusion().pushReaction(PushReaction.POPPED));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
 			output.accept(RAIN_BARREL_ITEM);
 			output.accept(BARK_CATCHER);

@@ -115,7 +115,7 @@ public class RiceBlock extends CropBlock implements LiquidBlockContainer {
 
 	@Override
 	protected FluidState getFluidState(BlockState state) {
-		return Fluids.WATER.getSource(false);
+		return Fluids.WATER.getSource();
 	}
 
 	@Override

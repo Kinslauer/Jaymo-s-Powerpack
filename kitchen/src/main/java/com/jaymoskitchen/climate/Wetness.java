@@ -1,5 +1,6 @@
 package com.jaymoskitchen.climate;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.JaymosKitchen;
 import com.mojang.serialization.Codec;
 import java.lang.reflect.Method;
@@ -78,7 +79,7 @@ public final class Wetness {
 	}
 
 	static void set(ServerPlayer player, int wetness) {
-		wetness = Mth.clamp(wetness, 0, MAX);
+		wetness = KMth.clamp(wetness, 0, MAX);
 		if (wetness == 0) {
 			player.removeAttached(METER);
 		} else if (wetness != meter(player)) {
@@ -91,7 +92,7 @@ public final class Wetness {
 		int wetness = meter(player);
 		if (player.isInWater()) {
 			// how deep: feet in a puddle to over the head
-			double deep = Mth.clamp(player.getFluidHeight(FluidTags.WATER) / player.getBbHeight(), 0.1, 1.0);
+			double deep = KMth.clamp(player.getFluidHeight(FluidTags.WATER) / player.getBbHeight(), 0.1, 1.0);
 			wetness += Math.max(1, (int) Math.round(WATER * deep));
 		} else if (player.isInWaterOrRain()) {
 			wetness += RAIN;

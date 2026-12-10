@@ -1,5 +1,6 @@
 package com.jaymoskitchen.corpse;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.butchery.Butchery;
 import com.jaymoskitchen.butchery.MeatHookBlock;
 import com.jaymoskitchen.ragdoll.RagdollBody;
@@ -149,7 +150,7 @@ public final class Hanging {
 			return false;
 		}
 		corpse.hangOn(hook);
-		level.playSound(null, hook, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
+		level.playSound(null, hook, BlockSfx.place(SoundEvents.CHAIN), SoundSource.BLOCKS, 1.0F, 0.8F);
 		player.sendOverlayMessage(Component.translatable(corpse.butcherStage() == FRESH ? "message.jaymoskitchen.hook.hung"
 			: "message.jaymoskitchen.hook.hung_again"));
 		return true;
@@ -261,7 +262,7 @@ public final class Hanging {
 			BlockPos grate = Butchery.grateUnder(level, from, GRATE_DEPTH);
 			int spilt = grate == null ? pour : Butchery.pour(level, grate, pour);
 			if (grate != null && spilt < pour) {
-				level.playSound(null, grate, SoundEvents.HONEY_BLOCK_STEP, SoundSource.BLOCKS, 0.5F, 0.5F);
+				level.playSound(null, grate, BlockSfx.step(SoundEvents.HONEY_BLOCK), SoundSource.BLOCKS, 0.5F, 0.5F);
 			}
 			corpse.addSpilt(spilt);
 		}

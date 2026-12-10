@@ -110,7 +110,7 @@ public final class Farmhand {
 		}
 		BlockState ripe = level.getBlockState(crop);
 		CropBlock block = (CropBlock)ripe.getBlock();
-		List<ItemStack> drops = Block.getDrops(ripe, level, crop, null);
+		List<ItemStack> drops = Block.getDrops(ripe, level, crop, null, null, ItemStack.EMPTY);
 		level.setBlock(crop, block.getStateForAge(0), Block.UPDATE_ALL);
 		keep.setStraw(keep.straw() - PER_CROP);
 		Vec3 from = Vec3.atCenterOf(pos);

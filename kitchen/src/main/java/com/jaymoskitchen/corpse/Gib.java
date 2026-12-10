@@ -1,5 +1,7 @@
 package com.jaymoskitchen.corpse;
 
+import com.jaymoskitchen.KMth;
+import com.jaymoskitchen.BlockSfx;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -167,7 +169,7 @@ public class Gib extends SpiderLeg {
 			this.turn.rotationY(yaw).rotateX(random.nextFloat() * Mth.TWO_PI).rotateZ(random.nextFloat() * Mth.TWO_PI);
 			aimSpin(random, getDeltaMovement());
 			float longest = Math.max(this.half.x, Math.max(this.half.y, this.half.z));
-			float sized = Mth.clamp(SPIN_SIZE / Math.max(longest, 0.01F), BIG_SPIN, SMALL_SPIN);
+			float sized = KMth.clamp(SPIN_SIZE / Math.max(longest, 0.01F), BIG_SPIN, SMALL_SPIN);
 			this.spinSpeed = (SPIN_MIN + random.nextFloat() * (SPIN_MAX - SPIN_MIN)) * sized;
 		}
 		this.turnO.set(this.turn);
@@ -286,8 +288,8 @@ public class Gib extends SpiderLeg {
 			return;
 		}
 		int piece = piece();
-		net.minecraft.sounds.SoundEvent sound = piece == ICE ? SoundEvents.GLASS_STEP : piece == CANDY ? SoundEvents.AMETHYST_BLOCK_STEP
-			: hard() ? SoundEvents.BONE_BLOCK_STEP : SoundEvents.HONEY_BLOCK_STEP;
+		net.minecraft.sounds.SoundEvent sound = piece == ICE ? BlockSfx.step(SoundEvents.GLASS) : piece == CANDY ? BlockSfx.step(SoundEvents.AMETHYST_BLOCK)
+			: hard() ? BlockSfx.step(SoundEvents.BONE_BLOCK) : BlockSfx.step(SoundEvents.HONEY_BLOCK);
 		level.playSound(null, getX(), getY(), getZ(), sound, SoundSource.NEUTRAL, (float) Math.min(0.6, speed), hard() ? 1.3F : 0.8F);
 	}
 

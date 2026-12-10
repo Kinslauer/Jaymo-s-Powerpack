@@ -1,5 +1,6 @@
 package com.jaymoskitchen.climate;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.JaymosKitchen;
 import java.util.HashMap;
 import java.util.Map;
@@ -108,7 +109,7 @@ public final class Shivering {
 			return;
 		}
 		// the first hurt lands as frostbite starts; then one every SLOWEST seconds, down to FASTEST in the deepest cold
-		float deep = Mth.clamp((BodyHeat.FREEZING - body) / (BodyHeat.FREEZING - BodyHeat.FROSTBITE), 0.0F, 1.0F);
+		float deep = KMth.clamp((BodyHeat.FREEZING - body) / (BodyHeat.FREEZING - BodyHeat.FROSTBITE), 0.0F, 1.0F);
 		float every = Mth.lerp(deep, SLOWEST, FASTEST);
 		float owed = hard == FROSTBITE_AFTER ? 1.0F : OWED.getOrDefault(id, 0.0F) + 1.0F / every;
 		if (owed >= 1.0F) {

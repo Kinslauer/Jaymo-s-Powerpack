@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.corpse;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.client.ragdoll.ClientRagdolls;
 import com.jaymoskitchen.corpse.CorpseEntity;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -64,7 +65,7 @@ public final class DragPose {
 				double right = dx * rightX + dz * rightZ;
 				// swung back (or forward) toward it from hanging down, then out to its side
 				angles[h * 2] = (float) Mth.atan2(-ahead, -dy);
-				angles[h * 2 + 1] = Mth.clamp((float) Mth.atan2(right, Math.sqrt(ahead * ahead + dy * dy)), -SPREAD_MAX, SPREAD_MAX);
+				angles[h * 2 + 1] = KMth.clamp((float) Mth.atan2(right, Math.sqrt(ahead * ahead + dy * dy)), -SPREAD_MAX, SPREAD_MAX);
 			}
 			return new Hold(hands, angles[0], angles[1], angles[2], angles[3]);
 		}

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.cooking.hands;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.cooking.Quality;
 import com.jaymoskitchen.cooking.Step;
 import com.jaymoskitchen.wok.WokBowl;
@@ -69,7 +70,7 @@ final class PullRun extends Run {
 			table.playBlock(SoundEvents.SLIME_SQUISH_SMALL, 0.8F, 0.8F);
 		} else {
 			pounds++;
-			table.playBlock(SoundEvents.WOOD_HIT, 0.9F, 0.7F + random.nextFloat() * 0.2F);
+			table.playBlock(BlockSfx.hit(SoundEvents.WOOD), 0.9F, 0.7F + random.nextFloat() * 0.2F);
 		}
 		lastPound = now;
 		puff();
@@ -97,7 +98,7 @@ final class PullRun extends Run {
 				pulled -= STRETCH_DEGREES;
 				stretches++;
 				puff();
-				table.playBlock(SoundEvents.WOOL_HIT, 0.7F, 1.0F + stretches * 0.05F);
+				table.playBlock(BlockSfx.hit(SoundEvents.WOOL), 0.7F, 1.0F + stretches * 0.05F);
 				if (stretches >= STRETCHES) {
 					int bundles = NOODLES + (ticks <= PULL_PAR ? 1 : 0);
 					endWith(ticks <= PULL_PAR ? Quality.PERFECT.ordinal() : Quality.GOOD.ordinal(),

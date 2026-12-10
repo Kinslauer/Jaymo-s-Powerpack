@@ -25,7 +25,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -53,11 +53,11 @@ public final class Brewing {
 		List<Item> blockItems = new ArrayList<>();
 
 		CASK = block("cask", CaskBlock::new, BlockBehaviour.Properties.of()
-			.mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD)
+			.mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(BlockSoundSets.WOOD)
 			.noOcclusion().ignitedByLava());
 		blockItems.add(blockItem("cask", CASK));
 		STILL = block("still", StillBlock::new, BlockBehaviour.Properties.of()
-			.mapColor(MapColor.COLOR_ORANGE).instrument(NoteBlockInstrument.BASEDRUM).strength(3.0F).sound(SoundType.METAL)
+			.mapColor(MapColor.COLOR_ORANGE).instrument(NoteBlockInstrument.BASEDRUM).strength(3.0F).sound(BlockSoundSets.METAL)
 			.noOcclusion().requiresCorrectToolForDrops());
 		blockItems.add(blockItem("still", STILL));
 

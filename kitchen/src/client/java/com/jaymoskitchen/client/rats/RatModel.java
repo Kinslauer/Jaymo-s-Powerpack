@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.rats;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.rats.Rat;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -155,7 +156,7 @@ public class RatModel extends EntityModel<RatRenderer.State> {
 		}
 
 		// the tail lifts a little as it moves
-		float tailLift = Mth.clamp(-15.0F * Mth.DEG_TO_RAD + f1, -15.0F * Mth.DEG_TO_RAD, 15.0F * Mth.DEG_TO_RAD);
+		float tailLift = KMth.clamp(-15.0F * Mth.DEG_TO_RAD + f1, -15.0F * Mth.DEG_TO_RAD, 15.0F * Mth.DEG_TO_RAD);
 		tail1.xRot += tailLift;
 		tail2.xRot -= tailLift / 2.0F;
 

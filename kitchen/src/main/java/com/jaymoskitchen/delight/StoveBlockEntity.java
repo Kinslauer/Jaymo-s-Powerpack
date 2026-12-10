@@ -1,8 +1,10 @@
 package com.jaymoskitchen.delight;
 
+import com.jaymoskitchen.KMth;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
@@ -164,7 +166,7 @@ public class StoveBlockEntity extends BlockEntity implements Clearable {
 		for (int i = 0; i < SLOTS; i++) {
 			if (cookingProgress[i] > 0) {
 				changed = true;
-				cookingProgress[i] = Mth.clamp(cookingProgress[i] - COOLING_RATE, 0, cookingTimes[i]);
+				cookingProgress[i] = KMth.clamp(cookingProgress[i] - COOLING_RATE, 0, cookingTimes[i]);
 			}
 		}
 		if (changed) {
@@ -244,7 +246,7 @@ public class StoveBlockEntity extends BlockEntity implements Clearable {
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
 		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
 		ContainerHelper.saveAllItems(output, items, true);
 		return output.buildResult();

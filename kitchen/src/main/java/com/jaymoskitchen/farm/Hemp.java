@@ -13,7 +13,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -57,7 +57,7 @@ public final class Hemp {
 	/** As vanilla's wheat: no collision, broken at a touch, ticks to grow, pushed pistons break it. */
 	private static BlockBehaviour.Properties plant() {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak()
-			.sound(SoundType.CROP).pushReaction(PushReaction.POPPED);
+			.sound(BlockSoundSets.CROP).pushReaction(PushReaction.POPPED);
 	}
 
 	private static <B extends Block> B block(String name, Function<BlockBehaviour.Properties, B> factory, BlockBehaviour.Properties properties) {

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.cooking.hands;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.cooking.Minigames;
 import com.jaymoskitchen.cooking.Quality;
 import com.jaymoskitchen.cooking.Step;
@@ -92,7 +93,7 @@ final class ChopRun extends Run {
 		if (next >= Minigames.CUTS) {
 			doneTicks = 0;
 		}
-		table.playBlock(result == 0 ? SoundEvents.WOOD_HIT : SoundEvents.AXE_STRIP.value(), 0.7F, result == 2 ? 1.5F : result == 1 ? 1.2F : 0.8F);
+		table.playBlock(result == 0 ? BlockSfx.hit(SoundEvents.WOOD) : SoundEvents.AXE_STRIP.value(), 0.7F, result == 2 ? 1.5F : result == 1 ? 1.2F : 0.8F);
 		if (sample != null) {
 			table.level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, sample), table.pos.getX() + 0.5,
 				table.pos.getY() + 0.2, table.pos.getZ() + 0.5, 6, 0.12, 0.04, 0.12, 0.05);

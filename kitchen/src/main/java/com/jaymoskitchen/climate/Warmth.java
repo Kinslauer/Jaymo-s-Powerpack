@@ -32,7 +32,7 @@ import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -114,15 +114,15 @@ public final class Warmth {
 		LINING = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosKitchen.id("lining"),
 			DataComponentType.<Lining>builder().persistent(Lining.CODEC).networkSynchronized(Lining.STREAM_CODEC).build());
 		HEARTH_BLOCK = block("hearth", p -> new HearthBlock(false, p), BlockBehaviour.Properties.of()
-			.mapColor(MapColor.STONE).strength(3.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.STONE)
+			.mapColor(MapColor.STONE).strength(3.0F, 6.0F).requiresCorrectToolForDrops().sound(BlockSoundSets.STONE)
 			.lightLevel(state -> state.getValue(HearthBlock.LIT) ? 13 : 0));
 		ICEBOX_BLOCK = block("icebox", p -> new HearthBlock(true, p), BlockBehaviour.Properties.of()
-			.mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD).ignitedByLava());
+			.mapColor(MapColor.WOOD).strength(2.5F).sound(BlockSoundSets.WOOD).ignitedByLava());
 		Item hearth = blockItem("hearth", HEARTH_BLOCK);
 		Item icebox = blockItem("icebox", ICEBOX_BLOCK);
 		// the climate stove: one block that does both jobs, one way at a time ({@link RegulatorBlock})
 		REGULATOR_BLOCK = block("regulator", p -> new RegulatorBlock(p), BlockBehaviour.Properties.of()
-			.mapColor(MapColor.METAL).strength(3.5F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)
+			.mapColor(MapColor.METAL).strength(3.5F, 6.0F).requiresCorrectToolForDrops().sound(BlockSoundSets.METAL)
 			.lightLevel(state -> state.getValue(HearthBlock.LIT) && !state.getValue(RegulatorBlock.COLD) ? 11 : 0));
 		Item regulator = blockItem("regulator", REGULATOR_BLOCK);
 		HEARTH_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKitchen.id("hearth"),

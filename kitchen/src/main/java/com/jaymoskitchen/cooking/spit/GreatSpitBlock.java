@@ -18,7 +18,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -51,7 +51,7 @@ public class GreatSpitBlock extends SpitBlock {
 			.mapColor(MapColor.WOOD)
 			.instrument(NoteBlockInstrument.BASS)
 			.strength(2.0F)
-			.sound(SoundType.WOOD)
+			.sound(BlockSoundSets.WOOD)
 			.noOcclusion()
 			.setId(key);
 		GREAT_SPIT = Registry.register(BuiltInRegistries.BLOCK, key, new GreatSpitBlock(properties));

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.delight;
 
+import com.jaymoskitchen.BlockSfx;
 import net.fabricmc.fabric.api.registry.LandPathTypeRegistry;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.BlockPos;
@@ -168,7 +169,7 @@ public class StoveBlock extends BaseEntityBlock {
 		if (!stove.placeFood(player, player.getAbilities().instabuild ? held.copy() : held, recipe.get())) {
 			return InteractionResult.CONSUME;
 		}
-		level.playSound(null, pos, SoundEvents.LANTERN_PLACE, SoundSource.BLOCKS, 0.5F, 1.0F);
+		level.playSound(null, pos, BlockSfx.place(SoundEvents.LANTERN), SoundSource.BLOCKS, 0.5F, 1.0F);
 		return InteractionResult.SUCCESS_SERVER;
 	}
 

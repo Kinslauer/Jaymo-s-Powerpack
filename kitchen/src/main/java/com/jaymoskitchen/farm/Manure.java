@@ -41,7 +41,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
@@ -112,7 +112,7 @@ public final class Manure {
 		// manure is set down on the ground as a dung heap (ManurePileBlock), like offal and loose rocks; it keeps its item name
 		ResourceKey<Block> heap = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("manure_pile"));
 		MANURE_PILE = Registry.register(BuiltInRegistries.BLOCK, heap, new ManurePileBlock(BlockBehaviour.Properties.of()
-			.mapColor(MapColor.TERRACOTTA_BROWN).instabreak().sound(SoundType.MUD).noCollision().noOcclusion().setId(heap)));
+			.mapColor(MapColor.TERRACOTTA_BROWN).instabreak().sound(BlockSoundSets.MUD).noCollision().noOcclusion().setId(heap)));
 		MANURE = item("manure", properties -> new BlockItem(MANURE_PILE, properties),
 			new Item.Properties().compostable(ContextIntProviders.COMPOSTABLE_MEDIUM));
 		FERTILIZER = item("fertilizer", FertilizerItem::new, new Item.Properties());

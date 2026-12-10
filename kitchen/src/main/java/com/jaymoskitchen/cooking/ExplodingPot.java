@@ -1,5 +1,6 @@
 package com.jaymoskitchen.cooking;
 
+import com.jaymoskitchen.BlockSfx;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -66,7 +67,7 @@ public final class ExplodingPot {
 					held.shrink(1);
 				}
 				SPIKED.put(new Spot(server.dimension(), pos.immutable()), server.getGameTime() + SPIKED_TICKS);
-				server.playSound(null, pos, SoundEvents.SAND_PLACE, SoundSource.BLOCKS, 0.5F, 1.4F);
+				server.playSound(null, pos, BlockSfx.place(SoundEvents.SAND), SoundSource.BLOCKS, 0.5F, 1.4F);
 				sp.sendOverlayMessage(Component.translatable("message.jaymoskitchen.pot_spiked", name));
 			}
 			return InteractionResult.SUCCESS;

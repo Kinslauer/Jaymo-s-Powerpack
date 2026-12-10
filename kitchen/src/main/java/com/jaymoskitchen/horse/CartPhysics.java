@@ -1,5 +1,6 @@
 package com.jaymoskitchen.horse;
 
+import com.jaymoskitchen.KMth;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
@@ -63,7 +64,7 @@ final class CartPhysics {
 
 	/** Grip of a surface from its block friction: 1 on plain ground, near 0 on ice. */
 	static double grip(float friction) {
-		return Mth.clamp((SLIPPERY_FRICTION - friction) / (SLIPPERY_FRICTION - NORMAL_FRICTION), 0.04, 1.0);
+		return KMth.clamp((SLIPPERY_FRICTION - friction) / (SLIPPERY_FRICTION - NORMAL_FRICTION), 0.04, 1.0);
 	}
 
 	/** The tyre's side force share for a slip (Cars: sin(C * atan(B * slip)), B from the peak): 0..1, rising then flattening. */
@@ -101,7 +102,7 @@ final class CartPhysics {
 
 		// slope: a slow, smoothed reading of the ground; uphill takes speed off, downhill gives it
 		if (ran > 1.0E-4) {
-			double raw = Mth.clamp(rise / ran, -MAX_SLOPE, MAX_SLOPE);
+			double raw = KMth.clamp(rise / ran, -MAX_SLOPE, MAX_SLOPE);
 			slope += (raw - slope) * SLOPE_SMOOTH;
 		} else {
 			slope *= 1.0 - SLOPE_SMOOTH;
@@ -133,7 +134,7 @@ final class CartPhysics {
 			double error = Mth.wrapDegrees((float) Math.toDegrees(want - yaw)) * Mth.DEG_TO_RAD;
 			double rate = Math.toRadians(MAX_TURN) * Math.max(surfaceGrip, MIN_TURN_GRIP)
 				/ (1.0 + Math.hypot(vx, vz) / TURN_FALLOFF_SPEED);
-			yaw += Mth.clamp(error, -rate, rate);
+			yaw += KMth.clamp(error, -rate, rate);
 		}
 		return yaw;
 	}

@@ -1,5 +1,7 @@
 package com.jaymoskitchen.horse;
 
+import com.jaymoskitchen.KMth;
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.corpse.CorpseEntity;
 import com.jaymoskitchen.JaymosKitchen;
 import java.util.ArrayList;
@@ -478,7 +480,7 @@ public class CartEntity extends Entity implements Container, MenuProvider {
 				}
 			}
 			noLoadUntil = level.getGameTime() + RELOAD_DELAY;
-			play(level, SoundEvents.WOOD_HIT, 1.1F);
+			play(level, BlockSfx.hit(SoundEvents.WOOD), 1.1F);
 		}
 	}
 
@@ -682,7 +684,7 @@ public class CartEntity extends Entity implements Container, MenuProvider {
 			double gap = Math.max(poleLength(puller), Math.sqrt((hitch.x - getX()) * (hitch.x - getX())
 				+ (hitch.z - getZ()) * (hitch.z - getZ())));
 			float pitch = (float) (-Mth.atan2(hitch.y - getY(), gap) * Mth.RAD_TO_DEG);
-			setXRot(Mth.clamp(pitch, -MAX_PITCH, MAX_PITCH));
+			setXRot(KMth.clamp(pitch, -MAX_PITCH, MAX_PITCH));
 		}
 	}
 
@@ -740,7 +742,7 @@ public class CartEntity extends Entity implements Container, MenuProvider {
 			}
 			this.entityData.set(HITCH, player.getId());
 			hitchUuid = null;
-			play(level, SoundEvents.WOOD_HIT, 0.8F);
+			play(level, BlockSfx.hit(SoundEvents.WOOD), 0.8F);
 			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.cart.grabbed"));
 			return InteractionResult.SUCCESS_SERVER;
 		}
@@ -807,7 +809,7 @@ public class CartEntity extends Entity implements Container, MenuProvider {
 			return;
 		}
 		this.entityData.set(TIP, TIP_TICKS);
-		play(level, SoundEvents.WOOD_FALL, 0.8F);
+		play(level, BlockSfx.fall(SoundEvents.WOOD), 0.8F);
 	}
 
 	/** Bodies and animals (and the wagon's and coach's mobs) out onto the ground on the cart's right, the way it tips: clear of it, not under it. */
@@ -831,7 +833,7 @@ public class CartEntity extends Entity implements Container, MenuProvider {
 			}
 		}
 		if (level() instanceof ServerLevel level) {
-			play(level, SoundEvents.WOOD_HIT, 0.9F);
+			play(level, BlockSfx.hit(SoundEvents.WOOD), 0.9F);
 		}
 	}
 
@@ -844,7 +846,7 @@ public class CartEntity extends Entity implements Container, MenuProvider {
 		float t = (TIP_TICKS - tip + partialTicks) / TIP_TICKS;
 		// over quickly, a moment on its side, then rocked back upright
 		float over = t < 0.25F ? t / 0.25F : t < 0.5F ? 1.0F : 1.0F - (t - 0.5F) / 0.5F;
-		over = Mth.clamp(over, 0.0F, 1.0F);
+		over = KMth.clamp(over, 0.0F, 1.0F);
 		return 70.0F * (over * over * (3.0F - 2.0F * over));
 	}
 
@@ -857,7 +859,7 @@ public class CartEntity extends Entity implements Container, MenuProvider {
 	private InteractionResult toggleArms(ServerLevel level, Player player) {
 		boolean lower = !lowered();
 		this.entityData.set(LOWERED, lower);
-		play(level, lower ? SoundEvents.ROOTED_DIRT_PLACE : SoundEvents.WOOD_PLACE, lower ? 0.8F : 1.1F);
+		play(level, lower ? BlockSfx.place(SoundEvents.ROOTED_DIRT) : BlockSfx.place(SoundEvents.WOOD), lower ? 0.8F : 1.1F);
 		player.sendOverlayMessage(Component.translatable(!lower ? "message.jaymoskitchen.plow.raised"
 			: isEmpty() && !player.getAbilities().instabuild ? "message.jaymoskitchen.plow.no_hoes" : "message.jaymoskitchen.plow.lowered"));
 		return InteractionResult.SUCCESS_SERVER;
@@ -909,14 +911,14 @@ public class CartEntity extends Entity implements Container, MenuProvider {
 			return false;
 		}
 		this.entityData.set(HURT, 10);
-		play(level, SoundEvents.WOOD_HIT, 1.0F);
+		play(level, BlockSfx.hit(SoundEvents.WOOD), 1.0F);
 		if (player.getAbilities().instabuild || ++hits >= HITS_TO_BREAK) {
 			unhitch(level);
 			Containers.dropContents(level, this, this);
 			if (!player.getAbilities().instabuild) {
 				spawnAtLocation(level, new ItemStack(Saddlebags.cartItem(kind(), wood())));
 			}
-			play(level, SoundEvents.WOOD_BREAK, 1.0F);
+			play(level, BlockSfx.breakOf(SoundEvents.WOOD), 1.0F);
 			ejectPassengers();
 			discard();
 		}
@@ -1091,7 +1093,7 @@ public class CartEntity extends Entity implements Container, MenuProvider {
 		if (kind() == CartKind.COACH && hasPassenger(passenger) && passenger instanceof Player) {
 			// passengers look about, but not much further than over their shoulders
 			float turn = Mth.wrapDegrees(passenger.getYRot() - getYRot());
-			float clamped = Mth.clamp(turn, -105.0F, 105.0F);
+			float clamped = KMth.clamp(turn, -105.0F, 105.0F);
 			passenger.yRotO += clamped - turn;
 			passenger.setYRot(passenger.getYRot() + clamped - turn);
 			passenger.setYHeadRot(passenger.getYRot());
@@ -1101,7 +1103,7 @@ public class CartEntity extends Entity implements Container, MenuProvider {
 			// riders face forward, give or take; two animals sit sideways, facing opposite ways
 			living.setYBodyRot(getYRot());
 			float turn = Mth.wrapDegrees(passenger.getYRot() - getYRot());
-			float clamped = Mth.clamp(turn, -105.0F, 105.0F);
+			float clamped = KMth.clamp(turn, -105.0F, 105.0F);
 			passenger.yRotO += clamped - turn;
 			passenger.setYRot(passenger.getYRot() + clamped - turn);
 			passenger.setYHeadRot(passenger.getYRot());

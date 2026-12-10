@@ -1,5 +1,6 @@
 package com.jaymoskitchen.farmwater;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.season.Season;
 import com.jaymoskitchen.season.Seasons;
 import net.minecraft.core.BlockPos;
@@ -41,7 +42,7 @@ public final class RottenPumpkins {
 			if (level.getBlockState(fruit).is(Blocks.PUMPKIN)) {
 				level.setBlock(fruit, FarmWater.ROTTEN_PUMPKIN.defaultBlockState(), 3);
 				level.sendParticles(ParticleTypes.SPORE_BLOSSOM_AIR, fruit.getX() + 0.5, fruit.getY() + 0.9, fruit.getZ() + 0.5, 5, 0.3, 0.2, 0.3, 0.0);
-				level.playSound(null, fruit, SoundEvents.SLIME_BLOCK_PLACE, SoundSource.BLOCKS, 0.5F, 0.6F);
+				level.playSound(null, fruit, BlockSfx.place(SoundEvents.SLIME_BLOCK), SoundSource.BLOCKS, 0.5F, 0.6F);
 				return;
 			}
 		}

@@ -1,8 +1,10 @@
 package com.jaymoskitchen.tanning;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.ModItems;
 import com.jaymoskitchen.herb.PmehFarming;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ParticleTypes;
@@ -178,7 +180,7 @@ public class DryingRackEntity extends BlockEntity {
 		held.set(0, HideOrigin.carry(raw, new ItemStack(Hides.SALTED_HIDE, raw.getCount())));
 		damp = false;
 		left = Hides.DRY_TICKS;
-		level.playSound(null, worldPosition, SoundEvents.SAND_HIT, SoundSource.BLOCKS, 0.8F, 1.1F);
+		level.playSound(null, worldPosition, BlockSfx.hit(SoundEvents.SAND), SoundSource.BLOCKS, 0.8F, 1.1F);
 		player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.drying_rack.salted", (Hides.DRY_TICKS + 1199) / 1200));
 		markUpdated();
 		return InteractionResult.SUCCESS;
@@ -272,7 +274,7 @@ public class DryingRackEntity extends BlockEntity {
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
 		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
 		ContainerHelper.saveAllItems(output, held, true);
 		return output.buildResult();

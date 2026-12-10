@@ -1,9 +1,11 @@
 package com.jaymoskitchen.mill.machines;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.mill.power.ShaftDriven;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -19,7 +21,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -162,16 +164,15 @@ public class PottersWheelEntity extends BlockEntity implements ShaftDriven {
 		}
 		PottersWheelRecipes.Entry entry = options.get(pick % options.size());
 		steps++;
-		SoundType sound = top.getSoundType();
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, top), above.getX() + 0.5, above.getY() + 0.5, above.getZ() + 0.5,
 			6, 0.35, 0.3, 0.35, 0.05);
-		level.playSound(null, above, sound.getHitSound(), SoundSource.BLOCKS, 0.6F, 0.8F + level.getRandom().nextFloat() * 0.3F);
+		level.playSound(null, above, BlockSfx.hit(top, level), SoundSource.BLOCKS, 0.6F, 0.8F + level.getRandom().nextFloat() * 0.3F);
 		if (steps >= entry.steps()) {
 			Block out = entry.outputBlock().orElse(null);
 			if (out != null) {
 				BlockState made = out.defaultBlockState();
 				level.setBlock(above, made, Block.UPDATE_ALL);
-				level.playSound(null, above, made.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
+				level.playSound(null, above, BlockSfx.placeOf(made, level), SoundSource.BLOCKS, 1.0F, 1.0F);
 				level.sendParticles(ParticleTypes.HAPPY_VILLAGER, above.getX() + 0.5, above.getY() + 0.5, above.getZ() + 0.5,
 					5, 0.3, 0.3, 0.3, 0.0);
 			}
@@ -216,7 +217,7 @@ public class PottersWheelEntity extends BlockEntity implements ShaftDriven {
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+	public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
 		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
 		output.putFloat("Speed", speed);
 		return output.buildResult();

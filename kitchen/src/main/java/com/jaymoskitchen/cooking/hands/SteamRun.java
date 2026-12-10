@@ -1,5 +1,6 @@
 package com.jaymoskitchen.cooking.hands;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.ModItems;
 import com.jaymoskitchen.cooking.Dish;
 import com.jaymoskitchen.cooking.Kitchen;
@@ -37,7 +38,7 @@ final class SteamRun extends Run {
 		this.dishes = table.baskets.isEmpty() ? (dish == null ? List.of() : List.of(dish)) : List.copyOf(table.baskets);
 		table.baskets = List.of();
 		this.heat = WokBlock.hotter(table.level, table.pos.below());
-		table.playBlock(SoundEvents.BAMBOO_WOOD_PLACE, 0.8F, 1.0F);
+		table.playBlock(BlockSfx.place(SoundEvents.BAMBOO_WOOD), 0.8F, 1.0F);
 	}
 
 	@Override
@@ -53,7 +54,7 @@ final class SteamRun extends Run {
 
 	private void lift() {
 		table.level.sendParticles(ParticleTypes.CLOUD, table.pos.getX() + 0.5, table.pos.getY() + 1.0, table.pos.getZ() + 0.5, 16, 0.2, 0.2, 0.2, 0.04);
-		table.playBlock(SoundEvents.BAMBOO_WOOD_BREAK, 0.8F, 1.3F);
+		table.playBlock(BlockSfx.breakOf(SoundEvents.BAMBOO_WOOD), 0.8F, 1.3F);
 		Quality quality = progress < READY ? Quality.UNDERCOOKED : progress > SOGGY ? Quality.BURNT
 			: progress >= GOLDEN_FROM && progress <= GOLDEN_TO ? Quality.PERFECT : Quality.GOOD;
 		serve(quality);

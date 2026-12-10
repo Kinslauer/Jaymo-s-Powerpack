@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.spit;
 
+import com.jaymoskitchen.KMth;
 import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -73,7 +74,7 @@ public final class TearPose {
 	}
 
 	private static float smooth(float t) {
-		float x = Mth.clamp(t, 0.0F, 1.0F);
+		float x = KMth.clamp(t, 0.0F, 1.0F);
 		return x * x * (3.0F - 2.0F * x);
 	}
 

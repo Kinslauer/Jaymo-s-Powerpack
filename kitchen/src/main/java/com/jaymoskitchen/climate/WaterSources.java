@@ -1,5 +1,6 @@
 package com.jaymoskitchen.climate;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.delight.CookwareBlock;
 import com.jaymoskitchen.tanning.Hides;
@@ -297,7 +298,7 @@ public final class WaterSources {
 			int layers = state.getValue(SnowLayerBlock.LAYERS);
 			level.setBlock(pos, layers <= 1 ? Blocks.AIR.defaultBlockState() : state.setValue(SnowLayerBlock.LAYERS, layers - 1), Block.UPDATE_ALL);
 		}
-		level.playSound(null, pos, SoundEvents.SNOW_BREAK, SoundSource.BLOCKS, 0.8F, 1.2F);
+		level.playSound(null, pos, BlockSfx.breakOf(SoundEvents.SNOW), SoundSource.BLOCKS, 0.8F, 1.2F);
 		level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.NEUTRAL, 0.6F, 1.3F);
 		level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
 	}

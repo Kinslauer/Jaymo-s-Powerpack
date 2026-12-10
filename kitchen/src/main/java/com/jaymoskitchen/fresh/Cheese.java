@@ -11,7 +11,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
@@ -29,7 +29,7 @@ public final class Cheese {
 	public static void register() {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("cheese_wheel"));
 		CHEESE_WHEEL = Registry.register(BuiltInRegistries.BLOCK, key, new CheeseWheelBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW)
-			.strength(0.5F).sound(SoundType.WOOL).randomTicks().setId(key)));
+			.strength(0.5F).sound(BlockSoundSets.WOOL).randomTicks().setId(key)));
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, JaymosKitchen.id("cheese_wheel"));
 		Item wheel = Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(CHEESE_WHEEL, new Item.Properties().useBlockDescriptionPrefix().setId(itemKey)));
 		CHEESE = food("cheese", 3, 0.5F);

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.climate;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.climate.WaterQuality;
 import com.jaymoskitchen.season.Season;
 import com.jaymoskitchen.season.Seasons;
@@ -120,7 +121,7 @@ public final class WaterSigns {
 		@Override
 		public void tick() {
 			super.tick();
-			this.alpha = 0.8F * Math.min(Mth.clamp(this.age / (float)FADE, 0.0F, 1.0F), Mth.clamp((this.lifetime - this.age) / (float)FADE, 0.0F, 1.0F));
+			this.alpha = 0.8F * Math.min(KMth.clamp(this.age / (float)FADE, 0.0F, 1.0F), KMth.clamp((this.lifetime - this.age) / (float)FADE, 0.0F, 1.0F));
 		}
 
 		@Override
@@ -185,7 +186,7 @@ public final class WaterSigns {
 		@Override
 		public float getQuadSize(float partial) {
 			float t = (this.age + partial) / this.lifetime;
-			return this.full * Mth.sin(Mth.clamp(t, 0.0F, 1.0F) * Mth.PI);
+			return this.full * Mth.sin(KMth.clamp(t, 0.0F, 1.0F) * Mth.PI);
 		}
 
 		@Override

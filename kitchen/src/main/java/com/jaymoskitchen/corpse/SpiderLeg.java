@@ -1,5 +1,6 @@
 package com.jaymoskitchen.corpse;
 
+import com.jaymoskitchen.KMth;
 import java.util.Optional;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -67,7 +68,7 @@ public class SpiderLeg extends Entity {
 	/** How far it has sunk away, 0 (not yet) to 1 (gone), at {@code partialTicks}. */
 	public float sunk(float partialTicks) {
 		int life = this.entityData.get(LIFE);
-		return Mth.clamp((this.tickCount + partialTicks - (life - SINK_TICKS)) / SINK_TICKS, 0.0F, 1.0F);
+		return KMth.clamp((this.tickCount + partialTicks - (life - SINK_TICKS)) / SINK_TICKS, 0.0F, 1.0F);
 	}
 
 	/** Client: the spider it came off, for drawing its skin; null if it can't be rebuilt. */

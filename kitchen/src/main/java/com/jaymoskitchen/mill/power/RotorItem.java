@@ -1,5 +1,6 @@
 package com.jaymoskitchen.mill.power;
 
+import com.jaymoskitchen.BlockSfx;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -55,7 +56,7 @@ public class RotorItem extends Item {
 				entity.bare();
 			}
 			level.gameEvent(player, GameEvent.BLOCK_PLACE, hub);
-			level.playSound(null, hub, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
+			level.playSound(null, hub, BlockSfx.place(SoundEvents.WOOD), SoundSource.BLOCKS, 1.0F, 0.8F);
 			context.getItemInHand().consume(1, player);
 		}
 		return InteractionResult.SUCCESS;

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.ModItems;
 import com.jaymoskitchen.cooking.Prep;
 import com.jaymoskitchen.cooking.Rolling;
@@ -358,7 +359,7 @@ public class RollingScreen extends Screen {
 		disc(graphics, cx, cy, GRINDER_RADIUS + 3, COLOR_METAL_DARK);
 		disc(graphics, cx, cy, GRINDER_RADIUS, COLOR_METAL);
 		// herb inside, getting finer (and less of it showing) as it's ground
-		float done = Mth.clamp(turns() / grindTarget, 0.0F, 1.0F);
+		float done = KMth.clamp(turns() / grindTarget, 0.0F, 1.0F);
 		disc(graphics, cx, cy, Math.round(GRINDER_RADIUS * 0.75F), COLOR_HERB_DARK);
 		for (int i = 0; i < 14; i++) {
 			float ang = i * 2.4F + grindAngle * 0.3F;
@@ -421,7 +422,7 @@ public class RollingScreen extends Screen {
 		drawStepHeader(graphics, y, "screen.jaymoskitchen.roll.hint_roll");
 		bar(graphics, x + 20, x + PANEL_W - 20, y + KitchenUi.HEADER + 1, 1.0F - rollTicks / (float) Rolling.ROLL_TICKS, COLOR_OK);
 		int cx = this.width / 2;
-		float done = Mth.clamp(rollProgress / Rolling.ROLL_LENGTH, 0.0F, 1.0F);
+		float done = KMth.clamp(rollProgress / Rolling.ROLL_LENGTH, 0.0F, 1.0F);
 		// the flat paper shrinks as it wraps into the roll at the bottom
 		int paperLeft = cx - 110;
 		int paperRight = cx + 110;

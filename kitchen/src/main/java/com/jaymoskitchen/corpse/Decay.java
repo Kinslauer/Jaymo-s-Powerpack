@@ -1,5 +1,6 @@
 package com.jaymoskitchen.corpse;
 
+import com.jaymoskitchen.KMth;
 import net.minecraft.util.Mth;
 
 /**
@@ -27,12 +28,12 @@ final class Decay {
 		if (at <= from) {
 			return 0;
 		}
-		return Math.min(Wear.LEVELS, 1 + (int) (Mth.clamp((at - from) / (to - from), 0.0F, 1.0F) * (Wear.LEVELS - 0.001F)));
+		return Math.min(Wear.LEVELS, 1 + (int) (KMth.clamp((at - from) / (to - from), 0.0F, 1.0F) * (Wear.LEVELS - 0.001F)));
 	}
 
 	/** How far to flatten a body at this share of its burn. */
 	static float shrink(float burn) {
-		return Mth.clamp((burn - SHRINK_FROM) / (1.0F - SHRINK_FROM), 0.0F, 1.0F);
+		return KMth.clamp((burn - SHRINK_FROM) / (1.0F - SHRINK_FROM), 0.0F, 1.0F);
 	}
 
 	/** Works out {@code corpse}'s wear from its age and its burn, and stiffens its joints; sets it if it changed. */
@@ -53,7 +54,7 @@ final class Decay {
 		int dark = level(rot, DARK_FROM, DARK_TO);
 		int grey = Math.max(level(rot, GREY_FROM, GREY_TO), level(burn, ASHEN_FROM, 1.0F));
 		corpse.setBurnShrink(shrink(burn));
-		int sink = (int) (Mth.clamp((rot - SINK_FROM) / (SINK_TO - SINK_FROM), 0.0F, 1.0F) * Wear.SINK_PERCENT);
+		int sink = (int) (KMth.clamp((rot - SINK_FROM) / (SINK_TO - SINK_FROM), 0.0F, 1.0F) * Wear.SINK_PERCENT);
 		// (never less than it was: a fire put out leaves the char, and the burnt stay burnt)
 		int now = wear;
 		now = Wear.with(now, Wear.CHAR, Math.max(charred, Wear.get(wear, Wear.CHAR)));

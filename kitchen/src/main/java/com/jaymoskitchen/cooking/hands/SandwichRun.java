@@ -1,5 +1,6 @@
 package com.jaymoskitchen.cooking.hands;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.cooking.Minigames;
 import com.jaymoskitchen.cooking.Prep;
 import com.jaymoskitchen.cooking.Step;
@@ -80,7 +81,7 @@ final class SandwichRun extends Run {
 
 	private void cut(int result) {
 		cut = result;
-		table.playBlock(result == 0 ? SoundEvents.WOOD_HIT : SoundEvents.AXE_STRIP.value(), 0.7F, result == 2 ? 1.5F : result == 1 ? 1.2F : 0.8F);
+		table.playBlock(result == 0 ? BlockSfx.hit(SoundEvents.WOOD) : SoundEvents.AXE_STRIP.value(), 0.7F, result == 2 ? 1.5F : result == 1 ? 1.2F : 0.8F);
 		table.sync(table.level.getServer().getTickCount(), true);
 	}
 

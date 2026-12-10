@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.corpse;
 
+import com.jaymoskitchen.KMth;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
@@ -51,7 +52,7 @@ public final class CarryPose {
 		float lift = on ? smooth((t - TAKE_TIME) / (LIFT_TIME - TAKE_TIME)) : 1.0F;
 		float arm = Mth.lerp(lift, TAKE, HOLD);
 		float strain = Mth.sin(avatar.ageInTicks * STRAIN_RATE) * STRAIN;
-		float speed = Mth.clamp(avatar.walkAnimationSpeed, 0.0F, 1.0F);
+		float speed = KMth.clamp(avatar.walkAnimationSpeed, 0.0F, 1.0F);
 		float step = Math.abs(Mth.sin(avatar.walkAnimationPos * 0.6662F)) * speed;
 		float dip = step * STEP_DIP * lift;
 		set(humanoid.rightArm, arm + strain + dip, -HOLD_IN, 0.0F, w);
@@ -69,13 +70,13 @@ public final class CarryPose {
 		if (ease == null) {
 			return;
 		}
-		float speed = Mth.clamp(avatar.walkAnimationSpeed, 0.0F, 1.0F);
+		float speed = KMth.clamp(avatar.walkAnimationSpeed, 0.0F, 1.0F);
 		float sway = Mth.sin(avatar.walkAnimationPos * 0.6662F) * speed * HAND_SWAY;
 		set(humanoid.rightArm, HAND_HOLD + sway, 0.0F, HAND_OUT, ease.weight);
 	}
 
 	private static float smooth(float t) {
-		float x = Mth.clamp(t, 0.0F, 1.0F);
+		float x = KMth.clamp(t, 0.0F, 1.0F);
 		return x * x * (3.0F - 2.0F * x);
 	}
 

@@ -38,7 +38,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.HayBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.GenerationStep;
@@ -106,7 +106,7 @@ public final class Delight {
 	/** The cookware blocks: before KitchenBlocks makes the Cooking Pot and Frying Pan items that place them. */
 	public static void registerCookware() {
 		BlockBehaviour.Properties metal = BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.5F, 6.0F)
-			.sound(SoundType.LANTERN).noOcclusion().pushReaction(PushReaction.POPPED);
+			.sound(BlockSoundSets.LANTERN).noOcclusion().pushReaction(PushReaction.POPPED);
 		COOKING_POT_BLOCK = block("cooking_pot", p -> new CookwareBlock(p, true), metal);
 		FRYING_PAN_BLOCK = block("frying_pan", p -> new CookwareBlock(p, false), metal);
 	}
@@ -115,7 +115,7 @@ public final class Delight {
 	public static Item feast(Dish dish, ResourceKey<Item> key) {
 		Feast feast = Feast.of(dish);
 		BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
-			.strength(0.5F).sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.POPPED);
+			.strength(0.5F).sound(BlockSoundSets.WOOD).noOcclusion().pushReaction(PushReaction.POPPED);
 		Block block;
 		if (feast == null) {
 			// (0.5.33) the rice roll medley: eight servings, so its own block
@@ -139,7 +139,7 @@ public final class Delight {
 			new DelightEffect(MobEffectCategory.BENEFICIAL, 0xD9A440));
 
 		CUTTING_BOARD = block("cutting_board", CuttingBoardBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
-			.strength(1.0F).sound(SoundType.WOOD).noOcclusion());
+			.strength(1.0F).sound(BlockSoundSets.WOOD).noOcclusion());
 		CUTTING_BOARD_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKitchen.id("cutting_board"),
 			new BlockEntityType<>(CuttingBoardEntity::new, Set.of(CUTTING_BOARD)));
 		blockItem("cutting_board", CUTTING_BOARD, new Item.Properties());
@@ -150,7 +150,7 @@ public final class Delight {
 		RICE_CROP = block("rice", RiceBlock::new, crop());
 		RICE_PANICLES = block("rice_panicles", RicePaniclesBlock::new, crop());
 		WILD_CABBAGES = block("wild_cabbages", WildCropBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision()
-			.instabreak().sound(SoundType.CROP).pushReaction(PushReaction.POPPED));
+			.instabreak().sound(BlockSoundSets.CROP).pushReaction(PushReaction.POPPED));
 
 		CABBAGE = food("cabbage", 2, 0.4F, null);
 		CABBAGE_LEAF = food("cabbage_leaf", 1, 0.4F, null);
@@ -255,7 +255,7 @@ public final class Delight {
 	/** As vanilla's wheat: no collision, broken at a touch, ticks to grow, pushed pistons break it. */
 	private static BlockBehaviour.Properties crop() {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak()
-			.sound(SoundType.CROP).pushReaction(PushReaction.POPPED);
+			.sound(BlockSoundSets.CROP).pushReaction(PushReaction.POPPED);
 	}
 
 	private static Item food(String id, int nutrition, float saturation, Item leaves) {

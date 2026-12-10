@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.cooking.Dish;
 import com.jaymoskitchen.cooking.Minigames;
 import com.jaymoskitchen.net.Payloads;
@@ -76,7 +77,7 @@ abstract class LarderGames {
 	}
 
 	static int lerp(int from, int to, float t) {
-		t = Mth.clamp(t, 0.0F, 1.0F);
+		t = KMth.clamp(t, 0.0F, 1.0F);
 		int a = Math.round(Mth.lerp(t, from >>> 24, to >>> 24));
 		int r = Math.round(Mth.lerp(t, from >> 16 & 0xFF, to >> 16 & 0xFF));
 		int g = Math.round(Mth.lerp(t, from >> 8 & 0xFF, to >> 8 & 0xFF));

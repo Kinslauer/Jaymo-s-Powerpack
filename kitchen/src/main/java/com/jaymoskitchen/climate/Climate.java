@@ -1,5 +1,6 @@
 package com.jaymoskitchen.climate;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.net.Payloads;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -260,7 +261,7 @@ public final class Climate {
 		ItemStack held = player.getMainHandItem();
 		WaterskinItem.Water water = WaterskinItem.water(held);
 		held.set(WATERSKIN_WATER, new WaterskinItem.Water(water.sips(), water.clean(), -1, player.level().getGameTime() + Warmth.SKIN_KEEPS));
-		player.level().playSound(null, pos, SoundEvents.POWDER_SNOW_STEP, SoundSource.BLOCKS, 0.8F, 1.2F);
+		player.level().playSound(null, pos, BlockSfx.step(SoundEvents.POWDER_SNOW), SoundSource.BLOCKS, 0.8F, 1.2F);
 	}
 
 	/**

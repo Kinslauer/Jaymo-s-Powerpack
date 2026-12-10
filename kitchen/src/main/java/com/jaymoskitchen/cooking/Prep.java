@@ -181,7 +181,7 @@ public final class Prep {
 		float oilShift = -OIL_SHIFT_DOWN + player.getRandom().nextFloat() * (OIL_SHIFT_DOWN + OIL_SHIFT_UP);
 		SESSIONS.put(player.getUUID(),
 			new Session(recipe, pos.immutable(), player.level().getServer().getTickCount(), waterShift, oilShift));
-		player.level().playSound(null, pos, recipe == Recipe.JOINT ? SoundEvents.BOOK_PAGE_TURN : SoundEvents.BOTTLE_FILL,
+		player.level().playSound(null, pos, recipe == Recipe.JOINT ? SoundEvents.BOOK_PAGE_TURN.value() : SoundEvents.BOTTLE_FILL,
 			SoundSource.BLOCKS, 1.0F, 1.0F);
 		ServerPlayNetworking.send(player, new PrepUpdate(PrepUpdate.STATUS_STARTED, 0, waterShift, oilShift));
 	}

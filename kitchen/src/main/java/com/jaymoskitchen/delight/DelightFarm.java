@@ -1,5 +1,6 @@
 package com.jaymoskitchen.delight;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.JaymosKitchen;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,7 +33,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.material.MapColor;
@@ -88,7 +89,7 @@ public final class DelightFarm {
 
 	public static EntityType<RottenTomatoEntity> ROTTEN_TOMATO_ENTITY;
 	/** The splat of a rotten tomato (a squelch, from the slime block's own sounds). */
-	public static final SoundEvent ROTTEN_TOMATO_HIT = SoundEvents.SLIME_BLOCK_HIT;
+	public static final SoundEvent ROTTEN_TOMATO_HIT = BlockSfx.hit(SoundEvents.SLIME_BLOCK);
 
 	/** Everything for the creative tabs, in order. */
 	private static final List<Item> NATURAL_TAB = new ArrayList<>();
@@ -102,14 +103,14 @@ public final class DelightFarm {
 		RICH_SOIL = block("rich_soil", RichSoilBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT).randomTicks());
 		RICH_SOIL_FARMLAND = block("rich_soil_farmland", RichSoilFarmlandBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.FARMLAND));
 		ORGANIC_COMPOST = block("organic_compost", OrganicCompostBlock::new,
-			BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT).strength(1.2F).sound(SoundType.CROP));
+			BlockBehaviour.Properties.ofFullCopy(Blocks.DIRT).strength(1.2F).sound(BlockSoundSets.CROP));
 		BROWN_MUSHROOM_COLONY = block("brown_mushroom_colony", p -> new MushroomColonyBlock(Items.BROWN_MUSHROOM.builtInRegistryHolder(), p),
 			BlockBehaviour.Properties.ofFullCopy(Blocks.BROWN_MUSHROOM));
 		RED_MUSHROOM_COLONY = block("red_mushroom_colony", p -> new MushroomColonyBlock(Items.RED_MUSHROOM.builtInRegistryHolder(), p),
 			BlockBehaviour.Properties.ofFullCopy(Blocks.RED_MUSHROOM));
 
 		ROPE = block("rope", RopeBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.CARPET.brown()).noCollision().noOcclusion()
-			.strength(0.2F).sound(SoundType.WOOL));
+			.strength(0.2F).sound(BlockSoundSets.WOOL));
 		ROPE_FENCE = block("rope_fence", RopeFenceBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_FENCE).strength(1.0F));
 		ROPE_FENCE_GATE = block("rope_fence_gate", RopeFenceGateBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_FENCE).strength(1.0F));
 
@@ -235,12 +236,12 @@ public final class DelightFarm {
 	/** As vanilla's wheat: no collision, broken at a touch, ticks to grow, pushed pistons break it. */
 	private static BlockBehaviour.Properties crop() {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak()
-			.sound(SoundType.CROP).pushReaction(PushReaction.POPPED);
+			.sound(BlockSoundSets.CROP).pushReaction(PushReaction.POPPED);
 	}
 
 	/** A wild plant: no collision, broken at a touch. */
 	private static BlockBehaviour.Properties wild() {
-		return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(SoundType.GRASS)
+		return BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().instabreak().sound(BlockSoundSets.GRASS)
 			.pushReaction(PushReaction.POPPED);
 	}
 

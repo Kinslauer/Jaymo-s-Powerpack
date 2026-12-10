@@ -1,5 +1,6 @@
 package com.jaymoskitchen.stomach;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.cooking.Quality;
 import com.mojang.serialization.Codec;
@@ -153,7 +154,7 @@ public final class Stomach {
 
 		/** How much is left (1 = just eaten). */
 		public float fraction() {
-			return total <= 0 ? 0.0F : Mth.clamp(left / (float) total, 0.0F, 1.0F);
+			return total <= 0 ? 0.0F : KMth.clamp(left / (float) total, 0.0F, 1.0F);
 		}
 
 		boolean nearlyGone() {
@@ -242,8 +243,8 @@ public final class Stomach {
 			}
 		}
 		float health = (Math.max(nutrition, 2) * HEALTH_SCALE + Math.max(0, nutrition - RICH_FROM) * RICH_HEALTH) * bonus;
-		float regen = Mth.clamp(nutrition * REGEN_PER_NUTRITION * regenMod, 0.25F, 2.0F) * bonus;
-		int ticks = Mth.clamp(Math.round(SECONDS_PER_NUTRITION * 20 * nutrition * bonus), MIN_TICKS, MAX_TICKS);
+		float regen = KMth.clamp(nutrition * REGEN_PER_NUTRITION * regenMod, 0.25F, 2.0F) * bonus;
+		int ticks = KMth.clamp(Math.round(SECONDS_PER_NUTRITION * 20 * nutrition * bonus), MIN_TICKS, MAX_TICKS);
 		return new Meal(stack.getItem(), health, regen, ticks, ticks, drink);
 	}
 
@@ -476,7 +477,7 @@ public final class Stomach {
 	}
 
 	private static void regen(ServerPlayer player, List<Meal> meals, long now) {
-		if (!player.isHurt() || !player.level().getGameRules().get(GameRules.NATURAL_HEALTH_REGENERATION)) {
+		if (!(player.getHealth() < player.getMaxHealth()) || !player.level().getGameRules().get(GameRules.NATURAL_HEALTH_REGENERATION)) {
 			return;
 		}
 		UUID id = player.getUUID();

@@ -17,7 +17,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -46,7 +46,7 @@ public final class Mill {
 				.mapColor(stone ? MapColor.STONE : MapColor.WOOD)
 				.instrument(stone ? NoteBlockInstrument.BASEDRUM : NoteBlockInstrument.BASS)
 				.strength(stone ? 2.0F : 2.5F)
-				.sound(stone ? SoundType.STONE : SoundType.WOOD)
+				.sound(stone ? BlockSoundSets.STONE : BlockSoundSets.WOOD)
 				.noOcclusion()
 				.pushReaction(PushReaction.IMMOVEABLE);
 			if (stone) {
@@ -59,7 +59,7 @@ public final class Mill {
 			items.add(blockItem(kind.id, block));
 		}
 		FILLER = block("machine_filler", MachineFillerBlock::new, BlockBehaviour.Properties.of()
-			.mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD).noOcclusion().noLootTable().pushReaction(PushReaction.IMMOVEABLE));
+			.mapColor(MapColor.WOOD).strength(2.5F).sound(BlockSoundSets.WOOD).noOcclusion().noLootTable().pushReaction(PushReaction.IMMOVEABLE));
 		PART = block("machine_part", MachinePartBlock::new, BlockBehaviour.Properties.of().noCollision().noOcclusion().noLootTable());
 
 		Set<Block> machines = new HashSet<>(MACHINES.values());

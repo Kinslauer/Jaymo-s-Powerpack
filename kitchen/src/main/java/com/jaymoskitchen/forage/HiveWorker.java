@@ -75,7 +75,7 @@ public final class HiveWorker {
 
 	/** Picks the crop and plants it again: what it would have dropped. */
 	private static List<ItemStack> pick(ServerLevel level, BlockPos pos, BlockState state) {
-		List<ItemStack> drops = Block.getDrops(state, level, pos, null);
+		List<ItemStack> drops = Block.getDrops(state, level, pos, null, null, ItemStack.EMPTY);
 		if (state.getBlock() instanceof CropBlock crop) {
 			level.setBlock(pos, crop.getStateForAge(0), Block.UPDATE_ALL);
 		} else {

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.delight;
 
+import com.jaymoskitchen.BlockSfx;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -89,7 +90,7 @@ public class CuttingBoardBlock extends BaseEntityBlock {
 		if (!level.isClientSide()) {
 			board.setItem(held.copyWithCount(1));
 			held.consume(1, player);
-			level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
+			level.playSound(null, pos, BlockSfx.place(SoundEvents.WOOD), SoundSource.BLOCKS, 0.8F, 1.0F);
 		}
 		return InteractionResult.SUCCESS;
 	}
@@ -130,7 +131,7 @@ public class CuttingBoardBlock extends BaseEntityBlock {
 		}
 		level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, lying.getItem()), pos.getX() + 0.5, pos.getY() + 0.15, pos.getZ() + 0.5,
 			8, 0.15, 0.05, 0.15, 0.05);
-		level.playSound(null, pos, tool.is(ItemTags.PICKAXES) ? SoundEvents.STONE_BREAK : SoundEvents.AXE_STRIP.value(),
+		level.playSound(null, pos, tool.is(ItemTags.PICKAXES) ? BlockSfx.breakOf(SoundEvents.STONE) : SoundEvents.AXE_STRIP.value(),
 			SoundSource.BLOCKS, 0.7F, 1.4F);
 		tool.hurtAndBreak(1, player, hand);
 	}

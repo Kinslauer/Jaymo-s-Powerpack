@@ -17,7 +17,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
@@ -56,10 +56,10 @@ public final class HandsBlocks {
 	}
 
 	public static void register() {
-		KEG = block("brewing_keg", BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(SoundType.WOOD).noOcclusion(), KEG_SHAPE);
-		KETTLE = block("tea_kettle", BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()
+		KEG = block("brewing_keg", BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.5F).sound(BlockSoundSets.WOOD).noOcclusion(), KEG_SHAPE);
+		KETTLE = block("tea_kettle", BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(BlockSoundSets.METAL).noOcclusion()
 			.requiresCorrectToolForDrops(), KETTLE_SHAPE);
-		MAT = block("sushi_mat", BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.3F).sound(SoundType.BAMBOO).noOcclusion(), MAT_SHAPE);
+		MAT = block("sushi_mat", BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.3F).sound(BlockSoundSets.BAMBOO).noOcclusion(), MAT_SHAPE);
 		KEG_ITEM = blockItem("brewing_keg", KEG);
 		KETTLE_ITEM = blockItem("tea_kettle", KETTLE);
 		MAT_ITEM = blockItem("sushi_mat", MAT);

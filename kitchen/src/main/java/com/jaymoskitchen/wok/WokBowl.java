@@ -21,7 +21,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -55,12 +55,12 @@ public final class WokBowl {
 
 	public static void register() {
 		BlockBehaviour.Properties metal = BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.5F, 6.0F)
-			.sound(SoundType.LANTERN).noOcclusion().pushReaction(PushReaction.POPPED);
+			.sound(BlockSoundSets.LANTERN).noOcclusion().pushReaction(PushReaction.POPPED);
 		WOK = block("wok", WokBlock::new, metal);
 		STEAMER = block("bamboo_steamer", SteamerBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.5F)
-			.sound(SoundType.BAMBOO_WOOD).noOcclusion().pushReaction(PushReaction.POPPED));
+			.sound(BlockSoundSets.BAMBOO_WOOD).noOcclusion().pushReaction(PushReaction.POPPED));
 		STICKY_RICE_CROP = block("sticky_rice_crop", StickyRiceBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision()
-			.randomTicks().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.POPPED));
+			.randomTicks().instabreak().sound(BlockSoundSets.CROP).pushReaction(PushReaction.POPPED));
 		WOK_ITEM = blockItem("wok", WOK, new Item.Properties().useBlockDescriptionPrefix().stacksTo(1));
 		STEAMER_ITEM = blockItem("bamboo_steamer", STEAMER, new Item.Properties().useBlockDescriptionPrefix());
 		STICKY_RICE = blockItem("sticky_rice", STICKY_RICE_CROP, new Item.Properties().useItemDescriptionPrefix()
@@ -74,7 +74,7 @@ public final class WokBowl {
 				new MobEffectInstance(MobEffects.NAUSEA, BURNT_NAUSEA_TICKS, 0), BURNT_NAUSEA_CHANCE)).build()));
 		for (DyeColor color : DyeColor.values()) {
 			CushionBlock cushion = block(color.getName() + "_floor_cushion", p -> new CushionBlock(color, p), BlockBehaviour.Properties.of()
-				.mapColor(color.getMapColor()).strength(0.8F).sound(SoundType.WOOL).noOcclusion().ignitedByLava());
+				.mapColor(color.getMapColor()).strength(0.8F).sound(BlockSoundSets.WOOL).noOcclusion().ignitedByLava());
 			CUSHIONS.put(color, cushion);
 			blockItem(color.getName() + "_floor_cushion", cushion, new Item.Properties().useBlockDescriptionPrefix());
 		}

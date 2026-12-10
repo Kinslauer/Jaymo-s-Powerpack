@@ -20,7 +20,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.GenerationStep;
@@ -66,20 +66,20 @@ public final class Vintner {
 		}
 
 		BlockBehaviour.Properties plant = BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak()
-			.sound(SoundType.CROP).pushReaction(PushReaction.POPPED);
+			.sound(BlockSoundSets.CROP).pushReaction(PushReaction.POPPED);
 		GRAPE_VINE = block("grape_vine", p -> new GrapeVineBlock(GrapeVineBlock.Kind.GRAPE, p), plant);
 		CRIMSON_VINE = block("crimson_vine", p -> new GrapeVineBlock(GrapeVineBlock.Kind.CRIMSON, p), BlockBehaviour.Properties.of()
-			.mapColor(MapColor.CRIMSON_STEM).noCollision().randomTicks().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.POPPED));
+			.mapColor(MapColor.CRIMSON_STEM).noCollision().randomTicks().instabreak().sound(BlockSoundSets.CROP).pushReaction(PushReaction.POPPED));
 		WARPED_VINE = block("warped_vine", p -> new GrapeVineBlock(GrapeVineBlock.Kind.WARPED, p), BlockBehaviour.Properties.of()
-			.mapColor(MapColor.WARPED_STEM).noCollision().randomTicks().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.POPPED));
+			.mapColor(MapColor.WARPED_STEM).noCollision().randomTicks().instabreak().sound(BlockSoundSets.CROP).pushReaction(PushReaction.POPPED));
 		TEA_BUSH = block("tea_bush", TeaBushBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollision().randomTicks()
-			.instabreak().sound(SoundType.SWEET_BERRY_BUSH).pushReaction(PushReaction.POPPED));
+			.instabreak().sound(BlockSoundSets.SWEET_BERRY_BUSH).pushReaction(PushReaction.POPPED));
 		TREADING_TUB = block("treading_tub", p -> new JuiceBlock(true, p), BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
-			.strength(2.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava());
+			.strength(2.0F).sound(BlockSoundSets.WOOD).noOcclusion().ignitedByLava());
 		APPLE_PRESS = block("apple_press", p -> new JuiceBlock(false, p), BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
-			.strength(2.5F).sound(SoundType.WOOD).noOcclusion().ignitedByLava());
+			.strength(2.5F).sound(BlockSoundSets.WOOD).noOcclusion().ignitedByLava());
 		TEA_POT = block("tea_pot", TeaPotBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(0.5F)
-			.sound(SoundType.DECORATED_POT).noOcclusion());
+			.sound(BlockSoundSets.DECORATED_POT).noOcclusion());
 		GRAPE_VINE_ITEM = blockItem("grape_vine", GRAPE_VINE);
 		CRIMSON_VINE_ITEM = blockItem("crimson_vine", CRIMSON_VINE);
 		WARPED_VINE_ITEM = blockItem("warped_vine", WARPED_VINE);

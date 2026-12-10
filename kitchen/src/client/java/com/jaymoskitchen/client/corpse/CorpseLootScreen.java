@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.corpse;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.client.KitchenUi;
 import com.jaymoskitchen.corpse.CorpseEntity;
 import com.jaymoskitchen.corpse.CorpseLootMenu;
@@ -285,7 +286,7 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 		AABB box = corpse.getBoundingBox();
 		Vec3 centre = box.getCenter();
 		Vector3f middle = new Vector3f((float) (centre.x - corpse.getX()), (float) (centre.y - corpse.getY()), (float) (centre.z - corpse.getZ()));
-		float turn = Mth.clamp((this.xMouse - (x0 + x1) / 2.0F) / ((x1 - x0) / 2.0F), -1.0F, 1.0F) * TURN;
+		float turn = KMth.clamp((this.xMouse - (x0 + x1) / 2.0F) / ((x1 - x0) / 2.0F), -1.0F, 1.0F) * TURN;
 		Quaternionf camera = new Quaternionf().rotateX(LOOK_DOWN * Mth.DEG_TO_RAD);
 		Quaternionf rotation = new Quaternionf().rotateZ(Mth.PI).mul(camera).rotateY(turn * Mth.DEG_TO_RAD);
 		// moved so the middle of the body is at the middle of the box (the model is turned about its own feet)

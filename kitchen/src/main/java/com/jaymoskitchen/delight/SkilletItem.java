@@ -1,5 +1,6 @@
 package com.jaymoskitchen.delight;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.JaymosKitchen;
 import com.mojang.serialization.Codec;
 import java.util.Collections;
@@ -204,7 +205,7 @@ public class SkilletItem extends BlockItem {
 		int time = campfireTime > 0 ? campfireTime : DEFAULT_COOKING_TIME;
 		float fraction = COOKING_TIME_FRACTION - fireAspect * FIRE_ASPECT_REDUCTION;
 		int result = (int) (time / 20 * fraction) * 20;
-		return Mth.clamp(result, MINIMUM_COOKING_TIME, Math.max(campfireTime, MINIMUM_COOKING_TIME));
+		return KMth.clamp(result, MINIMUM_COOKING_TIME, Math.max(campfireTime, MINIMUM_COOKING_TIME));
 	}
 
 	@Override
@@ -311,7 +312,7 @@ public class SkilletItem extends BlockItem {
 		Player player = viewer.get();
 		if (player != null && stack.has(COOKING_TIME) && player.isUsingItem()) {
 			int total = getUseDuration(stack, player);
-			return Mth.clamp(Math.round(13.0F - player.getUseItemRemainingTicks() * 13.0F / total), 0, 13);
+			return KMth.clamp(Math.round(13.0F - player.getUseItemRemainingTicks() * 13.0F / total), 0, 13);
 		}
 		return stack.has(COOKING_TIME) ? 0 : super.getBarWidth(stack);
 	}

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.season;
 
+import net.minecraft.commands.CommandPermissionLevels;
 import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.net.Payloads;
 import com.mojang.brigadier.CommandDispatcher;
@@ -177,7 +178,7 @@ public final class Seasons {
 	}
 
 	private static void command(CommandDispatcher<CommandSourceStack> dispatcher) {
-		LiteralArgumentBuilder<CommandSourceStack> set = Commands.literal("set").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+		LiteralArgumentBuilder<CommandSourceStack> set = Commands.literal("set").requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
 		for (Season season : Season.values()) {
 			LiteralArgumentBuilder<CommandSourceStack> one = Commands.literal(season.key()).executes(c -> set(c, season, 0));
 			String[] parts = {"early", "mid", "late"};

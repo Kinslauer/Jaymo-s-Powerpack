@@ -1,5 +1,6 @@
 package com.jaymoskitchen.vintner;
 
+import com.jaymoskitchen.BlockSfx;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -90,7 +91,7 @@ public class JuiceEntity extends BlockEntity {
 		if (!(level instanceof ServerLevel server) || fruit < PER_BOTTLE || bottles >= MAX_BOTTLES) {
 			return false;
 		}
-		play(SoundEvents.HONEY_BLOCK_STEP, 0.6F);
+		play(BlockSfx.step(SoundEvents.HONEY_BLOCK), 0.6F);
 		server.sendParticles(ParticleTypes.SPLASH, worldPosition.getX() + 0.5, worldPosition.getY() + 0.3, worldPosition.getZ() + 0.5,
 			3, 0.2, 0.05, 0.2, 0.05);
 		step();

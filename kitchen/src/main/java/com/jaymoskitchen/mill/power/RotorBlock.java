@@ -1,5 +1,6 @@
 package com.jaymoskitchen.mill.power;
 
+import com.jaymoskitchen.BlockSfx;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -96,7 +97,7 @@ public class RotorBlock extends BaseEntityBlock {
 					return InteractionResult.FAIL;
 				}
 				stack.consume(1, player);
-				level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
+				level.playSound(null, pos, BlockSfx.place(SoundEvents.WOOL), SoundSource.BLOCKS, 1.0F, 0.8F);
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -104,7 +105,7 @@ public class RotorBlock extends BaseEntityBlock {
 		if (entity.needsPatch(stack)) {
 			if (!level.isClientSide() && entity.patch(stack)) {
 				stack.consume(1, player);
-				level.playSound(null, pos, SoundEvents.WOOL_HIT, SoundSource.BLOCKS, 1.0F, 1.2F);
+				level.playSound(null, pos, BlockSfx.hit(SoundEvents.WOOL), SoundSource.BLOCKS, 1.0F, 1.2F);
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -131,7 +132,7 @@ public class RotorBlock extends BaseEntityBlock {
 			if (!sail.isEmpty()) {
 				player.getInventory().placeItemBackInInventory(sail, net.minecraft.util.Prediction.SERVER_ONLY);
 			}
-			level.playSound(null, pos, SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 0.8F, 1.0F);
+			level.playSound(null, pos, BlockSfx.breakOf(SoundEvents.WOOL), SoundSource.BLOCKS, 0.8F, 1.0F);
 		}
 		return InteractionResult.SUCCESS;
 	}

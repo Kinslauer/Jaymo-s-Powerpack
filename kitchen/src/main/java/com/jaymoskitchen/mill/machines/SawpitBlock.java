@@ -1,5 +1,6 @@
 package com.jaymoskitchen.mill.machines;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.compat.TrunkCompat;
 import com.jaymoskitchen.mill.MachineRecipes;
 import com.jaymoskitchen.tanning.Tanning;
@@ -88,7 +89,7 @@ public class SawpitBlock extends Block {
 		BlockState trunk = TrunkCompat.log(server, front, false);
 		BlockState log = trunk != null ? trunk : server.getBlockState(front);
 		if (!log.is(BlockTags.LOGS)) {
-			server.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.6F, 1.4F);
+			server.playSound(null, pos, BlockSfx.hit(SoundEvents.WOOD), SoundSource.BLOCKS, 0.6F, 1.4F);
 			return InteractionResult.CONSUME;
 		}
 		LAST_STROKE.put(player, now);
@@ -114,7 +115,7 @@ public class SawpitBlock extends Block {
 			server.destroyBlock(front, false);
 		}
 		String name = BuiltInRegistries.BLOCK.getKey(log.getBlock()).getPath();
-		server.playSound(null, front, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.0F, 0.8F);
+		server.playSound(null, front, BlockSfx.breakOf(SoundEvents.WOOD), SoundSource.BLOCKS, 1.0F, 0.8F);
 		Block.popResource(server, pos.above(), planks);
 		if (!name.startsWith("stripped_") && !name.contains("bamboo")) {
 			Block.popResource(server, pos.above(), new ItemStack(Tanning.BARK, SAWPIT_BARK));

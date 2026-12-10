@@ -1,5 +1,6 @@
 package com.jaymoskitchen.cooking.hands;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.cooking.Minigames;
 import com.jaymoskitchen.cooking.Quality;
 import java.util.List;
@@ -34,7 +35,7 @@ final class RoastRun extends Run {
 			serve();
 		} else if (turnAnim < 0) {
 			turnAnim = 0;
-			table.playBlock(SoundEvents.WOOD_STEP, 0.6F, 0.8F);
+			table.playBlock(BlockSfx.step(SoundEvents.WOOD), 0.6F, 0.8F);
 		}
 		return true;
 	}

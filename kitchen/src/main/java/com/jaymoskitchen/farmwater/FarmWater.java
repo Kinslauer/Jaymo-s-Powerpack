@@ -13,7 +13,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
@@ -37,9 +37,9 @@ public final class FarmWater {
 		WATER_BARREL = block("water_barrel", WaterBarrelBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.BARREL));
 		FISH_BARREL = block("fish_barrel", FishBarrelBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.BARREL));
 		TROUGH = block("feeding_trough", TroughBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(1.5F).noOcclusion());
-		FISH_TRAP = block("fish_trap", FishTrapBlock::new, BlockBehaviour.Properties.of().strength(0.8F).sound(SoundType.BAMBOO_WOOD).noOcclusion());
+		FISH_TRAP = block("fish_trap", FishTrapBlock::new, BlockBehaviour.Properties.of().strength(0.8F).sound(BlockSoundSets.BAMBOO_WOOD).noOcclusion());
 		SCARECROW = block("scarecrow", ScarecrowBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.HAY_BLOCK).strength(0.6F).noOcclusion());
-		ROTTEN_PUMPKIN = block("rotten_pumpkin", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.PUMPKIN).strength(0.8F).sound(SoundType.SLIME_BLOCK));
+		ROTTEN_PUMPKIN = block("rotten_pumpkin", Block::new, BlockBehaviour.Properties.ofFullCopy(Blocks.PUMPKIN).strength(0.8F).sound(BlockSoundSets.SLIME_BLOCK));
 		FARMHAND_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKitchen.id("farmhand"),
 			new BlockEntityType<>(FarmhandEntity::new, Set.of(SCARECROW)));
 		FISH_BARREL_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKitchen.id("fish_barrel"),

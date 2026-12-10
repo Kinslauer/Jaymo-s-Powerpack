@@ -1,5 +1,6 @@
 package com.jaymoskitchen.butchery;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.corpse.Hanging;
 import com.jaymoskitchen.delight.CookwareBlock;
@@ -38,7 +39,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
@@ -128,9 +129,9 @@ public final class Skeletons {
 		CLEANED_BONES = item("cleaned_bones", BonesItem::new, new Item.Properties().stacksTo(1));
 
 		BONE_STAND = block("bone_stand", p -> new BoneStandBlock(p), BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F)
-			.sound(SoundType.WOOD).noOcclusion());
+			.sound(BlockSoundSets.WOOD).noOcclusion());
 		BEETLE_BOX = block("beetle_box", p -> new BeetleBoxBlock(p), BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F)
-			.sound(SoundType.WOOD).ignitedByLava());
+			.sound(BlockSoundSets.WOOD).ignitedByLava());
 		BONE_STAND_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKitchen.id("bone_stand"),
 			new BlockEntityType<>(BoneStandEntity::new, java.util.Set.of(BONE_STAND)));
 		BEETLE_BOX_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKitchen.id("beetle_box"),
@@ -269,7 +270,7 @@ public final class Skeletons {
 		less.remove(key(pos));
 		level.setAttached(BOILING, less);
 		player.getInventory().placeItemBackInInventory(cleaned(frame(Identifier.parse(in.animal())), Clean.BOILED), Prediction.SERVER_ONLY);
-		level.playSound(null, pos, SoundEvents.BONE_BLOCK_BREAK, SoundSource.BLOCKS, 0.8F, 1.2F);
+		level.playSound(null, pos, BlockSfx.breakOf(SoundEvents.BONE_BLOCK), SoundSource.BLOCKS, 0.8F, 1.2F);
 		return InteractionResult.SUCCESS;
 	}
 

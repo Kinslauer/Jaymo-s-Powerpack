@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.corpse;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.corpse.CorpseEntity;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -231,12 +232,12 @@ public final class Flop {
 		slopeZO = slopeZ;
 		float wantX = 0.0F, wantZ = 0.0F;
 		if (layout == Layout.LYING && !corpse.isPassenger() && !corpse.isNoGravity()) {
-			double r = Mth.clamp(length / 2.0F, 0.3F, 1.0F);
+			double r = KMth.clamp(length / 2.0F, 0.3F, 1.0F);
 			double y = corpse.getY();
 			double east = groundAt(level, corpse.getX() + r, y, corpse.getZ()), west = groundAt(level, corpse.getX() - r, y, corpse.getZ());
 			double south = groundAt(level, corpse.getX(), y, corpse.getZ() + r), north = groundAt(level, corpse.getX(), y, corpse.getZ() - r);
-			wantX = (float) Mth.clamp((east - west) / (2.0 * r), -SLOPE_MAX, SLOPE_MAX);
-			wantZ = (float) Mth.clamp((south - north) / (2.0 * r), -SLOPE_MAX, SLOPE_MAX);
+			wantX = (float) KMth.clamp((east - west) / (2.0 * r), -SLOPE_MAX, SLOPE_MAX);
+			wantZ = (float) KMth.clamp((south - north) / (2.0 * r), -SLOPE_MAX, SLOPE_MAX);
 		}
 		slopeX += (wantX - slopeX) * SLOPE_FOLLOW;
 		slopeZ += (wantZ - slopeZ) * SLOPE_FOLLOW;
@@ -304,8 +305,8 @@ public final class Flop {
 				// up off the ground: it falls back
 				velX[i] += LIMB_GRAVITY * down;
 			}
-			offX[i] = Mth.clamp(offX[i] + velX[i], -LIMB_LIMIT, LIMB_LIMIT);
-			offZ[i] = Mth.clamp(offZ[i] + velZ[i], -LIMB_LIMIT, LIMB_LIMIT);
+			offX[i] = KMth.clamp(offX[i] + velX[i], -LIMB_LIMIT, LIMB_LIMIT);
+			offZ[i] = KMth.clamp(offZ[i] + velZ[i], -LIMB_LIMIT, LIMB_LIMIT);
 			if (lies && (restX[i] + offX[i]) * down > 0.0F && offX[i] * down > 0.0F) {
 				// slapped down onto the ground: it stops there and bounces
 				offX[i] = Math.max(-restX[i] * down, 0.0F) * down;
@@ -411,8 +412,8 @@ public final class Flop {
 			if (resetting) {
 				// from where it was drawn last (or straight, as it stood) into this pose, keeping any swing it had
 				float fromX = fromStanding ? 0.0F : lastX[k], fromZ = fromStanding ? 0.0F : lastZ[k];
-				offX[k] = offXO[k] = Mth.clamp(fromX - limb.xRot, -LIMB_LIMIT, LIMB_LIMIT);
-				offZ[k] = offZO[k] = Mth.clamp(fromZ - limb.zRot, -LIMB_LIMIT, LIMB_LIMIT);
+				offX[k] = offXO[k] = KMth.clamp(fromX - limb.xRot, -LIMB_LIMIT, LIMB_LIMIT);
+				offZ[k] = offZO[k] = KMth.clamp(fromZ - limb.zRot, -LIMB_LIMIT, LIMB_LIMIT);
 			}
 			limb.xRot += Mth.lerp(partialTicks, offXO[k], offX[k]);
 			limb.zRot += Mth.lerp(partialTicks, offZO[k], offZ[k]);

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.farm;
 
+import com.jaymoskitchen.BlockSfx;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Locale;
@@ -211,7 +212,7 @@ public class ManurePileBlock extends Block {
 			if (!player.getAbilities().instabuild) {
 				player.getInventory().placeItemBackInInventory(new ItemStack(this.asItem()), Prediction.SERVER_ONLY);
 			}
-			level.playSound(null, pos, this.soundType.getPlaceSound(), SoundSource.PLAYERS, 0.4F, 0.6F + level.getRandom().nextFloat() * 0.3F);
+			level.playSound(null, pos, BlockSfx.placeOf(state, level), SoundSource.PLAYERS, 0.4F, 0.6F + level.getRandom().nextFloat() * 0.3F);
 			level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
 		}
 		return InteractionResult.SUCCESS;
@@ -233,7 +234,7 @@ public class ManurePileBlock extends Block {
 			: Component.translatable("message.jaymoskitchen.spoor." + state.getValue(KIND).getSerializedName());
 		Component age = Component.translatable("message.jaymoskitchen.spoor.age." + state.getValue(AGE));
 		player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.spoor", what, age));
-		level.playSound(null, pos, SoundEvents.MUD_STEP, SoundSource.PLAYERS, 0.4F, 0.7F);
+		level.playSound(null, pos, BlockSfx.step(SoundEvents.MUD), SoundSource.PLAYERS, 0.4F, 0.7F);
 		if (spoor != null) {
 			told.accept(player, spoor.type);
 		}

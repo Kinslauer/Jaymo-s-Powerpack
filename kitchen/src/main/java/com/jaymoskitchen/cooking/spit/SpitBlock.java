@@ -1,5 +1,6 @@
 package com.jaymoskitchen.cooking.spit;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.butchery.Butchery;
 import com.jaymoskitchen.corpse.CorpseData;
@@ -36,7 +37,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CampfireBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -76,7 +77,7 @@ public class SpitBlock extends BaseEntityBlock {
 			.mapColor(MapColor.WOOD)
 			.instrument(NoteBlockInstrument.BASS)
 			.strength(2.0F)
-			.sound(SoundType.WOOD)
+			.sound(BlockSoundSets.WOOD)
 			.noOcclusion()
 			.setId(key);
 		SPIT = Registry.register(BuiltInRegistries.BLOCK, key, new SpitBlock(properties));
@@ -302,7 +303,7 @@ public class SpitBlock extends BaseEntityBlock {
 			if (!chunk.isEmpty()) {
 				give(player, chunk);
 			}
-			server.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 1.0F, 1.0F);
+			server.playSound(null, pos, BlockSfx.hit(SoundEvents.WOOD), SoundSource.BLOCKS, 1.0F, 1.0F);
 			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.spit.done"));
 		}
 		return InteractionResult.SUCCESS_SERVER;

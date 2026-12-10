@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.hands;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.cooking.Sear;
 import com.jaymoskitchen.cooking.hands.Geometry;
 import com.jaymoskitchen.cooking.hands.HandsOn;
@@ -58,7 +59,7 @@ final class SearBar {
 			}
 			// where the marker has got to since the server last said: it turns back at the ends, as it does there
 			float marker = f[0] + f[2] * Math.max(0.0F, time - view.seen());
-			marker = Mth.clamp(marker > 1.0F ? 2.0F - marker : marker < 0.0F ? -marker : marker, 0.0F, 1.0F);
+			marker = KMth.clamp(marker > 1.0F ? 2.0F - marker : marker < 0.0F ? -marker : marker, 0.0F, 1.0F);
 			float zone = f[1];
 			float needle = marker;
 			context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.debugQuads(), (pose, buffer) -> {
@@ -78,8 +79,8 @@ final class SearBar {
 	private static void span(PoseStack.Pose pose, VertexConsumer buffer, Vec3 at, Vector3f right, Vector3f up, Vector3f near, int layer, float from,
 		float to, float over, int color) {
 		if (over == 0.0F) {
-			from = Mth.clamp(from, 0.0F, 1.0F);
-			to = Mth.clamp(to, 0.0F, 1.0F);
+			from = KMth.clamp(from, 0.0F, 1.0F);
+			to = KMth.clamp(to, 0.0F, 1.0F);
 		}
 		float x0 = (from - 0.5F) * WIDTH, x1 = (to - 0.5F) * WIDTH;
 		float y = HEIGHT / 2 + over;

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.mill;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.mill.power.WindsockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -70,7 +71,7 @@ public class WindsockRenderer implements BlockEntityRenderer<WindsockEntity, Win
 	public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
 		TextureAtlasSprite sprite = sprites.get(new SpriteId(TextureAtlas.LOCATION_BLOCKS, JaymosKitchen.id("block/windsock_cloth")));
 		int light = state.lightCoords;
-		float lift = Mth.clamp((state.strength - LIFT_FROM) / (LIFT_FULL - LIFT_FROM), 0.0F, 1.0F);
+		float lift = KMth.clamp((state.strength - LIFT_FROM) / (LIFT_FULL - LIFT_FROM), 0.0F, 1.0F);
 		float ripple = Mth.lerp(lift, RIPPLE_CALM, RIPPLE_HARD);
 		poseStack.pushPose();
 		poseStack.translate(0.5F, SWIVEL, 0.5F);

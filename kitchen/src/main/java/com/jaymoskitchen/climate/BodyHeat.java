@@ -1,5 +1,6 @@
 package com.jaymoskitchen.climate;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.ModItems;
 import com.jaymoskitchen.Stacked;
@@ -503,7 +504,7 @@ public final class BodyHeat {
 		if (body <= FREEZING && !temperate(player)) {
 			// the game's own freezing (frosted screen, slowed steps), held short of fully frozen: the hurt is ours
 			int cap = player.getTicksRequiredToFreeze() - 1;
-			int frost = Math.round(Mth.clamp((FREEZING - body) / (FREEZING - MIN), 0.0F, 1.0F) * cap);
+			int frost = Math.round(KMth.clamp((FREEZING - body) / (FREEZING - MIN), 0.0F, 1.0F) * cap);
 			if (player.getTicksFrozen() < frost) {
 				player.setTicksFrozen(frost);
 			}
@@ -538,7 +539,7 @@ public final class BodyHeat {
 			// out of the cold or heat that was hurting: the body comes back to comfortable faster than it fell
 			drift *= REBOUND;
 		}
-		float next = Mth.clamp(body + (ambient - body) * drift, MIN, MAX);
+		float next = KMth.clamp(body + (ambient - body) * drift, MIN, MAX);
 		if (player.isOnFire() && !heatProof(player)) {
 			// burning heats the body itself, on top of the air's push
 			next = Math.min(MAX, next + FIRE_BODY);
@@ -733,7 +734,7 @@ public final class BodyHeat {
 		// (Hardrock picks) a lit hearth's or icebox's room
 		air = Warmth.room(player, air);
 
-		BARE.put(player.getUUID(), Mth.clamp(air, MIN - 10.0F, MAX + 10.0F));
+		BARE.put(player.getUUID(), KMth.clamp(air, MIN - 10.0F, MAX + 10.0F));
 
 		// what you wear
 		float warm = warmPieces(player);
@@ -765,7 +766,7 @@ public final class BodyHeat {
 		if (heatProof(player)) {
 			air = Math.min(air, PROOF);
 		}
-		return Mth.clamp(air, MIN - 10.0F, MAX + 10.0F);
+		return KMth.clamp(air, MIN - 10.0F, MAX + 10.0F);
 	}
 
 	/**

@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.levelgen.GenerationStep;
@@ -52,6 +52,6 @@ public final class Marble {
 	/** Stone like quartz: as hard as stone to mine (a pickaxe for drops). */
 	private static BlockBehaviour.Properties stone(MapColor color) {
 		return BlockBehaviour.Properties.of().mapColor(color).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops()
-			.strength(1.5F, 6.0F).sound(SoundType.STONE);
+			.strength(1.5F, 6.0F).sound(BlockSoundSets.STONE);
 	}
 }

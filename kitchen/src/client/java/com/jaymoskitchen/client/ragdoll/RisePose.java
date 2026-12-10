@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.ragdoll;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.ragdoll.GetUp;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -41,13 +42,13 @@ public final class RisePose {
 		/** How far through the roll over (0-1; 1 if there's none). */
 		float roll() {
 			int ticks = this.rise.rollTicks();
-			return ticks == 0 ? 1.0F : Mth.clamp(this.age / ticks, 0.0F, 1.0F);
+			return ticks == 0 ? 1.0F : KMth.clamp(this.age / ticks, 0.0F, 1.0F);
 		}
 
 		/** How far through the rise proper, from the belly (0-1; 0 all through the roll). */
 		float up() {
 			int ticks = this.rise.ticks() - this.rise.rollTicks();
-			return Mth.clamp((this.age - this.rise.rollTicks()) / ticks, 0.0F, 1.0F);
+			return KMth.clamp((this.age - this.rise.rollTicks()) / ticks, 0.0F, 1.0F);
 		}
 	}
 
@@ -154,7 +155,7 @@ public final class RisePose {
 		float height = living.getDimensions(Pose.STANDING).height() / scale;
 		float width = living.getDimensions(Pose.STANDING).width() / scale;
 		float bodyRot = Mth.rotLerp(partialTicks, living.yBodyRotO, living.yBodyRot);
-		state.setData(KEY, new Frame(rise, age, Mth.clamp(height / 1.8F, 0.5F, 1.8F), bodyRot, width, height, living.tickCount + partialTicks));
+		state.setData(KEY, new Frame(rise, age, KMth.clamp(height / 1.8F, 0.5F, 1.8F), bodyRot, width, height, living.tickCount + partialTicks));
 	}
 
 	// ===== the whole body =================================================================================================
@@ -205,7 +206,7 @@ public final class RisePose {
 			// still on its back, rolling over onto its belly about its length, up on its side half way
 			float roll = rolled(frame.roll());
 			flip = 180.0F * (1.0F - roll);
-			hipY += ROLL_LIFT * Mth.sin(Mth.PI * Mth.clamp(roll, 0.0F, 1.0F));
+			hipY += ROLL_LIFT * Mth.sin(Mth.PI * KMth.clamp(roll, 0.0F, 1.0F));
 		}
 		m.translate(0.0F, hipY * k, hipZ * k);
 		float sway = sway(t);
@@ -329,7 +330,7 @@ public final class RisePose {
 		float scale = Math.max(player.getScale(), 0.01F);
 		float height = player.getDimensions(Pose.STANDING).height() / scale;
 		float bodyRot = Mth.rotLerp(partialTicks, player.yBodyRotO, player.yBodyRot);
-		Frame frame = new Frame(rise, age, Mth.clamp(height / 1.8F, 0.5F, 1.8F), bodyRot, 0.6F, height, player.tickCount + partialTicks);
+		Frame frame = new Frame(rise, age, KMth.clamp(height / 1.8F, 0.5F, 1.8F), bodyRot, 0.6F, height, player.tickCount + partialTicks);
 		float eyeHeight = player.getEyeHeight(Pose.STANDING) / scale;
 		// the eyes a little in front of the face's middle, as the body moves them
 		Vector3f eye = body(frame).transformPosition(new Vector3f(0.0F, eyeHeight, -0.2F));
@@ -366,7 +367,7 @@ public final class RisePose {
 
 	/** Smoothstep, clamped. */
 	private static float smooth(float x) {
-		x = Mth.clamp(x, 0.0F, 1.0F);
+		x = KMth.clamp(x, 0.0F, 1.0F);
 		return x * x * (3.0F - 2.0F * x);
 	}
 }

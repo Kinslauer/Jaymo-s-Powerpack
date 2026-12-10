@@ -1,5 +1,6 @@
 package com.jaymoskitchen.sound;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.delight.DelightHome;
 import com.jaymoskitchen.sound.Soundscape.Layer;
 import net.minecraft.core.BlockPos;
@@ -29,21 +30,21 @@ public final class KitchenSounds {
 	static final Layer POT = Layer.of(0.35F, 0.55F, 0.8F, 1.1F, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP);
 	static final Layer POT_ROLL = Layer.of(0.1F, 0.2F, 1.1F, 1.4F, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT).chance(0.35F);
 	static final Layer POT_HISS = Layer.of(0.06F, 0.12F, 1.6F, 1.9F, SoundEvents.FIRE_EXTINGUISH).chance(0.12F);
-	static final Layer POT_LID = Layer.of(0.12F, 0.2F, 1.6F, 1.9F, SoundEvents.CHAIN_STEP).chance(0.1F);
+	static final Layer POT_LID = Layer.of(0.12F, 0.2F, 1.6F, 1.9F, BlockSfx.step(SoundEvents.CHAIN)).chance(0.1F);
 	// a pan: the crackle, fat spitting, a low hiss
 	static final Layer PAN = Layer.of(0.4F, 0.6F, 1.05F, 1.35F, SoundEvents.CAMPFIRE_CRACKLE);
 	static final Layer PAN_SPIT = Layer.of(0.12F, 0.22F, 1.5F, 2.0F, SoundEvents.LAVA_POP).chance(0.3F);
 	static final Layer PAN_HISS = Layer.of(0.05F, 0.1F, 1.8F, 2.0F, SoundEvents.FIRE_EXTINGUISH).chance(0.15F);
 	// an oven baking: the fire, a tick of the metal as it heats
 	static final Layer OVEN = Layer.of(0.4F, 0.6F, 0.85F, 1.1F, SoundEvents.FURNACE_FIRE_CRACKLE);
-	static final Layer OVEN_TICK = Layer.of(0.08F, 0.15F, 1.4F, 1.8F, SoundEvents.CHAIN_STEP).chance(0.15F);
+	static final Layer OVEN_TICK = Layer.of(0.08F, 0.15F, 1.4F, 1.8F, BlockSfx.step(SoundEvents.CHAIN)).chance(0.15F);
 	// a fire under a stove or a hearth: the crackle, a pop of sap, the draw of the flue
 	static final Layer FIRE = Layer.of(0.5F, 0.9F, 0.85F, 1.15F, SoundEvents.CAMPFIRE_CRACKLE);
 	static final Layer FIRE_POP = Layer.of(0.15F, 0.3F, 0.7F, 1.0F, SoundEvents.LAVA_POP).chance(0.15F);
 	static final Layer FIRE_DRAW = Layer.of(0.05F, 0.1F, 0.6F, 0.8F, SoundEvents.FIRE_AMBIENT).chance(0.2F);
 	// a sealed cask working (slow, low), a still running (quicker, higher, with a drip)
 	static final Layer CASK = Layer.of(0.2F, 0.35F, 0.65F, 0.9F, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP);
-	static final Layer CASK_CREAK = Layer.of(0.1F, 0.18F, 0.5F, 0.7F, SoundEvents.WOOD_STEP).chance(0.12F);
+	static final Layer CASK_CREAK = Layer.of(0.1F, 0.18F, 0.5F, 0.7F, BlockSfx.step(SoundEvents.WOOD)).chance(0.12F);
 	static final Layer STILL = Layer.of(0.2F, 0.35F, 1.4F, 1.8F, SoundEvents.BUBBLE_COLUMN_BUBBLE_POP);
 	static final Layer STILL_DRIP = Layer.of(0.15F, 0.3F, 1.0F, 1.4F, SoundEvents.POINTED_DRIPSTONE_DRIP_WATER).chance(0.4F);
 	static final Layer STILL_HISS = Layer.of(0.04F, 0.08F, 1.7F, 2.0F, SoundEvents.FIRE_EXTINGUISH).chance(0.1F);
@@ -111,7 +112,7 @@ public final class KitchenSounds {
 	public static void chew(Entity eater, float volume, float pitch) {
 		Soundscape.play(eater.level(), eater.position(), eater.getSoundSource(),
 			Layer.of(volume * 0.8F, volume * 1.1F, pitch * 0.9F, pitch * 1.12F, SoundEvents.GENERIC_EAT.value()),
-			Layer.of(volume * 0.3F, volume * 0.5F, pitch * 0.8F, pitch * 1.0F, SoundEvents.HONEY_BLOCK_STEP).chance(0.3F));
+			Layer.of(volume * 0.3F, volume * 0.5F, pitch * 0.8F, pitch * 1.0F, BlockSfx.step(SoundEvents.HONEY_BLOCK)).chance(0.3F));
 	}
 
 	// ---- on the client, from block animation ticks ----

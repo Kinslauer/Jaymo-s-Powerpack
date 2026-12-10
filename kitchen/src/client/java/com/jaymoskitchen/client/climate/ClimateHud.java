@@ -1,5 +1,6 @@
 package com.jaymoskitchen.client.climate;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.client.hud.HudStyle;
 import com.jaymoskitchen.client.hud.HudZones;
 import com.jaymoskitchen.JaymosKitchen;
@@ -208,7 +209,7 @@ public final class ClimateHud {
 		BodyHeat.Heat heat = BodyHeat.heat(minecraft.player);
 		float body = heat.body();
 		if (body >= BodyHeat.OVERHEATING) {
-			edges(graphics, Mth.clamp((body - BodyHeat.OVERHEATING) / (BodyHeat.MAX - BodyHeat.OVERHEATING), 0.0F, 1.0F));
+			edges(graphics, KMth.clamp((body - BodyHeat.OVERHEATING) / (BodyHeat.MAX - BodyHeat.OVERHEATING), 0.0F, 1.0F));
 		}
 		thermometer(graphics, body, heat.ambient());
 		LocalPlayer player = minecraft.player;
@@ -238,7 +239,7 @@ public final class ClimateHud {
 		graphics.fill(cx - 2, top - 1, cx + 2, bottom - 4, 0xFF6B4A1E);
 		graphics.fill(cx - 3, bottom - 6, cx + 3, bottom, 0xFF6B4A1E);
 		graphics.fill(cx - 1, top, cx + 1, bottom - 4, 0xFF505050);
-		int filled = Math.round(TUBE * Mth.clamp((ambient - BodyHeat.MIN) / (BodyHeat.MAX - BodyHeat.MIN), 0.0F, 1.0F));
+		int filled = Math.round(TUBE * KMth.clamp((ambient - BodyHeat.MIN) / (BodyHeat.MAX - BodyHeat.MIN), 0.0F, 1.0F));
 		graphics.fill(cx - 1, bottom - 5 - filled, cx + 1, bottom - 4, colour);
 		graphics.fill(cx - 2, bottom - 5, cx + 2, bottom - 1, colour);
 		int comfort = bottom - 5 - TUBE / 2;
@@ -287,7 +288,7 @@ public final class ClimateHud {
 			return;
 		}
 		HudStyle.bar(graphics, at[0], at[1], w, HudStyle.BAR_H, wind.left() / Stamina.MAX, wind.winded() ? HudStyle.WARN : 0xFFE8E0A0);
-		int held = Math.round(w * Mth.clamp(wind.cap() / Stamina.MAX, 0.0F, 1.0F));
+		int held = Math.round(w * KMth.clamp(wind.cap() / Stamina.MAX, 0.0F, 1.0F));
 		if (held < w) {
 			graphics.fill(at[0] + held, at[1], at[0] + w, at[1] + HudStyle.BAR_H, HudStyle.LOCKED);
 		}
@@ -346,7 +347,7 @@ public final class ClimateHud {
 		} else if (heatHold > 0) {
 			heatHold--;
 		}
-		heatAlpha = Mth.clamp(heatAlpha + (heatHold > 0 ? HEAT_FADE : -HEAT_FADE), 0.0F, 1.0F);
+		heatAlpha = KMth.clamp(heatAlpha + (heatHold > 0 ? HEAT_FADE : -HEAT_FADE), 0.0F, 1.0F);
 	}
 
 	/** Between the hearts and the hunger bar: a tube that fills from blue to red, and which way it's going. */
@@ -364,8 +365,8 @@ public final class ClimateHud {
 		int cx = at[0] + 3;
 		int bottom = at[1] + boxH;
 		long now = Util.getMillis();
-		float hot = Mth.clamp((body - BodyHeat.OVERHEATING) / (BodyHeat.MAX - BodyHeat.OVERHEATING), 0.0F, 1.0F);
-		float cold = Mth.clamp((BodyHeat.FREEZING - body) / (BodyHeat.FREEZING - BodyHeat.MIN), 0.0F, 1.0F);
+		float hot = KMth.clamp((body - BodyHeat.OVERHEATING) / (BodyHeat.MAX - BodyHeat.OVERHEATING), 0.0F, 1.0F);
+		float cold = KMth.clamp((BodyHeat.FREEZING - body) / (BodyHeat.FREEZING - BodyHeat.MIN), 0.0F, 1.0F);
 		if (body <= BodyHeat.FREEZING) {
 			// freezing: it shakes, harder and faster the colder you are
 			int amp = cold < 0.5F ? 1 : 2;
@@ -384,7 +385,7 @@ public final class ClimateHud {
 		paint(graphics, cx - 3, bottom - 6, cx + 3, bottom, 0xFF1A1A1A);
 		paint(graphics, cx - 1, top, cx + 1, bottom - 4, 0xFF505050);
 		// what's in it
-		int filled = Math.round(TUBE * Mth.clamp((body - BodyHeat.MIN) / (BodyHeat.MAX - BodyHeat.MIN), 0.0F, 1.0F));
+		int filled = Math.round(TUBE * KMth.clamp((body - BodyHeat.MIN) / (BodyHeat.MAX - BodyHeat.MIN), 0.0F, 1.0F));
 		paint(graphics, cx - 1, bottom - 5 - filled, cx + 1, bottom - 4, colour);
 		paint(graphics, cx - 2, bottom - 5, cx + 2, bottom - 1, colour);
 		if (body <= BodyHeat.FREEZING) {
@@ -455,7 +456,7 @@ public final class ClimateHud {
 
 	/** Deep blue frozen, pale comfortable, red with heatstroke. */
 	static int colour(float body) {
-		float t = Mth.clamp(body / BodyHeat.MAX, -1.0F, 1.0F);
+		float t = KMth.clamp(body / BodyHeat.MAX, -1.0F, 1.0F);
 		if (t < 0.0F) {
 			return ARGB.srgbLerp(-t, 0xFFE8E8E8, 0xFF2E6CFF);
 		}

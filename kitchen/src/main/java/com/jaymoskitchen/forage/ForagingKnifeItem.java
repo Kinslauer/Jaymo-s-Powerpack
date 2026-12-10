@@ -1,5 +1,6 @@
 package com.jaymoskitchen.forage;
 
+import com.jaymoskitchen.BlockSfx;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -44,7 +45,7 @@ public class ForagingKnifeItem extends Item {
 			if (level.getRandom().nextInt(mycelium ? MYCELIUM_SPOIL_ODDS : SOIL_SPOIL_ODDS) == 0) {
 				level.setBlock(pos, Blocks.DIRT.defaultBlockState(), Block.UPDATE_ALL);
 			}
-			level.playSound(null, pos, SoundEvents.ROOTED_DIRT_BREAK, SoundSource.BLOCKS, 0.8F, 1.2F);
+			level.playSound(null, pos, BlockSfx.breakOf(SoundEvents.ROOTED_DIRT), SoundSource.BLOCKS, 0.8F, 1.2F);
 			if (player != null) {
 				context.getItemInHand().hurtAndBreak(1, player, context.getHand());
 			}

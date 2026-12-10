@@ -34,7 +34,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -96,7 +96,7 @@ public final class TanningVat {
 	static void register() {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, JaymosKitchen.id("tanning_vat"));
 		VAT = Registry.register(BuiltInRegistries.BLOCK, key, new VatBlock(BlockBehaviour.Properties.of()
-			.mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava().setId(key)));
+			.mapColor(MapColor.WOOD).strength(2.0F).sound(BlockSoundSets.WOOD).noOcclusion().ignitedByLava().setId(key)));
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, JaymosKitchen.id("tanning_vat"));
 		Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(VAT, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix()));
 		VAT_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKitchen.id("tanning_vat"),

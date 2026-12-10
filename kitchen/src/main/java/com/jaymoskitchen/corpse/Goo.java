@@ -1,5 +1,6 @@
 package com.jaymoskitchen.corpse;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.KitchenBlood;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -38,7 +39,7 @@ public final class Goo {
 		level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, goo), cube.getX(), y, cube.getZ(), flecks, width * 0.4,
 			cube.getBbHeight() * 0.3, width * 0.4, SPEED);
 		KitchenBlood.send(level, cube, cube.getX(), y, cube.getZ(), flecks / 2, width * 0.4, cube.getBbHeight() * 0.3, width * 0.4, SPEED);
-		level.playSound(null, cube.getX(), cube.getY(), cube.getZ(), SoundEvents.SLIME_BLOCK_BREAK, SoundSource.HOSTILE, 0.5F + 0.2F * size,
+		level.playSound(null, cube.getX(), cube.getY(), cube.getZ(), BlockSfx.breakOf(SoundEvents.SLIME_BLOCK), SoundSource.HOSTILE, 0.5F + 0.2F * size,
 			1.2F - 0.1F * Math.min(size, 4));
 	}
 }

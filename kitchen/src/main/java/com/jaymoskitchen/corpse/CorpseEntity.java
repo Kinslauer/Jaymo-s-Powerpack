@@ -1,5 +1,7 @@
 package com.jaymoskitchen.corpse;
 
+import com.jaymoskitchen.KMth;
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.HudBars;
 import com.jaymoskitchen.Loaded;
 import com.jaymoskitchen.compat.RagdollifiedCompat;
@@ -970,10 +972,10 @@ public class CorpseEntity extends Entity {
 		// falling faster spins it up; the air slows it a little
 		spinPitch = (spinPitch + Math.signum(spinPitch) * falling * 0.035F) * 0.985F;
 		spinRoll = (spinRoll + Math.signum(spinRoll) * falling * 0.015F) * 0.985F;
-		tumblePitch += Mth.clamp(spinPitch, -0.6F, 0.6F);
-		tumbleRoll += Mth.clamp(spinRoll, -0.4F, 0.4F);
+		tumblePitch += KMth.clamp(spinPitch, -0.6F, 0.6F);
+		tumbleRoll += KMth.clamp(spinRoll, -0.4F, 0.4F);
 		// limbs: dragged up behind the fall as it speeds up, flailing as they go
-		fallTrail += (Mth.clamp(falling * 5.0F, 0.0F, 2.6F) - fallTrail) * 0.3F;
+		fallTrail += (KMth.clamp(falling * 5.0F, 0.0F, 2.6F) - fallTrail) * 0.3F;
 		swingLeft = fallTrail + Mth.sin(tickCount * 1.3F) * (0.25F + fallTrail * 0.15F);
 		swingBack = Mth.sin(tickCount * 0.9F + 0.7F) * (0.45F + fallTrail * 0.2F);
 	}
@@ -1024,14 +1026,14 @@ public class CorpseEntity extends Entity {
 		}
 		// a damped pendulum: gravity pulls it back to hanging down, the air pushes it out behind as fast as the body
 		// moves (most at a sprint), and every change of pace or direction shoves it the other way
-		float trailBack = Mth.clamp(speedAhead * SWING_TRAIL, -1.0F, 1.0F);
-		float trailLeft = Mth.clamp(speedRight * SWING_TRAIL, -1.0F, 1.0F);
+		float trailBack = KMth.clamp(speedAhead * SWING_TRAIL, -1.0F, 1.0F);
+		float trailLeft = KMth.clamp(speedRight * SWING_TRAIL, -1.0F, 1.0F);
 		swingBackVel += -SWING_STIFFNESS * (swingBack - trailBack) + ahead * SWING_SHOVE + stepBack;
 		swingLeftVel += -SWING_STIFFNESS * (swingLeft - trailLeft) + right * SWING_SHOVE + stepSide;
 		swingBackVel *= SWING_DAMPING;
 		swingLeftVel *= SWING_DAMPING;
-		swingBack = Mth.clamp(swingBack + swingBackVel, -1.4F, 1.4F);
-		swingLeft = Mth.clamp(swingLeft + swingLeftVel, -1.4F, 1.4F);
+		swingBack = KMth.clamp(swingBack + swingBackVel, -1.4F, 1.4F);
+		swingLeft = KMth.clamp(swingLeft + swingLeftVel, -1.4F, 1.4F);
 	}
 
 	/** Everything a dead player carried, taken off the body for them to have again (a rebirth); the body keeps none. */
@@ -1144,7 +1146,7 @@ public class CorpseEntity extends Entity {
 	}
 
 	void setBurnShrink(float shrink) {
-		int value = Mth.clamp(Math.round(shrink * 100.0F), 0, 100);
+		int value = KMth.clamp(Math.round(shrink * 100.0F), 0, 100);
 		if (value > this.entityData.get(BURN_SHRINK)) {
 			// putting the flames out doesn't restore flesh already burned away
 			this.entityData.set(BURN_SHRINK, value);
@@ -1269,7 +1271,7 @@ public class CorpseEntity extends Entity {
 			}
 			play(level, SoundEvents.ARROW_HIT_PLAYER, 1.2F);
 		} else {
-			play(level, SoundEvents.WOOD_BREAK, 1.4F);
+			play(level, BlockSfx.breakOf(SoundEvents.WOOD), 1.4F);
 			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.arrow_snapped"));
 		}
 		return InteractionResult.SUCCESS_SERVER;
@@ -1875,8 +1877,8 @@ public class CorpseEntity extends Entity {
 			return EntityDimensions.fixed(size * 0.85F, size * 0.7F);
 		}
 		// narrow, so it never catches on the edge of a neighbouring block and hangs over the air: it drops to the ground
-		float width = Mth.clamp(Math.min(standing.width(), standing.height()) * 0.9F, 0.4F, 0.9F);
-		float height = Mth.clamp(Math.min(standing.width(), standing.height()) * 0.6F, 0.2F, 1.0F);
+		float width = KMth.clamp(Math.min(standing.width(), standing.height()) * 0.9F, 0.4F, 0.9F);
+		float height = KMth.clamp(Math.min(standing.width(), standing.height()) * 0.6F, 0.2F, 1.0F);
 		return EntityDimensions.fixed(width, height);
 	}
 
@@ -2183,7 +2185,7 @@ public class CorpseEntity extends Entity {
 		leaveAshPile(level, movement);
 		level.sendParticles(ParticleTypes.ASH, getX(), getY() + 0.2, getZ(), 24, 0.5, 0.15, 0.5, 0.03);
 		level.sendParticles(ParticleTypes.WHITE_ASH, getX(), getY() + 0.2, getZ(), 18, 0.5, 0.15, 0.5, 0.025);
-		play(level, SoundEvents.SAND_BREAK, 1.3F);
+		play(level, BlockSfx.breakOf(SoundEvents.SAND), 1.3F);
 		discard();
 	}
 
@@ -2203,8 +2205,8 @@ public class CorpseEntity extends Entity {
 		boolean big = width >= BIG_WIDTH || height >= BIG_HEIGHT;
 		int deepest = huge ? 8 : big ? 6 : width < 0.5F && height < 0.9F ? 2 : 4;
 		// lying down, its longest side runs along the ground the way it faced
-		int length = Mth.clamp(Math.round(Math.max(width, height)), 1, ASH_LONGEST);
-		int breadth = Mth.clamp(Math.round(Math.min(width, height)), 1, ASH_LONGEST);
+		int length = KMth.clamp(Math.round(Math.max(width, height)), 1, ASH_LONGEST);
+		int breadth = KMth.clamp(Math.round(Math.min(width, height)), 1, ASH_LONGEST);
 		float yaw = getYRot() * Mth.DEG_TO_RAD;
 		double ax = -Mth.sin(yaw), az = Mth.cos(yaw);
 		double dx = movement.x, dz = movement.z;
@@ -2251,7 +2253,7 @@ public class CorpseEntity extends Entity {
 			if (!level.getBlockState(below).isCollisionShapeFullBlock(level, below)) {
 				continue;
 			}
-			level.setBlockAndUpdate(at, Corpses.ASH_PILE.defaultBlockState().setValue(AshPileBlock.LAYERS, Mth.clamp(layers, 1, 8)));
+			level.setBlockAndUpdate(at, Corpses.ASH_PILE.defaultBlockState().setValue(AshPileBlock.LAYERS, KMth.clamp(layers, 1, 8)));
 			return;
 		}
 	}
@@ -3487,7 +3489,7 @@ public class CorpseEntity extends Entity {
 	private InteractionResult crack(ServerLevel level, Player player) {
 		chops++;
 		jolt(true);
-		play(level, SoundEvents.STONE_HIT, 0.7F + chops * 0.1F);
+		play(level, BlockSfx.hit(SoundEvents.STONE), 0.7F + chops * 0.1F);
 		level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 0.2, getZ(), 6, 0.2, 0.1, 0.2, 0.1);
 		if (chops >= CHOPS) {
 			butcher(level, false);
@@ -3836,7 +3838,7 @@ public class CorpseEntity extends Entity {
 			if (!ground.isAir()) {
 				level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, ground), getX(), getY() + 0.05, getZ(),
 					4, getBbWidth() * 0.3, 0.02, getBbWidth() * 0.3, 0.05);
-				level.playSound(null, getX(), getY(), getZ(), ground.getSoundType().getStepSound(), SoundSource.NEUTRAL, 0.4F, 0.6F);
+				level.playSound(null, getX(), getY(), getZ(), BlockSfx.stepOf(ground, level), SoundSource.NEUTRAL, 0.4F, 0.6F);
 			}
 		}
 	}
@@ -4724,7 +4726,7 @@ public class CorpseEntity extends Entity {
 		if (crumbleTicks % 8 == 1) {
 			jolt(crumbleTicks > CRUMBLE_TICKS / 2);
 			level.sendParticles(iron, getX(), getY() + 0.3, getZ(), 10, w, 0.2, w, 0.15);
-			level.playSound(null, getX(), getY(), getZ(), random.nextBoolean() ? SoundEvents.CHAIN_BREAK : SoundEvents.IRON_GOLEM_DAMAGE,
+			level.playSound(null, getX(), getY(), getZ(), random.nextBoolean() ? BlockSfx.breakOf(SoundEvents.CHAIN) : SoundEvents.IRON_GOLEM_DAMAGE,
 				SoundSource.NEUTRAL, 0.8F, 0.6F + random.nextFloat() * 0.3F);
 		}
 		if (crumbleTicks >= CRUMBLE_TICKS) {
@@ -5357,7 +5359,7 @@ public class CorpseEntity extends Entity {
 			return true;
 		}
 		Vec3 rest = slungPosition(horse, this.entityData.get(SLUNG_SLOT));
-		float t = Mth.clamp((level().getGameTime() - this.entityData.get(SLUNG_AT)) / (float)SLING_TICKS, 0.0F, 1.0F);
+		float t = KMth.clamp((level().getGameTime() - this.entityData.get(SLUNG_AT)) / (float)SLING_TICKS, 0.0F, 1.0F);
 		Vec3 at = rest;
 		if (t < 1.0F && this.slingFrom != null) {
 			float eased = t * t * (3.0F - 2.0F * t);
@@ -5612,7 +5614,7 @@ public class CorpseEntity extends Entity {
 				this.entityData.set(TUMBLING, false);
 				setDeltaMovement(Vec3.ZERO);
 				if (level() instanceof ServerLevel level) {
-					play(level, SoundEvents.WOOD_FALL, 0.8F);
+					play(level, BlockSfx.fall(SoundEvents.WOOD), 0.8F);
 				}
 				return true;
 			}
@@ -5924,7 +5926,7 @@ public class CorpseEntity extends Entity {
 		cutBy = player.getUUID();
 		cutLast = now;
 		if (cutWork % (USE_REPEAT * 2) == 0) {
-			level.playSound(null, getX(), getY(), getZ(), isMachine() ? SoundEvents.CHAIN_HIT : SoundEvents.AXE_STRIP.value(), SoundSource.NEUTRAL,
+			level.playSound(null, getX(), getY(), getZ(), isMachine() ? BlockSfx.hit(SoundEvents.CHAIN) : SoundEvents.AXE_STRIP.value(), SoundSource.NEUTRAL,
 				0.4F, 1.2F + random.nextFloat() * 0.3F);
 		}
 		Component name = Component.translatable("message.jaymoskitchen.corpse.part." + partKey(part));
@@ -6333,7 +6335,7 @@ public class CorpseEntity extends Entity {
 		this.entityData.set(WEAR, input.getIntOr("Wear", 0));
 		this.collapsed = input.getBooleanOr("Collapsed", false);
 		this.lavaBurn = input.getBooleanOr("LavaBurn", false);
-		setBurnShrink(ashen() ? 1.0F : Decay.shrink(Mth.clamp(burnTicks / (float) burnEnd(), 0.0F, 1.0F)));
+		setBurnShrink(ashen() ? 1.0F : Decay.shrink(KMth.clamp(burnTicks / (float) burnEnd(), 0.0F, 1.0F)));
 		this.strung = input.getLong("Strung").map(BlockPos::of).orElse(null);
 		this.hangSide = input.getDoubleOr("StrungSide", 0.0);
 		if (strung != null) {

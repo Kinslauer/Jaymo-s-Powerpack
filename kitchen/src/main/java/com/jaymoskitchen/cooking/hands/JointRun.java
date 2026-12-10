@@ -1,5 +1,6 @@
 package com.jaymoskitchen.cooking.hands;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.ModItems;
 import com.jaymoskitchen.cooking.Prep;
 import com.jaymoskitchen.cooking.Rolling;
@@ -103,7 +104,7 @@ final class JointRun extends Run {
 					grindAngle += Math.max(-1.2F, Math.min(1.2F, Geometry.turn(before, value)));
 				}
 			}
-			case HandsOn.IN_ACROSS -> across.put(id, Float.isNaN(value) ? Float.NaN : Mth.clamp(value, 0.0F, 1.0F));
+			case HandsOn.IN_ACROSS -> across.put(id, Float.isNaN(value) ? Float.NaN : KMth.clamp(value, 0.0F, 1.0F));
 			case HandsOn.IN_ROLL -> {
 				if (phase == ROLL && verdictTicks < 0 && holds(id, now) && !Float.isNaN(value)) {
 					moved += Math.min(Math.abs(value), MAX_ROLL_DEGREES) * ROLL_PX_PER_DEGREE;
@@ -194,11 +195,11 @@ final class JointRun extends Run {
 		if (speed > maxSpeed) {
 			tears += (speed - maxSpeed) * 0.5F;
 			rollProgress += maxSpeed;
-			table.playBlock(SoundEvents.BOOK_PAGE_TURN, 0.8F, 0.6F);
+			table.playBlock(SoundEvents.BOOK_PAGE_TURN.value(), 0.8F, 0.6F);
 		} else if (speed >= Rolling.ROLL_MIN_SPEED) {
 			rollProgress += speed;
 			if (now % 4 == 0) {
-				table.playBlock(SoundEvents.BOOK_PAGE_TURN, 0.3F, 1.4F);
+				table.playBlock(SoundEvents.BOOK_PAGE_TURN.value(), 0.3F, 1.4F);
 			}
 		}
 		if (tears >= Rolling.TEAR_LIMIT) {

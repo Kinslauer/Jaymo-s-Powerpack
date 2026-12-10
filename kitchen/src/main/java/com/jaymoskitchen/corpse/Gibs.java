@@ -1,5 +1,7 @@
 package com.jaymoskitchen.corpse;
 
+import com.jaymoskitchen.KMth;
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.JaymosKitchen;
 import java.util.ArrayList;
 import java.util.List;
@@ -391,12 +393,12 @@ public final class Gibs {
 
 	/** How big a body this wide has its insides drawn (1 = a man's). */
 	private static float goreSize(double width) {
-		return (float) Mth.clamp(width / 0.6, 0.4, 2.5);
+		return (float) KMth.clamp(width / 0.6, 0.4, 2.5);
 	}
 
 	/** {@code count} for a man-sized body, more or fewer for a body this wide (at least one). */
 	private static int scaled(int count, double width) {
-		return Math.max(1, Math.round(count * (float) Mth.clamp(width / 0.6, 0.6, 2.0)));
+		return Math.max(1, Math.round(count * (float) KMth.clamp(width / 0.6, 0.6, 2.0)));
 	}
 
 	/** The insides of a body blown apart: thrown with its chunks, its entrails landing in gut piles around it. */
@@ -482,8 +484,8 @@ public final class Gibs {
 			throwTinted(level, at, away, width, Gib.CANDY, SWEETS[random.nextInt(SWEETS.length)], size, life(random), 1.0);
 		}
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, at.x, at.y, at.z, 12, width * 0.4, 0.3, width * 0.4, 0.2);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.HOSTILE, 1.0F, 1.4F);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.SLIME_BLOCK_BREAK, SoundSource.HOSTILE, 0.6F, 1.6F);
+		level.playSound(null, at.x, at.y, at.z, BlockSfx.breakOf(SoundEvents.AMETHYST_BLOCK), SoundSource.HOSTILE, 1.0F, 1.4F);
+		level.playSound(null, at.x, at.y, at.z, BlockSfx.breakOf(SoundEvents.SLIME_BLOCK), SoundSource.HOSTILE, 0.6F, 1.6F);
 	}
 
 	/** A frozen body shatters: shards of ice fly out of it in all directions, and the frost hangs in the air. */
@@ -496,7 +498,7 @@ public final class Gibs {
 		}
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.ICE.defaultBlockState()), middle.x, middle.y, middle.z, 30,
 			width * 0.4, 0.4, width * 0.4, 0.2);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.GLASS_BREAK, SoundSource.HOSTILE, 1.0F, 0.8F);
+		level.playSound(null, at.x, at.y, at.z, BlockSfx.breakOf(SoundEvents.GLASS), SoundSource.HOSTILE, 1.0F, 0.8F);
 	}
 
 	/** A skeleton's body comes apart: a few loose bones tumble out of it. */
@@ -518,7 +520,7 @@ public final class Gibs {
 		double width = type == null ? corpse.getBbWidth() : type.getWidth() * corpse.bodyScale();
 		RandomSource random = level.getRandom();
 		Vec3 at = corpse.position().add(0.0, 0.15, 0.0);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.SLIME_BLOCK_BREAK, SoundSource.HOSTILE, 1.0F, 0.5F);
+		level.playSound(null, at.x, at.y, at.z, BlockSfx.breakOf(SoundEvents.SLIME_BLOCK), SoundSource.HOSTILE, 1.0F, 0.5F);
 		if (Corpses.isMachine(type) || corpse.kind() == CorpseKind.FISH) {
 			return;
 		}
@@ -663,7 +665,7 @@ public final class Gibs {
 	/** How many chunks a body this wide breaks into. */
 	private static int count(RandomSource random, double width) {
 		int count = GIBS_MIN + random.nextInt(GIBS_MAX - GIBS_MIN + 1);
-		return Mth.clamp(Math.round(count * (float) Mth.clamp(width / 0.6, 0.6, 2.0)), 2, GIBS_CAP);
+		return KMth.clamp(Math.round(count * (float) KMth.clamp(width / 0.6, 0.6, 2.0)), 2, GIBS_CAP);
 	}
 
 	/** Throws {@code count} chunks of {@code body} out from it, away from {@code from} (the blast) if known, and bursts its blood. */
@@ -710,7 +712,7 @@ public final class Gibs {
 			BlockParticleOption debris = new BlockParticleOption(ParticleTypes.BLOCK, CorpseEntity.debris(kind));
 			level.sendParticles(debris, at.x, at.y + 0.4, at.z, 40, width * 0.4, 0.3, width * 0.4, 0.3);
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.IRON_GOLEM_DEATH, SoundSource.HOSTILE, 1.0F, 0.8F);
-			level.playSound(null, at.x, at.y, at.z, SoundEvents.CHAIN_BREAK, SoundSource.HOSTILE, 1.0F, 0.6F);
+			level.playSound(null, at.x, at.y, at.z, BlockSfx.breakOf(SoundEvents.CHAIN), SoundSource.HOSTILE, 1.0F, 0.6F);
 			return;
 		}
 		if (sweets) {
@@ -730,6 +732,6 @@ public final class Gibs {
 			}
 		}
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, 1.0F, 0.5F);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.HONEY_BLOCK_BREAK, SoundSource.HOSTILE, 0.9F, 0.6F);
+		level.playSound(null, at.x, at.y, at.z, BlockSfx.breakOf(SoundEvents.HONEY_BLOCK), SoundSource.HOSTILE, 0.9F, 0.6F);
 	}
 }

@@ -24,7 +24,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
@@ -63,8 +63,8 @@ public final class Rats {
 				.build(ratKey));
 		FabricDefaultAttributeRegistry.register(RAT, Rat.createAttributes());
 
-		SNAP_TRAP = block("snap_trap", SnapTrapBlock::new, BlockBehaviour.Properties.of().strength(0.5F).sound(SoundType.WOOD).noOcclusion());
-		CAGE_TRAP = block("cage_trap", CageTrapBlock::new, BlockBehaviour.Properties.of().strength(1.5F).sound(SoundType.METAL).noOcclusion());
+		SNAP_TRAP = block("snap_trap", SnapTrapBlock::new, BlockBehaviour.Properties.of().strength(0.5F).sound(BlockSoundSets.WOOD).noOcclusion());
+		CAGE_TRAP = block("cage_trap", CageTrapBlock::new, BlockBehaviour.Properties.of().strength(1.5F).sound(BlockSoundSets.METAL).noOcclusion());
 		SNAP_TRAP_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKitchen.id("snap_trap"),
 			new BlockEntityType<>(SnapTrapEntity::new, Set.of(SNAP_TRAP)));
 		CAGE_TRAP_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKitchen.id("cage_trap"),
@@ -72,7 +72,7 @@ public final class Rats {
 		CAGED_RAT = item("caged_rat", p -> new CagedRatItem(CAGE_TRAP, p), new Item.Properties().stacksTo(1));
 		SNAP_TRAP_ITEM = item("snap_trap", p -> new BlockItem(SNAP_TRAP, p), new Item.Properties());
 		CAGE_TRAP_ITEM = item("cage_trap", p -> new BlockItem(CAGE_TRAP, p), new Item.Properties());
-		RAT_SPAWN_EGG = item("rat_spawn_egg", SpawnEggItem::new, new Item.Properties().spawnEgg(RAT));
+		RAT_SPAWN_EGG = item("rat_spawn_egg", SpawnEggItem::new, new Item.Properties().spawns(RAT));
 
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
 			output.accept(SNAP_TRAP_ITEM);

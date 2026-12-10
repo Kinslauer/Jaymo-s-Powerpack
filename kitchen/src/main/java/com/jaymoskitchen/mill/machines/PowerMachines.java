@@ -16,7 +16,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
@@ -43,9 +43,9 @@ public final class PowerMachines {
 
 	public static void register() {
 		POTTERS_WHEEL = block("potters_wheel", PottersWheelBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
-			.instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava());
+			.instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(BlockSoundSets.WOOD).noOcclusion().ignitedByLava());
 		CHOPPER = block("bloody_chopper", ChopperBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
-			.instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD).noOcclusion());
+			.instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(BlockSoundSets.WOOD).noOcclusion());
 		POTTERS_WHEEL_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKitchen.id("potters_wheel"),
 			new BlockEntityType<>(PottersWheelEntity::new, Set.of(POTTERS_WHEEL)));
 		CHOPPER_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKitchen.id("bloody_chopper"),
@@ -53,7 +53,7 @@ public final class PowerMachines {
 		POTTERS_WHEEL_ITEM = blockItem("potters_wheel", POTTERS_WHEEL);
 		CHOPPER_ITEM = blockItem("bloody_chopper", CHOPPER);
 		SAWPIT = block("sawpit", SawpitBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
-			.instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava());
+			.instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(BlockSoundSets.WOOD).noOcclusion().ignitedByLava());
 		SAWPIT_ITEM = blockItem("sawpit", SAWPIT);
 
 		ResourceLoader.get(PackType.SERVER_DATA).registerReloadListener(JaymosKitchen.id("potters_wheel"), new PottersWheelRecipes());
