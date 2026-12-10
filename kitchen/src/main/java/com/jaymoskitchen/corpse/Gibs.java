@@ -515,6 +515,23 @@ public final class Gibs {
 	 * A falling block or anvil came down on {@code corpse}: flattened pieces of what it was (its chunks and insides, drawn wide
 	 * and thin) squirt out along the ground, and its blood spreads.
 	 */
+	/** A skeleton come apart (CorpseEntity#comeApart): its ribcage and spine thrown out along {@code away}, and a shard or two. */
+	static void boneScatter(CorpseEntity corpse, ServerLevel level, Vec3 away, double speed) {
+		EntityType<?> type = corpse.sourceType();
+		double width = type == null ? corpse.getBbWidth() : type.getWidth() * corpse.bodyScale();
+		RandomSource random = level.getRandom();
+		Vec3 at = corpse.position().add(0.0, 0.3, 0.0);
+		Insides insides = Insides.of(corpse);
+		float size = goreSize(width);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.SKELETON_HURT, SoundSource.HOSTILE, 0.8F, 0.8F);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.BONE_BLOCK_BREAK, SoundSource.HOSTILE, 1.0F, 1.0F);
+		throwPiece(level, at, away, width, Gib.RIBS, insides, size, REMAINS_LIFE, speed);
+		throwPiece(level, at, away, width, Gib.SPINE, insides, size, REMAINS_LIFE, speed);
+		for (int i = 1 + random.nextInt(2); i > 0; i--) {
+			throwPiece(level, at, away, width, Gib.BONE, insides, size, life(random), speed);
+		}
+	}
+
 	static void crushed(CorpseEntity corpse, ServerLevel level) {
 		EntityType<?> type = corpse.sourceType();
 		double width = type == null ? corpse.getBbWidth() : type.getWidth() * corpse.bodyScale();

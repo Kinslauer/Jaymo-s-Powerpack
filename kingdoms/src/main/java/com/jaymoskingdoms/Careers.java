@@ -178,6 +178,8 @@ public final class Careers {
 	static final int FERRY_ORDERS = 3;
 	/** Prospector: a bonus in emeralds' worth, paid in coin (Apprentice, Journeyman, Master) for each first find. */
 	static final int[] FIND_BONUS = {0, 2, 5};
+	/** Painter: a noble wants the work within this many days. */
+	static final long ART_DAYS = 3L;
 
 	public static final int APPRENTICE = 0, JOURNEYMAN = 1, MASTER = 2;
 
@@ -209,7 +211,12 @@ public final class Careers {
 		/** (0.7.385) Flies pods out of a kingdom's landing yard: paid per trip with a passenger or a parcel aboard. */
 		PILOT("pilot", 0, List.of(), List.of("fly", "ferry"), LandingYard.ENTRY),
 		/** (0.7.385) Works the far worlds for the yard's town: paid per first find (an ore's first reveal on a world, a first metal knapped). */
-		PROSPECTOR("prospector", 0, List.of(), List.of("find"), LandingYard.ENTRY);
+		PROSPECTOR("prospector", 0, List.of(), List.of("find"), LandingYard.ENTRY),
+		/**
+		 * Paints at an easel ({@link EaselPainting}): a noble wants a work of a grade by a day, and selling them one
+		 * ({@link ArtDealing}) does the order. Only a town with a painter's studio hires one ({@link Painters}).
+		 */
+		PAINTER("painter", 0, List.of(), List.of("art"), Painters.STUDIO);
 
 		public final String key;
 		/** How many of its goods a stall sells for an emerald (0: it has nothing to sell). */
@@ -246,6 +253,11 @@ public final class Careers {
 		/** (0.7.385) A job only a town with a landing yard offers. */
 		boolean yardOnly() {
 			return this == PILOT || this == PROSPECTOR;
+		}
+
+		/** A job only a town with a painter's studio offers. */
+		boolean studioOnly() {
+			return this == PAINTER;
 		}
 	}
 
@@ -743,6 +755,8 @@ public final class Careers {
 	private static void orders(ServerLevel level, ServerPlayer player, Faction f, Post p, long today) {
 		List<Order> orders = new ArrayList<>(p.orders());
 		orders.removeIf(Order::done);
+		// (a noble who wanted a work by a day that has passed has stopped waiting)
+		orders.removeIf(o -> o.what().startsWith("art:") && artDue(o.what()) < today);
 		Job job = p.kind();
 		RandomSource random = level.getRandom();
 		for (int i = 0; i < ORDERS_A_DAY && orders.size() < ORDERS_MOST && job != null; i++) {
@@ -770,7 +784,8 @@ public final class Careers {
 				}
 			}
 		}
-		kinds.removeIf(k -> open.stream().anyMatch(o -> o.what().equals(k) || k.equals("carry") && o.what().startsWith("carry:")
+		kinds.removeIf(k -> open.stream().anyMatch(o -> o.what().equals(k) || k.equals("art") && o.what().startsWith("art:")
+			|| k.equals("carry") && o.what().startsWith("carry:")
 			|| k.equals("ferry") && o.what().startsWith("ferry:")));
 		if (job == Job.BUILDER && Storage.loaded(level, f)) {
 			// what the next building is short of first
@@ -798,11 +813,42 @@ public final class Careers {
 			Faction to = carryTo(level.getServer(), f, random);
 			return to == null ? null : new Order("carry:" + to.id(), 1, 0);
 		}
+		if (what.equals("art")) {
+			// a noble wants a work of a grade by a day (my picks: half sketches, a third fine, the rest masterworks, in 3 days)
+			float g = random.nextFloat();
+			int grade = g < 0.5F ? 0 : g < 0.85F ? 1 : 2;
+			return new Order("art:" + grade + ":" + (level.getGameTime() / 24000L + ART_DAYS), 1, 0);
+		}
 		if (what.equals("ferry")) {
 			Faction to = ferryTo(level, f, random);
 			return to == null ? null : new Order("ferry:" + to.id(), 1, 0);
 		}
 		return new Order(what, count(job, what, random), 0);
+	}
+
+	/** A painter's order: the day it is wanted by. */
+	static long artDue(String what) {
+		String[] parts = what.split(":");
+		return parts.length < 3 ? Long.MAX_VALUE : parse(parts[2]);
+	}
+
+	/**
+	 * {@code player} sold a work of {@code grade} to a noble of {@code f}: it does the first open order of their Painter
+	 * post there that wants that grade or less and is not past its day.
+	 */
+	static void artSold(ServerLevel level, ServerPlayer player, Faction f, int grade) {
+		Post p = of(player).post(Job.PAINTER.key);
+		if (p == null || p.faction() != f.id()) {
+			return;
+		}
+		long today = day(level);
+		for (Order o : p.orders()) {
+			String[] parts = o.what().split(":");
+			if (!o.done() && parts.length == 3 && parse(parts[1]) <= grade && artDue(o.what()) >= today) {
+				progress(level, player, p.job(), o.what(), 1);
+				return;
+			}
+		}
 	}
 
 	/** (0.7.385) Another town with a landing yard a pilot's parcel goes to, or null. */
@@ -1509,6 +1555,10 @@ public final class Careers {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.job.no_yard", f.name(), job.title()).withStyle(ChatFormatting.GRAY));
 			return false;
 		}
+		if (job.studioOnly() && !CivicHalls.hasBuilding(level.getServer(), f.id(), Painters.STUDIO)) {
+			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.job.no_studio", f.name(), job.title()).withStyle(ChatFormatting.GRAY));
+			return false;
+		}
 		Career c = of(player);
 		Post old = c.post(job.key);
 		if (old != null && old.faction() == f.id()) {
@@ -1597,6 +1647,8 @@ public final class Careers {
 			case INNKEEPER -> List.of(new ItemStack(CafeBoard.BOARD_ITEM), new ItemStack(Items.BOWL, 8), new ItemStack(Items.BREAD, 8));
 			case PILOT -> List.of(new ItemStack(Items.COMPASS), new ItemStack(Items.CLOCK), new ItemStack(Items.BREAD, 8));
 			case PROSPECTOR -> List.of(new ItemStack(Items.IRON_PICKAXE), new ItemStack(Items.TORCH, 16), new ItemStack(Items.COMPASS));
+			case PAINTER -> List.of(new ItemStack(Easel.ITEM), new ItemStack(Easel.CANVAS, 4), new ItemStack(Items.DYE.pick(net.minecraft.world.item.DyeColor.RED), 4),
+				new ItemStack(Items.DYE.pick(net.minecraft.world.item.DyeColor.BLUE), 4), new ItemStack(Items.DYE.pick(net.minecraft.world.item.DyeColor.YELLOW), 4));
 		};
 	}
 
@@ -1685,7 +1737,8 @@ public final class Careers {
 		for (Job j : Job.values()) {
 			Post p = c.post(j.key);
 			if ((p == null || p.faction() != f.id()) && (j != Job.WATCH || f.type().isRealm() || f.type() == FactionType.VILLAGE)
-				&& (!j.yardOnly() || LandingYard.has(level.getServer(), f))) {
+				&& (!j.yardOnly() || LandingYard.has(level.getServer(), f))
+				&& (!j.studioOnly() || CivicHalls.hasBuilding(level.getServer(), f.id(), Painters.STUDIO))) {
 				out.add(j);
 			}
 		}
@@ -2046,6 +2099,11 @@ public final class Careers {
 		if (what.startsWith("carry:")) {
 			Faction to = server == null ? null : Factions.get(server, parse(what.substring(6)));
 			return Component.translatable("order.jaymoskingdoms.carry", to == null ? Component.translatable("order.jaymoskingdoms.carry.far") : Component.literal(to.name()));
+		}
+		if (what.startsWith("art:")) {
+			String[] parts = what.split(":");
+			return Component.translatable("order.jaymoskingdoms.art", Artworks.gradeName(Artworks.Grade.of(parts.length > 1 ? parse(parts[1]) : 0)),
+				artDue(what));
 		}
 		return Component.translatable("order.jaymoskingdoms." + what, o.count());
 	}

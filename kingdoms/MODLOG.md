@@ -24050,3 +24050,37 @@ chunks round its middle, down from 12).
 - **The 3D hair editor is laid out like MCA's hair page** (Andy's pick: "Match MCA's hair page"): MCA's frame, your figure on the left (drag it to turn it round and see the back), and MCA's `<` choice `>` rows on the right for type, length, ties, how and where they're tied, bangs or a comb's style, then the natural hair colours. The rows scroll inside the frame (wheel, with a bar beside them) when they don't fit, so the colours never hang off the menu (`HairEditorScreen`, replacing the mod's own editor screens). A man's Beard button sits under his figure in the creator.
 - Villagers all keep 3D hair, and the painted cap under 3D hair stays.
 - Built; not played.
+
+## 0.18.99 (2026-12-10): painters and stealable works of art (#3074)
+
+- **Works of art**: 44 paintings from Too Many Paintings (axperty, MIT, notice in `licenses/too-many-paintings-MIT.txt`) under our own ids (`jaymoskingdoms:art_*`) and in-world titles: 22 old masters, the 4 of unknown origin, 18 mob portraits. Not in the placeable tag, so a plain painting never turns into one. Every work is one of a kind (`Artworks.Work` component: painter, grade, day, realm): sketch 60%, fine 30%, masterwork 10%; mob portraits are always sketches. Studio price: masterwork 150 coins, fine 50, sketch 15, more for a painter who has sold a lot (+2% a sale, up to double) and half again once they die.
+- **Painters**: the wealthiest third of the realms build a Painter's Studio (tall walls, north windows, an Easel block drawn from vanilla textures); a studio brings a town Painter (MCA villager) who works at the easel by day and finishes a new work every 2 days, up to 6 on the walls for sale. Use a work on the studio wall to hear its price, use it again within 5 s to buy; the coins go to the realm's storehouse.
+- **Rich walls**: the first time a player comes near, a kingdom's castle hangs 3-6 old works round its seat, a lord's hall 2-3 (fine or masterwork), each house of a wealthy kingdom 0-1 (`HungWorks`).
+- **Selling**: hold a work and pick "Offer a Painting" on a king's, lord's, steward's or relic dealer's Interact page: they pay 1.5x the studio price and hang it in their hall; one purchase per court every 3 days. They refuse any work with a thief's mark; one stolen from their own realm, or a stolen masterwork from anywhere, they keep and cry thief.
+- **Stealing**: a realm's painting can't be punched off its wall; sneak and hold use to lift it down, 1 s per block it covers, and the bar keeps its progress if you let go. Lifting it is the new Painting crime: plain or sketch light, fine medium, masterwork heavy (outlaw). The work carries the stolen mark; a stolen masterwork is cried in every realm and known to every merchant and noble until a fence cleans it. Shooting one off the wall is the same theft at once. Hanging a stolen work up yourself keeps its mark.
+- **The fence**: "Sell the Painting" buys a marked work in hand for 60% of a noble's price; Clean the Goods cleans a work for 30% of a noble's price.
+- **Commissions**: a painter's Interact page offers Commission a Sketch / Fine Work / Masterwork at 1.5x that grade's studio price, paid up front; Collect the Commission 3 days later.
+- **Players paint**: craft a Blank Canvas (8 sticks round a white wool, makes 2) and an Easel (5 sticks, a plank). Sneak-use the easel to pick the size (1x1, 1x2, 2x1, 2x2), then hold use with a canvas: 5 s a block, a dye a block, the bar keeps its progress. The picture is random among that size and signed with your name; the grade goes by your Painter rank.
+- **Painter job** (Careers): only where a studio stands. Orders are a noble wanting a work of a grade (or better) within 3 days, done by selling them one; the kit is an easel, 4 canvases and 12 dyes. Journeyman: fine works now and then; Master: masterworks now and then.
+- **The swap**: lift a painting unseen and hang one of yours in the gap within 10 s, and it hangs there as the realm's; the theft is noticed after 3 days, as an unseen theft found out.
+- **The painter knows**: a painter who sees a work of theirs that was ever stolen (cleaned or not), held or hung by a player within 8 blocks, cries thief.
+- **Fence jobs**: Ask for a Job at a fence: one open job per den, a work off the walls of another realm's castle or lord's hall, paid twice a noble's price; the next comes 3 days after.
+- Built; not played.
+
+## 0.19.0 (2026-12-10): riverside watermill - one main mill per town, gunpowder before paths (#3078)
+
+- **Watermill**: a town with running water within 48 blocks of its middle stakes a watermill as its main mill, and its builders put it up like the windmill (finished whole while nobody is within 48 blocks). It stands on the bank, its door toward town: a timber mill house with the grindstone inside, a plank landing, and Kitchen's waterwheel out in the current between two posts under a beam, its shaft through the back wall into the stone. Once built, the wheel is set to the river as it is: a block lower (shaft and stone with it) where the water runs a block under the bank, the bed under the wheel dug out, the posts run down to the bed (`Watermills`).
+- Sites: a new `Planner.setSiteTest` hook; the wheel's row must lie over water level with the bank or a block under it, with running water where Kitchen's wheel feels the current.
+- **One main mill per town** (`TownNeeds`): watermill by running water, else windmill on windy land, else horse mill. A town with any of the three standing or under way builds no other. A river town with no bank to build on goes on to the next kind. Windy towns no longer build a horse mill as well.
+- **Miller** (`Millers`): lets the wheel turn at dawn and puts the brake on at dusk, and holds it in a flood (water up at the hub) or while the river is frozen round it, with new lines for each. With more than one mill, grinds at a turning watermill first, then a turning windmill, then the horse mill.
+- **Spare grinding goes toward gunpowder**: after wheat, bones are ground first (bone meal for the powder makers), before sugar cane, cocoa and flowers.
+- Built only; not played. Not checked: a watermill going up on a real river bank (with Dynamic Waters or Flowing Fluids currents), the wheel turning in place.
+
+## 0.19.1 (2026-12-10): Ship sounds: creaks, sails and storms (#3077)
+
+- **Helm ships sound like ships** (Andy, when Shippy Ships left: "we should reuse the sounds"). Shippy's licence forbids copying its files, so the same three jobs are done with fresh CC0 Freesound recordings (credited in `sounds/ship/CREDITS.txt`), on top of the game sounds a hull already made under way:
+  - **Creaking timbers** (`ship.creak`, 10 recordings): often under way and louder the faster she goes; now and then while she lies still afloat; deeper on a bigger ship; more and louder in a storm.
+  - **Sails** (`ship.sail`, 4): canvas flaps and snaps while her sails are set, harder and more often in a strong wind or when she points too close to the wind to fill them. Letting the sails fall or furling them rustles (`ship.sail_set`).
+  - **Storms** (`ship.storm`, 5): under a thunderstorm her hull groans and the swell heaves against her.
+- Class: `sailing/ShipSounds`, called from `Ship.tick`. Subtitles in `lang/parts/ship.json`.
+- Built; not played or listened to in game.

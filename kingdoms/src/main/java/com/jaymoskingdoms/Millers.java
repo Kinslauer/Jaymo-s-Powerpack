@@ -55,6 +55,12 @@ import org.jspecify.annotations.Nullable;
  * worn one patched with hemp cloth or wool from the stores, a torn or missing one replaced with a new sail sewn from four of
  * them and two sticks. A town with no miller leaves its sails as they were.</li>
  * <li><b>No wind</b> (w4): with the windmill's sails still, the day's grain goes to the horse mill instead.</li>
+ * <li><b>The waterwheel</b> (Andy's watermill picks, w5): at a watermill ({@link Watermills}) the miller lets the wheel turn at
+ * dawn and puts the brake on at dusk (Kitchen's {@code RotorEntity.furl}, the same switch as the sails), and holds it in a
+ * flood or while the river is frozen round it. (w4) A town with more than one mill grinds at its watermill while its wheel
+ * turns, else at a windmill whose sails turn, else at its horse mill.</li>
+ * <li><b>Spare grinding</b> (w3: "they want to make gunpowder not paths"): after wheat, spare bones go to the stone first,
+ * for the bone meal the town's powder is made of ({@link PowderMakers}), before sugar cane, cocoa and flowers.</li>
  * <li><b>Your own grain</b> (w5): hand the miller wheat (use on them with it in hand) and come back later for the flour, less
  * the miller's toll of one in {@link #TOLL}. Ground flour taken out of a town's stone is a theft ({@link Mills}).</li>
  * </ul>
@@ -274,8 +280,11 @@ public final class Millers {
 		return null;
 	}
 
-	/** (b6) The grindstone's other grist, in the order it's taken (Kitchen's grinding table). */
-	static final List<Item> GRAINS = List.of(Items.WHEAT, Items.SUGAR_CANE, Items.BONE, Items.COCOA_BEANS);
+	/**
+	 * (b6) The grindstone's other grist, in the order it's taken (Kitchen's grinding table). (Andy's watermill picks, w3) Bones
+	 * come straight after wheat: their bone meal makes the town's gunpowder ({@link PowderMakers}).
+	 */
+	static final List<Item> GRAINS = List.of(Items.WHEAT, Items.BONE, Items.SUGAR_CANE, Items.COCOA_BEANS);
 	static final List<Item> FLOWERS = List.of(Items.POPPY, Items.DANDELION, Items.CORNFLOWER, Items.BLUE_ORCHID, Items.ALLIUM, Items.AZURE_BLUET,
 		Items.RED_TULIP, Items.ORANGE_TULIP, Items.WHITE_TULIP, Items.PINK_TULIP, Items.OXEYE_DAISY, Items.LILY_OF_THE_VALLEY);
 
@@ -284,21 +293,30 @@ public final class Millers {
 		return item == Items.WHEAT ? WHEAT_KEEP : item == Items.SUGAR_CANE ? 16 : item == Items.BONE || item == Items.COCOA_BEANS ? 8 : 4;
 	}
 
-	/** (w4) Where today's grain goes: a windmill whose sails are turning, else a horse mill, else any. */
+	/**
+	 * (w4) Where today's grain goes: a watermill whose wheel is turning, else a windmill whose sails are turning, else a horse
+	 * mill, else any (a watermill first among those).
+	 */
 	private static Mills.@Nullable Site grindAt(ServerLevel level, List<Mills.Site> sites) {
-		Mills.Site horse = null, any = null;
+		Mills.Site wind = null, horse = null, water = null, any = null;
 		for (Mills.Site site : sites) {
-			any = any == null ? site : any;
-			if (site.wind()) {
+			if (site.powered()) {
 				Object rotor = rotor(level, site);
-				if (rotor != null && !furled(rotor) && speed(rotor) > 0.0F) {
-					return site;
+				boolean turning = rotor != null && !furled(rotor) && speed(rotor) > 0.0F;
+				if (site.water()) {
+					water = water == null ? site : water;
+					if (turning) {
+						return site;
+					}
+				} else if (turning && wind == null) {
+					wind = site;
 				}
 			} else if (horse == null) {
 				horse = site;
 			}
+			any = any == null ? site : any;
 		}
-		return horse != null ? horse : any;
+		return wind != null ? wind : horse != null ? horse : water != null ? water : any;
 	}
 
 	private static void start(Job job, Phase phase, Mills.Site site, long now) {
@@ -430,7 +448,7 @@ public final class Millers {
 			idle(v, job);
 			return;
 		}
-		boolean storm = storm(level, site);
+		boolean storm = site.wind() && storm(level, site);
 		boolean furl = job.furl;
 		// (a storm's a hurry; and with no way there it's done all the same once they give up the walk, so it isn't tried all night)
 		if (!walk(level, v, job, foot(level, site), AT_MILL, storm ? HURRY : WALK, now)) {
@@ -441,20 +459,31 @@ public final class Millers {
 		}
 		invoke(FURL, rotor, furl);
 		v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-		say(level, v, job.furl ? storm ? "storm" : "furl" : "set");
-		if (job.furl) {
+		if (site.water()) {
+			say(level, v, !job.furl ? "wheel_go" : Watermills.flooded(level, site.hub()) ? "wheel_flood"
+				: Watermills.frozen(level, site.hub()) ? "wheel_ice" : "wheel_hold");
+		} else {
+			say(level, v, job.furl ? storm ? "storm" : "furl" : "set");
+		}
+		if (job.furl && site.wind()) {
 			// (with the sails in, the miller looks them over and mends them)
 			tend(level, f, v, site);
 		}
 		idle(v, job);
 	}
 
-	/** The sails as they should be just now: true furled, false set, null if it isn't a windmill. */
+	/**
+	 * The sails as they should be just now: true furled, false set; a waterwheel's brake the same (w5: on at dusk, in a flood or
+	 * with the river frozen round it); null if it's a horse mill.
+	 */
 	private static @Nullable Boolean sailsWanted(ServerLevel level, Mills.Site site, long t) {
-		if (!site.wind() || !level.isLoaded(site.hub())) {
+		if (!site.powered() || !level.isLoaded(site.hub())) {
 			return null;
 		}
 		boolean day = t >= SAILS_UP || t < SAILS_DOWN;
+		if (site.water()) {
+			return !day || Watermills.flooded(level, site.hub()) || Watermills.frozen(level, site.hub());
+		}
 		return !day || storm(level, site);
 	}
 
@@ -472,7 +501,7 @@ public final class Millers {
 	 */
 	private static void tend(ServerLevel level, Faction f, Villager v, Mills.Site site) {
 		Object rotor = rotor(level, site);
-		if (rotor == null || !Storage.loaded(level, f)) {
+		if (rotor == null || !site.wind() || !Storage.loaded(level, f)) {
 			return;
 		}
 		if (Boolean.TRUE.equals(invoke(WANTS_SAIL, rotor))) {
@@ -680,18 +709,18 @@ public final class Millers {
 		SPEED = speed;
 	}
 
-	/** The windmill's workings at {@code site}'s hub, or null (a horse mill, not loaded, or no Kitchen). */
+	/** The windmill's (or waterwheel's) workings at {@code site}'s hub, or null (a horse mill, not loaded, or no Kitchen). */
 	private static @Nullable Object rotor(ServerLevel level, Mills.Site site) {
-		if (!site.wind() || FURLED == null || !level.isLoaded(site.hub())) {
+		if (!site.powered() || FURLED == null || !level.isLoaded(site.hub())) {
 			return null;
 		}
 		BlockEntity be = level.getBlockEntity(site.hub());
 		return be != null && be.getClass().getName().equals(ROTOR) ? be : null;
 	}
 
-	/** Whether the stone at {@code site} is being turned just now: its windmill's sails going round, or a horse on its bar. */
+	/** Whether the stone at {@code site} is being turned just now: its wheel or sails going round, or a horse on its bar. */
 	private static boolean working(ServerLevel level, Mills.Site site) {
-		if (site.wind()) {
+		if (site.powered()) {
 			Object rotor = rotor(level, site);
 			return rotor != null && !furled(rotor) && speed(rotor) > 0.0F;
 		}

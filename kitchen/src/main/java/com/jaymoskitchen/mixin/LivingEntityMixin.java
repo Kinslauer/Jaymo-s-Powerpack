@@ -168,7 +168,7 @@ abstract class LivingEntityMixin implements CorpseCapture {
 				// (0.5.18) a spider crushed flat leaves only legs, no body
 				SpiderCrush.crush(self, loot);
 			} else {
-				Corpses.spawnCorpse(self, loot);
+				Corpses.spawnCorpse(self, loot, lastHurt);
 			}
 			self.remove(Entity.RemovalReason.KILLED);
 			ci.cancel();

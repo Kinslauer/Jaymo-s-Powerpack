@@ -3,7 +3,7 @@ package com.jaymoskitchen.corpse;
 /**
  * How a body has weathered, packed into one synced number ({@link CorpseEntity#wear}) so clients can paint it: charred
  * by fire, blotched dark and then bare to the bone by rot, greyed by age, sunk into the ground, frozen into an ice
- * statue, squashed flat, or fading away. Painted levels run 0 (none) to {@link #LEVELS}.
+ * statue, squashed flat, fading away, or its rods fallen free. Painted levels run 0 (none) to {@link #LEVELS}.
  */
 public final class Wear {
 	/** The most any painted stage goes to (0 is none). */
@@ -11,6 +11,8 @@ public final class Wear {
 	/** Where each field sits in the number: three bits each, except the sink (seven, a percentage) and the flags (one). */
 	public static final int CHAR = 0, DARK = 3, BARE = 6, GREY = 9, FROZEN_BIT = 12, FADING_BIT = 13, FADE = 14, CRUSHED_BIT = 17,
 		STRUNG_BIT = 18, SINK = 19;
+	/** A blaze's or a breeze's rods fell free as it died ({@link RodFall}): it's drawn without them. After the sink's seven bits. */
+	public static final int RODS_GONE_BIT = 26;
 	/** The painted stages' bits together (char, dark, bare, grey, frozen): what changes a body's skin. */
 	public static final int PAINT_MASK = (1 << 13) - 1;
 	/** Steps a fading body goes through before it is gone (a part at a time), and a full sink (percent). */
@@ -63,8 +65,9 @@ public final class Wear {
 	 * legs first, then its arms, then its head.
 	 */
 	public static int hidden(int wear) {
+		int rods = flag(wear, RODS_GONE_BIT) ? CorpseEntity.PART_RODS : 0;
 		if (!fading(wear)) {
-			return 0;
+			return rods;
 		}
 		int step = get(wear, FADE);
 		int parts = 0;
@@ -72,6 +75,6 @@ public final class Wear {
 		for (int i = 0; i < order.length && i < step; i++) {
 			parts |= order[i];
 		}
-		return parts;
+		return parts | rods;
 	}
 }

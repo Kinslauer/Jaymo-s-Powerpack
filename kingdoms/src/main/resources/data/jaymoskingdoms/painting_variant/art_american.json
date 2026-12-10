@@ -1,0 +1,9 @@
+{
+  "asset_id": "jaymoskingdoms:art_american",
+  "width": 1,
+  "height": 2,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.jaymoskingdoms.art_american.title"
+  }
+}

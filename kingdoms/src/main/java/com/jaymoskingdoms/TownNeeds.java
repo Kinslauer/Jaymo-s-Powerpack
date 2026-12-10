@@ -29,6 +29,13 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
  * ({@link Mills#HORSE_MILL}), and the working windmill goes with open, windy land ({@link Mills#windy}: plains, savanna,
  * meadows, coasts, hills) rather than with the plains palette, so a forest, jungle, swamp or taiga town builds only the horse
  * mill. Both go up the same way. The butcher and the healer are still the plains towns' needs.
+ * <p>
+ * Then (Andy's watermill picks, w1 and w4: "each village should choose to build one of the three methods primarily. if more
+ * than one exist use suggested priority"): a town builds one main mill, the first of these it can: a watermill where water
+ * runs within {@link Watermills#RIVER_REACH} of its middle ({@link Watermills#river}, with Kitchen), else the windmill on
+ * windy land, else the horse mill (with Kitchen). A town with any of the three standing, or one being built, builds no
+ * other; a river town with no bank to put its watermill on goes on to the next. Its miller works whichever it has in that
+ * order ({@link Millers}).
  */
 final class TownNeeds {
 	/** How often (ticks) each loaded settlement is looked at. */
@@ -49,16 +56,21 @@ final class TownNeeds {
 
 	/** What a plains settlement must have: the catalogue entry its builders put up, and the words its own pieces go by. */
 	private enum Need {
-		WINDMILL(MILL, "windmill"),
-		HORSE_MILL(Mills.HORSE_MILL, Mills.HORSE_MILL),
-		BUTCHER("butcher", "butcher"),
-		HEALER("infirmary", "infirmary");
+		// (the mills first, in the order a town chooses among them)
+		WATERMILL(Watermills.ENTRY, Watermills.ENTRY, true),
+		WINDMILL(MILL, "windmill", true),
+		HORSE_MILL(Mills.HORSE_MILL, Mills.HORSE_MILL, true),
+		BUTCHER("butcher", "butcher", false),
+		HEALER("infirmary", "infirmary", false);
 
 		final String entry, word;
+		/** One of the three mills, of which a town builds one. */
+		final boolean mill;
 
-		Need(String entry, String word) {
+		Need(String entry, String word, boolean mill) {
 			this.entry = entry;
 			this.word = word;
+			this.mill = mill;
 		}
 	}
 
@@ -100,9 +112,16 @@ final class TownNeeds {
 		}
 	}
 
-	/** What {@code f} must have: a windmill on windy land, a horse mill (with Kitchen: without it nothing grinds), and a plains town's butcher and healer. */
+	/**
+	 * What {@code f} must have: one main mill, from those that suit it (w4: a watermill by running water, a windmill on windy
+	 * land, a horse mill; the two with a wheel or a stone of Kitchen's only with Kitchen, without which nothing grinds), and a
+	 * plains town's butcher and healer.
+	 */
 	private static List<Need> needs(ServerLevel level, Faction f) {
 		List<Need> out = new java.util.ArrayList<>();
+		if (SteamGoods.kitchen() && Watermills.river(level, f.seat())) {
+			out.add(Need.WATERMILL);
+		}
 		if (Mills.windy(level, f.seat())) {
 			out.add(Need.WINDMILL);
 		}
@@ -123,9 +142,16 @@ final class TownNeeds {
 			return;
 		}
 		Works.Site works = Works.of(level.getServer(), f.id());
+		// (w4) one main mill: any of the three standing or under way is the town's
+		boolean milled = false;
+		for (Need need : Need.values()) {
+			if (need.mill && (has(works, found, need) || works.projects().stream().anyMatch(p -> p.entry().equals(need.entry)))) {
+				milled = true;
+			}
+		}
 		boolean lacking = false;
 		for (Need need : Need.values()) {
-			if (!needs.contains(need) || has(works, found, need)) {
+			if (!needs.contains(need) || has(works, found, need) || need.mill && milled && !underWay(works, need)) {
 				continue;
 			}
 			lacking = true;
@@ -162,6 +188,11 @@ final class TownNeeds {
 		}
 	}
 
+	/** {@code f}'s builders are at work on {@code need}. */
+	private static boolean underWay(Works.Site works, Need need) {
+		return works.projects().stream().anyMatch(p -> p.entry().equals(need.entry));
+	}
+
 	/** {@code f} has {@code need}: one its builders finished (and still standing), or one of its village's own pieces. */
 	private static boolean has(Works.Site works, Seats.Found found, Need need) {
 		for (Works.Built b : works.built()) {
@@ -174,7 +205,8 @@ final class TownNeeds {
 		}
 		for (StructurePiece piece : found.start().getPieces()) {
 			String name = Seats.name(piece);
-			if (need == Need.WINDMILL ? WINDMILL_PIECES.stream().anyMatch(name::contains) : name.contains(need.word)) {
+			// (a village's own mill counts only as a windmill Kitchen turns: a watermill or horse mill piece grinds nothing)
+			if (need == Need.WINDMILL ? WINDMILL_PIECES.stream().anyMatch(name::contains) : !need.mill && name.contains(need.word)) {
 				return true;
 			}
 		}

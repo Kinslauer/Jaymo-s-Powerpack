@@ -79,6 +79,10 @@ public final class RagdollPose {
 	private float looseTime, looseScale = 1.0F;
 	/** Each limb's way as the physics has it (see {@link #limbDirection}), and how far it's drawn on its side ({@link #lying}). */
 	private float[] dirs = new float[0];
+	/** Per limb: how far its knee or elbow is bent (radians, as the lower half's xRot), or null for straight limbs. */
+	private float[] bends;
+	/** The limbs' turns before {@link #bend}: pointing straight at the hand or foot, for a limb that can't bend. */
+	private float[] straight;
 	private float lying;
 	private boolean looseGrounded;
 
@@ -251,6 +255,55 @@ public final class RagdollPose {
 	}
 
 	/**
+	 * Andy's pick from Ragdoll Deaths (2026-12-10): a person's knees and elbows bent as the physics has them ({@code
+	 * radians}: right arm, left arm, right leg, left leg, as RagdollBody#bends; null for straight). Each limb's upper half
+	 * points from its joint to the knee (or elbow) instead of straight at its hand or foot, and its lower half is drawn
+	 * bent that far (see {@link LimbSplitter}).
+	 */
+	public RagdollPose bend(float[] radians) {
+		if (radians == null || radians.length < 4 || limbs != HUMANOID) {
+			return this;
+		}
+		bends = new float[limbs.length];
+		straight = angles.clone();
+		float[] out = new float[3];
+		for (int i = 0; i < 4; i++) {
+			int l = i + 1;
+			float bend = radians[i];
+			if (bend == 0.0F) {
+				continue;
+			}
+			bends[l] = bend;
+			float ux = dirs[l * 3], uy = dirs[l * 3 + 1], uz = dirs[l * 3 + 2];
+			if (ux == 0.0F && uy == 0.0F && uz == 0.0F) {
+				continue;
+			}
+			// the hinge: the body's side to side (x), square to the limb; the bend juts out square to both, a knee forward
+			// (+z, standing), an elbow back
+			float hd = ux;
+			float hx = 1.0F - hd * ux, hy = -hd * uy, hz = -hd * uz;
+			float hl = (float) Math.sqrt(hx * hx + hy * hy + hz * hz);
+			if (hl < 1.0E-4F) {
+				continue;
+			}
+			hx /= hl;
+			hy /= hl;
+			hz /= hl;
+			float way = l >= 3 ? 1.0F : -1.0F;
+			float kx = (uy * hz - uz * hy) * way, ky = (uz * hx - ux * hz) * way, kz = (ux * hy - uy * hx) * way;
+			// two equal halves: the upper turns half the bend toward the knee
+			float half = Math.abs(bend) * 0.5F, c = (float) Math.cos(half), sn = (float) Math.sin(half);
+			float dx = ux * c + kx * sn, dy = uy * c + ky * sn, dz = uz * c + kz * sn;
+			Limb limb = limbs[l];
+			eulerTo(limb.restX, limb.restY, limb.restZ, dx, -dy, -dz, out);
+			angles[l * 3] = out[0];
+			angles[l * 3 + 1] = out[1];
+			angles[l * 3 + 2] = out[2];
+		}
+		return this;
+	}
+
+	/**
 	 * (0.5.40) Hangs every part of the body the ragdoll doesn't drive (wings, tails, necks, a modded mob's legs) loose,
 	 * swinging with {@code motion} ({@link LooseParts#motion}); {@code time} in ticks, {@code grounded} lying on the
 	 * ground, {@code scale} the body's drawn size. Not on humanoids whose limbs it all drives.
@@ -391,6 +444,8 @@ public final class RagdollPose {
 		if (pose != null) {
 			pose.pose(model.root());
 		} else {
+			// (a model whose limbs were split for a bending body is drawn whole again for anything else)
+			LimbSplitter.rest(model.root());
 			LooseParts.apply(model, renderState);
 		}
 	}
@@ -436,9 +491,11 @@ public final class RagdollPose {
 				return;
 			}
 			GeoStraighten.spine(bones, found, pose.shape == RagdollRig.Shape.HUMANOID);
+			// (a GeckoLib bone isn't cut at the knee: its limbs point straight at the hand or foot)
+			float[] turns = pose.straight != null ? pose.straight : pose.angles;
 			for (int l = 0; l < pose.limbs.length && l < found.length; l++) {
 				if (found[l] != null) {
-					GeoStraighten.set(found[l], -pose.angles[l * 3], -pose.angles[l * 3 + 1], pose.angles[l * 3 + 2]);
+					GeoStraighten.set(found[l], -turns[l * 3], -turns[l * 3 + 1], turns[l * 3 + 2]);
 				}
 			}
 		});
@@ -477,6 +534,7 @@ public final class RagdollPose {
 			part.yRot = angles[l * 3 + 1];
 			part.zRot = angles[l * 3 + 2];
 		}
+		bendLimbs(root);
 		if (curl > 0.0F) {
 			curl(root);
 		}
@@ -500,6 +558,29 @@ public final class RagdollPose {
 		for (String[] overlay : OVERLAYS) {
 			if (root.hasChild(overlay[0]) && root.hasChild(overlay[1])) {
 				root.getChild(overlay[0]).loadPose(root.getChild(overlay[1]).storePose());
+			}
+		}
+	}
+
+	/** Each bent arm and leg drawn in two halves (see {@link #bend}); the rest of the model's limbs whole. */
+	private void bendLimbs(ModelPart root) {
+		LimbSplitter.rest(root);
+		if (bends == null) {
+			return;
+		}
+		for (int l = 1; l < limbs.length && l < bends.length; l++) {
+			if (bends[l] == 0.0F) {
+				continue;
+			}
+			ModelPart part = find(root, limbs[l].part);
+			LimbSplitter.Split split = part == null ? null : LimbSplitter.split(root, part, l >= 3);
+			if (split != null) {
+				LimbSplitter.show(split, bends[l]);
+			} else if (part != null) {
+				// a limb this model can't cut (too short, or built some other way) points straight at its hand or foot
+				part.xRot = straight[l * 3];
+				part.yRot = straight[l * 3 + 1];
+				part.zRot = straight[l * 3 + 2];
 			}
 		}
 	}

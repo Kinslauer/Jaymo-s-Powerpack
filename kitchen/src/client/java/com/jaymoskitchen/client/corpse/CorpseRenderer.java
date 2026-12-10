@@ -105,13 +105,15 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		}
 	}
 
-	/** How the body has weathered ({@link Wear}), as Dressed paints it; with streamer safe on, no rotten patches or bare bone. */
+	/** How the body has weathered ({@link Wear}) and where lava scorched it, as Dressed paints it; with streamer safe on, no rotten patches or bare bone. */
 	private static int paint(CorpseEntity corpse) {
 		int wear = corpse.wear() & Wear.PAINT_MASK;
 		if (StreamerSafe.on()) {
 			wear = Wear.with(Wear.with(wear, Wear.DARK, 0), Wear.BARE, 0);
 		}
-		return wear << Dressed.WEAR_SHIFT;
+		// and the parts lava scorched (in its dressed number), on a player's body too
+		int scorched = corpse.dressed() & com.jaymoskitchen.corpse.Scorch.MASK << com.jaymoskitchen.corpse.Scorch.SHIFT;
+		return wear << Dressed.WEAR_SHIFT | scorched;
 	}
 
 	/** (0.5.23) How far a pinned body slumps forward off its wall (degrees). */
@@ -466,7 +468,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		// (0.5.16) a dead animal settles onto its side, not propped belly down on its legs
 		RagdollPose pose = RagdollPose.of(track.rig, track.points(partialTicks), state.x, state.y, state.z,
 			track.side(partialTicks), track.sideUp(), false, com.jaymoskitchen.corpse.Corpses.isBird(corpse.sourceType()),
-			track.spin(partialTicks));
+			track.spin(partialTicks)).bend(track.bends(partialTicks));
 		state.pose = pose;
 		Entity look = corpse.isPlayerCorpse() && !CorpseDressing.plain(corpse) ? McaLooks.of(corpse.owner()) : null;
 		if (corpse.isPlayerCorpse() && look == null) {

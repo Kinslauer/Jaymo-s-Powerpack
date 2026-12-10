@@ -92,7 +92,7 @@ final class MillHands {
 				continue;
 			}
 			for (Mills.Site site : Mills.of(level, f)) {
-				if (site.wind()) {
+				if (site.powered()) {
 					continue;
 				}
 				seen.add(site.stone());

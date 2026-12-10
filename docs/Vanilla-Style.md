@@ -65,7 +65,7 @@ counts what's left. A deliberate exception goes in `tools/pr_checks_allow.txt` w
 | Pantry for Blockheads | 87 | Thick dark-brown outlines on every food. Art is all rights reserved, so no edits of its pixels (`vanillaize.py` is for our own and MIT art). Fresh paintings were tried and dropped: **keeps its own art** (Andy's call) |
 | Naturalist | 186 | Close to vanilla: leave |
 | Balkon's WeaponMod | 91 | Already close; iron katana redrawn (battleaxe, warhammer, musket, flail drafts in `paint_batch.py`) |
-| MCA, Shippy Ships, Nature's Compass, Cooking for Blockheads, Old Cannons, Tool Belt | ~150 | Close: leave |
+| MCA, Nature's Compass, Cooking for Blockheads, Old Cannons, Tool Belt | ~150 | Close: leave |
 | TaCZ | 21 | Art licence is no-derivatives: leave |
 
 ## In the pack
@@ -115,7 +115,6 @@ Other mods: `python -I tools/vanilla_style/other_mods.py <extracted jars> <vanil
 | Cube Animals | 162 entity skins and 58 items, cleaned from its own pixels | CC0 |
 | Vanilla Constructs | 18 diamond buckets, tools and items, cleaned | MIT |
 | Eternal Nether | 8 withered blocks and the netherite bell, cleaned | MIT |
-| Shippy Ships | 19 sail pattern icons, fresh paintings (no pixel copied) | custom limited licence |
 | Cooking for Blockheads | 16 dye colours of oven front, plain and lit (32 blocks), fresh paintings | All Rights Reserved |
 | Stellarity | 7 icons (decayed clover, ender koi, three harvester swords, end city map, Deviant's Light disc), fresh paintings | own limited licence |
 | Knight Armor and Weapons | 4 armour icons: vanilla's iron armour in steel, visor, strap and cloth added | All Rights Reserved |

@@ -1,0 +1,9 @@
+{
+  "asset_id": "jaymoskingdoms:art_scream",
+  "width": 2,
+  "height": 2,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.jaymoskingdoms.art_scream.title"
+  }
+}

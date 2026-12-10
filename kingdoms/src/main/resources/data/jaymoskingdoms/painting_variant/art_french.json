@@ -1,0 +1,9 @@
+{
+  "asset_id": "jaymoskingdoms:art_french",
+  "width": 2,
+  "height": 1,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.jaymoskingdoms.art_french.title"
+  }
+}

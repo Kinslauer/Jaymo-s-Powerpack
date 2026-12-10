@@ -40,7 +40,8 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>(Andy's village mill picks, w3) A windmill's sails can be furled: rolled up on their spars, so it stands still, they
  * neither wear nor tear, and only the bare spars show. A village miller (Jaymo's Kingdoms) sets them at dawn and furls them
- * at dusk and in a storm ({@link #furl}); a player's windmill is never furled unless something calls it.
+ * at dusk and in a storm ({@link #furl}); a player's windmill is never furled unless something calls it. (Andy's watermill
+ * picks) A waterwheel's brake is the same switch: a village watermill's miller lets the wheel turn at dawn and holds it at dusk.
  */
 public class RotorEntity extends BlockEntity {
 	/** Ticks between checks; the machine is kept working a little longer than this so it doesn't stutter. */
@@ -102,7 +103,10 @@ public class RotorEntity extends BlockEntity {
 	/** The four sails (a windmill from before sails had kinds keeps these: hemp, as good as new). */
 	private final Sail[] fitted = {Sail.fresh(SailKind.CLOTH), Sail.fresh(SailKind.CLOTH), Sail.fresh(SailKind.CLOTH), Sail.fresh(SailKind.CLOTH)};
 
-	/** The sails are rolled up on their spars: it stands still, and they neither wear nor tear (w3). */
+	/**
+	 * The sails are rolled up on their spars: it stands still, and they neither wear nor tear (w3). On a waterwheel it's the
+	 * brake: the wheel held still in the current (a village watermill's miller lets it turn at dawn and holds it at dusk).
+	 */
 	private boolean furled;
 
 	/** Client side: the angle shown, now and last tick. */
@@ -136,14 +140,15 @@ public class RotorEntity extends BlockEntity {
 		return furled ? -1 : fitted[sail].look();
 	}
 
-	/** Whether its sails are furled (w3). */
+	/** Whether its sails are furled (w3), or its waterwheel held by the brake. */
 	public boolean furled() {
 		return furled;
 	}
 
 	/**
-	 * Furls the sails ({@code true}) or sets them ({@code false}), with the flap of canvas; false if they already were. Called
-	 * by Jaymo's Kingdoms' millers (through reflection).
+	 * Furls the sails ({@code true}) or sets them ({@code false}), with the flap of canvas; on a waterwheel, puts the brake on
+	 * or lets it off, with a knock of wood and the chain. False if they already were. Called by Jaymo's Kingdoms' millers
+	 * (through reflection).
 	 */
 	public boolean furl(boolean furl) {
 		if (furled == furl) {
@@ -151,8 +156,12 @@ public class RotorEntity extends BlockEntity {
 		}
 		furled = furl;
 		if (level instanceof ServerLevel server) {
-			server.playSound(null, worldPosition, BlockSfx.place(SoundEvents.WOOL), SoundSource.BLOCKS, 1.0F, furl ? 0.7F : 0.9F);
-			server.playSound(null, worldPosition, BlockSfx.place(SoundEvents.CHAIN), SoundSource.BLOCKS, 0.5F, 0.6F);
+			if (rotor() == Rotor.WATERWHEEL) {
+				server.playSound(null, worldPosition, furl ? SoundEvents.WOODEN_TRAPDOOR_CLOSE : SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.6F);
+			} else {
+				server.playSound(null, worldPosition, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, furl ? 0.7F : 0.9F);
+			}
+			server.playSound(null, worldPosition, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.5F, 0.6F);
 			if (furl) {
 				// it stops at once: the next check would leave its machine working a moment longer
 				check(server);
@@ -307,7 +316,7 @@ public class RotorEntity extends BlockEntity {
 
 	private void check(ServerLevel level) {
 		boolean windmill = rotor() == Rotor.WINDMILL;
-		float now = windmill && furled ? 0.0F : rotor().speed(level, worldPosition, facing());
+		float now = furled ? 0.0F : rotor().speed(level, worldPosition, facing());
 		if (windmill && !furled) {
 			float wind = now;
 			now *= pull();

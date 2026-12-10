@@ -45,6 +45,9 @@ public final class Dressed {
 	public static final int WEAR_SHIFT = 12;
 	/** Rot's darkest, bare bone, charcoal and ice, the colours a weathered body is painted toward. */
 	private static final int ROT = 0x4A4228, BONE = 0xE6DFCB, CHARCOAL = 0x1A1512, ICE = 0xD2EEFF;
+	/** Lava's scorch: how far toward charcoal (its darker ring round each face, nearly all the way), and one ember-dark fleck in this many pixels. */
+	private static final float SCORCH_SHARE = 0.82F, SCORCH_RING = 0.95F;
+	private static final int EMBER = 0x3A1608, SCORCH_EMBER_ONE_IN = 9;
 	/** How far toward charcoal each char level goes, and the greyest a body gets (share of its colour lost, at the last level). */
 	private static final float[] CHAR_SHARE = {0.25F, 0.5F, 0.75F, 0.9F};
 	private static final float GREY_MOST = 0.8F, ROT_SHARE = 0.6F, ICE_SHARE = 0.7F;
@@ -132,6 +135,10 @@ public final class Dressed {
 		}
 		if ((dressed >> WEAR_SHIFT & Wear.PAINT_MASK) != 0) {
 			weather(painted, dressed >> WEAR_SHIFT & Wear.PAINT_MASK);
+		}
+		int scorched = dressed >> com.jaymoskitchen.corpse.Scorch.SHIFT & com.jaymoskitchen.corpse.Scorch.MASK;
+		if (model != null && scorched != 0) {
+			scorch(painted, model.root(), scorched);
 		}
 		Identifier id = JaymosKitchen.id("dressed/" + texture.getNamespace() + "/" + texture.getPath().replace(".png", "") + "_" + made++);
 		com.jaymoskitchen.client.KitchenTextures.register(id, painted);
@@ -320,6 +327,75 @@ public final class Dressed {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Where lava touched it ({@link com.jaymoskitchen.corpse.Scorch}): every face of the scorched parts' boxes (head, an arm,
+	 * a leg, the trunk; a part's own overlay, a sleeve or a hat, with it) turned to charcoal, ragged with ember-dark flecks,
+	 * and a darker ring round the edge of each face where the burn stops. The rest of the body is left as it was.
+	 */
+	private static void scorch(NativeImage image, ModelPart root, int scorched) {
+		List<float[]> faces = new ArrayList<>();
+		root.visit(new PoseStack(), (pose, path, index, cube) -> {
+			int part = scorchPart(path);
+			if (part != 0 && (scorched & part) != 0) {
+				for (ModelPart.Polygon polygon : cube.polygons) {
+					float u0 = Float.MAX_VALUE, v0 = Float.MAX_VALUE, u1 = -Float.MAX_VALUE, v1 = -Float.MAX_VALUE;
+					for (ModelPart.Vertex vertex : polygon.vertices()) {
+						u0 = Math.min(u0, vertex.u());
+						v0 = Math.min(v0, vertex.v());
+						u1 = Math.max(u1, vertex.u());
+						v1 = Math.max(v1, vertex.v());
+					}
+					faces.add(new float[] {u0, v0, u1, v1});
+				}
+			}
+		});
+		for (float[] face : faces) {
+			int x0 = Math.max(0, Math.round(face[0] * image.getWidth())), y0 = Math.max(0, Math.round(face[1] * image.getHeight()));
+			int x1 = Math.min(image.getWidth(), Math.round(face[2] * image.getWidth())), y1 = Math.min(image.getHeight(), Math.round(face[3] * image.getHeight()));
+			for (int y = y0; y < y1; y++) {
+				for (int x = x0; x < x1; x++) {
+					int argb = image.getPixel(x, y);
+					if (ARGB.alpha(argb) == 0) {
+						continue;
+					}
+					float lum = (ARGB.red(argb) * 299 + ARGB.green(argb) * 587 + ARGB.blue(argb) * 114) / 1000.0F;
+					float shade = 0.75F + 0.25F * lum / 255.0F;
+					boolean ring = x == x0 || x == x1 - 1 || y == y0 || y == y1 - 1;
+					float k = ring ? SCORCH_RING : Math.min(1.0F, SCORCH_SHARE + (hash(x, y, 21) % 7 - 3) * 0.03F);
+					int colour = !ring && hash(x, y, 22) % SCORCH_EMBER_ONE_IN == 0 ? EMBER : CHARCOAL;
+					float r = ARGB.red(argb), g = ARGB.green(argb), b = ARGB.blue(argb);
+					r += ((colour >> 16 & 0xFF) * shade - r) * k;
+					g += ((colour >> 8 & 0xFF) * shade - g) * k;
+					b += ((colour & 0xFF) * shade - b) * k;
+					image.setPixel(x, y, ARGB.color(ARGB.alpha(argb), Math.min(255, (int) r), Math.min(255, (int) g), Math.min(255, (int) b)));
+				}
+			}
+		}
+	}
+
+	/**
+	 * The scorch bit of the part a box at {@code path} belongs to: the deepest name along it that's a head, an arm, a leg
+	 * ({@link Severed}'s names) or a trunk; 0 if none is.
+	 */
+	private static int scorchPart(String path) {
+		String[] names = path.split("/");
+		for (int i = names.length - 1; i >= 0; i--) {
+			for (int bit = 0; bit < 5; bit++) {
+				for (String name : Severed.names(bit)) {
+					if (names[i].equals(name)) {
+						return 1 << bit;
+					}
+				}
+			}
+			for (String trunk : TRUNKS) {
+				if (names[i].equalsIgnoreCase(trunk)) {
+					return com.jaymoskitchen.corpse.Scorch.TRUNK;
+				}
+			}
+		}
+		return 0;
 	}
 
 	/** The texture rectangles (u0, v0, u1, v1, as shares of the texture) of every face of the trunk's biggest box. */

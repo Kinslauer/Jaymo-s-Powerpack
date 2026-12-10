@@ -25,10 +25,18 @@ public final class Severed {
 		{"head", "hat", "nose", "hi_head", "neck"}, {"right_arm", "right_sleeve", "arm_right", "armR0", "right_front_leg"},
 		{"left_arm", "left_sleeve", "arm_left", "armL0", "left_front_leg"}, {"right_leg", "right_pants", "leg_right", "legR0", "right_hind_leg"},
 		{"left_leg", "left_pants", "leg_left", "legL0", "left_hind_leg"}};
+	/** A blaze's twelve rods and a breeze's ring of them, fallen free as it died (CorpseEntity#PART_RODS). */
+	private static final String[] RODS = {"part0", "part1", "part2", "part3", "part4", "part5", "part6", "part7", "part8", "part9",
+		"part10", "part11", "rods"};
 	private static final Map<ModelPart, Function<String, ModelPart>> LOOKUPS = new WeakHashMap<>();
 	private static final List<ModelPart> HIDDEN = new ArrayList<>();
 
 	private Severed() {
+	}
+
+	/** The model part names of part bit {@code index} (0 head, 1 right arm, 2 left arm, 3 right leg, 4 left leg). */
+	static String[] names(int index) {
+		return NAMES[index];
 	}
 
 	public static @Nullable Integer of(int missing) {
@@ -54,13 +62,20 @@ public final class Severed {
 		ModelPart root = model.root();
 		for (int i = 0; i < NAMES.length; i++) {
 			if ((missing & 1 << i) != 0) {
-				for (String name : NAMES[i]) {
-					ModelPart part = find(root, name);
-					if (part != null && part.visible) {
-						part.visible = false;
-						HIDDEN.add(part);
-					}
-				}
+				hide(root, NAMES[i]);
+			}
+		}
+		if ((missing & com.jaymoskitchen.corpse.CorpseEntity.PART_RODS) != 0) {
+			hide(root, RODS);
+		}
+	}
+
+	private static void hide(ModelPart root, String[] names) {
+		for (String name : names) {
+			ModelPart part = find(root, name);
+			if (part != null && part.visible) {
+				part.visible = false;
+				HIDDEN.add(part);
 			}
 		}
 	}
