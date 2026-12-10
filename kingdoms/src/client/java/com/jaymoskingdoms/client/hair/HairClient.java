@@ -5,6 +5,7 @@ import com.jaymoskingdoms.HairSalon;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
 import org.jspecify.annotations.Nullable;
 
 /** Hair on the client ({@link HairGrowth}): cut textures, the tailor's chair, and what the H menu's Hair page shows. Needs MCA. */
@@ -15,20 +16,31 @@ public final class HairClient {
 	private HairClient() {
 	}
 
+	/** The tailor's chair on MCA's own hair: MCA's comb editor with the chair's work beside it. */
+	static void openClassicSalon(int fee, int dyeFee) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player != null) {
+			mc.gui.setScreen(new SalonScreen(mc.player.getUUID(), fee, dyeFee));
+		}
+	}
+
 	public static void register() {
 		if (!FabricLoader.getInstance().isModLoaded("mca")) {
 			return;
 		}
 		HairCutTextures.register();
+		if (HairGrowth.IHG) {
+			IhgHair.register();
+		}
 		ClientPlayNetworking.registerGlobalReceiver(HairSalon.Open.TYPE, (payload, context) -> {
 			if (context.client().player == null) {
 				return;
 			}
-			if (HairGrowth.IHG) {
-				// Immersive Hair Growth's editor in the chair (Andy: its full menu opens there and in the creator)
+			// the chair opens on the kind of hair you wear, with a button to the other (Andy's pick)
+			if (HairGrowth.IHG && !IhgHair.classic(context.client().player.getUUID())) {
 				IhgHair.openSalon(payload.fee(), payload.dyeFee());
 			} else {
-				context.client().gui.setScreen(new SalonScreen(context.client().player.getUUID(), payload.fee(), payload.dyeFee()));
+				openClassicSalon(payload.fee(), payload.dyeFee());
 			}
 		});
 		// someone you agreed to is combing your hair: MCA's comb screen on your own look
