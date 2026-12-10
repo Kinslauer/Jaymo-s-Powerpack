@@ -24144,3 +24144,7 @@ From Andy's clip ("buggy intro editor, and hanging color picker"):
 - **Colour picker hanging off the frame**: MCA sizes its colour pickers to the bottom of the screen, not of our frame, so on the Hair page the natural hair colour square hung out under the frame. A picker that would run past the frame is now as tall as the room left in it and as wide as the column (`McaEditorFitMixin`, `McaCreatorStyle.frameInsideBottom`). Same for the skin and eye pickers.
 - **3D hair editor preview**: the figure in the 3D hair editor still wore your old MCA flat hair under the 3D hair, so picking Bald still showed hair, long flat strands hung down the body at every length, and a grey 3D afro sat over dark hair. The figure now shows the base as Done will leave it: cut to the head, none on a bald or cropped pick, and in the colour being picked (`IhgHair.keptLayer`, `IhgHair.layerColor`, `HairGrowth.scalpOf`).
 - Built and compiled; not played.
+
+## 0.19.9 (2026-12-10): Less lag from guards and errands that can't reach where they're sent (#3093)
+
+A hall or gate guard whose post can't be reached, and anyone else sent again and again to a spot there's no way to, no longer searches for a path there every second. The first failure waits a second as before, and each failure there in a row waits twice as long, up to ten seconds. These searches were a large part of the server's time in a stall after a teleport.
