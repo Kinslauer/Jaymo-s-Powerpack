@@ -71,8 +71,10 @@ abstract class DownedKeysMixin {
 			return false;
 		}
 		LocalPlayer player = Minecraft.getInstance().player;
-		// (0.15.49) use stays live for Second Wind's eating to rise, with food in hand
-		return player != null && Downed.isDowned(player) && !("key.use".equals(this.name) && (SelfRevive.canEat(player) || com.jaymospowers.core.wounds.HealStruggle.canStruggle(player) || atBlock(player)
+		// (0.15.49) use stays live for Second Wind's eating to rise, with food in hand; and (Andy, 2026-12-09) for anyone's
+		// eating or drinking lying there (DownedEating)
+		return player != null && Downed.isDowned(player) && !("key.use".equals(this.name) && (SelfRevive.canEat(player)
+			|| com.jaymospowers.core.wounds.DownedEating.canEat(player) || com.jaymospowers.core.wounds.HealStruggle.canStruggle(player) || atBlock(player)
 			|| com.jaymospowers.client.ProneHaulClient.wantsUse() || com.jaymospowers.client.PullOutClient.wantsUse()))
 			&& !this.powerKeepsLive(player);
 	}

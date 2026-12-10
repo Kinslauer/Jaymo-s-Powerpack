@@ -658,6 +658,11 @@ public final class Downed {
 			if (heal != null) {
 				return heal;
 			}
+			// (Andy, 2026-12-09) and anyone's eating or drinking, lying there ({@link DownedEating})
+			InteractionResult bite = DownedEating.use(player, hand);
+			if (bite != null) {
+				return bite;
+			}
 			return DOWNED_USE_BLOCKS && hand == InteractionHand.MAIN_HAND && awake(player) ? InteractionResult.PASS : InteractionResult.FAIL;
 		});
 		UseBlockCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, LAST);
@@ -683,6 +688,10 @@ public final class Downed {
 			if (eat == null) {
 				// and the struggle up with a healing item ({@link HealStruggle})
 				eat = HealStruggle.use(player, hand);
+			}
+			if (eat == null) {
+				// (Andy, 2026-12-09: "I also died here because i couldnt eat the food while downed") anyone's bite ({@link DownedEating})
+				eat = DownedEating.use(player, hand);
 			}
 			return eat != null ? eat : InteractionResult.FAIL;
 		});
@@ -1882,6 +1891,7 @@ public final class Downed {
 		}
 		SelfRevive.struck(player, most);
 		HealStruggle.struck(player);
+		DownedEating.struck(player, most);
 	}
 
 	/**

@@ -8,7 +8,6 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -21,7 +20,6 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.villager.Villager;
-import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -35,10 +33,10 @@ import org.jspecify.annotations.Nullable;
  * over, so a fight you thought won comes back unless you stop them.</li>
  * <li>{@link #send}: anyone else, when told to ({@link QuickOrders#HELP}, or a band leader's shout, {@link BandLeaders}).</li>
  * <li>A friend going down is called out once by one of its side ("down"), and the one coming says so ("tending").</li>
- * <li>Out of danger first (docs/Pawn-Plan.md row F1, patch 2): when foes are close round the fallen, the medic takes them
- * by the shoulder and drags them {@link #DRAG_AWAY} blocks clear before kneeling (Powers' drag, opened to mobs,
- * {@link PowersCompat#npcDrag}). Your companion drags you out of the press; a raider drags his mate out of your reach.
- * Without Powers they tend where the body lies.</li>
+ * <li>Out of danger first (docs/Pawn-Plan.md row F1, patch 2; Andy's downed-rescue picks, 2026-12-09): when foes are
+ * after the fallen, the medic shoulders them (hale) or drags them (hurt) to a safe spot, or fights or runs ({@link Rescue},
+ * the same as a settlement's helpers). Your companion carries you out of the press; a raider his mate out of your reach.
+ * Without Powers they can't carry: they fight or run.</li>
  * </ul>
  * Done is Powers' revive and bandage tags ({@link Downed#REVIVE_TAG}, {@link Downed#BANDAGED_TAG}), as the town's
  * tending. A downed player is tended by their own companions this way; strangers still come by their temperament
@@ -53,19 +51,13 @@ public final class FieldMedics {
 	static final float PACE = 0.9F;
 	/** Each downed body is called out once in this long (ticks). */
 	static final long DOWN_CALL_GAP = 1200L;
-	/** A foe this near the fallen (blocks) is danger: they're dragged this far away from it (blocks), for at most this long (ticks). */
-	static final double DANGER = 8.0, DRAG_AWAY = 9.0;
-	static final int DRAG_TICKS = 160;
-	/** A medic at this share of its health or more lifts the fallen over its shoulder instead of dragging. */
-	static final float LIFT_HALE = 0.6F;
-
 	private static final class Medic {
 		final PathfinderMob helper;
 		int ticks;
-		/** Looked for danger once they got there; where they're dragging the body to, and for how long so far. */
-		boolean looked;
-		@Nullable Vec3 dragTo;
-		int dragTicks;
+		/** Ticks at their side, for looking round for danger; what they're doing about it ({@link Rescue}); fed a starving player yet. */
+		int watch;
+		Rescue.@Nullable Job job;
+		boolean fed;
 
 		Medic(PathfinderMob helper) {
 			this.helper = helper;
@@ -183,25 +175,34 @@ public final class FieldMedics {
 	/** One tick of a medic at work: walking over, then on one knee. */
 	private static void step(LivingEntity body, Medic medic) {
 		PathfinderMob helper = medic.helper;
+		boolean busy = medic.job != null;
 		if (!(body.level() instanceof ServerLevel level) || !body.isAlive() || body.isRemoved() || !Downed.isDowned(body)
-			|| !able(helper) || helper.level() != body.level() || helper.distanceToSqr(body) > GIVE_UP * GIVE_UP || body.isPassenger()
+			|| !(busy ? helper.isAlive() && !helper.isRemoved() && !Downed.isDowned(helper) : able(helper)) || helper.level() != body.level()
+			|| helper.distanceToSqr(body) > GIVE_UP * GIVE_UP && !(busy && medic.job.act == Rescue.Act.FIGHT) || body.isPassenger()
 			|| body.isOnFire() || Downed.tended(body)) {
 			release(body);
 			return;
 		}
 		Comrades.stand(helper);
-		if (medic.dragTo != null) {
-			// out of danger first: walking off with them in tow
-			if (PowersCompat.npcDragging(helper) != body || ++medic.dragTicks > DRAG_TICKS
-				|| helper.position().distanceToSqr(medic.dragTo) < 2.0 || medic.dragTicks > 40 && helper.getNavigation().isDone() && !(helper instanceof Villager)) {
-				PowersCompat.npcLetGo(helper);
-				medic.dragTo = null;
-			} else {
-				if (medic.dragTicks % 10 == 1) {
-					walk(helper, medic.dragTo);
+		if (medic.job != null) {
+			// out of danger first: carrying them off, or fighting over them (Rescue)
+			helper.setShiftKeyDown(false);
+			Rescue.Step step = Rescue.step(level, helper, body, medic.job);
+			if (step == Rescue.Step.LEAVE) {
+				boolean ran = medic.job.act == Rescue.Act.RUN;
+				release(body);
+				if (ran) {
+					Rescue.call(level, helper, body);
 				}
 				return;
 			}
+			if (step == Rescue.Step.BUSY) {
+				return;
+			}
+			medic.job = null;
+			medic.ticks = 0;
+			medic.watch = 0;
+			Rescue.halt(helper);
 		}
 		if (helper.distanceToSqr(body) > REACH * REACH) {
 			helper.setShiftKeyDown(false);
@@ -210,18 +211,22 @@ public final class FieldMedics {
 			}
 			return;
 		}
-		if (!medic.looked) {
-			medic.looked = true;
-			Vec3 to = clear(level, body);
-			// a medic still hale heaves them over the shoulder and runs; a hurt one drags
-			boolean lift = to != null && helper.getHealth() >= helper.getMaxHealth() * LIFT_HALE && PowersCompat.npcLift(helper, body);
-			if (lift || to != null && PowersCompat.npcDrag(helper, body)) {
-				medic.dragTo = to;
-				medic.dragTicks = 0;
-				Callouts.say(helper, lift ? "lifting" : "dragging", body, true, body.getDisplayName());
-				walk(helper, to);
+		if (medic.watch++ % 20 == 0) {
+			Rescue.Job job = Rescue.begin(level, helper, body);
+			if (job != null) {
+				helper.setShiftKeyDown(false);
+				if (job.act == Rescue.Act.RUN) {
+					release(body);
+					Rescue.call(level, helper, body);
+				} else {
+					medic.job = job;
+				}
 				return;
 			}
+		}
+		if (!medic.fed && body instanceof ServerPlayer starving) {
+			medic.fed = true;
+			Rescue.feed(level, helper, starving);
 		}
 		helper.getNavigation().stop();
 		if (helper instanceof Villager v) {
@@ -262,44 +267,6 @@ public final class FieldMedics {
 		} else {
 			helper.getNavigation().moveTo(to, PACE + 0.2);
 		}
-	}
-
-	private static void walk(PathfinderMob helper, Vec3 to) {
-		if (helper instanceof Villager v) {
-			BehaviorUtils.setWalkAndLookTargetMemories(v, BlockPos.containing(to), PACE, 0);
-		} else {
-			helper.getNavigation().moveTo(to.x, to.y, to.z, PACE + 0.2);
-		}
-	}
-
-	/**
-	 * Whether {@code body} lies in danger (a foe of its side's on its feet within {@link #DANGER}: one set on its side, or
-	 * one its side is fighting), and if so a spot {@link #DRAG_AWAY} blocks off, away from them all; else null.
-	 */
-	private static @Nullable Vec3 clear(ServerLevel level, LivingEntity body) {
-		String side = Comrades.side(body);
-		java.util.Map<LivingEntity, Integer> fighting = Comrades.targetsOf(level, side);
-		Vec3 from = Vec3.ZERO;
-		int foes = 0;
-		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, body.getBoundingBox().inflate(DANGER),
-			e -> e != body && e.isAlive() && !Downed.isDowned(e) && !Comrades.side(e).equals(side))) {
-			boolean foe = fighting.containsKey(e) || e instanceof Mob m && Comrades.target(m) instanceof LivingEntity t && Comrades.side(t).equals(side);
-			if (foe && e.distanceToSqr(body) < DANGER * DANGER) {
-				from = from.add(e.position());
-				foes++;
-			}
-		}
-		if (foes == 0) {
-			return null;
-		}
-		Vec3 away = body.position().subtract(from.scale(1.0 / foes)).multiply(1.0, 0.0, 1.0);
-		if (away.lengthSqr() < 1.0E-4) {
-			away = new Vec3(body.getRandom().nextDouble() - 0.5, 0.0, body.getRandom().nextDouble() - 0.5);
-		}
-		Vec3 to = body.position().add(away.normalize().scale(DRAG_AWAY));
-		BlockPos ground = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(to));
-		// (no climbing a cliff or diving off one with them in tow)
-		return Math.abs(ground.getY() - body.getY()) > 3.0 ? null : new Vec3(to.x, ground.getY(), to.z);
 	}
 
 	private static void release(LivingEntity body) {
