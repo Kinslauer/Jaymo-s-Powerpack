@@ -13983,3 +13983,7 @@ The server no longer crashes when the Tinkerer (or one of his echoes) leaves the
 
 - For Kingdoms' hail wheel while you're downed (Andy's pick b2): awake and down, the lock-on key stays live when Kingdoms sets `LockOnClient.downedHails`, and a press of attack or use gets through while its wheel is up (`LockOnClient.hailWheelUp`), though neither reads as held (`DownedKeysMixin`). Without Kingdoms nothing changes.
 - Built; not played.
+
+## 0.32.90 (2026-12-10): Less lag when villagers shy from the black symbiote (#3051)
+
+Villagers near a black symbiote host still shy away from them, but one already walking far enough off, or asleep, is no longer sent off again every half second, which took a lot of server time in a busy village.

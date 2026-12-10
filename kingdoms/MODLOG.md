@@ -23952,3 +23952,15 @@ Andy's hail and talk picks (2026-12-09), part 3 (b1-b5, l1-l3, f4):
 - New lang part `bubble-talk.json`; new acts THANK_HELP, HELP_ME, MANAGE, WATCH_OUT, LEAVE_ME at the end of `Hails.Act`.
 - Needs this Powers' `LockOnClient.downedHails` / `hailWheelUp` for the downed wheel; with an older Powers everything else works.
 - Built; not played.
+
+## 0.18.86 (2026-12-10): Films never fly up to the Aether (#3051)
+
+A place's first-visit film planned its flight from the height of the ground under it, and in a One Dimension world that height is an Aether island far overhead, so the camera flew up through the clouds and showed the Aether early. Films now plan over the ground of the layer you stand in, never film a place in another layer, and no film camera can rise out of your layer or above the Overworld's clouds while you're under them.
+
+## 0.18.87 (2026-12-10): Less lag around towns from villagers who can't get somewhere (#3051)
+
+Villagers no longer keep working out a way to places they can't get to. A smith or cook whose spot at the furnace, anvil or stove is shut off works where they stand, a lamplighter leaves a torch it can't reach alone for a minute (passers-by still light it), a ruler's escort and the ruler himself stop asking for a new route every tick, and town guards in ranks no longer pull wall archers off their posts. This takes a large share of the work off the server in busy towns.
+
+## 0.18.88 (2026-12-10): The Tinkerer's first visit no longer freezes the server (#3051)
+
+The search for the Toxic Caves under which the Mad Tinkerer keeps his lab runs in the background, so the server no longer stops for 10 seconds or more the first time he visits after a restart. A world with no Toxic Caves near the middle remembers that and stops looking.
