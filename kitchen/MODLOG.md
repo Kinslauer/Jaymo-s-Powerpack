@@ -3818,3 +3818,8 @@ Off whenever Jaymo's Powers is installed (Powers' own shadowboxing wins).
 - Left for later: elytra on bodies (corpses don't draw a worn elytra yet).
 - Code: `RagdollWorld` (surface grip and bounce, `medium`, `current`, `pistons`), `LevelRagdollWorld` (the game's blocks for each), `RigidParts` (holds, currents, piston carry, thuds and splashes), `RagdollBody` (`shovePoint`, `impacts`, a piston wakes a sleeper), `ragdoll/BlastThrows` (new) with mixin `ExplosionThrowsBodiesMixin`, `CorpseEntity.pushFromExplosion`, `Corpses` (a blast death is thrown, not keeled over), `corpse/BodySounds` (new). New checks in `tools/ragdoll_sim/RagdollSimCheck` ("Meeting the world").
 - Built; checked in the ragdoll sims, not played.
+
+## 0.8.15 (2026-12-10): waterwheel brake for village millers (#3078)
+
+- `RotorEntity.furl` now also holds a waterwheel still (its brake), with a wooden knock and the chain instead of the canvas flap. Kingdoms' watermill millers let the wheel turn at dawn and hold it at dusk. A player's waterwheel is never braked unless something calls it.
+- Built only; not played.

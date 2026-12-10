@@ -24066,3 +24066,12 @@ chunks round its middle, down from 12).
 - **The painter knows**: a painter who sees a work of theirs that was ever stolen (cleaned or not), held or hung by a player within 8 blocks, cries thief.
 - **Fence jobs**: Ask for a Job at a fence: one open job per den, a work off the walls of another realm's castle or lord's hall, paid twice a noble's price; the next comes 3 days after.
 - Built; not played.
+
+## 0.19.0 (2026-12-10): riverside watermill - one main mill per town, gunpowder before paths (#3078)
+
+- **Watermill**: a town with running water within 48 blocks of its middle stakes a watermill as its main mill, and its builders put it up like the windmill (finished whole while nobody is within 48 blocks). It stands on the bank, its door toward town: a timber mill house with the grindstone inside, a plank landing, and Kitchen's waterwheel out in the current between two posts under a beam, its shaft through the back wall into the stone. Once built, the wheel is set to the river as it is: a block lower (shaft and stone with it) where the water runs a block under the bank, the bed under the wheel dug out, the posts run down to the bed (`Watermills`).
+- Sites: a new `Planner.setSiteTest` hook; the wheel's row must lie over water level with the bank or a block under it, with running water where Kitchen's wheel feels the current.
+- **One main mill per town** (`TownNeeds`): watermill by running water, else windmill on windy land, else horse mill. A town with any of the three standing or under way builds no other. A river town with no bank to build on goes on to the next kind. Windy towns no longer build a horse mill as well.
+- **Miller** (`Millers`): lets the wheel turn at dawn and puts the brake on at dusk, and holds it in a flood (water up at the hub) or while the river is frozen round it, with new lines for each. With more than one mill, grinds at a turning watermill first, then a turning windmill, then the horse mill.
+- **Spare grinding goes toward gunpowder**: after wheat, bones are ground first (bone meal for the powder makers), before sugar cane, cocoa and flowers.
+- Built only; not played. Not checked: a watermill going up on a real river bank (with Dynamic Waters or Flowing Fluids currents), the wheel turning in place.
