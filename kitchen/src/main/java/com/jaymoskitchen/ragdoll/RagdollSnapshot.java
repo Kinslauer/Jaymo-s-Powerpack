@@ -1,6 +1,7 @@
 package com.jaymoskitchen.ragdoll;
 
 import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 
 /**
@@ -8,8 +9,8 @@ import net.minecraft.network.codec.StreamCodec;
  * middle is, and every point as a short offset from there (1/256 of a block). Asleep means it won't move again until
  * something wakes it, so the receiver can stop expecting more.
  */
-public record RagdollSnapshot(int shape, float width, float height, double x, double y, double z, short[] points,
-	boolean asleep) {
+public record RagdollSnapshot(int shape, float width, float height, String measure, double x, double y, double z,
+	short[] points, boolean asleep) {
 	/** Offsets are kept to this fraction of a block. */
 	private static final float UNIT = 256.0F;
 
@@ -18,6 +19,8 @@ public record RagdollSnapshot(int shape, float width, float height, double x, do
 			buf.writeByte(s.shape);
 			buf.writeFloat(s.width);
 			buf.writeFloat(s.height);
+			// the measured body it was built from (see MeasuredRig), "" for a guessed shape
+			ByteBufCodecs.STRING_UTF8.encode(buf, s.measure == null ? "" : s.measure);
 			buf.writeDouble(s.x);
 			buf.writeDouble(s.y);
 			buf.writeDouble(s.z);
@@ -30,13 +33,14 @@ public record RagdollSnapshot(int shape, float width, float height, double x, do
 		buf -> {
 			int shape = buf.readByte();
 			float width = buf.readFloat(), height = buf.readFloat();
+			String measure = ByteBufCodecs.STRING_UTF8.decode(buf);
 			double x = buf.readDouble(), y = buf.readDouble(), z = buf.readDouble();
 			int n = buf.readUnsignedByte();
 			short[] points = new short[n];
 			for (int i = 0; i < n; i++) {
 				points[i] = buf.readShort();
 			}
-			return new RagdollSnapshot(shape, width, height, x, y, z, points, buf.readBoolean());
+			return new RagdollSnapshot(shape, width, height, measure.isEmpty() ? null : measure, x, y, z, points, buf.readBoolean());
 		});
 
 	public static RagdollSnapshot of(RagdollBody body) {
@@ -49,7 +53,7 @@ public record RagdollSnapshot(int shape, float width, float height, double x, do
 			points[i * 3 + 2] = quantize(body.z[i] - m[2]);
 		}
 		RagdollRig rig = body.rig;
-		return new RagdollSnapshot(rig.shape.ordinal(), rig.width, rig.height, m[0], m[1], m[2], points, body.asleep());
+		return new RagdollSnapshot(rig.shape.ordinal(), rig.width, rig.height, rig.measure, m[0], m[1], m[2], points, body.asleep());
 	}
 
 	private static short quantize(double offset) {
@@ -57,12 +61,13 @@ public record RagdollSnapshot(int shape, float width, float height, double x, do
 	}
 
 	public RagdollRig rig() {
-		return RagdollRig.of(RagdollRig.Shape.byId(shape), width, height);
+		return RagdollRig.of(RagdollRig.Shape.byId(shape), width, height, measure);
 	}
 
 	/** True if this snapshot is for a body of {@code rig}'s shape and size. */
 	public boolean fits(RagdollRig rig) {
-		return rig.shape.ordinal() == shape && rig.width == width && rig.height == height && rig.count * 3 == points.length;
+		return rig.shape.ordinal() == shape && rig.width == width && rig.height == height && java.util.Objects.equals(rig.measure, measure)
+			&& rig.count * 3 == points.length;
 	}
 
 	public int count() {

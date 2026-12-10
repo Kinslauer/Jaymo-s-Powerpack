@@ -35,8 +35,12 @@ final class RigidParts {
 	private static final double FLOAT_TRUNK = 43.0, FLOAT_HEAD = 36.0, FLOAT_LIMB = 32.5, WATER_DRAG = 4.5,
 		WATER_SPIN_DRAG = 3.0, FACE_DOWN_TURN = 2.5, FACE_DOWN = 0.75;
 	/** Lava holds a body up nearly as much as its weight (it sinks slowly) and holds it back hard. */
-	/** Topple: a trunk this upright tips over, at this many radians a second, the way it moves (blocks a second) or leans. */
-	private static final double TOPPLE_UPRIGHT = 0.6, TOPPLE_SPIN = 1.5, TOPPLE_MOVING = 0.3, TOPPLE_LEANING = 0.05;
+	/**
+	 * Topple: a trunk this upright tips over, at this many radians a second, the way it moves (faster than this, blocks a
+	 * second) or leans (this far); not one moving or dropping faster than {@code TOPPLE_FREE} blocks a second.
+	 */
+	private static final double TOPPLE_UPRIGHT = 0.6, TOPPLE_SPIN = 1.5, TOPPLE_MOVING = 0.3, TOPPLE_LEANING = 0.05,
+		TOPPLE_FREE = 1.5;
 	private static final double LAVA_LIFT = 27.0, LAVA_DRAG = 14.0, LAVA_SPIN_DRAG = 10.0;
 
 	final RagdollRig rig;
@@ -62,6 +66,10 @@ final class RigidParts {
 	private RagdollWorld tickWorld;
 	private final RagdollWorld.Boxes found = new RagdollWorld.Boxes();
 	private boolean grounded;
+	/** Being tipped over (see {@link #topple}): the speed it was given is its fall, not a knock. */
+	private boolean toppling;
+	/** Parts the body has lost (see {@link #setLost}). */
+	private final boolean[] gone;
 	/** A blow on one point since the last step (see {@link #struck}): the point, and its extra speed (blocks a tick). */
 	private int struckPoint = -1;
 	private double struckX, struckY, struckZ;
@@ -69,6 +77,7 @@ final class RigidParts {
 	private RigidParts(RagdollRig rig, int partCount) {
 		this.rig = rig;
 		this.parts = new Body[partCount];
+		this.gone = new boolean[partCount];
 		this.joints = new Joint[partCount - 1];
 		this.parent = new int[partCount];
 		this.anchorPX = new double[partCount];
@@ -101,6 +110,9 @@ final class RigidParts {
 
 	/** The parts for {@code rig}, or null for a shape that keeps the point physics (a snake). */
 	static RigidParts of(RagdollRig rig) {
+		if (rig.measured != null) {
+			return measured(rig);
+		}
 		return switch (rig.shape) {
 			case HUMANOID -> humanoid(rig);
 			case QUADRUPED -> quadruped(rig);
@@ -111,6 +123,81 @@ final class RigidParts {
 
 	private static double totalMass(RagdollRig rig) {
 		return Math.max(1.0, ZOMBIE_MASS * rig.width * rig.width * rig.height / ZOMBIE_VOLUME);
+	}
+
+	/**
+	 * A measured body's parts ({@link MeasuredRig}): trunk, head and limbs the model's own size, each limb hanging from
+	 * its joint and reaching as far past it as the model's does; weights shared as the model's sizes share them.
+	 */
+	private static RigidParts measured(RagdollRig rig) {
+		MeasuredRig mr = rig.measured;
+		boolean person = rig.shape == RagdollRig.Shape.HUMANOID;
+		RigidParts p = new RigidParts(rig, 6);
+		double m = totalMass(rig), s = rig.scale;
+		float[] rx = rig.restX, ry = rig.restY, rz = rig.restZ;
+		MeasuredRig.Box t = mr.trunk;
+		int head = person ? RagdollRig.HEAD : RagdollRig.MUZZLE, neck = person ? RagdollRig.NECK : RagdollRig.SNOUT;
+		int[][] limbs = person
+			? new int[][] {{2, RagdollRig.R_SHOULDER, RagdollRig.R_HAND}, {3, RagdollRig.L_SHOULDER, RagdollRig.L_HAND},
+				{4, RagdollRig.R_HIP, RagdollRig.R_FOOT}, {5, RagdollRig.L_HIP, RagdollRig.L_FOOT}}
+			: new int[][] {{2, RagdollRig.FRONT_RIGHT, RagdollRig.FR_FOOT}, {3, RagdollRig.FRONT_LEFT, RagdollRig.FL_FOOT},
+				{4, RagdollRig.BACK_RIGHT, RagdollRig.BR_FOOT}, {5, RagdollRig.BACK_LEFT, RagdollRig.BL_FOOT}};
+		// weights: each part's measured share (arms the model doesn't hang as limbs weigh half a leg)
+		double[] share = new double[6];
+		share[0] = t.mass();
+		share[1] = mr.head != null ? mr.head.mass() : t.mass() * 0.1;
+		for (int i = 0; i < 4; i++) {
+			MeasuredRig.Limb l = mr.limbs[i];
+			share[2 + i] = l != null ? l.mass() : mr.limbs[2].mass() * 0.5;
+		}
+		double total = 0;
+		for (double v : share) {
+			total += v;
+		}
+		total = Math.max(total, 1.0E-6);
+		p.trunk(0, t.cx() * s, t.cy() * s, t.cz() * s, t.hx() * s, t.hy() * s, t.hz() * s, m * share[0] / total);
+		int[] trunkPoints = person
+			? new int[] {RagdollRig.R_SHOULDER, RagdollRig.L_SHOULDER, RagdollRig.R_HIP, RagdollRig.L_HIP, RagdollRig.NECK, RagdollRig.CHEST}
+			: new int[] {RagdollRig.FRONT_RIGHT, RagdollRig.FRONT_LEFT, RagdollRig.BACK_RIGHT, RagdollRig.BACK_LEFT, RagdollRig.SNOUT,
+				RagdollRig.MIDDLE};
+		for (int i : trunkPoints) {
+			p.own(i, 0);
+		}
+		if (mr.head != null) {
+			MeasuredRig.Box h = mr.head;
+			p.limb(1, neck, head, 0, h.cx() * s, h.cy() * s, h.cz() * s, h.hx() * s, h.hy() * s, h.hz() * s, m * share[1] / total, 0.7);
+		} else {
+			double r = rig.radius[head];
+			p.limb(1, neck, head, 0, rx[head], ry[head], rz[head], r, r, r, m * share[1] / total, 0.7);
+		}
+		for (int i = 0; i < 4; i++) {
+			int part = limbs[i][0], root = limbs[i][1], end = limbs[i][2];
+			MeasuredRig.Limb l = mr.limbs[i];
+			// the joint: where the limb hangs from (a beast's legs from the trunk's underside, not its middle where its
+			// corner points are)
+			double jy = l != null ? l.py() * s : ry[root];
+			double reach = jy - ry[end], over = l != null ? l.over() * s : rig.radius[end];
+			double hx = l != null ? l.hx() * s : rig.radius[end], hz = l != null ? l.hz() * s : rig.radius[end];
+			p.limbAt(part, rx[root], jy, rz[root], end, 0, rx[root], jy + (over - reach) * 0.5, rz[root], hx, (over + reach) * 0.5, hz,
+				m * share[part] / total, 0.25);
+		}
+		double r = Math.PI / 180.0;
+		if (person) {
+			// a head the model holds forward of straight up (an iron golem's) may still go as far back as a person's
+			double tilt = Math.atan2(Math.abs(rz[head] - rz[neck]), Math.max(1.0E-6, ry[head] - ry[neck]));
+			p.joints[0].swing(-50 * r - tilt, 50 * r + tilt, -30 * r, 30 * r).twist(-70 * r, 70 * r).damping(5.0);
+			p.joints[1].swing(-150 * r, 95 * r, -150 * r, 25 * r).twist(-80 * r, 80 * r).damping(3.0);
+			p.joints[2].swing(-150 * r, 95 * r, -25 * r, 150 * r).twist(-80 * r, 80 * r).damping(3.0);
+			p.joints[3].swing(-120 * r, 55 * r, -45 * r, 15 * r).twist(-30 * r, 30 * r).damping(3.0);
+			p.joints[4].swing(-120 * r, 55 * r, -15 * r, 45 * r).twist(-30 * r, 30 * r).damping(3.0);
+		} else {
+			p.joints[0].swing(-50 * r, 50 * r, -30 * r, 30 * r).twist(-40 * r, 40 * r).damping(5.0);
+			p.joints[1].swing(-80 * r, 80 * r, -30 * r, 10 * r).twist(-20 * r, 20 * r).damping(3.0);
+			p.joints[2].swing(-80 * r, 80 * r, -10 * r, 30 * r).twist(-20 * r, 20 * r).damping(3.0);
+			p.joints[3].swing(-80 * r, 80 * r, -30 * r, 10 * r).twist(-20 * r, 20 * r).damping(3.0);
+			p.joints[4].swing(-80 * r, 80 * r, -10 * r, 30 * r).twist(-20 * r, 20 * r).damping(3.0);
+		}
+		return p.finish();
 	}
 
 	private static RigidParts humanoid(RagdollRig rig) {
@@ -333,6 +420,7 @@ final class RigidParts {
 		for (int part = 1; part < parts.length; part++) {
 			int end = tip[part];
 			boolean gone = end >= 0 && lost[end];
+			this.gone[part] = gone;
 			Body b = parts[part];
 			if (gone) {
 				b.box(0.01, 0.01, 0.01, Math.max(0.05, fullMass[part] * 0.02));
@@ -363,6 +451,8 @@ final class RigidParts {
 		}
 		if (grounded && rig.shape != RagdollRig.Shape.BOX && rig.shape != RagdollRig.Shape.CHAIN) {
 			topple();
+		} else {
+			toppling = false;
 		}
 		tickWorld = rw;
 		world.gravity = -gravity * GRAVITY_SCALE;
@@ -387,17 +477,24 @@ final class RigidParts {
 
 	/**
 	 * The dead don't stand: a body still upright on its feet tips over, a person the way they were moving or leaning (else
-	 * on their face), a four-legged body onto its side. The whole body turns as one about its feet until the trunk is past
-	 * half way, and gravity does the rest.
+	 * on their face), a four-legged body onto its side. The whole body turns as one over the edge it tips across (the feet
+	 * furthest that way) until the trunk is well over, and gravity does the rest. Not a body already moving fast (knocked
+	 * or thrown) or dropping: that one falls by itself.
 	 */
 	private void topple() {
 		Body t = parts[0];
 		double[] m = matrix(t.qx, t.qy, t.qz, t.qw);
 		if (m[4] < TOPPLE_UPRIGHT) {
+			toppling = false;
 			return;
 		}
 		double dx, dz;
 		double speed = Math.hypot(t.vx, t.vz);
+		if ((speed > TOPPLE_FREE || t.vy < -TOPPLE_FREE) && !toppling) {
+			// already on its way somewhere (knocked, thrown, dropping onto what's left of it): it falls by itself
+			return;
+		}
+		toppling = true;
 		double lean = Math.hypot(m[1], m[7]);
 		if (rig.shape == RagdollRig.Shape.HUMANOID) {
 			if (speed > TOPPLE_MOVING) {
@@ -430,19 +527,33 @@ final class RigidParts {
 		if (have >= TOPPLE_SPIN) {
 			return;
 		}
-		double k = TOPPLE_SPIN - have;
-		double wx = ax * k, wz = az * k;
+		// the whole body set turning over its edge at that rate (set, not added: turned about planted feet it would
+		// otherwise only gather speed sliding along)
+		double wx = ax * TOPPLE_SPIN, wz = az * TOPPLE_SPIN;
+		// it turns about the edge it tips over: the feet (or whatever it stands on) furthest the way it falls
+		// (not on a lost part: what's left of a leg hangs at the hip and holds nothing up)
 		double low = Double.MAX_VALUE;
-		for (Body b : parts) {
-			low = Math.min(low, b.y - b.halfHeight());
+		for (int i = 0; i < parts.length; i++) {
+			if (!gone[i]) {
+				low = Math.min(low, parts[i].y - parts[i].halfHeight());
+			}
 		}
+		double edge = 0.0;
+		for (int i = 0; i < parts.length; i++) {
+			Body b = parts[i];
+			if (!gone[i] && b.y - b.halfHeight() < low + 0.05) {
+				edge = Math.max(edge, (b.x - t.x) * dx + (b.z - t.z) * dz);
+			}
+		}
+		double ox = t.x + dx * edge, oz = t.z + dz * edge;
 		for (Body b : parts) {
-			double rx = b.x - t.x, ry = b.y - low, rz = b.z - t.z;
-			b.wx += wx;
-			b.wz += wz;
-			b.vx += -wz * ry;
-			b.vy += wz * rx - wx * rz;
-			b.vz += wx * ry;
+			double rx = b.x - ox, ry = b.y - low, rz = b.z - oz;
+			b.wx = wx;
+			b.wy = 0.0;
+			b.wz = wz;
+			b.vx = -wz * ry;
+			b.vy = wz * rx - wx * rz;
+			b.vz = wx * ry;
 		}
 		island.wake();
 	}

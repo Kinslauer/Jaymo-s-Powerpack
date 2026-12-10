@@ -47,8 +47,9 @@ These keep their own licences, which ship beside them. Nothing in this notice li
   ported from Adam's Nanotech Body (MIT; what was changed is in licenses/nanotech-body/CREDIT.md).
 - Jaymo's Kitchen (kitchen/src/main/resources/LICENSE_*): the Rats model, animations, textures and sounds and the
   rat trap model (LGPL v3); the Horse Power parts (LGPL v3); the Farmer's Delight and Nifty Carts parts (MIT); the
-  ragdoll physics (kitchen/src/main/java/com/jaymoskitchen/ragdoll/physics/), ported from Frostfleee's Ragdoll Deaths
-  and Frostfleee Library Modules (MIT, LICENSE_ragdoll_deaths).
+  ragdoll physics (kitchen/src/main/java/com/jaymoskitchen/ragdoll/physics/) and the measured mob rigs
+  (kitchen/src/main/resources/jaymoskitchen/ragdoll/measured_rigs.txt), ported from Frostfleee's Ragdoll Deaths and
+  Frostfleee Library Modules (MIT, LICENSE_ragdoll_deaths).
 - Jaymo's Kingdoms (kingdoms/src/main/resources/licenses/stormcaller/): the storm spells, shock, storm cloud and storm
   elemental code and the lightning wands' and staves' art, ported from Drehverschluss' Stormcaller (RPG Series Plus) (MIT).
 - Jaymo's Kingdoms (kingdoms/src/main/resources/licenses/celestialascent/): the Storm Titan's code, model, animations and

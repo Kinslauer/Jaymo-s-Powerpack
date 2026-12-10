@@ -98,6 +98,13 @@ public final class RagdollRig {
 	 * neck and the rim of the torso (not a snake's: its links are short). Without them a leg lying across the corner of a block sinks into it to the knee.
 	 */
 	public final int[] edgeA, edgeB;
+	/**
+	 * The measured body this rig was built from ({@link MeasuredRig}, by id), or null for one of the shapes guessed from
+	 * the standing size; and that body's size against the measured one.
+	 */
+	public String measure;
+	MeasuredRig measured;
+	float scale = 1.0F;
 
 	private RagdollRig(Shape shape, float width, float height, float[][] points, float[] radius, int[][] sticks,
 		float[][] cones, int pivot) {
@@ -234,6 +241,127 @@ public final class RagdollRig {
 			case BOX -> box(width, height);
 			case CHAIN -> chain(width, height);
 		};
+	}
+
+	/**
+	 * As {@link #of(Shape, float, float)}, from the measured body {@code measure} names ({@link MeasuredRig}) when it is
+	 * of this shape: its trunk, head, joints and limbs where the model has them, scaled to the body's width. The
+	 * guessed shape when there is no such body.
+	 */
+	public static RagdollRig of(Shape shape, float width, float height, String measure) {
+		MeasuredRig m = MeasuredRig.get(measure);
+		if (m == null || m.shape != shape) {
+			return of(shape, width, height);
+		}
+		width = Math.max(width, 0.1F);
+		height = Math.max(height, 0.1F);
+		float scale = width / Math.max(m.width, 0.05F);
+		RagdollRig rig = shape == Shape.HUMANOID ? measuredHumanoid(width, height, m, scale) : measuredQuadruped(width, height, m, scale);
+		rig.measure = m.id;
+		rig.measured = m;
+		rig.scale = scale;
+		return rig;
+	}
+
+	/** A person as measured: shoulders, hips and neck at the model's joints, limbs their own thickness and reach. */
+	private static RagdollRig measuredHumanoid(float width, float height, MeasuredRig m, float s) {
+		MeasuredRig.Box t = m.trunk, h = m.head;
+		MeasuredRig.Limb rl = m.limbs[2], ll = m.limbs[3];
+		MeasuredRig.Limb ra = m.limbs[0], la = m.limbs[1];
+		float hipY = (rl.py() + ll.py()) * 0.5F;
+		float top = t.cy() + t.hy();
+		if (ra == null) {
+			// arms the model doesn't hang as limbs (an illager's crossed ones): as a person's, at the trunk's sides, the
+			// legs' thickness and as long as the trunk is tall
+			float reach = Math.max(top - hipY, rl.reach() * 0.6F);
+			float x = t.hx() + rl.hx();
+			ra = new MeasuredRig.Limb(-x, top - rl.hx(), t.cz(), rl.hx(), rl.hz(), reach, rl.hx(), rl.mass());
+			la = new MeasuredRig.Limb(x, top - rl.hx(), t.cz(), rl.hx(), rl.hz(), reach, rl.hx(), rl.mass());
+		}
+		float neckY = Math.max(m.neckY, (ra.py() + la.py()) * 0.5F);
+		float[][] points = {
+			{ra.px() * s, ra.py() * s, ra.pz() * s}, {la.px() * s, la.py() * s, la.pz() * s},
+			{rl.px() * s, rl.py() * s, rl.pz() * s}, {ll.px() * s, ll.py() * s, ll.pz() * s},
+			{h.cx() * s, neckY * s, m.neckZ * s}, {h.cx() * s, h.cy() * s, h.cz() * s},
+			{ra.px() * s, (ra.py() - ra.reach()) * s, ra.pz() * s}, {la.px() * s, (la.py() - la.reach()) * s, la.pz() * s},
+			{rl.px() * s, Math.max(0.0F, rl.py() - rl.reach()) * s, rl.pz() * s},
+			{ll.px() * s, Math.max(0.0F, ll.py() - ll.reach()) * s, ll.pz() * s},
+			{0, (neckY + hipY) * 0.5F * s, t.cz() * s}
+		};
+		float arm = Math.max(Math.max(ra.hx(), ra.hz()) * s, MIN_RADIUS), leg = Math.max(Math.max(rl.hx(), rl.hz()) * s, MIN_RADIUS);
+		float[] radius = new float[points.length];
+		java.util.Arrays.fill(radius, Math.min(arm, leg));
+		radius[R_SHOULDER] = radius[L_SHOULDER] = radius[R_HAND] = radius[L_HAND] = arm;
+		radius[R_HIP] = radius[L_HIP] = radius[R_FOOT] = radius[L_FOOT] = leg;
+		radius[HEAD] = Math.max(Math.max(h.hx(), h.hz()) * s, MIN_RADIUS);
+		int[][] sticks = join(new int[] {R_SHOULDER, L_SHOULDER, R_HIP, L_HIP, NECK, CHEST},
+			new int[][] {{NECK, HEAD}, {R_SHOULDER, R_HAND}, {L_SHOULDER, L_HAND}, {R_HIP, R_FOOT}, {L_HIP, L_FOOT}});
+		float lean = (float) Math.sin(LEG_LEAN), drop = (float) Math.cos(LEG_LEAN);
+		float[][] cones = {
+			{NECK, HEAD, 0, 1, 0, HEAD_CONE},
+			{R_SHOULDER, R_HAND, 0, -1, 0, ARM_CONE},
+			{L_SHOULDER, L_HAND, 0, -1, 0, ARM_CONE},
+			{R_HIP, R_FOOT, 0, -drop, lean, LEG_CONE},
+			{L_HIP, L_FOOT, 0, -drop, lean, LEG_CONE}
+		};
+		return new RagdollRig(Shape.HUMANOID, width, height, points, radius, sticks, cones, NECK);
+	}
+
+	/** A beast as measured: its legs where the model's hang from, its trunk and head the model's size. */
+	private static RagdollRig measuredQuadruped(float width, float height, MeasuredRig m, float s) {
+		MeasuredRig.Box t = m.trunk;
+		MeasuredRig.Limb fr = m.limbs[0], fl = m.limbs[1], br = m.limbs[2], bl = m.limbs[3];
+		float y = t.cy() * s;
+		float thick = Math.max(t.hy() * s, MIN_RADIUS);
+		float[] snout, muzzle;
+		float head;
+		if (m.head != null) {
+			MeasuredRig.Box h = m.head;
+			// the neck's joint, and the head's middle on past it (a head hung right at its joint reaches half its length on)
+			float ny = m.neckY, nz = m.neckZ;
+			float dz = h.cz() - nz, dy = h.cy() - ny;
+			if (dz * dz + dy * dy < 0.01F * 0.01F) {
+				dz = h.hz();
+			}
+			snout = new float[] {h.cx() * s, ny * s, nz * s};
+			muzzle = new float[] {h.cx() * s, (ny + dy) * s, (nz + dz) * s};
+			head = Math.max(Math.min(h.hx(), h.hy()) * s, MIN_RADIUS);
+		} else {
+			float front = (t.cz() + t.hz()) * s;
+			snout = new float[] {0, y + thick * 0.6F, front};
+			muzzle = new float[] {0, y + thick * 0.8F, front + thick};
+			head = Math.max(thick * 0.6F, MIN_RADIUS);
+		}
+		float[][] points = {
+			{fr.px() * s, y, fr.pz() * s}, {fl.px() * s, y, fl.pz() * s}, {br.px() * s, y, br.pz() * s}, {bl.px() * s, y, bl.pz() * s},
+			snout, muzzle,
+			{fr.px() * s, Math.max(0.0F, fr.py() - fr.reach()) * s, fr.pz() * s},
+			{fl.px() * s, Math.max(0.0F, fl.py() - fl.reach()) * s, fl.pz() * s},
+			{br.px() * s, Math.max(0.0F, br.py() - br.reach()) * s, br.pz() * s},
+			{bl.px() * s, Math.max(0.0F, bl.py() - bl.reach()) * s, bl.pz() * s},
+			{t.cx() * s, y, t.cz() * s}
+		};
+		float[] radius = new float[points.length];
+		float leg = Math.max(Math.max(fr.hx(), fr.hz()) * s, MIN_RADIUS);
+		java.util.Arrays.fill(radius, leg);
+		for (int corner : new int[] {FRONT_RIGHT, FRONT_LEFT, BACK_RIGHT, BACK_LEFT, MIDDLE}) {
+			radius[corner] = thick;
+		}
+		radius[SNOUT] = Math.min(thick * 0.8F, head);
+		radius[MUZZLE] = head;
+		int[][] sticks = join(new int[] {FRONT_RIGHT, FRONT_LEFT, BACK_RIGHT, BACK_LEFT, SNOUT, MIDDLE},
+			new int[][] {{SNOUT, MUZZLE}, {FRONT_RIGHT, FR_FOOT}, {FRONT_LEFT, FL_FOOT}, {BACK_RIGHT, BR_FOOT},
+				{BACK_LEFT, BL_FOOT}});
+		// (the head's cone centred on the way it points at rest: "up" in a level trunk's frame runs to the head, "forward"
+		// out of the belly)
+		float[][] cones = {
+			{SNOUT, MUZZLE, 0, muzzle[2] - snout[2], snout[1] - muzzle[1], MUZZLE_CONE},
+			{FRONT_RIGHT, FR_FOOT, 0, 0, 1, HOOF_CONE},
+			{FRONT_LEFT, FL_FOOT, 0, 0, 1, HOOF_CONE},
+			{BACK_RIGHT, BR_FOOT, 0, 0, 1, HOOF_CONE},
+			{BACK_LEFT, BL_FOOT, 0, 0, 1, HOOF_CONE}
+		};
+		return new RagdollRig(Shape.QUADRUPED, width, height, points, radius, sticks, cones, SNOUT);
 	}
 
 	/** Guesses a body's shape from its standing size alone, for mobs no tag names. */

@@ -1,4 +1,5 @@
 import com.jaymoskitchen.ragdoll.KeelOver;
+import com.jaymoskitchen.ragdoll.MeasuredRig;
 import com.jaymoskitchen.ragdoll.RagdollBody;
 import com.jaymoskitchen.ragdoll.RagdollRig;
 import com.jaymoskitchen.ragdoll.RagdollWorld;
@@ -473,8 +474,9 @@ public final class RagdollSimCheck {
 				}
 				String name = c[0] + " knocked " + knock;
 				check(name + ": starts on the ground, not in it", worstDepth(RagdollBody.standing(rig, 0, 64, 0, -90), w) < 0.001, "");
-				// (as tall as it is: a giant's limbs slam down from twelve blocks up)
-				check(name + ": never leaves the ground", highest < 64.0 + 0.05 * Math.max(1.0, rig.height / 1.8), "bottom up to " + f(highest));
+				// (no more than a pixel, the blow's own small lift: more as tall as it is, a giant's limbs slam down from twelve
+				// blocks up)
+				check(name + ": never leaves the ground", highest < 64.0 + 0.0625 * Math.max(1.0, rig.height / 1.8), "bottom up to " + f(highest));
 				run(b, w, 800);
 				if (rig != giant) {
 					// (a body twelve blocks tall has its feet swept and goes over backwards, as it did before)
@@ -631,6 +633,73 @@ public final class RagdollSimCheck {
 			}
 			check("not taken for a body flung into the wall", !struck, "");
 		}
+
+		System.out.println("Measured bodies (Ragdoll Deaths' rigs): fall, lie, are carried and let go like the guessed ones");
+		try (java.io.InputStream in = new java.io.FileInputStream("kitchen/src/main/resources/jaymoskitchen/ragdoll/measured_rigs.txt")) {
+			MeasuredRig.load(in);
+		} catch (java.io.IOException e) {
+			check("measured rigs read", false, e.toString());
+		}
+		Object[][] measured = {{"minecraft:zombie", RagdollRig.Shape.HUMANOID, 0.6F, 1.95F}, {"minecraft:villager", RagdollRig.Shape.HUMANOID, 0.6F, 1.95F},
+			{"minecraft:iron_golem", RagdollRig.Shape.HUMANOID, 1.4F, 2.7F}, {"minecraft:enderman", RagdollRig.Shape.HUMANOID, 0.6F, 2.9F},
+			{"minecraft:cow", RagdollRig.Shape.QUADRUPED, 0.9F, 1.4F}, {"minecraft:horse", RagdollRig.Shape.QUADRUPED, 1.3964844F, 1.6F},
+			{"minecraft:wolf", RagdollRig.Shape.QUADRUPED, 0.6F, 0.85F}, {"minecraft:pig", RagdollRig.Shape.QUADRUPED, 0.9F, 0.9F},
+			{"minecraft:zombie#baby", RagdollRig.Shape.HUMANOID, 0.3F, 0.975F}};
+		for (Object[] c : measured) {
+			String id = (String) c[0];
+			RagdollRig.Shape shape = (RagdollRig.Shape) c[1];
+			float wd = (Float) c[2], ht = (Float) c[3];
+			RagdollRig rig = RagdollRig.of(shape, wd, ht, id);
+			check(id + ": built from its measurements", id.equals(rig.measure), "measure " + rig.measure);
+			check(id + ": feet on the ground", Math.abs(rig.restY[shape == RagdollRig.Shape.HUMANOID ? RagdollRig.R_FOOT : RagdollRig.FR_FOOT]) < 0.02,
+				"foot y " + f(rig.restY[shape == RagdollRig.Shape.HUMANOID ? RagdollRig.R_FOOT : RagdollRig.FR_FOOT]));
+			{
+				World w = ground();
+				RagdollBody b = RagdollBody.standing(rig, 0.5, 64, 0.5, 30);
+				check(id + ": stands on the ground, not in it", worstDepth(b, w) < 0.05, "depth " + f(worstDepth(b, w)));
+				b.shove(0.05, 0, 0.02);
+				int t = run(b, w, 600);
+				check(id + ": falls and settles", t >= 0 && t < 600, "ticks " + t);
+				check(id + ": lies down", Math.abs(b.frame()[4]) < 0.45, "up.y " + f(b.frame()[4]));
+				check(id + ": nothing in the ground", worstDepth(b, w) < 0.05 * Math.max(1.0, ht / 1.8), "depth " + f(worstDepth(b, w)));
+				check(id + ": bones keep length", worstStretch(b) < 0.05, "stretch " + f(worstStretch(b)));
+				// (within its own length: a body this tall falling flat lands its middle about half its height off)
+				check(id + ": stays near where it stood", Math.hypot(b.middle()[0] - 0.5, b.middle()[2] - 0.5) < Math.max(1.6, ht),
+					"moved " + f(Math.hypot(b.middle()[0] - 0.5, b.middle()[2] - 0.5)));
+			}
+			{
+				World w = ground();
+				RagdollBody b = RagdollBody.lying(rig, 0, 70, 0, 40, true, 3);
+				int t = run(b, w, 600);
+				check(id + ": dropped, lands and settles", t >= 0 && t < 600 && b.sane(), "ticks " + t);
+				check(id + ": dropped, nothing in the ground", worstDepth(b, w) < 0.05 * Math.max(1.0, ht / 1.8), "depth " + f(worstDepth(b, w)));
+			}
+			{
+				World w = ground();
+				RagdollBody probe = RagdollBody.held(rig, 0.5, 100, 0.5, 30.0F, false, 0.45F, 0.75F);
+				double low = Double.MAX_VALUE;
+				for (int i = 0; i < rig.count; i++) {
+					low = Math.min(low, probe.y[i] - rig.radius[i]);
+				}
+				RagdollBody b = RagdollBody.held(rig, 0.5, 100 - low + 64.3, 0.5, 30.0F, false, 0.45F, 0.75F);
+				double[] x0 = b.x.clone(), y0 = b.y.clone(), z0 = b.z.clone();
+				b.step(w);
+				double snap = 0, mx = 0, my = 0, mz = 0;
+				for (int i = 0; i < rig.count; i++) {
+					mx += (b.x[i] - x0[i]) / rig.count;
+					my += (b.y[i] - y0[i]) / rig.count;
+					mz += (b.z[i] - z0[i]) / rig.count;
+				}
+				for (int i = 0; i < rig.count; i++) {
+					snap = Math.max(snap, Math.sqrt(Math.pow(b.x[i] - x0[i] - mx, 2) + Math.pow(b.y[i] - y0[i] - my, 2) + Math.pow(b.z[i] - z0[i] - mz, 2)));
+				}
+				check(id + ": let go from the arms without a snap", snap < 0.03 * Math.max(1.0, ht / 1.8), "worst point off " + f(snap));
+			}
+		}
+		check("no measured body for a mob nobody measured", MeasuredRig.fit("modded:thing", 0.6F, 1.8F, RagdollRig.Shape.HUMANOID) == null, "");
+		check("a baby zombie gets the baby's measurements", "minecraft:zombie#baby".equals(MeasuredRig.fit("minecraft:zombie", 0.3F, 0.975F,
+			RagdollRig.Shape.HUMANOID)), "");
+		check("a cow guessed a person keeps the guess", RagdollRig.of(RagdollRig.Shape.HUMANOID, 0.9F, 1.4F, "minecraft:cow").measure == null, "");
 
 		System.out.println(failures == 0 ? "All good." : failures + " failed.");
 		System.exit(failures == 0 ? 0 : 1);

@@ -1,6 +1,7 @@
 package com.jaymoskitchen.ragdoll;
 
 import com.jaymoskitchen.JaymosKitchen;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
@@ -56,7 +57,14 @@ public final class RagdollShapes {
 			|| category == MobCategory.WATER_AMBIENT || category == MobCategory.UNDERGROUND_WATER_CREATURE || category == MobCategory.AXOLOTLS;
 	}
 
+	/**
+	 * The body's rig: measured from its model when Ragdoll Deaths measured one of its kind (MeasuredRig: vanilla mobs, a
+	 * baby by its own when much smaller), else the shape guessed from its size. A player is built as the mannequin, the
+	 * same model.
+	 */
 	public static RagdollRig rig(EntityType<?> type, float width, float height) {
-		return RagdollRig.of(of(type, width, height), width, height);
+		RagdollRig.Shape shape = of(type, width, height);
+		String id = type == EntityTypes.PLAYER ? "minecraft:mannequin" : BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+		return RagdollRig.of(shape, width, height, MeasuredRig.fit(id, width, height, shape));
 	}
 }

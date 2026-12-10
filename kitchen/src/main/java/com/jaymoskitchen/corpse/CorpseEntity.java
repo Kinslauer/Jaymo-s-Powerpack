@@ -486,6 +486,9 @@ public class CorpseEntity extends Entity {
 	}
 	/** (0.5.1) Its rig, saved with it: shape id (-1 until known), and the standing size it was built for. */
 	private int rigShape = -1;
+	/** The measured body its rig was built from (MeasuredRig), or null for a guessed shape. */
+	@Nullable
+	private String rigMeasure;
 	private float rigWidth, rigHeight;
 	private @Nullable RagdollRig rigCache;
 	/** (0.5.1) Points loaded from a save (relative to where it was), put back on the first tick. */
@@ -765,8 +768,9 @@ public class CorpseEntity extends Entity {
 				rigShape = rigCache.shape.ordinal();
 				rigWidth = rigCache.width;
 				rigHeight = rigCache.height;
+				rigMeasure = rigCache.measure;
 			} else {
-				rigCache = RagdollRig.of(RagdollRig.Shape.byId(rigShape), rigWidth, rigHeight);
+				rigCache = RagdollRig.of(RagdollRig.Shape.byId(rigShape), rigWidth, rigHeight, rigMeasure);
 			}
 		}
 		return rigCache;
@@ -783,6 +787,7 @@ public class CorpseEntity extends Entity {
 		this.rigShape = body.rig.shape.ordinal();
 		this.rigWidth = body.rig.width;
 		this.rigHeight = body.rig.height;
+		this.rigMeasure = body.rig.measure;
 		this.ragdoll = new CorpseRagdoll(this, body, keel);
 	}
 
@@ -6305,6 +6310,7 @@ public class CorpseEntity extends Entity {
 		this.rigShape = input.getIntOr("RigShape", -1);
 		this.rigWidth = input.getFloatOr("RigW", 0.0F);
 		this.rigHeight = input.getFloatOr("RigH", 0.0F);
+		this.rigMeasure = input.getString("RigMeasure").orElse(null);
 		this.rigCache = null;
 		List<Float> points = input.read("Points", Codec.FLOAT.listOf()).orElse(List.of());
 		int propped = input.getIntOr("Propped", -1);
@@ -6397,6 +6403,9 @@ public class CorpseEntity extends Entity {
 			output.putInt("RigShape", rigShape);
 			output.putFloat("RigW", rigWidth);
 			output.putFloat("RigH", rigHeight);
+			if (rigMeasure != null) {
+				output.putString("RigMeasure", rigMeasure);
+			}
 		}
 		if (ragdoll != null) {
 			float[] relative = ragdoll.body.relative(getX(), getY(), getZ());
