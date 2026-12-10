@@ -24016,3 +24016,10 @@ chunks round its middle, down from 12).
 
 - `Ui.panel`, `Ui.panelFramed` and `Ui.window` note where each panel is drawn, so Powers' text-room net keeps a line too long for a Kingdoms panel sliding inside it instead of running past the edge (shared style regenerated from `tools/ui_style/core.java.txt`).
 - Built; not played.
+
+## 0.18.95 (2026-12-10): Fighting styles chosen per weapon family, from the menu (#3061)
+
+- Fighting styles are now chosen per kind of weapon and remembered (Andy's pick): Still Water with blades, Iron Gate with axes, Deep Root bare-handed, and so on, so swapping weapons swaps style.
+- Chosen from the Fighting styles page of Powers' Strings and Styles tab: pick the weapon kind, then a learnt style or plain. Each style shows four bars (swing cost, block cost, speed, wind) against plain, and the unlearnt ones say how to learn them. Sneak-using a Training Post still steps through them for the weapon in hand.
+- Learnt styles and choices are now told to their owner (Styles.LEARNED, CHOSEN_BY); Styles.Pick payload, client/forms/StylesClient.
+- Built; not played.
