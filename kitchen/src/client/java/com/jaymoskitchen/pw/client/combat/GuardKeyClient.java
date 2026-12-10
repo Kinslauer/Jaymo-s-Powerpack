@@ -158,7 +158,9 @@ public final class GuardKeyClient {
 		if (!down()) {
 			retryHintShown = false;
 			waitRelease = false;
-		} else if (Tempo.guardLocked(player) && !player.isUsingItem() && time - feintAt > FEINT_GRACE) {
+		} else if (Tempo.guardLocked(player) && !player.isUsingItem() && !(sent && com.jaymoskitchen.pw.combat.BareGuard.can(player))
+			&& time - feintAt > FEINT_GRACE) {
+			// (bare fists already up stay up through a flinch, as a raised weapon does: BareGuard)
 			waitRelease = true;
 		} else if (time - feintAt <= FEINT_GRACE) {
 			waitRelease = false;
