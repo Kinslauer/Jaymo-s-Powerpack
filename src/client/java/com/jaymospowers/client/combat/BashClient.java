@@ -214,7 +214,10 @@ public final class BashClient {
 		}
 		ClientPlayNetworking.send(Bash.Tap.INSTANCE);
 		wait = Shove.COOLDOWN;
-		if (player.onGround() && !player.isPassenger()) {
+		Minecraft minecraft = Minecraft.getInstance();
+		boolean fish = com.jaymospowers.fishing.LiveFish.isFish(minecraft.crosshairPickEntity) || com.jaymospowers.core.Carry.isCarrying(player);
+		if (player.onGround() && !player.isPassenger() && !fish) {
+			// (a tap that grabs a fish, or knocks one dead in your hand, doesn't step you into the water)
 			Vec3 look = Vec3.directionFromRotation(0.0F, player.getYRot());
 			player.setDeltaMovement(look.x * Shove.LUNGE, player.getDeltaMovement().y, look.z * Shove.LUNGE);
 		}

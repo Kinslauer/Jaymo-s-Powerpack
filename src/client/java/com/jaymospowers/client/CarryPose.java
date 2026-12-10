@@ -57,9 +57,16 @@ public final class CarryPose {
 		}
 	}
 
-	/** A live fish, held up broadside across the arms to be seen. */
+	/**
+	 * A live fish, hung by its tail from the right hand, head down and its side to you, flopping (Andy, 2026-12-09: "it was
+	 * floating instead of sitting in my hand flopping from the tail"). The hand is where a severed part's is
+	 * ({@code SeveredPart.HAND_*}: right, up from the feet, ahead); the grip is this far in from the tail's end (blocks).
+	 * It swings from the grip side to side and to and fro, in bursts ({@link #FISH_FLOP}, {@link #FISH_TWIST} degrees at most,
+	 * {@link #FISH_REST} of that between bursts), and its body kicks ({@link #FISH_KICK}).
+	 */
 	static final RenderStateDataKey<Boolean> FISH_KEY = RenderStateDataKey.create(() -> "jaymospowers:carry_fish");
-	static final float FISH_Y = 1.15F, FISH_AHEAD = 0.6F, FISH_THRASH = 7.0F;
+	static final float FISH_HAND_RIGHT = 0.36F, FISH_HAND_UP = 1.02F, FISH_HAND_AHEAD = 0.5F, FISH_GRIP = 0.06F;
+	static final float FISH_FLOP = 28.0F, FISH_TWIST = 14.0F, FISH_KICK = 18.0F, FISH_REST = 0.2F;
 
 	/** {@code width}: of what's held (blocks), so the arms spread round a wide one overhead. */
 	public record Holding(int hold, boolean animal, float time, float width) {
@@ -150,7 +157,7 @@ public final class CarryPose {
 		state.isAutoSpinAttack = false;
 		state.shadowRadius = 0.0F;
 		if (com.jaymospowers.fishing.LiveFish.isFish(entity)) {
-			// held upright, not flopped on its side
+			// held by the tail, not flopped on its side as on the ground
 			state.isInWater = true;
 			state.setData(FISH_KEY, true);
 		} else {
@@ -183,10 +190,7 @@ public final class CarryPose {
 				WindPose.tiltLike(carrier, held.partialTicks(), poseStack);
 			}
 			if (state.getData(FISH_KEY) != null) {
-				poseStack.translate(0.0F, FISH_Y - held.height() * 0.5F, -FISH_AHEAD);
-				poseStack.rotateDegrees(Axis.YP, 90.0F + held.left() * BODY_SWAY);
-				// it kicks in your hands now and then
-				poseStack.rotateDegrees(Axis.XP, Mth.sin(held.time() * 1.1F) * FISH_THRASH * Math.max(0.0F, Mth.sin(held.time() * 0.07F)));
+				fishHold(poseStack, held);
 			} else {
 				hold(poseStack, held);
 			}
@@ -198,6 +202,26 @@ public final class CarryPose {
 			// limp from the throw: tumbling over along its flight, down on landing and up again
 			ThrownFlight.rotate(thrown, state, poseStack, entityScale);
 		}
+	}
+
+	/**
+	 * A live fish from its carrier's feet to hanging by the tail from the right hand: the hand, the swing from the grip
+	 * (side to side and to and fro, in bursts, and the carrier's sway), then the fish turned tail up and side on, and
+	 * lowered so the grip is just in from the tail's end. Its box's width is taken for its length.
+	 */
+	private static void fishHold(PoseStack poseStack, Held held) {
+		float t = held.time();
+		// bursts of thrashing with stiller spells between, as a landed fish does
+		float burst = Math.max(FISH_REST, Mth.sin(t * 0.11F) * 0.5F + Mth.sin(t * 0.047F + 1.3F) * 0.5F);
+		poseStack.translate(FISH_HAND_RIGHT, FISH_HAND_UP, -FISH_HAND_AHEAD);
+		poseStack.rotateDegrees(Axis.ZP, Mth.sin(t * 1.3F) * FISH_FLOP * burst - held.left() * BODY_SWAY);
+		poseStack.rotateDegrees(Axis.XP, Mth.cos(t * 0.9F) * FISH_TWIST * burst + held.back() * BODY_SWAY);
+		// tail up (its +Z), side on to you (its back to your left)
+		poseStack.rotateDegrees(Axis.ZP, 90.0F);
+		poseStack.rotateDegrees(Axis.YP, 90.0F);
+		// its body kicks against the grip
+		poseStack.rotateDegrees(Axis.YP, Mth.sin(t * 2.1F) * FISH_KICK * burst);
+		poseStack.translate(0.0F, -held.height() * 0.5F, -(held.width() * 0.5F - FISH_GRIP));
 	}
 
 	/** Moves a body from its carrier's feet into the hold. */

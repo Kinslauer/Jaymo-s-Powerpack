@@ -212,6 +212,10 @@ public final class Bash {
 			ServerPlayer player = context.player();
 			// (a tap is the shove, or the grab on a foe who is down or getting up: Seize.grabDown; held and let go is the
 			// grab: Seize.Ready)
+			// (Andy, 2026-12-09) with a live fish in hand the tap knocks it dead; at a live fish, it grabs it by the tail
+			if (com.jaymospowers.fishing.LiveFish.whack(player) || !CHARGING.containsKey(player) && com.jaymospowers.core.Carry.grabFish(player)) {
+				return;
+			}
 			if (!CHARGING.containsKey(player) && !Seize.grabDown(player)) {
 				Shove.shove(player);
 			}

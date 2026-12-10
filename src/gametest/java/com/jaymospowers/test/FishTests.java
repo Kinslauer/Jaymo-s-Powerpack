@@ -1,0 +1,154 @@
+package com.jaymospowers.test;
+
+import com.jaymospowers.combat.StrayBlows;
+import com.jaymospowers.core.Carry;
+import com.jaymospowers.fishing.FishSpecies;
+import com.jaymospowers.fishing.LiveFish;
+import com.jaymospowers.fishing.Species;
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+
+/**
+ * Andy (2026-12-09): "the catfish is visible but i was unable to hurt it or grab it ... the hitbox while it is flopping
+ * needs to be hittable ... the grab input should change from right click to F+M1 tap ... there should be an option to
+ * execute it there". A player's blow lands on a wild fish, swimming or flopping on the bank, even one the crosshair isn't
+ * on; F + a tap grabs one by the tail into the right hand, and a tap with it in hand knocks it dead.
+ */
+public final class FishTests {
+	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
+		if (!ok) {
+			throw helper.assertionException(what, args);
+		}
+	}
+
+	/** Which damage listeners turn {@code source} away from {@code target} (to name the one in a failure). */
+	@SuppressWarnings("unchecked")
+	private static List<String> refusers(final LivingEntity target, final DamageSource source, final float amount) {
+		final List<String> out = new ArrayList<>();
+		try {
+			final Event<ServerLivingEntityEvents.AllowDamage> event = ServerLivingEntityEvents.ALLOW_DAMAGE;
+			Class<?> c = event.getClass();
+			Field handlers = null;
+			while (c != null && handlers == null) {
+				for (final Field f : c.getDeclaredFields()) {
+					if (f.getType().isArray()) {
+						handlers = f;
+					}
+				}
+				c = c.getSuperclass();
+			}
+			if (handlers == null) {
+				return out;
+			}
+			handlers.setAccessible(true);
+			for (final Object h : (Object[]) handlers.get(event)) {
+				if (h instanceof ServerLivingEntityEvents.AllowDamage allow && !allow.allowDamage(target, source, amount)) {
+					out.add(h.getClass().getName());
+				}
+			}
+		} catch (final ReflectiveOperationException e) {
+			out.add("(couldn't read: " + e + ")");
+		}
+		return out;
+	}
+
+	private static LivingEntity catfish(final GameTestHelper helper, final BlockPos at) {
+		final EntityType<?> type = FishSpecies.type(Species.CATFISH);
+		check(helper, type != null, "the catfish is registered");
+		return (LivingEntity) helper.spawn(type, at);
+	}
+
+	private static void struck(final GameTestHelper helper, final LivingEntity fish) {
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		player.setPos(fish.getX() + 1.2, fish.getY(), fish.getZ());
+		final float before = fish.getHealth();
+		final DamageSource source = player.damageSources().playerAttack(player);
+		final List<String> refusing = refusers(fish, source, 3.0F);
+		player.attack(fish);
+		final float after = fish.getHealth();
+		check(helper, after < before || !fish.isAlive(), "a bare-handed blow hurts the fish (%s -> %s); refused by %s", before, after, refusing);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void swimmingFishTakesABlow(final GameTestHelper helper) {
+		for (int x = 0; x < 3; x++) {
+			for (int z = 0; z < 3; z++) {
+				for (int y = 1; y < 3; y++) {
+					helper.setBlock(new BlockPos(x, y, z), Blocks.WATER);
+				}
+			}
+		}
+		struck(helper, catfish(helper, new BlockPos(1, 1, 1)));
+	}
+
+	@GameTest
+	public void floppingFishTakesABlow(final GameTestHelper helper) {
+		struck(helper, catfish(helper, new BlockPos(1, 1, 1)));
+	}
+
+	private static void water(final GameTestHelper helper) {
+		for (int x = 0; x < 4; x++) {
+			for (int z = 0; z < 4; z++) {
+				for (int y = 1; y < 3; y++) {
+					helper.setBlock(new BlockPos(x, y, z), Blocks.WATER);
+				}
+			}
+		}
+	}
+
+	/** {@code player} stood at {@code from} (relative), looking at {@code at}'s middle. */
+	private static void lookAt(final GameTestHelper helper, final ServerPlayer player, final Vec3 from, final Vec3 at) {
+		final Vec3 feet = helper.absoluteVec(from);
+		player.snapTo(feet.x, feet.y, feet.z, 0.0F, 0.0F);
+		player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, at);
+	}
+
+	@GameTest
+	public void aSwingNeverPassesOverAFish(final GameTestHelper helper) {
+		water(helper);
+		final LivingEntity fish = catfish(helper, new BlockPos(1, 1, 1));
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		// looking straight away from it: the crosshair is nowhere near
+		lookAt(helper, player, new Vec3(2.5, 3.0, 1.5), helper.absoluteVec(new Vec3(8.5, 3.6, 1.5)));
+		check(helper, !StrayBlows.spared(player, fish), "a swing takes in a fish it isn't aimed at");
+		final LivingEntity pig = (LivingEntity) helper.spawn(EntityTypes.PIG, new BlockPos(5, 1, 5));
+		check(helper, StrayBlows.spared(player, pig), "but still passes over a pig it isn't aimed at");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void fTapGrabsAFishByTheTailAndATapKillsIt(final GameTestHelper helper) {
+		water(helper);
+		final LivingEntity fish = catfish(helper, new BlockPos(1, 1, 1));
+		((net.minecraft.world.entity.Mob) fish).setNoAi(true);
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setGameMode(GameType.SURVIVAL);
+		lookAt(helper, player, new Vec3(3.2, 3.0, 1.5), fish.getBoundingBox().getCenter());
+		check(helper, LiveFish.inReach(player) == fish, "the fish in front is the one in reach");
+		check(helper, Carry.grabFish(player), "F + a tap grabs it");
+		check(helper, Carry.inArms(player) == fish, "it's in hand");
+		final Carry.Carrying carrying = player.getAttached(Carry.CARRYING);
+		check(helper, carrying != null && carrying.hold() == Carry.PART, "hung from the right hand, as a severed part is");
+		check(helper, LiveFish.whack(player), "a tap with it in hand knocks it dead");
+		check(helper, !fish.isAlive() || fish.isRemoved(), "it's dead");
+		check(helper, Carry.inArms(player) == null, "and out of hand");
+		helper.succeed();
+	}
+}

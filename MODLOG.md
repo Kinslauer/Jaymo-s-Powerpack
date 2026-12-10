@@ -13944,3 +13944,21 @@ The control hints offered "U giant" while gliding, rolling or on thrusters, but 
 
 - **Pause menu**: the "Nanites" button in the corner only shows once you have nanites absorbed (Andy 2026-12-09). The nanites menu key and `/nano menu` don't open the Nanites screen before then either; the same check the H menu tab and the ] wheel slot already used (`NanoAttachments.absorbed()`), via `NaniteBodyClient.hasNanites` and `NanoInput.tick`.
 - Built by CI; not played.
+
+## 0.32.84 (2026-12-09): Lakes slope down to lower land instead of standing as a wall of water (#3043)
+
+- Dynamic Waters (`ports/dynamicwaters`): a lake whose surface stood more than a few blocks above the land beside it
+  built no bank there, so at a chunk edge its water stood as a sheer wall dropping into the valley (Andy's clip,
+  2026-12-09: a lake at y 82 beside a valley at y 73, x 1120 z 224). Land like that now gets a grassy berm that holds
+  the lake: as high as the water right beside it, a block lower for each block out, up to 16 blocks out
+  (`LakeHollows.bermTop`, used by `HydrologyManager`'s lake shore step). Both chunks at a lake's edge work out the
+  same berm. Only newly made chunks change; the wall already in the server world stays.
+- Built; not played.
+
+## 0.32.85 (2026-12-10): fish: blows land, F+M1 tap grab, held by the tail, knock dead in hand (#3044)
+
+- **Fish take blows**: Andy (2026-12-09) couldn't hurt a catfish in the water or a fish flopping on the bank. Combo Clash's swing passes over anyone the crosshair isn't exactly on and you aren't fighting (`StrayBlows`, kept so villagers beside a foe aren't struck), and a fish is too small and quick to keep under the crosshair, so every blow skipped it. A wild fish or crab (not one someone holds) is never passed over now: any swing that takes it in lands.
+- **F+M1 tap grabs a fish** ("the grab input should change from right click to F+M1 tap"): with a bare hand, the fish you aim at, or the nearest in front within 40 degrees and a grab's reach, is taken by the tail (`Carry.grabFish`, `LiveFish.inReach`, from `Bash`'s tap ahead of the ground grab and the shove). Sneak + right click no longer grabs a live fish; holding a landed catch up from the pack, letting go into water and the sneak + hold right click throw are as before. The tap's lunge is skipped at a fish or with one in hand.
+- **Held by the tail, flopping**: a held fish takes the severed part's one-hand hold (`Carry.PART`: right arm out, first-person hand at hip height, one hand so the other is free) and is drawn hanging head down from the hand, side on, swinging from the grip and kicking in bursts with stiller spells between (`CarryPose.fishHold`), where it used to float broadside in front of you.
+- **Knock it dead in hand** ("there should be an option to execute it there"): a tap of attack with a live fish in hand (F held or not) kills it with a knock (`LiveFish.whack`, `LiveFish.Whack` payload from `FishingRealClient`, taken before Combo Clash reads the key). One held up out of the pack goes back in, dead; a wild one dies where it's set down. The in-hand hint says so.
+- Game tests (`FishTests`): a blow hurts a fish swimming and on the bank, a swing never passes over a fish but still passes over a pig it isn't aimed at, F+tap grabs the fish in front into the PART hold, a tap kills it and empties the hand. Built and game-tested; not played (the pose angles and the flop are untested by eye).

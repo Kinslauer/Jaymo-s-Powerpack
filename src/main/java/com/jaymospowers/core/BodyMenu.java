@@ -33,6 +33,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -215,6 +216,22 @@ public final class BodyMenu {
 		FabricLoaderShare.put();
 		// Powers' own: bring them round, roll them over, drag them, lift them, shake a faint awake, pull out a blade stuck in them
 		add("jaymospowers:revive", 10, (player, body) -> Downed.isDowned(body), Downed::reviveChosen);
+		// (Andy, 2026-12-09, his downed-rescue pick: "anyone can feed you") food or drink you carry, for a downed player
+		// awake enough to swallow: what's in your hand first, else the first you carry
+		add("jaymospowers:feed", 8, (player, body) -> body instanceof ServerPlayer lying && com.jaymospowers.core.wounds.DownedEating.able(lying)
+			&& !com.jaymospowers.core.wounds.DownedEating.fare(player, lying).isEmpty(), (player, body) -> {
+				ServerPlayer lying = (ServerPlayer) body;
+				ItemStack fare = com.jaymospowers.core.wounds.DownedEating.fare(player, lying);
+				if (fare.isEmpty() || !com.jaymospowers.core.wounds.DownedEating.feed(lying, player, fare)) {
+					player.sendOverlayMessage(Component.translatable("message.jaymospowers.feed.cant", lying.getDisplayName())
+						.withStyle(net.minecraft.ChatFormatting.GRAY));
+					return false;
+				}
+				player.getInventory().setChanged();
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.feed.fed", lying.getDisplayName()).withStyle(net.minecraft.ChatFormatting.GRAY));
+				lying.sendOverlayMessage(Component.translatable("message.jaymospowers.feed.fed_you", player.getDisplayName()).withStyle(net.minecraft.ChatFormatting.GRAY));
+				return false;
+			});
 		add("jaymospowers:shake", 12, (player, body) -> body instanceof ServerPlayer lying && Fainting.out(lying),
 			(player, body) -> {
 				Fainting.shakeAwake(player, (ServerPlayer) body);
