@@ -159,9 +159,9 @@ public class RotorEntity extends BlockEntity {
 			if (rotor() == Rotor.WATERWHEEL) {
 				server.playSound(null, worldPosition, furl ? SoundEvents.WOODEN_TRAPDOOR_CLOSE : SoundEvents.WOODEN_TRAPDOOR_OPEN, SoundSource.BLOCKS, 1.0F, 0.6F);
 			} else {
-				server.playSound(null, worldPosition, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, furl ? 0.7F : 0.9F);
+				server.playSound(null, worldPosition, BlockSfx.place(SoundEvents.WOOL), SoundSource.BLOCKS, 1.0F, furl ? 0.7F : 0.9F);
 			}
-			server.playSound(null, worldPosition, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.5F, 0.6F);
+			server.playSound(null, worldPosition, BlockSfx.place(SoundEvents.CHAIN), SoundSource.BLOCKS, 0.5F, 0.6F);
 			if (furl) {
 				// it stops at once: the next check would leave its machine working a moment longer
 				check(server);

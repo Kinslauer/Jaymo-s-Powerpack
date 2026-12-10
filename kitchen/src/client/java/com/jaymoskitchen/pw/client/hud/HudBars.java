@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.hud;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.client.hud.HudStyle;
 import com.jaymoskitchen.client.hud.HudZones;
 import com.jaymoskitchen.pw.JaymosPowers;
@@ -91,7 +92,7 @@ public final class HudBars {
 		bar.caption = caption;
 		bar.number = number;
 		bar.at = ticks;
-		bar.until = ticks + ((style & 7) != HOLD ? SHOWN_TICKS : bar.gap < 0 ? HOLD_FIRST : Mth.clamp(bar.gap * 3 / 2 + 3, HOLD_LEAST, HOLD_MOST));
+		bar.until = ticks + ((style & 7) != HOLD ? SHOWN_TICKS : bar.gap < 0 ? HOLD_FIRST : KMth.clamp(bar.gap * 3 / 2 + 3, HOLD_LEAST, HOLD_MOST));
 	}
 
 	/** Takes a bar down at once (one timed on this side, let go). */
@@ -114,7 +115,8 @@ public final class HudBars {
 		}
 	}
 
-	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	private static void draw(GuiGraphicsExtractor graphics) {
+		DeltaTracker delta = net.minecraft.client.Minecraft.getInstance().getDeltaTracker();
 		Minecraft minecraft = Minecraft.getInstance();
 		if (BARS.isEmpty() || minecraft.player == null || minecraft.player.isSpectator()) {
 			return;
@@ -123,7 +125,7 @@ public final class HudBars {
 		float partial = delta.getGameTimeDeltaPartialTick(false);
 		for (Map.Entry<String, Bar> entry : BARS.entrySet()) {
 			Bar bar = entry.getValue();
-			float fill = Mth.clamp(Mth.lerp(partial, bar.lastShown, bar.shown), 0.0F, 1.0F);
+			float fill = KMth.clamp(Mth.lerp(partial, bar.lastShown, bar.shown), 0.0F, 1.0F);
 			String id = "jaymoskitchen:bar/" + entry.getKey();
 			switch (bar.kind()) {
 				case GAUGE -> gauge(graphics, font, id, bar, fill);

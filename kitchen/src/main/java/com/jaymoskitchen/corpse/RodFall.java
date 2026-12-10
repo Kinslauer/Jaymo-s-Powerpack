@@ -95,7 +95,7 @@ public final class RodFall {
 			}
 		}
 		level.playSound(null, mob.getX(), mob.getY() + mob.getBbHeight() * 0.5, mob.getZ(),
-			blaze ? SoundEvents.BLAZE_SHOOT : SoundEvents.BREEZE_DEATH, SoundSource.HOSTILE, 0.4F, blaze ? 0.6F : 1.3F);
+			blaze ? SoundEvents.BLAZE_SHOOT.value() : SoundEvents.BREEZE_DEATH, SoundSource.HOSTILE, 0.4F, blaze ? 0.6F : 1.3F);
 	}
 
 	private static void drop(ServerLevel level, LivingEntity mob, Ring ring, double angle, double scale, ItemStack stack, boolean spent,

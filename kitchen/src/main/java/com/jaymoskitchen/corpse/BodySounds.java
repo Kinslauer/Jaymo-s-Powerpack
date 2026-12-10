@@ -7,7 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -45,9 +45,9 @@ final class BodySounds {
 			float volume = Math.max(QUIETEST, loud * (heavy ? 1.0F : LIMB_SHARE));
 			float pitch = (heavy ? 0.75F : 1.0F) + level.getRandom().nextFloat() * 0.15F;
 			if (!block.isAir()) {
-				SoundType sound = block.getSoundType();
-				level.playSound(null, x, y, z, heavy ? sound.getFallSound() : sound.getStepSound(), SoundSource.NEUTRAL,
-					volume * sound.getVolume(), pitch * sound.getPitch());
+				net.minecraft.world.level.block.sounds.BlockSoundSet sound = block.getSounds(level);
+				level.playSound(null, x, y, z, com.jaymoskitchen.BlockSfx.get(heavy ? sound.fallSound() : sound.stepSound()), SoundSource.NEUTRAL,
+					volume * sound.volume(), pitch * sound.pitch());
 				if (heavy && speed >= DUST) {
 					int count = (int) Math.min(16, 4 + speed);
 					level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, block), x, y + 0.05, z, count, 0.2, 0.02, 0.2, 0.15);

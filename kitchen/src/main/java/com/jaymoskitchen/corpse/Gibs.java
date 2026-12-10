@@ -524,7 +524,7 @@ public final class Gibs {
 		Insides insides = Insides.of(corpse);
 		float size = goreSize(width);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.SKELETON_HURT, SoundSource.HOSTILE, 0.8F, 0.8F);
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.BONE_BLOCK_BREAK, SoundSource.HOSTILE, 1.0F, 1.0F);
+		level.playSound(null, at.x, at.y, at.z, BlockSfx.breakOf(SoundEvents.BONE_BLOCK), SoundSource.HOSTILE, 1.0F, 1.0F);
 		throwPiece(level, at, away, width, Gib.RIBS, insides, size, REMAINS_LIFE, speed);
 		throwPiece(level, at, away, width, Gib.SPINE, insides, size, REMAINS_LIFE, speed);
 		for (int i = 1 + random.nextInt(2); i > 0; i--) {
