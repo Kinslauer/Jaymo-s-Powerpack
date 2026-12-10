@@ -2725,16 +2725,7 @@ public class CorpseEntity extends Entity {
 			return false;
 		}
 		boolean pocket = kind != CorpseKind.PLAYER && fitsInPocket();
-		Component bar;
-		if (pocket) {
-			bar = Component.translatable("bar.jaymoskitchen.lifting");
-		} else {
-			ensureRagdoll();
-			bar = Component.translatable("bar.jaymoskitchen.taking_hold", Component.translatable(gripName(ragdoll.body.rig, nearestGrip(player))));
-		}
-		if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
-			HudBars.hold(sp, "corpse_lift", Math.min(1.0F, held / (float) DRAG_HOLD_TICKS), HudBars.GREY, bar, true);
-		}
+		// (Andy, 2026-12-10: the load bars come off the lifting actions, as in Jaymo's Powers' own lifts: no bar while you take hold)
 		if (held < DRAG_HOLD_TICKS) {
 			return true;
 		}
@@ -3605,18 +3596,7 @@ public class CorpseEntity extends Entity {
 			}
 			return drags ? drag(level, player) : carry(level, player);
 		}
-		if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
-			Component bar;
-			if (drags) {
-				// the part nearest to hand, the one the drag will take
-				ensureRagdoll();
-				bar = Component.translatable("bar.jaymoskitchen.taking_hold",
-					Component.translatable(gripName(ragdoll.body.rig, nearestGrip(player))));
-			} else {
-				bar = Component.translatable("bar.jaymoskitchen.lifting");
-			}
-			HudBars.hold(sp, "corpse_lift", held / (float) LIFT_TICKS, HudBars.GREY, bar, true);
-		}
+		// (no load bar while taking hold: Andy, 2026-12-10, as in Jaymo's Powers' lifts)
 		return InteractionResult.SUCCESS_SERVER;
 	}
 

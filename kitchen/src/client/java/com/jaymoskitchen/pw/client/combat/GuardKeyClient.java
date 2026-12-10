@@ -25,8 +25,8 @@ import net.minecraft.world.InteractionHand;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The guard key (F) on this side ({@link GuardKey}). Andy (2026-11-28): "move blocking to f as well", and "the counters
- * should move to f as well". Held, it raises what blocks in your hands (a shield in the off hand first, else the weapon),
+ * The guard key (F) on this side ({@link GuardKey}), in combat mode only ({@link #down}). Andy (2026-11-28): "move
+ * blocking to f as well", and "the counters should move to f as well". Held, it raises what blocks in your hands (a shield in the off hand first, else the weapon),
  * through vanilla's own use, so the guard, parry and perfect parry are {@code combat.Guard}'s as before; let go, it comes
  * down. Vanilla lets a raised item down when right click is up; while F holds it, it stays ({@code GuardKeyHoldMixin}).
  * <p>
@@ -83,17 +83,11 @@ public final class GuardKeyClient {
 
 	/**
 	 * Whether a press of vanilla's swap-hands is spent unused. Andy (2026-11-30): "f swap should not fire when in combat mode
-	 * across the board": in combat mode always, whatever is held and whatever key it's on. Out of it, only where it's on the
-	 * guard's key and there's something for that to raise; otherwise it swaps as ever.
+	 * across the board": in combat mode always, whatever is held and whatever key it's on. Out of it F swaps hands as ever
+	 * (the guard is combat mode's only, {@link #down}).
 	 */
 	private static boolean noSwap(@Nullable LocalPlayer player, @Nullable KeyMapping guard, KeyMapping swap) {
-		if (player == null) {
-			return false;
-		}
-		if (CombatModeClient.active()) {
-			return true;
-		}
-		return guard != null && !guard.isUnbound() && swap.same(guard) && (GuardKey.guards(player) || powerOwns(player));
+		return player != null && CombatModeClient.active();
 	}
 
 	/** The key's mapping (hints name its binding), or null before {@link #init}. */
@@ -101,15 +95,19 @@ public final class GuardKeyClient {
 		return key;
 	}
 
-	/** Whether the guard key is held. */
+	/**
+	 * Whether the guard key is held. Only in combat mode (Andy, Vanilla+ 2026-12-10: "the F to block functionality and all
+	 * other current functionality should all still be there, just within combat mode"): out of it F is vanilla's swap-hands
+	 * again, and the guard, parry, feint, shaky block, bash, kick, grab and shield bang that ride on it all wait for combat mode.
+	 */
 	public static boolean down() {
 		KeyMapping k = key;
-		return k != null && k.isDown();
+		return k != null && k.isDown() && CombatModeClient.active();
 	}
 
-	/** Whether the guard key went down this tick (for a counter: one press, one counter). */
+	/** Whether the guard key went down this tick (for a counter: one press, one counter), in combat mode. */
 	public static boolean pressed() {
-		return presses > 0;
+		return presses > 0 && CombatModeClient.active();
 	}
 
 	/** Whether one of the powers has the guard key just now (its own guard or counter, not a raised weapon). */
@@ -172,7 +170,7 @@ public final class GuardKeyClient {
 		}
 		boolean closeGuard = false;
 		// (Kingdoms' spirit-stands b6) with a mana spirit out F is its guard, in combat mode too
-		boolean held = (down() && !waitRelease && (!CombatModeClient.active() || GuardKey.guards(player) || com.jaymoskitchen.pw.compat.KingdomsCompat.spiritOut(player))
+		boolean held = (down() && !waitRelease && (GuardKey.guards(player) || com.jaymoskitchen.pw.compat.KingdomsCompat.spiritOut(player))
 			&& !powerOwns(player) || closeGuard)
 			&& minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()
 			// (a bash charging lets the guard down for its wind-up, and a kick for its recovery: BashClient)
