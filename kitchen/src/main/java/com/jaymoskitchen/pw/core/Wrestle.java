@@ -60,9 +60,16 @@ public final class Wrestle {
 		return granted.test(player) ? GRANTED_BRAWN : KitchenCompat.brawn(player);
 	}
 
+	/**
+	 * How much over a man's bulk still counts as a man's (a share): a zombie, a villager or a pillager stands 1.95 to a
+	 * man's 1.8, and Vanilla+ (Kitchen without Jaymo's Powers) has no brawn to give but Strength, so without this every
+	 * grab of one ended in "too strong" (Andy, Vanilla+ 2026-12-10: "grabs also dont seem to work").
+	 */
+	static final double MAN_SLACK = 0.25;
+
 	/** The brawn a takedown of {@code mob} wants: {@link #BASE_BRAWN}, and one more for each time its bulk is a man's. */
 	public static int need(Mob mob) {
 		double ratio = BlastGore.bulk(mob) / BlastGore.MAN_BULK;
-		return BASE_BRAWN + Math.max(0, (int) Math.ceil(ratio) - 1);
+		return BASE_BRAWN + Math.max(0, (int) Math.ceil(ratio - MAN_SLACK) - 1);
 	}
 }
