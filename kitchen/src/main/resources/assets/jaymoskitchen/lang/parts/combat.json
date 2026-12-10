@@ -106,5 +106,21 @@
 	"wounds.jaymoskitchen.part.right_arm": "Right arm",
 	"wounds.jaymoskitchen.part.right_foot": "Right foot",
 	"wounds.jaymoskitchen.part.right_leg": "Right leg",
-	"wounds.jaymoskitchen.part.wings": "Wings"
+	"wounds.jaymoskitchen.part.wings": "Wings",
+	"armour.jaymoskitchen.cloth": "Padding: soaks up blunt blows, parts for a cut.",
+	"armour.jaymoskitchen.mail": "Mail: turns cuts, thrusts find its gaps.",
+	"armour.jaymoskitchen.plate": "Plate: turns cuts, blunt blows crush it.",
+	"weapon_kind.jaymoskitchen.axe": "Cuts and crushes. Best at arm's length.",
+	"weapon_kind.jaymoskitchen.claw": "Cuts. Best close in.",
+	"weapon_kind.jaymoskitchen.dagger": "Thrusts. Best close in.",
+	"weapon_kind.jaymoskitchen.fist": "Blunt. Best close in.",
+	"weapon_kind.jaymoskitchen.greatsword": "Cuts. Best at a long sword's length.",
+	"weapon_kind.jaymoskitchen.hammer": "Blunt. Best at a long arm's length.",
+	"weapon_kind.jaymoskitchen.mace": "Blunt. Best at arm's length.",
+	"weapon_kind.jaymoskitchen.polearm": "Cuts and thrusts. Wants room.",
+	"weapon_kind.jaymoskitchen.polehammer": "Crushes and thrusts. Wants room.",
+	"weapon_kind.jaymoskitchen.rapier": "Thrusts. Best at a sword's length.",
+	"weapon_kind.jaymoskitchen.spear": "Thrusts. Wants room.",
+	"weapon_kind.jaymoskitchen.staff": "Blunt. Wants room.",
+	"weapon_kind.jaymoskitchen.sword": "Cuts. Best at a sword's length."
 }
