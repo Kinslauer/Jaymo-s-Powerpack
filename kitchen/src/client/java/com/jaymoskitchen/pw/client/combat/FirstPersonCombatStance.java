@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.client.LedgeClient;
 import com.jaymoskitchen.pw.client.armory.TaczFirstPerson;
 import com.jaymoskitchen.pw.client.power.web.FirstPersonCompat;
@@ -244,7 +245,7 @@ public final class FirstPersonCombatStance {
 		float want = 0.0F;
 		if (hold != null && hold.released() < 0L) {
 			float age = player.level().getGameTime() - hold.start() + partialTicks - HeavyHold.CATCH - 1.0F;
-			want = Mth.clamp(age / WIND_TICKS, 0.0F, 1.0F);
+			want = KMth.clamp(age / WIND_TICKS, 0.0F, 1.0F);
 		}
 		long now = System.nanoTime();
 		float dt = windNanos == 0L ? 0.016F : Math.min(0.1F, (now - windNanos) / 1.0E9F);
