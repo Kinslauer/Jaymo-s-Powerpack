@@ -44,7 +44,8 @@ abstract class LedgeFirstPersonMixin {
 		for (HumanoidArm arm : HumanoidArm.values()) {
 			poseStack.pushPose();
 			if (LedgePose.firstPersonArm(poseStack, climb, time, arm == HumanoidArm.RIGHT, CarryPose.FIRST_PERSON_EQUIP)) {
-				((CarryArmInvoker)this).jaymoskitchen$renderPlayerArm(poseStack, collector, light, CarryPose.FIRST_PERSON_EQUIP, 0.0F, arm, player);
+				((CarryArmInvoker)this).jaymoskitchen$renderPlayerArm(poseStack, collector, light, CarryPose.FIRST_PERSON_EQUIP, 0.0F,
+					arm == minecraft.player.getMainArm() ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND, arm, player);
 			}
 			poseStack.popPose();
 		}
@@ -82,7 +83,8 @@ abstract class LedgeFirstPersonMixin {
 			poseStack.pushPose();
 			com.jaymoskitchen.pw.client.freerun.ClimbFirstPerson.firstPersonArm(poseStack, minecraft.player, time, arm == HumanoidArm.RIGHT,
 				CarryPose.FIRST_PERSON_EQUIP);
-			((CarryArmInvoker)this).jaymoskitchen$renderPlayerArm(poseStack, collector, light, CarryPose.FIRST_PERSON_EQUIP, 0.0F, arm, player);
+			((CarryArmInvoker)this).jaymoskitchen$renderPlayerArm(poseStack, collector, light, CarryPose.FIRST_PERSON_EQUIP, 0.0F,
+					arm == minecraft.player.getMainArm() ? net.minecraft.world.InteractionHand.MAIN_HAND : net.minecraft.world.InteractionHand.OFF_HAND, arm, player);
 			poseStack.popPose();
 		}
 		poseStack.popPose();

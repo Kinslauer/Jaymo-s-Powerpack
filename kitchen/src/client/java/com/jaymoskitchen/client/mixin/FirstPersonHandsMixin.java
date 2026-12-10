@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 abstract class FirstPersonHandsMixin {
 	@Shadow
-	private void renderMapHand(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, HumanoidArm arm,
+	private void submitMapHand(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, HumanoidArm arm,
 		PlayerRenderState playerState) {
 	}
 
@@ -51,20 +51,20 @@ abstract class FirstPersonHandsMixin {
 			// carrying: both arms out in front under it (as when holding a map in both hands)
 			poseStack.translate(0.0F, 0.04F + inverseArmHeight * -1.2F, -0.72F);
 			poseStack.rotateDegrees(Axis.YP, 90.0F);
-			renderMapHand(poseStack, collector, lightCoords, HumanoidArm.RIGHT, playerState);
-			renderMapHand(poseStack, collector, lightCoords, HumanoidArm.LEFT, playerState);
+			submitMapHand(poseStack, collector, lightCoords, HumanoidArm.RIGHT, playerState);
+			submitMapHand(poseStack, collector, lightCoords, HumanoidArm.LEFT, playerState);
 		} else {
 			// dragging: the holding arm reaches down and back toward the body behind the player
 			// the body is behind, so reach back and down
 			poseStack.translate(0.0F, -0.15F + inverseArmHeight * -0.5F, 0.45F);
 			poseStack.rotateDegrees(Axis.XP, 45.0F);
 			poseStack.rotateDegrees(Axis.ZP, -30.0F);
-			renderMapHand(poseStack, collector, lightCoords, HumanoidArm.RIGHT, playerState);
+			submitMapHand(poseStack, collector, lightCoords, HumanoidArm.RIGHT, playerState);
 			if (dragged.dragHands() > 1) {
 				// two-handed drag: both arms reach back
 				poseStack.translate(0.0F, 0.0F, 0.0F);
 				poseStack.rotateDegrees(Axis.ZP, 60.0F);
-				renderMapHand(poseStack, collector, lightCoords, HumanoidArm.LEFT, playerState);
+				submitMapHand(poseStack, collector, lightCoords, HumanoidArm.LEFT, playerState);
 			}
 		}
 		poseStack.popPose();

@@ -17,9 +17,9 @@ import org.spongepowered.asm.mixin.gen.Invoker;
  */
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 interface CarryArmInvoker {
-	@Invoker("renderPlayerArm")
+	@Invoker("submitPlayerArm")
 	void jaymoskitchen$renderPlayerArm(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, float inverseArmHeight,
-		float attackValue, HumanoidArm arm, PlayerRenderState player);
+		float attackValue, InteractionHand hand, HumanoidArm arm, PlayerRenderState player);
 
 	@Invoker("submitArmWithItem")
 	void jaymoskitchen$submitArmWithItem(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float partialTicks, float xRot,

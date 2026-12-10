@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Entity.class)
 abstract class FreerunLandedMixin {
 	@Inject(method = "checkFallDamage", at = @At("HEAD"))
-	private void jaymoskitchen$landed(double ya, boolean onGround, BlockState onState, BlockPos pos, CallbackInfo ci) {
+	private void jaymoskitchen$landed(boolean onGround, BlockState onState, BlockPos pos, CallbackInfo ci) {
 		Entity self = (Entity)(Object)this;
 		if (onGround && self.fallDistance > 0.0 && self instanceof ServerPlayer player) {
 			com.jaymoskitchen.pw.freerun.CoreMotion.landed(player, self.fallDistance);

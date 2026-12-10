@@ -51,27 +51,25 @@ public final class Saddlebags {
 	private Saddlebags() {
 	}
 
+	/** Worn on a horse's body like horse armour. The tag is read once the registries are loaded, as vanilla's horse armour does. */
+	private static Equippable bodySlot(net.minecraft.core.HolderLookup.Provider registries) {
+		return Equippable.builder(EquipmentSlot.BODY)
+			.setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER)
+			.setAllowedEntities(registries.lookupOrThrow(net.minecraft.core.registries.Registries.ENTITY_TYPE).getOrThrow(EntityTypeTags.CAN_WEAR_HORSE_ARMOR))
+			.setDamageOnHurt(false)
+			.setCanBeSheared(true)
+			.setShearingSound(SoundEvents.HORSE_ARMOR_UNEQUIP)
+			.build();
+	}
+
 	public static void register() {
-		HolderGetter<EntityType<?>> entityTypes = BuiltInRegistries.ENTITY_TYPE;
 		SADDLEBAG = item("saddlebag", SaddlebagItem::new, new Item.Properties()
 			.stacksTo(1)
 			.component(DataComponents.CONTAINER, ItemContainerContents.EMPTY)
-			.component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.BODY)
-				.setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER)
-				.setAllowedEntities(entityTypes.getOrThrow(EntityTypeTags.CAN_WEAR_HORSE_ARMOR))
-				.setDamageOnHurt(false)
-				.setCanBeSheared(true)
-				.setShearingSound(SoundEvents.HORSE_ARMOR_UNEQUIP)
-				.build()));
+			.delayedComponent(DataComponents.EQUIPPABLE, Saddlebags::bodySlot));
 		ENDER_SADDLEBAG = item("ender_saddlebag", Item::new, new Item.Properties()
 			.stacksTo(1)
-			.component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.BODY)
-				.setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER)
-				.setAllowedEntities(entityTypes.getOrThrow(EntityTypeTags.CAN_WEAR_HORSE_ARMOR))
-				.setDamageOnHurt(false)
-				.setCanBeSheared(true)
-				.setShearingSound(SoundEvents.HORSE_ARMOR_UNEQUIP)
-				.build()));
+			.delayedComponent(DataComponents.EQUIPPABLE, Saddlebags::bodySlot));
 		WHEEL = item("wheel", Item::new, new Item.Properties());
 
 		WAGON = cart("wagon", 1.8F, 1.6F);

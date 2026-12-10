@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class LadderClimbMixin {
 	/** Vanilla clamps sideways speed on a climbable to 0.15 (a crawl): not any more, unless sneaking in the air. */
 	@WrapOperation(method = "handleOnClimbable(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;",
-		at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(DDD)D"))
+		at = @At(value = "INVOKE", target = "Ljava/lang/Math;clamp(DDD)D"))
 	private double jaymoskitchen$walkingPace(double value, double min, double max, Operation<Double> original) {
 		if ((Object)this instanceof LocalPlayer player && LadderMoves.walksFree(player)) {
 			return value;
