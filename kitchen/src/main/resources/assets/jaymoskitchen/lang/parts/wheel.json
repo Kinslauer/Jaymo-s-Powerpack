@@ -1,4 +1,5 @@
 {
+	"key.jaymoskitchen.shadowbox": "Shadowbox (hold, stand still)",
 	"key.jaymoskitchen.sit": "Sit / action wheel (tap: the last pick, Sit at first; hold: the wheel)",
 	"message.jaymoskitchen.sit.ground.0": "Sitting cross-legged",
 	"message.jaymoskitchen.sit.ground.1": "Sitting with your knees up",
@@ -37,6 +38,8 @@
 	"screen.jaymoskitchen.action_wheel.section.skills.desc": "Combat mode, your grip and your string.",
 	"screen.jaymoskitchen.action_wheel.shush": "Shush",
 	"screen.jaymoskitchen.action_wheel.shush.desc": "A finger to your lips.",
+	"screen.jaymoskitchen.action_wheel.shadowbox": "Shadowbox",
+	"screen.jaymoskitchen.action_wheel.shadowbox.desc": "Throw punches and kicks at nothing, just for show. Moving, Sneak or picking it again stops it. Holding I does it too.",
 	"screen.jaymoskitchen.action_wheel.sit": "Sit",
 	"screen.jaymoskitchen.action_wheel.sit.desc": "Sit down here, or on the seat you're looking at.",
 	"screen.jaymoskitchen.action_wheel.snap": "Snap",

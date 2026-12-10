@@ -2,6 +2,7 @@ package com.jaymoskitchen.pw.client;
 
 import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.core.Meditate;
+import com.jaymoskitchen.pw.core.Shadowbox;
 import com.mojang.blaze3d.vertex.PoseStack;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.util.EnumMap;
@@ -23,8 +24,10 @@ import org.joml.Vector3f;
 
 /**
  * How a sitting player looks (see {@link Meditate}), drawn for everyone, as in Jaymo's Powers: they sit down on the
- * ground, legs folded out to the sides, hands resting on the knees, head a little bowed, breathing slowly. Powers'
- * shadowboxing, its sits from the knee and Take a Seat's poses are left out of Kitchen.
+ * ground, legs folded out to the sides, hands resting on the knees, head a little bowed, breathing slowly. Or they
+ * shadowbox (only for the look, Andy: "keep shadowboxing as strictly cosmetic"): a fighting stance, bouncing on the
+ * feet, running through combos ({@link Shadowbox}); the martial-arts blows among them are drawn by ShadowArtsPose over
+ * this. Powers' sits from the knee, Take a Seat's poses and the heavy-gravity stance are left out of Kitchen.
  *
  * <p>(0.19.67) Sitting has {@link Meditate#POSES} ways each, on the ground (cross-legged, knees up, leaning back on the
  * hands) and on a seat (upright, legs crossed, slouched), changed with the Sit key. On a seat the body keeps the seat's
@@ -36,6 +39,8 @@ public final class MeditatePose {
 	static final float SETTLE = 12.0F;
 	/** Our own ways of sitting, each place (Take a Seat's, which replace them, have up to {@link Meditate#POSES}). */
 	static final int OWN_POSES = 3;
+	/** Shadowboxing: how far the stance sinks (blocks). */
+	static final float STANCE_SINK = 0.04F;
 	/** Sitting: how far the body sinks (blocks), so the hips rest on the ground. */
 	static final float SIT_SINK = 0.62F;
 	/** (0.19.67) On a seat, how far the head may turn from the seat's way (degrees). */
@@ -66,8 +71,90 @@ public final class MeditatePose {
 
 	public static final RenderStateDataKey<State> KEY = RenderStateDataKey.create(() -> "jaymoskitchen:meditate");
 
+	// frame slots: right arm x y z, left arm x y z, right leg x z, left leg x z, waist twist (y), tip at the hip (x: + forward,
+	// z: + over to the left), whole-body turn (turns, + brings the right side forward), how much the head keeps facing ahead
+	private static final int RAX = 0, RAY = 1, RAZ = 2, LAX = 3, LAY = 4, LAZ = 5, RLX = 6, RLZ = 7, LLX = 8, LLZ = 9, BY = 10, TX = 11,
+		TZ = 12, TURN = 13, HOLD = 14, SLOTS = 15;
+
+	/** Fists up before the chin, elbows in, left foot forward, knees soft. */
+	private static final float[] STANCE = {-1.35F, -0.45F, 0.0F, -1.35F, 0.45F, 0.0F, 0.3F, 0.1F, -0.3F, -0.1F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F};
+	/** Shares of a move: wound up, struck (the blow lands just before), held. Then back to the stance. */
+	private static final float WOUND = 0.3F, STRUCK = 0.5F, HELD = 0.72F;
 	/** The hips, in model units: the tip pivots here. */
 	private static final Vector3f HIP = new Vector3f(0.0F, 12.0F, 0.0F);
+
+	/** Each move's wind-up and strike, as changes from the stance (slot, value pairs). */
+	private static final Map<Shadowbox.Move, float[][]> MOVES = new EnumMap<>(Shadowbox.Move.class);
+
+	static {
+		move(Shadowbox.Move.JAB,
+			new float[] {LAX, -1.2F, LAY, 0.55F, BY, 0.15F},
+			new float[] {LAX, -1.62F, LAY, 0.08F, BY, 0.45F, LLX, -0.4F});
+		move(Shadowbox.Move.CROSS,
+			new float[] {RAX, -1.1F, RAY, -0.3F, BY, 0.3F},
+			new float[] {RAX, -1.62F, RAY, -0.05F, BY, -0.55F, RLX, 0.45F});
+		move(Shadowbox.Move.LEAD_HOOK,
+			new float[] {LAX, -1.5F, LAY, -0.7F, LAZ, -0.3F, BY, -0.25F},
+			new float[] {LAX, -1.55F, LAY, 0.75F, BY, 0.6F, TZ, 0.06F});
+		move(Shadowbox.Move.REAR_HOOK,
+			new float[] {RAX, -1.5F, RAY, 0.7F, RAZ, 0.3F, BY, 0.25F},
+			new float[] {RAX, -1.55F, RAY, -0.75F, BY, -0.6F, TZ, -0.06F});
+		move(Shadowbox.Move.LEAD_UPPERCUT,
+			new float[] {LAX, -0.25F, LAY, 0.15F, BY, -0.3F, TX, 0.2F, LLX, 0.0F},
+			new float[] {LAX, -2.85F, LAY, 0.2F, BY, 0.45F, TX, -0.12F});
+		move(Shadowbox.Move.REAR_UPPERCUT,
+			new float[] {RAX, -0.25F, RAY, -0.15F, BY, 0.3F, TX, 0.2F, RLX, 0.35F, LLX, -0.4F},
+			new float[] {RAX, -2.85F, RAY, -0.2F, BY, -0.45F, TX, -0.12F});
+		move(Shadowbox.Move.REAR_ELBOW,
+			new float[] {RAX, -1.6F, RAY, 0.6F, RAZ, 0.4F, BY, 0.35F},
+			new float[] {RAX, -1.7F, RAY, -1.15F, BY, -0.7F, TZ, -0.06F, RLX, 0.45F});
+		move(Shadowbox.Move.REAR_KNEE,
+			new float[] {RLX, 0.45F, TX, 0.05F, RAX, -1.5F, LAX, -1.5F},
+			new float[] {RLX, -1.5F, RAX, -1.0F, RAY, -0.2F, LAX, -1.0F, LAY, 0.2F, TX, -0.25F, LLX, 0.05F});
+		move(Shadowbox.Move.TEEP,
+			new float[] {RLX, -1.25F, TX, -0.05F},
+			new float[] {RLX, -1.6F, TX, -0.3F, LLX, 0.05F, RAX, -0.9F, RAZ, 0.25F});
+		// the high kick in the pictures: the leg swings up and out, the body tips over at the hip the other way
+		move(Shadowbox.Move.HIP_KICK,
+			new float[] {RLX, -1.3F, RLZ, 0.5F, TURN, 0.06F, TZ, 0.15F, BY, -0.15F},
+			new float[] {RLX, -0.75F, RLZ, 1.45F, TURN, 0.15F, TZ, 0.55F, TX, -0.12F, BY, -0.3F, LLX, 0.0F, LLZ, -0.05F, RAX, -1.5F,
+				LAX, -1.5F});
+		move(Shadowbox.Move.LEAD_HIP_KICK,
+			new float[] {LLX, -1.3F, LLZ, -0.5F, TURN, -0.06F, TZ, -0.15F, BY, 0.15F},
+			new float[] {LLX, -0.75F, LLZ, -1.45F, TURN, -0.15F, TZ, -0.55F, TX, -0.12F, BY, 0.3F, RLX, 0.0F, RLZ, 0.05F, RAX, -1.5F,
+				LAX, -1.5F});
+		// the side kick: turned side-on, knee up, then the leg drives straight out with the body leaning right away from it
+		move(Shadowbox.Move.SIDE_KICK,
+			new float[] {RLX, -1.45F, RLZ, 0.3F, TURN, 0.2F, TZ, 0.15F, HOLD, 0.85F},
+			new float[] {RLX, -0.1F, RLZ, 1.5F, TURN, 0.25F, TZ, 0.85F, HOLD, 0.85F, LLX, 0.0F, LLZ, -0.05F, RAX, -0.35F, RAZ, 0.45F,
+				LAX, -1.4F});
+		move(Shadowbox.Move.LEAD_SIDE_KICK,
+			new float[] {LLX, -1.45F, LLZ, -0.3F, TURN, -0.2F, TZ, -0.15F, HOLD, 0.85F},
+			new float[] {LLX, -0.1F, LLZ, -1.5F, TURN, -0.25F, TZ, -0.85F, HOLD, 0.85F, RLX, 0.0F, RLZ, 0.05F, LAX, -0.35F, LAZ, -0.45F,
+				RAX, -1.4F});
+		move(Shadowbox.Move.LOW_KICK,
+			new float[] {RLX, -0.2F, RLZ, 0.7F, TURN, 0.05F, BY, -0.2F},
+			new float[] {RLX, -0.55F, RLZ, -0.25F, TURN, 0.12F, TZ, 0.2F, BY, -0.5F, RAX, -0.6F, RAZ, 0.4F});
+		// all the way round: the kick lands with his back to the target, leg driven out behind, body tipped forward
+		move(Shadowbox.Move.SPIN_BACK_KICK,
+			new float[] {RLX, 0.1F, TX, 0.15F, TURN, -0.3F},
+			new float[] {RLX, 1.25F, RLZ, 0.2F, TX, 0.5F, TURN, -0.5F, LLX, 0.0F, RAX, -1.0F, LAX, -1.0F});
+		move(Shadowbox.Move.AXE_KICK,
+			new float[] {RLX, -2.5F, RLZ, 0.2F, TX, -0.3F},
+			new float[] {RLX, -0.3F, RLZ, 0.0F, TX, 0.25F});
+	}
+
+	private static void move(Shadowbox.Move move, float[] wound, float[] struck) {
+		MOVES.put(move, new float[][] {apply(wound), apply(struck)});
+	}
+
+	private static float[] apply(float[] changes) {
+		float[] out = STANCE.clone();
+		for (int i = 0; i < changes.length; i += 2) {
+			out[(int)changes[i]] = changes[i + 1];
+		}
+		return out;
+	}
 
 	private MeditatePose() {
 	}
@@ -83,7 +170,15 @@ public final class MeditatePose {
 		float time = ticks + partialTicks;
 		float[] frame = null;
 		int held = EMPTY;
-		if (meditating.kind() == Meditate.MEDITATING) {
+		if (meditating.kind() != Meditate.MEDITATING) {
+			frame = frame(Shadowbox.step(ticks, meditating.combos()), partialTicks);
+			// turning side-on (or all the way round): the whole body goes, the head stays on the target as far as it can
+			float turn = frame[TURN] * 360.0F * settle(time);
+			if (turn != 0.0F) {
+				state.bodyRot -= turn;
+				state.yRot += turn * frame[HOLD];
+			}
+		} else {
 			held = held(entity.getMainHandItem());
 			if (meditating.seated()) {
 				// the body keeps the seat's way; the head looks about within reason
@@ -117,15 +212,53 @@ public final class MeditatePose {
 		return stack.is(ItemTags.SWORDS) ? BLADE : EMPTY;
 	}
 
-	/** Down onto the ground. */
+	/** Stance, wound up, struck, held, back to the stance; between combos, just the stance. */
+	private static float[] frame(Shadowbox.Step step, float partialTicks) {
+		if (step.move() == null) {
+			return STANCE.clone();
+		}
+		float[][] keys = MOVES.get(step.move());
+		float t = step.progress(partialTicks);
+		boolean spin = step.move() == Shadowbox.Move.SPIN_BACK_KICK;
+		float[] out = new float[SLOTS];
+		for (int i = 0; i < SLOTS; i++) {
+			float[] wound = keys[0];
+			float[] struck = keys[1];
+			float v;
+			if (t < WOUND) {
+				v = Mth.lerp(smooth(t / WOUND), STANCE[i], wound[i]);
+			} else if (t < STRUCK) {
+				// the snap: fast out of the wind-up
+				float k = (t - WOUND) / (STRUCK - WOUND);
+				v = Mth.lerp(1.0F - (1.0F - k) * (1.0F - k), wound[i], struck[i]);
+			} else if (t < HELD) {
+				v = struck[i];
+			} else {
+				// a spin carries on round to a whole turn (the same as none)
+				float to = spin && i == TURN ? -1.0F : STANCE[i];
+				v = Mth.lerp(smooth((t - HELD) / (1.0F - HELD)), struck[i], to);
+			}
+			out[i] = v;
+		}
+		return out;
+	}
+
+	/** Down onto the ground (sitting), or into the stance's crouch and bounce (shadowboxing). */
 	public static void rotate(AvatarRenderState state, PoseStack poseStack) {
 		State m = state.getData(KEY);
 		if (m == null || state.deathTime > 0.0F) {
 			return;
 		}
 		float in = settle(m.time());
-		float breath = 0.012F * Mth.sin(m.time() * 0.12F);
-		poseStack.translate(0.0F, -SIT_SINK * in + breath * in, 0.0F);
+		if (m.kind() == Meditate.MEDITATING) {
+			float breath = 0.012F * Mth.sin(m.time() * 0.12F);
+			poseStack.translate(0.0F, -SIT_SINK * in + breath * in, 0.0F);
+			return;
+		}
+		// on the balls of the feet: a bounce twice a beat (still on one foot while kicking)
+		float bounce = 0.035F * Math.abs(Mth.sin(m.time() * Mth.PI / Shadowbox.BEAT));
+		float kicking = Math.min(1.0F, Math.abs(m.frame()[TZ]) + Math.abs(m.frame()[TX]) * 0.5F);
+		poseStack.translate(0.0F, (-STANCE_SINK + bounce * (1.0F - kicking)) * in, 0.0F);
 	}
 
 	public static void applyModel(Model<?> model, Object renderState) {
@@ -137,7 +270,11 @@ public final class MeditatePose {
 			return;
 		}
 		float in = settle(m.time());
-		sit(h, m, state.mainArm == HumanoidArm.RIGHT, in);
+		if (m.kind() == Meditate.MEDITATING) {
+			sit(h, m, state.mainArm == HumanoidArm.RIGHT, in);
+		} else {
+			box(h, m.frame(), in);
+		}
 	}
 
 	/**
@@ -266,7 +403,23 @@ public final class MeditatePose {
 		blend(arm, x, right ? -inward : inward, right ? out : -out, in);
 	}
 
-	/** The frame's blow; heavy gravity sinks the stance and shakes every blow. */
+	/** The frame's blow. */
+	private static void box(HumanoidModel<?> h, float[] f, float in) {
+		blend(h.body, 0.0F, f[BY], 0.0F, in);
+		// the shoulders go round with the waist
+		float turn = h.body.yRot;
+		h.rightArm.z = Mth.lerp(in, h.rightArm.z, Mth.sin(turn) * 5.0F);
+		h.rightArm.x = Mth.lerp(in, h.rightArm.x, -Mth.cos(turn) * 5.0F);
+		h.leftArm.z = Mth.lerp(in, h.leftArm.z, -Mth.sin(turn) * 5.0F);
+		h.leftArm.x = Mth.lerp(in, h.leftArm.x, Mth.cos(turn) * 5.0F);
+		blend(h.rightArm, f[RAX], f[RAY] + turn, f[RAZ], in);
+		blend(h.leftArm, f[LAX], f[LAY] + turn, f[LAZ], in);
+		blend(h.rightLeg, f[RLX], 0.0F, f[RLZ], in);
+		blend(h.leftLeg, f[LLX], 0.0F, f[LLZ], in);
+		h.head.xRot = Mth.lerp(in, h.head.xRot, 0.1F);
+		tip(h, f[TX] * in, f[TZ] * in);
+	}
+
 	/** Tips the upper body over at the hip (radians: x forward, z over to the left). */
 	private static void tip(HumanoidModel<?> h, float x, float z) {
 		if (Math.abs(x) < 1.0E-4F && Math.abs(z) < 1.0E-4F) {

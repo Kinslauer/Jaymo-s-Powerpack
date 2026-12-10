@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Right after a model animates: a sitter sits (see MeditatePose) and an emote plays (EmotePose); right before it's drawn, a
- * sitter's knees are bent (put back by FreerunModelMixin's KneeBend.restore).
+ * Right after a model animates: a sitter sits or a shadowboxer throws (see MeditatePose, ShadowArtsPose) and an emote
+ * plays (EmotePose); right before it's drawn, a sitter's knees are bent (put back by FreerunModelMixin's KneeBend.restore).
  */
 @Mixin(ModelFeatureRenderer.class)
 abstract class MeditateModelFeatureRendererMixin {
@@ -17,6 +17,7 @@ abstract class MeditateModelFeatureRendererMixin {
 		shift = At.Shift.AFTER))
 	private void jaymoskitchen$meditateLimbs(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
 		MeditatePose.applyModel(submit.model(), submit.state());
+		com.jaymoskitchen.pw.client.ShadowArtsPose.applyModel(submit.model(), submit.state());
 		com.jaymoskitchen.pw.client.EmotePose.applyModel(submit.model(), submit.state());
 	}
 
