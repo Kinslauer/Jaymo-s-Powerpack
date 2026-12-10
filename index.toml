@@ -472,7 +472,7 @@ preserve = true
 
 [[files]]
 file = "config/iris.properties"
-hash = "2af57a9aa86815c247989b3ad294b25fa398cbe540bc0a1b1300fbfa5a635f1c"
+hash = "6d6173f8748cc16e555b3613d7a1ccc72eddc47b1d41618b416bb6b10400cedc"
 preserve = true
 
 [[files]]
@@ -834,6 +834,11 @@ hash = "8009f8a9eabcfd6e4fbcf4c90b96e5c95cd957f245d998e60d141b5729c8f338"
 metafile = true
 
 [[files]]
+file = "mods/controlling-fabric-26-4-26-4-3.pw.toml"
+hash = "20e5e033fe62f7a1f565c53302bcab475728026a79a61928e7ba8cff04bd291e"
+metafile = true
+
+[[files]]
 file = "mods/cookingforblockheads-fabric-26-4-26-4-0-1.pw.toml"
 hash = "d6349e7648eca523723eeb29b2b0bbb0048e0454d10ef77f510442b66ece7487"
 metafile = true
@@ -976,6 +981,11 @@ metafile = true
 [[files]]
 file = "mods/playeranimationlibmerged-1-3-0-mc-26-x.pw.toml"
 hash = "12c425ccaea6a899c0eb643a3dfae408b3296b6eea05db64b58511d8b46ad39d"
+metafile = true
+
+[[files]]
+file = "mods/searchables-fabric-26-4-1-0-1.pw.toml"
+hash = "b38b0d68f4c09e97bf6a4f5091cc0b711a1f7986fc1325e1ef32b38f9ed1d88e"
 metafile = true
 
 [[files]]
