@@ -24154,3 +24154,9 @@ A hall or gate guard whose post can't be reached, and anyone else sent again and
 - Powers' new Settings page lists Kingdoms' own settings (`KingdomsSettings`): the night vision filter, the story narrator and story music, the microphone (Windows only), and the shared bed's close shot and hearts. Their buttons and commands still work.
 - A tap of ] after picking on the horse or dog wheel repeats that pick (`WheelRepeatShare`).
 - Built; checked by compiling. Not played.
+
+## 0.19.11 (2026-12-10): heritage unlock toast, 3D hair as nanite cubes (#3095)
+
+- **Heritage unlock toast**: waking an earned heritage (Swarm, Endborn, Dragonblood, Stormborn, Deepborn, Hollow, Divine-born, Bio-built) no longer prints "Something old stirs in your blood" in chat. It waits until your next respawn after a death, then comes up as one toast in the advancement frame: "New heritage unlocked" over the heritage's name, with its icon from the heritage screen and the low amethyst chime. Several woken since your last death share one toast (all names on a line when they fit, else they take turns with their icons). A heritage a life-story road hands you stays silent. `Heritage.UNSHOWN` (saved, kept through death), `Heritage.Awoke`, `HeritageToast`, `LifeStory` uses `unlockQuietly`.
+- **3D hair in a nanite form**: when Jaymo's Powers turns a nanite host's worn things into the cloud's cubes, Immersive Hair Growth's hair goes as one-texel cubes in its own colour (built once per hair look from the hair's faces), so it flies apart with the swarm and comes back on the head instead of floating where the head was. `IhgHair.cubeHair`, asked through the object share (`jaymospowers:cloud_capture`).
+- Compiled; not played. The toast and the hair cubes were not seen in game.
