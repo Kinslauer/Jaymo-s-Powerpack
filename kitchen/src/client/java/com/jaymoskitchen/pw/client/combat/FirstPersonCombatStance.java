@@ -260,10 +260,9 @@ public final class FirstPersonCombatStance {
 			return;
 		}
 		float ease = k * k * (3.0F - 2.0F * k);
-		pose.translate(side * -0.12F * ease, 0.17F * ease, 0.06F * ease);
-		pose.rotateDegrees(Axis.XP, -22.0F * ease);
-		pose.rotateDegrees(Axis.YP, side * 16.0F * ease);
-		pose.rotateDegrees(Axis.ZP, side * -12.0F * ease);
+		// (turned about the eye, before the guard's own placing: kept small, or the fists swing off the screen)
+		pose.translate(side * -0.16F * ease, 0.16F * ease, 0.04F * ease);
+		pose.rotateDegrees(Axis.YP, side * 10.0F * ease);
 	}
 
 	/**
