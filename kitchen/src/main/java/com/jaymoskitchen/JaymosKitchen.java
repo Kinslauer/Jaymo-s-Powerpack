@@ -305,6 +305,12 @@ public class JaymosKitchen implements ModInitializer {
 				dragged.heaveHold(ctx.player(), payload.down());
 			}
 		});
+		ServerPlayNetworking.registerGlobalReceiver(Payloads.HoldScroll.TYPE, (payload, ctx) -> {
+			CorpseEntity dragged = CorpseEntity.draggedBy(ctx.player());
+			if (dragged != null) {
+				dragged.scrollHold(Math.max(-3, Math.min(3, payload.out())));
+			}
+		});
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.DropCarried.TYPE, (payload, ctx) -> {
 			net.minecraft.server.level.ServerPlayer player = ctx.player();
 			// the spot pointed at, if any (and within reach: never further than the hand goes)
@@ -386,6 +392,7 @@ public class JaymosKitchen implements ModInitializer {
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.MinigameFinish.TYPE,
 			(payload, ctx) -> com.jaymoskitchen.cooking.Minigames.finish(ctx.player(), payload.a(), payload.b(), payload.c(), payload.d()));
 		ServerTickEvents.END_SERVER_TICK.register(Kitchen::tick);
+		com.jaymoskitchen.corpse.RodFall.register();
 		ServerTickEvents.END_SERVER_TICK.register(Quivers::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Grill::tick);
 	}

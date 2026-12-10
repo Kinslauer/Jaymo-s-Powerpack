@@ -439,6 +439,11 @@ public final class Corpses {
 
 	/** Replaces a mob that has finished dying with its corpse, holding the loot it would have dropped. */
 	public static void spawnCorpse(LivingEntity mob, List<ItemStack> loot) {
+		spawnCorpse(mob, loot, 0.0F);
+	}
+
+	/** As above, {@code lastHurt} the damage of the blow that killed it (how hard it was struck down). */
+	public static void spawnCorpse(LivingEntity mob, List<ItemStack> loot, float lastHurt) {
 		if (!(mob.level() instanceof ServerLevel level)) {
 			return;
 		}
@@ -463,12 +468,17 @@ public final class Corpses {
 		// one that dies in powder snow, or frozen through, is an ice statue
 		boolean frozen = !fades && !mob.isOnFire() && !isMachine(mob.getType()) && (mob.isFullyFrozen() || mob.isInPowderSnow
 			|| mob.wasInPowderSnow);
+		// a blaze's or a breeze's rods fall free and roll out round it: the ones it would have dropped among them
+		boolean rodsFall = !fades && !frozen && RodFall.falls(mob.getType());
+		if (rodsFall) {
+			RodFall.fall(level, mob, kept);
+		}
 		String death = kind == CorpseKind.ANIMAL ? CleanKill.of(mob) : CleanKill.CLEAN;
 		// how it died costs it hide or meat (a wolf's kill, a burnt one, one beaten to death)
 		List<ItemStack> spoiled = CleanKill.spoil(death, kept);
 		corpse.setUp(look(mob), kind, kept, level.getRandom().nextInt(3) + 1);
 		corpse.setDeath(death, spoiled);
-		corpse.setWear(Wear.withFlag(Wear.withFlag(0, Wear.FADING_BIT, fades), Wear.FROZEN_BIT, frozen));
+		corpse.setWear(Wear.withFlag(Wear.withFlag(Wear.withFlag(0, Wear.FADING_BIT, fades), Wear.FROZEN_BIT, frozen), Wear.RODS_GONE_BIT, rodsFall));
 		corpse.setMissing(missingParts(mob));
 		// (0.5.23) the arrows it died with stay in it
 		corpse.setArrows(com.jaymoskitchen.archery.StuckArrows.of(mob));
@@ -499,12 +509,21 @@ public final class Corpses {
 			corpse.sitAgainst(propped);
 		}
 		pinFrom(mob, corpse);
-		// a skeleton drops in pieces: skull and arms loose, ribs and legs together
-		corpse.fallToPieces(level);
+		// Andy's pick (2026-12-10): a skeleton comes apart only under a crushing blow or a blast; struck down any other way
+		// it falls whole (and can rise again), and breaks only when something hits it hard where it lies
+		DamageSource killing = mob.getLastDamageSource();
+		boolean apart = corpse.kind() == CorpseKind.SKELETON && killing != null
+			&& (killing.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION) || CorpseEntity.crushingBlow(killing, lastHurt));
 		if (!frozen) {
 			tellBody(mob, corpse);
 		}
 		level.addFreshEntity(corpse);
+		if (apart) {
+			net.minecraft.world.phys.Vec3 from = killing.getSourcePosition();
+			net.minecraft.world.phys.Vec3 away = from == null ? net.minecraft.world.phys.Vec3.ZERO : corpse.position().subtract(from).multiply(1.0, 0.0, 1.0);
+			corpse.comeApart(level, away.lengthSqr() < 1.0E-4 ? net.minecraft.world.phys.Vec3.ZERO : away.normalize(), Math.min(1.6, 0.6 + lastHurt / 20.0));
+			return;
+		}
 		if (frozen) {
 			// stiff in the pose it died in
 			corpse.stiffen(1.0F);
