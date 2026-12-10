@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-10 08:50). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-10 09:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,8 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3096 ] tap repeats your last pick, Shift freefall dive, Settings page on the H menu (Powers, Kingdoms, 2026-12-10)
+- [ ] #3095 nanite forms: everything worn morphs into the cloud (Powers, Kingdoms, 2026-12-10)
 - [ ] #3094 Idle camera comes back cleanly, bandages stay under the nanite suit (Powers, 2026-12-10)
 - [ ] #3089 Character creator: no gap on General, the hair colour picker stays in the frame, the 3D hair editor previews the right base (Kingdoms, 2026-12-10)
 - [ ] #3088 ops can pick any locked start (Kingdoms, 2026-12-10)
@@ -79,9 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3011 Solar day 6: one sky that agrees with itself, Cinder the evening star, worlds that turn (Powers, 2026-12-09)
 - [ ] #3010 shared beds and floor sleep (Powers, Kingdoms, Kitchen, 2026-12-09)
 - [ ] #3009 villagers sit down and talk: tables, benches, tavern evenings; quiet talk you can overhear; reactions when you come near (Kingdoms, 2026-12-09)
-- [ ] #3008 Wok & Bowl - the wok is forged at the Tool Forge (Powers, Kingdoms, Kitchen, 2026-12-09)
-- [ ] #3007 village mills 1 - horse mill plots, windmills on windy land, the miller (Kingdoms, Kitchen, 2026-12-09)
-- …and 1297 older ones.
+- …and 1299 older ones.
 
 ## Health
 
