@@ -14036,3 +14036,10 @@ now read only land that's already made and loaded, so they never make the server
   you reform (`look/SwarmView`). Third person is unchanged. "Swarm view" switch on the Nanites screen, or
   `/nano swarmview off`.
 - Not played in game: MCA's layer hook and the view were checked by build and by reading MCA's classes only.
+
+## 0.32.96 (2026-12-10): menu text stays inside its panel (#3058)
+
+- **No more text running off menus** (Andy: "the text on a lot of menus is fallen off"): on every one of our screens, a line of text that starts in a panel but is too long for it now slides slowly back and forth inside the panel (the same look as our long names), so all of it can be read and none spills past the edge. A line on our screens with no panel round it that would run off the screen slides inside the screen. Lines that fit, button labels, scrolled lists, hover boxes and other mods' screens are untouched.
+- **String screen**: the hint under the blows ("Click a blow to step through the attacks...") now wraps onto two lines inside the panel, and a long weapon name in the title slides instead of spilling.
+- How: the shared panel styles (`UiStyle`, `Ui`, `KitchenUi`, from `tools/ui_style/core.java.txt`) note each panel they draw this frame through the object share `jaymos:text_rooms`; `packlook/TextRoom` with `TextRoomMixin` (on the one text overload every other ends in) and `TextRoomScreenMixin` (fresh list per screen frame, so HUD panels never count) does the sliding. Kingdoms and Kitchen screens get it while Powers is loaded.
+- Built; not played.

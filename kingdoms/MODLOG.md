@@ -24011,3 +24011,8 @@ chunks round its middle, down from 12).
 - **A guard's bout, toll, search or any other question someone comes over to ask** is now put to you as they ask it, as a hail: the hail wheel opens on its Reply ring with the real answers (for a bout: You're on, Not today, I don't fight dogs, Could you tell me more), and a right click (no wheel up) opens the talk box on it. Before, the question only reached you once a right click got through to the server, and with the hail wheel up on them the wheel takes that click: the wheel offered only "Is that so? Go on.", the talk ended, and there was no way to accept or refuse (Andy's clip 2026-12-10 03-55-55).
 - `Approaches.arrive` sends the `TalkNet.Ask` (as `ask`) for every asking topic but quests, which still open the quest screen on a right click.
 - Built; not played.
+
+## 0.18.94 (2026-12-10): menu text stays inside its panel (#3058)
+
+- `Ui.panel`, `Ui.panelFramed` and `Ui.window` note where each panel is drawn, so Powers' text-room net keeps a line too long for a Kingdoms panel sliding inside it instead of running past the edge (shared style regenerated from `tools/ui_style/core.java.txt`).
+- Built; not played.

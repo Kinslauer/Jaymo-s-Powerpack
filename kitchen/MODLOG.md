@@ -3703,3 +3703,8 @@ The wok, the bamboo steamer and the floor cushions had their drop rules written 
 
 - **Dark UI** (`/uilook dark`, set in Jaymo's Powers): the Kitchen's screens follow through KitchenUi (generated with Powers' UiStyle): charcoal vanilla windows with white words on the vanilla look, brighter dim text and hints on both dark looks.
 - Built and compiled; not played.
+
+## 0.8.2 (2026-12-10): menu text stays inside its panel (#3058)
+
+- `KitchenUi.panel`, `panelFramed` and `window` note where each panel is drawn, so Powers' text-room net keeps a line too long for a Kitchen panel sliding inside it instead of running past the edge (shared style regenerated from `tools/ui_style/core.java.txt`).
+- Built; not played.
