@@ -24023,3 +24023,10 @@ chunks round its middle, down from 12).
 - Chosen from the Fighting styles page of Powers' Strings and Styles tab: pick the weapon kind, then a learnt style or plain. Each style shows four bars (swing cost, block cost, speed, wind) against plain, and the unlearnt ones say how to learn them. Sneak-using a Training Post still steps through them for the weapon in hand.
 - Learnt styles and choices are now told to their owner (Styles.LEARNED, CHOSEN_BY); Styles.Pick payload, client/forms/StylesClient.
 - Built; not played.
+
+## 0.18.96 (2026-12-10): 3D hair: no bald spots, follows the head as drawn (#3064)
+
+- **No bald spots** (Andy: "hair clips still clip as they dont follow the player's head so there are various baldspots"): Immersive Hair Growth's 3D hair is modelled over a player skin with hair painted on, and an MCA body is bare under it, so the gaps between its locks and every lock swinging off the head showed scalp. Everyone with 3D hair now keeps MCA's short base hair (the cap over the top, back and sides of the head, cut to the head) in their hair's colour under the locks: their own base from their look, or one of MCA's six by UUID. Shaved and bald heads stay bare (`HairGrowth.scalp`, `IhgHair.keepsLayer`).
+- **Locks follow the head as drawn**: the mod hangs a player's locks against the head's pitch; it was handed the pitch from before stances, swings, downed and ragdoll poses were laid on, so a bowed head had its locks lifted off the back of it or pushed through it. The sway is now worked out once a frame at the draw, from the head as posed there (`IhgHair.Job.sway`).
+- **On MCA's head the way MCA draws it**: the hair is placed as MCA places its heads (scaled by the body's head size about the neck, the model's root left out), so a child's bigger head no longer pokes through, and a pose that moves the model's root no longer pulls the hair off the head (`IhgHair.onHead`).
+- Built; not played. The default hair choices (MCA's own hair page) wait on Andy's picks page.
