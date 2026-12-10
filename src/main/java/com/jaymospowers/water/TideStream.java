@@ -70,7 +70,7 @@ public final class TideStream {
 		if (!biome.is(BiomeTags.IS_OCEAN) && !biome.is(BiomeTags.IS_DEEP_OCEAN) && !biome.is(BiomeTags.IS_BEACH)) {
 			return NONE;
 		}
-		int sea = level.getSeaLevel() - 1;
+		int sea = com.jaymospowers.compat.Stacked.seaLevel(level) - 1;
 		double nearest = COAST_RANGE + 1;
 		Vec3 land = Vec3.ZERO;
 		for (int way = 0; way < WAYS; way++) {

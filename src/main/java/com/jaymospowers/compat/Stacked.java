@@ -264,6 +264,27 @@ public final class Stacked {
 		return ground(level, Level.OVERWORLD);
 	}
 
+	/**
+	 * The Overworld's sea level in {@code level}, in the level's own heights: in a stacked world the Overworld band's own
+	 * (the level's generator gives the top band's, the Cloud Sea's -64), shifted into place; anywhere else, and on the
+	 * client, the level's own. Kept per server once worked out.
+	 */
+	public static int seaLevel(Level level) {
+		if (!(level instanceof ServerLevel server) || level.dimension() != Level.OVERWORLD) {
+			return level.getSeaLevel();
+		}
+		MinecraftServer owner = server.getServer();
+		if (seaFor != owner) {
+			Ground ground = overworldGround(server);
+			sea = ground.generator().getSeaLevel() + ground.shift();
+			seaFor = owner;
+		}
+		return sea;
+	}
+
+	private static MinecraftServer seaFor;
+	private static int sea;
+
 	/** {@link #overworldGround}, for any realm's band (the Nether's, for its castles): the level's own when it isn't stacked. */
 	public static Ground ground(ServerLevel level, ResourceKey<Level> realm) {
 		Object band = level.dimension() == Level.OVERWORLD ? band(level.getServer(), realm) : null;
