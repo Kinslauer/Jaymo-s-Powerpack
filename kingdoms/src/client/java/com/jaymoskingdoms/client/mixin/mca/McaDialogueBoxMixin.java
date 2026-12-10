@@ -5,6 +5,7 @@ import com.jaymoskingdoms.client.DialogueCinematic;
 import com.jaymoskingdoms.client.TalkFirst;
 import com.jaymoskingdoms.client.TalkLook;
 import com.jaymoskingdoms.client.TalkWheel;
+import com.jaymoskingdoms.client.TreeWheel;
 import com.jaymoskingdoms.client.WheelCentre;
 import com.jaymoskingdoms.client.Ui;
 import com.jaymoskingdoms.client.hud.HudStyle;
@@ -55,6 +56,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * <p>Andy (2026-12-01): "the sections of the talk wheel should branch based on topic like the gif instead of scrolling
  * tabs". {@link TalkFirst} puts topics on the first ring and keeps every other ring short with More..., so the scroll
  * wheel's pages are only a last resort; the middle shows who they are, their mood and your hearts ({@link WheelCentre}).
+ *
+ * <p>Andy (2026-12-09, picks t8 and t9): the wheel looks and works like the ] wheel ({@link TreeWheel}): the first ring is
+ * the trees as coloured slices with Leave in the middle; a tree's ring has its options at the arms' ends and Back in the
+ * middle. A click opens a slice (pointing alone doesn't); right click or Backspace goes back.
  */
 @Mixin(InteractScreen.class)
 abstract class McaDialogueBoxMixin extends Screen {
@@ -95,6 +100,14 @@ abstract class McaDialogueBoxMixin extends Screen {
 	/** The ring (MCA's page) the wheel last showed: a new one starts on its first spokes. */
 	@Unique
 	private String jaymoskingdoms$ring = "";
+	/** The spokes last shown, and when they came up (a new ring springs open); when a spoke was last clicked (ms). */
+	@Unique
+	private String jaymoskingdoms$shown = "";
+	@Unique
+	private long jaymoskingdoms$openedAt, jaymoskingdoms$pickedAt;
+	/** The radius of a first ring of slices at least and at most (GUI pixels). */
+	@Unique
+	private static final int SLICES_MIN = 34, SLICES_MAX = 62;
 
 	protected McaDialogueBoxMixin(Component title) {
 		super(title);
@@ -158,12 +171,42 @@ abstract class McaDialogueBoxMixin extends Screen {
 	 */
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
 	private void jaymoskingdoms$spoke(MouseButtonEvent event, boolean doubled, CallbackInfoReturnable<Boolean> cir) {
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && this.dialogAnswerHover != null) {
+			this.jaymoskingdoms$pickedAt = net.minecraft.util.Util.getMillis();
+		}
+		if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT && jaymoskingdoms$back()) {
+			cir.setReturnValue(true);
+			return;
+		}
 		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && TalkFirst.local(this.dialogAnswerHover)) {
 			String spoke = this.dialogAnswerHover;
 			this.dialogAnswerHover = null;
 			TalkFirst.pick((InteractScreen)(Object)this, spoke);
 			cir.setReturnValue(true);
 		}
+	}
+
+	/** (Andy's pick t9) Backspace goes back a ring, as right click does. */
+	@Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
+	private void jaymoskingdoms$backKey(net.minecraft.client.input.KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+		if (event.key() == InputConstants.KEY_BACKSPACE && jaymoskingdoms$back()) {
+			cir.setReturnValue(true);
+		}
+	}
+
+	/** Back a ring (a topic to its tree, a tree to the first ring, a page to the last), if the wheel is up and there's one to go back to. */
+	@Unique
+	private boolean jaymoskingdoms$back() {
+		InteractScreen self = (InteractScreen)(Object)this;
+		if (((com.jaymoskingdoms.client.mixin.mca.McaInteractScreenAccessor)self).jaymoskingdoms$giftMode() || !DialogueCinematic.answersUp()
+			|| !TalkFirst.canGoBack(self)) {
+			return false;
+		}
+		TalkFirst.pick(self, "jk:back");
+		this.jaymoskingdoms$pickedAt = 0L;
+		Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
+			net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 1.35F, 0.3F));
+		return true;
 	}
 
 	/** (Andy, 2026-11-25) Putting a gift away goes back to the talk, not to MCA's Interact page (a ring of the wheel now). */
@@ -205,29 +248,32 @@ abstract class McaDialogueBoxMixin extends Screen {
 		InteractScreen self = (InteractScreen)(Object)this;
 		boolean talking = this.dialogQuestionText != null;
 		// (Andy, 2026-11-25: every interaction through talk) MCA's answers, and the spokes that stand for its buttons
-		List<String> spokes = TalkFirst.spokes(self, talking ? this.dialogQuestionId : null, talking ? this.dialogAnswers : null);
+		List<String> spokes = new java.util.ArrayList<>(TalkFirst.spokes(self, talking ? this.dialogQuestionId : null, talking ? this.dialogAnswers : null));
 		if (!self.getActiveScreen().equals(this.jaymoskingdoms$ring)) {
 			this.jaymoskingdoms$ring = self.getActiveScreen();
 			this.jaymoskingdoms$page = 0;
 		}
 		if (spokes.isEmpty() || !DialogueCinematic.answersUp()) {
+			this.jaymoskingdoms$shown = "";
 			return;
 		}
-		int pages = (spokes.size() + PER_PAGE - 1) / PER_PAGE;
-		int page = Math.floorMod(this.jaymoskingdoms$page, pages);
-		List<String> shown = spokes.subList(page * PER_PAGE, Math.min(spokes.size(), (page + 1) * PER_PAGE));
-		int n = shown.size();
-		// up to four on the four arms (up, right, down, left), more spaced evenly from the top
-		int slots = Math.max(n, 4);
-		double step = Math.PI * 2.0 / slots;
-		String[] labels = new String[n];
-		int rightRoom = 0;
-		for (int i = 0; i < n; i++) {
-			labels[i] = Ui.cut(this.font, jaymoskingdoms$text(shown.get(i)).getString(), LABEL_MAX);
-			if (Math.sin(i * step) > 0.3) {
-				rightRoom = Math.max(rightRoom, this.font.width(labels[i]) + LABEL_PAD * 2);
-			}
+		long now = net.minecraft.util.Util.getMillis();
+		String shownKey = String.join("|", spokes);
+		if (!shownKey.equals(this.jaymoskingdoms$shown)) {
+			// (a new ring: it springs open)
+			this.jaymoskingdoms$shown = shownKey;
+			this.jaymoskingdoms$openedAt = now;
 		}
+		boolean pressed = now - this.jaymoskingdoms$pickedAt < TreeWheel.PICK_MS;
+		// (Andy's pick t1) Leave in the middle of the first ring; Back in the middle of any other
+		String hub = null;
+		if (spokes.remove(com.jaymoskingdoms.Conversations.GOODBYE)) {
+			hub = com.jaymoskingdoms.Conversations.GOODBYE;
+		} else if (spokes.remove("jk:back")) {
+			hub = "jk:back";
+		}
+		Component hubLabel = hub == null ? null : hub.equals(com.jaymoskingdoms.Conversations.GOODBYE)
+			? Component.translatable("gui.jaymoskingdoms.talk.leave") : jaymoskingdoms$text(hub);
 		// below the button column, above the line's room over the bottom bar
 		int bar = Math.round(this.height * 0.11F);
 		int top = bar + GAP;
@@ -237,70 +283,63 @@ abstract class McaDialogueBoxMixin extends Screen {
 			}
 		}
 		int floor = this.height - bar - GAP - LINE_ROOM - GAP;
-		int radius = Mth.clamp((floor - top - LABEL_HIGH * 2 - 4) / 2, RADIUS_MIN, RADIUS_MAX);
-		int cy = Math.max(top + LABEL_HIGH + radius + 2, (top + floor) / 2);
-		int cx = this.width - RIGHT_GAP - rightRoom - 2 - radius;
-		this.jaymoskingdoms$page = page;
-		this.jaymoskingdoms$pages = pages;
-		this.jaymoskingdoms$cx = cx;
-		this.jaymoskingdoms$cy = cy;
-		this.jaymoskingdoms$radius = radius;
-
-		// where each label sits, at the end of its arm
-		int[][] boxes = new int[n][4];
-		for (int i = 0; i < n; i++) {
-			double s = Math.sin(i * step), c = Math.cos(i * step);
-			int tx = cx + (int) Math.round((radius + 2) * s), ty = cy - (int) Math.round((radius + 2) * c);
-			int lw = this.font.width(labels[i]) + LABEL_PAD * 2;
-			int x0 = s > 0.3 ? tx + 2 : s < -0.3 ? tx - 2 - lw : tx - lw / 2;
-			int y0 = Math.abs(s) > 0.3 ? ty - LABEL_HIGH / 2 : c > 0.0 ? ty - LABEL_HIGH - 1 : ty + 1;
-			boxes[i] = new int[] { x0, y0, x0 + lw, y0 + LABEL_HIGH };
-		}
-		// pointed at: a label under the mouse, else the arm in the mouse's direction from the middle
-		int lit = -1;
-		for (int i = 0; i < n && lit < 0; i++) {
-			if (mouseX >= boxes[i][0] && mouseX < boxes[i][2] && mouseY >= boxes[i][1] && mouseY < boxes[i][3]) {
-				lit = i;
+		String lit = null;
+		if (TalkFirst.sliced()) {
+			// (Andy's pick t8) the first ring: the trees as coloured slices, names only
+			int n = spokes.size();
+			int radius = Mth.clamp((floor - top - 4) / 2, SLICES_MIN, SLICES_MAX);
+			int cy = Math.max(top + radius + 2, (top + floor) / 2);
+			int cx = this.width - RIGHT_GAP - radius - 6;
+			this.jaymoskingdoms$cx = cx;
+			this.jaymoskingdoms$cy = cy;
+			this.jaymoskingdoms$radius = radius;
+			List<Component> names = new java.util.ArrayList<>();
+			int[] accents = new int[n];
+			for (int i = 0; i < n; i++) {
+				names.add(jaymoskingdoms$text(spokes.get(i)));
+				accents[i] = TalkFirst.accent(spokes.get(i));
 			}
-		}
-		double dx = mouseX - cx, dy = mouseY - cy, far = Math.sqrt(dx * dx + dy * dy);
-		if (lit < 0 && far >= DEAD && far <= radius + 6) {
-			int arm = Math.floorMod((int) Math.round(Math.atan2(dx, -dy) / step), slots);
-			lit = arm < n ? arm : -1;
-		}
-		if (lit >= 0) {
-			this.dialogAnswerHover = shown.get(lit);
-		}
-
-		// the disc, its rim (in the talk look, TalkLook), and an arm to each answer
-		TalkLook.disc(g, cx, cy, radius, 0, 1);
-		// (Andy 2026-12-01) who they are, their mood and your hearts in the middle, when there's room for it
-		boolean centre = radius >= CENTRE_RADIUS && pages <= 1;
-		for (int i = 0; i < n; i++) {
-			double s = Math.sin(i * step), c = Math.cos(i * step);
-			int thick = i == lit ? 2 : 1, color = i == lit ? TalkLook.ARM_LIT : TalkLook.ARM;
-			for (int r = centre ? radius - 8 : DEAD; r <= radius - 2; r++) {
-				int px = cx + (int) Math.round(r * s), py = cy - (int) Math.round(r * c);
-				g.fill(px, py, px + thick, py + thick, color);
-			}
-		}
-		// the labels
-		for (int i = 0; i < n; i++) {
-			int[] b = boxes[i];
-			TalkLook.option(g, this.font, b[0], b[1], b[2], b[3], labels[i], LABEL_PAD, i == lit, false, false);
-		}
-		// the middle: which page of how many, when there's more than one
-		if (centre && this.villager.asEntity() instanceof net.minecraft.world.entity.LivingEntity who) {
-			WheelCentre.draw(g, this.font, WheelCentre.lines(who, -1), cx, cy, radius * 2 - 12);
-		} else if (pages > 1) {
-			String pageText = (page + 1) + "/" + pages;
-			TalkLook.text(g, this.font, pageText, cx - this.font.width(pageText) / 2 + 1, cy - this.font.lineHeight / 2 + 1, TalkLook.TEXT);
+			int at = TreeWheel.sliceAt(mouseX - cx, mouseY - cy, radius, n, hub != null);
+			lit = at == TreeWheel.HUB ? hub : at >= 0 ? spokes.get(at) : null;
+			TreeWheel.slices(g, this.font, cx, cy, radius, names, accents, hubLabel, at, this.jaymoskingdoms$openedAt, pressed && lit != null,
+				lit != null ? this.jaymoskingdoms$pickedAt : 0L);
 		} else {
-			g.fill(cx - 1, cy - 1, cx + 2, cy + 2, TalkLook.ARM);
+			// a tree's ring (or a page, or a question of their own): the options at the arms' ends, Back in the middle
+			int pages = (spokes.size() + PER_PAGE - 1) / PER_PAGE;
+			int page = Math.floorMod(this.jaymoskingdoms$page, pages);
+			List<String> shown = spokes.subList(page * PER_PAGE, Math.min(spokes.size(), (page + 1) * PER_PAGE));
+			int n = shown.size();
+			String[] labels = new String[n];
+			for (int i = 0; i < n; i++) {
+				labels[i] = Ui.cut(this.font, jaymoskingdoms$text(shown.get(i)).getString(), LABEL_MAX);
+			}
+			int rightRoom = TreeWheel.rightRoom(this.font, labels);
+			int radius = Mth.clamp((floor - top - LABEL_HIGH * 2 - 4) / 2, RADIUS_MIN, RADIUS_MAX);
+			int cy = Math.max(top + LABEL_HIGH + radius + 2, (top + floor) / 2);
+			int cx = this.width - RIGHT_GAP - rightRoom - 2 - radius;
+			this.jaymoskingdoms$page = page;
+			this.jaymoskingdoms$pages = pages;
+			this.jaymoskingdoms$cx = cx;
+			this.jaymoskingdoms$cy = cy;
+			this.jaymoskingdoms$radius = radius;
+			int[][] boxes = TreeWheel.boxes(this.font, cx, cy, radius, labels);
+			int at = TreeWheel.armAt(mouseX, mouseY, cx, cy, radius, boxes, hub != null);
+			lit = at == TreeWheel.HUB ? hub : at >= 0 ? shown.get(at) : null;
+			// (Andy 2026-12-01) who they are, their mood and your hearts in the middle, when nothing else is there
+			List<WheelCentre.Line> centre = hub == null && radius >= CENTRE_RADIUS && pages <= 1 && this.villager.asEntity() instanceof net.minecraft.world.entity.LivingEntity who
+				? WheelCentre.lines(who, -1) : null;
+			TreeWheel.arms(g, this.font, cx, cy, radius, labels, boxes, TalkFirst.ringAccent(), hubLabel, at, this.jaymoskingdoms$openedAt,
+				pressed && lit != null, lit != null ? this.jaymoskingdoms$pickedAt : 0L, 0.0F, centre);
+			if (pages > 1) {
+				// which page of how many, under the wheel
+				String pageText = (page + 1) + "/" + pages;
+				TalkLook.text(g, this.font, pageText, cx - this.font.width(pageText) / 2 + 1, cy + radius + LABEL_HIGH + 4, TalkLook.FAINT);
+			}
 		}
+		this.dialogAnswerHover = lit;
 
 		// the line you'd say, under the wheel
-		Component line = lit < 0 ? null : TalkFirst.preview(self, shown.get(lit));
+		Component line = lit == null || "jk:back".equals(lit) ? null : TalkFirst.preview(self, lit);
 		// (Andy 2026-11-27) nothing pointed at, with one who has a quest for you: the tip in its place, how to get to it
 		Component tip = line == null ? TalkFirst.questTip(self) : null;
 		if ((line != null || tip != null) && Minecraft.getInstance().player != null) {

@@ -71,6 +71,21 @@ import org.jspecify.annotations.Nullable;
  * {@link #topicOf}; the lock-on's {@link Hails} acts that MCA's talk lacks (compliment, encourage, tease, and the mean ones)
  * are spokes too, said as from the lock-on. No ring shows more than {@link #PER_RING}: past that, the last spoke is
  * "More..." to the next ones, and Back comes back (no more scrolling through pages).
+ *
+ * <p>Andy (2026-12-09): "rework the hail and talk wheel, similar to the ] wheel, it should start with main trees, like
+ * replies, questions, relations, and the existing options branch from there". His picks t1 to t12: the first ring is four
+ * trees as coloured slices ({@link #TREES}, drawn by {@link TreeWheel}) with Leave in the middle, and Quests as a slice of
+ * its own while they have a ! or ? over them.
+ * <ul>
+ * <li>Reply: everything that answers them: their question's or offer's answers ({@link AskHails}), the reply to their last
+ * line, Thank them, Apologise, Clear the air.</li>
+ * <li>Ask: what you ask of them: Get to know, Ask of them..., Family Tree, and More.</li>
+ * <li>Relations: how you treat them: Friendly, Funny, Close, Mean, and Calm once there's tension to calm.</li>
+ * <li>Favours: what you want them to do (Ask a favour as it was).</li>
+ * </ul>
+ * A tree or topic with nothing in it is left off; one with a single option shows that option in its place. Clicking a
+ * slice opens it (pointing alone doesn't); right click or Backspace goes back. After their answer the wheel opens again on
+ * the ring you were last in, so a run of questions is a click each.
  */
 public final class TalkFirst {
 	/** A spoke that isn't one of MCA's answers: this prefix, then the MCA button it presses (or one of ours below). */
@@ -103,6 +118,18 @@ public final class TalkFirst {
 	static final List<String> TOPICS = List.of("friendly", "funny", "know", "close", "mean", "favours", "more");
 	static final String TOPIC = LOCAL + "topic.", MORE = LOCAL + "more", HAIL = LOCAL + "hail.";
 	/**
+	 * (Andy's picks t1 to t5) The first ring's trees, in order, and what each holds: a part named as its tree is options
+	 * straight on its ring; any other part is a topic of options under it.
+	 */
+	static final List<String> TREES = List.of("reply", "ask", "relations", "favours");
+	static final Map<String, List<String>> TREE_PARTS = Map.of(
+		"reply", List.of("reply"),
+		"ask", List.of("ask", "know", "more"),
+		"relations", List.of("friendly", "funny", "close", "mean", "calm"),
+		"favours", List.of("favours"));
+	/** A tree's spoke: this, then the tree. */
+	static final String TREE = LOCAL + "tree.";
+	/**
 	 * An answer to what they've just asked or offered you ({@link AskHails}: an offer of food, help, a quest put to you):
 	 * this, then the answer's place in it. Andy (2026-12-09: "I also tried to reply to his offer for help and couldnt"):
 	 * first on the wheel while it waits on you, so it's answered in the talk as on the hail wheel.
@@ -113,19 +140,27 @@ public final class TalkFirst {
 	/** The lock-on's acts that MCA's talk has nothing like, by topic: on the wheel too. */
 	static final List<Hails.Act> HAILS = List.of(Hails.Act.COMPLIMENT, Hails.Act.ENCOURAGE, Hails.Act.TEASE, Hails.Act.ANTAGONIZE,
 		Hails.Act.MOCK, Hails.Act.RUDE_GESTURE, Hails.Act.LAUGH);
+	/** (Andy's pick t4) The lock-on's calming acts: on the wheel under Calm while the lock-on offers them (there's tension). */
+	static final List<Hails.Act> CALMING = List.of(Hails.Act.DEFUSE, Hails.Act.APOLOGISE, Hails.Act.STAND_DOWN, Hails.Act.CONFESS);
 	/** Answers (less our {@code jaymoskingdoms_}) and buttons by topic; anything else goes under More. */
 	static final Map<String, String> TOPIC_OF = new java.util.HashMap<>();
 
 	static {
-		topic("friendly", "chat", "handshake", "thank", "thank_fed", "ask_after", "apologize", "apologise", "clear_air", "hail.compliment", "hail.encourage");
+		topic("friendly", "chat", "handshake", "hail.compliment", "hail.encourage");
+		// (Andy's pick t2) Reply: what answers them
+		topic("reply", "thank", "thank_fed", "apologize", "apologise", "clear_air");
+		topic("calm", "hail.defuse", "hail.apologise", "hail.stand_down", "hail.confess");
 		topic("funny", "joke", "rock_paper_scissor", "story", "hail.tease");
 		topic("know", "name", "whats_up", "rumors", "stars", "tail", "blood", "magic", "gift", "alchemy", "old_adventures", "fishing",
-			"training", "work", "school", "valor", "boxing", "word", "tribe_mood", "pedlar_captains", "ranger_hunt", "rescue", FAMILY);
+			"training", "work", "school", "valor", "boxing", "word", "tribe_mood", "pedlar_captains", "ranger_hunt", "rescue", "ask_after", "tides",
+			"storm_chaser", "druid_wild", "pay_news");
+		// (Andy's pick t3) Ask: Ask of them... and the Family Tree straight on its ring
+		topic("ask", FAMILY, INTERACT);
 		topic("close", "hug", "flirt", "kiss", "procreate", "procreate_engaged", "adopt", "divorcePapers", "divorceInitiate", "newborn");
 		topic("mean", "hail.antagonize", "hail.mock", "hail.rude_gesture", "hail.laugh", "accuse", "thief");
 		topic("favours", "hire", "stay", "banking", "bargain", "errands", "discipline", "drill", "bout", "duel", "valor_spar", "trial",
 			"kings_trial", "audience", "tribute", "enchanted_tack", "revive_horse", "hunt", "ranger_way", "pedlar_wares", "sworn_raid",
-			"sworn_spy", "haven_vouch", "leaf_cloak", "bone_charm", "ask_drink", INTERACT);
+			"sworn_spy", "haven_vouch", "leaf_cloak", "bone_charm", "ask_drink", "feud_duel");
 	}
 
 	private static void topic(String topic, String... answers) {
@@ -136,12 +171,75 @@ public final class TalkFirst {
 
 	/** The topic a first-ring spoke goes under. */
 	static String topicOf(String spoke) {
+		if (spoke.startsWith(ANSWER) || Replies.is(spoke)) {
+			return "reply";
+		}
 		String id = local(spoke) ? spoke.substring(LOCAL.length()) : spoke.startsWith("jaymoskingdoms_") ? spoke.substring("jaymoskingdoms_".length()) : spoke;
 		return TOPIC_OF.getOrDefault(id, "more");
 	}
 
-	/** The topic open on the first ring (null: the topics), and where a ring past {@link #PER_RING} is shown from. */
+	/** The tree a topic is part of. */
+	static String treeOf(String topic) {
+		for (Map.Entry<String, List<String>> e : TREE_PARTS.entrySet()) {
+			if (e.getValue().contains(topic)) {
+				return e.getKey();
+			}
+		}
+		return "ask";
+	}
+
+	/** (Andy's pick t8) A spoke's colour: its tree's. */
+	public static int accent(String spoke) {
+		if (spoke.startsWith(TREE)) {
+			return treeAccent(spoke.substring(TREE.length()));
+		}
+		if (spoke.equals(LOCAL + QUESTS)) {
+			return TreeWheel.QUESTS;
+		}
+		if (spoke.equals(Conversations.GOODBYE)) {
+			return TreeWheel.LEAVE;
+		}
+		if (introduction(spoke)) {
+			return spoke.equals(INTRODUCE_CONFRONT) || spoke.equals(NO_BUSINESS) ? TreeWheel.LEAVE : spoke.equals(INTRODUCE_WARM) ? TreeWheel.RELATIONS
+				: TreeWheel.REPLY;
+		}
+		return treeAccent(treeOf(spoke.startsWith(TOPIC) ? spoke.substring(TOPIC.length()) : topicOf(spoke)));
+	}
+
+	/** The colour of the ring open now. */
+	public static int ringAccent() {
+		return openTree != null ? treeAccent(openTree) : openTopic != null ? treeAccent(treeOf(openTopic)) : TreeWheel.PLAIN;
+	}
+
+	static int treeAccent(String tree) {
+		return switch (tree) {
+			case "reply" -> TreeWheel.REPLY;
+			case "ask" -> TreeWheel.ASK;
+			case "relations" -> TreeWheel.RELATIONS;
+			case "favours" -> TreeWheel.FAVOURS;
+			default -> TreeWheel.PLAIN;
+		};
+	}
+
+	/**
+	 * (Andy's pick t8) Whether the ring last made ({@link #spokes}) is a first ring, drawn as slices with Leave in the middle:
+	 * the trees, or a stranger's introductions.
+	 */
+	public static boolean sliced() {
+		return rootRing;
+	}
+
+	/** Whether there's somewhere for right click or Backspace to go back to (a tree, a topic, a page, More...'s next spokes). */
+	public static boolean canGoBack(InteractScreen s) {
+		forScreen(s);
+		return !froms.isEmpty() || openTopic != null || openTree != null || !MAIN.equals(s.getActiveScreen());
+	}
+
+	/** The tree open (null: the first ring), the topic open in it (null: the tree's own ring), and where a ring past {@link #PER_RING} is shown from. */
+	private static @Nullable String openTree;
 	private static @Nullable String openTopic;
+	/** The last ring made was a first ring ({@link #sliced}). */
+	private static boolean rootRing;
 	private static int from, chunk;
 	private static final Deque<Integer> froms = new ArrayDeque<>();
 	/** The ring last shown (page, question, topic): a new one starts from its first spokes. */
@@ -179,6 +277,7 @@ public final class TalkFirst {
 			trail.clear();
 			talkAsked = false;
 			openTopic = null;
+			openTree = null;
 			ringKey = "";
 			// (Andy 2026-11-27) back on the wheel after a reply: the reply spoke answers what they last said
 			said = DialogueCinematic.lastLine(((McaInteractScreenAccessor) s).jaymoskingdoms$villager().asEntity().getId());
@@ -210,7 +309,6 @@ public final class TalkFirst {
 		if (main) {
 			askExtras.clear();
 			trail.clear();
-			openTopic = null;
 		}
 		AbstractWidget talk = null, trade = null;
 		for (GuiEventListener l : children) {
@@ -259,19 +357,15 @@ public final class TalkFirst {
 	 */
 	public static List<String> spokes(InteractScreen s, @Nullable String question, @Nullable List<String> answers) {
 		forScreen(s);
-		String key = s.getActiveScreen() + "|" + question + "|" + openTopic;
+		String key = s.getActiveScreen() + "|" + question + "|" + openTree + "|" + openTopic;
 		if (!key.equals(ringKey)) {
 			ringKey = key;
 			from = 0;
 			froms.clear();
 		}
+		rootRing = false;
 		List<String> all = ring(s, question, answers);
-		return topics(all) ? all : fit(all);
-	}
-
-	/** {@code ring} is the first ring of topics (it's kept whole: the reply, Quests, the topics, Take your leave). */
-	private static boolean topics(List<String> ring) {
-		return openTopic == null && ring.contains(Conversations.GOODBYE);
+		return rootRing ? all : fit(all);
 	}
 
 	/** {@code all} kept to {@link #PER_RING}: from {@link #from}, with More... to the rest and Back (to the last). */
@@ -336,12 +430,14 @@ public final class TalkFirst {
 			if (asksBusiness(v)) {
 				// (Andy, 2026-12-09: "this conversation went nowhere") a suspicious one asked your business before your name:
 				// the wheel answers that (another introduction only got the question again)
+				rootRing = true;
 				out.add(BUSINESS);
 				out.add(NO_BUSINESS);
 				out.add(INTRODUCE_CONFRONT);
 				return out;
 			}
 			// (Andy: "no options but gift trade or introduce"; 2026-12-07: friendly, neutral and confrontational)
+			rootRing = true;
 			out.add(INTRODUCE_WARM);
 			out.add(INTRODUCE);
 			out.add(INTRODUCE_CONFRONT);
@@ -352,8 +448,15 @@ public final class TalkFirst {
 			return out;
 		}
 		if (answers != null && MAIN.equals(question) && !questioned) {
-			// (Andy 2026-12-01) the first ring branches by topic
+			// (Andy 2026-12-01) the first ring branches by topic; (Andy 2026-12-09, picks t1 to t7) and the topics by tree
 			List<String> items = new ArrayList<>();
+			// (what they've just asked or offered you, and the reply to their last line: first in Reply)
+			for (int option : AskHails.answers(v.getId())) {
+				items.add(ANSWER + option);
+			}
+			if (!special(v)) {
+				items.add(Replies.answer(topic()));
+			}
 			for (AbstractWidget w : page) {
 				if (w.active) {
 					items.add(LOCAL + ((McaButtonExAccessor) w).jaymoskingdoms$apiButton().identifier());
@@ -363,6 +466,11 @@ public final class TalkFirst {
 			if (!special(v)) {
 				for (Hails.Act act : HAILS) {
 					if (!(v instanceof net.minecraft.world.entity.LivingEntity l && l.isBaby()) || act == Hails.Act.COMPLIMENT) {
+						items.add(HAIL + act.key());
+					}
+				}
+				for (Hails.Act act : CALMING) {
+					if (HailsClient.offers(v.getId(), act)) {
 						items.add(HAIL + act.key());
 					}
 				}
@@ -377,34 +485,31 @@ public final class TalkFirst {
 					out.add(BACK);
 					return out;
 				}
-				// (what was open has gone to one or none: back to the topics)
+				// (what was open has gone to one or none: back to its tree)
 				openTopic = null;
 				out.clear();
 			}
-			// (Andy 2026-12-09) what they've just asked or offered you, answered first
-			for (int option : AskHails.answers(v.getId())) {
-				out.add(ANSWER + option);
+			if (openTree != null) {
+				out.addAll(entries(openTree, items));
+				if (out.size() >= 2) {
+					out.add(BACK);
+					return out;
+				}
+				openTree = null;
+				out.clear();
 			}
-			if (!special(v)) {
-				out.add(Replies.answer(topic()));
+			// the first ring: the trees (one with a single option shows it in its place), Quests, and Leave in the middle
+			rootRing = true;
+			for (String tree : TREES) {
+				List<String> in = entries(tree, items);
+				if (in.size() == 1) {
+					out.add(in.getFirst());
+				} else if (in.size() > 1) {
+					out.add(TREE + tree);
+				}
 			}
 			if (questsUp(v)) {
 				out.add(LOCAL + QUESTS);
-			}
-			for (String topic : TOPICS) {
-				String only = null;
-				int count = 0;
-				for (String item : items) {
-					if (topicOf(item).equals(topic)) {
-						only = item;
-						count++;
-					}
-				}
-				if (count == 1) {
-					out.add(only);
-				} else if (count > 1) {
-					out.add(TOPIC + topic);
-				}
 			}
 			out.add(Conversations.GOODBYE);
 			return out;
@@ -429,6 +534,38 @@ public final class TalkFirst {
 			if (MAIN.equals(question) && !questioned) {
 				// (Andy 2026-11-27) the talk goes on till you end it: last on the wheel, take your leave
 				out.add(Conversations.GOODBYE);
+			}
+		}
+		return out;
+	}
+
+	/**
+	 * What {@code tree}'s ring holds of {@code items}: its own options as they are, then each topic under it (Andy's pick
+	 * t7: a topic with one option shows that option; one with none isn't there).
+	 */
+	private static List<String> entries(String tree, List<String> items) {
+		List<String> out = new ArrayList<>();
+		for (String part : TREE_PARTS.get(tree)) {
+			if (part.equals(tree)) {
+				for (String item : items) {
+					if (topicOf(item).equals(part)) {
+						out.add(item);
+					}
+				}
+				continue;
+			}
+			String only = null;
+			int count = 0;
+			for (String item : items) {
+				if (topicOf(item).equals(part)) {
+					only = item;
+					count++;
+				}
+			}
+			if (count == 1) {
+				out.add(only);
+			} else if (count > 1) {
+				out.add(TOPIC + part);
 			}
 		}
 		return out;
@@ -537,6 +674,9 @@ public final class TalkFirst {
 		if (spoke.startsWith(TOPIC)) {
 			return Component.translatable("gui.jaymoskingdoms.talk.topic." + spoke.substring(TOPIC.length()));
 		}
+		if (spoke.startsWith(TREE)) {
+			return Component.translatable("gui.jaymoskingdoms.talk.tree." + spoke.substring(TREE.length()));
+		}
 		if (spoke.startsWith(HAIL)) {
 			return Component.translatable("hail.jaymoskingdoms.act." + spoke.substring(HAIL.length()));
 		}
@@ -559,9 +699,13 @@ public final class TalkFirst {
 		return Component.translatable(id);
 	}
 
-	/** A new question in the talk (MCA's answer to a pick): the first ring starts on its topics again. */
+	/**
+	 * A new question in the talk (MCA's answer to a pick). (Andy's pick t12) The wheel opens again on the ring you were last
+	 * in, so a run of questions takes a click each; a ring that has emptied falls back to its tree, then the first ring.
+	 */
 	public static void newQuestion() {
-		openTopic = null;
+		from = 0;
+		froms.clear();
 	}
 
 	/**
@@ -578,7 +722,12 @@ public final class TalkFirst {
 				return;
 			}
 			if (openTopic != null && MAIN.equals(s.getActiveScreen())) {
+				// (out of a topic: to its tree's ring, if that ring has more than this topic on it)
 				openTopic = null;
+				return;
+			}
+			if (openTree != null && MAIN.equals(s.getActiveScreen())) {
+				openTree = null;
 				return;
 			}
 			s.setLayout(trail.isEmpty() ? MAIN : trail.pop());
@@ -589,7 +738,13 @@ public final class TalkFirst {
 			from += chunk;
 			return;
 		}
+		if (spoke.startsWith(TREE)) {
+			openTree = spoke.substring(TREE.length());
+			openTopic = null;
+			return;
+		}
 		if (spoke.startsWith(TOPIC)) {
+			// (a topic straight off the first ring, its tree holding nothing else: Back goes back to the first ring)
 			openTopic = spoke.substring(TOPIC.length());
 			return;
 		}
@@ -599,7 +754,6 @@ public final class TalkFirst {
 			if (act != null) {
 				net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new Hails.Hail(v.getId(), act.ordinal()));
 			}
-			openTopic = null;
 			return;
 		}
 		if (spoke.startsWith(ANSWER)) {
@@ -610,7 +764,6 @@ public final class TalkFirst {
 			Component said = com.jaymoskingdoms.SaidLines.of(shown);
 			DialogueCinematic.mine(said != null ? said : shown);
 			AskHails.answer(v.getId(), option);
-			openTopic = null;
 			return;
 		}
 		if (introduction(spoke)) {

@@ -558,6 +558,11 @@ public final class HailsClient {
 		return Component.translatable("hail.jaymoskingdoms.act." + act.key());
 	}
 
+	/** Whether the lock-on offers {@code act} to {@code entityId} now (the talk wheel's Calm, TalkFirst). */
+	static boolean offers(int entityId, Act act) {
+		return offer.id() == entityId && offer.has(act);
+	}
+
 	/** What you've found out of what {@code who} likes ({@code Likes#packed}), if the wheel is on them; else 0. */
 	static long known(LivingEntity who) {
 		return offer.id() == who.getId() ? offer.known() : 0L;
