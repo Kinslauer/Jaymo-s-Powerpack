@@ -322,7 +322,10 @@ public final class DialogueCinematic {
 			theirLast = null;
 			lastShown = null;
 		}
-		if (theirs) {
+		if (theirs && screen instanceof TalkScreen box && AskHails.cutJustNow(villagerId)) {
+			// (Andy 2026-12-10: cut from outside, they come back to it: its question is kept, not answered as left)
+			box.cutOff();
+		} else if (theirs) {
 			screen.onClose();
 		}
 		if (ours) {

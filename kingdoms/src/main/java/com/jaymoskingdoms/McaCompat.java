@@ -910,6 +910,11 @@ public final class McaCompat {
 		return LOADED && McaBridge.storyOpening(villager, player);
 	}
 
+	/** (Andy 2026-12-10) Its menu opening on {@code villager} after a talk was cut and never come back to ({@link CutTalks}): why; true if so. */
+	public static boolean cutOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		return LOADED && McaBridge.cutOpening(villager, player);
+	}
+
 	/** (Andy 2026-12-09, from MCA's dialogue) Its menu opening on {@code villager} with a topic open between you ({@link OpenTopics}): that, again; true if so. */
 	public static boolean topicOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
 		return LOADED && McaBridge.topicOpening(villager, player);

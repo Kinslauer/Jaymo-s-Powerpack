@@ -273,6 +273,16 @@ final class TalkScreen extends Screen {
 		super.onClose();
 	}
 
+	/**
+	 * (Andy 2026-12-10) A cut from outside shuts this box ({@link DialogueCinematic#broken}): its question is held for when
+	 * they come back to it ({@link AskHails#hold}), not answered as left.
+	 */
+	void cutOff() {
+		this.answered = true;
+		AskHails.hold(this.ask);
+		super.onClose();
+	}
+
 	@Override
 	public void onClose() {
 		if (!this.answered) {
