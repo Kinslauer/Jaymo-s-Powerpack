@@ -55,10 +55,42 @@ public final class MeasuredRig {
 
 	private static final String FILE = "/jaymoskitchen/ragdoll/measured_rigs.txt";
 	private static volatile Map<String, MeasuredRig> all;
+	/**
+	 * Bodies measured in play from their models (modded and GeckoLib mobs, see {@link ModelMeasure} and
+	 * {@link LearnedRigs}): the server's, and on a client what the server sent it.
+	 */
+	private static final Map<String, MeasuredRig> LEARNED = new java.util.concurrent.ConcurrentHashMap<>();
 
 	/** The measured body by id ("minecraft:cow", "minecraft:cow#baby"), or null. */
 	public static MeasuredRig get(String id) {
-		return id == null ? null : all().get(id);
+		if (id == null) {
+			return null;
+		}
+		MeasuredRig rig = all().get(id);
+		return rig != null ? rig : LEARNED.get(id);
+	}
+
+	/** Whether a body of this id is measured already, beforehand or in play. */
+	public static boolean known(String id) {
+		return get(id) != null;
+	}
+
+	/**
+	 * Keeps a body measured in play ({@link ModelMeasure#measure}'s line); false when the line doesn't read, or the mob was
+	 * measured beforehand (those win).
+	 */
+	public static boolean learn(String line) {
+		MeasuredRig rig = line == null ? null : parse(line.trim());
+		if (rig == null || all().containsKey(rig.id)) {
+			return false;
+		}
+		LEARNED.put(rig.id, rig);
+		return true;
+	}
+
+	/** Forgets the bodies measured in play (leaving a server). */
+	public static void forgetLearned() {
+		LEARNED.clear();
 	}
 
 	/**
@@ -66,12 +98,11 @@ public final class MeasuredRig {
 	 * smaller than the measured grown one, when there is one; null if none was measured or it isn't of that shape.
 	 */
 	public static String fit(String typeId, float width, float height, RagdollRig.Shape shape) {
-		Map<String, MeasuredRig> rigs = all();
-		MeasuredRig grown = rigs.get(typeId);
+		MeasuredRig grown = get(typeId);
 		if (grown == null) {
 			return null;
 		}
-		MeasuredRig baby = rigs.get(typeId + "#baby");
+		MeasuredRig baby = get(typeId + "#baby");
 		MeasuredRig pick = baby != null && height < grown.height * 0.75F ? baby : grown;
 		return pick.shape == shape ? pick.id : null;
 	}
@@ -113,7 +144,7 @@ public final class MeasuredRig {
 		}
 	}
 
-	private static MeasuredRig parse(String line) {
+	static MeasuredRig parse(String line) {
 		String[] groups = line.split("\\|");
 		if (groups.length < 5) {
 			return null;
@@ -121,6 +152,9 @@ public final class MeasuredRig {
 		try {
 			String id = groups[0].trim();
 			float width = Float.parseFloat(groups[1].trim()), height = Float.parseFloat(groups[2].trim());
+			if (!(width > 0.0F && width < 64.0F && height > 0.0F && height < 64.0F)) {
+				return null;
+			}
 			RagdollRig.Shape shape = RagdollRig.Shape.valueOf(groups[3].trim());
 			Box trunk = null, head = null;
 			float[] neck = new float[3];
@@ -132,6 +166,9 @@ public final class MeasuredRig {
 				float[] v = new float[t.length - 1];
 				for (int i = 1; i < t.length; i++) {
 					v[i - 1] = Float.parseFloat(t[i]);
+					if (!Float.isFinite(v[i - 1])) {
+						return null;
+					}
 				}
 				switch (t[0]) {
 					case "T" -> trunk = new Box(v[0], v[1], v[2], v[3], v[4], v[5], v[6]);
