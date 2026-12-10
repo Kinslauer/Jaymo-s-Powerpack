@@ -1,5 +1,6 @@
 package com.jaymospowers.test;
 
+import com.jaymospowers.core.LedgePull;
 import com.jaymospowers.power.nanite.form.EnergyRules;
 import com.jaymospowers.power.nanite.form.HeldRules;
 import com.jaymospowers.power.nanite.form.Minerals;
@@ -8,6 +9,7 @@ import com.jaymospowers.power.nanite.form.NanoFeatures;
 import com.jaymospowers.power.nanite.form.NanoForm;
 import com.jaymospowers.power.nanite.form.NanoOpening;
 import com.jaymospowers.power.nanite.form.NanoState;
+import com.jaymospowers.power.nanite.form.PunchRules;
 import com.jaymospowers.power.nanite.form.RubberRules;
 import com.jaymospowers.power.nanite.form.SlipRules;
 import com.jaymospowers.power.nanite.form.SuitColors;
@@ -15,6 +17,7 @@ import com.jaymospowers.power.nanite.gadget.Gadgets;
 import com.jaymospowers.power.nanite.gadget.GlowNanitesBlock;
 import com.jaymospowers.power.nanite.gadget.Trackers;
 import com.jaymospowers.power.nanite.server.NanoNpcs;
+import com.jaymospowers.power.nanite.server.NanoPunch;
 import com.jaymospowers.power.nanite.server.NanoServer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -27,6 +30,7 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -292,6 +296,93 @@ public final class NaniteTests {
 			check(helper, helper.getBlockState(at).getValue(GlowNanitesBlock.LEVEL) == 3, "a sound panel stays bright");
 			helper.succeed();
 		});
+	}
+
+	// ---------------------------------------------------------------- the long punch and the barrage
+
+	@GameTest
+	public void theLongPunchGoesWithFreeArms(final GameTestHelper helper) {
+		final ServerPlayer player = host(helper);
+		check(helper, PunchRules.canPunch(player), "a host in their own shape can long punch");
+		check(helper, PunchRules.canBarrage(player), "and barrage, with it open");
+		check(helper, (NanoOpening.STARTER & NanoFeatures.PUNCH) != 0, "the long punch is there from the start");
+		check(helper, (NanoOpening.STARTER & NanoFeatures.BARRAGE) == 0, "the barrage opens later");
+		for (NanoForm form : new NanoForm[] {NanoForm.LEGS, NanoForm.RISEN, NanoForm.THRUST, NanoForm.GLIDER}) {
+			check(helper, PunchRules.armsFree(form), "arms are arms in %s", form);
+		}
+		for (NanoForm form : new NanoForm[] {NanoForm.SWARM, NanoForm.BLOCK, NanoForm.BOAT, NanoForm.SQUEEZE}) {
+			check(helper, !PunchRules.armsFree(form), "no fist to throw as %s", form);
+		}
+		check(helper, !PunchRules.canPunch(survivor(helper)), "nobody without nanites");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void naniteFolkLongPunchAFoeAtRange(final GameTestHelper helper) {
+		floor(helper);
+		final Zombie swarm = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 1, 3));
+		swarm.addTag(NanoNpcs.SWARM_TAG);
+		swarm.setNoAi(true);
+		final Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(6, 1, 3));
+		pig.setNoAi(true);
+		final float before = pig.getHealth();
+		check(helper, NanoPunch.punch(swarm, pig), "a pig five blocks off is struck");
+		check(helper, pig.getHealth() < before, "and hurt");
+		final PunchRules.Punch punch = swarm.getAttached(PunchRules.PUNCH);
+		check(helper, punch != null && punch.landed() && punch.reach() > 3.0F, "the strand reached out and landed");
+		check(helper, !NanoPunch.punch(swarm, pig), "not again before the wait is over");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 80)
+	public void aBarragePoundsWhatsAheadAndRests(final GameTestHelper helper) {
+		floor(helper);
+		final Zombie swarm = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 1, 3));
+		swarm.addTag(NanoNpcs.SWARM_TAG);
+		swarm.setNoAi(true);
+		final Zombie foe = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(3, 1, 3));
+		foe.setNoAi(true);
+		swarm.setTarget(foe);
+		final float before = foe.getHealth();
+		check(helper, NanoPunch.startBarrage(swarm), "the barrage starts");
+		check(helper, PunchRules.barraging(swarm), "and runs");
+		helper.runAfterDelay(PunchRules.BARRAGE_TICKS + 4, () -> {
+			check(helper, !PunchRules.barraging(swarm), "it ends after its time");
+			check(helper, !foe.isAlive() || foe.getHealth() <= before - 8.0F, "the foe ahead took a pounding (%s of %s left)", foe.getHealth(), before);
+			check(helper, !NanoPunch.startBarrage(swarm), "and it has to rest before the next");
+			helper.succeed();
+		});
+	}
+
+	// ---------------------------------------------------------------- ledges the arm takes hold of
+
+	@GameTest
+	public void theArmTakesHoldOfALedge(final GameTestHelper helper) {
+		floor(helper);
+		helper.setBlock(new BlockPos(4, 1, 3), Blocks.STONE);
+		helper.setBlock(new BlockPos(4, 2, 3), Blocks.STONE);
+		final ServerPlayer player = survivor(helper);
+		player.setPos(helper.absoluteVec(new Vec3(1.5, 1.0, 3.5)));
+		final Vec3 eye = helper.absoluteVec(new Vec3(1.5, 2.6, 3.5));
+		final LedgePull.Pull pull = LedgePull.find(player, eye, new Vec3(1.0, 0.0, 0.0), 6.0);
+		check(helper, pull != null, "a wall two blocks high with room on top is a ledge");
+		final Vec3 top = helper.relativeVec(pull.to());
+		check(helper, Math.abs(top.y - 3.02) < 0.01 && top.x > 4.0 && top.x < 5.0, "it pulls you onto the top (%s)", top);
+		helper.setBlock(new BlockPos(4, 3, 3), Blocks.STONE);
+		helper.setBlock(new BlockPos(4, 4, 3), Blocks.STONE);
+		helper.setBlock(new BlockPos(4, 5, 3), Blocks.STONE);
+		helper.setBlock(new BlockPos(4, 6, 3), Blocks.STONE);
+		check(helper, LedgePull.find(player, eye, new Vec3(1.0, 0.0, 0.0), 6.0) == null, "a tall bare wall isn't");
+		check(helper, LedgePull.find(player, eye, new Vec3(0.0, 0.0, 1.0), 6.0) == null, "nor is open air");
+		helper.succeed();
+	}
+
+	private static void floor(final GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+			}
+		}
 	}
 
 	// ---------------------------------------------------------------- the suit's colours

@@ -192,6 +192,10 @@ public final class NanoServer {
 		hurtSounds();
 		DecoyPower.init();
 		WorldRules.init();
+		// the long punch and the barrage (Andy 2026-12-10), and the nanite folk using them
+		com.jaymospowers.power.nanite.form.PunchRules.init();
+		NanoPunch.init();
+		NanoNpcs.init();
 		ServerPlayerEvents.JOIN.register(player -> {
 			player.refreshDimensions();
 			giveStarterNanites(player);
@@ -362,6 +366,9 @@ public final class NanoServer {
 				}
 			}
 			case NanoPayloads.Action.SOAK -> SuitEnchanting.soak(player);
+			case NanoPayloads.Action.PUNCH -> NanoPunch.punch(player);
+			case NanoPayloads.Action.BARRAGE -> NanoPunch.startBarrage(player);
+			case NanoPayloads.Action.UNBARRAGE -> NanoPunch.stopBarrage(player);
 			case NanoPayloads.Action.UPLOAD -> {
 				// (Andy's nanite pick Q9) once every power is open: a copy of you as you are now, for a new life (Kingdoms' Swarms)
 				if (state.absorbed() && com.jaymospowers.power.nanite.form.NanoOpening.mastered(player)

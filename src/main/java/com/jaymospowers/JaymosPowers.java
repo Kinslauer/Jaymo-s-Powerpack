@@ -41,6 +41,8 @@ public class JaymosPowers implements ModInitializer {
 		// (0.18.57) Sneak + the wheel steps through the stances
 		com.jaymospowers.core.Stance.init();
 		com.jaymospowers.core.Ledge.init();
+		// a stretching arm (nanite long punch, Verdant stretch, Rubber-folk) pulling you up a ledge
+		com.jaymospowers.core.LedgePull.init();
 		com.jaymospowers.core.ProneHaul.init();
 		com.jaymospowers.core.PowerRoads.init();
 		// (0.14.3) freerunning, Kingdoms' Stealth tree's second page
@@ -452,7 +454,7 @@ public class JaymosPowers implements ModInitializer {
 			"power.xenoform.forms.FuseStore",
 			"power.ember.RunningHot", "power.ember.EmberSoak", "power.smoke.SmokeBanish",
 			"power.xenoform.XenoMinds",
-			"power.nanite.form.NanoAttachments", "power.nanite.tock.TockMind", "power.nanite.form.NanoOpening", "power.nanite.form.Minerals", "power.nanite.form.HeldRules", "power.zfighter.TinkererTock", "power.zfighter.ZFighterPower", "power.zfighter.ZFighterTraining", "power.zfighter.ZFighterGrowth", "power.zfighter.ZFighterLineage", "power.zfighter.ApeRage", "power.zfighter.ApeSmash", "power.zfighter.ApeGrab", "power.zfighter.ApeMoves", "power.zfighter.VillagerApe", "power.zfighter.UndeadBlood", "power.zfighter.UndeadGiant","power.zfighter.RaceMoves", "power.zfighter.FrostBeam", "power.zfighter.ZFighterGuard", "power.zfighter.ZFighterCombo", "power.zfighter.ZFighterStretchCombo", "power.zfighter.ZFighterDisc", "power.zfighter.ZFighterWaveBeam", "power.zfighter.ZFighterHands", "power.zfighter.ZFighterKiSense", "power.zfighter.ZFighterOverburn",
+			"power.nanite.form.NanoAttachments", "power.nanite.form.PunchRules", "power.nanite.server.NanoNpcs", "core.LedgePull", "power.nanite.tock.TockMind", "power.nanite.form.NanoOpening", "power.nanite.form.Minerals", "power.nanite.form.HeldRules", "power.zfighter.TinkererTock", "power.zfighter.ZFighterPower", "power.zfighter.ZFighterTraining", "power.zfighter.ZFighterGrowth", "power.zfighter.ZFighterLineage", "power.zfighter.ApeRage", "power.zfighter.ApeSmash", "power.zfighter.ApeGrab", "power.zfighter.ApeMoves", "power.zfighter.VillagerApe", "power.zfighter.UndeadBlood", "power.zfighter.UndeadGiant","power.zfighter.RaceMoves", "power.zfighter.FrostBeam", "power.zfighter.ZFighterGuard", "power.zfighter.ZFighterCombo", "power.zfighter.ZFighterStretchCombo", "power.zfighter.ZFighterDisc", "power.zfighter.ZFighterWaveBeam", "power.zfighter.ZFighterHands", "power.zfighter.ZFighterKiSense", "power.zfighter.ZFighterOverburn",
 			"power.zfighter.ZFighterTeleport", "power.zfighter.ZFighterScan",
 			"power.zfighter.ZFighterAerialCharge",
 			"power.zfighter.ZFighterPatrolRelief", "power.zfighter.ZFighterBranchForms", "power.zfighter.ZFighterEgo", "power.zfighter.ZFighterAndroid", "power.zfighter.TinkererVisits", "power.zfighter.TinkererLabs", "power.zfighter.TinkererKeepsakes", "power.zfighter.ZFighterFrostForms",

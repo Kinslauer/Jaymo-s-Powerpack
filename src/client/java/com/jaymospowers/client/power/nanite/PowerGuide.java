@@ -106,6 +106,18 @@ public final class PowerGuide {
 					+ " reach over your shoulders) and along ceilings. Sneak to get lower. Walking into a tall wall rises and climbs it"
 					+ " too, and so does gliding into one.",
 				Txt.s("power.legs.cost", "free on two legs; up on six, a trickle of energy (you settle down safely when it runs out).")),
+			power(NanoFeatures.PUNCH, "punch", "Long punch", Txt.s("power.punch.how", "hold left mouse (Sneak + hold in combat mode or with another power)"),
+				"Your arm shoots out as a strand of nanite cubes, fist first (or whatever weapon you hold, which strikes with it), up to"
+					+ " 8 blocks along your aim. It hits the first creature in line with your own blow and a little push, snatches an item"
+					+ " back to your hand, or takes hold of a ledge and pulls you up onto it. Works in your own body, in the legs form, up"
+					+ " on six legs, on thrusters and gliding.",
+				Txt.s("power.punch.cost", "free; 2 seconds before the next (1 once every nanite power is open).")),
+			power(NanoFeatures.BARRAGE, "barrage", "Nanite barrage", Txt.s("power.barrage.how", "keep holding after a long punch lands"),
+				"Both arms pour into nanites and pound everything in a narrow cone up to 5 blocks ahead, a full punch of yours and"
+					+ " more every few ticks for 2 seconds (or until you let go); the last blow throws them. What it pounds can't get"
+					+ " away, a raised shield or guard breaks after about a second, and another barrage meeting yours starts a clash."
+					+ " You can turn and walk slowly while it runs.",
+				Txt.s("power.barrage.cost", "%s energy to start; 6 seconds before the next.", amount(com.jaymospowers.power.nanite.form.PunchRules.COST))),
 			power(NanoFeatures.SQUEEZE, "squeeze", "Squeeze", Txt.s("power.squeeze.how", "crouch-walk into a gap too low for you"),
 				"You become a small cube that fits through 1-block-high gaps. Stop crouching once there's room to stand.", null),
 			power(NanoFeatures.BLOCK, "block", "Block disguise", Txt.s("power.block.how", "double-tap crouch at a block"),

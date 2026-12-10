@@ -118,6 +118,20 @@ public final class GrappleLook {
 			}
 			return new Pose(true, reach, hold.point(), state.left, latch, time);
 		}
+		if (hold == null && nano.absorbed() && !player.isSpectator()) {
+			// the long punch (Andy 2026-12-10, pick p6): the same arm of cubes shot out at what it strikes, fist (or weapon) first,
+			// and held out on a ledge it took hold of while you're pulled up
+			final boolean left = player.getMainArm() == HumanoidArm.LEFT;
+			final com.jaymospowers.power.nanite.form.PunchRules.Punch punch = player.getAttached(com.jaymospowers.power.nanite.form.PunchRules.PUNCH);
+			final Vec3 ledge = com.jaymospowers.core.LedgePull.hand(player);
+			if (ledge != null && punch != null && punch.target() == -2) {
+				return new Pose(true, 1.0F, ledge, left, 0.0F, time);
+			}
+			final float out = punch == null ? -1.0F : com.jaymospowers.power.nanite.form.PunchRules.out(punch, player.level().getGameTime(), partialTicks);
+			if (out > 0.0F) {
+				return new Pose(false, smooth(out), punch.end(), left, 0.0F, time);
+			}
+		}
 		if (state.on) {
 			state.on = false;
 			state.releasedAt = clock;

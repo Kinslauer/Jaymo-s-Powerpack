@@ -39,6 +39,11 @@ public abstract class ThrustPoseMixin {
 		if (tool != null && tool.any()) {
 			com.jaymospowers.client.power.nanite.look.ToolLook.pose((HumanoidModel<?>) (Object) this, tool, state.swingAnimation > 0.0F, state.ageInTicks);
 		}
+		// a barrage: both arms pounding out ahead (Andy 2026-12-10, pick b7)
+		final Float barrage = data.getData(CloudRegistry.BARRAGE);
+		if (barrage != null) {
+			com.jaymospowers.client.power.nanite.look.BarrageLook.pose((HumanoidModel<?>) (Object) this, state, barrage);
+		}
 		// a superhero landing: down on one knee
 		final com.jaymospowers.client.power.nanite.look.LandingLook.Pose landing = data.getData(CloudRegistry.LANDING);
 		if (landing != null && landing.any()) {

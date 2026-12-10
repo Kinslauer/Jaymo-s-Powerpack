@@ -924,6 +924,9 @@ public final class RigOctoClient {
 		float[] arms = null;
 		if (entity instanceof Player player) {
 			arms = SteamHarness.in(player) ? pose(player, partialTicks) : null;
+		} else if (entity.getAttached(com.jaymospowers.power.nanite.server.NanoNpcs.RISEN) != null) {
+			// (Andy's nanite pick u4) a Swarm body risen on six nanite legs to come over a wall after its foe
+			arms = poseNanoFolk(entity, partialTicks);
 		} else if (SteamHarness.wears(entity)) {
 			arms = poseWorker(entity, partialTicks, false);
 		} else if (RigOcto.is(entity.getItemBySlot(EquipmentSlot.CHEST))) {
@@ -1005,6 +1008,66 @@ public final class RigOctoClient {
 			steam = false;
 			tanked = false;
 			over = false;
+		}
+	}
+
+	/**
+	 * A Swarm body's six nanite legs as it comes over a wall (NanoNpcs#RISEN): rooted round its waist, the three on the wall side
+	 * (0, 1 and 4) high on its back reaching up over its shoulders onto the wall while it climbs, the rest down to the ground,
+	 * stepping in turn. Drawn in the nanites' own gunmetal and amethyst, as a player's are.
+	 */
+	private static float[] poseNanoFolk(LivingEntity entity, float partial) {
+		float now = entity.level().getGameTime() + partial + entity.getId() * 5.0F;
+		boolean climbing = entity.getDeltaMovement().y > 0.05;
+		float[] want = new float[ARM_COUNT * VALUES];
+		float[] mounts = new float[ARM_COUNT * 3];
+		nano = true;
+		try {
+			for (int i = 0; i < ARM_COUNT; i++) {
+				boolean high = climbing && (i == 0 || i == 1 || i == 4);
+				double dx = NANO_WAYS[i][0], dz = NANO_WAYS[i][1];
+				double flat = Math.sqrt(dx * dx + dz * dz);
+				dx /= flat;
+				dz /= flat;
+				float step = Mth.sin(now * 0.45F + i * 2.1F);
+				Vec3 tip;
+				float[] way;
+				if (high) {
+					// across the back, reaching up over the shoulders onto the wall ahead
+					double across = i == 4 ? 0.0 : side(i) * NANO_HIGH_SPREAD;
+					mounts[i * 3] = (float)Mth.clamp(across, -NANO_RING_X, NANO_RING_X);
+					mounts[i * 3 + 1] = NANO_SHOULDER;
+					mounts[i * 3 + 2] = NANO_RING_Z;
+					tip = v(across * 1.6, -9.0 + 3.0 * step, -11.0);
+					way = new float[] {(float)across * 0.2F, -1.4F, -0.6F, 0.45F};
+				} else {
+					double edge = ring(dx, dz);
+					mounts[i * 3] = (float)(dx * edge);
+					mounts[i * 3 + 1] = NANO_WAIST;
+					mounts[i * 3 + 2] = (float)(dz * edge);
+					tip = v(dx * 10.0, NANO_WAIST + 13.0 - Math.max(0.0F, step) * 3.0, dz * 10.0 + (climbing ? -4.0 : 0.0));
+					way = new float[] {(float)dx, -0.6F, (float)dz, 0.45F};
+				}
+				nanoMounts = mounts;
+				reach(want, i, tip, 0.15F, EXT_WALK, way);
+			}
+			float[] pose = WORKERS.get(entity);
+			if (pose == null || pose.length != want.length) {
+				pose = want.clone();
+				WORKERS.put(entity, pose);
+			} else {
+				for (int i = 0; i < pose.length; i++) {
+					pose[i] += (i % VALUES < 3 ? turn(pose[i], want[i]) : want[i] - pose[i]) * EASE_PLACED;
+				}
+			}
+			float[] out = java.util.Arrays.copyOf(pose, pose.length + EXTRAS);
+			out[pose.length + EXTRA_LIGHT] = 1.0F;
+			out[pose.length + EXTRA_NANO] = 1.0F;
+			System.arraycopy(mounts, 0, out, pose.length + EXTRA_MOUNTS, mounts.length);
+			return out;
+		} finally {
+			nanoMounts = null;
+			nano = false;
 		}
 	}
 
