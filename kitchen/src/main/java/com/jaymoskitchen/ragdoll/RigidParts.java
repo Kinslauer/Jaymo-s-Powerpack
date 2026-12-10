@@ -95,6 +95,21 @@ final class RigidParts {
 	private boolean trunkDown;
 	/** Being tipped over (see {@link #topple}): the speed it was given is its fall, not a knock. */
 	private boolean toppling;
+	/**
+	 * Andy (2026-12-10, a clip): "the ragdoll arm stayed up, and didnt respond to any punches". A limb that comes to rest
+	 * standing straight up from a body lying on the ground (an arm flung up as it landed) balances there: the joints' dead
+	 * stiffness slows it so much that it's taken for still and the body sleeps, or it rests in the air on the end of its
+	 * swing, across the body. While one is raised with nothing under its end, it's tipped over, a little more each tick
+	 * (out to its own side, then the way it leans, then back: whichever way its joint lets it go), and the body isn't let sleep, until it falls
+	 * or it has been at it this many ticks in all (one leant on a wall stays).
+	 */
+	private static final int STANDING_LIMB_TICKS = 90, STANDING_PHASE_TICKS = 30;
+	/** A limb is raised when its end is this share of its length above its root. */
+	private static final double STANDING_UP = 0.45;
+	/** How hard it's tipped each tick (blocks a second, at its end). */
+	private static final double STANDING_TIP = 0.6;
+	private int standingFor;
+	private boolean limbStanding;
 	/** Parts the body has lost (see {@link #setLost}). */
 	private final boolean[] gone;
 	/**
@@ -608,6 +623,8 @@ final class RigidParts {
 		island.wake();
 		pull(body);
 		if (struckPoint >= 0) {
+			// (struck: a limb left standing is tipped again)
+			standingFor = 0;
 			// the point's own part already took its speed (read back with the points); the trunk takes the push at that point,
 			// as heavy as the part struck, so a blow to the head tips the whole body over
 			int part = owner[struckPoint];
@@ -632,6 +649,7 @@ final class RigidParts {
 			toppling = false;
 		}
 		reflexes();
+		tipStandingLimbs(body);
 		tickWorld = rw;
 		world.gravity = -gravity * GRAVITY_SCALE;
 		world.worldStamp++;
@@ -671,6 +689,69 @@ final class RigidParts {
 			// (on the ground or a block, not on its own legs)
 			trunkDown |= onWorld && (i == 0 || i == 1 && rig.shape == RagdollRig.Shape.HUMANOID);
 		}
+	}
+
+	/** Each limb as {root point, end point}, for a person or a four-legged body; none for any other shape. */
+	private int[][] limbEnds() {
+		return switch (rig.shape) {
+			case HUMANOID -> new int[][] {{RagdollRig.R_SHOULDER, RagdollRig.R_HAND}, {RagdollRig.L_SHOULDER, RagdollRig.L_HAND},
+				{RagdollRig.R_HIP, RagdollRig.R_FOOT}, {RagdollRig.L_HIP, RagdollRig.L_FOOT}};
+			case QUADRUPED -> new int[][] {{RagdollRig.FRONT_RIGHT, RagdollRig.FR_FOOT}, {RagdollRig.FRONT_LEFT, RagdollRig.FL_FOOT},
+				{RagdollRig.BACK_RIGHT, RagdollRig.BR_FOOT}, {RagdollRig.BACK_LEFT, RagdollRig.BL_FOOT}};
+			default -> new int[0][];
+		};
+	}
+
+	/** See {@link #STANDING_LIMB_TICKS}: tips over a limb left standing up from a body lying on the ground. */
+	private void tipStandingLimbs(RagdollBody body) {
+		boolean standing = false;
+		Body t = parts[0];
+		double[] m = matrix(t.qx, t.qy, t.qz, t.qw);
+		// the trunk lying on the ground (not standing, held up, hanging or sat against a wall)
+		if (trunkDown && Math.abs(m[4]) < TOPPLE_UPRIGHT && standingFor < STANDING_LIMB_TICKS) {
+			int[][] limbs = limbEnds();
+			for (int l = 0; l < limbs.length; l++) {
+				int root = limbs[l][0], end = limbs[l][1];
+				int part = owner[end];
+				if (part <= 0 || gone[part]) {
+					continue;
+				}
+				double dx = body.x[end] - body.x[root], dy = body.y[end] - body.y[root], dz = body.z[end] - body.z[root];
+				double length = Math.sqrt(dx * dx + dy * dy + dz * dz);
+				Body b = parts[part];
+				if (length < 1.0E-3 || dy < STANDING_UP * length || b.heldCount() > 0) {
+					// (lying flat enough, or its end resting on something: the ground, a wall, its own body)
+					continue;
+				}
+				standing = true;
+				// out to its own side, away from its pair (the other shoulder, the other hip); held there by its joint's reach,
+				// the way it leans from its root (straightening a bent knee or elbow), then back the other way
+				int pair = limbs[l ^ 1][0];
+				double ox, oz;
+				int phase = standingFor / STANDING_PHASE_TICKS % 3;
+				if (phase == 0 || Math.hypot(dx, dz) < 0.02 * length) {
+					ox = body.x[root] - body.x[pair];
+					oz = body.z[root] - body.z[pair];
+				} else {
+					ox = phase == 1 ? dx : -dx;
+					oz = phase == 1 ? dz : -dz;
+				}
+				double out = Math.hypot(ox, oz);
+				if (out < 1.0E-4) {
+					ox = 1.0;
+					oz = 0.0;
+					out = 1.0;
+				}
+				double k = b.mass * STANDING_TIP / out;
+				b.applyImpulse(ox * k, 0.0, oz * k, body.x[end], body.y[end], body.z[end]);
+			}
+		}
+		// (counted over the whole time it lies there, not only in a row: a limb that falls, bounces and stands again
+		// doesn't keep the body awake for ever; a blow starts the count again)
+		if (standing) {
+			standingFor++;
+		}
+		limbStanding = standing && standingFor < STANDING_LIMB_TICKS;
 	}
 
 	/**
@@ -775,6 +856,7 @@ final class RigidParts {
 
 	/** Knocked flying again after it came down: the reflexes start afresh for the new fall. */
 	void fallAgain() {
+		standingFor = 0;
 		if (landedAt >= 0 || reflexesDone) {
 			age = 0;
 			landedAt = -1;
@@ -784,9 +866,9 @@ final class RigidParts {
 		}
 	}
 
-	/** Whether the body still moves on its own (a reflex or a twitch to come): it isn't let fall asleep. */
+	/** Whether the body still moves on its own (a reflex or a twitch to come, a limb to tip over): it isn't let fall asleep. */
 	boolean stirring() {
-		return RagdollBody.reflexes && !reflexesDone && joints.length > 0 && (landedAt < 0 ? age <= GIVE_UP_TICKS : dead && age - landedAt < TWITCH_TICKS);
+		return limbStanding || RagdollBody.reflexes && !reflexesDone && joints.length > 0 && (landedAt < 0 ? age <= GIVE_UP_TICKS : dead && age - landedAt < TWITCH_TICKS);
 	}
 
 	/** Sets every joint's muscle for the coming tick (see {@link #REFLEX_HERTZ}). */

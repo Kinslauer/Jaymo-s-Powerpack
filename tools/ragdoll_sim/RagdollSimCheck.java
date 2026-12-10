@@ -314,6 +314,28 @@ public final class RagdollSimCheck {
 			check("bones keep length", worstStretch(b) < 0.05, "stretch " + f(worstStretch(b)));
 		}
 
+		System.out.println("An arm left standing up from a body lying down falls (Andy's clip: \"the ragdoll arm stayed up\")");
+		{
+			int up = 0, tries = 0;
+			for (int seed = 0; seed < 40; seed++) {
+				World w = ground();
+				RagdollBody b = RagdollBody.lying(player, 0, 64, 0, seed * 9, seed % 2 == 0, seed);
+				int sh = seed % 4 < 2 ? RagdollRig.R_SHOULDER : RagdollRig.L_SHOULDER;
+				int hand = sh == RagdollRig.R_SHOULDER ? RagdollRig.R_HAND : RagdollRig.L_HAND;
+				double len = Math.sqrt(Math.pow(b.x[hand] - b.x[sh], 2) + Math.pow(b.y[hand] - b.y[sh], 2) + Math.pow(b.z[hand] - b.z[sh], 2));
+				// the arm straight up from its shoulder, a hair off plumb
+				b.x[hand] = b.px[hand] = b.x[sh] + 0.01 * (seed % 3 - 1);
+				b.z[hand] = b.pz[hand] = b.z[sh];
+				b.y[hand] = b.py[hand] = b.y[sh] + len;
+				run(b, w, 600);
+				tries++;
+				if (b.y[hand] - b.y[sh] > 0.45 * len) {
+					up++;
+				}
+			}
+			check("no arm is left raised once it sleeps", up == 0, up + " of " + tries + " still up");
+		}
+
 		System.out.println("Four-legged and small bodies");
 		for (RagdollRig rig : new RagdollRig[] {cow, chicken}) {
 			World w = ground();
