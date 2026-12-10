@@ -13974,3 +13974,7 @@ The control hints offered "U giant" while gliding, rolling or on thrusters, but 
 
 - Andy (2026-12-09), of the bubbles and boils in the water: "they should be visible". The game draws a thing only within 64 blocks times its box's size (times the entity distance setting), so a fish with a 0.2 block box (perch, trout, most small kinds, shrunk further by a light weight's scale) was drawn only within about 13 blocks, or 8 for a small one, while its bubbles and a predator's boil showed much further off. Every water animal (our fish and crabs, the game's cod, salmon and the rest) is now drawn as far as a thing 0.75 blocks across, about 48 blocks at the default setting, never less (`fishing.mixin.FishSeenFarMixin` on `WaterAnimal`).
 - Game test `FishTests.aSmallFishIsDrawnAsFarAsItsBubblesShow`: a perch 40 blocks off is drawn, 60 off is not. Built and game-tested; not played.
+
+## 0.32.88 (2026-12-10): Fix a server crash from the Tinkerer's visits (#3049)
+
+The server no longer crashes when the Tinkerer (or one of his echoes) leaves the road while he is walking it.
