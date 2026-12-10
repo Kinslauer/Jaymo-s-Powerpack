@@ -1,0 +1,7 @@
+# Character creator: no gap on General, the hair colour picker stays in the frame, the 3D hair editor previews the right base
+
+From Andy's clip ("buggy intro editor, and hanging color picker"):
+- **General page gap**: the creator's General page kept the room of the rows it hides (the gender buttons once the life story picked it, the body buttons), so a wide empty band sat between the name and the voice sliders. The rows under an empty one now move up into it (`McaEditorFitMixin`). The in-world editor closes its hidden body row the same way.
+- **Colour picker hanging off the frame**: MCA sizes its colour pickers to the bottom of the screen, not of our frame, so on the Hair page the natural hair colour square hung out under the frame. A picker that would run past the frame is now as tall as the room left in it and as wide as the column (`McaEditorFitMixin`, `McaCreatorStyle.frameInsideBottom`). Same for the skin and eye pickers.
+- **3D hair editor preview**: the figure in the 3D hair editor still wore your old MCA flat hair under the 3D hair, so picking Bald still showed hair, long flat strands hung down the body at every length, and a grey 3D afro sat over dark hair. The figure now shows the base as Done will leave it: cut to the head, none on a bald or cropped pick, and in the colour being picked (`IhgHair.keptLayer`, `IhgHair.layerColor`, `HairGrowth.scalpOf`).
+- Built and compiled; not played.
