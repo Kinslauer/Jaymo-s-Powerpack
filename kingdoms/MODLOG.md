@@ -23981,3 +23981,8 @@ and stagger back. A blow thrown at a man who got clear whiffs. Watching still te
 now so does each style's own punch when it lands. For the rest of the day after a bout, either fighter will "Speak of
 the fist" and teach you his style the way a teacher does. Hand wraps are no longer needed to learn from a teacher.
 Bouts are still a show (nobody is really hurt), and yielding, betting and the champion work as before.
+
+## 0.18.90 (2026-12-10): Swarm heritage: the op unlock lasts into a new life (#3054)
+
+- `/kingdom heritage unlock <players> swarm` now wakes the Swarm as if earned: it's kept on the world, so it opens again after Reincarnate and a new life starts from the stack (Swarms.wake). Before, the op unlock was wiped with the body.
+- Built; not played.

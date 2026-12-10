@@ -13999,3 +13999,11 @@ extra damage, the bracers' and wraps' block on right click, and its look. A Z Fi
 art. Kingdoms' pit fighters now box in their styles using the same stances, punches and evades.
 
 Two things a merge in November had switched off are back: boxing's own controls (a held punch, shadowboxing, the blur key and the style's HUD), and the speedster's Slow time and Mark keys (`.` and `/` by default). A landing roll still takes the fall's sting for a boxer.
+
+## 0.32.92 (2026-12-10): nanites: Scout swarm first, /nanites max for testing (#3054)
+
+- **The Scout swarm is the first nanite form**: a new host starts with it (with the glider, soft landing, flow, bare-hand tools and the suit), and it comes first on the nanite wheel (] wheel, Nanites) and on the powers page. Picked from the wheel (or crouch + jump) the body comes apart into a flying cloud of cubes; "Pull together", first on the wheel while you're a swarm, reforms you. It no longer waits in the days-of-use order (form/NanoOpening, PowerWheel, PowerGuide).
+- **Test command for ops**: `/nanites max <players>` puts nanites in them if they have none, opens every power and switches it on, and fills the energy pool and mineral store (NanoOpening.openAll). A Tinkerer so has mastered them, so Kingdoms wakes the Swarm heritage. `/nanites reset <players>` takes them back to the starter powers. Op-only, for testing (no slash commands for player features).
+- **No Nanites button on the pause menu** (Andy): the powers screen opens from the H menu's Nanites tab, its key or /nano menu (NaniteBodyClient). The client screenshot test opens the screen directly.
+- Game test: a new host has the swarm; /nanites max masters every power.
+- Built; not played.
