@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-10 06:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-10 06:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3083 tome casters - some NPC casters fight with a spell tome (Kingdoms, 2026-12-10)
 - [ ] #3081 Farmsteads come alive: the five wild trades get a day, their work, and market trips (Kingdoms, 2026-12-10)
 - [ ] #3080 a ragdoll's arm no longer stays sticking up in the air (Kitchen, 2026-12-10)
 - [ ] #3078 riverside watermill - one main mill per town, gunpowder before paths (Kingdoms, Kitchen, 2026-12-10)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3005 villagers cook at home and eat together; eatery cooks and kitchen hands; chimney smoke (Kingdoms, 2026-12-09)
 - [ ] #3004 The demon master's farewell and summons, and the Judge who knows your name (Z Fighter quests wave 6, part 4) (Powers, Kingdoms, 2026-12-09)
 - [ ] #3002 ladder climbing at a normal pace, Sneak slower, Sprint faster (Powers, Kingdoms, 2026-12-09)
-- [ ] #3000 afro hair tied down; only 1 villager in 50 wears it out (Kingdoms, 2026-12-09)
-- …and 1293 older ones.
+- …and 1294 older ones.
 
 ## Health
 
