@@ -14007,3 +14007,10 @@ Two things a merge in November had switched off are back: boxing's own controls 
 - **No Nanites button on the pause menu** (Andy): the powers screen opens from the H menu's Nanites tab, its key or /nano menu (NaniteBodyClient). The client screenshot test opens the screen directly.
 - Game test: a new host has the swarm; /nanites max masters every power.
 - Built; not played.
+
+## 0.32.93 (2026-12-10): Chapel and ancient city checks no longer wait on land being made (#3055)
+
+The Z-Fighter chapel's check of whether you're inside one, and the web symbiote's memory of reaching an ancient city,
+now read only land that's already made and loaded, so they never make the server wait on chunks still being generated.
+- Classes: `power.zfighter.ZFighterChapel`, `power.web.WebSymbioteMemory` (both through `core.Loaded.structureWithPieceAt`).
+- Built; not played.
