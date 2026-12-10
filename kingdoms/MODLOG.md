@@ -24160,3 +24160,9 @@ A hall or gate guard whose post can't be reached, and anyone else sent again and
 - **Heritage unlock toast**: waking an earned heritage (Swarm, Endborn, Dragonblood, Stormborn, Deepborn, Hollow, Divine-born, Bio-built) no longer prints "Something old stirs in your blood" in chat. It waits until your next respawn after a death, then comes up as one toast in the advancement frame: "New heritage unlocked" over the heritage's name, with its icon from the heritage screen and the low amethyst chime. Several woken since your last death share one toast (all names on a line when they fit, else they take turns with their icons). A heritage a life-story road hands you stays silent. `Heritage.UNSHOWN` (saved, kept through death), `Heritage.Awoke`, `HeritageToast`, `LifeStory` uses `unlockQuietly`.
 - **3D hair in a nanite form**: when Jaymo's Powers turns a nanite host's worn things into the cloud's cubes, Immersive Hair Growth's hair goes as one-texel cubes in its own colour (built once per hair look from the hair's faces), so it flies apart with the swarm and comes back on the head instead of floating where the head was. `IhgHair.cubeHair`, asked through the object share (`jaymospowers:cloud_capture`).
 - Compiled; not played. The toast and the hair cubes were not seen in game.
+
+## 0.19.12 (2026-12-10): spirits - a nanite barrage meeting a spirit barrage starts the clash (#3099)
+
+- SpiritBarrage.meetNanite: when a nanite host's barrage pounds someone who is rushing back (spirit or nanite), the barrage clash starts between them, player side first.
+- In a clash, left click counts as a tap too (the nanite barrage is held on left mouse).
+- Classes: spirits/SpiritBarrage, SpiritPunch.rushing, client spirits/BarrageClient. Built; not played.
