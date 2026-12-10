@@ -158,7 +158,9 @@ public final class GuardKeyClient {
 		if (!down()) {
 			retryHintShown = false;
 			waitRelease = false;
-		} else if (Tempo.guardLocked(player) && !player.isUsingItem() && time - feintAt > FEINT_GRACE) {
+		} else if (Tempo.guardLocked(player) && !player.isUsingItem() && !(sent && com.jaymoskitchen.pw.combat.BareGuard.can(player))
+			&& time - feintAt > FEINT_GRACE) {
+			// (bare fists already up stay up through a flinch, as a raised weapon does: BareGuard)
 			waitRelease = true;
 		} else if (time - feintAt <= FEINT_GRACE) {
 			waitRelease = false;
@@ -170,7 +172,9 @@ public final class GuardKeyClient {
 		}
 		boolean closeGuard = false;
 		// (Kingdoms' spirit-stands b6) with a mana spirit out F is its guard, in combat mode too
-		boolean held = (down() && !waitRelease && (GuardKey.guards(player) || com.jaymoskitchen.pw.compat.KingdomsCompat.spiritOut(player))
+		// (bare fists in combat mode raise Kitchen's own block: BareGuard)
+		boolean held = (down() && !waitRelease && (GuardKey.guards(player) || com.jaymoskitchen.pw.combat.BareGuard.can(player)
+			|| com.jaymoskitchen.pw.compat.KingdomsCompat.spiritOut(player))
 			&& !powerOwns(player) || closeGuard)
 			&& minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()
 			// (a bash charging lets the guard down for its wind-up, and a kick for its recovery: BashClient)
