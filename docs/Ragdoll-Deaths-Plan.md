@@ -14,8 +14,10 @@ One PR per patch, Kitchen only, one at a time.
 1. **Engine** (engine-port, sleep-crowds): the rigid-box solver (physics/), our four rig shapes as boxes and joints
    (RigidParts), RagdollBody runs it while a body is free; held, dragged, pinned, keeling-over and slumped bodies keep
    the point physics. Dead bodies topple; drowned people turn face down.
-2. **Rigs** (rigs-measured, rigs-geo): measured part boxes for vanilla mobs (rigs.json and a measuring tool for modded
-   mobs), GeckoLib mobs measured from their bones.
+2. **Rigs** (rigs-measured, rigs-geo): measured part boxes for vanilla mobs (rigs.json, patch 2).
+2b. **Modded and GeckoLib rigs**: our server has no models, so the first client to draw a mob nobody measured reads
+   its model (game parts at rest, GeckoLib bones straightened) and sends the measurement; the server checks it, keeps it
+   in config/jaymoskitchen/learned_rigs.txt and hands it to every client. Babies use the grown body, smaller.
 3. **The fall** (reflexes, twitches, death-blow, riders): fall reflexes, fading twitches, the killing blow landing
    on the part struck, riders thrown off with their mount.
 3b. **Knees and elbows** (knees): each arm and leg split at the middle into two boxes on a hinge (knees bend forward,

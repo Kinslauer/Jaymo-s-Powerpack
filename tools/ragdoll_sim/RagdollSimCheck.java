@@ -1,5 +1,6 @@
 import com.jaymoskitchen.ragdoll.KeelOver;
 import com.jaymoskitchen.ragdoll.MeasuredRig;
+import com.jaymoskitchen.ragdoll.ModelMeasure;
 import com.jaymoskitchen.ragdoll.RagdollBody;
 import com.jaymoskitchen.ragdoll.RagdollRig;
 import com.jaymoskitchen.ragdoll.RagdollWorld;
@@ -10,7 +11,7 @@ import java.util.List;
 /**
  * Checks Jaymo's Kitchen's ragdoll physics on its own, without the game: bodies dropped, flung and laid over edges in
  * a little world of boxes. Run from the repository root (JDK 21+):
- *   javac -d build/ragdoll_sim kitchen/src/main/java/com/jaymoskitchen/ragdoll/{Ragdoll{Rig,Body,World},KeelOver,WallSlump}.java tools/ragdoll_sim/RagdollSimCheck.java
+ *   javac -d build/ragdoll_sim kitchen/src/main/java/com/jaymoskitchen/ragdoll/{Ragdoll{Rig,Body,World},KeelOver,WallSlump,RigidParts,MeasuredRig,ModelMeasure}.java kitchen/src/main/java/com/jaymoskitchen/ragdoll/physics/*.java tools/ragdoll_sim/RagdollSimCheck.java
  *   java -cp build/ragdoll_sim RagdollSimCheck
  */
 public final class RagdollSimCheck {
@@ -164,6 +165,40 @@ public final class RagdollSimCheck {
 
 	static String f(double v) {
 		return String.format("%.3f", v);
+	}
+
+	/**
+	 * A game model part as RigMeasure reads it: pivot and cube in model pixels (y down, facing -Z), turned {@code xRot}
+	 * about x; added in the mob's space. Returns its index.
+	 */
+	static int part(List<ModelMeasure.Part> parts, String name, int parent, float px, float py, float pz, float xRot, float[] at, float[] size) {
+		float[] box = null;
+		if (at != null) {
+			double c = Math.cos(xRot), s = Math.sin(xRot);
+			for (int k = 0; k < 8; k++) {
+				float x = at[0] + ((k & 1) == 0 ? 0 : size[0]), y = at[1] + ((k & 2) == 0 ? 0 : size[1]), z = at[2] + ((k & 4) == 0 ? 0 : size[2]);
+				float ty = (float) (y * c - z * s), tz = (float) (y * s + z * c);
+				float mx = (px + x) / 16.0F, my = 1.501F - (py + ty) / 16.0F, mz = -(pz + tz) / 16.0F;
+				if (box == null) {
+					box = new float[] {mx, my, mz, mx, my, mz};
+				}
+				box[0] = Math.min(box[0], mx);
+				box[1] = Math.min(box[1], my);
+				box[2] = Math.min(box[2], mz);
+				box[3] = Math.max(box[3], mx);
+				box[4] = Math.max(box[4], my);
+				box[5] = Math.max(box[5], mz);
+			}
+		}
+		parts.add(new ModelMeasure.Part(name, parent, px / 16.0F, 1.501F - py / 16.0F, -pz / 16.0F, box));
+		return parts.size() - 1;
+	}
+
+	/** A GeckoLib bone as RigMeasure reads it, already in blocks (pivot, then its box's corners). */
+	static int geoPart(List<ModelMeasure.Part> parts, String name, int parent, float px, float py, float pz, float x0, float y0, float z0,
+		float x1, float y1, float z1) {
+		parts.add(new ModelMeasure.Part(name, parent, px, py, pz, new float[] {x0, y0, z0, x1, y1, z1}));
+		return parts.size() - 1;
 	}
 
 	public static void main(String[] args) {
@@ -810,6 +845,100 @@ public final class RagdollSimCheck {
 			held.grip(0, RagdollRig.NECK, 0.5, 65.5, 0.5);
 			held.step(ground());
 			check("held in a hand (the point physics), drawn with straight limbs", held.bends() == null, "");
+		}
+
+		System.out.println("Bodies measured from their models in play (modded and GeckoLib mobs)");
+		{
+			// the zombie's game model, as RigMeasure reads it: a measure of the vanilla one the rigs file holds
+			List<ModelMeasure.Part> zombie = new ArrayList<>();
+			part(zombie, "root", -1, 0, 0, 0, 0, null, null);
+			int head = part(zombie, "head", 0, 0, 0, 0, 0, new float[] {-4, -8, -4}, new float[] {8, 8, 8});
+			part(zombie, "hat", head, 0, 0, 0, 0, new float[] {-4.5F, -8.5F, -4.5F}, new float[] {9, 9, 9});
+			part(zombie, "body", 0, 0, 0, 0, 0, new float[] {-4, 0, -2}, new float[] {8, 12, 4});
+			part(zombie, "right_arm", 0, -5, 2, 0, 0, new float[] {-3, -2, -2}, new float[] {4, 12, 4});
+			part(zombie, "left_arm", 0, 5, 2, 0, 0, new float[] {-1, -2, -2}, new float[] {4, 12, 4});
+			part(zombie, "right_leg", 0, -1.9F, 12, 0, 0, new float[] {-2, 0, -2}, new float[] {4, 12, 4});
+			part(zombie, "left_leg", 0, 1.9F, 12, 0, 0, new float[] {-2, 0, -2}, new float[] {4, 12, 4});
+			String line = ModelMeasure.measure("modded:zombie", 0.6F, 1.95F, RagdollRig.Shape.HUMANOID, zombie);
+			MeasuredRig.learn(line);
+			MeasuredRig ours = MeasuredRig.get("modded:zombie"), theirs = MeasuredRig.get("minecraft:zombie");
+			check("a person's model measures", ours != null && ours.shape == RagdollRig.Shape.HUMANOID, String.valueOf(line));
+			if (ours != null) {
+				float off = 0.0F;
+				off = Math.max(off, Math.abs(ours.trunk.cy() - theirs.trunk.cy()));
+				off = Math.max(off, Math.abs(ours.trunk.hy() - theirs.trunk.hy()));
+				off = Math.max(off, Math.abs(ours.head.cy() - theirs.head.cy()));
+				off = Math.max(off, Math.abs(ours.head.hx() - theirs.head.hx()));
+				off = Math.max(off, Math.abs(ours.neckY - theirs.neckY));
+				for (int l = 0; l < 4; l++) {
+					off = Math.max(off, Math.abs(ours.limbs[l].px() - theirs.limbs[l].px()));
+					off = Math.max(off, Math.abs(ours.limbs[l].py() - theirs.limbs[l].py()));
+					off = Math.max(off, Math.abs(ours.limbs[l].reach() - theirs.limbs[l].reach()));
+				}
+				check("as Ragdoll Deaths measured the zombie (the hat left out)", off < 0.02F, "furthest off " + f(off));
+			}
+			// the pig's game model: its body modelled lying on its side (turned a quarter about x)
+			List<ModelMeasure.Part> pig = new ArrayList<>();
+			part(pig, "root", -1, 0, 0, 0, 0, null, null);
+			part(pig, "body", 0, 0, 11, 2, (float) (Math.PI / 2), new float[] {-5, -10, -7}, new float[] {10, 16, 8});
+			int snout = part(pig, "head", 0, 0, 12, -6, 0, new float[] {-4, -4, -8}, new float[] {8, 8, 8});
+			part(pig, "snout", snout, 0, 0, 0, 0, new float[] {-2, 0, -9}, new float[] {4, 3, 1});
+			part(pig, "right_hind_leg", 0, -3, 18, 7, 0, new float[] {-2, 0, -2}, new float[] {4, 6, 4});
+			part(pig, "left_hind_leg", 0, 3, 18, 7, 0, new float[] {-2, 0, -2}, new float[] {4, 6, 4});
+			part(pig, "right_front_leg", 0, -3, 18, -5, 0, new float[] {-2, 0, -2}, new float[] {4, 6, 4});
+			part(pig, "left_front_leg", 0, 3, 18, -5, 0, new float[] {-2, 0, -2}, new float[] {4, 6, 4});
+			MeasuredRig.learn(ModelMeasure.measure("modded:pig", 0.9F, 0.9F, RagdollRig.Shape.QUADRUPED, pig));
+			MeasuredRig hog = MeasuredRig.get("modded:pig"), real = MeasuredRig.get("minecraft:pig");
+			float pigOff = hog == null ? 9 : Math.max(Math.abs(hog.trunk.cy() - real.trunk.cy()), Math.max(Math.abs(hog.trunk.hz() - real.trunk.hz()),
+				Math.max(Math.abs(hog.limbs[0].pz() - real.limbs[0].pz()), Math.abs(hog.limbs[2].pz() - real.limbs[2].pz()))));
+			check("a beast modelled lying measures as Ragdoll Deaths' pig", pigOff < 0.02F, "furthest off " + f(pigOff));
+			// a GeckoLib-style beast: capital-letter names, legs inside the body, a shin in each leg, drawn facing -Z
+			List<ModelMeasure.Part> geo = new ArrayList<>();
+			int body = geoPart(geo, "Body", -1, 0, 0.9F, 0, -0.35F, 0.6F, -0.7F, 0.35F, 1.2F, 0.7F);
+			geoPart(geo, "Head", body, 0, 1.1F, -0.7F, -0.25F, 0.9F, -1.2F, 0.25F, 1.4F, -0.7F);
+			String[] legs = {"LegFrontRight", "LegFrontLeft", "LegBackRight", "LegBackLeft"};
+			for (int l = 0; l < 4; l++) {
+				// GeckoLib x is the game's turned round: drawn facing -Z, the right legs are on +X
+				float x = (l % 2 == 0 ? 1 : -1) * 0.25F, z = l < 2 ? -0.5F : 0.5F;
+				int leg = geoPart(geo, legs[l], body, x, 0.7F, z, x - 0.1F, 0.35F, z - 0.1F, x + 0.1F, 0.7F, z + 0.1F);
+				geoPart(geo, legs[l].replace("Leg", "Shin"), leg, x, 0.35F, z, x - 0.08F, 0, z - 0.08F, x + 0.08F, 0.35F, z + 0.08F);
+			}
+			String beastLine = ModelMeasure.measure("modded:geo_beast", 1.4F, 1.4F, RagdollRig.Shape.QUADRUPED, geo);
+			MeasuredRig.learn(beastLine);
+			MeasuredRig gb = MeasuredRig.get("modded:geo_beast");
+			check("a GeckoLib beast measures", gb != null, String.valueOf(beastLine));
+			if (gb != null) {
+				check("turned to face +Z: head in front, front legs in front", gb.head.cz() > gb.trunk.cz() && gb.limbs[0].pz() > gb.limbs[2].pz(),
+					"head z " + f(gb.head.cz()) + ", front leg z " + f(gb.limbs[0].pz()));
+				check("its right legs toward -X", gb.limbs[0].px() < 0 && gb.limbs[2].px() < 0, "front right x " + f(gb.limbs[0].px()));
+				check("a leg reaches the ground, shin and all", Math.abs(gb.limbs[0].py() - gb.limbs[0].reach()) < 0.01F, "foot " + f(gb.limbs[0].py() - gb.limbs[0].reach()));
+				RagdollRig rig = RagdollRig.of(RagdollRig.Shape.QUADRUPED, 1.4F, 1.4F, "modded:geo_beast");
+				RagdollBody b = RagdollBody.standing(rig, 0.5, 64, 0.5, 0);
+				World w = ground();
+				b.shove(0.1, 0, 0);
+				int t = run(b, w, 600);
+				check("its body falls and settles", "modded:geo_beast".equals(rig.measure) && t >= 0 && b.sane(), "ticks " + t);
+				check("nothing in the ground", worstDepth(b, w) < 0.06, "depth " + f(worstDepth(b, w)));
+			}
+			// not bodies: a slime's lone cube; a person floating off the ground; six legs
+			List<ModelMeasure.Part> lump = new ArrayList<>();
+			part(lump, "cube", -1, 0, 24, 0, 0, new float[] {-4, -8, -4}, new float[] {8, 8, 8});
+			check("a lump with no parts isn't measured", ModelMeasure.measure("modded:lump", 0.5F, 0.5F, RagdollRig.Shape.QUADRUPED, lump) == null, "");
+			List<ModelMeasure.Part> floating = new ArrayList<>();
+			for (ModelMeasure.Part p : zombie) {
+				float[] b = p.box();
+				floating.add(new ModelMeasure.Part(p.name(), p.parent(), p.px(), p.py() + 1.0F, p.pz(),
+					b == null ? null : new float[] {b[0], b[1] + 1.0F, b[2], b[3], b[4] + 1.0F, b[5]}));
+			}
+			check("a model drawn off the ground isn't measured", ModelMeasure.measure("modded:ghost", 0.6F, 1.95F, RagdollRig.Shape.HUMANOID, floating) == null, "");
+			List<ModelMeasure.Part> bug = new ArrayList<>(geo);
+			bug.add(new ModelMeasure.Part("LegMiddleLeft", 0, 0, 0.7F, 0, new float[] {-0.1F, 0, -0.1F, 0.1F, 0.7F, 0.1F}));
+			check("six legs aren't four", ModelMeasure.measure("modded:bug", 1.4F, 1.4F, RagdollRig.Shape.QUADRUPED, bug) == null, "");
+			check("a mob measured beforehand isn't measured over", !MeasuredRig.learn(line.replace("modded:zombie", "minecraft:zombie")), "");
+			check("names read as words", ModelMeasure.hangsStraight("leftArm") && ModelMeasure.hangsStraight("LegFrontRight")
+				&& ModelMeasure.hangsStraight("armR") && !ModelMeasure.hangsStraight("Body") && !ModelMeasure.hangsStraight("tail2"), "");
+			MeasuredRig.forgetLearned();
+			check("forgotten on leaving", MeasuredRig.get("modded:zombie") == null, "");
 		}
 
 		System.out.println(failures == 0 ? "All good." : failures + " failed.");
