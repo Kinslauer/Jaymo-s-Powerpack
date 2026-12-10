@@ -3,10 +3,13 @@ package com.jaymospowers.client.wounds;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.BodyCover;
 import com.jaymospowers.client.costume.CostumeModels;
+import com.jaymospowers.client.power.nanite.cloud.CloudRegistry;
+import com.jaymospowers.client.rig.RigSuit;
 import com.jaymospowers.core.Dismember;
 import com.jaymospowers.core.wounds.Bleeding;
 import com.jaymospowers.core.wounds.BodyPart;
 import com.jaymospowers.core.wounds.Breaks;
+import com.jaymospowers.power.nanite.form.SuitRules;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -30,6 +33,7 @@ import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
 
@@ -140,16 +144,17 @@ public final class DressingsLayer {
 		int splinted = dressings[1];
 		int cuts = dressings[2];
 		int hidden = 0;
-		if (!state.headEquipment.isEmpty() || BodyCover.head(state)) {
+		int suit = suitSlots(state);
+		if (!state.headEquipment.isEmpty() || BodyCover.head(state) || (suit & SuitRules.bit(EquipmentSlot.HEAD)) != 0) {
 			hidden |= bit(BodyPart.HEAD);
 		}
-		if (!state.chestEquipment.isEmpty() && !state.chestEquipment.has(DataComponents.GLIDER)) {
+		if (!state.chestEquipment.isEmpty() && !state.chestEquipment.has(DataComponents.GLIDER) || (suit & SuitRules.bit(EquipmentSlot.CHEST)) != 0) {
 			hidden |= bit(BodyPart.BODY) | bit(BodyPart.LEFT_ARM) | bit(BodyPart.RIGHT_ARM);
 		}
-		if (!state.legsEquipment.isEmpty()) {
+		if (!state.legsEquipment.isEmpty() || (suit & SuitRules.bit(EquipmentSlot.LEGS)) != 0) {
 			hidden |= bit(BodyPart.LEFT_LEG) | bit(BodyPart.RIGHT_LEG);
 		}
-		if (!state.feetEquipment.isEmpty()) {
+		if (!state.feetEquipment.isEmpty() || (suit & SuitRules.bit(EquipmentSlot.FEET)) != 0) {
 			hidden |= bit(BodyPart.LEFT_FOOT) | bit(BodyPart.RIGHT_FOOT);
 		}
 		wrapped &= ~hidden;
@@ -157,6 +162,20 @@ public final class DressingsLayer {
 		splinted &= ~hidden;
 		cuts &= ~hidden;
 		return wrapped == 0 && splinted == 0 && cuts == 0 ? null : new int[] {wrapped & ~rags, rags, splinted, cuts};
+	}
+
+	/**
+	 * (Andy 2026-12-10, a clip: "the nanite suit clips with the bandages when you crouch and move") The armour slots a
+	 * suit that isn't in the equipment slots covers (SuitRules' bits): the nanite suit's own flat armour in the slots you
+	 * left empty, and the Rig's plates, worn or poured by the nanites. Linen and splints went on over them as if the limb
+	 * were bare, standing out through the thin under-suit wherever a crouch or a stride turned the limb.
+	 */
+	private static int suitSlots(LivingEntityRenderState state) {
+		if (!(state instanceof AvatarRenderState)) {
+			return 0;
+		}
+		Integer nanite = state.getData(CloudRegistry.NANITE_ARMOR);
+		return (nanite == null ? 0 : nanite) | RigSuit.drawnSlots(state);
 	}
 
 	// ---- the pieces --------------------------------------------------------------------------------------------------------
