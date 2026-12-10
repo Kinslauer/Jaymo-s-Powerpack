@@ -81,5 +81,16 @@
   "gui.jaymoskingdoms.house_planner.own.tip": "Pick the style, size, floors and rooms yourself.",
   "gui.jaymoskingdoms.house_planner.list": "From the list",
   "gui.jaymoskingdoms.house_planner.list.tip": "Back to the houses the builders already know.",
-  "house_orders.jaymoskingdoms.design.planned": "Your own plan: %s"
+  "house_orders.jaymoskingdoms.design.planned": "Your own plan: %s",
+  "gui.jaymoskingdoms.house_planner.cellar.on": "✔ Cellar",
+  "gui.jaymoskingdoms.house_planner.cellar.off": "Cellar",
+  "gui.jaymoskingdoms.house_planner.cellar.tip": "A stone cellar dug under the whole house once it's up: a hatch in the hall's floor, a ladder down, ageing casks along the walls. The digging is added to their fee.",
+  "gui.jaymoskingdoms.house_planner.cellar.stilts": "A house on stilts has no cellar.",
+  "gui.jaymoskingdoms.house_planner.mine.on": "✔ Deep mine",
+  "gui.jaymoskingdoms.house_planner.mine.off": "Deep mine",
+  "gui.jaymoskingdoms.house_planner.mine.tip": "The town's miners dig a shaft from the cellar down to the deep stone, a chamber at its foot and two galleries off it. Everything they dig goes in the chests down there. Their work is added to the fee.",
+  "gui.jaymoskingdoms.house_planner.mine.no_miners": "This town has no miners to send.",
+  "house_orders.jaymoskingdoms.which.plan": "We've nothing drawn up, but tell us what you want and we'll draw it.",
+  "house_orders.jaymoskingdoms.news.no_cellar": "We couldn't dig your cellar: there was something in the way under the house. It's off your bill.",
+  "house_orders.jaymoskingdoms.news.mined": "Our miners are done under your house. What they dug is in the chests at the bottom."
 }
