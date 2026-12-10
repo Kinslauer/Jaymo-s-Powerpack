@@ -609,6 +609,12 @@ public final class TalkFirst {
 		return topic;
 	}
 
+	/** The topic of {@code line} ({@link Replies#topicOf}), from the key it was sent with and its words. */
+	static String lineTopic(Component line) {
+		TranslatableContents tc = translatable(line, 0);
+		return Replies.topicOf(tc == null ? null : key(tc), line.getString());
+	}
+
 	/** The last line's topic, worked out once (the wheel asks every frame). */
 	private static @Nullable Component topicOf;
 	private static @Nullable String topic;

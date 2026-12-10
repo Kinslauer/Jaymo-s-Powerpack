@@ -26,6 +26,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * (0.15.89) Andy: "downed players underwater are able to swim as of right now ... you should just ragdoll, and float". In
  * water the moving keys go too ({@link #MOVING}): no swimming, you float limp (Kitchen's ragdoll, see
  * {@code KitchenCompat.registerRagdollHolds}; without it, {@code CrawlTaps} floats you up).
+ * (Andy 2026-12-09, Kingdoms' hail picks b2, f4) Awake and down, the lock-on key stays live when Kingdoms is there
+ * ({@link com.jaymospowers.client.LockOnClient#downedHails}), to hold someone for the hail wheel; and while that wheel is up
+ * ({@link com.jaymospowers.client.LockOnClient#hailWheelUp}) a press of attack or use gets through to it (to pick, and to
+ * go back), though neither reads as held.
  */
 @Mixin(KeyMapping.class)
 abstract class DownedKeysMixin {
@@ -36,6 +40,8 @@ abstract class DownedKeysMixin {
 	private static final Set<String> MOVING = Set.of("key.forward", "key.back", "key.left", "key.right");
 	/** Every key of ours starts with this. */
 	private static final String OURS = "key.jaymospowers.";
+	/** The lock-on key's name ({@code LockOnClient}). */
+	private static final String LOCK_ON = "key.jaymospowers.lock_on";
 
 	@Shadow
 	@Final
@@ -53,7 +59,7 @@ abstract class DownedKeysMixin {
 
 	@Inject(method = "consumeClick", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$downedClick(CallbackInfoReturnable<Boolean> cir) {
-		if (this.deadWhileDown()) {
+		if (this.deadWhileDown() && !this.forHailWheel()) {
 			// (the press is spent, not saved for when they're up)
 			this.clickCount = 0;
 			cir.setReturnValue(false);
@@ -71,6 +77,10 @@ abstract class DownedKeysMixin {
 			return false;
 		}
 		LocalPlayer player = Minecraft.getInstance().player;
+		if (LOCK_ON.equals(this.name) && player != null && Downed.awake(player) && com.jaymospowers.client.LockOnClient.downedHails.getAsBoolean()) {
+			// (Kingdoms' hail wheel works from the ground: the lock holds whoever you'd speak to)
+			return false;
+		}
 		// (0.15.49) use stays live for Second Wind's eating to rise, with food in hand; and (Andy, 2026-12-09) for anyone's
 		// eating or drinking lying there (DownedEating)
 		return player != null && Downed.isDowned(player) && !("key.use".equals(this.name) && (SelfRevive.canEat(player)
@@ -88,6 +98,11 @@ abstract class DownedKeysMixin {
 		net.minecraft.world.phys.HitResult hit = Minecraft.getInstance().hitResult;
 		return Downed.DOWNED_USE_BLOCKS && Downed.awake(player) && hit != null
 			&& hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK;
+	}
+
+	/** A press of attack or use while down, for Kingdoms' hail wheel up just now (to pick on it, or go back). */
+	private boolean forHailWheel() {
+		return ("key.attack".equals(this.name) || "key.use".equals(this.name)) && com.jaymospowers.client.LockOnClient.hailWheelUp.getAsBoolean();
 	}
 
 	/** An ability key the player's power keeps working while they're down (Chrono's Rewind). */

@@ -137,15 +137,17 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
-		if ("root".equals(question) && (McaCompat.topicOpening(villager, player) || McaCompat.keeperOpening(villager, player) || McaCompat.dealingOpening(villager, player) || McaCompat.outcryOpening(villager, player)
+		if ("root".equals(question) && (McaCompat.topicOpening(villager, player) || McaCompat.bubbleOpening(villager, player) || McaCompat.keeperOpening(villager, player) || McaCompat.dealingOpening(villager, player) || McaCompat.outcryOpening(villager, player)
 			|| McaCompat.storyOpening(villager, player)
 			|| McaCompat.outlawOpening(villager, player) || McaCompat.zfighterOpening(villager, player)
 			|| McaCompat.druidOpening(villager, player) || McaCompat.rangerOpening(villager, player) || McaCompat.temperOpening(villager, player) || McaCompat.forwardOpening(villager, player)
-			|| McaCompat.waryOpening(villager, player))) {
+			|| McaCompat.waryOpening(villager, player) || McaCompat.matterOpening(villager, player))) {
 			// (0.7.380) just after something passed between you: they open with that; (0.7.246) a shipmate, or one who knows
 			// how your story started: they open with that, and never as to a stranger; (0.7.397) an outlaw: a curt word;
 			// (0.7.405) a Z Fighter character: a line of their own; (0.7.597) one wary of you: the same cold word as for your name;
 			// a ruin keeper: the next tale of their city; one still shaken from crying out: what it was (Outcry)
+			// (Andy's picks b3, b4) just after they said something to you: that line, no new greeting; a matter open
+			// between you (a faint, a revive, an offer, a quest): a plain word, not MCA's remark on the weather or the hour
 			ci.cancel();
 			return;
 		}

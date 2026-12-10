@@ -52,6 +52,12 @@ FAMILIES = [
 	# SharedHistory.thanked for a faint waking: every Tone, nextInt(LINES = 2); Recollections remarks, nextInt(REMARKS = 3)
 	('history.jaymoskingdoms.thank.{0}.{1}.{2}', [['woke_you', 'fed_you'], ['soft', 'plain', 'hard', 'greedy'], ['0', '1']]),
 	('recall.jaymoskingdoms.{0}.{1}', [['woke_you', 'fed_you'], ['0', '1', '2']]),
+	# (BubbleTalk: the downed answers, a cut-off speech, a plain opening)
+	('downed.jaymoskingdoms.{0}.{1}', [['help_me.tending', 'help_me.no', 'manage', 'leave_me.go', 'leave_me.ok', 'watch_out.fight',
+		'watch_out.run', 'watch_out.none'], ['0', '1', '2']]),
+	('cut_in.jaymoskingdoms.{0}.{1}.{2}', [['cut', 'left'], ['proud', 'hotheaded'], ['0', '1', '2']]),
+	('talk_open.jaymoskingdoms.matter.{0}', [['0', '1', '2', '3']]),
+	('hail.jaymoskingdoms.you.{0}.{1}', [['thank_help', 'help_me', 'manage', 'watch_out', 'leave_me'], ['0', '1', '2', '3']]),
 ]
 
 # <kind>.jaymos<mod>.<path>; not com.jaymos<mod>.<class> (a class name) nor a bare jaymos<mod>.<name> (a tag or data key)

@@ -77,8 +77,21 @@ import org.jspecify.annotations.Nullable;
  * on ({@link DialogueCue.Open} for our own screens), and when something outside pulls them away it says so
  * ({@link DialogueCue.Speaker#BROKEN}): the talk's screen shuts, the camera, box and answers go at once, and their last
  * words ({@link #theirLast}) hang in view a second ({@link TalkBreak}).
+ *
+ * <p>Andy's pick list (2026-12-09, l1-l3, b5): a long speech comes in short paragraphs, split at sentence ends ({@link
+ * #paragraphs}), each a click. While one has more to come, a small wheel ({@link #cutUp}) offers Cut in (the rest is
+ * dropped and the answers come up now) and Leave; a click anywhere else goes on to the next paragraph. The server hears of
+ * either ({@link com.jaymoskingdoms.BubbleTalk.CutIn}): a proud or hotheaded one minds it. When a talk ends, the last thing they said in it
+ * stays over their head a few seconds ({@link SpeechBubbles#afterTalk}), so the talk and the bubble agree.
  */
 public final class DialogueCinematic {
+	/**
+	 * A line of theirs longer than this (letters) is split into paragraphs of about this many, at sentence ends (Andy's pick
+	 * l1: "around 120 letters, about two lines in the box").
+	 */
+	static final int SPLIT_OVER = 140, PARAGRAPH = 120;
+	/** The Cut in / Leave wheel: its radius, and how far in from the right edge it stands (GUI pixels). */
+	static final int CUT_RADIUS = 30, CUT_EDGE = 18;
 	/** Each bar's height, as a share of the screen; how much of the way they slide a tick. */
 	static final float BAR_SHARE = 0.11F, BAR_EASE = 0.25F;
 	/** The villager's shot, over the player's shoulder: how far behind the player's eyes, to the side, and up (blocks). */
@@ -143,8 +156,23 @@ public final class DialogueCinematic {
 	private static final TypedLine LINE = new TypedLine();
 	/** The last thing they said in this talk (in the box, or waiting behind it): what hangs in view if it's broken off. */
 	private static @Nullable Component theirLast;
-	/** Their lines that came while one was still up waiting for its click: each shows once the one before is acknowledged. */
-	private static final java.util.ArrayDeque<Component> QUEUE = new java.util.ArrayDeque<>();
+	/**
+	 * Their lines that came while one was still up waiting for its click: each shows once the one before is acknowledged.
+	 * Each is a paragraph of a line they said ({@code full}), with {@code left} more of it after.
+	 */
+	private static final java.util.ArrayDeque<Part> QUEUE = new java.util.ArrayDeque<>();
+
+	/** A paragraph of a line of theirs: its words, the whole line's, and how many paragraphs of it come after. */
+	private record Part(Component text, String full, int left) {
+	}
+
+	/** The whole line the box's paragraph is from, and how many more paragraphs of it are to come (0: none). */
+	private static @Nullable String lineFull;
+	private static int lineLeft;
+	/** The last paragraph of theirs shown in the box: what stays over their head after the talk (Andy's pick b5). */
+	private static @Nullable Component lastShown;
+	/** The Cut in / Leave wheel: when it came up (ms), and when one of it was picked (ms). */
+	private static long cutOpenedAt, cutPickedAt;
 	/** The tick the talk began, and the tick the box's line was acknowledged. */
 	private static int startedAt, ackedAt = Integer.MIN_VALUE / 2;
 	/** Where the mouse has turned your head, off from facing them (degrees): what it's easing to, and where it is. */
@@ -189,9 +217,13 @@ public final class DialogueCinematic {
 		speaker = Speaker.VILLAGER;
 		DialogueCinematic.villager = villager;
 		viewBefore = minecraft.options.getCameraType();
+		SpeechBubbles.talkOpened(villager);
 		LINE.clear();
 		QUEUE.clear();
 		theirLast = null;
+		lastShown = null;
+		lineFull = null;
+		lineLeft = 0;
 		startedAt = ticks;
 		if (minecraft.getConnection() != null && ClientPlayNetworking.canSend(DialogueCue.Open.TYPE)) {
 			// (the server watches it, so something pulling them away ends it: a villager's own talk it knows of already)
@@ -239,6 +271,11 @@ public final class DialogueCinematic {
 	}
 
 	private static void stop(Minecraft minecraft, boolean tell) {
+		Component linger = lastShown != null ? lastShown : theirLast;
+		if (running && tell && villager >= 0 && linger != null) {
+			// (Andy's pick b5) their last words stay over their head a few seconds, as the talk had them
+			SpeechBubbles.afterTalk(villager, linger);
+		}
 		if (running && viewBefore != null && minecraft.player != null) {
 			minecraft.options.setCameraType(viewBefore);
 		}
@@ -258,6 +295,9 @@ public final class DialogueCinematic {
 		LINE.clear();
 		QUEUE.clear();
 		theirLast = null;
+		lastShown = null;
+		lineFull = null;
+		lineLeft = 0;
 		lineMine = false;
 		camAt = null;
 		camLook = null;
@@ -277,6 +317,11 @@ public final class DialogueCinematic {
 			return;
 		}
 		Component last = ours ? theirLast : null;
+		if (ours) {
+			// (it hangs in view as TalkBreak has it, not again over their head)
+			theirLast = null;
+			lastShown = null;
+		}
 		if (theirs) {
 			screen.onClose();
 		}
@@ -332,16 +377,91 @@ public final class DialogueCinematic {
 			return false;
 		}
 		theirLast = text;
-		Component last = QUEUE.isEmpty() ? (lineMine ? null : LINE.text()) : QUEUE.peekLast();
-		if (last != null && last.getString().equals(text.getString())) {
+		String full = text.getString();
+		String last = QUEUE.isEmpty() ? (lineMine ? null : lineFull) : QUEUE.peekLast().full();
+		if (full.equals(last)) {
 			return true;
 		}
-		if (LINE.waiting()) {
-			QUEUE.add(text); // the line up now is still to be read: this one waits for its click
-			return true;
+		java.util.List<Component> parts = split(text);
+		for (int k = 0; k < parts.size(); k++) {
+			Part part = new Part(parts.get(k), full, parts.size() - 1 - k);
+			if (k == 0 && !LINE.waiting()) {
+				showPart(part);
+			} else {
+				QUEUE.add(part); // the line up now is still to be read: this one waits for its click
+			}
 		}
-		show(text, false);
 		return true;
+	}
+
+	/**
+	 * {@code text} as the box shows it: whole, or (longer than {@link #SPLIT_OVER} letters) in paragraphs of about {@link
+	 * #PARAGRAPH}, split at sentence ends (Andy's pick l1), each in the line's own style.
+	 */
+	static java.util.List<Component> split(Component text) {
+		java.util.List<String> paragraphs = paragraphs(text.getString());
+		if (paragraphs.size() <= 1) {
+			return java.util.List.of(text);
+		}
+		java.util.List<Component> out = new java.util.ArrayList<>(paragraphs.size());
+		net.minecraft.network.chat.Style style = text.getStyle();
+		if (style.isEmpty() && !text.getSiblings().isEmpty()) {
+			style = text.getSiblings().getFirst().getStyle();
+		}
+		for (String p : paragraphs) {
+			out.add(Component.literal(p).withStyle(style));
+		}
+		return out;
+	}
+
+	/**
+	 * {@code said} in paragraphs: sentences (ending in . ! ? or an ellipsis, with any closing quote) gathered while they
+	 * fit in {@link #PARAGRAPH} letters; a sentence longer than that stands alone. One paragraph when it's {@link
+	 * #SPLIT_OVER} letters or fewer.
+	 */
+	public static java.util.List<String> paragraphs(String said) {
+		String text = said.strip();
+		if (text.length() <= SPLIT_OVER) {
+			return java.util.List.of(said);
+		}
+		java.util.List<String> sentences = new java.util.ArrayList<>();
+		int from = 0;
+		for (int i = 0; i < text.length(); i++) {
+			char c = text.charAt(i);
+			if (c != '.' && c != '!' && c != '?' && c != '\u2026') {
+				continue;
+			}
+			int end = i + 1;
+			while (end < text.length() && ".!?\u2026\"'\u201D\u2019)".indexOf(text.charAt(end)) >= 0) {
+				end++;
+			}
+			if (end < text.length() && !Character.isWhitespace(text.charAt(end))) {
+				i = end - 1; // (inside a word: 3.5, e.g.)
+				continue;
+			}
+			sentences.add(text.substring(from, end).strip());
+			from = end;
+			i = end - 1;
+		}
+		if (from < text.length() && !text.substring(from).isBlank()) {
+			sentences.add(text.substring(from).strip());
+		}
+		java.util.List<String> out = new java.util.ArrayList<>();
+		StringBuilder now = new StringBuilder();
+		for (String s : sentences) {
+			if (now.length() > 0 && now.length() + 1 + s.length() > PARAGRAPH) {
+				out.add(now.toString());
+				now.setLength(0);
+			}
+			if (now.length() > 0) {
+				now.append(' ');
+			}
+			now.append(s);
+		}
+		if (now.length() > 0) {
+			out.add(now.toString());
+		}
+		return out.isEmpty() ? java.util.List.of(said) : out;
 	}
 
 	/**
@@ -354,10 +474,10 @@ public final class DialogueCinematic {
 			return false;
 		}
 		int from = 0;
-		Component up = lineMine ? null : LINE.text();
+		String up = lineMine ? null : lineFull;
 		for (int k = 0; k < lines.size(); k++) {
 			String said = lines.get(k).getString();
-			if (up != null && up.getString().equals(said) || QUEUE.stream().anyMatch(c -> c.getString().equals(said))) {
+			if (said.equals(up) || QUEUE.stream().anyMatch(c -> c.full().equals(said))) {
 				from = k + 1;
 			}
 		}
@@ -372,14 +492,26 @@ public final class DialogueCinematic {
 	 * waiting comes up). False when no line wants a click, so the click goes on to whatever it was for.
 	 */
 	public static boolean click() {
+		if (running && cutUp()) {
+			// (Andy's pick l2) Cut in or Leave, picked on their little wheel; a click anywhere else goes on to the next paragraph
+			int at = cutAt();
+			if (at == 0) {
+				cutIn();
+				return true;
+			}
+			if (at == 1) {
+				leaveEarly();
+				return true;
+			}
+		}
 		if (!running || !LINE.click()) {
 			return false;
 		}
 		if (LINE.acked()) {
 			ackedAt = ticks;
-			Component next = QUEUE.poll();
+			Part next = QUEUE.poll();
 			if (next != null) {
-				show(next, false);
+				showPart(next);
 				if (pending != null) {
 					speaker = pending;
 					pending = null;
@@ -456,7 +588,109 @@ public final class DialogueCinematic {
 
 	private static void show(Component text, boolean own) {
 		lineMine = own;
+		if (own) {
+			lineFull = null;
+			lineLeft = 0;
+		}
 		LINE.set(text, Minecraft.getInstance().font, BOX_WIDTH - BOX_PAD * 2);
+	}
+
+	private static void showPart(Part part) {
+		boolean was = cutUp();
+		show(part.text(), false);
+		lineFull = part.full();
+		lineLeft = part.left();
+		lastShown = part.text();
+		if (!was && cutUp()) {
+			cutOpenedAt = net.minecraft.util.Util.getMillis();
+		}
+	}
+
+	/** Whether the Cut in / Leave wheel is up: a paragraph of theirs in the box with more of the same speech to come. */
+	public static boolean cutUp() {
+		return running && !lineMine && lineLeft > 0 && LINE.text() != null && !QUEUE.isEmpty();
+	}
+
+	/** The Cut in / Leave wheel's middle (GUI pixels): right of the box, half way down. */
+	private static int cutX(int width) {
+		return width - CUT_EDGE - CUT_RADIUS;
+	}
+
+	private static int cutY(int height) {
+		return height / 2;
+	}
+
+	/**
+	 * Where the pointer is on the screen (GUI pixels): the mouse with a screen up; with none, where the mouse has turned
+	 * your head ({@link #look}), its middle straight at them.
+	 */
+	private static int[] pointer() {
+		Minecraft minecraft = Minecraft.getInstance();
+		int w = minecraft.getWindow().getGuiScaledWidth(), h = minecraft.getWindow().getGuiScaledHeight();
+		if (minecraft.gui.screen() != null) {
+			double sx = minecraft.mouseHandler.xpos() * w / Math.max(1, minecraft.getWindow().getScreenWidth());
+			double sy = minecraft.mouseHandler.ypos() * h / Math.max(1, minecraft.getWindow().getScreenHeight());
+			return new int[] { (int) sx, (int) sy };
+		}
+		return new int[] { Math.round(w / 2.0F + wantYaw / HEAD_YAW * w / 2.0F), Math.round(h / 2.0F + wantPitch / HEAD_PITCH * h / 2.0F) };
+	}
+
+	/** The slice of the Cut in / Leave wheel under the pointer: 0 Cut in, 1 Leave, else {@link TreeWheel#NONE}. */
+	private static int cutAt() {
+		Minecraft minecraft = Minecraft.getInstance();
+		int w = minecraft.getWindow().getGuiScaledWidth(), h = minecraft.getWindow().getGuiScaledHeight();
+		int[] at = pointer();
+		return TreeWheel.sliceAt(at[0] - cutX(w), at[1] - cutY(h), CUT_RADIUS, 2, false);
+	}
+
+	/**
+	 * (Andy's pick l2) Cut in: the rest of what they were saying is dropped, the answers come up now; the server hears of it
+	 * (a proud or hotheaded one minds, {@link com.jaymoskingdoms.BubbleTalk}).
+	 */
+	private static void cutIn() {
+		cutPickedAt = net.minecraft.util.Util.getMillis();
+		while (LINE.waiting()) {
+			LINE.click();
+		}
+		ackedAt = ticks;
+		QUEUE.clear();
+		lineLeft = 0;
+		sendCut(false);
+	}
+
+	/** (Andy's pick l2) Leave before they're done: the talk ends now, as by Esc; the server hears they were cut off. */
+	private static void leaveEarly() {
+		Minecraft minecraft = Minecraft.getInstance();
+		sendCut(true);
+		Screen screen = minecraft.gui.screen();
+		if (screen != null) {
+			screen.onClose();
+		}
+		left();
+	}
+
+	private static void sendCut(boolean left) {
+		if (villager >= 0 && Minecraft.getInstance().getConnection() != null && ClientPlayNetworking.canSend(com.jaymoskingdoms.BubbleTalk.CutIn.TYPE)) {
+			ClientPlayNetworking.send(new com.jaymoskingdoms.BubbleTalk.CutIn(villager, left));
+		}
+	}
+
+	/** Draws the Cut in / Leave wheel, and with no screen up a dot where your look points. */
+	private static void cutWheel(GuiGraphicsExtractor graphics) {
+		Minecraft minecraft = Minecraft.getInstance();
+		int w = graphics.guiWidth(), h = graphics.guiHeight();
+		int cx = cutX(w), cy = cutY(h);
+		int at = cutAt();
+		java.util.List<Component> names = java.util.List.of(Component.translatable("gui.jaymoskingdoms.talk.cut_in"),
+			Component.translatable("gui.jaymoskingdoms.talk.leave"));
+		long now = net.minecraft.util.Util.getMillis();
+		boolean pressed = now - cutPickedAt < TreeWheel.PICK_MS;
+		TreeWheel.slices(graphics, minecraft.font, cx, cy, CUT_RADIUS, names, new int[] { TreeWheel.REPLY, TreeWheel.LEAVE }, null, at,
+			cutOpenedAt, pressed, pressed ? cutPickedAt : 0L);
+		if (minecraft.gui.screen() == null) {
+			int[] p = pointer();
+			graphics.fill(p[0] - 1, p[1] - 1, p[0] + 2, p[1] + 2, 0xC0FFFFFF);
+		}
 	}
 
 	/**
@@ -695,6 +929,9 @@ public final class DialogueCinematic {
 		graphics.fill(0, height - bar, width, height, 0xFF000000);
 		if (running && LINE.text() != null) {
 			box(graphics, delta.getGameTimeDeltaPartialTick(false), height - bar);
+		}
+		if (cutUp()) {
+			cutWheel(graphics);
 		}
 	}
 
