@@ -58,7 +58,7 @@ final class HouseViewScreen extends Screen {
 	private final List<HousePlanner.Style> styles = new ArrayList<>();
 	private int style, size = HousePlanner.Size.MEDIUM.ordinal(), floors = 2;
 	private final EnumSet<HousePlanner.Room> rooms = EnumSet.of(HousePlanner.Room.KITCHEN);
-	private boolean garden = true;
+	private boolean garden = true, cellar, mine;
 	/** The builders' last price for a planned house, and its model. */
 	private HouseView.@Nullable Quote quote;
 	private @Nullable HouseModel planned;
@@ -183,7 +183,7 @@ final class HouseViewScreen extends Screen {
 			return null;
 		}
 		return new HousePlanner.Spec(this.styles.get(Mth.clamp(this.style, 0, this.styles.size() - 1)), HousePlanner.Size.values()[this.size], this.floors,
-			this.rooms, this.garden);
+			this.rooms, this.garden, this.cellar, this.mine && this.hire != null && this.hire.miners());
 	}
 
 	/** The most floors the style picked can have (a longhouse two, a burrow one). */
@@ -230,6 +230,8 @@ final class HouseViewScreen extends Screen {
 				this.rooms.clear();
 				this.rooms.addAll(spec.rooms());
 				this.garden = spec.garden();
+				this.cellar = spec.cellar();
+				this.mine = spec.mine();
 			}
 		}
 		this.quote = q;
@@ -317,15 +319,45 @@ final class HouseViewScreen extends Screen {
 		}).bounds(x, gy, half, BUTTON_H).build();
 		Ui.tip(g, Ui.tipOf(gardenLabel, plannerText("garden.tip")));
 		addRenderableWidget(g);
+		// a cellar under it (not on stilts), and the town's miners' mine down from that (where the town has miners)
+		boolean cellarOk = HousePlanner.Spec.cellarFor(spec.style()), mineOk = cellarOk && this.hire.miners();
+		Component cellarLabel = plannerText(spec.cellar() ? "cellar.on" : "cellar.off");
+		FlatButton c = FlatButton.builder(cellarLabel, b -> {
+			this.cellar = !spec.cellar();
+			if (!this.cellar) {
+				this.mine = false;
+			}
+			changed();
+		}).bounds(x + half + GAP, gy, half, BUTTON_H).build();
+		c.active = cellarOk;
+		if (spec.cellar()) {
+			c.accent(ACCENT);
+		}
+		Ui.tip(c, Ui.tipOf(cellarLabel, plannerText(cellarOk ? "cellar.tip" : "cellar.stilts")));
+		addRenderableWidget(c);
+		Component mineLabel = plannerText(spec.mine() ? "mine.on" : "mine.off");
+		FlatButton mineButton = FlatButton.builder(mineLabel, b -> {
+			this.mine = !spec.mine();
+			if (this.mine) {
+				this.cellar = true;
+			}
+			changed();
+		}).bounds(x, gy + step, half, BUTTON_H).build();
+		mineButton.active = mineOk;
+		if (spec.mine()) {
+			mineButton.accent(ACCENT);
+		}
+		Ui.tip(mineButton, Ui.tipOf(mineLabel, plannerText(!cellarOk ? "cellar.stilts" : mineOk ? "mine.tip" : "mine.no_miners")));
+		addRenderableWidget(mineButton);
 		Component surprise = plannerText("surprise");
-		Button roll = FlatButton.builder(surprise, b -> plan(true)).bounds(x + half + GAP, gy, half, BUTTON_H).build();
+		Button roll = FlatButton.builder(surprise, b -> plan(true)).bounds(x + half + GAP, gy + step, half, BUTTON_H).build();
 		Ui.tip(roll, Ui.tipOf(surprise, plannerText("surprise.tip")));
 		addRenderableWidget(roll);
 	}
 
 	/** Where the planner's price and notes start (under its controls). */
 	private int plannerDetailsY() {
-		int controls = 3 + (int)java.util.Arrays.stream(HousePlanner.Room.values()).filter(r -> !r.always()).count() / 2 + 1;
+		int controls = 3 + (int)java.util.Arrays.stream(HousePlanner.Room.values()).filter(r -> !r.always()).count() / 2 + 2;
 		return listTop() + controls * (BUTTON_H + 2) + 2;
 	}
 
@@ -336,7 +368,7 @@ final class HouseViewScreen extends Screen {
 	}
 
 	private int panelH() {
-		return Math.min(this.hire != null ? 260 : 240, this.height - 8);
+		return Math.min(this.hire != null ? 280 : 240, this.height - 8);
 	}
 
 	private int left() {

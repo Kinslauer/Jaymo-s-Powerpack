@@ -146,6 +146,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// players' houses ordered from a town's builders: the plan, the orders
 		HousePlan.register();
 		HouseOrders.register();
+		HouseMines.register();
 		SitePlans.register();
 		// (0.7.578) the cafe: menu boards, customers, the innkeeper's trade
 		CafeBoard.register();

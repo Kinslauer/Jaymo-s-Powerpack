@@ -72,7 +72,7 @@ public final class HouseView {
 	 * Server to client: open the hire screen. {@code token} names this offer; {@code title} heads it (the town), {@code words}
 	 * are what the builder says over it; {@code gift}: the town pays (one button, no price); {@code wing}: it's added on.
 	 */
-	public record Hire(int token, Component title, Component words, boolean gift, boolean wing, List<Row> rows, List<String> styles)
+	public record Hire(int token, Component title, Component words, boolean gift, boolean wing, List<Row> rows, List<String> styles, boolean miners)
 		implements CustomPacketPayload {
 		public static final Type<Hire> TYPE = new Type<>(JaymosKingdoms.id("house_hire"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Hire> CODEC = CustomPacketPayload.codec((p, buf) -> {
@@ -85,6 +85,7 @@ public final class HouseView {
 			p.rows.forEach(r -> Row.write(buf, r));
 			buf.writeVarInt(p.styles.size());
 			p.styles.forEach(k -> buf.writeUtf(k, 64));
+			buf.writeBoolean(p.miners);
 		}, buf -> {
 			int token = buf.readVarInt();
 			Component title = ComponentSerialization.STREAM_CODEC.decode(buf), words = ComponentSerialization.STREAM_CODEC.decode(buf);
@@ -99,7 +100,7 @@ public final class HouseView {
 			for (int i = 0; i < ns; i++) {
 				styles.add(buf.readUtf(64));
 			}
-			return new Hire(token, title, words, gift, wing, rows, styles);
+			return new Hire(token, title, words, gift, wing, rows, styles, buf.readBoolean());
 		});
 
 		@Override
@@ -280,9 +281,11 @@ public final class HouseView {
 				styles.add(st.key());
 			}
 		}
-		Component words = t(rows.isEmpty() ? "which.none" : ask.kind() == HouseOrders.WING ? "which.wing" : "which." + level.getRandom().nextInt(2));
+		Component words = t(rows.isEmpty() ? styles.isEmpty() ? "which.none" : "which.plan" : ask.kind() == HouseOrders.WING ? "which.wing"
+			: "which." + level.getRandom().nextInt(2));
 		Speech.sayTo(level, speaker, player, words, Speech.WHITE);
-		ServerPlayNetworking.send(player, new Hire(token, t("view.title", f.name()), words, ask.gift(), ask.kind() == HouseOrders.WING, rows, styles));
+		ServerPlayNetworking.send(player, new Hire(token, t("view.title", f.name()), words, ask.gift(), ask.kind() == HouseOrders.WING, rows, styles,
+			HouseMines.hasMiners(level.getServer(), f)));
 	}
 
 	/** A row, and what it costs in all: the fee and the materials bought ({@code total}, to weigh against a purse). */
@@ -301,7 +304,8 @@ public final class HouseView {
 				wood += e.getValue();
 			}
 		}
-		long fee = blocks * perBlock, goods = HouseOrders.goods(level.getServer(), eighths);
+		// (a planned house's cellar and mine: the digging, as labour)
+		long fee = (blocks + HousePlanner.labour(bp.id())) * perBlock, goods = HouseOrders.goods(level.getServer(), eighths);
 		return new Priced(new Row(name, bp.width(), bp.depth(), bp.height(), blocks, Money.text(f, fee), wood, stone, Money.text(f, goods)), fee + goods);
 	}
 
@@ -361,6 +365,10 @@ public final class HouseView {
 			}
 		} else {
 			spec = HousePlanner.Spec.parse(p.spec());
+			if (spec != null && spec.mine() && !HouseMines.hasMiners(level.getServer(), f)) {
+				// (no miners to send: the cellar alone)
+				spec = new HousePlanner.Spec(spec.style(), spec.size(), spec.floors(), spec.rooms(), spec.garden(), true, false);
+			}
 			if (spec != null && styles.contains(spec.style())) {
 				bp = HouseOrders.blueprint(level, f, spec.id(), variant);
 				priced = bp == null ? null : row(level, f, Component.empty(), bp, perBlock);

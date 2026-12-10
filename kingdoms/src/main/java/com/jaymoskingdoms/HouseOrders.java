@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.money.Money;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -79,7 +80,7 @@ public final class HouseOrders {
 	/** Where an order stands. */
 	static final int PLANNED = 0, BUILDING = 1, GROUNDWORK = 2, AWAITING = 3, HANDED = 4, TEARDOWN = 5, LOST = 6;
 	/** News to tell the owner when they're next near a builder (bits). */
-	static final int STAKED = 1, SHORT = 2, DONE = 4, FORFEIT = 8, MENDED = 16, CALLED_OFF = 32;
+	static final int STAKED = 1, SHORT = 2, DONE = 4, FORFEIT = 8, MENDED = 16, CALLED_OFF = 32, NO_CELLAR = 64, MINED = 128;
 
 	/** One order (kept on the Overworld, {@link #ORDERS}). */
 	static final class Order {
@@ -112,6 +113,21 @@ public final class HouseOrders {
 		String shortOf = "";
 		/** How far through the groundwork or the taking down. */
 		int step;
+		/** Milli: the digging in the fee (a planned house's cellar and mine, {@link HousePlanner#labour}). */
+		long labour;
+		/** The groundwork is done (the cellar's digging next, if it has one); how far through the cellar. */
+		boolean grounded;
+		int cellarStep;
+		/**
+		 * The miners' mine ({@link HouseMines}): how far on ({@code mineStage}), the top of its shaft (in the cellar's
+		 * floor), the way its ladder faces, the lowest open cell of the shaft, the chamber's floor, the chests in it,
+		 * what's been dug before the chests were in (item id, count) and the ore they've still to follow.
+		 */
+		int mineStage;
+		BlockPos mineTop = BlockPos.ZERO;
+		int mineFacing, mineY, mineFloor;
+		List<BlockPos> chests = new ArrayList<>(), vein = new ArrayList<>();
+		Map<String, Integer> haul = new HashMap<>();
 
 		Rotation rotation() {
 			return Rotation.values()[Math.floorMod(this.rotation, 4)];
@@ -158,6 +174,17 @@ public final class HouseOrders {
 			t.putInt("news", this.news);
 			t.putString("short_of", this.shortOf);
 			t.putInt("step", this.step);
+			t.putLong("labour", this.labour);
+			t.putBoolean("grounded", this.grounded);
+			t.putInt("cellar_step", this.cellarStep);
+			t.putInt("mine_stage", this.mineStage);
+			t.putLong("mine_top", this.mineTop.asLong());
+			t.putInt("mine_facing", this.mineFacing);
+			t.putInt("mine_y", this.mineY);
+			t.putInt("mine_floor", this.mineFloor);
+			t.store("chests", Codec.LONG.listOf(), this.chests.stream().map(BlockPos::asLong).toList());
+			t.store("vein", Codec.LONG.listOf(), this.vein.stream().map(BlockPos::asLong).toList());
+			t.store("haul", Codec.unboundedMap(Codec.STRING, Codec.INT), this.haul);
 			return t;
 		}
 
@@ -196,6 +223,17 @@ public final class HouseOrders {
 			o.news = t.getIntOr("news", 0);
 			o.shortOf = t.getStringOr("short_of", "");
 			o.step = t.getIntOr("step", 0);
+			o.labour = t.getLongOr("labour", 0L);
+			o.grounded = t.getBooleanOr("grounded", false);
+			o.cellarStep = t.getIntOr("cellar_step", 0);
+			o.mineStage = t.getIntOr("mine_stage", 0);
+			o.mineTop = BlockPos.of(t.getLongOr("mine_top", 0L));
+			o.mineFacing = t.getIntOr("mine_facing", 0);
+			o.mineY = t.getIntOr("mine_y", 0);
+			o.mineFloor = t.getIntOr("mine_floor", 0);
+			o.chests = new ArrayList<>(t.read("chests", Codec.LONG.listOf()).orElse(List.of()).stream().map(BlockPos::of).toList());
+			o.vein = new ArrayList<>(t.read("vein", Codec.LONG.listOf()).orElse(List.of()).stream().map(BlockPos::of).toList());
+			o.haul = new HashMap<>(t.read("haul", Codec.unboundedMap(Codec.STRING, Codec.INT)).orElse(Map.of()));
 			return o;
 		}
 	}
@@ -594,7 +632,7 @@ public final class HouseOrders {
 		}
 		Map<Item, Integer> eighths = new LinkedHashMap<>();
 		int blocks = costed(level, f, bp, eighths);
-		long fee = blocks * perBlock(server, f, player);
+		long fee = (blocks + HousePlanner.labour(d.entry())) * perBlock(server, f, player);
 		long goods = goods(server, eighths);
 		Map<Item, Integer> whole = Materials.whole(eighths);
 		int wood = 0, stone = 0;
@@ -788,7 +826,8 @@ public final class HouseOrders {
 		if (spot.fill() > 0) {
 			eighths.merge(Items.COBBLESTONE, spot.fill() * Materials.WHOLE, Integer::sum);
 		}
-		long fee = o.gift ? 0L : blocks * perBlock(server, f, player);
+		long labour = o.gift ? 0L : HousePlanner.labour(o.entry) * perBlock(server, f, player);
+		long fee = o.gift ? 0L : blocks * perBlock(server, f, player) + labour;
 		long walk = o.gift ? 0L : travel(spot.distance());
 		long goods = o.buy && !o.gift ? goods(server, eighths) : 0L;
 		long due = fee / 2L + walk + goods;
@@ -798,6 +837,7 @@ public final class HouseOrders {
 		}
 		toTown(server, f, due);
 		o.fee = fee;
+		o.labour = labour;
 		o.paid = fee / 2L;
 		o.travel = walk;
 		o.goods = goods;
@@ -1124,7 +1164,11 @@ public final class HouseOrders {
 					HouseSites.keepSite(level, o);
 					if (now % STEP_TICKS == 0 && Loaded.made(level, o.min.offset(-HouseSites.YARD - 1, 0, -HouseSites.YARD - 1),
 						o.max.offset(HouseSites.YARD + 1, 0, HouseSites.YARD + 1))) {
-						if (HouseSites.groundwork(level, f, o)) {
+						if (!o.grounded && HouseSites.groundwork(level, f, o)) {
+							o.grounded = true;
+						}
+						// (then the cellar, a column a step, when it has one)
+						if (o.grounded && HouseCellars.dig(level, f, o)) {
 							awaiting(level, f, o);
 						}
 						changed = true;
@@ -1243,6 +1287,12 @@ public final class HouseOrders {
 		} else if ((o.news & MENDED) != 0) {
 			bit = MENDED;
 			key = "news.mended";
+		} else if ((o.news & NO_CELLAR) != 0) {
+			bit = NO_CELLAR;
+			key = "news.no_cellar";
+		} else if ((o.news & MINED) != 0) {
+			bit = MINED;
+			key = "news.mined";
 		} else if ((o.news & FORFEIT) != 0) {
 			Speech.sayTo(level, speaker, owner, t("news.forfeit", WAIT_DAYS), Speech.RED);
 			all(server).remove(o.id);

@@ -24,8 +24,10 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
@@ -194,22 +196,37 @@ public final class HousePlanner {
 		}
 	}
 
-	/** What's asked for. */
-	public record Spec(Style style, Size size, int floors, Set<Room> rooms, boolean garden) {
+	/**
+	 * What's asked for. {@code cellar}: one dug under the house once it's up ({@link HouseCellars}); {@code mine}: the
+	 * town's miners' deep mine down from it ({@link HouseMines}, so a cellar too). A house on stilts has neither.
+	 */
+	public record Spec(Style style, Size size, int floors, Set<Room> rooms, boolean garden, boolean cellar, boolean mine) {
 		public Spec {
 			floors = Math.max(1, Math.min(MOST_FLOORS, floors));
 			EnumSet<Room> all = EnumSet.of(Room.HALL, Room.BEDROOM);
 			all.addAll(rooms);
 			rooms = Set.copyOf(all);
+			mine = mine && style.form != Form.STILTS;
+			cellar = (cellar || mine) && style.form != Form.STILTS;
 		}
 
-		/** As a building entry's id: {@code planned.<style>.<size>.<floors>.<rooms>.<garden>}. */
+		public Spec(Style style, Size size, int floors, Set<Room> rooms, boolean garden) {
+			this(style, size, floors, rooms, garden, false, false);
+		}
+
+		/** Whether this style can have a cellar (not on stilts). */
+		public static boolean cellarFor(Style style) {
+			return style.form != Form.STILTS;
+		}
+
+		/** As a building entry's id: {@code planned.<style>.<size>.<floors>.<rooms>.<extras>} (extras: 1 garden, 2 cellar, 4 mine). */
 		public String id() {
 			int bits = 0;
 			for (Room r : this.rooms) {
 				bits |= 1 << r.ordinal();
 			}
-			return PREFIX + this.style.key() + "." + this.size.ordinal() + "." + this.floors + "." + Integer.toHexString(bits) + "." + (this.garden ? 1 : 0);
+			int extras = (this.garden ? 1 : 0) | (this.cellar ? 2 : 0) | (this.mine ? 4 : 0);
+			return PREFIX + this.style.key() + "." + this.size.ordinal() + "." + this.floors + "." + Integer.toHexString(bits) + "." + extras;
 		}
 
 		public static @Nullable Spec parse(String id) {
@@ -232,7 +249,8 @@ public final class HousePlanner {
 						rooms.add(r);
 					}
 				}
-				return new Spec(style, Size.values()[size], floors, rooms, p[4].equals("1"));
+				int extras = Integer.parseInt(p[4]);
+				return new Spec(style, Size.values()[size], floors, rooms, (extras & 1) != 0, (extras & 2) != 0, (extras & 4) != 0);
 			} catch (NumberFormatException e) {
 				return null;
 			}
@@ -338,7 +356,23 @@ public final class HousePlanner {
 				rooms.add(room);
 			}
 		}
-		return new Spec(style, size, floors, rooms, r.nextBoolean());
+		// (now and then a cellar; never the mine, which is the town's miners' work for days)
+		return new Spec(style, size, floors, rooms, r.nextBoolean(), r.nextInt(4) == 0, false);
+	}
+
+	/** The digging a planned house's price adds, as blocks of the builders' work: its cellar and the miners' mine. */
+	public static int labour(Spec spec) {
+		if (!spec.cellar) {
+			return 0;
+		}
+		int[] fp = footprint(spec);
+		return fp[0] * fp[1] * HouseCellars.DEEP + (spec.mine ? HouseMines.LABOUR : 0);
+	}
+
+	/** {@link #labour} for the house {@code id} names, or 0 when it's no planned house. */
+	static int labour(String id) {
+		Spec spec = isPlanned(id) ? Spec.parse(id) : null;
+		return spec == null ? 0 : labour(spec);
 	}
 
 	// ---- drawing ---------------------------------------------------------------------------------------------------
@@ -578,6 +612,9 @@ public final class HousePlanner {
 		Blueprint draw() {
 			plan();
 			shell();
+			if (this.spec.cellar && !this.stilts) {
+				hatch();
+			}
 			for (Rect rect : this.rects) {
 				fit(rect);
 			}
@@ -587,6 +624,45 @@ public final class HousePlanner {
 			}
 			reach();
 			return this.s.done();
+		}
+
+		/**
+		 * The cellar's hatch: a trapdoor in the hall's floor against an outer wall (the cellar's ladder goes on the wall under
+		 * it, {@link HouseCellars}), the cell over it kept clear of furniture.
+		 */
+		private void hatch() {
+			Rect hallRoom = null;
+			for (Rect rect : this.rects) {
+				if (rect.room == Room.HALL && rect.floor == 0) {
+					hallRoom = rect;
+				}
+			}
+			if (hallRoom == null) {
+				return;
+			}
+			int[] best = null;
+			for (int[] spot : wallSpots(hallRoom)) {
+				Direction facing = Direction.from2DDataValue(spot[2]);
+				int bx = spot[0] - facing.getStepX(), bz = spot[1] - facing.getStepZ();
+				boolean outer = bx <= 0 || bx >= this.w - 1 || bz <= 0 || bz >= this.d - 1;
+				if (outer && get(spot[0], 1, spot[1]) == null && get(spot[0], 2, spot[1]) == null) {
+					// (the furthest from the front door)
+					if (best == null || spot[1] > best[1]) {
+						best = spot;
+					}
+				}
+			}
+			if (best == null) {
+				return;
+			}
+			Direction facing = Direction.from2DDataValue(best[2]);
+			BlockState trapdoor = b(this.spec.style.wood + "_trapdoor", Blocks.OAK_TRAPDOOR);
+			if (trapdoor.getBlock() instanceof TrapDoorBlock) {
+				trapdoor = trapdoor.setValue(TrapDoorBlock.HALF, Half.TOP).setValue(TrapDoorBlock.OPEN, false).setValue(TrapDoorBlock.FACING, facing);
+			}
+			set(best[0], 0, best[1], trapdoor);
+			// (kept clear: nothing stands on the hatch)
+			this.at.put(new BlockPos(best[0], 1, best[1]), Blocks.AIR.defaultBlockState());
 		}
 
 		/** Floors, outer walls, partitions, doorways, windows, the ladder, the front door. */
@@ -997,7 +1073,8 @@ public final class HousePlanner {
 		private void bed(Rect rect) {
 			int y = floorY(rect.floor) + 1;
 			for (int x = rect.x0; x <= rect.x1; x++) {
-				if (!blocksWay(rect, x, rect.z1) && !blocksWay(rect, x, rect.z1 - 1) && rect.z1 - 1 >= rect.z0) {
+				if (!blocksWay(rect, x, rect.z1) && !blocksWay(rect, x, rect.z1 - 1) && rect.z1 - 1 >= rect.z0 && get(x, y, rect.z1) == null
+					&& get(x, y, rect.z1 - 1) == null) {
 					BlockState bed = this.m.bed;
 					if (bed.hasProperty(BlockStateProperties.BED_PART)) {
 						BlockState foot = bed.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.SOUTH);

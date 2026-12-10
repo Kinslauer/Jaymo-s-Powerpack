@@ -379,6 +379,10 @@ public final class Gatherers {
 		}
 		Job job = JOBS.computeIfAbsent(folk.getUUID(), u -> new Job());
 		long now = level.getGameTime();
+		if (folk.role() == Folk.MINER && job.phase == IDLE && HouseMines.tick(level, folk)) {
+			// (digging a player's house's mine for them)
+			return;
+		}
 		switch (job.phase) {
 			case DIG -> dig(level, folk, job, now);
 			case FELL -> fell(level, folk, job, now);
@@ -418,7 +422,11 @@ public final class Gatherers {
 			return;
 		}
 		if (folk.role() == Folk.MINER) {
-			// (0.7.116) a lord's quarry first, while it has anything left to dig
+			// a player's house's mine first, the work paid for (HouseMines)
+			if (HouseMines.claim(level, f, folk)) {
+				return;
+			}
+			// (0.7.116) then a lord's quarry, while it has anything left to dig
 			BlockPos pit = Areas.next(level, f, folk.blockPosition(), job.skip);
 			job.quarry = pit != null;
 			if (pit != null) {
