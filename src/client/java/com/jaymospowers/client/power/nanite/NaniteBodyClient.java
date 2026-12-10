@@ -33,7 +33,7 @@ import net.minecraft.network.chat.Component;
 /**
  * Client entry point. Registers the /nano chat command:
  *   /nano                        show what's on
- *   /nano menu                   the powers and settings screen (also its key, I, and a button on the pause menu)
+ *   /nano menu                   the powers and settings screen (also its key, I, and the H menu's tab)
  *   /nano on|off                 the cube look (only on your screen)
  *   /nano shimmer|hands|armor on|off
  *   /nano glow on|off            the nanites' light (between the cubes, sparks, shockwaves, trails)
@@ -146,19 +146,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 				NanoInput.sendSuitColors();
 				KeyClash.check(client); // keys shared with another mod: said once, the first world each time
 			}));
-		// a "Nanites" button in the corner of the pause menu opens the powers screen too, but only once you have nanites in
-		// you (Andy 2026-12-09: no nanite settings button before you have them)
-		net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
-			if (screen instanceof net.minecraft.client.gui.screens.PauseScreen && hasNanites(client)
-				&& !net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(screen).isEmpty()) {
-				net.fabricmc.fabric.api.client.screen.v1.Screens.getWidgets(screen).add(net.minecraft.client.gui.components.Button.builder(
-						Txt.t("screen.title", "Nanites"), button -> client.gui.setScreen(new NanoScreen(screen)))
-					.bounds(6, 6, 98, 20)
-					.tooltip(net.minecraft.client.gui.components.Tooltip.create(Txt.t("pause.button_tip", "Your powers: switch each one on or off, and"
-						+ " see how to use it")))
-					.build());
-			}
-		});
+		// (Andy 2026-12-10) no Nanites button on the pause menu: the powers screen opens from the H menu's tab, its key or /nano menu
 		com.jaymospowers.client.power.nanite.look.SuitHud.register();
 		com.jaymospowers.client.power.nanite.look.ControlHints.register();
 		// what the nanites item is for, on its tooltip
@@ -271,7 +259,7 @@ public class NaniteBodyClient implements ClientModInitializer {
 		));
 	}
 
-	/** Have you nanites in you? The nanite settings (pause-menu button, menu key, /nano menu) only show then. */
+	/** Have you nanites in you? The nanite settings (menu key, /nano menu) only show then. */
 	static boolean hasNanites(final Minecraft minecraft) {
 		return minecraft.player != null && NanoAttachments.get(minecraft.player).absorbed();
 	}

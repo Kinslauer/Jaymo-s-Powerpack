@@ -22,8 +22,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Nanotech Body screen: every power with an on/off switch (point at one to see how to use it), and the
- * look settings that only change what you see. Opened with its key (I unless you change it), from the pause
- * menu, or with {@code /nano menu}. Everything here can also be done with the {@code /nano} chat command.
+ * look settings that only change what you see. Opened with its key (I unless you change it), from the H menu's
+ * tab, or with {@code /nano menu}. Everything here can also be done with the {@code /nano} chat command.
  */
 public final class NanoScreen extends OptionsSubScreen {
 	/** The power switches on screen, to keep them showing what the world says (it has the last word). */
