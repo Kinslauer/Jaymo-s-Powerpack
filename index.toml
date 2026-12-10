@@ -472,7 +472,7 @@ preserve = true
 
 [[files]]
 file = "config/iris.properties"
-hash = "87924f0dfa9f5adbd8009286f9227d2284053e93efbc6745b7eca5618cfa33d1"
+hash = "5af090415930cffb66f9723d15a94634878aff67c68d606d2c2e1607e2e9228c"
 preserve = true
 
 [[files]]
@@ -901,8 +901,8 @@ hash = "6091413174f518974b14f8ad5634e72db76c7c65923130e205a6d41f8761d0bf"
 metafile = true
 
 [[files]]
-file = "mods/jaymos-kitchen-0-8-7-mc26-4.pw.toml"
-hash = "295d0ee458dd13fe451d317f3eee484236d765ef0999674750ccdd8ff27368d3"
+file = "mods/jaymos-kitchen-0-8-15-mc26-4.pw.toml"
+hash = "645293377e7cea5cc9609fd7d3714b88bd3abae4086466d8599ef14bdd8ad43e"
 metafile = true
 
 [[files]]
@@ -1032,28 +1032,8 @@ metafile = true
 
 [[files]]
 file = "options.txt"
-hash = "ec3d7de1285c280c08e5ffdce04afb021fe72f6636c36b8204e03b3ca71981cd"
+hash = "cb5a801c733e23fe3252cb36f0660e9c1fb7da1e5bb13fcf8ae07de2b46f51a0"
 preserve = true
-
-[[files]]
-file = "resourcepacks/fa-creepers-v2-2.pw.toml"
-hash = "ef13554e58b1195ef02119c3bee2b357fb5e04d2585eddd7db3abd6efff548e3"
-metafile = true
-
-[[files]]
-file = "resourcepacks/fa-details-v2-4.pw.toml"
-hash = "d415e33452215d8ed340c6ebc3d1a94830c56ad63cf96ddbbfbba5a28511d1dd"
-metafile = true
-
-[[files]]
-file = "resourcepacks/fa-player-v1-1.pw.toml"
-hash = "8eb7a7c6c0c63afe9001eea19eb5ef74953427304107b5771d4683b2a1cc6178"
-metafile = true
-
-[[files]]
-file = "resourcepacks/freshanimations-v1-11-1-26-1.pw.toml"
-hash = "25b8a2c76b4b37d01f70e4a9bbb05b8380ea3566cb0fbb2dd55c2f548b1b8bff"
-metafile = true
 
 [[files]]
 file = "servers.dat"

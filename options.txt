@@ -68,8 +68,8 @@ damageTiltStrength:1.0
 highContrast:false
 highContrastBlockOutline:false
 narratorHotkey:false
-resourcePacks:["file/MCAR_VanillaMedieval_Universal_7.7.36-beta.3+1.21.1.zip","file/FA+Player-v1.1.zip","file/TZP_1.20.1_2.7.zip","clientsort:clientsort-dark-mode","file/FA+Creepers-v2.2.zip","file/FA+Details-v2.4.zip","file/FreshAnimations_v1.11.1_26.1+.zip"]
-incompatibleResourcePacks:["file/MCAR_VanillaMedieval_Universal_7.7.36-beta.3+1.21.1.zip","file/TZP_1.20.1_2.7.zip","file/Better Horses v4.3 1.21.11.zip","file/MedievalItems.zip","file/Medieval Tactical Shield 1.1.zip"]
+resourcePacks:["vanilla"]
+incompatibleResourcePacks:[]
 lastServer:
 lang:en_us
 chatVisibility:0
