@@ -1,0 +1,16 @@
+{
+	"required": true,
+	"package": "com.jaymoskitchen.rest.mixin",
+	"plugin": "com.jaymoskitchen.freerun.FreerunMixins",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"BedShareMixin",
+		"FloorBedMixin",
+		"FloorRestMixin",
+		"FloorSleepStatusMixin",
+		"PlayerSleepAccessor"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
