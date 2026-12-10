@@ -1,0 +1,9 @@
+{
+  "asset_id": "jaymoskingdoms:art_squares",
+  "width": 2,
+  "height": 2,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.jaymoskingdoms.art_squares.title"
+  }
+}

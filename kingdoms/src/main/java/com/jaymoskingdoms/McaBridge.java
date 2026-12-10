@@ -835,6 +835,10 @@ final class McaBridge {
 		ResourceKey<VillagerProfession> rancher = BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.RANCHER).orElseThrow();
 		ProfessionsMCA.IS_IMPORTANT.add(rancher);
 		ProfessionsMCA.CAN_NOT_TRADE.add(rancher);
+		// a rich town's painter, who sells off the studio wall, not by trade (Painters)
+		ResourceKey<VillagerProfession> painter = BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.PAINTER).orElseThrow();
+		ProfessionsMCA.IS_IMPORTANT.add(painter);
+		ProfessionsMCA.CAN_NOT_TRADE.add(painter);
 		// a villager that was unloaded when a player was reborn forgets them as it loads
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof VillagerEntityMCA v) {

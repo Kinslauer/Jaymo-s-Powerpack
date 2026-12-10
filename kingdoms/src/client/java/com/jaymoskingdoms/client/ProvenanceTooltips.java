@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.Artworks;
 import com.jaymoskingdoms.Heirlooms;
 import com.jaymoskingdoms.Provenance;
 import com.jaymoskingdoms.StolenGoods;
@@ -25,6 +26,15 @@ final class ProvenanceTooltips {
 			List<String> forebears = Heirlooms.FOREBEARS == null ? null : stack.get(Heirlooms.FOREBEARS);
 			if (forebears != null && !forebears.isEmpty()) {
 				lines.add(Component.translatable("tooltip.jaymoskingdoms.heirloom", String.join(", ", forebears)).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
+			}
+			Artworks.Work work = Artworks.WORK == null ? null : stack.get(Artworks.WORK);
+			if (work != null) {
+				// (a work of art: its grade and who painted it, and on Shift the day it was finished)
+				lines.add(Component.translatable("tooltip.jaymoskingdoms.work", Artworks.gradeName(work), Artworks.painterName(work))
+					.withStyle(work.gradeOf() == Artworks.Grade.MASTER ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+				if (Minecraft.getInstance().hasShiftDown()) {
+					lines.add(Component.translatable("tooltip.jaymoskingdoms.work.day", work.day()).withStyle(ChatFormatting.DARK_GRAY));
+				}
 			}
 			StolenGoods.Mark stolen = StolenGoods.STOLEN == null ? null : stack.get(StolenGoods.STOLEN);
 			if (stolen != null) {

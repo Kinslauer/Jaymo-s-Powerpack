@@ -63,6 +63,8 @@ public final class Professions {
 	public static VillagerProfession MILLER;
 	/** A town's baker, at its oven ({@link Bakers}): taken on by a town with a mill, never a player's pick. */
 	public static VillagerProfession BAKER;
+	/** A rich town's painter, at its studio ({@link Painters}): taken on by the town once it has a studio, never a player's pick. */
+	public static VillagerProfession PAINTER;
 
 	private Professions() {
 	}
@@ -111,6 +113,7 @@ public final class Professions {
 		RANCHER = register("rancher", SoundEvents.VILLAGER_WORK_SHEPHERD);
 		MILLER = Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, JaymosKingdoms.id("miller"), Millers.profession());
 		BAKER = Registry.register(BuiltInRegistries.VILLAGER_PROFESSION, JaymosKingdoms.id("baker"), Bakers.profession());
+		PAINTER = register("painter", SoundEvents.VILLAGER_WORK_CARTOGRAPHER);
 		// the trade cities' relic dealer, titansmith and market steward
 		TradeCities.professions();
 	}

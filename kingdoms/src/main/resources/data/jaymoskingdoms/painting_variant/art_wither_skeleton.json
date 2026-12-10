@@ -1,0 +1,9 @@
+{
+  "asset_id": "jaymoskingdoms:art_wither_skeleton",
+  "width": 1,
+  "height": 1,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.jaymoskingdoms.art_wither_skeleton.title"
+  }
+}
