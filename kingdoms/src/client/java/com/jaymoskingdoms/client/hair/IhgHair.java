@@ -188,6 +188,13 @@ public final class IhgHair {
 		AbstractClientPlayer swaying = e instanceof AbstractClientPlayer player && HairClientConfig.ENABLE_PHYSICS.get() && !previewing ? player : null;
 		boolean upright = upright(e);
 		HumanoidModel<?> carrier = carrier(model);
+		if (carrier != null && intoCloud(collector)) {
+			// (Andy 2026-12-10, "everything equipped should morph") a nanite host in a form: Jaymo's Powers turns what's queued
+			// here into the cloud's cubes, so the hair goes as a model built of cubes, in its own colour
+			HumanoidModel<?> cubes = cubeHair(model instanceof PlayerEntityExtendedModel<?>, hair, bangs);
+			submitCubes(collector, cubes, state, pose, light, 0xFF000000 | rgb & 0xFFFFFF);
+			return;
+		}
 		if (carrier != null) {
 			JOBS.put(state, new Job(hair, bangs, r, g, b, swaying, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), state.ageInTicks, upright));
 			submit(collector, carrier, state, pose, light);
@@ -290,6 +297,173 @@ public final class IhgHair {
 			return villagerCarrier;
 		}
 		return null;
+	}
+
+	/**
+	 * Whether {@code collector} is Jaymo's Powers' stand-in queue that turns models into a nanite cloud's cubes
+	 * ({@code CloudCapture}, in Fabric's object share), not the real one.
+	 */
+	@SuppressWarnings("unchecked")
+	private static boolean intoCloud(SubmitNodeCollector collector) {
+		Object test = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("jaymospowers:cloud_capture");
+		return test instanceof java.util.function.Predicate<?> p && ((java.util.function.Predicate<Object>) p).test(collector);
+	}
+
+	/** The hair as models of cubes, by look: each a hollow hair model with the cubes on its head. */
+	private static final Map<List<Object>, HumanoidModel<?>> CUBE_HAIR = new java.util.HashMap<>();
+	/** The hair's picture is 64 by 64. */
+	private static final int TEXTURE_SIZE = 64;
+
+	/**
+	 * {@code hair} and {@code bangs} at rest as cubes of one texel each (the size of a nanite), on the head of a hollow copy of
+	 * MCA's hair model ({@code player}: the player's kind), each cube cut from the texel of the hair's picture it stands on.
+	 */
+	private static HumanoidModel<?> cubeHair(boolean player, JsonHairModel hair, JsonHairModel bangs) {
+		List<Object> key = List.of(player, hair, bangs);
+		HumanoidModel<?> made = CUBE_HAIR.get(key);
+		if (made != null) {
+			return made;
+		}
+		if (CUBE_HAIR.size() > 64) {
+			CUBE_HAIR.clear();
+		}
+		Texels texels = new Texels();
+		PoseStack at = new PoseStack();
+		hair.render(at.last(), texels, 0, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F);
+		bangs.render(at.last(), texels, 0, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F);
+		texels.end();
+		var mesh = VillagerEntityModelMCA.hairData(new CubeDeformation(0.125F));
+		var cubes = net.minecraft.client.model.geom.builders.CubeListBuilder.create();
+		for (int[] t : texels.cells.values()) {
+			// a 1x1x1 box shows texel (u, v) on its front face at texOffs (u - 1, v - 1)
+			cubes.texOffs(t[3] - 1, t[4] - 1).addBox(t[0], t[1], t[2], 1.0F, 1.0F, 1.0F);
+		}
+		mesh.getRoot().getChild("head").addOrReplaceChild("ihg_cubes", cubes, net.minecraft.client.model.geom.PartPose.ZERO);
+		ModelPart root = LayerDefinition.create(mesh, TEXTURE_SIZE, TEXTURE_SIZE).bakeRoot();
+		HumanoidModel<?> model;
+		if (player) {
+			PlayerEntityExtendedModel<?> p = new PlayerEntityExtendedModel<>(root);
+			p.receiveDeferredAnimationPose();
+			model = p;
+		} else {
+			VillagerEntityModelMCA v = new VillagerEntityModelMCA(root);
+			v.receiveDeferredAnimationPose();
+			model = v;
+		}
+		// MCA's own hair parts draw nothing; only the cubes on the head do
+		for (ModelPart part : model.root().getAllParts()) {
+			part.skipDraw = true;
+		}
+		ModelPart on = model.head.getChild("ihg_cubes");
+		on.skipDraw = false;
+		CUBE_HAIR.put(key, model);
+		return model;
+	}
+
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static void submitCubes(SubmitNodeCollector collector, HumanoidModel<?> cubes, HumanoidRenderState state, PoseStack pose, int light, int color) {
+		collector.submitModel((Model) cubes, state, pose, RenderTypes.entityCutout(TEXTURE), light, OverlayTexture.NO_OVERLAY, color, null,
+			state.outlineColor);
+	}
+
+	/**
+	 * The hair's faces, as they are drawn, cut into one-texel cells of the head's space (in pixels): each cell keeps the
+	 * texel of the picture at its middle. Cells both sides of a thin lock share one cube.
+	 */
+	private static final class Texels implements VertexConsumer {
+		final Map<Long, int[]> cells = new java.util.LinkedHashMap<>();
+		private final float[][] quad = new float[4][5];
+		private int vertices = -1;
+
+		@Override
+		public VertexConsumer addVertex(float x, float y, float z) {
+			if (++this.vertices == 4) {
+				this.quad();
+				this.vertices = 0;
+			}
+			// the hair is drawn in blocks; the head's boxes are in pixels
+			this.quad[this.vertices][0] = x * 16.0F;
+			this.quad[this.vertices][1] = y * 16.0F;
+			this.quad[this.vertices][2] = z * 16.0F;
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setUv(float u, float v) {
+			if (this.vertices >= 0) {
+				this.quad[this.vertices][3] = u;
+				this.quad[this.vertices][4] = v;
+			}
+			return this;
+		}
+
+		void end() {
+			if (this.vertices == 3) {
+				this.quad();
+			}
+			this.vertices = -1;
+		}
+
+		private void quad() {
+			float[] a = this.quad[0], b = this.quad[1], d = this.quad[3];
+			float ab = (float) Math.sqrt(sq(b[0] - a[0]) + sq(b[1] - a[1]) + sq(b[2] - a[2]));
+			float ad = (float) Math.sqrt(sq(d[0] - a[0]) + sq(d[1] - a[1]) + sq(d[2] - a[2]));
+			int na = Math.max(1, Math.min(64, (int) Math.ceil(ab))), nd = Math.max(1, Math.min(64, (int) Math.ceil(ad)));
+			for (int i = 0; i < na; i++) {
+				for (int j = 0; j < nd; j++) {
+					float s = (i + 0.5F) / na, t = (j + 0.5F) / nd;
+					float[] p = new float[5];
+					for (int k = 0; k < 5; k++) {
+						// bilinear over the four corners (a parallelogram for the boxes the hair is made of)
+						p[k] = (1 - s) * (1 - t) * a[k] + s * (1 - t) * b[k] + s * t * this.quad[2][k] + (1 - s) * t * d[k];
+					}
+					int cx = (int) Math.floor(p[0]), cy = (int) Math.floor(p[1]), cz = (int) Math.floor(p[2]);
+					long cell = ((long) (cx & 0xFFFFF) << 40) | ((long) (cy & 0xFFFFF) << 20) | (cz & 0xFFFFF);
+					int u = Math.clamp((int) Math.floor(p[3] * TEXTURE_SIZE), 1, TEXTURE_SIZE - 2);
+					int v = Math.clamp((int) Math.floor(p[4] * TEXTURE_SIZE), 1, TEXTURE_SIZE - 2);
+					this.cells.putIfAbsent(cell, new int[] {cx, cy, cz, u, v});
+				}
+			}
+		}
+
+		private static float sq(float f) {
+			return f * f;
+		}
+
+		@Override
+		public VertexConsumer setColor(int r, int g, int b, int a) {
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setColor(int argb) {
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setUv1(int u, int v) {
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setUv2(int u, int v) {
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setUv3(float u, float v) {
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setNormal(float x, float y, float z) {
+			return this;
+		}
+
+		@Override
+		public VertexConsumer setLineWidth(float width) {
+			return this;
+		}
 	}
 
 	/** {@code model} with none of its parts drawn (their poses still taken). */

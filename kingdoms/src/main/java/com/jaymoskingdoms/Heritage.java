@@ -418,6 +418,13 @@ public final class Heritage {
 			.syncWith(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.targetOnly()));
 
 	/**
+	 * Earned heritages woken since this player last died, shown as one toast when they next respawn after a death
+	 * ({@link Awoke}), never as a chat line (Andy, 2026-12-10). Saved, kept through death.
+	 */
+	static final AttachmentType<List<String>> UNSHOWN = AttachmentRegistry.create(JaymosKingdoms.id("heritage_unshown"),
+		builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath());
+
+	/**
 	 * (0.7.106) The Blood Rite. (0.7.184) Gone, replaced by {@link Lineage}: still registered so the ones players carry
 	 * load, and read, it crumbles and tells them where their blood went.
 	 */
@@ -456,6 +463,19 @@ public final class Heritage {
 		}
 	}
 
+	/** Server → player, on respawning after a death: the earned heritages woken since (their keys), for the toast. */
+	public record Awoke(List<String> keys) implements CustomPacketPayload {
+		public static final Type<Awoke> TYPE = new Type<>(JaymosKingdoms.id("heritage_awoke"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Awoke> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).encode(buf, p.keys),
+			buf -> new Awoke(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).decode(buf)));
+
+		@Override
+		public Type<Awoke> type() {
+			return TYPE;
+		}
+	}
+
 	private Heritage() {
 	}
 
@@ -464,6 +484,13 @@ public final class Heritage {
 		RITE_ITEM = Registry.register(BuiltInRegistries.ITEM, key, new Rite(new Item.Properties().setId(key).stacksTo(16).rarity(Rarity.RARE)));
 		PayloadTypeRegistry.clientboundPlay().register(Open.TYPE, Open.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Choose.TYPE, Choose.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Awoke.TYPE, Awoke.CODEC);
+		// back from a death: the heritages woken since come up as one toast
+		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((old, player, alive) -> {
+			if (!alive) {
+				showWoken(player);
+			}
+		});
 		ServerPlayNetworking.registerGlobalReceiver(Choose.TYPE, (payload, context) -> choose(context.player(), payload.kind(), payload.variant()));
 		ServerTickEvents.END_SERVER_TICK.register(Heritage::tick);
 		// (0.7.645) a heritage's own blood, for Powers' bleeding
@@ -1186,7 +1213,10 @@ public final class Heritage {
 		player.setAttached(UNLOCKED, List.copyOf(keys));
 	}
 
-	/** Wakes earned heritage {@code kind} in {@code player}, once: the word of it ((0.7.184) their children can carry it). */
+	/**
+	 * Wakes earned heritage {@code kind} in {@code player}, once ((0.7.184) their children can carry it). They hear of it as
+	 * a toast the next time they respawn after a death ({@link #showWoken}).
+	 */
 	static void unlock(ServerPlayer player, Kind kind) {
 		if (!kind.earned || kind.brood || unlocked(player, kind)) {
 			return;
@@ -1194,9 +1224,20 @@ public final class Heritage {
 		List<String> keys = new ArrayList<>(player.getAttachedOrElse(UNLOCKED, List.of()));
 		keys.add(kind.key());
 		player.setAttached(UNLOCKED, List.copyOf(keys));
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.0F, 0.6F);
-		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.heritage.unlocked",
-			Component.translatable("heritage.jaymoskingdoms." + kind.key())).withStyle(ChatFormatting.DARK_RED));
+		// (Andy, 2026-12-10) no chat line: it waits for their next respawn after a death, and comes up there as a toast
+		List<String> unshown = new ArrayList<>(player.getAttachedOrElse(UNSHOWN, List.of()));
+		unshown.add(kind.key());
+		player.setAttached(UNSHOWN, List.copyOf(unshown));
+	}
+
+	/** {@code player} is back from a death: the earned heritages woken since come up as one toast (the chime plays with it). */
+	private static void showWoken(ServerPlayer player) {
+		List<String> unshown = player.getAttached(UNSHOWN);
+		if (unshown == null || unshown.isEmpty() || !ServerPlayNetworking.canSend(player, Awoke.TYPE)) {
+			return;
+		}
+		ServerPlayNetworking.send(player, new Awoke(unshown));
+		player.removeAttached(UNSHOWN);
 	}
 
 	/**

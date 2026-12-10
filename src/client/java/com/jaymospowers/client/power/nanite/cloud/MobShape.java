@@ -134,7 +134,7 @@ public final class MobShape {
 	}
 
 	/** Where the texture of a model is (the picture its boxes are cut from), from what it'd be drawn with. */
-	private static @Nullable Identifier textureOf(final RenderType type) {
+	static @Nullable Identifier textureOf(final RenderType type) {
 		try {
 			final Map<String, ?> textures = ((RenderSetupAccessor) (Object) ((RenderTypeAccessor) type).nanotech$state()).nanotech$textures();
 			final Object binding = textures.get("Sampler0");
