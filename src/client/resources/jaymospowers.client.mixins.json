@@ -38,6 +38,8 @@
 		"HitStopModelFeatureRendererMixin",
 		"DarkPanelsTextureMixin",
 		"DarkPanelsTextMixin",
+		"TextRoomMixin",
+		"TextRoomScreenMixin",
 		"FaintInputMixin",
 		"GrappledInputMixin",
 		"ClashLauncherInputMixin",

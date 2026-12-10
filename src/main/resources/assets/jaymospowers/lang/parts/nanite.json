@@ -454,6 +454,8 @@
 	"jaymosnanites.screen.look.body.about": "Your body and other players' drawn as cubes. Off: the normal look (powers still work).",
 	"jaymosnanites.screen.look.climbview": "Climbing view",
 	"jaymosnanites.screen.look.climbview.about": "While climbing in first person, the view eases back off the wall so you can see yourself.",
+	"jaymosnanites.screen.look.swarmview": "Swarm view",
+	"jaymosnanites.screen.look.swarmview.about": "As a scout swarm in first person, the view drops back behind your cloud of cubes so you can see yourself fly.",
 	"jaymosnanites.screen.look.detail": "Close-up detail",
 	"jaymosnanites.screen.look.detail.about": "The machined look of each cube up close.",
 	"jaymosnanites.screen.look.glow": "Glow",
