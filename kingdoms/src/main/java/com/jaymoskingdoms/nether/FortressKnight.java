@@ -182,7 +182,7 @@ public final class FortressKnight {
 			if (player.isSpectator()) {
 				continue;
 			}
-			StructureStart start = nether.structureManager().getStructureWithPieceAt(player.blockPosition(), holder -> holder.is(BuiltinStructures.FORTRESS));
+			StructureStart start = com.jaymoskingdoms.Loaded.structureWithPieceAt(nether, player.blockPosition(), holder -> holder.is(BuiltinStructures.FORTRESS));
 			if (!start.isValid()) {
 				continue;
 			}

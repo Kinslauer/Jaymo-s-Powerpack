@@ -572,7 +572,7 @@ public final class WebSymbioteMemory {
 				bit = DEEP_DARK;
 				event = "place_deep_dark";
 			} else if ((book.places() & CITY) == 0 && at.getY() < 16
-				&& level.structureManager().getStructureWithPieceAt(at, holder -> holder.is(BuiltinStructures.ANCIENT_CITY)).isValid()) {
+				&& com.jaymospowers.core.Loaded.structureWithPieceAt(level, at, holder -> holder.is(BuiltinStructures.ANCIENT_CITY)).isValid()) {
 				bit = CITY;
 				event = "place_city";
 			}
