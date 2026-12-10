@@ -40,6 +40,8 @@ import net.minecraft.world.phys.Vec3;
  * what plays on the client alone (a film, a look drawn from synced state).
  */
 public final class MagicFxClient {
+	/** Whether a magic effect that couldn't be drawn has been logged yet (once is enough). */
+	private static boolean warned;
 	/** A beam: its core's share of the width, its glow's alpha, how fast the texture runs, and its sides. */
 	static final float BEAM_CORE = 0.45F, BEAM_SCROLL = 0.6F;
 	static final int BEAM_GLOW_ALPHA = 0x70, BEAM_SIDES = 8;
@@ -124,7 +126,18 @@ public final class MagicFxClient {
 			new Spark(level, x, y, z, xd, yd, zd, options.color(), options.size(), sprites));
 		ParticleProviderRegistry.getInstance().register(MagicFx.RUNE, sprites -> (options, level, x, y, z, xd, yd, zd, random) ->
 			new Rune(level, x, y, z, xd, yd, zd, options.color(), options.size(), sprites));
-		ClientPlayNetworking.registerGlobalReceiver(MagicFx.Shape.TYPE, (shape, context) -> add(shape));
+		ClientPlayNetworking.registerGlobalReceiver(MagicFx.Shape.TYPE, (shape, context) -> {
+			// (Vanilla+ crash, 2026-12-10: a mote with no sprites threw here and the throw dropped the connection) an effect
+			// that can't be drawn is skipped, never a reason to be thrown off the server
+			try {
+				add(shape);
+			} catch (RuntimeException e) {
+				if (!warned) {
+					warned = true;
+					com.jaymoskitchen.pw.JaymosPowers.LOGGER.warn("Skipped a magic effect that couldn't be drawn ({})", shape, e);
+				}
+			}
+		});
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			if (minecraft.level == null) {
 				SHAPES.clear();
