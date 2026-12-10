@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 20:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 21:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3053 freerunning for players without Jaymo's Powers (Vanilla+) (Kitchen, 2026-12-10)
 - [ ] #3050 Downed hails: lock-on key and the hail wheel's clicks live while down (Powers, Kingdoms, 2026-12-10)
 - [ ] #3048 talk and hail wheels as trees, in the ] wheel's look (Kingdoms, 2026-12-10)
 - [ ] #3047 fish drawn as far as their bubbles show (Powers, 2026-12-10)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2979 Guides walk you there and say why when they won't; NPCs remember an open topic in talk (Kingdoms, 2026-12-09)
 - [ ] #2978 Stranger talk says something new, no white outline on hair (Kingdoms, 2026-12-09)
 - [ ] #2977 The Maw's holdouts: walled bases, their air, the dead, the androids and a prototype walker (Z Fighter quests wave 6, part 1) (Powers, 2026-12-09)
-- [ ] #2976 Avatar Addon 2b: Flame Avatar beam, magma, dragon, fire jump and boosters; fire and lightning effects (Powers, Kingdoms, 2026-12-09)
-- …and 1295 older ones.
+- …and 1296 older ones.
 
 ## Health
 
