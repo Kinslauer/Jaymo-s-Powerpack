@@ -1,364 +1,470 @@
 {
-  "block.skillet.add_food": {
-    "sounds": [
-      "jaymoskitchen:block/skillet/add_food1",
-      "jaymoskitchen:block/skillet/add_food2"
-    ],
-    "subtitle": "subtitles.jaymoskitchen.block.skillet.add_food"
-  },
-  "block.skillet.sizzle": {
-    "sounds": [
-      "jaymoskitchen:block/skillet/sizzle1",
-      "jaymoskitchen:block/skillet/sizzle2",
-      "jaymoskitchen:block/skillet/sizzle3"
-    ],
-    "subtitle": "subtitles.jaymoskitchen.block.skillet.sizzle"
-  },
-  "item.skillet.attack.strong": {
-    "sounds": [
-      "jaymoskitchen:block/skillet/attack_strong"
-    ]
-  },
-  "item.skillet.attack.weak": {
-    "sounds": [
-      "jaymoskitchen:block/skillet/attack_weak"
-    ]
-  },
-  "entity.rat.ambient": {
-    "sounds": [
-      "jaymoskitchen:entity/rat/idle0",
-      "jaymoskitchen:entity/rat/idle1",
-      "jaymoskitchen:entity/rat/idle2"
-    ],
-    "subtitle": "subtitles.jaymoskitchen.entity.rat.ambient"
-  },
-  "entity.rat.hurt": {
-    "sounds": [
-      "jaymoskitchen:entity/rat/hurt0",
-      "jaymoskitchen:entity/rat/hurt1",
-      "jaymoskitchen:entity/rat/hurt2"
-    ],
-    "subtitle": "subtitles.jaymoskitchen.entity.rat.hurt"
-  },
-  "entity.rat.death": {
-    "sounds": [
-      "jaymoskitchen:entity/rat/die0",
-      "jaymoskitchen:entity/rat/die1"
-    ],
-    "subtitle": "subtitles.jaymoskitchen.entity.rat.death"
-  },
-  "block.cultivation_log.inoculate": {
-    "sounds": [
-      "jaymoskitchen:block/cultivation_log/inoculate1",
-      "jaymoskitchen:block/cultivation_log/inoculate2"
-    ],
-    "subtitle": "subtitles.jaymoskitchen.block.cultivation_log.inoculate"
-  },
-  "block.cultivation_log.harvest": {
-    "sounds": [
-      "jaymoskitchen:block/cultivation_log/harvest1",
-      "jaymoskitchen:block/cultivation_log/harvest2"
-    ],
-    "subtitle": "subtitles.jaymoskitchen.block.cultivation_log.harvest"
-  },
-  "climate.dry_cough": {
-    "sounds": [
-      "jaymoskitchen:climate/dry_cough_0",
-      "jaymoskitchen:climate/dry_cough_1",
-      "jaymoskitchen:climate/dry_cough_2"
-    ],
-    "subtitle": "subtitles.jaymoskitchen.climate.dry_cough"
-  },
-  "climate.chatter": {
-    "sounds": [
-      "jaymoskitchen:climate/chatter_0",
-      "jaymoskitchen:climate/chatter_1",
-      "jaymoskitchen:climate/chatter_2"
-    ],
-    "subtitle": "subtitles.jaymoskitchen.climate.chatter"
-  },
-  "armed.clash": {
-    "subtitle": "subtitles.jaymospowers.armed.clash",
-    "sounds": [
-      {
-        "name": "jaymoskitchen:blade/clash_1",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/clash_2",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/clash_3",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/clash_4",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/clash_5",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/clash_6",
-        "preload": true
-      }
-    ]
-  },
-  "armed.crit": {
-    "subtitle": "subtitles.jaymospowers.armed.crit",
-    "sounds": [
-      {
-        "name": "jaymoskitchen:blade/crit_1",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/crit_2",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/crit_3",
-        "preload": true
-      }
-    ]
-  },
-  "armed.draw": {
-    "subtitle": "subtitles.jaymospowers.armed.draw",
-    "sounds": [
-      {
-        "name": "jaymoskitchen:blade/draw_1",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/draw_2",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/draw_3",
-        "preload": true
-      }
-    ]
-  },
-  "armed.hit.mail": {
-    "subtitle": "subtitles.jaymospowers.armed.hit.mail",
-    "sounds": [
-      {
-        "name": "jaymoskitchen:blade/armour_rasp_1",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/armour_rasp_2",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/armour_rasp_3",
-        "preload": true
-      }
-    ]
-  },
-  "armed.hit.padding": {
-    "subtitle": "subtitles.jaymospowers.armed.hit.padding",
-    "sounds": [
-      {
-        "name": "jaymoskitchen:blade/armour_thud_1",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/armour_thud_2",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/armour_thud_3",
-        "preload": true
-      }
-    ]
-  },
-  "armed.hit.plate": {
-    "subtitle": "subtitles.jaymospowers.armed.hit.plate",
-    "sounds": [
-      {
-        "name": "jaymoskitchen:blade/armour_ring_1",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/armour_ring_2",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/armour_ring_3",
-        "preload": true
-      }
-    ]
-  },
-  "armed.hit.stone": {
-    "subtitle": "subtitles.jaymospowers.armed.hit.stone",
-    "sounds": [
-      {
-        "name": "jaymoskitchen:blade/stone_chip_1",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/stone_chip_2",
-        "preload": true
-      }
-    ]
-  },
-  "armed.swing.heavy": {
-    "subtitle": "subtitles.jaymospowers.armed.swing",
-    "sounds": [
-      {
-        "name": "jaymoskitchen:blade/swing_heavy_1",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/swing_heavy_2",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/swing_heavy_3",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/swing_heavy_4",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/swing_heavy_5",
-        "preload": true
-      }
-    ]
-  },
-  "armed.swing.light": {
-    "subtitle": "subtitles.jaymospowers.armed.swing",
-    "sounds": [
-      {
-        "name": "jaymoskitchen:blade/swing_light_1",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/swing_light_2",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/swing_light_3",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/swing_light_4",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/swing_light_5",
-        "preload": true
-      }
-    ]
-  },
-  "armed.swing.medium": {
-    "subtitle": "subtitles.jaymospowers.armed.swing",
-    "sounds": [
-      {
-        "name": "jaymoskitchen:blade/swing_medium_1",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/swing_medium_2",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/swing_medium_3",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/swing_medium_4",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:blade/swing_medium_5",
-        "preload": true
-      }
-    ]
-  },
-  "emote.clap": {
-    "subtitle": "subtitles.jaymospowers.emote.clap",
-    "sounds": [
-      {
-        "name": "jaymoskitchen:emote/clap_1",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:emote/clap_2",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:emote/clap_3",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:emote/clap_4",
-        "preload": true
-      }
-    ]
-  },
-  "grapple.grunt": {
-    "subtitle": "subtitles.jaymospowers.grapple.grunt",
-    "sounds": [
-      {
-        "name": "minecraft:entity.pillager.ambient",
-        "type": "event",
-        "volume": 0.6,
-        "pitch": 1.1
-      }
-    ]
-  },
-  "guard.parry": {
-    "sounds": [
-      {
-        "name": "jaymoskitchen:guard/parry_1"
-      },
-      {
-        "name": "jaymoskitchen:guard/parry_2"
-      }
-    ]
-  },
-  "impact.crisp": {
-    "sounds": [
-      {
-        "name": "jaymoskitchen:impact/crisp_1",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:impact/crisp_2",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:impact/crisp_3",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:impact/crisp_4",
-        "preload": true
-      }
-    ]
-  },
-  "impact.low": {
-    "sounds": [
-      {
-        "name": "jaymoskitchen:impact/low_1",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:impact/low_2",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:impact/low_3",
-        "preload": true
-      },
-      {
-        "name": "jaymoskitchen:impact/low_4",
-        "preload": true
-      }
-    ]
-  }
+	"block.skillet.add_food": {
+		"sounds": [
+			"jaymoskitchen:block/skillet/add_food1",
+			"jaymoskitchen:block/skillet/add_food2"
+		],
+		"subtitle": "subtitles.jaymoskitchen.block.skillet.add_food"
+	},
+	"block.skillet.sizzle": {
+		"sounds": [
+			"jaymoskitchen:block/skillet/sizzle1",
+			"jaymoskitchen:block/skillet/sizzle2",
+			"jaymoskitchen:block/skillet/sizzle3"
+		],
+		"subtitle": "subtitles.jaymoskitchen.block.skillet.sizzle"
+	},
+	"item.skillet.attack.strong": {
+		"sounds": [
+			"jaymoskitchen:block/skillet/attack_strong"
+		]
+	},
+	"item.skillet.attack.weak": {
+		"sounds": [
+			"jaymoskitchen:block/skillet/attack_weak"
+		]
+	},
+	"entity.rat.ambient": {
+		"sounds": [
+			"jaymoskitchen:entity/rat/idle0",
+			"jaymoskitchen:entity/rat/idle1",
+			"jaymoskitchen:entity/rat/idle2"
+		],
+		"subtitle": "subtitles.jaymoskitchen.entity.rat.ambient"
+	},
+	"entity.rat.hurt": {
+		"sounds": [
+			"jaymoskitchen:entity/rat/hurt0",
+			"jaymoskitchen:entity/rat/hurt1",
+			"jaymoskitchen:entity/rat/hurt2"
+		],
+		"subtitle": "subtitles.jaymoskitchen.entity.rat.hurt"
+	},
+	"entity.rat.death": {
+		"sounds": [
+			"jaymoskitchen:entity/rat/die0",
+			"jaymoskitchen:entity/rat/die1"
+		],
+		"subtitle": "subtitles.jaymoskitchen.entity.rat.death"
+	},
+	"block.cultivation_log.inoculate": {
+		"sounds": [
+			"jaymoskitchen:block/cultivation_log/inoculate1",
+			"jaymoskitchen:block/cultivation_log/inoculate2"
+		],
+		"subtitle": "subtitles.jaymoskitchen.block.cultivation_log.inoculate"
+	},
+	"block.cultivation_log.harvest": {
+		"sounds": [
+			"jaymoskitchen:block/cultivation_log/harvest1",
+			"jaymoskitchen:block/cultivation_log/harvest2"
+		],
+		"subtitle": "subtitles.jaymoskitchen.block.cultivation_log.harvest"
+	},
+	"climate.dry_cough": {
+		"sounds": [
+			"jaymoskitchen:climate/dry_cough_0",
+			"jaymoskitchen:climate/dry_cough_1",
+			"jaymoskitchen:climate/dry_cough_2"
+		],
+		"subtitle": "subtitles.jaymoskitchen.climate.dry_cough"
+	},
+	"climate.chatter": {
+		"sounds": [
+			"jaymoskitchen:climate/chatter_0",
+			"jaymoskitchen:climate/chatter_1",
+			"jaymoskitchen:climate/chatter_2"
+		],
+		"subtitle": "subtitles.jaymoskitchen.climate.chatter"
+	},
+	"armed.clash": {
+		"subtitle": "subtitles.jaymospowers.armed.clash",
+		"sounds": [
+			{
+				"name": "jaymoskitchen:blade/clash_1",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/clash_2",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/clash_3",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/clash_4",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/clash_5",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/clash_6",
+				"preload": true
+			}
+		]
+	},
+	"armed.crit": {
+		"subtitle": "subtitles.jaymospowers.armed.crit",
+		"sounds": [
+			{
+				"name": "jaymoskitchen:blade/crit_1",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/crit_2",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/crit_3",
+				"preload": true
+			}
+		]
+	},
+	"armed.draw": {
+		"subtitle": "subtitles.jaymospowers.armed.draw",
+		"sounds": [
+			{
+				"name": "jaymoskitchen:blade/draw_1",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/draw_2",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/draw_3",
+				"preload": true
+			}
+		]
+	},
+	"armed.hit.mail": {
+		"subtitle": "subtitles.jaymospowers.armed.hit.mail",
+		"sounds": [
+			{
+				"name": "jaymoskitchen:blade/armour_rasp_1",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/armour_rasp_2",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/armour_rasp_3",
+				"preload": true
+			}
+		]
+	},
+	"armed.hit.padding": {
+		"subtitle": "subtitles.jaymospowers.armed.hit.padding",
+		"sounds": [
+			{
+				"name": "jaymoskitchen:blade/armour_thud_1",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/armour_thud_2",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/armour_thud_3",
+				"preload": true
+			}
+		]
+	},
+	"armed.hit.plate": {
+		"subtitle": "subtitles.jaymospowers.armed.hit.plate",
+		"sounds": [
+			{
+				"name": "jaymoskitchen:blade/armour_ring_1",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/armour_ring_2",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/armour_ring_3",
+				"preload": true
+			}
+		]
+	},
+	"armed.hit.stone": {
+		"subtitle": "subtitles.jaymospowers.armed.hit.stone",
+		"sounds": [
+			{
+				"name": "jaymoskitchen:blade/stone_chip_1",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/stone_chip_2",
+				"preload": true
+			}
+		]
+	},
+	"armed.swing.heavy": {
+		"subtitle": "subtitles.jaymospowers.armed.swing",
+		"sounds": [
+			{
+				"name": "jaymoskitchen:blade/swing_heavy_1",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/swing_heavy_2",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/swing_heavy_3",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/swing_heavy_4",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/swing_heavy_5",
+				"preload": true
+			}
+		]
+	},
+	"armed.swing.light": {
+		"subtitle": "subtitles.jaymospowers.armed.swing",
+		"sounds": [
+			{
+				"name": "jaymoskitchen:blade/swing_light_1",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/swing_light_2",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/swing_light_3",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/swing_light_4",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/swing_light_5",
+				"preload": true
+			}
+		]
+	},
+	"armed.swing.medium": {
+		"subtitle": "subtitles.jaymospowers.armed.swing",
+		"sounds": [
+			{
+				"name": "jaymoskitchen:blade/swing_medium_1",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/swing_medium_2",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/swing_medium_3",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/swing_medium_4",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:blade/swing_medium_5",
+				"preload": true
+			}
+		]
+	},
+	"emote.clap": {
+		"subtitle": "subtitles.jaymoskitchen.emote.clap",
+		"sounds": [
+			{
+				"name": "jaymoskitchen:emote/clap_1",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:emote/clap_2",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:emote/clap_3",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:emote/clap_4",
+				"preload": true
+			}
+		]
+	},
+	"grapple.grunt": {
+		"subtitle": "subtitles.jaymospowers.grapple.grunt",
+		"sounds": [
+			{
+				"name": "minecraft:entity.pillager.ambient",
+				"type": "event",
+				"volume": 0.6,
+				"pitch": 1.1
+			}
+		]
+	},
+	"guard.parry": {
+		"sounds": [
+			{
+				"name": "jaymoskitchen:guard/parry_1"
+			},
+			{
+				"name": "jaymoskitchen:guard/parry_2"
+			}
+		]
+	},
+	"impact.crisp": {
+		"sounds": [
+			{
+				"name": "jaymoskitchen:impact/crisp_1",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:impact/crisp_2",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:impact/crisp_3",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:impact/crisp_4",
+				"preload": true
+			}
+		]
+	},
+	"impact.low": {
+		"sounds": [
+			{
+				"name": "jaymoskitchen:impact/low_1",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:impact/low_2",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:impact/low_3",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:impact/low_4",
+				"preload": true
+			}
+		]
+	},
+	"emote.whistle": {
+		"subtitle": "subtitles.jaymoskitchen.emote.whistle",
+		"sounds": [
+			{
+				"name": "jaymoskitchen:emote/whistle_1"
+			},
+			{
+				"name": "jaymoskitchen:emote/whistle_2"
+			},
+			{
+				"name": "jaymoskitchen:emote/whistle_3"
+			},
+			{
+				"name": "jaymoskitchen:emote/whistle_4"
+			}
+		]
+	},
+	"emote.snap": {
+		"subtitle": "subtitles.jaymoskitchen.emote.snap",
+		"sounds": [
+			{
+				"name": "jaymoskitchen:emote/snap_1",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:emote/snap_2",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:emote/snap_3",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:emote/snap_4",
+				"preload": true
+			}
+		]
+	},
+	"emote.shush": {
+		"subtitle": "subtitles.jaymoskitchen.emote.shush",
+		"sounds": [
+			{
+				"name": "jaymoskitchen:emote/shush_1"
+			}
+		]
+	},
+	"emote.cheer": {
+		"subtitle": "subtitles.jaymoskitchen.emote.cheer",
+		"sounds": [
+			{
+				"name": "jaymoskitchen:emote/cheer_1"
+			},
+			{
+				"name": "jaymoskitchen:emote/cheer_2"
+			}
+		]
+	},
+	"emote.laugh": {
+		"subtitle": "subtitles.jaymoskitchen.emote.laugh",
+		"sounds": [
+			{
+				"name": "jaymoskitchen:emote/laugh_1"
+			},
+			{
+				"name": "jaymoskitchen:emote/laugh_2"
+			},
+			{
+				"name": "jaymoskitchen:emote/laugh_3"
+			},
+			{
+				"name": "jaymoskitchen:emote/laugh_4"
+			}
+		]
+	},
+	"emote.bird_call": {
+		"subtitle": "subtitles.jaymoskitchen.emote.bird_call",
+		"sounds": [
+			{
+				"name": "jaymoskitchen:emote/birdcall_1"
+			},
+			{
+				"name": "jaymoskitchen:emote/birdcall_2"
+			}
+		]
+	},
+	"emote.stomp": {
+		"subtitle": "subtitles.jaymoskitchen.emote.stomp",
+		"sounds": [
+			{
+				"name": "jaymoskitchen:emote/stomp_1",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:emote/stomp_2",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:emote/stomp_3",
+				"preload": true
+			},
+			{
+				"name": "jaymoskitchen:emote/stomp_4",
+				"preload": true
+			}
+		]
+	}
 }

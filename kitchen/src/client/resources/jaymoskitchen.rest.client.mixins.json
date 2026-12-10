@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"package": "com.jaymoskitchen.client.rest.mixin",
+	"plugin": "com.jaymoskitchen.freerun.FreerunMixins",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"CloseShotCameraMixin",
+		"CuddleModelMixin",
+		"CuddleRendererMixin",
+		"InBedScreenMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
