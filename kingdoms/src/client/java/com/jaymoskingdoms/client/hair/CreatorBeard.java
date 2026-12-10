@@ -48,7 +48,7 @@ public final class CreatorBeard {
 
 	/**
 	 * The Beard button at {@code x, y} ({@code w} by {@code h}): each press picks the next beard. Also on Immersive Hair
-	 * Growth's editor when it is the creator's Hair page ({@code CreatorHairScreen}).
+	 * Growth's 3D hair editor in the creator ({@code HairEditorScreen}).
 	 */
 	public static Button button(int x, int y, int w, int h) {
 		if (picked < 0 && HairClient.info == null && ClientPlayNetworking.canSend(HairGrowth.Ask.TYPE)) {

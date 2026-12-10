@@ -24040,3 +24040,13 @@ chunks round its middle, down from 12).
 - No hearts change either way. New loading hint 417.
 - `CutTalks` (new: causes, come-back walk, lines `cut_talk.jaymoskingdoms.*` in lang part cut-talks.json), `Conversations` (each break names its cause, `Pull`), `Approaches.cutOff`/`resume`/`cutBy` (a question cut, put again), `McaBridge.cutOpening`; client `AskHails` holds a cut question (`CutTalks.Note`) instead of answering it as left, `TalkScreen.cutOff`, `DialogueCinematic.broken`.
 - Built; not played.
+
+## 0.18.98 (2026-12-10): Default hair choices back; the 3D hair editor looks like MCA's hair page (#3066)
+
+- **MCA's hair page is back in the creator** (Andy: "players should also still be able to choose the default hair options, players are reporting they miss them"): the Hair tab opens MCA's own hair page again, with a **3D hair** button where its dye switch was. Picking one of MCA's styles or hair layers for yourself makes MCA's flat hair yours: it shows with no 3D hair over it, and it grows, is cut, tied and dyed at the tailor's as before the 3D hair came in (`IhgMcaHairPageMixin`, `HairGrowth.CLASSIC`, `HairGrowth.threeD`, `HairLooks.Kind`). Your comb opens MCA's comb page on flat hair and quick-styles 3D hair.
+- **Done in the 3D hair editor puts you back on 3D hair**, from the length your hair has. Back, or Escape, changes nothing.
+- **Still hidden** on MCA's hair pages of your own look: the hair library (and its painter), the dyed-hair switch and its colour sliders. MCA's colour picker of natural shades stays.
+- **The tailor's chair opens the kind of hair you wear**, with a button over to the other kind (**Classic hair** on the 3D editor, **3D hair** on MCA's chair page). Switching keeps the sitting going; the tailor sets to work when you leave the chair.
+- **The 3D hair editor is laid out like MCA's hair page** (Andy's pick: "Match MCA's hair page"): MCA's frame, your figure on the left (drag it to turn it round and see the back), and MCA's `<` choice `>` rows on the right for type, length, ties, how and where they're tied, bangs or a comb's style, then the natural hair colours. The rows scroll inside the frame (wheel, with a bar beside them) when they don't fit, so the colours never hang off the menu (`HairEditorScreen`, replacing the mod's own editor screens). A man's Beard button sits under his figure in the creator.
+- Villagers all keep 3D hair, and the painted cap under 3D hair stays.
+- Built; not played.

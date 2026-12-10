@@ -48,6 +48,9 @@ dependencies {
 	compileOnly "maven.modrinth:player-animation-library:fN0Xg4Uq"
 	// Better Combat (All Rights Reserved; compiled against only, never shipped): its weapon attributes name a held weapon's kind, read only when it's loaded
 	compileOnly "maven.modrinth:better-combat:8Vyq1h9a"
+	// Trash Slot (All Rights Reserved, BlayTheNinth; compiled against only, the pack ships it unchanged): its inventory slot is
+	// put beside the helmet through its layout event (client/compat/TrashSlotSpot), only when it's loaded
+	compileOnly "maven.modrinth:trashslot:26.3.0.2+fabric-26.3"
 }
 
 def langParts = file("src/main/resources/assets/jaymoskitchen/lang/parts")

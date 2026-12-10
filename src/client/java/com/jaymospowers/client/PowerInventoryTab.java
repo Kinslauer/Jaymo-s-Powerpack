@@ -23,6 +23,12 @@ public final class PowerInventoryTab extends AbstractButton {
 	static final int W = 26, H = 24;
 	/** Out from the inventory's left edge, and down from its top. */
 	static final int OUT = 25, DOWN = 8;
+	/**
+	 * Down from the top with Trash Slot installed: its slot starts on this edge beside the helmet (Kitchen's
+	 * {@code TrashSlotSpot}, Andy 2026-12-10), its frame reaching 31 down, so the tab sits just under it.
+	 */
+	static final int DOWN_UNDER_TRASH = 33;
+	private static final boolean TRASH_SLOT = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("trashslot");
 	/** The survival inventory's width: when it isn't centred, the recipe book has pushed it over. */
 	private static final int INVENTORY_W = 176;
 
@@ -49,7 +55,7 @@ public final class PowerInventoryTab extends AbstractButton {
 		ContainerScreenAccessor at = (ContainerScreenAccessor)this.screen;
 		this.visible = at.jaymospowers$leftPos() == (this.screen.width - INVENTORY_W) / 2;
 		// (under Icy's horse tab while you sit a tame horse, IcyRiderTab)
-		setPosition(at.jaymospowers$leftPos() - OUT, at.jaymospowers$topPos() + DOWN + IcyRiderTab.shift(this.screen));
+		setPosition(at.jaymospowers$leftPos() - OUT, at.jaymospowers$topPos() + (TRASH_SLOT ? DOWN_UNDER_TRASH : DOWN) + IcyRiderTab.shift(this.screen));
 	}
 
 	@Override

@@ -1,4 +1,4 @@
-package com.jaymoskitchen.mixin;
+package com.jaymoskitchen.climate.mixin;
 
 import com.jaymoskitchen.climate.FiniteWater;
 import net.minecraft.core.BlockPos;

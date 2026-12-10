@@ -13,12 +13,16 @@ import net.minecraft.network.chat.Component;
  * The tailor's chair ({@link HairSalon}): MCA's comb editor on your own hair, with the tailor's fee over it and the chair's
  * own work down the left: a trim, a close crop, the four natural dyes and a dye washed out, a shave, the cut hair burned,
  * a wig. A style picked on MCA's page is cut as far as your hair reaches (the server keeps the length; nothing here adds
- * any). When the screen closes the tailor does the work ({@code BarberChair}). Escape costs nothing.
+ * any), and is your hair from then on: MCA's own flat hair, not the 3D hair ({@code IhgMcaHairPageMixin}). A button goes over
+ * to the 3D hair editor in the same chair. When the screen closes the tailor does the work ({@code BarberChair}). Escape
+ * costs nothing.
  */
 final class SalonScreen extends CombScreen {
 	private static final int BUTTON_W = 96, BUTTON_H = 14, GAP = 2;
 	private static final String[] DYES = {"walnut", "soot", "henna", "fair"};
 	private final int fee, dyeFee;
+	/** Going over to the 3D hair editor: the sitting goes on there, so the tailor doesn't set to work yet. */
+	private boolean switching;
 
 	SalonScreen(UUID self, int fee, int dyeFee) {
 		super(self);
@@ -53,14 +57,23 @@ final class SalonScreen extends CombScreen {
 		y = button(x, y, "beard_trim", HairSalon.BEARD_TRIM);
 		y += 5;
 		y = button(x, y, "burn", HairSalon.BURN);
-		button(x, y, "wig", HairSalon.WIG);
+		y = button(x, y, "wig", HairSalon.WIG);
+		if (com.jaymoskingdoms.HairGrowth.IHG) {
+			// the other kind of hair: the 3D hair editor, in the same chair (Andy's pick)
+			addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.hair3d.open"), b -> {
+				this.switching = true;
+				IhgHair.openSalon(this.fee, this.dyeFee);
+			}).bounds(x, y + 5, BUTTON_W, BUTTON_H).build());
+		}
 	}
 
 	@Override
 	public void removed() {
 		// MCA's editor sends what was picked first; then the tailor sets to work on it
 		super.removed();
-		ClientPlayNetworking.send(new HairSalon.Act(HairSalon.DONE));
+		if (!this.switching) {
+			ClientPlayNetworking.send(new HairSalon.Act(HairSalon.DONE));
+		}
 	}
 
 	private int button(int x, int y, String key, int act) {

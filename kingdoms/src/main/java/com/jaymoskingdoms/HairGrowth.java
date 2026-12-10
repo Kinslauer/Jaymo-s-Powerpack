@@ -67,8 +67,9 @@ import org.jspecify.annotations.Nullable;
  * wears it out, and says so.</li>
  * </ul>
  * With Immersive Hair Growth in the pack ({@link #IHG}; Andy, 2026-12-04: "put immersive hair growth in"), this state is
- * drawn as its 3D hair on everyone instead of as MCA's layers ({@link HairLooks}): its editor is the creator's Hair page
- * and the tailor's chair, and the comb quick-styles ({@link #combSelf}).
+ * drawn as its 3D hair on everyone instead of as MCA's layers ({@link HairLooks}): its editor opens from the creator's Hair
+ * page and in the tailor's chair, and the comb quick-styles ({@link #combSelf}). A player may wear MCA's own flat hair
+ * instead ({@link #CLASSIC}), as it was before.
  */
 public final class HairGrowth {
 	/** The shortest hair (a cropped head: no fringe, nothing down the back), and the shortest that keeps its fringe. */
@@ -257,6 +258,37 @@ public final class HairGrowth {
 	/** The beard a man picked in MCA's creator ({@link StartBeard}, days of growth), put on once his hair is next looked at. */
 	static final AttachmentType<Float> START_BEARD = AttachmentRegistry.create(JaymosKingdoms.id("hair_start_beard"),
 		builder -> builder.persistent(Codec.FLOAT));
+	/**
+	 * A player who wears MCA's own flat hair instead of the 3D hair (Andy, 2026-12-10: "players should also still be able to
+	 * choose the default hair options"): set when they pick one of MCA's styles, taken off when they press Done in the 3D
+	 * hair editor ({@link HairLooks#apply}). Villagers always wear the 3D hair.
+	 */
+	static final AttachmentType<Boolean> CLASSIC = AttachmentRegistry.create(JaymosKingdoms.id("hair_classic"),
+		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
+
+	/** Whether {@code who}'s hair is drawn as Immersive Hair Growth's 3D hair: everyone's, with it in, but a player who picked MCA's own. */
+	public static boolean threeD(LivingEntity who) {
+		return IHG && !(who instanceof Player p && Boolean.TRUE.equals(p.getAttached(CLASSIC)));
+	}
+
+	/**
+	 * {@code player} now wears MCA's flat hair ({@code classic}) or the 3D hair. Going flat forgets the 3D hair picked in the
+	 * creator, so the MCA style they pick next is their hair as it is; either way MCA's layers are laid out again for it.
+	 */
+	static void classic(ServerPlayer player, boolean classic) {
+		if (!IHG || Boolean.TRUE.equals(player.getAttached(CLASSIC)) == classic) {
+			return;
+		}
+		if (classic) {
+			player.setAttached(CLASSIC, true);
+			player.removeAttached(START_PICK);
+		} else {
+			player.removeAttached(CLASSIC);
+		}
+		if (McaCompat.LOADED && McaHair.has(player)) {
+			show(player, state(player.level(), player), null);
+		}
+	}
 
 	/** A comb (restyling within your length) or a tailor's chair ({@link HairSalon}), open for {@code player}. */
 	record Session(int kind, @Nullable UUID tailor, int fee, long opened, boolean paid) {
@@ -688,12 +720,12 @@ public final class HairGrowth {
 
 	/** The layers MCA should show for {@code s}. */
 	static String[] shown(State s, UUID who) {
-		return shown(s, who, false);
+		return shown(s, who, false, IHG);
 	}
 
 	/** The layers MCA should show for {@code s}, under a wig if {@code wig} (the wig hides the hair's back and front, ties and all). */
-	static String[] shown(State s, UUID who, boolean wig) {
-		if (IHG) {
+	static String[] shown(State s, UUID who, boolean wig, boolean threeD) {
+		if (threeD) {
 			// Immersive Hair Growth draws the hair itself (HairLooks); MCA keeps the beard, a wig, and the base of the hair
 			// as a cap painted on the scalp under the 3D hair ({@link #scalp})
 			return new String[] {scalp(s, who), HairCuts.beard("", s.beardStage()), wig ? WIG_BACK : "", "", ""};
@@ -774,7 +806,7 @@ public final class HairGrowth {
 
 	/** Saves {@code s} on {@code who} with what it shows, and has MCA show it (and {@code dye}, if not null) where it changed. */
 	static void show(LivingEntity who, State s, @Nullable Integer dye) {
-		String[] shown = shown(s, who.getUUID(), wigged(who, s));
+		String[] shown = shown(s, who.getUUID(), wigged(who, s), threeD(who));
 		String[] now = McaHair.layers(who);
 		int natural = s.shape().natural();
 		if (natural != 0 && s.dye() == UNDYED && (dye == null || dye == UNDYED) && now != null) {
