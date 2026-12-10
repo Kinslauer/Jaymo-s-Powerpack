@@ -109,6 +109,18 @@ public final class Payloads {
 		}
 	}
 
+	/** Client → server: the scroll wheel while dragging a body: {@code out} steps further out (or nearer, negative). */
+	public record HoldScroll(int out) implements CustomPacketPayload {
+		public static final Type<HoldScroll> TYPE = new Type<>(JaymosKitchen.id("hold_scroll"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, HoldScroll> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> buf.writeVarInt(p.out), buf -> new HoldScroll(buf.readVarInt()));
+
+		@Override
+		public Type<HoldScroll> type() {
+			return TYPE;
+		}
+	}
+
 	public record DropCarried(boolean toss, boolean aimed, double x, double y, double z) implements CustomPacketPayload {
 		public static final Type<DropCarried> TYPE = new Type<>(JaymosKitchen.id("drop_carried"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, DropCarried> CODEC = CustomPacketPayload.codec(
@@ -679,6 +691,7 @@ public final class Payloads {
 		PayloadTypeRegistry.serverboundPlay().register(SearFinish.TYPE, SearFinish.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(MinigameFinish.TYPE, MinigameFinish.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(DropCarried.TYPE, DropCarried.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(HoldScroll.TYPE, HoldScroll.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(HeaveDragged.TYPE, HeaveDragged.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TossHold.TYPE, TossHold.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(HangOn.TYPE, HangOn.CODEC);
