@@ -171,7 +171,7 @@ public final class StringPicks {
 
 	/**
 	 * The punch {@code player} picked for the {@code blow}th blow (from 1) of {@code style}'s string, or null for the
-	 * style's own: not learnt, nothing picked there, or a punch the style doesn't throw.
+	 * style's own: not learnt, nothing picked there, or a punch the style can't throw ({@code Boxing#pickable}).
 	 */
 	public static com.jaymospowers.boxing.Boxing.@Nullable Punch fistPicked(Player player, com.jaymospowers.boxing.Boxing.Style style, int blow, boolean finisher) {
 		if (com.jaymospowers.boxing.Boxing.level(player, style) <= 0) {
@@ -180,7 +180,7 @@ public final class StringPicks {
 		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
 		int pick = picks(player, fistKind(style)).get(place);
 		com.jaymospowers.boxing.Boxing.Punch[] punches = com.jaymospowers.boxing.Boxing.Punch.values();
-		return pick >= 0 && pick < punches.length && style.pool().contains(punches[pick]) ? punches[pick] : null;
+		return pick >= 0 && pick < punches.length && com.jaymospowers.boxing.Boxing.pickable(player, style).contains(punches[pick]) ? punches[pick] : null;
 	}
 
 	/**
@@ -236,7 +236,7 @@ public final class StringPicks {
 			com.jaymospowers.boxing.Boxing.Style style = com.jaymospowers.boxing.Boxing.Style.byId(kind.substring(FISTS.length()));
 			com.jaymospowers.boxing.Boxing.Punch[] punches = com.jaymospowers.boxing.Boxing.Punch.values();
 			return style != null && com.jaymospowers.boxing.Boxing.level(player, style) > 0
-				&& (attack == DEFAULT || attack < punches.length && style.pool().contains(punches[attack]));
+				&& (attack == DEFAULT || attack < punches.length && com.jaymospowers.boxing.Boxing.pickable(player, style).contains(punches[attack]));
 		}
 		if (!KingdomsCompat.knowsForms(player)) {
 			return false;

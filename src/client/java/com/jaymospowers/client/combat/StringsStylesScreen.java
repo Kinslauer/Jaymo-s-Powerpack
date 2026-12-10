@@ -276,7 +276,7 @@ public final class StringsStylesScreen extends Screen {
 				if (style == null) {
 					return;
 				}
-				for (Boxing.Punch punch : style.pool()) {
+				for (Boxing.Punch punch : Boxing.pickable(player, style)) {
 					pool.add(punch.ordinal());
 					names.add(punchName(punch));
 				}
