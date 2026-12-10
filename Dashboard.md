@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 19:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 19:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3047 fish drawn as far as their bubbles show (Powers, 2026-12-10)
+- [ ] #3046 Frig's talk bugs - thank after a faint, real bowl offers, quest answer, Esc leaves (Kingdoms, 2026-12-10)
 - [ ] #3045 eat and drink while downed, feed the downed (Powers, Kingdoms, 2026-12-10)
 - [ ] #3044 fish: blows land, F+M1 tap grab, held by the tail, knock dead in hand (Powers, 2026-12-10)
 - [ ] #3043 Lakes slope down to lower land instead of standing as a wall of water (Powers, 2026-12-09)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2976 Avatar Addon 2b: Flame Avatar beam, magma, dragon, fire jump and boosters; fire and lightning effects (Powers, Kingdoms, 2026-12-09)
 - [ ] #2974 Avatar Addon 2a: Air Artillery, Wall Shot, Spirit Projection, guided shots, air effects (Powers, Kingdoms, 2026-12-09)
 - [ ] #2973 pike - set it by sneaking (Powers, Kingdoms, 2026-12-09)
-- [ ] #2972 The demon realm, deeper: its people, the yard, marching squads, the waste and the pact (Z Fighter quests wave 5, part 6) (Powers, Kingdoms, 2026-12-09)
-- [ ] #2971 The Other World, deeper: the queue of the dead, the Judge's scroll, road errands, a master you knew, waking where you fell (Z Fighter quests wave 5, part 5) (Powers, Kingdoms, 2026-12-09)
-- …and 1291 older ones.
+- …and 1293 older ones.
 
 ## Health
 
