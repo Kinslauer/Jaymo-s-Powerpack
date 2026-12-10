@@ -83,7 +83,7 @@ enum HomesteadTrades {
 			case PROSPECTOR -> s -> s.is(Items.FLINT) || s.is(Items.IRON_NUGGET) || s.is(Items.GOLD_NUGGET) || s.is(Items.RAW_IRON)
 				|| s.is(Items.RAW_COPPER) || s.is(Items.RAW_GOLD) || s.is(Items.COAL) || s.is(Items.CLAY_BALL);
 			case FORAGER -> s -> block(s, net.minecraft.tags.BlockTags.FLOWERS) || s.is(ItemTags.DYES) || s.is(Items.SWEET_BERRIES) || s.is(Items.GLOW_BERRIES)
-				|| s.is(Items.BROWN_MUSHROOM) || s.is(Items.RED_MUSHROOM) || s.is(Items.FLOWER_POT);
+				|| s.is(Items.BROWN_MUSHROOM) || s.is(Items.RED_MUSHROOM) || Foragers.flowerGift(s);
 		};
 	}
 

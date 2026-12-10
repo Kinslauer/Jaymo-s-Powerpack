@@ -326,7 +326,8 @@ final class HomeErrands {
 		if (friend.isAlive() && friend.distanceToSqr(v) <= 64.0) {
 			friend.getLookControl().setLookAt(v);
 			v.getLookControl().setLookAt(friend);
-			if (!NpcPockets.give(level, friend, gift)) {
+			// ((f2) a potted flower is set out by their door)
+			if (!Foragers.setOut(level, friend, gift) && !NpcPockets.give(level, friend, gift)) {
 				ErrandWork.stow(level, friend, ErrandWork.homeChest(level, friend), gift);
 			}
 			say(level, friend, "thanks");
@@ -334,7 +335,9 @@ final class HomeErrands {
 			level.sendParticles(ParticleTypes.HAPPY_VILLAGER, friend.getX(), friend.getEyeY() + 0.3, friend.getZ(), 4, 0.3, 0.2, 0.3, 0.0);
 		} else {
 			// (nobody home: left for them, with a little less warmth than a thank-you face to face)
-			ErrandWork.stow(level, v, ErrandWork.homeChest(level, friend), gift);
+			if (!Foragers.setOut(level, friend, gift)) {
+				ErrandWork.stow(level, v, ErrandWork.homeChest(level, friend), gift);
+			}
 			Neighbours.shift(v, friend, 1);
 		}
 	}
