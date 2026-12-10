@@ -36,6 +36,8 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -297,6 +299,11 @@ public final class Approaches {
 				return InteractionResult.PASS;
 			}
 			Approach a = ACTIVE.get(sp.getUUID());
+			if (a == null && !sp.isShiftKeyDown() && entity instanceof LivingEntity who && world instanceof ServerLevel there
+				&& CutTalks.onUse(there, sp, who)) {
+				// (Andy 2026-12-10) a talk cut short they never came back to: why it stopped, and a question of theirs again
+				return InteractionResult.SUCCESS;
+			}
 			if (a == null || a.mob != entity || !a.arrived || a.done) {
 				// (0.6.2) someone who spoke to you a moment ago: beg their pardon, or ask them to say more
 				Approach r = RECENT.get(sp.getUUID());
@@ -415,6 +422,10 @@ public final class Approaches {
 	/** One tick of an approach; false when it's over. */
 	private static boolean step(MinecraftServer server, ServerLevel level, Approach a, long now) {
 		ServerPlayer player = server.getPlayerList().getPlayer(a.player);
+		if (player != null && !a.brokenOff && player.level() == level && player.isAlive() && a.mob.isAlive() && cutBy(level, a, player)) {
+			// (Andy 2026-12-10) pulled away from what they came to ask: they come back to it, or say why next time (CutTalks)
+			return false;
+		}
 		if (player == null || !a.mob.isAlive() || a.mob.isRemoved() || player.level() != level || !player.isAlive() || player.isSpectator()
 			|| a.brokenOff || unreachable(player) || PowersCompat.outOfPlay(a.mob) || Captives.bound(a.mob)
 			// (Andy, 2026-12-01: "someone offers me a wrestle" in a burning village) danger breaks off any talk: they see to themselves
@@ -467,6 +478,72 @@ public final class Approaches {
 			return false;
 		}
 		hold(a.mob, player);
+		return true;
+	}
+
+	/**
+	 * Something outside pulls {@code a}'s asker away while their question waits on you (danger near, a foe, a cry to
+	 * arms, them down or alight): it's cut ({@link CutTalks}), and true. Only once they've asked, and not a quest's.
+	 */
+	private static boolean cutBy(ServerLevel level, Approach a, ServerPlayer player) {
+		if (!a.arrived || a.done || a.answered || !asks(a.topic) || a.topic == QUEST_OFFER || a.topic == QUEST_CHECK) {
+			return false;
+		}
+		LivingEntity foe = Comrades.target(a.mob);
+		CutTalks.Cause cause;
+		Entity what = null;
+		if (foe != null && foe != player) {
+			cause = foe instanceof net.minecraft.world.entity.monster.Enemy ? CutTalks.Cause.MONSTER : CutTalks.Cause.FIGHT;
+			what = foe;
+		} else if (GuardCries.crying(a.mob)) {
+			cause = CutTalks.Cause.FIGHT;
+		} else if (PowersCompat.outOfPlay(a.mob)) {
+			cause = CutTalks.Cause.HURT;
+		} else if (a.mob.isOnFire()) {
+			cause = CutTalks.Cause.FIRE;
+		} else if (Emergencies.in(a.mob) || Emergencies.near(level, player.position())) {
+			cause = CutTalks.Cause.MONSTER;
+		} else {
+			return false;
+		}
+		CutTalks.cut(player, a.mob, cause, what, false);
+		return true;
+	}
+
+	/**
+	 * (From {@link CutTalks}) {@code player}'s talk with {@code mob} was cut from outside: if it was a question they came
+	 * over to ask, it's over for now, with nothing held against you, and what's returned puts it to you again (true if it
+	 * could: you're free of anyone else, and they're near enough). Null if it wasn't.
+	 */
+	static java.util.function.@Nullable Predicate<ServerPlayer> cutOff(ServerPlayer player, Mob mob) {
+		Approach a = ACTIVE.get(player.getUUID());
+		if (a == null || a.mob != mob || !a.arrived || a.answered || !asks(a.topic) || a.topic == QUEST_OFFER || a.topic == QUEST_CHECK) {
+			return null;
+		}
+		a.brokenOff = true;
+		a.done = true;
+		return p -> resume(p, a);
+	}
+
+	/** {@code a}, cut, put to {@code player} again: they stay, and ask it as a hail (its answers on the wheel). */
+	private static boolean resume(ServerPlayer player, Approach a) {
+		if (!(player.level() instanceof ServerLevel level) || !a.mob.isAlive() || a.mob.level() != level || ACTIVE.containsKey(player.getUUID())
+			|| a.mob.distanceTo(player) > TALK_RANGE || !a.player.equals(player.getUUID())) {
+			return false;
+		}
+		if (RECENT.get(player.getUUID()) == a) {
+			RECENT.remove(player.getUUID());
+		}
+		PARDONING.remove(player.getUUID());
+		a.brokenOff = false;
+		a.done = false;
+		a.answered = false;
+		a.arrived = true;
+		a.privately = false;
+		a.until = level.getGameTime() + ASK_TICKS;
+		ACTIVE.put(player.getUUID(), a);
+		hold(a.mob, player);
+		ask(player, a);
 		return true;
 	}
 
@@ -614,7 +691,7 @@ public final class Approaches {
 		if (!mob.isAlive() || mob.isSleeping() || mob.isPassenger() || mob.isVehicle() || Comrades.target(mob) != null || GuardCries.crying(mob) || mob.isNoAi()
 			// (0.7.591) nor someone down, carried off or in chains
 			|| PowersCompat.outOfPlay(mob) || Captives.bound(mob)
-			|| Theft.rioting(mob) || CrimeWord.running(mob) || Quests.listening(mob) || talking(mob) || PrivateWords.taken(mob) || Shadowers.is(mob) || TaleRumours.telling(mob) || FireAsks.waiting(mob) || Rickshaws.onDuty(mob) || Handshakes.engaged(mob)
+			|| Theft.rioting(mob) || CrimeWord.running(mob) || Quests.listening(mob) || talking(mob) || CutTalks.returning(mob) || PrivateWords.taken(mob) || Shadowers.is(mob) || TaleRumours.telling(mob) || FireAsks.waiting(mob) || Rickshaws.onDuty(mob) || Handshakes.engaged(mob)
 			// (0.7.141) a wind dragon in disguise keeps its own counsel
 			|| mob.getAttached(com.jaymoskingdoms.dragons.Disguises.DISGUISE) != null
 			// nor anyone in danger, or near it: they're seeing to themselves and their own (Emergencies)

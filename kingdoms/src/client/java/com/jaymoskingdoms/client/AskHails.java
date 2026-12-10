@@ -48,30 +48,111 @@ public final class AskHails {
 	private static long nextLineAt;
 	/** A line over their head stays this long, and this much more for each letter in it (ms). */
 	static final long LINE_MS = 2_000, LETTER_MS = 45;
+	/**
+	 * (Andy 2026-12-10) A question whose talk was cut from outside ({@link com.jaymoskingdoms.CutTalks}) is held, not
+	 * answered as left, this long at most (ms): the wait for the trouble to pass and their walk back.
+	 */
+	static final long HELD_MS = 8 * 60_000;
+	/**
+	 * A cut is the reason a talk box on them shuts if it came this recently (ms); a box on them still up this long after
+	 * one (nothing broke the talk: {@link DialogueCinematic#broken}) is shut for it here.
+	 */
+	static final long CUT_MS = 2_000, CUT_SHUT_MS = 300;
+
+	/** Cut questions, by who asked them, and when; when each one's talk was last cut. */
+	private record Held(TalkNet.Ask ask, long at) {
+	}
+
+	private static final java.util.Map<Integer, Held> HELD = new java.util.HashMap<>();
+	private static final java.util.Map<Integer, Long> CUT = new java.util.HashMap<>();
 
 	private AskHails() {
 	}
 
 	static void register() {
 		ClientPlayNetworking.registerGlobalReceiver(TalkNet.Ask.TYPE, (payload, context) -> {
-			if (waiting != null) {
-				// (the one before is gone by: the server keeps only the newest open)
-				SpeechBubbles.settle(waiting.entityId());
+			// (a new question from them: anything of theirs held from a cut talk is over)
+			HELD.remove(payload.entityId());
+			put(payload);
+		});
+		ClientPlayNetworking.registerGlobalReceiver(com.jaymoskingdoms.CutTalks.Note.TYPE, (payload, context) -> {
+			if (payload.back()) {
+				back(payload.entityId());
+			} else {
+				cut(payload.entityId());
 			}
-			waiting = payload;
-			since = Util.getMillis();
-			asked++;
-			line = 0;
-			nextLineAt = since + reading(payload.words());
-			SpeechBubbles.asked(payload.entityId(), payload.words(), Speech.WHITE);
-			// (a talk on with them already: all their lines go in its box, to be clicked through)
-			DialogueCinematic.saidAll(payload.entityId(), payload.lines());
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(AskHails::tick);
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> waiting = null);
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			waiting = null;
+			HELD.clear();
+			CUT.clear();
+		});
+	}
+
+	/** {@code payload} waits on your answer, over their head and on the wheel. */
+	private static void put(TalkNet.Ask payload) {
+		if (waiting != null) {
+			// (the one before is gone by: the server keeps only the newest open)
+			SpeechBubbles.settle(waiting.entityId());
+		}
+		waiting = payload;
+		since = Util.getMillis();
+		asked++;
+		line = 0;
+		nextLineAt = since + reading(payload.words());
+		SpeechBubbles.asked(payload.entityId(), payload.words(), Speech.WHITE);
+		// (a talk on with them already: all their lines go in its box, to be clicked through)
+		DialogueCinematic.saidAll(payload.entityId(), payload.lines());
+	}
+
+	/**
+	 * (Andy 2026-12-10) {@code entityId}'s talk with you was cut from outside: a question of theirs waiting on you is held
+	 * for when they come back to it, not lapsed; and a talk box on them about to shut for it keeps its question too
+	 * ({@link #cutJustNow}).
+	 */
+	private static void cut(int entityId) {
+		long now = Util.getMillis();
+		CUT.put(entityId, now);
+		TalkNet.Ask ask = waiting;
+		if (ask != null && ask.entityId() == entityId) {
+			waiting = null;
+			SpeechBubbles.settle(entityId);
+			HELD.put(entityId, new Held(ask, now));
+		}
+	}
+
+	/** Whether {@code entityId}'s talk was cut a moment ago (so its box shutting now keeps its question). */
+	static boolean cutJustNow(int entityId) {
+		Long at = CUT.get(entityId);
+		return at != null && Util.getMillis() - at <= CUT_MS;
+	}
+
+	/** A talk box on {@code ask}, shut by a cut: its question is held, not answered as left. */
+	static void hold(TalkNet.Ask ask) {
+		HELD.put(ask.entityId(), new Held(ask, Util.getMillis()));
+	}
+
+	/** {@code entityId} came back to a cut talk: their question held from it waits on you again, as a hail. */
+	private static void back(int entityId) {
+		Held held = HELD.remove(entityId);
+		if (held != null && Util.getMillis() - held.at() <= HELD_MS) {
+			put(held.ask());
+		}
 	}
 
 	private static void tick(Minecraft minecraft) {
+		if (!CUT.isEmpty()) {
+			long now = Util.getMillis();
+			if (minecraft.gui.screen() instanceof TalkScreen box && CUT.containsKey(box.entityId()) && now - CUT.get(box.entityId()) > CUT_SHUT_MS) {
+				// (cut with no talk of theirs to break: a question someone came over with, pulled away while you read it; the box
+				// shuts on it, held, and the talk's camera with it)
+				CUT.remove(box.entityId());
+				box.cutOff();
+				DialogueCinematic.left();
+			}
+			CUT.values().removeIf(at -> now - at > CUT_MS);
+		}
 		TalkNet.Ask ask = waiting;
 		if (ask == null) {
 			return;
