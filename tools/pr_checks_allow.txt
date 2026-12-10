@@ -57,3 +57,4 @@ kitchen/src/main/resources/assets/jaymoskitchen/items/burnt_wok_dish.json  # the
 kitchen/src/main/resources/assets/jaymoskitchen/items/stir_fry.json  # shares its model with burnt_wok_dish (tinted there) (Wok & Bowl, 2026-12-09)
 src/main/resources/assets/jaymosnanites/textures/block/nanite_foam.png  # ported MIT art from Adam's Nanotech Body (licenses/nanotech-body), only hue-shifted to amethyst (2026-12-09)
 src/main/resources/assets/jaymosnanites/textures/item/seed_nanites.png  # ported MIT art from Adam's Nanotech Body (licenses/nanotech-body), only hue-shifted to amethyst (2026-12-09)
+kingdoms/src/main/resources/assets/jaymoskingdoms/models/item/house_plan.json  # the Commission Plan uses the building plan sheet as its icon until it gets its own art (house commissions, 2026-12-10)

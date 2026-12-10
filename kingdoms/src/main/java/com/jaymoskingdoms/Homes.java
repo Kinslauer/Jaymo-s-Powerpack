@@ -86,6 +86,10 @@ final class Homes {
 		if (f == null || f.fallen() || folk.getTarget() != null) {
 			return false;
 		}
+		if (HouseSites.night(level, folk)) {
+			// (a builder at a far commission sleeps in its camp: HouseSites)
+			return true;
+		}
 		if (folk.isSleeping()) {
 			return true;
 		}

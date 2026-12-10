@@ -84,6 +84,7 @@ final class Rebuilds {
 		} else if (ruined && now - b.ruined() >= REBUILD_AFTER) {
 			Works.Project again = new Works.Project(b.entry(), b.min(), b.rotation().get(), Works.STAKE, 0, Map.of(), List.of(), -1, now, true,
 				b.variant());
+			AGAIN.add(f.id() + "|" + b.min().asLong());
 			Works.update(level.getServer(), f.id(), s -> {
 				List<Works.Built> left = new ArrayList<>(s.built());
 				left.removeIf(x -> x.entry().equals(b.entry()) && x.min().equals(b.min()));
@@ -105,7 +106,19 @@ final class Rebuilds {
 		});
 	}
 
+	/** Buildings being put up again (faction id | origin): the crew put them before a player's commission (HouseOrders). */
+	private static final java.util.Set<String> AGAIN = new java.util.HashSet<>();
+
+	/**
+	 * {@code p} is one of {@code f}'s buildings being put up again after a raid or a fire. (Known since the server started; a
+	 * site over an old structure the planner chose is not one.)
+	 */
+	static boolean rebuilding(net.minecraft.server.MinecraftServer server, Faction f, Works.Project p) {
+		return p.ruins() && AGAIN.contains(f.id() + "|" + p.origin().asLong());
+	}
+
 	static void clear() {
+		AGAIN.clear();
 		NEXT.clear();
 	}
 }
