@@ -43,6 +43,11 @@ public final class HudArrange extends Screen {
 		super(Component.translatable("screen.jaymospowers.hud_arrange"));
 	}
 
+	/** Opens the arrange screen (the Settings page's link; {@code /hudmove} does the same). */
+	public static void open() {
+		net.minecraft.client.Minecraft.getInstance().gui.setScreen(new HudArrange());
+	}
+
 	/** Called once at client start: the saved shifts go in, and the command that opens the screen. */
 	public static void register() {
 		for (String entry : ZFighterClientConfig.get(KEY, "").split(";")) {

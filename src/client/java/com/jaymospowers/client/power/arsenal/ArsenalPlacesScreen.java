@@ -199,22 +199,41 @@ public final class ArsenalPlacesScreen extends Screen {
 		chosen = true;
 		LocalPlayer player = minecraft.player;
 		if (selected >= 0 && player != null) {
-			int n = places(player).size();
-			if (selected < n) {
-				if (ClientPlayNetworking.canSend(ArsenalStanding.Pick.TYPE)) {
-					ClientPlayNetworking.send(new ArsenalStanding.Pick(tab, selected));
-				}
-			} else if (selected == markIndex(n)) {
-				if (ClientPlayNetworking.canSend(ArsenalTravel.Action.TYPE)) {
-					ClientPlayNetworking.send(new ArsenalTravel.Action(ArsenalTravel.MARK));
-				}
-			} else if (selected == closeIndex(player, n)) {
-				if (ClientPlayNetworking.canSend(ArsenalStanding.Pick.TYPE)) {
-					ClientPlayNetworking.send(new ArsenalStanding.Pick(tab, -1));
-				}
-			}
+			// (Andy, 2026-12-10) a tap of ] makes the same pick again while the ] wheel's last pick is Places
+			int page = tab, pick = selected;
+			com.jaymospowers.client.WheelRepeat.remember("arsenal_places", () -> again(page, pick));
+			use(player, selected);
 		}
 		onClose();
+	}
+
+	/** Slice {@code pick} of this page used: a portal pair to the place, a mark here, or the portals closed. */
+	private void use(LocalPlayer player, int pick) {
+		int n = places(player).size();
+		if (pick < n) {
+			if (ClientPlayNetworking.canSend(ArsenalStanding.Pick.TYPE)) {
+				ClientPlayNetworking.send(new ArsenalStanding.Pick(tab, pick));
+			}
+		} else if (pick == markIndex(n)) {
+			if (ClientPlayNetworking.canSend(ArsenalTravel.Action.TYPE)) {
+				ClientPlayNetworking.send(new ArsenalTravel.Action(ArsenalTravel.MARK));
+			}
+		} else if (pick == closeIndex(player, n)) {
+			if (ClientPlayNetworking.canSend(ArsenalStanding.Pick.TYPE)) {
+				ClientPlayNetworking.send(new ArsenalStanding.Pick(tab, -1));
+			}
+		}
+	}
+
+	/** Slice {@code pick} on page {@code page} used again by a tap of ], as the places are now (the menu isn't opened). */
+	private static void again(int page, int pick) {
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (player == null || !player.isAlive() || player.isSpectator() || !Powers.has(player, ArsenalPower.INSTANCE) || !ArsenalPlaces.unlocked(player)) {
+			return;
+		}
+		ArsenalPlacesScreen menu = new ArsenalPlacesScreen();
+		menu.tab = page;
+		menu.use(player, pick);
 	}
 
 	@Override

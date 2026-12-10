@@ -1,0 +1,19 @@
+{
+  "setting.jaymoskingdoms.section": "Kingdoms",
+  "setting.jaymoskingdoms.darkvision": "Night vision filter",
+  "setting.jaymoskingdoms.darkvision.tip": "The grey sight your blood has in the dark. Off, your blood still fights well in darkness. Same as the button by Knockout.",
+  "setting.jaymoskingdoms.narrator": "Story narrator",
+  "setting.jaymoskingdoms.narrator.tip": "The voice reading your life story. Same as the story's corner button (left click).",
+  "setting.jaymoskingdoms.narrator.speaking": "Speaking",
+  "setting.jaymoskingdoms.narrator.squelched": "Quiet",
+  "setting.jaymoskingdoms.story_music": "Music during the story",
+  "setting.jaymoskingdoms.story_music.tip": "Music while the life story is up. Same as the story's corner button (right click).",
+  "setting.jaymoskingdoms.story_music.playing": "Playing",
+  "setting.jaymoskingdoms.story_music.stopped": "Stopped",
+  "setting.jaymoskingdoms.microphone": "Microphone",
+  "setting.jaymoskingdoms.microphone.tip": "Answer story scenes and speak a Warlock's spells aloud. Only listens when asked; nothing is recorded or sent. Same as /kingdommic.",
+  "setting.jaymoskingdoms.cuddle_shot": "Shared bed close shot",
+  "setting.jaymoskingdoms.cuddle_shot.tip": "The close shot while you lie with someone. Same as /cuddle shot.",
+  "setting.jaymoskingdoms.cuddle_hearts": "Shared bed hearts",
+  "setting.jaymoskingdoms.cuddle_hearts.tip": "Hearts rising off a shared bed. Same as /cuddle hearts."
+}

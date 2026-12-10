@@ -25,6 +25,8 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
+import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
@@ -61,6 +63,9 @@ import org.jspecify.annotations.Nullable;
  * inventory key) or Esc closes the menu; the wheel over the bar turns pages; H opens the page you had open last.
  * {@link MenuBar} draws it.
  *
+ * <p>A gear at the bar's far end (or the side list's foot) opens the Settings page ({@link SettingsScreen}): every
+ * setting a player keeps for themselves, Kingdoms' added by reflection ({@link #setting}).
+ *
  * <p>Jaymo's Kingdoms adds its tabs (Skills, Journal, Faction, Party...), their groups and locks, its rows on the
  * Character page and its pins on the Map by reflection when both are loaded ({@code com.jaymoskingdoms.client.MenuCompat}):
  * every argument here is a plain Java or Minecraft type, so Kingdoms never compiles against Powers.
@@ -78,7 +83,8 @@ public final class MenuTabs {
 	public static int SIDE;
 	/** The order the tabs come in (Kingdoms' fall between these). */
 	public static final int ORDER_INVENTORY = -10, ORDER_CHARACTER = 0, ORDER_BAUBLES = 4, ORDER_BACKPACK = 6, ORDER_POWERS = 10,
-		ORDER_STRINGS = 23, ORDER_MAP = 50, ORDER_FIELD_GUIDE = 52, ORDER_SOUNDS = 55, ORDER_NOTICES = 70;
+		ORDER_STRINGS = 23, ORDER_MAP = 50, ORDER_FIELD_GUIDE = 52, ORDER_SOUNDS = 55, ORDER_NOTICES = 70,
+		ORDER_SETTINGS = 1000;
 
 	/**
 	 * One tab. {@code owns}: whether a screen is this tab's page (it gets the menu drawn on it); {@code anchor}: the page's
@@ -105,6 +111,10 @@ public final class MenuTabs {
 	private static final List<Supplier<List<Map.Entry<Component, BlockPos>>>> PINS = new ArrayList<>();
 	/** Buttons beside Knockout at the foot of the Character page (see {@link #characterButton}). */
 	private static final List<CharacterButton> CHARACTER_BUTTONS = new ArrayList<>();
+	/** The Settings page's rows, in the order they were added (see {@link #setting}). */
+	private static final List<Setting> SETTINGS = new ArrayList<>();
+	/** The Settings page's tab id: it has its own gear at the end of the bar, apart from the groups. */
+	public static final String SETTINGS_TAB = "settings";
 	/** Pages H may open instead of the last one (see {@link #landing}). */
 	private static final List<Supplier<String>> LANDINGS = new ArrayList<>();
 	/** Screens the menu is already hooked onto (a resize inits a screen again). */
@@ -163,6 +173,51 @@ public final class MenuTabs {
 
 	static List<CharacterButton> characterButtons() {
 		return CHARACTER_BUTTONS;
+	}
+
+	/**
+	 * One row of the Settings page: under its {@code section} heading, its {@code label} and a hover {@code tip}; a switch
+	 * that steps through {@code choices} (the one picked is {@code current}, a click sends the next to {@code pick}, a right
+	 * click the one before), or, with no choices, a link that runs {@code open}. {@code shown} says whether it's there for
+	 * this player now; {@code nextStart} marks one that only shows from the next start of the game.
+	 */
+	record Setting(Component section, Component label, Component tip, Supplier<List<Component>> choices, IntSupplier current,
+		IntConsumer pick, BooleanSupplier shown, boolean nextStart, @Nullable Runnable open) {
+	}
+
+	/**
+	 * (Andy, 2026-12-10: "add a settings tab to the H menu with all our configs") Adds a switch to the Settings page (see
+	 * {@link Setting}). Called by reflection from Kingdoms, so keep its parameter types.
+	 */
+	public static void setting(Component section, Component label, Component tip, Supplier<List<Component>> choices, IntSupplier current,
+		IntConsumer pick, BooleanSupplier shown, boolean nextStart) {
+		SETTINGS.add(new Setting(section, label, tip, choices, current, pick, shown, nextStart, null));
+	}
+
+	/** Adds a link to the Settings page that opens a page of its own settings. Called by reflection from Kingdoms. */
+	public static void settingLink(Component section, Component label, Component tip, Runnable open, BooleanSupplier shown) {
+		SETTINGS.add(new Setting(section, label, tip, List::of, () -> 0, i -> {
+		}, shown, false, open));
+	}
+
+	/** The Settings page's rows that are there for this player now. */
+	static List<Setting> settings() {
+		List<Setting> out = new ArrayList<>();
+		for (Setting s : SETTINGS) {
+			try {
+				if (s.shown().getAsBoolean()) {
+					out.add(s);
+				}
+			} catch (RuntimeException | LinkageError e) {
+				// a changed Kingdoms: leave the row out rather than close the page
+			}
+		}
+		return out;
+	}
+
+	/** Whether {@code tab} is the Settings page (it is on its gear, not in a group). */
+	static boolean isSettings(Tab tab) {
+		return SETTINGS_TAB.equals(tab.id());
 	}
 
 	/** Adds rows to the Character page's Record panel (the form Kingdoms first used). Called by reflection from Kingdoms. */
@@ -280,7 +335,7 @@ public final class MenuTabs {
 	static List<Tab> listed() {
 		List<Tab> out = new ArrayList<>();
 		for (Tab t : TABS) {
-			if (isOpen(t) || HINT_OF.containsKey(t.id())) {
+			if (!isSettings(t) && (isOpen(t) || HINT_OF.containsKey(t.id()))) {
 				out.add(t);
 			}
 		}
@@ -488,6 +543,11 @@ public final class MenuTabs {
 			() -> Minecraft.getInstance().gui.setScreen(new NoticesScreen()), s -> s instanceof NoticesScreen, s -> ((NoticesScreen)s).corner(), () -> true);
 		group("notices", "notices");
 		NoticeLog.init();
+		// (Andy's picks) the Settings page: a gear at the far end of the bar, not in any group
+		register(SETTINGS_TAB, ORDER_SETTINGS, () -> new ItemStack(Items.COMPARATOR), Component.translatable("menu.jaymospowers.tab.settings"),
+			() -> Minecraft.getInstance().gui.setScreen(new SettingsScreen()), s -> s instanceof SettingsScreen, s -> ((SettingsScreen)s).corner(),
+			() -> true);
+		SettingsCatalog.init();
 		group("inventory", "you");
 		group("character", "you");
 		group("baubles", "you");

@@ -13,11 +13,16 @@ import net.minecraft.network.chat.Component;
  * switched off (fidgets, jealousy, requests, hints, the edge membrane), each with what it does under its name, and a
  * click anywhere on the row flips it. Kept by {@link WebSymbioteSettingsClient}. Escape goes back to the Status page.
  */
-final class WebSymbioteSettingsScreen extends Screen {
+public final class WebSymbioteSettingsScreen extends Screen {
 	private static final int W = 250, ROW_H = 24, ACCENT = 0xFF8A5AB0, SWITCH_W = 30, MODEL_W = 86;
 	private static final int VISUAL_ROWS = 3;
 
 	private final Screen parent;
+
+	/** Opens these settings over {@code parent}, which Esc goes back to (the Settings page's link). */
+	public static void open(Screen parent) {
+		net.minecraft.client.Minecraft.getInstance().gui.setScreen(new WebSymbioteSettingsScreen(parent));
+	}
 
 	WebSymbioteSettingsScreen(Screen parent) {
 		super(Component.translatable("screen.jaymospowers.web_symbiote_settings"));

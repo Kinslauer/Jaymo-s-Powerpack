@@ -70,7 +70,8 @@ public final class UiLook {
 		return dark == UiStyle.NIGHT ? pick : Component.translatable("screen.jaymospowers.ui_look.button.restart", pick);
 	}
 
-	private static void set(boolean dark) {
+	/** Picks the dark UI or the light grey, from the next start (the pause menu button, /uilook, the Settings page). */
+	public static void set(boolean dark) {
 		try {
 			if (dark) {
 				Files.writeString(marker(), "The dark UI is picked (/uilook dark): the vanilla look's screens are drawn in charcoal from the next start. "

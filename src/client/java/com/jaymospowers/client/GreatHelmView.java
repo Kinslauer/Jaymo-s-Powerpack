@@ -82,8 +82,13 @@ public final class GreatHelmView {
 				.then(ClientCommands.literal("off").executes(c -> set(c.getSource(), false)))));
 	}
 
-	static boolean on() {
+	public static boolean on() {
 		return !"off".equals(ZFighterClientConfig.get(KEY, "on"));
+	}
+
+	/** Puts the slit over the view or takes it off, as {@code /helmview} does (the Settings page's switch). */
+	public static void set(boolean on) {
+		ZFighterClientConfig.set(KEY, on ? "on" : "off");
 	}
 
 	/** Whether the slit is over this player's view now. */
@@ -123,7 +128,7 @@ public final class GreatHelmView {
 	}
 
 	private static int set(FabricClientCommandSource source, boolean value) {
-		ZFighterClientConfig.set(KEY, value ? "on" : "off");
+		set(value);
 		return say(source);
 	}
 }

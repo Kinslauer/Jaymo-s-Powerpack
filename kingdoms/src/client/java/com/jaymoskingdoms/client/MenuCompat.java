@@ -151,6 +151,7 @@ public final class MenuCompat {
 			// an older or newer Powers without the menu: K and M still work on their own
 			return;
 		}
+		KingdomsSettings.register();
 		syncSide();
 		ScreenEvents.BEFORE_INIT.register((minecraft, screen, width, height) -> syncSide());
 		ScreenEvents.AFTER_INIT.register((minecraft, screen, width, height) -> {
