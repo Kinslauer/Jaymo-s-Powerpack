@@ -1,4 +1,6 @@
-Kitchen: the ] wheel, lying down and cuddling for Vanilla+ (off whenever Jaymo's Powers is installed; Powers' and Kingdoms' own win)
+# The ] wheel, lying down and cuddling for Vanilla+
+
+Off whenever Jaymo's Powers is installed (Powers' and Kingdoms' own win).
 
 - The ] key and wheel, same key and look as Powers: hold ] to open it, point and let go (or click); a tap of ] repeats the last pick (Sit at first).
 - Two slices: Skills (Combat Mode, Grip, String) and Gestures (Sit, Lie down, Wave, Taunt, Clap, Whistle, Snap, Shush, Cheer, Bow, Laugh, Bird call, Stomp, Expressions).
