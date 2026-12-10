@@ -2,18 +2,14 @@ package com.jaymoskitchen.pw.client;
 
 import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
-import com.jaymoskitchen.pw.client.power.zfighter.ZFighterKiGlow;
-import com.jaymoskitchen.pw.core.Powers;
 import com.jaymoskitchen.pw.core.LockOn;
 import com.jaymoskitchen.pw.core.LockOnRegions;
 import com.jaymoskitchen.pw.core.LockOnRegions.Region;
-import com.jaymoskitchen.pw.core.wounds.BodyPlan;
 import java.util.List;
 import java.util.function.DoublePredicate;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import com.jaymoskitchen.pw.client.combat.CombatModeClient;
-import com.jaymoskitchen.pw.power.zfighter.ZFighterPower;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -26,7 +22,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -51,8 +46,9 @@ import org.jspecify.annotations.Nullable;
  * <p>Andy (2026-11-13): "scrolling should pick the seperate regions you can target on the body (head, legs, limbs) and you
  * swap lock on targets now by having them right on your crosshair when you activate middle mouse". So while locked the
  * scroll wheel moves the aim down the body (scroll down) or up it (scroll up) through the target's regions
- * ({@link LockOnRegions}: head, torso, arms, legs, as its body has them); the camera eases onto that region, the bracket
- * sits on it with its name under it, and the server lands his hits there. Middle mouse while locked swaps to whatever
+ * ({@link LockOnRegions}: head, torso, arms, legs, as its body has them); the camera eases onto that region, the mark
+ * sits on it, and the server lands his hits there. Kitchen's mark is always the small dot (Vanilla+ has no hails to tell
+ * the two locks apart, Andy: "it can just use the dot"); Powers' bracket and the region's name under it are left out. Middle mouse while locked swaps to whatever
  * living thing is right on the crosshair ({@link #onCrosshair}), or lets go if nothing else is. To get another one onto the
  * crosshair the camera stops easing while he turns it himself ({@link #FREE_LOOK_TICKS}).
  *
@@ -81,24 +77,6 @@ public final class LockOnClient {
 	static final float MAX_TURN = 25.0F;
 	/** Ticks out of sight before he lets go (as the server's). */
 	static final int BLIND_TICKS = 15;
-	/** The bracket's colour for anyone but a Z Fighter (his is his ki's). */
-	static final int COLOR = 0xFFFFE6A0;
-	/** The bracket's half size in pixels, and the length of each corner's arms. */
-	static final int MARKER = 9;
-	static final int ARM = 4;
-	/** The bracket's half size on a region smaller than the torso. */
-	static final int MARKER_SMALL = 6;
-	/**
-	 * Andy (2026-12-02): "The limb target crosshair should fade 2s after selecting a target, this way it isnt visible the
-	 * whole time getting in the way of cut fx and information from the enemy movements". The bracket and the region's name
-	 * stay this long (ms) after a target or a region is picked, then fade out over FADE_MS; a new pick shows them again.
-	 */
-	static final long SHOWN_MS = 2000L, FADE_MS = 400L;
-	/**
-	 * Andy (2026-12-08: "the lockon needs to go opaque or barely visible, as it is right now i cant tell when im locked
-	 * because it disappears"): the bracket fades only to this much (a share of full), never out; the region's name still goes.
-	 */
-	static final float FADED = 0.3F;
 	/** He's turning the camera himself when it moved more than this many degrees in a tick that the ease didn't make. */
 	static final float FREE_LOOK_DEGREES = 1.5F;
 	/** After he turns it himself, the camera stays his for this many ticks before easing back onto the target. */
@@ -159,10 +137,6 @@ public final class LockOnClient {
 	private static int away;
 	/** The lock this side last made itself: one made another way (Kingdoms' Battle Stance) starts on the torso, as the server has it. */
 	private static int lastLocked = -1;
-	/** The target and region the bracket was last shown for, and when (ms) that pick was made. */
-	private static int shownFor = -1;
-	private static Region shownRegion;
-	private static long shownAt;
 
 	private LockOnClient() {
 	}
@@ -478,7 +452,7 @@ public final class LockOnClient {
 		return length > 1.0E-3 && to.scale(1.0 / length).dot(player.getViewVector(1.0F)) < Math.cos(Math.toRadians(AWAY_DEGREES));
 	}
 
-	/** A bracket round the target, in his ki colour, breathing a little; gone a moment after the pick (SHOWN_MS). */
+	/** The lock's mark: a small dot on the region aimed at (Kitchen draws no bracket or region name). */
 	private static void marker(GuiGraphicsExtractor graphics) {
 		DeltaTracker delta = net.minecraft.client.Minecraft.getInstance().getDeltaTracker();
 		Minecraft minecraft = Minecraft.getInstance();
@@ -506,43 +480,13 @@ public final class LockOnClient {
 		double tan = Math.tan(Math.toRadians(camera.getFov()) / 2.0);
 		int sx = (int)(w / 2.0 * (1.0 - x / z / (tan * w / h)));
 		int sy = (int)(h / 2.0 * (1.0 - y / z / tan));
-		boolean unseen = LockOn.unseen(player);
-		if (soft() || unseen) {
-			// the social lock, or a lock on one who hasn't seen you (a stealth kill's chance, Andy): one small dot
-			graphics.fill(sx - DOT - 1, sy - DOT - 1, sx + DOT + 2, sy + DOT + 2, DOT_EDGE);
-			graphics.fill(sx - DOT, sy - DOT, sx + DOT + 1, sy + DOT + 1, soft() ? dotColour.applyAsInt(target) : DOT_COLOR);
-			if (soft()) {
-				dotX = sx;
-				dotY = sy;
-			}
-			return;
-		}
-		// a new target or region shows the bracket; it fades a moment later (SHOWN_MS)
-		long now = net.minecraft.util.Util.getMillis();
-		if (target.getId() != shownFor || picked != shownRegion) {
-			shownFor = target.getId();
-			shownRegion = picked;
-			shownAt = now;
-		}
-		long age = now - shownAt;
-		float fading = age <= SHOWN_MS ? 1.0F : 1.0F - Math.min(1.0F, (age - SHOWN_MS) / (float) FADE_MS);
-		float shown = Math.max(FADED, fading);
-		int alpha = Math.round(255 * shown);
-		Integer form = player.getAttached(ZFighterPower.FORM);
-		int color = Powers.has(player, ZFighterPower.INSTANCE) ? ZFighterKiGlow.color(player, form == null ? 0 : form) : COLOR;
-		color = alpha << 24 | color & 0xFFFFFF;
-		int s = (picked == Region.TORSO ? MARKER : MARKER_SMALL) + Math.round(1.5F * Mth.sin((player.tickCount + partial) * 0.3F));
-		for (int sideX = -1; sideX <= 1; sideX += 2) {
-			for (int sideY = -1; sideY <= 1; sideY += 2) {
-				int cx = sx + sideX * s, cy = sy + sideY * s;
-				graphics.fill(Math.min(cx, cx - sideX * ARM), cy, Math.max(cx, cx - sideX * ARM) + 1, cy + 1, color);
-				graphics.fill(cx, Math.min(cy, cy - sideY * ARM), cx + 1, Math.max(cy, cy - sideY * ARM) + 1, color);
-			}
-		}
-		// the region's name under it, where there's a choice of more than one and he has learned Called Shots to pick one
-		if (fading > FADED && LockOnRegions.regions(target).size() > 1) {
-			Component name = picked.displayName(BodyPlan.of(target));
-			graphics.centeredText(minecraft.font, name, sx, sy + s + 3, color);
+		// Andy (Vanilla+, 2026-12-10: "remove the torso label on the lockon? since theres no hails it can just use the dot"):
+		// every lock is the one small dot, on the region aimed at; no bracket and no region name
+		graphics.fill(sx - DOT - 1, sy - DOT - 1, sx + DOT + 2, sy + DOT + 2, DOT_EDGE);
+		graphics.fill(sx - DOT, sy - DOT, sx + DOT + 1, sy + DOT + 1, soft() ? dotColour.applyAsInt(target) : DOT_COLOR);
+		if (soft()) {
+			dotX = sx;
+			dotY = sy;
 		}
 	}
 }
