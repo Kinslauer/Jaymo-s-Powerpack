@@ -280,7 +280,8 @@ public final class Tomes {
 		});
 		// a caster's tome, now and then: a necromancer's is death's, a blood witch's blood's, a shaman's fire's, a wizard's any of the rest
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (entity instanceof Worker caster && Sorcery.isCaster(caster.role()) && source.getEntity() instanceof ServerPlayer
+			// (one who fought with a tome drops that one instead, always: TomeCasters)
+			if (entity instanceof Worker caster && Sorcery.isCaster(caster.role()) && !TomeCasters.carries(entity) && source.getEntity() instanceof ServerPlayer
 				&& entity.level() instanceof ServerLevel level && level.getRandom().nextFloat() < CASTER_DROP) {
 				entity.spawnAtLocation(level, new ItemStack(TOMES.get(elementFor(caster.role(), level.getRandom()))));
 			}
@@ -295,7 +296,7 @@ public final class Tomes {
 		});
 	}
 
-	private static String elementFor(int role, RandomSource random) {
+	static String elementFor(int role, RandomSource random) {
 		if (role == Sorcery.NECROMANCER) {
 			return "death";
 		}
@@ -335,7 +336,7 @@ public final class Tomes {
 	}
 
 	/** Whether the book in that hand floats off the right shoulder (the hand's own side), else the left. */
-	public static boolean floatsRight(Player player, boolean off) {
+	public static boolean floatsRight(LivingEntity player, boolean off) {
 		return (player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT) != off;
 	}
 
@@ -412,12 +413,12 @@ public final class Tomes {
 	}
 
 	/** {@code tome}'s base glyph count. */
-	private static int glyphs(String element) {
+	static int glyphs(String element) {
 		return GLYPHS.getOrDefault(element, DEFAULT_GLYPHS);
 	}
 
 	/** Sheds {@code count} glyphs (the enchanting table's runes) around {@code at}, and the element's own particle among them. */
-	private static void shed(ServerLevel level, Vec3 at, String element, float count) {
+	static void shed(ServerLevel level, Vec3 at, String element, float count) {
 		int n = Math.max(1, Math.round(count));
 		level.sendParticles(Fx.GLYPH, at.x, at.y, at.z, n, 0.25, 0.25, 0.25, 0.5);
 		level.sendParticles(Spellcraft.particle(element), at.x, at.y, at.z, Math.max(1, Math.round(n * OWN_SHARE)), 0.12, 0.12, 0.12, 0.02);
@@ -762,6 +763,15 @@ public final class Tomes {
 		}
 	}
 
+	/**
+	 * A bolt loosed by one of the folk from their tome ({@link TomeCasters}), as {@link #release} looses a player's: from
+	 * {@code start} along {@code dir}, {@code charge} (0 a tap, 1 full) of the way to a full one, at {@code strength}.
+	 */
+	static void loose(ServerLevel level, LivingEntity shooter, String element, Vec3 start, Vec3 dir, float charge, float strength) {
+		BOLTS.add(new Bolt(level, shooter.getUUID(), element, start, dir.normalize().scale(SPEED), charge, strength,
+			Math.round(QUICK_LIFE + charge * (FULL_LIFE - QUICK_LIFE))));
+	}
+
 	/** A bolt in flight, flown by the server: a trail of the element's particles mixed with the mana glow, stopped by the first creature or block. */
 	private static final class Bolt {
 		final ServerLevel level;
@@ -784,7 +794,7 @@ public final class Tomes {
 			this.life = life;
 		}
 
-		boolean aims(ServerPlayer shooter, LivingEntity e) {
+		boolean aims(LivingEntity shooter, LivingEntity e) {
 			if (e == shooter || !e.isAlive() || e.isSpectator() || !e.isPickable()) {
 				return false;
 			}
@@ -794,8 +804,9 @@ public final class Tomes {
 
 		/** Flies one tick; false once it has hit or run out. */
 		boolean step(MinecraftServer server) {
-			ServerPlayer shooter = server.getPlayerList().getPlayer(owner);
-			if (shooter == null || shooter.level() != level || life-- <= 0) {
+			// a player's, or (TomeCasters) one of the folk's
+			LivingEntity shooter = level.getEntity(owner) instanceof LivingEntity l ? l : null;
+			if (shooter == null || !shooter.isAlive() && !(shooter instanceof ServerPlayer) || shooter.level() != level || life-- <= 0) {
 				return false;
 			}
 			Vec3 from = pos, to = from.add(vel);
@@ -841,7 +852,7 @@ public final class Tomes {
 			return true;
 		}
 
-		private void hit(ServerPlayer shooter, LivingEntity target) {
+		private void hit(LivingEntity shooter, LivingEntity target) {
 			float scale = 1.0F;
 			if (element.equals("restoration")) {
 				if (Restoration.undead(target)) {
@@ -853,7 +864,9 @@ public final class Tomes {
 					PowersCompat.closeCut(target);
 					level.sendParticles(Restoration.GOLD_MOTE, target.getX(), target.getY(0.6), target.getZ(), 16, 0.35, 0.5, 0.35, 0.02);
 					level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.2F, 1.3F);
-					Restoration.credit(level, shooter, target, false);
+					if (shooter instanceof ServerPlayer player) {
+						Restoration.credit(level, player, target, false);
+					}
 				}
 				return;
 			}

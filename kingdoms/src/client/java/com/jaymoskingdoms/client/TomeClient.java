@@ -179,8 +179,8 @@ final class TomeClient {
 		if (living.isSwinging()) {
 			return flip(living.getSwingAnimation(0.0F));
 		}
-		if (living instanceof Player player && TomeFloat.afloat(player, off)) {
-			float turned = TomeFloat.turning(player, off, Util.getMillis());
+		if (TomeFloat.afloat(living, off)) {
+			float turned = TomeFloat.turning(living, off, Util.getMillis());
 			return turned >= 0.0F ? flip(turned) : OPEN;
 		}
 		return CLOSED;
