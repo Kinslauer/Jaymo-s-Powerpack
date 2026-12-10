@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 22:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-10 00:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -80,7 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2981 Avatar Addon 2c: Gravity earth orders and scrap cable, earth effects, block flash, boomerang polish (Powers, Kingdoms, 2026-12-09)
 - [ ] #2980 paranoid king's lines, sketch refused line, lang key check (Kingdoms, 2026-12-09)
 - [ ] #2979 Guides walk you there and say why when they won't; NPCs remember an open topic in talk (Kingdoms, 2026-12-09)
-- …and 1298 older ones.
+- …and 1276 older ones.
 
 ## Health
 
