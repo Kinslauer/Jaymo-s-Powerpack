@@ -536,7 +536,18 @@ public final class HouseOrders {
 		return e == null ? null : e.maker().make(level, f, variant);
 	}
 
+	/** The most buildings one hire screen lists. */
+	static final int MAX_DESIGNS = 40;
+
+	/**
+	 * What {@code f}'s builders can put up for {@code player}: on the hire screen ({@link HouseView}), with each one's size,
+	 * price and a model; a client without it gets them listed in talk, a page at a time.
+	 */
 	private static void designs(ServerLevel level, ServerPlayer player, LivingEntity speaker, Faction f, Ask ask, int page) {
+		if (HouseView.canShow(player)) {
+			HouseView.open(level, player, speaker, f, ask);
+			return;
+		}
 		List<Design> all = designs(level, player, f);
 		int first = Math.max(0, Math.min(page, Math.max(0, (all.size() - 1) / PAGE))) * PAGE;
 		List<Menus.Choice> choices = new ArrayList<>();
@@ -602,7 +613,7 @@ public final class HouseOrders {
 	}
 
 	/** The order is taken: the plan to set it with, in hand. */
-	private static void order(ServerLevel level, ServerPlayer player, LivingEntity speaker, Faction f, Ask ask, Design d, boolean buy) {
+	static void order(ServerLevel level, ServerPlayer player, LivingEntity speaker, Faction f, Ask ask, Design d, boolean buy) {
 		MinecraftServer server = level.getServer();
 		if (refusal(server, player, f, ask.gift()) != null) {
 			menu(level, player, speaker, f);

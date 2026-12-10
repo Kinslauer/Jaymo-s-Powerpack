@@ -289,6 +289,11 @@ public final class MasonTable {
 			}
 			return;
 		}
+		if (act.action() == MasonNet.LOOK || act.action() == MasonNet.LOOK_BOOK) {
+			// (its own screen too: a design's or book's model, the table's screen kept behind it)
+			HouseView.look(player, act.name(), act.action() == MasonNet.LOOK_BOOK);
+			return;
+		}
 		String name = act.name().toLowerCase(java.util.Locale.ROOT);
 		Component note = captured(() -> {
 			switch (act.action()) {

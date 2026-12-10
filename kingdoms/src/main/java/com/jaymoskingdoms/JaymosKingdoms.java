@@ -141,6 +141,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("commission attachment: {}", Commissions.COMMISSIONS);
 		DesignUploads.register();
 		MasonNet.register();
+		HouseView.register();
 		MasonTable.register();
 		// players' houses ordered from a town's builders: the plan, the orders
 		HousePlan.register();
