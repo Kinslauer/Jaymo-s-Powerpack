@@ -3739,3 +3739,13 @@ Off whenever Jaymo's Powers is installed (Powers' and Kingdoms' own win).
 - Blows still land where they struck (a blow to the head tips the whole body over); held, dragged, pinned (butcher table), keeling-over and wall-slumped bodies still use the old point physics, and a body goes back to it if the solver ever fails.
 - Code: `ragdoll/physics/` (ported from Frostfleee Library Modules, MIT notice in `LICENSE_ragdoll_deaths`), `ragdoll/RigidParts` (our rigs as boxes and joints, points to parts and back), `RagdollBody` runs it. `tools/ragdoll_sim` checks pass (depth now measured from the boxes' corners).
 - Built; checked in the ragdoll sims, not played.
+
+## 0.8.6 (2026-12-10): Shadowboxing, just for show (#3067)
+
+Off whenever Jaymo's Powers is installed (Powers' own shadowboxing wins).
+
+- Shadowboxing is back from Jaymo's Powers, purely for the look. Hold I (Powers' key) or pick Shadowbox on the ] wheel, and you throw punch-and-kick combos at nothing. You get Powers' fighting stance, the bounce, the side and spinning kicks, its martial-arts moves, and a swish and a puff of air on every blow.
+- It earns nothing, heals nothing and hits no one. There's no mastery, no Might and no training.
+- When you hold I, it starts again once you stand still. When you pick it on the wheel, it carries on until you move, press Sneak or pick it again. Sitting down ends it.
+- Everyone gets all seven of Powers' combos from the start, since there are no abilities in Kitchen to unlock them.
+- Left out: the heavy-gravity stance (it needs training weights or a gravity field, and Kitchen has neither) and shadowboxing beside a partner (it only mattered for mastery).
