@@ -18,6 +18,8 @@ public abstract class ThrustPoseMixin {
 		if (!(state instanceof FabricRenderState data)) {
 			return;
 		}
+		// the legs form: the game's own legs aren't drawn (NaniteLegs draws the nanites' instead)
+		com.jaymospowers.client.power.nanite.look.NaniteLegs.hideLegs((HumanoidModel<?>) (Object) this, state);
 		final ThrustLook.Pose thrust = data.getData(CloudRegistry.THRUST);
 		if (thrust != null && thrust.posed()) {
 			ThrustLook.pose((HumanoidModel<?>) (Object) this, state, thrust);

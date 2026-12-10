@@ -1256,12 +1256,10 @@ public final class CubeCloud {
 			case GLIDER -> FormShapes.glider();
 			case CUSHION -> FormShapes.cushion();
 			case SQUEEZE -> FormShapes.squeeze();
-			case HUMAN, CLIMB, BALL, SWARM, WALL, BRIDGE, SAY, THRUST, GRAPPLE -> null;
+			case HUMAN, LEGS, RISEN, BALL, SWARM, WALL, BRIDGE, SAY, THRUST, GRAPPLE -> null;
 		};
-		// the climber and the ball: shapes that move with you, worked out from where each cube sits on the body now
+		// shapes that move with you, worked out from where each cube sits on the body now
 		this.live = switch (newForm) {
-			case CLIMB -> ClimbShape.of(this.n, this.pos, this.phase, this.priority, frame.bodyYaw);
-			case BALL -> BallShape.of(this.n, this.pos, this.phase, this.priority, frame.bodyYaw);
 			case SWARM -> SwarmShape.of(this.n, this.phase, this.priority);
 			case WALL -> WallShape.of(this.n, this.pos, this.phase, this.priority, frame.bodyYaw);
 			case BRIDGE -> BridgeShape.of(this.n, this.pos, this.phase, this.priority);
@@ -1386,22 +1384,9 @@ public final class CubeCloud {
 				this.sparks.add(midX, midY, midZ, (float) Math.cos(angle) * speed, this.jitter(2.0F), (float) Math.sin(angle) * speed,
 					0.2F + (float) this.random.nextDouble() * 0.2F);
 			}
-		} else if (newForm == NanoForm.CLIMB && this.live instanceof ClimbShape climb) {
-			// where the body takes hold, a few nanites splash out flat across the wall
-			final float reach = climb.wallDistance();
-			final float wx = -Mth.sin(yawNow);
-			final float wz = Mth.cos(yawNow);
-			for (int k = 0; k < 40; k++) {
-				final double angle = this.random.nextDouble() * Math.PI * 2.0;
-				final float speed = 1.0F + 1.6F * this.rnd();
-				final float side = (float) Math.cos(angle) * speed;
-				final float up = (float) Math.sin(angle) * speed;
-				this.motes.add(wx * (reach - 0.03F), 0.98F, wz * (reach - 0.03F), -wz * side, up, wx * side,
-					0.35F + 0.25F * this.rnd(), this.naniteColor(), 0.5F / 16.0F * (0.45F + 0.35F * this.rnd()), 0.0F, 3.5F, NO_FLOOR);
-			}
 		}
 		float low = 0.0F;
-		float high = newForm == NanoForm.BALL ? BallShape.RADIUS * 2.0F : newForm == NanoForm.SWARM ? SwarmShape.MIDDLE + SwarmShape.RADIUS : 1.9F;
+		float high = newForm == NanoForm.SWARM ? SwarmShape.MIDDLE + SwarmShape.RADIUS : 1.9F;
 		if (this.live instanceof SayShape say) {
 			low = say.middleY(frame) - say.height * 0.5F;
 			high = say.middleY(frame) + say.height * 0.5F;
@@ -1739,27 +1724,10 @@ public final class CubeCloud {
 		} else {
 			this.placeFormTargets(frame);
 		}
-		// a giant's glider, ball or climber is a giant one (and a tiny you's a tiny one): the shape spreads out from your
+		// a giant's glider is a giant one (and a tiny you's a tiny one): the shape spreads out from your
 		// feet, its cubes keeping their own size, the way a giant's body does
 		final float k = frame.scale;
 		if (Math.abs(k - 1.0F) < 1.0E-3F) {
-			return;
-		}
-		if (this.form == NanoForm.CLIMB) {
-			// on a wall the shape already sits against the real wall: it grows along the wall and up, not into it
-			final float yaw = frame.bodyYaw * Mth.DEG_TO_RAD;
-			final float lx = Mth.cos(yaw);
-			final float lz = Mth.sin(yaw);
-			final float fx = -Mth.sin(yaw);
-			final float fz = Mth.cos(yaw);
-			for (int i = 0; i < this.n; i++) {
-				final int p = i * 3;
-				final float along = this.targetPos[p] * lx + this.targetPos[p + 2] * lz;
-				final float toward = this.targetPos[p] * fx + this.targetPos[p + 2] * fz;
-				this.targetPos[p] = lx * along * k + fx * toward;
-				this.targetPos[p + 1] *= k;
-				this.targetPos[p + 2] = lz * along * k + fz * toward;
-			}
 			return;
 		}
 		for (int i = 0; i < this.n * 3; i++) {
@@ -2043,8 +2011,7 @@ public final class CubeCloud {
 				this.motion[p] * this.motion[p] + this.motion[p + 1] * this.motion[p + 1] + this.motion[p + 2] * this.motion[p + 2]
 			);
 			// (only cubes flying loose light up with speed: a settled body's own swinging legs, running, don't)
-			// (nor a rolling ball's: that's the ball turning, not its nanites flying)
-			final boolean settled = (this.form == NanoForm.HUMAN || this.form == NanoForm.BALL) && !this.falls[i] && pulled >= LOCK_START + LOCK_LENGTH;
+			final boolean settled = this.form == NanoForm.HUMAN && !this.falls[i] && pulled >= LOCK_START + LOCK_LENGTH;
 			final float fromSpeed;
 			if (this.flow[i]) {
 				// flowing over the world: a faint glint on the cubes left well behind as they hurry after the body (the

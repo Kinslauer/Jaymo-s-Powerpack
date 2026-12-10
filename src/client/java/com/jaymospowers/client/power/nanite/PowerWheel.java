@@ -6,7 +6,6 @@ import java.util.List;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.jaymospowers.client.power.nanite.look.ScanPulse;
-import com.jaymospowers.power.nanite.form.ClimbRules;
 import com.jaymospowers.power.nanite.form.DecoyRules;
 import com.jaymospowers.power.nanite.form.FormRules;
 import com.jaymospowers.power.nanite.form.Gestures;
@@ -668,14 +667,12 @@ public final class PowerWheel extends Screen {
 
 		// back to your own body
 		switch (form) {
-			case BALL -> slots.add(new Slot(Txt.s("wheel.stand_up", "Stand up"), Txt.s("wheel.stand_up.does", "Back on your feet."), null, icon(Items.SLIME_BALL), () -> act(NanoPayloads.Action.UNBALL))
-				.quick(Txt.s("wheel.tap", "tap %s", crouch)));
+			case LEGS, RISEN -> slots.add(new Slot(Txt.s("wheel.own_legs", "Your own legs"), Txt.s("wheel.own_legs.does", "The nanites pour back into your own two legs."),
+				null, icon(Items.LEATHER_BOOTS), () -> act(NanoPayloads.Action.LEGS)).quick(press(NanoInput.LEGS_KEY)));
 			case SWARM -> slots.add(new Slot(Txt.s("wheel.pull_together", "Pull together"), Txt.s("wheel.back_into_body", "Back into your body."), null, icon(Items.AMETHYST_SHARD),
 				() -> act(NanoPayloads.Action.UNSWARM)).quick(crouch + " + " + jump));
 			case THRUST -> slots.add(new Slot(Txt.s("wheel.thrusters_off", "Thrusters off"), Txt.s("wheel.thrusters_off.does", "Cut the jets (the glider or a soft landing catches you)."), null,
 				icon(Items.FIREWORK_ROCKET), () -> act(NanoPayloads.Action.UNTHRUST)).quick(Txt.s("wheel.twice", "%s twice", jump)));
-			case CLIMB -> slots.add(new Slot(Txt.s("wheel.let_go", "Let go"), Txt.s("wheel.let_go_wall", "Let go of the wall."), null, icon(Items.LADDER), () -> act(NanoPayloads.Action.UNCLIMB))
-				.quick(crouch));
 			case MOB -> slots.add(new Slot(Txt.s("wheel.change_back", "Change back"), Txt.s("wheel.back_into_own_body", "Back into your own body."), null, icon(Items.PLAYER_HEAD),
 				() -> act(NanoPayloads.Action.UNMOB)).quick(Txt.s("wheel.double_tap_away", "double-tap %s looking away", crouch)));
 			case BLOCK -> slots.add(new Slot(Txt.s("wheel.change_back", "Change back"), Txt.s("wheel.back_into_own_body", "Back into your own body."), null, icon(Items.PLAYER_HEAD),
@@ -696,9 +693,11 @@ public final class PowerWheel extends Screen {
 					icon(Items.AMETHYST_SHARD), () -> act(NanoPayloads.Action.SWARM)).quick(quick(Gestures.SWARM, crouch + " + " + jump, NanoInput.SWARM_KEY)),
 					com.jaymospowers.power.nanite.form.EnergyRules.SWARM_START, com.jaymospowers.power.nanite.form.EnergyRules.SWARM * 20.0F));
 			}
-			if (state.feature(NanoFeatures.BALL)) {
-				slots.add(new Slot(Txt.s("wheel.ball", "Ball"), Txt.s("wheel.ball.does", "Roll up into a ball: fast, bouncy, and no fall damage."), busy, icon(Items.SLIME_BALL),
-					() -> act(NanoPayloads.Action.BALL_KEY)).quick(quick(Gestures.BALL, Txt.s("wheel.ball.gesture", "sprint, then %s", crouch), NanoInput.BALL_KEY)));
+			// (Andy's picks l1-l4) the legs form: free to stay in, and from it the six legs rise
+			if (state.feature(NanoFeatures.LEGS)) {
+				slots.add(new Slot(Txt.s("wheel.legs", "Nanite legs"), Txt.s("wheel.legs.does",
+					"Your lower half pours into nanites: quiet steps and no fall damage. From there, rise up onto six legs."), riding ? busy : null,
+					icon(Items.AMETHYST_CLUSTER), () -> act(NanoPayloads.Action.LEGS)).quick(press(NanoInput.LEGS_KEY)));
 			}
 		}
 		if ((form == NanoForm.HUMAN || form == NanoForm.GLIDER) && state.feature(NanoFeatures.THRUST)) {
@@ -715,11 +714,6 @@ public final class PowerWheel extends Screen {
 				slots.add(new Slot(Txt.s("wheel.glider", "Glider"), Txt.s("wheel.glider.does", "Spread out into wings and glide where you look."),
 					busy != null ? busy : grounded ? Txt.s("wheel.glider.why_not", "Jump first: it opens in the air") : null, icon(Items.FEATHER), () -> act(NanoPayloads.Action.GLIDE))
 					.quick(quick(Gestures.GLIDE, Txt.s("wheel.glider.gesture", "%s while falling", jump), NanoInput.GLIDE_KEY)));
-			}
-			if (state.feature(NanoFeatures.CLIMB)) {
-				slots.add(new Slot(Txt.s("wheel.climb", "Wall climber"), Txt.s("wheel.climb.does", "Grab the wall in front of you and climb it."),
-					riding ? busy : wallAhead(player) ? null : Txt.s("wheel.climb.why_not", "Face a tall wall, right up close"), icon(Items.LADDER), () -> act(NanoPayloads.Action.CLIMB))
-					.quick(quick(Gestures.CLIMB, Txt.s("wheel.climb.gesture", "run and %s at a wall", jump), NanoInput.CLIMB_KEY)));
 			}
 			if (state.feature(NanoFeatures.BRIDGE)) {
 				final float perBlock = com.jaymospowers.power.nanite.form.EnergyRules.BRIDGE_PER_BLOCK;
@@ -747,7 +741,18 @@ public final class PowerWheel extends Screen {
 				busy != null ? busy : player.isFallFlying() || !grounded ? Txt.s("wheel.wall.why_not", "Stand on the ground") : null, icon(Items.SHIELD), () -> act(NanoPayloads.Action.WALL))
 				.quick(Txt.s("wheel.hold", "hold %s", key(NanoInput.WALL_KEY))), com.jaymospowers.power.nanite.form.EnergyRules.WALL_START, com.jaymospowers.power.nanite.form.EnergyRules.WALL * 20.0F));
 		}
-		if ((form == NanoForm.HUMAN || form == NanoForm.GLIDER || form == NanoForm.THRUST || form == NanoForm.CLIMB || form == NanoForm.GRAPPLE)
+		// (Andy's picks r1, r2) in the legs form: rise up onto the six legs (two blocks up, walls and ceilings), or settle back down
+		if (form == NanoForm.LEGS && state.feature(NanoFeatures.LEGS)) {
+			slots.add(priced(player, new Slot(Txt.s("wheel.rise", "Rise up"), Txt.s("wheel.rise.does",
+				"Six legs lift you two blocks up and walk you anywhere: up walls, along ceilings, over gaps. Sneak to get lower."), riding ? busy : null,
+				icon(Items.AMETHYST_CLUSTER), () -> act(NanoPayloads.Action.RISE))
+				.quick(quick(Gestures.CLIMB, Txt.s("wheel.rise.gesture", "walk into a tall wall"), NanoInput.RISE_KEY)),
+				com.jaymospowers.power.nanite.form.EnergyRules.ARMS * 2.0F, com.jaymospowers.power.nanite.form.EnergyRules.ARMS * 20.0F));
+		} else if (form == NanoForm.RISEN) {
+			slots.add(new Slot(Txt.s("wheel.settle", "Settle down"), Txt.s("wheel.settle.does", "The six legs set you down on two again."), null,
+				icon(Items.AMETHYST_SHARD), () -> act(NanoPayloads.Action.RISE)).quick(press(NanoInput.RISE_KEY)));
+		}
+		if ((form == NanoForm.HUMAN || form == NanoForm.GLIDER || form == NanoForm.THRUST || com.jaymospowers.power.nanite.form.NanoArms.legsForm(form) || form == NanoForm.GRAPPLE)
 			&& state.feature(NanoFeatures.GRAPPLE)) {
 			final BlockHitResult aim = NanoInput.grappleAim(player);
 			slots.add(priced(player, new Slot(Txt.s("wheel.grapple", "Grapple arm"), Txt.s("wheel.grapple.does", "Shoot an arm at the block you're looking at and reel yourself in."),
@@ -773,7 +778,7 @@ public final class PowerWheel extends Screen {
 			slots.add(new Slot(Txt.s("wheel.own_size", "Your own size"), Txt.s("wheel.own_size.does", "Back to your own size."), null, icon(Items.IRON_INGOT), () -> act(NanoPayloads.Action.SIZE))
 				.quick(press(NanoInput.SIZE_KEY)));
 		} else if (state.feature(NanoFeatures.SIZE) && SizeRules.keepsSize(form)) {
-			final String noRoom = form == NanoForm.CLIMB ? Txt.s("wheel.size.why_not", "No room on a wall: grow first, then climb") : null;
+			final String noRoom = form == NanoForm.RISEN ? Txt.s("wheel.size.why_not", "Not up on the six legs: settle down first") : null;
 			slots.add(priced(player, new Slot(Txt.s("wheel.tiny", "Tiny"), Txt.s("wheel.tiny.does", "Shrink small enough to walk through a hole a block high."), noRoom, icon(Items.IRON_NUGGET),
 				() -> act(NanoPayloads.Action.SIZE_TINY)).quick(press(NanoInput.SIZE_KEY)),
 				com.jaymospowers.power.nanite.form.EnergyRules.TINY_START, 0.0F));
@@ -866,15 +871,6 @@ public final class PowerWheel extends Screen {
 		}
 		return new Slot(Txt.s("wheel.copy", "Copy"), Txt.s("wheel.copy.does", "Look at a mob, a player or a block to copy it."),
 			Txt.s("wheel.copy.why_not", "Look at a mob, a player or a block"), icon(Items.PLAYER_HEAD), use);
-	}
-
-	/** Is there a wall in front of you, tall enough and faced squarely enough for the wall climber to take hold? */
-	private static boolean wallAhead(final LocalPlayer player) {
-		if (!ClimbRules.canHold(player)) {
-			return false;
-		}
-		final ClimbRules.Wall wall = ClimbRules.wall(player);
-		return wall != null && ClimbRules.facing(player, wall) > NanoServer.CLIMB_FACING && ClimbRules.tallWall(player, wall);
 	}
 
 	private static String key(final KeyMapping mapping) {

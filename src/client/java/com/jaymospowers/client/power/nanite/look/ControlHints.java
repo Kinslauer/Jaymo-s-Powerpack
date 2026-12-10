@@ -75,11 +75,24 @@ public final class ControlHints {
 		final boolean blast = state.feature(NanoFeatures.KINETIC) && KineticRules.releasesFrom(state.form())
 			&& NanoAttachments.charge(player) >= KineticRules.MIN_RELEASE;
 		switch (state.form()) {
-			case CLIMB -> {
-				title.append(Txt.s("hint.title.wall_climber", "Wall climber"));
-				lines.add(new Line(Txt.s("hint.keys.move_keys", "Move keys"), Txt.s("hint.does.climb", "climb")));
-				lines.add(new Line(jump, Txt.s("hint.does.leap_off", "leap off")));
-				lines.add(new Line(crouch, Txt.s("hint.does.let_go", "let go")));
+			case LEGS -> {
+				title.append(Txt.s("hint.title.nanite_legs", "Nanite legs"));
+				final String rise = NanoInput.RISE_KEY.isUnbound() ? Txt.s("hint.keys.power_wheel", "Power wheel") : key(NanoInput.RISE_KEY);
+				lines.add(new Line(rise, Txt.s("hint.does.rise_up", "rise up on six legs")));
+				if (NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.CLIMB)) {
+					lines.add(new Line(Txt.s("hint.keys.walk_into_wall", "Walk into a tall wall"), Txt.s("hint.does.climb_it", "climb it")));
+				}
+				if (tools) {
+					lines.add(new Line(Txt.s("hint.keys.empty_hand", "Empty hand"), Txt.s("hint.does.dig", "dig")));
+				}
+			}
+			case RISEN -> {
+				title.append(Txt.s("hint.title.six_legs", "Six legs"));
+				lines.add(new Line(Txt.s("hint.keys.move_keys", "Move keys"), Txt.s("hint.does.walk_anywhere", "walk anywhere: walls, ceilings")));
+				lines.add(new Line(jump + " / " + crouch, Txt.s("hint.does.up_down_wall", "up / down a wall")));
+				lines.add(new Line(crouch, Txt.s("hint.does.get_lower", "get lower")));
+				final String settle = NanoInput.RISE_KEY.isUnbound() ? Txt.s("hint.keys.power_wheel", "Power wheel") : key(NanoInput.RISE_KEY);
+				lines.add(new Line(settle, Txt.s("hint.does.settle_down", "settle down")));
 				if (state.feature(NanoFeatures.CHAMELEON)) {
 					lines.add(new Line(Txt.s("hint.keys.hold_still", "Hold still"), Txt.s("hint.does.blend_into_the_wall", "blend into the wall")));
 				}
@@ -100,8 +113,8 @@ public final class ControlHints {
 				if (landing) {
 					lines.add(new Line(Txt.s("hint.keys.hold_as_you_land", "Hold %s as you land", crouch), Txt.s("hint.does.superhero_landing", "superhero landing")));
 				}
-				if (state.feature(NanoFeatures.CLIMB) && NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.CLIMB)) {
-					lines.add(new Line(Txt.s("hint.keys.fly_into_wall", "Fly into a wall holding %s", key(keys.keyUp)), Txt.s("hint.does.grab_it", "grab it")));
+				if (state.feature(NanoFeatures.LEGS) && NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.CLIMB)) {
+					lines.add(new Line(Txt.s("hint.keys.fly_into_wall", "Fly into a wall holding %s", key(keys.keyUp)), Txt.s("hint.does.grab_it_legs", "six legs grab it")));
 				}
 			}
 			case THRUST -> {
@@ -114,15 +127,6 @@ public final class ControlHints {
 				}
 				if (tools) {
 					lines.add(new Line(Txt.s("hint.keys.empty_hand", "Empty hand"), Txt.s("hint.does.dig", "dig")));
-				}
-			}
-			case BALL -> {
-				title.append(Txt.s("hint.title.ball", "Ball"));
-				lines.add(new Line(Txt.s("hint.keys.hold", "Hold %s", jump), Txt.s("hint.does.bounce_higher", "bounce higher")));
-				lines.add(new Line(Txt.s("hint.keys.hold", "Hold %s", crouch), Txt.s("hint.does.brake", "brake")));
-				lines.add(new Line(Txt.s("hint.keys.tap", "Tap %s", crouch), Txt.s("hint.does.stand_up", "stand up")));
-				if (state.feature(NanoFeatures.KINETIC) && NanoAttachments.charge(player) >= KineticRules.MIN_RELEASE) {
-					lines.add(new Line(Txt.s("hint.keys.roll_into_something", "Roll into something"), Txt.s("hint.does.kinetic_blast", "kinetic blast")));
 				}
 			}
 			case SWARM -> {

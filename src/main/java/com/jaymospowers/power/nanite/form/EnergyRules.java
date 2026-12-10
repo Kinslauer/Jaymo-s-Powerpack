@@ -77,7 +77,7 @@ public final class EnergyRules {
 			case SWARM -> SWARM;
 			case WALL -> WALL;
 			case MOB -> MOB;
-			case CLIMB -> ARMS;
+			case RISEN -> ARMS; // (Andy's pick r6: up on the six legs; the legs form on the ground is free)
 			default -> 0.0F;
 		};
 		if (size == SizeRules.GIANT) {

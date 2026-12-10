@@ -53,8 +53,10 @@ public record NanoState(
 		MobCopy.CODEC.optionalFieldOf("mob").forGetter(NanoState::mob)
 	).apply(instance, (form, block, snapped, hidden, features, absorbed, starterGiven, text, suited, mimic, mob) -> {
 		// a grapple in progress isn't saved: you come back standing (GRAPPLE without a hold turns back into the normal body);
-		// the same for a mob copy whose mob can't be read any more
-		final NanoForm loaded = form == NanoForm.GRAPPLE || form == NanoForm.MOB && mob.isEmpty() ? NanoForm.HUMAN : form;
+		// the same for a mob copy whose mob can't be read any more, and for the ball (Andy 2026-12-10: gone); risen on the six
+		// legs you come back in the legs form, on the ground
+		final NanoForm loaded = form == NanoForm.GRAPPLE || form == NanoForm.BALL || form == NanoForm.MOB && mob.isEmpty() ? NanoForm.HUMAN
+			: form == NanoForm.RISEN ? NanoForm.LEGS : form;
 		return new NanoState(loaded, block, snapped, hidden, features, absorbed, starterGiven, text, suited, mimic, Optional.empty(),
 			loaded == NanoForm.MOB ? mob : Optional.empty(), false);
 	}));

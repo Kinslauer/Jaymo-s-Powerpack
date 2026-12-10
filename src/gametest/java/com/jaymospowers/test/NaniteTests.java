@@ -64,7 +64,7 @@ public final class NaniteTests {
 		check(helper, NanoOpening.open(player, NanoFeatures.GLIDER), "a new host has the glider");
 		check(helper, NanoOpening.open(player, NanoFeatures.SUIT), "a new host has the suit");
 		check(helper, NanoOpening.open(player, NanoFeatures.SWARM), "a new host has the scout swarm (the first form)");
-		check(helper, !NanoOpening.open(player, NanoFeatures.BALL), "a new host doesn't have the ball yet");
+		check(helper, !NanoOpening.open(player, NanoFeatures.BARRAGE), "a new host doesn't have the barrage yet");
 		check(helper, !NanoOpening.mastered(player), "a new host hasn't mastered them all");
 		helper.succeed();
 	}
@@ -95,7 +95,7 @@ public final class NaniteTests {
 	@GameTest
 	public void creativeHasEveryPower(final GameTestHelper helper) {
 		final ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.CREATIVE);
-		check(helper, NanoOpening.open(player, NanoFeatures.BALL | NanoFeatures.SWARM | NanoFeatures.SLIP), "creative has every power");
+		check(helper, NanoOpening.open(player, NanoFeatures.BARRAGE | NanoFeatures.SWARM | NanoFeatures.SLIP), "creative has every power");
 		helper.succeed();
 	}
 

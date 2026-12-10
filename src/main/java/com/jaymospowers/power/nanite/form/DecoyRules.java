@@ -47,7 +47,7 @@ public final class DecoyRules {
 	 */
 	public static boolean sendsFrom(final NanoForm form) {
 		return switch (form) {
-			case HUMAN, GLIDER, THRUST, CLIMB, GRAPPLE, BALL, SQUEEZE, CUSHION -> true;
+			case HUMAN, GLIDER, THRUST, LEGS, RISEN, GRAPPLE, SQUEEZE, CUSHION -> true;
 			default -> false;
 		};
 	}

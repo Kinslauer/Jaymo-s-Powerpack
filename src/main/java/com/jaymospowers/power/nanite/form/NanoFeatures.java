@@ -13,8 +13,10 @@ public final class NanoFeatures {
 	public static final int GLIDER = 1 << 3;
 	public static final int CUSHION = 1 << 4;
 	public static final int SQUEEZE = 1 << 5;
-	public static final int CLIMB = 1 << 6;
-	public static final int BALL = 1 << 7;
+	/** The legs form and rising up on six legs (was the wall climber's switch). */
+	public static final int LEGS = 1 << 6;
+	/** The nanite barrage (was the ball's switch; the ball is gone). */
+	public static final int BARRAGE = 1 << 7;
 	public static final int SWARM = 1 << 8;
 	public static final int WALL = 1 << 9;
 	public static final int BRIDGE = 1 << 10;
@@ -45,26 +47,26 @@ public final class NanoFeatures {
 	public static final int SLIP = 1 << 26;
 	public static final int SEEDS = 1 << 27; // move what you've put Seed Nanites into: lift, carry, set down, pour, throw, walk through, walk on
 
-	public static final int ALL = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | CLIMB | BALL | SWARM | WALL | BRIDGE | TOOLS | SAY | SCAN | SUIT | THRUST | MIMIC
+	public static final int ALL = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | LEGS | BARRAGE | SWARM | WALL | BRIDGE | TOOLS | SAY | SCAN | SUIT | THRUST | MIMIC
 		| GRAPPLE | COPY_NAME | MOB_COPY | CHAMELEON | LANDING | KINETIC | DECOY | SIZE | FLOW | SLIP | SEEDS;
 	/** "Everything on" from before climbing existed: saved players with that get climbing switched on too. */
 	public static final int ALL_BEFORE_CLIMB = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE;
 	/** "Everything on" from before the ball existed: those players get the ball switched on too. */
-	public static final int ALL_BEFORE_BALL = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | CLIMB;
+	public static final int ALL_BEFORE_BALL = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | LEGS;
 	/** "Everything on" from before the swarm existed. */
-	public static final int ALL_BEFORE_SWARM = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | CLIMB | BALL;
+	public static final int ALL_BEFORE_SWARM = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | LEGS | BARRAGE;
 	/** "Everything on" from before the shield wall existed. */
-	public static final int ALL_BEFORE_WALL = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | CLIMB | BALL | SWARM;
+	public static final int ALL_BEFORE_WALL = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | LEGS | BARRAGE | SWARM;
 	/** "Everything on" from before the bridge existed. */
-	public static final int ALL_BEFORE_BRIDGE = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | CLIMB | BALL | SWARM | WALL;
+	public static final int ALL_BEFORE_BRIDGE = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | LEGS | BARRAGE | SWARM | WALL;
 	/** "Everything on" from before nano tools existed. */
-	public static final int ALL_BEFORE_TOOLS = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | CLIMB | BALL | SWARM | WALL | BRIDGE;
+	public static final int ALL_BEFORE_TOOLS = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | LEGS | BARRAGE | SWARM | WALL | BRIDGE;
 	/** "Everything on" from before body text existed. */
-	public static final int ALL_BEFORE_SAY = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | CLIMB | BALL | SWARM | WALL | BRIDGE | TOOLS;
+	public static final int ALL_BEFORE_SAY = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | LEGS | BARRAGE | SWARM | WALL | BRIDGE | TOOLS;
 	/** "Everything on" from before the scan pulse existed. */
-	public static final int ALL_BEFORE_SCAN = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | CLIMB | BALL | SWARM | WALL | BRIDGE | TOOLS | SAY;
+	public static final int ALL_BEFORE_SCAN = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | LEGS | BARRAGE | SWARM | WALL | BRIDGE | TOOLS | SAY;
 	/** "Everything on" from before the suit existed. */
-	public static final int ALL_BEFORE_SUIT = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | CLIMB | BALL | SWARM | WALL | BRIDGE | TOOLS | SAY | SCAN;
+	public static final int ALL_BEFORE_SUIT = MASTER | BLOCK | BOAT | GLIDER | CUSHION | SQUEEZE | LEGS | BARRAGE | SWARM | WALL | BRIDGE | TOOLS | SAY | SCAN;
 	/** "Everything on" from before thrusters existed. */
 	public static final int ALL_BEFORE_THRUST = ALL_BEFORE_SUIT | SUIT;
 	/** "Everything on" from before mimicking existed. */
@@ -98,7 +100,7 @@ public final class NanoFeatures {
 	}
 
 	/** Names used by the /nano chat command, in the order they're listed. */
-	public static final List<String> NAMES = List.of("block", "boat", "glider", "cushion", "squeeze", "climb", "ball", "swarm", "wall", "bridge", "tools", "say", "scan", "suit", "thrust", "mimic", "grapple", "copyname", "mobcopy", "chameleon", "landing", "kinetic", "decoy", "size", "flow", "slip", "seeds");
+	public static final List<String> NAMES = List.of("block", "boat", "glider", "cushion", "squeeze", "legs", "barrage", "swarm", "wall", "bridge", "tools", "say", "scan", "suit", "thrust", "mimic", "grapple", "copyname", "mobcopy", "chameleon", "landing", "kinetic", "decoy", "size", "flow", "slip", "seeds");
 
 	public static int byName(final String name) {
 		return switch (name) {
@@ -107,8 +109,8 @@ public final class NanoFeatures {
 			case "glider" -> GLIDER;
 			case "cushion" -> CUSHION;
 			case "squeeze" -> SQUEEZE;
-			case "climb" -> CLIMB;
-			case "ball" -> BALL;
+			case "legs" -> LEGS;
+			case "barrage" -> BARRAGE;
 			case "swarm" -> SWARM;
 			case "wall" -> WALL;
 			case "bridge" -> BRIDGE;

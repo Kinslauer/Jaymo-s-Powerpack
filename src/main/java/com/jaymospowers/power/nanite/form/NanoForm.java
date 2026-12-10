@@ -19,10 +19,13 @@ public enum NanoForm {
 	CUSHION(null),
 	/** Squeezed into a small cube to fit through tight gaps. */
 	SQUEEZE(EntityDimensions.fixed(0.45F, 0.45F).withEyeHeight(0.32F)),
-	/** Clinging to a wall, held on by strands of nanites; normal box. */
-	CLIMB(null),
-	/** Rolled up into a ball: rolls fast, keeps going, and bounces. (New forms go at the end: saves store the number.) */
-	BALL(EntityDimensions.fixed(0.8F, 0.8F).withEyeHeight(0.5F)),
+	/**
+	 * The legs form (Andy 2026-12-10, in place of the wall climber and the ball): your lower half is nanites, walking as your
+	 * legs; normal box. Up on six legs it's {@link #RISEN}.
+	 */
+	LEGS(null),
+	/** Retired: the ball (Andy 2026-12-10, "remove the ball"). Never entered now; kept so saved form numbers still line up. */
+	BALL(null),
 	/** Come apart into a flying cloud of cubes: small enough for one-block holes. */
 	SWARM(EntityDimensions.fixed(0.6F, 0.6F).withEyeHeight(0.3F)),
 	/** Spread flat into a shield wall standing in front of you; you stay behind it (normal box). */
@@ -36,7 +39,12 @@ public enum NanoForm {
 	/** Reeled in by the grapple arm: the normal body, one arm stretched out into a strand to the spot it grabbed; normal box. */
 	GRAPPLE(null),
 	/** A copy of a mob (see {@link MobCopy}): the mob's own box, which depends on the mob, so it comes from the copy. */
-	MOB(null);
+	MOB(null),
+	/**
+	 * Up on the legs form's six legs from the waist (the Octo Core's arm walk, {@link NanoArms}): walking, climbing walls and
+	 * ceilings; normal box. (New forms go at the end: saves store the number.)
+	 */
+	RISEN(null);
 
 	private final @Nullable EntityDimensions dimensions;
 
@@ -51,7 +59,7 @@ public enum NanoForm {
 
 	/** The forms drawn as the normal body (every other form reshapes the body's cubes). Thrusters and the grapple keep the body's shape. */
 	public boolean bodyShaped() {
-		return this == HUMAN || this == THRUST || this == GRAPPLE;
+		return this == HUMAN || this == THRUST || this == GRAPPLE || this == LEGS || this == RISEN;
 	}
 
 	public static NanoForm byId(final int id) {

@@ -37,10 +37,7 @@ public final class NanoPayloads {
 		public static final int UNDISGUISE = 1;
 		public static final int SQUEEZE = 2;
 		public static final int EXPEL = 3;
-		/** Roll up into a ball (sprinting, then crouch). */
-		public static final int BALL = 4;
-		/** Stand back up out of the ball (crouch again). */
-		public static final int UNBALL = 5;
+		// (4 and 5 were the ball's: the ball is gone, Andy 2026-12-10)
 		/** Come apart into the scout swarm (crouch + jump). */
 		public static final int SWARM = 6;
 		/** Pull back together out of the swarm (crouch + jump again). */
@@ -69,24 +66,22 @@ public final class NanoPayloads {
 		public static final int DECOY = 18;
 		/** The size key: giant (or, crouching, tiny), or back to your own size. */
 		public static final int SIZE = 19;
-		/** The ball key: roll up from where you stand (no sprint needed). */
-		public static final int BALL_KEY = 20;
+		// (20 was the ball key)
 		/** The glider key: open the glider in mid-air (no fall needed first). */
 		public static final int GLIDE = 21;
 		/** The kinetic blast key: let the charge out (no crouch needed). */
 		public static final int KINETIC_KEY = 22;
 		/** The bridge key: stretch a bridge across the gap in front of you. */
 		public static final int BRIDGE = 23;
-		/** The wall climber key: grab the wall in front of you. */
-		public static final int CLIMB = 24;
+		/** The legs form key or wheel slot: your lower half into nanites, or back (Andy's pick l1). */
+		public static final int LEGS = 24;
 		/** The power wheel's giant: grow (whether or not crouch is held). */
 		public static final int SIZE_GIANT = 25;
 		/** The power wheel's tiny: shrink (whether or not crouch is held). */
 		public static final int SIZE_TINY = 26;
-		/** The power wheel's let go: off the wall. */
-		public static final int UNCLIMB = 27;
-		/** A charged ball rolled hard into something: let the charge out into it (the world checks). */
-		public static final int BOWL = 28;
+		/** In the legs form: rise up onto six legs, or settle back down (Andy's pick r1). */
+		public static final int RISE = 27;
+		// (28 was the ball's bowling)
 		/** A scan pulse went out (your game draws it): where powers cost energy, the world takes its cost. */
 		public static final int SCAN = 29;
 		/** The suit key with an enchanted book in hand: the suit soaks up its enchantments (see SuitEnchants). */
