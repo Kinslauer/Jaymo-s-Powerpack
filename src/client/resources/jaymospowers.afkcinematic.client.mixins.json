@@ -3,7 +3,8 @@
 	"package": "com.jaymospowers.client.mixin.afkcinematic",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"AfkCameraClearMixin"
+		"AfkCameraClearMixin",
+		"AfkCameraReturnMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0
