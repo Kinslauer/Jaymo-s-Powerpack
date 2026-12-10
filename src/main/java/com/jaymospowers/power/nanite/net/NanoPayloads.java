@@ -88,6 +88,12 @@ public final class NanoPayloads {
 		public static final int SOAK = 30;
 		/** (Andy's nanite pick Q9) Upload your stack: once every power is open, the swarm keeps a copy of you as you are now. */
 		public static final int UPLOAD = 31;
+		/** Left mouse held long enough: the long punch (Andy's picks p1 to p7). */
+		public static final int PUNCH = 32;
+		/** Still held after a long punch landed: the barrage starts (pick b1). */
+		public static final int BARRAGE = 33;
+		/** Let go: the barrage stops. */
+		public static final int UNBARRAGE = 34;
 
 		public static final Type<Action> TYPE = new Type<>(id("action"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC =

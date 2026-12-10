@@ -43,7 +43,9 @@ public final class NanoLook {
 		// (the legs form counts: only the legs are nanites, drawn by NaniteLegs over your own look)
 		return (nano.form() == com.jaymospowers.power.nanite.form.NanoForm.HUMAN || com.jaymospowers.power.nanite.form.NanoArms.legsForm(nano.form())) && !tool.any() && !grapple.any() && !grab.any()
 			&& kinetic.charge() <= 0.0F && kinetic.flash() <= 0.0F && !suitShowing && !nano.suited() && !skinChanging
-			&& !nano.blending() && !com.jaymospowers.power.nanite.form.DecoyRules.out(player);
+			&& !nano.blending() && !com.jaymospowers.power.nanite.form.DecoyRules.out(player)
+			// (a barrage: both arms are nanites, pick b7)
+			&& !com.jaymospowers.power.nanite.form.PunchRules.barraging(player);
 	}
 
 	/** How full this player's nanite energy is (0 to 1; full where powers cost nothing). */

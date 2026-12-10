@@ -71,8 +71,10 @@ public final class RaceHoldClient {
 		int lineage = player == null ? ZFighterLineage.NONE : ZFighterLineage.of(player);
 		boolean ember = player != null && EmberKindle.ember(player);
 		boolean blood = player != null && HeritageMoves.blood(player) != HeritageMoves.NONE;
+		boolean rubber = player != null && rubber(player);
 		boolean down = player != null && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && !player.isSpectator()
-			&& player.getMainHandItem().isEmpty() && (lineage == ZFighterLineage.VERDANT || lineage == ZFighterLineage.FROST || ember || blood)
+			&& player.getMainHandItem().isEmpty() && (lineage == ZFighterLineage.VERDANT || lineage == ZFighterLineage.FROST || ember || blood || rubber)
+			&& !com.jaymospowers.power.nanite.form.PunchRules.canPunch(player)
 			&& (claims(minecraft, player) || ember && EmberKindleClient.kindling() || blood && HeritageMovesClient.charging()
 			|| lineage == ZFighterLineage.FROST && fired) && !yielded(player);
 		// (0.14.0) Kindle times itself; (0.15.72) so do Thunderclap and Sunflare
@@ -84,7 +86,7 @@ public final class RaceHoldClient {
 			return;
 		}
 		held++;
-		if (lineage == ZFighterLineage.VERDANT) {
+		if (lineage == ZFighterLineage.VERDANT || rubber && lineage != ZFighterLineage.FROST) {
 			if (held >= STRETCH_HOLD && (held - STRETCH_HOLD) % RaceMoves.STRETCH_EVERY == 0) {
 				ClientPlayNetworking.send(new RaceMoves.Hold());
 			}
@@ -111,8 +113,10 @@ public final class RaceHoldClient {
 		// (0.18.47) Jung, a Z Fighter, held left click and nothing got hit: the combo finds its foe in a cone, not under the
 		// crosshair, so the race's move took the click whenever the crosshair slipped off the foe (or was never on it). Now
 		// it waits till no foe is in the combo's reach, and never cuts into a string already going.
-		return ZFighterLineage.of(player) != ZFighterLineage.VERDANT && type == HitResult.Type.MISS && !ZFighterPowerClient.comboHeld()
-			&& ZFighterCombo.inFront(player, ZFighterCombo.far(player)) == null;
+		// (Andy 2026-12-10) a Verdant Z Fighter's hold is his combo, but with no foe about his arm still reaches a ledge
+		return type == HitResult.Type.MISS && !ZFighterPowerClient.comboHeld()
+			&& ZFighterCombo.inFront(player, ZFighterLineage.of(player) == ZFighterLineage.VERDANT ? com.jaymospowers.power.zfighter.ZFighterStretchCombo.STRETCH_RANGE
+				: ZFighterCombo.far(player)) == null;
 	}
 
 	/** Another power's left-click hold, which a sneaking Verdant or Frost-born hands the click to (registered at init). */
@@ -161,7 +165,8 @@ public final class RaceHoldClient {
 		int lineage = ZFighterLineage.of(player);
 		boolean ember = EmberKindle.ember(player);
 		boolean blood = HeritageMoves.blood(player) != HeritageMoves.NONE;
-		if (lineage != ZFighterLineage.VERDANT && lineage != ZFighterLineage.FROST && !ember && !blood) {
+		if (lineage != ZFighterLineage.VERDANT && lineage != ZFighterLineage.FROST && !ember && !blood && !rubber(player)
+			|| com.jaymospowers.power.nanite.form.PunchRules.canPunch(player)) {
 			return false;
 		}
 		HitResult hit = minecraft.hitResult;
@@ -193,15 +198,30 @@ public final class RaceHoldClient {
 		}
 		int lineage = ZFighterLineage.of(player);
 		return (lineage == ZFighterLineage.VERDANT || lineage == ZFighterLineage.FROST || EmberKindle.ember(player)
-			|| HeritageMoves.blood(player) != HeritageMoves.NONE) && claims(minecraft, player)
-			&& !yielded(player);
+			|| HeritageMoves.blood(player) != HeritageMoves.NONE || rubber(player)) && claims(minecraft, player)
+			&& !yielded(player) && !com.jaymospowers.power.nanite.form.PunchRules.canPunch(player);
+	}
+
+	/**
+	 * (Andy 2026-12-10, "verdant and rubber should also get the ledge grab") A Rubber-folk's left hold at nothing in plain reach
+	 * stretches the arm to a ledge and pulls them up (the world finds the ledge: RaceMoves). Their nanite long punch, if they have
+	 * one, takes over instead.
+	 */
+	static boolean rubber(Player player) {
+		return com.jaymospowers.power.nanite.form.RubberRules.rubber(player);
 	}
 
 	static void extract(Avatar entity, AvatarRenderState state, float partial) {
 		@Nullable Float out = null;
 		if (entity instanceof Player player) {
 			RaceMoves.Stretch stretch = player.getAttached(RaceMoves.STRETCH);
-			if (stretch != null) {
+			if (stretch != null && com.jaymospowers.core.LedgePull.pulling(player)
+				&& !com.jaymospowers.power.nanite.form.NanoAttachments.get(player).absorbed()) {
+				// holding a ledge: the arm stays out to its edge till they're up (a nanite host's strand is drawn as theirs)
+				net.minecraft.world.phys.Vec3 hand = com.jaymospowers.core.LedgePull.hand(player);
+				float reach = hand == null ? stretch.reach() : (float)hand.distanceTo(player.getEyePosition(partial));
+				out = 1.0F + Math.max(0.0F, reach - SHOULDER - ARM) / ARM;
+			} else if (stretch != null) {
 				float t = RaceMoves.stretchOut(stretch, player.level().getGameTime(), partial);
 				if (t > 0.0F) {
 					out = 1.0F + Math.max(0.0F, stretch.reach() - SHOULDER - ARM) / ARM * t;

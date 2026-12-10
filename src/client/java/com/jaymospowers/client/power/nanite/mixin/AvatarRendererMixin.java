@@ -267,6 +267,9 @@ public abstract class AvatarRendererMixin {
 		// the grapple arm: reaching out to the spot it grabbed
 		final com.jaymospowers.client.power.nanite.look.GrappleLook.Pose grapplePose = com.jaymospowers.client.power.nanite.look.GrappleLook.update(player, partialTicks);
 		((FabricRenderState) state).setData(CloudRegistry.GRAPPLE, grapplePose);
+		// a barrage: both arms pounding out ahead
+		((FabricRenderState) state).setData(CloudRegistry.BARRAGE, com.jaymospowers.power.nanite.form.PunchRules.barraging(player)
+			? (float) (player.level().getGameTime() % 24000L) + partialTicks : null);
 		// the nano tool's other hand: darting out for what a dug block dropped
 		final com.jaymospowers.client.power.nanite.look.GrabLook.Pose grab = com.jaymospowers.client.power.nanite.look.GrabLook.update(player, partialTicks);
 		// (only a body with arms reaches out: anything else has the drop fly to it, see GrabStrand)

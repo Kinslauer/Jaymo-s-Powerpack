@@ -10,6 +10,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import com.jaymospowers.power.nanite.form.PunchRules;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -19,6 +21,11 @@ import net.minecraft.world.entity.player.Player;
  * hurts. The poses are drawn on their own (MCA) bodies by the same code as a player's (ThrustPoseMixin on every humanoid
  * model). His other works in the world (the swarm at his side, the wall, the bridge, the pulse and the decoy) are Tock's,
  * TockWorks.
+ * <p>
+ * Those who fight use the long punch and the barrage (Andy's nanite pick u4, 2026-12-10): a foe a few blocks off gets the
+ * arm shot out at it ({@link NanoPunch#punch(Mob, LivingEntity)}), and a punch that lands near enough is followed by a barrage.
+ * Swarm folk ({@link #SWARM_TAG}) rise on six nanite legs to come over walls after you ({@link #RISEN}): drawn by the Octo
+ * arms' code on any humanoid (RigOctoClient), they climb a wall in their way and settle once they're over it.
  */
 public final class NanoNpcs {
 	/** On a body that's nanites through, beside the Tinkerer's own tag. */
@@ -26,7 +33,81 @@ public final class NanoNpcs {
 	/** From this far a fall is a knee landing (blocks): the pack's big-fall mark (LandingFx). */
 	static final double KNEE_FALL = 8.0;
 
+	/** A foe this far off or farther gets the long punch rather than a plain blow (blocks); one this near after it, the barrage. */
+	static final double PUNCH_FROM = 2.6, BARRAGE_WITHIN = 4.5;
+	/** The chance a landed long punch is followed by a barrage. */
+	static final float BARRAGE_CHANCE = 0.5F;
+	/** Rising: how fast the legs climb (blocks a tick), the push on toward the foe, how long they stay down on the ground before settling, the most it lasts (ticks). */
+	static final double CLIMB = 0.32, ONWARD = 0.12;
+	static final int SETTLE_AFTER = 15, LONGEST = 200;
+
+	/** Risen on six legs since this game time (a Swarm body coming over a wall); seen by everyone, so the legs are drawn. */
+	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<Long> RISEN = net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(
+		net.minecraft.resources.Identifier.fromNamespaceAndPath(com.jaymospowers.power.nanite.NaniteBody.MOD_ID, "npc_risen"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
+	/** How long each risen body has been down on the ground, clear of walls (ticks). */
+	private static final java.util.Map<Integer, Integer> GROUNDED = new java.util.HashMap<>();
+
 	private NanoNpcs() {
+	}
+
+	public static void init() {
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_LEVEL_TICK.register(level -> {
+			for (net.minecraft.world.entity.Entity entity : level.getAllEntities()) {
+				if (entity instanceof Mob mob && mob.isAlive() && nanite(mob)) {
+					fight(level, mob);
+				}
+			}
+		});
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> GROUNDED.clear());
+	}
+
+	/** One tick of a nanite body's fighting: the long punch, a barrage after it, and (Swarm folk) rising over a wall. */
+	private static void fight(final ServerLevel level, final Mob mob) {
+		final LivingEntity foe = mob.getTarget();
+		if (mob.entityTags().contains(SWARM_TAG)) {
+			rise(level, mob, foe);
+		}
+		if (foe == null || !foe.isAlive() || PunchRules.barraging(mob)) {
+			return;
+		}
+		final double distance = mob.distanceTo(foe);
+		if (distance < PUNCH_FROM || distance > PunchRules.RANGE || mob.isPassenger()) {
+			return;
+		}
+		if (NanoPunch.punch(mob, foe) && distance <= BARRAGE_WITHIN && mob.getRandom().nextFloat() < BARRAGE_CHANCE) {
+			NanoPunch.startBarrage(mob);
+		}
+	}
+
+	/** A Swarm body after a foe, stopped by a wall: it rises on six legs and climbs, and settles once it's over and on the ground. */
+	private static void rise(final ServerLevel level, final Mob mob, final LivingEntity foe) {
+		final Long since = mob.getAttached(RISEN);
+		final long now = level.getGameTime();
+		if (since == null) {
+			if (foe != null && foe.isAlive() && mob.horizontalCollision && !mob.isInWater() && !mob.isPassenger()
+				&& foe.getY() > mob.getY() - 1.0 && mob.distanceTo(foe) < 32.0) {
+				mob.setAttached(RISEN, now);
+				GROUNDED.remove(mob.getId());
+				level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), NanoSounds.SHIFT, SoundSource.HOSTILE, 0.7F, 0.9F);
+			}
+			return;
+		}
+		if (mob.horizontalCollision) {
+			// the legs walk it up the wall, on toward the foe
+			final net.minecraft.world.phys.Vec3 v = mob.getDeltaMovement();
+			net.minecraft.world.phys.Vec3 onward = foe != null ? foe.position().subtract(mob.position()).multiply(1.0, 0.0, 1.0) : net.minecraft.world.phys.Vec3.ZERO;
+			onward = onward.lengthSqr() > 1.0E-4 ? onward.normalize().scale(ONWARD) : onward;
+			mob.setDeltaMovement(onward.x, Math.max(v.y, CLIMB), onward.z);
+			mob.resetFallDistance();
+			GROUNDED.put(mob.getId(), 0);
+		} else if (mob.onGround()) {
+			GROUNDED.merge(mob.getId(), 1, Integer::sum);
+		}
+		if (GROUNDED.getOrDefault(mob.getId(), 0) > SETTLE_AFTER || now - since > LONGEST || mob.isInWater() || mob.isPassenger()) {
+			mob.removeAttached(RISEN);
+			GROUNDED.remove(mob.getId());
+		}
 	}
 
 	/** Not a player, and nanites through. */

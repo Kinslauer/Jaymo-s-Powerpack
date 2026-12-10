@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 /**
  * The nanite powers open bit by bit (Andy's nanite pick B5): a new host starts with the easy ones ({@link #STARTER}: the
  * scout swarm, the glider, the soft landing, flowing up steps, bare-hand tools, the suit and the legs form; the swarm is the first form,
- * Andy 2026-12-10; the legs form and its rising up from the start, Andy's pick u1) and the rest open one at a time, in
+ * Andy 2026-12-10; the legs form, its rising up and the long punch from the start, Andy's pick u1) and the rest open one at a time, in
  * {@link #ORDER}, after days of use: three days of using the nanites for each, fewer as a Tinkerer's level grows (two from
  * level 10, one from 20). Tock says when one opens and shows how it works ({@link NanoPayloads.TockOrder#OPENED}). Anyone in
  * creative has them all. A power that isn't open yet can't be switched on (see {@code NanoServer.toggle}).
@@ -23,7 +23,7 @@ import net.minecraft.world.entity.player.Player;
 public final class NanoOpening {
 	/** What a new host starts with; and the switches that aren't powers of their own (always open). */
 	public static final int STARTER = NanoFeatures.SWARM | NanoFeatures.GLIDER | NanoFeatures.CUSHION | NanoFeatures.FLOW | NanoFeatures.TOOLS | NanoFeatures.SUIT
-		| NanoFeatures.LEGS;
+		| NanoFeatures.LEGS | NanoFeatures.PUNCH;
 	public static final int ALWAYS = NanoFeatures.MASTER | NanoFeatures.COPY_NAME;
 	/** The rest, in the order they open (the barrage first, where the wall climber was: Andy's pick u1). */
 	public static final int[] ORDER = {NanoFeatures.BARRAGE, NanoFeatures.SQUEEZE, NanoFeatures.SLIP, NanoFeatures.BRIDGE,

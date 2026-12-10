@@ -176,6 +176,9 @@ public class NaniteBodyClient implements ClientModInitializer {
 		});
 		// the grapple arm's strand in first person (your arm is out of sight, so it's drawn out in the world)
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.GrappleStrand::firstPerson);
+		// the long punch and barrage: your left hold, the barrage's fists and ring, and nanite folk's strands (Andy 2026-12-10)
+		PunchClient.register();
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.BarrageLook::draw);
 		// the nano tool's other hand: drops popping out of dug blocks, and in first person your grabbing arm
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.GrabStrand::draw);
 		// a decoy's cubes flying back, out in the world (they show from anywhere, first person too)

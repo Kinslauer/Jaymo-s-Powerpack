@@ -288,6 +288,25 @@ public final class SpiritBarrage {
 		return true;
 	}
 
+	/**
+	 * A nanite barrage (Jaymo's Powers' long punch held on, Andy's nanite pick b4, 2026-12-10) pounding {@code target}: if the
+	 * target is answering with a barrage of its own (a spirit's rush, or another nanite barrage aimed back: {@code naniteBack}),
+	 * the two flurries meet and a barrage clash begins, the player side first. A nanite side keeps the beat with its left click
+	 * (BarrageClient) when it has no spirit. False, and nothing starts, when there's nothing to meet or no player on either side.
+	 */
+	public static boolean meetNanite(LivingEntity nanite, LivingEntity target, boolean naniteBack) {
+		if (!naniteBack && !SpiritPunch.rushing(target.getUUID())) {
+			return false;
+		}
+		ServerPlayer first = nanite instanceof ServerPlayer p ? p : target instanceof ServerPlayer p ? p : null;
+		if (first == null) {
+			return false;
+		}
+		LivingEntity other = first == nanite ? target : nanite;
+		// a body that isn't a player keeps the beat by skill (nanite folk: middling)
+		return start(first, other, 0.5F, null);
+	}
+
 	/** Breaks off the barrage {@code entity} is in (its {@link Ending} is told {@link Result#BROKEN}). */
 	public static void cancel(Entity entity) {
 		Session s = SESSIONS.get(entity.getUUID());
