@@ -145,6 +145,10 @@ public final class TownTrades {
 		if (Bakers.wanted(level, f)) {
 			out.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.BAKER).orElseThrow());
 		}
+		// and a painter, once the town has a studio (Painters)
+		if (Painters.wanted(level.getServer(), f)) {
+			out.add(BuiltInRegistries.VILLAGER_PROFESSION.getResourceKey(Professions.PAINTER).orElseThrow());
+		}
 		return out;
 	}
 

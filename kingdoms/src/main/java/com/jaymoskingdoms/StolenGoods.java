@@ -112,6 +112,14 @@ public final class StolenGoods {
 		return m != null && (realm < 0 || m.realm() == realm);
 	}
 
+	/**
+	 * {@code realm}'s people know {@code stack} for stolen: taken from them, or a stolen masterwork, which every crier has
+	 * told of whatever realm lost it ({@link PaintingTheft}).
+	 */
+	static boolean known(ItemStack stack, int realm) {
+		return stolenFrom(stack, realm) || stolenFrom(stack, -1) && Artworks.masterwork(stack);
+	}
+
 	/** {@code player} carries something taken from {@code realm} (-1: from anyone). */
 	static boolean carries(ServerPlayer player, int realm) {
 		var inventory = player.getInventory();
@@ -146,7 +154,7 @@ public final class StolenGoods {
 		int n = 0;
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
 			ItemStack s = inventory.getItem(i);
-			if (stolenFrom(s, f.id())) {
+			if (known(s, f.id())) {
 				ItemStack back = inventory.removeItemNoUpdate(i);
 				n += back.getCount();
 				back.remove(STOLEN);
@@ -199,7 +207,7 @@ public final class StolenGoods {
 		boolean found = false;
 		for (int slot = 0; slot < 2; slot++) {
 			ItemStack s = menu.getSlot(slot).getItem();
-			if (stolenFrom(s, f.id())) {
+			if (known(s, f.id())) {
 				ItemStack back = menu.getSlot(slot).remove(s.getCount());
 				back.remove(STOLEN);
 				Storage.put(Factions.level(level.getServer()), f, back);
@@ -225,18 +233,25 @@ public final class StolenGoods {
 	static long cut(ServerPlayer player) {
 		List<ItemStack> goods = new ArrayList<>();
 		long pieces = 0;
+		// (a work of art is cleaned for a share of what a noble would pay for it: Artworks#cleanCut)
+		long works = 0L;
 		var inventory = player.getInventory();
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
 			ItemStack s = inventory.getItem(i);
+			Artworks.Work work = Artworks.work(s);
+			if (work != null && stolenFrom(s, -1) && player.level().getServer() != null) {
+				works += Artworks.cleanCut(player.level().getServer(), work) * s.getCount();
+				continue;
+			}
 			if (stolenFrom(s, -1)) {
 				goods.add(s);
 				pieces += s.getCount();
 			}
 		}
 		if (pieces == 0) {
-			return 0L;
+			return works;
 		}
-		return Math.max(FENCE_LEAST, pieces * FENCE_PER_PIECE + (long)(Lockpicking.worth(goods) * FENCE_PER_WORTH));
+		return works + Math.max(FENCE_LEAST, pieces * FENCE_PER_PIECE + (long)(Lockpicking.worth(goods) * FENCE_PER_WORTH));
 	}
 
 	/** The fence's Clean the Goods button: for their cut, the marks come off. What they say. */

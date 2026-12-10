@@ -275,7 +275,8 @@ public final class Paladins {
 		switch (oath(player)) {
 			case "justice" -> breakOath(player, "crime");
 			case "honour" -> {
-				if (crime.equals("PICKPOCKET") || crime.equals("TAKE") || crime.equals("CHEST") || crime.equals("STOREHOUSE") || crime.equals("SADDLEBAG")) {
+				if (crime.equals("PICKPOCKET") || crime.equals("TAKE") || crime.equals("CHEST") || crime.equals("STOREHOUSE") || crime.equals("SADDLEBAG")
+					|| crime.equals("PAINTING")) {
 					breakOath(player, "theft");
 				}
 			}

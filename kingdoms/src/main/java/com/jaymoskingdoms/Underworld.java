@@ -571,7 +571,7 @@ public final class Underworld {
 	}
 
 	/** The richest {@link #DEN_SHARE}th of the standing realms (at least one), by worth. */
-	private static java.util.Set<Integer> richest(MinecraftServer server) {
+	static java.util.Set<Integer> richest(MinecraftServer server) {
 		List<Faction> realms = new ArrayList<>();
 		for (Faction f : Factions.all(server)) {
 			if (f.type().isRealm() && !f.fallen()) {

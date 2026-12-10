@@ -223,6 +223,10 @@ public final class Planner {
 				// a VillagersPlus job house it has none of for this land
 				continue;
 			}
+			if (e.id().equals(Painters.STUDIO) && !Painters.mayBuild(server, f)) {
+				// a painter's studio only in the wealthiest third of the realms
+				continue;
+			}
 			if (e.id().equals(Banks.ID) && !Banks.mayBuild(server, f)) {
 				// a bank only where there's the trade for it: a market, and wealth or the Coin creed
 				continue;

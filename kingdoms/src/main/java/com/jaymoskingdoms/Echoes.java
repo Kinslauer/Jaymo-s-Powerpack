@@ -464,7 +464,7 @@ public final class Echoes {
 	/** {@code player} did {@code crime} where they stand: a deed that shows is kept (the killings are kept as they die). */
 	static void crime(ServerPlayer player, ServerLevel level, Theft.Crime crime) {
 		String act = switch (crime) {
-			case RUMMAGE, TAKE, CHEST, STOREHOUSE, SADDLEBAG, ROBBING, LIVESTOCK -> "reach";
+			case RUMMAGE, TAKE, CHEST, STOREHOUSE, SADDLEBAG, ROBBING, LIVESTOCK, PAINTING -> "reach";
 			case PICKPOCKET -> "lift";
 			case CROP, BED, JOB_BLOCK, BELL, BURGLARY -> "break";
 			case ASSAULT -> "strike";

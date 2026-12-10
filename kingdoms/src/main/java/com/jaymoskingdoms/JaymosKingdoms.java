@@ -560,6 +560,13 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (where things came from, stolen marks, heirlooms, the strongbox)
 		Provenance.register();
 		StolenGoods.register();
+		// works of art: the painter and their studio, works on rich walls, lifting them, selling them (and their attachments)
+		Artworks.register();
+		Easel.register();
+		Painters.register();
+		HungWorks.register();
+		PaintingTheft.register();
+		LOGGER.debug("art attachments: {} {} {} {} {}", Artworks.HANG, Artworks.FAME, Painters.LAST, HungWorks.DONE, ArtDealing.NEXT);
 		Heirlooms.register();
 		Strongbox.register();
 		NightLocks.register();

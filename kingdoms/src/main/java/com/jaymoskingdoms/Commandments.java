@@ -158,7 +158,7 @@ public final class Commandments {
 
 	/** The crimes ({@link Theft.Crime}) that are each act. */
 	private static final Set<Theft.Crime> THEFTS = Set.of(Theft.Crime.RUMMAGE, Theft.Crime.TAKE, Theft.Crime.CHEST, Theft.Crime.STOREHOUSE,
-		Theft.Crime.SADDLEBAG, Theft.Crime.PICKPOCKET, Theft.Crime.ROBBING, Theft.Crime.BURGLARY);
+		Theft.Crime.SADDLEBAG, Theft.Crime.PICKPOCKET, Theft.Crime.ROBBING, Theft.Crime.BURGLARY, Theft.Crime.PAINTING);
 	private static final Set<Theft.Crime> VANDALS = Set.of(Theft.Crime.CROP, Theft.Crime.BED, Theft.Crime.JOB_BLOCK, Theft.Crime.BELL, Theft.Crime.ARSON);
 
 	// ---- what's kept ----

@@ -175,7 +175,9 @@ public final class Theft {
 		 * A town's mill horse ridden or led off ({@link MillHorses}). Andy, 2026-12-09: "they should see that as theft, they
 		 * also NEVER tolerate it": an outlaw's crime, never let go however well they're liked, and found out even unseen.
 		 */
-		HORSE(Weight.HEAVY, "horse_theft");
+		HORSE(Weight.HEAVY, "horse_theft"),
+		/** A painting lifted off a realm's wall ({@link PaintingTheft}): weighed by the work, a masterwork heavy. */
+		PAINTING(Weight.MEDIUM, "theft");
 
 		final Weight weight;
 		final String cry;

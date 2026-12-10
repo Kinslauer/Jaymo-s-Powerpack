@@ -64,8 +64,11 @@ public final class InteractActions {
 	public static final String EAST = MohkneeTravellers.ACTION;
 	/** Ask About the Wok: a Mohknee cook teaches the wok and the steamer, for a small fee ({@link WokLessons}). */
 	public static final String WOK = WokLessons.ACTION;
+	/** Offer a Painting / Sell the Painting: a work in hand sold to a noble, or a stolen one to a fence ({@link ArtDealing}). */
+	public static final String OFFER_WORK = ArtDealing.OFFER, FENCE_WORK = ArtDealing.FENCE;
 	public static final List<String> ALL = List.of(AUDIENCE, WARES, TRIBUTE, SPY, RAID, PLANT, MONEY, RITE, ENVOY, PROMISE, STORY,
-		ROUND, NIGHT, TEACH, CONSULT, FAVOUR, ALIBI, PAPERS, ALMS, SEAL, DEED, HELM, HIRE_HELM, PASSAGE, ISLE_CHART, STEEL, CLEAN, WEATHER, EAST, WOK);
+		ROUND, NIGHT, TEACH, CONSULT, FAVOUR, ALIBI, PAPERS, ALMS, SEAL, DEED, HELM, HIRE_HELM, PASSAGE, ISLE_CHART, STEEL, CLEAN, WEATHER, EAST, WOK,
+		OFFER_WORK, FENCE_WORK);
 
 	/** Which of {@link #ALL} a villager ({@code entityId}) offers the player now. */
 	public record Offered(int entityId, List<String> actions) implements CustomPacketPayload {
@@ -140,6 +143,8 @@ public final class InteractActions {
 			case EAST -> MohkneeTravellers.offers(player, v);
 			case WOK -> WokLessons.offers(player, v);
 			case CLEAN -> v.entityTags().contains(Underworld.FENCE_TAG) && StolenGoods.carries(player, -1);
+			case OFFER_WORK -> ArtDealing.offersBuy(player, v);
+			case FENCE_WORK -> ArtDealing.offersFence(player, v);
 			case WEATHER -> WeatherWise.is(v) && KitchenCompat.season(v.level()) != null;
 			default -> false;
 		};
@@ -287,6 +292,12 @@ public final class InteractActions {
 			}
 			case CLEAN -> {
 				return StolenGoods.clean(player, v);
+			}
+			case OFFER_WORK -> {
+				return ArtDealing.offer(player, v);
+			}
+			case FENCE_WORK -> {
+				return ArtDealing.fence(player, v);
 			}
 			case WEATHER -> {
 				WeatherWise.ask(player, (Villager)v);

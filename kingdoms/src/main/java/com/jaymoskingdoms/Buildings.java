@@ -78,6 +78,8 @@ final class Buildings {
 			// dedicated reading hall wired into Research, distinct from the masons' Library pattern catalogue ({@link CivicHalls})
 			realm(type, CivicHalls.TOWN_LIBRARY, JobHalls::townLibrary, 1, 22);
 			realm(type, "market", Buildings::market, 1, 24);
+			// a painter's studio, in the wealthiest third of the realms ({@link Painters#mayBuild}, {@link Planner#eligible})
+			realm(type, Painters.STUDIO, Painters::design, 1, 24);
 			// a counting house, once the realm has the trade for it ({@link Banks#mayBuild}, {@link Planner#eligible})
 			realm(type, Banks.ID, Banks::draw, 1, Banks.FROM_SIZE);
 			hall(type, "fishery", JobHalls::fishery, 1, 26);
