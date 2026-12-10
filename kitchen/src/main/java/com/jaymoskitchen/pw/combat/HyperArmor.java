@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
  * Hyper armour (Andy, 2026-12-08, after Deepwoken's: "should be granted from armor increasing w tier"). A player winding up a
  * blow of their string, or holding a heavy, swings on through blows their armour-backed {@link Poise} can still take: they take
  * the damage, but the swing isn't spoiled and they don't flinch. Cloth or leather gives none; mail and heavier plate give
- * progressively more poise. The old separate hits-per-swing counter is gone. Asked from {@code compat.ComboClashCompat}.
+ * progressively more poise. The old separate hits-per-swing counter is gone. Asked from {@code CombatMode}.
  */
 public final class HyperArmor {
 	/** Armour points for each tier (a full iron set is 15, a diamond one 20), and the toughness that makes the top one. */

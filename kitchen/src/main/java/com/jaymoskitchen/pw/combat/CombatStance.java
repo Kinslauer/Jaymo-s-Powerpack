@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -17,11 +16,10 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Whether a player is in Combo Clash's combat mode, or a mob has someone to fight, told to everyone: a fist fighter's
+ * Whether a player is in Kitchen's combat mode ({@link CombatMode}), or a mob has someone to fight, told to everyone: a fist fighter's
  * stance (gauntlets, bracers, a cestus, boxing's styles) is only taken up in it (Andy, 2026-11-30: "you should only enter
  * the stance within combat mode"), and humanoid NPCs take up the same fighting stances when roused ({@code ArmedPose},
- * {@code AttentionPose}). Combo Clash keeps the player's mode on the client alone, so the client says when it changes.
- * Without Combo Clash a player's stance is always up. For mobs, the server syncs {@link #MODE} from their goal target,
+ * {@code AttentionPose}). The player's client switches it ({@code CombatModeClient}) and says when it changes. For mobs, the server syncs {@link #MODE} from their goal target,
  * their brain's attack target (MCA's villagers), or {@link Mob#isAggressive()}, which aren't all synced by vanilla.
  */
 public final class CombatStance {
@@ -42,8 +40,6 @@ public final class CombatStance {
 			return TYPE;
 		}
 	}
-
-	private static final boolean CLASH = FabricLoader.getInstance().isModLoaded("comboclash");
 
 	private CombatStance() {
 	}
@@ -92,7 +88,7 @@ public final class CombatStance {
 
 	/** Whether {@code player} stands ready to fight (both sides). */
 	public static boolean on(Player player) {
-		return !CLASH || Boolean.TRUE.equals(player.getAttached(MODE));
+		return Boolean.TRUE.equals(player.getAttached(MODE));
 	}
 
 	/** Whether {@code entity} stands in a fight right now (both sides: a player in combat mode, or a hostile/fighting mob). */

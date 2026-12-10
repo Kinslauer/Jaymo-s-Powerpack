@@ -3,9 +3,8 @@ package com.jaymoskitchen.pw.client.combat;
 import com.jaymoskitchen.pw.client.UiStyle;
 import com.jaymoskitchen.pw.client.ui.FlatButton;
 import com.jaymoskitchen.pw.combat.StringPicks;
-import com.jaymoskitchen.pw.compat.BetterCombatClash;
+import com.jaymoskitchen.pw.combat.CombatMode;
 import java.util.List;
-import java.util.Locale;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -15,37 +14,33 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The string picker ({@link StringPicks}), from the ] wheel's String slot: the four places of Combo Clash's string with
- * the weapon in hand, each a button that steps through the weapon's own attacks (named from their animations) and back to
- * "default", the blow the plain string throws there. The fourth is the finisher. Picks are the weapon kind's: every
- * sword shares one string. The server keeps them; this shows them as the server last said.
+ * The string picker ({@link StringPicks}), from the ] wheel's String slot: the places of Kitchen's string with the weapon
+ * in hand (three or four, by its family's swings), each a button that steps through the family's swings and back to
+ * "default", the swing the plain string throws there. The last is the finisher. Picks are the family's: every sword
+ * shares one string. The server keeps them; this shows them as the server last said.
  */
 public final class StringPickScreen extends Screen {
 	static final int W = 230, ROW = 20, PAD = 8, TITLE = 16, LABEL = 70;
 
-	private final ItemStack weapon;
+	private final CombatMode.Family family;
 
-	private StringPickScreen(ItemStack weapon) {
-		super(Component.translatable("screen.jaymoskitchen.string_pick.title", weapon.getHoverName()));
-		this.weapon = weapon;
+	private StringPickScreen(ItemStack weapon, CombatMode.Family family) {
+		super(weapon.isEmpty() ? Component.translatable("screen.jaymoskitchen.string_pick.title_fists")
+			: Component.translatable("screen.jaymoskitchen.string_pick.title", weapon.getHoverName()));
+		this.family = family;
 	}
 
 	/** Opens it for the weapon in hand, or says why not. */
 	public static void open(LocalPlayer player) {
-		ItemStack held = player.getMainHandItem();
-		if (!com.jaymoskitchen.pw.compat.KingdomsCompat.knowsForms(player)) {
+		if (!StringPicks.canPick(player)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.string_pick.locked"));
 			return;
 		}
-		if (BetterCombatClash.attacks(held).isEmpty()) {
-			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.string_pick.no_weapon"));
-			return;
-		}
-		Minecraft.getInstance().gui.setScreen(new StringPickScreen(held.copy()));
+		Minecraft.getInstance().gui.setScreen(new StringPickScreen(player.getMainHandItem().copy(), CombatMode.family(player)));
 	}
 
 	private int boxHeight() {
-		return PAD * 2 + TITLE + StringPicks.BLOWS * ROW + ROW;
+		return PAD * 2 + TITLE + family.blows() * ROW + ROW;
 	}
 
 	private int left() {
@@ -62,26 +57,21 @@ public final class StringPickScreen extends Screen {
 		if (player == null) {
 			return;
 		}
-		List<String> attacks = BetterCombatClash.attacks(weapon);
-		List<Integer> picks = StringPicks.picks(player, weapon);
-		for (int place = 0; place < StringPicks.BLOWS; place++) {
+		List<Integer> picks = StringPicks.picks(player, family);
+		for (int place = 0; place < family.blows(); place++) {
 			int at = place;
 			int pick = picks.get(place);
-			addRenderableWidget(FlatButton.builder(name(attacks, pick), b -> step(at, pick, attacks.size()))
+			addRenderableWidget(FlatButton.builder(name(pick), b -> step(at, pick, family.blows()))
 				.bounds(left() + PAD + LABEL, top() + PAD + TITLE + place * ROW, W - 2 * PAD - LABEL, ROW - 2).build());
 		}
 	}
 
-	/** A pick's name: "default", or the attack's animation as words ("bettercombat:one_handed_slash_horizontal_right" is "slash horizontal right"). */
-	private static Component name(List<String> attacks, int pick) {
-		if (pick < 0 || pick >= attacks.size()) {
+	/** A pick's name: "default", or which of the family's swings it is ("swing 2"). */
+	private Component name(int pick) {
+		if (pick < 0 || pick >= family.blows()) {
 			return Component.translatable("screen.jaymoskitchen.string_pick.default");
 		}
-		String animation = attacks.get(pick);
-		String path = animation.substring(animation.indexOf(':') + 1);
-		path = path.substring(path.lastIndexOf('/') + 1).replace("one_handed_", "").replace("two_handed_", "").replace("dual_handed_", "");
-		String words = path.replace('_', ' ').trim();
-		return Component.literal((pick + 1) + ". " + (words.isEmpty() ? "?" : words.toLowerCase(Locale.ROOT)));
+		return Component.translatable("screen.jaymoskitchen.string_pick.swing", pick + 1);
 	}
 
 	/** The next pick at {@code place}: each attack in turn, then back to default. Shown at once; the server's word follows. */
@@ -92,9 +82,9 @@ public final class StringPickScreen extends Screen {
 		if (player != null) {
 			// (shown now, as the server will have it: the synced copy comes a moment later and says the same)
 			java.util.Map<String, List<Integer>> all = new java.util.HashMap<>(player.getAttachedOrElse(StringPicks.PICKS, java.util.Map.of()));
-			List<Integer> mine = new java.util.ArrayList<>(StringPicks.picks(player, weapon));
+			List<Integer> mine = new java.util.ArrayList<>(StringPicks.picks(player, family));
 			mine.set(place, next);
-			all.put(StringPicks.kind(weapon), List.copyOf(mine));
+			all.put(family.clip, List.copyOf(mine));
 			player.setAttached(StringPicks.PICKS, java.util.Map.copyOf(all));
 		}
 		rebuildWidgets();
@@ -110,11 +100,11 @@ public final class StringPickScreen extends Screen {
 		int x = left(), y = top();
 		UiStyle.panelFramed(graphics, x, y, W, boxHeight(), UiStyle.ACCENT);
 		graphics.centeredText(font, title, x + W / 2, y + PAD, UiStyle.ACCENT);
-		for (int place = 0; place < StringPicks.BLOWS; place++) {
-			String key = place == StringPicks.FINISHER ? "screen.jaymoskitchen.string_pick.finisher" : "screen.jaymoskitchen.string_pick.blow";
+		for (int place = 0; place < family.blows(); place++) {
+			String key = place == family.blows() - 1 ? "screen.jaymoskitchen.string_pick.finisher" : "screen.jaymoskitchen.string_pick.blow";
 			graphics.text(font, Component.translatable(key, place + 1), x + PAD, y + PAD + TITLE + place * ROW + 5, UiStyle.TEXT, false);
 		}
-		graphics.text(font, Component.translatable("screen.jaymoskitchen.string_pick.hint"), x + PAD, y + PAD + TITLE + StringPicks.BLOWS * ROW + 4,
+		graphics.text(font, Component.translatable("screen.jaymoskitchen.string_pick.hint"), x + PAD, y + PAD + TITLE + family.blows() * ROW + 4,
 			UiStyle.DIM, false);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}

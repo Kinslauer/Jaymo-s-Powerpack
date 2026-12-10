@@ -1,7 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
 import com.jaymoskitchen.pw.JaymosPowers;
-import com.jaymoskitchen.pw.compat.ComboClashCompat;
 import com.jaymoskitchen.pw.core.wounds.Tripped;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
@@ -97,14 +96,14 @@ public final class Vent {
 
 	/** Our dodge key, held: a vent if the meter is full. */
 	private static void ask(ServerPlayer player) {
-		if (!held(player) || !ventable(player) || !ComboClashCompat.spendEvasive(player)) {
+		if (!held(player) || !ventable(player) || !CombatMode.spendEvasive(player)) {
 			return;
 		}
 		burst(player);
 	}
 
 	private static boolean ventable(ServerPlayer player) {
-		return player.isAlive() && !player.isSpectator() && !ComboClashCompat.cantFight(player) && !PassiveBlocks.isBroken(player);
+		return player.isAlive() && !player.isSpectator() && !CombatMode.cantFight(player) && !PassiveBlocks.isBroken(player);
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -143,7 +142,7 @@ public final class Vent {
 		try {
 			for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RADIUS),
 				e -> e != player && e.isAlive() && !e.isSpectator() && e.distanceToSqr(player) <= RADIUS * RADIUS && !e.isAlliedTo(player))) {
-				boolean guarded = near instanceof Player other && (Guard.raised(other) || other instanceof ServerPlayer sp && ComboClashCompat.blocking(sp));
+				boolean guarded = near instanceof Player other && (Guard.raised(other) || other instanceof ServerPlayer sp && CombatMode.blocking(sp));
 				near.setInvulnerableTime(0);
 				boolean hit = near.hurtServer(level, player.damageSources().playerAttack(player), DAMAGE);
 				if (!hit || guarded) {
@@ -169,7 +168,7 @@ public final class Vent {
 
 	/** A vent that met no one, or was parried: stuck in place a moment, as after any whiff. */
 	private static void stuck(ServerPlayer player) {
-		ComboClashCompat.stun(player, MISS_STUN);
+		CombatMode.stun(player, MISS_STUN);
 		Tempo.lockGuard(player, MISS_STUN, false);
 		Tempo.lockDodge(player, MISS_STUN);
 		player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, MISS_STUN, 4, false, false));

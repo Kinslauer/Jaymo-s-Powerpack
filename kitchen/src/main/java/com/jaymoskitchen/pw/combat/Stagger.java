@@ -153,7 +153,7 @@ public final class Stagger {
 		REELING.put(victim, by == null ? null : by.getUUID());
 		step(victim, from);
 		if (victim instanceof ServerPlayer player) {
-			com.jaymoskitchen.pw.compat.ComboClashCompat.daze(player, ticks);
+			com.jaymoskitchen.pw.combat.CombatMode.daze(player, ticks);
 			player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, PLAYER_SLOW, false, false));
 		} else if (victim instanceof Mob mob) {
 			Tempo.spoil(mob);

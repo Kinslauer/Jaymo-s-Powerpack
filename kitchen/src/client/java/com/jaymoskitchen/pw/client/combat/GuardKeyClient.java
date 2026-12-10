@@ -1,7 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
 import com.jaymoskitchen.pw.client.JaymosPowersClient;
-import com.jaymoskitchen.pw.client.compat.ComboClashClient;
 import com.jaymoskitchen.pw.combat.GuardKey;
 import com.jaymoskitchen.pw.combat.Tempo;
 import com.jaymoskitchen.pw.core.Powers;
@@ -34,7 +33,7 @@ import org.jspecify.annotations.Nullable;
  * The powers' own guards and counters read it too, in place of right click ({@link #down}, {@link #pressed}): Chrono's
  * Time Flow counter, Spider-Sense's counter and the webbed fists' web shield, the Z Fighter's bare-handed guard (sneak
  * for the Full Counter), the Darktide guard. While one of them has it ({@link #powerOwns}) no weapon comes up, and Combo
- * Clash's own block (also on F) stands aside ({@code ComboClashClient}). In Combo Clash's combat mode its block is F's
+ * Clash's own block (also on F) stands aside ({@code CombatModeClient}). In Combo Clash's combat mode its block is F's
  * only for hands with nothing that blocks; a shield or a guarding weapon is ours in every mode ({@link GuardKey#guards}),
  * so the body raises what it holds, and the sparks, the parry and the shield moves work on it.
  */
@@ -60,7 +59,7 @@ public final class GuardKeyClient {
 
 	public static void init() {
 		key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymoskitchen.guard", InputConstants.KEY_F, JaymosPowersClient.CATEGORY));
-		ClientTickEvents.START_CLIENT_TICK.register(ComboClashClient.BEFORE_CLASH, minecraft -> {
+		ClientTickEvents.START_CLIENT_TICK.register(CombatModeClient.BEFORE_CLASH, minecraft -> {
 			presses = 0;
 			KeyMapping k = key;
 			while (k != null && k.consumeClick()) {
@@ -91,7 +90,7 @@ public final class GuardKeyClient {
 		if (player == null) {
 			return false;
 		}
-		if (ComboClashClient.active()) {
+		if (CombatModeClient.active()) {
 			return true;
 		}
 		return guard != null && !guard.isUnbound() && swap.same(guard) && (GuardKey.guards(player) || powerOwns(player));
@@ -142,7 +141,7 @@ public final class GuardKeyClient {
 		}
 		long time = player.level().getGameTime();
 		boolean panic = pressed() && !powerOwns(player) && Tempo.panicking(player, Tempo.SHAKY_WINDOW);
-		if (pressed() && !panic && Tempo.guardLocked(player) && ComboClashClient.active() && !powerOwns(player)
+		if (pressed() && !panic && Tempo.guardLocked(player) && CombatModeClient.active() && !powerOwns(player)
 			&& ClientPlayNetworking.canSend(Tempo.Feint.TYPE)) {
 			// (mid wind-up, F is the feint: the swing is drawn back and the guard comes up; the server says whether it may)
 			ClientPlayNetworking.send(new Tempo.Feint());
@@ -173,7 +172,7 @@ public final class GuardKeyClient {
 		}
 		boolean closeGuard = false;
 		// (Kingdoms' spirit-stands b6) with a mana spirit out F is its guard, in combat mode too
-		boolean held = (down() && !waitRelease && (!ComboClashClient.active() || GuardKey.guards(player) || com.jaymoskitchen.pw.compat.KingdomsCompat.spiritOut(player))
+		boolean held = (down() && !waitRelease && (!CombatModeClient.active() || GuardKey.guards(player) || com.jaymoskitchen.pw.compat.KingdomsCompat.spiritOut(player))
 			&& !powerOwns(player) || closeGuard)
 			&& minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()
 			// (a bash charging lets the guard down for its wind-up, and a kick for its recovery: BashClient)

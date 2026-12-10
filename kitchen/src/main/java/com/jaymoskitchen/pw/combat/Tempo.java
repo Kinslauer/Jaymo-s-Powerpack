@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  * recovery"). The design is the Claude Doc "Mordhau-style combat flow".
  * <p>
  * Combo Clash's light blow used to stun for 14 ticks and the next blow land 7 ticks later: every string a true combo. Now
- * ({@code compat.ComboClashCompat}, its string):
+ * ({@code CombatMode}, its string):
  * <ul>
  * <li><b>Committed.</b> From a swing's start to its blow, the guard key raises nothing ({@link #guardLocked}).</li>
  * <li><b>Recovery.</b> After a blow that met someone, the next is {@link #RECOVERY_HIT} ticks off and the guard is back
@@ -39,7 +39,7 @@ import org.jspecify.annotations.Nullable;
  * {@link #HEAVY_RECOVERY_HIT} or {@link #HEAVY_RECOVERY_MISS}.</li>
  * <li><b>The flinch.</b> A light blow that lands on a player stops them attacking for {@link #FLINCH_ATTACK} ticks and
  * guarding or dodging for {@link #FLINCH_GUARD}: they can't out-swing the next blow, but they can always parry, block or
- * dodge it. A blow landing on them mid wind-up spoils that swing (a mob's too, {@code ComboClashCompat#struck}); in
+ * dodge it. A blow landing on them mid wind-up spoils that swing (a mob's too, {@code CombatMode#struck}); in
  * its release it's a trade, both land.</li>
  * <li><b>The riposte.</b> A parry ({@link Guard#PARRIED}, or Combo Clash's perfect block) makes the parrier's next blow a
  * riposte ({@link #riposteReady}): it winds up in {@link #RIPOSTE_WINDUP} ticks and nothing spoils it. A plain block is
@@ -86,7 +86,7 @@ public final class Tempo {
 	/** A sword's attack speed, which a weapon has to beat to shorten the shaky block. */
 	static final double SHAKY_BASE_SPEED = 1.6;
 
-	/** Client to server: the guard key went down mid wind-up (a feint, {@code ComboClashCompat#feint}). */
+	/** Client to server: the guard key went down mid wind-up (a feint, {@code CombatMode#feint}). */
 	public record Feint() implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
 		public static final Type<Feint> TYPE = new Type<>(JaymosPowers.id("feint"));
 		public static final StreamCodec<ByteBuf, Feint> CODEC = StreamCodec.unit(new Feint());
@@ -142,7 +142,7 @@ public final class Tempo {
 	public static void init() {
 		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(Feint.TYPE, Feint.CODEC);
 		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(Feint.TYPE,
-			(payload, ctx) -> com.jaymoskitchen.pw.compat.ComboClashCompat.feint(ctx.player()));
+			(payload, ctx) -> com.jaymoskitchen.pw.combat.CombatMode.feint(ctx.player()));
 		Guard.PARRIED.register((player, attacker, perfect) ->
 			riposteReady(player, perfect ? Guard.PERFECT_RIPOSTE_TICKS : Guard.PARRY_RIPOSTE_TICKS));
 		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(Shaky.TYPE, Shaky.CODEC);
@@ -161,7 +161,7 @@ public final class Tempo {
 			}
 			if (!blocked && entity instanceof ServerPlayer player && source.getEntity() instanceof Mob mob && source.getDirectEntity() == mob) {
 				// a mob's blow landed on a player (not a shot): it flinches them, and spoils a swing they were winding up
-				com.jaymoskitchen.pw.compat.ComboClashCompat.struck(player);
+				com.jaymoskitchen.pw.combat.CombatMode.struck(player);
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> ANSWERED.clear());
@@ -265,7 +265,7 @@ public final class Tempo {
 			return;
 		}
 		if (target instanceof ServerPlayer player) {
-			com.jaymoskitchen.pw.compat.ComboClashCompat.daze(player, ticks);
+			com.jaymoskitchen.pw.combat.CombatMode.daze(player, ticks);
 			player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, ticks, 2, false, false));
 			// (the sway eases in and out, so it runs a second past the daze)
 			player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NAUSEA, ticks + 20, 0, false, false));

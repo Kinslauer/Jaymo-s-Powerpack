@@ -95,7 +95,7 @@ public final class FieryCombat {
 		Poise.tick(body);
 		BeastMoments.tick(body);
 		if (body instanceof Player player) {
-			guarding(body, Guard.raised(player) || player instanceof ServerPlayer server && com.jaymoskitchen.pw.compat.ComboClashCompat.blocking(server));
+			guarding(body, Guard.raised(player) || player instanceof ServerPlayer server && com.jaymoskitchen.pw.combat.CombatMode.blocking(server));
 		} else if (body instanceof Mob mob && Boolean.TRUE.equals(body.getAttached(GUARDING)) && body.getItemBlockingWith() == null) {
 			Object shield = com.jaymoskitchen.pw.compat.KingdomsCompat.call("MobShields", "guarding", new Class<?>[] {Mob.class}, false, mob);
 			Object reflex = com.jaymoskitchen.pw.compat.KingdomsCompat.call("MobBlocks", "caughtNow", new Class<?>[] {Mob.class}, false, mob);
@@ -176,7 +176,7 @@ public final class FieryCombat {
 		}
 		event(body, action, ticks);
 		if (body instanceof ServerPlayer player) {
-			com.jaymoskitchen.pw.compat.ComboClashCompat.stun(player, ticks);
+			com.jaymoskitchen.pw.combat.CombatMode.stun(player, ticks);
 		} else {
 			if (body instanceof Mob mob) {
 				Tempo.spoil(mob);

@@ -2,7 +2,9 @@ package com.jaymoskitchen.pw.client.combat;
 
 import com.jaymoskitchen.pw.client.power.wind.CombatAnimCompat;
 import com.jaymoskitchen.pw.client.stamina.EvadePose;
+import com.jaymoskitchen.pw.combat.CombatMode;
 import com.jaymoskitchen.pw.combat.CombatStance;
+import com.jaymoskitchen.pw.combat.HeavyHold;
 import com.jaymoskitchen.pw.combat.Guard;
 import com.jaymoskitchen.pw.combat.Grip;
 import com.jaymoskitchen.pw.combat.WeaponKind;
@@ -138,15 +140,13 @@ public final class FieryCombatClient {
 			}
 		}
 		if (entity instanceof Player player) {
+			Clip swing = swing(player);
+			if (swing != null) {
+				return swing;
+			}
 			if (CombatAnimCompat.attack(player) != null || player.isSwinging()
 				|| com.jaymoskitchen.pw.client.freerun.CoreMotionClient.active(player) || com.jaymoskitchen.pw.combat.Seize.grappling(player)) {
 				return null;
-			}
-			if (player instanceof net.minecraft.client.player.AbstractClientPlayer avatar) {
-				String motion = com.jaymoskitchen.pw.client.compat.ComboClashClient.motion(avatar);
-				if (motion != null && !motion.equals("run") && !motion.equals("jump") && !motion.equals("fall")) {
-					return null;
-				}
 			}
 		}
 		if (weapon == null || !CombatStance.fighting(entity) || entity.isUsingItem() && !guarding(entity)) {
@@ -158,6 +158,30 @@ public final class FieryCombatClient {
 		return new Clip("jaymoskitchen:" + name, guard ? "guard" : "stance", 0L, 1.0F, 0,
 			entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
 	}
+
+	/** After its blow, a swing's clip stays this long (ticks of its motion) before the stance takes over again. */
+	static final int SWING_AFTER = 8;
+
+	/**
+	 * The swing of Kitchen's string under way on {@code player} ({@link CombatMode#SWING}): its family's Fiery clip, paced so
+	 * its arm comes through as the blow lands ({@link CombatMode.Shown#rate}); a held heavy slows it further, each tick
+	 * ({@link FieryAnimations}). Null once it's over, well after its blow.
+	 */
+	static @Nullable Clip swing(Player player) {
+		CombatMode.Shown shown = player.getAttached(CombatMode.SWING);
+		if (shown == null) {
+			return null;
+		}
+		float age = player.level().getGameTime() - shown.start() - HeavyHold.delay(player, shown.start(), 0.0F);
+		if (age < 0.0F || age > shown.impact() + SWING_AFTER) {
+			return null;
+		}
+		return new Clip("jaymoskitchen:" + shown.kind().clip(shown.index()), SWING, shown.start(), shown.rate(), 3,
+			player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
+	}
+
+	/** The group of a string's swing ({@link #swing}). */
+	static final String SWING = "swing";
 
 	private static boolean active(LivingEntity entity, @Nullable Pose pose) {
 		if (pose == null) {
@@ -182,6 +206,10 @@ public final class FieryCombatClient {
 
 	/** Fiery's four animation sets, from our weapon classification. Null means no weapon stance. */
 	public static @Nullable String weapon(LivingEntity entity) {
+		if (entity instanceof Player player && WeaponKind.of(player.getMainHandItem()) != null) {
+			// (a player stands as their string swings: Andy's family picks, CombatMode#family)
+			return CombatMode.family(player).clip;
+		}
 		if (entity instanceof Player player && Grip.kind(player) == com.jaymoskitchen.pw.combat.Armed.Kind.TWO_HAND) {
 			return "greatsword";
 		}

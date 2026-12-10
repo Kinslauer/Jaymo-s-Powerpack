@@ -1,6 +1,5 @@
 package com.jaymoskitchen.pw.combat;
 
-import com.jaymoskitchen.pw.compat.ComboClashCompat;
 import com.jaymoskitchen.pw.stamina.Feathers;
 import java.util.HashMap;
 import java.util.Map;
@@ -68,7 +67,7 @@ public final class Chamber {
 		if (!Guard.weaponGuard(main)) {
 			return false;
 		}
-		boolean winding = ComboClashCompat.windingUp(player) || (player.isSwinging() && player.getSwingAnimation(0.0F) <= SWING_WINDUP_SHARE);
+		boolean winding = CombatMode.windingUp(player) || (player.isSwinging() && player.getSwingAnimation(0.0F) <= SWING_WINDUP_SHARE);
 		if (!winding) {
 			return false;
 		}

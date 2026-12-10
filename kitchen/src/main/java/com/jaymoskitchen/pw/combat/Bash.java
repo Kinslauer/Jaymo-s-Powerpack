@@ -1,7 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
 import com.jaymoskitchen.pw.JaymosPowers;
-import com.jaymoskitchen.pw.compat.ComboClashCompat;
 import com.jaymoskitchen.pw.core.HitStop;
 import com.jaymoskitchen.pw.core.fx.MagicFx;
 import com.jaymoskitchen.pw.core.wounds.BodyPlan;
@@ -262,7 +261,7 @@ public final class Bash {
 			return true;
 		}
 		if (body instanceof ServerPlayer player) {
-			return ComboClashCompat.windingUp(player);
+			return CombatMode.windingUp(player);
 		}
 		return body instanceof Mob mob && (AttackTells.windingUp(mob) || Pounce.winding(mob) || Tempo.kingdomsWindingUp(mob)
 			|| NPC_MOVES.containsKey(mob));
@@ -274,7 +273,7 @@ public final class Bash {
 			return STARTUP;
 		}
 		if (body instanceof ServerPlayer player) {
-			return ComboClashCompat.swinging(player) ? SWING : NONE;
+			return CombatMode.swinging(player) ? SWING : NONE;
 		}
 		return body instanceof Mob mob && Pounce.flying(mob) ? SWING : NONE;
 	}
@@ -471,7 +470,7 @@ public final class Bash {
 	private static void stun(ServerLevel level, LivingEntity by, LivingEntity target, int ticks) {
 		Stagger.stagger(level, target, by, by.position(), 1.0F, 0);
 		if (target instanceof ServerPlayer player) {
-			ComboClashCompat.stun(player, ticks);
+			CombatMode.stun(player, ticks);
 			Tempo.lockGuard(player, ticks / 2, false);
 		} else {
 			DarktideStatus.stun(target, ticks);
@@ -488,7 +487,7 @@ public final class Bash {
 		}
 		if (Tripped.knockDown(target, ticks)) {
 			if (target instanceof ServerPlayer player) {
-				ComboClashCompat.stun(player, ticks);
+				CombatMode.stun(player, ticks);
 			}
 			return true;
 		}
@@ -511,7 +510,7 @@ public final class Bash {
 			target.stopUsingItem();
 			was = true;
 		}
-		if (target instanceof ServerPlayer player && ComboClashCompat.breakBlock(player)) {
+		if (target instanceof ServerPlayer player && CombatMode.breakBlock(player)) {
 			was = true;
 		}
 		return was;
@@ -655,7 +654,7 @@ public final class Bash {
 
 	/** Whether {@code foe} has its guard up just now: a raised shield or weapon, or Combo Clash's block. Its start is kept for the turtle. */
 	private static boolean guarding(LivingEntity foe, long now) {
-		boolean up = foe instanceof Player player ? Guard.raised(player) || foe instanceof ServerPlayer server && ComboClashCompat.blocking(server)
+		boolean up = foe instanceof Player player ? Guard.raised(player) || foe instanceof ServerPlayer server && CombatMode.blocking(server)
 			: foe.isUsingItem() && foe.getUseItem().has(DataComponents.BLOCKS_ATTACKS);
 		if (!up) {
 			GUARD_SINCE.remove(foe);
@@ -682,7 +681,7 @@ public final class Bash {
 		if (attack == NONE && !turtle || !mob.hasLineOfSight(foe)) {
 			return;
 		}
-		boolean held = attack == STARTUP && (charging(foe) || foe instanceof ServerPlayer player && ComboClashCompat.held(player));
+		boolean held = attack == STARTUP && (charging(foe) || foe instanceof ServerPlayer player && CombatMode.held(player));
 		float roll = mob.getRandom().nextFloat();
 		if (attack == NONE) {
 			// a turtle: kick the guard aside

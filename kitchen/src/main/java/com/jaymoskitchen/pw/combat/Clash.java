@@ -82,7 +82,7 @@ public final class Clash {
 		for (LivingEntity body : new LivingEntity[] {attacker, victim}) {
 			Grounded.end(body);
 			if (body instanceof ServerPlayer player) {
-				com.jaymoskitchen.pw.compat.ComboClashCompat.giveWay(player);
+				com.jaymoskitchen.pw.combat.CombatMode.giveWay(player);
 			} else if (body instanceof Mob mob) {
 				Tempo.spoil(mob);
 			}

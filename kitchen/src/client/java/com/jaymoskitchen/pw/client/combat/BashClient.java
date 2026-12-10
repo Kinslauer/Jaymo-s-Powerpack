@@ -1,6 +1,5 @@
 package com.jaymoskitchen.pw.client.combat;
 
-import com.jaymoskitchen.pw.client.compat.ComboClashClient;
 import com.jaymoskitchen.pw.client.finisher.FinisherClient;
 import com.jaymoskitchen.pw.client.hud.HudBars;
 import com.jaymoskitchen.pw.combat.Bash;
@@ -26,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * <li>right click is the kick.</li>
  * </ul>
  * The presses are taken before vanilla's (and Combo Clash's) tick reads them, so no swing, block hit or right click goes
- * with them; {@code HeldInput} and {@code ComboClashClient#yieldsAttack} keep the held key off every other swing, and
+ * with them; {@code HeldInput} and {@code CombatModeClient#yieldsAttack} keep the held key off every other swing, and
  * {@code HeldInputMixin} keeps right click held from using anything. A raised shield keeps its own clicks
  * ({@link ShieldBangClient}), and a power that owns F keeps it ({@link GuardKeyClient#powerOwns}).
  */
@@ -45,7 +44,7 @@ public final class BashClient {
 	}
 
 	public static void init() {
-		ClientTickEvents.START_CLIENT_TICK.register(ComboClashClient.BEFORE_CLASH, BashClient::take);
+		ClientTickEvents.START_CLIENT_TICK.register(CombatModeClient.BEFORE_CLASH, BashClient::take);
 		ClientTickEvents.END_CLIENT_TICK.register(BashClient::tick);
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> {
 			holding = false;

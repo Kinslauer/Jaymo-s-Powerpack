@@ -1,6 +1,5 @@
 package com.jaymoskitchen.pw.client.combat;
 
-import com.jaymoskitchen.pw.client.compat.ComboClashClient;
 import com.jaymoskitchen.pw.client.hud.HudBars;
 import com.jaymoskitchen.pw.combat.GuardKey;
 import com.jaymoskitchen.pw.combat.ShieldCraft;
@@ -28,7 +27,7 @@ public final class ShieldBangClient {
 	}
 
 	public static void init() {
-		ClientTickEvents.START_CLIENT_TICK.register(ComboClashClient.BEFORE_CLASH, ShieldBangClient::take);
+		ClientTickEvents.START_CLIENT_TICK.register(CombatModeClient.BEFORE_CLASH, ShieldBangClient::take);
 		ClientTickEvents.END_CLIENT_TICK.register(ShieldBangClient::tick);
 	}
 

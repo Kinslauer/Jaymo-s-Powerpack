@@ -1,6 +1,7 @@
 """Converts Fiery Combat's third-person clips into Player Animation Library files.
 
     python3 -I ports/fiery-combat/convert_animations.py            (from the repo root)
+    python3 -I ports/fiery-combat/convert_animations.py --kitchen  (Jaymo's Kitchen's copy, with the attack clips)
 
 Source: fieryabyss's Fiery Combat add-on (`upstream.mcaddon`, credit and permission in `licenses/fiery-combat/CREDIT.md`):
 `animations/fiery/override/humanoid.<weapon>.tpp.animation.json` and `humanoid.action.tpp.animation.json`. For each of
@@ -41,6 +42,14 @@ OUT_DIRS = [
 WEAPONS = ["sword", "rapier", "greatsword", "gauntlet"]
 CLIPS = ["base_pose", "move_pose", "base_guard", "move_guard", "parry_1", "parry_2"]
 SHARED = ["stunned", "roll", "roll_backward"]
+# (Jaymo's Kitchen, `--kitchen`: its own combat mode's strings swing these too; Andy's Vanilla+ pick, 2026-12-10)
+ATTACKS = {
+    "sword": ["attack_1", "attack_2", "attack_3", "sprint_attack", "slam_attack_0", "slam_attack_1"],
+    "greatsword": ["attack_1", "attack_2", "attack_3", "slam_attack_0", "slam_attack_1"],
+    "rapier": ["attack_1", "attack_2", "attack_3", "attack_4", "sprint_attack"],
+    "gauntlet": ["attack_1", "attack_2", "attack_3", "attack_4", "sprint_attack"],
+}
+KITCHEN_OUT = os.path.join(ROOT, "kitchen", "src", "main", "resources", "assets", "jaymoskitchen", "player_animations")
 # clips where the head follows the body completely (a stunned head hangs, a roll tumbles it)
 HEAD_FOLLOWS = {"stunned", "roll", "roll_backward"}
 LOOPING = {"base_pose", "move_pose", "base_guard", "move_guard", "stunned"}
@@ -74,6 +83,7 @@ VALUE = re.compile(r"^\s*(?:v|variable)\.is_first_person\s*\?\s*0\s*:\s*\((.*)\)
 # velocity, which the library can't read). It's left at 0 here: the roll goes the way the body already faces, and the
 # mods that play it turn the body to its way first, as their own dodges do.
 DROPPED = []
+WOBBLES = []
 
 
 def number(raw):
@@ -87,6 +97,13 @@ def number(raw):
         if "query.body_y_rotation" in inner and "position_delta" in inner:
             DROPPED.append(inner)
             return 0.0
+        if "query.anim_time" in inner and re.fullmatch(r"[-+*/().\d\s]*(math\.(sin|cos)\(query\.anim_time\*[\d.]+\)[-+*/().\d\s]*)+", inner):
+            # a charge's shake (a sine over the clip's time): held at its middle, the shake left out (the library's own
+            # Molang can't be written per keyframe here)
+            WOBBLES.append(inner)
+            held = re.sub(r"math\.sin\(query\.anim_time\*[\d.]+\)", "0", inner)
+            held = re.sub(r"math\.cos\(query\.anim_time\*[\d.]+\)", "0", held)
+            return float(eval(held, {"__builtins__": {}}, {}))
         raise SystemExit(f"a value this converter can't read: {raw!r}")
 
 
@@ -314,6 +331,7 @@ def write(path, name, animation):
 
 
 def main():
+    kitchen = "--kitchen" in sys.argv[1:]
     source = load_addon()
 
     def read(fname):
@@ -325,16 +343,21 @@ def main():
         anims = read(f"humanoid.{weapon}.tpp.animation.json")
         for clip in CLIPS:
             jobs.append((f"fiery_{weapon}_{clip}", clip, anims[f"animation.fiery_combat.humanoid.{weapon}.{clip}"]))
+        if kitchen:
+            for clip in ATTACKS[weapon]:
+                jobs.append((f"fiery_{weapon}_{clip}", clip, anims[f"animation.fiery_combat.humanoid.{weapon}.{clip}"]))
     shared = read("humanoid.action.tpp.animation.json")
     for clip in SHARED:
         jobs.append((f"fiery_{clip}", clip, shared[f"animation.fiery_combat.humanoid.{clip}"]))
     count = 0
     for name, clip, animation in jobs:
         converted = convert(clip, animation, clip in HEAD_FOLLOWS)
-        for out in OUT_DIRS:
+        for out in [KITCHEN_OUT] if kitchen else OUT_DIRS:
             write(os.path.join(out, name + ".json"), name, converted)
             count += 1
     print(f"{len(jobs)} clips, {count} files written")
+    if WOBBLES:
+        print(f"shakes held still: {len(set(WOBBLES))} value(s)")
     if DROPPED:
         print(f"left at 0 (Molang the library can't read): {len(set(DROPPED))} value(s): {sorted(set(DROPPED))}")
 

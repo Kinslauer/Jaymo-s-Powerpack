@@ -114,7 +114,7 @@ public final class Flourish {
 	static String kind(ServerPlayer player, DamageSource source) {
 		if (source.getDirectEntity() == player && source.is(DamageTypes.PLAYER_ATTACK)) {
 			String item = BuiltInRegistries.ITEM.getKey(player.getMainHandItem().getItem()).toString();
-			return "blow:" + item + "#" + com.jaymoskitchen.pw.compat.ComboClashCompat.blowNumber(player) + (player.onGround() ? "" : "^");
+			return "blow:" + item + "#" + com.jaymoskitchen.pw.combat.CombatMode.blowNumber(player) + (player.onGround() ? "" : "^");
 		}
 		if (source.getDirectEntity() != null && source.getDirectEntity() != player) {
 			return "shot:" + BuiltInRegistries.ENTITY_TYPE.getKey(source.getDirectEntity().getType());

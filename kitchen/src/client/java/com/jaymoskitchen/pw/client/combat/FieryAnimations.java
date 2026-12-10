@@ -1,6 +1,7 @@
 package com.jaymoskitchen.pw.client.combat;
 
 import com.jaymoskitchen.pw.JaymosPowers;
+import com.jaymoskitchen.pw.combat.HeavyHold;
 import com.jaymoskitchen.pw.stamina.Dodge;
 import com.zigythebird.playeranim.animation.PlayerAnimResources;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
@@ -66,6 +67,10 @@ final class FieryAnimations {
 			FieryCombatClient.Clip clip = player == minecraft.player && minecraft.options.getCameraType().isFirstPerson()
 				? null : FieryCombatClient.clip(player);
 			if (Objects.equals(layer.shown, clip)) {
+				if (clip != null && clip.group().equals(FieryCombatClient.SWING)) {
+					// a held heavy creeps through its wind-up, then snaps on into the blow (HeavyHold)
+					layer.speed.speed = clip.speed() * HeavyHold.rate(player);
+				}
 				continue;
 			}
 			FieryCombatClient.Clip previous = layer.shown;

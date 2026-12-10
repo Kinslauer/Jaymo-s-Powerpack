@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.function.DoublePredicate;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
-import com.jaymoskitchen.pw.client.compat.ComboClashClient;
+import com.jaymoskitchen.pw.client.combat.CombatModeClient;
 import com.jaymoskitchen.pw.power.zfighter.ZFighterPower;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -127,7 +127,7 @@ public final class LockOnClient {
 	 * Andy (2026-12-08, busy-fighting picks): "Combat key lowers your guard". Locked on one of the people who is fighting
 	 * you, turning combat mode off (its key, or the ] wheel's slot) lowers your guard to them: the lock is the social one
 	 * again, so the hails wheel shows (Kingdoms offers only Stand down, Apologise and an offer then). By entity id, -1 for
-	 * none; a swing, combat mode on again, or the lock moving to someone else raises it ({@code ComboClashClient}).
+	 * none; a swing, combat mode on again, or the lock moving to someone else raises it ({@code CombatModeClient}).
 	 */
 	public static int guardDown = -1;
 	/** The social lock's dot colour for the one locked (Kingdoms: by how tense they are with you). */
@@ -207,7 +207,7 @@ public final class LockOnClient {
 	 * {@code living}, or is taken up again on it if the shot killed the one held. Never the social lock.
 	 */
 	public static void lockOnto(LivingEntity living) {
-		if (ComboClashClient.off() || !living.isAlive()) {
+		if (CombatModeClient.off() || !living.isAlive()) {
 			return;
 		}
 		lock(living);
@@ -234,7 +234,7 @@ public final class LockOnClient {
 
 	/** Whether the lock held is the social one: out of combat mode (only with Combo Clash; without it every lock is a fight's). */
 	public static boolean soft() {
-		return locked >= 0 && ComboClashClient.off();
+		return locked >= 0 && CombatModeClient.off();
 	}
 
 	/** The id of the one held by the social lock, or -1 (Kingdoms reads it). */
@@ -249,7 +249,7 @@ public final class LockOnClient {
 
 	/**
 	 * Whether the lock is on someone it takes a fight to face: a monster, or anyone set on a fight just now. Combo Clash's
-	 * combat mode goes on for it ({@code ComboClashClient}).
+	 * combat mode goes on for it ({@code CombatModeClient}).
 	 */
 	public static boolean fightLock() {
 		LivingEntity target = target(Minecraft.getInstance());

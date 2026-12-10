@@ -1,0 +1,49 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "fiery_rapier_move_guard": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "torso": {
+     "rotation": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "right_arm": {
+     "rotation": [
+      -55.0774,
+      -24.1471,
+      38.4574
+     ],
+     "position": [
+      -0.3,
+      -1.2,
+      -1.6
+     ]
+    },
+    "left_arm": {
+     "rotation": [
+      10.1194,
+      25.0963,
+      48.9251
+     ],
+     "position": [
+      -0.4,
+      -0.5,
+      3.0
+     ]
+    },
+    "right_item": {
+     "rotation": [
+      -21.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  }
+ }
+}

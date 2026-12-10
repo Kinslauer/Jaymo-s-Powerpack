@@ -84,8 +84,7 @@ public final class HitStop {
 
 	private static void afterDamage(LivingEntity victim, DamageSource source, float base, float taken, boolean blocked) {
 		if (blocked || taken <= 0.0F || source.is(DamageTypeTags.IS_PROJECTILE) || source.is(DamageTypeTags.IS_EXPLOSION)
-			|| !(source.getEntity() instanceof Player attacker) || source.getDirectEntity() != attacker || attacker == victim
-			|| com.jaymoskitchen.pw.compat.ComboClashCompat.landingOn(victim)) {
+			|| !(source.getEntity() instanceof Player attacker) || source.getDirectEntity() != attacker || attacker == victim) {
 			return;
 		}
 		boolean heavy = taken >= HEAVY_DAMAGE && attacker.getAttributeValue(Attributes.ATTACK_SPEED) <= HEAVY_SPEED;

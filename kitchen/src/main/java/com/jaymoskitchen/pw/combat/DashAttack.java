@@ -34,7 +34,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Dash attacks (stylish combat patch 3, docs/StylishCombat-Plan.md): a blow thrown straight out of a forward dash (Combo
- * Clash's lunge, {@code ComboClashCompat#lunge}: attack within a moment of an Alt dash, on the ground) carries you into the
+ * Clash's lunge, {@code CombatMode#lunge}: attack within a moment of an Alt dash, on the ground) carries you into the
  * foe in front, by the weapon's kind ({@link WeaponKind}):
  * <ul>
  * <li><b>Thrust</b> (daggers, rapiers, spears, polearms): the longest carry, stopping just short of the foe; a spear or

@@ -1,7 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
 import com.jaymoskitchen.pw.api.Power;
-import com.jaymoskitchen.pw.compat.ComboClashCompat;
 import com.jaymoskitchen.pw.compat.KingdomsCompat;
 import com.jaymoskitchen.pw.core.Powers;
 import com.jaymoskitchen.pw.core.fx.MagicFx;
@@ -31,12 +30,12 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  * <li><b>Switching weapons keeps the string.</b> A change of what's in the main hand (the hotbar, the weapon wheel, a
  * power's own swap) while Combo Clash's string is going keeps its place, however long the swap took
- * ({@link ComboClashCompat#keepString}), and the first blow after it comes out like a riposte: quick, and nothing spoils
+ * ({@link CombatMode#keepString}), and the first blow after it comes out like a riposte: quick, and nothing spoils
  * it ({@link Tempo#riposteReady}, {@link #SWAP_BLOW_TICKS} to throw it, not again for {@link #SWAP_GAP}). Andy: "It unlocks
  * upon both powers' acquisition, for everyone else it is on the rogue arts tree": Darktide and Arsenal have it, and anyone
  * else with Kingdoms' Thief node {@link #NODE} ({@code trees.ThiefTree}).</li>
  * <li><b>Jump cancel</b> (Darktide and Arsenal): Jump pressed in a blow's recovery clears the wait before the next blow,
- * as a dash already does ({@link ComboClashCompat#jumpCancel}). Not after a blow that missed: a whiff is still punished
+ * as a dash already does ({@link CombatMode#jumpCancel}). Not after a blow that missed: a whiff is still punished
  * ({@link Tempo#dodgeLocked}). Near a foe up in a combo it goes on into the enemy step ({@code mortal.AirCombo}).</li>
  * </ul>
  */
@@ -104,7 +103,7 @@ public final class SwapString {
 			if (!jump) {
 				JUMPING.remove(id);
 			}
-			if (fresh && stylish(player) && !Tempo.dodgeLocked(player) && ComboClashCompat.jumpCancel(player)) {
+			if (fresh && stylish(player) && !Tempo.dodgeLocked(player) && CombatMode.jumpCancel(player)) {
 				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE,
 					SoundSource.PLAYERS, 0.4F, 1.6F);
 			}
@@ -132,7 +131,7 @@ public final class SwapString {
 
 	/** Keeps {@code player}'s string going through a swap or mode change and readies a fast follow-up blow. */
 	private static void keep(ServerPlayer player) {
-		if (!ComboClashCompat.keepString(player) || !(player.level() instanceof ServerLevel level)) {
+		if (!CombatMode.keepString(player) || !(player.level() instanceof ServerLevel level)) {
 			return;
 		}
 		long now = level.getGameTime();

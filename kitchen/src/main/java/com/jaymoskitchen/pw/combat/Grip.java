@@ -38,7 +38,7 @@ import org.jspecify.annotations.Nullable;
  * {@link #ONE_PACE} as long and land at {@link #ONE_DAMAGE}, and it weighs on a guard as a one-hander does.</li>
  * </ul>
  * Swing pace is the weapon's attack speed (vanilla's and Better Combat's swings) and Combo Clash's wind-up
- * ({@link #pace}, {@code ComboClashCompat#swingRate}).
+ * ({@link #pace}, {@code CombatMode#swingRate}).
  */
 public final class Grip {
 	/** Two hands on a one-hander: how much longer its swings take, how much harder they land (times). */

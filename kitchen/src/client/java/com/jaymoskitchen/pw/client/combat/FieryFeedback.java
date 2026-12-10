@@ -49,7 +49,7 @@ public final class FieryFeedback {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosPowers.id("fiery_feedback"), FieryFeedback::draw);
 	}
 
-	/** The high-contrast world effect requested by {@code HurtGreyGameRendererMixin}, or null. */
+	/** The high-contrast world effect requested by {@code ImpactPostMixin}, or null. */
 	public static @Nullable Identifier effect() {
 		if (impactAt == Long.MIN_VALUE || !ZFighterImpactFramesClient.enabled()) {
 			return null;
