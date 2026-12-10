@@ -1,0 +1,24 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:traceur_gloves"
+			]
+		}
+	],
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"key": {
+		"L": "minecraft:leather",
+		"S": "minecraft:string"
+	},
+	"pattern": [
+		"LS",
+		"SL"
+	],
+	"result": {
+		"id": "jaymoskitchen:traceur_gloves"
+	}
+}

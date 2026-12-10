@@ -43,6 +43,8 @@ public class JaymosKitchen implements ModInitializer {
 		// payload types first: Fabric refuses a receiver for a payload it doesn't know yet (Butchers' butcher_deal
 		// crashed the game at startup in 0.4.32)
 		Payloads.register();
+		// Powers' freerunning, for players without Powers (off when Powers is installed)
+		com.jaymoskitchen.freerun.KitchenFreerun.init();
 		// (with Jaymo's Powers) a tap on a dead body opens the body menu, with the rows the dead have
 		com.jaymoskitchen.corpse.CorpseMenu.register();
 		com.jaymoskitchen.cooking.PlacedSlabs.register();

@@ -1,0 +1,16 @@
+{
+	"required": true,
+	"package": "com.jaymoskitchen.pw.freerun.moves.mixin",
+	"plugin": "com.jaymoskitchen.freerun.FreerunMixins",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"HidingVisibilityMixin",
+		"HidingWallMixin",
+		"MoveControlClimbMixin",
+		"ShallowSwimMixin",
+		"WalkNodeClimbMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
