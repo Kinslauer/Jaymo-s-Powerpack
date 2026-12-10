@@ -803,6 +803,8 @@ public final class FightPit {
 			if (i < 0 || bout.player[i]) {
 				continue;
 			}
+			// (nothing set while his brain is held carries him off when the bout lets it go)
+			v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 			v.getNavigation().stop();
 			LivingEntity foe = fighter(level, bout, 1 - i);
 			if (foe == null) {
