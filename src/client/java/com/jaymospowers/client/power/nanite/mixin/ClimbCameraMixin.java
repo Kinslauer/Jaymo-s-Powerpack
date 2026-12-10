@@ -45,9 +45,20 @@ public abstract class ClimbCameraMixin {
 		if (flow != 0.0F) {
 			this.setPosition(this.position.add(0.0, flow, 0.0));
 		}
+		// a scout swarm in first person: the view drops back behind the cloud (see SwarmView)
+		final boolean firstPerson = !this.detached;
+		if (firstPerson && this.entity != null) {
+			final Vec3 swarm = com.jaymospowers.client.power.nanite.look.SwarmView.offset(this.entity, false, this.position,
+				this.entity.getViewYRot(partialTicks), this.entity.getViewXRot(partialTicks));
+			if (swarm != null) {
+				this.setPosition(this.position.add(swarm));
+			}
+		} else {
+			com.jaymospowers.client.power.nanite.look.SwarmView.offset(this.entity, true, this.position, 0.0F, 0.0F);
+		}
 		// your own shield wall and bridge are things you need to see, even in first person
-		// (this only draws your cubes; the view stays exactly where your eyes are)
-		if (!this.detached && ClimbView.showOwnShape(this.entity)) {
+		// (this only draws your cubes; the view stays exactly where your eyes are), and so is your swarm once the view is back
+		if (firstPerson && (ClimbView.showOwnShape(this.entity) || com.jaymospowers.client.power.nanite.look.SwarmView.showOwnSwarm(this.entity))) {
 			this.detached = true;
 		}
 	}
