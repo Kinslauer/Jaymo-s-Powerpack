@@ -24000,3 +24000,8 @@ chunks round its middle, down from 12).
   `nether.FortressKnight`, `monsters.WitchThralls`, `monsters.corpse.CorpseEaters`, `mineshafts.Mineshafts`, `Hermits`,
   `IllagerTongue`, `TradeCities`, `Pilgrims`, `Adventurers`, `Echoes`, `films.PlaceIntros`, `TownFitting`.
 - Built; not played.
+
+## 0.18.92 (2026-12-10): dark UI mode - talk windows follow it (#3056)
+
+- **Talk windows on the dark UI** (`/uilook dark`, set in Jaymo's Powers): the talk wheels, speaker box, MCA's answer column, illager talk, story scenes and lore captions keep vanilla's shapes but in charcoal, with white words and vanilla's shadow; the lit arm is white (TalkLook LIGHT, HailsClient, TreeWheel, TypedLine). Kingdoms' screens follow through Ui (generated with Powers' UiStyle): charcoal windows, brighter dim text and hints on both dark looks.
+- Built and compiled; not played.
