@@ -160,6 +160,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (0.18.12) no body in the logout panorama
 		com.jaymospowers.client.power.web.FirstPersonCompat.hideInPanoramas();
 		LockOnClient.init();
+		// the speedster's Slow time and Mark keys (lost in a merge, put back)
+		com.jaymospowers.client.power.chrono.ChronoSpeedKeys.init();
 		com.jaymospowers.client.combat.GuardClient.init();
 		com.jaymospowers.client.combat.FieryCombatClient.init();
 		com.jaymospowers.client.combat.PostureBar.init();
@@ -322,6 +324,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		SlingPose.init();
 		PerchClient.init();
 		com.jaymospowers.client.stamina.DodgeClient.init();
+		// boxing: held punches, shadowboxing, the blur and the style's HUD (lost in a merge, put back)
+		com.jaymospowers.client.boxing.BoxingClient.init();
 		com.jaymospowers.client.divine.DivineSenseClient.init();
 		com.jaymospowers.client.combat.TakedownClient.init();
 		SneakZoom.init();

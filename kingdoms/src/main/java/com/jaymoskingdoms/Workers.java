@@ -125,6 +125,10 @@ public final class Workers {
 			// out of fire or lava, to water, or out of the water after a fight: its brain waits
 			return true;
 		}
+		if (mob instanceof net.minecraft.world.entity.npc.villager.Villager v && FightPit.brainStep(v)) {
+			// on a card in the den's fight pit: squared up to his man, the bout's footwork in place of its brain
+			return true;
+		}
 		if (RoadTraders.is(mob)) {
 			// a road trader (the wandering trader, an MCA man now): his road, his counter, his fights and his escapes
 			return RoadTraders.step(level, w);

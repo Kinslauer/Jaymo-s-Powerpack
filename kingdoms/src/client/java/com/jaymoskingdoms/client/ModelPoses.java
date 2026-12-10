@@ -43,6 +43,8 @@ public final class ModelPoses {
 		// added again, those arms swung twice as far while the clothes' sleeves (synced before this) stayed with the real arm
 		if (!McaCompat.LOADED || !McaLookModels.posedByMca(model, state)) {
 			MobAnimations.apply(model, state);
+			// a pit fighter's boxing (Powers' poses add to the bones, so MCA's layers, which took the pose already, are left be)
+			PitBoxerPose.apply(model, state);
 		}
 		HiddenBladeClient.pose(model, state);
 		com.jaymoskingdoms.client.forms.LassoPose.apply(model, state);
