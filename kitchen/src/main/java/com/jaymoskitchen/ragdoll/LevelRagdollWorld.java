@@ -88,8 +88,10 @@ public final class LevelRagdollWorld implements RagdollWorld {
 			for (int bz = z0; bz <= z1; bz++) {
 				for (int by = y0; by <= y1; by++) {
 					cursor.set(bx, by, bz);
-					// (land not loaded is a wall: a body never falls into it)
-					BlockState state = blockAt(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+					// (on the server, land not loaded is a wall: a body never falls into it; on the client, a chunk not
+					// received yet is air, as the game has it)
+					BlockState state = blockAt(level.isClientSide() ? net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()
+						: net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
 					if (state.isAir()) {
 						continue;
 					}
