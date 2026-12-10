@@ -162,7 +162,7 @@ public class SpitBlockEntity extends BlockEntity {
 		dressed = corpse.dressed();
 		done[0] = 0.0F;
 		corpse.discard();
-		server.playSound(null, worldPosition, net.minecraft.sounds.BlockSfx.hit(SoundEvents.WOOD), net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.7F);
+		server.playSound(null, worldPosition, com.jaymoskitchen.BlockSfx.hit(net.minecraft.sounds.SoundEvents.WOOD), net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.7F);
 		markUpdated();
 		return true;
 	}

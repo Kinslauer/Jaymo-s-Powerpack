@@ -119,7 +119,7 @@ public class RiceBlock extends CropBlock implements LiquidBlockContainer {
 	}
 
 	@Override
-	public boolean canPlaceLiquid(@Nullable LivingEntity user, BlockGetter level, BlockPos pos, BlockState state, Fluid type) {
+	public boolean canPlaceLiquid(@Nullable LivingEntity user, BlockGetter level, BlockPos pos, BlockState state, FluidState fluid) {
 		return false;
 	}
 

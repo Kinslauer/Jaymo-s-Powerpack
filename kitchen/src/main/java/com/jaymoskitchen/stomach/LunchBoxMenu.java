@@ -29,7 +29,7 @@ public class LunchBoxMenu extends AbstractContainerMenu {
 		container.startOpen(inventory.player);
 		for (int row = 0; row < 3; row++) {
 			for (int col = 0; col < 3; col++) {
-				this.addSlot(new Slot(container, col + row * 3, 62 + col * 18, 17 + row * 18) {
+				this.addSlot(new Slot(container, col + row * 3, 62 + col * 18, 17 + row * 18, Slot.Section.CONTAINER) {
 					@Override
 					public boolean mayPlace(ItemStack stack) {
 						return LunchBox.fits(stack);

@@ -166,7 +166,7 @@ public class PottersWheelEntity extends BlockEntity implements ShaftDriven {
 		steps++;
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, top), above.getX() + 0.5, above.getY() + 0.5, above.getZ() + 0.5,
 			6, 0.35, 0.3, 0.35, 0.05);
-		level.playSound(null, above, BlockSfx.hit(top, level), SoundSource.BLOCKS, 0.6F, 0.8F + level.getRandom().nextFloat() * 0.3F);
+		level.playSound(null, above, BlockSfx.hitOf(top, level), SoundSource.BLOCKS, 0.6F, 0.8F + level.getRandom().nextFloat() * 0.3F);
 		if (steps >= entry.steps()) {
 			Block out = entry.outputBlock().orElse(null);
 			if (out != null) {

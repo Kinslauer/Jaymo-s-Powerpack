@@ -49,6 +49,7 @@
     "OvenBlockEntityMixin",
     "OvenMenuMixin",
     "PlayerMixin",
+    "PoiTypesInvoker",
     "ProjectileWeaponItemMixin",
     "RaidGardenGoalMixin",
     "RainRefillMixin",

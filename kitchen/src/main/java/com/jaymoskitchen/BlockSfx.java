@@ -36,6 +36,8 @@ public final class BlockSfx {
 
 	public static SoundEvent breakOf(BlockState state, LevelReader level) { return get(state.getSounds(level).breakSound()); }
 
+	public static SoundEvent hitOf(BlockState state, LevelReader level) { return get(state.getSounds(level).hitSound()); }
+
 	private static SoundEvent get(Optional<Holder<SoundEvent>> sound) {
 		return sound.map(Holder::value).orElse(SILENT);
 	}

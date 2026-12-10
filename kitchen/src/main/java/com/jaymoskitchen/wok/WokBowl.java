@@ -74,7 +74,7 @@ public final class WokBowl {
 				new MobEffectInstance(MobEffects.NAUSEA, BURNT_NAUSEA_TICKS, 0), BURNT_NAUSEA_CHANCE)).build()));
 		for (DyeColor color : DyeColor.values()) {
 			CushionBlock cushion = block(color.getName() + "_floor_cushion", p -> new CushionBlock(color, p), BlockBehaviour.Properties.of()
-				.mapColor(color.getMapColor()).strength(0.8F).sound(BlockSoundSets.WOOL).noOcclusion().ignitedByLava());
+				.mapColor(net.minecraft.world.level.material.MapColor.DYE_TO_DEFAULT_COLOR.pick(color)).strength(0.8F).sound(BlockSoundSets.WOOL).noOcclusion().ignitedByLava());
 			CUSHIONS.put(color, cushion);
 			blockItem(color.getName() + "_floor_cushion", cushion, new Item.Properties().useBlockDescriptionPrefix());
 		}

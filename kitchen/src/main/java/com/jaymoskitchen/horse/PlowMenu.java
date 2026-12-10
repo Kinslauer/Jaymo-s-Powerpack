@@ -26,7 +26,7 @@ public class PlowMenu extends AbstractContainerMenu {
 		container.startOpen(inventory.player);
 		int[][] at = {{57, 24}, {80, 17}, {103, 24}};
 		for (int i = 0; i < SLOT_COUNT; i++) {
-			this.addSlot(new Slot(container, i, at[i][0], at[i][1]) {
+			this.addSlot(new Slot(container, i, at[i][0], at[i][1], Slot.Section.CONTAINER) {
 				@Override
 				public boolean mayPlace(ItemStack stack) {
 					return stack.is(ItemTags.HOES);

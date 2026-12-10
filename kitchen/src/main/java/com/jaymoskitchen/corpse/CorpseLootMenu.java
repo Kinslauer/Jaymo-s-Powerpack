@@ -392,7 +392,7 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 		private final boolean onlyWhenFull, shown;
 
 		Taken(Container container, int index, int x, int y, @Nullable Identifier icon, boolean onlyWhenFull, boolean shown) {
-			super(container, index, x, y);
+			super(container, index, x, y, net.minecraft.world.inventory.Slot.Section.CONTAINER);
 			this.icon = icon;
 			this.onlyWhenFull = onlyWhenFull;
 			this.shown = shown;
