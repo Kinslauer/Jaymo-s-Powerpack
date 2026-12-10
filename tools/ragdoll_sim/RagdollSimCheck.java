@@ -33,11 +33,25 @@ public final class RagdollSimCheck {
 
 	static final class World implements RagdollWorld {
 		final List<Box> boxes = new ArrayList<>();
+		/** Each box's grip and bounce (absent: an ordinary block's). */
+		final java.util.Map<Box, double[]> surfaces = new java.util.HashMap<>();
 		double waterBelow = Double.NEGATIVE_INFINITY;
 		double[] mover;
+		/** A region (min x y z, max x y z) of a soft block (RagdollWorld#medium), and which. */
+		double[] soft;
+		int softKind;
+		/** The water's carry everywhere it is (blocks a second), or null for still water. */
+		double[] current;
+		/** A block a piston is moving: its box now, and its speed (blocks a tick); moved on each tick by the check. */
+		double[] piston;
 
 		World add(double a, double b, double c, double d, double e, double f) {
 			boxes.add(new Box(a, b, c, d, e, f));
+			return this;
+		}
+
+		World surface(double grip, double bounce) {
+			surfaces.put(boxes.get(boxes.size() - 1), new double[] {grip, bounce});
 			return this;
 		}
 
@@ -45,8 +59,34 @@ public final class RagdollSimCheck {
 		public void solids(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, Boxes out) {
 			for (Box b : boxes) {
 				if (b.maxX > minX && b.minX < maxX && b.maxY > minY && b.minY < maxY && b.maxZ > minZ && b.minZ < maxZ) {
-					out.add(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
+					double[] s = surfaces.get(b);
+					if (s != null) {
+						out.add(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ, s[0], s[1]);
+					} else {
+						out.add(b.minX, b.minY, b.minZ, b.maxX, b.maxY, b.maxZ);
+					}
 				}
+			}
+		}
+
+		@Override
+		public int medium(double x, double y, double z) {
+			return soft != null && x >= soft[0] && x <= soft[3] && y >= soft[1] && y <= soft[4] && z >= soft[2] && z <= soft[5] ? softKind : CLEAR;
+		}
+
+		@Override
+		public boolean current(double x, double y, double z, double[] out) {
+			if (current == null || y >= waterBelow) {
+				return false;
+			}
+			System.arraycopy(current, 0, out, 0, 3);
+			return true;
+		}
+
+		@Override
+		public void pistons(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, Boxes out) {
+			if (piston != null) {
+				out.add(piston[0], piston[1], piston[2], piston[3], piston[4], piston[5], piston[6], piston[7], piston[8]);
 			}
 		}
 
@@ -939,6 +979,158 @@ public final class RagdollSimCheck {
 				&& ModelMeasure.hangsStraight("armR") && !ModelMeasure.hangsStraight("Body") && !ModelMeasure.hangsStraight("tail2"), "");
 			MeasuredRig.forgetLearned();
 			check("forgotten on leaving", MeasuredRig.get("modded:zombie") == null, "");
+		}
+
+		System.out.println("Meeting the world (Ragdoll Deaths' surfaces, holds, currents, pistons, landings)");
+		{
+			RagdollRig person = RagdollRig.of(RagdollRig.Shape.HUMANOID, 0.6F, 1.8F);
+			// slid along the ground: further on ice
+			double[] slid = new double[2];
+			for (int s = 0; s < 2; s++) {
+				World w = new World().add(-50, 63, -50, 50, 64, 50);
+				if (s == 1) {
+					w.surface(0.02, 0.0);
+				}
+				RagdollBody b = RagdollBody.lying(person, 0.5, 64.2, 0.5, 0, true, 7L);
+				b.step(w);
+				b.shove(0.4, 0, 0);
+				run(b, w, 400);
+				slid[s] = b.middle()[0] - 0.5;
+			}
+			check("slides further on ice than on stone", slid[1] > slid[0] * 1.5 && slid[1] > slid[0] + 0.5,
+				"stone " + f(slid[0]) + ", ice " + f(slid[1]));
+			// dropped from 6 blocks: bounces back up off slime, not off stone
+			double[] rose = new double[2];
+			for (int s = 0; s < 2; s++) {
+				World w = new World().add(-50, 63, -50, 50, 64, 50);
+				if (s == 1) {
+					w.surface(0.8, 0.8);
+				}
+				RagdollBody b = RagdollBody.lying(person, 0.5, 70, 0.5, 0, true, 7L);
+				boolean landed = false;
+				double low = 99, high = 0;
+				for (int t = 0; t < 120; t++) {
+					b.step(w);
+					double y = b.middle()[1];
+					if (!landed && y < 64.6) {
+						landed = true;
+						low = y;
+					} else if (landed) {
+						low = Math.min(low, y);
+						high = Math.max(high, y);
+					}
+				}
+				rose[s] = high - low;
+			}
+			check("bounces off slime", rose[1] > 0.5 && rose[1] > rose[0] + 0.4, "stone " + f(rose[0]) + ", slime " + f(rose[1]));
+			// falling into a cobweb: caught, nearly still
+			World web = ground();
+			web.soft = new double[] {-1, 66, -1, 2, 69, 2};
+			web.softKind = RagdollWorld.WEB;
+			RagdollBody caught = RagdollBody.lying(person, 0.5, 70, 0.5, 0, true, 7L);
+			for (int t = 0; t < 40; t++) {
+				caught.step(web);
+			}
+			check("caught in a cobweb, held off the ground", caught.middle()[1] > 66.0, "middle " + f(caught.middle()[1]));
+			// powder snow two deep: sinks part way, held there
+			World snow = ground();
+			snow.soft = new double[] {-3, 64, -3, 4, 66, 4};
+			snow.softKind = RagdollWorld.POWDER_SNOW;
+			RagdollBody sunk = RagdollBody.lying(person, 0.5, 66.4, 0.5, 0, true, 7L);
+			for (int t = 0; t < 120; t++) {
+				sunk.step(snow);
+			}
+			check("sinks part way into powder snow, not to the bottom", sunk.middle()[1] < 66.3 && sunk.middle()[1] > 64.4,
+				"middle " + f(sunk.middle()[1]));
+			// a current carries a floating body along; a soul sand column lifts it
+			World river = ground().add(-50, 50, -50, 50, 51, 50);
+			river.waterBelow = 63.0;
+			river.boxes.remove(0);
+			river.current = new double[] {3.2, 0, 0};
+			RagdollBody floater = RagdollBody.lying(person, 0.5, 60, 0.5, 0, true, 7L);
+			for (int t = 0; t < 60; t++) {
+				floater.step(river);
+			}
+			check("carried along by the current", floater.middle()[0] - 0.5 > 4.0, "moved " + f(floater.middle()[0] - 0.5));
+			World column = new World().add(-50, 50, -50, 50, 51, 50);
+			column.waterBelow = 63.0;
+			column.current = new double[] {0, 14.0, 0};
+			RagdollBody lifted = RagdollBody.lying(person, 0.5, 52, 0.5, 0, true, 7L);
+			for (int t = 0; t < 30; t++) {
+				lifted.step(column);
+			}
+			check("carried up a soul sand column", lifted.middle()[1] > 58.0, "middle " + f(lifted.middle()[1]));
+			// a piston's block moving into it carries it along
+			World pushed = ground();
+			RagdollBody shoved = RagdollBody.lying(person, 0.5, 64.2, 0.5, 90, true, 7L);
+			run(shoved, pushed, 200);
+			double start = shoved.middle()[0];
+			double minX = shoved.bounds()[0];
+			for (int t = 0; t < 2; t++) {
+				double front = minX - 0.05 + 0.5 * t;
+				pushed.piston = new double[] {front - 1.0, 64, -1, front, 65, 2, 0.5, 0, 0};
+				shoved.step(pushed);
+			}
+			pushed.piston = null;
+			for (int t = 0; t < 5; t++) {
+				shoved.step(pushed);
+			}
+			check("a piston's block shoves it along", shoved.middle()[0] - start > 0.6, "moved " + f(shoved.middle()[0] - start));
+			// a landing is heard: the trunk thuds; one into water splashes
+			World hard = ground();
+			RagdollBody dropped = RagdollBody.lying(person, 0.5, 70, 0.5, 0, true, 7L);
+			boolean thud = false, heavy = false;
+			for (int t = 0; t < 60; t++) {
+				dropped.step(hard);
+				double[] im = dropped.impacts();
+				for (int o = 0; o + 5 < im.length; o += 6) {
+					thud |= im[o] == 0;
+					heavy |= im[o] == 0 && im[o + 1] == 1;
+				}
+			}
+			check("a body dropped six blocks thuds, the trunk loudest", thud && heavy, "");
+			RagdollBody resting = RagdollBody.lying(person, 0.5, 64.15, 0.5, 0, true, 7L);
+			int quietThuds = 0;
+			for (int t = 0; t < 60; t++) {
+				resting.step(hard);
+				quietThuds += resting.impacts().length / 6;
+			}
+			check("one laid down gently makes no sound", quietThuds == 0, quietThuds + " thuds");
+			World pool = new World().add(-50, 50, -50, 50, 51, 50);
+			pool.waterBelow = 63.0;
+			RagdollBody diver = RagdollBody.lying(person, 0.5, 68, 0.5, 0, true, 7L);
+			boolean splash = false;
+			for (int t = 0; t < 40; t++) {
+				diver.step(pool);
+				double[] im = diver.impacts();
+				for (int o = 0; o + 5 < im.length; o += 6) {
+					splash |= im[o] == 1;
+				}
+			}
+			check("one falling into water splashes", splash, "");
+			// Andy's "keep the blast throws": BlastThrows' killing throw (58 blocks a second at the blast falling to 4 at
+			// twice its radius, as closeness to the power 1.6, outward and up), with no walls about, for a creeper's (radius 3)
+			double[] went = new double[2];
+			for (int s = 0; s < 2; s++) {
+				World open = new World().add(-200, 63, -200, 200, 64, 200);
+				RagdollBody b = RagdollBody.standing(person, 0.5, 64, 0.5, 0);
+				double cx = s == 0 ? -0.3 : 0.5 - 3.0, cy = 64.3, cz = 0.5, reach = 6.0;
+				for (int i = 0; i < person.count; i++) {
+					double dx = b.x[i] - cx, dy = b.y[i] - cy, dz = b.z[i] - cz;
+					double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+					double closeness = Math.max(0, 1 - d / reach);
+					double speed = 4.0 + 54.0 * Math.pow(closeness, 1.6);
+					dx /= d;
+					dy = dy / d + 0.55;
+					dz /= d;
+					double way = Math.sqrt(dx * dx + dy * dy + dz * dz);
+					b.shovePoint(i, dx * speed / way / 20, dy * speed / way / 20, dz * speed / way / 20);
+				}
+				run(b, open, 900);
+				went[s] = Math.hypot(b.middle()[0] - 0.5, b.middle()[2] - 0.5);
+			}
+			check("a blast at its feet throws a body far (Ragdoll Deaths: about 35 blocks)", went[0] > 28 && went[0] < 45, "went " + f(went[0]));
+			check("one at the blast's radius goes 10 to 15", went[1] > 7 && went[1] < 18, "went " + f(went[1]));
 		}
 
 		System.out.println(failures == 0 ? "All good." : failures + " failed.");

@@ -100,7 +100,7 @@ public final class RagdollBody {
 	private double[] settleX, settleY, settleZ;
 	private int settleTicks;
 	private final float[] frame = new float[9];
-	private final RagdollWorld.Boxes solids = new RagdollWorld.Boxes(), movers = new RagdollWorld.Boxes();
+	private final RagdollWorld.Boxes solids = new RagdollWorld.Boxes(), movers = new RagdollWorld.Boxes(), pistons = new RagdollWorld.Boxes();
 	private int quiet, sleepingFor;
 	private boolean asleep, grounded;
 	private int ticks;
@@ -508,6 +508,33 @@ public final class RagdollBody {
 		wake();
 	}
 
+	/**
+	 * Adds a speed (blocks a tick) to one point (a blast throwing each part its own way, harder the nearer it is, which
+	 * tumbles the body).
+	 */
+	public void shovePoint(int i, double vx, double vy, double vz) {
+		if (i < 0 || i >= rig.count || Double.isNaN(x[i])) {
+			return;
+		}
+		px[i] -= vx;
+		py[i] -= vy;
+		pz[i] -= vz;
+		if (rigid != null && vx * vx + vy * vy + vz * vz > RigidParts.FALL_AGAIN * RigidParts.FALL_AGAIN) {
+			rigid.fallAgain();
+		}
+		wake();
+	}
+
+	/**
+	 * What the body struck last tick: {kind (0 a thud on the world, 1 a splash into water), heavy (1: the trunk or a
+	 * person's head), x, y, z, speed (blocks a second)} each; empty unless it moved as solid parts.
+	 */
+	public double[] impacts() {
+		return steppedSolid && rigid != null && !rigidFailed ? rigid.impacts() : NO_IMPACTS;
+	}
+
+	private static final double[] NO_IMPACTS = new double[0];
+
 	/** Sets the whole body's speed (blocks a tick), keeping how its parts move against each other. */
 	public void setSpeed(double vx, double vy, double vz) {
 		double[] v = speed();
@@ -871,6 +898,15 @@ public final class RagdollBody {
 		ticks++;
 		int n = rig.count;
 		boolean kicked = false;
+		if (asleep && solidParts) {
+			// a piston moving a block into it wakes it at once (its push lasts two ticks)
+			double[] box = bounds();
+			pistons.clear();
+			world.pistons(box[0], box[1], box[2], box[3], box[4], box[5], pistons);
+			if (pistons.size() > 0) {
+				wake();
+			}
+		}
 		if (asleep) {
 			// asleep: wake if someone walks into it, and look again now and then in case the ground went (a block
 			// broken under it)

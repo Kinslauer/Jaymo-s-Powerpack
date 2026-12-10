@@ -67,6 +67,29 @@ final class RigidParts {
 	private final double[] fullHalfX, fullHalfY, fullHalfZ, fullMass;
 	private RagdollWorld tickWorld;
 	private final RagdollWorld.Boxes found = new RagdollWorld.Boxes();
+	/** What a current carries at a point (see RagdollWorld#current). */
+	private final double[] flow = new double[3];
+	/** Each part in water last tick (to hear it go in). */
+	private boolean[] wet = new boolean[0];
+	/** Each part's ticks till it can thud again. */
+	private int[] cooldown = new int[0];
+	private double[] impacts = new double[6 * 8];
+	private int impactCount, splashes;
+	/** Kinds of {@link #impacts}. */
+	static final int THUD = 0, SPLASH = 1;
+	/** A part losing more than this speed (blocks a second) against the world thuds; then not again for a while (ticks). */
+	private static final double THUD_SPEED = 4.5, TAP_SPEED = 6.5;
+	/** The first steps of a body, settling where it was laid, make no sound. */
+	private static final int SETTLING_STEPS = 5;
+	private int steps;
+	private static final int THUD_COOLDOWN = 6;
+	/** Going into the water faster than this (blocks a second, downward) splashes; no more than this many parts a tick. */
+	private static final double SPLASH_SPEED = 2.0;
+	private static final int SPLASHES_A_TICK = 2;
+	/** Ragdoll Deaths' holds: a cobweb holds a part nearly still, powder snow less and holds it up part way in, a bush slows it. */
+	private static final double WEB_DRAG = 40.0, POWDER_DRAG = 9.0, POWDER_LIFT = 48.0, BRAMBLE_DRAG = 6.0;
+	/** How close ahead of a block a piston moves a part must be to be carried (blocks). */
+	private static final double PISTON_AHEAD = 0.3;
 	private boolean grounded;
 	/** A person's trunk or head on something (not just the feet): down, the fall over. */
 	private boolean trunkDown;
@@ -125,6 +148,8 @@ final class RigidParts {
 		this.rig = rig;
 		this.parts = new Body[partCount];
 		this.gone = new boolean[partCount];
+		this.wet = new boolean[partCount];
+		this.cooldown = new int[partCount];
 		this.lowerOf = new int[partCount];
 		java.util.Arrays.fill(lowerOf, -1);
 		this.lowerHalf = new boolean[partCount];
@@ -543,7 +568,7 @@ final class RigidParts {
 			double[] d = found.data;
 			for (int b = 0; b < found.size; b++) {
 				int o = b * 9;
-				out.add(d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4], d[o + 5], 0.8, 0.0);
+				out.add(d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4], d[o + 5], found.grip(b), found.bounce(b));
 			}
 		}
 	}
@@ -610,7 +635,16 @@ final class RigidParts {
 		tickWorld = rw;
 		world.gravity = -gravity * GRAVITY_SCALE;
 		world.worldStamp++;
+		impactCount = 0;
+		splashes = 0;
 		fluids(body, rw);
+		pistons(rw);
+		double[] before = new double[parts.length * 3];
+		for (int i = 0; i < parts.length; i++) {
+			before[i * 3] = parts[i].vx;
+			before[i * 3 + 1] = parts[i].vy;
+			before[i * 3 + 2] = parts[i].vz;
+		}
 		for (int s = 0; s < STEPS_PER_TICK; s++) {
 			world.step();
 		}
@@ -619,6 +653,8 @@ final class RigidParts {
 			return;
 		}
 		push(body);
+		steps++;
+		thuds(before);
 		grounded = false;
 		trunkDown = false;
 		for (int i = 0; i < parts.length; i++) {
@@ -910,9 +946,18 @@ final class RigidParts {
 			Body b = parts[i];
 			double h = b.halfHeight();
 			int mid = rw.fluid(b.x, b.y, b.z);
+			boolean wasWet = wet[i];
+			wet[i] = mid != RagdollWorld.AIR;
+			b.flowX = b.flowY = b.flowZ = 0.0;
 			if (mid == RagdollWorld.AIR && rw.fluid(b.x, b.y - h, b.z) == RagdollWorld.AIR) {
 				b.lift = b.fluidDrag = b.fluidSpinDrag = 0.0;
+				medium(b, rw, h);
 				continue;
+			}
+			if (!wasWet && mid == RagdollWorld.WATER && b.vy < -SPLASH_SPEED && splashes < SPLASHES_A_TICK) {
+				// came down into the water from above: a splash where it went in
+				impact(SPLASH, i, b.x, b.y, b.z, -b.vy);
+				splashes++;
 			}
 			int kind = mid != RagdollWorld.AIR ? mid : rw.fluid(b.x, b.y - h, b.z);
 			double under = (rw.fluid(b.x, b.y - h, b.z) != RagdollWorld.AIR ? 1 : 0) + (mid != RagdollWorld.AIR ? 1 : 0)
@@ -928,13 +973,148 @@ final class RigidParts {
 				b.fluidDrag = WATER_DRAG * under;
 				b.fluidSpinDrag = WATER_SPIN_DRAG * under;
 				trunkWet |= i == 0 && under > 0.0;
+				// carried round by the current, up a soul sand column, down over magma
+				if (rw.current(b.x, b.y, b.z, flow) || rw.current(b.x, b.y - h, b.z, flow)) {
+					b.flowX = flow[0];
+					b.flowY = flow[1];
+					b.flowZ = flow[2];
+				}
 			}
-			b.flowX = b.flowY = b.flowZ = 0.0;
 			island.wake();
 		}
 		if (person && trunkWet) {
 			faceDown();
 		}
+	}
+
+	/** Sinking into something soft (Ragdoll Deaths' FluidForces): held in a cobweb, part way into powder snow, slowed by a bush. */
+	private void medium(Body b, RagdollWorld rw, double h) {
+		int low = rw.medium(b.x, b.y - h, b.z), mid = rw.medium(b.x, b.y, b.z), high = rw.medium(b.x, b.y + h, b.z);
+		int kind = Math.max(low, Math.max(mid, high));
+		if (kind == RagdollWorld.CLEAR) {
+			return;
+		}
+		double in = ((low != RagdollWorld.CLEAR ? 1 : 0) + (mid != RagdollWorld.CLEAR ? 1 : 0) + (high != RagdollWorld.CLEAR ? 1 : 0)) / 3.0;
+		switch (kind) {
+			case RagdollWorld.WEB -> {
+				b.fluidDrag = WEB_DRAG * in;
+				b.fluidSpinDrag = WEB_DRAG * 0.5 * in;
+			}
+			case RagdollWorld.POWDER_SNOW -> {
+				b.fluidDrag = POWDER_DRAG * in;
+				b.fluidSpinDrag = POWDER_DRAG * 0.5 * in;
+				b.lift = POWDER_LIFT * in;
+			}
+			default -> b.fluidDrag = BRAMBLE_DRAG * in;
+		}
+	}
+
+	/**
+	 * Blocks a piston is moving carry every part they move into at the piston's speed, as they carry mobs and items
+	 * (Ragdoll Deaths' Pistons, Frostfleee, MIT); without it the block only squeezed the part out slowly and the piston
+	 * went through the body.
+	 */
+	private void pistons(RagdollWorld rw) {
+		double minX = Double.MAX_VALUE, minY = Double.MAX_VALUE, minZ = Double.MAX_VALUE;
+		double maxX = -Double.MAX_VALUE, maxY = -Double.MAX_VALUE, maxZ = -Double.MAX_VALUE;
+		for (Body b : parts) {
+			double r = reach(b);
+			minX = Math.min(minX, b.x - r);
+			minY = Math.min(minY, b.y - r);
+			minZ = Math.min(minZ, b.z - r);
+			maxX = Math.max(maxX, b.x + r);
+			maxY = Math.max(maxY, b.y + r);
+			maxZ = Math.max(maxZ, b.z + r);
+		}
+		found.clear();
+		rw.pistons(minX, minY, minZ, maxX, maxY, maxZ, found);
+		double[] d = found.data;
+		for (int m = 0; m < found.size; m++) {
+			int o = m * 9;
+			double vx = d[o + 6] / TICK, vy = d[o + 7] / TICK, vz = d[o + 8] / TICK;
+			double speed = Math.sqrt(vx * vx + vy * vy + vz * vz);
+			if (speed < 1.0E-6) {
+				continue;
+			}
+			double ux = vx / speed, uy = vy / speed, uz = vz / speed;
+			for (Body b : parts) {
+				double r = reach(b);
+				// the block now, reaching a little ahead the way it moves
+				double ax = PISTON_AHEAD * ux, ay = PISTON_AHEAD * uy, az = PISTON_AHEAD * uz;
+				if (b.x + r < d[o] + Math.min(0, ax) || b.x - r > d[o + 3] + Math.max(0, ax) || b.y + r < d[o + 1] + Math.min(0, ay)
+					|| b.y - r > d[o + 4] + Math.max(0, ay) || b.z + r < d[o + 2] + Math.min(0, az) || b.z - r > d[o + 5] + Math.max(0, az)) {
+					continue;
+				}
+				double along = b.vx * ux + b.vy * uy + b.vz * uz;
+				if (along < speed) {
+					double add = speed - along;
+					b.vx += ux * add;
+					b.vy += uy * add;
+					b.vz += uz * add;
+					island.wake();
+				}
+			}
+		}
+	}
+
+	/**
+	 * Parts that struck something hard this tick (a thud: the speed lost past what gravity explains, on a part now lying
+	 * on the world) or came down into the water (a splash). Kept as {kind, heavy, x, y, z, speed (blocks a second)} for
+	 * {@link RagdollBody#impacts}; the sounds and dust are the game's side's.
+	 */
+	private void thuds(double[] before) {
+		for (int i = 0; i < parts.length; i++) {
+			Body b = parts[i];
+			if (gone[i] || cooldown[i] > 0) {
+				cooldown[i] = Math.max(0, cooldown[i] - 1);
+				continue;
+			}
+			double lost = Math.sqrt(sq(b.vx - before[i * 3]) + sq(b.vy - before[i * 3 + 1] - world.gravity * TICK) + sq(b.vz - before[i * 3 + 2]));
+			if (lost < (heavyPart(i) ? THUD_SPEED : TAP_SPEED) || steps < SETTLING_STEPS) {
+				// (a body just made settles its limbs onto the ground: not a landing)
+				continue;
+			}
+			boolean onWorld = false;
+			for (int m = 0; m < b.heldCount() && !onWorld; m++) {
+				onWorld = !ours(b.heldWith(m));
+			}
+			if (onWorld) {
+				impact(THUD, i, b.x, b.y - b.halfHeight(), b.z, lost);
+				cooldown[i] = THUD_COOLDOWN;
+			}
+		}
+	}
+
+	/** How far a part reaches from its middle, any way it's turned. */
+	private static double reach(Body b) {
+		return Math.sqrt(b.hx * b.hx + b.hy * b.hy + b.hz * b.hz);
+	}
+
+	private static double sq(double v) {
+		return v * v;
+	}
+
+	private void impact(int kind, int part, double x, double y, double z, double speed) {
+		if (impactCount * 6 + 6 > impacts.length) {
+			impacts = java.util.Arrays.copyOf(impacts, impacts.length * 2);
+		}
+		int o = impactCount++ * 6;
+		impacts[o] = kind;
+		impacts[o + 1] = heavyPart(part) ? 1 : 0;
+		impacts[o + 2] = x;
+		impacts[o + 3] = y;
+		impacts[o + 4] = z;
+		impacts[o + 5] = speed;
+	}
+
+	/** This tick's thuds and splashes: {kind, heavy (1: the trunk or a person's head), x, y, z, speed} each ({@link #THUD}, {@link #SPLASH}). */
+	double[] impacts() {
+		return java.util.Arrays.copyOf(impacts, impactCount * 6);
+	}
+
+	/** Whether {@code part} is the trunk (or a person's head): a heavy thud, not a limb's tap. */
+	boolean heavyPart(int part) {
+		return part == 0 || part == 1 && rig.shape == RagdollRig.Shape.HUMANOID;
 	}
 
 	/** A person in the water rolls over about their spine until the chest faces the bottom. */

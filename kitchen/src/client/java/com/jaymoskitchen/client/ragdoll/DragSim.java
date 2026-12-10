@@ -68,7 +68,7 @@ public final class DragSim {
 				BODIES.put(id, body);
 			}
 			int point = corpse.gripPoint(body.rig);
-			Vec3 hand = CorpseEntity.dragHand(player, corpse.dragHands(), new Vec3(body.x[point], body.y[point], body.z[point]));
+			Vec3 hand = corpse.holdHand(player, body, point);
 			body.grip(0, point, hand.x, hand.y, hand.z);
 			body.step(new LevelRagdollWorld(level, corpse), corpse.isNoGravity() ? 0.0F : RagdollBody.GRAVITY);
 			if (!body.sane()) {
