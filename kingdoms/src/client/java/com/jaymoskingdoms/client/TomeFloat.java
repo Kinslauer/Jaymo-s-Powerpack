@@ -13,6 +13,8 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -57,17 +59,17 @@ public final class TomeFloat {
 				DRIFTS.clear();
 				return;
 			}
-			DRIFTS.keySet().removeIf(key -> !(minecraft.level.getEntity(key >> 1) instanceof Player player) || !afloat(player, (key & 1) == 1));
+			DRIFTS.keySet().removeIf(key -> !(minecraft.level.getEntity(key >> 1) instanceof LivingEntity living) || !afloat(living, (key & 1) == 1));
 		});
 	}
 
 	/** The drift's key for {@code player}'s book in that hand. */
-	private static int key(Player player, boolean off) {
+	private static int key(LivingEntity player, boolean off) {
 		return player.getId() << 1 | (off ? 1 : 0);
 	}
 
 	/** Whether either of {@code player}'s tomes floats. */
-	public static boolean afloat(Player player) {
+	public static boolean afloat(LivingEntity player) {
 		return afloat(player, false) || afloat(player, true);
 	}
 
@@ -75,7 +77,7 @@ public final class TomeFloat {
 	 * Whether {@code player}'s tome in that hand ({@code off}: the off hand) floats (your own as soon as you start to charge,
 	 * before the server's word comes back).
 	 */
-	public static boolean afloat(Player player, boolean off) {
+	public static boolean afloat(LivingEntity player, boolean off) {
 		if (!Tomes.isTome(off ? player.getOffhandItem() : player.getMainHandItem())) {
 			return false;
 		}
@@ -84,7 +86,7 @@ public final class TomeFloat {
 	}
 
 	/** How far (0 to 1) a leaf has turned since that book of {@code player}'s rose or took a new lock, or -1 once it has. */
-	static float turning(Player player, boolean off, long now) {
+	static float turning(LivingEntity player, boolean off, long now) {
 		Drift drift = DRIFTS.get(key(player, off));
 		if (drift == null || now - drift.turnedAt >= TURN_MS) {
 			return -1.0F;
@@ -101,8 +103,10 @@ public final class TomeFloat {
 		Vec3 camera = context.levelState().cameraRenderState.pos;
 		long now = Util.getMillis();
 		PoseStack pose = context.poseStack();
-		for (Player player : minecraft.level.players()) {
-			if (player.isInvisibleTo(minecraft.player)) {
+		// players' books, and (TomeCasters) the folk who fight with one
+		for (Entity entity : minecraft.level.entitiesForRendering()) {
+			if (!(entity instanceof LivingEntity player) || player.isInvisibleTo(minecraft.player)
+				|| !(player instanceof Player) && !player.hasAttached(Tomes.AFLOAT) && !player.hasAttached(Tomes.AFLOAT_OFF)) {
 				continue;
 			}
 			for (boolean off : new boolean[] {false, true}) {
@@ -114,8 +118,10 @@ public final class TomeFloat {
 	}
 
 	/** One floating book: {@code player}'s, from that hand, off that hand's shoulder. */
-	private static void draw(LevelRenderContext context, Minecraft minecraft, Player player, boolean off, float partial, Vec3 camera, long now, PoseStack pose) {
-		float yaw = player.getViewYRot(partial), pitch = player.getViewXRot(partial);
+	private static void draw(LevelRenderContext context, Minecraft minecraft, LivingEntity player, boolean off, float partial, Vec3 camera, long now, PoseStack pose) {
+		// (one of the folk aims with the head, not the body)
+		float yaw = player instanceof Player ? player.getViewYRot(partial) : Mth.rotLerp(partial, player.yHeadRotO, player.yHeadRot);
+		float pitch = player.getViewXRot(partial);
 		Integer stamp = player.getAttached(Tomes.afloatType(off));
 		int number = stamp == null ? 0 : stamp;
 		Drift drift = DRIFTS.get(key(player, off));
