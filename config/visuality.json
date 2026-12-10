@@ -12,7 +12,7 @@
     "enabled": true,
     "colored": true
   },
-  "hitParticlesEnabled": true,
+  "hitParticlesEnabled": false,
   "hitParticleEntries": [
     "minecraft:skeleton/visuality:bone",
     "minecraft:skeleton_horse/visuality:bone",

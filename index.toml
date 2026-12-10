@@ -687,13 +687,11 @@ preserve = true
 
 [[files]]
 file = "config/stupid-block-animations.json5"
-hash = "89bd8eb74374bb182aa6ed48e300df36d7196b81b38fbf0d917d06a5d772474e"
-preserve = true
+hash = "8c99a37389579d068e7a766d6ac68e189ee83f02ca73ba765de4d3d6b5b879f9"
 
 [[files]]
 file = "config/visuality.json"
-hash = "1f74f3290cdadbddc0aef4e961a1fa8b97bdd2167a8b8c00b3d2e1e938d091bb"
-preserve = true
+hash = "b61dd814fe79187a0c6e9756e049cbcf4c078bf5b6557685119b0d3634738dd5"
 
 [[files]]
 file = "config/voicechat/category-volumes.properties"
@@ -1032,7 +1030,7 @@ metafile = true
 
 [[files]]
 file = "options.txt"
-hash = "cb5a801c733e23fe3252cb36f0660e9c1fb7da1e5bb13fcf8ae07de2b46f51a0"
+hash = "8ee12af81d76e34d04a3f82cb4da8bd50604f413cab20a9f011ed509b6e6b628"
 preserve = true
 
 [[files]]

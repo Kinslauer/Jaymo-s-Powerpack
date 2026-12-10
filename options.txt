@@ -68,7 +68,7 @@ damageTiltStrength:1.0
 highContrast:false
 highContrastBlockOutline:false
 narratorHotkey:false
-resourcePacks:["vanilla"]
+resourcePacks:["file/FA+Player-v1.1.zip","clientsort:clientsort-dark-mode","file/FA+Creepers-v2.2.zip","file/FA+Details-v2.4.zip","file/FreshAnimations_v1.11.1_26.1+.zip"]
 incompatibleResourcePacks:[]
 lastServer:
 lang:en_us
