@@ -687,7 +687,10 @@ public final class FightPit {
 					continue;
 				}
 				if (bout.phase == Phase.FIGHT) {
-					// gone from the fight: the other has it
+					// gone from the fight: the other has it (found first, so his win and his stance's end are seen to)
+					if (v[1 - i] == null) {
+						v[1 - i] = fighter(level, bout, 1 - i);
+					}
 					finish(level, f, bout, v, 1 - i, now, "fled");
 					return;
 				}

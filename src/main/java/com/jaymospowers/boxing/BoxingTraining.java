@@ -189,7 +189,7 @@ public final class BoxingTraining {
 	public static void trained(ServerPlayer player, int points) {
 		Boxing.Style style = Boxing.style(player);
 		// (a drill done with fists, gear or bare: Andy, 2026-12-09)
-		if (style != null && Boxing.level(player, style) > 0 && Boxing.bareOrGear(com.jaymospowers.baubles.HandPlace.main(player))) {
+		if (style != null && Boxing.level(player, style) > 0 && Boxing.bareOrGear(player)) {
 			gain(player, points);
 		}
 	}
@@ -203,7 +203,7 @@ public final class BoxingTraining {
 	 */
 	public static void fistKill(ServerPlayer player, LivingEntity victim, String kind) {
 		// (Andy, 2026-12-09: no fist gear needed: a bare fist counts as gear does)
-		if (!Boxing.bareOrGear(com.jaymospowers.baubles.HandPlace.main(player))) {
+		if (!Boxing.bareOrGear(player)) {
 			return;
 		}
 		Boxing.Style learning = learning(player);

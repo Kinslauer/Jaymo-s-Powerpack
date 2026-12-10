@@ -355,9 +355,14 @@ public final class Boxing {
 			&& !com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.zfighter.ZFighterPower.INSTANCE);
 	}
 
-	/** Whether {@code stack} is a boxer's hand: fist gear, or nothing (for what counts toward a style, in or out of combat mode). */
-	public static boolean bareOrGear(ItemStack stack) {
-		return stack.isEmpty() || BoxingGear.isGear(stack);
+	/**
+	 * Whether {@code player}'s main hand is a boxer's: fist gear, or nothing (for what counts toward a style, in or out of
+	 * combat mode); a Z Fighter's bare hands are his own art's, not a style's.
+	 */
+	public static boolean bareOrGear(Player player) {
+		ItemStack main = com.jaymospowers.baubles.HandPlace.main(player);
+		return BoxingGear.isGear(main)
+			|| main.isEmpty() && !com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.zfighter.ZFighterPower.INSTANCE);
 	}
 
 	/** How spent {@code player} looks ({@link #FRESH}, {@link #TIRING}, {@link #GASSED}), as everyone is told it (both sides). */

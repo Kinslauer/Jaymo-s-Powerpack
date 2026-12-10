@@ -7,3 +7,5 @@ punches animals and freeruns as it always has, and clicking a block with an empt
 drills made bare-handed count toward learning and raising a style. Fist gear keeps what it adds of its own: a cestus's
 extra damage, the bracers' and wraps' block on right click, and its look. A Z Fighter's bare hands are still his own
 art. Kingdoms' pit fighters now box in their styles using the same stances, punches and evades.
+
+Two things a merge in November had switched off are back: boxing's own controls (a held punch, shadowboxing, the blur key and the style's HUD), and the speedster's Slow time and Mark keys (`.` and `/` by default). A landing roll still takes the fall's sting for a boxer.
