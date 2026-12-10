@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-10 04:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-10 04:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3066 Default hair choices back; the 3D hair editor looks like MCA's hair page (Kingdoms, 2026-12-10)
 - [ ] #3065 Cut-off talks: they come back to you, or say why next time (Kingdoms, 2026-12-10)
 - [ ] #3064 3D hair: no bald spots, follows the head as drawn (Kingdoms, 2026-12-10)
 - [ ] #3063 ragdolls built of solid parts (Ragdoll Deaths' physics) (Kitchen, 2026-12-10)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2992 The Verdant and Rustfall starts: your foster mother and her letters, the miner who got you out (Z Fighter quests wave 6, part 3) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2991 villagers finish their errands - reachable spots, held course, picked up again (Kingdoms, 2026-12-09)
 - [ ] #2989 Spear and shield guards hold the spear out, shield hand clear (Kingdoms, 2026-12-09)
-- [ ] #2988 You answer quest folk in your own words (Kingdoms, 2026-12-09)
-- …and 1285 older ones.
+- …and 1286 older ones.
 
 ## Health
 
