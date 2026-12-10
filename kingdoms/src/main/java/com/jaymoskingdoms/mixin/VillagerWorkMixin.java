@@ -27,6 +27,9 @@ abstract class VillagerWorkMixin {
 			if (working) {
 				ci.cancel();
 			}
+		} else if (com.jaymoskingdoms.FightPit.brainStep((Villager)(Object)this)) {
+			// (no MCA) a fighter on the den's card: the bout's footwork in place of its brain
+			ci.cancel();
 		}
 	}
 }

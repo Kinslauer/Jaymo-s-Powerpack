@@ -34,6 +34,12 @@ final class WallArchers {
 		return keep != null && keep.posts().contains(folk.getHomePosition());
 	}
 
+	/** {@code mob} is a villager archer on a wall post, held to it by {@link #step}: kept to a block of the post, not riding. */
+	static boolean onPost(PathfinderMob mob) {
+		return !(mob instanceof Folk) && mob instanceof Enlisted w && w.role() == Folk.ARCHER && mob.hasHome() && mob.getHomeRadius() <= 1
+			&& !mob.isPassenger();
+	}
+
 	/** One of {@code keep}'s posts with nobody on it (folk or villager), or any of them. */
 		static BlockPos freePost(ServerLevel level, Castle.Keep keep) {
 			for (BlockPos post : keep.posts()) {
@@ -84,7 +90,7 @@ final class WallArchers {
 	static boolean step(ServerLevel level, Worker w) {
 		PathfinderMob mob = w.mob();
 		// (a mounted archer riding round the town isn't posted: kept to 1 block of a post)
-		if (mob instanceof Folk || !mob.hasHome() || mob.getHomeRadius() > 1 || mob.isSleeping() || mob.isPassenger() || McaCompat.busy(mob) || Downed.isDowned(mob)
+		if (!onPost(mob) || mob.isSleeping() || McaCompat.busy(mob) || Downed.isDowned(mob)
 			|| ArcherPractice.practicing(mob)) {
 			return false;
 		}

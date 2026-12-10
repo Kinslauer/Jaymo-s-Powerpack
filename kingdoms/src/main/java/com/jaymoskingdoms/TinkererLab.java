@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -19,6 +20,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MapItem;
@@ -65,7 +67,7 @@ public final class TinkererLab {
 	public static final String LEGENDARY_TAG = "jaymospowers_legendary";
 	static final double LEGENDARY_HEALTH = 160.0, LEGENDARY_SCALE = 1.12;
 
-	/** The world's lab: whether it's cut, and its middle (on the floor). */
+	/** The world's lab: whether it's cut, and its middle (on the floor). Not done: the search found no Toxic Caves (no lab, ever). */
 	public record Lab(boolean done, BlockPos centre) {
 		static final Codec<Lab> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.BOOL.fieldOf("done").forGetter(Lab::done),
@@ -219,20 +221,42 @@ public final class TinkererLab {
 		return Blocks.STAINED_GLASS.pick(DyeColor.LIME).defaultBlockState();
 	}
 
-	/** Finds the Toxic Caves nearest the world's middle and cuts the lab there (once). */
+	/**
+	 * Finds the Toxic Caves nearest the world's middle and cuts the lab there (once a world). The search samples about a
+	 * million biome points, 10 s and more on the Deck (it froze the server, 2026-12-09), so it runs on a background thread:
+	 * it only reads the biome noise and the world's height limits, as world generation does on its own threads. The
+	 * answer comes back to the server thread, and "none here" is kept too ({@code Lab(false, ...)}), so a world without
+	 * Toxic Caves isn't searched again after every restart.
+	 */
 	private static void build(ServerLevel level) {
 		if (lab(level.getServer()) != null) {
 			return;
 		}
 		searched = true;
-		Pair<BlockPos, Holder<Biome>> found;
-		try {
-			found = level.findClosestBiome3d(b -> b.is(ToxicCaves.TOXIC_CAVES), new BlockPos(0, 0, 0), SEARCH, STEP_ACROSS, STEP_UP);
-		} catch (RuntimeException e) {
-			JaymosKingdoms.LOGGER.warn("Couldn't look for the Toxic Caves for the Tinkerer's lab", e);
+		MinecraftServer server = level.getServer();
+		CompletableFuture.supplyAsync(() -> level.findClosestBiome3d(b -> b.is(ToxicCaves.TOXIC_CAVES), new BlockPos(0, 0, 0), SEARCH,
+				STEP_ACROSS, STEP_UP), Util.backgroundExecutor())
+			.whenComplete((found, error) -> server.execute(() -> found(server, found, error)));
+	}
+
+	/** On the server thread: cut the lab where the search found the caves, or keep that there are none. */
+	private static void found(MinecraftServer server, @Nullable Pair<BlockPos, Holder<Biome>> found, @Nullable Throwable error) {
+		if (!server.isSameThread() || !server.isRunning()) {
+			// the server stopped while the search ran (execute then runs it here, on the search's thread): drop it, the
+			// next start searches again
+			return;
+		}
+		ServerLevel level = server.overworld();
+		if (error != null) {
+			// (not kept: the next start tries again)
+			JaymosKingdoms.LOGGER.warn("Couldn't look for the Toxic Caves for the Tinkerer's lab", error);
+			return;
+		}
+		if (lab(server) != null) {
 			return;
 		}
 		if (found == null) {
+			level.setAttached(LAB, new Lab(false, BlockPos.ZERO));
 			JaymosKingdoms.LOGGER.info("No Toxic Caves within {} blocks of the middle: the Tinkerer has no lab in this world", SEARCH);
 			return;
 		}

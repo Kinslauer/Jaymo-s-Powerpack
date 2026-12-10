@@ -59,7 +59,14 @@ final class WebSymbioteVillage {
 		if (state.kind() == WebSymbioteStrain.BLACK) {
 			boolean shied = false;
 			for (AbstractVillager villager : level.getEntitiesOfClass(AbstractVillager.class, player.getBoundingBox().inflate(SHY_RANGE),
-				v -> v.isAlive() && v.distanceTo(player) <= SHY_RANGE)) {
+				v -> v.isAlive() && !v.isSleeping() && v.distanceTo(player) <= SHY_RANGE)) {
+				shied = true;
+				// (one already headed far enough off, or still on the way, isn't sent again: each new walk is a path search)
+				if (villager instanceof Villager brained ? brained.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)
+					&& brained.getBrain().getMemory(MemoryModuleType.WALK_TARGET).get().getTarget().currentPosition().distanceTo(player.position()) >= SHY_RANGE
+					: !villager.getNavigation().isDone()) {
+					continue;
+				}
 				Vec3 away = villager.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 				if (away.lengthSqr() < 1.0E-4) {
 					away = new Vec3(1.0, 0.0, 0.0);
@@ -70,7 +77,6 @@ final class WebSymbioteVillage {
 				} else {
 					villager.getNavigation().moveTo(to.x, to.y, to.z, SHY_SPEED);
 				}
-				shied = true;
 			}
 			if (shied) {
 				remark(player, now, 1, "village.shy." + (1 + player.getRandom().nextInt(SHY_LINES)));

@@ -3,6 +3,7 @@ package com.jaymoskingdoms.client.films;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.client.MapBand;
 import com.jaymoskingdoms.client.hud.HudZones;
 import com.jaymoskingdoms.client.music.SceneMusic;
 import com.jaymoskingdoms.films.PlaceIntros;
@@ -134,6 +135,10 @@ public final class PlaceIntroClient {
 	private static @Nullable CameraType viewBefore;
 	private static float side = 1.0F, bars, barsO;
 	private static AABB box = new AABB(0, 0, 0, 1, 1, 1);
+	/** The band of a stacked world you stand in ({@link MapBand}): the ground the flight is planned over (the whole level in an ordinary world). */
+	private static MapBand.Band band = new MapBand.Band(-64, 320, 0);
+	/** The highest the camera may go this film ({@link MapBand#filmCeiling}): over it the wide drift gives way to the close one. */
+	private static double ceiling = Double.POSITIVE_INFINITY;
 	/** The line from where you stood to the heart (flat), and across it on the film's side. */
 	private static Vec3 axis = new Vec3(0, 0, 1), across = new Vec3(1, 0, 0);
 	/** What's filmed (the heart, as near as is loaded), which way you looked as it began, and the point over your shoulder. */
@@ -206,7 +211,8 @@ public final class PlaceIntroClient {
 	private static void start(Minecraft minecraft, PlaceIntros.Play play) {
 		LocalPlayer self = minecraft.player;
 		if (running || self == null || minecraft.level == null || minecraft.gui.screen() != null || BossIntroClient.locked() || LoreFilmClient.locked()
-			|| com.jaymoskingdoms.client.spirits.ClashCinematic.locked() || minecraft.getCameraEntity() != self) {
+			|| com.jaymoskingdoms.client.spirits.ClashCinematic.locked() || minecraft.getCameraEntity() != self
+			|| !inBand(minecraft.level, self, play.focus())) {
 			if (!(running && kind.equals(play.kind()))) {
 				ClientPlayNetworking.send(new PlaceIntros.State(play.kind(), PlaceIntros.State.REFUSED));
 			}
@@ -227,6 +233,7 @@ public final class PlaceIntroClient {
 		side = self.getRandom().nextBoolean() ? 1.0F : -1.0F;
 		box = new AABB(play.min().getX(), play.min().getY(), play.min().getZ(), play.max().getX() + 1, play.max().getY() + 1, play.max().getZ() + 1);
 		BlockPos middle = BlockPos.containing(box.getCenter());
+		band = MapBand.at(minecraft.level, self.getEyeY());
 		covered = isCovered(minecraft.level, box, play.focus());
 		world = minecraft.level;
 		nearEyes = false;
@@ -353,6 +360,12 @@ public final class PlaceIntroClient {
 		return k * k * (3.0 - 2.0 * k);
 	}
 
+	/** Whether the place's heart lies in the band of a stacked world you stand in (always, in an ordinary world): never film another band's place. */
+	private static boolean inBand(ClientLevel level, LocalPlayer self, BlockPos focus) {
+		MapBand.Band mine = MapBand.at(level, self.getEyeY());
+		return focus.getY() >= mine.bottom() && focus.getY() < mine.top();
+	}
+
 	/** Whether you aren't drawn this frame ({@code FilmHidesViewerMixin}): the camera is at your head, leaving or coming back. */
 	public static boolean hidesSelf(net.minecraft.world.entity.Entity entity) {
 		return running && nearEyes && entity == Minecraft.getInstance().player;
@@ -384,7 +397,7 @@ public final class PlaceIntroClient {
 				continue;
 			}
 			sampled++;
-			double ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+			double ground = MapBand.ground(level, band, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
 			if (ground > box.maxY + COVERED_DEPTH) {
 				buried++;
 			}
@@ -417,26 +430,16 @@ public final class PlaceIntroClient {
 			dist = Math.max(4.0, dist - 8.0);
 		}
 		double hx = dist < 1.0 ? aim.x : eyes.x + axis.x * dist, hz = dist < 1.0 ? aim.z : eyes.z + axis.z * dist;
-		double hy = covered ? aim.y : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(hx), Mth.floor(hz)) + HEART_UP;
+		double hy = covered ? aim.y : MapBand.ground(level, band, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(hx), Mth.floor(hz)) + HEART_UP;
 		heart = new Vec3(hx, hy, hz);
 		Vec3 wantShoulder = eyes.add(axis.scale(-SHOULDER_BACK)).add(across.scale(SHOULDER_SIDE)).add(0.0, SHOULDER_UP, 0.0);
 		Vec3 clippedShoulder = clipped(self, eyes, wantShoulder);
 		// in a tight corridor where the shoulder clips right against a wall, glide straight into the eyes instead of stalling
 		shoulder = clippedShoulder.distanceTo(eyes) >= SHOULDER_MIN ? clippedShoulder : eyes;
+		ceiling = MapBand.filmCeiling(level, eyes.y);
 		if (covered) {
 			// underground or Nether: pull back/up into the roomiest open space rather than pushing into a wall
-			Vec3 vantage = clearVantage(self, eyes, axis, across);
-			Vec3 driftEndPt = clipped(self, vantage, vantage.add(across.scale(CAVE_DRIFT)));
-			stand = 0.0;
-			driftFrom = 0.0;
-			driftTo = 0.0;
-			driftY = 0.0;
-			out = new Flight(eyes, eyes.lerp(vantage, 0.5), vantage, null);
-			back = new Flight(driftEndPt, driftEndPt.lerp(shoulder, 0.5), shoulder, null);
-			outVeil = null;
-			backVeil = null;
-			pushFrom = vantage;
-			pushTo = driftEndPt;
+			closeIn(self, eyes);
 			return;
 		}
 		double radius = Math.max(box.getXsize(), box.getZsize()) * 0.5;
@@ -463,9 +466,9 @@ public final class PlaceIntroClient {
 			driftY = Math.max(heart.y + lift, peak + FLY_CLEAR);
 			for (int i = 0; i <= 8; i++) {
 				Vec3 at = round(driftFrom + (driftTo - driftFrom) * i / 8.0, 0.0);
-				driftY = Math.max(driftY, level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(at.x), Mth.floor(at.z)) + FLY_CLEAR);
+				driftY = Math.max(driftY, MapBand.ground(level, band, Heightmap.Types.MOTION_BLOCKING, Mth.floor(at.x), Mth.floor(at.z)) + FLY_CLEAR);
 				Vec3 midSight = at.lerp(heart, 0.45);
-				driftY = Math.max(driftY, level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(midSight.x), Mth.floor(midSight.z)) + FLY_CLEAR);
+				driftY = Math.max(driftY, MapBand.ground(level, band, Heightmap.Types.MOTION_BLOCKING, Mth.floor(midSight.x), Mth.floor(midSight.z)) + FLY_CLEAR);
 			}
 			// lifted over roofs and treetops past what the fog allows: in closer round the heart instead (once)
 			double up = driftY - heart.y;
@@ -474,10 +477,33 @@ public final class PlaceIntroClient {
 			}
 			stand = Math.max(FOG_STAND, Math.sqrt(Math.max(0.0, clear * clear - up * up)));
 		}
+		if (driftY > ceiling) {
+			// the wide drift would go over the clouds or out of your band (a stacked world): the close vantage instead
+			covered = true;
+			closeIn(self, eyes);
+			return;
+		}
 		out = flight(level, eyes, round(driftFrom, driftY));
 		back = flight(level, round(driftTo, driftY), shoulder);
 		outVeil = veilSpan(level, out);
 		backVeil = veilSpan(level, back);
+	}
+
+	/** The close film, for a covered place or where the wide drift has no room: out to the roomiest open spot near you, a short push, back. */
+	private static void closeIn(LocalPlayer self, Vec3 eyes) {
+		Vec3 vantage = clearVantage(self, eyes, axis, across);
+		vantage = new Vec3(vantage.x, Math.min(vantage.y, ceiling), vantage.z);
+		Vec3 driftEndPt = clipped(self, vantage, vantage.add(across.scale(CAVE_DRIFT)));
+		stand = 0.0;
+		driftFrom = 0.0;
+		driftTo = 0.0;
+		driftY = 0.0;
+		out = new Flight(eyes, eyes.lerp(vantage, 0.5), vantage, null);
+		back = new Flight(driftEndPt, driftEndPt.lerp(shoulder, 0.5), shoulder, null);
+		outVeil = null;
+		backVeil = null;
+		pushFrom = vantage;
+		pushTo = driftEndPt;
 	}
 
 	/** Whether every sampled chunk along the drift arc is loaded on this client. */
@@ -526,7 +552,7 @@ public final class PlaceIntroClient {
 		double[] ground = new double[SAMPLES + 1];
 		for (int i = 0; i <= SAMPLES; i++) {
 			double t = i / (double)SAMPLES;
-			ground[i] = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(Mth.lerp(t, a.x, b.x)), Mth.floor(Mth.lerp(t, a.z, b.z))) + FLY_CLEAR;
+			ground[i] = MapBand.ground(level, band, Heightmap.Types.MOTION_BLOCKING, Mth.floor(Mth.lerp(t, a.x, b.x)), Mth.floor(Mth.lerp(t, a.z, b.z))) + FLY_CLEAR;
 		}
 		// each sample takes the highest of its neighbours, so a tree or tower beside the line counts too
 		double[] floor = new double[SAMPLES + 1];
@@ -549,6 +575,7 @@ public final class PlaceIntroClient {
 			bow = Math.max(bow, (floor[i] - u * u * a.y - t * t * b.y) / (2.0 * t * u));
 		}
 		bow = Math.min(bow, Math.max(a.y, b.y) + BOW_CAP);
+		bow = Math.max(Math.min(bow, ceiling), Math.max(a.y, b.y));
 		return new Flight(a, new Vec3(mid.x, bow, mid.z), b, floor);
 	}
 

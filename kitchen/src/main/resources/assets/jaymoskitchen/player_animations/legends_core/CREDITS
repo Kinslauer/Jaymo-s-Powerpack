@@ -1,0 +1,11 @@
+Legends Mod Core Animation Assets — Credit & License Notice
+===========================================================
+
+`player.json` in this folder is ported from Legends Mod Core (`Legends-1.20.1-ss1.0.25.jar`, Modrinth project
+`TfKZ50GD`, version `kCUYqPqz`): `assets/legendsmod/legends_animations/player.animation.json`. It came to Kitchen
+with Jaymo's Powers' freerunning, which plays its moves (vaults, flips, slides, landings) through Player Animation
+Library when that is installed.
+
+Upstream authors: Tihyo and the Legends Mod Team.
+License: GNU Lesser General Public License v3.0 (LGPL-3.0).
+Full license texts are included alongside this file in `LGPL-3.0.txt` and `GPL-3.0.txt`.

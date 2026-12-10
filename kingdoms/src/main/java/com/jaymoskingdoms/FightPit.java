@@ -74,9 +74,47 @@ public final class FightPit {
 	/** A bout: the card is called this long after the last (ticks), when a player is this near the ring; bets for this long. */
 	static final long BOUT_GAP = 1200L, BETTING_TICKS = 600L;
 	static final double WATCH_RANGE = 24.0;
-	/** The fight: an exchange every this many ticks; each fighter swings with this chance; at most this many exchanges. */
-	static final int EXCHANGE_TICKS = 10, MOST_EXCHANGES = 240;
+	/**
+	 * The fight: an exchange every this many ticks (the one who leads it throws on its first tick, the other half an
+	 * exchange later, so the blows come one after another); each fighter swings with this chance; at most this many
+	 * exchanges.
+	 */
+	static final int EXCHANGE_TICKS = 16, MOST_EXCHANGES = 240;
 	static final float SWING_CHANCE = 0.6F;
+	/**
+	 * A villager's footwork in the fight (every tick, in place of his brain: {@link #brainStep}), by his boxing style
+	 * ({@link Watching#pitStyle}, Jaymo's Powers' three: Andy, "they still have to use various fighting styles"): he walks in
+	 * on his man at a speed (a share of his own) until they're this close (blocks, middle to middle), steps back if nearer
+	 * than that, and in between moves on a beat of so many ticks: a step to his right (1), to his left (-1), or still (0).
+	 * <ul>
+	 * <li>The Arrow Slit: inside pressure, right up on him, swaying side to side, quick.</li>
+	 * <li>The Long Guard: at the end of his reach, giving ground when crowded, circling slowly.</li>
+	 * <li>The Bastion: a step off, mostly still, waiting to counter.</li>
+	 * </ul>
+	 * Columns: speed, close to, too close; then the beat (ticks); then the pattern. Row {@link #NO_STYLE} is for one without.
+	 */
+	static final double[][] FOOTWORK = {{1.0, 1.0, 0.6}, {0.85, 1.65, 1.3}, {0.75, 1.4, 0.9}, {0.9, 1.3, 0.8}};
+	static final int[] FOOTWORK_BEAT = {10, 18, 20, 15};
+	static final int[][] FOOTWORK_STEPS = {{1, -1}, {1, 0, -1, 0}, {0, 0, 0, 1, 0, 0, 0, -1}, {1, 0, -1, 0}};
+	static final float CIRCLE_STEP = 0.5F, BACK_STEP = 0.5F;
+	/**
+	 * Powers' {@code Boxing.Style}, {@code Boxing.Punch} and {@code BoxingEvades.Move} as their places (Kingdoms never
+	 * compiles against Powers; the client hands these to Powers' poses by name: {@code PitBoxerPose}). Keep their order.
+	 */
+	static final int ARROW_SLIT = 0, LONG_GUARD = 1, BASTION = 2, NO_STYLE = 3;
+	static final int JAB = 0, CROSS = 1, LEAD_HOOK = 2, REAR_HOOK = 3, UPPERCUT = 4, PULL_COUNTER = 5, STRAIGHT = 6;
+	static final int SLIP_LEFT = 0, SLIP_RIGHT = 1, BOB = 2, PULL = 3, ROLL = 4;
+	/**
+	 * A villager's blow is thrown (his arm swings, his punch winds up) and lands this many ticks later, once the punch is
+	 * at full reach; it whiffs if his man got this much further than his reach off meanwhile.
+	 */
+	public static final int PIT_WINDUP = 5;
+	static final double WHIFF_SLACK = 0.5;
+	/** A blow turned: the Long Guard covers up this often (else pulls back from it); the guard is shown this long (ticks). */
+	static final float LONG_COVER_CHANCE = 0.6F;
+	public static final int COVER_TICKS = 8;
+	/** After a bout, its fighters will speak of their style ({@link BoxingTeachers}) for this long (ticks: a day). */
+	static final long ASK_TICKS = 24000L;
 	/** Fighters: power 1 to this, guard (percent of blows turned) up to this, wind (blows taken) from and to. */
 	static final int MOST_POWER = 3, MOST_GUARD = 35, LEAST_WIND = 12, MOST_WIND = 24;
 	/** A champion's wins add this much wind each; he retires after this many. */
@@ -164,6 +202,41 @@ public final class FightPit {
 	public static final AttachmentType<Record> RECORD = AttachmentRegistry.create(JaymosKingdoms.id("pit_record"),
 		builder -> builder.persistent(Record.CODEC));
 
+	/**
+	 * How a villager on the card boxes, told to everyone (not saved) for the poses ({@code PitBoxerPose}, through Powers'
+	 * boxing poses): his style, his last punch and when it was thrown (game time), his last evade and when, and when he last
+	 * covered up. Put on at the bell, taken off when it's over.
+	 */
+	public record Boxer(int style, int punch, long punchAt, int move, long moveAt, long coverAt) {
+		public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Boxer> STREAM_CODEC = net.minecraft.network.codec.StreamCodec.composite(
+			net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Boxer::style,
+			net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Boxer::punch,
+			net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, Boxer::punchAt,
+			net.minecraft.network.codec.ByteBufCodecs.VAR_INT, Boxer::move,
+			net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, Boxer::moveAt,
+			net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, Boxer::coverAt,
+			Boxer::new);
+
+		Boxer punched(int punch, long at) {
+			return new Boxer(this.style, punch, at, this.move, this.moveAt, this.coverAt);
+		}
+
+		Boxer moved(int move, long at) {
+			return new Boxer(this.style, this.punch, this.punchAt, move, at, this.coverAt);
+		}
+
+		Boxer covered(long at) {
+			return new Boxer(this.style, this.punch, this.punchAt, this.move, this.moveAt, at);
+		}
+	}
+
+	public static final AttachmentType<Boxer> BOXER = AttachmentRegistry.create(JaymosKingdoms.id("pit_boxer"),
+		builder -> builder.syncWith(Boxer.STREAM_CODEC, net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
+
+	/** When a fighter's last bout ended (game time), saved: he'll speak of his style for {@link #ASK_TICKS} after. */
+	public static final AttachmentType<Long> LAST_BOUT = AttachmentRegistry.create(JaymosKingdoms.id("pit_last_bout"),
+		builder -> builder.persistent(Codec.LONG));
+
 	/** A player's gear, held while they fight (by inventory slot, armour and offhand included). */
 	public static final AttachmentType<List<ItemStack>> HELD = AttachmentRegistry.create(JaymosKingdoms.id("pit_held"),
 		builder -> builder.persistent(ItemStack.OPTIONAL_CODEC.listOf()).copyOnDeath());
@@ -187,6 +260,15 @@ public final class FightPit {
 		Phase phase = Phase.BETTING;
 		long at;
 		int exchanges, winner = -1;
+		/** Who leads the exchange under way (throws first). */
+		int first;
+		/** Each corner's boxing style ({@link #ARROW_SLIT}...; {@link #NO_STYLE} for a player), where each is in his string, and whether his next is a counter. */
+		final int[] style = {NO_STYLE, NO_STYLE};
+		final int[] step = new int[2];
+		final boolean[] counter = new boolean[2];
+		/** A blow on its way: who threw it (-1 for none), when it lands, and which punch it is; the punch landing just now (-1 for none). */
+		int pendingBy = -1, pendingPunch, lastPunch = -1;
+		long pendingAt;
 
 		Bout(int realm) {
 			this.realm = realm;
@@ -460,6 +542,10 @@ public final class FightPit {
 	private static void tick(MinecraftServer server) {
 		ServerLevel level = Factions.level(server);
 		long now = level.getGameTime();
+		if (!BOUTS.isEmpty()) {
+			// the blows are thrown on their own beat, every tick looked at (the rest of the bout every 5)
+			blows(level, now);
+		}
 		if (now % 5 != 0) {
 			return;
 		}
@@ -595,14 +681,16 @@ public final class FightPit {
 	private static void run(ServerLevel level, Faction f, Pit pit, Bout bout, long now) {
 		LivingEntity[] v = new LivingEntity[2];
 		for (int i = 0; i < 2; i++) {
-			LivingEntity found = bout.player[i] ? level.getServer().getPlayerList().getPlayer(bout.fighters[i])
-				: level.getEntity(bout.fighters[i]) instanceof Villager villager ? villager : null;
-			if (found == null || !found.isAlive() || found.level() != level) {
+			LivingEntity found = fighter(level, bout, i);
+			if (found == null) {
 				if (bout.phase == Phase.AFTER) {
 					continue;
 				}
 				if (bout.phase == Phase.FIGHT) {
-					// gone from the fight: the other has it
+					// gone from the fight: the other has it (found first, so his win and his stance's end are seen to)
+					if (v[1 - i] == null) {
+						v[1 - i] = fighter(level, bout, 1 - i);
+					}
 					finish(level, f, bout, v, 1 - i, now, "fled");
 					return;
 				}
@@ -658,6 +746,11 @@ public final class FightPit {
 						hold(p);
 						bout.wind[i] = wind(p);
 						p.sendOverlayMessage(Component.translatable("fightpit.jaymoskingdoms.you.bell").withStyle(ChatFormatting.GOLD));
+					} else if (v[i] instanceof Villager villager) {
+						// (Andy: "they still have to use various fighting styles") each squares up in his own: the stance, his
+						// punches, his way of slipping or covering, his footwork
+						bout.style[i] = styleIndex(Watching.pitStyle(villager));
+						villager.setAttached(BOXER, new Boxer(bout.style[i], -1, 0L, -1, 0L, 0L));
 					}
 				}
 				level.playSound(null, pit.center(), SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 1.2F, 1.0F);
@@ -688,10 +781,8 @@ public final class FightPit {
 					hold(v, pit, bout);
 					break;
 				}
+				// (the footwork is brainStep's, every tick; the blows are blows', on their beat)
 				keepInRing(v, pit, bout);
-				if ((now - bout.at) % EXCHANGE_TICKS < 5) {
-					exchange(level, f, bout, v, now);
-				}
 				if (bout.winner < 0 && bout.exchanges >= MOST_EXCHANGES) {
 					// a draw by exhaustion: the one with more wind left takes it
 					finish(level, f, bout, v, bout.wind[0] >= bout.wind[1] ? 0 : 1, now, "points");
@@ -728,6 +819,7 @@ public final class FightPit {
 	/** Off the den's books: back up to town to live there, his record kept. */
 	private static void leave(ServerLevel level, Faction f, Villager v) {
 		v.removeTag(FIGHTER_TAG);
+		v.removeAttached(BOXER);
 		Record r = v.getAttached(RECORD);
 		if (r != null && r.champion()) {
 			v.setAttached(RECORD, new Record(r.pit(), r.power(), r.guard(), r.wind(), r.wins(), r.losses(), false, r.retired()));
@@ -761,52 +853,252 @@ public final class FightPit {
 		v.getNavigation().stop();
 	}
 
-	/** In the fight: the villagers close on their man, and never leave the ring. */
+	/** Fighter {@code i} of {@code bout} (a player or a villager), if he's there and on his feet; else null. */
+	private static @Nullable LivingEntity fighter(ServerLevel level, Bout bout, int i) {
+		UUID id = bout.fighters[i];
+		if (id == null) {
+			return null;
+		}
+		LivingEntity found = bout.player[i] ? level.getServer().getPlayerList().getPlayer(id)
+			: level.getEntity(id) instanceof Villager villager ? villager : null;
+		return found == null || !found.isAlive() || found.level() != level ? null : found;
+	}
+
+	/**
+	 * (From {@code VillagerWorkMixin} and {@link Workers#step}, every tick in place of the brain) A villager on a card is the
+	 * bout's, not his brain's: no wandering, no panic, no turning to look at a passer-by, no MCA chore or routine of ours
+	 * walking him off. Before the bell and after it's over he stands his corner facing his man; in the fight he squares up
+	 * to him, walks in to reach, steps back if he's crowded and circles him between blows (the blows are {@link #blows}').
+	 * Returns whether the brain waits.
+	 */
+	public static boolean brainStep(Villager v) {
+		if (BOUTS.isEmpty() || !(v.level() instanceof ServerLevel level) || !v.entityTags().contains(FIGHTER_TAG) || Downed.isDowned(v)) {
+			return false;
+		}
+		for (Bout bout : BOUTS.values()) {
+			int i = bout.corner(v.getUUID());
+			if (i < 0 || bout.player[i]) {
+				continue;
+			}
+			// (nothing set while his brain is held carries him off when the bout lets it go)
+			v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+			v.getNavigation().stop();
+			LivingEntity foe = fighter(level, bout, 1 - i);
+			if (foe == null) {
+				v.getMoveControl().setWait();
+				return true;
+			}
+			face(v, foe);
+			long now = level.getGameTime();
+			if (bout.phase != Phase.FIGHT || bout.winner >= 0 || squaringUp(bout, now)) {
+				v.getMoveControl().setWait();
+				return true;
+			}
+			Pit pit = pit(level.getServer(), bout.realm);
+			if (pit != null && !pit.ring().contains(v.position())) {
+				// knocked out past the ropes: back in
+				Vec3 c = Vec3.atBottomCenterOf(pit.center());
+				v.getMoveControl().setWantedPosition(c.x, c.y, c.z, FOOTWORK[NO_STYLE][0]);
+				return true;
+			}
+			// his style's footwork (FOOTWORK): in to his distance, back off if crowded, and his beat in between
+			int style = bout.style[i];
+			double[] feet = FOOTWORK[style];
+			double gap = v.position().subtract(foe.position()).horizontalDistance();
+			if (gap > feet[1]) {
+				v.getMoveControl().setWantedPosition(foe.getX(), foe.getY(), foe.getZ(), feet[0]);
+			} else if (gap < feet[2]) {
+				v.getMoveControl().strafe(-BACK_STEP, 0.0F);
+			} else {
+				int[] steps = FOOTWORK_STEPS[style];
+				int side = steps[(int)((now / FOOTWORK_BEAT[style] + i) % steps.length)];
+				if (side != 0) {
+					v.getMoveControl().strafe(0.0F, side * CIRCLE_STEP);
+				} else {
+					v.getMoveControl().setWait();
+				}
+			}
+			return true;
+		}
+		return false;
+	}
+
+	/** {@code v} turns square to {@code foe}, head and body. */
+	private static void face(Villager v, LivingEntity foe) {
+		double dx = foe.getX() - v.getX(), dz = foe.getZ() - v.getZ();
+		if (dx * dx + dz * dz > 1.0E-4) {
+			float yaw = (float)Math.toDegrees(Math.atan2(dz, dx)) - 90.0F;
+			v.setYRot(yaw);
+			v.setYBodyRot(yaw);
+			v.setYHeadRot(yaw);
+		}
+		v.getLookControl().setLookAt(foe, 30.0F, 30.0F);
+	}
+
+	/** In the fight: the villagers are fighting (their arms up), and never leave the ring. */
 	private static void keepInRing(LivingEntity[] v, Pit pit, Bout bout) {
-		AABB ring = pit.ring();
+		AABB ring = pit.ring().inflate(0.6, 0.0, 0.6);
 		for (int i = 0; i < 2; i++) {
 			if (bout.player[i] || !(v[i] instanceof Villager villager)) {
 				continue;
 			}
-			still(villager);
 			villager.setAggressive(true);
-			LivingEntity other = v[1 - i];
-			villager.getLookControl().setLookAt(other, 30.0F, 30.0F);
-			Vec3 to = other.position().subtract(villager.position());
-			double d = to.horizontalDistance();
-			if (d > REACH * 0.8) {
-				Vec3 step = new Vec3(to.x / d, 0.0, to.z / d).scale(0.12);
-				villager.setDeltaMovement(step.x, villager.getDeltaMovement().y, step.z);
-			}
 			if (!ring.contains(villager.position())) {
-				double x = Math.max(ring.minX + 0.3, Math.min(ring.maxX - 0.3, villager.getX()));
-				double z = Math.max(ring.minZ + 0.3, Math.min(ring.maxZ - 0.3, villager.getZ()));
-				villager.snapTo(x, ring.minY, z, villager.getYRot(), 0.0F);
+				// (well past the ropes, a blow too many: brainStep walks one just past them back in)
+				AABB in = pit.ring();
+				double x = Math.max(in.minX + 0.3, Math.min(in.maxX - 0.3, villager.getX()));
+				double z = Math.max(in.minZ + 0.3, Math.min(in.maxZ - 0.3, villager.getZ()));
+				villager.snapTo(x, in.minY, z, villager.getYRot(), 0.0F);
 			}
 		}
 	}
 
-	/** An exchange: each villager swings (in a random order), the blow turned by the other's guard or landing for power + 0-1. */
-	private static void exchange(ServerLevel level, Faction f, Bout bout, LivingEntity[] v, long now) {
+	/**
+	 * Every tick: each bout in the fight throws on its beat. An exchange every {@link #EXCHANGE_TICKS}: one of the two
+	 * (drawn) leads, the other answers half an exchange later; each blow is thrown with {@link #SWING_CHANCE} if he's in
+	 * reach (a player throws his own: {@link #punch}).
+	 */
+	private static void blows(ServerLevel level, long now) {
+		for (Bout bout : List.copyOf(BOUTS.values())) {
+			if (bout.phase != Phase.FIGHT || bout.winner >= 0 || squaringUp(bout, now)) {
+				bout.pendingBy = -1;
+				continue;
+			}
+			int beat = (int)((now - bout.at - GRACE_TICKS) % EXCHANGE_TICKS);
+			boolean landing = bout.pendingBy >= 0 && now >= bout.pendingAt;
+			if (!landing && beat != 0 && beat != EXCHANGE_TICKS / 2) {
+				continue;
+			}
+			LivingEntity[] v = {fighter(level, bout, 0), fighter(level, bout, 1)};
+			if (v[0] == null || v[1] == null) {
+				// (one gone: the bout's run, every 5 ticks, settles it)
+				continue;
+			}
+			Faction f = Factions.get(level.getServer(), bout.realm);
+			if (landing) {
+				arrive(level, f, bout, v, now);
+			}
+			if (bout.winner >= 0 || beat != 0 && beat != EXCHANGE_TICKS / 2) {
+				continue;
+			}
+			if (beat == 0) {
+				bout.exchanges++;
+				bout.first = level.getRandom().nextInt(2);
+				throwAt(level, f, bout, v, bout.first, now);
+			} else {
+				throwAt(level, f, bout, v, 1 - bout.first, now);
+			}
+		}
+	}
+
+	/**
+	 * Villager {@code i} throws: the arm swings and his style's next punch winds up ({@link #punchOf}); it lands
+	 * {@link #PIT_WINDUP} ticks on ({@link #arrive}).
+	 */
+	private static void throwAt(ServerLevel level, @Nullable Faction f, Bout bout, LivingEntity[] v, int i, long now) {
+		int j = 1 - i;
+		RandomSource random = level.getRandom();
+		if (bout.winner >= 0 || bout.player[i] || bout.pendingBy >= 0 || v[i].distanceTo(v[j]) > REACH || random.nextFloat() >= SWING_CHANCE) {
+			return;
+		}
+		int punch = punchOf(bout, i);
+		v[i].swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		Boxer shown = v[i].getAttached(BOXER);
+		if (shown != null) {
+			v[i].setAttached(BOXER, shown.punched(punch, now));
+		}
+		bout.pendingBy = i;
+		bout.pendingPunch = punch;
+		bout.pendingAt = now + PIT_WINDUP;
+	}
+
+	/** {@code i}'s next punch: a counter if he's owed one, else his style's string (a player throws his own). */
+	static int punchOf(Bout bout, int i) {
+		if (bout.counter[i]) {
+			// (the Bastion's way: a blow turned, and the pull counter straight back)
+			bout.counter[i] = false;
+			return PULL_COUNTER;
+		}
+		int step = bout.step[i]++;
+		return switch (bout.style[i]) {
+			// jab, lead hook, cross, and the uppercut to finish (Powers' Arrow Slit string, and its Combo Clash finisher)
+			case ARROW_SLIT -> new int[] {JAB, LEAD_HOOK, CROSS, UPPERCUT}[step % 4];
+			// jab, jab, cross, and the long straight
+			case LONG_GUARD -> new int[] {JAB, JAB, CROSS, STRAIGHT}[step % 4];
+			// the right jab, over and over, till a counter comes
+			case BASTION -> JAB;
+			default -> step % 2 == 0 ? JAB : CROSS;
+		};
+	}
+
+	/** Whether {@code punch} is {@code style}'s own, the one watchers know it by: the Arrow Slit's hook and uppercut, the Long Guard's straight, the Bastion's counter. */
+	static boolean signature(int style, int punch) {
+		return switch (style) {
+			case ARROW_SLIT -> punch == LEAD_HOOK || punch == UPPERCUT;
+			case LONG_GUARD -> punch == STRAIGHT;
+			case BASTION -> punch == PULL_COUNTER;
+			default -> false;
+		};
+	}
+
+	/**
+	 * The blow on its way lands: it whiffs if his man has got clear, is turned by his guard (the one turning it slips,
+	 * pulls back, covers or rolls, by his style; a Bastion's counter comes next), or lands for power + 0-1.
+	 */
+	private static void arrive(ServerLevel level, @Nullable Faction f, Bout bout, LivingEntity[] v, long now) {
+		int i = bout.pendingBy, j = 1 - i;
+		bout.pendingBy = -1;
 		if (bout.winner >= 0) {
 			return;
 		}
-		bout.exchanges++;
 		RandomSource random = level.getRandom();
-		int first = random.nextInt(2);
-		for (int k = 0; k < 2 && bout.winner < 0; k++) {
-			int i = (first + k) % 2, j = 1 - i;
-			if (bout.player[i] || v[i].distanceTo(v[j]) > REACH || random.nextFloat() >= SWING_CHANCE) {
-				continue;
-			}
-			v[i].swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-			int guard = bout.player[j] && v[j].isShiftKeyDown() ? COVER_GUARD : bout.stats[j].guard();
-			if (random.nextInt(100) < guard) {
-				level.playSound(null, v[j].getX(), v[j].getY(), v[j].getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.NEUTRAL, 0.7F, 1.2F);
-				continue;
-			}
-			land(level, f, bout, v, i, bout.stats[i].power() + random.nextInt(2), now);
+		if (v[i].distanceTo(v[j]) > REACH + WHIFF_SLACK) {
+			level.playSound(null, v[i].getX(), v[i].getEyeY(), v[i].getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.NEUTRAL, 0.3F, 1.4F);
+			return;
 		}
+		int guard = bout.player[j] && v[j].isShiftKeyDown() ? COVER_GUARD : bout.stats[j].guard();
+		if (random.nextInt(100) < guard) {
+			if (!bout.player[j]) {
+				turned(bout, v[j], j, random, now);
+			}
+			level.playSound(null, v[j].getX(), v[j].getY(), v[j].getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.NEUTRAL, 0.7F, 1.2F);
+			return;
+		}
+		bout.lastPunch = bout.pendingPunch;
+		land(level, f, bout, v, i, bout.stats[i].power() + random.nextInt(2), now);
+		bout.lastPunch = -1;
+	}
+
+	/**
+	 * Villager {@code j} turned a blow, his style's way: the Arrow Slit slips or bobs under it, the Long Guard covers up or
+	 * pulls back from it, the Bastion rolls it off his shoulder and has a counter coming. Without a style shown, he gets
+	 * his other arm up into it.
+	 */
+	private static void turned(Bout bout, LivingEntity defender, int j, RandomSource random, long now) {
+		Boxer shown = defender.getAttached(BOXER);
+		if (shown == null) {
+			defender.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);
+			return;
+		}
+		switch (bout.style[j]) {
+			case ARROW_SLIT -> defender.setAttached(BOXER, shown.moved(new int[] {SLIP_LEFT, SLIP_RIGHT, BOB}[random.nextInt(3)], now));
+			case LONG_GUARD -> defender.setAttached(BOXER, random.nextFloat() < LONG_COVER_CHANCE ? shown.covered(now) : shown.moved(PULL, now));
+			case BASTION -> {
+				defender.setAttached(BOXER, shown.moved(ROLL, now));
+				bout.counter[j] = true;
+			}
+			default -> defender.setAttached(BOXER, shown.covered(now));
+		}
+	}
+
+	/** The style index of Powers' style id ({@link Watching#pitStyle}). */
+	static int styleIndex(String id) {
+		return switch (id) {
+			case "arrow_slit" -> ARROW_SLIT;
+			case "long_guard" -> LONG_GUARD;
+			case "bastion" -> BASTION;
+			default -> NO_STYLE;
+		};
 	}
 
 	/** {@code i}'s blow of {@code blow} lands on the other. */
@@ -826,6 +1118,8 @@ public final class FightPit {
 			bout.wind[j] = wind(p);
 		} else {
 			bout.wind[j] -= blow;
+			// nobody's hurt for real (a show), but watchers see it land: the red flash, the flinch and his cry
+			level.broadcastDamageEvent(v[j], level.damageSources().mobAttack(v[i]));
 		}
 		Vec3 push = v[j].position().subtract(v[i].position()).normalize().scale(0.25 + 0.1 * blow);
 		v[j].push(push.x, 0.1, push.z);
@@ -836,8 +1130,9 @@ public final class FightPit {
 		if (random.nextInt(3) == 0) {
 			level.playSound(null, v[j].getX(), v[j].getY(), v[j].getZ(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 0.5F, 0.8F + random.nextFloat() * 0.4F);
 		}
-		if (!bout.player[i] && blow >= WATCHED_BLOW) {
-			// (Andy's pick C2: a pit fighter's heavy blows, seen often enough, teach their boxing style)
+		if (!bout.player[i] && (blow >= WATCHED_BLOW || signature(bout.style[i], bout.lastPunch))) {
+			// (Andy's pick C2: a pit fighter's heavy blows, seen often enough, teach their boxing style; and so do the blows
+			// his style is known by, landed)
 			Watching.sawBoxing(level, v[i], v[j]);
 		}
 		if (bout.wind[j] <= 0) {
@@ -888,9 +1183,15 @@ public final class FightPit {
 		bout.phase = Phase.AFTER;
 		bout.at = now;
 		int loser = 1 - winner;
+		bout.pendingBy = -1;
 		for (int i = 0; i < 2; i++) {
-			if (!bout.player[i] && v[i] instanceof Villager fighter && Comrades.target(fighter) == null) {
-				fighter.setAggressive(false);
+			if (!bout.player[i] && v[i] instanceof Villager fighter) {
+				if (Comrades.target(fighter) == null) {
+					fighter.setAggressive(false);
+				}
+				fighter.removeAttached(BOXER);
+				// (for the rest of the day he'll speak of how he fights: BoxingTeachers)
+				fighter.setAttached(LAST_BOUT, now);
 			}
 		}
 		RandomSource random = level.getRandom();
@@ -957,8 +1258,11 @@ public final class FightPit {
 	/** The bout can't go on: the stakes (and a player's entry) go back. */
 	private static void abort(ServerLevel level, Bout bout) {
 		for (int i = 0; i < 2; i++) {
-			if (!bout.player[i] && level.getEntity(bout.fighters[i]) instanceof Villager fighter && Comrades.target(fighter) == null) {
-				fighter.setAggressive(false);
+			if (!bout.player[i] && bout.fighters[i] != null && level.getEntity(bout.fighters[i]) instanceof Villager fighter) {
+				if (Comrades.target(fighter) == null) {
+					fighter.setAggressive(false);
+				}
+				fighter.removeAttached(BOXER);
 			}
 		}
 		refund(level.getServer(), bout);
@@ -1097,6 +1401,20 @@ public final class FightPit {
 	}
 
 	// ---- their story ---------------------------------------------------------------------------------------------------
+
+	/**
+	 * (From {@link BoxingTeachers}) Andy: "so you can learn from watching or ask them after their bout". The style
+	 * {@code who} will speak of (Powers' style id), if he fought in the pit within {@link #ASK_TICKS} and isn't on a card now;
+	 * else null.
+	 */
+	static @Nullable String askable(LivingEntity who) {
+		Long last = who.getAttached(LAST_BOUT);
+		if (last == null || !(who instanceof Villager) || onCard(who.getUUID()) || who.level().getGameTime() - last > ASK_TICKS) {
+			return null;
+		}
+		String style = Watching.pitStyle(who);
+		return styleIndex(style) == NO_STYLE ? null : style;
+	}
 
 	/** (A chat, from {@code McaDialogueMixin}) One with a win to his name brings it up; null if not this time. */
 	public static @Nullable Component tell(Villager v, ServerPlayer player) {

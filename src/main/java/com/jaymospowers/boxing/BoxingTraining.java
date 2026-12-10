@@ -25,21 +25,21 @@ import org.jspecify.annotations.Nullable;
  * {@code BoxingTeachers}: the Fist school's master, village elders, veteran guards), which calls {@link #lesson},
  * {@link #lessonCount}, {@link #fistKill} and {@link #trained} here by name; everything they decide is in this class.
  * <ul>
- * <li><b>Learning a style</b>: a teacher sets the task, {@link #LEARN_KILLS} hostile mobs killed with fist gear in
+ * <li><b>Learning a style</b>: a teacher sets the task, {@link #LEARN_KILLS} hostile mobs killed with their fists (fist gear or bare) in
  * hand. Back with the teacher, the style is learned at level 1. A second style only once every known one is mastered
  * ({@link Boxing#canLearn}).</li>
  * <li><b>Levels</b> come from fighting in the style: each punch landed on something that has hit the boxer in the last
  * {@link #RECENT_TICKS} is a point (only an opponent who hits back counts), {@link #XP_PER_LEVEL} points a level. A
  * guard's drill gives {@link #trained} points too.</li>
  * <li><b>The teacher's tasks</b>: at levels {@link #GATE_LEVELS} the style rises no further until a teacher has set a
- * task and it is done, with fist gear in hand: armoured zombies, then an orc, then a bandit or an orc chief
+ * task and it is done, with fists (fist gear or bare): armoured zombies, then an orc, then a bandit or an orc chief
  * ({@link #GATE_KINDS}, {@link #GATE_KILLS}).</li>
  * </ul>
  * Nothing is written in chat: the teacher speaks (Kingdoms' bubbles) and a level is a sound.
  */
 public final class BoxingTraining {
 	// ---- tuning ----
-	/** Hostile mobs to kill with fist gear to learn a style. */
+	/** Hostile mobs to kill with fists (fist gear or bare) to learn a style. */
 	public static final int LEARN_KILLS = 15;
 	/** Points a level, and how lately (ticks) a target must have hit the boxer for a punch on it to be one. */
 	public static final int XP_PER_LEVEL = 80, RECENT_TICKS = 100;
@@ -187,7 +187,9 @@ public final class BoxingTraining {
 
 	/** A guard's drill done while boxing: {@code points} toward the style (Kingdoms). */
 	public static void trained(ServerPlayer player, int points) {
-		if (Boxing.boxing(player)) {
+		Boxing.Style style = Boxing.style(player);
+		// (a drill done with fists, gear or bare: Andy, 2026-12-09)
+		if (style != null && Boxing.level(player, style) > 0 && Boxing.bareOrGear(player)) {
 			gain(player, points);
 		}
 	}
@@ -196,11 +198,12 @@ public final class BoxingTraining {
 
 	/**
 	 * {@code player} killed {@code victim}, a {@code kind} ({@link #HOSTILE}, {@link #ARMOURED_ZOMBIE}, {@link #ORC},
-	 * {@link #CHIEF}, {@link #BANDIT}). Counts only with fist gear in hand: toward the style being learned (any kind), or
+	 * {@link #CHIEF}, {@link #BANDIT}). Counts only with fist gear or a bare fist in hand: toward the style being learned (any kind), or
 	 * toward the task set for the style they box in (its kind). Kingdoms reports its own folk; one death counts once.
 	 */
 	public static void fistKill(ServerPlayer player, LivingEntity victim, String kind) {
-		if (!BoxingGear.isGear(com.jaymospowers.baubles.HandPlace.main(player))) {
+		// (Andy, 2026-12-09: no fist gear needed: a bare fist counts as gear does)
+		if (!Boxing.bareOrGear(player)) {
 			return;
 		}
 		Boxing.Style learning = learning(player);
