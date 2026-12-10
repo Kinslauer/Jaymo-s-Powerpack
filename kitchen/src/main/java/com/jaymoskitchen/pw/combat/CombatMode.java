@@ -231,6 +231,8 @@ public final class CombatMode {
 		/** The wait from its blow to the next one. */
 		int gap;
 		boolean held, launch, charging, let, landed;
+		/** Whether the arm's swing has been shown (it waits on the let-go of a held blow). */
+		boolean swung;
 		long chargedAt = -1L;
 		/** Wound up, a dodge carried it along: when (game time; -1 none). It goes as that comes to a stop. */
 		long dashedAt = -1L;
@@ -385,10 +387,7 @@ public final class CombatMode {
 		Grounded.begin(player, impact + gap);
 		// (committed: no guard from here to its blow)
 		Tempo.lockGuard(player, impact + 1, true);
-		// (the arm swings in first person, and the swing is heard)
-		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS,
-			0.35F, 1.3F + player.getRandom().nextFloat() * 0.2F);
+		// (the arm's swing waits a tick: a key still down then holds the blow wound up, and it swings on the let-go; swingArm)
 		if (lunge) {
 			AttackTells.tellYellow(player.level(), player, impact);
 			DashAttack.lunge(player);
@@ -451,6 +450,9 @@ public final class CombatMode {
 				swing.chargedAt = now;
 				player.setAttached(HeavyHold.HOLD, new HeavyHold.Hold(swing.start, swing.motion, -1L, 0));
 				hold(state, swing, now, age);
+			} else if (age >= HeavyHold.CATCH) {
+				// a plain click: the arm swings now
+				swingArm(player, swing);
 			}
 			return;
 		}
@@ -492,10 +494,25 @@ public final class CombatMode {
 		return time - roll.start() >= stop;
 	}
 
+	/**
+	 * The arm's swing, seen in first person and by everyone, and heard: as a plain blow goes, or as a held one is let go
+	 * (Andy, 2026-12-10: "charged attacks fire immediately when they should play the windup, then attack on release").
+	 */
+	private static void swingArm(ServerPlayer player, Swing swing) {
+		if (swing.swung) {
+			return;
+		}
+		swing.swung = true;
+		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS,
+			0.35F, 1.3F + player.getRandom().nextFloat() * 0.2F);
+	}
+
 	/** {@code player}'s held blow is let go: the same motion runs on from where it waited, into the blow. */
 	private static void release(ServerPlayer player, State state, Swing swing, long now, long age) {
 		swing.charging = false;
 		swing.let = true;
+		swingArm(player, swing);
 		// (a plain blow only lost the tick or two it was looked at)
 		int left = swing.held ? HeavyHold.RELEASE : Math.max(1, swing.motion - HeavyHold.CATCH);
 		player.setAttached(HeavyHold.HOLD, new HeavyHold.Hold(swing.start, swing.motion, now, left));
@@ -527,6 +544,7 @@ public final class CombatMode {
 	/** {@code swing}'s blow comes through: on the foe it was aimed at, or the one most in front within reach. */
 	private static void land(ServerPlayer player, State state, Swing swing) {
 		swing.landed = true;
+		swingArm(player, swing);
 		LivingEntity target = target(player, swing.target);
 		if (target == null) {
 			recover(player, state, swing, false);
