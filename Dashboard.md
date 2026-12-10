@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-10 16:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-10 16:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3105 More weapon attacks - every weapon kind has at least four (Powers, 2026-12-10)
 - [ ] #3104 More punches - four new ones for each boxing style's string, body shots (Powers, 2026-12-10)
 - [ ] #3103 house commissions - a cellar and a deep mine under your own house (Kingdoms, 2026-12-10)
 - [ ] #3102 house commissions - plan your own house (Kingdoms, 2026-12-10)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3019 nanite body, part 3a - Tock's nanites for Tinkerers only, from the Mad Tinkerer; gadgets built at the bench (Powers, Kingdoms, 2026-12-09)
 - [ ] #3018 hunter's brews - crucible grades, brews feed the poison lean (Powers, 2026-12-09)
 - [ ] #3017 nanite body, part 2 - your real skin once a change settles, solid forms, energy shown by light (Powers, 2026-12-09)
-- [ ] #3016 Vanilla-look menus: vanilla frame with a hard drop shadow, pop-up menus as vanilla buttons, no empty Trinkets box (Powers, Kingdoms, Kitchen, 2026-12-09)
-- …and 1306 older ones.
+- …and 1307 older ones.
 
 ## Health
 
