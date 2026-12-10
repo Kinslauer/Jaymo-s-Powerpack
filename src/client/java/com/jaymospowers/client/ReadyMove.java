@@ -1,0 +1,156 @@
+package com.jaymospowers.client;
+
+import com.jaymospowers.api.PowerKey;
+import com.mojang.blaze3d.platform.InputConstants;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The Use readied move key (Andy, 2026-12-08: the ] wheel's Powers ring should "contain all the power's moves once
+ * unlocked", and picking one should "ready it for a key"; the key starts unbound). A power key picked on the Powers ring
+ * ({@link ActionWheelScreen}) is readied; while this key is held, that power key counts as held too, so a tap, a hold,
+ * a charge and every combo made with Sneak, Sprint or another key work as they do on the key itself. The pick is kept in
+ * {@code config/jaymospowers/ready_move.txt}.
+ */
+final class ReadyMove {
+	/**
+	 * The power keys a move can be readied from, as {@link KeyGuide.Line#slot} names them: R, G, V, B, Z, C, X; then a Flame
+	 * Avatar's own three that have no key of their own beside a power (Combustion Beam, Magma Surge, Dragon of the West: from
+	 * {@link #AVATAR}), which this key works directly; last an Emberborn's Cinderfall ({@link #CINDERFALL}), called on the press.
+	 */
+	static final String[] SLOTS = {"ability_1", "ability_2", "ability_3", "ability_4", "mode", "ultimate", "special", "avatar_beam",
+		"avatar_surge", "avatar_dragon", "cinderfall"};
+	/** The first of the Flame Avatar's slots. */
+	static final int AVATAR = 7;
+	/** An Emberborn's Cinderfall (any power or none), which this key calls on its press. */
+	static final int CINDERFALL = 10;
+	private static boolean cinderWas;
+	private static final String SPECIAL = "key.jaymospowers.web_symbiote";
+
+	private static KeyMapping key;
+	/** The readied slot ({@link #SLOTS}), -1 for none; -2 until read. */
+	private static int readied = -2;
+	/** The power key this key is holding down right now, or null. */
+	private static @Nullable KeyMapping holding;
+
+	private ReadyMove() {
+	}
+
+	static void init() {
+		key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.ready_move", InputConstants.UNKNOWN.getValue(),
+			JaymosPowersClient.CATEGORY));
+		// (before the power keys are read, at the end of the tick)
+		ClientTickEvents.START_CLIENT_TICK.register(ReadyMove::tick);
+	}
+
+	static int index(String slot) {
+		for (int i = 0; i < SLOTS.length; i++) {
+			if (SLOTS[i].equals(slot)) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/** The key mapping of power key slot {@code i}, or null (no special key in this pack). */
+	static @Nullable KeyMapping mapping(int i) {
+		if (i >= 0 && i < 4) {
+			return JaymosPowersClient.keyMapping(PowerKey.byIndex(i));
+		}
+		return switch (i) {
+			case 4 -> JaymosPowersClient.modeKey();
+			case 5 -> JaymosPowersClient.ultimateKey();
+			case 6 -> KeyMapping.get(SPECIAL);
+			default -> null;
+		};
+	}
+
+	static int readied() {
+		if (readied == -2) {
+			readied = -1;
+			try {
+				Path file = file();
+				if (Files.exists(file)) {
+					int read = index(Files.readString(file).trim());
+					readied = read;
+				}
+			} catch (Exception e) {
+				// (unreadable: nothing readied)
+			}
+		}
+		return readied;
+	}
+
+	static void ready(int slot) {
+		release();
+		readied = slot;
+		try {
+			Files.createDirectories(file().getParent());
+			Files.writeString(file(), slot >= 0 ? SLOTS[slot] : "");
+		} catch (Exception e) {
+			// (not kept past this session)
+		}
+	}
+
+	/** Whether the Use readied move key has no key bound yet. */
+	static boolean unbound() {
+		return key == null || key.isUnbound();
+	}
+
+	/** The Use readied move key's name, as Controls shows it. */
+	static Component keyName() {
+		return key == null ? Component.empty() : key.getTranslatedKeyMessage();
+	}
+
+	private static void tick(Minecraft minecraft) {
+		if (key == null) {
+			return;
+		}
+		// a Flame Avatar's move: this key is it, pressed and let go
+		int avatar = readied() >= AVATAR && readied() < CINDERFALL ? readied() - AVATAR : -1;
+		// an Emberborn's Cinderfall: one call on each press (the server checks the heat and the wait)
+		boolean cinder = readied() == CINDERFALL && minecraft.player != null && minecraft.gui.screen() == null && key.isDown();
+		if (cinder && !cinderWas && net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(
+			com.jaymospowers.power.ember.Cinderfall.Cast.TYPE)) {
+			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.jaymospowers.power.ember.Cinderfall.Cast());
+		}
+		cinderWas = cinder;
+		com.jaymospowers.client.power.ember.FlameAvatarClient.readyMove(avatar,
+			avatar >= 0 && minecraft.player != null && minecraft.gui.screen() == null && key.isDown());
+		KeyMapping target = readied() >= 0 ? mapping(readied()) : null;
+		boolean down = target != null && minecraft.player != null && minecraft.gui.screen() == null && key.isDown();
+		if (down) {
+			if (holding != target) {
+				release();
+				holding = target;
+			}
+			target.setDown(true);
+		} else {
+			release();
+		}
+	}
+
+	/** Lets go of the power key this key was holding, unless its own key is held. */
+	private static void release() {
+		if (holding == null) {
+			return;
+		}
+		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(holding);
+		boolean own = bound.getType() == InputConstants.Type.KEYBOARD && bound.getValue() > 0 && InputConstants.isKeyDown(bound.getValue());
+		if (!own) {
+			holding.setDown(false);
+		}
+		holding = null;
+	}
+
+	private static Path file() {
+		return FabricLoader.getInstance().getConfigDir().resolve("jaymospowers").resolve("ready_move.txt");
+	}
+}

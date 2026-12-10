@@ -18,6 +18,10 @@
     {
       "id": "#c:tools/knife",
       "required": false
+    },
+    {
+      "id": "jaymospowers:tinker_dagger",
+      "required": false
     }
   ]
 }

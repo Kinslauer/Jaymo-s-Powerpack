@@ -140,6 +140,29 @@ public final class Shackles {
 		WORN.remove(player.getUUID());
 	}
 
+	/** Called by Powers (reflection): {@code player} is collared or roped to a stake (their nanites can't come apart). */
+	public static boolean tethered(net.minecraft.world.entity.player.Player player) {
+		return player.getAttached(TETHER) != null;
+	}
+
+	/** On one of Powers' people kept chained (a Rustfall miner at his post): their chain stays through a restart. */
+	public static final String CHAINED_TAG = "jaymoskingdoms_kept_chained";
+
+	/**
+	 * Called by Powers (reflection): {@code body} (anyone but a player) is collared and chained to {@code stake}, seen by all,
+	 * and stays so till {@link #unchain}. Powers keeps them near it.
+	 */
+	public static void chain(net.minecraft.world.entity.LivingEntity body, BlockPos stake) {
+		body.addTag(CHAINED_TAG);
+		body.setAttached(TETHER, new Tether(stake, false));
+	}
+
+	/** Called by Powers (reflection): the chain put on by {@link #chain} comes off. */
+	public static void unchain(net.minecraft.world.entity.LivingEntity body) {
+		body.removeTag(CHAINED_TAG);
+		body.removeAttached(TETHER);
+	}
+
 	/** The collar comes off (the shackle's gone, however). */
 	static void untie(ServerPlayer player) {
 		player.removeAttached(TETHER);

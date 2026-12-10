@@ -119,7 +119,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "jaymospowers:item/tinkering/cast/small_blade"
+      "model": "jaymospowers:item/tinkering/cast/weapon_cast"
     }
   }
 }

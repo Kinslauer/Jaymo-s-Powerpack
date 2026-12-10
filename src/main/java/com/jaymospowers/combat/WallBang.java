@@ -1,8 +1,10 @@
 package com.jaymospowers.combat;
 
 import com.jaymospowers.core.Shakes;
+import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -72,6 +74,8 @@ public final class WallBang {
 		if (FLYING.isEmpty()) {
 			return;
 		}
+		// bang after the walk: its hurt knocks the body back, and knocked() writes to FLYING
+		List<Runnable> bangs = new ArrayList<>();
 		Iterator<Map.Entry<LivingEntity, Flight>> it = FLYING.entrySet().iterator();
 		while (it.hasNext()) {
 			Map.Entry<LivingEntity, Flight> entry = it.next();
@@ -90,9 +94,11 @@ public final class WallBang {
 			double sideways = Math.sqrt(was.x * was.x + was.z * was.z);
 			if (entity.horizontalCollision && sideways > SPEED && level.getGameTime() - flight.from > 0) {
 				it.remove();
-				bang(level, entity, flight, new Vec3(was.x, 0.0, was.z).normalize(), sideways);
+				Vec3 into = new Vec3(was.x, 0.0, was.z).normalize();
+				bangs.add(() -> bang(level, entity, flight, into, sideways));
 			}
 		}
+		bangs.forEach(Runnable::run);
 	}
 
 	private static void bang(ServerLevel level, LivingEntity entity, Flight flight, Vec3 into, double speed) {

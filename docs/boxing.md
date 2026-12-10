@@ -6,6 +6,17 @@ says what is built so far, where the numbers are, and how to test it.
 **Names.** The styles are **Arrow Slit** (Jung's plan's peekaboo), **Long Guard** and **Bastion** (the Philly
 shell): Jung's names, kept by Andy on 2026-11-11 over the brief's Close Guard and Shoulder Guard.
 
+## Bare fists (Andy, 2026-12-09)
+
+Andy: "change this so fist gear is no longer required for styles". `Boxing.fists` decides what boxes: fist gear always
+does; an **empty main hand** does in combat mode (`CombatStance.on`; always, without Combo Clash), where the stance was
+only ever shown, so an empty hand outside a fight still digs, opens, places, punches animals the vanilla way and
+freeruns (its flips and tricks) as before. A click on a block with an empty hand only digs (no shadowboxing punch). A Z
+Fighter's bare hands stay his own art. Anything else in hand never boxes. Kills and guard drills count toward a style
+with fist gear or an empty hand, in or out of combat mode (`Boxing.bareOrGear`). The gear keeps only its own extras: a
+cestus's damage, the bracers' and wraps' block (right click), its wear, its worn look and first-person guard. Kingdoms'
+pit fighters box bare-fisted in their styles through the same poses (`BoxingPoses.npc`, from Kingdoms' `PitBoxerPose`).
+
 ## Built so far: gear and punches
 
 - **Hand Wraps** (`BoxingGear`): two of the `jaymospowers:wrap_cloth` tag (Clean Rag, Kingdoms' Torn Cloth, the
@@ -217,7 +228,8 @@ Nothing from the plan. See the open points below.
 6. Watch the feathers: at level 1 each punch takes one icon; at level 10 four punches take one.
 7. Punch until exhausted: punches slow to one every 1.6 s and do under 1 damage, until the row is back to 30%.
 8. `long_guard` and `bastion`: same numbers; listen for the cross in the Long Guard's third punch.
-9. Empty hand, any style: plain vanilla punches (and Z Fighter's bare hands as before).
+9. Empty hand, any style: outside combat mode, plain vanilla punches; in combat mode, the style's punches, stance and
+   evades as with Hand Wraps (Z Fighter's bare hands as before).
 10. `/powerdebug boxing status` prints all of it.
 15. Hold Hand Wraps, each cestus and each pair of bracers, third person (F5) and first person: the item is not in
     the hand; it is on the hands (both, with the off hand empty; only the main hand with something in the off hand).
@@ -243,7 +255,8 @@ Nothing from the plan. See the open points below.
     5 s: no haze. Press the "Boxing: blur or vignette" key (bind it first): the haze becomes a dark frame.
 20. Two players: land six punches in a row: the sixth shoves them back and the next second of punches miss.
 21. Click twice quickly at level 1: the second punch comes by itself when the first's rhythm is up.
-22. No fist gear, or no style: Left Alt is the roll, as before.
+22. No style, or something other than fist gear or an empty hand (or an empty hand out of combat mode): Left Alt is the
+    roll, as before.
 21. Find an Emberborn elder or veteran guard (or the Fist school's master): "Speak of the fist" is on their menu; other
     villagers don't have it. Ask: they set the 15-kill task. Ask again: they say how many are left.
 22. Kill hostile mobs with a sword: nothing counts. With Hand Wraps: each counts. At 15 a chime; ask again: the style

@@ -490,9 +490,13 @@ final class CallForHelp {
 		RandomSource random = level.getRandom();
 		ServerPlayer caller = server.getPlayerList().getPlayer(r.caller);
 		ServerPlayer freer = null;
+		// ((Andy's pick, 2026-12-08) those who came bandage the freed on the spot: guards to their realm's standard, travellers clean rags)
+		String keeper = r.kind == Kind.TRAVELLERS ? CaptiveCare.TRAVELLER
+			: CaptiveCare.realmKeeper(server, r.faction >= 0 ? Factions.get(server, r.faction) : null);
 		for (ServerPlayer p : server.getPlayerList().getPlayers()) {
 			if (p.level() == level && StoryHard.shackled(p) && StoryHard.shackleCamp(p) == r.camp) {
 				StoryHard.rescued(p);
+				CaptiveCare.dressBy(p, keeper);
 				freer = freer == null ? p : freer;
 			}
 		}

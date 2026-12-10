@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.LastWords;
 import com.jaymoskingdoms.Speech;
 import com.jaymoskingdoms.client.hud.HudZones;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -132,6 +133,16 @@ public final class SpeechBubbles {
 
 	private record Heard(Component text, long at) {
 	}
+
+	/**
+	 * (Andy's pick b1) Entity id → the last line they said to you yourself, out of a talk, and when (ms): the hail wheel's
+	 * Reply answers it for {@link #TO_YOU_REPLY_MS}. And entity id → till when (ms) their lines to you aren't taken up so,
+	 * after you replied (their answer to your reply isn't one to reply to again, or the two of you would never stop).
+	 */
+	private static final Map<Integer, Heard> TO_YOU = new HashMap<>();
+	private static final Map<Integer, Long> QUIET = new HashMap<>();
+	/** (b1) How long a line to you can be replied to (ms): 30 seconds; and how long after a reply theirs aren't (ms). */
+	static final long TO_YOU_REPLY_MS = 30_000L, QUIET_MS = 10_000L;
 	/** Each speaker's fade over the HUD ({@link #OVER_HUD_ALPHA}). */
 	private static final Map<Integer, HudFade> HUD_FADE = new HashMap<>();
 
@@ -158,6 +169,8 @@ public final class SpeechBubbles {
 			SAID.clear();
 			EXCLAIMED.clear();
 			LAST_HEARD.clear();
+			TO_YOU.clear();
+			QUIET.clear();
 			HUD_FADE.clear();
 		});
 	}
@@ -170,6 +183,8 @@ public final class SpeechBubbles {
 			return false;
 		}
 		add(entity.getId(), text, Speech.WHITE);
+		// (MCA's villagers' lines come to you alone: Reply answers them, Andy's pick b1)
+		toYou(entity.getId(), text);
 		return true;
 	}
 
@@ -184,7 +199,7 @@ public final class SpeechBubbles {
 	static void add(int entityId, Component text, int color, boolean toYou, int tint) {
 		// (an illager's line, as far as you know their tongue)
 		text = IllagerWords.resolve(text);
-		LAST_HEARD.put(entityId, new Heard(text, Util.getMillis()));
+		heard(entityId, text);
 		// (an illager you are talking with: its words box has it too)
 		IllagerTalkScreen.heard(entityId, text);
 		// (the villager you're talking with speaks in the talk's box, not over their head)
@@ -193,9 +208,55 @@ public final class SpeechBubbles {
 		}
 		long lasts = Math.min(MAX_MS, BASE_MS + PER_CHAR_MS * text.getString().length());
 		if (toYou) {
+			toYou(entityId, text);
 			lasts = Math.min(TO_YOU_MAX_MS, (long)(lasts * TO_YOU_LONGER));
 		}
 		put(entityId, text, color, toYou, lasts, tint);
+	}
+
+	/**
+	 * {@code entityId} said {@code text} in your hearing: the last thing they said, for Confront. Not their answer to being
+	 * confronted (Andy, 2026-12-09: it quoted their own words back, and Confront then quoted the quote); the server keeps
+	 * it out the same way ({@link LastWords#heard}).
+	 */
+	private static void heard(int entityId, Component text) {
+		if (!LastWords.keyed(text, LastWords.CONFRONT_ANSWER)) {
+			LAST_HEARD.put(entityId, new Heard(text, Util.getMillis()));
+		}
+	}
+
+	/** (b1) {@code entityId} said {@code text} to you, out of a talk with them: Reply can answer it a while. */
+	private static void toYou(int entityId, Component text) {
+		long now = Util.getMillis();
+		Long quiet = QUIET.get(entityId);
+		if (quiet != null && quiet > now) {
+			return;
+		}
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player != null && entityId == mc.player.getId() || DialogueCinematic.with(entityId)) {
+			return;
+		}
+		if (TO_YOU.size() > 256) {
+			TO_YOU.values().removeIf(h -> now - h.at() > TO_YOU_REPLY_MS);
+		}
+		TO_YOU.put(entityId, new Heard(text, now));
+	}
+
+	/** (Andy's pick b1) The last line {@code entityId} said to you within {@link #TO_YOU_REPLY_MS}, for Reply to answer; or null. */
+	public static @Nullable Component toYou(int entityId) {
+		Heard h = TO_YOU.get(entityId);
+		return h == null || Util.getMillis() - h.at() > TO_YOU_REPLY_MS ? null : h.text();
+	}
+
+	/** A talk with {@code entityId} opened (on their last line to you, as like as not, Andy's pick b3): it's taken up there. */
+	static void talkOpened(int entityId) {
+		TO_YOU.remove(entityId);
+	}
+
+	/** You replied to {@code entityId}'s line: it's answered, and their answer back isn't one to reply to again. */
+	static void replied(int entityId) {
+		TO_YOU.remove(entityId);
+		QUIET.put(entityId, Util.getMillis() + QUIET_MS);
 	}
 
 	/** The last words heard from {@code entityId} within {@link #LAST_HEARD_MS}, or null. */
@@ -215,10 +276,21 @@ public final class SpeechBubbles {
 	 */
 	static void asked(int entityId, Component text, int color) {
 		text = IllagerWords.resolve(text);
-		LAST_HEARD.put(entityId, new Heard(text, Util.getMillis()));
+		heard(entityId, text);
 		IllagerTalkScreen.heard(entityId, text);
 		DialogueCinematic.said(entityId, text);
 		put(entityId, text, color, true, AskHails.WAITS_MS, Speech.NO_TINT);
+	}
+
+	/** How long their last words stay over their head after a talk (Andy's pick b5: "a few seconds"; milliseconds). */
+	static final long AFTER_TALK_MS = 4000;
+
+	/**
+	 * A talk with {@code entityId} ended: {@code words}, the last they said in it, stay over their head as words to you
+	 * for {@link #AFTER_TALK_MS} (Andy's pick b5), so the talk and the bubble agree.
+	 */
+	static void afterTalk(int entityId, Component words) {
+		put(entityId, words, Speech.WHITE, true, AFTER_TALK_MS, Speech.NO_TINT);
 	}
 
 	/** {@code entityId}'s words to you are answered (or left): they go shortly. */
@@ -301,6 +373,9 @@ public final class SpeechBubbles {
 	private static void prune() {
 		long now = Util.getMillis();
 		EXCLAIMED.values().removeIf(at -> now - at > EXCLAIM_MS);
+		if (!QUIET.isEmpty()) {
+			QUIET.values().removeIf(until -> until <= now);
+		}
 		SAID.values().removeIf(lines -> {
 			lines.removeIf(line -> line.until <= now);
 			return lines.isEmpty();

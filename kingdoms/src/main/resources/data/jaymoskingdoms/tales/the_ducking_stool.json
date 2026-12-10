@@ -153,11 +153,13 @@
       "replies": [
         {
           "say": "I'll find what fouled it.",
+          "i_say": "I'll find out what fouled it.",
           "then": "see_herbwife",
           "journal": "The Truth's examiner, {giver}, has set a water ordeal for the herbwife {herbwife}, accused of cursing the low well at {town}. She goes to the pond in four days unless somebody shows what fouled the well, and who."
         },
         {
           "say": "Let the water speak.",
+          "i_say": "Let the water decide.",
           "then": "end:refused"
         }
       ]
@@ -168,7 +170,7 @@
       "who": "herbwife",
       "goal": "Hear {herbwife} at {place:lockup}",
       "say": {"?truth=herbwife": ["Another one come to look at the witch. No? Then sit, if you can find a dry place.", "I said the well would turn on them. I did say it. They had let the cover rot and the cattle drink at the lip, and I said a well kept like that turns. That is not a curse. That is forty years of looking at wells.", "Go and taste it. Not much. A curse has no taste. Tell me what that water tastes of, because nobody will let me near enough to find out, and I have lain here thinking of little else. I have a notion I'll not like the answer. {prentice} keeps my hearth while I am in here. Ask there for whatever you need. And feed my goat, will you, before anything? She's tied at my door, and nobody's been near her since they took me. She'll not forgive me."], "?": ["Another one come to look at the witch. No? Then sit, if you can find a dry place.", "I said the well would turn on them. I did say it. They had let the cover rot and the cattle drink at the lip, and I said a well kept like that turns. That is not a curse. That is forty years of looking at wells.", "Go and taste it. Not much. A curse has no taste. Whatever is in that water has a taste and a smell and came from somewhere uphill, and somebody knows where. {prentice} keeps my hearth while I am in here. Ask there for whatever you need. And feed my goat, will you, before anything? She's tied at my door, and nobody's been near her since they took me. She'll not forgive me."]},
-      "replies": [{"say": "I'll taste it.", "then": "feed_goat", "journal": "{herbwife} owns she said the well would turn, because it was badly kept. She says a curse has no taste, and told me to go and taste the water."}],
+      "replies": [{"say": "I'll taste it.", "i_say": "I'll taste the water.", "then": "feed_goat", "journal": "{herbwife} owns she said the well would turn, because it was badly kept. She says a curse has no taste, and told me to go and taste the water."}],
       "within": "ordeal",
       "late": "end:missed",
       "until": "before she goes to the water"
@@ -331,6 +333,7 @@
         {
           "if": "mark:duck_proof_tanner",
           "say": "Your new drain runs into the spring. The well tastes of your bark pits.",
+          "i_say": "Your new drain runs straight into the spring. The well tastes of your bark pits.",
           "then": "tanner_owns",
           "try": {
             "how": "persuade",
@@ -343,6 +346,7 @@
         },
         {
           "say": "I'll leave you to your hides.",
+          "i_say": "Back to your hides, then. I'll leave you be.",
           "then": "see_shepherd",
           "journal": {
             "?truth=tanner": "{tanner} says his new drain runs to the beck, and that where it runs is nobody's business.",
@@ -384,6 +388,7 @@
         {
           "if": "mark:duck_proof_shepherd",
           "say": "A ewe's ear with your notch. A hurdle dragged to the well lane.",
+          "i_say": "An ewe's ear with your notch in it. And a hurdle dragged down to the well lane.",
           "then": "shepherd_owns",
           "try": {
             "how": "threaten",
@@ -396,6 +401,7 @@
         },
         {
           "say": "That's all I wanted.",
+          "i_say": "That's everything I needed.",
           "then": "choose",
           "journal": {
             "?truth=shepherd": "{shepherd} lost a ewe and will not say where he buried her. He blames {herbwife} for his wife's death.",
@@ -443,6 +449,7 @@
       "replies": [
         {
           "say": "I'll speak at the trial.",
+          "i_say": "I'll speak for her at the trial.",
           "then": "trial_gate",
           "for": [
             "honour",
@@ -451,6 +458,7 @@
         },
         {
           "say": "I'll bring you the iron.",
+          "i_say": "You'll have the iron. I'll bring it.",
           "then": "bring_iron",
           "for": [
             "mercy"
@@ -463,6 +471,7 @@
         },
         {
           "say": "Let the water judge her.",
+          "i_say": "Let the water be her judge.",
           "then": "wait_day",
           "mark": "duck_to_water",
           "irks": [
@@ -575,6 +584,7 @@
       "replies": [
         {
           "say": "Nothing. She sank as the clean do.",
+          "i_say": "Nothing. She sank the way the innocent do.",
           "then": "end:rigged",
           "irks": [
             "honour",
@@ -597,6 +607,7 @@
         },
         {
           "say": "Iron in her hems. I carried it there.",
+          "i_say": "Iron in her hems. I put it there.",
           "then": "trial_again",
           "for": [
             "honour"
@@ -615,10 +626,12 @@
       "replies": [
         {
           "say": "I can name it.",
+          "i_say": "I can give you a name.",
           "then": "trial"
         },
         {
           "say": "I have nothing that would stand.",
+          "i_say": "I've nothing that would hold up.",
           "then": "end:ordeal"
         }
       ]
@@ -638,10 +651,12 @@
       "replies": [
         {
           "say": "I'm ready to speak.",
+          "i_say": "Let them hear me. I'll speak now.",
           "then": "trial"
         },
         {
           "say": "Not yet.",
+          "i_say": "Not just yet.",
           "then": "choose"
         }
       ],
@@ -657,6 +672,7 @@
         {
           "who": "tanner",
           "say": "The tan yard's drain. {tanner} cut it into the spring at midsummer.",
+          "i_say": "It was the tan yard's drain. {tanner} cut it into the spring at midsummer.",
           "proof": [
             "mark:duck_proof_tanner"
           ],
@@ -668,6 +684,7 @@
         {
           "who": "shepherd",
           "say": "A dead ewe, put down the well by {shepherd}.",
+          "i_say": "It was a dead ewe. {shepherd} put it down the well.",
           "proof": [
             "mark:duck_proof_shepherd"
           ],
@@ -679,6 +696,7 @@
         {
           "who": "herbwife",
           "say": "Her own flax, left to rot in the spring pool. Carelessness. There was no craft in it.",
+          "i_say": "It was her own flax, left rotting in the spring pool. Careless, but no craft in it.",
           "proof": [
             "mark:duck_proof_herbwife"
           ],
@@ -690,6 +708,7 @@
       ],
       "none": {
         "say": "I have nothing that would stand.",
+        "i_say": "I've nothing that would hold up.",
         "then": {
           "?mark:duck_iron": "end:ordeal",
           "?": "choose"

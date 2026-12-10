@@ -69,5 +69,11 @@
 	"menu.jaymospowers.reincarnate.message": "This character's life ends here, for good. Everything goes with it: what you carry, your power, skills, quests, standing and every mark this life left. Then your life story is told anew, with a new look and name.",
 	"menu.jaymospowers.reincarnate.yes": "Reincarnate",
 	"menu.jaymospowers.reincarnate.no": "Not yet",
-	"message.jaymospowers.reincarnate.not_now": "You can't reincarnate right now."
+	"message.jaymospowers.reincarnate.not_now": "You can't reincarnate right now.",
+	"message.jaymospowers.pull.arrow": "You work the arrow out whole.",
+	"message.jaymospowers.pull.broke": "The shaft snaps as it comes. The head came with it, at least.",
+	"message.jaymospowers.pull.snapped": "You snap the shaft off short.",
+	"message.jaymospowers.pull.hold": "A blade won't snap. Hold to work it out.",
+	"message.jaymospowers.pull.nothing": "Nothing is stuck in you.",
+	"message.jaymospowers.pull.ready": "Hold use to pull it out, tap to snap it off."
 }

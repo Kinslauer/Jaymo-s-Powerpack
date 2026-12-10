@@ -17,6 +17,9 @@ import net.minecraft.world.level.biome.Biome;
  * Dynamic Waters paints the river biome only down the middle of its channels, so a spot counts as river water if the
  * river biome lies within {@link #BANK} blocks of it; beaches count with the sea. A pond that settled in dry weather
  * is woken by rain ({@code RainRefillMixin}). Dynamic Waters has no finite-water rule of its own.
+ * <p>
+ * With Flowing Fluids installed all of this is off ({@link #enabled}, {@link FiniteWaterMixins}): its water is finite and
+ * levels out by itself, and its rain refills ponds.
  */
 public final class FiniteWater {
 	/** Biomes where water comes back by itself (rivers, oceans, swamps). */
@@ -26,6 +29,11 @@ public final class FiniteWater {
 	static final int BANK = 6;
 
 	private FiniteWater() {
+	}
+
+	/** Whether Kitchen's finite water runs: not when Flowing Fluids does the job. */
+	public static boolean enabled() {
+		return FiniteWaterMixins.on();
 	}
 
 	/** Whether two water sources beside {@code pos} may make a new one there. */

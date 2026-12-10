@@ -11,6 +11,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -19,6 +21,7 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -29,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  * and one with a "kind" is drawn only when its creature's pose number ({@link CreatureState#look}) is that kind: one sheet
  * holds a creature's every shape (the digger's six kinds).
  */
-final class CreatureModel extends EntityModel<CreatureState> {
+final class CreatureModel extends EntityModel<CreatureState> implements ArmedModel<CreatureState> {
 	/** A shape file read: its sheet size, scale, whether it is drawn see-through, and its boxes. */
 	record Spec(int width, int height, float scale, boolean translucent, List<Box> parts) {
 	}
@@ -47,16 +50,36 @@ final class CreatureModel extends EntityModel<CreatureState> {
 	private final List<Moving> moving = new ArrayList<>();
 	/** The boxes drawn only for one kind, and which. */
 	private final List<Moving> kinds = new ArrayList<>();
+	/** Each kind's right arm, from the body down to it (key -1: a shape with no kinds), where a held item sits; and the parts hidden while one is held (a staff, a stake). */
+	private final Map<Integer, List<ModelPart>> rightArms = new HashMap<>();
+	private final List<ModelPart> handsFull = new ArrayList<>();
+	/** How far down the arm (pixels) the vanilla hand holds an item, and the arm's length here: the item is drawn that much nearer the shoulder. */
+	private static final float HAND_AT = 10.0F, ARM_LENGTH = 7.0F;
 
 	CreatureModel(ModelPart root, Spec spec) {
 		super(root);
 		this.root = root;
 		Map<String, ModelPart> found = new HashMap<>();
+		Map<String, String> parentOf = new HashMap<>();
+		for (Box b : spec.parts()) {
+			parentOf.put(b.name(), b.parent());
+		}
 		int i = 0;
 		for (Box b : spec.parts()) {
 			ModelPart parent = b.parent() == null ? root : found.get(b.parent());
 			ModelPart part = parent.getChild(b.name());
 			found.put(b.name(), part);
+			if (b.anim().equals("armR")) {
+				List<ModelPart> chain = new ArrayList<>();
+				for (String n = b.parent(); n != null; n = parentOf.get(n)) {
+					chain.add(0, found.get(n));
+				}
+				chain.add(part);
+				this.rightArms.put(b.kind(), chain);
+			}
+			if (b.name().endsWith("_staff") || b.name().endsWith("_held")) {
+				this.handsFull.add(part);
+			}
 			if (b.kind() >= 0) {
 				this.kinds.add(new Moving(part, "", b.kind()));
 			}
@@ -123,6 +146,11 @@ final class CreatureModel extends EntityModel<CreatureState> {
 		for (Moving k : this.kinds) {
 			k.part().visible = k.index() == state.look;
 		}
+		if (state.armed) {
+			for (ModelPart p : this.handsFull) {
+				p.visible = false;
+			}
+		}
 		for (Moving m : this.moving) {
 			ModelPart p = m.part();
 			switch (m.anim()) {
@@ -139,6 +167,10 @@ final class CreatureModel extends EntityModel<CreatureState> {
 				case "legL" -> p.xRot += Mth.cos(walk * 0.6662F + Mth.PI) * 1.4F * speed;
 				case "armR" -> {
 					p.xRot += Mth.cos(walk * 0.6662F + Mth.PI) * 1.2F * speed;
+					if (state.armed && state.swingAnimation > 0.0F) {
+						// a swing of what it holds: up and over
+						p.xRot -= Mth.sin(state.swingAnimation * Mth.PI) * 2.2F;
+					}
 					p.zRot += Mth.cos(age * 0.09F) * 0.05F + 0.05F;
 				}
 				case "armL" -> {
@@ -161,5 +193,19 @@ final class CreatureModel extends EntityModel<CreatureState> {
 				}
 			}
 		}
+	}
+
+	@Override
+	public void translateToHand(CreatureState state, HumanoidArm arm, PoseStack poseStack) {
+		// (the item is held in the right hand; the left has none)
+		List<ModelPart> chain = this.rightArms.getOrDefault(state.look, this.rightArms.get(-1));
+		if (chain == null) {
+			return;
+		}
+		this.root.translateAndRotate(poseStack);
+		for (ModelPart part : chain) {
+			part.translateAndRotate(poseStack);
+		}
+		poseStack.translate(0.0F, -(HAND_AT - ARM_LENGTH) / 16.0F, 0.0F);
 	}
 }

@@ -3,8 +3,8 @@
   "category": "equipment",
   "ingredients": [
     "jaymospowers:oil_sash",
-    "minecraft:leather",
-    "minecraft:leather",
+    "#jaymoskitchen:strap_leather",
+    "#jaymoskitchen:strap_leather",
     "minecraft:glass_bottle",
     "minecraft:glass_bottle"
   ],

@@ -310,7 +310,8 @@ final class Navies {
 		if (!force && (h.lostAt() >= 0 && now - h.lostAt() < REBUILD_TICKS || !level.isPositionEntityTicking(h.mooring()))) {
 			return null;
 		}
-		Fleet.Rig rig = flagship(f);
+		// (a small flagship in warm water is a galley one time in three, Galleys)
+		Fleet.Rig rig = Galleys.maybe(level, h.mooring(), flagship(f), level.getRandom());
 		if (!force && McaCompat.LOADED) {
 			// (with MCA, whose villager shipwright does the work) her shipwright lays her down by the pier and builds her where the harbour can watch (Shipyards)
 			Shipyards.lay(level, f, h, Shipyards.WARSHIP, rig);
@@ -383,7 +384,7 @@ final class Navies {
 		if (kept.size() >= consorts(f) || h.warship().isEmpty() || !level.isPositionEntityTicking(h.mooring())) {
 			return;
 		}
-		Fleet.Rig rig = consort(f);
+		Fleet.Rig rig = Galleys.maybe(level, h.mooring(), consort(f), level.getRandom());
 		if (McaCompat.LOADED) {
 			if (Shipyards.yard(server, f.id()) == null) {
 				Shipyards.lay(level, f, h, Shipyards.CONSORT, rig);

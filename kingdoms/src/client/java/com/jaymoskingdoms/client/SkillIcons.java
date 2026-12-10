@@ -44,6 +44,7 @@ final class SkillIcons {
 		put(Skills.Perk.SECOND_WIND, Items.FEATHER);
 		put(Skills.Perk.WEATHERED, Items.LEATHER_CHESTPLATE);
 		put(Skills.Perk.IRON_STOMACH, Items.ROTTEN_FLESH);
+		put(Skills.Perk.SALVAGER, Items.IRON_NUGGET);
 		put(Skills.Perk.HARDY_LANDING, Items.HAY_BLOCK);
 		put(Skills.Perk.LAST_STAND, Items.TOTEM_OF_UNDYING);
 		put(Skills.Perk.HEAVY_BLOWS, Items.IRON_AXE);

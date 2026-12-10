@@ -1,0 +1,11 @@
+{
+	"message.jaymospowers.ui_look.dark": "Dark UI: the screens turn charcoal with white words the next time you start the game. /uilook light goes back to the light grey.",
+	"message.jaymospowers.ui_look.light": "Light UI: the screens go back to vanilla's light grey the next time you start the game.",
+	"message.jaymospowers.ui_look.on_reason": "You're on the Reason look, which is dark already: the dark UI shows on the vanilla look (/texturelook vanilla).",
+	"message.jaymospowers.ui_look.is_dark": "You're on the dark UI. /uilook light for vanilla's light grey.",
+	"message.jaymospowers.ui_look.is_light": "You're on the light UI. /uilook dark puts the screens in charcoal with white words.",
+	"screen.jaymospowers.ui_look.button.dark": "UI: Dark",
+	"screen.jaymospowers.ui_look.button.light": "UI: Light",
+	"screen.jaymospowers.ui_look.button.restart": "%s (restart)",
+	"screen.jaymospowers.ui_look.button.tip": "Switch the screens between vanilla's light grey and a dark charcoal. Shows the next time you start the game."
+}

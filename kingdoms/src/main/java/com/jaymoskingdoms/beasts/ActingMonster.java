@@ -115,7 +115,7 @@ public abstract class ActingMonster extends Monster implements Acting {
 				continue;
 			}
 			DamageSource source = this.damageSources().mobAttack(this);
-			if (e.hurtServer(level, source, damage)) {
+			if (e.hurtServer(level, source, this.blowOn(e, source, damage))) {
 				hit++;
 				e.knockback(knock, this.getX() - e.getX(), this.getZ() - e.getZ(), source, damage);
 				if (up > 0.0) {
@@ -125,6 +125,11 @@ public abstract class ActingMonster extends Monster implements Acting {
 			}
 		}
 		return hit;
+	}
+
+	/** What one of its blows of {@code damage} does to {@code e}; by default just that. */
+	protected float blowOn(LivingEntity e, DamageSource source, float damage) {
+		return damage;
 	}
 
 	/** Whether its blows land on {@code e}: by default its target and anything that would fight it. */

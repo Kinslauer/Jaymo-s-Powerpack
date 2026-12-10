@@ -109,6 +109,15 @@ public final class RagdollBody {
 	private double pinMinX, pinMinZ, pinMaxX, pinMaxZ;
 	/** (0.5.39) Held in a hand (two at most): which point each hand has hold of (-1: none), and where the hand is. */
 	private final int[] gripPoint = {-1, -1};
+	/**
+	 * Andy (2026-12-10, of Ragdoll Deaths): "these ragdolls are so much better". Every shape but a snake is stepped as
+	 * solid parts by Ragdoll Deaths' rigid-body solver ({@link RigidParts}) while it falls, lies or is kicked about free;
+	 * held in a hand, pinned on a table, stiff with rigor or steered (keeling over, sliding down a wall) it keeps the point
+	 * physics, and the parts take up the points again the moment it's let go.
+	 */
+	public static boolean solidParts = true;
+	private RigidParts rigid;
+	private boolean rigidFailed;
 	private final double[] gripX = new double[2], gripY = new double[2], gripZ = new double[2];
 
 	public RagdollBody(RagdollRig rig) {
@@ -151,7 +160,32 @@ public final class RagdollBody {
 		for (int i = 0; i < rig.count; i++) {
 			invMass[i] = 1.0 / (lost[i] ? LOST_MASS : rig.mass[i]);
 		}
+		if (rigid != null) {
+			rigid.setLost(lost);
+		}
 		wake();
+	}
+
+	/** Whether this tick is stepped as solid parts (see {@link #solidParts}). */
+	private boolean solid(float gravity) {
+		if (!solidParts || rigidFailed || gravity <= 0.0F || pinned || gripPoint[0] >= 0 || gripPoint[1] >= 0 || lockLength != null
+			|| rig.chain()) {
+			return false;
+		}
+		return parts() != null;
+	}
+
+	/** The solid parts, made the first time they're wanted; null for a snake, or once the solver has failed. */
+	private RigidParts parts() {
+		if (rigid == null && solidParts && !rigidFailed) {
+			rigid = RigidParts.of(rig);
+			if (rigid == null) {
+				rigidFailed = true;
+			} else {
+				rigid.setLost(lost);
+			}
+		}
+		return rigidFailed ? null : rigid;
 	}
 
 	public int lostParts() {
@@ -453,11 +487,16 @@ public final class RagdollBody {
 	 */
 	public void hit(double hx, double hy, double hz, double vx, double vy, double vz, float share) {
 		int nearest = nearest(hx, hy, hz);
+		double rest = share + (1.0 - share) * stiffness;
 		for (int i = 0; i < rig.count; i++) {
-			double k = i == nearest ? 1.0 : share + (1.0 - share) * stiffness;
+			double k = i == nearest ? 1.0 : rest;
 			px[i] -= vx * k;
 			py[i] -= vy * k;
 			pz[i] -= vz * k;
+		}
+		if (parts() != null) {
+			// solid parts: the part struck takes the blow, and turns the trunk it hangs from as a stick would have
+			rigid.struck(nearest, vx * (1.0 - rest), vy * (1.0 - rest), vz * (1.0 - rest));
 		}
 		wake();
 	}
@@ -735,6 +774,13 @@ public final class RagdollBody {
 
 	/** The lowest any part reaches (its underside). */
 	public double bottom() {
+		if (rigid != null && !rigidFailed) {
+			// lying as solid parts: the lowest box corner (the points' spheres are rounder and bigger than the boxes)
+			double solid = rigid.bottom(this);
+			if (!Double.isNaN(solid)) {
+				return solid;
+			}
+		}
 		double low = Double.MAX_VALUE;
 		for (int i = 0; i < rig.count; i++) {
 			if (!lost[i]) {
@@ -742,6 +788,14 @@ public final class RagdollBody {
 			}
 		}
 		return low;
+	}
+
+	/**
+	 * The corners of the solid parts as they lie now (x, y, z of eight corners a part), or null when the body isn't lying
+	 * as solid parts or something has moved its points since.
+	 */
+	public double[] solidCorners() {
+		return rigid != null && !rigidFailed ? rigid.corners(this) : null;
 	}
 
 	/** The torso's frame now (rows: right, up toward the head, forward), see {@link RagdollRig#frame}. */
@@ -830,7 +884,9 @@ public final class RagdollBody {
 		}
 		fastest = Math.sqrt(fastest) + gravity;
 		double reach = fastest + biggest + 0.1;
+		boolean solid = solid(gravity);
 		solids.clear();
+		// (solid parts look up their own blocks, box by box, but nearGround reads these)
 		world.solids(minX - reach, minY - reach, minZ - reach, maxX + reach, maxY + reach, maxZ + reach, solids);
 		if (!kicked) {
 			// (just woken by a kick, it isn't kicked again this tick)
@@ -840,6 +896,19 @@ public final class RagdollBody {
 			kick();
 		}
 
+		if (solid) {
+			rigid.step(this, world, gravity);
+			if (rigid.failed()) {
+				// the solver blew up (it never should): the point physics carries on from where the points were
+				rigidFailed = true;
+			} else {
+				grounded = rigid.grounded();
+				settleCheck();
+				return;
+			}
+		} else if (rigid != null) {
+			rigid.forget();
+		}
 		int substeps = (int) Math.min(MAX_SUBSTEPS, Math.max(1, Math.ceil(fastest / (smallest * 2 * SUBSTEP_SHARE))));
 		substepsNow = substeps;
 		double g = gravity / ((double) substeps * substeps);
@@ -901,6 +970,12 @@ public final class RagdollBody {
 		if (grounded) {
 			rescale(pinned ? GROUND_DAMP * PIN_DAMP : GROUND_DAMP);
 		}
+		settleCheck();
+	}
+
+	/** Asleep or not, after a tick's step. */
+	private void settleCheck() {
+		int n = rig.count;
 		// asleep or not?
 		double moved = 0;
 		for (int i = 0; i < n; i++) {

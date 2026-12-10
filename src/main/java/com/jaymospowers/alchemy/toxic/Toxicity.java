@@ -250,6 +250,16 @@ public final class Toxicity {
 	 * the later of this and any held already), and earns {@link HunterEyes}. Creative and spectating players take none.
 	 * Returns the load that went in.
 	 */
+	/** What a dose of {@code strength} would add to {@code player}'s load now, after tolerance and the room left (both sides). */
+	public static int preview(Player player, int strength) {
+		if (strength <= 0 || player.isCreative() || player.isSpectator()) {
+			return 0;
+		}
+		State s = of(player);
+		float cut = Mth.clamp(s.tolerance() / (float) TOLERANCE_MAX, 0.0F, 1.0F) * MAX_CUT;
+		return Math.min(Math.max(1, Math.round(strength * (1.0F - cut))), Math.max(0, CAPACITY - s.total()));
+	}
+
 	public static int dose(ServerPlayer player, int strength, int heldTicks) {
 		if (strength <= 0 || player.isCreative() || player.isSpectator()) {
 			return 0;

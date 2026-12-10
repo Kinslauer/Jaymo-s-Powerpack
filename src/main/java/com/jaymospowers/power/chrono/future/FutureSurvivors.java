@@ -145,7 +145,7 @@ public final class FutureSurvivors {
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (entity.level() instanceof ServerLevel level && level.dimension() == Future.FUTURE) {
+			if (entity.level() instanceof ServerLevel level && (level.dimension() == Future.FUTURE || MawHoldouts.in(level))) {
 				died(level, entity, source);
 			}
 		});
@@ -178,7 +178,14 @@ public final class FutureSurvivors {
 
 	/** {@code player}'s trust with the survivors. */
 	public static int trust(Player player) {
-		return player.getAttachedOrElse(TRUST, 0);
+		int trust = player.getAttachedOrElse(trustOf(player.level()), 0);
+		// (Y4) at the base their Maw crewmate went down to, the crew vouches for them
+		return MawHoldouts.in(player.level()) && MawCrew.vouched(player) ? Math.max(trust, TRUSTED) : trust;
+	}
+
+	/** Whose trust counts on {@code level}: the Maw's holdouts keep their own ({@link MawHoldouts#TRUST}), Los Perrito's this. */
+	static AttachmentType<Integer> trustOf(net.minecraft.world.level.Level level) {
+		return MawHoldouts.in(level) ? MawHoldouts.TRUST : TRUST;
 	}
 
 	/** They trust {@code player}: they trade and let them in. */
@@ -243,6 +250,14 @@ public final class FutureSurvivors {
 		man.setDropChance(EquipmentSlot.MAINHAND, 0.05F);
 	}
 
+	/** {@code man}, made elsewhere as one of them (a salvager's crewmate come down to a base), armed and counted as theirs. */
+	static Mob taken(Mob man) {
+		arm(man, man.getRandom());
+		ready(man);
+		MEN.add(man);
+		return man;
+	}
+
 	/** A fighter's toughness. */
 	private static void ready(Mob man) {
 		AttributeInstance health = man.getAttribute(Attributes.MAX_HEALTH);
@@ -289,6 +304,14 @@ public final class FutureSurvivors {
 
 	/** A step: keep or find a fight near home, close in (a gunner keeps its distance itself) and strike; at ease, keep home. */
 	private static void step(ServerLevel level, Mob man) {
+		if (MawCrew.led(man)) {
+			// a salvager's crewmate on the wrecks: MawCrew walks them
+			return;
+		}
+		if (MawHoldouts.in(level)) {
+			// under the Maw: a sealed helm outside the wall, off inside it
+			MawHoldouts.dress(man);
+		}
 		LivingEntity target = man.getTarget();
 		if (!fair(level, man, target)) {
 			target = nearest(level, man);
@@ -369,9 +392,23 @@ public final class FutureSurvivors {
 
 	/** Adds {@code change} to {@code player}'s trust, and says so through a survivor near when it crosses a line. */
 	static void earn(ServerLevel level, ServerPlayer player, int change, @Nullable LivingEntity witness) {
-		int before = trust(player);
+		boolean maw = MawHoldouts.in(level);
+		if (maw && change > 0 && MawHoldouts.warriorborn(player)) {
+			// (the Maw's holdouts and a Warrior-born) earned at half the rate: their dead are its people
+			change = change / 2 + (change % 2 == 1 && level.getRandom().nextBoolean() ? 1 : 0);
+		}
+		AttachmentType<Integer> type = maw ? MawHoldouts.TRUST : TRUST;
+		int before = player.getAttachedOrElse(type, 0);
 		int after = Mth.clamp(before + change, FLOOR, TRUSTED * 4);
-		player.setAttached(TRUST, after);
+		player.setAttached(type, after);
+		if (before < TRUSTED && after >= TRUSTED) {
+			// cousins: trusted fully by one lot of holdouts, the other starts you halfway (never over a mark)
+			AttachmentType<Integer> other = maw ? TRUST : MawHoldouts.TRUST;
+			int theirs = player.getAttachedOrElse(other, 0);
+			if (theirs >= 0 && theirs < TRUSTED / 2) {
+				player.setAttached(other, TRUSTED / 2);
+			}
+		}
 		if (witness == null) {
 			return;
 		}
@@ -379,6 +416,9 @@ public final class FutureSurvivors {
 			say(level, player, witness, "trusted");
 		} else if (before >= 0 && after < 0) {
 			say(level, player, witness, "marked");
+		} else if (maw && before < FutureSurvivorMachines.ARMS && after >= FutureSurvivorMachines.ARMS) {
+			// trusted with their lives: their walker is yours to take out
+			say(level, player, witness, "walker");
 		}
 	}
 
@@ -474,7 +514,7 @@ public final class FutureSurvivors {
 			return true;
 		}
 		if (!trusted(player)) {
-			ZFighterNpcs.ask(player, survivor, line(level, "wary"), List.of());
+			ZFighterNpcs.ask(player, survivor, line(level, MawHoldouts.in(level) && MawHoldouts.warriorborn(player) ? "wary_warrior" : "wary"), List.of());
 			return true;
 		}
 		ZFighterNpcs.ask(player, survivor, line(level, "greet"), List.of(
@@ -486,7 +526,8 @@ public final class FutureSurvivors {
 
 	/** One of the wordings of a survivor's line. */
 	static Component line(ServerLevel level, String key) {
-		return Component.translatable("talk.jaymospowers.survivor." + key + "." + (1 + level.getRandom().nextInt(LINES)));
+		String who = MawHoldouts.in(level) ? "maw_holdout" : "survivor";
+		return Component.translatable("talk.jaymospowers." + who + "." + key + "." + (1 + level.getRandom().nextInt(LINES)));
 	}
 
 	/** {@code survivor} says one of its {@code key} lines to {@code player}. */

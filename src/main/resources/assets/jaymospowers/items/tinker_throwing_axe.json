@@ -332,6 +332,34 @@
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/throwing_axe/head_silver_steel"
             }
+          },
+          {
+            "when": "cobalt",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/throwing_axe/head_cobalt"
+            }
+          },
+          {
+            "when": "manyullyn",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/throwing_axe/head_manyullyn"
+            }
+          },
+          {
+            "when": "queen_slime",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/throwing_axe/head_queen_slime"
+            }
+          },
+          {
+            "when": "hepatizon",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/throwing_axe/head_hepatizon"
+            }
           }
         ],
         "fallback": {

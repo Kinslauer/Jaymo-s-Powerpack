@@ -24,6 +24,11 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
  * {@code VillageWindmills} makes turn; a butcher's or an infirmary piece) or whose builders put one up keeps it; one
  * without gets it, one building a check ({@link #EVERY}): staked as a project its builders work on, and finished whole as
  * soon as no player is within {@link #HIDE_RANGE} of it, so nobody sees a building appear.
+ * <p>
+ * Then (Andy's village mill picks, m4, m5, m7): every farming settlement ({@link Mills#farming}) keeps a horse mill
+ * ({@link Mills#HORSE_MILL}), and the working windmill goes with open, windy land ({@link Mills#windy}: plains, savanna,
+ * meadows, coasts, hills) rather than with the plains palette, so a forest, jungle, swamp or taiga town builds only the horse
+ * mill. Both go up the same way. The butcher and the healer are still the plains towns' needs.
  */
 final class TownNeeds {
 	/** How often (ticks) each loaded settlement is looked at. */
@@ -45,6 +50,7 @@ final class TownNeeds {
 	/** What a plains settlement must have: the catalogue entry its builders put up, and the words its own pieces go by. */
 	private enum Need {
 		WINDMILL(MILL, "windmill"),
+		HORSE_MILL(Mills.HORSE_MILL, Mills.HORSE_MILL),
 		BUTCHER("butcher", "butcher"),
 		HEALER("infirmary", "infirmary");
 
@@ -87,15 +93,31 @@ final class TownNeeds {
 		}
 		for (Faction f : Factions.all(server)) {
 			if (f.fallen() || f.type() == FactionType.BARBARIAN || DONE.contains(f.id()) || !level.isPositionEntityTicking(f.seat())
-				|| Palette.at(level, f.seat()) != Palette.PLAINS) {
+				|| !Mills.farming(level, f)) {
 				continue;
 			}
-			check(level, f);
+			check(level, f, needs(level, f));
 		}
 	}
 
+	/** What {@code f} must have: a windmill on windy land, a horse mill (with Kitchen: without it nothing grinds), and a plains town's butcher and healer. */
+	private static List<Need> needs(ServerLevel level, Faction f) {
+		List<Need> out = new java.util.ArrayList<>();
+		if (Mills.windy(level, f.seat())) {
+			out.add(Need.WINDMILL);
+		}
+		if (SteamGoods.kitchen()) {
+			out.add(Need.HORSE_MILL);
+		}
+		if (Palette.at(level, f.seat()) == Palette.PLAINS) {
+			out.add(Need.BUTCHER);
+			out.add(Need.HEALER);
+		}
+		return out;
+	}
+
 	/** Puts up the first thing {@code f} lacks (one a check); remembers it once it lacks nothing. */
-	private static void check(ServerLevel level, Faction f) {
+	private static void check(ServerLevel level, Faction f, List<Need> needs) {
 		Seats.Found found = Seats.structureAt(level, f.seat(), Seats::village);
 		if (found.status() == Seats.Status.UNREADY) {
 			return;
@@ -103,7 +125,7 @@ final class TownNeeds {
 		Works.Site works = Works.of(level.getServer(), f.id());
 		boolean lacking = false;
 		for (Need need : Need.values()) {
-			if (has(works, found, need)) {
+			if (!needs.contains(need) || has(works, found, need)) {
 				continue;
 			}
 			lacking = true;
@@ -130,6 +152,7 @@ final class TownNeeds {
 			if (l != null && Loaded.made(level, l.min().getX() - 1, l.min().getZ() - 1, l.max().getX() + 1, l.max().getZ() + 1)
 				&& !Raids.playerNear(level, l.min().offset(l.width() / 2, 0, l.depth() / 2), HIDE_RANGE)) {
 				Construction.finishNow(level, f, project);
+				Mills.forget(f.id());
 				JaymosKingdoms.LOGGER.info("{} had no {}: one stands there now", f.name(), need.entry);
 			}
 			return;

@@ -299,7 +299,7 @@ public final class SpiritBarrage {
 	/** Two keepers' punches met ({@link SpiritPunch}): {@code first} threw first. False if they can't lock. */
 	static boolean meet(ServerPlayer first, ServerPlayer second) {
 		if (busy(first) || busy(second) || SpiritClash.inClash(first) || SpiritClash.inClash(second) || first.level() != second.level()
-			|| first.distanceTo(second) > MEET_RANGE || !Spirits.out(first) || !Spirits.out(second)) {
+			|| first.distanceTo(second) > MEET_RANGE || !SpiritStance.fights(first) || !SpiritStance.fights(second)) {
 			return false;
 		}
 		begin(first, second, 0.0F, null);
@@ -418,7 +418,9 @@ public final class SpiritBarrage {
 					continue;
 				}
 				s.streak[me]++;
-				gain[me] += (mine == STRIKE_PERFECT ? PTS_PERFECT : PTS_GOOD) + Math.min(STREAK_MAX, (s.streak[me] - 1) * STREAK_BONUS);
+				// (a3) its striking growth counts, Ambrose's guarding growth in its place
+				gain[me] += ((mine == STRIKE_PERFECT ? PTS_PERFECT : PTS_GOOD) + Math.min(STREAK_MAX, (s.streak[me] - 1) * STREAK_BONUS))
+					* SpiritGrowth.clashTimes(s.side[me]);
 				feed[me] = mine == STRIKE_PERFECT ? FEED_PERFECT : FEED_GOOD;
 			} else {
 				bothLanded = false;
@@ -617,7 +619,7 @@ public final class SpiritBarrage {
 	/** One of the barrage's own blows (scaled by the striker's spirit level; never below 1 health in a scripted barrage). */
 	private static void hit(Session s, ServerLevel level, LivingEntity win, LivingEntity lose, float base) {
 		SpiritState state = Spirits.state(win);
-		float damage = base * (state == null ? 1.0F : Spirits.damageScale(state));
+		float damage = base * (state != null ? Spirits.damageScale(state) : ReaperStand.out(win) ? ReaperStand.scale(win) : 1.0F);
 		if (s.onEnd != null) {
 			damage = Math.min(damage, lose.getHealth() - 1.0F);
 		}
@@ -692,12 +694,21 @@ public final class SpiritBarrage {
 			return Grue.COLOR;
 		}
 		SpiritState state = Spirits.state(who);
+		if (state == null && ReaperStand.out(who)) {
+			return com.jaymoskingdoms.Reaper.RED;
+		}
 		return state == null ? 0x4C8DFF : Spirits.of(state.kind()).color() & 0xFFFFFF;
 	}
 
 	/** The arms of {@code who}, if it keeps a spirit, hold {@code pose} from now. */
 	private static void pose(LivingEntity who, int pose) {
 		if (who instanceof ServerPlayer player) {
+			if (Spirits.state(player) == null && ReaperStand.out(player)) {
+				// (the Reaper's scythe whirls, and the one it fights sees it as long as it lasts)
+				Session s = SESSIONS.get(player.getUUID());
+				ReaperStand.clashing(player, s == null ? null : s.side[0] == player ? s.side[1] : s.side[0]);
+				return;
+			}
 			Spirits.show(player, pose);
 			return;
 		}

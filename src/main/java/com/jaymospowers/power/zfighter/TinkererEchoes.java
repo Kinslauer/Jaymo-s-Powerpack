@@ -168,6 +168,8 @@ public final class TinkererEchoes {
 		}
 		ZFighterAndroid.handOver(owed.dead, echo.getUUID());
 		SHIMMERING.put(echo.getUUID(), level.getGameTime() + SHIMMER_TICKS);
+		// (it steps out of the air as pouring cubes that fuse into him, as a nanite body forms)
+		com.jaymospowers.power.nanite.seed.SeedServer.echoPour(echo);
 		double x = echo.getX(), y = echo.getY() + 1.0, z = echo.getZ();
 		// (the Chrono echo's arrival: a violet burst, light drawn in from around, a bell and glass)
 		level.sendParticles(MagicFx.VOID, x, y, z, 60, 0.5, 0.9, 0.5, 0.3);

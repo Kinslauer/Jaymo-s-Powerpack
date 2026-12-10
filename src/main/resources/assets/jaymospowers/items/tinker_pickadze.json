@@ -251,6 +251,34 @@
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/pickadze/handle_silver_steel"
             }
+          },
+          {
+            "when": "cobalt",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/pickadze/handle_cobalt"
+            }
+          },
+          {
+            "when": "manyullyn",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/pickadze/handle_manyullyn"
+            }
+          },
+          {
+            "when": "queen_slime",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/pickadze/handle_queen_slime"
+            }
+          },
+          {
+            "when": "hepatizon",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/pickadze/handle_hepatizon"
+            }
           }
         ],
         "fallback": {
@@ -511,6 +539,34 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/pickadze/pick_broken_silver_steel"
               }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/pickadze/pick_broken_cobalt"
+              }
+            },
+            {
+              "when": "manyullyn",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/pickadze/pick_broken_manyullyn"
+              }
+            },
+            {
+              "when": "queen_slime",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/pickadze/pick_broken_queen_slime"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/pickadze/pick_broken_hepatizon"
+              }
             }
           ],
           "fallback": {
@@ -766,6 +822,34 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/pickadze/pick_silver_steel"
+              }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/pickadze/pick_cobalt"
+              }
+            },
+            {
+              "when": "manyullyn",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/pickadze/pick_manyullyn"
+              }
+            },
+            {
+              "when": "queen_slime",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/pickadze/pick_queen_slime"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/pickadze/pick_hepatizon"
               }
             }
           ],
@@ -1023,6 +1107,34 @@
             "model": {
               "type": "minecraft:model",
               "model": "jaymospowers:item/tinkering/pickadze/adze_silver_steel"
+            }
+          },
+          {
+            "when": "cobalt",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/pickadze/adze_cobalt"
+            }
+          },
+          {
+            "when": "manyullyn",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/pickadze/adze_manyullyn"
+            }
+          },
+          {
+            "when": "queen_slime",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/pickadze/adze_queen_slime"
+            }
+          },
+          {
+            "when": "hepatizon",
+            "model": {
+              "type": "minecraft:model",
+              "model": "jaymospowers:item/tinkering/pickadze/adze_hepatizon"
             }
           }
         ],

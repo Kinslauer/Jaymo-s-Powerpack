@@ -16,6 +16,12 @@ import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,8 +33,9 @@ import org.jspecify.annotations.Nullable;
  * ({@link HairGrowth}). Its 3D hair is drawn on everyone with an MCA look, villagers and players alike, in place of MCA's
  * hair layers: their length, tie and comb style as {@link HairGrowth.State} keeps them, in their hair's colour as MCA has
  * it (genes, an elder's grey, a tailor's dye). Its own growth, first-join menu, key, items and hair spray are off
- * ({@code mixin/ihg}): our hair grows, our tools cut, tie and comb it, and its editor opens only on the Hair page of MCA's
- * creator and in a tailor's chair, where what is picked comes here ({@link #apply}).
+ * ({@code mixin/ihg}): our hair grows, our tools cut, tie and comb it, and our 3D hair editor opens only from the Hair page
+ * of MCA's creator and in a tailor's chair, where what is picked comes here ({@link #apply}). A player who picks one of
+ * MCA's own styles wears MCA's flat hair instead ({@link Kind}, {@link HairGrowth#threeD}) until they press Done there.
  * <p>
  * Its lengths run 0 (bald) to 8 (extra long) ({@link HairGrowth#looksLength}); its ties are one or two tails or buns,
  * worn at the top, middle or bottom of the head ({@link #tieShape}). Its hair type (straight, wavy, afro) is picked by
@@ -39,16 +46,50 @@ public final class HairLooks {
 	public static volatile HairState.@Nullable Perms screenPerms;
 	/** What each person was last sent as (so nothing is sent twice). */
 	private static final Map<UUID, HairAppearance> SENT = new ConcurrentHashMap<>();
+	/** Whether each person was last sent as wearing MCA's own hair. */
+	private static final Map<UUID, Boolean> SENT_CLASSIC = new ConcurrentHashMap<>();
 
 	private HairLooks() {
 	}
 
+	/**
+	 * Which hair {@code who} wears (Andy, 2026-12-10: "players should also still be able to choose the default hair options"):
+	 * MCA's own flat hair ({@code classic}), drawn by MCA with no 3D hair over it, or the 3D hair. Sent with each look.
+	 */
+	public record Kind(UUID who, boolean classic) implements CustomPacketPayload {
+		public static final Type<Kind> TYPE = new Type<>(JaymosKingdoms.id("hair_kind"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Kind> CODEC = StreamCodec.composite(UUIDUtil.STREAM_CODEC, Kind::who,
+			ByteBufCodecs.BOOL, Kind::classic, Kind::new);
+
+		@Override
+		public Type<Kind> type() {
+			return TYPE;
+		}
+	}
+
+	/** You picked one of MCA's own styles for yourself (in the creator, a comb's or the tailor's editor): MCA's flat hair is yours now. */
+	public record GoClassic() implements CustomPacketPayload {
+		public static final Type<GoClassic> TYPE = new Type<>(JaymosKingdoms.id("hair_go_classic"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, GoClassic> CODEC = StreamCodec.unit(new GoClassic());
+
+		@Override
+		public Type<GoClassic> type() {
+			return TYPE;
+		}
+	}
+
 	static void register() {
+		PayloadTypeRegistry.clientboundPlay().register(Kind.TYPE, Kind.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(GoClassic.TYPE, GoClassic.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(GoClassic.TYPE, (payload, context) -> {
+			HairGrowth.classic(context.player(), true);
+			resend(context.player());
+		});
 		// someone with an MCA look comes into a player's sight: drawn our way from now on (a villager met for the first time
 		// has MCA's hair turned into ours here)
 		EntityTrackingEvents.START_TRACKING.register((tracked, receiver) -> {
 			if (tracked instanceof LivingEntity who && who.level() instanceof ServerLevel level && McaHair.has(who)) {
-				send(receiver, who.getUUID(), appearance(who, ours(level, who)));
+				send(receiver, who, appearance(who, ours(level, who)));
 			}
 		});
 		// your own hair, as soon as you're in (the mod needs to hear from the server, or it keeps a hair of its own)
@@ -58,10 +99,17 @@ public final class HairLooks {
 		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
 			if (!(entity instanceof Player)) {
 				SENT.remove(entity.getUUID());
+				SENT_CLASSIC.remove(entity.getUUID());
 			}
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SENT.remove(handler.player.getUUID()));
-		ServerLifecycleEvents.SERVER_STOPPING.register(server -> SENT.clear());
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			SENT.remove(handler.player.getUUID());
+			SENT_CLASSIC.remove(handler.player.getUUID());
+		});
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			SENT.clear();
+			SENT_CLASSIC.clear();
+		});
 		// as in the mod: a night's sleep musses a comb's style (the length and ties stay)
 		EntitySleepEvents.STOP_SLEEPING.register((entity, pos) -> {
 			if (entity instanceof ServerPlayer p && McaHair.has(p)) {
@@ -87,6 +135,7 @@ public final class HairLooks {
 	/** {@code player}'s hair sent again, to them and everyone who sees them. */
 	static void resend(ServerPlayer player) {
 		SENT.remove(player.getUUID());
+		SENT_CLASSIC.remove(player.getUUID());
 		if (McaHair.has(player)) {
 			sync(player, ours(player.level(), player));
 		} else {
@@ -94,18 +143,23 @@ public final class HairLooks {
 		}
 	}
 
-	/** {@code who}'s hair, saved as {@code s}, is sent to them and everyone who sees them, if it looks any different. */
+	/**
+	 * {@code who}'s hair, saved as {@code s}, is sent to them and everyone who sees them, if it looks any different: the 3D
+	 * hair as it is (kept for a player on MCA's own hair too, for when they go back to it) and which of the two they wear.
+	 */
 	static void sync(LivingEntity who, HairGrowth.State s) {
 		HairAppearance a = appearance(who, s);
-		if (a.equals(SENT.put(who.getUUID(), a))) {
+		boolean classic = !HairGrowth.threeD(who);
+		boolean same = a.equals(SENT.put(who.getUUID(), a));
+		same &= Boolean.valueOf(classic).equals(SENT_CLASSIC.put(who.getUUID(), classic));
+		if (same) {
 			return;
 		}
-		SyncAppearanceS2C packet = new SyncAppearanceS2C(who.getUUID(), a);
 		if (who instanceof ServerPlayer p) {
-			send(p, packet);
+			send(p, who, a);
 		}
 		for (ServerPlayer other : PlayerLookup.tracking(who)) {
-			send(other, packet);
+			send(other, who, a);
 		}
 	}
 
@@ -114,13 +168,13 @@ public final class HairLooks {
 		sync(player, HairGrowth.picked(player, HairGrowth.stateOrFresh(player)));
 	}
 
-	private static void send(ServerPlayer to, UUID who, HairAppearance a) {
-		send(to, new SyncAppearanceS2C(who, a));
-	}
-
-	private static void send(ServerPlayer to, SyncAppearanceS2C packet) {
+	private static void send(ServerPlayer to, LivingEntity who, HairAppearance a) {
+		if (ServerPlayNetworking.canSend(to, Kind.TYPE)) {
+			// (which kind first: the look that follows is drawn the right way at once)
+			ServerPlayNetworking.send(to, new Kind(who.getUUID(), !HairGrowth.threeD(who)));
+		}
 		if (ServerPlayNetworking.canSend(to, SyncAppearanceS2C.TYPE)) {
-			ServerPlayNetworking.send(to, packet);
+			ServerPlayNetworking.send(to, new SyncAppearanceS2C(who.getUUID(), a));
 		}
 	}
 
@@ -138,6 +192,24 @@ public final class HairLooks {
 			case HairGrowth.TWO_BUNS -> new int[] {2, HairState.POSE_MID, HairState.TYPE_BUN};
 			default -> new int[] {1, HairState.POSE_MID, HairState.TYPE_PONYTAIL};
 		};
+	}
+
+	/** Where a tied-down afro's bun sits: low at the back of the head, out of the way ({@link HairGrowth#tuck}). */
+	static final int LOW = HairState.POSE_BOTTOM;
+	/**
+	 * One in this many people with afro hair wears it out (Andy, 2026-12-09: "only 2% wear it out"): afro is one head of hair
+	 * in five ({@link #structure}), so one villager in fifty. The rest keep it tied down ({@link HairGrowth#TUCKED}).
+	 */
+	static final int AFRO_OUT_ONE_IN = 10;
+
+	/** Whether {@code who}'s hair is afro. */
+	static boolean afro(LivingEntity who, HairGrowth.State s) {
+		return "afro".equals(structure(who, s));
+	}
+
+	/** Whether {@code who}, if their hair is afro, is one of the few who wear it out (by their UUID). */
+	static boolean wearsAfroOut(LivingEntity who) {
+		return Math.floorMod(who.getUUID().getMostSignificantBits() >>> 32, (long)AFRO_OUT_ONE_IN) == 0;
 	}
 
 	/** {@code who}'s hair type: the one they picked, or one of straight, wavy and afro by their UUID. */
@@ -191,8 +263,11 @@ public final class HairLooks {
 		}
 		HairGrowth.Session session = HairGrowth.session(player);
 		if (HairGrowth.inCreator(player)) {
+			// Done in the 3D editor puts you back on the 3D hair, from the length your hair has (Andy's pick)
+			HairGrowth.classic(player, false);
 			creator(player, r);
 		} else if (session != null && session.kind() == HairGrowth.Session.SALON && McaHair.has(player)) {
+			HairGrowth.classic(player, false);
 			salon(player, r, session);
 		}
 		resend(player);

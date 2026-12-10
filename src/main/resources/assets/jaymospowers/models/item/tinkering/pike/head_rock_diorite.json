@@ -1,0 +1,6 @@
+{
+  "parent": "jaymospowers:item/tinkering/pike_tool",
+  "textures": {
+    "layer0": "jaymospowers:item/tinkering/pike/head_rock_diorite"
+  }
+}

@@ -533,7 +533,7 @@ public final class IllagerTongue {
 
 	/** The structure of theirs {@code player} stands in, or null. */
 	static @Nullable StructureStart within(ServerLevel level, BlockPos pos) {
-		StructureStart start = level.structureManager().getStructureWithPieceAt(pos, IllagerTongue::theirs);
+		StructureStart start = Loaded.structureWithPieceAt(level, pos, IllagerTongue::theirs);
 		return start != null && start.isValid() ? start : null;
 	}
 

@@ -1,0 +1,8 @@
+{
+  "gui.button.act.ask_wok": "Ask About the Wok",
+  "talk.jaymoskingdoms.wok.price": "The wok? I'll show you, but my time isn't free. %s, and you'll toss it like you were born to it.",
+  "talk.jaymoskingdoms.wok.taught": "Hot first, then the oil, then the food. Keep it moving, and when it calls, toss it. Steamer baskets stack on top, three at most. Now go burn something of your own.",
+  "message.jaymoskingdoms.wok.taught": "You know the wok and the steamer now.",
+  "npc_task.jaymoskingdoms.cooking.wok": "At the wok",
+  "npc_task.jaymoskingdoms.cooking.steaming": "Steaming buns"
+}

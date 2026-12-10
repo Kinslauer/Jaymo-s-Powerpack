@@ -15,7 +15,8 @@ import net.minecraft.world.level.Level;
 
 /**
  * (0.7.31) The almanac: use it to read the coming weather. It tells of every disaster foretold within
- * {@link Calamities#FORETOLD_RANGE} of you (what, where and in how many hours), or that the days ahead look fair.
+ * {@link Calamities#FORETOLD_RANGE} of you (what, where and in how many hours), or that the days ahead look fair; and, with
+ * Jaymo's Powers, the tides ({@link com.jaymoskingdoms.TideTables#almanac}): the next high water, springs or neaps, the next king tide.
  */
 public final class Almanac extends Item {
 	public Almanac(Properties properties) {
@@ -32,6 +33,10 @@ public final class Almanac extends Item {
 				for (Component line : lines) {
 					sp.sendSystemMessage(Component.translatable("disaster.jaymoskingdoms.almanac", line).withStyle(ChatFormatting.GOLD));
 				}
+			}
+			// (Solar day 8) and the tides, where the sea answers the Pale Moon
+			for (Component line : com.jaymoskingdoms.TideTables.almanac(server)) {
+				sp.sendSystemMessage(line.copy().withStyle(ChatFormatting.AQUA));
 			}
 			server.playSound(null, sp.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 1.0F);
 			sp.getCooldowns().addCooldown(sp.getItemInHand(hand), 20);

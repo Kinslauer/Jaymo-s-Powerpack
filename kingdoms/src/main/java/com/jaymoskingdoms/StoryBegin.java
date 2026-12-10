@@ -176,8 +176,11 @@ public final class StoryBegin {
 		TRYING.put(player.getUUID(), new ArrayList<>());
 	}
 
-	/** {@code run} once {@code player} begins their journey (at once if their start isn't waiting on it). */
-	static void later(ServerPlayer player, Runnable run) {
+	/**
+	 * {@code run} once {@code player} begins their journey (at once if their start isn't waiting on it). Powers calls it (by
+	 * reflection) for a start's opening scene, so it plays in front of the player and not behind the loading screen.
+	 */
+	public static void later(ServerPlayer player, Runnable run) {
 		List<Runnable> held = TRYING.get(player.getUUID());
 		if (held != null) {
 			held.add(run);

@@ -24,6 +24,8 @@ final class BloodTracking extends Goal {
 	static final int PRIORITY = 4;
 	/** How far it smells a trail from, and how far along it looks for the next stain (blocks). */
 	static final double SCENT = 16.0, STEP = 12.0;
+	/** The keen-nosed ({@link BloodTrail#KEEN_NOSES}: grave-gnawers, ghouls) smell and follow this many times as far. */
+	static final double KEEN = 3.0;
 	/** It goes for the bleeder when this close and in sight (blocks); with the trail run out, it heads straight to one this close. */
 	static final double SIGHT = 12.0, END_OF_TRAIL = 24.0;
 	/** It sniffs this often while idle (ticks, at least this, up to this many more), and gives up after this long. */
@@ -57,7 +59,7 @@ final class BloodTracking extends Goal {
 		this.sniff = SNIFF + this.mob.getRandom().nextInt(SNIFF_SPREAD);
 		BloodTrail.Mark nearest = null;
 		double best = Double.MAX_VALUE;
-		for (BloodTrail.Mark mark : BloodTrail.near(level, this.mob.position(), SCENT, mark -> BloodTrail.scented(mark, this.mob.position())
+		for (BloodTrail.Mark mark : BloodTrail.near(level, this.mob.position(), this.scent(), mark -> BloodTrail.scented(mark, this.mob.position())
 			&& this.hunts(BloodTrail.bleeder(level, mark.by())))) {
 			double d = this.mob.distanceToSqr(mark.x, mark.y, mark.z);
 			if (d < best) {
@@ -72,6 +74,15 @@ final class BloodTracking extends Goal {
 		this.next = nearest;
 		this.left = GIVE_UP;
 		return true;
+	}
+
+	/** How far it smells a trail from: much farther for the keen-nosed. */
+	private double scent() {
+		return this.keen() ? SCENT * KEEN : SCENT;
+	}
+
+	private boolean keen() {
+		return this.mob.getType().builtInRegistryHolder().is(BloodTrail.KEEN_NOSES);
 	}
 
 	/** Whether it would hunt {@code prey} down by its blood. */
@@ -132,7 +143,7 @@ final class BloodTracking extends Goal {
 		if (!there && !this.mob.getNavigation().isDone()) {
 			return;
 		}
-		BloodTrail.Mark fresher = BloodTrail.fresher(level, this.next.position(), STEP, this.quarry, this.next.laid);
+		BloodTrail.Mark fresher = BloodTrail.fresher(level, this.next.position(), this.keen() ? STEP * KEEN : STEP, this.quarry, this.next.laid);
 		if (fresher != null) {
 			this.next = fresher;
 			this.walkTo(fresher);

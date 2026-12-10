@@ -2,6 +2,7 @@ package com.jaymoskingdoms.client.scenes;
 
 import com.jaymoskingdoms.StoryScenes;
 import com.jaymoskingdoms.StoryScenes.Shot;
+import com.jaymoskingdoms.client.TalkLook;
 import com.jaymoskingdoms.client.Ui;
 import com.jaymoskingdoms.client.ui.FlatButton;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -42,7 +43,7 @@ public final class StorySceneScreen extends Screen {
 	static final int RITE_HOLD = 40;
 	/** The box: margin, width, padding, gap above the lower bar (GUI pixels); reply buttons' width. */
 	static final int MARGIN = 10, BOX_W = 220, PAD = 6, GAP = 8, REPLY_W = 170;
-	static final int BOX_FILL = 0xC0100010, BORDER_TOP = 0x905000FF, BORDER_BOTTOM = 0x9028007F, YOUR_NAME = 0xFFB0C8FF;
+	static final int YOUR_NAME = 0xFFB0C8FF;
 	/** What counts as a spoken yes and no. */
 	static final List<String> YES_WORDS = List.of("yes", "yes I will", "I will", "I do", "I accept"), NO_WORDS = List.of("no", "no I won't", "I won't", "never", "not tonight");
 
@@ -413,21 +414,18 @@ public final class StorySceneScreen extends Screen {
 		int lines = Math.max(1, this.font.split(line, BOX_W - PAD * 2).size());
 		int x0 = MARGIN, x1 = MARGIN + BOX_W;
 		int y1 = this.height - bar - GAP, y0 = y1 - PAD * 2 - (lines + 2) * 10 - 2;
-		g.fill(x0, y0, x1, y1, BOX_FILL);
-		g.fillGradient(x0, y0, x0 + 1, y1, BORDER_TOP, BORDER_BOTTOM);
-		g.fillGradient(x1 - 1, y0, x1, y1, BORDER_TOP, BORDER_BOTTOM);
-		g.fill(x0, y0, x1, y0 + 1, BORDER_TOP);
-		g.fill(x0, y1 - 1, x1, y1, BORDER_BOTTOM);
+		// (in the talk look, TalkLook: vanilla's window on the vanilla look, our dark panel on ours)
+		TalkLook.box(g, x0, y0, x1, y1);
 		int y = y0 + PAD;
-		g.text(this.font, name, x0 + PAD, y, nameColor);
+		TalkLook.text(g, this.font, name, x0 + PAD, y, nameColor);
 		y += 12;
 		for (FormattedCharSequence row : rows) {
-			g.text(this.font, row, x0 + PAD, y, 0xFFFFFFFF);
+			TalkLook.text(g, this.font, row, x0 + PAD, y, TalkLook.TEXT);
 			y += 10;
 		}
 		if (prompt) {
 			Component hint = Component.translatable(com.jaymoskingdoms.client.TypedLine.PROMPT);
-			g.text(this.font, hint, x1 - PAD - this.font.width(hint), y1 - PAD - 9, 0xFFA8A8A8);
+			TalkLook.text(g, this.font, hint, x1 - PAD - this.font.width(hint), y1 - PAD - 9, TalkLook.FAINT);
 		}
 	}
 

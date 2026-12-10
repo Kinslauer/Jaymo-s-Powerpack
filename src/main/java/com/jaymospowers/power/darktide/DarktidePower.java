@@ -740,4 +740,10 @@ public final class DarktidePower implements Power {
 			player.setAttached(DarktideState.HUD, hud);
 		}
 	}
+
+	/** (Andy's pick D4, draining) every cooldown it has running ends now. */
+	@Override
+	public void refresh(ServerPlayer player) {
+		clearCooldowns(player);
+	}
 }

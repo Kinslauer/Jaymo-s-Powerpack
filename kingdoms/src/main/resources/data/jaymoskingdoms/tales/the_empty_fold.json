@@ -27,17 +27,17 @@
         "Folk here say wolves. Wolves leave a mess. I'd pay to know what doesn't."
       ],
       "replies": [
-        { "say": "Show me where they're kept.", "then": "to_fold", "journal": "{giver} is losing sheep by night, seven so far, and nothing left behind. I said I'd look." },
-        { "say": "Who gains if your flock shrinks?", "then": "ask_gain" },
-        { "say": "Sheep wander. I've other work.", "then": "end:refused" }
+        { "say": "Show me where they're kept.", "i_say": "Show me where you keep them.", "then": "to_fold", "journal": "{giver} is losing sheep by night, seven so far, and nothing left behind. I said I'd look." },
+        { "say": "Who gains if your flock shrinks?", "i_say": "Who stands to gain if your flock gets smaller?", "then": "ask_gain" },
+        { "say": "Sheep wander. I've other work.", "i_say": "Sheep stray. I've other things to do.", "then": "end:refused" }
       ]
     },
     "ask_gain": {
       "do": "talk", "who": "giver",
       "say": "Gains? {neighbour} has wanted my lower pasture since before my father died. But wanting grass and taking mutton aren't the same thing, and I'll not say it of a neighbour without cause. Look first.",
       "replies": [
-        { "say": "Then I'll look.", "then": "to_fold", "journal": "{giver} is losing sheep by night. There's a neighbour, {neighbour}, who wants the pasture. I said I'd look before anyone is named." },
-        { "say": "Not my quarrel.", "then": "end:refused" }
+        { "say": "Then I'll look.", "i_say": "Then I'll have a look.", "then": "to_fold", "journal": "{giver} is losing sheep by night. There's a neighbour, {neighbour}, who wants the pasture. I said I'd look before anyone is named." },
+        { "say": "Not my quarrel.", "i_say": "This isn't my quarrel.", "then": "end:refused" }
       ]
     },
     "to_fold": { "do": "go",
@@ -68,8 +68,8 @@
         "?": "I fall asleep. I'm not meant to. But the dog knows whoever it is, because it wags. It only wags for people who feed it."
       },
       "replies": [
-        { "say": "Which way did they go?", "then": "boy_way" },
-        { "say": "You did well to keep count.", "then": "boy_way", "mark": "kind_to_herdboy" }
+        { "say": "Which way did they go?", "i_say": "Which road did they take?", "then": "boy_way" },
+        { "say": "You did well to keep count.", "i_say": "Keeping count like that was well done.", "then": "boy_way", "mark": "kind_to_herdboy" }
       ]
     },
     "boy_way": {
@@ -97,9 +97,9 @@
         "Yes. Seven. They're in my byre, fed and not harmed. I owe a man called {collector} {coins:11} from a bad winter, and he doesn't take 'next season'. He takes fingers. He's due at the crossing in three days and seven sheep is what the debt comes to."
       ],
       "replies": [
-        { "say": "Give them back tonight and I'll deal with your collector.", "then": "wait_collector", "journal": "{neighbour} took the sheep to pay a debt to a man named {collector}. I said I'd meet the collector myself if the flock went home." },
-        { "say": "That's for {giver} to hear, not me.", "then": "report_theft", "journal": "{neighbour} took the sheep to pay a debt. I'm taking it to {giver}.", "returns": { "who": "neighbour", "days": [7, 12], "as": "warning", "say": "You'll know they named me at the elders' table. I'll not say you were wrong. But hear this. {collector} came to the crossing and found no sheep and no silver, and he asked after whoever had been at my door. I told him nothing. He'll ask others. He doesn't take next season." } },
-        { "say": "Here. {coins:11}. Pay him and take the sheep home.", "needs_coins": 11, "then": "wait_paid", "mark": "paid_marrec_debt", "journal": "{neighbour} took the sheep to pay a debt. I paid it. The sheep go home tonight and nobody need know.", "against": ["gain"] }
+        { "say": "Give them back tonight and I'll deal with your collector.", "i_say": "Bring them back tonight and I'll deal with your collector.", "then": "wait_collector", "journal": "{neighbour} took the sheep to pay a debt to a man named {collector}. I said I'd meet the collector myself if the flock went home." },
+        { "say": "That's for {giver} to hear, not me.", "i_say": "Tell {giver}, not me. It's {giver}'s to hear.", "then": "report_theft", "journal": "{neighbour} took the sheep to pay a debt. I'm taking it to {giver}.", "returns": { "who": "neighbour", "days": [7, 12], "as": "warning", "say": "You'll know they named me at the elders' table. I'll not say you were wrong. But hear this. {collector} came to the crossing and found no sheep and no silver, and he asked after whoever had been at my door. I told him nothing. He'll ask others. He doesn't take next season." } },
+        { "say": "Here. {coins:11}. Pay him and take the sheep home.", "i_say": "Here's {coins:11}. Pay him off, and take the sheep home.", "needs_coins": 11, "then": "wait_paid", "mark": "paid_marrec_debt", "journal": "{neighbour} took the sheep to pay a debt. I paid it. The sheep go home tonight and nobody need know.", "against": ["gain"] }
       ]
     },
     "report_theft": {
@@ -115,17 +115,17 @@
       "scene_talk": [{"op": "hold", "who": "collector", "item": "minecraft:writable_book", "ticks": 400}, {"op": "extra", "as": "man1", "at": "collector", "ticks": 1200}, {"op": "extra", "as": "man2", "at": "collector", "ticks": 1200}, {"op": "look", "who": "+man1", "at": "player", "delay": 10}, {"op": "look", "who": "+man2", "at": "player", "delay": 15}], "who": "collector", "goal": "Speak with {collector}",
       "say": "You're not {neighbour}, and you've no sheep with you. So you're here to tell me a story or to pay me. I like the second better.",
       "replies": [
-        { "say": "{coins:11}. Count it.", "needs_coins": 11, "then": "end:paid", "mark": "paid_marrec_debt", "against": ["gain"] },
-        { "say": "The debt's void. Walk away.", "then": "fight_collector" },
-        { "say": "What was the loan, truly?", "then": "parley_truth" }
+        { "say": "{coins:11}. Count it.", "i_say": "Here's {coins:11}. Count it.", "needs_coins": 11, "then": "end:paid", "mark": "paid_marrec_debt", "against": ["gain"] },
+        { "say": "The debt's void. Walk away.", "i_say": "There's no debt any more. Go on, walk away.", "then": "fight_collector" },
+        { "say": "What was the loan, truly?", "i_say": "What was the loan, really?", "then": "parley_truth" }
       ]
     },
     "parley_truth": {
       "do": "talk", "who": "collector",
       "say": "{coins:4}, two winters back. It's {coins:11} now because that's what a debt becomes. You look at me like I made the sums up. I didn't. I only carry them.",
       "replies": [
-        { "say": "Then carry this back: {coins:4}, and no more.", "needs_coins": 4, "then": "end:paid", "mark": "paid_marrec_debt" },
-        { "say": "Draw.", "then": "fight_collector" }
+        { "say": "Then carry this back: {coins:4}, and no more.", "i_say": "Then take this back with you: {coins:4}, and not a coin more.", "needs_coins": 4, "then": "end:paid", "mark": "paid_marrec_debt" },
+        { "say": "Draw.", "i_say": "Draw your blade.", "then": "fight_collector" }
       ]
     },
     "fight_collector": {
@@ -183,9 +183,9 @@
         "Five are alive. Two we ate. I have four little ones and the town shut its gate on us at first frost, so tell me what you'd have done. I tell the children to take the old ewes, the ones that won't see spring. They take lambs because lambs are soft to carry. They're children."
       ],
       "replies": [
-        { "say": "Keep two ewes. Send the rest home, and take no more.", "then": "wait_den", "journal": "The thieves are den-folk, a mother and four young, turned from the town at first frost. I left them two ewes on her word that it stops.", "mark": "spared_denfolk", "returns": { "who": "denmother", "days": [10, 16], "as": "thanks", "say": "You left us two ewes and your silence. It was enough to winter on, nearly. The little ones wanted you to have this. It is only a hare skin, and badly scraped. They were proud of it.", "gift": ["minecraft:rabbit_hide*2"] } },
-        { "say": "{giver} will want all of them, and you gone.", "then": "report_den", "journal": "The thieves are den-folk living in the hollow. I'm taking it to {giver}.", "against": ["mercy"] },
-        { "say": "Take this. It'll see you to spring.", "needs_item": { "item": "minecraft:bread", "count": 8 }, "then": "wait_den", "mark": "fed_denfolk", "journal": "The thieves are den-folk, a mother and four young. I gave them bread enough to stop the stealing and sent the flock home." }
+        { "say": "Keep two ewes. Send the rest home, and take no more.", "i_say": "Keep two of the old ewes. Send the rest home, and take no more.", "then": "wait_den", "journal": "The thieves are den-folk, a mother and four young, turned from the town at first frost. I left them two ewes on her word that it stops.", "mark": "spared_denfolk", "returns": { "who": "denmother", "days": [10, 16], "as": "thanks", "say": "You left us two ewes and your silence. It was enough to winter on, nearly. The little ones wanted you to have this. It is only a hare skin, and badly scraped. They were proud of it.", "gift": ["minecraft:rabbit_hide*2"] } },
+        { "say": "{giver} will want all of them, and you gone.", "i_say": "{giver} will want every one back, and you gone.", "then": "report_den", "journal": "The thieves are den-folk living in the hollow. I'm taking it to {giver}.", "against": ["mercy"] },
+        { "say": "Take this. It'll see you to spring.", "i_say": "Take this. It'll see you through to spring.", "needs_item": { "item": "minecraft:bread", "count": 8 }, "then": "wait_den", "mark": "fed_denfolk", "journal": "The thieves are den-folk, a mother and four young. I gave them bread enough to stop the stealing and sent the flock home." }
       ]
     },
     "report_den": {

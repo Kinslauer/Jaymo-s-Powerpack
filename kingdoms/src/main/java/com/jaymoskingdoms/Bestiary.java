@@ -63,7 +63,11 @@ public final class Bestiary extends Item {
 	public static Item ITEM;
 	/** On a player: what they've learned, by kind. Saved, kept through death. */
 	static final AttachmentType<Map<String, Integer>> NOTES = AttachmentRegistry.create(JaymosKingdoms.id("bestiary_notes"),
-		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)).copyOnDeath());
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)).copyOnDeath()
+			// (Field Guide) sent to its own player, whose guide pages show the same lines
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.<io.netty.buffer.ByteBuf, String, Integer, Map<String, Integer>>map(HashMap::new,
+				net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8, net.minecraft.network.codec.ByteBufCodecs.VAR_INT),
+				net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.targetOnly()));
 
 	/** On a player: what their tales have taught them of a beast, by its name ({@link #learned}). Saved, kept through death. */
 	static final AttachmentType<Map<String, String>> LEARNED = AttachmentRegistry.create(JaymosKingdoms.id("bestiary_learned"),
@@ -153,6 +157,29 @@ public final class Bestiary extends Item {
 	/** {@link #learnFear(ServerPlayer, EntityType)} for the type with this id ({@link #VAMPIRE} for vampires). */
 	public static void learnFear(ServerPlayer player, String id) {
 		write(player, MEMBER + id, player.getAttachedOrElse(NOTES, Map.of()).getOrDefault(MEMBER + id, 0), MET | FEARED);
+	}
+
+	/**
+	 * (Field Guide) The bestiary's lines for a member of a monster kind, as far as {@code player} has learned them (the
+	 * page's hint, how it fights once slain, what it fears once told): lang keys, empty when it's no member or not met.
+	 * Works on the client too.
+	 */
+	public static List<String> lines(Player player, EntityType<?> type) {
+		String id = BuiltInRegistries.ENTITY_TYPE.getKey(type).toString();
+		int known = player.getAttachedOrElse(NOTES, Map.<String, Integer>of()).getOrDefault(MEMBER + id, 0);
+		List<String> kinds = MonsterKinds.of(type);
+		if ((known & MET) == 0 || kinds.isEmpty()) {
+			return List.of();
+		}
+		String line = "bestiary.jaymoskingdoms.kind." + kinds.get(0) + ".";
+		List<String> out = new java.util.ArrayList<>(List.of(line + "0"));
+		if ((known & SLAIN) != 0) {
+			out.add(line + "1");
+		}
+		if ((known & FEARED) != 0) {
+			out.add(line + "2");
+		}
+		return out;
 	}
 
 	/** Whether {@code player} has met the member {@code id} (an entity type id, or {@link #VAMPIRE}): its page is more than a smudge. */

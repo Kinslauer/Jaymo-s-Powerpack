@@ -37,7 +37,7 @@ public final class ClashPoise {
 			}
 			PassiveBlocks.foeParried(target);
 		}
-		return !Poise.hit(target, attacker, false);
+		return !Poise.hit(target, attacker, false, heavy || Poise.heavy(attacker));
 	}
 
 	/** How many hits {@code target} stands through against {@code attacker} (see the class note). */

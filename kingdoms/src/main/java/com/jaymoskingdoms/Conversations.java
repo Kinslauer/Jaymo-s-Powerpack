@@ -160,6 +160,16 @@ public final class Conversations {
 	private record Broke(int villager, long at) {
 	}
 
+	/**
+	 * What broke a talk off: what pulled them away ({@link CutTalks}; null when it's nothing they come back from: you
+	 * walked apart, struck them, or one of you is gone), who or what did, and whether it was you set upon.
+	 */
+	private record Pull(CutTalks.@Nullable Cause cause, @Nullable Entity what, boolean you) {
+	}
+
+	/** Broken off by nothing they come back from. */
+	private static final Pull APART = new Pull(null, null, false);
+
 	/** Player → the one they're talking to. */
 	private static final Map<UUID, Talk> TALKS = new HashMap<>();
 	/** "villager/player" → the game time they'll talk to that player again, having had enough of them. */
@@ -188,7 +198,8 @@ public final class Conversations {
 			if (source.getEntity() instanceof LivingEntity attacker && (attacker != talk.villager || talk.watched)) {
 				// (Andy 2026-11-27: "something outside influences it") someone going for you breaks the talk off; this
 				// blow is still kept off you, the cutscene being on when it came (a talk of ours only watched shields nobody)
-				end(player, true, true);
+				end(player, true, attacker == talk.villager ? APART : new Pull(attacker instanceof Enemy ? CutTalks.Cause.MONSTER
+					: CutTalks.Cause.FIGHT, attacker, true));
 			}
 			return talk.watched;
 		});
@@ -201,14 +212,15 @@ public final class Conversations {
 			if (talk != null && talk.villager == entity) {
 				// (Andy, 2026-12-02: Grigory "became invulnerable" mid-fight) a blow at the one you're talking to is the talk
 				// over, and it lands: a talk left open (set aside, or its menu shut in a fight) never shields them from you
-				end(player, true, true);
+				// (your doing: nothing they come back over)
+				end(player, true, APART);
 			}
 			return true;
 		});
 		// (the villager is hurt: they break off to see to it)
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (entity instanceof Mob mob && !TALKS.isEmpty()) {
-				breakOff(mob);
+				breakOff(mob, new Pull(CutTalks.Cause.HURT, source.getEntity(), false));
 			}
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> end(handler.player, false));
@@ -514,7 +526,8 @@ public final class Conversations {
 			Talk talk = e.getValue();
 			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
 			Mob mob = talk.villager;
-			boolean broken = player == null || pulledAway(talk, player, look);
+			Pull pull = player == null ? APART : pulledAway(talk, player, look);
+			boolean broken = pull != null;
 			boolean over = broken;
 			long now = mob.level().getGameTime();
 			if (talk.watched) {
@@ -525,7 +538,7 @@ public final class Conversations {
 				}
 				if (over) {
 					it.remove();
-					release(player, mob, true, broken);
+					release(player, mob, true, pull);
 				}
 				continue;
 			}
@@ -542,7 +555,7 @@ public final class Conversations {
 			}
 			if (over) {
 				it.remove();
-				release(player, mob, true, broken);
+				release(player, mob, true, pull);
 				continue;
 			}
 			if (talk.ending == null && !talk.aside && now - talk.lastPick > IDLE_TICKS && inMenu(mob, player)) {
@@ -565,37 +578,71 @@ public final class Conversations {
 	 * a monster about ({@code look}: checked every {@link #DANGER_EVERY} ticks); for a villager's own talk, water or a mount.
 	 * A talk of ours only breaks for what wasn't already so when it opened (a guard come over about your crime is set on you).
 	 */
-	private static boolean pulledAway(Talk talk, ServerPlayer player, boolean look) {
+	private static @Nullable Pull pulledAway(Talk talk, ServerPlayer player, boolean look) {
 		Mob mob = talk.villager;
 		if (!player.isAlive() || !mob.isAlive() || mob.isRemoved() || mob.level() != player.level() || mob.distanceTo(player) > RANGE
-			|| PowersCompat.outOfPlay(player) || PowersCompat.outOfPlay(mob)
-			|| mob.isOnFire() || player.isOnFire() || mob.isSleeping() || player.isSleeping() || FireAlarm.alarmed(mob)) {
-			return true;
+			|| player.isSleeping()) {
+			// (one of you gone, or walked apart: that's no cut; Andy's pick c10, walking off stays walking off)
+			return APART;
+		}
+		if (PowersCompat.outOfPlay(player)) {
+			return new Pull(CutTalks.Cause.OTHER, null, true);
+		}
+		if (PowersCompat.outOfPlay(mob)) {
+			return new Pull(CutTalks.Cause.HURT, null, false);
+		}
+		if (mob.isOnFire() || player.isOnFire()) {
+			return new Pull(CutTalks.Cause.FIRE, null, player.isOnFire());
+		}
+		if (mob.isSleeping()) {
+			return new Pull(CutTalks.Cause.BEDTIME, null, false);
+		}
+		if (FireAlarm.alarmed(mob)) {
+			return new Pull(CutTalks.Cause.ALARM, null, false);
 		}
 		if (!talk.watched && (mob.isPassenger() || mob.isInWater())) {
-			return true;
+			return new Pull(CutTalks.Cause.OTHER, null, false);
 		}
 		LivingEntity target = Comrades.target(mob);
 		if (target != null && (!talk.watched || target != talk.targetAtStart)) {
-			return true;
+			// (set on you: no talk to come back to)
+			return target == player ? APART : new Pull(target instanceof Enemy ? CutTalks.Cause.MONSTER : CutTalks.Cause.FIGHT, target, false);
 		}
 		if (mob instanceof PathfinderMob pm) {
 			TalkBusy.Why why = TalkBusy.why(pm, player);
 			if (why != null && (!talk.watched || why != talk.busyAtStart)) {
-				return true;
+				return new Pull(switch (why) {
+					case FIGHT -> CutTalks.Cause.FIGHT;
+					case DANGER -> CutTalks.Cause.MONSTER;
+					default -> CutTalks.Cause.BUSY;
+				}, null, false);
 			}
 		}
-		return look && danger(mob, player);
+		if (look) {
+			Mob monster = dangerFrom(mob, player);
+			if (monster != null) {
+				return new Pull(CutTalks.Cause.MONSTER, monster, monster.getTarget() == player);
+			}
+		}
+		return null;
 	}
 
 	/**
 	 * A monster close to {@code mob}, or one near that's after either of them. (One who is a monster themselves, an illager
 	 * talking with you among their own, isn't put off by their own kind standing by.)
 	 */
-	private static boolean danger(Mob mob, ServerPlayer player) {
+	static boolean danger(Mob mob, ServerPlayer player) {
+		return dangerFrom(mob, player) != null;
+	}
+
+	/** The monster close to {@code mob}, or near and after either of them ({@link #danger}); null if none. */
+	private static @Nullable Mob dangerFrom(Mob mob, ServerPlayer player) {
 		boolean kin = mob instanceof Enemy;
-		return !mob.level().getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(DANGER_RANGE), m -> m != mob && m instanceof Enemy
-			&& m.isAlive() && (m.getTarget() == player || m.getTarget() == mob || !kin && m.distanceTo(mob) < DANGER_CLOSE)).isEmpty();
+		for (Mob m : mob.level().getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(DANGER_RANGE), m -> m != mob && m instanceof Enemy
+			&& m.isAlive() && (m.getTarget() == player || m.getTarget() == mob || !kin && m.distanceTo(mob) < DANGER_CLOSE))) {
+			return m;
+		}
+		return null;
 	}
 
 	/** Whether {@code mob} is in a talk with anyone. */
@@ -636,7 +683,7 @@ public final class Conversations {
 	 * it ends at once, as for a fight, with their last words hanging in view.
 	 */
 	static void interrupt(Mob mob) {
-		breakOff(mob);
+		breakOff(mob, new Pull(CutTalks.Cause.SHOVED, null, false));
 	}
 
 	/** Whether {@code mob} is in a talk with someone other than {@code player}. */
@@ -655,25 +702,27 @@ public final class Conversations {
 	}
 
 	/** Whatever talk {@code mob} is in is broken off. */
-	private static void breakOff(Mob mob) {
+	private static void breakOff(Mob mob, Pull pull) {
 		for (Iterator<Map.Entry<UUID, Talk>> it = TALKS.entrySet().iterator(); it.hasNext(); ) {
 			Map.Entry<UUID, Talk> e = it.next();
 			if (e.getValue().villager == mob) {
 				it.remove();
-				release(mob.level().getServer().getPlayerList().getPlayer(e.getKey()), mob, true, true);
+				ServerPlayer player = mob.level().getServer().getPlayerList().getPlayer(e.getKey());
+				// (struck by the one they were talking to: your doing, nothing to come back over)
+				release(player, mob, true, player != null && pull.what() == player ? APART : pull);
 			}
 		}
 	}
 
 	private static void end(ServerPlayer player, boolean tell) {
-		end(player, tell, false);
+		end(player, tell, null);
 	}
 
-	/** {@code player}'s talk ends; {@code broken}: something outside pulled them away (their last words hang a moment). */
-	private static void end(ServerPlayer player, boolean tell, boolean broken) {
+	/** {@code player}'s talk ends; {@code pull}: something outside pulled them away (their last words hang a moment). */
+	private static void end(ServerPlayer player, boolean tell, @Nullable Pull pull) {
 		Talk talk = TALKS.remove(player.getUUID());
 		if (talk != null) {
-			release(player, talk.villager, tell, broken);
+			release(player, talk.villager, tell, pull);
 		}
 	}
 
@@ -681,11 +730,16 @@ public final class Conversations {
 	 * Both let go; {@code tell}: the talk was ended from here, so their menu shuts and the client's cutscene ends, at once
 	 * with their last words left in view if it was {@code broken} off from outside.
 	 */
-	private static void release(@Nullable ServerPlayer player, Mob mob, boolean tell, boolean broken) {
+	private static void release(@Nullable ServerPlayer player, Mob mob, boolean tell, @Nullable Pull pull) {
+		boolean broken = pull != null;
 		hold(mob, false);
 		if (player != null) {
 			hold(player, false);
 			if (tell) {
+				if (broken && pull.cause() != null) {
+					// (Andy 2026-12-10) they come back to it, or say why next time (told first: a question in its box is held)
+					CutTalks.cut(player, mob, pull.cause(), pull.what(), pull.you());
+				}
 				if (broken) {
 					// (told first: the client ends it at once, not as a menu shut after a pick that waits for a reply)
 					BROKE.put(player.getUUID(), new Broke(mob.getId(), mob.level().getGameTime()));

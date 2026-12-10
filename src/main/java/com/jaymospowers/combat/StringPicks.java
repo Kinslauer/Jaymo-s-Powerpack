@@ -30,10 +30,16 @@ import org.jspecify.annotations.Nullable;
  * with a weapon Better Combat knows throws that weapon's own attacks ({@code compat.BetterCombatClash}): by default the
  * first three blows step through them and the fourth is the last, the heaviest. Once Kingdoms' Weapon Forms is learnt
  * ({@link KingdomsCompat#knowsForms}), each of the {@link #BLOWS} places can be set to any of the weapon's attacks, from
- * the ] wheel's String slot ({@code client.combat.StringPickScreen}). Picks are kept per kind of weapon (Better Combat's
- * category: every sword shares one string, every axe another), and a place left on "default" throws what it did before.
- * Without Weapon Forms the picks are kept but not used. Blows past the fourth's place (a Z Fighter's longer string) throw
- * the third place's pick.
+ * the character menu's Strings and Styles tab ({@code client.combat.StringsStylesScreen}). Picks are kept per kind of
+ * weapon (Better Combat's category: every sword shares one string, every axe another), and a place left on "default"
+ * throws what it did before. Without Weapon Forms the picks are kept but not used. Blows past the fourth's place (a Z
+ * Fighter's longer string) throw the third place's pick.
+ * <p>
+ * (Andy, 2026-12-10: "there doesnt seem to be a way to acess fist strigns or styles") Every kind of weapon held this life
+ * ({@link #HELD}) can be set from the menu without holding it. Bare hands have strings too: each boxing style its own
+ * ({@link #fistKind}), picked from the punches that style throws ({@code Boxing.Style#pool}) once the style is learnt,
+ * whatever Weapon Forms says; and a Z Fighter's bare hands ({@link #ZFIGHTER}), picked from the moves his tier has
+ * brought into his strings (his longer strings' extra blows stay his own).
  */
 public final class StringPicks {
 	/** The places in the string: three blows and the finisher. */
@@ -42,6 +48,21 @@ public final class StringPicks {
 	public static final int FINISHER = BLOWS - 1;
 	/** A place left as it was: the default string's blow. */
 	public static final int DEFAULT = -1;
+	/** The picks key of a Z Fighter's bare-handed string (picks are his moves' ids). */
+	public static final String ZFIGHTER = "#zfighter";
+	/** The picks key of a boxing style's string, before the style's id (picks are {@code Boxing.Punch} places). */
+	static final String FISTS = "#fists/";
+	/** How often each player's main hand is looked at for a kind of weapon not held before this life (ticks). */
+	static final int HELD_EVERY = 20;
+
+	/**
+	 * Each player's kinds of weapon held this life (Better Combat's), each with an item of the kind to read its attacks
+	 * from: the menu's tabs. Saved, gone with a death; the owner's client sees it.
+	 */
+	public static final AttachmentType<Map<String, String>> HELD = AttachmentRegistry.create(JaymosPowers.id("string_kinds_held"),
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.STRING))
+			.syncWith(ByteBufCodecs.<ByteBuf, String, String, Map<String, String>>map(HashMap::new, ByteBufCodecs.STRING_UTF8, ByteBufCodecs.STRING_UTF8),
+				AttachmentSyncPredicate.targetOnly()));
 
 	/** Each player's picks, by weapon kind: the attack at each place ({@link #DEFAULT} for none). Saved; the owner's client sees it. */
 	public static final AttachmentType<Map<String, List<Integer>>> PICKS = AttachmentRegistry.create(JaymosPowers.id("string_picks"),
@@ -49,11 +70,14 @@ public final class StringPicks {
 			.syncWith(ByteBufCodecs.<ByteBuf, String, List<Integer>, Map<String, List<Integer>>>map(HashMap::new, ByteBufCodecs.STRING_UTF8,
 				ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list())), AttachmentSyncPredicate.targetOnly()));
 
-	/** Client to server: put the weapon in hand's attack {@code attack} ({@link #DEFAULT} for none) at {@code place} of its string. */
-	public record Pick(int place, int attack) implements CustomPacketPayload {
+	/**
+	 * Client to server: put {@code attack} ({@link #DEFAULT} for none) at {@code place} of the string kept as {@code kind}:
+	 * a weapon kind ({@link #kind}), a boxing style's ({@link #fistKind}) or a Z Fighter's ({@link #ZFIGHTER}).
+	 */
+	public record Pick(String kind, int place, int attack) implements CustomPacketPayload {
 		public static final Type<Pick> TYPE = new Type<>(JaymosPowers.id("string_pick"));
-		public static final StreamCodec<ByteBuf, Pick> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Pick::place,
-			ByteBufCodecs.VAR_INT, Pick::attack, Pick::new);
+		public static final StreamCodec<ByteBuf, Pick> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Pick::kind,
+			ByteBufCodecs.VAR_INT, Pick::place, ByteBufCodecs.VAR_INT, Pick::attack, Pick::new);
 
 		@Override
 		public Type<Pick> type() {
@@ -66,7 +90,44 @@ public final class StringPicks {
 
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Pick.TYPE, Pick.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Pick.TYPE, (payload, ctx) -> set(ctx.player(), payload.place(), payload.attack()));
+		ServerPlayNetworking.registerGlobalReceiver(Pick.TYPE, (payload, ctx) -> set(ctx.player(), payload.kind(), payload.place(), payload.attack()));
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % HELD_EVERY == 0) {
+				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+					held(player);
+				}
+			}
+		});
+	}
+
+	/** Remembers the kind of weapon in {@code player}'s hand, if Better Combat knows it and it's new this life ({@link #HELD}). */
+	static void held(ServerPlayer player) {
+		ItemStack main = player.getMainHandItem();
+		if (main.isEmpty() || BetterCombatClash.attacks(main).isEmpty()) {
+			return;
+		}
+		String kind = kind(main);
+		Map<String, String> held = player.getAttachedOrElse(HELD, Map.of());
+		if (!held.containsKey(kind)) {
+			Map<String, String> more = new HashMap<>(held);
+			more.put(kind, BuiltInRegistries.ITEM.getKey(main.getItem()).toString());
+			player.setAttached(HELD, Map.copyOf(more));
+		}
+	}
+
+	/** An item of the weapon kind {@code kind} held this life (to read its attacks), or empty. Either side. */
+	public static ItemStack sample(Player player, String kind) {
+		String item = player.getAttachedOrElse(HELD, Map.of()).get(kind);
+		if (item == null) {
+			return ItemStack.EMPTY;
+		}
+		net.minecraft.resources.Identifier id = net.minecraft.resources.Identifier.tryParse(item);
+		return id == null ? ItemStack.EMPTY : BuiltInRegistries.ITEM.getOptional(id).map(ItemStack::new).orElse(ItemStack.EMPTY);
+	}
+
+	/** The picks key of the boxing style {@code style}'s string. */
+	public static String fistKind(com.jaymospowers.boxing.Boxing.Style style) {
+		return FISTS + style.id;
 	}
 
 	/** Whether {@code player} may pick their string just now: Weapon Forms learnt, and a weapon in hand with Better Combat attacks. */
@@ -82,7 +143,12 @@ public final class StringPicks {
 
 	/** {@code player}'s picks for {@code stack}'s kind, {@link #BLOWS} long ({@link #DEFAULT} where none). */
 	public static List<Integer> picks(Player player, ItemStack stack) {
-		List<Integer> saved = player.getAttachedOrElse(PICKS, Map.of()).get(kind(stack));
+		return picks(player, kind(stack));
+	}
+
+	/** {@code player}'s picks for the string kept as {@code kind}, {@link #BLOWS} long ({@link #DEFAULT} where none). */
+	public static List<Integer> picks(Player player, String kind) {
+		List<Integer> saved = player.getAttachedOrElse(PICKS, Map.of()).get(kind);
 		List<Integer> out = new ArrayList<>(BLOWS);
 		for (int i = 0; i < BLOWS; i++) {
 			out.add(saved != null && i < saved.size() ? saved.get(i) : DEFAULT);
@@ -103,20 +169,81 @@ public final class StringPicks {
 		return pick >= 0 && pick < attacks ? pick : null;
 	}
 
-	private static void set(ServerPlayer player, int place, int attack) {
-		ItemStack held = player.getMainHandItem();
-		int attacks = BetterCombatClash.attacks(held).size();
-		if (!KingdomsCompat.knowsForms(player) || attacks == 0 || place < 0 || place >= BLOWS || attack < DEFAULT || attack >= attacks) {
+	/**
+	 * The punch {@code player} picked for the {@code blow}th blow (from 1) of {@code style}'s string, or null for the
+	 * style's own: not learnt, nothing picked there, or a punch the style doesn't throw.
+	 */
+	public static com.jaymospowers.boxing.Boxing.@Nullable Punch fistPicked(Player player, com.jaymospowers.boxing.Boxing.Style style, int blow, boolean finisher) {
+		if (com.jaymospowers.boxing.Boxing.level(player, style) <= 0) {
+			return null;
+		}
+		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
+		int pick = picks(player, fistKind(style)).get(place);
+		com.jaymospowers.boxing.Boxing.Punch[] punches = com.jaymospowers.boxing.Boxing.Punch.values();
+		return pick >= 0 && pick < punches.length && style.pool().contains(punches[pick]) ? punches[pick] : null;
+	}
+
+	/**
+	 * The move a Z Fighter picked for the {@code blow}th blow (from 1) of his bare-handed string, or null for his own:
+	 * nothing picked there, a move {@code pool} (those his tier has brought in) doesn't hold, or one of the blows past the
+	 * third that his forms add.
+	 */
+	public static @Nullable Integer zPicked(Player player, int blow, boolean finisher, int[] pool) {
+		if (!finisher && (blow < 1 || blow > FINISHER)) {
+			return null;
+		}
+		int pick = picks(player, ZFIGHTER).get(finisher ? FINISHER : blow - 1);
+		for (int move : pool) {
+			if (move == pick) {
+				return pick;
+			}
+		}
+		return null;
+	}
+
+	private static void set(ServerPlayer player, String kind, int place, int attack) {
+		if (place < 0 || place >= BLOWS || attack < DEFAULT || !allowed(player, kind, attack)) {
 			return;
 		}
 		Map<String, List<Integer>> all = new HashMap<>(player.getAttachedOrElse(PICKS, Map.of()));
-		List<Integer> mine = picks(player, held);
+		List<Integer> mine = picks(player, kind);
 		mine.set(place, attack);
 		if (mine.stream().allMatch(pick -> pick == DEFAULT)) {
-			all.remove(kind(held));
+			all.remove(kind);
 		} else {
-			all.put(kind(held), List.copyOf(mine));
+			all.put(kind, List.copyOf(mine));
 		}
 		player.setAttached(PICKS, Map.copyOf(all));
+	}
+
+	/** Whether {@code player} may put {@code attack} in the string kept as {@code kind} (a {@link #DEFAULT} always, where the string is theirs to pick). */
+	private static boolean allowed(ServerPlayer player, String kind, int attack) {
+		if (kind.equals(ZFIGHTER)) {
+			if (!com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.zfighter.ZFighterPower.INSTANCE)) {
+				return false;
+			}
+			if (attack == DEFAULT) {
+				return true;
+			}
+			for (int move : com.jaymospowers.power.zfighter.ZFighterCombo.pickableMoves(player)) {
+				if (move == attack) {
+					return true;
+				}
+			}
+			return false;
+		}
+		if (kind.startsWith(FISTS)) {
+			com.jaymospowers.boxing.Boxing.Style style = com.jaymospowers.boxing.Boxing.Style.byId(kind.substring(FISTS.length()));
+			com.jaymospowers.boxing.Boxing.Punch[] punches = com.jaymospowers.boxing.Boxing.Punch.values();
+			return style != null && com.jaymospowers.boxing.Boxing.level(player, style) > 0
+				&& (attack == DEFAULT || attack < punches.length && style.pool().contains(punches[attack]));
+		}
+		if (!KingdomsCompat.knowsForms(player)) {
+			return false;
+		}
+		ItemStack main = player.getMainHandItem();
+		ItemStack sample = !main.isEmpty() && kind(main).equals(kind) ? main : sample(player, kind);
+		int attacks = sample.isEmpty() ? 0 : BetterCombatClash.attacks(sample).size();
+		return attacks > 0 && attack < attacks;
 	}
 }

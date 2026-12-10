@@ -49,13 +49,18 @@ import net.minecraft.world.item.ItemStack;
  * comes up only once it's out and you've clicked on it ("Click to continue" under it till then).</li>
  * </ul>
  * Picks go back as {@link TalkNet.Answer} with the option's place on the card.
+ *
+ * <p>Andy (2026-12-09, pick s2: illager talk gets "the same trees too"). The column is a wheel as a villager's talk is
+ * ({@link TreeWheel}): the first ring's slices are Ask (Talk's questions: their name, a chat, what they want, word of their
+ * hold) and Favours (Interact's: Gift, Talk Them Round, the posters; and Trade), with goodbye (Leave) in the middle; a
+ * tree with one option shows it in its place. A parley, the trade list and Talk Them Round's moves are Reply's ring, with
+ * the way back in the middle. Right click or Backspace goes back a ring (in gift mode right click still gives).
  */
 final class IllagerTalkScreen extends Screen {
 	/** MCA's column: right edge 10 in from the screen's, at least 80 wide, rows from y 10, 21 apart (with our column mixin). */
 	static final int RIGHT_GAP = 10, MIN_WIDTH = 80, MAX_WIDTH = 150, LABEL_PAD = 12, TOP = 10, ROW = 21, BUTTON_H = 20;
 	/** The panel's margin round the column, the back arrow's size and its gap to the panel. */
-	static final int PANEL_PAD = 3, ARROW = 20, ARROW_GAP = 2;
-	static final int PANEL_FILL = 0xC0100010, BORDER_TOP = 0x905000FF, BORDER_BOTTOM = 0x9028007F;
+	static final int PANEL_PAD = TalkLook.VANILLA ? 5 : 3, ARROW = 20, ARROW_GAP = 2;
 	/** MCA's info lines: x, the first line's y, and the step between lines. */
 	static final int INFO_X = 10, INFO_Y = 28, INFO_STEP = 17;
 	/** MCA's heart icon: where it sits (screen pixels, drawn 1.5 times over) and how far pointing at it reaches. */
@@ -99,6 +104,12 @@ final class IllagerTalkScreen extends Screen {
 	private Component firstWords;
 	/** The column's buttons on this page, for the panel. */
 	private final List<AbstractWidget> column = new ArrayList<>();
+	/** The wheel: spokes that open a tree (on the first ring), its radius, and what's on it now (option places, or a tree). */
+	static final int TREE_ASK = -10, TREE_FAVOURS = -11, LEAVE = -12, RADIUS = 40, SLICES = 48;
+	private List<Integer> spokes = List.of();
+	private int hubSpoke = LEAVE;
+	private int pointed = TreeWheel.NONE;
+	private long openedAt = net.minecraft.util.Util.getMillis(), pickedAt;
 
 	private IllagerTalkScreen(IllagerCard card) {
 		super(card.name());
@@ -205,72 +216,190 @@ final class IllagerTalkScreen extends Screen {
 			say(this.firstWords);
 		}
 		this.column.clear();
-		List<Button> rows = new ArrayList<>();
-		Button arrow = null;
+	}
+
+	/** The options of the card in any of {@code slots}, by their place on it. */
+	private List<Integer> inSlots(String... slots) {
+		List<Integer> out = new ArrayList<>();
+		for (int i = 0; i < this.card.options().size(); i++) {
+			for (String slot : slots) {
+				if (this.card.slots().get(i).equals(slot)) {
+					out.add(i);
+				}
+			}
+		}
+		return out;
+	}
+
+	/** Goodbye: the option on Talk's page that ends the talk (it stands in the middle as Leave), or -1. */
+	private int goodbye() {
+		int found = -1;
+		for (int i : inSlots(IllagerCard.TALK)) {
+			if (this.card.ends().get(i)) {
+				found = i;
+			}
+		}
+		return found;
+	}
+
+	/** What a tree's ring holds: Ask, Talk's questions less goodbye; Favours, Gift, Interact's and the main page's (Trade). */
+	private List<Integer> tree(Page page) {
+		if (page == Page.TALK) {
+			List<Integer> out = inSlots(IllagerCard.TALK);
+			out.remove(Integer.valueOf(goodbye()));
+			return out;
+		}
+		List<Integer> out = inSlots(IllagerCard.GIFT, IllagerCard.INTERACT);
+		out.addAll(inSlots(IllagerCard.MAIN));
+		return out;
+	}
+
+	/** The spokes on the wheel now, and what stands in the middle ({@link #hubSpoke}). */
+	private List<Integer> ring() {
+		List<Integer> out = new ArrayList<>();
 		if (!paged(this.card)) {
+			// a parley, the trade list, the moves: Reply's ring, the way back (or Leave) in the middle
+			this.hubSpoke = LEAVE;
 			for (int i = 0; i < this.card.options().size(); i++) {
 				if (this.card.slots().get(i).equals(IllagerCard.BACK)) {
-					arrow = answer(Component.literal("<<"), i);
+					this.hubSpoke = i;
 				} else {
-					rows.add(answer(this.card.options().get(i), i));
+					out.add(i);
 				}
 			}
-		} else if (this.page == Page.MAIN) {
-			if (any(IllagerCard.TALK)) {
-				rows.add(Button.builder(Component.translatable("illager_talk.jaymoskingdoms.screen.talk"), b -> turn(Page.TALK)).build());
+			return out;
+		}
+		if (this.page != Page.MAIN) {
+			List<Integer> in = tree(this.page);
+			if (in.size() >= 2) {
+				this.hubSpoke = TREE_ASK - 100;
+				return in;
 			}
-			if (any(IllagerCard.INTERACT, IllagerCard.GIFT)) {
-				rows.add(Button.builder(Component.translatable("illager_talk.jaymoskingdoms.screen.interact"), b -> turn(Page.INTERACT)).build());
-			}
-			rows.addAll(slotted(IllagerCard.MAIN));
-		} else {
-			arrow = Button.builder(Component.literal("<<"), b -> {
-				if (this.gift) {
-					this.gift = false;
-				} else {
-					this.page = Page.MAIN;
-				}
+			this.page = Page.MAIN;
+		}
+		int bye = goodbye();
+		this.hubSpoke = bye >= 0 ? bye : LEAVE;
+		List<Integer> ask = tree(Page.TALK), favours = tree(Page.INTERACT);
+		if (ask.size() == 1) {
+			out.add(ask.getFirst());
+		} else if (ask.size() > 1) {
+			out.add(TREE_ASK);
+		}
+		if (favours.size() == 1) {
+			out.add(favours.getFirst());
+		} else if (favours.size() > 1) {
+			out.add(TREE_FAVOURS);
+		}
+		return out;
+	}
+
+	/** The first ring is showing (slices), not a tree's ring or a list. */
+	private boolean sliced() {
+		return paged(this.card) && this.page == Page.MAIN;
+	}
+
+	private Component labelOf(int spoke) {
+		return switch (spoke) {
+			case TREE_ASK -> Component.translatable("gui.jaymoskingdoms.talk.tree.ask");
+			case TREE_FAVOURS -> Component.translatable("gui.jaymoskingdoms.talk.tree.favours");
+			case LEAVE -> Component.translatable("gui.jaymoskingdoms.talk.leave");
+			case TREE_ASK - 100 -> Component.translatable("gui.jaymoskingdoms.talk.back");
+			default -> spoke >= 0 && this.card.slots().get(spoke).equals(IllagerCard.BACK) ? Component.translatable("gui.jaymoskingdoms.talk.back")
+				: spoke >= 0 && spoke == goodbye() ? Component.translatable("gui.jaymoskingdoms.talk.leave") : this.card.options().get(spoke);
+		};
+	}
+
+	private int accentOf(int spoke) {
+		if (spoke == TREE_ASK || spoke >= 0 && this.card.slots().get(spoke).equals(IllagerCard.TALK)) {
+			return TreeWheel.ASK;
+		}
+		if (spoke == TREE_FAVOURS || spoke >= 0 && !this.card.slots().get(spoke).equals(IllagerCard.LIST)) {
+			return TreeWheel.FAVOURS;
+		}
+		return TreeWheel.REPLY;
+	}
+
+	/** A spoke (or the middle) taken. */
+	private void take(int spoke) {
+		if (this.waiting >= 0 || this.gift) {
+			return;
+		}
+		this.pickedAt = net.minecraft.util.Util.getMillis();
+		if (spoke == LEAVE) {
+			onClose();
+		} else if (spoke == TREE_ASK) {
+			turn(Page.TALK);
+		} else if (spoke == TREE_FAVOURS) {
+			turn(Page.INTERACT);
+		} else if (spoke == TREE_ASK - 100) {
+			back();
+		} else if (spoke >= 0 && this.card.enabled().get(spoke)) {
+			if (this.card.slots().get(spoke).equals(IllagerCard.GIFT)) {
+				this.gift = true;
 				rebuildWidgets();
-			}).build();
-			if (this.page == Page.INTERACT) {
-				for (int i = 0; i < this.card.options().size(); i++) {
-					if (this.card.slots().get(i).equals(IllagerCard.GIFT)) {
-						Button b = Button.builder(this.card.options().get(i), btn -> {
-							this.gift = true;
-							rebuildWidgets();
-						}).build();
-						b.active = this.card.enabled().get(i);
-						rows.add(b);
-					}
-				}
+			} else {
+				pick(spoke);
 			}
-			rows.addAll(slotted(this.page == Page.TALK ? IllagerCard.TALK : IllagerCard.INTERACT));
 		}
-		// as wide as the longest label needs, never narrower than MCA's, never past a third of the screen
-		int cap = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, this.width / 3));
-		int want = MIN_WIDTH;
-		for (Button b : rows) {
-			want = Math.max(want, this.font.width(b.getMessage()) + LABEL_PAD);
+	}
+
+	/** Back a ring (a tree to the first ring, gift mode to the talk); false when there's nowhere back to go. */
+	private boolean back() {
+		if (this.gift) {
+			this.gift = false;
+			rebuildWidgets();
+			return true;
 		}
-		int wide = Math.min(want, cap), right = this.width - RIGHT_GAP, left = right - wide;
-		int y = TOP;
-		for (Button b : rows) {
-			b.setRectangle(wide, BUTTON_H, left, y);
-			if (this.font.width(b.getMessage()) > wide - 4) {
-				b.setTooltip(Tooltip.create(b.getMessage()));
+		if (paged(this.card) && this.page != Page.MAIN) {
+			turn(Page.MAIN);
+			return true;
+		}
+		return false;
+	}
+
+	/** The wheel, right of the middle, once their line is out (dimmed in gift mode or while their answer is on its way). */
+	private void wheel(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+		List<Integer> now = ring();
+		if (!now.equals(this.spokes)) {
+			this.spokes = now;
+			this.openedAt = net.minecraft.util.Util.getMillis();
+		}
+		boolean still = this.gift || this.waiting >= 0;
+		boolean pressed = net.minecraft.util.Util.getMillis() - this.pickedAt < TreeWheel.PICK_MS;
+		Component hub = labelOf(this.hubSpoke);
+		this.pointed = TreeWheel.NONE;
+		if (sliced()) {
+			int cx = this.width - RIGHT_GAP - SLICES - 6, cy = Math.max(SLICES + TOP + 4, this.height * 2 / 5);
+			List<Component> names = new ArrayList<>();
+			int[] accents = new int[now.size()];
+			for (int i = 0; i < now.size(); i++) {
+				names.add(labelOf(now.get(i)));
+				accents[i] = accentOf(now.get(i));
 			}
-			if (this.gift || this.waiting >= 0) {
-				b.active = false;
-			}
-			addRenderableWidget(b);
-			this.column.add(b);
-			y += ROW;
+			int at = still ? TreeWheel.NONE : TreeWheel.sliceAt(mouseX - cx, mouseY - cy, SLICES, now.size(), true);
+			this.pointed = at;
+			TreeWheel.slices(g, this.font, cx, cy, SLICES, names, accents, hub, at, this.openedAt, pressed, pressed ? this.pickedAt : 0L);
+			return;
 		}
-		if (arrow != null) {
-			arrow.setRectangle(ARROW, ARROW, left - PANEL_PAD - ARROW_GAP - ARROW, TOP);
-			arrow.active = arrow.active && this.waiting < 0;
-			addRenderableWidget(arrow);
-			this.column.add(arrow);
+		String[] labels = new String[now.size()];
+		boolean[] dim = new boolean[now.size()];
+		for (int i = 0; i < labels.length; i++) {
+			labels[i] = Ui.cut(this.font, labelOf(now.get(i)).getString(), TreeWheel.LABEL_MAX);
+			dim[i] = still || now.get(i) >= 0 && !this.card.enabled().get(now.get(i));
+		}
+		int cx = this.width - RIGHT_GAP - TreeWheel.rightRoom(this.font, labels) - 2 - RADIUS;
+		int cy = Math.max(RADIUS + TreeWheel.LABEL_HIGH + TOP + 4, this.height * 2 / 5);
+		int[][] boxes = TreeWheel.boxes(this.font, cx, cy, RADIUS, labels);
+		int at = still ? TreeWheel.NONE : TreeWheel.armAt(mouseX, mouseY, cx, cy, RADIUS, boxes, true);
+		this.pointed = at;
+		int accent = !paged(this.card) ? TreeWheel.REPLY : this.page == Page.TALK ? TreeWheel.ASK : TreeWheel.FAVOURS;
+		TreeWheel.arms(g, this.font, cx, cy, RADIUS, labels, boxes, dim, accent, hub, at, this.openedAt, pressed, pressed ? this.pickedAt : 0L, 0.0F,
+			null);
+		if (at >= 0 && at < now.size() && now.get(at) >= 0 && Minecraft.getInstance().player != null) {
+			Component shown = this.card.options().get(now.get(at));
+			Component line = com.jaymoskingdoms.SaidLines.of(shown);
+			TreeWheel.sayBox(g, this.font, Minecraft.getInstance().player.getDisplayName(), line != null ? line : shown, DialogueCinematic.NAME_COLOR,
+				this.width - RIGHT_GAP, this.height - BOX_FOOT, 190);
 		}
 	}
 
@@ -371,6 +500,22 @@ final class IllagerTalkScreen extends Screen {
 			give();
 			return true;
 		}
+		if (!answersUp(this)) {
+			return false;
+		}
+		if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
+			return back();
+		}
+		if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+			if (this.pointed == TreeWheel.HUB) {
+				take(this.hubSpoke);
+				return true;
+			}
+			if (this.pointed >= 0 && this.pointed < this.spokes.size()) {
+				take(this.spokes.get(this.pointed));
+				return true;
+			}
+		}
 		return false;
 	}
 
@@ -379,6 +524,9 @@ final class IllagerTalkScreen extends Screen {
 		if (this.gift && event.key() == InputConstants.KEY_ESCAPE) {
 			this.gift = false;
 			rebuildWidgets();
+			return true;
+		}
+		if (event.key() == InputConstants.KEY_BACKSPACE && back()) {
 			return true;
 		}
 		if (this.gift && (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER)) {
@@ -414,13 +562,11 @@ final class IllagerTalkScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		// the column comes up once they've finished saying their line (DialogueCinematic), as on a villager's screen
 		boolean up = answersUp(this);
-		for (AbstractWidget w : this.column) {
-			w.visible = up;
-		}
-		if (up) {
-			panel(graphics, this.column);
-		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		this.pointed = TreeWheel.NONE;
+		if (up) {
+			wheel(graphics, mouseX, mouseY);
+		}
 		info(graphics);
 		hearts(graphics, mouseX, mouseY);
 		if (!MCA) {
@@ -428,7 +574,7 @@ final class IllagerTalkScreen extends Screen {
 		}
 	}
 
-	/** The dark purple panel behind {@code column} (not the back arrow), as {@code McaButtonColumnMixin} draws MCA's. */
+	/** The panel behind {@code column} (not the back arrow), in the talk look ({@link TalkLook}), as {@code McaButtonColumnMixin} draws MCA's. */
 	static void panel(GuiGraphicsExtractor g, List<AbstractWidget> column) {
 		int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, y1 = Integer.MIN_VALUE;
 		for (AbstractWidget w : column) {
@@ -446,11 +592,7 @@ final class IllagerTalkScreen extends Screen {
 		y0 -= PANEL_PAD;
 		x1 += PANEL_PAD;
 		y1 += PANEL_PAD;
-		g.fill(x0, y0, x1, y1, PANEL_FILL);
-		g.fillGradient(x0, y0, x0 + 1, y1, BORDER_TOP, BORDER_BOTTOM);
-		g.fillGradient(x1 - 1, y0, x1, y1, BORDER_TOP, BORDER_BOTTOM);
-		g.fill(x0, y0, x1, y0 + 1, BORDER_TOP);
-		g.fill(x0, y1 - 1, x1, y1, BORDER_BOTTOM);
+		TalkLook.box(g, x0, y0, x1, y1);
 	}
 
 	/** MCA's lines down the top left: name (in gift mode, how to give and what you hold), what they are, mood, nature, regard. */

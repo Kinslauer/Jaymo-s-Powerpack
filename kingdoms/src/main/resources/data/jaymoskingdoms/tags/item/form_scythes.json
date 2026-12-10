@@ -1,0 +1,41 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "jaymospowers:wooden_war_scythe",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:stone_war_scythe",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:iron_war_scythe",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:golden_war_scythe",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:diamond_war_scythe",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:netherite_war_scythe",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:tinker_scythe",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:hornscythe",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:gravelight",
+      "required": false
+    }
+  ]
+}

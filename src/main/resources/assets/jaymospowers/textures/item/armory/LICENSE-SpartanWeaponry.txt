@@ -1,0 +1,4 @@
+The claymore and longsword sprites here (<tier>_claymore.png, <tier>_longsword.png, every tier) are Spartan
+Weaponry's greatsword and longsword sprites by ObliviousSpartan, under the Apache License 2.0. The licence and a
+notice of what was taken and changed are in src/main/resources/licenses/spartan-weaponry/ (licenses/spartan-weaponry
+in the jar). tools/spartan_swords.py copies them.

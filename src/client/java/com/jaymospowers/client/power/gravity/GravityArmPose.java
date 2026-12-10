@@ -43,6 +43,11 @@ public final class GravityArmPose {
 			return;
 		}
 		Entity self = minecraft.level.getEntity(avatar.id);
+		if (self != null && self.getAttached(com.jaymospowers.power.gravity.GravityFallKick.KICKING) != null && avatar.deathTime <= 0.0F) {
+			kick(humanoid, avatar.mainArm != HumanoidArm.LEFT);
+			BLEND.track(avatar.id, false);
+			return;
+		}
 		if (self != null && slam(humanoid, avatar, self, minecraft.level.getGameTime())) {
 			// the grip lets go as the slam starts, so it eases off underneath instead of popping back after
 			BLEND.track(avatar.id, false);
@@ -97,6 +102,22 @@ public final class GravityArmPose {
 		f.add(right ? PoseBlend.RIGHT_LEG : PoseBlend.LEFT_LEG, stance);
 		f.add(right ? PoseBlend.LEFT_LEG : PoseBlend.RIGHT_LEG, -stance);
 		track.apply(humanoid, f);
+	}
+
+	/** The fall-kick (power parity 4): leaning back, the lead leg shot out straight, the other tucked, arms up and back. */
+	private static final float KICK_LEG = -1.45F, KICK_TUCK = 0.85F, KICK_ARMS = -2.4F, KICK_ARMS_OUT = 0.5F, KICK_HEAD = 0.3F;
+
+	private static void kick(HumanoidModel<?> humanoid, boolean right) {
+		ModelPart lead = right ? humanoid.rightLeg : humanoid.leftLeg;
+		ModelPart tuck = right ? humanoid.leftLeg : humanoid.rightLeg;
+		lead.xRot = KICK_LEG;
+		lead.yRot = 0.0F;
+		tuck.xRot = KICK_TUCK;
+		humanoid.rightArm.xRot = KICK_ARMS;
+		humanoid.rightArm.zRot = KICK_ARMS_OUT;
+		humanoid.leftArm.xRot = KICK_ARMS;
+		humanoid.leftArm.zRot = -KICK_ARMS_OUT;
+		humanoid.head.xRot += KICK_HEAD;
 	}
 
 	/** Ticks to bring the arm up overhead, and to swing it down; how long it stays down after the hit. */

@@ -98,6 +98,11 @@ public class FutureMech extends Monster implements GeoEntity, MechLook {
 		return getType() == FutureMachines.ANDROID_MECH;
 	}
 
+	/** Whether it carries a boss bar (a foe does; the Maw holdouts' own walker doesn't). */
+	protected boolean barShown() {
+		return true;
+	}
+
 	/** Which skin it wears (AndroidMechModel's builds): one of the four by its id, so it keeps it; a rig has its own. */
 	public int build() {
 		return Math.floorMod(getUUID().hashCode(), 4);
@@ -214,7 +219,7 @@ public class FutureMech extends Monster implements GeoEntity, MechLook {
 		bar.setProgress(getHealth() / getMaxHealth());
 		if (this.tickCount % 20 == 0) {
 			for (ServerPlayer player : level.players()) {
-				boolean near = player.distanceTo(this) < BAR_SEEN && isAlive();
+				boolean near = barShown() && player.distanceTo(this) < BAR_SEEN && isAlive();
 				if (near && !bar.getPlayers().contains(player)) {
 					bar.addPlayer(player);
 				} else if (!near && bar.getPlayers().contains(player)) {

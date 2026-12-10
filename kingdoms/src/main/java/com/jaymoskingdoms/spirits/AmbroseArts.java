@@ -50,8 +50,35 @@ public final class AmbroseArts {
 	static final Move RISE = new Ambrose.Def("stand_again", 30.0F, 20 * 60, RISE_LEVEL, Poses.MEND, Mana.WARD, (p, s, c) -> standAgain(p));
 	static final List<Move> MOVES = List.of(WARD, CALM, LIGHT, RISE);
 
-	private record Pool(ServerPlayer owner, ServerLevel level, Vec3 at, long until) {
+	/** A Hearthlight: whose, where, until when, and how wide it has grown (a4). */
+	private static final class Pool {
+		final ServerPlayer owner;
+		final ServerLevel level;
+		final Vec3 at;
+		final long until;
+		double radius = LIGHT_RADIUS;
+
+		Pool(ServerPlayer owner, ServerLevel level, Vec3 at, long until) {
+			this.owner = owner;
+			this.level = level;
+			this.at = at;
+			this.until = until;
+		}
+
+		boolean holds(LivingEntity e) {
+			return e.level() == this.level && e.position().distanceToSqr(this.at) <= this.radius * this.radius + 4.0
+				&& Math.abs(e.getY() - this.at.y) <= 2.5;
+		}
 	}
+
+	/**
+	 * (spirit-stands a4) Hearthlight is his ground: inside it his wards soak {@link #LIGHT_SOAK} more and you and your friends
+	 * move a little faster ({@link #LIGHT_HASTE} ticks of Speed, renewed); it grows {@link #LIGHT_GROW} blocks a second while
+	 * its keeper stands in it, up to {@link #LIGHT_MOST} times its size.
+	 */
+	static final float LIGHT_SOAK = 0.15F;
+	static final double LIGHT_GROW = 0.1, LIGHT_MOST = 1.5;
+	static final int LIGHT_HASTE = 30;
 
 	private static final Map<UUID, Pool> POOLS = new HashMap<>();
 
@@ -65,22 +92,53 @@ public final class AmbroseArts {
 			}
 			for (Iterator<Pool> it = POOLS.values().iterator(); it.hasNext();) {
 				Pool pool = it.next();
-				if (pool.level().getGameTime() > pool.until() || pool.owner().isRemoved()) {
+				if (pool.level.getGameTime() > pool.until || pool.owner.isRemoved()) {
 					it.remove();
 					continue;
 				}
-				for (LivingEntity e : pool.level().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(pool.at(), pool.at()).inflate(LIGHT_RADIUS, 2.5, LIGHT_RADIUS),
-					e -> e.isAlive() && e.position().distanceToSqr(pool.at()) <= LIGHT_RADIUS * LIGHT_RADIUS + 4.0)) {
-					if (friend(pool.owner(), e)) {
+				// (a4) it widens while its keeper stands in it
+				if (pool.owner.isAlive() && pool.holds(pool.owner) && pool.radius < LIGHT_RADIUS * LIGHT_MOST) {
+					pool.radius = Math.min(LIGHT_RADIUS * LIGHT_MOST, pool.radius + LIGHT_GROW);
+					Fx.ring(pool.level, pool.at.add(0.0, 0.08, 0.0), (float)pool.radius, GREEN);
+				}
+				for (LivingEntity e : pool.level.getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(pool.at, pool.at).inflate(pool.radius, 2.5, pool.radius),
+					e -> e.isAlive() && pool.holds(e))) {
+					if (friend(pool.owner, e)) {
 						PowersCompat.mend(e, LIGHT_MEND);
-					} else if (e.is(EntityTypeTags.UNDEAD) && SpiritFoes.foe(pool.owner(), e, false)) {
-						SpiritFoes.strike(pool.level(), pool.owner(), e, LIGHT_BURN);
+						e.addEffect(new MobEffectInstance(MobEffects.SPEED, LIGHT_HASTE, 0, true, false, true), pool.owner);
+					} else if (e.is(EntityTypeTags.UNDEAD) && SpiritFoes.foe(pool.owner, e, false)) {
+						SpiritFoes.strike(pool.level, pool.owner, e, LIGHT_BURN);
 						e.igniteForTicks(40);
 					}
 				}
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> POOLS.clear());
+	}
+
+	/**
+	 * (a4) A blow about to land on {@code self} ({@link SpiritStance#dealt}): inside a Hearthlight, on its keeper or one of
+	 * their friends while one of his wards is on them (an aegis, a Shared Ward, his guard), it lands {@link #LIGHT_SOAK} softer.
+	 */
+	static float lit(LivingEntity self, float amount) {
+		if (POOLS.isEmpty() || amount <= 0.0F) {
+			return amount;
+		}
+		for (Pool pool : POOLS.values()) {
+			if (pool.level.getGameTime() <= pool.until && pool.holds(self) && friend(pool.owner, self) && warded(pool.owner, self)) {
+				return amount * (1.0F - LIGHT_SOAK);
+			}
+		}
+		return amount;
+	}
+
+	/** Whether one of Ambrose's wards is on {@code e}: his aegis on his keeper, his Shared Ward, or his guard over them. */
+	private static boolean warded(ServerPlayer owner, LivingEntity e) {
+		if (e == owner && Ambrose.warded(owner)) {
+			return true;
+		}
+		// (Shared Ward is its Resistance and Absorption together)
+		return e.hasEffect(MobEffects.RESISTANCE) && e.hasEffect(MobEffects.ABSORPTION) || SpiritStance.underGuard(e);
 	}
 
 	/** One of {@code player}'s own: themselves, another player, a pet, a thrall, their faction's folk. */
@@ -133,6 +191,8 @@ public final class AmbroseArts {
 		Vec3 at = player.position();
 		POOLS.put(player.getUUID(), new Pool(player, level, at, level.getGameTime() + LIGHT_TICKS));
 		Fx.pool(level, at.add(0.0, 0.05, 0.0), (float)LIGHT_RADIUS, GREEN, LIGHT_TICKS);
+		// (a4) its rim, which widens as you hold your ground in it
+		Fx.ring(level, at.add(0.0, 0.08, 0.0), (float)LIGHT_RADIUS, GREEN);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.7F, 1.4F);
 		return true;
 	}

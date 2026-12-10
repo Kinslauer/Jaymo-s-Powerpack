@@ -50,6 +50,15 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 	/** The Take all button: right-aligned on the line over your inventory, this tall. */
 	private static final int TAKE_H = 11;
 
+	/** Drawn in the arrow button (Andy, 2026-12-09: "a number of arrows displayed in the corpse inventory"). */
+	private static final net.minecraft.world.item.ItemStack ARROW_ICON = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW);
+
+	/** Whether the mouse is on the arrow button (shown while arrows are still stuck in the body). */
+	private boolean overArrows(int mouseX, int mouseY) {
+		return this.menu.arrowsIn() > 0
+			&& KitchenUi.over(mouseX, mouseY, this.leftPos + CorpseLootMenu.ARROWS_X, this.topPos + CorpseLootMenu.ARROWS_Y, 18, 18);
+	}
+
 	private int takeWidth() {
 		return this.font.width(Component.translatable("screen.jaymoskitchen.corpse.take_all")) + 10;
 	}
@@ -69,6 +78,19 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 		boolean overTake = KitchenUi.over(mouseX, mouseY, takeX(), takeY(), takeWidth(), TAKE_H);
 		KitchenUi.button(graphics, this.font, takeX(), takeY(), takeWidth(), TAKE_H, Component.translatable("screen.jaymoskitchen.corpse.take_all"),
 			KitchenUi.ACCENT, overTake, true);
+		int arrows = this.menu.arrowsIn();
+		if (arrows > 0) {
+			// the arrows still stuck in it, counted in the well's corner: a click pulls one out
+			int ax = this.leftPos + CorpseLootMenu.ARROWS_X, ay = this.topPos + CorpseLootMenu.ARROWS_Y;
+			boolean overArrows = overArrows(mouseX, mouseY);
+			KitchenUi.button(graphics, this.font, ax, ay, 18, 18, Component.empty(), KitchenUi.ACCENT, overArrows, true);
+			graphics.item(ARROW_ICON, ax + 1, ay + 1);
+			graphics.itemDecorations(this.font, ARROW_ICON, ax + 1, ay + 1, String.valueOf(arrows));
+			if (overArrows && !this.listOpen) {
+				KitchenUi.tip(graphics, this.font, java.util.List.of(Component.translatable("screen.jaymoskitchen.corpse.arrows", arrows),
+					Component.translatable("screen.jaymoskitchen.corpse.arrows.tip").withStyle(net.minecraft.ChatFormatting.GRAY)), mouseX, mouseY);
+			}
+		}
 		if (!this.menu.canCut()) {
 			return;
 		}
@@ -129,6 +151,11 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 
 	@Override
 	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+		if (this.minecraft != null && this.minecraft.gameMode != null && !this.listOpen && overArrows((int) event.x(), (int) event.y())) {
+			// (the pull's own sound answers: an arrow drawn out whole, or snapping)
+			this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, CorpseLootMenu.PULL_ARROW);
+			return true;
+		}
 		if (this.minecraft != null && this.minecraft.gameMode != null && !this.listOpen
 			&& KitchenUi.over((int) event.x(), (int) event.y(), takeX(), takeY(), takeWidth(), TAKE_H)) {
 			this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, CorpseLootMenu.TAKE_ALL);
@@ -195,10 +222,54 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 		KitchenUi.panel(graphics, x, y, this.imageWidth, HEIGHT, KitchenUi.ACCENT);
 		KitchenUi.rule(graphics, x + 6, x + this.imageWidth - 6, y + this.inventoryLabelY - 4);
 		KitchenUi.slots(graphics, this.menu.slots, x, y);
+		covers(graphics, x, y);
 		int x0 = x + CorpseLootMenu.BODY_X, y0 = y + CorpseLootMenu.BODY_Y;
 		KitchenUi.well(graphics, x0, y0, CorpseLootMenu.BODY_W, CorpseLootMenu.BODY_H);
 		body(graphics, x0 + 1, y0 + 1, x0 + CorpseLootMenu.BODY_W - 1, y0 + CorpseLootMenu.BODY_H - 1);
 	}
+
+	/** A slot still to be searched: dark, and dimmer still. */
+	private static final int COVER = 0xC0101014, COVER_MARK = 0xFF4A4F5A, SEARCH_FILL = 0x60E0A050, SPINNER_LIT = 0xFFE0A050;
+
+	/**
+	 * Andy (2026-12-09: "like tarkov or arc raiders"): each of the body's slots still to be searched is a dark slot with a faint
+	 * mark; the one being searched now fills from the bottom as the search goes, a light running round its edge.
+	 */
+	private void covers(GuiGraphicsExtractor graphics, int x, int y) {
+		if (!this.menu.searches()) {
+			return;
+		}
+		long ms = net.minecraft.util.Util.getMillis();
+		for (int i = 0; i < CorpseLoot_SIZE && i < this.menu.slots.size(); i++) {
+			if (!this.menu.searched(i) || this.menu.turnedUp(i)) {
+				continue;
+			}
+			var slot = this.menu.slots.get(i);
+			int sx = x + slot.x, sy = y + slot.y;
+			KitchenUi.well(graphics, sx - 1, sy - 1, 18, 18);
+			graphics.fill(sx, sy, sx + 16, sy + 16, COVER);
+			if (this.menu.searchingNow(i)) {
+				int h = Math.round(16 * this.menu.searchProgress());
+				graphics.fill(sx, sy + 16 - h, sx + 16, sy + 16, SEARCH_FILL);
+				// (a light running round the edge, a turn every 0.8 s)
+				int step = (int) (ms / 50L % 16L);
+				int[][] ring = {{0, 0}, {5, 0}, {10, 0}, {15, 0}, {15, 5}, {15, 10}, {15, 15}, {10, 15}, {5, 15}, {0, 15}, {0, 10}, {0, 5}};
+				int lit = step % ring.length;
+				for (int k = 0; k < ring.length; k++) {
+					int[] p = ring[k];
+					int d = Math.floorMod(lit - k, ring.length);
+					if (d < 3) {
+						graphics.fill(sx + p[0], sy + p[1], sx + p[0] + 1, sy + p[1] + 1, KitchenUi.fade(SPINNER_LIT, 1.0F - d / 3.0F));
+					}
+				}
+			} else {
+				graphics.text(this.font, Component.literal("?"), sx + 5, sy + 4, COVER_MARK);
+			}
+		}
+	}
+
+	/** All the body's slots, before your inventory's ({@code CorpseLoot.SIZE}). */
+	private static final int CorpseLoot_SIZE = 7 + 36 + CorpseEntity.EXTRA_SLOTS;
 
 	/** The body, drawn by its own renderer, centred in the box and fitted to it. */
 	private void body(GuiGraphicsExtractor graphics, int x0, int y0, int x1, int y1) {

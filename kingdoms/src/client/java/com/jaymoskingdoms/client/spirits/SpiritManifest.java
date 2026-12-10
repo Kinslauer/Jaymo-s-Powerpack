@@ -74,6 +74,8 @@ public final class SpiritManifest {
 	static final float IN_TICKS = 6.0F, OUT_TICKS = 12.0F;
 	/** Where it stands: blocks ahead of its keeper and off to one side, and how far its keeper may walk before it follows. */
 	static final double STAGE_AHEAD = 2.3, STAGE_SIDE = 0.9, STAGE_LEAVE = 6.0;
+	/** Stepped this far ahead (blocks), its keeper sees the figure in first person. */
+	static final float FIRST_PERSON_STEP = 0.4F;
 	/** The glitch: how long it lasts round forming and going (ticks), the jolt (blocks), the colour split (blocks), and the chance of a stray blip each step. */
 	static final float GLITCH_TICKS = 9.0F, JOLT = 0.07F, SPLIT = 0.045F, BLIP_CHANCE = 0.04F, DROPOUT = 0.3F;
 	/** Ticks per glitch step (it jumps, it doesn't slide). */
@@ -307,7 +309,9 @@ public final class SpiritManifest {
 			// it shows with its arms, and goes with them (Andy: "the arms stay attached as long as they are visible")
 			float shown = asOne ? 1.0F : SpiritArms.presence(spirit, now, entity);
 			float faint = (FAINT + (1.0F - FAINT) * flare) * (1.0F - m) * shown;
-			if (faint > 0.01F && !taking && !(entity == cameraEntity && firstPerson)) {
+			// (spirit-stands b1) stepped out ahead of you, you see it in first person too
+			boolean ahead = SpiritArms.step(entity)[0] > FIRST_PERSON_STEP;
+			if (faint > 0.01F && !taking && !(entity == cameraEntity && firstPerson && !ahead)) {
 				drawFaint(context, entity, spirit, partial, camera, faint, now);
 			}
 			if (m > 0.01F) {
@@ -338,6 +342,8 @@ public final class SpiritManifest {
 		pose.scale(-1.0F, -1.0F, 1.0F);
 		pose.scale(SpiritArms.PLAYER_SCALE, SpiritArms.PLAYER_SCALE, SpiritArms.PLAYER_SCALE);
 		pose.translate(0.0F, SpiritArms.MODEL_DROP, 0.0F);
+		float[] step = SpiritArms.step(entity);
+		SpiritArms.stepOut(pose, step[0], step[1]);
 		int kind = spirit.kind();
 		SpiritFigure.Frame frame = new SpiritFigure.Frame(kind, false, SpiritArms.style(kind, spirit.scale()), Spirits.of(kind).size(spirit), 1.0F, 0.0F, -1.0F,
 			Mth.wrapDegrees(headRot - bodyRot) * Mth.DEG_TO_RAD, entity.getXRot(partial) * Mth.DEG_TO_RAD, false);

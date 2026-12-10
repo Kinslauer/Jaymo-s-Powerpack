@@ -181,6 +181,8 @@ public final class MobCombat {
 	static final double QUICK_SWING = 0.7;
 	static final int QUICK_WINDOW = 30;
 	private static final Identifier COMBO_DAMAGE = JaymosKingdoms.id("combo_damage");
+	/** A scythe swing's mowing (ScytheMowing): harder the more foes it caught. */
+	private static final Identifier MOW_DAMAGE = JaymosKingdoms.id("mow_damage");
 	private static final Identifier SWING_SLOW = JaymosKingdoms.id("swing_slow");
 
 	/** A weapon's moves, read from Better Combat ({@link BetterCombatBridge}) so nothing else touches its classes. */
@@ -289,11 +291,20 @@ public final class MobCombat {
 	 * between swings, both hands on it, as a player holds it (Better Combat's pose for that weapon): the client's
 	 * {@code MobAnimations} lays it over the model while no swing plays (the swings themselves are already two-handed).
 	 * Null when it doesn't hold one, or isn't standing (lying downed, sleeping, swimming).
+	 * <p>
+	 * (2026-12-09) Andy, of a realm's guard on the life story's realm cards ("hand clipping and broken spear idle"): the
+	 * guard held a spear and a shield, and this hold took both arms: the shield arm came across the body onto the shaft, its
+	 * hand through the shield, and the spear hung point-down from a hand the pose had lowered (the hold turns the weapon with
+	 * the arm only, not with the pose's own item bones). Now nothing is held in both hands while the other hand holds
+	 * something (a shield, a torch: there's no hand free for it), and the game's spears keep the game's own held-out pose
+	 * (Andy, 2026-11-28: "revert the spear's vanilla functionality ... animated held out like before"; Powers'
+	 * {@code ArmedPose#heldOut}).
 	 */
 	public static @Nullable String holdPose(Mob mob) {
 		if (!ENABLED || !mob.isAlive() || mob.getPose() != net.minecraft.world.entity.Pose.STANDING
 			&& mob.getPose() != net.minecraft.world.entity.Pose.CROUCHING || !humanoid(mob)
-			|| PowersCompat.sheathed(mob) || !(mob instanceof Zombie) && PowersCompat.fightingStance(mob)) {
+			|| PowersCompat.sheathed(mob) || !(mob instanceof Zombie) && PowersCompat.fightingStance(mob)
+			|| !mob.getOffhandItem().isEmpty() || mob.getMainHandItem().is(net.minecraft.tags.ItemTags.SPEARS)) {
 			return null;
 		}
 		return BetterCombatBridge.holdPose(mob.getMainHandItem());
@@ -306,7 +317,7 @@ public final class MobCombat {
 	public static void attackTick(Mob mob, LivingEntity target) {
 		Duellists.engaged(mob, target);
 		// ((0.7.622) one waiting its turn in a crowd holds its blow: Powers' Crowds, and a fight among people, Turns)
-		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || Turns.waiting(mob)) {
+		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || Turns.waiting(mob) || FightStances.breathing(mob)) {
 			return;
 		}
 		Moves moves = BetterCombatBridge.moves(mob.getMainHandItem());
@@ -401,7 +412,7 @@ public final class MobCombat {
 	 * is mid-swing, waiting its turn or has no moves.
 	 */
 	public static boolean lunge(Mob mob, LivingEntity target) {
-		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || !handles(mob)) {
+		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || !handles(mob) || FightStances.breathing(mob)) {
 			return false;
 		}
 		Moves moves = BetterCombatBridge.moves(mob.getMainHandItem());
@@ -440,7 +451,7 @@ public final class MobCombat {
 	public static void plainBlow(Mob mob, LivingEntity target) {
 		Duellists.engaged(mob, target);
 		// ((0.7.622) one waiting its turn in a crowd holds its blow: Powers' Crowds, and a fight among people, Turns)
-		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || Turns.waiting(mob)) {
+		if (!(mob.level() instanceof ServerLevel level) || mob.entityTags().contains(WAITING_TAG) || Turns.waiting(mob) || FightStances.breathing(mob)) {
 			return;
 		}
 		long now = level.getGameTime();
@@ -891,6 +902,14 @@ public final class MobCombat {
 		if (damage != null && move.damage() != 1.0) {
 			damage.addOrUpdateTransientModifier(new AttributeModifier(COMBO_DAMAGE, move.damage() - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
+		// a scythe mows: harder the more it caught, clumsy on one, and the draw cut slides them (Andy: "same bonus, same push")
+		boolean mows = ScytheMowing.mows(offHand ? mob.getOffhandItem() : mob.getMainHandItem());
+		if (mows && damage != null) {
+			damage.addOrUpdateTransientModifier(new AttributeModifier(MOW_DAMAGE, ScytheMowing.factor(hits.size()) - 1.0,
+				AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		}
+		boolean whirl = move.angle() >= ScytheMowing.WHIRL_ARC;
+		int side = ScytheMowing.side(move.animation());
 		if (heavy) {
 			mob.addTag(UNPARRYABLE_TAG);
 		}
@@ -898,11 +917,15 @@ public final class MobCombat {
 		try {
 			for (LivingEntity victim : hits) {
 				mob.doHurtTarget(level, victim);
+				if (mows) {
+					ScytheMowing.draw(mob, victim, facing, side, whirl);
+				}
 			}
 		} finally {
 			mob.removeTag(WEAPON_SWING_TAG);
 			if (damage != null) {
 				damage.removeModifier(COMBO_DAMAGE);
+				damage.removeModifier(MOW_DAMAGE);
 			}
 			if (heavy) {
 				mob.removeTag(UNPARRYABLE_TAG);

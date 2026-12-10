@@ -46,6 +46,15 @@ final class Menus {
 
 	/** {@link #ask}, with the card headed {@code title} instead of the speaker's name (an illager's name and mood, IllagerTalk). */
 	static void ask(ServerPlayer player, LivingEntity speaker, Component title, Component words, List<Choice> choices) {
+		ask(player, speaker, title, words, List.of(), choices);
+	}
+
+	/**
+	 * {@link #ask}, said over several lines: {@code words}, then each of {@code more}, clicked through in the talk box with no
+	 * "Go on." between them; the choices come up after the last (Andy, 2026-12-08).
+	 */
+	static void ask(ServerPlayer player, LivingEntity speaker, Component title, Component words, List<Component> more,
+		List<Choice> choices) {
 		if (!ServerPlayNetworking.canSend(player, TalkNet.Ask.TYPE)) {
 			return;
 		}
@@ -57,8 +66,12 @@ final class Menus {
 		}
 		open(player, speaker, choices);
 		// (a goblin says it in its broken English: Dialects.broken)
+		List<Component> rest = new ArrayList<>();
+		for (Component line : more) {
+			rest.add(Dialects.voiced(speaker, line));
+		}
 		ServerPlayNetworking.send(player, new TalkNet.Ask(speaker.getId(), title, Dialects.voiced(speaker, words),
-			labels, enabled));
+			labels, enabled, rest));
 	}
 
 	/** {@code choices} are now what {@code player}'s next answer to {@code speaker} picks from (a talk card, or IllagerCard). */
@@ -69,6 +82,17 @@ final class Menus {
 			});
 		}
 		OPEN.put(player.getUUID(), new Open(speaker.getId(), actions));
+	}
+
+	/** Whether {@code player} has a menu open, unanswered (so a new one isn't put over it unasked). */
+	static boolean asking(ServerPlayer player) {
+		return OPEN.containsKey(player.getUUID());
+	}
+
+	/** Whether {@code who} has asked {@code player} something, and the menu for it waits unanswered (an offer, a question). */
+	static boolean askedBy(ServerPlayer player, net.minecraft.world.entity.Entity who) {
+		Open open = OPEN.get(player.getUUID());
+		return open != null && open.speaker() == who.getId();
 	}
 
 	/** An answer to one of these menus; false when it was not. */

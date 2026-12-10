@@ -135,16 +135,19 @@
       "replies": [
         {
           "say": "I'll go up and hear him.",
+          "i_say": "I'll go up and hear what he has to say.",
           "then": "see_deserter",
           "journal": "{giver} was made to nail up the levy's notice for a deserter. The man is {giver}'s own nephew, {deserter}, hidden in {place:loft}. The sergeant searches house by house and will reach the barn in a few days."
         },
         {
           "say": "The notice says there's pay for him.",
+          "i_say": "The notice says there's money in it.",
           "then": "see_sergeant",
           "journal": "{giver} was made to nail up the levy's notice for a deserter, who is {giver}'s own nephew {deserter}, hidden in {place:loft}. I went to hear what the sergeant has to say."
         },
         {
           "say": "A man who runs leaves others to hold the line. Find someone else.",
+          "i_say": "A man who runs leaves others to hold the line. Ask someone else.",
           "then": "end:refused"
         }
       ]
@@ -169,6 +172,7 @@
       "replies": [
         {
           "say": "Then let's think what's to be done.",
+          "i_say": "Then let's work out what to do.",
           "then": "ways",
           "journal": {
             "?why=refused": "{deserter} says he was ordered to fire the mill at Carrow Ford with the miller's people in its cellar. He put down his torch and walked off the line.",
@@ -197,6 +201,7 @@
       "replies": [
         {
           "say": "Stay where you are. I'll send the sergeant looking somewhere else.",
+          "i_say": "Stay put. I'll send the sergeant off looking somewhere else.",
           "then": "coat",
           "for": [
             "mercy"
@@ -207,6 +212,7 @@
         },
         {
           "say": "There's a ford east of here, and no levy beyond it. We go by night.",
+          "i_say": "There's a ford to the east, and no levy past it. We go by night.",
           "then": "walk_out",
           "for": [
             "mercy",
@@ -219,6 +225,7 @@
         },
         {
           "say": "There's a lord over that sergeant. I'll ask him for your pardon.",
+          "i_say": "That sergeant answers to a lord. I'll ask him to pardon you.",
           "then": "see_lord",
           "for": [
             "law",
@@ -228,6 +235,7 @@
         },
         {
           "say": "I'll hear the sergeant before I say.",
+          "i_say": "I want to hear the sergeant before I decide.",
           "then": "see_sergeant"
         }
       ],
@@ -242,12 +250,14 @@
       "replies": [
         {
           "say": "Give it here. It goes in the fire.",
+          "i_say": "Hand it over. It's going in the fire.",
           "then": "see_sergeant",
           "mark": "deserter_coat_burned",
           "journal": "{deserter} is to stay hidden. I took the levy coat off him and burned it."
         },
         {
           "say": "Keep it on. The nights are cold up here.",
+          "i_say": "Keep it on. It's cold up here at night.",
           "then": "see_sergeant",
           "journal": "{deserter} is to stay hidden. He kept the levy coat, for the cold."
         }
@@ -283,10 +293,12 @@
         {
           "if": "!mark:deserter_heard_sergeant",
           "say": "What did he do, to be worth all this walking?",
+          "i_say": "What did he do that's worth all this walking?",
           "then": "sergeant_more"
         },
         {
           "say": "He came through. He took the hill road north, two days back.",
+          "i_say": "He came through here. Went north on the hill road two days ago.",
           "then": "wait_search",
           "for": [
             "mercy"
@@ -317,6 +329,7 @@
         },
         {
           "say": "He's in {place:loft}. Is the pay what the notice says?",
+          "i_say": "He's in {place:loft}. Is the reward what the notice says?",
           "then": "end:handed",
           "for": [
             "law"
@@ -327,6 +340,7 @@
         },
         {
           "say": "I'll hear the lad before I answer that.",
+          "i_say": "I want to hear the lad out before I answer.",
           "then": {
             "?met:deserter": "ways",
             "?": "see_deserter"
@@ -334,6 +348,7 @@
         },
         {
           "say": "Suppose your book said he drowned at the ford. Would {price} cover the ink?",
+          "i_say": "What if your book said he drowned at the ford? Would {price} cover the ink?",
           "then": "end:bought",
           "irks": [
             "law",
@@ -469,11 +484,13 @@
       "replies": [
         {
           "say": "I'll see to it. Go on, and don't look back.",
+          "i_say": "I'll take care of it. Go, and don't look back.",
           "then": "end:over_water",
           "mark": "deserter_coat_burned"
         },
         {
           "say": "Take this for the road.",
+          "i_say": "Here. Take this for the road.",
           "needs_coins": 4,
           "then": "end:over_water",
           "mark": "deserter_coat_burned",
@@ -505,6 +522,7 @@
         {
           "if": "reputation>=20",
           "say": "They know me in {town}. I'll stand surety for him, in my own name.",
+          "i_say": "I'm known in {town}. Put him in my keeping, on my own name.",
           "then": "pardon",
           "for": [
             "honour"
@@ -526,6 +544,7 @@
         },
         {
           "say": "Then I've taken up your morning for nothing.",
+          "i_say": "Then I've wasted your morning.",
           "then": "lord_no"
         }
       ],

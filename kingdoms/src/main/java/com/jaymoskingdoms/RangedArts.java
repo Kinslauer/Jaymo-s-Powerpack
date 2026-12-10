@@ -660,7 +660,7 @@ public final class RangedArts {
 
 	// ---- projectile & damage hooks ------------------------------------------------------------------------------------------
 
-	private static boolean isRangedShot(Projectile shot, ServerPlayer shooter) {
+	static boolean isRangedShot(Projectile shot, ServerPlayer shooter) {
 		if (shot instanceof GunBall) {
 			return true;
 		}
@@ -717,6 +717,10 @@ public final class RangedArts {
 		// E4: Breach Roll 8 s armour pierce
 		if (piercing(shooter, now) && isRangedShot(shot, shooter)) {
 			amount *= 1.0F + Math.min(PIERCE_BONUS_CAP, target.getArmorValue() * PIERCE_BONUS_PER_ARMOUR);
+		}
+		// a Marksman in the officer's armour shoots harder for each piece
+		if (isRangedShot(shot, shooter)) {
+			amount *= OfficerArmour.rangedBonus(shooter);
 		}
 		return amount;
 	}

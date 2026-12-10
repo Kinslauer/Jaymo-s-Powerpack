@@ -1,0 +1,13 @@
+{
+  "gives": {
+    "count": 1,
+    "id": "jaymoskingdoms:remote_detonator"
+  },
+  "max_uses": 3,
+  "reputation_discount": 0.05,
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 6
+  },
+  "xp": 5
+}

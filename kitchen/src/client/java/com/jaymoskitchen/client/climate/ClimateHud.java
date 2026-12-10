@@ -32,14 +32,13 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.HitResult;
 
 /**
  * (0.5.25) Thirst and body heat on the screen. The thirst row sits in vanilla's place for such things, above the hunger
  * bar (above the air bubbles when they show and a mount's hearts), ten
- * drops draining as hunger does, murky while dirty water sits badly (hunger effect). Body heat is a little thermometer
+ * drops draining as hunger does, murky while bad water has you thirsty (ThirstEffect). Body heat is a little thermometer
  * between the hearts and the hunger bar, with an arrow while it's moving; the frost on the screen is the game's own
  * freezing, and overheating reddens the edges. Sneaking with an empty hand at water out of a block's reach (deep
  * water) or up at the rain asks the server for a sip. Art: {@code tools/gen_climate.py}.
@@ -88,7 +87,7 @@ public final class ClimateHud {
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.registerGlobalReceiver(com.jaymoskitchen.net.Payloads.OpenHearth.TYPE,
 			(payload, ctx) -> ctx.client().gui.setScreen(new HearthScreen(payload)));
 		ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
-			if (stack.is(Climate.WATERSKIN_LEATHER) || stack.is(Climate.WATERSKIN_IRON) || stack.is(Climate.WATERSKIN_DRAGON)) {
+			if (stack.getItem() instanceof WaterskinItem) {
 				WaterskinItem.Water water = WaterskinItem.water(stack);
 				lines.add(water.sips() <= 0 ? Component.translatable("tooltip.jaymoskitchen.waterskin.empty").withStyle(ChatFormatting.GRAY)
 					: Component.translatable(water.clean() ? "tooltip.jaymoskitchen.waterskin.clean" : "tooltip.jaymoskitchen.waterskin.dirty",
@@ -184,7 +183,7 @@ public final class ClimateHud {
 			y -= 10;
 		}
 		int water = Thirst.water(player);
-		boolean murky = player.hasEffect(MobEffects.HUNGER);
+		boolean murky = player.hasEffect(com.jaymoskitchen.climate.ThirstEffect.THIRST);
 		for (int i = 0; i < Thirst.MAX / 2; i++) {
 			int x = right - i * 8 - 9;
 			int at = y;

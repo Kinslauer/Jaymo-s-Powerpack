@@ -145,6 +145,20 @@ public final class RunningHot {
 		live.lastFight = player.level().getGameTime();
 	}
 
+	/** Whether {@code player}'s gauge is full (at the top, before it bursts). */
+	public static boolean full(Player player) {
+		return heat(player) >= MAX;
+	}
+
+	/** Empties {@code player}'s gauge at once (a move that spends all the heat, as Cinderfall does): no burst, no weakness. */
+	static void spend(ServerPlayer player) {
+		Live live = LIVE.get(player.getUUID());
+		if (live != null) {
+			live.heat = 0.0F;
+			live.top = 0;
+		}
+	}
+
 	/** A melee blow from white-hot hands: the armour wears faster, and at the top the target is set alight. */
 	private static void hands(ServerPlayer attacker, LivingEntity target) {
 		float heat = heat(attacker);

@@ -68,8 +68,14 @@ import org.jspecify.annotations.Nullable;
 public final class TownFitting {
 	/** How often (ticks) players' towns are looked for; how long (ticks) a town's land may take to load before it is fitted as it stands. */
 	static final int EVERY = 40, WAIT_TICKS = 600;
-	/** The most chunks round a town's middle kept loaded while it is fitted. */
-	static final int LOAD_RADIUS_MOST = 12;
+	/** The most ticks a found town's fitting holds off while the server is behind; after that it goes ahead anyway. */
+	static final int HOLD_MOST = 2400;
+	/**
+	 * The most chunks round a town's middle kept loaded while it is fitted. The widest village (its pieces within 80 blocks
+	 * of its middle, its box padded 12 more for the ground worked round it, and 16 beyond that for its halls) reaches 7.
+	 * A narrow town still loads out to its halls' slide along each edge ({@link #HALL_SLIDE} and half a hall either way).
+	 */
+	static final int LOAD_RADIUS_MOST = 7;
 	/** Meat hooks hung by each butcher block, looked for this far round it. */
 	static final int HOOKS = 2, HOOK_REACH = 3;
 	/** How far out from a house's walls its chopping block may go. */
@@ -98,7 +104,7 @@ public final class TownFitting {
 	private static @Nullable Set<Long> fitted;
 	private static @Nullable Pending pending;
 
-	private record Pending(long key, StructureStart start, long since) {
+	private record Pending(long key, StructureStart start, long since, long found) {
 	}
 
 	private TownFitting() {
@@ -134,9 +140,18 @@ public final class TownFitting {
 		if (p == null) {
 			return;
 		}
+		if (TownWakes.behind(server) && level.getGameTime() - p.found() < HOLD_MOST) {
+			// (no land is asked for or fitted while the server is behind, for at most HOLD_MOST ticks; the wait for the land
+			// starts again with at least half of it left, since the land may have unloaded while no ticket held it)
+			pending = new Pending(p.key(), p.start(), Math.max(p.since() + EVERY, level.getGameTime() - WAIT_TICKS / 2), p.found());
+			return;
+		}
 		BoundingBox box = p.start().getBoundingBox();
 		ChunkPos middle = ChunkPos.containing(box.getCenter());
-		int radius = Math.min(LOAD_RADIUS_MOST, (Math.max(box.getXSpan(), box.getZSpan()) / 2 + HALL_GAP + 16) / 16 + 1);
+		// (the chunks out to the farthest of the box and 16 blocks round it, the land the fitting is waited on for)
+		int radius = Math.min(LOAD_RADIUS_MOST, Math.max(HALL_SLIDE + 8 + 15 >> 4, Math.max(
+			Math.max(middle.x() - (box.minX() - 16 >> 4), (box.maxX() + 16 >> 4) - middle.x()),
+			Math.max(middle.z() - (box.minZ() - 16 >> 4), (box.maxZ() + 16 >> 4) - middle.z()))));
 		boolean ready = Loaded.made(level, box.minX() - 16, box.minZ() - 16, box.maxX() + 16, box.maxZ() + 16);
 		if (!ready && level.getGameTime() - p.since() < WAIT_TICKS) {
 			level.getChunkSource().addTicketWithRadius(LOADING, middle, radius);
@@ -179,7 +194,7 @@ public final class TownFitting {
 				StructureStart start = level.getChunk(from.x(), from.z()).getStartForStructure(e.getKey());
 				if (start != null && start.isValid() && EpicTowns.surface(level, start)) {
 					JaymosKingdoms.LOGGER.info("Fitting the trades of the {} at {}", id, start.getBoundingBox().getCenter());
-					return new Pending(ref, start, level.getGameTime());
+					return new Pending(ref, start, level.getGameTime(), level.getGameTime());
 				}
 			}
 		}
@@ -546,8 +561,16 @@ public final class TownFitting {
 		BoundingBox town = start.getBoundingBox();
 		BlockPos middle = town.getCenter();
 		List<BoundingBox> pieces = new ArrayList<>(start.getPieces().stream().map(StructurePiece::getBoundingBox).toList());
+		// (Andy's leather picks) a tannery tries the town's downwind edge first, for the smell
+		List<Direction> edges = new ArrayList<>(Direction.Plane.HORIZONTAL.stream().toList());
+		if (what.equals("tannery")) {
+			net.minecraft.world.phys.Vec3 way = com.jaymoskingdoms.sailing.Winds.way();
+			Direction downwind = Direction.getApproximateNearest(way.x, 0.0, way.z);
+			edges.remove(downwind);
+			edges.add(0, downwind);
+		}
 		for (int slide = 0; slide <= HALL_SLIDE; slide = slide <= 0 ? -slide + HALL_STEP : -slide) {
-			for (Direction out : Direction.Plane.HORIZONTAL) {
+			for (Direction out : edges) {
 				Direction along = out.getClockWise();
 				int edge = switch (out) {
 					case NORTH -> town.minZ();

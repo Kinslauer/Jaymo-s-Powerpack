@@ -149,7 +149,8 @@ public enum Dish {
 	// --- (0.5.28) Farmer's Delight's cabbage, rice and cuts (see delight/Delight) ---
 	COOKED_RICE(Method.SEQUENCE, EnumSet.of(Station.FURNACE, Station.SMOKER), List.of(BOWL, RICE, WATER_BOTTLE, SIMMER), 6, 0.5F, true,
 		List.of(new Buff(MobEffects.REGENERATION, 10 * 20, 0))),
-	FRIED_RICE(Method.SEQUENCE, EnumSet.of(Station.FURNACE, Station.SMOKER), List.of(BOWL, RICE, EGG, STIR, CARROT, STIR, SIMMER), 10, 0.7F, true,
+	// tossed in the wok now (Wok & Bowl)
+	FRIED_RICE(Method.WOK, EnumSet.of(Station.WOK), List.of(BOWL, RICE, EGG, CARROT), 10, 0.7F, true,
 		List.of(new Buff(MobEffects.HASTE, 120 * 20, 0))),
 	CABBAGE_ROLLS(Method.STIR, EnumSet.of(Station.FURNACE, Station.SMOKER), List.of(CABBAGE_LEAF, CABBAGE_LEAF, MINCED_BEEF, RICE), 9, 0.7F,
 		false, List.of(new Buff(MobEffects.RESISTANCE, 90 * 20, 0))),
@@ -384,7 +385,31 @@ public enum Dish {
 	// the climate patch's ice cream: crushed ice (or snow) beaten into sweet milk on a board; eating it cools you for a few
 	// minutes in the heat (climate/Warmth#consumed, the item tag jaymoskitchen:cool_foods)
 	ICE_CREAM(Method.CHOP, EnumSet.of(Station.BOARD), List.of(MILK_BOTTLE, SUGAR, ICE, ICE), 5, 0.5F, false,
-		List.of());
+		List.of()),
+	// --- Wok & Bowl (Mohknee's kitchen, docs/WokBowl-Plan.md): tossed in the wok, steamed in the bamboo steamer ---
+	STIR_FRY(Method.WOK, EnumSet.of(Station.WOK), List.of(BOWL, PORKCHOP, CABBAGE_LEAF, CARROT), 10, 0.8F, true,
+		List.of(new Buff(MobEffects.HASTE, 120 * 20, 0))),
+	STIR_FRIED_NOODLES(Method.WOK, EnumSet.of(Station.WOK), List.of(BOWL, NOODLES, EGG, CABBAGE_LEAF), 10, 0.75F, true,
+		List.of(new Buff(MobEffects.SPEED, 120 * 20, 0))),
+	NOODLE_BOWL(Method.WOK, EnumSet.of(Station.WOK), List.of(BOWL, NOODLES, Step.FISH_BROTH, EGG), 11, 0.8F, true,
+		List.of(new Buff(MobEffects.REGENERATION, 20 * 20, 0), new Buff(MobEffects.RESISTANCE, 60 * 20, 0))),
+	// whatever food lies in the wok and makes no dish (WokRun sets its food from what went in)
+	MIXED_STIR_FRY(Method.WOK, EnumSet.of(Station.WOK), List.of(), 6, 0.6F, false, List.of()),
+	STEAMED_STICKY_RICE(Method.STEAM, EnumSet.of(Station.STEAMER), List.of(BOWL, STICKY_RICE, STICKY_RICE), 7, 0.6F, true,
+		List.of(new Buff(MobEffects.REGENERATION, 10 * 20, 0))),
+	PORK_BUN(Method.STEAM, EnumSet.of(Station.STEAMER), List.of(DOUGH, PORKCHOP), 7, 0.7F, false,
+		List.of(new Buff(MobEffects.STRENGTH, 60 * 20, 0))),
+	SWEET_BEAN_BUN(Method.STEAM, EnumSet.of(Station.STEAMER), List.of(DOUGH, SOYBEANS, SUGAR), 6, 0.6F, false,
+		List.of(new Buff(MobEffects.SPEED, 90 * 20, 0))),
+	// fish bones from the board, simmered
+	FISH_BROTH(Method.STIR, EnumSet.of(Station.FURNACE, Station.SMOKER), List.of(BOWL, FISH_BONES, FISH_BONES, DRIED_KELP), 5, 0.5F, true,
+		List.of(new Buff(MobEffects.WATER_BREATHING, 60 * 20, 0))),
+	// shaped on the board or the sushi mat from steamed sticky rice
+	RICE_BALL(Method.CHOP, EnumSet.of(Station.BOARD), List.of(Step.STEAMED_STICKY_RICE, DRIED_KELP), 5, 0.6F, false,
+		List.of(new Buff(MobEffects.SATURATION, 1, 0))),
+	// pounded by hand on a board (hands/PullRun), never picked from a station's list
+	RICE_CAKE(Method.CHOP, EnumSet.noneOf(Station.class), List.of(Step.STEAMED_STICKY_RICE, SUGAR), 5, 0.5F, false,
+		List.of(new Buff(MobEffects.JUMP_BOOST, 60 * 20, 0)));
 
 	/** Which minigame cooks the dish. */
 	public enum Method {
@@ -403,7 +428,11 @@ public enum Dish {
 		/** Turn the spit over the fire so every side browns evenly (see {@link Minigames}). */
 		ROAST,
 		/** Stir the pot round and round with the mouse, faster when it boils up (see {@link Minigames}). */
-		STIR
+		STIR,
+		/** Tossed in the wok when it calls for it, and served at the right moment (hands/WokRun; the screen plays it as stirring). */
+		WOK,
+		/** Steamed in the bamboo steamer's baskets; lift the lid when it's ready (hands/SteamRun; the screen plays it as stirring). */
+		STEAM
 	}
 
 	/**
@@ -591,7 +620,8 @@ public enum Dish {
 	public int batch() {
 		return switch (this) {
 			case SWEET_BERRY_COOKIE, HONEY_COOKIE, CHOCOLATE_COOKIE -> 6;
-			case DUMPLINGS, SALMON_ROLL, COD_ROLL -> 2;
+			case DUMPLINGS, SALMON_ROLL, COD_ROLL, PORK_BUN, SWEET_BEAN_BUN, RICE_BALL -> 2;
+			case RICE_CAKE -> 3;
 			default -> 1;
 		};
 	}

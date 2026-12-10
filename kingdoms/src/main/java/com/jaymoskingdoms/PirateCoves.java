@@ -460,7 +460,7 @@ final class PirateCoves {
 		Fleet.Look look = new Fleet.Look(Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_FENCE, Blocks.DARK_OAK_LOG, Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.BLACK), Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE));
 		Direction bow = cove.seaward().getClockWise();
 		// (0.7.112) the big ship's Jaki's galleon (was our brigantine); the small one our sloop or Jaki's drakkar
-		Fleet.Rig rig = brig ? Fleet.Rig.GALLEON : random.nextFloat() < DRAKKAR_CHANCE ? Fleet.Rig.DRAKKAR : Fleet.Rig.SLOOP;
+		Fleet.Rig rig = brig ? Fleet.Rig.GALLEON : Galleys.maybe(level, cove.mooring(), random.nextFloat() < DRAKKAR_CHANCE ? Fleet.Rig.DRAKKAR : Fleet.Rig.SLOOP, random);
 		Ship ship = null;
 		for (int tries = 0; tries < 4 && ship == null; tries++) {
 			BlockPos water = tries == 0 ? cove.mooring() : Fleet.openSea(level, cove.mooring(), 24, 4, random);

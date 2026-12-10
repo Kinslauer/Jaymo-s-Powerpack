@@ -514,6 +514,10 @@ public final class Visitors {
 				onCampfireBroken(level, stay.spot, v.getUUID());
 				return;
 			}
+			// (first, water fetched and boiled at the fire: WaterChores)
+			if (WaterChores.traveller(level, v, stay.spot)) {
+				return;
+			}
 			if (!GroundSeats.sitting(v)) {
 				if (GroundSeats.sitDown(v, Vec3.atCenterOf(stay.spot))) {
 					v.setAttached(Firesides.POSE, Firesides.WARM);
@@ -531,7 +535,8 @@ public final class Visitors {
 				level.playSound(null, stay.spot, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 0.7F, 1.0F);
 				CAMP_FIRES.put(stay.spot.immutable(), v.getUUID());
 				stay.settled = true;
-				if (GroundSeats.sitDown(v, Vec3.atCenterOf(stay.spot))) {
+				// (water fetched first, if there's any near: WaterChores; they sit when they're back)
+				if (!WaterChores.traveller(level, v, stay.spot) && GroundSeats.sitDown(v, Vec3.atCenterOf(stay.spot))) {
 					v.setAttached(Firesides.POSE, Firesides.WARM);
 				}
 			} else {

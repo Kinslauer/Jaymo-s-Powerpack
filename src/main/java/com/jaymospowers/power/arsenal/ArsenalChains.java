@@ -74,6 +74,14 @@ public final class ArsenalChains {
 	static final int REEL_BLOW_TICKS = 20;
 	/** Held players are let back to where they were bound when they drift further than this. */
 	static final double PLAYER_SLACK = 0.4;
+	/** Dark road, Rift Maw: how fast the held are dragged toward the rift's edge (blocks per tick), and how far short of the rift they stop. */
+	static final double MAW_DRAG = 0.07;
+	static final double MAW_STOP = 0.7;
+	/** Dark road: the harm the maw does every second, and how far from the held it reaches for bystanders, and how hard it pulls them (blocks per tick). */
+	static final float MAW_DAMAGE = 2.0F;
+	static final int MAW_EVERY = 20;
+	static final double MAW_REACH = 6.0;
+	static final double MAW_PULL = 0.3;
 
 	/**
 	 * A bind: who cast it (entity id, for drawing the yank), when it started, where it holds (x, y, z: the creature's
@@ -138,11 +146,23 @@ public final class ArsenalChains {
 		final ServerLevel level;
 		final Entity target;
 		final long until;
+		/** The road it was cast on: dark, Rift Maw; light, Binding Chains. */
+		final boolean dark;
+		/** Light road: the held was downed in the chains and has been bound. */
+		boolean tied;
 
-		Bind(ServerLevel level, Entity target, long until) {
+		Bind(ServerLevel level, Entity target, long until, boolean dark) {
 			this.level = level;
 			this.target = target;
 			this.until = until;
+			this.dark = dark;
+		}
+
+		/** The same bind, running until {@code until}. */
+		Bind until(long until) {
+			Bind next = new Bind(level, target, until, dark);
+			next.tied = tied;
+			return next;
 		}
 	}
 
@@ -220,7 +240,8 @@ public final class ArsenalChains {
 		// one rift behind the creature (from where you stand), the other two up either side of it
 		float angle = (float) Mth.atan2(-from.z, -from.x);
 		target.setAttached(CHAINED, new Chained(player.getId(), now, target.getX(), target.getY(), target.getZ(), angle, 0L));
-		BINDS.put(player.getUUID(), new Bind(level, target, now + (target instanceof ServerPlayer ? HOLD_PLAYER : HOLD)));
+		BINDS.put(player.getUUID(), new Bind(level, target, now + (target instanceof ServerPlayer ? HOLD_PLAYER : HOLD),
+			com.jaymospowers.core.Roads.dark(player, ArsenalPower.INSTANCE)));
 		com.jaymospowers.core.trials.PowerTrials.count(player, "arsenal.chains", 1);
 		if (target instanceof LivingEntity living) {
 			slow(living, true);
@@ -296,7 +317,7 @@ public final class ArsenalChains {
 		if (bind.target instanceof LivingEntity living) {
 			slow(living, false);
 		}
-		BINDS.put(player.getUUID(), new Bind(bind.level, bind.target, now + YANK_MAX));
+		BINDS.put(player.getUUID(), bind.until(now + YANK_MAX));
 		com.jaymospowers.core.trials.PowerTrials.count(player, "arsenal.chain_yank", 1);
 		bind.level.playSound(null, bind.target.getX(), bind.target.getY(), bind.target.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.2F, 0.6F);
 		bind.level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.5F, 0.6F);
@@ -311,7 +332,7 @@ public final class ArsenalChains {
 		long now = bind.level.getGameTime();
 		REELS.put(player.getUUID(), now + REEL_MAX);
 		// the bind lasts as long as the reel needs
-		BINDS.put(player.getUUID(), new Bind(bind.level, bind.target, Math.max(bind.until, now + REEL_MAX)));
+		BINDS.put(player.getUUID(), bind.until(Math.max(bind.until, now + REEL_MAX)));
 		bind.level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.2F, 0.8F);
 		bind.level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.5F, 0.8F);
 	}
@@ -416,8 +437,56 @@ public final class ArsenalChains {
 				continue;
 			}
 			if (chained.yank() == 0L) {
-				hold(target, chained.anchor());
+				if (bind.dark) {
+					maw(owner, bind, chained, now);
+				} else {
+					hold(target, chained.anchor());
+					if (!bind.tied && target instanceof LivingEntity living && com.jaymospowers.core.wounds.Downed.isDowned(living)) {
+						// light road, Binding Chains: a foe downed in the chains is bound, taken alive
+						bind.tied = com.jaymospowers.core.Roads.bindAlive(bind.level, living);
+					}
+				}
 			}
+		}
+	}
+
+	/**
+	 * Dark road, Rift Maw: the chains drag the held from where they caught it toward the edge of the rift behind it,
+	 * hurting it every second, and pull nearby bystanders along the same way.
+	 */
+	private static void maw(ServerPlayer owner, Bind bind, Chained chained, long now) {
+		long age = now - chained.start();
+		double along = Math.min(RIFT_DISTANCE - MAW_STOP, age * MAW_DRAG);
+		Vec3 edge = chained.anchor().add(Math.cos(chained.angle()) * along, 0.0, Math.sin(chained.angle()) * along);
+		ServerLevel level = bind.level;
+		// never dragged into a wall: where the way is blocked they're held where they are
+		if (!level.noCollision(bind.target, bind.target.getBoundingBox().move(edge.subtract(bind.target.position())))) {
+			edge = bind.target.position();
+		}
+		hold(bind.target, edge);
+		if (age > 0L && age % MAW_EVERY == 0L && bind.target instanceof LivingEntity living) {
+			living.hurtServer(level, owner.damageSources().playerAttack(owner), MAW_DAMAGE);
+			level.sendParticles(MagicFx.VOID, living.getX(), living.getY() + living.getBbHeight() * 0.5, living.getZ(), 8, 0.3, 0.4, 0.3, 0.05);
+		}
+		Vec3 maw = chained.rift(0, bind.target.getBbHeight());
+		for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, bind.target.getBoundingBox().inflate(MAW_REACH),
+			e -> e != bind.target && !e.hasAttached(CHAINED) && !(e instanceof EnderDragon) && com.jaymospowers.core.Roads.bystander(owner, e))) {
+			Vec3 to = edge.subtract(other.position());
+			double d = to.length();
+			if (d < 1.0) {
+				continue;
+			}
+			other.setDeltaMovement(to.scale(Math.min(MAW_PULL, d) / d));
+			other.needsSync = true;
+			if (other instanceof ServerPlayer pulled) {
+				pulled.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(pulled));
+			}
+			if (other.tickCount % 4 == 0) {
+				level.sendParticles(MagicFx.VOID, other.getX(), other.getY() + 1.0, other.getZ(), 2, 0.2, 0.3, 0.2, 0.0);
+			}
+		}
+		if (now % 4 == 0) {
+			level.sendParticles(MagicFx.VOID, maw.x, maw.y, maw.z, 4, 0.2, 0.2, 0.2, 0.04);
 		}
 	}
 

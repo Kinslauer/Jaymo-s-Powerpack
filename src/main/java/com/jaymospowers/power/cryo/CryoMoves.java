@@ -22,6 +22,8 @@ public final class CryoMoves {
 	public static final int BREATH = 1;
 	/** One-shots: Ice Shards (V), Flash Freeze (B), Ice Wall (X). */
 	public static final int SHARDS = 10, FREEZE = 11, WALL = 12;
+	/** One-shot: the slide kick (V while locked on, {@link CryoSlideKick}): low, feet first. */
+	public static final int KICK = 13;
 
 	public record Move(int kind, long start) {
 		public static final StreamCodec<ByteBuf, Move> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Move::kind, ByteBufCodecs.VAR_LONG,
@@ -41,6 +43,7 @@ public final class CryoMoves {
 			case SHARDS -> 14;
 			case FREEZE -> 14;
 			case WALL -> 16;
+			case KICK -> 20;
 			default -> 0;
 		};
 	}

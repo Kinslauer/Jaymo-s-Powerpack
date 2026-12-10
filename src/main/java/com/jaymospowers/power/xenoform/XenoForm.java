@@ -245,12 +245,19 @@ public abstract class XenoForm {
 			// (0.18.93) the fallback Ultimate's stronger kit: every move comes back sooner (an evolved Ultimate sets its own)
 			ticks = Math.max(1, Math.round(ticks * XenoformPower.ULT_COOLDOWN));
 		}
+		// (power parity 9) the first move after a meter swap: half the cooldown, and no charge
+		boolean first = XenoformPower.swapFirst(player, live);
+		if (first) {
+			ticks = Math.max(1, ticks / 2);
+		}
 		live.cooldownUntil[slot] = player.level().getGameTime() + ticks;
 		live.cooldownLength[slot] = ticks;
 		live.hudDirty = true;
 		Mastery.used(player);
 		// (0.18.92) a move spends the band's charge; on the wild dial it counts double toward mastery
-		XenoformPower.drain(player, live, XenoformPower.MOVE_DRAIN);
+		if (!first) {
+			XenoformPower.drain(player, live, XenoformPower.MOVE_DRAIN);
+		}
 		if (XenoformPower.wild(player)) {
 			Mastery.practice(player, 1);
 		}

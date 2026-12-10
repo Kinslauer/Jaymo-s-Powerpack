@@ -14,7 +14,9 @@ Fails (exit 1) when:
      was the forward model);
   4. a changed item definition (items/*.json) uses exactly the same models as another item (PR #1096 pointed the
      gold, diamond and tempest daggers all at the base dagger's model).
-  5. an item or block texture the PR adds or changes looks script-made: per-pixel noise, soft gradients, far more
+  5. a loot condition is written as a bare name that names no predicate file (the server won't start:
+     tools/predicate_check.py);
+  6. an item or block texture the PR adds or changes looks script-made: per-pixel noise, soft gradients, far more
      colours than vanilla uses, half-transparent pixels (tools/art_audit.py, the Reason look's art check).
 
 A deliberate exception for 3, 4 or 5: add the file's repo path to tools/pr_checks_allow.txt with a short reason.
@@ -114,6 +116,11 @@ def main():
     tales = subprocess.run([sys.executable, str(ROOT / "tools" / "tale_check.py")], capture_output=True, text=True)
     if tales.returncode:
         errors.append(tales.stdout.strip().replace("\n", " | "))
+
+    # 1c2. loot conditions written as a bare name stop the server starting (tools/predicate_check.py)
+    preds = subprocess.run([sys.executable, str(ROOT / "tools" / "predicate_check.py")], capture_output=True, text=True)
+    if preds.returncode:
+        errors.append(preds.stdout.strip().replace("\n", " | "))
 
     # 1d. the Reason look: textures a PR adds or changes must not look script-made (tools/art_audit.py)
     pngs = sorted(p for p in changed if p.endswith(".png") and (ROOT / p).exists())

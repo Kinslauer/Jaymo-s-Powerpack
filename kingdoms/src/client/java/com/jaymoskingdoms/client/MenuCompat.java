@@ -192,17 +192,11 @@ public final class MenuCompat {
 			// (mana, among the vitals; an older Powers without bars just leaves it out)
 			reflect(menu, "bars", new Class<?>[] {Supplier.class}, (Supplier<List<Object[]>>)MenuCompat::manaBar);
 			// (Andy, 2026-12-07: "you also need a way to deactivate the nightvision filter ... a button next to knocout in the
-			// character menu ... The class ability J should also be there")
+			// character menu"; then "remove the class ability button and put it on the wheel. same with the vision. but it can
+			// stay next to knockout": the class ability is only on Powers' ] wheel now, Darkvision is on both)
 			Class<?>[] button = {Supplier.class, Runnable.class, java.util.function.BooleanSupplier.class};
 			reflect(menu, "characterButton", button, (Supplier<Component>)DarkvisionSetting::label, (Runnable)DarkvisionSetting::flip,
 				(java.util.function.BooleanSupplier)() -> com.jaymoskingdoms.Darkvision.has(Minecraft.getInstance().player));
-			reflect(menu, "characterButton", button, (Supplier<Component>)() -> Component.translatable("gui.jaymoskingdoms.class_ability"),
-				(Runnable)() -> {
-					Minecraft.getInstance().gui.setScreen(null);
-					ClassKeys.pressAbility();
-				},
-				(java.util.function.BooleanSupplier)() -> Minecraft.getInstance().player != null
-					&& com.jaymoskingdoms.Classes.classOf(Minecraft.getInstance().player) != null);
 		} catch (NoSuchMethodException e) {
 			Supplier<List<Component[]>> rows = MenuCompat::characterRows;
 			menu.getMethod("characterRows", Supplier.class).invoke(null, rows);

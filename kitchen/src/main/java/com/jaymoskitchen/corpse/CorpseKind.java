@@ -14,7 +14,7 @@ public enum CorpseKind {
 	SKELETON,
 	/** Search it, then burn it or leave it to rot. */
 	OTHER,
-	/** A dead player: right-click for their hotbar back; burn it, or it gets up as a zombie wearing their face. */
+	/** A dead player: right-click for their hotbar back; left, it rots slowly (one that died infected gets up as a zombie wearing their face). */
 	PLAYER,
 	/**
 	 * (0.4.29) A fish: one click and its loot spills out and the body's gone, nothing to carry or butcher. (0.5.66) Small

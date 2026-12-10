@@ -1,0 +1,16 @@
+{
+	"story.jaymoskingdoms.dark_altar.speaker": "The Ash Whisperer",
+	"story.jaymoskingdoms.dark_altar.open": "The candles gutter. Something in the dark leans close, and the air tastes of ash.",
+	"story.jaymoskingdoms.dark_altar.lean": "You brought me one who still breathes. They are mine, if you give them.",
+	"story.jaymoskingdoms.dark_altar.question": "Give them to the dark?",
+	"story.jaymoskingdoms.dark_altar.yes": "A shadow folds over them. When it lifts, there is no one on the stone.",
+	"story.jaymoskingdoms.dark_altar.no": "The dark draws back, unfed. It will remember that you came.",
+	"message.jaymoskingdoms.dark_altar.empty": "The altar waits for someone living",
+	"message.jaymoskingdoms.dark_altar.forsaken": "%s turns from what you did",
+	"message.jaymoskingdoms.dark_altar.gift.0": "The dark lends you its eyes",
+	"message.jaymoskingdoms.dark_altar.gift.1": "Ash settles in your skin; fire forgets you",
+	"message.jaymoskingdoms.dark_altar.gift.2": "Your hands feel quick and lucky",
+	"message.jaymoskingdoms.alms.small": "A few coins in %s's box",
+	"message.jaymoskingdoms.alms.generous": "A generous gift in %s's box",
+	"message.jaymoskingdoms.alms.great": "A great gift in %s's box"
+}

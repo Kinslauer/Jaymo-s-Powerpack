@@ -126,6 +126,10 @@ final class ThessalyHands {
 				if (state != null && state.kind() == Spirits.THESSALY && level.getBlockEntity(hit.getBlockPos()) instanceof Container) {
 					markSeen(server, keeper.getUUID(), hit.getBlockPos());
 				}
+				// (spirit-stands t7) and a switch used is one her hand can find again round corners
+				if (state != null && state.kind() == Spirits.THESSALY && state.out()) {
+					ThessalyStand.saw(keeper, hit.getBlockPos());
+				}
 			}
 			return InteractionResult.PASS;
 		});
@@ -315,6 +319,8 @@ final class ThessalyHands {
 		float damage = TRAP_DAMAGE * (state == null ? 1.0F : Spirits.damageScale(state));
 		foe.setInvulnerableTime(0);
 		SpiritFoes.strike(level, owner, foe, damage);
+		// (spirit-stands g3) Thessaly grows by traps sprung
+		SpiritGrowth.nature(owner, Spirits.THESSALY, SpiritGrowth.ARTS, 3);
 		if (foe instanceof Mob mob && mob.isAlive()) {
 			HandGrip.pin(owner, mob);
 		} else if (foe.isAlive()) {
@@ -457,23 +463,26 @@ final class ThessalyHands {
 				it.remove();
 				continue;
 			}
-			if (now - t.since < THROWN_MIN || !(thing.onGround() || thing.horizontalCollision || thing.isInWater())) {
+			// (spirit-stands t4) off the first wall it bounces
+			if (now - t.since < THROWN_MIN || ThessalyStand.bounce(thing) || !(thing.onGround() || thing.horizontalCollision || thing.isInWater())) {
 				continue;
 			}
 			it.remove();
 			ServerPlayer owner = server.getPlayerList().getPlayer(t.owner);
+			float share = ThessalyStand.share(thing);
 			if (owner == null) {
 				continue;
 			}
 			SpiritState state = Spirits.state(owner);
-			float damage = HandGrip.THROW_DAMAGE * (state == null ? 1.0F : Spirits.damageScale(state));
+			float damage = HandGrip.THROW_DAMAGE * (state == null ? 1.0F : Spirits.damageScale(state)) * share;
 			DamageSource source = level.damageSources().indirectMagic(owner, owner);
+			// (spirit-stands p7) her throws: the opportunist and the long shot
 			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, thing.getBoundingBox().inflate(HandGrip.LAND_RANGE),
 				e -> e != thing && HandMoves.foe(owner, e))) {
-				e.hurtServer(level, source, damage);
+				e.hurtServer(level, source, SpiritInstincts.far(owner, e, damage));
 			}
 			if (thing instanceof LivingEntity living && !(living instanceof Player)) {
-				living.hurtServer(level, source, damage);
+				living.hurtServer(level, source, SpiritInstincts.far(owner, living, damage));
 			}
 			level.sendParticles(ParticleTypes.POOF, thing.getX(), thing.getY() + 0.2, thing.getZ(), 6, 0.3, 0.1, 0.3, 0.02);
 		}

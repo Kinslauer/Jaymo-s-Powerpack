@@ -304,6 +304,11 @@ public final class WindKick {
 				e -> e.isAlive() && !e.isSpectator() && e != owner && !c.hit.contains(e.getId()))) {
 				c.hit.add(target.getId());
 				target.hurtServer(level, owner != null ? level.damageSources().playerAttack(owner) : level.damageSources().magic(), c.damage);
+				if (owner != null && target.isAlive() && com.jaymospowers.mortal.AirCombo.spike(owner, target)) {
+					// (power parity 6) a foe in the air is spiked down, landing as an air slam
+					level.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+					continue;
+				}
 				target.setDeltaMovement(target.getDeltaMovement().add(c.dir.scale(PUSH)).add(0.0, LIFT, 0.0));
 				target.syncVelocity = true;
 				level.sendParticles(ParticleTypes.SWEEP_ATTACK, target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(), 1, 0.0, 0.0, 0.0, 0.0);

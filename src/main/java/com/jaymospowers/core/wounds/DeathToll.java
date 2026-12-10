@@ -67,8 +67,10 @@ public final class DeathToll {
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(DeathToll::tick);
 		EntitySleepEvents.STOP_SLEEPING.register((entity, pos) -> {
-			if (entity instanceof ServerPlayer player && player.level().isBrightOutside() && toll(player) > 0) {
-				mend(player, NIGHT_MENDS);
+			// (on Kingdoms' floor: half by a fire, none away from one)
+			int mends = entity instanceof ServerPlayer p ? Math.round(NIGHT_MENDS * com.jaymospowers.core.NightRest.strength(p)) : 0;
+			if (entity instanceof ServerPlayer player && player.level().isBrightOutside() && toll(player) > 0 && mends > 0) {
+				mend(player, mends);
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> UNTOLD.clear());

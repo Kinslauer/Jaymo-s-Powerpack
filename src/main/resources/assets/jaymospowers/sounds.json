@@ -4685,6 +4685,17 @@
 			{"name": "jaymospowers:impact/crisp_4", "preload": true}
 		]
 	},
+	"grapple.grunt": {
+		"subtitle": "subtitles.jaymospowers.grapple.grunt",
+		"sounds": [
+			{
+				"name": "minecraft:entity.pillager.ambient",
+				"type": "event",
+				"volume": 0.6,
+				"pitch": 1.1
+			}
+		]
+	},
 	"emote.clap": {
 		"subtitle": "subtitles.jaymospowers.emote.clap",
 		"sounds": [

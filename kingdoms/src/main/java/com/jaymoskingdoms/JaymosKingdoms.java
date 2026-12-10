@@ -175,6 +175,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		PlanSites.register();
 		Armory.register();
 		FrontierArmour.register();
+		OfficerArmour.register();
 		FrontierWear.register();
 		FrontierPerks.register();
 		// the late-medieval harness: its pieces, the slots they go in, visors, and who wears and sells it
@@ -225,6 +226,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// 0.7.132: townsfolk bury their dead in a graveyard (burn the enemy's), and mourn; looters and the poor rob the dead
 		LOGGER.debug("grave attachment: {}", Bearers.GRAVES);
 		Bearers.register();
+		// (Z Fighter beat sheet Y6) one back from the afterlife was mourned: their grave, and the one who kept it
+		Mourners.register();
 		// Hunter's Road 3: the word passed when a body is found, and the hurry to bury the dead before dark
 		DeadWord.register();
 		// the dead's gear goes into the stores, and guards brag about the spoils they wear
@@ -251,6 +254,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		CharredLog.register();
 		// what a tree cut through leaves: a carved stump to sit on, dig out or leave to rot
 		TreeStump.register();
+		TreeDeeds.register();
+		TrunkRot.register();
+		LogHook.register();
 		Trees.register();
 		// felling: cut through the trunk, cracks and creaks, the ground's thump, half-cut trees that give way
 		Felling.register();
@@ -302,6 +308,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		ShipTalk.register();
 		Helmsmen.register();
 		BlossomTraders.register();
+		Ferries.register();
 		BlossomSteel.register();
 		ZFighterFolk.register();
 		// 0.7.130: the purist ruler's townsfolk mind a stranger's blood
@@ -334,6 +341,11 @@ public final class JaymosKingdoms implements ModInitializer {
 		// 0.7.483: every settlement keeps a butcher and a healer
 		TownTrades.register();
 		TownNeeds.register();
+		Mills.register();
+		Millers.register();
+		MillHorses.register();
+		MillHands.register();
+		Bakers.register();
 		StormCellars.register();
 		TornadoMissing.register();
 		StormChasers.register();
@@ -409,6 +421,11 @@ public final class JaymosKingdoms implements ModInitializer {
 		NpcPace.register();
 		// (Andy, 2026-12-04) ...and sprint when it counts, on stamina they have to manage
 		NpcStamina.register();
+		StrongBodies.register();
+		FightStances.register();
+		Pondering.register();
+		DayPlans.register();
+		Outings.register();
 		VillagerHunters.register();
 		// (ahead of Theft: a refused chest or fire never reaches its record of what was opened)
 		Vows.register();
@@ -423,6 +440,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy, 2026-12-07) a remark made to you unasked waits for your answer before anyone moves on to something else
 		Mentions.register();
 		LastWords.register();
+		// (Andy 2026-12-09) an NPC's open topic with you: the talk follows it
+		OpenTopics.register();
 		IntroTones.register();
 		// (Andy, 2026-12-07) asking where to sleep, and a host's leave to sleep under their roof
 		Lodging.register();
@@ -456,6 +475,24 @@ public final class JaymosKingdoms implements ModInitializer {
 		PairedWork.register();
 		Boasts.register();
 		Confessions.register();
+		WeaponDeeds.register();
+		Hounds.register();
+		DogTricks.register();
+		Hostages.register();
+		PowerTouch.register();
+		Moments.register();
+		TwoStrangers.register();
+		// (spirit-stands f6) keepers met on the road
+		RoadKeepers.register();
+		CrowdSides.register();
+		DarkAltars.register();
+		Alms.register();
+		Landlord.register();
+		ChildTempers.register();
+		Household.register();
+		LOGGER.debug("two strangers attachment: {}", TwoStrangers.PACT);
+		LOGGER.debug("moments seen attachment: {}", Moments.SEEN);
+		LOGGER.debug("moves watched attachment: {}", Watching.SEEN);
 		LOGGER.debug("named gear attachment: {}", NamedGear.KNOWN);
 		HeartPops.register();
 		Customs.register();
@@ -500,6 +537,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Holsters.register();
 		// NPCs' pockets: a search screen on the downed, dropped when they die
 		NpcPockets.register();
+		PocketSearchMenu.register();
+		BodySearch.register();
 		// 0.5.50: pickpocketing (before Quests, whose sneak-use on a villager it takes from behind)
 		Pickpocket.register();
 		Casting.register();
@@ -546,15 +585,23 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("underworld attachments: {} {} {} {} {}", Underworld.DENS, Underworld.FOUND, Busts.OFFENCES, Busts.CHARGES, Busts.JAILED);
 		Underworld.register();
 		// 0.7.224: the den's bookie (wars and pit fights) and its fight pit (and its attachment)
-		LOGGER.debug("fight pit attachments: {} {} {}", FightPit.PITS, FightPit.RECORD, FightPit.HELD);
+		LOGGER.debug("fight pit attachments: {} {} {} {} {}", FightPit.PITS, FightPit.RECORD, FightPit.HELD, FightPit.BOXER, FightPit.LAST_BOUT);
 		Bookies.register();
 		FightPit.register();
 		// 0.5.52: the skill tree (Survival, Stealth, Strength), alignment and renown, and their attachments
 		Skills.register();
 		// (0.7.353) Might and Packhorse ease hauling bodies in Kitchen
 		KitchenCompat.registerBrawn();
+		KitchenCompat.registerButcherLiking();
 		// Kitchen's water quality: fouler with the world tier, townsfolk warn you off foul water, Rangers read it
 		FoulWater.register();
+		// (Andy's water picks: clean wells and fouling them, springs; water spared, sold and given; water in the townsfolk's days)
+		Wells.register();
+		WaterAsks.register();
+		WaterChores.register();
+		// (Andy's leather picks: tanners and hide trade, a tanner's round)
+		LeatherTrade.register();
+		TannerWork.register();
 		// (0.7.381) Weapon Forms: forms learned by practice, the forms loadout (once the Five-Art Belt), the Battle Stance (and its attachment)
 		com.jaymoskingdoms.forms.Forms.register();
 		LOGGER.debug("forms attachment: {}", com.jaymoskingdoms.forms.Forms.BOOK);
@@ -576,6 +623,12 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("class attachments: {} {} {} {}", Classes.CLASS, Classes.WRIT_BOUGHT, ClassesSeen.SEEN, ClassesSeen.TOLD);
 		// 0.7.57: heritage (Origins remade: picked between MCA's destiny and the class) and its attachment
 		Heritage.register();
+		StoneSense.register();
+		// (Mythos c2) the Thief's Smoke Screen, the Tinkerer's Siege Mark, the fire Sorcerer's volley and flame shot
+		ScreenGlow.register();
+		SmokeScreen.register();
+		SiegeMark.register();
+		FireVolleys.register();
 		// 0.7.82: world tiers (after Apotheosis's): each player's chosen difficulty, foes near them take it (its attachments)
 		LOGGER.debug("world tier attachments: {} {} {} {} {}", WorldTiers.TIER, WorldTiers.PROGRESS, WorldTiers.CHANGED, WorldTiers.MOB_TIER,
 			WorldTiers.FLOOR);
@@ -595,6 +648,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Tribes.register();
 		Pedlars.register();
 		Bestiary.register();
+		// Field Guide (in Powers' pack): our chapters, and the guide tied to Rangers, Druids and everyone
+		com.jaymoskingdoms.fieldguide.FieldGuide.init();
 		AlchemistJournal.register();
 		// (0.7.490) Hordes, Orc war journals: the journals orcs and goblins leave, the data books, the Lore Codex that keeps them
 		WarJournal.register();
@@ -658,6 +713,7 @@ public final class JaymosKingdoms implements ModInitializer {
 			RubberStomach.STOMACH, RubberStomach.MASS, RubberStomach.INSIDE, RubberStomach.HOLDING, RubberStomach.SAFE, RubberNewborns.BOUND_FOR, RubberNewborns.ESCORT);
 		HeritageHold.register();
 		DivineBorn.register();
+		Swarms.register();
 		BioBuilt.register();
 		RubberFolk.register();
 		RubberStomach.register();
@@ -701,6 +757,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		CaptiveHands.register();
 		// (Andy, 2026-12-06) a captive keeping their place is brought food and water by their captors
 		CaptiveRations.register();
+		CaptiveCare.register();
 		// (Andy, 2026-11-08) tombs and other #jaymoskingdoms:no_build_dungeons structures: no digging or building inside
 		NoBuildDungeons.register();
 		// the Stormborn Tomb (MIT port): a barrow over a tomb, laid out by its own structure type
@@ -797,6 +854,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		FieldCrows.register();
 		com.jaymoskingdoms.harvest.WickedHarvest.register();
 		CryptMaze.register();
+		Catacombs.register();
 		// and the druids' cave gardens, tended while their druid lives
 		CaveGardens.register();
 		EpicTowns.register();
@@ -818,6 +876,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (0.7.5) the night as a timelapse, and resting in bed awake (our own take on Sleeping Overhaul 2)
 		Timelapse.register();
 		BedRest.register();
+		SharedBeds.register();
+		FloorSleep.register();
 		// (0.7.462) more healing: the infirmary cot, the shrine, and a healer's full treatment (and the shrine's attachment)
 		Healing.register();
 		Roost.register();
@@ -896,6 +956,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		SiegeStone.register();
 		// the field mortar a gun-keeping realm's war party brings beside its gun, and a player's own
 		FieldMortar.register();
+		com.jaymoskingdoms.powder.Explosives.register();
 		// the Flame Avatars' Tinkerers' gun (nether/AvatarClasses)
 		FireCannon.register();
 		// (0.7.107) the pirate bombardiers' dynamite (the thrown stick and the item)
@@ -936,6 +997,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.equestrian.Equestrian.register();
 		com.jaymoskingdoms.equestrian.MythicMounts.register();
 		com.jaymoskingdoms.equestrian.WonderHorses.register();
+		com.jaymoskingdoms.equestrian.Pegasi.register();
 		// 0.5.46: Jaymo's Equestrian, stage 2 (bond and tack: trust, disciplines, tricks, needs, tack) and its attachments
 		com.jaymoskingdoms.equestrian.Bonding.register();
 		// 0.7.305: Jaymo's Equestrian, stage 3 (the herd: mares and stallions, orders, defending, the roster; riding extras; breed gifts)
@@ -963,6 +1025,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy 2026-12-03) folk out of their land's climate remark and are remarked on
 		OutOfPlace.register();
 		Fallen.register();
+		// (Z Fighter beat sheet V1) a demon village's people and those who left it: ashen
+		DemonFolk.register();
 		NpcKits.register();
 		// (0.7.509) every villager and townsperson holds a faith (patron gods, patch 11a)
 		LOGGER.debug("faith attachment: {}", Faiths.FAITH);
@@ -1110,6 +1174,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		Recollections.register();
 		ForgottenLives.register();
 		SharedHistory.register();
+		Offers.register();
+		BubbleTalk.register();
+		CutTalks.register();
 		// 0.7.523: hidden trust, respect and warmth; talks that matter; promises villagers hold you to
 		LOGGER.debug("promise attachment: {}", Promises.PROMISES);
 		Bearings.register();
@@ -1181,6 +1248,13 @@ public final class JaymosKingdoms implements ModInitializer {
 		Tag.register();
 		Families.register();
 		Routines.register();
+		Courses.register();
+		ErrandWork.register();
+		HomeErrands.register();
+		Chimneys.register();
+		KitchenHands.register();
+		SitDownTalks.register();
+		Overhearing.register();
 		// villagers' hunger, thirst and boredom, which pick what they do next
 		Needs.register();
 		// what villagers see round them that they could do something with, scored by their nature and needs (and its dev view)
@@ -1203,6 +1277,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Trespass.register();
 		// 0.7.46: after Village Life: festival days, village cats and dogs, couriers, hunger and weariness (their attachments)
 		LOGGER.debug("village life attachments: {} {}", Festivals.CALLED, Pets.VILLAGE_PET);
+		Feasts.register();
 		Festivals.register();
 		Pets.register();
 		// the hunter's pack and bow (their attachments)
@@ -1240,6 +1315,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Hermits.register();
 		// 0.7.384: star charts for sale, and lights in the sky in the Tidings
 		StarFolk.register();
+		// (Solar day 8) the almanac's tides and the Tideborn elders' tide tables
+		TideTables.register();
 		// 0.7.547: some villagers know of the heavens overhead, and some try to get there
 		Heavens.register();
 		SkyFolk.register();
@@ -1292,6 +1369,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		HordeDays.register();
 		HordeLure.register();
 		ZombieHordes.register();
+		// mobs with no way to their target build, dig or smash one (hostile humanoids build)
+		FindAWay.register();
 		Omens.register();
 		// 0.6.12: natural disasters, stage 1: storm fronts, tornadoes, the storm bell, weathervane and barometer
 		com.jaymoskingdoms.disasters.Disasters.register();
@@ -1468,6 +1547,13 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("wayfarer attachments: {} {} {} {} {} {}", Landmarks.MARKS, Wayfarers.STAYS, Wayfarers.NEXT, WayfarerDays.DOING, WayfarerHelp.PINS, WayfarerHelp.NAMED);
 		Landmarks.register();
 		Wayfarers.register();
+		WayfarerFeasts.register();
+		Breeds.register();
+		WayfarerBreeds.register();
+		WayfarerBonds.register();
+		// (patch 8: the musician, cook, gardener, mender, storyteller and hunter, and their attachments)
+		LOGGER.debug("wayfarer calling attachments: {} {} {}", WayfarerCallings.COOKED, WayfarerCallings.HUNTED, WayfarerCallings.TOLD);
+		RisenSelves.register();
 		MerchantOrders.register();
 		// BWM batch 5: the gloom of the dark (and its attachment)
 		Gloom.register();

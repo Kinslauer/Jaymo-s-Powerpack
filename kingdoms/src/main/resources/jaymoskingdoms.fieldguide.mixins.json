@@ -1,0 +1,8 @@
+{
+	"required": false,
+	"package": "com.jaymoskingdoms.mixin.fieldguide",
+	"plugin": "com.jaymoskingdoms.mixin.fieldguide.FieldGuideMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": ["FieldGuideUnlockMixin", "FieldGuideScanMixin"],
+	"injectors": { "defaultRequire": 0 }
+}

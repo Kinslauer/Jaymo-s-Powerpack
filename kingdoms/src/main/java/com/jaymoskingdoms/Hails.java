@@ -139,7 +139,11 @@ public final class Hails {
 		 * (Andy, 2026-12-04) your own pet: sit or stand, and come ({@link AnimalHails}); and a petting, on a topic of its own so
 		 * it's always a spoke of the wheel's first ring.
 		 */
-		PETTING, PET, SIGNS;
+		PETTING, PET, SIGNS,
+		/** (Andy's pick b2) thanks for a favour, on the wheel's Reply once you're up ({@link BubbleTalk}). */
+		WORDS,
+		/** (Andy's picks b2, f4) what a downed player can say from the ground ({@link BubbleTalk}). */
+		DOWNED;
 
 		public String key() {
 			return this.name().toLowerCase(java.util.Locale.ROOT);
@@ -187,7 +191,38 @@ public final class Hails {
 		 * bubble over them ({@link ThoughtBubbles#current}); and (the same day: "ask if there are any free rooms or if i can
 		 * spend the night") a bed for the night ({@link Lodging}). Last again.
 		 */
-		ASK_DOING(Topic.KNOW), ASK_ROOM(Topic.KNOW);
+		ASK_DOING(Topic.KNOW), ASK_ROOM(Topic.KNOW),
+		/** (Andy's water picks a10 and w8) asking someone to spare some water, and buying a drink at a stall ({@link WaterAsks}). */
+		SPARE_WATER(Topic.KNOW), BUY_WATER(Topic.KNOW),
+		/** (Andy's leather picks b8, b10) hides left with a tanner to tan, and hides bought or sold at a camp or a lodge ({@link LeatherTrade}). */
+		TAN_HIDES(Topic.KNOW), BUY_HIDES(Topic.KNOW), SELL_HIDES(Topic.KNOW),
+		/** (Andy's Traveller NPC picks, patch 4) the Necromancer wayfarer's: bring back the body lying near her (WayfarerNecromancer). Last again. */
+		WAYFARER_RAISE(Topic.CALM),
+		/** (Andy's Traveller NPC picks, patch 6) the Dog Whisperer's and Cat Fanatic's: where a breed lives, and a young one trained (WayfarerBreeds). Last again. */
+		WAYFARER_BREED(Topic.KNOW), WAYFARER_TRAIN(Topic.FRIENDLY),
+		/** (Andy's Traveller NPC picks, patch 7) a wayfarer living with you who's feuding: talk them round (WayfarerBonds). Last again. */
+		WAYFARER_MAKE_UP(Topic.FRIENDLY),
+		/** (Andy's Traveller NPC picks, patch 8) the Mender's gear mended, the Storyteller's tale, the Hunter taking you on a hunt (WayfarerCallings). Last again. */
+		WAYFARER_MEND(Topic.FRIENDLY), WAYFARER_TALE(Topic.KNOW), WAYFARER_HUNT(Topic.FRIENDLY),
+		/** (Andy's pick C4) holding one of their side at blade's point, to the rest: back off, and let me go ({@link Hostages}). Last again. */
+		HOSTAGE_BACK(Topic.MEAN), HOSTAGE_PASS(Topic.MEAN),
+		/** (Andy's pick D6) a choice in the moment: help out, or take your cut ({@link Moments}). Last again. */
+		MOMENT_HELP(Topic.FRIENDLY), MOMENT_TAKE(Topic.MEAN),
+		/** (Andy's pick A13) a town's steward's houses and shops for sale and to rent, and your own properties ({@link Landlord}). Last again. */
+		PROPERTY(Topic.KNOW),
+		/**
+		 * (Andy's kitchen and table-talk picks w2, a4) asking about what you overheard in a quiet talk, and to one who shoved you
+		 * away from theirs: Sorry, or Push back ({@link Overhearing}). Last again.
+		 */
+		ASK_OVERHEARD(Topic.KNOW), SAY_SORRY(Topic.CALM), PUSH_BACK(Topic.MEAN),
+		/** (Andy's Cuddle Together picks) asking your spouse to come to bed with you tonight ({@link SharedBeds#callToBed}). Last again. */
+		COME_TO_BED(Topic.FRIENDLY),
+		/**
+		 * (Andy's picks b2, f4, BubbleTalk) Thank them for a favour, once you're up; and downed: Help me, I can manage, Watch out
+		 * (a foe near), Leave me. Last again.
+		 */
+		THANK_HELP(Topic.WORDS), HELP_ME(Topic.DOWNED), MANAGE(Topic.DOWNED), WATCH_OUT(Topic.DOWNED), LEAVE_ME(Topic.DOWNED);
+		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
 
@@ -195,8 +230,19 @@ public final class Hails {
 			this.topic = topic;
 		}
 
+		/** This act's bit among the first 64 ({@link Offer#acts}); 0 for the 65th act and on, which go by {@link #hiBit}. */
 		public long bit() {
-			return 1L << this.ordinal();
+			return this.ordinal() < Long.SIZE ? 1L << this.ordinal() : 0L;
+		}
+
+		/** The 65th act and on: its bit in the second word ({@link Offer#more}); 0 for the first 64. */
+		public long hiBit() {
+			return this.ordinal() < Long.SIZE ? 0L : 1L << (this.ordinal() - Long.SIZE);
+		}
+
+		/** Whether {@code acts} (the first 64) or {@code more} (the rest) holds this act. */
+		public boolean in(long acts, long more) {
+			return (acts & this.bit()) != 0 || (more & this.hiBit()) != 0;
 		}
 
 		public String key() {
@@ -242,9 +288,9 @@ public final class Hails {
 	/**
 	 * Server to client: what can be said to entity {@code id}, the one the social lock holds ({@code acts}: {@link Act#bit}s),
 	 * and how tense they are with you (0 to {@link #MOST}); {@code id} -1: no one. {@code known}: what you've found out of
-	 * what they like ({@link Likes#packed}), for the wheel's middle.
+	 * what they like ({@link Likes#packed}), for the wheel's middle. {@code more}: the acts past the 64th ({@link Act#hiBit}s).
 	 */
-	public record Offer(int id, int tension, long acts, long known) implements CustomPacketPayload {
+	public record Offer(int id, int tension, long acts, long known, long more) implements CustomPacketPayload {
 		public static final Type<Offer> TYPE = new Type<>(JaymosKingdoms.id("hail_offer"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Offer> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
@@ -252,10 +298,16 @@ public final class Hails {
 				buf.writeVarInt(p.tension);
 				buf.writeVarLong(p.acts);
 				buf.writeVarLong(p.known);
+				buf.writeVarLong(p.more);
 			},
-			buf -> new Offer(buf.readVarInt(), buf.readVarInt(), buf.readVarLong(), buf.readVarLong()));
+			buf -> new Offer(buf.readVarInt(), buf.readVarInt(), buf.readVarLong(), buf.readVarLong(), buf.readVarLong()));
 
-		static final Offer NONE = new Offer(-1, 0, 0, 0L);
+		public static final Offer NONE = new Offer(-1, 0, 0, 0L, 0L);
+
+		/** Whether {@code act} is offered. */
+		public boolean has(Act act) {
+			return act.in(this.acts, this.more);
+		}
 
 		@Override
 		public Type<Offer> type() {
@@ -278,7 +330,7 @@ public final class Hails {
 		long lastActAt;
 		/** The day the acts in {@link #heartActs} ({@link Act#bit}s) were each worth a heart (or cost one). */
 		long heartDay = -1L;
-		long heartActs;
+		long heartActs, heartMore;
 		/** Where they start with this player before a word is said (KarmaMarks#lean: the marks on them, a mask), as of the last look. */
 		float lean;
 	}
@@ -347,8 +399,16 @@ public final class Hails {
 
 	/** {@code who}, held with {@code player}'s social lock, can hear them now: a player or a humanoid, awake and on its feet, near. */
 	static boolean hears(ServerPlayer player, LivingEntity who) {
+		return !Downed.isDowned(player) && within(player, who);
+	}
+
+	/**
+	 * {@code who} could hear {@code player} were they up: a player or a humanoid, awake and on its feet, near ({@link #hears};
+	 * downed, {@link BubbleTalk#hearsDowned}).
+	 */
+	static boolean within(ServerPlayer player, LivingEntity who) {
 		if (!who.isAlive() || who == player || who.level() != player.level() || player.distanceTo(who) > RANGE + SLACK
-			|| !player.hasLineOfSight(who) || Downed.isDowned(player)) {
+			|| !player.hasLineOfSight(who)) {
 			return false;
 		}
 		if (who instanceof Player other) {
@@ -360,7 +420,9 @@ public final class Hails {
 		}
 		// (a Z Fighter foe of Jaymo's Powers stopped to talk before the fight, PowersCompat#WORDS_TAG, hears too)
 		// ((Andy, 2026-12-03) a captive still in chains hears you too, though they've no AI to turn their head: PrisonTalk)
-		return who instanceof Mob mob && (Temperaments.humanoid(mob) || mob.entityTags().contains(PowersCompat.WORDS_TAG)) && !mob.isSleeping() && !Downed.isDowned(mob)
+		// ((Z Fighter beat sheet V5) and one beaten who still holds words: the Master of the Abyss's last offer, made from the floor)
+		return who instanceof Mob mob && (Temperaments.humanoid(mob) || mob.entityTags().contains(PowersCompat.WORDS_TAG)) && !mob.isSleeping()
+			&& (!Downed.isDowned(mob) || mob.entityTags().contains(PowersCompat.WORDS_TAG))
 			&& (Captives.bound(mob) || !mob.isNoAi() && !mob.hasAttached(Captives.CAPTIVE)) && !Thralls.isThrall(mob);
 	}
 
@@ -374,6 +436,9 @@ public final class Hails {
 	static boolean foe(Mob mob, ServerPlayer player) {
 		return Comrades.target(mob) == player || mob instanceof Enemy || mob instanceof Folk folk && Barbarians.isRaider(folk);
 	}
+
+	/** (busy-fighting pick s2) What can be said to one of the people fighting you, besides a pay-off in a scrap. */
+	static final long FIGHT_WAY_OUT = Act.STAND_DOWN.bit() | Act.APOLOGISE.bit();
 
 	/** The friendly, funny and mean acts: there's always room for those. */
 	static final long FRIENDLY = Act.GREET.bit() | Act.WAVE.bit() | Act.COMPLIMENT.bit() | Act.THANK.bit() | Act.ENCOURAGE.bit(),
@@ -390,6 +455,67 @@ public final class Hails {
 		long signs = spoken != 0 && (who instanceof Player || who instanceof Mob mob && Temperaments.humanoid(mob))
 			&& player.distanceToSqr(who) <= 64 ? DeepbornSigns.knownActs(player) : 0;
 		return spoken | signs | help;
+	}
+
+	/**
+	 * The acts past the 64th ({@link Act#hiBit}s) {@code player} can say to {@code who} just now: a wayfarer's help, offered
+	 * where the social acts are ({@link #social}, grown and not a foe: "what do you like" is offered to every wayfarer there).
+	 */
+	static long more(ServerPlayer player, LivingEntity who) {
+		// (thanks for a favour, once you're up: BubbleTalk)
+		return wayfarers(player, who) | BubbleTalk.more(player, who);
+	}
+
+	/**
+	 * What {@code player} can say to {@code who} just now, the first 64 acts and the rest ({@link Act#bit}s, {@link
+	 * Act#hiBit}s); null when they can't be heard. Downed, only the downed answers ({@link BubbleTalk}).
+	 */
+	static long @Nullable [] sayable(ServerPlayer player, LivingEntity who) {
+		if (Downed.isDowned(player)) {
+			return BubbleTalk.hearsDowned(player, who) ? new long[] { 0L, BubbleTalk.downedMore(player, who) } : null;
+		}
+		return hears(player, who) ? new long[] { acts(player, who), more(player, who) } : null;
+	}
+
+	private static long wayfarers(ServerPlayer player, LivingEntity who) {
+		if (who instanceof Mob mob && Hostages.facing(player, mob)) {
+			// (one of theirs at your blade's point: only the demands)
+			return Act.HOSTAGE_BACK.hiBit() | Act.HOSTAGE_PASS.hiBit();
+		}
+		// (a town's steward deals in property: Landlord)
+		long moment = Moments.offered(player, who) | (Landlord.offered(player, who) ? Act.PROPERTY.hiBit() : 0L)
+			// (what you overheard of them, and a shove to answer: Overhearing)
+			| Overhearing.more(player, who);
+		// (your spouse, of an evening: come to bed, SharedBeds)
+		if (SharedBeds.bedCallOffered(player, who)) {
+			moment |= Act.COME_TO_BED.hiBit();
+		}
+		if (!(who instanceof Mob mob) || !Wayfarers.is(mob) || (said(player, who) & Act.ASK_LIKES.bit()) == 0) {
+			return moment;
+		}
+		long more = moment;
+		for (WayfarerHelp.Help help : WayfarerHelp.offered(player, mob)) {
+			more |= act(help).hiBit();
+		}
+		if (WayfarerBonds.offered(player, mob)) {
+			more |= Act.WAYFARER_MAKE_UP.hiBit();
+		}
+		return more;
+	}
+
+	/** The act that asks for {@code help}. */
+	static Act act(WayfarerHelp.Help help) {
+		return switch (help) {
+			case TREAT -> Act.WAYFARER_TREAT;
+			case EXPLORE -> Act.WAYFARER_EXPLORE;
+			case TEACH -> Act.WAYFARER_TEACH;
+			case RAISE -> Act.WAYFARER_RAISE;
+			case BREED -> Act.WAYFARER_BREED;
+			case TRAIN -> Act.WAYFARER_TRAIN;
+			case MEND -> Act.WAYFARER_MEND;
+			case TALE -> Act.WAYFARER_TALE;
+			case HUNT -> Act.WAYFARER_HUNT;
+		};
 	}
 
 	/** What {@code player} can say to {@code who} just now, besides a shout for help. */
@@ -416,9 +542,10 @@ public final class Hails {
 			return Act.DEFUSE.bit() | Act.APOLOGISE.bit() | Act.STAND_DOWN.bit();
 		}
 		if (Engaged.with(mob, player)) {
-			// (Andy 2026-12-02: Grigory swung at him, then "well met, traveller") in direct combat there's nothing to say: right
-			// click does no greeting, and no wheel of words comes up
-			return 0;
+			// (Andy 2026-12-02: Grigory swung at him, then "well met, traveller") in direct combat there's no small talk: right
+			// click does no greeting; (busy-fighting pick s2) to one of the people fighting you, only a way out of it: stand
+			// down, say sorry, or (in a scrap) pay them off
+			return TalkBusy.person(mob) ? FIGHT_WAY_OUT | (Retaliation.brawlingWith(mob, player) ? Act.BRIBE.bit() : 0) : 0;
 		}
 		if (mob.isBaby()) {
 			return Act.GREET.bit() | Act.WAVE.bit() | Act.COMPLIMENT.bit() | Act.JOKE.bit() | social(player, mob, false);
@@ -495,20 +622,32 @@ public final class Hails {
 		if (Wayfarers.offered(player, mob)) {
 			acts |= Act.ASK_STAY.bit();
 		}
-		WayfarerHelp.Help help = WayfarerHelp.offered(player, mob);
-		if (help != null) {
-			acts |= (switch (help) {
-				case TREAT -> Act.WAYFARER_TREAT;
-				case EXPLORE -> Act.WAYFARER_EXPLORE;
-				case TEACH -> Act.WAYFARER_TEACH;
-			}).bit();
+		// (making it up with a feuding wayfarer is past the 64th act: more)
+		for (WayfarerHelp.Help help : WayfarerHelp.offered(player, mob)) {
+			// (the 65th act and on ride in the second word: more)
+			acts |= act(help).bit();
 		}
 		// (what their thought bubble shows, once you know them; a bed for the night)
-		if (ThoughtBubbles.current(player, mob) > 0) {
+		// ((r11) or the day they have planned: DayPlans)
+		if (ThoughtBubbles.current(player, mob) > 0 || ThoughtBubbles.met(player, mob) && DayPlans.has(player.level(), mob)) {
 			acts |= Act.ASK_DOING.bit();
 		}
 		if (Lodging.offered(player, mob)) {
 			acts |= Act.ASK_ROOM.bit();
+		}
+		// (water: spared by a friend, sold at a stall)
+		if (WaterAsks.spareOffered(player, mob)) {
+			acts |= Act.SPARE_WATER.bit();
+		}
+		if (WaterAsks.sellOffered(player, mob)) {
+			acts |= Act.BUY_WATER.bit();
+		}
+		// (hides: a tanner tans them, a camp or a lodge buys and sells them)
+		if (LeatherTrade.tanOffered(player, mob)) {
+			acts |= Act.TAN_HIDES.bit();
+		}
+		if (LeatherTrade.tradeOffered(player, mob)) {
+			acts |= Act.BUY_HIDES.bit() | Act.SELL_HIDES.bit();
 		}
 		return acts;
 	}
@@ -733,7 +872,8 @@ public final class Hails {
 			who = talking;
 			locked = true;
 		}
-		if (!locked || !hears(player, who) || (acts(player, who) & act.bit()) == 0) {
+		long[] can = locked ? sayable(player, who) : null;
+		if (can == null || !act.in(can[0], can[1])) {
 			return;
 		}
 		SAID.put(player.getUUID(), now);
@@ -744,6 +884,11 @@ public final class Hails {
 		Mentions.answered(player, who);
 		if (act.topic == Topic.SIGNS) {
 			DeepbornSigns.perform(player, who, act);
+			return;
+		}
+		if (BubbleTalk.handles(act)) {
+			// (Andy's picks b2, f4: downed, and thanks once up)
+			BubbleTalk.hailed(level, player, who, act);
 			return;
 		}
 		RandomSource random = level.getRandom();
@@ -761,6 +906,10 @@ public final class Hails {
 			String said = act == Act.TAKE_HAND && HandInHand.heldBy(who, player) ? "take_hand.let_go" : AnimalHails.said(who, act);
 			Speech.say(level, player, Component.translatable("hail.jaymoskingdoms.you." + said + "." + random.nextInt(YOU_LINES)), color, SPEECH_RANGE);
 		}
+		if (PowersCompat.ringHailed(player, who, act.key())) {
+			// (Z Fighter beat sheet T6) a fighter in a last-one-standing fight, offered an alliance: Jaymo's Powers answers it
+			return;
+		}
 		if (who instanceof Mob) {
 			REPLIES.add(new Reply(player.getUUID(), who.getUUID(), act, now + REPLY_TICKS));
 		}
@@ -773,8 +922,34 @@ public final class Hails {
 			// says itself whether blows traded have ended the talk)
 			return;
 		}
-		if (!hears(player, mob) || Engaged.with(mob, player)) {
-			// (a blow traded since the words were said: no answer to them)
+		if (!hears(player, mob)) {
+			return;
+		}
+		if (act == Act.MOMENT_HELP || act == Act.MOMENT_TAKE) {
+			// (Andy's pick D6: the choice made)
+			Moments.hailed(level, player, mob, act == Act.MOMENT_HELP);
+			return;
+		}
+		if (act == Act.SAY_SORRY || act == Act.PUSH_BACK) {
+			// (Andy's pick a4: shoved away from a quiet talk, the answer to it)
+			Overhearing.shoveAnswered(level, player, mob, act == Act.PUSH_BACK);
+			return;
+		}
+		if (act == Act.MOCK || act == Act.ANTAGONIZE || act == Act.RUDE_GESTURE || act == Act.LAUGH) {
+			// (to the beggar, or the one being stoned: a choice too; the answer goes on as ever)
+			Moments.mean(player, mob);
+		}
+		if (act == Act.HOSTAGE_BACK || act == Act.HOSTAGE_PASS) {
+			// (Andy's pick C4: weighed by their temper, whoever's fighting whom)
+			Hostages.demand(level, player, mob, act == Act.HOSTAGE_PASS);
+			return;
+		}
+		if (Engaged.with(mob, player)) {
+			// (a blow traded since the words were said: no answer to them), unless (busy-fighting pick s2) it was a way out of
+			// the fight, said to one of the people
+			if (TalkBusy.person(mob) && (act.in(FIGHT_WAY_OUT, 0L) || act == Act.BRIBE)) {
+				wayOut(level, player, mob, act);
+			}
 			return;
 		}
 		if (TaleBeats.hailed(level, player, mob, act)) {
@@ -791,7 +966,9 @@ public final class Hails {
 			return;
 		}
 		if (mob instanceof PathfinderMob pm && TalkBusy.occupied(pm) && !foe(mob, player)) {
-			// in the middle of something that can't wait: it goes past them
+			// in the middle of something that can't wait: (busy-fighting pick s3) they say so in the one line a right click
+			// gets, the foe named if it's a fight, and the hail goes no further
+			TalkBusy.hailed(level, player, pm);
 			return;
 		}
 		if (Captives.bound(mob)) {
@@ -845,8 +1022,23 @@ public final class Hails {
 			case WAYFARER_TREAT -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TREAT);
 			case WAYFARER_EXPLORE -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.EXPLORE);
 			case WAYFARER_TEACH -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TEACH);
+			case WAYFARER_RAISE -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.RAISE);
+			case WAYFARER_BREED -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.BREED);
+			case WAYFARER_TRAIN -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TRAIN);
+			case WAYFARER_MAKE_UP -> WayfarerBonds.makeUp(level, player, mob);
+			case WAYFARER_MEND -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.MEND);
+			case WAYFARER_TALE -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.TALE);
+			case WAYFARER_HUNT -> WayfarerHelp.ask(level, player, mob, WayfarerHelp.Help.HUNT);
 			case ASK_DOING -> doing(level, player, mob);
 			case ASK_ROOM -> Lodging.ask(level, player, mob);
+			case PROPERTY -> Landlord.ask(level, player, mob);
+			case ASK_OVERHEARD -> Overhearing.ask(level, player, mob);
+			case COME_TO_BED -> SharedBeds.callToBed(level, player, mob);
+			case SPARE_WATER -> WaterAsks.spare(level, player, mob);
+			case BUY_WATER -> WaterAsks.buy(level, player, mob);
+			case TAN_HIDES -> LeatherTrade.tan(level, player, mob);
+			case BUY_HIDES -> LeatherTrade.buy(level, player, mob);
+			case SELL_HIDES -> LeatherTrade.sell(level, player, mob);
 			case KNOW_ABOUT -> {
 				if (mob instanceof Villager v) {
 					PrivatePapers.blackmail(level, player, v);
@@ -894,11 +1086,13 @@ public final class Hails {
 		if (m.heartDay != day) {
 			m.heartDay = day;
 			m.heartActs = 0;
+			m.heartMore = 0;
 		}
-		if (liking == 0 || (m.heartActs & act.bit()) != 0) {
+		if (liking == 0 || act.in(m.heartActs, m.heartMore)) {
 			return;
 		}
 		m.heartActs |= act.bit();
+		m.heartMore |= act.hiBit();
 		if (liking > 0) {
 			if (act == Act.JOKE || act == Act.TEASE) {
 				// (Andy's pick E3) a joke that lands: they find you a little funnier
@@ -925,15 +1119,35 @@ public final class Hails {
 			say(level, player, mob, "greet.cold." + random.nextInt(LINES), Speech.YELLOW);
 			return;
 		}
-		String about = switch (ThoughtBubbles.current(player, mob)) {
+		// ((b3) on an errand, or stopped from one a moment ago: where they're off to: Courses)
+		Component where = Courses.line(mob);
+		if (where != null) {
+			Speech.sayTo(level, mob, player, where, Speech.WHITE);
+			return;
+		}
+		byte icon = ThoughtBubbles.current(player, mob);
+		// ((r11) what's next in their day, unless something's pressing on them: DayPlans)
+		Component plan = icon == ThoughtBubbles.HUNGRY || icon == ThoughtBubbles.FRIGHTENED ? null : DayPlans.line(level, mob);
+		if (plan != null) {
+			Speech.sayTo(level, mob, player, plan, Speech.WHITE);
+			return;
+		}
+		String about = switch (icon) {
 			case ThoughtBubbles.HUNGRY -> "hungry";
 			case ThoughtBubbles.MISSING_TOOL -> "idle";
 			case ThoughtBubbles.CHATTING -> "chatting";
 			case ThoughtBubbles.SLEEPY -> "sleepy";
 			case ThoughtBubbles.FRIGHTENED -> "frightened";
 			case ThoughtBubbles.HAPPY -> "happy";
+			case ThoughtBubbles.PONDERING -> "pondering";
 			default -> "nothing";
 		};
+		Component read = about.equals("nothing") && mob instanceof Villager reader ? ErrandWork.readLine(reader) : null;
+		if (read != null) {
+			// ((Andy's pick e7) nothing much on: what they read lately)
+			Speech.sayTo(level, mob, player, read, Speech.WHITE);
+			return;
+		}
 		say(level, player, mob, "doing." + about + "." + random.nextInt(LINES), Speech.WHITE);
 	}
 
@@ -1103,12 +1317,37 @@ public final class Hails {
 		if (level.getRandom().nextFloat() < chance) {
 			set(m, tension - 3.0F, now);
 			m.squaredUntil = 0L;
-			Retaliation.talkedDown(player, level, mob);
+			if (!Retaliation.talkedDown(player, level, mob)) {
+				Retaliation.letGo(player, level, mob);
+			}
 			calm(mob);
 			say(level, player, mob, "defuse.ok." + level.getRandom().nextInt(LINES), Speech.WHITE);
 		} else {
 			set(m, tension + 0.5F, now);
 			say(level, player, mob, "defuse.no." + level.getRandom().nextInt(LINES), Speech.RED);
+		}
+	}
+
+	/**
+	 * (busy-fighting pick s2) A way out said to one of the people fighting {@code player}: stand down and sorry go as they
+	 * would with anyone set on you ({@link #standDown}, {@link #defuse}); an offer in a scrap is the pay-off a purse in hand
+	 * makes ({@link Retaliation#offered}). Taken, they let the scrap go ({@link Retaliation#letGo}).
+	 */
+	private static void wayOut(ServerLevel level, ServerPlayer player, Mob mob, Act act) {
+		if (mob instanceof PathfinderMob pm) {
+			TalkBusy.logFight(pm, player, new TalkBusy.Fight(player, "hailed with " + act.key()));
+		}
+		mob.getLookControl().setLookAt(player);
+		switch (act) {
+			case STAND_DOWN -> standDown(level, player, mob);
+			case APOLOGISE -> defuse(level, player, mob, APOLOGY_BONUS);
+			case BRIBE -> {
+				if (!Retaliation.offered(player, level, mob)) {
+					say(level, player, mob, "parley.no." + level.getRandom().nextInt(LINES), Speech.RED);
+				}
+			}
+			default -> {
+			}
 		}
 	}
 
@@ -1137,6 +1376,7 @@ public final class Hails {
 			say(level, player, mob, "stand_down.yield." + random.nextInt(LINES), Speech.YELLOW);
 			if (foe) {
 				truce(mob, player, TRUCE_YIELD_TICKS);
+				Retaliation.letGo(player, level, mob);
 			} else {
 				set(m, TENSE - 1, now);
 				m.squaredUntil = 0L;
@@ -1170,6 +1410,7 @@ public final class Hails {
 		float chance = parleying(Temperaments.of(mob)) * weight * (after ? 0.5F : 1.0F);
 		if (random.nextFloat() < chance) {
 			truce(mob, player, TRUCE_TICKS);
+			Retaliation.letGo(player, level, mob);
 			calm(mob);
 			say(level, player, mob, "parley.ok." + random.nextInt(LINES), Speech.WHITE);
 		} else {
@@ -1271,12 +1512,13 @@ public final class Hails {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			LivingEntity who = PowersCompat.lockFocus(player);
 			Offer offer = Offer.NONE;
-			if (who != null && PowersCompat.lockTarget(player) == null && hears(player, who)) {
+			long[] can = who != null && PowersCompat.lockTarget(player) == null ? sayable(player, who) : null;
+			if (can != null) {
 				Mood m = mood(who, player, false);
 				int tension = (int)Math.max(0.0F, m == null ? KarmaMarks.lean(player, who) : level(m, who, player.level().getGameTime()));
 				// (an animal's middle of the wheel: whose it is, and how it feels about you)
 				long known = who instanceof Mob beast && AnimalHails.animal(beast) ? AnimalHails.packed(player, beast) : Likes.packed(player, who);
-				offer = new Offer(who.getId(), tension, acts(player, who), known);
+				offer = new Offer(who.getId(), tension, can[0], known, can[1]);
 			}
 			if (!offer.equals(OFFERED.get(player.getUUID())) && ServerPlayNetworking.canSend(player, Offer.TYPE)) {
 				OFFERED.put(player.getUUID(), offer);

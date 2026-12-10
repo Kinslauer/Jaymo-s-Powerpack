@@ -87,6 +87,8 @@ public final class Ranks {
 	/** A soldier's rank, given ({@link #BOW} added for the bow's branch): saved, and seen by the client (the orders screen). */
 	public static final AttachmentType<Integer> RANK = AttachmentRegistry.create(JaymosKingdoms.id("troop_rank"),
 		builder -> builder.persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	/** On a squad's leader ({@link #lead}); he is no recruit, so it isn't {@link #RANK}. Saved (an entity tag). */
+	static final String LEAD_TAG = "jaymoskingdoms.squad_lead";
 	/** The realm (a faction id) a recruit was raised in. Saved. */
 	public static final AttachmentType<Integer> REALM = AttachmentRegistry.create(JaymosKingdoms.id("troop_realm"),
 		builder -> builder.persistent(Codec.INT));
@@ -128,6 +130,10 @@ public final class Ranks {
 			return given;
 		}
 		MinecraftServer server = e.level().getServer();
+		if (e.entityTags().contains(LEAD_TAG)) {
+			// a squad's leader ({@link #lead}): a leader of his branch, the bow's if he's an archer
+			return LEADER | (server != null && realmRole(server, e) == Folk.ARCHER ? BOW : 0);
+		}
 		if (server == null) {
 			return -1;
 		}
@@ -242,10 +248,17 @@ public final class Ranks {
 			|| m instanceof VillagerEntityMCA v && v.getProfession() == net.conczin.mca.registry.ProfessionsMCA.ARCHER;
 	}
 
-	/** (WarParties) {@code m} heads a squad of its party: a leader of its branch, with the realm's banner. */
+	/**
+	 * (WarParties, Sieges, Hunts) {@code m} heads a squad of its party: a leader of its branch, with the realm's banner.
+	 * <p>
+	 * Andy (2026-12-08): a Brinholm hunter said "Brinholm sends its regards" and never swung, with nothing in his hand. He was
+	 * his hunt's leader, and a leader was given {@link #RANK}, which is a recruit's mark: a recruit is armed and dressed only
+	 * from his pack ({@link #owned}), and a leader new to the world has nothing in it, so MCA's sword was taken out of his
+	 * hand every time it was put there (and his guard's kit never issued, {@link GuardKit}). A leader is marked by
+	 * {@link #LEAD_TAG} instead, and his realm arms and dresses him as it does any of its guards.
+	 */
 	static void lead(Mob m) {
-		int code = of(m);
-		m.setAttached(RANK, LEADER | (code >= 0 && bow(code) ? BOW : 0));
+		m.addTag(LEAD_TAG);
 		apply(m);
 		if (m.level() instanceof ServerLevel level) {
 			standard(level, m);

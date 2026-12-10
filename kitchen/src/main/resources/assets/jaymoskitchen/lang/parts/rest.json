@@ -1,0 +1,18 @@
+{
+	"floor.jaymoskitchen.cant": "You can't lie down here",
+	"floor.jaymoskitchen.rest": "You lie down to rest a while",
+	"floor.jaymoskitchen.fire": "You settle down by the fire",
+	"floor.jaymoskitchen.cold": "The ground is cold and hard; without a fire you won't rest well",
+	"floor.jaymoskitchen.groggy": "You wake stiff and groggy from a night on the cold ground",
+	"floor.jaymoskitchen.pair_cold": "Too cold to lie down together here without a fire",
+	"effect.jaymoskitchen.groggy": "Groggy",
+	"bed.jaymoskitchen.shared.full": "There's no room for a third in this bed",
+	"bed.jaymoskitchen.shared.asked": "You ask %s if you may lie down beside them",
+	"bed.jaymoskitchen.shared.waiting": "Waiting on %s's answer",
+	"bed.jaymoskitchen.shared.asks": "%s asks to lie down beside you",
+	"bed.jaymoskitchen.shared.no": "%s would rather sleep alone tonight",
+	"gui.jaymoskitchen.cuddle.let_in": "Let %s in",
+	"gui.jaymoskitchen.cuddle.not_tonight": "Not tonight",
+	"gui.jaymoskitchen.cuddle.shot": "Close shot: %s",
+	"gui.jaymoskitchen.cuddle.hearts": "Hearts: %s"
+}

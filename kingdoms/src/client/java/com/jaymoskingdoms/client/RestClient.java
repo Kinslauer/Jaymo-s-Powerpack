@@ -90,7 +90,8 @@ public final class RestClient {
 			shown = vanilla;
 			return;
 		}
-		float target = resting ? Math.min(vanilla, REST_DIM) : timelapse(minecraft.level) ? TIMELAPSE_DIM : vanilla;
+		// (the close shot of two in one bed is watched the same way, waiting for the night to run: CuddleClient)
+		float target = resting ? Math.min(vanilla, REST_DIM) : timelapse(minecraft.level) || CuddleClient.closeShot(minecraft) ? TIMELAPSE_DIM : vanilla;
 		shown = shown < target ? Math.min(target, shown + FADE_STEP) : Math.max(target, shown - FADE_STEP);
 	}
 

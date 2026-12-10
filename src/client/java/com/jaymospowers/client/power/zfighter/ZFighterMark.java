@@ -54,6 +54,9 @@ public final class ZFighterMark {
 		int mark = 0;
 		if (entity instanceof Player player && ZFighterCorruption.corrupted(player) && !ZFighterLineage.ape(player)) {
 			mark = Boolean.TRUE.equals(player.getAttached(ZFighterCorruption.MODE)) ? 2 : 1;
+		} else if (entity instanceof Player player && com.jaymospowers.power.zfighter.ZFighterDemonBeats.marked(player) && !ZFighterLineage.ape(player)) {
+			// (Z Fighter beat sheet V5) the crimson mark the Master of the Abyss gave with his pact, power or none
+			mark = 1;
 		}
 		state.setData(KEY, mark);
 	}

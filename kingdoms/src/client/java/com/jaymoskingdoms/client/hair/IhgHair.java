@@ -8,14 +8,28 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import de.immersivehairgrowth.client.ClientAppearanceSync;
 import de.immersivehairgrowth.client.HairModelNames;
 import de.immersivehairgrowth.client.HairPhysics;
-import de.immersivehairgrowth.client.HairScreen;
 import de.immersivehairgrowth.client.JsonHairModel;
 import de.immersivehairgrowth.config.HairClientConfig;
 import de.immersivehairgrowth.data.HairAppearance;
-import de.immersivehairgrowth.data.HairState;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.conczin.mca.client.model.PlayerEntityExtendedModel;
+import net.conczin.mca.client.model.VillagerEntityModelMCA;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.conczin.mca.client.gui.DestinyScreen;
 import net.conczin.mca.client.render.VillagerVisuals;
+import net.conczin.mca.resources.data.skin.LayeredHair;
+import net.conczin.mca.client.model.CommonVillagerModel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -23,7 +37,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import org.jspecify.annotations.Nullable;
@@ -31,8 +44,9 @@ import org.jspecify.annotations.Nullable;
 /**
  * Immersive Hair Growth's 3D hair drawn on an MCA look ({@link HairLooks}; {@code IhgMcaHairMixin}): on MCA's own hair
  * layer, on its head, in the colour MCA gives the hair (genes, an elder's grey, a tailor's dye), with the mod's sway on
- * a player. MCA's own hair textures are left off for it, but for a beard and a wig. Its editors here: the creator's Hair
- * page ({@link CreatorHairScreen}) and the tailor's chair ({@link IhgSalonScreen}). Only loaded with the mod and MCA.
+ * a player. MCA's own hair textures are left off for it, but for a beard and a wig. A player who picked one of MCA's own
+ * styles wears that instead ({@link #classic}). Its editor ({@link HairEditorScreen}) opens from the creator's Hair page and
+ * in the tailor's chair. Only loaded with the mod and MCA.
  */
 public final class IhgHair {
 	private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("immersivehairgrowth", "textures/entity/hair.png");
@@ -48,13 +62,18 @@ public final class IhgHair {
 		if (e == null && mc.gui.screen() instanceof DestinyScreen creator && creator.getVillager() != null && creator.getVillager().getId() == id) {
 			return mc.player;
 		}
+		if (e == null && HairEditorScreen.figureId() == id) {
+			// the 3D editor's figure in the creator: you
+			return mc.player;
+		}
 		return e;
 	}
 
 	/** The hair to draw for {@code state} (a preview in its editor, else what the server sent), or null: MCA's own hair shows. */
 	public static @Nullable HairAppearance of(HumanoidRenderState state) {
 		Entity e = entity(state);
-		HairAppearance a = e == null ? null : ClientAppearanceSync.get(e);
+		// (someone on MCA's own hair: MCA draws it, unless it's you in the 3D editor, trying the 3D hair on)
+		HairAppearance a = e == null || classic(e.getUUID()) && !HairEditorScreen.previewing(e) ? null : ClientAppearanceSync.get(e);
 		note(e, a);
 		return a;
 	}
@@ -73,9 +92,13 @@ public final class IhgHair {
 	private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("jaymoskingdoms/hair");
 	private static final boolean[] NOTED = new boolean[2];
 
-	/** Whether MCA's hair layer {@code layer} still shows under Immersive Hair Growth's hair: a beard, or a wig. */
-	public static boolean keepsLayer(@Nullable String layer) {
-		return layer != null && !layer.isBlank() && (HairCuts.beardOf(layer) >= 0 || HairGrowth.WIG_BACK.equals(layer));
+	/**
+	 * Whether MCA's hair layer {@code layer} (of {@code category}) still shows under Immersive Hair Growth's hair: a beard, a
+	 * wig, or the base (the server sends a short one, cut to the head: painted hair under the 3D hair, {@code HairGrowth.scalp}).
+	 */
+	public static boolean keepsLayer(LayeredHair.Category category, @Nullable String layer) {
+		return layer != null && !layer.isBlank()
+			&& (category == LayeredHair.Category.BASE || HairCuts.beardOf(layer) >= 0 || HairGrowth.WIG_BACK.equals(layer));
 	}
 
 	private static boolean lookedFirstPerson;
@@ -131,8 +154,16 @@ public final class IhgHair {
 	}
 
 	/**
-	 * Draws {@code a} on {@code model}'s head (MCA's hair layer model, posed as the body is) in {@code mcaColor} (MCA's ARGB
-	 * for the hair), or in the colour being picked in an open editor.
+	 * Draws {@code a} on {@code model}'s head (MCA's hair layer model) in {@code mcaColor} (MCA's ARGB for the hair), or in the
+	 * colour being picked in an open editor.
+	 * <p>
+	 * Andy (2026-12-08): "when his head tilts down the hair clips through". The head is posed twice: as the layers are handed
+	 * out ({@code setupAnim}), then again as each model is drawn, when our stances, swings, hit reactions and the rest are laid
+	 * on (the draw's {@code prepareModel}). MCA's hair texture takes the second; the 3D hair was placed on the first, so a
+	 * head that dipped at draw time (a fighting stance's tucked chin) left the hair where the head had been and it cut
+	 * through the face. Now the hair goes to the draw as a model of its own (a copy of MCA's hair model that draws nothing of
+	 * itself, {@link #carrier}), posed with the rest, and is laid on its head there ({@link #drawPosed}). A model we can't
+	 * copy falls back to the old way.
 	 */
 	public static void draw(HairAppearance a, HumanoidRenderState state, HumanoidModel<?> model, PoseStack pose, SubmitNodeCollector collector,
 		int light, int mcaColor, boolean visible) {
@@ -147,23 +178,158 @@ public final class IhgHair {
 		}
 		Minecraft mc = Minecraft.getInstance();
 		Entity e = entity(state);
-		boolean previewing = e != null && mc.gui.screen() instanceof HairScreen hs && hs.isPreview(e);
+		boolean previewing = e != null && HairEditorScreen.previewing(e);
 		HairAppearance stored = e == null ? null : ClientAppearanceSync.stored(e);
 		// a colour being picked shows on the preview; else the hair is the colour MCA gives it
 		int rgb = previewing && (stored == null || stored.color() != a.color()) ? a.color() : mcaColor;
 		float r = (rgb >> 16 & 0xFF) / 255.0F, g = (rgb >> 8 & 0xFF) / 255.0F, b = (rgb & 0xFF) / 255.0F;
-		pose.pushPose();
-		model.head.translateAndRotate(pose);
 		// the mod's sway on a player in the world; else (a villager, or any preview) the hair at rest. Either way the hair
 		// is kept out of the body as the head and body turn: without a frame it hangs straight through the shoulders and chest
-		HairPhysics.Pose sway = e instanceof AbstractClientPlayer player && HairClientConfig.ENABLE_PHYSICS.get() && !previewing
-			? HairPhysics.update(player, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), state.ageInTicks, model.head.xRot)
+		AbstractClientPlayer swaying = e instanceof AbstractClientPlayer player && HairClientConfig.ENABLE_PHYSICS.get() && !previewing ? player : null;
+		boolean upright = upright(e);
+		HumanoidModel<?> carrier = carrier(model);
+		if (carrier != null) {
+			JOBS.put(state, new Job(hair, bangs, r, g, b, swaying, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), state.ageInTicks, upright));
+			submit(collector, carrier, state, pose, light);
+			return;
+		}
+		HairPhysics.Pose sway = swaying != null
+			? HairPhysics.update(swaying, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), state.ageInTicks, model.head.xRot)
 			: new HairPhysics.Pose();
-		sway.setFrame(model.head, model.body, upright(e));
+		pose.pushPose();
+		onHead(model, pose, false);
+		sway.setFrame(model.head, model.body, upright);
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(TEXTURE), (p, consumer) -> {
 			hair.render(p, consumer, light, OverlayTexture.NO_OVERLAY, r, g, b, sway);
 			bangs.render(p, consumer, light, OverlayTexture.NO_OVERLAY, r, g, b);
 		});
+		pose.popPose();
+	}
+
+	/**
+	 * {@code pose} moved onto {@code model}'s head as MCA draws its heads ({@code CommonVillagerModel.renderCommon}): scaled by
+	 * the body's head size about the neck (a child's big head), then the head's own place and turn. MCA leaves the model's
+	 * root out, so the hair does too, unless {@code withRoot} and the model isn't one of MCA's.
+	 */
+	private static void onHead(HumanoidModel<?> model, PoseStack pose, boolean withRoot) {
+		if (model instanceof CommonVillagerModel<?> mca) {
+			float head = mca.getDimensions().getHead();
+			if (head > 0.0F && head != 1.0F) {
+				pose.scale(head, head, head);
+			}
+		} else if (withRoot) {
+			model.root().translateAndRotate(pose);
+		}
+		model.head.translateAndRotate(pose);
+	}
+
+	/**
+	 * What one draw of the hair needs, kept for its model's turn to be drawn ({@link #drawPosed}). The sway of a player's hair
+	 * is worked out there, once, from the head as it is drawn ({@link #sway}).
+	 */
+	private static final class Job {
+		final JsonHairModel hair, bangs;
+		final float r, g, b, partialTick, ageInTicks;
+		final @Nullable AbstractClientPlayer swaying;
+		final boolean upright;
+		HairPhysics.@Nullable Pose sway;
+
+		Job(JsonHairModel hair, JsonHairModel bangs, float r, float g, float b, @Nullable AbstractClientPlayer swaying, float partialTick,
+			float ageInTicks, boolean upright) {
+			this.hair = hair;
+			this.bangs = bangs;
+			this.r = r;
+			this.g = g;
+			this.b = b;
+			this.swaying = swaying;
+			this.partialTick = partialTick;
+			this.ageInTicks = ageInTicks;
+			this.upright = upright;
+		}
+
+		/**
+		 * The sway for a head pitched {@code headPitch} as it is drawn. The mod hangs a player's locks against the head's
+		 * pitch (so they fall, not stick out from the head as it nods); it was given the pitch from before our stances,
+		 * swings, downed and ragdoll poses were laid on, so a head bowed at the draw had its locks lifted off the back of it
+		 * (a bare patch) or pushed into it. Worked out once a frame (the mod's swing steps on with each call).
+		 */
+		HairPhysics.Pose sway(float headPitch) {
+			if (this.sway == null) {
+				this.sway = this.swaying != null ? HairPhysics.update(this.swaying, this.partialTick, this.ageInTicks, headPitch) : new HairPhysics.Pose();
+			}
+			return this.sway;
+		}
+	}
+
+	/** Each render state's hair this frame (render thread only; a state no longer drawn lets its entry go). */
+	private static final Map<Object, Job> JOBS = new WeakHashMap<>();
+	private static @Nullable VillagerEntityModelMCA villagerCarrier;
+	private static @Nullable PlayerEntityExtendedModel<?> playerCarrier;
+
+	/**
+	 * A copy of MCA's hair model of {@code model}'s kind that draws none of its own parts, for the hair to be posed on as MCA's
+	 * own hair is when it's drawn (it takes the body's pose as MCA's layer models do), or null for a model of another kind.
+	 */
+	private static @Nullable HumanoidModel<?> carrier(HumanoidModel<?> model) {
+		if (model instanceof PlayerEntityExtendedModel<?>) {
+			if (playerCarrier == null) {
+				PlayerEntityExtendedModel<?> made = new PlayerEntityExtendedModel<>(LayerDefinition.create(VillagerEntityModelMCA.hairData(new CubeDeformation(0.125F)),
+					64, 64).bakeRoot());
+				made.receiveDeferredAnimationPose();
+				playerCarrier = hollow(made);
+			}
+			return playerCarrier;
+		}
+		if (model instanceof VillagerEntityModelMCA) {
+			if (villagerCarrier == null) {
+				VillagerEntityModelMCA made = new VillagerEntityModelMCA(LayerDefinition.create(VillagerEntityModelMCA.hairData(new CubeDeformation(0.125F)),
+					64, 64).bakeRoot());
+				made.receiveDeferredAnimationPose();
+				villagerCarrier = hollow(made);
+			}
+			return villagerCarrier;
+		}
+		return null;
+	}
+
+	/** {@code model} with none of its parts drawn (their poses still taken). */
+	private static <M extends HumanoidModel<?>> M hollow(M model) {
+		for (ModelPart part : model.root().getAllParts()) {
+			part.skipDraw = true;
+		}
+		return model;
+	}
+
+	/**
+	 * The carrier goes to the draw as the body it is on: outlined only when that body is (a glowing one). The last number of
+	 * this {@code submitModel} is the outline's colour, not a tint: it was -1 (white), and since the hair is drawn on the
+	 * carrier in every pass ({@link #drawPosed}), every head of hair was outlined in white through walls (Andy, 2026-12-09:
+	 * "why is everyone's right leg and head highlighted?", the head being the hair and the leg its hanging lock).
+	 */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static void submit(SubmitNodeCollector collector, HumanoidModel<?> carrier, HumanoidRenderState state, PoseStack pose, int light) {
+		collector.submitModel((Model) carrier, state, pose, RenderTypes.entityCutout(TEXTURE), light, OverlayTexture.NO_OVERLAY, state.outlineColor);
+	}
+
+	/**
+	 * (From the draw, {@code IhgHairDrawMixin}, right after {@code model} is drawn posed for {@code state}) If it is a hair
+	 * carrier, the hair kept for {@code state} goes on its head as it is posed now: {@code pose} at the model's place,
+	 * {@code buffer} the hair's.
+	 */
+	public static void drawPosed(Model<?> model, Object state, PoseStack pose, VertexConsumer buffer, int light) {
+		if (model != villagerCarrier && model != playerCarrier || !(model instanceof HumanoidModel<?> h)) {
+			return;
+		}
+		Job job = JOBS.get(state);
+		if (job == null || !h.root().visible || !h.head.visible) {
+			return;
+		}
+		HairPhysics.Pose sway = job.sway(h.head.xRot);
+		pose.pushPose();
+		onHead(h, pose, true);
+		sway.setFrame(h.head, h.body, job.upright);
+		job.hair.render(pose.last(), buffer, light, OverlayTexture.NO_OVERLAY, job.r, job.g, job.b, sway);
+		job.bangs.render(pose.last(), buffer, light, OverlayTexture.NO_OVERLAY, job.r, job.g, job.b);
 		pose.popPose();
 	}
 
@@ -175,36 +341,45 @@ public final class IhgHair {
 
 	// ---- its editor ----------------------------------------------------------------------------------------------------
 
-	/** The creator's Hair page, as Immersive Hair Growth's editor ({@code IhgCreatorHairMixin}); back to {@code creator} after. */
+	/** The creator's 3D hair editor (its button on MCA's Hair page, {@code IhgMcaHairPageMixin}); back to {@code creator} after. */
 	public static void openCreator(DestinyScreen creator, boolean man) {
-		Minecraft.getInstance().gui.setScreen(withPerms(new HairState.Perms(true, true, true, true, 2), () -> new CreatorHairScreen(creator, man)));
+		Minecraft.getInstance().gui.setScreen(HairEditorScreen.creator(creator, man));
 	}
 
-	/** The tailor's chair, as Immersive Hair Growth's editor: the tailor cuts, ties and combs; nothing adds length. */
+	/** The tailor's chair on 3D hair: the tailor cuts, ties and combs; nothing adds length. */
 	public static void openSalon(int fee, int dyeFee) {
-		Minecraft.getInstance().gui.setScreen(withPerms(new HairState.Perms(false, true, true, true, 2), () -> new IhgSalonScreen(fee, dyeFee)));
+		Minecraft.getInstance().gui.setScreen(HairEditorScreen.salon(fee, dyeFee));
 	}
 
-	/** {@code make} with {@code perms} as what the editor it makes may change (it reads them as it's made). */
-	private static Screen withPerms(HairState.Perms perms, java.util.function.Supplier<Screen> make) {
-		HairLooks.screenPerms = perms;
-		try {
-			return make.get();
-		} finally {
-			HairLooks.screenPerms = null;
-		}
-	}
+	// ---- MCA's own hair or the 3D hair (HairLooks.Kind) ---------------------------------------------------------------------
 
-	/** Hides the editor's Hair and Beard tabs (its beards are a test switch; ours grow) among {@code widgets}. */
-	static void hideTabs(List<? extends net.minecraft.client.gui.components.events.GuiEventListener> widgets) {
-		for (var w : widgets) {
-			if (w instanceof net.minecraft.client.gui.components.AbstractWidget a
-				&& a.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
-				&& (t.getKey().equals("screen.immersivehairgrowth.tab.hair") || t.getKey().equals("screen.immersivehairgrowth.tab.beard"))) {
-				a.visible = false;
-				a.active = false;
+	/** The players who wear MCA's own flat hair, as the server last said. */
+	private static final Set<UUID> CLASSIC = ConcurrentHashMap.newKeySet();
+
+	static void register() {
+		ClientPlayNetworking.registerGlobalReceiver(HairLooks.Kind.TYPE, (payload, context) -> {
+			if (payload.classic()) {
+				CLASSIC.add(payload.who());
+			} else {
+				CLASSIC.remove(payload.who());
 			}
+		});
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> CLASSIC.clear());
+	}
+
+	/** Whether {@code who} wears MCA's own flat hair. */
+	public static boolean classic(UUID who) {
+		return CLASSIC.contains(who);
+	}
+
+	/** You picked one of MCA's styles for yourself: MCA's flat hair is yours (shown at once; the server makes it so). */
+	public static void goClassic() {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || !ClientPlayNetworking.canSend(HairLooks.GoClassic.TYPE) || classic(mc.player.getUUID())) {
+			return;
 		}
+		CLASSIC.add(mc.player.getUUID());
+		ClientPlayNetworking.send(new HairLooks.GoClassic());
 	}
 
 	private static boolean lookedFpAccess;

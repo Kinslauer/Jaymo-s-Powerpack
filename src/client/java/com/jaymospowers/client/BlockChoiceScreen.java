@@ -131,7 +131,7 @@ public final class BlockChoiceScreen extends Screen {
 		for (int i = 0; i < options.length; i++) {
 			BlockChoice.Option option = options[i];
 			addRenderableWidget(FlatButton.builder(label(option), b -> pick(option))
-				.bounds(left() + PAD, top() + PAD + TITLE + i * ROW, W - 2 * PAD, ROW - 2).build());
+				.bounds(left() + PAD, top() + PAD + TITLE + i * ROW, W - 2 * PAD, ROW - 2).build().vanilla());
 		}
 	}
 
@@ -158,7 +158,8 @@ public final class BlockChoiceScreen extends Screen {
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		int x = left(), y = top();
 		UiStyle.panelFramed(graphics, x, y, W, boxHeight(), UiStyle.ACCENT);
-		graphics.centeredText(this.font, this.title, x + W / 2, y + PAD, UiStyle.ACCENT);
+		// (vanilla's label grey on the vanilla look, as a vanilla window's title)
+		graphics.centeredText(this.font, this.title, x + W / 2, y + PAD, UiStyle.LIGHT ? 0xFF404040 : UiStyle.ACCENT);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}
 }

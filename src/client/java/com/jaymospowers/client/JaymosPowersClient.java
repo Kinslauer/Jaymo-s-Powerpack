@@ -49,6 +49,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		new com.jaymospowers.client.power.nanite.NaniteBodyClient().onInitializeClient();
 		// (Andy's menu picks) our items' long tooltip lines wait behind Shift: after every other tooltip listener
 		net.minecraft.resources.Identifier fold = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "fold_tooltip");
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, fold);
@@ -73,6 +74,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.hud.UiTips.init();
 		com.jaymospowers.client.hud.TitleCard.init();
 		com.jaymospowers.client.hud.DreadVignette.init();
+		// (Z Fighter beat sheet V1) the demons' country: the dark at the edges, and the chant as you cross
+		com.jaymospowers.client.power.zfighter.DemonRealmClient.init();
 		com.jaymospowers.client.hud.MoveHints.init();
 		com.jaymospowers.client.hud.FlourishHud.init();
 		com.jaymospowers.client.hud.BirdCallHud.init();
@@ -111,6 +114,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		menuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.menu", InputConstants.KEY_H, CATEGORY));
 		ultimateKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.ultimate", InputConstants.KEY_C, CATEGORY));
 		modeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.mode", InputConstants.KEY_Z, CATEGORY));
+		// (Andy, 2026-12-08) a power key picked on the ] wheel's Powers ring, used from one key of the player's own (unbound at first)
+		ReadyMove.init();
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.core.BlockCluster.TYPE, BlockClusterRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.core.SeveredPart.TYPE, SeveredPartRenderer::new);
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.rough.HotAirBalloon.TYPE,
@@ -155,8 +160,11 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (0.18.12) no body in the logout panorama
 		com.jaymospowers.client.power.web.FirstPersonCompat.hideInPanoramas();
 		LockOnClient.init();
+		// the speedster's Slow time and Mark keys (lost in a merge, put back)
+		com.jaymospowers.client.power.chrono.ChronoSpeedKeys.init();
 		com.jaymospowers.client.combat.GuardClient.init();
 		com.jaymospowers.client.combat.FieryCombatClient.init();
+		com.jaymospowers.client.combat.PostureBar.init();
 		com.jaymospowers.client.combat.GrappleClient.init();
 		com.jaymospowers.client.combat.GuardKeyClient.init();
 		com.jaymospowers.client.combat.WeaponThrowClient.init();
@@ -226,7 +234,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		DhWeatherFog.init();
 		// /texturelook vanilla|reason: the pack's retexture packs off for vanilla's own look, or back on
 		TextureLook.init();
-		com.jaymospowers.client.packlook.DarkPanels.init();
+		// /uilook dark|light (and the pause menu's corner button): the vanilla look's screens in charcoal, from the next start
+		UiLook.init();
 		// (0.15.124) Iris (with a shader pack on) first asks for the enchantment glint textures while a render pass is
 		// open, and loading them then crashes the game ("Close the existing render pass"). Load them up front instead.
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
@@ -317,6 +326,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		SlingPose.init();
 		PerchClient.init();
 		com.jaymospowers.client.stamina.DodgeClient.init();
+		// boxing: held punches, shadowboxing, the blur and the style's HUD (lost in a merge, put back)
+		com.jaymospowers.client.boxing.BoxingClient.init();
 		com.jaymospowers.client.divine.DivineSenseClient.init();
 		com.jaymospowers.client.combat.TakedownClient.init();
 		SneakZoom.init();
@@ -328,6 +339,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		MountClimbPose.init();
 		SeatSteps.init();
 		com.jaymospowers.client.armory.TaczFirstPerson.init();
+		com.jaymospowers.client.armory.FlintlockStringClient.init();
+		com.jaymospowers.client.armory.BayonetClient.init();
 		com.jaymospowers.client.armory.GunLaserClient.init();
 		com.jaymospowers.client.armory.GunHandling.init();
 		com.jaymospowers.client.armory.MusketSights.init();
@@ -359,6 +372,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.wounds.HeartHud.init();
 		LedgeClient.init();
 		ProneHaulClient.init();
+		PullOutClient.init();
 		MeditateClient.init();
 		com.jaymospowers.client.compat.TakeASeatPoses.init();
 		SwallowedPowerClient.init();
@@ -386,6 +400,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (Motion patch 4) lanterns worn at the hip (belt slot) and on a pole on the back (body slot)
 		com.jaymospowers.client.baubles.WornLanterns.init();
 		com.jaymospowers.client.alchemy.AlchemyClient.init();
+		// (Andy's pick D3) corruption shows on the body: veins by the meter's stage, bright once purified
+		CorruptionLook.init();
 		WindPowerClient.init();
 		ArsenalPowerClient.init();
 		WebPowerClient.init();
@@ -397,6 +413,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.power.zfighter.ZFighterPowerClient.init();
 		// (Awakening picks) the power trials page and the pinned trial
 		com.jaymospowers.client.trials.TrialsScreen.register();
+		com.jaymospowers.client.power.nanite.NanoScreen.registerTab();
 		com.jaymospowers.client.boss.BossShareCard.register();
 		com.jaymospowers.client.bonebond.BoneironClient.init();
 		// (0.20.52) the stacked Aether hidden from under the clouds

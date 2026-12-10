@@ -92,8 +92,10 @@ public final class Table {
 		return Recipes.extraWanted(this, stack);
 	}
 
-	/** What a sandwich was stacked from (in order), for its run. */
+	/** What a sandwich was stacked from (in order), or what went in a mixed stir-fry, for its run. */
 	List<ItemStack> taken = List.of();
+	/** What each of the steamer's baskets holds, for the steaming that starts next (see {@link #consumeBaskets}). */
+	List<Dish> baskets = List.of();
 
 	boolean put(ServerPlayer player, ItemStack held) {
 		if (placed.size() >= MAX_PLACED || !wanted(held)) {
@@ -286,8 +288,8 @@ public final class Table {
 
 	/** Uses up what {@code pick} needs from the worktop and gives what's left over back to {@code starter}. */
 	void consume(Pick pick, ServerPlayer starter) {
-		if (pick.kind() == Pick.Kind.SANDWICH) {
-			// the whole stack is the sandwich
+		if (pick.takesAll()) {
+			// the whole stack is the sandwich (or the stir-fry)
 			taken = new ArrayList<>(placed);
 			placed.clear();
 			changed();
@@ -299,24 +301,76 @@ public final class Table {
 			if (used == null || !used[i]) {
 				keep.add(placed.get(i));
 			} else {
-				Step remainderStep = null;
-				for (Step step : pick.ingredients().keySet()) {
-					if (step.matches(placed.get(i))) {
-						remainderStep = step;
-						break;
-					}
-				}
-				// a keg's or a kettle's water bottles go on to hold the drinks (the run hands back any left empty)
-				boolean bottled = (pick.kind() == Pick.Kind.KEG || pick.kind() == Pick.Kind.TEA) && remainderStep == Step.WATER_BOTTLE;
-				if (remainderStep != null && remainderStep.remainder() != null && !bottled) {
-					Kitchen.give(starter, new ItemStack(remainderStep.remainder()));
-				}
+				leaveRemainder(pick, placed.get(i), starter);
 			}
 		}
 		placed.clear();
 		for (ItemStack stack : keep) {
 			Kitchen.give(starter, stack);
 		}
+		changed();
+	}
+
+	/** What using up {@code stack} for {@code pick} leaves (a honey bottle's glass) goes to the cook. */
+	private static void leaveRemainder(Pick pick, ItemStack stack, ServerPlayer starter) {
+		Step remainderStep = null;
+		for (Step step : pick.ingredients().keySet()) {
+			if (step.matches(stack)) {
+				remainderStep = step;
+				break;
+			}
+		}
+		// a keg's or a kettle's water bottles go on to hold the drinks (the run hands back any left empty)
+		boolean bottled = (pick.kind() == Pick.Kind.KEG || pick.kind() == Pick.Kind.TEA) && remainderStep == Step.WATER_BOTTLE;
+		if (remainderStep != null && remainderStep.remainder() != null && !bottled) {
+			Kitchen.give(starter, new ItemStack(remainderStep.remainder()));
+		}
+	}
+
+	/**
+	 * The steamer: fills up to {@code count} baskets from what lies here, {@code first} in the first and then whatever
+	 * else it makes (the same again, or another of {@link #picks}), one dish to a basket; what's left goes back to the
+	 * cook. The baskets are kept in {@link #baskets} for the run.
+	 */
+	void consumeBaskets(Pick first, ServerPlayer starter, int count) {
+		List<ItemStack> left = new ArrayList<>(placed);
+		List<Dish> filled = new ArrayList<>();
+		List<Pick> order = new ArrayList<>();
+		order.add(first);
+		for (Pick other : picks) {
+			if (other.kind() == Pick.Kind.STEAM && other.dish() != null && !order.contains(other)) {
+				order.add(other);
+			}
+		}
+		boolean any = true;
+		while (filled.size() < Math.max(1, count) && any) {
+			any = false;
+			for (Pick pick : order) {
+				if (filled.size() >= Math.max(1, count)) {
+					break;
+				}
+				boolean[] used = cover(left, pick.ingredients());
+				if (used == null) {
+					continue;
+				}
+				List<ItemStack> keep = new ArrayList<>();
+				for (int i = 0; i < left.size(); i++) {
+					if (used[i]) {
+						leaveRemainder(pick, left.get(i), starter);
+					} else {
+						keep.add(left.get(i));
+					}
+				}
+				left = keep;
+				filled.add(pick.dish());
+				any = true;
+			}
+		}
+		placed.clear();
+		for (ItemStack stack : left) {
+			Kitchen.give(starter, stack);
+		}
+		baskets = filled;
 		changed();
 	}
 

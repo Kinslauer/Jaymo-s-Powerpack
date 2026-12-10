@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.blossomland.BlossomBlocks;
 import com.jaymoskingdoms.blossomland.BlossomFurnishings;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -51,12 +52,15 @@ final class Blossom {
 		if (rice == null) {
 			return null;
 		}
+		Block sticky = KitchenCompat.stickyRiceCrop();
 		Buildings.Sketch s = new Buildings.Sketch("blossom_paddy", PADDY_WIDTH, PADDY_DEPTH, 3);
 		for (int x = 0; x < PADDY_WIDTH; x++) {
 			for (int z = 0; z < PADDY_DEPTH; z++) {
 				boolean bund = x == 0 || x == PADDY_WIDTH - 1 || z == 0 || z == PADDY_DEPTH - 1;
 				s.set(x, 0, z, (bund ? Blocks.PACKED_MUD : Blocks.MUD).defaultBlockState());
-				s.set(x, 1, z, bund ? Blocks.PACKED_MUD.defaultBlockState() : rice.defaultBlockState());
+				// (the last two rows by the far bund: sticky rice, Wok & Bowl's, for the steamer and the rice cakes)
+				Block crop = sticky != null && x >= PADDY_WIDTH - 3 ? sticky : rice;
+				s.set(x, 1, z, bund ? Blocks.PACKED_MUD.defaultBlockState() : crop.defaultBlockState());
 			}
 		}
 		return s.done();
@@ -135,10 +139,15 @@ final class Blossom {
 		if (w >= 9 || k.chance(0.5)) {
 			s.bed(w - 1, 1, d - 2, Direction.SOUTH, FUTON);
 		}
-		s.set(mid, 1, zm, w >= 9 || d >= 9 ? BlossomFurnishings.HEARTH.defaultBlockState()
+		boolean hearth = w >= 9 || d >= 9;
+		s.set(mid, 1, zm, hearth ? BlossomFurnishings.HEARTH.defaultBlockState()
 			: Buildings.Sketch.facing(k.p.trapdoor().getBlock(), Direction.NORTH));
 		s.set(2, 1, front + 1, BONSAI);
 		s.set(w - 1, 1, front + 1, BlossomFurnishings.TANSU.defaultBlockState().setValue(BarrelBlock.FACING, Direction.WEST));
+		if (hearth) {
+			// (Wok & Bowl) the wok on the hearth, a steamer kept on the tansu for when it's wanted
+			wokKit(s, mid, 2, zm, w - 1, 2, front + 1, 1);
+		}
 		s.set(mid, ridge - 1, (d + 1) / 2, Buildings.Sketch.hanging(BlossomBlocks.PAPER_LANTERN));
 		// a lantern by the door, hung from the eaves
 		if (k.chance(0.6)) {
@@ -259,11 +268,22 @@ final class Blossom {
 		storey(s, k, 1, w, 1, d, 1, 3, 0);
 		s.door(mid, 1, 1, Direction.NORTH, BlossomFurnishings.SLIDING_DOOR);
 		s.hip(0, w + 1, 0, d + 1, 4, k.roofStairs, k.roofSlab);
+		DyeColor[] colours = {DyeColor.RED, DyeColor.ORANGE, DyeColor.PURPLE, DyeColor.CYAN};
+		int c = 0;
 		for (int x : new int[] {3, w - 2}) {
-			Buildings.table(s, k, x, 1, 3, false);
-			Buildings.table(s, k, x, 1, 6, false);
+			for (int z : new int[] {3, 6}) {
+				Buildings.table(s, k, x, 1, z, false);
+				// (Wok & Bowl) floor cushions round the table, on the tatami where the stools would be
+				BlockState cushion = KitchenCompat.cushion(colours[c++ % colours.length]);
+				if (cushion != null) {
+					s.set(x, 1, z - 1, cushion);
+					s.set(x, 1, z + 1, cushion);
+				}
+			}
 		}
 		s.set(mid, 1, 5, BlossomFurnishings.HEARTH.defaultBlockState());
+		// (Wok & Bowl) the wok on the hearth, the steamer two baskets high on the back counter
+		wokKit(s, mid, 2, 5, mid, 2, d - 1, 2);
 		for (int x = 3; x <= w - 4; x++) {
 			s.set(x, 1, d - 1, BlossomFurnishings.TANSU.defaultBlockState().setValue(BarrelBlock.FACING, Direction.NORTH));
 		}
@@ -276,6 +296,58 @@ final class Blossom {
 		s.set(mid + 1, 3, 0, Buildings.Sketch.hanging(BlossomBlocks.PAPER_LANTERN));
 		return s.done();
 	}
+
+	/**
+	 * (Wok & Bowl) Kitchen's wok at {@code (wx, wy, wz)} (on a hearth) and its bamboo steamer {@code baskets} high at
+	 * {@code (sx, sy, sz)} (kept on a counter): nothing without Kitchen.
+	 */
+	private static void wokKit(Buildings.Sketch s, int wx, int wy, int wz, int sx, int sy, int sz, int baskets) {
+		BlockState wok = KitchenCompat.wok(), steamer = KitchenCompat.steamer(baskets);
+		if (wok != null) {
+			s.set(wx, wy, wz, wok);
+		}
+		if (steamer != null) {
+			s.set(sx, sy, sz, steamer);
+		}
+	}
+
+	/**
+	 * (Wok & Bowl) A noodle stall (5 x 5): the market stall's posts and awning over a raised counter, and behind it a
+	 * sunken hearth with the wok on it and the steamer stacked beside, a cask of stores and bowls; a cook keeps it as an
+	 * eatery ({@link Meals#eateries}) and sells hot bowls there. Without Kitchen, a plain market stall.
+	 */
+	static Blueprint noodleStall(Buildings.Kit k) {
+		BlockState wok = KitchenCompat.wok(), steamer = KitchenCompat.steamer(2);
+		if (wok == null || steamer == null) {
+			return Buildings.stall(k);
+		}
+		Buildings.Sketch s = new Buildings.Sketch(NOODLE_STALL, 5, 5, 4);
+		BlockState post = k.stripped;
+		for (int x = 0; x < 5; x++) {
+			for (int z = 0; z < 5; z++) {
+				s.set(x, 0, z, k.road);
+				// the awning: the village's colour, its edge in the accent
+				s.set(x, 3, z, x == 0 || x == 4 || z == 0 || z == 4 ? k.accentWool : k.wool);
+				if ((x == 0 || x == 4) && (z == 0 || z == 4)) {
+					s.set(x, 1, z, post);
+					s.set(x, 2, z, post);
+				}
+			}
+		}
+		for (int x = 1; x <= 3; x++) {
+			s.set(x, 1, 1, Buildings.Sketch.top(k.p.woodSlab()));
+		}
+		s.set(2, 1, 3, BlossomFurnishings.HEARTH.defaultBlockState());
+		s.set(2, 2, 3, wok);
+		s.set(1, 1, 3, Blocks.BARREL.defaultBlockState());
+		s.set(1, 2, 3, steamer);
+		s.set(3, 1, 3, BlossomFurnishings.TANSU.defaultBlockState().setValue(BarrelBlock.FACING, Direction.WEST));
+		s.set(2, 2, 0, Buildings.Sketch.hanging(BlossomBlocks.PAPER_LANTERN));
+		return s.done();
+	}
+
+	/** The noodle stall's entry among a village's buildings. */
+	static final String NOODLE_STALL = "noodle_stall";
 
 	/**
 	 * The dojo (9 x 9, the Blossom land's training hall; the school master stands at its middle): a bare tatami floor

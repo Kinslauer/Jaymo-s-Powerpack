@@ -97,6 +97,8 @@ import org.jspecify.annotations.Nullable;
  * panes. An amethyst shard.</li>
  * <li><b>Parry gauntlet</b> (Darktide): held up, a blow met in its first moment is turned aside and its striker staggered. It wears.</li>
  * <li><b>Chain hook</b> (Arsenal): a creature in reach is hooked and yanked to you. An iron nugget for the hook.</li>
+ * <li><b>Wrist cable</b> (Gravity's scrap cable): yanks a creature in (heavy armour loses its balance), pulls you to a wall, or in
+ * the air looking down, drags you into a slam ({@link WristCable}). An iron nugget.</li>
  * <li><b>Growth band</b> (Xenoform): half a minute bigger, tougher, stronger and longer-armed, then worn out. Glowstone dust.</li>
  * <li><b>Ki blaster</b> (the Z Fighter): a bolt of stored force at what you aim at. Redstone.</li>
  * <li><b>Blink coil</b> (endermen): you are where you looked, up to twelve blocks off. A chorus fruit.</li>
@@ -179,6 +181,7 @@ public final class MimicGadgets {
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(MimicGadgets::tick);
+		WristCable.register();
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(MimicGadgets::allowDamage);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.player));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
@@ -209,7 +212,7 @@ public final class MimicGadgets {
 		if (item != null) {
 			return item;
 		}
-		return m == Mimic.REACTOR ? BuiltInRegistries.ITEM.getValue(Mimic.REACTOR_ITEM) : net.minecraft.world.item.Items.AIR;
+		return m.foreignItem != null ? BuiltInRegistries.ITEM.getValue(m.foreignItem) : net.minecraft.world.item.Items.AIR;
 	}
 
 	/** Whether {@code stack} is the gadget that copies {@code m}. */
@@ -272,6 +275,7 @@ public final class MimicGadgets {
 				case SMOTHER -> smother(sp, server);
 				case SONIC -> sonic(sp, server);
 				case CHAIN -> chain(sp, server);
+				case WIRE -> WristCable.shoot(sp, server);
 				case GROWTH -> growth(sp, server);
 				case KI -> ki(sp, server);
 				case BLINK -> blink(sp, server);

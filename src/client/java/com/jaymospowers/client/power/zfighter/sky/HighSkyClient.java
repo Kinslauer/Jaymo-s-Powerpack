@@ -238,7 +238,8 @@ public final class HighSkyClient {
 			poseStack.scale(spread, spread, spread);
 		}
 		// home's turn under deep space's still sun (radians, once a home day)
-		double spin = Math.PI * 2.0 * (Math.floorMod(level.getOverworldClockTime(), Solar.HOME_DAY) + partial) / Solar.HOME_DAY;
+		long clock = level.getOverworldClockTime();
+		double spin = Math.PI * 2.0 * (Math.floorMod(clock, Solar.HOME_DAY) + partial) / Solar.HOME_DAY;
 		context.submitNodeCollector().submitCustomGeometry(poseStack, type, (pose, buffer) -> {
 			dome(buffer, pose, alpha, deep);
 			if (deep) {
@@ -246,16 +247,19 @@ public final class HighSkyClient {
 				stars(buffer, pose, 1.0F, 0.0F, fade);
 				sun(buffer, pose, DEEP_SUN, DEEP_SUN_SCALE, alpha);
 				for (int world = 0; world < FAR_CELLS.length; world++) {
-					far(buffer, pose, SpaceFlight.planet(world), SpaceFlight.radius(world), FAR_CELLS[world], camera, alpha, false, true);
+					Vec3 centre = SpaceFlight.planet(world);
+					far(buffer, pose, centre, SpaceFlight.radius(world), FAR_CELLS[world], camera, alpha, false, true, slide(world, centre, camera, clock, partial));
 				}
 				for (int i = 0; i < POD_WORLDS.length; i++) {
 					Vec3 centre = SpaceFlight.centre(POD_WORLDS[i]);
 					if (centre != null) {
 						// the blue giant is a star: it shines, not lit
-						far(buffer, pose, centre, SpaceFlight.size(POD_WORLDS[i]), POD_CELLS[i], camera, alpha, false, POD_WORLDS[i] != ZFighterSpace.GIANT);
+						far(buffer, pose, centre, SpaceFlight.size(POD_WORLDS[i]), POD_CELLS[i], camera, alpha, false, POD_WORLDS[i] != ZFighterSpace.GIANT,
+							slide(POD_WORLDS[i], centre, camera, clock, partial));
 					}
 				}
-				far(buffer, pose, SpaceFlight.HOME_CENTRE, SpaceFlight.HOME_RADIUS, HOME_CELL, camera, alpha, true, true);
+				// home's picture holds still (Andy: "only its city lights turn"), so flying up still comes out over where you left
+				far(buffer, pose, SpaceFlight.HOME_CENTRE, SpaceFlight.HOME_RADIUS, HOME_CELL, camera, alpha, true, true, Double.NaN);
 				cities(buffer, pose, SpaceFlight.HOME_CENTRE.subtract(camera), SpaceFlight.HOME_RADIUS, spin, alpha);
 				return;
 			}
@@ -366,13 +370,26 @@ public final class HighSkyClient {
 	}
 
 	/**
+	 * How far {@code world}'s picture is slid round its ball as seen from {@code camera} (a share of its width, {@link
+	 * Solar#turned}): Rustfall and Glacia turn on their own days, the Pale Moon keeps one face to home and the Verdant World one
+	 * face to its giant. NaN keeps the picture as it is.
+	 */
+	private static double slide(int world, Vec3 centre, Vec3 camera, long clock, float partial) {
+		Vec3 facing = world == ZFighterSpace.MOON ? SpaceFlight.HOME_CENTRE : world == ZFighterSpace.VERDANT ? SpaceFlight.centre(ZFighterSpace.GIANT) : null;
+		Vec3 towards = facing == null ? Vec3.ZERO : facing.subtract(centre);
+		return Solar.turned(world, camera.x - centre.x, camera.z - centre.z, towards.x, towards.z, clock, partial);
+	}
+
+	/**
 	 * A world of {@code radius} hanging at {@code centre} in deep space, as seen from {@code camera}: its true size on the sky, so it
 	 * grows as you near it. Laid on the sky round the camera in a curved grid ({@link #FAR_GRID}), so however much of the view it
 	 * fills it stays inside the dome. Home has its air glowing round its edge. A {@code lit} world is lit from deep space's sun
 	 * ({@link #DEEP_SUN}): a day half, a night half by starlight, and a soft line between ({@link #lit}).
+	 * With {@code slide} (a share of the picture's width, not NaN) the picture is slid round the ball that far, coming in
+	 * again on the other side: the grid gets one more column edge where it wraps, so no square straddles the seam.
 	 */
 	private static void far(VertexConsumer buffer, PoseStack.Pose pose, Vec3 centre, double radius, int[] cell, Vec3 camera, int alpha, boolean air,
-		boolean lit) {
+		boolean lit, double slide) {
 		Vec3 to = centre.subtract(camera);
 		double distance = Math.max(to.length(), 1.0E-3);
 		double half = Math.min(Math.asin(Math.min(0.999, radius / Math.max(distance, radius))), Math.toRadians(FAR_MOST_DEGREES));
@@ -387,20 +404,36 @@ public final class HighSkyClient {
 			halo(buffer, pose, n, side, up, half, at - 0.5F, alpha);
 		}
 		float u0 = cell[0] * 16.0F / 64.0F, v0 = cell[1] * 16.0F / 64.0F, cellUv = 0.25F / FAR_GRID;
+		// the column edges across the picture (-1 to 1), with the seam where a slid picture wraps
+		double shift = Double.isNaN(slide) ? 0.0 : slide - Math.floor(slide);
+		double seam = 1.0 - 2.0 * shift;
+		boolean split = shift > 1.0E-4 && seam > -1.0 && seam < 1.0 && Math.abs(seam * FAR_GRID - Math.round(seam * FAR_GRID)) > 1.0E-4;
+		double[] cols = new double[FAR_GRID + (split ? 2 : 1)];
+		for (int i = 0, c = 0; i <= FAR_GRID; i++) {
+			double edge = 2.0 * i / FAR_GRID - 1.0;
+			if (split && c > 0 && cols[c - 1] < seam && seam < edge) {
+				cols[c++] = seam;
+			}
+			cols[c++] = edge;
+		}
 		// each corner of the grid takes the light of the part of the ball under it, so the line from day to night runs smooth
-		int[][] k = new int[FAR_GRID + 1][FAR_GRID + 1];
-		for (int i = 0; i <= FAR_GRID; i++) {
+		int[][] k = new int[cols.length][FAR_GRID + 1];
+		for (int i = 0; i < cols.length; i++) {
 			for (int j = 0; j <= FAR_GRID; j++) {
-				double a = (2.0 * i / FAR_GRID - 1.0) * reach, b = (1.0 - 2.0 * j / FAR_GRID) * reach;
+				double a = cols[i] * reach, b = (1.0 - 2.0 * j / FAR_GRID) * reach;
 				float light = lit ? lit(n.add(side.scale(a)).add(up.scale(b)).normalize(), to, radius) : 1.0F;
 				k[i][j] = alpha << 24 | mix(NIGHT_SIDE, 0xFFFFFF, light);
 			}
 		}
-		for (int i = 0; i < FAR_GRID; i++) {
+		for (int i = 0; i + 1 < cols.length; i++) {
+			// where across the picture this column's middle falls once slid (0-1), and its width
+			double width = (cols[i + 1] - cols[i]) / 2.0, middle = shift + ((cols[i] + cols[i + 1]) / 2.0 + 1.0) / 2.0;
+			middle -= Math.floor(middle);
+			float ua = u0 + (float) (middle - width / 2.0) * 0.25F, ub = u0 + (float) (middle + width / 2.0) * 0.25F;
+			double a0 = cols[i] * reach, a1 = cols[i + 1] * reach;
 			for (int j = 0; j < FAR_GRID; j++) {
-				double a0 = (2.0 * i / FAR_GRID - 1.0) * reach, a1 = (2.0 * (i + 1) / FAR_GRID - 1.0) * reach;
 				double b0 = (1.0 - 2.0 * j / FAR_GRID) * reach, b1 = (1.0 - 2.0 * (j + 1) / FAR_GRID) * reach;
-				float ua = u0 + i * cellUv, ub = ua + cellUv, va = v0 + j * cellUv, vb = va + cellUv;
+				float va = v0 + j * cellUv, vb = va + cellUv;
 				quad(buffer, pose,
 					onPlane(n, side, up, a0, b0, at), k[i][j], ua, va,
 					onPlane(n, side, up, a1, b0, at), k[i + 1][j], ub, va,

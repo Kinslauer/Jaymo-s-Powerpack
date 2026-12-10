@@ -157,4 +157,9 @@ public final class CelestialCommand {
 			overworld.clockManager().setPaused(clock, false);
 		}
 	}
+
+	/** (Andy's pick D4, draining) the Hand's cooldowns end now. */
+	public static void refresh(ServerPlayer player) {
+		java.util.Arrays.fill(cooldowns(player), 0L);
+	}
 }

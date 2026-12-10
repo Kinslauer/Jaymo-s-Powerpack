@@ -77,12 +77,22 @@ public final class FutureFerals {
 			}
 		}
 		ServerLevel level = server.getLevel(Future.FUTURE);
-		if (level == null || level.players().isEmpty()) {
-			return;
+		if (level != null && !level.players().isEmpty()) {
+			if (server.getTickCount() % GUN_EVERY == 0) {
+				shoot(level);
+			}
+			hordes(server, level, false);
 		}
-		if (server.getTickCount() % GUN_EVERY == 0) {
-			shoot(level);
+		// (Z Fighter's beat sheet, Y4) the Warrior-born dead rise in the ruins under the Maw too, from hives of their own; the
+		// Maw's gunners fire with the other worlds' above
+		ServerLevel maw = MawHoldouts.level(server);
+		if (maw != null && !maw.players().isEmpty()) {
+			hordes(server, maw, true);
 		}
+	}
+
+	/** The dead of {@code level} sprint, listen and come out of their hives; the future's machines, or the Maw's holdouts, are seen to. */
+	private static void hordes(MinecraftServer server, ServerLevel level, boolean maw) {
 		if (server.getTickCount() % SPRINT_EVERY == 0) {
 			sprint(level);
 		}
@@ -90,14 +100,23 @@ public final class FutureFerals {
 			return;
 		}
 		for (ServerPlayer player : level.players()) {
-			if (player.isSpectator() || player.isCreative() || !player.isAlive()) {
+			if (player.isSpectator() || !player.isAlive()) {
+				continue;
+			}
+			if (maw) {
+				// (a creative player still sees the bases raised, but draws nothing)
+				MawHoldouts.check(level, player);
+			}
+			if (player.isCreative()) {
 				continue;
 			}
 			List<Zombie> near = level.getEntitiesOfClass(Zombie.class, player.getBoundingBox().inflate(COUNT_RADIUS), z -> z.entityTags().contains(TAG));
 			listen(player, near);
-			FutureMachines.check(level, player);
+			if (!maw) {
+				FutureMachines.check(level, player);
+			}
 		}
-		FutureHives.tick(level);
+		FutureHives.tick(level, maw ? MawHoldouts.HIVES : FutureHives.FUTURE_GRID);
 	}
 
 	/** Every gunner near a player fires if it can (each keeps its own reload). */
@@ -202,7 +221,7 @@ public final class FutureFerals {
 		Mob nearest = null;
 		double best = SIGHT * SIGHT;
 		for (Mob mob : feral.level().getEntitiesOfClass(Mob.class, feral.getBoundingBox().inflate(SIGHT),
-			m -> m.isAlive() && (FutureAndroids.is(m) || FutureTroopers.is(m)))) {
+			m -> m.isAlive() && (FutureAndroids.is(m) || FutureTroopers.is(m) || m instanceof MawWalker))) {
 			double d = feral.distanceToSqr(mob);
 			if (d < best && feral.hasLineOfSight(mob)) {
 				best = d;

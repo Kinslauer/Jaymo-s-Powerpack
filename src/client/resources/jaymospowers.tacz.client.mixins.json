@@ -7,7 +7,8 @@
 		"TaczMannequinAnimMixin",
 		"TaczLaserBeamMixin",
 		"TaczRecoilMixin",
-		"TaczAttachmentLaserMixin"
+		"TaczAttachmentLaserMixin",
+		"TaczShootKeyMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

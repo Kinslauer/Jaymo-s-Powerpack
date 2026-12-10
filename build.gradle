@@ -51,6 +51,12 @@ def packMods = [
 	[dep: "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}", cf: [306612, 10037041]],
 	[dep: "maven.modrinth:balm:26.3.0.3+fabric-26.3", cf: [531761, 9035245]],
 	[dep: "maven.modrinth:cooking-for-blockheads:26.3.0.2+fabric-26.3", cf: [231484, 9035244]],
+	// Trash Slot 26.3.0.2 (all rights reserved, BlayTheNinth; its permissions page allows any modpack, shipped unchanged by
+	// id): a slot that deletes what's dropped in it, keeping the last item to take back; Delete and Shift+Delete keys. Andy,
+	// 2026-12-10: "take up that pesky bauble slot on the left of the inventory". Kitchen starts it beside the helmet
+	// (kitchen client/compat/TrashSlotSpot) and Powers' powers tab moves under it (client/PowerInventoryTab). Needs Balm
+	// 26.3.0.3 (above). Client and server.
+	[dep: "maven.modrinth:trashslot:26.3.0.2+fabric-26.3", cf: [235577, 9406275]],
 	// Balkon's WeaponMod: Legacy (MIT): the Pocket Arsenal pulls its weapons from the registry, so no compile dependency
 	[dep: "maven.modrinth:balkons-weaponmod-legacy:Fabric-26.3-1.25.2", cf: [1033985, 9269545]],
 	[dep: "maven.modrinth:architectury-api:22.0.5+fabric", cf: [419699, 9111314]],
@@ -339,6 +345,11 @@ def packMods = [
 	// dropped item under your crosshair, with its mod, health and what it's doing. Works with JEI. Blocks show nothing;
 	// living things show only for the one your hail holds, and nothing shows in combat mode (client/compat/JadeOnHails).
 	[dep: "maven.modrinth:jade:71CTWqdE", cf: [324717, 9042194]],
+	// Field Guide (code MIT, art all rights reserved, evanbones and Kobber; github.com/evanbones/Field-Guide; shipped unchanged):
+	// a per-player book of beasts and plants, filled by looking at them through a spyglass. Kingdoms' fieldguide package ties
+	// it to Rangers and Druids and supplies our own chapters; FieldGuidePreset sets its options once, and it opens from the
+	// H menu (KeyConflicts frees its B key).
+	[dep: "maven.modrinth:field-guide:6TD05fyJ", cf: [1470590, 10103520]],
 	// The Lost Cities (MIT, McJty; github.com/McJtyMods/LostCities; shipped unchanged): only in the Chrono future, where
 	// its "ancient" ruined cities run on past Los Perrito (power/chrono/future/FutureCities); the overworld is left alone
 	// unless someone picks a Lost Cities profile when making a world. Needs Forge Config API Port (above). McJty's own
@@ -490,6 +501,15 @@ def packMods = [
 	// Imprints, Effectual, Vanilla Fireflies, Windy, Visuality and Interactive Foliage already draw those. Andy,
 	// 2026-12-01: "it's waves are nice, and the other effects are a good bonus that we lack".
 	[dep: "curse.maven:living-horizons-1770037:9687357", cf: [1770037, 9687357], dev: false],
+	// Flowing Fluids 2.0.3 (LGPL-3.0, Traben; github.com/Traben-0/flowing_fluids, shipped unchanged): water flows, levels out
+	// and runs dry instead of copying itself; seas, rivers and swamps refill, rain refills ponds, puddles dry up. Andy,
+	// 2026-12-10: "a far less expensive way to simulate the water". Needed on the server and every client. Set up once per
+	// install by core/FlowingFluidsPreset (leveled waterlogging off, no world-gen plugging, farmland and breeding don't
+	// drain water, water moves only within 64 blocks of a player, compat/FlowingFluidsCompat keeps it there); Kitchen's own
+	// finite water steps aside for it (kitchen climate/FiniteWaterMixins) and tide-held water is left alone
+	// (mixin/SeaTidesFluidMixin, SeaTidesRandomTickMixin). It draws water with the game's own renderer, so Living Horizons'
+	// waves stay.
+	[dep: "maven.modrinth:flowing-fluids:8BCPd7X9", cf: [1108809, 10182807]],
 	// Particle Rain (MIT, PigCart): rain and snow as falling particles with splashes. Client-only. 4.0.3.
 	// Biome Blends (MIT): smoother colour blending between biomes. 1.5.1.
 	[dep: "maven.modrinth:particle-rain:ddleyxF8", cf: [421897, 9430146]],
@@ -761,9 +781,8 @@ def packModsNoCf = [
 	// --- Sensible MC picks: moving and sitting ---
 	// Take a Seat! (MIT, Icywhenhot): 20+ sitting poses. Client and server. 1.0.4 for 26.3.
 	[dep: "maven.modrinth:tas:Rw0pkzPu", cf: null],
-	// Better Climbing (CC0-1.0, artemisSystem): ladders, vines and scaffolding climb better. Client-only. 6-fabric for
-	// 26.3.
-	[dep: "maven.modrinth:better-climbing:dUxGZmcn", cf: null],
+	// Better Climbing and Ladder Sense are out (Andy 2026-12-09: ladder climbing at vanilla's pace, Sneak and Sprint change
+	// it): their sped-up, look-driven climbing jumped straight to full speed. Powers' LadderMoves keeps the parts we want.
 	// Cut Through (MPL-2.0, Fuzs): swing through tall grass to hit the mob behind it. Needs Puzzles Lib and Forge Config
 	// API Port. Client-only. 26.3.0 for 26.3.
 	[dep: "maven.modrinth:cut-through:PCWjwufI", cf: null],
@@ -913,8 +932,6 @@ def packModsNoCf = [
 	[dep: "maven.modrinth:leashes:juXFEalK", cf: null],
 	// Smooth Sail (CC0, armaninyow): boat steering ramps up over a second instead of snapping. Client-only. 2.2.0 for 26.3.
 	[dep: "maven.modrinth:smooth-sail:sY8WzbqM", cf: null],
-	// Ladder Sense (CC0, atperry7): climbing speed follows your gaze, faster looking up, a slide looking down. 1.3.0 for 26.3.
-	[dep: "maven.modrinth:ladder-sense:pILYuRKa", cf: null],
 	// Talek's Better Forest (its LICENSE file is CC0, its metadata says MIT; free either way, shipped unchanged with its
 	// own licence file inside): structure-built trees instead of vanilla's generated ones. New chunks only. 1.3.5 for 26.3.
 	[dep: "maven.modrinth:taleks-better-forest:UGEQIFPX", cf: null],
@@ -1675,4 +1692,69 @@ java {
 // The pack's licence notice (LICENSE at the repo root) ships in the jar as LICENSE_jaymos.
 jar {
 	from(file("LICENSE")) { rename { "LICENSE_jaymos" } }
+}
+
+// (Nanotech Body pick Z4) Game tests for the nanite body and what grew out of it: gradlew runGametest starts a bare server
+// with Powers and only the mods it needs (Kitchen, Cooking for Blockheads, Balm, GeckoLib, Trinkets, and the two its
+// mixins always work on), runs every test in
+// src/gametest (entrypoint "fabric-gametest") and stops, failing if one did. The whole dev pack isn't loaded: it doesn't
+// start on its own (MC2 Interactive Foliage wants Sway), and a bare server is quick enough for every PR (pr-checks.yml).
+sourceSets {
+	gametest {
+		compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output + sourceSets.client.compileClasspath + sourceSets.client.output
+	}
+}
+configurations {
+	gametestMods {
+		canBeConsumed = false
+		canBeResolved = true
+		transitive = false
+	}
+}
+dependencies {
+	gametestMods "maven.modrinth:balm:26.3.0.3+fabric-26.3"
+	gametestMods "maven.modrinth:cooking-for-blockheads:26.3.0.2+fabric-26.3"
+	gametestMods "maven.modrinth:trinkets-updated:GjCPLWaf"
+	gametestMods "maven.modrinth:geckolib:kSxHvs99"
+	// (jaymospowers.mixins.json works on these two, so a server with Powers always has them)
+	gametestMods "maven.modrinth:balkons-weaponmod-legacy:Fabric-26.3-1.25.2"
+	gametestMods "maven.modrinth:ambient-creatures:sJb88U80"
+	gametestMods "maven.modrinth:architectury-api:22.0.5+fabric"
+	gametestMods "maven.modrinth:cloth-config:26.3.159+fabric"
+	// (the dev game's Minecraft has its interfaces injected into Avatar, so it can't start without it)
+	gametestMods "maven.modrinth:player-animation-library:xJ30QmpE"
+}
+// (Kitchen as built from kitchen/ when it has been, as the pack ships it; else the jar in libs/)
+def kitchenBuilt = file("kitchen/build/libs/jaymos-kitchen-${kitchenSourceProps.version}.jar")
+sourceSets.gametest.runtimeClasspath = sourceSets.gametest.output + sourceSets.main.output + sourceSets.client.output +
+	sourceSets.main.runtimeClasspath.minus(configurations.localRuntime) + (kitchenBuilt.exists() ? files(kitchenBuilt) : kitchenJar) +
+	configurations.gametestMods
+loom {
+	mods {
+		"jaymospowers-test" {
+			sourceSet sourceSets.gametest
+		}
+	}
+	runs {
+		gametest {
+			server()
+			name "Game Test"
+			source sourceSets.gametest
+			runDir "build/gametest"
+			vmArg "-Xmx1536M"
+			property "fabric-api.gametest"
+			property "fabric-api.gametest.report-file", "${project.layout.buildDirectory.get().asFile}/gametest/junit.xml"
+		}
+		// Nanotech Body's own photo-shoot tests, in a real game window: screenshots land in build/clientgametest/screenshots
+		// and "[nanotech-test]" lines in the log. NANOTECH_ONLY=climb,ball (or NANOTECH_SKIP=...) picks the parts.
+		clientGametest {
+			client()
+			name "Client Game Test"
+			source sourceSets.gametest
+			runDir "build/clientgametest"
+			vmArg "-Xmx4G"
+			property "fabric.client.gametest"
+			property "fabric.client.gametest.testModResourcesPath", file("src/gametest/resources").absolutePath
+		}
+	}
 }

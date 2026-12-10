@@ -251,6 +251,7 @@ public final class GravityCometRam {
 		level.sendParticles(MagicFx.VOID, centre.x, centre.y + 0.5, centre.z, 40, 1.0, 0.6, 1.0, 0.3);
 		Debris.puff(level, at, level.getBlockState(at), 2.0F);
 		Debris.ring(level, at, 3, 1.0F);
+		com.jaymospowers.core.fx.EarthFx.quake(level, centre, 3.0F);
 		Shakes.heavy(player, centre, 16.0, (float)Mth.clamp(speed * 0.45, 0.3, 0.9));
 	}
 

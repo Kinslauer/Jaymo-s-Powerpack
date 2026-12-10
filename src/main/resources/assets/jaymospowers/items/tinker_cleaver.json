@@ -261,6 +261,34 @@
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/cleaver/handle_silver_steel"
                   }
+                },
+                {
+                  "when": "cobalt",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/cleaver/handle_cobalt"
+                  }
+                },
+                {
+                  "when": "manyullyn",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/cleaver/handle_manyullyn"
+                  }
+                },
+                {
+                  "when": "queen_slime",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/cleaver/handle_queen_slime"
+                  }
+                },
+                {
+                  "when": "hepatizon",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/cleaver/handle_hepatizon"
+                  }
                 }
               ],
               "fallback": {
@@ -521,6 +549,34 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/cleaver/head_broken_silver_steel"
                     }
+                  },
+                  {
+                    "when": "cobalt",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/head_broken_cobalt"
+                    }
+                  },
+                  {
+                    "when": "manyullyn",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/head_broken_manyullyn"
+                    }
+                  },
+                  {
+                    "when": "queen_slime",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/head_broken_queen_slime"
+                    }
+                  },
+                  {
+                    "when": "hepatizon",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/head_broken_hepatizon"
+                    }
                   }
                 ],
                 "fallback": {
@@ -776,6 +832,34 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/cleaver/head_silver_steel"
+                    }
+                  },
+                  {
+                    "when": "cobalt",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/head_cobalt"
+                    }
+                  },
+                  {
+                    "when": "manyullyn",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/head_manyullyn"
+                    }
+                  },
+                  {
+                    "when": "queen_slime",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/head_queen_slime"
+                    }
+                  },
+                  {
+                    "when": "hepatizon",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/head_hepatizon"
                     }
                   }
                 ],
@@ -1038,6 +1122,34 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/cleaver/shield_broken_silver_steel"
                     }
+                  },
+                  {
+                    "when": "cobalt",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/shield_broken_cobalt"
+                    }
+                  },
+                  {
+                    "when": "manyullyn",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/shield_broken_manyullyn"
+                    }
+                  },
+                  {
+                    "when": "queen_slime",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/shield_broken_queen_slime"
+                    }
+                  },
+                  {
+                    "when": "hepatizon",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/shield_broken_hepatizon"
+                    }
                   }
                 ],
                 "fallback": {
@@ -1293,6 +1405,34 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/cleaver/shield_silver_steel"
+                    }
+                  },
+                  {
+                    "when": "cobalt",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/shield_cobalt"
+                    }
+                  },
+                  {
+                    "when": "manyullyn",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/shield_manyullyn"
+                    }
+                  },
+                  {
+                    "when": "queen_slime",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/shield_queen_slime"
+                    }
+                  },
+                  {
+                    "when": "hepatizon",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/cleaver/shield_hepatizon"
                     }
                   }
                 ],
@@ -1550,6 +1690,34 @@
                   "model": {
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/cleaver/guard_silver_steel"
+                  }
+                },
+                {
+                  "when": "cobalt",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/cleaver/guard_cobalt"
+                  }
+                },
+                {
+                  "when": "manyullyn",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/cleaver/guard_manyullyn"
+                  }
+                },
+                {
+                  "when": "queen_slime",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/cleaver/guard_queen_slime"
+                  }
+                },
+                {
+                  "when": "hepatizon",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/cleaver/guard_hepatizon"
                   }
                 }
               ],
@@ -1814,6 +1982,34 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/cleaver/large/handle_silver_steel"
               }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/cleaver/large/handle_cobalt"
+              }
+            },
+            {
+              "when": "manyullyn",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/cleaver/large/handle_manyullyn"
+              }
+            },
+            {
+              "when": "queen_slime",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/cleaver/large/handle_queen_slime"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/cleaver/large/handle_hepatizon"
+              }
             }
           ],
           "fallback": {
@@ -2074,6 +2270,34 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/cleaver/large/head_broken_silver_steel"
                 }
+              },
+              {
+                "when": "cobalt",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/head_broken_cobalt"
+                }
+              },
+              {
+                "when": "manyullyn",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/head_broken_manyullyn"
+                }
+              },
+              {
+                "when": "queen_slime",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/head_broken_queen_slime"
+                }
+              },
+              {
+                "when": "hepatizon",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/head_broken_hepatizon"
+                }
               }
             ],
             "fallback": {
@@ -2329,6 +2553,34 @@
                 "model": {
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/cleaver/large/head_silver_steel"
+                }
+              },
+              {
+                "when": "cobalt",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/head_cobalt"
+                }
+              },
+              {
+                "when": "manyullyn",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/head_manyullyn"
+                }
+              },
+              {
+                "when": "queen_slime",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/head_queen_slime"
+                }
+              },
+              {
+                "when": "hepatizon",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/head_hepatizon"
                 }
               }
             ],
@@ -2591,6 +2843,34 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/cleaver/large/shield_broken_silver_steel"
                 }
+              },
+              {
+                "when": "cobalt",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/shield_broken_cobalt"
+                }
+              },
+              {
+                "when": "manyullyn",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/shield_broken_manyullyn"
+                }
+              },
+              {
+                "when": "queen_slime",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/shield_broken_queen_slime"
+                }
+              },
+              {
+                "when": "hepatizon",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/shield_broken_hepatizon"
+                }
               }
             ],
             "fallback": {
@@ -2846,6 +3126,34 @@
                 "model": {
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/cleaver/large/shield_silver_steel"
+                }
+              },
+              {
+                "when": "cobalt",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/shield_cobalt"
+                }
+              },
+              {
+                "when": "manyullyn",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/shield_manyullyn"
+                }
+              },
+              {
+                "when": "queen_slime",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/shield_queen_slime"
+                }
+              },
+              {
+                "when": "hepatizon",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/cleaver/large/shield_hepatizon"
                 }
               }
             ],
@@ -3103,6 +3411,34 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/cleaver/large/guard_silver_steel"
+              }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/cleaver/large/guard_cobalt"
+              }
+            },
+            {
+              "when": "manyullyn",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/cleaver/large/guard_manyullyn"
+              }
+            },
+            {
+              "when": "queen_slime",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/cleaver/large/guard_queen_slime"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/cleaver/large/guard_hepatizon"
               }
             }
           ],

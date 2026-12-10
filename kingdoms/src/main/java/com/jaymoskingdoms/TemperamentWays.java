@@ -324,8 +324,11 @@ public final class TemperamentWays {
 				yield line(villager, "timid.name", name(villager));
 			}
 			case SUSPICIOUS -> {
+				// (Andy, 2026-12-09: asked again, it said the same thing and the talk "went nowhere") still waiting on your
+				// business: they say so in other words, and the wheel has your answers to it (client TalkFirst)
+				boolean waiting = awaitsBusiness(player, villager);
 				BUSINESS_WAIT.put(pair(villager, player), level.getGameTime() + BUSINESS_TICKS);
-				yield line(villager, "suspicious.ask");
+				yield line(villager, waiting ? "suspicious.again" : "suspicious.ask");
 			}
 			case PROUD -> {
 				Faction f = Approaches.home(level, villager);

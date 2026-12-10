@@ -63,10 +63,13 @@ import org.jspecify.annotations.Nullable;
  * shaves, sneaking with scissors trims it back, a tailor does either. Villagers keep theirs as they like it.</li>
  * <li>Callings and lands have their looks ({@link #lookOf}): monks shaved, guards cropped, sailors in a tarred queue, the
  * north and the barbarians in braids, the blossom lands in topknots and buns.</li>
+ * <li>Villagers with afro hair keep it tied down in a low bun ({@link #TUCKED}); one in ten of them, one villager in fifty,
+ * wears it out, and says so.</li>
  * </ul>
  * With Immersive Hair Growth in the pack ({@link #IHG}; Andy, 2026-12-04: "put immersive hair growth in"), this state is
- * drawn as its 3D hair on everyone instead of as MCA's layers ({@link HairLooks}): its editor is the creator's Hair page
- * and the tailor's chair, and the comb quick-styles ({@link #combSelf}).
+ * drawn as its 3D hair on everyone instead of as MCA's layers ({@link HairLooks}): its editor opens from the creator's Hair
+ * page and in the tailor's chair, and the comb quick-styles ({@link #combSelf}). A player may wear MCA's own flat hair
+ * instead ({@link #CLASSIC}), as it was before.
  */
 public final class HairGrowth {
 	/** The shortest hair (a cropped head: no fringe, nothing down the back), and the shortest that keeps its fringe. */
@@ -117,6 +120,14 @@ public final class HairGrowth {
 	/** The looks of a land or a calling ({@link #lookOf}); {@link #PLAIN} is MCA's own. */
 	static final String PLAIN = "plain", MONK = "monk", GUARD = "guard", SAILOR = "sailor", NORTH = "north", BLOSSOM = "blossom",
 		NOBLE = "noble";
+	/**
+	 * Afro hair kept tied down in a low bun, out of the way (Andy, 2026-12-09: "it should most often be tied down and out of
+	 * the way. only 2% wear it out and comment on it"): every villager with afro hair takes it up ({@link #tucks}) but the few
+	 * who wear it out ({@link HairLooks#wearsAfroOut}); hair down to the collar and past is tied, a close crop stays as it is.
+	 */
+	static final String TUCKED = "tucked";
+	/** The shortest afro that is tied down (rows: the collar; shorter is a close crop). */
+	static final float TUCK_FROM = 1.0F;
 	/** A wig (Andy's C6 pick): curled hair to the shoulder blades, over the whole head; whatever the hair under it is. */
 	public static final String WIG_BACK = JaymosKingdoms.MOD_ID + ":skins/layered_hair/back/wig.png";
 	/** MCA's plain back layers that hair grows out into past the end of a style. */
@@ -247,6 +258,37 @@ public final class HairGrowth {
 	/** The beard a man picked in MCA's creator ({@link StartBeard}, days of growth), put on once his hair is next looked at. */
 	static final AttachmentType<Float> START_BEARD = AttachmentRegistry.create(JaymosKingdoms.id("hair_start_beard"),
 		builder -> builder.persistent(Codec.FLOAT));
+	/**
+	 * A player who wears MCA's own flat hair instead of the 3D hair (Andy, 2026-12-10: "players should also still be able to
+	 * choose the default hair options"): set when they pick one of MCA's styles, taken off when they press Done in the 3D
+	 * hair editor ({@link HairLooks#apply}). Villagers always wear the 3D hair.
+	 */
+	static final AttachmentType<Boolean> CLASSIC = AttachmentRegistry.create(JaymosKingdoms.id("hair_classic"),
+		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
+
+	/** Whether {@code who}'s hair is drawn as Immersive Hair Growth's 3D hair: everyone's, with it in, but a player who picked MCA's own. */
+	public static boolean threeD(LivingEntity who) {
+		return IHG && !(who instanceof Player p && Boolean.TRUE.equals(p.getAttached(CLASSIC)));
+	}
+
+	/**
+	 * {@code player} now wears MCA's flat hair ({@code classic}) or the 3D hair. Going flat forgets the 3D hair picked in the
+	 * creator, so the MCA style they pick next is their hair as it is; either way MCA's layers are laid out again for it.
+	 */
+	static void classic(ServerPlayer player, boolean classic) {
+		if (!IHG || Boolean.TRUE.equals(player.getAttached(CLASSIC)) == classic) {
+			return;
+		}
+		if (classic) {
+			player.setAttached(CLASSIC, true);
+			player.removeAttached(START_PICK);
+		} else {
+			player.removeAttached(CLASSIC);
+		}
+		if (McaCompat.LOADED && McaHair.has(player)) {
+			show(player, state(player.level(), player), null);
+		}
+	}
 
 	/** A comb (restyling within your length) or a tailor's chair ({@link HairSalon}), open for {@code player}. */
 	record Session(int kind, @Nullable UUID tailor, int fee, long opened, boolean paid) {
@@ -333,6 +375,7 @@ public final class HairGrowth {
 			SESSIONS.clear();
 			DYE_BEFORE.clear();
 			PENDING.clear();
+			AFRO_SAID.clear();
 		});
 		// leaving mid-sitting: the work is done all the same
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> finishCut(handler.player));
@@ -419,6 +462,12 @@ public final class HairGrowth {
 		State s = state(level, who);
 		if (!(who instanceof Player)) {
 			s = keepLook(level, who, s);
+			if (TUCKED.equals(s.look())) {
+				s = tuck(s);
+			}
+			if (who instanceof net.minecraft.world.entity.npc.villager.Villager v) {
+				afroRemark(level, v, s);
+			}
 		}
 		long now = level.getGameTime();
 		float length = s.length(), beard = s.beard();
@@ -526,6 +575,11 @@ public final class HairGrowth {
 
 	/** How long {@code who}'s hair can grow: to the hip, or (a man born to go bald, whose own hair is short) no further than short. */
 	private static float cap(LivingEntity who, State s) {
+		// a wayfarer's hair keeps to their own look (WayfarerLooks)
+		Float fixed = WayfarerLooks.length(who);
+		if (fixed != null) {
+			return fixed;
+		}
 		boolean bald = McaHair.man(who) && Math.floorMod(who.getUUID().getLeastSignificantBits(), BALD_ONE_IN) == 0
 			&& s.styled(BACK).isBlank() && HairCuts.natural(s.styled(BASE)) == 0;
 		if (bald) {
@@ -553,6 +607,10 @@ public final class HairGrowth {
 		if (who instanceof Player) {
 			return Float.MAX_VALUE;
 		}
+		Float fixed = WayfarerLooks.beard(who);
+		if (fixed != null) {
+			return fixed;
+		}
 		int pick = (int)Math.floorMod(who.getUUID().getMostSignificantBits() >>> 8, 20L);
 		return switch (s.look()) {
 			case MONK -> SHAVEN;
@@ -572,6 +630,11 @@ public final class HairGrowth {
 	 * is taken up by most of its people, not all. The land is only looked at once (after that it's in {@code s}).
 	 */
 	static String lookOf(ServerLevel level, LivingEntity who, State s) {
+		String look = ownLook(level, who, s);
+		return PLAIN.equals(look) && tucks(who, s) ? TUCKED : look;
+	}
+
+	private static String ownLook(ServerLevel level, LivingEntity who, State s) {
 		if (who instanceof Worker w && (w.role() == IllagerSites.MONK || w.role() == IllagerSites.PRIOR || w.role() == IllagerSites.HERBALIST)) {
 			return MONK;
 		}
@@ -597,6 +660,21 @@ public final class HairGrowth {
 		}
 		Climate land = Climate.at(level, f != null ? f.seat() : who.blockPosition());
 		return land == Climate.TAIGA || land == Climate.SNOWY ? NORTH : land == Climate.CHERRY ? BLOSSOM : PLAIN;
+	}
+
+	/** Whether {@code who} (not a player) keeps afro hair tied down ({@link #TUCKED}): all but the few who wear it out. */
+	static boolean tucks(LivingEntity who, State s) {
+		return IHG && !(who instanceof Player) && HairLooks.afro(who, s) && !HairLooks.wearsAfroOut(who);
+	}
+
+	/** {@code s} tied down in a low bun, if it's loose and down to the collar (a bun needs {@link #TIE_LENGTH}: it's let grow to that). */
+	static State tuck(State s) {
+		if (s.tie() != UNTIED || s.length() < TUCK_FROM) {
+			return s;
+		}
+		Shape sh = s.shape();
+		return s.withLength(Math.max(s.length(), TIE_LENGTH)).withTie(BUN, 0)
+			.withShape(new Shape(sh.structure(), 0, sh.bangs(), HairLooks.LOW, sh.natural()));
 	}
 
 	/** A villager takes up the look of their calling or land when it changes ({@link #lookOf}); after that it's theirs to restyle. */
@@ -626,16 +704,31 @@ public final class HairGrowth {
 	}
 
 
+	/**
+	 * (A wayfarer's fixed look, {@link WayfarerLooks}) {@code who}'s hair set as given: MCA's {@code layers}, {@code length}
+	 * rows, tied {@code tie}, worn {@code shape} (its natural colour shown as their own), a beard of {@code beard} days on a
+	 * man; their own look from then on ({@link WayfarerLooks#HAIR_LOOK}), never a land's or a calling's.
+	 */
+	static void fix(ServerLevel level, LivingEntity who, String[] layers, float length, int tie, Shape shape, float beard) {
+		if (!McaHair.has(who)) {
+			return;
+		}
+		State s = state(level, who).withStyled(layers).withLength(length).withTie(tie, 0).withShape(shape)
+			.withBeard(bearded(who) ? beard : 0.0F).withLook(WayfarerLooks.HAIR_LOOK).withDye(UNDYED, 0L);
+		show(who, s, null);
+	}
+
 	/** The layers MCA should show for {@code s}. */
 	static String[] shown(State s, UUID who) {
-		return shown(s, who, false);
+		return shown(s, who, false, IHG);
 	}
 
 	/** The layers MCA should show for {@code s}, under a wig if {@code wig} (the wig hides the hair's back and front, ties and all). */
-	static String[] shown(State s, UUID who, boolean wig) {
-		if (IHG) {
-			// Immersive Hair Growth draws the hair itself (HairLooks); MCA keeps only the beard, and a wig
-			return new String[] {"", HairCuts.beard("", s.beardStage()), wig ? WIG_BACK : "", "", ""};
+	static String[] shown(State s, UUID who, boolean wig, boolean threeD) {
+		if (threeD) {
+			// Immersive Hair Growth draws the hair itself (HairLooks); MCA keeps the beard, a wig, and the base of the hair
+			// as a cap painted on the scalp under the 3D hair ({@link #scalp})
+			return new String[] {scalp(s, who), HairCuts.beard("", s.beardStage()), wig ? WIG_BACK : "", "", ""};
 		}
 		float l = s.length();
 		int rows = l <= 0 ? 0 : Math.min(HairCuts.BODY_ROWS, (int)Math.floor(l));
@@ -684,6 +777,28 @@ public final class HairGrowth {
 		return out;
 	}
 
+	/** MCA's short base hair (the cap over the top, back and sides of the head), one per person by UUID, for anyone without one. */
+	private static final int MCA_BASES = 6;
+
+	/**
+	 * Under Immersive Hair Growth: MCA's base layer for {@code s}, cut to the head (no rows down the body), to lie under the 3D
+	 * hair. Andy (2026-12-10): "hair clips still clip as they dont follow the player's head so there are various baldspots".
+	 * The mod's hair is modelled over a player skin that has hair painted on: its strands leave gaps (the sides above the
+	 * ears, between the locks at the back) where that painted hair shows. An MCA body's skin is bare, so every gap, and
+	 * every lock swinging off the head, showed bare scalp. MCA's base is that painted hair, in the hair's colour. Nothing
+	 * for a shaved or bald head (nothing of the mod's shows either).
+	 */
+	static String scalp(State s, UUID who) {
+		if (s.length() <= CROPPED) {
+			return "";
+		}
+		String base = s.styled(BASE);
+		if (base.isBlank()) {
+			base = "mca:skins/layered_hair/base/" + (1 + Math.floorMod(who.getLeastSignificantBits() >>> 8, MCA_BASES)) + ".png";
+		}
+		return HairCuts.cut(base, 0);
+	}
+
 	/** Whether {@code who} wears a wig: one on their head, or (a judge, a lord, a crowned head) as their station does. */
 	static boolean wigged(LivingEntity who, State s) {
 		return NOBLE.equals(s.look()) || who.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(WIG);
@@ -691,7 +806,7 @@ public final class HairGrowth {
 
 	/** Saves {@code s} on {@code who} with what it shows, and has MCA show it (and {@code dye}, if not null) where it changed. */
 	static void show(LivingEntity who, State s, @Nullable Integer dye) {
-		String[] shown = shown(s, who.getUUID(), wigged(who, s));
+		String[] shown = shown(s, who.getUUID(), wigged(who, s), threeD(who));
 		String[] now = McaHair.layers(who);
 		int natural = s.shape().natural();
 		if (natural != 0 && s.dye() == UNDYED && (dye == null || dye == UNDYED) && now != null) {
@@ -1205,6 +1320,56 @@ public final class HairGrowth {
 		McaCompat.hearts(villager, player, fresh ? IMPRESSION_HEARTS : -IMPRESSION_HEARTS);
 		Speech.tell(level, villager, player, Component.translatable("hair.jaymoskingdoms.impression." + (fresh ? "fresh" : "wild")
 			+ "." + level.getRandom().nextInt(2)), Speech.WHITE);
+	}
+
+	/** A proud afro-wearer's remarks: at most one a day each, a one-in-this chance a minute with a player this near (blocks). */
+	static final long AFRO_GAP = DAY;
+	static final int AFRO_ONE_IN = 4;
+	static final double AFRO_NEAR = 6.0;
+	static final int AFRO_INTROS = 4, AFRO_PASSING = 6;
+	/** When each proud afro-wearer last spoke of it (game time). */
+	private static final Map<UUID, Long> AFRO_SAID = new HashMap<>();
+
+	/** Whether {@code who} is one of the few who wear their afro out ({@link #TUCKED}): loose, down to the collar or past. */
+	static boolean afroOut(LivingEntity who, State s) {
+		return IHG && !(who instanceof Player) && PLAIN.equals(s.look()) && !tied(s) && s.length() >= TUCK_FROM && !wigged(who, s)
+			&& HairLooks.afro(who, s) && HairLooks.wearsAfroOut(who);
+	}
+
+	/**
+	 * {@code player} has just been introduced to {@code villager}: one of the few who wear their afro out says so (Andy,
+	 * 2026-12-09: "only 2% wear it out and comment on it"). True if they did (a tidy-minded one's word on your hair waits).
+	 */
+	static boolean afroPride(ServerPlayer player, net.minecraft.world.entity.npc.villager.Villager villager) {
+		if (!McaCompat.LOADED || !McaHair.has(villager)) {
+			return false;
+		}
+		ServerLevel level = player.level();
+		if (!afroOut(villager, state(level, villager))) {
+			return false;
+		}
+		AFRO_SAID.put(villager.getUUID(), level.getGameTime());
+		Speech.tell(level, villager, player, Component.translatable("hair.jaymoskingdoms.afro.intro." + level.getRandom().nextInt(AFRO_INTROS)),
+			Speech.WHITE);
+		return true;
+	}
+
+	/** (Each minute, {@link #step}) one of the few who wear their afro out now and then remarks on it to a player close by. */
+	private static void afroRemark(ServerLevel level, net.minecraft.world.entity.npc.villager.Villager v, State s) {
+		if (!afroOut(v, s) || level.getRandom().nextInt(AFRO_ONE_IN) != 0 || !Pondering.calm(v) || Emergencies.in(v)) {
+			return;
+		}
+		long now = level.getGameTime();
+		Long last = AFRO_SAID.get(v.getUUID());
+		if (last != null && now - last < AFRO_GAP) {
+			return;
+		}
+		Player near = level.getNearestPlayer(v.getX(), v.getY(), v.getZ(), AFRO_NEAR,
+			e -> e instanceof ServerPlayer p && !p.isSpectator() && v.hasLineOfSight(p));
+		if (near instanceof ServerPlayer p) {
+			AFRO_SAID.put(v.getUUID(), now);
+			Speech.tell(level, v, p, Component.translatable("hair.jaymoskingdoms.afro.passing." + level.getRandom().nextInt(AFRO_PASSING)), Speech.WHITE);
+		}
 	}
 
 	/** {@code villager}, widowed, cuts their hair short for the burial. */

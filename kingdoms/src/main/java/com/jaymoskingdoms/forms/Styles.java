@@ -41,9 +41,12 @@ import org.jspecify.annotations.Nullable;
  * {@link #STYLE_STANDING} ({@code Schools.talk}). The Iron Gate and the Long Road are drilled at a Training Post or on a
  * dummy ({@link #DRILL_IRON_GATE}, {@link #DRILL_LONG_ROAD} blows). Any of the seven can also be learnt from its technique
  * book ({@link #book}), found now and then in chests ({@link #BOOK_CHANCE}): open it to study it.</li>
- * <li><b>Set, not switched on by itself</b>: you fight in the style you chose ({@link #CHOSEN}), and only with a weapon it
- * fits. Sneak and use a Training Post with the weapon in hand to go through the styles you know that fit it, then plain.
- * A master who teaches you a style sets you in it.</li>
+ * <li><b>Set, not switched on by itself</b>: you fight in the style you chose for the kind of weapon in hand
+ * ({@link #CHOSEN_BY}; Andy, 2026-12-10: "one per weapon family, remembered", so swapping weapons swaps style). It is
+ * chosen on the Styles page of the character menu's Strings and Styles tab (Powers' {@code client.combat.StringsStylesScreen},
+ * through {@link #menuFamilies}, {@link #menuRows} and {@link Pick}), or still by sneaking and using a Training Post with
+ * the weapon in hand to go through the styles you know that fit it, then plain. A master who teaches you a style sets
+ * you in it for his weapons.</li>
  * <li>The style you are in shows over the belt in battle stance ({@link #ACTIVE}, synced to you).</li>
  * <li>A school's guards and duellists fight in it too: its rhythm ({@link #tempo}), how often they turn a blow in a
  * duel ({@link #turns}), and whether they tire.</li>
@@ -107,7 +110,27 @@ public final class Styles {
 			}
 			return !main.isEmpty() && !Forms.Family.FIST.holds(main) && (main.has(net.minecraft.core.component.DataComponents.WEAPON)
 				|| main.has(net.minecraft.core.component.DataComponents.TOOL) || Forms.Family.BLADE.holds(main) || Forms.Family.SPEAR.holds(main)
-				|| Forms.Family.KNIFE.holds(main) || Forms.Family.CLAW.holds(main) || Forms.Family.BLUNT.holds(main) || Forms.Family.AXE.holds(main));
+				|| Forms.Family.KNIFE.holds(main) || Forms.Family.CLAW.holds(main) || Forms.Family.BLUNT.holds(main) || Forms.Family.AXE.holds(main) || Forms.Family.SCYTHE.holds(main));
+		}
+
+		/** Whether this style can be chosen for weapons of the kind {@code family} (a {@link Forms.Family}'s key, or {@link Styles#OTHER}). */
+		public boolean fitsFamily(@Nullable String family) {
+			if (family == null) {
+				return false;
+			}
+			if (this.school != null) {
+				return this.school.family().key().equals(family);
+			}
+			return !family.equals(Forms.Family.FIST.key());
+		}
+
+		/** Its trades against plain, each from -1 (much worse) to 1 (much better): swing cost, block cost, swing speed, feather regrowth. */
+		public float[] trades() {
+			return new float[] {
+				net.minecraft.util.Mth.clamp(-this.swing, -1.0F, 1.0F),
+				net.minecraft.util.Mth.clamp((1.0F - this.block) / 0.8F, -1.0F, 1.0F),
+				net.minecraft.util.Mth.clamp((this.speed - 1.0F) / 0.25F, -1.0F, 1.0F),
+				net.minecraft.util.Mth.clamp((this.regen - 1.0F) / 0.3F, -1.0F, 1.0F)};
 		}
 
 		/** {@code school}'s own style, else (the blunt and axe schools have none yet) the Iron Gate, a soldier's drill, for its guards' pace. */
@@ -158,10 +181,33 @@ public final class Styles {
 		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
 	/** On a player: the styles they have learnt (keys). Saved, kept through death. */
 	public static final AttachmentType<java.util.List<String>> LEARNED = AttachmentRegistry.create(JaymosKingdoms.id("styles_learned"),
-		builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath());
-	/** On a player: the style they chose to fight in (absent: plain). Saved, kept through death. */
+		builder -> builder.persistent(Codec.STRING.listOf()).copyOnDeath()
+			.syncWith(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.targetOnly()));
+
+	/** Client to server: fight in {@code style} (a {@link Style#key}; empty for plain) with weapons of the kind {@code family} ({@link #CHOSEN_BY}). */
+	public record Pick(String family, String style) implements net.minecraft.network.protocol.common.custom.CustomPacketPayload {
+		public static final Type<Pick> TYPE = new Type<>(JaymosKingdoms.id("style_pick"));
+		public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, Pick> CODEC = net.minecraft.network.codec.StreamCodec.composite(
+			ByteBufCodecs.STRING_UTF8, Pick::family, ByteBufCodecs.STRING_UTF8, Pick::style, Pick::new);
+
+		@Override
+		public Type<Pick> type() {
+			return TYPE;
+		}
+	}
+	/** On a player: the one style they chose before styles were chosen per weapon family (no longer read). Saved, kept through death. */
 	public static final AttachmentType<String> CHOSEN = AttachmentRegistry.create(JaymosKingdoms.id("style_chosen"),
 		builder -> builder.persistent(Codec.STRING).copyOnDeath());
+	/**
+	 * On a player: the style they fight in with each kind of weapon (a {@link Forms.Family}'s key, or {@link #OTHER} for a
+	 * weapon or tool of no family), absent for plain. Saved, kept through death, told to its owner (the Styles page).
+	 */
+	public static final AttachmentType<Map<String, String>> CHOSEN_BY = AttachmentRegistry.create(JaymosKingdoms.id("style_chosen_by"),
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.STRING)).copyOnDeath()
+			.syncWith(ByteBufCodecs.<io.netty.buffer.ByteBuf, String, String, Map<String, String>>map(HashMap::new, ByteBufCodecs.STRING_UTF8,
+				ByteBufCodecs.STRING_UTF8), AttachmentSyncPredicate.targetOnly()));
+	/** The kind of weapon key for a weapon or tool that is in no {@link Forms.Family}: only the two open styles fit it. */
+	public static final String OTHER = "other";
 	/** On a player: blows drilled toward the open styles. Saved, kept through death. */
 	public static final AttachmentType<Integer> DRILLED = AttachmentRegistry.create(JaymosKingdoms.id("style_drilled"),
 		builder -> builder.persistent(Codec.INT).copyOnDeath());
@@ -179,6 +225,15 @@ public final class Styles {
 
 	public static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(Styles::tick);
+		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(Pick.TYPE, Pick.CODEC);
+		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(Pick.TYPE, (payload, ctx) -> {
+			ServerPlayer player = ctx.player();
+			Style style = payload.style().isEmpty() ? null : Style.byKey(payload.style());
+			if (!familyKeys().contains(payload.family()) || style != null && (!knows(player, style) || !style.fitsFamily(payload.family()))) {
+				return;
+			}
+			choose(player, payload.family(), style);
+		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			LAST.remove(handler.player.getUUID());
 			LAST_DRILL.remove(handler.player.getUUID());
@@ -193,8 +248,12 @@ public final class Styles {
 			if (player instanceof ServerPlayer sp && hand == InteractionHand.MAIN_HAND && sp.isShiftKeyDown() && !sp.getMainHandItem().isEmpty()
 				&& !sp.isSpectator() && !learned(sp).isEmpty()
 				&& BuiltInRegistries.BLOCK.getKey(level.getBlockState(hit.getBlockPos()).getBlock()).toString().equals(Forms.TRAINING_POST)) {
-				Style next = next(sp);
-				choose(sp, next);
+				String family = familyOf(sp.getMainHandItem());
+				if (family == null) {
+					return InteractionResult.PASS;
+				}
+				Style next = next(sp, family);
+				choose(sp, family, next);
 				sp.sendOverlayMessage(next == null ? Component.translatable("message.jaymoskingdoms.style.plain").withStyle(ChatFormatting.GRAY)
 					: Component.translatable("message.jaymoskingdoms.style.set", next.displayName()).withStyle(ChatFormatting.GOLD));
 				sp.level().playSound(null, sp.getX(), sp.getY(), sp.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.5F, next == null ? 1.0F : 1.5F);
@@ -264,25 +323,64 @@ public final class Styles {
 		return true;
 	}
 
-	/** {@code player} fights in {@code style} from now on (null: plain). */
-	public static void choose(ServerPlayer player, @Nullable Style style) {
+	/**
+	 * {@code player} fights in {@code style} from now on with the weapons it is made for: a school's style with its
+	 * school's family, an open style with the weapon in hand's kind (else with weapons of no family).
+	 */
+	public static void choose(ServerPlayer player, Style style) {
+		String family = style.school != null ? style.school.family().key() : familyOf(player.getMainHandItem());
+		choose(player, family != null && style.fitsFamily(family) ? family : OTHER, style);
+	}
+
+	/** {@code player} fights in {@code style} (null: plain) with weapons of the kind {@code family} ({@link #CHOSEN_BY}). */
+	public static void choose(ServerPlayer player, String family, @Nullable Style style) {
+		Map<String, String> all = new HashMap<>(player.getAttachedOrElse(CHOSEN_BY, Map.of()));
 		if (style == null) {
-			player.removeAttached(CHOSEN);
+			all.remove(family);
 		} else {
-			player.setAttached(CHOSEN, style.key());
+			all.put(family, style.key());
+		}
+		if (all.isEmpty()) {
+			player.removeAttached(CHOSEN_BY);
+		} else {
+			player.setAttached(CHOSEN_BY, Map.copyOf(all));
 		}
 	}
 
-	/** After the style chosen now, the next one {@code player} knows that fits the weapon in hand; null for plain. */
-	private static @Nullable Style next(ServerPlayer player) {
+	/** The style {@code player} chose for weapons of the kind {@code family}, or null for plain. */
+	public static @Nullable Style chosen(Player player, String family) {
+		return Style.byKey(player.getAttachedOrElse(CHOSEN_BY, Map.of()).get(family));
+	}
+
+	/** The kind of weapon {@code main} is for styles: its {@link Forms.Family}'s key, {@link #OTHER} for any other weapon or tool, or null (a block, food...). */
+	public static @Nullable String familyOf(net.minecraft.world.item.ItemStack main) {
+		for (Forms.Family family : Forms.Family.values()) {
+			if (family.holds(main)) {
+				return family.key();
+			}
+		}
+		return Style.IRON_GATE.fits(main) ? OTHER : null;
+	}
+
+	/** Every kind of weapon a style can be chosen for: each family's key, then {@link #OTHER}. */
+	public static java.util.List<String> familyKeys() {
+		java.util.List<String> out = new java.util.ArrayList<>();
+		for (Forms.Family family : Forms.Family.values()) {
+			out.add(family.key());
+		}
+		out.add(OTHER);
+		return out;
+	}
+
+	/** After the style chosen now for {@code family}, the next one {@code player} knows that fits it; null for plain. */
+	private static @Nullable Style next(ServerPlayer player, String family) {
 		java.util.List<Style> fit = new java.util.ArrayList<>();
 		for (Style style : learned(player)) {
-			if (style.fits(player.getMainHandItem())) {
+			if (style.fitsFamily(family)) {
 				fit.add(style);
 			}
 		}
-		Style now = Style.byKey(player.getAttached(CHOSEN));
-		int at = fit.indexOf(now);
+		int at = fit.indexOf(chosen(player, family));
 		return at + 1 < fit.size() ? fit.get(at + 1) : null;
 	}
 
@@ -320,10 +418,43 @@ public final class Styles {
 		return book;
 	}
 
-	/** The style {@code player} fights in now, or null: none chosen, not learnt, or the weapon in hand doesn't fit it. */
+	/** The style {@code player} fights in now: the one chosen for the kind of weapon in hand, if learnt; else null. */
 	public static @Nullable Style of(Player player) {
-		Style chosen = Style.byKey(player.getAttached(CHOSEN));
-		return chosen != null && knows(player, chosen) && chosen.fits(player.getMainHandItem()) ? chosen : null;
+		String family = familyOf(player.getMainHandItem());
+		Style chosen = family == null ? null : chosen(player, family);
+		return chosen != null && knows(player, chosen) && chosen.fitsFamily(family) ? chosen : null;
+	}
+
+	// ---- the Styles page (Powers' character menu, by reflection with plain types: Kingdoms and Powers never compile against each other) --
+
+	/** The kinds of weapon on the Styles page, as {@code {key, name}} (a {@link String} and a {@link Component}). Either side. */
+	public static java.util.List<Object[]> menuFamilies() {
+		java.util.List<Object[]> out = new java.util.ArrayList<>();
+		for (String key : familyKeys()) {
+			out.add(new Object[] {key, Component.translatable(key.equals(OTHER) ? "gui.jaymoskingdoms.style.family.other" : "gui.jaymoskingdoms.belt.family." + key)});
+		}
+		return out;
+	}
+
+	/**
+	 * The fighting styles that can be chosen for {@code family}, as {@code {key, name, learnt, chosen, how to learn,
+	 * trades}}: a {@link String}, a {@link Component}, two {@link Boolean}s, a {@link Component} and a {@code float[4]} of
+	 * how much better (up to 1) or worse (down to -1) than plain each trade is: swing cost, block cost, swing speed,
+	 * feather regrowth. Client side ({@code player}'s learnt styles and choices are told to them).
+	 */
+	public static java.util.List<Object[]> menuRows(Player player, String family) {
+		java.util.List<Object[]> out = new java.util.ArrayList<>();
+		Style chosen = chosen(player, family);
+		for (Style style : Style.values()) {
+			if (!style.fitsFamily(family)) {
+				continue;
+			}
+			Component how = style.school == null
+				? Component.translatable("gui.jaymoskingdoms.style.how.drill", style == Style.IRON_GATE ? DRILL_IRON_GATE : DRILL_LONG_ROAD)
+				: Component.translatable("gui.jaymoskingdoms.style.how.school", style.school.displayName(), STYLE_STANDING);
+			out.add(new Object[] {style.key(), style.displayName(), knows(player, style), style == chosen, how, style.trades()});
+		}
+		return out;
 	}
 
 	private static void tick(MinecraftServer server) {

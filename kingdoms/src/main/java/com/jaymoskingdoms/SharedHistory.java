@@ -43,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class SharedHistory {
 	/** The MCA {@code main} menu answers (our dialogue data). */
-	public static final String THANK = "jaymoskingdoms_thank", APOLOGISE = "jaymoskingdoms_apologise", AIR = "jaymoskingdoms_clear_air",
+	public static final String THANK = "jaymoskingdoms_thank", THANK_FED = "jaymoskingdoms_thank_fed", APOLOGISE = "jaymoskingdoms_apologise", AIR = "jaymoskingdoms_clear_air",
 		ASK_AFTER = "jaymoskingdoms_ask_after";
 
 	/** How long one who got you up stays by you to be thanked (ticks), and how far you may go before they give up. */
@@ -63,7 +63,8 @@ public final class SharedHistory {
 	static final int LINES = 2;
 
 	/** What they did for you, to thank them for. */
-	static final Set<Recollections.Kind> FAVOURS = Set.of(Recollections.Kind.REVIVED_YOU, Recollections.Kind.LED_YOU);
+	static final Set<Recollections.Kind> FAVOURS = Set.of(Recollections.Kind.REVIVED_YOU, Recollections.Kind.LED_YOU, Recollections.Kind.WOKE_YOU,
+		Recollections.Kind.FED_YOU);
 	/** What you did to them, to apologise for. */
 	static final Set<Recollections.Kind> WRONGS = Set.of(Recollections.Kind.STRUCK, Recollections.Kind.RUDE, Recollections.Kind.LIED,
 		Recollections.Kind.THREATENED, Recollections.Kind.CRIME, Recollections.Kind.ROBBED, Recollections.Kind.KILLED_KIN, Recollections.Kind.REBUFFED,
@@ -106,6 +107,15 @@ public final class SharedHistory {
 	static void revived(Villager helper, ServerPlayer player) {
 		Recollections.remember(helper, player, Recollections.Kind.REVIVED_YOU, Component.empty());
 		LINGERING.put(helper, new Linger(player.getUUID(), helper.level().getGameTime() + LINGER_TICKS));
+	}
+
+	/**
+	 * ({@link FaintWakers}) {@code waker} shook {@code player} awake from a faint, and {@code handed} them food or drink or
+	 * not: a favour to be thanked for, as getting them up from downed is (Andy, 2026-12-09: "when i fainted i couldnt thank
+	 * him for reviving me").
+	 */
+	public static void woke(LivingEntity waker, ServerPlayer player, boolean handed) {
+		Recollections.remember(waker, player, handed ? Recollections.Kind.FED_YOU : Recollections.Kind.WOKE_YOU, Component.empty());
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -206,6 +216,15 @@ public final class SharedHistory {
 			}
 		}
 		return answer;
+	}
+
+	/**
+	 * The favour still to be thanked for is food or drink they handed you when you fainted: "Thank them for it" shows in
+	 * place of "Thank them", so what you say thanks them for it.
+	 */
+	public static boolean fed(ServerPlayer player, LivingEntity who) {
+		Recollections.Recollection r = favour(who, player);
+		return r != null && r.type() == Recollections.Kind.FED_YOU;
 	}
 
 	/** "Thank them" shows: they did something for you you've not thanked them for. */

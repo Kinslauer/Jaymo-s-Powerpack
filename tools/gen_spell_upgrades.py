@@ -1066,8 +1066,8 @@ def write_weapon_perks():
     start, end = '\t\t// <weapon-upgrades> (tools/gen_spell_upgrades.py)\n', '\t\t// </weapon-upgrades>\n'
     entries = []
     for i, (rid, key, name, desc, spells, item) in enumerate(WEAPON):
-        sep = ';' if i == len(WEAPON) - 1 else ','
-        entries.append(f'\t\tWE_{key.upper()}(Pillar.STRENGTH, 1, 1, 4, {24 + i // 3}, {i % 3}){sep} // {rid}\n')
+        # (always a comma: perks added later follow the end marker, and the last of those ends the list)
+        entries.append(f'\t\tWE_{key.upper()}(Pillar.STRENGTH, 1, 1, 4, {24 + i // 3}, {i % 3}), // {rid}\n')
     a, b = src.index(start), src.index(end)
     src = src[:a + len(start)] + ''.join(entries) + src[b:]
     open(skills_path, 'w').write(src)

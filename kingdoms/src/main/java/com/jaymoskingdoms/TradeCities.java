@@ -143,10 +143,7 @@ public final class TradeCities {
 
 	/** The trade city with a piece at {@code pos}, or null. */
 	static @Nullable StructureStart cityAt(ServerLevel level, BlockPos pos) {
-		if (!level.isLoaded(pos)) {
-			return null;
-		}
-		StructureStart start = level.structureManager().getStructureWithPieceAt(pos, TAG);
+		StructureStart start = Loaded.structureWithPieceAt(level, pos, h -> h.is(TAG));
 		return start != null && start.isValid() ? start : null;
 	}
 

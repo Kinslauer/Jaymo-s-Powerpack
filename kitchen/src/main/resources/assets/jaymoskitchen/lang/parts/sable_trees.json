@@ -1,0 +1,5 @@
+{
+  "block.jaymoskitchen.sawpit": "Sawpit",
+  "message.jaymoskitchen.block_board.dirty": "This chopping block is too dirty for food now. It still splits logs.",
+  "message.jaymoskitchen.block_board.now_dirty": "That's the last food this chopping block is clean enough for."
+}

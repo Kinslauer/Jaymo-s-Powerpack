@@ -50,8 +50,10 @@ public final class InteractActions {
 	public static final String SEAL = "seal", DEED = "deed";
 	/** Take the Helm and Hire as Captain: someone else to sail your ship ({@link Helmsmen}). */
 	public static final String HELM = Helmsmen.HELM, HIRE_HELM = Helmsmen.HIRE;
-	/** Buy Passage: aboard a blossom trader lying off a harbour ({@link BlossomTraders}). */
+	/** Buy Passage: aboard a blossom trader lying off a harbour ({@link BlossomTraders}), or from a boatman out to the isles and back ({@link Ferries}). */
 	public static final String PASSAGE = BlossomTraders.ACTION;
+	/** Buy a Chart of the Isles: a Tideborn ashore sells a chart of the nearest island village ({@link Ferries}). */
+	public static final String ISLE_CHART = Ferries.CHART_ACTION;
 	/** Ask About Steel: a Blossom smith tells the next step of their steel ({@link BlossomSteel}). */
 	public static final String STEEL = BlossomSteel.ACTION;
 	/** Clean the Goods: a speakeasy's fence takes the realms' marks off stolen things, for a cut ({@link StolenGoods}). */
@@ -60,8 +62,10 @@ public final class InteractActions {
 	public static final String WEATHER = "weather";
 	/** Ask About the East: one who made the crossing tells of it, or says they never went ({@link MohkneeTravellers}). */
 	public static final String EAST = MohkneeTravellers.ACTION;
+	/** Ask About the Wok: a Mohknee cook teaches the wok and the steamer, for a small fee ({@link WokLessons}). */
+	public static final String WOK = WokLessons.ACTION;
 	public static final List<String> ALL = List.of(AUDIENCE, WARES, TRIBUTE, SPY, RAID, PLANT, MONEY, RITE, ENVOY, PROMISE, STORY,
-		ROUND, NIGHT, TEACH, CONSULT, FAVOUR, ALIBI, PAPERS, ALMS, SEAL, DEED, HELM, HIRE_HELM, PASSAGE, STEEL, CLEAN, WEATHER, EAST);
+		ROUND, NIGHT, TEACH, CONSULT, FAVOUR, ALIBI, PAPERS, ALMS, SEAL, DEED, HELM, HIRE_HELM, PASSAGE, ISLE_CHART, STEEL, CLEAN, WEATHER, EAST, WOK);
 
 	/** Which of {@link #ALL} a villager ({@code entityId}) offers the player now. */
 	public record Offered(int entityId, List<String> actions) implements CustomPacketPayload {
@@ -130,9 +134,11 @@ public final class InteractActions {
 				&& !ForgedPapers.householder(player, guardRealm(player, v));
 			case HELM -> Helmsmen.offersHelm(player, v);
 			case HIRE_HELM -> Helmsmen.offersHire(player, v);
-			case PASSAGE -> BlossomTraders.offers(player, v) || SteamAirships.offers(player, v);
+			case PASSAGE -> BlossomTraders.offers(player, v) || SteamAirships.offers(player, v) || Ferries.offers(player, v);
+			case ISLE_CHART -> Ferries.offersChart(player, v);
 			case STEEL -> BlossomSteel.offers(player, v);
 			case EAST -> MohkneeTravellers.offers(player, v);
+			case WOK -> WokLessons.offers(player, v);
 			case CLEAN -> v.entityTags().contains(Underworld.FENCE_TAG) && StolenGoods.carries(player, -1);
 			case WEATHER -> WeatherWise.is(v) && KitchenCompat.season(v.level()) != null;
 			default -> false;
@@ -256,7 +262,15 @@ public final class InteractActions {
 					SteamAirships.talk(player, v);
 					return null;
 				}
+				if (Ferries.offers(player, v)) {
+					Ferries.talk(player, v);
+					return null;
+				}
 				BlossomTraders.talk(player, v);
+				return null;
+			}
+			case ISLE_CHART -> {
+				Ferries.talkChart(player, v);
 				return null;
 			}
 			case STEEL -> {
@@ -265,6 +279,10 @@ public final class InteractActions {
 			}
 			case EAST -> {
 				MohkneeTravellers.talk(player, v);
+				return null;
+			}
+			case WOK -> {
+				WokLessons.talk(player, v);
 				return null;
 			}
 			case CLEAN -> {

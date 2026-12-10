@@ -38,6 +38,16 @@ public final class ThoughtBubbles {
 	public static final byte SLEEPY = 4;
 	public static final byte FRIGHTENED = 5;
 	public static final byte HAPPY = 6;
+	/** (Pondering) thinking over what's next: a small "...". */
+	public static final byte PONDERING = 7;
+
+	/** (Andy's pick h2) Errand bubbles are this and up: what each shows is {@link #errandItem}. */
+	public static final byte ERRANDS = ErrandWork.ICON_BASE;
+
+	/** The item an errand bubble ({@link #ERRANDS} and up) shows, or null if {@code icon} isn't one. */
+	public static net.minecraft.world.item.@org.jspecify.annotations.Nullable Item errandItem(byte icon) {
+		return ErrandWork.iconItem(icon);
+	}
 
 	static final int SCAN_EVERY = 10;
 	/** Looked at within this (blocks), the look's line passing within {@link #LOOK_SLACK} of their middle. */
@@ -193,6 +203,11 @@ public final class ThoughtBubbles {
 		}
 		if (Overheard.inScene(v) || EveningRoutines.visiting(v) || TownFiresides.sitting(v)) {
 			return CHATTING;
+		}
+		// ((Andy's pick h2) the errand they're about: ErrandWork)
+		byte errand = ErrandWork.bubble(v);
+		if (errand > 0) {
+			return errand;
 		}
 		if (lateEvening) {
 			return SLEEPY;

@@ -12,11 +12,11 @@ import net.minecraft.server.level.ServerPlayer;
 /**
  * (0.17.60, Andy's NOEA picks) The commands of the tournament, invasion and realistic-mode features:
  * <ul>
- * <li>{@code /zfighter bracket} (or {@code /tournament}): opens the bracket screen for the tournament that is on, or the last
- * one's final board;</li>
+ * <li>{@code /zfighter bracket} (or {@code /tournament}), ops only (Z Fighter beat sheet T2: players read it from the
+ * judge's book by the ring): opens the bracket screen for the tournament that is on, or the last one's final board;</li>
  * <li>{@code /zfighter invasion}: tells the state of the invasion that is on and its prize and rules;</li>
  * <li>{@code /zfighter realism}: whether realistic mode is on; gamemasters can add {@code on} or {@code off};</li>
- * <li>{@code /powerdebug zfighter royale}: a last-one-standing tournament opens near you; {@code /powerdebug zfighter invasion
+ * <li>{@code /powerdebug zfighter tournament} and {@code royale}: a bracket or last-one-standing tournament opens near you; {@code /powerdebug zfighter invasion
  * [frost|android|ape|demon]}: an army of that theme (or any) lands round you.</li>
  * </ul>
  */
@@ -35,9 +35,9 @@ final class ZFighterTourneyCommands {
 	}
 
 	private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-		dispatcher.register(Commands.literal("tournament").executes(c -> bracket(c.getSource())));
+		dispatcher.register(Commands.literal("tournament").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> bracket(c.getSource())));
 		dispatcher.register(Commands.literal("zfighter")
-			.then(Commands.literal("bracket").executes(c -> bracket(c.getSource())))
+			.then(Commands.literal("bracket").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> bracket(c.getSource())))
 			.then(Commands.literal("invasion").executes(c -> {
 				for (Component line : ZFighterInvasions.describe()) {
 					c.getSource().sendSuccess(() -> line, false);
@@ -63,6 +63,13 @@ final class ZFighterTourneyCommands {
 		dispatcher.register(Commands.literal("powerdebug")
 			.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 			.then(Commands.literal("zfighter")
+				.then(Commands.literal("tournament").executes(c -> {
+					// (a bracket tournament opens near you now, without the day's wait: crowd, judge and all)
+					ServerPlayer player = c.getSource().getPlayerOrException();
+					boolean opened = ZFighterTournaments.open(player.level(), player.blockPosition(), "Debug", false);
+					c.getSource().sendSuccess(() -> Component.literal(opened ? "A tournament opens nearby." : "No tournament: one is already on, or there is no flat, clear ground for a ring nearby."), false);
+					return 1;
+				}))
 				.then(Commands.literal("royale").executes(c -> {
 					ServerPlayer player = c.getSource().getPlayerOrException();
 					boolean opened = ZFighterTournaments.open(player.level(), player.blockPosition(), "Debug", true);

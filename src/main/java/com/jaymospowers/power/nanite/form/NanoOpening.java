@@ -1,0 +1,132 @@
+package com.jaymospowers.power.nanite.form;
+
+import com.jaymospowers.power.nanite.NaniteBody;
+import com.jaymospowers.power.nanite.net.NanoPayloads;
+import com.mojang.serialization.Codec;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+
+/**
+ * The nanite powers open bit by bit (Andy's nanite pick B5): a new host starts with the easy ones ({@link #STARTER}: the
+ * scout swarm, the glider, the soft landing, flowing up steps, bare-hand tools and the suit; the swarm is the first form, Andy
+ * 2026-12-10) and the rest open one at a time, in
+ * {@link #ORDER}, after days of use: three days of using the nanites for each, fewer as a Tinkerer's level grows (two from
+ * level 10, one from 20). Tock says when one opens and shows how it works ({@link NanoPayloads.TockOrder#OPENED}). Anyone in
+ * creative has them all. A power that isn't open yet can't be switched on (see {@code NanoServer.toggle}).
+ * Opening every one is "mastering" them: it wakes the Swarm heritage in a Tinkerer (Kingdoms) and lets you upload your stack.
+ */
+public final class NanoOpening {
+	/** What a new host starts with; and the switches that aren't powers of their own (always open). */
+	public static final int STARTER = NanoFeatures.SWARM | NanoFeatures.GLIDER | NanoFeatures.CUSHION | NanoFeatures.FLOW | NanoFeatures.TOOLS | NanoFeatures.SUIT;
+	public static final int ALWAYS = NanoFeatures.MASTER | NanoFeatures.COPY_NAME;
+	/** The rest, in the order they open. */
+	public static final int[] ORDER = {NanoFeatures.CLIMB, NanoFeatures.BALL, NanoFeatures.SQUEEZE, NanoFeatures.SLIP, NanoFeatures.BRIDGE,
+		NanoFeatures.SCAN, NanoFeatures.WALL, NanoFeatures.BLOCK, NanoFeatures.BOAT, NanoFeatures.LANDING, NanoFeatures.THRUST, NanoFeatures.GRAPPLE,
+		NanoFeatures.SAY, NanoFeatures.CHAMELEON, NanoFeatures.KINETIC, NanoFeatures.DECOY, NanoFeatures.MIMIC,
+		NanoFeatures.MOB_COPY, NanoFeatures.SIZE, NanoFeatures.SEEDS};
+	/** Days of use for each power to open: at most, and at least. */
+	static final int DAYS = 3, FEWEST = 1;
+	/** A Tinkerer's levels that take a day off. */
+	static final int LEVELS_A_DAY = 10;
+	static final long DAY_TICKS = 24000L;
+
+	/** The powers open to you (bits); synced to you (the powers page shows which are still to come). Kept through death. */
+	public static final AttachmentType<Integer> OPENED = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "opened"),
+		builder -> builder.initializer(() -> STARTER | ALWAYS).persistent(Codec.INT).copyOnDeath()
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+	/** Days you've used the nanites since the last power opened, and the last day counted. */
+	static final AttachmentType<Integer> USED_DAYS = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "used_days"),
+		builder -> builder.initializer(() -> 0).persistent(Codec.INT).copyOnDeath());
+	static final AttachmentType<Long> LAST_DAY = AttachmentRegistry.create(Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "last_used_day"),
+		builder -> builder.initializer(() -> -1L).persistent(Codec.LONG).copyOnDeath());
+
+	private NanoOpening() {
+	}
+
+	/** The powers open to {@code player} (all of them in creative). */
+	public static int opened(final Player player) {
+		if (player.isCreative()) {
+			return NanoFeatures.ALL;
+		}
+		return player.getAttachedOrElse(OPENED, STARTER | ALWAYS) | ALWAYS;
+	}
+
+	public static boolean open(final Player player, final int bit) {
+		return (opened(player) & bit) == bit;
+	}
+
+	/** Whether every power is open to {@code player} (their own, not creative's). */
+	public static boolean mastered(final Player player) {
+		return (player.getAttachedOrElse(OPENED, STARTER | ALWAYS) & NanoFeatures.ALL) == NanoFeatures.ALL;
+	}
+
+	/** A new host: the starter powers, switched on; everything else waits. */
+	public static NanoState fresh(final ServerPlayer player, final NanoState state) {
+		player.setAttached(OPENED, STARTER | ALWAYS);
+		player.setAttached(USED_DAYS, 0);
+		player.removeAttached(LAST_DAY);
+		Minerals.fresh(player);
+		return state.withFeatures(STARTER | ALWAYS);
+	}
+
+	/** {@code player} used the nanites (a power, a form): a day of use counted, once a day; and maybe a power opens. */
+	public static void used(final ServerPlayer player) {
+		if (player.isCreative() || player.isSpectator()) {
+			return;
+		}
+		final long day = player.level().getGameTime() / DAY_TICKS;
+		if (player.getAttachedOrElse(LAST_DAY, -1L) == day) {
+			return;
+		}
+		player.setAttached(LAST_DAY, day);
+		final int days = player.getAttachedOrElse(USED_DAYS, 0) + 1;
+		if (days < daysFor(player)) {
+			player.setAttached(USED_DAYS, days);
+			return;
+		}
+		player.setAttached(USED_DAYS, 0);
+		openNext(player);
+	}
+
+	/** Days of use a power takes to open for {@code player}: fewer for a Tinkerer of higher level. */
+	static int daysFor(final ServerPlayer player) {
+		int level = 0;
+		if (com.jaymospowers.compat.KingdomsCompat.tinkerer(player)) {
+			level = com.jaymospowers.compat.KingdomsCompat.call("tinker.MimicBench", "tinkererLevel", new Class<?>[] {ServerPlayer.class}, 0, player)
+				instanceof Integer n ? n : 0;
+		}
+		return Math.max(FEWEST, DAYS - level / LEVELS_A_DAY);
+	}
+
+	/**
+	 * (Test command {@code /nanites max}) Every power open and switched on, as if mastered: no days of use left to wait, and
+	 * the energy pool and mineral store full. A Tinkerer so is "mastered" (Kingdoms then wakes the Swarm heritage in them).
+	 */
+	public static NanoState openAll(final ServerPlayer player, final NanoState state) {
+		player.setAttached(OPENED, NanoFeatures.ALL | ALWAYS);
+		player.setAttached(USED_DAYS, 0);
+		player.setAttached(Minerals.STORE, Minerals.MOST);
+		NanoAttachments.setEnergy(player, EnergyRules.MAX);
+		return state.withFeatures(NanoFeatures.ALL);
+	}
+
+	/** Opens the next power in {@link #ORDER} for {@code player}, switches it on, and has Tock show them; false if all are open. */
+	public static boolean openNext(final ServerPlayer player) {
+		final int opened = player.getAttachedOrElse(OPENED, STARTER | ALWAYS);
+		for (int bit : ORDER) {
+			if ((opened & bit) == 0) {
+				player.setAttached(OPENED, opened | bit);
+				final NanoState state = NanoAttachments.get(player);
+				com.jaymospowers.power.nanite.server.NanoServer.setForm(player, state.withFeatures(state.features() | bit));
+				com.jaymospowers.power.nanite.tock.TockMind.opened(player, bit);
+				return true;
+			}
+		}
+		return false;
+	}
+}

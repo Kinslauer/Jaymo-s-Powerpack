@@ -90,6 +90,12 @@ public final class Recollections {
 		// (0.7.254) what they did to or for you, and how you took it up with them after ({@link SharedHistory})
 		REVIVED_YOU(1, 60, true, false, "You knelt by %1$s when they lay downed and got them back on their feet.", ""),
 		LED_YOU(0, 30, false, false, "You walked %1$s to your ruler for an audience.", ""),
+		/**
+		 * {@link FaintWakers}: woke them where they lay fainted from hunger or thirst (Andy, 2026-12-09: "when i fainted i couldnt
+		 * thank him for reviving me"); and woke them and handed them food or drink from your own.
+		 */
+		WOKE_YOU(1, 45, true, false, "You found %1$s fainted from hunger or thirst and shook them awake.", ""),
+		FED_YOU(2, 60, true, false, "You found %1$s fainted from hunger or thirst, shook them awake and gave them food or drink of your own.", ""),
 		SHOVED_YOU(0, 30, false, false, "You shoved %1$s away (%3$s times that day).", ""),
 		SEARCHED_YOU(0, 30, false, false, "You searched %1$s's pack.", ""),
 		HALTED_YOU(0, 30, false, false, "You stopped %1$s in the street and asked their business.", ""),

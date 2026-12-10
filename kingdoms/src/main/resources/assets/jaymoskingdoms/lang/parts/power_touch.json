@@ -1,0 +1,9 @@
+{
+  "body_menu.jaymoskingdoms.power_mend": "Mend with your power",
+  "body_menu.jaymoskingdoms.power_bind": "Bind with your power",
+  "body_menu.jaymoskingdoms.power_drain": "Drain them",
+  "bar.jaymoskingdoms.power_mend": "Mending %s",
+  "bar.jaymoskingdoms.power_bind": "Binding %s",
+  "bar.jaymoskingdoms.power_drain": "Draining %s",
+  "message.jaymoskingdoms.power_touch.bound": "%s is bound fast"
+}

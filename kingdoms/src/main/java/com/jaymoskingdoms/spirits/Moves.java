@@ -57,7 +57,11 @@ public final class Moves {
 
 	/** Starts {@code move}'s cooldown for {@code player}. */
 	public static void start(ServerPlayer player, Move move, long now) {
-		READY.computeIfAbsent(player.getUUID(), k -> new HashMap<>()).put(move.id(), now + (long)(move.cooldown(player) * AsOne.cooldownTimes(player, move)));
+		READY.computeIfAbsent(player.getUUID(), k -> new HashMap<>()).put(move.id(), now + (long)(move.cooldown(player) * AsOne.cooldownTimes(player, move)
+			// (spirit-stands b2, g1) slower strikes in the guard stance; shorter waits as its arts grow
+			* SpiritStance.cooldownTimes(player, move) * SpiritGrowth.cooldownTimes(player)
+			// (f1) Grimsby with his cloak shed is quicker
+			* GrimsbyDuel.waitTimes(player)));
 	}
 
 	private static long readyAt(ServerPlayer player, Move move) {

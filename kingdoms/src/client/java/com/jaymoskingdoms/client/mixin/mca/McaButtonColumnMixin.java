@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import com.jaymoskingdoms.client.DialogueCinematic;
+import com.jaymoskingdoms.client.TalkLook;
 import net.conczin.mca.client.gui.AbstractDynamicScreen;
 import net.conczin.mca.client.gui.InteractScreen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -40,12 +41,9 @@ abstract class McaButtonColumnMixin extends Screen {
 	/** Room either side of a label, the widest the column may grow, and how much of the screen it may take. */
 	@Unique
 	private static final int LABEL_PAD = 12, MAX_WIDTH = 150;
-	/** The panel's margin round the buttons, and the space between it and the back arrow. */
+	/** The panel's margin round the buttons (clear of vanilla's bevel on the vanilla look), and the space between it and the back arrow. */
 	@Unique
-	private static final int PANEL_PAD = 3, ARROW_GAP = 2;
-	/** Panel fill and border, in the dark purple of MCA's info tags on the left. */
-	@Unique
-	private static final int PANEL_FILL = 0xC0100010, BORDER_TOP = 0x905000FF, BORDER_BOTTOM = 0x9028007F;
+	private static final int PANEL_PAD = TalkLook.VANILLA ? 5 : 3, ARROW_GAP = 2;
 	@Unique
 	private static final String BACK = "gui.button.backarrow";
 
@@ -148,10 +146,7 @@ abstract class McaButtonColumnMixin extends Screen {
 		y0 -= PANEL_PAD;
 		x1 += PANEL_PAD;
 		y1 += PANEL_PAD;
-		g.fill(x0, y0, x1, y1, PANEL_FILL);
-		g.fillGradient(x0, y0, x0 + 1, y1, BORDER_TOP, BORDER_BOTTOM);
-		g.fillGradient(x1 - 1, y0, x1, y1, BORDER_TOP, BORDER_BOTTOM);
-		g.fill(x0, y0, x1, y0 + 1, BORDER_TOP);
-		g.fill(x0, y1 - 1, x1, y1, BORDER_BOTTOM);
+		// (in the talk look: vanilla's window on the vanilla look, our dark panel on ours)
+		TalkLook.box(g, x0, y0, x1, y1);
 	}
 }

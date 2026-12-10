@@ -276,13 +276,19 @@ public final class Introductions {
 		return known != null && known.contains(id);
 	}
 
-	/** {@code player} now knows {@code e}'s name. True if they didn't before. */
-	static boolean learn(ServerPlayer player, Entity e) {
+	/**
+	 * {@code player} now knows {@code e}'s name. True if they didn't before. Powers calls it (by reflection) for someone met
+	 * in a story (a start's crewmate).
+	 */
+	public static boolean learn(ServerPlayer player, Entity e) {
 		boolean fresh = learn(player, e.getUUID());
 		JournalLog.person(player, e);
 		if (fresh && e instanceof Villager v) {
 			// a fresh cut or hair gone wild is noticed by the tidy-minded (Andy's hair salon pick D2)
-			HairGrowth.impression(player, v);
+			// one of the few who wear their afro out says so (2026-12-09); else the tidy-minded may speak of yours
+			if (!HairGrowth.afroPride(player, v)) {
+				HairGrowth.impression(player, v);
+			}
 		}
 		return fresh;
 	}

@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -19,6 +20,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Util;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MapItem;
@@ -38,7 +40,8 @@ import org.jspecify.annotations.Nullable;
  * nearest the world's middle (Alex's Caves' biome; without Alex's Caves there's no lab): a hall of polished deepslate and
  * iron with a quartz floor and lantern light, a doorway and a short tunnel out of each wall, his bench, a Rig Forge, and
  * {@link #TUBES} stasis tubes along two walls ({@link #tube}: a quartz base lit from below, a column of lime glass full of
- * water with bubbles rising through it, an iron cap, hoses of chain and copper rod up to the ceiling). Existing blocks only.
+ * water with bubbles rising through it, an iron cap, hoses of chain and copper rod up to the ceiling) and, with Jaymo's Powers, strips of his nanite light panels on the
+ * ceiling that stutter and buzz like dead neons ({@link #deadNeons}). Otherwise existing blocks only.
  * Jaymo's Powers puts the sleepers in the tubes and keeps his copy at {@link #post} ({@code TinkererLabs}).
  */
 public final class TinkererLab {
@@ -64,7 +67,7 @@ public final class TinkererLab {
 	public static final String LEGENDARY_TAG = "jaymospowers_legendary";
 	static final double LEGENDARY_HEALTH = 160.0, LEGENDARY_SCALE = 1.12;
 
-	/** The world's lab: whether it's cut, and its middle (on the floor). */
+	/** The world's lab: whether it's cut, and its middle (on the floor). Not done: the search found no Toxic Caves (no lab, ever). */
 	public record Lab(boolean done, BlockPos centre) {
 		static final Codec<Lab> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.BOOL.fieldOf("done").forGetter(Lab::done),
@@ -218,20 +221,42 @@ public final class TinkererLab {
 		return Blocks.STAINED_GLASS.pick(DyeColor.LIME).defaultBlockState();
 	}
 
-	/** Finds the Toxic Caves nearest the world's middle and cuts the lab there (once). */
+	/**
+	 * Finds the Toxic Caves nearest the world's middle and cuts the lab there (once a world). The search samples about a
+	 * million biome points, 10 s and more on the Deck (it froze the server, 2026-12-09), so it runs on a background thread:
+	 * it only reads the biome noise and the world's height limits, as world generation does on its own threads. The
+	 * answer comes back to the server thread, and "none here" is kept too ({@code Lab(false, ...)}), so a world without
+	 * Toxic Caves isn't searched again after every restart.
+	 */
 	private static void build(ServerLevel level) {
 		if (lab(level.getServer()) != null) {
 			return;
 		}
 		searched = true;
-		Pair<BlockPos, Holder<Biome>> found;
-		try {
-			found = level.findClosestBiome3d(b -> b.is(ToxicCaves.TOXIC_CAVES), new BlockPos(0, 0, 0), SEARCH, STEP_ACROSS, STEP_UP);
-		} catch (RuntimeException e) {
-			JaymosKingdoms.LOGGER.warn("Couldn't look for the Toxic Caves for the Tinkerer's lab", e);
+		MinecraftServer server = level.getServer();
+		CompletableFuture.supplyAsync(() -> level.findClosestBiome3d(b -> b.is(ToxicCaves.TOXIC_CAVES), new BlockPos(0, 0, 0), SEARCH,
+				STEP_ACROSS, STEP_UP), Util.backgroundExecutor())
+			.whenComplete((found, error) -> server.execute(() -> found(server, found, error)));
+	}
+
+	/** On the server thread: cut the lab where the search found the caves, or keep that there are none. */
+	private static void found(MinecraftServer server, @Nullable Pair<BlockPos, Holder<Biome>> found, @Nullable Throwable error) {
+		if (!server.isSameThread() || !server.isRunning()) {
+			// the server stopped while the search ran (execute then runs it here, on the search's thread): drop it, the
+			// next start searches again
+			return;
+		}
+		ServerLevel level = server.overworld();
+		if (error != null) {
+			// (not kept: the next start tries again)
+			JaymosKingdoms.LOGGER.warn("Couldn't look for the Toxic Caves for the Tinkerer's lab", error);
+			return;
+		}
+		if (lab(server) != null) {
 			return;
 		}
 		if (found == null) {
+			level.setAttached(LAB, new Lab(false, BlockPos.ZERO));
 			JaymosKingdoms.LOGGER.info("No Toxic Caves within {} blocks of the middle: the Tinkerer has no lab in this world", SEARCH);
 			return;
 		}
@@ -294,6 +319,35 @@ public final class TinkererLab {
 		swapFacing(level, c.offset(6, 1, 3), SYMBIOTE_INCUBATOR, net.minecraft.core.Direction.WEST, Blocks.GLASS.defaultBlockState());
 		swapFacing(level, c.offset(7, 1, 3), SYMBIOTE_TRANSFER_CABLE, net.minecraft.core.Direction.EAST, Blocks.IRON_BARS.defaultBlockState());
 		swapFacing(level, c.offset(8, 1, 3), SYMBIOTE_CONTAINMENT_TANK, net.minecraft.core.Direction.WEST, Blocks.GLASS.defaultBlockState());
+		deadNeons(level, c);
+	}
+
+	/** Where his nanite light panels hang under the ceiling (x, z from the hall's middle), clear of the sea lanterns and hoses. */
+	static final int[][] NEONS = {{-8, -5}, {-3, -5}, {3, -5}, {8, -5}, {-8, 0}, {-3, 0}, {3, 0}, {8, 0}, {-8, 5}, {-3, 5}, {3, 5}, {8, 5}};
+
+	/**
+	 * (Andy's pick Q10, Nanotech Body) Strips of his nanite light panels on the ceiling, wired up badly: they stutter, buzz and
+	 * half work, like dead neons (Powers' {@code GlowNanitesBlock}, faulty). Without Jaymo's Powers there are none.
+	 */
+	private static void deadNeons(ServerLevel level, BlockPos c) {
+		net.minecraft.world.level.block.Block panel = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+			.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymosnanites", "glow_nanites")).orElse(null);
+		if (panel == null) {
+			return;
+		}
+		for (int[] n : NEONS) {
+			BlockPos at = c.offset(n[0], HIGH, n[1]);
+			if (!level.getBlockState(at).isAir()) {
+				continue;
+			}
+			BlockState state = panel.defaultBlockState();
+			for (net.minecraft.world.level.block.state.properties.Property<?> p : state.getProperties()) {
+				if (p.getName().equals("up") || p.getName().equals("faulty")) {
+					state = state.setValue((net.minecraft.world.level.block.state.properties.BooleanProperty) p, true);
+				}
+			}
+			set(level, at, state);
+		}
 	}
 
 	/** A doorway in the wall facing (dx, dz), three wide and three high, and a tunnel {@link #TUNNEL} long out of it. */

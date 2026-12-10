@@ -13040,3 +13040,1026 @@ Built; not played.
 - **Poise and clashes**: armour-backed poise replaces separate hit counters, and reciprocal melee clashes cover players, NPCs and beasts with existing impact, stun and audiovisual feedback.
 - **Client API**: synced pose, guarding and vulnerability attachments stay independent from ordered S2C feedback packets; every co-tick sound or flash retains its action and strength. Fiery Combat by fieryabyss, ported with the author's permission.
 - Built Powers; not tested in game.
+
+## 0.31.97 (2026-12-08): rawhide stands in for leather where leather is only a strap (#2920)
+
+- Recipes that use leather as a strap, a grip, a binding or a cover now take `#jaymoskitchen:strap_leather` (leather or rawhide): metal armour straps and barding, riding gear, belts, bags and pouches, weapons, tools and gear with grips or thongs, books (Andy's leather picks g2, g4-g7).
+- Cloth clothes with a leather trim take `#jaymoskitchen:trim_leather` (leather, rawhide or leather scraps) (g3).
+- Leather and fur armour still takes leather only (g1).
+- Built; not played.
+
+## 0.31.98 (2026-12-08): Fiery Combat beasts - wind-up, flinch, stun, knockdown and real-animal answers (#2926)
+
+- **Every beast that fights** (anything not built like a person, from any mod) now shows its end of the Fiery Combat
+  port, from code (Andy picked code poses on every beast; no new models, no hand clips):
+  - **Wind-up:** through its existing attack tell a small beast crouches low and draws back, a big four-legged one
+    (1.2+ wide or 1.6+ tall) rears, a bug lifts its front, a flier pulls up, a slime squashes; in the last 3 ticks it
+    snaps forward into the blow. Red tells go deeper. Attack timing is unchanged.
+  - **Hard hits** (15% of its health, at least 4) rock the whole body back; parts still flinch as before. No new beast block.
+  - **Parried:** head thrown back, a step back. **Stunned:** head low, swaying and shaking, legs unsteady.
+  - **After a parry or stun, a real animal's answer** (then it comes again, and throws no blow meanwhile): smaller
+    beasts flatten and back off facing you (24 ticks), big ones rear and hold their ground (18), bugs skitter back
+    with a hop (12), fliers veer up and away (16).
+  - **Knocked down** (open to everyone: air-combo slams, wall bangs, sprawls): lies in one of its own downed poses,
+    kicking and pushing to rise the whole time, gets up as the opening ends; it holds still and can't attack.
+- Whole-body moves work on any model (vanilla, Mo' Creatures ports, Blockbench, GeckoLib); vanilla-rigged models also
+  move head and legs. Scaled by Reduced motion. No text on screen.
+- Classes: `combat/BeastMoments` (synced TELL/REACT, reactions, knocked rule), `client/combat/BeastMomentsClient`,
+  `DownedPose`/`DownedBodies` (knocked flag), hooks in `AttackTells`, `FieryCombat`, `FieryFeedback`.
+- Built (compileJava + compileClientJava); not played. Kingdoms' own move-animated creatures that attack without an
+  attack tell get the reactions and knockdown but no wind-up body tell.
+
+## 0.31.99 (2026-12-08): Wind keeps refilling in a fight (#2929)
+
+- **Andy's ask**: "stamina (wind) should not constantly rise even during combat as long as you are not actively casting or swinging. this way players dont run out of stamina every fight." All nine picks on the wind-in-a-fight page on the suggestion.
+- **In a fight** the stamina row (`stamina.Feathers`) now refills as fast as out of one (3 half-drops a second), and Endurance adds up to half as much again on top (4.5 at 100, Kingdoms `Stats.fightRegen`). The wait after a move that costs wind (dodge, blocked blow, shove, feint, sprint) is the out-of-fight one everywhere: 0.5 s, growing to 1.5 s for moves in a row (was 1 s up to 3 s in a fight).
+- **Only acting stops it** (`Feathers.act`, `Feathers.acting`), in a fight, until 0.5 s after: a swing's own clock (`combat.Grounded`: Better Combat swings, Combo Clash blows), a landed plain blow, a Combo Clash heavy held, a kick, shove or bash (`Bash.pose`) and a bash held charged, a power's key held or pressed (abilities, mode, ultimate, an ultimate held charged: `PowerInput.anyDown`, `UltimateHold.charging`), a Spell Engine spell cast or channelled (`SpellEngineCompat.casting`, Whirlwind included), and Kingdoms' spells by reflection. A guard held, powers left running and blows taken don't stop it; armour wear still comes off the row.
+- Built; not played.
+
+## 0.32.0 (2026-12-08): Sable Trees picks - faster chopping on Felled logs, iron log hook head (#2922)
+
+- Logs of a Felled tree break a quarter faster than standing ones (`ZarithFallenLogMixin`). Our own lying trees keep their 3 axe strokes a log (the settled index is server-only, so the client can't tell a settled log from a placed one).
+- New Tinkers weapon part, Log Hook Head (1 ingot, rod and binding), which makes Kingdoms' Iron Log Hook. Art is Sable Trees' hook head (MIT, `docs/licenses/Sable-Trees-MIT.txt`).
+- Built; not played.
+
+## 0.32.1 (2026-12-08): blood - keen noses smell blood three times as far, and bloody patches can be found (#2923)
+
+- Grave-gnawers, their leader and The Graveyard's ghoul are blood trackers (`blood_trackers`, `required: false`), and those in the new `keen_noses` tag smell a bleeder's trail from 48 blocks (others 16) and look 36 blocks along it for the next stain (others 12).
+- `BloodTrail.bleedingPatches` answers where several different creatures each left several stains close together (plain types, for Kingdoms' blood rise; washed-away stains are not counted).
+- Built; not played.
+
+## 0.32.2 (2026-12-08): arsenal relics also turn up in the catacombs' vaults (#2923)
+
+- `ArsenalRelics` counts Jaymo's Kingdoms' `chests/catacomb_vault` and `chests/catacomb_ossuary` among the chests relics are found in (8 in 100, read by loot table id, so nothing happens without Kingdoms).
+- Built; not played.
+
+## 0.32.3 (2026-12-08): 3D swords and axes show the marks a weapon earns (#2931)
+
+- In the 3D items pack, every vanilla sword and axe now shows the marks Kingdoms gives a weapon that remembers: a stain
+  after three innocents, a polish on a merciful blade, and a notch in the edge for each captain it brought down (up to 5).
+  They show flat in the inventory and solid in hand, as the blade itself does.
+
+## 0.32.4 (2026-12-08): worn weapons keep their size on strong bodies (#2932)
+
+- Weapons worn on the body no longer stretch when Kingdoms makes a strong body bulkier (BodyWeaponsLayer, does nothing without Kingdoms).
+- The backpack, lanterns, fairies and spyglass still widen a little with the torso.
+- Built; not played.
+
+## 0.32.5 (2026-12-08): combat key lowers your guard - talk to someone fighting you (#2933)
+
+- **Lower your guard** (Andy's pick, 2026-12-08): locked on one of the people fighting you (not a monster), turning combat mode off with its key or the ] wheel's slot lowers your guard to them. The lock becomes the social dot and Kingdoms' hail wheel shows (Stand down, Apologise, and Make an offer in a scrap). Their blows don't put combat mode back on; your swing, the key, or the lock moving to someone else does (`LockOnClient.guardDown`, `ComboClashClient`).
+- Built; not played.
+
+## 0.32.6 (2026-12-08): ] wheel split three ways, Powers ring on Tab, ready-move key, screens follow /texturelook (#2910)
+
+- **Three slices** (Andy's sketch): the ] wheel opens on a ring split into **Skills** (heritage ability, class ability, combat mode, grip, string), **Gestures** (sit, wave, taunt, clap, whistle, snap, shush, cheer, bow, laugh, bird call, stomp, expressions) and **Utility** (horse, scouter, Darkvision). Each slice shows its name and its first slots. Point at a slice and push out to the rim, rest on it a moment, click it, or let go of ] over it: its own ring opens in its place. Right click or Backspace goes back. Only what you can use right now is shown, and a slice with nothing in it is left out.
+- **Powers ring** (Tab or the mouse wheel, from any ring): one slot for each of your power's keys that does something yet (R, G, V, B, Z, C, X), named for its ability as the H screen's key guide names it, plus your power's menus (Arsenal's Places, Mark here, Surface). Picking a key **readies** it for the new **Use readied move** key (unbound: bind it in Controls). While that key is held, the readied power key counts as held, so taps, holds, charges and Sneak/Sprint combos work as on the key itself. The readied key has a lit strip on the ring. The wheel reopens on the Powers ring if that's where you left it.
+- **Class ability** (book) taps J for you; **Darkvision** (eye of ender) switches the grey dark sight and reads "Darkvision: On/Off". Both come from Jaymo's Kingdoms through the object share.
+- **Look**: the wheel pops open with a staggered spring, lifts and enlarges what's pointed at, pulls the pointer onto it, and answers a pick with a short hitstop flash and a ripple before it's used; tiles have soft shadows and inner shadows; names uncover left to right and descriptions fade in, in a box as tall as the text. On the Reason look it adds the light (glow round the pointed slot, gradient rims, the lit slice in its colour: Skills gold, Gestures green, Utility sky blue, Powers purple); on the vanilla look it's vanilla grey with the same motion.
+- **Screens follow /texturelook**: our screens are vanilla grey on the vanilla look and dark on the Reason look (other mods' repainted screens switch at once, ours on the next start); `/screenlook` is gone. New players start on the vanilla look, so they get grey screens.
+- Shared style (`tools/ui_style/core.java.txt`): `lit`, `spring`, `easeOut`, `progress`, `fade`, `mix`, `shadow`, `shadowDisc`, `disc`, `glow`, `innerShadow`, `gradientRim`, `ripple`, `reveal`, ready for the other screens.
+- A quick tap of ] still repeats the last pick by its old number (new: 22 class ability, 23 Darkvision).
+- `ActionWheelScreen`, new `ReadyMove`, `packlook/DarkPanels` (follows `TextureLook.vanilla()`).
+- Built; not played.
+
+## 0.32.7 (2026-12-08): A Dog slot on the ] wheel (#2935)
+
+- The ] wheel's Utility slice has a Dog slot (a bone) beside the Horse: it opens Kingdoms' whistle wheel of dog tricks for
+  your nearest dog. It's hidden when no dog of yours is near.
+
+## 0.32.8 (2026-12-08): Taken and tended - wake bandaged to your keeper's standard, arrows out, Pull out on the wheel (#2934)
+
+- **Tended where you're taken** (`TakenCare`): every captured, jailed or taken-in wake has each arrow and stuck blade pulled and every wound dressed by whoever has you. Village: linen, splints, bound stumps, at least half health. Realm cells: linen if the realm isn't poor, rags if it is, at least a quarter. Havens: grass bandages and Regeneration I. Camps: barbarians, pillagers and outlaws tie dirty rags, goblins the filthiest, pirates rum-soaked sailcloth, orcs and ogres sear every wound with hot iron; two hearts and a bowl of scraps.
+- **Festering**: one roll when tended, 1 in 8 for camp rags (goblins 1 in 4, pirates 1 in 16), never linen or searing; a clean wash still cures it.
+- **On your feet**: anyone tended comes round standing, walking wounded, not still downed.
+- **Stuck weapons**: captors keep them with your gear; anyone else leaves them beside you.
+- **Spider lairs**: the silk wrap stops your bleeding.
+- **Pull out** on the ] wheel: pick it, then hold right click to draw an arrow or blade out (an arrow comes out whole 3 in 4), or tap to snap an arrow off (less bleed, no arrow). Blades bleed more, axes and swords most.
+- **Splints** can be tied with a rag or bandage instead of string.
+- Built; not played.
+
+## 0.32.9 (2026-12-08): F + M1 grab fires for everyone, no held-player bar (#2937)
+
+- **F + M1 grab** (`combat/Seize.tryGrab`): Andy: "the F+M1 grab doesnt seem to fire". The tap only grabbed for players with
+  brawn (Strength, Might, size, Brute) or a Z Fighter, and most players have none, so it always fell back to the shove. Now
+  anyone grabs the nearest grabbable foe in front on F + M1 tap; anything bigger than a person still wants brawn
+  (`strongEnough`, the "too strong" note). With nothing grabbable in front the tap is still the shove.
+- **No progress bar when you're held** (`Seize`): the red "held" bar on a grappled player is gone ("no more progress bars");
+  mashing Sneak still breaks free and the flailing body shows it.
+- Built; not played.
+
+## 0.32.10 (2026-12-08): flintlocks on TaCZ 2 - the flintlock pistol, and four of them in a string (#2936)
+
+- **The flintlock pistol is a TaCZ gun of ours**, remade from scratch like the musket and blunderbuss
+  (`tools/gen_tacz_flintlocks.py`): a short round barrel, the same lock (the cock falls, flint sparks, the frizzen flies
+  open, the pan flashes), a walnut half-stock with a raked bird's-head grip and a brass butt cap, a brass trigger guard
+  and a short ramrod. Built from the existing gunpack texture; nothing new painted. Held in the right hand alone (the
+  left hangs out of sight), TaCZ's pistol movement and third-person pose. Ball of 10 damage (WeaponMod's flintlock:
+  the musket's 20 less its 10 offset), fires musket balls, reloads in 2.45 s through the whole drill (the left hand
+  half-cocks, bites the cartridge, primes, pours, draws the rod and rams twice, full-cocks). Its own draw and put-away:
+  across the body from the holster low on the left, a quarter second up, 0.15 s back.
+- **WeaponMod's flintlock pistol is replaced where players have it**: its recipe makes ours, and one crafted, carried,
+  in a chest a player opens or on the ground turns into ours (loaded stays loaded). NPCs keep WeaponMod's pistols for
+  now (Andy: players first). It's out of the creative tabs and JEI; ours is in the Combat tab.
+- **The four-pistol string** (Andy, from a clip of a duellist drawing and firing four pistols at four guards;
+  `armory/FlintlockString`), **only in combat mode with a lock-on** (Andy: otherwise the pistol fires as it always
+  did, nothing drawn): fire the pistol and, without Q, the spent one goes back to its home on the body and the
+  next loaded one comes out, about 0.7 s a pistol. Up to four, from the hotbar and the tool belt's base slots, drawn in
+  home order (chest left, chest right, sash left, sash right; `BodyWeapons.pistolSources`). Each click fires; holding
+  the button (or pressing it while the next is coming up) fires it as soon as it's up, so holding empties all four
+  (`client/armory/FlintlockStringClient`, TaCZ's shoot by reflection). Each new pistol moves the lock onto the nearest
+  foe in front within 16 blocks, a different one from the last shot when there is one (the lock's camera turns you;
+  if the shot killed the one locked, the lock is taken up on the next), else the lock stays. A
+  pistol in each hand: the off hand's comes over to fire next, then two are drawn. Spent pistols hang empty in their
+  homes; load them one by one as ever. In third person the hand goes back to the spent pistol's home, across to the
+  next one's and up (`ArsenalArmPose`, synced `flintlock_string`; the arm angles per home are first guesses).
+- Pose sheet: `art/guns/tacz/flintlock_pistol-poses.png` (hold, fire, reload, draw, put-away).
+- Built; not played in game. Unknown until played: whether TaCZ plays our own draw and put-away over its default
+  pistol ones, and how the third-person arm looks under TaCZ's pose.
+
+## 0.32.11 (2026-12-08): F + M1 grab: hold and let go, two-hand sweep, attach or clap on air; fewer bars (#2939)
+
+- Andy (2026-12-08): "it should also animate both hands sweeping forward, then attaching if the grab goes through. no more
+  progress bars", with his answers on the "F+M1 grab sweep" question page and the card (sneak takes the charged bash).
+- **Keys** (`client/combat/BashClient`, `combat/Bash`, `combat/Seize.Ready`): with F held, a tap of attack is the shove.
+  Hold it past 0.5 s (`Seize.HOLD_TO_GRAB`) and the hands draw back out to the sides, for as long as you hold; let go and
+  you grab. Sneak + F + attack held is the charged bash now (it was plain F + attack held).
+- **The sweep** (`Seize`, `client/combat/GrapplePose`, `FirstPersonArms.grapple`): both arms swing out wide, then sweep
+  forward and in together and close in front of the chest, over 0.6 s (was a 1.2 s slow reach). You're committed: the view
+  turns onto the foe and you take a small step into it, with no slowdown. Something smaller than a person is taken one-handed,
+  the other arm out for balance. First person shows the same: the hands come in from the edges of the view.
+- **Attaching** (Kitchen `MobRagdolls.grip`): a person's size, a hand on each shoulder (as before); a beast, one hand on the
+  scruff of its neck and one on its back, spaced as they are on its body; something small, one hand round its middle.
+- **Missing**: nothing to grab, or the foe slipped out of reach, and the hands clap past each other on air with an empty clap,
+  a 0.3 s stumble forward, and no grab again for 1 s.
+- **Sounds**: a cloth rush and a soft swish on the sweep; a low thud and a grunt when it lands (`grapple.grunt`, a stand-in
+  in sounds.json until a recording replaces it); the clap on a miss.
+- **No more bars**: the execution lock's struggle bar, and the carry bars (lifting, taking hold to drag, setting down,
+  heaving and winding up a throw) are gone.
+- Not changed: spiders and other block-shaped bodies are still held by their corners when taken two-handed.
+- Built; not played.
+
+## 0.32.12 (2026-12-08): Corruption shows, and a drained power comes back (#2940)
+
+- Corruption shows on your skin as it climbs: dark veins from the second stage on, deeper at each stage, and black all
+  over once you're fully corrupted. A purified power glows on you for good instead, in your power's colour, breathing
+  slowly. A hood and mask that hide your face and body hide it too.
+- Draining someone (Jaymo's Kingdoms' body menu) refills your power: every cooldown it has running ends, your items' too,
+  and your exhaustion eases a step.
+
+## 0.32.13 (2026-12-08): F + M1 tap grabs a foe who is down or getting up (#2941)
+
+- Andy (2026-12-08): "a shove on a down or recovering opponent should give you a grab". An F + M1 tap at a foe in front who
+  is ragdolled, tripped or getting up now grabs them with the quick ground grab (0.3 s) instead of shoving
+  (`Seize.grabDown`, from `Bash`'s tap). Anything bigger than a person still wants brawn. Someone downed for good is left to
+  the drag and carry, as before. With no such foe in front, the tap is still the shove.
+- Built; not played.
+
+## 0.32.14 (2026-12-08): The stranger's gift (#2943)
+
+- Side with one of the two gifted strangers (Jaymo's Kingdoms) and their move is yours, on the ] wheel's Skills slice,
+  drawn in their power's colour: the gentle one's Ward (a ring round you: shields and a little mending for your side,
+  foes close in pushed back; once a minute) or the ruthless one's Ruin (a blast where you look, up to 16 blocks, that
+  burns and withers whoever's in it; every 45 seconds).
+
+## 0.32.15 (2026-12-09): spirit stands, wave 1 - spirit guard on F, pulled dash and leap, stance slots on the ] wheel (#2945)
+
+For Kingdoms' spirit-stands picks (Andy, 2026-12-08).
+- **F with a mana spirit out** is the spirit's guard, whatever you hold (also in combat mode); while its guard is broken nothing in the hands comes up (`GuardKey`, `GuardKeyClient`, `KingdomsCompat.spiritTakesGuard`).
+- **Dash and leap** (b9): with a spirit out, holding the dodge (and the landing roll) is an upright dash the spirit pulls you through instead of a roll, for the roll's feathers; a jump while sprinting becomes a longer leap for the roll's feathers (`Dodge.Leap`, `Dodge.PULL_SPEED`, `DodgeClient`).
+- **] wheel**: Spirit: Command / Guard / Ready (slots 27-29) on the Powers ring once you have a spirit (Guard from bond 20).
+- Built; not played.
+
+## 0.32.16 (2026-12-09): Two roads for each power (#2946)
+
+One ability of each power now has a light version and a dark one, set when you learn it by your Karma then (Honour
+below zero takes the dark road). Meditate in your power's training spot at the other Karma to relearn it; a fully
+corrupted power is locked on the dark road, a purified one on the light.
+- Cryo, Flash Freeze: Ice Cuffs (holds 2 s longer, no frost harm, a downed foe is bound alive) or Shatter (the shell
+  bursts and its shards hit everyone within 3 blocks; a downed foe is shattered).
+- Gravity, Crush: Kneel (only those set on you, a second longer, no harm) or Collapse (twice the radius, everyone
+  kneels, the downed are crushed).
+- Smoke, Smother: Sleep Smoke (people pass out instead of dying) or Choking Cloud (spreads to anyone within 3 blocks).
+- Web, Webbed Fists: Cocoon (a cocooned foe who goes down is bound alive) or Barbed Silk (hits bleed, the cocoon chokes).
+- Wind, Cyclone Lance: Needle Wind (narrow, stuns the first foe and stops) or Shearing Gale (wide, tears through and
+  throws bystanders).
+- Chrono, Stasis Field: Still Moment (only foes and what they've shot stop) or Withering Hour (everyone stops and withers).
+- Darktide, Black Tide: Wash Away (bystanders washed aside unhurt) or Undertow Drag (everyone dragged under to drown).
+- Xenoform, the band's slam: Calming Pulse (foes pushed back unhurt, a downed friend steadied) or Burst Change
+  (everything near burns).
+- Resonance, Pulse: Tuned Pulse (foes only; breaks shields, stops eating) or Shrieking Pulse (wider, nausea for all,
+  glass shatters).
+- Arsenal, Rift Chains: Binding Chains (a foe downed in them is bound alive) or Rift Maw (dragged to the rift's edge,
+  hurt each second, bystanders pulled along).
+- Z Fighter, held Ki barrage: Measured Beam (one precise beam that downs people but never kills them) or Wild Barrage
+  (exploding bolts that catch bystanders and feed Rage).
+- Nadir, pulling the sun or moon: Dawn Call (undead near burn, folk calm) or Night Call (a few dead rise, folk shrink away).
+
+## 0.32.17 (2026-12-09): Field Guide - the mod ships, H menu tab, herb pages strengthen remedies (#2948)
+
+- **Field Guide** (evanbones, code MIT, art unchanged) ships in packMods. Spyglass scanning only (no naked-eye scans), no XP for scans, unknown pages stay hidden from search and Jade. `FieldGuidePreset` writes those settings once at pre-launch and merges into any existing config.
+- **H menu**: a Field Guide plate in the World group opens the book; its pause-menu and inventory buttons are off. Its B key starts unbound (`KeyConflicts` v19), since B is taken.
+- **No Animal Dictionary**: Alex's Mobs' dictionary recipe is switched off; the Field Guide replaces it.
+- **Herb pages**: a Druid who has the page for comfrey, plantain, wild garlic, chamomile or yarrow gets remedies a quarter stronger from that herb (`Herbal.hand`, set by Kingdoms).
+- Compiled; not played.
+
+## 0.32.18 (2026-12-09): spirit stands, wave 2 - the Reaper's Death's ground on the ] wheel (#2950)
+
+- New ] wheel slot on the Powers ring: **Death's Ground** (slot 30, wither rose). It shows only for a keeper of the Reaper from its Reach, and lays the Reaper's ring of grave-mist where you look (Kingdoms' `ReaperStand`).
+- From stage 3 the Reaper also takes F as its guard, and its keeper's dash and leap, through the same Kingdoms calls as a spirit out (`SpiritStance.takesGuard`/`carries`, unchanged here).
+- Built; not played.
+
+## 0.32.19 (2026-12-09): spirit stands, wave 3 - Thessaly's alarm thread on the ] wheel (#2951)
+
+- New ] wheel slot on the Powers ring: **Alarm Thread** (slot 31, string). It shows only while Thessaly is out, and strings her alarm thread where you look (Kingdoms' `ThessalyScript`).
+- Built; not played.
+
+## 0.32.20 (2026-12-09): Fix the wall bang server crash (#2952)
+
+The server no longer crashes when a wall bang knocks its target back again: the bang now lands after the flying bodies are checked, not in the middle.
+
+## 0.32.21 (2026-12-09): spirit stands, wave 4b - Spirit: Work on the ] wheel (#2954)
+
+- The ] wheel's Powers ring has a fourth spirit stance, **Spirit: Work** (an iron pickaxe), beside Command, Guard and Ready. It is shown when Jaymo's Kingdoms offers it (a spirit at bond 10 or more, or the Reaper from its Reach).
+- Built; not played.
+
+## 0.32.22 (2026-12-09): Fist stance back, executions wait for a downed foe (#2958)
+
+Andy's clips (2026-12-08): "the fist combat stance seems to have disappeared. I think that execution went off too early, the enemy wasn't downed."
+- **Executions need the foe off their feet.** A Fiery parry, stun or guard break used to count as an opening for a finisher, so a foe still standing could be executed. Now only a foe knocked down (a Fiery knockdown, a beast knocked over, or already downed, limp or held) can be finished. A parry or stun still opens a standing foe to crits and riposte, as before.
+- **Bare-handed NPCs raise their fists again.** The Fiery Combat gauntlet clip had taken over the fists-up guard on unarmed NPCs. It is now used only on players; NPCs with empty hands go back to their own raised guard.
+- **Your own fists show in first person.** The bare-handed combat stance from 2026-12-05 sat the fists so low they were pushed off the bottom of the screen. They are now raised in a guard at the lower corners of the view.
+- Built; not played.
+
+## 0.32.23 (2026-12-09): Power parity 3: Cryokinesis - ice blade, slide kick, combo shatter, Flourish payout (#2959)
+
+- **Flourish payout**: each Flourish tier holds every freeze a tenth longer (Flash Freeze and every shell, Frost Breath's slow and frozen stiff, Ice Shards' slow) and makes Ice Slide a tenth faster (top speed and push), up to half again at tier 5 (`CryoPower.flourishScale`, read live from the synced meter).
+- **Ice blade**: F (guard key) with an empty main hand forms an Ice Blade in it and raises its guard in the same press (`CryoBlade`, `CryoNet.DrawBlade` from `CryoPowerClient`). It hits like an iron sword (6) at a fresh awakening and like netherite (8) at Paragon, spread over the 4 unlocks and 5 Mastery ranks (transient attack-damage modifier while a Cryokinesis user holds it). It melts 15 s after it last landed a blow or held its guard, wherever it's carried. Dropped, it melts down into a Melting Ice Dagger after 8-10 s, which is gone 3 s later, on the ground or in a hand. Anyone may pick it up. Art: Mikiz's ELEMENTS Sword Pack Ice/Water sword (CC0, `licenses/elements-sword-pack`); the dagger is the same sprite drawn smaller. Better Combat: combo_sword / combo_dagger.
+- **Slide kick**: V while locked onto a foe (within 14 blocks, in sight) skates you in along a lane of frost (water on the way freezes as Ice Slide's bridge) and kicks: 5 damage, a person-sized foe knocked flat 2 s, anything else staggered; shares V's cooldown (4 s). Not locked on, V fires the shards; Sneak+V and Sprint+V unchanged (`CryoSlideKick`, pose `CryoMoves.KICK`).
+- **Combo shatter**: a combo string's finisher (Combo Clash's fourth blow, `ComboClashCompat.finishing`) landing on a foe in any Flash Freeze shell breaks it at once: shards hit the prisoner and foes within 3 blocks for 4 + 1 per blow landed before the finisher in your streak (up to 10), and stagger them; bosses, which never reel, are held still 1 s. Light-road Ice Cuffs shards only stagger, never hurt or kill (a downed prisoner is still bound alive); a dark-road shell's bystanders are hit as its own Shatter hits them (`CryoShatter`, `CryoFlashFreeze.shatterBy`).
+- Built; not played.
+
+## 0.32.24 (2026-12-09): Action wheel: click to open a slice (#2961)
+
+- ] wheel: on the first page a slice opens only when you click it or let go of ] on it; pushing to the rim and resting on it no longer open it.
+- ] wheel: the first page shows only the section names, without item icons.
+
+## 0.32.25 (2026-12-09): Posture bar: break it and the foe kneels, open to a finisher (#2962)
+
+Andy (2026-12-09): "i like the parry opening them up to that, but they must be visibly in that mode, and there should be a sekiro like posture bar that you can break to put them in that mode". Built from his answers on the posture questions page.
+- **Posture.** Everyone's hidden poise meter is now a posture bar. It fills from blows on a guard, parried blows (double) and clean hits taken on your feet; heavy blows fill it half again as much. It starts draining 2 s after the last blow, twice as fast while guarding or standing still, and slower the more hurt you are. Skeletons and baby zombies still have none (any blow breaks them); mutants, golems and machines take far more.
+- **Broken.** When it fills, the body reels back and sinks to one knee for 3 s. Anyone's blows land as crits, and anyone can finish them with the same press as on a downed foe. Left alone, they get up with the bar half full.
+- **The finisher on a broken foe.** Most of the time you shove and sweep them to the ground in one quick move and your usual finisher follows. Sometimes (and always on a boss or something you can't sweep) it's one of five new standing finishers: Through the Guard, Collarbone, Back and Across (blades), Brought Down (clubs and heavy weapons) and Knee and Hilt (anyone, bare hands too). The execution lock holds as usual.
+- **Bosses** can be broken, but a finisher takes a third of their health and throws them back instead of ending them; the last third ends them.
+- **Parries.** A parry fills the attacker's bar double. With Kingdoms' new Breaking Parry perk, a perfect parry breaks their posture outright for 1.5 s.
+- **The bar.** Only the foe you're locked on to has one, a thin bar at the top middle of the screen that fills from both ends toward the middle, white to orange to red, flashing when one more of your blows would break it. You have no bar of your own: Combo Clash's guard gauge is hidden and folded into your posture (its guard break now breaks your posture).
+- **NPCs.** NPCs can break your posture too, but only get crits off you, never a finisher. Veteran NPCs play for it: they press with quicker blows and more red ones when your bar is high, and back off when theirs is. Villagers and Kingdoms folk fighting a broken foe sweep it down and execute it.
+- Built; not played.
+
+## 0.32.26 (2026-12-09): Planet missions as scenes: the natives' camp, who asks, captains at their posts, the bosses' arrivals, the champions' honour, the flag, and later visits (Z Fighter quests wave 5, part 1) (#2963)
+
+- **The natives' camp**: the first time you land on Rustfall, Glacia or Cinder with its mission open, a small camp of its people stands near where you came down: two huts round a fire, and three posts round it, each the world's own work (a mine mouth on Rustfall, a frozen harbour on Glacia, a furnace line on Cinder) with two natives working at it, plus a few more folk and a child. They're MCA villagers and stay for good. (Needs Jaymo's Kingdoms and MCA; without them the missions run as before.)
+- **Who asks**: one native walks up as you land (the miner with a chain mark, the ice hunter, the forge girl), says their piece in bubbles and asks you to help; saying yes on the hails wheel begins the mission. On the Rogue's path a coward comes instead and offers to tell you the champions' order in return for a place at your side. The star map's Begin still works too.
+- **The captains** (freeing): three now, one at each post, standing over the workers. The one who asked walks with you; a look shows you each captain from cover the first time you come near, and he stays at his post until you come within 14 blocks or hit him. Beaten (down or dead), his workers stop, turn to you and say so, then follow you to the next post and help: miners and forge hands throw rocks (a light hit and a short stagger every few seconds), and on Glacia the ice hunters root the next captain in an ice trap once.
+- **The bosses' arrivals**: the Iron-Master is carried in on an iron platform by four overseers, who set him down and step back to watch; the Frost Warlord walks to you across the nearest water, freezing it under him as he comes (the ice turns back to water a day later); the Forge-Lord steps out of the foot of a lava fall that pours down a basalt pillar (it stays). Then two lines on what he thinks the world is for, and the fight.
+- **The champions** (conquering): three, one at a time, walking out from the camp. Each faces you and bows before the fight. They won't hit you while you're down: they step back and wait for you to get up. A champion is beaten once they go down. Hit one who is down and the watching crowd (the camp's people, who gather round your fights and cheer) falls silent for good, it counts as hurting someone, and that world's people remember it when they greet you later. The last champion is old, and their child comes to watch.
+- **The flag**: planting it is now a 5-second held use, the camp watching; a hit breaks it off and you start again. The cloth unrolls a width at a time while the view holds on it.
+- **After**: freed, a feast is laid where you landed (a table of food you can eat and a fire, the camp gathered round) and the one who first asked becomes the world's speaker. Each later visit the speaker greets you and hands over 4 pod fuel, 4 bread and 2 cooked mutton. Conquered, the coward is left as overseer and hands you a stack of the world's ore each visit (raw iron, lapis or raw gold), and the camp's child keeps away from you. If you never hit the old champion while they were down, their child brings you a bottle of water once. One later visit in three to a conquered world, either the flag lies cut down and your people walk out and put it back, or three or four natives rise and must be put down.
+- Built; not played.
+
+## 0.32.27 (2026-12-09): Power parity 4: Gravity - fall-kick, juggle slam, heavy shoulder, Flourish payout (#2964)
+
+- **Flourish payout**: each Flourish tier takes a tenth off the Lift and Gravity Well cooldowns (Sneak+G's sideways fall too) and makes Weightless last a tenth longer, up to half off and half again at tier 5 (`GravityPower.flourishScale`, `liftCooldown`, `wellCooldown`; the HUD chips follow).
+- **Fall-kick**: a V tap while locked onto a foe (within 16 blocks, in sight) turns your "down" toward it: you fall at it feet first, gathering speed, and kick it on arrival: 5 damage plus 1 for every 2 blocks fallen (up to 12), a person-sized foe knocked flat 2 s, anything else staggered; no fall damage to you; 4 s before another. Not locked on, a V tap is Weightless; holding V still rides the earthboard (`GravityFallKick`, pose in `GravityArmPose`).
+- **Juggle**: while R holds a creature, a left click on it in arm's reach (under the crosshair, not yet choked, not sneaking) is a plain blow that Combo Clash strings as any other; further off the click chokes, and once choking it slams, as before (`GravityPowerClient.juggleBlow`, choke state synced to its owner as `GravityPower.CHOKING`). A held creature takes no knockback, so blows don't knock it out of the hold (`LiftedStillMixin`). Once you've struck the creature you hold (streak still running), R+B slams it down instead of the gut punch: 6 + 1.5 per blow in your streak, up to 15, after a short haul up, sinking it a block deep (`GravityJuggle`, `GravityPower.juggleSlam`). Before any blow lands, R+B is the gut punch as before.
+- **Heavy shoulder**: a Gravity user's bare-handed dash attack no longer throws the foe back: it's driven to its knees for 2 s (held still, the force-kneel pose); a boss is staggered, or held still 1 s, instead. Dashes with a weapon in hand keep their thrust, cut or spin (`GravityShoulder`, from `combat.DashAttack`).
+- Built; not played.
+
+## 0.32.28 (2026-12-09): The Galactic Patrol as scenes: pursuits, the offer, warrants as cases, partners, crooks, relief runs and the Commander (Z Fighter quests wave 5, part 2) (#2967)
+
+- **Pods you can see coming**: every patrolman's pod now comes in at a slant, leaving a streak of fire and smoke across the sky that's seen from far off.
+- **The pursuit**: a patrolman chasing a raider band asks the nearest fighter on the hails bubble to lend a hand. Once the band is beaten, everyone who fought it (or said yes) is paid the Patrol's bounty. He walks over to the nearest of them, sits down, hands over a drink (a real Mushroom Ale you can drink or keep) and tells one of his travel stories in bubbles. If you beat the band before his pod came down, he lands anyway, annoyed and grateful at once, and pays half.
+- **The offer**: a recruiter who reaches you puts a scouter on. The view drops low beside him to look up at you while your power level shows over your head, he whistles, and makes the offer in a private word. You answer "I swear it" on the bubble, say the oath, and the license is pinned on you in a short low shot. Swearing in from any patrolman's talk menu goes the same way.
+- **Warrants are cases**: the wanted fighter no longer glows a short walk away. Their camp (a fire, a log, a bedroll) is 150 to 230 blocks off. Say a word on the hails wheel to anyone on that world (a native, a villager) and they tell you which way the fugitive went and roughly how far, and your view turns that way. On a world with nobody to ask, the fugitive's pod left a burnt crash scar a short way off that points the way. For the last 100 blocks to the camp, footprints show near you; once you've stood on them, the fugitive glows.
+- **The bust**: walk in and the fugitive bolts out the back. If nobody stays within 56 blocks during the run, they're gone and the warrant goes cold; otherwise they turn and fight. With a partner you can play your parts first ("You talk, I watch the back", or the other way round): done right, the one at the back cuts them off, they don't run, and the first blow on them staggers them. Brought down (or downed), they're arrested: the bounty, the arrest counted, and a Patrol pod comes down to take them away.
+- **Framed**: one warrant in five is wrong. The fugitive won't fight, pleads on the hails bubble and hands you the occupier's seal on the charges. Let them go and there's no bounty, and the next patrolman who comes by asks what happened: the truth costs nothing, a lie counts as a lie. Bring them in anyway and you're paid, but it counts as hurting someone.
+- **Your partner** is either by the book or loose, and talks like it on the road and in fights. Argue on their word ("My way" or "Your way") to set how they fight for the day. By the book, they go for whoever is on you first and leave a beaten foe's last blow to you. Loose, they charge whatever is nearest, hit 30% harder and leave your back open. "My way" turns them against their nature for the day, "Your way" lets them be.
+- **When you're the crook**: when a Patrol warrant is written on you, your partner leaves you, and half the time it's that old partner who's sent after you. Whoever comes first walks up and asks you, in a private word, to come in quietly. Refuse (or hit them) and they fight at half strength until they're below half health, then at full.
+- **Relief runs**: with a run open, a fevered patient lies in a bed by the cleric (a free bed nearby, or a straw bed put down for them that's taken up again after). They get up once you hand over the leaves. One run in three, a lone stranger on your road asks for the bundle on the hails bubble. It's a lure: hand it over and the leaves are gone, refuse and the stranger's band of two or three steps out around you.
+- **The skip writ**: the Commander grumbles on landing and asks why you couldn't handle it. Once the captains are down, the Commander stays a moment to tell you something about that world's boss, and the boss takes 15% more from you in that fight.
+- Built; not played.
+
+## 0.32.29 (2026-12-09): Raids and invasions as scenes: the warning, the bell, the held seat, the crashed pod, the razed village, the demon camp and the machine log (Z Fighter quests wave 5, part 3) (#2969)
+
+- **Word a day ahead**: an invasion is now decided the day before. At dusk a scout rides in on horseback to the kingdom's ruler (or, with a Galactic Patrolman near, a patrolman's pod comes down) and gives the word. The ruler then asks each fighter near on the hails bubble to stay ("I'll stay and fight" or "I can't promise that"). A fighter who comes by later before the night is asked too. Say you'll stay, hold the line and win, and the ruler thanks you with 20 standing.
+- **The night**: at dusk on the night, a Z Fighter within 256 blocks feels the army's ki spike up in the sky, the seat's bell rings, children and elders go home and stay in, and guards and archers go out to the walls (the keep's posts, or a ring at the town's edge) to look out. If nobody is near the kingdom when it gets dark, the army waits, and after three nights it goes elsewhere.
+- **The bell**: the siege's bar is now a plain thin bar with just the kingdom's name. The bell rings through the fight, from every 6 seconds down to under a second the closer the kingdom is to falling (time running out, people cut down, nobody left on the line). The first wave comes down as lights falling out of the sky, with everyone on the line drawn to look up, and then a shot from the wall watching the first soldier land.
+- **The held seat**: a fallen kingdom is now held. The tyrant (the one who came, or one sent if the walls fell before he arrived) sits down on the seat while up to six of his soldiers take stock around it, and everyone near sees a short low shot of it. Beat the tyrant there within three days and the kingdom is retaken: the bell rings, and each defender who hurt him gets back the 120 standing the fall cost. Otherwise the army leaves after three days, as before.
+- **Those who fled**: up to four of the fallen town's grown folk walk the road to the nearest other town. If they meet a defender who left the line, they say they saw them go.
+- **The crashed pod**: it comes in as a streak across the sky and hits with a boom (no harm). The pilot crawls out and asks the first fighter near for help. The hunters land a while later and tell you to stand aside. One pilot in three is a liar, and then the hunters are Patrol hunters. Help the pilot (say so, or hit a hunter) and you fight them together. Once they're down, an honest pilot thanks you, pays 30 silver and flies off, but a liar shows a raider chief's name and turns on you. Side with the hunters (say so, or hit the pilot) and they take the pilot away. Patrol hunters pay you 25 silver; letting an honest pilot be taken weighs a little on you.
+- **The razed Verdant village**: the tyrant's soldiers sit around the fire in the square eating. A seated soldier only notices you within 4 blocks (2 crouched); a standing one sees 16 blocks ahead of them (5 crouched). An unaware soldier takes your first blow twice as hard, and once one sees you or is hit, they all rise. A child hiding by the rubble leads you to the root cellar (steps down to a lantern-lit room) where three villagers and their elder hide. Once the soldiers are beaten they come out. Over the next three days they clear the rubble and relight the fire, then build two oak houses and plant around them. Their elder becomes a master who already knows you: one lesson a day, and the waking rite for a Verdant fighter without going to the Verdant World.
+- **The demon camp**: its soldiers sit around the fire, two watchers walk a round between the tents, and 2 to 4 villagers are chained in the tents. A watcher sees you if you're within 16 blocks and they're facing you (5 crouched). A seated soldier only notices you close up. A blow, or ringing the camp's bell yourself, also raises the alarm: the bell rings, a horn sounds, everyone rises and four more of the army march in. Hold use on a captive for two seconds to work the chain loose. Freed, they walk to the nearest portal and go through to settle by the nearest town (freeing one is a small good deed).
+- **The machine base's terminal**: the block in the middle of a machine base is now a terminal (it looks like a crafter, and no longer an op-only command block). Use it to read four lines of the machines' log, one after another: what they think they are doing.
+- **Fix: side raid soldiers vanished**: the soldiers of the razed village, the demon camp and the machine base, and the hunters after a crashed pod, were removed on their first tick as stray tournament fighters, so only their leaders ever showed up. They stay now.
+- Built; not played.
+
+## 0.32.30 (2026-12-09): Tournaments as a town's day out: the crier, the judge's book, bows, kept champions, the ruler's prize and alliances (Z Fighter quests wave 5, part 4) (#2970)
+
+- **Word a day ahead**: a tournament is now set the day before. Its ring is laid then, and a poster (a sign) goes up near the seat with the kind of tournament, the kingdom, "Tomorrow, by day" and "Step in to fight". One of the town's grown-ups walks the streets as crier, ringing a handbell and calling it out when a player is near. Townsfolk say who they fancy to win: one of the champions and their style, the ill champion, or a player who has done well there before. It opens at the same time the next day (by day, once a player is near); if nobody comes for a day, it's off. The old chat message announcing a tournament to the whole server is gone, since the crier and the poster carry the word now.
+- **The ring**: the ring now has an oak fence round it with a way in on each side, the judge's table (a lectern with a book) to the east, and a winners' post (a sign) beside it.
+- **The crowd**: when it opens, up to 12 of the town's grown-ups come and stand round the fence, facing in, and up to 4 children sit on the ground at its foot (a villager can't sit on top of a fence, so they sit against it).
+- **The judge**: one of the town's elders (or another grown-up if there are none) stands behind the table. When you step into the ring the judge writes your name down, and the crowd cheers if they know you (a past winner there, or two bouts won there). Before the first bout the judge reads the bracket out, bout by bout, and then the bracket screen opens for each fighter. Right-click the judge's book to see the bracket again. `/zfighter bracket` and `/tournament` are now for ops only. For testing, `/powerdebug zfighter tournament` opens a bracket tournament near you straight away.
+- **Before each bout**: the two now get six seconds before the bell. Champions walk to the middle and face you, say a few words, and bow. To bow yourself, tap sneak while facing your opponent. A tyrant's men never bow, and anyone who doesn't bow gets a few boos. Nobody can be hurt before the bell.
+- **During the bout**: every few seconds the crowd cheers whoever is ahead, or just shouts when it's even.
+- **The kingdom's champions**: each kingdom now keeps its own eight champions, with the same names every tournament there. Each has a style: stone (tougher, slower, hard to knock back), wind (quicker, lighter), fist (hits harder) or ki (far more blasts). One you've beaten twice greets you by name before the bout.
+- **The ill champion**: one champion in each kingdom is ill and fights anyway, with less health and weaker blows. Every few seconds they cough, hunch over and slow down for a moment. If you stop hitting them for the last 15 seconds and let the time run out, the crowd has a kind word for you.
+- **The prize**: when a player wins, the kingdom's ruler walks over from wherever they are (if within 96 blocks) and hands over the prize, with a short low shot of the two of you. With no ruler about, or if they can't reach you in 30 seconds, the judge names the winner and the prize is given at once. The winner's name goes on the post by the ring, newest first, four names on the front and four on the back.
+- **The beaten champion's family**: when a champion loses a bout with a crowd watching, their family (one grown-up, sometimes a child too) comes to the fence. The champion walks out to them, they say a few words, and they walk off together.
+- **Last one standing**: the crowd counts down the start and the last five seconds. When the ring starts to close there's a deep sound, then a low note every three seconds while it closes. Fighters can ally on the hail wheel: give another fighter a friendly hail and, if they hail you back, you can't hurt each other. A champion or gifted villager answers at once (champions say yes half the time, villagers a bit more often). Once only allies are left, the alliance breaks with a bell and it's everyone for themselves.
+- Built; not played.
+
+## 0.32.31 (2026-12-09): The Other World, deeper: the queue of the dead, the Judge's scroll, road errands, a master you knew, waking where you fell (Z Fighter quests wave 5, part 5) (#2971)
+
+- **Waking among the dead**: arriving in the Other World is now a slow fade from black into white light, then a short shot looking down on your halo.
+- **The queue**: up to four of the world's recently dead (MCA villagers who died in the last five days) stand in line before the Judge, by their own names and in their own faces, clothes and hair, each with a halo. Those you killed stand at the front. One who died by your hand turns and watches you, and answers if you hail them. Children are not put in the queue. With a second fighter among the dead, their line stands across the aisle.
+- **The Judge's scroll**: a little after you arrive, the Judge reads your page aloud from a scroll, a line at a time: each villager you killed (by name and town), each child, each player, each great foe you brought down, and each big swing in your weight that wasn't a killing. He reads the last six, says how many came before, and ends with how the page reads. What he read is then cleared, so next time he reads what you've done since.
+- **Those you wronged**: then one in the queue who died by your hand says their piece and asks what you have to say. Answer on the hail wheel within 40 seconds: apologise (or defuse, stand down, confess) and your weight lifts a little; antagonize, mock or the like ("they had it coming") and it grows heavier; say nothing and neither happens. Someone already weighed just or wicked doesn't change weight, as before.
+- **Spirits on the road**: two or three of the dead stand beside the road to the master, and call out as you pass. Hail one (any friendly hail), or ask about their work, and they give you an errand you can only do once you're alive again: tell their child, partner, parent or sibling (by name, in their town) what they said, or kneel (sneak) at their grave or where they fell. Hail that relative with any friendly hail to pass the message on, and they answer. Each errand done gives 80 TP to a Z Fighter and a little light on your page. You can carry three at once. When too few of the world's dead are known, the spirits are long-dead people with a real relative living in a nearby town.
+- **The master of the road**: he is now Iskar, the Frostborn Z Fighter who sealed the raiders in the Stormborn Tomb. Ask him who he was, before the road, and he tells of the sealing in three parts, and of the Raid-King's broken seal.
+- **The tournament of the dead**: ring the bell and eight of the dead come to stand round the ring with halos, and cheer each round you win. The spirit fighters now have names (ten old fighters) and styles, said as they step in: stone (tougher, slower, hard to knock back), wind (quicker, lighter), fist (hits harder) or ki (hits a bit harder and knocks you further). If a master who taught you has died, the last bout is them, by name, in one style that is always theirs. Win and they stand up beside you as they were, say a word to their pupil, and go. Once beaten, that master doesn't come back for another stay.
+- **The fortune teller**: before she sends you back, her reading now hints at a saga you can start but haven't.
+- **Waking where you fell**: going back now wakes you where you died (on safe ground near it), not where you came back to life. Lava and the void are the exceptions: there you wake where you came back to life, as before. The waking is a black screen fading back, then a low shot of you on your feet. Anyone near who knew you (your partner, your family, a companion who takes your orders, or someone who knows your name) says something, up to four of them.
+- **Needs**: the souls in the queue, on the road and round the ring are MCA villagers, so they need Jaymo's Kingdoms and MCA; without them the rest still happens.
+- Built; not played.
+
+## 0.32.32 (2026-12-09): The demon realm, deeper: its people, the yard, marching squads, the waste and the pact (Z Fighter quests wave 5, part 6) (#2972)
+
+- **Demon folk**: each demon village now has three to five people, one of them a child. They're MCA villagers with ash skin and small horns, and they walk their yard.
+- **The child who warns**: a stranger coming in is spotted by the child, who runs to the master shouting. The rest stop and stare, and the master says a word once the child gets there.
+- **The yard**: a demon master won't speak to a stranger. His talk offers only "Step into the yard", where the village's best fights you. They yield near the end, and from then on that master teaches and offers the pact as before. Lose, and you can try again. Anyone raised in a demon hall (the demon start) is known there already.
+- **The one who wants out**: one grown villager per village asks a passing stranger to take them away. Answer with a friendly hail (or "Come with me" on their talk) and they follow. Walk them to a portal and they settle in the nearest town, still ashen. Leave them behind and they go home and can ask again. A hard word ends it.
+- **Squads**: the army no longer appears around you and charges. A squad, a captain and their soldiers, marches past from out of the dark, and you hear its drum and the captain's orders from about 32 blocks off. Sneak in the dark (block light 7 or less) or keep out of their line of sight and it passes you by. Get seen, come within 4 blocks, or strike one, and the captain calls them on you. Every squad has a captain now, so captains (and their drops) are more common. No squad marches within 40 blocks of a village.
+- **Crossing in**: entering a demon biome fades a dark vignette in at the screen's edges and plays a low chant once. The Nether music changes to the deep dark track while you're there. Nothing changes your field of view.
+- **The waste**: the first time you reach a hellfire waste, the camera shows the throne, with the Master of the Abyss on it, or empty. The soul fires on its spires flare each time fire falls.
+- **The pact**: the Master of the Abyss offers the Cinder Pact before he rises, and you answer on the hails wheel or by right-clicking him. A calm word (defuse, apologise, stand down) takes it: the whole pact and the crimson mark on your brow, no fight and no prize, and he sinks away for a day. A hard word, silence for 20 seconds, or a blow starts the fight. Beaten, he offers again from the floor: the mark and half the pact. Half the pact means half the slowness, health, toughness and burning, and fire hurts at half instead of not at all. Anyone already bound by a pact gets no offer. His pact needs no corrupted power, unlike a demon master's.
+- Built; not played.
+
+## 0.32.33 (2026-12-09): Power parity 5: Chronokinesis - skipped second, banked blows, dash flurry, Flourish payout (#2966)
+
+- **Flourish payout**: each Flourish tier takes a tenth off the Rewind and Stasis Field cooldowns, up to half off at tier 5, on top of the Timeless's quicker clock (`ChronoPower.flourishScale`).
+- **Skipped second**: Back + V while locked onto a foe (within 16 blocks, in sight) and time stutters: you're behind it, facing its back, and a golden afterimage of you stands where you were for 1.5 s. The foe is held still half a second, then turns to find you. Its own 4 s cooldown; plain V is Overclock, its phase and its toggle as before (`ChronoSkipBehind`, drawn by `ChronoDecoyClient`).
+- **Banked blows**: a blow on anyone held in a Stasis Field, from anyone, does nothing yet (a clock click and a few glyphs show it was taken, up to 32). When the field lets the creature go, every banked blow lands, one a tick, each with a clock's tick. Nothing dies inside the field. Falls, fire and the dark road's wither still hurt in it (`StasisBank`).
+- **Overclock dash flurry**: a Chrono's dash attack while overclocked, whatever is in hand, carries you in as a plain cut while 5 golden afterimages ring the foe and strike it one after another, 2 ticks apart, each for 40% of your attack damage (`ChronoDashFlurry`, from `combat.DashAttack`).
+- Built; not played.
+
+## 0.32.34 (2026-12-09): Mad Tinkerer fits bronze owls (#2968)
+
+- The Mad Tinkerer's talk menu offers to fit a bronze owl (Kingdoms' `BronzeOwls`) for anyone whose owl is within 16 blocks: the owl's eye or the bronze horn, 20 silver each (`ZFighterAndroid.talkMenu`, lang `mythos_k6`).
+- Built; not played.
+
+## 0.32.35 (2026-12-09): pike - a Tool Station pike you set against a charge (#2968)
+
+- **Pike** (`ToolType.PIKE`, item `tinker_pike`): a Small Blade on two Tough Handles at the Tool Station (shown in JEI with the other tools). Mercenaries & Artificers' numbers: an iron pike hits for about 6.7 at 0.8 a second, Better Combat's spear reach (`weapon_attributes/tinker_pike`), durability x1.25. Tagged `c:tools/spear`.
+- **Look**: M&A's CC0 iron pike sprite, split into head and shaft and recoloured into every Tinkers material by `tools/gen_tinker_pike.py` (the head takes the blade's material, the shaft the handles'), held long with M&A's display transforms. `tinkering_assets.py` runs it at its end, after the cleaver.
+- **Setting it** (`PikeBrace`): hold the pike's guard up (right click) standing still on the ground and it sets after half a second ("Pike set"). Moving, sprinting, riding or letting go lifts it.
+- **Impale**: the first foe that comes on at you from in front (35 degrees each side, 3.5 blocks) runs onto the set pike: it's stopped dead, struck for the pike's damage times its speed against a walking pace (1x to 3x: about 1.5x for a sprinting man, 3x for a galloping horse or a charge), and held 1.5 s. A ridden mount is what takes it. Then the pike must be set again.
+- Built (Powers main and client compile). Not played. Andy's p3 answers are on the Pike Picks page; the parts, base numbers, the 3x cap and "anyone can set it" are the suggested picks there, the 35-degree arc and 3.5-block reach are Claude's numbers.
+
+## 0.32.36 (2026-12-09): Wind power parity: Flourish payout, updraft juggles, spike kick, gust step (#2975)
+
+- Flourish pays Wind back: each tier makes Wind's cooldowns 10% shorter and its flight 5% faster.
+- Updraft: Wind users start an air combo on any foe that is already off the ground, and keep it up for 10 blows instead of 5.
+- Tempest Kick's crescent spikes a juggled foe straight down into the ground (an air slam that grows with the blows landed).
+- Gust step on Back + V: locked onto a foe within 12 blocks, a gust carries you to its side; in the air with no lock, it lifts you 4 blocks. No cooldown, but 3 steps before you must land. Plain V is still Gale Barrier.
+
+## 0.32.37 (2026-12-09): The Maw's holdouts: walled bases, their air, the dead, the androids and a prototype walker (Z Fighter quests wave 6, part 1) (#2977)
+
+- **Walled bases**: the ruins under the Maw now have people. About half of every 384-block square holds a walled base of four to six of Los Perrito's holdouts. Like the future's survivors, they're MCA villagers. Nothing is built under the broken world itself. Each base is raised the first time someone comes within 128 blocks. The ruins are cleared around it and a ring wall of blackstone and scrap goes up, with a gate.
+- **Inside the wall**: the scrubber (a lit blast furnace with bars and a rod on top) and a fire beside it. There's a scrap shack holding the stores, two crop plots in hauled-in soil under lamps, and a pen of rabbits.
+- **Air**: the scrubber keeps air inside the wall. Anyone inside can breathe, and their helm and air skin fill up as they do by a pod. Outside the wall the holdouts put on sealed helms, and they always wear mended plate carriers.
+- **Their kit**: with Butterfingers, three sentry turrets inside the wall and two Spider Quads. About one base in three also has a crewed Cradle outside the wall. There's no Nightjar, train, missile battery, camera, servo arm or crop bot. Guns come from TaCZ, as with Los Perrito's.
+- **The prototype walker**: the base nearest the pad keeps a walker on a scaffold outside its wall. It's our android mech model at about five blocks tall, in its own skin: bare grey plate with patches of rusted scrap and parade bunting on its shoulders. When something comes for it, their pilot (one of them, tagged as the pilot) runs over and climbs in, and it fights the dead, the androids and their mechs. With nothing left to fight for 30 seconds, it walks back and the pilot climbs down. It does nothing while nobody is aboard. Once they trust you with their lives (trust 30), you can climb in yourself. Steer with the movement keys; jump to turn its guns on the foe you're looking at. If it's wrecked, a new one stands on the scaffold two days later.
+- **The dead**: the Warrior-born dead come out of hives in the Maw's ruins, the same as in Los Perrito, with the rotted tails and the city's skins. Hives keep 96 blocks from any base.
+- **The androids**: now and then two to four androids step out of a flash of light near you. Sometimes four to six come together in a push on a base near you, and one push in three has an android mech with it. They fight the holdouts, the dead and the walker.
+- **Trust**: the Maw's holdouts keep their own trust, earned the same way: put down the dead or the machines near them. Once one group of holdouts trusts you fully, the other starts you halfway (unless you're marked there). A Warrior-born earns it at half the rate and gets hard words, but isn't shot unless they strike first. Strangers can come into the yard to breathe but are turned out of the shack.
+- **Trade**: once they trust you, they sell mended plate carriers, loaded magazines and tracer rounds, full sealed helms, netherite scrap, and void shard pickaxes and swords. Trusted players can board their Cradle.
+- Built; not played.
+
+## 0.32.38 (2026-12-09): The Pale Moon and Maw salvager starts, openings after Begin Journey, lantern pickup (Z Fighter quests wave 6, part 2) (#2986)
+
+- **Openings wait for Begin Journey**: a start's opening scene now plays once you press Begin Journey, so you see it instead of it running behind the loading screen. Fresh off the bench (the Tinkerer leaning over you) gets the same fix.
+- **Openings flow into play**: an opening is a short film. Bars come in and the camera moves through its shots, then flies back into your eyes while the bars fade, and you're in control at once with no cut to black. While it plays you can't walk, swing or use anything, nothing can hurt you, the HUD is hidden and your FOV is your plain setting.
+- **Lanterns**: sneak and right-click any lantern (standing or hanging, any kind) to pick it straight up into your pack. Locks and claims that guard breaking guard this too.
+- **The crash**: stranded on the Pale Moon opens on a wide shot from the crater's rim. The pod tumbles out of the black sky trailing smoke, hits, digs its crater, skids and stops, and the dust settles. The camera drifts down to you lying at the crater's edge, you heave yourself up, and the last shot holds on your home world in the sky before the camera comes back to your eyes.
+- **Home in the sky**: the Overworld now always hangs big in the moon's sky, drawn in the star map's blocky pixel style and lit on the sun's side.
+- **The log by lamplight**: the moon kit now has a lantern. At your first dusk near the wreck you sit by a lantern (one you set down nearby, or one from your pack set down beside you) with the pod log in hand, and a short shot frames you. The book only opens when you open it.
+- **Teo**: the pod log has a fourth page, a scrawl: Teo ran for the shaft, west of the big crater. 200 to 400 blocks west of the crash, with a lamp at its mouth, Teo is holed up in a moon cave behind a ring of lamps the Endermen won't cross. Teo's helm air holds while you're away; once you've met, you have about 3 minutes to reach the pod or the wreck, where the air refills. If it runs out, Teo goes down and you can carry them the rest of the way.
+- **Teo afterwards**: Teo waits by the pod and rides home with you on your first flight to the Overworld, then settles in the nearest town as an MCA villager. Teo knows your name and greets you as crew whenever you come by. The first time, Teo tells you where Old Hask and Venn fell and gives you a scrawl of it: two graves on the moon, each with a named stone and a chest holding a little of the crew's ore.
+- **The Maw's radio call**: the salvager start opens on the pod. The radio crackles and the crew's last call plays over it a line at a time: who the pull took, then the last voice, alive, giving its name and which way its wreck lies from the pad (not the near one).
+- **The sealed crewmate**: on that wreck (one of the nine, not the nearest, a ship's when it can be) the crewmate is sealed in a pocket of hull behind a jammed iron hatch. Break it with a pick and they follow you. At a pod they fill their air, then go down to the holdout base nearest the pad and live there, and that base trusts you from then on, whatever your standing with the rest.
+- Built; not played.
+
+## 0.32.39 (2026-12-09): Avatar Addon 2a: Air Artillery, Wall Shot, Spirit Projection, guided shots, air effects (#2974)
+
+Ported from GlitchyTurtle's Avatar Addon (GPL-3.0), as Andy picked on the pick page (2026-12-09):
+- **Air Artillery / Wall Shot** (`WindArtillery`): Sneak + G outside the storm modes (Stormbound and Thunderhead keep Bolt Rush). A tap throws a ball of packed air that homes on the creature nearest your aim (32 blocks, 15 degree cone) and bursts 3 blocks round (5 damage, up to 8 with mastery, and a shove); with nothing to home on it flies straight. Held 8 ticks or more then let go (or held 2 s): Wall Shot, a fast dart that glances off up to 4 walls and hits for 4 + 3 per wall met. Cooldowns 3 s and 5 s.
+- **Spirit Projection** (`WindSpirit`, `OutOfBody`): a Wind user who keeps every ability mastered for 5 in-game days may, any minute after that (1 in 20 each minute), find the spirit has come to them, with no message. Then Z held 2 s while standing on the ground sends the spirit out as the same pale ghost a downed player leaves their body as (seen by its owner and those who see ghosts). It flies through walls and touches nothing (no attacks, uses or power keys). The body stays awake where it stood and mobs can go for it. A blow to the body, straying past 32 blocks, or Z again brings it back, with a 5 s wait before it can go out again. A Z tap still changes the wind's mode; Sneak + Z is still Turn the Sky.
+- **Guided shots** (`WindGuidance`): arrows, thrown weapons and thrown items curve gently (3 degrees a tick, 16 blocks, 20 degree cone, keeping their speed) toward the creature nearest their flight. For a Wind user with everything mastered, and for whoever Jaymo's Kingdoms names (the Ranger's Guiding Winds perk, an Air Sorcerer holding Guiding Winds).
+- **Air effects** (`AirFx`): typed air rings, bursts, shockwaves and dodge swirls on Wind's gust (a ring at the fist, a burst where it stops), Cyclone Lance, Tailwind launch, Gale Barrier (a shockwave over the ground) and Zephyr's Breath.
+- Built; not played.
+
+## 0.32.40 (2026-12-09): pike - set it by sneaking (#2973)
+
+- **Setting the pike** (`PikeBrace`): per Andy's saved pick, sneaking on the ground with the pike in hand sets it after half a second ("Pike set"); standing up, sprinting or riding lifts it. Right click is left to the pike's guard as on any weapon. What it does once set (impale, up to 3x by speed, held 1.5 s, set again) is unchanged.
+
+## 0.32.41 (2026-12-09): Avatar Addon 2b: Flame Avatar beam, magma, dragon, fire jump and boosters; fire and lightning effects (#2976)
+
+Ported from GlitchyTurtle's Avatar Addon (GPL-3.0), as Andy picked (2026-12-09):
+- **Combustion Beam / Magma Surge / Dragon of the West** (`AvatarFire`): a Flame Avatar with no other power uses Sneak + R (hold, let go to fire), Sneak + G (tap) and Sneak + B (hold). An avatar who also has a power gets them as three slots on the Tab Powers wheel, worked by the Use readied move key (Andy's pick: their Sneak + R/G/B stay Fire Fist, Flaming Pillar and Ignition Switch). The beam charges 0.75 to 2.5 s, reaches 48 blocks and bursts up to 4 blocks round (up to 16 damage) a moment after it lands; 6 flame, 10 s wait. The surge runs a ring of molten ground 10 blocks out (6 damage, burning, thrown up); 5 flame, 8 s wait. The dragon breathes a 10-block cone with two dragon trails spiralling through it (3 damage every quarter second, sets alight), up to 4 s, 2 flame a second, 12 s wait. No block is broken or changed.
+- **Fire Jump** (Jump twice quickly): about 6 blocks up and a little forward, 2 flame, 1.5 s wait. **Fire Boosters** (Jump pressed in the air and held): flame from the feet carries you where you look, 2 flame a second; ramming a foe at speed hurts and burns them. Flame Avatars only.
+- **Fire and lightning looks** (`FireFx`, `LightningFx`, typed effects, no blue flame): the Fire Fist's burst, the Flaming Pillar's foot (a ring and molten ground), Pyre's dive and nova; Stormborn Thunderclap and the Darktide trident's lightning get a jagged forked bolt, and Thunderclap's awakened arcs are jagged instead of dotted.
+- Built; not played.
+
+## 0.32.42 (2026-12-09): Avatar Addon 2c: Gravity earth orders and scrap cable, earth effects, block flash, boomerang polish (#2981)
+
+Ported from GlitchyTurtle's Avatar Addon (GPL-3.0), ideas only, as Andy picked (2026-12-09):
+- **Gravity rock wheel** (B + G held with the rocks out) has four more orders (`GravityEarthOrders`), each paid for in what you carry. **Pebble barrage**: up to 20 rocks fired one every 0.1 s at what you aim at (1.5 each, scrap hits harder), each spends a rock; 8 s wait. **Spike line**: 10 stone spikes break out along your aim (5 damage, thrown up); 6 rocks, 10 s wait. **Big spike**: one great spike under the foe you look at (9 damage, thrown high), or with no foe in sight under you, and you ride it up; 8 rocks, 12 s wait. **Scrap cable**: 2 scrap metal (nuggets, netherite scrap) a throw, 3 s wait: at a foe it yanks it in (heavy armour, 8+, staggers it), at a block it hauls you there (fall forgiven), in the air looking down it drags you down into a slam (6 damage, 4 blocks round).
+- **Earth looks** (`EarthFx`, typed effects): rising stone spikes, the ground shockwave with cracks, rocks torn up to the hand, metal cable and metal burst. Gravity's shockwave and comet ram landing get the cracking shockwave, the earthboard takeoff rocks torn up from the ground.
+- **Block flash** (`BlockFlash`): a guard or parry that stops a power's or a spell's hit throws up a geometric flash (a standing circle of marks with a ring) in its colour: the power's own colour, Spell Engine's school colour, violet for other magic. Weapon clashes keep their sparks.
+- **Balkon's boomerang, polished** (`WeaponModBoomerangMixin`, same models): swings wider going out so it comes back round, no longer stops dead on a hit (strikes each thing once going out and once coming back), a spin trail in its material's colour, and the thrower's hand snaps up to catch it.
+- Built; not played.
+
+## 0.32.43 (2026-12-09): Smoke power parity: thicker smoke, step behind the foe, vapour lunge, a Double that fights beside you (#2990)
+
+- Flourish pays Smoke back: each tier makes your own smoke linger 20% longer (twice as long at tier 5), and at tier 5 Smoke Step is free (no cooldown, no hunger).
+- Sneak + X while locked onto a foe within 16 blocks and in sight puffs you away and re-forms you behind it, facing its back, with no cloud needed. It shares Smoke Step's cooldown, chain and blinding bursts. Not locked on, Sneak + X steps into a cloud as before.
+- Vapour lunge: during a dash attack's lunge a Smoke user is half smoke, so every blow and shot passes through.
+- Smoke Double cast at Flourish tier 4 or 5 walks beside you instead of standing as a lure, and echoes each of your blows half a second later at half damage on the same foe.
+
+## 0.32.44 (2026-12-09): The Verdant and Rustfall starts: your foster mother and her letters, the miner who got you out (Z Fighter quests wave 6, part 3) (#2992)
+
+- **Your foster mother**: raised under the green sky, you now wake in your foster mother's house in the Verdant village. She is a grown Verdant villager of that village with a name of her own, kept for good, and she is your mother in MCA's family tree. Whenever you come back to the Verdant World she greets you as her child.
+- **The farewell**: once you press Begin Journey, the opening starts from the pillow as she comes to the bed. She walks you to the door and stops. Standing behind you in the doorway, she gives you the compass to the gate with a line or two and a hand on your shoulder. You step out, she steps back into the doorway, and the camera comes back to your eyes looking out over the village. With no bed or door near, she says goodbye and gives you the compass where you stand.
+- **Her letters**: they come by Kingdoms' post (a pigeon, or a townsman in a town) while you're in the Overworld, and wait while you're off-world. The first comes about two days after you first reach the Overworld, then one every four to six days for good. Visiting her puts the next one back a day. Each letter has village news, what you've done since the last one (sagas told, forms opened, worlds freed, tournaments won) and her asking after you. One in three has dried limphium or a gravilite chip folded in, which falls into your pack when the letter arrives.
+- **Writing back**: seal a Kingdoms letter to her name and give it to your pigeon or to a townsman. It reaches her even off-world. Her next letter comes within half a day, quotes a line of yours and answers it.
+- **If she dies**: her letters stop, and one last letter comes from the village to say so.
+- **The escape**: escaped the Iron-Master's mines now has a real mine behind the mouth, a dark tunnel sloping down. Once you press Begin Journey, the opening starts in the dark looking up the tunnel. A fellow prisoner, a Rustfall miner, heaves you out of the mouth just as an overseer grabs him from behind, and the bars slam down between you. The alarm bell rings across the camp, the camera holds on his face behind the bars, swings round to you getting up, and the overseers' hunt begins as the bars fade.
+- **He remembers you**: when you come back to Rustfall and its natives' camp stands, he is chained at the mine post (the first captain's), the same man by name and face. Beating that captain frees him, and he calls you by name in front of everyone. He follows you while you free Rustfall, throwing rocks at the captains with the other freed hands. At the feast he gives you back the broken shackle you slipped (a keepsake), then lives at the camp and greets you every visit.
+- **If you conquer Rustfall**: he stays chained at his post under the camp's new overseer, and turns his face away whenever you come near.
+- Built; not played.
+
+## 0.32.45 (2026-12-09): Spartan Weaponry claymores and longswords, 3D iron ones, copper/bronze/steel tiers, Weapon Cast picture (#2995)
+
+- **New look (Andy's sword picks)**: every claymore and longsword now uses ObliviousSpartan's Spartan Weaponry greatsword and longsword sprites (Apache 2.0; `licenses/spartan-weaponry` holds the licence and a NOTICE of what was taken). Hand poses are unchanged. The longsword's poses are rescaled so it is as long as before, with the grip still in the fist, because Spartan's 16x16 sprite fills its square (`tools/spartan_swords.py`).
+- **3D in hand** (the built-in 3D items pack, on by default): the **iron claymore** and **iron longsword** are new cube models in Spartan's iron colours (`tools/blockbench/iron_greatblades.py`). The claymore has a long grip with a ring, quillons that sweep up to knobs and a ricasso, shaped after Mev Lyshkin's CC0 claymore. The longsword has a straight cross guard, a fuller and a wheel pommel, shaped after Quaternius' CC0 LongSword. Both lie on the sprite's own diagonal, so they sit in the fist where the flat sprite did. They are deep enough that a cut's blood is painted on their own faces. Every other metal is voxelised from its Spartan sprite, with the grip and guard thicker than the blade. JMB's 3D longsword is retired; its glaive, staff, club and long axe stay. Inventory, frames and dropped items keep the flat icon.
+- **Copper, Bronze and Steel Claymores and Longswords**: new items (copper = vanilla copper tools, bronze = the Old Age bronze, steel = the Forge Hammer's steel: 1000 uses, +2.5). They are forged like the other metals: claymore and longsword blades are now cast or hammered in copper, bronze and steel too, with new part pictures. Better Combat moves come from the existing combos, and the swords tag is updated. Realm war arms that take a claymore or longsword blade are now made in steel (RealmPatterns prefers steel where it exists).
+- **Weapon Cast**: a cast for a head with no cast picture of its own now shows a whole sword's hollow, drawn in Long Time No Sword's cast style (MIT notice beside it). It used to borrow the small blade's cast.
+- Built; not played.
+
+## 0.32.46 (2026-12-09): smoke bombs answer Kingdoms' Smoke Screen (Mythos c2) (#2997)
+
+- A smoke bomb remembers the player who threw it. If they have Kingdoms' Smoke Screen node, its smoke hides only their
+  side; foes in it stay seen (Kingdoms makes them glow for the thrower's party and keeps guards from glimpsing the hidden).
+  Without the node, or without Kingdoms, the smoke hides everyone as before (`gear/belt/SmokeBombs`).
+- Built; not played.
+
+## 0.32.47 (2026-12-09): Xenoform power parity: the band holds, swap aliens mid-fight (#2994)
+
+- Flourish pays the band back: each tier takes 20% off every drain of its charge (the ticking, hits and moves), down to a fifth of it at tier 4 and 5.
+- At Flourish tier 4 or 5, Sneak + tap Z as an alien swaps straight into the dialled alien (or the next one on the dial), for no charge and with no dizziness, once every 3 s. It still needs the Quick Change band skill. The new alien's first move within 3 s costs no charge and cools down in half the time.
+
+## 0.32.48 (2026-12-09): Xenoform dash attacks, part 1 of 4: Bulwark to Gorger (#2996)
+
+Eleven aliens get their own dash attack in place of the shared shoulder charge:
+- Bulwark grabs any foe it meets on its charge, carries it and slams it down. If it grabs nothing, all four fists land at once and the foe flies.
+- Pyre leaves a line of fire, and the foe it hits burns. Velox blurs 8 blocks through the foe, slashing twice. Prism glides on crystal, and shards cut anything beside the foe.
+- Wisp phases through the foe and leaves it weakened. Gremlin dives between legs and trips the foe. Knell's heavy stride ends in a sonic boom that ignores armour.
+- Wyrm swoops and launches the foe for an air combo. Duplex brings a double in from the far side. Rivet rolls over the foe as a wheel. Gorger's horn roll rams the foe far back.
+- The big bodies (Bulwark, Knell, Towerback, Asterion, Blight) hit 50% harder on their dashes.
+
+## 0.32.49 (2026-12-09): ladder climbing at a normal pace, Sneak slower, Sprint faster (#3002)
+
+- Andy: "the ladder climbing speed should be normal unless modified with shift or sprint respectively. the instant speed we get now is jarring." Climbing ladders, vines, scaffolding and ropes is vanilla's pace again (about 2.35 blocks a second up, 3 down). Hold Sneak while climbing to go about half as fast (let go of the ladder with Sneak held and you still hang on); hold Sprint to climb about 1.7 times as fast, or to slide down twice as fast. Every change of pace eases in over about half a second, and a climb always starts at the normal pace, so nothing snaps to full speed. The climbing move hint shows Sprint "climb faster" beside Sneak "hold on".
+- Out of the pack: **Ladder Sense** (climbing sped up to 3x looking up and 4x looking down, the moment you looked) and the **Better Climbing** jar (1.25x at once, rising to 2.5x). Their stacked speed-ups were the instant jump. Our own `LadderMoves` keeps what we wanted from Better Climbing: walking sideways on a ladder at walking pace, a real jump from the foot of one, and now its "no bump" too (brushing a ladder with no move key held doesn't lift you).
+- Gone with them: looking down to slide fast. Hold Sprint to slide fast instead.
+- Local player only, as before: mobs, villagers and other players climb as vanilla. Agility and an Acrobat's quicker climb (Kingdoms) still work and build up from the normal pace.
+- `LadderMoves` (`climbSpeed`, `slideSpeed`), `LadderClimbMixin`, `MoveHints`. Built; not played.
+
+## 0.32.50 (2026-12-09): The demon master's farewell and summons, and the Judge who knows your name (Z Fighter quests wave 6, part 4) (#3004)
+
+- **To the edge**: raised by a demon master, you now get an opening once you press Begin Journey. The master walks out with you past the fire, between the huts, to the village's edge, stops and says one thing. You walk on while the camera stays on him standing there, then it comes home into your eyes as the bars fade. In the Forbidden Castle he walks you down the throne hall the longest clear way. With no clear way, he says it where you stand.
+- **One thing to remember**: what he says is one of a handful of lines, picked by your leaning (light, blood or malice). A new life has no Karma yet, so the leaning is the one he raised you toward, fixed by who you are. The words go into your journal under his name, with the village marked.
+- **The summons**: about ten days after you first leave the Nether, a portal opens near you in the Overworld and an ash-skinned child of the village steps out. The child hands you a letter sealed in black wax, waits a moment, says goodbye and goes back, and the portal closes behind it.
+- **Come home**: a rival lord's squads march on the village. Once you're back, its people hide in the huts and the squads come out of the dark in three waves, a captain at the head of each. Hold to the end and your master teaches you one last lesson (a big gift of training) and calls you his equal; from then on he greets you as one. If you fall or run, the village drives them off but loses one of its own, and he says so.
+- **If you never go**: after seven days the village has held without you but lost two of its people. When you come back you'll find small cairns at the yard's edge, and he speaks to you coldly, with no last lesson.
+- **Back from the afterlife**: the waking among the dead (black to white light, your halo) now waits for Begin Journey, so you see it. When you wake, the Judge is already turned toward you. A low shot holds on him as he says your character name ("There you are, ..."), then flows straight back into your eyes. The scroll is read after.
+- Built; not played.
+
+## 0.32.51 (2026-12-09): Xenoform dash attacks, part 2 of 4: Slipfin to Prowl (#3003)
+
+Eleven more aliens get their own dash attack:
+- Slipfin belly-slides through the foe and sweeps its legs, twice as far when wet. Polestar pulls the foe in, and a foe in iron or chainmail is yanked hard and stunned. Gyre spins through in its shell, gusting everything it hits.
+- Cortex's mind push staggers the foe and leaves it reeling. Locust's hop kick knocks the foe far. Croaker's tongue zips it to the foe for a body slam.
+- Rime skates in on snow and freezes the foe in place. Marrow's ribs clamp the foe. Swathe's wrappings reel it in and bind the foe.
+- Howl pounces and pins the foe. Prowl's low stalk leap rakes the foe and makes it bleed.
+
+## 0.32.52 (2026-12-09): Xenoform dash attacks, part 3 of 4: Tusk to Ooze (#3003)
+
+Eleven more aliens get their own dash attack:
+- Tusk gores the foe and tosses it over its back. Talon dives in and lifts the foe. Murk jets in behind ink and blinds the foe.
+- Gnasher's bite makes the foe bleed and reaches twice as far in water. Lumen streaks through, blinding foes and healing allies it passes. Keen's sonar dart makes the foe glow through walls for 5 s.
+- Hive's swarm flies through and poisons. Skitter's web leap webs the foe. Ooze bounces into the foe and knocks it back.
+- Shade blinks beside the foe and strikes. Mirage leaves a false copy where it stood and strikes from the side.
+
+## 0.32.53 (2026-12-09): Xenoform dash attacks, part 4 of 4: Magma Ooze to Nadir (#3003)
+
+The last ten aliens get their own dash attack, so all 43 now have one:
+- Magma Ooze bounces in and sets the foe alight. Fuse blasts itself forward and pops the foe back, with no block damage. Thornwild's roots snare the foe for 1.5 s.
+- Billow engulfs the foe in cloud, blinding and pushing it. Towerback's giant stride lands in a quake that hits everything within 4 blocks.
+- Asterion's bull rush pins the foe against a wall for an extra hit, or throws it if there's no wall. Lurk hits 50% harder when the foe wasn't looking.
+- Dud bowls foes over without hurting them. Blight's three skulls wither the foe. Nadir vanishes, comes back behind the foe and drags it toward the void.
+
+## 0.32.54 (2026-12-09): Wok & Bowl - the wok is forged at the Tool Forge (#3008)
+
+- **Wok** (ToolBuilds "jaymoskitchen:wok": a metal plate + a wooden handle + a bowl): Jaymo's Kitchen's iron wok, made
+  only by a player a Mohknee cook has taught (Kitchen's tag jaymoskitchen.wok_known; ToolStationMenu says so otherwise).
+- Built (compile); not played.
+
+## 0.32.55 (2026-12-09): Take apart anything made in the crafting grid (#3006)
+
+- The inventory's Deconstruct pick (or Ctrl + right-click held on a slot) now takes apart anything made in the crafting grid, not just wool, stone and leather. Tinkers tools give back their parts, each in its own material.
+- Tools and armour remember the recipe they were made from and give those materials back. Other things use their recipe, but only things with a single crafting recipe, so nothing comes back that didn't go in. Storage blocks, nuggets and dyes can't be taken apart.
+- Half of what went in comes back for most people. A Tinkerer gets 70% at level 1, rising to all of it at level 20. The Survival perk Salvager gives 65%, 80% or 95% by rank. The best of these counts.
+- Worn tools and armour give back less, in step with how worn they are.
+- Named, enchanted or found-quality things ask first: hold on them again within 3 seconds. Enchantments are lost.
+
+## 0.32.56 (2026-12-09): Solar day 6: one sky that agrees with itself, Cinder the evening star, worlds that turn (#3011)
+
+- **One layout of the solar system** (`core/Solar`, "the system"): each far world's place on home's sky (`Solar.SKY`, moved from `PodScope.RA_DEC`), the Black Reef's bearing, and the star map's orbits. Home's night-sky lights, the telescope hunt, deep space (`SpaceFlight.planet`) and the pod's star map all read it, so from home a world's light, its place in deep space and its place on the map stand the same way.
+- **Cinder is the evening star** (Andy: 30 degrees east of the sun). It is an inner world, so it now shows low in the west at dusk and sets about two game hours after the sun: the telescope has about 90 real seconds of dark sky to catch it. In deep space it moved to match (same 2300 blocks, now sunward of home); its level ask, fuel and trip time are unchanged.
+- **The star map shows the worlds where they really are** (`Solar.mapPlace`): they hold still instead of circling on a real-time clock. The Pale Moon goes round home on its real 8-day month (the moon in the sky), and the Verdant World goes round its blue giant once a Verdant day. The Maw, the Hollow and the Black Reef stand at their true bearings from home instead of fixed corners. The map is turned as a whole (`MAP_TURN`) so everything fits the square.
+- **Worlds turn in deep space** (`HighSkyClient.far`, `Solar.turned`): each picture slides round its ball at the world's own day (Rustfall once every 6 real minutes, Glacia every 6.8). The Pale Moon always shows home the same face and the Verdant World its giant. Cinder, the Maw and the Black Reef have no day and stand still, but you see their other side as you fly round them. Home's picture holds still (only its city lights turn), so flying up still comes out over the spot you left.
+- Built and compile-checked; the layout checked by a script (every world's map bearing from home equals its sky right ascension, on its orbit). Not played: the sliding pictures and the new map aren't seen in a running game. Far worlds with their own clock (Rustfall, Glacia) are turned by home's clock in deep space, so after someone sleeps there the picture's turn and the ground's day can drift apart.
+
+## 0.32.57 (2026-12-09): nanite body port, part 1 - Adam's Nanotech Body brought into Powers, in amethyst (#3014)
+
+- **What it is**: the nanite body from Adam's Nanotech Body 1.5.0 (MIT, Fabric 26.3), ported whole into Powers: your body becomes a cloud of cubes that reshape into a glider, thrusters, a wall climber, a grapple arm, a ball, a bridge, a boat, a shield wall, a kinetic blast, a superhero landing, bare-hand tools, a nanite suit, mob/block/player copies, a chameleon, a scout swarm, a decoy, giant and tiny, a scan, and Seed Nanites (lift, carry and throw blocks and water), plus its gadgets (foam, mending, medical, glow, digger, trackers, brush, recall, magnet). This is the base the next parts change; Andy's picks page lists what changes next.
+- **Changed already**: the nanites glow amethyst, not cyan (code colours and every textured cyan pixel); the kinetic charge burns gold so it still stands out; nobody gets free Nanites on joining (the Mad Tinkerer will hand them to Tinkerers in a later part); all its default keys are unbound (Left Alt, I, N, Z, V, H, J and B clashed with ours); the gestures that clash with pack moves start off (double-tap crouch, crouch while sprinting, the double jump, jumping at a wall).
+- **Where**: code in `power/nanite` and `client/power/nanite` (its `nanotechbody` packages moved; entry classes `NaniteBody`, `NaniteBodyClient`, called from `JaymosPowers` and `JaymosPowersClient`), mixin configs `jaymospowers.nanite.mixins.json` / `jaymospowers.nanite.client.mixins.json`, resources in the `jaymosnanites` namespace, English lines in `lang/parts/nanite.json`. Its MIT notice ships at `licenses/nanotech-body/LICENSE`; what was changed is in `licenses/nanotech-body/CREDIT.md` and LICENSE section 4.
+- **Not yet**: how you get it (creative only for now), the reconnecting skin, the AI, the Swarm heritage, the rig animations and the pack rules (no slash commands, HUD-less, food) come in the next parts. Its Skin Deep hook is still in but does nothing without Skin Deep. Its other languages, icon and Mod Menu hook were left out.
+- Built (gradlew build passes). Not played: the dev server here no longer boots without several local-only edits, so the mixins were checked by hand against ours (no redirect or overwrite on the same classes).
+
+## 0.32.58 (2026-12-09): Bayonet muskets and the musketoon on TaCZ (#3013)
+
+- Seven bayonet muskets, one per WeaponMod blade metal (wood, stone, copper, iron, gold, diamond, netherite), with
+  their own model, thrust, butt-stroke and run-through clips. They aim and draw a tenth slower than the musket.
+- The melee key thrusts with the blade for the metal's knife damage. With the musket empty, left click thrusts too
+  instead of dry-firing; in combat mode with a lock-on it throws Combo Clash's string instead: thrust, butt-stroke
+  (dazes), thrust, run-through (opens a bleeding wound, throws the foe back).
+- Fix a WeaponMod knife (stone, copper, iron, gold, netherite) to our TaCZ musket in the crafting grid to make that
+  metal's bayonet musket. WeaponMod's own bayonet muskets turn into ours.
+- Kingdoms' musketoon is now a TaCZ gun (Firecannon shape rebuilt): R reloads in 7 s from TaCZ cannonballs (crafted
+  1:1 from WeaponMod's cannonballs and back). Its shot is still Kingdoms' cannonball.
+- Classes: armory/BayonetClash (Combo Clash set + Stab payload), armory/FixBayonetRecipe, armory/TaczFlintlocks,
+  compat/BetterCombatClash.play, client/armory/BayonetClient, client/mixin/tacz/TaczShootKeyMixin; art and data from
+  tools/gen_tacz_flintlocks.py.
+- JEI shows each fix-bayonet recipe on the crafting page (client/jei/FixBayonetJei: display-only shapeless copies,
+  since JEI can't draw the custom recipe type).
+- Built; not played. Third-person Better Combat swings with a TaCZ gun in hand are untested.
+
+## 0.32.59 (2026-12-09): nanite body, part 2 - your real skin once a change settles, solid forms, energy shown by light (#3017)
+
+## What
+
+- **Your real skin at rest.** Standing as yourself with nothing of the nanites at work, you're drawn as your real skin, clothes, hair and armour, not cubes, in third person and in your own first-person arm. Cubes show only while you change: a cloud forming or unforming, a hit knocking cubes loose, absorbing, a skin copy running down you, the chameleon, a decoy splitting off, slipping through gaps.
+- **The skin closes over a change.** When a change ends, a bright band runs up the body over half a second and the gaps between the cubes close behind it. Then the real skin takes over.
+- **Powers at work stay seamless.** A nano tool, the grapple or grab arm, or a kinetic charge on a settled body is drawn as cubes with no gaps, so it reads as one surface. Suited up keeps the suit's own look.
+- **Solid forms.** Once a cube locks into its place in a form (ball, wall, bridge, boat, glider, cushion, squeeze, climb, the letters), it grows over a quarter second until it meets its neighbours. A finished form is a solid shape in your colours, with no shimmer. Cubes still on their way show as cubes. The scout swarm, a body falling apart and a thinned-out decoy stay loose clouds.
+- **Copies are the real thing.** A decoy, once it has filled in, is drawn as the real figure. Finished person, mob and block copies were already drawn as the real thing.
+- **No energy bar.** Energy is shown by light: your nanites' glow dims as the pool runs down and stutters when it's nearly out. Below 15%, your skin slips to cubes for a few ticks every couple of seconds. Energy is now synced to everyone nearby, so they see it too. Guide and tooltip text is updated to match.
+- Running as yourself kicks up the game's own sprint dust, not nanite grains.
+
+## Where
+
+`client/power/nanite`: `cloud/PlayerFrame` (`realSkin`, `openScale`, `settleSkin`, `detail`), `NanoLook.atRest`/`energy`, `look/BodyGlow` (`energyLight`, `slipping`, `fusing`), `cloud/CubeCloud` (`fused`, `FUSE_TIME`, `energyLight`), and the avatar, living-entity, equipment and sprint-dust mixins. `look/EnergyHud` is removed. `power/nanite/form/NanoAttachments.ENERGY` now syncs to all.
+
+## Not done yet
+
+The 18 in-game tests get their own PR at the end, because they need a client test run in CI.
+
+Built (gradlew build passes). Not played.
+
+## 0.32.60 (2026-12-09): hunter's brews - crucible grades, brews feed the poison lean (#3018)
+
+- **Crucible grades**: a crucible that holds enough essence for a Fine or Expert hunter's draught now makes that grade. Before, its recipes ran in file order, so the plain recipe always matched first and every draught came out Plain (with the Brewer's Alembic's one pass, Fine was the best anyone could make). `Crucibles.bestGrade`, called from `CrucibleEntity.transmute`.
+- **Brews feed the lean**: a draught or monster brew has no essences of its own, so drinking one never counted toward a poison lean (or a mutation's direction). It now leans the way its crucible recipe's essences do (slow mending and plenty forest, deep breath, thin venom, the cleanser and fog shroud sea, savagery, keen edge and imp gallop heat, grey sight Nether, thorned blood and the monster brews of death and rot decay, troll blood forest). `Leans.of(ItemStack)`.
+- Built; not played.
+
+## 0.32.61 (2026-12-09): nanite body, part 3a - Tock's nanites for Tinkerers only, from the Mad Tinkerer; gadgets built at the bench (#3019)
+
+## What
+
+- **Only Tinkerers take the nanites in** (pick B1). The Tinkerer calling can be first or second. Anyone else gets a line on the action bar and the nanites don't settle. Anyone in creative can take them in, and so can anyone at all when Kingdoms isn't in the pack.
+- **The Mad Tinkerer gives Tock's nanites** (A3). "Ask about Tock" is in his talk menu at the tower, at the lab and on the road. A Tinkerer gets a copy for free. Anyone else is turned away kindly. If you already carry one, or have one in you, he says so.
+- **Tock wakes in you** on the action bar when you take the nanites in. This replaces the two chat messages the mod used to send.
+- **No crafting grid** (H13). The nanites, Seed Nanites and every nanite gadget lose their grid recipes and recipe unlocks. The gadgets are now studied and built at a Tinkerer's bench (Kingdoms). The Glow Nanites and recall recipes are gone too, since those items weren't picked.
+
+## Where
+
+`power/nanite/TockGift`, `item/NanitesItem`, `NaniteBody.atWork`/`hosts` (Kingdoms reads these), the Tinkerer's talk menu in `zfighter/ZFighterAndroid`, and the lang part `nanite_tock.json`.
+
+## Lines
+
+The lines are the drafts from the Tock lines page. They wait for Andy's OK before merging.
+
+Built (gradlew build passes). Not played.
+
+## 0.32.62 (2026-12-09): Vanilla-look menus: vanilla frame with a hard drop shadow, pop-up menus as vanilla buttons, no empty Trinkets box (#3016)
+
+- **No empty box beside the armour slots**: Trinkets' side panel (the see-through box left of the armour) is no longer drawn, clicked or kept clear while it has no slot to show. All our Trinkets slots are hidden, so it never shows now (`baubles/trinkets/EmptyTrinketSidebarMixin`, optional mixin config `jaymospowers.trinkets.client.mixins.json`).
+- **Every vanilla-look panel and window** (`UiStyle.panel`/`window`/`panelFramed` on the vanilla look) now uses vanilla's own window frame: the rounded black rim, white top-left bevel and dark bottom-right bevel, the same pixels as the inventory's, plus a hard one-step drop shadow (2 px, half-black) so it stands off the world. The coloured stripe and gold frame are gone on the vanilla look (`UiStyle.vanillaWindow`).
+- **Pop-up menus are vanilla buttons on the vanilla look**: the corpse/body menu (Search, Roll, Drag, Lift...) and the block choice menu draw one vanilla button per choice, lit with vanilla's highlight (white rim, yellow-white words) under the mouse, title in vanilla's grey (`UiStyle.vanillaButton`, `FlatButton.vanilla()`, `BodyMenuScreen`, `BlockChoiceScreen`).
+- Our dark look (Reason) is unchanged.
+- Built and compile-checked; the frame matched pixel for pixel against vanilla's inventory texture in a script. Not played.
+
+## 0.32.63 (2026-12-09): shared beds and floor sleep (#3010)
+
+- PoseTakeover steps aside for Kingdoms' CuddlePose (two asleep in one bed), for players and mobs, so the cuddle shows in the pack.
+- **Lie down** on the ] wheel's Gestures (after Sit): Kingdoms' floor sleep.
+- NightRest reads what a night is worth from Kingdoms (1 a bed, 0.5 the floor by a fire, 0 away from one): Herbal's calm-sleep healing, PartStrain's whole-night mend, Death's Toll and Breaks' bone setting scale by it; Battered, alchemy Refills, the flux deep-corruption cure and bauble Bonds clear only on nights that clear (every bed night, every second fire night); Feathers refill on any night but one away from a fire.
+- Built; not played.
+
+## 0.32.64 (2026-12-09): nanite body, part 3b - Tock's voice in you (#3020)
+
+## What
+
+- **Warnings** (T1). Tock warns of blasts, arrows, lava, a drop into nothing, someone behind you and being badly hurt. It uses the same look and pacing as the Rig Mind's warnings. The lines show on the action bar with a soft amethyst chime that only you hear.
+- **Energy** (T2). Tock speaks up when your energy runs low and when it runs out. The mineral-eating line comes with mineral eating, in part 6.
+- **Suggestions** (T3). Tock suggests a power when the way ahead suits one: a gap (bridge), a long drop (glider), bars (slip through), a run downhill (ball) or a sheer wall (climb). It only suggests powers you have and the world allows. Each suggestion waits five minutes before it can come again.
+- **Teaching** (T5). The first time each of those powers is useful, a tip card shows how it works, headed "New trick. Try this."
+- **Catching you** (T4). Tock remarks when the cushion soaks up a fall worth three hearts or more.
+- **Chat** (T6). Tock catches these lines before anyone else hears them: "scan", "suit up", "bridge me over" and "report". A line starting with "tock" is also caught, and anything Tock doesn't know gets its list of commands. A line meant for someone else is said aloud as usual.
+- **Getting better** (T7). Tock gains levels as its warnings prove right: 10, 30 and 60 of them. Each level lets it see a quarter further, and it remarks on each new one.
+- **A Rig Mind too** (R4). Tock says hello to the Mind once and then takes the lead. After that the Mind only warns about its own reactor charge.
+
+## Where
+
+`power/nanite/tock/TockMind`, `power/nanite/tock/TockTalk`, `NanoPayloads.TockOrder`, `RigMind.dangers`/`awake`, and the lang part `nanite_tock.json`.
+
+## Notes
+
+- Tock has no recorded voice. Its lines are text with a chime, because voice clips need the voice tool on Andy's PC.
+- After "scan", the pulse itself lights up what it found.
+
+Built. Not played.
+
+## 0.32.65 (2026-12-09): hunter's brews - draught window on the ] wheel, Witcher 3 refills (#3021)
+
+- **Draughts slice on the ] wheel** (Hunters only, first or second class; anyone in creative): a fourth slice beside Skills, Gestures and Utility, with a slot for every hunter's brew you have crafted at least once in a crucible. Each shows how many you carry (bottles and flask sips) and the box gives the best grade, what it does, and the toxin it adds; a brew with none left is greyed and says it needs refilling. Picking one drinks it at once: a sip from a hunter's flask that holds it first (it lasts longer), else your best-graded bottle, leaving its spent phial. A tap of ] drinks the same brew again. Carry a toxin gauge and a brew that would take you past your harm line is tinted red. `alchemy.hunter.QuickDraughts`, `client.ActionWheelScreen`.
+- **One bottle refills everything** (the Witcher 3 way): a bottle of strong spirit now refills every spent phial and casing you carry and fills every hunter's flask to the top, at once. It happens at the alchemy bench, at a brewing stand or the Brewer's Alembic used with the spirit in hand, after 5 seconds sitting still at a campfire, or when you wake. Nothing is spent when nothing needs it. `alchemy.hunter.Refills`.
+- A hunter's flask drunk dry now remembers what it held, so spirit fills it again.
+- The alchemist's coat loses its "every second piece, a bottle refills one more": with one bottle refilling everything it had nothing left to do.
+- Built; not played.
+
+## 0.32.66 (2026-12-09): nanite body, part 3c - Tock working beside the Mad Tinkerer (#3023)
+
+## What
+
+- **The first meeting at his tower** (lines S1 to S7). The first time you walk into his workshop, he's at his bench with his back to you, and Tock is helping:
+  - the swarm turns into pliers in his hand;
+  - a nanite hand holds a part while he welds, with sparks off the bench;
+  - a test piece pops on the far bench and a nanite wall goes up between him and it;
+  - a nanite bridge runs out to a blue crate and brings it back;
+  - a scan pulse lights a box amethyst;
+  - Tock beats him to the sums;
+  - he turns round and introduces Tock.
+
+  You can't be hurt while it plays, your view is left alone, and he stands still to talk. It plays once. Everyone standing near when it ends counts as having met Tock too.
+- **The swarm at his side** (R1). Wherever he is, while someone is near, a small cloud of amethyst nanite cubes drifts beside him. It's also where Tock's speech bubbles come from.
+- **"Tock, kettle."** (R1). The first time you come near him on one of his road visits or at his lab, he asks for the kettle and Tock answers with a puff of steam.
+- **His echoes fight with it** (R3). When someone hurts him, he calls "Tock, the usual." A real nanite wall goes up between them for six seconds, and a decoy of him, drawn as nanite cubes, runs off and draws his attackers after it. This happens at most once a minute.
+- **At your bench** (R2). With Tock in you, building at the Tinkerer's bench gets "Holding the parts. Go on." Studying a watched ability gets "Your notes are slower than your hands. I'll keep up." Tock says each one a moment after the bench's own message, and at most once every ten minutes.
+
+## Where
+
+- `zfighter/TinkererTock`: the scene, the kettle and the usual.
+- `nanite/tock/TockWorks`: the swarm, wall, bridge, pulse and decoy, all for an NPC.
+- `TockMind.remark`.
+- The lang part `nanite_tock.json`.
+
+## Notes
+
+- The bridge runs across his workshop floor. The tower's upper-floor gap is twenty blocks up, out of sight of the bench.
+- The pliers are shears, because the game has no pliers.
+
+Built. Not played.
+
+## 0.32.67 (2026-12-09): nanite body, part 4 - powers open bit by bit, minerals, the Swarm's swarm (#3025)
+
+- **Powers open bit by bit (B5).** A new host starts with five powers: the glider, the soft landing, flowing up steps, bare-hand tools and the suit. The rest open one at a time, in a set order (climb, ball, squeeze, slip, bridge, scan, wall and so on, up to seeds). Each takes three days of use. A Tinkerer needs two days from level 10 and one from level 20. When a power opens, Tock says "New trick. Try this." and shows a card on how it works. If Tock is still asleep, the card shows on its own. The powers page shows unopened ones as "(not yet)", and they can't be switched on. Creative has them all. (`NanoOpening`)
+- **Minerals refill nanite energy (your I1 note, pick Q3).** Energy no longer refills from food. It draws on a store of minerals you've fed the nanites. Right-click at the air with a mineral in hand:
+  - redstone or glowstone dust: 30 (a third of a pool);
+  - amethyst shard or lapis: 25;
+  - quartz: 20;
+  - emerald: 60;
+  - diamond: a whole pool.
+
+  The store holds three pools, and a new host starts with one. When the store is empty the pool doesn't refill, and Tock's low line asks for redstone. The first mineral in a while gets the approved T2 line, "Better. Glowstone next time, it tastes of nothing." A Tinkerer still eats and drinks as before. (`Minerals`)
+- **The Swarm heritage's swarm (B6).** Someone of the Swarm heritage gets the nanites by themselves, with the five starter powers. Their Tock sleeps until they come within 8 blocks of the Mad Tinkerer, who wakes it. Until then, new powers still open and show their cards, but Tock says nothing.
+- **Upload stack (B4, Q9).** Once every power is open, the nanite wheel gets "Upload stack". It saves your look and name for a new life to start from (Kingdoms).
+- **A new life wipes the nanites too.** The swarm and its opened powers no longer carry over into a new character. A Swarm gets a fresh swarm back through the heritage.
+- **Changing shape is noticed (B7, Q12).** Changing out of or back into your own shape where villagers can see tells Kingdoms, which has them react.
+
+Built. Not played.
+
+## 0.32.68 (2026-12-09): nanite body, part 5a - one landing for every power (#3026)
+
+- **One one-knee pose (D2).** The Rig's one-knee landing is now drawn with the nanites' superhero landing pose: right knee down, left foot planted, fist on the ground, the other arm swept back, head down and then looking up as you rise. Both share `LandingLook.kneel`.
+- **One landing look for every power (F3, Q7).** A new shared landing effect, `LandingFx`:
+  - the ground cracks in a ring round the feet and the cracks fade;
+  - a shockwave ring races out in the power's own colour;
+  - the ground's dust kicks up;
+  - screens shake for those near.
+
+  It grows with the fall.
+- **Where it plays:**
+  - the Rig's landing, in its flame (it replaces the Rig's own cracks);
+  - the nanites' superhero landing, in amethyst;
+  - the web slinger's dive slam;
+  - the Storm landing;
+  - any power holder who lands a fall of 8 blocks or more, however the fall was caught, in their power's colour.
+
+Built. Not played.
+
+## 0.32.69 (2026-12-09): nanite body, part 5b - six arms to walk (#3027)
+
+- **The Octo Core always walks on six arms (Q6).** On the arm walk or climbing, the middle pair now comes out on any grade of Core, not just the top grade. All six claws plant and step as two tripods, an insect's gait: upper right, middle left and lower left, then the other three. Walking, the middle pair reaches out to the sides. Off the walk, a lower-grade Core folds its middle pair away as before.
+- **The nanite wall climber is now six arms (D5, Q6).** In the climber's form, six arms of nanites grow from your back. They walk you with the Octo Core's arm walk rules:
+  - up walls and along ceilings;
+  - Sneak at a wall or under a ceiling slams them in;
+  - Sneak again on a ceiling drops you;
+  - carried across gaps between holds, legs hanging limp.
+
+  They're drawn with the Octo arms' reach, in the nanites' gunmetal with amethyst lights, first person too. Holding them out costs a trickle of energy, and they let go when it runs out. They fold away a moment after you're back on your feet, or after a while with no wall or ceiling near. The old climber's own movement is gone, so Jump no longer leaps you off a wall.
+- Grabbing a wall is the same as before: the climb key, or jumping at a tall wall while pushing toward it.
+
+Built. Not played.
+
+## 0.32.70 (2026-12-09): nanite body, part 5c - the suit pours on as Rig plates, nano gear pours, Rig shapes for tools, grapple and thrusters (#3028)
+
+- **The nanite suit pours on as the Rig's layered plates (D1).** Suit up and plates of nanites flow out of your chest one after another. Each one grows from a speck as it travels to its place on the head, arms, chest or legs, then locks with the Rig's clunk. Suit down and they flow back into the chest. They're the Rig suit's own plates, not flat armour, so they show over every body the Rig's do: Fresh Animations, MCA shapes and slim arms. They're painted in the suit's colours: the plates in its plate colour (the Tinkerer's gunmetal unless you picked one), the lights in its light colour (amethyst). Pieces settle with a soft crystal tick, not the Rig's piston hiss. A slot where you wear real armour or a Rig piece keeps that piece, as before.
+- **Nano suit modules pour on and off (D8).** The future anti-symbiote nano suit and its jetpack, dragonfly wings, eye module and blade grow out of the body over half a second (the same time the nanite body takes to fuse into skin), with violet motes streaming off you. Switched off, they shrink back in the same way. The back modules grow from the middle of the back. Gear worn as someone comes into view is already whole.
+- **Tools take the Rig's arm-form shapes (D3).** A nano blade holds the Rig arm blade's guard. A nano pick, axe or shovel uses the Rig drill's spin and timing while it digs.
+- **The grapple reaches like an Octo arm (D4).** The grapple's line is now segmented struts and knuckles with an elbow bend, like the Octo Core's arms. The claw at the end stays.
+- **Thrusters use the Rig Thrusters' body pose (D6).** That's the arms forward and out when hovering, swept back when flying, with a little sway. The Rig's palm and sole jet flames burn under the nanite spray.
+- **Every nanite pose works with Fresh Animations (D7).** Thrusters, the grapple arm, the snatching hand, nano tools, the knee landing and the wall climb now pause Fresh Animations for that player, as our other poses do, so the pose isn't moved out from under the nanites. First person already followed the head for the landing and the climb.
+- **The Mad Tinkerer and his copies land the nanites' way (D9).**
+  - A big fall (8 blocks or more) brings him down on one knee, on his own MCA body, with the pack's landing look (ring, cracks, dust, shake) in amethyst.
+  - A smaller fall gives at the knees.
+  - Neither hurts him.
+  - Any body tagged `jaymosnanites_swarm` does the same.
+- Classes: RigSuit (poured pieces, POURED), NaniteArmor (skips poured slots), NanoPour (new), SymbioteNanoLayer, RigPose.thrusterPose, RigActives.naniteJets, RigFormsClient.bladeGuard/drillSpin, ToolLook, VoxelStretch, NanoLook.posed + PoseTakeover, NanoNpcs (new), NpcLandingMixin + NpcLandingSinkMixin (new), LandingFx.land(LivingEntity), CloudRegistry.
+- Cuts, named:
+  - The suit's colour choice stays the suit's own 17 (the dyes and its own). It now paints the Rig plates and lights, but it isn't moved into the Forge's paint mixer screen.
+  - With the cube look on, the poured plates draw solid, not as cubes.
+  - NPCs only land the nanites' way. No NPC has thrusters, tools, grapple, climb, glide or ball AI. The Tinkerer's other nanite works (swarm, wall, bridge, pulse, decoy) are Tock's, from part 3c.
+  - Swarm villagers don't exist, since the Swarm is never born (Q2), so only tagged bodies and the Tinkerer use this.
+
+Built. Not played.
+
+## 0.32.71 (2026-12-09): nanite body, part 6 - what still holds a nanite body, the downed swarm, the H menu page and the ] wheel (#3029)
+
+- **Jails and locks still hold you (E9, G5, Q4).**
+  - Streaming through bars and doors as a body no longer gets you out of a jail cell, or through a locked door, gate or hatch.
+  - The scout swarm, once you are one, still gets through both.
+  - A captive's collar or rope keeps your nanites from coming apart into the swarm until it's broken. You hear the chain.
+- **A downed nanite body (F7)** still goes down like everyone:
+  - Its cubes pour it along the ground faster than any downed crawl.
+  - While it lies there it slowly closes its hurts (a point every 3 seconds) and grows back a lost limb every 30 seconds.
+  - Getting up takes twice as long.
+- **Nanites are a page of the H menu (I4)**, in the Powers group. It's open to whoever has nanites in them. The nanites' own menu key still opens it too, and stays unbound (Q11).
+- **Nanites on the ] wheel (Q11).** The Powers ring (Tab) has a Nanites slot that opens the nanites' wheel. The key guide lists every power your nanites have opened, in amethyst, the way the Rig's keys show.
+- **No giant (Q5).** The size power is now Tiny only: the swarm makes no more of itself than the body's own mass.
+- **Flowing up steps costs stamina (E8),** a half-feather a step, as sprinting does. With none left you take ordinary steps.
+- **Lifting with Seed Nanites in a settlement is theft (H1).** If lifting a block out would be a crime to break (crops, a chest, a bed, a locked door), it's that crime.
+- **Medical Nanites leave curses and wounds alone (H7).** They leave the pack's own effects (the werewolf's, the vampire's, the Hollow blight, the living nightmare, wounds and bleeding) and anything in the `jaymosnanites:medical_keeps` effect tag.
+- **No mending in a fight (H6, F6).** This covers Mending Nanites and the suit's hands' Mending, as with armour.
+- **Soaking books into the suit needs Knowledge level 3 (F6),** as the enchanting table does.
+- **The chameleon is stealth cover (G4).** Blended in, you're seen at a third of a mob's range, with Senses' light, sneaking and view cone on top.
+- **Copied people show their play name (G3),** the one over their head, not their account name. This goes for your own name tag and your decoy's.
+- **Removed:**
+  - Skin Deep compat.
+  - The `/nanoworld starter` and `skindeep` switches (`/nanoworld` keeps power switches and costs, ops only).
+  - The Glow Nanites item and Recall Tonic and Vial from the creative tab (H8, H12; the glow panels are only built into places).
+- The energy line on the page says it refills from the minerals you eat.
+- Classes: HeldRules (new), SwarmDown (new), ChameleonVisibilityMixin (new), SlipRules, NanoServer.setForm, Downed, FlowRules, SeedServer, SuitEnchanting, MendingNanitesItem, MedicalNanitesItem, Gadgets, SizePower, PowerWheel, PowerGuide, NanoScreen (tab), ActionWheelScreen (NANITES), KeyGuide (nanite lines), AvatarRendererMixin, DecoyPower, WorldRules/WorldPowers; SkinDeep and SkinDeepLook deleted.
+- Cut, named: the nanite suit has no durability of its own to wear down (F5's 30% and broken-protects-nothing are for armour items). It's remade from the body each time, and protects as before.
+
+Built. Not played.
+
+## 0.32.72 (2026-12-09): nanite body, part 7 - the nanites' effects used elsewhere (#3030)
+
+- **The scan ring for the Rig (X3).** The Mind's scan sends out the nanite scan's racing ring, in your suit's own light colour. It goes out from the chest and along the ground. The Helm's sonar sends only the ground ring, pinging through the stone.
+- **Secret hatches part like a curtain (X4).** A speakeasy den's hatch, and a keep's panic-room hatch with its hidden switch, split down the middle as they open. The halves slide apart to either side like the nanite wall does, and flow back together as they shut.
+- **The hunter's mark is yours alone (X7).** A beast a hunt leader marks with a bone or the howl shows through walls with an amber outline. Only the hunter sees it; it no longer glows for everyone. A Ranger's tracking with the class key marks the same way the favoured foes whose fresh prints they read, for 30 seconds, out to 64 blocks.
+- **Echoes pour in (X1).** A Chrono's echo, and the Mad Tinkerer's echo after he cheats death, step out of the air as pale cubes that pour in from all round. They gather into the body, which stands there whole once they've all arrived, the last cubes fading off its skin.
+- **Dead neons (Q10).** Some of the dead small lights in Los Perrito's ruins leave a nanite light panel behind. So do strips on the Mad Tinkerer's lab ceiling.
+  - They stutter, buzz and half work.
+  - Each panel has its own habit: most sit lit and blink out in bursts, some sit dim, and a few are all but dead and only now and then stutter on.
+  - They spit a spark now and then, and nobody can switch one by hand.
+- **Rubber-folk slip and bounce (X6).** Rubber-folk squeeze through bars, fences, chains, grates and the holes in doors the way a nanite body streams through, but leaves are leaves to them. A cell, a collar or a locked door still holds them. Holding jump as they land, they bounce back up, higher each time (to about 13 blocks), and a landing they bounce off doesn't hurt.
+- Cut, named: a secret hatch still swings open as a trapdoor under its curtain. Hiding the real trapdoor would mean wrapping every trapdoor's model, which the pack's renderer may cache. A hatch a villager opens without its sound (the den's falling shut is covered) doesn't part.
+
+## 0.32.73 (2026-12-09): storm of fire - Cinderfall and the storm behind Rain of Fire (#3024)
+
+- **The storm** (`power/ember/FireRain`, Andy's clip of a blaze's fire volley): a column of fire goes up from the caster, blooms into a cloud of burning, smoking fireballs that hangs in the air for about a second and a half (no hidden entities), then 100 fireballs come down in waves over 4 s, each on its own arc, over a 16-block disc round where you aim (up to 32 blocks). Each burst: 5 fire damage (half at its 2-block edge) and 4 s burning to everything but the caster (pets too; PvP off still protects players), a real fire 40% of the time where fire may be set (never in a realm's settlement, only where a player caster may build, only with fire spread on). Skyward film for a player caster; the Effekseer `pierre01/flame` flash where the column leaves the ground (row F1, plain blast without Effekseer). Kingdoms' Rain of Fire and the Magma Titan call it through the object share `jaymospowers:fire_rain`.
+- **Cinderfall** (`power/ember/Cinderfall`): every Emberborn, any power or none, gets it on the ] wheel's Powers ring (Tab), readied for the Use readied move key like the Flame Avatar's extra moves. Needs a full heat gauge (Running Hot at the top) and spends all of it; 2-minute wait. Without the Smoke power: half the reach (8 blocks), 40 fireballs, 4 damage. With Smoke: the full storm wrapped in smoke, each fireball leaves the caster's own Smoke gas where it lands, and a later one bursting in that thick smoke flashes it over. Summer and the casting heat (EmberHeat) strengthen it as they do Ember's fire.
+- **Gifted villagers**: a gifted Smoke ruler of Emberborn blood calls the smoky Cinderfall as their ultimate instead of the Ash Storm.
+- **Powerless C**: with no power and no Rig to call, C now runs Kingdoms' hook (a fire Sorcerer's Rain of Fire).
+- Compiled; not played. Hang height, timings and sizes are first guesses.
+
+## 0.32.74 (2026-12-09): nanite body, part 8 - game tests (#3031)
+
+- **The nanite body has game tests (Z4).** `gradlew runGametest` starts a bare server with Powers and only the mods it needs, runs every test in `src/gametest`, and fails the build if one fails. Every pull request runs them, as the "Nanite game tests" check. The 17 tests cover:
+  - powers opening bit by bit;
+  - the mineral store and energy costs;
+  - a tag and a hunter's mark showing only to their owner, and the mark running out;
+  - nanite folk landing unhurt;
+  - streaming through bars and leaves, and a jail holding a body that isn't the scout swarm;
+  - dead neons flickering while sound panels stay lit;
+  - the suit's colours.
+- Cut, named: Nanotech Body's own 18 tests were screenshot films of a running game. They need a display and the whole dev pack, which doesn't start on its own (MC2 Interactive Foliage wants Sway). So these tests check the same rules on a server instead, with no pictures.
+- Fixed along the way, for a server without the rest of the pack: the Armored Foes loot overrides load only with Armored Foes. The Los Perrito Alex's Caves gear table now leaves its items out when Alex's Caves isn't there, instead of failing every other future loot table.
+
+## 0.32.75 (2026-12-09): scythe mowing - the draw cut and Swathe (#3032)
+
+- **Mowing** (Andy's scythe picks, docs/Scythe-Plan.md): every weapon Better Combat files as a scythe (the six war scythes, the tinkered scythe, the Hornscythe, the Gravelight, so the Reaper's Soul Scythe too) cuts harder the more foes one swing catches: +20% to each foe for every foe past the first, up to +60% at 4. A swing that catches one foe alone deals 0.85x. A grey tooltip line on each scythe says so. The count is read from Better Combat's attack request before the blows land (`compat/mixin/MowingSwingMixin`, into its server-thread lambda); the bonus goes on each caught foe's own blow once (`mixin/MowingBlowMixin` on `Player.attack`), so the Warlord's Cleave and the Soul Scythe's reaping neither count nor take it. Players here; NPCs mow through Kingdoms (`ScytheMowing`).
+- **The draw cut**: the two flat cuts slide each foe they catch about half a block the way the blade travels (right-to-left on the first cut, left-to-right on the second, from Better Combat's animation descriptions) and a little away; the 360° whirl throws everyone it catches about 0.9 block straight out. Knockback resistance cuts both.
+- **Swathe I-III** (`enchantment/swathe.json`, scythes only, weight 2): +20° a level on a scythe's flat cuts (187.5° -> 207°/227°/247°); the whirl stays 360°. Widened on the client in `TwoHandedSweepMixin`, where Better Combat finds targets. Learned from an arcane scroll pillagers and vindicators drop (2%); table cost redstone, hay bales, iron.
+- New: `combat/Mowing`. Built (compileJava, compileClientJava, processResources); not played. The numbers (push strengths 0.23/0.09/0.4) are a first guess to tune by playing. Mixins into the Better Combat lambda `lambda$handleAttackRequest$2` (Better Combat 3.2.2 for 26.3) aren't required: if a Better Combat update renames it, scythes just stop mowing, nothing crashes.
+
+## 0.32.76 (2026-12-09): The tinkered dagger is the tinkered knife (#3034)
+
+- **One blade, not two** (Andy's Five mods pick, 2026-12-09): the tinkered knife (PR #1204) is gone. It had the same parts as the dagger (small blade + tool handle), so the Tool Station always built a dagger, and it had no model, so it drew as the missing texture. The dagger now does the knife's job.
+- **Metal mark on daggers**: a dagger whose blade is cobalt, slimesteel, manyullyn, queen's slime or hepatizon marks what it hits 1 time in 10 (poison, slowness, weakness, fire, wither), from `TraitEffects` (now `ToolType.DAGGER`). Trait tooltips say "dagger".
+- **Old knives**: a `jaymospowers:tinker_knife` read from a save is looked up as `tinker_dagger` (`OldTinkerKnifeMixin`), keeping its materials.
+- **The four dagger metals drawn**: cobalt, manyullyn, queen's slime and hepatizon had no tool-part art, so any tinkered tool or part in them drew as the missing texture. Every iron part and tool layer (150 per metal, pike included) is recoloured into each, with its model and a case in each item definition, from `tools/gen_dagger_metals.py` (Tinkers' Construct's MIT art, hue from each metal's ingot; Andy's exception to the art rule, 2026-12-09).
+- Built; not played.
+
+## 0.32.77 (2026-12-09): The sea really rises and falls (off by default) (#3037)
+
+- **Sea tides** (Solar day plan T6, Andy's picks 2026-12-09): with `/tides on` (operators; off by default, kept per world), the sea's edge within 48 blocks of every player at home rises and falls with the Pale Moon's tide, in eighths of a block: up to 1 block above the sea as the world made it at a spring high water, 2 blocks at a king tide's, 1 block below at a spring low water (less at neaps). It works on any natural shore (sand, gravel, dirt, grass, mud, clay, stone), off oceans and beaches only, and comes up onto low ground joined to the sea, up to 24 blocks in. It only ever fills empty air or takes back its own water; a block put in its way drops that spot. When nobody is near, or `/tides off`, every shore goes back to how it was. If the pack is ever removed with water held, raised water drains by itself and a lowered edge refills from the sea.
+- `/tides` (state), `/tides lag` (ms a tick, blocks changed a minute, survey cost, server tick time; also written to the log), `/tides bench <x> <z> <seconds>` (runs two tides round a place at speed, with its chunks held loaded, then reports).
+- Raised water is flowing water (no bucket takes it); a fluid mixin (`SeaTidesFluidMixin`) keeps held water from spreading or draining.
+- Solar: `springTide(long)`, `highWaters(from, until)` for printed tide tables.
+- Classes: `water/SeaTides`, `mixin/SeaTidesFluidMixin`, `core/Solar`.
+- Cloud bench on a generated beach (dev server, no players, Powers + its required mods only): see the PR. Not played; not run on the Deck yet.
+
+## 0.32.78 (2026-12-09): Solar day 7: the sky from each far world, and sun and night strength off home (#3033)
+
+- **The far worlds' skies** (`ZFighterFarSkyMixin`): the game's moon is no longer drawn over the Pale Moon (home hangs there instead), Rustfall, Glacia or the giant's ring; it stays over the Verdant World (Andy's pick). The sun is drawn at its true size for each world's distance (`Solar.sunSize`, from the star map's orbits): Rustfall 0.72x, Glacia 0.58x, the Verdant World and the ring 0.49x.
+- **Fixed: lit by the wrong day.** Home in the Pale Moon's sky (`MoonHomeSky`) and the blue giant over the Verdant World (`VerdantSkyClient`) followed home's 20-minute day; they now follow their own world's day (`Solar.dayTime`), so home waxes and wanes over the moon's eight-day day.
+- **Verdant sun strength off home** (`ZFighterSunMoon`): the sun bonus counts under any far world's open sky by that world's own day, scaled by the sun's size there (half on the Verdant World), and the night penalty by its night. Deep space counts as full sun, unless home is between you and the sun. Drinking the sky works there too.
+- **Stored sunlight** (`ZFighterStoredSun`, Andy: "the uninterrupted rays increase their power similarly to legendary warriorborn"): a Verdant in deep space's sun soaks it up like the legendary's radiation: up to +60% on all blows, full after about 10 minutes, draining over about 30 once out of it, with a golden glow that grows with it.
+- **Warrior-born night strength off home**: counts under any far world's open night sky by its own day; the full-moon extra stays under home's sky only.
+- Built and compile-checked. Not played: the sky changes, the glow and the strength numbers weren't seen in a running game.
+
+## 0.32.79 (2026-12-09): Nanotech Body's photo-shoot tests (#3036)
+
+Nanotech Body's own photo-shoot tests are ported as client game tests (`runClientGametest`). They open the real game, take each nanite power through its paces, and save screenshots plus "[nanotech-test]" log lines. Its Skin Deep part is left out, since Skin Deep is out of the pack. They need a real screen, so they run on the Deck, not in CI.
+
+## 0.32.80 (2026-12-09): Nanite glider no longer crashes a server with Trinkets (#3036)
+
+Gliding on nanites without an elytra could crash the server about once a second: the game's elytra-wear step looked for a glider to wear down, and Trinkets' version of that step picked from an empty list. A nanite glide now skips the wear step entirely, since there is nothing to wear.
+
+## 0.32.81 (2026-12-09): Nanotech Body's photo-shoot tests: every power open (#3039)
+
+The ported client tests now give the test player every nanite power from the start, as the original did. Each part now starts from a body that is up, and its first log line says how the body stood. Two missing-target steps now log a FAIL instead of stopping the run.
+
+## 0.32.82 (2026-12-09): Nanite size key hint says "tiny" (#3040)
+
+The control hints offered "U giant" while gliding, rolling or on thrusters, but giant was cut and the key only makes you tiny. The hint now says "tiny", and it shows in every form where the size key works.
+
+## 0.32.83 (2026-12-09): nanites - settings button hidden until you have nanites (#3041)
+
+- **Pause menu**: the "Nanites" button in the corner only shows once you have nanites absorbed (Andy 2026-12-09). The nanites menu key and `/nano menu` don't open the Nanites screen before then either; the same check the H menu tab and the ] wheel slot already used (`NanoAttachments.absorbed()`), via `NaniteBodyClient.hasNanites` and `NanoInput.tick`.
+- Built by CI; not played.
+
+## 0.32.84 (2026-12-09): Lakes slope down to lower land instead of standing as a wall of water (#3043)
+
+- Dynamic Waters (`ports/dynamicwaters`): a lake whose surface stood more than a few blocks above the land beside it
+  built no bank there, so at a chunk edge its water stood as a sheer wall dropping into the valley (Andy's clip,
+  2026-12-09: a lake at y 82 beside a valley at y 73, x 1120 z 224). Land like that now gets a grassy berm that holds
+  the lake: as high as the water right beside it, a block lower for each block out, up to 16 blocks out
+  (`LakeHollows.bermTop`, used by `HydrologyManager`'s lake shore step). Both chunks at a lake's edge work out the
+  same berm. Only newly made chunks change; the wall already in the server world stays.
+- Built; not played.
+
+## 0.32.85 (2026-12-10): fish: blows land, F+M1 tap grab, held by the tail, knock dead in hand (#3044)
+
+- **Fish take blows**: Andy (2026-12-09) couldn't hurt a catfish in the water or a fish flopping on the bank. Combo Clash's swing passes over anyone the crosshair isn't exactly on and you aren't fighting (`StrayBlows`, kept so villagers beside a foe aren't struck), and a fish is too small and quick to keep under the crosshair, so every blow skipped it. A wild fish or crab (not one someone holds) is never passed over now: any swing that takes it in lands.
+- **F+M1 tap grabs a fish** ("the grab input should change from right click to F+M1 tap"): with a bare hand, the fish you aim at, or the nearest in front within 40 degrees and a grab's reach, is taken by the tail (`Carry.grabFish`, `LiveFish.inReach`, from `Bash`'s tap ahead of the ground grab and the shove). Sneak + right click no longer grabs a live fish; holding a landed catch up from the pack, letting go into water and the sneak + hold right click throw are as before. The tap's lunge is skipped at a fish or with one in hand.
+- **Held by the tail, flopping**: a held fish takes the severed part's one-hand hold (`Carry.PART`: right arm out, first-person hand at hip height, one hand so the other is free) and is drawn hanging head down from the hand, side on, swinging from the grip and kicking in bursts with stiller spells between (`CarryPose.fishHold`), where it used to float broadside in front of you.
+- **Knock it dead in hand** ("there should be an option to execute it there"): a tap of attack with a live fish in hand (F held or not) kills it with a knock (`LiveFish.whack`, `LiveFish.Whack` payload from `FishingRealClient`, taken before Combo Clash reads the key). One held up out of the pack goes back in, dead; a wild one dies where it's set down. The in-hand hint says so.
+- Game tests (`FishTests`): a blow hurts a fish swimming and on the bank, a swing never passes over a fish but still passes over a pig it isn't aimed at, F+tap grabs the fish in front into the PART hold, a tap kills it and empties the hand. Built and game-tested; not played (the pose angles and the flop are untested by eye).
+
+## 0.32.86 (2026-12-10): eat and drink while downed, feed the downed (#3045)
+
+- Andy 2026-12-09 ("I also died here because i couldnt eat the food while downed"), his downed-rescue picks:
+- **Eating downed** (`core/wounds/DownedEating`): anyone down and awake (not passed out or knocked out) holds use with food or drink in either hand to have it, at half the standing speed (twice the item's use time); the second hit (Unflinching: more) knocks it from their mouth and that bite starts again. It only feeds them: Second Wind (`SelfRevive`) still gets you up by eating, once a day, and takes the bite first when it's ready. Water, milk, soups and every other drink go the same way; healing potions and Second Wind items stay `HealStruggle`'s. Starving still hurts the downed. The downed keys keep use live for it (`DownedKeysMixin`); the downed hint mentions it.
+- **Feed** row in the body menu (order 8): on a downed player who's awake, feeds them one of what's in your hand, else the first food or drink you carry; it counts as if they ate it (bowls and bottles come back to you).
+- Built; not played.
+
+## 0.32.87 (2026-12-10): fish drawn as far as their bubbles show (#3047)
+
+- Andy (2026-12-09), of the bubbles and boils in the water: "they should be visible". The game draws a thing only within 64 blocks times its box's size (times the entity distance setting), so a fish with a 0.2 block box (perch, trout, most small kinds, shrunk further by a light weight's scale) was drawn only within about 13 blocks, or 8 for a small one, while its bubbles and a predator's boil showed much further off. Every water animal (our fish and crabs, the game's cod, salmon and the rest) is now drawn as far as a thing 0.75 blocks across, about 48 blocks at the default setting, never less (`fishing.mixin.FishSeenFarMixin` on `WaterAnimal`).
+- Game test `FishTests.aSmallFishIsDrawnAsFarAsItsBubblesShow`: a perch 40 blocks off is drawn, 60 off is not. Built and game-tested; not played.
+
+## 0.32.88 (2026-12-10): Fix a server crash from the Tinkerer's visits (#3049)
+
+The server no longer crashes when the Tinkerer (or one of his echoes) leaves the road while he is walking it.
+
+## 0.32.89 (2026-12-10): Downed hails: lock-on key and the hail wheel's clicks live while down (#3050)
+
+- For Kingdoms' hail wheel while you're downed (Andy's pick b2): awake and down, the lock-on key stays live when Kingdoms sets `LockOnClient.downedHails`, and a press of attack or use gets through while its wheel is up (`LockOnClient.hailWheelUp`), though neither reads as held (`DownedKeysMixin`). Without Kingdoms nothing changes.
+- Built; not played.
+
+## 0.32.90 (2026-12-10): Less lag when villagers shy from the black symbiote (#3051)
+
+Villagers near a black symbiote host still shy away from them, but one already walking far enough off, or asleep, is no longer sent off again every half second, which took a lot of server time in a busy village.
+
+## 0.32.91 (2026-12-10): Boxing styles work bare-fisted (#3052)
+
+Andy: "change this so fist gear is no longer required for styles". A boxing style now works with an empty hand as well
+as with fist gear. In combat mode a bare-fisted boxer stands in his style's stance and throws its punches, and the
+Dodge key slips or pulls him clear just as it would in Hand Wraps. Outside combat mode an empty hand digs, opens doors,
+punches animals and freeruns as it always has, and clicking a block with an empty hand only digs. Kills and a guard's
+drills made bare-handed count toward learning and raising a style. Fist gear keeps what it adds of its own: a cestus's
+extra damage, the bracers' and wraps' block on right click, and its look. A Z Fighter's bare hands are still his own
+art. Kingdoms' pit fighters now box in their styles using the same stances, punches and evades.
+
+Two things a merge in November had switched off are back: boxing's own controls (a held punch, shadowboxing, the blur key and the style's HUD), and the speedster's Slow time and Mark keys (`.` and `/` by default). A landing roll still takes the fall's sting for a boxer.
+
+## 0.32.92 (2026-12-10): nanites: Scout swarm first, /nanites max for testing (#3054)
+
+- **The Scout swarm is the first nanite form**: a new host starts with it (with the glider, soft landing, flow, bare-hand tools and the suit), and it comes first on the nanite wheel (] wheel, Nanites) and on the powers page. Picked from the wheel (or crouch + jump) the body comes apart into a flying cloud of cubes; "Pull together", first on the wheel while you're a swarm, reforms you. It no longer waits in the days-of-use order (form/NanoOpening, PowerWheel, PowerGuide).
+- **Test command for ops**: `/nanites max <players>` puts nanites in them if they have none, opens every power and switches it on, and fills the energy pool and mineral store (NanoOpening.openAll). A Tinkerer so has mastered them, so Kingdoms wakes the Swarm heritage. `/nanites reset <players>` takes them back to the starter powers. Op-only, for testing (no slash commands for player features).
+- **No Nanites button on the pause menu** (Andy): the powers screen opens from the H menu's Nanites tab, its key or /nano menu (NaniteBodyClient). The client screenshot test opens the screen directly.
+- Game test: a new host has the swarm; /nanites max masters every power.
+- Built; not played.
+
+## 0.32.93 (2026-12-10): Chapel and ancient city checks no longer wait on land being made (#3055)
+
+The Z-Fighter chapel's check of whether you're inside one, and the web symbiote's memory of reaching an ancient city,
+now read only land that's already made and loaded, so they never make the server wait on chunks still being generated.
+- Classes: `power.zfighter.ZFighterChapel`, `power.web.WebSymbioteMemory` (both through `core.Loaded.structureWithPieceAt`).
+- Built; not played.
+
+## 0.32.94 (2026-12-10): dark UI mode - /uilook dark and a pause-menu button (#3056)
+
+- **Dark UI** (Andy: "our UI is a bit bright"): `/uilook dark` puts the vanilla look's screens in charcoal (#2C2C2C, near vanilla's own dark pop-up) with vanilla's window shape, rim and drop shadow, vanilla's own grey buttons, and white words with vanilla's shadow. `/uilook light` goes back. New players still start on the light grey. Shows from the next start, like /texturelook does for our screens (UiLook, the marker config/jaymospowers-dark-ui).
+- **Pause menu button**: "UI: Light" / "UI: Dark" in the top left corner, where the Nanites button was; it says "(restart)" until the game is restarted. Only on the vanilla look (the Reason look is dark already, and stays as it is).
+- **What goes dark**: all our screens (UiStyle NIGHT/LIGHT, generated by tools/ui_style.py into Kingdoms' Ui and Kitchen's KitchenUi too), the other mods' panels the Reason look already darkens, and vanilla's container screens: chests, shulker boxes, furnaces, the crafting table and crafter, dispenser, hopper, brewing stand, anvil, smithing, enchanting, grindstone, loom, cartography, stonecutter, beacon, horse and villager trading, with the recipe book (DarkPanels: their greys swapped as the textures load, labels drawn light). The creative inventory stays light (its tabs are sprites the swap can't reach). The ] action wheel goes charcoal with white words.
+- **Clearer text on both dark looks**: secondary text #C8C8C8 and hints #A8A8A8 (were #A8A8B8 and #707080), on the Reason look too. On the light look those come out a shade darker than before.
+- Built and compiled; not played.
+
+## 0.32.95 (2026-12-10): nanites: the Scout swarm shows as cubes (MCA bodies, first person) (#3060)
+
+- Bug fix (Andy, two clips): turning into the Scout swarm left nothing on screen. A player MCA draws as one of its
+  villagers has no vanilla body (MCA gives the renderer no render type for it), so the cube cloud had nothing to build
+  from, and MCA's skin, clothes, hair and face layers were hidden with the other extras while in a form. MCA's body
+  layers now become the cloud's cubes (`McaBodyCubesMixin`, skipped without MCA; the face's passes stay out of the
+  cloud), and they are no longer hidden in forms. This also fixes every other form (ball, block, wall, mob copy...) on
+  MCA-look players, for you and for everyone watching you.
+- First person: as a swarm the view drops back behind and a little above your cloud of cubes (never through a wall) and
+  your own cubes are drawn, so you see yourself scatter, fly and pull back together; it slides back into your eyes as
+  you reform (`look/SwarmView`). Third person is unchanged. "Swarm view" switch on the Nanites screen, or
+  `/nano swarmview off`.
+- Not played in game: MCA's layer hook and the view were checked by build and by reading MCA's classes only.
+
+## 0.32.96 (2026-12-10): menu text stays inside its panel (#3058)
+
+- **No more text running off menus** (Andy: "the text on a lot of menus is fallen off"): on every one of our screens, a line of text that starts in a panel but is too long for it now slides slowly back and forth inside the panel (the same look as our long names), so all of it can be read and none spills past the edge. A line on our screens with no panel round it that would run off the screen slides inside the screen. Lines that fit, button labels, scrolled lists, hover boxes and other mods' screens are untouched.
+- **String screen**: the hint under the blows ("Click a blow to step through the attacks...") now wraps onto two lines inside the panel, and a long weapon name in the title slides instead of spilling.
+- How: the shared panel styles (`UiStyle`, `Ui`, `KitchenUi`, from `tools/ui_style/core.java.txt`) note each panel they draw this frame through the object share `jaymos:text_rooms`; `packlook/TextRoom` with `TextRoomMixin` (on the one text overload every other ends in) and `TextRoomScreenMixin` (fresh list per screen frame, so HUD panels never count) does the sliding. Kingdoms and Kitchen screens get it while Powers is loaded.
+- Built; not played.
+
+## 0.32.97 (2026-12-10): Strings and Styles tab - fist strings, every weapon held, styles menu (#3061)
+
+- **Strings and Styles** is a new tab in the H menu (beside Forms), replacing the String slot on the ] wheel. It opens once you know Weapon Forms, a boxing style or a fighting style; pages you can't use yet are greyed with how to unlock them.
+- **Fist strings**: each boxing style has its own 4-blow string, set from the punches that style throws (Arrow Slit: jab, lead hook, cross, uppercut; Long Guard: jab, cross, straight; Bastion: jab, cross). Default throws the style's own punch. Switching style switches string.
+- **Z Fighters** set their bare-handed string from the moves their training has brought in; the extra blows of a form stay his own, and armless he still kicks.
+- **Weapon strings** for every kind of weapon held this life, set without holding it (Weapon Forms still needed).
+- **Boxing styles page**: your level in each, click to box in one. F + scroll still steps between them in a fight.
+- **Punches now animate in first person** for a bare-fisted boxer (since fist gear stopped being needed, they only showed the plain fists guard).
+- Classes: client/combat/StringsStylesScreen (StringPickScreen removed), combat/StringPicks (HELD, fist and Z strings), boxing/Boxing (Style.pool, UseStyle), ZFighterCombo.pickableMoves, FangGauntletsClient.up.
+- Built; not played.
+
+## 0.32.98 (2026-12-10): Flowing Fluids and Trash Slot in the pack (#3072)
+
+- **Flowing Fluids** (Traben, LGPL-3.0, 26.3 2.0.3) joins the pack: water settles by level and runs downhill, rivers and lakes included. It runs the rivers too (Andy's pick: we test it and go back if things break).
+- Set up once by `core/FlowingFluidsPreset` (pre-launch): no world-gen plug pass (lakes find their own level), leveled waterlogging off (launch setting 0, forced every launch so client and server match), farmland and animal breeding don't drain water, auto performance on with no chat messages, no start message. Buckets and bottles take real water; seas, rivers and swamps keep refilling (its defaults).
+- Water only moves within 64 blocks of a player: `compat/FlowingFluidsCompat` puts the reach back to 64 whenever auto performance widens it.
+- Tide-held water (`SeaTides.held`) is left alone by Flowing Fluids' refill/dry random ticks too (`SeaTidesRandomTickMixin`, applied after theirs); `SeaTidesFluidMixin` now runs before its flow cancel (priority 900).
+- **Trash Slot** (Twelve Iterations, modpacks allowed) joins the pack. The Powers tab on the inventory's left edge moves down 33 px when Trash Slot is installed, below the trash slot.
+- Built only; not played. Not checked: a boot with Flowing Fluids and Kingdoms' Tsunamis/Dynamic Waters rivers together, how lakes settle with the plug pass off.

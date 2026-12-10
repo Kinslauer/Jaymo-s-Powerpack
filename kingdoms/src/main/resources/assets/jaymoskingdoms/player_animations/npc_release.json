@@ -1,0 +1,83 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "npc_release": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 0.5,
+   "bones": {
+    "torso": {
+     "rotation": [
+      "pal.disabled",
+      "pal.disabled",
+      "pal.disabled"
+     ],
+     "position": [
+      "pal.disabled",
+      "pal.disabled",
+      "pal.disabled"
+     ]
+    },
+    "head": {
+     "rotation": [
+      "pal.disabled",
+      "pal.disabled",
+      "pal.disabled"
+     ],
+     "position": [
+      "pal.disabled",
+      "pal.disabled",
+      "pal.disabled"
+     ]
+    },
+    "right_arm": {
+     "rotation": [
+      "pal.disabled",
+      "pal.disabled",
+      "pal.disabled"
+     ],
+     "position": [
+      "pal.disabled",
+      "pal.disabled",
+      "pal.disabled"
+     ]
+    },
+    "left_arm": {
+     "rotation": [
+      "pal.disabled",
+      "pal.disabled",
+      "pal.disabled"
+     ],
+     "position": [
+      "pal.disabled",
+      "pal.disabled",
+      "pal.disabled"
+     ]
+    },
+    "right_leg": {
+     "rotation": [
+      "pal.disabled",
+      "pal.disabled",
+      "pal.disabled"
+     ],
+     "position": [
+      "pal.disabled",
+      "pal.disabled",
+      "pal.disabled"
+     ]
+    },
+    "left_leg": {
+     "rotation": [
+      "pal.disabled",
+      "pal.disabled",
+      "pal.disabled"
+     ],
+     "position": [
+      "pal.disabled",
+      "pal.disabled",
+      "pal.disabled"
+     ]
+    }
+   }
+  }
+ }
+}

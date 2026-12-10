@@ -658,6 +658,11 @@ public final class Downed {
 			if (heal != null) {
 				return heal;
 			}
+			// (Andy, 2026-12-09) and anyone's eating or drinking, lying there ({@link DownedEating})
+			InteractionResult bite = DownedEating.use(player, hand);
+			if (bite != null) {
+				return bite;
+			}
 			return DOWNED_USE_BLOCKS && hand == InteractionHand.MAIN_HAND && awake(player) ? InteractionResult.PASS : InteractionResult.FAIL;
 		});
 		UseBlockCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, LAST);
@@ -683,6 +688,10 @@ public final class Downed {
 			if (eat == null) {
 				// and the struggle up with a healing item ({@link HealStruggle})
 				eat = HealStruggle.use(player, hand);
+			}
+			if (eat == null) {
+				// (Andy, 2026-12-09: "I also died here because i couldnt eat the food while downed") anyone's bite ({@link DownedEating})
+				eat = DownedEating.use(player, hand);
 			}
 			return eat != null ? eat : InteractionResult.FAIL;
 		});
@@ -1267,11 +1276,12 @@ public final class Downed {
 	/** Knocked out with an optional impact position {@code from} so an NPC ragdolls away from the blow. */
 	public static boolean knockOut(ServerLevel level, LivingEntity entity, int ticks, boolean anyBody, String message, boolean dropArms,
 		net.minecraft.world.phys.@Nullable Vec3 from) {
-		boolean was = isDowned(entity);
-		if (!was && !downable(entity) && !(anyBody && stunnable(entity))) {
+		// (one tended where they were taken comes round on their feet, not still down: TakenCare)
+		boolean was = isDowned(entity) && !TakenCare.takeStandUp(entity);
+		if (!isDowned(entity) && !downable(entity) && !(anyBody && stunnable(entity))) {
 			return false;
 		}
-		if (!was) {
+		if (!isDowned(entity)) {
 			goDown(level, entity, null, true, dropArms);
 		}
 		// (out cold: no crawling away)
@@ -1640,6 +1650,11 @@ public final class Downed {
 		// (0.19.55) quick on adrenaline, then slower as their strength fades (in hundredths, so it isn't resent every tick)
 		double slow = out ? PASSED_OUT_SLOW : adrenaline(player) ? ADRENALINE_SLOW
 			: Math.round(net.minecraft.util.Mth.lerp(strength(player), SPENT_CRAWL_SLOW, PLAYER_CRAWL_SLOW) * 100.0) / 100.0;
+		// (Andy's nanite pick F7) a nanite body pours itself along faster than any downed crawl, and mends as it lies
+		slow = com.jaymospowers.power.nanite.form.SwarmDown.crawlSlow(player, slow, out);
+		if (!out) {
+			com.jaymospowers.power.nanite.form.SwarmDown.mend(player, level.getGameTime());
+		}
 		if (speed != null) {
 			AttributeModifier current = speed.getModifier(SLOW_ID);
 			if (current == null || current.amount() != slow) {
@@ -1770,6 +1785,8 @@ public final class Downed {
 		}
 		if (r.ticks++ == 0) {
 			r.length = tooHurt(player) ? Math.round(RISE_TICKS * WALL_RISE_SLOW) : RISE_TICKS;
+			// (Andy's nanite pick F7) a nanite body gathers itself first: twice as long
+			r.length = com.jaymospowers.power.nanite.form.SwarmDown.riseLength(player, r.length);
 			if (hastened(player, now)) {
 				// (Andy, 2026-11-17) their own time running fast under a Time Bloom: up in half the time
 				r.length = Math.max(1, r.length / 2);
@@ -1874,6 +1891,7 @@ public final class Downed {
 		}
 		SelfRevive.struck(player, most);
 		HealStruggle.struck(player);
+		DownedEating.struck(player, most);
 	}
 
 	/**
@@ -2006,15 +2024,12 @@ public final class Downed {
 				long holding = now - r.start;
 				if (holding >= Carry.DRAG_HOLD_TICKS) {
 					r.over = true;
-					HudBar.hold(player, "carry_lift", 1.0F, HudBar.GREY, Component.translatable("bar.jaymospowers.taking_hold", body.getDisplayName()), true);
 					if (!Carry.liftDowned(player, body)) {
 						player.sendOverlayMessage(Component.translatable("message.jaymospowers.downed.cant_take_hold", body.getDisplayName())
 							.withStyle(ChatFormatting.GRAY));
 					}
-				} else {
-					HudBar.hold(player, "carry_lift", holding / (float) Carry.DRAG_HOLD_TICKS, HudBar.GREY,
-						Component.translatable("bar.jaymospowers.taking_hold", body.getDisplayName()), true);
 				}
+				// (Andy, 2026-12-08: "no more progress bars": the body shows it, no bar)
 				continue;
 			}
 			if (r.held - r.start < TAP_TICKS) {

@@ -1,7 +1,6 @@
 package com.jaymospowers.core.finisher;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.core.HudBar;
 import com.jaymospowers.core.Wrestle;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.power.web.KitchenCompat;
@@ -166,8 +165,7 @@ public final class ExecutionLock {
 			if (lock.presses > 0 && now - lock.lastPress > STRUGGLE_FADE && (now - lock.lastPress) % STRUGGLE_FADE == 0) {
 				lock.presses--;
 			}
-			HudBar.hold(held, "execution_held", lock.presses / (float) lock.need, HudBar.RED,
-				Component.translatable("bar.jaymospowers.execution.held", executioner.getDisplayName()), true);
+			// (Andy, 2026-12-08: "no more progress bars": the body shows it, no bar)
 			return false;
 		}
 		if (lock.heave > 0.0F && victim instanceof Mob mob && executioner instanceof Player && !Downed.isDowned(mob)

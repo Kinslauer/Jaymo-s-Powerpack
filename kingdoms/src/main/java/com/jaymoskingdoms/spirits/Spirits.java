@@ -76,11 +76,23 @@ public final class Spirits {
 	public static final int GRIMSBY = 0, VARRO = 1, AMBROSE = 2, THESSALY = 3, QUIET = 4;
 	/** The key actions ({@link Key#action}). */
 	public static final int SUMMON = 0, CAST = 1, NEXT = 2, DISMISS = 3;
-	/** What a screen flash is for ({@link #FLASH}). */
-	public static final int FLASH_ACT = 0, FLASH_PARRY = 1, FLASH_WARD = 2, FLASH_WARN = 3;
+	/**
+	 * The spirit-stands keys: the next stance (sneak and hold), a stance picked on the ] wheel ({@link Key#held} is the stance),
+	 * the empty hand's jab, and a coated swing at another's figure ({@link Key#held} is the keeper's entity id).
+	 */
+	public static final int STANCE = 4, SET_STANCE = 5, JAB = 6, STRIKE_FIGURE = 7;
+	/** The Reaper's Death's ground (spirit-stands r6), off the ] wheel. A Reaper's JAB is its scythe's strike ({@link Key#held}: ticks the click was held). */
+	public static final int GROUND = 8;
+	/** Thessaly's alarm thread (spirit-stands t7), off the ] wheel: a thread strung where you look that chimes when crossed. */
+	public static final int THREAD = 9;
+	/** What a screen flash is for ({@link #FLASH}): an act, a parry, a ward, a warning; and its growth's pulse. */
+	public static final int FLASH_ACT = 0, FLASH_PARRY = 1, FLASH_WARD = 2, FLASH_WARN = 3, FLASH_GROW = 4;
 
-	/** Mana to conjure it, mana it drains a second while out, and the mana below which it fades by itself. */
-	static final float SUMMON_COST = 10.0F, DRAIN_PER_SECOND = 0.5F, TIRED_AT = 5.0F;
+	/**
+	 * Mana it drains a second while out (out of a fight; {@link SpiritStance#drain}), and the mana below which it fades by itself
+	 * (empty: spirit-stands b7). Calling it costs a share of the bar ({@link SpiritStance#summonCost}).
+	 */
+	static final float DRAIN_PER_SECOND = 0.5F, TIRED_AT = 1.0F;
 	/** The most level and bond there are. */
 	public static final int MAX_LEVEL = 20, MAX_BOND = 100;
 	/** Bond for the second arm; for acting on its own; for idle remarks; for advice; for advice before the fight. */
@@ -89,8 +101,8 @@ public final class Spirits {
 	static final int BOND_TICKS = 1200, BOND_MEDITATING = 3;
 	/** Bond for a kill while out; bond lost when the player burns out with it out. */
 	static final int BOND_PER_KILL = 2, BOND_BURNOUT = 1;
-	/** Experience for a kill while out, for a move cast; a level n needs {@code XP_PER_LEVEL} times n. */
-	static final int XP_PER_KILL = 10, XP_PER_CAST = 1, XP_PER_LEVEL = 100;
+	/** A level n needs {@code XP_PER_LEVEL} times n experience (it comes from the five growths' deeds: {@link SpiritGrowth}). */
+	static final int XP_PER_LEVEL = 100;
 	/** Each level adds this share to its moves' damage. */
 	static final float LEVEL_DAMAGE = 0.05F;
 	/** An autonomous act never leaves the player with less than this much mana. */
@@ -187,7 +199,16 @@ public final class Spirits {
 		SpiritClash.register();
 		// (0.7.467) the strong strike's barrage clash
 		SpiritBarrage.register();
+		// (spirit-stands picks) stances, the spirit guard, growths, instincts
+		SpiritStance.register();
+		SpiritGrowth.register();
+		SpiritInstincts.register();
+		ReaperStand.register();
 		FolkSpirits.register();
+		// (spirit-stands f7) spirits sense each other
+		SpiritSense.register();
+		// (spirit-stands w1-w3, a6, r9) the work stance
+		SpiritWork.register();
 		// (0.7.465) the Grue, who takes the spirits of those who dabble in the dark
 		Grue.register();
 		com.jaymoskingdoms.Reaper.register();
@@ -202,11 +223,29 @@ public final class Spirits {
 		});
 		// a blow the spirit can turn aside (a parry, a ward)
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
+			// (spirit-stands a1) a friend Ambrose stands guard over
+			if (SpiritStance.defendFriend(entity, source, amount)) {
+				return false;
+			}
 			if (entity instanceof ServerPlayer player) {
 				SpiritState state = state(player);
-				// (0.7.361) a coated blow isn't turned aside (Valor)
-				if (state != null && state.out() && Mana.canPay(player, 1.0F) && !com.jaymoskingdoms.Valor.pierces(source)
-					&& (HandMoves.catchIfReady(player, state, source) || of(state.kind()).hurt(player, state, source, amount))) {
+				if (state == null && ReaperStand.out(player)) {
+					// (spirit-stands r8) the Reaper's own guard, the ready stance's turns, the turn-aside
+					return SpiritStance.strikesSpirit(source) ? SpiritStance.once(player, source) : !SpiritStance.defend(player, null, source, amount);
+				}
+				if (state == null || !state.out()) {
+					return true;
+				}
+				// (spirit-stands b8) only another spirit, the Grue, the Reaper, a spell or a coated blow strikes a spirit: it isn't
+				// turned aside (Valor's coating, 0.7.361, was the first), and lands on its keeper once
+				if (SpiritStance.strikesSpirit(source)) {
+					return SpiritStance.once(player, source);
+				}
+				// (b3, b6, p2, p6) its guard, the ready stance's turns, the last-ditch turn-aside
+				if (SpiritStance.defend(player, state, source, amount)) {
+					return false;
+				}
+				if (Mana.canPay(player, 1.0F) && (HandMoves.catchIfReady(player, state, source) || of(state.kind()).hurt(player, state, source, amount))) {
 					return false;
 				}
 			}
@@ -249,9 +288,20 @@ public final class Spirits {
 			Ambrose.dropState(id);
 			HandExtras.forget(id);
 			Thessaly.forgetKeeper(id);
+			ThessalyStand.forget(id);
+			ThessalyScript.forget(id);
 			QuietOne.dropState(id);
 			SpiritClash.forget(id);
 			CastHints.forget(id);
+			SpiritStance.forget(id);
+			SpiritGrowth.forget(id);
+			SpiritInstincts.forget(id);
+			GrimsbyDuel.forget(id);
+			VarroBrute.forget(id);
+			QuietLearning.forget(id);
+			SpiritSense.forget(id);
+			SpiritWork.forget(id);
+			ReaperStand.forget(id);
 			for (Spirit spirit : ALL) {
 				spirit.forget(id);
 			}
@@ -317,6 +367,14 @@ public final class Spirits {
 		// (0.7.468) the Grue's, once subjugated
 		if (GrueTrial.mastered(state)) {
 			list.addAll(GrueTrial.MOVES);
+		}
+		// (spirit-stands f4) in Grue Form it fights as a brute: Pummel and Earthfall, whatever the spirit
+		if (state.toggled(SpiritState.GRUE_FORM)) {
+			for (Move move : List.of(VarroBrute.PUMMEL, VarroBrute.EARTHFALL)) {
+				if (!list.contains(move)) {
+					list.add(move);
+				}
+			}
 		}
 		return list;
 	}
@@ -384,10 +442,15 @@ public final class Spirits {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.grue.no_answer").withStyle(s -> s.withColor(Grue.COLOR)));
 			return;
 		}
+		if (key.action() == STRIKE_FIGURE) {
+			// (b8) a coated swing at another keeper's stepped-out figure: anyone's, spirit or none
+			SpiritStance.strikeFigure(player, key.held());
+			return;
+		}
 		if (state == null) {
-			if (key.action() == SUMMON && com.jaymoskingdoms.Reaper.has(player)) {
-				// (the Reaper has no moves to pick from: the key is its hand)
-				com.jaymoskingdoms.Reaper.key(player, key.sneak());
+			if (com.jaymoskingdoms.Reaper.has(player)) {
+				// (the Reaper has no moves to pick from: the key is its hand; and from its Reach it fights as a stand)
+				ReaperStand.key(player, key.action(), key.held(), key.sneak());
 				return;
 			}
 			if (key.action() == SUMMON) {
@@ -412,7 +475,10 @@ public final class Spirits {
 					SpiritClash.tap(player);
 					return;
 				}
-				if (state.out()) {
+				if (state.out() && SpiritStance.effective(player, state) == SpiritStance.WORK) {
+					// (w1) in the work stance a tap is a job, not a move
+					SpiritWork.tap(player, state);
+				} else if (state.out()) {
 					cast(player, state, Math.clamp(key.held(), 0, MAX_HELD));
 				}
 			}
@@ -425,6 +491,18 @@ public final class Spirits {
 				// (no slipping out of a clash: the loser is thrown)
 				if (state.out() && !SpiritClash.inClash(player)) {
 					putAway(player, "dismiss");
+				}
+			}
+			case STANCE -> SpiritStance.cycle(player, state);
+			case SET_STANCE -> SpiritStance.pick(player, key.held());
+			case JAB -> {
+				if (state.out() && SpiritStance.mayStrike(player, state)) {
+					SpiritPunch.jab(player, state);
+				}
+			}
+			case THREAD -> {
+				if (state.out() && state.kind() == THESSALY) {
+					ThessalyScript.alarm(player);
 				}
 			}
 			default -> {
@@ -440,9 +518,11 @@ public final class Spirits {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.mana.unattuned").withStyle(ChatFormatting.BLUE));
 			return;
 		}
-		if (!Mana.pay(player, SUMMON_COST, Mana.WILL)) {
+		// (spirit-stands b7) a tenth of the bar to call, and a quarter of it to have; not again for a while after it ran dry
+		if (!SpiritStance.maySummon(player) || !Mana.pay(player, SpiritStance.summonCost(player), Mana.WILL)) {
 			return;
 		}
+		SpiritStance.summoned(player);
 		long now = player.level().getGameTime();
 		// (the Quiet One comes at a new size each time)
 		int scale = state.kind() == QUIET ? QuietOne.rollScale(player) : 100;
@@ -475,6 +555,7 @@ public final class Spirits {
 		OUT_TICKS.remove(player.getUUID());
 		IDLE_AT.remove(player.getUUID());
 		HandGrip.letGo(player);
+		SpiritStance.putAway(player);
 		HandMoves.forgetKeeper(player.getUUID());
 		Ambrose.dropState(player.getUUID());
 		HandExtras.forget(player.getUUID());
@@ -507,6 +588,11 @@ public final class Spirits {
 			return;
 		}
 		long now = player.level().getGameTime();
+		if (move.intent() == Mana.HARM && !SpiritStance.mayStrike(player, state)) {
+			// (b3, g2) half out, it doesn't strike
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 0.5F, 0.6F);
+			return;
+		}
 		if (!Moves.ready(player, move, now)) {
 			return;
 		}
@@ -519,12 +605,23 @@ public final class Spirits {
 			CastHints.clear(player);
 			return;
 		}
-		Mana.pay(player, move.cost(player) * AsOne.costTimes(player), move.intent());
+		// (b2) dearer in the guard stance; (g1) cheaper as its spending grows
+		float paid = move.cost(player) * AsOne.costTimes(player) * SpiritStance.costTimes(player) * SpiritGrowth.costTimes(player);
+		Mana.pay(player, paid, move.intent());
 		Moves.start(player, move, now);
 		show(player, move.pose(player), CastHints.reach(player));
 		CastHints.clear(player);
-		addXp(player, XP_PER_CAST);
-		SpiritClash.noteStrike(player, move, SpiritClash.aimed(player));
+		// (g1) its arts grow by use (the strong strike grows by the blows it lands instead), and so does the mana spent through it
+		if (move != SpiritPunch.MOVE) {
+			SpiritGrowth.deed(player, SpiritGrowth.ARTS, SpiritGrowth.CAST);
+		}
+		SpiritGrowth.spent(player, paid);
+		ServerPlayer aimed = SpiritClash.aimed(player);
+		SpiritClash.noteStrike(player, move, aimed);
+		if (aimed == null) {
+			// (spirit-stands f5) a folk keeper may lock arms with it
+			SpiritClash.noteFolk(player, move);
+		}
 	}
 
 	// ---- every tick -------------------------------------------------------------------------------------------------
@@ -547,6 +644,11 @@ public final class Spirits {
 		if ((now + player.getId()) % 20L == 0L && !second(player, state)) {
 			return;
 		}
+		// (spirit-stands) the fight, the guard key, the bond's hold on its shape
+		SpiritState held = state(player);
+		if (held == null || !held.out() || !SpiritStance.tick(player, held, now)) {
+			return;
+		}
 		if ((now + player.getId()) % THINK_EVERY == 0L) {
 			think(player, now);
 		}
@@ -556,12 +658,15 @@ public final class Spirits {
 	private static boolean second(ServerPlayer player, SpiritState state) {
 		// (0.7.465) the Grue needs none of your mana to keep it out
 		if (!player.isCreative() && !Grue.taken(player)) {
-			Mana.drain(player, DRAIN_PER_SECOND);
+			// (spirit-stands b7) twice as fast in a fight; nothing half out of one; at empty it vanishes for a while
+			Mana.drain(player, SpiritStance.drain(player, state));
 			if (Mana.current(player) < TIRED_AT) {
 				putAway(player, "tired");
+				SpiritStance.ranDry(player);
 				return false;
 			}
 		}
+		SpiritGrowth.second(player);
 		UUID id = player.getUUID();
 		int ticks = OUT_TICKS.merge(id, 20 * (PowersCompat.meditating(player) ? BOND_MEDITATING : 1), Integer::sum);
 		if (ticks >= BOND_TICKS) {
@@ -593,6 +698,7 @@ public final class Spirits {
 		}
 		LivingEntity close = nearest != null && nearest.distanceToSqr(player) <= SEE * SEE ? nearest : null;
 		spirit.tick(player, state, close, now);
+		SpiritStance.think(player, state, now);
 		if (archer != null) {
 			spirit.aimedAt(player, state, archer);
 		}
@@ -669,8 +775,12 @@ public final class Spirits {
 		if (n > 0 && to.bond() / 20 > state.bond() / 20) {
 			SpiritVoice.sayNow(player, state.kind(), "bond");
 		}
-		if (state.bond() < TWO_ARMS_BOND && to.bond() >= TWO_ARMS_BOND) {
-			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.spirit.arms").withStyle(ChatFormatting.AQUA));
+		if (state.bond() < TWO_ARMS_BOND && to.bond() >= TWO_ARMS_BOND
+			|| n > 0 && (state.bond() < SpiritStance.HALF_BOND && to.bond() >= SpiritStance.HALF_BOND
+				|| state.bond() < SpiritStance.GUARD_BOND && to.bond() >= SpiritStance.GUARD_BOND
+				|| state.bond() < SpiritStance.FREE_BOND && to.bond() >= SpiritStance.FREE_BOND)) {
+			// (spirit-stands g4) no word on the chat: it grew, and you feel it (the second arm, a bond step)
+			SpiritGrowth.pulse(player, state.kind(), false);
 		}
 	}
 
@@ -693,10 +803,8 @@ public final class Spirits {
 			return;
 		}
 		set(player, state.withLevel(level, xp));
-		Spirit spirit = of(state.kind());
-		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.spirit.level", Component.translatable("spirit.jaymoskingdoms." + spirit.id() + ".name"), level)
-			.withStyle(ChatFormatting.AQUA));
-		SpiritVoice.sayNow(player, state.kind(), "level");
+		// (spirit-stands g4) a pulse, a heartbeat and its own line, not a chat message
+		SpiritGrowth.pulse(player, state.kind(), true);
 		if (state.level() < com.jaymoskingdoms.InBalming.LEVEL && level >= com.jaymoskingdoms.InBalming.LEVEL) {
 			// (0.7.433) each spirit teaches its In-balming (Varro remembers the leagues of orcs he led)
 			SpiritVoice.sayNow(player, state.kind(), "teach");
@@ -713,7 +821,8 @@ public final class Spirits {
 			return;
 		}
 		addBond(player, BOND_PER_KILL);
-		addXp(player, XP_PER_KILL);
+		// (g1) a kill grows its striking
+		SpiritGrowth.deed(player, SpiritGrowth.STRIKE, SpiritGrowth.KILL);
 		SpiritState now = state(player);
 		if (now != null) {
 			of(now.kind()).killed(player, now, victim);
@@ -749,7 +858,7 @@ public final class Spirits {
 			return false;
 		}
 		player.setAttached(FLASH, player.level().getGameTime() * 8L + flashKind);
-		addXp(player, XP_PER_CAST);
+		SpiritGrowth.deed(player, SpiritGrowth.ARTS, SpiritGrowth.CAST);
 		if (player.getRandom().nextFloat() < ACT_SAY) {
 			SpiritVoice.say(player, kind, "act");
 		}
@@ -784,6 +893,7 @@ public final class Spirits {
 		SpiritVoice.sayNow(player, state.kind(), "release");
 		putAway(player, null);
 		player.removeAttached(SPIRIT);
+		SpiritGrowth.reset(player);
 		player.setAttached(RELEASED, true);
 		Mana.drain(player, Mana.current(player));
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.spirit.release.done").withStyle(ChatFormatting.DARK_AQUA));
@@ -797,6 +907,7 @@ public final class Spirits {
 				player.removeAttached(SICK);
 				player.setAttached(RELEASED, false);
 				player.setAttached(SPIRIT, SpiritState.fresh(spirit.kind(), SpiritSickness.WOKEN_BOND));
+				SpiritGrowth.reset(player);
 				source.sendSuccess(() -> Component.literal(player.getGameProfile().name() + " has " + spirit.id()), true);
 				return 1;
 			}

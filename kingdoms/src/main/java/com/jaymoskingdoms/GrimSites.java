@@ -437,6 +437,8 @@ public final class GrimSites {
 			storehouse(level, camp, pick, keep);
 		}
 		Camps.stock(level, Factions.get(server, id));
+		// the Ash Whisperer's altar, hidden in a cave nearby
+		DarkAltars.raise(level, fire != null ? fire : middle);
 		KingdomEvents.announce(server, (kingdom != null
 			? Component.translatable("message.jaymoskingdoms.grim.camp", camp.name(), kingdom.name())
 			: Component.translatable("message.jaymoskingdoms.grim.camp_wild", camp.name())).withStyle(ChatFormatting.RED));

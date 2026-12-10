@@ -455,6 +455,10 @@ public final class Skills {
 		LIGHTNING_STRIKE(Pillar.SURVIVAL, 1, 2, 9, 14, 3, LIGHTNING_NOVA),
 		THUNDERSTORM(Pillar.SURVIVAL, 1, 2, 13, 16, 3, LIGHTNING_STRIKE),
 		STORM_ELEMENTAL(Pillar.SURVIVAL, 1, 2, 13, 17, 3, THUNDERSTORM),
+		// (2026-12-09) Might: Breaking Parry, a perfect parry breaks the foe's posture outright (Jaymo's Powers' FieryCombat and
+		// Poise ask for it by key). Andy, on his posture page: "a skill should give you the perfect parry break, everyone else
+		// just fills bar". After Keen Timing; ranks are saved by key, so its place here moves nothing
+		BREAKING_PARRY(Pillar.STRENGTH, 1, 1, 6, 2, 1, KEEN_TIMING),
 		// the weapon skills' upgrades (Andy's Skill Tree picks), on Weapon Forms for anyone; last, so no ordinal moves
 		// (WeaponUpgradePerks: each one's spell, the other of its pair it shuts, and its picture)
 		// <weapon-upgrades> (tools/gen_spell_upgrades.py)
@@ -481,8 +485,11 @@ public final class Skills {
 		WE_DAZING_ARROW(Pillar.STRENGTH, 1, 1, 4, 30, 2), // WE21
 		WE_POISON_ARROW(Pillar.STRENGTH, 1, 1, 4, 31, 0), // WE22
 		WE_WEAKENING_BOLT(Pillar.STRENGTH, 1, 1, 4, 31, 1), // WE23
-		WE_FUSE_BOLT(Pillar.STRENGTH, 1, 1, 4, 31, 2); // WE24
+		WE_FUSE_BOLT(Pillar.STRENGTH, 1, 1, 4, 31, 2), // WE24
 		// </weapon-upgrades>
+		// (Mythos k8, Andy's deconstruct picks) taking things apart in the inventory gives back more: 65%, 80%, 95% of
+		// what went in (Jaymo's Powers' PullApart, by rank(player, "salvager")); last, so no ordinal moves
+		SALVAGER(Pillar.SURVIVAL, 3, 1, 5, 2, 1);
 
 		/** Tiers this deep and deeper are on a pillar's second page in the tree's screen. */
 		public static final int PAGE_TIERS = 4;

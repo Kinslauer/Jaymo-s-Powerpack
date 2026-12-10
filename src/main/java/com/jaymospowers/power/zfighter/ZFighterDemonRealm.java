@@ -69,9 +69,11 @@ import org.jspecify.annotations.Nullable;
  * a chest. Each has a <b>dark master</b> (a trader who never leaves) who teaches the Rogue's path (a fighter whose Kingdoms skills
  * lean to Stealth; without Kingdoms, one beaten {@link ZFighterMasters#DARK_DEFEATS} times): sneak and right-click him bare-handed,
  * once a day; a dark lesson that draws blood, as the camps' dark masters', and pays more.</li>
- * <li><b>The army</b> fights anyone standing in a demon biome: soldiers, in squads, that come at a player in the dark every few
- * seconds (wither skeletons and piglin brutes, then blazes, zoglins, captains; the deeper the biome the more, the harder and the
- * bigger). They are the Nether's vanilla fighters under a demon name and tag ({@link #ARMY_TAG}), nothing new to register.</li>
+ * <li><b>The army</b> fights anyone standing in a demon biome: soldiers, in squads, each under a captain (wither skeletons and
+ * piglin brutes, then blazes and zoglins; the deeper the biome the more, the harder and the bigger). They are the Nether's
+ * vanilla fighters under a demon name and tag ({@link #ARMY_TAG}), nothing new to register. (Z Fighter beat sheet V2) A
+ * squad marches past out of the dark, heard before it's seen, and comes on only if it sees you ({@link ZFighterDemonBeats}).</li>
+ * <li>(V1, V3) Each village has its people, a yard where its best tests strangers, and one who wants out ({@link ZFighterDemonBeats}).</li>
  * </ul>
  */
 public final class ZFighterDemonRealm {
@@ -108,23 +110,23 @@ public final class ZFighterDemonRealm {
 	/** The dark master's lesson: bonus TP over a good master's, the blood it draws and the hardship it adds are the camp masters' own. */
 	static final int LESSON_BONUS_TP = 100;
 	static final long DAY = 24000L;
-	/** The army: a squad comes every {@code ARMY_EVERY} ticks to a player in a demon biome, if fewer than {@code ARMY_CAP[layer]} are near; squads of up to {@code ARMY_SQUAD[layer]}. */
+	/**
+	 * The army: a squad may set out every {@code ARMY_EVERY} ticks past a player in a demon biome, if fewer than
+	 * {@code ARMY_CAP[layer]} are near; a captain and up to {@code ARMY_SQUAD[layer]} soldiers.
+	 */
 	static final int ARMY_EVERY = 160;
 	static final int[] ARMY_CAP = {6, 9, 12};
 	static final int[] ARMY_SQUAD = {2, 3, 4};
 	static final double ARMY_NEAR = 64.0;
-	static final double ARMY_MIN = 16.0;
-	static final double ARMY_MAX = 30.0;
 	/** The soldiers' health multiple and Strength level, by layer (0 is none). */
 	static final double[] HEALTH_MULT = {1.0, 1.5, 2.2};
 	static final int[] STRENGTH = {0, 0, 1};
-	/** The share of a squad that are captains (bigger, harder), by layer. */
-	static final float[] CAPTAIN_SHARE = {0.1F, 0.2F, 0.35F};
+	/** How much bigger a squad's captain is. */
 	static final double CAPTAIN_SCALE = 1.35;
 	static final String ARMY_TAG = "jaymospowers_demon";
 	/** On a captain, with its layer after it (0 Gloam, 1 Ash, 2 Abyss). */
 	static final String CAPTAIN_TAG = "jaymospowers_demon_captain_";
-	static final String MASTER_TAG = "jaymospowers_demon_master";
+	public static final String MASTER_TAG = "jaymospowers_demon_master";
 
 	/** The villages built in the Nether (a centre with y 0 is a spot that had no floor, never retried). Saved. */
 	public static final AttachmentType<List<BlockPos>> VILLAGES = AttachmentRegistry.create(JaymosPowers.id("zfighter_demon_villages"),
@@ -553,6 +555,11 @@ public final class ZFighterDemonRealm {
 
 	/** (0.17.146) A demon master's talk (MCA's "Talk about work"): a lesson in blood, once a day. */
 	static void talk(ServerPlayer player, net.minecraft.world.entity.LivingEntity master) {
+		if (!ZFighterDemonBeats.speaks(player, master)) {
+			// (Z Fighter beat sheet V3) he speaks to no stranger: only the yard, till they've beaten its best
+			ZFighterDemonBeats.stranger(player, master);
+			return;
+		}
 		Long last = player.getAttached(LESSON);
 		boolean today = last != null && last >= player.level().getGameTime() / DAY && !player.isCreative();
 		java.util.List<ZFighterNpcs.Option> options = new java.util.ArrayList<>(java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.demon_master.lesson",
@@ -561,7 +568,9 @@ public final class ZFighterDemonRealm {
 		options.addAll(com.jaymospowers.alchemy.picks.Pacts.offer(player, master, () -> talk(player, master)));
 		// in the Darkened Chapel he has come up to them, so he greets them differently
 		String greet = ZFighterChapel.inChapel(master) ? "talk.jaymospowers.demon_master.chapel_greet" : "talk.jaymospowers.demon_master.greet";
-		ZFighterNpcs.ask(player, master, Component.translatable(today ? greet + "_today" : greet), options);
+		// (Z Fighter beat sheet Y5) the one he raised: as to an equal, coldly, or to one who fell defending the village
+		String own = ZFighterDemonHome.greet(player, master);
+		ZFighterNpcs.ask(player, master, Component.translatable(own != null ? own : today ? greet + "_today" : greet), options);
 	}
 
 	private static void teach(ServerPlayer player, net.minecraft.world.entity.Entity master) {
@@ -571,6 +580,11 @@ public final class ZFighterDemonRealm {
 	/** (0.17.146) {@code asked}: asked for on his talk screen (no sneaking up to him). */
 	private static void teach(ServerPlayer player, net.minecraft.world.entity.Entity master, boolean asked) {
 		String voice = "message.jaymospowers.zfighter_demon_master";
+		if (master instanceof LivingEntity living && !ZFighterDemonBeats.speaks(player, living)) {
+			// (V3) a stranger: the yard first
+			ZFighterDemonBeats.stranger(player, living);
+			return;
+		}
 		if (!Powers.has(player, ZFighterPower.INSTANCE)) {
 			player.sendSystemMessage(Component.translatable(voice + "_no_spark", master.getDisplayName()).withStyle(ChatFormatting.DARK_PURPLE));
 			return;
@@ -605,28 +619,22 @@ public final class ZFighterDemonRealm {
 
 	// ---------------------------------------------------------------- the army
 
-	/** A squad of the realm's soldiers comes at {@code player} out of the dark, unless enough are near already. */
+	/**
+	 * A squad of the realm's soldiers, unless enough are near already. (Z Fighter beat sheet V2) It no longer comes straight at
+	 * {@code player} out of the dark: it marches past, a captain at its head, and comes on only if it sees them
+	 * ({@link ZFighterDemonBeats#march}).
+	 */
 	private static void army(ServerLevel level, int layer, ServerPlayer player) {
 		AABB near = player.getBoundingBox().inflate(ARMY_NEAR);
 		if (level.getEntitiesOfClass(Mob.class, near, e -> e.entityTags().contains(ARMY_TAG)).size() >= ARMY_CAP[layer]) {
 			return;
 		}
-		RandomSource random = level.getRandom();
-		int count = 1 + random.nextInt(ARMY_SQUAD[layer]);
-		double angle = random.nextDouble() * Mth.TWO_PI;
-		double distance = ARMY_MIN + random.nextDouble() * (ARMY_MAX - ARMY_MIN);
-		for (int i = 0; i < count; i++) {
-			int x = Mth.floor(player.getX() + Math.cos(angle) * distance + random.nextInt(5) - 2);
-			int z = Mth.floor(player.getZ() + Math.sin(angle) * distance + random.nextInt(5) - 2);
-			if (!com.jaymospowers.core.Loaded.made(level, new BlockPos(x, Mth.floor(player.getY()), z))) {
-				continue;
-			}
-			int y = groundNear(level, x, Mth.floor(player.getY()), z);
-			if (y < 0) {
-				continue;
-			}
-			soldier(level, layer, new Vec3(x + 0.5, y, z + 0.5), player, random.nextFloat() < CAPTAIN_SHARE[layer]);
-		}
+		ZFighterDemonBeats.march(level, layer, player, 1 + level.getRandom().nextInt(ARMY_SQUAD[layer]));
+	}
+
+	/** (V2) The nearest standing room with two air blocks over it within 12 of {@code y}, or -1. */
+	static int groundAt(ServerLevel level, int x, int y, int z) {
+		return groundNear(level, x, y, z);
 	}
 
 	/** The nearest standing room with two air blocks over it within 12 of {@code y}, or -1. */
@@ -648,7 +656,8 @@ public final class ZFighterDemonRealm {
 		return -1;
 	}
 
-	private static void soldier(ServerLevel level, int layer, Vec3 at, ServerPlayer target, boolean captain) {
+	/** One of the realm's soldiers at {@code at} (a captain bigger and harder), set on {@code target} if there is one. Null if none could be made. */
+	static @Nullable Mob soldier(ServerLevel level, int layer, Vec3 at, @Nullable ServerPlayer target, boolean captain) {
 		RandomSource random = level.getRandom();
 		EntityType<? extends Mob> type;
 		float roll = random.nextFloat();
@@ -663,7 +672,7 @@ public final class ZFighterDemonRealm {
 		}
 		Mob mob = type.create(level, EntitySpawnReason.EVENT);
 		if (mob == null) {
-			return;
+			return null;
 		}
 		mob.snapTo(at.x, at.y, at.z, random.nextFloat() * 360.0F, 0.0F);
 		double health = mob.getMaxHealth() * HEALTH_MULT[layer] * (captain ? 1.6 : 1.0);
@@ -689,8 +698,15 @@ public final class ZFighterDemonRealm {
 			// (Jaymo's Kingdoms reads it: a captain of the Ash drops a piece of the ashen plate where Fantasy Armor is loaded)
 			mob.addTag(CAPTAIN_TAG + layer);
 		}
-		mob.setTarget(target);
-		level.addFreshEntity(mob);
-		level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y + 1.0, at.z, 12, 0.3, 0.6, 0.3, 0.03);
+		if (target != null) {
+			mob.setTarget(target);
+		}
+		if (!level.addFreshEntity(mob)) {
+			return null;
+		}
+		if (target != null) {
+			level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y + 1.0, at.z, 12, 0.3, 0.6, 0.3, 0.03);
+		}
+		return mob;
 	}
 }

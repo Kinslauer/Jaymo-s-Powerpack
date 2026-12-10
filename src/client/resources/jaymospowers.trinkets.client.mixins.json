@@ -1,0 +1,11 @@
+{
+	"required": false,
+	"package": "com.jaymospowers.client.baubles.trinkets",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"EmptyTrinketSidebarMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

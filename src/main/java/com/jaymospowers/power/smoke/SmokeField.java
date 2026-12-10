@@ -103,6 +103,8 @@ public final class SmokeField {
 	static final float SEALED_DECAY = 0.0003F;
 	/** A Smoke user's smoke (anything with an owner) fades this many times slower than a fire's (Andy: "the smoke should linger for double the time it does now"). */
 	static final float LINGER = 2.0F;
+	/** Power parity 7 (Andy's pick, 2026-12-09): each Flourish tier of the owner makes their smoke fade this much slower again. */
+	static final float FLOURISH_LINGER_PER_TIER = 0.2F;
 	/**
 	 * Ventilation: indoor smoke within this many blocks (through open blocks) of the open sky, a vent or an open block
 	 * under the sky counts as ventilated, and each step this share of it is drawn toward each neighbour nearer the way out.
@@ -557,6 +559,12 @@ public final class SmokeField {
 	}
 
 	/** One step of rising, spreading, drifting and fading, into fresh maps. */
+	/** How many times slower than a fire's the smoke of the entity with this id fades: {@link #LINGER}, more for a Flourish. */
+	private static float linger(ServerLevel level, int owner) {
+		return level.getEntity(owner) instanceof Player player
+			? LINGER * (1.0F + FLOURISH_LINGER_PER_TIER * com.jaymospowers.combat.Flourish.tier(player)) : LINGER;
+	}
+
 	private static void step(ServerLevel level, Field field) {
 		// the wind wanders, and blows harder in rain and storms
 		field.windAngle += (level.getRandom().nextDouble() - 0.5) * 0.08;
@@ -591,6 +599,8 @@ public final class SmokeField {
 		long[] to = new long[8];
 		float[] flow = new float[8];
 		int[] kinds = new int[8];
+		// each owner's linger (their Flourish tier), looked up once a step
+		it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap lingers = new it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap();
 		for (Long2FloatMap.Entry entry : from.long2FloatEntrySet()) {
 			long key = entry.getLongKey();
 			float d = entry.getFloatValue();
@@ -613,7 +623,7 @@ public final class SmokeField {
 			boolean banked = owner != 0 && !BANKED.isEmpty() && BANKED.containsKey(owner);
 			// smog clings: slower to fade, and the rain only thins it
 			boolean smog = smog(owner);
-			float scaleHere = (banked ? decayScale / BANK_SLOWER : decayScale) / (smog ? SMOG_SLOWER : 1.0F) / (owner != 0 ? LINGER : 1.0F);
+			float scaleHere = (banked ? decayScale / BANK_SLOWER : decayScale) / (smog ? SMOG_SLOWER : 1.0F) / (owner != 0 ? lingers.computeIfAbsent(owner, id -> linger(level, id)) : 1.0F);
 			// a cloudshaper's cloud isn't washed out by the rain at all
 			boolean cloud = !smog && owner != 0 && !CLOUD.isEmpty() && CLOUD.containsKey(owner);
 			float rain = cloud ? 0.0F : RAIN_DECAY * (smog ? SMOG_RAIN : 1.0F);

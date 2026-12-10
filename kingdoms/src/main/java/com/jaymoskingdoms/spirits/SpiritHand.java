@@ -2,6 +2,7 @@ package com.jaymoskingdoms.spirits;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.Mana;
+import java.util.List;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -63,6 +64,11 @@ public final class SpiritHand extends Entity {
 	/** What it does on getting there. */
 	private @Nullable Runnable arrive;
 	private int phaseTicks, until;
+	/** (spirit-stands t7) The corners it flies by on the way out (and back the other way), and which one it is at. */
+	private List<Vec3> path = List.of();
+	private int leg;
+	/** Its longest life: longer for a hand going round corners. */
+	private int life = MAX_LIFE;
 
 	public SpiritHand(EntityType<? extends SpiritHand> type, Level level) {
 		super(type, level);
@@ -83,8 +89,11 @@ public final class SpiritHand extends Entity {
 			.build(key));
 	}
 
-	/** Where a hand leaves its keeper from: just ahead of their chest. */
+	/** Where a hand leaves its keeper from: just ahead of their chest, or (t1) Thessaly's stood-off figure. */
 	private static Vec3 from(ServerPlayer keeper) {
+		if (ThessalyStand.apart(keeper)) {
+			return ThessalyStand.origin(keeper);
+		}
 		return keeper.getEyePosition().add(keeper.getLookAngle().scale(0.6)).add(0.0, -0.4, 0.0);
 	}
 
@@ -109,6 +118,14 @@ public final class SpiritHand extends Entity {
 		hand.goal = to;
 		hand.arrive = arrive;
 		return hand;
+	}
+
+	/** (t7) It goes there by {@code corners}, and comes back by them. */
+	SpiritHand via(List<Vec3> corners) {
+		this.path = List.copyOf(corners);
+		this.leg = 0;
+		this.life = MAX_LIFE + (int)(corners.size() * 8 + this.position().distanceTo(this.goal) * 2.0);
+		return this;
 	}
 
 	/** What happens when it gets there (set after {@link #reach}, so it may name the hand). */
@@ -160,14 +177,19 @@ public final class SpiritHand extends Entity {
 			return;
 		}
 		ServerPlayer keeper = this.keeper;
-		if (keeper == null || !keeper.isAlive() || keeper.level() != level || this.tickCount > MAX_LIFE) {
+		if (keeper == null || !keeper.isAlive() || keeper.level() != level || this.tickCount > this.life) {
 			this.discard();
 			return;
 		}
 		this.phaseTicks++;
 		switch (this.phase) {
 			case OUT -> {
-				if (this.fly(this.goal, OUT_SPEED)) {
+				if (this.leg < this.path.size()) {
+					// (t7) round the corners first
+					if (this.fly(this.path.get(this.leg), OUT_SPEED)) {
+						this.leg++;
+					}
+				} else if (this.fly(this.goal, OUT_SPEED)) {
 					Mana.sendSeen(level, Mana.MOTE, this.getX(), this.getY(), this.getZ(), 4, 0.1, 0.1, 0.1, 0.02);
 					this.entityData.set(CLOSED, true);
 					this.next(Phase.GRIP);
@@ -190,6 +212,11 @@ public final class SpiritHand extends Entity {
 					Vec3 at = item.position().add(0.0, item.getBbHeight() * 0.5 + 0.1, 0.0);
 					this.face(at.subtract(this.position()));
 					this.setPos(at.x, at.y, at.z);
+				} else if (this.leg > 0 && !this.path.isEmpty()) {
+					// (t7) back the way it came
+					if (this.fly(this.path.get(this.leg - 1), HOME_SPEED)) {
+						this.leg--;
+					}
 				} else {
 					this.carried = null;
 					Vec3 home = from(keeper);

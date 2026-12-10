@@ -569,7 +569,7 @@ public final class Comrades {
 	/** Left to what they're doing. */
 	static boolean busy(Mob m) {
 		if (BreakOff.away(m) || FieldMedics.busy(m) || Downed.helping(m) || Arrests.busy(m) || Grapples.busy(m) || Grapples.held(m) || Scavengers.busy(m) || Loans.working(m) || Hunters.busy(m)
-			|| CaptiveOutings.busy(m) || FeignSick.busy(m)) {
+			|| CaptiveOutings.busy(m) || FeignSick.busy(m) || WaterChores.busy(m) || TannerWork.busy(m)) {
 			return true;
 		}
 		Followers.Order order = m instanceof Villager v ? v.getAttached(Followers.ORDER) : null;

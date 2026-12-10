@@ -93,7 +93,8 @@ public final class Bonds {
 					if (player.isSleepingLongEnough()) {
 						SLEPT.add(player.getUUID());
 					}
-				} else if (SLEPT.remove(player.getUUID())) {
+				} else if (SLEPT.remove(player.getUUID()) && com.jaymospowers.core.NightRest.clears(player)) {
+					// (on Kingdoms' floor: every second night by a fire)
 					rest(player);
 				}
 			}

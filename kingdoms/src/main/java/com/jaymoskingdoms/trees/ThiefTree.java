@@ -45,5 +45,7 @@ final class ThiefTree {
 		// (stylish combat, Andy 2026-12-02: "for everyone else it is on the rogue arts tree") a weapon changed mid-string keeps
 		// the string, and the next blow comes quick (Jaymo's Powers' combat.SwapString reads this node; Darktide and Arsenal have it free)
 		ClassTrees.add(SWITCH, Set.of(THIEF), 1, 2, 3, 0, 2, List.of(), List.of());
+		// (Mythos c2) Smoke Screen: a smoke bomb hides only your side, and the foes in it glow for you and your party
+		ClassTrees.add(com.jaymoskingdoms.SmokeScreen.NODE, Set.of(THIEF), 1, 2, 10, 4, 2, List.of(), List.of());
 	}
 }

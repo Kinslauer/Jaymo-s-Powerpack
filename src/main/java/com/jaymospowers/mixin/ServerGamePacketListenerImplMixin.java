@@ -35,6 +35,9 @@ abstract class ServerGamePacketListenerImplMixin {
 		} else if (entity == this.player && com.jaymospowers.rig.Rig.hovering(this.player)) {
 			// (0.11.82) hovering on the Rig's thrusters
 			cir.setReturnValue(Integer.MAX_VALUE);
+		} else if (entity == this.player && com.jaymospowers.power.ember.AvatarFire.airborne(this.player)) {
+			// a Flame Avatar on their fire boosters, or just off them or a fire jump
+			cir.setReturnValue(Integer.MAX_VALUE);
 		} else if (entity == this.player && com.jaymospowers.armory.Lash.hooked(this.player)) {
 			// (0.16.24) hanging off a whip hooked over a wall
 			cir.setReturnValue(Integer.MAX_VALUE);
@@ -53,7 +56,8 @@ abstract class ServerGamePacketListenerImplMixin {
 	@Inject(method = "shouldCheckPlayerMovement", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$powerMovement(boolean isFallFlying, CallbackInfoReturnable<Boolean> cir) {
 		Power power = Powers.of(this.player);
-		if (power != null && power.skipsMovementCheck(this.player) || com.jaymospowers.core.SwallowedPower.skipsMovementCheck(this.player)) {
+		if (power != null && power.skipsMovementCheck(this.player) || com.jaymospowers.core.SwallowedPower.skipsMovementCheck(this.player)
+			|| com.jaymospowers.power.ember.AvatarFire.airborne(this.player)) {
 			cir.setReturnValue(false);
 		}
 	}

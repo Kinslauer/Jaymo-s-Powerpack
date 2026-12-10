@@ -16,6 +16,10 @@ abstract class RideTurnMixin {
 		if (ThrallRideClient.riding() && (Object) this == Minecraft.getInstance().player) {
 			ThrallRideClient.turn(dx, dy);
 			ci.cancel();
+		} else if (com.jaymoskingdoms.client.mythos.OwlSightClient.seeing() && (Object) this == Minecraft.getInstance().player) {
+			// (and looking out through a bronze owl: the mouse turns the owl's view)
+			com.jaymoskingdoms.client.mythos.OwlSightClient.turn(dx, dy);
+			ci.cancel();
 		}
 	}
 }

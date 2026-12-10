@@ -83,6 +83,11 @@ abstract class HandshakeCameraMixin {
 			// (a spectator watching someone from outside them: SpectateOrbit)
 			view = com.jaymoskingdoms.client.SpectateOrbit.view(this.minecraft, partialTicks);
 		}
+		if (view != null && this.minecraft.level != null && this.minecraft.player != null) {
+			// in a stacked world no film goes up out of your band, or over the clouds while you're under them: it would show
+			// the Aether from the ground (MapBand.filmCeiling)
+			view[1] = Math.min(view[1], com.jaymoskingdoms.client.MapBand.filmCeiling(this.minecraft.level, this.minecraft.player.getEyeY()));
+		}
 		if (view != null) {
 			this.setRotation((float)view[3], (float)view[4]);
 			this.setPosition(view[0], view[1], view[2]);

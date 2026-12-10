@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
  */
 final class TravelScreen extends Screen {
 	/** How fast the road goes by (screen pixels a tick, in the scene's own pixel), on foot and behind a horse. */
-	static final float RICKSHAW_PACE = 1.4F, CARRIAGE_PACE = 2.4F;
+	static final float RICKSHAW_PACE = 1.4F, CARRIAGE_PACE = 2.4F, SEA_PACE = 1.6F;
 	/** Fading in and out (ticks), and the world fading back in after (ticks). */
 	static final int FADE_TICKS = 10, CURTAIN_TICKS = 20;
 	/** How tall the screen is in the scene's own pixels (so it's as blocky on any screen); the ride is drawn this many times bigger. */
@@ -113,6 +113,19 @@ final class TravelScreen extends Screen {
 		}
 		float pitch = 0.9F + minecraft.level.getRandom().nextFloat() * 0.2F;
 		int land = t < trip.ticks() / 2 ? trip.from() : trip.to();
+		if (trip.kind() == Journeys.BOAT) {
+			// the sea along her side, her timbers working, a gull now and then
+			if (t % 23 == 0) {
+				play(minecraft, SoundEvents.BOAT_PADDLE_WATER, 0.6F + pitch * 0.2F, 0.35F);
+			}
+			if (t % 31 == 0) {
+				play(minecraft, SoundEvents.WOOD_STEP, 0.5F + pitch * 0.1F, 0.2F);
+			}
+			if (t % 157 == 40) {
+				play(minecraft, SoundEvents.PARROT_IMITATE_PHANTOM, 1.6F + pitch * 0.2F, 0.08F);
+			}
+			return;
+		}
 		if (trip.kind() == Wagon.RICKSHAW) {
 			if (t % 7 == 0) {
 				SoundEvent step = land == Journeys.SNOW ? SoundEvents.SNOW_STEP : land == Journeys.SAND ? SoundEvents.SAND_STEP : SoundEvents.GRAVEL_STEP;
@@ -177,7 +190,7 @@ final class TravelScreen extends Screen {
 		float p = Mth.clamp(t / Math.max(1, start.ticks()), 0.0F, 1.0F);
 		this.u = Math.max(1, Math.round(this.height / (float)SCENE_PIXELS));
 		this.ru = this.u * RIDE_SCALE;
-		this.pace = start.kind() == Wagon.RICKSHAW ? RICKSHAW_PACE : CARRIAGE_PACE;
+		this.pace = start.kind() == Wagon.RICKSHAW ? RICKSHAW_PACE : start.kind() == Journeys.BOAT ? SEA_PACE : CARRIAGE_PACE;
 		float s = t * this.pace * this.u;
 		float hour = (start.time() + t) % 24000.0F;
 		float sun = Mth.cos((hour - 6000.0F) / 24000.0F * Mth.TWO_PI);
@@ -188,16 +201,20 @@ final class TravelScreen extends Screen {
 		int horizon = (int)(this.height * 0.66F), groundTop = (int)(this.height * 0.78F);
 
 		sky(graphics, hour, sun, day, dusk, s);
-		hills(graphics, s * 0.15F, horizon, this.height * 0.12F, 0.013F, mix(LAND[start.from()][FAR], LAND[start.to()][FAR], k, light * 0.92F), groundTop,
-			start.to() == Journeys.SNOW ? k : start.from() == Journeys.SNOW ? 1.0F - k : 0.0F, light);
-		float nearShift = s * 0.4F;
-		int nearColor = mix(LAND[start.from()][NEAR], LAND[start.to()][NEAR], k, light);
-		hills(graphics, nearShift, (int)(this.height * 0.75F), this.height * 0.07F, 0.021F, nearColor, groundTop, 0.0F, light);
-		trees(graphics, start, nearShift, light);
-		graphics.fill(0, groundTop, this.width, this.height, argb(mix(LAND[start.from()][GROUND], LAND[start.to()][GROUND], k, light)));
-		road(graphics, start, s, k, light);
-		ride(graphics, start, t, s, k, light);
-		fence(graphics, s * 1.5F, light);
+		if (start.kind() == Journeys.BOAT) {
+			sea(graphics, start, t, p, s, light);
+		} else {
+			hills(graphics, s * 0.15F, horizon, this.height * 0.12F, 0.013F, mix(LAND[start.from()][FAR], LAND[start.to()][FAR], k, light * 0.92F), groundTop,
+				start.to() == Journeys.SNOW ? k : start.from() == Journeys.SNOW ? 1.0F - k : 0.0F, light);
+			float nearShift = s * 0.4F;
+			int nearColor = mix(LAND[start.from()][NEAR], LAND[start.to()][NEAR], k, light);
+			hills(graphics, nearShift, (int)(this.height * 0.75F), this.height * 0.07F, 0.021F, nearColor, groundTop, 0.0F, light);
+			trees(graphics, start, nearShift, light);
+			graphics.fill(0, groundTop, this.width, this.height, argb(mix(LAND[start.from()][GROUND], LAND[start.to()][GROUND], k, light)));
+			road(graphics, start, s, k, light);
+			ride(graphics, start, t, s, k, light);
+			fence(graphics, s * 1.5F, light);
+		}
 		sign(graphics, start, t, p);
 
 		// fading in from black and out to it again
@@ -365,6 +382,98 @@ final class TravelScreen extends Screen {
 			int x = (int)(i * spacing - shift);
 			graphics.fill(x, top - this.u, x + 2 * this.u, this.height, wood);
 			graphics.fill(x + 2 * this.u, top - this.u, x + 3 * this.u, this.height, dark);
+		}
+	}
+
+	// ---- the sea (a crossing to the isles) ----------------------------------------------------------------------------
+
+	private static final int SEA_FAR = 0x2E5F8A, SEA_NEAR = 0x1F4A73, FOAM = 0xE8F2F8, HULL = 0x5A3E24, HULL_DARK = 0x3A2816;
+
+	/**
+	 * The open sea: the land they left dropping away astern at the start, nothing but water in the middle of the
+	 * crossing, the isle (or the mainland, coming home) rising ahead at the end; waves going by, and their smack under
+	 * sail, pitching, her wake behind her.
+	 */
+	private void sea(GuiGraphicsExtractor graphics, Journeys.Start start, float t, float p, float s, float light) {
+		int horizon = (int)(this.height * 0.62F);
+		// the land astern (left), sinking away over the first fifth; the land ahead (right), rising over the last
+		float astern = 1.0F - smooth(0.0F, 0.2F, p), ahead = smooth(0.75F, 1.0F, p);
+		if (astern > 0.0F) {
+			int right = (int)(this.width * 0.45F * astern);
+			coast(graphics, -s * 0.05F, horizon, this.height * 0.07F * astern, 0, right, shade(LAND[start.from()][FAR], light * 0.9F), light);
+		}
+		if (ahead > 0.0F) {
+			int left = this.width - (int)(this.width * 0.45F * ahead);
+			coast(graphics, 0.0F, horizon, this.height * 0.08F * ahead, left, this.width, shade(LAND[start.to()][NEAR], light * 0.95F), light);
+		}
+		graphics.fillGradient(0, horizon, this.width, this.height, argb(shade(SEA_FAR, light)), argb(shade(SEA_NEAR, light)));
+		// waves going by: rows nearer the bottom bigger, faster and further apart
+		for (int row = 0; row < 9; row++) {
+			float depth = (row + 1) / 9.0F;
+			int y = horizon + (int)((this.height - horizon) * depth * depth);
+			float spacing = (14.0F + 40.0F * depth) * this.u, speed = 0.15F + depth * 1.1F;
+			float shift = s * speed + hash(row * 13) * spacing;
+			int first = (int)Math.floor(shift / spacing) - 1, last = (int)Math.ceil((shift + this.width) / spacing) + 1;
+			int crest = (int)(Mth.lerp(depth, 70.0F, 190.0F)) << 24 | shade(FOAM, light);
+			for (int i = first; i <= last; i++) {
+				int x = (int)(i * spacing - shift + hash(i * 7 + row) * spacing * 0.4F);
+				int len = (int)((3 + hash(i * 3 + row * 5) * 6) * this.u * (0.5F + depth));
+				graphics.fill(x, y, x + len, y + Math.max(1, (int)(this.u * depth)), crest);
+			}
+		}
+		smack(graphics, start, t, light);
+	}
+
+	/** A low coast between {@code left} and {@code right}, its hills {@code amp} high over {@code base}, tapering at both ends. */
+	private void coast(GuiGraphicsExtractor graphics, float shift, int base, float amp, int left, int right, int color, float light) {
+		int step = 2 * this.u;
+		for (int x = Math.max(0, left); x < Math.min(this.width, right); x += step) {
+			float edge = Math.min(1.0F, Math.min(x - left, right - x) / (float)(this.width * 0.08F));
+			int y = hill(x + shift, base, amp * Math.max(0.0F, edge), 0.02F);
+			graphics.fill(x, y, x + step, base, argb(color));
+		}
+	}
+
+	/** Their smack under a {@code start.color()} sail: a dark hull, one mast, the passenger at her rail, pitching in the swell. */
+	private void smack(GuiGraphicsExtractor graphics, Journeys.Start start, float t, float light) {
+		this.ox = (int)(this.width * 0.42F);
+		this.oy = (int)(this.height * 0.8F);
+		int hull = argb(shade(HULL, light)), dark = argb(shade(HULL_DARK, light)), sail = argb(shade(start.color(), light));
+		int foam = shade(FOAM, light);
+		// her wake astern
+		for (int i = 0; i < 8; i++) {
+			float age = (t * 1.1F + i * 4.0F) % 32.0F;
+			int alpha = (int)((1.0F - age / 32.0F) * 150.0F);
+			px(graphics, -12 - (int)(age * 0.9F), (int)(Mth.sin(t * 0.2F + i) * 0.6F), 2 + (int)(age / 8.0F), 1, alpha << 24 | foam);
+		}
+		int lift = Math.round(Mth.sin(t * 0.12F) * 1.2F);
+		this.oy -= lift * this.ru;
+		// her hull, rising to the bow
+		px(graphics, -10, 0, 21, 3, hull);
+		px(graphics, -9, -1, 18, 1, dark);
+		px(graphics, 11, 1, 2, 3, hull);
+		px(graphics, -11, 2, 2, 2, hull);
+		px(graphics, -10, 3, 23, 1, dark);
+		// the mast, the boom, the sail bellied out by the wind
+		px(graphics, 2, 4, 1, 17, dark);
+		px(graphics, -6, 5, 8, 1, dark);
+		for (int y = 6; y < 20; y++) {
+			int w = 1 + (y - 6) * 7 / 14;
+			px(graphics, 2 - w - 1, y, w + (y < 13 ? 1 : 0), 1, sail);
+		}
+		px(graphics, 3, 18, 3, 2, argb(shade(0xB03A2E, light)));
+		// the passenger at her rail, the skipper at her tiller
+		px(graphics, -2, 4, 2, 3, argb(shade(SHIRT, light)));
+		px(graphics, -2, 7, 2, 2, argb(shade(SKIN, light)));
+		px(graphics, -2, 9, 2, 1, argb(shade(HAIR, light)));
+		px(graphics, -8, 4, 2, 3, argb(shade(PULLER, light)));
+		px(graphics, -8, 7, 2, 2, argb(shade(SKIN, light)));
+		px(graphics, -9, 9, 4, 1, argb(shade(STRAW, light)));
+		this.oy += lift * this.ru;
+		// the sea washing about her waterline
+		int wash = 160 << 24 | foam;
+		for (int x = -12; x <= 13; x += 3) {
+			px(graphics, x + Math.round(Mth.sin(t * 0.3F + x) * 1.0F), -1, 2, 1, wash);
 		}
 	}
 

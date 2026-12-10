@@ -340,6 +340,14 @@ final class Corsairs implements Ship.Captaincy {
 			crew.row = false;
 			crew.astern = false;
 			return;
+		} else if (Ferries.is(crew) && Ferries.hoveTo(crew)) {
+			// a boatman's smack lying off the shore for passengers, hove to with the road screen up, or done and waiting
+			crew.mode = "hove";
+			crew.wantYaw = ship.getYRot();
+			crew.wantSail = 0.0;
+			crew.row = false;
+			crew.astern = false;
+			return;
 		} else if (crew.side == Crew.Side.FISHER) {
 			// a fishing smack: out to her grounds, fishing there a while, then home with the catch
 			float[] plan = Fishers.think(level, ship, crew);
@@ -360,7 +368,10 @@ final class Corsairs implements Ship.Captaincy {
 			// bound somewhere: a merchantman to her harbour, a pirate to his cove's raid
 			double d = Math.sqrt(Raids.horizontal(ship.blockPosition(), crew.bound));
 			if (crew.side == Crew.Side.MERCHANT && d < ARRIVE) {
-				if (BlossomTraders.is(crew)) {
+				if (Ferries.is(crew)) {
+					// a boatman's smack where she was bound (the isle raised, or home again): she lies there till nobody's near
+					Ferries.arrived(level, ship, crew);
+				} else if (BlossomTraders.is(crew)) {
 					// a blossom trader home at the harbour she trades at: she lies there again
 					BlossomTraders.arrived(level, ship, crew);
 				} else {

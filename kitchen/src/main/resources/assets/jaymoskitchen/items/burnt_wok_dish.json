@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "jaymoskitchen:item/stir_fry",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -11977412
+      }
+    ]
+  }
+}

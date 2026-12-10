@@ -41,7 +41,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * (Jung) <b>Boxing</b>: three fist styles, for anyone, with fist gear ({@link BoxingGear}) in the main hand. A boxer is
+ * (Jung) <b>Boxing</b>: three fist styles, for anyone, with fist gear ({@link BoxingGear}) or a bare fist in the main hand
+ * ({@link #fists}: Andy, 2026-12-09, "fist gear is no longer required for styles"). A boxer is
  * weak outside {@link #RANGE} blocks and quick inside it. This class holds who knows which style at what level, and
  * the punch itself: the rest of the design (evades, strong attacks, blocks, blur, the combo breaker, the looks, the
  * teachers) comes in later patches; {@code docs/Boxing-Plan.md} is the whole of it.
@@ -68,7 +69,8 @@ import org.jspecify.annotations.Nullable;
  * {@link #MAX_LEVEL} (four punches to an icon). A boxer who is exhausted ({@link Feathers}) is <b>gassed</b>: one
  * punch every {@link #GASSED_INTERVAL} ticks, {@link #GASSED_CUT} weaker and never more than {@link #GASSED_CAP}.</li>
  * </ul>
- * Without a style, fist gear is a plain weak weapon and none of this runs. A truly empty hand is never boxing.
+ * Without a style, fist gear is a plain weak weapon and none of this runs. A bare fist boxes as fist gear does, but only in
+ * combat mode, so walking, digging, opening doors and freerunning with an empty hand stay as they were ({@link #fists}).
  */
 public final class Boxing {
 	// ---- tuning ----
@@ -141,6 +143,23 @@ public final class Boxing {
 				case LONG_GUARD -> step % 3 == 2 ? Punch.CROSS : Punch.JAB;
 				case BASTION -> Punch.JAB;
 			};
+		}
+
+		/**
+		 * The punches this style throws in Combo Clash's string, its finisher among them: what its string can be set to
+		 * ({@code combat.StringPicks#fistPicked}; Andy, 2026-12-10: "only the punches your style already throws").
+		 */
+		public java.util.List<Punch> pool() {
+			return switch (this) {
+				case ARROW_SLIT -> java.util.List.of(Punch.JAB, Punch.LEAD_HOOK, Punch.CROSS, Punch.UPPERCUT);
+				case LONG_GUARD -> java.util.List.of(Punch.JAB, Punch.CROSS, Punch.STRAIGHT);
+				case BASTION -> java.util.List.of(Punch.JAB, Punch.CROSS);
+			};
+		}
+
+		/** The punch its own string throws at {@code place} (0 to 3, the last the finisher): what a place left on default throws. */
+		public Punch own(int place) {
+			return place >= 3 ? clashFinisher(this) : punch(place);
 		}
 
 		/** The style with this {@link #id}, or null. */
@@ -225,6 +244,17 @@ public final class Boxing {
 		}
 	}
 
+	/** Client to server: box in the style at this place of {@link Style} (-1: none), from the menu's Boxing styles page. */
+	public record UseStyle(int style) implements CustomPacketPayload {
+		public static final Type<UseStyle> TYPE = new Type<>(JaymosPowers.id("boxing_use_style"));
+		public static final StreamCodec<io.netty.buffer.ByteBuf, UseStyle> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, UseStyle::style, UseStyle::new);
+
+		@Override
+		public Type<UseStyle> type() {
+			return TYPE;
+		}
+	}
+
 	private Boxing() {
 	}
 
@@ -246,6 +276,13 @@ public final class Boxing {
 		});
 		PayloadTypeRegistry.serverboundPlay().register(AirPunch.TYPE, AirPunch.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(AirPunch.TYPE, (payload, ctx) -> punchAir(ctx.player()));
+		PayloadTypeRegistry.serverboundPlay().register(UseStyle.TYPE, UseStyle.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(UseStyle.TYPE, (payload, ctx) -> {
+			int at = payload.style();
+			if (at >= -1 && at < Style.values().length) {
+				use(ctx.player(), at < 0 ? null : Style.values()[at]);
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(Boxing::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> STATES.remove(handler.player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> STATES.clear());
@@ -330,10 +367,37 @@ public final class Boxing {
 		}
 	}
 
-	/** Whether {@code player} is boxing right now: a learned style, and fist gear in the main hand. */
+	/** Whether {@code player} is boxing right now: a learned style, and their fists up ({@link #fists}). */
 	public static boolean boxing(Player player) {
 		Style style = style(player);
-		return style != null && level(player, style) > 0 && !player.isSpectator() && BoxingGear.isGear(com.jaymospowers.baubles.HandPlace.main(player));
+		return style != null && level(player, style) > 0 && !player.isSpectator() && fists(player);
+	}
+
+	/**
+	 * Whether {@code player}'s main hand boxes (both sides). Andy (2026-12-09): "change this so fist gear is no longer
+	 * required for styles". Fist gear always does (it keeps its own extras: a cestus's damage, the bracers' block, its
+	 * wear, its look). A bare fist does in combat mode ({@code combat/CombatStance}: always, without Combo Clash), where the
+	 * stance was only ever shown, so an empty hand outside a fight digs, opens, places and freeruns as it always has. A Z
+	 * Fighter's bare hands stay his own art (his combos, guard and counters); with fist gear he boxes like anyone. Anything
+	 * else in hand (a blade, a tool, a block) never boxes.
+	 */
+	public static boolean fists(Player player) {
+		ItemStack main = com.jaymospowers.baubles.HandPlace.main(player);
+		if (BoxingGear.isGear(main)) {
+			return true;
+		}
+		return main.isEmpty() && com.jaymospowers.combat.CombatStance.on(player)
+			&& !com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.zfighter.ZFighterPower.INSTANCE);
+	}
+
+	/**
+	 * Whether {@code player}'s main hand is a boxer's: fist gear, or nothing (for what counts toward a style, in or out of
+	 * combat mode); a Z Fighter's bare hands are his own art's, not a style's.
+	 */
+	public static boolean bareOrGear(Player player) {
+		ItemStack main = com.jaymospowers.baubles.HandPlace.main(player);
+		return BoxingGear.isGear(main)
+			|| main.isEmpty() && !com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.zfighter.ZFighterPower.INSTANCE);
 	}
 
 	/** How spent {@code player} looks ({@link #FRESH}, {@link #TIRING}, {@link #GASSED}), as everyone is told it (both sides). */
@@ -581,7 +645,12 @@ public final class Boxing {
 		state.winding = -1;
 		boolean gassed = gassed(boxer);
 		BoxingEvades.Strong strong = gassed ? null : BoxingEvades.takeStrong(boxer, now);
-		Punch punch = strong != null ? strong.punch() : fourth ? clashFinisher(style) : style.punch(state.step++);
+		// (the punch picked for this place of the style's string, on the menu's Fists page: combat.StringPicks)
+		Punch picked = strong != null ? null : com.jaymospowers.combat.StringPicks.fistPicked(boxer, style, com.jaymospowers.compat.ComboClashCompat.blowNumber(boxer), fourth);
+		Punch punch = strong != null ? strong.punch() : picked != null ? picked : fourth ? clashFinisher(style) : style.punch(state.step);
+		if (strong == null && !fourth) {
+			state.step++;
+		}
 		state.last = punch;
 		boxer.setAttached(LOOK, (gassed ? GASSED : tiring(boxer) ? TIRING : FRESH) | punch.ordinal() + 1 << 2 | (state.shown++ & 0xFF) << 6
 			| Mth.clamp(windup, 1, 31) << LOOK_WINDUP_SHIFT);

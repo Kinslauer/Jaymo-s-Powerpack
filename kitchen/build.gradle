@@ -43,6 +43,14 @@ dependencies {
 	// (0.4.44) Minecraft Comes Alive (GPL-3.0): a dead player's villager look (client/corpse/McaLooks), touched only when
 	// it's loaded; compiled against the pack's jar in ../libs
 	compileOnly fileTree("../libs") { include "mca-fabric-*.jar" }
+	// Player Animation Library (MIT, by ZigyTheBird and KosmX): the freerun's moves (vaults, flips, slides, landings)
+	// play through it when it's installed (pw/client/compat/CoreMotionPal), as in Jaymo's Powers; the same file the pack ships
+	compileOnly "maven.modrinth:player-animation-library:xJ30QmpE"
+	// Better Combat (All Rights Reserved; compiled against only, never shipped): its weapon attributes name a held weapon's kind, read only when it's loaded
+	compileOnly "maven.modrinth:better-combat:8Vyq1h9a"
+	// Trash Slot (All Rights Reserved, BlayTheNinth; compiled against only, the pack ships it unchanged): its inventory slot is
+	// put beside the helmet through its layout event (client/compat/TrashSlotSpot), only when it's loaded
+	compileOnly "maven.modrinth:trashslot:26.3.0.2+fabric-26.3"
 }
 
 def langParts = file("src/main/resources/assets/jaymoskitchen/lang/parts")

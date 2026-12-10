@@ -53,7 +53,8 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  * <li><b>Tap</b> attack with the guard key (F) held: the light shove ({@link Shove}: a pommel strike with a weapon, a
  * two-handed push bare-handed, a shoulder shove with anything else).</li>
- * <li><b>Hold</b> it past {@link #CHARGE_MIN} ticks: the guard comes down and a bar fills (full at {@link #CHARGE_FULL});
+ * <li><b>Hold</b> it, not sneaking, and let go: the grab ({@link Seize}; Andy, 2026-12-08).</li>
+ * <li><b>Sneak + hold</b> it past {@link #CHARGE_MIN} ticks: the guard comes down and the charge builds (full at {@link #CHARGE_FULL});
  * let go and you step in and bash (a push, bare-handed), harder and further the fuller it was. A charge is a wind-up like
  * any other: a blow that lands on you while you hold it spoils it, and so does someone else's shove.</li>
  * <li><b>F + right click</b>: a front kick ({@link #kick}). Never charged. It knocks a raised guard aside (a shield, a
@@ -209,7 +210,13 @@ public final class Bash {
 		PayloadTypeRegistry.serverboundPlay().register(Kick.TYPE, Kick.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Tap.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
-			if (!CHARGING.containsKey(player) && !Seize.tryGrab(player)) {
+			// (a tap is the shove, or the grab on a foe who is down or getting up: Seize.grabDown; held and let go is the
+			// grab: Seize.Ready)
+			// (Andy, 2026-12-09) with a live fish in hand the tap knocks it dead; at a live fish, it grabs it by the tail
+			if (com.jaymospowers.fishing.LiveFish.whack(player) || !CHARGING.containsKey(player) && com.jaymospowers.core.Carry.grabFish(player)) {
+				return;
+			}
+			if (!CHARGING.containsKey(player) && !Seize.grabDown(player)) {
 				Shove.shove(player);
 			}
 		});
@@ -560,6 +567,10 @@ public final class Bash {
 	public static void pose(LivingEntity body, int kind) {
 		body.setAttached(MOVE, new Move(body.level().getGameTime(), kind));
 		POSED.put(body, Boolean.TRUE);
+		if (body instanceof net.minecraft.server.level.ServerPlayer player) {
+			// a kick, shove or bash is a swing: no wind comes back in a fight while it's thrown (a held charge, while held)
+			com.jaymospowers.stamina.Feathers.act(player, kind == KICK ? KICK_TICKS : STRIKE_TICKS);
+		}
 	}
 
 	private static void unpose(LivingEntity body) {

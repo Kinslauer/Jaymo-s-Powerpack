@@ -25,7 +25,8 @@ import org.jspecify.annotations.Nullable;
  * trespass in their house ({@link Trespass}) and their door's night lock opens to you ({@link #opens}, {@link Locks}).</li>
  * <li>someone who can't stand you won't have it; anyone else sends you to the tavern, or an inn on the road.</li>
  * </ul>
- * Leave lasts until the next morning ({@link #MORNING}).
+ * Leave lasts until the next morning ({@link #MORNING}), and covers one companion: a player you share a bed with
+ * ({@link SharedBeds#companion}) standing by you when you ask.
  */
 final class Lodging {
 	/** MCA hearts with someone at which they'd have you under their roof. */
@@ -34,6 +35,8 @@ final class Lodging {
 	static final long MORNING = 3000L;
 	/** Lines for each answer. */
 	static final int LINES = 3;
+	/** How near (blocks) your spouse or partner must be to be given the room with you. */
+	static final double COMPANION = 8.0;
 
 	/** Someone's leave for a player to sleep under their roof: whose, the home it's for, its door's lock, the day it was given. */
 	private record Leave(UUID host, @Nullable GlobalPos home, long doorKey, long day) {
@@ -111,7 +114,14 @@ final class Lodging {
 	private static void give(ServerLevel level, ServerPlayer player, Villager v) {
 		GlobalPos home = McaCompat.home(v).orElse(null);
 		BlockPos door = NightLocks.homeDoor(level, v);
-		LEAVE.put(player.getUUID(), new Leave(v.getUUID(), home, door == null ? 0L : NightLocks.houseKey(door), Deeds.today(level.getServer())));
+		Leave leave = new Leave(v.getUUID(), home, door == null ? 0L : NightLocks.houseKey(door), Deeds.today(level.getServer()));
+		LEAVE.put(player.getUUID(), leave);
+		// (Andy's pick: a room for two) the one you share a bed with, by you now, has the same leave; a villager (a spouse, a
+		// hired hand) needs none to come in with you
+		ServerPlayer companion = SharedBeds.companion(player, COMPANION);
+		if (companion != null) {
+			LEAVE.put(companion.getUUID(), leave);
+		}
 	}
 
 	/** The leave {@code player} has, if it hasn't run out (the morning after it was given). */

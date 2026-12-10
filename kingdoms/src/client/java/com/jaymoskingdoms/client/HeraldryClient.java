@@ -36,6 +36,8 @@ final class HeraldryClient {
 	static void register() {
 		MenuScreens.register(Harness.MENU, HarnessScreen::new);
 		MenuScreens.register(Harness.LOOT_MENU, DownedHarnessScreen::new);
+		// (Andy, 2026-12-09: searching someone downed or tied, a pocket at a time)
+		MenuScreens.register(com.jaymoskingdoms.PocketSearchMenu.MENU, PocketSearchScreen::new);
 		HarnessTab.init();
 		// the creative inventory moves items on the client alone: a shift-click there that puts a harness piece on tells the server
 		com.jaymoskingdoms.HarnessQuickEquip.creativeSend = slot -> {

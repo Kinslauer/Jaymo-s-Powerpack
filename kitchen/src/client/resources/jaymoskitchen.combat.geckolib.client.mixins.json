@@ -1,0 +1,13 @@
+{
+	"required": false,
+	"package": "com.jaymoskitchen.pw.client.mixin.geo",
+	"plugin": "com.jaymoskitchen.freerun.FreerunMixins",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"CombatGeoRendererMixin",
+		"HitFlashGeoMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

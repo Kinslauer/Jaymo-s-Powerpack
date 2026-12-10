@@ -40,6 +40,12 @@ public class JaymosKitchenClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		// Powers' freerunning, for players without Powers (off when Powers is installed)
+		com.jaymoskitchen.client.freerun.KitchenFreerunClient.init();
+		com.jaymoskitchen.client.combat.KitchenCombatClient.init();
+		com.jaymoskitchen.client.rest.KitchenRestClient.init();
+		// Trash Slot's slot beside the helmet, when it's installed
+		com.jaymoskitchen.client.compat.TrashSlotSpot.init();
 		// (Andy's menu picks) our items' long tooltip lines wait behind Shift: after every other tooltip listener
 		net.minecraft.resources.Identifier fold = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskitchen", "fold_tooltip");
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, fold);
@@ -64,6 +70,7 @@ public class JaymosKitchenClient implements ClientModInitializer {
 		// (0.5.43) low on water: faint veins at the screen edges
 		com.jaymoskitchen.client.climate.DryVeins.register();
 		com.jaymoskitchen.client.climate.ParasiteHud.register();
+		com.jaymoskitchen.client.climate.ShiverView.register();
 		// (Andy's water picks) scum and midges over foul water, a glint on clear running water
 		com.jaymoskitchen.client.climate.WaterSigns.register();
 		com.jaymoskitchen.client.herb.PmehTooltip.register();

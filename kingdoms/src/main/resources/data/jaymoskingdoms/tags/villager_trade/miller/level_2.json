@@ -1,0 +1,16 @@
+{
+  "values": [
+    {
+      "id": "jaymoskingdoms:miller/2/sell_flour_bulk",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:miller/2/sell_cloth_sail",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:miller/2/buy_hemp_cloth",
+      "required": false
+    }
+  ]
+}

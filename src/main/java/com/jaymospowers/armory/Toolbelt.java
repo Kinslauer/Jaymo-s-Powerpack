@@ -180,6 +180,18 @@ public final class Toolbelt {
 		}
 	}
 
+	/**
+	 * Puts {@code stack} in base slot {@code slot} and gives back what was there: the four-pistol string swapping a spent
+	 * pistol in the hand for a loaded one from the belt ({@link FlintlockString}).
+	 */
+	static ItemStack exchangeBase(ServerPlayer player, int slot, ItemStack stack) {
+		List<ItemStack> base = base(player);
+		ItemStack stored = base.get(slot);
+		base.set(slot, stack);
+		setBase(player, base);
+		return stored;
+	}
+
 	/** A base slot: its thing to hand (a shield to the off hand) and the held thing into it, or the held thing into it when empty. */
 	private static void baseSlot(ServerPlayer player, int slot) {
 		List<ItemStack> base = base(player);

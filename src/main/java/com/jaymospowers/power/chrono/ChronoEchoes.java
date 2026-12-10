@@ -405,6 +405,7 @@ public final class ChronoEchoes {
 			memory.echo = echo.getUUID(); // (any other of theirs left about fades when next loaded)
 		}
 		arriveFx(level, at);
+		com.jaymospowers.power.nanite.seed.SeedServer.echoPour(echo);
 		return echo;
 	}
 
@@ -495,6 +496,7 @@ public final class ChronoEchoes {
 			Entity moved = echo.teleport(new TeleportTransition(player.level(), at, Vec3.ZERO, echo.getYRot(), 0.0F, TeleportTransition.DO_NOTHING));
 			if (moved != null) {
 				arriveFx(player.level(), at);
+				com.jaymospowers.power.nanite.seed.SeedServer.echoPour(moved);
 			}
 		}
 	}

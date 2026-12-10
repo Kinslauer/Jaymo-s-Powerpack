@@ -59,8 +59,8 @@
         "It is cold. Oh. It is cold. A cold coal is not a hearth any more. It is a stone. She will not know it."
       ],
       "replies": [
-        { "say": "Can it be lit again?", "then": "keeper_more" },
-        { "say": "The thatcher is dead. He asked for this.", "then": "keeper_more" }
+        { "say": "Can it be lit again?", "i_say": "Is there any way to light it again?", "then": "keeper_more" },
+        { "say": "The thatcher is dead. He asked for this.", "i_say": "The thatcher's dead. This was his last wish.", "then": "keeper_more" }
       ]
     },
     "keeper_more": {
@@ -71,9 +71,9 @@
         "And you said Hollin. I know Hollin. He brings grieving folk to my door, and then he takes them away again to this camp or that. I have never once seen him bring anybody back."
       ],
       "replies": [
-        { "say": "Then I'll find Cass.", "then": "to_drovers", "journal": "{keeper} of the hearth-hall said the Larkfold coal could be lit again from the Hearthkeeper's fire, but only kin could truly say the names. She knew Hollin: he led grieving folk away and never brought anybody back." },
-        { "say": "Then I'll start with Hollin.", "then": "to_drovers", "journal": "{keeper} of the hearth-hall said the Larkfold coal could be lit again from the Hearthkeeper's fire, but only kin could truly say the names. Hollin was known to her, and not well." },
-        { "say": "Keep the pot. Say the names yourself.", "then": "end:forgotten", "journal": "The hearth-pot and the names were left with {keeper}." }
+        { "say": "Then I'll find Cass.", "i_say": "Then I'll go and find Cass.", "then": "to_drovers", "journal": "{keeper} of the hearth-hall said the Larkfold coal could be lit again from the Hearthkeeper's fire, but only kin could truly say the names. She knew Hollin: he led grieving folk away and never brought anybody back." },
+        { "say": "Then I'll start with Hollin.", "i_say": "Hollin first, then.", "then": "to_drovers", "journal": "{keeper} of the hearth-hall said the Larkfold coal could be lit again from the Hearthkeeper's fire, but only kin could truly say the names. Hollin was known to her, and not well." },
+        { "say": "Keep the pot. Say the names yourself.", "i_say": "The pot stays yours. You say their names, not me.", "then": "end:forgotten", "journal": "The hearth-pot and the names were left with {keeper}." }
       ]
     },
     "to_drovers": { "do": "go", "to": "drovers", "goal": "Find Hollin at {place:drovers}", "then": "hollin" },
@@ -84,8 +84,8 @@
         "Edwy Marten? A thatcher? I do not know the name. I meet a great many folk and I do not keep their names, it is kinder. Oh. That is his book. Well."
       ],
       "replies": [
-        { "say": "He wrote that you ran with his purse.", "then": "hollin_more" },
-        { "say": "Tell me about the girl in the camp.", "then": "hollin_more" }
+        { "say": "He wrote that you ran with his purse.", "i_say": "He wrote that you made off with his purse.", "then": "hollin_more" },
+        { "say": "Tell me about the girl in the camp.", "i_say": "Tell me about the girl at the camp.", "then": "hollin_more" }
       ]
     },
     "hollin_more": {
@@ -110,9 +110,9 @@
         "?": "Hollin owned that he ran from the ditch with Edwy's purse. He said the red-haired girl died of the cough the first winter, and that he told her father she lived because a grave would not pay."
       },
       "replies": [
-        { "say": "That purse was a dying man's. Hand it over.", "then": "fight_hollin" },
-        { "say": "Show me the way to the camp, and keep your share.", "then": "wait_moon", "mark": "ch_guided", "journal": "Hollin was paid in the dead man's coin to show the way to the camp on the moor." },
-        { "say": "Get out of my sight.", "then": "wait_moon", "against": ["vengeance"], "journal": "Hollin was let go with Edwy's purse." }
+        { "say": "That purse was a dying man's. Hand it over.", "i_say": "That was a dying man's purse. Give it here.", "then": "fight_hollin" },
+        { "say": "Show me the way to the camp, and keep your share.", "i_say": "Show me the way to the camp, and you can keep your cut.", "then": "wait_moon", "mark": "ch_guided", "journal": "Hollin was paid in the dead man's coin to show the way to the camp on the moor." },
+        { "say": "Get out of my sight.", "i_say": "Out. I don't want to look at you.", "then": "wait_moon", "against": ["vengeance"], "journal": "Hollin was let go with Edwy's purse." }
       ]
     },
     "fight_hollin": {
@@ -168,8 +168,8 @@
         ]
       },
       "replies": [
-        { "say": "Edwy Marten was her father. He died on the way up here.", "then": "raider_more" },
-        { "say": "Hollin had her father's purse off him and never came up.", "then": "raider_more" }
+        { "say": "Edwy Marten was her father. He died on the way up here.", "i_say": "Her father was Edwy Marten. He never made it up here alive.", "then": "raider_more" },
+        { "say": "Hollin had her father's purse off him and never came up.", "i_say": "Hollin took her father's purse and never came up.", "then": "raider_more" }
       ]
     },
     "raider_more": {
@@ -187,7 +187,7 @@
         ]
       },
       "replies": [
-        { "say": "Let me see her.", "then": { "?cass=dead": "search_grave", "?": "cass_talk" } }
+        { "say": "Let me see her.", "i_say": "Let me see her grave.", "then": { "?cass=dead": "search_grave", "?": "cass_talk" } }
       ]
     },
     "cass_talk": {
@@ -208,11 +208,11 @@
         "?": "Cass Marten was alive in the camp and had a man and a baby there by her own choosing. She would go down to the hall to say the names, if she was walked back up after."
       },
       "replies": [
-        { "say": "{coins:25} to {raider}, and you walk out free.", "if": "cass=held", "needs_coins": 25, "then": "escort_cass", "mark": "ch_bought", "journal": "Cass Marten was bought out of the camp for {coins:25}." },
-        { "say": "I'll bring {raider} his eight iron.", "if": "cass=held", "then": "bring_iron" },
-        { "say": "We go now. If he stops us, he stops a blade.", "if": "cass=held", "then": "camp_fight" },
-        { "say": "I promise. Down to the hall, and back up again.", "if": "cass=wed", "then": "escort_cass", "mark": "ch_promise", "journal": "Cass was promised that she would be walked down to the hall and back up again to her own fire." },
-        { "say": "Then I'll carry the names down alone.", "then": "rite", "mark": "ch_alone", "journal": "Cass was left at the camp, and the names were carried down alone." }
+        { "say": "{coins:25} to {raider}, and you walk out free.", "i_say": "Here's {coins:25} for {raider}. You walk out free.", "if": "cass=held", "needs_coins": 25, "then": "escort_cass", "mark": "ch_bought", "journal": "Cass Marten was bought out of the camp for {coins:25}." },
+        { "say": "I'll bring {raider} his eight iron.", "i_say": "I'll fetch {raider} his eight iron.", "if": "cass=held", "then": "bring_iron" },
+        { "say": "We go now. If he stops us, he stops a blade.", "i_say": "We go now. If he tries to stop us, he'll meet my blade.", "if": "cass=held", "then": "camp_fight" },
+        { "say": "I promise. Down to the hall, and back up again.", "i_say": "I promise you. Down to the hall, and back up again.", "if": "cass=wed", "then": "escort_cass", "mark": "ch_promise", "journal": "Cass was promised that she would be walked down to the hall and back up again to her own fire." },
+        { "say": "Then I'll carry the names down alone.", "i_say": "Then I'll take the names down by myself.", "then": "rite", "mark": "ch_alone", "journal": "Cass was left at the camp, and the names were carried down alone." }
       ]
     },
     "bring_iron": {
@@ -327,10 +327,10 @@
         ]
       },
       "replies": [
-        { "say": "Say Edwy Marten's name last of all.", "then": { "?mark:ch_promise": "escort_back", "?": "wait_week" }, "journal": "Edwy Marten's name was said last of all, at the Hearthkeeper's fire.",
+        { "say": "Say Edwy Marten's name last of all.", "i_say": "Say Edwy Marten's name at the very end.", "then": { "?mark:ch_promise": "escort_back", "?": "wait_week" }, "journal": "Edwy Marten's name was said last of all, at the Hearthkeeper's fire.",
           "returns": { "who": "keeper", "as": "thanks", "days": [6, 10], "say": "I cut the thatcher's name in the hearthstone last of all, as you asked, a little apart from the others, the way he walked. The Larkfold coal has not once gone dim. A guest at her hearth is given bread and honey, and you were her guest that night whether you knew it or not.", "gift": ["minecraft:bread*4", "minecraft:honey_bottle*2"] } },
-        { "say": "It is done. Let them rest.", "then": { "?mark:ch_promise": "escort_back", "?": "wait_week" } },
-        { "say": "Don't go back up the moor, Cass. Stay down here, where it is safe.", "if": "mark:ch_promise", "then": "wait_week", "mark": "ch_broke", "against": ["honour"], "journal": "The promise to Cass was broken. She was told to stay at the hall and not go back to the camp.",
+        { "say": "It is done. Let them rest.", "i_say": "It's done. Let them rest now.", "then": { "?mark:ch_promise": "escort_back", "?": "wait_week" } },
+        { "say": "Don't go back up the moor, Cass. Stay down here, where it is safe.", "i_say": "Don't go back up the moor, Cass. Stay here, where you're safe.", "if": "mark:ch_promise", "then": "wait_week", "mark": "ch_broke", "against": ["honour"], "journal": "The promise to Cass was broken. She was told to stay at the hall and not go back to the camp.",
           "returns": { "who": "raider", "as": "revenge", "days": [8, 14], "say": "You swore to her. Down and back up, she said you swore it. She walked the moor alone in the dark to keep your promise for you, and she has not been well since. I came down myself to see what kind of thing breaks its word to a girl with a dead father." } }
       ]
     },

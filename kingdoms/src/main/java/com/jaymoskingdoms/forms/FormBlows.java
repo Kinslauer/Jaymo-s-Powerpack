@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What the blunt and axe forms ({@link BluntForms}, {@link AxeForms}) share: they keep to the fight's rules.
+ * What the blunt, axe and scythe forms ({@link BluntForms}, {@link AxeForms}, {@link ScytheForms}) share: they keep to the fight's rules.
  * <ul>
  * <li>Their wind-ups are seen coming ({@link #windingUp}): the attack tell's glint, and a player in front gets Powers'
  * incoming-blow cue, so they can be parried (a parry beats every one of them, Guardbreaker and Shield Hook too) or
@@ -79,7 +79,7 @@ final class FormBlows {
 
 	/** Whether {@code form} is one of the families this class serves. */
 	static boolean heavy(Form form) {
-		return form.family() == Family.BLUNT || form.family() == Family.AXE;
+		return form.family() == Family.BLUNT || form.family() == Family.AXE || form.family() == Family.SCYTHE;
 	}
 
 	/**

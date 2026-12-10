@@ -102,6 +102,13 @@ public final class AttackTells {
 	public static final int HEAVY_WINDUP_LEAST = 14, HEAVY_WINDUP_MOST = 30, RED_LEAD_LEAST = 9, RED_LEAD_MOST = 12;
 	/** The share of a heavy hitter's blows that are red (can't be parried); the rest glint white. */
 	public static final float RED_CHANCE = 0.2F;
+	/**
+	 * (2026-12-09) A veteran ({@link GuardStances#veteran}) playing for posture ({@link Poise}): its own bar this full, it
+	 * backs off this share of the time at this pace; its foe's this full, it presses: white wind-ups this much shorter, and
+	 * this share of its blows red.
+	 */
+	public static final float BACK_OFF_AT = 0.7F, BACK_OFF_CHANCE = 0.6F, BACK_OFF_PACE = 0.6F;
+	public static final float PRESS_AT = 0.6F, PRESS_WINDUP = 0.7F, PRESS_RED = 0.25F;
 	/** The wind-up starts only with the target inside this share of the mob's reach (past its own body). */
 	static final double START_REACH_SHARE = 0.55;
 	/** Vanilla's reach past the body for a mob holding nothing with an attack range (Mob.DEFAULT_ATTACK_REACH). */
@@ -224,14 +231,28 @@ public final class AttackTells {
 			}
 			return mob.doHurtTarget(level, target);
 		}
+		if (BeastMoments.holdsOff(mob)) {
+			// (Fiery beasts) knocked down, or backing off, rearing or skittering after a parry or stun: no blow just now
+			return false;
+		}
 		if (PENDING.containsKey(mob) || Crowds.waiting(mob)) {
 			// ((0.21.20) one waiting its turn holds its blow, Crowds)
 			return false;
 		}
-		boolean heavy = quick <= 0 && red(mob);
+		// (2026-12-09) a veteran plays for posture (Andy's posture page, n2: "they press harder when your bar is high and back
+		// off when theirs is"): its own bar high, it gives ground instead of swinging (and so steadies faster); its foe's high, it
+		// presses, quicker white blows and more red ones
+		boolean veteran = quick <= 0 && GuardStances.veteran(mob);
+		if (veteran && Poise.fill(mob) >= BACK_OFF_AT && mob.getRandom().nextFloat() < BACK_OFF_CHANCE) {
+			mob.getMoveControl().strafe(-BACK_OFF_PACE, 0.0F);
+			return false;
+		}
+		boolean press = veteran && Poise.fill(living) >= PRESS_AT;
+		boolean heavy = quick <= 0 && (red(mob) || press && mob.getRandom().nextFloat() < PRESS_RED);
 		long now = level.getGameTime();
 		// a red blow is charged: a rolled wind-up, its star (and line) only shown its lead before it lands, in the tick
-		int windup = quick > 0 ? quick : heavy ? Mth.randomBetweenInclusive(mob.getRandom(), HEAVY_WINDUP_LEAST, HEAVY_WINDUP_MOST) : WINDUP;
+		int windup = quick > 0 ? quick : heavy ? Mth.randomBetweenInclusive(mob.getRandom(), HEAVY_WINDUP_LEAST, HEAVY_WINDUP_MOST)
+			: press ? Math.round(WINDUP * PRESS_WINDUP) : WINDUP;
 		long hitAt = now + windup;
 		long tellAt = heavy ? hitAt - redLead(mob) : -1L;
 		if (living instanceof net.minecraft.world.entity.player.Player) {
@@ -254,6 +275,8 @@ public final class AttackTells {
 		if (!heavy) {
 			IncomingBlows.aimed(mob, living, windup, false);
 		}
+		// (Fiery beasts) a beast's body winds up through the same ticks: a crouch, a coil, a rear (BeastMoments)
+		BeastMoments.tell(mob, windup, heavy);
 		if (!Dismember.armless(mob)) {
 			mob.setAggressive(true);
 		}
@@ -306,6 +329,7 @@ public final class AttackTells {
 		if (!(owner.level() instanceof ServerLevel level)) {
 			return;
 		}
+		BeastMoments.untell(owner);
 		Called called = new Called(owner.getId());
 		for (ServerPlayer player : level.players()) {
 			if (player.distanceToSqr(owner) <= GLINT_RANGE * GLINT_RANGE && ServerPlayNetworking.canSend(player, Called.TYPE)) {
@@ -406,6 +430,10 @@ public final class AttackTells {
 		int color = heavy ? HEAVY_TELL_COLOR : TELL_COLOR;
 		float size = heavy ? HEAVY_GLINT_SIZE : GLINT_SIZE;
 		send(level, at, color, size * (0.95F + level.getRandom().nextFloat() * 0.1F), size, windup, heavy ? 8 : 5, owner);
+		if (owner != null) {
+			// (Fiery beasts) a glint on a beast (Kingdoms' creatures tell this way too): its body winds up with it
+			BeastMoments.tell(owner, windup, heavy);
+		}
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, PING_VOLUME, heavy ? HEAVY_PING_PITCH : PING_PITCH);
 		if (heavy) {
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.HOSTILE, DRUM_VOLUME, DRUM_PITCH);
@@ -426,6 +454,9 @@ public final class AttackTells {
 	/** {@link #yellow(ServerLevel, Vec3, int)} riding {@code owner} (null: fixed where it's put). */
 	public static void yellow(ServerLevel level, Vec3 at, int windup, @Nullable LivingEntity owner) {
 		send(level, at, YELLOW_TELL_COLOR, YELLOW_GLINT_SIZE * (0.95F + level.getRandom().nextFloat() * 0.1F), YELLOW_GLINT_SIZE, windup, 6, owner);
+		if (owner != null) {
+			BeastMoments.tell(owner, windup, true);
+		}
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, PING_VOLUME, YELLOW_PING_PITCH);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.HOSTILE, YELLOW_DRUM_VOLUME, YELLOW_DRUM_PITCH);
 	}

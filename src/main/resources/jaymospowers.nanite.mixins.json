@@ -1,0 +1,34 @@
+{
+	"required": true,
+	"package": "com.jaymospowers.power.nanite.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"AvatarMixin",
+		"EntityMixin",
+		"LivingEntityMixin",
+		"PlayerMixin",
+		"InventoryMixin",
+		"ServerFlightMixin",
+		"LivingEntitySoundsInvoker",
+		"MobCopyTargetMixin",
+		"WardenMixin",
+		"DecoyTargetMixin",
+		"MannequinAccess",
+		"BlockBreakMixin",
+		"BlockDropMixin",
+		"SuitEnchantMixin",
+		"NaniteEnchantingMixin",
+		"AnvilNanitesMixin",
+		"FallingSeedMixin",
+		"PistonSeedMixin",
+		"BlockStateSlipMixin",
+		"ChameleonVisibilityMixin",
+		"MendingMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

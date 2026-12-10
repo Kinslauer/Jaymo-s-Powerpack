@@ -104,7 +104,7 @@ public final class HairStyling {
 		if (McaCompat.LOADED && target instanceof ServerPlayer other && McaHair.has(other)) {
 			Menus.ask(other, player, Component.translatable("hair.jaymoskingdoms.style.ask.comb"), List.of(
 				Menus.Choice.of(Component.translatable("hair.jaymoskingdoms.style.yes"), p -> {
-					if (HairGrowth.IHG) {
+					if (HairGrowth.threeD(p)) {
 						combed(player, HairGrowth.combOther(p.level(), p));
 					} else if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(p, Comb.TYPE)) {
 						HairGrowth.combing(p);

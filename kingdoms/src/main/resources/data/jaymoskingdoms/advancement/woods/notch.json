@@ -1,0 +1,28 @@
+{
+  "parent": "jaymoskingdoms:woods/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:iron_axe"
+    },
+    "title": {
+      "translate": "advancements.jaymoskingdoms.woods.notch.title"
+    },
+    "description": {
+      "translate": "advancements.jaymoskingdoms.woods.notch.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

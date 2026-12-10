@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "XXH",
+    " #O"
+  ],
+  "key": {
+    "O": "#minecraft:planks",
+    "#": "#c:rods/wooden",
+    "X": "#c:ingots/iron",
+    "H": "#c:tools/igniter"
+  },
+  "result": {
+    "id": "weaponmod:flintlock"
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "weaponmod"
+      ]
+    },
+    {
+      "condition": "fabric:not",
+      "value": {
+        "condition": "fabric:all_mods_loaded",
+        "values": [
+          "tacz",
+          "weaponmod"
+        ]
+      }
+    }
+  ]
+}

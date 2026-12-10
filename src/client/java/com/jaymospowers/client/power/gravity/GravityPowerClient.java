@@ -72,14 +72,21 @@ public final class GravityPowerClient implements PowerClient {
 			GravityWalkClient.tick(player);
 			liftMark = liftMark(player);
 		});
-		// left click while Lift holds something: choke, then slam (sneak: tear its metal out); a chunk is pocketed, a
+		// left click while Lift holds something: choke, then slam (sneak: tear its metal out; a creature in reach under
+		// the crosshair, not yet choked, takes a plain blow instead); a chunk is pocketed, a
 		// dropped item or a body drawn in. Andy wanted push and throw on right click, so the two clicks swapped.
 		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.compat.ComboClashClient.BEFORE_CLASH, (minecraft, player, clicks) -> {
 			Integer grip = player.getAttached(GravityPower.GRIP);
 			if (clicks <= 0 || grip == null || !Powers.has(player, GravityPower.INSTANCE)) {
 				return false;
 			}
-			if (player.level().getEntity(grip) == null) {
+			net.minecraft.world.entity.Entity held = player.level().getEntity(grip);
+			if (held == null) {
+				return false;
+			}
+			// (power parity 4, the juggle) a held creature in arm's reach under the crosshair takes a plain blow and stays
+			// held; out of reach the click chokes, and once choking it slams (sneak: Tear Loose, as ever)
+			if (juggleBlow(minecraft, player)) {
 				return false;
 			}
 			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.jaymospowers.power.gravity.GravityGrip(false));
@@ -98,6 +105,20 @@ public final class GravityPowerClient implements PowerClient {
 			}
 			minecraft.options.keyUse.setDown(false);
 		});
+	}
+
+	/**
+	 * Power parity 4, the juggle: whether a left click now is a plain blow on the creature Lift holds (in arm's reach under
+	 * the crosshair, not choked, not sneaking) rather than Lift's choke or slam. Combo Clash strings it as any blow.
+	 */
+	public static boolean juggleBlow(net.minecraft.client.Minecraft minecraft, LocalPlayer player) {
+		Integer grip = player.getAttached(GravityPower.GRIP);
+		if (grip == null || player.getAttached(GravityPower.CHOKING) != null || player.isShiftKeyDown()) {
+			return false;
+		}
+		net.minecraft.world.entity.Entity held = player.level().getEntity(grip);
+		return held instanceof net.minecraft.world.entity.LivingEntity && minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult aimed
+			&& aimed.getEntity() == held;
 	}
 
 	/**
@@ -230,9 +251,9 @@ public final class GravityPowerClient implements PowerClient {
 		int x = dock[0];
 		int y = dock[1];
 		boolean weightless = player.getAttached(GravityPower.WEIGHTLESS_ON) != null;
-		chip(graphics, font, x, y, PowerKey.ABILITY_1, Items.SHULKER_SHELL, cooldowns.lift() - now, GravityPower.LIFT_COOLDOWN,
+		chip(graphics, font, x, y, PowerKey.ABILITY_1, Items.SHULKER_SHELL, cooldowns.lift() - now, GravityPower.liftCooldown(player),
 			liftFrom >= 0 ? 1.0F - Mth.clamp((now - liftFrom) / (float)GravityPower.LIFT_MAX_TICKS, 0.0F, 1.0F) : -1.0F);
-		chip(graphics, font, x + (CHIP + CHIP_GAP), y, PowerKey.ABILITY_2, Items.ENDER_EYE, cooldowns.well() - now, GravityPower.WELL_COOLDOWN, -1.0F);
+		chip(graphics, font, x + (CHIP + CHIP_GAP), y, PowerKey.ABILITY_2, Items.ENDER_EYE, cooldowns.well() - now, GravityPower.wellCooldown(player), -1.0F);
 		if (com.jaymospowers.core.Mastery.isUnlocked(player, PowerKey.ABILITY_3)) {
 			chip(graphics, font, x + (CHIP + CHIP_GAP) * 2, y, PowerKey.ABILITY_3, Items.FEATHER, cooldowns.weightless() - now,
 				GravityPower.WEIGHTLESS_COOLDOWN, weightless ? 1.0F : -1.0F);

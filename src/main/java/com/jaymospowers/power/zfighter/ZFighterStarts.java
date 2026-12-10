@@ -81,9 +81,11 @@ import org.jspecify.annotations.Nullable;
  * {@link #WRECK} won't fly as it is. (0.18.49) Right-click it and it comes apart into a pod missing its tank, canopy, mast and two
  * plates: the parts to mend her are found, not smelted (the torn pod log in your pack says as much).</li>
  * <li><b>Raised under the green sky</b> ({@code verdant}, Verdant-born only): you wake in a village of the Verdant World near
- * where the Lookout floats over it, with a compass the village keyed to the gate back ({@link ZFighterSites#verdantGate}).</li>
+ * where the Lookout floats over it, in your foster mother's house, and she gives you a compass the village keyed to the gate
+ * back ({@link ZFighterSites#verdantGate}) at her door ({@link ZFighterVerdantStart}).</li>
  * <li><b>Escaped the Iron-Master's mines</b> ({@code rustfall}): you break out at a mine mouth under Rustfall's weight, the
- * Iron-Master's overseers ({@link #HUNTED}) hunt you for a day, and the way home is the pod on their pad.</li>
+ * Iron-Master's overseers ({@link #HUNTED}) hunt you for a day, and the way home is the pod on their pad. The miner who got
+ * you out is caught behind the bars ({@link ZFighterRustfallStart}).</li>
  * <li><b>Salvager at the Maw</b> ({@code maw}): the pull has taken your crew; you wake on the Maw's pad by a working pod, with
  * deck plates to reach the wrecks, a sealed helm on (air), a backpack on your back, an iron pickaxe and a lantern.</li>
  * <li><b>Raised by a demon master</b> ({@code demon}): you leave a demon village's hall in the Nether's demon biomes, its army
@@ -149,6 +151,8 @@ public final class ZFighterStarts {
 		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
 
 	public static Block WRECK;
+	/** Who wrote the stranded crew's pod log (how it's known in a pack). */
+	static final String LOG_AUTHOR = "Pilot Venn";
 
 	/** When each hunted escapee's next overseer may come (game time). Not saved. */
 	private static final Map<UUID, Long> NEXT_HUNTER = new HashMap<>();
@@ -232,7 +236,7 @@ public final class ZFighterStarts {
 	}
 
 	/** A compass that points at {@code at} in {@code level}, as a lodestone's does (no lodestone needed). */
-	private static ItemStack compass(ResourceKey<Level> level, BlockPos at) {
+	static ItemStack compass(ResourceKey<Level> level, BlockPos at) {
 		ItemStack stack = new ItemStack(Items.COMPASS);
 		stack.set(DataComponents.LODESTONE_TRACKER, new LodestoneTracker(Optional.of(GlobalPos.of(level, at)), false));
 		return stack;
@@ -298,16 +302,19 @@ public final class ZFighterStarts {
 		if (spot == null) {
 			return false;
 		}
-		crash(moon, spot, random);
-		put(player, moon, spot.offset(2, 0, 1));
+		// (wave 6, q5) the wreck and its crater come with the fall, in the opening once they begin (ZFighterMoonStart); they lie
+		// at the crater's edge, on the far side from the fall
+		put(player, moon, ZFighterMoonStart.landed(player, moon, spot, random));
 		give(player, new ItemStack(Items.STONE_PICKAXE));
 		give(player, new ItemStack(Items.TORCH, MOON_TORCHES));
 		give(player, podLog());
+		// (q7) and a lantern to read the log by
+		give(player, new ItemStack(Items.LANTERN));
 		return true;
 	}
 
 	/** The crash: a ring of scorched ground, the wreck in the middle, bits of hull strewn round it, and a little smoke. */
-	private static void crash(ServerLevel level, BlockPos spot, RandomSource random) {
+	static void crashAt(ServerLevel level, BlockPos spot, RandomSource random) {
 		for (int dx = -SCORCH_RADIUS; dx <= SCORCH_RADIUS; dx++) {
 			for (int dz = -SCORCH_RADIUS; dz <= SCORCH_RADIUS; dz++) {
 				if (dx * dx + dz * dz > SCORCH_RADIUS * SCORCH_RADIUS || random.nextInt(4) == 0) {
@@ -341,8 +348,10 @@ public final class ZFighterStarts {
 		List<Filterable<Component>> pages = List.of(
 			Filterable.passThrough(Component.translatable("book.jaymospowers.pod_log.page1")),
 			Filterable.passThrough(Component.translatable("book.jaymospowers.pod_log.page2")),
-			Filterable.passThrough(Component.translatable("book.jaymospowers.pod_log.page3")));
-		book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Pod Log"), "Pilot Venn", 2, pages, true));
+			Filterable.passThrough(Component.translatable("book.jaymospowers.pod_log.page3")),
+			// (wave 6, q9) a scrawl in another hand: where Teo went
+			Filterable.passThrough(Component.translatable("book.jaymospowers.pod_log.page4")));
+		book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough("Pod Log"), LOG_AUTHOR, 2, pages, true));
 		return book;
 	}
 
@@ -459,7 +468,8 @@ public final class ZFighterStarts {
 		}
 		Vec3 gate = ZFighterSites.verdantGate(verdant, ring.getX(), ring.getZ());
 		put(player, verdant, feet);
-		give(player, compass(ZFighterSites.VERDANT_WORLD, BlockPos.containing(gate)));
+		// (wave 6, q14) the compass is given at her door, in the opening once they begin (ZFighterVerdantStart)
+		ZFighterVerdantStart.landed(player, BlockPos.containing(gate));
 		give(player, new ItemStack(Items.WHEAT_SEEDS, VERDANT_SEEDS));
 		give(player, new ItemStack(Items.WOODEN_HOE));
 		if (MedicineItems.LINEN_BANDAGE != null) {
@@ -487,16 +497,21 @@ public final class ZFighterStarts {
 		}
 		mineMouth(rustfall, feet, random);
 		put(player, rustfall, feet);
-		player.setAttached(HUNTED, rustfall.getGameTime() + HUNT_TICKS);
-		NEXT_HUNTER.put(player.getUUID(), rustfall.getGameTime() + HUNT_EVERY / 3);
+		// (wave 6, q19) the hunt begins as the escape's opening ends, once they begin (ZFighterRustfallStart)
+		ZFighterRustfallStart.landed(player, feet.north(2), pad);
 		give(player, new ItemStack(Items.STONE_PICKAXE));
 		give(player, compass(dest.level(), pad));
 		return true;
 	}
 
-	/** A mine mouth behind where they stand: a timber frame, rails running in under it, and the broken shackle they slipped. */
+	/**
+	 * A mine mouth behind where they stand: a timber frame, and (wave 6, q19) the dark of the mine behind it, a walled
+	 * tunnel sloping down with rails along its floor ({@link ZFighterRustfallStart#tunnel}). The bars come down in the
+	 * opening.
+	 */
 	private static void mineMouth(ServerLevel level, BlockPos feet, RandomSource random) {
 		BlockPos mouth = feet.north(2);
+		ZFighterRustfallStart.tunnel(level, mouth);
 		BlockState post = Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState();
 		for (int up = 0; up < 3; up++) {
 			level.setBlock(mouth.west(2).above(up), post, Block.UPDATE_CLIENTS);
@@ -505,17 +520,16 @@ public final class ZFighterStarts {
 		for (int dx = -2; dx <= 2; dx++) {
 			level.setBlock(mouth.offset(dx, 3, 0), Blocks.DARK_OAK_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);
 		}
-		for (int dz = 0; dz < 4; dz++) {
-			BlockPos rail = mouth.north(dz);
-			if (level.getBlockState(rail.below()).isSolidRender() && level.getBlockState(rail).canBeReplaced()) {
-				level.setBlock(rail, Blocks.RAIL.defaultBlockState(), Block.UPDATE_CLIENTS);
-			}
+		BlockPos lamp = mouth.south().west(3);
+		if (level.getBlockState(lamp).canBeReplaced() && level.getBlockState(lamp.below()).isSolidRender()) {
+			level.setBlock(lamp, Blocks.LANTERN.defaultBlockState(), Block.UPDATE_CLIENTS);
 		}
-		level.setBlock(mouth.west(1).above(2), Blocks.LANTERN.defaultBlockState().setValue(net.minecraft.world.level.block.LanternBlock.HANGING, true),
-			Block.UPDATE_CLIENTS);
-		if (level.getBlockState(feet.east()).isAir()) {
-			level.setBlock(feet.east(), Blocks.IRON_BARS.defaultBlockState(), Block.UPDATE_CLIENTS);
-		}
+	}
+
+	/** (wave 6, q19) The overseers' hunt for {@code player} begins: for a day, the first a little while off. */
+	static void hunt(ServerPlayer player, ServerLevel rustfall) {
+		player.setAttached(HUNTED, rustfall.getGameTime() + HUNT_TICKS);
+		NEXT_HUNTER.put(player.getUUID(), rustfall.getGameTime() + HUNT_EVERY / 3);
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -619,7 +633,25 @@ public final class ZFighterStarts {
 		give(player, new ItemStack(Items.IRON_PICKAXE));
 		give(player, new ItemStack(Items.LANTERN));
 		give(player, new ItemStack(Items.POLISHED_BLACKSTONE_BRICKS, DECK_PLATES));
+		// (wave 6, q23 to q25) one of the crew is alive, sealed in a wreck: not the nearest, a ship's if it can be
+		BlockPos wreck = crewWreck(deck, player.getRandom());
+		if (wreck != null) {
+			com.jaymospowers.power.chrono.future.MawCrew.landed(player, maw, deck, wreck);
+		}
 		return true;
+	}
+
+	/** The wreck a salvager's crewmate is sealed in: one of the Maw's, not the nearest to {@code deck}, a ship's by choice. */
+	private static @Nullable BlockPos crewWreck(BlockPos deck, RandomSource random) {
+		List<MawWorld.Wreck> wrecks = new java.util.ArrayList<>(MawWorld.wrecks());
+		if (wrecks.size() < 2) {
+			return null;
+		}
+		wrecks.sort(java.util.Comparator.comparingDouble(w -> w.centre().distSqr(deck)));
+		wrecks.remove(0);
+		List<MawWorld.Wreck> ships = wrecks.stream().filter(w -> w.deck() % 2 == 0).toList();
+		List<MawWorld.Wreck> from = ships.isEmpty() ? wrecks : ships;
+		return from.get(random.nextInt(from.size())).centre();
 	}
 
 	// ---------------------------------------------------------------- the demon realm
@@ -652,7 +684,11 @@ public final class ZFighterStarts {
 			ZFighterDemonRealm.keepPost(nether, hall);
 			put(player, nether, hall);
 			player.setAttached(WARD, true);
+			// (Z Fighter beat sheet V3) the master who raised them speaks to them always
+			ZFighterDemonBeats.raised(player, hall);
 			ZFighterDemonRealm.master(nether, hall);
+			// (Y5) he walks them down the hall once they begin, and sends for them later
+			ZFighterDemonHome.landed(player, hall, true);
 			ItemStack potion = new ItemStack(Items.POTION);
 			potion.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.FIRE_RESISTANCE));
 			give(player, potion);
@@ -679,7 +715,11 @@ public final class ZFighterStarts {
 		Vec3 master = ZFighterDemonRealm.masterSpot(village);
 		put(player, nether, BlockPos.containing(master.x + 2.0, village.getY(), master.z));
 		player.setAttached(WARD, true);
+		// (Z Fighter beat sheet V3) raised here: no yard to win, the master speaks to them always
+		ZFighterDemonBeats.raised(player, village);
 		ZFighterDemonRealm.master(nether, village);
+		// (Y5) he walks them to the village's edge once they begin, and sends for them later
+		ZFighterDemonHome.landed(player, village, false);
 		oldPortal(nether, village, random);
 		ItemStack potion = new ItemStack(Items.POTION);
 		potion.set(DataComponents.POTION_CONTENTS, new PotionContents(Potions.FIRE_RESISTANCE));

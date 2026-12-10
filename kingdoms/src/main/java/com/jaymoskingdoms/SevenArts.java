@@ -17,7 +17,7 @@ import net.minecraft.world.entity.player.Player;
  * (anyone may read it once), only a Sorcerer of the element casts it bare, the held ones are held with {@link Concentration}, an
  * element staff or wand is a focus for them, and a spell of theirs that lands may wake the Avatar's echo ({@link Avatar}).
  * <ul>
- * <li>{@link FireArts}: Fire Wave, Flame Breath, Ember Field, Fire Spirit.</li>
+ * <li>{@link FireArts}: Fire Wave, Flame Breath, Ember Field, Fire Spirit, and its ultimate {@link RainOfFire}.</li>
  * <li>{@link IceArts}: Frost Wave, Rime Breath, Ice Field, Frost Wraith.</li>
  * <li>{@link LightningArts}: Thunder Roll, Arc Beam, Chain Storm, Storm Hawk.</li>
  * <li>{@link RestorationArts}: Dawn Wave, Dawn Ray, Mending Rain, Dawn Wisp.</li>
@@ -65,18 +65,26 @@ public final class SevenArts {
 
 	static {
 		four("fire", FIRE_WAVE, FLAME_BREATH, EMBER_FIELD, FIRE_SPIRIT, Mana.HARM);
+		// (Andy, 2026-12-09) fire's fifth, its ultimate: Rain of Fire (RainOfFire)
+		ARTS.put(RainOfFire.ID, new ElementArts.Art("fire", SUMMON_LEVEL, RainOfFire.WAIT, RainOfFire.MANA, Mana.HARM));
 		four("ice", FROST_WAVE, RIME_BREATH, ICE_FIELD, FROST_WRAITH, Mana.HARM);
 		four("lightning", THUNDER_ROLL, ARC_BEAM, CHAIN_STORM, STORM_HAWK, Mana.HARM);
 		four("restoration", DAWN_WAVE, DAWN_RAY, MENDING_RAIN, DAWN_WISP, Mana.HEAL);
 		four("death", DREAD_WAVE, SOUL_SIPHON, GRAVE_FIELD, GRAVE_SHADE, Mana.HARM);
 		four("blood", BLOOD_TIDE, BLOOD_DRAW, BLOOD_MIRE, BLOOD_FIEND, Mana.HARM);
 		four("wild", WILD_WAVE, WILD_SURGE, WILD_BLOOM, WILD_SPRITE, Mana.HARM);
+		// (Avatar Addon) lightning's burst, sweep and electroshock, and the magma surge for fire and earth (AvatarArts)
+		AvatarArts.into(ARTS);
+		HELD.addAll(AvatarArts.HELD);
 		STAVES.put("fire", new String[] {FIRE_WAVE, FLAME_BREATH});
 		STAVES.put("ice", new String[] {FROST_WAVE, RIME_BREATH});
 		STAVES.put("lightning", new String[] {THUNDER_ROLL, ARC_BEAM});
 		STAVES.put("restoration", new String[] {MENDING_RAIN, DAWN_RAY});
 		STAVES.put("death", new String[] {DREAD_WAVE, SOUL_SIPHON});
 		STAVES.put("blood", new String[] {BLOOD_TIDE, BLOOD_DRAW});
+		// (Avatar Addon) earth's barrage and spikes, wild's vines (EarthAvatarArts)
+		EarthAvatarArts.into(ARTS);
+		HELD.addAll(EarthAvatarArts.HELD);
 	}
 
 	private SevenArts() {
@@ -139,9 +147,15 @@ public final class SevenArts {
 
 	/** Casts one of the twenty-eight for {@code caster} at {@code power}: true if it took. */
 	static boolean cast(String spell, ServerLevel level, Player caster, float power) {
+		if (EarthAvatarArts.ours(spell)) {
+			return EarthAvatarArts.cast(spell, level, caster, power);
+		}
 		ElementArts.Art art = ARTS.get(spell);
 		if (art == null) {
 			return false;
+		}
+		if (AvatarArts.ours(spell)) {
+			return AvatarArts.cast(spell, level, caster, power);
 		}
 		return switch (art.element()) {
 			case "fire" -> FireArts.cast(spell, level, caster, power);

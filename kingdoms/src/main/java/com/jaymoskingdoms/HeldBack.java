@@ -321,6 +321,8 @@ final class HeldBack {
 		Faction f = realmOf(level, guard);
 		ASSAULTS.remove(player.getUUID());
 		BlockPos cell = lockUp(level, player, f, guard);
+		// (tended in the cells to the realm's standard: linen if it isn't poor, else rags; Powers' TakenCare)
+		CaptiveCare.keptBy(player, CaptiveCare.realmKeeper(level.getServer(), f));
 		JaymosKingdoms.LOGGER.info("{} was carried out cold to {}'s cells", player.getScoreboardName(), f.name());
 		return net.minecraft.core.GlobalPos.of(level.dimension(), cell);
 	}

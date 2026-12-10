@@ -125,7 +125,12 @@ public final class NpcTasks {
 			return "butchering";
 		}
 		if (WorkScenes.working(v)) {
-			return Meals.cook(v) ? "cooking" : trade(v);
+			if (Meals.cook(v)) {
+				// (Wok & Bowl) at the wok, or steaming buns
+				String at = WorkScenes.cookingAt(v);
+				return at == null ? "cooking" : "cooking." + at;
+			}
+			return trade(v);
 		}
 		if (Couriers.carrying(v)) {
 			return "delivering";
@@ -155,7 +160,25 @@ public final class NpcTasks {
 		if (McaCompat.staying(v)) {
 			return "staying";
 		}
+		// (a water errand: carrying, a dew cloth, snowmelt, a drink: WaterChores)
+		String water = WaterChores.doing(v);
+		if (water != null) {
+			return "water." + water;
+		}
+		// (a tanner going the round of their yard: TannerWork)
+		if (TannerWork.busy(v)) {
+			return "tanner.round";
+		}
+		// (out of town on an outing: Outings)
+		String outing = Outings.doing(v);
+		if (outing != null) {
+			return "outing." + outing;
+		}
 		String routine = Routines.doing(v);
+		if (routine == null && Pondering.pondering(v)) {
+			// (stood thinking over what's next: Pondering)
+			return "pondering";
+		}
 		return routine == null ? null : "routine." + routine;
 	}
 

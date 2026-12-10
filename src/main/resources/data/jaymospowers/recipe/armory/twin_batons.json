@@ -3,7 +3,7 @@
   "category": "equipment",
   "key": {
     "L": "minecraft:stripped_dark_oak_log",
-    "H": "minecraft:leather",
+    "H": "#jaymoskitchen:strap_leather",
     "C": "minecraft:iron_chain"
   },
   "pattern": [

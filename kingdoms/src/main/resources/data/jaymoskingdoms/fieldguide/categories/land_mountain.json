@@ -1,0 +1,18 @@
+{
+	"sort_index": 17,
+	"icon": "minecraft:textures/item/goat_horn.png",
+	"group_by": [
+		"#aquatic",
+		"fish",
+		"squid",
+		"bird",
+		"bat",
+		"golem"
+	],
+	"contents": [
+		{
+			"type": "auto_populate",
+			"strategy": "jaymoskingdoms:land_mountain"
+		}
+	]
+}

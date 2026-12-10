@@ -1,0 +1,307 @@
+package com.jaymospowers.test;
+
+import com.jaymospowers.power.nanite.form.EnergyRules;
+import com.jaymospowers.power.nanite.form.HeldRules;
+import com.jaymospowers.power.nanite.form.Minerals;
+import com.jaymospowers.power.nanite.form.NanoAttachments;
+import com.jaymospowers.power.nanite.form.NanoFeatures;
+import com.jaymospowers.power.nanite.form.NanoForm;
+import com.jaymospowers.power.nanite.form.NanoOpening;
+import com.jaymospowers.power.nanite.form.NanoState;
+import com.jaymospowers.power.nanite.form.RubberRules;
+import com.jaymospowers.power.nanite.form.SlipRules;
+import com.jaymospowers.power.nanite.form.SuitColors;
+import com.jaymospowers.power.nanite.gadget.Gadgets;
+import com.jaymospowers.power.nanite.gadget.GlowNanitesBlock;
+import com.jaymospowers.power.nanite.gadget.Trackers;
+import com.jaymospowers.power.nanite.server.NanoNpcs;
+import com.jaymospowers.power.nanite.server.NanoServer;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/**
+ * Game tests for the nanite body and what grew out of it (Andy's pick Z4 from Nanotech Body). They run on a bare server
+ * with Powers and only the mods it needs ({@code gradlew runGametest}), so Kingdoms' side (heritages, jails, locks) is
+ * tested only as it is without Kingdoms. Each checks a rule the powers stand on, so a later change that breaks one fails
+ * the build.
+ */
+public final class NaniteTests {
+	private static void check(final GameTestHelper helper, final boolean ok, final String what, final Object... args) {
+		if (!ok) {
+			throw helper.assertionException(what, args);
+		}
+	}
+
+	/** A player in survival (the game's mock player, not joined: nothing is sent to it). */
+	private static ServerPlayer survivor(final GameTestHelper helper) {
+		return (ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+	}
+
+	/** A player with nanites in them, every power on, in their own shape. */
+	private static ServerPlayer host(final GameTestHelper helper) {
+		final ServerPlayer player = survivor(helper);
+		NanoAttachments.set(player, NanoState.DEFAULT.withAbsorbed(true).withFeatures(NanoFeatures.ALL).withForm(NanoForm.HUMAN));
+		return player;
+	}
+
+	// ---------------------------------------------------------------- powers open bit by bit (NanoOpening)
+
+	@GameTest
+	public void openingStartsWithTheStarterPowers(final GameTestHelper helper) {
+		final ServerPlayer player = survivor(helper);
+		NanoOpening.fresh(player, NanoState.DEFAULT.withAbsorbed(true));
+		check(helper, NanoOpening.open(player, NanoFeatures.GLIDER), "a new host has the glider");
+		check(helper, NanoOpening.open(player, NanoFeatures.SUIT), "a new host has the suit");
+		check(helper, NanoOpening.open(player, NanoFeatures.SWARM), "a new host has the scout swarm (the first form)");
+		check(helper, !NanoOpening.open(player, NanoFeatures.BALL), "a new host doesn't have the ball yet");
+		check(helper, !NanoOpening.mastered(player), "a new host hasn't mastered them all");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void openingOpensTheNextInOrder(final GameTestHelper helper) {
+		// (joined, as opening one tells the player's game)
+		final ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		NanoAttachments.set(player, NanoOpening.fresh(player, NanoState.DEFAULT.withAbsorbed(true)));
+		check(helper, NanoOpening.openNext(player), "there's a next power to open");
+		check(helper, (player.getAttached(NanoOpening.OPENED) & NanoOpening.ORDER[0]) != 0, "the first in order is open now");
+		check(helper, (NanoAttachments.get(player).features() & NanoOpening.ORDER[0]) != 0, "and switched on");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void maxCommandOpensEverything(final GameTestHelper helper) {
+		// (/nanites max) every power open and on, energy and minerals full: mastered
+		final ServerPlayer player = survivor(helper);
+		final NanoState state = NanoOpening.openAll(player, NanoOpening.fresh(player, NanoState.DEFAULT.withAbsorbed(true)));
+		NanoAttachments.set(player, state);
+		check(helper, NanoOpening.mastered(player), "every power is open");
+		check(helper, (NanoAttachments.get(player).features() & NanoFeatures.ALL) == NanoFeatures.ALL, "and switched on");
+		check(helper, Minerals.store(player) >= Minerals.MOST, "the mineral store is full");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void creativeHasEveryPower(final GameTestHelper helper) {
+		final ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.CREATIVE);
+		check(helper, NanoOpening.open(player, NanoFeatures.BALL | NanoFeatures.SWARM | NanoFeatures.SLIP), "creative has every power");
+		helper.succeed();
+	}
+
+	// ---------------------------------------------------------------- the nanite glider
+
+	/**
+	 * Gliding on nanites with no elytra, the game's wear step every second (fallFlyTicks 19 to 20) used to pick a glider to
+	 * wear down from an empty list, and with Trinkets in the server crashed ("Bound must be positive").
+	 */
+	@GameTest
+	public void naniteGlidingWearsNothingAndDoesntCrash(final GameTestHelper helper) throws ReflectiveOperationException {
+		final ServerPlayer player = host(helper);
+		NanoAttachments.set(player, NanoAttachments.get(player).withForm(NanoForm.GLIDER));
+		final BlockPos air = helper.absolutePos(new BlockPos(1, 20, 1));
+		player.setPos(air.getX() + 0.5, air.getY(), air.getZ() + 0.5);
+		player.setOnGround(false);
+		player.startFallFlying();
+		final java.lang.reflect.Field ticks = net.minecraft.world.entity.LivingEntity.class.getDeclaredField("fallFlyTicks");
+		ticks.setAccessible(true);
+		final java.lang.reflect.Method update = net.minecraft.world.entity.LivingEntity.class.getDeclaredMethod("updateFallFlying");
+		update.setAccessible(true);
+		for (int tick = 0; tick < 40; tick++) {
+			ticks.setInt(player, tick);
+			update.invoke(player);
+		}
+		check(helper, player.isFallFlying(), "still gliding on nanites after 40 wear steps");
+		helper.succeed();
+	}
+
+	// ---------------------------------------------------------------- energy and the mineral store
+
+	@GameTest
+	public void mineralsDrawFromTheStore(final GameTestHelper helper) {
+		final ServerPlayer player = survivor(helper);
+		NanoOpening.fresh(player, NanoState.DEFAULT.withAbsorbed(true));
+		check(helper, Minerals.store(player) == Minerals.START, "a new host starts with %s in store, has %s", Minerals.START, Minerals.store(player));
+		check(helper, Minerals.draw(player, 30.0F) == 30.0F, "30 drawn");
+		check(helper, Minerals.store(player) == Minerals.START - 30.0F, "and gone from the store");
+		final float rest = Minerals.store(player);
+		check(helper, Minerals.draw(player, 10_000.0F) == rest, "no more than the store holds");
+		check(helper, Minerals.store(player) == 0.0F, "the store is empty");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void energyIsSpentAndRefused(final GameTestHelper helper) {
+		final ServerPlayer player = host(helper);
+		NanoAttachments.setEnergy(player, 10.0F);
+		check(helper, NanoServer.spend(player, 8.0F), "8 of 10 can be spent");
+		check(helper, Math.abs(NanoAttachments.energy(player) - 2.0F) < 1.0E-3F, "2 left, has %s", NanoAttachments.energy(player));
+		check(helper, !EnergyRules.affords(player, 8.0F), "8 of 2 can't be afforded");
+		check(helper, EnergyRules.affords(player, 2.0F), "2 of 2 can");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void creativePaysNoEnergy(final GameTestHelper helper) {
+		final ServerPlayer player = (ServerPlayer) helper.makeMockServerPlayer(GameType.CREATIVE);
+		NanoAttachments.setEnergy(player, 0.0F);
+		check(helper, EnergyRules.affords(player, 1000.0F), "creative affords anything");
+		check(helper, EnergyRules.energy(player) == EnergyRules.MAX, "and is always full");
+		helper.succeed();
+	}
+
+	// ---------------------------------------------------------------- trackers and the hunter's private mark
+
+	@GameTest
+	public void aTagShowsOnlyToItsTagger(final GameTestHelper helper) {
+		final ServerPlayer tagger = survivor(helper);
+		final ServerPlayer other = survivor(helper);
+		final Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(1, 1, 1));
+		Trackers.tag(helper.getLevel(), pig, tagger, Trackers.TIMED);
+		final long now = helper.getLevel().getGameTime();
+		check(helper, Trackers.taggedBy(pig, tagger.getUUID(), now), "tagged for the tagger");
+		check(helper, !Trackers.taggedBy(pig, other.getUUID(), now), "not for anyone else");
+		Trackers.untag(pig, tagger.getUUID());
+		check(helper, !Trackers.taggedBy(pig, tagger.getUUID(), now), "untagged");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void aQuarryMarkIsPrivateAndRunsOut(final GameTestHelper helper) {
+		final ServerPlayer hunter = survivor(helper);
+		final ServerPlayer other = survivor(helper);
+		final Pig pig = helper.spawn(EntityTypes.PIG, new BlockPos(1, 1, 1));
+		Trackers.quarry(pig, hunter, 20L);
+		final long now = helper.getLevel().getGameTime();
+		check(helper, Trackers.quarryOf(pig, hunter.getUUID(), now), "the hunter's quarry");
+		check(helper, !Trackers.quarryOf(pig, other.getUUID(), now), "nobody else's");
+		helper.runAtTickTime(30, () -> {
+			check(helper, !Trackers.quarryOf(pig, hunter.getUUID(), helper.getLevel().getGameTime()), "the mark ran out");
+			helper.succeed();
+		});
+	}
+
+	// ---------------------------------------------------------------- nanite folk land soft
+
+	@GameTest
+	public void naniteFolkTakeNoFallDamage(final GameTestHelper helper) {
+		final Zombie swarm = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
+		swarm.addTag(NanoNpcs.SWARM_TAG);
+		final Zombie plain = helper.spawn(EntityTypes.ZOMBIE, new BlockPos(3, 1, 3));
+		check(helper, NanoNpcs.nanite(swarm), "a swarm-tagged body is nanite folk");
+		check(helper, !NanoNpcs.nanite(plain), "a plain zombie isn't");
+		swarm.fallDistance = 12.0;
+		check(helper, NanoNpcs.landed(swarm, 10) == 0, "a big fall lands on one knee, unhurt");
+		swarm.fallDistance = 4.0;
+		check(helper, NanoNpcs.landed(swarm, 2) == 0, "a small one lands soft, unhurt");
+		helper.succeed();
+	}
+
+	// ---------------------------------------------------------------- streaming through, and what still holds you
+
+	private static VoxelShape shapeFor(final GameTestHelper helper, final ServerPlayer player, final BlockPos at) {
+		final BlockPos pos = helper.absolutePos(at);
+		final BlockState state = helper.getLevel().getBlockState(pos);
+		final VoxelShape original = state.getShape(helper.getLevel(), pos);
+		return SlipRules.shape(state, pos, CollisionContext.of(player), player, original);
+	}
+
+	@GameTest
+	public void barsHoldAnOrdinaryBody(final GameTestHelper helper) {
+		helper.setBlock(new BlockPos(2, 1, 2), Blocks.IRON_BARS);
+		final ServerPlayer player = survivor(helper);
+		player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1.0, 1.5)));
+		check(helper, !SlipRules.canSlip(player), "an ordinary player doesn't stream through");
+		check(helper, !shapeFor(helper, player, new BlockPos(2, 1, 2)).isEmpty(), "the bars stay solid to them");
+		check(helper, !RubberRules.rubber(player), "nobody is Rubber-folk without Kingdoms");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aNaniteBodyStreamsThroughBars(final GameTestHelper helper) {
+		helper.setBlock(new BlockPos(2, 1, 2), Blocks.IRON_BARS);
+		final ServerPlayer player = host(helper);
+		player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1.0, 1.5)));
+		check(helper, SlipRules.canSlip(player), "a nanite body streams through");
+		check(helper, shapeFor(helper, player, new BlockPos(2, 1, 2)).isEmpty(), "the world lets it through the bars");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void leavesLetANaniteBodyThrough(final GameTestHelper helper) {
+		helper.setBlock(new BlockPos(2, 1, 2), Blocks.OAK_LEAVES);
+		final ServerPlayer player = host(helper);
+		player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1.0, 1.5)));
+		check(helper, shapeFor(helper, player, new BlockPos(2, 1, 2)).isEmpty(), "a nanite body pushes through leaves");
+		final ServerPlayer plain = survivor(helper);
+		plain.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1.0, 1.5)));
+		check(helper, !shapeFor(helper, plain, new BlockPos(2, 1, 2)).isEmpty(), "an ordinary body doesn't");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aJailedNaniteBodyIsHeld(final GameTestHelper helper) {
+		helper.setBlock(new BlockPos(2, 1, 2), Blocks.IRON_BARS);
+		final ServerPlayer player = host(helper);
+		player.setPos(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1.0, 1.5)));
+		player.setAttached(HeldRules.HELD, HeldRules.JAILED);
+		check(helper, HeldRules.holdsBody(player, Blocks.IRON_BARS.defaultBlockState(), helper.getLevel(), helper.absolutePos(new BlockPos(2, 1, 2))),
+			"a cell's bars hold a jailed body");
+		check(helper, !shapeFor(helper, player, new BlockPos(2, 1, 2)).isEmpty(), "so the bars stay solid");
+		NanoAttachments.set(player, NanoAttachments.get(player).withForm(NanoForm.SWARM));
+		check(helper, shapeFor(helper, player, new BlockPos(2, 1, 2)).isEmpty(), "but the scout swarm gets through");
+		helper.succeed();
+	}
+
+	// ---------------------------------------------------------------- dead neons
+
+	@GameTest
+	public void aFaultyPanelIsMadeAsAsked(final GameTestHelper helper) {
+		final BlockState neon = Gadgets.GLOW_NANITES_BLOCK.faulty(Direction.UP, helper.absolutePos(new BlockPos(1, 1, 1)));
+		check(helper, neon.getValue(GlowNanitesBlock.FAULTY), "it's faulty");
+		check(helper, neon.getValue(net.minecraft.world.level.block.MultifaceBlock.getFaceProperty(Direction.UP)), "on the ceiling");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 200)
+	public void aDeadNeonFlickers(final GameTestHelper helper) {
+		helper.setBlock(new BlockPos(1, 2, 1), Blocks.STONE);
+		final BlockPos at = new BlockPos(1, 1, 1);
+		final BlockState neon = Gadgets.GLOW_NANITES_BLOCK.faulty(Direction.UP, helper.absolutePos(at));
+		helper.setBlock(at, neon);
+		final int start = neon.getValue(GlowNanitesBlock.LEVEL);
+		helper.succeedWhen(() -> check(helper, helper.getBlockState(at).getValue(GlowNanitesBlock.LEVEL) != start, "still at %s", start));
+	}
+
+	@GameTest(maxTicks = 100)
+	public void anOrdinaryPanelStaysPut(final GameTestHelper helper) {
+		helper.setBlock(new BlockPos(1, 2, 1), Blocks.STONE);
+		final BlockPos at = new BlockPos(1, 1, 1);
+		helper.setBlock(at, Gadgets.GLOW_NANITES_BLOCK.defaultBlockState().setValue(net.minecraft.world.level.block.MultifaceBlock.getFaceProperty(Direction.UP), true));
+		helper.runAtTickTime(80, () -> {
+			check(helper, helper.getBlockState(at).getValue(GlowNanitesBlock.LEVEL) == 3, "a sound panel stays bright");
+			helper.succeed();
+		});
+	}
+
+	// ---------------------------------------------------------------- the suit's colours
+
+	@GameTest
+	public void suitColoursPackAndUnpack(final GameTestHelper helper) {
+		final int packed = SuitColors.pack(3, 5);
+		check(helper, SuitColors.plates(packed) == 3, "plates come back");
+		check(helper, SuitColors.lights(packed) == 5, "lights come back");
+		check(helper, SuitColors.lightColor(0) == SuitColors.OWN_LIGHTS, "0 is the suit's own amethyst");
+		helper.succeed();
+	}
+}

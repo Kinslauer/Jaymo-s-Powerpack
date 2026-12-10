@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "group": "jaymoskingdoms:powder_mine_blueprint",
+  "ingredients": [
+    "jaymoskingdoms:powder_mine",
+    "jaymoskingdoms:frost_blueprint"
+  ],
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:powder_mine",
+    "components": {
+      "jaymoskingdoms:blueprint_spell": "ice"
+    }
+  }
+}

@@ -17,19 +17,26 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Octo Core's arms walking (Andy: "they should telescope further out, so they can do wall climbing and walking like
- * the tendrils"): the symbiote's walking tendrils (the web power's WebTendrilWalk) done in plate and piston. On a wall,
- * all four claws plant on it around you, a little ahead the way you're going, and step in diagonal pairs (one pair steps
- * while the other holds). Walking ({@link RigOcto#walking}), they telescope out round you to whatever there is to grab
- * (the ground, a wall, a ceiling, a tree) and carry you along between them, the upper pair ahead, the lower pair behind;
- * with a ceiling overhead the upper pair reach up and walk along it. Each claw that plants bites the block (the cracks
+ * the tendrils"): the symbiote's walking tendrils (the web power's WebTendrilWalk) done in plate and piston. Always on six
+ * arms (Andy's nanite pick Q6: "two-limb walking looks bad"): the middle pair comes out to walk on any grade of Core, and the
+ * nanites' six arms walk the same way ({@link RigOcto#armWalk}). On a wall, all six claws plant on it around you, a little
+ * ahead the way you're going, and step as two tripods, an insect's gait (upper right, middle left and lower left, then the
+ * other three; one tripod steps while the other holds). Walking, they telescope out round you to whatever there is to
+ * grab (the ground, a wall, a ceiling, a tree) and carry you along between them, the upper pair ahead, the middle pair out
+ * to the sides, the lower pair behind; with a ceiling overhead the upper pair reach up and walk along it. Each claw that plants bites the block (the cracks
  * linger, as the tendrils' do) with a clank. Worked out on every client from where the wearer is, so everyone sees the
  * same walk; the arms are posed to the planted claws by {@link RigOctoClient}'s reach.
  */
 final class RigOctoWalk {
-	/** Where each claw plants on a wall, around your middle: blocks to your right, and up (arm order: upper right, upper left, lower right, lower left). */
-	private static final double[][] HOME = {{0.9, 1.0}, {-0.9, 1.0}, {0.8, -0.9}, {-0.8, -0.9}};
-	/** Diagonal pairs: one steps while the other holds. */
-	private static final int[] PAIR = {0, 1, 1, 0};
+	/** How many arms walk: always six (the middle pair comes out for it). */
+	static final int LEGS = 6;
+	/**
+	 * Where each claw plants on a wall, around your middle: blocks to your right, and up (arm order: upper right, upper left,
+	 * lower right, lower left, middle right, middle left).
+	 */
+	private static final double[][] HOME = {{0.9, 1.0}, {-0.9, 1.0}, {0.8, -0.9}, {-0.8, -0.9}, {1.15, 0.05}, {-1.15, 0.05}};
+	/** The two tripods: one steps while the other holds. */
+	private static final int[] PAIR = {0, 1, 1, 0, 1, 0};
 	/** On a wall: a claw trails its spot this far (blocks) before it steps; it steps toward where you'll be this many ticks on. */
 	private static final double STEP_FAR = 0.7, LEAD_TICKS = 5.0;
 	/** A step: how long (ticks), how high the claw arcs off the surface (blocks), and how soon the other pair may go after. */
@@ -38,8 +45,9 @@ final class RigOctoWalk {
 	private static final double SURFACE_OUT = 0.6, SURFACE_IN = 1.6;
 	/** Walking: how far each arm telescopes out for something to grab (blocks), and how far down it looks for the ground. */
 	static final double STRIDE_REACH = 4.5, STRIDE_GROUND = 4.0;
-	/** Walking: which way each arm reaches (to your right, down, ahead): the upper pair out ahead, the lower pair out behind. */
-	private static final double[][] STRIDE_DIRS = {{0.8, -1.0, 0.8}, {-0.8, -1.0, 0.8}, {0.8, -1.0, -0.6}, {-0.8, -1.0, -0.6}};
+	/** Walking: which way each arm reaches (to your right, down, ahead): the upper pair out ahead, the lower pair out behind, the middle pair out to the sides. */
+	private static final double[][] STRIDE_DIRS = {{0.8, -1.0, 0.8}, {-0.8, -1.0, 0.8}, {0.8, -1.0, -0.6}, {-0.8, -1.0, -0.6}, {1.0, -1.0, 0.1},
+		{-1.0, -1.0, 0.1}};
 	/** With a ceiling overhead, the upper pair reach up to it instead. */
 	private static final double[][] CEILING_DIRS = {{0.55, 1.0, 0.5}, {-0.55, 1.0, 0.5}};
 	/** Walking, a claw trails its spot this far (blocks) before it steps, and steps this high. */
@@ -59,7 +67,7 @@ final class RigOctoWalk {
 	}
 
 	private static final class Walk {
-		final Leg[] legs = {new Leg(), new Leg(), new Leg(), new Leg()};
+		final Leg[] legs = {new Leg(), new Leg(), new Leg(), new Leg(), new Leg(), new Leg()};
 		final float[] pairDone = {-100.0F, -100.0F};
 		Vec3 lastPos = Vec3.ZERO;
 		Vec3 velocity = Vec3.ZERO;
@@ -73,7 +81,7 @@ final class RigOctoWalk {
 
 	/** Carried on the arms (walk on, off the ground, at least two things to grab), on any client. */
 	static boolean striding(Player player) {
-		return RigOcto.walking(player) && !player.onGround() && !player.isPassenger() && !player.isFallFlying() && !player.getAbilities().flying
+		return RigOcto.armWalk(player) && !player.onGround() && !player.isPassenger() && !player.isFallFlying() && !player.getAbilities().flying
 			&& !player.isSpectator() && anchors(player, STRIDE_REACH * player.getScale()) >= 2;
 	}
 
@@ -117,12 +125,17 @@ final class RigOctoWalk {
 		return out.toArray(new Vec3[0]);
 	}
 
+	/** Whether the arms are walking or climbing {@code player} just now (this client has their claws planted). */
+	static boolean active(Player player) {
+		return WALKS.containsKey(player.getId());
+	}
+
 	/**
 	 * This frame's planted claws for {@code player} (world positions, one per arm), or null when the arms aren't walking or
 	 * climbing. The upper pair is null while the arms hold something (they're busy).
 	 */
 	static Vec3 @Nullable [] claws(Player player, float partial, boolean busyUpper) {
-		// up on a ceiling, all four claws hold it overhead; on a wall, the wall
+		// up on a ceiling, all six claws hold it overhead; on a wall, the wall
 		Vec3 normal = RigOcto.onCeiling(player) ? new Vec3(0.0, -1.0, 0.0) : RigOcto.clinging(player) ? surface(player) : null;
 		boolean stride = false;
 		if (normal == null) {
@@ -160,9 +173,9 @@ final class RigOctoWalk {
 		right = right.lengthSqr() < 1.0E-3 ? up.cross(normal).normalize() : right.normalize();
 		Vec3 middle = feet.add(0.0, player.getBbHeight() * 0.5, 0.0);
 		Vec3 lead = walk.velocity.subtract(normal.scale(walk.velocity.dot(normal))).scale(LEAD_TICKS);
-		Vec3[] out = new Vec3[4];
+		Vec3[] out = new Vec3[LEGS];
 		int slipped = RigOcto.slipped(player);
-		for (int i = 0; i < 4; i++) {
+		for (int i = 0; i < LEGS; i++) {
 			Leg leg = walk.legs[i];
 			Vec3 away = normal;
 			Vec3 spot;
@@ -184,7 +197,7 @@ final class RigOctoWalk {
 			int pair = PAIR[i];
 			int other = 1 - pair;
 			boolean otherStepping = false;
-			for (int j = 0; j < 4; j++) {
+			for (int j = 0; j < LEGS; j++) {
 				if (PAIR[j] == other && walk.legs[j].stepStart >= 0.0F) {
 					otherStepping = true;
 				}
@@ -192,7 +205,7 @@ final class RigOctoWalk {
 			if (leg.stepStart < 0.0F && leg.foot.distanceTo(spot) > (stride ? STRIDE_STEP_FAR : STEP_FAR) * scale && !otherStepping
 				&& time - walk.pairDone[other] >= PAIR_GAP) {
 				// it trails: up it comes, and over to plant ahead (its partner goes with it)
-				for (int j = 0; j < 4; j++) {
+				for (int j = 0; j < LEGS; j++) {
 					Leg partner = walk.legs[j];
 					if (PAIR[j] == pair && partner.stepStart < 0.0F && partner.foot != null) {
 						partner.stepStart = time;
@@ -209,7 +222,7 @@ final class RigOctoWalk {
 					leg.stepStart = -1.0F;
 					walk.pairDone[pair] = time;
 					tip = spot;
-					// it bites in: the block cracks, and a clank (once a pair)
+					// it bites in: the block cracks, and a clank (once a tripod)
 					com.jaymospowers.power.web.WebCracks.crackAt(player.level(), spot, PLANT_CRACK);
 					if (i == 0 || i == 1) {
 						player.level().playLocalSound(spot.x, spot.y, spot.z, SoundEvents.CHAIN_STEP, SoundSource.PLAYERS, PLANT_VOLUME,

@@ -593,7 +593,9 @@ public final class LifeStory {
 				Answer.born(Heritage.Kind.BIOBUILT, "vats"),
 				Answer.born(Heritage.Kind.RUBBERFOLK, "fair"),
 				// (0.7.490) the beastfolk are picked at the start (a den in the wild); the Hollow are earned and have no birthplace
-				Answer.born(Heritage.Kind.BEASTFOLK, "den")));
+				Answer.born(Heritage.Kind.BEASTFOLK, "den"),
+				// (Andy's nanite pick Q8) the Swarm aren't born anywhere: they're rebuilt from a stack of who they were
+				Answer.born(Heritage.Kind.SWARM, "stack")));
 			RAISED.answers.addAll(List.of(
 				Answer.raised("farmers", Items.WHEAT_SEEDS, Stats.Stat.ENDURANCE, false),
 				Answer.raised("smiths", Items.ANVIL, Stats.Stat.MIGHT, false),
@@ -1982,6 +1984,9 @@ public final class LifeStory {
 		StoryTalk.landed(player, landed, landed == Start.CAPTIVE && hunt != null ? hunt.camp()
 			: landed == Start.CHAINED ? StoryHard.shackleCamp(player)
 			: (landed == Start.BANISHED || landed == Start.SWORN || landed == Start.SENTENCED || landed == Start.EVICTED) && roadRealm != null ? roadRealm.id() : -1);
+		// (Andy's pick, 2026-12-08) chained, an escaped captive or in the cells: old wounds, already bandaged and healing
+		CaptiveCare.oldWounds(player, landed, landed == Start.CAPTIVE && hunt != null ? hunt.camp()
+			: landed == Start.CHAINED ? StoryHard.shackleCamp(player) : -1, roadRealm);
 		// (0.7.418) and the one thing they mean to do (a page in their pack, LifeAims)
 		LifeAims.begin(player, landed, roadRealm);
 		// (Andy) a farmhand wakes in the family's bed, everything they set out with in a chest beside it (FarmhandWake)
@@ -4300,6 +4305,8 @@ public final class LifeStory {
 		// and their animals: tamed beasts go wild, their horses are no one's and trust them no more
 		ForgottenLives.bornAnew(player);
 		McaCompat.newDestiny(player);
+		// (Andy's nanite picks B2, Q8) one the Swarm woke in: it's open to this life too, and it starts from their stack's look
+		Swarms.newLife(player);
 		// a brand-new character: Kitchen's first-wake grace from the cold and heat is theirs again
 		KitchenCompat.newCharacter(player);
 		return reincarnate(player);

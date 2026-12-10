@@ -23,17 +23,18 @@ import net.minecraft.world.item.Items;
 
 /**
  * The harnessed rocks' order wheel (G held with B, the rocks out; the Attendant Blades' wheel, for stones): Harry,
- * Steer, Stone storm and Closing ring. Let go of the key over a slice (or click) and the order goes
+ * Steer, Stone storm and Closing ring, and the earth orders (Pebble barrage, Spike line, Big spike, Scrap cable). Let go of the key over a slice (or click) and the order goes
  * ({@link GravityRockOrders.Pick}); the middle cancels. It doesn't pause.
  */
 final class GravityRocksScreen extends Screen {
-	private static final int RADIUS = 60;
+	private static final int RADIUS = 78;
 	private static final int TILE = 26;
 	private static final int DEAD_ZONE = 22;
 	private static final int ACCENT = 0xFFD8B070;
 	private static final int INFO_W = 230;
 	private static final int INFO_H = 30;
-	private static final Item[] ICONS = {Items.CROSSBOW, Items.ENDER_EYE, Items.WIND_CHARGE, Items.IRON_BARS};
+	private static final Item[] ICONS = {Items.CROSSBOW, Items.ENDER_EYE, Items.WIND_CHARGE, Items.IRON_BARS,
+		Items.FLINT, Items.POINTED_DRIPSTONE, Items.DRIPSTONE_BLOCK, Items.IRON_CHAIN};
 
 	private final KeyMapping key;
 	private int selected = -1;

@@ -222,7 +222,8 @@ public final class HeritagePaths {
 			}
 		});
 		EntitySleepEvents.STOP_SLEEPING.register((entity, pos) -> {
-			if (entity instanceof ServerPlayer sp && sp.level().isBrightOutside() && atHome(sp, pos, HOME_REACH)) {
+			// (a bed's: not a night on the floor, FloorSleep)
+			if (entity instanceof ServerPlayer sp && sp.level().isBrightOutside() && FloorSleep.bedAt(sp.level(), pos) && atHome(sp, pos, HOME_REACH)) {
 				// a night slept in your own bed
 				deed(sp, Path.HL_HEARTH, 5);
 			}

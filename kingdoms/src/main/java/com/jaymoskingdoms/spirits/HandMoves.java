@@ -373,7 +373,8 @@ public final class HandMoves {
 		}
 		if (hit instanceof BlockHitResult block && hit.getType() == HitResult.Type.BLOCK) {
 			if (!reachable(level.getBlockState(block.getBlockPos()))) {
-				return false;
+				// (spirit-stands t7) Thessaly's hand goes round corners to a switch you've seen
+				return state.kind() == Spirits.THESSALY && ThessalyStand.roundCorner(player, state);
 			}
 			Vec3 at = hit.getLocation();
 			SpiritHand.reach(player, state, at, () -> {
@@ -389,7 +390,7 @@ public final class HandMoves {
 			CastHints.setPose(player, Poses.IDLE);
 			return true;
 		}
-		return false;
+		return state.kind() == Spirits.THESSALY && ThessalyStand.roundCorner(player, state);
 	}
 
 	/** A container opened from afar closes itself unless its keeper is in range: stretch their block reach until it is shut. */

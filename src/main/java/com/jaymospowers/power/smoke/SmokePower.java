@@ -90,6 +90,7 @@ public final class SmokePower implements Power {
 		SmokeChoke.init();
 		SmokeAmbush.init();
 		SmokeDouble.init();
+		SmokeLunge.init();
 		SmokeBackdraft.init();
 		SmokeFromFire.init();
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.player));
@@ -316,5 +317,16 @@ public final class SmokePower implements Power {
 	/** Every ability unlocked. */
 	static boolean mastered(Player player) {
 		return Mastery.unlocked(player) >= Mastery.ALL;
+	}
+
+	/** (Andy's pick D4, draining) every cooldown it has running ends now. */
+	@Override
+	public void refresh(ServerPlayer player) {
+		SmokeState s = state(player);
+		long now = player.level().getGameTime();
+		for (int i = 0; i < SmokeState.SLOTS; i++) {
+			s = s.withCooldown(i, now, 0);
+		}
+		set(player, s);
 	}
 }

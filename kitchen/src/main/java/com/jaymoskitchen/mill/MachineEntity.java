@@ -57,6 +57,9 @@ public class MachineEntity extends BlockEntity implements WorldlyContainer, Shaf
 	public static final int HORSE_LAP_TICKS = 100;
 	/** A shaft at speed 1 (a windmill in clear weather, a waterwheel) works this fast next to a horse. */
 	public static final float WIND_WORK_RATE = 0.75F;
+	/** A grindstone at work rumbles and dusts this often (ticks), in this colour (s1, s2). */
+	static final long GRIND_FX_TICKS = 30L;
+	static final int FLOUR_DUST = 0xF1ECDD;
 
 	private final NonNullList<ItemStack> items = NonNullList.withSize(2, ItemStack.EMPTY);
 	private MachineFluid fluid = MachineFluid.NONE;
@@ -182,8 +185,51 @@ public class MachineEntity extends BlockEntity implements WorldlyContainer, Shaf
 		return InteractionResult.SUCCESS_SERVER;
 	}
 
+	// --- worked by Kingdoms' townsfolk (Andy's village mill picks, m3, h1 and h2) ---
+
+	/** The horse tied to it just now, or null. */
+	public @Nullable UUID workerUuid() {
+		return workerUuid;
+	}
+
+	/**
+	 * Ties {@code horse} to the bar as its keeper does: led up on a rope that isn't a lead item, so nothing is handed back when
+	 * it's let go ({@link #untie}). False if this isn't a horse machine or a horse is already on it.
+	 */
+	public boolean tie(AbstractHorse horse) {
+		if (!kind().horse || !(level instanceof ServerLevel server) || worker(server) != null) {
+			return false;
+		}
+		if (horse.isLeashed()) {
+			horse.removeLeash();
+		}
+		attach(horse);
+		play(SoundEvents.LEAD_TIED, 1.0F);
+		return true;
+	}
+
+	/** Lets the tied horse go without a lead dropped (its keeper's rope goes with them). */
+	public void untie() {
+		if (workerUuid == null) {
+			return;
+		}
+		workerUuid = null;
+		workerId = -1;
+		play(SoundEvents.LEAD_UNTIED, 1.0F);
+		markUpdated();
+	}
+
+	/** One turn of a hand machine's handle by someone at it (no player): false if there's nothing to work. */
+	public boolean handTurn() {
+		if (kind().horse || kind().work == MachineKind.Work.CHOP || !(level instanceof ServerLevel server) || !canWork()) {
+			return false;
+		}
+		effort(server, null);
+		return true;
+	}
+
 	/** One turn of the handle, chop of the axe or pull of the press. */
-	private void effort(ServerLevel level, Player player) {
+	private void effort(ServerLevel level, @Nullable Player player) {
 		if (!canWork()) {
 			return;
 		}
@@ -402,6 +448,7 @@ public class MachineEntity extends BlockEntity implements WorldlyContainer, Shaf
 			return;
 		}
 		progress += Mth.TWO_PI / HORSE_LAP_TICKS * WIND_WORK_RATE * shaftRate;
+		grinding(level);
 		if (progress >= Mth.TWO_PI * kind().effort) {
 			finish(level);
 			play(switch (kind().work) {
@@ -413,6 +460,19 @@ public class MachineEntity extends BlockEntity implements WorldlyContainer, Shaf
 			syncTicks = 0;
 			markUpdated();
 		}
+	}
+
+	/**
+	 * (Andy's village mill picks, s1 and s2) While a horse or a shaft turns a grindstone at its load, the stone rumbles low
+	 * now and then and a little white dust lifts off it.
+	 */
+	private void grinding(ServerLevel level) {
+		if (kind().work != MachineKind.Work.GRIND || level.getGameTime() % GRIND_FX_TICKS != Math.floorMod(worldPosition.asLong(), GRIND_FX_TICKS)) {
+			return;
+		}
+		level.playSound(null, worldPosition, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.25F, 0.45F + level.getRandom().nextFloat() * 0.1F);
+		level.sendParticles(new net.minecraft.core.particles.DustParticleOptions(FLOUR_DUST, 1.0F), worldPosition.getX() + 0.5,
+			worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5, 4, 0.35, 0.15, 0.35, 0.0);
 	}
 
 	/** Keeps a tied horse walking round, counting how far it's gone; every lap or so finishes an item. */
@@ -442,6 +502,7 @@ public class MachineEntity extends BlockEntity implements WorldlyContainer, Shaf
 			float walked = Mth.wrapDegrees((angle - lastAngle) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
 			if (walked > 0.0F && walked < 1.0F) {
 				progress += walked;
+				grinding(level);
 				if (progress >= Mth.TWO_PI * kind().effort) {
 					finish(level);
 				} else if (++syncTicks >= 5) {

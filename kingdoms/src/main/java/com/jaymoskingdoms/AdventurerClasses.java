@@ -249,6 +249,8 @@ final class AdventurerClasses {
 				}
 				level.sendParticles(ParticleTypes.CRIT, at.x, foe.getY() + 0.2, at.z, 16, 0.8, 0.1, 0.8, 0.2);
 				level.playSound(null, v.blockPosition(), SoundEvents.MACE_SMASH_GROUND, SoundSource.NEUTRAL, 0.7F, 1.0F);
+				// (Andy's pick C2: seen often enough, a brute's smash is learned by watching: Ground Stomp)
+				Watching.sawForm(level, v, foe, "ground_stomp");
 			}
 			case THIEF -> {
 				if (d > 3.5) {
@@ -256,6 +258,8 @@ final class AdventurerClasses {
 				}
 				strike(level, v, foe, power * 0.6F);
 				effect(foe, MobEffects.POISON, 80, 0);
+				// (and a thief's stab: Marked Quarry)
+				Watching.sawForm(level, v, foe, "marked_quarry");
 				effect(v, MobEffects.SPEED, 60, 1);
 			}
 			case MONK -> {

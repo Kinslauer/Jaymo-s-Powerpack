@@ -6,7 +6,7 @@
     "B B"
   ],
   "key": {
-    "L": "minecraft:leather",
+    "L": "#jaymoskitchen:strap_leather",
     "S": "#c:strings",
     "B": "#minecraft:bundles"
   },

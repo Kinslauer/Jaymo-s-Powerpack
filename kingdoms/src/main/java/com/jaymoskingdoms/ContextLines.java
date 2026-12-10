@@ -35,6 +35,23 @@ public final class ContextLines {
 			(key, adder) -> ((java.util.function.Consumer<Object[]>) adder).accept(source));
 	}
 
+	/**
+	 * (busy-fighting picks s1, s2) The busy line for the one with entity id {@code id}: a fight names the foe, "busy
+	 * (fighting a zombie)", "busy (fighting you)". Powers shows a line's text through its lang key, and text that is no key
+	 * shows as written, so the named line is put together here.
+	 */
+	private static String busyLine(int id, String busy) {
+		String foe = "fight".equals(busy) ? ContextBusy.foe(id) : null;
+		if (foe == null) {
+			return "jaymoskingdoms.context.busy." + busy;
+		}
+		net.minecraft.locale.Language language = net.minecraft.locale.Language.getInstance();
+		if (ContextBusy.YOU.equals(foe)) {
+			return language.getOrDefault("jaymoskingdoms.context.busy.fight_you");
+		}
+		return String.format(language.getOrDefault("jaymoskingdoms.context.busy.fight_foe"), foe);
+	}
+
 	static List<String[]> lines(Player player, Entity target) {
 		List<String[]> list = new ArrayList<>();
 		if (!(target instanceof LivingEntity person) || !person.isAlive() || person.isBaby() || !(person instanceof Villager || person instanceof Folk)) {
@@ -52,7 +69,7 @@ public final class ContextLines {
 		if (mca && !person.isSleeping()) {
 			String busy = ContextBusy.why(person.getId());
 			if (busy != null) {
-				list.add(new String[] {"tap", "jaymoskingdoms.context.busy." + busy, "key.use"});
+				list.add(new String[] {"tap", busyLine(person.getId(), busy), "key.use"});
 			} else {
 				boolean known = Introductions.knownHere(person);
 				String action = Rulers.is(person) ? known ? "talk" : "bow" : known || Outlaws.is(person) ? "talk" : "greet";

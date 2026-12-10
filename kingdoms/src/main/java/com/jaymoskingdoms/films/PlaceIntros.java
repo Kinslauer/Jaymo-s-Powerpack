@@ -308,8 +308,9 @@ public final class PlaceIntros {
 		ServerLevel level = player.level();
 		var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
 		BlockPos at = player.blockPosition();
-		for (Structure structure : level.structureManager().getAllStructuresAt(at).keySet()) {
-			StructureStart start = level.structureManager().getStructureWithPieceAt(at.getX(), at.getY(), at.getZ(), structure);
+		for (java.util.Map.Entry<Structure, StructureStart> here : com.jaymoskingdoms.Loaded.structuresWithPieceAt(level, at).entrySet()) {
+			Structure structure = here.getKey();
+			StructureStart start = here.getValue();
 			Identifier id = registry.getKey(structure);
 			if (start != null && start.isValid() && id != null) {
 				offer(player, new Pending(id.toString(), start, level.getGameTime(), true));

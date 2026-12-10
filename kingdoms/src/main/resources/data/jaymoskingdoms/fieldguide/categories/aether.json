@@ -1,0 +1,10 @@
+{
+	"sort_index": 32,
+	"icon": "minecraft:textures/item/feather.png",
+	"contents": [
+		{
+			"type": "auto_populate",
+			"strategy": "jaymoskingdoms:aether"
+		}
+	]
+}

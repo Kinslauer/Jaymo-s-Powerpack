@@ -32,5 +32,7 @@ final class TinkererTree {
 		// patch 8: the extras
 		ClassTrees.add(WarExtras.CLOCK, tinkerer, 1, 2, 8, 1, 3, List.of(), List.of(WarExtras.SCRAP));
 		ClassTrees.add(WarExtras.SCRAP, tinkerer, 1, 2, 8, 2, 3, List.of(), List.of(WarExtras.CLOCK));
+		// (Mythos c2) Siege Mark: a shell in hand, sneak and the class key marks foes for your mortars
+		ClassTrees.add(com.jaymoskingdoms.SiegeMark.NODE, tinkerer, 1, 2, 12, 4, 2, List.of(), List.of());
 	}
 }

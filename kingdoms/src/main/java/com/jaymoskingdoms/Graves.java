@@ -193,6 +193,12 @@ public final class Graves {
 		return true;
 	}
 
+	/** (spirit-stands r9) {@code body} was laid in a pit: if it is one, it is filled over the body. Whether it was. */
+	public static boolean layIn(ServerLevel level, Entity body) {
+		List<BlockPos> column = hole(level, body);
+		return column != null && fill(level, body, column);
+	}
+
 	/** Lays {@code body} in the ground under a mound: false if there is no ground or no room for the mound. */
 	static boolean bury(ServerLevel level, Entity body) {
 		BlockPos at = BlockPos.containing(body.position());

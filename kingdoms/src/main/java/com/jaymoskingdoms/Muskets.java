@@ -48,6 +48,9 @@ final class Muskets {
 	/** How fast the ball flies, and how wide it may stray. */
 	static final float SPEED = 4.0F, SPREAD = 2.5F;
 
+	/** The TaCZ musket musketeers are handed: the iron bayonet musket. */
+	static final String BAYONET = "musket_bayonet_iron";
+
 	private static final Map<Folk, Long> NEXT = new WeakHashMap<>();
 	private static @Nullable Item musket;
 
@@ -74,21 +77,22 @@ final class Muskets {
 	/**
 	 * The musket a guard is handed: Jaymo's Powers' TaCZ musket when TaCZ is in (Andy: everyone uses the new guns), else
 	 * WeaponMod's (or a crossbow). (0.7.172) The TaCZ musket was gone from the pack for a while (Andy didn't like the old
-	 * TaCZ flintlocks); it's back, remade. The TaCZ musket has no bayonet yet.
+	 * TaCZ flintlocks); it's back, remade. Musketeers carry the iron bayonet musket again (Andy, 2026-12-09); pirates and
+	 * the early gunners keep the plain musket.
 	 */
 	static ItemStack musketStack() {
-		ItemStack gun = TaczGuns.gun("musket");
+		ItemStack gun = TaczGuns.gun(BAYONET);
 		return gun.isEmpty() ? new ItemStack(musket()) : gun;
 	}
 
 	/** Whether {@code stack} is a musket a guard carries: the TaCZ one or WeaponMod's (or the crossbow standing in). */
 	static boolean isMusket(ItemStack stack) {
-		return stack.is(musket()) || TaczGuns.is(stack, "musket");
+		return stack.is(musket()) || TaczGuns.is(stack, "musket") || TaczGuns.bayonet(stack);
 	}
 
 	/** Whether {@code stack} is the musket guards are handed now ({@link #musketStack}): an older one is swapped for it. */
 	static boolean current(ItemStack stack) {
-		return TaczGuns.LOADED ? TaczGuns.is(stack, "musket") : stack.is(musket());
+		return TaczGuns.LOADED ? TaczGuns.is(stack, BAYONET) : stack.is(musket());
 	}
 
 	/** A guard with his musket in hand. */

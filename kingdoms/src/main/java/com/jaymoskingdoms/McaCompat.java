@@ -316,6 +316,23 @@ public final class McaCompat {
 		return v;
 	}
 
+	/**
+	 * (A wayfarer's fixed look, {@link WayfarerLooks}) {@code villager}'s MCA genes set by name ({@code size}, {@code melanin}...)
+	 * and {@code clothes} put on, locked so nothing dresses them otherwise. Nothing without MCA.
+	 */
+	static void look(Villager villager, java.util.Map<String, Float> genes, String clothes) {
+		if (LOADED) {
+			McaBridge.look(villager, genes, clothes);
+		}
+	}
+
+	/** {@code villager}'s skin drained of its colour (MCA's melanin and blood both to nothing): the Reaper's risen. Nothing without MCA. */
+	static void pale(Villager villager) {
+		if (LOADED) {
+			McaBridge.pale(villager);
+		}
+	}
+
 	/** {@code villager} takes the free bed nearest {@code bed} as their home (MCA's own way); false without MCA or a bed. */
 	static boolean homeAt(Villager villager, ServerLevel level, BlockPos bed) {
 		return LOADED && McaBridge.homeAt(villager, level, bed);
@@ -463,6 +480,13 @@ public final class McaCompat {
 	/** (0.7.19) {@code a} and {@code b} marry (MCA); true if they did. */
 	static boolean marry(Villager a, Villager b) {
 		return LOADED && courtable(a, b) && McaBridge.marry(a, b);
+	}
+
+	/** {@code a} and {@code b}, married to each other (MCA), part; nothing without MCA. */
+	static void part(Villager a, Villager b) {
+		if (LOADED) {
+			McaBridge.part(a, b);
+		}
 	}
 
 	/** A grown MCA villager free to be engaged. */
@@ -884,6 +908,26 @@ public final class McaCompat {
 	 */
 	public static boolean storyOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
 		return LOADED && McaBridge.storyOpening(villager, player);
+	}
+
+	/** (Andy 2026-12-10) Its menu opening on {@code villager} after a talk was cut and never come back to ({@link CutTalks}): why; true if so. */
+	public static boolean cutOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		return LOADED && McaBridge.cutOpening(villager, player);
+	}
+
+	/** (Andy 2026-12-09, from MCA's dialogue) Its menu opening on {@code villager} with a topic open between you ({@link OpenTopics}): that, again; true if so. */
+	public static boolean topicOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		return LOADED && McaBridge.topicOpening(villager, player);
+	}
+
+	/** (Andy's pick b3) Its menu opening on {@code villager} just after they said something to you: the talk starts on that line; true if so. */
+	public static boolean bubbleOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		return LOADED && McaBridge.bubbleOpening(villager, player);
+	}
+
+	/** (Andy's pick b4) Its menu opening on {@code villager} with a matter open between you: a plain word, not MCA's remark; true if so. */
+	public static boolean matterOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		return LOADED && McaBridge.matterOpening(villager, player);
 	}
 
 	/** (0.7.380, from MCA's dialogue) Its menu opening on {@code villager}: what just passed between you, instead of MCA's own; true if so. */

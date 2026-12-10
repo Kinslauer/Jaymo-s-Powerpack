@@ -95,6 +95,7 @@ public final class PullApart {
 	}
 
 	public static void register() {
+		Deconstruct.register();
 		PayloadTypeRegistry.serverboundPlay().register(Pull.TYPE, Pull.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Pull.TYPE, (payload, ctx) ->
 			ctx.server().execute(() -> pull(ctx.player(), payload.containerId(), payload.slot(), payload.all())));
@@ -167,6 +168,11 @@ public final class PullApart {
 		Slot slot = menu.getSlot(number);
 		ItemStack stack = slot.getItem();
 		Parts parts = of(stack);
+		if (parts == null) {
+			// anything else made in the grid, or a Tinkers tool (Deconstruct)
+			Deconstruct.pull(player, slot, all);
+			return;
+		}
 		// a slot you can both take from and put into: not a crafting or furnace output, not a locked slot
 		if (parts == null || !slot.mayPickup(player) || !slot.mayPlace(stack)) {
 			return;

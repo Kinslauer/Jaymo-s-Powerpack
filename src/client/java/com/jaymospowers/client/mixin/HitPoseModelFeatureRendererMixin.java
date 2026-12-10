@@ -16,5 +16,6 @@ abstract class HitPoseModelFeatureRendererMixin {
 		HitReactionsClient.applyModel(submit.model(), submit.state());
 		com.jaymospowers.client.combat.StaggerPose.applyModel(submit.model(), submit.state());
 		com.jaymospowers.client.combat.BashPose.applyModel(submit.model(), submit.state());
+		com.jaymospowers.client.combat.BeastMomentsClient.applyModel(submit.model(), submit.state());
 	}
 }

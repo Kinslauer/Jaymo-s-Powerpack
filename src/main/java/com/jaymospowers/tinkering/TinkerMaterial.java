@@ -43,7 +43,7 @@ public enum TinkerMaterial {
 	AMETHYST_BRONZE("amethyst_bronze", Stats.AMETHYST_BRONZE, Trait.CRUMBLING, true),
 	PIG_IRON("pig_iron", Stats.PIG_IRON, Trait.TASTY, true),
 	SLIMESTEEL("slimesteel", Stats.SLIMESTEEL, Trait.OVERSLIME, true),
-	/** Knife metals: cobalt poisons, slimesteel slows, manyullyn weakens, queen's slime burns, hepatizon withers. */
+	/** Dagger metals (a dagger's head marks what it hits): cobalt poisons, slimesteel slows, manyullyn weakens, queen's slime burns, hepatizon withers. */
 	COBALT("cobalt", Stats.COBALT, Trait.POISONOUS, true),
 	MANYULLYN("manyullyn", Stats.MANYULLYN, Trait.WEAKENING, true),
 	QUEEN_SLIME("queen_slime", Stats.QUEEN_SLIME, Trait.BURNING, true),

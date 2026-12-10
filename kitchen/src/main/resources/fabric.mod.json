@@ -21,6 +21,35 @@
 	},
 	"mixins": [
 		"jaymoskitchen.mixins.json",
+		"jaymoskitchen.freerun.mixins.json",
+		"jaymoskitchen.freerun.moves.mixins.json",
+		"jaymoskitchen.combat.mixins.json",
+		"jaymoskitchen.rest.mixins.json",
+		"jaymoskitchen.water.mixins.json",
+		{
+			"config": "jaymoskitchen.rest.client.mixins.json",
+			"environment": "client"
+		},
+		{
+			"config": "jaymoskitchen.wheel.client.mixins.json",
+			"environment": "client"
+		},
+		{
+			"config": "jaymoskitchen.combat.client.mixins.json",
+			"environment": "client"
+		},
+		{
+			"config": "jaymoskitchen.combat.geckolib.client.mixins.json",
+			"environment": "client"
+		},
+		{
+			"config": "jaymoskitchen.freerun.client.mixins.json",
+			"environment": "client"
+		},
+		{
+			"config": "jaymoskitchen.freerun.moves.client.mixins.json",
+			"environment": "client"
+		},
 		{
 			"config": "jaymoskitchen.client.mixins.json",
 			"environment": "client"
@@ -48,6 +77,7 @@
 		"Gory_Moon (Horse Power machines, LGPL-3.0)",
 		"vectorwing (Farmer's Delight cooking, crops and art, MIT)",
 		"Alexthe666 and the Rats maintainers (Rats' rat and rat trap models, textures and sounds, LGPL-3.0)",
-		"NightBeam (Spore & Stem mushrooms, soils, cultivation log, knife and their art, Apache-2.0)"
+		"NightBeam (Spore & Stem mushrooms, soils, cultivation log, knife and their art, Apache-2.0)",
+		"Tihyo and the Legends Mod Team (Legends Mod Core player animation clips for the freerun moves, LGPL-3.0)"
 	]
 }

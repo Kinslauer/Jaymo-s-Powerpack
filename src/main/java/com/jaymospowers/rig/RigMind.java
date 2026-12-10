@@ -133,7 +133,7 @@ public final class RigMind {
 			return;
 		}
 		State state = STATES.computeIfAbsent(player.getUUID(), u -> new State());
-		state.warnings = look(player);
+		state.warnings = look(player, 1.0);
 		String personality = core.isEmpty() ? null : core.get(Rig.MIND);
 		if (personality == null) {
 			// the Helm alone shows the warnings; only the Core's Mind speaks
@@ -149,8 +149,10 @@ public final class RigMind {
 		if (now - state.lastLine < GAP) {
 			return;
 		}
+		// (Andy's nanite pick A4) with Tock, the nanites' AI, in them too, Tock takes the lead: the Mind keeps to the reactor
+		final boolean tockLeads = com.jaymospowers.power.nanite.NaniteBody.hosts(player);
 		for (Warning warning : Warning.values()) {
-			if ((state.warnings & warning.bit) == 0) {
+			if ((state.warnings & warning.bit) == 0 || tockLeads && warning != Warning.LOW_CHARGE) {
 				continue;
 			}
 			if (now - state.lastWarned[warning.ordinal()] < (warning.urgent ? REPEAT_URGENT : REPEAT)) {
@@ -167,7 +169,20 @@ public final class RigMind {
 		}
 	}
 
-	private static int look(ServerPlayer player) {
+	/**
+	 * The dangers around {@code player} right now, as {@link RigNet} warning bits (no Core needed; low charge only with one),
+	 * looked for {@code reach} times as far as the Mind looks. Tock, the nanites' AI, warns from the same look.
+	 */
+	public static int dangers(ServerPlayer player, double reach) {
+		return look(player, reach);
+	}
+
+	/** Whether {@code player} wears a Core whose Mind has woken. */
+	public static boolean awake(ServerPlayer player) {
+		return personality(Rig.core(player)) != null;
+	}
+
+	private static int look(ServerPlayer player, double reach) {
 		int bits = 0;
 		ServerLevel level = player.level();
 		if (!Rig.core(player).isEmpty() && Rig.chargeShare(player) < LOW_CHARGE) {
@@ -177,7 +192,7 @@ public final class RigMind {
 			bits |= RigNet.WARN_LOW_HEALTH;
 		}
 		Vec3 centre = player.getBoundingBox().getCenter();
-		for (Projectile projectile : level.getEntitiesOfClass(Projectile.class, player.getBoundingBox().inflate(PROJECTILE_RANGE))) {
+		for (Projectile projectile : level.getEntitiesOfClass(Projectile.class, player.getBoundingBox().inflate(PROJECTILE_RANGE * reach))) {
 			if (projectile.getOwner() == player) {
 				continue;
 			}
@@ -188,13 +203,13 @@ public final class RigMind {
 			}
 			Vec3 rel = centre.subtract(projectile.position());
 			double t = rel.dot(v) / speed2;
-			if (t > 0.0 && t < PROJECTILE_TICKS && rel.subtract(v.scale(t)).lengthSqr() < PROJECTILE_MISS * PROJECTILE_MISS) {
+			if (t > 0.0 && t < PROJECTILE_TICKS * reach && rel.subtract(v.scale(t)).lengthSqr() < PROJECTILE_MISS * PROJECTILE_MISS) {
 				bits |= RigNet.WARN_PROJECTILE;
 				break;
 			}
 		}
-		if (!level.getEntitiesOfClass(PrimedTnt.class, player.getBoundingBox().inflate(TNT_RANGE)).isEmpty()
-			|| !level.getEntitiesOfClass(Creeper.class, player.getBoundingBox().inflate(CREEPER_RANGE), c -> c.isAlive() && c.getSwellDir() > 0).isEmpty()) {
+		if (!level.getEntitiesOfClass(PrimedTnt.class, player.getBoundingBox().inflate(TNT_RANGE * reach)).isEmpty()
+			|| !level.getEntitiesOfClass(Creeper.class, player.getBoundingBox().inflate(CREEPER_RANGE * reach), c -> c.isAlive() && c.getSwellDir() > 0).isEmpty()) {
 			bits |= RigNet.WARN_EXPLOSION;
 		}
 		if (!player.onGround() && !player.isFallFlying() && player.getDeltaMovement().y < -FALLING && !RigActives.hovering(player)) {
@@ -215,7 +230,7 @@ public final class RigMind {
 				}
 			}
 		}
-		double range = Rig.augment(player) == Rig.Augment.DARKTIDE ? DARKTIDE_BEHIND_RANGE : BEHIND_RANGE;
+		double range = (Rig.augment(player) == Rig.Augment.DARKTIDE ? DARKTIDE_BEHIND_RANGE : BEHIND_RANGE) * reach;
 		Vec3 look = player.getLookAngle().multiply(1.0, 0.0, 1.0);
 		if (look.lengthSqr() > 1.0E-4) {
 			Vec3 facing = look.normalize();

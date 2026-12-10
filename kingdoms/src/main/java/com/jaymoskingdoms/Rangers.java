@@ -53,7 +53,7 @@ public final class Rangers {
 	static final int TRACK_COOLDOWN = 100, CLAIM_COOLDOWN = 24000;
 	/** What the saved favour names as the foe (the foes themselves are fixed by class, {@link #favoured}). */
 	static final String RANGED = "ranger";
-	static final String[] LANDS = {"underground", "water", "snow", "desert", "swamp", "jungle", "taiga", "mountain", "forest", "plains"};
+	public static final String[] LANDS = {"underground", "water", "snow", "desert", "swamp", "jungle", "taiga", "mountain", "forest", "plains"};
 
 	/** The favoured foe (only a name now, {@link #RANGED}) and favoured land. Saved, kept through death. */
 	record Favour(String foe, String land) {
@@ -72,6 +72,12 @@ public final class Rangers {
 	private Rangers() {
 	}
 
+	/**
+	 * Tracking with the class key marks the favoured foes whose prints were read, if still within this far (blocks): they
+	 * show through walls to the Ranger alone for this long (ticks).
+	 */
+	static final double MARK_REACH = 64.0;
+	static final int MARK_TICKS = 600;
 	/** On favoured land the favoured foe's trail shows by itself this often (ticks): the trail is never lost there. */
 	static final int TRAIL_EVERY = 60;
 	/** A menu shows at most this many lands at once. */
@@ -97,7 +103,7 @@ public final class Rangers {
 				}
 				if ((player.tickCount + player.getId()) % TRAIL_EVERY != 0 || !player.isAlive() || player.isSpectator()
 					|| !Classes.is(player, PlayerClass.RANGER) || !(player.level() instanceof ServerLevel level)
-					|| !land(level, player.blockPosition()).equals(land(player))) {
+					|| !home(level, player)) {
 					continue;
 				}
 				TrailReading.read(level, player, 1, e -> e instanceof LivingEntity living && favoured(player, living, PlayerClass.RANGER), true);
@@ -208,6 +214,15 @@ public final class Rangers {
 		return isFoe("raiders", e) || isFoe("beasts", e) || isFoe("spiders", e);
 	}
 
+	/**
+	 * Whether {@code player} stands in a favoured land: the one they claimed, or (Field Guide) a second one whose beasts they
+	 * know ({@link com.jaymoskingdoms.fieldguide.FieldGuideTies#secondLand}).
+	 */
+	static boolean home(ServerLevel level, ServerPlayer player) {
+		String here = land(level, player.blockPosition());
+		return here.equals(land(player)) || here.equals(com.jaymoskingdoms.fieldguide.FieldGuideTies.secondLand(player));
+	}
+
 	/** The Ranger's favoured land. */
 	public static String land(Player player) {
 		Favour f = player.getAttached(FAVOUR);
@@ -219,7 +234,16 @@ public final class Rangers {
 		if (!level.canSeeSky(pos) && pos.getY() < level.getSeaLevel() - 4) {
 			return "underground";
 		}
-		Holder<Biome> b = level.getBiome(pos);
+		return land(level.getBiome(pos));
+	}
+
+	/** (Field Guide) The country at {@code pos}, as a Ranger reads it ({@link #land(ServerLevel, BlockPos)}). */
+	public static String landAt(ServerLevel level, BlockPos pos) {
+		return land(level, pos);
+	}
+
+	/** The country a biome belongs to, as {@link #land(ServerLevel, BlockPos)} reads it above ground (Field Guide's chapters use it too). */
+	public static String land(Holder<Biome> b) {
 		if (b.is(BiomeTags.IS_OCEAN) || b.is(BiomeTags.IS_RIVER) || b.is(BiomeTags.IS_BEACH)) {
 			return "water";
 		}
@@ -266,7 +290,7 @@ public final class Rangers {
 			return amount;
 		}
 		// (only a Ranger has favoured land)
-		double more = FOE_DAMAGE + (cls == PlayerClass.RANGER && land(player.level(), player.blockPosition()).equals(land(player)) ? FOE_LAND_DAMAGE : 0.0);
+		double more = FOE_DAMAGE + (cls == PlayerClass.RANGER && home(player.level(), player) ? FOE_LAND_DAMAGE : 0.0);
 		return amount * (float) (1.0 + more);
 	}
 
@@ -275,7 +299,7 @@ public final class Rangers {
 		if (!(player instanceof ServerPlayer sp) || !Classes.is(sp, PlayerClass.RANGER)) {
 			return 1.0;
 		}
-		return land(sp.level(), sp.blockPosition()).equals(land(sp)) ? QUIET_LAND : QUIET;
+		return home(sp.level(), sp) ? QUIET_LAND : QUIET;
 	}
 
 	/** A Hunter's class key, tapped: read the ground, their favoured foes' prints at the farthest (held, it is the senses, {@link HunterSenses}). */
@@ -321,9 +345,14 @@ public final class Rangers {
 			return;
 		}
 		TRACKED.put(player.getUUID(), now);
-		boolean home = land(level, player.blockPosition()).equals(land(player));
-		// their favoured foe's trail is read as far and as old as any tracker reads, and stands out
-		TrailReading.read(level, player, home ? 1 : 0, e -> e instanceof LivingEntity living && favoured(player, living, PlayerClass.RANGER));
+		boolean home = home(level, player);
+		// their favoured foe's trail is read as far and as old as any tracker reads, and stands out; and the foes whose fresh
+		// prints they read are marked: they show through walls to the Ranger alone for a while (with Powers, its tracker outline)
+		for (int id : TrailReading.read(level, player, home ? 1 : 0, e -> e instanceof LivingEntity living && favoured(player, living, PlayerClass.RANGER), false)) {
+			if (level.getEntity(id) instanceof LivingEntity foe && foe.isAlive() && foe.distanceToSqr(player) <= MARK_REACH * MARK_REACH) {
+				PowersCompat.quarry(foe, player, MARK_TICKS);
+			}
+		}
 		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.ranger.tracking"));
 	}
 }

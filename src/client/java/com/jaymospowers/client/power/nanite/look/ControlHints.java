@@ -1,0 +1,290 @@
+package com.jaymospowers.client.power.nanite.look;
+
+import java.util.ArrayList;
+import java.util.List;
+import com.jaymospowers.power.nanite.NaniteBody;
+import com.jaymospowers.power.nanite.Txt;
+import com.jaymospowers.client.power.nanite.NanoInput;
+import com.jaymospowers.client.power.nanite.NanoSettings;
+import com.jaymospowers.power.nanite.form.DecoyRules;
+import com.jaymospowers.power.nanite.form.KineticRules;
+import com.jaymospowers.power.nanite.form.NanoAttachments;
+import com.jaymospowers.power.nanite.form.NanoFeatures;
+import com.jaymospowers.power.nanite.form.NanoForm;
+import com.jaymospowers.power.nanite.form.NanoState;
+import com.jaymospowers.power.nanite.form.NanoTools;
+import com.jaymospowers.power.nanite.form.SizeRules;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.resources.Identifier;
+
+/**
+ * Control hints: while you're in a form, a short list in the top-left corner of what your keys do in it right now,
+ * powers that work on top of it included (dig with an empty hand on a wall, send a decoy from the glider, and so on),
+ * the way superhero mods show a suit's keys. Only powers that are switched on are listed, with your own key bindings.
+ * In your own body it only shows something worth knowing: a decoy out, a charge ready, a giant or tiny you.
+ * Switched off with "Control hints" on the powers screen (or /nano hints off).
+ */
+public final class ControlHints {
+	private ControlHints() {
+	}
+
+	private static final int TITLE = 0xFFD27FFF;
+	private static final int KEY = 0xFFFFFFFF;
+	private static final int TEXT = 0xFFB8C4CC;
+
+	/** One line: what to press, and what it does. */
+	private record Line(String keys, String does) {
+	}
+
+	public static void register() {
+		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "control_hints"),
+			ControlHints::draw);
+	}
+
+	private static String key(final KeyMapping mapping) {
+		return mapping.getTranslatedKeyMessage().getString();
+	}
+
+	/** How to start a power: its gesture if that's on, else its own key if one is set (null: no way right now). */
+	private static String starter(final int gesture, final String gestureKeys, final KeyMapping own) {
+		if (NanoSettings.gesture(gesture)) {
+			return gestureKeys;
+		}
+		return own.isUnbound() ? null : key(own);
+	}
+
+	/** The title and lines for this player right now (no lines: nothing to show). */
+	static List<Line> lines(final LocalPlayer player, final NanoState state, final Options keys, final StringBuilder title) {
+		final List<Line> lines = new ArrayList<>();
+		final String jump = key(keys.keyJump);
+		final String crouch = key(keys.keyShift);
+		final boolean tools = NanoTools.on(player);
+		final boolean decoy = state.feature(NanoFeatures.DECOY) && DecoyRules.sendsFrom(state.form()) || DecoyRules.out(player);
+		// the size key makes you tiny in the forms that keep your size (the server's own test, SizePower); in your own
+		// body it goes unsaid
+		final boolean grow = state.feature(NanoFeatures.SIZE) && state.form() != NanoForm.HUMAN && SizeRules.keepsSize(state.form());
+		final boolean landing = state.feature(NanoFeatures.LANDING);
+		final boolean blast = state.feature(NanoFeatures.KINETIC) && KineticRules.releasesFrom(state.form())
+			&& NanoAttachments.charge(player) >= KineticRules.MIN_RELEASE;
+		switch (state.form()) {
+			case CLIMB -> {
+				title.append(Txt.s("hint.title.wall_climber", "Wall climber"));
+				lines.add(new Line(Txt.s("hint.keys.move_keys", "Move keys"), Txt.s("hint.does.climb", "climb")));
+				lines.add(new Line(jump, Txt.s("hint.does.leap_off", "leap off")));
+				lines.add(new Line(crouch, Txt.s("hint.does.let_go", "let go")));
+				if (state.feature(NanoFeatures.CHAMELEON)) {
+					lines.add(new Line(Txt.s("hint.keys.hold_still", "Hold still"), Txt.s("hint.does.blend_into_the_wall", "blend into the wall")));
+				}
+				if (tools) {
+					lines.add(new Line(Txt.s("hint.keys.empty_hand", "Empty hand"), Txt.s("hint.does.dig", "dig")));
+				}
+			}
+			case GLIDER -> {
+				title.append(Txt.s("hint.title.glider", "Glider"));
+				lines.add(new Line(Txt.s("hint.keys.look_down_up", "Look down / up"), Txt.s("hint.does.dive_float", "dive / float")));
+				if (state.feature(NanoFeatures.THRUST)) {
+					final String start = starter(com.jaymospowers.power.nanite.form.Gestures.THRUST, jump, NanoInput.THRUST_KEY);
+					if (start != null) {
+						lines.add(new Line(start, com.jaymospowers.power.nanite.form.EnergyRules.affords(player, com.jaymospowers.power.nanite.form.EnergyRules.THRUST_START)
+							? Txt.s("hint.does.thrusters", "thrusters") : Txt.s("hint.does.thrusters_no_energy", "thrusters (not enough energy)")));
+					}
+				}
+				if (landing) {
+					lines.add(new Line(Txt.s("hint.keys.hold_as_you_land", "Hold %s as you land", crouch), Txt.s("hint.does.superhero_landing", "superhero landing")));
+				}
+				if (state.feature(NanoFeatures.CLIMB) && NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.CLIMB)) {
+					lines.add(new Line(Txt.s("hint.keys.fly_into_wall", "Fly into a wall holding %s", key(keys.keyUp)), Txt.s("hint.does.grab_it", "grab it")));
+				}
+			}
+			case THRUST -> {
+				title.append(Txt.s("hint.title.thrusters", "Thrusters"));
+				lines.add(new Line(jump + " / " + crouch, Txt.s("hint.does.up_down", "up / down")));
+				lines.add(new Line(key(keys.keySprint), Txt.s("hint.does.boost", "boost")));
+				lines.add(new Line(Txt.s("hint.keys.twice", "%s twice", jump), Txt.s("hint.does.thrusters_off", "thrusters off")));
+				if (landing) {
+					lines.add(new Line(Txt.s("hint.keys.hold_as_you_land", "Hold %s as you land", crouch), Txt.s("hint.does.superhero_landing", "superhero landing")));
+				}
+				if (tools) {
+					lines.add(new Line(Txt.s("hint.keys.empty_hand", "Empty hand"), Txt.s("hint.does.dig", "dig")));
+				}
+			}
+			case BALL -> {
+				title.append(Txt.s("hint.title.ball", "Ball"));
+				lines.add(new Line(Txt.s("hint.keys.hold", "Hold %s", jump), Txt.s("hint.does.bounce_higher", "bounce higher")));
+				lines.add(new Line(Txt.s("hint.keys.hold", "Hold %s", crouch), Txt.s("hint.does.brake", "brake")));
+				lines.add(new Line(Txt.s("hint.keys.tap", "Tap %s", crouch), Txt.s("hint.does.stand_up", "stand up")));
+				if (state.feature(NanoFeatures.KINETIC) && NanoAttachments.charge(player) >= KineticRules.MIN_RELEASE) {
+					lines.add(new Line(Txt.s("hint.keys.roll_into_something", "Roll into something"), Txt.s("hint.does.kinetic_blast", "kinetic blast")));
+				}
+			}
+			case SWARM -> {
+				title.append(Txt.s("hint.title.scout_swarm", "Scout swarm"));
+				lines.add(new Line(jump + " / " + crouch, Txt.s("hint.does.up_down", "up / down")));
+				lines.add(new Line(crouch + " + " + jump, Txt.s("hint.does.pull_back_together", "pull back together")));
+			}
+			case BLOCK -> {
+				title.append(Txt.s("hint.title.block_disguise", "Block disguise"));
+				lines.add(new Line(Txt.s("hint.keys.tap", "Tap %s", crouch), Txt.s("hint.does.lock_to_the_block_grid", "lock to the block grid")));
+				lines.add(new Line(Txt.s("hint.keys.double_tap", "Double-tap %s", crouch), Txt.s("hint.does.change_back", "change back")));
+			}
+			case SQUEEZE -> {
+				title.append(Txt.s("hint.title.squeeze", "Squeeze"));
+				lines.add(new Line(Txt.s("hint.keys.let_go_of", "Let go of %s", crouch), Txt.s("hint.does.stand_up_with_room", "stand up (with room)")));
+				if (tools) {
+					lines.add(new Line(Txt.s("hint.keys.empty_hand", "Empty hand"), Txt.s("hint.does.dig_on_ahead", "dig on ahead")));
+				}
+			}
+			case BOAT -> {
+				title.append(Txt.s("hint.title.boat", "Boat"));
+				lines.add(new Line(jump, Txt.s("hint.does.get_out_and_swim", "get out and swim")));
+				lines.add(new Line(crouch, Txt.s("hint.does.dive_under_and_swim", "dive under and swim")));
+			}
+			case MOB -> {
+				title.append(Txt.s("hint.title.mob_copy", "Mob copy"));
+				lines.add(new Line(Txt.s("hint.keys.double_tap_away", "Double-tap %s looking away", crouch), Txt.s("hint.does.change_back", "change back")));
+				if (tools) {
+					lines.add(new Line(Txt.s("hint.keys.empty_hand", "Empty hand"), Txt.s("hint.does.dig", "dig")));
+				}
+			}
+			case WALL -> {
+				title.append(Txt.s("hint.title.shield_wall", "Shield wall"));
+				if (!NanoInput.WALL_KEY.isUnbound()) {
+					lines.add(new Line(Txt.s("hint.keys.let_go_of", "Let go of %s", key(NanoInput.WALL_KEY)), Txt.s("hint.does.pull_it_back_in", "pull it back in")));
+				}
+			}
+			case BRIDGE -> {
+				title.append(Txt.s("hint.title.bridge", "Bridge"));
+				lines.add(new Line(Txt.s("hint.keys.walk_across", "Walk across"), Txt.s("hint.does.it_pulls_in_behind_you", "it pulls in behind you")));
+			}
+			case GRAPPLE -> {
+				title.append(Txt.s("hint.title.grapple_arm", "Grapple arm"));
+				lines.add(new Line(Txt.s("hint.keys.or", "%s or %s", jump, crouch), Txt.s("hint.does.let_go", "let go")));
+			}
+			default -> {
+				// your own body: only what's worth knowing right now
+			}
+		}
+		if (blast) {
+			final String start = starter(com.jaymospowers.power.nanite.form.Gestures.BLAST, Txt.s("hint.keys.punch", "%s + punch", crouch), NanoInput.BLAST_KEY);
+			if (start != null) {
+				lines.add(new Line(start, Txt.s("hint.does.kinetic_blast", "kinetic blast")));
+			}
+		}
+		final boolean own = state.form() == NanoForm.HUMAN;
+		if (!NanoInput.DECOY_KEY.isUnbound()) {
+			if (DecoyRules.out(player)) {
+				lines.add(new Line(key(NanoInput.DECOY_KEY), Txt.s("hint.does.call_your_decoy_back", "call your decoy back")));
+			} else if (decoy && !own) {
+				lines.add(new Line(key(NanoInput.DECOY_KEY), Txt.s("hint.does.send_out_a_decoy", "send out a decoy")));
+			}
+		}
+		if (!NanoInput.SIZE_KEY.isUnbound()) {
+			if (SizeRules.size(player) != SizeRules.NORMAL) {
+				lines.add(new Line(key(NanoInput.SIZE_KEY), Txt.s("hint.does.back_to_your_own_size", "back to your own size")));
+			} else if (grow) {
+				// (the size key only makes you tiny: no giant, Andy's nanite pick Q5)
+				lines.add(new Line(key(NanoInput.SIZE_KEY), Txt.s("hint.does.tiny", "tiny")));
+			}
+		}
+		// nanite-ed blocks or water: carrying some, or looking at your own (first, and named, in your own body)
+		final com.jaymospowers.client.power.nanite.seed.SeedClient.Hint seeds = com.jaymospowers.client.power.nanite.seed.SeedClient.hint(Minecraft.getInstance());
+		if (seeds != null) {
+			final List<Line> seedLines = new ArrayList<>();
+			for (String[] line : seeds.lines()) {
+				seedLines.add(new Line(line[0], line[1]));
+			}
+			if (own) {
+				lines.addAll(0, seedLines);
+				title.append(seeds.title());
+			} else {
+				lines.addAll(seedLines);
+			}
+		}
+		// an enchanted book in hand with something the suit can take: the suit key soaks it in
+		Line book = null;
+		if (state.absorbed() && !NanoInput.SUIT_KEY.isUnbound()) {
+			final net.minecraft.world.item.ItemStack held = com.jaymospowers.power.nanite.server.SuitEnchanting.isBook(player.getMainHandItem()) ? player.getMainHandItem()
+				: com.jaymospowers.power.nanite.server.SuitEnchanting.isBook(player.getOffhandItem()) ? player.getOffhandItem() : null;
+			if (held != null && com.jaymospowers.power.nanite.form.SuitEnchants.merge(com.jaymospowers.power.nanite.form.SuitEnchants.of(player),
+				held.getOrDefault(net.minecraft.core.component.DataComponents.STORED_ENCHANTMENTS,
+					net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY)).any()) {
+				book = new Line(key(NanoInput.SUIT_KEY), Txt.s("hint.does.soak_this_book_into_your", "soak this book into your suit"));
+			}
+		}
+		if (own && !lines.isEmpty() && seeds == null) {
+			title.append(SizeRules.size(player) != SizeRules.NORMAL ? SizeRules.label(SizeRules.size(player))
+				: DecoyRules.out(player) ? Txt.s("hint.title.decoy_out", "Decoy out") : Txt.s("hint.title.charged", "Charged up"));
+		}
+		if (book != null) {
+			if (title.isEmpty()) {
+				title.append(Txt.s("hint.title.enchanted_book", "Enchanted book"));
+			}
+			lines.add(0, book);
+		}
+		if (own && lines.isEmpty() && !NanoSettings.wheelUsed && !NanoInput.WHEEL_KEY.isUnbound()) {
+			// new to the powers: where to find them all (until the wheel's been opened once)
+			title.append(Txt.s("hint.title.nanotech_body", "Nanites"));
+			lines.add(new Line(key(NanoInput.MENU_KEY), Txt.s("hint.does.your_powers_and_how_to", "your powers, and how to use them")));
+		}
+		if (!lines.isEmpty() && !NanoInput.WHEEL_KEY.isUnbound()) {
+			lines.add(new Line(Txt.s("hint.keys.hold", "Hold %s", key(NanoInput.WHEEL_KEY)), Txt.s("hint.does.power_wheel", "power wheel")));
+		}
+		return lines;
+	}
+
+	/** The hint box as text, for the tests: "title: keys does; keys does" (empty: none). */
+	public static String describe(final LocalPlayer player) {
+		final StringBuilder title = new StringBuilder();
+		final List<Line> lines = lines(player, NanoAttachments.get(player), Minecraft.getInstance().options, title);
+		final StringBuilder text = new StringBuilder(title).append(':');
+		for (Line line : lines) {
+			text.append(' ').append(line.keys()).append(' ').append(line.does()).append(';');
+		}
+		return lines.isEmpty() ? "nothing" : text.toString();
+	}
+
+	private static void draw(final GuiGraphicsExtractor graphics, final DeltaTracker delta) {
+		final Minecraft minecraft = Minecraft.getInstance();
+		final LocalPlayer player = minecraft.player;
+		// (the whole HUD, this included, is left out when it's hidden with F1)
+		// (nor while the power wheel is open: it shows everything itself)
+		if (player == null || !NanoSettings.hints || !NanoInput.worldHasMod() || minecraft.debugEntries.isOverlayVisible()
+			|| minecraft.gui.screen() instanceof com.jaymospowers.client.power.nanite.PowerWheel) {
+			return;
+		}
+		final NanoState state = NanoAttachments.get(player);
+		if (!state.absorbed() || !state.feature(NanoFeatures.MASTER)) {
+			return;
+		}
+		final StringBuilder title = new StringBuilder();
+		final List<Line> lines = lines(player, state, minecraft.options, title);
+		if (lines.isEmpty()) {
+			return;
+		}
+		final Font font = minecraft.font;
+		int width = font.width(title.toString());
+		for (Line line : lines) {
+			width = Math.max(width, font.width(line.keys() + "  " + line.does()));
+		}
+		final int x = 6;
+		// (below the suit's visor corner when you're suited up)
+		final int y = state.suited() ? 30 : 6;
+		final int height = 11 + lines.size() * 10;
+		graphics.fill(x - 3, y - 3, x + width + 3, y + height, 0x70000000);
+		graphics.text(font, title.toString(), x, y, TITLE, true);
+		int row = y + 12;
+		for (Line line : lines) {
+			graphics.text(font, line.keys(), x, row, KEY, true);
+			graphics.text(font, line.does(), x + font.width(line.keys() + "  "), row, TEXT, true);
+			row += 10;
+		}
+	}
+}

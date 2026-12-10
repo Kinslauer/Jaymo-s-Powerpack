@@ -18,7 +18,7 @@
     ],
     "fallback": {
       "type": "minecraft:model",
-      "model": "jaymospowers:item/held_3d/jmb/diamond_longsword"
+      "model": "jaymospowers:item/held_3d/jaymospowers/diamond_longsword"
     }
   }
 }

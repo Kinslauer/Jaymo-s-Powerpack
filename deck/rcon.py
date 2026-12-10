@@ -3,16 +3,20 @@
 
 Usage, from ~/jaymos-server:  ./rcon.py stop    ./rcon.py list    ./rcon.py "say hello"
 The port and password come from server.properties (enable-rcon=true), so the password is never typed or shown.
+Another server on the Deck (such as ~/vanilla-server): ./rcon.py --dir ~/vanilla-server "say hello" reads that
+folder's server.properties instead of this one's.
 """
 import socket
 import struct
 import sys
 from pathlib import Path
 
+FOLDER = Path(__file__).resolve().parent
+
 
 def properties():
     out = {}
-    for line in (Path(__file__).resolve().parent / "server.properties").read_text().splitlines():
+    for line in (FOLDER / "server.properties").read_text().splitlines():
         if "=" in line and not line.startswith("#"):
             key, value = line.split("=", 1)
             out[key.strip()] = value.strip()
@@ -34,6 +38,10 @@ def receive(sock):
 
 
 def main():
+    global FOLDER
+    if len(sys.argv) > 2 and sys.argv[1] == "--dir":
+        FOLDER = Path(sys.argv[2]).expanduser().resolve()
+        del sys.argv[1:3]
     if len(sys.argv) < 2:
         print(__doc__.strip())
         return 2

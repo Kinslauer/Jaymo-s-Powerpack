@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Rain barrels (Jaymo's Kitchen's, found by registry id, so Kingdoms needs no Kitchen jar to build or run): once a village's
@@ -53,6 +54,44 @@ public final class RainBarrels {
 				return;
 			}
 		}
+	}
+
+	/** How far out from a bed a house's outside barrel is looked for, and set. */
+	static final int OUTSIDE_REACH = 10;
+
+	/**
+	 * (Andy, on pick e1: "keep rain barrels outside homes that fill passively") The rain barrel outside the house whose bed is
+	 * at {@code bed}: one already there, else one set now against an outside wall under the open sky, nearest the bed first.
+	 * Null without Kitchen, or with no such spot.
+	 */
+	static @Nullable BlockPos outside(ServerLevel level, BlockPos bed) {
+		if (!Loaded.made(level, bed.offset(-OUTSIDE_REACH, 0, -OUTSIDE_REACH), bed.offset(OUTSIDE_REACH, 0, OUTSIDE_REACH))) {
+			return null;
+		}
+		for (BlockPos p : BlockPos.betweenClosed(bed.offset(-OUTSIDE_REACH, -DOWN, -OUTSIDE_REACH), bed.offset(OUTSIDE_REACH, UP, OUTSIDE_REACH))) {
+			if (WaterAsks.isBarrel(level.getBlockState(p))) {
+				return p.immutable();
+			}
+		}
+		if (!FabricLoader.getInstance().isModLoaded(KITCHEN)) {
+			return null;
+		}
+		Optional<Block> barrel = BuiltInRegistries.BLOCK.getOptional(BARREL);
+		if (barrel.isEmpty()) {
+			return null;
+		}
+		for (int r = 2; r <= OUTSIDE_REACH; r++) {
+			for (int i = -r; i <= r; i++) {
+				for (BlockPos column : new BlockPos[] {bed.offset(i, 0, -r), bed.offset(i, 0, r), bed.offset(-r, 0, i), bed.offset(r, 0, i)}) {
+					BlockPos spot = free(level, column);
+					if (spot != null && level.canSeeSky(spot)) {
+						level.setBlock(spot, barrel.get().defaultBlockState(), Block.UPDATE_ALL);
+						return spot;
+					}
+				}
+			}
+		}
+		return null;
 	}
 
 	/** The air above solid, unpathed ground in {@code column} (near the house's floor) that has a wall of the house beside it, or null. */

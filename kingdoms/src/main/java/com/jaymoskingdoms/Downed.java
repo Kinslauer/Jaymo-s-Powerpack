@@ -1,6 +1,7 @@
 package com.jaymoskingdoms;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -98,6 +99,13 @@ public final class Downed {
 		int ticks;
 		/** (0.7.453) The horse they got down from to tend them, waiting to be ridden again. */
 		@Nullable AbstractHorse horse;
+		/** What they're doing about danger round the body first, if any ({@link Rescue}): carrying them off, or fighting. */
+		Rescue.@Nullable Job job;
+		/** Ticks at their side, for looking round for danger; whether they've fed a starving player yet. */
+		int watch;
+		boolean fed;
+		/** Andy's pick: one who knows and likes the player hurries to them. */
+		boolean friend;
 
 		Tending(Villager helper) {
 			this.helper = helper;
@@ -109,6 +117,11 @@ public final class Downed {
 	private static final Map<Villager, LivingEntity> HELPING = new WeakHashMap<>();
 	/** (0.7.453) Horses waiting while their riders tend someone downed. */
 	private static final Map<AbstractHorse, Villager> WAITING = new WeakHashMap<>();
+	/**
+	 * "player/helper" → the game tick till which the downed player has told that helper to leave them be ("I can manage",
+	 * "Leave me": Andy's picks b2, f4, {@link BubbleTalk}). Not saved.
+	 */
+	private static final Map<String, Long> DECLINED = new HashMap<>();
 	/** The downed whose hands a player emptied: kept empty till they come to. Not saved. */
 	private static final Map<Mob, Boolean> EMPTIED = new WeakHashMap<>();
 
@@ -291,6 +304,66 @@ public final class Downed {
 		return TENDED.containsKey(body);
 	}
 
+	/** Who is tending {@code body} just now, or null. */
+	static @Nullable Villager tender(LivingEntity body) {
+		Tending tending = TENDED.get(body);
+		return tending == null ? null : tending.helper;
+	}
+
+	/**
+	 * (Andy's picks b2, f4) The downed {@code player} calls "Help me" to {@code v}: they come, if they're free to and their
+	 * nature has them help ({@link Temperaments#helpsPlayer}), and no one else is at it already. True when {@code v} is
+	 * tending them now (or was already).
+	 */
+	static boolean summon(ServerLevel level, ServerPlayer player, Villager v) {
+		DECLINED.remove(declineKey(player, v));
+		Tending tending = TENDED.get(player);
+		if (tending != null) {
+			return tending.helper == v;
+		}
+		if (!isDowned(player) || !helpable(player) || !canHelp(v, player) || HELPING.containsKey(v) || FieldMedics.claimed(player)
+			|| PowersCompat.isCarried(player) || player.entityTags().contains(REVIVE_TAG)
+			|| !Temperaments.helpsPlayer(level, v, player, Temperaments.placeOf(level.getServer(), level, player))) {
+			return false;
+		}
+		tendBy(level, player, v, player);
+		return true;
+	}
+
+	/**
+	 * (Andy's picks b2, f4) The downed {@code player} told {@code who} to leave them be, for {@code ticks}: if {@code who} was
+	 * tending them they step back, and they don't come again till then (others still may).
+	 */
+	static void decline(ServerPlayer player, LivingEntity who, long ticks) {
+		if (DECLINED.size() > 4096) {
+			long now = player.level().getGameTime();
+			DECLINED.values().removeIf(until -> until <= now);
+		}
+		DECLINED.put(declineKey(player, who), player.level().getGameTime() + ticks);
+		Tending tending = TENDED.get(player);
+		if (tending != null && tending.helper == who) {
+			untend(player);
+		}
+	}
+
+	/** {@code body} (a player) told {@code v} to leave them be, and that holds still. */
+	private static boolean declined(LivingEntity body, LivingEntity v) {
+		Long until = DECLINED.isEmpty() ? null : DECLINED.get(declineKey(body, v));
+		return until != null && until > body.level().getGameTime();
+	}
+
+	private static String declineKey(LivingEntity body, LivingEntity v) {
+		return body.getUUID() + "/" + v.getUUID();
+	}
+
+	/** (Andy's pick b2, "Watch out") whoever tends {@code body} looks round for danger at once. */
+	static void lookRound(LivingEntity body) {
+		Tending tending = TENDED.get(body);
+		if (tending != null) {
+			tending.watch = 0;
+		}
+	}
+
 	/** (0.7.84) {@code v} is tending someone downed just now. */
 	public static boolean helping(LivingEntity v) {
 		return v instanceof Villager villager && HELPING.containsKey(villager);
@@ -439,11 +512,19 @@ public final class Downed {
 		Villager helper = null;
 		double best = Double.MAX_VALUE;
 		double reach = HELP_RANGE * Temperaments.RANGE_KIND / 100.0;
-		for (Villager v : level.getEntitiesOfClass(Villager.class, body.getBoundingBox().inflate(reach), v -> canHelp(v, body) && !HELPING.containsKey(v))) {
+		// (Andy, 2026-12-09, his downed-rescue pick) one who ran from them for danger comes back first, once it's clear
+		if (Rescue.runner(level, body) instanceof Villager back && canHelp(back, body) && !HELPING.containsKey(back) && !declined(body, back)
+			&& (player != null ? Temperaments.helpsPlayer(level, back, player, place) : Temperaments.tendsMob(level, back, body, kin))) {
+			helper = back;
+			best = -Double.MAX_VALUE;
+		}
+		for (Villager v : level.getEntitiesOfClass(Villager.class, body.getBoundingBox().inflate(reach), v -> canHelp(v, body) && !HELPING.containsKey(v)
+			&& Rescue.mayReturn(level, v, body) && !declined(body, v))) {
 			double d = v.distanceToSqr(body);
 			double range = Temperaments.helpRange(v);
-			// (temperament picks) the kindhearted and the brave come first
-			double rank = player != null ? TemperamentWays.helperRank(v, d) : d;
+			// (temperament picks) the kindhearted and the brave come first; (Andy, 2026-12-09) and before any of them,
+			// someone who knows and likes the player
+			double rank = player != null ? TemperamentWays.helperRank(v, d) - (friend(v, player) ? 1.0E7 : 0.0) : d;
 			if (rank < best && d <= range * range
 				&& (player != null ? Temperaments.helpsPlayer(level, v, player, place) : Temperaments.tendsMob(level, v, body, kin))) {
 				best = rank;
@@ -453,8 +534,16 @@ public final class Downed {
 		if (helper == null) {
 			return;
 		}
-		TENDED.put(body, new Tending(helper));
+		tendBy(level, body, helper, player);
+	}
+
+	/** {@code helper} comes to tend {@code body} ({@code player}: the same, if it's a player). */
+	private static void tendBy(ServerLevel level, LivingEntity body, Villager helper, @Nullable ServerPlayer player) {
+		Tending tending = new Tending(helper);
+		tending.friend = player != null && friend(helper, player);
+		TENDED.put(body, tending);
 		HELPING.put(helper, body);
+		Rescue.seenTo(body);
 		level.playSound(null, helper.getX(), helper.getY(), helper.getZ(), SoundEvents.VILLAGER_AMBIENT, SoundSource.NEUTRAL, 1.0F, 1.2F);
 		if (player != null) {
 			Temperaments.comes(level, helper, player);
@@ -463,11 +552,15 @@ public final class Downed {
 
 	/** (0.7.84) The helper walks over, kneels and sees to them. True once they've been at it long enough to get them up. */
 	private static boolean tend(ServerLevel level, LivingEntity body, Tending tending) {
-		if (body.isPassenger() || body.isOnFire() || PowersCompat.isCarried(body) || !canHelp(tending.helper, body)) {
+		Villager helper = tending.helper;
+		// (carried off by their own helper, Rescue, they're still being seen to; and a helper fighting or carrying is busy with them)
+		boolean ours = PowersCompat.npcDragging(helper) == body;
+		boolean still = tending.job != null ? helper.isAlive() && !helper.isRemoved() && !isDowned(helper) && helper.level() == body.level() && !helper.isSleeping()
+			: canHelp(helper, body);
+		if (body.isPassenger() || body.isOnFire() || PowersCompat.isCarried(body) && !ours || !still) {
 			untend(body);
 			return false;
 		}
-		Villager helper = tending.helper;
 		AbstractHorse ridden = Cavalry.horse(helper);
 		boolean gotDown = ridden != null && helper.distanceToSqr(body) <= DISMOUNT_REACH * DISMOUNT_REACH;
 		if (gotDown) {
@@ -481,12 +574,56 @@ public final class Downed {
 		if (tending.horse != null && tending.horse.isAlive() && !tending.horse.isVehicle()) {
 			tending.horse.getNavigation().stop();
 		}
+		if (tending.job != null) {
+			// (Andy, 2026-12-09) danger first: carrying them off, or fighting over them (Rescue)
+			helper.setShiftKeyDown(false);
+			Rescue.Step step = Rescue.step(level, helper, body, tending.job);
+			if (step == Rescue.Step.LEAVE) {
+				untend(body);
+				if (tending.job.act == Rescue.Act.RUN) {
+					Rescue.call(level, helper, body);
+				}
+				return false;
+			}
+			if (step == Rescue.Step.BUSY) {
+				return false;
+			}
+			// safe now: back to their side, and start the tending afresh
+			tending.job = null;
+			tending.ticks = 0;
+			tending.watch = 0;
+			Rescue.halt(helper);
+		}
 		if (helper.distanceToSqr(body) > TEND_REACH * TEND_REACH) {
 			helper.setShiftKeyDown(false);
 			if (body.tickCount % 10 == 0 || gotDown) {
-				BehaviorUtils.setWalkAndLookTargetMemories(helper, body.blockPosition(), HELP_SPEED, 1);
+				// (Andy's pick) a friend hurries
+				if (tending.friend) {
+					Emergencies.hurry(helper);
+				}
+				BehaviorUtils.setWalkAndLookTargetMemories(helper, body.blockPosition(), tending.friend ? HELP_SPEED + 0.1F : HELP_SPEED, 1);
 			}
 			return false;
+		}
+		// at their side: (Andy, 2026-12-09) "anyone willing to revive you should pick you up and take you to a safe place";
+		// looked for on arrival and every second while they kneel
+		if (tending.watch++ % 20 == 0) {
+			Rescue.Job job = Rescue.begin(level, helper, body);
+			if (job != null) {
+				helper.setShiftKeyDown(false);
+				if (job.act == Rescue.Act.RUN) {
+					untend(body);
+					Rescue.call(level, helper, body);
+				} else {
+					tending.job = job;
+				}
+				return false;
+			}
+		}
+		if (!tending.fed && body instanceof ServerPlayer starving) {
+			// (his pick) a rescuer who finds them starving feeds them first
+			tending.fed = true;
+			Rescue.feed(level, helper, starving);
 		}
 		// at their side: kneeling, hands busy
 		helper.getNavigation().stop();
@@ -512,6 +649,11 @@ public final class Downed {
 		return false;
 	}
 
+	/** Andy's pick (2026-12-09): {@code v} knows {@code player} (they've been introduced) and likes them. */
+	static boolean friend(LivingEntity v, ServerPlayer player) {
+		return Introductions.knows(player, v) && Recollections.rememberer(v) && Recollections.leaning(v, player) > 0;
+	}
+
 	private static boolean canHelp(Villager v, LivingEntity body) {
 		// ((0.7.453) a rider may come too: he gets down at their side)
 		// (a vampire at night never tends the downed: Morven knelt by the one he'd fed on, got them up and fed again)
@@ -526,6 +668,9 @@ public final class Downed {
 		if (tending != null) {
 			Villager helper = tending.helper;
 			HELPING.remove(helper);
+			if (PowersCompat.npcDragging(helper) == body) {
+				PowersCompat.npcLetGo(helper);
+			}
 			helper.setShiftKeyDown(false);
 			// (0.7.453) no longer bound for them (a rider left steering into them forever, before)
 			helper.getBrain().getMemory(MemoryModuleType.WALK_TARGET).ifPresent(walk -> {

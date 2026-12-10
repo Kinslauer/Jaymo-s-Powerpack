@@ -1,0 +1,13 @@
+{
+  "asset_id": "jaymoskingdoms:entity/cat/dune",
+  "baby_asset_id": "jaymoskingdoms:entity/cat/dune_baby",
+  "spawn_conditions": [
+    {
+      "condition": {
+        "type": "minecraft:biome",
+        "biomes": "minecraft:desert"
+      },
+      "priority": 1
+    }
+  ]
+}

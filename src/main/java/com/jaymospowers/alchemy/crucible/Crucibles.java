@@ -127,6 +127,34 @@ public final class Crucibles {
 	private Crucibles() {
 	}
 
+	/**
+	 * Of the recipes that make the same item as {@code first} from the same catalyst, the one of the highest brew grade that
+	 * {@code pot} covers and {@code thrower} knows ({@code first} if none is better). Recipes run in id order, so a brew's plain
+	 * recipe ({@code draught_x}) comes before its fine and expert ones ({@code draught_x_fine}, {@code draught_x_expert}), and
+	 * without this a pot that could make an expert draught still made a plain one.
+	 */
+	public static Recipe bestGrade(Recipe first, ItemStack catalyst, EssenceList pot, net.minecraft.world.entity.player.Player thrower) {
+		Recipe best = first;
+		int bestRank = rank(first);
+		for (Recipe other : recipes) {
+			if (other == first || !other.result().item().equals(first.result().item()) || !other.matches(catalyst)) {
+				continue;
+			}
+			int r = rank(other);
+			if (r > bestRank && pot.covers(other.essences()) && com.jaymospowers.alchemy.Knowledge.knows(thrower, other.research())) {
+				best = other;
+				bestRank = r;
+			}
+		}
+		return best;
+	}
+
+	/** A recipe's brew grade as a number (higher is better), -1 for none. */
+	private static int rank(Recipe recipe) {
+		com.jaymospowers.alchemy.brewing.BrewGrade grade = com.jaymospowers.alchemy.brewing.BrewGrade.byId(recipe.result().grade());
+		return grade == null ? -1 : grade.ordinal();
+	}
+
 	/** Every catalyst recipe loaded, in id order. */
 	public static List<Recipe> recipes() {
 		return recipes;

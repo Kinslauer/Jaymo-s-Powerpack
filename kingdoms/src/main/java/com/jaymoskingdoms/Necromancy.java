@@ -134,6 +134,10 @@ public final class Necromancy {
 		// the toll is paid with a night's sleep
 		EntitySleepEvents.STOP_SLEEPING.register((entity, bed) -> {
 			var health = entity.getAttribute(Attributes.MAX_HEALTH);
+			// (on the floor it takes two nights by a fire, and none away from one: FloorSleep)
+			if (entity instanceof net.minecraft.world.entity.player.Player p && !FloorSleep.clears(p)) {
+				return;
+			}
 			if (health != null && health.removeModifier(DOOR_TOLL_ID)) {
 				if (entity instanceof ServerPlayer player) {
 					player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.death.door_healed").withStyle(ChatFormatting.GRAY));

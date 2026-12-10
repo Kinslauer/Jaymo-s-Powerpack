@@ -346,7 +346,9 @@ public final class Economy {
 		Map.entry("minecraft:kelp", 10), Map.entry("minecraft:vine", 10), Map.entry("minecraft:lily_pad", 40), Map.entry("#minecraft:small_flowers", 20),
 		Map.entry("minecraft:pink_petals", 15), Map.entry("minecraft:brown_mushroom", 40), Map.entry("minecraft:red_mushroom", 40),
 		Map.entry("minecraft:resin_clump", 150), Map.entry("minecraft:mangrove_roots", 20),
-		Map.entry("minecraft:wheat", 50), Map.entry("minecraft:wheat_seeds", 5), Map.entry("minecraft:carrot", 60), Map.entry("minecraft:potato", 50),
+		Map.entry("minecraft:wheat", 50), Map.entry("minecraft:wheat_seeds", 5),
+		// ((Andy's mill picks b5) each step from wheat adds worth: ground to flour, kneaded to dough, baked to bread)
+		Map.entry("jaymoskitchen:flour", 60), Map.entry("jaymoskitchen:dough", 100), Map.entry("minecraft:bread", 130), Map.entry("minecraft:carrot", 60), Map.entry("minecraft:potato", 50),
 		Map.entry("minecraft:beetroot", 50), Map.entry("minecraft:melon_slice", 25), Map.entry("minecraft:pumpkin", 150),
 		Map.entry("minecraft:sweet_berries", 30), Map.entry("minecraft:cocoa_beans", 60), Map.entry("minecraft:apple", 80), Map.entry("minecraft:egg", 60),
 		Map.entry("minecraft:honeycomb", 150), Map.entry("minecraft:honey_bottle", 200),

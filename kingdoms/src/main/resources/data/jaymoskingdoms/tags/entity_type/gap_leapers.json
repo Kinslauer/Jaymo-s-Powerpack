@@ -7,6 +7,18 @@
 		"minecraft:silverfish",
 		"minecraft:endermite",
 		"minecraft:enderman",
-		"jaymoskingdoms:tarantula"
+		"jaymoskingdoms:tarantula",
+		{
+			"id": "jaymoskingdoms:grave_gnawer",
+			"required": false
+		},
+		{
+			"id": "jaymoskingdoms:grave_gnawer_leader",
+			"required": false
+		},
+		{
+			"id": "graveyard:ghoul",
+			"required": false
+		}
 	]
 }

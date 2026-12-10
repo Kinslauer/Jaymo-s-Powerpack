@@ -96,15 +96,18 @@
       "replies": [
         {
           "say": "Where's the scythe?",
+          "i_say": "Right. Where do you keep the scythe?",
           "then": "cut",
           "journal": "Corin wrote to say when his harvest was, which is as near as he comes to asking. I went up. He gave me the row beside his in the low field: sixteen sheaves cut and down in the barn before the weather breaks."
         },
         {
           "say": "And if the weather wins?",
+          "i_say": "And if the weather beats us?",
           "then": "see_corin_more"
         },
         {
           "say": "I only came to say that I can't stay for it.",
+          "i_say": "I only came to tell you I can't stay for the cutting.",
           "then": "end:turned_back"
         }
       ]
@@ -119,11 +122,13 @@
       "replies": [
         {
           "say": "Where's the scythe?",
+          "i_say": "Hand me the scythe, then.",
           "then": "cut",
           "journal": "Corin wrote to say when his harvest was, which is as near as he comes to asking. I went up. He gave me the row beside his in the low field: sixteen sheaves cut and down in the barn before the weather breaks."
         },
         {
           "say": "I only came to say that I can't stay for it.",
+          "i_say": "I came to say I can't stay for it. I'm sorry.",
           "then": "end:turned_back"
         }
       ]
@@ -208,15 +213,18 @@
       "replies": [
         {
           "say": "It was good barley.",
+          "i_say": "That was fine barley.",
           "then": "end:harvest_home",
           "journal": "We ate at Corin's table, out of three bowls. I said it was good barley. He said it was middling, and looked pleased."
         },
         {
           "say": "The same week next year?",
+          "i_say": "Same week next year, then?",
           "then": "supper_next"
         },
         {
           "say": "Nothing? Not yet?",
+          "i_say": "Nothing at all? Not even yet?",
           "then": "supper_forgive"
         }
       ]

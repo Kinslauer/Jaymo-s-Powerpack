@@ -27,5 +27,7 @@ abstract class TreeBlastMixin {
 		if (self.getBlockInteraction() != Explosion.BlockInteraction.KEEP) {
 			Trees.blast(self.level(), self.center(), self.radius());
 		}
+		// (any blast, breaking or not, throws the fallen trees round it)
+		com.jaymoskingdoms.TreeStrikes.blast(self.level(), self.center(), self.radius());
 	}
 }

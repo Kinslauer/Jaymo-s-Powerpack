@@ -321,6 +321,8 @@ public final class VillagerHeritage {
 				// (0.7.490) beastfolk like the wild lands; the Hollow are earned, so only inherited
 				case BEASTFOLK -> W_BEASTFOLK * (biome.is(BiomeTags.IS_SAVANNA) || biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_JUNGLE) ? LEAN : 1);
 				case HOLLOW -> 0;
+				// (Andy's nanite pick Q2) the Swarm is a copied mind, not a bloodline: never born to anyone
+				case SWARM -> 0;
 			};
 			weights[i] = w;
 			total += w;
@@ -431,6 +433,10 @@ public final class VillagerHeritage {
 	 */
 	static Heritage.@Nullable Kind passed(Entity parent, RandomSource random) {
 		Heritage.Kind own = of(parent);
+		// (Andy's nanite pick Q2) a Swarm passes nothing on: its children are of the other parent's blood
+		if (own == Heritage.Kind.SWARM) {
+			own = null;
+		}
 		if (!(parent instanceof net.minecraft.world.entity.player.Player player)) {
 			return own;
 		}
@@ -439,7 +445,7 @@ public final class VillagerHeritage {
 			pool.add(own);
 		}
 		for (Heritage.Kind kind : Heritage.Kind.values()) {
-			if (kind.earned && kind != own && Heritage.unlocked(player, kind)) {
+			if (kind.earned && kind != own && kind != Heritage.Kind.SWARM && Heritage.unlocked(player, kind)) {
 				pool.add(kind);
 			}
 		}

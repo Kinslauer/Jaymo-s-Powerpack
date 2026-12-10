@@ -177,7 +177,8 @@ final class MenuBar {
 		if (page == null) {
 			return;
 		}
-		if (screen instanceof InventoryScreen && DarkPanels.dark()) {
+		// (the gold frame is the Reason look's; the dark UI keeps vanilla's plain rim)
+		if (screen instanceof InventoryScreen && DarkPanels.dark() && !UiStyle.GREY) {
 			ContainerScreenAccessor at = (ContainerScreenAccessor)screen;
 			UiStyle.frame(graphics, at.jaymospowers$leftPos(), at.jaymospowers$topPos(),
 				at.jaymospowers$imageWidth(), at.jaymospowers$imageHeight(), UiStyle.GOLD);

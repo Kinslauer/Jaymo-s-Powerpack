@@ -87,7 +87,31 @@ public final class Herbal {
 	/** Until when a fever is cooled (game time). */
 	private static final Map<LivingEntity, Long> COOLED = new WeakHashMap<>();
 
+	/**
+	 * How much stronger a remedy of a plant (a word in its id: "comfrey", "yarrow") is in a healer's hands, 1 for none.
+	 * Jaymo's Kingdoms sets it by reflection ({@link #setHand}): a Druid with that plant's Field Guide page.
+	 */
+	private static java.util.function.BiFunction<Player, String, Float> hand = (healer, plant) -> 1.0F;
+
 	private Herbal() {
+	}
+
+	/** Who makes a remedy stronger, and by how much (Jaymo's Kingdoms sets it). */
+	public static void setHand(java.util.function.BiFunction<Player, String, Float> strength) {
+		hand = strength;
+	}
+
+	/** How much stronger {@code healer}'s remedy of {@code plant} is (1 when no one says otherwise). */
+	static float hand(@org.jspecify.annotations.Nullable Player healer, String plant) {
+		if (healer == null) {
+			return 1.0F;
+		}
+		try {
+			Float f = hand.apply(healer, plant);
+			return f == null ? 1.0F : Math.max(1.0F, f);
+		} catch (RuntimeException e) {
+			return 1.0F;
+		}
 	}
 
 	static void register() {
@@ -115,8 +139,13 @@ public final class Herbal {
 
 	/** A knitbone poultice on {@code part}: a little healing now, and faster knitting for {@link #KNIT_TICKS}. */
 	static void knit(LivingEntity body, BodyPart part) {
-		Wounds.healPart(body, part, KNIT_NOW);
-		KNIT.computeIfAbsent(body, e -> new long[PARTS])[part.ordinal()] = body.level().getGameTime() + KNIT_TICKS;
+		knit(body, part, 1.0F);
+	}
+
+	/** As {@link #knit(LivingEntity, BodyPart)}, {@code strength} times as much and as long (a Druid's hands, {@link #hand}). */
+	static void knit(LivingEntity body, BodyPart part, float strength) {
+		Wounds.healPart(body, part, KNIT_NOW * strength);
+		KNIT.computeIfAbsent(body, e -> new long[PARTS])[part.ordinal()] = body.level().getGameTime() + Math.round(KNIT_TICKS * strength);
 		TRACKED.add(body);
 	}
 
@@ -129,10 +158,15 @@ public final class Herbal {
 
 	/** A burn salve on {@code part}: the fire out, the frost eased, and the part healing over {@link #SALVE_TICKS}. */
 	static void salve(LivingEntity body, BodyPart part) {
+		salve(body, part, 1.0F);
+	}
+
+	/** As {@link #salve(LivingEntity, BodyPart)}, healing {@code strength} times as much (a Druid's hands, {@link #hand}). */
+	static void salve(LivingEntity body, BodyPart part, float strength) {
 		body.clearFire();
 		body.setTicksFrozen(0);
 		body.removeEffect(Freezing.FREEZING);
-		mendOver(body, part, SALVE_HEAL, SALVE_TICKS);
+		mendOver(body, part, SALVE_HEAL * strength, SALVE_TICKS);
 	}
 
 	/**
@@ -203,7 +237,8 @@ public final class Herbal {
 
 	/** Chamomile tea drunk: calm sleep to come, and the pain eased a little ({@link Pain#tea(LivingEntity, float)}). */
 	static void chamomile(LivingEntity body) {
-		Pain.tea(body, CHAMOMILE_PAIN_SHARE);
+		// (a Druid with chamomile's Field Guide page brews it stronger, {@link #hand})
+		Pain.tea(body, Math.min(1.0F, CHAMOMILE_PAIN_SHARE * hand(body instanceof Player p ? p : null, "chamomile")));
 		if (body instanceof ServerPlayer player) {
 			player.addTag(CALM_SLEEP_TAG);
 		}
@@ -250,8 +285,10 @@ public final class Herbal {
 		}
 		// a calm sleep, slept long enough: every part mends, once
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			if (player.isSleeping() && player.isSleepingLongEnough() && calmSleep(player) && player.isAlive()) {
-				float heal = sleepHeal(player);
+			// (on Kingdoms' floor: half by a fire, none away from one)
+			float strength = player.isSleeping() ? com.jaymospowers.core.NightRest.strength(player) : 0.0F;
+			if (player.isSleeping() && player.isSleepingLongEnough() && strength > 0.0F && calmSleep(player) && player.isAlive()) {
+				float heal = sleepHeal(player) * strength;
 				if (healEach(player, heal)) {
 					player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.calm_sleep").withStyle(ChatFormatting.GREEN));
 				}

@@ -94,6 +94,15 @@ public final class XenoformPower implements Power {
 	public static final int RECHARGE_KNOCKOUT = 1200;
 	/** Quick change: its cost (share of the full charge) and the dizziness after (ticks). */
 	public static final float QUICK_SHARE = 0.25F;
+	/**
+	 * Power parity 9 (Andy's picks, 2026-12-09). Payout: each Flourish tier takes {@link #FLOURISH_DRAIN_PER_TIER} off every
+	 * drain of the band's charge (the ticking, hits and moves), down to {@link #FLOURISH_DRAIN_LEAST} of it. The swap: at
+	 * Flourish tier {@link #SWAP_TIER} or higher, Sneak + tap Z as an alien swaps into the dialled alien (the next on the
+	 * dial if that's you) for nothing, with no dizziness, once every {@link #SWAP_COOLDOWN} (it still needs the Quick
+	 * Change skill); the new alien's first move within {@link #SWAP_FIRST} costs no charge and cools down in half the time.
+	 */
+	public static final float FLOURISH_DRAIN_PER_TIER = 0.2F, FLOURISH_DRAIN_LEAST = 0.2F;
+	public static final int SWAP_TIER = 4, SWAP_COOLDOWN = 60, SWAP_FIRST = 60;
 	public static final int QUICK_DIZZY = 20;
 	/** The band saves you from a killing blow no more often than this; it leaves at least this much charge. */
 	public static final int SAVE_COOLDOWN = 12000, SAVE_CHARGE = 600;
@@ -169,6 +178,9 @@ public final class XenoformPower implements Power {
 	public static final class Live {
 		@Nullable XenoForm form;
 		int ticksLeft, total;
+		/** Power parity 9: the charge's slowed ticking, owed in part-points; until when the swap's first move is free; when it's ready. */
+		float drainOwed;
+		long swapFirstUntil, swapReadyAt;
 		/** The health they had as a human, given back when they turn back. */
 		float humanHealth;
 		int recharge, rechargeTotal;
@@ -540,6 +552,7 @@ public final class XenoformPower implements Power {
 		XenoBandItem.init();
 		FallenStarBlock.init();
 		XenoFinds.init();
+		XenoDash.init();
 		// (0.18.123, patch 7) the band's reforge, modules and skills
 		BandUpgrades.init();
 		FallingStars.init();
@@ -791,7 +804,12 @@ public final class XenoformPower implements Power {
 		if (live.form != null) {
 			// in a form: the charge runs down
 			int before = live.ticksLeft;
-			live.ticksLeft--;
+			// (power parity 9) the Flourish slows the ticking
+			live.drainOwed += drainScale(player);
+			while (live.drainOwed >= 1.0F) {
+				live.drainOwed -= 1.0F;
+				live.ticksLeft--;
+			}
 			com.jaymospowers.core.trials.PowerTrials.count(player, "xenoform.time", player.tickCount % 20 == 0 ? 1 : 0);
 			if (live.ult != null && charged(player) && !player.isCreative()) {
 				// (0.20.9) a reforged band burns faster as the Ultimate (directly, not through drain(), which would re-sync the HUD every tick)
@@ -1104,6 +1122,8 @@ public final class XenoformPower implements Power {
 					live.slammed = true;
 					revert(player, false, true);
 				}
+			} else if (slam && meterSwap(player, live)) {
+				// (power parity 9) Sneak + Z tapped at a high Flourish: the swap
 			} else if (slam) {
 				// (0.18.119) a tap: the form's own use for Z (Towerback's size)
 				live.body().onModeTap(player, live);
@@ -1381,6 +1401,7 @@ public final class XenoformPower implements Power {
 		MagicFx.blast(level, at.x, at.y, at.z, MagicFx.FLASH_RADIUS, COLOR);
 		level.sendParticles(MagicFx.LIGHT, at.x, at.y, at.z, 40, 0.5, 0.8, 0.5, 0.12);
 		BandFlash.flash(player, at);
+		roadChange(player, level, at);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0F, 1.6F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.PLAYERS, 0.4F, 1.8F);
 		player.sendOverlayMessage(form.name().copy().withStyle(style -> style.withColor(TextColor.fromRgb(form.color)).withBold(true)));
@@ -1391,6 +1412,52 @@ public final class XenoformPower implements Power {
 		com.jaymospowers.combat.SwapString.modeChanged(player);
 		live.hudDirty = true;
 		return true;
+	}
+
+	/** How far the change's pulse (light road) or burst (dark road) reaches, and what it does to what it meets. */
+	static final double CHANGE_RADIUS = 5.0;
+	static final double CHANGE_PUSH = 1.1;
+	static final float CHANGE_STEADY = 2.0F, CHANGE_BURN_DAMAGE = 6.0F;
+	static final int CHANGE_BURN_SECONDS = 5;
+
+	/**
+	 * The two roads of the band's slam. Light, Calming Pulse: the change lets out a pulse that pushes foes back unhurt and
+	 * steadies a downed friend nearby (a downed player: {@link com.jaymospowers.core.wounds.Downed#timeMend}, the mend that
+	 * holds the bleed-out clock; a downed tamed pet or ally that isn't a player is only healed a little). Dark, Burst Change:
+	 * the change bursts and burns everything near, bystanders too.
+	 */
+	private static void roadChange(ServerPlayer player, ServerLevel level, Vec3 at) {
+		boolean dark = com.jaymospowers.core.Roads.dark(player, INSTANCE);
+		MagicFx.ring(level, at, (float) CHANGE_RADIUS, dark ? 0xFF6A1A : COLOR);
+		for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(CHANGE_RADIUS),
+			e -> e != player && e.isAlive() && !e.isSpectator() && !(e instanceof net.minecraft.world.entity.decoration.ArmorStand)
+				&& e.distanceToSqr(player) <= CHANGE_RADIUS * CHANGE_RADIUS)) {
+			if (dark) {
+				if (com.jaymospowers.core.Roads.friend(player, near)) {
+					continue;
+				}
+				near.setRemainingFireTicks(Math.max(near.getRemainingFireTicks(), CHANGE_BURN_SECONDS * 20));
+				near.hurtServer(level, level.damageSources().inFire(), CHANGE_BURN_DAMAGE);
+				continue;
+			}
+			if (com.jaymospowers.core.wounds.Downed.isDowned(near)) {
+				boolean friend = player.isAlliedTo(near)
+					|| near instanceof net.minecraft.world.entity.OwnableEntity pet && pet.getOwnerReference() != null && player.getUUID().equals(pet.getOwnerReference().getUUID())
+					|| near instanceof ServerPlayer && !com.jaymospowers.core.Roads.setOn(player, near);
+				if (friend) {
+					if (near instanceof ServerPlayer other) {
+						com.jaymospowers.core.wounds.Downed.timeMend(other, CHANGE_STEADY, false);
+					} else {
+						near.heal(CHANGE_STEADY);
+					}
+				}
+			} else if (com.jaymospowers.core.Roads.setOn(player, near)) {
+				Vec3 away = near.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
+				Vec3 out = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize().scale(CHANGE_PUSH);
+				near.setDeltaMovement(near.getDeltaMovement().add(out.x, 0.3, out.z));
+				near.syncVelocity = true;
+			}
+		}
 	}
 
 	/**
@@ -1815,7 +1882,56 @@ public final class XenoformPower implements Power {
 			// (0.19.85) an unforged band's random timer runs on its own: hits and moves don't shorten it
 			return;
 		}
-		spend(player, live, amount);
+		spend(player, live, Math.round(amount * drainScale(player)));
+	}
+
+	/** How much of a drain the band takes, by the Flourish tier ({@link #FLOURISH_DRAIN_PER_TIER}). */
+	public static float drainScale(Player player) {
+		return Math.max(FLOURISH_DRAIN_LEAST, 1.0F - FLOURISH_DRAIN_PER_TIER * com.jaymospowers.combat.Flourish.tier(player));
+	}
+
+	/** Whether a move put on cooldown now is the swap's free first move (and uses it up). */
+	public static boolean swapFirst(ServerPlayer player, Live live) {
+		if (live.swapFirstUntil == 0L || player.level().getGameTime() > live.swapFirstUntil) {
+			return false;
+		}
+		live.swapFirstUntil = 0L;
+		return true;
+	}
+
+	/** Sneak + Z tapped as an alien at a high Flourish: straight into the dialled alien (see {@link #SWAP_TIER}). */
+	private static boolean meterSwap(ServerPlayer player, Live live) {
+		if (live.form == null || !player.isShiftKeyDown() || com.jaymospowers.combat.Flourish.tier(player) < SWAP_TIER || wild(player)) {
+			return false;
+		}
+		if (!player.isCreative() && BandUpgrades.rank(player, BandUpgrades.Skill.QUICK) == 0) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.band.need_skill", BandUpgrades.Skill.QUICK.title()).withStyle(ChatFormatting.GRAY));
+			return true;
+		}
+		long now = player.level().getGameTime();
+		if (now < live.swapReadyAt) {
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.LEVER_CLICK, SoundSource.PLAYERS, 0.5F, 0.6F);
+			return true;
+		}
+		XenoForm target = XenoForms.get(XenoformState.band(player).dialled());
+		if (target == live.form) {
+			dial(player, 1);
+			target = XenoForms.get(XenoformState.band(player).dialled());
+		}
+		if (target == null || target == live.form) {
+			return true;
+		}
+		if (target.lent() && !XenoVoices.content(player)) {
+			XenoVoices.refuse(player);
+			return true;
+		}
+		if (swap(player, live, target, 0)) {
+			Live now2 = live(player);
+			now2.swapReadyAt = now + SWAP_COOLDOWN;
+			now2.swapFirstUntil = now + SWAP_FIRST;
+			com.jaymospowers.core.trials.PowerTrials.count(player, "xenoform.quick", 1);
+		}
+		return true;
 	}
 
 	/** (0.19.85) Takes {@code amount} off a form's time as a move's own price (Fuse's Self-Destruct), charged or not. Never in creative. */
@@ -2019,5 +2135,13 @@ public final class XenoformPower implements Power {
 				player.setAttached(XenoformState.ACT, act);
 			}
 		}
+	}
+
+	/** (Andy's pick D4, draining) every cooldown it has running ends now. */
+	@Override
+	public void refresh(ServerPlayer player) {
+		Live live = live(player);
+		java.util.Arrays.fill(live.cooldownUntil, 0L);
+		live.hudDirty = true;
 	}
 }

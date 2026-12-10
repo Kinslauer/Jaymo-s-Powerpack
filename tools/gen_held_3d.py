@@ -10,6 +10,9 @@ switched off in Resource Packs like any pack):
   display_context select around each model). The sprites themselves aren't copied: the models point at the items'
   own textures, so any resource pack that repaints them still shows through.
   - The vanilla tool set (every tier of sword, pickaxe, axe, shovel, hoe), bow, crossbow, fishing rod, shears, mace.
+  - The Armory's claymores and longswords (Spartan Weaponry's sprites, tools/spartan_swords.py) in every metal but
+    iron: grip, guard and pommel thicker than the blade. The iron ones are our own cube models instead
+    (tools/blockbench/iron_greatblades.py, run from here).
   - Compass, recovery compass, clock (every frame), totem of undying, brush, saddle. (The spyglass already has its
     own 3D model in hand.)
   - Bottles: potions, splash and lingering potions, experience, honey, ominous, dragon's breath, the empty glass
@@ -101,18 +104,23 @@ def sprite(ident):
 
 # ----- voxelising ----------------------------------------------------------------------------------------------------
 def runs(img, depth_of):
-    """Each row's runs of pixels with the same depth: (x0, x1, y, depth)."""
+    """Each row's runs of pixels with the same depth: (x0, x1, y, depth). A rule marked `positional` is also told
+    where the pixel is (px, x, y, width, height)."""
     w, h = img.size
+    if getattr(depth_of, "positional", False):
+        rule = lambda x, y: depth_of(img.getpixel((x, y)), x, y, w, h)
+    else:
+        rule = lambda x, y: depth_of(img.getpixel((x, y)))
     out = []
     for y in range(h):
         x = 0
         while x < w:
-            d = depth_of(img.getpixel((x, y)))
+            d = rule(x, y)
             if d is None:
                 x += 1
                 continue
             start = x
-            while x < w and depth_of(img.getpixel((x, y))) == d:
+            while x < w and rule(x, y) == d:
                 x += 1
             out.append((start, x, y, d))
     return out
@@ -188,6 +196,29 @@ def mace_depth(px):
     return HANDLE if px[:3] in STICK else 3.0
 
 
+# Spartan Weaponry's claymore (its greatsword) and longsword sprites lie on the diagonal, pommel at the bottom left: a
+# pixel whose x + (height - 1 - y) is at most HILT[weapon] (scaled to the sprite's size) is grip, guard or pommel. The
+# grip is the leather (the same three browns in every metal); depths in model units (the claymore's sprite is 32 px,
+# half a unit each)
+SPARTAN_LEATHER = {(84, 39, 22), (158, 73, 42), (198, 92, 53)}
+SPARTAN_HILT = {"claymore": 23 / 31, "longsword": 10 / 15}
+SPARTAN_DEPTH = {"claymore": (0.55, 1.1, 1.4), "longsword": (0.6, 1.15, 1.25)}  # blade, grip, guard and pommel
+SPARTAN_METALS = ["wooden", "stone", "copper", "bronze", "steel", "golden", "diamond", "netherite"]  # iron: our own cubes
+
+
+def spartan_depth(weapon):
+    blade, grip, guard = SPARTAN_DEPTH[weapon]
+
+    def depth(px, x, y, w, h):
+        if not opaque(px):
+            return None
+        if x + (h - 1 - y) > SPARTAN_HILT[weapon] * (w - 1):
+            return blade
+        return grip if px[:3] in SPARTAN_LEATHER else guard
+    depth.positional = True
+    return depth
+
+
 # item id -> (depth rule, {layer index: (tint index or None, glow)})
 RULES = {}
 for tier in TIERS:
@@ -217,6 +248,9 @@ RULES["jaymospowers:essence_phial"] = ("bottle", {0: (0, GLOW)})
 RULES["jaymospowers:phial"] = (flat_depth(GLASS), {})
 RULES["jaymospowers:purifying_draught"] = (flat_depth(GLASS), {"all": (None, 4)})
 RULES["jaymoskitchen:milk_bottle"] = (flat_depth(GLASS), {})
+for _weapon in SPARTAN_HILT:
+    for _metal in SPARTAN_METALS:
+        RULES[f"jaymospowers:{_metal}_{_weapon}"] = (spartan_depth(_weapon), {})
 
 
 # ----- writing -------------------------------------------------------------------------------------------------------
@@ -294,7 +328,8 @@ def wrap(node, rule):
 
 # ----- JMB's Better Weapons (MIT, jmb19905; tools/jmb_weapons/LICENSE) ---------------------------------------------------
 # Andy (2026-11-14) picked its 3D models for the longsword, glaive, battlestaff (our quarterstaff), club (our cudgel) and
-# long axe (WeaponMod's battleaxe). Its templates and material palettes are copied into the pack as they are; stone and
+# long axe (WeaponMod's battleaxe). Its longsword was retired for Spartan Weaponry's sprites and our own iron one
+# (Andy's sword picks, 2026-12-09), so its longsword template isn't copied. Its templates and material palettes are copied into the pack as they are; stone and
 # copper palettes are made from its iron one, recoloured along vanilla's stone and copper sword heads. Flat in the
 # inventory as before; the quarterstaff swings across into JMB's blocking hold while raised.
 JMB = os.path.join(ROOT, "tools", "jmb_weapons")
@@ -352,6 +387,8 @@ def jmb_weapons():
     ramp_palette("stone", "stone_sword")
     ramp_palette("copper", "copper_sword")
     for f in os.listdir(os.path.join(JMB, "models")):
+        if f == "longsword_template.json":
+            continue
         model = json.load(open(os.path.join(JMB, "models", f), encoding="utf-8"))
         model.pop("parent", None)
         model.pop("textures", None)  # each weapon names its own
@@ -360,7 +397,7 @@ def jmb_weapons():
     count = 0
     for tier in ("wooden", "stone", "iron", "golden", "diamond", "netherite"):
         pal = JMB_TEX + JMB_PALETTE[tier]
-        for kind, template in (("longsword", "longsword_template"), ("glaive", "glaive_template")):
+        for kind, template in (("glaive", "glaive_template"),):
             held = jmb_model(template, f"{tier}_{kind}", {"0": pal, "particle": pal})
             jmb_item(NS, f"{tier}_{kind}", f"{NS}:item/armory/{tier}_{kind}", {"type": "minecraft:model", "model": held})
             count += 1
@@ -383,6 +420,15 @@ def jmb_weapons():
         jmb_item("weaponmod", f"battleaxe.{metal}", f"weaponmod:item/battleaxe.{metal}", {"type": "minecraft:model", "model": held})
         count += 1
     return count
+
+def iron_greatblades():
+    """The iron claymore and longsword: our own cube models (tools/blockbench/iron_greatblades.py)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("iron_greatblades", os.path.join(ROOT, "tools", "blockbench", "iron_greatblades.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    module.main()
+
 
 # ----- blocks --------------------------------------------------------------------------------------------------------
 def box(x0, y0, z0, x1, y1, z1, faces):
@@ -476,6 +522,13 @@ def main():
           {"parent": "minecraft:block/cube_all", "textures": {"all": "minecraft:block/smooth_stone"}}, compact=False)
     jmb = jmb_weapons()
     print(len(RULES), "items,", sum(1 for v in made.values() if v), "held models,", jmb, "JMB weapons")
+    iron_greatblades()
+    # Kingdoms' weapons that remember (WeaponDeeds): their stain, polish and notches on the 3D swords and axes
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("gen_weapon_marks", os.path.join(ROOT, "tools", "gen_weapon_marks.py"))
+    marks = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(marks)
+    marks.run(sys.argv[1])
 
 
 if __name__ == "__main__":

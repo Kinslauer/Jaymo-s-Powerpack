@@ -137,6 +137,8 @@ public final class Karma {
 		malice("arson", 8.0F);
 		malice("wildfire", 3.0F);
 		malice("vandal", 2.0F);
+		// (Andy's water pick a1) a town's well fouled with filth, seen or not
+		malice("foul_well", 6.0F);
 		malice("crop", 1.0F);
 		malice("livestock", 2.0F);
 		malice("trespass", 1.0F);
