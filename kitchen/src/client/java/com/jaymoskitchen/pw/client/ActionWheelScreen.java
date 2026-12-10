@@ -44,9 +44,10 @@ import net.minecraft.world.item.Items;
 final class ActionWheelScreen extends Screen {
 	/** The slots, by the number kept for a tap. */
 	private static final int SIT = 0, WAVE = 1, TAUNT = 2, CLAP = 3, WHISTLE = 4, SNAP = 5, SHUSH = 6, CHEER = 7, BOW = 8, LAUGH = 9,
-		BIRD_CALL = 10, STOMP = 11, EXPRESSIONS = 12, COMBAT = 13, GRIP = 14, WEAPON_STRING = 15, LIE_DOWN = 16;
+		BIRD_CALL = 10, STOMP = 11, EXPRESSIONS = 12, COMBAT = 13, GRIP = 14, WEAPON_STRING = 15, LIE_DOWN = 16,
+		SHADOWBOX = 17;
 	private static final String[] IDS = {"sit", "wave", "taunt", "clap", "whistle", "snap", "shush", "cheer", "bow", "laugh",
-		"bird_call", "stomp", "expressions", "combat", "grip", "weapon_string", "lie_down"};
+		"bird_call", "stomp", "expressions", "combat", "grip", "weapon_string", "lie_down", "shadowbox"};
 
 	/** The two slices, clockwise from the top. */
 	private static final int SKILLS = 0, GESTURES = 1;
@@ -63,7 +64,7 @@ final class ActionWheelScreen extends Screen {
 	/** Every slot of a slice, clockwise from the top, before what the player can't use is left out. */
 	private static final int[][] SECTION_SLOTS = {
 		{COMBAT, GRIP, WEAPON_STRING},
-		{SIT, LIE_DOWN, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS}};
+		{SIT, LIE_DOWN, SHADOWBOX, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS}};
 
 	/** The first ring's radius; a ring of slots' radius for many slots and for few ({@link #FEW} or less). */
 	private static final int MAIN_RADIUS = 80, RADIUS = 86, SMALL_RADIUS = 62, FEW = 8;
@@ -160,6 +161,7 @@ final class ActionWheelScreen extends Screen {
 			case WEAPON_STRING -> Items.WRITABLE_BOOK;
 			case SIT -> Items.OAK_STAIRS;
 			case LIE_DOWN -> Items.CAMPFIRE;
+			case SHADOWBOX -> Items.TARGET;
 			case TAUNT -> Items.GOAT_HORN;
 			case CLAP -> Items.NOTE_BLOCK;
 			case WHISTLE -> Items.BELL;
@@ -336,6 +338,8 @@ final class ActionWheelScreen extends Screen {
 			}
 			// lie down on the floor where you stand: asleep at night, resting by day (rest.LieDown)
 			case LIE_DOWN -> com.jaymoskitchen.client.rest.CuddleClient.lieDown();
+			// throw combos at nothing, only for the look, until you move or Sneak (core.Meditate; the I key held does it too)
+			case SHADOWBOX -> ClientPlayNetworking.send(new com.jaymoskitchen.pw.core.Meditate.Shadow(com.jaymoskitchen.pw.core.Meditate.Shadow.TOGGLE));
 			case WAVE -> ClientPlayNetworking.send(new Emotes.Play(Emotes.WAVE));
 			case TAUNT -> ClientPlayNetworking.send(new Emotes.Play(Emotes.TAUNT));
 			case CLAP -> ClientPlayNetworking.send(new Emotes.Play(Emotes.CLAP));

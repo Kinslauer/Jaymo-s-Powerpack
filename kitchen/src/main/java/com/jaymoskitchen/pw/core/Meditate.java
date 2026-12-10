@@ -36,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Sitting, from Powers' meditation (Kitchen keeps only the sit: no meditation key, shadowboxing or mastery).
+ * Sitting and shadowboxing, from Powers' meditation (Kitchen keeps no mastery or training from it).
  *
  * <p><b>Sit anywhere</b>, after Actions &amp; Stuff's idea: anyone who stands still, sneaking and looking down past
  * {@link #SIT_PITCH}, for {@link #SIT_TICKS} (5 s) sits down cross-legged where they are, and stays sat after letting go of
@@ -46,6 +46,11 @@ import org.jspecify.annotations.Nullable;
  * {@code #jaymoskitchen:seats} with an empty hand, or pick Sit on the ] wheel, and you sit at once (on the seat you look
  * at, else on the ground). Sitting again while sat changes how you sit ({@link #POSES} of each); pressing Sneak gets you
  * up. The state is synced to everyone so every client draws the pose (MeditatePose).
+ *
+ * <p><b>Shadowboxing</b>, only for the look (Andy: "keep shadowboxing as strictly cosmetic"): hold the Shadowbox key (I,
+ * as in Powers) or pick Shadowbox on the ] wheel and you throw combos at nothing ({@link Shadowbox}), a swish and a puff
+ * of air on every blow. It earns nothing, heals nothing and hits no one. Held, it settles in again once you stand still;
+ * picked on the wheel, it goes on until you move, press Sneak or pick it again.
  */
 public final class Meditate {
 	/** Ticks of stillness before it starts counting (sitting down, finding the rhythm). */
@@ -63,8 +68,8 @@ public final class Meditate {
 	public static final int POSES = 4;
 
 	/**
-	 * On a sitting player: since when (game time), the kind (always {@link #MEDITATING} in Kitchen; Powers' record shape is
-	 * kept), no combos, which way they sit ({@code pose}, 0 to {@link #POSES} - 1) and, on a seat, the way the seat faces ({@code seatYaw},
+	 * On a sitting or shadowboxing player: since when (game time), the kind ({@link #MEDITATING} or {@link #SHADOWBOXING};
+	 * Kitchen has no heavy stance), the shadowboxing combos ({@link Shadowbox#ALL}), which way they sit ({@code pose}, 0 to {@link #POSES} - 1) and, on a seat, the way the seat faces ({@code seatYaw},
 	 * degrees; NaN on the ground).
 	 */
 	public record State(long since, int kind, int combos, int pose, float seatYaw) {
@@ -82,6 +87,18 @@ public final class Meditate {
 		}
 	}
 
+	/** The Shadowbox key going down or up, or Shadowbox picked on the ] wheel ({@link #TOGGLE}). */
+	public record Shadow(int action) implements CustomPacketPayload {
+		public static final int UP = 0, DOWN = 1, TOGGLE = 2;
+		public static final CustomPacketPayload.Type<Shadow> TYPE = new CustomPacketPayload.Type<>(JaymosPowers.id("shadowbox"));
+		public static final StreamCodec<ByteBuf, Shadow> CODEC = ByteBufCodecs.VAR_INT.map(Shadow::new, Shadow::action);
+
+		@Override
+		public CustomPacketPayload.Type<Shadow> type() {
+			return TYPE;
+		}
+	}
+
 	/** (0.19.67) A seat someone sits on: the block, and where and which way they sit. */
 	record Seat(BlockPos pos, Vec3 at, float yaw) {
 	}
@@ -92,6 +109,9 @@ public final class Meditate {
 	/** Where each was last tick; when each may sit again after a hit (game time). */
 	/** (Motion patch 0) Players sat down by looking down (no key held); how long each has been looking down, sneaking and still. */
 	private static final Set<UUID> SITTING = new HashSet<>();
+	/** Who holds the Shadowbox key; who picked Shadowbox on the wheel (shadowboxing until they move or Sneak). */
+	private static final Set<UUID> HELD = new HashSet<>();
+	private static final Set<UUID> LATCHED = new HashSet<>();
 	private static final Map<UUID, Integer> LOOKING_DOWN = new HashMap<>();
 	private static final Map<UUID, Vec3> LAST = new HashMap<>();
 	private static final Map<UUID, Long> BROKEN_UNTIL = new HashMap<>();
@@ -105,6 +125,8 @@ public final class Meditate {
 	}
 
 	public static void init() {
+		PayloadTypeRegistry.serverboundPlay().register(Shadow.TYPE, Shadow.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Shadow.TYPE, (payload, ctx) -> shadow(ctx.player(), payload.action()));
 		ServerTickEvents.END_SERVER_TICK.register(Meditate::tick);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
 			if (entity instanceof ServerPlayer player && damageTaken > 0.0F) {
@@ -118,6 +140,8 @@ public final class Meditate {
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			HELD.clear();
+			LATCHED.clear();
 			LAST.clear();
 			BROKEN_UNTIL.clear();
 			SITTING.clear();
@@ -130,6 +154,8 @@ public final class Meditate {
 	}
 
 	private static void forget(UUID id) {
+		HELD.remove(id);
+		LATCHED.remove(id);
 		LAST.remove(id);
 		BROKEN_UNTIL.remove(id);
 		SITTING.remove(id);
@@ -138,6 +164,33 @@ public final class Meditate {
 		SNEAKING.remove(id);
 		GROUND_POSE.remove(id);
 		SEAT_POSE.remove(id);
+	}
+
+	/** The Shadowbox key or the wheel's Shadowbox ({@link Shadow}). */
+	private static void shadow(ServerPlayer player, int action) {
+		UUID id = player.getUUID();
+		if (action == Shadow.UP) {
+			// letting go only ends a held shadowbox, never a sit or one picked on the wheel
+			if (HELD.remove(id) && !LATCHED.contains(id)) {
+				stop(player);
+			}
+			return;
+		}
+		if (action == Shadow.TOGGLE && (LATCHED.contains(id) || HELD.contains(id))) {
+			HELD.remove(id);
+			LATCHED.remove(id);
+			stop(player);
+			return;
+		}
+		if (SITTING.remove(id)) {
+			// up off the ground (or the seat) and into the stance
+			SEATED.remove(id);
+			SNEAKING.remove(id);
+			stop(player);
+		}
+		(action == Shadow.TOGGLE ? LATCHED : HELD).add(id);
+		// a wheel pick is over on the next Sneak press, not the Sneak held when it began
+		SNEAKING.put(id, player.isShiftKeyDown());
 	}
 
 	/** Whether this player sits (on the ground or a seat). */
@@ -192,6 +245,10 @@ public final class Meditate {
 	static void sitDown(ServerPlayer player, @Nullable Seat seat) {
 		UUID id = player.getUUID();
 		LOOKING_DOWN.remove(id);
+		if (HELD.remove(id) | LATCHED.remove(id)) {
+			// sitting down ends a shadowbox
+			stop(player);
+		}
 		if (seat != null) {
 			player.connection.teleport(seat.at().x, seat.at().y, seat.at().z, seat.yaw(), player.getXRot());
 			SEATED.put(id, seat);
@@ -230,7 +287,7 @@ public final class Meditate {
 	private static void watchForSitting(MinecraftServer server) {
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			UUID id = player.getUUID();
-			if (SITTING.contains(id)) {
+			if (SITTING.contains(id) || HELD.contains(id) || LATCHED.contains(id)) {
 				continue;
 			}
 			Vec3 at = player.position();
@@ -249,6 +306,7 @@ public final class Meditate {
 
 	private static void tick(MinecraftServer server) {
 		watchForSitting(server);
+		shadowTick(server);
 		if (SITTING.isEmpty()) {
 			return;
 		}
@@ -296,6 +354,62 @@ public final class Meditate {
 		}
 	}
 
+	/**
+	 * Everyone shadowboxing: it needs you still (a held key settles in again once you are; a wheel pick is over once you
+	 * move or press Sneak), then combos at nothing with a swish and a puff of air on every blow. Nothing else comes of it.
+	 */
+	private static void shadowTick(MinecraftServer server) {
+		if (HELD.isEmpty() && LATCHED.isEmpty()) {
+			return;
+		}
+		Set<UUID> boxers = new HashSet<>(HELD);
+		boxers.addAll(LATCHED);
+		for (UUID id : boxers) {
+			ServerPlayer player = server.getPlayerList().getPlayer(id);
+			if (player == null) {
+				forget(id);
+				continue;
+			}
+			ServerLevel level = player.level();
+			long now = level.getGameTime();
+			Vec3 at = player.position();
+			Vec3 was = LAST.put(id, at);
+			boolean still = was != null && at.distanceToSqr(was) < STILL;
+			boolean sneak = player.isShiftKeyDown();
+			boolean sneaked = sneak && !SNEAKING.getOrDefault(id, sneak);
+			SNEAKING.put(id, sneak);
+			boolean latched = LATCHED.contains(id) && !HELD.contains(id);
+			if (!still || !canMeditate(player) || latched && sneaked) {
+				if (latched) {
+					LATCHED.remove(id);
+					SNEAKING.remove(id);
+				}
+				stop(player);
+				continue;
+			}
+			State state = player.getAttached(STATE);
+			if (state == null || state.kind() != SHADOWBOXING) {
+				state = new State(now, SHADOWBOXING, Shadowbox.ALL, 0, Float.NaN);
+				player.setAttached(STATE, state);
+			}
+			long time = now - state.since();
+			if (time < SETTLE) {
+				continue;
+			}
+			Shadowbox.Step step = Shadowbox.step(time, state.combos());
+			if (step.move() != null && step.into() == (int)(step.length() * Shadowbox.STRIKE)) {
+				// a blow thrown at nothing: the swish, a puff of air off the fist (or the foot, lower and heavier)
+				boolean kick = step.move().kick;
+				Vec3 look = Vec3.directionFromRotation(0.0F, player.getYRot());
+				level.playSound(null, player.getX(), player.getY(), player.getZ(),
+					kick ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.PLAYERS, kick ? 0.3F : 0.35F,
+					kick ? 0.88F : 1.1F);
+				level.sendParticles(ParticleTypes.CLOUD, player.getX() + look.x * (kick ? 1.1 : 0.8), player.getY() + (kick ? 0.9 : 1.3),
+					player.getZ() + look.z * (kick ? 1.1 : 0.8), 1, 0.05, 0.05, 0.05, 0.01);
+			}
+		}
+	}
+
 	/** This player's meditation (on either side), or null. */
 	public static @Nullable State of(Player player) {
 		return player.getAttached(STATE);
@@ -307,8 +421,9 @@ public final class Meditate {
 		return state == null ? -1L : player.level().getGameTime() - state.since();
 	}
 
-	/** Kitchen has no shadowboxing: always false. */
+	/** Whether this player is shadowboxing (on either side). */
 	public static boolean shadowboxing(Player player) {
-		return false;
+		State state = of(player);
+		return state != null && state.kind() != MEDITATING;
 	}
 }
