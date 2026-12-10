@@ -24130,3 +24130,9 @@ chunks round its middle, down from 12).
 - When a farmstead prospector finds ore showing, they judge how much shows round it. A showing with four or more blocks of ore together is a good seam.
 - On a market trip, the prospector sells word of their best good seam within 128 blocks of the town, paid from its treasury, unless the town's mine is already near it.
 - The town keeps the word for up to twelve days. Once its own mine isn't being dug, its builders begin a new mine into the seam, which is the town's mine from then on, and its miners work it there. A town with no mine yet waits for the seam rather than siting one of its own.
+
+## 0.19.7 (2026-12-10): ops can pick any locked start (#3088)
+
+- **Life story**: an op (gamemaster permission) sees every locked start as open and can take it with "Live this life", with no deed or secret past. The server checks it too (`RoadLocks.op`, used by `RoadLocks.opened` and `RoadLocks.allowed`).
+- A start forced shut with `/kingdom roads lock` stays shut to ops as well, so the locked look can still be tried. "Let fate decide" still only deals starts the player earned (`RoadLocks.fateMay`).
+- Built; not played.
