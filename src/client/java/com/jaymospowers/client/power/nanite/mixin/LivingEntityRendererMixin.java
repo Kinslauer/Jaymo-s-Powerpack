@@ -165,13 +165,33 @@ public abstract class LivingEntityRendererMixin {
 		final float xRot,
 		final Operation<Void> original
 	) {
-		if (state instanceof AvatarRenderState avatar && !(layer instanceof HumanoidArmorLayer) && !(layer instanceof com.jaymospowers.client.power.nanite.look.NaniteArmor)) {
+		if (state instanceof AvatarRenderState avatar && !(layer instanceof HumanoidArmorLayer) && !(layer instanceof com.jaymospowers.client.power.nanite.look.NaniteArmor)
+			&& !nanotech$mcaBody(layer)) {
 			final PlayerFrame frame = CloudRegistry.open(avatar.id);
 			if (frame != null && frame.hideExtras) {
 				return;
 			}
 		}
 		original.call(layer, poseStack, collector, light, state, yRot, xRot);
+	}
+
+	/** MCA's villager look layers (skin, clothes, hair, face): MCA's body, which McaBodyCubesMixin turns into the cloud's cubes. */
+	@org.spongepowered.asm.mixin.Unique
+	private static @Nullable Class<?> nanotech$mcaLayer;
+	@org.spongepowered.asm.mixin.Unique
+	private static boolean nanotech$mcaLooked;
+
+	@org.spongepowered.asm.mixin.Unique
+	private static boolean nanotech$mcaBody(final RenderLayer<?, ?> layer) {
+		if (!nanotech$mcaLooked) {
+			nanotech$mcaLooked = true;
+			try {
+				nanotech$mcaLayer = Class.forName("net.conczin.mca.client.render.layer.VillagerLayer", false, layer.getClass().getClassLoader());
+			} catch (ClassNotFoundException | LinkageError e) {
+				nanotech$mcaLayer = null; // no MCA
+			}
+		}
+		return nanotech$mcaLayer != null && nanotech$mcaLayer.isInstance(layer);
 	}
 
 	/**

@@ -172,6 +172,10 @@ public final class NanoScreen extends OptionsSubScreen {
 			lookSwitch("climbview", "Climbing view", "While climbing in first person, the view eases back off the wall so you can see yourself.",
 				NanoSettings.climbView, value -> NanoSettings.climbView = value));
 		this.list.addSmall(
+			lookSwitch("swarmview", "Swarm view", "As a scout swarm in first person, the view drops back behind your cloud of cubes so you can see"
+				+ " yourself fly.", NanoSettings.swarmView, value -> NanoSettings.swarmView = value),
+			null);
+		this.list.addSmall(
 			lookSwitch("hands", "Cube hands", "Your first-person hands made of cubes too.", NanoSettings.cubeHands, value -> NanoSettings.cubeHands = value),
 			lookSwitch("armor", "Cube armor", "Armor drawn as cubes over the body.", NanoSettings.cubeArmor, value -> NanoSettings.cubeArmor = value));
 		final CycleButton<Integer> quality = CycleButton.<Integer>builder(level -> switch (level) {
