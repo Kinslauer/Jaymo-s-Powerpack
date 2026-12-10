@@ -34,6 +34,8 @@ public final class FieryFeedback {
 	private static final Map<String, SoundEvent> SOUNDS = new HashMap<>();
 	private static long ticks, impactAt = Long.MIN_VALUE, hurtAt = Long.MIN_VALUE;
 	private static float hurtStrength;
+	/** Set when the impact post chain failed to build: no further requests this session (PostChainGuardMixin). */
+	private static boolean impactBroken;
 
 	private FieryFeedback() {
 	}
@@ -51,11 +53,15 @@ public final class FieryFeedback {
 
 	/** The high-contrast world effect requested by {@code ImpactPostMixin}, or null. */
 	public static @Nullable Identifier effect() {
-		if (impactAt == Long.MIN_VALUE || !ZFighterImpactFramesClient.enabled()) {
+		if (impactBroken || impactAt == Long.MIN_VALUE || !ZFighterImpactFramesClient.enabled()) {
 			return null;
 		}
 		long elapsed = ticks - impactAt;
 		return elapsed >= 0L && elapsed < IMPACT_TICKS ? IMPACT_EFFECT : null;
+	}
+
+	public static void impactFailed() {
+		impactBroken = true;
 	}
 
 	private static void tick(Minecraft minecraft) {

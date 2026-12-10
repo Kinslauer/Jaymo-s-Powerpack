@@ -34,6 +34,10 @@ public final class FirstPersonCombatStance {
 
 	/** A held blow's draw-back: ticks to fully cocked (after the tick that tells a held key from a click), and how fast the shown share follows (per second). */
 	static final float WIND_TICKS = 6.0F, WIND_FOLLOW = 22.0F;
+	/** How quickly the bare fists come up for the block and drop again ({@link #cover}). */
+	static final float COVER_FOLLOW = 26.0F;
+	private static float coverOff;
+	private static long coverNanos;
 
 	private static long lastNanos, windNanos;
 	private static float curX, curY, curZ, curPitch, curYaw, curRoll;
@@ -213,6 +217,10 @@ public final class FirstPersonCombatStance {
 			int stance = GuardStances.stance(player);
 			float stanceY = stance == GuardStances.HIGH ? 0.04F : stance == GuardStances.LOW ? -0.04F : 0.0F;
 			float bob = Mth.sin((player.tickCount + partialTicks) * 0.14F) * 0.012F;
+			if (hand == InteractionHand.MAIN_HAND) {
+				jab(pose, side, player.getSwingAnimation(partialTicks));
+			}
+			cover(pose, side, hand == InteractionHand.MAIN_HAND ? coverShown(player) : coverOff);
 			pose.translate(side * FIST_IN, FIST_UP + stanceY + bob, FIST_BACK);
 			pose.rotateDegrees(Axis.XP, FIST_TILT);
 			pose.rotateDegrees(Axis.YP, side * FIST_TURN);
@@ -224,6 +232,58 @@ public final class FirstPersonCombatStance {
 		}
 
 		return false;
+	}
+
+	/**
+	 * The guard's own punch: the fist snaps out from its corner toward the crosshair and comes back to guard. Vanilla's
+	 * empty-hand swing, laid over the raised guard, only shrugged the fist sideways (Andy, Vanilla+ 2026-12-10: "I DIDNT SEE
+	 * FIRST PERSON PUNCH"), so the guard draws it and hands vanilla no swing ({@link #ownsSwing}).
+	 */
+	private static void jab(PoseStack pose, float side, float attack) {
+		if (attack <= 0.0F) {
+			return;
+		}
+		// out fast on the first third, back to guard over the rest
+		float thrust = attack < 0.3F ? Mth.sin(attack / 0.3F * Mth.HALF_PI) : Mth.cos((attack - 0.3F) / 0.7F * Mth.HALF_PI);
+		pose.translate(side * -0.24F * thrust, 0.12F * thrust, -0.62F * thrust);
+		pose.rotateDegrees(Axis.YP, side * 14.0F * thrust);
+		pose.rotateDegrees(Axis.XP, -10.0F * thrust);
+	}
+
+	/**
+	 * Both fists brought up in toward the face for the bare-fisted block ({@code BareGuard}), {@code k} of the way (0 to 1):
+	 * in from the corners, up to the chin, knuckles up, leaving the crosshair clear between them.
+	 */
+	private static void cover(PoseStack pose, float side, float k) {
+		if (k <= 0.0F) {
+			return;
+		}
+		float ease = k * k * (3.0F - 2.0F * k);
+		// (turned about the eye, before the guard's own placing: kept small, or the fists swing off the screen)
+		pose.translate(side * -0.16F * ease, 0.16F * ease, 0.04F * ease);
+		pose.rotateDegrees(Axis.YP, side * 10.0F * ease);
+	}
+
+	/**
+	 * How far up the bare fists are ({@link #cover}), eased toward the guard key's state; asked once a frame for the main
+	 * hand, and the off hand follows with the same value ({@link #coverOff}).
+	 */
+	private static float coverShown(LocalPlayer player) {
+		float want = com.jaymoskitchen.pw.combat.BareGuard.up(player) ? 1.0F : 0.0F;
+		long now = System.nanoTime();
+		float dt = coverNanos == 0L ? 0.016F : Math.min(0.1F, (now - coverNanos) / 1.0E9F);
+		coverNanos = now;
+		coverOff += (want - coverOff) * (1.0F - (float) Math.exp(-COVER_FOLLOW * dt));
+		if (want == 0.0F && coverOff < 0.002F) {
+			coverOff = 0.0F;
+		}
+		return coverOff;
+	}
+
+	/** Whether the raised bare-fisted guard draws the main hand's punch itself ({@link #jab}), so vanilla's swing is left out. */
+	public static boolean ownsSwing(LocalPlayer player, InteractionHand hand) {
+		return hand == InteractionHand.MAIN_HAND && com.jaymoskitchen.pw.client.ViewToggles.stance() && CombatStance.on(player) && !FirstPersonCompat.bodyShown()
+			&& !LedgeClient.active() && player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty();
 	}
 
 	/** The fist drawn back for a held blow: back toward you, out and a little up, turned out. */

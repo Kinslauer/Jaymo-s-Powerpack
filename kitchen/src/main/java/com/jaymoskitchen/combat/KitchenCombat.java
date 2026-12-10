@@ -39,6 +39,7 @@ public final class KitchenCombat {
 		com.jaymoskitchen.pw.combat.WallBang.init();
 		com.jaymoskitchen.pw.combat.Chamber.init();
 		com.jaymoskitchen.pw.combat.GuardKey.init();
+		com.jaymoskitchen.pw.combat.BareGuard.init();
 		com.jaymoskitchen.pw.combat.CombatAttrs.init();
 		com.jaymoskitchen.pw.combat.CritCue.init();
 		com.jaymoskitchen.pw.combat.ShieldBang.init();
