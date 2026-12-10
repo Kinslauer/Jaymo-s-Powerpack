@@ -456,7 +456,9 @@ final class Routines {
 			// (sitting down to talk, or the barkeep taking them drinks: SitDownTalks)
 			|| SitDownTalks.busy(v)
 			// (a farmstead lumberjack at a tree or the woodpile, a trapper at the snares: Lumberjacks, Trappers)
-			|| Lumberjacks.busy(v) || Trappers.busy(v));
+			|| Lumberjacks.busy(v) || Trappers.busy(v)
+			// (a farmstead beekeeper's, prospector's or forager's round: SteadingRounds)
+			|| SteadingRounds.busy(v));
 	}
 
 	/** {@link NpcTasks}: the routine {@code v} is about just now ({@link Kind#key}), or null. */
@@ -664,7 +666,9 @@ final class Routines {
 				}
 				Doing gift = new Doing(kind, Courses.aim(level, v, door, 2), now, LINGER_MIN / 3);
 				gift.recipient = friend;
-				gift.carried = HomeErrands.gift(level, f, random);
+				// ((f2) a bouquet or a potted flower from a forager, bought, half the time there's one put by)
+				ItemStack flowers = random.nextBoolean() ? Foragers.giftFor(level, f, v) : ItemStack.EMPTY;
+				gift.carried = flowers.isEmpty() ? HomeErrands.gift(level, f, random) : flowers;
 				yield gift;
 			}
 			case VISIT -> {

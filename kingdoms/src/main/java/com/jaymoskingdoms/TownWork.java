@@ -141,8 +141,6 @@ final class TownWork {
 	/** The Honey Bottling Station: honey bottled, comb and string made candles. */
 	private static final Make[] BEEKEEPER = {new Make(Items.HONEY_BLOCK, 1, Items.GLASS_BOTTLE, 4, Items.HONEY_BOTTLE, 4, 0, 1),
 		new Make(Items.HONEYCOMB, 1, Items.STRING, 1, Items.CANDLE, 1, 16, 2)};
-	/** The Prospector's Bench: gravel sifted for flint (and the smith's smelting, below). */
-	private static final Make[] PROSPECTOR = {new Make(Items.GRAVEL, 4, null, 0, Items.FLINT, 1, 0, 2)};
 	/** The Forager Bench: flowers ground to dyes, bones to meal for the beds. */
 	private static final Make[] FORAGER = {Make.of(Items.DANDELION, 1, Items.DYE.pick(net.minecraft.world.item.DyeColor.YELLOW), 1, 4), Make.of(Items.POPPY, 1, Items.DYE.pick(net.minecraft.world.item.DyeColor.RED), 1, 4),
 		Make.of(Items.CORNFLOWER, 1, Items.DYE.pick(net.minecraft.world.item.DyeColor.BLUE), 1, 4), Make.of(Items.LILY_OF_THE_VALLEY, 1, Items.DYE.pick(net.minecraft.world.item.DyeColor.WHITE), 1, 4),
@@ -417,8 +415,11 @@ final class TownWork {
 				// ((t3) hides hang on the rack a day before they're leather: scraping while one hangs)
 				case TRAPPER -> Trappers.tending(level, site);
 				case BEEKEEPER -> makeOrdered(level, f, stores, BEEKEEPER);
-				case PROSPECTOR -> makeOrdered(level, f, stores, PROSPECTOR) || makeOrdered(level, f, stores, SMITH);
-				case FORAGER -> makeOrdered(level, f, stores, FORAGER);
+				// ((p1) gravel through the sieve for flint, nuggets, now and then raw ore)
+				case PROSPECTOR -> Prospectors.sift(level, f, site) || makeOrdered(level, f, stores, SMITH);
+				// ((f2) dyes, and bouquets and potted flowers for townsfolk to give)
+				case FORAGER -> level.getRandom().nextInt(3) == 0 ? Foragers.bench(level, f, site) || makeOrdered(level, f, stores, FORAGER)
+					: makeOrdered(level, f, stores, FORAGER) || Foragers.bench(level, f, site);
 			};
 		}
 		return makeOrdered(level, f, stores, trade.is(VillagerProfession.BUTCHER) ? BUTCHER : trade.is(VillagerProfession.MASON) ? MASON

@@ -1132,6 +1132,13 @@ public final class Hails {
 			if (trade == null) {
 				trade = Trappers.line(level, out);
 			}
+			if (trade == null) {
+				trade = SteadingRounds.line(level, out);
+			}
+			// ((p2) a prospector tells you roughly where they saw ore showing)
+			if (trade == null && (!WorkScenes.working(out) || random.nextBoolean())) {
+				trade = Prospectors.told(level, out);
+			}
 		}
 		if (trade == null && mob instanceof Villager worker && WorkScenes.working(worker) && HomesteadTrades.of(worker) != null) {
 			trade = Component.translatable("hail.jaymoskingdoms.doing.work." + HomesteadTrades.of(worker).id() + "." + random.nextInt(LINES));

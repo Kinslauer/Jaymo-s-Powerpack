@@ -709,7 +709,19 @@ final class SteadingTrips {
 		}
 		HomesteadTrades trade = HomesteadTrades.of(v);
 		long earned = 0L;
+		// ((f2) a forager's dyes go first to the town's dyer or tailor, paid from their own purse)
+		Villager dyer = trade == HomesteadTrades.FORAGER ? Foragers.dyer(level, j.away()) : null;
 		for (ItemStack stack : j.goods()) {
+			if (dyer != null && Foragers.dye(stack)) {
+				long owed = SHORT_PRICE * stack.getCount();
+				if (NpcPockets.purse(level, dyer) >= owed && NpcPockets.pay(level, dyer, v, owed) > 0) {
+					if (!NpcPockets.give(level, dyer, stack.copy())) {
+						ErrandWork.stow(level, dyer, ErrandWork.homeChest(level, dyer), stack.copy());
+					}
+					dyer.getLookControl().setLookAt(v);
+					continue;
+				}
+			}
 			boolean shortItem = realm != null && StockOrders.shortfall(level, realm, stack.getItem()) > 0;
 			long price = (shortItem ? SHORT_PRICE : SELL_PRICE) * stack.getCount();
 			if (realm != null) {
@@ -736,7 +748,7 @@ final class SteadingTrips {
 		Item want = trade == null ? null : switch (trade) {
 			case LUMBERJACK -> Items.IRON_AXE;
 			case TRAPPER -> Items.STRING;
-			case BEEKEEPER -> Items.GLASS_BOTTLE;
+			case BEEKEEPER -> Beekeepers.wantsHive(v) ? Items.BEEHIVE : Items.GLASS_BOTTLE;
 			case PROSPECTOR -> Items.IRON_PICKAXE;
 			case FORAGER -> Items.BONE_MEAL;
 		};
@@ -750,7 +762,7 @@ final class SteadingTrips {
 
 	/** {@code stack} bought with their own coin (from the storehouse if it has it, to the treasury; else a stallholder's). */
 	private static void buy(ServerLevel level, Villager v, @Nullable Faction realm, ItemStack stack, List<ItemStack> into) {
-		long price = BUY_PRICE * stack.getCount() * (stack.is(Items.IRON_AXE) || stack.is(Items.IRON_PICKAXE) ? 8 : 1);
+		long price = BUY_PRICE * stack.getCount() * (stack.is(Items.IRON_AXE) || stack.is(Items.IRON_PICKAXE) || stack.is(Items.BEEHIVE) ? 8 : 1);
 		if (NpcPockets.purse(level, v) < price) {
 			return;
 		}
