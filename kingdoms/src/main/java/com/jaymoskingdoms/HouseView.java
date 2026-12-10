@@ -39,6 +39,10 @@ public final class HouseView {
 	public static final int SHOW = 0, BRING = 1, BUY = 2, BACK = 3;
 	/** The token of a model sent for the mason's table (no hire screen behind it). */
 	public static final int LOOK = -1;
+	/** The row index of the house drawn with the planner (its model, and hiring it). */
+	public static final int PLANNED = -2;
+	/** How many houses "Surprise me" rolls, looking for one the player can pay for. */
+	static final int SURPRISE_ROLLS = 24;
 	/** The most cells (width x height x depth) a model is sent with; a bigger building is shown by its name only. */
 	public static final int MAX_CELLS = 64 * 64 * 64;
 	/** How far the player may be from whoever offered the list when they hire from it (blocks). */
@@ -68,7 +72,8 @@ public final class HouseView {
 	 * Server to client: open the hire screen. {@code token} names this offer; {@code title} heads it (the town), {@code words}
 	 * are what the builder says over it; {@code gift}: the town pays (one button, no price); {@code wing}: it's added on.
 	 */
-	public record Hire(int token, Component title, Component words, boolean gift, boolean wing, List<Row> rows) implements CustomPacketPayload {
+	public record Hire(int token, Component title, Component words, boolean gift, boolean wing, List<Row> rows, List<String> styles)
+		implements CustomPacketPayload {
 		public static final Type<Hire> TYPE = new Type<>(JaymosKingdoms.id("house_hire"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Hire> CODEC = CustomPacketPayload.codec((p, buf) -> {
 			buf.writeVarInt(p.token);
@@ -78,6 +83,8 @@ public final class HouseView {
 			buf.writeBoolean(p.wing);
 			buf.writeVarInt(p.rows.size());
 			p.rows.forEach(r -> Row.write(buf, r));
+			buf.writeVarInt(p.styles.size());
+			p.styles.forEach(k -> buf.writeUtf(k, 64));
 		}, buf -> {
 			int token = buf.readVarInt();
 			Component title = ComponentSerialization.STREAM_CODEC.decode(buf), words = ComponentSerialization.STREAM_CODEC.decode(buf);
@@ -87,7 +94,12 @@ public final class HouseView {
 			for (int i = 0; i < n; i++) {
 				rows.add(Row.read(buf));
 			}
-			return new Hire(token, title, words, gift, wing, rows);
+			int ns = Math.min(buf.readVarInt(), HousePlanner.Style.values().length);
+			List<String> styles = new ArrayList<>();
+			for (int i = 0; i < ns; i++) {
+				styles.add(buf.readUtf(64));
+			}
+			return new Hire(token, title, words, gift, wing, rows, styles);
 		});
 
 		@Override
@@ -168,11 +180,50 @@ public final class HouseView {
 		}
 	}
 
+	/** Client to server: draw the house {@code spec} ({@link HousePlanner.Spec#id}) for offer {@code token}, or roll one ({@code surprise}). */
+	public record Plan(int token, String spec, boolean surprise) implements CustomPacketPayload {
+		public static final Type<Plan> TYPE = new Type<>(JaymosKingdoms.id("house_plan_ask"));
+		public static final StreamCodec<FriendlyByteBuf, Plan> CODEC = CustomPacketPayload.codec((p, buf) -> {
+			buf.writeVarInt(p.token);
+			buf.writeUtf(p.spec, 128);
+			buf.writeBoolean(p.surprise);
+		}, buf -> new Plan(buf.readVarInt(), buf.readUtf(128), buf.readBoolean()));
+
+		@Override
+		public Type<Plan> type() {
+			return TYPE;
+		}
+	}
+
+	/**
+	 * Server to client: the house drawn with the planner: its spec (a rolled one's too), its row (size, blocks, price) and
+	 * what was left out ({@code note}, empty for nothing). Its model follows as row {@link #PLANNED}.
+	 */
+	public record Quote(int token, String spec, Row row, Component note) implements CustomPacketPayload {
+		public static final Type<Quote> TYPE = new Type<>(JaymosKingdoms.id("house_quote"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Quote> CODEC = CustomPacketPayload.codec((p, buf) -> {
+			buf.writeVarInt(p.token);
+			buf.writeUtf(p.spec, 128);
+			Row.write(buf, p.row);
+			ComponentSerialization.STREAM_CODEC.encode(buf, p.note);
+		}, buf -> new Quote(buf.readVarInt(), buf.readUtf(128), Row.read(buf), ComponentSerialization.STREAM_CODEC.decode(buf)));
+
+		@Override
+		public Type<Quote> type() {
+			return TYPE;
+		}
+	}
+
+	/** The house a player last drew with the planner, for offer {@code token}. */
+	private record Planned(int token, HouseOrders.Design design, Blueprint blueprint) {
+	}
+
 	/** What a player was offered: by whom, for which town, what was asked for, and each building with its blueprint. */
 	private record Session(int token, int speaker, int faction, HouseOrders.Ask ask, List<HouseOrders.Design> designs, List<Blueprint> blueprints) {
 	}
 
 	private static final Map<UUID, Session> SESSIONS = new HashMap<>();
+	private static final Map<UUID, Planned> PLANNED_HOUSES = new HashMap<>();
 	private static int nextToken = 1;
 
 	private HouseView() {
@@ -181,9 +232,15 @@ public final class HouseView {
 	static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(Hire.TYPE, Hire.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Model.TYPE, Model.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Quote.TYPE, Quote.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Act.TYPE, Act.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Plan.TYPE, Plan.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Act.TYPE, (payload, context) -> act(context.player(), payload));
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SESSIONS.remove(handler.player.getUUID()));
+		ServerPlayNetworking.registerGlobalReceiver(Plan.TYPE, (payload, context) -> plan(context.player(), payload));
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			SESSIONS.remove(handler.player.getUUID());
+			PLANNED_HOUSES.remove(handler.player.getUUID());
+		});
 	}
 
 	/** Whether {@code player}'s client shows the hire screen (else the builders list the designs in talk). */
@@ -210,42 +267,148 @@ public final class HouseView {
 			if (bp == null) {
 				continue;
 			}
-			Map<Item, Integer> eighths = new LinkedHashMap<>();
-			int blocks = HouseOrders.costed(level, f, bp, eighths);
-			int wood = 0, stone = 0;
-			for (var e : Materials.whole(eighths).entrySet()) {
-				if (e.getKey() == Items.COBBLESTONE) {
-					stone += e.getValue();
-				} else {
-					wood += e.getValue();
-				}
-			}
 			designs.add(d);
 			blueprints.add(bp);
-			rows.add(new Row(d.name(), bp.width(), bp.depth(), bp.height(), blocks, Money.text(f, blocks * perBlock), wood, stone,
-				Money.text(f, HouseOrders.goods(server, eighths))));
+			rows.add(row(level, f, d.name(), bp, perBlock).row());
 		}
 		int token = nextToken++;
 		SESSIONS.put(player.getUUID(), new Session(token, speaker.getId(), f.id(), ask, designs, blueprints));
+		PLANNED_HOUSES.remove(player.getUUID());
+		List<String> styles = new ArrayList<>();
+		if (ask.kind() != HouseOrders.WING) {
+			for (HousePlanner.Style st : HousePlanner.styles(level, f)) {
+				styles.add(st.key());
+			}
+		}
 		Component words = t(rows.isEmpty() ? "which.none" : ask.kind() == HouseOrders.WING ? "which.wing" : "which." + level.getRandom().nextInt(2));
 		Speech.sayTo(level, speaker, player, words, Speech.WHITE);
-		ServerPlayNetworking.send(player, new Hire(token, t("view.title", f.name()), words, ask.gift(), ask.kind() == HouseOrders.WING, rows));
+		ServerPlayNetworking.send(player, new Hire(token, t("view.title", f.name()), words, ask.gift(), ask.kind() == HouseOrders.WING, rows, styles));
+	}
+
+	/** A row, and what it costs in all: the fee and the materials bought ({@code total}, to weigh against a purse). */
+	private record Priced(Row row, long total) {
+	}
+
+	/** Building {@code bp} for {@code f}'s builders as a row: its size, blocks, fee and both ways to pay for the materials. */
+	private static Priced row(ServerLevel level, Faction f, Component name, Blueprint bp, long perBlock) {
+		Map<Item, Integer> eighths = new LinkedHashMap<>();
+		int blocks = HouseOrders.costed(level, f, bp, eighths);
+		int wood = 0, stone = 0;
+		for (var e : Materials.whole(eighths).entrySet()) {
+			if (e.getKey() == Items.COBBLESTONE) {
+				stone += e.getValue();
+			} else {
+				wood += e.getValue();
+			}
+		}
+		long fee = blocks * perBlock, goods = HouseOrders.goods(level.getServer(), eighths);
+		return new Priced(new Row(name, bp.width(), bp.depth(), bp.height(), blocks, Money.text(f, fee), wood, stone, Money.text(f, goods)), fee + goods);
+	}
+
+	/** The player's offer, if it's still good (the one who made it alive, near and of a town that stands). */
+	private static @Nullable Session live(ServerPlayer player, int token) {
+		Session s = SESSIONS.get(player.getUUID());
+		if (s == null || s.token() != token) {
+			return null;
+		}
+		Entity e = player.level().getEntity(s.speaker());
+		Faction f = Factions.get(player.level().getServer(), s.faction());
+		if (!(e instanceof LivingEntity speaker) || !speaker.isAlive() || f == null || speaker.distanceToSqr(player) > REACH * REACH) {
+			SESSIONS.remove(player.getUUID());
+			PLANNED_HOUSES.remove(player.getUUID());
+			return null;
+		}
+		return s;
+	}
+
+	/** The planner: draws the house asked for (or rolls one the player can pay for), prices it and sends it with its model. */
+	static void plan(ServerPlayer player, Plan p) {
+		Session s = live(player, p.token());
+		if (s == null || s.ask().kind() == HouseOrders.WING) {
+			return;
+		}
+		ServerLevel level = player.level();
+		Faction f = Factions.get(level.getServer(), s.faction());
+		List<HousePlanner.Style> styles = HousePlanner.styles(level, f);
+		if (styles.isEmpty()) {
+			return;
+		}
+		long perBlock = HouseOrders.perBlock(level.getServer(), f, player);
+		// (the same spec draws the same colours for the whole offer)
+		long variant = HousePlanner.variant(p.token() * 0x9E3779B97F4A7C15L + player.getUUID().getMostSignificantBits(), player);
+		HousePlanner.Spec spec = null;
+		Blueprint bp = null;
+		Priced priced = null;
+		if (p.surprise()) {
+			// a house that fits the purse (the town pays for a promised one): the first that does, else the cheapest rolled
+			net.minecraft.util.RandomSource r = level.getRandom();
+			for (int i = 0; i < SURPRISE_ROLLS; i++) {
+				HousePlanner.Spec roll = HousePlanner.surprise(styles, r);
+				Blueprint rolled = HouseOrders.blueprint(level, f, roll.id(), variant);
+				if (rolled == null) {
+					continue;
+				}
+				Priced pr = row(level, f, Component.empty(), rolled, perBlock);
+				boolean fits = s.ask().gift() || Money.canPay(player, f, pr.total());
+				if (fits || priced == null || pr.total() < priced.total()) {
+					spec = roll;
+					bp = rolled;
+					priced = pr;
+				}
+				if (fits) {
+					break;
+				}
+			}
+		} else {
+			spec = HousePlanner.Spec.parse(p.spec());
+			if (spec != null && styles.contains(spec.style())) {
+				bp = HouseOrders.blueprint(level, f, spec.id(), variant);
+				priced = bp == null ? null : row(level, f, Component.empty(), bp, perBlock);
+			}
+		}
+		if (spec == null || bp == null || priced == null) {
+			return;
+		}
+		Component name = t("design.planned", Component.translatable("house_planner.jaymoskingdoms.style." + spec.style().key()));
+		HouseOrders.Design d = new HouseOrders.Design(spec.id(), variant, name);
+		PLANNED_HOUSES.put(player.getUUID(), new Planned(p.token(), d, bp));
+		List<HousePlanner.Room> out = HousePlanner.leftOut(spec);
+		Component note = Component.empty();
+		if (!out.isEmpty()) {
+			net.minecraft.network.chat.MutableComponent names = Component.empty();
+			for (int i = 0; i < out.size(); i++) {
+				if (i > 0) {
+					names.append(", ");
+				}
+				names.append(Component.translatable("house_planner.jaymoskingdoms.room." + out.get(i).key()));
+			}
+			note = Component.translatable("house_planner.jaymoskingdoms.left_out", names);
+		}
+		Row r = priced.row();
+		ServerPlayNetworking.send(player, new Quote(p.token(), spec.id(), new Row(name, r.w(), r.d(), r.h(), r.blocks(), r.fee(), r.wood(), r.stone(), r.bought()),
+			note));
+		ServerPlayNetworking.send(player, model(p.token(), PLANNED, name, bp));
 	}
 
 	/** A choice from the hire screen. */
 	static void act(ServerPlayer player, Act act) {
-		Session s = SESSIONS.get(player.getUUID());
-		if (s == null || s.token() != act.token()) {
+		Session s = live(player, act.token());
+		if (s == null) {
 			return;
 		}
 		ServerLevel level = player.level();
-		Entity e = level.getEntity(s.speaker());
+		LivingEntity speaker = (LivingEntity)level.getEntity(s.speaker());
 		Faction f = Factions.get(level.getServer(), s.faction());
-		if (!(e instanceof LivingEntity speaker) || !speaker.isAlive() || f == null || speaker.distanceToSqr(player) > REACH * REACH) {
-			SESSIONS.remove(player.getUUID());
+		int i = act.index();
+		if (i == PLANNED && (act.action() == BRING || act.action() == BUY)) {
+			Planned planned = PLANNED_HOUSES.get(player.getUUID());
+			if (planned != null && planned.token() == s.token()) {
+				SESSIONS.remove(player.getUUID());
+				PLANNED_HOUSES.remove(player.getUUID());
+				HouseOrders.order(level, player, speaker, f, s.ask(), planned.design(), act.action() == BUY);
+			}
 			return;
 		}
-		int i = act.index();
 		switch (act.action()) {
 			case SHOW -> {
 				if (i >= 0 && i < s.blueprints().size()) {
@@ -260,6 +423,7 @@ public final class HouseView {
 			}
 			case BACK -> {
 				SESSIONS.remove(player.getUUID());
+				PLANNED_HOUSES.remove(player.getUUID());
 				HouseOrders.menu(level, player, speaker, f);
 			}
 			default -> {

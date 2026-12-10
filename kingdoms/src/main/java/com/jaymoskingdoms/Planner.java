@@ -291,6 +291,10 @@ public final class Planner {
 			// (0.7.116) a player's own design
 			return Designs.entry(id);
 		}
+		if (HousePlanner.isPlanned(id)) {
+			// a house drawn with the planner for a player's commission
+			return HousePlanner.entry(id);
+		}
 		for (Blueprint.Entry e : Blueprint.catalogue(f.type())) {
 			if (e.id().equals(id)) {
 				return e;

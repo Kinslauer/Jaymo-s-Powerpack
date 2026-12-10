@@ -1,7 +1,10 @@
 package com.jaymoskingdoms.client;
 
+import com.jaymoskingdoms.HousePlanner;
 import com.jaymoskingdoms.HouseView;
 import com.jaymoskingdoms.client.ui.FlatButton;
+import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -23,6 +26,10 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * Drag the model to turn it and tilt it, scroll on it to come closer; the arrows under it cut it open a floor at a time
  * (a layer at a time when no floors are found), down to the ground floor's rooms and back up to the whole house.
+ *
+ * <p>Plan your own ({@link HousePlanner}): where the town's builders know styles of their own, the list gives way to the
+ * planner: a style, a size and a number of floors, the rooms wanted, a garden, or Surprise me for one the crew rolls. Each
+ * change is drawn and priced by the builders and stands in the view; it is hired with the same buttons.
  */
 final class HouseViewScreen extends Screen {
 	static final int PAD = 8, HEADER = 30, ROW = 12, GAP = 4, BUTTON_H = 16, LIST_W = 150, DETAIL_H = 44, MIN_VIEW = 80;
@@ -46,6 +53,18 @@ final class HouseViewScreen extends Screen {
 	private int picked, scroll, cutIndex = -1;
 	private float yaw = YAW, pitch = PITCH, zoom = 1.0F;
 	private boolean dragging;
+	/** Planning your own house instead of picking from the list. */
+	private boolean planning;
+	private final List<HousePlanner.Style> styles = new ArrayList<>();
+	private int style, size = HousePlanner.Size.MEDIUM.ordinal(), floors = 2;
+	private final EnumSet<HousePlanner.Room> rooms = EnumSet.of(HousePlanner.Room.KITCHEN);
+	private boolean garden = true;
+	/** The builders' last price for a planned house, and its model. */
+	private HouseView.@Nullable Quote quote;
+	private @Nullable HouseModel planned;
+	/** Plans sent and not yet priced; how many of them come before the Surprise me asked for (its answer sets the controls). */
+	private int unanswered, beforeSurprise;
+	private boolean surprising;
 
 	private HouseViewScreen(HouseView.Hire hire) {
 		super(hire.title());
@@ -53,6 +72,14 @@ final class HouseViewScreen extends Screen {
 		this.parent = null;
 		this.models = new HouseModel[hire.rows().size()];
 		this.asked = new boolean[hire.rows().size()];
+		for (String key : hire.styles()) {
+			HousePlanner.Style st = HousePlanner.Style.of(key);
+			if (st != null) {
+				this.styles.add(st);
+			}
+		}
+		// nothing on the list: straight to the planner
+		this.planning = hire.rows().isEmpty() && !this.styles.isEmpty();
 	}
 
 	private HouseViewScreen(HouseModel look, @Nullable Screen parent) {
@@ -77,10 +104,18 @@ final class HouseViewScreen extends Screen {
 				v.got(payload.index(), model);
 			}
 		});
+		ClientPlayNetworking.registerGlobalReceiver(HouseView.Quote.TYPE, (payload, context) -> {
+			if (context.client().gui.screen() instanceof HouseViewScreen v && v.hire != null && v.hire.token() == payload.token()) {
+				v.quoted(payload);
+			}
+		});
 	}
 
 	private void got(int index, HouseModel model) {
-		if (index >= 0 && index < this.models.length) {
+		if (index == HouseView.PLANNED) {
+			this.planned = model;
+			this.cutIndex = -1;
+		} else if (index >= 0 && index < this.models.length) {
 			this.models[index] = model;
 			if (index == this.picked) {
 				this.cutIndex = -1;
@@ -112,10 +147,18 @@ final class HouseViewScreen extends Screen {
 		if (this.hire == null) {
 			return this.look;
 		}
+		if (this.planning) {
+			return this.planned;
+		}
 		return this.picked < this.models.length ? this.models[this.picked] : null;
 	}
 
 	private HouseView.@Nullable Row row() {
+		if (this.planning) {
+			// only the price of the plan as it stands now can be hired
+			HousePlanner.Spec spec = spec();
+			return this.quote != null && spec != null && this.quote.spec().equals(spec.id()) && !this.surprising ? this.quote.row() : null;
+		}
 		return this.hire != null && this.picked < this.hire.rows().size() ? this.hire.rows().get(this.picked) : null;
 	}
 
@@ -130,6 +173,160 @@ final class HouseViewScreen extends Screen {
 			this.asked[i] = true;
 			send(HouseView.SHOW, i);
 		}
+	}
+
+	// ---- the planner ----------------------------------------------------------------------------------------------
+
+	/** The house the planner's controls ask for, or null when the builders know no styles. */
+	private HousePlanner.@Nullable Spec spec() {
+		if (this.styles.isEmpty()) {
+			return null;
+		}
+		return new HousePlanner.Spec(this.styles.get(Mth.clamp(this.style, 0, this.styles.size() - 1)), HousePlanner.Size.values()[this.size], this.floors,
+			this.rooms, this.garden);
+	}
+
+	/** The most floors the style picked can have (a longhouse two, a burrow one). */
+	private int mostFloors() {
+		HousePlanner.Spec spec = spec();
+		return spec == null ? 1 : HousePlanner.floors(new HousePlanner.Spec(spec.style(), spec.size(), HousePlanner.MOST_FLOORS, spec.rooms(), spec.garden()));
+	}
+
+	/** Asks the builders to draw and price the plan as it stands (or, {@code surprise}, one of their own choosing). */
+	private void plan(boolean surprise) {
+		HousePlanner.Spec spec = spec();
+		if (this.hire == null || spec == null) {
+			return;
+		}
+		if (surprise) {
+			this.beforeSurprise = this.unanswered;
+			this.surprising = true;
+		}
+		this.unanswered++;
+		ClientPlayNetworking.send(new HouseView.Plan(this.hire.token(), spec.id(), surprise));
+	}
+
+	/** A change to the plan: drawn again, the buttons rebuilt with its labels. */
+	private void changed() {
+		this.floors = Mth.clamp(this.floors, 1, mostFloors());
+		plan(false);
+		rebuildWidgets();
+	}
+
+	/** The builders' price for a plan; a Surprise me's answer sets the controls to the house they rolled. */
+	private void quoted(HouseView.Quote q) {
+		this.unanswered = Math.max(0, this.unanswered - 1);
+		if (this.surprising) {
+			if (this.beforeSurprise > 0) {
+				this.beforeSurprise--;
+				return;
+			}
+			this.surprising = false;
+			HousePlanner.Spec spec = HousePlanner.Spec.parse(q.spec());
+			if (spec != null && this.styles.contains(spec.style())) {
+				this.style = this.styles.indexOf(spec.style());
+				this.size = spec.size().ordinal();
+				this.floors = spec.floors();
+				this.rooms.clear();
+				this.rooms.addAll(spec.rooms());
+				this.garden = spec.garden();
+			}
+		}
+		this.quote = q;
+		rebuildWidgets();
+	}
+
+	private void planning(boolean on) {
+		this.planning = on;
+		this.cutIndex = -1;
+		this.yaw = YAW;
+		this.pitch = PITCH;
+		this.zoom = 1.0F;
+		if (on && this.quote == null) {
+			plan(false);
+		}
+		rebuildWidgets();
+	}
+
+	private static Component plannerText(String key, Object... args) {
+		return Component.translatable("gui.jaymoskingdoms.house_planner." + key, args);
+	}
+
+	/** One of the planner's steppers: back, its value, on; {@code step} turns it. */
+	private void stepper(int x, int y, Component value, Component tip, java.util.function.IntConsumer step) {
+		addRenderableWidget(FlatButton.builder(Component.literal("◀"), b -> step.accept(-1)).bounds(x, y, 16, BUTTON_H).build());
+		addRenderableWidget(FlatButton.builder(Component.literal("▶"), b -> step.accept(1)).bounds(x + LIST_W - 16, y, 16, BUTTON_H).build());
+		Button label = FlatButton.builder(value, b -> step.accept(1)).bounds(x + 16 + 2, y, LIST_W - 2 * 16 - 4, BUTTON_H).build();
+		Ui.tip(label, Ui.tipOf(value, tip));
+		addRenderableWidget(label);
+	}
+
+	/** The planner's controls down the left, where the list stands otherwise. */
+	private void planner() {
+		HousePlanner.Spec spec = spec();
+		if (spec == null) {
+			return;
+		}
+		int x = left() + PAD, y = listTop(), step = BUTTON_H + 2, half = (LIST_W - GAP) / 2;
+		String styleKey = spec.style().key();
+		stepper(x, y, Component.translatable("house_planner.jaymoskingdoms.style." + styleKey), Component.translatable("house_planner.jaymoskingdoms.style."
+			+ styleKey + ".tip"), d -> {
+				this.style = Math.floorMod(this.style + d, this.styles.size());
+				changed();
+			});
+		int[] foot = HousePlanner.footprint(spec);
+		String sizeKey = spec.size().name().toLowerCase(java.util.Locale.ROOT);
+		stepper(x, y + step, plannerText("size", Component.translatable("house_planner.jaymoskingdoms.size." + sizeKey), foot[0], foot[1]), plannerText("size.tip"),
+			d -> {
+				this.size = Math.floorMod(this.size + d, HousePlanner.Size.values().length);
+				changed();
+			});
+		int most = mostFloors();
+		stepper(x, y + 2 * step, plannerText(most == 1 ? "floor" : "floors", Math.min(this.floors, most)), plannerText(most < HousePlanner.MOST_FLOORS
+			? "floors.most" : "floors.tip", most), d -> {
+				this.floors = Math.floorMod(this.floors - 1 + d, most) + 1;
+				changed();
+			});
+		// the rooms that can be asked for (a hall and a bedroom come in every house), two to a row
+		int i = 0;
+		for (HousePlanner.Room room : HousePlanner.Room.values()) {
+			if (room.always()) {
+				continue;
+			}
+			boolean on = this.rooms.contains(room);
+			Component name = Component.translatable("house_planner.jaymoskingdoms.room." + room.key());
+			Component label = on ? Component.literal("✔ ").append(name) : name;
+			FlatButton b = FlatButton.builder(label, btn -> {
+				if (!this.rooms.remove(room)) {
+					this.rooms.add(room);
+				}
+				changed();
+			}).bounds(x + (i % 2) * (half + GAP), y + (3 + i / 2) * step, half, BUTTON_H).build();
+			if (on) {
+				b.accent(ACCENT);
+			}
+			Ui.tip(b, Ui.tipOf(name, Component.translatable("house_planner.jaymoskingdoms.room." + room.key() + ".tip")));
+			addRenderableWidget(b);
+			i++;
+		}
+		int gy = y + (3 + (i + 1) / 2) * step;
+		Component gardenLabel = plannerText(this.garden ? "garden.on" : "garden.off");
+		Button g = FlatButton.builder(gardenLabel, b -> {
+			this.garden = !this.garden;
+			changed();
+		}).bounds(x, gy, half, BUTTON_H).build();
+		Ui.tip(g, Ui.tipOf(gardenLabel, plannerText("garden.tip")));
+		addRenderableWidget(g);
+		Component surprise = plannerText("surprise");
+		Button roll = FlatButton.builder(surprise, b -> plan(true)).bounds(x + half + GAP, gy, half, BUTTON_H).build();
+		Ui.tip(roll, Ui.tipOf(surprise, plannerText("surprise.tip")));
+		addRenderableWidget(roll);
+	}
+
+	/** Where the planner's price and notes start (under its controls). */
+	private int plannerDetailsY() {
+		int controls = 3 + (int)java.util.Arrays.stream(HousePlanner.Room.values()).filter(r -> !r.always()).count() / 2 + 1;
+		return listTop() + controls * (BUTTON_H + 2) + 2;
 	}
 
 	// ---- layout ---------------------------------------------------------------------------------------------------
@@ -174,7 +371,7 @@ final class HouseViewScreen extends Screen {
 
 	@Override
 	protected void init() {
-		if (this.hire != null && !this.hire.rows().isEmpty() && !this.asked[Math.min(this.picked, this.asked.length - 1)]) {
+		if (this.hire != null && !this.planning && !this.hire.rows().isEmpty() && !this.asked[Math.min(this.picked, this.asked.length - 1)]) {
 			pick(Math.min(this.picked, this.hire.rows().size() - 1));
 		}
 		int[] v = view();
@@ -188,8 +385,20 @@ final class HouseViewScreen extends Screen {
 				BUTTON_H).build());
 			return;
 		}
+		if (this.planning) {
+			planner();
+		}
 		HouseView.Row row = row();
-		int back = 60, bw = this.hire.gift() ? w - back - GAP : (w - back - 2 * GAP) / 2;
+		// Plan your own / From the list, beside Back, where the builders know styles of their own
+		int back = 60, own = this.styles.isEmpty() ? 0 : 84;
+		int room = w - back - GAP - (own > 0 ? own + GAP : 0), bw = this.hire.gift() ? room : (room - GAP) / 2;
+		if (own > 0) {
+			Component label = Component.translatable(this.planning ? "gui.jaymoskingdoms.house_planner.list" : "gui.jaymoskingdoms.house_planner.own");
+			Button b = FlatButton.builder(label, btn -> planning(!this.planning)).bounds(x + w - back - GAP - own, by, own, BUTTON_H).build();
+			b.active = !this.planning || !this.hire.rows().isEmpty();
+			Ui.tip(b, Ui.tipOf(label, Component.translatable(this.planning ? "gui.jaymoskingdoms.house_planner.list.tip" : "gui.jaymoskingdoms.house_planner.own.tip")));
+			addRenderableWidget(b);
+		}
 		if (this.hire.gift()) {
 			Button take = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.house_view.take"), b -> hire(HouseView.BUY)).bounds(x, by, bw, BUTTON_H)
 				.build();
@@ -222,7 +431,7 @@ final class HouseViewScreen extends Screen {
 
 	private void hire(int action) {
 		if (row() != null) {
-			send(action, this.picked);
+			send(action, this.planning ? HouseView.PLANNED : this.picked);
 			super.onClose();
 		}
 	}
@@ -248,7 +457,7 @@ final class HouseViewScreen extends Screen {
 
 	/** The list row under the mouse, or -1. */
 	private int rowAt(double mx, double my) {
-		if (this.hire == null) {
+		if (this.hire == null || this.planning) {
 			return -1;
 		}
 		int x = left() + PAD, top = listTop();
@@ -298,7 +507,7 @@ final class HouseViewScreen extends Screen {
 			this.zoom = Mth.clamp(this.zoom * (float)Math.pow(ZOOM_STEP, scrollY), MIN_ZOOM, MAX_ZOOM);
 			return true;
 		}
-		if (this.hire != null && mx < left() + PAD + LIST_W) {
+		if (this.hire != null && !this.planning && mx < left() + PAD + LIST_W) {
 			this.scroll = Mth.clamp(this.scroll - (int)Math.signum(scrollY), 0, Math.max(0, this.hire.rows().size() - rows()));
 			return true;
 		}
@@ -316,8 +525,12 @@ final class HouseViewScreen extends Screen {
 		Ui.lineRight(graphics, this.font, how, x0 + w - PAD, y0 + 7, hw, Ui.HINT);
 		Ui.line(graphics, this.font, this.title, x0 + PAD, y0 + 7, w - 3 * PAD - hw, ACCENT);
 		if (this.hire != null) {
-			Ui.line(graphics, this.font, this.hire.words(), x0 + PAD, y0 + 18, w - 2 * PAD, Ui.DIM);
-			list(graphics, mouseX, mouseY);
+			Ui.line(graphics, this.font, this.planning ? plannerText("words") : this.hire.words(), x0 + PAD, y0 + 18, w - 2 * PAD, Ui.DIM);
+			if (this.planning) {
+				plannerDetails(graphics);
+			} else {
+				list(graphics, mouseX, mouseY);
+			}
 		}
 		view(graphics, mouseX, mouseY);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
@@ -351,6 +564,23 @@ final class HouseViewScreen extends Screen {
 			Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.house_view.blocks", r.blocks()), x, dy + 21, LIST_W, Ui.DIM);
 			Ui.line(graphics, this.font, this.hire.gift() ? Component.translatable("gui.jaymoskingdoms.house_view.gift")
 				: Component.translatable("gui.jaymoskingdoms.house_view.fee", r.fee()), x, dy + 31, LIST_W, this.hire.gift() ? Ui.GOOD : Ui.TEXT);
+		}
+	}
+
+	/** Under the planner's controls: the house as priced, and any room there was no place for. */
+	private void plannerDetails(GuiGraphicsExtractor graphics) {
+		int x = left() + PAD, y = plannerDetailsY();
+		HouseView.Row r = row();
+		if (r == null) {
+			Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.house_view.drawing"), x, y, LIST_W, Ui.HINT);
+			return;
+		}
+		Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.house_view.size", r.w(), r.d(), r.h()), x, y, LIST_W, Ui.DIM);
+		Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.house_view.blocks", r.blocks()), x, y + 10, LIST_W, Ui.DIM);
+		Ui.line(graphics, this.font, this.hire.gift() ? Component.translatable("gui.jaymoskingdoms.house_view.gift")
+			: Component.translatable("gui.jaymoskingdoms.house_view.fee", r.fee()), x, y + 20, LIST_W, this.hire.gift() ? Ui.GOOD : Ui.TEXT);
+		if (this.quote != null && !this.quote.note().getString().isEmpty()) {
+			Ui.line(graphics, this.font, this.quote.note(), x, y + 30, LIST_W, Ui.BAD);
 		}
 	}
 
