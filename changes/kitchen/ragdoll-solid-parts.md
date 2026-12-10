@@ -1,7 +1,0 @@
-# ragdolls built of solid parts (Ragdoll Deaths' physics)
-- **Bodies fall as solid parts now**: a falling, lying or kicked-about body (a corpse, a downed mob, your own limp body) is a trunk, a head and four limbs as real boxes joined at the neck, shoulders and hips, run by Ragdoll Deaths' rigid-body solver (Frostfleee, MIT), in place of the old points and sticks. Parts rest flat on the ground and on each other, bodies pile up, limbs can't pass through the trunk or each other, and joints bend only as far as a body's do (the neck, the shoulders, the hips, a beast's legs).
-- **The dead don't stand**: a body left on its feet tips over, a person the way they were moving or leaning (else onto their face), a four-legged animal onto its side.
-- **Water**: a drowned person still turns face down; parts float by how deep each is, lava drags.
-- Blows still land where they struck (a blow to the head tips the whole body over); held, dragged, pinned (butcher table), keeling-over and wall-slumped bodies still use the old point physics, and a body goes back to it if the solver ever fails.
-- Code: `ragdoll/physics/` (ported from Frostfleee Library Modules, MIT notice in `LICENSE_ragdoll_deaths`), `ragdoll/RigidParts` (our rigs as boxes and joints, points to parts and back), `RagdollBody` runs it. `tools/ragdoll_sim` checks pass (depth now measured from the boxes' corners).
-- Built; checked in the ragdoll sims, not played.

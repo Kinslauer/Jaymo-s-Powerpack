@@ -3730,3 +3730,12 @@ Off whenever Jaymo's Powers is installed (Powers' and Kingdoms' own win).
 - Cuddling for two players: use a bed another player sleeps in (or right-click one lying by a fire) to ask; they get "Let them in" / "Not tonight". Someone let in once climbs in without asking after. The two lie together, hearts rise now and then, and a close camera shot shows the pair. A shared night gives Regeneration I for a minute (half on the floor) and the two keep each other warm (body heat).
 - Each player can switch the close shot and the hearts off: two buttons in the corner of the bed screen.
 - Left out (Vanilla+ has none of it): the heritage, class, horse, dog, Darkvision, scouter, draught and Powers slices; shadowboxing; MCA spouses coming to bed; the night time-lapse camera; Kingdoms' NPC reactions to emotes.
+
+## 0.8.5 (2026-12-10): ragdolls built of solid parts (Ragdoll Deaths' physics) (#3063)
+
+- **Bodies fall as solid parts now**: a falling, lying or kicked-about body (a corpse, a downed mob, your own limp body) is a trunk, a head and four limbs as real boxes joined at the neck, shoulders and hips, run by Ragdoll Deaths' rigid-body solver (Frostfleee, MIT), in place of the old points and sticks. Parts rest flat on the ground and on each other, bodies pile up, limbs can't pass through the trunk or each other, and joints bend only as far as a body's do (the neck, the shoulders, the hips, a beast's legs).
+- **The dead don't stand**: a body left on its feet tips over, a person the way they were moving or leaning (else onto their face), a four-legged animal onto its side.
+- **Water**: a drowned person still turns face down; parts float by how deep each is, lava drags.
+- Blows still land where they struck (a blow to the head tips the whole body over); held, dragged, pinned (butcher table), keeling-over and wall-slumped bodies still use the old point physics, and a body goes back to it if the solver ever fails.
+- Code: `ragdoll/physics/` (ported from Frostfleee Library Modules, MIT notice in `LICENSE_ragdoll_deaths`), `ragdoll/RigidParts` (our rigs as boxes and joints, points to parts and back), `RagdollBody` runs it. `tools/ragdoll_sim` checks pass (depth now measured from the boxes' corners).
+- Built; checked in the ragdoll sims, not played.
