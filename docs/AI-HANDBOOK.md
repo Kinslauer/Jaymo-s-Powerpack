@@ -247,6 +247,8 @@ These are game-design decisions Andy made. Keep them unless Andy changes them.
 - Armour: 30% durability but absorbs more; broken armour stays on but protects nothing; no anvil or Mending repairs in
   combat.
 - Every melee weapon parries and has a skill bar move.
+- Boxing styles need no fist gear (2026-12-09: "change this so fist gear is no longer required for styles"): a bare
+  fist boxes as fist gear does, in combat mode; the gear keeps only its own extras (damage, block, wear, look).
 - Only one tool or weapon is shown worn on the body.
 - Valor and Bio-built levelling are about 4x slower than they first were.
 - Knowledge levels: boss kills unlock Lv1 anvils, Lv2 smithing, Lv3 enchanting, Lv4 scroll spells/Storm Arts, Lv5 End

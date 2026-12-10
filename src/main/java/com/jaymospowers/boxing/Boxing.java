@@ -41,7 +41,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * (Jung) <b>Boxing</b>: three fist styles, for anyone, with fist gear ({@link BoxingGear}) in the main hand. A boxer is
+ * (Jung) <b>Boxing</b>: three fist styles, for anyone, with fist gear ({@link BoxingGear}) or a bare fist in the main hand
+ * ({@link #fists}: Andy, 2026-12-09, "fist gear is no longer required for styles"). A boxer is
  * weak outside {@link #RANGE} blocks and quick inside it. This class holds who knows which style at what level, and
  * the punch itself: the rest of the design (evades, strong attacks, blocks, blur, the combo breaker, the looks, the
  * teachers) comes in later patches; {@code docs/Boxing-Plan.md} is the whole of it.
@@ -68,7 +69,8 @@ import org.jspecify.annotations.Nullable;
  * {@link #MAX_LEVEL} (four punches to an icon). A boxer who is exhausted ({@link Feathers}) is <b>gassed</b>: one
  * punch every {@link #GASSED_INTERVAL} ticks, {@link #GASSED_CUT} weaker and never more than {@link #GASSED_CAP}.</li>
  * </ul>
- * Without a style, fist gear is a plain weak weapon and none of this runs. A truly empty hand is never boxing.
+ * Without a style, fist gear is a plain weak weapon and none of this runs. A bare fist boxes as fist gear does, but only in
+ * combat mode, so walking, digging, opening doors and freerunning with an empty hand stay as they were ({@link #fists}).
  */
 public final class Boxing {
 	// ---- tuning ----
@@ -330,10 +332,32 @@ public final class Boxing {
 		}
 	}
 
-	/** Whether {@code player} is boxing right now: a learned style, and fist gear in the main hand. */
+	/** Whether {@code player} is boxing right now: a learned style, and their fists up ({@link #fists}). */
 	public static boolean boxing(Player player) {
 		Style style = style(player);
-		return style != null && level(player, style) > 0 && !player.isSpectator() && BoxingGear.isGear(com.jaymospowers.baubles.HandPlace.main(player));
+		return style != null && level(player, style) > 0 && !player.isSpectator() && fists(player);
+	}
+
+	/**
+	 * Whether {@code player}'s main hand boxes (both sides). Andy (2026-12-09): "change this so fist gear is no longer
+	 * required for styles". Fist gear always does (it keeps its own extras: a cestus's damage, the bracers' block, its
+	 * wear, its look). A bare fist does in combat mode ({@code combat/CombatStance}: always, without Combo Clash), where the
+	 * stance was only ever shown, so an empty hand outside a fight digs, opens, places and freeruns as it always has. A Z
+	 * Fighter's bare hands stay his own art (his combos, guard and counters); with fist gear he boxes like anyone. Anything
+	 * else in hand (a blade, a tool, a block) never boxes.
+	 */
+	public static boolean fists(Player player) {
+		ItemStack main = com.jaymospowers.baubles.HandPlace.main(player);
+		if (BoxingGear.isGear(main)) {
+			return true;
+		}
+		return main.isEmpty() && com.jaymospowers.combat.CombatStance.on(player)
+			&& !com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.zfighter.ZFighterPower.INSTANCE);
+	}
+
+	/** Whether {@code stack} is a boxer's hand: fist gear, or nothing (for what counts toward a style, in or out of combat mode). */
+	public static boolean bareOrGear(ItemStack stack) {
+		return stack.isEmpty() || BoxingGear.isGear(stack);
 	}
 
 	/** How spent {@code player} looks ({@link #FRESH}, {@link #TIRING}, {@link #GASSED}), as everyone is told it (both sides). */

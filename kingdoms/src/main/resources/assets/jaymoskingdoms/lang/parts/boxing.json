@@ -1,8 +1,8 @@
 {
   "dialogue.main.jaymoskingdoms_boxing": "Speak of the fist",
-  "boxing.jaymoskingdoms.begin.0": "Fists, is it? Then show me. Wrap your hands and put down %2$s things that mean you harm, with nothing but your hands. Come back when it is done.",
-  "boxing.jaymoskingdoms.begin.1": "You want to learn? Words teach nothing. %2$s foes, hands only, wraps on. Then we talk.",
-  "boxing.jaymoskingdoms.begin.2": "I will not teach an untried hand, %1$s. Bring down %2$s that would kill you, bare knuckle and wraps. Then come to me.",
+  "boxing.jaymoskingdoms.begin.0": "Fists, is it? Then show me. Put down %2$s things that mean you harm, with nothing but your hands. Come back when it is done.",
+  "boxing.jaymoskingdoms.begin.1": "You want to learn? Words teach nothing. %2$s foes, hands only. Then we talk.",
+  "boxing.jaymoskingdoms.begin.2": "I will not teach an untried hand, %1$s. Bring down %2$s that would kill you, bare knuckle or wrapped. Then come to me.",
   "boxing.jaymoskingdoms.learning.0": "Not yet, %1$s. %2$s more, with your hands.",
   "boxing.jaymoskingdoms.learning.1": "You are not done. %2$s still stand between you and a lesson.",
   "boxing.jaymoskingdoms.learning.2": "Hands only, and %2$s more. I can wait.",
@@ -33,6 +33,6 @@
   "boxing.jaymoskingdoms.mastered.0": "I have nothing left to teach you in this. Another of my kind might show you another way.",
   "boxing.jaymoskingdoms.mastered.1": "You stand better than I do now, %1$s. Seek out another people's teacher if you want more.",
   "boxing.jaymoskingdoms.mastered.2": "That is all of it. There are other ways to make a fist, among other peoples.",
-  "gui.jaymoskingdoms.story.hint.129": "Wrap your hands in rags and ask an old one or a seasoned guard to speak of the fist. They will ask something of you first.",
-  "gui.jaymoskingdoms.story.hint.130": "With wrapped hands and a way of fighting learned, the Dodge key slips or pulls you clear instead of rolling. Time it well and your next blow lands hard."
+  "gui.jaymoskingdoms.story.hint.129": "Ask an old one or a seasoned guard to speak of the fist, or a pit fighter the day of his bout. They will ask something of you first.",
+  "gui.jaymoskingdoms.story.hint.130": "With a way of fighting learned and your fists up in a fight, bare or wrapped, the Dodge key slips or pulls you clear instead of rolling. Time it well and your next blow lands hard."
 }

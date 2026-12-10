@@ -2,13 +2,13 @@ package com.jaymospowers.client.boxing;
 
 import com.jaymospowers.boxing.Boxing;
 import com.jaymospowers.boxing.BoxingEvades;
-import com.jaymospowers.boxing.BoxingGear;
 import com.jaymospowers.client.PoseTakeover;
 import com.jaymospowers.client.power.wind.CombatAnimCompat;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.player.Player;
@@ -285,9 +285,9 @@ public final class BoxingPoses {
 			return;
 		}
 		// not Boxing.boxing: a player's levels are told only to that player, but the style everyone sees is only ever
-		// set to a learned one (Boxing.use), so the style and fist gear in hand are enough here
+		// set to a learned one (Boxing.use), so the style and fists up (fist gear, or bare in combat mode: Boxing.fists) are enough here
 		Boxing.Style style = Boxing.style(player);
-		if (style == null || player.isSpectator() || !BoxingGear.isGear(com.jaymospowers.baubles.HandPlace.main(player))) {
+		if (style == null || player.isSpectator() || !Boxing.fists(player)) {
 			state.setData(KEY, null);
 			return;
 		}
@@ -358,16 +358,57 @@ public final class BoxingPoses {
 	}
 
 	/**
-	 * Right after a player's model is animated: a boxer's arms, body and head for where they are in the fight. False
-	 * if this isn't a boxer (or something else has the body), and the caller goes on as before.
+	 * Another mod's humanoid boxer (Kingdoms' pit fighters, through its client by name, as {@code FightPit} drives them):
+	 * {@code model} posed for {@code state} as a boxer of style {@code style} ({@link Boxing.Style}'s place), with the
+	 * punch {@code punch} ({@link Boxing.Punch}'s place, or -1) thrown {@code since} ticks ago and landing {@code windup}
+	 * ticks after it was thrown, the evade {@code move} ({@link BoxingEvades.Move}'s place, or -1) begun {@code moveAge}
+	 * ticks ago, and the guard up if {@code blocking}. The same poses a player boxer's are. False if it couldn't be posed
+	 * (not a humanoid model, or nothing to show) and the caller goes on as before.
 	 */
-	public static boolean apply(HumanoidModel<?> model, AvatarRenderState state) {
+	public static boolean npc(Object model, Object state, int style, int punch, float since, float windup, int move, float moveAge, boolean blocking) {
+		if (!(model instanceof HumanoidModel<?> humanoid) || !(state instanceof HumanoidRenderState humanoidState)
+			|| style < 0 || style >= Boxing.Style.values().length) {
+			return false;
+		}
+		Boxing.Style shown = Boxing.Style.values()[style];
+		Boxing.Punch thrown = null;
+		float wind = 0.0F, punchAt = 0.0F;
+		// (as a player's: the pose's windup ends a little early, so the punch is at full reach as the blow lands)
+		float posedWindup = Math.max(LEAST_WINDUP, windup - SNAP * PUNCH_TICKS);
+		if (punch >= 0 && punch < Boxing.Punch.values().length && since >= 0.0F && since < posedWindup + PUNCH_TICKS) {
+			thrown = Boxing.Punch.values()[punch];
+			wind = Math.min(1.0F, since / posedWindup);
+			punchAt = Math.max(0.0F, (since - posedWindup) / PUNCH_TICKS);
+		}
+		BoxingEvades.Move made = move >= 0 && move < BoxingEvades.Move.values().length && moveAge >= 0.0F && moveAge < MOVE_TICKS
+			? BoxingEvades.Move.values()[move] : null;
+		int line = shown == Boxing.Style.ARROW_SLIT ? com.jaymospowers.combat.GuardStances.HIGH
+			: shown == Boxing.Style.BASTION ? com.jaymospowers.combat.GuardStances.LOW : com.jaymospowers.combat.GuardStances.MID;
+		humanoidState.setData(KEY, new Look(shown, Boxing.FRESH, thrown, wind, punchAt, false, made, moveAge, blocking, false, line));
+		return apply(humanoid, humanoidState);
+	}
+
+	/** {@link #npc}'s pose taken off {@code state} (a render state another mod's boxer left, now drawing someone else). */
+	public static void npcClear(Object state) {
+		if (state instanceof HumanoidRenderState humanoidState && !(state instanceof AvatarRenderState)) {
+			humanoidState.setData(KEY, null);
+			humanoidState.setData(BENDS, null);
+		}
+	}
+
+	/**
+	 * Right after a boxer's model is animated (a player's, or another mod's humanoid: {@link #npc}): a boxer's arms, body
+	 * and head for where they are in the fight. False if this isn't a boxer (or something else has the body), and the
+	 * caller goes on as before.
+	 */
+	public static boolean apply(HumanoidModel<?> model, HumanoidRenderState state) {
 		Look look = state.getData(KEY);
 		if (look == null) {
 			return false;
 		}
 		if (state.isFallFlying || state.swimAmount > 0.0F || state.isVisuallySwimming || state.isPassenger || CombatAnimCompat.firstPersonPass(state)
-			|| PoseTakeover.posedOtherwise(state) || state.getData(com.jaymospowers.client.wounds.WoundNursePose.KEY) != null) {
+			|| state instanceof AvatarRenderState avatar && PoseTakeover.posedOtherwise(avatar)
+			|| state.getData(com.jaymospowers.client.wounds.WoundNursePose.KEY) != null) {
 			return true;
 		}
 		// the Bastion stands southpaw: its lead is the right arm; the others lead with the left
@@ -475,14 +516,14 @@ public final class BoxingPoses {
 	}
 
 	/** Leaves the elbows on the state for {@link #bendLimbs} and the worn gear. An arm's own across is toward the body: +X for the right arm, which is a negative fold. */
-	private static void keep(AvatarRenderState state, boolean leadRight, Elbow lead, Elbow rear) {
+	private static void keep(HumanoidRenderState state, boolean leadRight, Elbow lead, Elbow rear) {
 		Elbow right = leadRight ? lead : rear, left = leadRight ? rear : lead;
 		state.setData(BENDS, new Bends(right.across ? -right.fold : right.fold, right.across, left.fold, left.across, lead.knees, -TRUNK.curl));
 	}
 
 	/** Last thing before a model is drawn: a boxer's elbows ({@link #BENDS}), put back straight once it is drawn ({@code KneeBend.restore}). */
 	public static void bendLimbs(net.minecraft.client.model.Model<?> model, Object renderState) {
-		if (!(renderState instanceof AvatarRenderState state) || !(model instanceof HumanoidModel<?> h)) {
+		if (!(renderState instanceof HumanoidRenderState state) || !(model instanceof HumanoidModel<?> h)) {
 			return;
 		}
 		Bends bends = state.getData(BENDS);

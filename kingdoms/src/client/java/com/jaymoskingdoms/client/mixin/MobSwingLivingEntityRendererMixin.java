@@ -27,6 +27,8 @@ abstract class MobSwingLivingEntityRendererMixin {
 		at = @At("TAIL"))
 	private void jaymoskingdoms$swingState(LivingEntity entity, LivingEntityRenderState state, float partialTicks, CallbackInfo ci) {
 		MobAnimations.extract(entity, state, partialTicks);
+		// a pit fighter boxing in his style (FightPit), drawn by Powers' boxing poses
+		com.jaymoskingdoms.client.PitBoxerPose.extract(entity, state, partialTicks);
 		// (fighting AI patch 7) a bandit or assassin rolling out of a blow
 		com.jaymoskingdoms.client.NpcRollPose.extract(entity, state, partialTicks);
 		PullerPose.extract(entity, state, partialTicks);
@@ -148,6 +150,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		// (0.7.641) a staked vampire struggling with the stake
 		com.jaymoskingdoms.client.StakeStruggle.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		MobAnimations.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
+		com.jaymoskingdoms.client.PitBoxerPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		HiddenBladeClient.pose(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.NpcRollPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
 		com.jaymoskingdoms.client.forms.LassoPose.apply(((LivingEntityRenderer<?, ?, ?>) (Object) this).getModel(), state);
