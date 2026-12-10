@@ -368,10 +368,11 @@ public final class Restoration {
 	// ---- the spells ------------------------------------------------------------------------------------------------
 
 	/** Mending: who you look at (a friend, within reach), else you; healed, a cut closed, festering cured. The undead burnt instead. */
-	static boolean mending(ServerLevel level, Player player, float power) {
+	static boolean mending(ServerLevel level, LivingEntity player, float power) {
 		LivingEntity sighted = Arcana.sighted(player);
-		// (class trees) a Healer's reach further and mend more
-		LivingEntity target = sighted != null && player.distanceTo(sighted) <= MENDING_REACH * Litany.healerReach(player) && (friend(player, sighted) || undead(sighted))
+		// (class trees) a Healer's reach further and mend more (one of the folk off a tome, TomeCasters, has no class tree)
+		Player healer = player instanceof Player p ? p : null;
+		LivingEntity target = sighted != null && player.distanceTo(sighted) <= MENDING_REACH * (healer == null ? 1.0 : Litany.healerReach(healer)) && (friend(player, sighted) || undead(sighted))
 			? sighted : player;
 		if (target != player) {
 			beam(level, player, target, GOLD);
@@ -384,7 +385,7 @@ public final class Restoration {
 		if (Downed.isDowned(target)) {
 			return false;
 		}
-		PowersCompat.mend(target, MENDING_HEAL * power * DivineBorn.heal(player) * Litany.healer(player));
+		PowersCompat.mend(target, MENDING_HEAL * power * DivineBorn.heal(player) * (healer == null ? 1.0F : Litany.healer(healer)));
 		if (player instanceof ServerPlayer cleric) {
 			// (class trees: Healing Focus, Pain Suppression, Celestial Orbs)
 			HolyUpgrades.prayed(cleric, target);
@@ -402,8 +403,9 @@ public final class Restoration {
 	}
 
 	/** Sanctuary: a circle of light where they stand; friends in it heal, the undead are thrown out of it. */
-	static boolean sanctuary(ServerLevel level, Player player, float power) {
-		Circle circle = new Circle(level, player.position(), level.getGameTime() + (long)(SANCTUARY_TICKS * power), SANCTUARY_HEAL * Math.max(1.0F, power * 0.75F) * Litany.healer(player),
+	static boolean sanctuary(ServerLevel level, LivingEntity player, float power) {
+		float healer = player instanceof Player p ? Litany.healer(p) : 1.0F;
+		Circle circle = new Circle(level, player.position(), level.getGameTime() + (long)(SANCTUARY_TICKS * power), SANCTUARY_HEAL * Math.max(1.0F, power * 0.75F) * healer,
 			player.getUUID());
 		CIRCLES.add(circle);
 		// (a held spell: broken, the circle goes out)
@@ -525,7 +527,8 @@ public final class Restoration {
 		if (now % 5L != 0L) {
 			return;
 		}
-		Player owner = c.owner() == null ? null : level.getPlayerByUUID(c.owner());
+		// (a player's circle, or one of the folk's off a tome: TomeCasters)
+		LivingEntity owner = c.owner() == null ? null : level.getEntity(c.owner()) instanceof LivingEntity l ? l : null;
 		boolean heal = now % SANCTUARY_HEAL_EVERY == 0L;
 		double r2 = SANCTUARY_RADIUS * SANCTUARY_RADIUS;
 		net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(c.centre(), c.centre()).inflate(SANCTUARY_RADIUS + 1.0, 2.0, SANCTUARY_RADIUS + 1.0);

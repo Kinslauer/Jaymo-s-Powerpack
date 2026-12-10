@@ -372,7 +372,7 @@ public final class Necromancy {
 	// ---- the spells ----------------------------------------------------------------------------------------------------
 
 	/** Blight: who you look at withers, and won't heal. */
-	static boolean blightSpell(ServerLevel level, Player player, float power) {
+	static boolean blightSpell(ServerLevel level, LivingEntity player, float power) {
 		LivingEntity target = Arcana.sighted(player);
 		if (target == null) {
 			return false;

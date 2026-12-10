@@ -212,7 +212,7 @@ public final class SorceryPicks {
 	}
 
 	/** Casts {@code spell} for {@code caster} at {@code power}: true if it took (a gale needs a foe in sight). */
-	public static boolean cast(String spell, ServerLevel level, Player caster, float power) {
+	public static boolean cast(String spell, ServerLevel level, LivingEntity caster, float power) {
 		return switch (spell) {
 			case BULWARK -> bulwark(level, caster, power);
 			case TIDE_PEARL -> pearl(level, caster);
@@ -222,7 +222,11 @@ public final class SorceryPicks {
 	}
 
 	/** Whether {@code e} is a foe of {@code caster}: not a friend, and either hostile, set on them, or (a player) fair game. */
-	static boolean foe(Player caster, LivingEntity e) {
+	static boolean foe(LivingEntity caster, LivingEntity e) {
+		if (!(caster instanceof Player)) {
+			// one of the folk off a tome (TomeCasters): their own side's foes
+			return e != caster && e.isAlive() && !e.isSpectator() && !Downed.isDowned(e) && TomeCasters.isFoe(caster, e);
+		}
 		if (e == caster || !e.isAlive() || e.isSpectator() || Downed.isDowned(e) || caster.isAlliedTo(e)) {
 			return false;
 		}
@@ -234,7 +238,7 @@ public final class SorceryPicks {
 
 	// ---- bulwark ----------------------------------------------------------------------------------------------------------
 
-	private static boolean bulwark(ServerLevel level, Player caster, float power) {
+	private static boolean bulwark(ServerLevel level, LivingEntity caster, float power) {
 		long until = level.getGameTime() + Math.round(BULWARK_TICKS * power);
 		DOMES.put(caster.getUUID(), new Dome(level, caster.getUUID(), until));
 		Vec3 at = caster.position();
@@ -244,7 +248,7 @@ public final class SorceryPicks {
 		return true;
 	}
 
-	private static void tickDome(Dome dome, Player caster) {
+	private static void tickDome(Dome dome, LivingEntity caster) {
 		ServerLevel level = dome.level;
 		long now = level.getGameTime();
 		Vec3 centre = caster.position().add(0.0, caster.getBbHeight() * 0.5, 0.0);
@@ -285,14 +289,14 @@ public final class SorceryPicks {
 
 	// ---- tide pearl -------------------------------------------------------------------------------------------------------
 
-	private static boolean pearl(ServerLevel level, Player caster) {
+	private static boolean pearl(ServerLevel level, LivingEntity caster) {
 		Vec3 start = caster.getEyePosition().add(caster.getLookAngle().scale(0.6)).add(0.0, -0.2, 0.0);
 		PEARLS.add(new Pearl(level, caster.getUUID(), start, caster.getLookAngle().scale(PEARL_SPEED), PEARL_FLIGHT));
 		level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 0.8F, 1.5F);
 		return true;
 	}
 
-	private static void tickPearl(Pearl pearl, Player caster) {
+	private static void tickPearl(Pearl pearl, LivingEntity caster) {
 		ServerLevel level = pearl.level;
 		Vec3 next = pearl.at.add(pearl.heading);
 		BlockHitResult wall = level.clip(new ClipContext(pearl.at, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, caster));
@@ -317,7 +321,7 @@ public final class SorceryPicks {
 	}
 
 	/** {@code target} dragged onto the ring at {@code caster}'s feet, on its own side of them; it stays where it is if nothing there is safe. */
-	private static void drag(ServerLevel level, Player caster, LivingEntity target, Vec3 hitAt) {
+	private static void drag(ServerLevel level, LivingEntity caster, LivingEntity target, Vec3 hitAt) {
 		Fx.blast(level, hitAt, 1.0F, WATER_COLOUR);
 		Vec3 base = caster.position();
 		Vec3 flat = target.position().subtract(base).multiply(1.0, 0.0, 1.0);
@@ -343,7 +347,7 @@ public final class SorceryPicks {
 
 	// ---- harrying gale ----------------------------------------------------------------------------------------------------
 
-	private static boolean gale(ServerLevel level, Player caster) {
+	private static boolean gale(ServerLevel level, LivingEntity caster) {
 		LivingEntity target = Arcana.sighted(caster);
 		if (target == null || caster.distanceTo(target) > GALE_REACH || !foe(caster, target)) {
 			return false;
@@ -354,7 +358,7 @@ public final class SorceryPicks {
 		return true;
 	}
 
-	private static boolean tickGale(Gale gale, Player caster) {
+	private static boolean tickGale(Gale gale, LivingEntity caster) {
 		ServerLevel level = gale.level;
 		long now = level.getGameTime();
 		if (now < gale.next) {
@@ -425,13 +429,19 @@ public final class SorceryPicks {
 
 	// ---- the tick ---------------------------------------------------------------------------------------------------------
 
+	/** Whoever cast it: a player, or one of the folk off a tome ({@link TomeCasters}). */
+	private static @Nullable LivingEntity casterOf(ServerLevel level, UUID id) {
+		Player player = level.getPlayerByUUID(id);
+		return player != null ? player : level.getEntity(id) instanceof LivingEntity l ? l : null;
+	}
+
 	private static void tick() {
 		if (DOMES.isEmpty() && PEARLS.isEmpty() && GALES.isEmpty()) {
 			return;
 		}
 		for (Iterator<Dome> it = DOMES.values().iterator(); it.hasNext();) {
 			Dome dome = it.next();
-			Player caster = dome.level.getPlayerByUUID(dome.caster);
+			LivingEntity caster = casterOf(dome.level, dome.caster);
 			if (caster == null || !caster.isAlive() || dome.level.getGameTime() >= dome.until || caster.level() != dome.level) {
 				it.remove();
 				continue;
@@ -440,7 +450,7 @@ public final class SorceryPicks {
 		}
 		for (Iterator<Pearl> it = PEARLS.iterator(); it.hasNext();) {
 			Pearl pearl = it.next();
-			Player caster = pearl.level.getPlayerByUUID(pearl.caster);
+			LivingEntity caster = casterOf(pearl.level, pearl.caster);
 			if (caster == null || !caster.isAlive()) {
 				it.remove();
 				continue;
@@ -452,7 +462,7 @@ public final class SorceryPicks {
 		}
 		for (Iterator<Gale> it = GALES.values().iterator(); it.hasNext();) {
 			Gale gale = it.next();
-			Player caster = gale.level.getPlayerByUUID(gale.caster);
+			LivingEntity caster = casterOf(gale.level, gale.caster);
 			if (caster == null || !caster.isAlive() || !tickGale(gale, caster)) {
 				it.remove();
 			}

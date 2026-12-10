@@ -124,7 +124,8 @@ public final class ManaClient extends RenderLayer<AvatarRenderState, PlayerModel
 		boolean player = entity instanceof Player;
 		int power = entity.getAttachedOrElse(Mana.POWER, player ? 2 : 1);
 		// folk who work magic always glow as if full
-		float full = player ? Math.min(1.0F, entity.getAttachedOrElse(Mana.GLOW, 0) / (float)Mana.GLOW_STEPS) : 1.0F;
+		// (folk sit full, but one casting from a tome, TomeCasters, dims as they spend)
+		float full = Math.min(1.0F, entity.getAttachedOrElse(Mana.GLOW, player ? 0 : Mana.GLOW_STEPS) / (float)Mana.GLOW_STEPS);
 		float flare = entity instanceof Player p ? eased(flare(p, 0.0F)) : 0.0F;
 		int age = -1, color = COLOR;
 		Long ripple = entity.getAttached(Mana.RIPPLE);

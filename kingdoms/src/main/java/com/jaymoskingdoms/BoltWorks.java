@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -81,15 +82,19 @@ final class BoltWorks {
 		return charge < CHARGED ? 0 : MIN_RADIUS + Math.round((charge - CHARGED) / (1.0F - CHARGED) * (MAX_RADIUS - MIN_RADIUS));
 	}
 
-	static boolean mayChange(ServerLevel level, ServerPlayer caster, BlockPos pos) {
-		return caster.mayBuild() && level.mayInteract(caster, pos);
+	static boolean mayChange(ServerLevel level, LivingEntity caster, BlockPos pos) {
+		if (!(caster instanceof ServerPlayer player)) {
+			// one of the folk off a tome (TomeCasters): as any mob may, by the mob griefing rule
+			return level.getGameRules().get(GameRules.MOB_GRIEFING);
+		}
+		return player.mayBuild() && level.mayInteract(player, pos);
 	}
 
 	/**
 	 * What a bolt does where it flies through {@code at}, before it moves on; false to stop it there (fire into water).
 	 * {@code frozen}: the blocks this bolt has already frozen, so each is done once.
 	 */
-	static boolean along(ServerLevel level, ServerPlayer caster, String element, Vec3 at, float charge, Set<BlockPos> frozen) {
+	static boolean along(ServerLevel level, LivingEntity caster, String element, Vec3 at, float charge, Set<BlockPos> frozen) {
 		BlockPos pos = BlockPos.containing(at);
 		switch (element) {
 			case "fire" -> {
@@ -123,7 +128,7 @@ final class BoltWorks {
 	}
 
 	/** What a bolt does where it ends: on {@code wall} (the block it struck, or null), or at {@code target} (whom it struck, or null). */
-	static void land(ServerLevel level, ServerPlayer caster, String element, Vec3 at, @Nullable BlockHitResult wall, @Nullable LivingEntity target, float charge) {
+	static void land(ServerLevel level, LivingEntity caster, String element, Vec3 at, @Nullable BlockHitResult wall, @Nullable LivingEntity target, float charge) {
 		BlockPos centre = wall != null ? wall.getBlockPos() : BlockPos.containing(at);
 		int r = radius(charge);
 		// the small things, for any bolt, on the block struck and the space before it
@@ -182,7 +187,7 @@ final class BoltWorks {
 	}
 
 	/** Candles, campfires, fire, snow: what any bolt does to the block at {@code pos}. */
-	private static void small(ServerLevel level, ServerPlayer caster, String element, BlockPos pos) {
+	private static void small(ServerLevel level, LivingEntity caster, String element, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
 		boolean lightable = (state.is(BlockTags.CANDLES) || state.is(BlockTags.CAMPFIRES)) && state.hasProperty(BlockStateProperties.LIT);
 		switch (element) {
@@ -210,7 +215,7 @@ final class BoltWorks {
 	}
 
 	/** What a charged bolt of {@code element} does to one block of its patch. */
-	private static void patch(ServerLevel level, ServerPlayer caster, String element, BlockPos pos, float charge) {
+	private static void patch(ServerLevel level, LivingEntity caster, String element, BlockPos pos, float charge) {
 		BlockState state = level.getBlockState(pos);
 		switch (element) {
 			case "ice" -> {
@@ -285,7 +290,7 @@ final class BoltWorks {
 	}
 
 	/** Still water at {@code pos} to ice: frosted (it thaws) or, {@code hard}, real ice. */
-	private static boolean freeze(ServerLevel level, ServerPlayer caster, BlockPos pos, boolean hard) {
+	private static boolean freeze(ServerLevel level, LivingEntity caster, BlockPos pos, boolean hard) {
 		BlockState state = level.getBlockState(pos);
 		FluidState fluid = state.getFluidState();
 		if (!state.is(Blocks.WATER) || !fluid.isSource() || !mayChange(level, caster, pos)) {
@@ -322,7 +327,7 @@ final class BoltWorks {
 	}
 
 	/** Lightning landing in water (or on someone in it) runs through it to whatever else is in the water near. */
-	private static void shock(ServerLevel level, ServerPlayer caster, Vec3 at, @Nullable LivingEntity target, float charge) {
+	private static void shock(ServerLevel level, LivingEntity caster, Vec3 at, @Nullable LivingEntity target, float charge) {
 		boolean wet = level.getFluidState(BlockPos.containing(at)).is(FluidTags.WATER) || target != null && target.isInWater();
 		if (!wet) {
 			return;

@@ -241,7 +241,7 @@ public final class Hemomancy {
 	// ---- the spells ----------------------------------------------------------------------------------------------------
 
 	/** Hemorrhage: every bleeding thing round you (not you) has its cuts burst. {@code pay}: the caster pays here (a key or a staff's own cost aside). */
-	static boolean hemorrhage(ServerLevel level, Player player, float power, boolean pay) {
+	static boolean hemorrhage(ServerLevel level, LivingEntity player, float power, boolean pay) {
 		List<LivingEntity> bleeding = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(HEMORRHAGE_RANGE),
 			e -> e != player && e.isAlive() && !Thralls.refuses(player, e) && bleeding(e));
 		if (bleeding.isEmpty()) {
@@ -265,7 +265,7 @@ public final class Hemomancy {
 	}
 
 	/** Blood Grip: who you look at (bleeding or not, from a scroll) is dragged to you; a mob drops its weapon, a player is weakened. */
-	static boolean grip(ServerLevel level, Player player, LivingEntity target, float power, boolean pay) {
+	static boolean grip(ServerLevel level, LivingEntity player, LivingEntity target, float power, boolean pay) {
 		if (pay && player instanceof ServerPlayer sp && !pay(sp, cost("blood_grip"))) {
 			return false;
 		}
@@ -294,7 +294,7 @@ public final class Hemomancy {
 	}
 
 	/** Blood Grip off a scroll or a staff: at who you look at. */
-	static boolean gripSpell(ServerLevel level, Player player, float power) {
+	static boolean gripSpell(ServerLevel level, LivingEntity player, float power) {
 		LivingEntity target = Arcana.sighted(player);
 		return target != null && grip(level, player, target, power, false);
 	}
