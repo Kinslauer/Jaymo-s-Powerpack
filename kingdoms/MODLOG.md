@@ -24005,3 +24005,9 @@ chunks round its middle, down from 12).
 
 - **Talk windows on the dark UI** (`/uilook dark`, set in Jaymo's Powers): the talk wheels, speaker box, MCA's answer column, illager talk, story scenes and lore captions keep vanilla's shapes but in charcoal, with white words and vanilla's shadow; the lit arm is white (TalkLook LIGHT, HailsClient, TreeWheel, TypedLine). Kingdoms' screens follow through Ui (generated with Powers' UiStyle): charcoal windows, brighter dim text and hints on both dark looks.
 - Built and compiled; not played.
+
+## 0.18.93 (2026-12-10): Questions people come over with are on the hail wheel at once (#3057)
+
+- **A guard's bout, toll, search or any other question someone comes over to ask** is now put to you as they ask it, as a hail: the hail wheel opens on its Reply ring with the real answers (for a bout: You're on, Not today, I don't fight dogs, Could you tell me more), and a right click (no wheel up) opens the talk box on it. Before, the question only reached you once a right click got through to the server, and with the hail wheel up on them the wheel takes that click: the wheel offered only "Is that so? Go on.", the talk ended, and there was no way to accept or refuse (Andy's clip 2026-12-10 03-55-55).
+- `Approaches.arrive` sends the `TalkNet.Ask` (as `ask`) for every asking topic but quests, which still open the quest screen on a right click.
+- Built; not played.
