@@ -14,4 +14,11 @@ public final class Feathers {
 	public static boolean spend(Player player, int feathers) {
 		return true;
 	}
+
+	/** No stamina on Vanilla+ (Andy's pick): nothing to pay back, and no recovery pause after a move. */
+	public static void refund(net.minecraft.server.level.ServerPlayer player, int amount) {
+	}
+
+	public static void act(net.minecraft.server.level.ServerPlayer player, int ticks) {
+	}
 }

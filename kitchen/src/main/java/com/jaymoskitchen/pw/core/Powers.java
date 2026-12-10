@@ -16,4 +16,8 @@ public final class Powers {
 	public static boolean has(Player player, @Nullable Power power) {
 		return false;
 	}
+
+	public static boolean paused(net.minecraft.server.level.ServerPlayer player) {
+		return false;
+	}
 }

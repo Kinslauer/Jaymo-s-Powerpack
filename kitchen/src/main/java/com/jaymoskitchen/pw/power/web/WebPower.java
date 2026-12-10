@@ -25,6 +25,11 @@ public final class WebPower implements Power {
 	private WebPower() {
 	}
 
+	@Override
+	public int color() {
+		return 0xC8102E;
+	}
+
 	public static void pose(ServerPlayer player, int kind, int side) {
 		player.setAttached(POSE, new WebPose(kind, player.level().getGameTime(), side));
 	}

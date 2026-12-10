@@ -1,0 +1,182 @@
+package com.jaymoskitchen.pw.combat;
+
+import com.jaymoskitchen.pw.JaymosPowers;
+import com.jaymoskitchen.pw.compat.KingdomsCompat;
+import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The grip (Andy, 2026-12-08, after Deepwoken's stance change: "a slower swinging, harder hitting two handed stance for
+ * all one handed weapons (sword, axe etc) and similar one handed for high strength / might builds"). A player chooses it
+ * from the ] wheel's Grip slot; the choice is kept and takes hold whenever what's in hand allows it.
+ * <ul>
+ * <li><b>Two hands on a one-handed weapon</b> (any but a dagger, a claw or fists, with the off hand empty): swings take
+ * {@link #TWO_PACE} as long and land {@link #TWO_DAMAGE} harder, the guard is hit by it as by a two-handed weapon
+ * ({@link Guard#blowWeight}), and its riposte is a great weapon's (a stagger).</li>
+ * <li><b>One hand on a great weapon or a polearm</b>, at Kingdoms Might {@link #ONE_HAND_MIGHT} or more: swings take
+ * {@link #ONE_PACE} as long and land at {@link #ONE_DAMAGE}, and it weighs on a guard as a one-hander does.</li>
+ * </ul>
+ * Swing pace is the weapon's attack speed (vanilla's and Better Combat's swings) and Combo Clash's wind-up
+ * ({@link #pace}, {@code ComboClashCompat#swingRate}).
+ */
+public final class Grip {
+	/** Two hands on a one-hander: how much longer its swings take, how much harder they land (times). */
+	public static final float TWO_PACE = 1.25F, TWO_DAMAGE = 1.25F;
+	/** One hand on a great weapon: how much shorter its swings take, how hard they land (times). */
+	public static final float ONE_PACE = 0.85F, ONE_DAMAGE = 0.85F;
+	/** The Might (Kingdoms, 0 to 100) a great weapon or polearm can be swung one-handed at. */
+	public static final int ONE_HAND_MIGHT = 50;
+	/** (Kitchen's port: no Might here, so the brawn of Strength II or more one-hands a great weapon) */
+	public static final int ONE_HAND_BRAWN = 2;
+	/** How often (ticks) the grip's attribute changes are brought up to date with what's in hand. */
+	static final int CHECK_EVERY = 5;
+
+	/** On a player who has switched to the other grip. Saved, and told to everyone (poses read it). */
+	public static final AttachmentType<Boolean> SWAPPED = AttachmentRegistry.create(JaymosPowers.id("grip_swapped"),
+		builder -> builder.persistent(Codec.BOOL).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+
+	private static final Identifier SPEED_ID = JaymosPowers.id("grip_speed"), DAMAGE_ID = JaymosPowers.id("grip_damage");
+
+	/** Client to server: switch grip (the ] wheel's Grip slot). */
+	public record Switch() implements CustomPacketPayload {
+		public static final Type<Switch> TYPE = new Type<>(JaymosPowers.id("grip_switch"));
+		public static final StreamCodec<ByteBuf, Switch> CODEC = StreamCodec.unit(new Switch());
+
+		@Override
+		public Type<Switch> type() {
+			return TYPE;
+		}
+	}
+
+	private Grip() {
+	}
+
+	public static void init() {
+		PayloadTypeRegistry.serverboundPlay().register(Switch.TYPE, Switch.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Switch.TYPE, (payload, ctx) -> toggle(ctx.player()));
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % CHECK_EVERY != 0) {
+				return;
+			}
+			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				apply(player);
+			}
+		});
+	}
+
+	/** Whether {@code body} has chosen the other grip (both sides). */
+	public static boolean swapped(LivingEntity body) {
+		return Boolean.TRUE.equals(body.getAttached(SWAPPED));
+	}
+
+	/** A one-handed weapon {@code body} could take in both hands just now: not a dagger, claw or fists, the off hand empty. */
+	static boolean canTwoHand(LivingEntity body) {
+		ItemStack main = body.getMainHandItem();
+		if (Armed.kind(main) != Armed.Kind.ONE_HAND || !body.getOffhandItem().isEmpty()) {
+			return false;
+		}
+		WeaponKind kind = WeaponKind.of(main);
+		return kind != WeaponKind.DAGGER && kind != WeaponKind.CLAW && kind != WeaponKind.FIST;
+	}
+
+	/** A great weapon or polearm {@code body} is strong enough to swing in one hand. */
+	static boolean canOneHand(LivingEntity body) {
+		Armed.Kind kind = Armed.kind(body.getMainHandItem());
+		return (kind == Armed.Kind.TWO_HAND || kind == Armed.Kind.POLE) && body instanceof Player player
+			&& (player.isCreative() || com.jaymoskitchen.pw.power.web.KitchenCompat.brawn(player) >= ONE_HAND_BRAWN);
+	}
+
+	/** The grip {@code body}'s main hand weapon is held in just now, or null for no weapon. */
+	public static Armed.@Nullable Kind kind(LivingEntity body) {
+		Armed.Kind kind = Armed.kind(body.getMainHandItem());
+		if (kind == null || !swapped(body)) {
+			return kind;
+		}
+		if (kind == Armed.Kind.ONE_HAND && canTwoHand(body)) {
+			return Armed.Kind.TWO_HAND;
+		}
+		return kind != Armed.Kind.ONE_HAND && canOneHand(body) ? Armed.Kind.ONE_HAND : kind;
+	}
+
+	/** Whether {@code body} swings its weapon in both hands just now (a great weapon, a polearm, or a one-hander so gripped). */
+	public static boolean twoHanded(LivingEntity body) {
+		Armed.Kind kind = kind(body);
+		return kind == Armed.Kind.TWO_HAND || kind == Armed.Kind.POLE;
+	}
+
+	/** How long {@code player}'s swings take, times their weapon's own (1 in its own grip). */
+	public static float pace(Player player) {
+		Armed.Kind own = Armed.kind(player.getMainHandItem());
+		Armed.Kind held = kind(player);
+		if (own == held || own == null) {
+			return 1.0F;
+		}
+		return held == Armed.Kind.TWO_HAND && own == Armed.Kind.ONE_HAND ? TWO_PACE : ONE_PACE;
+	}
+
+	/** The ] wheel's Grip: switch to the other grip, saying what it is now (or why it can't be). */
+	static void toggle(ServerPlayer player) {
+		boolean now = !swapped(player);
+		if (now && !canTwoHand(player) && !canOneHand(player)) {
+			Armed.Kind kind = Armed.kind(player.getMainHandItem());
+			String why = kind == null ? "none" : kind == Armed.Kind.ONE_HAND ? (player.getOffhandItem().isEmpty() ? "light" : "offhand")
+				: "might";
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.grip." + why, ONE_HAND_MIGHT));
+			return;
+		}
+		if (now) {
+			player.setAttached(SWAPPED, true);
+		} else {
+			player.removeAttached(SWAPPED);
+		}
+		apply(player);
+		Armed.Kind kind = kind(player);
+		player.sendOverlayMessage(Component.translatable(!now ? "message.jaymoskitchen.grip.own"
+			: kind == Armed.Kind.TWO_HAND ? "message.jaymoskitchen.grip.two" : "message.jaymoskitchen.grip.one"));
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.5F, 1.4F);
+	}
+
+	/** Brings {@code player}'s swing speed and damage in line with the grip they hold just now. */
+	static void apply(ServerPlayer player) {
+		float pace = pace(player);
+		float damage = pace == 1.0F ? 1.0F : pace > 1.0F ? TWO_DAMAGE : ONE_DAMAGE;
+		modify(player.getAttribute(Attributes.ATTACK_SPEED), SPEED_ID, 1.0F / pace);
+		modify(player.getAttribute(Attributes.ATTACK_DAMAGE), DAMAGE_ID, damage);
+	}
+
+	private static void modify(@Nullable AttributeInstance attribute, Identifier id, float times) {
+		if (attribute == null) {
+			return;
+		}
+		AttributeModifier had = attribute.getModifier(id);
+		double amount = times - 1.0F;
+		if (had != null && Math.abs(had.amount() - amount) < 1.0E-4) {
+			return;
+		}
+		attribute.removeModifier(id);
+		if (Math.abs(amount) > 1.0E-4) {
+			attribute.addTransientModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		}
+	}
+}
