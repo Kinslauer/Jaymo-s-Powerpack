@@ -1,0 +1,217 @@
+{
+	"brood_lairs": {
+		"salt": 771260431,
+		"separation": 6,
+		"spacing": 16
+	},
+	"crossing_isle_villages": {
+		"salt": 771203114,
+		"separation": 0,
+		"spacing": 1
+	},
+	"dragon_lairs": {
+		"salt": 771533077,
+		"separation": 24,
+		"spacing": 64
+	},
+	"frost_shrines": {
+		"salt": 715261042,
+		"separation": 10,
+		"spacing": 28
+	},
+	"herald_sanctum": {
+		"salt": 715263103,
+		"separation": 8,
+		"spacing": 22
+	},
+	"illager_sites/arenas": {
+		"salt": 73841701,
+		"separation": 28,
+		"spacing": 64
+	},
+	"illager_sites/grounds": {
+		"salt": 73841632,
+		"separation": 20,
+		"spacing": 50
+	},
+	"illager_sites/ice": {
+		"salt": 29456190,
+		"separation": 20,
+		"spacing": 50
+	},
+	"illager_sites/monks": {
+		"salt": 51179227,
+		"separation": 20,
+		"spacing": 50
+	},
+	"illager_sites/pirates": {
+		"salt": 86317499,
+		"separation": 20,
+		"spacing": 50
+	},
+	"illager_sites/ruins": {
+		"salt": 45692824,
+		"separation": 20,
+		"spacing": 50
+	},
+	"illager_sites/undergrounds": {
+		"salt": 841632,
+		"separation": 20,
+		"spacing": 50
+	},
+	"isle_villages": {
+		"salt": 581230447,
+		"separation": 2,
+		"spacing": 6
+	},
+	"last_pickets": {
+		"salt": 771204563,
+		"separation": 9,
+		"spacing": 24
+	},
+	"leviathan_sanctum": {
+		"salt": 715263102,
+		"separation": 8,
+		"spacing": 22
+	},
+	"magma_shrines": {
+		"salt": 715261044,
+		"separation": 9,
+		"spacing": 24
+	},
+	"magma_shrines_ashlands": {
+		"salt": 715261045,
+		"separation": 10,
+		"spacing": 28
+	},
+	"mvs:diorite_tower": {
+		"salt": 583692147,
+		"separation": 6,
+		"spacing": 14
+	},
+	"mvs:prismarine_house_1": {
+		"salt": 718294635,
+		"separation": 4,
+		"spacing": 10
+	},
+	"mvs:prismarine_house_2": {
+		"salt": 935284716,
+		"separation": 4,
+		"spacing": 10
+	},
+	"nest_watch_huts": {
+		"salt": 552918307,
+		"separation": 16,
+		"spacing": 40
+	},
+	"old_ruins": {
+		"salt": 731905117,
+		"separation": 14,
+		"spacing": 40
+	},
+	"ruined_capital": {
+		"salt": 715262001,
+		"separation": 12,
+		"spacing": 28
+	},
+	"seat_compounds": {
+		"salt": 1802564113,
+		"separation": 14,
+		"spacing": 36
+	},
+	"seraph_sanctum": {
+		"salt": 715263101,
+		"separation": 8,
+		"spacing": 22
+	},
+	"smalls/cairns": {
+		"salt": 618204733,
+		"separation": 9,
+		"spacing": 26
+	},
+	"smalls/cave_gardens": {
+		"salt": 902617355,
+		"separation": 16,
+		"spacing": 48
+	},
+	"smalls/farms": {
+		"salt": 5543321,
+		"separation": 10,
+		"spacing": 28
+	},
+	"smalls/hanging_trees": {
+		"salt": 956340127,
+		"separation": 12,
+		"spacing": 32
+	},
+	"smalls/hollow_oaks": {
+		"salt": 731905284,
+		"separation": 14,
+		"spacing": 36
+	},
+	"smalls/mines": {
+		"salt": 9982213,
+		"separation": 16,
+		"spacing": 38
+	},
+	"smalls/spruce_lookouts": {
+		"salt": 408217739,
+		"separation": 12,
+		"spacing": 34
+	},
+	"smalls/stables": {
+		"salt": 2117731,
+		"separation": 12,
+		"spacing": 34
+	},
+	"smalls/wicked_barns": {
+		"salt": 1129402371,
+		"separation": 18,
+		"spacing": 52
+	},
+	"storm_shrines": {
+		"salt": 715261041,
+		"separation": 10,
+		"spacing": 28
+	},
+	"stormborn_tomb": {
+		"salt": 963002566,
+		"separation": 30,
+		"spacing": 60
+	},
+	"sunken_larders": {
+		"salt": 771204599,
+		"separation": 12,
+		"spacing": 30
+	},
+	"tide_shrines": {
+		"salt": 715261043,
+		"separation": 10,
+		"spacing": 28
+	},
+	"trade_cities": {
+		"salt": 715264217,
+		"separation": 20,
+		"spacing": 48
+	},
+	"uncharted_caches": {
+		"salt": 773401925,
+		"separation": 2,
+		"spacing": 6
+	},
+	"vent_forges": {
+		"salt": 482910377,
+		"separation": 8,
+		"spacing": 20
+	},
+	"void_island": {
+		"salt": 715264001,
+		"separation": 12,
+		"spacing": 30
+	},
+	"wyvern_nests": {
+		"salt": 771402913,
+		"separation": 14,
+		"spacing": 36
+	}
+}

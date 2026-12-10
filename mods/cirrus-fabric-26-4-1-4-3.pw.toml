@@ -1,0 +1,13 @@
+name = "cirrus-fabric-26.4-1.4.3.jar"
+filename = "cirrus-fabric-26.4-1.4.3.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/SJDzFJH7/versions/c3d0FJzA/cirrus-fabric-26.4-1.4.3.jar"
+hash-format = "sha512"
+hash = "e6b3dd2d870559e7e0e941e561d2db532c05a25f196b31bc6c10421978b86e389f4cd893616c90a67558212d5a95aed73091e1a138a2be993ce585fb3bda7f05"
+
+[update]
+[update.modrinth]
+mod-id = "SJDzFJH7"
+version = "c3d0FJzA"

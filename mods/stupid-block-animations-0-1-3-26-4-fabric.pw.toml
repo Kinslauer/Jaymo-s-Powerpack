@@ -1,0 +1,13 @@
+name = "stupid-block-animations-0.1.3+26.4-fabric.jar"
+filename = "stupid-block-animations-0.1.3+26.4-fabric.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/yG5lGWim/versions/clYXICco/stupid-block-animations-0.1.3%2B26.4-fabric.jar"
+hash-format = "sha512"
+hash = "f7d7fa3bf20eaae35c8ec5bd82111d8231a8ea454065c0c580a10a5b383e2b42f66db3d42ff3c5eb1e8e5661752af7e275e5d95c6d568afa72c73846110ebd79"
+
+[update]
+[update.modrinth]
+mod-id = "yG5lGWim"
+version = "clYXICco"

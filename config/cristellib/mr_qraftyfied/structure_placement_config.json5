@@ -1,0 +1,567 @@
+{
+	"aether": {
+		"salt": 541509588,
+		"separation": 7,
+		"spacing": 12
+	},
+	"akropolis": {
+		"salt": 398747541,
+		"separation": 59,
+		"spacing": 73
+	},
+	"archeology": {
+		"salt": 142365298,
+		"separation": 45,
+		"spacing": 61
+	},
+	"archeology_desert": {
+		"salt": 615676552,
+		"separation": 50,
+		"spacing": 64
+	},
+	"archeology_taiga": {
+		"salt": 437637347,
+		"separation": 43,
+		"spacing": 57
+	},
+	"azalea_ruins": {
+		"salt": 964114717,
+		"separation": 55,
+		"spacing": 64
+	},
+	"bamboo": {
+		"salt": 1513104469,
+		"separation": 9,
+		"spacing": 15
+	},
+	"bell_tower": {
+		"salt": 326696218,
+		"separation": 55,
+		"spacing": 66
+	},
+	"birk_fort": {
+		"salt": 394987437,
+		"separation": 45,
+		"spacing": 61
+	},
+	"blacksmith": {
+		"salt": 281298399,
+		"separation": 40,
+		"spacing": 51
+	},
+	"bunker": {
+		"salt": 1513104469,
+		"separation": 40,
+		"spacing": 70
+	},
+	"bunker_deep": {
+		"salt": 671310442,
+		"separation": 40,
+		"spacing": 60
+	},
+	"buried_villager": {
+		"salt": 475256537,
+		"separation": 7,
+		"spacing": 57
+	},
+	"camel_house": {
+		"salt": 566551346,
+		"separation": 55,
+		"spacing": 67
+	},
+	"camp": {
+		"salt": 641526198,
+		"separation": 20,
+		"spacing": 35
+	},
+	"castle_tower": {
+		"salt": 214456324,
+		"separation": 46,
+		"spacing": 54
+	},
+	"cathedral": {
+		"salt": 111616722,
+		"separation": 55,
+		"spacing": 65
+	},
+	"cherry_bridge": {
+		"salt": 615863893,
+		"separation": 51,
+		"spacing": 61
+	},
+	"cherry_cabin": {
+		"salt": 748465115,
+		"separation": 42,
+		"spacing": 62
+	},
+	"cherry_gateway": {
+		"salt": 263563194,
+		"separation": 65,
+		"spacing": 76
+	},
+	"cherry_geode": {
+		"salt": 198247789,
+		"separation": 70,
+		"spacing": 81
+	},
+	"cherry_pond": {
+		"salt": 654828345,
+		"separation": 45,
+		"spacing": 53
+	},
+	"cherry_teahouse": {
+		"salt": 829838419,
+		"separation": 50,
+		"spacing": 64
+	},
+	"cherry_treehouse": {
+		"salt": 796559392,
+		"separation": 45,
+		"spacing": 55
+	},
+	"cinnabar_chimney": {
+		"salt": 558462714,
+		"separation": 38,
+		"spacing": 46
+	},
+	"crane": {
+		"salt": 37839181,
+		"separation": 1,
+		"spacing": 60
+	},
+	"dappled": {
+		"salt": 641996537,
+		"separation": 3,
+		"spacing": 5
+	},
+	"dappled_arch": {
+		"salt": 561400120,
+		"separation": 6,
+		"spacing": 11
+	},
+	"dappled_clearing": {
+		"salt": 773702345,
+		"separation": 12,
+		"spacing": 17
+	},
+	"dappled_village": {
+		"salt": 1513104469,
+		"separation": 15,
+		"spacing": 20
+	},
+	"dark_forest_trap": {
+		"salt": 218956273,
+		"separation": 50,
+		"spacing": 61
+	},
+	"dirt_hut": {
+		"salt": 125267537,
+		"separation": 25,
+		"spacing": 80
+	},
+	"enchanter": {
+		"salt": 554867612,
+		"separation": 40,
+		"spacing": 64
+	},
+	"end_blob": {
+		"salt": 731614782,
+		"separation": 55,
+		"spacing": 64
+	},
+	"end_enchanter": {
+		"salt": 776728422,
+		"separation": 65,
+		"spacing": 73
+	},
+	"end_hanging_jet": {
+		"salt": 827288229,
+		"separation": 56,
+		"spacing": 67
+	},
+	"end_jet": {
+		"salt": 391923672,
+		"separation": 50,
+		"spacing": 58
+	},
+	"end_spikes": {
+		"salt": 961577964,
+		"separation": 40,
+		"spacing": 48
+	},
+	"end_twipyramid": {
+		"salt": 185745819,
+		"separation": 45,
+		"spacing": 53
+	},
+	"end_watchtower": {
+		"salt": 949896744,
+		"separation": 45,
+		"spacing": 57
+	},
+	"exogino": {
+		"salt": 213104469,
+		"separation": 35,
+		"spacing": 40
+	},
+	"farm": {
+		"salt": 641996537,
+		"separation": 14,
+		"spacing": 50
+	},
+	"farmer_fort": {
+		"salt": 131936669,
+		"separation": 57,
+		"spacing": 65
+	},
+	"forgotten_mine": {
+		"salt": 37839169,
+		"separation": 1,
+		"spacing": 60
+	},
+	"fort": {
+		"salt": 987226491,
+		"separation": 67,
+		"spacing": 72
+	},
+	"graveyard": {
+		"salt": 431152627,
+		"separation": 25,
+		"spacing": 30
+	},
+	"hobbit_hole": {
+		"salt": 915267237,
+		"separation": 36,
+		"spacing": 42
+	},
+	"ice_fort": {
+		"salt": 562383792,
+		"separation": 45,
+		"spacing": 65
+	},
+	"igloo_village": {
+		"salt": 851272467,
+		"separation": 15,
+		"spacing": 25
+	},
+	"jungle_cabin": {
+		"salt": 331996537,
+		"separation": 26,
+		"spacing": 30
+	},
+	"jungle_fire": {
+		"salt": 238341175,
+		"separation": 60,
+		"spacing": 71
+	},
+	"jungle_monument": {
+		"salt": 538795179,
+		"separation": 49,
+		"spacing": 59
+	},
+	"jungle_parrot_cage": {
+		"salt": 497232954,
+		"separation": 52,
+		"spacing": 61
+	},
+	"jungle_treehouse": {
+		"salt": 215246257,
+		"separation": 20,
+		"spacing": 35
+	},
+	"jungle_treevillage": {
+		"salt": 1515129446,
+		"separation": 10,
+		"spacing": 25
+	},
+	"lotussea": {
+		"salt": 321495231,
+		"separation": 50,
+		"spacing": 65
+	},
+	"lush_ice": {
+		"salt": 315623737,
+		"separation": 15,
+		"spacing": 25
+	},
+	"lush_waterfall": {
+		"salt": 381822468,
+		"separation": 56,
+		"spacing": 67
+	},
+	"magenta_shroom_clearing": {
+		"salt": 177412891,
+		"separation": 60,
+		"spacing": 68
+	},
+	"mangrove_village": {
+		"salt": 1513104469,
+		"separation": 9,
+		"spacing": 15
+	},
+	"mangrove_watchtower": {
+		"salt": 251791737,
+		"separation": 20,
+		"spacing": 35
+	},
+	"manison_remain": {
+		"salt": 199891584,
+		"separation": 51,
+		"spacing": 61
+	},
+	"mausoleum": {
+		"salt": 592757361,
+		"separation": 45,
+		"spacing": 57
+	},
+	"maya": {
+		"salt": 246267247,
+		"separation": 15,
+		"spacing": 41
+	},
+	"mesa_settlement": {
+		"salt": 361431377,
+		"separation": 39,
+		"spacing": 47
+	},
+	"mountain_village": {
+		"salt": 1513104469,
+		"separation": 15,
+		"spacing": 20
+	},
+	"mushroom_village": {
+		"salt": 1513104469,
+		"separation": 10,
+		"spacing": 25
+	},
+	"oasis": {
+		"salt": 641996534,
+		"separation": 18,
+		"spacing": 37
+	},
+	"orbital": {
+		"salt": 641357284,
+		"separation": 15,
+		"spacing": 45
+	},
+	"overworld_leak": {
+		"salt": 641996537,
+		"separation": 20,
+		"spacing": 40
+	},
+	"pale_stem": {
+		"salt": 352229859,
+		"separation": 52,
+		"spacing": 62
+	},
+	"pale_watchtower": {
+		"salt": 236632175,
+		"separation": 44,
+		"spacing": 53
+	},
+	"plains": {
+		"salt": 641996537,
+		"separation": 3,
+		"spacing": 5
+	},
+	"railroad": {
+		"salt": 216374367,
+		"separation": 19,
+		"spacing": 36
+	},
+	"ranch": {
+		"salt": 893631119,
+		"separation": 55,
+		"spacing": 66
+	},
+	"relict": {
+		"salt": 897419562,
+		"separation": 44,
+		"spacing": 62
+	},
+	"resin_farm": {
+		"salt": 587369162,
+		"separation": 37,
+		"spacing": 49
+	},
+	"road_relict": {
+		"salt": 752615639,
+		"separation": 47,
+		"spacing": 59
+	},
+	"roman_ruins_1": {
+		"salt": 475683357,
+		"separation": 57,
+		"spacing": 65
+	},
+	"savanna_trap": {
+		"salt": 384724354,
+		"separation": 50,
+		"spacing": 60
+	},
+	"savanna_watchtower": {
+		"salt": 527216874,
+		"separation": 55,
+		"spacing": 84
+	},
+	"sawmill": {
+		"salt": 893445514,
+		"separation": 48,
+		"spacing": 59
+	},
+	"shepherd": {
+		"salt": 126785621,
+		"separation": 53,
+		"spacing": 65
+	},
+	"shooting_range": {
+		"salt": 889812859,
+		"separation": 50,
+		"spacing": 60
+	},
+	"sky_outpost_dark_forest": {
+		"salt": 784589395,
+		"separation": 55,
+		"spacing": 64
+	},
+	"sky_outpost_forest": {
+		"salt": 275638554,
+		"separation": 55,
+		"spacing": 66
+	},
+	"sky_outpost_savanna": {
+		"salt": 457164571,
+		"separation": 42,
+		"spacing": 90
+	},
+	"sky_outpost_spruce_taiga": {
+		"salt": 854521538,
+		"separation": 54,
+		"spacing": 66
+	},
+	"sphinx": {
+		"salt": 421857972,
+		"separation": 55,
+		"spacing": 67
+	},
+	"spook_allay_cage": {
+		"salt": 884597785,
+		"separation": 52,
+		"spacing": 60
+	},
+	"spook_ghost": {
+		"salt": 631344755,
+		"separation": 40,
+		"spacing": 50
+	},
+	"spook_grave": {
+		"salt": 741922691,
+		"separation": 56,
+		"spacing": 66
+	},
+	"spook_pumpkin_spawn": {
+		"salt": 328149153,
+		"separation": 57,
+		"spacing": 68
+	},
+	"spook_soul_cabin": {
+		"salt": 462882669,
+		"separation": 48,
+		"spacing": 57
+	},
+	"spook_soul_infect": {
+		"salt": 239724644,
+		"separation": 52,
+		"spacing": 60
+	},
+	"spook_withered_grave": {
+		"salt": 629819193,
+		"separation": 47,
+		"spacing": 54
+	},
+	"spruce_cabin": {
+		"salt": 542479815,
+		"separation": 55,
+		"spacing": 69
+	},
+	"stelzen": {
+		"salt": 615727537,
+		"separation": 18,
+		"spacing": 32
+	},
+	"stonehedge": {
+		"salt": 621417373,
+		"separation": 20,
+		"spacing": 35
+	},
+	"sulfur_farm": {
+		"salt": 227239521,
+		"separation": 57,
+		"spacing": 68
+	},
+	"sulfur_fossil": {
+		"salt": 989205753,
+		"separation": 22,
+		"spacing": 27
+	},
+	"sulfur_volcano": {
+		"salt": 887538793,
+		"separation": 36,
+		"spacing": 42
+	},
+	"sunken_city": {
+		"salt": 529777335,
+		"separation": 42,
+		"spacing": 66
+	},
+	"swamp_manison": {
+		"salt": 694324791,
+		"separation": 44,
+		"spacing": 55
+	},
+	"table_mountain": {
+		"salt": 251561133,
+		"separation": 70,
+		"spacing": 80
+	},
+	"taiga": {
+		"salt": 641996537,
+		"separation": 3,
+		"spacing": 5
+	},
+	"termite_hill": {
+		"salt": 782537437,
+		"separation": 25,
+		"spacing": 40
+	},
+	"tower": {
+		"salt": 342926181,
+		"separation": 20,
+		"spacing": 35
+	},
+	"transilvania": {
+		"salt": 1513104469,
+		"separation": 22,
+		"spacing": 25
+	},
+	"tsumago": {
+		"salt": 1313104469,
+		"separation": 25,
+		"spacing": 30
+	},
+	"tulip_windmill": {
+		"salt": 646376762,
+		"separation": 60,
+		"spacing": 69
+	},
+	"well": {
+		"salt": 74151627,
+		"separation": 20,
+		"spacing": 35
+	},
+	"windmill": {
+		"salt": 629624169,
+		"separation": 50,
+		"spacing": 67
+	}
+}

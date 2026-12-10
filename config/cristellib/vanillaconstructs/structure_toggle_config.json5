@@ -1,0 +1,132 @@
+{
+	"bee_keeper_farm": {
+		"bee_keeper_farm": true
+	},
+	"fallen_logs/fallen_acacia_log": {
+		"fallen_logs": {
+			"acacia": {
+				"fallen_acacia_log_1": true,
+				"fallen_mossy_acacia_log_1": true,
+				"fallen_mossy_acacia_log_2": true,
+				"fallen_mossy_acacia_log_3": true,
+				"fallen_mossy_acacia_log_4": true,
+				"fallen_mossy_acacia_log_5": true,
+				"fallen_mossy_acacia_log_6": true
+			}
+		}
+	},
+	"fallen_logs/fallen_birch_logs": {
+		"fallen_logs": {
+			"birch": {
+				"fallen_birch_log_1": true,
+				"fallen_mossy_birch_log_1": true,
+				"fallen_mossy_birch_log_2": true,
+				"fallen_mossy_birch_log_3": true,
+				"fallen_mossy_birch_log_4": true,
+				"fallen_mossy_birch_log_5": true,
+				"fallen_mossy_birch_log_6": true
+			}
+		}
+	},
+	"fallen_logs/fallen_jungle_log": {
+		"fallen_logs": {
+			"jungle": {
+				"fallen_jungle_log_1": true,
+				"fallen_mossy_jungle_log_1": true,
+				"fallen_mossy_jungle_log_2": true,
+				"fallen_mossy_jungle_log_3": true,
+				"fallen_mossy_jungle_log_4": true,
+				"fallen_mossy_jungle_log_5": true,
+				"fallen_mossy_jungle_log_6": true
+			}
+		}
+	},
+	"fallen_logs/fallen_mega_jungle_logs": {
+		"fallen_logs": {
+			"mega_jungle": {
+				"fallen_mega_jungle_log_1": true,
+				"fallen_mossy_mega_jungle_log_1": true,
+				"fallen_mossy_mega_jungle_log_2": true,
+				"fallen_mossy_mega_jungle_log_3": true,
+				"fallen_mossy_mega_jungle_log_4": true
+			}
+		}
+	},
+	"fallen_logs/fallen_mega_spruce_logs": {
+		"fallen_logs": {
+			"mega_spruce": {
+				"fallen_mega_spruce_log_1": true,
+				"fallen_mossy_mega_spruce_log_1": true,
+				"fallen_mossy_mega_spruce_log_2": true,
+				"fallen_mossy_mega_spruce_log_3": true,
+				"fallen_mossy_mega_spruce_log_4": true
+			}
+		}
+	},
+	"fallen_logs/fallen_oak_logs": {
+		"fallen_logs": {
+			"oak": {
+				"fallen_mossy_oak_log_1": true,
+				"fallen_mossy_oak_log_2": true,
+				"fallen_mossy_oak_log_3": true,
+				"fallen_mossy_oak_log_4": true,
+				"fallen_mossy_oak_log_5": true,
+				"fallen_mossy_oak_log_6": true,
+				"fallen_oak_log_1": true
+			}
+		}
+	},
+	"fallen_logs/fallen_spruce_logs": {
+		"fallen_logs": {
+			"spruce": {
+				"fallen_mossy_spruce_log_1": true,
+				"fallen_mossy_spruce_log_2": true,
+				"fallen_mossy_spruce_log_3": true,
+				"fallen_mossy_spruce_log_4": true,
+				"fallen_mossy_spruce_log_5": true,
+				"fallen_mossy_spruce_log_6": true,
+				"fallen_spruce_log_1": true
+			}
+		}
+	},
+	"junglevillage": {
+		"village_jungle": true
+	},
+	"large_wagons": {
+		"large_wagons": {
+			"oak_wagon_large_broken": true,
+			"oak_wagon_large_gold": true,
+			"oak_wagon_large_iron": true,
+			"oak_wagon_large_melon": true,
+			"oak_wagon_large_pumpkin": true
+		}
+	},
+	"lumberjack_cabin": {
+		"lumberjack_cabin": true
+	},
+	"pillager_tower": {
+		"pillager_tower": true
+	},
+	"small_wagons": {
+		"small_wagons": {
+			"oak_wagon_small": true,
+			"oak_wagon_small_broken": true
+		}
+	},
+	"tents": {
+		"tents": {
+			"ominous_tent": true,
+			"tent": true
+		}
+	},
+	"wagon_outpost": {
+		"wagon_outpost": true
+	},
+	"watchtowers": {
+		"watchtowers": {
+			"ruined_watchtower_1": true,
+			"ruined_watchtower_2": true,
+			"watchtower": true
+		}
+	}
+}

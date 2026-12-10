@@ -1,0 +1,1061 @@
+hash-format = "sha256"
+
+[[files]]
+file = "config/DistantHorizons.toml"
+hash = "ea6ed98aa91602618e63db25b4ca9461ff5023bb5eff1978fc217dac4a4d0854"
+preserve = true
+
+[[files]]
+file = "config/MouseTweaks.cfg"
+hash = "4069ce1a439d8c37453c1b1e9f2037e0942674c7e48723a39b37eab245792ad4"
+preserve = true
+
+[[files]]
+file = "config/badoptimizations.txt"
+hash = "9a78f6fee180ae4d08ea99f9eaba3ec00ee06887f1d171152b44f4de3596ee34"
+preserve = true
+
+[[files]]
+file = "config/chat_heads.json5"
+hash = "fa175af7dd30cb6c61460cb097f95fd70be41354d624cba2b75bee8255f661ef"
+preserve = true
+
+[[files]]
+file = "config/cirrus-client.json"
+hash = "210c49f1d4cd05eb85e8357b8bcb8cf87f7eb3dfbea0a7b8fb1ebea01642ceb5"
+preserve = true
+
+[[files]]
+file = "config/clientsort-server.json"
+hash = "0fbb153c5f8dcba35bc67ee09a93d86949c141ae7a50540bb442660bdc3992aa"
+preserve = true
+
+[[files]]
+file = "config/clientsort.json"
+hash = "5a8d6f5911af567460b6aeec409eab28151fbba23af81954d10f3ffc36567ab0"
+preserve = true
+
+[[files]]
+file = "config/cookingforblockheads-common.toml"
+hash = "4e367ede9bb65497f0b6e0dd219cc9feaf5d2fce73a3198c94fa5ef2ab0c558a"
+preserve = true
+
+[[files]]
+file = "config/cristellib/alexscaves/structure_placement_config.json5"
+hash = "76a08022755f5e6b4d60b9fd261301ba1b1b7854ad875a4cdfb4ce38f7496beb"
+preserve = true
+
+[[files]]
+file = "config/cristellib/alexscaves/structure_toggle_config.json5"
+hash = "689248c5bd75884602b07dd8dba40794c7bf38aece533c288696966eb434df8f"
+preserve = true
+
+[[files]]
+file = "config/cristellib/auto_config_settings.json5"
+hash = "de7b2c20171712fb50a7cce9481430d68a847bf669566ac8ac8957d32010e003"
+preserve = true
+
+[[files]]
+file = "config/cristellib/built_in_packs.json5"
+hash = "9647fd1fd0c7617a533041df0c084c9cc00fc4bbb27b44b044e2629985d843a8"
+preserve = true
+
+[[files]]
+file = "config/cristellib/earth-and-water/structure_placement_config.json5"
+hash = "d22e5de1332dcb7756ffbadbb962ad8b505f90c04e683788bd3a050fb83c5a40"
+preserve = true
+
+[[files]]
+file = "config/cristellib/earth-and-water/structure_toggle_config.json5"
+hash = "cd3cacc33a1feacfcfead7830c709669501cc94a8683ff3510fb7df66a3daaa3"
+preserve = true
+
+[[files]]
+file = "config/cristellib/enderscape/structure_placement_config.json5"
+hash = "7ff759bb45ce1552aaaf2ede692b9335e8cbba00deb77b12ea081848fc5f1097"
+preserve = true
+
+[[files]]
+file = "config/cristellib/enderscape/structure_toggle_config.json5"
+hash = "d9ff3de9dc67a046f4a91092823ad76260edebda3639c1a5788ea737fd389e52"
+preserve = true
+
+[[files]]
+file = "config/cristellib/eternalnether/structure_placement_config.json5"
+hash = "2c54655da143073794ec20ab5d1fff13a588b24c1c0843de4e01c8e84643052c"
+preserve = true
+
+[[files]]
+file = "config/cristellib/eternalnether/structure_toggle_config.json5"
+hash = "b008bdf3cbf9ed1fccf462e8b8ef0dac078bccd2a2618ebfc6de4b4fdf80126b"
+preserve = true
+
+[[files]]
+file = "config/cristellib/friendsandfoes/structure_placement_config.json5"
+hash = "ca97a2590cc7ae0c1329c823bac323252024dd799cc715af570f14f02c2abfd0"
+preserve = true
+
+[[files]]
+file = "config/cristellib/friendsandfoes/structure_toggle_config.json5"
+hash = "b5b83eeda68ec8e861f3de60a0fc66f04cf05df78fe4dda4254b8fe88649a1b1"
+preserve = true
+
+[[files]]
+file = "config/cristellib/graveyard/structure_placement_config.json5"
+hash = "713e57e4b67c3c0413bb9c1ce5fc8856896bc1ce34c93e95b4aa27e56f2d8863"
+preserve = true
+
+[[files]]
+file = "config/cristellib/graveyard/structure_toggle_config.json5"
+hash = "5a65a6fd20c482acd49fcec055c4f7ff8ec2739cda60005e4b7871e7c8f3e51e"
+preserve = true
+
+[[files]]
+file = "config/cristellib/homesteads/structure_placement_config.json5"
+hash = "c8265b589a90cb10a6505ae4fe09c684c29545ab0b22b722aabb3253bb1b2b1b"
+preserve = true
+
+[[files]]
+file = "config/cristellib/homesteads/structure_toggle_config.json5"
+hash = "0fbf9cd62db1d47348256d1c587ff9ee300f44f8fbd728dfc399481aadc151a8"
+preserve = true
+
+[[files]]
+file = "config/cristellib/hopobetterruinedportal/structure_placement_config.json5"
+hash = "9b052ad32456bc4f597c3b1baa482f0d7616adfde35328cc5cba9a5be4c7822e"
+preserve = true
+
+[[files]]
+file = "config/cristellib/hopobetterruinedportal/structure_toggle_config.json5"
+hash = "aab1b4fad082faa2376a73e55d37b2a715acbd820c6b22a1a97dad1b87fb143f"
+preserve = true
+
+[[files]]
+file = "config/cristellib/illager_arena/structure_placement_config.json5"
+hash = "4723b422fb4a5afef19dac369314ed1470b230a184d1c05d04e1bf2bdf7cdc03"
+preserve = true
+
+[[files]]
+file = "config/cristellib/illager_arena/structure_toggle_config.json5"
+hash = "3223332784256b036871963b0a3f5a1911b624fe7f9a7fffb0f7cb2e5c71f543"
+preserve = true
+
+[[files]]
+file = "config/cristellib/incendium/structure_placement_config.json5"
+hash = "dbbffd07ad273bf2294c1b1364ac8ef352dc56dfb0f6187ba9ac281fea0ae8c9"
+preserve = true
+
+[[files]]
+file = "config/cristellib/incendium/structure_toggle_config.json5"
+hash = "90dd94a2c3599ac6d42f9370cfdd9401e671ad9c292455cb1f3898a0a2fd7989"
+preserve = true
+
+[[files]]
+file = "config/cristellib/integrated_villages/structure_placement_config.json5"
+hash = "047adcbdbe00c3da41551a10bd587f27f8fc03d54001681a2438f778786b915d"
+preserve = true
+
+[[files]]
+file = "config/cristellib/integrated_villages/structure_toggle_config.json5"
+hash = "fec872d956a125b365d5604aee6eb2f600649727a6a9444787ae2969dcd765ec"
+preserve = true
+
+[[files]]
+file = "config/cristellib/jaymoskingdoms/structure_placement_config-had-error.json5"
+hash = "641c8b07fccf839838a2b64b88b4a9fee2191a498650127f87b850468fd5a8a6"
+preserve = true
+
+[[files]]
+file = "config/cristellib/jaymoskingdoms/structure_placement_config.json5"
+hash = "648ccd1eea9b453af64e1b7b510bd00386e2b08cc1d52d3873d2bd76376caa9b"
+preserve = true
+
+[[files]]
+file = "config/cristellib/jaymoskingdoms/structure_toggle_config-had-error.json5"
+hash = "4cf1253c35073dc8e4aaed012622ce105e38d7c7ef3cd2291297aea06f33ebaf"
+preserve = true
+
+[[files]]
+file = "config/cristellib/jaymoskingdoms/structure_toggle_config.json5"
+hash = "5651df2c66b829ce5c83f23ebb1a24163b2740d3033d852a32f80f232ba2acd5"
+preserve = true
+
+[[files]]
+file = "config/cristellib/jaymoskitchen/structure_placement_config.json5"
+hash = "ca92c19c5ec6998c8c0d1ea4af75b254d28c0186ff7596a83d339b4d5bb8955b"
+preserve = true
+
+[[files]]
+file = "config/cristellib/jaymoskitchen/structure_toggle_config.json5"
+hash = "f6208711376c4a40849c54219d79212bf426e2500018a206c21338c37ba26ca1"
+preserve = true
+
+[[files]]
+file = "config/cristellib/jaymospowers/structure_placement_config.json5"
+hash = "04c12b997802af8bcbcb126b9b8eb0aa970bf44d22914c002e254b9356678380"
+preserve = true
+
+[[files]]
+file = "config/cristellib/jaymospowers/structure_toggle_config.json5"
+hash = "3fe773d86894fcab284472ebaae421e5888a84bb9444e312e5ad9ac1ce53e52b"
+preserve = true
+
+[[files]]
+file = "config/cristellib/just-better-forest/structure_placement_config.json5"
+hash = "f098ceaa50743ca2f47b7b6a9d51095fc08847538afc5138c20125c7efdee987"
+preserve = true
+
+[[files]]
+file = "config/cristellib/just-better-forest/structure_toggle_config.json5"
+hash = "e7e05bf99a18c0a9d02a02e9701f446712981a7dd24de6d8379a22a178d09607"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mmr/structure_placement_config.json5"
+hash = "4fc22ee28fc859f849468bc20e19fd81cabdab63afef520242eb2078acc2c1a8"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mmr/structure_toggle_config.json5"
+hash = "d9549f31853e67f2d3806b4beb7c775aab6866b313ef82011cbd682c5a9524e3"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mns/structure_placement_config.json5"
+hash = "f55eb20d00d63caebf3ad3be1de86792a29e1e4c956c32e0138839568d2b3230"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mns/structure_toggle_config.json5"
+hash = "1b9bdda5084b151262df793078db7649a278feb12200fe74df17a72d28f872bc"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mos/structure_placement_config.json5"
+hash = "ce4a9001e3782ab802e48dfb0658f35ec5917a64f7cc188f468cda25fd6e0789"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mos/structure_toggle_config.json5"
+hash = "081997263293dab717eda187d04addfa2a89526ca7adaf5f5cfff6a97721c0c4"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_ati_structuresvanillaedition/structure_placement_config.json5"
+hash = "a7b2dba3bfa54d7b2d7ac79376bbcacee59164776585d15dcfad642b70c0c562"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_ati_structuresvanillaedition/structure_toggle_config.json5"
+hash = "74d73af2e162cc568189ea976617f47823c5746ce6aa24b92db62349d000a6e4"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_dungeons_andtaverns/structure_placement_config.json5"
+hash = "273082a8a00eeac37b0e16224f34fce280d451c71d7fcb56290d0b171daab0c9"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_dungeons_andtaverns/structure_toggle_config.json5"
+hash = "116ef2725da16a80f45b3098220be6e87a7c5de5cb62bf29b1248eefcbb087c7"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_epic_structuresdungeons/structure_placement_config.json5"
+hash = "b40c0fc7ebc3dd188273cbf85e08eaa88df0f74a258822918d3fe6d3d55ae530"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_epic_structuresdungeons/structure_toggle_config.json5"
+hash = "c9c9b117299120d69e0aded4eeaa96712f672be1b87c4f28a73bbfbf864f18cb"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_epic_structuresigloo/structure_placement_config.json5"
+hash = "61bec048ea47740068f56acdf76a1dd0c08947527a470b3978f1c531c19ce116"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_epic_structuresigloo/structure_toggle_config.json5"
+hash = "9b09d083185c2cdef76a7292fbd09006bd450d8bfe89afe0c8ab5ef83acb553a"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_epic_structuresjungletemples/structure_placement_config.json5"
+hash = "5763ff45d5053307c18c03f7905600d4617eb0a52bf4ff4f28836aa945fb478e"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_epic_structuresjungletemples/structure_toggle_config.json5"
+hash = "f005cad14fed400588c34ba3b107fe2431f18920c8d98dfd68a2a05513117ee1"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_epic_structureswitchhuts/structure_placement_config.json5"
+hash = "841c832e2c16e0589aa9038c06d9228f6a327ca8eda3dcf2bbe2ea603b28b48e"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_epic_structureswitchhuts/structure_toggle_config.json5"
+hash = "6d67377c5d2084eb3e672dd1a207a9b938903fde3b073f8cea72171140a50b64"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_grim_kingdomsloststructuresruinsvanillaedition/structure_placement_config.json5"
+hash = "029124db3cff591a2cb786e260f1457121bf98d045d6fc7c877bf04b792d29a4"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_grim_kingdomsloststructuresruinsvanillaedition/structure_toggle_config.json5"
+hash = "bba19ca108fbfc2d03847631eea1c99fce3563acb8149529e3ba2a4791bf5bc3"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_lukis_grandcapitals/structure_placement_config.json5"
+hash = "a76a89f9e2a148023bf7f94b0f347ba7c94dc8d9c0d6ac01a6dd72e0f06af577"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_lukis_grandcapitals/structure_toggle_config.json5"
+hash = "e8c0fbac3bcfb2ef2cc7e657e8c3e5e96e715bf282fd2b4fff01b1e1fe0b7bc6"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_qraftyfied/structure_placement_config.json5"
+hash = "9ec212ba65b9ea94067f1c6f00b2bb83a09c72cb7b9bba6f2959d74e431f81e0"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_qraftyfied/structure_toggle_config.json5"
+hash = "e9568f91660f173782319e2fb6ba88d2e967eb0c0f8fc8d9b20ba697d8f57c4a"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_tidal_towns/structure_placement_config.json5"
+hash = "cda87958c1697e70010395ee66b1fe04f1517271adef067ab367bd64513e0be8"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mr_tidal_towns/structure_toggle_config.json5"
+hash = "0e21fabbc32082f244c4751e5e929333864dc5d5fa82c447eb93a52c18c40d8d"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mvs/structure_placement_config.json5"
+hash = "a75fb34d14d4b0e8f7c085605fb34b6fc1405a596057eb2c730d36a3b29ca24f"
+preserve = true
+
+[[files]]
+file = "config/cristellib/mvs/structure_toggle_config.json5"
+hash = "9cdabb1c20da2f6c441f481d781d0b8535a25f877942f452685178d5a593a68c"
+preserve = true
+
+[[files]]
+file = "config/cristellib/repurposed_structures/structure_placement_config.json5"
+hash = "311deff12dfbc3373cc672568a90ea9123e89540a4422d8bbdb768f46bc8543b"
+preserve = true
+
+[[files]]
+file = "config/cristellib/repurposed_structures/structure_toggle_config.json5"
+hash = "7506ac5e968504c0526a80b685aa7ab3d77451b1f18dbe3e4654f3eb640ce737"
+preserve = true
+
+[[files]]
+file = "config/cristellib/stellarity/structure_placement_config.json5"
+hash = "d00aeca1ee58b16dffa716818f82bc8bfdaff9b10b7d7772ffa45d28e5849ace"
+preserve = true
+
+[[files]]
+file = "config/cristellib/stellarity/structure_toggle_config.json5"
+hash = "5a82b72c191733b96a91e3869489993282f3c10d5b5621b01c41c967354f06f8"
+preserve = true
+
+[[files]]
+file = "config/cristellib/structory/structure_placement_config.json5"
+hash = "19d928d5597c16cbf9b3a05144846d9dcd96a2b84987437a202fc8290699a05f"
+preserve = true
+
+[[files]]
+file = "config/cristellib/structory/structure_toggle_config.json5"
+hash = "ba85a42dceba47a0409b32a3a48988de9e3867ee955f7064e308c92411c4e945"
+preserve = true
+
+[[files]]
+file = "config/cristellib/structory_towers/structure_placement_config.json5"
+hash = "03c52b79b764e43b2c44bf5fad73246b16525f0c145bffebcd2af722cab9a6d8"
+preserve = true
+
+[[files]]
+file = "config/cristellib/structory_towers/structure_toggle_config.json5"
+hash = "d7420be061ede7a888a6797abf9511a409c1bff69794f0a34f4d084c15e1fe50"
+preserve = true
+
+[[files]]
+file = "config/cristellib/structures/structure_placement_config.json5"
+hash = "691106dc0b33d7d9e1c31b3278faab8918032afa2e828c0a73327bb3d49f199d"
+preserve = true
+
+[[files]]
+file = "config/cristellib/structures/structure_toggle_config.json5"
+hash = "79838db3da12995bac70f45b9b42e774d26c892de70470925769dcc61ba4b9b1"
+preserve = true
+
+[[files]]
+file = "config/cristellib/structuresplus/structure_placement_config.json5"
+hash = "67bda6f41106f03c0262988b2128f4bb20086233e285b6bfb5838f590f9998b7"
+preserve = true
+
+[[files]]
+file = "config/cristellib/structuresplus/structure_toggle_config.json5"
+hash = "1ad788bf40b15b1966386a74a112b8a8927f1d8d3ad3b92fee004f2688274cd9"
+preserve = true
+
+[[files]]
+file = "config/cristellib/takesapillage/structure_placement_config.json5"
+hash = "2779110ca39619c5cf5dbde694159c554e0c881fafc4829dc71f67f32eebf25d"
+preserve = true
+
+[[files]]
+file = "config/cristellib/takesapillage/structure_toggle_config.json5"
+hash = "e671cbe64a006043ae08ed28aeeb470faeb817d2d50b6afb48a26e08a4fae96b"
+preserve = true
+
+[[files]]
+file = "config/cristellib/vanillaconstructs/structure_placement_config.json5"
+hash = "2bdfb64f69a0a9da1171a1b43967e5ac91cf5537a1ff9a9650b38c21f203e33d"
+preserve = true
+
+[[files]]
+file = "config/cristellib/vanillaconstructs/structure_toggle_config.json5"
+hash = "eb8555be37b14556c8a6c7fcfb2f30f129f2d0494f8f18fa63109da0be4a0bbb"
+preserve = true
+
+[[files]]
+file = "config/entity_model_features.json"
+hash = "ef102bcff4a5c2c45023cf858a8196a57e1e692d9859c0e6039ff1cd2136faab"
+preserve = true
+
+[[files]]
+file = "config/entity_texture_features.json"
+hash = "bd66edf9d1a72cd717bbe9b17b41ffd16963b089493e5ddae3d3ad69153105ba"
+preserve = true
+
+[[files]]
+file = "config/entityculling.json"
+hash = "4a6d510b7e0157027b1cf2022184567fd5387aa09d08db108cb0369ba371ddbe"
+preserve = true
+
+[[files]]
+file = "config/etf_warnings.json"
+hash = "a5ba22e63061c1fb67f0f895f17681351eaeccc225faef966c29ee630593275e"
+preserve = true
+
+[[files]]
+file = "config/forgeconfigapiport.toml"
+hash = "fed4fba921769f4760c70092ac16c070e274387d1f909ff58399612669f4ef70"
+preserve = true
+
+[[files]]
+file = "config/fzzy_config/keybinds.toml"
+hash = "26ac5810c9b5dc5c1968827357f0a58c58ac2b6f7b082630960228e16585062f"
+preserve = true
+
+[[files]]
+file = "config/immediatelyfast.json"
+hash = "671c439b0f2930638a6558cff571a00af34a9de32f126378befbdca67be28649"
+preserve = true
+
+[[files]]
+file = "config/iris-excluded.json"
+hash = "4d3264b58c502afaeca3f44e8d2db0843c54b8ba957afd21a2d450fe10dafefb"
+preserve = true
+
+[[files]]
+file = "config/iris.properties"
+hash = "7821a9302693786f867e6c5583d549908eba41e7434aee47ecb1657ed7edbd34"
+preserve = true
+
+[[files]]
+file = "config/jade/hide-blocks.json"
+hash = "309df4ae96864c19eae41b646d58497c85a73b1fc3c584e772ef4d5822794baa"
+preserve = true
+
+[[files]]
+file = "config/jade/hide-entities.json"
+hash = "3741bb54a4535fb5a00fb0ee1f4386f3dd17834aebdf9e89c21fcd3307109709"
+preserve = true
+
+[[files]]
+file = "config/jade/hide-mob-effects.json"
+hash = "085ae084a98180d4659ef60f9cf91281152a6e7b74a5a76c53f86e4f8f0d17f9"
+preserve = true
+
+[[files]]
+file = "config/jade/jade.json"
+hash = "f3ca17c23d4f7d7c20755b387a14ea596e51eec98cec9694f7fe40d545858506"
+preserve = true
+
+[[files]]
+file = "config/jade/profiles/1/jade.json"
+hash = "7849e2583ddf7f816789cb8f627e8d75aa5340550cf20108745dd8b6338201f0"
+preserve = true
+
+[[files]]
+file = "config/jade/profiles/2/jade.json"
+hash = "b7e1a07a3aee4cbb2590a389036e9e689d07166ed4a1562cd9f3403d3020d75c"
+preserve = true
+
+[[files]]
+file = "config/jade/profiles/3/jade.json"
+hash = "4f4f6d5bc10abb7e3f657ede4acf9fb8ee83d3a36f93247241d72a4aaa27e046"
+preserve = true
+
+[[files]]
+file = "config/jade/server-plugin-overrides.json"
+hash = "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+preserve = true
+
+[[files]]
+file = "config/jade/sort-order.json"
+hash = "ae966272bf235514d53736c50d54f5bf12c3d74ee29487d5270aff627b3a3b04"
+preserve = true
+
+[[files]]
+file = "config/jei/blacklist.json"
+hash = "b4174dc6e985aa90be5002c14e94b956d8d586683c44b7b6710c44d08fb13648"
+preserve = true
+
+[[files]]
+file = "config/jei/client/default/jei-client.ini"
+hash = "f673332206ec9b22aea79b66da8f20a192451a2084be1fe9fab97da2755359a5"
+preserve = true
+
+[[files]]
+file = "config/jei/client/default/jei-colors.ini"
+hash = "c6d4ae48280627d04a7ae2b6d3db65e71d73670a72732f5aed9f4cfaac3837c7"
+preserve = true
+
+[[files]]
+file = "config/jei/client/default/jei-debug.ini"
+hash = "376cc883cac002d07792f209f7bc1915ea7fa8822effc67734f1589bab9bb806"
+preserve = true
+
+[[files]]
+file = "config/jei/client/default/jei-mod-id-format.ini"
+hash = "2e5119684366f75bc8a6df871381c6094a812cadd0d5ed0547405b5f1353f9e1"
+preserve = true
+
+[[files]]
+file = "config/jei/client/ingredient-list-mod-sort-order.ini"
+hash = "9d152e3a7dde2982eebc8efc64f7638768a7f4ef08792108274617b7d3d8aef8"
+preserve = true
+
+[[files]]
+file = "config/jei/client/ingredient-list-type-sort-order.ini"
+hash = "8532632f287e52d7263e3f07a546335a7501fc0e19fa4c742436e568887b3a28"
+preserve = true
+
+[[files]]
+file = "config/jei/client/recipe-category-sort-order.ini"
+hash = "6bb4681cdc3e64a65128902d584380bbb23cc37314bbe075f1736e3af6b07225"
+preserve = true
+
+[[files]]
+file = "config/jei/server/world/default/jei-server.ini"
+hash = "d143422ba3144d592e3627874cec2d980f4ce0e3c776bdbd109919dde3c5f4c2"
+preserve = true
+
+[[files]]
+file = "config/ji-afk-cinematic.json"
+hash = "0798c363b8af4a3d34895626dc4562641c3800bfb28b0734371a1bab750e3d63"
+preserve = true
+
+[[files]]
+file = "config/lambdynlights.toml"
+hash = "fdd6958ff17541c8d1c891bd1602088bb6888f41229e966387a07311f32ec6d9"
+preserve = true
+
+[[files]]
+file = "config/last-world-panorama.json"
+hash = "813ab1d59ab71b55e9f31af2097e676fc6ee8badbb9996602cdfbfa990c22aa7"
+preserve = true
+
+[[files]]
+file = "config/last-world-panorama/screenshots/panorama_0.png"
+hash = "159b615800fa495fd0b3e7c71183c770e1d18377bf271396accba2c808956d3a"
+preserve = true
+
+[[files]]
+file = "config/last-world-panorama/screenshots/panorama_1.png"
+hash = "112dcc00a7f6aeffd03db9298d4969d6d545ab40750d959ea72e6085beb9ae58"
+preserve = true
+
+[[files]]
+file = "config/last-world-panorama/screenshots/panorama_2.png"
+hash = "541a490e5b7d49d57d9677221ce58ba7dd4471f40b39d6b00b9052052b68127a"
+preserve = true
+
+[[files]]
+file = "config/last-world-panorama/screenshots/panorama_3.png"
+hash = "8eb241690b9a43f82217d5aa822054bf1a2442d519b66dd1a9ad19c26673075a"
+preserve = true
+
+[[files]]
+file = "config/last-world-panorama/screenshots/panorama_4.png"
+hash = "5ab84aa077990a553cdce00a4e8c2bd8d96e291a13da4253f0b9aa30a68e7eec"
+preserve = true
+
+[[files]]
+file = "config/last-world-panorama/screenshots/panorama_5.png"
+hash = "6df2139696589d9d75a32753458b195c65a4e10e8878132a59a38c37d72f434a"
+preserve = true
+
+[[files]]
+file = "config/lithium.properties"
+hash = "6cf6f83720071fd1657c8e79b357caf68d40f410ae123e5f922483eb1d1d25be"
+preserve = true
+
+[[files]]
+file = "config/make_bubbles_pop.json"
+hash = "2266b2e507e4dcea55fb1a53be33690efc8c1fe4ce7a559a98a29fecac2069c4"
+preserve = true
+
+[[files]]
+file = "config/mezz_config/client/default/settings.ini"
+hash = "1febf6ff1d35f4ffe34d6e5444e3c9496155a6abf3f49eb4ef5650d102645249"
+preserve = true
+
+[[files]]
+file = "config/modmenu.json"
+hash = "e8f1becee4d20e11702910e0d3eedbe35175922c6ba1a98b52efeb8c9ab3a11d"
+preserve = true
+
+[[files]]
+file = "config/notenoughanimations.json"
+hash = "186f1fed11aec61f1947e42135dc3f2654b519f60f611239ae209d6eba3f7873"
+preserve = true
+
+[[files]]
+file = "config/ok_zoomer/config.json5"
+hash = "e7233261adc2ff2a7b21e618a8badc5ce8e7765f59eba637a2b51931c1ee5aa3"
+preserve = true
+
+[[files]]
+file = "config/particle_core_config.toml"
+hash = "9f78cd6740c669aceea023504efd2e600168af4bb41c2f0b12caa9988384b609"
+preserve = true
+
+[[files]]
+file = "config/particle_core_disabled_optimizations_v2.json"
+hash = "3d731115173b34dd0fe9de6f52fa14dc271c848495a52f66c0016e24150f59d6"
+preserve = true
+
+[[files]]
+file = "config/sodium-mixins.properties"
+hash = "b627c4456e6fa0bc4b5f85e2f1cd949faedae3cb9afdaf2a5f52e6f3b6ae1f01"
+preserve = true
+
+[[files]]
+file = "config/sodium-options.json"
+hash = "6d6fbd5fa60fcdfed3c67ba4c7d92568084dd90798fdc5f4a178163b409965f6"
+preserve = true
+
+[[files]]
+file = "config/sounds/chat.json"
+hash = "022c4b1cd12e6c994540e0b4949f59cd981594b67ba923b0468446ce7c0c9b2d"
+preserve = true
+
+[[files]]
+file = "config/sounds/event.json"
+hash = "4ef3fe2744c42c1e34b612803af68c2043031e70e53b6da61d29047019bfc001"
+preserve = true
+
+[[files]]
+file = "config/sounds/mod_utils.json"
+hash = "d2517d46af150921582220fa0cd2c23ceb30963a7044fe21cc7b8552c5ad83da"
+preserve = true
+
+[[files]]
+file = "config/sounds/ui.json"
+hash = "947d54ab345895229a2e291c2ccac0f4bc6f146d3abcdffd86a772382bfb5335"
+preserve = true
+
+[[files]]
+file = "config/sounds/world.json"
+hash = "e698f9f2184dad829d45013b85d821abce38a024d47822cbac5846778ca398a2"
+preserve = true
+
+[[files]]
+file = "config/stupid-block-animations.json5"
+hash = "89bd8eb74374bb182aa6ed48e300df36d7196b81b38fbf0d917d06a5d772474e"
+preserve = true
+
+[[files]]
+file = "config/visuality.json"
+hash = "1f74f3290cdadbddc0aef4e961a1fa8b97bdd2167a8b8c00b3d2e1e938d091bb"
+preserve = true
+
+[[files]]
+file = "config/voicechat/category-volumes.properties"
+hash = "94c1c4f70e5b995fbd71e86d4fa646030437fecae0685875b560a55fbd0d0e56"
+preserve = true
+
+[[files]]
+file = "config/voicechat/translations.properties"
+hash = "693643b1d393cbb3ea7f062afc4474fcd66e4036c4f8d7c056434979cbf512d1"
+preserve = true
+
+[[files]]
+file = "config/windy-config.json"
+hash = "b0a9620eb61c344a858051eee8e0a89830dda32d52444a924da009c2b2ca5faa"
+preserve = true
+
+[[files]]
+file = "config/xaero/lib/client.cfg"
+hash = "43ed9dbfa5b4d6f0f3d2e8c2ced17ad298164b22c68ff11d415257a39b074336"
+preserve = true
+
+[[files]]
+file = "config/xaero/lib/common.cfg"
+hash = "98f698d96a6d21d830a455b4ad045b70516fa63c298021742d8499e7f0366cd2"
+preserve = true
+
+[[files]]
+file = "config/xaero/lib/profiles/default.cfg"
+hash = "34ae854b17d896d7cb853bdc28c27231a3947e91cb9f0991f372846ee3c2a907"
+preserve = true
+
+[[files]]
+file = "config/xaero/lib/server_profiles/default.cfg"
+hash = "d438aea41ca41e93697e059f523686935c0add482f6abe96b532bbf10c6ed80a"
+preserve = true
+
+[[files]]
+file = "config/xaero/minimap/client.cfg"
+hash = "c0915eff5d1a7905cd1038d646eb9086fd1a29e2f637d53535e4da161de17b9f"
+preserve = true
+
+[[files]]
+file = "config/xaero/minimap/common.cfg"
+hash = "2b49df024c03a369c62a303c72755e7fedeb4f4653ff53a12fd37bd83ccd4ed0"
+preserve = true
+
+[[files]]
+file = "config/xaero/minimap/default_radar_categories_client.json"
+hash = "b3844b0ab0a24cf6a8bd510093855445d4a624ba0646d71780e1e25d9e13315f"
+preserve = true
+
+[[files]]
+file = "config/xaero/minimap/default_radar_categories_server.json"
+hash = "a4c652cafa7dea324e5f5cf3b1df46a84e54b6d4f877195857bce55a559c1cfd"
+preserve = true
+
+[[files]]
+file = "config/xaero/minimap/profiles/default.cfg"
+hash = "f1ff62b22cfc97486d00e8bd3367a3207f0a8da235e7b365c5aa2a54e3f8dc25"
+preserve = true
+
+[[files]]
+file = "config/xaero/minimap/profiles/info_display_config/default.cfg.txt"
+hash = "184e654fa1fc8ad09943c97c4e65ab78acb5b3cfca22417a831513d1b6d9bbc6"
+preserve = true
+
+[[files]]
+file = "config/xaero/minimap/server_profiles/default.cfg"
+hash = "d438aea41ca41e93697e059f523686935c0add482f6abe96b532bbf10c6ed80a"
+preserve = true
+
+[[files]]
+file = "config/xaero/world-map/client.cfg"
+hash = "d0f079a8df083f6f60a0e0c1316a25fc841755a91bdcb2f86c66ead8e7d4d13d"
+preserve = true
+
+[[files]]
+file = "config/xaero/world-map/common.cfg"
+hash = "0c229eb0daf85bd09af51f21eeeb99497a3bd50a825d5ab1ca695fb21bf6cf9d"
+preserve = true
+
+[[files]]
+file = "config/xaero/world-map/profiles/default.cfg"
+hash = "5422abf9c83fedef6509144293fad20f588d4bb6ce0cf1af78cbcd2bcd0d2ccf"
+preserve = true
+
+[[files]]
+file = "config/xaero/world-map/server_profiles/default.cfg"
+hash = "d438aea41ca41e93697e059f523686935c0add482f6abe96b532bbf10c6ed80a"
+preserve = true
+
+[[files]]
+file = "config/xaerohud.txt"
+hash = "58c9270f258d0b224bb7d0f7c927544d5fbe5f1b8027c820e1e14ecbf48fb88c"
+preserve = true
+
+[[files]]
+file = "config/yacl.json5"
+hash = "121b93764159be6fb7dab523b29a844e2bb78400ce8c48f52135a097e9b0006e"
+preserve = true
+
+[[files]]
+file = "mods/architectury-fabric-23-0-1.pw.toml"
+hash = "3891340b7fa4991a64108cf2143e7fc4cdfbbf31f4a61ed0f79a2d14f29d5a92"
+metafile = true
+
+[[files]]
+file = "mods/badoptimizations-3-0-2-26-1-4.pw.toml"
+hash = "aba8f01818dbd1a1cab70c4451fd9f7582d2b0da154eac8594bee97beb0d9444"
+metafile = true
+
+[[files]]
+file = "mods/balm-fabric-26-4-26-4-0-1.pw.toml"
+hash = "391f5793ffc0b19ab33fa6d8f1d04f2f26e16fcce7128c8a457788123dc85d91"
+metafile = true
+
+[[files]]
+file = "mods/breakfree-1-5-1.pw.toml"
+hash = "c5087fb4306c3100019a5ea0b9f5f3805c1c5ffbab9a3437d17464ba955059c9"
+metafile = true
+
+[[files]]
+file = "mods/chat-heads-1-3-4-fabric-26-4.pw.toml"
+hash = "c5825188c9922a55fab80ec49eca61bbae03ea0dcea06dff4f4fe7043d999d02"
+metafile = true
+
+[[files]]
+file = "mods/cirrus-fabric-26-4-1-4-3.pw.toml"
+hash = "e5765d8b7ef5f48f62e3c89f87f3b2b31dc2ea65bb03a2edf6980346d03bb4d4"
+metafile = true
+
+[[files]]
+file = "mods/clientsort-fabric-3-105-0-beta-1-26-4-rc-1.pw.toml"
+hash = "d4da7b52a546473949a9fe52fcd9237972d6ef10299a29f46de7014ccdf47a5f"
+metafile = true
+
+[[files]]
+file = "mods/cloth-config-fabric-26-4-162.pw.toml"
+hash = "8009f8a9eabcfd6e4fbcf4c90b96e5c95cd957f245d998e60d141b5729c8f338"
+metafile = true
+
+[[files]]
+file = "mods/cookingforblockheads-fabric-26-4-26-4-0-1.pw.toml"
+hash = "d6349e7648eca523723eeb29b2b0bbb0048e0454d10ef77f510442b66ece7487"
+metafile = true
+
+[[files]]
+file = "mods/distanthorizons-3-4-1-26-4-fabric-neoforge.pw.toml"
+hash = "c7c10be9437422c33be434068e34bc2310155b8480ea7b181290950f840f1e8c"
+metafile = true
+
+[[files]]
+file = "mods/entity-model-features-3-3-16-26-4-fabric.pw.toml"
+hash = "cdef1ccdb2760850ae273e6998f38509d5f14c334df22129fd9c3967332ef789"
+metafile = true
+
+[[files]]
+file = "mods/entity-texture-features-7-2-9-26-4-fabric.pw.toml"
+hash = "bab4e7800de4c68f4b623d75817cb5aa1e79c33a79fe2705e1a1f5705fd642e1"
+metafile = true
+
+[[files]]
+file = "mods/entityculling-fabric-1-12-3-mc26-4.pw.toml"
+hash = "ce908df46e6203bd63ed1efdbb4d3400dbe9e1a60de1672c8a2373100e0af2ea"
+metafile = true
+
+[[files]]
+file = "mods/fabric-api-0-169-3-26-4.pw.toml"
+hash = "40720aee4aaed7c515142d6a20efdcb1f6698c5a5166a47b35373f402a728c48"
+metafile = true
+
+[[files]]
+file = "mods/fabric-language-kotlin-1-14-4-kotlin-2-5-0.pw.toml"
+hash = "e075339fdafcd8597e2efbeec3f2d9c0740b52a31c17d6ea51b3776f0a1defe1"
+metafile = true
+
+[[files]]
+file = "mods/forgeconfigapiport-v26-4-1-mc26-4-x-fabric.pw.toml"
+hash = "5730f6564cf48ba9a284173761a1805d86b95e728714831b0573428c29ed33ab"
+metafile = true
+
+[[files]]
+file = "mods/fwa-26-4-1-3-13.pw.toml"
+hash = "c8f2ed72d186a7aef7d1c9f1e339c0dcfd9afd8d76950c042a197186e1335bc8"
+metafile = true
+
+[[files]]
+file = "mods/fzzy-config-0-7-7-26-4.pw.toml"
+hash = "c2b41be383411c290d967b4402c83a799a51690f5edeb25b3a4f17812ef896c1"
+metafile = true
+
+[[files]]
+file = "mods/immediatelyfast-fabric-1-18-0-26-4.pw.toml"
+hash = "77b99670ac3cd93a1393f7b82be293c9d4f20148d3dfea818b84299ece95c0c7"
+metafile = true
+
+[[files]]
+file = "mods/iris-fabric-1-12-3-mc26-4.pw.toml"
+hash = "53b2bf5aac1501eb5e39764a2768df5bb71734794619377961bcfb67b12a2827"
+metafile = true
+
+[[files]]
+file = "mods/jade-mc26-4-fabric-26-4-1.pw.toml"
+hash = "6091413174f518974b14f8ad5634e72db76c7c65923130e205a6d41f8761d0bf"
+metafile = true
+
+[[files]]
+file = "mods/jaymos-kitchen-0-8-5-mc26-4.pw.toml"
+hash = "bb8b50e8be9a5f98487e3fcc2c407df878045cb4f205d546d2d166e41f786185"
+metafile = true
+
+[[files]]
+file = "mods/jei-26-4-fabric-32-2-0-2.pw.toml"
+hash = "6b5995cfd1f710454178e3eadb0d3425c074339407fd178a5ea06cf14c9dd93d"
+metafile = true
+
+[[files]]
+file = "mods/ji-afk-cinematic-fabric-26-4-2-4-1.pw.toml"
+hash = "dc2b938f14b931e5adc8b3cace3217e2c94fe2b2317a0060e860a2d4081e3ca2"
+metafile = true
+
+[[files]]
+file = "mods/lambdynamiclights-4-14-0-26-4.pw.toml"
+hash = "318bd9825bef4929f6fcb3bbdd38168be8ae9dfeb90fb9009161d01fd112ba94"
+metafile = true
+
+[[files]]
+file = "mods/last-world-panorama-26-4.pw.toml"
+hash = "0316fdc48094740835d1ea641ededb3f3495750e08c378117c3613002a235585"
+metafile = true
+
+[[files]]
+file = "mods/lithium-fabric-0-27-0-mc26-4.pw.toml"
+hash = "ec76a0da11cbef2495f1c20bb642914c93ac0fead3add4b9b582f642cf70ee4d"
+metafile = true
+
+[[files]]
+file = "mods/make-bubbles-pop-0-4-0-beta-4-fabric-mc26-3.pw.toml"
+hash = "b72b9da4901bdd46b9a80017da2ff8d89816d6d27701d19eafe073c813c26686"
+metafile = true
+
+[[files]]
+file = "mods/mezz-config-26-4-fabric-0-7-3.pw.toml"
+hash = "a2c700301143e380a09098b6bf3c89953c61c609ed22c91b92521d486aea6a9e"
+metafile = true
+
+[[files]]
+file = "mods/modmenu-22-0-0-rc-1.pw.toml"
+hash = "6ca531ea2ddd7776fd52d25883bba576608d0b6f09232cd3ff8b25a1f58ef6ff"
+metafile = true
+
+[[files]]
+file = "mods/mousetweaks-fabric-mc26-4-2-32.pw.toml"
+hash = "05ad024ed14525f7e6b93f7a6d07e4bc003a06e7c6dafa835031866cacb3df12"
+metafile = true
+
+[[files]]
+file = "mods/mru-1-0-46-26-4-fabric.pw.toml"
+hash = "e844fd50a5a0d91d5086d91d72d7a8efef61076a989e847a54cddf796c715dc1"
+metafile = true
+
+[[files]]
+file = "mods/notenoughanimations-fabric-1-12-8-mc26-4.pw.toml"
+hash = "3ee4d0b2cfe93b81178930cb89317c688a74d096c1f2893e53e9a834b99fdb37"
+metafile = true
+
+[[files]]
+file = "mods/obe-26-4-1-2-17.pw.toml"
+hash = "c43e14ed3c8c4a68d55dd578dc708a3b8ea4bbe769568fa0fa943a122715933d"
+metafile = true
+
+[[files]]
+file = "mods/ok-zoomer-20-0-0-beta-1.pw.toml"
+hash = "56a7965588c655ffd60b8986b3accb7ff18dfd4109553b2776af27cf5c437ede"
+metafile = true
+
+[[files]]
+file = "mods/particle-core-0-3-3-26-4.pw.toml"
+hash = "4addfded35e12e5c1686bf56568db3822838a0c68479cc409a528003c6de5a41"
+metafile = true
+
+[[files]]
+file = "mods/playeranimationlibmerged-1-3-0-mc-26-x.pw.toml"
+hash = "12c425ccaea6a899c0eb643a3dfae408b3296b6eea05db64b58511d8b46ad39d"
+metafile = true
+
+[[files]]
+file = "mods/sodium-fabric-0-9-4-mc26-4.pw.toml"
+hash = "4d5ab7991a30126a8272a8139e746146b4de0b7aa4ca0a4d9a7e391c9b203053"
+metafile = true
+
+[[files]]
+file = "mods/sounds-2-7-0-26-4-fabric.pw.toml"
+hash = "bf3bf56eaa20598d0688ffa2fae41254b2b864cd9ee71dbe7e3760ea0e88eefe"
+metafile = true
+
+[[files]]
+file = "mods/stupid-block-animations-0-1-3-26-4-fabric.pw.toml"
+hash = "da108bf6c41714f5f762f4392d554a5142f864f1b092943cf3a963333bc1b1af"
+metafile = true
+
+[[files]]
+file = "mods/visuality-0-8-0-26-4.pw.toml"
+hash = "a4753c7f4d1afa05d2e426108124e57c9e0354199ef83c353ca1a33a968dfcad"
+metafile = true
+
+[[files]]
+file = "mods/voicechat-fabric-2-6-27-26-4.pw.toml"
+hash = "dd7f4b8a2b87aaa91be308e7b240871645dfb8cc25062487e6036322400f3a04"
+metafile = true
+
+[[files]]
+file = "mods/windy-1-1-1-26-1.pw.toml"
+hash = "a88fccc5f0d374a3ee4236c7beef0478d445010a6fd19711ad91bb07a8abb3d2"
+metafile = true
+
+[[files]]
+file = "mods/xaerominimap-fabric-26-4-26-6-3.pw.toml"
+hash = "24b4e4d72de6311023c47edd2c7d680f617fa24068ed465005d430917ec07be4"
+metafile = true
+
+[[files]]
+file = "mods/xaeroworldmap-fabric-26-4-1-47-4.pw.toml"
+hash = "2d47b0bb1e332ee8c69fd02d637f06d2e355b0170902f4d9e77d89a7ba7bc6ec"
+metafile = true
+
+[[files]]
+file = "mods/yet-another-config-lib-v3-3-9-12-26-4-fabric.pw.toml"
+hash = "e6c7ef35f66111d8f16f4c79711e1cab6dc74b31546ac756c96ab9c55ed73757"
+metafile = true
+
+[[files]]
+file = "options.txt"
+hash = "153c00a6b4ae8191948b808824e81f8d2ffb6e8d709a8246ee0c39153edfe7fb"
+preserve = true
+
+[[files]]
+file = "resourcepacks/fa-creepers-v2-2.pw.toml"
+hash = "ef13554e58b1195ef02119c3bee2b357fb5e04d2585eddd7db3abd6efff548e3"
+metafile = true
+
+[[files]]
+file = "resourcepacks/fa-details-v2-4.pw.toml"
+hash = "d415e33452215d8ed340c6ebc3d1a94830c56ad63cf96ddbbfbba5a28511d1dd"
+metafile = true
+
+[[files]]
+file = "resourcepacks/fa-player-v1-1.pw.toml"
+hash = "8eb7a7c6c0c63afe9001eea19eb5ef74953427304107b5771d4683b2a1cc6178"
+metafile = true
+
+[[files]]
+file = "resourcepacks/freshanimations-v1-11-1-26-1.pw.toml"
+hash = "25b8a2c76b4b37d01f70e4a9bbb05b8380ea3566cb0fbb2dd55c2f548b1b8bff"
+metafile = true
+
+[[files]]
+file = "servers.dat"
+hash = "6adbfac397c1f71c7c98e61aae71fd9870f1fa132eabdf3b3395af3327a3f3a3"
+preserve = true
+
+[[files]]
+file = "shaderpacks/complementaryunbound-r5-9-3.pw.toml"
+hash = "61470351fd28a8c4e08288b908d178648f5a174e02cc160eccf70a11509c70cd"
+metafile = true

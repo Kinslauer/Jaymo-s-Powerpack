@@ -1,0 +1,13 @@
+name = "last-world-panorama-26.4.jar"
+filename = "last-world-panorama-26.4.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/F1KVNatg/versions/R1oSs4Mm/last-world-panorama-26.4.jar"
+hash-format = "sha512"
+hash = "b80967c2a1bb9a4dea55dcfebeb9be8722854e5d4a4530b5de8a1cac124e160b5aee3c18b70ceb47b903196c79a6f4edb10cb1d8e9c4b2010559b3f2fea1b687"
+
+[update]
+[update.modrinth]
+mod-id = "F1KVNatg"
+version = "R1oSs4Mm"

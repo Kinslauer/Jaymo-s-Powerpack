@@ -1,0 +1,13 @@
+name = "forgeconfigapiport-v26.4.1-mc26.4.x+fabric.jar"
+filename = "forgeconfigapiport-v26.4.1-mc26.4.x+fabric.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/ohNO6lps/versions/LzFEvKH9/forgeconfigapiport-v26.4.1-mc26.4.x%2Bfabric.jar"
+hash-format = "sha512"
+hash = "5d155bfeef95c0587a7f9170cf5aaad8310ae2acb1259cb11596c1715675439ed7987e688679c70aba64a69344c48923a9cbf0b0beb3bf19a36acfb20dc4b5d0"
+
+[update]
+[update.modrinth]
+mod-id = "ohNO6lps"
+version = "LzFEvKH9"

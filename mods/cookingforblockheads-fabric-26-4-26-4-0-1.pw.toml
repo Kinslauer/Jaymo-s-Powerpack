@@ -1,0 +1,13 @@
+name = "cookingforblockheads-fabric-26.4-26.4.0.1.jar"
+filename = "cookingforblockheads-fabric-26.4-26.4.0.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/vJnhuDde/versions/VW8MYFy4/cookingforblockheads-fabric-26.4-26.4.0.1.jar"
+hash-format = "sha512"
+hash = "b0c572de1a32c0b45847a0ba858842672fe7a6b324cec8616751c260021b3dfba487330895937427d05a588391c3b463c40e3ed0f1cbd929f07f603fedcd2de5"
+
+[update]
+[update.modrinth]
+mod-id = "vJnhuDde"
+version = "VW8MYFy4"

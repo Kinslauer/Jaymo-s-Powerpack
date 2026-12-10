@@ -1,0 +1,13 @@
+name = "ji-afk-cinematic-fabric-26.4-2.4.1.jar"
+filename = "ji-afk-cinematic-fabric-26.4-2.4.1.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/NYveE6yC/versions/flshyIQW/ji-afk-cinematic-fabric-26.4-2.4.1.jar"
+hash-format = "sha512"
+hash = "9b8df4f73cb16c93d644260e4ecd2091ee815fd67a032bcf910a478a1dadc58c2950ab1a7edb076edabcd7485f96e8ddb4899db08405425066800ca1e329c353"
+
+[update]
+[update.modrinth]
+mod-id = "NYveE6yC"
+version = "flshyIQW"

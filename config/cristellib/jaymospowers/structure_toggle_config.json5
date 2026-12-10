@@ -1,0 +1,57 @@
+{
+	"aether_surface_ruins": {
+		"ancient_henge": true,
+		"veradexian_library_arctic": true,
+		"veradexian_library_temperate": true,
+		"veradexian_ruins_arctic": true,
+		"veradexian_ruins_temperate": true
+	},
+	"aether_surface_structures": {
+		"camp_arctic": true,
+		"camp_highfields": true,
+		"camp_magnetic": true,
+		"watchtower": true
+	},
+	"aether_underground_ruins": {
+		"brexallen_ruins": true
+	},
+	"animal_dens": {
+		"animal_den": true
+	},
+	"aqueducts": {
+		"veradexian_aqueduct": true
+	},
+	"darkened_chapel": {
+		"darkened_chapel": true
+	},
+	"infected_guardian_trees": {
+		"infected_guardian_tree": true
+	},
+	"irradiated_remnants": {
+		"irradiated_bunker_remnants": true,
+		"irradiated_settlement_remnants": true
+	},
+	"outposts": {
+		"outpost": true
+	},
+	"sentry_ruins": {
+		"sentry_ruins": true
+	},
+	"sky_towns": {
+		"sky_town_arctic": true,
+		"sky_town_highfields": true,
+		"sky_town_magnetic": true
+	},
+	"sky_villages": {
+		"sky_castle": true,
+		"sky_village_arctic": true,
+		"sky_village_highfields": true,
+		"sky_village_magnetic": true,
+		"sky_village_ruin_arctic": true,
+		"sky_village_ruin_highfields": true,
+		"sky_village_ruin_magnetic": true
+	},
+	"undercloud_mineshafts": {
+		"undercloud_mineshaft": true
+	}
+}

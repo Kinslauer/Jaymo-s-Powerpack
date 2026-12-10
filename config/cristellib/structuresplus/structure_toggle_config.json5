@@ -1,0 +1,29 @@
+{
+	"acacia_house": {
+		"acacia_house": true
+	},
+	"baby_villager_statue": {
+		"baby_villager_statue": true
+	},
+	"camp": {
+		"camp": true
+	},
+	"clay_cottage": {
+		"clay_cottage": true
+	},
+	"council_of_the_trapped_ruins": {
+		"council_of_the_trapped_ruins": true
+	},
+	"iron_golem_statue": {
+		"iron_golem_statue": true
+	},
+	"random_blocks": {
+		"random_blocks": true
+	},
+	"ruin": {
+		"ruin": true
+	},
+	"villager_statue": {
+		"villager_statue": true
+	}
+}

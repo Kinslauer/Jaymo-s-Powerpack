@@ -1,0 +1,140 @@
+{
+	"brood_lairs": {
+		"brood_lair": true
+	},
+	"crossing_isle_villages": {
+		"crossing_isle_village": true
+	},
+	"illager_sites/arenas": {
+		"illager_sites": {
+			"arena": true
+		}
+	},
+	"illager_sites/grounds": {
+		"illager_sites": {
+			"balloon_tower": true,
+			"illager_balloon": true,
+			"illager_camp": true,
+			"illager_fort": true,
+			"illager_mole_maintenance": true,
+			"illager_mole_surface": true,
+			"illager_stable": true,
+			"illager_tipi_camp": true,
+			"illager_tower": true,
+			"illager_tower2": true,
+			"illager_tower3": true,
+			"lava_extractor": true,
+			"lone_house": true,
+			"simple_cart": true,
+			"simple_well": true,
+			"smeltery": true,
+			"tipi": true,
+			"totem": true,
+			"well": true
+		}
+	},
+	"illager_sites/ice": {
+		"illager_sites": {
+			"iceberg": true,
+			"iceberg_medium": true,
+			"iceberg_outpost": true,
+			"iceberg_shipwreck": true,
+			"iceberg_shipyard": true,
+			"iceberg_site": true
+		}
+	},
+	"illager_sites/monks": {
+		"illager_sites": {
+			"herbalist_house": true,
+			"monastery": true,
+			"monk_tower": true
+		}
+	},
+	"illager_sites/pirates": {
+		"illager_sites": {
+			"illager_floating_outpost": true,
+			"illager_galleon": true,
+			"illager_small_sub": true,
+			"ocean_citadel": true,
+			"submarine": true
+		}
+	},
+	"illager_sites/ruins": {
+		"illager_sites": {
+			"ruined_church": true,
+			"tower_ruin": true
+		}
+	},
+	"illager_sites/undergrounds": {
+		"illager_sites": {
+			"illager_mole_underground": true
+		}
+	},
+	"isle_villages": {
+		"isle_village": true
+	},
+	"mvs:diorite_tower": {
+		"mvs:diorite_tower": true
+	},
+	"mvs:prismarine_house_1": {
+		"mvs:prismarine_house_1": true
+	},
+	"mvs:prismarine_house_2": {
+		"mvs:prismarine_house_2": true
+	},
+	"nest_watch_huts": {
+		"nest_watch_hut": true
+	},
+	"old_ruins": {
+		"anvil_ruins": true,
+		"court_ruins": true,
+		"deep_ruins": true,
+		"grove_ruins": true,
+		"mound_ruins": true,
+		"pillared_ruins": true,
+		"sunstep_ruins": true,
+		"truth_ruins": true
+	},
+	"seat_compounds": {
+		"seat_compound": true
+	},
+	"smalls/cairns": {
+		"smalls": {
+			"cairn": true
+		}
+	},
+	"smalls/cave_gardens": {
+		"smalls": {
+			"cave_garden": true
+		}
+	},
+	"smalls/hanging_trees": {
+		"smalls": {
+			"hanging_tree": true
+		}
+	},
+	"smalls/hollow_oaks": {
+		"smalls": {
+			"hollow_oak": true
+		}
+	},
+	"smalls/spruce_lookouts": {
+		"smalls": {
+			"spruce_lookout": true
+		}
+	},
+	"smalls/wicked_barns": {
+		"smalls": {
+			"wicked_barn": true
+		}
+	},
+	"stormborn_tomb": {
+		"stormborn_tomb": true
+	},
+	"uncharted_caches": {
+		"uncharted_cache": true
+	},
+	"wyvern_nests": {
+		"wyvern_nest": true
+	}
+}

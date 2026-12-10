@@ -1,0 +1,86 @@
+{
+	"bee_keeper_farm": {
+		"salt": 215438907,
+		"separation": 250,
+		"spacing": 251
+	},
+	"fallen_logs/fallen_acacia_log": {
+		"salt": 2346234,
+		"separation": 25,
+		"spacing": 26
+	},
+	"fallen_logs/fallen_birch_logs": {
+		"salt": 1323634,
+		"separation": 25,
+		"spacing": 26
+	},
+	"fallen_logs/fallen_jungle_log": {
+		"salt": 2346234,
+		"separation": 25,
+		"spacing": 26
+	},
+	"fallen_logs/fallen_mega_jungle_logs": {
+		"salt": 1313767234,
+		"separation": 25,
+		"spacing": 26
+	},
+	"fallen_logs/fallen_mega_spruce_logs": {
+		"salt": 1313767234,
+		"separation": 25,
+		"spacing": 26
+	},
+	"fallen_logs/fallen_oak_logs": {
+		"salt": 125634276,
+		"separation": 25,
+		"spacing": 26
+	},
+	"fallen_logs/fallen_spruce_logs": {
+		"salt": 1313767234,
+		"separation": 25,
+		"spacing": 26
+	},
+	"junglevillage": {
+		"salt": 1574174613,
+		"separation": 243,
+		"spacing": 244
+	},
+	"large_wagons": {
+		"frequency": 0.75,
+		"salt": 99302483,
+		"separation": 24,
+		"spacing": 48
+	},
+	"lumberjack_cabin": {
+		"salt": 659997600,
+		"separation": 249,
+		"spacing": 250
+	},
+	"pillager_tower": {
+		"salt": 247573878,
+		"separation": 10,
+		"spacing": 50
+	},
+	"small_wagons": {
+		"frequency": 0.75,
+		"salt": 2895043,
+		"separation": 24,
+		"spacing": 48
+	},
+	"tents": {
+		"frequency": 0.75,
+		"salt": 19936352,
+		"separation": 24,
+		"spacing": 48
+	},
+	"wagon_outpost": {
+		"salt": 234623452,
+		"separation": 249,
+		"spacing": 250
+	},
+	"watchtowers": {
+		"frequency": 0.75,
+		"salt": 17906333,
+		"separation": 24,
+		"spacing": 48
+	}
+}

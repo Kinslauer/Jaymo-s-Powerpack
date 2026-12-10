@@ -1,0 +1,17 @@
+{
+	"huts": {
+		"salt": 213742071,
+		"separation": 35,
+		"spacing": 50
+	},
+	"outposts": {
+		"salt": 213742070,
+		"separation": 35,
+		"spacing": 50
+	},
+	"villages": {
+		"salt": 213742069,
+		"separation": 35,
+		"spacing": 50
+	}
+}
