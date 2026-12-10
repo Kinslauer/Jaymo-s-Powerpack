@@ -27,6 +27,16 @@
       },
       {
         "hitbox": "VERTICAL_PLANE",
+        "damage_multiplier": 1.1,
+        "angle": 150,
+        "upswing": 0.5,
+        "animation": "jaymospowers:rising_cut",
+        "swing_sound": {
+          "id": "bettercombat:claymore_swing"
+        }
+      },
+      {
+        "hitbox": "VERTICAL_PLANE",
         "damage_multiplier": 1.4,
         "angle": 150,
         "upswing": 0.5,

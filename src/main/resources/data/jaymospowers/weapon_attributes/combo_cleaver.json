@@ -5,10 +5,10 @@
     "attacks": [
       {
         "hitbox": "VERTICAL_PLANE",
-        "damage_multiplier": 1.2,
+        "damage_multiplier": 1.1,
         "angle": 90,
         "upswing": 0.4,
-        "animation": "bettercombat:one_handed_slam",
+        "animation": "bettercombat:one_handed_slam_instant",
         "swing_sound": {
           "id": "bettercombat:axe_slash"
         }
@@ -19,6 +19,16 @@
         "angle": 120,
         "upswing": 0.5,
         "animation": "bettercombat:one_handed_slash_horizontal_left",
+        "swing_sound": {
+          "id": "bettercombat:axe_slash"
+        }
+      },
+      {
+        "hitbox": "VERTICAL_PLANE",
+        "damage_multiplier": 1.0,
+        "angle": 120,
+        "upswing": 0.5,
+        "animation": "jaymospowers:backhand_cut",
         "swing_sound": {
           "id": "bettercombat:axe_slash"
         }
