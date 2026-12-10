@@ -332,6 +332,171 @@ def axe_flip_chop():
     animation("axe_flip_chop", "Axe: flip it in the raised hand, then chop down", 9, 20, 28, frames)
 
 
+# --- 2026-12-10: more attacks, so every weapon kind has at least four (Andy, "More animations?") ------------------------
+# Better Combat's unused swings went in first; these are for what it had nothing for. Each winds up by its beginTick, lands
+# two ticks later (the hit, at its upswing) and carries through to endTick, as the Armory's own do.
+
+def pommel_strike():
+    """One-handed: turn the blade back over the forearm and drive the pommel straight into the face, stepping in."""
+    wound = {"rightArm": {"pitch": -1.47, "yaw": -0.51, "roll": 0.0, "x": -5.85, "y": 1.46, "z": 0.3},
+             "rightItem": {"pitch": 1.1, "roll": 0.0, "yaw": 0.0},
+             "leftArm": {"pitch": -1.2, "yaw": -0.4, "roll": 0.3},
+             "torso": {"yaw": -0.49, "pitch": 0.13, "roll": -0.1}, "head": {"yaw": -0.45, "pitch": 0.09},
+             "rightLeg": {"yaw": -0.5, "pitch": 0.1}, "leftLeg": {"yaw": -0.5, "pitch": 0.08}}
+    strike = {"rightArm": {"pitch": -1.97, "yaw": 0.44, "roll": -0.02, "x": -4.54, "y": 0.6, "z": -4.88},
+              "rightItem": {"pitch": 1.25},
+              "leftArm": {"pitch": -1.5, "yaw": 0.7, "roll": 0.23},
+              "torso": {"yaw": 0.41, "pitch": -0.44, "roll": 0}, "head": {"yaw": 0.37, "pitch": -0.46},
+              "rightLeg": {"yaw": 0.45, "pitch": -0.31}, "leftLeg": {"yaw": 0.33, "pitch": -0.55, "z": -0.5}}
+    frames = [(6, "EASEOUTQUAD", wound), (8, "EASEINOUTQUAD", hold("rightArm", "rightItem", "torso")),
+              (10, "EASEINQUAD", strike),
+              # driven on through, the hilt still up, then the blade turns back down into the guard
+              (13, "EASEOUTQUAD", {"rightArm": {"pitch": -1.85, "z": -4.2}, "torso": {"pitch": -0.38}}),
+              (20, "EASEINOUTQUAD", {"rightArm": {"pitch": -1.66, "yaw": 0.31, "x": -5.03, "y": 2.3, "z": -2.09},
+                                     "rightItem": {"pitch": 0}, "leftArm": {"pitch": -1.0, "yaw": 0.3},
+                                     "torso": {"yaw": 0.3, "pitch": -0.12}, **STANCE_REST})]
+    animation("pommel_strike", "One-handed: drive the pommel into the face", 8, 20, 28, frames)
+
+
+def backhand_cut():
+    """One-handed: the blade raised high over the left shoulder, then a backhand cut falling across to the right hip."""
+    wound = {"rightArm": {"pitch": -2.6, "yaw": -0.95, "roll": 0.35, "x": -4.9, "y": 2.0, "z": -1.6},
+             "rightItem": {"pitch": -0.4, "roll": 1.43, "yaw": 0.0},
+             "leftArm": {"pitch": 0.5, "yaw": -0.5, "roll": -0.3},
+             "torso": {"yaw": 0.95, "pitch": 0.15, "roll": 0.1}, "head": {"yaw": 0.6, "pitch": -0.1},
+             "rightLeg": {"yaw": 0.9, "pitch": -0.05}, "leftLeg": {"yaw": 0.9, "pitch": 0.2}}
+    strike = {"rightArm": {"pitch": -1.65, "yaw": 0.1, "roll": 0.0, "x": -3.9, "y": 1.9, "z": -3.5},
+              "rightItem": {"pitch": -1.25, "roll": 1.58},
+              "leftArm": {"pitch": 0.45, "yaw": -0.45, "roll": -0.4},
+              "torso": {"yaw": 0.0, "pitch": -0.25, "roll": -0.05}, "head": {"yaw": 0.0, "pitch": 0.1},
+              "rightLeg": {"yaw": 0.0, "pitch": 0.25}, "leftLeg": {"yaw": 0.0, "pitch": -0.5, "z": -1.2}}
+    frames = [(6, "EASEOUTQUAD", wound), (8, "EASEINOUTQUAD", hold("rightArm", "rightItem", "torso", "head")),
+              (10, "EASEINQUAD", strike),
+              # carried down and across to the right hip
+              (14, "EASEOUTQUAD", {"rightArm": {"pitch": -0.75, "yaw": 0.95, "roll": -0.5, "z": -1.4},
+                                   "rightItem": {"pitch": -1.0}, "torso": {"yaw": -0.5, "pitch": -0.3},
+                                   "head": {"yaw": -0.3}}),
+              (20, "EASEINOUTQUAD", {"rightArm": {"pitch": -0.9, "yaw": 0.6, "roll": -0.3, "x": -5, "y": 2, "z": -1},
+                                     "rightItem": {"pitch": -0.3, "roll": 0.5},
+                                     "torso": {"yaw": -0.3, "pitch": -0.1, "roll": 0}, "head": {"yaw": -0.15, "pitch": 0},
+                                     **STANCE_REST})]
+    animation("backhand_cut", "One-handed: a high backhand cut falling across the body", 8, 20, 28, frames)
+
+
+def spinning_cut():
+    """One-handed: turn your back on the foe, a full turn on the lead foot with the blade raised, and chop down as you
+    come round."""
+    coil = {"rightArm": {"pitch": -1.3, "yaw": 0.4, "roll": 0.6, "x": -5, "y": 2, "z": 0},
+            "rightItem": {"pitch": -0.6, "roll": 0.0, "yaw": 0.0},
+            "leftArm": {"pitch": -0.4, "yaw": 0.0, "roll": -0.6},
+            "torso": {"yaw": -0.5, "pitch": 0.05}, "head": {"yaw": 0.3, "pitch": 0.1},
+            "rightLeg": {"pitch": 0.2, "yaw": -0.3}, "leftLeg": {"pitch": -0.2, "yaw": -0.3}}
+    frames = [(2, "EASEOUTQUAD", coil)]
+    # a full turn to the left, ticks 2..8, the blade lifting high as it comes round
+    turn = spin(2, 8, TURN, 4, "torso", "yaw", lambda f: {
+        "rightLeg": {"yaw": -0.3 + 0.6 * f}, "leftLeg": {"yaw": -0.3 + 0.6 * f},
+        "rightArm": {"pitch": -1.3 - 1.4 * f, "roll": 0.6 - 0.4 * f}})
+    for frame in turn:
+        frame[2]["torso"]["yaw"] += -0.5
+    turn[-1][2].update(hold("leftArm", "head", "rightItem"))
+    frames += turn
+    frames.append(snap(8, {"torso": {"yaw": -0.5}}))
+    # the chop, landing as the body comes square
+    frames.append((10, "EASEINQUAD", {
+        "rightArm": {"pitch": -1.53, "yaw": -0.47, "roll": 0.21, "x": -4.96, "y": 2.25, "z": -2.08},
+        "rightItem": {"pitch": -0.29, "roll": -0.24, "yaw": -0.4},
+        "leftArm": {"pitch": 0.26, "yaw": -1.05, "roll": -1.3},
+        "torso": {"yaw": 0.0, "pitch": -0.8, "y": -0.15, "z": -0.35}, "head": {"yaw": 0, "pitch": 0.4},
+        "rightLeg": {"pitch": 0.4, "yaw": 0}, "leftLeg": {"pitch": -0.5, "yaw": 0, "z": -1.2}}))
+    frames.append((14, "EASEOUTQUAD", {"rightArm": {"pitch": -1.2, "z": -1.9}, "torso": {"pitch": -0.9}}))
+    frames.append((20, "EASEINOUTQUAD", {"rightArm": {"pitch": -0.9, "yaw": 0, "roll": 0, "x": -5, "y": 2, "z": -1},
+                                         "rightItem": {"pitch": 0, "roll": 0, "yaw": 0},
+                                         "leftArm": {"pitch": -0.3, "yaw": 0, "roll": -0.3},
+                                         "torso": {"pitch": -0.2, "y": 0, "z": 0}, "head": {"pitch": 0.1},
+                                         **STANCE_REST}))
+    animation("spinning_cut", "One-handed: a full turn, then chop down coming round", 8, 20, 28, frames)
+
+
+def rising_cut():
+    """Two-handed: the blade low by the right knee, then cut rising up through the foe to high over the left shoulder."""
+    low = {"rightArm": {"pitch": -0.55, "yaw": 0.35, "roll": 0.1, "x": -4.8, "y": 1.6, "z": -1.5},
+           "leftArm": {"pitch": -0.65, "yaw": 0.6, "roll": 0.5, "x": 4.06, "y": 2.1, "z": -2.41},
+           "rightItem": {"pitch": -0.9, "yaw": -0.2, "roll": -0.1},
+           "torso": {"yaw": 0.45, "pitch": -0.45, "roll": 0}, "head": {"yaw": -0.3, "pitch": 0.35},
+           "rightLeg": {"pitch": 0.3, "yaw": 0.2}, "leftLeg": {"pitch": -0.3, "yaw": 0.2}}
+    strike = {"rightArm": {"pitch": -1.55, "yaw": -0.2, "roll": 0.1, "z": -2.0},
+              "leftArm": {"pitch": -1.45, "yaw": 0.45, "roll": 0.4, "z": -2.4},
+              "rightItem": {"pitch": -0.2, "yaw": -0.2, "roll": -0.2},
+              "torso": {"yaw": -0.05, "pitch": -0.05}, "head": {"yaw": -0.05, "pitch": -0.05},
+              "rightLeg": {"pitch": -0.35, "yaw": 0}, "leftLeg": {"pitch": 0.1, "yaw": 0}}
+    frames = [(6, "EASEOUTQUAD", low), (8, "EASEINOUTQUAD", hold("rightArm", "leftArm", "rightItem", "torso")),
+              (10, "EASEINQUAD", strike),
+              # carried on up and over the left shoulder, leaning back into it
+              (13, "EASEOUTQUAD", {"rightArm": {"pitch": -2.45, "yaw": -0.45}, "leftArm": {"pitch": -2.3, "yaw": 0.75},
+                                   "rightItem": {"pitch": 0.5}, "torso": {"yaw": -0.35, "pitch": 0.25},
+                                   "head": {"pitch": -0.35}}),
+              (20, "EASEINOUTQUAD", {"rightArm": {"pitch": -1.1, "yaw": -0.2, "roll": 0, "z": -1.0},
+                                     "leftArm": {"pitch": -1.0, "yaw": 0.4, "roll": 0.4, "z": -1.5},
+                                     "rightItem": {"pitch": 0, "yaw": 0, "roll": 0},
+                                     "torso": {"yaw": 0, "pitch": 0}, **STANCE_REST})]
+    animation("rising_cut", "Two-handed: a cut rising from low right to high left", 8, 20, 28, frames)
+
+
+def overhead_chop():
+    """Two-handed: both hands high behind the head, rocked back onto the rear foot, then a chop straight down with a
+    step, the knees bending under it (a reaper's stroke)."""
+    up = {"rightArm": {"pitch": -3.1, "yaw": 0.3, "roll": 0.2, "x": -5, "y": 1.06, "z": 1.2},
+          "leftArm": {"pitch": -3.0, "yaw": -0.35, "roll": -0.3, "x": 5, "y": 1.06, "z": 1.2},
+          "rightItem": {"pitch": 0.3, "yaw": -0.3, "roll": -0.1},
+          "torso": {"pitch": 0.35, "yaw": 0.0}, "head": {"pitch": -0.4},
+          "rightLeg": {"pitch": 0.3}, "leftLeg": {"pitch": -0.15}}
+    strike = {"rightArm": {"pitch": -1.35, "yaw": -0.25, "roll": 0.3, "x": -4.96, "y": 2.25, "z": -2.08},
+              "leftArm": {"pitch": -1.4, "yaw": 0.35, "roll": -0.3, "x": 5.03, "y": 2.4, "z": -2.12},
+              "rightItem": {"pitch": -0.35, "yaw": -0.4, "roll": -0.24},
+              "torso": {"pitch": -0.75, "y": -0.2, "z": -0.3}, "head": {"pitch": 0.45},
+              "rightLeg": {"pitch": 0.45}, "leftLeg": {"pitch": -0.65, "z": -1.4}}
+    frames = [(5, "EASEOUTQUAD", up), (8, "EASEINOUTQUAD", hold("rightArm", "leftArm", "torso", "head")),
+              (10, "EASEINQUAD", strike),
+              (14, "EASEOUTQUAD", {"rightArm": {"pitch": -1.0}, "leftArm": {"pitch": -1.05},
+                                   "torso": {"pitch": -0.9, "y": -0.25}, "head": {"pitch": 0.5}}),
+              (20, "EASEINOUTQUAD", {"rightArm": {"pitch": -1.0, "yaw": -0.2, "z": -1.0},
+                                     "leftArm": {"pitch": -1.0, "yaw": 0.3, "z": -1.2},
+                                     "rightItem": {"pitch": 0, "yaw": 0, "roll": 0},
+                                     "torso": {"pitch": -0.1, "y": 0, "z": 0}, "head": {"pitch": 0.1},
+                                     **STANCE_REST})]
+    animation("overhead_chop", "Two-handed: an overhead chop straight down", 8, 20, 28, frames)
+
+
+def shove_thrust():
+    """Two-handed polearm: shoulder-shove the foe off you with the shaft held across, draw back, and lunge into a
+    thrust."""
+    shove = {"rightArm": {"pitch": -1.2, "yaw": 0.3, "roll": 0.0, "x": -5, "y": 2, "z": -1.5},
+             "leftArm": {"pitch": -1.25, "yaw": -0.3, "roll": 0.0, "x": 5, "y": 2, "z": -1.5},
+             "rightItem": {"pitch": -0.3, "yaw": 0.0, "roll": 1.48},
+             "torso": {"yaw": 0.2, "pitch": -0.25}, "head": {"yaw": -0.15, "pitch": 0.1},
+             "rightLeg": {"pitch": 0.35}, "leftLeg": {"pitch": -0.45, "z": -1.0}}
+    drawn = {"rightArm": {"yaw": 0.5, "roll": 0.0, "y": 2.0, "z": 1.71, "x": -3.98, "pitch": -1.55},
+             "leftArm": {"roll": -0.14, "yaw": 1.28, "pitch": -1.66, "y": 1.98, "z": -2.64, "x": 3.67},
+             "rightItem": {"x": -2.35, "z": 0.31, "y": -1.99, "pitch": 0.19, "yaw": -0.02, "roll": 1.48},
+             "torso": {"yaw": -1.03, "roll": 0.15, "pitch": -0.17, "z": -0.14}, "head": {"yaw": -1.04, "pitch": -0.09},
+             "rightLeg": {"yaw": 0.44, "pitch": 0.15}, "leftLeg": {"yaw": -1.03, "pitch": -0.05, "z": 0.14}}
+    thrust = {"rightArm": {"yaw": -0.14, "roll": 0.08, "y": 1.86, "z": -1.32, "x": -5.08, "pitch": -1.94},
+              "leftArm": {"roll": -0.22, "yaw": 0.83, "pitch": -2.04, "y": 1.54, "z": -3.42, "x": 3.08},
+              "rightItem": {"x": 1.98, "z": -0.81, "y": -1.8, "pitch": -1.97, "yaw": -0.19, "roll": 1.58},
+              "torso": {"yaw": 0.4, "roll": 0.0, "pitch": -0.54, "y": -0.1, "z": -0.26}, "head": {"yaw": 0.34, "pitch": -0.58},
+              "rightLeg": {"yaw": 0.33, "pitch": -0.57}, "leftLeg": {"yaw": 0.02, "pitch": 0.25, "z": -1.06}}
+    frames = [(3, "EASEINQUAD", shove),
+              (5, "EASEOUTQUAD", {"rightArm": {"z": -2.2}, "leftArm": {"z": -2.2}, "torso": {"pitch": -0.3}}),
+              (8, "EASEINOUTQUAD", drawn), (10, "EASEINQUAD", thrust),
+              (13, "EASEOUTQUAD", {"rightArm": {"pitch": -1.69, "z": -1.07}, "leftArm": {"pitch": -1.72, "z": -2.6},
+                                   "torso": {"pitch": -0.48}}),
+              (20, "EASEINOUTQUAD", {"rightArm": {"yaw": -0.82, "roll": -0.24, "x": -5, "y": 2, "z": 0, "pitch": -1.07},
+                                     "leftArm": {"roll": 0.49, "yaw": 0.36, "pitch": -1.04, "x": 5, "y": 2, "z": 0},
+                                     "torso": {"yaw": 0, "pitch": 0, "roll": 0, "y": 0, "z": 0},
+                                     "head": {"yaw": 0, "pitch": 0}, **STANCE_REST})]
+    animation("shove_thrust", "Polearm: shove with the shaft, then lunge into a thrust", 8, 20, 28, frames)
+
+
 # --- combos -------------------------------------------------------------------------------------------------------
 
 def attack(hitbox, damage, animation, sound, angle=None, upswing=0.5, **extra):
@@ -371,41 +536,48 @@ COMBOS = {
                  "category": "claymore", "attacks": [
         attack(H, 0.8, "two_handed_slash_horizontal_right", "claymore_swing", 180),
         attack(H, 1.0, "two_handed_slash_horizontal_left", "claymore_swing", 180),
+        attack(V, 1.1, NS + ":rising_cut", "claymore_swing", 150),
         attack(V, 1.4, "two_handed_slam_heavy", "claymore_slam", 150),
     ]},
     "broadsword": {"range_bonus": 0, "category": "sword", "attacks": [
         attack(H, 1.0, "one_handed_slash_horizontal_right", "sword_slash", 120),
         attack(V, 1.1, "one_handed_uppercut_right", "sword_slash", 120),
         attack(H, 1.0, "one_handed_slash_horizontal_left", "sword_slash", 120),
+        attack(F, 1.1, NS + ":pommel_strike", "mace_slash", 0),
         attack(V, 1.3, "one_handed_slam", "sword_slash", 90),
     ]},
-    # fencing: cut, cut, lunge
+    # fencing: cut, cut, a rising cut, the guard driven into the face, lunge
     "saber": {"range_bonus": 0, "category": "cutlass", "attacks": [
         attack(H, 0.9, "one_handed_slash_horizontal_right", "rapier_slash", 120),
         attack(H, 0.9, "one_handed_slash_horizontal_left", "rapier_slash", 120),
+        attack(V, 1.0, "one_handed_uppercut_right", "rapier_slash", 120),
+        attack(F, 1.0, NS + ":pommel_strike", "mace_slash", 0),
         attack(F, 1.2, "one_handed_stab", "rapier_stab", 0),
     ]},
-    # hacking: sideways cut, downward chop
+    # hacking: sideways cut, quick chop, backhand, and a spinning chop
     "machete": {"range_bonus": -0.25, "category": "cutlass", "attacks": [
         attack(H, 0.9, "one_handed_slash_horizontal_right", "sword_slash", 120),
-        attack(V, 1.1, "one_handed_slam", "axe_slash", 90, 0.4),
+        attack(V, 1.0, "one_handed_slam_instant", "axe_slash", 90, 0.4),
         attack(H, 0.9, "one_handed_slash_horizontal_left", "sword_slash", 120),
-        attack(V, 1.1, "one_handed_slam", "axe_slash", 90, 0.4),
+        attack(V, 1.2, NS + ":spinning_cut", "axe_slash", 90, 0.5),
     ]},
-    # chop, backhand, chop
+    # quick chop, backhand, a high backhand falling across, the full chop
     "cleaver": {"range_bonus": -0.25, "category": "axe", "attacks": [
-        attack(V, 1.2, "one_handed_slam", "axe_slash", 90, 0.4),
+        attack(V, 1.1, "one_handed_slam_instant", "axe_slash", 90, 0.4),
         attack(H, 0.9, "one_handed_slash_horizontal_left", "axe_slash", 120),
+        attack(V, 1.0, NS + ":backhand_cut", "axe_slash", 120, 0.5),
         attack(V, 1.3, "one_handed_slam", "mace_slam", 90, 0.4),
     ]},
     "hatchet": {"range_bonus": -0.25, "category": "axe", "attacks": [
         attack(H, 1.0, "one_handed_slash_horizontal_right", "axe_slash", 90, 0.3),
         attack(H, 1.0, "one_handed_slash_horizontal_left", "axe_slash", 90, 0.3),
+        attack(V, 1.0, NS + ":backhand_cut", "axe_slash", 90, 0.5),
         attack(V, 1.2, "one_handed_slam", "axe_slash", 90, 0.4),
     ]},
     "war_axe": {"range_bonus": 0, "two_handed": True, "pose": "bettercombat:pose_two_handed_heavy",
                 "category": "heavy_axe", "attacks": [
         attack(H, 1.0, "two_handed_slash_horizontal_right", "double_axe_swing", 180),
+        attack(V, 1.1, NS + ":rising_cut", "double_axe_swing", 150),
         attack(V, 1.4, "two_handed_slam_heavy", "hammer_slam", 150),
         attack(H, 1.1, "two_handed_spin", "double_axe_swing", 360),
     ]},
@@ -420,11 +592,13 @@ COMBOS = {
                    "category": "scythe", "attacks": [
         attack(H, 1.0, "two_handed_slash_horizontal_right", "scythe_slash", 150),
         attack(H, 1.0, "two_handed_slash_horizontal_left", "scythe_slash", 150),
+        attack(V, 1.2, NS + ":overhead_chop", "scythe_slash", 150),
         attack(H, 1.3, NS + ":polearm_whirl", "scythe_slash", 360),
     ]},
-    # flanged mace and cudgels: swing, uppercut, overhead
+    # flanged mace and cudgels: swing, backswing, uppercut, overhead
     "mace": {"range_bonus": -0.25, "category": "mace", "attacks": [
         attack(H, 0.8, "one_handed_slash_horizontal_right", "mace_slash", 150),
+        attack(H, 0.9, "one_handed_slash_horizontal_left", "mace_slash", 150),
         attack(V, 1.0, "one_handed_uppercut_right", "mace_slash", 90),
         attack(V, 1.4, "one_handed_slam", "mace_slam", 90),
     ]},
@@ -433,6 +607,8 @@ COMBOS = {
         attack(H, 0.9, "one_handed_slash_horizontal_right", "dagger_slash", 150),
         attack(F, 1.2, NS + ":dagger_flip", "dagger_slash", 0, 0.55),
         attack(H, 0.9, "one_handed_slash_horizontal_left", "dagger_slash", 150),
+        # (Better Combat's switch-blade cut: the knife turned in the hand as it cuts; the last when not dual wielding)
+        attack(H, 1.2, "one_handed_slash_switch_blade_right", "dagger_slash", 150),
         DUAL_STAB,
     ]},
     "ninjato": {"range_bonus": 0, "two_handed": True, "pose": "bettercombat:pose_two_handed_katana",
@@ -442,24 +618,27 @@ COMBOS = {
         attack(F, 1.0, "two_handed_stab_right", "katana_slash", 0),
         attack(V, 1.2, "two_handed_slash_vertical_right", "katana_slash", 120),
     ]},
-    # skewers and spears: thrusts, then the shaft swept sideways
+    # skewers and spears: thrusts, the shaft swept sideways, then a shove off and a lunging thrust
     "spear": {"range_bonus": 1, "two_handed": True, "pose": "bettercombat:pose_two_handed_polearm",
               "category": "spear", "attacks": [
         attack(F, 1.0, "two_handed_stab_right", "spear_stab", 0),
         attack(F, 1.0, "two_handed_stab_left", "spear_stab", 0),
         attack(H, 0.7, "two_handed_slash_horizontal_right", "staff_slash", 120),
+        attack(F, 1.2, NS + ":shove_thrust", "spear_stab", 0),
     ]},
-    # vanilla swords: cut, twirl and cut back, thrust, spin
+    # vanilla swords: cut, twirl and cut back, thrust, pommel, spin
     "sword": {"range_bonus": 0, "category": "sword", "attacks": [
         attack(H, 1.0, "one_handed_slash_horizontal_right", "sword_slash", 120),
         attack(H, 1.0, NS + ":sword_twirl_slash", "sword_slash", 120, 0.55),
         attack(F, 1.0, "one_handed_stab", "sword_slash", 0),
+        attack(F, 1.0, NS + ":pommel_strike", "mace_slash", 0),
         attack(H, 1.1, NS + ":sword_whirl", "sword_slash", 360),
     ]},
-    # vanilla axes: two cuts, then flip it overhead and chop
+    # vanilla axes: two cuts, a rising hack, then flip it overhead and chop
     "axe": {"range_bonus": -0.25, "category": "axe", "attacks": [
         attack(H, 1.0, "one_handed_slash_horizontal_right", "axe_slash", 90, 0.3),
         attack(H, 1.0, "one_handed_slash_horizontal_left", "axe_slash", 90, 0.3),
+        attack(V, 1.1, "one_handed_uppercut_right", "axe_slash", 90, 0.5),
         attack(V, 1.3, NS + ":axe_flip_chop", "axe_slash", 90, 0.55),
     ]},
 }
@@ -478,7 +657,8 @@ OTHER_WEAPONS = {
 
 def main():
     for make in (staff_twirl_front, staff_whirlwind, staff_twirl_overhead, polearm_whirl, dagger_flip,
-                 sword_twirl_slash, sword_whirl, axe_flip_chop):
+                 sword_twirl_slash, sword_whirl, axe_flip_chop,
+                 pommel_strike, backhand_cut, spinning_cut, rising_cut, overhead_chop, shove_thrust):
         make()
     for name, attributes in COMBOS.items():
         write(os.path.join(ATTRS, "combo_" + name + ".json"), {"attributes": attributes})
