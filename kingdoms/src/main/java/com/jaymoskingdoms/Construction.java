@@ -896,6 +896,7 @@ public final class Construction {
 		RainBarrels.built(level, f, p.entry(), l.min(), l.max());
 		StormCellars.built(level, f, p.entry(), l.min(), l.max());
 		Displays.built(level, f, p.entry(), l.min(), l.max().above(Math.max(0, l.height() - 1)));
+		Watermills.built(level, f, p.entry(), l, p.rotation());
 	}
 
 	/** Drops a project (half-built as it stands); its stakes are pulled and what was on site goes back to storage. */

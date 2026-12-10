@@ -29,15 +29,21 @@ import org.jspecify.annotations.Nullable;
 /**
  * A town's grain mills (Andy, 2026-12-09: "Villagers should also have plots for horse drawn work carts grinding wheat into
  * bread. there can also be hand powered ones and the windmills should actually be used."; his picks m1 to m8, all on the
- * suggestion). Two kinds stand in a town:
+ * suggestion). Three kinds stand in a town:
  * <ul>
  * <li><b>The windmill</b> ({@link TownNeeds#MILL}, or one of Epic Structures: Villages' windmill towers that Kitchen makes
- * turn): its sails on a shaft into a grindstone. (m5) Every town on open, windy land has one: plains, savanna, meadows,
- * coasts and hills ({@link #windy}); a town in forest, jungle, swamp or taiga keeps only the horse mill.</li>
+ * turn): its sails on a shaft into a grindstone. (m5) A town on open, windy land with no running water builds one: plains,
+ * savanna, meadows, coasts and hills ({@link #windy}); a town in forest, jungle, swamp or taiga keeps the horse mill instead.</li>
  * <li><b>The horse mill</b> ({@link #HORSE_MILL}, m2 and m4): a round fenced plot with Kitchen's horse grindstone in the
  * middle under an open-sided roof, a worn track round it where the horse walks the sweep bar, hay and a water trough by the
- * fence. Every farming settlement keeps one ({@link TownNeeds}), a little out from the middle, toward its fields.</li>
+ * fence. A farming settlement with neither running water nor open, windy land keeps one ({@link TownNeeds}), a little out
+ * from the middle, toward its fields.</li>
+ * <li><b>The watermill</b> ({@link Watermills}, Andy's watermill picks): a mill house on a river bank, Kitchen's waterwheel in
+ * the current on a shaft into its grindstone.</li>
  * </ul>
+ * (Andy's watermill picks, w4) Each town builds one of the three as its main mill: a watermill by running water, else a
+ * windmill on windy land, else a horse mill ({@link TownNeeds}). Where a town has more than one, its miller works them in that
+ * order ({@link Millers}).
  * (m7) A town that lacks one stakes it as a project its builders work on, finished whole only while nobody is near
  * ({@link TownNeeds}), as the plains windmill always was. Its miller ({@link Millers}) works them. (w5) The stones are the
  * town's: flour taken out of one by a player who doesn't belong to it is a theft, seen or found out later ({@link #used}).
@@ -53,8 +59,10 @@ final class Mills {
 	static final int RING_MIN = 18, RING_MAX = 72;
 	/** A town's mills are looked for again after this long (ticks). */
 	static final long LOOK_AGAIN = 6000L;
-	/** A windmill's hub is looked for this far round its stone (blocks). */
+	/** A windmill's (or waterwheel's) hub is looked for this far round its stone (blocks). */
 	static final int HUB_REACH = 9;
+	/** A mill's kind, as {@link #look} finds them. */
+	private static final int HORSE = 0, WIND = 1, WATER = 2;
 	/** (m5) The land's words for open, windy country, and for sheltered country (which wins over them). */
 	private static final String[] WINDY = {"plains", "meadow", "savanna", "steppe", "prairie", "grassland", "shrubland", "moor", "heath", "field",
 		"hills", "highland", "windswept", "slopes", "peaks", "plateau", "downs", "tundra", "beach", "shore", "coast", "cliff"};
@@ -62,11 +70,18 @@ final class Mills {
 		"marsh", "bog", "fen", "thicket"};
 
 	/**
-	 * One of a town's grindstones: where it is, where its miller stands to work it (beside a horse mill's stone, at the foot of
-	 * a windmill's tower), its windmill's hub (null: a horse mill), and the town's.
+	 * One of a town's grindstones: where it is, where its miller stands to work it (beside a horse mill's or a watermill's stone,
+	 * at the foot of a windmill's tower), its windmill's or waterwheel's hub (null: a horse mill), the town's, and whether the
+	 * hub is a waterwheel's.
 	 */
-	record Site(BlockPos stone, BlockPos foot, @Nullable BlockPos hub, int faction) {
+	record Site(BlockPos stone, BlockPos foot, @Nullable BlockPos hub, int faction, boolean water) {
+		/** A windmill's stone. */
 		boolean wind() {
+			return this.hub != null && !this.water;
+		}
+
+		/** Turned by a wheel (a windmill's sails or a waterwheel), not a horse or hands. */
+		boolean powered() {
 			return this.hub != null;
 		}
 	}
@@ -86,6 +101,7 @@ final class Mills {
 
 	static void register() {
 		Planner.setRings(HORSE_MILL, RING_MIN, RING_MAX);
+		Watermills.register();
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			FOUND.clear();
 			OPEN.clear();
@@ -104,6 +120,7 @@ final class Mills {
 			Blueprint.register(type, new Blueprint.Entry(HORSE_MILL, (level, faction, variant) -> horseMill(Buildings.Kit.of(level, faction, variant, variant)),
 				1, Integer.MAX_VALUE));
 		}
+		Watermills.registerCatalogue();
 	}
 
 	// ---- where mills go ----------------------------------------------------------------------------------------------------
@@ -204,7 +221,7 @@ final class Mills {
 
 	// ---- finding a town's mills ---------------------------------------------------------------------------------------------
 
-	/** {@code f}'s grindstones (windmills and horse mills) in loaded land, looked for again every {@link #LOOK_AGAIN}. */
+	/** {@code f}'s grindstones (watermills, windmills and horse mills) in loaded land, looked for again every {@link #LOOK_AGAIN}. */
 	static List<Site> of(ServerLevel level, Faction f) {
 		long now = level.getGameTime();
 		Found found = FOUND.get(f.id());
@@ -231,7 +248,7 @@ final class Mills {
 			return true;
 		}
 		for (Works.Built b : Works.of(server, f.id()).built()) {
-			if (b.ruined() == 0L && (b.entry().equals(TownNeeds.MILL) || b.entry().equals(HORSE_MILL))) {
+			if (b.ruined() == 0L && (b.entry().equals(TownNeeds.MILL) || b.entry().equals(HORSE_MILL) || b.entry().equals(Watermills.ENTRY))) {
 				return true;
 			}
 		}
@@ -248,11 +265,14 @@ final class Mills {
 		if (grindstone == null) {
 			return List.of();
 		}
-		// (each with whether it's a windmill's)
-		Map<BoundingBox, Boolean> boxes = new java.util.LinkedHashMap<>();
+		// (each with its kind: a horse mill's, a windmill's or a watermill's)
+		Map<BoundingBox, Integer> boxes = new java.util.LinkedHashMap<>();
 		for (Works.Built b : Works.of(level.getServer(), f.id()).built()) {
-			if (b.ruined() == 0L && (b.entry().equals(TownNeeds.MILL) || b.entry().equals(HORSE_MILL))) {
-				boxes.put(BoundingBox.fromCorners(b.min(), b.top()), b.entry().equals(TownNeeds.MILL));
+			if (b.ruined() == 0L && (b.entry().equals(TownNeeds.MILL) || b.entry().equals(HORSE_MILL) || b.entry().equals(Watermills.ENTRY))) {
+				// (a watermill's wheel may have been set a block down to the water: Watermills.built)
+				BoundingBox box = BoundingBox.fromCorners(b.min(), b.top());
+				boxes.put(b.entry().equals(Watermills.ENTRY) ? box.inflatedBy(0, 1, 0) : box,
+					b.entry().equals(TownNeeds.MILL) ? WIND : b.entry().equals(Watermills.ENTRY) ? WATER : HORSE);
 			}
 		}
 		Seats.Found village = Seats.structureAt(level, f.seat(), Seats::village);
@@ -260,13 +280,13 @@ final class Mills {
 			for (StructurePiece piece : village.start().getPieces()) {
 				String name = Seats.name(piece);
 				if (TownNeeds.WINDMILL_PIECES.stream().anyMatch(name::contains)) {
-					boxes.put(piece.getBoundingBox(), true);
+					boxes.put(piece.getBoundingBox(), WIND);
 				}
 			}
 		}
-		Block windmill = SteamGoods.block(SteamGoods.KITCHEN, "windmill");
+		Block windmill = SteamGoods.block(SteamGoods.KITCHEN, "windmill"), waterwheel = SteamGoods.block(SteamGoods.KITCHEN, "waterwheel");
 		List<Site> out = new ArrayList<>();
-		for (Map.Entry<BoundingBox, Boolean> e : boxes.entrySet()) {
+		for (Map.Entry<BoundingBox, Integer> e : boxes.entrySet()) {
 			BoundingBox box = e.getKey();
 			if (!Loaded.made(level, box.minX(), box.minZ(), box.maxX(), box.maxZ())) {
 				continue;
@@ -274,21 +294,23 @@ final class Mills {
 			for (BlockPos p : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
 				if (level.getBlockState(p).is(grindstone) && out.stream().noneMatch(s -> s.stone().equals(p))) {
 					BlockPos stone = p.immutable();
-					BlockPos hub = windmill == null || !e.getValue() ? null : hub(level, stone, windmill);
+					int kind = e.getValue();
+					Block wheel = kind == WIND ? windmill : kind == WATER ? waterwheel : null;
+					BlockPos hub = wheel == null ? null : hub(level, stone, wheel);
 					// (a windmill's stone is up in its tower: its miller works the sack hoist from the ground floor)
-					BlockPos foot = Construction.standable(level, hub == null ? stone : new BlockPos(stone.getX(), box.minY() + 1, stone.getZ()), 6);
-					out.add(new Site(stone, foot, hub, f.id()));
+					BlockPos foot = Construction.standable(level, kind != WIND || hub == null ? stone : new BlockPos(stone.getX(), box.minY() + 1, stone.getZ()), 6);
+					out.add(new Site(stone, foot, hub, f.id(), kind == WATER && hub != null));
 				}
 			}
 		}
 		return List.copyOf(out);
 	}
 
-	/** The windmill whose shaft runs to {@code stone}: the nearest windmill hub round it, or null (a horse mill). */
-	private static @Nullable BlockPos hub(ServerLevel level, BlockPos stone, Block windmill) {
+	/** The wheel whose shaft runs to {@code stone}: the nearest windmill (or waterwheel) hub round it, or null (a horse mill). */
+	private static @Nullable BlockPos hub(ServerLevel level, BlockPos stone, Block wheel) {
 		BlockPos best = null;
 		for (BlockPos p : BlockPos.betweenClosed(stone.offset(-HUB_REACH, -2, -HUB_REACH), stone.offset(HUB_REACH, HUB_REACH, HUB_REACH))) {
-			if (level.getBlockState(p).is(windmill) && (best == null || p.distSqr(stone) < best.distSqr(stone))) {
+			if (level.getBlockState(p).is(wheel) && (best == null || p.distSqr(stone) < best.distSqr(stone))) {
 				best = p.immutable();
 			}
 		}

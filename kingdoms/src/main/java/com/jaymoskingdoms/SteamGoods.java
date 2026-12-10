@@ -127,6 +127,12 @@ final class SteamGoods {
 		return block == null ? null : facing(block.defaultBlockState(), toShaft);
 	}
 
+	/** Kitchen's waterwheel hub facing {@code toShaft}, or null without Kitchen. */
+	static @Nullable BlockState waterwheel(Direction toShaft) {
+		Block block = block(KITCHEN, "waterwheel");
+		return block == null ? null : facing(block.defaultBlockState(), toShaft);
+	}
+
 	/** Kitchen's windsock, or a lightning rod. */
 	static BlockState windsock() {
 		return state(KITCHEN, "windsock", Blocks.LIGHTNING_ROD.waxed().unaffected());

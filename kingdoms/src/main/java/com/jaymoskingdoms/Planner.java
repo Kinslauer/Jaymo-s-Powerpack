@@ -117,6 +117,14 @@ public final class Planner {
 	private static final Map<String, int[]> RINGS = new HashMap<>();
 	/** (0.7.490) Builds that stand on the shore, by entry: {the blueprint row their water end starts at, the least of their columns over water}. */
 	private static final Map<String, int[]> SHORE = new HashMap<>();
+	/** Builds with a test of their own on top of the usual ones (a watermill's wheel must be over running water), by entry. */
+	private static final Map<String, SiteTest> TESTS = new HashMap<>();
+
+	/** A build's own test of a site that passed the usual ones: its blueprint at {@code origin} (floor height), turned. */
+	@FunctionalInterface
+	interface SiteTest {
+		boolean ok(ServerLevel level, Blueprint bp, BlockPos origin, Rotation rotation);
+	}
 	/** (Andy's leather picks) builds kept downwind of the seat for their smell, and how many rings' worth the wrong side costs. */
 	private static final java.util.Set<String> DOWNWIND = new java.util.HashSet<>();
 	static final double DOWNWIND_WEIGHT = 4.0 * RING_WEIGHT;
@@ -163,6 +171,11 @@ public final class Planner {
 	 */
 	public static void setShore(String entry, int fromRow, int leastWet) {
 		SHORE.put(entry, new int[] {fromRow, leastWet});
+	}
+
+	/** Builds of {@code entry} also need {@code test} to pass where they go ({@link SiteTest}). */
+	static void setSiteTest(String entry, SiteTest test) {
+		TESTS.put(entry, test);
 	}
 
 	/** (0.7.490) Whether builds of {@code entry} stand partly over water (their builders don't fill under them). */
@@ -601,6 +614,7 @@ public final class Planner {
 	static final class SiteSearch {
 		private final Blueprint bp;
 		private final int @Nullable [] shore;
+		private final @Nullable SiteTest test;
 		private final int reach;
 		private final Palette palette;
 		private final double start;
@@ -614,6 +628,7 @@ public final class Planner {
 			this.bp = bp;
 			int[] rings = RINGS.getOrDefault(entry, new int[] {RING_MIN, MAX_RADIUS});
 			this.shore = SHORE.get(entry);
+			this.test = TESTS.get(entry);
 			this.downwind = DOWNWIND.contains(entry);
 			this.reach = Math.min(rings[1], landRadius(f));
 			this.palette = Palette.at(level, f.seat());
@@ -660,7 +675,7 @@ public final class Planner {
 						continue;
 					}
 					Footing footing = check(level, f, corner, size[0], size[1], bp.height(), taken, rotation, bp.depth(), shore);
-					if (footing == null) {
+					if (footing == null || test != null && !test.ok(level, bp, corner.atY(footing.floor()), rotation)) {
 						continue;
 					}
 					int floor = footing.floor();
@@ -689,7 +704,8 @@ public final class Planner {
 			}
 			int[] size = turned(bp, best.rotation());
 			// (check reads only land made and loaded, and turns the site down otherwise)
-			return check(level, f, best.origin(), size[0], size[1], bp.height(), taken(level, f), best.rotation(), bp.depth(), shore) != null;
+			return check(level, f, best.origin(), size[0], size[1], bp.height(), taken(level, f), best.rotation(), bp.depth(), shore) != null
+				&& (test == null || test.ok(level, bp, best.origin(), best.rotation()));
 		}
 	}
 

@@ -489,7 +489,7 @@ final class MillHorses {
 	/** The town's first horse mill. */
 	private static Mills.@Nullable Site horseMill(ServerLevel level, Faction f) {
 		for (Mills.Site s : Mills.of(level, f)) {
-			if (!s.wind()) {
+			if (!s.powered()) {
 				return s;
 			}
 		}
