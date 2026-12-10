@@ -421,7 +421,7 @@ public class CookingScreen extends Screen {
 			int index = rowAt(event.x(), event.y());
 			if (index >= 0 && canMake(index, station.dishes().get(index))) {
 				this.minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-					net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F));
+					net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.25F));
 				chooseDish(station.dishes().get(index));
 				return true;
 			}
@@ -655,7 +655,9 @@ public class CookingScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+		float a = graphics.partialTicks();
 		this.mouseX = mouseX;
 		this.mouseY = mouseY;
 		int x = left();
@@ -665,7 +667,7 @@ public class CookingScreen extends Screen {
 		KitchenUi.panel(graphics, x, y, PANEL_W, PANEL_H, flashTicks > 0 ? COLOR_BAD : KitchenUi.ACCENT, dark ? KitchenUi.PANEL : COLOR_PANEL);
 		drawHeader(graphics, x, y);
 
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 
 		switch (phase) {
 			case SELECT -> drawSelect(graphics, x, y, mouseX, mouseY);
@@ -861,7 +863,9 @@ public class CookingScreen extends Screen {
 
 	/** No blur or dimming behind the panel: the world (the pot, the grill) stays in view. */
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+		float a = graphics.partialTicks();
 	}
 
 	@Override

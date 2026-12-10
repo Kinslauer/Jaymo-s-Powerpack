@@ -50,7 +50,9 @@ public class HearthScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+		float a = graphics.partialTicks();
 		int x = left(), y = top();
 		int accent = data.cold() ? ICE : FIRE;
 		KitchenUi.panel(graphics, x, y, PANEL_W, PANEL_H, accent);
@@ -67,7 +69,7 @@ public class HearthScreen extends Screen {
 		KitchenUi.row(graphics, x + 6, ry, x + PANEL_W - 6, ry + 15, 1, false);
 		KitchenUi.line(graphics, this.font, Component.translatable(data.cold() ? "screen.jaymoskitchen.hearth.cool_air" : "screen.jaymoskitchen.hearth.warm_air",
 			data.cells()), x + 9, ry + 4, PANEL_W - 18, KitchenUi.DIM);
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 	}
 
 	@Override

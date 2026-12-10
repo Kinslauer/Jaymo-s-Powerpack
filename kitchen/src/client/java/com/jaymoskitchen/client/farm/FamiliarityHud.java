@@ -28,7 +28,8 @@ public final class FamiliarityHud {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, JaymosKitchen.id("familiar"), FamiliarityHud::render);
 	}
 
-	private static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	private static void render(GuiGraphicsExtractor graphics) {
+		DeltaTracker delta = graphics.deltaTracker();
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.player == null || minecraft.gui.screen() != null) {
 			return;

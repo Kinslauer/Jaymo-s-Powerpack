@@ -43,14 +43,16 @@ public class FlatButton extends Button {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractContents(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+		float a = graphics.partialTicks();
 		if (this.vanilla && KitchenUi.GREY) {
 			KitchenUi.vanillaButton(graphics, Minecraft.getInstance().font, getX(), getY(), getWidth(), getHeight(), getMessage(), -1,
-				isHoveredOrFocused(), this.active);
+				(isHovered() || isFocused()), this.active);
 			return;
 		}
 		KitchenUi.button(graphics, Minecraft.getInstance().font, getX(), getY(), getWidth(), getHeight(), getMessage(), this.accent,
-			isHoveredOrFocused(), this.active);
+			(isHovered() || isFocused()), this.active);
 	}
 
 	/** Vanilla's button builder, making a flat button: the same calls, plus {@link #accent}. */

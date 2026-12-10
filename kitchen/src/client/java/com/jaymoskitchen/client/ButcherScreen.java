@@ -65,7 +65,9 @@ public class ButcherScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+		float a = graphics.partialTicks();
 		int x = left();
 		int y = top();
 		KitchenUi.panel(graphics, x, y, PANEL_W, PANEL_H, KitchenUi.ACCENT);
@@ -105,7 +107,7 @@ public class ButcherScreen extends Screen {
 		}
 		ry += ROW_H + 3;
 
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 		// (Andy's menu picks, 2026-12-03) what he says about himself is the hover box over his name and skill
 		if (KitchenUi.over(mouseX, mouseY, x, y, PANEL_W, KitchenUi.HEADER)) {
 			KitchenUi.hover(graphics, this.font, this.title, Component.translatable(

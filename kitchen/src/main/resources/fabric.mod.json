@@ -32,16 +32,22 @@
 		{
 			"config": "jaymoskitchen.alexsmobs.client.mixins.json",
 			"environment": "client"
+		},
+		{
+			"config": "jaymoskitchen.geckolib.client.mixins.json",
+			"environment": "client"
 		}
 	],
 	"depends": {
-		"fabricloader": ">=0.19.5",
-		"minecraft": "~26.3",
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
 		"java": ">=25",
 		"fabric-api": "*",
-		"cookingforblockheads": ">=26.3.0.2",
-		"balm": "*",
-		"geckolib": ">=5.5.7"
+		"cookingforblockheads": ">=26.4.0.1",
+		"balm": "*"
+	},
+	"suggests": {
+		"geckolib": "*"
 	},
 	"contributors": [
 		"MennoMax, paul101, jmb19905 (NiftyCarts carts, MIT)",

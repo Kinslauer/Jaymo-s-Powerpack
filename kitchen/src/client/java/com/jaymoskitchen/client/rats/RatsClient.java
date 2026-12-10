@@ -1,7 +1,6 @@
 package com.jaymoskitchen.client.rats;
 
 import com.jaymoskitchen.rats.Rats;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 
@@ -13,8 +12,8 @@ public final class RatsClient {
 	public static void register() {
 		ModelLayerRegistry.registerModelLayer(RatModel.LAYER, RatModel::createLayer);
 		ModelLayerRegistry.registerModelLayer(SnapTrapRenderer.LAYER, SnapTrapRenderer::createLayer);
-		EntityRendererRegistry.register(Rats.RAT, RatRenderer::new);
-		BlockEntityRenderers.register(Rats.SNAP_TRAP_ENTITY, SnapTrapRenderer::new);
-		BlockEntityRenderers.register(Rats.CAGE_TRAP_ENTITY, CageTrapRenderer::new);
+		com.jaymoskitchen.client.ClientReg.entity(Rats.RAT, RatRenderer::new);
+		com.jaymoskitchen.client.ClientReg.blockEntity(Rats.SNAP_TRAP_ENTITY, SnapTrapRenderer::new);
+		com.jaymoskitchen.client.ClientReg.blockEntity(Rats.CAGE_TRAP_ENTITY, CageTrapRenderer::new);
 	}
 }

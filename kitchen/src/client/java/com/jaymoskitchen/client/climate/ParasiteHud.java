@@ -59,7 +59,8 @@ public final class ParasiteHud {
 		flash--;
 	}
 
-	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	private static void draw(GuiGraphicsExtractor graphics) {
+		DeltaTracker delta = graphics.deltaTracker();
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null || player.isCreative() || player.isSpectator()) {
 			return;

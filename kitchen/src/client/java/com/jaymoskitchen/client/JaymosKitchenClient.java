@@ -21,7 +21,6 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import com.jaymoskitchen.net.Payloads;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.model.EntityModel;
@@ -60,7 +59,9 @@ public class JaymosKitchenClient implements ClientModInitializer {
 		com.jaymoskitchen.client.farm.FamiliarityHud.register();
 		com.jaymoskitchen.client.fresh.FreshTooltip.register();
 		com.jaymoskitchen.client.tanning.HideTooltip.register();
-		com.jaymoskitchen.client.butchery.BoneStandRenderer.register();
+		if (com.jaymoskitchen.butchery.Skeletons.GECKOLIB) {
+			com.jaymoskitchen.client.butchery.BoneStandRenderer.register();
+		}
 		// (0.5.43) low on water: faint veins at the screen edges
 		com.jaymoskitchen.client.climate.DryVeins.register();
 		com.jaymoskitchen.client.climate.ParasiteHud.register();
@@ -80,14 +81,14 @@ public class JaymosKitchenClient implements ClientModInitializer {
 		// drinking: the view sways when you're drunk
 		com.jaymoskitchen.client.brewing.DrunkSway.register();
 		// corpses look like the mob they were; dead players can get back up as zombies wearing their skin
-		EntityRendererRegistry.register(Corpses.CORPSE, CorpseRenderer::new);
-		EntityRendererRegistry.register(PlayerCorpses.ZOMBIE_PLAYER, ZombiePlayerRenderer::new);
+		com.jaymoskitchen.client.ClientReg.entity(Corpses.CORPSE, CorpseRenderer::new);
+		com.jaymoskitchen.client.ClientReg.entity(PlayerCorpses.ZOMBIE_PLAYER, ZombiePlayerRenderer::new);
 		// rats, and the traps for them
 		com.jaymoskitchen.client.rats.RatsClient.register();
 		// (0.5.18) a crushed spider's loose legs
-		EntityRendererRegistry.register(com.jaymoskitchen.corpse.SpiderCrush.SPIDER_LEG, com.jaymoskitchen.client.corpse.SpiderLegRenderer::new);
+		com.jaymoskitchen.client.ClientReg.entity(com.jaymoskitchen.corpse.SpiderCrush.SPIDER_LEG, com.jaymoskitchen.client.corpse.SpiderLegRenderer::new);
 		// (0.5.21) chunks of a body blown apart
-		EntityRendererRegistry.register(com.jaymoskitchen.corpse.Gibs.GIB, com.jaymoskitchen.client.corpse.GibRenderer::new);
+		com.jaymoskitchen.client.ClientReg.entity(com.jaymoskitchen.corpse.Gibs.GIB, com.jaymoskitchen.client.corpse.GibRenderer::new);
 		// their blood drips and spatters only for a player shown the gore
 		com.jaymoskitchen.corpse.Gib.drips = gib -> !com.jaymoskitchen.client.corpse.GibRenderer.bloodOff()
 			&& !com.jaymoskitchen.client.corpse.StreamerSafe.on() && (!gib.brutal() || com.jaymoskitchen.client.corpse.GibRenderer.brutal());
@@ -100,37 +101,37 @@ public class JaymosKitchenClient implements ClientModInitializer {
 		CartClient.register();
 		// (GT New Horizons picks) the food journal and the lunch box
 		com.jaymoskitchen.stomach.FoodJournalItem.openScreen = com.jaymoskitchen.client.stomach.FoodJournalScreen::open;
-		net.minecraft.client.gui.screens.MenuScreens.register(com.jaymoskitchen.stomach.LunchBox.MENU,
+		com.jaymoskitchen.client.ClientReg.menu(com.jaymoskitchen.stomach.LunchBox.MENU,
 			com.jaymoskitchen.client.stomach.LunchBoxScreen::new);
 		// a body's loot screen
-		net.minecraft.client.gui.screens.MenuScreens.register(com.jaymoskitchen.corpse.Corpses.LOOT_MENU,
+		com.jaymoskitchen.client.ClientReg.menu(com.jaymoskitchen.corpse.Corpses.LOOT_MENU,
 			com.jaymoskitchen.client.corpse.CorpseLootScreen::new);
 		// the mill machines' moving parts, loads and leads
-		BlockEntityRenderers.register(Mill.MACHINE_ENTITY, MachineRenderer::new);
+		com.jaymoskitchen.client.ClientReg.blockEntity(Mill.MACHINE_ENTITY, MachineRenderer::new);
 		// windmills and waterwheels turning
-		BlockEntityRenderers.register(com.jaymoskitchen.mill.power.Power.ROTOR_ENTITY, com.jaymoskitchen.client.mill.RotorRenderer::new);
+		com.jaymoskitchen.client.ClientReg.blockEntity(com.jaymoskitchen.mill.power.Power.ROTOR_ENTITY, com.jaymoskitchen.client.mill.RotorRenderer::new);
 		// (GT New Horizons picks, patch 8) the windsock's sock, and the steam engine's flywheel
-		BlockEntityRenderers.register(com.jaymoskitchen.mill.power.Power.WINDSOCK_ENTITY, com.jaymoskitchen.client.mill.WindsockRenderer::new);
-		BlockEntityRenderers.register(com.jaymoskitchen.mill.steam.Steam.ENGINE_ENTITY, com.jaymoskitchen.client.mill.SteamEngineRenderer::new);
+		com.jaymoskitchen.client.ClientReg.blockEntity(com.jaymoskitchen.mill.power.Power.WINDSOCK_ENTITY, com.jaymoskitchen.client.mill.WindsockRenderer::new);
+		com.jaymoskitchen.client.ClientReg.blockEntity(com.jaymoskitchen.mill.steam.Steam.ENGINE_ENTITY, com.jaymoskitchen.client.mill.SteamEngineRenderer::new);
 		// the potter's wheel turning
-		BlockEntityRenderers.register(com.jaymoskitchen.mill.machines.PowerMachines.POTTERS_WHEEL_ENTITY, com.jaymoskitchen.client.mill.PottersWheelRenderer::new);
+		com.jaymoskitchen.client.ClientReg.blockEntity(com.jaymoskitchen.mill.machines.PowerMachines.POTTERS_WHEEL_ENTITY, com.jaymoskitchen.client.mill.PottersWheelRenderer::new);
 		// the spit: what's roasting on it, turning over the fire
-		BlockEntityRenderers.register(com.jaymoskitchen.cooking.spit.SpitBlock.ENTITY,
+		com.jaymoskitchen.client.ClientReg.blockEntity(com.jaymoskitchen.cooking.spit.SpitBlock.ENTITY,
 			com.jaymoskitchen.client.spit.SpitBlockEntityRenderer::new);
 		// what's left on crafting tables
-		BlockEntityRenderers.register(Tables.CRAFTING_TABLE, CraftingTableRenderer::new);
+		com.jaymoskitchen.client.ClientReg.blockEntity(Tables.CRAFTING_TABLE, CraftingTableRenderer::new);
 		// (0.5.28) what's lying on a cutting board
-		BlockEntityRenderers.register(com.jaymoskitchen.delight.Delight.CUTTING_BOARD_ENTITY,
+		com.jaymoskitchen.client.ClientReg.blockEntity(com.jaymoskitchen.delight.Delight.CUTTING_BOARD_ENTITY,
 			com.jaymoskitchen.client.delight.CuttingBoardRenderer::new);
 		com.jaymoskitchen.client.delight.DelightFarmClient.register();
 		// the thrown toxic cake, drawn as the cake item
-		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymoskitchen.cooking.PoisonedSweets.CAKE_ENTITY,
+		com.jaymoskitchen.client.ClientReg.entity(com.jaymoskitchen.cooking.PoisonedSweets.CAKE_ENTITY,
 			net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
 		// the stove's grill, and the skillet's models
 		com.jaymoskitchen.client.delight.DelightHomeClient.register();
 		// (0.5.27) hides hanging on drying racks
-		BlockEntityRenderers.register(com.jaymoskitchen.tanning.Hides.DRYING_RACK_ENTITY, com.jaymoskitchen.client.tanning.DryingRackRenderer::new);
-		BlockEntityRenderers.register(com.jaymoskitchen.butchery.ButcherShop.BUTCHER_DISPLAY_ENTITY, com.jaymoskitchen.client.butchery.ButcherDisplayRenderer::new);
+		com.jaymoskitchen.client.ClientReg.blockEntity(com.jaymoskitchen.tanning.Hides.DRYING_RACK_ENTITY, com.jaymoskitchen.client.tanning.DryingRackRenderer::new);
+		com.jaymoskitchen.client.ClientReg.blockEntity(com.jaymoskitchen.butchery.ButcherShop.BUTCHER_DISPLAY_ENTITY, com.jaymoskitchen.client.butchery.ButcherDisplayRenderer::new);
 		ModelLayerRegistry.registerModelLayer(SaddlebagModel.LAYER, SaddlebagModel::createLayer);
 
 		// the quiver worn on players' backs

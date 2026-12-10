@@ -99,6 +99,13 @@ public final class Skeletons {
 	public static BoneStandBlock BONE_STAND;
 	public static BeetleBoxBlock BEETLE_BOX;
 	public static BlockEntityType<BoneStandEntity> BONE_STAND_ENTITY;
+	/** Whether GeckoLib is here to draw the skeletons; without it the stands hold their bones unseen. */
+	public static final boolean GECKOLIB = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("geckolib");
+
+	/** Kept apart so the GeckoLib stand's class is only looked up when GeckoLib is loaded. */
+	private static final class GeoStands {
+		static final BlockEntityType.BlockEntitySupplier<BoneStandEntity> MAKE = GeoBoneStandEntity::new;
+	}
 	public static BlockEntityType<BeetleBoxEntity> BEETLE_BOX_ENTITY;
 
 	/** A set of bones boiling in a cooking pot: whose, and how long it has boiled (ticks). */
@@ -133,7 +140,7 @@ public final class Skeletons {
 		BEETLE_BOX = block("beetle_box", p -> new BeetleBoxBlock(p), BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F)
 			.sound(BlockSoundSets.WOOD).ignitedByLava());
 		BONE_STAND_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKitchen.id("bone_stand"),
-			new BlockEntityType<>(BoneStandEntity::new, java.util.Set.of(BONE_STAND)));
+			new BlockEntityType<>(GECKOLIB ? GeoStands.MAKE : BoneStandEntity::new, java.util.Set.of(BONE_STAND)));
 		BEETLE_BOX_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosKitchen.id("beetle_box"),
 			new BlockEntityType<>(BeetleBoxEntity::new, java.util.Set.of(BEETLE_BOX)));
 

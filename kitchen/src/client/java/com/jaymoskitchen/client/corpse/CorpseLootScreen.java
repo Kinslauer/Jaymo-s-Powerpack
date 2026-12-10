@@ -73,9 +73,11 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+		float a = graphics.partialTicks();
 		this.xMouse = mouseX;
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 		boolean overTake = KitchenUi.over(mouseX, mouseY, takeX(), takeY(), takeWidth(), TAKE_H);
 		KitchenUi.button(graphics, this.font, takeX(), takeY(), takeWidth(), TAKE_H, Component.translatable("screen.jaymoskitchen.corpse.take_all"),
 			KitchenUi.ACCENT, overTake, true);
@@ -161,7 +163,7 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 			&& KitchenUi.over((int) event.x(), (int) event.y(), takeX(), takeY(), takeWidth(), TAKE_H)) {
 			this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, CorpseLootMenu.TAKE_ALL);
 			this.minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-				net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F));
+				net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.25F));
 			return true;
 		}
 		if (this.menu.canCut() && this.minecraft != null && this.minecraft.gameMode != null) {
@@ -180,7 +182,7 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 			if (KitchenUi.over((int) event.x(), (int) event.y(), x + CUT_X, y + CUT_Y, CUT_SIZE, CUT_SIZE)) {
 				this.listOpen = !this.listOpen;
 				this.minecraft.getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-					net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F));
+					net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.25F));
 				return true;
 			}
 			if (this.listOpen) {
@@ -188,20 +190,32 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 				return true;
 			}
 			// a piece bolted on: a click on it cuts off the part it's on
-			if (this.menu.canCutOff() && this.hoveredSlot != null && this.hoveredSlot.index < CorpseLoot_GEAR && this.menu.partFor(this.hoveredSlot.index) != 0) {
-				this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, CorpseLootMenu.CUT_GEAR + this.hoveredSlot.index);
+			net.minecraft.client.gui.components.inventory.SlotWidget hovered = this.getHoveredSlot();
+			int index = hovered == null ? -1 : hovered.slot().index;
+			if (this.menu.canCutOff() && index >= 0 && index < CorpseLoot_GEAR && this.menu.partFor(index) != 0) {
+				this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, CorpseLootMenu.CUT_GEAR + index);
 				return true;
 			}
 		}
 		return super.mouseClicked(event, doubleClick);
 	}
 
+	/** The worn pieces' tooltips also say which part of the body they're bolted to. */
 	@Override
-	protected java.util.List<Component> getTooltipFromContainerItem(net.minecraft.world.item.ItemStack stack) {
-		java.util.List<Component> lines = new java.util.ArrayList<>(super.getTooltipFromContainerItem(stack));
-		if (this.hoveredSlot != null && this.hoveredSlot.index < CorpseLoot_GEAR) {
-			int on = this.menu.attached(this.hoveredSlot.index);
-			int part = this.menu.partFor(this.hoveredSlot.index);
+	protected void updateSlotWidgets() {
+		java.util.List<net.minecraft.client.gui.components.inventory.SlotWidget> widgets = new java.util.ArrayList<>();
+		for (net.minecraft.world.inventory.Slot slot : this.menu.slots) {
+			widgets.add(new net.minecraft.client.gui.components.inventory.SlotWidget(slot, this.minecraft, this.imageWidth, this.leftPos,
+				this.topPos, (on, stack) -> net.minecraft.client.gui.components.Tooltip.createForItem(tooltipFor(on.index, stack), stack)));
+		}
+		this.setSlotWidgets(widgets);
+	}
+
+	private java.util.List<Component> tooltipFor(int index, net.minecraft.world.item.ItemStack stack) {
+		java.util.List<Component> lines = new java.util.ArrayList<>(getTooltipFromItem(this.minecraft, stack));
+		if (index < CorpseLoot_GEAR) {
+			int on = this.menu.attached(index);
+			int part = this.menu.partFor(index);
 			if (on == 0) {
 				lines.add(Component.translatable("screen.jaymoskitchen.corpse.attached.torso").withStyle(net.minecraft.ChatFormatting.RED));
 			} else if (part != 0) {
@@ -216,8 +230,10 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 	private static final int CorpseLoot_GEAR = 7;
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+		float a = graphics.partialTicks();
+		super.extractBackground(graphics);
 		int x = this.leftPos;
 		int y = this.topPos;
 		KitchenUi.panel(graphics, x, y, this.imageWidth, HEIGHT, KitchenUi.ACCENT);
@@ -297,7 +313,8 @@ public class CorpseLootScreen extends AbstractContainerScreen<CorpseLootMenu> {
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
 		if (this.menu.harnessPlaces > 0) {
 			// (the name stops where the harness block starts)
 			KitchenUi.line(graphics, this.font, this.title, this.titleLabelX, this.titleLabelY, CorpseLootMenu.MOB_HARNESS_X - this.titleLabelX - 6, KitchenUi.ACCENT);

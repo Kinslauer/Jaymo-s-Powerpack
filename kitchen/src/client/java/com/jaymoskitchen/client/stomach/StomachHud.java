@@ -50,7 +50,8 @@ public final class StomachHud {
 		});
 	}
 
-	private static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	private static void render(GuiGraphicsExtractor graphics) {
+		DeltaTracker delta = graphics.deltaTracker();
 		Minecraft minecraft = Minecraft.getInstance();
 		Player player = minecraft.player;
 		if (player == null || player.isSpectator() || player.getAbilities().instabuild) {

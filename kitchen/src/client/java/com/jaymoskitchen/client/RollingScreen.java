@@ -310,7 +310,9 @@ public class RollingScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mx, int my, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mx = graphics.mouseX(), my = graphics.mouseY();
+		float a = graphics.partialTicks();
 		trackMouse(mx, my);
 		int x = left();
 		int y = top();
@@ -325,7 +327,7 @@ public class RollingScreen extends Screen {
 		KitchenUi.header(graphics, this.font, x, y, PANEL_W, new ItemStack(ModItems.JOINT),
 			this.title.copy().append(" - ").append(Component.translatable("screen.jaymoskitchen.roll")), Component.translatable(sub),
 			KitchenUi.ACCENT, PANEL_W - 37);
-		super.extractRenderState(graphics, mx, my, a);
+		super.extractRenderState(graphics);
 
 		switch (phase) {
 			case WAITING, SENDING -> graphics.centeredText(this.font, Component.translatable("screen.jaymoskitchen.waiting"),

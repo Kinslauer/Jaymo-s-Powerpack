@@ -9,7 +9,6 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -39,7 +38,8 @@ public final class BitesHud {
 		});
 	}
 
-	private static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	private static void render(GuiGraphicsExtractor graphics) {
+		DeltaTracker delta = graphics.deltaTracker();
 		LocalPlayer player = Minecraft.getInstance().player;
 		if (player == null || player.isCreative() || player.isSpectator() || player.getVehicle() instanceof LivingEntity) {
 			return;
@@ -55,11 +55,11 @@ public final class BitesHud {
 		int x = graphics.guiWidth() / 2 + 91 - shank * 8 - 9;
 		int y = graphics.guiHeight() - FROM_BOTTOM;
 		boolean hungry = player.hasEffect(MobEffects.HUNGER);
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, hungry ? EMPTY_HUNGER : EMPTY, x, y, SHANK, SHANK);
+		graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, hungry ? EMPTY_HUNGER : EMPTY, x, y, SHANK, SHANK);
 		int shown = Math.round(SHANK * left / (2.0F * Bites.PER_POINT));
 		if (shown > 0) {
 			graphics.enableScissor(x, y + SHANK - shown, x + SHANK, y + SHANK);
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, hungry ? FULL_HUNGER : FULL, x, y, SHANK, SHANK);
+			graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, hungry ? FULL_HUNGER : FULL, x, y, SHANK, SHANK);
 			graphics.disableScissor();
 		}
 	}

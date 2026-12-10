@@ -16,8 +16,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.ARGB;
@@ -103,7 +101,7 @@ public final class ClosedEyes {
 		}
 		Identifier id = JaymosKitchen.id("closed_eyes/" + texture.getNamespace() + "/" + texture.getPath().replace(".png", "")
 			+ "_" + made++);
-		Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, painted));
+		com.jaymoskitchen.client.KitchenTextures.register(id, painted);
 		return id;
 	}
 
@@ -390,12 +388,12 @@ public final class ClosedEyes {
 				return null;
 			}
 		}
-		AbstractTexture made = minecraft.getTextureManager().getTexture(texture);
-		if (!(made instanceof DynamicTexture dynamic) || dynamic.getPixels() == null) {
+		NativeImage pixels = com.jaymoskitchen.client.KitchenTextures.pixels(texture);
+		if (pixels == null) {
 			return null;
 		}
-		NativeImage copy = new NativeImage(dynamic.getPixels().getWidth(), dynamic.getPixels().getHeight(), true);
-		copy.copyFrom(dynamic.getPixels());
+		NativeImage copy = new NativeImage(pixels.getWidth(), pixels.getHeight(), true);
+		copy.copyFrom(pixels);
 		return copy;
 	}
 }

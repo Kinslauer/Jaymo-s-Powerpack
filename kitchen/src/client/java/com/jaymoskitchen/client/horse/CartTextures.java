@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 
@@ -36,7 +35,7 @@ final class CartTextures {
 			MADE.put(id, id);
 			try {
 				NativeImage image = assemble(layout(kind, wood));
-				Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, image));
+				com.jaymoskitchen.client.KitchenTextures.register(id, image);
 			} catch (Exception e) {
 				JaymosKitchen.LOGGER.warn("Couldn't put together the {} texture", id, e);
 			}

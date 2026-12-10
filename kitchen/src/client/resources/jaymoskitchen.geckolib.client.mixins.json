@@ -1,0 +1,7 @@
+{
+	"required": false,
+	"package": "com.jaymoskitchen.client.compat.geckolib",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["GeoLimpMobMixin"],
+	"injectors": { "defaultRequire": 0 }
+}

@@ -1,7 +1,6 @@
 package com.jaymoskitchen.client.horse;
 
 import com.jaymoskitchen.horse.Saddlebags;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.gui.screens.MenuScreens;
 
@@ -11,16 +10,16 @@ public final class CartClient {
 	}
 
 	public static void register() {
-		EntityRendererRegistry.register(Saddlebags.WAGON, CartRenderer::new);
-		EntityRendererRegistry.register(Saddlebags.COACH, CartRenderer::new);
-		EntityRendererRegistry.register(Saddlebags.SUPPLY_CART, CartRenderer::new);
-		EntityRendererRegistry.register(Saddlebags.ANIMAL_CART, CartRenderer::new);
-		EntityRendererRegistry.register(Saddlebags.PLOW, CartRenderer::new);
+		com.jaymoskitchen.client.ClientReg.entity(Saddlebags.WAGON, CartRenderer::new);
+		com.jaymoskitchen.client.ClientReg.entity(Saddlebags.COACH, CartRenderer::new);
+		com.jaymoskitchen.client.ClientReg.entity(Saddlebags.SUPPLY_CART, CartRenderer::new);
+		com.jaymoskitchen.client.ClientReg.entity(Saddlebags.ANIMAL_CART, CartRenderer::new);
+		com.jaymoskitchen.client.ClientReg.entity(Saddlebags.PLOW, CartRenderer::new);
 		ModelLayerRegistry.registerModelLayer(NiftyCartModels.WAGON, NiftyCartModels::wagon);
 		ModelLayerRegistry.registerModelLayer(NiftyCartModels.COACH, NiftyCartModels::coach);
 		ModelLayerRegistry.registerModelLayer(NiftyCartModels.SUPPLY_CART, NiftyCartModels::supplyCart);
 		ModelLayerRegistry.registerModelLayer(NiftyCartModels.ANIMAL_CART, NiftyCartModels::animalCart);
 		ModelLayerRegistry.registerModelLayer(NiftyCartModels.PLOW, NiftyCartModels::plow);
-		MenuScreens.register(Saddlebags.PLOW_MENU, PlowScreen::new);
+		com.jaymoskitchen.client.ClientReg.menu(Saddlebags.PLOW_MENU, PlowScreen::new);
 	}
 }

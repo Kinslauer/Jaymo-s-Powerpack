@@ -8,7 +8,7 @@ import com.jaymoskitchen.cooking.hands.Pick;
 import com.jaymoskitchen.net.Payloads.HandsSync;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -36,7 +36,7 @@ final class SearBar {
 	private SearBar() {
 	}
 
-	static void render(LevelRenderContext context) {
+	static void render(LevelSubmitContext context) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (!HandsOn.clientOn || minecraft.level == null || HandsClient.VIEWS.isEmpty()) {
 			return;

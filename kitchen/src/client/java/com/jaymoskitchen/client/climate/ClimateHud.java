@@ -23,7 +23,6 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.network.chat.MutableComponent;
@@ -168,7 +167,8 @@ public final class ClimateHud {
 		return player != null && !player.isCreative() && !player.isSpectator();
 	}
 
-	private static void thirst(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	private static void thirst(GuiGraphicsExtractor graphics) {
+		DeltaTracker delta = graphics.deltaTracker();
 		Minecraft minecraft = Minecraft.getInstance();
 		if (!shown(minecraft)) {
 			return;
@@ -192,16 +192,17 @@ public final class ClimateHud {
 				// parched: the row trembles, as an empty hunger bar does
 				at += (player.tickCount * 3 + i * 7) % 3 - 1;
 			}
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, EMPTY, x, at, 9, 9);
+			graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, EMPTY, x, at, 9, 9);
 			if (i * 2 + 1 < water) {
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, murky ? MURKY_FULL : FULL, x, at, 9, 9);
+				graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, murky ? MURKY_FULL : FULL, x, at, 9, 9);
 			} else if (i * 2 + 1 == water) {
-				graphics.blitSprite(RenderPipelines.GUI_TEXTURED, murky ? MURKY_HALF : HALF, x, at, 9, 9);
+				graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, murky ? MURKY_HALF : HALF, x, at, 9, 9);
 			}
 		}
 	}
 
-	private static void heat(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	private static void heat(GuiGraphicsExtractor graphics) {
+		DeltaTracker delta = graphics.deltaTracker();
 		Minecraft minecraft = Minecraft.getInstance();
 		if (!shown(minecraft)) {
 			return;
@@ -273,7 +274,8 @@ public final class ClimateHud {
 	 * Wind for sprinting (Stamina), in the focus band while it isn't full: a flat bar the width of a full stomach's
 	 * wind, the part past what you can hold now (how full you are) shaded off, red while you're winded.
 	 */
-	private static void wind(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	private static void wind(GuiGraphicsExtractor graphics) {
+		DeltaTracker delta = graphics.deltaTracker();
 		Minecraft minecraft = Minecraft.getInstance();
 		if (Stamina.MERGED || !shown(minecraft) || !minecraft.player.hasAttached(Stamina.WIND)) {
 			return;

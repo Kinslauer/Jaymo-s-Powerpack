@@ -32,7 +32,8 @@ final class HandsHud {
 		void draw(GuiGraphicsExtractor graphics, Font font, HandsSync sync, int x, int y, float age);
 	}
 
-	static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	static void draw(GuiGraphicsExtractor graphics) {
+		DeltaTracker delta = graphics.deltaTracker();
 		Minecraft minecraft = Minecraft.getInstance();
 		if (!HandsOn.clientOn || minecraft.player == null || minecraft.gui.screen() != null) {
 			return;

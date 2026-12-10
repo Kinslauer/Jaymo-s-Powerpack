@@ -18,9 +18,9 @@ public final class DelightHomeClient {
 	}
 
 	public static void register() {
-		BlockEntityRenderers.register(DelightHome.STOVE_ENTITY, StoveRenderer::new);
-		ItemModels.ID_MAPPER.put(SkilletFlipItemRenderer.ID, SkilletFlipItemRenderer.Unbaked.CODEC);
-		ConditionalItemModelProperties.ID_MAPPER.put(SkilletCookingProperty.ID, SkilletCookingProperty.MAP_CODEC);
+		com.jaymoskitchen.client.ClientReg.blockEntity(DelightHome.STOVE_ENTITY, StoveRenderer::new);
+		net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ITEM_MODEL_TYPE, SkilletFlipItemRenderer.ID, SkilletFlipItemRenderer.Unbaked.CODEC);
+		net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, SkilletCookingProperty.ID, SkilletCookingProperty.MAP_CODEC);
 		SkilletItem.viewer = () -> Minecraft.getInstance().player;
 		// attacking (left click) while cooking flips the pan instead
 		ClientPreAttackCallback.EVENT.register((client, player, clickCount) -> {

@@ -82,7 +82,9 @@ public class FoodJournalScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+		float a = graphics.partialTicks();
 		ItemStack hovered = ItemStack.EMPTY;
 		for (int page = 0; page < 2; page++) {
 			int x = pageX(page), y = top();
@@ -107,7 +109,7 @@ public class FoodJournalScreen extends Screen {
 				graphics.fill(kx, ky, kx + 2, ky + knob, KitchenUi.INK_FAINT);
 			}
 		}
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 		if (!hovered.isEmpty()) {
 			KitchenUi.tip(graphics, this.font, hovered.getHoverName(), mouseX, mouseY);
 		}

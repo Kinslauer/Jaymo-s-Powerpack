@@ -1,13 +1,6 @@
 package com.jaymoskitchen.butchery;
 
 import com.jaymoskitchen.BlockSfx;
-import com.geckolib.animatable.GeoBlockEntity;
-import com.geckolib.animatable.instance.AnimatableInstanceCache;
-import com.geckolib.animatable.manager.AnimatableManager;
-import com.geckolib.animation.AnimationController;
-import com.geckolib.animation.RawAnimation;
-import com.geckolib.animation.object.PlayState;
-import com.geckolib.util.GeckoLibUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
@@ -29,9 +22,11 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
-/** What stands on a bone stand ({@link BoneStandBlock}): a set of bones, and which of its poses it's in. Drawn with GeckoLib. */
-public class BoneStandEntity extends BlockEntity implements GeoBlockEntity {
-	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+/**
+ * What stands on a bone stand ({@link BoneStandBlock}): a set of bones, and which of its poses it's in. Drawn with
+ * GeckoLib when it's loaded ({@link GeoBoneStandEntity}); without it the stand keeps its bones but shows none.
+ */
+public class BoneStandEntity extends BlockEntity {
 	private ItemStack bones = ItemStack.EMPTY;
 	private int pose;
 
@@ -141,20 +136,5 @@ public class BoneStandEntity extends BlockEntity implements GeoBlockEntity {
 		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
 		saveAdditional(output);
 		return output.buildResult();
-	}
-
-	@Override
-	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<BoneStandEntity>("pose", 6, test -> {
-			if (test.animatable().kind() == null) {
-				return PlayState.STOP;
-			}
-			return test.setAndContinue(RawAnimation.begin().thenLoop(test.animatable().poseName()));
-		}));
-	}
-
-	@Override
-	public AnimatableInstanceCache getAnimatableInstanceCache() {
-		return cache;
 	}
 }

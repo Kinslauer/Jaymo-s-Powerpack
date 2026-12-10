@@ -83,7 +83,7 @@ public class RotorRenderer implements BlockEntityRenderer<RotorEntity, RotorRend
 		blocks.update(state.spar, Power.PART.part(Part.WINDMILL_SPAR), DISPLAY);
 		blocks.update(state.blade, Power.PART.part(windmill ? Part.WINDMILL_SAIL : Part.WATERWHEEL_PADDLE), DISPLAY);
 		for (int sail = 0; sail < SAILS; sail++) {
-			state.cloth[sail] = 0xFF000000 | rotor.sail(sail).getTextureDiffuseColor();
+			state.cloth[sail] = 0xFF000000 | net.minecraft.util.CommonColors.TEXTURE_TINT_COLORS.pick(rotor.sail(sail));
 			state.look[sail] = rotor.look(sail);
 		}
 	}

@@ -15,7 +15,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
@@ -135,7 +134,7 @@ public final class Dressed {
 			weather(painted, dressed >> WEAR_SHIFT & Wear.PAINT_MASK);
 		}
 		Identifier id = JaymosKitchen.id("dressed/" + texture.getNamespace() + "/" + texture.getPath().replace(".png", "") + "_" + made++);
-		Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, painted));
+		com.jaymoskitchen.client.KitchenTextures.register(id, painted);
 		return id;
 	}
 

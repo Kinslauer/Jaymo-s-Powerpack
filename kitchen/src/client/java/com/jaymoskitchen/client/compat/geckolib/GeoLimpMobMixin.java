@@ -1,4 +1,4 @@
-package com.jaymoskitchen.client.mixin;
+package com.jaymoskitchen.client.compat.geckolib;
 
 import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.RenderPassInfo;

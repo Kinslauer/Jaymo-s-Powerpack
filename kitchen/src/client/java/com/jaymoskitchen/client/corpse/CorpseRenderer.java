@@ -433,10 +433,8 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		}
 		try {
 			EntityRenderState made = renderer.createRenderState(body, partialTicks);
-			if (made instanceof com.geckolib.renderer.base.GeoRenderState geo) {
-				// (Andy 2026-11-30: "the new mobs drop with a red tint") GeckoLib keeps the red of the dying in its own data,
-				// not in hasRedOverlay
-				geo.addGeckolibData(com.geckolib.constant.DataTickets.PACKED_OVERLAY, OverlayTexture.NO_OVERLAY);
+			if (com.jaymoskitchen.butchery.Skeletons.GECKOLIB) {
+				GeoOverlay.clear(made);
 			}
 			return made;
 		} finally {
@@ -768,5 +766,16 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 	private static int @Nullable [] arrows(CorpseEntity corpse) {
 		int total = com.jaymoskitchen.archery.StuckArrows.total(corpse.arrows());
 		return total > 0 ? new int[] {total, corpse.getId()} : null;
+	}
+
+	/** Kept apart so GeckoLib's classes are only looked up when it's loaded. */
+	private static final class GeoOverlay {
+		static void clear(EntityRenderState made) {
+			if (made instanceof com.geckolib.renderer.base.GeoRenderState geo) {
+				// (Andy 2026-11-30: "the new mobs drop with a red tint") GeckoLib keeps the red of the dying in its own data,
+				// not in hasRedOverlay
+				geo.addGeckolibData(com.geckolib.constant.DataTickets.PACKED_OVERLAY, OverlayTexture.NO_OVERLAY);
+			}
+		}
 	}
 }

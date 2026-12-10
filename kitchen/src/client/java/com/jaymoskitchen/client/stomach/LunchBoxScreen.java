@@ -17,8 +17,10 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+		float a = graphics.partialTicks();
+		super.extractBackground(graphics);
 		int x = this.leftPos;
 		int y = this.topPos;
 		KitchenUi.panel(graphics, x, y, WIDTH, HEIGHT, KitchenUi.ACCENT);
@@ -27,7 +29,8 @@ public class LunchBoxScreen extends AbstractContainerScreen<LunchBoxMenu> {
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
 		graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, KitchenUi.ACCENT);
 		graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, KitchenUi.DIM);
 	}

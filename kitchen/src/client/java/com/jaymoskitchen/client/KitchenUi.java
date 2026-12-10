@@ -246,7 +246,7 @@ public final class KitchenUi {
 	 */
 	public static void vanillaButton(GuiGraphicsExtractor graphics, Font font, int x, int y, int w, int h, Component label, int textX, boolean lit,
 		boolean active) {
-		graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, !active ? VANILLA_BUTTON_OFF : lit ? VANILLA_BUTTON_LIT : VANILLA_BUTTON,
+		graphics.blitSprite(net.minecraft.client.gui.GuiPipeline.TEXTURED, !active ? VANILLA_BUTTON_OFF : lit ? VANILLA_BUTTON_LIT : VANILLA_BUTTON,
 			x, y, w, h);
 		int color = !active ? VANILLA_TEXT_OFF : lit ? VANILLA_TEXT_LIT : VANILLA_TEXT;
 		boolean wasInked = ink != null && ink[0];

@@ -10,7 +10,6 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -64,7 +63,8 @@ public final class DryVeins {
 		shown = target > shown ? Math.min(target, shown + CREEP) : Math.max(target, shown - RECEDE);
 	}
 
-	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	private static void draw(GuiGraphicsExtractor graphics) {
+		DeltaTracker delta = graphics.deltaTracker();
 		float t = Mth.lerp(delta.getGameTimeDeltaPartialTick(false), lastShown, shown);
 		if (t <= 0.0F) {
 			return;
@@ -77,7 +77,7 @@ public final class DryVeins {
 			if (part <= 0.0F) {
 				break;
 			}
-			graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURES[i], 0, 0, 0.0F, 0.0F, w, h, w, h, ARGB.white(alpha * part));
+			graphics.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, TEXTURES[i], 0, 0, 0.0F, 0.0F, w, h, w, h, ARGB.white(alpha * part));
 		}
 	}
 }

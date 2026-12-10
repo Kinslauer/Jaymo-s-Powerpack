@@ -320,7 +320,9 @@ public class PrepScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+		float a = graphics.partialTicks();
 		int x = left();
 		int y = top();
 		KitchenUi.panel(graphics, x, y, PANEL_W, PANEL_H, KitchenUi.ACCENT);
@@ -335,7 +337,7 @@ public class PrepScreen extends Screen {
 			this.title.copy().append(" - ").append(Component.translatable("screen.jaymoskitchen.prep")), Component.translatable(sub),
 			KitchenUi.ACCENT, PANEL_W - 37);
 
-		super.extractRenderState(graphics, mouseX, mouseY, a);
+		super.extractRenderState(graphics);
 
 		switch (phase) {
 			case INTRO -> drawIntro(graphics, x, y, mouseX, mouseY);
