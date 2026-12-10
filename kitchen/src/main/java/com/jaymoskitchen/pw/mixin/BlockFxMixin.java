@@ -25,17 +25,18 @@ abstract class BlockFxMixin {
 	private ItemStack jaymoskitchen$guardHeld = ItemStack.EMPTY;
 
 	@Inject(method = "applyItemBlocking", at = @At("HEAD"))
-	private void jaymoskitchen$noteGuard(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Float> cir) {
+	private void jaymoskitchen$noteGuard(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<java.util.Optional<Float>> cir) {
 		ItemStack guard = ((LivingEntity) (Object) this).getItemBlockingWith();
 		this.jaymoskitchen$guardHeld = guard == null || guard.isEmpty() ? ItemStack.EMPTY : guard.copy();
 	}
 
 	@Inject(method = "applyItemBlocking", at = @At("RETURN"))
-	private void jaymoskitchen$blockFx(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Float> cir) {
+	private void jaymoskitchen$blockFx(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<java.util.Optional<Float>> cir) {
 		ItemStack guard = this.jaymoskitchen$guardHeld;
 		this.jaymoskitchen$guardHeld = ItemStack.EMPTY;
-		if (!guard.isEmpty() && cir.getReturnValue() > 0.0F) {
-			ClashFx.blocked((LivingEntity) (Object) this, level, source, guard, cir.getReturnValue());
+		float stopped = cir.getReturnValue().orElse(0.0F);
+		if (!guard.isEmpty() && stopped > 0.0F) {
+			ClashFx.blocked((LivingEntity) (Object) this, level, source, guard, stopped);
 		}
 	}
 

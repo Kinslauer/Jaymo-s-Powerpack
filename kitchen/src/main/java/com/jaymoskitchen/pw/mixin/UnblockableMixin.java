@@ -17,9 +17,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LivingEntity.class)
 abstract class UnblockableMixin {
 	@Inject(method = "applyItemBlocking", at = @At("HEAD"), cancellable = true)
-	private void jaymoskitchen$unblockable(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Float> cir) {
+	private void jaymoskitchen$unblockable(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<java.util.Optional<Float>> cir) {
 		if (Guard.knockAside(level, (LivingEntity) (Object) this, source)) {
-			cir.setReturnValue(0.0F);
+			cir.setReturnValue(java.util.Optional.empty());
 		}
 	}
 }

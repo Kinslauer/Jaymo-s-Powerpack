@@ -28,7 +28,7 @@ abstract class GuardStanceBlockMixin {
 	protected abstract void blockUsingItem(ServerLevel level, LivingEntity attacker, DamageSource source, float damage, boolean fullyBlocked);
 
 	@WrapMethod(method = "applyItemBlocking")
-	private float jaymoskitchen$shieldFace(ServerLevel level, DamageSource source, float damage, Operation<Float> original) {
+	private java.util.Optional<Float> jaymoskitchen$shieldFace(ServerLevel level, DamageSource source, float damage, Operation<java.util.Optional<Float>> original) {
 		if (damage <= 0 || !((Object) this instanceof ServerPlayer player)) {
 			return original.call(level, source, damage);
 		}
@@ -48,11 +48,12 @@ abstract class GuardStanceBlockMixin {
 			Guard.repelShieldBlow(player, attacker, source);
 		}
 		ClashFx.blocked(player, level, source, struck, damage);
-		return damage;
+		return java.util.Optional.of(damage);
 	}
 
 	@ModifyReturnValue(method = "applyItemBlocking", at = @At("RETURN"))
-	private float jaymoskitchen$guardLine(float blocked, @Local(argsOnly = true) DamageSource source, @Local(argsOnly = true) float damage) {
-		return GuardStances.blocked((LivingEntity) (Object) this, source, damage, blocked);
+	private java.util.Optional<Float> jaymoskitchen$guardLine(java.util.Optional<Float> blocked, @Local(argsOnly = true) DamageSource source, @Local(argsOnly = true) float damage) {
+		float lined = GuardStances.blocked((LivingEntity) (Object) this, source, damage, blocked.orElse(0.0F));
+		return blocked.isEmpty() && lined <= 0.0F ? blocked : java.util.Optional.of(lined);
 	}
 }
