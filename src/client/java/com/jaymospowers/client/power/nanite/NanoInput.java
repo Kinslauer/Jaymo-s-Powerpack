@@ -34,7 +34,7 @@ import net.minecraft.world.phys.HitResult;
  *  - crouch and hold still (no keys) for a moment: blend in, the chameleon (the world decides; this only says so)
  *  - tap crouch once while disguised: lock onto the block grid
  *  - crouch-walk into a gap too low to crouch through: squeeze
- *  - crouch while sprinting: roll up into a ball; crouch again to stand back up
+ *  - the legs form (wheel or its key): your lower half into nanites; its rise key (or walking into a tall wall) rises onto six legs
  *  - hold crouch and press jump: come apart into the scout swarm; the same again to pull back together
  *  - hold the shield wall key (Z unless you change it): spread out into a wall in front of you; let go to pull back
  *  - the emote key (B unless you change it): spell out your last /nano say or /nano emote again (a heart at first)
@@ -57,16 +57,10 @@ public final class NanoInput {
 	private static int taps;
 	private static int tapsEnd = -1;
 	private static int lastSqueezeAsk = -100;
-	/** The last tick you were sprinting (crouching stops a sprint just before the press gets here). */
-	private static int lastSprint = -100;
-	/** Rolling up only counts this soon after sprinting (ticks). */
-	private static final int BALL_AFTER_SPRINT = 3;
 	/** Was jump held last tick? (The swarm starts when jump is pressed, not while it's held.) */
 	private static boolean jumpWasDown = true;
 	/** The kinetic charge last time (to say when it goes up, fills or is let out). */
 	private static int lastCharge;
-	/** The last time a charged ball bowled into something (ticks), so one roll sends one request. */
-	private static int lastBowl = -100;
 	/** The last jump press (ticks): two close together light the thrusters, or cut them. */
 	private static int lastJumpTap = -100;
 	/**
@@ -113,8 +107,8 @@ public final class NanoInput {
 	// anyone who switches a gesture off, plays with a controller mod, or just wants a key for it.
 	/** Copy or disguise as what you're looking at; again to change back (a clean double tap of crouch does the same). */
 	public static final KeyMapping COPY_KEY = new KeyMapping("key.jaymosnanites.copy", InputConstants.UNKNOWN.getValue(), KEYS);
-	/** Roll up into the ball (from standing too), or stand up again. */
-	public static final KeyMapping BALL_KEY = new KeyMapping("key.jaymosnanites.ball", InputConstants.UNKNOWN.getValue(), KEYS);
+	/** In the legs form: rise up onto six legs, or settle back down onto two (Andy's pick r1). */
+	public static final KeyMapping RISE_KEY = new KeyMapping("key.jaymosnanites.rise", InputConstants.UNKNOWN.getValue(), KEYS);
 	/** Come apart into the scout swarm, or pull back together. */
 	public static final KeyMapping SWARM_KEY = new KeyMapping("key.jaymosnanites.swarm", InputConstants.UNKNOWN.getValue(), KEYS);
 	/** Thrusters on (from the ground you hop up first), or off. */
@@ -125,13 +119,13 @@ public final class NanoInput {
 	public static final KeyMapping BLAST_KEY = new KeyMapping("key.jaymosnanites.blast", InputConstants.UNKNOWN.getValue(), KEYS);
 	/** Stretch a bridge across the gap in front of you. */
 	public static final KeyMapping BRIDGE_KEY = new KeyMapping("key.jaymosnanites.bridge", InputConstants.UNKNOWN.getValue(), KEYS);
-	/** Grab the wall in front of you. */
-	public static final KeyMapping CLIMB_KEY = new KeyMapping("key.jaymosnanites.climb", InputConstants.UNKNOWN.getValue(), KEYS);
+	/** The legs form: your lower half into nanites, or back (Andy's picks l1, u3: the old wall climber's key). */
+	public static final KeyMapping LEGS_KEY = new KeyMapping("key.jaymosnanites.legs", InputConstants.UNKNOWN.getValue(), KEYS);
 	/** All the keys above, for registering. */
-	public static final KeyMapping[] GESTURE_KEYS = {COPY_KEY, BALL_KEY, SWARM_KEY, THRUST_KEY, GLIDE_KEY, BLAST_KEY, BRIDGE_KEY, CLIMB_KEY};
+	public static final KeyMapping[] GESTURE_KEYS = {COPY_KEY, RISE_KEY, SWARM_KEY, THRUST_KEY, GLIDE_KEY, BLAST_KEY, BRIDGE_KEY, LEGS_KEY};
 	/** Every Nanotech Body key (for spotting keys shared with other mods: see KeyClash). */
 	public static final KeyMapping[] ALL_KEYS = {WALL_KEY, EMOTE_KEY, SCAN_KEY, SUIT_KEY, DECOY_KEY, MENU_KEY, WHEEL_KEY, SIZE_KEY,
-		COPY_KEY, BALL_KEY, SWARM_KEY, THRUST_KEY, GLIDE_KEY, BLAST_KEY, BRIDGE_KEY, CLIMB_KEY};
+		COPY_KEY, RISE_KEY, SWARM_KEY, THRUST_KEY, GLIDE_KEY, BLAST_KEY, BRIDGE_KEY, LEGS_KEY};
 	/** Thrusters asked for from the ground: sent once the hop has you in the air (a tick number, or -1). */
 	private static int thrustAfterHop = -1;
 	/** Your size last tick (a change shows a label). */
@@ -194,9 +188,6 @@ public final class NanoInput {
 			if (powers && grappleLetGo(player, false)) {
 				continue; // crouch lets go of the grapple arm (and does nothing else)
 			}
-			if (powers) {
-				ballTap(NanoAttachments.get(player));
-			}
 			// Taps are counted until they stop coming: exactly two is a double tap. Three or more is crouch spam (the
 			// Minecraft hello), which shouldn't turn you into the friend you're waving at, or the block behind them.
 			taps = tick - lastTap <= DOUBLE_TAP ? taps + 1 : 1;
@@ -206,19 +197,16 @@ public final class NanoInput {
 		if (!powers) {
 			return;
 		}
-		if (player.isSprinting()) {
-			lastSprint = tick;
-		}
 
 		final NanoState state = NanoAttachments.get(player);
 		if (state.form() != lastForm) {
 			final NanoForm previous = lastForm;
 			lastForm = state.form();
 			// (coming back from the grapple arm or the cushion doesn't say "Cube form" either: they're over in a moment; and
-			// the everyday ones, gliding, climbing, the ball, thrusters and back, only say their name the first couple of
+			// the everyday ones, gliding, the legs, thrusters and back, only say their name the first couple of
 			// times, so they blend into play instead of announcing themselves every jump)
-			final boolean everyday = lastForm == NanoForm.HUMAN || lastForm == NanoForm.GLIDER || lastForm == NanoForm.CLIMB
-				|| lastForm == NanoForm.BALL || lastForm == NanoForm.THRUST;
+			final boolean everyday = lastForm == NanoForm.HUMAN || lastForm == NanoForm.GLIDER || lastForm == NanoForm.LEGS
+				|| lastForm == NanoForm.RISEN || lastForm == NanoForm.THRUST;
 			final boolean quiet = everyday && LABELS_SHOWN.merge(lastForm, 1, Integer::sum) > EVERYDAY_LABELS;
 			final String label = quiet || (previous == NanoForm.GRAPPLE || previous == NanoForm.CUSHION) && lastForm == NanoForm.HUMAN ? null
 				: label(lastForm);
@@ -299,19 +287,6 @@ public final class NanoInput {
 				label(Txt.s("label.blast", "Kinetic blast"));
 			}
 			lastCharge = charge;
-		}
-		// a charged ball rolling hard into something: bowling (the charge goes off into it)
-		if (state.form() == NanoForm.BALL && state.feature(NanoFeatures.KINETIC) && charge >= com.jaymospowers.power.nanite.form.KineticRules.MIN_RELEASE
-			&& tick - lastBowl > 10) {
-			final net.minecraft.world.phys.Vec3 motion = player.getDeltaMovement();
-			if (motion.horizontalDistance() > com.jaymospowers.power.nanite.form.KineticRules.BOWL_SPEED) {
-				final net.minecraft.world.phys.AABB ahead = player.getBoundingBox().expandTowards(motion.x * 2.0, 0.0, motion.z * 2.0);
-				if (!player.level().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, ahead,
-					e -> e != player && e.isAlive() && !e.isSpectator() && com.jaymospowers.power.nanite.form.KineticRules.bowlsAt(e)).isEmpty()) {
-					lastBowl = tick;
-					send(new NanoPayloads.Action(NanoPayloads.Action.BOWL));
-				}
-			}
 		}
 		final boolean wallDown = WALL_KEY.isDown();
 		if (wallDown && !wallWasDown && state.form() == NanoForm.HUMAN && state.feature(NanoFeatures.WALL)) {
@@ -422,7 +397,7 @@ public final class NanoInput {
 		final NanoState state = NanoAttachments.get(player);
 		final NanoForm form = state.form();
 		if (!state.feature(NanoFeatures.GRAPPLE) || player.isSpectator() || player.isPassenger() || player.getAbilities().flying || player.isInWater()
-			|| form != NanoForm.HUMAN && form != NanoForm.GLIDER && form != NanoForm.THRUST && form != NanoForm.CLIMB && form != NanoForm.GRAPPLE) {
+			|| form != NanoForm.HUMAN && form != NanoForm.GLIDER && form != NanoForm.THRUST && !com.jaymospowers.power.nanite.form.NanoArms.legsForm(form) && form != NanoForm.GRAPPLE) {
 			return;
 		}
 		final BlockHitResult far = grappleAim(player);
@@ -464,7 +439,7 @@ public final class NanoInput {
 
 	/**
 	 * While the grapple arm pulls you: notice when you've got there (onto a top or a ledge you just land; up
-	 * against a wall you hang on until the world says whether the wall climber takes hold), and give up if
+	 * against a wall you hang on until the world says whether your nanite legs take hold), and give up if
 	 * something's in the way and you stop getting closer.
 	 */
 	private static void grappleTick(final LocalPlayer player) {
@@ -521,8 +496,9 @@ public final class NanoInput {
 			case GLIDER -> Txt.s("form.glider", "Glider");
 			case CUSHION -> null; // every fall of more than 3 blocks: no name popping up each time
 			case SQUEEZE -> Txt.s("form.squeeze", "Squeeze");
-			case CLIMB -> Txt.s("form.climb", "Wall climber");
-			case BALL -> Txt.s("form.ball", "Ball form");
+			case LEGS -> Txt.s("form.legs", "Nanite legs");
+			case RISEN -> Txt.s("form.risen", "Six legs");
+			case BALL -> null; // (gone: never entered)
 			case SWARM -> Txt.s("form.swarm", "Scout swarm");
 			case WALL -> Txt.s("form.wall", "Shield wall");
 			case BRIDGE -> Txt.s("form.bridge", "Bridge");
@@ -574,16 +550,6 @@ public final class NanoInput {
 		if (com.jaymospowers.power.nanite.form.EnergyRules.affords(player, com.jaymospowers.power.nanite.form.EnergyRules.THRUST_START)) {
 			final net.minecraft.world.phys.Vec3 motion = player.getDeltaMovement();
 			player.setDeltaMovement(motion.x, Math.max(motion.y, 0.2), motion.z);
-		}
-	}
-
-	/** Crouch while sprinting rolls you up into a ball; crouch as a ball to stand back up. */
-	private static void ballTap(final NanoState state) {
-		if (state.form() == NanoForm.BALL) {
-			send(new NanoPayloads.Action(NanoPayloads.Action.UNBALL));
-		} else if (state.form() == NanoForm.HUMAN && state.feature(NanoFeatures.BALL) && tick - lastSprint <= BALL_AFTER_SPRINT
-			&& NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.BALL)) {
-			send(new NanoPayloads.Action(NanoPayloads.Action.BALL));
 		}
 	}
 
@@ -659,11 +625,11 @@ public final class NanoInput {
 		while (COPY_KEY.consumeClick()) {
 			doubleTap(player, state);
 		}
-		while (BALL_KEY.consumeClick()) {
-			if (state.form() == NanoForm.BALL) {
-				send(new NanoPayloads.Action(NanoPayloads.Action.UNBALL));
-			} else if (state.form() == NanoForm.HUMAN && state.feature(NanoFeatures.BALL)) {
-				send(new NanoPayloads.Action(NanoPayloads.Action.BALL_KEY));
+		while (RISE_KEY.consumeClick()) {
+			if (com.jaymospowers.power.nanite.form.NanoArms.legsForm(state.form())) {
+				send(new NanoPayloads.Action(NanoPayloads.Action.RISE));
+			} else if (state.form() == NanoForm.HUMAN && state.feature(NanoFeatures.LEGS)) {
+				label(Txt.s("label.legs_first", "Pour into the legs form first"));
 			}
 		}
 		while (SWARM_KEY.consumeClick()) {
@@ -696,8 +662,8 @@ public final class NanoInput {
 		while (BRIDGE_KEY.consumeClick()) {
 			send(new NanoPayloads.Action(NanoPayloads.Action.BRIDGE));
 		}
-		while (CLIMB_KEY.consumeClick()) {
-			send(new NanoPayloads.Action(NanoPayloads.Action.CLIMB));
+		while (LEGS_KEY.consumeClick()) {
+			send(new NanoPayloads.Action(NanoPayloads.Action.LEGS));
 		}
 	}
 
@@ -715,7 +681,7 @@ public final class NanoInput {
 		}
 	}
 
-	/** Tells the world which gestures are switched on (it checks the bridge's and the wall climber's itself). */
+	/** Tells the world which gestures are switched on (it checks the bridge's and the legs rising at a wall itself). */
 	public static void sendGestures() {
 		send(new NanoPayloads.GestureBits(NanoSettings.gestures));
 	}

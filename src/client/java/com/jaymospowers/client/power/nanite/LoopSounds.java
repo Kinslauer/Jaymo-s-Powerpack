@@ -16,7 +16,6 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Sounds that keep going while a form lasts, following the player around:
- *  - the ball rolling: a low rumble and a patter of cubes, louder and higher the faster it rolls, quiet in the air
  *  - the swarm flying: a soft buzz that never quite stops, louder and higher the faster it flies
  *  - thrusters: the jets' roar, steady at a hover, louder and higher as you speed up, highest on the boosters
  */
@@ -26,8 +25,6 @@ public final class LoopSounds {
 
 	/** Players farther away than this (blocks) aren't heard. */
 	private static final double HEARD_WITHIN = 24.0;
-	/** About the ball's top speed (blocks per tick). */
-	private static final double FAST = 0.42;
 	/** About the swarm's top speed with sprint held (blocks per tick). */
 	private static final double SWARM_FAST = 0.5;
 
@@ -55,11 +52,6 @@ public final class LoopSounds {
 	 */
 	public static float[] level(final Player player) {
 		final NanoForm form = loopFor(player);
-		if (form == NanoForm.BALL) {
-			final double fast = Mth.clamp(speedOf(player, false) / FAST, 0.0, 1.0);
-			final float loudness = player.onGround() ? (float) (0.55 * Math.pow(fast, 0.8)) : 0.0F;
-			return new float[] {loudness, (float) (0.72 + 0.55 * fast)};
-		}
 		if (form == NanoForm.SWARM) {
 			final double fast = Mth.clamp(speedOf(player, true) / SWARM_FAST, 0.0, 1.0);
 			return new float[] {(float) (0.16 + 0.34 * fast), (float) (0.88 + 0.32 * fast)};
@@ -81,10 +73,10 @@ public final class LoopSounds {
 		return new float[] {0.0F, 1.0F};
 	}
 
-	/** Which loop this player should have: the ball's, the swarm's, or none. */
+	/** Which loop this player should have: the swarm's, the thrusters', the grapple's, or none. */
 	private static @Nullable NanoForm loopFor(final Player player) {
 		final NanoForm form = NanoAttachments.get(player).form();
-		return !player.isSpectator() && (form == NanoForm.BALL || form == NanoForm.SWARM || form == NanoForm.THRUST || form == NanoForm.GRAPPLE) ? form : null;
+		return !player.isSpectator() && (form == NanoForm.SWARM || form == NanoForm.THRUST || form == NanoForm.GRAPPLE) ? form : null;
 	}
 
 	/** How fast this player moved last tick (blocks per tick): along the ground, or in any direction. */

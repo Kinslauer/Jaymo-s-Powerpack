@@ -51,10 +51,10 @@ public final class SlipRules {
 	public static final double SOFT_KEEP = 0.9;
 	public static final double SOFT_FALL_KEEP = 0.85;
 
-	/** The shapes the body streams through in: its own, and the loose ones (a swarm, a glider, thrusters, the grapple, climbing). */
+	/** The shapes the body streams through in: its own, and the loose ones (a swarm, a glider, thrusters, the grapple, the legs form). */
 	public static boolean slipForm(final NanoForm form) {
 		return switch (form) {
-			case HUMAN, SQUEEZE, SWARM, THRUST, GLIDER, GRAPPLE, CLIMB -> true;
+			case HUMAN, SQUEEZE, SWARM, THRUST, GLIDER, GRAPPLE, LEGS, RISEN -> true;
 			default -> false;
 		};
 	}

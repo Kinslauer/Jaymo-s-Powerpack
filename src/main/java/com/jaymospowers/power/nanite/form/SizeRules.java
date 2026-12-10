@@ -36,7 +36,7 @@ public final class SizeRules {
 	 */
 	public static boolean keepsSize(final NanoForm form) {
 		return switch (form) {
-			case HUMAN, GLIDER, CUSHION, CLIMB, THRUST, GRAPPLE, BALL -> true;
+			case HUMAN, GLIDER, CUSHION, LEGS, RISEN, THRUST, GRAPPLE -> true;
 			default -> false;
 		};
 	}

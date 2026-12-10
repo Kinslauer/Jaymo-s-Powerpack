@@ -35,6 +35,11 @@ final class RigOctoWalk {
 	 * lower right, lower left, middle right, middle left).
 	 */
 	private static final double[][] HOME = {{0.9, 1.0}, {-0.9, 1.0}, {0.8, -0.9}, {-0.8, -0.9}, {1.15, 0.05}, {-1.15, 0.05}};
+	/**
+	 * The nanites' six legs on a wall (Andy's legs pick r3): three reach up over your shoulders (0, 1 and 4, the last up the
+	 * middle) and three push from your waist below (2, 3 and 5), taking turns as the tripods do.
+	 */
+	private static final double[][] NANO_HOME = {{0.85, 1.15}, {-0.85, 1.15}, {0.8, -0.95}, {-0.8, -0.95}, {0.2, 1.55}, {-0.15, -1.3}};
 	/** The two tripods: one steps while the other holds. */
 	private static final int[] PAIR = {0, 1, 1, 0, 1, 0};
 	/** On a wall: a claw trails its spot this far (blocks) before it steps; it steps toward where you'll be this many ticks on. */
@@ -189,7 +194,8 @@ final class RigOctoWalk {
 				Vec3 way = left.scale(-d[0]).add(0.0, d[1], 0.0).add(ahead.scale(d[2])).normalize();
 				spot = grab(player, middle.add(lead), way, STRIDE_REACH * scale);
 			} else {
-				spot = plant(player, middle.add(right.scale(HOME[i][0] * scale)).add(up.scale(HOME[i][1] * scale)).add(lead), normal);
+				double[][] home = com.jaymospowers.power.nanite.form.NanoArms.out(player) && !RigOcto.wears(player) ? NANO_HOME : HOME;
+				spot = plant(player, middle.add(right.scale(home[i][0] * scale)).add(up.scale(home[i][1] * scale)).add(lead), normal);
 			}
 			if (leg.foot == null) {
 				leg.foot = spot;
@@ -225,8 +231,10 @@ final class RigOctoWalk {
 					// it bites in: the block cracks, and a clank (once a tripod)
 					com.jaymospowers.power.web.WebCracks.crackAt(player.level(), spot, PLANT_CRACK);
 					if (i == 0 || i == 1) {
-						player.level().playLocalSound(spot.x, spot.y, spot.z, SoundEvents.CHAIN_STEP, SoundSource.PLAYERS, PLANT_VOLUME,
-							PLANT_PITCH + player.getRandom().nextFloat() * 0.2F, false);
+						// (the nanites' legs land with a soft crystal tick, not a clank)
+						boolean nanite = com.jaymospowers.power.nanite.form.NanoArms.out(player) && !RigOcto.wears(player);
+						player.level().playLocalSound(spot.x, spot.y, spot.z, nanite ? SoundEvents.AMETHYST_BLOCK_STEP : SoundEvents.CHAIN_STEP, SoundSource.PLAYERS,
+							nanite ? PLANT_VOLUME * 0.6F : PLANT_VOLUME, PLANT_PITCH + player.getRandom().nextFloat() * 0.2F, false);
 					}
 				} else {
 					float e = t * t * (3.0F - 2.0F * t);

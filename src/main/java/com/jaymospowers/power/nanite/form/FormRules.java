@@ -46,16 +46,9 @@ public final class FormRules {
 		if (player.level().isClientSide() && !Gestures.clientGlide && !player.isFallFlying() && state.form() != NanoForm.GLIDER) {
 			return false; // the glider gesture is switched off on this computer: only its key opens it (see the GLIDE request)
 		}
-		if (!state.feature(NanoFeatures.GLIDER) || state.form() == NanoForm.CLIMB || state.form() == NanoForm.BALL || state.form() == NanoForm.SWARM || state.form() == NanoForm.WALL || state.form() == NanoForm.BRIDGE
+		if (!state.feature(NanoFeatures.GLIDER) || NanoArms.legsForm(state.form()) || state.form() == NanoForm.SWARM || state.form() == NanoForm.WALL || state.form() == NanoForm.BRIDGE
 			|| state.form() == NanoForm.SAY || state.form() == NanoForm.MOB) {
 			return false;
-		}
-		if (!player.isFallFlying() && state.feature(NanoFeatures.CLIMB)) {
-			// jumping at a wall you're facing grabs the wall instead of opening the glider
-			final ClimbRules.Wall wall = ClimbRules.wall(player);
-			if (wall != null && ClimbRules.facing(player, wall) > 0.45) {
-				return false;
-			}
 		}
 		return !player.onGround()
 			&& !player.isPassenger()

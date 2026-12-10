@@ -19,7 +19,6 @@ import com.jaymospowers.client.power.nanite.cloud.CloudDraw;
 import com.jaymospowers.client.power.nanite.voxel.SuitRenderer;
 import net.minecraft.world.entity.HumanoidArm;
 import com.jaymospowers.client.power.nanite.voxel.VoxelSubmit;
-import com.jaymospowers.power.nanite.form.ClimbRules;
 import net.minecraft.util.Mth;
 import com.jaymospowers.power.nanite.form.NanoAttachments;
 import com.jaymospowers.power.nanite.form.NanoFeatures;
@@ -297,20 +296,15 @@ public abstract class AvatarRendererMixin {
 			}
 		}
 
-		// Clinging to a wall: the body turns to face it (the head still looks where the player looks).
-		ClimbLook.Pose climb = ClimbLook.Pose.NONE;
-		if (nano.form() == NanoForm.CLIMB) {
-			final ClimbRules.Wall wall = ClimbRules.wall(player);
-			if (wall != null) {
-				final float yaw = (float) Math.toDegrees(Math.atan2(-wall.dx(), wall.dz()));
-				final double along = -wall.dz() * state.x + wall.dx() * state.z;
-				climb = new ClimbLook.Pose(wall.dx(), wall.dz(), wall.surface(), (float) ((state.y + along) * 2.4), yaw);
-				final float headYaw = state.bodyRot + state.yRot;
-				state.bodyRot = yaw;
-				state.yRot = Mth.clamp(Mth.wrapDegrees(headYaw - yaw), -80.0F, 80.0F);
-			}
+		// (up on the nanites' six legs the body doesn't turn to the wall: the legs root round you, so you look about freely)
+		((FabricRenderState) state).setData(CloudRegistry.CLIMB, ClimbLook.Pose.NONE);
+		// the legs form (Andy's legs picks l2, l3): nanite legs, no leggings or boots shown (still worn and protecting)
+		final int legs = com.jaymospowers.client.power.nanite.look.NaniteLegs.of(player);
+		((FabricRenderState) state).setData(CloudRegistry.LEGS, legs);
+		if (legs != 0) {
+			state.legsEquipment = net.minecraft.world.item.ItemStack.EMPTY;
+			state.feetEquipment = net.minecraft.world.item.ItemStack.EMPTY;
 		}
-		((FabricRenderState) state).setData(CloudRegistry.CLIMB, climb);
 		// a mob copy: the mob to draw in your place (once the change is done)
 		((FabricRenderState) state).setData(CloudRegistry.MOB, nano.form() == NanoForm.MOB ? com.jaymospowers.client.power.nanite.look.MobLook.extract(player, partialTicks) : null);
 		if (nano.form() == NanoForm.MOB && nano.feature(NanoFeatures.COPY_NAME)) {

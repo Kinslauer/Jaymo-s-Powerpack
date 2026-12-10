@@ -61,19 +61,10 @@ public final class KineticRules {
 	}
 
 	/**
-	 * The forms you can let the charge out from (crouch + punch): your own body, and in flight, on thrusters (crouch
-	 * sinks you there) or gliding. Not on a wall, the grapple or as a ball: crouch lets go or stands you up in those.
+	 * The forms you can let the charge out from (crouch + punch): your own body or nanite legs, and in flight, on
+	 * thrusters (crouch sinks you there) or gliding. Not up on the six legs or on the grapple: crouch gets you lower or lets go there.
 	 */
 	public static boolean releasesFrom(final NanoForm form) {
-		return form == NanoForm.HUMAN || form == NanoForm.THRUST || form == NanoForm.GLIDER;
-	}
-
-	/** Rolling faster than this as a charged ball (blocks a tick) into something lets the charge out into it: bowling. */
-	public static final double BOWL_SPEED = 0.25;
-
-	/** What a bowling ball's charge goes off against: living things, not armor stands or decoys and other mannequins. */
-	public static boolean bowlsAt(final net.minecraft.world.entity.Entity entity) {
-		return entity instanceof net.minecraft.world.entity.LivingEntity && !(entity instanceof net.minecraft.world.entity.decoration.ArmorStand)
-			&& !(entity instanceof net.minecraft.world.entity.decoration.Mannequin);
+		return form == NanoForm.HUMAN || form == NanoForm.LEGS || form == NanoForm.THRUST || form == NanoForm.GLIDER;
 	}
 }

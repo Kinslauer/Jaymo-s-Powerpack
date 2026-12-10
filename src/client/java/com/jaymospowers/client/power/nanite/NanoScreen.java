@@ -125,8 +125,8 @@ public final class NanoScreen extends OptionsSubScreen {
 		this.list.addSmall(
 			gestureSwitch("taps", "Double-tap crouch", "Copy or disguise as what you're looking at.", "Changing back still takes a double tap.",
 				com.jaymospowers.power.nanite.form.Gestures.TAPS, NanoInput.COPY_KEY),
-			gestureSwitch("ball", "Sprint + crouch", "Roll up into the ball.", "Tapping crouch as a ball still stands you up.",
-				com.jaymospowers.power.nanite.form.Gestures.BALL, NanoInput.BALL_KEY));
+			gestureSwitch("climb", "Walk into a wall", "In the legs form: rise on six legs and climb a tall wall.", "",
+				com.jaymospowers.power.nanite.form.Gestures.CLIMB, NanoInput.RISE_KEY));
 		this.list.addSmall(
 			gestureSwitch("swarm", "Crouch + jump", "Come apart into the scout swarm.", "Crouch + jump still pulls you back together.",
 				com.jaymospowers.power.nanite.form.Gestures.SWARM, NanoInput.SWARM_KEY),
@@ -137,8 +137,7 @@ public final class NanoScreen extends OptionsSubScreen {
 			gestureSwitch("blast", "Crouch + punch", "Let the kinetic charge out.", "", com.jaymospowers.power.nanite.form.Gestures.BLAST, NanoInput.BLAST_KEY));
 		this.list.addSmall(
 			gestureSwitch("bridge", "Crouch at an edge", "Keep pushing forward: a bridge out the way you look.", "",
-				com.jaymospowers.power.nanite.form.Gestures.BRIDGE, NanoInput.BRIDGE_KEY),
-			gestureSwitch("climb", "Jump at a wall", "Grab the wall and climb.", "", com.jaymospowers.power.nanite.form.Gestures.CLIMB, NanoInput.CLIMB_KEY));
+				com.jaymospowers.power.nanite.form.Gestures.BRIDGE, NanoInput.BRIDGE_KEY), null);
 		this.list.addBig(net.minecraft.client.gui.components.Button.builder(Txt.t("screen.keys_for_every_power", "Keys for every power..."),
 				button -> this.minecraft.gui.setScreen(new net.minecraft.client.gui.screens.options.controls.KeyBindsScreen(this, this.options)))
 			.tooltip(Tooltip.create(Txt.t("screen.keys_tip", "Every power has a key in Controls, under Nanites. The ones for gestures are"

@@ -18,11 +18,11 @@ public final class ChameleonRules {
 	public static final double SEEN_WITHIN = 4.0;
 
 	/**
-	 * The shapes you can blend in as: your own body (crouched and still) and the wall climber (still on the wall: your
-	 * cubes take on the wall around you, like something waiting on a cave wall).
+	 * The shapes you can blend in as: your own body (crouched and still) and up on the six legs (still: your cubes take on the
+	 * wall around you, like something waiting on a cave wall).
 	 */
 	public static boolean blendsIn(final NanoForm form) {
-		return form == NanoForm.HUMAN || form == NanoForm.CLIMB;
+		return form == NanoForm.HUMAN || form == NanoForm.RISEN;
 	}
 
 	/** Is this player blended in right now? */

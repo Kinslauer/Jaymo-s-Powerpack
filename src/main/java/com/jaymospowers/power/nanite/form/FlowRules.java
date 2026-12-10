@@ -21,8 +21,6 @@ public final class FlowRules {
 	/** How high the body flows up walking, and sprinting (blocks, at normal size). */
 	public static final float WALK_STEP = 1.25F;
 	public static final float SPRINT_STEP = 2.1F;
-	/** A ball rolls up anything a block and a bit high too. */
-	public static final float BALL_STEP = 1.25F;
 	/** Walking into a ledge and pushing on this long (ticks) pours you up it like sprinting does. */
 	public static final int LEDGE_AFTER = 6;
 
@@ -124,8 +122,7 @@ public final class FlowRules {
 		}
 		final float flow = switch (state.form()) {
 			// (walking your own bridge too: up a ramp of it, every block is a step)
-			case HUMAN, BRIDGE -> player.isSprinting() || player.isLocalPlayer() && ledgeTicks >= LEDGE_AFTER ? SPRINT_STEP : WALK_STEP;
-			case BALL -> BALL_STEP;
+			case HUMAN, BRIDGE, LEGS -> player.isSprinting() || player.isLocalPlayer() && ledgeTicks >= LEDGE_AFTER ? SPRINT_STEP : WALK_STEP;
 			default -> 0.0F;
 		};
 		return Math.max(original, flow * player.getScale());
