@@ -70,8 +70,9 @@ public final class LevelRagdollWorld implements RagdollWorld {
 					if (shape.isEmpty()) {
 						continue;
 					}
+					double grip = grip(state), bounce = bounce(state);
 					for (AABB box : shape.toAabbs()) {
-						out.add(bx + box.minX, by + box.minY, bz + box.minZ, bx + box.maxX, by + box.maxY, bz + box.maxZ);
+						out.add(bx + box.minX, by + box.minY, bz + box.minZ, bx + box.maxX, by + box.maxY, bz + box.maxZ, grip, bounce);
 					}
 				}
 			}
@@ -283,6 +284,98 @@ public final class LevelRagdollWorld implements RagdollWorld {
 		return entity instanceof LivingEntity || entity instanceof AbstractBoat
 			|| entity instanceof com.jaymoskitchen.horse.CartEntity
 			|| BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).getPath().contains("minecart");
+	}
+
+	/**
+	 * How well a block grips a body (Ragdoll Deaths' BlockColliders, Frostfleee, MIT). The game gives every block a
+	 * slipperiness, how much speed a walker keeps each tick: 0.6 for nearly everything, 0.98 for ice, 0.989 for blue ice.
+	 * Mapped so ordinary blocks grip well and ice hardly at all; honey holds on.
+	 */
+	static double grip(BlockState state) {
+		if (state.is(net.minecraft.world.level.block.Blocks.HONEY_BLOCK)) {
+			return 2.5;
+		}
+		return Math.clamp((1.0 - state.getBlock().getFriction()) * 2.0, 0.02, RagdollWorld.PLAIN_GRIP);
+	}
+
+	/** How much a block gives back of a body striking it: slime most, a bed some. */
+	static double bounce(BlockState state) {
+		if (state.is(net.minecraft.world.level.block.Blocks.SLIME_BLOCK)) {
+			return 0.8;
+		}
+		return state.getBlock() instanceof net.minecraft.world.level.block.BedBlock ? 0.5 : 0.0;
+	}
+
+	@Override
+	public int medium(double x, double y, double z) {
+		BlockState state = level.getBlockState(cursor.set(Math.floor(x), Math.floor(y), Math.floor(z)));
+		if (state.is(net.minecraft.world.level.block.Blocks.COBWEB)) {
+			return WEB;
+		}
+		if (state.is(net.minecraft.world.level.block.Blocks.POWDER_SNOW)) {
+			return POWDER_SNOW;
+		}
+		return state.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH) ? BRAMBLE : CLEAR;
+	}
+
+	/** How fast a current carries a floating body along at the strongest flow, blocks a second (Ragdoll Deaths). */
+	private static final double CURRENT = 3.2;
+	/** A bubble column carries a body up from soul sand, or down over magma, toward this speed (blocks a second). */
+	private static final double SOUL_SAND_LIFT = 14.0, MAGMA_PULL = -3.0;
+
+	@Override
+	public boolean current(double x, double y, double z, double[] out) {
+		cursor.set(Math.floor(x), Math.floor(y), Math.floor(z));
+		BlockState state = level.getBlockState(cursor);
+		if (state.is(net.minecraft.world.level.block.Blocks.BUBBLE_COLUMN)) {
+			out[0] = out[2] = 0.0;
+			out[1] = state.getValue(net.minecraft.world.level.block.BubbleColumnBlock.DRAG_DOWN) ? MAGMA_PULL : SOUL_SAND_LIFT;
+			return true;
+		}
+		net.minecraft.world.level.material.FluidState fluid = state.getFluidState();
+		if (!fluid.is(net.minecraft.tags.FluidTags.WATER)) {
+			return false;
+		}
+		net.minecraft.world.phys.Vec3 flow = fluid.getFlow(level, cursor);
+		if (flow.lengthSqr() < 1.0E-6) {
+			return false;
+		}
+		out[0] = flow.x * CURRENT;
+		out[1] = 0.0;
+		out[2] = flow.z * CURRENT;
+		return true;
+	}
+
+	/** A piston moves its block one block in two ticks; a part in front of it is carried a little faster (Ragdoll Deaths). */
+	private static final double PISTON_SPEED = 0.55;
+
+	@Override
+	public void pistons(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, Boxes out) {
+		int x0 = (int) Math.floor(minX) - 1, y0 = (int) Math.floor(minY) - 1, z0 = (int) Math.floor(minZ) - 1;
+		int x1 = (int) Math.floor(maxX) + 1, y1 = (int) Math.floor(maxY) + 1, z1 = (int) Math.floor(maxZ) + 1;
+		if ((long) (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1) > MAX_BLOCKS) {
+			return;
+		}
+		for (int bx = x0; bx <= x1; bx++) {
+			for (int by = y0; by <= y1; by++) {
+				for (int bz = z0; bz <= z1; bz++) {
+					if (!(level.getBlockEntity(cursor.set(bx, by, bz))
+						instanceof net.minecraft.world.level.block.piston.PistonMovingBlockEntity moving)) {
+						continue;
+					}
+					float progress = moving.getProgress(1.0F);
+					if (progress >= 1.0F) {
+						continue;
+					}
+					net.minecraft.core.Direction way = moving.getMovementDirection();
+					// where the moving block is now: it starts a block back from where it ends and slides in
+					double back = 1.0 - progress;
+					double ox = bx - way.getStepX() * back, oy = by - way.getStepY() * back, oz = bz - way.getStepZ() * back;
+					out.add(ox, oy, oz, ox + 1, oy + 1, oz + 1, way.getStepX() * PISTON_SPEED, way.getStepY() * PISTON_SPEED,
+						way.getStepZ() * PISTON_SPEED);
+				}
+			}
+		}
 	}
 
 	@Override

@@ -16,6 +16,7 @@ abstract class RagdollModelMixin {
 	@Inject(method = "prepareModel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/Model;setupAnim(Ljava/lang/Object;)V",
 		shift = At.Shift.AFTER))
 	private void jaymoskitchen$ragdoll(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
+		com.jaymoskitchen.client.ragdoll.RigMeasure.model(submit.model(), submit.state());
 		RagdollPose.apply(submit.model(), submit.state());
 		com.jaymoskitchen.client.ragdoll.RisePose.apply(submit.model(), submit.state());
 	}

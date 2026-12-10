@@ -8,6 +8,7 @@
     "AbstractHorseMixin",
     "BackstabMixin",
     "BaseKitchenBlockMixin",
+    "ExplosionThrowsBodiesMixin",
     "BedSpawnMixin",
     "BiomeSeasonMixin",
     "BlockMixin",

@@ -74,6 +74,9 @@ public class CorpseEntity extends Entity {
 	/** (0.5.31) Entity id of the player dragging this (big) carcass along the ground behind them, or -1. Never saved. */
 	private static final EntityDataAccessor<Integer> DRAGGER = SynchedEntityData.defineId(CorpseEntity.class,
 		net.minecraft.network.syncher.EntityDataSerializers.INT);
+	/** How far out in front its dragger holds it (blocks from the shoulder; 0: trailing), so every side draws it there. */
+	private static final EntityDataAccessor<Float> HOLD_OUT = SynchedEntityData.defineId(CorpseEntity.class,
+		net.minecraft.network.syncher.EntityDataSerializers.FLOAT);
 	/** The point of its ragdoll the dragger has hold of ({@link #nearestGrip}), or -1 (the legs, {@link #defaultGrip}). Never saved. */
 	private static final EntityDataAccessor<Integer> GRIP = SynchedEntityData.defineId(CorpseEntity.class,
 		net.minecraft.network.syncher.EntityDataSerializers.INT);
@@ -274,6 +277,11 @@ public class CorpseEntity extends Entity {
 	 * in {@link #missing()}: Powers keeps whether one is still in ({@link #reactorIn}).
 	 */
 	public static final int PART_REACTOR = 1024;
+	/**
+	 * Not a part it lost but a blaze's or a breeze's rods, fallen free as it died ({@link RodFall}): only ever drawn without
+	 * them (from {@link Wear#hidden}), never in {@link #missing()}.
+	 */
+	public static final int PART_RODS = 2048;
 	/** Powers' shares: whether a body still has a Reactor Implant in it, and the cutting of it out. */
 	static final String SHARE_REACTOR_IN = "jaymospowers:reactor_in", SHARE_REACTOR_OUT = "jaymospowers:reactor_out";
 	/** {@link #nextPart}: not a part but the belly, torn open and its guts pulled out (the body is gutted, nothing is missing). */
@@ -479,6 +487,17 @@ public class CorpseEntity extends Entity {
 	/** (0.5.1) Server: its physics body (null while carried, slung or in a cart: those draw it limp instead). */
 	private @Nullable CorpseRagdoll ragdoll;
 
+	/**
+	 * A blast's knockback: a body lying loose is thrown part by part by BlastThrows instead (nearer parts harder, walls
+	 * sheltering), so the game's own push on the whole entity is left out.
+	 */
+	@Override
+	public void pushFromExplosion(Vec3 push) {
+		if (physicsBody() == null) {
+			super.pushFromExplosion(push);
+		}
+	}
+
 	/** Server: its physics body as it lies now, or null (carried, slung, in a cart, or not yet built). */
 	public com.jaymoskitchen.ragdoll.@Nullable RagdollBody physicsBody() {
 		CorpseRagdoll doll = this.ragdoll;
@@ -486,6 +505,9 @@ public class CorpseEntity extends Entity {
 	}
 	/** (0.5.1) Its rig, saved with it: shape id (-1 until known), and the standing size it was built for. */
 	private int rigShape = -1;
+	/** The measured body its rig was built from (MeasuredRig), or null for a guessed shape. */
+	@Nullable
+	private String rigMeasure;
 	private float rigWidth, rigHeight;
 	private @Nullable RagdollRig rigCache;
 	/** (0.5.1) Points loaded from a save (relative to where it was), put back on the first tick. */
@@ -765,8 +787,9 @@ public class CorpseEntity extends Entity {
 				rigShape = rigCache.shape.ordinal();
 				rigWidth = rigCache.width;
 				rigHeight = rigCache.height;
+				rigMeasure = rigCache.measure;
 			} else {
-				rigCache = RagdollRig.of(RagdollRig.Shape.byId(rigShape), rigWidth, rigHeight);
+				rigCache = RagdollRig.of(RagdollRig.Shape.byId(rigShape), rigWidth, rigHeight, rigMeasure);
 			}
 		}
 		return rigCache;
@@ -783,6 +806,9 @@ public class CorpseEntity extends Entity {
 		this.rigShape = body.rig.shape.ordinal();
 		this.rigWidth = body.rig.width;
 		this.rigHeight = body.rig.height;
+		this.rigMeasure = body.rig.measure;
+		// just dead: once down, its limbs twitch a few times (Ragdoll Deaths' twitches, Andy's pick), not a reloaded one's
+		body.setDead(true, getUUID().getLeastSignificantBits() ^ level().getGameTime());
 		this.ragdoll = new CorpseRagdoll(this, body, keel);
 	}
 
@@ -1205,6 +1231,7 @@ public class CorpseEntity extends Entity {
 		builder.define(LOOK, "");
 		builder.define(CARRIER, -1);
 		builder.define(DRAGGER, -1);
+		builder.define(HOLD_OUT, 0.0F);
 		builder.define(GRIP, -1);
 		builder.define(OWNER, "");
 		builder.define(POSE, 0);
@@ -2087,12 +2114,39 @@ public class CorpseEntity extends Entity {
 		return true;
 	}
 
+	/**
+	 * In lava as a whole: a body lying loose only once its trunk is under ({@link Scorch}: a limb in it is scorched, the rest
+	 * left as it was); one carried or slung, or not yet laid out as a body, whenever any of it is.
+	 */
+	private boolean bodyInLava() {
+		if (!isInLava()) {
+			return false;
+		}
+		com.jaymoskitchen.ragdoll.RagdollBody body = physicsBody();
+		return body == null || (Scorch.under(level(), body) & Scorch.TRUNK) != 0;
+	}
+
+	/** Lava sets it alight only once it's in it as a whole (see {@link #bodyInLava}). */
+	@Override
+	public void lavaIgnite() {
+		if (bodyInLava()) {
+			super.lavaIgnite();
+		}
+	}
+
+	@Override
+	public void lavaHurt() {
+		if (bodyInLava()) {
+			super.lavaHurt();
+		}
+	}
+
 	/** In or on lava, fire, or a lit campfire. */
 	private boolean touchesFlame(ServerLevel level) {
 		net.minecraft.world.phys.AABB box = getBoundingBox().inflate(0.0, 0.1, 0.0).move(0.0, -0.1, 0.0);
 		for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ), BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
 			net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
-			if (state.is(net.minecraft.tags.BlockTags.FIRE) || state.getFluidState().is(net.minecraft.tags.FluidTags.LAVA)
+			if (state.is(net.minecraft.tags.BlockTags.FIRE) || state.getFluidState().is(net.minecraft.tags.FluidTags.LAVA) && bodyInLava()
 				|| state.is(net.minecraft.tags.BlockTags.CAMPFIRES) && state.getValueOrElse(net.minecraft.world.level.block.CampfireBlock.LIT, false)) {
 				return true;
 			}
@@ -2312,7 +2366,11 @@ public class CorpseEntity extends Entity {
 			// it can go out, or it would fizz out and catch again every second
 			setRemainingFireTicks(40);
 		}
-		if (burns() && burnTicks < BURN_TICKS - LAVA_BURN_TICKS && isInLava()) {
+		if (burns() && !ashen() && tickCount % Scorch.CHECK_TICKS == 0 && physicsBody() != null) {
+			// a hand or a foot in lava comes out burnt, and only that (only the trunk going in burns it all away)
+			Scorch.tick(this, level, physicsBody());
+		}
+		if (burns() && burnTicks < BURN_TICKS - LAVA_BURN_TICKS && bodyInLava()) {
 			// lava makes short work of it
 			burnTicks = BURN_TICKS - LAVA_BURN_TICKS;
 			lavaBurn = true;
@@ -3624,6 +3682,7 @@ public class CorpseEntity extends Entity {
 			return;
 		}
 		this.entityData.set(DRAGGER, -1);
+		this.entityData.set(HOLD_OUT, 0.0F);
 		grabCooldown = GRAB_COOLDOWN;
 		if (ragdoll != null) {
 			// (0.5.39) dropped from your hands: it falls and slides as it was going
@@ -3822,7 +3881,7 @@ public class CorpseEntity extends Entity {
 		ensureRagdoll();
 		RagdollBody body = ragdoll.body;
 		int point = gripPoint(body.rig);
-		Vec3 hand = dragHand(player, dragHands(), new Vec3(body.x[point], body.y[point], body.z[point]));
+		Vec3 hand = holdHand(player, body, point);
 		body.grip(0, point, hand.x, hand.y, hand.z);
 		ragdoll.tick(this, level);
 		if (tickCount % 20 == 0) {
@@ -3839,6 +3898,47 @@ public class CorpseEntity extends Entity {
 				level.playSound(null, getX(), getY(), getZ(), ground.getSoundType().getStepSound(), SoundSource.NEUTRAL, 0.4F, 0.6F);
 			}
 		}
+	}
+
+	/**
+	 * Andy's pick from Ragdoll Deaths (2026-12-10): while dragging, the scroll wheel pushes the body out in front of you
+	 * (from a block to your reach) and brings it back; scrolled all the way in, it trails at your side as ever. How far
+	 * out it's held (blocks from the shoulder; 0: trailing). Not saved.
+	 */
+	/** Held out in front: the nearest and furthest (blocks from the shoulder), and each scroll step. */
+	static final double HOLD_NEAREST = 1.0, HOLD_FURTHEST = 3.0, HOLD_STEP = 0.5;
+	/** Held out in front, the hand is this far below the shoulder (blocks): a body held out, not lifted overhead. */
+	static final double HOLD_DROP = 0.4;
+
+	/** Server: the dragger scrolled {@code steps} further out (negative: nearer). */
+	public void scrollHold(int steps) {
+		if (steps == 0) {
+			return;
+		}
+		double now = this.entityData.get(HOLD_OUT);
+		double next = now <= 0.0 ? (steps > 0 ? HOLD_NEAREST + HOLD_STEP * (steps - 1) : 0.0) : now + HOLD_STEP * steps;
+		this.entityData.set(HOLD_OUT, (float) (next < HOLD_NEAREST ? 0.0 : Math.min(HOLD_FURTHEST, next)));
+	}
+
+	/** Where {@code player}'s hand holds point {@code point} of the body while dragging it (either side). */
+	public Vec3 holdHand(Player player, RagdollBody body, int point) {
+		float out = this.entityData.get(HOLD_OUT);
+		return out > 0.0F ? heldOut(player, out) : dragHand(player, dragHands(), new Vec3(body.x[point], body.y[point], body.z[point]));
+	}
+
+	/** Where the hand holds the body out in front: along the flat look, short of any block in the way. */
+	private Vec3 heldOut(Player player, double out) {
+		Vec3 shoulder = dragShoulder(player, 0);
+		float yaw = player.getYRot() * Mth.DEG_TO_RAD;
+		Vec3 ahead = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw));
+		Vec3 want = shoulder.add(ahead.scale(out * player.getScale())).add(0.0, -HOLD_DROP * player.getScale(), 0.0);
+		net.minecraft.world.phys.HitResult wall = level().clip(new net.minecraft.world.level.ClipContext(shoulder, want,
+			net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+		if (wall.getType() != net.minecraft.world.phys.HitResult.Type.MISS) {
+			Vec3 hit = wall.getLocation();
+			want = hit.subtract(ahead.scale(0.3));
+		}
+		return want;
 	}
 
 	/** (0.5.39) How many hands it's dragged by: both for a big animal (a cow, a bear, a horse, a llama), else one. */
@@ -5058,6 +5158,11 @@ public class CorpseEntity extends Entity {
 			restored = CorpseKind.of(body);
 		}
 		setUp(data.look(), restored, stacks, 0);
+		// a blaze's or a breeze's rods fell from it when it died: it comes back without them
+		EntityType<?> type = sourceType();
+		if (type != null && RodFall.falls(type)) {
+			setWear(Wear.withFlag(wear(), Wear.RODS_GONE_BIT, true));
+		}
 	}
 
 	private @Nullable Entity rebuildFrom(String look) {
@@ -5680,6 +5785,11 @@ public class CorpseEntity extends Entity {
 		if (Wear.crushed(wear())) {
 			return;
 		}
+		if (kind == CorpseKind.SKELETON) {
+			// bare bones under a falling block: it comes apart
+			comeApart(level, Vec3.ZERO, 0.6);
+			return;
+		}
 		setWear(Wear.withFlag(wear(), Wear.CRUSHED_BIT, true));
 		Gibs.crushed(this, level);
 	}
@@ -5700,6 +5810,16 @@ public class CorpseEntity extends Entity {
 				return false;
 			}
 			shatter(level);
+			return true;
+		}
+		if (kind == CorpseKind.SKELETON && !isPassenger() && rig().shape == RagdollRig.Shape.HUMANOID
+			&& (source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION) ? damage >= APART_BLAST : crushingBlow(source, damage))) {
+			// Andy's pick from Ragdoll Deaths (2026-12-10): bare bones come apart under a crushing blow or a blast (a gentle
+			// death leaves them whole, to rise again)
+			Vec3 from = source.getSourcePosition();
+			Vec3 away = from == null ? Vec3.ZERO : position().subtract(from).multiply(1.0, 0.0, 1.0);
+			away = away.lengthSqr() < 1.0E-4 ? Vec3.ZERO : away.normalize();
+			comeApart(level, away, Math.min(1.6, 0.6 + damage / 20.0));
 			return true;
 		}
 		if (!source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) {
@@ -5992,6 +6112,35 @@ public class CorpseEntity extends Entity {
 		return new Vec3(body.x[point], body.y[point], body.z[point]);
 	}
 
+	/** A blast at least this hard (damage) takes a skeleton apart; a blunt blow at least this hard does too. */
+	static final float APART_BLAST = 3.0F, APART_CRUSHING = 8.0F;
+
+	/** A crushing blow: a mace's smash, or a hard enough blow with a blunt weapon (a mace, a hammer, a club...). */
+	static boolean crushingBlow(DamageSource source, float damage) {
+		if (source.is(net.minecraft.world.damagesource.DamageTypes.MACE_SMASH)) {
+			return true;
+		}
+		ItemStack weapon = source.getWeaponItem();
+		return damage >= APART_CRUSHING && weapon != null && com.jaymoskitchen.pw.core.Fractures.blunt(weapon);
+	}
+
+	/**
+	 * A skeleton comes apart (Ragdoll Deaths' skeleton breaking, Frostfleee, MIT): its skull and each limb it still has
+	 * come off as loose parts you can pick up, its ribcage and spine are thrown out with them along {@code away}, its bones
+	 * and what it carried drop, and the body is gone.
+	 */
+	void comeApart(ServerLevel level, Vec3 away, double speed) {
+		while (losePart(level, ALL_PARTS, null, false)) {
+			// (each limb and the skull, one by one)
+		}
+		Gibs.boneScatter(this, level, away, speed);
+		if (bones > 0) {
+			spawnAtLocation(level, new ItemStack(Items.BONE, bones), 0.2F);
+		}
+		dropLoot(level);
+		discard();
+	}
+
 	/**
 	 * One of the parts in {@code among} it still has comes off (picked at random). False when it has none of them left
 	 * (or isn't a body with such parts).
@@ -6179,17 +6328,6 @@ public class CorpseEntity extends Entity {
 		}
 	}
 
-	void fallToPieces(ServerLevel level) {
-		if (kind != CorpseKind.SKELETON || !comesApart()) {
-			return;
-		}
-		for (int part : new int[] {PART_HEAD, PART_RIGHT_ARM, PART_LEFT_ARM}) {
-			if ((missing() & part) == 0) {
-				shed(level, part, null, false);
-			}
-		}
-	}
-
 	/**
 	 * Andy: "hits to these corpses on the ground should further dismember". A blow on a body lying dead may knock a part
 	 * off it: easily off bare bones, readily off the rotten, and off a fresh body only under a blade. Never a player's.
@@ -6305,6 +6443,7 @@ public class CorpseEntity extends Entity {
 		this.rigShape = input.getIntOr("RigShape", -1);
 		this.rigWidth = input.getFloatOr("RigW", 0.0F);
 		this.rigHeight = input.getFloatOr("RigH", 0.0F);
+		this.rigMeasure = input.getString("RigMeasure").orElse(null);
 		this.rigCache = null;
 		List<Float> points = input.read("Points", Codec.FLOAT.listOf()).orElse(List.of());
 		int propped = input.getIntOr("Propped", -1);
@@ -6397,6 +6536,9 @@ public class CorpseEntity extends Entity {
 			output.putInt("RigShape", rigShape);
 			output.putFloat("RigW", rigWidth);
 			output.putFloat("RigH", rigHeight);
+			if (rigMeasure != null) {
+				output.putString("RigMeasure", rigMeasure);
+			}
 		}
 		if (ragdoll != null) {
 			float[] relative = ragdoll.body.relative(getX(), getY(), getZ());
@@ -6426,7 +6568,7 @@ public class CorpseEntity extends Entity {
 			output.putLong("Strung", strung.asLong());
 			output.putDouble("StrungSide", hangSide);
 		}
-		if (butcherStage != 0 || gutStrokes != 0 || yielded) {
+		if (butcherStage != 0 || gutStrokes != 0 || yielded || dressed() != 0) {
 			output.putInt("GutStrokes", gutStrokes);
 			output.putBoolean("Yielded", yielded);
 			output.putInt("ButcherStage", butcherStage);
