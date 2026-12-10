@@ -11,7 +11,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Climbing onto or off a mount, in first person: the view rides up into the saddle with the body, and down again (MountClimbPose). */
+/**
+ * Climbing onto or off a mount, in first person: the view rides up into the saddle with the body, and down again (MountClimbPose).
+ * Climbing a wall or ladder in first person, the view eases back off the wall ({@code freerun.ClimbView}).
+ */
 @Mixin(Camera.class)
 abstract class MountClimbCameraMixin {
 	@Shadow
@@ -27,7 +30,14 @@ abstract class MountClimbCameraMixin {
 
 	@Inject(method = "alignWithEntity", at = @At("TAIL"))
 	private void jaymoskitchen$climbView(float partialTicks, CallbackInfo ci) {
-		if (this.detached || !(this.entity instanceof Player player) || player.isPassenger()) {
+		if (this.detached || !(this.entity instanceof Player player)) {
+			return;
+		}
+		Vec3 back = com.jaymoskitchen.pw.client.freerun.ClimbView.offset(player, this.position());
+		if (back != null) {
+			this.setPosition(this.position().add(back));
+		}
+		if (player.isPassenger()) {
 			return;
 		}
 		Vec3 shift = MountClimbPose.eyeShift(player, partialTicks);

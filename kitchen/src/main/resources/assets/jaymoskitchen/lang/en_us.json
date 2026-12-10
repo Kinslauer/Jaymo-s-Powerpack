@@ -1173,8 +1173,6 @@
 	"hud.jaymoskitchen.hands.sushi.oil": "Hold use to sprinkle the vinegar",
 	"hud.jaymoskitchen.hands.sushi.knead": "Roll the mat: right-click, left-click, in turn",
 	"message.jaymoskitchen.hands.need_heat": "The kettle needs a lit fire under it.",
-	"bar.jaymoskitchen.lifting": "Lifting",
-	"bar.jaymoskitchen.taking_hold": "Taking hold of %s",
 	"bar.jaymoskitchen.butchering": "Butchering (%s pieces left)",
 	"block.jaymoskitchen.wok": "Wok",
 	"block.jaymoskitchen.bamboo_steamer": "Bamboo Steamer",

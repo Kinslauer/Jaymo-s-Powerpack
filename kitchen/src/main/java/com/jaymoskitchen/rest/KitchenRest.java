@@ -15,6 +15,8 @@ public final class KitchenRest {
 		if (!KitchenFreerun.enabled()) {
 			return;
 		}
+		// Kitchen's own drawn bars, with no Powers to draw them
+		com.jaymoskitchen.pw.core.HudBar.init();
 		com.jaymoskitchen.pw.core.Meditate.init();
 		com.jaymoskitchen.pw.core.Sitting.init();
 		com.jaymoskitchen.pw.core.Emotes.init();
