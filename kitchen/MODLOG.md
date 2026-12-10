@@ -3842,3 +3842,8 @@ Off whenever Jaymo's Powers is installed (Powers' own shadowboxing wins).
 
 - Andy's clip: a spider punched to death sank into the ground and left no body. It had been smashed: any spider kill had a 1 in 4 chance to burst it into legs that sink away, and that read as a body falling through the floor. Now a full-size spider is smashed only by a crushing blow (a mace or other heavy blunt blow, a slam, a long fall, something falling on it); any other kill leaves its body. Cave spiders and other small ones still smash on any kill.
 - Code: `SpiderCrush.crushed` (the any-kill chance removed).
+
+## 0.8.19 (2026-12-10): Held blows wind up and go on release; grabs take man-sized mobs (#3087)
+
+- A held blow of the combat-mode string now winds up while the attack key is down and swings when it's let go. The arm's swing and its whoosh wait for the let-go (a plain click still swings at once), and in first person the weapon or fist draws back while held, even with Stance Hands switched off.
+- Grabs (F + hold attack, let go) no longer say "too strong" for zombies, villagers and other mobs a little taller than a person. Without Jaymo's Powers there was no brawn to give, so nearly every grab failed.
