@@ -6,7 +6,7 @@ import java.util.Random;
  * Checks how believable Jaymo's Kitchen's ragdolls look once they come to rest, on top of RagdollSimCheck's "does it
  * work" checks: bodies dropped and flung at random onto flat ground and onto rubble (scattered single blocks), then
  * measured for what a player would see as wrong. Run from the repository root (JDK 21+):
- *   javac -d build/ragdoll_sim kitchen/src/main/java/com/jaymoskitchen/ragdoll/{Ragdoll{Rig,Body,World},KeelOver,WallSlump}.java tools/ragdoll_sim/*.java
+ *   javac -d build/ragdoll_sim kitchen/src/main/java/com/jaymoskitchen/ragdoll/{Ragdoll{Rig,Body,World},KeelOver,WallSlump,RigidParts,MeasuredRig,ModelMeasure}.java kitchen/src/main/java/com/jaymoskitchen/ragdoll/physics/*.java tools/ragdoll_sim/*.java
  *   java -cp build/ragdoll_sim RagdollRealismCheck
  * <ul>
  * <li>a hand or foot sunk through the body's own chest or back, and arms or legs passing through each other;</li>

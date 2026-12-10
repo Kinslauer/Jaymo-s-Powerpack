@@ -19,13 +19,61 @@ public interface RagdollWorld {
 
 	int AIR = 0, WATER = 1, LAVA = 2;
 
+	/**
+	 * Something with no collision that a body sinks into and is held by, at a point: {@link #CLEAR}, {@link #WEB} (a
+	 * cobweb catches it and holds it almost still), {@link #POWDER_SNOW} (sinks part way in and is held there) or
+	 * {@link #BRAMBLE} (a sweet berry bush slows it). From Ragdoll Deaths' FluidForces (Frostfleee, MIT).
+	 */
+	default int medium(double x, double y, double z) {
+		return CLEAR;
+	}
+
+	int CLEAR = 0, WEB = 1, POWDER_SNOW = 2, BRAMBLE = 3;
+
+	/**
+	 * Where the water at a point carries what's in it, blocks a second, into {@code out} (x, y, z): its current, and a
+	 * bubble column's rise (soul sand) or pull down (magma). False where it carries nothing.
+	 */
+	default boolean current(double x, double y, double z, double[] out) {
+		return false;
+	}
+
+	/**
+	 * Every block a piston is moving overlapping the given box, as a box where it is now with the speed it moves at
+	 * (blocks a tick), into {@code out}.
+	 */
+	default void pistons(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, Boxes out) {
+	}
+
+	/** How well an ordinary block grips a body lying on it. */
+	double PLAIN_GRIP = 0.8;
+
 	/** A growable list of boxes, six numbers each (min x y z, max x y z), with an optional speed (three more). */
 	final class Boxes {
 		double[] data = new double[9 * 16];
+		/** Each box's surface: how well it grips (stone about 0.8, ice about 0.05) and how much it gives back (slime 0.8). */
+		double[] grip = new double[16], bounce = new double[16];
 		int size;
 
 		public void clear() {
 			size = 0;
+		}
+
+		/** The grip of box {@code b}'s surface. */
+		public double grip(int b) {
+			return grip[b];
+		}
+
+		/** How much box {@code b}'s surface gives back of a body striking it. */
+		public double bounce(int b) {
+			return bounce[b];
+		}
+
+		/** A solid box with its own surface (ice, slime, honey...). */
+		public void add(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, double grip, double bounce) {
+			add(minX, minY, minZ, maxX, maxY, maxZ, 0, 0, 0);
+			this.grip[size - 1] = grip;
+			this.bounce[size - 1] = bounce;
 		}
 
 		public int size() {
@@ -41,6 +89,12 @@ public interface RagdollWorld {
 			if ((size + 1) * 9 > data.length) {
 				data = java.util.Arrays.copyOf(data, data.length * 2);
 			}
+			if (size + 1 > grip.length) {
+				grip = java.util.Arrays.copyOf(grip, grip.length * 2);
+				bounce = java.util.Arrays.copyOf(bounce, bounce.length * 2);
+			}
+			grip[size] = PLAIN_GRIP;
+			bounce[size] = 0.0;
 			int o = size++ * 9;
 			data[o] = minX;
 			data[o + 1] = minY;

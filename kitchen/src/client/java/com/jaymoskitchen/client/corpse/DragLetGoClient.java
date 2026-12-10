@@ -14,6 +14,21 @@ import net.minecraft.world.InteractionHand;
  * ({@code DragLetGoAttackMixin}).
  */
 public final class DragLetGoClient {
+	/**
+	 * The scroll wheel while dragging a body (not sneaking: sneak and scroll is the ledge grab's) pushes it out in front of
+	 * you or brings it back (Ragdoll Deaths' hold distance, see CorpseEntity#scrollHold), instead of changing the hotbar slot.
+	 */
+	public static boolean scrollHold(double amount) {
+		Minecraft minecraft = Minecraft.getInstance();
+		net.minecraft.client.player.LocalPlayer player = minecraft.player;
+		if (player == null || amount == 0.0 || player.isShiftKeyDown() || minecraft.gui.screen() != null
+			|| CorpseEntity.draggedBy(player) == null) {
+			return false;
+		}
+		ClientPlayNetworking.send(new Payloads.HoldScroll(amount > 0 ? 1 : -1));
+		return true;
+	}
+
 	private static boolean attackWasDown;
 
 	private DragLetGoClient() {
