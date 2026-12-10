@@ -35,7 +35,8 @@ public final class GreyInk {
 	}
 
 	private static boolean inking() {
-		return UiStyle.GREY && FLAG[0] && paused == 0;
+		// (only on the light grey: the dark UI, /uilook dark, keeps the words light on its charcoal)
+		return UiStyle.LIGHT && FLAG[0] && paused == 0;
 	}
 
 	/** The end of a frame's screen (tooltips and other deferred pieces follow in their own colours). */

@@ -165,7 +165,7 @@ public final class TypedLine {
 		if (prompt) {
 			// a slow pulse, so it reads as waiting on you
 			float beat = 0.75F + 0.25F * Mth.sin((float) (net.minecraft.util.Util.getMillis() % 2000L) / 2000.0F * Mth.TWO_PI);
-			int grey = TalkLook.VANILLA ? 0x40 + (int) (0x60 * (1.0F - beat)) : (int) (0xA8 * beat);
+			int grey = TalkLook.LIGHT ? 0x40 + (int) (0x60 * (1.0F - beat)) : (int) (0xA8 * beat);
 			int colour = 0xFF000000 | grey << 16 | grey << 8 | grey;
 			g.text(font, hint, x1 - PAD - font.width(hint), y1 - PAD - font.lineHeight + 1, colour, TalkLook.shadow());
 		}

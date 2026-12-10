@@ -24,15 +24,22 @@ import net.minecraft.resources.Identifier;
  * styled around vanilla, then another theme based on ours, following the texturelook logic and commands": the vanilla
  * texture look ({@code /texturelook vanilla}, {@link com.jaymospowers.client.TextureLook}) leaves those mods' screens
  * exactly as they ship them, the Reason look paints them dark. Switching reloads the textures, so they change at once.
+ *
+ * <p>The dark UI ({@code /uilook dark} on the vanilla look, {@link UiStyle#NIGHT}; Andy, 2026-12-10, "our UI is a bit
+ * bright") paints them in its charcoal too, and with them vanilla's own container screens ({@link #NIGHT_TEXTURES}: chests,
+ * furnaces, the crafting table, the anvil and the rest, the recipe book beside them), whose labels turn light the same
+ * way. The creative inventory stays as vanilla draws it: its tabs are sprites this doesn't reach.
  */
 public final class DarkPanels {
 	/** Vanilla's inventory greys (panel, bevel light, bevel shade, slot, slot edge, a mid step) and what each becomes. */
 	private static final int[][] SWAPS = {
 		{0xC6C6C6, UiStyle.WINDOW_BODY}, {0xC7C7C7, UiStyle.WINDOW_BODY}, {0xFFFFFF, UiStyle.WINDOW_LIGHT}, {0x555555, UiStyle.WINDOW_SHADE},
-		{0x8B8B8B, UiStyle.WINDOW_CANVAS}, {0x373737, UiStyle.WINDOW_EDGE}, {0x6F6F6F, 0xFF19191D},
+		{0x8B8B8B, UiStyle.WINDOW_CANVAS}, {0x373737, UiStyle.WINDOW_EDGE}, {0x6F6F6F, UiStyle.NIGHT ? 0xFF1A1A1A : 0xFF19191D},
 	};
-	/** Vanilla's label grey, and what it is drawn as on a repainted screen. */
-	private static final int LABEL = 0xFF404040, LABEL_LIGHT = 0xFFD8D8E0;
+	/** The crafter's own slot greys (its toggled-off frame), on the dark UI's vanilla screens only. */
+	private static final int[][] NIGHT_SWAPS = {{0xADADAD, 0xFF3A3A3A}, {0x737373, 0xFF262626}, {0x383838, 0xFF0C0C0C}};
+	/** Vanilla's label grey, and what it is drawn as on a repainted screen (the dark UI's a plain light grey). */
+	private static final int LABEL = 0xFF404040, LABEL_LIGHT = UiStyle.NIGHT ? 0xFFE0E0E0 : 0xFFD8D8E0;
 
 	private static final Set<Identifier> TEXTURES = Set.of(
 		id("minecraft", "container/inventory"),
@@ -48,6 +55,37 @@ public final class DarkPanels {
 		id("voicechat", "gui_audio_devices"), id("voicechat", "gui_create_group"), id("voicechat", "gui_enter_password"),
 		id("voicechat", "gui_group"), id("voicechat", "gui_join_group"), id("voicechat", "gui_voicechat"),
 		id("voicechat", "gui_voicechat_settings"), id("voicechat", "gui_volumes"));
+
+	/** Vanilla's container screens' textures, repainted on the dark UI only (the Reason look leaves them to its own packs). */
+	private static final Set<Identifier> NIGHT_TEXTURES = Set.of(
+		id("minecraft", "container/generic_54"), id("minecraft", "container/shulker_box"), id("minecraft", "container/furnace"),
+		id("minecraft", "container/blast_furnace"), id("minecraft", "container/smoker"), id("minecraft", "container/crafting_table"),
+		id("minecraft", "container/crafter"), id("minecraft", "container/dispenser"), id("minecraft", "container/hopper"),
+		id("minecraft", "container/brewing_stand"), id("minecraft", "container/anvil"), id("minecraft", "container/smithing"),
+		id("minecraft", "container/enchanting_table"), id("minecraft", "container/grindstone"), id("minecraft", "container/loom"),
+		id("minecraft", "container/cartography_table"), id("minecraft", "container/stonecutter"), id("minecraft", "container/beacon"),
+		id("minecraft", "container/horse"), id("minecraft", "container/nautilus"), id("minecraft", "container/villager"),
+		id("minecraft", "recipe_book"));
+
+	/** The vanilla screens that draw them (and every screen extending one, as a mod's chest often does). */
+	private static final Set<String> NIGHT_SCREENS = Set.of(
+		"net.minecraft.client.gui.screens.inventory.ContainerScreen",
+		"net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen",
+		"net.minecraft.client.gui.screens.inventory.AbstractFurnaceScreen",
+		"net.minecraft.client.gui.screens.inventory.CraftingScreen",
+		"net.minecraft.client.gui.screens.inventory.CrafterScreen",
+		"net.minecraft.client.gui.screens.inventory.DispenserScreen",
+		"net.minecraft.client.gui.screens.inventory.HopperScreen",
+		"net.minecraft.client.gui.screens.inventory.BrewingStandScreen",
+		"net.minecraft.client.gui.screens.inventory.ItemCombinerScreen",
+		"net.minecraft.client.gui.screens.inventory.EnchantmentScreen",
+		"net.minecraft.client.gui.screens.inventory.GrindstoneScreen",
+		"net.minecraft.client.gui.screens.inventory.LoomScreen",
+		"net.minecraft.client.gui.screens.inventory.CartographyTableScreen",
+		"net.minecraft.client.gui.screens.inventory.StonecutterScreen",
+		"net.minecraft.client.gui.screens.inventory.BeaconScreen",
+		"net.minecraft.client.gui.screens.inventory.AbstractMountInventoryScreen",
+		"net.minecraft.client.gui.screens.inventory.MerchantScreen");
 
 	/** The screens that draw those textures (a screen that extends one counts). */
 	private static final Set<String> SCREENS = Set.of(
@@ -85,14 +123,18 @@ public final class DarkPanels {
 		return Identifier.fromNamespaceAndPath(namespace, "textures/gui/" + name + ".png");
 	}
 
-	/** True while the other mods' screens are painted dark: the Reason look (false: the vanilla look leaves them grey). */
+	/**
+	 * True while the other mods' screens are painted dark: the Reason look, or the dark UI on the vanilla look (false: the
+	 * light vanilla look leaves them grey).
+	 */
 	public static boolean dark() {
-		return !com.jaymospowers.client.TextureLook.vanilla();
+		return !com.jaymospowers.client.TextureLook.vanilla() || UiStyle.NIGHT;
 	}
 
 	/** Swaps vanilla's inventory greys in {@code image} for the dark window's, if {@code texture} is one of ours to repaint. */
 	public static void repaint(Identifier texture, NativeImage image) {
-		if (!dark() || !TEXTURES.contains(texture)) {
+		boolean night = UiStyle.NIGHT && NIGHT_TEXTURES.contains(texture);
+		if (!dark() || !(night || TEXTURES.contains(texture))) {
 			return;
 		}
 		for (int y = 0; y < image.getHeight(); y++) {
@@ -101,14 +143,25 @@ public final class DarkPanels {
 				if (pixel >>> 24 != 0xFF) {
 					continue;
 				}
-				for (int[] swap : SWAPS) {
-					if ((pixel & 0xFFFFFF) == swap[0]) {
-						image.setPixel(x, y, swap[1]);
-						break;
-					}
+				int to = swap(SWAPS, pixel);
+				if (to == 0 && night) {
+					to = swap(NIGHT_SWAPS, pixel);
+				}
+				if (to != 0) {
+					image.setPixel(x, y, to);
 				}
 			}
 		}
+	}
+
+	/** What {@code pixel} becomes under {@code swaps}, or 0 when it isn't one of their greys. */
+	private static int swap(int[][] swaps, int pixel) {
+		for (int[] swap : swaps) {
+			if ((pixel & 0xFFFFFF) == swap[0]) {
+				return swap[1];
+			}
+		}
+		return 0;
 	}
 
 	/** The colour to draw text in: vanilla's label grey turned light while a repainted screen is open, else unchanged. */
@@ -122,7 +175,7 @@ public final class DarkPanels {
 
 	private static boolean repainted(Class<?> type) {
 		for (Class<?> c = type; c != null && c != Screen.class; c = c.getSuperclass()) {
-			if (SCREENS.contains(c.getName())) {
+			if (SCREENS.contains(c.getName()) || UiStyle.NIGHT && NIGHT_SCREENS.contains(c.getName())) {
 				return true;
 			}
 		}
