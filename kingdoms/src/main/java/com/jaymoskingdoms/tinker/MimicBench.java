@@ -53,6 +53,11 @@ public final class MimicBench {
 	private static final Set<Identifier> BENCHES = Set.of(Identifier.withDefaultNamespace("crafting_table"), Identifier.withDefaultNamespace("smithing_table"));
 
 	public static final int NOTEBOOK = 0, SHOP = 1;
+
+	/** {@code player}'s Tinkerer level (0 to 25; Jaymo's Powers opens nanite powers faster as it grows). */
+	public static int tinkererLevel(ServerPlayer player) {
+		return com.jaymoskingdoms.ClassTrees.level(player, com.jaymoskingdoms.Classes.PlayerClass.TINKERER);
+	}
 	public static final int BUILD = 0, BUY = 1, LEARN = 2, BUY_CANISTER = 3, BUY_SMOKE = 4;
 
 	/**
@@ -208,6 +213,8 @@ public final class MimicBench {
 					}
 					give(player, m);
 					ok = true;
+					// (Andy's nanite pick A7, line R2) Tock, if it lives in them: "Holding the parts. Go on."
+					com.jaymoskingdoms.PowersCompat.tockRemark(player, "bench.build");
 					said = Component.translatable("message.jaymoskingdoms.mimic.built", gadgetName(m));
 				}
 			}
@@ -311,7 +318,7 @@ public final class MimicBench {
 	}
 
 	/** Whether a bench is within {@link #BENCH_RANGE} of {@code player}. */
-	static boolean nearBench(ServerPlayer player) {
+	public static boolean nearBench(ServerPlayer player) {
 		BlockPos at = player.blockPosition();
 		for (BlockPos pos : BlockPos.betweenClosed(at.offset(-BENCH_RANGE, -2, -BENCH_RANGE), at.offset(BENCH_RANGE, 2, BENCH_RANGE))) {
 			Identifier id = BuiltInRegistries.BLOCK.getKey(player.level().getBlockState(pos).getBlock());

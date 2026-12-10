@@ -140,6 +140,24 @@ public final class HairLooks {
 		};
 	}
 
+	/** Where a tied-down afro's bun sits: low at the back of the head, out of the way ({@link HairGrowth#tuck}). */
+	static final int LOW = HairState.POSE_BOTTOM;
+	/**
+	 * One in this many people with afro hair wears it out (Andy, 2026-12-09: "only 2% wear it out"): afro is one head of hair
+	 * in five ({@link #structure}), so one villager in fifty. The rest keep it tied down ({@link HairGrowth#TUCKED}).
+	 */
+	static final int AFRO_OUT_ONE_IN = 10;
+
+	/** Whether {@code who}'s hair is afro. */
+	static boolean afro(LivingEntity who, HairGrowth.State s) {
+		return "afro".equals(structure(who, s));
+	}
+
+	/** Whether {@code who}, if their hair is afro, is one of the few who wear it out (by their UUID). */
+	static boolean wearsAfroOut(LivingEntity who) {
+		return Math.floorMod(who.getUUID().getMostSignificantBits() >>> 32, (long)AFRO_OUT_ONE_IN) == 0;
+	}
+
 	/** {@code who}'s hair type: the one they picked, or one of straight, wavy and afro by their UUID. */
 	static String structure(LivingEntity who, HairGrowth.State s) {
 		String picked = s.shape().structure();

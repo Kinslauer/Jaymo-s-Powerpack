@@ -18,7 +18,7 @@
 	"commands.jaymospowers.wounds.unknown_part": "That creature has no such part",
 	"death.attack.jaymospowers.wounds": "%1$s died of their wounds",
 	"death.attack.jaymospowers.wounds.player": "%1$s died of wounds dealt by %2$s",
-	"message.jaymospowers.downed.down": "You're down. Crawl to safety, or wait for someone to bring you round.",
+	"message.jaymospowers.downed.down": "You're down. Crawl to safety, or wait for someone to bring you round. Hold use to eat or drink what's in your hand.",
 	"message.jaymospowers.downed.give_up": "You're down. Hold sneak to give up, tap it to roll over",
 	"message.jaymospowers.downed.give_up_hurt": "%s too hurt to get up. Hold sneak to give up, tap it to roll over",
 	"message.jaymospowers.downed.heal_struggled": "With the %s, you drag yourself to your feet.",

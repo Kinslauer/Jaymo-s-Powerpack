@@ -7,6 +7,8 @@ import com.jaymospowers.api.Power;
 import com.jaymospowers.api.PowerKey;
 import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.core.Fate;
+import com.jaymospowers.core.Roads;
+import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.core.PowerInput;
 import com.jaymospowers.core.Powers;
 import com.mojang.serialization.Codec;
@@ -120,6 +122,11 @@ public final class GravityPower implements Power {
 	public static final int LIFT_MAX_TICKS = 120;
 	public static final int LIFT_COOLDOWN = 160;
 	/**
+	 * Power parity 4 (Andy's pick, 2026-12-09): each Flourish tier takes a tenth off the Lift and Gravity Well cooldowns
+	 * and adds a tenth to Weightless's time (half off and half again at tier 5), as Cryokinesis pays out.
+	 */
+	public static final float FLOURISH_PER_TIER = 0.10F;
+	/**
 	 * A person (player or humanoid mob) Lift takes off the ground digs its hands in and holds on this long (ticks) before
 	 * it's torn loose and pulled away (drawn by GravityGraspPose).
 	 */
@@ -169,6 +176,10 @@ public final class GravityPower implements Power {
 	/** Crushed creatures weigh this many times more (gravity multiplier) for {@code CRUSH_PIN_TICKS}. */
 	static final double CRUSH_WEIGHT = 3.0;
 	static final int CRUSH_PIN_TICKS = 60;
+	/** Kneel (light road): held this much longer (ticks). Collapse (dark road): the radius grows by this factor, and a downed body takes this much. */
+	static final int CRUSH_KNEEL_EXTRA_TICKS = 20;
+	static final double CRUSH_COLLAPSE_RADIUS_FACTOR = 2.0;
+	static final float CRUSH_DOWNED_DAMAGE = 30.0F;
 	static final double CRUSH_SLAM = 1.6;
 	static final int CRUSH_COOLDOWN_MIN = 120, CRUSH_COOLDOWN_MAX = 400;
 	/**
@@ -338,6 +349,12 @@ public final class GravityPower implements Power {
 	/** On a player: weightless right now (everyone sees the drift). */
 	public static final AttachmentType<Boolean> WEIGHTLESS_ON = AttachmentRegistry.create(JaymosPowers.id("gravity_weightless"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
+	/**
+	 * On a gravity user, for their own client: their Lift has its creature by the throat, so the next left click is the
+	 * slam (out of the choke, a click on a held creature in arm's reach is a plain blow: power parity 4's juggle).
+	 */
+	public static final AttachmentType<Boolean> CHOKING = AttachmentRegistry.create(JaymosPowers.id("gravity_choking"),
+		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
 	/** On a gravity user: what their Lift holds (entity id), so everyone sees the arm reach for it. */
 	public static final AttachmentType<Integer> GRIP = AttachmentRegistry.create(JaymosPowers.id("gravity_grip"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
@@ -484,7 +501,7 @@ public final class GravityPower implements Power {
 	private static final List<Pinned> PINNED = new ArrayList<>();
 	private static final Map<UUID, Touch> TOUCHED = new HashMap<>();
 	/** True while Crush is landing its blows (so its kills count as deaths by weight, unlike a sword's). */
-	private static boolean crushing;
+	static boolean crushing;
 
 	private GravityPower() {
 	}
@@ -495,6 +512,7 @@ public final class GravityPower implements Power {
 		com.jaymospowers.elemental.ElementalCorruption.register(INSTANCE, new GravityWrath());
 		JaymosPowers.LOGGER.debug("gravity attachments: {} {} {} {} {} {}", COOLDOWNS, WEIGHTLESS_ON, LIFTED, KILLS, GRIP, SLAM_POSE, KNEEL);
 		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(GravityGrip.TYPE, GravityGrip.CODEC);
+		GravityJuggle.init();
 		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay().register(GravityMeteorBurst.TYPE, GravityMeteorBurst.CODEC);
 		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.serverboundPlay().register(GravityReel.TYPE, GravityReel.CODEC);
 		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(GravityReel.TYPE, (payload, ctx) -> {
@@ -554,6 +572,8 @@ public final class GravityPower implements Power {
 			GravitySkyfall.clear();
 			GravityOrbit.clear();
 			GravitySideFall.clear();
+			GravityJuggle.clear();
+			GravityFallKick.clear();
 			GravityForward.clear();
 			GravityCometRam.clear();
 			GravityWalk.clear();
@@ -608,6 +628,36 @@ public final class GravityPower implements Power {
 		return player.level().getGameTime() >= cooldowns(player).get(ability);
 	}
 
+	/** Lift's choke on or off, and the owner's client told (see {@link #CHOKING}). */
+	private static void choke(ServerPlayer player, State state, boolean on) {
+		state.choking = on;
+		if (on) {
+			player.setAttached(CHOKING, true);
+		} else if (player.getAttached(CHOKING) != null) {
+			player.removeAttached(CHOKING);
+		}
+	}
+
+	/** The Flourish meter's payout (either side: the meter is synced to its owner): 1 + a tenth a tier. */
+	public static float flourishScale(Player player) {
+		return 1.0F + FLOURISH_PER_TIER * com.jaymospowers.combat.Flourish.tier(player);
+	}
+
+	/** Lift's cooldown, shorter by a tenth for each Flourish tier. */
+	public static int liftCooldown(Player player) {
+		return Math.round(LIFT_COOLDOWN * (2.0F - flourishScale(player)));
+	}
+
+	/** The Gravity Well's cooldown (sneak+G's sideways fall too), shorter by a tenth for each Flourish tier. */
+	public static int wellCooldown(Player player) {
+		return Math.round(WELL_COOLDOWN * (2.0F - flourishScale(player)));
+	}
+
+	/** How long Weightless lasts, longer by a tenth for each Flourish tier. */
+	static int weightlessTicks(Player player) {
+		return Math.round(WEIGHTLESS_MAX_TICKS * flourishScale(player));
+	}
+
 	private static void cool(ServerPlayer player, int ability, int ticks) {
 		player.setAttached(COOLDOWNS, cooldowns(player).with(ability, player.level().getGameTime() + ticks));
 	}
@@ -631,6 +681,7 @@ public final class GravityPower implements Power {
 		GravityWalk.stop(player);
 		GravityRockFlight.stop(player);
 		GravityForward.stop(player);
+		GravityFallKick.stop(player);
 		GravityCometRam.stop(player);
 		GravityRocks.dismiss(player, true);
 	}
@@ -643,6 +694,7 @@ public final class GravityPower implements Power {
 		}
 		setWeightless(player, false);
 		GravityForward.forget(player);
+		GravityFallKick.forget(player);
 		GravityCometRam.forget(player);
 		GravityRocks.forget(player);
 		GravityWalk.stop(player);
@@ -669,7 +721,7 @@ public final class GravityPower implements Power {
 	@Override
 	public boolean allowsFloating(ServerPlayer player) {
 		return player.getAttached(WEIGHTLESS_ON) != null || GravitySkyfall.riding(player) || GravityForward.falling(player)
-			|| GravityCometRam.ramming(player) || GravityWalk.walking(player) || GravityPlanets.falling(player);
+			|| GravityFallKick.kicking(player) || GravityCometRam.ramming(player) || GravityWalk.walking(player) || GravityPlanets.falling(player);
 	}
 
 	// ---------------------------------------------------------------- keys
@@ -761,7 +813,8 @@ public final class GravityPower implements Power {
 					if (riding && !toggles) {
 						// not yet mastered: you ride only while V is held
 						GravityRockFlight.stop(player);
-					} else if (!riding && state.vDownAt >= 0) {
+					} else if (!riding && state.vDownAt >= 0 && !GravityFallKick.start(player)) {
+						// (power parity 4) a tap while locked on is the fall-kick; otherwise Weightless
 						toggleWeightless(player, state);
 					}
 					state.vDownAt = -1;
@@ -769,7 +822,14 @@ public final class GravityPower implements Power {
 			}
 			case ABILITY_4 -> {
 				if (down) {
-					if (!state.chunkHold && state.ripFrom < 0 && ready(player, CRUSH) && liftedCreature(player, state) instanceof LivingEntity target) {
+					if (!state.chunkHold && state.ripFrom < 0 && ready(player, CRUSH) && liftedCreature(player, state) instanceof LivingEntity target
+						&& GravityJuggle.struck(player, target)) {
+						// (power parity 4) R+B on a held creature you've already struck: the juggle's finisher, slammed down
+						juggleSlam(player, state, target);
+						int cooldown = GravityGutPunch.COOLDOWN;
+						player.setAttached(COOLDOWNS, cooldowns(player).withCrush(player.level().getGameTime() + cooldown, cooldown));
+						state.crushFrom = -1;
+					} else if (!state.chunkHold && state.ripFrom < 0 && ready(player, CRUSH) && liftedCreature(player, state) instanceof LivingEntity target) {
 						// R+B: Inversion, the held creature yanked in for a gut punch
 						dropLift(player, state, true);
 						// (Collapse's plummet on letting go gives way to the yank)
@@ -901,7 +961,7 @@ public final class GravityPower implements Power {
 		}
 		// a boss shrugs off its first lifts (Kingdoms' legendary resistances): the hold slips off its hide
 		if (target instanceof LivingEntity bossy && com.jaymospowers.compat.KingdomsCompat.shrugs(bossy)) {
-			cool(player, LIFT, LIFT_COOLDOWN);
+			cool(player, LIFT, liftCooldown(player));
 			fizzle(player);
 			return;
 		}
@@ -917,7 +977,7 @@ public final class GravityPower implements Power {
 		state.liftTarget = target.getId();
 		com.jaymospowers.core.trials.PowerTrials.count(target instanceof LivingEntity ? player : null, "gravity.lift", 1);
 		state.liftTicks = 0;
-		state.choking = false;
+		choke(player, state, false);
 		state.drawing = false;
 		state.liftWasNoGravity = target.isNoGravity();
 		player.setAttached(GRIP, target.getId());
@@ -967,7 +1027,7 @@ public final class GravityPower implements Power {
 			com.jaymospowers.ground.ThrownRocks.hurlDropped(player);
 		}
 		if (state.choking && !(target instanceof LivingEntity)) {
-			state.choking = false;
+			choke(player, state, false);
 		}
 		if (state.drawing && target instanceof ItemEntity item) {
 			drawIn(player, state, item);
@@ -1059,11 +1119,11 @@ public final class GravityPower implements Power {
 			state.hurlAt = -1;
 			com.jaymospowers.ground.ThrownRocks.hurlDropped(player);
 		}
-		state.choking = false;
+		choke(player, state, false);
 		state.chunkHold = false;
 		player.removeAttached(GRIP);
 		if (cooldown) {
-			cool(player, LIFT, LIFT_COOLDOWN);
+			cool(player, LIFT, liftCooldown(player));
 		}
 		if (entity == null) {
 			return;
@@ -1139,7 +1199,7 @@ public final class GravityPower implements Power {
 				}
 			} else if (entity instanceof LivingEntity living && living.isAlive() && com.jaymospowers.core.Mastery.isUnlocked(player, PowerKey.ABILITY_1)) {
 				// the Push: away, far, and through
-				state.choking = false;
+				choke(player, state, false);
 				dropLiftQuietly(player, state, living);
 				touch(living, player);
 				GravityPush.push(player, living);
@@ -1175,7 +1235,7 @@ public final class GravityPower implements Power {
 		}
 		ServerLevel level = player.level();
 		if (!state.choking) {
-			state.choking = true;
+			choke(player, state, true);
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.8F, 0.6F);
 			level.sendParticles(MagicFx.VOID, target.getX(), target.getEyeY(), target.getZ(), 15, 0.2, 0.2, 0.2, 0.05);
 			return;
@@ -1191,7 +1251,7 @@ public final class GravityPower implements Power {
 		float breakHardness = ascended ? SLAM_BREAK_ASCENDED : abilities >= 4 ? SLAM_BREAK_LEVEL_4 : abilities >= 3 ? SLAM_BREAK_LEVEL_3 : 0.0F;
 		double weight = SLAM_WEIGHT_BASE + SLAM_WEIGHT_PER_LEVEL * abilities + (ascended ? SLAM_WEIGHT_PER_LEVEL : 0.0);
 		// let go of it (no throw), then drive it down
-		state.choking = false;
+		choke(player, state, false);
 		dropLiftQuietly(player, state, target);
 		touch(target, player);
 		modifier(target, Attributes.GRAVITY, SLAM_ID, weight, true);
@@ -1220,6 +1280,37 @@ public final class GravityPower implements Power {
 		// the heavy ones get one of the full overhead slams, at random
 		int style = heavy ? 1 + level.getRandom().nextInt(SLAM_STYLES) : 0;
 		player.setAttached(SLAM_POSE, new SlamPose(level.getGameTime(), rise, -1L, style, aerial));
+		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.WARDEN_ATTACK_IMPACT, SoundSource.PLAYERS, 1.0F, 0.6F);
+	}
+
+	/**
+	 * Power parity 4: the juggle's finisher (B on a held creature you've struck, {@link GravityJuggle}). Let go of and
+	 * driven straight into the ground as Lift's own slam is, after a short haul up, for the streak's damage
+	 * ({@link GravityJuggle#damage}); it sinks it one block deep, as Lift's weakest slam does.
+	 */
+	private static void juggleSlam(ServerPlayer player, State state, LivingEntity target) {
+		ServerLevel level = player.level();
+		int abilities = com.jaymospowers.core.Mastery.unlocked(player);
+		boolean ascended = Fate.isAscended(player);
+		boolean heavy = target.getBbWidth() * target.getBbHeight() > HEAVY_SLAM_SIZE || target instanceof Player
+			|| target instanceof net.minecraft.world.entity.monster.zombie.Zombie;
+		float damage = GravityJuggle.damage(player);
+		GravityJuggle.spent(player);
+		choke(player, state, false);
+		dropLiftQuietly(player, state, target);
+		PLUMMETS.removeIf(p -> p.entity().equals(target.getUUID()));
+		touch(target, player);
+		double weight = SLAM_WEIGHT_BASE + SLAM_WEIGHT_PER_LEVEL * abilities + (ascended ? SLAM_WEIGHT_PER_LEVEL : 0.0);
+		modifier(target, Attributes.GRAVITY, SLAM_ID, weight, true);
+		int rise = SLAM_RISE_MIN;
+		double down = SLAM_SPEED + SLAM_SPEED_PER_LEVEL * (abilities + (ascended ? 1 : 0));
+		target.setDeltaMovement(0.0, SLAM_RISE_SPEED, 0.0);
+		target.needsSync = true;
+		target.syncVelocity = true;
+		SLAMS.removeIf(s -> s.entity().equals(target.getUUID()));
+		SLAMS.add(new Slam(level.dimension(), target.getUUID(), player.getUUID(), damage, 0.0F, level.getGameTime(), rise, down, 1, false));
+		int style = heavy ? 1 + level.getRandom().nextInt(SLAM_STYLES) : 0;
+		player.setAttached(SLAM_POSE, new SlamPose(level.getGameTime(), rise, -1L, style, false));
 		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.WARDEN_ATTACK_IMPACT, SoundSource.PLAYERS, 1.0F, 0.6F);
 	}
 
@@ -1528,7 +1619,7 @@ public final class GravityPower implements Power {
 			com.jaymospowers.ground.ThrownRocks.hurlDropped(player);
 		}
 		player.removeAttached(GRIP);
-		cool(player, LIFT, LIFT_COOLDOWN);
+		cool(player, LIFT, liftCooldown(player));
 		modifier(target, Attributes.GRAVITY, LIFT_ID, 0.0, false);
 		target.removeAttached(LIFTED);
 		target.removeAttached(HELD);
@@ -1798,13 +1889,13 @@ public final class GravityPower implements Power {
 		}
 		if (player.isShiftKeyDown()) {
 			// sneak+G: no well; down turns sideways around you, and everything falls outward into the walls
-			cool(player, WELL, WELL_COOLDOWN);
+			cool(player, WELL, wellCooldown(player));
 			GravitySideFall.well(player);
 			return;
 		}
 		Vec3 at = player.position();
 		WELLS.add(new Well(player.level().dimension(), at, player.getUUID(), player.level().getGameTime() + WELL_TICKS, false));
-		cool(player, WELL, WELL_COOLDOWN);
+		cool(player, WELL, wellCooldown(player));
 		player.level().playSound(null, at.x, at.y, at.z, SoundEvents.PORTAL_TRIGGER, SoundSource.PLAYERS, 0.5F, 1.8F);
 		// it goes off in a swelling bubble that shoves the ground up around it
 		GravityShockwave.start(player.level(), at, player);
@@ -1886,7 +1977,11 @@ public final class GravityPower implements Power {
 		}
 		ServerLevel level = player.level();
 		boolean collapsed = Fate.isCorrupted(player);
-		double radius = baseRadius + (collapsed ? COLLAPSE_RADIUS_BONUS : 0.0);
+		// two roads: Kneel (light) forces only those set on you down, a second longer and with no harm;
+		// Collapse (dark) is twice the radius, takes everyone to their knees, and crushes the already downed
+		boolean dark = Roads.dark(player, "gravity");
+		double radius = (baseRadius + (collapsed ? COLLAPSE_RADIUS_BONUS : 0.0)) * (dark ? CRUSH_COLLAPSE_RADIUS_FACTOR : 1.0);
+		int pinTicks = dark ? CRUSH_PIN_TICKS : CRUSH_PIN_TICKS + CRUSH_KNEEL_EXTRA_TICKS;
 		float pressure = (0.5F + 0.5F * charge) * (collapsed ? COLLAPSE_DAMAGE : 1.0F);
 		// Collapsing Horizon's ring comes down with it, in a shockwave
 		GravityOrbit.shockwave(player, at, radius);
@@ -1896,14 +1991,27 @@ public final class GravityPower implements Power {
 			if (target.getBoundingBox().getCenter().distanceToSqr(at) > (radius + 1.5) * (radius + 1.5)) {
 				continue;
 			}
+			if (!dark && !Roads.setOn(player, target)) {
+				continue;
+			}
 			touch(target, player);
 			com.jaymospowers.core.trials.PowerTrials.count(player, "gravity.crush", 1);
 			Vec3 v = target.getDeltaMovement();
 			target.setDeltaMovement(v.x * 0.3, -CRUSH_SLAM * (0.4 + charge), v.z * 0.3);
 			target.needsSync = true;
 			target.syncVelocity = true;
-			// no harm to them, only to what they wear
+			if (dark && Downed.isDowned(target) && !Roads.friend(player, target)) {
+				// Collapse: someone already down is crushed flat
+				hurtByWeight(target, player, CRUSH_DOWNED_DAMAGE);
+				if (!target.isAlive()) {
+					continue;
+				}
+			}
+			// no harm to them, only to what they wear (Kneel: none at all)
 			int armor = target.getArmorValue();
+			if (!dark) {
+				armor = 0;
+			}
 			if (armor > 0) {
 				crushing = true;
 				try {
@@ -1916,14 +2024,17 @@ public final class GravityPower implements Power {
 			if (com.jaymospowers.compat.KingdomsCompat.shrugs(target)) {
 				continue;
 			}
-			target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, CRUSH_PIN_TICKS, CRUSH_PIN_SLOWNESS), player);
-			target.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, CRUSH_PIN_TICKS, 128, false, false), player);
+			target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, pinTicks, CRUSH_PIN_SLOWNESS), player);
+			target.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, pinTicks, 128, false, false), player);
 			modifier(target, Attributes.GRAVITY, CRUSH_ID, CRUSH_WEIGHT, true);
 			PINNED.removeIf(p -> p.entity().equals(target.getUUID()));
-			PINNED.add(new Pinned(level.dimension(), target.getUUID(), level.getGameTime() + CRUSH_PIN_TICKS));
-			kneel(target, level.getGameTime() + CRUSH_PIN_TICKS);
+			PINNED.add(new Pinned(level.dimension(), target.getUUID(), level.getGameTime() + pinTicks));
+			kneel(target, level.getGameTime() + pinTicks);
 		}
 		flatten(level, at, radius, player);
+		if (dark) {
+			MagicFx.ring(level, at, (float)radius, 0x3A1F5C);
+		}
 		// a ring slamming outward along the ground
 		for (int i = 0; i < 24; i++) {
 			double a = i / 24.0 * Math.PI * 2.0;
@@ -2056,6 +2167,7 @@ public final class GravityPower implements Power {
 			crushZone(player, state);
 		}
 		GravityForward.tick(player);
+		GravityFallKick.tick(player);
 		GravityCometRam.tick(player);
 		if (player.getAttached(WEIGHTLESS_ON) != null) {
 			state.weightlessTicks++;
@@ -2066,7 +2178,7 @@ public final class GravityPower implements Power {
 				heavyAura(player);
 			}
 			player.causeFoodExhaustion(WEIGHTLESS_EXHAUSTION);
-			if (state.weightlessTicks >= WEIGHTLESS_MAX_TICKS || player.isInWater() || player.getFoodData().getFoodLevel() <= 0) {
+			if (state.weightlessTicks >= weightlessTicks(player) || player.isInWater() || player.getFoodData().getFoodLevel() <= 0) {
 				endWeightless(player, state, WEIGHTLESS_COOLDOWN);
 			}
 		}
@@ -2562,5 +2674,12 @@ public final class GravityPower implements Power {
 
 	static void fizzle(ServerPlayer player) {
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SHULKER_BULLET_HIT, SoundSource.PLAYERS, 0.4F, 1.6F);
+	}
+
+	/** (Andy's pick D4, draining) every cooldown it has running ends now. */
+	@Override
+	public void refresh(ServerPlayer player) {
+		GravityCooldowns c = player.getAttachedOrElse(COOLDOWNS, GravityCooldowns.NONE);
+		player.setAttached(COOLDOWNS, new GravityCooldowns(0L, 0L, 0L, 0L, 0L, c.crushLength(), c.singularityLength()));
 	}
 }

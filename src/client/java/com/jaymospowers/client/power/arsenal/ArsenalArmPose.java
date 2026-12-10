@@ -1,6 +1,8 @@
 package com.jaymospowers.client.power.arsenal;
 
+import com.jaymospowers.armory.BodyWeapons;
 import com.jaymospowers.armory.FlintlockDraw;
+import com.jaymospowers.armory.FlintlockString;
 import com.jaymospowers.power.arsenal.ArsenalFlintlock;
 import com.jaymospowers.power.arsenal.ArsenalReach;
 import java.util.HashMap;
@@ -28,6 +30,10 @@ import net.minecraft.world.phys.Vec3;
  * <p>
  * And the spare flintlock's draw ({@link #DRAW_KEY}, {@link FlintlockDraw}): the main hand drops to the belt, then
  * brings the gun up in front.
+ * <p>
+ * And the four-pistol string ({@link #STRING_KEY}, {@link FlintlockString}): after the shot the hand takes the spent
+ * pistol back to its home (across to the chest or the sash), crosses to the next one's home and brings it up, the gun
+ * hold (TaCZ's) coming back underneath as it rises. The arm angles for each home are first guesses, to tune in game.
  */
 public final class ArsenalArmPose {
 	public static final RenderStateDataKey<Pose> KEY = RenderStateDataKey.create(() -> "jaymospowers:arsenal_reach_arm");
@@ -51,6 +57,15 @@ public final class ArsenalArmPose {
 	private static final float BELT_Z = 0.15F;
 	private static final float DRAWN_X = -1.2F;
 	private static final float DRAW_BLEND_TICKS = 3.0F;
+
+	/** The four-pistol string: ticks since the shot, and the homes it goes from and to ({@link BodyWeapons.Home} ordinals, -1 none). */
+	public record StringPose(float t, int from, int to) {
+	}
+
+	public static final RenderStateDataKey<StringPose> STRING_KEY = RenderStateDataKey.create(() -> "jaymospowers:flintlock_string");
+	/** Ticks of the string the arm takes to blend in after the kick, to cross between homes, and to rise. */
+	private static final float STRING_IN_FROM = 1.0F;
+	private static final float STRING_CROSS_TICKS = 3.0F;
 
 	/** Ticks into a spare flintlock's draw. */
 	public static final RenderStateDataKey<Float> DRAW_KEY = RenderStateDataKey.create(() -> "jaymospowers:flintlock_draw");
@@ -112,10 +127,12 @@ public final class ArsenalArmPose {
 			state.setData(KEY, null);
 			state.setData(AIM_KEY, null);
 			state.setData(DRAW_KEY, null);
+			state.setData(STRING_KEY, null);
 			return;
 		}
 		extractAim(player, state, partialTicks);
 		extractDraw(player, state, partialTicks);
+		extractString(player, state, partialTicks);
 		float t = time(player, partialTicks);
 		if (t < 0.0F || t > ArsenalReach.CLOSE_END) {
 			state.setData(KEY, null);
@@ -144,6 +161,14 @@ public final class ArsenalArmPose {
 		Minecraft minecraft = Minecraft.getInstance();
 		float t = draw == null || minecraft.level == null ? -1.0F : minecraft.level.getGameTime() - draw.start() + partialTicks;
 		state.setData(DRAW_KEY, t < 0.0F || t > FlintlockDraw.DONE_TICKS ? null : t);
+	}
+
+	private static void extractString(Player player, AvatarRenderState state, float partialTicks) {
+		FlintlockString.Draw draw = player.getAttached(FlintlockString.STRING);
+		Minecraft minecraft = Minecraft.getInstance();
+		float t = draw == null || minecraft.level == null ? -1.0F : minecraft.level.getGameTime() - draw.start() + partialTicks;
+		state.setData(STRING_KEY, t < 0.0F || t > FlintlockString.DONE_TICKS || draw.from() < 0 && draw.to() < 0 ? null
+			: new StringPose(t, draw.from(), draw.to()));
 	}
 
 	private static void extractAim(Player player, AvatarRenderState state, float partialTicks) {
@@ -226,6 +251,7 @@ public final class ArsenalArmPose {
 		}
 		applyAim(model, state);
 		applyDraw(humanoid, avatar);
+		applyString(humanoid, avatar);
 		Pose pose = avatar.getData(KEY);
 		if (pose == null) {
 			return;
@@ -255,6 +281,46 @@ public final class ArsenalArmPose {
 		float y = Mth.lerp(up, 0.0F, -outward * AIM_INWARD);
 		float z = Mth.lerp(up, outward * BELT_Z, 0.0F);
 		set(arm, x, y, z, amount);
+	}
+
+	private static void applyString(HumanoidModel<?> humanoid, AvatarRenderState avatar) {
+		StringPose pose = avatar.getData(STRING_KEY);
+		if (pose == null) {
+			return;
+		}
+		ModelPart arm = avatar.mainArm == HumanoidArm.LEFT ? humanoid.leftArm : humanoid.rightArm;
+		float outward = arm == humanoid.rightArm ? 1.0F : -1.0F;
+		float[] from = homeArm(pose.from() >= 0 ? pose.from() : pose.to());
+		float[] to = homeArm(pose.to() >= 0 ? pose.to() : pose.from());
+		if (from == null || to == null) {
+			return;
+		}
+		float t = pose.t();
+		float swap = FlintlockString.HOLSTER_TICKS;
+		float risen = swap + STRING_CROSS_TICKS;
+		// in after the kick, to the spent one's home by the swap, across to the next's home, then up out of the pose
+		float amount = Math.min(smooth((t - STRING_IN_FROM) / (swap - STRING_IN_FROM)),
+			1.0F - smooth((t - risen) / (FlintlockString.DONE_TICKS - risen)));
+		float cross = smooth((t - swap) / STRING_CROSS_TICKS);
+		set(arm, Mth.lerp(cross, from[0], to[0]), outward * Mth.lerp(cross, from[1], to[1]), outward * Mth.lerp(cross, from[2], to[2]), amount);
+	}
+
+	/**
+	 * The right arm (x, y, z radians; y and z mirrored for a left-handed body) with its hand at a pistol home: across the
+	 * body to the left of the chest strap, to its right, low across to the sash's left, to its right. Null for any other home.
+	 */
+	private static float[] homeArm(int home) {
+		BodyWeapons.Home[] homes = BodyWeapons.Home.values();
+		if (home < 0 || home >= homes.length) {
+			return null;
+		}
+		return switch (homes[home]) {
+			case CHEST_LEFT -> new float[] {-1.35F, 0.75F, 0.0F};
+			case CHEST_RIGHT -> new float[] {-0.85F, 0.25F, 0.0F};
+			case SASH_LEFT -> new float[] {-0.55F, 0.7F, 0.0F};
+			case SASH_RIGHT -> new float[] {-0.3F, 0.2F, 0.05F};
+			default -> null;
+		};
 	}
 
 	private static void set(ModelPart part, float xRot, float yRot, float zRot, float amount) {

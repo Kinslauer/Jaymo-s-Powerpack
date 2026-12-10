@@ -130,15 +130,24 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
-		if ("root".equals(question) && (McaCompat.keeperOpening(villager, player) || McaCompat.dealingOpening(villager, player) || McaCompat.outcryOpening(villager, player)
+		if ("main".equals(question) && com.jaymoskingdoms.OpenTopics.isAnswer(answer)) {
+			// (Andy 2026-12-09) an answer to what's open between you ("Who let you in?"): their reply, then back to the wheel
+			com.jaymoskingdoms.OpenTopics.answer(player, villager, answer);
+			villager.getInteractions().stopInteracting();
+			ci.cancel();
+			return;
+		}
+		if ("root".equals(question) && (McaCompat.topicOpening(villager, player) || McaCompat.bubbleOpening(villager, player) || McaCompat.keeperOpening(villager, player) || McaCompat.dealingOpening(villager, player) || McaCompat.outcryOpening(villager, player)
 			|| McaCompat.storyOpening(villager, player)
 			|| McaCompat.outlawOpening(villager, player) || McaCompat.zfighterOpening(villager, player)
 			|| McaCompat.druidOpening(villager, player) || McaCompat.rangerOpening(villager, player) || McaCompat.temperOpening(villager, player) || McaCompat.forwardOpening(villager, player)
-			|| McaCompat.waryOpening(villager, player))) {
+			|| McaCompat.waryOpening(villager, player) || McaCompat.matterOpening(villager, player))) {
 			// (0.7.380) just after something passed between you: they open with that; (0.7.246) a shipmate, or one who knows
 			// how your story started: they open with that, and never as to a stranger; (0.7.397) an outlaw: a curt word;
 			// (0.7.405) a Z Fighter character: a line of their own; (0.7.597) one wary of you: the same cold word as for your name;
 			// a ruin keeper: the next tale of their city; one still shaken from crying out: what it was (Outcry)
+			// (Andy's picks b3, b4) just after they said something to you: that line, no new greeting; a matter open
+			// between you (a faint, a revive, an offer, a quest): a plain word, not MCA's remark on the weather or the hour
 			ci.cancel();
 			return;
 		}
@@ -235,8 +244,14 @@ abstract class McaDialogueMixin {
 		}
 		if ("main".equals(question) && com.jaymoskingdoms.Replies.is(answer)) {
 			// (Andy 2026-11-27) the first spoke: an answer to what they just said, and theirs back; then back to the wheel
-			villager.sendChatMessage(com.jaymoskingdoms.Replies.reply(player, villager, answer), player);
+			Component back = com.jaymoskingdoms.Replies.reply(player, villager, answer);
 			villager.getInteractions().stopInteracting();
+			if (back != null) {
+				villager.sendChatMessage(back, player);
+			} else {
+				// (Andy 2026-12-09) their answer is an offer, with your answers to it: the talk box carries it
+				com.jaymoskingdoms.Replies.offer(player, villager);
+			}
 			ci.cancel();
 			return;
 		}
@@ -326,10 +341,24 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
+		if ("main".equals(question) && com.jaymoskingdoms.fieldguide.FieldGuideTies.WILD_ANSWER.equals(answer)) {
+			// (Field Guide) a grove's old druid writes in the pages of the beasts round her grove; then back to the wheel
+			villager.getInteractions().stopInteracting();
+			villager.sendChatMessage(com.jaymoskingdoms.fieldguide.FieldGuideTies.taught(player, villager, com.jaymoskingdoms.fieldguide.FieldGuideTies.DRUID_WORD), player);
+			ci.cancel();
+			return;
+		}
 		if ("main".equals(question) && com.jaymoskingdoms.FisherTalk.ANSWER.equals(answer)) {
 			// Powers' fishing: the fisherman's screen (selling fish by weight, the contest, the water's legend)
 			villager.getInteractions().stopInteracting();
 			com.jaymoskingdoms.FisherTalk.talk(player, villager);
+			ci.cancel();
+			return;
+		}
+		if ("main".equals(question) && com.jaymoskingdoms.TideTables.ANSWER.equals(answer)) {
+			// (Solar day 8) a Tideborn elder asked about the tides: a written tide table, or why not
+			villager.getInteractions().stopInteracting();
+			com.jaymoskingdoms.TideTables.answer(player, villager, words -> villager.sendChatMessage(words, player));
 			ci.cancel();
 			return;
 		}
@@ -419,7 +448,7 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
-		if ("main".equals(question) && SharedHistory.THANK.equals(answer)) {
+		if ("main".equals(question) && (SharedHistory.THANK.equals(answer) || SharedHistory.THANK_FED.equals(answer))) {
 			// (0.7.254) thanks for getting you up, or for walking you to the ruler
 			villager.sendChatMessage(SharedHistory.thank(player, villager), player);
 			villager.getInteractions().stopInteracting();

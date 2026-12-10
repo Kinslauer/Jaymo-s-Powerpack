@@ -1,0 +1,390 @@
+package com.jaymospowers.power.nanite.net;
+
+import com.jaymospowers.power.nanite.NaniteBody;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Messages from a player's game to the world (client to server). The server always
+ * double-checks them, so a modified client can't do anything a normal one couldn't.
+ */
+public final class NanoPayloads {
+	private NanoPayloads() {
+	}
+
+	/** "Turn me into the block at this spot" (sent on a double-crouch). */
+	public record Disguise(BlockPos pos) implements CustomPacketPayload {
+		public static final Type<Disguise> TYPE = new Type<>(id("disguise"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Disguise> CODEC =
+			StreamCodec.composite(BlockPos.STREAM_CODEC, Disguise::pos, Disguise::new);
+
+		@Override
+		public Type<Disguise> type() {
+			return TYPE;
+		}
+	}
+
+	/** A simple request with no extra data, like "snap to the grid" or "change back". */
+	public record Action(int action) implements CustomPacketPayload {
+		public static final int SNAP = 0;
+		public static final int UNDISGUISE = 1;
+		public static final int SQUEEZE = 2;
+		public static final int EXPEL = 3;
+		/** Roll up into a ball (sprinting, then crouch). */
+		public static final int BALL = 4;
+		/** Stand back up out of the ball (crouch again). */
+		public static final int UNBALL = 5;
+		/** Come apart into the scout swarm (crouch + jump). */
+		public static final int SWARM = 6;
+		/** Pull back together out of the swarm (crouch + jump again). */
+		public static final int UNSWARM = 7;
+		/** Spread out into the shield wall (the wall key went down). */
+		public static final int WALL = 8;
+		/** Pull the wall back in (the wall key came up). */
+		public static final int UNWALL = 9;
+		/** Suit up, or take the suit off (the suit key). */
+		public static final int SUIT = 10;
+		/** Light the thrusters (jump twice quickly in the air, or jump while gliding). */
+		public static final int THRUST = 11;
+		/** Cut the thrusters (jump twice quickly while flying on them). */
+		public static final int UNTHRUST = 12;
+		/** Go back to your own skin (double-tap crouch while copying someone's). */
+		public static final int UNMIMIC = 13;
+		/** Let go of the grapple arm's hold (jump or crouch while it pulls you, or it got stuck). */
+		public static final int UNGRAPPLE = 14;
+		/** The grapple arm has pulled you all the way there. */
+		public static final int GRAPPLE_ARRIVED = 15;
+		/** Stop copying a mob: back to your own body. */
+		public static final int UNMOB = 16;
+		/** Crouch + punch with kinetic charge stored: let it all out as a blast. */
+		public static final int KINETIC = 17;
+		/** Send a decoy out, or (one already out) call it back. */
+		public static final int DECOY = 18;
+		/** The size key: giant (or, crouching, tiny), or back to your own size. */
+		public static final int SIZE = 19;
+		/** The ball key: roll up from where you stand (no sprint needed). */
+		public static final int BALL_KEY = 20;
+		/** The glider key: open the glider in mid-air (no fall needed first). */
+		public static final int GLIDE = 21;
+		/** The kinetic blast key: let the charge out (no crouch needed). */
+		public static final int KINETIC_KEY = 22;
+		/** The bridge key: stretch a bridge across the gap in front of you. */
+		public static final int BRIDGE = 23;
+		/** The wall climber key: grab the wall in front of you. */
+		public static final int CLIMB = 24;
+		/** The power wheel's giant: grow (whether or not crouch is held). */
+		public static final int SIZE_GIANT = 25;
+		/** The power wheel's tiny: shrink (whether or not crouch is held). */
+		public static final int SIZE_TINY = 26;
+		/** The power wheel's let go: off the wall. */
+		public static final int UNCLIMB = 27;
+		/** A charged ball rolled hard into something: let the charge out into it (the world checks). */
+		public static final int BOWL = 28;
+		/** A scan pulse went out (your game draws it): where powers cost energy, the world takes its cost. */
+		public static final int SCAN = 29;
+		/** The suit key with an enchanted book in hand: the suit soaks up its enchantments (see SuitEnchants). */
+		public static final int SOAK = 30;
+		/** (Andy's nanite pick Q9) Upload your stack: once every power is open, the swarm keeps a copy of you as you are now. */
+		public static final int UPLOAD = 31;
+
+		public static final Type<Action> TYPE = new Type<>(id("action"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC =
+			StreamCodec.composite(ByteBufCodecs.VAR_INT, Action::action, Action::new);
+
+		@Override
+		public Type<Action> type() {
+			return TYPE;
+		}
+	}
+
+	/** Player to world: which gestures this player has switched on (Gestures bits); sent on joining and on any change. */
+	public record GestureBits(int bits) implements CustomPacketPayload {
+		public static final Type<GestureBits> TYPE = new Type<>(id("gestures"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, GestureBits> CODEC =
+			StreamCodec.composite(ByteBufCodecs.VAR_INT, GestureBits::bits, GestureBits::new);
+
+		@Override
+		public Type<GestureBits> type() {
+			return TYPE;
+		}
+	}
+
+	/** Flip one of the /nano switches (feature bit, on or off). */
+	/** The suit's colors as the player picked them (see SuitColors: plates and lights, packed). */
+	public record SuitColorPick(int packed) implements CustomPacketPayload {
+		public static final Type<SuitColorPick> TYPE = new Type<>(id("suit_colors"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, SuitColorPick> CODEC =
+			StreamCodec.composite(ByteBufCodecs.VAR_INT, SuitColorPick::packed, SuitColorPick::new);
+
+		@Override
+		public Type<SuitColorPick> type() {
+			return TYPE;
+		}
+	}
+
+	public record Toggle(int feature, boolean on) implements CustomPacketPayload {
+		public static final Type<Toggle> TYPE = new Type<>(id("toggle"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Toggle> CODEC =
+			StreamCodec.composite(ByteBufCodecs.VAR_INT, Toggle::feature, ByteBufCodecs.BOOL, Toggle::on, Toggle::new);
+
+		@Override
+		public Type<Toggle> type() {
+			return TYPE;
+		}
+	}
+
+	/**
+	 * World to players: someone with a nanite body hit a wall while gliding (speed in blocks per
+	 * second, and which way they were flying). Their cubes splat out farther the faster they hit.
+	 */
+	public record Splat(int entityId, float speed, float dirX, float dirZ) implements CustomPacketPayload {
+		public static final Type<Splat> TYPE = new Type<>(id("splat"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Splat> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, Splat::entityId,
+			ByteBufCodecs.FLOAT, Splat::speed,
+			ByteBufCodecs.FLOAT, Splat::dirX,
+			ByteBufCodecs.FLOAT, Splat::dirZ,
+			Splat::new
+		);
+
+		@Override
+		public Type<Splat> type() {
+			return TYPE;
+		}
+	}
+
+	/**
+	 * World to players: someone with a nanite body just made a superhero landing ({@code power} 0 to 1, by how far they
+	 * fell; {@code radius}: how far the shockwave reached, in blocks). They drop to one knee and their legs burst out.
+	 */
+	/** A soft landing (the cushion, instead of a hard fall): the body gives at the knees and a few cubes splash out (power 0 to 1). */
+	public record SoftLanding(int entityId, float power) implements CustomPacketPayload {
+		public static final Type<SoftLanding> TYPE = new Type<>(id("soft_landing"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, SoftLanding> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, SoftLanding::entityId,
+			ByteBufCodecs.FLOAT, SoftLanding::power,
+			SoftLanding::new
+		);
+
+		@Override
+		public Type<SoftLanding> type() {
+			return TYPE;
+		}
+	}
+
+	public record Slam(int entityId, float power, float radius) implements CustomPacketPayload {
+		public static final Type<Slam> TYPE = new Type<>(id("slam"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Slam> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, Slam::entityId,
+			ByteBufCodecs.FLOAT, Slam::power,
+			ByteBufCodecs.FLOAT, Slam::radius,
+			Slam::new
+		);
+
+		@Override
+		public Type<Slam> type() {
+			return TYPE;
+		}
+	}
+
+	/**
+	 * World to players: someone let their kinetic charge out as a blast ({@code power} 0 to 1, how full it was;
+	 * {@code reach} how far it went, in blocks; {@code spread} how wide, in degrees either side of where they looked;
+	 * {@code flame}: Flame set it alight). Their body flashes violet as the light rushes out.
+	 */
+	public record Blast(int entityId, float power, float reach, float spread, boolean flame) implements CustomPacketPayload {
+		public static final Type<Blast> TYPE = new Type<>(id("blast"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Blast> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, Blast::entityId,
+			ByteBufCodecs.FLOAT, Blast::power,
+			ByteBufCodecs.FLOAT, Blast::reach,
+			ByteBufCodecs.FLOAT, Blast::spread,
+			ByteBufCodecs.BOOL, Blast::flame,
+			Blast::new
+		);
+
+		@Override
+		public Type<Blast> type() {
+			return TYPE;
+		}
+	}
+
+	/**
+	 * World to players: a decoy has gone back to the player it's a copy of ({@code ownerId}): it fell to pieces at
+	 * ({@code x}, {@code y}, {@code z}) and its cubes fly back from there. {@code torn}: it was torn apart (rather than
+	 * called back or out of time).
+	 */
+	/** World to players: the powers switched off for everyone in this world (feature bits; see WorldPowers). */
+	/** What this world's owner has set for everyone: the powers switched off, and the world's flags (see WorldPowers). */
+	public record WorldOff(int off, int flags) implements CustomPacketPayload {
+		public static final Type<WorldOff> TYPE = new Type<>(id("world_off"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, WorldOff> CODEC =
+			StreamCodec.composite(ByteBufCodecs.VAR_INT, WorldOff::off, ByteBufCodecs.VAR_INT, WorldOff::flags, WorldOff::new);
+
+		@Override
+		public Type<WorldOff> type() {
+			return TYPE;
+		}
+	}
+
+	public record DecoyBack(int ownerId, float x, float y, float z, boolean torn) implements CustomPacketPayload {
+		public static final Type<DecoyBack> TYPE = new Type<>(id("decoy_back"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, DecoyBack> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, DecoyBack::ownerId,
+			ByteBufCodecs.FLOAT, DecoyBack::x,
+			ByteBufCodecs.FLOAT, DecoyBack::y,
+			ByteBufCodecs.FLOAT, DecoyBack::z,
+			ByteBufCodecs.BOOL, DecoyBack::torn,
+			DecoyBack::new
+		);
+
+		@Override
+		public Type<DecoyBack> type() {
+			return TYPE;
+		}
+	}
+
+	/** "Spell this out with my body" ({@code /nano say}, {@code /nano emote}, the emote key); the world cleans it again. */
+	public record Say(String text) implements CustomPacketPayload {
+		public static final Type<Say> TYPE = new Type<>(id("say"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Say> CODEC =
+			StreamCodec.composite(ByteBufCodecs.stringUtf8(64), Say::text, Say::new);
+
+		@Override
+		public Type<Say> type() {
+			return TYPE;
+		}
+	}
+
+	/** "Copy this player's (or mannequin's) skin" (sent on a double-crouch while looking at them). */
+	/** Copy the mob with this id (double-tap crouch while looking at it). */
+	public record CopyMob(int entityId) implements CustomPacketPayload {
+		public static final Type<CopyMob> TYPE = new Type<>(id("copy_mob"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, CopyMob> CODEC =
+			StreamCodec.composite(ByteBufCodecs.VAR_INT, CopyMob::entityId, CopyMob::new);
+
+		@Override
+		public Type<CopyMob> type() {
+			return TYPE;
+		}
+	}
+
+	public record Mimic(int entityId) implements CustomPacketPayload {
+		public static final Type<Mimic> TYPE = new Type<>(id("mimic"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Mimic> CODEC =
+			StreamCodec.composite(ByteBufCodecs.VAR_INT, Mimic::entityId, Mimic::new);
+
+		@Override
+		public Type<Mimic> type() {
+			return TYPE;
+		}
+	}
+
+	/** Right-clicked a far block with an empty hand: the grapple arm grabs this spot (the world checks it can see it). */
+	public record Grapple(Vec3 point) implements CustomPacketPayload {
+		public static final Type<Grapple> TYPE = new Type<>(id("grapple"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Grapple> CODEC =
+			StreamCodec.composite(Vec3.STREAM_CODEC, Grapple::point, Grapple::new);
+
+		@Override
+		public Type<? extends CustomPacketPayload> type() {
+			return TYPE;
+		}
+	}
+
+	/**
+	 * World to players: a block dug with a nano tool broke and what it dropped went straight into the digger's inventory;
+	 * their other arm grabs it from where it popped out ({@code x}, {@code y}, {@code z}), see DropGrab and GrabLook.
+	 */
+	public record Grab(int playerId, float x, float y, float z, java.util.List<ItemStack> items) implements CustomPacketPayload {
+		public static final Type<Grab> TYPE = new Type<>(id("grab"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Grab> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, Grab::playerId,
+			ByteBufCodecs.FLOAT, Grab::x,
+			ByteBufCodecs.FLOAT, Grab::y,
+			ByteBufCodecs.FLOAT, Grab::z,
+			ItemStack.STREAM_CODEC.apply(ByteBufCodecs.list(3)), Grab::items,
+			Grab::new
+		);
+
+		@Override
+		public Type<Grab> type() {
+			return TYPE;
+		}
+	}
+
+	/** "Switch this suit enchantment on (or off)" (from the power wheel; see SuitEnchanting.toggle). */
+	public record SuitEnchant(net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> enchantment, boolean on)
+		implements CustomPacketPayload {
+		public static final Type<SuitEnchant> TYPE = new Type<>(id("suit_enchant"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, SuitEnchant> CODEC = StreamCodec.composite(
+			net.minecraft.world.item.enchantment.Enchantment.STREAM_CODEC, SuitEnchant::enchantment, ByteBufCodecs.BOOL, SuitEnchant::on, SuitEnchant::new);
+
+		@Override
+		public Type<SuitEnchant> type() {
+			return TYPE;
+		}
+	}
+
+	/** World to players: this player just soaked an enchanted book into their suit (its light pours into them, see SoakLook). */
+	public record Soak(int playerId, boolean mainHand) implements CustomPacketPayload {
+		public static final Type<Soak> TYPE = new Type<>(id("soak"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Soak> CODEC =
+			StreamCodec.composite(ByteBufCodecs.VAR_INT, Soak::playerId, ByteBufCodecs.BOOL, Soak::mainHand, Soak::new);
+
+		@Override
+		public Type<Soak> type() {
+			return TYPE;
+		}
+	}
+
+	/**
+	 * Tock (the nanites' AI) asks your game to do something only it can: send out a scan pulse ({@link #SCAN}, asked for in chat),
+	 * or show how a power works on a tip card the first time it's useful ({@link #TEACH}, {@code arg} the power's feature bit).
+	 */
+	public record TockOrder(int what, int arg) implements CustomPacketPayload {
+		/** {@link #OPENED}: a power just opened to you ({@code arg} its bit): Tock shows it if awake, else the card alone. */
+		public static final int SCAN = 0, TEACH = 1, OPENED = 2;
+		public static final Type<TockOrder> TYPE = new Type<>(id("tock_order"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, TockOrder> CODEC =
+			StreamCodec.composite(ByteBufCodecs.VAR_INT, TockOrder::what, ByteBufCodecs.VAR_INT, TockOrder::arg, TockOrder::new);
+
+		@Override
+		public Type<TockOrder> type() {
+			return TYPE;
+		}
+	}
+
+	public static void register() {
+		PayloadTypeRegistry.clientboundPlay().register(TockOrder.TYPE, TockOrder.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Splat.TYPE, Splat.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Grab.TYPE, Grab.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Soak.TYPE, Soak.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Slam.TYPE, Slam.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SoftLanding.TYPE, SoftLanding.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Blast.TYPE, Blast.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(DecoyBack.TYPE, DecoyBack.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(WorldOff.TYPE, WorldOff.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Disguise.TYPE, Disguise.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Action.TYPE, Action.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Toggle.TYPE, Toggle.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(SuitEnchant.TYPE, SuitEnchant.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(GestureBits.TYPE, GestureBits.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(SuitColorPick.TYPE, SuitColorPick.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Say.TYPE, Say.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Mimic.TYPE, Mimic.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(CopyMob.TYPE, CopyMob.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Grapple.TYPE, Grapple.CODEC);
+	}
+
+	private static Identifier id(final String path) {
+		return Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, path);
+	}
+}

@@ -168,7 +168,14 @@ public final class Theft {
 		/** Someone unwilling led off by the hand ({@link HandInHand}). */
 		DRAGGING(Weight.MEDIUM, "dragging"),
 		/** (Andy's pick D10) the seal broken on a crown's letter, where its people see ({@link WaylaidPost}). */
-		MAIL(Weight.MEDIUM, "mail");
+		MAIL(Weight.MEDIUM, "mail"),
+		/** (Andy's water pick a1) filth thrown down a town's well ({@link Wells}). */
+		WELL(Weight.MEDIUM, "well"),
+		/**
+		 * A town's mill horse ridden or led off ({@link MillHorses}). Andy, 2026-12-09: "they should see that as theft, they
+		 * also NEVER tolerate it": an outlaw's crime, never let go however well they're liked, and found out even unseen.
+		 */
+		HORSE(Weight.HEAVY, "horse_theft");
 
 		final Weight weight;
 		final String cry;
@@ -513,6 +520,21 @@ public final class Theft {
 		commit(player, level, f, crime, pos, crime == Crime.BURGLARY && owner != null ? Weight.HEAVY : null, false);
 	}
 
+	/**
+	 * Called by Powers (reflection): {@code player} lifted the block at {@code pos} out of the world with their nanites
+	 * (Andy's nanite pick H1): whatever breaking it would have been, before it went. True if it was a crime.
+	 */
+	public static boolean lifted(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
+		Crime crime = blockCrime(player, level, pos, state, level.getBlockEntity(pos));
+		if (crime == null) {
+			return false;
+		}
+		Faction owner = Factions.storageOwner(level.getServer(), pos);
+		Faction f = owner != null ? owner : lawAt(level, pos);
+		commit(player, level, f, crime, pos, crime == Crime.BURGLARY && owner != null ? Weight.HEAVY : null, false);
+		return true;
+	}
+
 	/** The crime breaking the block at {@code pos} is for {@code player}, or null if it's none (also asked before the break, {@link Vows}). */
 	static @Nullable Crime blockCrime(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state, @Nullable BlockEntity entity) {
 		// (gb-tent) and the land's own blocks in your own homestead are yours (never anyone's goods there)
@@ -725,6 +747,11 @@ public final class Theft {
 			return;
 		}
 		commit(player, level, f, crime, weight, noticeable, crimeWitnesses(level, f, player));
+	}
+
+	/** A theft nobody saw that is found out all the same (no chance about it): the town talks of it and thinks the worse of them. */
+	static void noticeAlways(ServerPlayer player, ServerLevel level, Faction f) {
+		NOTICES.add(new Notice(player.getUUID(), f.id(), level.getGameTime() + NOTICE_TICKS));
 	}
 
 	/** {@link #commit}, with who saw it already worked out (a pickpocket's mark knows, or doesn't, whatever way they face). */

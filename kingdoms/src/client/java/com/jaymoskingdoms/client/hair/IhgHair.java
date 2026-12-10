@@ -14,6 +14,15 @@ import de.immersivehairgrowth.config.HairClientConfig;
 import de.immersivehairgrowth.data.HairAppearance;
 import de.immersivehairgrowth.data.HairState;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.conczin.mca.client.model.PlayerEntityExtendedModel;
+import net.conczin.mca.client.model.VillagerEntityModelMCA;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.conczin.mca.client.gui.DestinyScreen;
 import net.conczin.mca.client.render.VillagerVisuals;
 import net.minecraft.client.Minecraft;
@@ -131,8 +140,16 @@ public final class IhgHair {
 	}
 
 	/**
-	 * Draws {@code a} on {@code model}'s head (MCA's hair layer model, posed as the body is) in {@code mcaColor} (MCA's ARGB
-	 * for the hair), or in the colour being picked in an open editor.
+	 * Draws {@code a} on {@code model}'s head (MCA's hair layer model) in {@code mcaColor} (MCA's ARGB for the hair), or in the
+	 * colour being picked in an open editor.
+	 * <p>
+	 * Andy (2026-12-08): "when his head tilts down the hair clips through". The head is posed twice: as the layers are handed
+	 * out ({@code setupAnim}), then again as each model is drawn, when our stances, swings, hit reactions and the rest are laid
+	 * on (the draw's {@code prepareModel}). MCA's hair texture takes the second; the 3D hair was placed on the first, so a
+	 * head that dipped at draw time (a fighting stance's tucked chin) left the hair where the head had been and it cut
+	 * through the face. Now the hair goes to the draw as a model of its own (a copy of MCA's hair model that draws nothing of
+	 * itself, {@link #carrier}), posed with the rest, and is laid on its head there ({@link #drawPosed}). A model we can't
+	 * copy falls back to the old way.
 	 */
 	public static void draw(HairAppearance a, HumanoidRenderState state, HumanoidModel<?> model, PoseStack pose, SubmitNodeCollector collector,
 		int light, int mcaColor, boolean visible) {
@@ -152,18 +169,101 @@ public final class IhgHair {
 		// a colour being picked shows on the preview; else the hair is the colour MCA gives it
 		int rgb = previewing && (stored == null || stored.color() != a.color()) ? a.color() : mcaColor;
 		float r = (rgb >> 16 & 0xFF) / 255.0F, g = (rgb >> 8 & 0xFF) / 255.0F, b = (rgb & 0xFF) / 255.0F;
-		pose.pushPose();
-		model.head.translateAndRotate(pose);
 		// the mod's sway on a player in the world; else (a villager, or any preview) the hair at rest. Either way the hair
 		// is kept out of the body as the head and body turn: without a frame it hangs straight through the shoulders and chest
 		HairPhysics.Pose sway = e instanceof AbstractClientPlayer player && HairClientConfig.ENABLE_PHYSICS.get() && !previewing
 			? HairPhysics.update(player, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false), state.ageInTicks, model.head.xRot)
 			: new HairPhysics.Pose();
-		sway.setFrame(model.head, model.body, upright(e));
+		boolean upright = upright(e);
+		HumanoidModel<?> carrier = carrier(model);
+		if (carrier != null) {
+			JOBS.put(state, new Job(hair, bangs, r, g, b, sway, upright));
+			submit(collector, carrier, state, pose, light);
+			return;
+		}
+		pose.pushPose();
+		model.head.translateAndRotate(pose);
+		sway.setFrame(model.head, model.body, upright);
 		collector.submitCustomGeometry(pose, RenderTypes.entityCutout(TEXTURE), (p, consumer) -> {
 			hair.render(p, consumer, light, OverlayTexture.NO_OVERLAY, r, g, b, sway);
 			bangs.render(p, consumer, light, OverlayTexture.NO_OVERLAY, r, g, b);
 		});
+		pose.popPose();
+	}
+
+	/** What one draw of the hair needs, kept for its model's turn to be drawn ({@link #drawPosed}). */
+	private record Job(JsonHairModel hair, JsonHairModel bangs, float r, float g, float b, HairPhysics.Pose sway, boolean upright) {
+	}
+
+	/** Each render state's hair this frame (render thread only; a state no longer drawn lets its entry go). */
+	private static final Map<Object, Job> JOBS = new WeakHashMap<>();
+	private static @Nullable VillagerEntityModelMCA villagerCarrier;
+	private static @Nullable PlayerEntityExtendedModel<?> playerCarrier;
+
+	/**
+	 * A copy of MCA's hair model of {@code model}'s kind that draws none of its own parts, for the hair to be posed on as MCA's
+	 * own hair is when it's drawn (it takes the body's pose as MCA's layer models do), or null for a model of another kind.
+	 */
+	private static @Nullable HumanoidModel<?> carrier(HumanoidModel<?> model) {
+		if (model instanceof PlayerEntityExtendedModel<?>) {
+			if (playerCarrier == null) {
+				PlayerEntityExtendedModel<?> made = new PlayerEntityExtendedModel<>(LayerDefinition.create(VillagerEntityModelMCA.hairData(new CubeDeformation(0.125F)),
+					64, 64).bakeRoot());
+				made.receiveDeferredAnimationPose();
+				playerCarrier = hollow(made);
+			}
+			return playerCarrier;
+		}
+		if (model instanceof VillagerEntityModelMCA) {
+			if (villagerCarrier == null) {
+				VillagerEntityModelMCA made = new VillagerEntityModelMCA(LayerDefinition.create(VillagerEntityModelMCA.hairData(new CubeDeformation(0.125F)),
+					64, 64).bakeRoot());
+				made.receiveDeferredAnimationPose();
+				villagerCarrier = hollow(made);
+			}
+			return villagerCarrier;
+		}
+		return null;
+	}
+
+	/** {@code model} with none of its parts drawn (their poses still taken). */
+	private static <M extends HumanoidModel<?>> M hollow(M model) {
+		for (ModelPart part : model.root().getAllParts()) {
+			part.skipDraw = true;
+		}
+		return model;
+	}
+
+	/**
+	 * The carrier goes to the draw as the body it is on: outlined only when that body is (a glowing one). The last number of
+	 * this {@code submitModel} is the outline's colour, not a tint: it was -1 (white), and since the hair is drawn on the
+	 * carrier in every pass ({@link #drawPosed}), every head of hair was outlined in white through walls (Andy, 2026-12-09:
+	 * "why is everyone's right leg and head highlighted?", the head being the hair and the leg its hanging lock).
+	 */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static void submit(SubmitNodeCollector collector, HumanoidModel<?> carrier, HumanoidRenderState state, PoseStack pose, int light) {
+		collector.submitModel((Model) carrier, state, pose, RenderTypes.entityCutout(TEXTURE), light, OverlayTexture.NO_OVERLAY, state.outlineColor);
+	}
+
+	/**
+	 * (From the draw, {@code IhgHairDrawMixin}, right after {@code model} is drawn posed for {@code state}) If it is a hair
+	 * carrier, the hair kept for {@code state} goes on its head as it is posed now: {@code pose} at the model's place,
+	 * {@code buffer} the hair's.
+	 */
+	public static void drawPosed(Model<?> model, Object state, PoseStack pose, VertexConsumer buffer, int light) {
+		if (model != villagerCarrier && model != playerCarrier || !(model instanceof HumanoidModel<?> h)) {
+			return;
+		}
+		Job job = JOBS.get(state);
+		if (job == null || !h.root().visible || !h.head.visible) {
+			return;
+		}
+		pose.pushPose();
+		h.root().translateAndRotate(pose);
+		h.head.translateAndRotate(pose);
+		job.sway().setFrame(h.head, h.body, job.upright());
+		job.hair().render(pose.last(), buffer, light, OverlayTexture.NO_OVERLAY, job.r(), job.g(), job.b(), job.sway());
+		job.bangs().render(pose.last(), buffer, light, OverlayTexture.NO_OVERLAY, job.r(), job.g(), job.b());
 		pose.popPose();
 	}
 

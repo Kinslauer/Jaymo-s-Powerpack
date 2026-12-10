@@ -39,15 +39,28 @@ import org.jspecify.annotations.Nullable;
  * The player is never told in chat that they've been reported: they find out from the runner's cry, townsfolk gossiping about
  * them by name ({@link Theft#gossip}), a copy of a bounty notice by post, and the law when it comes for them.
  * Runners, tales and road news are not saved: a restart lets them go.
+ *
+ * <p>Andy's busy-fighting picks (2026-12-08, a villager he'd struck walked at him, "busy (fighting)", both in the scrap and
+ * on the way to the guard): r1, the runner is one who saw it and isn't in the scrap ({@link #pick}); if everyone who saw it
+ * is fighting, the one struck goes once the scrap ends ({@link #waiting}: you down, paid off, or {@link Retaliation}'s quiet
+ * spell without a blow), never both at once. r2, a runner runs ({@link #RUN_SPEED}), out of their fighting stance, and
+ * shoves past anyone standing in their way ({@link #shove}); you who did it still get heard out the first time you catch
+ * them up.
  */
 final class CrimeWord {
 	// ---- tuning ----
 	/** How far a runner looks for a guard (blocks); how long they take at most (ticks); how near counts as there (blocks). */
 	static final double RUN_RANGE = 64.0, ARRIVE = 3.0;
 	static final long RUN_TICKS = 1200L;
-	/** How fast a runner goes (villager / folk speed). */
-	static final float RUN_SPEED = 0.7F;
-	static final double FOLK_RUN_SPEED = 1.2;
+	/** How fast a runner goes (villager / folk speed): a run (busy-fighting pick r2), as fast as one running from danger. */
+	static final float RUN_SPEED = 0.9F;
+	static final double FOLK_RUN_SPEED = 1.3;
+	/** (pick r2) Someone this near the runner and ahead of them (blocks) is in the way and gets shoved aside, this hard. */
+	static final double SHOVE_RANGE = 1.4, SHOVE_STRENGTH = 0.55;
+	/** (pick r2) A runner says something as they shove at most this often (ticks). */
+	static final long SHOVE_SAY_GAP = 60L;
+	/** (pick r1) The longest a struck one in a scrap holds the word back (ticks): after it, the law hears anyway. */
+	static final long WAIT_MOST = 20L * 60 * 5;
 	/** The player catches a runner this close (blocks); they stand still to hear them out this long (ticks). */
 	static final double CATCH_RANGE = 2.5;
 	static final long HEAR_OUT_TICKS = 200L;
@@ -78,7 +91,7 @@ final class CrimeWord {
 		final long until;
 		@Nullable Mob guard;
 		boolean asked, shushed;
-		long holdUntil;
+		long holdUntil, saidAt = -SHOVE_SAY_GAP;
 
 		Runner(ServerLevel level, Mob who, Mob guard, UUID player, int faction, String cry, Theft.Weight weight, long until) {
 			this.level = level;
@@ -101,6 +114,11 @@ final class CrimeWord {
 	}
 
 	private static final List<Runner> RUNNERS = new ArrayList<>();
+	/** (pick r1) One struck, the only one who saw it, holding the word until their scrap with the player ends. */
+	private record Waiting(ServerLevel level, Mob who, UUID player, int faction, String cry, Theft.Weight weight, long since) {
+	}
+
+	private static final List<Waiting> WAITING = new ArrayList<>();
 	private static final List<Tale> TALES = new ArrayList<>();
 	private static final List<News> NEWS = new ArrayList<>();
 
@@ -111,6 +129,7 @@ final class CrimeWord {
 		ServerTickEvents.END_SERVER_TICK.register(CrimeWord::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			RUNNERS.clear();
+			WAITING.clear();
 			TALES.clear();
 			NEWS.clear();
 		});
@@ -124,7 +143,7 @@ final class CrimeWord {
 	 * law waits). False: the law knows now.
 	 */
 	static boolean run(ServerLevel level, ServerPlayer player, Faction f, String cry, Theft.Weight w, List<LivingEntity> seen, LivingEntity witness) {
-		if (!(witness instanceof Mob runner) || witness instanceof IronGolem) {
+		if (!(witness instanceof Mob) || witness instanceof IronGolem) {
 			return false;
 		}
 		for (LivingEntity e : seen) {
@@ -132,6 +151,52 @@ final class CrimeWord {
 				return false;
 			}
 		}
+		Mob runner = pick(player, seen);
+		if (runner == null) {
+			// (pick r1) everyone who saw it is fighting you: the one struck goes once the scrap is over
+			if (!(witness instanceof Mob struck)) {
+				return false;
+			}
+			Mob guard = nearestGuard(level, f, struck);
+			if (guard == null || guard.distanceTo(struck) <= Theft.SHOUT_RANGE) {
+				// (no guard near enough to run to: the cry is all; one in earshot hears it at once)
+				return false;
+			}
+			WAITING.removeIf(x -> x.who() == struck && x.player().equals(player.getUUID()));
+			WAITING.add(new Waiting(level, struck, player.getUUID(), f.id(), cry, w, level.getGameTime()));
+			return true;
+		}
+		return send(level, player, f, cry, w, runner);
+	}
+
+	/**
+	 * (pick r1) Who of those who saw it runs for the guard: the first who can speak, isn't fighting {@code player} (in their
+	 * scrap or set on them) and isn't down. Null if there's no one but those fighting.
+	 */
+	private static @Nullable Mob pick(ServerPlayer player, List<LivingEntity> seen) {
+		for (LivingEntity e : seen) {
+			if (e instanceof Mob m && !(e instanceof IronGolem) && m.isAlive() && !m.isBaby() && !Retaliation.brawlingWith(m, player)
+				&& Comrades.target(m) != player && !Downed.isDowned(m) && !Captives.bound(m)) {
+				return m;
+			}
+		}
+		return null;
+	}
+
+	/** The nearest of {@code f}'s guards within {@link #RUN_RANGE} of {@code from}, or null. */
+	private static @Nullable Mob nearestGuard(ServerLevel level, Faction f, Mob from) {
+		Mob nearest = null;
+		for (Mob m : level.getEntitiesOfClass(Mob.class, from.getBoundingBox().inflate(RUN_RANGE), m -> m.isAlive() && guard(level, f, m))) {
+			if (m.distanceTo(from) <= RUN_RANGE && (nearest == null || m.distanceToSqr(from) < nearest.distanceToSqr(from))) {
+				nearest = m;
+			}
+		}
+		return nearest;
+	}
+
+	/** {@code runner} sets off for the nearest guard; false (the law knows now) if a guard hears the cry, or none is near. */
+	private static boolean send(ServerLevel level, ServerPlayer player, Faction f, String cry, Theft.Weight w, Mob runner) {
+		LivingEntity witness = runner;
 		Mob nearest = null;
 		for (Mob m : level.getEntitiesOfClass(Mob.class, witness.getBoundingBox().inflate(RUN_RANGE), m -> m.isAlive() && guard(level, f, m))) {
 			if (m.distanceTo(witness) <= Theft.SHOUT_RANGE) {
@@ -205,11 +270,76 @@ final class CrimeWord {
 				}
 				r.who.getLookControl().setLookAt(player);
 			} else if (r.guard != null) {
+				// (pick r2) a run, not a fight: the stance goes, and anyone in the way is shoved aside
+				r.who.setAggressive(false);
+				shove(r, player, now);
 				if (r.who instanceof Villager v) {
 					BehaviorUtils.setWalkAndLookTargetMemories(v, new EntityTracker(r.guard, true), RUN_SPEED, 1);
 				} else {
 					r.who.getNavigation().moveTo(r.guard, FOLK_RUN_SPEED);
 				}
+			}
+		}
+	}
+
+	/**
+	 * (pick r2) Anyone standing in {@code r}'s way (near, ahead of them on the way to the guard) is pushed aside, no harm done;
+	 * the one who did it only once they've been heard out ({@link Runner#asked}): the first time they catch the runner up, the
+	 * runner stops for them.
+	 */
+	private static void shove(Runner r, ServerPlayer culprit, long now) {
+		if (r.guard == null) {
+			return;
+		}
+		net.minecraft.world.phys.Vec3 way = r.guard.position().subtract(r.who.position()).multiply(1.0, 0.0, 1.0);
+		if (way.lengthSqr() < 1.0E-4) {
+			return;
+		}
+		way = way.normalize();
+		for (ServerPlayer p : r.level.getEntitiesOfClass(ServerPlayer.class, r.who.getBoundingBox().inflate(SHOVE_RANGE),
+			p -> p.isAlive() && !p.isSpectator() && (p != culprit || r.asked))) {
+			net.minecraft.world.phys.Vec3 to = p.position().subtract(r.who.position()).multiply(1.0, 0.0, 1.0);
+			if (to.lengthSqr() > SHOVE_RANGE * SHOVE_RANGE || to.dot(way) <= 0.0) {
+				continue;
+			}
+			// aside, off the line they're running: the side they already stand on, else their left
+			net.minecraft.world.phys.Vec3 side = to.subtract(way.scale(to.dot(way)));
+			side = side.lengthSqr() < 1.0E-3 ? new net.minecraft.world.phys.Vec3(-way.z, 0.0, way.x) : side.normalize();
+			p.knockback(SHOVE_STRENGTH, -side.x, -side.z, r.level.damageSources().mobAttack(r.who), 0.0F);
+			p.needsSync = true;
+			r.who.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+			r.level.playSound(null, p.getX(), p.getY(), p.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_WEAK, net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, 0.9F);
+			if (now - r.saidAt >= SHOVE_SAY_GAP) {
+				r.saidAt = now;
+				Speech.say(r.level, r.who, Component.translatable("message.jaymoskingdoms.crime_word.shove." + r.level.getRandom().nextInt(3)), Speech.YELLOW,
+					Theft.SHOUT_RANGE);
+			}
+		}
+	}
+
+	/**
+	 * (pick r1) The struck ones holding the word: once their scrap with the player is over (or {@link #WAIT_MOST} has gone
+	 * by), they set off for the guard, or cry it out if no guard is near; down, dead, bound, or the player gone, it never
+	 * gets there.
+	 */
+	private static void waiting(MinecraftServer server, long now) {
+		for (Iterator<Waiting> it = WAITING.iterator(); it.hasNext();) {
+			Waiting x = it.next();
+			ServerPlayer player = server.getPlayerList().getPlayer(x.player());
+			Faction f = Factions.get(server, x.faction());
+			Mob who = x.who();
+			if (player == null || f == null || who.isRemoved() || !who.isAlive() || Captives.bound(who) || PowersCompat.outOfPlay(who)
+				|| Downed.isDowned(who)) {
+				it.remove();
+				continue;
+			}
+			if (Retaliation.brawlingWith(who, player) && now - x.since < WAIT_MOST) {
+				continue;
+			}
+			it.remove();
+			if (!send(x.level(), player, f, x.cry(), x.weight(), who)) {
+				spread(x.level(), player, f, x.cry(), List.of(who));
+				Theft.lawKnows(player, x.level(), f, x.cry(), x.weight(), who);
 			}
 		}
 	}
@@ -402,6 +532,9 @@ final class CrimeWord {
 		if (!RUNNERS.isEmpty() && now % 5 == 0) {
 			runners(server, now);
 		}
+		if (!WAITING.isEmpty() && now % 20 == 0) {
+			waiting(server, now);
+		}
 		if (now % 20 == 0) {
 			if (!TALES.isEmpty()) {
 				tales(server, now);
@@ -416,6 +549,16 @@ final class CrimeWord {
 	static boolean running(Mob mob) {
 		for (Runner r : RUNNERS) {
 			if (r.who == mob) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** (pick r1) {@code mob} saw a crime of {@code player}'s and will tell the guard once their scrap is over. */
+	static boolean holding(Mob mob) {
+		for (Waiting x : WAITING) {
+			if (x.who() == mob) {
 				return true;
 			}
 		}

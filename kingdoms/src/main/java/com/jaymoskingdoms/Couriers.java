@@ -248,6 +248,14 @@ final class Couriers {
 			}
 			return;
 		}
+		if (PowersCompat.letterOut(sender, letter.to(), PigeonPost.words(letter))) {
+			// (for one of Powers' people, such as a Verdant-born fighter's foster mother: they see it goes)
+			hand.shrink(1);
+			v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+			say(level, v, "off");
+			McaCompat.hearts(v, sender, HEARTS);
+			return;
+		}
 		UUID to = Post.resolve(level.getServer(), letter.to());
 		if (to == null || to.equals(sender.getUUID())) {
 			say(level, v, "who");

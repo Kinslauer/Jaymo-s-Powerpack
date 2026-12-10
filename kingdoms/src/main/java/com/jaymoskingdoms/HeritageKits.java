@@ -364,6 +364,8 @@ public final class HeritageKits {
 		// hooks
 		NIGHT_EYES, DEEP_EYES, MOONSIGHT, GLACIAL, ICE_SCALES, POISON_PROOF, VENOM, ARCHER, BLOODSCENT, SOUL_TAKER, NINE_LIVES, PHOTOSYNTH, AQUATIC,
 		GOSSAMER, WARDED, UNDEAD_STOMACH,
+		// (Andy's nanite picks B6, Q3) the Swarm's: an iron ingot pressed in mends them; no food or water, minerals for the swarm (Swarms)
+		IRON_MEND, MINERAL_DIET,
 		FIRE_FRAIL, TRIPLE_FIRE, COLD_IRON, SUN_WEAK, SUN_HOLY, SUN_DECAY, HATES_WATER, COLD_BLOODED, BOUND_TO_WATER, LANDBOUND, HEAVY_WATER,
 		WET_GROUNDED, HALF_HEALING, LESS_HEALING, RAVENOUS, HUNGRY, STORM_SCALES;
 
@@ -420,6 +422,8 @@ public final class HeritageKits {
 		kind(Heritage.Kind.RUBBERFOLK, Move.ENGULF, Perk.NONE, Perk.NONE);
 		kind(Heritage.Kind.BEASTFOLK, Move.FERAL_SPRINT, Perk.SWIFT, Perk.HUNGRY);
 		kind(Heritage.Kind.HOLLOW, Move.GRAVE_CHILL, Perk.UNDEAD_STOMACH, Perk.LESS_HEALING);
+		// (Andy's nanite picks B6, Q3) the Swarm's move is its nanites (Jaymo's Powers' power wheel)
+		kind(Heritage.Kind.SWARM, Move.NONE, Perk.IRON_MEND, Perk.MINERAL_DIET);
 		// the looks with a race of their own
 		// (0.7.490) the look's own +3% speed is its gift: no second SWIFT on top
 		look(HeritageVariants.Variant.SUNFRECKLED, Move.MESSENGERS_DASH, Perk.NONE, Perk.HUNGRY);
@@ -1325,6 +1329,10 @@ public final class HeritageKits {
 					put(p, Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, KIT_ID + "wall_kb", WALL_AWAKENED_KB, AttributeModifier.Operation.ADD_VALUE);
 				}
 				burst(p, ParticleTypes.CRIT, 20);
+				// a wall of stone rises before them (Avatar Addon earth looks)
+				Vec3 front = p.position().add(p.getLookAngle().multiply(1.0, 0.0, 1.0).normalize().scale(1.2)).add(0.0, 1.0, 0.0);
+				Fx.shape(level, Fx.SIGIL, front, p.getLookAngle().multiply(1.0, 0.0, 1.0).normalize(), 1.1F, 0x8F867A, 16);
+				Fx.boulder(level, front.add(0.0, -1.2, 0.0), front, 0.9F, 0x8F867A, 6);
 				sound(p, SoundEvents.SHIELD_BLOCK.value(), 1.0F, 0.7F);
 			}
 			case RUNE_OF_WARDING -> {

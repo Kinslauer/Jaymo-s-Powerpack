@@ -64,6 +64,8 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * He is a person: he goes down, not dies (the Downed system takes him, as every humanoid). Downed, he sinks into the floor
  * after {@link #SINK_TICKS} and his throne stands empty for a day; whoever hurt him has beaten him ({@link ZFighterDemonThrone#BEATEN}).
+ * (Z Fighter beat sheet V5) Words first: before he rises he offers the Cinder Pact, and from the floor he offers half of it
+ * ({@link ZFighterDemonBeats}).
  * The magic in his moves is magic: null iron wards it.
  */
 public class DemonLord extends Monster {
@@ -231,17 +233,47 @@ public class DemonLord extends Monster {
 		}
 	}
 
-	/** On the throne: still, until someone comes near or strikes him. */
+	/**
+	 * On the throne: still, until someone comes near or strikes him. (Z Fighter beat sheet V5) One who comes near first
+	 * hears his offer ({@link ZFighterDemonBeats#offer}); he stays seated while it stands.
+	 */
 	private void idle(ServerLevel level) {
 		getNavigation().stop();
 		setDeltaMovement(Vec3.ZERO);
 		Player near = level.getNearestPlayer(this, WAKE);
 		if (near != null && !near.isCreative() && !near.isSpectator()) {
+			if (near instanceof ServerPlayer player && ZFighterDemonBeats.offer(level, this, player)) {
+				getLookControl().setLookAt(near);
+				return;
+			}
 			wake(level, near);
 		}
 	}
 
+	/** (V5) His offer refused: he rises on {@code by}. */
+	void rise(ServerLevel level, LivingEntity by) {
+		wake(level, by);
+	}
+
+	/**
+	 * (V5) His offer taken before the fight: no fight and no prize. He sinks into the floor, and his throne stands empty as
+	 * if he'd been beaten ({@link ZFighterDemonThrone#left}).
+	 */
+	void yieldThrone(ServerLevel level) {
+		ZFighterDemonThrone.left(level, this);
+		MagicFx.pool(level, position().add(0.0, 0.05, 0.0), 1.4F, BRUISE, 40);
+		level.playSound(null, getX(), getY(), getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.HOSTILE, 2.0F, 0.4F);
+		discard();
+	}
+
+	/** (V5) His second offer taken from the floor: he sinks now. */
+	void sinkNow() {
+		this.downTicks = Math.max(this.downTicks, SINK_TICKS);
+	}
+
 	private void wake(ServerLevel level, @Nullable LivingEntity by) {
+		// (V5) whatever offer stood is over
+		ZFighterDemonBeats.over(this);
 		if (awake()) {
 			return;
 		}
@@ -513,12 +545,14 @@ public class DemonLord extends Monster {
 				this.bar.removeAllPlayers();
 			}
 			beat(level);
+			// (V5) from the floor, he offers again, weaker
+			ZFighterDemonBeats.beaten(level, this);
 		}
 		this.downTicks++;
 		if (this.downTicks % 10 == 0) {
 			MagicFx.burst(level, getX(), getY() + 0.2, getZ(), HELLFIRE, 0.3F, 4, 0.4, 0.02, 0.4);
 		}
-		if (this.downTicks >= SINK_TICKS) {
+		if (this.downTicks >= SINK_TICKS && !ZFighterDemonBeats.holds(this)) {
 			// he sinks into the floor: the throne is empty for a day
 			MagicFx.pool(level, position().add(0.0, 0.05, 0.0), 1.4F, BRUISE, 40);
 			level.playSound(null, getX(), getY(), getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.HOSTILE, 2.0F, 0.4F);

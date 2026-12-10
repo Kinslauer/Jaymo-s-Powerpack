@@ -501,6 +501,58 @@
               }
             ]
           }
+        },
+        {
+          "when": "cobalt",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/tough_binding_cobalt",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
+        },
+        {
+          "when": "manyullyn",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/tough_binding_manyullyn",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
+        },
+        {
+          "when": "queen_slime",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/tough_binding_queen_slime",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
+        },
+        {
+          "when": "hepatizon",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/tough_binding_hepatizon",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
         }
       ],
       "fallback": {
@@ -783,6 +835,34 @@
           "model": {
             "type": "minecraft:model",
             "model": "jaymospowers:item/tinkering/part/tough_binding_silver_steel"
+          }
+        },
+        {
+          "when": "cobalt",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/tough_binding_cobalt"
+          }
+        },
+        {
+          "when": "manyullyn",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/tough_binding_manyullyn"
+          }
+        },
+        {
+          "when": "queen_slime",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/tough_binding_queen_slime"
+          }
+        },
+        {
+          "when": "hepatizon",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/tough_binding_hepatizon"
           }
         }
       ],

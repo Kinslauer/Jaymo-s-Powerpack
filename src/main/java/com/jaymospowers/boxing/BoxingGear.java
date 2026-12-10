@@ -22,8 +22,9 @@ import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 /**
- * (Jung) Fist gear: what a boxer wraps or straps on. A boxing style ({@link Boxing}) only works with fist gear in the
- * main hand; a truly empty hand is not boxing (Z Fighter's bare-hand fighting is untouched).
+ * (Jung) Fist gear: what a boxer wraps or straps on. A boxing style ({@link Boxing}) works with fist gear in the main
+ * hand, and (Andy, 2026-12-09) with a bare fist in combat mode too ({@link Boxing#fists}; a Z Fighter's bare hands stay
+ * his own art). The gear adds only its own: a cestus's damage, the bracers' block, right click's raised guard, its look.
  * <ul>
  * <li><b>Hand Wraps</b>: rags or cloth wound round the fist, made in the crafting grid from two of the
  * {@code jaymospowers:wrap_cloth} tag (a Clean Rag, Kingdoms' Torn Cloth, the Kitchen's Hemp Cloth). The plainest fist

@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "key": {
-    "L": "minecraft:leather",
+    "L": "#jaymoskitchen:trim_leather",
     "I": "minecraft:iron_ingot",
     "W": "#minecraft:wool"
   },

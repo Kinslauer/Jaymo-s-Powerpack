@@ -1,6 +1,7 @@
 package com.jaymospowers.client.power.zfighter.sky;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Solar;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.sky.Charts;
 import com.jaymospowers.power.zfighter.sky.PodScope;
@@ -33,14 +34,14 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class SkyPlanets {
 	// ---- tuning ----
-	/** Per world (by destination index): right ascension and declination (degrees, {@link PodScope#RA_DEC}, the server looks there too), colour (rgb), and size (gui pixels). */
+	/** Per world (by destination index): right ascension and declination (degrees, {@link Solar#SKY}, the server looks there too), colour (rgb), and size (gui pixels). */
 	private static final float[][] SPOTS = {
-		{PodScope.RA_DEC[0][0], PodScope.RA_DEC[0][1], 0xE6EBFF, 1.0F}, // the Pale Moon: not drawn, it is the moon itself (MOON)
-		{PodScope.RA_DEC[1][0], PodScope.RA_DEC[1][1], 0xFF7A4A, 1.0F}, // Rustfall: rust red
-		{PodScope.RA_DEC[2][0], PodScope.RA_DEC[2][1], 0x9FE0FF, 1.0F}, // Glacia: ice blue
-		{PodScope.RA_DEC[3][0], PodScope.RA_DEC[3][1], 0xFFB050, 1.0F}, // Cinder: ember orange
-		{PodScope.RA_DEC[4][0], PodScope.RA_DEC[4][1], 0xB070FF, 0.8F}, // the Maw: a dim violet
-		{PodScope.RA_DEC[5][0], PodScope.RA_DEC[5][1], 0x7FA8FF, 2.0F}, // the Verdant World: what shows from here is its blue giant, with the ring
+		{Solar.SKY[0][0], Solar.SKY[0][1], 0xE6EBFF, 1.0F}, // the Pale Moon: not drawn, it is the moon itself (MOON)
+		{Solar.SKY[1][0], Solar.SKY[1][1], 0xFF7A4A, 1.0F}, // Rustfall: rust red
+		{Solar.SKY[2][0], Solar.SKY[2][1], 0x9FE0FF, 1.0F}, // Glacia: ice blue
+		{Solar.SKY[3][0], Solar.SKY[3][1], 0xFFB050, 1.0F}, // Cinder: ember orange
+		{Solar.SKY[4][0], Solar.SKY[4][1], 0xB070FF, 0.8F}, // the Maw: a dim violet
+		{Solar.SKY[5][0], Solar.SKY[5][1], 0x7FA8FF, 2.0F}, // the Verdant World: what shows from here is its blue giant, with the ring
 	};
 	/** The Pale Moon has no light of its own: it is the moon the sky already draws, and it moves round the sky on its month. */
 	static final int MOON = ZFighterSpace.MOON;

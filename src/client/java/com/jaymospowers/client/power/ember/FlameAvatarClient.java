@@ -7,6 +7,7 @@ import com.jaymospowers.api.PowerKey;
 import com.jaymospowers.client.BodyCover;
 import com.jaymospowers.client.JaymosPowersClient;
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.power.ember.AvatarFire;
 import com.jaymospowers.power.ember.AvatarMoves;
 import com.jaymospowers.power.ember.BurningSteed;
 import com.jaymospowers.power.ember.FlameAvatar;
@@ -44,6 +45,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * (0.15.151) The Flame Avatar's client half ({@link FlameAvatar}).
@@ -94,6 +96,7 @@ public final class FlameAvatarClient {
 			}
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(FlameAvatarClient::embers);
+		ClientTickEvents.END_CLIENT_TICK.register(FlameAvatarClient::fireFeet);
 	}
 
 	// ---- keys ----------------------------------------------------------------------------------------------------------
@@ -121,6 +124,90 @@ public final class FlameAvatarClient {
 			send(i, true);
 		}
 		return HELD[i];
+	}
+
+	// ---- the readied move (an avatar beside a power) -------------------------------------------------------------------------
+
+	/** The readied avatar move this client is holding down now ({@code AvatarFire} code), or -1. */
+	private static int readyHeld = -1;
+
+	/**
+	 * From the Use readied move key's tick: {@code which} of Combustion Beam, Magma Surge and Dragon of the West is readied
+	 * (0-2, -1 none), and whether the key is down. Pressing and letting go are sent as the avatar's own key would be.
+	 */
+	public static void readyMove(int which, boolean down) {
+		int code = which < 0 ? -1 : AvatarFire.BEAM + which;
+		int now = down && which >= 0 ? code : -1;
+		if (now == readyHeld) {
+			return;
+		}
+		if (readyHeld >= 0) {
+			send(readyHeld, false);
+		}
+		readyHeld = now;
+		if (now >= 0) {
+			send(now, true);
+		}
+	}
+
+	// ---- Fire Jump and Fire Boosters ----------------------------------------------------------------------------------------
+
+	/** Two Jump presses this close (ticks) make a fire jump; a press in the air held this long lights the boosters. */
+	static final int DOUBLE_TAP = 7, BOOST_AFTER = 6;
+	/** The jump's lift and forward throw, and the boosters' top speed and how quickly they turn to it (share a tick). */
+	static final double JUMP_UP = 1.05, JUMP_FORWARD = 0.45, BOOST_SPEED = 0.9, BOOST_TURN = 0.12;
+	private static boolean jumpWas, pressedInAir, boosting;
+	private static long lastTap = -100, jumpReady;
+	private static int airHeld;
+
+	private static void fireFeet(Minecraft minecraft) {
+		LocalPlayer player = minecraft.player;
+		boolean able = player != null && FlameAvatar.is(player) && player.isAlive() && !player.isSpectator() && minecraft.gui.screen() == null
+			&& !player.getAbilities().flying && !player.isInWater() && !player.isPassenger();
+		boolean jump = able && minecraft.options.keyJump.isDown();
+		boolean pressed = jump && !jumpWas;
+		jumpWas = jump;
+		if (!able) {
+			setBoost(false);
+			pressedInAir = false;
+			airHeld = 0;
+			return;
+		}
+		long now = player.level().getGameTime();
+		if (pressed) {
+			if (now - lastTap <= DOUBLE_TAP && !player.onGround() && now >= jumpReady && FlameAvatar.flame(player) >= AvatarFire.JUMP_COST
+				&& !boosting) {
+				// the second press: a burst of flame from the feet
+				Vec3 look = player.getLookAngle().multiply(1.0, 0.0, 1.0);
+				look = look.lengthSqr() < 1.0E-4 ? Vec3.ZERO : look.normalize().scale(JUMP_FORWARD);
+				player.setDeltaMovement(player.getDeltaMovement().x * 0.5 + look.x, JUMP_UP, player.getDeltaMovement().z * 0.5 + look.z);
+				player.resetFallDistance();
+				send(AvatarFire.JUMP, true);
+				jumpReady = now + AvatarFire.JUMP_COOLDOWN;
+				lastTap = -100;
+			} else {
+				lastTap = now;
+			}
+			pressedInAir = !player.onGround();
+		}
+		if (!jump || player.onGround()) {
+			pressedInAir = false;
+		}
+		airHeld = pressedInAir ? airHeld + 1 : 0;
+		setBoost(airHeld >= BOOST_AFTER && FlameAvatar.flame(player) > 0.0F);
+		if (boosting) {
+			// the flame carries them the way they look, against their weight
+			Vec3 v = player.getDeltaMovement().add(0.0, 0.08, 0.0);
+			player.setDeltaMovement(v.lerp(player.getLookAngle().scale(BOOST_SPEED), BOOST_TURN));
+			player.resetFallDistance();
+		}
+	}
+
+	private static void setBoost(boolean on) {
+		if (on != boosting) {
+			boosting = on;
+			send(AvatarFire.BOOST, on);
+		}
 	}
 
 	private static void send(int key, boolean down) {

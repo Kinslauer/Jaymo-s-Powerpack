@@ -56,7 +56,9 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>Cinder Pact</b>: offered by a demon master (his talk screen, to a corrupted holder, in two steps). Slower, much
  * tougher; everything they touch catches light (their hits ignite, mobs that hit them ignite), fire cannot hurt them, and
- * water hurts a little.</li>
+ * water hurts a little. (Z Fighter beat sheet V5) The Master of the Abyss offers it too, to anyone with no pact
+ * ({@link #grant}); beaten, he offers half of it ({@link #HALF}: half of each gain and cost, and fire hurts them at half
+ * instead of not at all).</li>
  * <li><b>Hollow Pact</b>: no one offers it. A corrupted holder who carries a Maw void shard for {@link #WHISPER_TICKS} starts
  * to hear (a few lines on the action bar, rarely) and may then accept by using the shard while sneaking under an open night
  * sky or in the Maw, twice within {@link #CONFIRM_TICKS}. Nothing can stun, root or hold them, their hits shove hard, and
@@ -98,6 +100,9 @@ public final class Pacts {
 	/** The whispers heard so far. */
 	public static final AttachmentType<Integer> HEARD = AttachmentRegistry.create(JaymosPowers.id("pact_whispers_heard"),
 		builder -> builder.persistent(Codec.INT).copyOnDeath());
+	/** (V5) The half of the Cinder Pact that the Master of the Abyss gave from the floor. Saved, kept through death. */
+	public static final AttachmentType<Boolean> HALF = AttachmentRegistry.create(JaymosPowers.id("pact_half"),
+		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
 	/** Game time the first use of the shard stands until. */
 	private static final AttachmentType<Long> ASKED = AttachmentRegistry.create(JaymosPowers.id("pact_asked"));
 
@@ -145,16 +150,30 @@ public final class Pacts {
 
 	/** Takes a pact. False if they already have one or their power is not corrupted. */
 	public static boolean take(ServerPlayer player, String pact) {
-		if (bound(player) || !Fate.isCorrupted(player)) {
+		if (!Fate.isCorrupted(player)) {
+			return false;
+		}
+		return grant(player, pact, false);
+	}
+
+	/**
+	 * (Z Fighter beat sheet V5) Binds {@code player} by a pact whatever their power (the Master of the Abyss's own offer);
+	 * {@code half}: half of it ({@link #HALF}). False if they already have one.
+	 */
+	public static boolean grant(ServerPlayer player, String pact, boolean half) {
+		if (bound(player)) {
 			return false;
 		}
 		player.setAttached(PACT, pact);
+		if (half) {
+			player.setAttached(HALF, true);
+		}
 		player.removeAttached(ASKED);
 		refresh(player, pact);
 		ServerLevel level = player.level();
 		Vec3 at = player.position().add(0.0, 1.0, 0.0);
 		if (CINDER_ID.equals(pact)) {
-			player.heal((float)CINDER_HEALTH);
+			player.heal((float)(CINDER_HEALTH * share(player)));
 			MagicFx.blast(level, at, 2.0F, 0xFF8A2A);
 			level.playSound(null, player.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.2F, 0.6F);
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.pact.cinder").withStyle(ChatFormatting.GOLD));
@@ -166,6 +185,11 @@ public final class Pacts {
 		return true;
 	}
 
+	/** (V5) How much of the pact {@code entity} holds: all of it, or half. */
+	static float share(LivingEntity entity) {
+		return Boolean.TRUE.equals(entity.getAttached(HALF)) ? 0.5F : 1.0F;
+	}
+
 	/** Puts the pact's gains and costs on the player, and its icon (safe to repeat). */
 	private static void refresh(ServerPlayer player, String pact) {
 		Holder<MobEffect> icon = CINDER_ID.equals(pact) ? CINDER : HOLLOW;
@@ -173,9 +197,10 @@ public final class Pacts {
 			player.addEffect(new MobEffectInstance(icon, MobEffectInstance.INFINITE_DURATION, 0, true, false, true));
 		}
 		if (CINDER_ID.equals(pact)) {
-			modify(player, Attributes.MOVEMENT_SPEED, SPEED_ID, CINDER_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-			modify(player, Attributes.MAX_HEALTH, HEALTH_ID, CINDER_HEALTH, AttributeModifier.Operation.ADD_VALUE);
-			modify(player, Attributes.ARMOR_TOUGHNESS, TOUGHNESS_ID, CINDER_TOUGHNESS, AttributeModifier.Operation.ADD_VALUE);
+			float share = share(player);
+			modify(player, Attributes.MOVEMENT_SPEED, SPEED_ID, CINDER_SPEED * share, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+			modify(player, Attributes.MAX_HEALTH, HEALTH_ID, CINDER_HEALTH * share, AttributeModifier.Operation.ADD_VALUE);
+			modify(player, Attributes.ARMOR_TOUGHNESS, TOUGHNESS_ID, CINDER_TOUGHNESS * share, AttributeModifier.Operation.ADD_VALUE);
 		}
 	}
 
@@ -258,11 +283,15 @@ public final class Pacts {
 		if (hollow(victim) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			return amount * HOLLOW_HURT;
 		}
+		if (cinder(victim) && source.is(DamageTypeTags.IS_FIRE)) {
+			// (V5) half the pact: fire hurts at half (the whole pact lets none through: allowDamage)
+			return amount * 0.5F;
+		}
 		return amount;
 	}
 
 	private static boolean allowDamage(LivingEntity entity, DamageSource source, float amount) {
-		if (cinder(entity) && source.is(DamageTypeTags.IS_FIRE)) {
+		if (cinder(entity) && source.is(DamageTypeTags.IS_FIRE) && share(entity) >= 1.0F) {
 			entity.clearFire();
 			return false;
 		}
@@ -278,10 +307,10 @@ public final class Pacts {
 			return;
 		}
 		if (cinder(attacker) && attacker != entity) {
-			entity.igniteForSeconds(CINDER_BURN);
+			entity.igniteForSeconds(CINDER_BURN * share(attacker));
 		}
 		if (cinder(entity) && attacker != entity) {
-			attacker.igniteForSeconds(CINDER_RETURN);
+			attacker.igniteForSeconds(CINDER_RETURN * share(entity));
 		}
 		if (hollow(attacker) && attacker != entity) {
 			Vec3 away = entity.position().subtract(attacker.position()).multiply(1.0, 0.0, 1.0);
@@ -309,13 +338,13 @@ public final class Pacts {
 			}
 			if (HOLLOW_ID.equals(pact)) {
 				free(player);
-			} else if (player.isOnFire()) {
+			} else if (player.isOnFire() && share(player) >= 1.0F) {
 				player.clearFire();
 			}
 			if (player.tickCount % 20 == 0) {
 				refresh(player, pact);
 				if (CINDER_ID.equals(pact) && player.isInWaterOrRain()) {
-					player.hurtServer(player.level(), player.level().damageSources().generic(), CINDER_WATER);
+					player.hurtServer(player.level(), player.level().damageSources().generic(), CINDER_WATER * share(player));
 				}
 			}
 		}

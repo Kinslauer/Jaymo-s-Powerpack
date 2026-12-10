@@ -300,14 +300,14 @@ public final class WeaponSense {
 		return Sidearms.gun(stack);
 	}
 
-	/** A gun with a bayonet fixed (WeaponMod's): it fights hand to hand with that, so it keeps it when rushed. */
+	/** A gun with a bayonet fixed (WeaponMod's, or our TaCZ bayonet musket): it fights hand to hand with that, so it keeps it when rushed. */
 	private static boolean bayonet(ItemStack stack) {
-		return BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().contains("bayonet");
+		return BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().contains("bayonet") || TaczGuns.bayonet(stack);
 	}
 
 	/** {@code mob} has what {@code gun} fires: a musketoon's cannonballs, any other gun's shot. */
 	private static boolean shot(Mob mob, ItemStack gun) {
-		return MobAmmo.has(mob, Musketoon.ITEM != null && gun.is(Musketoon.ITEM) ? MobAmmo.Kind.BALLS : MobAmmo.Kind.SHOT);
+		return MobAmmo.has(mob, Musketoon.is(gun) ? MobAmmo.Kind.BALLS : MobAmmo.Kind.SHOT);
 	}
 
 	/** The stack at {@code at} (as {@link #MAIN}, {@link #OFF} or a pack slot), or empty. */

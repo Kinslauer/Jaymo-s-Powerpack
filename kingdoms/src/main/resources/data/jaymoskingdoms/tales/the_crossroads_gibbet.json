@@ -186,11 +186,13 @@
       "replies": [
         {
           "say": "I'll go and look at him.",
+          "i_say": "I'll go and take a look at him.",
           "then": "watch_gibbet",
           "journal": "{hanged} was hanged at the crossroads a week ago for a wool factor's purse, and has come down off the gibbet every night since. {giver} wants to know whether he was hanged wrong before the assize rides on and he goes in the lime pit."
         },
         {
           "say": "Dead men are the lamp-keeper's work.",
+          "i_say": "The dead are the lamp-keeper's business.",
           "then": "end:refused"
         }
       ]
@@ -251,10 +253,12 @@
       "replies": [
         {
           "say": "Did you believe the oath?",
+          "i_say": "Did you believe his oath?",
           "then": "hangman_more"
         },
         {
           "say": "Where will I find his widow?",
+          "i_say": "Where can I find his widow?",
           "then": "widow",
           "journal": "{hangman} hanged {hanged} on the tollman's oath. The purse was never found, and {hanged} said nothing at the beam."
         }
@@ -271,6 +275,7 @@
       "replies": [
         {
           "say": "I'll ask them.",
+          "i_say": "I'll go and ask them.",
           "then": "widow",
           "journal": "{hangman} hanged {hanged} on the tollman's oath. The purse was never found, and {hanged} said nothing at the beam."
         }
@@ -303,10 +308,12 @@
       "replies": [
         {
           "say": "Who wanted him hanged?",
+          "i_say": "Somebody wanted him on that rope. Who?",
           "then": "widow_more"
         },
         {
           "say": "I'll look over the crossroads by daylight.",
+          "i_say": "I'll go over the crossroads in daylight.",
           "then": "search_cross",
           "journal": {
             "?truth=hanged": "{widow} says her husband was out that night and came home with clay to the knee.",
@@ -325,6 +332,7 @@
       "replies": [
         {
           "say": "I'll look over the crossroads by daylight.",
+          "i_say": "I'll take a look at the crossroads in daylight.",
           "then": "search_cross",
           "journal": {
             "?truth=hanged": "{widow} says her husband was out that night and came home with clay to the knee. His own people drink at the back of the tavern after dark.",
@@ -438,6 +446,7 @@
         {
           "if": "mark:gibbet_proof_tollman",
           "say": "Five nails in a ring, from the rut to your door. And a line scratched out of your roll.",
+          "i_say": "There's a ring of five nails running from the rut to your door, and a line gone from your roll.",
           "then": "tollman_broke",
           "try": {
             "how": "threaten",
@@ -448,6 +457,7 @@
         },
         {
           "say": "That's all I wanted to hear.",
+          "i_say": "That's all I needed to hear.",
           "then": "whisper",
           "journal": {
             "?truth=tollman": "{tollman} swears he knew {hanged}'s shape by lantern-light at forty paces. He did not like me looking at his boots.",
@@ -497,10 +507,12 @@
       "replies": [
         {
           "say": "You mean to cut him down.",
+          "i_say": "You're planning to cut him down.",
           "then": "cut_offer"
         },
         {
           "say": "I'll take what I have to someone who can use it.",
+          "i_say": "I'll take what I've got to someone who can use it.",
           "then": "decide",
           "journal": {
             "?truth=hanged": "{whisperer}, one of the Ash Whisperer's people, says {hanged} found the bag in the road and kept it. They want his body for the fire.",
@@ -527,6 +539,7 @@
       "replies": [
         {
           "say": "I'll stand in the road.",
+          "i_say": "I'm standing in the road. Go through me.",
           "then": "cut_watch",
           "for": [
             "mercy"
@@ -538,6 +551,7 @@
         },
         {
           "say": "No. There's a better way than this.",
+          "i_say": "No. There's a better way to do this.",
           "then": "decide",
           "journal": "{hanged}'s people mean to cut him down from the gibbet themselves and give him to the fire. I told them there was a better way."
         }
@@ -564,6 +578,7 @@
       "replies": [
         {
           "say": "The lamp-keeper. Let him have a light.",
+          "i_say": "The lamp-keeper. Let him have his light.",
           "then": "keeper",
           "for": [
             "faith",
@@ -572,6 +587,7 @@
         },
         {
           "say": "The lord. I've a name to give him.",
+          "i_say": "I'll go to the lord. I have a name for him.",
           "then": "lord_gate",
           "for": [
             "law"
@@ -579,6 +595,7 @@
         },
         {
           "say": "His own people. I'll watch the road for them.",
+          "i_say": "His own people. I'll keep watch on the road for them.",
           "then": "cut_watch",
           "for": [
             "mercy"
@@ -612,11 +629,13 @@
       "replies": [
         {
           "say": "I'll bring one.",
+          "i_say": "I'll fetch you one.",
           "then": "bring_lantern",
           "journal": "{keeper} keeps the Lantern Warden's light at the burying ground. He says the dead who walk will follow a lantern, and that the Warden's ground is beyond any law's reach."
         },
         {
           "say": "I need to think on it.",
+          "i_say": "I need to think about it.",
           "then": "decide"
         }
       ],
@@ -700,10 +719,12 @@
       "replies": [
         {
           "say": "I'll name who took the purse.",
+          "i_say": "I'll name who really took the purse.",
           "then": "lord_name"
         },
         {
           "say": "I'm not ready to say.",
+          "i_say": "I'm not ready to say yet.",
           "then": "decide"
         }
       ],
@@ -722,6 +743,7 @@
         {
           "who": "tollman",
           "say": "{tollman}, who swore the oath. He kept the bag himself.",
+          "i_say": "It was {tollman}. He swore the oath and kept the bag himself.",
           "proof": [
             "mark:gibbet_proof_tollman",
             "mark:gibbet_tollman_broke"
@@ -734,6 +756,7 @@
         {
           "who": "widow",
           "say": "{widow}. Her husband hanged in her place and held his tongue.",
+          "i_say": "It was {widow}. Her husband hanged in her place and kept quiet.",
           "proof": [
             "mark:gibbet_proof_widow"
           ],
@@ -745,6 +768,7 @@
         {
           "who": "hanged",
           "say": "{hanged} took it after all. I can show where it lies.",
+          "i_say": "{hanged} did take it after all. I can show you where it's hidden.",
           "proof": [
             "mark:gibbet_proof_hanged"
           ],
@@ -756,6 +780,7 @@
       ],
       "none": {
         "say": "I can't say yet.",
+        "i_say": "I don't know yet. I can't say.",
         "then": "decide"
       },
       "within": "assize",
@@ -858,6 +883,7 @@
       "replies": [
         {
           "say": "Nobody came. I saw nobody.",
+          "i_say": "No one came. I didn't see a soul.",
           "then": "end:cut_down",
           "irks": [
             "honour"
@@ -878,6 +904,7 @@
         },
         {
           "say": "His own people came for him. I watched the road.",
+          "i_say": "His own people came for him. I kept watch on the road.",
           "then": "end:cut_down",
           "for": [
             "honour"

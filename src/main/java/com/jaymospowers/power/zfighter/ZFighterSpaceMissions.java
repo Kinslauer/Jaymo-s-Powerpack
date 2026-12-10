@@ -72,8 +72,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class ZFighterSpaceMissions {
 	// ---- tuning ----
-	/** The foes to defeat before the boss or the flag. */
-	public static final int CAPTAINS = 4;
+	/** The foes to defeat before the boss or the flag (three, one for each post of a native camp, ZFighterPlanetBeats). */
+	public static final int CAPTAINS = 3;
 	/** How many of a planet's fighters stand near a fighter at once; ticks between landings; and before the boss (and again, if he is lost). */
 	static final int FOES_AT_ONCE = 2, SPAWN_DELAY = 100, BOSS_DELAY = 140;
 	/** How often (ticks) the missions are looked after. */
@@ -92,6 +92,8 @@ public final class ZFighterSpaceMissions {
 	static final int FLAG_AGAIN = 600;
 	/** The flag pole's height, in blocks. */
 	static final int POLE = 5;
+	/** The flag is a held use this long (ticks; ZFighterPlanetBeats#FLAG_TICKS). */
+	static final int FLAG_USE = ZFighterPlanetBeats.FLAG_TICKS;
 
 	public static final int FREE = 1, CONQUER = 2;
 	public static final String FOE_TAG = "jaymospowers_space_foe";
@@ -255,14 +257,40 @@ public final class ZFighterSpaceMissions {
 
 		@Override
 		public InteractionResult useOn(UseOnContext context) {
-			if (!(context.getPlayer() instanceof ServerPlayer player)) {
-				return InteractionResult.SUCCESS;
+			if (context.getPlayer() == null) {
+				return InteractionResult.PASS;
 			}
-			BlockPos base = context.getClickedPos().relative(context.getClickedFace());
-			if (plant(player, base)) {
-				context.getItemInHand().shrink(1);
+			if (context.getPlayer() instanceof ServerPlayer player) {
+				// (Z Fighter beat sheet P5) planting is a slow held use, the natives watching; a blow breaks it off
+				BlockPos base = context.getClickedPos().relative(context.getClickedFace());
+				if (!canPlant(player, base)) {
+					return InteractionResult.FAIL;
+				}
+				ZFighterPlanetBeats.startPlanting(player, base);
 			}
-			return InteractionResult.SUCCESS;
+			context.getPlayer().startUsingItem(context.getHand());
+			return InteractionResult.CONSUME;
+		}
+
+		@Override
+		public int getUseDuration(ItemStack stack, LivingEntity user) {
+			return FLAG_USE;
+		}
+
+		@Override
+		public net.minecraft.world.item.ItemUseAnimation getUseAnimation(ItemStack stack) {
+			return net.minecraft.world.item.ItemUseAnimation.TRIDENT;
+		}
+
+		@Override
+		public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity user) {
+			if (user instanceof ServerPlayer player) {
+				BlockPos base = ZFighterPlanetBeats.planting(player);
+				if (base != null && plant(player, base)) {
+					stack.shrink(1);
+				}
+			}
+			return stack;
 		}
 	}
 
@@ -288,6 +316,7 @@ public final class ZFighterSpaceMissions {
 		int mode = ZFighterKingdoms.rogue(player) ? CONQUER : FREE;
 		player.setAttached(DATA, data.with(planet, pack(mode, 0, 0)));
 		NEXT_FOE.put(player.getUUID(), player.level().getGameTime() + SPAWN_DELAY / 2);
+		ZFighterPlanetBeats.begun(player, planet, mode);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAID_HORN.value(), SoundSource.PLAYERS, 1.0F, 1.2F);
 		player.sendSystemMessage(Component.translatable("space.jaymospowers." + key(planet) + (mode == FREE ? ".free_intro" : ".conquer_intro")).withStyle(ChatFormatting.AQUA));
 		player.sendSystemMessage(Component.translatable(mode == FREE ? "message.jaymospowers.space_begin_free" : "message.jaymospowers.space_begin_conquer", CAPTAINS)
@@ -310,6 +339,10 @@ public final class ZFighterSpaceMissions {
 	/** He has just landed: if there is a mission here he has not begun, say so. */
 	static void arrived(ServerPlayer player) {
 		int planet = planetOf(player.level());
+		if (planet >= 0) {
+			// (Z Fighter beat sheet P1, P6) the natives' camp, who asks, and the welcome on later visits
+			ZFighterPlanetBeats.arrived(player, planet);
+		}
 		if (planet >= 0 && !of(player).settled(planet) && mode(of(player).of(planet)) == 0) {
 			player.sendSystemMessage(Component.translatable("message.jaymospowers.space_mission_here", Component.translatable("space.jaymospowers.dest." + key(planet)))
 				.withStyle(ChatFormatting.GRAY));
@@ -362,7 +395,9 @@ public final class ZFighterSpaceMissions {
 			if (mode(value) == 0) {
 				continue;
 			}
-			if (phase(value) == 0) {
+			if (phase(value) == 0 && mode(value) == FREE && ZFighterPlanetBeats.camped(player, planet)) {
+				// (P2) the captains stand at their posts in the camp: ZFighterPlanetBeats
+			} else if (phase(value) == 0) {
 				keepFoes(player, planet, mode(value), false);
 			} else if (mode(value) == FREE) {
 				keepFoes(player, planet, mode(value), true);
@@ -387,7 +422,9 @@ public final class ZFighterSpaceMissions {
 		String tag = planetTag(planet);
 		int near = level.getEntitiesOfClass(ZFighterRogue.class, player.getBoundingBox().inflate(FOE_NEAR),
 			e -> e.isAlive() && e.entityTags().contains(tag) && e.entityTags().contains(BOSS_TAG) == boss).size();
-		if (near >= (boss ? 1 : FOES_AT_ONCE)) {
+		// (P4) with a camp, the champions come one at a time
+		int atOnce = boss || mode == CONQUER && ZFighterPlanetBeats.camped(player, planet) ? 1 : FOES_AT_ONCE;
+		if (near >= atOnce) {
 			NEXT_FOE.put(player.getUUID(), now + (boss ? BOSS_DELAY : SPAWN_DELAY));
 			return;
 		}
@@ -405,11 +442,6 @@ public final class ZFighterSpaceMissions {
 
 	private static void spawn(ServerPlayer player, int planet, int mode, boolean boss) {
 		ServerLevel level = player.level();
-		Planet info = PLANETS[planet];
-		ZFighterRogue fighter = ZFighterRaids.ROGUE.create(level, EntitySpawnReason.EVENT);
-		if (fighter == null) {
-			return;
-		}
 		RandomSource random = level.getRandom();
 		BlockPos at = null;
 		for (int tries = 0; tries < 6 && at == null; tries++) {
@@ -418,9 +450,42 @@ public final class ZFighterSpaceMissions {
 			at = floor(level, Mth.floor(player.getX() + Math.cos(angle) * distance), Mth.floor(player.getZ() + Math.sin(angle) * distance), player.getBlockY());
 		}
 		if (at == null) {
-			fighter.discard();
 			return;
 		}
+		ZFighterRogue fighter = make(player, planet, mode, boss, at);
+		if (fighter == null) {
+			return;
+		}
+		if (boss && ZFighterPlanetBeats.stage(player, planet, fighter)) {
+			// (P3) brought in as the planet's own: ZFighterPlanetBeats
+			return;
+		}
+		if (!boss && mode == CONQUER) {
+			ZFighterPlanetBeats.champion(player, planet, fighter);
+		}
+		if (boss) {
+			LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
+			if (bolt != null) {
+				bolt.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+				bolt.setVisualOnly(true);
+				level.addFreshEntity(bolt);
+			}
+			level.playSound(null, at, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 3.0F, 1.3F);
+			player.sendSystemMessage(Component.translatable("message.jaymospowers.space_boss", fighter.getDisplayName()).withStyle(ChatFormatting.RED));
+		} else {
+			level.playSound(null, at, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 1.0F, 1.4F);
+		}
+	}
+
+	/** One of planet {@code planet}'s fighters for {@code player}, made and set down at {@code at}, facing his way; null if none could be made. */
+	static @Nullable ZFighterRogue make(ServerPlayer player, int planet, int mode, boolean boss, BlockPos at) {
+		ServerLevel level = player.level();
+		Planet info = PLANETS[planet];
+		ZFighterRogue fighter = ZFighterRaids.ROGUE.create(level, EntitySpawnReason.EVENT);
+		if (fighter == null) {
+			return null;
+		}
+		RandomSource random = level.getRandom();
 		String role = boss ? "boss" : mode == FREE ? "captain" : "champion";
 		fighter.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, random.nextFloat() * 360.0F, 0.0F);
 		fighter.become(ZFighterRogue.TYRANT, Component.translatable("entity.jaymospowers.space_foe." + info.key() + "." + role));
@@ -439,18 +504,7 @@ public final class ZFighterSpaceMissions {
 		fighter.setPersistenceRequired();
 		fighter.setTarget(player);
 		level.addFreshEntity(fighter);
-		if (boss) {
-			LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
-			if (bolt != null) {
-				bolt.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
-				bolt.setVisualOnly(true);
-				level.addFreshEntity(bolt);
-			}
-			level.playSound(null, at, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 3.0F, 1.3F);
-			player.sendSystemMessage(Component.translatable("message.jaymospowers.space_boss", fighter.getDisplayName()).withStyle(ChatFormatting.RED));
-		} else {
-			level.playSound(null, at, SoundEvents.ENDER_DRAGON_GROWL, SoundSource.HOSTILE, 1.0F, 1.4F);
-		}
+		return fighter;
 	}
 
 	/** A floor to land on near column (x, z): the surface under open sky, or a cave floor under a ceiling; null if there is none. */
@@ -517,6 +571,17 @@ public final class ZFighterSpaceMissions {
 		if (!(entity instanceof ZFighterRogue foe) || !foe.entityTags().contains(FOE_TAG) || !(entity.level() instanceof ServerLevel level)) {
 			return;
 		}
+		beaten(level, foe, source);
+	}
+
+	/**
+	 * {@code foe} is beaten: dead, or (a captain's or champion's, Z Fighter beat sheet P4) gone down. It counts once, for the
+	 * killer's party; {@code source} null when he went down (the one who hurt him most beat him).
+	 */
+	static void beaten(ServerLevel level, ZFighterRogue foe, @Nullable DamageSource source) {
+		if (foe.entityTags().contains(ZFighterPlanetBeats.COUNTED_TAG)) {
+			return;
+		}
 		int planet = -1;
 		for (int i = 0; i < PLANETS.length; i++) {
 			if (foe.entityTags().contains(planetTag(i))) {
@@ -528,6 +593,9 @@ public final class ZFighterSpaceMissions {
 			return;
 		}
 		boolean boss = foe.entityTags().contains(BOSS_TAG);
+		if (!boss) {
+			ZFighterPlanetBeats.counted(level, foe, killer, planet);
+		}
 		for (ServerPlayer player : ZFighterSagas.witnesses(killer, foe)) {
 			if (planetOf(player.level()) != planet) {
 				continue;
@@ -559,8 +627,8 @@ public final class ZFighterSpaceMissions {
 		}
 	}
 
-	private static @Nullable ServerPlayer killer(ServerLevel level, ZFighterRogue victim, DamageSource source) {
-		if (source.getEntity() instanceof ServerPlayer player) {
+	private static @Nullable ServerPlayer killer(ServerLevel level, ZFighterRogue victim, @Nullable DamageSource source) {
+		if (source != null && source.getEntity() instanceof ServerPlayer player) {
 			return player;
 		}
 		UUID best = null;
@@ -578,15 +646,44 @@ public final class ZFighterSpaceMissions {
 
 	/** Plants the flag at {@code base} for {@code player} and his party; false if it is not the time or the place (the flag is kept). */
 	static boolean plant(ServerPlayer player, BlockPos base) {
+		if (!canPlant(player, base)) {
+			return false;
+		}
+		ServerLevel level = player.level();
+		int planet = planetOf(level);
+		BlockState pole = Blocks.OAK_FENCE.defaultBlockState();
+		Identifier clothId = Identifier.tryParse(PLANETS[planet].cloth());
+		Block cloth = clothId == null ? Blocks.OAK_PLANKS : BuiltInRegistries.BLOCK.getValue(clothId);
+		for (int up = 0; up < POLE; up++) {
+			level.setBlock(base.above(up), pole, Block.UPDATE_ALL);
+		}
+		// (P5) the cloth unrolls in a shot
+		List<ServerPlayer> planters = new ArrayList<>();
+		for (ServerPlayer member : ZFighterSagas.neighbours(player)) {
+			if (planetOf(member.level()) == planet && mode(of(member).of(planet)) == CONQUER && phase(of(member).of(planet)) == 1) {
+				planters.add(member);
+			}
+		}
+		ZFighterPlanetBeats.unroll(player, base, POLE, cloth.defaultBlockState(), planters);
+		level.playSound(null, base, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
+		level.playSound(null, base, SoundEvents.RAID_HORN.value(), SoundSource.BLOCKS, 2.0F, 1.0F);
+		for (ServerPlayer member : planters) {
+			finish(member, planet, CONQUER);
+			if (member != player) {
+				takeFlags(member);
+			}
+		}
+		return true;
+	}
+
+	/** Whether {@code player} may plant the flag at {@code base} now (the champions down, room for it); says why not. */
+	static boolean canPlant(ServerPlayer player, BlockPos base) {
 		ServerLevel level = player.level();
 		int planet = planetOf(level);
 		if (planet < 0 || mode(of(player).of(planet)) != CONQUER || phase(of(player).of(planet)) != 1) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_flag_not_yet").withStyle(ChatFormatting.GRAY));
 			return false;
 		}
-		BlockState pole = Blocks.OAK_FENCE.defaultBlockState();
-		Identifier clothId = Identifier.tryParse(PLANETS[planet].cloth());
-		Block cloth = clothId == null ? Blocks.OAK_PLANKS : BuiltInRegistries.BLOCK.getValue(clothId);
 		List<BlockPos> spots = new ArrayList<>();
 		for (int up = 0; up < POLE; up++) {
 			spots.add(base.above(up));
@@ -599,23 +696,6 @@ public final class ZFighterSpaceMissions {
 			if (!level.getBlockState(spot).canBeReplaced()) {
 				player.sendOverlayMessage(Component.translatable("message.jaymospowers.space_flag_blocked").withStyle(ChatFormatting.GRAY));
 				return false;
-			}
-		}
-		for (int up = 0; up < POLE; up++) {
-			level.setBlock(base.above(up), pole, Block.UPDATE_ALL);
-		}
-		for (int across = 1; across <= 3; across++) {
-			level.setBlock(base.above(POLE - 1).east(across), cloth.defaultBlockState(), Block.UPDATE_ALL);
-			level.setBlock(base.above(POLE - 2).east(across), cloth.defaultBlockState(), Block.UPDATE_ALL);
-		}
-		level.playSound(null, base, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
-		level.playSound(null, base, SoundEvents.RAID_HORN.value(), SoundSource.BLOCKS, 2.0F, 1.0F);
-		for (ServerPlayer member : ZFighterSagas.neighbours(player)) {
-			if (planetOf(member.level()) == planet && mode(of(member).of(planet)) == CONQUER && phase(of(member).of(planet)) == 1) {
-				finish(member, planet, CONQUER);
-				if (member != player) {
-					takeFlags(member);
-				}
 			}
 		}
 		return true;
@@ -656,6 +736,8 @@ public final class ZFighterSpaceMissions {
 		// (Z Fighter beat sheet, Z8) no line to the whole server: whoever saw it there talks of it
 		ZFighterKingdoms.fightSeen(player, player.blockPosition(), java.util.List.of(Component.translatable("town.jaymospowers.zfighter.space."
 			+ player.getRandom().nextInt(ZFighterStoryFight.TALK_LINES), player.getDisplayName(), title)));
+		// (P6) the feast, the speaker, the overseer, the child's water
+		ZFighterPlanetBeats.settled(player, planet, mode);
 	}
 
 	/** "Liberator of Rustfall" or "Conqueror of Rustfall". */

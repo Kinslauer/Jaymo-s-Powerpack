@@ -25,7 +25,8 @@ import org.jspecify.annotations.Nullable;
  * (fight or social), else whoever the crosshair is on. Those being fought: a monster, anything after the player, or that
  * the player struck or was struck by in the last {@link #FIGHTING_TICKS}. Anyone else in the swing's way (a villager, a
  * horse, a pet, a friend) is passed over, so nobody is wronged by a blow you never threw at them. Hitting one on purpose
- * still works: lock on to them, or put the crosshair on them.
+ * still works: lock on to them, or put the crosshair on them. A wild fish is never passed over: nobody is wronged by it,
+ * and it's too small to aim at.
  */
 public final class StrayBlows {
 	/** How long after the player last struck someone they still count as in the fight with them (ticks). */
@@ -39,6 +40,12 @@ public final class StrayBlows {
 	/** Whether {@code player}'s swing should pass over {@code target}: not the one aimed at, and not someone in the fight. */
 	public static boolean spared(ServerPlayer player, LivingEntity target) {
 		if (target == player || fighting(player, target)) {
+			return false;
+		}
+		if (com.jaymospowers.fishing.LiveFish.isFish(target) && !com.jaymospowers.core.Carry.isCarried(target)) {
+			// (Andy, 2026-12-09: "the catfish is visible but i was unable to hurt it ... the hitbox while it is flopping
+			// needs to be hittable") a wild fish or crab wrongs nobody when it's struck, and it's too small and quick to
+			// keep under the crosshair: any blow whose swing takes it in lands, swimming or flopping on the bank
 			return false;
 		}
 		return aimed(player) != target;

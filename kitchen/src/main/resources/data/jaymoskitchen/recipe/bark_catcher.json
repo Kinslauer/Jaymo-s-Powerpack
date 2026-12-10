@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BSB",
+    "BSB",
+    "S S"
+  ],
+  "key": {
+    "B": "jaymoskitchen:tree_bark",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "jaymoskitchen:bark_catcher"
+  }
+}

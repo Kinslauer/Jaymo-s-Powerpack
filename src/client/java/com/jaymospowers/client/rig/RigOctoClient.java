@@ -213,11 +213,13 @@ public final class RigOctoClient {
 	private static boolean over;
 	/** Whether the pose being worked out is a steam work harness's (two brass arms round its boiler): set by {@link #pose} for its own run. */
 	private static boolean steam;
+	/** While posing: these are the nanites' six arms (NanoArms), not a Core's. */
+	private static boolean nano;
 	/**
 	 * The extra values after the arms' in the pose: on the reactor, the lights' brightness, the tank (a harness's boiler),
 	 * over a chestplate, a steam harness's.
 	 */
-	private static final int EXTRA_REACTOR = 0, EXTRA_LIGHT = 1, EXTRA_TANK = 2, EXTRA_OVER = 3, EXTRA_STEAM = 4, EXTRAS = 5;
+	private static final int EXTRA_REACTOR = 0, EXTRA_LIGHT = 1, EXTRA_TANK = 2, EXTRA_OVER = 3, EXTRA_STEAM = 4, EXTRA_NANO = 5, EXTRAS = 6;
 	/** A steam work harness's brass, its paint over the arms' sheet. */
 	static final int HARNESS_BRASS = 0xC0904A;
 	/** The arm's lengths (pixels): the shoulder strut (to the elbow, at rest), the forearm (to the claw), the claw to its prongs' tips. */
@@ -604,7 +606,7 @@ public final class RigOctoClient {
 		// walking or climbing: the claws on whatever they planted on (the upper pair stays free while a move needs it)
 		Vec3[] claws = RigOctoWalk.claws(player, partial, held >= 0 || gripping || kind != 0 && kind != RigOcto.MOVE_WATCH);
 		if (claws != null) {
-			for (int i = 0; i < 4; i++) {
+			for (int i = 0; i < claws.length; i++) {
 				if (claws[i] != null) {
 					reach(t, i, model(player, partial, claws[i]), 0.15F, EXT_WALK, knee(i));
 					flags |= PLACED;
@@ -814,7 +816,7 @@ public final class RigOctoClient {
 	/** (From {@link RigSuit#extract}) what the arms are doing on {@code player} this frame. */
 	static void extract(Player player, AvatarRenderState state, float partialTicks) {
 		// (a steam harness's arms are SteamHarnessLayer's)
-		float[] arms = RigOcto.wears(player) ? pose(player, partialTicks) : null;
+		float[] arms = RigOcto.wears(player) || com.jaymospowers.power.nanite.form.NanoArms.out(player) && !state.isInvisible ? pose(player, partialTicks) : null;
 		state.setData(ARMS, arms);
 		state.setData(HELD, arms == null ? null : held(player));
 	}
@@ -930,7 +932,8 @@ public final class RigOctoClient {
 	/** The arms' pose on {@code player} this frame, eased on from the last; null when they aren't worn. */
 	private static float @Nullable [] pose(Player player, float partialTicks) {
 		UUID id = player.getUUID();
-		if (!RigOcto.wears(player) && !SteamHarness.in(player)) {
+		boolean nanoArms = !RigOcto.wears(player) && com.jaymospowers.power.nanite.form.NanoArms.out(player);
+		if (!RigOcto.wears(player) && !SteamHarness.in(player) && !nanoArms) {
 			POSE.remove(id);
 			UNFOLD.remove(id);
 			ANCHORS.remove(id);
@@ -938,11 +941,12 @@ public final class RigOctoClient {
 			return null;
 		}
 		// (the arms always come from the back now: MOUNT_FRONT is retired, Andy's "one look")
-		boolean reactor = panelled(player);
+		boolean reactor = !nanoArms && panelled(player);
 		Boolean wasReactor = FRONT.put(id, false);
 		front = false;
 		// a steam harness: its two arms round the boiler on its spine, out over a chestplate
-		steam = !RigOcto.wears(player);
+		nano = nanoArms;
+		steam = !RigOcto.wears(player) && !nano;
 		tanked = steam || RigOctoTank.fitted(player);
 		over = steam ? !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && !HiddenArmor.hidden(player, EquipmentSlot.CHEST) : overArmour(player);
 		try {
@@ -954,8 +958,10 @@ public final class RigOctoClient {
 			out[pose.length + EXTRA_TANK] = tanked ? 1.0F : 0.0F;
 			out[pose.length + EXTRA_OVER] = over ? 1.0F : 0.0F;
 			out[pose.length + EXTRA_STEAM] = steam ? 1.0F : 0.0F;
+			out[pose.length + EXTRA_NANO] = nano ? 1.0F : 0.0F;
 			return out;
 		} finally {
+			nano = false;
 			front = false;
 			tanked = false;
 			over = false;
@@ -965,7 +971,7 @@ public final class RigOctoClient {
 
 	private static float[] pose(Player player, float partialTicks, UUID id, boolean moved) {
 		float now = player.level().getGameTime() + partialTicks;
-		boolean out = steam ? SteamHarness.working(player) : RigOcto.out(player);
+		boolean out = nano || (steam ? SteamHarness.working(player) : RigOcto.out(player));
 		float unfold = UNFOLD.getOrDefault(id, 0.0F);
 		unfold += ((out ? 1.0F : 0.0F) - unfold) * UNFOLD_EASE;
 		UNFOLD.put(id, unfold);
@@ -984,8 +990,10 @@ public final class RigOctoClient {
 		if (front) {
 			faceFront(fold);
 		}
-		// short of the top grade, the middle pair stays folded away (a steam harness has the upper pair alone)
-		int arms = steam ? SteamHarness.ARMS : RigOcto.arms(player);
+		// short of the top grade, the middle pair stays folded away (a steam harness has the upper pair alone); but the arm walk is
+		// always on six (Andy's nanite pick Q6), so walking or climbing the middle pair comes out on any Core, and the nanites
+		// always grow all six
+		int arms = steam ? SteamHarness.ARMS : nano || RigOctoWalk.active(player) ? RigOcto.MAX_ARMS : RigOcto.arms(player);
 		System.arraycopy(fold, arms * VALUES, want, arms * VALUES, (ARM_COUNT - arms) * VALUES);
 		for (int i = 0; i < want.length; i++) {
 			// the three turns of the socket go the short way round
@@ -1108,6 +1116,11 @@ public final class RigOctoClient {
 		if (harness) {
 			// boiler brass, and no lights
 			paint = HARNESS_BRASS;
+		}
+		if (p.length > extras + EXTRA_NANO && p[extras + EXTRA_NANO] > 0.5F) {
+			// the nanites' own arms: their gunmetal, lit in amethyst
+			paint = com.jaymospowers.power.nanite.form.SuitColors.OWN_PLATES;
+			lights = com.jaymospowers.power.nanite.form.SuitColors.OWN_LIGHTS;
 		}
 		float[][] mounts = MOUNT;
 		// the tank rides on the spine, between the mounts
@@ -1366,7 +1379,7 @@ public final class RigOctoClient {
 			return;
 		}
 		if (!player.isAlive() || player.isSpectator() || player.getAbilities().flying || player.isPassenger() || player.isFallFlying()
-			|| player.isInLava() || !RigOcto.walking(player) || RigOctoCableClient.active()) {
+			|| player.isInLava() || !RigOcto.armWalk(player) || RigOctoCableClient.active()) {
 			// (on a cable, the cable has you: RigOctoCableClient)
 			letGo();
 			sneakWas = false;

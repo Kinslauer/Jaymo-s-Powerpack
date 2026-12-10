@@ -56,7 +56,14 @@ public final class Fleet {
 		 * The flagship of a rich realm's fleet (Andy, 2026-11-15: "the largest for the richer kingdoms"): our own, the
 		 * longest hull afloat, three tall masts, a broadside of guns down each side, a hold for her powder and shot.
 		 */
-		MAN_OF_WAR;
+		MAN_OF_WAR,
+		/**
+		 * A galley of the warm seas (Andy's ocean pick-list: "galleys = pirates + navies in warm seas"), drawn as her kit
+		 * is ({@link ShipKits.Kind#GALLEY}): long and low, five oars a side, a gun each side in her bows, one mast. About
+		 * one in three of the small ships put out in warm or lukewarm water is one ({@code Galleys}); her crew take to the
+		 * oars when the wind fails, as any ship with sweeps does.
+		 */
+		GALLEY;
 
 		/** Her design, if she's one of Jaki's (null: one of ours, drawn as the kits are). */
 		final JakiShips.@Nullable Design jaki;
@@ -112,6 +119,7 @@ public final class Fleet {
 			case SLOOP -> cells.addAll(ShipKits.design(ShipKits.Kind.SLOOP));
 			case BRIGANTINE -> cells.addAll(ShipKits.design(ShipKits.Kind.BRIG));
 			case SMACK -> cells.addAll(ShipKits.design(ShipKits.Kind.FISHING_SMACK));
+			case GALLEY -> cells.addAll(ShipKits.design(ShipKits.Kind.GALLEY));
 			case COG -> {
 				// a sloop's hull with no guns, and more hold
 				for (ShipKits.Cell c : ShipKits.design(ShipKits.Kind.SLOOP)) {

@@ -211,15 +211,19 @@ public class CrucibleEntity extends BlockEntity {
 		if (!(owner instanceof Player thrower)) {
 			return false;
 		}
-		for (Crucibles.Recipe recipe : Crucibles.recipes()) {
-			if (!recipe.matches(stack) || !essences.covers(recipe.essences()) || !Knowledge.knows(thrower, recipe.research())) {
+		for (Crucibles.Recipe first : Crucibles.recipes()) {
+			if (!first.matches(stack) || !essences.covers(first.essences()) || !Knowledge.knows(thrower, first.research())) {
 				continue;
 			}
+			// the same brew in a better grade, when the pot covers it too (recipes run in id order, so the plain one comes first)
+			Crucibles.Recipe recipe = Crucibles.bestGrade(first, stack, essences, thrower);
 			ItemStack made = recipe.make();
 			if (made == null) {
 				continue;
 			}
 			essences = essences.minus(recipe.essences());
+			// a hunter's brew made: theirs to pick from the ] wheel's draught window from now on
+			com.jaymospowers.alchemy.hunter.QuickDraughts.made(thrower, made);
 			takeOne(entity);
 			ItemEntity out = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, made);
 			out.setDeltaMovement(0.0, 0.3, 0.0);

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "minecraft:item/wooden_axe",
+    "layer1": "jaymoskingdoms:item/deeds/wooden_axe_stain",
+    "layer2": "jaymoskingdoms:item/deeds/wooden_axe_notch3"
+  }
+}

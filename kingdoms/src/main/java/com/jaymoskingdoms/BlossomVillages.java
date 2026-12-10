@@ -81,6 +81,10 @@ public final class BlossomVillages {
 	 * faces (turns clockwise from the gate: 1 for the left side facing in, 3 for the right), and its width.
 	 */
 	private record Spot(String id, int x, int z, int turns, int width) {
+		/** (Wok & Bowl) This stall's spot as the noodle stall's, when {@code noodles} and Kitchen is here. */
+		Spot noodles(boolean noodles) {
+			return noodles && KitchenCompat.wok() != null ? new Spot(Blossom.NOODLE_STALL, x, z, turns, width) : this;
+		}
 	}
 
 	private static final List<Spot> HOUSES = List.of(new Spot("house", -6, -8, 1, 0), new Spot("house", -6, 4, 1, 0),
@@ -381,7 +385,7 @@ public final class BlossomVillages {
 			halls.add(place(level, hall, new Spot(s.id(), s.x(), s.z(), s.turns(), hall.width()), bell, gate, built));
 		}
 		for (Spot s : TOWN_STALLS) {
-			place(level, Buildings.stall(kit(level, kingdom, random)), s, bell, gate, built);
+			place(level, stall(kit(level, kingdom, random), s == TOWN_STALLS.getFirst()), s.noodles(s == TOWN_STALLS.getFirst()), bell, gate, built);
 		}
 		Works.update(server, id, w -> {
 			List<Works.Built> all = new ArrayList<>(w.built());
@@ -476,7 +480,7 @@ public final class BlossomVillages {
 			halls.add(place(level, s.id().equals("butcher") ? JobHalls.butcher(k) : JobHalls.huntingLodge(k), s, bell, gate, built));
 		}
 		for (Spot s : STALLS) {
-			place(level, Buildings.stall(kit(level, village, random)), s, bell, gate, built);
+			place(level, stall(kit(level, village, random), s == STALLS.getFirst()), s.noodles(s == STALLS.getFirst()), bell, gate, built);
 		}
 		// counted among its buildings, so it grows from here (and its job halls are its jobs' workplaces)
 		Works.update(server, id, w -> {
@@ -628,6 +632,11 @@ public final class BlossomVillages {
 				new BlockPos(Math.max(a.getX(), b.getX()), b.getY(), Math.max(a.getZ(), b.getZ()))));
 		}
 		return placer.at(blueprint.width() / 2, 1, blueprint.depth() / 2);
+	}
+
+	/** (Wok & Bowl) A market stall, or the village's noodle stall (its first stall, where Kitchen is here). */
+	private static Blueprint stall(Buildings.Kit k, boolean noodles) {
+		return noodles ? Blossom.noodleStall(k) : Buildings.stall(k);
 	}
 
 	private static String name(MinecraftServer server, RandomSource random) {

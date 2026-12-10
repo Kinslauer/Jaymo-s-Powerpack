@@ -1,6 +1,7 @@
 package com.jaymospowers.core;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.power.zfighter.ZFighterSpace;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -106,6 +107,31 @@ public final class Solar {
 		return DAYS.getOrDefault(dimension, HOME_DAY);
 	}
 
+	/** Whether {@code dimension} has a day of its own under the sun: home and the far worlds with a day (not deep space). */
+	public static boolean hasDay(ResourceKey<Level> dimension) {
+		return dimension == Level.OVERWORLD || DAYS.containsKey(dimension);
+	}
+
+	/** Whether it is day on {@code level} (its sun up), by its own day: {@link #dayTime} before sunset. */
+	public static boolean isDay(Level level) {
+		return dayTime(level) < HOME_DAY / 2L;
+	}
+
+	/**
+	 * How big the sun looks from {@code dimension} against home's (Andy: "true sizes"), by the star map's orbits: the Pale
+	 * Moon goes round with home (1), Rustfall 0.72, Glacia 0.58, the Verdant World and the giant's ring 0.49. Everywhere
+	 * else, home's 1.
+	 */
+	public static double sunSize(ResourceKey<Level> dimension) {
+		if (dimension == RUSTFALL) {
+			return HOME_ORBIT / RUSTFALL_ORBIT;
+		}
+		if (dimension == GLACIA) {
+			return HOME_ORBIT / GLACIA_ORBIT;
+		}
+		return dimension == VERDANT || dimension == RING ? HOME_ORBIT / VERDANT_ORBIT : 1.0;
+	}
+
 	/**
 	 * The time of day on {@code level}, read as a time of a 24,000-tick day (0 sunrise, 6000 noon, 12000 sunset, 18000
 	 * midnight): on home the clock's own time of day, on a far world the same share of that world's day.
@@ -117,6 +143,104 @@ public final class Solar {
 
 	public static long dayTime(long clock, long dayLength) {
 		return Math.floorMod(clock, dayLength) * HOME_DAY / dayLength;
+	}
+
+	// ---------------------------------------------------------------- the system
+
+	/**
+	 * The one layout of the solar system (Andy's solar-day-6 picks, 2026-12-09) that home's night sky ({@code SkyPlanets},
+	 * {@code PodScope}), deep space ({@code SpaceFlight.planet}) and the pod's star map ({@code ZFighterStarMapScreen}) all
+	 * read, so a world's light, its place in deep space and its place on the map stand the same way from home.
+	 * <p>
+	 * Each far world's place on home's sky, by destination index ({@code ZFighterSpace.MOON} to {@code VERDANT}): right
+	 * ascension (degrees east of the sun along its path, so a world at 180 is up at midnight) and declination (degrees off
+	 * that path). In deep space the same right ascension is laid flat round home, the still sun at 0 (+z). The Pale Moon's
+	 * row is not used: it is the moon in home's sky, at {@link #elongation}. Cinder is the evening star (Andy: "30 degrees
+	 * east of the sun"): an inner world (its orbit {@link #CINDER_ORBIT} inside home's) is never more than 34 degrees from the
+	 * sun, so it shows low in the west at dusk and sets about two hours after the sun.
+	 */
+	public static final float[][] SKY = {
+		{128.0F, 38.0F}, {205.0F, 24.0F}, {245.0F, 46.0F}, {30.0F, 14.0F}, {190.0F, 62.0F}, {105.0F, 22.0F},
+	};
+	/** The Black Reef's right ascension, out past the Hollow (deep space and the map). */
+	public static final double REEF_RA = 290.0;
+	/**
+	 * Orbits round the sun on the star map (map pixels): home, Cinder, Rustfall, Glacia, the Verdant World's (where its blue
+	 * giant goes round, with the Verdant World round the giant), and where the still things stand off the sun (the Maw
+	 * outside Glacia's orbit, the Hollow and the Black Reef past the outer orbits). The Pale Moon's round home and the Verdant
+	 * World's round the giant.
+	 */
+	public static final double HOME_ORBIT = 46.0, CINDER_ORBIT = 26.0, RUSTFALL_ORBIT = 64.0, GLACIA_ORBIT = 80.0, VERDANT_ORBIT = 94.0,
+		MAW_ORBIT = 87.0, HOLLOW_ORBIT = 95.0, REEF_ORBIT = 106.0, MOON_ORBIT = 11.0, GIANT_MOON_ORBIT = 15.0;
+	/** Index for the Hollow in {@link #mapPlace} (it is no destination). */
+	public static final int HOLLOW = -2;
+
+	/**
+	 * Where {@code index} (a destination index, {@code ZFighterSpace.GIANT}, {@code REEF}, {@code HOME_INDEX} or {@link
+	 * #HOLLOW}) sits on the star map at home clock time {@code clock}: {x, z} in map pixels off the sun, turned as deep space
+	 * is (x east, z south, the sun seen from home at +z). Home stands still at {@link #HOME_ORBIT}; every other world is on
+	 * its own orbit at the place from which home sees it at its right ascension ({@link #SKY}), so the map, the sky and deep
+	 * space agree. The Pale Moon goes round home on its month ({@link #elongation}) and the Verdant World round its giant once
+	 * a Verdant day (it keeps one face to it). Null for an index with no place.
+	 */
+	public static double[] mapPlace(int index, long clock) {
+		double[] home = {0.0, -HOME_ORBIT};
+		if (index == ZFighterSpace.HOME_INDEX) {
+			return home;
+		}
+		if (index == ZFighterSpace.MOON) {
+			double e = Math.toRadians(elongation(clock));
+			return new double[] {home[0] + Math.sin(e) * MOON_ORBIT, home[1] + Math.cos(e) * MOON_ORBIT};
+		}
+		if (index == ZFighterSpace.VERDANT) {
+			double[] giant = mapPlace(ZFighterSpace.GIANT, clock);
+			double a = Math.PI * 2.0 * Math.floorMod(clock, VERDANT_DAY) / VERDANT_DAY;
+			return new double[] {giant[0] + Math.sin(a) * GIANT_MOON_ORBIT, giant[1] + Math.cos(a) * GIANT_MOON_ORBIT};
+		}
+		return switch (index) {
+			case ZFighterSpace.GIANT -> seen(SKY[ZFighterSpace.VERDANT][0], VERDANT_ORBIT, false);
+			case ZFighterSpace.CINDER -> seen(SKY[ZFighterSpace.CINDER][0], CINDER_ORBIT, true);
+			case ZFighterSpace.RUSTFALL -> seen(SKY[ZFighterSpace.RUSTFALL][0], RUSTFALL_ORBIT, false);
+			case ZFighterSpace.GLACIA -> seen(SKY[ZFighterSpace.GLACIA][0], GLACIA_ORBIT, false);
+			case ZFighterSpace.MAW -> seen(SKY[ZFighterSpace.MAW][0], MAW_ORBIT, false);
+			case ZFighterSpace.REEF -> seen(REEF_RA, REEF_ORBIT, false);
+			case HOLLOW -> seen(REEF_RA, HOLLOW_ORBIT, false);
+			default -> null;
+		};
+	}
+
+	/**
+	 * The point at {@code orbit} off the sun that home sees at right ascension {@code ra} (degrees): where the line out of
+	 * home that way meets the orbit. An inner orbit is met twice; {@code near} takes the nearer meeting.
+	 */
+	static double[] seen(double ra, double orbit, boolean near) {
+		double ux = Math.sin(Math.toRadians(ra)), uz = Math.cos(Math.toRadians(ra));
+		double hz = -HOME_ORBIT;
+		// |home + t u| = orbit: t^2 + 2 t (home . u) + |home|^2 - orbit^2 = 0
+		double b = hz * uz, c = HOME_ORBIT * HOME_ORBIT - orbit * orbit;
+		double root = Math.sqrt(Math.max(0.0, b * b - c));
+		double t = near && -b - root > 0.0 ? -b - root : -b + root;
+		return new double[] {t * ux, hz + t * uz};
+	}
+
+	/**
+	 * How far far world {@code world}'s picture is slid (a share of its width, 0-1) when seen from {@code look} (the flat
+	 * direction from the world's middle out to the one looking), at home clock time {@code clock}: in deep space (Andy: "at their real day lengths"). Rustfall and Glacia spin on their own days; the Pale Moon keeps
+	 * one face to home and the Verdant World one face to its giant ({@code towards}, the flat direction from the world to
+	 * what it faces); Cinder, the Maw and the Black Reef have no day and stand still. NaN for a world whose picture is not slid.
+	 */
+	public static double turned(int world, double lookX, double lookZ, double towardsX, double towardsZ, long clock, float partial) {
+		double view = Math.atan2(lookX, lookZ);
+		double ref = switch (world) {
+			case ZFighterSpace.RUSTFALL -> Math.PI * 2.0 * (Math.floorMod(clock, RUSTFALL_DAY) + partial) / RUSTFALL_DAY;
+			case ZFighterSpace.GLACIA -> Math.PI * 2.0 * (Math.floorMod(clock, GLACIA_DAY) + partial) / GLACIA_DAY;
+			case ZFighterSpace.MOON, ZFighterSpace.VERDANT -> Math.atan2(towardsX, towardsZ);
+			case ZFighterSpace.CINDER, ZFighterSpace.MAW,
+				ZFighterSpace.REEF -> 0.0;
+			default -> Double.NaN;
+		};
+		// the picture shows half the ball, so it comes round again every half turn
+		return Double.isNaN(ref) ? Double.NaN : ((view - ref) / Math.PI % 1.0 + 1.0) % 1.0;
 	}
 
 	// ---------------------------------------------------------------- the moon
@@ -277,6 +401,33 @@ public final class Solar {
 		}
 		return -1L;
 	}
+
+	/** Whether home's tides run on their springs at home clock time {@code clock} (see {@link #springTide(Level)}). */
+	public static boolean springTide(long clock) {
+		return homeRange(clock) >= SPRING_RANGE;
+	}
+
+	/**
+	 * Home clock times of every high water at home from {@code from} up to {@code until} (at most {@link #HIGH_WATERS_MOST}),
+	 * for printed tide tables (the almanac, the Tideborn elders' books).
+	 */
+	public static long[] highWaters(long from, long until) {
+		long[] found = new long[HIGH_WATERS_MOST];
+		int n = 0;
+		long t = from;
+		while (n < found.length && t < until) {
+			long next = nextHighWater(t);
+			if (next < 0 || next >= until) {
+				break;
+			}
+			found[n++] = next;
+			t = next + HIGH_WATER_STEP;
+		}
+		return java.util.Arrays.copyOf(found, n);
+	}
+
+	/** The most high waters {@link #highWaters} gives: two a home day and a bit, for a month and more. */
+	static final int HIGH_WATERS_MOST = 40;
 
 	/** Home clock time the next king tide begins after {@code clock} (the clock itself while one runs), within {@link #KING_AHEAD}; -1 if none. */
 	public static long nextKingTide(long clock) {

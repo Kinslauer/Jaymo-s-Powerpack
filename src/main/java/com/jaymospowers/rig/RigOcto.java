@@ -395,6 +395,14 @@ public final class RigOcto {
 		return (bits(player) & WALKING) != 0 && out(player);
 	}
 
+	/**
+	 * Whether arms walk {@code player} (both sides): the Octo Core's arm walk, or the nanites' six arms (Andy's nanite pick
+	 * Q6: the same arm walk rules, {@code NanoArms}).
+	 */
+	public static boolean armWalk(Player player) {
+		return walking(player) || com.jaymospowers.power.nanite.form.NanoArms.out(player);
+	}
+
 	/** How many of the arms have let go on the arm walk for want of charge, 0 to 3 (both sides; the upper pair goes first). */
 	public static int slipped(Player player) {
 		return walking(player) ? (bits(player) & SLIP_MASK) >> SLIP_SHIFT : 0;
@@ -402,7 +410,7 @@ public final class RigOcto {
 
 	/** Held up off the ground on the walking arms (server: no kick for floating, no fall to take). */
 	public static boolean carried(Player player) {
-		return walking(player) && !player.onGround() && !player.isPassenger() && !player.isFallFlying() && !player.isSpectator();
+		return armWalk(player) && !player.onGround() && !player.isPassenger() && !player.isFallFlying() && !player.isSpectator();
 	}
 
 	/** Whether {@code bit} of the arms' state is set (both sides). */
@@ -436,7 +444,7 @@ public final class RigOcto {
 
 	/** Whether the arms have a wall to crawl on: the arm walk on and a wall within {@link #WALL_GAP} to the side. */
 	public static boolean clinging(Player player) {
-		if (!walking(player) || player.onGround() || player.isPassenger()) {
+		if (!armWalk(player) || player.onGround() || player.isPassenger()) {
 			return false;
 		}
 		AABB box = player.getBoundingBox();
@@ -445,7 +453,7 @@ public final class RigOcto {
 
 	/** Whether the arms are crawling you along a ceiling: the arm walk on, off the ground, a ceiling right over your head. */
 	public static boolean onCeiling(Player player) {
-		if (!walking(player) || player.onGround() || player.isPassenger()) {
+		if (!armWalk(player) || player.onGround() || player.isPassenger()) {
 			return false;
 		}
 		return !player.level().noCollision(player, player.getBoundingBox().move(0.0, 0.15, 0.0).deflate(0.05, 0.0, 0.05));

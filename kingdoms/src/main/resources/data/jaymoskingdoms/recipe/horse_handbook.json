@@ -4,7 +4,7 @@
   "ingredients": [
     "minecraft:book",
     "minecraft:wheat",
-    "minecraft:leather"
+    "#jaymoskitchen:strap_leather"
   ],
   "result": {
     "id": "jaymoskingdoms:horse_handbook"

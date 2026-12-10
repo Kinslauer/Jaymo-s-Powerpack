@@ -28,17 +28,20 @@
       "replies": [
         {
           "say": "It was me. The full moon takes me, and I can't hold it.",
+          "i_say": "That was me. The full moon takes me, and I can't hold it back.",
           "then": "afraid",
           "mark": "zf_moon_told",
           "journal": "I told the farm family it was me. The full moon takes me, and I couldn't hold it."
         },
         {
           "say": "Sleeping rough. I heard it too. I don't know what it was.",
+          "i_say": "I was sleeping rough. I heard it too. I've no idea what it was.",
           "then": "lied",
           "journal": "The farm family asked what I was doing in their wheat. I told them I'd been sleeping rough, and knew no more than they did."
         },
         {
           "say": "I'm sorry for your trouble.",
+          "i_say": "I'm sorry for the trouble you've had.",
           "then": "walk"
         }
       ]

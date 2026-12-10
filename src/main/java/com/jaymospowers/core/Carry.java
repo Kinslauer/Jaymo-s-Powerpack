@@ -819,8 +819,10 @@ public final class Carry {
 		if (isCarried(target) || isCarrying(target) || target.isPassenger() || target.isVehicle()) {
 			return InteractionResult.PASS;
 		}
-		if (com.jaymospowers.fishing.LiveFish.isFish(target) && !player.getMainHandItem().isEmpty()) {
-			// a fish is grabbed with a bare hand (a bucket, a net or a rod does its own work on it)
+		if (com.jaymospowers.fishing.LiveFish.isFish(target)) {
+			// (Andy, 2026-12-09: "the grab input should change from right click to F+M1 tap so it stays consistent") a live
+			// fish is grabbed by the tail with F + a tap of attack ({@link #grabFish}); right click leaves it to a bucket,
+			// a net or a rod
 			return InteractionResult.PASS;
 		}
 		if (!(target instanceof SeveredPart) && !snatches(player, target) && liftGap(player, target) > reachOf(target)) {
@@ -897,9 +899,7 @@ public final class Carry {
 				lift(player, target);
 				continue;
 			}
-			if (held >= 2) {
-				HudBar.hold(player, "carry_lift", held / (float) liftTicks(target), HudBar.GREY, Component.translatable("bar.jaymospowers.lifting", target.getDisplayName()), true);
-			}
+			// (Andy, 2026-12-08: "no more progress bars": the body shows it, no bar)
 		}
 	}
 
@@ -924,6 +924,29 @@ public final class Carry {
 	public static boolean armsFree(ServerPlayer player) {
 		return !isCarrying(player) && !isCarried(player) && !Downed.isDowned(player) && !KitchenCompat.isCarryingCorpse(player)
 			&& !CarryOnCompat.isCarrying(player) && !player.isPassenger() && !player.isSleeping() && !player.isSpectator();
+	}
+
+	/**
+	 * F + a tap of attack on a live fish (Andy, 2026-12-09: "the grab input should change from right click to F+M1 tap so it
+	 * stays consistent"): with a bare hand and free arms, the fish {@code player} aims at, or the nearest one in front within
+	 * a grab, is taken by the tail ({@link #PART}'s hand). False if there's none to take, so the tap shoves instead.
+	 */
+	public static boolean grabFish(ServerPlayer player) {
+		if (!player.getMainHandItem().isEmpty() || !armsFree(player)) {
+			return false;
+		}
+		Entity fish = com.jaymospowers.fishing.LiveFish.inReach(player);
+		if (fish == null || !canBeCarriedBy(player, fish) || isCarried(fish) || isCarrying(fish) || fish.isPassenger() || fish.isVehicle()
+			|| liftGap(player, fish) > reachOf(fish)) {
+			return false;
+		}
+		Long ready = REGRAB.get(fish.getUUID());
+		if (ready != null && player.level().getGameTime() < ready) {
+			return false;
+		}
+		pickUp(player, fish);
+		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		return true;
 	}
 
 	/** {@code player} takes up {@code target}, which is theirs to take (a fish held up out of the pack), if their arms are free. */
@@ -1370,7 +1393,9 @@ public final class Carry {
 		boolean part = target instanceof SeveredPart;
 		boolean overhead = light && !block && !part && !com.jaymospowers.fishing.LiveFish.isFish(target) && GravityWeight.overhead(target);
 		// a web slinger holds whoever it is at its side the whole way, swinging or not (see webHold)
-		int hold = part ? PART : block ? BLOCK : com.jaymospowers.fishing.LiveFish.isFish(target) ? BRIDAL : overhead ? OVERHEAD : Powers.of(carrier) == WebPower.INSTANCE ? SHOULDER
+		// (Andy, 2026-12-09: "it was floating instead of sitting in my hand flopping from the tail") a fish hangs by its tail
+		// from the right hand, as a head or a limb does
+		int hold = part ? PART : block ? BLOCK : com.jaymospowers.fishing.LiveFish.isFish(target) ? PART : overhead ? OVERHEAD : Powers.of(carrier) == WebPower.INSTANCE ? SHOULDER
 			: carrier.getRandom().nextInt(flying ? FLIGHT_HOLDS : FOOT_HOLDS);
 		boolean outside = !block && !canBeCarried(target) && !willing(carrier, target);
 		Entry entry = new Entry(carrier.getUUID(), target, hold, flying, carrier.position(), outside && !windCarries(carrier, target) && !webCarries(carrier, target),
@@ -1537,8 +1562,7 @@ public final class Carry {
 			SETTING_DOWN.remove(carrier.getUUID());
 			return true;
 		}
-		HudBar.hold(carrier, "carry_set_down", held / (float) SET_DOWN_TICKS, HudBar.GREY,
-			Component.translatable("bar.jaymospowers.setting_down", entry.carried.getDisplayName()), true);
+		// (Andy, 2026-12-08: "no more progress bars": the body shows it, no bar)
 		return false;
 	}
 
@@ -1633,8 +1657,7 @@ public final class Carry {
 			WIND_UPS.put(carrier.getUUID(), wind);
 		}
 		wind[1] = now;
-		HudBar.hold(carrier, "carry_wind_up", (float) heaveCharge(now - wind[0]), HudBar.GREY,
-			Component.translatable("bar.jaymospowers.heaving_ahead", entry.carried.getDisplayName()), true);
+		// (Andy, 2026-12-08: "no more progress bars": the body shows it, no bar)
 	}
 
 	/** How much of its full reach a heave charged for {@code held} ticks goes: {@link #HEAVE_TAP_SHARE} for a tap, all of it at {@link #HEAVE_CHARGE_TICKS}. */
@@ -1662,9 +1685,7 @@ public final class Carry {
 			WIND_UPS.remove(carrier.getUUID());
 			return true;
 		}
-		HudBar.hold(carrier, "carry_wind_up", Math.min(1.0F, held / (float) need), HudBar.GREY,
-			Component.translatable(heave ? "bar.jaymospowers.heaving" : "bar.jaymospowers.winding_up", entry.carried.getDisplayName()),
-			true);
+		// (Andy, 2026-12-08: "no more progress bars": the body shows it, no bar)
 		return false;
 	}
 

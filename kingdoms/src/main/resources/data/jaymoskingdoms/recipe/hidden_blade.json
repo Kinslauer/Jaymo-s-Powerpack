@@ -3,7 +3,7 @@
   "category": "equipment",
   "key": {
     "I": "minecraft:iron_ingot",
-    "L": "minecraft:leather",
+    "L": "#jaymoskitchen:strap_leather",
     "N": "minecraft:iron_nugget",
     "S": "minecraft:string"
   },

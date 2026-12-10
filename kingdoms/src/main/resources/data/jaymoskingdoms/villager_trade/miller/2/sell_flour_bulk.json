@@ -1,0 +1,8 @@
+{
+  "fabric:load_conditions": [{"condition": "fabric:all_mods_loaded", "values": ["jaymoskitchen"]}],
+  "gives": {"count": 16, "id": "jaymoskitchen:flour"},
+  "max_uses": 8,
+  "reputation_discount": 0.05,
+  "wants": {"count": 2, "id": "minecraft:emerald"},
+  "xp": 10
+}

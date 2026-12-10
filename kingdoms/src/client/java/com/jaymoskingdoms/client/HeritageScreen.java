@@ -488,6 +488,7 @@ final class HeritageScreen extends Screen {
 			case RUBBERFOLK -> 0xFFE888B0;
 			case BEASTFOLK -> 0xFFB87A3A;
 			case HOLLOW -> 0xFF8A9A8A;
+			case SWARM -> 0xFFB277F0;
 			default -> ACCENT;
 		};
 	}

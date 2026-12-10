@@ -247,6 +247,9 @@ public final class HandsOn {
 		if (pick.kind() == Pick.Kind.SEQUENCE) {
 			// a step recipe uses nothing up yet: what was put on only chose the dish, and each ingredient goes in by hand
 			table.clear(cook);
+		} else if (pick.kind() == Pick.Kind.STEAM) {
+			// a dish to each of the steamer's baskets
+			table.consumeBaskets(pick, cook, com.jaymoskitchen.wok.SteamerBlock.baskets(server, pos));
 		} else {
 			table.consume(pick, cook);
 		}
@@ -273,7 +276,7 @@ public final class HandsOn {
 	 */
 	public static boolean fromScreen(ServerPlayer player, BlockPos pos, Dish dish, boolean[] refused) {
 		ServerLevel level = player.level();
-		Pick pick = Pick.of(dish);
+		Pick pick = Pick.of(dish, Station.of(level, pos));
 		if (!enabled(level) || !FACTORIES.containsKey(pick.kind())) {
 			return false;
 		}
@@ -457,7 +460,7 @@ public final class HandsOn {
 			Run run = table.run;
 			if (run != null) {
 				Station here = table.station();
-				boolean gone = run.dish != null && run.kind() != Pick.Kind.SUSHI && (run.station == null || here == null || !run.station.cooks(table.level, table.pos, run.dish));
+				boolean gone = run.dish != null && run.kind() != Pick.Kind.SUSHI && run.kind() != Pick.Kind.PULL && (run.station == null || here == null || !run.station.cooks(table.level, table.pos, run.dish));
 				if (run.over) {
 					table.run = null;
 				} else if (gone || run.lostCooks()) {

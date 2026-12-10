@@ -13,6 +13,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.npc.villager.Villager;
 import org.jspecify.annotations.Nullable;
@@ -36,6 +38,12 @@ import org.jspecify.annotations.Nullable;
  * right now they ignore you, and players will spam the interaction". Every refused click (one every {@link #REACT_GAP})
  * also gets something you can see and hear ({@link #react}): they shake their head, wave you off with a hand and give a
  * short grunt, and turn a glance on you unless their eyes are on a foe; one running for their life picks up speed.
+ *
+ * <p>Andy's busy-fighting picks (2026-12-08, after a villager walked at him saying "busy (fighting)" and nobody could tell
+ * with whom): s1, the foe is named, in the bubble and by the crosshair ({@link #fight}, {@link #foeName}: a name if you've
+ * met, else "that guard", "that farmer", "a zombie"); s2, when the foe is you, a line aimed at you; s3, a hail gets the same
+ * one line ({@link #hailed}); f1, a foe dead or down is no fight; f2, every turning-away over a fight is written to the
+ * server log with the foe and why ({@link #logFight}).
  */
 public final class TalkBusy {
 	/** One busy line to a player every this many ticks; clicks between get nothing. */
@@ -136,6 +144,85 @@ public final class TalkBusy {
 		return !v.getNavigation().isDone();
 	}
 
+	/** (busy-fighting picks) Whom {@code foe} they're fighting (null where it's no one in particular), and what makes it a fight. */
+	record Fight(@Nullable LivingEntity foe, String why) {
+	}
+
+	/** (busy-fighting picks s1, f1, f2) What fight {@code mob} is in just now, or null. A foe dead or down is no fight. */
+	static @Nullable Fight fight(PathfinderMob mob) {
+		LivingEntity target = Comrades.target(mob);
+		if (target != null && !Downed.isDowned(target)) {
+			return new Fight(target, "set on them");
+		}
+		LivingEntity scrap = Retaliation.foe(mob);
+		if (scrap != null) {
+			return new Fight(scrap, "a scrap");
+		}
+		if (GuardCries.crying(mob)) {
+			return new Fight(null, "a guard's call");
+		}
+		if (Duels.busy(mob.getUUID())) {
+			return new Fight(null, "a duel");
+		}
+		if (GuardDrills.busy(mob.getUUID())) {
+			return new Fight(null, "a drill");
+		}
+		if (SpiritBarrage.busy(mob)) {
+			return new Fight(null, "a spirit barrage");
+		}
+		return null;
+	}
+
+	/** One of a settlement's people (a villager, or its folk who aren't raiders): one who'd speak to you in a fight. */
+	static boolean person(net.minecraft.world.entity.Mob mob) {
+		return mob instanceof Villager || mob instanceof Folk folk && !Barbarians.isRaider(folk);
+	}
+
+	/**
+	 * (busy-fighting pick s1) What {@code asker} hears {@code foe} called: a name once they've met (a player's, or one of the
+	 * people's), else "a stranger", "that guard", "that farmer"; a beast or a monster "a zombie". Built here in English and
+	 * lower case, so it reads in a sentence.
+	 */
+	static Component foeName(ServerPlayer asker, LivingEntity foe) {
+		if (foe instanceof net.minecraft.world.entity.player.Player other) {
+			return Introductions.knows(asker, other) ? other.getDisplayName() : Introductions.stranger();
+		}
+		if (foe instanceof net.minecraft.world.entity.Mob m && person(m)) {
+			if (Introductions.knows(asker, foe)) {
+				return foe.getDisplayName();
+			}
+			return Component.literal("that " + role(m));
+		}
+		String kind = foe.getType().getDescription().getString().toLowerCase(java.util.Locale.ROOT);
+		return Component.literal((kind.matches("^[aeiou].*") ? "an " : "a ") + kind);
+	}
+
+	/** What one of the people is, in a word: "guard", "soldier", their trade, else what they are ("villager", "orc"). */
+	private static String role(net.minecraft.world.entity.Mob m) {
+		if (Downed.isGuard(m) || m instanceof PathfinderMob pm && McaCompat.isGuard(pm)) {
+			return "guard";
+		}
+		if (m instanceof Folk folk && folk.combatant()) {
+			return "soldier";
+		}
+		if (m instanceof Villager v && Greenskins.of(v) == null) {
+			String job = net.minecraft.core.registries.BuiltInRegistries.VILLAGER_PROFESSION.getKey(v.getVillagerData().profession().value()).getPath();
+			if (!job.equals("none") && !job.equals("nitwit") && !job.isEmpty()) {
+				return job.replace('_', ' ');
+			}
+		}
+		return Introductions.what(m).getString().toLowerCase(java.util.Locale.ROOT);
+	}
+
+	/** (busy-fighting pick f2) A turning-away over a fight, written to the server log with whom and why. */
+	static void logFight(PathfinderMob mob, ServerPlayer player, @Nullable Fight fight) {
+		String foe = fight == null || fight.foe() == null ? "no one in particular" : fight.foe() == player ? "the asker"
+			: fight.foe().getName().getString() + " (" + net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(fight.foe().getType()) + ")";
+		JaymosKingdoms.LOGGER.info("[busy fighting] {} at {} turned {} away: fighting {}, {}{}", mob.getName().getString(), mob.blockPosition().toShortString(),
+			player.getName().getString(), foe, fight == null ? "fighting them" : fight.why(), CrimeWord.running(mob) ? ", and on the way to tell the guard"
+			: CrimeWord.holding(mob) ? ", and to tell the guard once it's over" : "");
+	}
+
 	/** {@code player} has a weapon in their main hand (a melee one, as {@link Blows#weapon} counts, or a bow or crossbow): no talking then. */
 	public static boolean armed(net.minecraft.world.entity.player.Player player) {
 		net.minecraft.world.item.ItemStack held = player.getMainHandItem();
@@ -156,7 +243,9 @@ public final class TalkBusy {
 	 * ({@link Retaliation}), or a guard who has just cried out against a foe ({@link GuardCries#crying}).
 	 */
 	static boolean fighting(PathfinderMob mob) {
-		return Comrades.target(mob) != null || Retaliation.brawling(mob) || GuardCries.crying(mob);
+		LivingEntity target = Comrades.target(mob);
+		// (busy-fighting pick f1) a foe down is no fight
+		return target != null && !Downed.isDowned(target) || Retaliation.brawling(mob) || GuardCries.crying(mob);
 	}
 
 	/**
@@ -168,7 +257,18 @@ public final class TalkBusy {
 			return false;
 		}
 		if (Engaged.with(mob, player)) {
-			// (Andy 2026-12-02) fighting you: no menu, and no line about being busy either; the fight goes on
+			// (Andy 2026-12-02) fighting you: no menu, and the fight goes on; (busy-fighting pick s2) one of the people says so
+			// to your face, now and then
+			if (person(mob)) {
+				long now = level.getGameTime();
+				Long last = LAST.get(player.getUUID());
+				if (last == null || now - last >= GAP || now < last) {
+					LAST.put(player.getUUID(), now);
+					tell(level, mob, player, Why.FIGHT, Component.translatable("talk_busy.jaymoskingdoms.fight.you." + level.getRandom().nextInt(LINES),
+						player.getDisplayName()));
+					logFight(mob, player, new Fight(player, "fighting the asker"));
+				}
+			}
 			return true;
 		}
 		Why why = why(mob, player);
@@ -189,7 +289,43 @@ public final class TalkBusy {
 		Long last = LAST.get(player.getUUID());
 		if (last == null || now - last >= GAP || now < last) {
 			LAST.put(player.getUUID(), now);
-			tell(level, mob, player, why, Component.translatable(why.key() + "." + level.getRandom().nextInt(LINES), player.getDisplayName()));
+			tell(level, mob, player, why, line(level, mob, player, why));
+		}
+		return true;
+	}
+
+	/** The one line {@code mob} gives {@code player} for being busy ({@code why}); a fight's names the foe (pick s1). */
+	private static Component line(ServerLevel level, PathfinderMob mob, ServerPlayer player, Why why) {
+		int n = level.getRandom().nextInt(LINES);
+		if (why != Why.FIGHT) {
+			return Component.translatable(why.key() + "." + n, player.getDisplayName());
+		}
+		Fight fight = fight(mob);
+		logFight(mob, player, fight);
+		if (fight != null && fight.foe() == player) {
+			return Component.translatable("talk_busy.jaymoskingdoms.fight.you." + n, player.getDisplayName());
+		}
+		if (fight != null && fight.foe() != null) {
+			return Component.translatable("talk_busy.jaymoskingdoms.fight.named." + n, player.getDisplayName(), foeName(player, fight.foe()));
+		}
+		return Component.translatable(why.key() + "." + n, player.getDisplayName());
+	}
+
+	/**
+	 * (busy-fighting pick s3) A hail to {@code mob} while they're busy: the one line a right click gets (no counting towards a
+	 * snap, no hearts lost), now and then. False if they aren't busy with anything that keeps them from {@code player}.
+	 */
+	static boolean hailed(ServerLevel level, ServerPlayer player, PathfinderMob mob) {
+		Why why = why(mob, player);
+		if (why == null) {
+			return false;
+		}
+		long now = level.getGameTime();
+		react(level, mob, player, why, now);
+		Long last = LAST.get(player.getUUID());
+		if (last == null || now - last >= GAP || now < last) {
+			LAST.put(player.getUUID(), now);
+			tell(level, mob, player, why, line(level, mob, player, why));
 		}
 		return true;
 	}

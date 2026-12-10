@@ -1,0 +1,8 @@
+{
+	"required": false,
+	"package": "com.jaymoskingdoms.client.mixin.fieldguide",
+	"plugin": "com.jaymoskingdoms.mixin.fieldguide.FieldGuideMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["FieldGuideRangerEyeMixin", "FieldGuideWordsMixin", "FieldGuideJadeNameMixin"],
+	"injectors": { "defaultRequire": 0 }
+}

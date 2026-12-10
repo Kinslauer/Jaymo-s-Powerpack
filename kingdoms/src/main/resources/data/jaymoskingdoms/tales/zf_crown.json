@@ -32,8 +32,8 @@
         "I kept this. His first band. He outgrew it in a summer."
       ],
       "replies": [
-        { "say": "I'll bring him home if I can.", "then": "band" },
-        { "say": "I'll do what has to be done.", "then": "band" }
+        { "say": "I'll bring him home if I can.", "i_say": "I'll bring him home if I'm able.", "then": "band" },
+        { "say": "I'll do what has to be done.", "i_say": "I'll do whatever has to be done.", "then": "band" }
       ]
     },
     "band": {

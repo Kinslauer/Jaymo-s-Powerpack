@@ -92,4 +92,10 @@ public final class HandOfGodPower implements Power {
 		Powers.register(INSTANCE);
 		CelestialCommand.register();
 	}
+
+	/** (Andy's pick D4, draining) every cooldown it has running ends now. */
+	@Override
+	public void refresh(ServerPlayer player) {
+		CelestialCommand.refresh(player);
+	}
 }

@@ -45,6 +45,12 @@ public final class KingdomsCompat {
 		return got instanceof Float honour && honour < 0.0F;
 	}
 
+	/** Whether {@code player}'s Karma leans dark (Kingdoms' Honour below 0), or null without Kingdoms. */
+	public static @Nullable Boolean alignmentDark(Player player) {
+		Object got = call("Karma", "honour", new Class<?>[] {Player.class}, null, player);
+		return got instanceof Float honour ? honour < 0.0F : null;
+	}
+
 	/** Whether {@code body} has Kingdoms' status effect {@code name} (false without Kingdoms or without that effect). */
 	public static boolean hasEffect(LivingEntity body, String name) {
 		var effect = kingdomsEffect(name);
@@ -132,6 +138,22 @@ public final class KingdomsCompat {
 		return call("BatCloud", "unlocked", new Class<?>[] {Player.class}, false, player) instanceof Boolean on && on;
 	}
 
+	/**
+	 * Whether {@code player} has a mana spirit out (Kingdoms' {@code spirits.SpiritStance#carries}), either side: F is then its
+	 * guard, and it carries the dash and the leap. False without Kingdoms.
+	 */
+	public static boolean spiritOut(Player player) {
+		return call("spirits.SpiritStance", "carries", new Class<?>[] {Player.class}, false, player) instanceof Boolean on && on;
+	}
+
+	/**
+	 * Whether F held is {@code player}'s spirit's guard and nothing in the hands comes up (Kingdoms' {@code SpiritStance#takesGuard}:
+	 * a spirit out, or its guard broken, with no guard, parry or shield for a moment), either side. False without Kingdoms.
+	 */
+	public static boolean spiritTakesGuard(Player player) {
+		return call("spirits.SpiritStance", "takesGuard", new Class<?>[] {Player.class}, false, player) instanceof Boolean on && on;
+	}
+
 	/** Whether {@code player} is a cloud of bats now (Kingdoms' {@code BatCloud}), either side. False without Kingdoms. */
 	public static boolean batCloud(Player player) {
 		return call("BatCloud", "clouded", new Class<?>[] {net.minecraft.world.entity.Entity.class}, false, player) instanceof Boolean on && on;
@@ -141,6 +163,14 @@ public final class KingdomsCompat {
 	public static boolean startBatCloud(net.minecraft.server.level.ServerPlayer player, int ticks) {
 		return call("BatCloud", "roll", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class, int.class}, false, player, ticks)
 			instanceof Boolean on && on;
+	}
+
+	/**
+	 * Whether {@code player} is a Hunter, first class or second (Kingdoms' {@code Rangers.hunter}, both sides); anyone without
+	 * Kingdoms. The ] wheel's draught window ({@code alchemy.hunter.QuickDraughts}) asks it.
+	 */
+	public static boolean hunter(Player player) {
+		return !Boolean.FALSE.equals(call("Rangers", "hunter", new Class<?>[] {Player.class}, true, player));
 	}
 
 	/**

@@ -130,6 +130,15 @@ public final class Purity {
 		player.setAttached(PURITY, worn > 0.0F ? next.worn(worn, today) : next);
 	}
 
+	/** (Landlord) High rent wears at a landlord: {@code by} points, the week's worth for the tenants who paid it. */
+	static void landlord(ServerPlayer player, float by) {
+		if (!judged(player) || by <= 0.0F) {
+			return;
+		}
+		player.setAttached(PURITY, state(player).worn(by, today(player)));
+		JaymosKingdoms.LOGGER.debug("{} took high rent (purity -{})", player.getGameProfile().name(), by);
+	}
+
 	// ---- every so often ------------------------------------------------------------------------------------------------
 
 	private static void tick(MinecraftServer server) {

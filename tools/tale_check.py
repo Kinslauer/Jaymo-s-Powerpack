@@ -765,10 +765,17 @@ def check_tale(path):
                 if "say" not in r or "then" not in r:
                     c.err(rw, "a reply needs 'say' and 'then'")
                     continue
-                unknown = set(r) - {"say", "then", "if", "needs_item", "needs_coins", "mark", "journal", "against", "returns", "try", "for", "irks", "lie", "scene"}
+                unknown = set(r) - {"say", "i_say", "they_say", "then", "if", "needs_item", "needs_coins", "mark", "journal", "against", "returns", "try", "for", "irks", "lie", "scene"}
                 if unknown:
                     c.err(rw, f"unknown fields {sorted(unknown)}")
                 check_text(c, rw + ".say", r["say"], tale, extra=("price",) if r.get("try", {}).get("how") in ("bribe", "dice") else ())
+                # (Andy 2026-12-09: the player always says something different from the button) what you say for it
+                if "they_say" in r:
+                    check_text(c, rw + ".they_say", r["they_say"], tale)
+                if "i_say" in r:
+                    check_text(c, rw + ".i_say", r["i_say"], tale, extra=("price",) if r.get("try", {}).get("how") in ("bribe", "dice") else ())
+                    if r["i_say"] == r["say"]:
+                        c.err(rw, "i_say must differ from say")
                 if "try" in r:
                     check_try(c, rw + ".try", r["try"], tale, edges)
                 for field in ("for", "irks"):
@@ -816,13 +823,15 @@ def check_tale(path):
                 if not {"who", "say", "then"} <= set(sus):
                     c.err(sw, "a suspect needs 'who', 'say' and 'then'")
                     continue
-                unknown = set(sus) - {"who", "say", "then", "if", "proof", "need", "doubted", "mark", "journal"}
+                unknown = set(sus) - {"who", "say", "i_say", "then", "if", "proof", "need", "doubted", "mark", "journal"}
                 if unknown:
                     c.err(sw, f"unknown fields {sorted(unknown)}")
                 check_role(c, sw, sus["who"], tale)
                 if sus["who"] != "giver" and "at" not in tale.get("cast", {}).get(sus["who"], {}):
                     c.err(sw, f"cast.{sus['who']} needs 'at': nobody can name someone they can't have met")
                 check_text(c, sw + ".say", sus["say"], tale)
+                if "i_say" in sus:
+                    check_text(c, sw + ".i_say", sus["i_say"], tale)
                 if "journal" in sus:
                     check_text(c, sw + ".journal", sus["journal"], tale)
                 check_then(c, sw, sus["then"], tale, edges)
@@ -837,6 +846,8 @@ def check_tale(path):
             none = step.get("none", {})
             if "say" in none:
                 check_text(c, where + ".none.say", none["say"], tale)
+            if "i_say" in none:
+                check_text(c, where + ".none.i_say", none["i_say"], tale)
             if "then" in none:
                 check_then(c, where + ".none", none["then"], tale, edges)
         elif do == "vigil":

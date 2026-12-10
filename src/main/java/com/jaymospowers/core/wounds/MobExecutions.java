@@ -369,7 +369,8 @@ public final class MobExecutions {
 			Execution e = it.next();
 			LivingEntity victim = e.body != null ? e.body : server.getPlayerList().getPlayer(e.victim);
 			if (victim == null || victim.isRemoved() || !(victim.level() instanceof ServerLevel level) || e.mob.level() != level || !e.mob.isAlive()
-				|| Downed.isDowned(e.mob) || !Downed.isDowned(victim) || !victim.isAlive() || Carry.isCarried(victim) || victim.isPassenger()
+				|| Downed.isDowned(e.mob) || !(Downed.isDowned(victim) || e.body != null && Tripped.tripped(victim)) || !victim.isAlive()
+				|| Carry.isCarried(victim) || victim.isPassenger()
 				|| victim.hasAttached(Downed.RISING)) {
 				stop(e, true);
 				continue;
@@ -395,6 +396,53 @@ public final class MobExecutions {
 				scanMobs(level);
 			}
 		}
+	}
+
+	/** (2026-12-09) How near a villager must be to take a broken foe, and how long the sweep has it on the ground (ticks). */
+	public static final double BROKEN_REACH = 4.0;
+	public static final int BROKEN_DOWN_TICKS = Tripped.MAX_TICKS;
+
+	/**
+	 * (2026-12-09) {@code victim}'s posture just broke ({@code combat.Poise}), never a player's: the nearest villager or
+	 * Kingdoms person fighting it, close by and free, sweeps it to the ground and executes it as it would a downed foe.
+	 * Andy: "MCA will take advantage of this state, and youll see them do executions too". Players broken by NPCs only
+	 * take crits (his pick n1), so this skips them.
+	 */
+	public static void takeBroken(ServerLevel level, LivingEntity victim) {
+		if (victim instanceof net.minecraft.world.entity.player.Player || !victim.isAlive() || BY_VICTIM.containsKey(victim.getUUID())
+			|| Carry.isCarried(victim) || victim.isPassenger() || Mortality.boss(victim) || !Tripped.sweepable(victim)) {
+			return;
+		}
+		long now = level.getGameTime();
+		Mob best = null;
+		double bestDistance = Double.MAX_VALUE;
+		for (Mob mob : level.getEntitiesOfClass(Mob.class, victim.getBoundingBox().inflate(BROKEN_REACH), Mob::isAlive)) {
+			Long shaken = SHAKEN.get(mob);
+			if (mob == victim || shaken != null && now < shaken || BY_MOB.containsKey(mob) || Finishers.busy(mob) || !Carry.isVillager(mob)
+				|| !fit(mob) || !fighting(mob, victim) || spares(mob, victim)) {
+				continue;
+			}
+			double d = mob.distanceToSqr(victim);
+			if (d < bestDistance && mob.hasLineOfSight(victim)) {
+				best = mob;
+				bestDistance = d;
+			}
+		}
+		if (best == null || !Tripped.knockDown(victim, BROKEN_DOWN_TICKS)) {
+			return;
+		}
+		best.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		level.playSound(null, victim.getX(), victim.getY() + 0.5, victim.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 1.0F, 0.8F);
+		claim(new Execution(victim.getUUID(), victim, best, moveOf(best), now));
+	}
+
+	private static boolean spares(Mob mob, LivingEntity victim) {
+		for (java.util.function.BiPredicate<Mob, LivingEntity> spare : SPARE) {
+			if (spare.test(mob, victim)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static void claim(Execution e) {

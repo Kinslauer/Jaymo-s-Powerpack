@@ -1,0 +1,37 @@
+{
+  "speaker": "story.jaymoskingdoms.dark_altar.speaker",
+  "color": "8A5A4A",
+  "start": "open",
+  "nodes": {
+    "open": {
+      "shot": "wide",
+      "say": "story.jaymoskingdoms.dark_altar.open",
+      "next": "lean"
+    },
+    "lean": {
+      "shot": "shoulder",
+      "say": "story.jaymoskingdoms.dark_altar.lean",
+      "next": "ask"
+    },
+    "ask": {
+      "shot": "face",
+      "ask": {
+        "question": "story.jaymoskingdoms.dark_altar.question",
+        "yes": "yes",
+        "no": "no"
+      }
+    },
+    "yes": {
+      "shot": "wide",
+      "outcome": "dark_altar.give",
+      "say": "story.jaymoskingdoms.dark_altar.yes",
+      "end": true
+    },
+    "no": {
+      "shot": "shoulder",
+      "outcome": "dark_altar.spare",
+      "say": "story.jaymoskingdoms.dark_altar.no",
+      "end": true
+    }
+  }
+}

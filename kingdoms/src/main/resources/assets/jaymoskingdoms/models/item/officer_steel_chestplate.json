@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "jaymoskingdoms:item/officer_steel_chestplate",
+    "layer1": "jaymoskingdoms:item/officer_steel_chestplate_seal"
+  }
+}

@@ -104,6 +104,25 @@ public final class RigFormsClient {
 		set(offArm(h), 0.3F, 0.0F, -0.2F, 1.0F);
 	}
 
+	/**
+	 * The arm blade's held pose, {@code amount} of the way: the off arm back and out for balance (the blade arm keeps its
+	 * swing). Shared with the nanites' bare-hand blade (Andy's nanite pick D3).
+	 */
+	public static void bladeGuard(HumanoidModel<?> h, boolean leftMain, float amount) {
+		ModelPart off = leftMain ? h.rightArm : h.leftArm;
+		set(off, 0.4F, 0.0F, leftMain ? 0.2F : -0.2F, amount);
+	}
+
+	/**
+	 * The arm drill's spin on the working arm at {@code t} (ticks), {@code amount} of it, the off arm held back. Shared with
+	 * the nanites' bare-hand tools while they dig (Andy's nanite pick D3).
+	 */
+	public static void drillSpin(HumanoidModel<?> h, boolean leftMain, float t, float amount) {
+		ModelPart main = leftMain ? h.leftArm : h.rightArm, off = leftMain ? h.rightArm : h.leftArm;
+		main.zRot += Mth.sin(t * 0.6F) * DRILL_SPIN * amount * (leftMain ? -1.0F : 1.0F);
+		set(off, 0.3F, 0.0F, leftMain ? 0.2F : -0.2F, amount);
+	}
+
 	private static ModelPart mainArm(HumanoidModel<?> h) {
 		return h.rightArm;
 	}

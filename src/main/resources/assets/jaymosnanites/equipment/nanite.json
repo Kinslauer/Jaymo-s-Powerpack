@@ -1,0 +1,20 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "jaymosnanites:nanite",
+        "dyeable": {
+          "color_when_undyed": 6450298
+        }
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "jaymosnanites:nanite",
+        "dyeable": {
+          "color_when_undyed": 6450298
+        }
+      }
+    ]
+  }
+}

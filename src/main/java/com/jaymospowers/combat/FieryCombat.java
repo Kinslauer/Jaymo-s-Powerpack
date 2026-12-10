@@ -52,6 +52,8 @@ public final class FieryCombat {
 	public static final AttachmentType<Boolean> GUARDING = AttachmentRegistry.create(JaymosPowers.id("fiery_guarding"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 	private static final Map<LivingEntity, Integer> SEQUENCES = new WeakHashMap<>();
+	/** (2026-12-09) Kingdoms' Might perk whose perfect parry breaks a foe's posture outright ({@link Poise#breakByParry}). */
+	public static final String BREAKING_PARRY = "breaking_parry";
 
 	private FieryCombat() {
 	}
@@ -60,6 +62,8 @@ public final class FieryCombat {
 		PayloadTypeRegistry.clientboundPlay().register(FeedbackEvent.TYPE, FeedbackEvent.CODEC);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> SEQUENCES.clear());
 		Clash.init();
+		BeastMoments.init();
+		Poise.init();
 		Guard.PARRIED.register(FieryCombat::parried);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
 			if (base <= 0.0F) {
@@ -89,6 +93,7 @@ public final class FieryCombat {
 		Grounded.tick(body);
 		Vulnerable.tick(body);
 		Poise.tick(body);
+		BeastMoments.tick(body);
 		if (body instanceof Player player) {
 			guarding(body, Guard.raised(player) || player instanceof ServerPlayer server && com.jaymospowers.compat.ComboClashCompat.blocking(server));
 		} else if (body instanceof Mob mob && Boolean.TRUE.equals(body.getAttached(GUARDING)) && body.getItemBlockingWith() == null) {
@@ -105,6 +110,8 @@ public final class FieryCombat {
 		if (!body.level().isClientSide()) {
 			body.setAttached(STATE, new State(body.level().getGameTime(), ticks, action));
 			feedback(body, action, 1.0F);
+			// a beast parried or stunned answers as its kind would once it's over (BeastMoments)
+			BeastMoments.after(body, action, ticks, null);
 		}
 	}
 
@@ -141,16 +148,33 @@ public final class FieryCombat {
 		event(defender, perfect ? "perfect_parry" : "parry", 11);
 		if (attacker != null && attacker.isAlive()) {
 			Vulnerable.mark(attacker, 60, defender);
+			if (perfect && defender instanceof Player player && com.jaymospowers.core.finisher.Finishers.questionPerk(player, BREAKING_PARRY)) {
+				// (2026-12-09) Breaking Parry: a perfect parry breaks their posture outright (Andy: "a skill should give you the
+				// perfect parry break, everyone else just fills bar")
+				Poise.breakByParry(attacker, defender);
+				return;
+			}
 			if (!Poise.hit(attacker, defender, true)) {
 				event(attacker, "recoil", 14);
+				BeastMoments.after(attacker, "recoil", 14, defender);
 			}
 		}
 	}
 
 	public static void stun(LivingEntity body, int ticks) {
+		stun(body, ticks, "stunned");
+	}
+
+	/**
+	 * A stun shown as {@code action}: "stunned", or (2026-12-09) "posture_broken", the reel back and the sink to a knee of a
+	 * broken posture ({@link Poise}), which opens the body by {@link Vulnerable#breakOpen} instead of as a knockdown.
+	 */
+	public static void stun(LivingEntity body, int ticks, String action) {
 		Grounded.end(body);
-		Vulnerable.down(body, ticks);
-		event(body, "stunned", ticks);
+		if (!action.equals("posture_broken")) {
+			Vulnerable.down(body, ticks);
+		}
+		event(body, action, ticks);
 		if (body instanceof ServerPlayer player) {
 			com.jaymospowers.compat.ComboClashCompat.stun(player, ticks);
 		} else {

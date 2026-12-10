@@ -190,15 +190,18 @@
       "replies": [
         {
           "say": "Give me the flask.",
+          "i_say": "Hand me the flask.",
           "then": "cordon_go",
           "journal": "Hatherlow is shut in for the hollow blight, and the lord's leech comes to burn what she will not pass. {giver} sold a cow for one flask of the Hollow's Cure and asked me to get it past the cordon to {sister}."
         },
         {
           "say": "What do you know of the cordon?",
+          "i_say": "What do you know about the cordon?",
           "then": "ask_more"
         },
         {
           "say": "That fence is there for a reason. No.",
+          "i_say": "That fence is there for good reason. I won't.",
           "then": "end:refused"
         }
       ]
@@ -213,11 +216,13 @@
       "replies": [
         {
           "say": "Give me the flask.",
+          "i_say": "Give me the flask, then.",
           "then": "cordon_go",
           "journal": "Hatherlow is shut in for the hollow blight, and the lord's leech comes to burn what she will not pass. {giver} sold a cow for one flask of the Hollow's Cure and asked me to get it past the cordon to {sister}. There is a captain at the gate, one man at the osier gap by night, and a carrier who takes the bread in at dusk."
         },
         {
           "say": "That fence is there for a reason. No.",
+          "i_say": "No. That fence is there for a reason.",
           "then": "end:refused"
         }
       ]
@@ -258,6 +263,7 @@
       "replies": [
         {
           "say": "It's one flask of the Hollow's Cure. A flask doesn't breathe.",
+          "i_say": "It's a single flask of the Hollow's Cure. A flask doesn't breathe.",
           "needs_item": {
             "item": "jaymoskingdoms:hollows_cure",
             "count": 1
@@ -280,10 +286,12 @@
         },
         {
           "say": "You look short of men.",
+          "i_say": "You look like you're short of men.",
           "then": "hold_offer"
         },
         {
           "say": "Then I'll not waste your day.",
+          "i_say": "Then I won't waste any more of your day.",
           "then": "gap_go"
         }
       ],
@@ -298,10 +306,12 @@
       "replies": [
         {
           "say": "You look short of men.",
+          "i_say": "You look short-handed.",
           "then": "hold_offer"
         },
         {
           "say": "Then I'll not waste your day.",
+          "i_say": "Then I won't keep you.",
           "then": "gap_go"
         }
       ],
@@ -319,10 +329,12 @@
       "replies": [
         {
           "say": "That's all I came to ask.",
+          "i_say": "That's everything I came to ask.",
           "then": "tell"
         },
         {
           "say": "And I'll stand your fence tonight, if you're short.",
+          "i_say": "If you're short a man on the fence tonight, I'll take a watch.",
           "then": "hold_offer"
         }
       ]
@@ -359,6 +371,7 @@
       "replies": [
         {
           "say": "I'll stand it.",
+          "i_say": "I'll stand watch.",
           "then": "hold_watch",
           "for": [
             "law"
@@ -371,11 +384,13 @@
         {
           "if": "!mark:cordon_flask_sent",
           "say": "No. Find someone else.",
+          "i_say": "No. Get somebody else.",
           "then": "gap_go"
         },
         {
           "if": "mark:cordon_flask_sent",
           "say": "No. I've done what I came for.",
+          "i_say": "No. I've done what I came to do.",
           "then": "tell"
         }
       ],
@@ -430,6 +445,7 @@
         {
           "if": "!mark:cordon_flask_sent",
           "say": "There's a flask of the Hollow's Cure in my pack. It was meant for in there. Send it in.",
+          "i_say": "There's a flask of the Hollow's Cure in my pack, meant for in there. Send it in.",
           "needs_item": {
             "item": "jaymoskingdoms:hollows_cure",
             "count": 1
@@ -443,6 +459,7 @@
         },
         {
           "say": "Then we're done.",
+          "i_say": "Then we're square.",
           "then": "end:held"
         }
       ]
@@ -493,6 +510,7 @@
       "replies": [
         {
           "say": "{price} says you were looking the other way.",
+          "i_say": "Here's {price}. You were looking the other way.",
           "then": "in_walk",
           "mark": "cordon_sentry_squared",
           "journal": "I paid the man at the osier gap to look the other way.",
@@ -511,6 +529,7 @@
         },
         {
           "say": "It's one flask of the Hollow's Cure, for one of them. Let it through.",
+          "i_say": "One flask of the Hollow's Cure, for one sick soul. Let me take it through.",
           "then": "in_walk",
           "mark": "cordon_sentry_squared",
           "for": [
@@ -534,6 +553,7 @@
         {
           "if": "!mark:lie:cordon_captain_sent",
           "say": "The captain sent me. I'm to count them for the leech.",
+          "i_say": "Your captain sent me in. The leech wants a count of them.",
           "then": "in_walk",
           "for": [
             "gain"
@@ -564,11 +584,13 @@
         {
           "if": "!mark:cordon_tail_spent",
           "say": "Then I'll find my own way in.",
+          "i_say": "Fine. I'll get in some other way.",
           "then": "tail_in",
           "mark": "cordon_sentry_heard"
         },
         {
           "say": "Then I'll go and see what your captain pays.",
+          "i_say": "Then I'll see what your captain pays.",
           "then": "hold_offer",
           "mark": "cordon_sentry_heard"
         }
@@ -587,14 +609,17 @@
         {
           "if": "!mark:cordon_tail_spent",
           "say": "Then I'll find my own way in.",
+          "i_say": "Then I'll get in my own way.",
           "then": "tail_in"
         },
         {
           "say": "I'll go and see what your captain pays.",
+          "i_say": "I'll see what your captain's paying.",
           "then": "hold_offer"
         },
         {
           "say": "I'm going home.",
+          "i_say": "Never mind. I'll head home.",
           "then": "end:turned_back"
         }
       ],
@@ -631,6 +656,7 @@
       "replies": [
         {
           "say": "It's the Hollow's Cure, for one of them. Walk on, and don't look round.",
+          "i_say": "It's the Hollow's Cure, for one of them. Keep walking, and don't turn round.",
           "then": "in_walk",
           "for": [
             "mercy"
@@ -648,6 +674,7 @@
         },
         {
           "say": "{price} for your trouble, and you saw nobody.",
+          "i_say": "Here's {price} for the trouble. You saw nobody.",
           "then": "in_walk",
           "journal": "The carrier saw me on his path. I paid him to have seen nobody.",
           "try": {
@@ -659,6 +686,7 @@
         },
         {
           "say": "I'll go back the way I came.",
+          "i_say": "I'm turning back the way I came.",
           "then": "gap_go"
         }
       ],
@@ -678,6 +706,7 @@
       "replies": [
         {
           "say": "I'll stand it.",
+          "i_say": "I'll stand your gap.",
           "then": "hold_watch",
           "for": [
             "law"
@@ -686,6 +715,7 @@
         },
         {
           "say": "I'll get off your road.",
+          "i_say": "Fine, I'm off your road.",
           "then": "end:turned_back"
         }
       ]
@@ -726,10 +756,12 @@
       "replies": [
         {
           "say": "The Hollow's Cure. One flask. It was sent for {sister}.",
+          "i_say": "It's a flask of the Hollow's Cure. It was meant for {sister}.",
           "then": "see_sister"
         },
         {
           "say": "One flask of the Hollow's Cure. Who should have it?",
+          "i_say": "One flask of the Hollow's Cure. Who ought to have it?",
           "then": "healer_pick"
         }
       ],
@@ -773,6 +805,7 @@
         {
           "if": "sister=sick",
           "say": "It was bought for you. Drink it.",
+          "i_say": "Somebody paid for this so you could have it. Drink.",
           "needs_item": {
             "item": "jaymoskingdoms:hollows_cure",
             "count": 1
@@ -787,6 +820,7 @@
         {
           "if": "sister=sick",
           "say": "Then it goes to the boy.",
+          "i_say": "Then the boy should have it.",
           "needs_item": {
             "item": "jaymoskingdoms:hollows_cure",
             "count": 1
@@ -804,6 +838,7 @@
         {
           "if": "sister=well",
           "say": "To the boy, then.",
+          "i_say": "The boy, then.",
           "needs_item": {
             "item": "jaymoskingdoms:hollows_cure",
             "count": 1
@@ -814,6 +849,7 @@
         },
         {
           "say": "I've no flask to give you. I'm sorry.",
+          "i_say": "I've no flask for you. I'm sorry.",
           "then": "healer_plan",
           "mark": "cordon_flask_lost",
           "journal": "I gave Hatherlow no flask."
@@ -876,6 +912,7 @@
         {
           "if": "!late:first",
           "say": "I'll take them through tonight.",
+          "i_say": "I'll take them out tonight.",
           "then": "out_walk",
           "mark": "cordon_walk_five",
           "for": [
@@ -890,6 +927,7 @@
         {
           "if": "late:first & !late:second",
           "say": "I'll take them through tonight.",
+          "i_say": "I'll lead them out tonight.",
           "then": "out_walk",
           "mark": "cordon_walk_three",
           "for": [
@@ -904,6 +942,7 @@
         {
           "if": "late:second",
           "say": "I'll take them through tonight.",
+          "i_say": "I'll get them through tonight.",
           "then": "out_walk",
           "mark": "cordon_walk_two",
           "for": [
@@ -918,6 +957,7 @@
         {
           "if": "!mark:cordon_gold_given",
           "say": "Here. Seared flesh, worked through with gold. For the ones who can't walk.",
+          "i_say": "Take this. Seared flesh with gold worked through it, for the ones who can't get up.",
           "needs_item": {
             "item": "jaymoskingdoms:gilded_flesh",
             "count": 3
@@ -928,6 +968,7 @@
         },
         {
           "say": "No. I'll not be the one who walked it out past the fence.",
+          "i_say": "No. I won't be the one who walked it out past the fence.",
           "then": "tell",
           "for": [
             "law"

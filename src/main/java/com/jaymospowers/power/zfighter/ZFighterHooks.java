@@ -18,9 +18,12 @@ public final class ZFighterHooks {
 		// (0.17.60) then the difficulty he wished for
 		// (Awakening pick) a body left airborne, flat or pinned takes a Z Fighter's or a boxer's next hit harder (past the punch cap)
 		// (Awakening pick) Ability Power: a power's own moves hit harder
+		// (GP7) a world's boss the Patrol's Commander told you about takes a little more from you
+		// (R6, R7) a raid's soldier who hasn't seen you coming takes a crept-up blow twice as hard
 		float dmg = com.jaymospowers.core.AbilityPower.damage(victim, source,
 			ZFighterWishExtras.scaled(victim, ZFighterStates.apply(victim, source,
-				ZFighterBattle.modifyDamage(victim, source, com.jaymospowers.core.brawl.Brawl.guard(victim, source, damage)))));
+				ZFighterBattle.modifyDamage(victim, source, com.jaymospowers.core.brawl.Brawl.guard(victim, source,
+					ZFighterPatrolBeats.briefed(victim, source, ZFighterGapBeats.unaware(victim, source, damage)))))));
 		
 		// Ki Shell: soak part of every blow from ki when not guarding, paid from ki
 		if (victim instanceof ServerPlayer player && com.jaymospowers.core.Powers.has(player, ZFighterPower.INSTANCE)) {

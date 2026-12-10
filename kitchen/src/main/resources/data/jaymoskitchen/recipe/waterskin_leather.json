@@ -8,7 +8,7 @@
   ],
   "key": {
     "s": "#c:strings",
-    "l": "minecraft:leather"
+    "l": "#jaymoskitchen:strap_leather"
   },
   "result": {
     "id": "jaymoskitchen:waterskin_leather"

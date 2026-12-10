@@ -1,0 +1,10 @@
+{
+	"bar.jaymospowers.downed_eating": "Eating",
+	"bar.jaymospowers.downed_drinking": "Drinking",
+	"message.jaymospowers.downed.eat_broken": "A blow knocks it from your mouth.",
+	"message.jaymospowers.downed.eat_stopped": "You stop, still down.",
+	"body_menu.jaymospowers.feed": "Feed",
+	"message.jaymospowers.feed.fed": "You feed %s.",
+	"message.jaymospowers.feed.fed_you": "%s feeds you.",
+	"message.jaymospowers.feed.cant": "%s can't take any of it just now."
+}

@@ -4,6 +4,7 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * (0.7.81) What Jaymo's Powers covers on a player just now (its {@code BodyCover}: a costume, the symbiote's suit), read
@@ -13,6 +14,8 @@ import net.fabricmc.loader.api.FabricLoader;
  */
 final class PowersCover {
 	private static final MethodHandle HEAD, FACE, BODY, COSTUME;
+	/** Jaymo's Powers' {@code NaniteBody.atWork(Player)}: a nanite form, the suit or a nano tool in use. */
+	private static final MethodHandle AT_WORK;
 
 	static {
 		MethodHandle head = null, face = null, body = null, costume = null;
@@ -30,6 +33,16 @@ final class PowersCover {
 			}
 		}
 		HEAD = head;
+		MethodHandle atWork = null;
+		if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			try {
+				atWork = MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.power.nanite.NaniteBody"), "atWork",
+					MethodType.methodType(boolean.class, Player.class));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				atWork = null;
+			}
+		}
+		AT_WORK = atWork;
 		FACE = face;
 		BODY = body;
 		COSTUME = costume;
@@ -56,6 +69,18 @@ final class PowersCover {
 	/** Whether what covers the body is a worn costume (not the symbiote's suit): the harness's metal and mail go on over it. */
 	static boolean costume(Object state) {
 		return ask(COSTUME, state);
+	}
+
+	/** (Andy's nanite pick B6) Whether {@code player}'s nanites are at work just now (the Swarm's seam light shows). */
+	static boolean nanitesAtWork(Player player) {
+		if (AT_WORK == null) {
+			return false;
+		}
+		try {
+			return (boolean)AT_WORK.invokeExact(player);
+		} catch (Throwable e) {
+			return false;
+		}
 	}
 
 	private static boolean ask(MethodHandle handle, Object state) {

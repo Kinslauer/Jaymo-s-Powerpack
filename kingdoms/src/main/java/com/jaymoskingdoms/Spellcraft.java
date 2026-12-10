@@ -495,6 +495,10 @@ public final class Spellcraft {
 			element = WildMagic.element(level.getRandom());
 			ArcaneExtras.wildCast(player, element);
 		}
+		// (Mythos p4) a blank blueprint in hand takes the element instead
+		if (com.jaymoskingdoms.powder.Explosives.inscribe(player, element)) {
+			return;
+		}
 		if (element.equals("restoration")) {
 			// (0.7.212) the healer's keys: Mend, and Renewal or Rekindle; their healing is their sigil, theirs from the start
 			Restoration.key(player, level, bolt);
@@ -519,6 +523,10 @@ public final class Spellcraft {
 				return;
 			}
 			Sigils.cast(player, level, element, false);
+			return;
+		}
+		// (Mythos c2) a fire Sorcerer's Flame Volley, while it's ready, is thrown in the sigil's place
+		if ("fire".equals(element(player)) && FireVolleys.tap(player, level)) {
 			return;
 		}
 		Sigils.cast(player, level, element, false);

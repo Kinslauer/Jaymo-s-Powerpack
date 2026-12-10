@@ -317,6 +317,10 @@ public final class Powers {
 	}
 
 	static void key(ServerPlayer player, PowerKey key, boolean down) {
+		// a Wind user's spirit, out of the body, touches nothing
+		if (com.jaymospowers.core.wounds.OutOfBody.projecting(player.getUUID())) {
+			return;
+		}
 		Power power = of(player);
 		// (0.17.108) no power of their own: R is a swallowed one's
 		if (power == null && key == PowerKey.ABILITY_1 && SwallowedPower.key(player, down)) {
@@ -349,6 +353,10 @@ public final class Powers {
 			return;
 		}
 		PowerInput.set(player, key, down);
+		if (power != null) {
+			// a power's key pressed or let go is a cast: in a fight no wind comes back for a moment (and none while it's held)
+			com.jaymospowers.stamina.Feathers.act(player, 0);
+		}
 		if (down && power != null) {
 			// a power's move cuts a Combo Clash string short, so it plays clean
 			com.jaymospowers.compat.ComboClashCompat.giveWay(player);
@@ -375,6 +383,13 @@ public final class Powers {
 
 	/** The Power Mode key (Z): each power decides what it does (Web: Zip; Wind: its storm or tempest mode). */
 	static void mode(ServerPlayer player, boolean down) {
+		// Z again calls a Wind user's spirit home
+		if (com.jaymospowers.core.wounds.OutOfBody.projecting(player.getUUID())) {
+			if (down) {
+				com.jaymospowers.power.wind.WindSpirit.back(player);
+			}
+			return;
+		}
 		Power power = of(player);
 		if (down && power != null && silenced(player)) {
 			return;
@@ -384,6 +399,8 @@ public final class Powers {
 			return;
 		}
 		if (power != null && player.isAlive() && !player.isSpectator()) {
+			// (a cast: a moment's wait for the wind in a fight)
+			com.jaymospowers.stamina.Feathers.act(player, 0);
 			LimbUse.aimed(player, need, () -> power.onMode(player, down));
 			if (down) {
 				Oddities.hold(player, Oddities.POWER + power.id().getPath(), Oddities.POWER_SEEN_TICKS);
@@ -393,6 +410,9 @@ public final class Powers {
 
 	/** The ascended ability's key: only an ascended power answers it (anyone else's press does nothing at all). */
 	static void ultimate(ServerPlayer player, boolean down) {
+		if (com.jaymospowers.core.wounds.OutOfBody.projecting(player.getUUID())) {
+			return;
+		}
 		Power power = of(player);
 		// (hold, wait, release) a single-press ultimate can be held charged and loosed on release
 		if (power != null && power.ultimateHeld(player) && power.ultimateAnswers(player) && player.isAlive() && !player.isSpectator()
@@ -416,6 +436,8 @@ public final class Powers {
 			if (refusedByLimbs(player, ULTIMATE_BIT, need, down)) {
 				return;
 			}
+			// (a cast: a moment's wait for the wind in a fight)
+			com.jaymospowers.stamina.Feathers.act(player, 0);
 			LimbUse.aimed(player, need, () -> power.onUltimate(player, down));
 			if (down) {
 				Oddities.hold(player, Oddities.POWER + power.id().getPath(), Oddities.POWER_SEEN_TICKS);

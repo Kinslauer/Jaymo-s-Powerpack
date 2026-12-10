@@ -118,6 +118,8 @@ public final class QuiverLayer {
 			model.root().translateAndRotate(poseStack);
 			model.body.translateAndRotate(poseStack);
 			poseStack.translate((npc ? NPC_ACROSS : ACROSS) / 16.0F, DOWN / 16.0F, OUT / 16.0F);
+			// a back broadened by Might keeps the quiver its own shape
+			StrongBodyLook.back(state, poseStack);
 			// upright item space, flat against the back; the sprite already runs corner to corner
 			poseStack.scale(-SIZE, -SIZE, SIZE);
 			poseStack.rotateDegrees(Axis.ZP, npc ? NPC_SLANT : SLANT);

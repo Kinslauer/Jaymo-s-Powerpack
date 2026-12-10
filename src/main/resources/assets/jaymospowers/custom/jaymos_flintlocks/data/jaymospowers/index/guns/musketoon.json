@@ -1,0 +1,8 @@
+{
+  "name": "jaymospowers.gun.musketoon.name",
+  "display": "jaymospowers:musketoon_display",
+  "data": "jaymospowers:musketoon_data",
+  "tooltip": "jaymospowers.gun.musketoon.desc",
+  "type": "rifle",
+  "sort": 1
+}

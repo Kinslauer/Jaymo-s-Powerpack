@@ -199,6 +199,8 @@ public final class CorpseEaters {
 
 		JaymosKingdoms.LOGGER.debug("corpse nests attachment: {}", SURFACE_NESTS);
 		ServerTickEvents.END_SERVER_TICK.register(server -> tick(server.overworld()));
+		GnawerWays.register();
+		BloodRise.register();
 	}
 
 	private static BlockBehaviour.Properties props(String name) {
@@ -488,7 +490,7 @@ public final class CorpseEaters {
 		}
 	}
 
-	private static boolean nearSettlement(ServerLevel level, BlockPos pos) {
+	static boolean nearSettlement(ServerLevel level, BlockPos pos) {
 		if (Factions.at(level.getServer(), level, pos) != null) {
 			return true;
 		}
@@ -521,7 +523,7 @@ public final class CorpseEaters {
 
 	/** Under a hanging tree, now and then, a nest (none near already). */
 	private static void gibbet(ServerLevel level, BlockPos near, RandomSource random) {
-		if (!level.structureManager().getStructureWithPieceAt(near, GIBBETS).isValid()) {
+		if (!Loaded.structureWithPieceAt(level, near, h -> h.is(GIBBETS)).isValid()) {
 			return;
 		}
 		for (int tries = 0; tries < 6; tries++) {

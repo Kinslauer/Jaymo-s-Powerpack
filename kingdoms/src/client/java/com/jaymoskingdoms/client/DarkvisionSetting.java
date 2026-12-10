@@ -52,6 +52,17 @@ final class DarkvisionSetting {
 		return Component.translatable(off() ? "gui.jaymoskingdoms.darkvision.off" : "gui.jaymoskingdoms.darkvision.on");
 	}
 
+	/**
+	 * (Andy, 2026-12-07: "same with the vision") Jaymo's Powers' ] wheel has a Darkvision slot on its Utility tab, shown to a
+	 * blood that sees in the dark, that switches the grey screen as the Character page's button does.
+	 */
+	static void share() {
+		var share = FabricLoader.getInstance().getObjectShare();
+		share.put("jaymoskingdoms:darkvision_wheel_has", (java.util.function.Predicate<net.minecraft.world.entity.player.Player>)com.jaymoskingdoms.Darkvision::has);
+		share.put("jaymoskingdoms:darkvision_wheel_flip", (Runnable)DarkvisionSetting::flip);
+		share.put("jaymoskingdoms:darkvision_wheel_label", (java.util.function.Supplier<Component>)DarkvisionSetting::label);
+	}
+
 	/** The button's label and tooltip, as the setting stands. */
 	static void refresh(Button b) {
 		b.setMessage(label());

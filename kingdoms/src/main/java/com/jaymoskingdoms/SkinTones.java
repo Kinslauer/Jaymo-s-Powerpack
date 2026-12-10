@@ -58,7 +58,9 @@ public final class SkinTones {
 		// (0.7.292) a goblin's or an orc's green is its own (Greenskins.skin): MCA's melanin isn't drawn on them
 		BROOD_SKIN = {0.0F, 1.0F},
 		// (0.7.490) the beastfolk are anyone's shade (their fur and scales are the look); the Hollow are drained pale
-		BEASTFOLK_SKIN = {0.0F, 1.0F}, HOLLOW_SKIN = {0.0F, 0.3F};
+		BEASTFOLK_SKIN = {0.0F, 1.0F}, HOLLOW_SKIN = {0.0F, 0.3F},
+		// the Swarm wear the skin of whoever they were stacked from: any shade
+		SWARM_SKIN = {0.0F, 1.0F};
 
 	/** (0.7.236) {@code kind}'s melanin range, least and most. */
 	public static float[] skinRange(Heritage.Kind kind) {
@@ -84,6 +86,7 @@ public final class SkinTones {
 			case GOBLIN, ORC -> BROOD_SKIN;
 			case BEASTFOLK -> BEASTFOLK_SKIN;
 			case HOLLOW -> HOLLOW_SKIN;
+			case SWARM -> SWARM_SKIN;
 		};
 	}
 

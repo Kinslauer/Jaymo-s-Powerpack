@@ -201,7 +201,12 @@ public final class StoryTalk {
 		}
 		Faction realm = l.realm() < 0 ? null : Factions.get(level.getServer(), l.realm());
 		Component realmName = realm == null ? Component.translatable("story.jaymoskingdoms.met.no_realm") : Component.literal(realm.name());
-		return Component.translatable("story.jaymoskingdoms.met." + l.start() + "." + villager.getRandom().nextInt(MET_LINES), realmName);
+		String start = l.start();
+		if (start.equals("village") && !(villager instanceof net.minecraft.world.entity.npc.villager.Villager v && FarmhandHome.familyOf(v, player))) {
+			// (Andy 2026-12-09) only the farm family says "you're family under this roof"; the neighbours know you as their hand
+			start = "village_near";
+		}
+		return Component.translatable("story.jaymoskingdoms.met." + start + "." + villager.getRandom().nextInt(MET_LINES), realmName);
 	}
 
 	/** Whether {@code villager} would know {@code player} as a stranger who isn't one: a shipmate, or one about their story. */

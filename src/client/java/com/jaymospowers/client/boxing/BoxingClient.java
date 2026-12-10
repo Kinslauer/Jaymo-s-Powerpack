@@ -96,7 +96,10 @@ public final class BoxingClient {
 			if (clicks <= 0) {
 				return !block;
 			}
-			if (!(minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult) && ClientPlayNetworking.canSend(Boxing.AirPunch.TYPE)) {
+			// (a bare fist's click on a block only digs, as an empty hand's always has: Andy's "no fist gear needed" never
+			// turns mining into shadowboxing)
+			if (!(minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult) && !(block && player.getMainHandItem().isEmpty())
+				&& ClientPlayNetworking.canSend(Boxing.AirPunch.TYPE)) {
 				ClientPlayNetworking.send(new Boxing.AirPunch());
 			}
 			return false;

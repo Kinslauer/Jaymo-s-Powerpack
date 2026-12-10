@@ -1,6 +1,7 @@
 package com.jaymospowers.fishing;
 
 import com.jaymospowers.core.Carry;
+import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -8,14 +9,19 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -23,6 +29,7 @@ import net.minecraft.world.entity.animal.fish.AbstractFish;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -34,6 +41,11 @@ import org.jspecify.annotations.Nullable;
  * taken in both arms as a small animal is ({@link Carry}), held up broadside. A landed fish still alive is held up too:
  * sneak and use it ({@link CatchRelease}). Let go looking at water, or thrown into it, it swims off as itself; a landed
  * one let go anywhere else goes back in the pack. Out of the water it lives {@link FishCatch#ALIVE_TICKS}.
+ * <p>
+ * Andy (2026-12-09): "the grab input should change from right click to F+M1 tap so it stays consistent ... it was floating
+ * instead of sitting in my hand flopping from the tail, there should be an option to execute it there". A live fish is
+ * grabbed with F + a tap of attack ({@link Carry#grabFish}, the one aimed at or the nearest in front, {@link #inReach}),
+ * hangs by its tail from the right hand, flopping, and a tap of attack (F held or not) knocks it dead there ({@link #whack}).
  */
 public final class LiveFish {
 	/** A fish is quick to grab, and from a little further off than an animal (blocks between the two). */
@@ -43,6 +55,22 @@ public final class LiveFish {
 	static final float MAX_WIDTH = 1.0F, MAX_HEIGHT = 1.0F;
 	/** A thrown fish is watched this long (ticks) for the splash. */
 	static final int WATCH_TICKS = 200;
+	/** How far along the crosshair a fish is aimed at (eye to its box, blocks), and how much its box is widened for it. */
+	static final double AIM_REACH = 3.5, AIM_SLACK = 0.3;
+	/** Nothing aimed at: the nearest fish within this many degrees of the look is taken. */
+	static final double GRAB_CONE = 40.0;
+
+	/** Client → server: a tap of attack with a live fish in hand (no F): it's knocked dead ({@link #whack}). */
+	public record Whack() implements CustomPacketPayload {
+		public static final Whack INSTANCE = new Whack();
+		public static final Type<Whack> TYPE = new Type<>(com.jaymospowers.JaymosPowers.id("fish_whack"));
+		public static final StreamCodec<ByteBuf, Whack> CODEC = StreamCodec.unit(INSTANCE);
+
+		@Override
+		public Type<Whack> type() {
+			return TYPE;
+		}
+	}
 
 	/** Fish held up out of the pack: the item each one was. */
 	private static final Map<UUID, ItemStack> FROM_PACK = new HashMap<>();
@@ -58,6 +86,8 @@ public final class LiveFish {
 	}
 
 	static void init() {
+		PayloadTypeRegistry.serverboundPlay().register(Whack.TYPE, Whack.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Whack.TYPE, (payload, context) -> whack(context.player()));
 		ServerTickEvents.END_SERVER_TICK.register(LiveFish::tick);
 		// before the players are saved: what's held up goes back in the pack
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
@@ -87,6 +117,74 @@ public final class LiveFish {
 	public static boolean isFish(@Nullable Entity entity) {
 		return entity instanceof AbstractFish && !(entity instanceof LavaFish)
 			|| entity instanceof Critter critter && critter.species() != Species.JELLYFISH;
+	}
+
+	/**
+	 * The live fish {@code player} would grab: the first one along the crosshair within {@link #AIM_REACH} (its box widened
+	 * by {@link #AIM_SLACK}, a fish being small), else the nearest one in front within {@link #GRAB_CONE} degrees and a
+	 * grab's reach ({@link #GRAB_GAP}).
+	 */
+	public static @Nullable Entity inReach(ServerPlayer player) {
+		Vec3 eye = player.getEyePosition();
+		Vec3 look = player.getViewVector(1.0F);
+		AABB around = player.getBoundingBox().inflate(AIM_REACH + 1.0);
+		Entity aimed = null, near = null;
+		double aimedAt = Double.MAX_VALUE, nearAt = Double.MAX_VALUE;
+		for (Entity fish : player.level().getEntities(player, around, e -> liftable(e) && !Carry.isCarried(e))) {
+			AABB box = fish.getBoundingBox().inflate(AIM_SLACK);
+			var hit = box.clip(eye, eye.add(look.scale(AIM_REACH)));
+			if (hit.isPresent() || box.contains(eye)) {
+				double d = hit.map(h -> h.distanceToSqr(eye)).orElse(0.0);
+				if (d < aimedAt && player.hasLineOfSight(fish)) {
+					aimedAt = d;
+					aimed = fish;
+				}
+				continue;
+			}
+			Vec3 to = fish.getBoundingBox().getCenter().subtract(eye);
+			double d = to.lengthSqr();
+			if (d > 1.0E-4 && d < nearAt && to.normalize().dot(look) >= Math.cos(Math.toRadians(GRAB_CONE)) && player.hasLineOfSight(fish)) {
+				nearAt = d;
+				near = fish;
+			}
+		}
+		return aimed != null ? aimed : near;
+	}
+
+	/**
+	 * A tap of attack with a live fish in hand: a sharp knock on the head kills it there (Andy: "there should be an option to
+	 * execute it there"). One held up out of the pack goes back in it, dead; a wild one dies as any fish struck dead does.
+	 * False if {@code player} holds no live fish.
+	 */
+	public static boolean whack(ServerPlayer player) {
+		Entity held = Carry.inArms(player);
+		if (!isFish(held) || !held.isAlive() || !(held instanceof LivingEntity fish)) {
+			return false;
+		}
+		ServerLevel level = player.level();
+		ItemStack stack = FROM_PACK.remove(fish.getUUID());
+		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		level.playSound(null, fish.getX(), player.getY() + 0.8, fish.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.7F, 1.4F);
+		level.playSound(null, fish.getX(), player.getY() + 0.8, fish.getZ(), SoundEvents.COD_DEATH, SoundSource.NEUTRAL, 0.8F, 1.0F);
+		Carry.putBack(player);
+		DRY.remove(fish);
+		FREED.remove(fish);
+		if (stack != null) {
+			FishCatch.Info info = FishCatch.info(stack);
+			if (info != null) {
+				stack.set(FishCatch.CATCH, info.withAliveUntil(0L));
+			}
+			fish.discard();
+			if (!player.addItem(stack)) {
+				Block.popResource(level, player.blockPosition(), stack);
+			}
+			return true;
+		}
+		fish.hurtServer(level, player.damageSources().playerAttack(player), Math.max(100.0F, fish.getMaxHealth() * 4.0F));
+		if (fish.isAlive()) {
+			fish.kill(level);
+		}
+		return true;
 	}
 
 	private static boolean fromPack(Entity entity) {

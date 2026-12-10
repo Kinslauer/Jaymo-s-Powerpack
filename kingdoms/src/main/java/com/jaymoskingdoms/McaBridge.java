@@ -341,6 +341,13 @@ final class McaBridge {
 		}
 	}
 
+	/** {@code mob} (an MCA villager) goes by {@code name}. */
+	static void rename(PathfinderMob mob, String name) {
+		if (mob instanceof VillagerEntityMCA v && !name.isBlank()) {
+			v.setName(name.strip());
+		}
+	}
+
 	/** {@code villager} (if MCA's) gets a face, hair and name of their own, new ones: a changeling's, the stolen face dropped. */
 	static void ownFace(Villager villager) {
 		if (villager instanceof VillagerEntityMCA v) {
@@ -484,6 +491,18 @@ final class McaBridge {
 		x.getRelationships().marry(y);
 		y.getRelationships().marry(x);
 		return true;
+	}
+
+	/** {@link McaCompat#part}: a marriage between the two ends, on both sides. */
+	static void part(Villager a, Villager b) {
+		if (a instanceof VillagerEntityMCA x && b instanceof VillagerEntityMCA y) {
+			if (x.getRelationships().isMarriedTo(y.getUUID())) {
+				x.getRelationships().endRelationShip(x.getRelationships().getRelationshipState());
+			}
+			if (y.getRelationships().isMarriedTo(x.getUUID())) {
+				y.getRelationships().endRelationShip(y.getRelationships().getRelationshipState());
+			}
+		}
 	}
 
 	/** {@link McaCompat#engageable}: a grown MCA villager with no partner, promise or engagement. */
@@ -1203,6 +1222,124 @@ final class McaBridge {
 	}
 
 	/**
+	 * (Z Fighter beat sheet V1, V3) {@link DemonFolk#spawn}: one of a demon village's people, a villager of no settlement
+	 * with a name and face of MCA's own, tagged {@link ZFighterFolk#DEMON_TAG}, out of MCA's family tree, kept for good; a
+	 * child stays a child. Powers walks them.
+	 */
+	static @Nullable PathfinderMob demon(ServerLevel level, Vec3 at, float yaw, boolean female, boolean child) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(child ? AgeState.CHILD.toAge() : 0)
+			.withGender(female ? Gender.FEMALE : Gender.MALE).build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		villager.setYHeadRot(yaw);
+		villager.addTag(ZFighterFolk.DEMON_TAG);
+		villager.setPersistenceRequired();
+		worker(villager).enlist(ZFighterFolk.ROLE, -1);
+		villager.setHomeTo(BlockPos.containing(at), 12);
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		if (child) {
+			villager.toggleAgeLockedAtCurrentAge();
+		}
+		FamilyTree.get(level).remove(villager.getUUID());
+		Uniforms.fit(villager);
+		return villager;
+	}
+
+	/**
+	 * (V3) {@link DemonFolk#settle}: one who left a demon village, come to live in a town at {@code at}: a grown villager named
+	 * {@code name} in the look kept by {@link #look}, as any newcomer who walks into a town (MCA takes them in).
+	 */
+	static @Nullable PathfinderMob settler(ServerLevel level, Vec3 at, String name, CompoundTag look) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(0)
+			.withGender(look.getBooleanOr("female", false) ? Gender.FEMALE : Gender.MALE).withName(name).build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, level.getRandom().nextFloat() * 360.0F, 0.0F);
+		villager.setPersistenceRequired();
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		wear(villager, look);
+		// (as they came: their own clothes, not a uniform)
+		villager.setClothingLocked(false);
+		return villager;
+	}
+
+	/**
+	 * (Z Fighter beat sheet O1) {@link OtherWorldFolk#look}: how {@code e} looked (an MCA villager's genes, clothes, hair and
+	 * dye, gender and blood), kept so one of the dead can stand in the Other World as they were. Empty for anyone else.
+	 */
+	static CompoundTag look(net.minecraft.world.entity.Entity e) {
+		CompoundTag look = new CompoundTag();
+		if (!(e instanceof VillagerEntityMCA v)) {
+			return look;
+		}
+		CompoundTag genes = new CompoundTag();
+		for (Genetics.Gene gene : v.getGenetics()) {
+			genes.putFloat(gene.getType().key(), gene.get());
+		}
+		look.put("genes", genes);
+		look.putBoolean("female", v.getGenetics().getGender() == Gender.FEMALE);
+		look.putString("clothes", v.getClothes());
+		look.putString("hair", v.getHair());
+		look.putString("hairStyle", v.getHairStyleId());
+		look.putInt("dye", v.getHairDye());
+		Heritage.Kind blood = VillagerHeritage.of(v);
+		if (blood != null) {
+			look.putString("blood", blood.name());
+		}
+		return look;
+	}
+
+	/** (O1) {@code mob} takes on a look kept by {@link #look}: as near as MCA lets, the same face, build, clothes and hair. */
+	static void wear(PathfinderMob mob, CompoundTag look) {
+		if (!(mob instanceof VillagerEntityMCA v) || look.isEmpty()) {
+			return;
+		}
+		CompoundTag genes = look.getCompoundOrEmpty("genes");
+		List<Genetics.GeneType> types = new ArrayList<>();
+		for (Genetics.Gene gene : v.getGenetics()) {
+			types.add(gene.getType());
+		}
+		for (Genetics.GeneType type : types) {
+			if (genes.contains(type.key())) {
+				v.getGenetics().setGene(type, genes.getFloatOr(type.key(), v.getGenetics().getGene(type)));
+			}
+		}
+		String clothes = look.getStringOr("clothes", "");
+		if (!clothes.isEmpty()) {
+			v.setClothes(clothes);
+			// (kept as they died, a guard's uniform too: Uniforms doesn't dress them over)
+			v.setClothingLocked(true);
+		}
+		String hair = look.getStringOr("hair", "");
+		if (!hair.isEmpty()) {
+			v.setHair(hair);
+		}
+		String style = look.getStringOr("hairStyle", "");
+		if (!style.isEmpty()) {
+			v.setHairStyleId(style);
+		}
+		int dye = look.getIntOr("dye", -1);
+		if (dye >= 0) {
+			v.setHairDye(dye);
+		}
+		try {
+			String blood = look.getStringOr("blood", "");
+			if (!blood.isEmpty()) {
+				VillagerHeritage.born(v, Heritage.Kind.valueOf(blood), null);
+			}
+		} catch (IllegalArgumentException e) {
+			// (a blood that's gone: MCA's own)
+		}
+	}
+
+	/**
 	 * {@link ZFighterFolk#trooper}: one of Powers' Frostborn troopers, a grown villager of no settlement with a name of MCA's
 	 * own, tagged {@link ZFighterFolk#TROOPER_TAG}, out of MCA's family tree, in the world; it can be hurt, isn't held to a
 	 * post, and leaves the world when Powers lets it go (so it isn't kept for good).
@@ -1426,6 +1563,33 @@ final class McaBridge {
 		node.setMother(tree.getOrCreate(mother));
 		node.setFather(tree.getOrCreate(father));
 	}
+
+	/**
+	 * (Z Fighter beat sheet wave 6, q12 and q13) {@link ZFighterFolk#fosterMother}: a grown woman of the village at
+	 * {@code at} facing {@code yaw}, with a name and face of MCA's own, kept for good and living round {@code home} (her
+	 * house), set in MCA's family tree as {@code child}'s mother, and fond of them.
+	 */
+	static @Nullable PathfinderMob fosterMother(ServerLevel level, Vec3 at, float yaw, BlockPos home, ServerPlayer child) {
+		VillagerEntityMCA villager = VillagerFactory.newVillager(level).withPosition(at).withAge(0).withGender(Gender.FEMALE)
+			.build(EntitySpawnReason.EVENT);
+		if (villager == null) {
+			return null;
+		}
+		villager.snapTo(at.x, at.y, at.z, yaw, 0.0F);
+		villager.setYHeadRot(yaw);
+		villager.setPersistenceRequired();
+		villager.setHomeTo(home, 24);
+		if (!level.addFreshEntity(villager)) {
+			return null;
+		}
+		FamilyTree tree = FamilyTree.get(level);
+		tree.getOrCreate(child).setMother(tree.getOrCreate(villager));
+		villager.getVillagerBrain().getMemoriesForPlayer(child).modHearts(FOSTER_HEARTS);
+		return villager;
+	}
+
+	/** How fond a foster mother is of the child she raised (MCA's hearts). */
+	static final int FOSTER_HEARTS = 100;
 
 	/** {@link McaCompat#woman}: a grown woman of no job at {@code at}, already in the world. */
 	static @Nullable Villager woman(ServerLevel level, Vec3 at) {
@@ -2155,6 +2319,67 @@ final class McaBridge {
 	 * out, got them up, drew a monster off them, struck them...): they open with that ({@link Recollections#opening}) and
 	 * go to the main menu, whose history option is about the same thing ({@link SharedHistory#current}); true if so.
 	 */
+	/**
+	 * (Andy 2026-12-09) MCA's menu opening on {@code mob} with a topic open between you ({@link OpenTopics}: "Who let you
+	 * in?"): they take it up again, and on to the main menu, where only its answers show; true if so.
+	 */
+	static boolean topicOpening(LivingEntity mob, ServerPlayer player) {
+		if (!(mob instanceof VillagerEntityMCA villager)) {
+			return false;
+		}
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		if (main == null || OpenTopics.of(villager, player) == null) {
+			return false;
+		}
+		Component line = OpenTopics.opening(player, villager);
+		if (line == null) {
+			return false;
+		}
+		met(villager, player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		return true;
+	}
+
+	/**
+	 * (Andy's pick b3) MCA's menu opening on {@code mob} soon after they said something to you ({@link BubbleTalk#OPEN_TICKS}):
+	 * the talk starts on that line, theirs in the box, with no new greeting, and the wheel's Reply answers it; true if so.
+	 */
+	static boolean bubbleOpening(LivingEntity mob, ServerPlayer player) {
+		if (!(mob instanceof VillagerEntityMCA villager)) {
+			return false;
+		}
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		Component line = main == null ? null : BubbleTalk.opening(player, villager);
+		if (line == null) {
+			return false;
+		}
+		met(villager, player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		return true;
+	}
+
+	/**
+	 * (Andy's pick b4) MCA's menu opening on {@code mob} with a matter open between you (a faint or a revive not yet thanked
+	 * for, an offer waiting on you, a quest of theirs): a plain word, never MCA's remark on the weather, the hour or the work;
+	 * true if so.
+	 */
+	static boolean matterOpening(LivingEntity mob, ServerPlayer player) {
+		if (!(mob instanceof VillagerEntityMCA villager) || villager.isBaby()) {
+			return false;
+		}
+		var main = net.conczin.mca.resources.Dialogues.getInstance().getQuestion("main");
+		Component line = main == null ? null : BubbleTalk.matterOpening(player, villager);
+		if (line == null) {
+			return false;
+		}
+		met(villager, player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueResponse(main, player, villager), player);
+		Network.sendToPlayer(new net.conczin.mca.network.s2c.InteractionDialogueQuestionResponse(line, false), player);
+		return true;
+	}
+
 	static boolean dealingOpening(LivingEntity mob, ServerPlayer player) {
 		if (!(mob instanceof VillagerEntityMCA villager) || !Languages.understands(player, villager)) {
 			return false;
@@ -2886,6 +3111,42 @@ final class McaBridge {
 		} catch (ReflectiveOperationException e) {
 			JaymosKingdoms.LOGGER.warn("A wayfarer couldn't take a bed", e);
 			return false;
+		}
+	}
+
+	/** {@link McaCompat#look}. */
+	static void look(Villager villager, java.util.Map<String, Float> genes, String clothes) {
+		if (!(villager instanceof VillagerEntityMCA v)) {
+			return;
+		}
+		for (java.util.Map.Entry<String, Float> e : genes.entrySet()) {
+			Genetics.GeneType type = switch (e.getKey()) {
+				case "size" -> Genetics.SIZE;
+				case "width" -> Genetics.WIDTH;
+				case "breast" -> Genetics.BREAST;
+				case "melanin" -> Genetics.MELANIN;
+				case "hemoglobin" -> Genetics.HEMOGLOBIN;
+				case "eumelanin" -> Genetics.EUMELANIN;
+				case "pheomelanin" -> Genetics.PHEOMELANIN;
+				case "skin" -> Genetics.SKIN;
+				case "face" -> Genetics.FACE;
+				case "eye_brightness" -> Genetics.EYE_BRIGHTNESS;
+				case "voice" -> Genetics.VOICE;
+				case "voice_tone" -> Genetics.VOICE_TONE;
+				default -> null;
+			};
+			if (type != null) {
+				v.getGenetics().setGene(type, Math.clamp(e.getValue(), 0.0F, 1.0F));
+			}
+		}
+		v.setClothes(clothes);
+		v.setClothingLocked(true);
+	}
+
+	static void pale(Villager villager) {
+		if (villager instanceof VillagerEntityMCA v) {
+			v.getGenetics().setGene(Genetics.MELANIN, 0.0F);
+			v.getGenetics().setGene(Genetics.HEMOGLOBIN, 0.0F);
 		}
 	}
 

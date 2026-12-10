@@ -31,5 +31,10 @@
   "spirit.jaymoskingdoms.move.many_hands": "Many Hands",
   "message.jaymoskingdoms.spirit.as_one.ambrose": "\"Gently now, little one. Let me.\"",
   "message.jaymoskingdoms.spirit.as_one.thessaly": "\"Do pay attention, dear. I shall only demonstrate once.\"",
-  "message.jaymoskingdoms.spirit.as_one.quiet": "..."
+  "message.jaymoskingdoms.spirit.as_one.quiet": "...",
+  "spirit.jaymoskingdoms.move.turn_and_talk": "Turn and Talk",
+  "spirit.jaymoskingdoms.move.tripwire": "Tripwire Script",
+  "spirit.jaymoskingdoms.move.glyph_stream": "Glyph Stream",
+  "spirit.jaymoskingdoms.move.puppet_hand": "Puppet Hand",
+  "spirit.jaymoskingdoms.move.lecture": "The Whole-Field Lecture"
 }

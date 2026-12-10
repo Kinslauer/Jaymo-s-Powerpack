@@ -1,0 +1,18 @@
+{
+	"sort_index": 13,
+	"icon": "minecraft:textures/item/cocoa_beans.png",
+	"group_by": [
+		"#aquatic",
+		"fish",
+		"squid",
+		"bird",
+		"bat",
+		"golem"
+	],
+	"contents": [
+		{
+			"type": "auto_populate",
+			"strategy": "jaymoskingdoms:land_jungle"
+		}
+	]
+}

@@ -125,6 +125,8 @@ final class StormLanding {
 	/** Lightning round the landing, scaled by the drop. */
 	private static void land(ServerPlayer player, ServerLevel level, double drop) {
 		player.causeFoodExhaustion(EXHAUSTION);
+		// the pack's one landing look under the lightning (Andy's nanite pick Q7), in the power's colour
+		com.jaymospowers.core.fx.LandingFx.landAsPower(player, com.jaymospowers.core.fx.LandingFx.power(drop, MIN_DROP));
 		int bolts = (int)Math.min(BOLTS_MAX, BOLTS_BASE + drop / DROP_PER_BOLT);
 		float damage = (float)Math.min(DAMAGE_MAX, DAMAGE_BASE + drop * DAMAGE_PER_BLOCK);
 		double reach = Math.min(REACH_MAX, REACH_BASE + drop * REACH_PER_BLOCK);

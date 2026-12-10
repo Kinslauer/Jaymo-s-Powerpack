@@ -218,10 +218,18 @@ public class CorpseEntity extends Entity {
 	/** Further than this from its carrier (teleported, fell, ...) and it's dropped. */
 	private static final double CARRY_LEASH_SQ = 4.0 * 4.0;
 
-	/** A zombie or skeleton left this long (5 minutes) gets back up. */
+	/**
+	 * A zombie or skeleton left this long (5 minutes) gets back up. (Andy, 2026-12-09) A player's body no longer does by
+	 * itself: only one that died infected gets up, when Kingdoms raises it ({@link Corpses#INFECTED_TAG}, {@link #riseNow}).
+	 */
 	private static final int REANIMATE_TICKS = 6000;
 	/** Everything else rots away (to rotten flesh) after 10 minutes. */
 	private static final int ROT_TICKS = 12000;
+	/**
+	 * (Andy, 2026-12-09) Players' bodies and bodies that died infected ({@link Corpses#INFECTED_TAG}) rot this many times
+	 * slower than anyone else's (30 minutes): time enough to reach your own body, and for a blighted one to lie till its night.
+	 */
+	static final int SLOW_ROT = 3;
 	/**
 	 * Hostile mobs take twice as long to rot (zombies and skeletons get up first); now and then their loot survives.
 	 * (0.4.48) Spiders and creepers rot as quickly as anything else ({@code ROT_TICKS}), a creeper into gunpowder
@@ -869,7 +877,9 @@ public class CorpseEntity extends Entity {
 	}
 
 	/** Entity events: the body jolts, hard (an axe blow) or lightly (rummaged through); or jerks with a bite torn out of it. */
-	private static final byte JOLT_HARD = 70, JOLT_LIGHT = 71, JOLT_TUG = 72;
+	private static final byte JOLT_HARD = 70, JOLT_LIGHT = 71, JOLT_TUG = 72, JOLT_TWITCH = 73;
+	/** How hard an arrow pulled out twitches the body as drawn (an axe blow's 1, rummaging's 0.3). */
+	private static final float TWITCH_DRAWN = 0.2F;
 	/** A bite's tug (blocks a tick at the part bitten, toward the eater), a part tearing off's, and how much of it lifts. */
 	private static final double TUG = 0.09, TUG_HARD = 0.16, TUG_LIFT = 0.45;
 	/** How hard a bite's tug flops the body as drawn (an axe blow's 1). */
@@ -881,6 +891,17 @@ public class CorpseEntity extends Entity {
 		if (ragdoll != null && !level().isClientSide()) {
 			// (0.5.1) the body moves too
 			ragdoll.jolt(hard, random);
+		}
+	}
+
+	/**
+	 * Server (Andy, 2026-12-09: "they also shift too much when you pull an arrow, they should just shift and twitch in
+	 * place"): an arrow pulled out of it. It twitches where it lies, a limb jerking, never shoved along as a jolt would.
+	 */
+	public void twitch() {
+		level().broadcastEntityEvent(this, JOLT_TWITCH);
+		if (ragdoll != null && !level().isClientSide()) {
+			ragdoll.twitch(random);
 		}
 	}
 
@@ -898,9 +919,9 @@ public class CorpseEntity extends Entity {
 
 	@Override
 	public void handleEntityEvent(byte id) {
-		if (id == JOLT_HARD || id == JOLT_LIGHT || id == JOLT_TUG) {
+		if (id == JOLT_HARD || id == JOLT_LIGHT || id == JOLT_TUG || id == JOLT_TWITCH) {
 			joltTicks = joltTicksO = JOLT_TICKS;
-			joltStrength = id == JOLT_HARD ? 1.0F : id == JOLT_TUG ? TUG_DRAWN : 0.3F;
+			joltStrength = id == JOLT_HARD ? 1.0F : id == JOLT_TUG ? TUG_DRAWN : id == JOLT_TWITCH ? TWITCH_DRAWN : 0.3F;
 			joltSide = random.nextBoolean() ? 1.0F : -1.0F;
 		} else {
 			super.handleEntityEvent(id);
@@ -1143,7 +1164,20 @@ public class CorpseEntity extends Entity {
 		if (rises()) {
 			return REANIMATE_TICKS;
 		}
+		return rotTicks();
+	}
+
+	/** How long (ticks) a body that doesn't get up by itself lies before it rots away. */
+	private int rotTicks() {
+		if (kind == CorpseKind.PLAYER || infected()) {
+			return ROT_TICKS * SLOW_ROT;
+		}
 		return isHostile() && !rotsQuickly() ? HOSTILE_ROT_TICKS : ROT_TICKS;
+	}
+
+	/** Whether it died infected (marked by another mod, {@link Corpses#INFECTED_TAG}). */
+	public boolean infected() {
+		return entityTags().contains(Corpses.INFECTED_TAG);
 	}
 
 	/** Locks (1) or loosens (0) the joints of its ragdoll. */
@@ -1227,7 +1261,7 @@ public class CorpseEntity extends Entity {
 		int total = com.jaymoskitchen.archery.StuckArrows.total(packed), whole = com.jaymoskitchen.archery.StuckArrows.salvageable(packed);
 		boolean pickable = random.nextInt(total) < whole;
 		setArrows(com.jaymoskitchen.archery.StuckArrows.pack(total - 1, whole - (pickable ? 1 : 0)));
-		jolt(false);
+		twitch();
 		if (pickable) {
 			ItemStack arrow = arrowItems.isEmpty() ? new ItemStack(Items.ARROW) : arrowItems.remove(arrowItems.size() - 1);
 			if (!player.getInventory().add(arrow)) {
@@ -1239,6 +1273,19 @@ public class CorpseEntity extends Entity {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.arrow_snapped"));
 		}
 		return InteractionResult.SUCCESS_SERVER;
+	}
+
+	/**
+	 * Andy (2026-12-09: "there should also be a number of arrows displayed in the corpse inventory, and you can pull them
+	 * from there. same chance for them to break that they carry"): the loot screen's arrow button pulls one out, as a tap
+	 * used to ({@link #pullArrow}: whole or snapped, as it was rolled when it went in). False if there's none left.
+	 */
+	public boolean pullArrowFromScreen(Player player) {
+		if (!(level() instanceof ServerLevel level) || isRemoved() || arrowsIn() <= 0 || !player.isWithinEntityInteractionRange(this, 1.0)) {
+			return false;
+		}
+		pullArrow(level, player);
+		return true;
 	}
 
 	/**
@@ -2326,7 +2373,7 @@ public class CorpseEntity extends Entity {
 				return;
 			}
 		}
-		if (rises() && Corpses.inNoCorpseZone(this)) {
+		if ((rises() || kind == CorpseKind.PLAYER) && Corpses.inNoCorpseZone(this)) {
 			// (0.5.61) a body carried into (or left in) the Other World before this: it fades, it never gets up
 			level.sendParticles(ParticleTypes.SOUL, getX(), getY() + 0.3, getZ(), 6, 0.3, 0.2, 0.3, 0.01);
 			dropLoot(level);
@@ -2339,11 +2386,6 @@ public class CorpseEntity extends Entity {
 			discard();
 			return;
 		} else if (rises()) {
-			if (kind == CorpseKind.PLAYER && (missing() & 1) != 0) {
-				// (0.5.81) Andy: "decapitated player corpses cant reanimate": a headless player's body never gets up, it
-				// just lies there with what was on it
-				return;
-			}
 			if (age > REANIMATE_TICKS - 200 && random.nextInt(40) == 0) {
 				// twitching (rattling): it's about to get up
 				play(level, kind == CorpseKind.SKELETON ? SoundEvents.SKELETON_AMBIENT : SoundEvents.ZOMBIE_AMBIENT, 0.6F * voice());
@@ -2357,10 +2399,20 @@ public class CorpseEntity extends Entity {
 			if (age >= ROT_TICKS) {
 				startCrumbling(level);
 			}
-		} else if (age >= (isHostile() && !rotsQuickly() ? HOSTILE_ROT_TICKS : ROT_TICKS)) {
+		} else if (age >= rotTicks()) {
 			level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 0.2, getZ(), 15, 0.4, 0.1, 0.4, 0.01);
 			play(level, SoundEvents.SLIME_SQUISH, 0.8F);
-			if (isCreeper()) {
+			if (kind == CorpseKind.PLAYER) {
+				// (Andy, 2026-12-09) rotted away: what they carried is left lying where they lay, for good, as when a body
+				// burns
+				for (ItemStack stack : takeHotbar()) {
+					net.minecraft.world.entity.item.ItemEntity dropped = spawnAtLocation(level, stack, 0.3F);
+					if (dropped != null) {
+						dropped.setUnlimitedLifetime();
+					}
+				}
+				spawnAtLocation(level, new ItemStack(Items.BONE, 2 + random.nextInt(3)), 0.2F);
+			} else if (isCreeper()) {
 				// (0.4.48) what made it a creeper is all that's left of it
 				spawnAtLocation(level, new ItemStack(Items.GUNPOWDER, CREEPER_POWDER_MIN + random.nextInt(CREEPER_POWDER_MAX - CREEPER_POWDER_MIN + 1)), 0.2F);
 			} else if (isHostile() && random.nextFloat() < HOSTILE_LOOT_CHANCE) {
@@ -2373,9 +2425,13 @@ public class CorpseEntity extends Entity {
 		}
 	}
 
-	/** Whether it gets back up if left (a zombie, a skeleton with its bones still in it, a player). */
+	/**
+	 * Whether it gets back up by itself if left (a zombie, a skeleton with its bones still in it). (Andy, 2026-12-09: "dead
+	 * players and npcs should still reanimate after dying, but only if they were infected already") A player's body no
+	 * longer does: it rots, slowly; one that died infected is raised by Kingdoms the next night ({@link #riseNow}).
+	 */
 	public boolean rises() {
-		return !ashen() && (kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON || kind == CorpseKind.PLAYER);
+		return !ashen() && (kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON);
 	}
 
 	/**
@@ -2835,10 +2891,78 @@ public class CorpseEntity extends Entity {
 		return false;
 	}
 
-	/** The menu's "search" row ({@link #tapped}): an arrow pulled, or what's on it. */
+	/** The menu's "pull an arrow" row (a body with no loot screen: an animal's carcass, a fish, a machine) and its bone row. */
 	public void menuTap(Player player) {
 		if (level() instanceof ServerLevel level && carrier() == null && dragger() == null && player.isWithinEntityInteractionRange(this, 1.0)) {
 			tapped(level, player);
+		}
+	}
+
+	/**
+	 * Andy (2026-12-09): "shift right click tap should now always open the corpse inventory, it should also always be number 1
+	 * in this menu". Whether this body has a loot screen to open whatever is left on it, arrows in it or not: anything but an
+	 * animal's carcass, a fish (looted in one go) or a machine (stripped where it lies). Server (its kind isn't synced).
+	 */
+	public boolean hasInventory() {
+		return kind != CorpseKind.ANIMAL && !isFish() && !isMachine();
+	}
+
+	/**
+	 * Andy's pick (2026-12-09): each player searches a body for themselves, and closing the screen keeps how far they got:
+	 * player → how many of its searched slots they've turned up ({@link CorpseLootMenu}). Kept while the body is loaded.
+	 */
+	private final java.util.Map<java.util.UUID, Integer> searchedBy = new java.util.HashMap<>();
+
+	/** How many of this body's searched slots {@code player} has turned up so far. */
+	int searchedBy(Player player) {
+		return searchedBy.getOrDefault(player.getUUID(), 0);
+	}
+
+	void setSearchedBy(Player player, int found) {
+		searchedBy.merge(player.getUUID(), found, Math::max);
+	}
+
+	/** Server, once {@link CorpseSearch}'s bar is full: the loot screen, its pockets still to be searched. */
+	void openSearch(net.minecraft.server.level.ServerPlayer player, boolean sneaking) {
+		if (level() instanceof ServerLevel level && !isRemoved() && lyingLoose()) {
+			openLoot(level, player, true, sneaking);
+		}
+	}
+
+	/** The menu's "take a bone" row: a bare skeleton gives up a bone, a tug at a time (arrows in it come out from the loot screen). */
+	public void takeBone(Player player) {
+		if (level() instanceof ServerLevel level && kind == CorpseKind.SKELETON && carrier() == null && dragger() == null
+			&& player.isWithinEntityInteractionRange(this, 1.0)) {
+			pullBone(level, player);
+		}
+	}
+
+	/**
+	 * Andy (2026-12-09): the sneak tap, the loot gesture and the menu's first row: its loot screen, even with arrows still in it
+	 * (pulled from the screen now) or nothing left on it. A body with no screen ({@link #hasInventory}) does what a tap did:
+	 * an arrow first, then what's on it.
+	 */
+	public void openInventory(Player player) {
+		if (!(level() instanceof ServerLevel level) || carrier() != null || dragger() != null || !player.isWithinEntityInteractionRange(this, 1.0)) {
+			return;
+		}
+		if (hasInventory()) {
+			if (!isPlayerCorpse() && player instanceof net.minecraft.server.level.ServerPlayer server) {
+				// (Andy, 2026-12-09: "search should take some time": a short bar first, then the search: CorpseSearch)
+				if (!CorpseSearch.opening(player, this)) {
+					CorpseSearch.begin(server, this);
+				}
+			} else {
+				// (a player's body shows everything at once, so their things are got back fast: Andy's pick)
+				openLoot(level, player, true);
+			}
+		} else if (com.jaymoskitchen.archery.StuckArrows.total(arrows()) > 0) {
+			pullArrow(level, player);
+		} else if (kind != CorpseKind.ANIMAL || isFish()) {
+			syncTap();
+			if (tapDoes() == TAP_LOOT) {
+				lootNow(level, player);
+			}
 		}
 	}
 
@@ -2930,16 +3054,15 @@ public class CorpseEntity extends Entity {
 		if (player.getUUID().equals(liftBy)) {
 			liftBy = null;
 		}
-		syncTap();
-		if (tapDoes() == TAP_LOOT) {
-			lootNow(level, player);
-		}
+		// (Andy, 2026-12-09: the loot screen whatever is on it, as the sneak tap)
+		openInventory(player);
 	}
 
 	/**
-	 * Andy (2026-12-04): "sneak right click tap should pull arrows and bone". Sneak and a tap of use on a body (from the
-	 * client's {@code LootGesture}): an arrow stuck in it comes out first, then a skeleton's bones one a tap; anything else is
-	 * looted, as the loot gesture is. The press that came with it is spent, so it takes no hold.
+	 * Andy (2026-12-09): "shift right click tap should now always open the corpse inventory" (it pulled arrows and bones first,
+	 * 2026-12-04). Sneak and a tap of use on a body (from the client's {@code LootGesture}): its loot screen
+	 * ({@link #openInventory}), the arrows in it pulled from there; a skeleton's bones come from the body menu. The press that
+	 * came with it is spent, so it takes no hold.
 	 */
 	public void sneakTap(Player player) {
 		if (!(level() instanceof ServerLevel level) || isRemoved() || !player.isAlive() || player.isSpectator() || Wear.fading(wear()) || ashen()
@@ -2954,16 +3077,7 @@ public class CorpseEntity extends Entity {
 		if (player.getUUID().equals(liftBy)) {
 			liftBy = null;
 		}
-		if (com.jaymoskitchen.archery.StuckArrows.total(arrows()) > 0) {
-			pullArrow(level, player);
-		} else if (kind == CorpseKind.SKELETON && bones > 0) {
-			pullBone(level, player);
-		} else if (kind != CorpseKind.ANIMAL) {
-			syncTap();
-			if (tapDoes() == TAP_LOOT) {
-				lootNow(level, player);
-			}
-		}
+		openInventory(player);
 	}
 
 	/** What's on it, arrows or no: {@link #tapped}'s answer once they're out. */
@@ -3008,6 +3122,16 @@ public class CorpseEntity extends Entity {
 	 * looking shares one {@link CorpseLoot}. False (nothing opened) if it has nothing left on it.
 	 */
 	private boolean openLoot(ServerLevel level, Player player) {
+		return openLoot(level, player, false);
+	}
+
+	/** {@link #openLoot}, opened anyway with nothing on it when {@code always} (Andy, 2026-12-09: "always open the corpse inventory"). */
+	private boolean openLoot(ServerLevel level, Player player, boolean always) {
+		return openLoot(level, player, always, false);
+	}
+
+	/** {@link #openLoot}, the search begun as if started sneaking or not ({@link CorpseSearch}). */
+	private boolean openLoot(ServerLevel level, Player player, boolean always, boolean sneaking) {
 		if (!(player instanceof net.minecraft.server.level.ServerPlayer server)) {
 			return false;
 		}
@@ -3017,7 +3141,9 @@ public class CorpseEntity extends Entity {
 		if (looting == null && nothingOn()) {
 			searched = true;
 			syncTap();
-			return false;
+			if (!always) {
+				return false;
+			}
 		}
 		if (looting == null) {
 			// (the harness is worn first: wornGear marks the gear as worn, and the harness is worn by the same mark)
@@ -3045,7 +3171,9 @@ public class CorpseEntity extends Entity {
 
 			@Override
 			public net.minecraft.world.inventory.AbstractContainerMenu createMenu(int id, net.minecraft.world.entity.player.Inventory inventory, Player p) {
-				return new CorpseLootMenu(id, inventory, shared);
+				CorpseLootMenu menu = new CorpseLootMenu(id, inventory, shared);
+				menu.beginSearch(p, searchedBy(p), sneaking);
+				return menu;
 			}
 		});
 		jolt(false);
@@ -4106,7 +4234,8 @@ public class CorpseEntity extends Entity {
 	/** Chopped up on the butcher block: out comes the loot, plus a bit extra for doing it properly. */
 	/**
 	 * Chopped up. On a butcher block: everything it would have dropped. On the ground: a rough job, about half the usual.
-	 * The extras (more meat, {@link ButcheringBonus}) come only off a meat hook ({@link Hanging}) or from a village butcher.
+	 * The extras (more meat, {@link ButcheringBonus}) come only off a meat hook ({@link Hanging}) or from a village butcher;
+	 * a block gets only their hides, at half the chance ({@link ButcheringBonus#tableHides}).
 	 */
 	private void butcher(ServerLevel level, boolean onBlock) {
 		if (isMachine()) {
@@ -4134,6 +4263,11 @@ public class CorpseEntity extends Entity {
 					.ifPresent(food -> rough.add(food.copyWithCount(1)));
 			}
 			loot = rough;
+		}
+		if (onBlock && butcherStage <= Hanging.SKINNED) {
+			// (leather picks) the table's half-chance share of the hook's hides, unless a cut on the hook gave them already
+			loot = new ArrayList<>(loot);
+			loot.addAll(ButcheringBonus.tableHides(sourceType(), random));
 		}
 		if (unbled) {
 			com.jaymoskitchen.butchery.Spoilage.mark(loot, day);

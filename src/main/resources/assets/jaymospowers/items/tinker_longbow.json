@@ -213,6 +213,34 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/longbow/limb_bottom_silver_steel"
               }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/limb_bottom_cobalt"
+              }
+            },
+            {
+              "when": "manyullyn",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/limb_bottom_manyullyn"
+              }
+            },
+            {
+              "when": "queen_slime",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/limb_bottom_queen_slime"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/limb_bottom_hepatizon"
+              }
             }
           ],
           "fallback": {
@@ -426,6 +454,34 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/longbow/limb_top_silver_steel"
+              }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/limb_top_cobalt"
+              }
+            },
+            {
+              "when": "manyullyn",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/limb_top_manyullyn"
+              }
+            },
+            {
+              "when": "queen_slime",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/limb_top_queen_slime"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/limb_top_hepatizon"
               }
             }
           ],
@@ -673,6 +729,34 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/longbow/grip_silver_steel"
               }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/grip_cobalt"
+              }
+            },
+            {
+              "when": "manyullyn",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/grip_manyullyn"
+              }
+            },
+            {
+              "when": "queen_slime",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/grip_queen_slime"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/longbow/grip_hepatizon"
+              }
             }
           ],
           "fallback": {
@@ -895,6 +979,34 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/longbow/limb_bottom_silver_steel"
                 }
+              },
+              {
+                "when": "cobalt",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/limb_bottom_cobalt"
+                }
+              },
+              {
+                "when": "manyullyn",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/limb_bottom_manyullyn"
+                }
+              },
+              {
+                "when": "queen_slime",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/limb_bottom_queen_slime"
+                }
+              },
+              {
+                "when": "hepatizon",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/limb_bottom_hepatizon"
+                }
               }
             ],
             "fallback": {
@@ -1108,6 +1220,34 @@
                 "model": {
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/longbow/limb_top_silver_steel"
+                }
+              },
+              {
+                "when": "cobalt",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/limb_top_cobalt"
+                }
+              },
+              {
+                "when": "manyullyn",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/limb_top_manyullyn"
+                }
+              },
+              {
+                "when": "queen_slime",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/limb_top_queen_slime"
+                }
+              },
+              {
+                "when": "hepatizon",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/limb_top_hepatizon"
                 }
               }
             ],
@@ -1355,6 +1495,34 @@
                   "type": "minecraft:model",
                   "model": "jaymospowers:item/tinkering/longbow/grip_silver_steel"
                 }
+              },
+              {
+                "when": "cobalt",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/grip_cobalt"
+                }
+              },
+              {
+                "when": "manyullyn",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/grip_manyullyn"
+                }
+              },
+              {
+                "when": "queen_slime",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/grip_queen_slime"
+                }
+              },
+              {
+                "when": "hepatizon",
+                "model": {
+                  "type": "minecraft:model",
+                  "model": "jaymospowers:item/tinkering/longbow/grip_hepatizon"
+                }
               }
             ],
             "fallback": {
@@ -1580,6 +1748,34 @@
                         "type": "minecraft:model",
                         "model": "jaymospowers:item/tinkering/longbow/limb_bottom_2_silver_steel"
                       }
+                    },
+                    {
+                      "when": "cobalt",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_bottom_2_cobalt"
+                      }
+                    },
+                    {
+                      "when": "manyullyn",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_bottom_2_manyullyn"
+                      }
+                    },
+                    {
+                      "when": "queen_slime",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_bottom_2_queen_slime"
+                      }
+                    },
+                    {
+                      "when": "hepatizon",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_bottom_2_hepatizon"
+                      }
                     }
                   ],
                   "fallback": {
@@ -1793,6 +1989,34 @@
                       "model": {
                         "type": "minecraft:model",
                         "model": "jaymospowers:item/tinkering/longbow/limb_top_2_silver_steel"
+                      }
+                    },
+                    {
+                      "when": "cobalt",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_top_2_cobalt"
+                      }
+                    },
+                    {
+                      "when": "manyullyn",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_top_2_manyullyn"
+                      }
+                    },
+                    {
+                      "when": "queen_slime",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_top_2_queen_slime"
+                      }
+                    },
+                    {
+                      "when": "hepatizon",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_top_2_hepatizon"
                       }
                     }
                   ],
@@ -2040,6 +2264,34 @@
                         "type": "minecraft:model",
                         "model": "jaymospowers:item/tinkering/longbow/grip_silver_steel"
                       }
+                    },
+                    {
+                      "when": "cobalt",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/grip_cobalt"
+                      }
+                    },
+                    {
+                      "when": "manyullyn",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/grip_manyullyn"
+                      }
+                    },
+                    {
+                      "when": "queen_slime",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/grip_queen_slime"
+                      }
+                    },
+                    {
+                      "when": "hepatizon",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/grip_hepatizon"
+                      }
                     }
                   ],
                   "fallback": {
@@ -2262,6 +2514,34 @@
                         "type": "minecraft:model",
                         "model": "jaymospowers:item/tinkering/longbow/limb_bottom_3_silver_steel"
                       }
+                    },
+                    {
+                      "when": "cobalt",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_bottom_3_cobalt"
+                      }
+                    },
+                    {
+                      "when": "manyullyn",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_bottom_3_manyullyn"
+                      }
+                    },
+                    {
+                      "when": "queen_slime",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_bottom_3_queen_slime"
+                      }
+                    },
+                    {
+                      "when": "hepatizon",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_bottom_3_hepatizon"
+                      }
                     }
                   ],
                   "fallback": {
@@ -2475,6 +2755,34 @@
                       "model": {
                         "type": "minecraft:model",
                         "model": "jaymospowers:item/tinkering/longbow/limb_top_3_silver_steel"
+                      }
+                    },
+                    {
+                      "when": "cobalt",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_top_3_cobalt"
+                      }
+                    },
+                    {
+                      "when": "manyullyn",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_top_3_manyullyn"
+                      }
+                    },
+                    {
+                      "when": "queen_slime",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_top_3_queen_slime"
+                      }
+                    },
+                    {
+                      "when": "hepatizon",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/limb_top_3_hepatizon"
                       }
                     }
                   ],
@@ -2722,6 +3030,34 @@
                         "type": "minecraft:model",
                         "model": "jaymospowers:item/tinkering/longbow/grip_silver_steel"
                       }
+                    },
+                    {
+                      "when": "cobalt",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/grip_cobalt"
+                      }
+                    },
+                    {
+                      "when": "manyullyn",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/grip_manyullyn"
+                      }
+                    },
+                    {
+                      "when": "queen_slime",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/grip_queen_slime"
+                      }
+                    },
+                    {
+                      "when": "hepatizon",
+                      "model": {
+                        "type": "minecraft:model",
+                        "model": "jaymospowers:item/tinkering/longbow/grip_hepatizon"
+                      }
                     }
                   ],
                   "fallback": {
@@ -2943,6 +3279,34 @@
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/longbow/limb_bottom_1_silver_steel"
                   }
+                },
+                {
+                  "when": "cobalt",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/limb_bottom_1_cobalt"
+                  }
+                },
+                {
+                  "when": "manyullyn",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/limb_bottom_1_manyullyn"
+                  }
+                },
+                {
+                  "when": "queen_slime",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/limb_bottom_1_queen_slime"
+                  }
+                },
+                {
+                  "when": "hepatizon",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/limb_bottom_1_hepatizon"
+                  }
                 }
               ],
               "fallback": {
@@ -3156,6 +3520,34 @@
                   "model": {
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/longbow/limb_top_1_silver_steel"
+                  }
+                },
+                {
+                  "when": "cobalt",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/limb_top_1_cobalt"
+                  }
+                },
+                {
+                  "when": "manyullyn",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/limb_top_1_manyullyn"
+                  }
+                },
+                {
+                  "when": "queen_slime",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/limb_top_1_queen_slime"
+                  }
+                },
+                {
+                  "when": "hepatizon",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/limb_top_1_hepatizon"
                   }
                 }
               ],
@@ -3402,6 +3794,34 @@
                   "model": {
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/longbow/grip_silver_steel"
+                  }
+                },
+                {
+                  "when": "cobalt",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/grip_cobalt"
+                  }
+                },
+                {
+                  "when": "manyullyn",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/grip_manyullyn"
+                  }
+                },
+                {
+                  "when": "queen_slime",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/grip_queen_slime"
+                  }
+                },
+                {
+                  "when": "hepatizon",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/longbow/grip_hepatizon"
                   }
                 }
               ],

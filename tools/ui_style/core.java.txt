@@ -1,26 +1,34 @@
 	private static boolean grey() {
-		Path file = FabricLoader.getInstance().getConfigDir().resolve("jaymospowers-screenlook.properties");
-		if (!Files.exists(file)) {
-			return false;
-		}
-		try (InputStream in = Files.newInputStream(file)) {
-			Properties state = new Properties();
-			state.load(in);
-			return "grey".equals(state.getProperty("look"));
-		} catch (java.io.IOException | RuntimeException e) {
-			return false;
-		}
+		// (the vanilla texture look's marker, written by Jaymo's Powers' TextureLook: one switch for the whole look)
+		return Files.exists(FabricLoader.getInstance().getConfigDir().resolve("jaymospowers-vanilla-look"));
 	}
 
+	private static boolean night() {
+		// (the dark UI's marker, written by Jaymo's Powers' UiLook: /uilook dark, or the pause menu's button)
+		return Files.exists(FabricLoader.getInstance().getConfigDir().resolve("jaymospowers-dark-ui"));
+	}
+
+	/** A colour by look: the Reason look's, the light vanilla look's; the dark UI takes the Reason one (both are dark). */
 	private static int c(int dark, int grey) {
-		return GREY ? grey : dark;
+		return LIGHT ? grey : dark;
+	}
+
+	/** A colour by look, with the dark UI's own ({@code night}). */
+	private static int c(int dark, int grey, int night) {
+		return NIGHT ? night : GREY ? grey : dark;
 	}
 
 	/** Shared by the three mods through Fabric Loader's object share: true from a grey panel being drawn to the end of the frame. */
 	private static boolean @Nullable [] ink;
 
-	/** Marks this frame as drawn on a grey panel, so text after it is drawn dark and without a shadow (Powers' {@code GreyInk}). */
+	/**
+	 * Marks this frame as drawn on a grey panel, so text after it is drawn dark and without a shadow (Powers' {@code GreyInk}).
+	 * Not on the dark UI: its words stay light.
+	 */
 	private static void inked() {
+		if (NIGHT) {
+			return;
+		}
 		if (ink == null) {
 			FabricLoader.getInstance().getObjectShare().putIfAbsent("jaymos:grey_ink", new boolean[1]);
 			ink = FabricLoader.getInstance().getObjectShare().get("jaymos:grey_ink") instanceof boolean[] shared ? shared : new boolean[1];
@@ -60,7 +68,7 @@
 		rooms[0] = n + 1;
 	}
 
-	/** The panel and its stripe. */
+	/** The panel and its stripe (on the vanilla look, vanilla's window and no stripe: vanilla has none). */
 	public static void panel(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int accent) {
 		panel(graphics, x, y, w, h, accent, PANEL);
 	}
@@ -69,9 +77,7 @@
 	public static void panel(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int accent, int fill) {
 		room(graphics, x, y, w, h);
 		if (GREY) {
-			// (vanilla's inventory window, with the stripe inside its bevel)
 			window(graphics, x, y, w, h);
-			graphics.fill(x + 3, y + 3, x + w - 3, y + 5, accent);
 			return;
 		}
 		graphics.fill(x, y, x + w, y + h, fill);
@@ -79,19 +85,19 @@
 	}
 
 	/** The thin gold of {@link #frame}. */
-	public static final int FRAME = c(0xFFB8924A, 0xFF6A6A6A);
+	public static final int FRAME = c(0xFFB8924A, 0xFF6A6A6A, 0xFF6A6A6A);
 
 	/**
 	 * The framed panel the picker screens use (character creation, patrons): the {@link #panel}'s fill, then a {@link #frame}
-	 * in place of its stripe.
+	 * in place of its stripe. On the vanilla look it is vanilla's plain window, as {@link #panel} is there.
 	 */
 	public static void panelFramed(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int accent) {
 		room(graphics, x, y, w, h);
 		if (GREY) {
 			window(graphics, x, y, w, h);
-		} else {
-			graphics.fill(x, y, x + w, y + h, PANEL);
+			return;
 		}
+		graphics.fill(x, y, x + w, y + h, PANEL);
 		frame(graphics, x, y, w, h, accent);
 	}
 
@@ -159,14 +165,98 @@
 	 * inventory, in dark tones, because it sits where the inventory does. Other screens use {@link #panel}.
 	 */
 	public static void window(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
-		room(graphics, x, y, w, h);
 		if (GREY) {
 			inked();
+			vanillaWindow(graphics, x, y, w, h);
+			return;
 		}
+		room(graphics, x, y, w, h);
 		graphics.fill(x, y, x + w, y + h, WINDOW_EDGE);
 		graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, WINDOW_SHADE);
 		graphics.fill(x + 1, y + 1, x + w - 3, y + h - 3, WINDOW_LIGHT);
 		graphics.fill(x + 3, y + 3, x + w - 3, y + h - 3, WINDOW_BODY);
+	}
+
+	/** How far down and right the vanilla look's hard drop shadow falls, and how dark it is. */
+	public static final int DROP = 2, DROP_SHADOW = 0x80000000;
+	/**
+	 * A {@link #vanillaWindow}'s inside, white bevel and grey bevel: vanilla's inventory greys, or on the dark UI charcoal
+	 * (#2C2C2C, near vanilla's own dark pop-up) with a dim bevel (Andy's pick, 2026-12-10).
+	 */
+	public static final int VANILLA_BODY = NIGHT ? 0xFF2C2C2C : 0xFFC6C6C6, VANILLA_LIGHT = NIGHT ? 0xFF4A4A4A : 0xFFFFFFFF,
+		VANILLA_SHADE = NIGHT ? 0xFF161616 : 0xFF555555;
+
+	/**
+	 * Vanilla's own window, pixel for pixel as {@code textures/gui/container/inventory.png} draws its edge (Andy, 2026-12-09:
+	 * "our vanilla style menus are still missing something, maybe drop shadow?"): a black rim with its corners cut round
+	 * (two pixels at the top left and bottom right, three at the other two), a white bevel two pixels wide along the top
+	 * and left, a grey one along the bottom and right, the inventory grey inside; and under it a hard drop shadow, one
+	 * solid dark step down and to the right like the shadow under Minecraft's text, so it stands off the world.
+	 */
+	public static void vanillaWindow(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
+		room(graphics, x, y, w, h);
+		if (w < 8 || h < 8) {
+			graphics.fill(x, y, x + w, y + h, 0xFF000000);
+			graphics.fill(x + 1, y + 1, x + w - 1, y + h - 1, VANILLA_BODY);
+			return;
+		}
+		silhouette(graphics, x + DROP, y + DROP, w, h, DROP_SHADOW);
+		silhouette(graphics, x, y, w, h, 0xFF000000);
+		int r = x + w, b = y + h;
+		// the grey inside, the white bevel (top and left, and the inner corner pixel), the grey bevel (bottom and right)
+		graphics.fill(x + 1, y + 2, r - 2, b - 3, VANILLA_BODY);
+		graphics.fill(x + 2, b - 3, x + 3, b - 2, VANILLA_BODY);
+		graphics.fill(x + 2, y + 1, r - 3, y + 3, VANILLA_LIGHT);
+		graphics.fill(x + 1, y + 2, x + 3, b - 3, VANILLA_LIGHT);
+		graphics.fill(x + 3, y + 3, x + 4, y + 4, VANILLA_LIGHT);
+		graphics.fill(r - 3, y + 3, r - 1, b - 3, VANILLA_SHADE);
+		graphics.fill(x + 3, b - 3, r - 1, b - 2, VANILLA_SHADE);
+		graphics.fill(x + 3, b - 2, r - 2, b - 1, VANILLA_SHADE);
+		graphics.fill(r - 4, b - 4, r - 3, b - 3, VANILLA_SHADE);
+	}
+
+	/** Vanilla's window shape (corners cut as in {@link #vanillaWindow}) filled in one colour: its rim, or its shadow. */
+	private static void silhouette(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int color) {
+		int r = x + w, b = y + h;
+		graphics.fill(x + 2, y, r - 3, y + 1, color);
+		graphics.fill(x + 1, y + 1, r - 2, y + 2, color);
+		graphics.fill(x, y + 2, r - 1, y + 3, color);
+		graphics.fill(x, y + 3, r, b - 3, color);
+		graphics.fill(x + 1, b - 3, r, b - 2, color);
+		graphics.fill(x + 2, b - 2, r - 1, b - 1, color);
+		graphics.fill(x + 3, b - 1, r - 2, b, color);
+	}
+
+	/** Vanilla's button sprites: plain, under the mouse (the white rim), and off. */
+	public static final Identifier VANILLA_BUTTON = Identifier.withDefaultNamespace("widget/button"),
+		VANILLA_BUTTON_LIT = Identifier.withDefaultNamespace("widget/button_highlighted"),
+		VANILLA_BUTTON_OFF = Identifier.withDefaultNamespace("widget/button_disabled");
+	/** A vanilla button's words: plain, lit (yellow-white), and off. */
+	public static final int VANILLA_TEXT = 0xFFFFFFFF, VANILLA_TEXT_LIT = 0xFFFFFFA0, VANILLA_TEXT_OFF = 0xFFA0A0A0;
+
+	/**
+	 * One of vanilla's own buttons, drawn from its sprites, with {@code label} in white with a shadow (yellow-white while
+	 * {@code lit}), left-aligned at {@code textX} or centred when {@code textX} is below 0. The words keep vanilla's white
+	 * on the vanilla look too: the grey-panel inking is lifted while they are drawn, as they sit on the button's dark grey.
+	 */
+	public static void vanillaButton(GuiGraphicsExtractor graphics, Font font, int x, int y, int w, int h, Component label, int textX, boolean lit,
+		boolean active) {
+		graphics.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, !active ? VANILLA_BUTTON_OFF : lit ? VANILLA_BUTTON_LIT : VANILLA_BUTTON,
+			x, y, w, h);
+		int color = !active ? VANILLA_TEXT_OFF : lit ? VANILLA_TEXT_LIT : VANILLA_TEXT;
+		boolean wasInked = ink != null && ink[0];
+		if (wasInked) {
+			ink[0] = false;
+		}
+		int ty = y + (h - 8) / 2;
+		if (textX < 0) {
+			lineCentred(graphics, font, label, x + w / 2, ty, w - 8, color);
+		} else {
+			line(graphics, font, label, textX, ty, x + w - 4 - textX, color);
+		}
+		if (wasInked) {
+			ink[0] = true;
+		}
 	}
 
 	/** A sunken area of a {@link #window}: shadow on top and left, light on bottom and right. */
@@ -598,4 +688,146 @@
 
 	public static boolean over(int mouseX, int mouseY, int x, int y, int w, int h) {
 		return mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
+	}
+
+	// Motion and light (Andy, 2026-12-08: "more lighting, texture, animation and mouse interaction tricks to improve the
+	// Ui as a whole"; his picks: glow on what's pointed at, soft and inner shadows, staggered spring open with overshoot,
+	// hover lift, a magnetic pointer, a ripple and a short hitstop on a pick, gradient rims, text that reveals). On the
+	// vanilla look screens keep the motion but no light: no glow, no gradient rim ({@link #lit}).
+
+	/** Whether the light effects (glow, gradient rims, coloured shadows) are drawn: the Reason look only. */
+	public static boolean lit() {
+		return !GREY;
+	}
+
+	/** {@code t} held to 0..1. */
+	public static float clamp01(float t) {
+		return t < 0.0F ? 0.0F : t > 1.0F ? 1.0F : t;
+	}
+
+	/** Eased out: quick at first, settling gently (0 to 1). */
+	public static float easeOut(float t) {
+		float u = 1.0F - clamp01(t);
+		return 1.0F - u * u * u;
+	}
+
+	/** A spring's settle: past 1 a little (about 10%) on the way, then back to rest at 1. For things that pop in. */
+	public static float spring(float t) {
+		t = clamp01(t);
+		float c1 = 1.70158F, c3 = c1 + 1.0F, u = t - 1.0F;
+		return 1.0F + c3 * u * u * u + c1 * u * u;
+	}
+
+	/** How far along (0 to 1) something that started at {@code startMs}, waits {@code delayMs} (a stagger) and lasts {@code ms} is now. */
+	public static float progress(long startMs, long delayMs, long ms) {
+		return clamp01((Util.getMillis() - startMs - delayMs) / (float)Math.max(1L, ms));
+	}
+
+	/** {@code color} with its alpha scaled by {@code a} (0 to 1). */
+	public static int fade(int color, float a) {
+		return Math.round((color >>> 24) * clamp01(a)) << 24 | color & 0xFFFFFF;
+	}
+
+	/** Between colours {@code from} and {@code to}, {@code t} of the way (0 to 1), alpha too. */
+	public static int mix(int from, int to, float t) {
+		t = clamp01(t);
+		int out = 0;
+		for (int shift = 0; shift < 32; shift += 8) {
+			int a = from >>> shift & 0xFF, b = to >>> shift & 0xFF;
+			out |= Math.round(a + (b - a) * t) << shift;
+		}
+		return out;
+	}
+
+	/** A soft shadow under a box: a few see-through dark bands, a little down and to the right, layered. */
+	public static void shadow(GuiGraphicsExtractor graphics, int x, int y, int w, int h, float strength) {
+		for (int i = 3; i >= 1; i--) {
+			int alpha = Math.round(0x30 * clamp01(strength) / i);
+			graphics.fill(x - i + 2, y - i + 3, x + w + i + 1, y + h + i + 2, alpha << 24);
+		}
+	}
+
+	/** A soft round shadow under a disc of {@code radius} (a wheel), layered like {@link #shadow}. */
+	public static void shadowDisc(GuiGraphicsExtractor graphics, int cx, int cy, int radius, float strength) {
+		for (int i = 4; i >= 1; i--) {
+			disc(graphics, cx + 2, cy + 3, radius + i * 2, Math.round(0x22 * clamp01(strength) / i) << 24);
+		}
+	}
+
+	/** A filled disc, row by row. */
+	public static void disc(GuiGraphicsExtractor graphics, int cx, int cy, int radius, int color) {
+		for (int y = -radius; y <= radius; y++) {
+			int half = (int)Math.sqrt(radius * radius - y * y);
+			graphics.fill(cx - half, cy + y, cx + half, cy + y + 1, color);
+		}
+	}
+
+	/** A soft glow round a box in {@code accent}: rings fading outward. Nothing on the vanilla look. */
+	public static void glow(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int accent, float strength) {
+		if (!lit() || strength <= 0.0F) {
+			return;
+		}
+		for (int i = 4; i >= 1; i--) {
+			int a = Math.round(0x38 * clamp01(strength) * (5 - i) / 4.0F);
+			int c = a << 24 | accent & 0xFFFFFF;
+			graphics.fill(x - i, y - i, x + w + i, y - i + 1, c);
+			graphics.fill(x - i, y + h + i - 1, x + w + i, y + h + i, c);
+			graphics.fill(x - i, y - i + 1, x - i + 1, y + h + i - 1, c);
+			graphics.fill(x + w + i - 1, y - i + 1, x + w + i, y + h + i - 1, c);
+		}
+	}
+
+	/** A sunken box's inner shadow: dark along its top and left edge, a faint light along its bottom and right. */
+	public static void innerShadow(GuiGraphicsExtractor graphics, int x, int y, int w, int h) {
+		graphics.fill(x + 1, y + 1, x + w - 1, y + 3, c(0x40000000, 0x50000000));
+		graphics.fill(x + 1, y + 3, x + 3, y + h - 1, c(0x30000000, 0x40000000));
+		graphics.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, c(0x14FFFFFF, 0x60FFFFFF));
+		graphics.fill(x + w - 2, y + 1, x + w - 1, y + h - 2, c(0x14FFFFFF, 0x60FFFFFF));
+	}
+
+	/**
+	 * A 1 px rim round a box. Lit, it runs from {@code accent} along the top to a darker shade of it along the bottom; on
+	 * the vanilla look it is vanilla's bevel (white top and left, grey bottom and right) unless the box is picked.
+	 */
+	public static void gradientRim(GuiGraphicsExtractor graphics, int x, int y, int w, int h, int accent, boolean picked) {
+		if (!lit()) {
+			int light = picked ? accent : NIGHT ? 0xFF5A5A5A : 0xFFFFFFFF, shade = picked ? accent : NIGHT ? 0xFF161616 : 0xFF555555;
+			graphics.fill(x, y, x + w, y + 1, light);
+			graphics.fill(x, y + 1, x + 1, y + h, light);
+			graphics.fill(x, y + h - 1, x + w, y + h, shade);
+			graphics.fill(x + w - 1, y, x + w, y + h - 1, shade);
+			return;
+		}
+		int dark = mix(accent, accent & 0xFF000000, 0.55F);
+		graphics.fillGradient(x, y, x + 1, y + h, accent, dark);
+		graphics.fillGradient(x + w - 1, y, x + w, y + h, accent, dark);
+		graphics.fill(x, y, x + w, y + 1, accent);
+		graphics.fill(x, y + h - 1, x + w, y + h, dark);
+	}
+
+	/** A ripple: a ring of {@code accent} growing from ({@code cx}, {@code cy}) out to {@code radius} as {@code t} goes 0 to 1, fading. */
+	public static void ripple(GuiGraphicsExtractor graphics, int cx, int cy, int radius, float t, int accent) {
+		if (t <= 0.0F || t >= 1.0F) {
+			return;
+		}
+		int r = Math.max(1, Math.round(radius * easeOut(t)));
+		int c = fade(accent | 0xFF000000, (1.0F - t) * 0.8F);
+		int steps = Math.max(16, r * 4);
+		for (int k = 0; k < steps; k++) {
+			double a = k * Math.PI * 2.0 / steps;
+			int px = cx + (int)Math.round(Math.cos(a) * r), py = cy + (int)Math.round(Math.sin(a) * r);
+			graphics.fill(px, py, px + 1, py + 1, c);
+		}
+	}
+
+	/** {@link #line}, uncovered left to right as {@code t} goes 0 to 1 (a name or a description coming in). */
+	public static void reveal(GuiGraphicsExtractor graphics, Font font, Component text, int x, int y, int width, float t, int color) {
+		float e = easeOut(t);
+		if (e >= 1.0F) {
+			line(graphics, font, text, x, y, width, color);
+			return;
+		}
+		graphics.enableScissor(x - 1, y - 1, x + Math.round((width + 2) * e), y + font.lineHeight + 1);
+		line(graphics, font, text, x, y, width, fade(color, 0.4F + 0.6F * e));
+		graphics.disableScissor();
 	}

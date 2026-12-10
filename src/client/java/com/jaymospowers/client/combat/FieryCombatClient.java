@@ -60,6 +60,7 @@ public final class FieryCombatClient {
 
 	public static void init() {
 		FieryFeedback.init();
+		BeastMomentsClient.init();
 		if (PAL) {
 			FieryAnimations.init();
 		}
@@ -127,6 +128,11 @@ public final class FieryCombatClient {
 				return new Clip("jaymospowers:fiery_" + weapon + "_parry_" + variant, "parry", pose.at(), 2.5F, 4,
 					entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
 			}
+			if (action.equals("posture_broken")) {
+				// (2026-12-09) a broken posture: reeled back, then down on a knee, held there till it's over (Andy: "they must be
+				// visibly in that mode")
+				return new Clip("jaymospowers:posture_broken", action, pose.at(), 1.0F, 2, false);
+			}
 			if (action.equals("stunned") || action.equals("recoil") || action.equals("clash_draw")) {
 				return new Clip("jaymospowers:fiery_stunned", action, pose.at(), action.equals("stunned") ? 1.0F : 1.5F, 2, false);
 			}
@@ -181,7 +187,10 @@ public final class FieryCombatClient {
 		}
 		WeaponKind kind = WeaponKind.of(entity.getMainHandItem());
 		if (kind == null) {
-			return entity.getMainHandItem().isEmpty() && CombatStance.fighting(entity) ? "gauntlet" : null;
+			// (2026-12-09) an NPC's bare hands keep our own fists-up guard (ArmedPose#extractMob): the gauntlet clip took its
+			// place and an unarmed foe walked up hands down (Andy: "the fist combat stance seems to have disappeared").
+			// Fiery's NPC stance is for one fighting with a weapon (docs/FieryCombat-Plan.md)
+			return entity instanceof Player && entity.getMainHandItem().isEmpty() && CombatStance.fighting(entity) ? "gauntlet" : null;
 		}
 		return switch (kind) {
 			case DAGGER, RAPIER -> "rapier";

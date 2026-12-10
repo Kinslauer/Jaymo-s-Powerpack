@@ -1,4 +1,5 @@
 {
 	"body_menu.jaymoskingdoms.search": "Search them",
-	"container.jaymoskingdoms.npc_pockets": "%s's Belt and Pockets"
+	"container.jaymoskingdoms.npc_pockets": "%s's Belt and Pockets",
+	"bar.jaymoskingdoms.searching": "Searching %s"
 }

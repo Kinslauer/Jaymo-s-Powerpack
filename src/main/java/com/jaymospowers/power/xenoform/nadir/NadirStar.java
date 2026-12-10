@@ -78,6 +78,7 @@ public final class NadirStar {
 
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(NadirStar::tick);
+		NadirCalls.init();
 	}
 
 	/**
@@ -174,6 +175,8 @@ public final class NadirStar {
 						star.phase = Phase.HELD;
 						star.since = star.level.getGameTime();
 						Shakes.around(star.level, star.at, 24.0, 0.4F);
+						// the sky has turned to its sun or its moon: the road's call goes out
+						NadirCalls.call(owner, star.sun);
 						star.level.playSound(null, star.at.x, star.at.y, star.at.z, SoundEvents.RESPAWN_ANCHOR_SET_SPAWN, SoundSource.PLAYERS, 2.0F, 0.5F);
 					}
 				}

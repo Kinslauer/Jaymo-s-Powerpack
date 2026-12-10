@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "jaymosnanites:block/nanite_digger_side",
+    "north": "jaymosnanites:block/nanite_digger_front_on",
+    "south": "jaymosnanites:block/nanite_digger_back",
+    "east": "jaymosnanites:block/nanite_digger_side",
+    "west": "jaymosnanites:block/nanite_digger_side",
+    "up": "jaymosnanites:block/nanite_digger_side",
+    "down": "jaymosnanites:block/nanite_digger_side"
+  }
+}

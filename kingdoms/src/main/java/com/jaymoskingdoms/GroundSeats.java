@@ -20,9 +20,10 @@ import org.jspecify.annotations.Nullable;
 /**
  * Sitting down where there's no chair (for {@link TableTalk} and {@link CampSuppers}): a companion or a band member takes
  * a free cushion close by (a tavern's, {@link Cushions}), or else sits on the ground where it stands, on a plain
- * cushion of its own that goes when it gets up ({@link #TAG}). 26.3's cushions are what players sit on too.
+ * cushion of its own that goes when it gets up ({@link #TAG}). 26.3's cushions are what players sit on too. Jaymo's
+ * Powers sits its own people down through here too (a patrolman sharing a drink), by name.
  */
-final class GroundSeats {
+public final class GroundSeats {
 	/** On a cushion put down for one sitter: taken away when they stand. */
 	static final String TAG = "jaymoskingdoms_ground_seat";
 	/** A free cushion this near (blocks) is taken first. */
@@ -47,7 +48,7 @@ final class GroundSeats {
 	}
 
 	/** {@code m} sits down, facing {@code face}: on a free cushion near, or on the ground where it is. True if it sat. */
-	static boolean sitDown(Mob m, @Nullable Vec3 face) {
+	public static boolean sitDown(Mob m, @Nullable Vec3 face) {
 		if (!(m.level() instanceof ServerLevel level) || m.isPassenger() || m.isVehicle() || !m.onGround()) {
 			return m.getVehicle() instanceof Cushion;
 		}
@@ -122,7 +123,7 @@ final class GroundSeats {
 	}
 
 	/** {@code m} gets up (if it sat down here); a cushion of its own goes. */
-	static void standUp(Mob m) {
+	public static void standUp(Mob m) {
 		Cushion seat = SITTING.remove(m);
 		if (seat == null) {
 			return;

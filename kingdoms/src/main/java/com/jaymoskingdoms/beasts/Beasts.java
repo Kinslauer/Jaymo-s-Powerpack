@@ -40,6 +40,8 @@ import net.minecraft.world.phys.AABB;
  */
 public final class Beasts {
 	public static EntityType<Minotaur> MINOTAUR;
+	/** The minotaur of the sunken halls (Mythos' arena). */
+	public static EntityType<HallMinotaur> HALL_MINOTAUR;
 	public static EntityType<PiglinKing> PIGLIN_KING;
 	public static EntityType<RedstoneGolem> REDSTONE_GOLEM;
 	public static EntityType<SkulkGolem> SKULK_GOLEM;
@@ -77,6 +79,9 @@ public final class Beasts {
 	public static void register() {
 		MINOTAUR = type("minotaur", EntityType.Builder.of(Minotaur::new, MobCategory.MONSTER).sized(1.4F, 3.3F).clientTrackingRange(10),
 			Minotaur.createAttributes());
+		Minotaur.registerSounds();
+		HALL_MINOTAUR = type("hall_minotaur", EntityType.Builder.of(HallMinotaur::new, MobCategory.MONSTER).sized(1.4F, 3.2F).clientTrackingRange(10),
+			HallMinotaur.createAttributes());
 		// it keeps the great dungeons under the Overworld
 		Labyrinths.register();
 		// what the labyrinth-builders left: rune gates, the compass, bombardier beetles, living braziers, the Afterblow

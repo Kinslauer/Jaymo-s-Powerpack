@@ -1,6 +1,7 @@
 package com.jaymospowers.power.wind;
 
 import com.jaymospowers.core.AbilityPower;
+import com.jaymospowers.core.fx.AirFx;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Fate;
@@ -92,6 +93,10 @@ public final class WindMoves {
 	static final double GUST_CURL_AT = 0.35, GUST_TAIL = 0.5;
 	/** The lance: speed (blocks/tick), its hit radius (bigger than the old 0.6) and its spiral's radius. */
 	static final double LANCE_SPEED = 3.0, LANCE_HIT_RADIUS = 1.1, LANCE_SPIRAL = 0.75;
+	/** Needle Wind (light road) and Shearing Gale (dark road): the lance's hit radius and spiral width. */
+	static final double LANCE_LIGHT_RADIUS = 0.45, LANCE_LIGHT_SPIRAL = 0.3, LANCE_DARK_RADIUS = 2.4, LANCE_DARK_SPIRAL = 1.7;
+	/** Shearing Gale: bystanders are thrown this hard along the lance and this far up. */
+	static final double SHEAR_THROW = 1.1, SHEAR_LIFT = 0.7;
 
 	private static final Map<UUID, List<Shot>> SHOTS = new HashMap<>();
 	/** player → {zephyr start Y, ticks left}. */
@@ -349,8 +354,12 @@ public final class WindMoves {
 	}
 
 	/** The lance's spiral shot (from {@link WindTempest#lance}). */
-	static void launchLance(ServerPlayer player, Vec3 from, Vec3 look, double range, float damage, DamageSource source, boolean stormbound, boolean stun) {
-		Shot shot = new Shot(Shot.LANCE, from, look, LANCE_SPEED, range, LANCE_HIT_RADIUS);
+	static void launchLance(ServerPlayer player, Vec3 from, Vec3 look, double range, float damage, DamageSource source, boolean stormbound, boolean stun, boolean dark) {
+		// light road, Needle Wind: a narrow lance that stops at the first it hits; dark road, Shearing Gale: a wide one that tears through all
+		Shot shot = new Shot(Shot.LANCE, from, look, LANCE_SPEED, range, dark ? LANCE_DARK_RADIUS : LANCE_LIGHT_RADIUS);
+		shot.dark = dark;
+		shot.spiral = dark ? LANCE_DARK_SPIRAL : LANCE_LIGHT_SPIRAL;
+		shot.stun |= !dark;
 		shot.damage = damage;
 		shot.source = source;
 		shot.stormbound = stormbound;
@@ -371,7 +380,8 @@ public final class WindMoves {
 		final Set<Integer> hit = new HashSet<>();
 		float f, damage;
 		double knockback;
-		boolean full, stormbound, stun;
+		boolean full, stormbound, stun, dark, spent;
+		double spiral = LANCE_SPIRAL;
 		int bolts;
 		WindCycloneElement element = WindCycloneElement.NONE;
 		DamageSource source;
@@ -396,6 +406,8 @@ public final class WindMoves {
 					this.dir = owner.getLookAngle();
 					level.playSound(null, owner.getX(), owner.getY(), owner.getZ(), SoundEvents.BREEZE_WIND_CHARGE_BURST, SoundSource.PLAYERS, 1.0F + this.f, 0.9F - 0.3F * this.f);
 					level.sendParticles(ParticleTypes.GUST_EMITTER_SMALL, this.pos.x, this.pos.y, this.pos.z, 1, 0.0, 0.0, 0.0, 0.0);
+					// (Avatar Addon air look) a ring at the fist as it leaves
+					AirFx.ring(level, this.pos.add(this.dir.scale(0.6)), this.dir, (float)(0.5 + 0.6 * this.f));
 				}
 				return true;
 			}
@@ -414,6 +426,12 @@ public final class WindMoves {
 			double r = this.currentRadius();
 			this.draw(level, this.pos, next, r);
 			this.hitAlong(owner, level, this.pos, next, r);
+			if (this.spent) {
+				// Needle Wind has met someone: it stops there
+				this.pos = this.pos.lerp(next, 0.5);
+				this.end(owner, level);
+				return false;
+			}
 			if (this.kind == GUST && this.element != WindCycloneElement.FIRE && this.age % 2 == 0) {
 				WindDouse.douse(level, next, r, owner);
 			}
@@ -441,7 +459,7 @@ public final class WindMoves {
 			double length = from.distanceTo(to);
 			int steps = Math.max(2, (int)Math.ceil(length * 3.0));
 			ParticleOptions accent = this.kind == LANCE ? (this.stormbound ? MagicFx.CRACKLE : ParticleTypes.CLOUD) : this.element.particle(level);
-			double spiral = this.kind == LANCE ? LANCE_SPIRAL : r * 0.75;
+			double spiral = this.kind == LANCE ? this.spiral : r * 0.75;
 			int strands = this.kind == LANCE ? 2 : 3;
 			for (int i = 0; i < steps; i++) {
 				double d = this.travelled + length * i / steps;
@@ -466,8 +484,14 @@ public final class WindMoves {
 
 		private void hitAlong(ServerPlayer owner, ServerLevel level, Vec3 from, Vec3 to, double r) {
 			AABB area = new AABB(from, to).inflate(r + 1.0);
-			for (Entity e : level.getEntities(owner, area, x -> x.isAlive() && !x.isSpectator() && x != owner.getVehicle()
-				&& (x instanceof LivingEntity || x instanceof Projectile))) {
+			List<Entity> found = new ArrayList<>(level.getEntities(owner, area, x -> x.isAlive() && !x.isSpectator() && x != owner.getVehicle()
+				&& (x instanceof LivingEntity || x instanceof Projectile)));
+			// the nearest first, so a lance that stops at the first one stops at the right one
+			found.sort(java.util.Comparator.comparingDouble(x -> x.distanceToSqr(from)));
+			for (Entity e : found) {
+				if (this.spent) {
+					break;
+				}
 				Vec3 centre = e.getBoundingBox().getCenter();
 				if (distanceToSegment(centre, from, to) > r + e.getBbWidth() * 0.5) {
 					continue;
@@ -478,11 +502,16 @@ public final class WindMoves {
 					continue;
 				}
 				LivingEntity living = (LivingEntity)e;
+				if (this.kind == LANCE && !this.dark && !com.jaymospowers.core.Roads.setOn(owner, living)) {
+					// Needle Wind threads past anyone not set on you
+					continue;
+				}
 				boolean first = this.hit.add(e.getId());
 				com.jaymospowers.core.trials.PowerTrials.count(first && this.kind == GUST ? owner : null, "wind.gust", 1);
 				if (this.kind == LANCE) {
 					if (first) {
 						this.lanceHit(owner, level, living);
+						this.spent = !this.dark;
 					}
 					continue;
 				}
@@ -520,6 +549,16 @@ public final class WindMoves {
 				living.push(push.x, Math.max(push.y, 0.0) + WindTempest.LANCE_LIFT * resist, push.z);
 				living.syncVelocity = true;
 			}
+			if (this.dark && com.jaymospowers.core.Roads.bystander(owner, living)) {
+				// dark road, Shearing Gale: anyone else caught in it is thrown off their feet
+				if (resist > 0.0) {
+					Vec3 fling = this.dir.scale(SHEAR_THROW * resist);
+					living.push(fling.x, SHEAR_LIFT * resist, fling.z);
+					living.syncVelocity = true;
+				}
+				living.fallDistance = 0.0F;
+				living.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, 20, 3), owner);
+			}
 			level.sendParticles(ParticleTypes.SWEEP_ATTACK, living.getX(), living.getY() + living.getBbHeight() * 0.5, living.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
 			if (this.stun) {
 				living.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, WindTempest.LANCE_MODE_STUN, 4), owner);
@@ -530,6 +569,8 @@ public final class WindMoves {
 
 		private void end(ServerPlayer owner, ServerLevel level) {
 			level.sendParticles(ParticleTypes.GUST_EMITTER_SMALL, true, false, this.pos.x, this.pos.y, this.pos.z, 1, 0.0, 0.0, 0.0, 0.0);
+			// (Avatar Addon air look) the air bursts where it stops
+			AirFx.blast(level, this.pos, (float)Math.max(0.8, this.currentRadius()));
 			if (this.kind == LANCE) {
 				// a Stormbound lance still calls its bolts down along the line if it met nobody
 				while (this.stormbound && this.bolts < WindTempest.LANCE_MAX_BOLTS) {

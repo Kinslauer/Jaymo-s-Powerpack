@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
-import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.illager.AbstractIllager;
@@ -22,8 +21,6 @@ import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import com.mojang.serialization.Codec;
 
@@ -124,11 +121,10 @@ public final class NpcPockets {
 				showPurse(mob);
 			}
 		});
+		// (Andy, 2026-12-09: a search takes time and makes noise, the same for someone downed or tied as for a body: a short bar, then
+		// the pockets turn up one at a time, BodySearch)
 		PowersCompat.bodyOption("search", 50, (player, body) -> body instanceof Mob mob && Pickpocket.searchable(mob) && has(mob),
-			(player, body) -> {
-				open(player, (Mob) body);
-				return false;
-			});
+			(player, body) -> BodySearch.openTick(player, (Mob) body));
 	}
 
 	/** Whether {@code e} has pockets: a grown villager, a settlement's folk short of its ruler, or an illager. */
@@ -421,14 +417,22 @@ public final class NpcPockets {
 
 	// ---- searching them --------------------------------------------------------------------------------------------------
 
-	/** Opens the search screen on {@code body} for {@code player}: the body menu's row has checked they may. */
-	static void open(ServerPlayer player, Mob body) {
-		if (!(player.level() instanceof ServerLevel level)) {
+	/**
+	 * Opens the search screen on {@code body} for {@code player} once the bar is full ({@link BodySearch#openTick}): the body
+	 * menu's row has checked they may. Their pockets turn up one at a time ({@link PocketSearchMenu}), started sneaking or not.
+	 */
+	static void open(ServerPlayer player, Mob body, boolean sneaking) {
+		if (!(player.level() instanceof ServerLevel level) || !Pickpocket.searchable(body) || !player.isWithinEntityInteractionRange(body, REACH_SLACK)) {
 			return;
 		}
 		pockets(level, body);
 		Belongings belongings = new Belongings(level, body, player);
-		player.openMenu(new MenuProvider() {
+		player.openMenu(new net.fabricmc.fabric.api.menu.v1.ExtendedMenuProvider<Integer>() {
+			@Override
+			public Integer getScreenOpeningData(ServerPlayer serverPlayer) {
+				return body.getId();
+			}
+
 			@Override
 			public Component getDisplayName() {
 				return Component.translatable("container.jaymoskingdoms.npc_pockets", body.getDisplayName());
@@ -436,7 +440,9 @@ public final class NpcPockets {
 
 			@Override
 			public AbstractContainerMenu createMenu(int menuId, Inventory inventory, Player menuPlayer) {
-				return new ChestMenu(MenuType.GENERIC_9x2, menuId, inventory, belongings, 2);
+				PocketSearchMenu menu = new PocketSearchMenu(menuId, inventory, belongings, body);
+				menu.beginSearch(menuPlayer, BodySearch.searchedBy(body, menuPlayer), sneaking);
+				return menu;
 			}
 		});
 	}

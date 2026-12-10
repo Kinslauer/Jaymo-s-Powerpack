@@ -29,6 +29,10 @@
     "jaymoskingdoms:form_shield_hook",
     "jaymoskingdoms:form_cleave",
     "jaymoskingdoms:form_splitting_blow",
+    "jaymoskingdoms:form_leg_reap",
+    "jaymoskingdoms:form_mowers_walk",
+    "jaymoskingdoms:form_neck_hook",
+    "jaymoskingdoms:form_last_sheaf",
     "jaymoskingdoms:form_headsmans_chop",
     "jaymoskingdoms:move_takedown",
     "jaymoskingdoms:move_blink",
@@ -142,6 +146,21 @@
     "jaymoskingdoms:sorc_wild_wave",
     "jaymoskingdoms:sorc_wild_surge",
     "jaymoskingdoms:sorc_wild_bloom",
-    "jaymoskingdoms:sorc_wild_sprite"
+    "jaymoskingdoms:sorc_wild_sprite",
+    "jaymoskingdoms:sorc_lightning_burst",
+    "jaymoskingdoms:sorc_lightning_sweep",
+    "jaymoskingdoms:sorc_electroshock",
+    "jaymoskingdoms:sorc_magma_surge",
+    "jaymoskingdoms:sorc_rain_of_fire",
+    "jaymoskingdoms:sorc_earth_magma_surge",
+    "jaymoskingdoms:sorc_water_torrent",
+    "jaymoskingdoms:sorc_focus_heal",
+    "jaymoskingdoms:sorc_healing_cloud",
+    "jaymoskingdoms:sorc_guiding_winds",
+    "jaymoskingdoms:sorc_pebble_barrage",
+    "jaymoskingdoms:sorc_earth_spike_line",
+    "jaymoskingdoms:sorc_big_spike",
+    "jaymoskingdoms:sorc_vine_grapple",
+    "jaymoskingdoms:sorc_vine_hook"
   ]
 }

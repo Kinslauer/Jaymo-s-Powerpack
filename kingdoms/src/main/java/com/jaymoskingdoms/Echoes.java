@@ -687,11 +687,10 @@ public final class Echoes {
 	/** The echo of the structure {@code at} stands in, if it keeps one. */
 	private static @Nullable String loreAt(ServerLevel level, BlockPos at) {
 		var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-		for (Structure structure : level.structureManager().getAllStructuresAt(at).keySet()) {
-			StructureStart start = level.structureManager().getStructureWithPieceAt(at.getX(), at.getY(), at.getZ(), structure);
-			if (start == null || !start.isValid()) {
-				continue;
-			}
+		// (only chunks made and loaded: the vanilla lookups load or make the start chunks on the server thread)
+		for (Map.Entry<Structure, StructureStart> found : Loaded.structuresWithPieceAt(level, at).entrySet()) {
+			Structure structure = found.getKey();
+			StructureStart start = found.getValue();
 			Identifier id = registry.getKey(structure);
 			String key = id == null ? null : LORE_AT.get(id.toString());
 			if (key == null && registry.wrapAsHolder(structure).is(FALLEN_TOWNS)) {

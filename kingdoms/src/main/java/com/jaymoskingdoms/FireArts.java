@@ -19,6 +19,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Ember Field</b> (held): the ground where you look smoulders for {@link #FIELD_TICKS}: foes standing on it burn, and a
  * few real fires catch at its edge.</li>
  * <li><b>Fire Spirit</b> (held): a spirit of flame ({@link ArtSpirit}) at your shoulder throws embers at your foes.</li>
+ * <li><b>Rain of Fire</b>, fire's ultimate: its own class, {@link RainOfFire}.</li>
  * </ul>
  * Every real fire is set only where the caster may build and the game lets fire spread, never in a realm's settlement
  * ({@link ArtShapes#kindle}); the forest fires take it from there.
@@ -51,6 +52,7 @@ final class FireArts {
 
 	static void register() {
 		ArtSpirit.KINDS.put("fire", new ArtSpirit.Kind(COLOUR, SPIRIT_KEEP, SPIRIT_EVERY, FireArts::spirit));
+		RainOfFire.register();
 	}
 
 	static boolean cast(String spell, ServerLevel level, Player caster, float power) {
@@ -59,6 +61,7 @@ final class FireArts {
 			case SevenArts.FLAME_BREATH -> breath(level, caster, power);
 			case SevenArts.EMBER_FIELD -> field(level, caster, power);
 			case SevenArts.FIRE_SPIRIT -> ArtSpirit.summon(level, caster, "fire", spell, power);
+			case RainOfFire.ID -> RainOfFire.cast(level, caster, power);
 			default -> false;
 		};
 	}
@@ -74,6 +77,15 @@ final class FireArts {
 				lit[0] += ArtShapes.kindle(level, caster, front, WAVE_WIDTH, WAVE_FIRES - lit[0], WAVE_KINDLE);
 			}
 		});
+		// (Avatar Addon fire look) a sweeping arc of flame from the hands as the wave sets off
+		Vec3 look = caster.getLookAngle().multiply(1.0, 0.0, 1.0);
+		if (look.lengthSqr() > 1.0E-4) {
+			look = look.normalize();
+			Vec3 side = new Vec3(-look.z, 0.0, look.x);
+			Vec3 hand = ArtShapes.hand(caster);
+			Fx.stroke(level, hand.add(side.scale(-WAVE_WIDTH * 0.6)).add(look), hand.add(side.scale(WAVE_WIDTH * 0.6)).add(look), 0.35F, COLOUR);
+			Fx.blast(level, hand.add(look.scale(1.2)), 0.8F, COLOUR);
+		}
 		level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.3F, 0.6F);
 		return true;
 	}

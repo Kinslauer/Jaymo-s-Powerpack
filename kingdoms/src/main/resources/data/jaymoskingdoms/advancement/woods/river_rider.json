@@ -1,0 +1,28 @@
+{
+  "parent": "jaymoskingdoms:woods/fallen_bridge",
+  "display": {
+    "icon": {
+      "id": "minecraft:oak_boat"
+    },
+    "title": {
+      "translate": "advancements.jaymoskingdoms.woods.river_rider.title"
+    },
+    "description": {
+      "translate": "advancements.jaymoskingdoms.woods.river_rider.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

@@ -1,5 +1,6 @@
 package com.jaymoskingdoms.client.mixin.sleep;
 
+import com.jaymoskingdoms.client.CuddleClient;
 import com.jaymoskingdoms.client.NightCam;
 import com.jaymoskingdoms.client.RestClient;
 import com.jaymoskingdoms.client.films.FarmWakeFilmClient;
@@ -36,6 +37,36 @@ abstract class InBedChatScreenMixin extends ChatScreen {
 			.build();
 		this.addRenderableWidget(sleep);
 		RestClient.sleepButton(sleep);
+		// someone asking to lie down beside you (SharedBeds): let them in, or not
+		Button letIn = Button.builder(CuddleClient.letInLabel(), button -> CuddleClient.press(true))
+			.bounds(this.width / 2 - 100, this.height - 88, 98, 20)
+			.build();
+		Button notTonight = Button.builder(Component.translatable("gui.jaymoskingdoms.cuddle.not_tonight"), button -> CuddleClient.press(false))
+			.bounds(this.width / 2 + 2, this.height - 88, 98, 20)
+			.build();
+		this.addRenderableWidget(letIn);
+		this.addRenderableWidget(notTonight);
+		CuddleClient.buttons(letIn, notTonight);
+	}
+
+	@org.spongepowered.asm.mixin.Shadow
+	private void sendWakeUp() {
+		throw new AssertionError();
+	}
+
+	/** Shift pressed with nothing typed since: let go, it gets you up off the floor (FloorSleep). */
+	private boolean jaymoskingdoms$shiftAlone;
+
+	@Override
+	public boolean keyReleased(KeyEvent event) {
+		boolean shift = this.minecraft != null && this.minecraft.options.keyShift.matches(event);
+		if (shift && this.jaymoskingdoms$shiftAlone && this.input.getValue().isEmpty() && this.minecraft.player != null
+			&& com.jaymoskingdoms.FloorSleep.onFloor(this.minecraft.player)) {
+			this.jaymoskingdoms$shiftAlone = false;
+			this.sendWakeUp();
+			return true;
+		}
+		return super.keyReleased(event);
 	}
 
 	/** While the night runs by, the wheel brings the free view nearer or further ({@link NightCam}). */
@@ -66,6 +97,7 @@ abstract class InBedChatScreenMixin extends ChatScreen {
 
 	@Override
 	public boolean keyPressed(KeyEvent event) {
+		this.jaymoskingdoms$shiftAlone = this.minecraft != null && this.minecraft.options.keyShift.matches(event);
 		if (FarmWakeFilmClient.running()) {
 			if (event.key() == InputConstants.KEY_BACKSPACE) {
 				FarmWakeFilmClient.skip();
@@ -77,6 +109,7 @@ abstract class InBedChatScreenMixin extends ChatScreen {
 
 	@Override
 	public boolean charTyped(CharacterEvent event) {
+		this.jaymoskingdoms$shiftAlone = false;
 		return FarmWakeFilmClient.running() || super.charTyped(event);
 	}
 

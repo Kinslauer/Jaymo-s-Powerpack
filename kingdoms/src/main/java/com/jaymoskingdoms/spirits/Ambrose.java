@@ -174,6 +174,8 @@ public final class Ambrose extends Spirit {
 		MOVES.add(SpiritCharms.guardian());
 		MOVES.add(SpiritExecutions.move("execute_ambrose", Spirits.AMBROSE));
 		MOVES.add(new InBalm(Spirits.AMBROSE));
+		// (spirit-stands a5) the turn-and-talk counter
+		MOVES.add(AmbroseStand.COUNTER);
 		MOVES.addAll(AmbroseArts.MOVES);
 		MOVES.add(AsOne.MOVE);
 	}
@@ -187,6 +189,7 @@ public final class Ambrose extends Spirit {
 			Moves.register(move);
 		}
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(Ambrose::soak);
+		AmbroseStand.register();
 		ServerTickEvents.END_SERVER_TICK.register(Ambrose::tickAll);
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			WARD.clear();
@@ -199,6 +202,7 @@ public final class Ambrose extends Spirit {
 
 	/** A player left: forget what is kept for them. */
 	static void dropState(UUID id) {
+		AmbroseStand.forget(id);
 		WARD.remove(id);
 		STEADY.remove(id);
 		MENDING.remove(id);
@@ -245,6 +249,7 @@ public final class Ambrose extends Spirit {
 			cool(player, "aegis", now, AEGIS_EVERY);
 			Spirits.show(player, Poses.AEGIS);
 			shimmer((ServerLevel)player.level(), player);
+			SpiritGrowth.nature(player, Spirits.AMBROSE, SpiritGrowth.GUARD, 3);
 			return true;
 		}
 		return false;
@@ -292,6 +297,12 @@ public final class Ambrose extends Spirit {
 		return true;
 	}
 
+	/** (spirit-stands a2) His guard stance wards a struck keeper: an aegis, as if cast. */
+	static void ward(ServerPlayer player) {
+		WARD.put(player.getUUID(), player.level().getGameTime() + AEGIS_TICKS);
+		shimmer((ServerLevel)player.level(), player);
+	}
+
 	private static void shimmer(ServerLevel level, ServerPlayer player) {
 		Mana.sendSeen(level, Mana.MOTE, player.getX(), player.getY() + 1.0, player.getZ(), 18, 0.6, 0.8, 0.6, 0.02);
 		level.sendParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getY() + 1.0, player.getZ(), 10, 0.5, 0.7, 0.5, 0.0);
@@ -305,6 +316,8 @@ public final class Ambrose extends Spirit {
 			return true;
 		}
 		WARD.remove(player.getUUID());
+		// (spirit-stands g3) Ambrose grows most by wards that soak
+		SpiritGrowth.nature(player, Spirits.AMBROSE, SpiritGrowth.GUARD, 3);
 		player.setAttached(Spirits.FLASH, level.getGameTime() * 8L + Spirits.FLASH_WARD);
 		Spirits.show(player, Poses.AEGIS);
 		level.sendParticles(ParticleTypes.ENCHANTED_HIT, player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.5, 0.7, 0.5, 0.2);
@@ -533,6 +546,8 @@ public final class Ambrose extends Spirit {
 				}
 				Mana.drain(owner, MEND_COST_PER_SECOND);
 				PowersCompat.closeCut(owner);
+				// (spirit-stands g3) and by hurts he mends
+				SpiritGrowth.nature(owner, Spirits.AMBROSE, SpiritGrowth.ARTS, 1);
 				ServerLevel level = (ServerLevel)owner.level();
 				level.sendParticles(ParticleTypes.HAPPY_VILLAGER, owner.getX(), owner.getY() + 1.0, owner.getZ(), 6, 0.4, 0.6, 0.4, 0.0);
 				Mana.sendSeen(level, Mana.MOTE, owner.getX(), owner.getY() + 1.0, owner.getZ(), 6, 0.4, 0.6, 0.4, 0.02);

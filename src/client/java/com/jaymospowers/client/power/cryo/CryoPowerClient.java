@@ -83,6 +83,7 @@ public final class CryoPowerClient implements PowerClient {
 	/** X for a Cryokinesis user: a press raises the Ice Wall. */
 	private static void input(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
+		drawBlade(minecraft, player);
 		KeyMapping mapping = key(minecraft);
 		if (mapping == null) {
 			return;
@@ -100,6 +101,21 @@ public final class CryoPowerClient implements PowerClient {
 		}
 		held = down;
 	}
+
+	/**
+	 * The guard key (F) going down with an empty main hand: the ice blade is asked for ({@code CryoBlade}). The server puts it
+	 * in the hand, and F, still held, raises its guard the next tick as it would any blade's.
+	 */
+	private static void drawBlade(Minecraft minecraft, @Nullable LocalPlayer player) {
+		boolean down = com.jaymospowers.client.combat.GuardKeyClient.down() && minecraft.gui.screen() == null;
+		if (down && !guardWas && player != null && com.jaymospowers.power.cryo.CryoBlade.wouldDraw(player)
+			&& ClientPlayNetworking.canSend(CryoNet.DrawBlade.TYPE)) {
+			ClientPlayNetworking.send(new CryoNet.DrawBlade());
+		}
+		guardWas = down;
+	}
+
+	private static boolean guardWas;
 
 	@Override
 	public void renderHud(GuiGraphicsExtractor graphics, DeltaTracker delta, LocalPlayer player) {

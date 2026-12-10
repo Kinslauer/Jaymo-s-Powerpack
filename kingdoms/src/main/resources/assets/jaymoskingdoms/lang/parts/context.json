@@ -11,5 +11,7 @@
 	"jaymoskingdoms.context.busy.prisoner": "busy (with a prisoner)",
 	"jaymoskingdoms.context.busy.loot": "busy (looting)",
 	"jaymoskingdoms.context.shake_awake": "shake awake",
-	"jaymoskingdoms.context.pickpocket": "pick their pocket"
+	"jaymoskingdoms.context.pickpocket": "pick their pocket",
+	"jaymoskingdoms.context.busy.fight_foe": "busy (fighting %s)",
+	"jaymoskingdoms.context.busy.fight_you": "busy (fighting you)"
 }

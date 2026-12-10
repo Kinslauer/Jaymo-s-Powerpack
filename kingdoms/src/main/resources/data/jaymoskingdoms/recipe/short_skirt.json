@@ -6,8 +6,8 @@
     "#minecraft:wool",
     "#minecraft:wool",
     "minecraft:string",
-    "minecraft:leather",
-    "minecraft:leather"
+    "#jaymoskitchen:trim_leather",
+    "#jaymoskitchen:trim_leather"
   ],
   "result": {
     "count": 1,

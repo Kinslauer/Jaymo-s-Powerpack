@@ -171,11 +171,13 @@
       "replies": [
         {
           "say": "Let the ladder down.",
+          "i_say": "Put the ladder down. I'll go up.",
           "then": "see_tam",
           "journal": "Tam Rudd is hiding in {giver}'s hayloft. A man in a hood has taken a room at the tavern and is asking after him, and the black candle is still in the window."
         },
         {
           "say": "This is past mending. I am sorry.",
+          "i_say": "There's no mending this. I'm sorry.",
           "then": "end:refused"
         }
       ]
@@ -219,6 +221,7 @@
       "replies": [
         {
           "say": "Tell me the four things.",
+          "i_say": "Go on, then. What are the four things?",
           "then": "plan"
         }
       ]
@@ -240,6 +243,7 @@
       "replies": [
         {
           "say": "I'll see about whoever lights that candle.",
+          "i_say": "I'll deal with whoever's lighting that candle.",
           "then": {
             "?mark:nobody_hand_found": "hand_talk",
             "?mark:nobody_sill": "name_hand",
@@ -251,6 +255,7 @@
         },
         {
           "say": "I'll sit in the hay with you tonight.",
+          "i_say": "I'll sit up in the hay with you tonight.",
           "then": "stand",
           "for": [
             "courage"
@@ -258,6 +263,7 @@
         },
         {
           "say": "You are going tonight. I'll walk you to the road.",
+          "i_say": "You're leaving tonight, Tam. I'll walk you to the road.",
           "then": "run_road",
           "for": [
             "mercy"
@@ -265,11 +271,13 @@
         },
         {
           "say": "I'll go across and look him in the hood.",
+          "i_say": "I'll go across and look under his hood myself.",
           "then": "see_knife"
         },
         {
           "if": "!mark:nobody_confessed",
           "say": "Tam. Before any of it. This is on my account.",
+          "i_say": "Tam, before anything else. This is my doing.",
           "then": "confess",
           "for": [
             "honour"
@@ -303,6 +311,7 @@
       "replies": [
         {
           "say": "Then let me help carry it.",
+          "i_say": "Then let me help you carry it.",
           "then": "plan",
           "mark": "nobody_confessed",
           "journal": {
@@ -437,6 +446,7 @@
       "replies": [
         {
           "say": "Good day to you.",
+          "i_say": "Thank you. Good day.",
           "then": "call_sexton"
         }
       ],
@@ -462,6 +472,7 @@
       "replies": [
         {
           "say": "Good day to you.",
+          "i_say": "Thanks. Good day to you.",
           "then": "call_clerk"
         }
       ],
@@ -487,6 +498,7 @@
       "replies": [
         {
           "say": "Good day to you.",
+          "i_say": "I'll leave you to it. Good day.",
           "then": "name_hand"
         }
       ],
@@ -519,6 +531,7 @@
         {
           "who": "chandler",
           "say": "It is {chandler}, the chandler.",
+          "i_say": "The chandler. It's {chandler}.",
           "proof": [
             "hand=chandler",
             "mark:nobody_saw_hand",
@@ -531,6 +544,7 @@
         {
           "who": "sexton",
           "say": "It is {sexton}, the sexton.",
+          "i_say": "The sexton. It's {sexton}.",
           "proof": [
             "hand=sexton",
             "mark:nobody_saw_hand",
@@ -543,6 +557,7 @@
         {
           "who": "clerk",
           "say": "It is {clerk}, the clerk.",
+          "i_say": "The clerk. It's {clerk}.",
           "proof": [
             "hand=clerk",
             "mark:nobody_saw_hand",
@@ -555,6 +570,7 @@
       ],
       "none": {
         "say": "I cannot say yet.",
+        "i_say": "I don't know yet. I can't say.",
         "then": "plan"
       },
       "within": "nights",
@@ -570,6 +586,7 @@
       "replies": [
         {
           "say": "I'll look again.",
+          "i_say": "I'll go back and look again.",
           "then": "plan",
           "mark": "nobody_named_wrong",
           "journal": "I named {named} to the reeve as the one who lights the candle. He would not have it. What I found does not fit that trade."
@@ -589,6 +606,7 @@
       "replies": [
         {
           "say": "I'll ask it.",
+          "i_say": "Then I'll go and ask.",
           "then": "hand_talk",
           "mark": "nobody_hand_found",
           "journal": "I named {named} to the reeve as the one who lights the black candle, and showed him why. He believes it. He has sent me to ask the question myself."
@@ -615,6 +633,7 @@
       "replies": [
         {
           "say": "Then send this up your road. The same purse again: {coins:30}.",
+          "i_say": "Then send this up your road instead. The same purse: {coins:30}.",
           "needs_coins": 30,
           "then": "hand_paid",
           "mark": "nobody_bought_back",
@@ -625,10 +644,12 @@
         },
         {
           "say": "The one who took the paper up. What do you know of him?",
+          "i_say": "The one who took the paper up. What do you know about him?",
           "then": "hand_knife"
         },
         {
           "say": "That is all I came for.",
+          "i_say": "That's everything I came for.",
           "then": "plan"
         }
       ],
@@ -650,6 +671,7 @@
       "replies": [
         {
           "say": "I'll remember it.",
+          "i_say": "I'll bear it in mind.",
           "then": "plan",
           "mark": "nobody_knows_knife",
           "journal": "The candle keeper says the one who took up the paper comes at dead of night, will not work where a light is burning, and will not fight a second person if he can step round them. I should stand in the door with a lantern lit."
@@ -673,6 +695,7 @@
       "replies": [
         {
           "say": "Two days.",
+          "i_say": "Two days, then.",
           "then": "wait_white"
         }
       ]
@@ -702,6 +725,7 @@
       "replies": [
         {
           "say": "I'll tell them both.",
+          "i_say": "I'll pass it on to both of them.",
           "then": "end:bought_off",
           "journal": "A white candle came down the road for the candle keeper to set in the tavern window. The purse was taken. The man in the hood has paid his reckoning and gone."
         }
@@ -803,6 +827,7 @@
       "replies": [
         {
           "say": "In the morning, then.",
+          "i_say": "In the morning, then, Tam.",
           "then": "end:lives",
           "journal": {
             "?!mark:candle_put_back&!mark:candle_burned": "The man in the hood is dead. Tam Rudd's paper is still in my coat. Tam means to walk his round in the morning.",
@@ -828,6 +853,7 @@
       "replies": [
         {
           "say": "In the morning, then.",
+          "i_say": "Until the morning, then.",
           "then": "end:lives",
           "mark": "nobody_spared_knife",
           "journal": {
@@ -862,6 +888,7 @@
       "replies": [
         {
           "say": "Go well, Tam.",
+          "i_say": "Travel safely, Tam.",
           "then": "end:gone"
         }
       ]
@@ -891,6 +918,7 @@
       "replies": [
         {
           "say": "It is the hayloft behind {giver}'s house.",
+          "i_say": "The hayloft behind {giver}'s house. That's where he is.",
           "then": "end:dead",
           "mark": "nobody_gave_loft",
           "against": [
@@ -901,6 +929,7 @@
         },
         {
           "say": "{price} to pass through some other valley for a week.",
+          "i_say": "Here's {price}. Go through some other valley for a week.",
           "then": "knife_week",
           "try": {
             "how": "bribe",
@@ -912,6 +941,7 @@
         },
         {
           "say": "Then step round me, if you can.",
+          "i_say": "Step round me, then, if you think you can.",
           "then": "fight_yard",
           "for": [
             "courage"
@@ -919,6 +949,7 @@
         },
         {
           "say": "I was only passing through myself.",
+          "i_say": "I'm only passing through myself.",
           "then": "plan"
         }
       ],
@@ -935,6 +966,7 @@
       "replies": [
         {
           "say": "He will be gone tonight.",
+          "i_say": "He'll be gone by tonight.",
           "then": "run_road",
           "mark": "nobody_bought_week",
           "journal": "I paid the man in the hood to be a week finding the right loft. Tam Rudd must be out of the valley before it is up."
@@ -953,6 +985,7 @@
       "replies": [
         {
           "say": "Then step round me, if you can.",
+          "i_say": "Paid or not, you're in my way. Shift, or I go through.",
           "then": "fight_yard",
           "for": [
             "courage"
@@ -960,6 +993,7 @@
         },
         {
           "say": "I'll not stand in a yard all night.",
+          "i_say": "I'm not standing in a yard all night.",
           "then": "plan"
         }
       ],

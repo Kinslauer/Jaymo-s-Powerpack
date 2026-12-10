@@ -17,12 +17,15 @@ import org.jspecify.annotations.Nullable;
  * veteran guards ({@link GuardDrills#isVeteran}) of the four peoples who box. A teacher teaches their people's style:
  * the Emberborn the Arrow Slit, the Stoneborn the Long Guard, Earthlings the Bastion; the Warriorborn, and the school's
  * master whoever he is, teach all three.</li>
+ * <li><b>Pit fighters</b> ({@link FightPit}): Andy, "they still have to use various fighting styles so you can learn from
+ * watching or ask them after their bout". For a day after a bout ({@link FightPit#askable}) either fighter teaches the
+ * style he fought in ({@link Watching#pitStyle}), the same way a teacher does.</li>
  * <li><b>"Speak of the fist"</b> ({@link #ANSWER}) on a teacher's main menu: {@link #teach} asks Powers what the visit
  * earns (a task set, a style learned, a task for the next levels, or only encouragement) and the teacher says it, in
  * bubbles, never chat.</li>
  * <li><b>Kills</b> of our own folk that Powers can't tell apart (an orc, a camp's chief, a bandit) are reported to it
- * ({@link #slain}), and so is a blow that leaves one downed, since they go down rather than die; it counts them only
- * with fist gear in hand.</li>
+ * ({@link #slain}), and so is a blow that leaves one downed, since they go down rather than die; it counts them with
+ * fist gear or a bare fist in hand (Andy, 2026-12-09: "fist gear is no longer required for styles").</li>
  * </ul>
  * Without Jaymo's Powers nobody offers it.
  */
@@ -77,14 +80,20 @@ public final class BoxingTeachers {
 		};
 	}
 
-	/** Whether "Speak of the fist" shows on {@code who}: a teacher, with Powers' boxing there. */
+	/** The style {@code who} will teach when asked: a teacher's ({@link #styleOf}), else a pit fighter's after his bout ({@link FightPit#askable}). */
+	static @Nullable String teaches(LivingEntity who) {
+		String style = styleOf(who);
+		return style != null ? style : FightPit.askable(who);
+	}
+
+	/** Whether "Speak of the fist" shows on {@code who}: a teacher, or a pit fighter just after his bout, with Powers' boxing there. */
 	public static boolean canOffer(ServerPlayer player, LivingEntity who) {
-		return PowersCompat.boxing() && styleOf(who) != null;
+		return PowersCompat.boxing() && teaches(who) != null;
 	}
 
 	/** "Speak of the fist" ({@link #ANSWER}): the lesson, and the teacher's words for what came of it. */
 	public static void teach(ServerPlayer player, LivingEntity who) {
-		String style = styleOf(who);
+		String style = teaches(who);
 		if (style == null || !(player.level() instanceof ServerLevel level) || who.distanceTo(player) > TALK_RANGE) {
 			return;
 		}

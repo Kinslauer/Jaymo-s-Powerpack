@@ -116,12 +116,17 @@ public final class Workers {
 			Slaves.tick(level, w);
 			return true;
 		}
-		if (RunForHelp.running(mob) && mob.getTarget() == null || Gravediggers.busy(mob)) {
+		if (RunForHelp.running(mob) && mob.getTarget() == null || Gravediggers.busy(mob) || Mourners.busy(mob)) {
 			// running for a guard (or a guard on the way), or burying someone: both walk them, and their brain waits
+			// (and one at a grave they keep, or seeing the one they mourned again: Mourners)
 			return true;
 		}
 		if (DangerSense.brainStep(mob)) {
 			// out of fire or lava, to water, or out of the water after a fight: its brain waits
+			return true;
+		}
+		if (mob instanceof net.minecraft.world.entity.npc.villager.Villager v && FightPit.brainStep(v)) {
+			// on a card in the den's fight pit: squared up to his man, the bout's footwork in place of its brain
 			return true;
 		}
 		if (RoadTraders.is(mob)) {
@@ -217,6 +222,8 @@ public final class Workers {
 				CourtWizards.age(level, e);
 				// (0.7.218) a gifted Wind the storm has taken
 				GiftedFolk.step(level, e.mob());
+				// children of a player take after them as they grow up
+				ChildTempers.step(level, e.mob());
 				// (0.7.361) weighed once for Valor (a ruler for theirs)
 				ValorFolk.step(level, e);
 				if (OldAge.step(level, e)) {

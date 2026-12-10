@@ -495,8 +495,24 @@ Andy, in the app: carry on as a new branch and PR (`claude/solar-moon-orbit`, me
 - **Kingdoms:** Tideborn +10% blows in sea water on spring tides, +20% at a king tide; the moon drawn 7% bigger or
   smaller by its distance; the Super Blood Moon only on a near full moon (three times as likely then).
 - **T5:** a tide mark on Darktide's Flow chip; a tide table on the fisherman's screen (next high water, spring or neap,
-  days to the next king tide). The almanac and the Tideborn elders' tide tables aren't done (the plan offered "the
+  days to the next king tide). The almanac and the Tideborn elders' tide tables came with Solar day 8 (below) (the plan offered "the
   almanac or a fisherman's talk").
+
+### Built (2026-12-09, Solar day 8: T6 and the tide tables)
+Andy's picks (pick page, 2026-12-09): the sea moves up and down a block, two up at a king tide; any natural shore; no
+margin from builds; 48 blocks round each player; home only; `/tides on|off`; lag measured in the cloud, then on the Deck;
+the almanac's short table; Tideborn elders hand out a written tide table, once a day, not to anyone they hold a grudge against.
+- **The sea moves** (`water/SeaTides`, off by default, `/tides on|off`): the shore's water follows `Solar.homeTide` by
+  eighths of a block (flowing water, held still by `SeaTidesFluidMixin`); over the sea within 12 blocks of land (full for
+  4, fading out), and onto low natural ground joined to it, up to 24 blocks in. Only empty air or its own water is ever
+  changed. Surveys run 12 rows a tick; at most 32 blocks change a tick. `/tides lag` and `/tides bench <x> <z> <s>` measure it.
+- **Cloud lag (2026-12-09)**: dev server, Powers + its required mods, no players, a generated beach (-1040, 912; 4,767
+  shore cells). Two tides in 600 s (about 2.3x real speed): 0.20 ms a tick on average for the tides' work, worst tick
+  9.6 ms (2.6 ms in the last minute), surveys 4.4 ms each spread over 9 ticks (5.3 ms worst step); 7,187 blocks changed
+  in the last minute; whole server tick 0.93 ms. Afterwards every cell was back as made and no chunk was left forced.
+  Before surveys were spread over ticks a single survey tick hit 28.5 ms. Not yet run on the Deck.
+- **Tide tables** (Kingdoms `TideTables`, through `PowersCompat`): the almanac adds the next high water, springs or
+  neaps, and the days to the next king tide. Tideborn elders' "Ask about the tides" gives a written Tide Table for 8 days.
 
 ### Build order when it's picked up
 1. Step 1: a stretched day timeline per far world (data only), plus `Solar.dayFraction` for code that reads the time.

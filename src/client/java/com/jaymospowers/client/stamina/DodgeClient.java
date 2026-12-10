@@ -54,6 +54,8 @@ public final class DodgeClient {
 	static boolean cloud;
 	/** Rolled since we were last upright; the key's still held from this dodge's press; a press is waiting for the cooldown. */
 	private static boolean rolled, holding, buffered;
+	/** The dash now under way is the spirit's pull (Kingdoms' spirit-stands b9): drawn at {@link Dodge#PULL_SPEED}. */
+	private static boolean pulled;
 	/** Client game time our own last backward dash started (MIN_VALUE: none); Jump was down last tick. */
 	private static long backDashAt = Long.MIN_VALUE;
 	private static boolean jumpWasDown;
@@ -133,6 +135,8 @@ public final class DodgeClient {
 			airDived = false;
 		} else if (wasOnGround && player.getDeltaMovement().y > JUMP_RISE) {
 			jumped = true;
+			// (Kingdoms' spirit-stands b9) a jump while sprinting with a mana spirit out: it throws you into a longer leap
+			leap(player);
 		}
 		wasOnGround = ground;
 		boolean clicked = false;
@@ -346,14 +350,22 @@ public final class DodgeClient {
 			ended = now;
 			return;
 		}
-		if (kind == Dodge.DASH && holding && t >= Dodge.ROLL_HOLD_TICKS && !rolled && player.onGround() && Feathers.canSpend(player, Dodge.quick(player, Dodge.COST - Dodge.DASH_COST))) {
+		if (kind == Dodge.DASH && holding && t >= Dodge.ROLL_HOLD_TICKS && !rolled && player.onGround() && Feathers.canSpend(player, Dodge.quick(player, Dodge.COST - Dodge.DASH_COST))
+			&& Dodge.spiritCarries(player)) {
+			// (Kingdoms' spirit-stands b9) no roll with a mana spirit out: it pulls you on through, upright
+			rolled = true;
+			pulled = true;
+			start = now;
+			sendExtend();
+			t = 0;
+		} else if (kind == Dodge.DASH && holding && t >= Dodge.ROLL_HOLD_TICKS && !rolled && player.onGround() && Feathers.canSpend(player, Dodge.quick(player, Dodge.COST - Dodge.DASH_COST))) {
 			begin(player, Dodge.ROLL, now);
 			// a vampire's held dodge goes as a cloud of bats (Kingdoms' BatCloud): no going on into prone, no tumble in view
 			cloud = com.jaymospowers.compat.KingdomsCompat.batCloudUnlocked(player);
 			sendExtend();
 			t = 0;
 		}
-		double[] speeds = kind == Dodge.DASH ? Dodge.DASH_SPEED : Dodge.ROLL_SPEED;
+		double[] speeds = kind == Dodge.DASH ? pulled ? Dodge.PULL_SPEED : Dodge.DASH_SPEED : Dodge.ROLL_SPEED;
 		if (t < speeds.length && (player.onGround() || t < 2)) {
 			// (across its way a little of your own motion is kept, so a wall still turns you along it)
 			Vec3 motion = player.getDeltaMovement();
@@ -374,6 +386,7 @@ public final class DodgeClient {
 	/** Our dodge (or its going on into a roll) starts now, along {@link #wayX}, {@link #wayZ}. */
 	private static void begin(LocalPlayer player, int what, long now) {
 		kind = what;
+		pulled = false;
 		cloud = false;
 		start = now;
 		cooldown = what == Dodge.DASH ? Dodge.nextGap(player, RUN, now) : Dodge.COOLDOWN;
@@ -382,6 +395,22 @@ public final class DodgeClient {
 			// the body is the low one for the roll (Dodge#rollingLow), at once
 			Dodge.localRollId = player.getId();
 			Dodge.localRollStart = now;
+		}
+	}
+
+	/** A sprinting jump with a mana spirit out (spirit-stands b9): the spirit throws you into a leap, for the roll's feathers. */
+	private static void leap(LocalPlayer player) {
+		if (!player.isSprinting() || cooldown > 0 || !Dodge.spiritCarries(player) || player.isPassenger() || player.isInWater()
+			|| player.getAbilities().flying || FreerunClient.active() || !Feathers.canSpend(player, Dodge.quick(player, Dodge.COST))) {
+			return;
+		}
+		Vec3 facing = Vec3.directionFromRotation(0.0F, player.getYRot());
+		Vec3 motion = player.getDeltaMovement();
+		player.setDeltaMovement(facing.x * Dodge.LEAP_SPEED, motion.y + Dodge.LEAP_UP, facing.z * Dodge.LEAP_SPEED);
+		cooldown = Dodge.COOLDOWN;
+		sinceDodge = 0;
+		if (ClientPlayNetworking.canSend(Dodge.Leap.TYPE)) {
+			ClientPlayNetworking.send(new Dodge.Leap((float)facing.x, (float)facing.z));
 		}
 	}
 
@@ -480,7 +509,8 @@ public final class DodgeClient {
 		if (cooldown > 0 || player.isSpectator() || !Dodge.canDodge(player) || FreerunClient.active()) {
 			return;
 		}
-		if (com.jaymospowers.boxing.Boxing.boxing(player)) {
+		// (not while landing: that press is the landing roll, which takes the fall's sting)
+		if (!landing && com.jaymospowers.boxing.Boxing.boxing(player)) {
 			// boxing: the style's own evade (a slip, a pull, a shoulder roll) in place of the roll
 			if (com.jaymospowers.client.boxing.BoxingClient.evade(player)) {
 				cooldown = com.jaymospowers.boxing.BoxingEvades.COOLDOWN;
@@ -518,7 +548,13 @@ public final class DodgeClient {
 		wayX = (float)dir.x;
 		wayZ = (float)dir.z;
 		holding = keyDown();
-		begin(player, landing ? Dodge.ROLL : Dodge.DASH, now);
+		// (Kingdoms' spirit-stands b9) a landing roll with a mana spirit out is its pulled dash, upright
+		boolean carried = landing && Dodge.spiritCarries(player);
+		begin(player, landing && !carried ? Dodge.ROLL : Dodge.DASH, now);
+		pulled = carried;
+		if (carried) {
+			rolled = true;
+		}
 		// a swing under way is cut here and now, not when the server's word of it comes back: the dash is drawn clean
 		com.jaymospowers.client.compat.ComboClashClient.cutForDodge(player);
 		Vec3 facing = Vec3.directionFromRotation(0.0F, player.getYRot());

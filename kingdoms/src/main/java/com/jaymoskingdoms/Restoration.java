@@ -570,7 +570,8 @@ public final class Restoration {
 		if (now < next[0]) {
 			return;
 		}
-		List<Villager> near = level.getEntitiesOfClass(Villager.class, cleric.getBoundingBox().inflate(CLERIC_RANGE), v -> v.isAlive());
+		// (never the Reaper's risen: no cleric treats them)
+		List<Villager> near = level.getEntitiesOfClass(Villager.class, cleric.getBoundingBox().inflate(CLERIC_RANGE), v -> v.isAlive() && !RisenSelves.is(v));
 		if (now >= next[1]) {
 			for (Villager v : near) {
 				if (v != cleric && Downed.isDowned(v)) {
@@ -644,6 +645,10 @@ public final class Restoration {
 		List<String> out = new ArrayList<>();
 		// (0.7.231) nothing for a known necromancer or blood mage
 		if (ForbiddenArts.known(player)) {
+			return out;
+		}
+		// nothing today for one a cleric turned out for bringing in the Reaper's risen (RisenSelves)
+		if (RisenSelves.turnedOut(player)) {
 			return out;
 		}
 		// one who minds the Hollow turns the Hollow away (Andy's pick: the righteous temples)

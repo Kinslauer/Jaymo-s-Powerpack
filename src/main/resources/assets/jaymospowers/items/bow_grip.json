@@ -384,6 +384,58 @@
               }
             ]
           }
+        },
+        {
+          "when": "cobalt",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/bow_grip_cobalt",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
+        },
+        {
+          "when": "manyullyn",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/bow_grip_manyullyn",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
+        },
+        {
+          "when": "queen_slime",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/bow_grip_queen_slime",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
+        },
+        {
+          "when": "hepatizon",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/bow_grip_hepatizon",
+            "tints": [
+              {
+                "type": "minecraft:constant",
+                "value": -26040
+              }
+            ]
+          }
         }
       ],
       "fallback": {
@@ -603,6 +655,34 @@
           "model": {
             "type": "minecraft:model",
             "model": "jaymospowers:item/tinkering/part/bow_grip_silver_steel"
+          }
+        },
+        {
+          "when": "cobalt",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/bow_grip_cobalt"
+          }
+        },
+        {
+          "when": "manyullyn",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/bow_grip_manyullyn"
+          }
+        },
+        {
+          "when": "queen_slime",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/bow_grip_queen_slime"
+          }
+        },
+        {
+          "when": "hepatizon",
+          "model": {
+            "type": "minecraft:model",
+            "model": "jaymospowers:item/tinkering/part/bow_grip_hepatizon"
           }
         }
       ],

@@ -1,0 +1,13 @@
+{
+  "classtree.jaymoskingdoms.thief_smoke_screen": "Smoke Screen",
+  "classtree.jaymoskingdoms.thief_smoke_screen.desc": "Your smoke bombs hide only your side: you, your party, your beasts and your band. Foes in the smoke stay in plain sight and glow through walls for you and your party while they're in it and 3 seconds after. Guards on watch lose whoever the smoke hides.",
+  "classtree.jaymoskingdoms.tinker_siege_mark": "Siege Mark",
+  "classtree.jaymoskingdoms.tinker_siege_mark.desc": "With a mortar shell in hand, sneak and press the class key to mark the nearest 4 foes in a cone before you (24 blocks, about 30 degrees). Your pocket mortar and any field mortar you set down within 32 blocks drop one shell from your pack on each.",
+  "classtree.jaymoskingdoms.sor_flame_volley": "Flame Volley",
+  "classtree.jaymoskingdoms.sor_flame_volley.desc": "Fire only. While it's ready, tapping the class key throws four magma bolts at the nearest foe within 16 blocks (4 damage each) instead of the sigil; then it waits 20 seconds. With no foe near, the bolts come down on you.",
+  "classtree.jaymoskingdoms.sor_flame_shot": "Flame Shot",
+  "classtree.jaymoskingdoms.sor_flame_shot.desc": "Fire only. When a bow, crossbow or gun shot of yours hits, 1 time in 4 a flame bolt arcs onto the same foe: 4 damage and 3 seconds of fire.",
+  "message.jaymoskingdoms.siege_mark.no_mortar": "No mortar of yours within 32 blocks to answer the mark",
+  "message.jaymoskingdoms.siege_mark.no_foe": "No foe in the mark",
+  "message.jaymoskingdoms.siege_mark.marked": "Marked %s for the mortars"
+}

@@ -271,11 +271,12 @@ public final class SchooledGuards {
 		float base = Math.min(MAX_DAMAGE, damageOf(mob)) * (p.duel ? DUEL_SCALE : 1.0F);
 		Vec3 facing = horizontal(target.position().subtract(mob.position()));
 		mob.getLookControl().setLookAt(target, 60.0F, 60.0F);
+		boolean landed = false;
 		switch (p.family) {
-			case BLADE, AXE -> {
+			case BLADE, AXE, SCYTHE -> {
 				List<LivingEntity> hit = foes(level, mob, target, SWEEP_REACH, facing, SWEEP_HALF);
 				side(level, mob, facing, p.family);
-				hurtAll(level, mob, hit, base * SWEEP, 0.4, 0.15);
+				landed = hurtAll(level, mob, hit, base * SWEEP, 0.4, 0.15);
 				sound(level, mob, SoundEvents.PLAYER_ATTACK_SWEEP, 1.0F);
 			}
 			case SPEAR -> {
@@ -285,17 +286,17 @@ public final class SchooledGuards {
 					List<LivingEntity> hit = line(level, mob, target, facing);
 					Vec3 from = mob.getEyePosition().add(0.0, -0.3, 0.0);
 					Trails.of(level, Family.SPEAR, from, from.add(facing.scale(LUNGE_REACH)));
-					hurtAll(level, mob, hit, base * LUNGE, 0.5, 0.1);
+					landed = hurtAll(level, mob, hit, base * LUNGE, 0.5, 0.1);
 					sound(level, mob, SoundEvents.PLAYER_ATTACK_STRONG, 1.0F);
 				}
 			}
 			case FIST -> {
-				stomp(level, mob, target, base * STOMP);
+				landed = stomp(level, mob, target, base * STOMP);
 			}
 			case BLUNT -> {
 				// one heavy overhead at the foe
 				if (gap(mob, target) <= SWEEP_REACH) {
-					hurtAll(level, mob, List.of(target), base * SMASH, 0.6, 0.2);
+					landed = hurtAll(level, mob, List.of(target), base * SMASH, 0.6, 0.2);
 					com.jaymoskingdoms.PowersCompat.wearPoise(target, SMASH_POISE);
 					sound(level, mob, SoundEvents.MACE_SMASH_AIR, 0.9F);
 				}
@@ -306,7 +307,7 @@ public final class SchooledGuards {
 					Vec3 from = mob.getEyePosition().add(0.0, -0.3, 0.0);
 					Trails.of(level, p.family, from, target.getBoundingBox().getCenter());
 					target.setInvulnerableTime(0);
-					hurtAll(level, mob, List.of(target), base * share, 0.15, 0.05);
+					landed = hurtAll(level, mob, List.of(target), base * share, 0.15, 0.05);
 					sound(level, mob, SoundEvents.PLAYER_ATTACK_WEAK, 1.2F);
 					if (p.step == 0) {
 						PENDING.add(new Pending(mob, target.getUUID(), p.family, level.getGameTime() + FOLLOW_UP, p.duel, 1));
@@ -314,9 +315,13 @@ public final class SchooledGuards {
 				}
 			}
 		}
+		// (Andy's pick C2: a move seen to land is learned by watching; once a move, not each of its blows)
+		if (landed && p.step == 0) {
+			com.jaymoskingdoms.Watching.sawForm(level, mob, target, com.jaymoskingdoms.Watching.formOf(p.family));
+		}
 	}
 
-	private static void stomp(ServerLevel level, Mob mob, LivingEntity target, float damage) {
+	private static boolean stomp(ServerLevel level, Mob mob, LivingEntity target, float damage) {
 		level.sendParticles(ParticleTypes.POOF, mob.getX(), mob.getY() + 0.1, mob.getZ(), 24, STOMP_RADIUS * 0.4, 0.05, STOMP_RADIUS * 0.4, 0.05);
 		level.sendParticles(ParticleTypes.CRIT, mob.getX(), mob.getY() + 0.2, mob.getZ(), 12, STOMP_RADIUS * 0.4, 0.1, STOMP_RADIUS * 0.4, 0.3);
 		sound(level, mob, SoundEvents.GENERIC_EXPLODE.value(), 0.6F);
@@ -326,24 +331,37 @@ public final class SchooledGuards {
 				hit.add(e);
 			}
 		}
+		boolean landed = false;
 		for (LivingEntity foe : hit) {
-			if (foe.hurtServer(level, mob.damageSources().mobAttack(mob), damage) && foe.isAlive()) {
+			if (foe.hurtServer(level, mob.damageSources().mobAttack(mob), damage)) {
+				landed = true;
+				if (!foe.isAlive()) {
+					continue;
+				}
 				Vec3 away = horizontal(foe.position().subtract(mob.position()));
 				foe.setDeltaMovement(foe.getDeltaMovement().add(away.scale(STOMP_PUSH)).add(0.0, STOMP_LIFT, 0.0));
 				foe.needsSync = true;
 				foe.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, STOMP_SLOW, 1, false, true));
 			}
 		}
+		return landed;
 	}
 
-	private static void hurtAll(ServerLevel level, Mob mob, List<LivingEntity> foes, float damage, double push, double lift) {
+	/** Whether any of them took the blow. */
+	private static boolean hurtAll(ServerLevel level, Mob mob, List<LivingEntity> foes, float damage, double push, double lift) {
+		boolean landed = false;
 		for (LivingEntity foe : foes) {
-			if (foe.hurtServer(level, mob.damageSources().mobAttack(mob), damage) && foe.isAlive()) {
+			if (foe.hurtServer(level, mob.damageSources().mobAttack(mob), damage)) {
+				landed = true;
+				if (!foe.isAlive()) {
+					continue;
+				}
 				Vec3 away = horizontal(foe.position().subtract(mob.position()));
 				foe.setDeltaMovement(foe.getDeltaMovement().add(away.scale(push)).add(0.0, lift, 0.0));
 				foe.needsSync = true;
 			}
 		}
+		return landed;
 	}
 
 	/** The foes of a front arc: {@code target} (if in reach) and monsters beside it. */

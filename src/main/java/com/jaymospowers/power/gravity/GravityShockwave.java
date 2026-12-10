@@ -101,6 +101,8 @@ public final class GravityShockwave {
 			}
 		}
 		WAVES.add(wave);
+		// the earth shockwave and its cracks (Avatar Addon earth looks)
+		com.jaymospowers.core.fx.EarthFx.quake(level, at, (float) Math.min(wave.radius * 0.6, 7.0));
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.MACE_SMASH_GROUND_HEAVY, SoundSource.PLAYERS, 1.4F, 0.5F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.RESPAWN_ANCHOR_DEPLETE.value(), SoundSource.PLAYERS, 1.2F, 0.6F);
 		level.playSound(null, at.x, at.y, at.z, SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 0.5F, 1.6F);

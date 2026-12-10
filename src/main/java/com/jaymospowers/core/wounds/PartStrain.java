@@ -63,8 +63,10 @@ public final class PartStrain {
 		EntitySleepEvents.STOP_SLEEPING.register((entity, pos) -> {
 			if (entity instanceof ServerPlayer player) {
 				Long from = LAY_DOWN.remove(player);
-				if (from != null && player.isAlive() && player.level().getOverworldClockTime() - from >= NIGHT_TICKS
-					&& Wounds.mendEvery(player, 1.0F) > Wounds.EPS) {
+				// (on Kingdoms' floor: half by a fire, none away from one)
+				float strength = com.jaymospowers.core.NightRest.strength(player);
+				if (from != null && player.isAlive() && player.level().getOverworldClockTime() - from >= NIGHT_TICKS && strength > 0.0F
+					&& Wounds.mendEvery(player, strength) > Wounds.EPS) {
 					player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.slept_whole").withStyle(ChatFormatting.GREEN));
 				}
 			}

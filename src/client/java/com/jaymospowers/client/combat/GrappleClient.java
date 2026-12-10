@@ -12,8 +12,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Your side of the grapple ({@link Seize}). While the grab winds up your view is turned onto the foe and the buttons do
- * nothing (you're committed). Once it's in your hands the attack and use buttons are the grapple's: each press and
+ * Your side of the grapple ({@link Seize}). While the grab sweeps your view is turned onto the foe and the buttons do
+ * nothing (you're committed; so too while the hands are drawn back, and while you stumble after a miss). Once it's in your hands the attack and use buttons are the grapple's: each press and
  * let-go is sent to the server, which times them (a tap of attack is a jab, a held one a punch or slam, use a throw).
  * A button already down when the grab lands has to be let go first, so the press that started it doesn't throw at once.
  */
@@ -82,7 +82,8 @@ public final class GrappleClient {
 		while (minecraft.options.keyUse.consumeClick()) {
 			// dropped
 		}
-		if (grab.phase() == Seize.CHARGE) {
+		if (grab.phase() == Seize.CHARGE || grab.phase() == Seize.READY || grab.phase() == Seize.MISS) {
+			// (the hands drawn back, the sweep, or the stumble after a miss: committed, nothing else answers)
 			attackArmed = useArmed = false;
 			face(player, player.level().getEntity(grab.target()));
 			return;

@@ -106,7 +106,21 @@ final class SpiritFoes {
 
 	/** One blow of {@code damage} from {@code caster}'s spirit (magic, so the keeper has the kill). */
 	static boolean strike(ServerLevel level, LivingEntity caster, LivingEntity target, float damage) {
-		return target.hurtServer(level, level.damageSources().indirectMagic(caster, caster), damage * GrueDark.formTimes(caster));
+		// (the instincts: close-in force, the guard-breaker; and what its striking has grown to)
+		float dealt = SpiritInstincts.dealt(level, caster, target, damage);
+		boolean hit = target.hurtServer(level, level.damageSources().indirectMagic(caster, caster), dealt * GrueDark.formTimes(caster));
+		if (hit) {
+			landed(caster);
+		}
+		return hit;
+	}
+
+	/** A blow of {@code caster}'s spirit landed: it grows its striking and gives a little mana back (spirit-stands picks g1, b7). */
+	static void landed(LivingEntity caster) {
+		if (caster instanceof ServerPlayer player && (Spirits.state(player) != null || ReaperStand.out(player))) {
+			SpiritGrowth.deed(player, SpiritGrowth.STRIKE, SpiritGrowth.BLOW);
+			SpiritStance.refill(player, SpiritStance.REFUND);
+		}
 	}
 
 	/** Knocks {@code target} away from {@code from}, harder the lighter it is. */

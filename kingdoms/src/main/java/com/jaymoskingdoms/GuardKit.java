@@ -85,6 +85,14 @@ public final class GuardKit {
 	/** Weapons (sword, spear, axe): ingots, emeralds for iron and for copper; a realm's war arm or a polearm; a shield. */
 	static final int[] WEAPON_INGOTS = {2, 1, 3}, IRON_WEAPON = {3, 2, 4}, COPPER_WEAPON = {2, 1, 3};
 	static final int WAR_ARM = 6, SHIELD = 2;
+	/**
+	 * The levy's scythe (Andy's scythe picks, 2026-12-09; lore "The levy's scythe"): this share of the militia of a village or
+	 * of a realm that isn't iron-rich carry Jaymo's Powers' war scythe instead of a spear, iron and paid as a spear is, stone
+	 * if the stores can't pay. They mow as a player does ({@link ScytheMowing}).
+	 */
+	static final float LEVY_SCYTHE = 0.25F;
+	static final net.minecraft.resources.Identifier IRON_WAR_SCYTHE = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "iron_war_scythe"),
+		STONE_WAR_SCYTHE = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "stone_war_scythe");
 	/** A camp raider's torn hood, his torn cloak and his horned crest: the share who have each. */
 	static final float RAIDER_HOOD = 0.5F, RAIDER_CLOAK = 0.25F, RAIDER_HORNS = 0.33F;
 
@@ -234,6 +242,21 @@ public final class GuardKit {
 		}
 		Faction f = Factions.get(level.getServer(), w.factionId());
 		return f == null || f.fallen() || f.type() == FactionType.BARBARIAN ? null : f;
+	}
+
+	/**
+	 * Whether {@code guard} keeps watch for the levy's people: a village's guard, or a realm's that isn't iron-rich (where the
+	 * militia carry war scythes). Its veterans are the levy's sergeants, who teach the scythe's forms ({@code GuardDrills}).
+	 */
+	public static boolean levyServes(LivingEntity guard) {
+		Faction f = serves(guard);
+		if (f == null || !(guard.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		if (f.type().isRealm()) {
+			return !IronVeins.near(level, f);
+		}
+		return !Havens.is(level.getServer(), f);
 	}
 
 	/** From {@code McaEquipmentMixin}: {@code villager} is one of a settlement's guards, so their kit is this class's. */
@@ -407,7 +430,7 @@ public final class GuardKit {
 			if (options == null) {
 				return stack;
 			}
-			paid = choose(c, options, ItemStack.EMPTY, ItemStack.EMPTY, null, stone(stack));
+			paid = choose(c, options, ItemStack.EMPTY, ItemStack.EMPTY, null, stone(c, stack));
 			villager.setAttached(KIT, kit.with(MAINHAND, paid));
 		}
 		return paid.copy();
@@ -602,7 +625,7 @@ public final class GuardKit {
 				out.set(i, i == 0 ? HeraldryWear.ungilded(piece) : piece);
 			} else if (i == MAINHAND) {
 				List<Option> options = weapons(c, given[i]);
-				out.set(i, options == null ? ItemStack.EMPTY : choose(c, options, held, given[i], null, stone(given[i])));
+				out.set(i, options == null ? ItemStack.EMPTY : choose(c, options, held, given[i], null, stone(c, given[i])));
 			} else if (i == OFFHAND) {
 				out.set(i, choose(c, shields(c, given[i]), held, given[i], null, null));
 			} else {
@@ -1240,12 +1263,29 @@ public final class GuardKit {
 			return null;
 		}
 		List<Option> out = new ArrayList<>();
+		// the levy's scythe: the village smith's work, paid as a spear is
+		if (levyScythe(c)) {
+			ItemStack scythe = powers(IRON_WAR_SCYTHE);
+			if (!scythe.isEmpty()) {
+				add(out, given.is(scythe.getItem()) ? given.copy() : scythe, IRON, WEAPON_INGOTS[1], IRON_WEAPON[1]);
+				return out;
+			}
+		}
 		if (c.is(VET | LEAD) && c.realm() && c.ironRich()) {
 			add(out, HeraldryWear.warArm(c.level().getServer(), c.f()), IRON, WEAPON_INGOTS[2], WAR_ARM);
 		}
 		if (!BuiltInRegistries.ITEM.getKey(given.getItem()).getNamespace().equals("minecraft")) {
 			// (a polearm, a war arm: what it was given, if it can be paid for)
 			add(out, given.copy(), IRON, WEAPON_INGOTS[2], WAR_ARM);
+		}
+		// (Bronze and Sellswords p3) a Conquest realm's line carries the forged pike it presses forward with (CreedTactics),
+		// paid as a spear is: its blade's metal and the smith's emeralds
+		if (c.realm() && c.creed() == GreatWars.Creed.CONQUEST && c.is(SOL | KN | VET)) {
+			if (c.steel()) {
+				add(out, PowersCompat.forgedPike("steel", "wood"), STEEL, WEAPON_INGOTS[1], IRON_WEAPON[1] + STEEL_EXTRA);
+			}
+			add(out, PowersCompat.forgedPike("iron", "wood"), IRON, WEAPON_INGOTS[1], IRON_WEAPON[1]);
+			add(out, PowersCompat.forgedPike("copper", "wood"), COPPER, WEAPON_INGOTS[1], COPPER_WEAPON[1]);
 		}
 		int k = kind(given);
 		Item[] iron = {Items.IRON_SWORD, Items.IRON_SPEAR, Items.IRON_AXE}, copper = {Items.COPPER_SWORD, Items.COPPER_SPEAR, Items.COPPER_AXE};
@@ -1257,10 +1297,30 @@ public final class GuardKit {
 		return out;
 	}
 
-	/** A blade's free floor: stone. */
-	private static ItemStack stone(ItemStack given) {
+	/** A blade's free floor: stone (a levy scythe's, a stone war scythe). */
+	private static ItemStack stone(Ctx c, ItemStack given) {
+		if (levyScythe(c)) {
+			ItemStack scythe = powers(STONE_WAR_SCYTHE);
+			if (!scythe.isEmpty()) {
+				return scythe;
+			}
+		}
 		Item[] stone = {Items.STONE_SWORD, Items.STONE_SPEAR, Items.STONE_AXE};
 		return new ItemStack(stone[kind(given)]);
+	}
+
+	/** Whether {@code c}'s guard is one of the levy who carry a scythe: militia of a village or a realm that isn't iron-rich, {@link #LEVY_SCYTHE} of them. */
+	private static boolean levyScythe(Ctx c) {
+		if (!c.is(MIL) || !(c.kind(VILLAGE) || c.realm() && !c.ironRich())) {
+			return false;
+		}
+		long h = c.mobHash() * 0xD1B54A32D192ED03L;
+		return Math.floorMod(h ^ h >>> 29, 1000L) / 1000.0F < LEVY_SCYTHE;
+	}
+
+	/** Jaymo's Powers' item {@code id}, or empty without it. */
+	private static ItemStack powers(net.minecraft.resources.Identifier id) {
+		return BuiltInRegistries.ITEM.getOptional(id).map(ItemStack::new).orElse(ItemStack.EMPTY);
 	}
 
 	/** A shield for the off hand: the one it was given, or the realm's for its militia and soldiers. */

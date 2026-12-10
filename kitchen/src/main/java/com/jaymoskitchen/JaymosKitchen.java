@@ -43,6 +43,8 @@ public class JaymosKitchen implements ModInitializer {
 		// payload types first: Fabric refuses a receiver for a payload it doesn't know yet (Butchers' butcher_deal
 		// crashed the game at startup in 0.4.32)
 		Payloads.register();
+		// Powers' freerunning, for players without Powers (off when Powers is installed)
+		com.jaymoskitchen.freerun.KitchenFreerun.init();
 		// (with Jaymo's Powers) a tap on a dead body opens the body menu, with the rows the dead have
 		com.jaymoskitchen.corpse.CorpseMenu.register();
 		com.jaymoskitchen.cooking.PlacedSlabs.register();
@@ -93,6 +95,7 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.cooking.spit.SpitBlock.register();
 		// (0.5.28) Farmer's Delight's pot and pan over a fire, cutting board, feasts, Comfort, cabbages and rice
 		com.jaymoskitchen.delight.Delight.register();
+		com.jaymoskitchen.delight.BlockBoard.register();
 		com.jaymoskitchen.delight.EnderDelight.register();
 		// (0.5.33) Farmer's Delight's skillet, stove, cabinets, crates, baskets, canvas, tatami, safety net and canvas signs
 		com.jaymoskitchen.delight.DelightHome.register();
@@ -101,6 +104,7 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.delight.DelightDishes.register();
 		// (0.5.33) Farmer's Delight's tomatoes, onions, rope, wild crops, rich soil, compost, mushroom colonies, villages
 		com.jaymoskitchen.delight.DelightFarm.register();
+		com.jaymoskitchen.wok.WokBowl.register();
 		// the forager: wild mushrooms, truffles, mycelial soil, cultivation logs and the knife; the Harvest Hive and Bee Jar
 		com.jaymoskitchen.forage.Forage.register();
 		com.jaymoskitchen.kitchen.OvenHob.register();

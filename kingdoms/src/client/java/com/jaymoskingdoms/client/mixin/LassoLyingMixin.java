@@ -21,5 +21,7 @@ abstract class LassoLyingMixin {
 		com.jaymoskingdoms.client.CampSleepPose.rotate(state, poseStack, entityScale);
 		// and one curled up faking sick, and the captor bent over them (FeignPose)
 		com.jaymoskingdoms.client.FeignPose.rotate(state, poseStack, entityScale);
+		// and two asleep in one bed, laid together (CuddlePose)
+		com.jaymoskingdoms.client.CuddlePose.rotate(state, poseStack, entityScale);
 	}
 }

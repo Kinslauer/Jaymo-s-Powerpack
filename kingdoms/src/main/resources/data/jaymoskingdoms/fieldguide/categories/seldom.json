@@ -1,0 +1,10 @@
+{
+	"sort_index": 34,
+	"icon": "minecraft:textures/item/spyglass.png",
+	"contents": [
+		{
+			"type": "auto_populate",
+			"strategy": "jaymoskingdoms:seldom"
+		}
+	]
+}

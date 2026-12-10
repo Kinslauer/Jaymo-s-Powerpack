@@ -157,6 +157,7 @@ public final class Corpses {
 	public static final String SHARE_HAND_SIZED = "jaymoskitchen:corpse_hand_sized";
 
 	public static void register() {
+		CorpseSearch.register();
 		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put(SHARE_TAP,
 			(java.util.function.ToIntFunction<net.minecraft.world.entity.Entity>) e -> e instanceof CorpseEntity corpse ? corpse.tapDoes() : CorpseEntity.TAP_LOOT);
 		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put(SHARE_HAND_SIZED,
@@ -238,6 +239,13 @@ public final class Corpses {
 	 * vanish (Jaymo's Powers' Darktide shades and risen shadows).
 	 */
 	public static final String NO_CORPSE_TAG = "jaymoskitchen.no_corpse";
+	/**
+	 * (Andy, 2026-12-09: "dead players and npcs should still reanimate after dying, but only if they were infected already
+	 * ... they should also rot at 3x slower rate than any other npcs") A body carrying this (scoreboard) tag died infected:
+	 * other mods mark it (Jaymo's Kingdoms: the Hollow's blight, or a zombie Hollow) and get it up themselves. It rots
+	 * {@code CorpseEntity.SLOW_ROT}x slower.
+	 */
+	public static final String INFECTED_TAG = "jaymoskitchen.infected";
 	/**
 	 * (0.5.61) Places other mods say no body is left in (Powers' Other World, where the Judge stands: Andy, "player corpses
 	 * dont spawn in the otherworld"). Whoever dies there, player or mob, leaves no corpse (a player's hotbar drops with the

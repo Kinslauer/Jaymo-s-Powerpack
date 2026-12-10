@@ -36,17 +36,22 @@ public final class ModelPoses {
 		CaptivePose.apply(model, state);
 		PastimePose.apply(model, state);
 		FeignPose.apply(model, state);
+		CuddlePose.apply(model, state);
 		com.jaymoskingdoms.client.spirits.KneePose.apply(model, state);
 		// Andy (2026-11-13): "the villager's costume was clipping outside its body". A villager's Better Combat swing is added
 		// to the bones it finds, and MCA's skin, clothes and hair bodies take the pose it captured with the swing already on:
 		// added again, those arms swung twice as far while the clothes' sleeves (synced before this) stayed with the real arm
 		if (!McaCompat.LOADED || !McaLookModels.posedByMca(model, state)) {
 			MobAnimations.apply(model, state);
+			// a pit fighter's boxing (Powers' poses add to the bones, so MCA's layers, which took the pose already, are left be)
+			PitBoxerPose.apply(model, state);
 		}
 		HiddenBladeClient.pose(model, state);
 		com.jaymoskingdoms.client.forms.LassoPose.apply(model, state);
 		GoblinBody.apply(model, state);
 		OcellanBody.apply(model, state);
+		// a body built by its Might: broader and thicker; MCA's layers take the pose with the arms and legs already moved out
+		StrongBodyLook.apply(model, state, !McaCompat.LOADED || !McaLookModels.posedByMca(model, state));
 		// a leaning player's legs carrying the lean
 		LeanClient.pose(model, state);
 	}

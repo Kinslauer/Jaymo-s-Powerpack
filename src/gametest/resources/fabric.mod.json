@@ -1,0 +1,27 @@
+{
+	"schemaVersion": 1,
+	"id": "jaymospowers-test",
+	"version": "1.0.0",
+	"name": "Jaymo's Powers game tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"com.jaymospowers.test.NaniteTests",
+			"com.jaymospowers.test.FishTests"
+		],
+		"fabric-client-gametest": [
+			"com.jaymospowers.test.nanite.CubeBodyScreenshots",
+			"com.jaymospowers.test.nanite.FormScreenshots",
+			"com.jaymospowers.test.nanite.ActionScreenshots"
+		]
+	},
+	"depends": {
+		"jaymospowers": "*"
+	},
+	"mixins": [
+		{
+			"config": "jaymospowers-test.mixins.json",
+			"environment": "client"
+		}
+	]
+}

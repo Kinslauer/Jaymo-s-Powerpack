@@ -31,6 +31,11 @@ public final class KneePose {
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
 		Long until = entity.getAttached(Staggered.KNEE);
 		float left = until == null ? 0.0F : until - (entity.level().getGameTime() + partialTicks);
+		if (left <= 0.0F && com.jaymoskingdoms.client.MobAnimations.rebuilt(entity) && com.jaymoskingdoms.client.MobAnimations.postureBroken(entity)) {
+			// (2026-12-09) a broken posture on a rig Fresh Animations rebuilds (a pillager): its Fiery kneel is left to FA, so it
+			// goes down on the knee here, the whole body, held while it lasts (Andy: "they must be visibly in that mode")
+			left = RISE;
+		}
 		if (left <= 0.0F || entity.isPassenger()) {
 			// (up again: the next kneel drops in from standing)
 			DOWN_SINCE.remove(entity.getId());

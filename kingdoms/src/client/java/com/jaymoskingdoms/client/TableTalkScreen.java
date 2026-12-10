@@ -4,14 +4,18 @@ import com.jaymoskingdoms.TableTalk;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import com.jaymoskingdoms.client.ui.FlatButton;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 /**
- * Sitting down with a companion ({@link TableTalk}, docs/Pawn-Plan.md row D4): they ask two or three things. Each row's
- * button turns through its answers; Done tells them, Leave it changes nothing.
+ * Sitting down with a companion ({@link TableTalk}, docs/Pawn-Plan.md row D4): they ask two or three things. Done tells
+ * them, Leave it changes nothing.
+ *
+ * <p>Andy (2026-12-09, pick s2: table talk gets "the same trees too"). The answers are a wheel as a talk's are
+ * ({@link TreeWheel}): their questions are Reply's ring, each opening to its answers (what you'd tell them now is lit, and
+ * shows under the wheel), with Done last and Leave it in the middle; in a question's ring Back is in the middle, and right
+ * click or Backspace goes back too.
  */
 final class TableTalkScreen extends Screen {
 	private static final int W = 270, ROW = 22;
@@ -29,6 +33,12 @@ final class TableTalkScreen extends Screen {
 	private int errand;
 	private int purse = 1;
 	private static final int[] PURSES = {1, 3, 5, 10};
+	/** The questions, by the wheel's spokes; Done; and the question open (-1: their questions). */
+	private static final int SECOND = 0, CHATTER = 1, STYLE = 2, MEN = 3, LEND = 4, ERRAND = 5, PURSE = 6, DONE = 99, RADIUS = 44;
+	private int open = -1;
+	private int pointed = TreeWheel.NONE;
+	private List<Integer> spokes = List.of();
+	private long openedAt = net.minecraft.util.Util.getMillis(), pickedAt;
 
 	TableTalkScreen(TableTalk.OpenTable ask) {
 		super(Component.translatable("gui.jaymoskingdoms.table.title", ask.name()));
@@ -130,81 +140,208 @@ final class TableTalkScreen extends Screen {
 		return m.isEmpty() ? Component.translatable("gui.jaymoskingdoms.table.men.asis") : leaning(m);
 	}
 
-	@Override
-	protected void init() {
-		int x = left() + W - 120, y = top() + 58;
-		addRenderableWidget(FlatButton.builder(secondLabel(), b -> {
-			this.second = (this.second + 1) % this.seconds.size();
-			b.setMessage(secondLabel());
-		}).bounds(x, y, 110, 16).build());
-		addRenderableWidget(FlatButton.builder(chatterLabel(), b -> {
-			this.chatter = this.chatter >= 1 ? -1 : this.chatter + 1;
-			b.setMessage(chatterLabel());
-		}).bounds(x, y + ROW, 110, 16).build());
-		addRenderableWidget(FlatButton.builder(styleLabel(), b -> {
-			this.style = (this.style + 1) % 3;
-			b.setMessage(styleLabel());
-		}).bounds(x, y + ROW * 2, 110, 16).build());
-		int row = 3;
+	/** Their questions, as they ask them. */
+	private List<Integer> questions() {
+		List<Integer> out = new ArrayList<>(List.of(SECOND, CHATTER, STYLE));
 		if (this.ask.captain()) {
-			addRenderableWidget(FlatButton.builder(menLabel(), b -> {
-				this.man = (this.man + 1) % this.men.size();
-				b.setMessage(menLabel());
-			}).bounds(x, y + ROW * row++, 110, 16).build());
+			out.add(MEN);
 		}
 		if (lends()) {
-			addRenderableWidget(FlatButton.builder(lendLabel(), b -> {
-				this.lend = (this.lend + 1) % 4;
-				b.setMessage(lendLabel());
-			}).bounds(x, y + ROW * row++, 110, 16).build());
+			out.add(LEND);
 		}
 		if (errands()) {
-			addRenderableWidget(FlatButton.builder(errandLabel(), b -> {
-				this.errand = (this.errand + 1) % 4;
-				if (this.errand == 1 && !this.ask.gather()) {
-					this.errand = 2;
-				}
-				b.setMessage(errandLabel());
-			}).bounds(x, y + ROW * row++, 110, 16).build());
-			addRenderableWidget(FlatButton.builder(purseLabel(), b -> {
-				this.purse = (this.purse + 1) % PURSES.length;
-				b.setMessage(purseLabel());
-			}).bounds(x, y + ROW * row, 110, 16).build());
+			out.add(ERRAND);
+			out.add(PURSE);
 		}
-		int by = top() + height() - 24;
-		addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.table.done"), b -> {
-			ClientPlayNetworking.send(new TableTalk.SetTable(this.ask.entityId(), this.second == 0 ? "" : this.seconds.get(this.second), this.chatter,
-				this.style, this.men.get(this.man), lends() ? this.lend : -1, this.errand, this.purse));
-			onClose();
-		}).bounds(left() + 10, by, 90, 16).build());
-		addRenderableWidget(FlatButton.builder(Component.translatable("gui.jaymoskingdoms.table.leave"), b -> onClose()).bounds(left() + W - 100, by, 90, 16).build());
+		return out;
+	}
+
+	private static Component question(int q) {
+		return Component.translatable("gui.jaymoskingdoms.table.ask." + switch (q) {
+			case SECOND -> "second";
+			case CHATTER -> "chatter";
+			case STYLE -> "style";
+			case MEN -> "men";
+			case LEND -> "lend";
+			case ERRAND -> "errand";
+			default -> "purse";
+		});
+	}
+
+	/** How many answers question {@code q} has, the one you'd give now, and each one's words. */
+	private int answers(int q) {
+		return switch (q) {
+			case SECOND -> this.seconds.size();
+			case CHATTER, STYLE -> 3;
+			case MEN -> this.men.size();
+			case LEND, ERRAND -> 4;
+			default -> PURSES.length;
+		};
+	}
+
+	private int now(int q) {
+		return switch (q) {
+			case SECOND -> this.second;
+			case CHATTER -> this.chatter + 1;
+			case STYLE -> this.style;
+			case MEN -> this.man;
+			case LEND -> this.lend;
+			case ERRAND -> this.errand;
+			default -> this.purse;
+		};
+	}
+
+	private void set(int q, int i) {
+		switch (q) {
+			case SECOND -> this.second = i;
+			case CHATTER -> this.chatter = i - 1;
+			case STYLE -> this.style = i;
+			case MEN -> this.man = i;
+			case LEND -> this.lend = i;
+			case ERRAND -> this.errand = i == 1 && !this.ask.gather() ? 2 : i;
+			default -> this.purse = i;
+		}
+	}
+
+	private Component answer(int q, int i) {
+		int was = now(q);
+		set(q, i);
+		Component c = switch (q) {
+			case SECOND -> secondLabel();
+			case CHATTER -> chatterLabel();
+			case STYLE -> styleLabel();
+			case MEN -> menLabel();
+			case LEND -> lendLabel();
+			case ERRAND -> errandLabel();
+			default -> purseLabel();
+		};
+		set(q, was);
+		return c;
+	}
+
+	/** The spokes now: their questions and Done, or the open question's answers (errand: gathering only if they can). */
+	private List<Integer> ring() {
+		List<Integer> out = new ArrayList<>();
+		if (this.open < 0) {
+			out.addAll(questions());
+			out.add(DONE);
+			return out;
+		}
+		for (int i = 0; i < answers(this.open); i++) {
+			if (this.open == ERRAND && i == 1 && !this.ask.gather()) {
+				continue;
+			}
+			out.add(i);
+		}
+		return out;
+	}
+
+	private void done() {
+		ClientPlayNetworking.send(new TableTalk.SetTable(this.ask.entityId(), this.second == 0 ? "" : this.seconds.get(this.second), this.chatter,
+			this.style, this.men.get(this.man), lends() ? this.lend : -1, this.errand, this.purse));
+		onClose();
+	}
+
+	@Override
+	public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+		if (super.mouseClicked(event, doubleClick)) {
+			return true;
+		}
+		if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT) {
+			return back();
+		}
+		if (event.button() != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
+			return false;
+		}
+		this.pickedAt = net.minecraft.util.Util.getMillis();
+		if (this.pointed == TreeWheel.HUB) {
+			if (!back()) {
+				onClose();
+			}
+			return true;
+		}
+		if (this.pointed < 0 || this.pointed >= this.spokes.size()) {
+			return false;
+		}
+		int spoke = this.spokes.get(this.pointed);
+		if (this.open < 0) {
+			if (spoke == DONE) {
+				done();
+			} else {
+				this.open = spoke;
+			}
+		} else {
+			// (an answer given: back to their questions)
+			set(this.open, spoke);
+			this.open = -1;
+		}
+		return true;
+	}
+
+	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+		if (event.key() == com.mojang.blaze3d.platform.InputConstants.KEY_BACKSPACE && back()) {
+			return true;
+		}
+		return super.keyPressed(event);
+	}
+
+	private boolean back() {
+		if (this.open < 0) {
+			return false;
+		}
+		this.open = -1;
+		return true;
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		int x = left(), y = top();
-		Ui.panel(graphics, x, y, W, height(), Ui.GOLD);
+		// who they are and how close you are, above the wheel
+		int x = left(), y = 8, h = 46;
+		Ui.panel(graphics, x, y, W, h, Ui.GOLD);
 		Ui.line(graphics, this.font, this.title, x + 9, y + 8, W - 18, Ui.GOLD);
-		Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.table.main", leaning(this.ask.main())), x + 10, y + 22, W - 20, Ui.DIM);
+		Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.table.main", leaning(this.ask.main())), x + 10, y + 20, W - 20, Ui.DIM);
 		int bond = Math.max(0, Math.min(100, this.ask.bond()));
 		Ui.line(graphics, this.font, Component.translatable(bond >= 60 ? "gui.jaymoskingdoms.table.bond.close" : bond >= 25
-			? "gui.jaymoskingdoms.table.bond.warm" : "gui.jaymoskingdoms.table.bond.new"), x + 10, y + 34, 120, Ui.TEXT);
-		Ui.bar(graphics, x + 130, y + 36, W - 140, 4, bond / 100.0F, Ui.GOOD);
-		int ry = y + 62;
-		Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.table.ask.second"), x + 10, ry, W - 140, Ui.TEXT);
-		Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.table.ask.chatter"), x + 10, ry + ROW, W - 140, Ui.TEXT);
-		Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.table.ask.style"), x + 10, ry + ROW * 2, W - 140, Ui.TEXT);
-		int row = 3;
-		if (this.ask.captain()) {
-			Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.table.ask.men"), x + 10, ry + ROW * row++, W - 140, Ui.TEXT);
-		}
-		if (lends()) {
-			Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.table.ask.lend"), x + 10, ry + ROW * row++, W - 140, Ui.TEXT);
-		}
-		if (errands()) {
-			Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.table.ask.errand"), x + 10, ry + ROW * row++, W - 140, Ui.TEXT);
-			Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.table.ask.purse"), x + 10, ry + ROW * row, W - 140, Ui.TEXT);
-		}
+			? "gui.jaymoskingdoms.table.bond.warm" : "gui.jaymoskingdoms.table.bond.new"), x + 10, y + 32, 120, Ui.TEXT);
+		Ui.bar(graphics, x + 130, y + 34, W - 140, 4, bond / 100.0F, Ui.GOOD);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
+		// the wheel: their questions (Reply's ring), or one question's answers
+		List<Integer> now = ring();
+		if (!now.equals(this.spokes) || this.open != this.lastOpen) {
+			this.spokes = now;
+			this.lastOpen = this.open;
+			this.openedAt = net.minecraft.util.Util.getMillis();
+		}
+		String[] labels = new String[now.size()];
+		for (int i = 0; i < labels.length; i++) {
+			int spoke = now.get(i);
+			Component label = this.open >= 0 ? answer(this.open, spoke) : spoke == DONE ? Component.translatable("gui.jaymoskingdoms.table.done") : question(spoke);
+			labels[i] = Ui.cut(this.font, label.getString(), TreeWheel.LABEL_MAX + 40);
+		}
+		int cx = this.width / 2, cy = Math.max(y + h + RADIUS + TreeWheel.LABEL_HIGH + 8, this.height / 2 + 10);
+		int[][] boxes = TreeWheel.boxes(this.font, cx, cy, RADIUS, labels);
+		this.pointed = TreeWheel.armAt(mouseX, mouseY, cx, cy, RADIUS, boxes, true);
+		int lit = this.pointed;
+		if (lit == TreeWheel.NONE && this.open >= 0) {
+			// (what you'd tell them now, lit while nothing else is pointed at)
+			lit = now.indexOf(now(this.open));
+		}
+		boolean pressed = net.minecraft.util.Util.getMillis() - this.pickedAt < TreeWheel.PICK_MS;
+		Component hub = Component.translatable(this.open >= 0 ? "gui.jaymoskingdoms.talk.back" : "gui.jaymoskingdoms.table.leave");
+		TreeWheel.arms(graphics, this.font, cx, cy, RADIUS, labels, boxes, TreeWheel.REPLY, hub, lit, this.openedAt, pressed && this.pointed >= 0,
+			this.pickedAt, 0.0F, null);
+		// a question pointed at: what you'd tell them now, under the wheel
+		if (this.open < 0 && this.pointed >= 0 && this.pointed < now.size() && now.get(this.pointed) != DONE) {
+			int q = now.get(this.pointed);
+			Component line = answer(q, now(q));
+			int w = Math.min(W, this.font.width(line) + 16);
+			int top = cy + RADIUS + TreeWheel.LABEL_HIGH * 2 + 6;
+			Ui.panel(graphics, cx - w / 2, top, w, 16, TreeWheel.REPLY);
+			Ui.line(graphics, this.font, line, cx - w / 2 + 8, top + 4, w - 16, Ui.TEXT);
+		}
 	}
+
+	/** The question open when the ring last sprang open. */
+	private int lastOpen = -2;
 }

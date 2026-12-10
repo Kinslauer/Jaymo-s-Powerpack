@@ -112,8 +112,8 @@ public final class Hermits {
 	}
 
 	private static boolean in(ServerLevel level, BlockPos pos, TagKey<Structure> tag) {
-		return level.structureManager().getStructureWithPieceAt(pos, tag).isValid()
-			|| level.structureManager().getStructureWithPieceAt(pos.below(), tag).isValid();
+		return Loaded.structureWithPieceAt(level, pos, h -> h.is(tag)).isValid()
+			|| Loaded.structureWithPieceAt(level, pos.below(), h -> h.is(tag)).isValid();
 	}
 
 	/** The story {@code mob} tells (the same every time, from who they are). */

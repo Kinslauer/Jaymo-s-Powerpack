@@ -1,0 +1,13 @@
+{
+  "gives": {
+    "count": 1,
+    "id": "jaymoskingdoms:powder_trap"
+  },
+  "max_uses": 8,
+  "reputation_discount": 0.05,
+  "wants": {
+    "id": "minecraft:emerald",
+    "count": 4
+  },
+  "xp": 5
+}

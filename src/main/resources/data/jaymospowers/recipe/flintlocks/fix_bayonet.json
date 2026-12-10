@@ -1,0 +1,12 @@
+{
+  "type": "jaymospowers:fix_bayonet",
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "tacz",
+        "weaponmod"
+      ]
+    }
+  ]
+}

@@ -99,6 +99,28 @@ public final class Exhaustion {
 		player.setAttached(STRAIN, Math.max(0, Math.min(MAX, (had == null ? 0 : had) + by)));
 	}
 
+	/**
+	 * (Andy's pick D4, draining) {@code player}'s exhaustion eases one step: a step of strain first, else a day's worth of
+	 * the time awake (not taken for a night's sleep, which would ease a step more).
+	 */
+	public static void ease(ServerPlayer player) {
+		Integer had = player.getAttached(STRAIN);
+		if (had != null && had > 0) {
+			strain(player, -1);
+			return;
+		}
+		int awake = awake(player);
+		if (sleepless(awake) <= 0) {
+			return;
+		}
+		int now = Math.max(0, awake - DAY);
+		player.getStats().setValue(player, Stats.CUSTOM.get(Stats.TIME_SINCE_REST), now);
+		int[] c = COUNTS.get(player.getUUID());
+		if (c != null) {
+			c[4] = now;
+		}
+	}
+
 	private static int awake(ServerPlayer player) {
 		return player.getStats().getValue(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
 	}

@@ -59,7 +59,9 @@ public final class Cures {
 			}
 			Integer cycle = TONIGHT.remove(player.getUUID());
 			// woke at dawn (not roused in the night), flux still none, deep corruption to lift, and not yet cured this moon
-			if (cycle == null || !level.isBrightOutside() || Flux.get(level, pos) != 0 || Corruption.of(player).deep() <= 0) {
+			// (on Kingdoms' floor: every second night by a fire)
+			if (cycle == null || !level.isBrightOutside() || Flux.get(level, pos) != 0 || Corruption.of(player).deep() <= 0
+				|| !com.jaymospowers.core.NightRest.clears(player)) {
 				return;
 			}
 			Integer last = player.getAttached(LAST_CURE);

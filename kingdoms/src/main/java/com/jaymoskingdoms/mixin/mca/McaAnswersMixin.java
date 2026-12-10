@@ -32,6 +32,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * ship's crew ({@link ShipTalk}).
  * (0.7.319) "Talk about work" also shows on Powers' Z Fighter characters ({@link com.jaymoskingdoms.ZFighterFolk}); "Talk
  * about training" only on a Z Fighter master.
+ * (Solar day 8) "Ask about the tides" ({@link com.jaymoskingdoms.TideTables#ANSWER}) shows only on a Tideborn elder.
  * (0.7.384) "Ask about the stars" ({@link com.jaymoskingdoms.StarFolk#ANSWER}) shows only on a hermit or a stargazer.
  * (0.7.227) "Ask about their power" ({@link GiftTales#ANSWER}) shows only once you've seen their gift at work, until you ask.
  * (0.7.254) "Thank them", "Apologise", "Clear the air" and "Ask how they are" ({@link SharedHistory}) show only while
@@ -98,9 +99,17 @@ abstract class McaAnswersMixin {
 				}
 			}
 		}
+		if ("main".equals(name) && !com.jaymoskingdoms.fieldguide.FieldGuideTies.canAskWild(villager)) {
+			// (Field Guide) only a grove's old druid talks of the wild round her grove
+			cir.getReturnValue().remove(com.jaymoskingdoms.fieldguide.FieldGuideTies.WILD_ANSWER);
+		}
 		if ("main".equals(name) && !com.jaymoskingdoms.FisherTalk.canAsk(villager)) {
 			// Powers' fishing: only a fisherman talks fish, the market and the contest
 			cir.getReturnValue().remove(com.jaymoskingdoms.FisherTalk.ANSWER);
+		}
+		if ("main".equals(name) && !com.jaymoskingdoms.TideTables.canAsk(villager)) {
+			// (Solar day 8) only a Tideborn elder keeps the tide tables
+			cir.getReturnValue().remove(com.jaymoskingdoms.TideTables.ANSWER);
 		}
 		if ("main".equals(name) && !com.jaymoskingdoms.StarFolk.canAsk(villager)) {
 			// (0.7.384) only a floating island's hermit or a stargazer talks of the stars (and sells their charts)
@@ -169,7 +178,12 @@ abstract class McaAnswersMixin {
 		if ("main".equals(name)) {
 			// (0.7.254) only what your history with them calls for; (0.7.380) and of that, only what answers the latest of it
 			String current = SharedHistory.current(player, villager);
-			for (String answer : List.of(SharedHistory.THANK, SharedHistory.APOLOGISE, SharedHistory.AIR, SharedHistory.ASK_AFTER)) {
+			if (SharedHistory.THANK.equals(current) && SharedHistory.fed(player, villager)) {
+				// (Andy's f1, 2026-12-09) food or drink they handed you when you fainted: thanked for as that
+				current = SharedHistory.THANK_FED;
+			}
+			for (String answer : List.of(SharedHistory.THANK, SharedHistory.THANK_FED, SharedHistory.APOLOGISE, SharedHistory.AIR,
+				SharedHistory.ASK_AFTER)) {
 				if (!answer.equals(current)) {
 					cir.getReturnValue().remove(answer);
 				}
@@ -270,6 +284,11 @@ abstract class McaAnswersMixin {
 		if ("main".equals(name) && com.jaymoskingdoms.ZFighterFolk.is(villager)) {
 			// (0.7.555) Andy: "no reason to tell rumors or hug them": their own menu, training, a chat
 			cir.getReturnValue().removeIf(answer -> !com.jaymoskingdoms.ZFighterFolk.keeps(villager, answer));
+		}
+		if ("main".equals(name)) {
+			// (Andy 2026-12-09) the answers to what's open between you ("Who let you in?"), only while it's open
+			cir.getReturnValue().removeIf(answer -> com.jaymoskingdoms.OpenTopics.isAnswer(answer)
+				&& !com.jaymoskingdoms.OpenTopics.offers(player, villager, answer));
 		}
 		if (!Languages.understands(player, villager)) {
 			// (0.7.20) without their tongue, only what hands can say

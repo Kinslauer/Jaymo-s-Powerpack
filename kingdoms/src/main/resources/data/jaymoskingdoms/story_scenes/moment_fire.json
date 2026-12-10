@@ -1,0 +1,37 @@
+{
+  "speaker": "story.jaymoskingdoms.moment_fire.speaker",
+  "color": "D08040",
+  "start": "open",
+  "nodes": {
+    "open": {
+      "shot": "wide",
+      "say": "story.jaymoskingdoms.moment_fire.open",
+      "next": "plea"
+    },
+    "plea": {
+      "shot": "shoulder",
+      "say": "story.jaymoskingdoms.moment_fire.plea",
+      "next": "ask"
+    },
+    "ask": {
+      "shot": "face",
+      "ask": {
+        "question": "story.jaymoskingdoms.moment_fire.question",
+        "yes": "yes",
+        "no": "no"
+      }
+    },
+    "yes": {
+      "shot": "shoulder",
+      "outcome": "moment.fire.shield",
+      "say": "story.jaymoskingdoms.moment_fire.yes",
+      "end": true
+    },
+    "no": {
+      "shot": "wide",
+      "outcome": "moment.fire.hand_over",
+      "say": "story.jaymoskingdoms.moment_fire.no",
+      "end": true
+    }
+  }
+}

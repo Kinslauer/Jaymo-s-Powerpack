@@ -3499,3 +3499,207 @@ Not tested in game.
 - **Fix**: `PackRig` (asks Entity Model Features by reflection, once) tells a non-humanoid model a resource pack rebuilt. On one, the limb passes (`RagdollPose`, `Flop`, `Limp`, `RisePose`, `CrawlPose`) leave its parts alone. The body is still laid where its ragdoll lies (the corpse's pose stack). Fresh Animations draws the limbs, and Powers no longer pauses it for such a body.
 - Player corpses, humanoid mobs and vanilla-shaped models ragdoll as before.
 - Built; not played.
+
+## 0.7.76 (2026-12-08): thirst from bad water, rare parasites, shivering and frostbite (#2916)
+
+- **Thirst (new effect)**: a drink of pond, swamp or foul water gives 45 s of Thirst, of sea water 30 s; clearer water never does. Sips of the same water in a row are one drink. More bad water adds to what's left, up to 2 minutes. While it lasts you lose a point of water every 10 s (the water bar's Hunger), so a dirty bottle still leaves you a little ahead. It wears off, or a drink of clean water (boiled, filtered, rain, a clean skin or rain barrel) ends it at once. The water drops go murky while it lasts, it has its own icon, and now and then you give a dry cough anyone near hears. Iron Stomach never gets it; fire drinkers and the unthirsting don't drink water. (`ThirstEffect`, `Thirst.quench`)
+- **Parasites are rare**: every water's chance is cut to a quarter when rolled (`WaterQuality.RARITY`): mountain 0.5%, running 1.5%, sea 2%, lake 2.5%, pond 5%, swamp and foul about 9%; winter, garlic and world tiers still apply. Bitter cactus water likewise (about 9%). The kinds keep their own numbers for the scum, glints and townsfolk warnings. The parasite itself is unchanged.
+- **Shivering**: chilly you shiver lightly, freezing hard (`Shivering`, synced to everyone). Your view twitches in short bursts (3 to 5 tiny in-and-out twitches, then a 1-3 s pause, bigger and more often the colder) and trembles side to side while a burst runs (`ShiverView`, `ShiverFovMixin`, `ShiverCameraMixin`; the twitch follows the FOV Effects slider, the tremble the Distortion Effects slider). Everyone sees your arms draw in and tremble and your shoulders quiver (`ShiverPose`), and in a hard shiver your teeth chatter.
+- **Frostbite**: 10 s into a hard shiver, half a heart every 6 s, quickening to every 3 s at the deepest cold. It keeps hurting a downed body, so someone has to carry you in. The count starts again only after 5 s out of the hard shiver. Replaces the old frostbite (25 s at -85, every 4 s, never while downed). The frosted screen and slowness at freezing stay.
+- New sounds `climate.dry_cough` and `climate.chatter`, synthesized by `tools/gen_cold_thirst_sounds.py`.
+- Built; not played.
+
+## 0.7.77 (2026-12-08): more ways to water: springs, snow, rain, groundwater, plants, catcher, dew cloth, sun still, sea salt, bladder flask, clay jug (#2917)
+
+- **Snow**: a bottle, bowl or waterskin used on snow fills with clean, cold snowmelt; each fill takes a layer (a snow block turns into layers). Snow or ice dropped into a cauldron over heat melts into a level of water, which bottles draw clean as from any boiled cauldron.
+- **Rain**: out in the rain, hold use with an empty bottle or bowl, or a waterskin that isn't full, pointed up: a bottle (or a sip) every 10 s of holding. Rain through soot fills it dirty.
+- **Groundwater**: water at least 8 blocks under the surface with something solid over it is clean, however it got there: bottles, bowls, skins and sips of it. A groundwater source taken up comes back after an in-game hour (`WaterSources.REFILLS`, a level attachment).
+- **Plants**: a work blade on vines, bamboo or a big dripleaf gives a clean sip, once a plant a day.
+- **Bark Rain Catcher** (4 tree bark, 4 sticks): fills with rain like the rain barrel, holds 2 bottles, no iron.
+- **Dew Cloth** (3 wool, 2 sticks): on grass, dirt or sand under the open sky it gathers dew overnight (spring and autumn most, summer less, deserts some, never in winter); wring it out by day into a bottle, bowl or skin, or straight into your mouth.
+- **Sun Still** (glass and a bowl): set over a one-block hole of any water, sea water too; about 2 bottles of clean water a sunny day.
+- **Sea salt**: sea water (bottle, bowl or skin) used on a cooking pot or pan over heat boils away to a piece of salt and no water.
+- **Bladder Flask**: gutting anything sheep-sized or bigger gives a bladder 1 time in 3; dried on a drying rack it becomes a flask of 2 sips. **Clay Water Jug**: an unfired jug from 6 clay balls, fired in a furnace; 4 sips, never breaks. Both fill, drink, boil and chill like a waterskin (`WaterskinItem.Tier` BLADDER, JUG; `WaterCarriers`).
+- **Springs in the hills**: a source bubbling up out of a mossy Spring Rock in a hillside, spilling a short trickle downhill, in hills, mountains and forests (1 chunk in 120 tries; `Springs.HillSpringFeature`). Spring water and its trickle are clean, and the rock refills its source whenever it's taken. Broken, the rock drops mossy cobblestone.
+- Waterskin checks now go by `instanceof WaterskinItem`, so every carrier boils, chills and pours alike. JEI notes on the new things.
+- Built; not played.
+
+## 0.7.78 (2026-12-08): wells and springs read as clean (#2918)
+
+- `WaterSources.SAYS`: other mods can say water at a spot is clean (true) or fouled (false); Kingdoms uses it for town wells. `WaterQuality.kind` takes it too, so a well reads clear and a fouled one foul, and spring pools (the source right over a spring rock) read clean on both sides, so no scum shows on them.
+- Spring rocks are a point of interest (`jaymoskitchen:spring`), so a spring can be found from afar.
+- Built; not played.
+
+## 0.7.79 (2026-12-08): easier leather: rawhide, more hides, the tanning vat, salt crusts, scraps (#2919)
+
+- Rawhide: a raw hide hung on a drying rack and left unsalted dries into rawhide (quick poor leather for straps, bindings, waterskins, quivers, saddles, books; never armour). Carried into water it turns to soaked rawhide until it dries again (out of water and rain, or on the rack). A work blade cuts rawhide into 2 leather straps.
+- 4 leather per hide: salting now gives a salted hide for each raw hide (2 raw hides + salt + water = 2 salted; on the rack, a salted hide per raw hide for the one salt).
+- More animals give hides (`hide_animals` / `small_hide_animals` entity tags, checked against the pack's animal mods): whole hides from the sheep-sized and bigger, a small hide (1 raw hide) from the smaller, 75%, never from young or when the loot already has a hide or pelt. Naturalist, Alex's Mobs and Kingdoms pelts cut into raw hides and remember their animal. Wolf, fox and bear leather is named a fur and has the llama's warm trait.
+- Butchering: pigs and sheep give a hide extra 50% (was 15%); the butcher table now gets the hook's hide extras at half the chance (not on top of a hook cut).
+- Tanning vat (barrel + resin): water, 4 bark, up to 8 salted or dried hides, leather in one in-game day; the bark is spent after 8 hides.
+- Salt crusts on desert and badlands sand and on dry cave floors (under those and in dripstone caves), 1 to 3 salt each.
+- A work blade cuts any leather item back into scraps, one per leather its recipe used (`jaymoskitchen:leather_salvage`, read from the loaded recipes).
+- Built; not played.
+
+## 0.7.80 (2026-12-08): rawhide stands in for leather where leather is only a strap (#2920)
+
+- Recipes that use leather as a strap, a grip, a binding or a cover now take `#jaymoskitchen:strap_leather` (leather or rawhide): metal armour straps and barding, riding gear, belts, bags and pouches, weapons, tools and gear with grips or thongs, books (Andy's leather picks g2, g4-g7).
+- Cloth clothes with a leather trim take `#jaymoskitchen:trim_leather` (leather, rawhide or leather scraps) (g3).
+- Leather and fur armour still takes leather only (g1).
+- Built; not played.
+- The game's book and saddle take rawhide too (overrides of `minecraft:book` and `minecraft:saddle`).
+
+## 0.7.81 (2026-12-08): the butcher dresses a body you drag in, and charges by liking (#2921)
+
+- A town butcher now takes a carcass you drag up to them (not just one in your arms or your bag), and lets go of your drag when they take it (Andy's leather pick b9).
+- Their fee follows how well they like you, with Jaymo's Kingdoms: half a percent off for each heart, down to half price, and up to half as much again for someone they dislike (`Butchers.price(villager, big, player)`, `Butchers.setLiking`).
+- Built; not played.
+
+## 0.7.82 (2026-12-08): Sawpit, chopper on fallen trunks, chopping block as a cutting board (#2922)
+
+- **Sawpit** (`SawpitBlock`): a hand-worked bloody chopper (iron ingot, 3 sticks, 2 logs). Use it with an empty hand to pull the saw; 6 strokes cut the log in front into planks (one more than the crafting table) and bark. Each player strokes every 8 ticks, so two sawing together go twice as fast. Its model is drawn from vanilla textures (spruce log, iron block) until an art agent paints one.
+- **Bloody chopper on trunks**: the chopper (and the sawpit) saw the logs of a fallen tree lying in front of them, ours, settled or Felled's (`TrunkCompat` asks Kingdoms' `TrunkSaw`).
+- **Chopping block as a cutting board** (`BlockBoard`): with a knife in one hand and something the cutting board cuts in the other, use one of Powers' chopping blocks to cut it there. After 32 food cuts that block is too dirty for food, but it still splits logs.
+- Built; not played.
+
+## 0.7.83 (2026-12-08): scavengers - grave-gnawers and ghouls smell the dead from three times as far (#2923)
+
+- New `keen_noses` tag (grave-gnawers, their leader, The Graveyard's ghoul): they smell bodies and gut piles from 48 blocks (other scavengers 16). The ghoul is a scavenger now, and in the new `zombie_gnawers` tag it gnaws like a zombie: ahead of a fight, villagers' bodies first.
+- Built; not played.
+
+## 0.7.84 (2026-12-08): Screens follow the texture look; shared motion and light helpers (#2910)
+
+- Kitchen screens are vanilla grey on the vanilla texture look (`/texturelook vanilla`) and dark on the Reason look, read at start (`/screenlook` is gone).
+- `KitchenUi` gains the shared motion and light helpers (spring, glow, shadows, gradient rims, ripple, reveal); nothing in the Kitchen uses them yet.
+- Built; not played.
+
+## 0.7.85 (2026-12-08): Grab holds: a beast by the scruff and the back, small things round the middle (#2939)
+
+- For Jaymo's Powers' F + M1 grab (Andy, 2026-12-08): `MobRagdolls.grip` holds a four-legged beast taken in both hands by
+  the scruff of its neck (the holder's right hand) and its back (the left), spaced as on its body so the hold doesn't
+  stretch it. A one-handed hold now takes something small round its middle (a person's chest, a beast's or block's middle),
+  where it took a person by the neck and a beast by a front corner.
+- Built; not played.
+
+## 0.7.86 (2026-12-09): Field Guide - reading spoor fills a beast's page (#2948)
+
+- Reading a dung pile (sneak + right click) that names its maker now tells Kingdoms, which writes that beast's Field Guide page for Rangers (`ManurePileBlock.setRead`).
+- Compiled; not played.
+
+## 0.7.87 (2026-12-09): Corpse inventory first: sneak tap and menu row 1 open it, arrows pulled from it, pulls twitch in place (#2960)
+
+- **Sneak + right-click tap** on a body now always opens its loot screen, arrows still in it or not, even with nothing left on it (it used to pull an arrow, then a skeleton's bones). The double-tap loot gesture does the same. A body with no loot screen (an animal's carcass, a fish, a machine) still has an arrow pulled first, as before (`CorpseEntity.openInventory`, `hasInventory`).
+- **Body menu**: "Search" (the loot screen) is always row 1 for any body that has one (order 1, was 20). "Pull an arrow out" leaves the menu for those bodies; it stays only on animals, fish and machines. "Take a bone" pulls a bone straight away (`CorpseEntity.takeBone`), no longer an arrow first (`CorpseMenu`).
+- **Arrows in the loot screen**: while arrows are stuck in the body, an arrow button sits in the body well's bottom-right corner with the count on it. Hover says how many; a click pulls one out, with the same whole-or-snapped roll each arrow carried when it went in (`CorpseLootMenu.PULL_ARROW`, `CorpseEntity.pullArrowFromScreen`). A whole arrow goes in your inventory.
+- **Pull twitch**: pulling an arrow no longer shoves the ragdoll along. One limb jerks up a little where it lies and the rest of the body takes none of it; the drawn flop is lighter too (`CorpseRagdoll.twitch`, `CorpseEntity.twitch`, entity event 73). Opening the loot screen still jostles it as before.
+- Built; not played.
+
+## 0.7.88 (2026-12-09): Searching a body takes time and makes noise: a short bar, then its slots turn up one at a time (#2965)
+
+- **The bar**: opening an NPC's or monster's body (sneak + right-click tap, the body menu's Search, or the double-tap) first fills a short "Searching ..." bar (0.6 s) while you rummage. Stepping out of reach, being hurt, or another screen stops it (`CorpseSearch`).
+- **The search** (Andy's picks: like Tarkov or Arc Raiders): what it wears and holds shows at once; its pockets, harness and fitted pieces are dark slots that turn up one at a time, top to bottom. The one being searched fills from the bottom with a light running round its edge. Each takes 0.5 s for a common thing, 0.8 s uncommon, 1.2 s rare, 1.6 s epic, 0.3 s to find a slot empty. What's turned up can be taken while the rest is searched; Take all takes only that (`CorpseLootMenu` order/found/into, `CorpseLootScreen.covers`).
+- **Per player**: each player searches a body for themselves; closing the screen keeps how far you got. Walking out of reach or getting hurt closes it.
+- **Noise**: a rummaging sound every 0.4 s that matches what it wore (chain clinks, plate rings, leather and cloth rustle, a pack's buckles when it wore harness), and a pick-up sound for each thing turned up, louder and lower for rarer ones. Players within 16 blocks hear it; held sneaking through the bar it carries 8 blocks and the search takes 1.5x as long.
+- **Player bodies** show everything at once with no bar, so you get your own things back fast.
+- Kingdoms hooks: `CorpseSearch.setPace` (Stealth/Thief) and `setOnRummage` (who hears).
+- Built; not played.
+
+## 0.7.89 (2026-12-09): Body search: empty slots left at the end turn up at once (#2985)
+
+- Once every slot still to be searched on a body is empty, they all turn up together instead of 0.3 s each (Andy: "empty slots at the end of the inventory search should fill instantly"). A body with nothing in its pockets shows them empty straight away (`CorpseLootMenu.restEmpty`).
+- Built; not played.
+
+## 0.7.90 (2026-12-09): windmill sails furl, grinding stones rumble and dust (#3007)
+
+- **Furled sails**: a windmill's sails can now be furled (rolled up on their spars): it stands still, only the bare spars show, and the sails neither wear nor tear. Jaymo's Kingdoms' millers furl them at dusk and in storms and set them at dawn; a player's own windmill is never furled. (`RotorEntity.furl`, `wantsSail`)
+- **Grinding**: a grindstone turned by a horse or a shaft now rumbles low and puffs a little white flour dust while it works. A windmill creaks oftener, louder and a little higher the faster it turns.
+- Built; not played.
+
+## 0.7.91 (2026-12-09): Wok & Bowl - the wok, the bamboo steamer, noodles, sticky rice, bean sauce and floor cushions (#3008)
+
+- **Wok** (wok/WokBlock, Station.WOK, cooking/hands/WokRun): set over any fire like the pan. Sneak-put the ingredients in,
+  use the wooden spoon to start. Now and then it calls for a toss (it flares and sizzles, the readout says "Toss it!"):
+  hold use with the spoon and flick the view up. A missed call is a step down (it cooks twice as fast while it waits);
+  3 missed burns it. Sneak and use the spoon to serve: before doneness 0.8 it's Undercooked, 0.95-1.15 is Perfect, past
+  1.35 (or walking off) it's a Burnt Wok Dish (2 food, 40% chance of 8 s Nausea). Flint and steel flambés it (a step
+  up) unless it's calling (then it's ruined); one splash of bean sauce is another step up. A soul campfire, stove or
+  burning furnace under it is 1.35x hotter: faster, more calls, shorter windows. No grid recipe: forged at the Tool
+  Forge once a Mohknee cook has taught you (player tag jaymoskitchen.wok_known, kept across death).
+- **Wok dishes**: Stir-Fry, Stir-Fried Noodles, Noodle Bowl (fish broth), Fried Rice (moved from the furnace pot to the
+  wok), and the Mixed Stir-Fry: any food in the wok that makes no dish, its food 1.1x what went in.
+- **Bamboo Steamer** (wok/SteamerBlock, Station.STEAMER, SteamRun): stack 1-3 baskets on a heated wok; each basket
+  steams one dish from what was put in (Steamed Sticky Rice, Steamed Pork Bun, Sweet Bean Bun, and Dumplings, which
+  still boil on the stove too). Lift the lid with an empty hand in the window (green band; gold is Perfect); late is
+  soggy (Burnt). Crafted (bamboo + string) only by a player a Mohknee cook has taught (WokCraftMixin).
+- **Hand work on a board** (PullRun): dough becomes 3 Noodles (4 if done in 10 s) by holding use with an empty hand and
+  pulling the view up and down 8 times; Steamed Sticky Rice + sugar is pounded (left clicks, one every 6+ ticks) into 3
+  Sweet Rice Cakes. Rice Balls (steamed sticky rice + dried kelp) on the board or the sushi mat.
+- **Sticky rice** (wok/StickyRiceBlock): planted in a paddy like rice; stalls at age 3 until bone-mealed; grown, it
+  drops sticky rice (no panicles). Uses rice's models.
+- **Bean sauce**: 3 soybeans + 1 salt in an empty cask ferment for half a day into 3 bottles (CaskEntity).
+- **Fish bones**: the board's cod/salmon filleting gives fish bones instead of bone meal: simmer 2 with dried kelp into
+  Fish Broth, craft one into bone meal, or feed them to cats (minecraft:cat_food).
+- **Floor cushions** in all 16 colours (2 wool + feather -> 2), soft landing (half fall damage) and a small bounce.
+- Item icons are CC0 (textures/item/CREDITS-wok.txt, kitchen/tools/gen_wok_bowl.py); the blocks use Farmer's Delight's
+  skillet and basket art and vanilla wool. Fish bones show vanilla's bone; the Burnt Wok Dish is the stir-fry tinted dark.
+- The Blossom land's sunken hearth (Kingdoms) is now a heat source for cookware, so a wok cooks on it.
+- Built (main and client compile, data checks); not played.
+
+## 0.7.92 (2026-12-09): village mills 2 - townsfolk work the mill machines (#3012)
+
+- Kingdoms' townsfolk can now work Kitchen's mill machines: a town's horse is tied to a horse grindstone and let go by its keeper without a lead being dropped, people pushing the bar turn it like a slow shaft, and a hand quern's handle can be turned by someone who isn't a player (the grinding sound plays as when you turn it).
+- Built; not played.
+
+## 0.7.93 (2026-12-09): Vanilla-look panels: vanilla window frame with a hard drop shadow, stripe gone (#3016)
+
+- The shared UI style (`KitchenUi`) draws vanilla-look panels and windows with vanilla's own window frame and a hard one-step drop shadow, without the coloured stripe, as in Powers; vanilla buttons are available to `FlatButton`.
+- Built and compile-checked. Not played.
+
+## 0.7.94 (2026-12-09): warm shared beds (#3010)
+
+- BodyHeat.addHuddled: other mods (Kingdoms' shared beds) mark players sharing a bed; while cooling they lose heat at half the rate.
+- HomeComfort gives Comfort only for a night in a bed (not Kingdoms' floor sleep).
+- Built; not played.
+
+## 0.7.95 (2026-12-09): Fix the server not starting after Wok & Bowl (#3022)
+
+The wok, the bamboo steamer and the floor cushions had their drop rules written in a way the server could not read, so it would not start. They drop as they should again.
+
+## 0.7.96 (2026-12-09): a cooking recipe with no foods for a step (#3031)
+
+- A cooking-table dish whose step needs foods only other mods add no longer stops the server starting when those mods aren't there. That step is left off the recipe's display instead of failing ("Ingredients can't be empty").
+
+## 0.7.97 (2026-12-09): Tinkered daggers are kitchen knives (#3034)
+
+- A tinkered dagger (Jaymo's Powers) is in `jaymoskitchen:knives` (optional entry), so it cuts on the cutting board and chopping block, slices pies, harvests by knife, skins, gets knife kill drops and counts as the cooking knife, like Kitchen's own knives.
+- Built; not played.
+
+## 0.7.98 (2026-12-09): Sawpit model: a spruce trestle and a two-handled saw out over the log (#3038)
+
+- The sawpit's stand-in boxes are replaced by a proper model, all from vanilla textures (Andy: "Here, vanilla textures only"): a low trestle of stripped-spruce legs, spruce cross beams and a stringer each side, with guide pegs holding a long iron saw that runs north out over the log in front. Its near handle stands up behind the trestle; its far handle pokes up over the top of the log, as if the blade were down in the cut.
+- Each stroke moves the saw (`sawn` 0-5): pushed out toward the log, then pulled back, so you see it work.
+- The item shows the trestle and saw together, drawn smaller in a slot. Made by `tools/gen_sawpit_model.py`.
+- Built; checked with a rough block preview, not in a running game.
+
+## 0.7.99 (2026-12-09): Only the infected dead get up; players' and infected bodies rot 3x slower (#3042)
+
+- Andy: "dead players and npcs should still reanimate after dying, but only if they were infected already. it is currently too difficult to get to the body before 5m and it turns. they should also rot at 3x slower rate than any other npcs." Answers on the question page: all suggestions.
+- A player's body no longer gets up as a zombie by itself after 5 minutes (`CorpseEntity.rises()` is zombies and skeletons only). One that died infected is raised by Kingdoms the next night (`riseNow`); the Reaper still raises any player's body as before.
+- Every player's body, and any body marked infected (`Corpses.INFECTED_TAG`, `jaymoskitchen.infected`, set by Kingdoms), rots 3x slower: 30 minutes instead of 10 (`CorpseEntity.SLOW_ROT`). A player's body that rots away leaves everything it carried lying where it lay for good, as when a body burns, with a few bones.
+- A player's body in the Other World still fades instead of rotting.
+- Built; not played.
+
+## 0.8.0 (2026-12-10): freerunning for players without Jaymo's Powers (Vanilla+) (#3053)
+
+- **Freerunning** comes to Kitchen for a world without Jaymo's Powers (Andy's picks for Jamuu's Vanilla+ server): all of Powers' freerun set, the same keys and poses: climbing walls (cling, climb, shimmy, slip, round corners), the ledge grab with right-click climb-ups (and pulling yourself in flat under a one-block gap, then crawling till there's room to stand), vaults, wall kicks, wall runs and up-runs, bar swings, pole climbs, narrow-top balance, wall slides, slides, the landing roll and hero landing, Leap of Faith, the air flip, the run moves (long jump, charge jump, tricks, safety tap, sky dive, fast swim, hiding in leaves or hay, coyote time, jump buffer, ladder moves), NPCs climbing as players do, climbing onto mounts and leaping off them, wading, and the Traceur Gloves and Boots.
+- **The dodge** (Left Alt: dash, roll, the standing backflip) comes too, since the landing roll, the safety tap and the backflip start from it. No stamina: moves are free; hunger costs stay as in Powers.
+- **Ranks rise with practice**: no skill tree; every move is practice (at most a point every 2 s), and practice levels open Climber, Freerunner, Backflip, Leap of Faith, Air Roll, Bar Swing and Wall Runner ranks; a soft chime when one opens (freerun/Practice).
+- **No climbing below 3 hearts** in place of Powers' wounds; a hit that knocks you off a ledge or wall drops you into Kitchen's own ragdoll.
+- **Off whenever Jaymo's Powers is installed**: Powers' fuller version runs and Kitchen's code, mixins, items and recipes stay out (freerun/KitchenFreerun, freerun/FreerunMixins), so the pack plays as before.
+- The code is Powers' own, copied under `com.jaymoskitchen.pw` with stand-ins for the parts that need powers, Kingdoms or wounds. With Player Animation Library installed the vaults, flips, slides and landings play its clips (LGPL-3.0 Legends Mod Core clips, credited in player_animations/legends_core/CREDITS).
+- Built; dedicated server and client boot tested. Not played.
+
+## 0.8.1 (2026-12-10): dark UI mode - Kitchen screens follow it (#3056)
+
+- **Dark UI** (`/uilook dark`, set in Jaymo's Powers): the Kitchen's screens follow through KitchenUi (generated with Powers' UiStyle): charcoal vanilla windows with white words on the vanilla look, brighter dim text and hints on both dark looks.
+- Built and compiled; not played.

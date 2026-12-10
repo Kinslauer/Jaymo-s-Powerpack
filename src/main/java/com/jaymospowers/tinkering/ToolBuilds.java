@@ -137,6 +137,9 @@ public final class ToolBuilds {
 		b.add(build("pantryforblockheads:mixing_bowl", List.of(part(plate, Family.WOOD), part(handle, Family.WOOD))));
 		b.add(build("pantryforblockheads:artisan_press", List.of(part(plate, Family.METAL), part(tough, Family.WOOD)), "minecraft:anvil",
 			"minecraft:iron_chain"));
+		// the wok (Wok & Bowl): a metal plate beaten round a bowl, on a wooden handle; only once a Mohknee cook has taught you
+		// (ToolStationMenu#taught)
+		b.add(build("jaymoskitchen:wok", List.of(part(plate, Family.METAL), part(handle, Family.WOOD)), "minecraft:bowl"));
 		b.add(build("jaymoskitchen:frying_pan", List.of(part(plate, Family.METAL), part(handle, Family.WOOD))));
 		b.add(build("jaymoskitchen:saucepan", List.of(part(plate, Family.METAL), part(handle, Family.WOOD), part(binding, Family.ANY))));
 		b.add(build("jaymoskitchen:baking_tray", List.of(part(plate, Family.METAL))));

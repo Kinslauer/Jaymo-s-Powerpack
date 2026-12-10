@@ -213,6 +213,34 @@
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/crossbow/limb_silver_steel"
               }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/crossbow/limb_cobalt"
+              }
+            },
+            {
+              "when": "manyullyn",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/crossbow/limb_manyullyn"
+              }
+            },
+            {
+              "when": "queen_slime",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/crossbow/limb_queen_slime"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/crossbow/limb_hepatizon"
+              }
             }
           ],
           "fallback": {
@@ -426,6 +454,34 @@
               "model": {
                 "type": "minecraft:model",
                 "model": "jaymospowers:item/tinkering/crossbow/body_silver_steel"
+              }
+            },
+            {
+              "when": "cobalt",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/crossbow/body_cobalt"
+              }
+            },
+            {
+              "when": "manyullyn",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/crossbow/body_manyullyn"
+              }
+            },
+            {
+              "when": "queen_slime",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/crossbow/body_queen_slime"
+              }
+            },
+            {
+              "when": "hepatizon",
+              "model": {
+                "type": "minecraft:model",
+                "model": "jaymospowers:item/tinkering/crossbow/body_hepatizon"
               }
             }
           ],
@@ -684,6 +740,34 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/crossbow/limb_silver_steel"
                     }
+                  },
+                  {
+                    "when": "cobalt",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_cobalt"
+                    }
+                  },
+                  {
+                    "when": "manyullyn",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_manyullyn"
+                    }
+                  },
+                  {
+                    "when": "queen_slime",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_queen_slime"
+                    }
+                  },
+                  {
+                    "when": "hepatizon",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_hepatizon"
+                    }
                   }
                 ],
                 "fallback": {
@@ -897,6 +981,34 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/crossbow/body_silver_steel"
+                    }
+                  },
+                  {
+                    "when": "cobalt",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_cobalt"
+                    }
+                  },
+                  {
+                    "when": "manyullyn",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_manyullyn"
+                    }
+                  },
+                  {
+                    "when": "queen_slime",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_queen_slime"
+                    }
+                  },
+                  {
+                    "when": "hepatizon",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_hepatizon"
                     }
                   }
                 ],
@@ -1156,6 +1268,34 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/crossbow/limb_silver_steel"
                     }
+                  },
+                  {
+                    "when": "cobalt",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_cobalt"
+                    }
+                  },
+                  {
+                    "when": "manyullyn",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_manyullyn"
+                    }
+                  },
+                  {
+                    "when": "queen_slime",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_queen_slime"
+                    }
+                  },
+                  {
+                    "when": "hepatizon",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_hepatizon"
+                    }
                   }
                 ],
                 "fallback": {
@@ -1369,6 +1509,34 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/crossbow/body_silver_steel"
+                    }
+                  },
+                  {
+                    "when": "cobalt",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_cobalt"
+                    }
+                  },
+                  {
+                    "when": "manyullyn",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_manyullyn"
+                    }
+                  },
+                  {
+                    "when": "queen_slime",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_queen_slime"
+                    }
+                  },
+                  {
+                    "when": "hepatizon",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_hepatizon"
                     }
                   }
                 ],
@@ -1630,6 +1798,34 @@
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/crossbow/limb_silver_steel"
                   }
+                },
+                {
+                  "when": "cobalt",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/crossbow/limb_cobalt"
+                  }
+                },
+                {
+                  "when": "manyullyn",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/crossbow/limb_manyullyn"
+                  }
+                },
+                {
+                  "when": "queen_slime",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/crossbow/limb_queen_slime"
+                  }
+                },
+                {
+                  "when": "hepatizon",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/crossbow/limb_hepatizon"
+                  }
                 }
               ],
               "fallback": {
@@ -1843,6 +2039,34 @@
                   "model": {
                     "type": "minecraft:model",
                     "model": "jaymospowers:item/tinkering/crossbow/body_silver_steel"
+                  }
+                },
+                {
+                  "when": "cobalt",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/crossbow/body_cobalt"
+                  }
+                },
+                {
+                  "when": "manyullyn",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/crossbow/body_manyullyn"
+                  }
+                },
+                {
+                  "when": "queen_slime",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/crossbow/body_queen_slime"
+                  }
+                },
+                {
+                  "when": "hepatizon",
+                  "model": {
+                    "type": "minecraft:model",
+                    "model": "jaymospowers:item/tinkering/crossbow/body_hepatizon"
                   }
                 }
               ],
@@ -2101,6 +2325,34 @@
                           "type": "minecraft:model",
                           "model": "jaymospowers:item/tinkering/crossbow/limb_silver_steel"
                         }
+                      },
+                      {
+                        "when": "cobalt",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/limb_cobalt"
+                        }
+                      },
+                      {
+                        "when": "manyullyn",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/limb_manyullyn"
+                        }
+                      },
+                      {
+                        "when": "queen_slime",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/limb_queen_slime"
+                        }
+                      },
+                      {
+                        "when": "hepatizon",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/limb_hepatizon"
+                        }
                       }
                     ],
                     "fallback": {
@@ -2314,6 +2566,34 @@
                         "model": {
                           "type": "minecraft:model",
                           "model": "jaymospowers:item/tinkering/crossbow/body_silver_steel"
+                        }
+                      },
+                      {
+                        "when": "cobalt",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/body_cobalt"
+                        }
+                      },
+                      {
+                        "when": "manyullyn",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/body_manyullyn"
+                        }
+                      },
+                      {
+                        "when": "queen_slime",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/body_queen_slime"
+                        }
+                      },
+                      {
+                        "when": "hepatizon",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/body_hepatizon"
                         }
                       }
                     ],
@@ -2569,6 +2849,34 @@
                           "type": "minecraft:model",
                           "model": "jaymospowers:item/tinkering/crossbow/limb_silver_steel"
                         }
+                      },
+                      {
+                        "when": "cobalt",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/limb_cobalt"
+                        }
+                      },
+                      {
+                        "when": "manyullyn",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/limb_manyullyn"
+                        }
+                      },
+                      {
+                        "when": "queen_slime",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/limb_queen_slime"
+                        }
+                      },
+                      {
+                        "when": "hepatizon",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/limb_hepatizon"
+                        }
                       }
                     ],
                     "fallback": {
@@ -2782,6 +3090,34 @@
                         "model": {
                           "type": "minecraft:model",
                           "model": "jaymospowers:item/tinkering/crossbow/body_silver_steel"
+                        }
+                      },
+                      {
+                        "when": "cobalt",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/body_cobalt"
+                        }
+                      },
+                      {
+                        "when": "manyullyn",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/body_manyullyn"
+                        }
+                      },
+                      {
+                        "when": "queen_slime",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/body_queen_slime"
+                        }
+                      },
+                      {
+                        "when": "hepatizon",
+                        "model": {
+                          "type": "minecraft:model",
+                          "model": "jaymospowers:item/tinkering/crossbow/body_hepatizon"
                         }
                       }
                     ],
@@ -3036,6 +3372,34 @@
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/crossbow/limb_silver_steel"
                     }
+                  },
+                  {
+                    "when": "cobalt",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_cobalt"
+                    }
+                  },
+                  {
+                    "when": "manyullyn",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_manyullyn"
+                    }
+                  },
+                  {
+                    "when": "queen_slime",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_queen_slime"
+                    }
+                  },
+                  {
+                    "when": "hepatizon",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/limb_hepatizon"
+                    }
                   }
                 ],
                 "fallback": {
@@ -3249,6 +3613,34 @@
                     "model": {
                       "type": "minecraft:model",
                       "model": "jaymospowers:item/tinkering/crossbow/body_silver_steel"
+                    }
+                  },
+                  {
+                    "when": "cobalt",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_cobalt"
+                    }
+                  },
+                  {
+                    "when": "manyullyn",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_manyullyn"
+                    }
+                  },
+                  {
+                    "when": "queen_slime",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_queen_slime"
+                    }
+                  },
+                  {
+                    "when": "hepatizon",
+                    "model": {
+                      "type": "minecraft:model",
+                      "model": "jaymospowers:item/tinkering/crossbow/body_hepatizon"
                     }
                   }
                 ],

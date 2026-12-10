@@ -1,0 +1,13 @@
+{
+  "asset_id": "jaymoskingdoms:entity/cat/lynxpoint",
+  "baby_asset_id": "jaymoskingdoms:entity/cat/lynxpoint_baby",
+  "spawn_conditions": [
+    {
+      "condition": {
+        "type": "minecraft:biome",
+        "biomes": "minecraft:taiga"
+      },
+      "priority": 1
+    }
+  ]
+}

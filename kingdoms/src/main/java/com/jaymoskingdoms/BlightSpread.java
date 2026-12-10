@@ -43,7 +43,12 @@ import org.jspecify.annotations.Nullable;
  * (a cough, slowness, the greying only the knowing see) and rise as one of the dead if nobody cures them; their family
  * grieves, and one who is cured remembers who cured them ({@link Recollections.Kind#CURED_BLIGHT}).</li>
  * <li><b>The blighted dead rise</b>: a villager who dies with it in them gets up the next night unless the body is burned
- * or buried (Jaymo's Kitchen's corpses: a burning body, or one taken away to the grave, never rises).</li>
+ * or buried (Jaymo's Kitchen's corpses: a burning body, or one taken away to the grave, never rises). (Andy, 2026-12-09:
+ * "dead players and npcs should still reanimate after dying, but only if they were infected already") A player's body
+ * too, now the only way it gets up by itself: one who died with the blight in them, or a zombie Hollow already, gets up
+ * the next night as the zombie wearing their face. Until then an infected body gives off the blight's faint grey motes
+ * and twitches now and then, so the living can tell which to burn; it rots three times slower than a clean one (Kitchen's
+ * {@code INFECTED_TAG}). A body kept by a rite or a wrap doesn't get up while it's kept.</li>
  * <li><b>Outbreaks</b>: now and then a town's people fall sick, and the sick spread it among their neighbours; while they
  * do, the town board posts work to cure the sick and burn the blighted dead ({@link BoardWork}, {@link QuestJobs}).</li>
  * </ul>
@@ -79,6 +84,10 @@ public final class BlightSpread {
 
 	/** On a Kitchen corpse of one who died blighted; with {@code "." + the night it died in}, when it rises. */
 	static final String DEAD_TAG = "jaymoskingdoms.blighted_dead";
+	/** Jaymo's Kitchen's mark for a body that died infected ({@code Corpses.INFECTED_TAG}): it rots three times slower. */
+	static final String INFECTED_TAG = "jaymoskitchen.infected";
+	/** An infected body lying unrisen: faint motes each second, and a twitch (with a low groan) one second in this many. */
+	static final int MOTES = 2, TWITCH_ONE_IN = 12;
 	/** A night runs from this time of day (ticks into the day) to the next. */
 	static final long NIGHT_FROM = 12500L;
 	/** How far round a blighted death to look for the body it left (blocks). */
@@ -88,10 +97,15 @@ public final class BlightSpread {
 	private static final Set<Villager> SICK = new HashSet<>();
 	private static final Set<Entity> DEAD = new HashSet<>();
 	/** Deaths to find the bodies of on the next tick: where, and the night. */
-	private record Death(ServerLevel level, Vec3 at, long night, Set<UUID> before, int[] left) {
+	private record Death(ServerLevel level, Vec3 at, long night, Set<UUID> before, int[] left, @Nullable String owner) {
 	}
 	/** A death's body is looked for this many ticks (it may be laid down a tick or two after). */
 	static final int BODY_TICKS = 5;
+	/**
+	 * A player's body may be laid down later (on the first tick of dying, or as they respawn or leave if that comes
+	 * first): looked for this long, and only one that is theirs.
+	 */
+	static final int PLAYER_BODY_TICKS = 20 * 60;
 	/** On the overworld: the blighted bodies that rose (for the burning work), the most remembered. Saved. */
 	static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<List<String>> ROSE_SAVED = net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry
 		.create(JaymosKingdoms.id("blighted_risen"), builder -> builder.persistent(com.mojang.serialization.Codec.STRING.listOf()));
@@ -247,7 +261,9 @@ public final class BlightSpread {
 					DEAD.remove(body);
 					continue;
 				}
-				rise((ServerLevel) body.level(), body);
+				if (!rise((ServerLevel) body.level(), body)) {
+					stir((ServerLevel) body.level(), body);
+				}
 			}
 		}
 		if (tick % BLOOD_EVERY == 7) {
@@ -362,7 +378,9 @@ public final class BlightSpread {
 	}
 
 	private static void died(LivingEntity entity, DamageSource source) {
-		if (!(entity instanceof Villager) || !HollowBlight.blighted(entity) || !(entity.level() instanceof ServerLevel level) || !KitchenCompat.loaded()) {
+		boolean villager = entity instanceof Villager && HollowBlight.blighted(entity);
+		boolean player = entity instanceof ServerPlayer p && infected(p);
+		if (!villager && !player || !(entity.level() instanceof ServerLevel level) || !KitchenCompat.loaded()) {
 			return;
 		}
 		// (its body is laid down as it dies: found next tick, the ones already about it set aside)
@@ -370,14 +388,26 @@ public final class BlightSpread {
 		for (Entity e : level.getEntities((Entity) null, entity.getBoundingBox().inflate(BODY_RANGE), KitchenCompat::isCorpse)) {
 			before.add(e.getUUID());
 		}
-		DEATHS.add(new Death(level, entity.position(), nightOf(level.getOverworldClockTime()), before, new int[] {BODY_TICKS}));
+		DEATHS.add(new Death(level, entity.position(), nightOf(level.getOverworldClockTime()), before, new int[] {player ? PLAYER_BODY_TICKS : BODY_TICKS},
+			player ? entity.getStringUUID() : null));
+	}
+
+	/**
+	 * Whether a dying {@code player} was infected (Andy's pick, 2026-12-09): the blight in them at any stage, or a zombie
+	 * Hollow already. Only then does their body get up.
+	 */
+	static boolean infected(ServerPlayer player) {
+		return HollowBlight.blighted(player)
+			|| Heritage.of(player) == Heritage.Kind.HOLLOW && HeritageVariants.of(player) == HeritageVariants.Variant.ZOMBIE;
 	}
 
 	/** Looks for the body a blighted death left and marks it; true once found. */
 	private static boolean bodyOf(Death d) {
 		for (Entity e : d.level().getEntities((Entity) null, new AABB(d.at(), d.at()).inflate(BODY_RANGE), KitchenCompat::isCorpse)) {
-			if (!d.before().contains(e.getUUID()) && !e.entityTags().contains(DEAD_TAG)) {
+			if (!d.before().contains(e.getUUID()) && !e.entityTags().contains(DEAD_TAG)
+				&& (d.owner() == null || d.owner().equals(KitchenCompat.corpseOwner(e)))) {
 				e.addTag(DEAD_TAG);
+				e.addTag(INFECTED_TAG);
 				e.addTag(DEAD_TAG + "." + d.night());
 				DEAD.add(e);
 				return true;
@@ -405,22 +435,40 @@ public final class BlightSpread {
 		return !body.isRemoved() && body.entityTags().contains(DEAD_TAG) && !body.isOnFire();
 	}
 
-	/** A blighted body, unburned and lying free, gets up once the next night has come. */
-	private static void rise(ServerLevel level, Entity body) {
-		if (!level.isDarkOutside() || body.isOnFire() || !KitchenCompat.isFreeCorpse(body) || nightOf(level.getOverworldClockTime()) <= diedIn(body)) {
-			return;
+	/**
+	 * A blighted body, unburned, unkept and lying free, gets up once the next night has come: a villager's as a zombie
+	 * villager, a player's as the zombie wearing their face (Kitchen's {@code riseNow}). True if it got up.
+	 */
+	private static boolean rise(ServerLevel level, Entity body) {
+		if (!level.isDarkOutside() || body.isOnFire() || !KitchenCompat.isFreeCorpse(body) || BodyKeeping.isPreserved(body)
+			|| nightOf(level.getOverworldClockTime()) <= diedIn(body)) {
+			return false;
 		}
-		ZombieVillager risen = EntityTypes.ZOMBIE_VILLAGER.create(level, EntitySpawnReason.EVENT);
-		if (risen == null) {
-			return;
+		if (KitchenCompat.isPlayerCorpse(body)) {
+			// (Kitchen gets it up and takes the body away itself; a headless one never gets up, and is let lie)
+			if (KitchenCompat.riseNow(body, level) == null) {
+				for (String tag : new ArrayList<>(body.entityTags())) {
+					if (tag.startsWith(DEAD_TAG)) {
+						body.removeTag(tag);
+					}
+				}
+				DEAD.remove(body);
+				return false;
+			}
+			level.playSound(null, body.blockPosition(), SoundEvents.ZOMBIE_AMBIENT, SoundSource.HOSTILE, 1.0F, 0.7F);
+		} else {
+			ZombieVillager risen = EntityTypes.ZOMBIE_VILLAGER.create(level, EntitySpawnReason.EVENT);
+			if (risen == null) {
+				return false;
+			}
+			risen.snapTo(body.getX(), body.getY(), body.getZ(), body.getYRot(), 0.0F);
+			risen.finalizeSpawn(level, level.getCurrentDifficultyAt(body.blockPosition()), EntitySpawnReason.EVENT, null);
+			if (body.hasCustomName()) {
+				risen.setCustomName(body.getCustomName());
+			}
+			level.addFreshEntity(risen);
+			level.playSound(null, body.blockPosition(), SoundEvents.ZOMBIE_VILLAGER_AMBIENT, SoundSource.HOSTILE, 1.0F, 0.7F);
 		}
-		risen.snapTo(body.getX(), body.getY(), body.getZ(), body.getYRot(), 0.0F);
-		risen.finalizeSpawn(level, level.getCurrentDifficultyAt(body.blockPosition()), EntitySpawnReason.EVENT, null);
-		if (body.hasCustomName()) {
-			risen.setCustomName(body.getCustomName());
-		}
-		level.addFreshEntity(risen);
-		level.playSound(null, body.blockPosition(), SoundEvents.ZOMBIE_VILLAGER_AMBIENT, SoundSource.HOSTILE, 1.0F, 0.7F);
 		level.sendParticles(Fx.miasma(0x9A9E92, 0.8F), body.getX(), body.getY() + 0.4, body.getZ(), 8, 0.3, 0.2, 0.3, 0.01);
 		ROSE.add(body.getUUID());
 		ServerLevel world = Factions.level(level.getServer());
@@ -433,6 +481,23 @@ public final class BlightSpread {
 		DEAD.remove(body);
 		body.discard();
 		JaymosKingdoms.LOGGER.info("A blighted body rose unburned at {}", body.blockPosition());
+		return true;
+	}
+
+	/**
+	 * Once a second for an infected body still lying (Andy's pick, 2026-12-09): the blight's faint grey motes rise off it,
+	 * and now and then it twitches with a low groan, so the living can tell it from a clean one.
+	 */
+	private static void stir(ServerLevel level, Entity body) {
+		if (body.isRemoved() || body.isOnFire() || BodyKeeping.isPreserved(body)) {
+			return;
+		}
+		level.sendParticles(Fx.miasma(0x9A9E92, 0.5F), body.getX(), body.getY() + 0.3, body.getZ(), MOTES, 0.3, 0.15, 0.3, 0.005);
+		if (level.getRandom().nextInt(TWITCH_ONE_IN) == 0) {
+			KitchenCompat.twitch(body);
+			level.playSound(null, body.blockPosition(), KitchenCompat.isPlayerCorpse(body) ? SoundEvents.ZOMBIE_AMBIENT : SoundEvents.ZOMBIE_VILLAGER_AMBIENT,
+				SoundSource.HOSTILE, 0.35F, 0.6F);
+		}
 	}
 
 	/** Whether the blighted body {@code id} got up (it wasn't burned). */

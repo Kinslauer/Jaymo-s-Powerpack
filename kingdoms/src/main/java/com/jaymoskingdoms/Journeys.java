@@ -55,6 +55,8 @@ public final class Journeys {
 
 	/** What the screen shows going along the road (a {@link Wagon} kind) and the land at each end of it. */
 	public static final int GRASS = 0, SNOW = 1, SAND = 2, BLOSSOM = 3;
+	/** The screen's kind for a crossing by sea ({@link Ferries}): not a {@link Wagon} kind, the open sea and a smack under sail. */
+	public static final int BOAT = 100;
 
 	/**
 	 * Server → traveller: the road screen, for {@code ticks}. {@code kind} the {@link Wagon} kind, {@code color} its
@@ -146,7 +148,12 @@ public final class Journeys {
 		PayloadTypeRegistry.clientboundPlay().register(Start.TYPE, Start.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(End.TYPE, End.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(TurnBack.TYPE, TurnBack.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(TurnBack.TYPE, (payload, context) -> turnBack(context.player(), true));
+		ServerPlayNetworking.registerGlobalReceiver(TurnBack.TYPE, (payload, context) -> {
+			// (a crossing to the isles turns back its own way, Ferries)
+			if (!Ferries.turnBack(context.player(), true)) {
+				turnBack(context.player(), true);
+			}
+		});
 		ServerTickEvents.END_SERVER_TICK.register(Journeys::tick);
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer p && TRIPS.containsKey(p.getUUID())));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> turnBack(handler.player, false));
@@ -274,7 +281,11 @@ public final class Journeys {
 
 	/** The look of the land at {@code pos}, for the road screen. */
 	static int land(ServerLevel level, BlockPos pos) {
-		Holder<Biome> biome = level.getBiome(pos);
+		return land(level.getBiome(pos));
+	}
+
+	/** The look of the land of {@code biome}, for the road screen. */
+	static int land(Holder<Biome> biome) {
 		if (biome.is(Biomes.CHERRY_GROVE)) {
 			return BLOSSOM;
 		}

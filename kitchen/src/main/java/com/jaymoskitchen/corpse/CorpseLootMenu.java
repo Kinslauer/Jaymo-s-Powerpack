@@ -58,6 +58,23 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 	public final int fitted;
 	/** Whether a Reactor Implant is still in the body: worked out on the server, sent to the screen. */
 	private final net.minecraft.world.inventory.DataSlot reactor = net.minecraft.world.inventory.DataSlot.standalone();
+	/**
+	 * Andy (2026-12-09: "search should take some time ... like tarkov or arc raiders"): the body's slots that are searched, in
+	 * the order they turn up (its pockets, then its harness and fitted pieces; never what it wears or holds, which shows at
+	 * once, and nothing on a player's body). Worked out the same on both sides from the slots shown.
+	 */
+	private final int[] order;
+	/** Each slot's place in {@link #order}, -1 for one that isn't searched. */
+	private final int[] orderAt;
+	/** How many of {@link #order} have turned up, and how far (per cent) into the next the search is: both sides. */
+	private final net.minecraft.world.inventory.DataSlot found = net.minecraft.world.inventory.DataSlot.standalone(),
+		into = net.minecraft.world.inventory.DataSlot.standalone();
+	/** Server: who's searching, started sneaking, their skill's share, ticks into the next slot, when it last ran and next rummages. */
+	private @Nullable Player searcher;
+	private boolean sneaking;
+	private double pace = 1.0;
+	private int intoTicks;
+	private long lastRun, nextRummage;
 
 	/** Client side. */
 	public CorpseLootMenu(int id, Inventory inventory, Integer corpseId) {
@@ -106,7 +123,113 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 		}
 		this.reactor.set(!inventory.player.level().isClientSide() && corpse != null && corpse.reactorIn() ? 1 : 0);
 		addDataSlot(this.reactor);
+		// (Andy's picks: worn gear and hands show at once; a player's body shows everything at once)
+		java.util.List<Integer> searched = new java.util.ArrayList<>();
+		this.orderAt = new int[CorpseLoot.SIZE];
+		java.util.Arrays.fill(this.orderAt, -1);
+		if (!player && corpse != null) {
+			for (int i = CorpseLoot.GEAR; i < CorpseLoot.SIZE; i++) {
+				if (this.slots.get(i) instanceof Taken taken && taken.shown) {
+					this.orderAt[i] = searched.size();
+					searched.add(i);
+				}
+			}
+		}
+		this.order = searched.stream().mapToInt(Integer::intValue).toArray();
+		addDataSlot(this.found);
+		addDataSlot(this.into);
 		addStandardInventorySlots(inventory, player ? PLAYER_INVENTORY_X : this.harnessPlaces > 0 ? MOB_HARNESS_INVENTORY_X : 8, INVENTORY_Y);
+	}
+
+	/**
+	 * Server, as the screen opens: {@code player} goes on searching from the {@code already}-th slot they'd turned up before
+	 * ({@link CorpseSearch}), started sneaking or not.
+	 */
+	void beginSearch(Player player, int already, boolean sneaking) {
+		this.searcher = player;
+		this.sneaking = sneaking;
+		this.pace = CorpseSearch.paceOf(player) * (sneaking ? CorpseSearch.SNEAK_SLOW : 1.0);
+		this.found.set(Math.min(already, this.order.length));
+		this.into.set(0);
+		this.lastRun = player.level().getGameTime();
+		this.nextRummage = this.lastRun;
+	}
+
+	/** Whether this body is searched slot by slot (a mob's, with anything to search). */
+	public boolean searches() {
+		return this.order.length > 0;
+	}
+
+	/** Whether slot {@code index} has turned up (or is never searched). Both sides. */
+	public boolean turnedUp(int index) {
+		return this.orderAt == null || index < 0 || index >= this.orderAt.length || this.orderAt[index] < 0 || this.orderAt[index] < this.found.get();
+	}
+
+	/** Whether slot {@code index} is one that's searched (turned up or not). Both sides. */
+	public boolean searched(int index) {
+		return index >= 0 && index < this.orderAt.length && this.orderAt[index] >= 0;
+	}
+
+	/** Whether slot {@code index} is the one being searched now (the screen's turning mark). Both sides. */
+	public boolean searchingNow(int index) {
+		return index >= 0 && index < this.orderAt.length && this.orderAt[index] >= 0 && this.orderAt[index] == this.found.get();
+	}
+
+	/** How far (0-1) into the slot being searched now. */
+	public float searchProgress() {
+		return Math.min(1.0F, this.into.get() / 100.0F);
+	}
+
+	/** Server, every tick (the game sends a menu's changes each tick): the search goes on, a slot at a time. */
+	@Override
+	public void broadcastChanges() {
+		if (this.searcher != null && this.container instanceof CorpseLoot loot && this.found.get() < this.order.length
+			&& this.searcher.level() instanceof net.minecraft.server.level.ServerLevel level) {
+			long now = level.getGameTime();
+			this.intoTicks += (int) Math.max(0L, Math.min(20L, now - this.lastRun));
+			this.lastRun = now;
+			if (now >= this.nextRummage) {
+				this.nextRummage = now + CorpseSearch.RUMMAGE_EVERY;
+				CorpseSearch.rummage(level, this.searcher, loot.corpse, this.sneaking);
+			}
+			while (this.found.get() < this.order.length) {
+				if (restEmpty()) {
+					// (Andy, 2026-12-09: "empty slots at the end of the inventory search should fill instantly")
+					this.found.set(this.order.length);
+					this.into.set(0);
+					this.intoTicks = 0;
+					loot.corpse.setSearchedBy(this.searcher, this.found.get());
+					break;
+				}
+				ItemStack there = this.container.getItem(this.order[this.found.get()]);
+				int need = Math.max(1, (int) Math.ceil(CorpseSearch.ticks(there) * this.pace));
+				if (this.intoTicks < need) {
+					this.into.set(this.intoTicks * 100 / need);
+					break;
+				}
+				this.intoTicks -= need;
+				this.found.set(this.found.get() + 1);
+				this.into.set(0);
+				CorpseSearch.found(level, this.searcher, loot.corpse, there, this.sneaking);
+				loot.corpse.setSearchedBy(this.searcher, this.found.get());
+			}
+		}
+		super.broadcastChanges();
+	}
+
+	/** Server: whether every slot still to be searched is empty, so they all turn up at once. */
+	private boolean restEmpty() {
+		for (int i = this.found.get(); i < this.order.length; i++) {
+			if (!this.container.getItem(this.order[i]).isEmpty()) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	@Override
+	public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) {
+		return super.canTakeItemForPickAll(stack, slot) && (slot.index >= CorpseLoot.SIZE || turnedUp(slot.index));
 	}
 
 	/** The screen's width: wide for a player's body, wider for a mob's that wore harness. */
@@ -130,7 +253,8 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 
 	@Override
 	public boolean stillValid(Player player) {
-		return container.stillValid(player);
+		// (Andy's pick: a search stops when you walk out of reach)
+		return container.stillValid(player) && (!searches() || this.corpse == null || player.isWithinEntityInteractionRange(this.corpse, 1.0));
 	}
 
 	/** The parts a body can lose, in the order the screen lists them (button ids {@code CUT + i}). */
@@ -142,6 +266,15 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 	public static final int TAKE_ALL = 50;
 	/** Button id: cut out the Reactor Implant (Jaymo's Powers) still in the body. */
 	public static final int CUT_REACTOR = 60;
+	/** Button id: pull an arrow out of the body (Andy, 2026-12-09: "you can pull them from there"). */
+	public static final int PULL_ARROW = 70;
+	/** The arrow button: in the body's well, its bottom right corner, a slot's size. */
+	public static final int ARROWS_X = BODY_X + BODY_W - 19, ARROWS_Y = BODY_Y + BODY_H - 19;
+
+	/** Arrows still stuck in the body (both sides: the count is synced on the body). */
+	public int arrowsIn() {
+		return corpse == null ? 0 : corpse.arrowsIn();
+	}
 
 	/** Whether parts can be cut off this body here. */
 	public boolean canCutOff() {
@@ -185,6 +318,14 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 		}
 		if (id == TAKE_ALL) {
 			return takeAll(player);
+		}
+		if (id == PULL_ARROW) {
+			// whole or snapped, as each was rolled when it went in; a whole one goes in the puller's inventory
+			boolean pulled = loot.corpse.pullArrowFromScreen(player);
+			if (pulled) {
+				broadcastChanges();
+			}
+			return pulled;
 		}
 		int part = id == CUT_REACTOR ? CorpseEntity.PART_REACTOR : !canCutOff() ? 0 : id >= CUT && id < CUT + PARTS.length ? PARTS[id - CUT] : id >= CUT_GEAR && id < CUT_GEAR + CorpseLoot.GEAR ? partFor(id - CUT_GEAR) : 0;
 		if (part == 0 || !loot.corpse.pickCut(part, player)) {
@@ -245,8 +386,8 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 		container.stopOpen(player);
 	}
 
-	/** A slot on the body: take only. */
-	private static final class Taken extends Slot {
+	/** A slot on the body: take only, and only once it's turned up ({@link #turnedUp}). */
+	private final class Taken extends Slot {
 		private final @Nullable Identifier icon;
 		private final boolean onlyWhenFull, shown;
 
@@ -267,7 +408,8 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 			// gear attached to the body comes off only with the part under it (cut off from the screen)
 			CorpseEntity body = container instanceof CorpseLoot loot ? loot.corpse
 				: player.containerMenu instanceof CorpseLootMenu menu ? menu.corpse : null;
-			return super.mayPickup(player) && (getContainerSlot() >= CorpseLoot.GEAR || body == null || body.attachedParts(getItem()) < 0);
+			return super.mayPickup(player) && turnedUp(this.index)
+				&& (getContainerSlot() >= CorpseLoot.GEAR || body == null || body.attachedParts(getItem()) < 0);
 		}
 
 		@Override
@@ -278,7 +420,8 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 		@Override
 		public boolean isActive() {
 			// a horse's or a wolf's body armour, shown only when it wears some
-			return shown && (!onlyWhenFull || hasItem());
+			// (one still to be searched is drawn covered by the screen, never shown, hovered or taken)
+			return shown && (!onlyWhenFull || hasItem()) && turnedUp(this.index);
 		}
 
 		@Override

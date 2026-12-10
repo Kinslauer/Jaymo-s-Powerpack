@@ -132,7 +132,8 @@ public final class Battered {
 				continue;
 			}
 			// a night's rest in a bed sleeps it off
-			if (player.isSleepingLongEnough()) {
+			// (on Kingdoms' floor: every second night by a fire, Andy's pick)
+			if (player.isSleepingLongEnough() && com.jaymospowers.core.NightRest.clears(player)) {
 				clear(player);
 				player.sendOverlayMessage(Component.translatable("message.jaymospowers.wounds.battered_slept").withStyle(ChatFormatting.GREEN));
 				continue;

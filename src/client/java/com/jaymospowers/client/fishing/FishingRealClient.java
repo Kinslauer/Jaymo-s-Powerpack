@@ -71,7 +71,34 @@ public final class FishingRealClient {
     private FishingRealClient() {
     }
 
+    /**
+     * (Andy, 2026-12-09: "there should be an option to execute it there") with a live fish hanging from your hand, a tap of
+     * attack knocks it dead ({@code LiveFish.whack}) instead of swinging: taken before Combo Clash's string reads the key.
+     * With F held the bash's tap does the same ({@code BashClient}).
+     */
+    private static void whack(Minecraft minecraft) {
+        LocalPlayer player = minecraft.player;
+        if (player == null || minecraft.gui.screen() != null || !holdsLiveFish(player)) {
+            return;
+        }
+        boolean pressed = false;
+        while (minecraft.options.keyAttack.consumeClick()) {
+            pressed = true;
+        }
+        if (pressed && ClientPlayNetworking.canSend(com.jaymospowers.fishing.LiveFish.Whack.TYPE)) {
+            ClientPlayNetworking.send(com.jaymospowers.fishing.LiveFish.Whack.INSTANCE);
+        }
+    }
+
+    /** Whether {@code player} has a live fish in hand. */
+    private static boolean holdsLiveFish(Player player) {
+        com.jaymospowers.core.Carry.Carrying carrying = player.getAttached(com.jaymospowers.core.Carry.CARRYING);
+        Entity held = carrying == null ? null : player.level().getEntity(carrying.target());
+        return held != null && held.isAlive() && com.jaymospowers.fishing.LiveFish.isFish(held);
+    }
+
     public static void init() {
+        ClientTickEvents.START_CLIENT_TICK.register(com.jaymospowers.client.compat.ComboClashClient.BEFORE_CLASH, FishingRealClient::whack);
         ClientTickEvents.END_CLIENT_TICK.register(FishingRealClient::tick);
         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS,
                 JaymosPowers.id("fishing_tension"), FishingRealClient::render);

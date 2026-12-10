@@ -1,0 +1,10 @@
+{
+	"sort_index": 31,
+	"icon": "minecraft:textures/item/blaze_powder.png",
+	"contents": [
+		{
+			"type": "auto_populate",
+			"strategy": "jaymoskingdoms:nether"
+		}
+	]
+}

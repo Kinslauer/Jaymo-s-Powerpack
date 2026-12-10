@@ -479,12 +479,19 @@ public final class ZFighterPower implements Power {
 		ZFighterDemonRealm.init();
 		// the hellfire waste and the Master of the Abyss on his throne
 		ZFighterDemonThrone.init();
+		// (Z Fighter beat sheet V1 to V5) the demon realm's people, yard, squads, waste and pact
+		ZFighterDemonBeats.init();
 		ZFighterNetherList.init();
 		// the Darkened Chapel, where a demon master comes up to the corrupted
 		ZFighterChapel.init();
 		ZFighterStarts.init();
+		ZFighterMoonStart.init();
+		ZFighterVerdantStart.init();
+		ZFighterRustfallStart.init();
+		ZFighterDemonHome.init();
 		// the shared scene shots every Z Fighter quest can call: a power sensed far off, a foe arriving
 		ZFighterScenes.init();
+		ZFighterOpenings.init();
 		// the fight around a story foe: his words first, a friend's bean, what is done with him after, and the master's tasks
 		ZFighterWords.init();
 		ZFighterStoryFight.init();
@@ -2081,5 +2088,16 @@ public final class ZFighterPower implements Power {
 		return ZFighterFusion.power(player, ((0.75F + 0.0625F * Mastery.unlocked(player)) * form + (Fate.isAscended(player) ? 0.1F : 0.0F)) * trained
 			* ZFighterCorruption.kiFactor(player, live) * ZFighterBranchForms.kiFactor(player, live) * ZFighterOverburn.kiFactor(player))
 			* ZFighterRelease.factor(player);
+	}
+
+	/** (Andy's pick D4, draining) every cooldown it has running ends now. */
+	@Override
+	public void refresh(ServerPlayer player) {
+		ZFighterState s = state(player);
+		long now = player.level().getGameTime();
+		for (int i = 0; i < ZFighterState.SLOTS; i++) {
+			s = s.withCooldown(i, now, 0);
+		}
+		set(player, s);
 	}
 }

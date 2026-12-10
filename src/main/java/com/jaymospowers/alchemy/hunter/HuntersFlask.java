@@ -106,14 +106,32 @@ public class HuntersFlask extends Item {
 		return bottle.is(Items.POTION);
 	}
 
-	/** Adds up to {@code n} doses of what is already in {@code flask}; true if any went in. A flask with nothing in it takes none. */
+	/**
+	 * Adds up to {@code n} doses of what is already in {@code flask}, or of what it held last when it was drunk dry
+	 * ({@link Refills#WAS} on an empty flask); true if any went in. A flask that never held anything takes none.
+	 */
 	public static boolean topUp(ItemStack flask, int n) {
 		Contents c = flask.get(CONTENTS);
-		if (c == null || c.doses() >= DOSES) {
+		if (c == null) {
+			Refills.Was was = flask.get(Refills.WAS);
+			if (was == null || n <= 0) {
+				return false;
+			}
+			flask.remove(Refills.WAS);
+			flask.set(CONTENTS, new Contents(was.item(), was.grade(), Math.min(DOSES, n)));
+			return true;
+		}
+		if (c.doses() >= DOSES) {
 			return false;
 		}
 		flask.set(CONTENTS, new Contents(c.item(), c.grade(), Math.min(DOSES, c.doses() + n)));
 		return true;
+	}
+
+	/** Whether {@code flask} needs refilling: doses short of full, or drunk dry and remembering what it held. */
+	public static boolean needsRefill(ItemStack flask) {
+		Contents c = flask.get(CONTENTS);
+		return c == null ? flask.has(Refills.WAS) : c.doses() < DOSES;
 	}
 
 	/** A night's sleep over: every flask in the pack with the Refill enchantment is filled, if the sleeper has the knowledge. */
@@ -122,7 +140,7 @@ public class HuntersFlask extends Item {
 			return;
 		}
 		for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
-			if (stack.getItem() instanceof HuntersFlask && refills(stack) && doses(stack) > 0) {
+			if (stack.getItem() instanceof HuntersFlask && refills(stack) && (doses(stack) > 0 || stack.has(Refills.WAS))) {
 				topUp(stack, DOSES);
 			}
 		}
@@ -172,6 +190,7 @@ public class HuntersFlask extends Item {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.flask.full"));
 			return;
 		}
+		flask.remove(Refills.WAS);
 		flask.set(CONTENTS, new Contents(id, g, c == null ? 1 : c.doses() + 1));
 		ItemStack empty = bottle.getItem() instanceof DraughtItem ? Refills.spentPhial(bottle) : new ItemStack(Items.GLASS_BOTTLE);
 		bottle.shrink(1);
@@ -191,10 +210,22 @@ public class HuntersFlask extends Item {
 
 	@Override
 	public ItemStack finishUsingItem(ItemStack flask, Level level, LivingEntity user) {
-		Contents c = flask.get(CONTENTS);
-		if (c == null || !(level instanceof ServerLevel) || !(user instanceof ServerPlayer player)) {
-			return flask;
+		if (level instanceof ServerLevel && user instanceof ServerPlayer player) {
+			sip(flask, player);
 		}
+		return flask;
+	}
+
+	/**
+	 * One dose of {@code flask} drunk by {@code player} (the use of it, or a pick on the ] wheel's draught window). Drunk dry,
+	 * the flask remembers what it held ({@link Refills#WAS}), so spirit fills it again.
+	 */
+	public void sip(ItemStack flask, ServerPlayer player) {
+		Contents c = flask.get(CONTENTS);
+		if (c == null) {
+			return;
+		}
+		Level level = player.level();
 		ItemStack bottle = c.bottle();
 		if (bottle.getItem() instanceof DraughtItem d) {
 			Draughts.drink(player, d.draught(), Draughts.tier(bottle), this.longer, bottle);
@@ -206,10 +237,10 @@ public class HuntersFlask extends Item {
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_DRINK.value(), SoundSource.PLAYERS, 0.8F, 1.0F);
 		if (c.doses() <= 1) {
 			flask.remove(CONTENTS);
+			flask.set(Refills.WAS, new Refills.Was(c.item(), c.grade()));
 		} else {
 			flask.set(CONTENTS, new Contents(c.item(), c.grade(), c.doses() - 1));
 		}
-		return flask;
 	}
 
 	@Override

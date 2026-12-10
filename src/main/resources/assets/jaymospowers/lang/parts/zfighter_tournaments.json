@@ -37,7 +37,7 @@
   "invasion.jaymospowers.zfighter.android": "Android Legion",
   "invasion.jaymospowers.zfighter.ape": "Ape Horde",
   "invasion.jaymospowers.zfighter.demon": "Demon Host",
-  "bossbar.jaymospowers.zfighter_invasion": "%s at %s: wave %s of %s",
+  "bossbar.jaymospowers.zfighter_siege": "%s",
   "message.jaymospowers.zfighter_invasion": "The %s descends on %s!",
   "message.jaymospowers.zfighter_invasion_rules": "Hold the line: stay within %s blocks of the town (the wall of light). Outside it for %s seconds and you forfeit your share.",
   "message.jaymospowers.zfighter_invasion_prize_tp": "Prize, shared by how much you hurt them: up to %s TP (Z Fighters) or %s levels of experience.",

@@ -30,4 +30,12 @@ abstract class TrapDoorBlockMixin {
 			ci.cancel();
 		}
 	}
+
+	/** A secret hatch (a den's, a panic room's) parts like a curtain as it opens and flows shut ({@link com.jaymoskingdoms.SecretHatches}). */
+	@Inject(method = "playSound", at = @At("HEAD"))
+	private void jaymoskingdoms$curtain(@Nullable Player player, Level level, BlockPos pos, boolean open, CallbackInfo ci) {
+		if (level instanceof net.minecraft.server.level.ServerLevel server) {
+			com.jaymoskingdoms.SecretHatches.moved(server, pos, open);
+		}
+	}
 }

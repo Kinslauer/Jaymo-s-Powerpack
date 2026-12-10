@@ -157,6 +157,7 @@ public final class Future {
 		FutureMachines.init();
 		FutureOmens.init();
 		FutureRigs.init();
+		MawHoldouts.init();
 		FutureCars.init();
 		FutureOmenPilots.init();
 		FutureTroopers.init();

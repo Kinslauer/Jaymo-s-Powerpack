@@ -105,6 +105,8 @@ public final class FieryFeedback {
 			}
 		}
 		if (action.equals("hurt")) {
+			// (Fiery beasts) a beast flinches harder, whole body, on a big hit (Andy: "Flinch only")
+			BeastMomentsClient.hurt(entity, strength);
 			if (entity == minecraft.player) {
 				// A guarded hit arrives as "guard", never as "hurt".
 				hurtAt = ticks;

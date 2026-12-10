@@ -387,7 +387,10 @@ public final class ForestRangers {
 		if (tally >= SCOLD_FROM) {
 			return Component.translatable("dialogue.chat.jaymoskingdoms.ranger_scold", tally);
 		}
-		Component line = Component.translatable("dialogue.chat.jaymoskingdoms.ranger_opening." + player.getRandom().nextInt(OPENINGS));
+		// (Field Guide) one who knows the forest's beasts is greeted as one of their own
+		Component line = com.jaymoskingdoms.fieldguide.FieldGuideTies.watcher(player)
+			? Component.translatable("dialogue.chat.jaymoskingdoms.ranger_watcher." + player.getRandom().nextInt(com.jaymoskingdoms.fieldguide.FieldGuideTies.WATCHER_LINES))
+			: Component.translatable("dialogue.chat.jaymoskingdoms.ranger_opening." + player.getRandom().nextInt(OPENINGS));
 		if (Classes.classOf(player) == null) {
 			line = line.copy().append(" ").append(Component.translatable("dialogue.chat.jaymoskingdoms.ranger_offer"));
 		}
@@ -397,7 +400,11 @@ public final class ForestRangers {
 	/** {@code player} picked one of a ranger's {@link #ANSWERS}; the ranger's words go to {@code say}. */
 	public static void answered(ServerPlayer player, LivingEntity villager, String answer, java.util.function.Consumer<Component> say) {
 		switch (answer) {
-			case HUNT_ANSWER -> say.accept(Component.translatable("dialogue.chat.jaymoskingdoms.ranger_lesson." + player.getRandom().nextInt(LESSONS)));
+			case HUNT_ANSWER -> {
+				say.accept(Component.translatable("dialogue.chat.jaymoskingdoms.ranger_lesson." + player.getRandom().nextInt(LESSONS)));
+				// (Field Guide) and the beasts of that wood get pages, with the ranger's word on each
+				com.jaymoskingdoms.fieldguide.FieldGuideTies.taught(player, villager, com.jaymoskingdoms.fieldguide.FieldGuideTies.RANGER_WORD);
+			}
 			case WAY_ANSWER -> teach(player, villager);
 			case CLOAK_ANSWER -> say.accept(LeafCloak.sell(player));
 			case CHARM_ANSWER -> say.accept(Component.translatable(BoneCharm.carve(player) ? "dialogue.chat.jaymoskingdoms.ranger_charm_carved"

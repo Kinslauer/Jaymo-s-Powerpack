@@ -258,8 +258,8 @@ public final class MobRagdolls {
 	/**
 	 * Jaymo's Powers' grapple: {@code mob} hangs limp in someone's hands. With {@code both}, its two top torso corners (a
 	 * person's shoulders) are in the holder's right hand at {@code (rx, ry, rz)} and left hand at {@code (lx, ly, lz)}
-	 * (taken facing the holder, so its right shoulder in their left hand); otherwise one hand at {@code (rx, ry, rz)}
-	 * has it by the scruff (a person's neck, a beast's shoulder). Called every tick of the hold: the rest of the body
+	 * (taken facing the holder, so its right shoulder in their left hand); a beast is held by the scruff of its neck in
+	 * the right hand and its back in the left instead; otherwise one hand at {@code (rx, ry, rz)} has it round its middle. Called every tick of the hold: the rest of the body
 	 * hangs and swings from the hands, and it doesn't get up while held. Not yet limp, it goes limp standing as it
 	 * stands, if it may ({@link #may}). Whether it's held limp now (false: Powers holds it its old way).
 	 */
@@ -301,18 +301,46 @@ public final class MobRagdolls {
 		}
 		limp.gripped = true;
 		RagdollBody body = limp.body;
-		if (both) {
+		RagdollRig rig = body.rig;
+		if (both && rig.shape == RagdollRig.Shape.QUADRUPED) {
+			// (Andy, 2026-12-08) a beast: one hand on the scruff of its neck (the holder's right), one on its back, the two
+			// set as far apart as they are on its body so the hold doesn't stretch it; it hangs between them
+			double dx = lx - rx, dz = lz - rz;
+			double flat = Math.sqrt(dx * dx + dz * dz);
+			if (flat < 1.0E-4) {
+				dx = 1.0;
+				dz = 0.0;
+				flat = 1.0;
+			}
+			dx /= flat;
+			dz /= flat;
+			double span = Math.abs(rig.restZ[RagdollRig.SNOUT] - rig.restZ[RagdollRig.MIDDLE]);
+			double mx = (rx + lx) * 0.5, my = (ry + ly) * 0.5, mz = (rz + lz) * 0.5;
+			double drop = rig.restY[RagdollRig.SNOUT] - rig.restY[RagdollRig.MIDDLE];
+			body.grip(0, RagdollRig.SNOUT, mx - dx * span * 0.5, my, mz - dz * span * 0.5);
+			body.grip(1, RagdollRig.MIDDLE, mx + dx * span * 0.5, my - drop, mz + dz * span * 0.5);
+		} else if (both) {
 			// facing the holder: its right shoulder is on their left
 			body.grip(0, RagdollRig.TOP_RIGHT, lx, ly, lz);
 			body.grip(1, RagdollRig.TOP_LEFT, rx, ry, rz);
 		} else {
-			int scruff = body.rig.shape == RagdollRig.Shape.HUMANOID ? RagdollRig.NECK : RagdollRig.TOP_RIGHT;
-			body.grip(0, scruff, rx, ry, rz);
+			// (Andy, 2026-12-08) something small is taken one-handed round its middle
+			body.grip(0, middle(rig), rx, ry, rz);
 			body.gripOne();
 		}
 		limp.ticks = 0;
 		limp.still = 0;
 		return true;
+	}
+
+	/** Where a one-handed grab takes hold: the middle of the body (a person's chest, a beast's or block's middle). */
+	private static int middle(RagdollRig rig) {
+		return switch (rig.shape) {
+			case HUMANOID -> RagdollRig.CHEST;
+			case QUADRUPED -> RagdollRig.MIDDLE;
+			case BOX -> RagdollRig.BOX_MIDDLE;
+			case CHAIN -> Math.min(rig.count - 1, RagdollRig.CHAIN_FIRST + (rig.count - RagdollRig.CHAIN_FIRST) / 2);
+		};
 	}
 
 	/** Jaymo's Powers' grapple lets go of {@code mob}: it drops and lies as a blow would have left it, then gets up. */

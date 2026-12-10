@@ -44,6 +44,10 @@ import net.minecraft.world.phys.Vec3;
  * {@link #NEAREST} to {@link #FURTHEST} blocks, then is {@link #GUARD_RELOAD} ticks loading, fighting with the butt
  * meanwhile. His shot spares his own side ({@link Javelins#harms}) and his own realm's ground, as a wall gun's does.</li>
  * </ul>
+ * With TaCZ in (Andy, 2026-12-09: "everyone uses it"), the gun is Jaymo's Powers' TaCZ musketoon ({@link #TACZ}) in
+ * everyone's hands: a guard is handed that one, and a player's loads with R from the cannonballs in the pack (7 s) and
+ * fires with the click; its shot is still this ball, thrown here as TaCZ fires it ({@link #taczFired}), with the kick
+ * and the shove. Kingdoms' own item is only for a pack without TaCZ (Jaymo's Powers swaps any that turns up).
  */
 public final class Musketoon {
 	/** A player holds use this long (ticks) to load it. */
@@ -73,6 +77,8 @@ public final class Musketoon {
 	public static final TagKey<Item> SHOT = TagKey.create(Registries.ITEM, JaymosKingdoms.id("musketoon_shot"));
 
 	public static Item ITEM;
+	/** Jaymo's Powers' TaCZ musketoon's gun name. */
+	static final String TACZ = "musketoon";
 
 	/** The guards carrying one, and when each may fire next (game time). */
 	private static final Map<PathfinderMob, Long> GUNNERS = new WeakHashMap<>();
@@ -84,11 +90,81 @@ public final class Musketoon {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("musketoon"));
 		ITEM = Registry.register(BuiltInRegistries.ITEM, key, new Gun(new Item.Properties().setId(key).durability(DURABILITY)));
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-			if (entity instanceof PathfinderMob mob && mob instanceof Worker && mob.getMainHandItem().is(ITEM)) {
+			if (entity instanceof PathfinderMob mob && mob instanceof Worker && is(mob.getMainHandItem())) {
 				GUNNERS.putIfAbsent(mob, 0L);
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Musketoon::tick);
+		hookTacz();
+	}
+
+	/** A musketoon: Kingdoms' own, or the TaCZ one. */
+	static boolean is(ItemStack stack) {
+		return ITEM != null && stack.is(ITEM) || TaczGuns.is(stack, TACZ);
+	}
+
+	/** One to hand a guard: the TaCZ musketoon with TaCZ in, else Kingdoms' own. */
+	static ItemStack stack() {
+		ItemStack gun = TaczGuns.gun(TACZ);
+		return gun.isEmpty() ? new ItemStack(ITEM) : gun;
+	}
+
+	/** TaCZ's gun fire, heard by reflection (nothing of TaCZ is compiled against): a player's TaCZ musketoon going off. */
+	private static void hookTacz() {
+		if (!TaczGuns.LOADED) {
+			return;
+		}
+		try {
+			Class<?> event = Class.forName("com.tacz.guns.api.event.common.GunFireEvent");
+			Class<?> callback = Class.forName("com.tacz.guns.api.event.common.GunFireEvent$Callback");
+			java.lang.reflect.Method shooter = event.getMethod("getShooter"), stack = event.getMethod("getGunItemStack"),
+				side = event.getMethod("getLogicalSide");
+			Object listener = java.lang.reflect.Proxy.newProxyInstance(Musketoon.class.getClassLoader(), new Class<?>[] {callback}, (proxy, method, args) -> {
+				if (method.getDeclaringClass() == Object.class) {
+					return switch (method.getName()) {
+						case "hashCode" -> System.identityHashCode(proxy);
+						case "equals" -> proxy == args[0];
+						default -> "Musketoon";
+					};
+				}
+				try {
+					Object fired = args[0];
+					if ("SERVER".equals(String.valueOf(side.invoke(fired))) && shooter.invoke(fired) instanceof Player who
+						&& who.level() instanceof ServerLevel level && stack.invoke(fired) instanceof ItemStack held && TaczGuns.is(held, TACZ)) {
+						taczFired(level, who, held);
+					}
+				} catch (ReflectiveOperationException | RuntimeException e) {
+					// never get in the way of the shot itself
+				}
+				return null;
+			});
+			@SuppressWarnings("unchecked")
+			net.fabricmc.fabric.api.event.Event<Object> hook = (net.fabricmc.fabric.api.event.Event<Object>)event.getField("CALLBACK").get(null);
+			hook.register(listener);
+		} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't hook TaCZ's gun fire for the musketoon's ball: {}", e.toString());
+		}
+	}
+
+	/**
+	 * A player's TaCZ musketoon went off (TaCZ's own shot is a harmless puff; its sound, flash and Jaymo's Powers' blast are
+	 * already TaCZ's): the ball, the deafening, the kick up and the shove back.
+	 */
+	static void taczFired(ServerLevel level, Player player, ItemStack gun) {
+		Vec3 dir = player.getLookAngle();
+		Vec3 muzzle = player.getEyePosition().add(dir.scale(1.0)).add(0.0, -0.15, 0.0);
+		Cannonball.shot(level, player, muzzle, dir, DAMAGE, PIT);
+		Deafened.blast(level, muzzle, Deafened.MUZZLE);
+		kick(player);
+		player.awardStat(Stats.ITEM_USED.get(gun.getItem()));
+	}
+
+	/** The shot throws {@code player}'s aim up and shoves him back. */
+	private static void kick(Player player) {
+		player.setXRot(player.getXRot() - KICK);
+		Vec3 back = player.getLookAngle().scale(-RECOIL);
+		player.push(back.x, 0.05, back.z);
+		player.syncVelocity = true;
 	}
 
 	static boolean loaded(ItemStack stack) {
@@ -112,7 +188,7 @@ public final class Musketoon {
 
 	/** A caravan's guard takes up a musketoon (his blade put away) and his few balls. */
 	static void arm(ServerLevel level, PathfinderMob guard) {
-		guard.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ITEM));
+		guard.setItemSlot(EquipmentSlot.MAINHAND, stack());
 		guard.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
 		// (a guard who's killed leaves his gun where he falls, whole: the only way to come by one)
 		guard.setDropChance(EquipmentSlot.MAINHAND, DROP);
@@ -123,7 +199,7 @@ public final class Musketoon {
 	/** Whether {@code mob} carries one. */
 	static boolean holds(LivingEntity mob) {
 		// (or slung at the belt while the sidearm is out: Sidearms)
-		return mob.getMainHandItem().is(ITEM) || Sidearms.belt(mob).is(ITEM);
+		return is(mob.getMainHandItem()) || is(Sidearms.belt(mob));
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -223,10 +299,7 @@ public final class Musketoon {
 			if (level instanceof ServerLevel server) {
 				gun.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
 				fire(server, player, gun, player.getLookAngle());
-				player.setXRot(player.getXRot() - KICK);
-				Vec3 back = player.getLookAngle().scale(-RECOIL);
-				player.push(back.x, 0.05, back.z);
-				player.syncVelocity = true;
+				kick(player);
 				player.awardStat(Stats.ITEM_USED.get(this));
 				gun.hurtAndBreak(1, player, player.getUsedItemHand());
 			}

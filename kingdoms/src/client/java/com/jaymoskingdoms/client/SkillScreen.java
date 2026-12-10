@@ -321,6 +321,49 @@ final class SkillScreen extends Screen {
 	/** Whether the Redistribute button was pressed once and waits for a second press to confirm. */
 	private boolean redistributeArmed;
 
+	/** (Andy 2026-12-09) Holding left click on an attribute keeps investing: the row held, the points per send, the points still to send. */
+	private Stats.@Nullable Stat holdStat;
+	private int holdStep, holdBudget, holdTicks, holdNext;
+	/** Ticks before a held press starts repeating (0.4 s). */
+	static final int HOLD_DELAY = 8;
+
+	/** The gap between repeats: every 4 ticks (5 a second) at first, every 2 after a second held, every tick after two. */
+	private static int holdGap(int held) {
+		return held < HOLD_DELAY + 20 ? 4 : held < HOLD_DELAY + 40 ? 2 : 1;
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		Stats.Stat stat = holdStat;
+		if (stat == null) {
+			return;
+		}
+		if (!stats || this.minecraft.player == null || holdBudget <= 0
+			|| !this.minecraft.mouseHandler.isLeftPressed()) {
+			holdStat = null;
+			return;
+		}
+		// only while the cursor stays on the row pressed
+		double scale = (double)this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth();
+		double mx = this.minecraft.mouseHandler.xpos() * scale, my = this.minecraft.mouseHandler.ypos() * scale;
+		if (statAt(mx, my) != stat || Stats.blocked(this.minecraft.player, progress(), stat) != null) {
+			holdStat = null;
+			return;
+		}
+		holdTicks++;
+		if (holdTicks < holdNext) {
+			return;
+		}
+		holdNext = holdTicks + holdGap(holdTicks);
+		int n = Math.min(holdStep, holdBudget);
+		holdBudget -= n;
+		// the server checks every send against the points and the cap again
+		ClientPlayNetworking.send(new Stats.Raise(stat.ordinal(), n));
+		float pitch = 1.0F + Math.min(0.5F, holdTicks / 80.0F);
+		this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), pitch, 0.5F));
+	}
+
 	private int redistributeY() {
 		return listBottom() + 4;
 	}
@@ -1740,9 +1783,21 @@ final class SkillScreen extends Screen {
 		Stats.Stat stat = statAt(event.x(), event.y());
 		if (stat != null) {
 			if (this.minecraft.player != null && Stats.blocked(this.minecraft.player, progress(), stat) == null) {
-				// (0.7.540) shift-click: ten at once
-				ClientPlayNetworking.send(new Stats.Raise(stat.ordinal(), event.hasShiftDown() ? Stats.SHIFT_STEP : 1));
+				// (0.7.540) shift-click: SHIFT_STEP at once
+				int step = event.hasShiftDown() ? Stats.SHIFT_STEP : 1;
+				ClientPlayNetworking.send(new Stats.Raise(stat.ordinal(), step));
 				this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+				if (event.button() == 0) {
+					// held down, it keeps investing (tick); budget = what the bar and the points allow as this screen sees them now
+					Skills.Progress p = progress();
+					int budget = Math.min(Stats.points(this.minecraft.player, p),
+						Stats.cap(this.minecraft.player) - Stats.value(this.minecraft.player, p, stat));
+					holdStat = stat;
+					holdStep = step;
+					holdBudget = budget - step;
+					holdTicks = 0;
+					holdNext = HOLD_DELAY;
+				}
 			}
 			return true;
 		}
@@ -1804,6 +1859,7 @@ final class SkillScreen extends Screen {
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent event) {
+		holdStat = null;
 		if (pressed) {
 			pressed = false;
 			Skills.Perk perk = pressedPerk;

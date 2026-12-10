@@ -708,6 +708,9 @@ public final class Trees {
 			// (the last log of a trunk: nothing stood on it but its leaves, which wither)
 			return 1;
 		}
+		if (sink == null && cutter instanceof ServerPlayer feller) {
+			TreeDeeds.felled(feller, cut, ring.size(), way != null);
+		}
 		if (sink == null && cutter instanceof ServerPlayer player && FelledCompat.loaded()) {
 			int felled = FelledCompat.fell(level, cut, above, player, way);
 			if (felled > 0) {
@@ -913,6 +916,9 @@ public final class Trees {
 			tree.carried(speed);
 			if (byPlayer) {
 				tree.markByPlayer();
+			}
+			if (byPlayer || by instanceof FallingTree hitter && hitter.byPlayer()) {
+				TreeDeeds.knocked(level, foot);
 			}
 		}
 		return logs.size();

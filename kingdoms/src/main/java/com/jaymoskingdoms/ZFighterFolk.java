@@ -15,6 +15,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -53,7 +54,7 @@ public final class ZFighterFolk {
 	 * ({@link #SMALL_TALKERS}: an Omen's pilot, a galactic patrolman) keep a joke and a story too ({@link #keeps}).
 	 */
 	static final Set<String> KEPT = Set.of(Careers.ANSWER, TRAINING, "chat");
-	static final Set<String> SMALL_TALKERS = Set.of("omen_pilot", "patrolman", "future_survivor");
+	static final Set<String> SMALL_TALKERS = Set.of("omen_pilot", "patrolman", "future_survivor", "demon_folk");
 	static final Set<String> SMALL_TALK = Set.of("joke", "story");
 	/** How far they may be pushed from their post before they step back (blocks), and how far they look for someone to face. */
 	static final double POST_SLACK = 1.5, LOOK_RANGE = 8.0;
@@ -84,6 +85,18 @@ public final class ZFighterFolk {
 	 * ({@link #android}).
 	 */
 	public static final String ANDROID_TAG = "jaymospowers_future_android", ANDROID_KIND = "future_android";
+	/**
+	 * (Z Fighter beat sheet O1, O3, O4) Powers' souls in the Other World: the world's recently dead in the queue at the Judge's
+	 * hall, spirits on the road with an errand for the living, and the halos round the ring. Each wears the face and clothes
+	 * they had ({@link OtherWorldFolk#soul}) and a halo (the client's {@code VillagerLooks}). Held at their post like the
+	 * others; Powers turns their heads.
+	 */
+	public static final String SOUL_TAG = "jaymospowers_soul", SOUL_KIND = "soul";
+	/**
+	 * (Z Fighter beat sheet V1, V3) Powers' demon folk, the people of a demon village: ash-skinned and small-horned (the
+	 * client's {@code VillagerLooks}), names and faces of MCA's own. Powers walks them round their yard.
+	 */
+	public static final String DEMON_TAG = "jaymospowers_demon_folk", DEMON_KIND = "demon_folk";
 	/** The share of the future's androids born Bio-built (Andy: "some bio built, but mostly android earthlings"). */
 	static final float ANDROID_BIOBUILT = 0.25F;
 
@@ -111,7 +124,9 @@ public final class ZFighterFolk {
 		Map.entry(SURVIVOR_TAG, SURVIVOR_KIND),
 		Map.entry(ANDROID_TAG, ANDROID_KIND),
 		// (the Tinkerer's Children) his runaway test unit, a Bio-built farmhand: BioFarmhand walks and talks for it
-		Map.entry(BioFarmhand.TAG, BioFarmhand.KIND));
+		Map.entry(BioFarmhand.TAG, BioFarmhand.KIND),
+		Map.entry(SOUL_TAG, SOUL_KIND),
+		Map.entry(DEMON_TAG, DEMON_KIND));
 	/**
 	 * (0.7.405) Andy: the Judge's MCA screen said "Jobless" and "Mood: Depressed". Which character they are ({@link #KINDS}),
 	 * synced so MCA's screen shows their part and bearing in place of a trade and a mood ({@code McaZFighterInfoMixin}).
@@ -228,6 +243,62 @@ public final class ZFighterFolk {
 		return McaBridge.survivor(level, at, yaw, female, home);
 	}
 
+	/**
+	 * Called by Powers (reflection): one of the future's survivors as {@link #survivor}, but someone already met, named
+	 * {@code name} and wearing the look kept by {@link #look} (a Maw salvager's crewmate going to live at a holdout).
+	 */
+	public static @Nullable LivingEntity survivor(ServerLevel level, Vec3 at, float yaw, BlockPos home, String name, CompoundTag look) {
+		if (!McaCompat.LOADED) {
+			return null;
+		}
+		PathfinderMob one = McaBridge.survivor(level, at, yaw, look.getBooleanOr("female", false), home);
+		if (one != null) {
+			McaBridge.wear(one, look);
+			McaBridge.rename(one, name);
+		}
+		return one;
+	}
+
+	/** How {@code e} looks (MCA's genes, clothes, hair, gender), to be worn again. Empty without MCA. */
+	public static CompoundTag look(Entity e) {
+		return McaCompat.LOADED ? McaBridge.look(e) : new CompoundTag();
+	}
+
+	/**
+	 * Called by Powers (reflection): someone come to live in a town at {@code at} (the Pale Moon's last miner, home on a
+	 * player's pod): a grown MCA villager named {@code name} in the look kept by {@link #look}, taken in by MCA as any
+	 * newcomer. Null without MCA.
+	 */
+	public static @Nullable LivingEntity settler(ServerLevel level, Vec3 at, String name, CompoundTag look) {
+		if (!McaCompat.LOADED) {
+			return null;
+		}
+		return McaBridge.settler(level, at, name, look);
+	}
+
+	/**
+	 * Called by Powers (reflection): a Verdant-born fighter's foster mother (Z Fighter beat sheet wave 6, q12 and q13), a grown
+	 * MCA villager of the village at {@code at} facing {@code yaw}, kept for good, living round {@code home} (the house they
+	 * wake in), set as {@code child}'s mother in MCA's family tree. Null without MCA.
+	 */
+	public static @Nullable LivingEntity fosterMother(ServerLevel level, Vec3 at, float yaw, BlockPos home, ServerPlayer child) {
+		if (!McaCompat.LOADED) {
+			return null;
+		}
+		return McaBridge.fosterMother(level, at, yaw, home, child);
+	}
+
+	/**
+	 * Called by Powers (reflection): {@code e} (an MCA villager) goes by {@code name} and wears the look kept by {@link #look}:
+	 * someone met before and seen again (a Rustfall miner who got a fighter out of the mine). Nothing without MCA.
+	 */
+	public static void dress(LivingEntity e, String name, CompoundTag look) {
+		if (McaCompat.LOADED && e instanceof PathfinderMob mob) {
+			McaBridge.wear(mob, look);
+			McaBridge.rename(mob, name);
+		}
+	}
+
 	/** The Mad Tinkerer on the road (Powers' {@code TinkererVisits}): Powers drives him, he has no post. */
 	static final String TINKERER_ROAD_TAG = "jaymospowers_tinkerer_road";
 
@@ -251,7 +322,7 @@ public final class ZFighterFolk {
 			|| mob.entityTags().contains(HUNTER_FLED_TAG) || mob.entityTags().contains(WARD_TAG) || mob.entityTags().contains(TROOPER_TAG)
 			|| mob.entityTags().contains(SURVIVOR_TAG) || mob.entityTags().contains(ANDROID_TAG)
 			|| mob.entityTags().contains(TINKERER_ROAD_TAG) || mob.entityTags().contains(BioFarmhand.TAG)
-			|| mob.entityTags().contains(PowersCompat.LED_TAG)) {
+			|| mob.entityTags().contains(PowersCompat.LED_TAG) || mob.entityTags().contains(DEMON_TAG)) {
 			// (0.7.348) an Omen's pilot: Powers walks them to whoever they're curious about, and has them look
 			// ((0.7.359) a galactic patrolman: Powers walks them round the town and into fights)
 			// ((0.7.446) the band hunter: Powers walks him down his prey, and off once he's beaten)
@@ -262,6 +333,10 @@ public final class ZFighterFolk {
 		if (mob.hasHome() && mob.distanceToSqr(Vec3.atBottomCenterOf(mob.getHomePosition())) > POST_SLACK * POST_SLACK && !mob.isPassenger()) {
 			Vec3 post = Vec3.atBottomCenterOf(mob.getHomePosition());
 			mob.teleportTo(post.x, post.y, post.z);
+		}
+		if (SOUL_KIND.equals(kind)) {
+			// (O1) one of the dead: they face where they stand, unless Powers turns their head (to the one who killed them)
+			return true;
 		}
 		Player near = level.getNearestPlayer(mob, LOOK_RANGE);
 		if (near != null) {
@@ -285,7 +360,7 @@ public final class ZFighterFolk {
 		String kind = kind(e);
 		// (an Omen's pilot and a survivor keep MCA's own clothes: no outfits of ours; a trooper's are under the Rig)
 		return kind == null ? null : PILOT_KIND.equals(kind) || TROOPER_KIND.equals(kind) || SURVIVOR_KIND.equals(kind) || ANDROID_KIND.equals(kind)
-			|| BioFarmhand.KIND.equals(kind) ? List.of()
+			|| BioFarmhand.KIND.equals(kind) || SOUL_KIND.equals(kind) || DEMON_KIND.equals(kind) ? List.of()
 			: Uniforms.zfighter(kind);
 	}
 

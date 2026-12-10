@@ -131,7 +131,10 @@ public final class HeritageLooks extends RenderLayer<AvatarRenderState, PlayerMo
 		RUBBERFOLK(Heritage.Kind.RUBBERFOLK, "rubberfolk", 1, 0, Eyes.NEVER, 0),
 		// (0.7.490) the beastfolk's fur, ears and tail (their variants add the rest) and the Hollow's drained pallor and cold eyes
 		BEASTFOLK(Heritage.Kind.BEASTFOLK, "beastfolk", 1, 0xFFFFD27A, Eyes.NIGHT, 0),
-		HOLLOW(Heritage.Kind.HOLLOW, "hollow", 1, 0xFFBEEBDC, Eyes.ALWAYS, 0);
+		HOLLOW(Heritage.Kind.HOLLOW, "hollow", 1, 0xFFBEEBDC, Eyes.ALWAYS, 0),
+		// (Andy's nanite pick B6) the Swarm pass for human: no marks, no eyes; only a faint amethyst seam light under the skin
+		// while their nanites are at work ({@link #mood}, textures from {@code kingdoms/tools/gen_swarm_look.py})
+		SWARM(Heritage.Kind.SWARM, "swarm", 1, 0, Eyes.NEVER, 0);
 
 		final Heritage.Kind heritage;
 		final Identifier[] skin, glow;
@@ -204,6 +207,9 @@ public final class HeritageLooks extends RenderLayer<AvatarRenderState, PlayerMo
 	 */
 	static final int STORM_CALM_GLOW = 0xFF505A64, STORM_GLOW = 0xFFB4B4B4, STORM_FLICKER = 11, DEEP_PULSE_TICKS = 60;
 	static final float DEEP_PULSE_LOW = 0.35F;
+	/** The Swarm's seam light: how long one slow breath of it takes (ticks), and how dim to how bright (0 to 1). */
+	static final int SWARM_PULSE_TICKS = 60;
+	static final float SWARM_LOW = 0.35F, SWARM_HIGH = 0.7F;
 
 	public static final RenderStateDataKey<Look> KEY = RenderStateDataKey.create(() -> "jaymoskingdoms:heritage_look");
 
@@ -341,6 +347,15 @@ public final class HeritageLooks extends RenderLayer<AvatarRenderState, PlayerMo
 				yield t % STORM_FLICKER == 0 ? -1 : STORM_GLOW;
 			}
 			case DRAGONBLOOD -> entity.level().isDarkOutside() ? -1 : 0;
+			case SWARM -> {
+				// faint, breathing slowly, and only while a nanite power is in use (Jaymo's Powers)
+				if (!(entity instanceof Player player) || !PowersCover.nanitesAtWork(player)) {
+					yield 0;
+				}
+				float wave = 0.5F + 0.5F * Mth.sin((entity.tickCount + entity.getId() * 11) * Mth.TWO_PI / SWARM_PULSE_TICKS);
+				int g = Math.round(255 * (SWARM_LOW + (SWARM_HIGH - SWARM_LOW) * wave));
+				yield 0xFF000000 | g << 16 | g << 8 | g;
+			}
 			case DEEPBORN -> {
 				float wave = 0.5F + 0.5F * Mth.sin((entity.tickCount + entity.getId() * 13) * Mth.TWO_PI / DEEP_PULSE_TICKS);
 				int g = Math.round(255 * (DEEP_PULSE_LOW + (1.0F - DEEP_PULSE_LOW) * wave));

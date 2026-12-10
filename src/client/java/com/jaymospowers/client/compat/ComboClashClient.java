@@ -145,6 +145,8 @@ public final class ComboClashClient {
 		ClientPreAttackCallback.EVENT.register(BEFORE_CLASH, (minecraft, player, clickCountArg) -> {
 			// send Held(true) before Combo Clash's own pre-attack sends C2SAction(M1), so the server knows LMB is held on tick 0
 			syncHeld(minecraft, active());
+			// (busy-fighting picks) a swing raises a lowered guard: combat mode is back on for the lock
+			LockOnClient.guardDown = -1;
 			return false;
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(ComboClashClient::tick);
@@ -184,6 +186,10 @@ public final class ComboClashClient {
 		playerOn = on;
 		if (!on) {
 			calm();
+			// (busy-fighting picks) locked on one of the people fighting you: your guard goes down to them, to talk
+			LockOnClient.lowerGuard();
+		} else {
+			LockOnClient.guardDown = -1;
 		}
 	}
 
@@ -206,6 +212,12 @@ public final class ComboClashClient {
 	 */
 	private static void rouse(Minecraft minecraft, LocalPlayer player) {
 		long now = player.level().getGameTime();
+		if (LockOnClient.guardLowered()) {
+			// (busy-fighting picks) guard lowered to talk: nothing rouses it until it's raised again
+			rousedUntil = 0L;
+			lastHurtTime = player.hurtTime;
+			return;
+		}
 		boolean hit = player.hurtTime > lastHurtTime && player.getLastDamageSource() != null
 			&& player.getLastDamageSource().getEntity() instanceof net.minecraft.world.entity.LivingEntity by && by != player;
 		lastHurtTime = player.hurtTime;
@@ -359,12 +371,13 @@ public final class ComboClashClient {
 		ItemStack main = player.getMainHandItem();
 		return player.isShiftKeyDown() || airTicks >= AIR_TICKS || player.getAbilities().flying || digging(minecraft, player, main) || FinisherClient.aimingAtHelpless(minecraft)
 			|| Lash.isFlail(main) || Lash.isWhip(main) || com.jaymospowers.client.combat.SpearCouch.spear(main) || player.isUsingItem() || Guard.raised(player)
-			|| DinoClient.riddenDino() != null || player.getAttached(GravityPower.GRIP) != null || Ledge.onLedge(player)
+			|| DinoClient.riddenDino() != null || player.getAttached(GravityPower.GRIP) != null && !com.jaymospowers.client.power.gravity.GravityPowerClient.juggleBlow(minecraft, player) || Ledge.onLedge(player)
 			|| WebSymbioteClient.inputLocked()
 			|| ZFighterGrab.holding(player) || ApeSmashClient.holdsAttack(minecraft) || RaceHoldClient.holding() || ZFighterPowerClient.holdCombo()
 			|| ChronoFlowClient.ownsAttack(player) || WindStaffSurge.eligible(player) || com.jaymospowers.combat.Seize.grappling(player)
 			|| com.jaymospowers.client.combat.BashClient.holdsAttack(minecraft)
-			|| com.jaymospowers.client.power.darktide.DarktidePowerClient.holdingStrong();
+			|| com.jaymospowers.client.power.darktide.DarktidePowerClient.holdingStrong()
+			|| com.jaymospowers.client.armory.BayonetClient.ownsAttack(player);
 	}
 
 	/** At a block: a pick, shovel or hoe always digs it; anything else does when there's no fight about. */
@@ -394,11 +407,20 @@ public final class ComboClashClient {
 			playerOn = mode;
 			if (!mode) {
 				calm();
+				// (busy-fighting picks) locked on one of the people fighting you: your guard goes down to them, to talk
+				LockOnClient.lowerGuard();
+			} else {
+				LockOnClient.guardDown = -1;
 			}
+		}
+		if (LockOnClient.guardDown >= 0 && !LockOnClient.guardLowered()) {
+			// the lock let go of them, or moved on: the guard is up again
+			LockOnClient.guardDown = -1;
 		}
 		boolean fit = !player.isSpectator() && !ComboClashCompat.cantFight(player);
 		rouse(minecraft, player);
-		boolean roused = player.level().getGameTime() < rousedUntil;
+		// (busy-fighting picks) your guard lowered to talk: their blows don't put it back up, only your swing, the key, or a new lock
+		boolean roused = !LockOnClient.guardLowered() && player.level().getGameTime() < rousedUntil;
 		// a lock on someone who means to fight (a monster, or anyone set on a fight) puts it on; a lock on someone to talk to
 		// leaves it as the player has it, the social lock's dot (LockOnClient#soft)
 		boolean want = fit && (playerOn || roused || ChronoFlow.on(player) || LockOnClient.fightLock());

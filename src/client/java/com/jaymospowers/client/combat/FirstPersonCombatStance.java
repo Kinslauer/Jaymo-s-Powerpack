@@ -25,6 +25,9 @@ public final class FirstPersonCombatStance {
 	/** Exponential smoothing rate (per second) for weapon stance transitions so switching weapons or lines glides smoothly. */
 	private static final float SMOOTH = 14.0F;
 
+	/** The bare fists' guard, from vanilla's own low arm: in toward the middle, up, back toward you (blocks), tipped up, turned in, rolled (degrees). */
+	static final float FIST_IN = -0.08F, FIST_UP = 0.1F, FIST_BACK = 0.05F, FIST_TILT = -12.0F, FIST_TURN = -12.0F, FIST_ROLL = 6.0F;
+
 	private static long lastNanos;
 	private static float curX, curY, curZ, curPitch, curYaw, curRoll;
 
@@ -172,15 +175,17 @@ public final class FirstPersonCombatStance {
 			return true;
 		}
 
-		// Bare-handed combat guard: both fists framing the bottom corners, keeping ~80% of the center clear
+		// Bare-handed combat guard: both fists up in the bottom corners, keeping the center clear. (2026-12-09) Andy: "the
+		// fist combat stance seems to have disappeared": sunk 0.13 and tipped 16 degrees down from vanilla's low arm, the
+		// fists sat below the screen. Now raised into the corners and tipped up, the way a guard is held.
 		if (player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty()) {
 			int stance = GuardStances.stance(player);
-			float stanceY = stance == GuardStances.HIGH ? 0.05F : stance == GuardStances.LOW ? -0.05F : 0.0F;
+			float stanceY = stance == GuardStances.HIGH ? 0.04F : stance == GuardStances.LOW ? -0.04F : 0.0F;
 			float bob = Mth.sin((player.tickCount + partialTicks) * 0.14F) * 0.012F;
-			pose.translate(side * -0.06F, -0.13F + stanceY + bob, -0.04F);
-			pose.rotateDegrees(Axis.XP, 16.0F);
-			pose.rotateDegrees(Axis.YP, side * -14.0F);
-			pose.rotateDegrees(Axis.ZP, side * 10.0F);
+			pose.translate(side * FIST_IN, FIST_UP + stanceY + bob, FIST_BACK);
+			pose.rotateDegrees(Axis.XP, FIST_TILT);
+			pose.rotateDegrees(Axis.YP, side * FIST_TURN);
+			pose.rotateDegrees(Axis.ZP, side * FIST_ROLL);
 			return true;
 		}
 

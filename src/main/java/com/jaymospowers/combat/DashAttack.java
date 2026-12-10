@@ -42,7 +42,11 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Cut</b> (swords, claws): a middling carry.</li>
  * <li><b>Spin</b> (axes, greatswords, maces, hammers, staves): the shortest, and as it ends everyone else within
  * {@link #SPIN_RADIUS} is cut too ({@link #SPIN_SHARE} of the blow).</li>
- * <li><b>Shoulder</b> (fists, bare hands): a charge that throws the foe back and staggers it.</li>
+ * <li><b>Shoulder</b> (fists, bare hands): a charge that throws the foe back and staggers it. A Gravity user's bare
+ * shoulder drives the foe to its knees instead ({@code power.gravity.GravityShoulder}).</li>
+ * <li>Any shape, a Smoke user: blows and shots pass through you while you're carried ({@code power.smoke.SmokeLunge}).</li>
+ * <li>In a Xenoform alien: that alien's own dash ({@code power.xenoform.XenoDash}).</li>
+ * <li>Any weapon, Chrono in Overclock: a flurry of golden afterimage blows ({@code power.chrono.ChronoDashFlurry}) instead.</li>
  * </ul>
  * For everyone. Darktide and Arsenal have their own (picks {@code dt-thrust} and {@code ar-lunge}):
  * <ul>
@@ -130,6 +134,11 @@ public final class DashAttack {
 			&& DarktideWeapons.isKatana(player.getMainHandItem()) && DarktidePower.has(player);
 	}
 
+	/** Whether {@code player} is being carried through a dash attack's lunge right now (a Smoke user is half smoke for it). */
+	public static boolean lunging(ServerPlayer player) {
+		return CARRIES.containsKey(player.getUUID());
+	}
+
 	/** Combo Clash started a lunge on {@code player} (a blow out of a forward dash): carry them into it. */
 	public static void lunge(ServerPlayer player) {
 		if (!(player.level() instanceof ServerLevel level) || !player.isAlive()) {
@@ -139,6 +148,10 @@ public final class DashAttack {
 		boolean darktide = power == DarktidePower.INSTANCE && DarktideWeapons.isKatana(player.getMainHandItem());
 		boolean arsenal = power == ArsenalPower.INSTANCE;
 		Vec3 dir = Vec3.directionFromRotation(0.0F, player.getYRot()).normalize();
+		if (com.jaymospowers.power.xenoform.XenoDash.lunge(player, dir)) {
+			// an alien's own dash (power.xenoform.XenoDash)
+			return;
+		}
 		long now = level.getGameTime();
 		Chain chain = CHAINS.get(player.getUUID());
 		if (chain != null && now > chain.until) {
@@ -180,6 +193,10 @@ public final class DashAttack {
 			most += riftStep(level, player, dir);
 		}
 		LivingEntity foe = foe(player, dir, most, Set.of());
+		if (foe != null && com.jaymospowers.power.chrono.ChronoDashFlurry.start(player, foe)) {
+			// Chrono in Overclock: the dash carries you in as a plain cut, and the afterimages' flurry is the blow
+			shape = Shape.CUT;
+		}
 		double go = most;
 		if (foe != null) {
 			dir = flat(foe.position().subtract(player.position()), dir);
@@ -219,6 +236,8 @@ public final class DashAttack {
 	private static void start(ServerPlayer player, Shape shape, Vec3 dir, double distance) {
 		CARRIES.put(player.getUUID(), new Carry(shape, dir, distance / CARRY_TICKS, CARRY_TICKS));
 		push(player, dir.scale(distance / CARRY_TICKS));
+		// a Smoke user goes half to smoke for the lunge (power.smoke.SmokeLunge)
+		com.jaymospowers.power.smoke.SmokeLunge.started(player);
 	}
 
 	private static void push(ServerPlayer player, Vec3 along) {
@@ -284,6 +303,11 @@ public final class DashAttack {
 			case SHOULDER -> {
 				AABB ahead = player.getBoundingBox().move(carry.dir.scale(0.8)).inflate(0.4, 0.0, 0.4);
 				for (LivingEntity foe : level.getEntitiesOfClass(LivingEntity.class, ahead, e -> foe(player, e))) {
+					if (com.jaymospowers.power.gravity.GravityShoulder.heavy(player)) {
+						// a Gravity user's bare shoulder: no throw, the foe is driven to its knees
+						com.jaymospowers.power.gravity.GravityShoulder.slam(level, player, foe, carry.dir);
+						break;
+					}
 					foe.push(carry.dir.x * SHOULDER_THROW, 0.3, carry.dir.z * SHOULDER_THROW);
 					WallBang.knocked(foe, player);
 					foe.needsSync = true;
@@ -326,6 +350,11 @@ public final class DashAttack {
 	}
 
 	/** Whether a dash attack by {@code player} may hit {@code e}: anyone but themselves, friends, their pets and stands. */
+	/** Whether a dash may strike {@code e}: alive, not {@code player}'s, not an ally (also for the aliens' dashes). */
+	public static boolean isFoe(ServerPlayer player, LivingEntity e) {
+		return foe(player, e);
+	}
+
 	private static boolean foe(ServerPlayer player, LivingEntity e) {
 		return e != player && e.isAlive() && !(e instanceof ArmorStand) && !e.isSpectator() && !player.isAlliedTo(e)
 			&& !(e instanceof OwnableEntity pet && pet.getOwner() == player) && !(e instanceof ServerPlayer other && !player.canHarmPlayer(other));

@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Andy (2026-12-01): "double tap right click should get you to the loot menu or shift right click. there needs to be consistency". A
  * double tap of use on a body loots it ({@code CorpseEntity#lootGesture}), with arrows in it or not and whatever is in hand.
- * Sneak and a tap pulls an arrow, then a skeleton's bones, and loots anything else (Andy, 2026-12-04: {@code CorpseEntity#sneakTap}). It's told apart from a hold here: the server sees only use's repeats, and takes two quick taps for
+ * Sneak and a tap opens its loot screen too, arrows still in it or not (Andy, 2026-12-09: {@code CorpseEntity#sneakTap}). It's told apart from a hold here: the server sees only use's repeats, and takes two quick taps for
  * one press. The second tap comes within {@link CorpseEntity#HOLD_GRACE}, before the first has pulled an arrow.
  */
 public final class LootGesture {
@@ -66,7 +66,7 @@ public final class LootGesture {
 		}
 		if (ticks - at <= CorpseEntity.TAP_TICKS) {
 			if (sneaking) {
-				// (Andy, 2026-12-04: "sneak right click tap should pull arrows and bone": the server picks which)
+				// (Andy, 2026-12-09: "shift right click tap should now always open the corpse inventory")
 				if (ClientPlayNetworking.canSend(Payloads.LootBody.TYPE)) {
 					ClientPlayNetworking.send(new Payloads.LootBody(body, true));
 				}
@@ -79,8 +79,8 @@ public final class LootGesture {
 	}
 
 	private static void loot(Minecraft minecraft, int id) {
-		if (minecraft.level != null && minecraft.level.getEntity(id) instanceof CorpseEntity corpse && corpse.tapDoes() == CorpseEntity.TAP_LOOT
-			&& ClientPlayNetworking.canSend(Payloads.LootBody.TYPE)) {
+		// (Andy, 2026-12-09: the loot screen whatever is on it, arrows in it or not; the server says which bodies have one)
+		if (minecraft.level != null && minecraft.level.getEntity(id) instanceof CorpseEntity && ClientPlayNetworking.canSend(Payloads.LootBody.TYPE)) {
 			ClientPlayNetworking.send(new Payloads.LootBody(id, false));
 		}
 	}

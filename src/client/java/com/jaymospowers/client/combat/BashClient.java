@@ -4,6 +4,7 @@ import com.jaymospowers.client.compat.ComboClashClient;
 import com.jaymospowers.client.finisher.FinisherClient;
 import com.jaymospowers.client.hud.HudBars;
 import com.jaymospowers.combat.Bash;
+import com.jaymospowers.combat.Seize;
 import com.jaymospowers.combat.ShieldBang;
 import com.jaymospowers.combat.Shove;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -16,9 +17,12 @@ import net.minecraft.world.phys.Vec3;
 /**
  * The bash and the kick on this side ({@link Bash}). With the guard key (F) held:
  * <ul>
- * <li>attack tapped is the shove (the server's {@link Shove}); held past {@link Bash#CHARGE_MIN} ticks a bar fills and the
- * guard comes down ({@link #charging}: {@code GuardKeyClient} lets the raise go, Combo Clash's block stands aside), and
- * letting go bashes. Once a press starts it's the bash's till the key is let go, F or no F.</li>
+ * <li>attack tapped is the shove (the server's {@link Shove}). Held past {@link Seize#HOLD_TO_GRAB} ticks the hands draw
+ * back and letting go is the grab ({@link Seize.Ready}; Andy, 2026-12-08: "it should be the shove unless you hold for more
+ * than .5s you can hold as long as you want and it fires on release"). Sneaking at the press, held past
+ * {@link Bash#CHARGE_MIN} ticks it's the charged bash instead, and letting go bashes. Either way the guard comes down
+ * ({@link #charging}: {@code GuardKeyClient} lets the raise go, Combo Clash's block stands aside). Once a press starts
+ * it's the bash's till the key is let go, F or no F.</li>
  * <li>right click is the kick.</li>
  * </ul>
  * The presses are taken before vanilla's (and Combo Clash's) tick reads them, so no swing, block hit or right click goes
@@ -32,7 +36,7 @@ public final class BashClient {
 	/** Presses of attack and of use taken this tick. */
 	private static int clicks, kicks;
 	/** A press is the bash's (till the key is let go), how long it's been held, and whether the server was told it charges. */
-	private static boolean holding, sentCharge;
+	private static boolean holding, sentCharge, sentReady, bashing;
 	private static int held;
 	/** Ticks till the next shove or bash, and kick (the server's waits, kept here so the step in isn't free); ticks the guard stays down after a kick. */
 	private static int wait, kickWait, kickDown;
@@ -46,6 +50,7 @@ public final class BashClient {
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> {
 			holding = false;
 			sentCharge = false;
+			sentReady = false;
 			HudBars.clear(BAR);
 		});
 	}
@@ -73,7 +78,7 @@ public final class BashClient {
 
 	/** Whether a bash is charging (the guard is let down for it). */
 	public static boolean charging() {
-		return holding && sentCharge;
+		return holding && (sentCharge || sentReady);
 	}
 
 	/** Whether the guard is let down just now: a bash charging, or just after a kick ({@link Bash#KICK_RECOVERY}). */
@@ -127,6 +132,9 @@ public final class BashClient {
 			if (pressed > 0 && wait <= 0 && Shove.ready(player)) {
 				holding = true;
 				sentCharge = false;
+				sentReady = false;
+				// (Andy, 2026-12-08: the charged bash moved to sneak + F + M1; held without sneaking it's the grab)
+				bashing = player.isShiftKeyDown();
 				held = 0;
 			} else {
 				return;
@@ -137,7 +145,14 @@ public final class BashClient {
 			if (sentCharge && ClientPlayNetworking.canSend(Bash.Charge.TYPE)) {
 				ClientPlayNetworking.send(new Bash.Charge(Bash.Charge.DROP));
 			}
+			if (sentReady && ClientPlayNetworking.canSend(Seize.Ready.TYPE)) {
+				ClientPlayNetworking.send(new Seize.Ready(Seize.Ready.DROP));
+			}
 			stop();
+			return;
+		}
+		if (!bashing) {
+			grab(player, down);
 			return;
 		}
 		if (down) {
@@ -167,13 +182,44 @@ public final class BashClient {
 				ClientPlayNetworking.send(new Bash.Charge(Bash.Charge.RELEASE));
 			}
 			wait = Bash.COOLDOWN;
-		} else if (ClientPlayNetworking.canSend(Bash.Tap.TYPE)) {
-			ClientPlayNetworking.send(Bash.Tap.INSTANCE);
-			wait = Shove.COOLDOWN;
-			if (player.onGround() && !player.isPassenger()) {
-				Vec3 look = Vec3.directionFromRotation(0.0F, player.getYRot());
-				player.setDeltaMovement(look.x * Shove.LUNGE, player.getDeltaMovement().y, look.z * Shove.LUNGE);
+		} else {
+			tap(player);
+		}
+	}
+
+	/** The press held without sneaking: a tap shoves, held past {@link Seize#HOLD_TO_GRAB} it readies the grab, let go it fires. */
+	private static void grab(LocalPlayer player, boolean down) {
+		if (down) {
+			held++;
+			if (held == Seize.HOLD_TO_GRAB && ClientPlayNetworking.canSend(Seize.Ready.TYPE)) {
+				sentReady = true;
+				ClientPlayNetworking.send(new Seize.Ready(Seize.Ready.START));
 			}
+			// held as long as you like: it goes on the let-go
+			return;
+		}
+		boolean ready = sentReady;
+		stop();
+		if (ready) {
+			ClientPlayNetworking.send(new Seize.Ready(Seize.Ready.RELEASE));
+			wait = Shove.COOLDOWN;
+		} else if (held < Seize.HOLD_TO_GRAB) {
+			tap(player);
+		}
+	}
+
+	private static void tap(LocalPlayer player) {
+		if (!ClientPlayNetworking.canSend(Bash.Tap.TYPE)) {
+			return;
+		}
+		ClientPlayNetworking.send(Bash.Tap.INSTANCE);
+		wait = Shove.COOLDOWN;
+		Minecraft minecraft = Minecraft.getInstance();
+		boolean fish = com.jaymospowers.fishing.LiveFish.isFish(minecraft.crosshairPickEntity) || com.jaymospowers.core.Carry.isCarrying(player);
+		if (player.onGround() && !player.isPassenger() && !fish) {
+			// (a tap that grabs a fish, or knocks one dead in your hand, doesn't step you into the water)
+			Vec3 look = Vec3.directionFromRotation(0.0F, player.getYRot());
+			player.setDeltaMovement(look.x * Shove.LUNGE, player.getDeltaMovement().y, look.z * Shove.LUNGE);
 		}
 	}
 
@@ -183,5 +229,6 @@ public final class BashClient {
 			HudBars.clear(BAR);
 		}
 		sentCharge = false;
+		sentReady = false;
 	}
 }

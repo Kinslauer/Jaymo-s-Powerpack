@@ -196,6 +196,7 @@
       "replies": [
         {
           "say": "Show me the man whose name I'd be wearing.",
+          "i_say": "Who is the man whose name I'd wear? Show me him.",
           "then": "see_knight",
           "journal": {
             "?state=drunk": "{giver}, squire to {knight}, wants me to fight the fair's melee in the knight's harness with the helm shut. The knight is too drunk to stand, and has borrowed against the prize.",
@@ -204,6 +205,7 @@
         },
         {
           "say": "If he can't stand, he can't stand. That's what lists are for.",
+          "i_say": "If he can't stand, he can't stand. That's what the lists are for.",
           "then": "end:refused"
         }
       ]
@@ -259,20 +261,24 @@
         {
           "if": "!mark:lists_seen_tent",
           "say": "I want to look over that pavilion first.",
+          "i_say": "First I want a look round that pavilion.",
           "then": "search_tent"
         },
         {
           "if": "!met:bookie",
           "say": "I'll go and hear what the hatch has to say.",
+          "i_say": "I'll go and hear what they have to say at the hatch.",
           "then": "den_go"
         },
         {
           "if": "!mark:lists_exposed",
           "say": "Somebody has fixed these lists. I'm going to the marshal.",
+          "i_say": "Someone's rigged these lists. I'm going to the marshal.",
           "then": "name_marshal"
         },
         {
           "say": "I'm ready. Send for me on the day.",
+          "i_say": "Send for me on the day. I'll be ready.",
           "then": "wait_melee"
         }
       ],
@@ -383,6 +389,7 @@
         {
           "if": "!mark:lists_took_purse",
           "say": "Done. The third exchange.",
+          "i_say": "It's a deal. The third exchange.",
           "then": "purse_half",
           "mark": "lists_took_purse",
           "for": [
@@ -396,6 +403,7 @@
         },
         {
           "say": "I'll throw you for a look at that book. {price} on one cast.",
+          "i_say": "One cast for a look in that book. {price} says I win it.",
           "then": "book_won",
           "mark": "lists_den_heard",
           "try": {
@@ -407,6 +415,7 @@
         },
         {
           "say": "Tell me who put Hale out of the lists, or the marshal hears about this hatch tonight.",
+          "i_say": "Who put Hale out of the lists? Tell me, or the marshal hears of this hatch tonight.",
           "then": "den_told",
           "mark": "lists_den_heard",
           "try": {
@@ -420,6 +429,7 @@
         },
         {
           "say": "No. I fight to win.",
+          "i_say": "I won't. I fight to win.",
           "then": "den_no",
           "for": [
             "honour"
@@ -528,6 +538,7 @@
         {
           "who": "bookie",
           "say": "The one who keeps a book under your horse lines. {bookie}.",
+          "i_say": "{bookie}. He keeps a book under your horse lines.",
           "proof": [
             "mark:lists_proof_book",
             "mark:lists_proof_tent",
@@ -542,6 +553,7 @@
         {
           "who": "rival",
           "say": "{rival}. He paid for the melee and saw to Hale himself.",
+          "i_say": "It was {rival}. He paid for the melee and saw to Hale himself.",
           "proof": [
             "mark:lists_proof_rival",
             "mark:lists_proof_book & hand=rival",
@@ -555,6 +567,7 @@
         {
           "who": "groom",
           "say": "{groom}, Hale's own groom. He was paid to keep his master off the field.",
+          "i_say": "{groom}, Hale's own groom. He was paid to keep his master off the field.",
           "proof": [
             "mark:lists_proof_groom",
             "mark:lists_proof_book & hand=groom",
@@ -568,6 +581,7 @@
       ],
       "none": {
         "say": "I can't say yet.",
+        "i_say": "I don't know yet. I can't name anyone.",
         "then": "ready"
       },
       "within": "melee",
@@ -719,6 +733,7 @@
         {
           "if": "mark:lists_took_purse & !mark:lists_exposed",
           "say": "Fit. And I remember what I was paid for.",
+          "i_say": "Fit. And I haven't forgotten what I was paid for.",
           "then": "end:threw",
           "for": [
             "gain"
@@ -731,6 +746,7 @@
         {
           "if": "mark:lists_took_purse",
           "say": "Fit. And the hatch can whistle for its fall.",
+          "i_say": "I'm fit. The hatch can whistle for its fall.",
           "then": "final",
           "for": [
             "honour",
@@ -739,6 +755,7 @@
         },
         {
           "say": "Fit.",
+          "i_say": "Fit and ready.",
           "then": "final"
         }
       ],

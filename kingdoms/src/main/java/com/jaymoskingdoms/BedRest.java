@@ -138,7 +138,7 @@ public final class BedRest {
 		return true;
 	}
 
-	private static boolean monstersNear(ServerPlayer player, BlockPos pos) {
+	static boolean monstersNear(ServerPlayer player, BlockPos pos) {
 		if (player.isCreative()) {
 			return false;
 		}
@@ -148,9 +148,31 @@ public final class BedRest {
 			c.x + MONSTER_RANGE, c.y + MONSTER_HEIGHT, c.z + MONSTER_RANGE), m -> m.isPreventingPlayerRest(level, player)).isEmpty();
 	}
 
+	/** {@code player}, lying on the floor by day ({@link FloorSleep}), rests there. */
+	static void restOn(ServerPlayer player) {
+		RESTING.add(player.getUUID());
+		ServerPlayNetworking.send(player, new State(true));
+	}
+
 	/** From resting to asleep, if sleep is possible now. */
 	private static void sleep(ServerPlayer player) {
 		if (!resting(player) || !player.isSleeping()) {
+			return;
+		}
+		if (FloorSleep.onFloor(player)) {
+			// (on the floor: asleep once it's night, if no monster is near)
+			BlockPos at = player.getSleepingPos().orElse(player.blockPosition());
+			if (!player.level().isDarkOutside()) {
+				return;
+			}
+			if (monstersNear(player, at)) {
+				player.sendOverlayMessage(Player.BedSleepingProblem.NOT_SAFE.message());
+				return;
+			}
+			RESTING.remove(player.getUUID());
+			((PlayerSleepAccessor) player).jaymoskingdoms$setSleepCounter(0);
+			ServerPlayNetworking.send(player, new State(false));
+			player.level().updateSleepingPlayerList();
 			return;
 		}
 		BlockPos pos = player.getSleepingPos().orElse(null);
@@ -192,6 +214,7 @@ public final class BedRest {
 
 	/** Not counted among the sleepers by {@code SleepStatus}. */
 	public static boolean countsAsSleeping(LivingEntity e) {
-		return e.isSleeping() && !(e instanceof Player p && resting(p));
+		// (and one on the floor away from a fire doesn't bring the morning: FloorSleep)
+		return e.isSleeping() && !(e instanceof Player p && (resting(p) || !FloorSleep.counts(p)));
 	}
 }

@@ -453,7 +453,9 @@ public final class Likes {
 	public static void gifted(Villager who, ServerPlayer player, ItemStack stack, int gained) {
 		Profile p = of(who);
 		Thing kind = gift(stack);
+		int counted = gained;
 		if (p != null && kind != null && gained > 0 && (kind == p.gift0 || kind == p.gift1)) {
+			counted = gained * FAVOURITE_TIMES;
 			McaCompat.hearts(who, player, gained * (FAVOURITE_TIMES - 1));
 			learn(player, who, p.fact(kind));
 			Speech.sayTo(player.level(), who, player, Component.translatable("likes.jaymoskingdoms.favourite." + player.level().getRandom().nextInt(LINES)), SAY);
@@ -464,6 +466,9 @@ public final class Likes {
 			Karma.light(player, GENEROUS, "generous_gift");
 		}
 		FriendAsks.gave(who, player, stack);
+		// (a wayfarer's birthday: it counts three times over; and a wayfarer near who hates the kind is soured on them)
+		WayfarerFeasts.gifted(who, player, counted);
+		WayfarerBonds.gifted(who, player, stack);
 	}
 
 	// ---- finding out ----------------------------------------------------------------------------------------------------

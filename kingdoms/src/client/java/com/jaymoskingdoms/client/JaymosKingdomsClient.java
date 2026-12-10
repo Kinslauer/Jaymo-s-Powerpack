@@ -31,6 +31,10 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		// Field Guide (in Powers' pack): our badges, seasons and words on its pages
+		if (com.jaymoskingdoms.fieldguide.FieldGuide.ON) {
+			com.jaymoskingdoms.client.fieldguide.FieldGuideClientTies.init();
+		}
 		// (Andy's menu picks) our items' long tooltip lines wait behind Shift: after every other tooltip listener
 		net.minecraft.resources.Identifier fold = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskingdoms", "fold_tooltip");
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, fold);
@@ -123,6 +127,10 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		EntityRenderers.register(com.jaymoskingdoms.films.FilmActor.TYPE, com.jaymoskingdoms.client.films.FilmActorRenderer::new);
 		// staged bosses' bars (before the films, so a film still hides them) and the Elemental Titans
 		com.jaymoskingdoms.client.bosses.TitansClient.register();
+		// the officer's armour (Armor Model API only)
+		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("armor_model_api")) {
+			com.jaymoskingdoms.client.officer.OfficerArmourClient.register();
+		}
 		// the Lost Ender Empire's and the great foes' renderers (ported from Celestial Ascent)
 		com.jaymoskingdoms.client.bosses.SkyBossesClient.register();
 		com.jaymoskingdoms.client.films.LoreFilmClient.register();
@@ -172,6 +180,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// 0.7.131: the Hornkin of the Nether
 		com.jaymoskingdoms.client.nether.HornkinRenderer.register();
 		com.jaymoskingdoms.client.nether.ImpRenderer.register();
+		com.jaymoskingdoms.client.powder.ExplosivesClient.register();
 		// (0.7.518) the patron champions
 		com.jaymoskingdoms.client.champions.ChampionRenderer.register();
 		// the patrons' colossi (the strike and the hunt)
@@ -196,6 +205,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// (0.7.290) a Rubber-folk swallowing: the rubber over the foe, the swell after
 		RubberEngulf.register();
 		ShackleTether.register();
+		StoneSenseClient.register();
+		ScreenGlowClient.register();
 		BioTailEngulf.register();
 		RubberStomachView.register();
 		HandshakeCinematic.register();
@@ -262,6 +273,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		TableTalkScreen.register();
 		LoanScreen.register();
 		ClassKeys.register();
+		DarkvisionSetting.share();
 		MagicKeys.register();
 		// Mutant Monsters' mutant zombie dressed as one of the present's old dead, not in the game's cyan and blue
 		// (kingdoms/tools/gen_mutant_dead.py; the pack's texture is drawn over the mod's own)
@@ -282,8 +294,13 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		});
 		// where a thing came from, stolen marks, heirlooms (Provenance)
 		ProvenanceTooltips.register();
+		// what a weapon has done, and a relic's carvings (WeaponDeeds)
+		WeaponDeedsTooltips.register();
+		// the dog: its whistle wheel, tricks drawn, looks (DogTricks, Hounds)
+		com.jaymoskingdoms.client.dog.DogTricksClient.register();
 		FamiliarClient.register();
 		ThrallRideClient.register();
+		com.jaymoskingdoms.client.mythos.OwlSightClient.register();
 		// the hanging tree's crows, in the familiar raven's coat
 		EntityRenderers.register(com.jaymoskingdoms.Crow.TYPE, CrowRenderer::new);
 		com.jaymoskingdoms.client.harvest.HarvestClient.register();
@@ -394,6 +411,13 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(DarkNights::tick);
 		// 0.7.5: bed rest and the timelapse night (the bed's darkness, the Sleep button)
 		RestClient.register();
+		CuddleClient.register();
+		// (Andy, 2026-12-09) C with no power: a fire Sorcerer's Rain of Fire (Powers runs this on the press; the server checks the rest)
+		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("jaymoskingdoms:powerless_ultimate", (Runnable) () -> {
+			if (net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(com.jaymoskingdoms.RainOfFire.Key.TYPE)) {
+				net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.jaymoskingdoms.RainOfFire.Key());
+			}
+		});
 		ArmoryLayer.register();
 		QuiverLayer.register();
 		// (0.7.478) the suit leggings bring with them when nothing covers the chest

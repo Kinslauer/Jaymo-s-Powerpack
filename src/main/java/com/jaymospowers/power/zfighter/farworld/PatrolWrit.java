@@ -5,6 +5,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.UltimateFilm;
 import com.jaymospowers.power.zfighter.ZFighterNpcs;
 import com.jaymospowers.power.zfighter.ZFighterPatrol;
+import com.jaymospowers.power.zfighter.ZFighterPatrolBeats;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
 import com.jaymospowers.power.zfighter.ZFighterSpaceMissions;
 import com.jaymospowers.power.zfighter.pod.PodEntity;
@@ -55,7 +56,8 @@ import org.jspecify.annotations.Nullable;
  * (0.18.55, Andy's note) The Patrol's skip writ. An officer of Sergeant's rank or better can ask a patrolman for a writ, once for each
  * world with a mission (Rustfall, Glacia, Cinder). Used on that world while its captains are still to be faced, it calls down a
  * Commander of the Patrol in a pod of his own, who takes the captain fight for the fighter and his party ({@link #BEATS} blows, one
- * for each captain), then leaves; the champion's duel and the boss stay the fighter's own. A film plays for whoever read the writ
+ * for each captain), then leaves; the champion's duel and the boss stay the fighter's own. He grumbles on landing, and before he goes he
+ * tells the fighter something about that world's boss, who then takes a little more from them ({@link ZFighterPatrolBeats}, GP7). A film plays for whoever read the writ
  * ({@link UltimateFilm}). The called man is an MCA villager, so it needs Jaymo's Kingdoms; without it the writ is kept.
  */
 public final class PatrolWrit {
@@ -246,6 +248,8 @@ public final class PatrolWrit {
 		if (player != null) {
 			UltimateFilm.play(player, UltimateFilm.PUSH_IN, FILM_TICKS, man.position(), man, FILM_WITNESSES);
 			player.sendSystemMessage(Component.translatable("message.jaymospowers.patrol_writ.landed", man.getDisplayName()).withStyle(ChatFormatting.AQUA));
+			// (GP7) he grumbles at being called, and asks why you couldn't handle it
+			ZFighterPatrolBeats.writLanded(player, man);
 		}
 	}
 
@@ -326,13 +330,9 @@ public final class PatrolWrit {
 	/** The captains are down: the mission goes on to the boss, and the Commander climbs back in and goes. */
 	private static void finish(ServerLevel level, ServerPlayer player, Skip skip) {
 		ZFighterSpaceMissions.skipCaptains(player);
-		Vec3 at = skip.man.position();
 		player.sendSystemMessage(Component.translatable("message.jaymospowers.patrol_writ.farewell", skip.man.getDisplayName()).withStyle(ChatFormatting.AQUA));
-		level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 0.5, at.z, 20, 0.6, 0.3, 0.6, 0.05);
-		skip.man.discard();
-		if (skip.pod != null) {
-			ZFighterPatrol.writLeave(level, skip.pod);
-		}
+		// (GP7) he stays a moment to tell you about this world's boss, then goes
+		ZFighterPatrolBeats.writDone(level, player, skip.man, skip.pod, ZFighterSpaceMissions.planetAt(skip.world.dest));
 	}
 
 	/** The fighter has gone, died or never met the Commander: the Commander goes home and the writ comes back. */

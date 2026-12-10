@@ -1,0 +1,18 @@
+{
+	"target_category": "fieldguide:plants",
+	"replace": true,
+	"contents": [
+		{
+			"type": "entry",
+			"id": "minecraft:poplar_sapling"
+		},
+		{
+			"type": "auto_populate",
+			"strategy": "jaymoskingdoms:plants"
+		},
+		{
+			"type": "auto_populate",
+			"strategy": "trees"
+		}
+	]
+}

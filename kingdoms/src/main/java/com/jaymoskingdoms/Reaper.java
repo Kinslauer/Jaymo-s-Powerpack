@@ -100,9 +100,9 @@ public final class Reaper {
 	static final double GHOST_RANGE = 10.0;
 	public static final int HARVEST_TICKS = 50;
 	static final float GHOST_DAMAGE = 10.0F;
-	/** Its moves: how far the hand reaches, the pull's speed and hurt, the sweep's reach and hurt, mana from a harvested corpse. */
+	/** Its moves: how far the hand reaches, the pull's speed, the sweep's reach and hurt, mana from a harvested corpse. */
 	static final double REACH = 12.0, PULL = 1.1, SWEEP_REACH = 3.5, REAPING_REACH = 6.0;
-	static final float PULL_DAMAGE = 2.0F, SWEEP_DAMAGE = 6.0F, HARVEST_MANA = 12.0F;
+	static final float SWEEP_DAMAGE = 6.0F, HARVEST_MANA = 12.0F;
 	/** Cooldowns (ticks): Grave Hand, Reap, Harvest, the Reaping, Death's Company, the wing guard. */
 	static final int HAND_COOLDOWN = 20 * 8, SWEEP_COOLDOWN = 20 * 4, HARVEST_COOLDOWN = 20 * 5, REAPING_COOLDOWN = 20 * 10, COMPANY_COOLDOWN = 20 * 180,
 		GUARD_COOLDOWN = 20 * 30;
@@ -242,6 +242,7 @@ public final class Reaper {
 			}
 			if (source.getEntity() instanceof ServerPlayer killer && killer != entity && has(killer)) {
 				feed(killer, TOLL_KILL);
+				com.jaymoskingdoms.spirits.ReaperStand.killed(killer, entity);
 				Warlocks.killed(killer);
 			}
 		});
@@ -327,8 +328,11 @@ public final class Reaper {
 	static int dead(ServerPlayer player, ServerLevel level) {
 		int n = 0;
 		if (KitchenCompat.loaded()) {
-			n = level.getEntities((Entity)null, player.getBoundingBox().inflate(DEAD_RANGE),
-				e -> KitchenCompat.isFreeCorpse(e) && !KitchenCompat.isPlayerCorpse(e) && e.distanceToSqr(player) <= DEAD_RANGE * DEAD_RANGE).size();
+			for (Entity corpse : level.getEntities((Entity)null, player.getBoundingBox().inflate(DEAD_RANGE),
+				e -> KitchenCompat.isFreeCorpse(e) && !KitchenCompat.isPlayerCorpse(e) && e.distanceToSqr(player) <= DEAD_RANGE * DEAD_RANGE)) {
+				// (spirit-stands r6) a corpse in its keeper's Death's ground counts twice
+				n += com.jaymoskingdoms.spirits.ReaperStand.inGround(player, corpse.position()) ? 2 : 1;
+			}
 		} else {
 			for (Death d : DEATHS) {
 				if (d.level() == level && d.at().distanceToSqr(player.position()) <= DEAD_RANGE * DEAD_RANGE) {
@@ -359,6 +363,10 @@ public final class Reaper {
 			State state = caster.getAttached(REAPER);
 			if (state != null) {
 				amount *= 1.0F + DEAD_DAMAGE * state.dead();
+				if (com.jaymoskingdoms.spirits.ReaperStand.inGround(caster)) {
+					// (spirit-stands r6) its keeper stands in their Death's ground
+					amount *= com.jaymoskingdoms.spirits.ReaperStand.GROUND_TIMES;
+				}
 			}
 		}
 		if (victim instanceof ServerPlayer keeper && source.getEntity() instanceof LivingEntity attacker && attacker != keeper) {
@@ -421,6 +429,39 @@ public final class Reaper {
 		player.setAttached(REAPER, state.acted(player.level().getGameTime()));
 	}
 
+	/** It struck, guarded or moved its keeper ({@code ReaperStand}): its wings open, its scythe swings, for the viewers. */
+	public static void acted(ServerPlayer player) {
+		State state = player.getAttached(REAPER);
+		if (state != null && state.actAt() != player.level().getGameTime()) {
+			strike(player, state);
+		}
+	}
+
+	/** A person, whom its guard stance never reaps by itself (spirit-stands r7): any of the people, illagers and piglins too. */
+	public static boolean person(LivingEntity e) {
+		return Justice.person(e) || e instanceof Worker || e instanceof net.minecraft.world.entity.monster.illager.AbstractIllager
+			|| e instanceof net.minecraft.world.entity.monster.piglin.AbstractPiglin;
+	}
+
+	/** Its guard stance finishes the downed {@code target} (a monster, never a person: the caller sees to that). False if it can't now. */
+	public static boolean reapDowned(ServerPlayer player, LivingEntity target) {
+		State state = player.getAttached(REAPER);
+		if (state == null || state.harvestAt() != 0L || !(player.level() instanceof ServerLevel level) || wait(player, "reaping") > 0L) {
+			return false;
+		}
+		ready(player, "reaping", REAPING_COOLDOWN);
+		reaping(player, level, state, target);
+		return true;
+	}
+
+	/** The Reaping: it steps out over the downed {@code target} and does it itself ({@link #harvested} lands the blow). */
+	private static void reaping(ServerPlayer player, ServerLevel level, State state, LivingEntity target) {
+		strike(player, state);
+		State struck = player.getAttached(REAPER);
+		player.setAttached(REAPER, (struck == null ? state : struck).harvesting(level.getGameTime(), target.getId()));
+		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.0F, 0.6F);
+	}
+
 	/** Whether {@code move} is ready for {@code player}; if it is, its cooldown starts. */
 	private static boolean ready(ServerPlayer player, String move, int cooldown) {
 		long now = player.level().getGameTime();
@@ -441,6 +482,7 @@ public final class Reaper {
 
 	private static void tick(MinecraftServer server) {
 		long tick = server.getTickCount();
+		com.jaymoskingdoms.spirits.ReaperStand.serverTick(server);
 		if (!DEATHS.isEmpty() && tick % 20L == 0L) {
 			DEATHS.removeIf(d -> d.level().getGameTime() - d.time() > DEATH_COUNTS);
 		}
@@ -474,6 +516,8 @@ public final class Reaper {
 			if (beat % 20L == 0L) {
 				second(player, level, state, now, beat);
 			}
+			// (spirit-stands) from its Reach it fights at its keeper's side: the fight, the guard key, the guard stance
+			com.jaymoskingdoms.spirits.ReaperStand.tick(player, now);
 			// from the Wing-arms on, a keeper who crouches as they fall is let down gently
 			if (stage(state) >= WINGS_STAGE && player.isShiftKeyDown() && !player.onGround() && player.getDeltaMovement().y < -0.5) {
 				player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 30, 0, true, false, false));
@@ -498,6 +542,7 @@ public final class Reaper {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.reaper.stage.1").withStyle(s -> s.withColor(RED).withItalic(true)));
 		} else if (!called && has(player)) {
 			player.removeAttached(REAPER);
+			com.jaymoskingdoms.spirits.ReaperStand.lost(player);
 			unhunger(player);
 			READY.remove(player.getUUID());
 		}
@@ -632,10 +677,11 @@ public final class Reaper {
 
 	/**
 	 * The spirit key, for a keeper of the Reaper ({@code Spirits.key}): at the downed, the Reaping; at the living, the Grave Hand
-	 * drags them in; at a corpse, it drags that; at nothing, Reap sweeps what stands before you. With sneak: Harvest drinks the
-	 * corpse you look at, and at the Shroud, with no corpse in sight, Death's Company raises every body in reach.
+	 * drags them in and the scythe's butt meets them; at a corpse, it drags that; at nothing, Reap sweeps what stands before you,
+	 * or, the key held {@code held} ticks, winds up a sweep all round (spirit-stands r5). With sneak: Harvest drinks the corpse you
+	 * look at, and at the Shroud, with no corpse in sight, Death's Company raises every body in reach.
 	 */
-	public static void key(ServerPlayer player, boolean sneak) {
+	public static void key(ServerPlayer player, boolean sneak, int held) {
 		State state = player.getAttached(REAPER);
 		if (state == null || !(player.level() instanceof ServerLevel level)) {
 			return;
@@ -656,6 +702,7 @@ public final class Reaper {
 				corpse.discard();
 				Mana.give(player, HARVEST_MANA);
 				strike(player, state);
+				com.jaymoskingdoms.spirits.ReaperStand.art(player);
 				feed(player, TOLL_CORPSE);
 			} else if (stage >= SHROUD_STAGE) {
 				company(player, level, state);
@@ -673,16 +720,14 @@ public final class Reaper {
 					return;
 				}
 				// the Reaping: it steps out over them and does it itself (harvested() lands the blow)
-				strike(player, state);
-				State struck = player.getAttached(REAPER);
-				player.setAttached(REAPER, (struck == null ? state : struck).harvesting(level.getGameTime(), target.getId()));
-				level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.0F, 0.6F);
+				reaping(player, level, state, target);
 				return;
 			}
 			if (cooling(player, "hand", HAND_COOLDOWN)) {
 				return;
 			}
 			strike(player, state);
+			com.jaymoskingdoms.spirits.ReaperStand.art(player);
 			Vec3 pull = player.position().subtract(target.position());
 			double far = pull.length();
 			if (far > 2.0) {
@@ -690,7 +735,8 @@ public final class Reaper {
 				target.setDeltaMovement(v.x, Math.max(0.3, v.y + 0.25), v.z);
 				target.needsSync = true;
 			}
-			target.hurtServer(level, level.damageSources().indirectMagic(player, player), PULL_DAMAGE);
+			// (spirit-stands r4) the haul ends in the scythe's butt, and the living are left winded
+			com.jaymoskingdoms.spirits.ReaperStand.haul(player, target);
 			level.sendParticles(Fx.miasma(SMOKE, 1.2F), target.getX(), target.getY(0.5), target.getZ(), 14, 0.3, 0.5, 0.3, 0.01);
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PHANTOM_BITE, SoundSource.PLAYERS, 1.0F, 0.5F);
 			return;
@@ -704,7 +750,11 @@ public final class Reaper {
 			level.playSound(null, corpse.getX(), corpse.getY(), corpse.getZ(), SoundEvents.PHANTOM_BITE, SoundSource.PLAYERS, 0.8F, 0.5F);
 			return;
 		}
-		sweep(player, level, state);
+		if (held >= com.jaymoskingdoms.spirits.ReaperStand.WIND_FROM) {
+			wound(player, level, state, held);
+		} else {
+			sweep(player, level, state);
+		}
 	}
 
 	/** True (and a word on the screen) while {@code move} cools down; else its cooldown starts. */
@@ -725,6 +775,7 @@ public final class Reaper {
 			return;
 		}
 		strike(player, state);
+		com.jaymoskingdoms.spirits.ReaperStand.art(player);
 		Vec3 look = player.getLookAngle();
 		float damage = SWEEP_DAMAGE + stage(state);
 		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SWEEP_REACH),
@@ -744,6 +795,43 @@ public final class Reaper {
 		level.sendParticles(ParticleTypes.SWEEP_ATTACK, front.x, front.y - 0.3, front.z, 1, 0.0, 0.0, 0.0, 0.0);
 		level.sendParticles(Fx.miasma(SMOKE, 1.4F), front.x, front.y - 0.3, front.z, 16, 0.8, 0.3, 0.8, 0.01);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.0F, 0.5F);
+	}
+
+	/**
+	 * The wound-up reap (spirit-stands r5): the key held at nothing winds the scythe back, and let go it sweeps a full circle,
+	 * wider and harder the longer it was wound ({@code ReaperStand}'s WIND numbers: 2.5 blocks and 4 hurt, to 5 and 9 at 2 s).
+	 * What it kills gets up for its keeper, as Reap's do.
+	 */
+	private static void wound(ServerPlayer player, ServerLevel level, State state, int held) {
+		if (cooling(player, "sweep", SWEEP_COOLDOWN)) {
+			return;
+		}
+		strike(player, state);
+		com.jaymoskingdoms.spirits.ReaperStand.art(player);
+		float k = Math.clamp((held - com.jaymoskingdoms.spirits.ReaperStand.WIND_FROM)
+			/ (float)(com.jaymoskingdoms.spirits.ReaperStand.WIND_FULL - com.jaymoskingdoms.spirits.ReaperStand.WIND_FROM), 0.0F, 1.0F);
+		double reach = com.jaymoskingdoms.spirits.ReaperStand.WIND_NEAR + (com.jaymoskingdoms.spirits.ReaperStand.WIND_FAR - com.jaymoskingdoms.spirits.ReaperStand.WIND_NEAR) * k;
+		float damage = com.jaymoskingdoms.spirits.ReaperStand.WIND_LOW + (com.jaymoskingdoms.spirits.ReaperStand.WIND_HIGH - com.jaymoskingdoms.spirits.ReaperStand.WIND_LOW) * k;
+		for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(reach),
+			e -> e != player && e.isAlive() && !Thralls.isThrall(e) && !(e instanceof GraveGhost) && e.distanceToSqr(player) <= reach * reach
+				&& !com.jaymoskingdoms.spirits.ReaperStand.spares(player, e))) {
+			EntityType<?> type = target.getType();
+			Vec3 at = target.position();
+			target.hurtServer(level, level.damageSources().indirectMagic(player, player), damage);
+			com.jaymoskingdoms.spirits.ReaperStand.seen(player, target, com.jaymoskingdoms.spirits.ReaperStand.SEEN_TICKS);
+			if (!target.isAlive() && !(target instanceof Player)) {
+				RISING.add(new Rising(level, at, type, player.getUUID(), level.getGameTime() + 3L));
+			}
+		}
+		Fx.ring(level, player.position().add(0.0, 0.6, 0.0), (float)reach, RED);
+		for (int i = 0; i < 8; i++) {
+			double a = Math.PI * 2.0 * i / 8.0;
+			level.sendParticles(ParticleTypes.SWEEP_ATTACK, player.getX() + Math.cos(a) * reach * 0.6, player.getY() + 1.0, player.getZ() + Math.sin(a) * reach * 0.6,
+				1, 0.0, 0.0, 0.0, 0.0);
+		}
+		level.sendParticles(Fx.miasma(SMOKE, 1.6F), player.getX(), player.getY() + 0.8, player.getZ(), 30, reach / 2.5, 0.3, reach / 2.5, 0.01);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.2F, 0.4F);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WARDEN_ATTACK_IMPACT, SoundSource.PLAYERS, 0.6F + 0.4F * k, 0.6F);
 	}
 
 	/** A body the sweep killed rises for its killer, its corpse (if Jaymo's Kitchen laid one) taken up into it. */

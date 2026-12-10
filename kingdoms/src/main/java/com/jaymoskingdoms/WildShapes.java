@@ -105,7 +105,7 @@ public final class WildShapes {
 		});
 	}
 
-	static boolean has(Player player, String key) {
+	public static boolean has(Player player, String key) {
 		return Classes.is(player, PlayerClass.DRUID) && ClassTrees.has(player, key) > 0;
 	}
 
@@ -315,7 +315,8 @@ public final class WildShapes {
 	static float dealt(LivingEntity target, DamageSource source, float amount) {
 		if (source.getEntity() instanceof ServerPlayer druid && source.getDirectEntity() == druid && druid != target && Druids.shaped(druid)
 			&& has(druid, MOON)) {
-			return amount * (1.0F + MOON_HIT);
+			// (Field Guide) the predators' chapter full in their guide: a little harder still
+			return amount * (1.0F + MOON_HIT + com.jaymoskingdoms.fieldguide.FieldGuideTies.moonGift(druid));
 		}
 		return amount;
 	}

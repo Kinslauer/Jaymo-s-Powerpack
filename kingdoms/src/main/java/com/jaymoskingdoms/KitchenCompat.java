@@ -156,6 +156,24 @@ public final class KitchenCompat {
 	}
 
 	/**
+	 * (Andy's leather pick b9) Kitchen's town butcher dresses a body you bring for a fee: {@code Butchers.setLiking}, so the
+	 * better they like you (MCA hearts) the less they ask, and the less they like you the more. Without that Kitchen, nothing.
+	 */
+	static void registerButcherLiking() {
+		if (!FabricLoader.getInstance().isModLoaded(MOD)) {
+			return;
+		}
+		try {
+			java.util.function.ToIntBiFunction<net.minecraft.world.entity.npc.villager.Villager, net.minecraft.world.entity.player.Player> liking =
+				(villager, player) -> player instanceof net.minecraft.server.level.ServerPlayer sp && McaCompat.isMca(villager)
+					? McaCompat.heartsOf(villager, sp) : 0;
+			Class.forName("com.jaymoskitchen.corpse.Butchers").getMethod("setLiking", java.util.function.ToIntBiFunction.class).invoke(null, liking);
+		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for butchers' fees to follow liking: {}", e.toString());
+		}
+	}
+
+	/**
 	 * The Chef feat ({@link FeatsTrade}): Kitchen's {@code Stomach.addMealBoost}, so a Chef's meals give more health and mend them faster.
 	 * Without that Kitchen, nothing.
 	 */
@@ -384,6 +402,13 @@ public final class KitchenCompat {
 		} catch (ReflectiveOperationException e) {
 			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for shade under a canopy or warm mounts: {}", e.toString());
 		}
+		// two sharing a bed keep each other warm (SharedBeds)
+		try {
+			Class.forName("com.jaymoskitchen.climate.BodyHeat").getMethod("addHuddled", java.util.function.Predicate.class)
+				.invoke(null, (java.util.function.Predicate<net.minecraft.world.entity.player.Player>) SharedBeds::huddled);
+		} catch (ReflectiveOperationException e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for warm shared beds: {}", e.toString());
+		}
 		// (0.7.477) an Emberborn drinks fire and lava, and water only hisses on their tongue
 		try {
 			Class.forName("com.jaymoskitchen.climate.Thirst").getMethod("setFireDrinker", java.util.function.Predicate.class)
@@ -402,7 +427,7 @@ public final class KitchenCompat {
 		// a Pallid never thirsts (PallidHollows)
 		try {
 			Class.forName("com.jaymoskitchen.climate.Thirst").getMethod("setUnthirsting", java.util.function.Predicate.class)
-				.invoke(null, (java.util.function.Predicate<net.minecraft.world.entity.player.Player>) PallidHollows::is);
+				.invoke(null, (java.util.function.Predicate<net.minecraft.world.entity.player.Player>) p -> PallidHollows.is(p) || Swarms.is(p));
 		} catch (ReflectiveOperationException e) {
 			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen is too old for the Pallid's thirst to stay off: {}", e.toString());
 		}
@@ -579,6 +604,47 @@ public final class KitchenCompat {
 		net.minecraft.world.level.block.Block barrel = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
 			net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymoskitchen", "fish_barrel"));
 		return (barrel == net.minecraft.world.level.block.Blocks.AIR ? net.minecraft.world.level.block.Blocks.BARREL : barrel).defaultBlockState();
+	}
+
+	/** One of Kitchen's blocks by id, or null without Kitchen or without that block. */
+	static net.minecraft.world.level.block.@Nullable Block block(String path) {
+		if (!FabricLoader.getInstance().isModLoaded(MOD)) {
+			return null;
+		}
+		return net.minecraft.core.registries.BuiltInRegistries.BLOCK
+			.getOptional(net.minecraft.resources.Identifier.fromNamespaceAndPath(MOD, path)).orElse(null);
+	}
+
+	/** Kitchen's iron wok (Wok & Bowl), or null without Kitchen. */
+	static net.minecraft.world.level.block.state.@Nullable BlockState wok() {
+		net.minecraft.world.level.block.Block wok = block("wok");
+		return wok == null ? null : wok.defaultBlockState();
+	}
+
+	/** Kitchen's bamboo steamer stacked {@code baskets} high (1 to 3), or null without Kitchen. */
+	static net.minecraft.world.level.block.state.@Nullable BlockState steamer(int baskets) {
+		net.minecraft.world.level.block.Block steamer = block("bamboo_steamer");
+		if (steamer == null) {
+			return null;
+		}
+		net.minecraft.world.level.block.state.BlockState st = steamer.defaultBlockState();
+		for (net.minecraft.world.level.block.state.properties.Property<?> p : st.getProperties()) {
+			if (p.getName().equals("baskets") && p instanceof net.minecraft.world.level.block.state.properties.IntegerProperty ints) {
+				return st.setValue(ints, Math.clamp(baskets, 1, 3));
+			}
+		}
+		return st;
+	}
+
+	/** Kitchen's floor cushion in {@code color}, or null without Kitchen. */
+	static net.minecraft.world.level.block.state.@Nullable BlockState cushion(net.minecraft.world.item.DyeColor color) {
+		net.minecraft.world.level.block.Block cushion = block(color.getName() + "_floor_cushion");
+		return cushion == null ? null : cushion.defaultBlockState();
+	}
+
+	/** Kitchen's sticky rice plant (it stands in water like rice), or null without Kitchen. */
+	static net.minecraft.world.level.block.@Nullable Block stickyRiceCrop() {
+		return block("sticky_rice_crop");
 	}
 
 	/** Kitchen's year is 84 days (21 to a season, 7 to each early, mid and late part); late autumn is days 56 to 62. */
@@ -881,6 +947,18 @@ public final class KitchenCompat {
 		}
 	}
 
+	/** Kitchen's {@code CorpseEntity.twitch()}: the body twitches where it lies, a limb jerking. Nothing without Kitchen. */
+	static void twitch(Entity corpse) {
+		if (CORPSE == null || !CORPSE.isInstance(corpse)) {
+			return;
+		}
+		try {
+			CORPSE.getMethod("twitch").invoke(corpse);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosKingdoms.LOGGER.debug("Kitchen twitch failed: {}", e.toString());
+		}
+	}
+
 	/** A body the Reaper can raise: any a necromancer can ({@link #isRaisableCorpse}), and a player's too. */
 	static boolean isReapableCorpse(Entity entity) {
 		return isRaisableCorpse(entity) || CORPSE != null && CORPSE.isInstance(entity) && !entity.isRemoved() && !entity.isPassenger()
@@ -944,6 +1022,25 @@ public final class KitchenCompat {
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			JaymosKingdoms.LOGGER.debug("Kitchen carriedBy failed: {}", e.toString());
 			return null;
+		}
+	}
+
+	/**
+	 * Andy (2026-12-09, a body's search takes time and makes noise): gives Kitchen's {@code CorpseSearch} how much a player's
+	 * skill takes off the time and the noise ({@code pace}), and what to tell of each rummage ({@code rummage}: {player,
+	 * body, reach in blocks}). Nothing without Kitchen, or one from before the timed search.
+	 */
+	static void searchHooks(java.util.function.ToDoubleFunction<net.minecraft.world.entity.player.Player> pace,
+		java.util.function.Consumer<Object[]> rummage) {
+		if (CORPSE == null) {
+			return;
+		}
+		try {
+			Class<?> search = Class.forName("com.jaymoskitchen.corpse.CorpseSearch", true, CORPSE.getClassLoader());
+			search.getMethod("setPace", java.util.function.ToDoubleFunction.class).invoke(null, pace);
+			search.getMethod("setOnRummage", java.util.function.Consumer.class).invoke(null, rummage);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosKingdoms.LOGGER.warn("Jaymo's Kitchen's body search won't hear Stealth or the rummaging: {}", e.toString());
 		}
 	}
 

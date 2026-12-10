@@ -145,6 +145,8 @@ public final class ThessalyArts {
 	static void readOne(ServerPlayer player, LivingEntity foe, long until) {
 		foe.addEffect(new MobEffectInstance(MobEffects.GLOWING, READ_TICKS, 0, false, false), player);
 		READS.put(foe.getUUID(), new Read(player.getUUID(), until));
+		// (spirit-stands g3) Thessaly grows by foes read
+		SpiritGrowth.nature(player, Spirits.THESSALY, SpiritGrowth.ARTS, 2);
 	}
 
 	private static boolean swap(ServerPlayer player) {

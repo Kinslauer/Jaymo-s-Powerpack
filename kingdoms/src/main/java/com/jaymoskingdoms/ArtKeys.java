@@ -90,6 +90,7 @@ public final class ArtKeys {
 		SoulArts.register();
 		ClawArts.register();
 		GreenArts.register();
+		VineArts.register();
 		SizeArts.register();
 		SunArts.register();
 	}

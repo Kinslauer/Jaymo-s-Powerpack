@@ -1,0 +1,774 @@
+package com.jaymospowers.water;
+
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Solar;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.serialization.Codec;
+import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
+
+/**
+ * The sea really rising and falling (the Solar day plan's T6; Andy: "try it behind a setting", off by default). With
+ * {@code /tides on}, the sea's edge near every player at home rises and falls with {@link Solar#homeTide}, by eighths of a
+ * block: up to a block above the sea as the world made it at an ordinary spring high water, two blocks at a king tide's,
+ * and a block below at a spring low water (Andy's picks, 2026-12-09). It runs within {@link #RADIUS} blocks of a player, on
+ * any natural shore (sand, gravel, dirt, grass, mud, clay, stone and the like), and only off the ocean and beaches.
+ * <p>
+ * How: a survey round each player finds the shore. Over the sea within {@link #BAND} blocks of land, the water above the
+ * sea (one block, two at a king tide) and the sea's own top block are "cells", fading out to sea so the water slopes back
+ * to the open sea's level; on land, every empty block at the sea's height joined to it over natural ground is a cell too,
+ * up to {@link #INLAND} blocks in. Each cell holds plain water of the amount the tide asks (0 to 8 eighths, flowing water,
+ * so no bucket takes it), and {@code SeaTidesFluidMixin} keeps that water from spreading or draining while it is held
+ * ({@link #held}). A cell only ever takes empty air or plain water: a block put there drops it, and anything else is never
+ * touched. When nobody is near, or the tides are turned off, every cell goes back to how the world had it.
+ * <p>
+ * If the pack is ever taken out with cells held, what's left mends itself the way water does: raised water has no spring
+ * and drains away the next time a block beside it changes, and a lowered sea's edge fills from the sea beside it.
+ * <p>
+ * {@code /tides lag} reports what it costs (milliseconds a tick, blocks changed a minute, the server's tick time), and
+ * {@code /tides bench <x> <z> <seconds>} runs a whole tide round a place at speed, for measuring.
+ */
+public final class SeaTides {
+	/** Blocks round each player the sea moves. */
+	static final int RADIUS = 48;
+	/** Over the sea: cells this far out from land, full height for the first {@link #FULL}, then fading to nothing at {@link #BAND}. */
+	static final int BAND = 12, FULL = 4;
+	/** On land: how far the water may run in from the sea's edge, at most. */
+	static final int INLAND = 24;
+	/** A player's shore is surveyed again once they've gone this far (blocks) from where it last was, or this long after (ticks). */
+	static final int RESURVEY_MOVE = 8, RESURVEY_TICKS = 600;
+	/** Most surveys a tick (server-wide), and the most blocks changed and cells looked at a tick in one level. */
+	static final int SURVEYS_A_TICK = 1, CHANGES_A_TICK = 32, LOOKS_A_TICK = 4096;
+	/** A cell is let go when no player is within {@link #RADIUS} + this many blocks. */
+	static final int LET_GO_MARGIN = 16;
+	/** Eighths of a block the sea moves at most: up and down at ordinary tides, up at a king tide. */
+	static final int MOST = 8, KING_MOST = 16;
+	/** How often (ticks) the held cells are written down, so they are put back after a crash. */
+	static final int KEEP_TICKS = 600;
+	/** How many ticks {@code /tides lag} looks back over. */
+	static final int LAG_TICKS = 1200;
+
+	/** Whether the sea moves (off by default; {@code /tides on|off}), kept on the Overworld. */
+	public static final AttachmentType<Boolean> ON = AttachmentRegistry.create(JaymosPowers.id("sea_tides_on"),
+		builder -> builder.persistent(Codec.BOOL));
+	/** The cells held when last written down: raised (air as the world made them) and lowered (the sea's top). */
+	public static final AttachmentType<List<Long>> RAISED = AttachmentRegistry.create(JaymosPowers.id("sea_tides_raised"),
+		builder -> builder.persistent(Codec.LONG.listOf()));
+	public static final AttachmentType<List<Long>> LOWERED = AttachmentRegistry.create(JaymosPowers.id("sea_tides_lowered"),
+		builder -> builder.persistent(Codec.LONG.listOf()));
+
+	/** A cell: the sea's top block (layer 0, water as the world made it) or a block above it (layer 1 or 2, air as made). */
+	private static final class Cell {
+		byte layer;
+		/** How much of the tide reaches it (1 near the shore, fading out to sea). */
+		float weight;
+		/** The amount (eighths) last set here: 8 for the sea as made at layer 0, 0 for air above it. */
+		byte amount;
+		/** Still within a player's reach at the last check. */
+		boolean kept = true;
+
+		Cell(int layer, float weight) {
+			this.layer = (byte) layer;
+			this.weight = weight;
+			this.amount = (byte) (layer == 0 ? MOST : 0);
+		}
+
+		boolean natural() {
+			return amount == (layer == 0 ? MOST : 0);
+		}
+	}
+
+	/** Home's cells by position, the order they're looked at in, and where the look has got to. */
+	private static final Long2ObjectOpenHashMap<Cell> CELLS = new Long2ObjectOpenHashMap<>();
+	private static final LongArrayList ORDER = new LongArrayList();
+	private static int cursor;
+	/** Positions whose water is held (not as the world made it): the fluid mixin keeps these still. */
+	private static final LongOpenHashSet HELD = new LongOpenHashSet();
+	/** Where each player's shore was last surveyed (packed x/z) and when. */
+	private static final java.util.Map<java.util.UUID, long[]> SURVEYED = new java.util.HashMap<>();
+
+	/** {@code /tides bench}: a place surveyed as if a player stood there, and the clock run fast through a tide. */
+	private record Bench(int x, int z, long startClock, long started, int ticks, CommandSourceStack source) {
+	}
+
+	private static Bench bench;
+	/** Nanoseconds and blocks changed per tick, the last {@link #LAG_TICKS}; surveys and their nanoseconds. */
+	private static final long[] NANOS = new long[LAG_TICKS];
+	private static final int[] CHANGED = new int[LAG_TICKS];
+	private static int lagAt, surveys;
+	private static long surveyNanos, surveyMost, benchNanosMost;
+	private static boolean on;
+
+	private SeaTides() {
+	}
+
+	public static void init() {
+		ServerLifecycleEvents.SERVER_STARTED.register(SeaTides::started);
+		ServerTickEvents.END_SERVER_TICK.register(SeaTides::tick);
+		ServerLifecycleEvents.SERVER_STOPPING.register(SeaTides::stopping);
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
+			Commands.literal("tides")
+				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+				.executes(c -> status(c.getSource()))
+				.then(Commands.literal("on").executes(c -> turn(c.getSource(), true)))
+				.then(Commands.literal("off").executes(c -> turn(c.getSource(), false)))
+				.then(Commands.literal("lag").executes(c -> lag(c.getSource())))
+				.then(Commands.literal("bench")
+					.then(Commands.argument("x", IntegerArgumentType.integer())
+						.then(Commands.argument("z", IntegerArgumentType.integer())
+							.then(Commands.argument("seconds", IntegerArgumentType.integer(10, 600))
+								.executes(c -> startBench(c.getSource(), IntegerArgumentType.getInteger(c, "x"),
+									IntegerArgumentType.getInteger(c, "z"), IntegerArgumentType.getInteger(c, "seconds")))))))));
+	}
+
+	/** Whether the water at {@code pos} is held by the tide, so it neither spreads nor drains ({@code SeaTidesFluidMixin}). */
+	public static boolean held(LevelAccessor level, BlockPos pos) {
+		return !HELD.isEmpty() && level instanceof ServerLevel server && server.dimension() == Level.OVERWORLD && HELD.contains(pos.asLong());
+	}
+
+	// ---------------------------------------------------------------- the switch, and putting things back
+
+	private static void started(MinecraftServer server) {
+		reset();
+		ServerLevel home = server.overworld();
+		on = home.getAttachedOrElse(ON, false);
+		// whatever was held when the server last stopped (or crashed) goes back, unless the tide still wants it
+		for (long at : home.getAttachedOrElse(RAISED, List.of())) {
+			Cell cell = new Cell(1, 0.0F);
+			cell.amount = 1;
+			adopt(at, cell);
+		}
+		for (long at : home.getAttachedOrElse(LOWERED, List.of())) {
+			Cell cell = new Cell(0, 0.0F);
+			cell.amount = 0;
+			adopt(at, cell);
+		}
+	}
+
+	private static void adopt(long at, Cell cell) {
+		cell.kept = false;
+		CELLS.put(at, cell);
+		ORDER.add(at);
+		HELD.add(at);
+	}
+
+	private static void reset() {
+		CELLS.clear();
+		ORDER.clear();
+		HELD.clear();
+		SURVEYED.clear();
+		cursor = 0;
+		bench = null;
+		unforce = null;
+		running = null;
+	}
+
+	private static void stopping(MinecraftServer server) {
+		ServerLevel home = server.overworld();
+		// put back all that can be now; what's in an unloaded chunk is written down and put back next time
+		for (int i = 0; i < ORDER.size(); i++) {
+			long at = ORDER.getLong(i);
+			Cell cell = CELLS.get(at);
+			if (cell != null && !cell.natural() && home.isLoaded(BlockPos.of(at))) {
+				set(home, at, cell, cell.layer == 0 ? MOST : 0);
+			}
+		}
+		keep(home);
+		// a bench's forced chunks are never left forced
+		if (bench != null) {
+			unforce = bench;
+		}
+		if (unforce != null) {
+			Bench done = unforce;
+			for (int cx = (done.x - RADIUS) >> 4; cx <= (done.x + RADIUS) >> 4; cx++) {
+				for (int cz = (done.z - RADIUS) >> 4; cz <= (done.z + RADIUS) >> 4; cz++) {
+					home.setChunkForced(cx, cz, false);
+				}
+			}
+		}
+		reset();
+	}
+
+	/** Writes down the held cells, so a crash leaves nothing behind for long. */
+	private static void keep(ServerLevel home) {
+		List<Long> raised = new ArrayList<>(), lowered = new ArrayList<>();
+		for (long at : HELD) {
+			Cell cell = CELLS.get(at);
+			if (cell == null) {
+				continue;
+			}
+			if (cell.layer == 0) {
+				lowered.add(at);
+			} else {
+				raised.add(at);
+			}
+		}
+		home.setAttached(RAISED, raised.isEmpty() ? null : raised);
+		home.setAttached(LOWERED, lowered.isEmpty() ? null : lowered);
+	}
+
+	private static int turn(CommandSourceStack source, boolean to) {
+		on = to;
+		source.getServer().overworld().setAttached(ON, to ? Boolean.TRUE : null);
+		source.sendSuccess(() -> Component.literal(to
+			? "The sea now rises and falls with the tide within " + RADIUS + " blocks of players at home. /tides lag shows what it costs."
+			: "The sea stops moving; every shore goes back to how the world made it."), true);
+		return 1;
+	}
+
+	private static int status(CommandSourceStack source) {
+		ServerLevel home = source.getServer().overworld();
+		long clock = clock(home);
+		source.sendSuccess(() -> Component.literal(String.format(Locale.ROOT,
+			"Sea tides %s. The sea stands %+d eighths of a block%s; %d shore blocks watched, %d holding water off the world's level.",
+			on ? "on" : "off", eighths(clock), Solar.kingTide(clock) ? " (a king tide)" : "", CELLS.size(), HELD.size())), false);
+		return 1;
+	}
+
+	// ---------------------------------------------------------------- the tide's height
+
+	private static long clock(ServerLevel home) {
+		if (bench != null) {
+			// a whole moon day (two tides) over the bench's length
+			long run = home.getGameTime() - bench.started;
+			return bench.startClock + run * (Solar.HOME_DAY * 8L / 7L) / Math.max(1, bench.ticks);
+		}
+		return home.getOverworldClockTime();
+	}
+
+	/** The sea's height at home clock time {@code clock}, in eighths of a block off the sea as the world made it. */
+	static int eighths(long clock) {
+		double share = Solar.homeTide(clock) / Solar.SPRING;
+		if (share >= 0.0) {
+			boolean king = Solar.kingTide(clock);
+			return (int) Math.min(king ? KING_MOST : MOST, Math.round(share * MOST * (king ? 2.0 : 1.0)));
+		}
+		return (int) Math.max(-MOST, Math.round(share * MOST));
+	}
+
+	/** The amount (eighths) {@code cell} should hold with the sea at {@code sea}. */
+	private static int wanted(Cell cell, int sea) {
+		if (!cell.kept || !on && bench == null) {
+			return cell.layer == 0 ? MOST : 0;
+		}
+		if (cell.layer == 0) {
+			return sea >= 0 ? MOST : Math.max(0, Math.min(MOST, MOST + Math.round(sea * cell.weight)));
+		}
+		int up = Math.round(Math.max(0, sea) * cell.weight) - MOST * (cell.layer - 1);
+		return Math.max(0, Math.min(MOST, up));
+	}
+
+	// ---------------------------------------------------------------- each tick
+
+	private static void tick(MinecraftServer server) {
+		if (CELLS.isEmpty() && !on && bench == null && unforce == null) {
+			return;
+		}
+		long begun = System.nanoTime();
+		ServerLevel home = server.overworld();
+		int changed = 0;
+		if (Solar.tidal(home)) {
+			if (on || bench != null) {
+				survey(server, home);
+			}
+			if (server.getTickCount() % 20 == 0) {
+				letGo(server);
+			}
+			changed = apply(home, eighths(clock(home)));
+		}
+		unforceWhenBack(home);
+		if (server.getTickCount() % KEEP_TICKS == 0) {
+			keep(home);
+		}
+		long spent = System.nanoTime() - begun;
+		NANOS[lagAt] = spent;
+		CHANGED[lagAt] = changed;
+		lagAt = (lagAt + 1) % LAG_TICKS;
+		if (bench != null) {
+			benchNanosMost = Math.max(benchNanosMost, spent);
+			if (home.getGameTime() - bench.started >= bench.ticks) {
+				endBench(home);
+			}
+		}
+	}
+
+	/** Survey the shore round one player (or the bench) who has moved on or not been surveyed for a while. */
+	private static void survey(MinecraftServer server, ServerLevel home) {
+		if (running != null) {
+			// a survey is worked a few rows a tick, so none costs one tick much
+			long begun = System.nanoTime();
+			boolean finished = running.step(home);
+			long spent = System.nanoTime() - begun;
+			running.nanos += spent;
+			surveyMost = Math.max(surveyMost, spent);
+			if (finished) {
+				surveys++;
+				surveyNanos += running.nanos;
+				running = null;
+			}
+			return;
+		}
+		long now = home.getGameTime();
+		int done = 0;
+		if (bench != null) {
+			long[] last = SURVEYED.get(BENCH_ID);
+			// (again now and then: its chunks load after it starts)
+			if (last == null || now - last[1] >= BENCH_RESURVEY) {
+				SURVEYED.put(BENCH_ID, new long[] {pack(bench.x, bench.z), now});
+				timedSurvey(home, bench.x, bench.z);
+				done++;
+			}
+		}
+		for (ServerPlayer player : home.players()) {
+			if (done >= SURVEYS_A_TICK) {
+				return;
+			}
+			if (player.isSpectator()) {
+				continue;
+			}
+			int x = player.getBlockX(), z = player.getBlockZ();
+			long[] last = SURVEYED.get(player.getUUID());
+			if (last != null && now - last[1] < RESURVEY_TICKS
+				&& Math.abs(unpackX(last[0]) - x) < RESURVEY_MOVE && Math.abs(unpackZ(last[0]) - z) < RESURVEY_MOVE) {
+				continue;
+			}
+			SURVEYED.put(player.getUUID(), new long[] {pack(x, z), now});
+			timedSurvey(home, x, z);
+			done++;
+		}
+	}
+
+	private static final java.util.UUID BENCH_ID = new java.util.UUID(0L, 0L);
+	/** Ticks between the bench's surveys. */
+	static final int BENCH_RESURVEY = 100;
+
+	private static long pack(int x, int z) {
+		return ((long) x << 32) | (z & 0xFFFFFFFFL);
+	}
+
+	private static int unpackX(long packed) {
+		return (int) (packed >> 32);
+	}
+
+	private static int unpackZ(long packed) {
+		return (int) packed;
+	}
+
+	private static void timedSurvey(ServerLevel home, int x, int z) {
+		running = new Survey(x, z);
+	}
+
+	/** The survey being worked, if any. */
+	private static Survey running;
+	/** Rows (of {@code 2 * RADIUS + 1}) of a survey's columns looked at a tick. */
+	static final int ROWS_A_TICK = 12;
+
+	/** Every so often: cells nobody is near any longer go back to the world's level (and are then forgotten). */
+	private static void letGo(MinecraftServer server) {
+		ServerLevel home = server.overworld();
+		List<int[]> near = new ArrayList<>();
+		for (ServerPlayer player : home.players()) {
+			if (!player.isSpectator()) {
+				near.add(new int[] {player.getBlockX(), player.getBlockZ()});
+			}
+		}
+		if (bench != null) {
+			near.add(new int[] {bench.x, bench.z});
+		}
+		long reach = (long) (RADIUS + LET_GO_MARGIN) * (RADIUS + LET_GO_MARGIN);
+		for (var entry : CELLS.long2ObjectEntrySet()) {
+			long at = entry.getLongKey();
+			int x = BlockPos.getX(at), z = BlockPos.getZ(at);
+			boolean kept = false;
+			for (int[] p : near) {
+				long dx = x - p[0], dz = z - p[1];
+				if (dx * dx + dz * dz <= reach) {
+					kept = true;
+					break;
+				}
+			}
+			entry.getValue().kept = kept;
+		}
+		SURVEYED.keySet().removeIf(id -> id != BENCH_ID && home.getServer().getPlayerList().getPlayer(id) == null);
+	}
+
+	/** Sets the cells the tide asks for, a few a tick, round-robin; forgets cells that are back as made and let go. */
+	private static int apply(ServerLevel home, int sea) {
+		int changed = 0, looked = 0;
+		while (!ORDER.isEmpty() && changed < CHANGES_A_TICK && looked < LOOKS_A_TICK && looked < ORDER.size()) {
+			if (cursor >= ORDER.size()) {
+				cursor = 0;
+			}
+			long at = ORDER.getLong(cursor);
+			Cell cell = CELLS.get(at);
+			looked++;
+			if (cell == null) {
+				drop(cursor);
+				continue;
+			}
+			int want = wanted(cell, sea);
+			if (want != cell.amount) {
+				BlockPos pos = BlockPos.of(at);
+				if (!home.isLoaded(pos)) {
+					cursor++;
+					continue;
+				}
+				if (!set(home, at, cell, want)) {
+					// a block was put there, or the water was taken: it's no longer the sea's
+					CELLS.remove(at);
+					HELD.remove(at);
+					drop(cursor);
+					continue;
+				}
+				changed++;
+			}
+			if (!cell.kept && cell.natural()) {
+				CELLS.remove(at);
+				HELD.remove(at);
+				drop(cursor);
+				continue;
+			}
+			cursor++;
+		}
+		return changed;
+	}
+
+	/** Removes the entry at {@code i} of the look order (swapping the last into its place). */
+	private static void drop(int i) {
+		int last = ORDER.size() - 1;
+		ORDER.set(i, ORDER.getLong(last));
+		ORDER.removeLong(last);
+	}
+
+	/** Puts {@code amount} eighths of water in {@code cell}; false if what's there now isn't air or plain water (it isn't ours). */
+	private static boolean set(ServerLevel home, long at, Cell cell, int amount) {
+		BlockPos pos = BlockPos.of(at);
+		BlockState now = home.getBlockState(pos);
+		if (!now.isAir() && !now.is(Blocks.WATER)) {
+			return false;
+		}
+		BlockState to = amount <= 0 ? Blocks.AIR.defaultBlockState()
+			: cell.layer == 0 && amount >= MOST ? Blocks.WATER.defaultBlockState()
+			: Fluids.WATER.getFlowing(Math.min(MOST, amount), false).createLegacyBlock();
+		cell.amount = (byte) amount;
+		if (cell.natural()) {
+			HELD.remove(at);
+		} else {
+			HELD.add(at);
+		}
+		if (now != to) {
+			// clients told, neighbours not: no block beside it wakes to pour in or fall, and held water never ticks
+			home.setBlock(pos, to, Block.UPDATE_CLIENTS);
+		}
+		return true;
+	}
+
+	// ---------------------------------------------------------------- the survey
+
+	/**
+	 * Finds the shore round {@code (cx, cz)}: the cells over the sea near land, and the low ground joined to it. The columns
+	 * are looked at {@link #ROWS_A_TICK} rows a tick ({@link #step}); the last step joins them up.
+	 */
+	private static final class Survey {
+		final int cx, cz;
+		final int size = RADIUS * 2 + 1;
+		/** Per column: 1 open sea (the world's sea water at its top, air above, in an ocean or on a beach), 2 land, 0 neither/unloaded. */
+		final byte[] kind = new byte[size * size];
+		final int[] dist = new int[size * size];
+		int row = -RADIUS;
+		long nanos;
+
+		Survey(int cx, int cz) {
+			this.cx = cx;
+			this.cz = cz;
+		}
+
+		/** Looks at the next rows; true once the survey is done. */
+		boolean step(ServerLevel home) {
+			int s = home.getSeaLevel() - 1;
+			BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+			long r2 = (long) RADIUS * RADIUS;
+			int last = Math.min(RADIUS, row + ROWS_A_TICK - 1);
+			for (int dx = row; dx <= last; dx++) {
+				for (int dz = -RADIUS; dz <= RADIUS; dz++) {
+					if ((long) dx * dx + (long) dz * dz > r2) {
+						continue;
+					}
+					int x = cx + dx, z = cz + dz;
+					if (!home.hasChunk(x >> 4, z >> 4)) {
+						continue;
+					}
+					int i = (dx + RADIUS) * size + dz + RADIUS;
+					BlockState top = home.getBlockState(pos.set(x, s, z));
+					Cell lowered = CELLS.get(pos.asLong());
+					boolean water = lowered != null && lowered.layer == 0 && HELD.contains(pos.asLong())
+						|| top.is(Blocks.WATER) && top.getFluidState().isSource();
+					if (water && air(home, pos.set(x, s + 1, z))) {
+						var biome = home.getBiome(pos);
+						if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN) || biome.is(BiomeTags.IS_BEACH)) {
+							kind[i] = 1;
+							dist[i] = Integer.MAX_VALUE;
+							continue;
+						}
+					}
+					kind[i] = 2;
+				}
+			}
+			row = last + 1;
+			if (row <= RADIUS) {
+				return false;
+			}
+			finish(home, cx, cz, kind, dist);
+			return true;
+		}
+	}
+
+	/** Joins a survey's columns up: how far the sea is from land, the cells over it, and the low ground joined to it. */
+	private static void finish(ServerLevel home, int cx, int cz, byte[] kind, int[] dist) {
+		int s = home.getSeaLevel() - 1;
+		int size = RADIUS * 2 + 1;
+		LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		// how far each sea column is from land, up to the band
+		for (int i = 0; i < kind.length; i++) {
+			if (kind[i] != 1) {
+				continue;
+			}
+			int ix = i / size, iz = i % size;
+			if (touches(kind, size, ix, iz, (byte) 2)) {
+				dist[i] = 1;
+				queue.enqueue(i);
+			}
+		}
+		while (!queue.isEmpty()) {
+			int i = (int) queue.dequeueLong();
+			if (dist[i] >= BAND) {
+				continue;
+			}
+			int ix = i / size, iz = i % size;
+			for (int[] d : SIDES) {
+				int jx = ix + d[0], jz = iz + d[1];
+				if (jx < 0 || jz < 0 || jx >= size || jz >= size) {
+					continue;
+				}
+				int j = jx * size + jz;
+				if (kind[j] == 1 && dist[j] > dist[i] + 1) {
+					dist[j] = dist[i] + 1;
+					queue.enqueue(j);
+				}
+			}
+		}
+		// the cells over the sea
+		LongArrayFIFOQueue land1 = new LongArrayFIFOQueue(), land2 = new LongArrayFIFOQueue();
+		Long2IntOpenHashMap reached1 = new Long2IntOpenHashMap(), reached2 = new Long2IntOpenHashMap();
+		for (int i = 0; i < kind.length; i++) {
+			if (kind[i] != 1 || dist[i] > BAND) {
+				continue;
+			}
+			int x = cx + i / size - RADIUS, z = cz + i % size - RADIUS;
+			float weight = dist[i] <= FULL ? 1.0F : Math.max(0.0F, 1.0F - (dist[i] - FULL) / (float) (BAND - FULL + 1));
+			if (weight <= 0.0F) {
+				continue;
+			}
+			offer(BlockPos.asLong(x, s, z), 0, weight);
+			offer(BlockPos.asLong(x, s + 1, z), 1, weight);
+			if (air(home, pos.set(x, s + 2, z))) {
+				offer(BlockPos.asLong(x, s + 2, z), 2, weight);
+			}
+			if (dist[i] == 1) {
+				land1.enqueue(pack(x, z));
+				reached1.put(pack(x, z), 0);
+			}
+			if (dist[i] <= FULL) {
+				land2.enqueue(pack(x, z));
+				reached2.put(pack(x, z), 0);
+			}
+		}
+		// the low ground joined to it: a block above the sea's top (and a second, for king tides), over natural ground
+		spreadInland(home, land1, reached1, s + 1, 1, cx, cz);
+		spreadInland(home, land2, reached2, s + 2, 2, cx, cz);
+	}
+
+	private static final int[][] SIDES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+	private static boolean touches(byte[] kind, int size, int ix, int iz, byte what) {
+		for (int[] d : SIDES) {
+			int jx = ix + d[0], jz = iz + d[1];
+			if (jx >= 0 && jz >= 0 && jx < size && jz < size && kind[jx * size + jz] == what) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** From the sea cells in {@code queue}, out over land at height {@code y}: empty blocks on natural ground (or on this tide's own water below). */
+	private static void spreadInland(ServerLevel home, LongArrayFIFOQueue queue, Long2IntOpenHashMap reached, int y, int layer, int cx, int cz) {
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		long r2 = (long) RADIUS * RADIUS;
+		while (!queue.isEmpty()) {
+			long at = queue.dequeueLong();
+			int x = unpackX(at), z = unpackZ(at);
+			int steps = reached.get(at);
+			if (steps >= INLAND) {
+				continue;
+			}
+			for (int[] d : SIDES) {
+				int nx = x + d[0], nz = z + d[1];
+				long key = pack(nx, nz);
+				if (reached.containsKey(key) || (long) (nx - cx) * (nx - cx) + (long) (nz - cz) * (nz - cz) > r2 || !home.hasChunk(nx >> 4, nz >> 4)) {
+					continue;
+				}
+				if (!air(home, pos.set(nx, y, nz))) {
+					continue;
+				}
+				BlockState below = home.getBlockState(pos.set(nx, y - 1, nz));
+				boolean ours = layer == 2 && CELLS.containsKey(BlockPos.asLong(nx, y - 1, nz)) && CELLS.get(BlockPos.asLong(nx, y - 1, nz)).layer == 1;
+				if (!ours && !ground(below)) {
+					continue;
+				}
+				if (below.getFluidState().isSource()) {
+					// the sea itself (or a pool): the sea cells cover it, or it isn't joined to the shore here
+					continue;
+				}
+				reached.put(key, steps + 1);
+				offer(BlockPos.asLong(nx, y, nz), layer, 1.0F);
+				queue.enqueue(key);
+			}
+		}
+	}
+
+	/** Empty, or water the tide holds there. */
+	private static boolean air(ServerLevel home, BlockPos pos) {
+		BlockState state = home.getBlockState(pos);
+		return state.isAir() || state.is(Blocks.WATER) && HELD.contains(pos.asLong());
+	}
+
+	/** Natural ground a shore is made of: sand, gravel, dirt and grass, mud, clay, terracotta, stone and the like. */
+	static boolean ground(BlockState state) {
+		return state.is(BlockTags.SAND) || state.is(BlockTags.DIRT) || state.is(BlockTags.MUD) || state.is(BlockTags.TERRACOTTA)
+			|| state.is(BlockTags.SUBSTRATE_OVERWORLD) || state.is(BlockTags.BASE_STONE_OVERWORLD)
+			|| state.is(Blocks.GRAVEL) || state.is(Blocks.CLAY) || state.is(Blocks.SANDSTONE) || state.is(Blocks.RED_SANDSTONE)
+			|| state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.PACKED_ICE);
+	}
+
+	/** A cell found by a survey: new, or an old one kept and its weight brought up to date. */
+	private static void offer(long at, int layer, float weight) {
+		Cell cell = CELLS.get(at);
+		if (cell == null) {
+			cell = new Cell(layer, weight);
+			CELLS.put(at, cell);
+			ORDER.add(at);
+		} else {
+			if (cell.natural()) {
+				cell.layer = (byte) layer;
+				cell.amount = (byte) (layer == 0 ? MOST : 0);
+			}
+			if (cell.layer == layer) {
+				cell.weight = weight;
+			}
+		}
+		cell.kept = true;
+	}
+
+	// ---------------------------------------------------------------- measuring
+
+	private static int lag(CommandSourceStack source) {
+		MinecraftServer server = source.getServer();
+		long total = 0, most = 0;
+		int blocks = 0;
+		for (int i = 0; i < LAG_TICKS; i++) {
+			total += NANOS[i];
+			most = Math.max(most, NANOS[i]);
+			blocks += CHANGED[i];
+		}
+		double average = total / (double) LAG_TICKS / 1.0e6, worst = most / 1.0e6;
+		double tick = server.getAverageTickTimeNanos() / 1.0e6;
+		double survey = surveys == 0 ? 0.0 : surveyNanos / (double) surveys / 1.0e6;
+		int changedMinute = blocks;
+		String line = String.format(Locale.ROOT,
+			"Sea tides (%s), last minute: %.3f ms a tick on average, %.2f ms at worst; %d blocks changed; %d shore blocks watched, %d held. "
+				+ "Shore surveys: %d so far, %.2f ms each on average, %.2f ms at worst. Whole server tick: %.2f ms on average (of 50).",
+			on ? "on" : "off", average, worst, changedMinute, CELLS.size(), HELD.size(), surveys, survey, surveyMost / 1.0e6, tick);
+		source.sendSuccess(() -> Component.literal(line), false);
+		JaymosPowers.LOGGER.info("[tides lag] {}", line);
+		return 1;
+	}
+
+	private static int startBench(CommandSourceStack source, int x, int z, int seconds) {
+		ServerLevel home = source.getServer().overworld();
+		if (bench != null) {
+			source.sendFailure(Component.literal("A bench is already running."));
+			return 0;
+		}
+		for (int cx = (x - RADIUS) >> 4; cx <= (x + RADIUS) >> 4; cx++) {
+			for (int cz = (z - RADIUS) >> 4; cz <= (z + RADIUS) >> 4; cz++) {
+				home.setChunkForced(cx, cz, true);
+			}
+		}
+		java.util.Arrays.fill(NANOS, 0L);
+		java.util.Arrays.fill(CHANGED, 0);
+		surveys = 0;
+		surveyNanos = surveyMost = benchNanosMost = 0L;
+		bench = new Bench(x, z, home.getOverworldClockTime(), home.getGameTime(), seconds * 20, source);
+		SURVEYED.remove(BENCH_ID);
+		source.sendSuccess(() -> Component.literal("Running two tides round " + x + ", " + z + " in " + seconds + " seconds..."), true);
+		return 1;
+	}
+
+	private static void endBench(ServerLevel home) {
+		Bench done = bench;
+		lag(done.source);
+		done.source.sendSuccess(() -> Component.literal(String.format(Locale.ROOT, "Bench done: worst tick of the tides' own work %.2f ms; %d shore blocks watched.",
+			benchNanosMost / 1.0e6, CELLS.size())), false);
+		JaymosPowers.LOGGER.info("[tides bench] worst {} ms, cells {}", benchNanosMost / 1.0e6, CELLS.size());
+		bench = null;
+		SURVEYED.remove(BENCH_ID);
+		// its chunks stay loaded until its shore is back as the world made it
+		unforce = done;
+		unforceBy = home.getGameTime() + UNFORCE_MOST;
+	}
+
+	/** A finished bench whose chunks are let go once its water is put back (or after {@link #UNFORCE_MOST} ticks). */
+	private static Bench unforce;
+	private static long unforceBy;
+	static final int UNFORCE_MOST = 1200;
+
+	private static void unforceWhenBack(ServerLevel home) {
+		if (unforce == null || bench != null || !HELD.isEmpty() && home.getGameTime() < unforceBy) {
+			return;
+		}
+		Bench done = unforce;
+		unforce = null;
+		for (int cx = (done.x - RADIUS) >> 4; cx <= (done.x + RADIUS) >> 4; cx++) {
+			for (int cz = (done.z - RADIUS) >> 4; cz <= (done.z + RADIUS) >> 4; cz++) {
+				home.setChunkForced(cx, cz, false);
+			}
+		}
+	}
+}

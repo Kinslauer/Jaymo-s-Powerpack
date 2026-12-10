@@ -9,5 +9,6 @@
   "container.jaymospowers.part_chest": "Part Chest",
   "gui.jaymospowers.tables.side": "Nearby chest",
   "gui.jaymospowers.tool_station.needs_forge": "Needs a Tool Forge",
-  "gui.jaymospowers.tool_station.forge_hint": "Tools of more than 3 parts are made at a Tool Forge"
+  "gui.jaymospowers.tool_station.forge_hint": "Tools of more than 3 parts are made at a Tool Forge",
+  "gui.jaymospowers.tool_station.wok_untaught": "A wok is beaten into shape the Mohknee way: ask one of their cooks to teach you first."
 }

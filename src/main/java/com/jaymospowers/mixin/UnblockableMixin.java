@@ -22,4 +22,12 @@ abstract class UnblockableMixin {
 			cir.setReturnValue(0.0F);
 		}
 	}
+
+	/** Some of the blow stopped by a guard or a shield: a power's or a spell's throws up the block flash ({@link com.jaymospowers.combat.BlockFlash}). */
+	@Inject(method = "applyItemBlocking", at = @At("RETURN"))
+	private void jaymospowers$blockFlash(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Float> cir) {
+		if (cir.getReturnValueF() > 0.0F) {
+			com.jaymospowers.combat.BlockFlash.blocked((LivingEntity) (Object) this, source);
+		}
+	}
 }

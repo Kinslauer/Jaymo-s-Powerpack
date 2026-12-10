@@ -52,6 +52,9 @@ import org.jspecify.annotations.Nullable;
  * (for spacing, and for a hunters' watch to know the road passes one: {@link #near}). The kind of troll that lives there is the
  * kind of its land ({@link Trolls}); they are not rabid, and keep to the hold ({@code setHomeTo}). The reason of each is said in the log
  * when it is made.
+ * <p>
+ * One rock-troll home in {@link TrollCaves#ONE_IN} is not a hold but a cave cut into a hillside ({@link TrollCaves}), where the
+ * ground at the site has a hill to cut it in; the site, the spacing and the record in {@link #HOLDS} are the same.
  */
 public final class TrollHolds {
 	// ---- tuning ----
@@ -87,7 +90,7 @@ public final class TrollHolds {
 	static final AttachmentType<List<Long>> HOLDS = AttachmentRegistry.create(JaymosKingdoms.id("troll_holds"),
 		builder -> builder.persistent(Codec.LONG.listOf()));
 
-	private enum Why {
+	enum Why {
 		BRIDGE("the road goes over water on its bridge, and a troll takes a toll of whoever must cross"),
 		PASS("the road goes through a pass between high ground, and a troll takes a toll of whoever must squeeze by"),
 		QUARRY("the haulers' track comes out of an old quarry here, and a troll takes a toll of the carts");
@@ -100,7 +103,7 @@ public final class TrollHolds {
 	}
 
 	/** A place a hold may be dug: where, and which way the road is (the door faces it). */
-	private record Site(BlockPos at, Direction toRoad, Why why, int slope) {
+	record Site(BlockPos at, Direction toRoad, Why why, int slope) {
 	}
 
 	private TrollHolds() {
@@ -146,7 +149,14 @@ public final class TrollHolds {
 				case PASS -> atPass(level, player, random);
 				case QUARRY -> atQuarry(level, player, random);
 			};
-			if (site != null && free(level, site.at) && build(level, site, random)) {
+			if (site == null || !free(level, site.at)) {
+				continue;
+			}
+			// one rock-troll home in TrollCaves.ONE_IN is a cave in a hillside, if the hill will take one
+			if (random.nextInt(TrollCaves.ONE_IN) == 0 && Trolls.kindOf(level, site.at) == Troll.ROCK && TrollCaves.dig(level, site, random)) {
+				return;
+			}
+			if (build(level, site, random)) {
 				return;
 			}
 		}

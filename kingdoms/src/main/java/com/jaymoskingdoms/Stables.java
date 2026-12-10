@@ -206,7 +206,7 @@ public final class Stables {
 		return Math.min(MAX_LEVEL, stables(server, f).size());
 	}
 
-	private static BlockPos middle(Works.Built b) {
+	static BlockPos middle(Works.Built b) {
 		return new BlockPos((b.min().getX() + b.max().getX()) / 2, b.min().getY() + 1, (b.min().getZ() + b.max().getZ()) / 2);
 	}
 
@@ -215,7 +215,7 @@ public final class Stables {
 	}
 
 	/** The stable nearest {@code pos}, or null. */
-	private static Works.@Nullable Built stableNear(MinecraftServer server, Faction f, BlockPos pos) {
+	static Works.@Nullable Built stableNear(MinecraftServer server, Faction f, BlockPos pos) {
 		return stables(server, f).stream().min(Comparator.comparingDouble(b -> middle(b).distSqr(pos))).orElse(null);
 	}
 
@@ -266,6 +266,11 @@ public final class Stables {
 	/** A stable worker's day: about the stable, going from horse to horse (brushing them, or picking their hooves), greeting whoever comes by. */
 	static void tick(ServerLevel level, Worker w) {
 		if (w.ticksAlive() % 10 != 0) {
+			return;
+		}
+		if (MillHorses.leading(w.mob())) {
+			// (leading the town's horse to or from its mill: MillHorses)
+			w.setTask("leading the mill horse");
 			return;
 		}
 		MinecraftServer server = level.getServer();
@@ -470,7 +475,7 @@ public final class Stables {
 	}
 
 	/** A free spot by one of the stable's hay blocks (the stalls'), else its middle. */
-	private static BlockPos stall(ServerLevel level, Works.Built b, Faction f) {
+	static BlockPos stall(ServerLevel level, Works.Built b, Faction f) {
 		List<BlockPos> hay = new ArrayList<>();
 		for (BlockPos p : BlockPos.betweenClosed(b.min(), b.max())) {
 			if (level.getBlockState(p).is(Blocks.HAY_BLOCK)) {

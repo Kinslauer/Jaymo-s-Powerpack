@@ -289,7 +289,11 @@ public final class Heritage {
 		// the start (arachnid, avian, canine, feline, kitsune, serpen); the Hollow, the risen dead, are earned: they wake in one
 		// the dead killed and who got up again ({@link #hollowCheck}). Appended last: ordinals are in packets and life stories.
 		BEASTFOLK(0, Items.RABBIT_FOOT, Stats.Stat.AGILITY, Stats.Stat.ENDURANCE),
-		HOLLOW(true, 0, Items.SKELETON_SKULL, Stats.Stat.ENDURANCE, Stats.Stat.GRIT);
+		HOLLOW(true, 0, Items.SKELETON_SKULL, Stats.Stat.ENDURANCE, Stats.Stat.GRIT),
+		// (Andy's nanite picks B2 to B7, 2026-12-09) the Swarm: a body part nanite, a mind kept as a stack. Earned: it wakes in a
+		// Tinkerer who dies with the Mad Tinkerer's nanites in them, or who has opened every nanite power ({@link Swarms}).
+		// Never passed to children (Q2). Appended last: ordinals are in packets and life stories.
+		SWARM(true, 0, Items.AMETHYST_SHARD, Stats.Stat.WITS, Stats.Stat.AGILITY);
 
 		/** Attribute points to spend as you like. */
 		public final int freePoints;
@@ -945,7 +949,13 @@ public final class Heritage {
 			&& PowersCompat.sprintMove("com.jaymospowers.power.zfighter.ZFighterLineage", "regrowNow", player)) {
 			return;
 		}
-		if (kind == Kind.WARRIORBORN) {
+		if (kind == Kind.SYLVAN && player.isShiftKeyDown()) {
+			// (Avatar Addon pick) sneaking, a Sylvan's key is the vines: the grapple at what they aim at, the hook looking up
+			VineArts.sylvan(player);
+		} else if (kind == Kind.STONEBORN && player.isShiftKeyDown()) {
+			// (Avatar Addon pick) sneaking, a Stoneborn's key is Earth Search: ore straight below
+			StoneSense.search(player);
+		} else if (kind == Kind.WARRIORBORN) {
 			if (player.isShiftKeyDown()) {
 				// (0.7.490) sneaking, the key is the war cry instead
 				HeritageKits.press(player);
@@ -1166,6 +1176,16 @@ public final class Heritage {
 		return keys != null && keys.contains(kind.key());
 	}
 
+	/** Opens earned heritage {@code kind} to {@code player} without a word (a new life finding what an old one woke, {@link Swarms#newLife}). */
+	static void unlockQuietly(ServerPlayer player, Kind kind) {
+		if (!kind.earned || kind.brood || unlocked(player, kind)) {
+			return;
+		}
+		List<String> keys = new ArrayList<>(player.getAttachedOrElse(UNLOCKED, List.of()));
+		keys.add(kind.key());
+		player.setAttached(UNLOCKED, List.copyOf(keys));
+	}
+
 	/** Wakes earned heritage {@code kind} in {@code player}, once: the word of it ((0.7.184) their children can carry it). */
 	static void unlock(ServerPlayer player, Kind kind) {
 		if (!kind.earned || kind.brood || unlocked(player, kind)) {
@@ -1189,6 +1209,8 @@ public final class Heritage {
 			return;
 		}
 		hollowCheck(player);
+		// (Andy's nanite pick B4) a Tinkerer who has opened every nanite power wakes the Swarm
+		Swarms.unlockCheck(player);
 		// (0.7.501, Andy) the Bio-built wake in one who meets the Mad Tinkerer (Jaymo's Powers' wandering scientist) or is made an
 		// android by him; the cast-out road opens with it
 		if (!unlocked(player, Kind.BIOBUILT) && (PowersCompat.android(player) || !level.getEntities((Entity)null,
@@ -1298,6 +1320,10 @@ public final class Heritage {
 			unlockPlayers.then(Commands.literal(kind.key()).executes(c -> {
 				int n = 0;
 				for (ServerPlayer p : EntityArgument.getPlayers(c, "players")) {
+					if (kind == Kind.SWARM) {
+						// (Andy 2026-12-10) woken as if earned: kept on the world, so it opens again in a new life
+						Swarms.wake(p);
+					}
 					unlock(p, kind);
 					n++;
 				}

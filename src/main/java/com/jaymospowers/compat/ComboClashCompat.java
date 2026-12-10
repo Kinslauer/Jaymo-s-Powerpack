@@ -210,6 +210,7 @@ public final class ComboClashCompat {
 			SWINGS.remove(handler.player.getUUID());
 			OWNERS.remove(handler.player.getUUID());
 			STRING_BLOWS.remove(handler.player.getUUID());
+			FINISHING.remove(handler.player.getUUID());
 		});
 		// before its own end of tick, which moves the dasher
 		ServerTickEvents.END_SERVER_TICK.addPhaseOrdering(EARLY, Event.DEFAULT_PHASE);
@@ -1106,6 +1107,15 @@ public final class ComboClashCompat {
 		return index;
 	}
 
+	/** Server: when each player last started the finisher (the fourth blow) of a string, until their next blow starts. */
+	private static final java.util.Map<java.util.UUID, Long> FINISHING = new java.util.HashMap<>();
+
+	/** Whether the blow {@code player} is throwing or landing just now is the finisher of a string (server). */
+	public static boolean finishing(ServerPlayer player) {
+		Long at = FINISHING.get(player.getUUID());
+		return at != null && player.level().getGameTime() - at <= OWNED_TICKS;
+	}
+
 	/** Which blow of the string {@code player}'s is, counting from 1 (server; the blow being started, as a set is asked for it). */
 	public static int blowNumber(ServerPlayer player) {
 		return STRING_BLOWS.getOrDefault(player.getUUID(), 0);
@@ -1202,6 +1212,11 @@ public final class ComboClashCompat {
 		player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
 		Long jumped = JUMP_FINISHER.get(id);
 		boolean fourth = startingVariant >= FOURTH;
+		if (fourth) {
+			FINISHING.put(id, player.level().getGameTime());
+		} else {
+			FINISHING.remove(id);
+		}
 		ClashMoveSet.Blow blow = new ClashMoveSet.Blow(fourth, fourth && jumped != null && jumped == player.level().getGameTime(),
 			rate, recentForwardDash(player), impact(player));
 		for (ClashMoveSet set : SETS) {
@@ -1256,6 +1271,10 @@ public final class ComboClashCompat {
 		addSet(com.jaymospowers.power.zfighter.ZFighterCombo.CLASH_SET);
 		addSet(com.jaymospowers.combat.KatanaForms.CLASH_SET);
 		addSet(com.jaymospowers.power.zfighter.ZFighterSwordTechnique.CLASH_SET);
+		// (the empty bayonet musket, which Better Combat doesn't know)
+		if (com.jaymospowers.armory.TaczGuns.LOADED) {
+			addSet(com.jaymospowers.armory.BayonetClash.SET);
+		}
 		if (BetterCombatWeapons.LOADED) {
 			BetterCombatClash.init();
 			addSet(BetterCombatClash.SET);
@@ -1749,8 +1768,11 @@ public final class ComboClashCompat {
 			com.jaymospowers.combat.FieryCombat.parried(parrier, attacker, false);
 		}
 		if (name.equals("GUARD_BREAK")) {
-			com.jaymospowers.combat.Vulnerable.down(defender, com.jaymospowers.combat.Guard.BREAK_STAGGER);
-			com.jaymospowers.combat.FieryCombat.event(defender, "stunned", com.jaymospowers.combat.Guard.BREAK_STAGGER);
+			// (2026-12-09) its guard gauge is folded into the posture bar (Andy's page, n3): run out, it breaks the posture
+			com.jaymospowers.combat.Poise.guardBroken(defender, attacker);
+		} else if (name.equals("BLOCK") && !com.jaymospowers.combat.Poise.handledNow(defender, attacker)) {
+			// (and a blow on its block fills the posture bar, as one on our own guard does)
+			com.jaymospowers.combat.Poise.hit(defender, attacker, false);
 		}
 		net.minecraft.world.item.ItemStack guard = defender.getMainHandItem();
 		if (!guard.has(net.minecraft.core.component.DataComponents.WEAPON) || !(defender.level() instanceof net.minecraft.server.level.ServerLevel level)) {

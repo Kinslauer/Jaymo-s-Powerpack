@@ -127,6 +127,8 @@ public final class Grue {
 	/** Its strike and grasp: hurt and ticks between. Far beyond what the spirit gave its keeper. */
 	static final float STRIKE_HURT = 14.0F, GRASP_HURT = 9.0F;
 	static final int STRIKE_EVERY = 14, GRASP_EVERY = 80;
+	/** (spirit-stands f4) A host's Earthfall and Pummel: ticks between each. */
+	static final int EARTHFALL_EVERY = 200, PUMMEL_EVERY = 160;
 	static final double STRIKE_KNOCK = 1.2, GRASP_PULL = 1.1;
 	/** Below this share of health it runs from a fight to keep its vessel. */
 	static final float FLEE_HEALTH = 0.3F;
@@ -225,7 +227,7 @@ public final class Grue {
 
 	/** Per keeper, game time of: the next warning, lash, taunt, strike, grasp, words as them, wander pick; and the drive target. */
 	private static final Map<UUID, Long> NEXT_WARN = new HashMap<>(), NEXT_LASH = new HashMap<>(), NEXT_TAUNT = new HashMap<>(),
-		NEXT_STRIKE = new HashMap<>(), NEXT_GRASP = new HashMap<>(), NEXT_MIMIC = new HashMap<>(), NEXT_WANDER = new HashMap<>(),
+		NEXT_STRIKE = new HashMap<>(), NEXT_EARTHFALL = new HashMap<>(), NEXT_PUMMEL = new HashMap<>(), NEXT_GRASP = new HashMap<>(), NEXT_MIMIC = new HashMap<>(), NEXT_WANDER = new HashMap<>(),
 		PULLING = new HashMap<>();
 	private static final Map<UUID, Vec3> WANDER_TO = new HashMap<>();
 	/** The village each host is being walked to (null: none found), and when to look again. */
@@ -283,6 +285,8 @@ public final class Grue {
 		NEXT_LASH.remove(id);
 		NEXT_TAUNT.remove(id);
 		NEXT_STRIKE.remove(id);
+		NEXT_EARTHFALL.remove(id);
+		NEXT_PUMMEL.remove(id);
 		NEXT_GRASP.remove(id);
 		NEXT_MIMIC.remove(id);
 		NEXT_WANDER.remove(id);
@@ -296,6 +300,8 @@ public final class Grue {
 		NEXT_LASH.clear();
 		NEXT_TAUNT.clear();
 		NEXT_STRIKE.clear();
+		NEXT_EARTHFALL.clear();
+		NEXT_PUMMEL.clear();
 		NEXT_GRASP.clear();
 		NEXT_MIMIC.clear();
 		NEXT_WANDER.clear();
@@ -786,6 +792,23 @@ public final class Grue {
 		UUID id = player.getUUID();
 		float scale = (spirit == null ? 1.0F : Spirits.damageScale(spirit)) * GrueDark.hurtTimes(player);
 		double d = foe.distanceTo(player);
+		// (spirit-stands f4) it fights as the stands do: a leap down on what stands off, a pummelling for what comes close
+		if (VarroBrute.pummelling(player)) {
+			return;
+		}
+		if (d > STRIKE_REACH + 1.0 && d <= VarroBrute.FALL_AHEAD + 1.0 && now >= NEXT_EARTHFALL.getOrDefault(id, 0L) && player.onGround()
+			&& player.hasLineOfSight(foe)) {
+			NEXT_EARTHFALL.put(id, now + EARTHFALL_EVERY);
+			Spirits.show(player, Poses.SLAM);
+			VarroBrute.earthfall(player, foe.position(), scale, COLOR);
+			return;
+		}
+		if (d <= VarroBrute.CLOSE && now >= NEXT_PUMMEL.getOrDefault(id, 0L)) {
+			NEXT_PUMMEL.put(id, now + PUMMEL_EVERY);
+			Spirits.show(player, Poses.BARRAGE, d);
+			VarroBrute.pummel(player, foe, scale, COLOR);
+			return;
+		}
 		if (d <= STRIKE_REACH && now >= NEXT_STRIKE.getOrDefault(id, 0L)) {
 			NEXT_STRIKE.put(id, now + STRIKE_EVERY);
 			Spirits.show(player, Poses.SLAM, d);

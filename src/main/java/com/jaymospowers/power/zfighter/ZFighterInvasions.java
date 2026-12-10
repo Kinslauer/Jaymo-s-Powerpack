@@ -109,6 +109,8 @@ public final class ZFighterInvasions {
 	static final double WALL_SEEN = 24.0, WALL_STEP = 2.0;
 	static final int WALL_HEIGHT = 4;
 	static final String TAG = "jaymospowers_invader";
+	/** (R2) How many places the first wave's lights come down. */
+	static final int FIRST_SPOTS = 5;
 
 	/** One kind of soldier in a wave: what it is, how many (base), the armour (0 none, 1 leather, 2 chain, 3 iron), its size and strength. */
 	private record Squad(EntityType<? extends Mob> type, int count, int armour, double scale, int strength, int speed, @Nullable Item weapon) {
@@ -205,6 +207,12 @@ public final class ZFighterInvasions {
 		long lastDefenderAt;
 		@Nullable UUID boss;
 		List<LivingEntity> targets = List.of();
+		/** (R2) When the first wave's lights began to fall (0: not yet), where they come down, and the first one down. */
+		long lightsAt;
+		final List<Vec3> spots = new ArrayList<>();
+		@Nullable Mob first;
+		/** The people still standing at the last count. */
+		int peopleNow;
 
 		Invasion(ServerLevel level, String kingdom, BlockPos seat, ZFighterKingdoms.@Nullable Settlement town, Theme theme, ServerBossEvent bar) {
 			this.level = level;
@@ -288,12 +296,14 @@ public final class ZFighterInvasions {
 				town = s;
 			}
 		}
-		ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), title(theme, kingdom, 0), theme.color, BossEvent.BossBarOverlay.NOTCHED_10);
+		// (R2, q23) a short, plain bar: the bell carries the rest
+		ServerBossEvent bar = new ServerBossEvent(UUID.randomUUID(), title(theme, kingdom, 0), theme.color, BossEvent.BossBarOverlay.PROGRESS);
 		bar.setProgress(0.0F);
 		Invasion inv = new Invasion(level, kingdom, seat, town, theme, bar);
 		inv.nextAt = level.getGameTime() + FIRST_DELAY;
 		inv.lastDefenderAt = level.getGameTime();
 		inv.people = town == null ? 0 : ZFighterKingdoms.people(level, town).size();
+		inv.peopleNow = inv.people;
 		current = inv;
 		Vec3 c = Vec3.atBottomCenterOf(seat);
 		level.playSound(null, seat, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 4.0F, 1.2F);
@@ -317,8 +327,8 @@ public final class ZFighterInvasions {
 	}
 
 	private static Component title(Theme theme, String kingdom, int wave) {
-		return Component.translatable("bossbar.jaymospowers.zfighter_invasion", Component.translatable("invasion.jaymospowers.zfighter." + theme.key),
-			kingdom, Math.min(wave + 1, WAVES + 1), WAVES + 1);
+		// (R2) just the kingdom's name: the bell says how it goes
+		return Component.translatable("bossbar.jaymospowers.zfighter_siege", kingdom);
 	}
 
 	/** The prize and the rules, as the lines said to everyone near when the army lands (and to anyone who asks). */
@@ -368,8 +378,20 @@ public final class ZFighterInvasions {
 		watchLine(inv, now);
 		bar(inv);
 		target(inv);
+		// (R2) the bell, faster the worse it goes
+		ZFighterSiegeBeats.bell(level, inv.seat, danger(inv, now), now);
 		if (inv.wave < WAVES && now >= inv.nextAt && (inv.wave < 0 || waveBeaten(inv) || now - inv.waveAt >= WAVE_MAX)) {
-			spawnWave(inv, now);
+			if (inv.wave < 0 && inv.lightsAt == 0L) {
+				// (R2) the first wave comes down as lights in the sky first
+				inv.lightsAt = now;
+				for (int i = 0; i < FIRST_SPOTS; i++) {
+					inv.spots.add(landing(inv));
+				}
+				ZFighterSiegeBeats.lights(level, inv.seat, inv.spots, BOUNDARY);
+				inv.nextAt = now + ZFighterSiegeBeats.LIGHTS_TICKS;
+			} else {
+				spawnWave(inv, now);
+			}
 		}
 		if (inv.boss != null && !inv.invaders.contains(inv.boss)) {
 			// the tyrant is gone without a death to tell (removed): it counts as won
@@ -402,6 +424,14 @@ public final class ZFighterInvasions {
 				inv.defeated++;
 			}
 		}
+	}
+
+	/** How near the kingdom is to falling (0 to 1): the worst of the time gone, the people cut down and the line left empty. */
+	private static float danger(Invasion inv, long now) {
+		float time = 1.0F - (inv.endAt - now) / (float)INVASION_TICKS;
+		float people = inv.town == null || inv.people < MIN_PEOPLE ? 0.0F : (1.0F - inv.peopleNow / (float)inv.people) / (1.0F - FALL_PEOPLE);
+		float line = inv.wave < 0 ? 0.0F : (now - inv.lastDefenderAt) / (float)GONE_TICKS;
+		return Math.clamp(Math.max(time, Math.max(people, line)), 0.0F, 1.0F);
 	}
 
 	private static boolean waveBeaten(Invasion inv) {
@@ -582,6 +612,10 @@ public final class ZFighterInvasions {
 				spawned += spawn(inv, squad, squadSize(squad, defenders));
 			}
 			inv.waveSize = spawned;
+			if (inv.wave == 0 && inv.first != null) {
+				// (R2) a shot from the wall as they land
+				ZFighterSiegeBeats.landingShot(inv.level, inv.seat, inv.first, BOUNDARY);
+			}
 			say(inv, Component.translatable("message.jaymospowers.zfighter_invasion_wave", inv.wave + 1, WAVES + 1,
 				Component.translatable("invasion.jaymospowers.zfighter." + inv.theme.key)), ChatFormatting.RED);
 		} else {
@@ -600,9 +634,13 @@ public final class ZFighterInvasions {
 			if (mob == null) {
 				continue;
 			}
-			Vec3 at = landing(inv);
+			// (R2) the first wave lands where its lights came down
+			Vec3 at = inv.wave == 0 && !inv.spots.isEmpty() ? near(inv, inv.spots.get(made % inv.spots.size())) : landing(inv);
 			mob.snapTo(at.x, at.y, at.z, inv.level.getRandom().nextFloat() * 360.0F, 0.0F);
 			equip(mob, squad);
+			if (inv.first == null) {
+				inv.first = mob;
+			}
 			inv.invaders.add(mob.getUUID());
 			inv.level.addFreshEntity(mob);
 			inv.level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 1.0, at.z, 6, 0.3, 0.5, 0.3, 0.03);
@@ -642,6 +680,13 @@ public final class ZFighterInvasions {
 		}
 		inv.level.playSound(null, BlockPos.containing(at), SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 6.0F, 1.0F);
 		say(inv, Component.translatable("message.jaymospowers.zfighter_invasion_boss", tyrant.getDisplayName()), ChatFormatting.DARK_RED);
+	}
+
+	/** A spot on the ground a step or two from {@code spot}. */
+	private static Vec3 near(Invasion inv, Vec3 spot) {
+		RandomSource random = inv.level.getRandom();
+		int x = (int)Math.floor(spot.x + random.nextInt(5) - 2), z = (int)Math.floor(spot.z + random.nextInt(5) - 2);
+		return new Vec3(x + 0.5, inv.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5);
 	}
 
 	/** A spot on the ground a good way in from the line. */
@@ -714,6 +759,14 @@ public final class ZFighterInvasions {
 		current = null;
 		ServerLevel level = inv.level;
 		disband(inv);
+		// (R1) one who promised the ruler to stay, and did, is thanked
+		Set<UUID> stood = new java.util.HashSet<>();
+		inv.defenders.forEach((id, d) -> {
+			if (!d.forfeited) {
+				stood.add(id);
+			}
+		});
+		ZFighterSiegeBeats.won(level, inv.town, inv.seat, stood);
 		float total = 0.0F;
 		int sharing = 0;
 		for (Defender d : inv.defenders.values()) {
@@ -787,7 +840,8 @@ public final class ZFighterInvasions {
 			return true;
 		}
 		if (inv.town != null && inv.people >= MIN_PEOPLE && now % 100 == 0) {
-			return ZFighterKingdoms.people(inv.level, inv.town).size() <= inv.people * FALL_PEOPLE;
+			inv.peopleNow = ZFighterKingdoms.people(inv.level, inv.town).size();
+			return inv.peopleNow <= inv.people * FALL_PEOPLE;
 		}
 		return false;
 	}
@@ -795,6 +849,14 @@ public final class ZFighterInvasions {
 	/** The army has beaten the defenders: it goes home with its prize, and every defender loses standing with the realm. */
 	private static void fall(Invasion inv) {
 		current = null;
+		// (R4) the tyrant takes the seat and holds it a while, a few of his soldiers with him; some who fled take the road
+		Set<UUID> ran = new java.util.HashSet<>();
+		inv.defenders.forEach((id, d) -> {
+			if (d.forfeited) {
+				ran.add(id);
+			}
+		});
+		ZFighterSiegeBeats.fallen(inv.level, inv.seat, inv.kingdom, inv.town, inv.boss, inv.invaders, ran, inv.defenders.keySet(), BOUNDARY);
 		disband(inv);
 		ServerLevel level = inv.level;
 		level.getServer().getPlayerList().broadcastSystemMessage(Component.translatable("message.jaymospowers.zfighter_invasion_fell",

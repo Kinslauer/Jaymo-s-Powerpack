@@ -76,6 +76,8 @@ public final class ZFighterRaids {
 		ServerTickEvents.END_SERVER_TICK.register(ZFighterRaids::tick);
 		// (0.17.60) the themed invasion a raid is now
 		ZFighterInvasions.init();
+		// (Z Fighter beat sheet R1, R2, R4) the word a day ahead, the bell, the held seat
+		ZFighterSiegeBeats.init();
 		ZFighterLookoutBoss.init();
 	}
 
@@ -90,24 +92,33 @@ public final class ZFighterRaids {
 			level.setAttached(NEXT, now + RAID_DAYS * DAY + level.getRandom().nextInt((int)RAID_SPREAD));
 			return;
 		}
+		RandomSource random = level.getRandom();
+		if (ZFighterInvasions.ENABLED) {
+			// (Z Fighter beat sheet R1) an invasion is decided a day ahead: the word comes at dusk the day before
+			if ((now >= next - DAY || level.getAttached(ZFighterSiegeBeats.PLAN) != null) && ZFighterSiegeBeats.raidTick(level, now)) {
+				level.setAttached(NEXT, now + RAID_DAYS * DAY + random.nextInt((int)RAID_SPREAD));
+			}
+			return;
+		}
 		if (now < next || !level.isDarkOutside()) {
 			return;
 		}
+		ZFighterKingdoms.Settlement s = pick(level);
+		if (s != null && land(level, s.seat(), s.name())) {
+			level.setAttached(NEXT, now + RAID_DAYS * DAY + random.nextInt((int)RAID_SPREAD));
+		}
+	}
+
+	/** A kingdom a player of a high enough world tier is near, at random, or null. */
+	static ZFighterKingdoms.@org.jspecify.annotations.Nullable Settlement pick(ServerLevel level) {
 		List<ZFighterKingdoms.Settlement> near = new ArrayList<>();
-		for (ZFighterKingdoms.Settlement s : ZFighterKingdoms.settlements(server)) {
+		for (ZFighterKingdoms.Settlement s : ZFighterKingdoms.settlements(level.getServer())) {
 			if ("KINGDOM".equals(s.type()) && level.getNearestPlayer(s.seat().getX(), s.seat().getY(), s.seat().getZ(), NEAR,
 				p -> !p.isSpectator() && ZFighterKingdoms.worldTier((net.minecraft.world.entity.player.Player)p) >= MIN_TIER) != null) {
 				near.add(s);
 			}
 		}
-		if (near.isEmpty()) {
-			return;
-		}
-		RandomSource random = level.getRandom();
-		ZFighterKingdoms.Settlement s = near.get(random.nextInt(near.size()));
-		if (land(level, s.seat(), s.name())) {
-			level.setAttached(NEXT, now + RAID_DAYS * DAY + random.nextInt((int)RAID_SPREAD));
-		}
+		return near.isEmpty() ? null : near.get(level.getRandom().nextInt(near.size()));
 	}
 
 	/**
@@ -166,6 +177,8 @@ public final class ZFighterRaids {
 		if (ZFighterLookoutBoss.fell(level, tyrant)) {
 			return;
 		}
+		// (R4) the tyrant of a fallen kingdom, beaten on its seat: the kingdom is retaken (his share is paid below)
+		ZFighterSiegeBeats.retaken(level, tyrant);
 		// (0.17.60) the head of an invasion: the invasion pays out
 		if (ZFighterInvasions.tyrantFell(level, tyrant)) {
 			return;

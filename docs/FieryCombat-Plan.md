@@ -242,3 +242,17 @@ beasts' own animations). The add-on and an unpacker are in `ports/fiery-combat/`
 - Does our parry timing bar (`Guard#showPower`) stay, given "no visible parry"?
 - Should plain walking be slower in combat, or only mid-swing?
 - The numbers: the guard shares, the swing slowdowns, Vulnerable's 3 s and its crit multiplier, poise and impact.
+
+## The beasts' side (built 2026-12-08, `fiery-combat-beasts`)
+
+Andy's answers: code poses on every beast (no new models or hand clips); every beast that fights, from any mod, with a
+whole-body fallback; keep attack timing and add a body tell; short real-animal reactions after a parry or stun; flinch
+only (no new beast block or shell tuck); knocked-down beasts reuse their downed poses and struggle to rise.
+- Server, `combat/BeastMoments`: synced `TELL` (set by `AttackTells` when a beast's wind-up or owned glint starts,
+  cleared by `cancel`) and `REACT` (set from `FieryCombat.event` on `recoil`/`stunned`, starting when the recoil or stun
+  ends). Kinds by build: smaller quadrupeds back off facing the foe, big ones (1.2+ wide or 1.6+ tall) rear, arthropods
+  skitter back, fliers veer. `knocked` = open to everyone, not downed, tripped, carried, ragdolled or simply stunned.
+  `holdsOff` stops new wind-ups while reacting or knocked.
+- Client, `client/combat/BeastMomentsClient`: pose-stack moves for any model, head and leg turns for vanilla rigs;
+  hard hits (15% of health, at least 4) rock the body (via Fiery's `hurt` cue). Knocked down: `DownedPose` with
+  `knocked`, kicking and pushing up on a fast beat, rising over the last 8 ticks of the opening.

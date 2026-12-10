@@ -1,0 +1,13 @@
+{
+  "assets": {
+    "wild": "jaymoskingdoms:entity/wolf/cross_ashen_rusty",
+    "tame": "jaymoskingdoms:entity/wolf/cross_ashen_rusty_tame",
+    "angry": "jaymoskingdoms:entity/wolf/cross_ashen_rusty_angry"
+  },
+  "baby_assets": {
+    "wild": "minecraft:entity/wolf/wolf_rusty_baby",
+    "tame": "minecraft:entity/wolf/wolf_rusty_tame_baby",
+    "angry": "minecraft:entity/wolf/wolf_rusty_angry_baby"
+  },
+  "spawn_conditions": []
+}

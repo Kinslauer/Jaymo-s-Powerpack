@@ -123,10 +123,24 @@ public final class LockOnClient {
 	 * one, monster or not, so the hails wheel can answer him. By entity id; the server says when the words start and end.
 	 */
 	public static final java.util.Set<Integer> PARLEY = new java.util.HashSet<>();
+	/**
+	 * Andy (2026-12-08, busy-fighting picks): "Combat key lowers your guard". Locked on one of the people who is fighting
+	 * you, turning combat mode off (its key, or the ] wheel's slot) lowers your guard to them: the lock is the social one
+	 * again, so the hails wheel shows (Kingdoms offers only Stand down, Apologise and an offer then). By entity id, -1 for
+	 * none; a swing, combat mode on again, or the lock moving to someone else raises it ({@code ComboClashClient}).
+	 */
+	public static int guardDown = -1;
 	/** The social lock's dot colour for the one locked (Kingdoms: by how tense they are with you). */
 	public static ToIntFunction<LivingEntity> dotColour = e -> DOT_COLOR;
 	/** The scroll wheel while the lock is the social one (Kingdoms: what to say); true when it took the scroll. */
 	public static DoublePredicate softScroll = y -> false;
+	/**
+	 * Andy (2026-12-09, Kingdoms' hail picks b2, f4): "the hail wheel works on anyone in earshot" while you're downed. Kingdoms
+	 * sets {@code downedHails} so the lock-on key stays live for an awake downed player ({@code DownedKeysMixin}), and
+	 * {@code hailWheelUp} says when its hail wheel is up for them, so a press of attack (pick) and of use (back) gets through
+	 * to it. Both false without Kingdoms: downed, every key stays dead as ever.
+	 */
+	public static java.util.function.BooleanSupplier downedHails = () -> false, hailWheelUp = () -> false;
 	/** Where the social lock's dot was last drawn on the screen (gui pixels), or -1 when it wasn't (Kingdoms puts its words beside it). */
 	public static int dotX = -1, dotY = -1;
 
@@ -188,6 +202,17 @@ public final class LockOnClient {
 		ClientPlayNetworking.send(new LockOn.Packet(locked, region.ordinal()));
 	}
 
+	/**
+	 * The flintlock string's next foe ({@code client/armory/FlintlockStringClient}): the fight's lock moves onto
+	 * {@code living}, or is taken up again on it if the shot killed the one held. Never the social lock.
+	 */
+	public static void lockOnto(LivingEntity living) {
+		if (ComboClashClient.off() || !living.isAlive()) {
+			return;
+		}
+		lock(living);
+	}
+
 	/** The region picked, as the target's body has it. */
 	public static Region region() {
 		LivingEntity target = locked();
@@ -228,7 +253,26 @@ public final class LockOnClient {
 	 */
 	public static boolean fightLock() {
 		LivingEntity target = target(Minecraft.getInstance());
-		return target != null && !PARLEY.contains(target.getId()) && (!social.test(target) || target instanceof Mob mob && com.jaymospowers.combat.CombatStance.fighting(mob));
+		return target != null && !PARLEY.contains(target.getId()) && (!social.test(target)
+			|| target.getId() != guardDown && target instanceof Mob mob && com.jaymospowers.combat.CombatStance.fighting(mob));
+	}
+
+	/**
+	 * Combat mode turned off by the player's hand: if the lock is a fight's only because the one held is set on a fight (one
+	 * of the people, not a monster), the guard goes down to them ({@link #guardDown}). True if it did.
+	 */
+	public static boolean lowerGuard() {
+		LivingEntity target = target(Minecraft.getInstance());
+		if (target == null || PARLEY.contains(target.getId()) || !social.test(target)) {
+			return false;
+		}
+		guardDown = target.getId();
+		return true;
+	}
+
+	/** Whether the guard is down to the one the lock holds just now ({@link #guardDown}). */
+	public static boolean guardLowered() {
+		return guardDown >= 0 && guardDown == locked;
 	}
 
 	/** Without Kingdoms: people, villagers and their like, and anything that isn't a monster. */

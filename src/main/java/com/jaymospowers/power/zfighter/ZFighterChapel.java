@@ -143,7 +143,7 @@ public final class ZFighterChapel {
 
 	/** The chapel {@code player} is inside, as the spot its master stands on and the way he faces; null outside one. */
 	private static @Nullable Rising spot(ServerLevel level, ServerPlayer player, long now) {
-		StructureStart start = level.structureManager().getStructureWithPieceAt(player.blockPosition(), (Holder<Structure> holder) -> holder.is(CHAPEL));
+		StructureStart start = com.jaymospowers.core.Loaded.structureWithPieceAt(level, player.blockPosition(), (Holder<Structure> holder) -> holder.is(CHAPEL));
 		if (start == null || !start.isValid()) {
 			return null;
 		}

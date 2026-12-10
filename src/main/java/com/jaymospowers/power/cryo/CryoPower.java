@@ -86,6 +86,9 @@ public final class CryoPower implements Power {
 		CryoFrostbite.init();
 		CryoRampart.init();
 		CryoJavelin.init();
+		// (power parity 3) the ice blade, the slide kick, the combo shatter
+		CryoBlade.init();
+		CryoShatter.init();
 		// (0.17.3) what a gifted villager does with Cryokinesis
 		CryoGift.init();
 		// its corruption (the cold that kills), and its part in Elemental Corruption
@@ -101,6 +104,7 @@ public final class CryoPower implements Power {
 			CryoShards.clear();
 			CryoSpikes.clear();
 			CryoBlizzard.clear();
+			CryoSlideKick.clear();
 		});
 	}
 
@@ -110,6 +114,8 @@ public final class CryoPower implements Power {
 		CryoBlizzard.end(player, false);
 		CryoMoves.forget(player);
 		CryoPicks.end(player);
+		CryoSlideKick.forget(player);
+		CryoBlade.edge(player, 0.0);
 	}
 
 	@Override
@@ -180,6 +186,8 @@ public final class CryoPower implements Power {
 		CryoBreath.tick(player);
 		CryoBlizzard.tick(player);
 		CryoMoves.tick(player);
+		CryoSlideKick.tick(player);
+		CryoBlade.tick(player);
 	}
 
 	@Override
@@ -245,7 +253,8 @@ public final class CryoPower implements Power {
 				} else if (down && player.isSprinting()) {
 					// sprint + V: the ice javelin, dead straight
 					CryoJavelin.throwFrom(player);
-				} else if (down && ready(player, CryoState.SHARDS)) {
+				} else if (down && ready(player, CryoState.SHARDS) && !CryoSlideKick.start(player)) {
+					// locked onto a foe, V is the slide kick (power parity 3); otherwise the shards
 					CryoShards.fire(player);
 				}
 			}
@@ -311,8 +320,27 @@ public final class CryoPower implements Power {
 		return season == Seasons.Season.WINTER ? base * WINTER_STRENGTH : season == Seasons.Season.SUMMER ? base * SUMMER_STRENGTH : base;
 	}
 
+	/** Power parity 3: freezes last, and Ice Slide skates, a tenth more for each Flourish tier (up to half again at the top). */
+	public static final float FLOURISH_PER_TIER = 0.10F;
+
+	/** The Flourish meter's payout for Cryokinesis (either side: the meter is synced to its owner): 1 + a tenth a tier. */
+	public static float flourishScale(Player player) {
+		return 1.0F + FLOURISH_PER_TIER * com.jaymospowers.combat.Flourish.tier(player);
+	}
+
 	/** Too hungry to keep a held move up (creative never is). */
 	static boolean spent(ServerPlayer player, int minFood) {
 		return !player.getAbilities().instabuild && player.getFoodData().getFoodLevel() <= minFood;
+	}
+
+	/** (Andy's pick D4, draining) every cooldown it has running ends now. */
+	@Override
+	public void refresh(ServerPlayer player) {
+		CryoState s = state(player);
+		long now = player.level().getGameTime();
+		for (int i = 0; i < CryoState.SLOTS; i++) {
+			s = s.withCooldown(i, now, 0);
+		}
+		set(player, s);
 	}
 }

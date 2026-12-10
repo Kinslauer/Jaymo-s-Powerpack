@@ -107,7 +107,7 @@ public final class Styles {
 			}
 			return !main.isEmpty() && !Forms.Family.FIST.holds(main) && (main.has(net.minecraft.core.component.DataComponents.WEAPON)
 				|| main.has(net.minecraft.core.component.DataComponents.TOOL) || Forms.Family.BLADE.holds(main) || Forms.Family.SPEAR.holds(main)
-				|| Forms.Family.KNIFE.holds(main) || Forms.Family.CLAW.holds(main) || Forms.Family.BLUNT.holds(main) || Forms.Family.AXE.holds(main));
+				|| Forms.Family.KNIFE.holds(main) || Forms.Family.CLAW.holds(main) || Forms.Family.BLUNT.holds(main) || Forms.Family.AXE.holds(main) || Forms.Family.SCYTHE.holds(main));
 		}
 
 		/** {@code school}'s own style, else (the blunt and axe schools have none yet) the Iron Gate, a soldier's drill, for its guards' pace. */

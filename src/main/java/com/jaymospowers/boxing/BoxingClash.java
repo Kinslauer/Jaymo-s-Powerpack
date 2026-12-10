@@ -6,7 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * (Jung) Boxing's three styles as Combo Clash's 4-hit string (Andy, 2026-11-29): with fist gear in hand and a style
+ * (Jung) Boxing's three styles as Combo Clash's 4-hit string (Andy, 2026-11-29): with fists up ({@link Boxing#fists}: fist gear, or bare in combat mode) and a style
  * learned ({@link Boxing#boxing}), each blow of the string is the style's next punch, drawn by the boxer's own poses, and
  * lands as a boxer's punch ({@link Boxing#clashThrow}). A blow thrown out of a forward dash is a lunge.
  */
