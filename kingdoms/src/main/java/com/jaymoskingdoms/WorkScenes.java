@@ -105,6 +105,8 @@ final class WorkScenes {
 	/** How near a spot counts as there; how long the walk to it may take before they make do where they are. */
 	static final double ARRIVE = 1.4;
 	static final int TRAVEL_TICKS = 160;
+	/** How often (ticks) a villager whose walk to the spot ended short is sent on again (a search that fails is the dearest kind). */
+	static final int ASK_EVERY = 20;
 	static final double WALK = 0.5;
 	/** A scene not moved on for this long (ticks) is over (the villager stopped work, left, or was unloaded). */
 	static final int STALE = 40;
@@ -121,6 +123,8 @@ final class WorkScenes {
 		int phase;
 		long since;
 		long arrived = -1L;
+		/** When they were last sent walking to {@link #stand} in this step, or -1 if not yet. */
+		long asked = -1L;
 		long touched;
 		long next;
 		int length;
@@ -927,6 +931,7 @@ final class WorkScenes {
 		s.phase = phase;
 		s.since = now;
 		s.arrived = -1L;
+		s.asked = -1L;
 		s.next = now;
 	}
 
@@ -938,15 +943,21 @@ final class WorkScenes {
 			return true;
 		}
 		boolean there = v.position().distanceToSqr(Vec3.atBottomCenterOf(s.stand)) <= ARRIVE * ARRIVE;
-		if (there || now - s.since > TRAVEL_TICKS) {
+		// (the walk sent this step ended and the game found no way there: they make do where they stand)
+		boolean noWay = s.asked >= 0 && now > s.asked && v.getNavigation().isDone()
+			&& v.getBrain().hasMemoryValue(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
+		if (there || noWay || now - s.since > TRAVEL_TICKS) {
 			s.arrived = now;
 			s.next = now;
 			v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 			v.getNavigation().stop();
 			return true;
 		}
-		if (v.getNavigation().isDone()) {
+		if (v.getNavigation().isDone() && (s.asked < 0 || now - s.asked >= ASK_EVERY)) {
+			// (an old "no way there" isn't this walk's: only a failure of this one makes them make do)
+			v.getBrain().eraseMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
 			BehaviorUtils.setWalkAndLookTargetMemories(v, s.stand, (float) WALK, 0);
+			s.asked = now;
 		}
 		return false;
 	}

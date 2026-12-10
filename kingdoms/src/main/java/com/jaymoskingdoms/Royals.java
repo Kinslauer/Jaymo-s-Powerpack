@@ -3,7 +3,9 @@ package com.jaymoskingdoms;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -111,6 +113,9 @@ public final class Royals {
 		private BlockPos goal;
 		private double best;
 		private long improvedAt;
+		/** The leg he was last sent along, and when. */
+		private @Nullable BlockPos leg;
+		private long legAt;
 
 		Round(PathfinderMob king) {
 			this.king = king;
@@ -336,13 +341,24 @@ public final class Royals {
 			}
 			if (this.king.getNavigation().isDone() || now % 20 == 0) {
 				BlockPos leg = Construction.leg(level, this.king, to);
-				Carriages.moveTo(this.king, leg.getX() + 0.5, leg.getY(), leg.getZ() + 0.5, KING_SPEED);
+				// (the same leg again at most every second: one he can't get along is a dear failed search each time)
+				if (!leg.equals(this.leg) || now - this.legAt >= 20 || now < this.legAt) {
+					Carriages.moveTo(this.king, leg.getX() + 0.5, leg.getY(), leg.getZ() + 0.5, KING_SPEED);
+					this.leg = leg;
+					this.legAt = now;
+				}
 			}
 			return false;
 		}
 	}
 
 	// ---- his escort -------------------------------------------------------------------------------------------------
+
+	/** Where in the column each escort guard was last sent (packed block) and when (game time). */
+	private record Sent(long place, long at) {
+	}
+
+	private static final Map<UUID, Sent> SENT = new HashMap<>();
 
 	/** (0.7.138) An MCA guard's escort, kept in their task: {@code escort:<ruler>:<slot>}. */
 	static final String ESCORT_TASK = "escort:";
@@ -451,10 +467,23 @@ public final class Royals {
 			return;
 		}
 		if (d > 1.5) {
-			if (guard.getNavigation().isDone() || guard.tickCount % 10 == 0) {
+			// sent again when the place moves to another block (no sooner than every half second unless they've stopped),
+			// or, after a walk that ended short, every second: a place they can't get to is a dear failed search each time
+			long now = level.getGameTime();
+			long cell = BlockPos.containing(place).asLong();
+			Sent last = SENT.get(guard.getUUID());
+			long since = last == null || now < last.at() ? Long.MAX_VALUE : now - last.at();
+			boolean moved = last == null || last.place() != cell;
+			boolean done = guard.getNavigation().isDone();
+			if (moved && (done || since >= 10) || done && since >= 20) {
 				guard.getNavigation().moveTo(place.x, place.y, place.z, d > 6.0 ? CATCH_UP_SPEED : ESCORT_SPEED);
+				if (SENT.size() > 256) {
+					SENT.values().removeIf(sent -> now < sent.at() || now - sent.at() > 200);
+				}
+				SENT.put(guard.getUUID(), new Sent(cell, now));
 			}
 		} else {
+			SENT.remove(guard.getUUID());
 			guard.getNavigation().stop();
 			guard.getLookControl().setLookAt(king.getX() + facing.x * 8.0, king.getEyeY(), king.getZ() + facing.z * 8.0);
 		}

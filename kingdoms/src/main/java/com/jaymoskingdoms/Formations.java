@@ -140,6 +140,7 @@ public final class Formations {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			FORMED.clear();
 			MEMBER_OF.clear();
+			HELD_OFF.clear();
 		});
 	}
 
@@ -495,6 +496,10 @@ public final class Formations {
 		if (m instanceof Villager v && (McaCompat.following(v) != null || v.hasAttached(Followers.ORDER))) {
 			return false;
 		}
+		// (an archer on a wall post is kept to it by WallArchers: ranks would walk him off it and back for ever)
+		if (WallArchers.onPost(m) || m instanceof Folk folk && m.level() instanceof ServerLevel level && WallArchers.posted(level, folk)) {
+			return false;
+		}
 		return Ranks.of(m) >= 0;
 	}
 
@@ -720,9 +725,43 @@ public final class Formations {
 		return null;
 	}
 
+	/** A villager whose walk to their place found no way there: the failing stretch's start, and until when they're not sent again. */
+	private record HeldOff(long since, long until) {
+	}
+
+	private static final Map<UUID, HeldOff> HELD_OFF = new HashMap<>();
+	/** How long (ticks) a villager who couldn't get to their place waits before being sent again; already headed this near it (blocks), they aren't. */
+	static final int HOLD_OFF = 40;
+	static final double SAME_SPOT = 1.5;
+
 	private static void walk(PathfinderMob m, Vec3 to, boolean steer) {
 		float pace = (Comrades.target(m) != null ? RUN : WALK) * drilled;
 		if (!steer && m instanceof Villager v) {
+			// (a search that finds no way is the dearest kind: one who couldn't get there waits a while before trying again)
+			if (v.getBrain().hasMemoryValue(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE)) {
+				long since = v.getBrain().getMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE).get();
+				long now = v.level().getGameTime();
+				HeldOff held = HELD_OFF.get(v.getUUID());
+				boolean again = held != null && held.since() == since;
+				if (again && now < held.until()) {
+					return;
+				}
+				if (HELD_OFF.size() > 256) {
+					HELD_OFF.values().removeIf(h -> now < h.until() - HOLD_OFF || now - h.until() > 20 * HOLD_OFF);
+				}
+				HELD_OFF.put(v.getUUID(), new HeldOff(since, now + HOLD_OFF));
+				if (!again) {
+					return;
+				}
+			} else {
+				HELD_OFF.remove(v.getUUID());
+			}
+			if (v.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
+				WalkTarget had = v.getBrain().getMemory(MemoryModuleType.WALK_TARGET).get();
+				if (had.getSpeedModifier() == pace && had.getTarget().currentPosition().distanceToSqr(to) <= SAME_SPOT * SAME_SPOT) {
+					return;
+				}
+			}
 			v.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(to, pace, 0));
 		} else {
 			m.getNavigation().moveTo(to.x, to.y, to.z, pace + 0.3);

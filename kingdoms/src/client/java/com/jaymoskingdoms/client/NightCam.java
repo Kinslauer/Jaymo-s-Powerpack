@@ -132,6 +132,8 @@ public final class NightCam {
 		for (int lift = 0; lift < MOST_LIFT && blocked(minecraft.level, out); lift++) {
 			out = out.add(0.0, 1.0, 0.0);
 		}
+		// (in a stacked world, never over the clouds or out of your band: MapBand.filmCeiling)
+		out = new Vec3(out.x, Math.min(out.y, MapBand.filmCeiling(minecraft.level, player.getEyeY())), out.z);
 		Vec3 to = look.subtract(out);
 		float lookYaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F;
 		float lookPitch = (float) (-(Mth.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * Mth.RAD_TO_DEG));

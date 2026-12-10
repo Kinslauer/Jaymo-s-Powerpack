@@ -1008,7 +1008,9 @@ public final class LoreFilmClient {
 	 */
 	private static int level(Film f, int x, int z, int base, double by, boolean raised) {
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, 0, z);
-		int top = f.level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z), low = base - LEVEL_DEEP, ground = low;
+		// (in a stacked world, the top of the band the film is in, not an Aether island over it: MapBand)
+		int top = com.jaymoskingdoms.client.MapBand.ground(f.level, com.jaymoskingdoms.client.MapBand.at(f.level, base), Heightmap.Types.WORLD_SURFACE, x, z),
+			low = base - LEVEL_DEEP, ground = low;
 		boolean wild = true;
 		for (int y = top - 1; y >= low; y--) {
 			BlockState state = f.level.getBlockState(pos.setY(y));
