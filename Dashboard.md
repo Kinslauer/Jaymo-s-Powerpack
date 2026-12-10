@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-10 05:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-10 06:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,8 +20,11 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3078 riverside watermill - one main mill per town, gunpowder before paths (Kingdoms, Kitchen, 2026-12-10)
+- [ ] #3077 Shippy Ships removed from the pack (Powers, Kingdoms, 2026-12-10)
 - [ ] #3074 painters and stealable works of art (Kingdoms, 2026-12-10)
 - [ ] #3072 Flowing Fluids and Trash Slot in the pack (Powers, Kitchen, 2026-12-10)
+- [ ] #3068 ragdolls throw out their arms as they fall, and corpses twitch (Kitchen, 2026-12-10)
 - [ ] #3066 Default hair choices back; the 3D hair editor looks like MCA's hair page (Kingdoms, 2026-12-10)
 - [ ] #3065 Cut-off talks: they come back to you, or say why next time (Kingdoms, 2026-12-10)
 - [ ] #3064 3D hair: no bald spots, follows the head as drawn (Kingdoms, 2026-12-10)
@@ -77,10 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3000 afro hair tied down; only 1 villager in 50 wears it out (Kingdoms, 2026-12-09)
 - [ ] #2998 villagers' household errands - firewood, washing, gifts, sick calls, repairs, children helping, the dusk round (Kingdoms, 2026-12-09)
 - [ ] #2997 smoke bombs answer Kingdoms' Smoke Screen (Mythos c2) (Powers, Kingdoms, 2026-12-09)
-- [ ] #2995 Spartan Weaponry claymores and longswords, 3D iron ones, copper/bronze/steel tiers, Weapon Cast picture (Powers, Kingdoms, 2026-12-09)
-- [ ] #2993 villagers' errands show and leave something - things in hand, errand bubble, real results (Kingdoms, 2026-12-09)
-- [ ] #2992 The Verdant and Rustfall starts: your foster mother and her letters, the miner who got you out (Z Fighter quests wave 6, part 3) (Powers, Kingdoms, 2026-12-09)
-- …and 1288 older ones.
+- …and 1291 older ones.
 
 ## Health
 
