@@ -51,7 +51,7 @@ abstract class CombatStanceFirstPersonMixin {
 			return;
 		}
 		((CarryArmInvoker)this).jaymoskitchen$renderPlayerArm(poseStack, collector, lightCoords, inverseArmHeight,
-			hand == InteractionHand.MAIN_HAND ? attack : 0.0F, arm, playerState);
+			hand == InteractionHand.MAIN_HAND && !FirstPersonCombatStance.ownsSwing(player, hand) ? attack : 0.0F, arm, playerState);
 		poseStack.popPose();
 		ci.cancel();
 	}
