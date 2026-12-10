@@ -2,7 +2,7 @@ hash-format = "sha256"
 
 [[files]]
 file = "config/DistantHorizons.toml"
-hash = "ea6ed98aa91602618e63db25b4ca9461ff5023bb5eff1978fc217dac4a4d0854"
+hash = "caae83ace06bc9ce8d42efae5cf364f81dd8dd55c405690eb8ad24c7b1ca0fe4"
 preserve = true
 
 [[files]]
@@ -22,7 +22,7 @@ preserve = true
 
 [[files]]
 file = "config/cirrus-client.json"
-hash = "210c49f1d4cd05eb85e8357b8bcb8cf87f7eb3dfbea0a7b8fb1ebea01642ceb5"
+hash = "9b26c31b399e406c1aa40b9022009128e9f4c1f459ac3970e343358acfb0bce3"
 preserve = true
 
 [[files]]
@@ -452,7 +452,7 @@ preserve = true
 
 [[files]]
 file = "config/forgeconfigapiport.toml"
-hash = "fed4fba921769f4760c70092ac16c070e274387d1f909ff58399612669f4ef70"
+hash = "0e5f6416eac5b3540ea3f2442c6eb158ad366a27341bedb2ed543a3f231960f2"
 preserve = true
 
 [[files]]
@@ -472,7 +472,7 @@ preserve = true
 
 [[files]]
 file = "config/iris.properties"
-hash = "7821a9302693786f867e6c5583d549908eba41e7434aee47ecb1657ed7edbd34"
+hash = "687de950e68f3fe7f82d68fc0a089befa42f911a8419a3f57c8adf4669d1ee48"
 preserve = true
 
 [[files]]
@@ -527,42 +527,42 @@ preserve = true
 
 [[files]]
 file = "config/jei/client/default/jei-client.ini"
-hash = "f673332206ec9b22aea79b66da8f20a192451a2084be1fe9fab97da2755359a5"
+hash = "89a0bc3f3ebca2e647d9a4e3662e9b24aabab6faf0c8b3fb2c3315ce8b791f6e"
 preserve = true
 
 [[files]]
 file = "config/jei/client/default/jei-colors.ini"
-hash = "c6d4ae48280627d04a7ae2b6d3db65e71d73670a72732f5aed9f4cfaac3837c7"
+hash = "1372b094bf8f1d444f04cf4da7f9dc05c445d7ab5b3f73ecd7cfbef79ccad1d7"
 preserve = true
 
 [[files]]
 file = "config/jei/client/default/jei-debug.ini"
-hash = "376cc883cac002d07792f209f7bc1915ea7fa8822effc67734f1589bab9bb806"
+hash = "6fbae6db21c604fa008d2e4a696789c1fd2fccdbc741194c8fdfb3f1cd8bdc05"
 preserve = true
 
 [[files]]
 file = "config/jei/client/default/jei-mod-id-format.ini"
-hash = "2e5119684366f75bc8a6df871381c6094a812cadd0d5ed0547405b5f1353f9e1"
+hash = "e64349cae34367965848d7fb390dcd6a52d23c012c4711005a70084d958cee67"
 preserve = true
 
 [[files]]
 file = "config/jei/client/ingredient-list-mod-sort-order.ini"
-hash = "9d152e3a7dde2982eebc8efc64f7638768a7f4ef08792108274617b7d3d8aef8"
+hash = "f44004154e50bf706efadc7e784e6c87e3c04e5f88ef211fe204a67d647ed3e4"
 preserve = true
 
 [[files]]
 file = "config/jei/client/ingredient-list-type-sort-order.ini"
-hash = "8532632f287e52d7263e3f07a546335a7501fc0e19fa4c742436e568887b3a28"
+hash = "bdd15be4f6b63a16e66e2fa331fc65644476a20c51c95dbe58142610ebb9b2dc"
 preserve = true
 
 [[files]]
 file = "config/jei/client/recipe-category-sort-order.ini"
-hash = "6bb4681cdc3e64a65128902d584380bbb23cc37314bbe075f1736e3af6b07225"
+hash = "38c315b7b97de0663d254272f7a82ae04e9319caf0d35983702158cbf1cd8005"
 preserve = true
 
 [[files]]
 file = "config/jei/server/world/default/jei-server.ini"
-hash = "d143422ba3144d592e3627874cec2d980f4ce0e3c776bdbd109919dde3c5f4c2"
+hash = "729cd9f0817c7870e5c22d77b4db4b5f98d78c86c6f3214dcb777f5e720ee703"
 preserve = true
 
 [[files]]
@@ -622,7 +622,7 @@ preserve = true
 
 [[files]]
 file = "config/mezz_config/client/default/settings.ini"
-hash = "1febf6ff1d35f4ffe34d6e5444e3c9496155a6abf3f49eb4ef5650d102645249"
+hash = "1ea4410cacf1baa6ee372daf59d4c5989ad944c0eaf26f043d702f13bad204b1"
 preserve = true
 
 [[files]]
@@ -697,12 +697,12 @@ preserve = true
 
 [[files]]
 file = "config/voicechat/category-volumes.properties"
-hash = "94c1c4f70e5b995fbd71e86d4fa646030437fecae0685875b560a55fbd0d0e56"
+hash = "3747c48bcb3a60834f88f056ee9b3a025153b11f6ca88652b4bddebb77cea009"
 preserve = true
 
 [[files]]
 file = "config/voicechat/translations.properties"
-hash = "693643b1d393cbb3ea7f062afc4474fcd66e4036c4f8d7c056434979cbf512d1"
+hash = "b258a94a5ed60fbf93b66c452c3d6e36b044f630741f90e5b13852a4805b235e"
 preserve = true
 
 [[files]]
@@ -787,7 +787,7 @@ preserve = true
 
 [[files]]
 file = "config/xaerohud.txt"
-hash = "58c9270f258d0b224bb7d0f7c927544d5fbe5f1b8027c820e1e14ecbf48fb88c"
+hash = "cece60604b8de5e978141c981c1ed85227c8f30697a513869012b06dd15fcf02"
 preserve = true
 
 [[files]]
@@ -1027,7 +1027,7 @@ metafile = true
 
 [[files]]
 file = "options.txt"
-hash = "153c00a6b4ae8191948b808824e81f8d2ffb6e8d709a8246ee0c39153edfe7fb"
+hash = "5c99bd31a6dd8cc45348f88538611dc20b81c7c947a829429173ac5cdfd3ef9e"
 preserve = true
 
 [[files]]
