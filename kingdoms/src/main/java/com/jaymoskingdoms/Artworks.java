@@ -91,21 +91,29 @@ public final class Artworks {
 	static final float MOB_CHANCE = 0.3F;
 	static final String PREFIX = "art_";
 
-	/** One work: who painted it (and their name), its grade, the day it was finished, and the realm it was painted in. */
-	public record Work(UUID painter, String painterName, int grade, long day, int realm) {
+	/**
+	 * One work: who painted it (and their name), its grade, the day it was finished, the realm it was painted in, and
+	 * whether it has ever been stolen (cleaning takes the mark off, never this: its painter still knows, {@link Painters}).
+	 */
+	public record Work(UUID painter, String painterName, int grade, long day, int realm, boolean stolen) {
 		public static final Codec<Work> CODEC = RecordCodecBuilder.create(i -> i.group(
 			UUIDUtil.CODEC.fieldOf("painter").forGetter(Work::painter),
 			Codec.STRING.fieldOf("name").forGetter(Work::painterName),
 			Codec.INT.fieldOf("grade").forGetter(Work::grade),
 			Codec.LONG.fieldOf("day").forGetter(Work::day),
-			Codec.INT.optionalFieldOf("realm", -1).forGetter(Work::realm)
+			Codec.INT.optionalFieldOf("realm", -1).forGetter(Work::realm),
+			Codec.BOOL.optionalFieldOf("stolen", false).forGetter(Work::stolen)
 		).apply(i, Work::new));
 		public static final StreamCodec<io.netty.buffer.ByteBuf, Work> STREAM_CODEC = StreamCodec.composite(
 			UUIDUtil.STREAM_CODEC, Work::painter, ByteBufCodecs.STRING_UTF8, Work::painterName, ByteBufCodecs.VAR_INT, Work::grade,
-			ByteBufCodecs.VAR_LONG, Work::day, ByteBufCodecs.VAR_INT, Work::realm, Work::new);
+			ByteBufCodecs.VAR_LONG, Work::day, ByteBufCodecs.VAR_INT, Work::realm, ByteBufCodecs.BOOL, Work::stolen, Work::new);
 
 		public Grade gradeOf() {
 			return Grade.of(grade);
+		}
+
+		Work asStolen() {
+			return new Work(painter, painterName, grade, day, realm, true);
 		}
 	}
 
@@ -258,6 +266,10 @@ public final class Artworks {
 		}
 		painting.setAttached(HANG, new Hang(Optional.ofNullable(work), -1, false, Optional.ofNullable(player).map(Entity::getUUID),
 			Optional.ofNullable(StolenGoods.STOLEN == null ? null : stack.get(StolenGoods.STOLEN))));
+		if (player instanceof ServerPlayer sp) {
+			// (hung in the gap one they lifted unseen just left: PaintingTheft's swap)
+			PaintingTheft.hungUp(painting, sp);
+		}
 	}
 
 	/**
@@ -346,6 +358,10 @@ public final class Artworks {
 	/** A work's grade, by name ("a sketch", "a fine work", "a masterwork"). */
 	public static Component gradeName(Work work) {
 		return Component.translatable("art.jaymoskingdoms.grade." + work.gradeOf().key());
+	}
+
+	static Component gradeName(Grade grade) {
+		return Component.translatable("art.jaymoskingdoms.grade." + grade.key());
 	}
 
 	/** Who painted it (or "an unknown hand", for an old work nobody can put a name to). */

@@ -1,14 +1,21 @@
 package com.jaymoskingdoms;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -38,6 +45,32 @@ public final class PaintingTheft {
 	static final int HOLD_GRACE = 8;
 	/** How far off the painting a lift goes on. */
 	static final double REACH = 4.5;
+
+	/** A cheap one hung in the gap within this (ticks) of an unseen lift hides it (my pick: long enough to take one out and hang it). */
+	static final long SWAP_WINDOW = 200L;
+	/** Andy's answer: the swap hides the theft for 3 days. */
+	static final long SWAP_DAYS = 3L;
+
+	/** An unseen lift waiting on a swap: whose wall, where, how bad, and the work. */
+	private record Pending(int realm, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension, net.minecraft.core.BlockPos pos,
+		Theft.Weight weight, Artworks.@Nullable Work work, Component title, long until) {
+	}
+
+	/** A swap: who, whose wall, when it is noticed, and a masterwork's title and painter (blank for other works). */
+	record Swap(UUID player, int realm, long due, String masterwork, String painter) {
+		static final Codec<Swap> CODEC = RecordCodecBuilder.create(i -> i.group(
+			UUIDUtil.CODEC.fieldOf("player").forGetter(Swap::player),
+			Codec.INT.fieldOf("realm").forGetter(Swap::realm),
+			Codec.LONG.fieldOf("due").forGetter(Swap::due),
+			Codec.STRING.optionalFieldOf("masterwork", "").forGetter(Swap::masterwork),
+			Codec.STRING.optionalFieldOf("painter", "").forGetter(Swap::painter)
+		).apply(i, Swap::new));
+	}
+
+	/** Swaps not yet noticed. On the overworld. */
+	static final AttachmentType<List<Swap>> SWAPS = AttachmentRegistry.create(JaymosKingdoms.id("painting_swaps"),
+		b -> b.persistent(Swap.CODEC.listOf()));
+	private static final Map<UUID, Pending> PENDING = new HashMap<>();
 
 	/** Players lifting a painting down. */
 	private static final Map<UUID, Lift> LIFTING = new HashMap<>();
@@ -93,10 +126,12 @@ public final class PaintingTheft {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			LIFTING.clear();
 			KEPT.clear();
+			PENDING.clear();
 		});
 	}
 
 	private static void tick(MinecraftServer server) {
+		settle(server);
 		if (LIFTING.isEmpty()) {
 			return;
 		}
@@ -139,7 +174,15 @@ public final class PaintingTheft {
 		if (painting.getCustomName() != null) {
 			stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME, painting.getCustomName());
 		}
-		torn(level, player, painting, stack);
+		Faction f = owner(level, painting, player);
+		if (f != null && Theft.crimeWitnesses(level, f, player).isEmpty()) {
+			// (nobody saw: the gap on the wall can still be hidden, for a while, by hanging another there: see hungUp)
+			Theft.Weight weight = mark(level, player, painting, stack, f);
+			PENDING.put(player.getUUID(), new Pending(f.id(), level.dimension(), painting.blockPosition(), weight, Artworks.work(stack),
+				Artworks.title(painting), level.getGameTime() + SWAP_WINDOW));
+		} else {
+			torn(level, player, painting, stack);
+		}
 		level.playSound(null, painting.blockPosition(), SoundEvents.PAINTING_BREAK, SoundSource.PLAYERS, 0.6F, 0.8F);
 		painting.discard();
 		if (!player.getInventory().add(stack) && !stack.isEmpty()) {
@@ -173,21 +216,119 @@ public final class PaintingTheft {
 		if (f == null) {
 			return;
 		}
+		Theft.Weight weight = mark(level, player, painting, stack, f);
+		Theft.commit(player, level, f, Theft.Crime.PAINTING, painting.blockPosition(), weight, true);
+		cry(level, Artworks.work(stack), Artworks.title(painting), f);
+	}
+
+	/** Marks what was taken as {@code f}'s and as stolen for good; how bad a theft it is. */
+	private static Theft.Weight mark(ServerLevel level, ServerPlayer player, Painting painting, ItemStack stack, Faction f) {
 		Artworks.Work work = Artworks.work(stack);
+		if (work != null && !work.stolen()) {
+			// (its painter will know it for stolen ever after, cleaned or not)
+			work = work.asStolen();
+			stack.set(Artworks.WORK, work);
+		}
 		Theft.Weight weight = work == null ? Theft.Weight.LIGHT : switch (work.gradeOf()) {
 			case SKETCH -> Theft.Weight.LIGHT;
 			case FINE -> Theft.Weight.MEDIUM;
 			case MASTER -> Theft.Weight.HEAVY;
 		};
 		StolenGoods.mark(level, stack, f);
-		Theft.commit(player, level, f, Theft.Crime.PAINTING, painting.blockPosition(), weight, true);
-		if (work != null && work.gradeOf() == Artworks.Grade.MASTER) {
-			// (a masterwork gone is news everywhere: every crier tells of it, and every merchant and noble knows it on sight)
-			for (Faction any : Factions.all(level.getServer())) {
-				if (!any.fallen() && any.type().isRealm()) {
-					TownCrier.town(level, any, "masterwork_stolen", Artworks.title(painting), Artworks.painterName(work), Component.literal(f.name()));
+		return weight;
+	}
+
+	/** A masterwork gone is news everywhere: every crier tells of it (and every merchant and noble knows it on sight). */
+	private static void cry(ServerLevel level, Artworks.@Nullable Work work, Component title, Faction f) {
+		if (work == null || work.gradeOf() != Artworks.Grade.MASTER) {
+			return;
+		}
+		ServerLevel home = Factions.level(level.getServer());
+		for (Faction any : Factions.all(level.getServer())) {
+			if (!any.fallen() && any.type().isRealm()) {
+				TownCrier.town(home, any, "masterwork_stolen", title, Artworks.painterName(work), Component.literal(f.name()));
+			}
+		}
+	}
+
+	// ---- the swap ----------------------------------------------------------------------------------------------------
+
+	/**
+	 * {@code player} hung {@code painting}: if it covers the gap a painting they lifted unseen in the last
+	 * {@link #SWAP_WINDOW} left, it hangs there as the realm's own, and nobody notices for {@link #SWAP_DAYS} days
+	 * (Andy's answer); then the steward does, and it counts as an unseen theft found out.
+	 */
+	static void hungUp(Painting painting, ServerPlayer player) {
+		Pending p = PENDING.get(player.getUUID());
+		if (p == null || !(painting.level() instanceof ServerLevel level) || level.dimension() != p.dimension()
+			|| !painting.getBoundingBox().inflate(0.5).contains(net.minecraft.world.phys.Vec3.atCenterOf(p.pos()))) {
+			return;
+		}
+		PENDING.remove(player.getUUID());
+		Artworks.Hang h = painting.getAttached(Artworks.HANG);
+		painting.setAttached(Artworks.HANG, new Artworks.Hang(h == null ? java.util.Optional.empty() : h.work(), p.realm(), false,
+			java.util.Optional.empty(), java.util.Optional.empty()));
+		ServerLevel overworld = level.getServer().overworld();
+		List<Swap> swaps = new ArrayList<>(overworld.getAttachedOrElse(SWAPS, List.<Swap>of()));
+		Artworks.Work w = p.work();
+		swaps.add(new Swap(player.getUUID(), p.realm(), level.getGameTime() + SWAP_DAYS * 24000L,
+			w != null && w.gradeOf() == Artworks.Grade.MASTER ? p.title().getString() : "", w == null ? "" : w.painterName()));
+		overworld.setAttached(SWAPS, List.copyOf(swaps));
+		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.painting.swapped").withStyle(ChatFormatting.GRAY));
+	}
+
+	/** Lifts unseen whose window ran out with no swap: the theft as usual; swaps whose days are up: found out. */
+	private static void settle(MinecraftServer server) {
+		long now = Factions.level(server).getGameTime();
+		Iterator<Map.Entry<UUID, Pending>> it = PENDING.entrySet().iterator();
+		while (it.hasNext()) {
+			Map.Entry<UUID, Pending> e = it.next();
+			Pending p = e.getValue();
+			if (p.until() > now) {
+				continue;
+			}
+			it.remove();
+			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
+			Faction f = Factions.get(server, p.realm());
+			ServerLevel level = server.getLevel(p.dimension());
+			if (player != null && f != null && level != null) {
+				Theft.commit(player, level, f, Theft.Crime.PAINTING, p.pos(), p.weight(), true);
+				cry(level, p.work(), p.title(), f);
+			}
+		}
+		if (now % 100 != 0) {
+			return;
+		}
+		ServerLevel overworld = server.overworld();
+		List<Swap> swaps = overworld.getAttachedOrElse(SWAPS, List.<Swap>of());
+		if (swaps.isEmpty()) {
+			return;
+		}
+		List<Swap> left = new ArrayList<>();
+		for (Swap s : swaps) {
+			ServerPlayer player = server.getPlayerList().getPlayer(s.player());
+			Faction f = Factions.get(server, s.realm());
+			if (f == null || f.fallen()) {
+				continue;
+			}
+			if (s.due() > now || player == null) {
+				left.add(s);
+				continue;
+			}
+			ServerLevel home = Factions.level(server);
+			Theft.noticeAlways(player, home, f);
+			if (!s.masterwork().isEmpty()) {
+				for (Faction any : Factions.all(server)) {
+					if (!any.fallen() && any.type().isRealm()) {
+						TownCrier.town(home, any, "masterwork_stolen", Component.literal(s.masterwork()),
+							s.painter().isBlank() ? Component.translatable("art.jaymoskingdoms.unknown_hand") : Component.literal(s.painter()),
+							Component.literal(f.name()));
+					}
 				}
 			}
+		}
+		if (left.size() != swaps.size()) {
+			overworld.setAttached(SWAPS, List.copyOf(left));
 		}
 	}
 }

@@ -566,7 +566,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		Painters.register();
 		HungWorks.register();
 		PaintingTheft.register();
-		LOGGER.debug("art attachments: {} {} {} {} {}", Artworks.HANG, Artworks.FAME, Painters.LAST, HungWorks.DONE, ArtDealing.NEXT);
+		EaselPainting.register();
+		LOGGER.debug("art attachments: {} {} {} {} {} {} {} {}", Artworks.HANG, Artworks.FAME, Painters.LAST, Painters.COMMISSIONS, HungWorks.DONE,
+			ArtDealing.NEXT, ArtDealing.JOBS, PaintingTheft.SWAPS);
 		Heirlooms.register();
 		Strongbox.register();
 		NightLocks.register();

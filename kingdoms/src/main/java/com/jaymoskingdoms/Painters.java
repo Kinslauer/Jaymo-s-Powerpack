@@ -2,6 +2,9 @@ package com.jaymoskingdoms;
 
 import com.jaymoskingdoms.money.Money;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -9,6 +12,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -22,6 +26,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
@@ -64,6 +69,28 @@ public final class Painters {
 
 	/** When each painter last finished a work (game time). */
 	static final AttachmentType<Long> LAST = AttachmentRegistry.create(JaymosKingdoms.id("painter_last_work"), b -> b.persistent(Codec.LONG));
+	/** Andy's answers: a commission costs half again the grade's studio price, paid up front, and is ready in 3 days. */
+	static final float COMMISSION_FACTOR = 1.5F;
+	static final long COMMISSION_DAYS = 3L;
+	/** Andy's answer: a painter knows their stolen work hung or held this near, any grade, cleaned or not. */
+	static final double KNOWS_RANGE = 8.0;
+	/** A stolen work a player hung is laid at their door if they are this near it when the painter sees it. */
+	static final double HANGER_NEAR = 16.0;
+	public static final String COMMISSION = "commission_", COLLECT = "collect_work";
+
+	/** A commission: the grade, and the day it is ready. */
+	record Commission(int grade, long ready) {
+		static final Codec<Commission> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Codec.INT.fieldOf("grade").forGetter(Commission::grade),
+			Codec.LONG.fieldOf("ready").forGetter(Commission::ready)
+		).apply(i, Commission::new));
+	}
+
+	/** A painter's commissions: player UUID → what they asked for. On the painter. */
+	static final AttachmentType<Map<String, Commission>> COMMISSIONS = AttachmentRegistry.create(JaymosKingdoms.id("painter_commissions"),
+		b -> b.persistent(Codec.unboundedMap(Codec.STRING, Commission.CODEC)));
+	/** Stolen works each painter has already cried over (painter → work keys). */
+	private static final Map<UUID, java.util.Set<String>> CRIED = new HashMap<>();
 	/** Player → (the work they asked the price of, until when a second use buys it). */
 	private static final Map<UUID, Asked> ASKED = new HashMap<>();
 
@@ -95,7 +122,11 @@ public final class Painters {
 				}
 			}
 		});
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> ASKED.clear());
+		ServerTickEvents.END_SERVER_TICK.register(Painters::knows);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			ASKED.clear();
+			CRIED.clear();
+		});
 	}
 
 	/** {@code v} is a town's painter. */
@@ -147,7 +178,7 @@ public final class Painters {
 		Painting done = Artworks.hangIn(level, studio.min(), studio.max(), HANG_TRIES,
 			() -> Artworks.pick(level, level.getRandom(), STUDIO_W, STUDIO_H),
 			variant -> new Artworks.Work(v.getUUID(), v.getName().getString(), Artworks.roll(level.getRandom(), variant).ordinal(),
-				now / 24000L, f.id()), f.id(), true);
+				now / 24000L, f.id(), false), f.id(), true);
 		if (done != null) {
 			v.setAttached(LAST, now);
 			level.playSound(null, done.blockPosition(), SoundEvents.PAINTING_PLACE, SoundSource.NEUTRAL, 1.0F, 1.0F);
@@ -207,6 +238,155 @@ public final class Painters {
 		level.playSound(null, painting.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 0.8F, 1.0F);
 		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.painter.bought", Artworks.title(painting), Money.textPaid(f, price))
 			.withStyle(ChatFormatting.GOLD));
+	}
+
+	// ---- commissions ---------------------------------------------------------------------------------------------------
+
+	/** The grade a commission button asks for ({@code commission_sketch}...), or null if {@code action} isn't one. */
+	static Artworks.@Nullable Grade commissionGrade(String action) {
+		if (!action.startsWith(COMMISSION)) {
+			return null;
+		}
+		for (Artworks.Grade g : Artworks.Grade.values()) {
+			if (action.equals(COMMISSION + g.key())) {
+				return g;
+			}
+		}
+		return null;
+	}
+
+	private static @Nullable Commission commission(Villager v, ServerPlayer player) {
+		return v.getAttachedOrElse(COMMISSIONS, Map.<String, Commission>of()).get(player.getUUID().toString());
+	}
+
+	/** A painter offers to take a commission from one who has none waiting with them. */
+	static boolean offersCommission(ServerPlayer player, LivingEntity v) {
+		return v instanceof Villager villager && is(villager) && commission(villager, player) == null;
+	}
+
+	/** One whose commission is ready may collect it. */
+	static boolean offersCollect(ServerPlayer player, LivingEntity v) {
+		if (!(v instanceof Villager villager) || !is(villager) || !(v.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		Commission c = commission(villager, player);
+		return c != null && level.getGameTime() / 24000L >= c.ready();
+	}
+
+	/** What a commission of {@code grade} from {@code v} costs (milli): half again the studio price, their fame and all. */
+	static long commissionPrice(MinecraftServer server, Villager v, Artworks.Grade grade) {
+		return (long)(Artworks.studioPrice(server, new Artworks.Work(v.getUUID(), "", grade.ordinal(), 0L, -1, false)) * COMMISSION_FACTOR);
+	}
+
+	/** {@code player} asks {@code v} for a work of {@code grade}, paid up front. What the painter says. */
+	static @Nullable Component commission(ServerPlayer player, LivingEntity v, Artworks.Grade grade) {
+		if (!(v instanceof Villager painter) || !(player.level() instanceof ServerLevel level) || !offersCommission(player, v)) {
+			return null;
+		}
+		MinecraftServer server = level.getServer();
+		Faction f = Theft.lawAt(level, v.blockPosition());
+		long price = commissionPrice(server, painter, grade);
+		if (!Money.charge(player, f, price)) {
+			return Component.translatable("message.jaymoskingdoms.painter.commission.short", Artworks.gradeName(grade), Money.text(f, price));
+		}
+		if (f != null) {
+			ServerLevel stores = Factions.level(server);
+			for (ItemStack coins : Money.stacks(server, f, price)) {
+				Storage.put(stores, f, coins);
+			}
+		}
+		long ready = level.getGameTime() / 24000L + COMMISSION_DAYS;
+		Map<String, Commission> all = new HashMap<>(painter.getAttachedOrElse(COMMISSIONS, Map.<String, Commission>of()));
+		all.put(player.getUUID().toString(), new Commission(grade.ordinal(), ready));
+		painter.setAttached(COMMISSIONS, Map.copyOf(all));
+		return Component.translatable("message.jaymoskingdoms.painter.commission.taken", Artworks.gradeName(grade), Money.textPaid(f, price), COMMISSION_DAYS);
+	}
+
+	/** {@code player} collects a finished commission from {@code v}. What the painter says. */
+	static @Nullable Component collect(ServerPlayer player, LivingEntity v) {
+		if (!(v instanceof Villager painter) || !(player.level() instanceof ServerLevel level) || !offersCollect(player, v)) {
+			return null;
+		}
+		Commission c = commission(painter, player);
+		Artworks.Grade grade = Artworks.Grade.of(c.grade());
+		// (a fine work or better is never a quick mob portrait)
+		Holder<PaintingVariant> variant = grade == Artworks.Grade.SKETCH ? Artworks.pick(level, level.getRandom(), 4, 4)
+			: Artworks.variant(level, Artworks.MASTERS.get(level.getRandom().nextInt(Artworks.MASTERS.size())));
+		if (variant == null) {
+			return null;
+		}
+		Faction f = Theft.lawAt(level, v.blockPosition());
+		Artworks.Work work = new Artworks.Work(painter.getUUID(), painter.getName().getString(), grade.ordinal(), level.getGameTime() / 24000L,
+			f == null ? -1 : f.id(), false);
+		ItemStack stack = Artworks.stack(variant, work);
+		Component title = Artworks.title(stack);
+		if (!player.getInventory().add(stack) && !stack.isEmpty()) {
+			player.drop(stack, false, net.minecraft.util.Prediction.SERVER_ONLY);
+		}
+		Map<String, Commission> all = new HashMap<>(painter.getAttachedOrElse(COMMISSIONS, Map.<String, Commission>of()));
+		all.remove(player.getUUID().toString());
+		painter.setAttached(COMMISSIONS, Map.copyOf(all));
+		Artworks.sold(level.getServer(), painter.getUUID());
+		return Component.translatable("message.jaymoskingdoms.painter.commission.done." + level.getRandom().nextInt(3), title);
+	}
+
+	// ---- a painter knows their own work ------------------------------------------------------------------------------
+
+	/**
+	 * (Andy's answer) A painter who sees a work of theirs that was ever stolen, held by a player or hung within
+	 * {@link #KNOWS_RANGE}, any grade, cleaned or not, cries thief: the theft is laid at that player's door.
+	 */
+	private static void knows(MinecraftServer server) {
+		ServerLevel level = Factions.level(server);
+		if (level.getGameTime() % 40 != 7 || Professions.PAINTER == null) {
+			return;
+		}
+		for (ServerPlayer player : level.players()) {
+			if (player.isSpectator() || player.isCreative()) {
+				continue;
+			}
+			for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(HANGER_NEAR), Painters::is)) {
+				if (v.isSleeping() || !v.isAlive()) {
+					continue;
+				}
+				for (ItemStack held : List.of(player.getMainHandItem(), player.getOffhandItem())) {
+					Artworks.Work w = Artworks.work(held);
+					if (w != null && w.stolen() && w.painter().equals(v.getUUID()) && v.distanceTo(player) <= KNOWS_RANGE && v.hasLineOfSight(player)) {
+						cryThief(level, v, player, w, Artworks.title(held));
+					}
+				}
+				for (Painting p : level.getEntitiesOfClass(Painting.class, v.getBoundingBox().inflate(KNOWS_RANGE))) {
+					Artworks.Hang h = p.getAttached(Artworks.HANG);
+					Artworks.Work w = h == null ? null : h.work().orElse(null);
+					if (w != null && w.stolen() && w.painter().equals(v.getUUID()) && h.hungBy().filter(player.getUUID()::equals).isPresent()
+						&& v.hasLineOfSight(p)) {
+						cryThief(level, v, player, w, Artworks.title(p));
+					}
+				}
+			}
+		}
+	}
+
+	private static void cryThief(ServerLevel level, Villager painter, ServerPlayer player, Artworks.Work w, Component title) {
+		String key = player.getUUID() + "|" + w.day() + "|" + w.grade() + "|" + w.realm();
+		if (!CRIED.computeIfAbsent(painter.getUUID(), u -> new java.util.HashSet<>()).add(key)) {
+			return;
+		}
+		Speech.say(level, painter, Component.translatable("message.jaymoskingdoms.painter.knows." + level.getRandom().nextInt(3), title), Speech.RED, 16.0);
+		Faction f = Theft.lawAt(level, painter.blockPosition());
+		if (f == null) {
+			return;
+		}
+		List<LivingEntity> seen = new ArrayList<>(Theft.crimeWitnesses(level, f, player));
+		if (!seen.contains(painter)) {
+			seen.add(painter);
+		}
+		Theft.Weight weight = switch (w.gradeOf()) {
+			case SKETCH -> Theft.Weight.LIGHT;
+			case FINE -> Theft.Weight.MEDIUM;
+			case MASTER -> Theft.Weight.HEAVY;
+		};
+		Theft.commit(player, level, f, Theft.Crime.PAINTING, weight, true, seen);
 	}
 
 	// ---- the studio ----------------------------------------------------------------------------------------------------

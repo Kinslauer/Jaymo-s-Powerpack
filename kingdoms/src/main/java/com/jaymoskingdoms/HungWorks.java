@@ -101,7 +101,7 @@ final class HungWorks {
 		UUID who = UUID.randomUUID();
 		Artworks.hangIn(level, min, max, TRIES, () -> hall ? master(level, random) : Artworks.pick(level, random, 4, 4), variant -> {
 			Artworks.Grade grade = hall ? random.nextFloat() < HALL_MASTER ? Artworks.Grade.MASTER : Artworks.Grade.FINE : Artworks.roll(random, variant);
-			return new Artworks.Work(who, painter, grade.ordinal(), day, f.id());
+			return new Artworks.Work(who, painter, grade.ordinal(), day, f.id(), false);
 		}, f.id(), false);
 	}
 

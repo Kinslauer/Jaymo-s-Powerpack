@@ -28,14 +28,16 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A painter's easel: three oak legs and a white canvas on a ledge, its canvas toward {@link #FACING}. It stands in a
- * painter's studio ({@link Painters}), where the painter works at it by day. Drawn from vanilla's oak planks and white
- * wool, no texture of its own.
+ * painter's studio ({@link Painters}), where the painter works at it by day, and anyone can set one up and paint at it
+ * ({@link EaselPainting}). Drawn from vanilla's oak planks and white wool, no texture of its own.
  */
 public final class Easel extends Block {
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 	private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
 	public static Block BLOCK;
 	public static Item ITEM;
+	/** A blank canvas (sticks and white wool), painted on at an easel ({@link EaselPainting}). */
+	public static Item CANVAS;
 
 	private Easel(Properties properties) {
 		super(properties);
@@ -48,7 +50,10 @@ public final class Easel extends Block {
 			.strength(1.0F).sound(SoundType.WOOD).ignitedByLava().noOcclusion().setId(key)));
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("easel"));
 		ITEM = Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(BLOCK, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix()));
+		ResourceKey<Item> canvasKey = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("blank_canvas"));
+		CANVAS = Registry.register(BuiltInRegistries.ITEM, canvasKey, new Item(new Item.Properties().setId(canvasKey)));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> output.accept(ITEM));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(CANVAS));
 	}
 
 	/** An easel with its canvas toward {@code facing}. */
