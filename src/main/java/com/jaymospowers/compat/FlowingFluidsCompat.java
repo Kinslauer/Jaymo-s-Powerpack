@@ -1,0 +1,54 @@
+package com.jaymospowers.compat;
+
+import com.jaymospowers.core.FlowingFluidsPreset;
+import java.lang.reflect.Field;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.loader.api.FabricLoader;
+
+/**
+ * Keeps Flowing Fluids' water moving only near players ({@link FlowingFluidsPreset#REACH}, Andy's picks 2026-12-10: "auto
+ * performance on, water only moves within 64 blocks of a player"). Its auto performance sets that distance itself as the
+ * server's load changes, back to "everywhere" at its best quality, so every few seconds a distance of "everywhere" or
+ * further than ours is brought back to ours. Its config is reached by reflection ({@code FlowingFluids.config}, a public
+ * static field it may swap for a new object), so Powers builds and runs without it.
+ */
+public final class FlowingFluidsCompat {
+	/** How often the distance is looked at (ticks). */
+	private static final int EVERY = 100;
+	private static Field config, reach;
+
+	private FlowingFluidsCompat() {
+	}
+
+	public static void init() {
+		if (!FabricLoader.getInstance().isModLoaded("flowing_fluids")) {
+			return;
+		}
+		try {
+			config = Class.forName("traben.flowing_fluids.FlowingFluids").getField("config");
+			reach = config.getType().getField("playerBlockDistanceForFlowing");
+		} catch (ReflectiveOperationException | LinkageError e) {
+			com.jaymospowers.JaymosPowers.LOGGER.warn("Flowing Fluids' config wasn't found; its water moves as far as it likes", e);
+			return;
+		}
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (server.getTickCount() % EVERY == 0) {
+				keepNear();
+			}
+		});
+	}
+
+	private static void keepNear() {
+		try {
+			Object now = config.get(null);
+			if (now != null) {
+				int distance = reach.getInt(now);
+				if (distance == 0 || distance > FlowingFluidsPreset.REACH) {
+					reach.setInt(now, FlowingFluidsPreset.REACH);
+				}
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			// left as it is
+		}
+	}
+}
