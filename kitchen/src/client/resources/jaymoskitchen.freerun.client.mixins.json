@@ -1,0 +1,28 @@
+{
+	"required": true,
+	"package": "com.jaymoskitchen.pw.client.mixin",
+	"plugin": "com.jaymoskitchen.freerun.FreerunMixins",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"CarryArmInvoker",
+		"FreerunAvatarRendererMixin",
+		"FreerunCameraMixin",
+		"FreerunInputMixin",
+		"FreerunLivingRendererMixin",
+		"FreerunModelMixin",
+		"LedgeAvatarRendererMixin",
+		"LedgeFirstPersonMixin",
+		"LedgeModelFeatureRendererMixin",
+		"LedgePlayerMixin",
+		"ModelPartCubesAccessor",
+		"MountClimbCameraMixin",
+		"MountClimbInputMixin",
+		"MountClimbMobRendererMixin",
+		"MountClimbModelFeatureRendererMixin",
+		"MountClimbRendererMixin",
+		"NpcClimbRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

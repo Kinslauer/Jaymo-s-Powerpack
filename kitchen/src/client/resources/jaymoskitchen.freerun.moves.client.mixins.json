@@ -1,0 +1,18 @@
+{
+	"required": true,
+	"package": "com.jaymoskitchen.pw.client.freerun.moves.mixin",
+	"plugin": "com.jaymoskitchen.freerun.FreerunMixins",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ChargeJumpMixin",
+		"CoyoteTimeMixin",
+		"HidingNameMixin",
+		"HidingOverlayMixin",
+		"HidingPushMixin",
+		"LadderClimbMixin",
+		"ShallowSprintMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

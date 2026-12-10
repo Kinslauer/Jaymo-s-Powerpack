@@ -1,0 +1,13 @@
+{
+	"item.jaymoskitchen.traceur_boots": "Traceur Boots",
+	"item.jaymoskitchen.traceur_gloves": "Traceur Gloves",
+	"item.jaymoskitchen.traceur_boots.desc": "Light footwear for freerunning: softer landings, and a spring in long jumps, charge jumps and safety taps.",
+	"item.jaymoskitchen.traceur_gloves.desc": "Wrist wraps for freerunning: they keep your hands from burning on a long wall slide.",
+	"key.jaymoskitchen.air_step": "Air step / cat leap",
+	"key.jaymoskitchen.dodge": "Dodge",
+	"message.jaymoskitchen.freerun.leap_of_faith": "A leap of faith.",
+	"message.jaymoskitchen.freerun.slipping": "Your grip is going: you're slipping.",
+	"message.jaymoskitchen.freerun.wall_slide.burn": "The wall burns your bare hands.",
+	"message.jaymoskitchen.freerun.wall_slide.tired": "Too tired to hold the wall.",
+	"key.category.jaymoskitchen.moves": "Jaymo's Kitchen: Moves"
+}
