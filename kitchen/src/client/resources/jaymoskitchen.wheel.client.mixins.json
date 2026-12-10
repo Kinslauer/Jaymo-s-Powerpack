@@ -1,0 +1,16 @@
+{
+	"required": true,
+	"package": "com.jaymoskitchen.pw.client.mixin",
+	"plugin": "com.jaymoskitchen.freerun.FreerunMixins",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"EmoteBodyArmsMixin",
+		"EmoteFirstPersonMixin",
+		"MeditateAvatarRendererMixin",
+		"MeditateModelFeatureRendererMixin",
+		"SitInputMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

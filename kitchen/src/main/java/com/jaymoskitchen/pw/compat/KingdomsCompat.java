@@ -26,4 +26,12 @@ public final class KingdomsCompat {
 	public static boolean knowsForms(net.minecraft.world.entity.player.Player player) {
 		return false;
 	}
+
+	/** Kingdoms' villagers hearing a gesture: Kitchen has none to hear it. */
+	public static void emoteHeard(net.minecraft.server.level.ServerPlayer player, String emote) {
+	}
+
+	/** Kingdoms' villagers reading an expression: Kitchen has none to read it. */
+	public static void expressed(net.minecraft.server.level.ServerPlayer player, String expression, String topic, Object how) {
+	}
 }

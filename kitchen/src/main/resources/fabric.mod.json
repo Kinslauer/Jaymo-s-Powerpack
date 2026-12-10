@@ -24,6 +24,15 @@
 		"jaymoskitchen.freerun.mixins.json",
 		"jaymoskitchen.freerun.moves.mixins.json",
 		"jaymoskitchen.combat.mixins.json",
+		"jaymoskitchen.rest.mixins.json",
+		{
+			"config": "jaymoskitchen.rest.client.mixins.json",
+			"environment": "client"
+		},
+		{
+			"config": "jaymoskitchen.wheel.client.mixins.json",
+			"environment": "client"
+		},
 		{
 			"config": "jaymoskitchen.combat.client.mixins.json",
 			"environment": "client"

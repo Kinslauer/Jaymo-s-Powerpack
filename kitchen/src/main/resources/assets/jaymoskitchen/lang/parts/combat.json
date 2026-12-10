@@ -122,5 +122,14 @@
 	"weapon_kind.jaymoskitchen.rapier": "Thrusts. Best at a sword's length.",
 	"weapon_kind.jaymoskitchen.spear": "Thrusts. Wants room.",
 	"weapon_kind.jaymoskitchen.staff": "Blunt. Wants room.",
-	"weapon_kind.jaymoskitchen.sword": "Cuts. Best at a sword's length."
+	"weapon_kind.jaymoskitchen.sword": "Cuts. Best at a sword's length.",
+	"subtitles.jaymoskitchen.armed.clash": "Steel clashes",
+	"subtitles.jaymoskitchen.armed.crit": "Sharp hit",
+	"subtitles.jaymoskitchen.armed.draw": "Blade drawn",
+	"subtitles.jaymoskitchen.armed.hit.mail": "Mail rasps",
+	"subtitles.jaymoskitchen.armed.hit.padding": "Padding thuds",
+	"subtitles.jaymoskitchen.armed.hit.plate": "Plate rings",
+	"subtitles.jaymoskitchen.armed.hit.stone": "Steel chips stone",
+	"subtitles.jaymoskitchen.armed.swing": "Blade swings",
+	"subtitles.jaymoskitchen.grapple.grunt": "Grunt of effort"
 }

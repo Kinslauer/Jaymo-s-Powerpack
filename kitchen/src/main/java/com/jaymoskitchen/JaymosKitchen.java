@@ -47,6 +47,7 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.freerun.KitchenFreerun.init();
 		// and its combat (lock-ons, guards, clashes, Kitchen's own combat mode and strings), likewise
 		com.jaymoskitchen.combat.KitchenCombat.init();
+		com.jaymoskitchen.rest.KitchenRest.init();
 		// (with Jaymo's Powers) a tap on a dead body opens the body menu, with the rows the dead have
 		com.jaymoskitchen.corpse.CorpseMenu.register();
 		com.jaymoskitchen.cooking.PlacedSlabs.register();
