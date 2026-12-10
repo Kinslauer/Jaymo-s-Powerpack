@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-09 18:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-09 19:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3045 eat and drink while downed, feed the downed (Powers, Kingdoms, 2026-12-10)
+- [ ] #3044 fish: blows land, F+M1 tap grab, held by the tail, knock dead in hand (Powers, 2026-12-10)
+- [ ] #3043 Lakes slope down to lower land instead of standing as a wall of water (Powers, 2026-12-09)
 - [ ] #3042 Infected players' bodies rise the next night; infected bodies show it (Kingdoms, Kitchen, 2026-12-09)
 - [ ] #3041 nanites - settings button hidden until you have nanites (Powers, 2026-12-09)
 - [ ] #3037 The sea really rises and falls (off by default) (Powers, Kingdoms, 2026-12-09)
@@ -77,10 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #2973 pike - set it by sneaking (Powers, Kingdoms, 2026-12-09)
 - [ ] #2972 The demon realm, deeper: its people, the yard, marching squads, the waste and the pact (Z Fighter quests wave 5, part 6) (Powers, Kingdoms, 2026-12-09)
 - [ ] #2971 The Other World, deeper: the queue of the dead, the Judge's scroll, road errands, a master you knew, waking where you fell (Z Fighter quests wave 5, part 5) (Powers, Kingdoms, 2026-12-09)
-- [ ] #2970 Tournaments as a town's day out: the crier, the judge's book, bows, kept champions, the ruler's prize and alliances (Z Fighter quests wave 5, part 4) (Powers, Kingdoms, 2026-12-09)
-- [ ] #2969 Raids and invasions as scenes: the warning, the bell, the held seat, the crashed pod, the razed village, the demon camp and the machine log (Z Fighter quests wave 5, part 3) (Powers, Kingdoms, 2026-12-09)
-- [ ] #2968 Mad Tinkerer fits bronze owls (Powers, Kingdoms, 2026-12-09)
-- …and 1288 older ones.
+- …and 1291 older ones.
 
 ## Health
 
