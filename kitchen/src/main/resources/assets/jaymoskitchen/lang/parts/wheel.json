@@ -109,5 +109,15 @@
 	"subtitles.jaymoskitchen.emote.shush": "Someone shushes",
 	"subtitles.jaymoskitchen.emote.snap": "Fingers snap",
 	"subtitles.jaymoskitchen.emote.stomp": "Foot stomps",
-	"subtitles.jaymoskitchen.emote.whistle": "Someone whistles"
+	"subtitles.jaymoskitchen.emote.whistle": "Someone whistles",
+	"screen.jaymoskitchen.action_wheel.stance_view": "Stance Hands",
+	"screen.jaymoskitchen.action_wheel.stance_view.desc": "Your fists or weapon raised in a guard in first person: shown now. Pick it to keep your hands as plain Minecraft shows them.",
+	"screen.jaymoskitchen.action_wheel.stance_view.off": "Your hands stay as plain Minecraft shows them in first person. Pick it to raise them in a guard again.",
+	"screen.jaymoskitchen.action_wheel.climb_view": "Climbing View",
+	"screen.jaymoskitchen.action_wheel.climb_view.desc": "Climbing a wall or ladder in first person, the view eases back off the wall so you can see it: on now. Pick it to keep your eyes on the wall.",
+	"screen.jaymoskitchen.action_wheel.climb_view.off": "Climbing in first person, the view stays right up against the wall. Pick it to have it ease back off again.",
+	"message.jaymoskitchen.view.stance.on": "Stance hands: on",
+	"message.jaymoskitchen.view.stance.off": "Stance hands: off",
+	"message.jaymoskitchen.view.climb.on": "Climbing view: on",
+	"message.jaymoskitchen.view.climb.off": "Climbing view: off"
 }

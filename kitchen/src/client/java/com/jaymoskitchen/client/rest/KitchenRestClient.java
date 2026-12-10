@@ -11,6 +11,7 @@ public final class KitchenRestClient {
 		if (!KitchenFreerun.enabled()) {
 			return;
 		}
+		com.jaymoskitchen.pw.client.hud.HudBars.init();
 		com.jaymoskitchen.pw.client.MeditateClient.init();
 		com.jaymoskitchen.pw.client.ExpressionBuild.init();
 		com.jaymoskitchen.pw.client.hud.BirdCallHud.init();
