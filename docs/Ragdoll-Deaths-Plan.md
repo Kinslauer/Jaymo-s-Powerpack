@@ -25,8 +25,9 @@ One PR per patch, Kitchen only, one at a time.
    model's limb (and sleeve or armour on it) in two with LimbSplitter. Humanoid bodies only; four-legged mobs keep
    straight legs.
 4. **World contact** (surfaces, pistons, blast-walls, fluids, impacts, elytra): ice, slime, webs and powder snow; pistons;
-   far blast throws with walls blocking (MAX_SPEED raised for blasts only); part-by-part floating with currents and
-   bubble columns; landing sounds and dust; elytra bodies.
+   far blast throws with walls blocking (BlastThrows; the dead only, the living keep the caps); part-by-part floating
+   with currents and bubble columns; landing sounds and dust. Elytra left for later: corpses don't draw a worn elytra
+   at all yet, and limp players' wings already turn with the whole model.
 5. **Special bodies** (skel-apart, rods, scorch, hold-scroll): skeletons come apart only on crushing blows and blasts;
    blaze and breeze rods; lava scorch; scroll to move a held body.
 

@@ -151,6 +151,7 @@ final class CorpseRagdoll {
 		// keeling over or sliding down a wall, it's steered where it goes (gravity is in the move), only held off the
 		// ground and out of walls; sat against a wall, it rests there (the friction holding it up isn't in the physics)
 		body.step(world, keeling || sliding || propped != null || corpse.isNoGravity() ? 0.0F : RagdollBody.GRAVITY);
+		BodySounds.play(level, corpse, body.impacts(), corpse.kind() == CorpseKind.SKELETON);
 		if (slump != null && !slump.sliding()) {
 			// sat down: still from here (asleep at once: held off the floor by nothing, it never feels it under it)
 			slump = null;

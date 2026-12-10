@@ -479,6 +479,17 @@ public class CorpseEntity extends Entity {
 	/** (0.5.1) Server: its physics body (null while carried, slung or in a cart: those draw it limp instead). */
 	private @Nullable CorpseRagdoll ragdoll;
 
+	/**
+	 * A blast's knockback: a body lying loose is thrown part by part by BlastThrows instead (nearer parts harder, walls
+	 * sheltering), so the game's own push on the whole entity is left out.
+	 */
+	@Override
+	public void pushFromExplosion(Vec3 push) {
+		if (physicsBody() == null) {
+			super.pushFromExplosion(push);
+		}
+	}
+
 	/** Server: its physics body as it lies now, or null (carried, slung, in a cart, or not yet built). */
 	public com.jaymoskitchen.ragdoll.@Nullable RagdollBody physicsBody() {
 		CorpseRagdoll doll = this.ragdoll;

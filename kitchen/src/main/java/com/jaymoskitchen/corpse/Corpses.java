@@ -484,7 +484,8 @@ public final class Corpses {
 		corpse.markJustDied();
 		corpse.setOrigin(mob);
 		// on its feet, it sways and keels over first, then goes limp; anything else falls as it dies
-		KeelOver keel = keelFor(mob);
+		// (one a blast killed is thrown, not left to sway on its feet: BlastThrows)
+		KeelOver keel = com.jaymoskitchen.ragdoll.BlastThrows.killedByBlast(mob) ? null : keelFor(mob);
 		if (keel != null) {
 			net.minecraft.world.entity.EntityDimensions size = mob.getDimensions(Pose.STANDING);
 			RagdollRig rig = RagdollShapes.rig(mob.getType(), size.width(), size.height());
@@ -625,6 +626,10 @@ public final class Corpses {
 		// (0.5.74) Andy: "you should just fall where you stand or a bit further if knocked back": the killing blow's
 		// knockback carries the body only partway, and its hop (vanilla lifts anyone it knocks back) is left out
 		body.setSpeed(v.x * DEATH_CARRY, Math.min(v.y, DEATH_LIFT), v.z * DEATH_CARRY);
+		// Andy (2026-12-10, "keep the blast throws"): killed by a blast, it is thrown far, part by part, walls sheltering it
+		if (com.jaymoskitchen.ragdoll.BlastThrows.deathThrow(mob, body)) {
+			return body;
+		}
 		if (riderThrow(mob, body)) {
 			return body;
 		}
