@@ -7,6 +7,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.jaymospowers.client.power.nanite.NanoSettings;
 import com.jaymospowers.client.power.nanite.cloud.CloudDraw;
+import com.jaymospowers.client.power.nanite.cloud.CloudCapture;
 import com.jaymospowers.client.power.nanite.cloud.CloudRegistry;
 import com.jaymospowers.client.power.nanite.cloud.CubeCloud;
 import com.jaymospowers.client.power.nanite.cloud.Layer;
@@ -165,14 +166,27 @@ public abstract class LivingEntityRendererMixin {
 		final float xRot,
 		final Operation<Void> original
 	) {
-		if (state instanceof AvatarRenderState avatar && !(layer instanceof HumanoidArmorLayer) && !(layer instanceof com.jaymospowers.client.power.nanite.look.NaniteArmor)
-			&& !nanotech$mcaBody(layer)) {
+		if (state instanceof AvatarRenderState avatar && !(layer instanceof HumanoidArmorLayer) && !(layer instanceof com.jaymospowers.client.power.nanite.look.NaniteArmor)) {
 			final PlayerFrame frame = CloudRegistry.open(avatar.id);
-			if (frame != null && frame.hideExtras) {
+			if (frame != null && frame.morphExtras && !nanotech$neverMorphs(layer)) {
+				// (Andy 2026-12-10, "everything equipped should morph") what's worn goes into the cloud as cubes; MCA's body layers
+				// too, so whatever is drawn from inside them (Jaymo's Kingdoms' 3D hair) is caught with them
+				original.call(layer, poseStack, CloudCapture.wrap(collector, frame), light, state, yRot, xRot);
+				return;
+			}
+			if (frame != null && frame.hideExtras && !nanotech$mcaBody(layer)) {
 				return;
 			}
 		}
 		original.call(layer, poseStack, collector, light, state, yRot, xRot);
+	}
+
+	/** Not worn, so never cubes: arrows and stings stuck in the body, a parrot on the shoulder, the riptide swirl. */
+	@org.spongepowered.asm.mixin.Unique
+	private static boolean nanotech$neverMorphs(final RenderLayer<?, ?> layer) {
+		return layer instanceof net.minecraft.client.renderer.entity.layers.StuckInBodyLayer
+			|| layer instanceof net.minecraft.client.renderer.entity.layers.ParrotOnShoulderLayer
+			|| layer instanceof net.minecraft.client.renderer.entity.layers.SpinAttackEffectLayer;
 	}
 
 	/** MCA's villager look layers (skin, clothes, hair, face): MCA's body, which McaBodyCubesMixin turns into the cloud's cubes. */

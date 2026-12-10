@@ -50,6 +50,7 @@ import net.minecraft.network.chat.Component;
 public class NaniteBodyClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		com.jaymospowers.client.power.nanite.cloud.CloudCapture.register();
 		FormRules.clientHasPowers = NanoInput::worldHasMod;
 		ClimbRules.clientInput = player -> player instanceof LocalPlayer local ? local.input.keyPresses : Input.EMPTY;
 		NanoSettings.load();
