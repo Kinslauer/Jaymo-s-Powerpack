@@ -1,9 +1,12 @@
 package com.jaymoskingdoms;
 
+import java.util.Map;
+import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -32,6 +35,14 @@ final class HallWatch {
 	static final double RETURN_SPEED = 0.7;
 	/** At their post, they watch a player this near. */
 	static final double LOOK_RANGE = 8.0;
+	/**
+	 * The way back to their post is asked for at most this often (ticks), and with no way there (their post walled off, or
+	 * out past the land loaded) not again for {@link #NO_WAY_WAIT}: a search that finds no way is the dearest there is, and
+	 * a failed one leaves the navigation done, which asked again on the very next tick.
+	 */
+	static final int ASK_EVERY = 20, NO_WAY_WAIT = 200;
+	/** When each guard may next ask the way back to their post (game time). */
+	private static final Map<PathfinderMob, Long> NEXT_ASK = new WeakHashMap<>();
 
 	private HallWatch() {
 	}
@@ -86,8 +97,12 @@ final class HallWatch {
 		double leash = hall ? HALL_LEASH : GATE_LEASH;
 		Vec3 at = Vec3.atBottomCenterOf(post);
 		if (guard.position().distanceToSqr(at) > leash * leash) {
-			if (guard.getNavigation().isDone() || guard.tickCount % 20 == 0) {
-				guard.getNavigation().moveTo(at.x, at.y, at.z, RETURN_SPEED);
+			long now = level.getGameTime();
+			Long next = NEXT_ASK.get(guard);
+			if (next == null || now >= next) {
+				boolean going = guard.getNavigation().moveTo(at.x, at.y, at.z, RETURN_SPEED);
+				Path path = guard.getNavigation().getPath();
+				NEXT_ASK.put(guard, now + (going && path != null && path.canReach() ? ASK_EVERY : NO_WAY_WAIT));
 			}
 			return true;
 		}
