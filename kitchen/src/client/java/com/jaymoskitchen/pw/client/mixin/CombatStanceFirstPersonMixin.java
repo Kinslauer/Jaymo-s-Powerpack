@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * First-person combat stances, low-profile FOV clarity framing, bare-fists corner guard, and throw follow-through
- * ({@link FirstPersonCombatStance}). Off with the wheel's stance switch ({@code ViewToggles#stance}). Priority 1100 lets {@code PowerArmsFirstPersonMixin} claim power poses first.
+ * ({@link FirstPersonCombatStance}). Off with the wheel's stance switch ({@code ViewToggles#stance}), all but a held blow's wind-up. Priority 1100 lets {@code PowerArmsFirstPersonMixin} claim power poses first.
  */
 @Mixin(value = FirstPersonHandsAndItemsRenderer.class, priority = 1100)
 abstract class CombatStanceFirstPersonMixin {
@@ -30,7 +30,7 @@ abstract class CombatStanceFirstPersonMixin {
 		@Local(argsOnly = true) ItemStack stack, @Local(argsOnly = true) PoseStack pose,
 		@Local(argsOnly = true, ordinal = 0) float partialTicks) {
 		LocalPlayer player = Minecraft.getInstance().player;
-		if (player != null && com.jaymoskitchen.pw.client.ViewToggles.stance()) {
+		if (player != null) {
 			FirstPersonCombatStance.poseHeld(player, hand, stack, pose, partialTicks);
 		}
 	}
@@ -41,7 +41,7 @@ abstract class CombatStanceFirstPersonMixin {
 		SubmitNodeCollector collector, int lightCoords, CallbackInfo ci) {
 		AvatarRenderState avatar = playerState.avatarRenderState;
 		LocalPlayer player = Minecraft.getInstance().player;
-		if (player == null || !com.jaymoskitchen.pw.client.ViewToggles.stance() || !itemStack.isEmpty() || state.isScoping || avatar == null || avatar.isInvisible) {
+		if (player == null || !itemStack.isEmpty() || state.isScoping || avatar == null || avatar.isInvisible) {
 			return;
 		}
 		HumanoidArm arm = hand == InteractionHand.MAIN_HAND ? avatar.mainArm : avatar.mainArm.getOpposite();
