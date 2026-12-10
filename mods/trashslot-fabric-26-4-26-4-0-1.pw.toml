@@ -1,0 +1,13 @@
+name = "trashslot-fabric-26.4-26.4.0.1.jar"
+filename = "trashslot-fabric-26.4-26.4.0.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/vRYk0bv7/versions/tEpZjRv8/trashslot-fabric-26.4-26.4.0.1.jar"
+hash-format = "sha512"
+hash = "1e83f04592939626c6d7ccd0d532f62da813d9d97178658f5f3fda4d0140b3bf795b73033909a27f824a4fc43513c20497adf23531c7112de5f956969a01d812"
+
+[update]
+[update.modrinth]
+mod-id = "vRYk0bv7"
+version = "tEpZjRv8"

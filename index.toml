@@ -901,8 +901,8 @@ hash = "6091413174f518974b14f8ad5634e72db76c7c65923130e205a6d41f8761d0bf"
 metafile = true
 
 [[files]]
-file = "mods/jaymos-kitchen-0-8-5-mc26-4.pw.toml"
-hash = "bb8b50e8be9a5f98487e3fcc2c407df878045cb4f205d546d2d166e41f786185"
+file = "mods/jaymos-kitchen-0-8-6-mc26-4.pw.toml"
+hash = "157fa12103eaacb9d77a97790b22eff70406fa681f1a234427a89d14f99df2df"
 metafile = true
 
 [[files]]
@@ -993,6 +993,11 @@ metafile = true
 [[files]]
 file = "mods/stupid-block-animations-0-1-3-26-4-fabric.pw.toml"
 hash = "da108bf6c41714f5f762f4392d554a5142f864f1b092943cf3a963333bc1b1af"
+metafile = true
+
+[[files]]
+file = "mods/trashslot-fabric-26-4-26-4-0-1.pw.toml"
+hash = "456a4e36020be4930fa0a0ca8840f45ed67a6a46b210e204fd4e9fe107fbda3b"
 metafile = true
 
 [[files]]

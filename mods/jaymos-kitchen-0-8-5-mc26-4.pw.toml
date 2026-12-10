@@ -1,8 +1,0 @@
-name = "Jaymo's Kitchen"
-filename = "jaymos-kitchen-0.8.5-mc26.4.jar"
-side = "both"
-
-[download]
-url = "https://github.com/Kinslauer/Jaymo-s-Powerpack/releases/download/vanilla-plus-files/jaymos-kitchen-0.8.5-mc26.4.jar"
-hash-format = "sha256"
-hash = "cc16bb0ce9b088ab2fbe0ebee4a59a72678d200b4a58c9d7e86c569f308ac558"
