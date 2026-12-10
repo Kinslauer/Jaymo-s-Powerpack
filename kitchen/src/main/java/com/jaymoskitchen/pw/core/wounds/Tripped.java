@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.core.wounds;
 
+import net.minecraft.world.entity.Entity;
 import com.jaymoskitchen.ragdoll.LivingRagdolls;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,5 +17,23 @@ public final class Tripped {
 		}
 		target.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SLOWNESS, ticks, 3));
 		return true;
+	}
+
+	/** Off their feet: lying in Kitchen's ragdoll (a player's or a mob's). */
+	public static boolean tripped(Entity entity) {
+		return LivingRagdolls.isLimp(entity) || com.jaymoskitchen.ragdoll.MobRagdolls.isLimp(entity);
+	}
+
+	/** Knocked off their feet, into Kitchen's ragdoll; true if they went down. */
+	public static boolean knockDown(LivingEntity target, int ticks) {
+		if (target instanceof ServerPlayer player) {
+			LivingRagdolls.knock(player, 0.0, 0.2, 0.0);
+			return LivingRagdolls.isLimp(player);
+		}
+		return target instanceof net.minecraft.world.entity.Mob mob && com.jaymoskitchen.ragdoll.MobRagdolls.knockedBack(mob, 0.0, 0.2, 0.0);
+	}
+
+	/** Kitchen's ragdoll lets go by itself. */
+	public static void clear(LivingEntity entity) {
 	}
 }

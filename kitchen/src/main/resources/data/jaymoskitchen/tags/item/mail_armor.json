@@ -1,0 +1,57 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "jaymospowers:copper_chainmail_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:copper_chainmail_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:copper_chainmail_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:copper_chainmail_boots",
+			"required": false
+		},
+		"minecraft:chainmail_helmet",
+		"minecraft:chainmail_chestplate",
+		"minecraft:chainmail_leggings",
+		"minecraft:chainmail_boots",
+		{
+			"id": "jaymospowers:mailed_cap",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:mailed_jack",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:mailed_chausses",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:mailed_boots",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:hunters_mail_helmet",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:hunters_mail_chestplate",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:hunters_mail_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:hunters_mail_boots",
+			"required": false
+		}
+	]
+}

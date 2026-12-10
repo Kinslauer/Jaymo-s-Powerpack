@@ -1,0 +1,97 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "fiery_sword_slam_attack_0": {
+   "loop": "play_once",
+   "animation_length": 1.0,
+   "bones": {
+    "torso": {
+     "rotation": [
+      -0.7562,
+      30.5303,
+      8.7461
+     ],
+     "position": [
+      1.7773,
+      -0.5084,
+      -0.9282
+     ]
+    },
+    "head": {
+     "rotation": [
+      "pal.disabled",
+      "pal.disabled",
+      "pal.disabled"
+     ],
+     "position": [
+      1.7773,
+      -0.5084,
+      -0.9282
+     ]
+    },
+    "right_arm": {
+     "rotation": [
+      -216.2422,
+      5.5766,
+      2.2985
+     ],
+     "position": [
+      1.852,
+      0.2126,
+      2.9583
+     ]
+    },
+    "left_arm": {
+     "rotation": [
+      -102.9425,
+      5.006,
+      -63.1552
+     ],
+     "position": [
+      0.4093,
+      -2.0755,
+      -5.7329
+     ]
+    },
+    "right_leg": {
+     "rotation": [
+      47.9976,
+      8.518,
+      12.8388
+     ],
+     "position": [
+      -0.8753,
+      1.0019,
+      -4.6075
+     ]
+    },
+    "left_leg": {
+     "rotation": [
+      17.5381,
+      -5.0,
+      -1.9426
+     ],
+     "position": [
+      0.0484,
+      -0.634,
+      -2.8609
+     ]
+    },
+    "right_item": {
+     "rotation": [
+      15.0,
+      0.0,
+      0.0
+     ]
+    },
+    "left_item": {
+     "rotation": [
+      25.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  }
+ }
+}

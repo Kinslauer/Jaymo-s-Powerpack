@@ -24,4 +24,16 @@ public final class Breaks {
 	public static boolean gripUsable(Player player) {
 		return player.getHealth() >= CLIMB_HEALTH || player.isCreative();
 	}
+
+	/** {@link com.jaymoskitchen.pw.core.Dismember}'s bit for {@code part} (head, an arm or a leg), or 0. */
+	public static int limb(BodyPart part) {
+		return switch (part) {
+			case HEAD -> com.jaymoskitchen.pw.core.Dismember.HEAD;
+			case RIGHT_ARM -> com.jaymoskitchen.pw.core.Dismember.RIGHT_ARM;
+			case LEFT_ARM -> com.jaymoskitchen.pw.core.Dismember.LEFT_ARM;
+			case RIGHT_LEG, RIGHT_FOOT -> com.jaymoskitchen.pw.core.Dismember.RIGHT_LEG;
+			case LEFT_LEG, LEFT_FOOT -> com.jaymoskitchen.pw.core.Dismember.LEFT_LEG;
+			default -> 0;
+		};
+	}
 }

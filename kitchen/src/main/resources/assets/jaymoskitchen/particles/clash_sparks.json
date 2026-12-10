@@ -1,0 +1,26 @@
+{
+  "textures": [
+    "jaymoskitchen:clash/spark_0",
+    "jaymoskitchen:clash/spark_1",
+    "jaymoskitchen:clash/spark_2",
+    "jaymoskitchen:clash/spark_3",
+    "jaymoskitchen:fiery/particle/parry_0",
+    "jaymoskitchen:fiery/particle/parry_1",
+    "jaymoskitchen:fiery/particle/parry_2",
+    "jaymoskitchen:fiery/particle/parry_3",
+    "jaymoskitchen:fiery/particle/parry_4",
+    "jaymoskitchen:fiery/particle/clash_0",
+    "jaymoskitchen:fiery/particle/clash_1",
+    "jaymoskitchen:fiery/particle/clash_2",
+    "jaymoskitchen:fiery/particle/clash_3",
+    "jaymoskitchen:fiery/particle/clash_4",
+    "jaymoskitchen:fiery/particle/ring_0",
+    "jaymoskitchen:fiery/particle/ring_1",
+    "jaymoskitchen:fiery/particle/ring_2",
+    "jaymoskitchen:fiery/particle/ring_3",
+    "jaymoskitchen:fiery/particle/ring_4",
+    "jaymoskitchen:fiery/particle/ring_5",
+    "jaymoskitchen:fiery/particle/ring_6",
+    "jaymoskitchen:fiery/particle/ring_7"
+  ]
+}

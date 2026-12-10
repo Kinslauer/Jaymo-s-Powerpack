@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /**
- * Kitchen's freerunning mixins (main and client) apply only without Jaymo's Powers: with Powers installed its own,
- * fuller freerunning runs and Kitchen's stays out of the way (Andy's pick, 2026-12-10).
+ * Kitchen's freerunning and combat mixins (main and client) apply only without Jaymo's Powers: with Powers installed its
+ * own, fuller freerunning and combat run and Kitchen's stay out of the way (Andy's picks, 2026-12-10).
  */
 public final class FreerunMixins implements IMixinConfigPlugin {
 	@Override

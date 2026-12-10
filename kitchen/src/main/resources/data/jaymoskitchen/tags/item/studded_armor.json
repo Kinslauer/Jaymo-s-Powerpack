@@ -1,0 +1,21 @@
+{
+	"replace": false,
+	"values": [
+		{
+			"id": "jaymospowers:studded_cap",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:studded_brigandine",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:studded_leggings",
+			"required": false
+		},
+		{
+			"id": "jaymospowers:studded_boots",
+			"required": false
+		}
+	]
+}
