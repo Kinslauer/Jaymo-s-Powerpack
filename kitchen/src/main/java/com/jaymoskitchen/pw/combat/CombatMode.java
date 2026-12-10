@@ -384,7 +384,8 @@ public final class CombatMode {
 		state.readyAt = now + impact + gap;
 		player.removeAttached(HeavyHold.HOLD);
 		player.setAttached(SWING, new Shown(now, family.ordinal(), shownIndex, impact));
-		Grounded.begin(player, impact + gap);
+		// (the whoosh waits for the arm's swing: swingArm)
+		Grounded.begin(player, impact + gap, false);
 		// (committed: no guard from here to its blow)
 		Tempo.lockGuard(player, impact + 1, true);
 		// (the arm's swing waits a tick: a key still down then holds the blow wound up, and it swings on the let-go; swingArm)
@@ -449,7 +450,7 @@ public final class CombatMode {
 				swing.charging = true;
 				swing.chargedAt = now;
 				player.setAttached(HeavyHold.HOLD, new HeavyHold.Hold(swing.start, swing.motion, -1L, 0));
-				hold(state, swing, now, age);
+				hold(player, state, swing, now, age);
 			} else if (age >= HeavyHold.CATCH) {
 				// a plain click: the arm swings now
 				swingArm(player, swing);
@@ -467,14 +468,19 @@ public final class CombatMode {
 		if (!dashing && (!down || now - swing.chargedAt >= CHARGE_MOST)) {
 			release(player, state, swing, now, age);
 		} else {
-			hold(state, swing, now, age);
+			hold(player, state, swing, now, age);
 		}
 	}
 
-	/** The held blow goes no nearer to landing this tick, and nothing follows it. */
-	private static void hold(State state, Swing swing, long now, long age) {
+	/**
+	 * The held blow goes no nearer to landing this tick, and nothing follows it. The swing's committed step goes on too, so
+	 * the view stays as narrow as it went for the blow while it's held (Andy, Vanilla+ 2026-12-10: "your fov should stay
+	 * focused while you have an attack charged"): it widened when the step ran out under a long hold.
+	 */
+	private static void hold(ServerPlayer player, State state, Swing swing, long now, long age) {
 		swing.impact = (int) age + HELD_EXTRA;
 		state.readyAt = now + HELD_EXTRA + swing.gap;
+		Grounded.extend(player, HELD_EXTRA + swing.gap);
 	}
 
 	/** Whether the dodge made at {@code dashedAt} is so near its stop that a heavy let go now lands as it comes to it. */
@@ -506,6 +512,7 @@ public final class CombatMode {
 		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS,
 			0.35F, 1.3F + player.getRandom().nextFloat() * 0.2F);
+		FieryCombat.feedback(player, "swing", 1.0F);
 	}
 
 	/** {@code player}'s held blow is let go: the same motion runs on from where it waited, into the blow. */
@@ -519,7 +526,7 @@ public final class CombatMode {
 		swing.impact = (int) age + left;
 		state.readyAt = now + left + swing.gap;
 		state.lastBlowAt = now;
-		Grounded.begin(player, Math.max(1, left + swing.gap));
+		Grounded.begin(player, Math.max(1, left + swing.gap), false);
 		state.lockUntil = Math.max(state.lockUntil, now + left);
 		if (swing.held) {
 			// the one red star, just before the blow comes out, held till it lands
