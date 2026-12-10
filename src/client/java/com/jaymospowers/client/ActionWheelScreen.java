@@ -124,7 +124,8 @@ final class ActionWheelScreen extends Screen {
 	private static final int POINTER = UiStyle.NIGHT ? 0xFFE0E0E0 : 0xFF404040;
 	/** Every slot of a slice, clockwise from the top, before what the player can't use is left out. */
 	private static final int[][] SECTION_SLOTS = {
-		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP, WEAPON_STRING},
+		// (Andy, 2026-12-10: strings and styles "only as a tab in the H character menu", so the String slot is gone)
+		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP},
 		{SIT, LIE_DOWN, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		{HORSE, DOG, SCOUTER, DARKVISION, PULL_OUT}};
 	/** The Powers ring's menus (after its keys). */
@@ -704,13 +705,8 @@ final class ActionWheelScreen extends Screen {
 			case COMBAT -> ComboClashClient.toggle();
 			// (Andy, 2026-12-08) the other grip: two hands on a one-hander, one on a great weapon (combat.Grip)
 			case GRIP -> ClientPlayNetworking.send(new com.jaymospowers.combat.Grip.Switch());
-			// (Andy, 2026-12-08) Weapon Forms: pick the blows of the string (combat.StringPicks)
-			case WEAPON_STRING -> {
-				if (player instanceof net.minecraft.client.player.LocalPlayer local) {
-					// (on the next tick: this screen is still closing)
-					Minecraft.getInstance().schedule(() -> com.jaymospowers.client.combat.StringPickScreen.open(local));
-				}
-			}
+			// (a String slot remembered from before it left the wheel) the character menu's Strings and Styles tab
+			case WEAPON_STRING -> Minecraft.getInstance().schedule(() -> com.jaymospowers.client.menu.MenuTabs.open("strings"));
 			// (Andy, 2026-12-08) pull what's stuck in you out: then hold use to draw it, tap to snap an arrow (PullOutClient)
 			case PULL_OUT -> PullOutClient.arm();
 			// (Andy's pick D7) the gentle or the ruthless stranger's move

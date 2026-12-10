@@ -24016,3 +24016,27 @@ chunks round its middle, down from 12).
 
 - `Ui.panel`, `Ui.panelFramed` and `Ui.window` note where each panel is drawn, so Powers' text-room net keeps a line too long for a Kingdoms panel sliding inside it instead of running past the edge (shared style regenerated from `tools/ui_style/core.java.txt`).
 - Built; not played.
+
+## 0.18.95 (2026-12-10): Fighting styles chosen per weapon family, from the menu (#3061)
+
+- Fighting styles are now chosen per kind of weapon and remembered (Andy's pick): Still Water with blades, Iron Gate with axes, Deep Root bare-handed, and so on, so swapping weapons swaps style.
+- Chosen from the Fighting styles page of Powers' Strings and Styles tab: pick the weapon kind, then a learnt style or plain. Each style shows four bars (swing cost, block cost, speed, wind) against plain, and the unlearnt ones say how to learn them. Sneak-using a Training Post still steps through them for the weapon in hand.
+- Learnt styles and choices are now told to their owner (Styles.LEARNED, CHOSEN_BY); Styles.Pick payload, client/forms/StylesClient.
+- Built; not played.
+
+## 0.18.96 (2026-12-10): 3D hair: no bald spots, follows the head as drawn (#3064)
+
+- **No bald spots** (Andy: "hair clips still clip as they dont follow the player's head so there are various baldspots"): Immersive Hair Growth's 3D hair is modelled over a player skin with hair painted on, and an MCA body is bare under it, so the gaps between its locks and every lock swinging off the head showed scalp. Everyone with 3D hair now keeps MCA's short base hair (the cap over the top, back and sides of the head, cut to the head) in their hair's colour under the locks: their own base from their look, or one of MCA's six by UUID. Shaved and bald heads stay bare (`HairGrowth.scalp`, `IhgHair.keepsLayer`).
+- **Locks follow the head as drawn**: the mod hangs a player's locks against the head's pitch; it was handed the pitch from before stances, swings, downed and ragdoll poses were laid on, so a bowed head had its locks lifted off the back of it or pushed through it. The sway is now worked out once a frame at the draw, from the head as posed there (`IhgHair.Job.sway`).
+- **On MCA's head the way MCA draws it**: the hair is placed as MCA places its heads (scaled by the body's head size about the neck, the model's root left out), so a child's bigger head no longer pokes through, and a pose that moves the model's root no longer pulls the hair off the head (`IhgHair.onHead`).
+- Built; not played. The default hair choices (MCA's own hair page) wait on Andy's picks page.
+
+## 0.18.97 (2026-12-10): Cut-off talks: they come back to you, or say why next time (#3065)
+
+- **Andy 2026-12-10** ("if ever they stop a conversation, they could seek you back out, or mention why it got cut when you talk again"), picks c1-c10 all as suggested.
+- **Any talk cut from outside** (a chat on the talk wheel, one of our talk boxes, or a question someone came over to ask: a guard's bout, toll or search) is remembered with what cut it: a monster, a fire, the alarm, a fight, them hurt, something to see to, bedtime, being shoved aside. Walking off out of earshot or striking them isn't a cut; it stays walking off.
+- **Once it's over** (the monster dead or gone, the fire out, the alarm over, the fight done, both of you up and free), within 2 minutes and 40 blocks, they walk back to you and name what cut it in their own voice (warm, cold or a guard's): "Sorry about that Zombie. Where were we?", "Creeper is dealt with. Now, where were we?". If it was you who got hurt, set upon or set alight, they ask after you first. A question you never answered (the bout) is put to you again as a hail, answers on the wheel; one of a feature's talk boxes (a ferry's price, lessons...) comes back the same way, still answerable.
+- **You busy** (talking with someone, in a screen): they wait near you while the 2 minutes last. **Their bedtime, you gone or out of time**: next time you talk to them they open with why it stopped (kept a day): an MCA villager's talk opens on it; anyone else says it on your right click, with their question again if they had one.
+- No hearts change either way. New loading hint 417.
+- `CutTalks` (new: causes, come-back walk, lines `cut_talk.jaymoskingdoms.*` in lang part cut-talks.json), `Conversations` (each break names its cause, `Pull`), `Approaches.cutOff`/`resume`/`cutBy` (a question cut, put again), `McaBridge.cutOpening`; client `AskHails` holds a cut question (`CutTalks.Note`) instead of answering it as left, `TalkScreen.cutOff`, `DialogueCinematic.broken`.
+- Built; not played.

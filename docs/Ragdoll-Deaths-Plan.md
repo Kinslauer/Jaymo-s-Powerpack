@@ -1,0 +1,27 @@
+# Ragdoll Deaths port: plan
+
+Source: Ragdoll Deaths 1.2.2 and Frostfleee Library Modules (Frostfleee, MIT, github.com/Frostfleee). Ported into
+Jaymo's Kitchen's ragdolls (kitchen/src/main/java/com/jaymoskitchen/ragdoll) with the MIT notice; the jar itself is not
+shipped (its client-only bodies would double our lasting corpses).
+
+Andy's picks (2026-12-10, picks page db picks/andy): engine-port, rigs-measured, rigs-geo, sleep-crowds, reflexes,
+twitches, death-blow, knees, riders, blast-walls, surfaces, pistons, fluids, impacts, elytra, skel-apart, rods, scorch,
+hold-scroll. Not picked: engine-ours, shulker, outline, death-cam. Andy, same day: "keep the blast throws" (explosions
+throw dead bodies far, ~35 blocks at the centre, walls block; melee and crushing blows stay under the knockback caps).
+
+One PR per patch, Kitchen only, one at a time.
+
+1. **Engine** (engine-port, sleep-crowds): the rigid-box solver (physics/), our four rig shapes as boxes and joints
+   (RigidParts), RagdollBody runs it while a body is free; held, dragged, pinned, keeling-over and slumped bodies keep
+   the point physics. Dead bodies topple; drowned people turn face down.
+2. **Rigs** (rigs-measured, rigs-geo): measured part boxes for vanilla mobs (rigs.json and a measuring tool for modded
+   mobs), GeckoLib mobs measured from their bones.
+3. **The fall** (reflexes, twitches, death-blow, knees, riders): fall reflexes, fading twitches, the killing blow landing
+   on the part struck, knees and elbows, riders thrown off with their mount.
+4. **World contact** (surfaces, pistons, blast-walls, fluids, impacts, elytra): ice, slime, webs and powder snow; pistons;
+   far blast throws with walls blocking (MAX_SPEED raised for blasts only); part-by-part floating with currents and
+   bubble columns; landing sounds and dust; elytra bodies.
+5. **Special bodies** (skel-apart, rods, scorch, hold-scroll): skeletons come apart only on crushing blows and blasts;
+   blaze and breeze rods; lava scorch; scroll to move a held body.
+
+Checks: tools/ragdoll_sim (RagdollSimCheck, RagdollRealismCheck) after each patch, then the Kitchen build.

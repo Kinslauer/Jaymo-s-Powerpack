@@ -148,8 +148,13 @@ public final class FangGauntletsClient {
 			// (out of combat mode the arms hang: no stance)
 			return false;
 		}
-		return isGauntlets(player.getMainHandItem()) || player.getMainHandItem().isEmpty() && !HandPlace.hidden(player) && !HandPlace.covered(player)
-			&& isGauntlets(HandPlace.fists(player)) && (com.jaymospowers.boxing.Boxing.style(player) != null || player.isUsingItem());
+		if (isGauntlets(player.getMainHandItem()) || player.getMainHandItem().isEmpty() && !HandPlace.hidden(player) && !HandPlace.covered(player)
+			&& isGauntlets(HandPlace.fists(player)) && (com.jaymospowers.boxing.Boxing.style(player) != null || player.isUsingItem())) {
+			return true;
+		}
+		// (Andy, 2026-12-10: "punches were not animated") a bare-fisted boxer, with no gear since styles stopped needing it:
+		// without this their first-person arms were the plain fists guard, which never throws the style's punches
+		return player.getMainHandItem().isEmpty() && com.jaymospowers.boxing.Boxing.style(player) != null && com.jaymospowers.boxing.Boxing.fists(player);
 	}
 
 	/** From the avatar renderer's extractRenderState: which arms wear a gauntlet, which one, and whether they're in the guard. */

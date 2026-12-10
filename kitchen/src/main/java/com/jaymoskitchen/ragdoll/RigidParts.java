@@ -1,0 +1,794 @@
+package com.jaymoskitchen.ragdoll;
+
+import com.jaymoskitchen.ragdoll.physics.Body;
+import com.jaymoskitchen.ragdoll.physics.BoxBuffer;
+import com.jaymoskitchen.ragdoll.physics.ColliderProvider;
+import com.jaymoskitchen.ragdoll.physics.Island;
+import com.jaymoskitchen.ragdoll.physics.Joint;
+import com.jaymoskitchen.ragdoll.physics.PhysicsWorld;
+
+/**
+ * Andy (2026-12-10, of Ragdoll Deaths): "these ragdolls are so much better". A {@link RagdollBody}'s parts as solid
+ * boxes (the trunk, the head, each arm and leg) joined at the shoulders, hips and neck with limits on how far each turns,
+ * stepped by Ragdoll Deaths' rigid-body solver ({@link PhysicsWorld}, ported from Frostfleee Library Modules, MIT).
+ * Boxes have their real thickness, so a body rests on it instead of sinking to its bones; the solver remembers its
+ * pushes from step to step, so a body lies dead still, props against a wall with grip and settles on stairs.
+ * <p>
+ * The ragdoll's points stay what the rest of the mod reads and writes: after each step every point is put where its
+ * part now holds it (its speed too, as Verlet keeps it: where it was a tick ago), and anything that moved points
+ * between steps (a kick, a shove, a hand pulling, the keel-over steering, a pose restored from a save) is read back into
+ * the parts it touched before the next step. Snakes (chain bodies) keep the point physics.
+ */
+final class RigidParts {
+	/** Physics steps of 1/60 s in one game tick, as Ragdoll Deaths' server runs them. */
+	private static final int STEPS_PER_TICK = 3;
+	private static final double TICK = 0.05;
+	/** A zombie's weight in kilograms; other sizes scale by the volume of their standing box (Ragdoll Deaths' figure). */
+	private static final double ZOMBIE_MASS = 70.0, ZOMBIE_VOLUME = 0.6 * 0.6 * 1.95;
+	/** Point physics' gravity is blocks a tick squared; the solver's is blocks a second squared. */
+	private static final double GRAVITY_SCALE = 400.0;
+	/**
+	 * A person floating (Andy's Visceral pick, "bodies float face down", see RagdollBody#floating): how hard the water
+	 * holds up the trunk, the head and the limbs (blocks a second squared, against gravity's 32), how much it holds back
+	 * a part's motion and spin (a second), and how fast it turns the chest to face the bottom.
+	 */
+	private static final double FLOAT_TRUNK = 43.0, FLOAT_HEAD = 36.0, FLOAT_LIMB = 32.5, WATER_DRAG = 4.5,
+		WATER_SPIN_DRAG = 3.0, FACE_DOWN_TURN = 2.5, FACE_DOWN = 0.75;
+	/** Lava holds a body up nearly as much as its weight (it sinks slowly) and holds it back hard. */
+	/** Topple: a trunk this upright tips over, at this many radians a second, the way it moves (blocks a second) or leans. */
+	private static final double TOPPLE_UPRIGHT = 0.6, TOPPLE_SPIN = 1.5, TOPPLE_MOVING = 0.3, TOPPLE_LEANING = 0.05;
+	private static final double LAVA_LIFT = 27.0, LAVA_DRAG = 14.0, LAVA_SPIN_DRAG = 10.0;
+
+	final RagdollRig rig;
+	final Body[] parts;
+	private final Joint[] joints;
+	private Island island;
+	private final PhysicsWorld world = new PhysicsWorld();
+	/** Each part's parent (-1 for the trunk) and where it hangs from, in the parent's own space and in its own. */
+	private final int[] parent;
+	private final double[] anchorPX, anchorPY, anchorPZ, anchorX, anchorY, anchorZ;
+	/** The point a limb points to (its hand, foot or head), or -1 for the trunk. */
+	private final int[] tip;
+	/** Each point's part, and where it sits in that part's own space. */
+	private final int[] owner;
+	private final double[] localX, localY, localZ;
+	/** The rest pose's frame of the trunk's corners (see RagdollRig#frame), and each limb's rest direction. */
+	private final float[] restFrame = new float[9];
+	private final double[] restDirX, restDirY, restDirZ;
+	/** Where every point was put last step, and where it was a tick before that, to see what else moved them since. */
+	private final double[] wroteX, wroteY, wroteZ, wrotePX, wrotePY, wrotePZ;
+	private boolean wrote;
+	private final double[] fullHalfX, fullHalfY, fullHalfZ, fullMass;
+	private RagdollWorld tickWorld;
+	private final RagdollWorld.Boxes found = new RagdollWorld.Boxes();
+	private boolean grounded;
+	/** A blow on one point since the last step (see {@link #struck}): the point, and its extra speed (blocks a tick). */
+	private int struckPoint = -1;
+	private double struckX, struckY, struckZ;
+
+	private RigidParts(RagdollRig rig, int partCount) {
+		this.rig = rig;
+		this.parts = new Body[partCount];
+		this.joints = new Joint[partCount - 1];
+		this.parent = new int[partCount];
+		this.anchorPX = new double[partCount];
+		this.anchorPY = new double[partCount];
+		this.anchorPZ = new double[partCount];
+		this.anchorX = new double[partCount];
+		this.anchorY = new double[partCount];
+		this.anchorZ = new double[partCount];
+		this.tip = new int[partCount];
+		this.restDirX = new double[partCount];
+		this.restDirY = new double[partCount];
+		this.restDirZ = new double[partCount];
+		this.fullHalfX = new double[partCount];
+		this.fullHalfY = new double[partCount];
+		this.fullHalfZ = new double[partCount];
+		this.fullMass = new double[partCount];
+		int n = rig.count;
+		this.owner = new int[n];
+		this.localX = new double[n];
+		this.localY = new double[n];
+		this.localZ = new double[n];
+		this.wroteX = new double[n];
+		this.wroteY = new double[n];
+		this.wroteZ = new double[n];
+		this.wrotePX = new double[n];
+		this.wrotePY = new double[n];
+		this.wrotePZ = new double[n];
+		rig.restFrame(restFrame);
+	}
+
+	/** The parts for {@code rig}, or null for a shape that keeps the point physics (a snake). */
+	static RigidParts of(RagdollRig rig) {
+		return switch (rig.shape) {
+			case HUMANOID -> humanoid(rig);
+			case QUADRUPED -> quadruped(rig);
+			case BOX -> box(rig);
+			case CHAIN -> null;
+		};
+	}
+
+	private static double totalMass(RagdollRig rig) {
+		return Math.max(1.0, ZOMBIE_MASS * rig.width * rig.width * rig.height / ZOMBIE_VOLUME);
+	}
+
+	private static RigidParts humanoid(RagdollRig rig) {
+		RigidParts p = new RigidParts(rig, 6);
+		double m = totalMass(rig);
+		float[] rx = rig.restX, ry = rig.restY, rz = rig.restZ;
+		double half = Math.abs(rx[RagdollRig.L_SHOULDER]);
+		double hipY = ry[RagdollRig.R_HIP], neckY = ry[RagdollRig.NECK];
+		double limb = rig.radius[RagdollRig.R_HAND];
+		double depth = Math.max(limb, 0.02);
+		double head = rig.radius[RagdollRig.HEAD];
+		// the trunk: from the hips to the neck, as wide as the shoulders, a limb's width deep
+		p.trunk(0, 0, (neckY + hipY) * 0.5, 0, half, (neckY - hipY) * 0.5, depth, m * 0.45);
+		for (int i : new int[] {RagdollRig.R_SHOULDER, RagdollRig.L_SHOULDER, RagdollRig.R_HIP, RagdollRig.L_HIP, RagdollRig.NECK,
+			RagdollRig.CHEST}) {
+			p.own(i, 0);
+		}
+		// the head on the neck, a cube round its middle
+		p.limb(1, RagdollRig.NECK, RagdollRig.HEAD, 0, rx[RagdollRig.HEAD], ry[RagdollRig.HEAD], rz[RagdollRig.HEAD], head, head, head,
+			m * 0.08, 0.7);
+		// arms from the shoulders, legs from the hips: each box runs a limb's width past both ends, so the shoulder (or
+		// hip) and the hand (or foot) sit inside it as each point's ball did; the top tucks into the trunk
+		int[][] limbs = {{2, RagdollRig.R_SHOULDER, RagdollRig.R_HAND}, {3, RagdollRig.L_SHOULDER, RagdollRig.L_HAND},
+			{4, RagdollRig.R_HIP, RagdollRig.R_FOOT}, {5, RagdollRig.L_HIP, RagdollRig.L_FOOT}};
+		for (int[] l : limbs) {
+			int root = l[1], end = l[2];
+			boolean arm = l[0] <= 3;
+			double r = Math.max(rig.radius[root], rig.radius[end]);
+			double top = ry[root] + r, bottom = ry[end] - r;
+			p.limb(l[0], root, end, 0, rx[root], (top + bottom) * 0.5, rz[root], limb, (top - bottom) * 0.5, limb,
+				m * (arm ? 0.05 : 0.185), 0.25);
+		}
+		double r = Math.PI / 180.0;
+		p.joints[0].swing(-50 * r, 50 * r, -30 * r, 30 * r).twist(-70 * r, 70 * r).damping(5.0);
+		// the body's right is -X: a part on that side swings out toward -X; arms back as far as straight out behind, as a
+		// body carried across the arms hangs them (RagdollBody#held)
+		p.joints[1].swing(-150 * r, 95 * r, -150 * r, 25 * r).twist(-80 * r, 80 * r).damping(3.0);
+		p.joints[2].swing(-150 * r, 95 * r, -25 * r, 150 * r).twist(-80 * r, 80 * r).damping(3.0);
+		// legs back further than a living hip goes: a body carried across the arms hangs its legs back that far (RagdollRig#HELD_LEG_HANG)
+		p.joints[3].swing(-120 * r, 55 * r, -45 * r, 15 * r).twist(-30 * r, 30 * r).damping(3.0);
+		p.joints[4].swing(-120 * r, 55 * r, -15 * r, 45 * r).twist(-30 * r, 30 * r).damping(3.0);
+		return p.finish();
+	}
+
+	private static RigidParts quadruped(RagdollRig rig) {
+		RigidParts p = new RigidParts(rig, 6);
+		double m = totalMass(rig);
+		float[] rx = rig.restX, ry = rig.restY, rz = rig.restZ;
+		double thick = rig.radius[RagdollRig.FRONT_RIGHT];
+		double y = ry[RagdollRig.FRONT_RIGHT];
+		double halfW = Math.abs(rx[RagdollRig.FRONT_LEFT]), halfL = Math.abs(rz[RagdollRig.FRONT_LEFT]);
+		p.trunk(0, 0, y, 0, Math.max(halfW + thick * 0.35, thick), thick, halfL + thick, m * 0.6);
+		for (int i : new int[] {RagdollRig.FRONT_RIGHT, RagdollRig.FRONT_LEFT, RagdollRig.BACK_RIGHT, RagdollRig.BACK_LEFT,
+			RagdollRig.SNOUT, RagdollRig.MIDDLE}) {
+			p.own(i, 0);
+		}
+		// the head: a box from the back of the neck (the snout point) to past the muzzle, wide enough for both
+		double head = rig.radius[RagdollRig.MUZZLE], neck = rig.radius[RagdollRig.SNOUT];
+		double hx0 = rx[RagdollRig.SNOUT], hy0 = ry[RagdollRig.SNOUT], hz0 = rz[RagdollRig.SNOUT];
+		double hdx = rx[RagdollRig.MUZZLE] - hx0, hdy = ry[RagdollRig.MUZZLE] - hy0, hdz = rz[RagdollRig.MUZZLE] - hz0;
+		double hl = Math.sqrt(hdx * hdx + hdy * hdy + hdz * hdz);
+		double from = -neck, to = hl + head;
+		double mid = (from + to) * 0.5 / Math.max(hl, 1.0E-6);
+		double wide = Math.max(head, neck);
+		p.limb(1, RagdollRig.SNOUT, RagdollRig.MUZZLE, 0, hx0 + hdx * mid, hy0 + hdy * mid, hz0 + hdz * mid, wide, wide,
+			(to - from) * 0.5, m * 0.08, 0.7);
+		// legs from the trunk's underside to the ground
+		double leg = rig.radius[RagdollRig.FR_FOOT];
+		double legTop = Math.max(y - thick, leg * 2.0);
+		int[][] legs = {{2, RagdollRig.FRONT_RIGHT, RagdollRig.FR_FOOT}, {3, RagdollRig.FRONT_LEFT, RagdollRig.FL_FOOT},
+			{4, RagdollRig.BACK_RIGHT, RagdollRig.BR_FOOT}, {5, RagdollRig.BACK_LEFT, RagdollRig.BL_FOOT}};
+		for (int[] l : legs) {
+			int corner = l[1], foot = l[2];
+			double len = legTop + leg;
+			p.limbAt(l[0], rx[corner], legTop, rz[corner], foot, 0, rx[foot], legTop - len * 0.5, rz[foot], leg, len * 0.5, leg, m * 0.08,
+				0.25);
+		}
+		double r = Math.PI / 180.0;
+		p.joints[0].swing(-50 * r, 50 * r, -30 * r, 30 * r).twist(-40 * r, 40 * r).damping(5.0);
+		p.joints[1].swing(-80 * r, 80 * r, -30 * r, 10 * r).twist(-20 * r, 20 * r).damping(3.0);
+		p.joints[2].swing(-80 * r, 80 * r, -10 * r, 30 * r).twist(-20 * r, 20 * r).damping(3.0);
+		p.joints[3].swing(-80 * r, 80 * r, -30 * r, 10 * r).twist(-20 * r, 20 * r).damping(3.0);
+		p.joints[4].swing(-80 * r, 80 * r, -10 * r, 30 * r).twist(-20 * r, 20 * r).damping(3.0);
+		return p.finish();
+	}
+
+	private static RigidParts box(RagdollRig rig) {
+		RigidParts p = new RigidParts(rig, 1);
+		float[] rx = rig.restX, ry = rig.restY, rz = rig.restZ;
+		double r = rig.radius[0];
+		double halfW = Math.abs(rx[1]), halfL = Math.abs(rz[0]);
+		double low = ry[0], high = ry[4];
+		p.trunk(0, rx[RagdollRig.BOX_MIDDLE], ry[RagdollRig.BOX_MIDDLE], rz[RagdollRig.BOX_MIDDLE], halfW + r, (high - low) * 0.5 + r,
+			halfL + r, totalMass(rig));
+		for (int i = 0; i < rig.count; i++) {
+			p.own(i, 0);
+		}
+		return p.finish();
+	}
+
+	// ---------------------------------------------------------------- building
+
+	/**
+	 * How much a part bounces: Ragdoll Deaths' small bounce for a body our size, less the taller it is (a giant's limbs
+	 * slam down so fast that any bounce pops the whole body into the air, Andy's "popping into the air").
+	 */
+	private double bounce(double restitution) {
+		return restitution * Math.min(1.0, 1.8 / Math.max(rig.height, 0.1));
+	}
+
+	private void trunk(int part, double cx, double cy, double cz, double hx, double hy, double hz, double mass) {
+		parts[part] = body(cx, cy, cz, hx, hy, hz, mass, 0.7, bounce(0.03));
+		parent[part] = -1;
+		tip[part] = -1;
+		remember(part);
+	}
+
+	private void own(int point, int part) {
+		Body b = parts[part];
+		owner[point] = part;
+		localX[point] = rig.restX[point] - b.x;
+		localY[point] = rig.restY[point] - b.y;
+		localZ[point] = rig.restZ[point] - b.z;
+	}
+
+	/** A limb hanging from point {@code root} of {@code from}, pointing to {@code end}, its box centred at (cx, cy, cz). */
+	private void limb(int part, int root, int end, int from, double cx, double cy, double cz, double hx, double hy, double hz,
+		double mass, double friction) {
+		limbAt(part, rig.restX[root], rig.restY[root], rig.restZ[root], end, from, cx, cy, cz, hx, hy, hz, mass, friction);
+	}
+
+	/** A limb hanging from a place on {@code from} (rest body space), pointing to point {@code end}. */
+	private void limbAt(int part, double ax, double ay, double az, int end, int from, double cx, double cy, double cz, double hx,
+		double hy, double hz, double mass, double friction) {
+		Body b = body(cx, cy, cz, Math.max(hx, 0.02), Math.max(hy, 0.02), Math.max(hz, 0.02), mass, friction, bounce(0.12));
+		parts[part] = b;
+		parent[part] = from;
+		tip[part] = end;
+		Body p = parts[from];
+		anchorPX[part] = ax - p.x;
+		anchorPY[part] = ay - p.y;
+		anchorPZ[part] = az - p.z;
+		anchorX[part] = ax - cx;
+		anchorY[part] = ay - cy;
+		anchorZ[part] = az - cz;
+		double dx = rig.restX[end] - ax, dy = rig.restY[end] - ay, dz = rig.restZ[end] - az;
+		double l = Math.sqrt(dx * dx + dy * dy + dz * dz);
+		if (l < 1.0E-6) {
+			dx = 0;
+			dy = -1;
+			dz = 0;
+			l = 1;
+		}
+		restDirX[part] = dx / l;
+		restDirY[part] = dy / l;
+		restDirZ[part] = dz / l;
+		own(end, part);
+		joints[part - 1] = Joint.ball(p, b, ax, ay, az, restDirX[part], restDirY[part], restDirZ[part], 1, 0, 0);
+		remember(part);
+	}
+
+	private static Body body(double cx, double cy, double cz, double hx, double hy, double hz, double mass, double friction,
+		double restitution) {
+		Body b = new Body().box(hx, hy, hz, Math.max(0.05, mass)).position(cx, cy, cz);
+		b.friction = friction;
+		b.restitution = restitution;
+		// the game slows everything in the air by 2% a tick; the same here keeps falls looking like the game's
+		b.linearDrag = 0.4;
+		b.angularDrag = 0.4;
+		return b;
+	}
+
+	private void remember(int part) {
+		Body b = parts[part];
+		fullHalfX[part] = b.hx;
+		fullHalfY[part] = b.hy;
+		fullHalfZ[part] = b.hz;
+		fullMass[part] = b.mass;
+	}
+
+	private RigidParts finish() {
+		island = new Island(parts, joints);
+		island.ignoreOverlaps();
+		world.colliders = new Colliders();
+		// one body to a world: the bodies under it come in as fixed boxes (LevelRagdollWorld#bodiesUnder)
+		world.bodyCollisions = false;
+		world.add(island);
+		return this;
+	}
+
+	/** The fixed world the parts touch: the blocks (and the bodies under this one) the ragdoll's world lists. */
+	private final class Colliders implements ColliderProvider {
+		@Override
+		public void collect(double minX, double minY, double minZ, double maxX, double maxY, double maxZ, BoxBuffer out) {
+			if (tickWorld == null) {
+				return;
+			}
+			found.clear();
+			tickWorld.solids(minX, minY, minZ, maxX, maxY, maxZ, found);
+			double[] d = found.data;
+			for (int b = 0; b < found.size; b++) {
+				int o = b * 9;
+				out.add(d[o], d[o + 1], d[o + 2], d[o + 3], d[o + 4], d[o + 5], 0.8, 0.0);
+			}
+		}
+	}
+
+	// ---------------------------------------------------------------- stepping
+
+	boolean failed() {
+		return island.failed;
+	}
+
+	boolean grounded() {
+		return grounded;
+	}
+
+	/** Parts the body has lost (see RagdollBody#setLost): their boxes shrink to nothing and weigh next to nothing. */
+	void setLost(boolean[] lost) {
+		for (int part = 1; part < parts.length; part++) {
+			int end = tip[part];
+			boolean gone = end >= 0 && lost[end];
+			Body b = parts[part];
+			if (gone) {
+				b.box(0.01, 0.01, 0.01, Math.max(0.05, fullMass[part] * 0.02));
+			} else {
+				b.box(fullHalfX[part], fullHalfY[part], fullHalfZ[part], fullMass[part]);
+			}
+		}
+	}
+
+	/**
+	 * One game tick: reads back whatever moved the points since the last step, lets the fluids act, runs the solver
+	 * three steps, and puts the points where the parts are.
+	 */
+	void step(RagdollBody body, RagdollWorld rw, float gravity) {
+		// the body sleeps and wakes itself (see RagdollBody#settleCheck, and its looks now and then for ground gone):
+		// stepped at all, the parts are awake
+		island.wake();
+		pull(body);
+		if (struckPoint >= 0) {
+			// the point's own part already took its speed (read back with the points); the trunk takes the push at that point,
+			// as heavy as the part struck, so a blow to the head tips the whole body over
+			int part = owner[struckPoint];
+			if (part != 0) {
+				double k = parts[part].mass / TICK;
+				parts[0].applyImpulse(struckX * k, struckY * k, struckZ * k, body.x[struckPoint], body.y[struckPoint], body.z[struckPoint]);
+			}
+			struckPoint = -1;
+		}
+		if (grounded && rig.shape != RagdollRig.Shape.BOX && rig.shape != RagdollRig.Shape.CHAIN) {
+			topple();
+		}
+		tickWorld = rw;
+		world.gravity = -gravity * GRAVITY_SCALE;
+		world.worldStamp++;
+		fluids(body, rw);
+		for (int s = 0; s < STEPS_PER_TICK; s++) {
+			world.step();
+		}
+		tickWorld = null;
+		if (island.failed) {
+			return;
+		}
+		push(body);
+		grounded = false;
+		for (Body b : parts) {
+			for (int m = 0; m < b.heldCount() && !grounded; m++) {
+				// a contact under the part's middle: it's lying on something
+				grounded = held(b, m) < -0.25 * b.halfHeight();
+			}
+		}
+	}
+
+	/**
+	 * The dead don't stand: a body still upright on its feet tips over, a person the way they were moving or leaning (else
+	 * on their face), a four-legged body onto its side. The whole body turns as one about its feet until the trunk is past
+	 * half way, and gravity does the rest.
+	 */
+	private void topple() {
+		Body t = parts[0];
+		double[] m = matrix(t.qx, t.qy, t.qz, t.qw);
+		if (m[4] < TOPPLE_UPRIGHT) {
+			return;
+		}
+		double dx, dz;
+		double speed = Math.hypot(t.vx, t.vz);
+		double lean = Math.hypot(m[1], m[7]);
+		if (rig.shape == RagdollRig.Shape.HUMANOID) {
+			if (speed > TOPPLE_MOVING) {
+				dx = t.vx;
+				dz = t.vz;
+			} else if (lean > TOPPLE_LEANING) {
+				dx = m[1];
+				dz = m[7];
+			} else {
+				dx = m[2];
+				dz = m[8];
+			}
+		} else {
+			// onto a side: the side it leans or moves toward, else its right (-X)
+			double sx = -m[0], sz = -m[6];
+			double toward = lean > TOPPLE_LEANING ? m[1] * sx + m[7] * sz : t.vx * sx + t.vz * sz;
+			double sign = toward < 0.0 ? -1.0 : 1.0;
+			dx = sx * sign;
+			dz = sz * sign;
+		}
+		double n = Math.hypot(dx, dz);
+		if (n < 1.0E-6) {
+			return;
+		}
+		dx /= n;
+		dz /= n;
+		// turning about (dz, 0, -dx) carries the top toward (dx, 0, dz)
+		double ax = dz, az = -dx;
+		double have = t.wx * ax + t.wz * az;
+		if (have >= TOPPLE_SPIN) {
+			return;
+		}
+		double k = TOPPLE_SPIN - have;
+		double wx = ax * k, wz = az * k;
+		double low = Double.MAX_VALUE;
+		for (Body b : parts) {
+			low = Math.min(low, b.y - b.halfHeight());
+		}
+		for (Body b : parts) {
+			double rx = b.x - t.x, ry = b.y - low, rz = b.z - t.z;
+			b.wx += wx;
+			b.wz += wz;
+			b.vx += -wz * ry;
+			b.vy += wz * rx - wx * rz;
+			b.vz += wx * ry;
+		}
+		island.wake();
+	}
+
+	/** How far above the part's middle (blocks) its contact {@code m} of the last step was. */
+	private static double held(Body b, int m) {
+		return b.heldOffsetY(m);
+	}
+
+	/** Point {@code point} was struck: it moves this much faster than the rest (blocks a tick). */
+	void struck(int point, double vx, double vy, double vz) {
+		struckPoint = point;
+		struckX = vx;
+		struckY = vy;
+		struckZ = vz;
+	}
+
+	/** Water and lava, part by part: a person floats with the trunk high and turns face down; anything else bobs up. */
+	private void fluids(RagdollBody body, RagdollWorld rw) {
+		boolean person = rig.shape == RagdollRig.Shape.HUMANOID;
+		boolean trunkWet = false;
+		for (int i = 0; i < parts.length; i++) {
+			Body b = parts[i];
+			double h = b.halfHeight();
+			int mid = rw.fluid(b.x, b.y, b.z);
+			if (mid == RagdollWorld.AIR && rw.fluid(b.x, b.y - h, b.z) == RagdollWorld.AIR) {
+				b.lift = b.fluidDrag = b.fluidSpinDrag = 0.0;
+				continue;
+			}
+			int kind = mid != RagdollWorld.AIR ? mid : rw.fluid(b.x, b.y - h, b.z);
+			double under = (rw.fluid(b.x, b.y - h, b.z) != RagdollWorld.AIR ? 1 : 0) + (mid != RagdollWorld.AIR ? 1 : 0)
+				+ (rw.fluid(b.x, b.y + h, b.z) != RagdollWorld.AIR ? 1 : 0);
+			under /= 3.0;
+			if (kind == RagdollWorld.LAVA) {
+				b.lift = LAVA_LIFT * under;
+				b.fluidDrag = LAVA_DRAG * under;
+				b.fluidSpinDrag = LAVA_SPIN_DRAG * under;
+			} else {
+				double lift = !person ? FLOAT_TRUNK : i == 0 ? FLOAT_TRUNK : i == 1 ? FLOAT_HEAD : FLOAT_LIMB;
+				b.lift = lift * under;
+				b.fluidDrag = WATER_DRAG * under;
+				b.fluidSpinDrag = WATER_SPIN_DRAG * under;
+				trunkWet |= i == 0 && under > 0.0;
+			}
+			b.flowX = b.flowY = b.flowZ = 0.0;
+			island.wake();
+		}
+		if (person && trunkWet) {
+			faceDown();
+		}
+	}
+
+	/** A person in the water rolls over about their spine until the chest faces the bottom. */
+	private void faceDown() {
+		Body t = parts[0];
+		double[] m = matrix(t.qx, t.qy, t.qz, t.qw);
+		// the trunk's own axes in the world: up the spine (+Y at rest), out of the chest (+Z), its right (-X)
+		double ux = m[1], uy = m[4], uz = m[7];
+		double fy = m[5];
+		if (fy <= -FACE_DOWN) {
+			return;
+		}
+		// a turn about the spine lowers the chest by the right side's height: turn the way the right is up
+		double rightY = -m[3];
+		double way = rightY >= 0.0 ? 1.0 : -1.0;
+		double along = t.wx * ux + t.wy * uy + t.wz * uz;
+		double want = FACE_DOWN_TURN * way;
+		if (way > 0 ? along < want : along > want) {
+			// the whole body turns as one about the trunk's middle, so the limbs' weight doesn't hold the trunk back
+			double k = want - along;
+			double dx = ux * k, dy = uy * k, dz = uz * k;
+			for (Body b : parts) {
+				double rx = b.x - t.x, ry = b.y - t.y, rz = b.z - t.z;
+				b.wx += dx;
+				b.wy += dy;
+				b.wz += dz;
+				b.vx += dy * rz - dz * ry;
+				b.vy += dz * rx - dx * rz;
+				b.vz += dx * ry - dy * rx;
+			}
+		}
+	}
+
+	// ---------------------------------------------------------------- points <-> parts
+
+	/** Reads back into the parts whatever moved the points since this last wrote them. */
+	private void pull(RagdollBody body) {
+		boolean[] refit = new boolean[parts.length];
+		int n = rig.count;
+		for (int i = 0; i < n; i++) {
+			if (!wrote || body.x[i] != wroteX[i] || body.y[i] != wroteY[i] || body.z[i] != wroteZ[i] || body.px[i] != wrotePX[i]
+				|| body.py[i] != wrotePY[i] || body.pz[i] != wrotePZ[i]) {
+				refit[owner[i]] = true;
+			}
+		}
+		boolean any = false;
+		for (int p = 0; p < parts.length; p++) {
+			if (parent[p] >= 0 && refit[parent[p]]) {
+				refit[p] = true;
+			}
+			any |= refit[p];
+		}
+		if (!any) {
+			return;
+		}
+		double[] now = new double[parts.length * 7], then = new double[parts.length * 7];
+		pose(body.x, body.y, body.z, now);
+		pose(body.px, body.py, body.pz, then);
+		for (int p = 0; p < parts.length; p++) {
+			if (!refit[p]) {
+				continue;
+			}
+			Body b = parts[p];
+			int o = p * 7;
+			b.position(now[o], now[o + 1], now[o + 2]);
+			b.rotation(now[o + 3], now[o + 4], now[o + 5], now[o + 6]);
+			b.velocity((now[o] - then[o]) / TICK, (now[o + 1] - then[o + 1]) / TICK, (now[o + 2] - then[o + 2]) / TICK);
+			// the turn from then to now: q_now * conj(q_then), as an axis times its angle, a tick's worth
+			double qx = now[o + 3], qy = now[o + 4], qz = now[o + 5], qw = now[o + 6];
+			double cx = -then[o + 3], cy = -then[o + 4], cz = -then[o + 5], cw = then[o + 6];
+			double dw = qw * cw - qx * cx - qy * cy - qz * cz;
+			double dx = qw * cx + qx * cw + qy * cz - qz * cy;
+			double dy = qw * cy - qx * cz + qy * cw + qz * cx;
+			double dz = qw * cz + qx * cy - qy * cx + qz * cw;
+			if (dw < 0) {
+				dw = -dw;
+				dx = -dx;
+				dy = -dy;
+				dz = -dz;
+			}
+			double s = Math.sqrt(dx * dx + dy * dy + dz * dz);
+			double angle = 2.0 * Math.atan2(s, dw);
+			if (s > 1.0E-9) {
+				double k = angle / s / TICK;
+				b.spin(dx * k, dy * k, dz * k);
+			} else {
+				b.spin(0, 0, 0);
+			}
+		}
+		if (!wrote) {
+			// first fitted (made, or let go after the point physics had it): parts that are inside each other in this pose
+			// may stay so until they come apart, as they may in the pose they were made in
+			island.ignoreOverlapsNow();
+		}
+		island.wake();
+	}
+
+	/** Every part's place and turn (x, y, z, qx, qy, qz, qw) fitted to the points given. */
+	private void pose(double[] x, double[] y, double[] z, double[] out) {
+		float[] cur = new float[9];
+		RagdollRig.frame(x, y, z, cur);
+		// trunk: the turn taking the rest frame to this one, M = sum of now_i (x) rest_i over its three axes
+		double[] m = new double[9];
+		for (int a = 0; a < 3; a++) {
+			for (int r = 0; r < 3; r++) {
+				for (int c = 0; c < 3; c++) {
+					m[r * 3 + c] += cur[a * 3 + r] * restFrame[a * 3 + c];
+				}
+			}
+		}
+		double[] q = quaternion(m);
+		// its middle: where each of its points says it is, averaged
+		double sx = 0, sy = 0, sz = 0;
+		int k = 0;
+		for (int i = 0; i < rig.count; i++) {
+			if (owner[i] != 0) {
+				continue;
+			}
+			sx += x[i] - (m[0] * localX[i] + m[1] * localY[i] + m[2] * localZ[i]);
+			sy += y[i] - (m[3] * localX[i] + m[4] * localY[i] + m[5] * localZ[i]);
+			sz += z[i] - (m[6] * localX[i] + m[7] * localY[i] + m[8] * localZ[i]);
+			k++;
+		}
+		out[0] = sx / k;
+		out[1] = sy / k;
+		out[2] = sz / k;
+		out[3] = q[0];
+		out[4] = q[1];
+		out[5] = q[2];
+		out[6] = q[3];
+		for (int p = 1; p < parts.length; p++) {
+			int from = parent[p], o = p * 7, po = from * 7;
+			double[] pm = matrix(out[po + 3], out[po + 4], out[po + 5], out[po + 6]);
+			double ax = out[po] + pm[0] * anchorPX[p] + pm[1] * anchorPY[p] + pm[2] * anchorPZ[p];
+			double ay = out[po + 1] + pm[3] * anchorPX[p] + pm[4] * anchorPY[p] + pm[5] * anchorPZ[p];
+			double az = out[po + 2] + pm[6] * anchorPX[p] + pm[7] * anchorPY[p] + pm[8] * anchorPZ[p];
+			// the rest direction as the parent is turned now, and where the limb points now
+			double ex = pm[0] * restDirX[p] + pm[1] * restDirY[p] + pm[2] * restDirZ[p];
+			double ey = pm[3] * restDirX[p] + pm[4] * restDirY[p] + pm[5] * restDirZ[p];
+			double ez = pm[6] * restDirX[p] + pm[7] * restDirY[p] + pm[8] * restDirZ[p];
+			int t = tip[p];
+			// the tip sits off the limb's axis by its offset from the box's middle; aim the axis, not the tip
+			double dx = x[t] - ax, dy = y[t] - ay, dz = z[t] - az;
+			double dl = Math.sqrt(dx * dx + dy * dy + dz * dz);
+			double[] swing;
+			if (dl < 1.0E-6 || Double.isNaN(dl)) {
+				swing = new double[] {0, 0, 0, 1};
+			} else {
+				swing = arc(ex, ey, ez, dx / dl, dy / dl, dz / dl);
+			}
+			double[] lq = mul(swing, new double[] {out[po + 3], out[po + 4], out[po + 5], out[po + 6]});
+			double[] lm = matrix(lq[0], lq[1], lq[2], lq[3]);
+			out[o] = ax - (lm[0] * anchorX[p] + lm[1] * anchorY[p] + lm[2] * anchorZ[p]);
+			out[o + 1] = ay - (lm[3] * anchorX[p] + lm[4] * anchorY[p] + lm[5] * anchorZ[p]);
+			out[o + 2] = az - (lm[6] * anchorX[p] + lm[7] * anchorY[p] + lm[8] * anchorZ[p]);
+			out[o + 3] = lq[0];
+			out[o + 4] = lq[1];
+			out[o + 5] = lq[2];
+			out[o + 6] = lq[3];
+		}
+	}
+
+	/** Puts every point where its part holds it, with its speed as the part moves it there. */
+	private void push(RagdollBody body) {
+		for (int i = 0; i < rig.count; i++) {
+			Body b = parts[owner[i]];
+			double[] m = matrix(b.qx, b.qy, b.qz, b.qw);
+			double ox = m[0] * localX[i] + m[1] * localY[i] + m[2] * localZ[i];
+			double oy = m[3] * localX[i] + m[4] * localY[i] + m[5] * localZ[i];
+			double oz = m[6] * localX[i] + m[7] * localY[i] + m[8] * localZ[i];
+			double px = b.x + ox, py = b.y + oy, pz = b.z + oz;
+			double vx = b.vx + b.wy * oz - b.wz * oy, vy = b.vy + b.wz * ox - b.wx * oz, vz = b.vz + b.wx * oy - b.wy * ox;
+			body.x[i] = wroteX[i] = px;
+			body.y[i] = wroteY[i] = py;
+			body.z[i] = wroteZ[i] = pz;
+			body.px[i] = wrotePX[i] = px - vx * TICK;
+			body.py[i] = wrotePY[i] = py - vy * TICK;
+			body.pz[i] = wrotePZ[i] = pz - vz * TICK;
+		}
+		wrote = true;
+	}
+
+	/** Forget what was written: the next step reads every part back from the points (after the point physics ran). */
+	void forget() {
+		wrote = false;
+	}
+
+	/** The parts are where they last put the points (nothing has moved the points since). */
+	private boolean current(RagdollBody body) {
+		if (!wrote) {
+			return false;
+		}
+		for (int i = 0; i < rig.count; i++) {
+			if (body.x[i] != wroteX[i] || body.y[i] != wroteY[i] || body.z[i] != wroteZ[i]) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** The lowest any part's box reaches, or NaN when something moved the points since the parts placed them. */
+	double bottom(RagdollBody body) {
+		if (!current(body)) {
+			return Double.NaN;
+		}
+		double low = Double.MAX_VALUE;
+		for (Body b : parts) {
+			low = Math.min(low, b.y - b.halfHeight());
+		}
+		return low;
+	}
+
+	/** Every part's eight corners (x, y, z in turn), or null when something moved the points since the parts placed them. */
+	double[] corners(RagdollBody body) {
+		if (!current(body)) {
+			return null;
+		}
+		double[] out = new double[parts.length * 24];
+		int o = 0;
+		for (Body b : parts) {
+			double[] m = matrix(b.qx, b.qy, b.qz, b.qw);
+			for (int c = 0; c < 8; c++) {
+				double lx = (c & 1) == 0 ? -b.hx : b.hx, ly = (c & 2) == 0 ? -b.hy : b.hy, lz = (c & 4) == 0 ? -b.hz : b.hz;
+				out[o++] = b.x + m[0] * lx + m[1] * ly + m[2] * lz;
+				out[o++] = b.y + m[3] * lx + m[4] * ly + m[5] * lz;
+				out[o++] = b.z + m[6] * lx + m[7] * ly + m[8] * lz;
+			}
+		}
+		return out;
+	}
+
+	// ---------------------------------------------------------------- turns
+
+	/** A unit quaternion's rotation matrix, row by row. */
+	static double[] matrix(double x, double y, double z, double w) {
+		double xx = x * x, yy = y * y, zz = z * z, xy = x * y, xz = x * z, yz = y * z, wx = w * x, wy = w * y, wz = w * z;
+		return new double[] {1 - 2 * (yy + zz), 2 * (xy - wz), 2 * (xz + wy), 2 * (xy + wz), 1 - 2 * (xx + zz), 2 * (yz - wx),
+			2 * (xz - wy), 2 * (yz + wx), 1 - 2 * (xx + yy)};
+	}
+
+	/** A rotation matrix (rows) as a unit quaternion (x, y, z, w). */
+	static double[] quaternion(double[] m) {
+		double t = m[0] + m[4] + m[8];
+		double x, y, z, w;
+		if (t > 0) {
+			double s = Math.sqrt(t + 1.0) * 2;
+			w = 0.25 * s;
+			x = (m[7] - m[5]) / s;
+			y = (m[2] - m[6]) / s;
+			z = (m[3] - m[1]) / s;
+		} else if (m[0] > m[4] && m[0] > m[8]) {
+			double s = Math.sqrt(1.0 + m[0] - m[4] - m[8]) * 2;
+			w = (m[7] - m[5]) / s;
+			x = 0.25 * s;
+			y = (m[1] + m[3]) / s;
+			z = (m[2] + m[6]) / s;
+		} else if (m[4] > m[8]) {
+			double s = Math.sqrt(1.0 + m[4] - m[0] - m[8]) * 2;
+			w = (m[2] - m[6]) / s;
+			x = (m[1] + m[3]) / s;
+			y = 0.25 * s;
+			z = (m[5] + m[7]) / s;
+		} else {
+			double s = Math.sqrt(1.0 + m[8] - m[0] - m[4]) * 2;
+			w = (m[3] - m[1]) / s;
+			x = (m[2] + m[6]) / s;
+			y = (m[5] + m[7]) / s;
+			z = 0.25 * s;
+		}
+		double l = Math.sqrt(x * x + y * y + z * z + w * w);
+		return new double[] {x / l, y / l, z / l, w / l};
+	}
+
+	/** The shortest turn taking unit direction a to unit direction b. */
+	static double[] arc(double ax, double ay, double az, double bx, double by, double bz) {
+		double d = ax * bx + ay * by + az * bz;
+		if (d < -0.999999) {
+			// opposite: half a turn about any square axis
+			double sx = 0, sy = -az, sz = ay;
+			if (sy * sy + sz * sz < 1.0E-6) {
+				sx = az;
+				sy = 0;
+				sz = -ax;
+			}
+			double l = Math.sqrt(sx * sx + sy * sy + sz * sz);
+			return new double[] {sx / l, sy / l, sz / l, 0};
+		}
+		double cx = ay * bz - az * by, cy = az * bx - ax * bz, cz = ax * by - ay * bx;
+		double w = 1 + d;
+		double l = Math.sqrt(cx * cx + cy * cy + cz * cz + w * w);
+		return new double[] {cx / l, cy / l, cz / l, w / l};
+	}
+
+	/** Two turns as one: b first, then a (the quaternion product a * b). */
+	static double[] mul(double[] a, double[] b) {
+		return new double[] {a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+			a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]};
+	}
+}

@@ -3708,3 +3708,34 @@ The wok, the bamboo steamer and the floor cushions had their drop rules written 
 
 - `KitchenUi.panel`, `panelFramed` and `window` note where each panel is drawn, so Powers' text-room net keeps a line too long for a Kitchen panel sliding inside it instead of running past the edge (shared style regenerated from `tools/ui_style/core.java.txt`).
 - Built; not played.
+
+## 0.8.3 (2026-12-10): Powers' combat for players without Jaymo's Powers (Vanilla+) (#3059)
+
+- **The combat** comes to Kitchen for a world without Jaymo's Powers (Andy's picks for Jamuu's Vanilla+ server): the lock-on (middle mouse) and posture bar, the guard and parry on F with its stances and the wheel's guard lines, clashes, blade locks and chambering, poise, stagger and hyper armour, hit weight, hit-stop, screen shake and hit reactions, sparks, blade and hit sounds, the bash, kick and shove, grapples and ground fighting, dash attacks and lunges, shield bangs, vaults and shatters, grips (two hands on a one-hander, one on a great weapon), Flourish and hit streaks, fights against crowds, edge dulling, armour deflection and holes, and the mobs' side: attack tells (the white and red stars), lunges, pounces, husks burrowing, beast moments, staggers and stuns.
+- **Kitchen's own combat mode** in place of Combo Clash (Andy's pick w1): off when you join; the grave key turns it on and off, and a hit, a hostile in sight or a lock-on onto a foe puts it on for a while. In it a click is the next blow of a 3 or 4 hit string, held it's a heavy (Jump held too: the launcher), a forward dodge makes the next blow a lunge, Jump in a blow's recovery cancels it, and the dodge key while flinching vents once four blows have landed on you (combat/CombatMode, client/combat/CombatModeClient).
+- **The swings are Fiery Combat's** (Andy's pick w2): swords swing as its sword; axes, maces, hammers, staves and polearms as its greatsword; rapiers, spears and daggers as its rapier; fists and claws as its gauntlet; each blow lands as the arm comes through. Played through Player Animation Library (third person). The stance you stand in follows the same families. The string's blows can be picked per family from the string picker (StringPicks, open from the start: Kitchen has no Weapon Forms).
+- **Stunned mobs really stop** now (DarktideStatus + MobStunMixin).
+- Left out: anything that needs a power, Kingdoms or Powers' wounds (executions, gore, limb loss, hanging limbs), stamina (moves are free), Powers' armour wear rules, air combos, Better Combat's swings, and Combo Clash's own block (bare hands have no block of their own). Knockdowns use Kitchen's ragdoll.
+- **Off whenever Jaymo's Powers is installed**, like the freerunning (combat/KitchenCombat, freerun/FreerunMixins).
+- Built; not played.
+
+## 0.8.4 (2026-12-10): The ] wheel, lying down and cuddling for Vanilla+ (#3062)
+
+Off whenever Jaymo's Powers is installed (Powers' and Kingdoms' own win).
+
+- The ] key and wheel, same key and look as Powers: hold ] to open it, point and let go (or click); a tap of ] repeats the last pick (Sit at first).
+- Two slices: Skills (Combat Mode, Grip, String) and Gestures (Sit, Lie down, Wave, Taunt, Clap, Whistle, Snap, Shush, Cheer, Bow, Laugh, Bird call, Stomp, Expressions).
+- Sitting stops the walking keys till Sneak or Jump gets you up, as in Powers. All twenty expressions are known from the start (Powers learns them from Kingdoms).
+- Lie down: on any solid floor. Asleep at night, resting by day (drop off once night falls). Only a night by a fire counts toward skipping the night and keeps phantoms off; a cold night leaves you Groggy (slow for a minute). Sneak to get up.
+- Cuddling for two players: use a bed another player sleeps in (or right-click one lying by a fire) to ask; they get "Let them in" / "Not tonight". Someone let in once climbs in without asking after. The two lie together, hearts rise now and then, and a close camera shot shows the pair. A shared night gives Regeneration I for a minute (half on the floor) and the two keep each other warm (body heat).
+- Each player can switch the close shot and the hearts off: two buttons in the corner of the bed screen.
+- Left out (Vanilla+ has none of it): the heritage, class, horse, dog, Darkvision, scouter, draught and Powers slices; shadowboxing; MCA spouses coming to bed; the night time-lapse camera; Kingdoms' NPC reactions to emotes.
+
+## 0.8.5 (2026-12-10): ragdolls built of solid parts (Ragdoll Deaths' physics) (#3063)
+
+- **Bodies fall as solid parts now**: a falling, lying or kicked-about body (a corpse, a downed mob, your own limp body) is a trunk, a head and four limbs as real boxes joined at the neck, shoulders and hips, run by Ragdoll Deaths' rigid-body solver (Frostfleee, MIT), in place of the old points and sticks. Parts rest flat on the ground and on each other, bodies pile up, limbs can't pass through the trunk or each other, and joints bend only as far as a body's do (the neck, the shoulders, the hips, a beast's legs).
+- **The dead don't stand**: a body left on its feet tips over, a person the way they were moving or leaning (else onto their face), a four-legged animal onto its side.
+- **Water**: a drowned person still turns face down; parts float by how deep each is, lava drags.
+- Blows still land where they struck (a blow to the head tips the whole body over); held, dragged, pinned (butcher table), keeling-over and wall-slumped bodies still use the old point physics, and a body goes back to it if the solver ever fails.
+- Code: `ragdoll/physics/` (ported from Frostfleee Library Modules, MIT notice in `LICENSE_ragdoll_deaths`), `ragdoll/RigidParts` (our rigs as boxes and joints, points to parts and back), `RagdollBody` runs it. `tools/ragdoll_sim` checks pass (depth now measured from the boxes' corners).
+- Built; checked in the ragdoll sims, not played.

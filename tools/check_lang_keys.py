@@ -58,6 +58,11 @@ FAMILIES = [
 	('cut_in.jaymoskingdoms.{0}.{1}.{2}', [['cut', 'left'], ['proud', 'hotheaded'], ['0', '1', '2']]),
 	('talk_open.jaymoskingdoms.matter.{0}', [['0', '1', '2', '3']]),
 	('hail.jaymoskingdoms.you.{0}.{1}', [['thank_help', 'help_me', 'manage', 'watch_out', 'leave_me'], ['0', '1', '2', '3']]),
+	# CutTalks: back/later lines per voice (CutTalks.voice) and Cause, nextInt(2); asking after you; what it was
+	('cut_talk.jaymoskingdoms.{0}.{1}.{2}.{3}', [['back', 'later'], ['warm', 'cold', 'guard'],
+		enum_names('kingdoms/src/main/java/com/jaymoskingdoms/CutTalks.java', 'Cause'), ['0', '1']]),
+	('cut_talk.jaymoskingdoms.you_ok.{0}.{1}', [['warm', 'cold', 'guard'], ['0', '1']]),
+	('cut_talk.jaymoskingdoms.something.{0}', [enum_names('kingdoms/src/main/java/com/jaymoskingdoms/CutTalks.java', 'Cause')]),
 ]
 
 # <kind>.jaymos<mod>.<path>; not com.jaymos<mod>.<class> (a class name) nor a bare jaymos<mod>.<name> (a tag or data key)
