@@ -24124,3 +24124,9 @@ chunks round its middle, down from 12).
 - Every couple of days the prospector walks out to a cliff, cave mouth or cut bank where ore shows, taps the rock and, where mobs may break ground, digs a small test hole and brings the sample home. Hail one and they tell you roughly where they saw ore showing: what, how far and which way.
 - A farmstead forager walks the woods and meadows with a basket: flowers, ripe berries, mushrooms, vines and glow lichen, never a whole patch. On the way home they sow flowers or bone meal on bare grass.
 - At the bench the forager makes bouquets and potted flowers as well as dyes. Townsfolk buy them as gifts for friends, and a potted flower is set out by the friend's door. At market, the forager's dyes go first to the town's dyer or tailor.
+
+## 0.19.6 (2026-12-10): A prospector's good seam can become the nearest town's mine (#3086)
+
+- When a farmstead prospector finds ore showing, they judge how much shows round it. A showing with four or more blocks of ore together is a good seam.
+- On a market trip, the prospector sells word of their best good seam within 128 blocks of the town, paid from its treasury, unless the town's mine is already near it.
+- The town keeps the word for up to twelve days. Once its own mine isn't being dug, its builders begin a new mine into the seam, which is the town's mine from then on, and its miners work it there. A town with no mine yet waits for the seam rather than siting one of its own.
