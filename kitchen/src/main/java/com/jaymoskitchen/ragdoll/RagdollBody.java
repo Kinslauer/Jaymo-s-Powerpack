@@ -195,6 +195,18 @@ public final class RagdollBody {
 		return rigidFailed ? null : rigid;
 	}
 
+	/** Stepped as solid parts last tick (its knees and elbows are where {@link #bends} says). */
+	private boolean steppedSolid;
+
+	/**
+	 * How far each knee and elbow is bent (radians, plus carrying the hanging half back: a knee 0 to 89 degrees, an
+	 * elbow 0 to minus that), right arm, left arm, right leg, left leg; null when the limbs are drawn straight (not a
+	 * person, too small to bend, or not run as solid parts last tick).
+	 */
+	public float[] bends() {
+		return steppedSolid && rigid != null && !rigidFailed ? rigid.bends() : null;
+	}
+
 	/** This body is dead (a corpse's): once it's down its limbs twitch a few times, weaker each time, then it lies still. */
 	public void setDead(boolean dead, long seed) {
 		this.dead = dead;
@@ -919,6 +931,7 @@ public final class RagdollBody {
 
 		if (solid) {
 			rigid.step(this, world, gravity);
+			steppedSolid = !rigid.failed();
 			if (rigid.failed()) {
 				// the solver blew up (it never should): the point physics carries on from where the points were
 				rigidFailed = true;
@@ -930,6 +943,7 @@ public final class RagdollBody {
 		} else if (rigid != null) {
 			rigid.forget();
 		}
+		steppedSolid = false;
 		int substeps = (int) Math.min(MAX_SUBSTEPS, Math.max(1, Math.ceil(fastest / (smallest * 2 * SUBSTEP_SHARE))));
 		substepsNow = substeps;
 		double g = gravity / ((double) substeps * substeps);

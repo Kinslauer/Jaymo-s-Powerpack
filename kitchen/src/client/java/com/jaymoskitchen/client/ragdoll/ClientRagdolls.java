@@ -67,6 +67,31 @@ public final class ClientRagdolls {
 			this.now = new double[rig.count * 3];
 		}
 
+		/** Its knees and elbows bent (radians) a tick ago and now (see RagdollBody#bends), null for straight limbs. */
+		float[] bendBefore, bendNow;
+
+		/** Takes in this tick's bends: {@code jump} starts there rather than easing from the last. */
+		void bend(float[] bends, boolean jump) {
+			bendBefore = jump ? bends : bendNow;
+			bendNow = bends;
+		}
+
+		/**
+		 * Andy's pick from Ragdoll Deaths (2026-12-10): how far each knee and elbow is bent between the last two ticks
+		 * (radians: right arm, left arm, right leg, left leg), or null for limbs drawn straight.
+		 */
+		public float[] bends(float partialTicks) {
+			if (bendNow == null) {
+				return null;
+			}
+			float[] out = new float[bendNow.length];
+			for (int i = 0; i < out.length; i++) {
+				float from = bendBefore != null && bendBefore.length == out.length ? bendBefore[i] : 0.0F;
+				out[i] = from + (bendNow[i] - from) * partialTicks;
+			}
+			return out;
+		}
+
 		/** Point {@code i} between the last two ticks, into {@code out} at {@code o}. */
 		public void point(int i, float partialTicks, double[] out, int o) {
 			for (int k = 0; k < 3; k++) {
@@ -268,6 +293,7 @@ public final class ClientRagdolls {
 			TRACKS.put(id, track);
 			fill(track.now, snapshot);
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
+			track.bend(snapshot.bendRadians(), true);
 			if (snapshot.asleep()) {
 				track.onSide();
 			}
@@ -275,9 +301,11 @@ public final class ClientRagdolls {
 			// silent a while (carried, asleep): it starts where it is now rather than sliding from where it was
 			fill(track.now, snapshot);
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
+			track.bend(snapshot.bendRadians(), true);
 		} else {
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
 			fill(track.now, snapshot);
+			track.bend(snapshot.bendRadians(), false);
 		}
 		track.fresh = true;
 		track.unseen = 0;
@@ -292,9 +320,11 @@ public final class ClientRagdolls {
 			TRACKS.put(id, track);
 			copy(track.now, body);
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
+			track.bend(body.bends(), true);
 		} else {
 			System.arraycopy(track.now, 0, track.before, 0, track.now.length);
 			copy(track.now, body);
+			track.bend(body.bends(), false);
 		}
 		track.fresh = true;
 		track.unseen = 0;

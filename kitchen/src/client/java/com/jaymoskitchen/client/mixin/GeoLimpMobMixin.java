@@ -26,6 +26,7 @@ abstract class GeoLimpMobMixin {
 
 	@Inject(method = "adjustRenderPose(Lcom/geckolib/renderer/base/RenderPassInfo;)V", at = @At("TAIL"))
 	private void jaymoskitchen$limbs(RenderPassInfo<?> info, CallbackInfo ci) {
+		com.jaymoskitchen.client.ragdoll.RigMeasure.geo((GeoEntityRenderer<?, ?>) (Object) this, info);
 		com.jaymoskitchen.client.ragdoll.RagdollPose.geo(info);
 	}
 

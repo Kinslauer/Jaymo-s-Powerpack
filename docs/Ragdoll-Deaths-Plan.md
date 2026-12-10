@@ -14,12 +14,16 @@ One PR per patch, Kitchen only, one at a time.
 1. **Engine** (engine-port, sleep-crowds): the rigid-box solver (physics/), our four rig shapes as boxes and joints
    (RigidParts), RagdollBody runs it while a body is free; held, dragged, pinned, keeling-over and slumped bodies keep
    the point physics. Dead bodies topple; drowned people turn face down.
-2. **Rigs** (rigs-measured, rigs-geo): measured part boxes for vanilla mobs (rigs.json and a measuring tool for modded
-   mobs), GeckoLib mobs measured from their bones.
+2. **Rigs** (rigs-measured, rigs-geo): measured part boxes for vanilla mobs (rigs.json, patch 2).
+2b. **Modded and GeckoLib rigs**: our server has no models, so the first client to draw a mob nobody measured reads
+   its model (game parts at rest, GeckoLib bones straightened) and sends the measurement; the server checks it, keeps it
+   in config/jaymoskitchen/learned_rigs.txt and hands it to every client. Babies use the grown body, smaller.
 3. **The fall** (reflexes, twitches, death-blow, riders): fall reflexes, fading twitches, the killing blow landing
    on the part struck, riders thrown off with their mount.
-3b. **Knees and elbows** (knees): each arm and leg split at the middle into two boxes on a hinge (a new point in the
-   rig, so the snapshot and the drawn models change), the limb's texture and anything worn on it split with it.
+3b. **Knees and elbows** (knees): each arm and leg split at the middle into two boxes on a hinge (knees bend forward,
+   elbows back, up to 89°). The rig keeps its points; the snapshot carries each limb's bend, and the client cuts the
+   model's limb (and sleeve or armour on it) in two with LimbSplitter. Humanoid bodies only; four-legged mobs keep
+   straight legs.
 4. **World contact** (surfaces, pistons, blast-walls, fluids, impacts, elytra): ice, slime, webs and powder snow; pistons;
    far blast throws with walls blocking (MAX_SPEED raised for blasts only); part-by-part floating with currents and
    bubble columns; landing sounds and dust; elytra bodies.

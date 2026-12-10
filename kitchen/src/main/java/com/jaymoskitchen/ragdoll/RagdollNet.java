@@ -112,6 +112,7 @@ public final class RagdollNet {
 		PayloadTypeRegistry.clientboundPlay().register(Knock.TYPE, Knock.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(LimpPose.TYPE, LimpPose.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Limp.TYPE, Limp.CODEC);
+		LearnedRigs.registerPayloads();
 	}
 
 	/** Sends a body's points to everyone who can see {@code entity}, except {@code skip} (its own simulator). */
