@@ -3755,3 +3755,8 @@ Off whenever Jaymo's Powers is installed (Powers' own shadowboxing wins).
 - Kitchen's finite water and rain refill (`FiniteWaterMixin`, `RainRefillMixin`) moved to their own mixin config, `jaymoskitchen.water.mixins.json`, whose plugin `climate/FiniteWaterMixins` skips them when Flowing Fluids is installed. `FiniteWater.enabled()` says which is in charge.
 - With Trash Slot installed, its slot in the player inventory starts on the left edge beside the helmet, where the empty bauble box sat (`client/compat/TrashSlotSpot`, `TrashSlotLayouts`; the player can still drag it). Other screens keep Trash Slot's own spots.
 - Built only; not played.
+
+## 0.8.8 (2026-12-10): Lock-on dot and a crash fix for Vanilla+ (#3076)
+
+- Every lock-on is now the one small dot on the part you're aiming at. The bracket and the region name under it ("Torso") are gone, since Vanilla+ has no hails to tell the two locks apart. Scrolling still moves the aim between head, torso, arms and legs, and the dot follows it.
+- Fixed a crash that threw players off the server: a magic glint had no particle art in Kitchen. Kitchen now ships its own mote, murk, spark and rune particles, and an effect that can't be drawn is skipped instead of dropping the connection.
