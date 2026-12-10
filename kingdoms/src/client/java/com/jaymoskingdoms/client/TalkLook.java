@@ -14,21 +14,25 @@ import net.minecraft.util.FormattedCharSequence;
  * <li>the vanilla look: vanilla's window ({@link Ui#vanillaWindow}, rounded rim and hard shadow) with dark words, a light
  * grey wheel with vanilla's black rim and white bevel ring, and each option one of vanilla's buttons, the pointed-at one
  * with vanilla's white rim and yellow-white words;</li>
+ * <li>the dark UI ({@code /uilook dark} on the vanilla look, {@link Ui#NIGHT}; Andy, 2026-12-10): the same vanilla shapes in
+ * charcoal, the words white with vanilla's shadow, the lit arm white;</li>
  * <li>the Reason look: our dark panel with its gold stripe, a dark wheel, dark option plates with a gold rim when lit.</li>
  * </ul>
  * Nothing here marks the frame for Jaymo's Powers' grey-panel inking: these boxes are drawn on the HUD too, and the rest of
  * the HUD must keep its own colours. The words are given their colours here instead ({@link #ink}).
  */
 public final class TalkLook {
-	/** True on the vanilla look. */
+	/** True on the vanilla look (vanilla's shapes: its window, buttons and bevelled disc), light or dark. */
 	public static final boolean VANILLA = Ui.GREY;
+	/** True on the light grey vanilla look, where the words are drawn dark; false on the dark UI and the Reason look. */
+	public static final boolean LIGHT = Ui.LIGHT;
 	/** The words in a box, a speaker's name, and the faint words (the click prompt, a page count). */
-	public static final int TEXT = VANILLA ? 0xFF404040 : 0xFFFFFFFF, NAME = VANILLA ? 0xFF6B4A00 : 0xFFFFD27A,
-		FAINT = VANILLA ? 0xFF707070 : 0xFFA8A8A8;
+	public static final int TEXT = LIGHT ? 0xFF404040 : 0xFFFFFFFF, NAME = LIGHT ? 0xFF6B4A00 : 0xFFFFD27A,
+		FAINT = LIGHT ? 0xFF707070 : 0xFFA8A8A8;
 	/** The wheel: its disc, rim and inner ring; an arm, and the lit one; the dot in the middle. */
-	public static final int DISC = VANILLA ? 0xE8C6C6C6 : 0xC0101018, RIM = VANILLA ? 0xFF000000 : 0xFF4A4A52,
-		RING = VANILLA ? 0xFFFFFFFF : 0x30FFFFFF, ARM = VANILLA ? 0xFF8B8B8B : 0x70FFFFFF, ARM_LIT = VANILLA ? 0xFF404040 : Ui.GOLD,
-		ARM_DIM = VANILLA ? 0x608B8B8B : 0x30FFFFFF;
+	public static final int DISC = Ui.NIGHT ? 0xE82C2C2C : VANILLA ? 0xE8C6C6C6 : 0xC0101018, RIM = VANILLA ? 0xFF000000 : 0xFF4A4A52,
+		RING = Ui.NIGHT ? 0xFF4A4A4A : VANILLA ? 0xFFFFFFFF : 0x30FFFFFF, ARM = LIGHT ? 0xFF8B8B8B : 0x70FFFFFF,
+		ARM_LIT = LIGHT ? 0xFF404040 : Ui.NIGHT ? 0xFFFFFFFF : Ui.GOLD, ARM_DIM = LIGHT ? 0x608B8B8B : 0x30FFFFFF;
 	/** An option on the Reason look: its plate, rim, lit rim, words, lit words and dimmed words. */
 	private static final int PLATE = 0xC0101018, PLATE_RIM = 0xFF4A4A52, PLATE_TEXT = 0xFFE0E0E0, PLATE_TEXT_DIM = 0x66FFFFFF;
 	/** Text at least this bright (0..255, perceived) is darkened on the vanilla look, as Powers' GreyInk does on our screens. */
@@ -37,17 +41,17 @@ public final class TalkLook {
 	private TalkLook() {
 	}
 
-	/** Whether words get vanilla's text shadow: on the dark look only (vanilla's labels on grey have none). */
+	/** Whether words get vanilla's text shadow: on the dark looks only (vanilla's labels on grey have none). */
 	public static boolean shadow() {
-		return !VANILLA;
+		return !LIGHT;
 	}
 
 	/**
-	 * A colour for words on a talk box: as given on the Reason look; on the vanilla look a pale grey becomes vanilla's label
-	 * grey and a bright colour is darkened until it reads on the grey (a name's gold, a mood's colour, a heart's red).
+	 * A colour for words on a talk box: as given on the dark looks; on the light vanilla look a pale grey becomes vanilla's
+	 * label grey and a bright colour is darkened until it reads on the grey (a name's gold, a mood's colour, a heart's red).
 	 */
 	public static int ink(int color) {
-		if (!VANILLA) {
+		if (!LIGHT) {
 			return color;
 		}
 		int r = color >> 16 & 0xFF, g = color >> 8 & 0xFF, b = color & 0xFF;

@@ -159,7 +159,7 @@ public final class BlockChoiceScreen extends Screen {
 		int x = left(), y = top();
 		UiStyle.panelFramed(graphics, x, y, W, boxHeight(), UiStyle.ACCENT);
 		// (vanilla's label grey on the vanilla look, as a vanilla window's title)
-		graphics.centeredText(this.font, this.title, x + W / 2, y + PAD, UiStyle.GREY ? 0xFF404040 : UiStyle.ACCENT);
+		graphics.centeredText(this.font, this.title, x + W / 2, y + PAD, UiStyle.LIGHT ? 0xFF404040 : UiStyle.ACCENT);
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}
 }

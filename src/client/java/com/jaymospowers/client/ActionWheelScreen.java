@@ -62,8 +62,8 @@ import org.jspecify.annotations.Nullable;
  * sip first), and a tap of ] drinks it again. Its box says the toxin it adds; with a toxin gauge carried, a brew that would pass
  * the harm line is tinted red.
  *
- * <p>The look follows the texture look ({@link UiStyle#GREY}): vanilla grey on the vanilla look, the dark wheel on the
- * Reason look. Both pop open with a staggered spring, lift what's pointed at, pull the pointer onto it, and answer a pick
+ * <p>The look follows the texture look ({@link UiStyle#GREY}): vanilla grey on the vanilla look (charcoal with white words
+ * on the dark UI, {@link UiStyle#NIGHT}), the dark wheel on the Reason look. All pop open with a staggered spring, lift what's pointed at, pull the pointer onto it, and answer a pick
  * with a short hitstop and a ripple; the Reason look adds the light: glow, gradient rims, a lit slice.
  */
 final class ActionWheelScreen extends Screen {
@@ -120,6 +120,8 @@ final class ActionWheelScreen extends Screen {
 	private static final int DRAUGHT_BASE = 200;
 	/** A brew the pick would take past the harm line: the red its tile and box are tinted. */
 	private static final int HARM_RED = 0xFFE04848;
+	/** The pointer's dots without the light effects: vanilla's label grey on the light grey, near-white on the dark UI. */
+	private static final int POINTER = UiStyle.NIGHT ? 0xFFE0E0E0 : 0xFF404040;
 	/** Every slot of a slice, clockwise from the top, before what the player can't use is left out. */
 	private static final int[][] SECTION_SLOTS = {
 		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP, WEAPON_STRING},
@@ -880,9 +882,9 @@ final class ActionWheelScreen extends Screen {
 		renderRing(graphics, player, slots, mouseX, mouseY);
 	}
 
-	/** Text on the wheel itself: light on the dark wheel; on the vanilla grey one, vanilla's label grey (or a darkened accent). */
+	/** Text on the wheel itself: light on the dark wheels; on the light grey one, vanilla's label grey (or a darkened accent). */
 	private static int ink(int color) {
-		return UiStyle.GREY ? color == UiStyle.TEXT ? 0xFF404040 : UiStyle.mix(color, 0xFF000000, 0.45F) : color;
+		return UiStyle.LIGHT ? color == UiStyle.TEXT ? 0xFF404040 : UiStyle.mix(color, 0xFF000000, 0.45F) : color;
 	}
 
 	/** The wheel's disc, springing open: a soft shadow under it, the fill, and on the vanilla look a bevelled edge. */
@@ -890,8 +892,9 @@ final class ActionWheelScreen extends Screen {
 		int r = Math.round(radius * (0.86F + 0.14F * UiStyle.spring(open)));
 		UiStyle.shadowDisc(graphics, cx, cy, r, open);
 		if (UiStyle.GREY) {
-			UiStyle.disc(graphics, cx, cy, r + 1, UiStyle.fade(0xFF373737, open));
-			UiStyle.disc(graphics, cx, cy, r, UiStyle.fade(0xE8C6C6C6, open));
+			// (on the dark UI, the window's charcoal inside vanilla's black rim)
+			UiStyle.disc(graphics, cx, cy, r + 1, UiStyle.fade(UiStyle.NIGHT ? 0xFF000000 : 0xFF373737, open));
+			UiStyle.disc(graphics, cx, cy, r, UiStyle.fade(UiStyle.NIGHT ? 0xE82C2C2C : 0xE8C6C6C6, open));
 		} else {
 			UiStyle.disc(graphics, cx, cy, r, UiStyle.fade(UiStyle.WHEEL_DISC, open));
 		}
@@ -940,7 +943,7 @@ final class ActionWheelScreen extends Screen {
 			int s = sections.get(i);
 			lit[s] += ((s == selected ? 1.0F : 0.0F) - lit[s]) * 0.3F;
 			if (lit[s] > 0.02F) {
-				int fill = UiStyle.lit() ? UiStyle.fade(ACCENT[s], 0.32F * lit[s]) : UiStyle.fade(0xFFFFFFFF, 0.45F * lit[s]);
+				int fill = UiStyle.lit() ? UiStyle.fade(ACCENT[s], 0.32F * lit[s]) : UiStyle.fade(0xFFFFFFFF, (UiStyle.NIGHT ? 0.2F : 0.45F) * lit[s]);
 				wedge(graphics, cx, cy, DEAD_ZONE, r, -Math.PI / 2.0 + i * slice, slice, fill);
 				if (UiStyle.lit()) {
 					// a gradient rim along the lit slice's edge
@@ -951,7 +954,7 @@ final class ActionWheelScreen extends Screen {
 		}
 		// the dividers, down the middle like Andy's sketch
 		if (n > 1) {
-			int line = UiStyle.GREY ? UiStyle.fade(0xFF555555, open) : UiStyle.fade(0x70FFFFFF, open);
+			int line = UiStyle.LIGHT ? UiStyle.fade(0xFF555555, open) : UiStyle.fade(0x70FFFFFF, open);
 			for (int i = 0; i < n; i++) {
 				double t = -Math.PI / 2.0 + (i + 0.5) * slice;
 				for (int d = DEAD_ZONE + 2; d < r - 2; d += 2) {
@@ -960,10 +963,10 @@ final class ActionWheelScreen extends Screen {
 				}
 			}
 		}
-		ring(graphics, cx, cy, DEAD_ZONE, UiStyle.GREY ? 0x80555555 : 0x30FFFFFF);
+		ring(graphics, cx, cy, DEAD_ZONE, UiStyle.LIGHT ? 0x80555555 : 0x30FFFFFF);
 		if (selected >= 0) {
 			double target = -Math.PI / 2.0 + index * slice;
-			UiStyle.wheelPointer(graphics, cx, cy, r - 8, TILE, magnet(target, angle), UiStyle.lit() ? ACCENT[selected] : 0xFF404040);
+			UiStyle.wheelPointer(graphics, cx, cy, r - 8, TILE, magnet(target, angle), UiStyle.lit() ? ACCENT[selected] : POINTER);
 		}
 		// each slice's name, lifted outward while lit
 		for (int i = 0; i < n; i++) {
@@ -977,7 +980,7 @@ final class ActionWheelScreen extends Screen {
 			graphics.pose().scale(Math.max(0.01F, pop * (1.0F + 0.1F * lit[s])));
 			Component name = Component.translatable("screen.jaymospowers.action_wheel.section." + SECTION_IDS[s]);
 			int color = ink(UiStyle.lit() ? UiStyle.mix(ACCENT[s], 0xFFFFFFFF, 0.3F * lit[s]) : ACCENT[s]);
-			graphics.text(font, name, -font.width(name) / 2, -4, color, !UiStyle.GREY);
+			graphics.text(font, name, -font.width(name) / 2, -4, color, !UiStyle.LIGHT);
 			graphics.pose().popMatrix();
 		}
 		int outer = r + 6;
@@ -1008,10 +1011,10 @@ final class ActionWheelScreen extends Screen {
 		float open = UiStyle.progress(openedAt, 0L, OPEN_MS);
 		int outer = radius + TILE / 2 + 6;
 		disc(graphics, cx, cy, outer, open);
-		ring(graphics, cx, cy, UiStyle.wheelInner(radius, TILE), UiStyle.GREY ? 0x80555555 : 0x30FFFFFF);
+		ring(graphics, cx, cy, UiStyle.wheelInner(radius, TILE), UiStyle.LIGHT ? 0x80555555 : 0x30FFFFFF);
 		int at = picked >= 0 ? slots.indexOf(picked) : slots.indexOf(selected);
 		if (at >= 0) {
-			UiStyle.wheelPointer(graphics, cx, cy, radius, TILE, magnet(-Math.PI / 2.0 + at * slice, angle), UiStyle.lit() ? accent : 0xFF404040);
+			UiStyle.wheelPointer(graphics, cx, cy, radius, TILE, magnet(-Math.PI / 2.0 + at * slice, angle), UiStyle.lit() ? accent : POINTER);
 		}
 		int marked = view == POWERS && ReadyMove.readied() >= 0 ? KEY_BASE + ReadyMove.readied() : last();
 		for (int i = 0; i < n; i++) {
@@ -1037,7 +1040,7 @@ final class ActionWheelScreen extends Screen {
 				UiStyle.glow(graphics, x, y, TILE, TILE, accent, lift);
 			}
 			if (UiStyle.GREY) {
-				graphics.fill(x, y, x + TILE, y + TILE, over ? 0xFFA0A0A0 : 0xFF8B8B8B);
+				graphics.fill(x, y, x + TILE, y + TILE, UiStyle.NIGHT ? over ? 0xFF505050 : 0xFF3C3C3C : over ? 0xFFA0A0A0 : 0xFF8B8B8B);
 			} else {
 				graphics.fill(x, y, x + TILE, y + TILE, 0xA0000000);
 				graphics.fill(x, y, x + TILE, y + TILE, over ? 0x50FFFFFF : i % 2 == 0 ? 0x30FFFFFF : 0x18FFFFFF);

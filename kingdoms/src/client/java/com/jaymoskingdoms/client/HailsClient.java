@@ -137,7 +137,7 @@ public final class HailsClient {
 	 */
 	static final long PRESS_MS = 200, ANSWER_MS = 2200, FLASH_MS = 220;
 	/** The plate of what you chose while your words are on their way: its text, and its rim lit (ARGB). */
-	static final int SENT_TEXT = TalkLook.VANILLA ? 0xFF404040 : 0xFFCFC4E0, SENT_RIM = TalkLook.VANILLA ? 0xFF404040 : Ui.GOLD;
+	static final int SENT_TEXT = TalkLook.LIGHT ? 0xFF404040 : 0xFFCFC4E0, SENT_RIM = TalkLook.LIGHT ? 0xFF404040 : Ui.GOLD;
 	/** A row of your words (gui pixels). */
 	static final int OWN_ROW = 10;
 
