@@ -3749,3 +3749,9 @@ Off whenever Jaymo's Powers is installed (Powers' own shadowboxing wins).
 - When you hold I, it starts again once you stand still. When you pick it on the wheel, it carries on until you move, press Sneak or pick it again. Sitting down ends it.
 - Everyone gets all seven of Powers' combos from the start, since there are no abilities in Kitchen to unlock them.
 - Left out: the heavy-gravity stance (it needs training weights or a gravity field, and Kitchen has neither) and shadowboxing beside a partner (it only mattered for mastery).
+
+## 0.8.7 (2026-12-10): Finite water steps aside for Flowing Fluids, trash slot beside the helmet (#3072)
+
+- Kitchen's finite water and rain refill (`FiniteWaterMixin`, `RainRefillMixin`) moved to their own mixin config, `jaymoskitchen.water.mixins.json`, whose plugin `climate/FiniteWaterMixins` skips them when Flowing Fluids is installed. `FiniteWater.enabled()` says which is in charge.
+- With Trash Slot installed, its slot in the player inventory starts on the left edge beside the helmet, where the empty bauble box sat (`client/compat/TrashSlotSpot`, `TrashSlotLayouts`; the player can still drag it). Other screens keep Trash Slot's own spots.
+- Built only; not played.
