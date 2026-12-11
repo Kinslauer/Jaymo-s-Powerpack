@@ -106,6 +106,8 @@ final class IllagerTalkScreen extends Screen {
 	private final List<AbstractWidget> column = new ArrayList<>();
 	/** The wheel: spokes that open a tree (on the first ring), its radius, and what's on it now (option places, or a tree). */
 	static final int TREE_ASK = -10, TREE_FAVOURS = -11, LEAVE = -12, RADIUS = 40, SLICES = 48;
+	/** The widest a first-ring slice's button is (its label cut past this). */
+	static final int SLICE_BUTTON_MAX = 170;
 	private List<Integer> spokes = List.of();
 	private int hubSpoke = LEAVE;
 	private int pointed = TreeWheel.NONE;
@@ -309,6 +311,11 @@ final class IllagerTalkScreen extends Screen {
 		};
 	}
 
+	/** A tree's one word, by its colour ({@link #accentOf}): Ask, Favours or Reply. */
+	private static Component treeWord(int accent) {
+		return Component.translatable("gui.jaymoskingdoms.talk.tree." + (accent == TreeWheel.ASK ? "ask" : accent == TreeWheel.FAVOURS ? "favours" : "reply"));
+	}
+
 	private int accentOf(int spoke) {
 		if (spoke == TREE_ASK || spoke >= 0 && this.card.slots().get(spoke).equals(IllagerCard.TALK)) {
 			return TreeWheel.ASK;
@@ -369,16 +376,26 @@ final class IllagerTalkScreen extends Screen {
 		Component hub = labelOf(this.hubSpoke);
 		this.pointed = TreeWheel.NONE;
 		if (sliced()) {
-			int cx = this.width - RIGHT_GAP - SLICES - 6, cy = Math.max(SLICES + TOP + 4, this.height * 2 / 5);
+			// (Andy 2026-12-11) one word on each slice; a slice standing for one answer has an arm out to it on a button
 			List<Component> names = new ArrayList<>();
 			int[] accents = new int[now.size()];
+			String[] buttons = new String[now.size()];
+			boolean anyButton = false;
 			for (int i = 0; i < now.size(); i++) {
-				names.add(labelOf(now.get(i)));
-				accents[i] = accentOf(now.get(i));
+				int spoke = now.get(i);
+				accents[i] = accentOf(spoke);
+				names.add(treeWord(accents[i]));
+				buttons[i] = spoke >= 0 ? Ui.cut(this.font, labelOf(spoke).getString(), SLICE_BUTTON_MAX) : null;
+				anyButton |= spoke >= 0;
 			}
-			int at = still ? TreeWheel.NONE : TreeWheel.sliceAt(mouseX - cx, mouseY - cy, SLICES, now.size(), true);
+			int reach = anyButton ? TreeWheel.LABEL_HIGH + TreeWheel.SLICE_ARM : 0;
+			int cx = this.width - RIGHT_GAP - TreeWheel.sliceRightRoom(this.font, buttons) - SLICES - 6;
+			int cy = Math.max(SLICES + reach + TOP + 4, this.height * 2 / 5);
+			int[][] boxes = TreeWheel.sliceBoxes(this.font, cx, cy, SLICES, buttons);
+			int at = still ? TreeWheel.NONE : TreeWheel.sliceAt(mouseX, mouseY, cx, cy, SLICES, now.size(), true, boxes);
 			this.pointed = at;
-			TreeWheel.slices(g, this.font, cx, cy, SLICES, names, accents, hub, at, this.openedAt, pressed, pressed ? this.pickedAt : 0L);
+			TreeWheel.slices(g, this.font, cx, cy, SLICES, names, accents, buttons, boxes, hub, at, this.openedAt, pressed,
+				pressed ? this.pickedAt : 0L);
 			return;
 		}
 		String[] labels = new String[now.size()];
@@ -395,12 +412,6 @@ final class IllagerTalkScreen extends Screen {
 		int accent = !paged(this.card) ? TreeWheel.REPLY : this.page == Page.TALK ? TreeWheel.ASK : TreeWheel.FAVOURS;
 		TreeWheel.arms(g, this.font, cx, cy, RADIUS, labels, boxes, dim, accent, hub, at, this.openedAt, pressed, pressed ? this.pickedAt : 0L, 0.0F,
 			null);
-		if (at >= 0 && at < now.size() && now.get(at) >= 0 && Minecraft.getInstance().player != null) {
-			Component shown = this.card.options().get(now.get(at));
-			Component line = com.jaymoskingdoms.SaidLines.of(shown);
-			TreeWheel.sayBox(g, this.font, Minecraft.getInstance().player.getDisplayName(), line != null ? line : shown, DialogueCinematic.NAME_COLOR,
-				this.width - RIGHT_GAP, this.height - BOX_FOOT, 190);
-		}
 	}
 
 	/** The card's answers in {@code slot}, as buttons. */
