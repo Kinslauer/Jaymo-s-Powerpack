@@ -5,9 +5,11 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -15,6 +17,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -27,6 +30,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
@@ -205,11 +209,21 @@ final class GrandSeats {
 
 	/** {@link #generate(ServerLevel, Holder.Reference, ChunkPos)} by {@code ground}'s generator. */
 	static @Nullable StructureStart generate(ServerLevel level, Holder.Reference<Structure> holder, ChunkPos chunk, Stacked.Ground ground) {
+		return generate(level.dimension(), level.registryAccess(), level.getStructureTemplateManager(), level.getSeed(), holder, chunk, ground);
+	}
+
+	/**
+	 * {@link #generate(ServerLevel, Holder.Reference, ChunkPos, Stacked.Ground)} from what was read of the level beforehand: it
+	 * touches no level, so it may run on a background thread, as world generation lays its structures out (its climate
+	 * sampler is made for each call, so no thread shares one).
+	 */
+	static @Nullable StructureStart generate(ResourceKey<Level> dimension, RegistryAccess registries, StructureTemplateManager templates, long seed,
+		Holder.Reference<Structure> holder, ChunkPos chunk, Stacked.Ground ground) {
 		ChunkGenerator generator = ground.generator();
 		var randomState = ground.randomState();
 		try {
-			StructureStart start = holder.value().generate(holder, level.dimension(), level.registryAccess(), generator, generator.getBiomeSource(),
-				randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED), randomState, level.getStructureTemplateManager(), level.getSeed(), chunk,
+			StructureStart start = holder.value().generate(holder, dimension, registries, generator, generator.getBiomeSource(),
+				randomState.createClimateSampler(SamplerContext.EMPTY_UNCACHED), randomState, templates, seed, chunk,
 				0, ground.heights(), biome -> true);
 			if (!start.isValid() || start.getPieces().isEmpty()) {
 				return null;
