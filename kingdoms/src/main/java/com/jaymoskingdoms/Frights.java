@@ -24,8 +24,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
+import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
+import net.minecraft.world.entity.ai.behavior.PositionTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.Enemy;
@@ -101,13 +104,49 @@ public final class Frights {
 	 * running on the spot.
 	 */
 	static final double HEADWAY = 0.6, ARRIVED = 1.5;
-	static final int STALL_LOOKS = 4, REPICKS = 2, CORNERED_TICKS = 200, AWAY_TRIES = 4;
+	/**
+	 * Still hiding with the monster in sight, a frightened one is looked at again every so often ({@link #tick}), and at
+	 * once, every look, if it's at its spot and the monster is a danger to it there: coming nearer since the last look (by
+	 * more than {@link #CLOSING}), after it ({@code Mob#getTarget}), or within {@link #SAFE_FROM} of it. If the spot is at
+	 * least {@link #SAFE_FROM} from the monster, and it's within {@link #NEAR_SPOT} of the spot with the monster no danger
+	 * there, or still running there and the spot is farther from the monster than it is, it stays (or keeps running) there
+	 * without its way being looked for again (the Deck at night: every frightened villager in sight of the risen dead had up
+	 * to six ways looked for every five seconds). Otherwise it takes fright again as ever ({@link #frighten}). A monster is
+	 * only seen within {@link #FRIGHT}, so {@link #SAFE_FROM} is three quarters of that: at the very edge of sight, still,
+	 * and not after it, a monster is left to stand.
+	 */
+	static final double NEAR_SPOT = 3.0, SAFE_FROM = FRIGHT * 0.75, CLOSING = 0.5;
+	/**
+	 * {@link #TURNED_AWAY}: one whose look for somewhere else to run was put off this many looks in a row, the town's ways
+	 * for the tick being spent ({@link TakeCover#spendPath}), hides where it is ({@link #CORNERED_TICKS}) rather than run on
+	 * the spot waiting its turn.
+	 */
+	static final int STALL_LOOKS = 4, REPICKS = 2, CORNERED_TICKS = 200, AWAY_TRIES = 4, TURNED_AWAY = 3;
 
-	/** Where a frightened one was when it last made headway, how many looks since, how often it was sent elsewhere, and until when it hides where it is. */
+	/**
+	 * Where a frightened one (or one going in) was when it last made headway, how many looks since, how often it was sent
+	 * elsewhere, how many looks in a row its look for somewhere else was put off ({@link #TURNED_AWAY}), until when it hides
+	 * where it is, and what it was last sent to ({@link #walk}: a spot, or the child it went for), so a walk the game gave up
+	 * on isn't asked for again ({@link #walkFailed}); {@code child}, the same for the child it takes along (that child,
+	 * {@code childId}: another child starts afresh), where that child was last sent. {@code monster} and {@code monsterFrom}:
+	 * the monster it last saw and how far off across it was then ({@link #CLOSING}).
+	 */
 	private static final class Stall {
 		@Nullable Vec3 at;
-		int still, repicks;
+		int still, repicks, turnedAway;
 		long cornered = Long.MIN_VALUE;
+		@Nullable Object sent;
+		@Nullable Stall child;
+		@Nullable UUID childId, monster;
+		double monsterFrom;
+
+		Stall child(UUID id) {
+			if (child == null || !id.equals(childId)) {
+				child = new Stall();
+				childId = id;
+			}
+			return child;
+		}
 	}
 
 	private static final Map<UUID, Stall> STALLS = new HashMap<>();
@@ -171,7 +210,7 @@ public final class Frights {
 	}
 
 	/** (0.5.21) It's running from a monster, or hiding from one (or going in out of the rain or the night: {@link #cover}). */
-	static boolean afraid(UUID villager) {
+	public static boolean afraid(UUID villager) {
 		return FRIGHTS.containsKey(villager);
 	}
 
@@ -225,11 +264,14 @@ public final class Frights {
 		if (!ATTACKS.isEmpty() || !WORD.isEmpty()) {
 			word(level, now);
 		}
-		for (Faction f : Factions.all(server)) {
+		// (from a different town and person each look: the ways that may be looked for each tick go round, not to the same few)
+		long round = now / EVERY;
+		for (Faction f : TakeCover.rotated(Factions.all(server), round)) {
 			if (f.fallen() || !level.isPositionEntityTicking(f.seat())) {
 				continue;
 			}
-			for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(WATCHED), v -> v.isAlive() && !Vampires.exposed(v))) {
+			for (Villager v : TakeCover.rotated(level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(WATCHED),
+				v -> v.isAlive() && !Vampires.exposed(v)), round)) {
 				if (standsFirm(server, v)) {
 					FRIGHTS.remove(v.getUUID());
 					continue;
@@ -248,9 +290,18 @@ public final class Frights {
 					}
 					// (one only going in out of the night takes fright at once, and runs from it, not on to where it was going)
 					// (one going home on the word of an attack runs from a monster it meets on the way)
+					// (one hiding at its spot with the monster coming on, after it, or near is looked at again at once)
+					boolean danger = fright != null && danger(v, monster);
 					if (fright == null || fright.cover() || fright.heard() || fright.until() - now < HIDE_TICKS / 2
-						|| fright.from() == null && WORD.containsKey(v.getUUID())) {
-						fright = frighten(level, v, monster.position(), now, false);
+						|| fright.from() == null && WORD.containsKey(v.getUUID()) || danger && atSpot(v, fright)) {
+						if (stillSafe(v, fright, monster.position(), danger)) {
+							// (hiding, or running, somewhere still well away from it: it keeps at that, no way looked for)
+							fright = new Fright(fright.to(), fright.child(), Math.max(fright.until(), now + Temperaments.hideTicks(v, HIDE_TICKS)),
+								false, fright.speed(), monster.position(), false);
+							FRIGHTS.put(v.getUUID(), fright);
+						} else {
+							fright = frighten(level, v, monster.position(), now, false);
+						}
 					}
 				} else if (fright == null || fright.cover()) {
 					// a neighbour running from something: run from it too
@@ -261,57 +312,142 @@ public final class Frights {
 				}
 				if (fright != null) {
 					fright = headway(level, v, fright, now);
-					flee(level, v, fright);
+					if (fright != null) {
+						flee(level, v, fright);
+					}
 				}
 			}
 		}
 	}
 
 	/**
-	 * Once a look: {@code v}, running to {@code fright}'s spot, has it got anywhere? Stuck ({@link #STALL_LOOKS} looks with no
-	 * {@link #HEADWAY}), it's sent to a spot it can reach away from what it's running from; with none (or after
-	 * {@link #REPICKS}), it hides where it stands. The fright itself holds (no idle talk) either way.
+	 * {@code v}, already running from a monster it saw (not word, not only going in), has a spot still well away from the
+	 * monster now at {@code monster} ({@link #SAFE_FROM}): it's at or near it ({@link #NEAR_SPOT}) and the monster is no
+	 * {@code danger} to it there ({@link #danger}), or it's running there and the spot is farther from the monster than it is.
 	 */
-	private static Fright headway(ServerLevel level, Villager v, Fright fright, long now) {
+	private static boolean stillSafe(Villager v, @Nullable Fright fright, Vec3 monster, boolean danger) {
+		if (fright == null || fright.cover() || fright.heard() || fright.from() == null) {
+			return false;
+		}
+		Vec3 spot = Vec3.atBottomCenterOf(fright.to());
+		double spotFrom = across(spot, monster);
+		if (spotFrom < SAFE_FROM) {
+			return false;
+		}
+		return atSpot(v, fright) ? !danger : spotFrom > across(v.position(), monster);
+	}
+
+	/** {@code v} is at or near its spot ({@link #NEAR_SPOT}), hiding there rather than running to it. */
+	private static boolean atSpot(Villager v, Fright fright) {
+		return across(v.position(), Vec3.atBottomCenterOf(fright.to())) <= NEAR_SPOT;
+	}
+
+	/**
+	 * {@code monster}, in {@code v}'s sight, is a danger to it where it is: it's after {@code v}, within {@link #SAFE_FROM}, or
+	 * nearer than at the last look by more than {@link #CLOSING} (the same monster). Notes how far off it is for the next look.
+	 */
+	private static boolean danger(Villager v, LivingEntity monster) {
+		Stall s = STALLS.computeIfAbsent(v.getUUID(), k -> new Stall());
+		double from = across(v.position(), monster.position());
+		boolean closing = monster.getUUID().equals(s.monster) && from < s.monsterFrom - CLOSING;
+		s.monster = monster.getUUID();
+		s.monsterFrom = from;
+		return closing || from < SAFE_FROM || monster instanceof Mob m && m.getTarget() == v;
+	}
+
+	/**
+	 * Once a look: {@code v}, running to {@code fright}'s spot, has it got anywhere? Stuck ({@link #STALL_LOOKS} looks with no
+	 * {@link #HEADWAY}), or its walk there given up by the game as out of reach ({@link #walkFailed}), it's sent to a spot it
+	 * can reach away from what it's running from; with none (or after {@link #REPICKS}), it hides where it stands. The fright
+	 * itself holds (no idle talk) either way.
+	 * <p>
+	 * One only going in out of the night or the rain ({@link #cover}) that is stuck the same way is in already if there's a
+	 * roof over it, and stays where it is; else the spot is given up ({@link TakeCover#gaveUp}) and it looks for another way
+	 * in a little later. Asked for again every look, a walk to a spot it couldn't reach was searched for again every second
+	 * or two all night (the Deck, a big town at night with its risen dead walking: 35 to 44 of 90 samples of the server thread
+	 * were these searches). Returns null if it let go of the spot.
+	 * <p>
+	 * There already ({@link #arrived}), or carried, asleep, downed or bound, it isn't failing, whatever the game noted: a
+	 * spot whose own block isn't one it can stand on leaves the game's note that it can't be reached set even once it
+	 * walked up to it.
+	 */
+	private static @Nullable Fright headway(ServerLevel level, Villager v, Fright fright, long now) {
 		UUID id = v.getUUID();
 		Vec3 here = v.position();
-		// (only going in out of the night or the rain is no fright: Unstick sees to a walk home that's stuck)
-		if (fright.cover() || across(here, Vec3.atBottomCenterOf(fright.to())) < ARRIVED || v.isPassenger() || v.isSleeping()
-			|| Downed.isDowned(v) || Captives.bound(v)) {
-			Stall s = STALLS.get(id);
-			if (s != null) {
-				s.at = null;
-				s.still = 0;
+		Stall s = STALLS.computeIfAbsent(id, k -> new Stall());
+		if (arrived(v, fright.to()) || v.isPassenger() || v.isSleeping() || Downed.isDowned(v) || Captives.bound(v)) {
+			s.at = null;
+			s.still = 0;
+			if (arrived(v, fright.to())) {
+				// (got there: a walk set there again later, if it strays, is a new one, not the one the game gave up on)
+				s.sent = null;
 			}
 			return fright;
 		}
-		Stall s = STALLS.computeIfAbsent(id, k -> new Stall());
-		if (s.at == null || across(here, s.at) > HEADWAY) {
-			s.at = here;
-			s.still = 0;
-			return fright;
+		boolean failed = walkFailed(v, s, fright.to());
+		if (!failed) {
+			if (s.at == null || across(here, s.at) > HEADWAY) {
+				s.at = here;
+				s.still = 0;
+				s.turnedAway = 0;
+				return fright;
+			}
+			if (++s.still < STALL_LOOKS) {
+				return fright;
+			}
 		}
-		if (++s.still < STALL_LOOKS) {
+		if (!fright.cover() && fright.from() != null && s.repicks < REPICKS && !TakeCover.pathsLeft(now, false)
+			&& ++s.turnedAway < TURNED_AWAY) {
+			// (enough ways looked for this tick, across the town: it looks for somewhere else next look; put off
+			// TURNED_AWAY looks running, it hides where it is: below)
 			return fright;
 		}
 		s.still = 0;
+		if (fright.cover()) {
+			if (!level.canSeeSky(v.blockPosition().above())) {
+				// under a roof already, if not quite where it was going: it stays where it is
+				Fright in = new Fright(v.blockPosition(), fright.child(), fright.until(), true, fright.speed(), null, false);
+				FRIGHTS.put(id, in);
+				return in;
+			}
+			FRIGHTS.remove(id);
+			STALLS.remove(id);
+			stopWalkTo(v, fright.to());
+			TakeCover.gaveUp(id, fright.to(), now);
+			return null;
+		}
 		BlockPos to = null;
-		if (fright.from() != null && s.repicks < REPICKS) {
+		if (fright.from() != null && s.repicks < REPICKS && s.turnedAway < TURNED_AWAY) {
 			s.repicks++;
-			to = outOfDen(level, v);
+			to = outOfDen(level, v, now);
 			if (to == null) {
-				to = reachableAway(v, fright.from());
+				to = reachableAway(v, fright.from(), now);
+			}
+			if (to == null && !TakeCover.pathsLeft(now, false) && ++s.turnedAway < TURNED_AWAY) {
+				// (cut short by the town's searches this tick, not found wanting: again next look)
+				s.repicks--;
+				s.still = STALL_LOOKS;
+				return fright;
+			}
+			if (to != null) {
+				s.turnedAway = 0;
 			}
 		}
 		if (to == null) {
-			// nowhere it can get to: it hides where it is a while, rather than run on the spot
-			s.repicks = REPICKS;
-			s.cornered = now + CORNERED_TICKS;
+			// nowhere it can get to (or put off too often): it hides where it is a while, rather than run on the spot
+			corner(s, now);
 			to = v.blockPosition();
 		}
 		Fright moved = new Fright(to, null, fright.until(), fright.cover(), fright.speed(), fright.from(), fright.heard());
 		FRIGHTS.put(id, moved);
 		return moved;
+	}
+
+	/** It found nowhere to run ({@code s}, its stall): it hides where it is for {@link #CORNERED_TICKS}, no more looks for elsewhere. */
+	private static void corner(Stall s, long now) {
+		s.repicks = REPICKS;
+		s.turnedAway = 0;
+		s.cornered = now + CORNERED_TICKS;
 	}
 
 	/** {@code v} found nowhere to run lately ({@link #headway}): it stays where it is. */
@@ -331,7 +467,7 @@ public final class Frights {
 		if (f == null || f.cover()) {
 			return;
 		}
-		BlockPos to = f.from() == null ? null : reachableAway(v, f.from());
+		BlockPos to = f.from() == null ? null : reachableAway(v, f.from(), level.getGameTime());
 		Fright moved = new Fright(to != null ? to : v.blockPosition(), null, f.until(), false, f.speed(), f.from(), f.heard());
 		FRIGHTS.put(v.getUUID(), moved);
 		flee(level, v, moved);
@@ -349,15 +485,18 @@ public final class Frights {
 		}
 	}
 
-	/** A spot {@code v} can walk to, about {@link #RUN} blocks off and away from {@code from}; null if it finds none. */
-	private static @Nullable BlockPos reachableAway(Villager v, Vec3 from) {
+	/**
+	 * A spot {@code v} can walk to, about {@link #RUN} blocks off and away from {@code from}; null if it finds none, or the
+	 * ways that may be looked for this tick ran out first ({@link TakeCover#spendPath}).
+	 */
+	private static @Nullable BlockPos reachableAway(Villager v, Vec3 from, long now) {
 		for (int i = 0; i < AWAY_TRIES; i++) {
 			Vec3 p = LandRandomPos.getPosAway(v, RUN, 7, from);
 			if (p == null) {
 				continue;
 			}
 			BlockPos at = BlockPos.containing(p);
-			if (reaches(v, at)) {
+			if (reaches(v, at, now) == Boolean.TRUE) {
 				return at;
 			}
 		}
@@ -365,15 +504,26 @@ public final class Frights {
 	}
 
 	/** Down in a speakeasy ({@link Underworld#wayOut}): the spot up beside its hatch, if {@code v} has a path there; else null. */
-	private static @Nullable BlockPos outOfDen(ServerLevel level, Villager v) {
+	private static @Nullable BlockPos outOfDen(ServerLevel level, Villager v, long now) {
 		BlockPos out = Underworld.wayOut(level, v.position());
-		return out != null && reaches(v, out) ? out : null;
+		return out != null && reaches(v, out, now) == Boolean.TRUE ? out : null;
 	}
 
-	/** {@code v} has a whole path to {@code at}. */
-	private static boolean reaches(Villager v, BlockPos at) {
+	/**
+	 * {@code v} has a whole path to {@code at}; null if it wasn't looked for, the ways that may be looked for this tick
+	 * being spent ({@link TakeCover#spendPath}, shared with those going in out of the night).
+	 */
+	private static @Nullable Boolean reaches(Villager v, BlockPos at, long now) {
+		if (!TakeCover.spendPath(now, false)) {
+			return null;
+		}
 		Path path = v.getNavigation().createPath(at, 1);
 		return path != null && path.canReach();
+	}
+
+	/** {@code who} is at {@code to}: within {@link #ARRIVED} across, and about its height. */
+	private static boolean arrived(Entity who, BlockPos to) {
+		return across(who.position(), Vec3.atBottomCenterOf(to)) < ARRIVED && Math.abs(who.getY() - to.getY()) < 2.0;
 	}
 
 	private static double across(Vec3 a, Vec3 b) {
@@ -544,17 +694,27 @@ public final class Frights {
 		}
 		Fright fright = new Fright(had != null ? had.to() : to, had != null ? had.child() : null, until, true, hurry ? SPEED : WALK, null, false);
 		FRIGHTS.put(v.getUUID(), fright);
-		flee(level, v, fright);
+		if (had == null) {
+			// (only stays in longer if it was on its way already: the walk is kept up once a look by tick, which sees first
+			// whether it got anywhere: headway)
+			flee(level, v, fright);
+		}
 	}
 
 	/**
 	 * It takes fright from something at {@code from}: where it'll run (home if that's near and not toward it, else away),
 	 * and with which child: its own if one is near (always), else now and then the nearest. {@code heard}: it caught the
-	 * fright from a neighbour.
+	 * fright from a neighbour. Its way is looked for within the town's ways for this tick ({@link TakeCover#spendPath});
+	 * past them it keeps on where it was already running, or (newly frightened) runs straight away from it, its way
+	 * unchecked ({@link #headway} sees to one that gets nowhere; the game's search for that walk is held back if it fails,
+	 * {@link WalkSearches}). Where it found it has no way to and nowhere else, it isn't sent there: it keeps on where it was
+	 * running, or hides where it is.
 	 */
 	private static Fright frighten(ServerLevel level, Villager v, Vec3 from, long now, boolean heard) {
 		// (one that found nowhere to run just now hides where it is: headway)
 		boolean cornered = cornered(v, now), was = scared(v.getUUID());
+		Fright had = FRIGHTS.get(v.getUUID());
+		BlockPos running = was && had != null ? had.to() : null;
 		if (!was) {
 			// (it's running scared while its way is looked for, so the way may climb a ladder and open what's on it: Passages#passes)
 			FRIGHTS.put(v.getUUID(), new Fright(v.blockPosition(), null, now + HIDE_TICKS, false, SPEED, from, heard));
@@ -569,16 +729,40 @@ public final class Frights {
 			&& home.get().pos().distSqr(danger) > v.blockPosition().distSqr(danger)) {
 			to = home.get().pos();
 		}
-		BlockPos den = cornered ? null : outOfDen(level, v);
+		BlockPos den = cornered ? null : outOfDen(level, v, now);
 		if (den != null) {
 			// down in a speakeasy: up the ladder and out of it
 			to = den;
-		} else if (!cornered && !reaches(v, to)) {
-			// (a tree, a wall or a cliff in the way, or the top of a trunk: somewhere it can get to instead, if there is one;
-			// headway sees to one stuck all the same)
-			BlockPos reachable = reachableAway(v, from);
+		} else if (!cornered) {
+			Boolean reaches = reaches(v, to, now);
+			BlockPos reachable = null;
+			if (reaches == Boolean.FALSE) {
+				// (a tree, a wall or a cliff in the way, or the top of a trunk: somewhere it can get to instead, if there is one;
+				// headway sees to one stuck all the same)
+				reachable = reachableAway(v, from, now);
+			}
 			if (reachable != null) {
 				to = reachable;
+			} else if (reaches == Boolean.FALSE) {
+				// (no way there, and none found elsewhere: not sent where it can't get to)
+				boolean there = running != null
+					&& (arrived(v, running) || across(v.position(), Vec3.atBottomCenterOf(running)) <= NEAR_SPOT);
+				if (running != null && !running.equals(to) && !there) {
+					// (still on its way to where it was running: it keeps on there, and isn't looked at again before
+					// half its hiding is up, being away from its spot)
+					to = running;
+				} else {
+					to = v.blockPosition();
+					if (TakeCover.pathsLeft(now, false)) {
+						// (looked everywhere it might, not cut short: nowhere to go, it hides where it is, with no more looks
+						// for elsewhere a while. Cut short, it hides there this look and looks again the next, within the
+						// shared budget, so a monster closing in isn't waited out standing still.)
+						corner(STALLS.computeIfAbsent(v.getUUID(), k -> new Stall()), now);
+					}
+				}
+			} else if (reaches == null && running != null) {
+				// (no more ways looked for this tick: it keeps running where it was)
+				to = running;
 			}
 		}
 		UUID child = null;
@@ -623,17 +807,88 @@ public final class Frights {
 			// running for its life: it sprints (and so does the child it takes)
 			Emergencies.hurry(v);
 		}
+		Stall s = STALLS.computeIfAbsent(v.getUUID(), k -> new Stall());
 		if (fright.child() != null && level.getEntity(fright.child()) instanceof Villager c && c.isAlive()) {
 			if (!fright.cover()) {
 				Emergencies.hurry(c);
 			}
-			if (v.distanceToSqr(c) > 4.0) {
-				BehaviorUtils.setWalkAndLookTargetMemories(v, new EntityTracker(c, false), fright.speed(), 1);
+			Fright own = FRIGHTS.get(c.getUUID());
+			if (own != null) {
+				// (the child runs its own way: one goal, not the parent going between its own spot and the child, its way asked
+				// for at each turn. Frightened, the child is followed to where it's running, and they hide there together; only
+				// going in, the child goes its own way in, and the parent runs its own way)
+				fright = new Fright(own.cover() ? fright.to() : own.to(), null, fright.until(), fright.cover(), fright.speed(), fright.from(), fright.heard());
+				FRIGHTS.put(v.getUUID(), fright);
+			} else if (walkFailed(v, s, c.getUUID())) {
+				// (no way to the child: it goes on without it, rather than ask for the same way again and again)
+				fright = new Fright(fright.to(), null, fright.until(), fright.cover(), fright.speed(), fright.from(), fright.heard());
+				FRIGHTS.put(v.getUUID(), fright);
+			} else if (v.distanceToSqr(c) > 4.0) {
+				if (!walkingTo(v, c, fright.speed())) {
+					BehaviorUtils.setWalkAndLookTargetMemories(v, new EntityTracker(c, false), fright.speed(), 1);
+				}
+				s.sent = c.getUUID();
 				return;
+			} else if (!arrived(c, fright.to()) && walkFailed(c, s.child(c.getUUID()), fright.to())) {
+				// (the child can't get there: it's left, rather than its way asked for again and again)
+				fright = new Fright(fright.to(), null, fright.until(), fright.cover(), fright.speed(), fright.from(), fright.heard());
+				FRIGHTS.put(v.getUUID(), fright);
+			} else {
+				walk(c, s.child(c.getUUID()), fright.to(), fright.speed());
 			}
-			BehaviorUtils.setWalkAndLookTargetMemories(c, fright.to(), fright.speed(), 1);
 		}
-		BehaviorUtils.setWalkAndLookTargetMemories(v, fright.to(), fright.speed(), 1);
+		walk(v, s, fright.to(), fright.speed());
+	}
+
+	/**
+	 * {@code who} walks to {@code to} at {@code speed}: not set again if that's its walk already (nothing new to look for),
+	 * nor if it's the walk the game just gave up on ({@link #walkFailed}: {@link #headway} sees to that one), nor if it's
+	 * there already with no other walk. {@code s}, its stall (a child's, of the one taking it along), notes where it was sent.
+	 */
+	private static void walk(LivingEntity who, Stall s, BlockPos to, float speed) {
+		if (arrived(who, to) && !who.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
+			// (there: the game's note that it couldn't reach it may still be set, the spot's own block being no floor)
+			s.sent = null;
+			return;
+		}
+		if (walkFailed(who, s, to)) {
+			return;
+		}
+		s.sent = to;
+		if (!walkingTo(who, to, speed)) {
+			BehaviorUtils.setWalkAndLookTargetMemories(who, to, speed, 1);
+		}
+	}
+
+	/** {@code who}'s walk is to {@code target} (a block, or that entity) at {@code speed} already. */
+	static boolean walkingTo(LivingEntity who, Object target, float speed) {
+		Optional<WalkTarget> walk = who.getBrain().getMemoryInternal(MemoryModuleType.WALK_TARGET);
+		if (walk == null || walk.isEmpty() || walk.get().getSpeedModifier() != speed) {
+			return false;
+		}
+		PositionTracker at = walk.get().getTarget();
+		return target instanceof Entity e ? at instanceof EntityTracker t && t.getEntity() == e
+			: at instanceof BlockPosTracker && at.currentBlockPosition().equals(target);
+	}
+
+	/**
+	 * The game gave up on {@code who}'s walk to {@code target} (a spot, or a child's UUID), last sent there by {@link #walk}:
+	 * MoveToTargetSink found no whole way there (it sets {@code CANT_REACH_WALK_TARGET_SINCE}, and only a way that reaches, or
+	 * getting there, clears it; MCA clears it too when the walk is to somewhere else), walked as far as it could, and erased
+	 * the walk ({@code WALK_TARGET}). Set again, the same way would be searched for again at once, and fail again.
+	 */
+	private static boolean walkFailed(LivingEntity who, Stall s, Object target) {
+		return target.equals(s.sent) && !who.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)
+			&& who.getBrain().hasMemoryValue(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
+	}
+
+	/** {@code v} stops walking to {@code to}, if that's where it was going (a spot it gave up on: {@link #headway}). */
+	private static void stopWalkTo(Villager v, BlockPos to) {
+		Optional<WalkTarget> walk = v.getBrain().getMemoryInternal(MemoryModuleType.WALK_TARGET);
+		if (walk != null && walk.isPresent() && walk.get().getTarget() instanceof BlockPosTracker && walk.get().getTarget().currentBlockPosition().equals(to)) {
+			v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+			v.getNavigation().stop();
+		}
 	}
 
 	/** A spot on the ground {@link #RUN} blocks from {@code monster}, the way {@code v} already is from it. */
@@ -861,7 +1116,9 @@ public final class Frights {
 		}
 		if (Temperaments.fearless(v) && !v.isBaby() && !NobleTyrants.shelters(v)) {
 			Faction f = Factions.get(level.getServer(), attack.faction);
-			if (Comrades.target(v) == null && (f == null || monster(level, v, f) == null) && !v.blockPosition().closerThan(attack.at, BRAVE_NEAR)) {
+			if (Comrades.target(v) == null && (f == null || monster(level, v, f) == null) && !v.blockPosition().closerThan(attack.at, BRAVE_NEAR)
+				&& !walkingTo(v, attack.at, SPEED) && !WalkSearches.failedLately(v, attack.at, now)) {
+				// (not on its way there already, nor just found no way there: either way no fresh search asked for)
 				BehaviorUtils.setWalkAndLookTargetMemories(v, attack.at, SPEED, 2);
 			}
 			return;
