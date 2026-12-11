@@ -450,6 +450,13 @@ final class GreatWars {
 		edit(server, l -> withPledges(l, with(l.pledges(), Integer.toString(faction), new Pledge(war, principal))));
 	}
 
+	/** {@code faction} is no longer pledged to any side (it became another realm's fiefdom, and fights under its overlord now). */
+	static void unpledge(MinecraftServer server, int faction) {
+		if (pledgedTo(server, faction) >= 0) {
+			edit(server, l -> withPledges(l, with(l.pledges(), Integer.toString(faction), null)));
+		}
+	}
+
 	/** The principal {@code faction} (a realm at the head of its own side) is pledged to, or -1. */
 	static int pledgedTo(MinecraftServer server, int faction) {
 		Pledge p = ledger(server).pledges().get(Integer.toString(faction));

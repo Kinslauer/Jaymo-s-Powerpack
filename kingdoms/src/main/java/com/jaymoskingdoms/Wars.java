@@ -106,6 +106,10 @@ public final class Wars {
 	static final boolean HUNT_ENEMY_PLAYERS = true;
 	/** The longest overlord chain followed. */
 	static final int MAX_CHAIN = 16;
+	/** After a war ends because both sides turned out to be one, the same two can't be put at war again for this long (ticks: two minutes). */
+	static final long JOINED_GUARD_TICKS = 2400L;
+	/** When a war between each pair of principals ({@link WarData#pair}) last ended because they were one side (game time). */
+	private static final java.util.Map<String, Long> JOINED_AT = new java.util.HashMap<>();
 
 	/** The terms of a peace. */
 	enum Terms {
@@ -127,6 +131,7 @@ public final class Wars {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			WarParties.clear();
 			Banners.clear();
+			JOINED_AT.clear();
 		});
 		Banners.register();
 		// (0.7.224) creeds, tension, great wars
@@ -165,6 +170,21 @@ public final class Wars {
 			f = Factions.get(server, f.overlord());
 		}
 		return false;
+	}
+
+	/**
+	 * Principals {@code a} and {@code b} are one side: the same realm heads both, or one is beneath the other (a fiefdom,
+	 * or a realm pledged to the other's side in a war). A war between such two ends at once ({@link #check}), so none is
+	 * ever started between them ({@link #syncRelations}).
+	 */
+	static boolean oneSide(MinecraftServer server, Faction a, Faction b) {
+		return top(server, a).id() == top(server, b).id() || onSide(server, a.id(), b.id()) || onSide(server, b.id(), a.id());
+	}
+
+	/** A war between principals {@code a} and {@code b} ended a moment ago because they were one side. */
+	private static boolean joinedLately(int a, int b, long now) {
+		Long at = JOINED_AT.get(WarData.pair(a, b));
+		return at != null && now >= at && now - at < JOINED_GUARD_TICKS;
 	}
 
 	/** (0.7.224) The principal {@code f} fights under: its top, or the one its top is pledged to in a great war. */
@@ -310,7 +330,7 @@ public final class Wars {
 			return "message.jaymoskingdoms.war.not_realm";
 		}
 		Faction a = top(server, from), d = top(server, on);
-		if (a.id() == d.id()) {
+		if (a.id() == d.id() || joinedLately(a.id(), d.id(), Factions.level(server).getGameTime())) {
 			return "message.jaymoskingdoms.war.same_side";
 		}
 		if (Raids.horizontal(a.seat(), d.seat()) >= Raids.NO_ROAD) {
@@ -386,10 +406,16 @@ public final class Wars {
 	/**
 	 * Keeps the stored relations in step with the wars: WAR between every pair of realms on opposite sides of a war
 	 * under way; a stored war that no war accounts for (an operator's, from {@code /kingdom relation}) becomes a war
-	 * under way at once; pairs no longer at war are set neutral.
+	 * under way at once; pairs no longer at war are set neutral (a fiefdom and its overlord allied).
+	 *
+	 * <p>A stored war is only adopted between two genuinely opposed sides, by the same test that ends a war whose sides
+	 * have become one ({@link #oneSide}), and not when a war under way already has the two on opposite sides (a realm
+	 * pledged to a side fights in that war, not one of its own). Otherwise a stale WAR left over from a conquest would be
+	 * declared, ended as "one realm" and declared again every few seconds.
 	 */
 	static void syncRelations(MinecraftServer server) {
 		List<Faction> realms = Factions.all(server).stream().filter(f -> f.type().isRealm() && !f.fallen()).toList();
+		long now = Factions.level(server).getGameTime();
 		// adopt stored wars nobody declared
 		for (int i = 0; i < realms.size(); i++) {
 			for (int j = i + 1; j < realms.size(); j++) {
@@ -398,8 +424,9 @@ public final class Wars {
 					continue;
 				}
 				Faction pa = top(server, a), pb = top(server, b);
-				if (pa.id() != pb.id() && between(server, pa.id(), pb.id()) == null) {
-					long now = Factions.level(server).getGameTime();
+				if (!oneSide(server, pa, pb) && between(server, pa.id(), pb.id()) == null && activeBetween(server, a.id(), b.id()) == null
+					&& !joinedLately(pa.id(), pb.id(), now) && !WarData.truce(server, pa.id(), pb.id(), now)
+					&& GreatWars.pledgedTo(server, pa.id()) < 0 && GreatWars.pledgedTo(server, pb.id()) < 0) {
 					int id = WarData.book(server).nextId();
 					War war = new War(id, Side.of(pa.id()), Side.of(pb.id()), now, now, true, -1, 0L);
 					WarData.update(server, book -> {
@@ -419,7 +446,8 @@ public final class Wars {
 			}
 			for (Faction a : members(server, war.attacker().principal())) {
 				for (Faction d : members(server, war.defender().principal())) {
-					if (a.id() != d.id()) {
+					// (a realm counted on both sides, or two of one side, are never at war with each other)
+					if (a.id() != d.id() && !oneSide(server, top(server, a), top(server, d))) {
 						desired.add(WarData.pair(a.id(), d.id()));
 					}
 				}
@@ -433,7 +461,8 @@ public final class Wars {
 				if (want && stored != Relation.WAR) {
 					Relations.set(server, a.id(), b.id(), Relation.WAR);
 				} else if (!want && stored == Relation.WAR) {
-					Relations.set(server, a.id(), b.id(), Relation.NEUTRAL);
+					boolean liege = a.overlord() == b.id() || b.overlord() == a.id();
+					Relations.set(server, a.id(), b.id(), liege ? Relation.ALLIED : Relation.NEUTRAL);
 				}
 			}
 		}
@@ -466,7 +495,10 @@ public final class Wars {
 					a == null || a.fallen() ? name(server, war.attacker().principal()) : name(server, war.defender().principal())));
 				continue;
 			}
-			if (top(server, a).id() == top(server, d).id() || onSide(server, a.id(), d.id()) || onSide(server, d.id(), a.id())) {
+			if (oneSide(server, a, d)) {
+				// the same two (or their heads) aren't put at war again straight away
+				JOINED_AT.put(WarData.pair(a.id(), d.id()), now);
+				JOINED_AT.put(WarData.pair(top(server, a).id(), top(server, d).id()), now);
 				end(server, war, Component.translatable("message.jaymoskingdoms.war.ended_joined", a.name(), d.name()));
 				continue;
 			}
@@ -745,6 +777,8 @@ public final class Wars {
 			Relations.set(server, target.id(), target.overlord(), Relation.NEUTRAL);
 		}
 		Relations.vassalize(server, target.id(), takerSide);
+		// a realm that was pledged to the losing side now fights under its new overlord
+		GreatWars.unpledge(server, target.id());
 		syncRelations(server);
 		KingdomEvents.announce(server, Component.translatable("message.jaymoskingdoms.war.seat_changes", target.name(), name(server, takerSide))
 			.withStyle(ChatFormatting.GOLD));
@@ -840,10 +874,27 @@ public final class Wars {
 		}
 	}
 
+	/**
+	 * {@code war} is over (already struck from the book): the WAR it put between the realms of its two sides is lifted
+	 * (a fiefdom and its overlord allied again), so it can't be taken for a new war nobody declared. Pairs still at war
+	 * in another war get it back at the next {@link #syncRelations}. Called while its pledges still stand.
+	 */
+	private static void clearWar(MinecraftServer server, War war) {
+		for (Faction a : members(server, war.attacker().principal())) {
+			for (Faction d : members(server, war.defender().principal())) {
+				if (a.id() != d.id() && a.relation(d.id()) == Relation.WAR) {
+					boolean liege = a.overlord() == d.id() || d.overlord() == a.id();
+					Relations.set(server, a.id(), d.id(), liege ? Relation.ALLIED : Relation.NEUTRAL);
+				}
+			}
+		}
+	}
+
 	/** Ends {@code war} with nothing changing hands (a side fell, or both ended up on one side, or an operator ended it). */
 	static void end(MinecraftServer server, War war, Component why) {
 		WarData.updateWar(server, war.id(), w -> null);
 		Banners.dropWar(server, war.id());
+		clearWar(server, war);
 		GreatWars.ended(server, war, -1, null);
 		syncRelations(server);
 		KingdomEvents.announce(server, why.copy().withStyle(ChatFormatting.GOLD));
@@ -861,9 +912,12 @@ public final class Wars {
 		}
 		WarData.updateWar(server, war.id(), w -> null);
 		Banners.dropWar(server, war.id());
+		clearWar(server, war);
 		int lead = win.score() - lose.score();
 		Terms t = terms(server, war, winner, lead, decisive);
 		GreatWars.Goal goal = GreatWars.goal(server, war, winner);
+		// the truce first, so the peace holds from this moment
+		WarData.setTruce(server, win.principal(), lose.principal(), level.getGameTime() + TRUCE_TICKS * goal.truce());
 		boolean great = GreatWars.great(server, war);
 		Faction w = Factions.get(server, win.principal()), l = Factions.get(server, lose.principal());
 		List<Component> said = new ArrayList<>();
@@ -879,6 +933,7 @@ public final class Wars {
 					Relations.set(server, l.id(), l.overlord(), Relation.NEUTRAL);
 				}
 				Relations.vassalize(server, l.id(), w.id());
+				GreatWars.unpledge(server, l.id());
 				said.add(Component.translatable(Terms.VASSAL.key(), l.name(), w.name()));
 			}
 		}
@@ -889,7 +944,6 @@ public final class Wars {
 		if (t != Terms.VASSAL && w != null && l != null) {
 			Relations.set(server, w.id(), l.id(), Relation.RIVAL);
 		}
-		WarData.setTruce(server, win.principal(), lose.principal(), level.getGameTime() + TRUCE_TICKS * goal.truce());
 		KingdomEvents.announce(server, Component.translatable("message.jaymoskingdoms.war.peace", name(server, win.principal()),
 			name(server, lose.principal()), Component.translatable(reason), win.score(), lose.score()).withStyle(ChatFormatting.GOLD));
 		for (Component line : said) {
