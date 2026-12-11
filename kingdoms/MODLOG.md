@@ -24305,3 +24305,17 @@ When a whaler start (or a new capital or second town) has to raise a town where 
 - **Illager blood**: drawn as a vanilla illager (pillager or vindicator texture by UUID) at illager height, also in first person and the creator figure; "Fold arms" on the Powers ] wheel with illager mutters; illager hurt and death sounds; illager tongue native; axes and crossbows hit 15% harder; iron golems attack on sight; realm guards attack on sight unless sworn to the realm or standing 100+; living illagers spare them unless struck; towns mind them like a half-orc unless a full mask hides it. Kit: crossbow, 12 arrows, stone axe, 3 bread.
 - Classes: RaisedPeoples (new), HornkinBlood, IllagerBlood, LifeStory (people on the Live/Road packets, wakes, kits), RoadLocks, Hails, Conversations, IllagerTalk, GreenskinLife, Barbarians, ScalebaneArcher, NetherForts (hornkinNear, raiseFor, inside), StoryGround.aheadIn, Heritage, HeritageKits, Prejudice; client LifeStoryScreen (people page), HeritageToast, GreenskinLooks, HornkinPlayerLook, IllagerPlayerBody; illagerblood mixins.
 - Built (compile + resources); not played. Untested: every wake, the Nether fort raise, a 2.7-block Hornkin in doorways, the illager mixins (renderHand, hurt/death sounds), the toast.
+
+## 0.19.29 (2026-12-11): talk wheels - one word per slice, options on buttons, no preview of your line (#3145)
+
+- **Slices**: every first-ring slice of the hail wheel, MCA's talk and the illager talk shows one word (Reply, Ask,
+  Relations, Favours, Pet, Talk/Bow/Introduce, Quests; Friendly/Introduce/Confront for strangers), shrunk to fit
+  instead of cut ("Relatio..."). A slice that stands for one option has an arm out to a vanilla button with the
+  option's whole label, as the later rings have; the button can be clicked too. The hail wheel's first ring is a
+  little bigger (48).
+- **No preview of your words**: the box under the talk wheels (MCA's talk, our talk boxes, the illager talk) that showed
+  the exact line you'd say for the option pointed at is gone (Andy's pick: no box at all). Your words only show when
+  your character says them; the quest tip still shows there when nothing is pointed at.
+- Classes: TreeWheel (slices with buttons, sliceBoxes, sliceRightRoom, sliceBelow; sayBox removed), TalkFirst (word, button;
+  preview removed), HailsClient, McaDialogueBoxMixin, TalkScreen, IllagerTalkScreen; lang talk-trees.json.
+- Built; not played.
