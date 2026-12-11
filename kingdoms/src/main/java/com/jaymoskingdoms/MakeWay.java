@@ -163,7 +163,7 @@ public final class MakeWay {
 	}
 
 	/** {@code who} can give way: awake, up, out of a fight, not at the fire, not talking with a player, not at a trade. */
-	private static boolean mayMove(PathfinderMob who) {
+	static boolean mayMove(PathfinderMob who) {
 		if (who.isSleeping() || Downed.isDowned(who) || who.getTarget() != null || Rulers.target(who) != null || who.isNoAi() || Firesides.sitting(who)
 			|| PowersCompat.isCarried(who) || McaCompat.busy(who)) {
 			return false;
@@ -216,7 +216,7 @@ public final class MakeWay {
 		return false;
 	}
 
-	private static boolean standable(ServerLevel level, BlockPos at) {
+	static boolean standable(ServerLevel level, BlockPos at) {
 		return level.getBlockState(at).getCollisionShape(level, at).isEmpty() && level.getBlockState(at.above()).getCollisionShape(level, at.above()).isEmpty()
 			&& !level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty() && level.getFluidState(at).isEmpty();
 	}

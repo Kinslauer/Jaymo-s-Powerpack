@@ -150,8 +150,9 @@ public final class Workers {
 			// (fighting AI patch 7) its band's style in a fight; rolling out of a blow (a bandit, an assassin), its brain waits
 			return true;
 		}
-		if (Hitching.brainStep(mob) || MakeWay.brainStep(mob)) {
-			// a rider leading their horse to a fence or back to it, or anyone standing aside to let someone by: its brain waits
+		if (Hitching.brainStep(mob) || MakeWay.brainStep(mob) || Elbowroom.brainStep(mob)) {
+			// a rider leading their horse to a fence or back to it, anyone standing aside to let someone by, or stepping out of
+			// a block it shared with others (Elbowroom): its brain waits
 			return true;
 		}
 		if (Emigrants.brainStep(mob)) {

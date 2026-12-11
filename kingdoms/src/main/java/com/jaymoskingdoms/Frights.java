@@ -192,6 +192,28 @@ public final class Frights {
 		return f != null && f.cover() ? f.to() : null;
 	}
 
+	/** Every spot someone is running to or going in to just now (so two aren't sent to the same one: {@link TakeCover}, {@link Elbowroom}). */
+	static java.util.Set<BlockPos> headedTo() {
+		java.util.Set<BlockPos> to = new java.util.HashSet<>();
+		for (Fright f : FRIGHTS.values()) {
+			to.add(f.to());
+		}
+		return to;
+	}
+
+	/**
+	 * {@code villager}, running or going in to a spot it shares with others, is given its own spot {@code to} instead
+	 * ({@link Elbowroom}): the same fright or cover, held as long, only somewhere else. Nothing if it has none.
+	 */
+	static void redirect(UUID villager, BlockPos to) {
+		Fright f = FRIGHTS.get(villager);
+		if (f == null) {
+			return;
+		}
+		FRIGHTS.put(villager, new Fright(to.immutable(), f.child(), f.until(), f.cover(), f.speed(), f.from(), f.heard()));
+		STALLS.remove(villager);
+	}
+
 	private static void tick(MinecraftServer server) {
 		ServerLevel level = Factions.level(server);
 		long now = level.getGameTime();
