@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-10 20:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-10 20:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3113 nanites - legs form and six legs as a loose cloud of swarm cubes (Powers, 2026-12-11)
 - [ ] #3110 nanites - legs form tail, six legs of cubes, smooth changes between forms (Powers, 2026-12-11)
 - [ ] #3108 Held heavies wind up and go on the let-go, as in Vanilla+ (Powers, 2026-12-11)
 - [ ] #3105 More weapon attacks - every weapon kind has at least four (Powers, 2026-12-10)
@@ -80,8 +81,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3023 nanite body, part 3c - Tock working beside the Mad Tinkerer (Powers, Kingdoms, 2026-12-09)
 - [ ] #3021 hunter's brews - draught window on the ] wheel, Witcher 3 refills (Powers, 2026-12-09)
 - [ ] #3020 nanite body, part 3b - Tock's voice in you (Powers, 2026-12-09)
-- [ ] #3019 nanite body, part 3a - Tock's nanites for Tinkerers only, from the Mad Tinkerer; gadgets built at the bench (Powers, Kingdoms, 2026-12-09)
-- …and 1309 older ones.
+- …and 1310 older ones.
 
 ## Health
 
