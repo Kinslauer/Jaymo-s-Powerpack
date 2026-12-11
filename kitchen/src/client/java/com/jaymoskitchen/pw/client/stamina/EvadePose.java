@@ -170,6 +170,11 @@ public final class EvadePose {
 	/** From the avatar renderer's extractRenderState. */
 	public static void extract(Entity entity, AvatarRenderState state, float partialTicks) {
 		state.setData(KEY, null);
+		if (entity instanceof Player player && com.jaymoskitchen.pw.client.combat.FieryCombatClient.rollPlaying(player)) {
+			// (as in Powers) Fiery Combat's roll clip has the body: our keyed roll laid over it as well rolled the body
+			// twice and sank it into the ground (Andy, Vanilla+ 2026-12-10)
+			return;
+		}
 		Now now = entity instanceof Player player ? now(player) : null;
 		if (now == null) {
 			if (TRACKS.size() > 256) {
