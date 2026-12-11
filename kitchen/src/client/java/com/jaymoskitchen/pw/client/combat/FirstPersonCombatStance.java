@@ -174,11 +174,18 @@ public final class FirstPersonCombatStance {
 	 * Returns {@code true} if the arm was posed and should be rendered by the caller.
 	 */
 	public static boolean poseEmptyArm(LocalPlayer player, InteractionHand hand, HumanoidArm arm, PoseStack pose, float partialTicks) {
-		if (FirstPersonCompat.bodyShown() || LedgeClient.active() || !CombatStance.on(player)) {
+		if (FirstPersonCompat.bodyShown() || LedgeClient.active()) {
 			return false;
 		}
 		boolean right = arm == HumanoidArm.RIGHT;
 		float side = right ? 1.0F : -1.0F;
+		// the grapple's hands (grabbing, its blows, straining against a hold): in or out of combat mode
+		if (FirstPersonGrapple.pose(player, hand, side, pose, partialTicks)) {
+			return true;
+		}
+		if (!CombatStance.on(player)) {
+			return false;
+		}
 		float wind = hand == InteractionHand.MAIN_HAND ? wind(player, partialTicks) : 0.0F;
 		if (!com.jaymoskitchen.pw.client.ViewToggles.stance()) {
 			// (the stance switched off on the wheel: only a held blow's wind-up draws the fist back, from vanilla's low arm)
@@ -281,8 +288,14 @@ public final class FirstPersonCombatStance {
 		return coverOff;
 	}
 
-	/** Whether the raised bare-fisted guard draws the main hand's punch itself ({@link #jab}), so vanilla's swing is left out. */
+	/**
+	 * Whether the raised bare-fisted guard draws the main hand's punch itself ({@link #jab}), or the grapple's hands are up
+	 * ({@link FirstPersonGrapple}), so vanilla's swing is left out.
+	 */
 	public static boolean ownsSwing(LocalPlayer player, InteractionHand hand) {
+		if (hand == InteractionHand.MAIN_HAND && !FirstPersonCompat.bodyShown() && !LedgeClient.active() && FirstPersonGrapple.showing(player)) {
+			return true;
+		}
 		return hand == InteractionHand.MAIN_HAND && com.jaymoskitchen.pw.client.ViewToggles.stance() && CombatStance.on(player) && !FirstPersonCompat.bodyShown()
 			&& !LedgeClient.active() && player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty();
 	}

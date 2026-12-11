@@ -84,17 +84,31 @@ public final class GuardKeyClient {
 
 	/**
 	 * Whether a press of vanilla's swap-hands is spent unused. Andy (2026-11-30): "f swap should not fire when in combat mode
-	 * across the board": in combat mode always, whatever is held and whatever key it's on. Out of it, only where it's on the
-	 * guard's key and there's something for that to raise; otherwise it swaps as ever.
+	 * across the board": in combat mode always, whatever is held and whatever key it's on. Out of it F swaps hands as ever
+	 * (Andy, 2026-12-11, as in Vanilla+), unless a power or a Kingdoms spirit has the key ({@link #live}).
 	 */
 	private static boolean noSwap(@Nullable LocalPlayer player, @Nullable KeyMapping guard, KeyMapping swap) {
 		if (player == null) {
 			return false;
 		}
-		if (ComboClashClient.active()) {
+		if (fightMode()) {
 			return true;
 		}
-		return guard != null && !guard.isUnbound() && swap.same(guard) && (GuardKey.guards(player) || powerOwns(player));
+		return guard != null && !guard.isUnbound() && swap.same(guard) && live(player);
+	}
+
+	/** Whether combat mode is on (always so without Combo Clash, whose mode it is). */
+	private static boolean fightMode() {
+		return ComboClashClient.active() || !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(com.jaymospowers.compat.ComboClashCompat.MOD_ID);
+	}
+
+	/**
+	 * Whether the guard key acts at all just now. Andy (2026-12-11, "Make Reason's F swap hands outside combat mode too"):
+	 * the guard, parry, feint, shaky block, bash, kick, grab and shield bang that ride on F wait for combat mode, as in
+	 * Vanilla+. A power's own guard or counter ({@link #powerOwns}) and a Kingdoms spirit's guard still answer it outside.
+	 */
+	private static boolean live(@Nullable LocalPlayer player) {
+		return player != null && (fightMode() || powerOwns(player) || com.jaymospowers.compat.KingdomsCompat.spiritOut(player));
 	}
 
 	/** The key's mapping (hints name its binding), or null before {@link #init}. */
@@ -102,15 +116,15 @@ public final class GuardKeyClient {
 		return key;
 	}
 
-	/** Whether the guard key is held. */
+	/** Whether the guard key is held, where it acts ({@link #live}). */
 	public static boolean down() {
 		KeyMapping k = key;
-		return k != null && k.isDown();
+		return k != null && k.isDown() && live(Minecraft.getInstance().player);
 	}
 
-	/** Whether the guard key went down this tick (for a counter: one press, one counter). */
+	/** Whether the guard key went down this tick (for a counter: one press, one counter), where it acts ({@link #live}). */
 	public static boolean pressed() {
-		return presses > 0;
+		return presses > 0 && live(Minecraft.getInstance().player);
 	}
 
 	/** Whether one of the powers has the guard key just now (its own guard or counter, not a raised weapon). */

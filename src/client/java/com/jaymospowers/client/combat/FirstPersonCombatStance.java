@@ -7,6 +7,7 @@ import com.jaymospowers.client.power.web.FirstPersonCompat;
 import com.jaymospowers.combat.Armed;
 import com.jaymospowers.combat.CombatStance;
 import com.jaymospowers.combat.GuardStances;
+import com.jaymospowers.combat.HeavyHold;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.player.LocalPlayer;
@@ -20,6 +21,11 @@ import net.minecraft.world.item.ItemStack;
  * center of the viewport stays unobstructed, gives each weapon class its own ready pose, previews your active
  * {@link GuardStances} line (High / Mid / Low) before you raise your guard, and poses the mid-fight weapon throw wind-up
  * and follow-through.
+ *
+ * <p>A held blow of the string (a heavy, {@link HeavyHold}) is drawn back while the attack key is down and goes when it's
+ * let go, as in Vanilla+ (Andy, 2026-12-10: "charged attacks ... should play the windup, then attack on release"): the
+ * weapon or fist cocks back ({@link #wind}). Only where the arms are drawn here; with First-person Model's body shown,
+ * the body's own swing is held back instead ({@code HeavyHoldClient}).
  */
 public final class FirstPersonCombatStance {
 	/** Exponential smoothing rate (per second) for weapon stance transitions so switching weapons or lines glides smoothly. */
@@ -28,7 +34,12 @@ public final class FirstPersonCombatStance {
 	/** The bare fists' guard, from vanilla's own low arm: in toward the middle, up, back toward you (blocks), tipped up, turned in, rolled (degrees). */
 	static final float FIST_IN = -0.08F, FIST_UP = 0.1F, FIST_BACK = 0.05F, FIST_TILT = -12.0F, FIST_TURN = -12.0F, FIST_ROLL = 6.0F;
 
-	private static long lastNanos;
+	/** A held blow's draw-back: ticks to fully cocked (after the tick that tells a held key from a click), and how fast the shown share follows (per second). */
+	static final float WIND_TICKS = 6.0F, WIND_FOLLOW = 22.0F;
+
+	private static long lastNanos, windNanos;
+	/** The draw-back shown just now (0 to 1), eased toward the held blow's. */
+	private static float windShown;
 	private static float curX, curY, curZ, curPitch, curYaw, curRoll;
 
 	private FirstPersonCombatStance() {
@@ -100,8 +111,8 @@ public final class FirstPersonCombatStance {
 				tPitch += 16.0F;
 				tRoll -= 12.0F;
 			}
-			// Mid-fight Q throw wind-up: cock the weapon back and up-outward
-			float wind = WeaponThrowClient.windup(partialTicks);
+			// Mid-fight Q throw wind-up, or a held blow's (HeavyHold): cock the weapon back and up-outward
+			float wind = Math.max(WeaponThrowClient.windup(partialTicks), FirstPersonCompat.bodyShown() ? 0.0F : wind(player, partialTicks));
 			if (wind > 0.001F) {
 				float ease = wind * (2.0F - wind);
 				tx += 0.12F * ease;
@@ -186,10 +197,46 @@ public final class FirstPersonCombatStance {
 			pose.rotateDegrees(Axis.XP, FIST_TILT);
 			pose.rotateDegrees(Axis.YP, side * FIST_TURN);
 			pose.rotateDegrees(Axis.ZP, side * FIST_ROLL);
+			if (hand == InteractionHand.MAIN_HAND) {
+				float wind = wind(player, partialTicks);
+				if (wind > 0.001F) {
+					cock(pose, side, wind);
+				}
+			}
 			return true;
 		}
 
 		return false;
+	}
+
+	/** The fist drawn back for a held blow: back toward you, out and a little up, turned out. */
+	private static void cock(PoseStack pose, float side, float wind) {
+		float ease = wind * (2.0F - wind);
+		pose.translate(side * 0.06F * ease, 0.04F * ease, 0.22F * ease);
+		pose.rotateDegrees(Axis.XP, 16.0F * ease);
+		pose.rotateDegrees(Axis.YP, side * -14.0F * ease);
+	}
+
+	/**
+	 * How far the local player's held blow is drawn back (0 to 1), eased so the swing coming out on the let-go starts from
+	 * it. A blow is held from {@link HeavyHold#CATCH} ticks in; it's drawn back from the tick after, so a plain click
+	 * barely moves.
+	 */
+	static float wind(LocalPlayer player, float partialTicks) {
+		HeavyHold.Hold hold = player.getAttached(HeavyHold.HOLD);
+		float want = 0.0F;
+		if (hold != null && hold.released() < 0L) {
+			float age = player.level().getGameTime() - hold.start() + partialTicks - HeavyHold.CATCH - 1.0F;
+			want = Mth.clamp(age / WIND_TICKS, 0.0F, 1.0F);
+		}
+		long now = System.nanoTime();
+		float dt = windNanos == 0L ? 0.016F : Math.min(0.1F, (now - windNanos) / 1.0E9F);
+		windNanos = now;
+		windShown += (want - windShown) * (1.0F - (float) Math.exp(-WIND_FOLLOW * dt));
+		if (want == 0.0F && windShown < 0.002F) {
+			windShown = 0.0F;
+		}
+		return windShown;
 	}
 
 	private static float smoothStep() {

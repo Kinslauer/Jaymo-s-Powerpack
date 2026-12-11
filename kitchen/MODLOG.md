@@ -3868,3 +3868,9 @@ A body lying still no longer makes the server look up its chunk the slow way eve
 - Left in Powers: legendary fish, the Fisher's Journal, personal bests and catch-and-release records. In Kitchen a torn note's hint reads in its tooltip.
 - No Tinkering in Kitchen: the metal sea rod is crafted (fishing rod + 3 iron ingots), barbed hooks are crafted (iron ingot over flint, 4), and a new Netherite Fishing Rod (smithing table upgrade of the metal rod) is the heat-proof rod for lava fishing.
 - Kitchen's chopping board fillets Kitchen's own fish as it does Powers'.
+
+## 0.8.23 (2026-12-11): Vanilla+ combat: rolls and get-ups no longer sink you into the ground; streak ends at death (#3107)
+
+- The dodge roll no longer lays Kitchen's keyed roll over Fiery Combat's roll clip (the body rolled twice and sank into the ground), as in Powers.
+- Getting back up: the first-person view rides up from your feet at a standing eye height, not from the crawling or lying camera height it starts at, so it no longer dips under the ground.
+- The hit streak ends when you die, and nothing counts while you're dead (it kept counting "Streak 4, 5, 6" on the death screen).

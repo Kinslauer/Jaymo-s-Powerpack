@@ -47,6 +47,8 @@ public final class KitchenCombat {
 		com.jaymoskitchen.pw.combat.Bash.init();
 		com.jaymoskitchen.pw.combat.GroundFight.init();
 		com.jaymoskitchen.pw.combat.Seize.init();
+		// (Vanilla+ executions) finishing a foe on the ground and low, or one whose posture is broken
+		com.jaymoskitchen.pw.core.finisher.Finishers.register();
 		com.jaymoskitchen.pw.combat.SwapString.init();
 		com.jaymoskitchen.pw.combat.Flourish.init();
 		com.jaymoskitchen.pw.combat.FieryCombat.init();

@@ -14,6 +14,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -113,87 +114,127 @@ public final class HeavyHoldClient {
 		return clip == null || clip.start == Long.MIN_VALUE ? 0.0F : HeavyHold.delay(clip.player, partial) - clip.moved;
 	}
 
-	/** Better Combat's own classes, only ever loaded when it is. */
+	/**
+	 * Better Combat's own classes, only ever loaded when it is. A held swing is paced by where it should be, not by how
+	 * fast: the swing's motion is played up to the blow's own clock ({@link HeavyHold.Hold#at}) a tick at a time, sped up
+	 * to catch up and slowed to wait. Paced only by speed, it fell behind (the swing began a moment after the blow on the
+	 * server, then crept while the server's word was on its way), so a heavy let go came through a few ticks after it had
+	 * landed (Andy, 2026-12-11: held heavies don't "animate cleanly or fire on release").
+	 */
 	private static final class Better {
 		private static final Identifier ATTACK = Identifier.fromNamespaceAndPath("bettercombat", "attack");
 		/** Slow creep while holding LMB before the server's {@code HeavyHold.HOLD} arrives (so the swing never plays out on tick 0-2). */
 		private static final float PREDICT_RATE = 0.08F;
 		/** Max ticks we hold locally waiting for server sync before letting the swing finish naturally. */
 		private static final int PREDICT_MAX_TICKS = 6;
+		/** The most a paced swing is sped up by in a tick to catch up with its blow (times its own pace). */
+		private static final float CATCH_UP = 3.0F;
+		/** How near its blow's clock a swing counts as caught up (ticks of its motion). */
+		private static final float CAUGHT = 0.05F;
 
 		/** The speeds the attack had, to go back to. */
 		private record Kept(float speed, List<net.bettercombat.client.animation.TransmissionSpeedModifier.Gear> gears) {
 		}
 
-		private static final Map<AbstractClientPlayer, Kept> KEPT = new WeakHashMap<>();
+		/** A swing being paced: its own speeds, how far into its motion it has been played (ticks), and the pace for the tick under way. */
+		private static final class Paced {
+			final Kept kept;
+			float played, rate;
+
+			Paced(Kept kept, float played) {
+				this.kept = kept;
+				this.played = played;
+			}
+		}
+
+		private static final Map<AbstractClientPlayer, Paced> PACED = new WeakHashMap<>();
 		private static final Map<AbstractClientPlayer, Long> SWING_AT = new WeakHashMap<>();
 
 		static void onSwingStart(AbstractClientPlayer player) {
-			KEPT.remove(player);
+			PACED.remove(player);
 			long now = player.level().getGameTime();
 			SWING_AT.put(player, now);
 			Minecraft minecraft = Minecraft.getInstance();
 			if (player == minecraft.player && com.jaymospowers.client.compat.ComboClashClient.attackHeld()
 				&& com.zigythebird.playeranim.api.PlayerAnimationAccess.getPlayerAnimationLayer(player, ATTACK)
 				instanceof net.bettercombat.client.animation.AttackAnimationStack stack && stack.isActive()) {
-				Kept kept = new Kept(stack.speed.speed, stack.speed.gears);
-				KEPT.put(player, kept);
-				stack.speed.set(kept.speed * PREDICT_RATE, List.of());
+				Paced paced = new Paced(new Kept(stack.speed.speed, stack.speed.gears), 0.0F);
+				PACED.put(player, paced);
+				pace(stack, paced, PREDICT_RATE);
 			}
 		}
 
 		static void tick(AbstractClientPlayer player) {
 			HeavyHold.Hold hold = player.getAttached(HeavyHold.HOLD);
-			Kept kept = KEPT.get(player);
-			if (hold == null && kept == null || !(com.zigythebird.playeranim.api.PlayerAnimationAccess.getPlayerAnimationLayer(player, ATTACK)
+			Paced paced = PACED.get(player);
+			if (hold == null && paced == null || !(com.zigythebird.playeranim.api.PlayerAnimationAccess.getPlayerAnimationLayer(player, ATTACK)
 				instanceof net.bettercombat.client.animation.AttackAnimationStack stack)) {
 				return;
 			}
-			if (kept != null && !stack.speed.gears.isEmpty()) {
+			if (paced != null && !stack.speed.gears.isEmpty()) {
 				// a new swing has set its own
-				KEPT.remove(player);
-				kept = null;
+				PACED.remove(player);
+				paced = null;
 			}
 			long now = player.level().getGameTime();
 			Long started = SWING_AT.get(player);
-			boolean localPredict = hold == null && player == Minecraft.getInstance().player
-				&& com.jaymospowers.client.compat.ComboClashClient.attackHeld()
-				&& started != null && now - started <= PREDICT_MAX_TICKS && stack.isActive();
-			if (localPredict) {
-				if (kept == null) {
-					kept = new Kept(stack.speed.speed, stack.speed.gears);
-					KEPT.put(player, kept);
-				}
-				stack.speed.set(kept.speed * PREDICT_RATE, List.of());
-				return;
+			if (paced != null) {
+				// the tick just gone
+				paced.played += paced.rate;
 			}
-			boolean over = hold == null || hold.released() >= 0L && now >= hold.released() + hold.left();
-			if (over) {
-				if (kept != null) {
-					// the blow has landed (or LMB was released early as a light): resume at full pace
-					List<net.bettercombat.client.animation.TransmissionSpeedModifier.Gear> left = new ArrayList<>();
-					float done = hold == null ? 0.0F : hold.impact();
-					for (net.bettercombat.client.animation.TransmissionSpeedModifier.Gear gear : kept.gears) {
-						left.add(new net.bettercombat.client.animation.TransmissionSpeedModifier.Gear(Math.max(0.0F, gear.time() - done), gear.speed()));
-					}
-					stack.speed.set(kept.speed, left);
-					KEPT.remove(player);
+			if (hold == null) {
+				if (paced == null) {
+					return;
+				}
+				boolean predict = player == Minecraft.getInstance().player && com.jaymospowers.client.compat.ComboClashClient.attackHeld()
+					&& started != null && now - started <= PREDICT_MAX_TICKS && stack.isActive();
+				if (predict) {
+					pace(stack, paced, PREDICT_RATE);
+					return;
+				}
+				// let go as a plain blow (or the server never held it): caught up with the time since it began, then left to itself
+				float want = started == null ? paced.played : now - started + 1.0F;
+				if (want - paced.played <= CAUGHT || !stack.isActive()) {
+					restore(stack, paced, player);
+				} else {
+					pace(stack, paced, Math.min(CATCH_UP, want - paced.played));
 				}
 				return;
 			}
-			if (kept == null) {
+			float age = now - hold.start();
+			if (paced == null) {
 				if (hold.released() >= 0L || !stack.isActive()) {
 					return;
 				}
-				kept = new Kept(stack.speed.speed, stack.speed.gears);
-				KEPT.put(player, kept);
+				// (one we didn't see begin: taken to be where the blow's clock is)
+				float played = started != null && player == Minecraft.getInstance().player ? Math.min(now - started, hold.at(age)) : hold.at(age);
+				paced = new Paced(new Kept(stack.speed.speed, stack.speed.gears), played);
+				PACED.put(player, paced);
 			}
-			float rate = HeavyHold.rate(player);
-			if (hold.released() >= 0L) {
-				// released: snap crisply through the strike into the impact frame
-				rate = Math.max(1.25F, rate);
+			float want = hold.at(age + 1.0F);
+			boolean landed = hold.released() >= 0L && now >= hold.released() + hold.left();
+			if (landed && want - paced.played <= 1.0F + CAUGHT || !stack.isActive()) {
+				// the blow has landed and the swing is with it: on at its own pace
+				restore(stack, paced, player);
+				return;
 			}
-			stack.speed.set(kept.speed * rate, List.of());
+			pace(stack, paced, Mth.clamp(want - paced.played, HeavyHold.SLOWEST, CATCH_UP));
+		}
+
+		/** The swing goes at {@code rate} of its own pace for the coming tick. */
+		private static void pace(net.bettercombat.client.animation.AttackAnimationStack stack, Paced paced, float rate) {
+			paced.rate = rate;
+			stack.speed.set(paced.kept.speed * rate, List.of());
+		}
+
+		/** The swing goes on at its own speeds, from as far into it as it has been played. */
+		private static void restore(net.bettercombat.client.animation.AttackAnimationStack stack, Paced paced, AbstractClientPlayer player) {
+			List<net.bettercombat.client.animation.TransmissionSpeedModifier.Gear> left = new ArrayList<>();
+			for (net.bettercombat.client.animation.TransmissionSpeedModifier.Gear gear : paced.kept.gears) {
+				left.add(new net.bettercombat.client.animation.TransmissionSpeedModifier.Gear(Math.max(0.0F, gear.time() - paced.played), gear.speed()));
+			}
+			stack.speed.set(paced.kept.speed, left);
+			PACED.remove(player);
 		}
 	}
 }
