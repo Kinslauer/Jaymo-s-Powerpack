@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-10 22:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 00:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -80,7 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3025 nanite body, part 4 - powers open bit by bit, minerals, the Swarm's swarm (Powers, Kingdoms, 2026-12-09)
 - [ ] #3024 storm of fire - Cinderfall and the storm behind Rain of Fire (Powers, Kingdoms, 2026-12-09)
 - [ ] #3023 nanite body, part 3c - Tock working beside the Mad Tinkerer (Powers, Kingdoms, 2026-12-09)
-- …and 1312 older ones.
+- …and 1278 older ones.
 
 ## Health
 
