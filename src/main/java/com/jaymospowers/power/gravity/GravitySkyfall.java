@@ -158,7 +158,7 @@ final class GravitySkyfall {
 			e -> e != player && e.isAlive() && !e.isSpectator() && !(e instanceof ArmorStand) && e.distanceToSqr(center) <= AbilityPower.size(player, RADIUS) * AbilityPower.size(player, RADIUS)
 				&& !(e instanceof ServerPlayer p && p.isCreative()))) {
 			skyfall.lifted.add(living.getId());
-			living.setNoGravity(true);
+			com.jaymospowers.core.HeldAloft.lift(living);
 			living.resetFallDistance();
 			GravityPower.touch(living, player);
 			if (living instanceof Mob mob) {
@@ -225,7 +225,7 @@ final class GravitySkyfall {
 				if (skyfall.rider && (owner == null || !owner.isAlive() || owner.level() != level)) {
 					skyfall.rider = false;
 					if (owner != null) {
-						owner.setNoGravity(false);
+						com.jaymospowers.core.HeldAloft.release(owner);
 					}
 				}
 				// falling up, struggling
@@ -276,7 +276,7 @@ final class GravitySkyfall {
 				Entity e = level.getEntity(id);
 				if (!(e instanceof LivingEntity living) || !living.isAlive()) {
 					if (e != null) {
-						e.setNoGravity(false);
+						com.jaymospowers.core.HeldAloft.release(e);
 					}
 					ids.remove();
 					continue;
@@ -287,7 +287,7 @@ final class GravitySkyfall {
 						continue;
 					}
 					skyfall.dropped.add(id);
-					living.setNoGravity(false);
+					com.jaymospowers.core.HeldAloft.release(living);
 					skyfall.slamFrom.put(id, living.getY());
 					push(living, new Vec3(0.0, -SLAM, 0.0));
 					continue;
@@ -344,7 +344,7 @@ final class GravitySkyfall {
 				for (int id : skyfall.lifted) {
 					Entity e = level.getEntity(id);
 					if (e != null) {
-						e.setNoGravity(false);
+						com.jaymospowers.core.HeldAloft.release(e);
 					}
 				}
 				level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, skyfall.center.x, skyfall.center.y + 0.5, skyfall.center.z, 2, 4.0, 0.5, 4.0, 0.0);
@@ -398,14 +398,14 @@ final class GravitySkyfall {
 		}
 		skyfall.rider = true;
 		RIDES.remove(player.getUUID());
-		player.setNoGravity(true);
+		com.jaymospowers.core.HeldAloft.lift(player);
 		player.resetFallDistance();
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 0.8F, 0.6F);
 	}
 
 	/** The rise is over and the rider stays up: no weight at all while Weightless lasts. */
 	private static void hover(ServerPlayer player) {
-		player.setNoGravity(false);
+		com.jaymospowers.core.HeldAloft.release(player);
 		push(player, Vec3.ZERO);
 		player.resetFallDistance();
 		RIDES.put(player.getUUID(), new Ride(player.level().dimension(), player.level().getGameTime()));
@@ -464,7 +464,7 @@ final class GravitySkyfall {
 		for (Skyfall skyfall : SKYFALLS) {
 			if (skyfall.rider && skyfall.owner.equals(player.getUUID())) {
 				skyfall.rider = false;
-				player.setNoGravity(false);
+				com.jaymospowers.core.HeldAloft.release(player);
 			}
 		}
 	}

@@ -231,7 +231,7 @@ public final class ChronoTimeStop {
 		for (Map.Entry<UUID, Pin> e : stop.pins.entrySet()) {
 			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
 			if (player != null) {
-				player.setNoGravity(e.getValue().noGravity);
+				com.jaymospowers.core.HeldAloft.restore(player, e.getValue().noGravity);
 				player.connection.resetFlyingTicks();
 			}
 		}
@@ -308,7 +308,7 @@ public final class ChronoTimeStop {
 				// caught now (or respawned, or back from a dimension change: a new player object), pinned where they are
 				pin = new Pin(player, player.position(), pin != null ? pin.noGravity : player.isNoGravity());
 				pins.put(player.getUUID(), pin);
-				player.setNoGravity(true);
+				com.jaymospowers.core.HeldAloft.lift(player);
 			}
 			Vec3 spot = pin.spot;
 			player.setDeltaMovement(Vec3.ZERO);

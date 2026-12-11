@@ -333,9 +333,9 @@ public final class WebWhip {
 			kind = OVERHEAD;
 		}
 		Whip whip = new Whip(target.getId(), hand, kind, now, target.position(), !target.isNoGravity(), midair, player.isNoGravity());
-		target.setNoGravity(true);
+		com.jaymospowers.core.HeldAloft.lift(target);
 		if (midair) {
-			player.setNoGravity(true);
+			com.jaymospowers.core.HeldAloft.lift(player);
 			hover(player);
 		}
 		WHIPS.put(player.getUUID(), whip);
@@ -379,7 +379,7 @@ public final class WebWhip {
 		Whip whip = new Whip(target.getId(), hand, SPIN, now, target.position(), !target.isNoGravity(), false, player.isNoGravity());
 		Vec3 away = target.position().subtract(player.position());
 		whip.angle = Math.atan2(away.z, away.x);
-		target.setNoGravity(true);
+		com.jaymospowers.core.HeldAloft.lift(target);
 		WHIPS.put(player.getUUID(), whip);
 		player.setAttached(WebPower.line(hand), new WebLine(WebLine.YANK, target.getBoundingBox().getCenter(), target.getId()));
 		level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.FISHING_BOBBER_THROW, SoundSource.PLAYERS, 1.0F, 1.3F);
@@ -698,7 +698,7 @@ public final class WebWhip {
 			}
 		}
 		if (whip.hover && !whip.hadNoGravity) {
-			player.setNoGravity(false);
+			com.jaymospowers.core.HeldAloft.release(player);
 		}
 		if (target == null) {
 			return;
@@ -709,7 +709,7 @@ public final class WebWhip {
 			return;
 		}
 		if (whip.hadGravity) {
-			target.setNoGravity(false);
+			com.jaymospowers.core.HeldAloft.release(target);
 		}
 	}
 
