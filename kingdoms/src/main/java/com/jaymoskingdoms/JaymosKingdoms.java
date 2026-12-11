@@ -43,6 +43,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (0.7.281) first, so a use or hit another listener answers still counts: villagers just dealt with don't teleport
 		Attention.register();
 		ChunkReads.register();
+		PregenPacing.register();
 		FantasyArmorCompat.register();
 		Headsmen.register();
 		SetSigns.register();
