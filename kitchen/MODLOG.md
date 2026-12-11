@@ -3990,3 +3990,21 @@ An air combo no longer crashes the server when a blow sets off another one in th
 
 - Chopping a body up where it lies now always gives at least one of the animal's food drops. Before, the rough job's halving could leave you with only hide or bones.
 - A butcher block, a meat hook and a village butcher still give more.
+
+## 0.8.40 (2026-12-11): Loot and gear drop where no body is left (#3149)
+
+- **Fix**: a mob that died where Kitchen leaves no body (the Other World, or one unmade by a vaporizing blow from Jaymo's Powers) dropped nothing: its death loot and the gear it would have dropped were caught for a corpse that never appeared. Now it drops them loose where it died, as the game has it.
+- `LivingEntityMixin`: the death-loot catch skips mobs in a no-body place (`Corpses.inNoCorpseZone`); and if a mob is marked to leave no body only after its loot was caught, what was caught (and the gear kept on for the body) drops loose instead of vanishing with it.
+- Built in CI; not played.
+
+## 0.8.41 (2026-12-11): Vanilla+ strings: new weapon swings and sixteen punches (#3153)
+
+- The Strings screen (] wheel) has more swings to set a string from, beyond each weapon family's own Fiery swings:
+  - **Pommel strike**: swords, rapiers, daggers. **High backhand cut**: swords, axes, daggers, claws. **Spinning chop**: swords, axes, maces.
+  - **Rising cut**: greatswords, axes, staves, polearms. **Reaper's chop**: greatswords, hammers, polehammers. **Shove and thrust**: spears, polearms, polehammers, staves.
+  - **Quick chop**: axes, maces. **Rising hack**: axes, hammers. **Switch-blade cut**: daggers, claws.
+- **Fists** can pick any of 16 punches alongside the gauntlet's own blows: jab, cross, tight lead and rear hooks, uppercut, long straight, pull counter, lead hook to the body, shovel hook, lead uppercut, double jab, jab to the body, stepping straight, overhand, check hook and cross to the body. Each has its own animation from the fist stance, and in first person lead punches come off the lead hand, hooks sweep in, uppercuts rise and body shots go in low.
+- **Body shots** count double against a foe's poise, so it flinches sooner.
+- The new swings are as quick as their family's own, and a held click still makes any of them a heavy or a launcher. All are open from the start.
+- Classes: pw/combat/StringMoves (new), CombatMode (Family.pace, extras), StringPicks (options, allowed), ClashPoise/Poise (share), client StringsScreen, FirstPersonCombatStance; clips from tools/kitchen_string_clips.py.
+- Built; not played.

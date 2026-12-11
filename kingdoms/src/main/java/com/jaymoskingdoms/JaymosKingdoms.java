@@ -639,6 +639,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("class attachments: {} {} {} {}", Classes.CLASS, Classes.WRIT_BOUGHT, ClassesSeen.SEEN, ClassesSeen.TOLD);
 		// 0.7.57: heritage (Origins remade: picked between MCA's destiny and the class) and its attachment
 		Heritage.register();
+		// (heritage faces, 2026-12-11) a Stoneborn's stones grow back and are trimmed with a pickaxe
+		StoneGrowth.register();
 		StoneSense.register();
 		// (Mythos c2) the Thief's Smoke Screen, the Tinkerer's Siege Mark, the fire Sorcerer's volley and flame shot
 		ScreenGlow.register();

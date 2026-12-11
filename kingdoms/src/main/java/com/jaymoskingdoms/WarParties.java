@@ -230,7 +230,8 @@ final class WarParties {
 	private static void consider(MinecraftServer server, ServerLevel level, long now) {
 		RandomSource random = level.getRandom();
 		for (War war : WarData.wars(server)) {
-			if (!war.active()) {
+			if (!war.active() || Wars.joined(server, war)) {
+				// (a war whose sides have since joined, waiting on Wars.check to end it, sends no one)
 				continue;
 			}
 			for (int side : new int[] {war.attacker().principal(), war.defender().principal()}) {
@@ -256,10 +257,14 @@ final class WarParties {
 		Faction target = null, from = null;
 		double best = Double.MAX_VALUE;
 		for (Faction t : Wars.members(server, enemy)) {
-			if (!level.isPositionEntityTicking(t.seat()) || (!anywhere && !Raids.playerNear(level, t.seat(), PLAYER_RANGE))) {
+			if (Wars.onSide(server, t.id(), side) || !level.isPositionEntityTicking(t.seat()) || (!anywhere && !Raids.playerNear(level, t.seat(), PLAYER_RANGE))) {
+				// (a realm on our own side too, its seat changed hands or its overlord pledged, is never our target)
 				continue;
 			}
 			for (Faction f : ours) {
+				if (f.id() == t.id()) {
+					continue;
+				}
 				double d = Raids.horizontal(f.seat(), t.seat());
 				if (d < best) {
 					best = d;
@@ -278,6 +283,10 @@ final class WarParties {
 	private static @Nullable Party start(ServerLevel level, War war, int side, Faction from, Faction target, @Nullable BlockPos musterAt, int extra) {
 		MinecraftServer server = level.getServer();
 		RandomSource random = level.getRandom();
+		if (from.id() == target.id() || Wars.onSide(server, target.id(), side)) {
+			// (never a realm's party against itself or its own side)
+			return null;
+		}
 		BlockPos muster = musterAt != null ? musterAt : muster(level, side, Wars.otherSide(war, side), from, target);
 		if (muster == null) {
 			return null;
@@ -510,6 +519,9 @@ final class WarParties {
 			Faction target = null;
 			double best = Double.MAX_VALUE;
 			for (Faction t : Wars.members(server, Wars.otherSide(war, side))) {
+				if (t.id() == mine.id() || Wars.onSide(server, t.id(), side)) {
+					continue;
+				}
 				double d = Raids.horizontal(mine.seat(), t.seat());
 				if (d < best) {
 					best = d;
@@ -893,7 +905,8 @@ final class WarParties {
 		}
 		party.lastAt = soldiers.getFirst().blockPosition();
 		boolean joined = !party.players.isEmpty();
-		if ((!raid && (war == null || !war.active() || target == null || target.fallen())) || from == null || from.fallen() || goal == null
+		if ((!raid && (war == null || !war.active() || target == null || target.fallen() || target.id() == party.faction
+			|| Wars.onSide(server, target.id(), party.side))) || from == null || from.fallen() || goal == null
 			|| now - party.started > (joined ? JOINED_MAX_TICKS : PARTY_MAX_TICKS)) {
 			withdraw(party, soldiers, from, now);
 			Sieges.end(level, party);
@@ -1249,6 +1262,28 @@ final class WarParties {
 	}
 
 	/** (Formations' home squads) whether {@code id} is out with a war party. */
+	/**
+	 * {@code soldier} is out on a war party against the side of {@code faction} (the people it would be a danger to): the
+	 * townsfolk of a town it marches on drop their chores, mourning and idling for it ({@link Frights#menace}), as for a
+	 * monster. Not a homestead raid's, nor one passing through friends.
+	 */
+	static boolean againstSide(MinecraftServer server, net.minecraft.world.entity.Mob soldier, int faction) {
+		if (faction < 0 || !(soldier instanceof Worker)) {
+			return false;
+		}
+		for (Party party : ACTIVE.values()) {
+			if (!party.soldiers.contains(soldier.getUUID())) {
+				continue;
+			}
+			if (party.war < 0 || party.faction == faction) {
+				return false;
+			}
+			War war = WarData.war(server, party.war);
+			return war != null && war.active() && Wars.sideOf(server, war, faction) == Wars.otherSide(war, party.side);
+		}
+		return false;
+	}
+
 	static boolean marching(UUID id) {
 		for (Party party : ACTIVE.values()) {
 			if (party.soldiers.contains(id)) {

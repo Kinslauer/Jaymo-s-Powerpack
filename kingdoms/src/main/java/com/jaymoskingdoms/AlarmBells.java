@@ -138,8 +138,11 @@ public final class AlarmBells {
 			&& !Downed.isDowned(m) && !Bloodshed.routed(m) && Comrades.target(m) == null);
 		for (Mob guard : guards) {
 			LivingEntity near = nearestFoe(level, guard);
+			// the cried foe, with none nearer, only if it's within the call's reach of this guard: a foe the crier saw far
+			// out (a spider 190 m off) sent guards walking into the town's walls after it, blind, until they gave up
 			LivingEntity target = near != null ? near
-				: (!Senses.ignored(guard, foe) && (guard.hasLineOfSight(foe) || aboveGround(level, guard.blockPosition(), foe)) ? foe : null);
+				: (!Senses.ignored(guard, foe) && guard.distanceToSqr(foe) <= CALL_REACH * CALL_REACH
+					&& (guard.hasLineOfSight(foe) || aboveGround(level, guard.blockPosition(), foe)) ? foe : null);
 			if (target != null) {
 				turnOn(guard, target);
 			}

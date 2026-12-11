@@ -36,6 +36,11 @@ abstract class IhgMcaHairMixin<S extends HumanoidRenderState, M extends Humanoid
 	@Inject(method = "renderFinal", at = @At("HEAD"), cancellable = true)
 	private void jaymoskingdoms$ihg(PoseStack pose, SubmitNodeCollector collector, int light, S state, float tickDelta, boolean visible, boolean glowing,
 		CallbackInfo ci) {
+		if (com.jaymoskingdoms.client.StoneLook.hidesHair(state)) {
+			// (heritage faces, 2026-12-11) a Stoneborn's head is stone: no hair (McaStoneHairMixin)
+			ci.cancel();
+			return;
+		}
 		HairAppearance a = IhgHair.of(state);
 		if (a == null || HairCover.covered(state)) {
 			return;

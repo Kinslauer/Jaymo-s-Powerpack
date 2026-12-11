@@ -191,7 +191,7 @@ public final class VillagerLooks {
 			if (look.heritage() == Heritage.Kind.EMBERBORN && look.style() == null) {
 				collector.order(2).submitModel(glowing, state, poseStack, RenderTypes.eyes(EmberLook.MARKS), lightCoords, OverlayTexture.NO_OVERLAY, -1, null,
 					state.outlineColor);
-				Identifier eyes = eyes(state, EmberLook.EYE_GLOW, EmberLook.EYES);
+				Identifier eyes = eyes(state, EmberLook.EYE_GLOW, EmberLook.EYES, McaEyes.Paint.IRIS);
 				collector.order(2).submitModel(glowing, state, poseStack, RenderTypes.eyes(eyes), lightCoords, OverlayTexture.NO_OVERLAY, -1, null,
 					state.outlineColor);
 				return;
@@ -211,11 +211,23 @@ public final class VillagerLooks {
 				collector.order(2).submitModel(glowing, state, poseStack, RenderTypes.eyes(style != null ? style.glow() : kind.glow[look.variant()]), lightCoords,
 					OverlayTexture.NO_OVERLAY, look.glow(), null, state.outlineColor);
 			}
+			HeritageLooks.Eyes eyeKind = HeritageLooks.eyesOf(kind, style);
+			McaEyes.Paint still = HeritageLooks.stillPaint(eyeKind);
+			int stillColor = style != null && style.stockEyes() != null ? style.eyeColor() : kind != null ? kind.eyeColor : 0;
+			if (still != null && stillColor != 0 && McaCompat.LOADED) {
+				// (2026-12-11) eyes that don't glow, painted over MCA's: a Sylvan's coloured iris, the Hollow's dead film, a Skeleton's sockets
+				Identifier painted = McaEyes.painted(state, stillColor, still);
+				if (painted != null) {
+					collector.order(1).submitModel(glowing, state, poseStack, RenderTypes.entityCutout(painted), lightCoords, OverlayTexture.NO_OVERLAY, -1, null,
+						state.outlineColor);
+				}
+			}
+			McaEyes.Paint litPaint = HeritageLooks.litPaint(eyeKind);
 			if (look.eyesLit() && style != null && style.stockEyes() != null) {
-				collector.order(2).submitModel(glowing, state, poseStack, RenderTypes.eyes(eyes(state, style.eyeColor(), style.stockEyes())), lightCoords,
+				collector.order(2).submitModel(glowing, state, poseStack, RenderTypes.eyes(eyes(state, style.eyeColor(), style.stockEyes(), litPaint)), lightCoords,
 					OverlayTexture.NO_OVERLAY, look.glow(), null, state.outlineColor);
 			} else if (look.eyesLit() && kind != null && kind.stockEyes != null) {
-				collector.order(2).submitModel(glowing, state, poseStack, RenderTypes.eyes(eyes(state, kind.eyeColor, kind.stockEyes)), lightCoords,
+				collector.order(2).submitModel(glowing, state, poseStack, RenderTypes.eyes(eyes(state, kind.eyeColor, kind.stockEyes, litPaint)), lightCoords,
 					OverlayTexture.NO_OVERLAY, look.glow(), null, state.outlineColor);
 			}
 			if (look.halo() && look.heritage() == Heritage.Kind.DIVINE) {
@@ -239,10 +251,9 @@ public final class VillagerLooks {
 				HeritageLooks.fins(poseStack, collector, lightCoords, model, look.variant(), look.glow() != 0, !keep.head, !keep.arms);
 			}
 			if (kind == HeritageLooks.Kind.STONEBORN) {
-				// (0.7.443) cracks over the face and chest, and the heavy brow
+				// (0.7.443) cracks over the face and chest; the stones are StoneLook's
 				collector.order(1).submitModel(marks, state, poseStack, RenderTypes.entityCutout(HeritageLooks.STONE_CRACKS), lightCoords,
 					OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor);
-				HeritageLooks.brow(poseStack, collector, lightCoords, marks);
 			}
 			if (kind == HeritageLooks.Kind.BIOBUILT) {
 				// (0.7.443) more than marks: the first form's horns, beak, claws and growths, and its tail
@@ -289,10 +300,10 @@ public final class VillagerLooks {
 		return (HumanoidModel<S>) McaLookModels.glow(parent);
 	}
 
-	/** Glowing eyes: an MCA villager's own ({@link McaEyes}), anyone else's the stock spots. */
-	private static Identifier eyes(Object state, int color, Identifier stock) {
+	/** Glowing eyes: an MCA villager's own ({@link McaEyes}, the iris or a socket's pinprick), anyone else's the stock spots. */
+	private static Identifier eyes(Object state, int color, Identifier stock, McaEyes.Paint paint) {
 		if (McaCompat.LOADED) {
-			Identifier mca = McaEyes.glowing(state, color);
+			Identifier mca = McaEyes.painted(state, color, paint);
 			if (mca != null) {
 				return mca;
 			}

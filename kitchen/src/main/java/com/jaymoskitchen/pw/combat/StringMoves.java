@@ -1,0 +1,121 @@
+package com.jaymoskitchen.pw.combat;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The swings a string can be set to beyond its family's own Fiery ones (Andy's Vanilla+ picks, 2026-12-11: the main pack's
+ * new punches and weapon swings brought over). Each is a clip of ours ({@code player_animations/string_*.json}, written
+ * by {@code tools/kitchen_string_clips.py}) and belongs to the weapon kinds it fits ({@link #kinds}); it swings at the pace
+ * of its family's own first swing (vk3: "like the family swing nearest them: same speed, damage and reach"), and a held
+ * click still makes it a heavy or a launcher. In a string it's {@link #EXTRA} plus its place here ({@link #code}), past
+ * every family's own swings.
+ * <ul>
+ * <li>Weapon swings: the pommel strike, backhand cut, spinning chop, rising cut, overhead chop and shove thrust (the main
+ * pack's six), and our own quick chop, rising hack and switch-blade cut (Better Combat's are not ours to ship).</li>
+ * <li>Punches, for fists only: all sixteen of the main pack's boxer, each its own clip from the fist stance. Body shots
+ * ({@link #body}) aim low and count double against the foe's poise ({@link CombatMode}).</li>
+ * </ul>
+ */
+public enum StringMoves {
+	// ---- weapon swings: the clip's blow comes at tick 10 ----------------------------------------------------------------
+	POMMEL_STRIKE("pommel_strike", 10, Shape.STRAIGHT, false, false, "sword", "rapier", "dagger"),
+	BACKHAND_CUT("backhand_cut", 10, Shape.HOOK, false, false, "sword", "axe", "dagger", "claw"),
+	SPINNING_CHOP("spinning_chop", 10, Shape.OVERHAND, false, false, "sword", "axe", "mace"),
+	RISING_CUT("rising_cut", 10, Shape.RISING, false, false, "greatsword", "axe", "staff", "polearm"),
+	OVERHEAD_CHOP("overhead_chop", 10, Shape.OVERHAND, false, false, "greatsword", "hammer", "polehammer"),
+	SHOVE_THRUST("shove_thrust", 10, Shape.STRAIGHT, false, false, "spear", "polearm", "polehammer", "staff"),
+	QUICK_CHOP("quick_chop", 6, Shape.OVERHAND, false, false, "axe", "mace"),
+	RISING_HACK("rising_hack", 8, Shape.RISING, false, false, "axe", "hammer"),
+	SWITCH_BLADE_CUT("switch_blade_cut", 8, Shape.HOOK, false, false, "dagger", "claw"),
+	// ---- punches (fists): the blow comes at tick 4 (the double jab's second at 5) ---------------------------------------
+	JAB("jab", 4, Shape.STRAIGHT, true, false, StringPicks.FISTS),
+	CROSS("cross", 4, Shape.STRAIGHT, false, false, StringPicks.FISTS),
+	LEAD_HOOK("lead_hook", 4, Shape.HOOK, true, false, StringPicks.FISTS),
+	REAR_HOOK("rear_hook", 4, Shape.HOOK, false, false, StringPicks.FISTS),
+	UPPERCUT("uppercut", 4, Shape.RISING, false, false, StringPicks.FISTS),
+	STRAIGHT("straight", 4, Shape.STRAIGHT, false, false, StringPicks.FISTS),
+	PULL_COUNTER("pull_counter", 4, Shape.STRAIGHT, false, false, StringPicks.FISTS),
+	LEAD_BODY_HOOK("lead_body_hook", 4, Shape.HOOK, true, true, StringPicks.FISTS),
+	SHOVEL_HOOK("shovel_hook", 4, Shape.RISING, true, true, StringPicks.FISTS),
+	LEAD_UPPERCUT("lead_uppercut", 4, Shape.RISING, true, false, StringPicks.FISTS),
+	DOUBLE_JAB("double_jab", 5, Shape.STRAIGHT, true, false, StringPicks.FISTS),
+	BODY_JAB("body_jab", 4, Shape.STRAIGHT, true, true, StringPicks.FISTS),
+	STEP_STRAIGHT("step_straight", 4, Shape.STRAIGHT, false, false, StringPicks.FISTS),
+	OVERHAND("overhand", 4, Shape.OVERHAND, false, false, StringPicks.FISTS),
+	CHECK_HOOK("check_hook", 4, Shape.HOOK, true, false, StringPicks.FISTS),
+	BODY_CROSS("body_cross", 4, Shape.STRAIGHT, false, true, StringPicks.FISTS);
+
+	/** Where these start among a string's swings: a family's own are numbered below it. */
+	public static final int EXTRA = 100;
+	/** A body shot counts this many times against the foe's poise (Andy's vp4: "count double toward breaking the foe's poise"). */
+	public static final float BODY_POISE = 2.0F;
+
+	/** How a swing travels, for the first-person fist ({@code FirstPersonCombatStance}). */
+	public enum Shape { STRAIGHT, HOOK, RISING, OVERHAND }
+
+	public final String id;
+	/** Ticks from the clip's start to its blow, at its own pace. */
+	public final int clipPeak;
+	public final Shape shape;
+	/** Whether the lead (off) hand throws it. */
+	public final boolean lead;
+	/** Whether it goes to the body. */
+	public final boolean body;
+	private final Set<String> kinds;
+
+	StringMoves(String id, int clipPeak, Shape shape, boolean lead, boolean body, String... kinds) {
+		this.id = id;
+		this.clipPeak = clipPeak;
+		this.shape = shape;
+		this.lead = lead;
+		this.body = body;
+		this.kinds = Set.of(kinds);
+	}
+
+	/** Its number in a string ({@link #EXTRA} plus its place). */
+	public int code() {
+		return EXTRA + ordinal();
+	}
+
+	/** Its clip's name ({@code player_animations/string_<id>.json}), and its name's lang key's last part. */
+	public String clip() {
+		return "string_" + id;
+	}
+
+	/** Whether {@code kind}'s string may be set to it. */
+	public boolean fits(String kind) {
+		return kinds.contains(kind);
+	}
+
+	/** Whether it's a punch (fists only). */
+	public boolean punch() {
+		return kinds.contains(StringPicks.FISTS);
+	}
+
+	/** The swing a string's number {@code code} stands for, or null if it's one of a family's own. */
+	public static @Nullable StringMoves of(int code) {
+		int at = code - EXTRA;
+		return at >= 0 && at < values().length ? values()[at] : null;
+	}
+
+	/** The extra swings {@code kind}'s string may be set to, in order. */
+	public static List<StringMoves> forKind(String kind) {
+		List<StringMoves> out = new ArrayList<>();
+		for (StringMoves move : values()) {
+			if (move.fits(kind)) {
+				out.add(move);
+			}
+		}
+		return out;
+	}
+
+	/** Its name in a lang key ({@code move.jaymoskitchen.string_<id>}). */
+	@Override
+	public String toString() {
+		return name().toLowerCase(Locale.ROOT);
+	}
+}

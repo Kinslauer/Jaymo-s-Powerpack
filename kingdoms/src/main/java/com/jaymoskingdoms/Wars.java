@@ -555,6 +555,13 @@ public final class Wars {
 		}
 	}
 
+	/** Whether {@code war}'s two sides have come under one crown (one now a vassal or pledge of the other): it ends at the next check. */
+	static boolean joined(MinecraftServer server, War war) {
+		Faction a = Factions.get(server, war.attacker().principal());
+		Faction d = Factions.get(server, war.defender().principal());
+		return a != null && d != null && !a.fallen() && !d.fallen() && oneSide(server, a, d);
+	}
+
 	private static void check(MinecraftServer server, ServerLevel level, long now) {
 		// leftovers of the old adopt step in existing saves: fiefdoms' pledges, and wars that only repeat an older one
 		GreatWars.dropFiefPledges(server);

@@ -475,6 +475,8 @@ public final class Lash {
 			AIMS.remove(handler.player.getUUID());
 			Run run = RUNS.remove(handler.player.getUUID());
 			if (run != null) {
+				// whatever the lash held up falls before they go
+				letDown(run, handler.player.getAttached(STATE));
 				end(run, null);
 			}
 		});
@@ -1056,6 +1058,8 @@ public final class Lash {
 			case HEAVE -> {
 				Entity target = level.getEntity(state.target());
 				if (!holdable(player, target)) {
+					// it got away mid-heave: it falls
+					letDown(run, state);
 					back(player, state, now);
 					return true;
 				}
@@ -1196,7 +1200,7 @@ public final class Lash {
 		}
 		if (liftable(target)) {
 			run.hadGravity = !target.isNoGravity();
-			target.setNoGravity(true);
+			com.jaymospowers.core.HeldAloft.lift(target);
 			player.setAttached(STATE, state.to(HEAVE, now, target.getId(), target.position(), target.position()));
 			level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.LEAD_TIED, SoundSource.PLAYERS, 1.0F, 0.8F);
 			return;
@@ -1451,7 +1455,7 @@ public final class Lash {
 		ServerPlayer player = run.player;
 		ServerLevel level = player.level();
 		if (run.hadGravity) {
-			target.setNoGravity(false);
+			com.jaymospowers.core.HeldAloft.release(target);
 		}
 		Vec3 ground = ground(level, target.position());
 		if (target instanceof LivingEntity living) {
@@ -1667,6 +1671,16 @@ public final class Lash {
 		player.setAttached(STATE, state.to(RETURN, now, -1, head, head));
 	}
 
+	/** Mid-heave, the creature held up falls (its gravity back on). */
+	private static void letDown(Run run, @Nullable State state) {
+		if (state != null && state.phase() == HEAVE && run.hadGravity) {
+			Entity target = run.player.level().getEntity(state.target());
+			if (target != null) {
+				com.jaymospowers.core.HeldAloft.release(target);
+			}
+		}
+	}
+
 	/** It's over: the lash is put away, the cooldown begins, anything held up falls. */
 	private static void end(Run run, @Nullable State state) {
 		ServerPlayer player = run.player;
@@ -1677,12 +1691,7 @@ public final class Lash {
 		if (state.kind() == FLAIL) {
 			flailThrown(player, false);
 		}
-		if (state.phase() == HEAVE && run.hadGravity) {
-			Entity target = player.level().getEntity(state.target());
-			if (target != null) {
-				target.setNoGravity(false);
-			}
-		}
+		letDown(run, state);
 		ItemStack held = player.getMainHandItem();
 		if (!run.swipe && !run.cyclone && (state.kind() == FLAIL ? isFlail(held) : isWhip(held))) {
 			int wait = run.ripped ? com.jaymospowers.mortal.ChainAxeItem.RIP_WAIT : state.kind() == FLAIL ? FLAIL_COOLDOWN : WHIP_COOLDOWN;

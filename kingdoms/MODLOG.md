@@ -24325,3 +24325,24 @@ When a whaler start (or a new capital or second town) has to raise a town where 
 - **Hatches over ladders**: MCA's villagers no longer have the trapdoor over a ladder shut on them as they reach it. It stays open while their path still goes down (or up) that ladder, and is shut behind them once they're through (`Doorways.inUse`, `McaHatchHeldMixin` on MCA's `SmarterOpenDoorsTask.closeDoors`). Andy's archer Stamen on Selholm's watchtower walked onto the shut hatch, turned back and never got down.
 - **Given-up foes stay given up**: a foe a guard or monster gave up on as out of reach or never seen (any but a player) is now let be for up to 60 s while it comes no more than 4 blocks nearer, instead of being taken up again after 10 s. No more "Creeper! Keep your distance!" / "That's Creeper seen off" loop every 15 s (`Senses.Drop`, `DROP_LONGEST`, `DROP_NEARER`). Players keep the old 10 s.
 - Tested on a headless server with a copy of Andy's tower: the guard got down from the top in about 6 s, and the hatch shut behind him. The call-out loop wasn't seen in game (no line of sight to a creeper in the test world). Not played in a client.
+
+## 0.19.31 (2026-12-11): house commissions - paid back when the town falls (#3151)
+
+- **A town falls mid-build**: a house its builders were putting up for you is now dropped the way a lost one is: before the first block you get the fee and the walk back, and always what wasn't carted of the materials you bought (into your purse, or your bank account if you're away). A gift house is offered again and the crew's camp comes down. When the site is loaded, its stakes are pulled and what was carted onto the pile goes back into your crate. A planned gift house not yet staked is offered again too. Before, the order just vanished: no money back, no re-offer, the camp and stakes left standing.
+- Classes: HouseOrders (tick's fallen-town branch, new fell and siteLoaded).
+- Built by CI; not played.
+
+## 0.19.32 (2026-12-11): heritage faces 1 - soft eyes, Stoneborn stones that grow and are trimmed (#3154)
+
+- **Eyes**: only the iris glows now, not the whole eye. Sylvan eyes are coloured and unlit (Moon elf, Changeling, Faerie and Sprite glow at night only); the Hollow and Zombie have pale filmy dead eyes; the Skeleton has dark sockets with a faint pinprick at night. Vampire, werewolf, Valor and dark eyes keep their look (`McaEyes.Paint`, `HeritageLooks.Eyes` TINT/DEAD/SOCKET).
+- **Stoneborn**: a rock layer over the whole body (Stoneborn, Obsidian, Magmavein), raised stone plates on the head and arms as real model parts, hair hidden (`StoneLook`, art from `tools/stoneborn_stones.py`). The old brow box is gone. Amethyst glints glow when attuned; Magmavein's cracks glow at night.
+- **Growing**: the stones grow a stage every two in-game days (just trimmed, grown in, grown long, overgrown). Grown long gives +2 armour and 5% slower, overgrown +4 armour and 10% slower and pushes the helmet and chestplate into the bag (`StoneGrowth`).
+- **Trimming**: hold use with a pickaxe for two seconds (sneak on nothing for yourself, or on another Stoneborn or a villager who likes you) to chip off a stage, for 1-2 cobblestone (obsidian or magma cream by look, an amethyst shard when attuned). Or ask in talk, "Trim my stone": a friend does it free, a mason for a coin (`StoneTrims`). Stoneborn villagers grow too; housed ones keep trimmed.
+- Built; not played.
+
+## 0.19.33 (2026-12-11): Villages answer a war in their streets (#3156)
+
+- Townsfolk now count an enemy's soldiers marching on their town as a danger, as they do monsters. They run from them, stop burying the dead, carrying bodies and mourning at graves, and no longer stand thinking (looking at the ground) with a fight going on around them.
+- A mourner kneeling at a grave gets up when struck, frightened or with a foe in sight.
+- A town's alarm no longer sends its guards after a foe the crier saw far away (one guard went for a spider 190 m off and walked into the town wall). Guards only take the cried foe when it's within the call's reach.
+- A realm's war party can no longer march on itself or on its own side ("A war party of Selholm marches on Selholm!"). A war whose two sides have come under one crown sends no more parties before it ends, and a party already out whose target joined its side goes home.
