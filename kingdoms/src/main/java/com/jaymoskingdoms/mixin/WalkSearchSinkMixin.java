@@ -21,9 +21,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Where a villager's walk is searched for ({@link WalkSearches}): a walk to a block whose search just failed fails at once,
- * without the search or the game's fallback search for somewhere on the way; a walk after someone is searched for at most
- * once a second. The search itself is only watched ({@code createPath} wrapped, as MCA's own {@code MixinMoveToTargetSink}
+ * Where a villager's walk is searched for ({@link WalkSearches}): a walk to a block, or after someone, whose search just
+ * failed fails at once, without the search or the game's fallback search for somewhere on the way; a walk after someone is
+ * searched for at most once a second. The search itself is only watched ({@code createPath} wrapped, as MCA's own {@code MixinMoveToTargetSink}
  * wraps it too: the two chain), never cut off midway, so MCA's notes before and after a search see every search that's made.
  */
 @Mixin(MoveToTargetSink.class)
@@ -56,7 +56,7 @@ abstract class WalkSearchSinkMixin {
 			// as the failed search left it: the walk dropped, its note that it can't be reached kept
 			brain.eraseMemory(MemoryModuleType.WALK_TARGET);
 			if (!brain.hasMemoryValue(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE)) {
-				brain.setMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, WalkSearches.failedSince(body, now));
+				brain.setMemory(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE, WalkSearches.failedSince(body, walk.get(), now));
 			}
 		}
 		// (WAIT: the walk is kept, and asked about again next tick)

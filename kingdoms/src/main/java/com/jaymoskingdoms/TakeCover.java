@@ -346,9 +346,10 @@ final class TakeCover {
 			return;
 		}
 		if (v.distanceTo(monster) > REACH) {
-			if (!Frights.walkingTo(v, monster, SPEED)) {
-				// (after it already: not set again, so the game isn't asked for a fresh way after it every look; how often
-				// its way after a moving monster is looked for again is held back where the game walks it: WalkSearches)
+			if (!Frights.walkingTo(v, monster, SPEED) && !WalkSearches.failedLately(v, monster, now)) {
+				// (after it already: not set again, so the game isn't asked for a fresh way after it every look; nor just after
+				// no way to it was found, wherever it has moved since: it stands ready for it instead. How often its way
+				// after a moving monster is looked for again is held back where the game walks it: WalkSearches)
 				BehaviorUtils.setWalkAndLookTargetMemories(v, new EntityTracker(monster, false), SPEED, 1);
 			}
 			return;

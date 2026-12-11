@@ -723,12 +723,17 @@ public final class Frights {
 				to = reachable;
 			} else if (reaches == Boolean.FALSE) {
 				// (no way there, and none found elsewhere: not sent where it can't get to)
-				if (running != null && !running.equals(to)) {
+				boolean there = running != null
+					&& (arrived(v, running) || across(v.position(), Vec3.atBottomCenterOf(running)) <= NEAR_SPOT);
+				if (running != null && !running.equals(to) && !there) {
+					// (still on its way to where it was running: it keeps on there, and isn't looked at again before
+					// half its hiding is up, being away from its spot)
 					to = running;
 				} else {
 					to = v.blockPosition();
-					if (TakeCover.pathsLeft(now, false)) {
-						// (looked everywhere it might, not cut short: nowhere to go, it hides where it is)
+					if (there || TakeCover.pathsLeft(now, false)) {
+						// (looked everywhere it might, not cut short, or already at where it was running, its danger there
+						// looked at every look: nowhere to go, it hides where it is, with no more looks for elsewhere a while)
 						corner(STALLS.computeIfAbsent(v.getUUID(), k -> new Stall()), now);
 					}
 				}
@@ -1089,7 +1094,8 @@ public final class Frights {
 		if (Temperaments.fearless(v) && !v.isBaby() && !NobleTyrants.shelters(v)) {
 			Faction f = Factions.get(level.getServer(), attack.faction);
 			if (Comrades.target(v) == null && (f == null || monster(level, v, f) == null) && !v.blockPosition().closerThan(attack.at, BRAVE_NEAR)
-				&& !walkingTo(v, attack.at, SPEED)) {
+				&& !walkingTo(v, attack.at, SPEED) && !WalkSearches.failedLately(v, attack.at, now)) {
+				// (not on its way there already, nor just found no way there: either way no fresh search asked for)
 				BehaviorUtils.setWalkAndLookTargetMemories(v, attack.at, SPEED, 2);
 			}
 			return;
