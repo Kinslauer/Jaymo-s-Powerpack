@@ -270,6 +270,19 @@ public final class Drifters {
 		return v;
 	}
 
+	/**
+	 * A raft's drifter set ashore when her trader sold her ({@link TraderRafts}): a drifter of the land from now on, who
+	 * turned up today and moves along in time like any other.
+	 */
+	static void ashore(ServerLevel level, net.minecraft.world.entity.Entity mob, BlockPos at) {
+		if (!(mob instanceof VillagerEntityMCA v) || !v.hasAttached(DRIFTER)) {
+			return;
+		}
+		v.setAttached(DRIFTER, level.getGameTime());
+		LOADED.add(v);
+		v.setHomeTo(at, SeaSites.ROAM);
+	}
+
 	/** A spot on a road leading out of {@code f}, a way from its end; null if it has none loaded. */
 	static @Nullable BlockPos onRoad(ServerLevel level, Faction f, RandomSource random) {
 		List<Roads.Road> mine = Roads.network(level.getServer()).roads().stream().filter(r -> r.a() == f.id() || r.b() == f.id()).toList();

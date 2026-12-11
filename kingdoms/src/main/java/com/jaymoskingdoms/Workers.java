@@ -133,6 +133,10 @@ public final class Workers {
 			// a road trader (the wandering trader, an MCA man now): his road, his counter, his fights and his escapes
 			return RoadTraders.step(level, w);
 		}
+		if (TraderRafts.onDeck(mob)) {
+			// the raft trader's deckhand at his station on her deck: his brain waits, but for a talk
+			return TraderRafts.handStep(mob);
+		}
 		if (McaCompat.LOADED && Adventurers.brainStep(mob)) {
 			// one of a tavern's company in its fight: its brain waits
 			return true;

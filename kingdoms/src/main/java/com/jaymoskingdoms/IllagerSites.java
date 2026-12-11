@@ -467,6 +467,10 @@ final class IllagerSites {
 							if (old != null) {
 								if (SeaSites.sailsAway(old.path()) && old.dweller().equals(plan.dwellers())) {
 									refit(level, ref, old, now);
+								} else if (old.path().equals(SeaSites.RAFT) && old.dweller().equals("abandoned")
+									&& !Raids.playerNear(level, old.box().getCenter(), HIDE_RANGE + 8.0)) {
+									// (a raft looked at before she could sail, given up as abandoned: she puts to sea now)
+									raft(level, ref, old.box(), now);
 								}
 								continue;
 							}
@@ -553,6 +557,12 @@ final class IllagerSites {
 			}
 		}
 		boolean boat = SeaSites.is(path);
+		if (path.equals(SeaSites.RAFT)) {
+			// (2026-12-11) the Ancient trader's raft puts to sea with him at her helm (TraderRafts); looked at again later
+			// while she isn't where things move
+			raft(level, ref, box, now);
+			return;
+		}
 		if (path.equals(SeaSites.SMALL_SHIP)) {
 			// a realm's fishing smack, not a place anyone lives (looked at again until a realm's harbour is in reach)
 			smack(level, ref, path, box, now);
@@ -633,6 +643,16 @@ final class IllagerSites {
 			if (camp != null) {
 				PillagerShips.putToSea(level, camp, ref, box);
 			}
+		}
+	}
+
+	/** The Ancient trader's raft put to sea ({@link TraderRafts#putToSea}), and her site put down as done, unless nothing came of it yet. */
+	private static void raft(ServerLevel level, long ref, BoundingBox box, long now) {
+		String what = TraderRafts.putToSea(level, ref, box);
+		if (what != null) {
+			MinecraftServer server = level.getServer();
+			put(server, ref, new Site(SeaSites.RAFT, box.getCenter(), box, what, -1, -1, 0, List.of(), "", now, Production.day(server)));
+			JaymosKingdoms.LOGGER.info("the {} at {}: {}", SeaSites.RAFT, box.getCenter(), what);
 		}
 	}
 
