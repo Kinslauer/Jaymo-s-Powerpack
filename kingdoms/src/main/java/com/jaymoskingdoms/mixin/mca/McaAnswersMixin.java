@@ -107,6 +107,10 @@ abstract class McaAnswersMixin {
 			// Powers' fishing: only a fisherman talks fish, the market and the contest
 			cir.getReturnValue().remove(com.jaymoskingdoms.FisherTalk.ANSWER);
 		}
+		if ("main".equals(name) && !com.jaymoskingdoms.ShipRounds.canAsk(villager)) {
+			// only someone aboard a crewed ship is asked where she is bound
+			cir.getReturnValue().remove(com.jaymoskingdoms.ShipRounds.ANSWER);
+		}
 		if ("main".equals(name) && !com.jaymoskingdoms.TideTables.canAsk(villager)) {
 			// (Solar day 8) only a Tideborn elder keeps the tide tables
 			cir.getReturnValue().remove(com.jaymoskingdoms.TideTables.ANSWER);
@@ -196,6 +200,14 @@ abstract class McaAnswersMixin {
 		if ("main".equals(name) && !com.jaymoskingdoms.ComingOver.canAsk(player, villager)) {
 			// (0.7.449) only one who came over to you lately
 			cir.getReturnValue().remove(com.jaymoskingdoms.ComingOver.ANSWER);
+		}
+		if ("main".equals(name) && !com.jaymoskingdoms.StoneTrims.canOffer(player, villager, false)) {
+			// (heritage faces, 2026-12-11) only to a Stoneborn with stone to trim, from one who likes them or a mason
+			cir.getReturnValue().remove(com.jaymoskingdoms.StoneTrims.ANSWER);
+		}
+		if ("main".equals(name) && !com.jaymoskingdoms.StoneTrims.canOffer(player, villager, true)) {
+			// (heritage faces) only to a Dryad with bark to trim, from one who likes them or a woodsman
+			cir.getReturnValue().remove(com.jaymoskingdoms.StoneTrims.ANSWER_BARK);
 		}
 		if ("main".equals(name) && !com.jaymoskingdoms.Talks.canOffer(player, villager)) {
 			// (0.7.523) only when they have something to talk of

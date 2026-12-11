@@ -153,7 +153,7 @@ public final class ShieldVault {
 	private static void asked(ServerPlayer player, int id) {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
-		if (!(level.getEntity(id) instanceof LivingEntity foe) || now < NEXT.getOrDefault(player.getUUID(), 0L) || VAULTS.containsKey(player.getUUID())
+		if (!Fights.ours(player) || !(level.getEntity(id) instanceof LivingEntity foe) || now < NEXT.getOrDefault(player.getUUID(), 0L) || VAULTS.containsKey(player.getUUID())
 			|| player.isSpectator() || Downed.isDowned(player) || player.isPassenger() || foe == player || !foe.isAlive() || !Shields.raised(foe)
 			|| foe.distanceTo(player) > REACH + SERVER_SLACK + foe.getBbWidth() + 1.0) {
 			return;

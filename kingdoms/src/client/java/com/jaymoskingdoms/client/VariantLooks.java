@@ -55,6 +55,8 @@ public final class VariantLooks {
 
 	static {
 		// variant, eye colour (0: its heritage's), eyes, particle, every, when
+		// (Andy's picks, 2026-12-11) only the night fae's eyes glow, at night; the other Sylvan's are coloured, unlit (TINT);
+		// the Zombie's are dead and filmy, the Skeleton's empty sockets with a pinprick at night
 		style(Variant.SUNFRECKLED, 0, null, null, 0, When.ALWAYS);
 		style(Variant.SKYMARKED, 0xFFCFEFFF, HeritageLooks.Eyes.DAY, ParticleTypes.WHITE_ASH, 40, When.ALWAYS);
 		style(Variant.OBSIDIAN, 0xFFC49CFF, HeritageLooks.Eyes.ALWAYS, ParticleTypes.DRIPPING_OBSIDIAN_TEAR, 40, When.ALWAYS);
@@ -75,12 +77,13 @@ public final class VariantLooks {
 		style(Variant.SWORDBILL, 0xFFC8E8FF, null, null, 0, When.WET);
 		style(Variant.FRILLBACK, 0xFFFF9030, null, FRILL_MOTE, 24, When.WET);
 		style(Variant.OLDSHELL, 0xFFE0D890, null, null, 0, When.WET);
-		style(Variant.THORNROSE, 0xFFFF7088, HeritageLooks.Eyes.ALWAYS, THORN_PETAL, 26, When.ALWAYS);
-		style(Variant.BLOSSOMKIN, 0xFFFFD0E4, HeritageLooks.Eyes.ALWAYS, ParticleTypes.CHERRY_LEAVES, 22, When.ALWAYS);
+		style(Variant.THORNROSE, 0xFFFF7088, HeritageLooks.Eyes.TINT, THORN_PETAL, 26, When.ALWAYS);
+		style(Variant.BLOSSOMKIN, 0xFFFFD0E4, HeritageLooks.Eyes.TINT, ParticleTypes.CHERRY_LEAVES, 22, When.ALWAYS);
 		style(Variant.GLOWCAP, 0xFFE8F57A, HeritageLooks.Eyes.NIGHT, GLOWCAP_SPORE, 20, When.ALWAYS);
 		style(Variant.MOSSHIDE, 0, null, ParticleTypes.SPORE_BLOSSOM_AIR, 50, When.ALWAYS);
 		style(Variant.SOULFLAME, 0xFF7CF4FF, HeritageLooks.Eyes.ALWAYS, ParticleTypes.SOUL_FIRE_FLAME, 12, When.DRY);
-		style(Variant.ASHEN, 0xFFFFD8B0, HeritageLooks.Eyes.NIGHT, ParticleTypes.ASH, 10, When.ALWAYS);
+		// (heritage faces) the Ashen's ash falls off the whole body now, more when they run or are hit: EmberAmbience
+		style(Variant.ASHEN, 0xFFFFD8B0, HeritageLooks.Eyes.NIGHT, null, 0, When.ALWAYS);
 		style(Variant.RIMEGLASS, 0xFFE8F8FF, HeritageLooks.Eyes.ALWAYS, ParticleTypes.SNOWFLAKE, 12, When.ALWAYS);
 		style(Variant.AURORA, 0xFF9CFFD0, HeritageLooks.Eyes.NIGHT, AURORA_MOTE, 14, When.NIGHT);
 		style(Variant.MOONPALE, 0xFFF4F6FF, HeritageLooks.Eyes.NIGHT, MOON_MOTE, 18, When.NIGHT);
@@ -109,15 +112,15 @@ public final class VariantLooks {
 		style(Variant.CANDYSTRIPE, 0, null, null, 0, When.ALWAYS);
 		style(Variant.BERRYGLOSS, 0, null, null, 0, When.ALWAYS);
 		// (0.7.490) the Sylvan's fae and elves
-		style(Variant.DRYAD, 0xFFB4E070, HeritageLooks.Eyes.ALWAYS, LEAF_MOTE, 30, When.ALWAYS);
+		style(Variant.DRYAD, 0xFFB4E070, HeritageLooks.Eyes.TINT, LEAF_MOTE, 30, When.ALWAYS);
 		style(Variant.CHANGELING, 0xFFC8E0A0, HeritageLooks.Eyes.NIGHT, null, 0, When.ALWAYS);
-		style(Variant.SPRITE, 0xFFC8FFE0, HeritageLooks.Eyes.ALWAYS, POLLEN_MOTE, 14, When.ALWAYS);
-		style(Variant.NYMPH, 0xFF9CF0F0, HeritageLooks.Eyes.ALWAYS, WATER_MOTE, 30, When.ALWAYS);
-		style(Variant.FAERIE, 0xFFFFC0F0, HeritageLooks.Eyes.ALWAYS, FAE_MOTE, 16, When.ALWAYS);
-		style(Variant.HIGHELF, 0xFFFFE890, HeritageLooks.Eyes.DAY, ParticleTypes.WHITE_ASH, 50, When.ALWAYS);
+		style(Variant.SPRITE, 0xFFC8FFE0, HeritageLooks.Eyes.NIGHT, POLLEN_MOTE, 14, When.ALWAYS);
+		style(Variant.NYMPH, 0xFF9CF0F0, HeritageLooks.Eyes.TINT, WATER_MOTE, 30, When.ALWAYS);
+		style(Variant.FAERIE, 0xFFFFC0F0, HeritageLooks.Eyes.NIGHT, FAE_MOTE, 16, When.ALWAYS);
+		style(Variant.HIGHELF, 0xFFFFE890, HeritageLooks.Eyes.TINT, ParticleTypes.WHITE_ASH, 50, When.ALWAYS);
 		style(Variant.MOONELF, 0xFFB0C0FF, HeritageLooks.Eyes.NIGHT, MOON_MOTE, 18, When.NIGHT);
 		// (0.7.646) Andy: "no redstone textures": a Blood Elf's motes are Powers' blood flecks
-		style(Variant.BLOODELF, 0xFFFF5060, HeritageLooks.Eyes.ALWAYS, com.jaymoskingdoms.PowersCompat.blood(0xC0182A, 0.6F), 30, When.DRY);
+		style(Variant.BLOODELF, 0xFFFF5060, HeritageLooks.Eyes.TINT, com.jaymoskingdoms.PowersCompat.blood(0xC0182A, 0.6F), 30, When.DRY);
 		// the Beastfolk's family
 		style(Variant.ARACHNID, 0xFFFF3030, HeritageLooks.Eyes.ALWAYS, null, 0, When.ALWAYS);
 		style(Variant.AVIAN, 0xFFFFE070, HeritageLooks.Eyes.DAY, ParticleTypes.CLOUD, 70, When.ALWAYS);
@@ -127,8 +130,8 @@ public final class VariantLooks {
 		style(Variant.SERPEN, 0xFFE8F060, HeritageLooks.Eyes.ALWAYS, null, 0, When.ALWAYS);
 		style(Variant.SCALEBOUND, 0xFFF0A030, HeritageLooks.Eyes.ALWAYS, null, 0, When.ALWAYS);
 		// the Hollow dead
-		style(Variant.ZOMBIE, 0xFFA8FF70, HeritageLooks.Eyes.NIGHT, null, 0, When.ALWAYS);
-		style(Variant.SKELETON, 0xFFF0F4EC, HeritageLooks.Eyes.ALWAYS, null, 0, When.ALWAYS);
+		style(Variant.ZOMBIE, 0xFFA8FF70, HeritageLooks.Eyes.DEAD, null, 0, When.ALWAYS);
+		style(Variant.SKELETON, 0xFFF0F4EC, HeritageLooks.Eyes.SOCKET, null, 0, When.ALWAYS);
 		style(Variant.WRAITH, 0xFF9CF0FF, HeritageLooks.Eyes.ALWAYS, CHILL_MOTE, 16, When.ALWAYS);
 		style(Variant.REAPER, 0xFFFF4040, HeritageLooks.Eyes.ALWAYS, ParticleTypes.SMOKE, 14, When.ALWAYS);
 	}

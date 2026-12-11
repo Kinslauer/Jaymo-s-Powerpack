@@ -446,7 +446,7 @@ final class LifeStoryScreen extends Screen {
 		if (roadOnly()) {
 			out.add(new Step(Question.ROAD, false, false));
 			Answer a = picked(Question.ROAD);
-			if (peoplesRoad(a)) {
+			if (pagedRoad(a)) {
 				out.add(Step.PEOPLE);
 			}
 			if (a != null && a.realm() && !realms.isEmpty()) {
@@ -470,7 +470,7 @@ final class LifeStoryScreen extends Screen {
 			}
 			out.add(new Step(q, false, false));
 			Answer a = picked(q);
-			if (q == Question.ROAD && peoplesRoad(a)) {
+			if (q == Question.ROAD && pagedRoad(a)) {
 				out.add(Step.PEOPLE);
 			}
 			// with no realm standing yet there's none to pick: the first to rise is the one the story names (realmName)
@@ -553,7 +553,21 @@ final class LifeStoryScreen extends Screen {
 	/** (0.7.501) Whether a birthplace's blood is one this player may be born to: an earned one (the Bio-built's vats) only once woken. */
 	private static boolean woken(Answer a) {
 		Minecraft mc = Minecraft.getInstance();
-		return a.heritage() == null || mc.player == null || Heritage.unlocked(mc.player, a.heritage());
+		return a.heritage() == null || mc.player == null || Heritage.unlocked(mc.player, a.heritage()) || peopleBorn(a.heritage());
+	}
+
+	/**
+	 * (Andy 2026-12-11, round 3 "peoplebirth", "gobbirth2") A people's birthplace is open once that people is met (an orc, a
+	 * Hornkin, an illager), the goblin's warren once the monster-born's road is ({@code RaisedPeoples#bornOpen}).
+	 */
+	private static boolean peopleBorn(Heritage.Kind kind) {
+		return switch (kind) {
+			case ORC -> unlockedRoads.contains(RaisedPeoples.PEOPLE_KEY + RaisedPeoples.People.ORC.key());
+			case HORNKIN -> unlockedRoads.contains(RaisedPeoples.PEOPLE_KEY + RaisedPeoples.People.HORNKIN.key());
+			case ILLAGER -> unlockedRoads.contains(RaisedPeoples.PEOPLE_KEY + RaisedPeoples.People.ILLAGER.key());
+			case GOBLIN -> unlockedRoads.contains(RoadLocks.key(LifeStory.Start.MONSTERBORN));
+			default -> false;
+		};
 	}
 
 	/**
@@ -619,14 +633,14 @@ final class LifeStoryScreen extends Screen {
 				}
 			}
 			// (Andy 2026-12-11) the people of the "Raised by another people" card picked, and still open
-			if (peoplesRoad(road) && !peopleOpen(draft.people)) {
+			if (peoplesRoad(road) && !peopleOpen(draft.people) || bloodRoad(road) && !bloodOpen(draft.people)) {
 				return false;
 			}
 			Classes.PlayerClass cls = youthClass();
 			return cls == null || cls.options.isEmpty() || draft.option >= 0;
 		}
 		if (s.people) {
-			return peopleOpen(draft.people);
+			return bloodPage() ? bloodOpen(draft.people) : peopleOpen(draft.people);
 		}
 		if (s.realm) {
 			return realmName(s.question) != null;
@@ -862,7 +876,7 @@ final class LifeStoryScreen extends Screen {
 
 	/** The rows the page lists: a question's answers, or the realms. */
 	private int rowCount(Step s) {
-		return s.gender ? GENDERS.length : s.question == null ? 0 : s.people ? RaisedPeoples.People.values().length : s.realm ? realms.size()
+		return s.gender ? GENDERS.length : s.question == null ? 0 : s.people ? bloodPage() ? bloodRows().size() : RaisedPeoples.People.values().length : s.realm ? realms.size()
 			: listed(s.question).size();
 	}
 
@@ -1090,6 +1104,15 @@ final class LifeStoryScreen extends Screen {
 				}
 				continue;
 			}
+			if (s.people && bloodPage()) {
+				Heritage.Kind k = bloodRows().get(i);
+				entries.add(new PickerLayout.Entry(new ItemStack(k.icon), null, Component.translatable(bornKey(k)),
+					PickerLayout.tag(bornKey(k) + ".tag"), ACCENT, false));
+				if (draft.people == k.ordinal()) {
+					pickedRow = i;
+				}
+				continue;
+			}
 			if (s.people) {
 				RaisedPeoples.People p = RaisedPeoples.People.values()[i];
 				entries.add(new PickerLayout.Entry(new ItemStack(peopleIcon(p)), null, Component.translatable(PEOPLE + p.key()),
@@ -1116,7 +1139,7 @@ final class LifeStoryScreen extends Screen {
 		this.picker.info(graphics, this.font, pickerInfo(s, shown), s.gender ? "gender" + shown : s.people ? "people." + shown : s.question + "." + shown,
 			mouseX, mouseY);
 		// (a half-orc's skin: the greenskin road's slider, under the figure, while the half-orc is the one shown)
-		boolean halfOrc = s.people && shown == RaisedPeoples.People.HALF_ORC.ordinal() && peopleOpen(shown);
+		boolean halfOrc = s.people && !bloodPage() && shown == RaisedPeoples.People.HALF_ORC.ordinal() && peopleOpen(shown);
 		GreenskinLooks.previewTone = halfOrc ? draft.tone : -1.0F;
 		if (this.tone != null) {
 			this.tone.visible = halfOrc && !this.asking;
@@ -1135,6 +1158,76 @@ final class LifeStoryScreen extends Screen {
 	// ---- (Andy 2026-12-11) the peoples' page, after the "Raised by another people" card ----------------------------------
 
 	private static final String PEOPLE = "story.jaymoskingdoms.people.";
+
+	// ---- (Andy 2026-12-11, round 3 "cards") the bloods' page, after the "Of another blood" card --------------------------
+
+	private static final String BLOODS = "story.jaymoskingdoms.bloodline.";
+
+	/** {@code road} is the "Of another blood" card, whose page picks one of the bloods woken in you. */
+	private static boolean bloodRoad(@Nullable Answer road) {
+		return road != null && road.start() == LifeStory.Start.BLOODLINE;
+	}
+
+	/** {@code road} is a card with a page after it (a people's, or a blood's). */
+	private static boolean pagedRoad(@Nullable Answer road) {
+		return peoplesRoad(road) || bloodRoad(road);
+	}
+
+	/** The page after the road is the bloods'. */
+	private static boolean bloodPage() {
+		return bloodRoad(picked(Question.ROAD));
+	}
+
+	/** The rows of the bloods' page: those of {@link BloodWakes#BLOODLINE} woken in this player, in its order. */
+	private static List<Heritage.Kind> bloodRows() {
+		Minecraft mc = Minecraft.getInstance();
+		List<Heritage.Kind> out = new ArrayList<>();
+		for (Heritage.Kind k : com.jaymoskingdoms.BloodWakes.BLOODLINE) {
+			if (com.jaymoskingdoms.BloodWakes.bloodlineOpen(mc.player, k)) {
+				out.add(k);
+			}
+		}
+		return out;
+	}
+
+	/** Whether blood {@code ordinal} (a {@link Heritage.Kind}'s) may be picked on the bloods' page. */
+	private static boolean bloodOpen(int ordinal) {
+		Heritage.Kind[] kinds = Heritage.Kind.values();
+		return ordinal >= 0 && ordinal < kinds.length && bloodRows().contains(kinds[ordinal]);
+	}
+
+	/** The lang key of {@code kind}'s birthplace (its title; {@code .tale}, {@code .short}, {@code .tag} after it). */
+	private static String bornKey(Heritage.Kind kind) {
+		for (Answer a : Question.BORN.answers()) {
+			if (a.heritage() == kind) {
+				return story(Question.BORN.key() + "." + a.key());
+			}
+		}
+		return "heritage.jaymoskingdoms." + kind.key();
+	}
+
+	/** The info panel for blood row {@code row} of the bloods' page (-1: none picked or pointed at yet). */
+	private PickerLayout.Info bloodInfo(int row) {
+		List<Component> story = new ArrayList<>();
+		List<PickerLayout.Section> sections = new ArrayList<>();
+		List<Heritage.Kind> rows = bloodRows();
+		Heritage.Kind k = row >= 0 && row < rows.size() ? rows.get(row) : null;
+		if (k == null) {
+			story.add(Component.translatable(BLOODS + "lead").withColor(Ui.DIM));
+			return new PickerLayout.Info(ItemStack.EMPTY, null, Component.translatable(BLOODS + "title"), null, ACCENT, List.of(), story, sections, null,
+				List.of(), -1);
+		}
+		story.add(Component.translatable(bornKey(k) + ".tale"));
+		List<Component> gives = new ArrayList<>();
+		Heritage.Kind was = bornAs();
+		gives.add(was == null || was == k ? Component.translatable("heritage.jaymoskingdoms." + k.key())
+			: Component.translatable("gui.jaymoskingdoms.story.people.replaces", Component.translatable("heritage.jaymoskingdoms." + k.key()),
+				Component.translatable("heritage.jaymoskingdoms." + was.key())));
+		gives.add(Component.translatable(BLOODS + "wake." + k.key()));
+		sections.add(new PickerLayout.Section(Component.translatable("gui.jaymoskingdoms.picker.strengths"), Ui.GOOD, gives));
+		return new PickerLayout.Info(new ItemStack(k.icon), null, Component.translatable(bornKey(k)),
+			PickerLayout.tag(bornKey(k) + ".tag"), ACCENT, List.of(), story, sections, null, List.of(), -1);
+	}
 
 	/** {@code road} is the card whose page picks a people. */
 	private static boolean peoplesRoad(@Nullable Answer road) {
@@ -1159,6 +1252,9 @@ final class LifeStoryScreen extends Screen {
 		}
 		if (road.makes() != null) {
 			return road.makes();
+		}
+		if (bloodRoad(road)) {
+			return bloodOpen(draft.people) ? Heritage.Kind.values()[draft.people] : null;
 		}
 		RaisedPeoples.People p = peoplesRoad(road) ? RaisedPeoples.People.of(draft.people) : null;
 		return p == null ? null : p.makes;
@@ -1217,7 +1313,7 @@ final class LifeStoryScreen extends Screen {
 			return new PickerLayout.Info(icon, null, name, null, ACCENT, List.of(), story, sections, null, paths, -1);
 		}
 		if (s.people) {
-			return peopleInfo(row);
+			return bloodPage() ? bloodInfo(row) : peopleInfo(row);
 		}
 		Answer a = row >= 0 ? listedAt(s.question, row) : null;
 		if (a == null) {
@@ -1426,12 +1522,16 @@ final class LifeStoryScreen extends Screen {
 					// (Andy 2026-12-11) and who raised you, and what you were born
 					out.add(PEOPLE + p.key() + ".tale");
 				}
+				if (q == Question.ROAD && bloodRoad(a) && bloodOpen(draft.people)) {
+					// (Andy 2026-12-11) and the blood's own birthplace
+					out.add(bornKey(Heritage.Kind.values()[draft.people]) + ".tale");
+				}
 			}
 			out.add(Voices.STORY_END);
 			return out;
 		}
 		if (s.people) {
-			return List.of(PEOPLE + "title");
+			return List.of(bloodPage() ? BLOODS + "title" : PEOPLE + "title");
 		}
 		if (s.realm) {
 			Answer a = picked(s.question);
@@ -1457,7 +1557,7 @@ final class LifeStoryScreen extends Screen {
 			Answer road = picked(Question.ROAD);
 			refused = null;
 			ClientPlayNetworking.send(new LifeStory.Road(draft.answers[Question.ROAD.ordinal()], road != null && road.realm() ? draft.roadRealm : -1, lookIndex(),
-				draft.tone, peoplesRoad(road) ? draft.people : -1));
+				draft.tone, pagedRoad(road) ? draft.people : -1));
 			quietUntil = System.currentTimeMillis() + LIVE_GRACE_MS;
 			onClose();
 			return;
@@ -1487,7 +1587,7 @@ final class LifeStoryScreen extends Screen {
 		Answer raised = picked(Question.RAISED), road = picked(Question.ROAD);
 		return new LifeStory.Live(List.copyOf(answers), raised != null && raised.realm() ? draft.raisedRealm : -1,
 			road != null && road.realm() ? draft.roadRealm : -1, lookIndex(), draft.option, draft.heritage, draft.cls, gender,
-			draft.flaws, draft.switches, draft.sparks[0] | draft.sparks[1] << 3 | draft.sparks[2] << 6, peoplesRoad(road) ? draft.people : -1);
+			draft.flaws, draft.switches, draft.sparks[0] | draft.sparks[1] << 3 | draft.sparks[2] << 6, pagedRoad(road) ? draft.people : -1);
 	}
 
 	/**
@@ -1578,6 +1678,15 @@ final class LifeStoryScreen extends Screen {
 			int row = rowAt(s, mx, my);
 			if (row >= 0) {
 				draft.gender = row;
+				click();
+				return true;
+			}
+		} else if (s.people && bloodPage()) {
+			int row = rowAt(s, mx, my);
+			List<Heritage.Kind> rows = bloodRows();
+			if (row >= 0 && row < rows.size()) {
+				draft.people = rows.get(row).ordinal();
+				draft.look = -1;
 				click();
 				return true;
 			}
@@ -2016,6 +2125,10 @@ final class LifeStoryScreen extends Screen {
 	/** (0.7.356) Shows (and picks, if it's open) road {@code i}, sliding in from {@code dir}'s side. */
 	private void pickRoad(int i, int dir) {
 		Answer a = Question.ROAD.answers().get(i);
+		if (draft.answers[Question.ROAD.ordinal()] != i) {
+			// (a page after another card picked something else)
+			draft.people = -1;
+		}
 		draft.answers[Question.ROAD.ordinal()] = i;
 		// (0.7.349) a road that fixes the heritage drops one picked over the story's
 		if (a.makes() != null || !a.onlyFor().isEmpty()) {
@@ -2265,7 +2378,7 @@ final class LifeStoryScreen extends Screen {
 			return Component.translatable(draft.explicit ? "gui.jaymoskingdoms.creator.title" : "gui.jaymoskingdoms.story.summary");
 		}
 		if (s.people) {
-			return Component.translatable(PEOPLE + "title");
+			return Component.translatable(bloodPage() ? BLOODS + "title" : PEOPLE + "title");
 		}
 		return s.realm ? Component.translatable("story.jaymoskingdoms.realm.title") : Component.translatable(story(s.question.key() + ".title"));
 	}
@@ -3243,7 +3356,8 @@ final class LifeStoryScreen extends Screen {
 			lines.add(Component.translatable("gui.jaymoskingdoms.story.look", HeritageVariants.title(kind, look)).withColor(ACCENT));
 			RaisedPeoples.People raisedBy = pickedPeople();
 			Heritage.Kind was = bornAs();
-			if (raisedBy != null && raisedBy.makes != null && was != null && was != raisedBy.makes) {
+			if (raisedBy != null && raisedBy.makes != null && was != null && was != raisedBy.makes
+				|| bloodPage() && bloodOpen(draft.people) && was != null && was != kind) {
 				// (Andy's b1) the people picked on the card's page replaces the first page's blood: the story says so
 				lines.add(Component.translatable("gui.jaymoskingdoms.story.people.replaces", Component.translatable("heritage.jaymoskingdoms." + kind.key()),
 					Component.translatable("heritage.jaymoskingdoms." + was.key())).withColor(Ui.DIM));
@@ -3376,6 +3490,21 @@ final class LifeStoryScreen extends Screen {
 			// (0.7.304) the one pointed at, before the story gives you any blood
 			int row = rowAt(s, mouseX, mouseY);
 			StoryFigure.draw(graphics, player, null, 0, List.of(), ItemStack.EMPTY, x0, y0, x1, y1, row >= 0 ? row : draft.gender);
+			return;
+		}
+		if (s.people && bloodPage()) {
+			// (Andy 2026-12-11) the blood pointed at (or picked), shown as one born to it
+			int row = rowAt(s, mouseX, mouseY);
+			List<Heritage.Kind> rows = bloodRows();
+			Heritage.Kind k = row >= 0 && row < rows.size() ? rows.get(row) : bloodOpen(draft.people) ? Heritage.Kind.values()[draft.people] : null;
+			int gender = roadOnly() ? LifeStory.FEMALE.equals(player.getAttached(LifeStory.GENDER)) ? 1 : 0 : draft.gender;
+			if (k != null) {
+				StoryFigure.draw(graphics, player, k, 0, List.of(), new ItemStack(k.icon), x0, y0, x1, y1, gender);
+			} else if (roadOnly()) {
+				StoryFigure.drawYou(graphics, player, null, look, List.of(), icon, x0, y0, x1, y1);
+			} else {
+				StoryFigure.draw(graphics, player, kind, look, List.of(), icon, x0, y0, x1, y1, gender);
+			}
 			return;
 		}
 		if (s.people) {

@@ -57,7 +57,8 @@ public final class Clash {
 	private static boolean allowDamage(LivingEntity victim, DamageSource source, float amount) {
 		if (amount <= 0.0F || !(victim.level() instanceof ServerLevel level) || !(source.getEntity() instanceof LivingEntity attacker)
 			|| source.getDirectEntity() != attacker || attacker == victim || attacker.isAlliedTo(victim) || source.isCreativePlayer()
-			|| !(source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK))) {
+			|| !(source.is(DamageTypes.PLAYER_ATTACK) || source.is(DamageTypes.MOB_ATTACK))
+			|| !Fights.blowsOurs(attacker, victim) || !Fights.lands(victim, attacker)) {
 			return true;
 		}
 		long now = level.getGameTime();

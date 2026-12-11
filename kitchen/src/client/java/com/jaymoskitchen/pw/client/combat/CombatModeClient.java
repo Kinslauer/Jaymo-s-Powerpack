@@ -35,10 +35,9 @@ import org.jspecify.annotations.Nullable;
  * The client of Kitchen's own combat mode ({@link CombatMode}; Andy's Vanilla+ pick, 2026-12-10: "build our own combat
  * mode and 3 to 4 hit strings in Kitchen"). It works as Powers' did:
  * <ul>
- * <li>Off when you join. Its key (the grave key, as in Powers) and the ] wheel's Combat Mode slot ({@link #toggle}) turn
- * it on and off for the rest of the session. A hit, or a hostile in plain sight, puts it on for a while ({@link #rouse});
- * so does a lock-on onto someone set on a fight ({@link LockOnClient#fightLock}). Anyone who can't fight just now is out
- * of it until they can.</li>
+ * <li>Off the first time, then as you last left it. Only its key (the grave key, as in Powers) and the ] wheel's Combat
+ * Mode slot ({@link #toggle}) turn it on and off (Andy's Vanilla+ pick, 2026-12-11: hits, hostiles in sight and locks no
+ * longer do). Off, you fight as in vanilla ({@code combat.Fights}). Anyone who can't fight just now is out of it until they can.</li>
  * <li>While it's on, a click is the string's next blow ({@link CombatMode.Blow}, at the lock-on or what's under the
  * crosshair), and the key held makes it a heavy; Jump held with it is the launcher (its jump is left out, {@link
  * #launcherHold}). Holding the key never throws another blow.</li>
@@ -61,17 +60,14 @@ public final class CombatModeClient {
 	private static final int AIR_TICKS = 3;
 	/** How near a foe makes a click at a block the string's rather than a dig (blocks). */
 	private static final double FIGHT_NEAR = 6.0;
-	/** How long (ticks) a hit or a hostile in sight keeps combat mode on, how far it looks (blocks), and how often (ticks). */
-	private static final int ROUSE_TICKS = 200, ROUSE_EVERY = 4;
-	private static final double ROUSE_SIGHT = 16.0;
+	/** The sounds of the switch: a blade drawn as it goes on, sheathed as it goes off (heard by you only). */
+	private static final net.minecraft.sounds.SoundEvent DRAW = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(JaymosPowers.id("armed.draw")),
+		SHEATHE = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(JaymosPowers.id("armed.sheathe"));
 
 	private static @Nullable KeyMapping key;
 	private static int airTicks;
 	/** Whether combat mode is on, and whether the player wants it on (its key, the wheel). */
 	private static boolean on, playerOn;
-	/** Until when (game time) a hit or a hostile in sight has it on, until when a hostile in sight doesn't, and the hurt time last tick. */
-	private static long rousedUntil, calmUntil;
-	private static int lastHurtTime;
 	/** {@link #yieldsAttack}, worked out once a tick. */
 	private static long yieldTick = Long.MIN_VALUE;
 	private static boolean yieldCached;
@@ -106,10 +102,8 @@ public final class CombatModeClient {
 		ClientTickEvents.END_CLIENT_TICK.register(CombatModeClient::tick);
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, minecraft) -> {
 			on = false;
-			playerOn = false;
-			rousedUntil = 0L;
-			calmUntil = 0L;
-			lastHurtTime = 0;
+			// (Vanilla+) as you last left it: off the first time
+			playerOn = com.jaymoskitchen.pw.client.ViewToggles.combatMode();
 			heldSent = false;
 			heldJumpSent = false;
 			stanceSent = false;
@@ -126,57 +120,26 @@ public final class CombatModeClient {
 		return !on;
 	}
 
-	/** The player's own switch: its key and the ] wheel's Combat Mode slot. Turning it off ends a spell a hit or a hostile put it on for. */
+	/**
+	 * The player's own switch: its key and the ] wheel's Combat Mode slot, the only things that turn it on or off (Andy's
+	 * Vanilla+ pick, 2026-12-11). It's remembered on this PC ({@link com.jaymoskitchen.pw.client.ViewToggles#combatMode}),
+	 * and a blade is heard drawn as it goes on, sheathed as it goes off; nothing is shown.
+	 */
 	public static void toggle() {
-		boolean want = !(playerOn || on);
+		boolean want = !playerOn;
 		playerOn = want;
+		com.jaymoskitchen.pw.client.ViewToggles.combatMode(want);
 		if (!want) {
-			calm();
 			// locked on one of the people fighting you: your guard goes down to them, to talk
 			LockOnClient.lowerGuard();
 		} else {
 			LockOnClient.guardDown = -1;
 		}
-	}
-
-	/** Turned off by hand: a spell it was put on for ends, and a hostile merely in sight doesn't put it back on for a while. */
-	private static void calm() {
-		rousedUntil = 0L;
-		Minecraft minecraft = Minecraft.getInstance();
-		calmUntil = minecraft.level == null ? 0L : minecraft.level.getGameTime() + ROUSE_TICKS;
-	}
-
-	/** Struck by something living, or looking at a hostile in plain view, it goes on for {@link #ROUSE_TICKS}. */
-	private static void rouse(LocalPlayer player) {
-		long now = player.level().getGameTime();
-		if (LockOnClient.guardLowered()) {
-			// guard lowered to talk: nothing rouses it until it's raised again
-			rousedUntil = 0L;
-			lastHurtTime = player.hurtTime;
-			return;
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (player != null) {
+			player.level().playLocalSound(player.getX(), player.getY(), player.getZ(), want ? DRAW : SHEATHE,
+				net.minecraft.sounds.SoundSource.PLAYERS, 0.6F, want ? 1.0F : 0.95F, false);
 		}
-		boolean hit = player.hurtTime > lastHurtTime && player.getLastDamageSource() != null
-			&& player.getLastDamageSource().getEntity() instanceof LivingEntity by && by != player;
-		lastHurtTime = player.hurtTime;
-		if (hit || now >= calmUntil && (now + player.getId()) % ROUSE_EVERY == 0 && aimingAtHostile(player)) {
-			rousedUntil = now + ROUSE_TICKS;
-		}
-	}
-
-	/** Whether {@code player} looks straight at a hostile (a monster, or a mob set on a fight) within sight, nothing between. */
-	private static boolean aimingAtHostile(LocalPlayer player) {
-		net.minecraft.world.phys.Vec3 eye = player.getEyePosition();
-		net.minecraft.world.phys.Vec3 reach = player.getLookAngle().scale(ROUSE_SIGHT);
-		net.minecraft.world.phys.Vec3 end = eye.add(reach);
-		BlockHitResult wall = player.level().clip(new net.minecraft.world.level.ClipContext(eye, end, net.minecraft.world.level.ClipContext.Block.COLLIDER,
-			net.minecraft.world.level.ClipContext.Fluid.NONE, player));
-		if (wall.getType() != HitResult.Type.MISS) {
-			end = wall.getLocation();
-		}
-		EntityHitResult seen = net.minecraft.world.entity.projectile.ProjectileUtil.getEntityHitResult(player, eye, end,
-			player.getBoundingBox().expandTowards(reach).inflate(1.0), e -> e instanceof Mob mob && mob.isAlive() && (mob instanceof Enemy || mob.isAggressive()),
-			eye.distanceToSqr(end));
-		return seen != null;
 	}
 
 	/** The attack key: in combat mode, and where the string has something to do, the next blow (vanilla's attack and digging stand aside). */
@@ -250,10 +213,8 @@ public final class CombatModeClient {
 			LockOnClient.guardDown = -1;
 		}
 		boolean fit = !player.isSpectator() && !CombatMode.cantFight(player);
-		rouse(player);
-		// your guard lowered to talk: their blows don't put it back up, only your swing, the key, or a new lock
-		boolean roused = !LockOnClient.guardLowered() && player.level().getGameTime() < rousedUntil;
-		on = fit && (playerOn || roused || LockOnClient.fightLock());
+		// (Vanilla+, Andy's pick, 2026-12-11) only your own switch puts it on: no hit, hostile in sight or lock does
+		on = fit && playerOn;
 		if (on != stanceSent && ClientPlayNetworking.canSend(CombatStance.Mode.TYPE)) {
 			stanceSent = on;
 			ClientPlayNetworking.send(new CombatStance.Mode(on));

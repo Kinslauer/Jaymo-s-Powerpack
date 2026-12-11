@@ -24331,3 +24331,144 @@ When a whaler start (or a new capital or second town) has to raise a town where 
 - **A town falls mid-build**: a house its builders were putting up for you is now dropped the way a lost one is: before the first block you get the fee and the walk back, and always what wasn't carted of the materials you bought (into your purse, or your bank account if you're away). A gift house is offered again and the crew's camp comes down. When the site is loaded, its stakes are pulled and what was carted onto the pile goes back into your crate. A planned gift house not yet staked is offered again too. Before, the order just vanished: no money back, no re-offer, the camp and stakes left standing.
 - Classes: HouseOrders (tick's fallen-town branch, new fell and siteLoaded).
 - Built by CI; not played.
+
+## 0.19.32 (2026-12-11): heritage faces 1 - soft eyes, Stoneborn stones that grow and are trimmed (#3154)
+
+- **Eyes**: only the iris glows now, not the whole eye. Sylvan eyes are coloured and unlit (Moon elf, Changeling, Faerie and Sprite glow at night only); the Hollow and Zombie have pale filmy dead eyes; the Skeleton has dark sockets with a faint pinprick at night. Vampire, werewolf, Valor and dark eyes keep their look (`McaEyes.Paint`, `HeritageLooks.Eyes` TINT/DEAD/SOCKET).
+- **Stoneborn**: a rock layer over the whole body (Stoneborn, Obsidian, Magmavein), raised stone plates on the head and arms as real model parts, hair hidden (`StoneLook`, art from `tools/stoneborn_stones.py`). The old brow box is gone. Amethyst glints glow when attuned; Magmavein's cracks glow at night.
+- **Growing**: the stones grow a stage every two in-game days (just trimmed, grown in, grown long, overgrown). Grown long gives +2 armour and 5% slower, overgrown +4 armour and 10% slower and pushes the helmet and chestplate into the bag (`StoneGrowth`).
+- **Trimming**: hold use with a pickaxe for two seconds (sneak on nothing for yourself, or on another Stoneborn or a villager who likes you) to chip off a stage, for 1-2 cobblestone (obsidian or magma cream by look, an amethyst shard when attuned). Or ask in talk, "Trim my stone": a friend does it free, a mason for a coin (`StoneTrims`). Stoneborn villagers grow too; housed ones keep trimmed.
+- Built; not played.
+
+## 0.19.33 (2026-12-11): Villages answer a war in their streets (#3156)
+
+- Townsfolk now count an enemy's soldiers marching on their town as a danger, as they do monsters. They run from them, stop burying the dead, carrying bodies and mourning at graves, and no longer stand thinking (looking at the ground) with a fight going on around them.
+- A mourner kneeling at a grave gets up when struck, frightened or with a foe in sight.
+- A town's alarm no longer sends its guards after a foe the crier saw far away (one guard went for a spider 190 m off and walked into the town wall). Guards only take the cried foe when it's within the call's reach.
+- A realm's war party can no longer march on itself or on its own side ("A war party of Selholm marches on Selholm!"). A war whose two sides have come under one crown sends no more parties before it ends, and a party already out whose target joined its side goes home.
+
+## 0.19.34 (2026-12-11): heritage faces 2 - raised faces for every heritage, Dryad bark, ember patches, zombie heads (#3157)
+
+- **Faces**: every heritage look but the Stoneborn's wears the raised face Andy approved on the mockups, as real boxes on the head (`HeritageFaces`, art and boxes from `tools/heritage_faces_game.py`, `heritage_faces/looks.json`): Sylvan ears and what grows on the brow, Verdant leaf brows (the Glowcap's caps now grow out of the arms), Frostborn icicles, Endborn brow bands and chorus knobs, Dragonblood horns and scales, Deepborn rocky brows (sculk, pale plates, geode crystals), Divine circlets with a lit star, Bio-built villagers' brow bar and plates, Rubber-folk button noses, Beastfolk muzzles, beaks and mandibles, and the Hollow's dead faces. Skin parts (ears, cheekbones) take the wearer's own skin colour. Lit parts glow always, at night or in a storm by look.
+- **Tideborn**: the new heads on the Tideborn, Reefcrowned and Abyssal (fins kept), on the Eightarm and Lanternjaw on top of their sea parts, and on the Moray, Greyfin, Swordbill and Oldshell (their old snout, bill and beak, which sat in the same place, are dropped). The other seven keep only their sea parts.
+- **Armour**: no helmet for the Reefcrowned, Chorusgrown, Geode, Scalebound and all five Dragonblood; no chestplate for the Sprite, Faerie, Avian and Arachnid (`SeaBodies`), with new villager lines when they shed it.
+- **Dryad bark** grows and is trimmed like the Stoneborn's stone: half the armour and slowing, overgrown pushes the helmet off, an axe trims it (sticks, sometimes a sapling), and "Trim my bark" in talk (a friend free, a woodsman for a coin).
+- **Emberborn**: small ember patches just proud of the skin on the head and arms, painted on the body and legs under the clothes; a soft crackle and the odd pop or bubble (`EmberAmbience`); the Ashen sheds ash every few seconds, more running or hit. Their touch never burns anyone in a hug now, and a shared bed with one thaws and warms you for a while (`EmberHugs`, `SharedBeds`, `Cantrips.warm`).
+- **Zombies**: the Zombie look's head on the game's zombies, husks and drowned and on Kitchen's risen dead players.
+- Built; not played.
+
+## 0.19.35 (2026-12-11): wars stay decided: no more war declared and called off every few seconds between allies (#3155)
+
+- **Wars no longer flicker on and off**: a realm pledged to a side in a war (by a treaty of aid or a holy war's rally)
+  no longer gets a war of its own booked against each realm of the other side, and once a fiefdom's seat is taken its
+  old war is not declared again between its new overlord and that overlord's own ally. On the Deck, two allies in one
+  war were declared at war and called "one realm" again every 5 seconds, stopping their builders and soldiers and
+  loading the server.
+- **Peace holds**: when a war ends, by peace or otherwise, the WAR between its realms is lifted at once, so the same
+  war is not booked again the moment it ends (the truce now starts before anything else).
+- A war only starts from a stored WAR between two sides that are genuinely opposed, by the same test that ends a war
+  whose sides have become one (`Wars.oneSide`); a pair whose war just ended that way can't be put at war again for two
+  minutes. A realm that becomes a fiefdom by losing its seat drops its pledge (`GreatWars.unpledge`); a fiefdom and its
+  overlord are allied again when a war between them is lifted.
+- **Worlds already caught in the loop mend themselves**: within seconds of loading, a war that only repeats an older war
+  in which a pledge already sets the same two realms against each other is folded into the oldest such war (a
+  war only counts if it was booked without the usual warm-up, and a realm counts only through its own pledge while
+  free, never its overlord's, so a war declared the usual way always stands), with nothing paid or taken, and a
+  fiefdom drops a pledge it still held to a side of a war (its overlord's side decides now).
+  (`Wars.absorbDuplicates`, `GreatWars.dropFiefPledges`, every 5 seconds with the war check.)
+- Built; not played.
+
+## 0.19.36 (2026-12-11): Villagers no longer pile into one block: one roof spot each at night, and anyone sharing a block is given room (#3160)
+
+- **What Andy saw** (2026-12-11, Fenmere at night): twenty-odd villagers stood inside one block under a roof four blocks from the bell, and two of them (Ivajlo, Natalia) died "squished too much" by the game's crowding rule. The server log's `[stall]` lines showed why: none of them had a bed, so each went in out of the dark (`TakeCover`) to the nearest roofed spot, and the nearest roofed spot was the same block for all of them. Once there they had arrived, so nothing (Unstick, MakeWay) took them for stuck.
+- **One spot each**: `TakeCover.shelter` now skips a roofed spot someone already stands in or is already going in to (`Frights.headedTo`, `Elbowroom.occupied`). With no free roof near, they stay out rather than squeeze in.
+- **Less work at night**: one already going in, or running scared, isn't given a new roof search every second (30 block checks and up to 4 path searches each, for every villager under the open sky near every town). `Frights.cover` kept the old spot anyway.
+- **Elbowroom** (new, the safeguard): once a second, any villager or folk who has shared one block with others for 3 looks (2 alone: 10 looks) is given room. All but the one nearest the middle (or one who can't move) step out to the nearest free spot within 5 blocks they can walk to, a roofed one first if they were under a roof, and stand there 5 s with their brain waiting (`Workers.step`, as `MakeWay` does). A fright or cover that sent them there is pointed at the new spot (`Frights.redirect`), so it doesn't send them back. A knot of 4+ still there after 20 s is puffed out to free spots. Asleep, down, carried, tied, fighting, at the fire or talking with a player: left alone. A knot of 3+ is logged once as `[crowd]` with each one's walk target and why. `Unstick`'s `[stall]` line shows `elbowroom` among its holds.
+- Not fixed here: almost every Fenmere villager in the log had no home (`home none, mca home none`). That's why they were all out at night. Worth its own look.
+- Built; not played.
+
+## 0.19.37 (2026-12-11): house commissions - a finished house is yours when its town falls (#3161)
+
+- **The town falls before the second half**: a house its builders had finished for you (groundwork under way, or waiting for the second half) is now yours for what you paid, with nobody left to pay the rest. It's your property, your homestead if you had none and are on, and a gift house counts as handed over. With no key to give, its doors are unlocked. A finished wing joins your house and keeps your house's key. Before, the order vanished: the house's doors stayed locked to a key you never got, and it was nobody's.
+- Waits until the house's land is loaded.
+- Classes: HouseOrders (fell, new keep).
+- Built by CI; not played.
+
+## 0.19.38 (2026-12-11): Less lag when a town takes cover at night (#3158)
+
+- A big town at night or in heavy rain no longer stalls the server while its people go under cover. Villagers still run for home or a roof, but someone already on their way in is not sent looking again every second, and someone with no roof they can reach waits a little before looking again.
+- Someone running from a monster, or going in for the night, who can't get to where they were heading no longer stands asking for the same way over and over (that was most of the lag at night with the risen dead walking through town). Someone running scared picks somewhere else to run to they can reach, or hides where they are. Someone going in who is stuck already under a roof stays put; out under the sky, they give up that spot and look for another way in a few seconds later (their home too, if that was the spot they couldn't reach).
+- Someone who ran for a spot and got there now stays and hides there, even when the spot itself was not quite somewhere they could stand (they used to run on, or give up a roof they had reached). A child taken along that can't get to where its parent is running is left rather than asked again and again. Someone going in who can't reach their home or a roof no longer goes back and forth between the two: the last few spots they gave up on are left alone for a minute. Someone hiding well away from a monster they can still see stays hidden instead of looking for somewhere new to run every few seconds, and when a whole town is frightened at once their ways are looked for a few at a time, the rest running where they already were.
+- Villagers' repeated walks (MCA's too) cost less at night: a walk to somewhere, or after someone, the villager just found no way to is not looked for again for three seconds, even if that someone has moved a step or two, and nor is the game's own try for somewhere on the way there. A walk after someone who moves (a brave villager going at a monster, a parent following a running child) has its way looked for again at most once a second. A villager that keeps being sent to two places it can't get to, by turns, is held back for both. One that got part of the way somewhere far off still walks on from there without waiting. This holds back walks sent again and again to one place or person, whatever sent them, not only running and going in; the first look for a way to somewhere new is made as ever.
+- A brave villager that finds no way to a monster (up on a wall or across water) stands ready for it for three seconds instead of looking for a way after it at every step it takes. Someone hiding at their spot with a monster after them and no way out, and nowhere else to run, hides there for ten seconds instead of looking for a way out twice a second (only once every way has been looked for; while the town's turn for looking is used up, they look again next turn).
+- Someone hiding from a monster no longer stands still while it comes at them: if it is coming nearer, is after them, or is close, they run again. A parent whose child is already running follows the child to where it is going, and they hide together, instead of going back and forth between their own spot and the child. Someone who finds no way to where they were running, and nowhere else, is not sent there anyway: they keep running where they were going, or hide where they are. Someone left waiting for a turn to look for somewhere to run hides where they are after a few turns, and everyone takes turns going first, so the same people are not always left waiting.
+
+## 0.19.39 (2026-12-11): grave gnawer - flayed, crawling humanoid look (#3163)
+
+- **Grave gnawer**: reworked into a fleshy, half-flayed crawling man. Mostly bare red muscle and sinew, with grey skin only in tight scraps over the skull, spine knobs, knuckles, shins, fingers and feet. Torn open on the ribs, back and forearms, with bright wet blood. Sunken amber-glinting eyes, bare gums and too many yellowed teeth, long grey fingers with cracked black nails and grave dirt on the tips, and a bare fleshy spine for a tail.
+- **New shape and moves**: more human proportions, knuckle-walking on long arms. Idle, walk, run, attack, lunge, feed and the knit-back (getting up after being knocked down) are all redone for the new body.
+- **Gnawer leader**: the same creature a shade or two darker, with bone spines bursting out of torn skin along its back and shoulders, and its roar redone.
+- **Spawn eggs**: both recoloured to match.
+- Model, texture and animations come from kingdoms/tools/gen_corpse_eaters.py (new kingdoms/tools/corpse_eaters/mobs_gnawer.py). Bone and animation names are unchanged, so ragdolls, the downed pose and head look still work.
+- Built; not played.
+
+## 0.19.40 (2026-12-11): place films: nearby places filmed together, smooth glide into your eyes (#3164)
+
+- **One film for places near each other**: new places waiting for their film whose boxes come within 30 blocks of each other (edge to edge, chained) now play as one film. The camera pulls out wide enough for all of them, drifts round the whole group, and every place in it counts as seen. The film runs 2 s longer for each extra place, up to 11 s (`PlaceIntros.GROUP_RANGE`, `GROUP_EXTRA_TICKS`, `GROUP_MAX_TICKS`).
+- **Nothing in a row**: a new place within 30 blocks of one you had a film for in the last 10 minutes counts as seen quietly, with no film (`RECENT_TICKS`).
+- **No lost places**: places now wait in a queue (oldest first). Before, only one place could wait, so a second one you walked into while the first was waiting never got a film.
+- **Names**: a group film writes every named place (sent there by someone, or a tale's) on a line of its own, one after another.
+- **Settle-in glide**: the mouse no longer turns you while the film flies (`FilmMouseMixin`, freed when you walk off), and your facing is set without a swing between ticks, so the glide back is no longer shaken side to side. The way back past your shoulder and into your eyes is one eased curve now, with no stop at the shoulder.
+- Only place films are grouped; boss and lore films are unchanged. `/kingdom placeintro reset` lets you see the films again.
+- Built and compiled; not played.
+
+## 0.19.41 (2026-12-11): Living seas - reefs, kelp forests, schools, light shafts, the drowned villages' wild Tideborn (#3166)
+
+- **A living sea floor** (seas/SeaFloor, feature jaymoskingdoms:sea_floor in every ocean, new chunks only): warm and lukewarm seas grow thick coral reefs broken by sand gaps (coral blocks in colour drifts, plants, fans, the game's own coral trees, claws and mounds, sea pickles, now and then a sponge); the temperate sea has reef patches. Temperate and cold seas grow kelp forests whose hearts reach the surface, seagrass meadows, a floor of sand broken by gravel and clay, boulders with glowing sea pickles, old bone, and every few chunks a rock spire or an arch. Frozen seas get the floor, spires and arches. Only natural ground is dressed (never a ruin's floor or a wreck's deck), and nothing but kelp comes within 3 blocks of the surface.
+- **More fish**: the water caps are doubled along coasts, rivers and lakes (40 fish and 10 bigger swimmers per player) and raised at open sea (48 and 12) (MonsterCapMixin).
+- **Schools** (seas/Schools, SchoolSpawnMixin): a schooling fish (cod, salmon, tropical fish, Sea Life's shoaling fish, Fish of Thieves' schooling fish) the world spawns leads a school of 6 to 10 of its kind, one pattern to a tropical school, all following it. Fish that live alone stay alone.
+- **Light under the water** (client SeaLight): in shallow water (20 blocks or less), by day and out of the rain, pale shafts hang down from the surface round you, leaning away from the Sun, swelling in and fading out, with specks drifting in them. Drawn with or without a shader pack.
+- **Clearer warm water** (client WarmWaterClearMixin): with shaders off, you see 1.7 times as far under warm and lukewarm oceans, and the water leans turquoise.
+- **The drowned villages' wild Tideborn** (ChasmTideborn): Underwater Village's sea-floor gates, houses, temples, library, tower and dungeon are home to the same wild eel- and manta-shaped Tideborn as the Abyssal Chasm. They come out of the village's own water while you're in or above one, just as hostile, and eased the same way by your standing with the Deep Ones. ChasmTideborn now registers whether or not Alex's Caves is loaded.
+- Built and compiled; checkPackMods passes. Not booted or played: reef and kelp density, spire/arch frequency, school sizes under the new caps, how the shafts look under Complementary, and the Deck's tick cost all want a look in game.
+
+## 0.19.42 (2026-12-11): nine birthplaces, the rest unlockable starts (#3168)
+
+- **Birthplace page**: only Hearthlander, Earthling, Sylvan, Emberborn, Frostborn, Nightborn, Warrior-born, Dawnborn and Rubber-folk are offered from the first day. Every other blood's birthplace comes back once it has woken in you.
+- **Stoneborn, Tideborn, Verdant, Beastfolk are earned now**: talk with one of their folk who lives in a haven of theirs (Stoneborn, Tideborn, Beastfolk), reach the Verdant World (Verdant), or kill the gorgon or grizzly that keeps a lair (Beastfolk). The blood wakes as the others do (toast on your next respawn, your children can carry it). Someone already of that blood keeps it, but their next life has to wake it again.
+- **Beastfolk havens**: savanna havens are Beastfolk; taiga and jungle havens are Beastfolk or Sylvan.
+- **Rarer folk**: outside a haven, villagers of those four bloods are a quarter as common. Havens and the Verdant World are unchanged.
+- **New birthplaces**: Stormborn (a crag village), Endborn (a house back from the End), Dragonblood (a hall on a hoard), Deepborn (the deep dark), Hollow (a grave that would not keep you), Divine-born (a village above the clouds), each shown once woken. Orc (a war camp), Hornkin (a war fort in the wastes) and Illager (an outpost in the dark woods) are shown once that people is met; the Goblin's warren once the monster-born's road is open, and it wakes you in a monster's form as that road does.
+- **"Of another blood" start**: one card, with a page after it listing the bloods woken in you (Stoneborn, Tideborn, Verdant, Beastfolk, Bio-built, Swarm, Stormborn, Endborn, Dragonblood, Deepborn, Hollow), each with its birthplace's title and tale. You are born to the one you pick: a Verdant wakes on the Verdant World, a Stoneborn in a cave under the mountains (none of the cave road's sickness), a Bio-built at the Mad Tinkerer's bench, the rest in the wild of their own land. Hard, no coin.
+- **Born in a haven** opens only when someone has talked with one of your blood in a haven of theirs (meeting one anywhere no longer counts).
+- Classes: BloodWakes (new), Heritage, LifeStory (Start.BLOODLINE, people/Divine birthplaces), RaisedPeoples (bornOpen, havenmeet), RoadLocks, BeastLairs, Havens, VillagerHeritage, LifeStoryScreen.
+- Built; not played.
+
+## 0.19.43 (2026-12-11): talk wheels: no second wheel under a talk, no raw answer ids on slice buttons (#3169)
+
+- **One wheel in a talk**: the hail wheel (left of the lock-on dot) no longer draws under a screen (chat aside). Under a
+  villager's talk box it stood beside the talk's own wheel as a second, dead wheel (Andy's clip 2026-12-11, Emrah the
+  fisherman). It takes no clicks under a screen anyway (`HailsClient#draw`).
+- **Slice buttons read as words**: a first-ring slice standing for one MCA answer (the Reply slice's "Is that so?") showed
+  the answer's id cut short ("moskingdoms_reply.general") on its button. The button now takes the label the tree's ring
+  uses, from the answer's question (`McaDialogueBoxMixin`); `TalkFirst.button` only says whether a slice has one, and
+  `TalkFirst.label` falls back to `dialogue.main.<answer>` for an MCA answer instead of cutting its id.
+- Lang sweep: `tools/check_lang_keys.py` clean; every hail act, topic, tree and talk word key and every reply topic's
+  `dialogue.main.jaymoskingdoms_reply.*` line checked present.
+- Built; not played.
+
+## 0.19.44 (2026-12-11): A place's entrance film waits until you're on firm footing (#3170)
+
+- Andy's clip (2026-12-11): swimming up to a fishing boat to climb aboard, the place's entrance film began, held him still for its first second and played on while he sank under the hull, so he came back to himself on the sea bed beneath the boat.
+- The film now waits while you're afloat or swimming, under water, on a ladder, hanging from a ledge or in the air, and plays once you stand on something (wading in the shallows counts), ride, or fly in creative. Your game refuses it in the same states too, and it's offered again shortly (`PlaceIntros.steady`, checked in `PlaceIntros` and `PlaceIntroClient.start`). The ops' `/kingdom placeintro` replay needs firm footing too.
+- Built; checked by compiling. Not played.
+
+## 0.19.45 (2026-12-11): Ship helms and routes - every crewed boat sails, "Where are you bound?" (#3171)
+
+- **Helms**: a Moog's Ocean Structures boat always gets a helm now. After the clear middle-line spots, `SeaSites.helm` tries any dry deck spot nearest an end, and last of all sets the helm in place of a deck plank. Boats rigged before with no helm are tried again the next time a player comes near.
+- **Hauling and travel ships sail**: a hauling ship or travel ship with folk aboard joins the nearest realm with a harbour and puts out from there (`ShipRounds`). Hauling ships trade harbour to harbour, travel ships carry passengers between harbours and the Tideborn isles. Each stop lasts 3 to 5 minutes, then she sails on to one of the 4 nearest harbours that aren't at war (sometimes home). She is stowed only after lying a full day with no player near. With no harbour in reach she stays put and is looked at again later.
+- **Fishing smacks**: a trip works 2 or 3 grounds, 3 to 5 minutes at each, then home. At home she ties up with her crew aboard for a stop and puts out again, and is stowed only when she lies a day with no player near.
+- **"Where are you bound?"**: a new line on the talk wheel for anyone aboard a crewed ship. The skipper names the harbour or isle (or the fishing grounds), which way, about how far, and how long until she sails. A hand says less and points you to the skipper. Pirates, navies, whalers and blossom ships give their own answers. A stranger in another tongue says it garbled, and you get a grey line of what their hands say: which way they point, the place name, fingers for minutes. The talk screen stays open.
+- **Passage**: Buy Passage on a sailing ship's skipper takes you along on her real voyage for 12 emeralds' worth (the island boatmen's fare) and sets you ashore where she stops. A fishing smack's skipper takes you out and back.
+- Classes: ShipRounds (new), SeaSites, IllagerSites, Fishers, Corsairs, InteractActions, Approaches, McaAnswersMixin, McaDialogueMixin, TalkFirst.
+- Built; not played.

@@ -3996,3 +3996,45 @@ An air combo no longer crashes the server when a blow sets off another one in th
 - **Fix**: a mob that died where Kitchen leaves no body (the Other World, or one unmade by a vaporizing blow from Jaymo's Powers) dropped nothing: its death loot and the gear it would have dropped were caught for a corpse that never appeared. Now it drops them loose where it died, as the game has it.
 - `LivingEntityMixin`: the death-loot catch skips mobs in a no-body place (`Corpses.inNoCorpseZone`); and if a mob is marked to leave no body only after its loot was caught, what was caught (and the gear kept on for the body) drops loose instead of vanishing with it.
 - Built in CI; not played.
+
+## 0.8.41 (2026-12-11): Vanilla+ strings: new weapon swings and sixteen punches (#3153)
+
+- The Strings screen (] wheel) has more swings to set a string from, beyond each weapon family's own Fiery swings:
+  - **Pommel strike**: swords, rapiers, daggers. **High backhand cut**: swords, axes, daggers, claws. **Spinning chop**: swords, axes, maces.
+  - **Rising cut**: greatswords, axes, staves, polearms. **Reaper's chop**: greatswords, hammers, polehammers. **Shove and thrust**: spears, polearms, polehammers, staves.
+  - **Quick chop**: axes, maces. **Rising hack**: axes, hammers. **Switch-blade cut**: daggers, claws.
+- **Fists** can pick any of 16 punches alongside the gauntlet's own blows: jab, cross, tight lead and rear hooks, uppercut, long straight, pull counter, lead hook to the body, shovel hook, lead uppercut, double jab, jab to the body, stepping straight, overhand, check hook and cross to the body. Each has its own animation from the fist stance, and in first person lead punches come off the lead hand, hooks sweep in, uppercuts rise and body shots go in low.
+- **Body shots** count double against a foe's poise, so it flinches sooner.
+- The new swings are as quick as their family's own, and a held click still makes any of them a heavy or a launcher. All are open from the start.
+- Classes: pw/combat/StringMoves (new), CombatMode (Family.pace, extras), StringPicks (options, allowed), ClashPoise/Poise (share), client StringsScreen, FirstPersonCombatStance; clips from tools/kitchen_string_clips.py.
+- Built; not played.
+
+## 0.8.42 (2026-12-11): NPCs climb up to a foe standing at a ledge's edge (#3159)
+
+- Kitchen's freerunning copy (used without Powers) gets the same fix: chasers head for the block you stand on at a ledge's edge, not the ground under you (`Footing.cell`, `EntityTrackerFootingMixin`, `GroundPathFootingMixin`), and climbs from dirt path, farmland, mud and soul sand get a little more reach (`NpcClimb.CLIMB_HEIGHT` 2.15, `CATCH_HEIGHT` 3.15).
+- Built; not played.
+
+## 0.8.43 (2026-12-11): flesh chunk gibs, illager corpses lose the right arm (#3162)
+
+- `Gibs.fleshChunk`: the small meat chunk thrown when a heavy hit takes a chunk out of a body or corpse (called from Powers' wound gouges); soft bodies only, small bodies none.
+- Illager-shaped corpses (folded arms) that lost an arm unfold their arms so the body shows only the arm it kept (`Severed.unfoldArms`); Entity Model Features' rebuilt bodies skip the cached part lookups.
+- Built; not played.
+
+## 0.8.44 (2026-12-11): Climb out of the water onto a boat, jetty or bank (Vanilla+ freerunning) (#3170)
+
+- Kitchen's copy of the ledge moves (used when Jaymo's Powers isn't loaded) gets the same swim-up catch as Powers: at the surface, forward and Jump into an edge in reach catches it, and holding forward pulls up and over onto it. Edges under the water aren't caught.
+- `pw.client.LedgeClient.tryGrab`.
+- Built; checked by compiling. Not played.
+
+## 0.8.45 (2026-12-11): Vanilla+ fights as vanilla unless combat mode is on
+
+For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player goes by their own switch; Reason (with Powers) is untouched.
+- **The switch:** only the grave key or the ] wheel's Combat Mode slot turns it on or off. Hits, hostiles in sight and lock-ons no longer do. It starts off the first time and then stays as you left it (`config/jaymoskitchen-views.txt`, `combat_mode`). A blade is heard drawn going on and sheathed going off (new `armed.sheathe` sounds, `tools/gen_sheathe_sounds.py`); nothing on screen.
+- **Your blows with it off:** vanilla swings, cooldown, sweep and knockback; no stance poses, no grip, blade style, two blades, hit streak, flourish, clash, blade lock, crit cue or dull edge. Our damage rules still count: the weapon kind's best distance and armour met by cut, thrust or blunt. Falling attacks stay. The lock-on is the camera's only.
+- **Right click with it off:** a shield blocks as in vanilla; weapons' right click is vanilla's; F swaps hands.
+- **Moves with it off:** no shove, bash, kick, grab, execution, shield bang, shield vault or weapon throw.
+- **Hit with it off:** a vanilla hurt (no posture, stagger, hit-stop, camera kick, red edges, armour holes; vanilla armour sums) with a light screen shake.
+- **Mobs** keep their own moves against every player (glints, lunges, pounces, crowds, ground strikes). Mobs fighting mobs, golems or wolves fight as vanilla.
+- **Looks kept:** a player's blow on a creature still shows its flinch, bone and metal sounds, sparks, thud and white flash. Kitchen's corpses, knock-limp ragdolls, get-ups and gibs stay for everyone.
+- Classes: pw/combat/Fights (new: `ours`, `blowsOurs`, `lands`, `damageRules`, `shown`) gates Poise, Stagger, HitStop, Impacts, HitShare, Blows, Guard, GuardKey, Clash and the rest; client CombatModeClient (no rouse), ViewToggles, ArmedPose, HitWeightClient, FinisherClient, ShoveClient.
+- Built; not played.

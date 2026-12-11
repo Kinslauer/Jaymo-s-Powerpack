@@ -39,10 +39,10 @@ public final class HitShare {
 	/** {@code attacker}'s blow on {@code victim} got {@code share} of itself through the armour. */
 	static void tell(LivingEntity victim, LivingEntity attacker, float share) {
 		Share packet = new Share(victim.getId(), Math.max(0.0F, Math.min(1.0F, share)));
-		if (attacker instanceof ServerPlayer player) {
+		if (attacker instanceof ServerPlayer player && Fights.ours(player)) {
 			ServerPlayNetworking.send(player, packet);
 		}
-		if (victim instanceof ServerPlayer player) {
+		if (victim instanceof ServerPlayer player && Fights.ours(player)) {
 			ServerPlayNetworking.send(player, packet);
 		}
 	}

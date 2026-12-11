@@ -366,6 +366,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Emergencies.register();
 		Parasols.register();
 		TakeCover.register();
+		WalkSearches.register();
 		ArmedFright.register();
 		// the Family farmhand's family: wary of monsters, indoors at night, at work on the farm
 		FarmFamily.register();
@@ -639,6 +640,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("class attachments: {} {} {} {}", Classes.CLASS, Classes.WRIT_BOUGHT, ClassesSeen.SEEN, ClassesSeen.TOLD);
 		// 0.7.57: heritage (Origins remade: picked between MCA's destiny and the class) and its attachment
 		Heritage.register();
+		// (heritage faces, 2026-12-11) a Stoneborn's stones grow back and are trimmed with a pickaxe
+		StoneGrowth.register();
 		StoneSense.register();
 		// (Mythos c2) the Thief's Smoke Screen, the Tinkerer's Siege Mark, the fire Sorcerer's volley and flame shot
 		ScreenGlow.register();
@@ -817,6 +820,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		CritPower.register();
 		BossTurns.register();
 		BeastLairs.register();
+		BloodWakes.register();
 		// 0.7.492: knowledge: the boss ladder that opens anvils, smithing, enchanting, the higher arts and the End
 		Knowledge.register();
 		TreeLocks.register();
@@ -1010,6 +1014,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Cavalry.register();
 		Hitching.register();
 		MakeWay.register();
+		// people standing in one block are given room (Elbowroom)
+		Elbowroom.register();
 		// 0.5.34: Jaymo's Equestrian, stage 1 (breeds, stats, gaits, stamina, courage, coats, war elephants) and its attachments
 		com.jaymoskingdoms.equestrian.Equestrian.register();
 		com.jaymoskingdoms.equestrian.MythicMounts.register();
@@ -1251,6 +1257,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		IllagerTongue.register();
 		// Alex's Caves: its cave biomes mostly under Mohknee, and cave maps that reach that far
 		AlexsCavesCompat.register();
+		// the wild Tideborn: in Alex's Abyssal Chasm and in Underwater Village's drowned villages
+		ChasmTideborn.register();
 		IllagerHolds.register();
 		BlastMend.register();
 		GlassMend.register();
@@ -1543,6 +1551,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Corsairs.register();
 		Navies.register();
 		Fishers.register();
+		ShipRounds.register();
 		Anglers.register();
 		PillagerShips.register();
 		SeaPassers.register();

@@ -1,0 +1,19 @@
+{
+  "dialogue.main.jaymoskingdoms_trim_stone": "Trim my stone",
+  "talkwheel.jaymoskingdoms.jaymoskingdoms_trim_stone": "Could you chip some of this off me? It's getting in the way.",
+  "talk.jaymoskingdoms.trim_stone.friend": "Hold still, then. There. Lighter already, aren't you?",
+  "talk.jaymoskingdoms.trim_stone.paid": "One coin, and keep your head steady. There, a clean cut.",
+  "talk.jaymoskingdoms.trim_stone.poor": "I chip stone for a living. Come back with a coin.",
+  "talk.jaymoskingdoms.trim_stone.nothing": "There's nothing on you worth taking off.",
+  "dialogue.main.jaymoskingdoms_trim_bark": "Trim my bark",
+  "talkwheel.jaymoskingdoms.jaymoskingdoms_trim_bark": "This bark's grown thick again. Would you take a little off?",
+  "talk.jaymoskingdoms.trim_bark.friend": "Turn your head. There, the twigs are off. You look younger already.",
+  "talk.jaymoskingdoms.trim_bark.paid": "A coin, and stand still. Bark's bark, whoever's wearing it.",
+  "talk.jaymoskingdoms.trim_bark.poor": "I cut wood for my bread. Bring a coin.",
+  "talk.jaymoskingdoms.trim_bark.nothing": "There's nothing on you that needs an axe.",
+  "talk.jaymoskingdoms.odd_body.shed.0": "Won't go over the horns. Never has.",
+  "talk.jaymoskingdoms.odd_body.shed.1": "The smith measured my head, not what grows off it.",
+  "talk.jaymoskingdoms.odd_body.shed.2": "Plate and wings don't mix. I'd sooner go light.",
+  "talk.jaymoskingdoms.odd_body.shed.3": "There. Off. A helm's no use if it won't sit.",
+  "talk.jaymoskingdoms.odd_body.shed.4": "Keep it. Something always pokes through."
+}

@@ -13,10 +13,11 @@ import org.spongepowered.asm.mixin.injection.At;
  * every mod's natural spawns in the monster category count against it) is cut to {@link #MONSTER_SHARE} of vanilla's 70.
  * The animals and the pack's own camps and raids are left as they are.
  *
- * <p>The water caps are the game's along coasts, rivers and lakes (Andy 2026-11-26: the cut made for "still too many
- * mobs spawning at once in the water" came out; that was one mob overspawning). Open sea chunks ({@link SeaLife#openSea},
- * asked through {@code SeaCapsMixin}) have {@link #OPEN_WATER_AMBIENT} and {@link #OPEN_WATER_CREATURE}, so a voyage
- * meets whales, sharks, dolphins and schools of fish. Cave water creatures stay at {@link #UNDERGROUND_WATER}.
+ * <p>The water caps are doubled (Andy 2026-12-11, on a clip of a bare kelp floor: the sea "looks barren"; he chose "coast 40,
+ * open sea 48"): along coasts, rivers and lakes {@link #WATER_AMBIENT} fish and {@link #WATER_CREATURE} bigger swimmers per
+ * player (the game's own 20 and 5), and open sea chunks ({@link SeaLife#openSea}, asked through {@code SeaCapsMixin})
+ * {@link #OPEN_WATER_AMBIENT} and {@link #OPEN_WATER_CREATURE}, so a voyage meets whales, sharks, dolphins and schools of
+ * fish. Fish come in schools ({@code seas/Schools}). Cave water creatures stay at {@link #UNDERGROUND_WATER}.
  *
  * <p>Andy (2026-11-19): spawns follow the climate map. The monster cap above holds in the temperate lands; a chunk of the
  * harsh lands ({@link HarshLands}, asked through {@code HarshCapsMixin}) keeps {@link HarshLands#MONSTER_SHARE} of vanilla's
@@ -28,8 +29,9 @@ abstract class MonsterCapMixin {
 	private static final float MONSTER_SHARE = 0.5F;
 	/** Cave water creatures' cap (vanilla 5). */
 	private static final int UNDERGROUND_WATER = 2;
-	/** The open sea's water caps (vanilla 20 and 5 everywhere else): fish at vanilla's own, more room for the big ones. */
-	private static final int OPEN_WATER_AMBIENT = 20, OPEN_WATER_CREATURE = 8;
+	/** The water caps along coasts, rivers and lakes (vanilla 20 fish and 5 creatures), and out on the open sea. */
+	private static final int WATER_AMBIENT = 40, WATER_CREATURE = 10;
+	private static final int OPEN_WATER_AMBIENT = 48, OPEN_WATER_CREATURE = 12;
 
 	@ModifyReturnValue(method = "getMaxInstancesPerChunk", at = @At("RETURN"))
 	private int jaymoskingdoms$fewerMonsters(int cap) {
@@ -40,10 +42,10 @@ abstract class MonsterCapMixin {
 			return Math.max(1, Math.round(cap * (steps > 0 ? HarshLands.MONSTER_SHARE[steps] : MONSTER_SHARE)));
 		}
 		if (self == MobCategory.WATER_AMBIENT) {
-			return SeaLife.askingOpen() ? OPEN_WATER_AMBIENT : cap;
+			return SeaLife.askingOpen() ? OPEN_WATER_AMBIENT : WATER_AMBIENT;
 		}
 		if (self == MobCategory.WATER_CREATURE) {
-			return SeaLife.askingOpen() ? OPEN_WATER_CREATURE : cap;
+			return SeaLife.askingOpen() ? OPEN_WATER_CREATURE : WATER_CREATURE;
 		}
 		if (self == MobCategory.UNDERGROUND_WATER_CREATURE) {
 			return Math.min(cap, UNDERGROUND_WATER);

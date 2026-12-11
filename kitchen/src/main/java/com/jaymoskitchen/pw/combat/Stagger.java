@@ -139,7 +139,8 @@ public final class Stagger {
 	 * comes here whatever its strength.
 	 */
 	public static boolean stagger(ServerLevel level, LivingEntity victim, @Nullable LivingEntity by, @Nullable Vec3 from, float hard, int side) {
-		if (!staggerable(victim)) {
+		// (Vanilla+) nobody out of combat mode reels, and a mob's fight with a mob is vanilla's
+		if (!staggerable(victim) || !Fights.lands(victim, by)) {
 			return false;
 		}
 		long now = level.getGameTime();

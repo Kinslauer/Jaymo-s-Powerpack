@@ -2,6 +2,6 @@
 	"required": true,
 	"package": "com.jaymoskingdoms.mixin.tweaks",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": ["CreeperAccessor", "DeathNamesMixin", "DeerHerdMixin", "DeerSpawnMixin", "GiantsDeepWaterMixin", "EndermanThunderMixin", "MonsterCapMixin", "SeaCapsGlobalMixin", "SeaCapsMixin", "HarshCapsGlobalMixin", "HarshCapsMixin", "JoinHushAwardMixin", "JoinHushBroadcastMixin", "JoinHushSendMixin", "NoStartGuideMixin", "PhantomHurtMixin", "PigeonQuietMixin", "WorldgenFishMixin", "PoiTypeAccessor", "PoiTypesInvoker", "TansuNameMixin", "WolfBreedMixin", "CatBreedMixin"],
+	"mixins": ["CreeperAccessor", "DeathNamesMixin", "DeerHerdMixin", "DeerSpawnMixin", "GiantsDeepWaterMixin", "EndermanThunderMixin", "MonsterCapMixin", "SeaCapsGlobalMixin", "SeaCapsMixin", "HarshCapsGlobalMixin", "HarshCapsMixin", "JoinHushAwardMixin", "JoinHushBroadcastMixin", "JoinHushSendMixin", "NoStartGuideMixin", "PhantomHurtMixin", "PigeonQuietMixin", "WorldgenFishMixin", "SchoolSpawnMixin", "PoiTypeAccessor", "PoiTypesInvoker", "TansuNameMixin", "WolfBreedMixin", "CatBreedMixin"],
 	"injectors": { "defaultRequire": 1 }
 }

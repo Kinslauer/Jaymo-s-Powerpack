@@ -473,6 +473,12 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		SeaParts.register();
 		// snouts, beaks, fangs and horns on the looks whose faces were only painted (players and villagers)
 		FaceParts.register();
+		// (heritage faces, 2026-12-11) a Stoneborn's stones over the head and arms, as grown (players and villagers)
+		StoneLook.register();
+		// (heritage faces, 2026-12-11) every other look's raised parts, and the zombies' new head
+		HeritageFaces.register();
+		// (heritage faces) the Emberborn's crackle and pop, the Ashen's falling ash
+		EmberAmbience.register();
 		// (0.7.292) goblins and orcs as MCA villagers
 		GreenskinLooks.register();
 		// a Hornkin player's bull head
@@ -508,6 +514,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.disasters.WindFeel.register();
 		com.jaymoskingdoms.client.disasters.WindSounds.register();
 		com.jaymoskingdoms.client.disasters.SunShade.register();
+		// sunbeams down through shallow water
+		SeaLight.register();
 		// layered clouds instead of the game's single sheet
 		com.jaymoskingdoms.client.disasters.CloudDecks.register();
 		com.jaymoskingdoms.client.disasters.TornadoFunnels.register();

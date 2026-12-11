@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.MoverType;
@@ -235,16 +236,26 @@ public final class LedgeClient {
 		return true;
 	}
 
+	/**
+	 * Forward held, in the air and rising or at the top of the jump, facing a ledge ({@link Ledge#find}): catch it. And
+	 * swimming up out of the water: Andy, 2026-12-11 ("i had trouble climbing into the boat"): forward and Jump held at the
+	 * surface, eyes out of the water, catch the edge of a boat's deck, a jetty or a bank (its top 1.1 blocks over the
+	 * feet up to a little over the eyes, as from a jump) and, still holding forward, pull up and over onto it. Edges under
+	 * the water aren't caught.
+	 */
 	private static void tryGrab(LocalPlayer player, Input input) {
+		boolean swimUp = player.isInWater() && input.jump() && !player.isUnderWater() && !player.isSwimming();
 		if (cooldown > 0 || !input.forward() || input.shift() || input.backward() || player.onGround()
-			|| player.getDeltaMovement().y < Ledge.GRAB_MIN_VY || !Ledge.canHang(player) || com.jaymospowers.client.freerun.FreerunClient.active()) {
+			|| player.getDeltaMovement().y < Ledge.GRAB_MIN_VY || !Ledge.canHang(player, swimUp) || com.jaymospowers.client.freerun.FreerunClient.active()) {
 			return;
 		}
 		Ledge.Spot found = Ledge.find(player);
-		if (found == null) {
+		if (found == null || swimUp && !player.level().getFluidState(BlockPos.containing(player.getX(), found.top() + 0.05, player.getZ())).isEmpty()) {
 			return;
 		}
 		grab(player, found);
+		// (out of the water: holding forward climbs on up once the hold settles, as at the top of a freerun climb)
+		autoClimb = swimUp;
 	}
 
 	/**

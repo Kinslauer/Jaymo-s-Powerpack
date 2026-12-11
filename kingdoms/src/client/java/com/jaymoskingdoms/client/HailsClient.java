@@ -24,6 +24,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -805,9 +806,15 @@ public final class HailsClient {
 		return offer.id() == who.getId() ? offer.known() : 0L;
 	}
 
-	/** The wheel, to the left of the dot. */
+	/**
+	 * The wheel, to the left of the dot. Not under a screen (chat aside): it takes no click there ({@link #pick},
+	 * {@link #back}), and under a talk box it stood beside the talk's own wheel as a second one (Andy's clip 2026-12-11).
+	 */
 	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
+		if (minecraft.gui.screen() != null && !(minecraft.gui.screen() instanceof ChatScreen)) {
+			return;
+		}
 		LivingEntity who = current();
 		if (who == null || dotX == null || dotY == null) {
 			return;

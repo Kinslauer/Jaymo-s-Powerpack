@@ -611,7 +611,8 @@ public final class Finishers {
 		// (0.17.7) the hold is attack's: the client says when it's held on someone and when it's let go
 		PayloadTypeRegistry.serverboundPlay().register(Execute.TYPE, Execute.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Execute.TYPE, (payload, ctx) -> {
-			attackHeld(ctx.player(), payload.target());
+			// (Vanilla+) executions are a combat mode move: out of it, attack held on someone down is only vanilla's attack
+			attackHeld(ctx.player(), com.jaymoskitchen.pw.combat.Fights.ours(ctx.player()) ? payload.target() : -1);
 			if (payload.target() == LET_GO_ID) {
 				for (java.util.function.Consumer<ServerPlayer> listener : LET_GO) {
 					listener.accept(ctx.player());

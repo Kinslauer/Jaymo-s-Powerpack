@@ -32,6 +32,12 @@ import org.jspecify.annotations.Nullable;
  * of the lines, a fish now and then), then home, where her catch goes into the realm's stores. Pirates take her if they
  * can; she runs from them as a merchantman does. A player can hail her as they hail a merchantman ({@link SeaTrade}) and
  * buy from her catch.
+ * <p>
+ * Andy (2026-12-11), on his ship helms and routes page: ships "should switch locations often". A smack works two or
+ * three grounds a trip, {@link ShipRounds#STOP_LEAST} to {@link ShipRounds#STOP_MOST} on each ({@link #nextGround}), then
+ * sails home, lands her catch and ties up at the mooring with her crew aboard ({@link #MOORED}) for another such spell
+ * before she puts out again. She's only stowed after lying there {@link ShipRounds#IDLE_STOW} with nobody near. Her
+ * skipper sells passage out and back ({@link ShipRounds#offers}).
  */
 final class Fishers {
 	/** How often harbours are seen to (ticks). */
@@ -42,9 +48,12 @@ final class Fishers {
 	/** Her grounds lie this far out from the harbour (blocks), and at least this far out to sea ({@link Offshore#far}). */
 	static final int GROUNDS_LEAST = 96, GROUNDS_MOST = 200;
 	static final float GROUNDS_FAR = 0.15F;
-	/** How long she fishes there (ticks), how near counts as there (blocks), and her sail on the way. */
-	static final long FISHING = 20L * 60L * 4L;
+	/** How near counts as there (blocks), and her sail on the way. (She fishes each ground a stop's length: {@link ShipRounds#stop}.) */
 	static final double ARRIVE = 14.0;
+	/** {@link Crew#mode} while she lies tied up at home between trips. */
+	static final String MOORED = "moored";
+	/** How many grounds a trip works (at least, and one more at most), and how far the next ground lies from the last (blocks). */
+	static final int GROUNDS_A_TRIP = 2, NEXT_LEAST = 48, NEXT_MOST = 110;
 	static final double SAIL = 0.6;
 	/** Her catch if nobody saw her fish (her hands' own catch otherwise), landed into the realm's stores: cod and salmon (at least, at most), and what it earns the realm. */
 	static final int COD_LEAST = 12, COD_MOST = 32, SALMON_LEAST = 4, SALMON_MOST = 16;
@@ -66,15 +75,22 @@ final class Fishers {
 	static final AttachmentType<Map<String, Boat>> BOATS = AttachmentRegistry.create(JaymosKingdoms.id("fishing_boats"),
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Boat.CODEC)));
 
-	/** Not saved: each smack's fishing done at (game time); one fishing when the server started fishes a fresh spell. */
+	/** Not saved: each smack's fishing (or lying in port) done at (game time); one at it when the server started does a fresh spell. */
 	private static final Map<UUID, Long> UNTIL = new HashMap<>();
+	/** Not saved: each smack's grounds this trip, {fished, to fish}; since when she's lain at home with nobody near. */
+	private static final Map<UUID, int[]> GROUNDS = new HashMap<>();
+	private static final Map<UUID, Long> IDLE = new HashMap<>();
 
 	private Fishers() {
 	}
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(Fishers::tick);
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> UNTIL.clear());
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			UNTIL.clear();
+			GROUNDS.clear();
+			IDLE.clear();
+		});
 	}
 
 	private static @Nullable Boat boat(MinecraftServer server, int realm) {
@@ -198,12 +214,37 @@ final class Fishers {
 	 */
 	static float @Nullable [] think(ServerLevel level, Ship ship, Crew crew) {
 		long now = level.getGameTime();
+		RandomSource random = level.getRandom();
+		if (MOORED.equals(crew.mode)) {
+			// tied up at home a while, then out again for fresh grounds
+			long until = UNTIL.computeIfAbsent(ship.getUUID(), k -> now + ShipRounds.stop(random));
+			if (idle(level, ship, crew, now)) {
+				return null;
+			}
+			if (now < until) {
+				return null;
+			}
+			UNTIL.remove(ship.getUUID());
+			IDLE.remove(ship.getUUID());
+			GROUNDS.remove(ship.getUUID());
+			crew.bound = tripGrounds(level, crew, random);
+			crew.mode = "outward";
+			JaymosKingdoms.LOGGER.info("{} puts out again for the fishing grounds at {}", crew.name, crew.bound);
+		}
 		if ("fishing".equals(crew.mode)) {
-			long until = UNTIL.computeIfAbsent(ship.getUUID(), k -> now + FISHING);
+			long until = UNTIL.computeIfAbsent(ship.getUUID(), k -> now + ShipRounds.stop(random));
 			if (now >= until) {
 				UNTIL.remove(ship.getUUID());
-				crew.mode = "homeward";
-				crew.bound = crew.home;
+				int[] trip = GROUNDS.computeIfAbsent(ship.getUUID(), k -> new int[] {0, GROUNDS_A_TRIP + random.nextInt(2)});
+				trip[0]++;
+				if (trip[0] < trip[1]) {
+					// on to fresh grounds a little way off
+					crew.mode = "outward";
+					crew.bound = nextGround(level, ship.blockPosition(), random);
+				} else {
+					crew.mode = "homeward";
+					crew.bound = crew.home;
+				}
 			} else {
 				// (her hands fish over her sides: Provisions, Corsairs' deckwork)
 				return new float[] {ship.getYRot(), 0.0F};
@@ -220,7 +261,7 @@ final class Fishers {
 				return null;
 			}
 			crew.mode = "fishing";
-			UNTIL.put(ship.getUUID(), now + FISHING);
+			UNTIL.put(ship.getUUID(), now + ShipRounds.stop(random));
 			return new float[] {ship.getYRot(), 0.0F};
 		}
 		if (!"homeward".equals(crew.mode)) {
@@ -230,7 +271,10 @@ final class Fishers {
 		return new float[] {Fleet.bearing(ship, crew.bound.getX() + 0.5, crew.bound.getZ() + 0.5), (float)(d < 30.0 ? SAIL * 0.5 : SAIL)};
 	}
 
-	/** She's home: her catch into the realm's stores, a little for its treasury, and she's warped in (gone). */
+	/**
+	 * She's home: her catch into the realm's stores, a little for its treasury, anyone who paid passage set ashore, and she
+	 * ties up at her mooring a while ({@link #MOORED}).
+	 */
 	private static void landed(ServerLevel level, Ship ship, Crew crew) {
 		MinecraftServer server = level.getServer();
 		Faction f = Factions.get(server, crew.faction);
@@ -249,15 +293,90 @@ final class Fishers {
 			Factions.update(server, f.id(), x -> x.withTreasury(x.treasury() + CATCH_PROFIT));
 			Boat b = boat(server, f.id());
 			if (b != null && b.ship().map(ship.getUUID()::equals).orElse(false)) {
-				put(server, f.id(), new Boat(Optional.empty(), level.getGameTime()));
+				// (still the harbour's own smack, home again: not given up for lost)
+				put(server, f.id(), new Boat(b.ship(), level.getGameTime()));
 			}
 		}
-		UNTIL.remove(ship.getUUID());
+		ShipRounds.setDown(level, ship, crew, crew.home, crew.faction);
+		crew.mode = MOORED;
+		GROUNDS.remove(ship.getUUID());
+		UNTIL.put(ship.getUUID(), level.getGameTime() + ShipRounds.stop(random));
+		JaymosKingdoms.LOGGER.info("{} lands her catch and ties up a while", crew.name);
+	}
+
+	/**
+	 * Tied up at home with nobody within {@link ShipRounds#SEEN} for {@link ShipRounds#IDLE_STOW}: she's stowed (gone) and the
+	 * harbour sends another in a while; true. A player near starts the count again.
+	 */
+	private static boolean idle(ServerLevel level, Ship ship, Crew crew, long now) {
+		if (Raids.playerNear(level, ship.blockPosition(), ShipRounds.SEEN)) {
+			IDLE.remove(ship.getUUID());
+			return false;
+		}
+		long since = IDLE.computeIfAbsent(ship.getUUID(), k -> now);
+		if (now - since < ShipRounds.IDLE_STOW) {
+			return false;
+		}
+		MinecraftServer server = level.getServer();
+		Boat b = boat(server, crew.faction);
+		if (b != null && b.ship().map(ship.getUUID()::equals).orElse(false)) {
+			put(server, crew.faction, new Boat(Optional.empty(), now));
+		}
+		forget(ship);
+		JaymosKingdoms.LOGGER.info("{} lay long at home with nobody near: stowed", crew.name);
 		Navies.stow(ship);
+		return true;
+	}
+
+	/** What's kept here of a smack that's gone is let go. */
+	private static void forget(Ship ship) {
+		UNTIL.remove(ship.getUUID());
+		GROUNDS.remove(ship.getUUID());
+		IDLE.remove(ship.getUUID());
+		ShipRounds.forget(ship);
+	}
+
+	/** Minutes till her spell on the grounds (or in port) is done; 0 when she's under way. */
+	static long minutesLeft(ServerLevel level, Ship ship) {
+		Long until = UNTIL.get(ship.getUUID());
+		return until == null || until <= level.getGameTime() ? 0L : ShipRounds.minutes(until - level.getGameTime());
+	}
+
+	/** Whether she has more grounds to work this trip after the one she's on. */
+	static boolean moreGrounds(Ship ship) {
+		int[] trip = GROUNDS.get(ship.getUUID());
+		return trip == null || trip[0] + 1 < trip[1];
+	}
+
+	/** A trip's first grounds: off her harbour (or raft town's mooring), else a little way out from her home. */
+	private static BlockPos tripGrounds(ServerLevel level, Crew crew, RandomSource random) {
+		MinecraftServer server = level.getServer();
+		Faction f = Factions.get(server, crew.faction);
+		Navies.Harbour h = f == null ? null : TidalTowns.is(server, f) ? TidalTowns.moor(level, f) : Navies.harbour(server, f.id());
+		return h != null ? grounds(level, h, random) : nextGround(level, crew.home, random);
+	}
+
+	/** Fresh grounds {@link #NEXT_LEAST} to {@link #NEXT_MOST} from {@code from}, out at sea where it can be found. */
+	private static BlockPos nextGround(ServerLevel level, BlockPos from, RandomSource random) {
+		int y = level.getSeaLevel() - 1;
+		BlockPos fallback = null;
+		for (int t = 0; t < 12; t++) {
+			double angle = random.nextDouble() * Math.PI * 2.0;
+			double r = NEXT_LEAST + random.nextDouble() * (NEXT_MOST - NEXT_LEAST);
+			BlockPos at = new BlockPos(from.getX() + Mth.floor(Math.cos(angle) * r), y, from.getZ() + Mth.floor(Math.sin(angle) * r));
+			if (Offshore.far(level, at.getX(), at.getZ()) >= GROUNDS_FAR) {
+				return at;
+			}
+			if (fallback == null) {
+				fallback = at;
+			}
+		}
+		return fallback;
 	}
 
 	/** She went down: the harbour sends another in a while, and her sinker is hated for it. */
-	static void lost(ServerLevel level, Crew crew, @Nullable ServerPlayer player) {
+	static void lost(ServerLevel level, Ship ship, Crew crew, @Nullable ServerPlayer player) {
+		forget(ship);
 		MinecraftServer server = level.getServer();
 		Faction f = Factions.get(server, crew.faction);
 		if (f == null) {

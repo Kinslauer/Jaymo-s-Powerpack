@@ -159,7 +159,8 @@ public final class Grip {
 
 	/** Brings {@code player}'s swing speed and damage in line with the grip they hold just now. */
 	static void apply(ServerPlayer player) {
-		float pace = pace(player);
+		// (Vanilla+) out of combat mode a weapon swings at vanilla's pace and weight, whatever grip was picked
+		float pace = Fights.ours(player) ? pace(player) : 1.0F;
 		float damage = pace == 1.0F ? 1.0F : pace > 1.0F ? TWO_DAMAGE : ONE_DAMAGE;
 		modify(player.getAttribute(Attributes.ATTACK_SPEED), SPEED_ID, 1.0F / pace);
 		modify(player.getAttribute(Attributes.ATTACK_DAMAGE), DAMAGE_ID, damage);

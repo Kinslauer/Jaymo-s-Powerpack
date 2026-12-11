@@ -410,6 +410,7 @@ public final class Unstick {
 		hold(h, "downed-helping", Downed.helping(v));
 		hold(h, "downed", Downed.isDowned(v));
 		hold(h, "guiding", Directions.guiding(v));
+		hold(h, "elbowroom", Elbowroom.brainStep(v));
 		hold(h, "ruler", Rulers.is(v));
 		return h;
 	}

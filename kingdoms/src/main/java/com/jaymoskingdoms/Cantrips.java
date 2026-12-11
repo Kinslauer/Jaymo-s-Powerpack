@@ -277,6 +277,18 @@ public final class Cantrips {
 	}
 
 	/** Kitchen's body heat asks: how much a dish warmed or chilled adds to {@code player} just now. */
+	/**
+	 * (heritage faces) Warmth that keeps the cold off {@code player} for {@code ticks}, the way a warm dish does: a night beside
+	 * an Emberborn ({@code SharedBeds}).
+	 */
+	public static void warm(ServerPlayer player, int ticks) {
+		long until = player.level().getGameTime() + ticks;
+		Dish now = DISHES.get(player.getUUID());
+		if (now == null || now.heat < DISH_HEAT || now.until < until) {
+			DISHES.put(player.getUUID(), new Dish(DISH_HEAT, until));
+		}
+	}
+
 	public static double bodyHeat(ServerPlayer player) {
 		Dish d = DISHES.get(player.getUUID());
 		return d == null || d.until <= player.level().getGameTime() ? 0.0 : d.heat;

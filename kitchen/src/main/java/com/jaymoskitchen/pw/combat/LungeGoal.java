@@ -51,7 +51,9 @@ public final class LungeGoal extends Goal {
 	@Override
 	public boolean canUse() {
 		LivingEntity target = this.mob.getTarget();
-		if (target == null || !target.isAlive() || this.mob.level().getGameTime() < this.readyAt || !this.mob.onGround()
+		// (Vanilla+) the lunge is for players only: a mob's fight with a mob is vanilla's
+		if (target == null || !target.isAlive() || !(target instanceof net.minecraft.world.entity.player.Player)
+			|| this.mob.level().getGameTime() < this.readyAt || !this.mob.onGround()
 			|| this.mob.isPassenger() || this.mob.isInWater() || !Dismember.canAttack(this.mob) || !Dismember.hasLegs(this.mob)
 			|| DarktideStatus.stunned(this.mob) || Pounce.sprawled(this.mob)
 			|| HuskBurrow.hidden(this.mob) || Crowds.waiting(this.mob)) {

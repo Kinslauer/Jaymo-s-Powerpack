@@ -98,6 +98,14 @@
       ]
     },
     {
+      "name": "jaymoskingdoms_bound",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
       "name": "jaymoskingdoms_tides",
       "results": [
         {
@@ -483,6 +491,22 @@
     },
     {
       "name": "jaymoskingdoms_haven_vouch",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_trim_stone",
+      "results": [
+        {
+          "actions": {}
+        }
+      ]
+    },
+    {
+      "name": "jaymoskingdoms_trim_bark",
       "results": [
         {
           "actions": {}

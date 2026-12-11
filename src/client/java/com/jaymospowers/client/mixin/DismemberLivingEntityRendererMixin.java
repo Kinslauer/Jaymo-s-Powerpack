@@ -31,6 +31,8 @@ abstract class DismemberLivingEntityRendererMixin {
 		com.jaymospowers.client.blood.BloodCoatLayer.extract(entity, state);
 		// and the marks its wounds left
 		com.jaymospowers.client.wounds.WoundMarksLayer.extract(entity, state);
+		// and the chunks they took out of it
+		com.jaymospowers.client.Gouges.extract(entity, state);
 		// and a blunt blow's x-ray, for a moment
 		com.jaymospowers.client.wounds.XRayLayer.extract(entity, state);
 		// (0.21.10) and a gravity user's rock ball or orbiting rocks

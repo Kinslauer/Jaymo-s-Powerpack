@@ -64,8 +64,12 @@ import net.minecraft.world.phys.Vec3;
  * clip on the body ({@code client/NpcClimbPose}).
  */
 public final class NpcClimb {
-	/** The highest edge over their feet a climber plans a way up (blocks): two blocks and a little give, as the player's catch. */
-	public static final double CLIMB_HEIGHT = 2.05;
+	/**
+	 * The highest edge over their feet a climber plans a way up (blocks): two blocks and a little give, as the player's
+	 * catch. The give takes in ground that lies a little low (a dirt path, farmland, mud, soul sand: up to an eighth of a
+	 * block under a full block's top), where two blocks up is a little more than two blocks over the feet.
+	 */
+	public static final double CLIMB_HEIGHT = 2.15;
 	/** A step up more than this (blocks) is the pull-up; this or less, the plain jump (vanilla's own jump height, 1.125, and a little). */
 	public static final double JUMP_REACH = 1.15;
 	/** The way's next step must be within this far across (blocks) to start the pull-up toward it. */
@@ -74,9 +78,10 @@ public final class NpcClimb {
 	public static final int COOLDOWN_TICKS = 10;
 	/**
 	 * The highest edge over their feet a climber with a foe jumps at, catches and pulls itself up (blocks): a wall three
-	 * blocks high, the player's catch (the edge within {@link Ledge#EDGE_ABOVE_EYES} of the eyes at the top of a jump).
+	 * blocks high, the player's catch (the edge within {@link Ledge#EDGE_ABOVE_EYES} of the eyes at the top of a jump), with
+	 * the same give for low ground as {@link #CLIMB_HEIGHT}.
 	 */
-	public static final double CATCH_HEIGHT = 3.05;
+	public static final double CATCH_HEIGHT = 3.15;
 	/** The jump at the wall: how long it takes (ticks) and how high it lifts the feet at the most (blocks: vanilla's jump). */
 	public static final int JUMP_TICKS = 5;
 	public static final double JUMP_RISE = 1.25;

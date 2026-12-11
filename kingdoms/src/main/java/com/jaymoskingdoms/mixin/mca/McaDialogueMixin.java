@@ -256,6 +256,14 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
+		if ("main".equals(question) && (com.jaymoskingdoms.StoneTrims.ANSWER.equals(answer) || com.jaymoskingdoms.StoneTrims.ANSWER_BARK.equals(answer))) {
+			// (heritage faces, 2026-12-11) "Trim my stone": they chip a stage off you, a mason for a coin if they don't know you
+			// well; "Trim my bark" the same for a Dryad, a woodsman for the coin
+			villager.getInteractions().stopInteracting();
+			villager.sendChatMessage(com.jaymoskingdoms.StoneTrims.byTalk(player, villager, com.jaymoskingdoms.StoneTrims.ANSWER_BARK.equals(answer)), player);
+			ci.cancel();
+			return;
+		}
 		if ("main".equals(question) && com.jaymoskingdoms.Talks.ANSWER.equals(answer)) {
 			// (0.7.523) "Have a word": a short talk on the talk screen, or nothing much to say today
 			villager.getInteractions().stopInteracting();
@@ -353,6 +361,13 @@ abstract class McaDialogueMixin {
 			// Powers' fishing: the fisherman's screen (selling fish by weight, the contest, the water's legend)
 			villager.getInteractions().stopInteracting();
 			com.jaymoskingdoms.FisherTalk.talk(player, villager);
+			ci.cancel();
+			return;
+		}
+		if ("main".equals(question) && com.jaymoskingdoms.ShipRounds.ANSWER.equals(answer)) {
+			// anyone aboard a crewed ship: where she is bound, which way, how far and when she sails; then back to the wheel
+			villager.getInteractions().stopInteracting();
+			com.jaymoskingdoms.ShipRounds.answer(player, villager, words -> villager.sendChatMessage(words, player));
 			ci.cancel();
 			return;
 		}

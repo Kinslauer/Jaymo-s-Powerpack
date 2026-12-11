@@ -84,16 +84,18 @@ public final class HitWeightClient {
 	public static void struck(LivingEntity victim, DamageSource source) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
-		if (player == null) {
+		// (Vanilla+) a vanilla fight shows none of it; a player's vanilla blow on a mob keeps its flash
+		if (player == null || !com.jaymoskitchen.pw.combat.Fights.shown(victim, source)) {
 			return;
 		}
 		long now = Util.getMillis();
 		STRUCK.put(victim.getId(), now);
 		Entity cause = source.getEntity();
-		if (cause == player && source.getDirectEntity() == player && victim != player) {
+		boolean ours = com.jaymoskitchen.pw.combat.Fights.ours(player);
+		if (cause == player && source.getDirectEntity() == player && victim != player && ours) {
 			HitStopClient.flick(player.getId(), victim.getId(), LIGHT_MS);
 		}
-		if (victim == player) {
+		if (victim == player && ours) {
 			Vec3 from = source.getSourcePosition();
 			if (from == null && cause != null && cause != player) {
 				from = cause.getBoundingBox().getCenter();

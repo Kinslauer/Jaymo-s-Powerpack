@@ -55,16 +55,23 @@ public final class Climbing {
 		return s.is(BlockTags.CLIMBABLE);
 	}
 
+	/** A wooden trapdoor. (Asked of nearly every block a search looks at: the class test first, the tag only for trapdoors.) */
 	private static boolean hatch(BlockState s) {
-		return s.is(BlockTags.WOODEN_TRAPDOORS) && s.hasProperty(TrapDoorBlock.OPEN);
+		return s.getBlock() instanceof TrapDoorBlock && s.is(BlockTags.WOODEN_TRAPDOORS) && s.hasProperty(TrapDoorBlock.OPEN);
 	}
 
-	/** At the end of {@link WalkNodeEvaluator#getNeighbors}: the climbs from {@code pos} added after the {@code count} found. */
-	public static int neighbors(WalkNodeEvaluator evaluator, Node[] out, int count, Node pos) {
+	/**
+	 * At the end of {@link WalkNodeEvaluator#getNeighbors}: the climbs from {@code pos} added after the {@code count} found.
+	 * {@code climber}: {@link #climber} of the search's mob, asked once per search by the caller, not at every node.
+	 */
+	public static int neighbors(WalkNodeEvaluator evaluator, Node[] out, int count, Node pos, boolean climber) {
+		if (!climber) {
+			return count;
+		}
 		NodeEvaluatorAccessor acc = (NodeEvaluatorAccessor)evaluator;
 		Mob mob = acc.jaymoskingdoms$mob();
 		PathfindingContext ctx = acc.jaymoskingdoms$context();
-		if (mob == null || ctx == null || !climber(mob)) {
+		if (mob == null || ctx == null) {
 			return count;
 		}
 		BlockPos here = new BlockPos(pos.x, pos.y, pos.z);
@@ -111,10 +118,14 @@ public final class Climbing {
 		if (ctx == null) {
 			return count;
 		}
+		// (this runs at every node of every MCA villager's search: one position for the whole node, and its own column, the
+		// same for every step out of it, read once; with no trapdoor in it only the next column is looked at)
+		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+		boolean ownHatch = hatch(ctx.getBlockState(p.set(from.x, from.y, from.z))) || hatch(ctx.getBlockState(p.set(from.x, from.y + 1, from.z)));
 		int kept = 0;
 		for (int i = 0; i < count; i++) {
 			Node n = out[i];
-			if (n == null || !plated(ctx, from, n)) {
+			if (n == null || !plated(ctx, from, n, ownHatch, p)) {
 				out[kept++] = n;
 			}
 		}
@@ -124,24 +135,30 @@ public final class Climbing {
 		return kept;
 	}
 
-	/** The step {@code from} → {@code to} crosses an open (or to be opened) trapdoor's plate. */
-	private static boolean plated(PathfindingContext ctx, Node from, Node to) {
+	/**
+	 * The step {@code from} → {@code to} crosses an open (or to be opened) trapdoor's plate. {@code ownHatch}: there's a
+	 * wooden trapdoor in {@code from}'s column, at its feet or its head; {@code p} is scratch.
+	 */
+	private static boolean plated(PathfindingContext ctx, Node from, Node to, boolean ownHatch, BlockPos.MutableBlockPos p) {
 		int dx = to.x - from.x, dz = to.z - from.z;
 		if (Math.abs(dx) + Math.abs(dz) != 1) {
 			return false;
 		}
-		Direction d = Direction.getApproximateNearest(dx, 0.0, dz);
+		Direction d = dx > 0 ? Direction.EAST : dx < 0 ? Direction.WEST : dz > 0 ? Direction.SOUTH : Direction.NORTH;
 		int top = Math.max(from.y, to.y) + 1;
-		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
-		for (int y = Math.min(from.y, to.y); y <= top; y++) {
-			// out of its own column, through the side it leaves by
-			p.set(from.x, y, from.z);
-			if (y >= from.y && y <= from.y + 1 && plate(ctx, p, y == from.y + 1, from.y, to.y) && platedSide(ctx, p, ctx.getBlockState(p), d)) {
-				return true;
+		// out of its own column, through the side it leaves by
+		if (ownHatch) {
+			for (int y = from.y; y <= from.y + 1; y++) {
+				p.set(from.x, y, from.z);
+				if (plate(ctx, p, y == from.y + 1, from.y, to.y) && platedSide(ctx, p, ctx.getBlockState(p), d)) {
+					return true;
+				}
 			}
-			// into the next, through the side it comes in by
+		}
+		// into the next, through the side it comes in by
+		for (int y = from.y; y <= top; y++) {
 			p.set(to.x, y, to.z);
-			if (y >= from.y && plate(ctx, p, y >= Math.max(from.y, to.y) + 1, from.y, to.y) && platedSide(ctx, p, ctx.getBlockState(p), d.getOpposite())) {
+			if (plate(ctx, p, y >= top, from.y, to.y) && platedSide(ctx, p, ctx.getBlockState(p), d.getOpposite())) {
 				return true;
 			}
 		}

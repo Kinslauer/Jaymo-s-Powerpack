@@ -4,7 +4,10 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.Solar;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.serialization.Codec;
+import it.unimi.dsi.fastutil.ints.Int2IntMap;
+import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
@@ -341,7 +344,7 @@ public final class SeaTides {
 			// (again now and then: its chunks load after it starts)
 			if (last == null || now - last[1] >= BENCH_RESURVEY) {
 				SURVEYED.put(BENCH_ID, new long[] {pack(bench.x, bench.z), now});
-				timedSurvey(home, bench.x, bench.z);
+				timedSurvey(home, bench.x, com.jaymospowers.compat.Stacked.seaLevel(home), bench.z);
 				done++;
 			}
 		}
@@ -359,7 +362,7 @@ public final class SeaTides {
 				continue;
 			}
 			SURVEYED.put(player.getUUID(), new long[] {pack(x, z), now});
-			timedSurvey(home, x, z);
+			timedSurvey(home, x, player.getBlockY(), z);
 			done++;
 		}
 	}
@@ -380,9 +383,82 @@ public final class SeaTides {
 		return (int) packed;
 	}
 
-	private static void timedSurvey(ServerLevel home, int x, int z) {
-		running = new Survey(x, z);
+	private static void timedSurvey(ServerLevel home, int x, int y, int z) {
+		running = new Survey(x, z, seaRow(home, x, y, z));
 	}
+
+	/**
+	 * The height of the sea's top block round {@code (x, y, z)}: read from the water itself, not from the world's settings.
+	 * A One Dimension world's settings answer for its top band, and its Overworld band's own can't be trusted to match where
+	 * the water really lies, so this looks: the top of the water in ocean and beach columns round the spot, the height most
+	 * of them share. Once found it is kept for the server (the sea doesn't move); until then the settings' answer
+	 * ({@link com.jaymospowers.compat.Stacked#seaLevel}) is used.
+	 */
+	static int seaRow(ServerLevel home, int x, int y, int z) {
+		MinecraftServer server = home.getServer();
+		if (rowFor == server) {
+			return row;
+		}
+		int settings = com.jaymospowers.compat.Stacked.seaLevel(home) - 1;
+		// water the tide already holds lowered is the sea's top
+		for (Long2ObjectMap.Entry<Cell> held : CELLS.long2ObjectEntrySet()) {
+			if (held.getValue().layer == 0) {
+				return keep(server, BlockPos.getY(held.getLongKey()), "the tide's own cells");
+			}
+		}
+		Int2IntOpenHashMap votes = new Int2IntOpenHashMap();
+		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+		long r2 = (long) RADIUS * RADIUS;
+		int top = Math.min(home.getMaxY(), y + ROW_LOOK_UP), bottom = Math.max(home.getMinY(), y - ROW_LOOK_DOWN);
+		for (int dx = -RADIUS; dx <= RADIUS; dx += ROW_STEP) {
+			for (int dz = -RADIUS; dz <= RADIUS; dz += ROW_STEP) {
+				if ((long) dx * dx + (long) dz * dz > r2 || !home.hasChunk((x + dx) >> 4, (z + dz) >> 4)) {
+					continue;
+				}
+				for (int h = top; h >= bottom; h--) {
+					BlockState state = home.getBlockState(pos.set(x + dx, h, z + dz));
+					if (state.isAir()) {
+						continue;
+					}
+					if (state.is(Blocks.WATER) && state.getFluidState().isSource()) {
+						var biome = home.getBiome(pos);
+						if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_DEEP_OCEAN) || biome.is(BiomeTags.IS_BEACH)) {
+							votes.addTo(h, 1);
+						}
+					}
+					break;
+				}
+			}
+		}
+		int best = settings, most = 0;
+		for (Int2IntMap.Entry vote : votes.int2IntEntrySet()) {
+			if (vote.getIntValue() > most) {
+				best = vote.getIntKey();
+				most = vote.getIntValue();
+			}
+		}
+		if (most >= ROW_VOTES) {
+			return keep(server, best, most + " ocean columns");
+		}
+		rowWhy = "not found yet near " + x + ", " + z + " (the world's settings say " + settings + ")";
+		return settings;
+	}
+
+	private static int keep(MinecraftServer server, int found, String how) {
+		rowFor = server;
+		row = found;
+		int settings = com.jaymospowers.compat.Stacked.seaLevel(server.overworld()) - 1;
+		rowWhy = found + ", from " + how + (found == settings ? "" : " (the world's settings say " + settings + ")");
+		JaymosPowers.LOGGER.info("[tides] the sea's top block is at height {}", rowWhy);
+		return found;
+	}
+
+	/** The server whose sea row was found, the row, and how it was found (for {@code /tides lag}). */
+	private static MinecraftServer rowFor;
+	private static int row;
+	private static String rowWhy = "not looked for yet";
+	/** How far above and below the player the sea's top is looked for, every how many blocks, and how many columns must agree. */
+	static final int ROW_LOOK_UP = 24, ROW_LOOK_DOWN = 48, ROW_STEP = 6, ROW_VOTES = 6;
 
 	/** The survey being worked, if any. */
 	private static Survey running;
@@ -496,7 +572,7 @@ public final class SeaTides {
 	 * are looked at {@link #ROWS_A_TICK} rows a tick ({@link #step}); the last step joins them up.
 	 */
 	private static final class Survey {
-		final int cx, cz;
+		final int cx, cz, s;
 		final int size = RADIUS * 2 + 1;
 		/** Per column: 1 open sea (the world's sea water at its top, air above, in an ocean or on a beach), 2 land, 0 neither/unloaded. */
 		final byte[] kind = new byte[size * size];
@@ -504,14 +580,14 @@ public final class SeaTides {
 		int row = -RADIUS;
 		long nanos;
 
-		Survey(int cx, int cz) {
+		Survey(int cx, int cz, int s) {
 			this.cx = cx;
 			this.cz = cz;
+			this.s = s;
 		}
 
 		/** Looks at the next rows; true once the survey is done. */
 		boolean step(ServerLevel home) {
-			int s = com.jaymospowers.compat.Stacked.seaLevel(home) - 1;
 			BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 			long r2 = (long) RADIUS * RADIUS;
 			int last = Math.min(RADIUS, row + ROWS_A_TICK - 1);
@@ -544,14 +620,23 @@ public final class SeaTides {
 			if (row <= RADIUS) {
 				return false;
 			}
-			finish(home, cx, cz, kind, dist);
+			int sea = 0;
+			for (byte k : kind) {
+				if (k == 1) {
+					sea++;
+				}
+			}
+			lastSea = sea;
+			finish(home, cx, cz, s, kind, dist);
 			return true;
 		}
 	}
 
 	/** Joins a survey's columns up: how far the sea is from land, the cells over it, and the low ground joined to it. */
-	private static void finish(ServerLevel home, int cx, int cz, byte[] kind, int[] dist) {
-		int s = com.jaymospowers.compat.Stacked.seaLevel(home) - 1;
+	/** Open-sea columns the last finished survey found. */
+	private static int lastSea;
+
+	private static void finish(ServerLevel home, int cx, int cz, int s, byte[] kind, int[] dist) {
 		int size = RADIUS * 2 + 1;
 		LongArrayFIFOQueue queue = new LongArrayFIFOQueue();
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
@@ -713,8 +798,8 @@ public final class SeaTides {
 		int changedMinute = blocks;
 		String line = String.format(Locale.ROOT,
 			"Sea tides (%s), last minute: %.3f ms a tick on average, %.2f ms at worst; %d blocks changed; %d shore blocks watched, %d held. "
-				+ "Shore surveys: %d so far, %.2f ms each on average, %.2f ms at worst. Whole server tick: %.2f ms on average (of 50).",
-			on ? "on" : "off", average, worst, changedMinute, CELLS.size(), HELD.size(), surveys, survey, surveyMost / 1.0e6, tick);
+				+ "Shore surveys: %d so far, %.2f ms each on average, %.2f ms at worst. Whole server tick: %.2f ms on average (of 50). Sea's top block: %s; open sea in the last survey: %d columns.",
+			on ? "on" : "off", average, worst, changedMinute, CELLS.size(), HELD.size(), surveys, survey, surveyMost / 1.0e6, tick, rowWhy, lastSea);
 		source.sendSuccess(() -> Component.literal(line), false);
 		JaymosPowers.LOGGER.info("[tides lag] {}", line);
 		return 1;

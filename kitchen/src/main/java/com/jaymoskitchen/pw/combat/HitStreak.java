@@ -71,7 +71,7 @@ public final class HitStreak {
 				end(hit);
 			}
 			if (source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player && victim != player && !victim.isSpectator()
-				&& player.isAlive()) {
+				&& player.isAlive() && Fights.ours(player)) {
 				landed(level, player);
 			}
 		});

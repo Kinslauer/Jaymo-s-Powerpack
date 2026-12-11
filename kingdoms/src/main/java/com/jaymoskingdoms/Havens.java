@@ -147,7 +147,15 @@ public final class Havens {
 		if (biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(BiomeTags.IS_HILL) || biome.is(BiomeTags.IS_BADLANDS)) {
 			return Heritage.Kind.STONEBORN.key();
 		}
-		if (biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_JUNGLE)) {
+		// (Andy 2026-12-11: "add beast havens") the savanna is the Beastfolk's; the taiga and the jungle are shared with the
+		// Sylvan, half and half
+		if (biome.is(BiomeTags.IS_SAVANNA)) {
+			return Heritage.Kind.BEASTFOLK.key();
+		}
+		if (biome.is(BiomeTags.IS_TAIGA) || biome.is(BiomeTags.IS_JUNGLE)) {
+			return (Math.floorMod(mix >>> 41, 2L) == 0 ? Heritage.Kind.BEASTFOLK : Heritage.Kind.SYLVAN).key();
+		}
+		if (biome.is(BiomeTags.IS_FOREST)) {
 			return Heritage.Kind.SYLVAN.key();
 		}
 		Heritage.Kind[] three = {Heritage.Kind.STONEBORN, Heritage.Kind.WARRIORBORN, Heritage.Kind.SYLVAN};

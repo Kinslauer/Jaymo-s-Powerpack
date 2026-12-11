@@ -14297,3 +14297,35 @@ Several powers could crash the server when one of their moves set off another in
 - Classes: `core/HeldAloft` (new: marks a hold with an entity tag, clears it on logout, join and load),
   `ChronoTimeStop`, `WebWhip`, `GravitySkyfall`, `armory/Lash`.
 - Built by CI; not played.
+
+## 0.33.31 (2026-12-11): NPCs climb up to a foe standing at a ledge's edge (#3159)
+
+- **Chasing someone at an edge**: when you stand at the edge of a roof, stall or wall with your middle out over the drop, the guards and mobs after you no longer walk to the ground under you and wait there. They head for the block you're really standing on and climb up to it (`Footing.cell`, used by `EntityTrackerFootingMixin` for brain walk targets and `GroundPathFootingMixin` for chases).
+- **Climbing from low ground**: dirt path, farmland, mud and soul sand sit a little under a full block, so a 2- or 3-block edge from them was just past an NPC's reach. The reach now has room for that (`NpcClimb.CLIMB_HEIGHT` 2.15, `CATCH_HEIGHT` 3.15).
+- Built; not played.
+
+## 0.33.32 (2026-12-11): flesh chunks cut out of bodies, illager gibs come off right (#3162)
+
+- **Flesh chunks**: heavy blade hits (4+ damage, axes from 2.5), claws and bites (4+) and blasts now take a real chunk out of the body as well as painting the wound: the box gets a 2-3 px deep notch with meat walls and floor (the body's own cut-face texture: flesh, bone, wood, stone and so on). Arrows, fists and light cuts stay painted only. Up to 4 on the living (oldest goes), no limit on corpses. A heavy hit that gouges throws a small chunk gib (Kitchen). As the part mends a gouge fills back in to the painted scar; on corpses they stay for good, and hitting a corpse hard enough gouges it too. Players, mobs, villagers and corpses alike. Hidden with Blood Off and streamer safe.
+- `WoundMarks` keeps the chunks (`GOUGES` synced, `CORPSE_GOUGES` saved on the corpse), `KitchenCompat.fleshChunk` throws the gib, the third corpse hit hook is `WoundMarks.corpseHit`. Client: `Gouges` cuts the hole into the box faces each draw (`GougeCubeMixin` on `ModelPart.Cube.compile`, ahead of Sodium; `GougeEmfCubeMixin` for Entity Model Features' own boxes) and draws the pits as a rig posed from the body model.
+- **Illager gibs**: cutting an arm off a pillager, vindicator, evoker, illusioner or witch (anything with folded arms) now unfolds the arms so the body shows only the one it kept, and the severed arm is the arm that's drawn. With Fresh Animations the severed part no longer drags the rest of the body along with an invisible torso: everything but the part is hidden outright (`Dismembered.keepOnly`), and Entity Model Features' rebuilt bodies skip the cached part lookups (`Dismembered.rebuilt`).
+- Built (Powers + Kitchen compile); not played. Armour drawn over a chunk gets the hole too; GeckoLib bodies keep the painted marks only.
+
+## 0.33.33 (2026-12-11): Sea tides read the sea's height from the water (#3165)
+
+- The moving sea still watched no shore on the friends' One Dimension server after the last fix. The tides no longer trust the world's settings for where the sea's top is: the first survey near a coast looks at the water round the player (the top of the water in ocean and beach columns, every 6 blocks within 48) and takes the height most of them share (at least 6 must agree). It is then kept for the server. Until then the settings' answer is used.
+- `/tides lag` now also says the sea height in use and how it was found (and what the world's settings say when they differ), plus how many open-sea columns the last survey found, so a wrong height shows straight away.
+- `Stacked.seaLevel` no longer keeps the level's own sea level for good if it was asked before the stack could be read.
+- Built; checked by compiling. Not run in a stacked world.
+
+## 0.33.34 (2026-12-11): Living seas - four ocean mods (#3166)
+
+- Ships four ocean mods unchanged (build.gradle packMods): Sea Life 26.3.0 (MIT, Fuzss; about 40 biome fish, rays, anglerfish, a fish trap and hatchery), Fish of Thieves 26.3.1.3 (MIT; Sea of Thieves' fish), Hopo Better Underwater Ruins 1.2.9 (sunken cities, ruins and fossils) and Underwater Village 1.0.0 (CC0; sea-floor gates, houses, temples, a library, tower and dungeon, home to the wild Tideborn in Jaymo's Kingdoms).
+- checkPackMods passes (669 mods' needs met). Not booted with the full pack.
+
+## 0.33.35 (2026-12-11): Climb out of the water onto a boat, jetty or bank (#3170)
+
+- Andy's clip (2026-12-11, "i had trouble climbing into the boat"): from the water a boat's deck sat too high to swim up onto, and the ledge catch never worked in the water, so he bobbed against the hull.
+- Swimming at the surface with your eyes out of the water, holding forward and Jump into an edge 1.1 blocks over your feet up to a little over your eyes (a deck, a jetty, a bank) now catches it as a jump would, and, still holding forward, you pull up and over onto it. Edges still under the water aren't caught, and sprint-swimming doesn't catch. A rail of fences along a gunwale still can't be climbed from the water: board where there's a gap.
+- `LedgeClient.tryGrab`: the swim-up catch, with the climb going on by itself while forward is held (as at the top of a freerun climb).
+- Built; checked by compiling. Not played.

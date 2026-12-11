@@ -43,6 +43,8 @@ public final class Sailing {
 		SeaEvents.register();
 		com.jaymoskingdoms.seas.IslandStructure.register();
 		com.jaymoskingdoms.seas.HighSea.register();
+		com.jaymoskingdoms.seas.Schools.register();
+		com.jaymoskingdoms.seas.SeaFloor.register();
 		HELM = block("ship_helm", HelmBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS)
 			.strength(2.0F).sound(SoundType.WOOD).noOcclusion().ignitedByLava());
 		SAIL = block("sail", SailBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).instrument(NoteBlockInstrument.GUITAR)

@@ -73,6 +73,27 @@ public final class HitReactions {
 
 	public static void register() {
 		PayloadTypeRegistry.clientboundPlay().register(Flinch.TYPE, Flinch.CODEC);
+		// (Vanilla+, Andy's pick x3, 2026-12-11) a player's blow that lands on a creature shows where it struck, in combat mode
+		// or out of it: only the look (no shove, no stagger), and never over a flinch the blow already sent this tick
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
+			if (!blocked && taken > 0.0F && !(victim instanceof net.minecraft.world.entity.player.Player) && victim.isAlive()
+				&& source.getEntity() instanceof net.minecraft.world.entity.player.Player player && source.getDirectEntity() == player) {
+				looks(victim, source, taken);
+			}
+		});
+	}
+
+	/** {@code victim} lives through {@code source}'s blow of {@code damage}: the flinch alone, where none was sent this tick. */
+	static void looks(LivingEntity victim, DamageSource source, float damage) {
+		if (!(victim.level() instanceof ServerLevel level)) {
+			return;
+		}
+		Sent last = LAST.get(victim);
+		float strength = strength(victim, damage);
+		if (strength <= 0.0F || last != null && last.at() == level.getGameTime()) {
+			return;
+		}
+		send(level, victim, new Flinch(victim.getId(), BodyPart.BODY.ordinal(), strength, side(victim, source.getSourcePosition())));
 	}
 
 	/** The weight of a body, for how hard a blow is on it: the volume of its box, never under {@link #MIN_VOLUME}. */

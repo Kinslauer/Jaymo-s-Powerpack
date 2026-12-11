@@ -68,10 +68,10 @@ public final class Flourish {
 			if (taken <= 0.0F) {
 				return;
 			}
-			if (source.getEntity() instanceof ServerPlayer player && entity != player) {
+			if (source.getEntity() instanceof ServerPlayer player && entity != player && Fights.ours(player)) {
 				landed(player, entity, source);
 			}
-			if (entity instanceof ServerPlayer hurt && taken >= HURT_AT && source.getEntity() != hurt) {
+			if (entity instanceof ServerPlayer hurt && taken >= HURT_AT && source.getEntity() != hurt && Fights.ours(hurt)) {
 				struck(hurt);
 			}
 		});

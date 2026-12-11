@@ -44,6 +44,8 @@ public final class Impacts {
 
 	/** Hits taken: degrees per point of damage (x the attacker's heft, square-rooted); at most this. */
 	public static final float TAKEN_PER_DAMAGE = 0.1F, TAKEN_MIN = 0.15F, TAKEN_MAX = 3.5F;
+	/** (Vanilla+) the share of that shake a player out of combat mode feels: a light one only (Andy's pick, 2026-12-11). */
+	public static final float VANILLA_TAKEN_SHARE = 0.35F;
 	/** Hits dealt: degrees per point of damage (x your heft, square-rooted); at most this. */
 	public static final float DEALT_PER_DAMAGE = 0.05F, DEALT_MIN = 0.1F, DEALT_MAX = 2.0F;
 	/** A body this heavy shakes everyone near the things it hits, at this share, within this many blocks per heft. */
@@ -139,10 +141,12 @@ public final class Impacts {
 		// one camera response per blow (docs/LookAndFeel-Plan.md f3); Kitchen's own string's blows kick them here too
 		boolean clash = false;
 		if (victim instanceof ServerPlayer player && !clash) {
-			hit(player, KMth.clamp(TAKEN_PER_DAMAGE * damage * Mth.sqrt(attackerHeft), TAKEN_MIN, TAKEN_MAX), from);
+			float shake = KMth.clamp(TAKEN_PER_DAMAGE * damage * Mth.sqrt(attackerHeft), TAKEN_MIN, TAKEN_MAX);
+			hit(player, com.jaymoskitchen.pw.combat.Fights.ours(player) ? shake : shake * VANILLA_TAKEN_SHARE, from);
 		}
 		Vec3 struck = victim.getBoundingBox().getCenter();
-		if (attacker instanceof ServerPlayer player && player != victim && !clash) {
+		// (Vanilla+) a vanilla blow kicks nobody's view: only a player in combat mode feels their blows land
+		if (attacker instanceof ServerPlayer player && player != victim && !clash && com.jaymoskitchen.pw.combat.Fights.ours(player)) {
 			hit(player, KMth.clamp(DEALT_PER_DAMAGE * damage * Mth.sqrt(attackerHeft * Math.max(1.0F, heft(victim))), DEALT_MIN, DEALT_MAX), struck);
 		}
 		if (attacker != null && attackerHeft >= BIG_HIT_HEFT) {

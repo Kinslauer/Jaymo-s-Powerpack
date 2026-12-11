@@ -72,7 +72,7 @@ public final class BladeLock {
 	public static void init() {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			if (!(entity instanceof ServerPlayer victim) || !source.is(DamageTypes.PLAYER_ATTACK) || !(source.getDirectEntity() instanceof ServerPlayer by)
-				|| by == victim) {
+				|| by == victim || !Fights.ours(by) || !Fights.ours(victim)) {
 				return true;
 			}
 			return !blow(by, victim);
