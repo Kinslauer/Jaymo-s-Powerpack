@@ -4019,3 +4019,9 @@ An air combo no longer crashes the server when a blow sets off another one in th
 - `Gibs.fleshChunk`: the small meat chunk thrown when a heavy hit takes a chunk out of a body or corpse (called from Powers' wound gouges); soft bodies only, small bodies none.
 - Illager-shaped corpses (folded arms) that lost an arm unfold their arms so the body shows only the arm it kept (`Severed.unfoldArms`); Entity Model Features' rebuilt bodies skip the cached part lookups.
 - Built; not played.
+
+## 0.8.44 (2026-12-11): Climb out of the water onto a boat, jetty or bank (Vanilla+ freerunning) (#3170)
+
+- Kitchen's copy of the ledge moves (used when Jaymo's Powers isn't loaded) gets the same swim-up catch as Powers: at the surface, forward and Jump into an edge in reach catches it, and holding forward pulls up and over onto it. Edges under the water aren't caught.
+- `pw.client.LedgeClient.tryGrab`.
+- Built; checked by compiling. Not played.

@@ -14322,3 +14322,10 @@ Several powers could crash the server when one of their moves set off another in
 
 - Ships four ocean mods unchanged (build.gradle packMods): Sea Life 26.3.0 (MIT, Fuzss; about 40 biome fish, rays, anglerfish, a fish trap and hatchery), Fish of Thieves 26.3.1.3 (MIT; Sea of Thieves' fish), Hopo Better Underwater Ruins 1.2.9 (sunken cities, ruins and fossils) and Underwater Village 1.0.0 (CC0; sea-floor gates, houses, temples, a library, tower and dungeon, home to the wild Tideborn in Jaymo's Kingdoms).
 - checkPackMods passes (669 mods' needs met). Not booted with the full pack.
+
+## 0.33.35 (2026-12-11): Climb out of the water onto a boat, jetty or bank (#3170)
+
+- Andy's clip (2026-12-11, "i had trouble climbing into the boat"): from the water a boat's deck sat too high to swim up onto, and the ledge catch never worked in the water, so he bobbed against the hull.
+- Swimming at the surface with your eyes out of the water, holding forward and Jump into an edge 1.1 blocks over your feet up to a little over your eyes (a deck, a jetty, a bank) now catches it as a jump would, and, still holding forward, you pull up and over onto it. Edges still under the water aren't caught, and sprint-swimming doesn't catch. A rail of fences along a gunwale still can't be climbed from the water: board where there's a gap.
+- `LedgeClient.tryGrab`: the swim-up catch, with the climb going on by itself while forward is held (as at the top of a freerun climb).
+- Built; checked by compiling. Not played.
