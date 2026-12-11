@@ -74,6 +74,11 @@ final class ScouterModeWheelScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+		if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT && com.jaymospowers.client.ActionWheelScreen.stepBack("scouter")) {
+			// (Andy, 2026-12-11) opened from the ] wheel: a right click steps back out to it
+			onClose();
+			return true;
+		}
 		LocalPlayer player = minecraft.player;
 		int pick = selected;
 		onClose();

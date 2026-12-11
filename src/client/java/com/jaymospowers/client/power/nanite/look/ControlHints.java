@@ -77,7 +77,8 @@ public final class ControlHints {
 		switch (state.form()) {
 			case LEGS -> {
 				title.append(Txt.s("hint.title.nanite_legs", "Nanite legs"));
-				final String rise = NanoInput.RISE_KEY.isUnbound() ? Txt.s("hint.keys.power_wheel", "Power wheel") : key(NanoInput.RISE_KEY);
+				// (Andy 2026-12-11) crouch + jump pulls the six legs out, anywhere; the rise key, if set, does too
+				final String rise = crouch + " + " + jump + (NanoInput.RISE_KEY.isUnbound() ? "" : " / " + key(NanoInput.RISE_KEY));
 				lines.add(new Line(rise, Txt.s("hint.does.rise_up", "rise up on six legs")));
 				if (NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.CLIMB)) {
 					lines.add(new Line(Txt.s("hint.keys.walk_into_wall", "Walk into a tall wall"), Txt.s("hint.does.climb_it", "climb it")));
@@ -91,7 +92,7 @@ public final class ControlHints {
 				lines.add(new Line(Txt.s("hint.keys.move_keys", "Move keys"), Txt.s("hint.does.walk_anywhere", "walk anywhere: walls, ceilings")));
 				lines.add(new Line(jump + " / " + crouch, Txt.s("hint.does.up_down_wall", "up / down a wall")));
 				lines.add(new Line(crouch, Txt.s("hint.does.get_lower", "get lower")));
-				final String settle = NanoInput.RISE_KEY.isUnbound() ? Txt.s("hint.keys.power_wheel", "Power wheel") : key(NanoInput.RISE_KEY);
+				final String settle = crouch + " + " + jump + (NanoInput.RISE_KEY.isUnbound() ? "" : " / " + key(NanoInput.RISE_KEY));
 				lines.add(new Line(settle, Txt.s("hint.does.settle_down", "settle down")));
 				if (state.feature(NanoFeatures.CHAMELEON)) {
 					lines.add(new Line(Txt.s("hint.keys.hold_still", "Hold still"), Txt.s("hint.does.blend_into_the_wall", "blend into the wall")));
