@@ -129,7 +129,7 @@ final class SeaSites {
 			Map<String, Rig> done = rigs(server);
 			for (Map.Entry<Long, Structure> e : due.entrySet()) {
 				Rig had = done.get(Long.toString(e.getKey()));
-				if (had != null && had.helm().isPresent()) {
+				if (had != null && standing(level, had)) {
 					continue;
 				}
 				net.minecraft.world.level.ChunkPos from = net.minecraft.world.level.ChunkPos.unpack(e.getKey());
@@ -148,6 +148,17 @@ final class SeaSites {
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> TO_RIG.clear());
+		// (2026-12-11) an op standing on a Moog's boat: what she is, her rig, and a helm set now if she has none
+		net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(
+			net.minecraft.commands.Commands.literal("kingdom").then(net.minecraft.commands.Commands.literal("boat")
+				.requires(net.minecraft.commands.Commands.hasPermission(net.minecraft.commands.Commands.LEVEL_GAMEMASTERS))
+				.executes(c -> {
+					net.minecraft.server.level.ServerPlayer player = c.getSource().getPlayerOrException();
+					for (String line : inspect(player)) {
+						c.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(line), false);
+					}
+					return 1;
+				}))));
 		DeckGuns.register();
 	}
 
@@ -167,13 +178,22 @@ final class SeaSites {
 	static Rig rig(ServerLevel level, long ref, String path, BoundingBox box) {
 		Map<String, Rig> all = rigs(level.getServer());
 		Rig had = all.get(Long.toString(ref));
-		if (had != null && (had.helm().isPresent() || !sails(path) || !afloat(level, box))) {
+		// (2026-12-11, Andy's second clip of the same boat) a helm on record that isn't standing there (never set, broken,
+		// built over) counts as none, as long as there's still a boat there to set one on
+		if (had != null && (standing(level, had) || !sails(path))) {
+			return had;
+		}
+		if (had != null && !afloat(level, box)) {
+			JaymosKingdoms.LOGGER.info("The {} at {} has no helm and no deck to stand one on (sea level {}, box y {} to {})", path,
+				box.getCenter().toShortString(), level.getSeaLevel(), box.minY(), box.maxY());
 			return had;
 		}
 		// (2026-12-11, Andy's clip: a crewed boat with no helm) one rigged before with none is looked at again each time
 		// she's loaded, with the wider search below, until she has one
 		BlockPos helm = sails(path) ? helm(level, box) : null;
 		if (had != null && helm == null) {
+			JaymosKingdoms.LOGGER.info("The {} at {} still has no helm: nowhere on her deck takes one (sea level {}, box y {} to {})",
+				path, box.getCenter().toShortString(), level.getSeaLevel(), box.minY(), box.maxY());
 			return had;
 		}
 		List<Long> guns = had != null ? had.guns() : path.equals(LONG_SHIP) ? guns(level, box) : List.of();
@@ -188,6 +208,60 @@ final class SeaSites {
 		JaymosKingdoms.LOGGER.info("Rigged the {} at {}: helm {}, {} guns", path, box.getCenter().toShortString(),
 			helm == null ? "none" : helm.toShortString(), guns.size());
 		return rig;
+	}
+
+	/**
+	 * The Moog's boats whose pieces cover {@code player}'s chunk: for each, her kind, box, sea level, rig on record, whether
+	 * that helm stands, whether she has deck, and what rigging her now gives (a helm set if she had none). For /kingdom boat.
+	 */
+	static List<String> inspect(net.minecraft.server.level.ServerPlayer player) {
+		ServerLevel level = Factions.level(player.level().getServer());
+		List<String> out = new ArrayList<>();
+		if (player.level() != level) {
+			out.add("Only boats in the overworld are rigged.");
+			return out;
+		}
+		var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		ChunkAccess here = level.getChunk(player.blockPosition());
+		for (Map.Entry<Structure, LongSet> e : here.getAllReferences().entrySet()) {
+			Identifier id = registry.getKey(e.getKey());
+			String path = id == null ? null : path(id);
+			if (path == null) {
+				continue;
+			}
+			for (long ref : e.getValue()) {
+				net.minecraft.world.level.ChunkPos from = net.minecraft.world.level.ChunkPos.unpack(ref);
+				StructureStart start = level.getChunk(from.x(), from.z()).getStartForStructure(e.getKey());
+				if (start == null || !start.isValid()) {
+					out.add(id + ": no valid start at chunk " + from.x() + " " + from.z());
+					continue;
+				}
+				BoundingBox box = start.getBoundingBox();
+				Rig had = rigs(level.getServer()).get(Long.toString(ref));
+				out.add(id + " box " + box.minX() + " " + box.minY() + " " + box.minZ() + " to " + box.maxX() + " " + box.maxY() + " " + box.maxZ()
+					+ ", sea level " + level.getSeaLevel() + ", sails " + sails(path));
+				out.add("on record: " + (had == null ? "never rigged" : had.helm().map(h -> "helm at " + h.toShortString()
+					+ (standing(level, had) ? " (standing)" : " (not there: " + level.getBlockState(h).getBlock() + ")")).orElse("rigged with no helm"))
+					+ ", deck spots " + deck(level, box, level.getRandom()).size() + ", made " + Loaded.made(level, box.minX(), box.minZ(), box.maxX(), box.maxZ()));
+				if (sails(path)) {
+					Rig now = rig(level, ref, path, box);
+					out.add("now: " + now.helm().map(h -> "helm at " + h.toShortString()).orElse("still no helm (see the server log)"));
+				}
+			}
+		}
+		if (out.isEmpty()) {
+			out.add("No Moog's boat covers this chunk.");
+		}
+		return out;
+	}
+
+	/** Whether {@code rig}'s helm is on record and still stands where it was set (a loaded chunk; unloaded counts as standing). */
+	static boolean standing(ServerLevel level, Rig rig) {
+		BlockPos at = rig.helm().orElse(null);
+		if (at == null) {
+			return false;
+		}
+		return !level.isLoaded(at) || level.getBlockState(at).is(com.jaymoskingdoms.sailing.Sailing.HELM);
 	}
 
 	/** Her helm as rigged, if it still stands there; else one set now ({@link #helm}), or null. */
