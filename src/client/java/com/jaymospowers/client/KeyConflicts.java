@@ -15,7 +15,7 @@ import net.minecraft.client.Minecraft;
  * JEI's hover keys are the exception: R over an item shows its recipe and A bookmarks it, set once per install whatever
  * they were on. They only act over an item in an open screen, so they never clash with R the power key. YDM's Weapon
  * Master's settings key (Y, now the technique wheel) is unbound once per install for everyone, and so is the narrator's
- * Ctrl+B hotkey (B is the fourth ability key).
+ * Ctrl+B hotkey (B is the fourth ability key). The F3 debug keys are mended at every start ({@link #mendDebugKeys}).
  */
 final class KeyConflicts {
 	/**
@@ -126,6 +126,7 @@ final class KeyConflicts {
 	}
 
 	static void resolveOnce(Minecraft minecraft) {
+		mendDebugKeys(minecraft);
 		setKeysOnce(minecraft, "jei", JEI_MARKER, JEI_KEYS, "put JEI's Show Recipe on R and left click, Show Uses on right click and Bookmark on A");
 		setKeysOnce(minecraft, "weaponmaster_ydm", WEAPON_MASTER_MARKER, WEAPON_MASTER_KEYS, "unbound YDM's Weapon Master keys");
 		narratorHotkeyOffOnce(minecraft);
@@ -149,6 +150,34 @@ final class KeyConflicts {
 			Files.writeString(marker, "Jaymo's Powers moved " + moved + " clashing key binding(s) off the power keys. Delete this file to do it again.\n");
 		} catch (IOException e) {
 			com.jaymospowers.JaymosPowers.LOGGER.warn("Couldn't write {}", marker, e);
+		}
+	}
+
+	/**
+	 * Andy (2026-12-11): "my f3+f4 mode switcher doesnt work". Every F3 combo (F3+F4 game modes, F3+B, F3+G, F3+T...)
+	 * needs the debug modifier held, and his had no key, so none of them did anything; what unbound it is unknown. And
+	 * Debug Options sat on F4 with the game mode switcher (v17 had unbound it; most likely {@link UnboundKeyAsk} then asked
+	 * for a key for it, as the F3 screen names it, and got F4): F3+F4 opened the switcher and Debug Options at once,
+	 * the second closing the first. Checked at every start, as neither is ever wanted: a debug modifier with no key goes
+	 * back on its own key (F3), and Debug Options sharing the game mode switcher's key comes off it (unbound).
+	 */
+	private static void mendDebugKeys(Minecraft minecraft) {
+		KeyMapping modifier = minecraft.options.keyDebugModifier;
+		KeyMapping debugOptions = minecraft.options.keyDebugDebugOptions;
+		boolean changed = false;
+		if (modifier.isUnbound()) {
+			modifier.setKey(modifier.getDefaultKey());
+			changed = true;
+			com.jaymospowers.JaymosPowers.LOGGER.info("The debug modifier had no key, so F3 combos did nothing; it's back on {}", modifier.saveString());
+		}
+		if (!debugOptions.isUnbound() && debugOptions.same(minecraft.options.keyDebugSwitchGameMode)) {
+			debugOptions.setKey(InputConstants.UNKNOWN);
+			changed = true;
+			com.jaymospowers.JaymosPowers.LOGGER.info("Debug Options shared the game mode switcher's key; it's unbound now");
+		}
+		if (changed) {
+			KeyMapping.resetMapping();
+			minecraft.options.save();
 		}
 	}
 

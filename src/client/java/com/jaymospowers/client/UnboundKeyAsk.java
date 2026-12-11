@@ -16,7 +16,9 @@ import org.jspecify.annotations.Nullable;
  * the key for something that has no key (the hint would only say "Not Bound"), the player is asked, once a session for
  * each, to press the key they want for it ({@link UnboundKeyScreen}). Not while a screen is open (the Controls screen
  * names every key), not in the first seconds in a world, and not while the player is being hurt: it waits for a calm
- * moment. "Never ask" keeps it from asking about that one again (kept in the config folder).
+ * moment. "Never ask" keeps it from asking about that one again (kept in the config folder). Never about the game's
+ * F3 debug keys: the F3 screen names Debug Options every frame, and the question most likely put it on F4 beside the
+ * game mode switcher (F3+F4 then opened Debug Options instead).
  */
 public final class UnboundKeyAsk {
 	/** Ticks in the world, and ticks unhurt, before a question is put. */
@@ -41,7 +43,7 @@ public final class UnboundKeyAsk {
 	public static void named(KeyMapping mapping) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (waiting != null || minecraft == null || minecraft.player == null || minecraft.gui.screen() != null
-			|| !minecraft.isSameThread()) {
+			|| !minecraft.isSameThread() || KeyMapping.Category.DEBUG.equals(mapping.getCategory())) {
 			return;
 		}
 		String name = mapping.getName();
