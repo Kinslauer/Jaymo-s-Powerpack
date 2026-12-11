@@ -69,6 +69,15 @@ public final class PlaceIntros {
 	static final double LEFT_SPOT = 1.5;
 	/** How far (blocks) {@code /kingdom placeintro} looks for a place you've been to. */
 	static final double REPLAY_RANGE = 256.0;
+	/**
+	 * Andy, 2026-12-11 ("area cutscenes within 30 blocks of each other should play at the same time, so you dont get a
+	 * bunch in a row"): places waiting for a film whose boxes come within GROUP_RANGE blocks of each other (edge to edge)
+	 * are filmed as one; a new place that near one filmed in the last RECENT_TICKS counts as seen with no film.
+	 */
+	static final double GROUP_RANGE = 30.0;
+	static final long RECENT_TICKS = 20 * 60 * 10;
+	/** A group film runs this much longer for each place past the first (ticks), up to GROUP_MAX_TICKS (Andy: 2 s each, up to 11 s). */
+	static final int GROUP_EXTRA_TICKS = 40, GROUP_MAX_TICKS = 220;
 
 	/** On a player: the kinds of place (structure ids) whose film they've seen. Saved, kept through death. */
 	static final AttachmentType<List<String>> SEEN = AttachmentRegistry.create(JaymosKingdoms.id("place_intros_seen"),
@@ -87,13 +96,15 @@ public final class PlaceIntros {
 
 	/**
 	 * Tells a player's game to film a place: its kind, its name, its box, and its heart ({@code focus}: what the camera
-	 * flies out to; for a structure the middle of the piece it was started from, a village's meeting point).
+	 * flies out to; for a structure the middle of the piece it was started from, a village's meeting point), and how long
+	 * it runs (ticks). A group's film ({@link #GROUP_RANGE}) has the box round them all, the middle of their hearts, and
+	 * each named place's name on a line of its own ({@code name} split on newlines).
 	 */
-	public record Play(String kind, String name, BlockPos min, BlockPos max, BlockPos focus) implements CustomPacketPayload {
+	public record Play(String kind, String name, BlockPos min, BlockPos max, BlockPos focus, int length) implements CustomPacketPayload {
 		public static final Type<Play> TYPE = new Type<>(JaymosKingdoms.id("place_intro"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Play> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Play::kind,
 			ByteBufCodecs.STRING_UTF8, Play::name, BlockPos.STREAM_CODEC, Play::min, BlockPos.STREAM_CODEC, Play::max, BlockPos.STREAM_CODEC, Play::focus,
-			Play::new);
+			ByteBufCodecs.VAR_INT, Play::length, Play::new);
 
 		@Override
 		public Type<Play> type() {
@@ -134,21 +145,31 @@ public final class PlaceIntros {
 		return start.getPieces().isEmpty() ? start.getBoundingBox().getCenter() : start.getPieces().get(0).getBoundingBox().getCenter();
 	}
 
-	/** A film offered or playing. */
+	/** A film offered or playing: the first place (its kind keys the answers), every place in it, and how long it runs. */
 	private static final class Watch {
 		final Pending place;
+		final List<Pending> group;
 		final Vec3 at;
+		final int length;
 		long until;
 		boolean began;
 
-		Watch(Pending place, Vec3 at, long until) {
-			this.place = place;
+		Watch(List<Pending> group, Vec3 at, long until, int length) {
+			this.place = group.get(0);
+			this.group = group;
 			this.at = at;
 			this.until = until;
+			this.length = length;
 		}
 	}
 
-	private static final Map<UUID, Pending> PENDING = new HashMap<>();
+	/** A place filmed lately, and when (game time): a new place near it counts as seen quietly ({@link #RECENT_TICKS}). */
+	private record Filmed(BoundingBox box, long at) {
+	}
+
+	/** The places waiting for a film, oldest first (Andy 2026-12-11: none dropped because another was waiting). */
+	private static final Map<UUID, List<Pending>> PENDING = new HashMap<>();
+	private static final Map<UUID, List<Filmed>> RECENT = new HashMap<>();
 	private static final Map<UUID, Watch> WATCHING = new HashMap<>();
 	private static final Map<UUID, Long> NEXT_OFFER = new HashMap<>();
 
@@ -167,11 +188,13 @@ public final class PlaceIntros {
 			PENDING.remove(id);
 			WATCHING.remove(id);
 			NEXT_OFFER.remove(id);
+			RECENT.remove(id);
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			PENDING.clear();
 			WATCHING.clear();
 			NEXT_OFFER.clear();
+			RECENT.clear();
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) -> dispatcher.register(Commands.literal("kingdom")
 			.then(Commands.literal("placeintro").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -193,10 +216,55 @@ public final class PlaceIntros {
 	 * yet, it waits for one.
 	 */
 	public static void noted(ServerPlayer player, String kind, StructureStart start) {
-		if (player.getAttachedOrElse(SEEN, List.of()).contains(kind) || PENDING.containsKey(player.getUUID())) {
+		if (player.getAttachedOrElse(SEEN, List.of()).contains(kind)) {
 			return;
 		}
-		PENDING.put(player.getUUID(), new Pending(kind, start, player.level().getGameTime(), false));
+		wait(player, new Pending(kind, start, player.level().getGameTime(), false));
+	}
+
+	/**
+	 * {@code place} waits its turn for a film, unless its kind already waits, or it lies near a place filmed lately: then
+	 * it counts as seen, with no film (Andy, 2026-12-11).
+	 */
+	private static void wait(ServerPlayer player, Pending place) {
+		List<Pending> queue = PENDING.computeIfAbsent(player.getUUID(), id -> new ArrayList<>());
+		for (Pending p : queue) {
+			if (p.kind.equals(place.kind)) {
+				return;
+			}
+		}
+		long now = player.level().getGameTime();
+		List<Filmed> recent = RECENT.get(player.getUUID());
+		if (recent != null) {
+			recent.removeIf(f -> now - f.at > RECENT_TICKS);
+			for (Filmed f : recent) {
+				if (apart(f.box, place.box) <= GROUP_RANGE) {
+					seen(player, place.kind);
+					if (queue.isEmpty()) {
+						PENDING.remove(player.getUUID());
+					}
+					return;
+				}
+			}
+		}
+		queue.add(place);
+	}
+
+	/** How far apart two boxes are (blocks), edge to edge: 0 where they touch or overlap. */
+	static double apart(BoundingBox a, BoundingBox b) {
+		double dx = Math.max(0, Math.max(a.minX() - b.maxX(), b.minX() - a.maxX()));
+		double dy = Math.max(0, Math.max(a.minY() - b.maxY(), b.minY() - a.maxY()));
+		double dz = Math.max(0, Math.max(a.minZ() - b.maxZ(), b.minZ() - a.maxZ()));
+		return Math.sqrt(dx * dx + dy * dy + dz * dz);
+	}
+
+	/** Writes {@code kind} down as filmed for {@code player}. */
+	private static void seen(ServerPlayer player, String kind) {
+		List<String> seen = new ArrayList<>(player.getAttachedOrElse(SEEN, List.of()));
+		if (!seen.contains(kind)) {
+			seen.add(kind);
+			player.setAttached(SEEN, List.copyOf(seen));
+		}
 	}
 
 	/**
@@ -231,10 +299,7 @@ public final class PlaceIntros {
 		if (player.getAttachedOrElse(SEEN, List.of()).contains(kind)) {
 			return;
 		}
-		Pending was = PENDING.get(player.getUUID());
-		if (was == null || !was.kind.equals(kind)) {
-			PENDING.put(player.getUUID(), new Pending(kind, box, player.level().getGameTime(), false, name, box.getCenter()));
-		}
+		wait(player, new Pending(kind, box, player.level().getGameTime(), false, name, box.getCenter()));
 	}
 
 	/** "village_plains" as "Village Plains" (the journal's way of naming a place). */
@@ -259,15 +324,16 @@ public final class PlaceIntros {
 		if (PENDING.isEmpty() || server.getTickCount() % LOOK_EVERY != 0) {
 			return;
 		}
-		for (Map.Entry<UUID, Pending> entry : List.copyOf(PENDING.entrySet())) {
+		for (Map.Entry<UUID, List<Pending>> entry : List.copyOf(PENDING.entrySet())) {
 			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
-			Pending place = entry.getValue();
 			if (player == null) {
 				PENDING.remove(entry.getKey());
 				continue;
 			}
 			long now = player.level().getGameTime();
-			if (now - place.since > PENDING_TICKS) {
+			List<Pending> queue = entry.getValue();
+			queue.removeIf(p -> now - p.since > PENDING_TICKS);
+			if (queue.isEmpty()) {
 				PENDING.remove(entry.getKey());
 				continue;
 			}
@@ -279,8 +345,31 @@ public final class PlaceIntros {
 			if (next != null && now < next) {
 				continue;
 			}
-			offer(player, place);
+			offer(player, group(queue));
 		}
+	}
+
+	/** The oldest waiting place and every other waiting place within {@link #GROUP_RANGE} of the group, as it grows. */
+	private static List<Pending> group(List<Pending> queue) {
+		List<Pending> group = new ArrayList<>();
+		group.add(queue.get(0));
+		boolean grew = true;
+		while (grew) {
+			grew = false;
+			for (Pending p : queue) {
+				if (group.contains(p)) {
+					continue;
+				}
+				for (Pending g : group) {
+					if (apart(g.box, p.box) <= GROUP_RANGE) {
+						group.add(p);
+						grew = true;
+						break;
+					}
+				}
+			}
+		}
+		return group;
 	}
 
 	/** Monsters near, or anything hunting them: the film waits. */
@@ -289,14 +378,37 @@ public final class PlaceIntros {
 			m -> m.isAlive() && (m instanceof Enemy || m.getTarget() == player)).isEmpty();
 	}
 
-	private static void offer(ServerPlayer player, Pending told) {
-		Pending place = told.named(player);
+	private static void offer(ServerPlayer player, List<Pending> places) {
+		List<Pending> group = new ArrayList<>();
+		for (Pending p : places) {
+			group.add(p.named(player));
+		}
 		long now = player.level().getGameTime();
-		BoundingBox box = place.box;
-		// (no name unless a tale or someone's word sent them here: Pending#named; the film shows the place, not what it's called)
-		ServerPlayNetworking.send(player, new Play(place.kind, place.name, new BlockPos(box.minX(), box.minY(), box.minZ()),
-			new BlockPos(box.maxX(), box.maxY(), box.maxZ()), place.focus));
-		WATCHING.put(player.getUUID(), new Watch(place, player.position(), now + ANSWER_TICKS));
+		Pending first = group.get(0);
+		int minX = first.box.minX(), minY = first.box.minY(), minZ = first.box.minZ(), maxX = first.box.maxX(), maxY = first.box.maxY(), maxZ = first.box.maxZ();
+		long fx = 0, fy = 0, fz = 0;
+		List<String> names = new ArrayList<>();
+		for (Pending p : group) {
+			minX = Math.min(minX, p.box.minX());
+			minY = Math.min(minY, p.box.minY());
+			minZ = Math.min(minZ, p.box.minZ());
+			maxX = Math.max(maxX, p.box.maxX());
+			maxY = Math.max(maxY, p.box.maxY());
+			maxZ = Math.max(maxZ, p.box.maxZ());
+			fx += p.focus.getX();
+			fy += p.focus.getY();
+			fz += p.focus.getZ();
+			// (no name unless a tale or someone's word sent them here: Pending#named; the film shows the place, not what it's called)
+			if (!p.name.isEmpty() && !names.contains(p.name)) {
+				names.add(p.name);
+			}
+		}
+		int n = group.size();
+		BlockPos focus = n == 1 ? first.focus : new BlockPos((int)(fx / n), (int)(fy / n), (int)(fz / n));
+		int length = Math.min(GROUP_MAX_TICKS, FILM_TICKS + GROUP_EXTRA_TICKS * (n - 1));
+		ServerPlayNetworking.send(player, new Play(first.kind, String.join("\n", names), new BlockPos(minX, minY, minZ), new BlockPos(maxX, maxY, maxZ),
+			focus, length));
+		WATCHING.put(player.getUUID(), new Watch(group, player.position(), now + ANSWER_TICKS, length));
 		NEXT_OFFER.put(player.getUUID(), now + OFFER_GAP);
 	}
 
@@ -313,7 +425,7 @@ public final class PlaceIntros {
 			StructureStart start = here.getValue();
 			Identifier id = registry.getKey(structure);
 			if (start != null && start.isValid() && id != null) {
-				offer(player, new Pending(id.toString(), start, level.getGameTime(), true));
+				offer(player, List.of(new Pending(id.toString(), start, level.getGameTime(), true)));
 				return 1;
 			}
 		}
@@ -340,7 +452,7 @@ public final class PlaceIntros {
 		if (found == null) {
 			return 0;
 		}
-		offer(player, found);
+		offer(player, List.of(found));
 		return 1;
 	}
 
@@ -352,13 +464,19 @@ public final class PlaceIntros {
 		long now = player.level().getGameTime();
 		if (state.what() == State.BEGAN && !watch.began) {
 			watch.began = true;
-			watch.until = now + FILM_TICKS;
+			watch.until = now + watch.length;
 			if (!watch.place.replay) {
-				PENDING.remove(player.getUUID());
-				List<String> seen = new ArrayList<>(player.getAttachedOrElse(SEEN, List.of()));
-				if (!seen.contains(watch.place.kind)) {
-					seen.add(watch.place.kind);
-					player.setAttached(SEEN, List.copyOf(seen));
+				List<Pending> queue = PENDING.get(player.getUUID());
+				List<Filmed> recent = RECENT.computeIfAbsent(player.getUUID(), id -> new ArrayList<>());
+				for (Pending p : watch.group) {
+					if (queue != null) {
+						queue.removeIf(q -> q.kind.equals(p.kind));
+					}
+					seen(player, p.kind);
+					recent.add(new Filmed(p.box, now));
+				}
+				if (queue != null && queue.isEmpty()) {
+					PENDING.remove(player.getUUID());
 				}
 			}
 		} else if (state.what() == State.ENDED && watch.began || state.what() == State.REFUSED && !watch.began) {
