@@ -19,6 +19,8 @@ public final class KitchenCombatClient {
 		com.jaymoskitchen.pw.client.combat.PostureBar.init();
 		com.jaymoskitchen.pw.client.combat.GrappleClient.init();
 		com.jaymoskitchen.pw.client.combat.WeaponThrowClient.init();
+		// the air combo: the enemy step, the spring up after your launcher and the air dash
+		com.jaymoskitchen.pw.client.jump.EnemyStepClient.init();
 		net.minecraft.client.renderer.entity.EntityRenderers.register(com.jaymoskitchen.pw.armory.ThrownWeapon.TYPE,
 			com.jaymoskitchen.pw.client.armory.ThrownWeaponRenderer::new);
 		com.jaymoskitchen.pw.client.armory.LodgedLayer.register();

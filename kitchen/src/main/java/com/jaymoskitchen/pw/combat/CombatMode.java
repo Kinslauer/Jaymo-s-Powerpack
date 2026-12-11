@@ -670,12 +670,18 @@ public final class CombatMode {
 	 * as a ragdoll ({@link #HEAVY_ALONG}); held with Jump held too, it's launched up instead ({@link #LAUNCH_UP}).
 	 */
 	private static void landed(ServerPlayer player, LivingEntity target, Swing swing) {
+		if (com.jaymoskitchen.pw.mortal.AirCombo.owns(target)) {
+			// up in an air combo, or slammed down: its flight is the combo's (the juggle's bump, the slam's drive)
+			return;
+		}
 		Vec3 away = target.position().subtract(player.position());
 		away = new Vec3(away.x, 0.0, away.z);
 		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : away.normalize();
 		boolean steady = steady(target);
 		if (swing.held && swing.launch) {
-			Vec3 up = new Vec3(away.x * LAUNCH_ALONG, LAUNCH_UP, away.z * LAUNCH_ALONG);
+			// the air combo takes it from here (the juggle, the slam, the enemy step); too big or too soon, it's only thrown up
+			Vec3 launched = com.jaymoskitchen.pw.mortal.AirCombo.launcher(player, target);
+			Vec3 up = launched != null ? launched : new Vec3(away.x * LAUNCH_ALONG, LAUNCH_UP, away.z * LAUNCH_ALONG);
 			knock(target, v -> up);
 			return;
 		}
