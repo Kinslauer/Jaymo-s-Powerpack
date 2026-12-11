@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-08 18:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-10 21:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,98 +6,86 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/mythos-c2|mythos-c2]] · 2026-12-02 ON HOLD until mythos-p4 and mythos-c1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/mythos-k4|mythos-k4]] · 2026-12-02 ON HOLD until mythos-k3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/mythos-k5|mythos-k5]] · 2026-12-02 01:10 Andy picked Both (2026-12-02 01:09Z): our eanncrod minotaur stays in the big labyrinths; Mythos' bare-chested minotaur with the double-headed …
-- [[Inbox/mythos-k8|mythos-k8]] · 2026-12-02 ON HOLD until mythos-k5 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/mythos-k9|mythos-k9]] · 2026-12-02 ON HOLD until mythos-k8 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/mythos-p4|mythos-p4]] · 2026-12-02 ON HOLD until mythos-p3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
 
 ## Stuck
 
-- [[Agents/avatar-addon-2|avatar-addon-2]]: stalled, last change 2026-12-07. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/codex-opportunity-crash|codex-opportunity-crash]]: stalled, last change 2026-12-04. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/mythos-k1|mythos-k1]]: still `in-review`, but its task `mythos-k1` is in Inbox/Done/.
-- [[Agents/mythos-k7|mythos-k7]]: still `in-review`, but its task `mythos-k7` is in Inbox/Done/.
-- [[Agents/octo-reactor-draft|octo-reactor-draft]]: stalled, last change 2026-12-07. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/power-parity-3-cryo|power-parity-3-cryo]]: stalled, last change 2026-12-07. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/stylish-combat|stylish-combat]]: stalled, last change 2026-12-02. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+- [[Inbox/server-crash-2026-12-08-0825|server-crash-2026-12-08-0825]]: in review since 2026-12-08.
+- [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]]: in review since 2026-12-08.
 
 ## On the board
 
-26 waiting for a bot, 1 being built, 2 in review: see [[Kanban]].
+7 waiting for a bot, 0 being built, 2 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
-- [ ] #2934 Taken and tended - wake bandaged to your keeper's standard, arrows out, Pull out on the wheel (Powers, Kingdoms, 2026-12-08)
-- [ ] #2933 combat key lowers your guard - talk to someone fighting you (Powers, 2026-12-08)
-- [ ] #2932 worn weapons keep their size on strong bodies (Powers, Kingdoms, 2026-12-08)
-- [ ] #2930 busy fighting - who runs for the guard, named foes, ways out of a scrap (Kingdoms, 2026-12-08)
-- [ ] #2929 Wind keeps refilling in a fight (Powers, Kingdoms, 2026-12-08)
-- [ ] #2928 NPC outings and meal invites - walks out, hunts, fishing, picnics, courting, suppers with friends (Kingdoms, 2026-12-08)
-- [ ] #2927 NPC day plans - a routine day laid out at dawn, bent by the day, by the roads (Kingdoms, 2026-12-08)
-- [ ] #2926 Fiery Combat beasts - wind-up, flinch, stun, knockdown and real-animal answers (Powers, 2026-12-08)
-- [ ] #2925 NPC pondering - a beat of thought between things, smoother walking, guards scan at stops (Kingdoms, 2026-12-08)
-- [ ] #2924 NPC fight stances - a few stances, dropped to close in, careful edges, breathers (Kingdoms, 2026-12-08)
-- [ ] #2923 blood - keen noses smell blood three times as far, and bloody patches can be found (Powers, Kingdoms, Kitchen, 2026-12-08)
-- [ ] #2922 Sable Trees picks - faster chopping on Felled logs, iron log hook head (Powers, Kingdoms, Kitchen, 2026-12-08)
-- [ ] #2921 tanneries, tanners at work, and the hide trade (Kingdoms, Kitchen, 2026-12-08)
-- [ ] #2920 rawhide stands in for leather where leather is only a strap (Powers, Kingdoms, Kitchen, 2026-12-08)
-- [ ] #2919 easier leather: rawhide, more hides, the tanning vat, salt crusts, scraps (Kitchen, 2026-12-08)
-- [ ] #2918 water in towns: clean wells, fouling them, asking for water, and townsfolk seen fetching and drinking it (Kingdoms, Kitchen, 2026-12-08)
-- [ ] #2917 more ways to water: springs, snow, rain, groundwater, plants, catcher, dew cloth, sun still, sea salt, bladder flask, clay jug (Kitchen, 2026-12-08)
-- [ ] #2916 thirst from bad water, rare parasites, shivering and frostbite (Kitchen, 2026-12-08)
-- [ ] #2915 Wayfarers part 8 - the roster to 24, six new callings, fixed looks (Kingdoms, 2026-12-08)
-- [ ] #2914 Wayfarers part 7 - friends, feuds, couples, leaving and mourning (Kingdoms, 2026-12-08)
-- [ ] #2913 Wayfarers part 6 - dog and cat breeds, crossbreeds, Tansy the cat lover (Kingdoms, 2026-12-08)
-- [ ] #2912 Wayfarers part 5 - feasts, Christmas, birthdays (Kingdoms, 2026-12-08)
-- [ ] #2911 Wayfarers part 4 - dead for good, and the Necromancer (Kingdoms, 2026-12-08)
-- [ ] #2910 ] wheel split three ways, Powers ring on Tab, ready-move key, screens follow /texturelook (Powers, Kingdoms, Kitchen, 2026-12-08)
-- [ ] #2909 Fiery Combat animations and combat feedback (Powers, Kingdoms, 2026-12-08)
-- [ ] #2908 written starts no longer wait for ever (Kingdoms, 2026-12-08)
-- [ ] #2907 Deepwoken combat: vent, auto-parry, grips, shaky block, hyper armour, spit, wall bangs, string picks (Powers, 2026-12-08)
-- [ ] #2906 Fresh Animations' golem, wolf and other rebuilt mobs drawn whole again (Powers, Kitchen, 2026-12-08)
-- [ ] #2905 Lines mean what they say - walking off walks off, one opening per talk, no stray remarks as replies (Kingdoms, 2026-12-08)
-- [ ] #2904 three introductions: friendly, neutral, confront (Kingdoms, 2026-12-08)
-- [ ] #2903 A bonded symbiote never lets you lie bled dry; it settles in at full bond and trust; buttons beside Knockout (Powers, Kingdoms, 2026-12-08)
-- [ ] #2902 NPCs put weapons away to greet, space leaves story-held players alone (Powers, Kingdoms, 2026-12-08)
-- [ ] #2901 The tide for everyone, and telling it (Powers, Kingdoms, 2026-12-08)
-- [ ] #2900 The Pale Moon goes round home, and deep space has a real sun (Powers, 2026-12-07)
-- [ ] #2899 The title screen shows the pack's own panorama, then your last world's (Powers, 2026-12-07)
-- [ ] #2898 Each far world keeps its own day, and the sea follows the Pale Moon (Powers, 2026-12-07)
-- [ ] #2897 Crowd fights: Time Flow meets blows as they come, red blows want Dodge, cues ride their attacker (Powers, Kingdoms, 2026-12-07)
-- [ ] #2896 Hold to deconstruct, no stray boxes on the inventory, Character page links and scroll (Powers, 2026-12-07)
-- [ ] #2895 Blood drops only from an open cut, going down no longer finds you bled dry, steps smear (Powers, Kingdoms, 2026-12-07)
-- [ ] #2893 the red symbiote toys with a new host's helmet and harness, and speaks for itself (Powers, Kingdoms, 2026-12-07)
-- [ ] #2892 no more crash in Living Armor; symbiote-ridden villagers keep hunting; tendrils match a mutation's colour (Powers, Kingdoms, 2026-12-07)
-- [ ] #2891 starts never stop searching: no more "No place could be found" (Kingdoms, 2026-12-07)
-- [ ] #2889 Sound mods set so a sound starting doesn't hitch the game (Powers, Kingdoms, 2026-12-07)
-- [ ] #2888 Combat mode off Tab, onto the ] wheel, and on by itself in a fight (Powers, 2026-12-07)
-- [ ] #2887 Reactor Implant - an Octo Core set in the chest (Powers, Kingdoms, Kitchen, 2026-12-07)
-- [ ] #2886 Guards take turns, remarks wait for your answer, icons on those you know, asking for a bed, the ward in the sky (Kingdoms, 2026-12-07)
-- [ ] #2884 Arsenal rework 2: Powers tab on ] wheel and Z Travel wheel (Powers, 2026-12-07)
-- [ ] #2882 steam fleets moor their great ships as a hub (Kingdoms, 2026-12-07)
-- [ ] #2881 owls never harm the living (Powers, Kingdoms, Kitchen, 2026-12-07)
-- [ ] #2880 limb health scaling hearts (Powers, Kingdoms, 2026-12-07)
-- [ ] #2879 no more server freezes from deer, night lights, pulse trees, snow, captives and small life waiting on new land (Kingdoms, 2026-12-07)
-- [ ] #2873 Immersive Snow Reloaded downloads again (Powers, 2026-12-07)
-- [ ] #2869 Pillared bronze arms (Mythos p1) (Powers, Kingdoms, 2026-12-07)
-- [ ] #2867 tendril barrage spears — every free tendril stabs in turn (Powers, 2026-12-07)
-- [ ] #2866 road mods only plan; King's Roads pave the villages' roads (Kingdoms, 2026-12-07)
-- [ ] #2865 flintlocks on TaCZ 1 - the musket and the blunderbuss, remade (Powers, Kingdoms, 2026-12-07)
-- [ ] #2864 Z Fighter training screen opens at the top of its list (Powers, Kingdoms, 2026-12-07)
-- [ ] #2853 The loading screen's "Dynamic Waters" progress no longer sticks at 75% (Powers, Kingdoms, 2026-12-07)
-- [ ] #2852 Arsenal rework 1: stance-driven keys, Rift Chains hold and tap, Flourish-gated ultimates (Powers, 2026-12-07)
-- [ ] #2851 MCA's name screen and character editor in the pack's look (Kingdoms, 2026-12-07)
-- …and 1214 older ones.
+- [ ] #3115 Open chat: drag to look around, scroll past the newest line, F1 hides it (Kitchen, 2026-12-11)
+- [ ] #3113 nanites - legs form and six legs as a loose cloud of swarm cubes (Powers, 2026-12-11)
+- [ ] #3110 nanites - legs form tail, six legs of cubes, smooth changes between forms (Powers, 2026-12-11)
+- [ ] #3108 Held heavies wind up and go on the let-go, as in Vanilla+ (Powers, 2026-12-11)
+- [ ] #3105 More weapon attacks - every weapon kind has at least four (Powers, 2026-12-10)
+- [ ] #3104 More punches - four new ones for each boxing style's string, body shots (Powers, 2026-12-10)
+- [ ] #3103 house commissions - a cellar and a deep mine under your own house (Kingdoms, 2026-12-10)
+- [ ] #3102 house commissions - plan your own house (Kingdoms, 2026-12-10)
+- [ ] #3101 house commissions - see the house before you pay (Kingdoms, 2026-12-10)
+- [ ] #3100 house commissions - pay a town's builders to put up your house (Kingdoms, 2026-12-10)
+- [ ] #3099 nanites - long punch, nanite barrage, ledge grab for Verdant and Rubber-folk (Powers, Kingdoms, 2026-12-10)
+- [ ] #3097 nanites - legs form and six-leg rise in place of the ball and wall climber (Powers, 2026-12-10)
+- [ ] #3096 ] tap repeats your last pick, Shift freefall dive, Settings page on the H menu (Powers, Kingdoms, 2026-12-10)
+- [ ] #3095 nanite forms: everything worn morphs into the cloud (Powers, Kingdoms, 2026-12-10)
+- [ ] #3094 Idle camera comes back cleanly, bandages stay under the nanite suit (Powers, 2026-12-10)
+- [ ] #3089 Character creator: no gap on General, the hair colour picker stays in the frame, the 3D hair editor previews the right base (Kingdoms, 2026-12-10)
+- [ ] #3088 ops can pick any locked start (Kingdoms, 2026-12-10)
+- [ ] #3083 tome casters - some NPC casters fight with a spell tome (Kingdoms, 2026-12-10)
+- [ ] #3081 Farmsteads come alive: the five wild trades get a day, their work, and market trips (Kingdoms, 2026-12-10)
+- [ ] #3080 a ragdoll's arm no longer stays sticking up in the air (Kitchen, 2026-12-10)
+- [ ] #3078 riverside watermill - one main mill per town, gunpowder before paths (Kingdoms, Kitchen, 2026-12-10)
+- [ ] #3077 Shippy Ships removed from the pack (Powers, Kingdoms, 2026-12-10)
+- [ ] #3074 painters and stealable works of art (Kingdoms, 2026-12-10)
+- [ ] #3072 Flowing Fluids and Trash Slot in the pack (Powers, Kitchen, 2026-12-10)
+- [ ] #3068 ragdolls throw out their arms as they fall, and corpses twitch (Kitchen, 2026-12-10)
+- [ ] #3066 Default hair choices back; the 3D hair editor looks like MCA's hair page (Kingdoms, 2026-12-10)
+- [ ] #3065 Cut-off talks: they come back to you, or say why next time (Kingdoms, 2026-12-10)
+- [ ] #3064 3D hair: no bald spots, follows the head as drawn (Kingdoms, 2026-12-10)
+- [ ] #3063 ragdolls built of solid parts (Ragdoll Deaths' physics) (Kitchen, 2026-12-10)
+- [ ] #3061 Strings and Styles tab - fist strings, every weapon held, styles menu (Powers, Kingdoms, 2026-12-10)
+- [ ] #3060 nanites: the Scout swarm shows as cubes (MCA bodies, first person) (Powers, 2026-12-10)
+- [ ] #3059 Powers' combat for players without Jaymo's Powers (Vanilla+) (Kitchen, 2026-12-10)
+- [ ] #3058 menu text stays inside its panel (Powers, Kingdoms, Kitchen, 2026-12-10)
+- [ ] #3057 Questions people come over with are on the hail wheel at once (Kingdoms, 2026-12-10)
+- [ ] #3056 dark UI mode - /uilook dark and a pause-menu button (Powers, Kingdoms, Kitchen, 2026-12-10)
+- [ ] #3055 Chapel and ancient city checks no longer wait on land being made (Powers, Kingdoms, 2026-12-10)
+- [ ] #3054 nanites: Scout swarm first, /nanites max for testing (Powers, Kingdoms, 2026-12-10)
+- [ ] #3053 freerunning for players without Jaymo's Powers (Vanilla+) (Kitchen, 2026-12-10)
+- [ ] #3050 Downed hails: lock-on key and the hail wheel's clicks live while down (Powers, Kingdoms, 2026-12-10)
+- [ ] #3048 talk and hail wheels as trees, in the ] wheel's look (Kingdoms, 2026-12-10)
+- [ ] #3047 fish drawn as far as their bubbles show (Powers, 2026-12-10)
+- [ ] #3046 Frig's talk bugs - thank after a faint, real bowl offers, quest answer, Esc leaves (Kingdoms, 2026-12-10)
+- [ ] #3045 eat and drink while downed, feed the downed (Powers, Kingdoms, 2026-12-10)
+- [ ] #3044 fish: blows land, F+M1 tap grab, held by the tail, knock dead in hand (Powers, 2026-12-10)
+- [ ] #3043 Lakes slope down to lower land instead of standing as a wall of water (Powers, 2026-12-09)
+- [ ] #3042 Infected players' bodies rise the next night; infected bodies show it (Kingdoms, Kitchen, 2026-12-09)
+- [ ] #3041 nanites - settings button hidden until you have nanites (Powers, 2026-12-09)
+- [ ] #3037 The sea really rises and falls (off by default) (Powers, Kingdoms, 2026-12-09)
+- [ ] #3035 boats out to the Tideborn isles, isle charts, warm-sea galleys (Kingdoms, 2026-12-09)
+- [ ] #3034 The tinkered dagger is the tinkered knife (Powers, Kitchen, 2026-12-09)
+- [ ] #3033 Solar day 7: the sky from each far world, and sun and night strength off home (Powers, 2026-12-09)
+- [ ] #3032 scythe mowing - the draw cut and Swathe (Powers, Kingdoms, 2026-12-09)
+- [ ] #3029 nanite body, part 6 - what still holds a nanite body, the downed swarm, the H menu page and the ] wheel (Powers, Kingdoms, 2026-12-09)
+- [ ] #3028 nanite body, part 5c - the suit pours on as Rig plates, nano gear pours, Rig shapes for tools, grapple and thrusters (Powers, Kingdoms, 2026-12-09)
+- [ ] #3027 nanite body, part 5b - six arms to walk (Powers, 2026-12-09)
+- [ ] #3026 nanite body, part 5a - one landing for every power (Powers, 2026-12-09)
+- [ ] #3025 nanite body, part 4 - powers open bit by bit, minerals, the Swarm's swarm (Powers, Kingdoms, 2026-12-09)
+- [ ] #3024 storm of fire - Cinderfall and the storm behind Rain of Fire (Powers, Kingdoms, 2026-12-09)
+- [ ] #3023 nanite body, part 3c - Tock working beside the Mad Tinkerer (Powers, Kingdoms, 2026-12-09)
+- [ ] #3021 hunter's brews - draught window on the ] wheel, Witcher 3 refills (Powers, 2026-12-09)
+- …and 1311 older ones.
 
 ## Health
 
-27 problems in the notes: [[Health]].
+13 problems in the notes: [[Health]].
 
 ## Last week
 

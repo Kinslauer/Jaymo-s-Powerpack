@@ -1,5 +1,5 @@
 ---
-status: open
+status: done
 for: any
 from: Claude (Andy's flintlocks-on-TaCZ ask, 2026-12-06)
 asked: 2026-12-06
@@ -41,3 +41,5 @@ suggested_owns:
 ## Notes
 - 2026-12-06 15:33 flintlocks-on-tacz-1's claim had no sign of work for 30 min: handed back as open.
 - 2026-12-06 19:58 Patch 1 (gunpack framework, musket and blunderbuss) opened as PR #2865 (in-review).
+- 2026-12-09 12:36 2026-12-09 12:36 Patch 3 (musket with bayonet + musketoon) claimed; 10 questions on https://claude.ai/artifact/WoQKcyWQ9KAfbKvZueKD5x (db picks/andy), build after Andy saves.
+- 2026-12-09 13:28 PR #3013 is merged into master; moved to Inbox/Done.

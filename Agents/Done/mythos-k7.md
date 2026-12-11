@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: merged
 task: mythos-k7
 branch: claude/mythos-k7
 with: 
@@ -31,3 +31,4 @@ owns:
 
 ## Done
 Compiles; not tested in game yet. New Kitchen items: olive (food), amphora (holds 0-4 olives), olive oil (marinate stub), wine (boldness effect). Marble family: 5 blocks. Olive tree: log, planks, leaves, sapling. Kingdoms placement not implemented.
+- 2026-12-09 00:10 Board cleanup (Claude, Andy: "clean the board up"): PR closed as superseded; the work merged as #2620 (Inbox task done); moved to Agents/Done.

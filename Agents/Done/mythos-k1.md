@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: merged
 task: mythos-k1
 branch: claude/mythos-k1
 with: 
@@ -52,3 +52,4 @@ owns:
 Two new armour sets in the Kingdoms armory: crested bronze (light, for the line) and heavy bronze (heavy, for the consul and his guard). Each has 4 pieces with 3D raised helm pieces over vanilla-style worn layers.
 
 Not tested in game: 3D model appearance (placeholder geometry), balance values, snatcher weight hook (k3), banner patterns, NPC gear assignment (k2).
+- 2026-12-09 00:10 Board cleanup (Claude, Andy: "clean the board up"): PR closed as superseded; the work merged as #2621 (Inbox task done); moved to Agents/Done.

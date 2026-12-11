@@ -1,10 +1,10 @@
 ---
-status: blocked
+status: done
 for: claude
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
-claimed_by: 
-pr: 
+claimed_by: claude-cloud-mythos-thread
+pr: 2997
 ---
 
 # mythos-k5: Minotaur
@@ -25,3 +25,6 @@ pr:
 - 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
 - 2026-12-02 ON HOLD until mythos-k4 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - 2026-12-02 01:10 Andy picked Both (2026-12-02 01:09Z): our eanncrod minotaur stays in the big labyrinths; Mythos' bare-chested minotaur with the double-headed axe guards the new small halls (B7), rebuilt from a javap listing of its MinotaurModel (91 cubes, 256x256). Both kinds get the new moves. No longer waits on the pick; still opens after mythos-k4.
+- 2026-12-09 11:38 2026-12-09 Opened (predecessor merged in #2973) and claimed by the cloud Mythos thread. Questions to Andy on a pick page before building.
+- 2026-12-09 12:09 Built and pushed in PR #2997 (k5 + c2 together).
+- 2026-12-09 12:15 PR #2997 is merged into master; moved to Inbox/Done.

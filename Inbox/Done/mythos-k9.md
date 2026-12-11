@@ -1,10 +1,10 @@
 ---
-status: blocked
+status: done
 for: claude
 from: claude-cloud (Bronze and Sellswords pick thread)
 asked: 2026-12-02
-claimed_by: 
-pr: 
+claimed_by: claude-cloud-mythos-thread
+pr: 3006
 ---
 
 # mythos-k9: Commissioned officer's armour
@@ -24,3 +24,5 @@ pr:
 - 2026-12-02 11:20 AM Andy: Mythos goes back to Claude; the bots' models aren't up to these tasks. Any open PR on this task is a starting point, not finished work (see the Reviewer note).
 - 2026-12-02 Andy: YOUTH delegates the Mythos tasks to the bots now (for: any, so delegate.py can route it). Changed by Claude on the PC.
 - 2026-12-02 ON HOLD until mythos-k8 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
+- 2026-12-09 12:15 Claimed after #2997 merged; 13 questions (k8+k9) on pick page https://claude.ai/artifact/UGPui5pv65yKfc24ZUPgxs before building. Found: GearSalvage already salvages worn metal gear at smiths.
+- 2026-12-09 13:09 PR #3006 is merged into master; moved to Inbox/Done.

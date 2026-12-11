@@ -968,3 +968,250 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-08 action-wheel-three-tabs: A three-slice wheel was built with a Powers ring on the Tab and an unbound Use readied move key.
 - 2026-12-08 action-wheel-three-tabs: Screens follow the /texturelook command while motion and light helpers were added to tools/ui_style.
 - 2026-12-08 action-wheel-three-tabs: The PR is now merged into master and moved to the Inbox for a fresh text pass.
+- 2026-12-08 action-wheel-three-tabs: PR #2910 was merged into master for the action-wheel-three-tabs task.
+- 2026-12-08 action-wheel-three-tabs: The item was subsequently moved to the Inbox or Done status.
+- 2026-12-08 power-parity-2-web: PR #2885 was merged on 2026-12-09 to close a note that had stayed open.
+- 2026-12-08 power-parity-2-web: The task status changed from open to done on 2026-12-09.
+- 2026-12-08 power-parity-3-cryo: Payout increased by 10% per tier, freezing longer and sliding faster up to 50%.
+- 2026-12-08 power-parity-3-cryo: The blade art uses a CC0 Ice/Water sword from Mikiz's ELEMENTS Sword Pack.
+- 2026-12-08 power-parity-3-cryo: F with empty hands draws the blade and raises guard in one press.
+- 2026-12-08 power-parity-3-cryo: A fresh build was taken over by a Claude cloud thread on 2026-12-09.
+- 2026-12-08 power-parity-3-cryo: PR #2959 was merged into master after passing gradlew and pr_checks.
+- 2026-12-08 power-parity-3-cryo: The task moved to the Agents/Done folder and is no longer played.
+- 2026-12-08 power-parity-3-cryo: PR #2959 was opened and merged into master.
+- 2026-12-08 power-parity-3-cryo: The build passed all PR checks.
+- 2026-12-08 power-parity-3-cryo: The task moved to Inbox/Done status.
+- 2026-12-08 power-parity-4-gravity: PR #2964 was opened on 2026-12-09 for the power-parity-4-gravity task.
+- 2026-12-08 power-parity-4-gravity: The feature was built but not yet played.
+- 2026-12-08 power-parity-5-chrono: Status changed from open to claimed.
+- 2026-12-08 power-parity-5-chrono: No other facts were added to the note.
+- 2026-12-09 mythos-k3: Claimed by the cloud Mythos thread for an Art project.
+- 2026-12-09 mythos-k3: Clarifying questions with Andy are pending before building begins.
+- 2026-12-09 mythos-k6: Claimed by the cloud Mythos thread for an Art project.
+- 2026-12-09 mythos-k6: Clarifying questions with Andy are pending before building begins.
+- 2026-12-09 mythos-p3: Claimed by the cloud Mythos thread for the Art project.
+- 2026-12-09 mythos-p3: Clarifying questions with Andy are pending before building begins.
+- 2026-12-09 power-parity-5-chrono: PR #2966 was opened on 2026-12-09 for the project.
+- 2026-12-09 power-parity-5-chrono: The build was completed but not yet played.
+- 2026-12-09 codex-opportunity-crash: PR #2776 was merged to clean up the board.
+- 2026-12-09 codex-opportunity-crash: The task moved to the Agents/Done folder.
+- 2026-12-09 mythos-k1: Board cleanup work was merged as PR #2621.
+- 2026-12-09 mythos-k1: The PR was closed as superseded by this merge.
+- 2026-12-09 mythos-k1: The task was moved to the Agents/Done folder.
+- 2026-12-09 mythos-k7: The board cleanup work was merged as PR #2620.
+- 2026-12-09 mythos-k7: The task was moved to the Agents/Done folder.
+- 2026-12-09 octo-reactor-draft: Board cleanup was completed via PRs #2887 and #2888.
+- 2026-12-09 octo-reactor-draft: The task moved to the Agents/Done section.
+- 2026-12-09 stylish-combat: The board cleanup task was merged after all PRs from #2607 to #2694 were combined.
+- 2026-12-09 stylish-combat: The work was moved to the Agents/Done location.
+- 2026-12-09 avatar-addon-2: Task claimed by Claude on 2026-12-09 for the Avatar Addon 2 project.
+- 2026-12-09 avatar-addon-2: Agent asked Andy for clarifying questions before beginning construction.
+- 2026-12-09 mythos-k3: PR #2968 opened for peak harpies, nests, and roofed pens.
+- 2026-12-09 mythos-k3: Lore paragraph added to Lore.md and approved.
+- 2026-12-09 mythos-k6: Added to PR #2968 with k3 as one branch for the thread.
+- 2026-12-09 mythos-k6: Lore paragraph in Lore.md was approved.
+- 2026-12-09 mythos-p3: The claim was handed back to open status.
+- 2026-12-09 mythos-p3: It had shown no sign of work for 30 minutes.
+- 2026-12-09 avatar-addon-2: The claim for avatar-addon-2 was handed back to open status.
+- 2026-12-09 avatar-addon-2: No visible work had been done for thirty minutes.
+- 2026-12-09 mythos-p3: Built PR #2968 with k3+k6 for Andy's 8 p3 answers on the Pike Picks page.
+- 2026-12-09 mythos-p3: Four new answers were built on suggested picks until Andy saves them.
+- 2026-12-09 claude-deck-crash-watchdog: Status changed from stalled to closed.
+- 2026-12-09 claude-deck-crash-watchdog: Andy closed the ticket without a PR for the scavenger meat particle fix branch.
+- 2026-12-09 claude-deck-crash-watchdog: The item moved to the Agents/Done folder.
+- 2026-12-09 mythos-k3: PR #2968 was merged into the master branch.
+- 2026-12-09 mythos-k3: The task moved from in-review to done status.
+- 2026-12-09 mythos-k4: Questions remain for Andy on a pick page.
+- 2026-12-09 mythos-k4: The task was opened and claimed by the cloud Mythos thread.
+- 2026-12-09 mythos-k6: PR #2968 was merged into master.
+- 2026-12-09 mythos-k6: The task moved to Inbox status.
+- 2026-12-09 mythos-p3: PR #2968 was merged into master.
+- 2026-12-09 mythos-p3: The task moved to Inbox/Done.
+- 2026-12-09 mythos-p4: Questions remain for Andy on a pick page before building.
+- 2026-12-09 mythos-p4: The task was opened and claimed by the cloud Mythos thread.
+- 2026-12-09 power-parity-5-chrono: STATUS changed to done.
+- 2026-12-09 power-parity-5-chrono: No other facts were added.
+- 2026-12-09 avatar-addon-2: The status changed from open to in-review.
+- 2026-12-09 avatar-addon-2: No other facts were added to the note.
+- 2026-12-09 mythos-k4: The status changed from claimed to in-review.
+- 2026-12-09 mythos-k4: No other facts were added to the note.
+- 2026-12-09 power-parity-6-wind: PR #2975 was opened on 2026-12-09.
+- 2026-12-09 power-parity-6-wind: The branch is named claude/power-parity-6-wind-179681173232319.
+- 2026-12-09 power-parity-6-wind: The status changed from claimed to done.
+- 2026-12-09 mythos-p4: The claim was handed back to open status.
+- 2026-12-09 mythos-p4: It had shown no sign of work for 30 minutes.
+- 2026-12-09 power-parity-7-smoke: Status changed from open to claimed.
+- 2026-12-09 power-parity-7-smoke: No other facts were added to the note.
+- 2026-12-09 avatar-addon-2: PR #2974 was merged into master.
+- 2026-12-09 avatar-addon-2: The task status shifted from in-review to done.
+- 2026-12-09 mythos-c2: Questions remain for Andy regarding the pick page before building.
+- 2026-12-09 mythos-c2: The node was opened and claimed by the cloud Mythos thread.
+- 2026-12-09 mythos-k4: PR #2973 was merged into master.
+- 2026-12-09 mythos-k4: The task moved to Inbox/Done status.
+- 2026-12-09 mythos-k5: Questions to Andy on a pick page before building.
+- 2026-12-09 mythos-k5: Task is now claimed by the cloud Mythos thread.
+- 2026-12-09 mythos-p4: PR #2973 was merged into master.
+- 2026-12-09 mythos-p4: The task moved to Inbox/Done status.
+- 2026-12-09 power-parity-7-smoke: PR #2990 was opened on 2026-12-09.
+- 2026-12-09 power-parity-7-smoke: The branch is named claude/power-parity-7-smoke-1796814052376.
+- 2026-12-09 power-parity-7-smoke: The task status changed from claimed to done.
+- 2026-12-09 claude-scythe-plan: Andy saved his picks excluding Weapon Forms as a scythe family.
+- 2026-12-09 claude-scythe-plan: The build task for Inbox/scythe-mowing.md was initiated.
+- 2026-12-09 power-parity-8-resonance: Skipped by Andy on 2026-12-09.
+- 2026-12-09 power-parity-8-resonance: The resonance build was not completed.
+- 2026-12-09 power-parity-9-xenoform: Status changed from open to claimed.
+- 2026-12-09 power-parity-9-xenoform: No other facts were added to the note.
+- 2026-12-09 scythe-mowing: Rework existing scythes to add mowing, draw cuts, and Swathe enchantments without creating a new item.
+- 2026-12-09 scythe-mowing: Implement a ScytheForms family to handle specific moves like low cuts that trip foes in an arc.
+- 2026-12-09 scythe-mowing: Plan the levy where guards use war scythes instead of spears and ask Andy about open questions before building forms.
+- 2026-12-09 power-parity-9-xenoform: PR #2994 was opened for Part 1 covering band payouts and meter swaps.
+- 2026-12-09 power-parity-9-xenoform: Andy selected one-of-a-kind dash designs for all 43 aliens.
+- 2026-12-09 power-parity-9-xenoform: The design page is next, followed by several pending PRs.
+- 2026-12-09 integrated-villages-port: The port merged as #2837 with the fix #2856.
+- 2026-12-09 integrated-villages-port: The task was closed after the board cleanup.
+- 2026-12-09 mythos-c2: PR #2997 built and pushed k5 and c2 nodes together.
+- 2026-12-09 mythos-c2: The merged PR moved the task from claimed to done.
+- 2026-12-09 mythos-k5: PR #2997 built and pushed k5 and c2 together.
+- 2026-12-09 mythos-k5: The PR was merged into master on 2026-12-09.
+- 2026-12-09 mythos-k5: The task moved from claimed to done status.
+- 2026-12-09 mythos-k8: Claimed after merging #2997 with 13 k8 and k9 questions pending on the pick page.
+- 2026-12-09 mythos-k8: Found that GearSalvage already salvages worn metal gear at the smiths.
+- 2026-12-09 mythos-k9: Claimed after merge of #2997 with 13 questions pending on the pick page.
+- 2026-12-09 mythos-k9: Found that GearSalvage already salvages worn metal gear at smiths.
+- 2026-12-09 power-parity-9-xenoform: Four dash parts for eleven aliens were built and stacked across three PRs.
+- 2026-12-09 power-parity-9-xenoform: The sequence continues with parts two and three added to the existing stack.
+- 2026-12-09 power-parity-9-xenoform: No specific fixes or pending blocks were noted in this brief update.
+- 2026-12-09 ai-texture-pipeline: Andy closed the Leftover Plans page on 2026-12-09.
+- 2026-12-09 ai-texture-pipeline: The art agents were assigned to cover this area.
+- 2026-12-09 ai-texture-pipeline: The task is now marked as done.
+- 2026-12-09 check-five-mods-picks: Rows were checked against code, codemaps, MODLOGs, and merged PRs to determine their build status.
+- 2026-12-09 check-five-mods-picks: Missing rows were identified and queued for Andy's input on a dedicated pick page.
+- 2026-12-09 check-five-mods-picks: No new builds were made directly from this task until Andy confirms the open choices.
+- 2026-12-09 check-ocean-expedition-picks: Rows were checked against code, codemaps, MODLOGs, and merged PRs to determine their build status.
+- 2026-12-09 check-ocean-expedition-picks: Missing rows were identified and queued for Andy's input on a saved pick page before construction.
+- 2026-12-09 check-ocean-expedition-picks: The task remains open pending Andy's decisions on the specific open choices for the missing items.
+- 2026-12-09 power-parity-9-xenoform: Dashes part 4 of 4 was completed via PR #3003.
+- 2026-12-09 power-parity-9-xenoform: The whole patch consists of PRs #2994, #2996, #2999, #3001, and #3003.
+- 2026-12-09 power-parity-9-xenoform: These PRs are scheduled to merge in that specific order.
+- 2026-12-09 flintlocks-on-tacz: Patch 3 for a musket with bayonet and musketoon was claimed.
+- 2026-12-09 flintlocks-on-tacz: Ten questions remain on the database picks and Andy's build.
+- 2026-12-09 flintlocks-on-tacz: The build is pending after Andy saves.
+- 2026-12-09 solar-day-6: A shared solar model holding orbit sizes and day lengths was built.
+- 2026-12-09 solar-day-6: Cinder became the evening star while home's city lights turned at its own speed.
+- 2026-12-09 solar-day-6: A sky light direction test remains pending before solar-day-7.
+- 2026-12-09 solar-day-7: Build order step 7 needs solar-day-6 merged first.
+- 2026-12-09 solar-day-7: The sun scale mixin makes the sun bigger at Cinder and smaller at Glacia.
+- 2026-12-09 solar-day-7: ZFighterSunMoon counts under any world's open sky by that world's own day.
+- 2026-12-09 solar-day-8: The almanac and Tideborn elders' tide tables remain not done.
+- 2026-12-09 solar-day-8: Step 9 stays open for Andy's later call on the other worlds.
+- 2026-12-09 solar-day-8: Measure the sea level lag and write the numbers in the PR.
+- 2026-12-09 wayfarers-4-necromancer: PR #2911 was already built and merged on 2026-12-08.
+- 2026-12-09 wayfarers-4-necromancer: The note was found on 2026-12-09 despite the Inbox status remaining open.
+- 2026-12-09 wayfarers-5-calendar: PR #2912 was merged on 2026-12-08.
+- 2026-12-09 wayfarers-5-calendar: The date 2026-12-09 was found for the status change.
+- 2026-12-09 wayfarers-5-calendar: The Inbox note was never closed.
+- 2026-12-09 wayfarers-6-dogs-and-cats: PR #2913 was merged on 2026-12-08.
+- 2026-12-09 wayfarers-6-dogs-and-cats: The date 2026-12-09 was found for the merge.
+- 2026-12-09 wayfarers-6-dogs-and-cats: The Inbox note remained unclosed until then.
+- 2026-12-09 wayfarers-7-friends-and-feuds: PR #2914 was merged on 2026-12-08.
+- 2026-12-09 wayfarers-7-friends-and-feuds: The date 2026-12-09 was found for the merge.
+- 2026-12-09 wayfarers-7-friends-and-feuds: The Inbox note remained open until this discovery.
+- 2026-12-09 wayfarers-8-more-characters: PR #2915 was merged on 2026-12-08.
+- 2026-12-09 wayfarers-8-more-characters: The date 2026-12-09 was found for this build.
+- 2026-12-09 wayfarers-8-more-characters: The Inbox note remained open until now.
+- 2026-12-09 mythos-k8: Deconstruct was added to PR 3006.
+- 2026-12-09 mythos-k8: It includes Powers bits, Kingdoms SalvageYield, and the Survival perk Salvager.
+- 2026-12-09 mythos-k8: Nothing else is pending or blocked.
+- 2026-12-09 mythos-k8: PR #3006 was merged into master.
+- 2026-12-09 mythos-k8: The item moved to Inbox/Done status.
+- 2026-12-09 mythos-k9: PR #3006 was merged into the master branch.
+- 2026-12-09 mythos-k9: The task moved to the Inbox or Done status.
+- 2026-12-09 solar-day-6: PR #3011 was opened on 2026-12-09.
+- 2026-12-09 solar-day-6: Andy saved all suggestions for the branch.
+- 2026-12-09 flintlocks-on-tacz: The 2026-12-09 claim from the claude-cloud-power-parity-thread was handed back to open status.
+- 2026-12-09 flintlocks-on-tacz: It had gone unworked for thirty minutes before the status change.
+- 2026-12-09 mythos-k8: PR #3006 was merged into the master branch.
+- 2026-12-09 mythos-k8: The task was moved to the Inbox or Done status.
+- 2026-12-09 mythos-k9: PR #3006 was merged into master.
+- 2026-12-09 mythos-k9: The item moved to Inbox or Done.
+- 2026-12-09 solar-day-6: PR #3011 was merged into master.
+- 2026-12-09 solar-day-6: The item moved to Inbox and Done.
+- 2026-12-09 flintlocks-on-tacz: PR #3013 was merged into the master branch.
+- 2026-12-09 flintlocks-on-tacz: The task status changed from open to done.
+- 2026-12-09 check-five-mods-picks: rw-split was decided as needing no build since physics and look share one system.
+- 2026-12-09 check-five-mods-picks: rw-vulkan and rw-perf were done and dropped respectively after trial launches deemed them laggy or moot.
+- 2026-12-09 check-five-mods-picks: dt-wait and dt-worldgen were parked pending a 26.3 Fabric build that hasn't arrived yet.
+- 2026-12-09 check-ocean-expedition-picks: PR #1386 merged to build higher seas, deeper life, and bigger ships while moving the continent offset.
+- 2026-12-09 check-ocean-expedition-picks: Tideborn islands and offshore content were added, though a ferry to reach them remains missing.
+- 2026-12-09 check-ocean-expedition-picks: Galley kits exist but lack NPC crews, and double ocean swells may appear without being seen.
+- 2026-12-09 solar-day-7: Board thread claimed the task on 2026-12-09.
+- 2026-12-09 solar-day-7: Five questions regarding moon, sun, and sky lighting were noted.
+- 2026-12-09 solar-day-7: MoonHomeSky and VerdantSkyClient lighting fixes await the world's own day.
+- 2026-12-09 solar-day-8: Eleven open choices exist on a saved pick page.
+- 2026-12-09 solar-day-8: The page is located at the slug 99ea7b24-72eb-421c-8752-aeeaa717388c.
+- 2026-12-09 solar-day-8: Building continues after Andy saves the page.
+- 2026-12-09 check-five-mods-picks: Cakes, pies, seared bricks, and slime cakes were built or verified.
+- 2026-12-09 check-five-mods-picks: The knife's look, four metals' part art, and Worldbound leftovers remain pending.
+- 2026-12-09 check-five-mods-picks: Andy's save is blocked, leaving the pick page with three open questions.
+- 2026-12-09 check-ocean-expedition-picks: FishCatch deeper fish, sunken shipwrecks, white whales, and uncharted caches were built.
+- 2026-12-09 check-ocean-expedition-picks: Tideborn islands and their village havens were constructed, though no ferry passage exists yet.
+- 2026-12-09 check-ocean-expedition-picks: A pick page decision is pending for the ferry gap and NPC galleys until Andy saves them.
+- 2026-12-09 scythe-mowing: The mowing, draw cut, and Swathe forms wait on a question page.
+- 2026-12-09 scythe-mowing: A second PR is pending after Andy saves the answers.
+- 2026-12-09 solar-day-7: The status changed from claimed to in-review.
+- 2026-12-09 solar-day-7: No other facts were added to the note.
+- 2026-12-09 check-ocean-expedition-picks: Andy added isl_ferry with a boatman and chart.
+- 2026-12-09 check-ocean-expedition-picks: He added sh_galley featuring pirates, navies, and warm seas.
+- 2026-12-09 check-ocean-expedition-picks: Swell requires a check on the Deck first.
+- 2026-12-09 scythe-mowing: Levy scythes were built for one in four militia and non-iron-rich realms.
+- 2026-12-09 scythe-mowing: NPCs mow in Kingdoms, and scythe forms include Leg Reap, Mower's Walk, Neck Hook, and The Last Sheaf.
+- 2026-12-09 scythe-mowing: The Last Sheaf form is taught after the other three at rank 2.
+- 2026-12-09 solar-day-8: Andy saved a tide table book for elders via talk option once daily.
+- 2026-12-09 solar-day-8: The sea rises one block normally and two blocks at king tides.
+- 2026-12-09 solar-day-8: The system uses a /tides on|off command with a lag fixed by cloud testing.
+- 2026-12-09 tinker-metal-part-art: Four new metals now have tool-part textures matching iron's variety.
+- 2026-12-09 tinker-metal-part-art: Daggers, swords, and pickaxes will display correctly without missing textures.
+- 2026-12-09 tinker-metal-part-art: A render sheet of the four metals is pending for Andy.
+- 2026-12-09 build-island-boats-galleys: A boatman transports players to Tideborn islands for 12 emeralds and returns them via an island dock.
+- 2026-12-09 build-island-boats-galleys: A chart sold by Tideborn villagers marks the nearest island village for 10 emeralds.
+- 2026-12-09 build-island-boats-galleys: NPC galleys allow pirates and navies to row during calm winds while sailing normally otherwise.
+- 2026-12-09 check-five-mods-picks: Andy saved all suggestions at 17:03Z.
+- 2026-12-09 check-five-mods-picks: A knife folded into a dagger was added via PR #3034.
+- 2026-12-09 check-five-mods-picks: Metals art became a new task for Prometheus while Worldbound closed with none.
+- 2026-12-09 check-ocean-expedition-picks: Andy answered all nine build questions at 17:07Z.
+- 2026-12-09 check-ocean-expedition-picks: The build was handed on as the Inbox task build-island-boats-galleys.
+- 2026-12-09 check-ocean-expedition-picks: This audit task is now marked as done.
+- 2026-12-09 scythe-mowing: PR #3032 was merged into the master branch.
+- 2026-12-09 scythe-mowing: The task moved to Inbox and Done status.
+- 2026-12-09 tinker-metal-part-art: Andy chose the Five mods thread for the art task as a one-off exception.
+- 2026-12-09 tinker-metal-part-art: Built tools/gen_dagger_metals.py with 150 sprites per metal, models, and item cases.
+- 2026-12-09 tinker-metal-part-art: The setup is no longer intended for prometheus.
+- 2026-12-09 tinker-metal-part-art: The status changed from open to done.
+- 2026-12-09 tinker-metal-part-art: No other facts were added to the note.
+- 2026-12-09 build-island-boats-galleys: Built Ferries with a fare of 12 and a Tideborn Chart of the Isles 10.
+- 2026-12-09 build-island-boats-galleys: Added Galleys to represent one in three small ships in warm or lukewarm ocean.
+- 2026-12-09 build-island-boats-galleys: Set the deck to /kingdom isle times the isle search for the new ships.
+- 2026-12-09 check-five-mods-picks: PR #3034 was merged into the master branch.
+- 2026-12-09 check-five-mods-picks: The task status shifted from in-review to done.
+- 2026-12-09 build-island-boats-galleys: PR #3035 was merged into master.
+- 2026-12-09 build-island-boats-galleys: The task moved to Inbox/Done status.
+- 2026-12-09 solar-day-8: The claim for solar-day-8 was handed back to open status.
+- 2026-12-09 solar-day-8: It sat idle with no sign of work for thirty minutes.
+- 2026-12-09 avatar-addon-2: The status changed from stalled to merged.
+- 2026-12-09 avatar-addon-2: No other facts were added to the report.
+- 2026-12-09 scythe-mowing: PR #3032 was merged into master.
+- 2026-12-09 scythe-mowing: The item was moved to Inbox/Done.
+- 2026-12-09 solar-day-8: Cloud lag bench built with a 0.22 ms average tick.
+- 2026-12-09 solar-day-8: Worst single tick reached 28.5 ms during a 10-minute run.
+- 2026-12-09 solar-day-8: Surveys averaged 3.6 ms before the PR is opened.
+- 2026-12-09 solar-day-8: The status changed from claimed to in-review.
+- 2026-12-09 solar-day-8: No other facts were added to the note.
+- 2026-12-09 solar-day-8: The specific task details remain unchanged.
+- 2026-12-09 sawpit-art: The status changed from open to in-review.
+- 2026-12-09 sawpit-art: No other facts were added to the note.
+- 2026-12-09 solar-day-7: PR #3033 was merged into master.
+- 2026-12-09 solar-day-7: The task moved to Inbox/Done status.
+- 2026-12-09 solar-day-8: PR #3037 was merged into the master branch.
+- 2026-12-09 solar-day-8: The item moved to the Inbox or Done status.
+- 2026-12-09 sawpit-art: PR #3038 was merged into master.
+- 2026-12-09 sawpit-art: The task moved to Inbox/Done status.

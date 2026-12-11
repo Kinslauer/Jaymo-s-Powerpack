@@ -1,5 +1,5 @@
 ---
-status: stalled
+status: merged
 task: Diagnose latest crash and start crash watchdog
 branch: codex/opportunity-crash
 started: 2026-12-04
@@ -47,3 +47,4 @@ Reports and corresponding logs were copied under C:/Users/toopo/.jaymos-crash-wa
 
 ## Notes
 - 2026-12-04 08:37 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+- 2026-12-09 00:10 Board cleanup (Claude, Andy: "clean the board up"): PR #2776 merged; moved to Agents/Done.

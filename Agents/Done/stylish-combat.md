@@ -1,5 +1,5 @@
 ---
-status: stalled
+status: merged
 task: Stylish combat for Darktide and Arsenal (swaps, cancels, steps, dash attacks, meter, taunt, synergies)
 branch: claude/project-thread-06dzj5
 with: 
@@ -25,3 +25,4 @@ jump and dash cancels, stepping to foes, and synergies. All 24 picked rows plus 
 
 ## Done
 - 2026-12-02 11:41 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+- 2026-12-09 00:10 Board cleanup (Claude, Andy: "clean the board up"): all its PRs merged (#2607 to #2694); moved to Agents/Done.
