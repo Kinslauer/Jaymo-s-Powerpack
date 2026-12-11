@@ -71,8 +71,6 @@ public class Gib extends SpiderLeg {
 	static final float END_FACE = 0.5F;
 	/** A soft piece's squash on landing, per block a tick it came down at, at most, and how much stays each tick. */
 	static final float SQUASH_PER_SPEED = 1.6F, SQUASH_MAX = 0.45F, SQUASH_KEEP = 0.55F;
-	/** A chunk of the body's own model is firmer than an organ: it squashes this much as far. */
-	static final float CHUNK_SQUASH = 0.5F;
 	/** Drips of blood off a soft piece in flight: one every this many ticks while it's moving at least this fast (blocks a tick). */
 	static final int DRIP_EVERY = 2;
 	static final double DRIP_SPEED = 0.08;
@@ -127,7 +125,11 @@ public class Gib extends SpiderLeg {
 				aimSpin(RandomSource.create(getId() * 31L + this.tickCount), Vec3.ZERO);
 				this.spinSpeed = Math.max(this.spinSpeed * 0.5F, (float) speed * BOUNCE_SPIN);
 			} else if (!hard && !flat()) {
-				this.squash = Math.min(SQUASH_MAX, (float) speed * SQUASH_PER_SPEED) * (piece() == CHUNK ? CHUNK_SQUASH : 1.0F);
+				// a soft piece slaps down squashed; a chunk of the body's own model lands as it is (Andy, 2026-12-11: the
+				// squashing chunks were "cartoony")
+				if (piece() != CHUNK) {
+					this.squash = Math.min(SQUASH_MAX, (float) speed * SQUASH_PER_SPEED);
+				}
 				this.spinSpeed *= 0.2F;
 			}
 			if (!hard && speed >= SPATTER_SPEED && drips.test(this)) {

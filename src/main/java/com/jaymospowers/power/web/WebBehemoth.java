@@ -516,9 +516,16 @@ public final class WebBehemoth {
 	/** Its body is done for: the symbiote crawls out and goes looking again. */
 	private static void afterDeath(LivingEntity entity, DamageSource source) {
 		if (isHost(entity) && entity.level() instanceof ServerLevel level) {
+			// (killed by a rival symbiote: the winner absorbs it, nothing crawls out: WebAbsorb)
+			LivingEntity winner = WebAbsorb.winner(entity, source);
+			WebSymbioteStrain strain = WebSymbioteStrains.of(entity);
 			entity.removeAttached(HOST);
 			WebSymbioteStrains.oddUnmark(entity);
-			WebSymbioteStrains.mark(WebSymbioteBlob.release(level, entity.position()), WebSymbioteStrains.of(entity));
+			if (winner != null) {
+				WebAbsorb.stream(level, entity.getBoundingBox().getCenter(), winner, strain, (float)WebSymbioteBlob.MAX_HEALTH);
+				return;
+			}
+			WebSymbioteStrains.mark(WebSymbioteBlob.release(level, entity.position()), strain);
 		}
 	}
 }

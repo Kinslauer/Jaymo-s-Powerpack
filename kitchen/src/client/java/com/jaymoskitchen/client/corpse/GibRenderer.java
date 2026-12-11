@@ -5,7 +5,6 @@ import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.client.bb.BbModel;
 import com.jaymoskitchen.corpse.Gib;
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.model.Model;
@@ -33,7 +32,6 @@ import net.minecraft.world.entity.Entity;
 import org.joml.Matrix3f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -53,20 +51,13 @@ import org.jspecify.annotations.Nullable;
 public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 	static final Identifier MEAT = JaymosKitchen.id("textures/entity/gib.png");
 	/**
-	 * Andy (2026-12-03, a zombie burst): "the zombie gibs dont look right ... also looks like a small default skinned
-	 * peice fell as well". A chunk was a whole box of the model (an arm, a head) shrunk to a toy of itself, in the skin
-	 * its renderer's {@code getTextureLocation} named, which isn't always the skin on the body (an old dead zombie's
-	 * came out in the game's own zombie skin). Now a chunk is torn out of one box at its true size ({@link #slab}): a
-	 * thin side stays whole, a long one is cut to {@link #CHUNK_SHARE_MIN}-{@link #CHUNK_SHARE_MAX} of its length (at
-	 * least {@link #CHUNK_MIN}, at most {@link #CHUNK_MAX} pixels), showing the body's skin where the box's own sides
-	 * were and raw meat in its blood's colour where it was torn ({@link #MEAT_FACE}). Its skin is whatever the body's
-	 * own renderer really draws it with ({@link DrawnAs}), asked once, the first time the chunk is drawn.
+	 * A box bigger than this (pixels, its longest side) is drawn shrunk to it: a chunk, not a whole torso. Andy
+	 * (2026-12-11, two clips of bodies blown apart): "we need to go back to our old gibs, these chunks are too uniform and
+	 * cartoony". The chunks torn to 3-8 pixel slabs with pale meat sides (2026-12-03) came out all alike, so a chunk is a
+	 * whole box of the body again (a head, an arm, a leg, a piece of trunk), each its own shape, as before. It keeps the
+	 * skin the body is really drawn with ({@link DrawnAs}), so an old dead zombie's chunks still wear its own skin.
 	 */
-	static final float CHUNK_WHOLE = 4.0F, CHUNK_SHARE_MIN = 0.35F, CHUNK_SHARE_MAX = 0.65F, CHUNK_MIN = 3.0F, CHUNK_MAX = 8.0F;
-	/** The patch of the meat sheet a torn side shows (u0, v0, u1, v1 of 16): the top of the lump of meat. */
-	static final float[] MEAT_FACE = {4.0F / 16.0F, 0.0F, 8.0F / 16.0F, 4.0F / 16.0F};
-	/** A torn side's meat is its body's blood this much of the way to white (the sheet is already red meat). */
-	static final float MEAT_PALE = 0.55F;
+	static final float MAX_PIXELS = 9.0F;
 	/** Tries for a box that is solid (no side under a pixel: not a flat hair or whisker plane) before taking any. */
 	static final int TRIES = 6;
 	/** A flattened piece is drawn this much wider and thinner. */
@@ -101,17 +92,6 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 
 	/** One of the insides: its bone, its middle and half its size (pixels, as it stands in the bone); the rectangle of the sheet its faces use. */
 	record Inside(ModelPart part, Vector3f middle, Vector3f half, float u0, float v0, float u1, float v1) {
-	}
-
-	/**
-	 * A chunk torn from one box of a body's model: its sides (four corners each, in the model's pixels), each with its
-	 * place on the body's skin, or on {@link #MEAT_FACE} for a torn side; its middle and half its size (pixels).
-	 */
-	record Slab(List<Face> faces, Vector3f middle, Vector3f half) {
-	}
-
-	/** One side of a {@link Slab}: corners (x, y, z four times), their places on the sheet (u, v four times), its normal, and whether it's torn. */
-	record Face(float[] corners, float[] uvs, Vector3fc normal, boolean torn) {
 	}
 
 	/** Lays a scrap's faces, drawn over {@code from} on the insides' sheet, over {@code to} on another texture (a skin). */
@@ -151,18 +131,18 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 	public static final List<ChunkSource> CHUNK_SOURCES = new java.util.concurrent.CopyOnWriteArrayList<>();
 
 	/**
-	 * What a gib is drawn as, worked out once: a part drawn alone (an inside, a scrap, a lump of meat) about its middle, a
-	 * chunk torn from the body's model ({@link Slab}), or a chunk drawn by whoever knows the body ({@link Chunk}); half its
-	 * size (pixels); and its skin: the texture named for it, until the body it came off has been asked what it's really
+	 * What a gib is drawn as, worked out once: a part drawn alone (an inside, a scrap, a lump of meat, a box of the body's
+	 * model) about its middle, or a chunk drawn by whoever knows the body ({@link Chunk}); half its size as drawn (pixels);
+	 * how much it's shrunk ({@link #MAX_PIXELS}); and its skin: the texture named for it, until the body it came off has been asked what it's really
 	 * drawn with ({@link #drawn}).
 	 */
 	static final class Piece {
 		final @Nullable ModelPart part;
-		final @Nullable Slab slab;
 		final @Nullable Chunk chunk;
 		final Identifier texture;
 		final Vector3f middle;
 		final Vector3f half;
+		final float fit;
 		final @Nullable UvMapping uv;
 		/** The body it came off, its look and model, to ask once what it's drawn with; null once asked (or for no body). */
 		@Nullable EntityRenderer<?, ?> bodyRenderer;
@@ -171,28 +151,33 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		/** What the body is really drawn with, once asked. */
 		@Nullable RenderType drawn;
 
-		Piece(@Nullable ModelPart part, @Nullable Slab slab, @Nullable Chunk chunk, Identifier texture, Vector3f middle, Vector3f half,
+		Piece(@Nullable ModelPart part, @Nullable Chunk chunk, Identifier texture, Vector3f middle, Vector3f half, float fit,
 			@Nullable UvMapping uv) {
 			this.part = part;
-			this.slab = slab;
 			this.chunk = chunk;
 			this.texture = texture;
 			this.middle = middle;
 			this.half = half;
+			this.fit = fit;
 			this.uv = uv;
 		}
 
 		static Piece of(Chunk chunk) {
 			float half = chunk.halfHeight() * 16.0F;
-			return new Piece(null, null, chunk, MEAT, new Vector3f(), new Vector3f(half, half, half), null);
+			return new Piece(null, chunk, MEAT, new Vector3f(), new Vector3f(half, half, half), 1.0F, null);
 		}
 
 		static Piece of(Inside inside, Identifier texture, @Nullable UvMapping uv) {
-			return new Piece(inside.part(), null, null, texture, inside.middle(), inside.half(), uv);
+			return new Piece(inside.part(), null, texture, inside.middle(), inside.half(), 1.0F, uv);
 		}
 
-		static Piece of(Slab slab, Identifier texture) {
-			return new Piece(null, slab, null, texture, slab.middle(), slab.half(), null);
+		/** One whole box of the body's model, cut loose (alone in a part of its own, at no pose), shrunk to {@link #MAX_PIXELS}. */
+		static Piece of(ModelPart.Cube cube, Identifier texture) {
+			float longest = Math.max(cube.maxX - cube.minX, Math.max(cube.maxY - cube.minY, cube.maxZ - cube.minZ));
+			float fit = longest > MAX_PIXELS ? MAX_PIXELS / longest : 1.0F;
+			Vector3f middle = new Vector3f((cube.minX + cube.maxX) / 2.0F, (cube.minY + cube.maxY) / 2.0F, (cube.minZ + cube.maxZ) / 2.0F);
+			Vector3f half = new Vector3f(cube.maxX - cube.minX, cube.maxY - cube.minY, cube.maxZ - cube.minZ).mul(fit / 2.0F);
+			return new Piece(new ModelPart(List.of(cube), Map.of()), null, texture, middle, half, fit, null);
 		}
 
 		/** Asks the body, the first time, what it's drawn with ({@link DrawnAs}). */
@@ -210,8 +195,6 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		final Quaternionf turn = new Quaternionf();
 		float squash;
 		float sunk;
-		/** A torn side's meat (ARGB). */
-		int meat = -1;
 		/** Its tint (ARGB; -1 for none). */
 		int tint = -1;
 		/** The viewer has blood turned off: not drawn. */
@@ -240,7 +223,6 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		Piece piece = this.pieces.computeIfAbsent(gib, g -> piece(g, partialTicks));
 		state.piece = piece;
 		state.tint = tint(gib);
-		state.meat = meat(gib);
 		// the piece's own size, for the side it comes to rest on
 		float blocks = gib.size() / 16.0F;
 		float wide = gib.flat() ? FLAT_WIDE : 1.0F, thin = gib.flat() ? FLAT_THIN : 1.0F;
@@ -252,8 +234,8 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 	}
 
 	/**
-	 * A chunk torn from one box of the body's model, in its skin, picked by the chunk's id; one of the insides; a lump of
-	 * meat if there's no body to ask.
+	 * One box of the body's model, in its skin, picked by the chunk's id; one of the insides; a lump of meat if there's no
+	 * body to ask.
 	 */
 	@SuppressWarnings("unchecked")
 	private Piece piece(Gib gib, float partialTicks) {
@@ -299,17 +281,14 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 							break;
 						}
 					}
-					Slab slab = slab(cube, random, gib.tint() != com.jaymoskitchen.KitchenBlood.NONE);
-					if (slab != null) {
-						Piece piece = Piece.of(slab, texture);
-						piece.asks(renderer, bodyState, model);
-						return piece;
-					}
+					Piece piece = Piece.of(cube, texture);
+					piece.asks(renderer, bodyState, model);
+					return piece;
 				}
 			}
 		}
 		build();
-		return new Piece(meat, null, null, MEAT, new Vector3f(), new Vector3f(2.0F, 1.5F, 2.0F), null);
+		return new Piece(meat, null, MEAT, new Vector3f(), new Vector3f(2.0F, 1.5F, 2.0F), 1.0F, null);
 	}
 
 	/** The boxes a chunk can be torn from: a humanoid's head, trunk and limbs (not its hat or sleeves); any other body's every part. */
@@ -318,111 +297,6 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 			? List.of(humanoid.head, humanoid.body, humanoid.rightArm, humanoid.leftArm, humanoid.rightLeg, humanoid.leftLeg)
 			: model.allParts();
 		return parts.stream().filter(part -> !part.isEmpty()).toList();
-	}
-
-	/**
-	 * A chunk torn from {@code cube} at its true size (see {@link #CHUNK_WHOLE}): where the chunk's sides lie on the box's
-	 * own they keep the box's skin, and where it was torn they're meat ({@code bleeds}), or the skin stretched over for a
-	 * body with no blood in it (a golem's, a skeleton's). Null for a box with no sides.
-	 */
-	static @Nullable Slab slab(ModelPart.Cube cube, RandomSource random, boolean bleeds) {
-		// the box as drawn: its sides' corners (an inflated box is drawn bigger than its min and max)
-		float[] lo = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE}, hi = {-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
-		for (ModelPart.Polygon polygon : cube.polygons) {
-			for (ModelPart.Vertex vertex : polygon.vertices()) {
-				float[] at = {vertex.x(), vertex.y(), vertex.z()};
-				for (int axis = 0; axis < 3; axis++) {
-					lo[axis] = Math.min(lo[axis], at[axis]);
-					hi[axis] = Math.max(hi[axis], at[axis]);
-				}
-			}
-		}
-		if (lo[0] > hi[0]) {
-			return null;
-		}
-		float[] from = new float[3], to = new float[3];
-		for (int axis = 0; axis < 3; axis++) {
-			float size = hi[axis] - lo[axis];
-			float length = size <= CHUNK_WHOLE ? size
-				: KMth.clamp(size * (CHUNK_SHARE_MIN + random.nextFloat() * (CHUNK_SHARE_MAX - CHUNK_SHARE_MIN)), CHUNK_MIN, Math.min(CHUNK_MAX, size));
-			// torn along whole pixels of the skin
-			if (length < size) {
-				length = Math.max(1.0F, Math.round(length));
-			}
-			float start = lo[axis] + (length < size ? Math.round(random.nextFloat() * (size - length)) : 0.0F);
-			from[axis] = start;
-			to[axis] = Math.min(hi[axis], start + length);
-		}
-		List<Face> faces = new ArrayList<>();
-		for (ModelPart.Polygon polygon : cube.polygons) {
-			ModelPart.Vertex[] vertices = polygon.vertices();
-			if (vertices.length != 4) {
-				continue;
-			}
-			int flat = flatAxis(vertices);
-			if (flat < 0) {
-				continue;
-			}
-			float on = coord(vertices[0], flat);
-			boolean low = Math.abs(on - lo[flat]) <= Math.abs(on - hi[flat]);
-			float side = low ? from[flat] : to[flat];
-			boolean torn = low ? side > lo[flat] + 1.0E-3F : side < hi[flat] - 1.0E-3F;
-			int a = (flat + 1) % 3, b = (flat + 2) % 3;
-			// the box side's corners on the skin, by which end of each of its two edges they're at
-			float[][] skin = new float[4][];
-			for (ModelPart.Vertex vertex : vertices) {
-				int corner = (coord(vertex, a) > (lo[a] + hi[a]) / 2.0F ? 1 : 0) + (coord(vertex, b) > (lo[b] + hi[b]) / 2.0F ? 2 : 0);
-				skin[corner] = new float[] {vertex.u(), vertex.v()};
-			}
-			if (skin[0] == null || skin[1] == null || skin[2] == null || skin[3] == null) {
-				continue;
-			}
-			float[] corners = new float[12], uvs = new float[8];
-			for (int i = 0; i < 4; i++) {
-				float[] at = {vertices[i].x(), vertices[i].y(), vertices[i].z()};
-				for (int axis = 0; axis < 3; axis++) {
-					at[axis] = axis == flat ? side : KMth.clamp(at[axis], from[axis], to[axis]);
-				}
-				System.arraycopy(at, 0, corners, i * 3, 3);
-				if (torn && bleeds) {
-					// raw meat, laid over the torn side
-					float ta = (at[a] - from[a]) / Math.max(to[a] - from[a], 1.0E-3F), tb = (at[b] - from[b]) / Math.max(to[b] - from[b], 1.0E-3F);
-					uvs[i * 2] = Mth.lerp(ta, MEAT_FACE[0], MEAT_FACE[2]);
-					uvs[i * 2 + 1] = Mth.lerp(tb, MEAT_FACE[1], MEAT_FACE[3]);
-				} else {
-					// the skin under that spot of the box's side
-					float ta = (at[a] - lo[a]) / Math.max(hi[a] - lo[a], 1.0E-3F), tb = (at[b] - lo[b]) / Math.max(hi[b] - lo[b], 1.0E-3F);
-					uvs[i * 2] = Mth.lerp(tb, Mth.lerp(ta, skin[0][0], skin[1][0]), Mth.lerp(ta, skin[2][0], skin[3][0]));
-					uvs[i * 2 + 1] = Mth.lerp(tb, Mth.lerp(ta, skin[0][1], skin[1][1]), Mth.lerp(ta, skin[2][1], skin[3][1]));
-				}
-			}
-			faces.add(new Face(corners, uvs, polygon.normal(), torn && bleeds));
-		}
-		if (faces.isEmpty()) {
-			return null;
-		}
-		Vector3f middle = new Vector3f((from[0] + to[0]) / 2.0F, (from[1] + to[1]) / 2.0F, (from[2] + to[2]) / 2.0F);
-		Vector3f half = new Vector3f((to[0] - from[0]) / 2.0F, (to[1] - from[1]) / 2.0F, (to[2] - from[2]) / 2.0F);
-		return new Slab(faces, middle, half);
-	}
-
-	/** The axis all four corners of a box's side share (0 x, 1 y, 2 z), or -1. */
-	private static int flatAxis(ModelPart.Vertex[] vertices) {
-		for (int axis = 0; axis < 3; axis++) {
-			float first = coord(vertices[0], axis);
-			boolean same = true;
-			for (ModelPart.Vertex vertex : vertices) {
-				same &= Math.abs(coord(vertex, axis) - first) < 1.0E-4F;
-			}
-			if (same) {
-				return axis;
-			}
-		}
-		return -1;
-	}
-
-	private static float coord(ModelPart.Vertex vertex, int axis) {
-		return axis == 0 ? vertex.x() : axis == 1 ? vertex.y() : vertex.z();
 	}
 
 	@Override
@@ -451,14 +325,11 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 			super.submit(state, poseStack, collector, camera);
 			return;
 		}
-		float scale = size / 16.0F;
+		float scale = size * piece.fit / 16.0F;
 		poseStack.scale(-scale * wide, -scale * thin, scale * wide);
 		poseStack.translate(-piece.middle.x, -piece.middle.y, -piece.middle.z);
 		RenderType skin = drawn(piece, camera);
-		if (piece.slab != null) {
-			submitSlab(piece.slab, skin, poseStack, collector, state.lightCoords, state.tint, false);
-			submitSlab(piece.slab, RenderTypes.entityCutout(MEAT), poseStack, collector, state.lightCoords, state.meat, true);
-		} else if (piece.part != null) {
+		if (piece.part != null) {
 			collector.submitModelPart(piece.part, poseStack, skin, state.lightCoords, OverlayTexture.NO_OVERLAY, piece.uv, state.tint);
 		}
 		poseStack.popPose();
@@ -486,31 +357,6 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 	private static <S extends EntityRenderState> void submitBody(EntityRenderer<?, S> renderer, EntityRenderState state, PoseStack poseStack,
 		SubmitNodeCollector collector, CameraRenderState camera) {
 		renderer.submit((S) state, poseStack, collector, camera);
-	}
-
-	/** A torn chunk's sides: its skin ({@code torn} false) or its torn, meaty sides ({@code torn} true), in {@code type}. */
-	private static void submitSlab(Slab slab, RenderType type, PoseStack poseStack, SubmitNodeCollector collector, int light, int tint,
-		boolean torn) {
-		boolean any = false;
-		for (Face face : slab.faces()) {
-			any |= face.torn() == torn;
-		}
-		if (!any) {
-			return;
-		}
-		collector.submitCustomGeometry(poseStack, type, (pose, buffer) -> {
-			for (Face face : slab.faces()) {
-				if (face.torn() != torn) {
-					continue;
-				}
-				float[] corners = face.corners(), uvs = face.uvs();
-				Vector3fc normal = face.normal();
-				for (int i = 0; i < 4; i++) {
-					buffer.addVertex(pose, corners[i * 3], corners[i * 3 + 1], corners[i * 3 + 2]).setColor(tint).setUv(uvs[i * 2], uvs[i * 2 + 1])
-						.setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, normal.x(), normal.y(), normal.z());
-				}
-			}
-		});
 	}
 
 	/**
@@ -594,17 +440,6 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 			b = Mth.lerp(GUT_PALE, b, GUT_PINK & 255);
 		}
 		return 0xFF000000 | (int) r << 16 | (int) g << 8 | (int) b;
-	}
-
-	/** A torn chunk's meat (ARGB): its body's blood, brightened and paled (see {@link #MEAT_PALE}); plain for no blood said. */
-	private static int meat(Gib gib) {
-		int blood = gib.tint();
-		if (gib.piece() != Gib.CHUNK || blood == com.jaymoskitchen.KitchenBlood.NONE) {
-			return -1;
-		}
-		float r = Math.min(255.0F, (blood >> 16 & 255) * SOFT_BRIGHT), g = Math.min(255.0F, (blood >> 8 & 255) * SOFT_BRIGHT),
-			b = Math.min(255.0F, (blood & 255) * SOFT_BRIGHT);
-		return 0xFF000000 | (int) Mth.lerp(MEAT_PALE, r, 255.0F) << 16 | (int) Mth.lerp(MEAT_PALE, g, 255.0F) << 8 | (int) Mth.lerp(MEAT_PALE, b, 255.0F);
 	}
 
 	private static java.lang.invoke.@Nullable MethodHandle bloodOff;
