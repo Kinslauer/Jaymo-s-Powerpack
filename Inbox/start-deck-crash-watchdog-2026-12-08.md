@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: hermes-a
 from: Tiv | 417 (Discord, Dashboard thread)
 asked: 2026-12-08
