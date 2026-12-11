@@ -14086,3 +14086,54 @@ now read only land that's already made and loaded, so they never make the server
 ## 0.33.2 (2026-12-10): Fix a server crash from a corpse's spurting stumps (#3092)
 
 The server no longer crashes when a corpse that lost a limb or its head had more blood still to pour out than a whole body's share. The spurting and the draining corpse's blood kept their amounts under the same saved name, so one read the other's.
+
+## 0.33.3 (2026-12-10): ] tap repeats your last pick, Shift freefall dive, Settings page on the H menu (#3096)
+
+- **] tap**: a tap of ] always does the last thing you picked, in the air too. ] no longer swaps your falling pose in midair (it was doing that instead of the wheel's action). A pick on the Powers ring (Tab) counts: a tap uses that move (`ReadyMove.tap`). A pick inside a menu the wheel opens counts too: the nanites' power wheel, the Arsenal's places, Kingdoms' horse and dog wheels (`WheelRepeat`, shared by ObjectShare). Those inner picks last until the game closes; after a restart the first tap opens the menu. The nanite power wheel's hint now names ], not the unbound nanite wheel key.
+- **Falling**: a nanite form other than the human one (the scout swarm and the rest) no longer counts as a body falling. Each fall gets a random pose as before; Settings can lock one of the 12 by name (a pose picked before with the old key stays locked). Hold Shift after falling 6 blocks to ease into a head-first dive (arms back, legs together, `FreefallPose.Style.DIVE`): you fall faster and WASD steers you (`FreefallDive`, `FreefallDiveClient`); let go and you ease back. A move that already uses Shift in midair (with attack, use or a power key) keeps it, and Sky Dive, ki flight, jetpacks, gliding and climbing are left alone.
+- **Settings page**: a gear at the far end of the H menu's bar (or the side list's foot) opens Settings (`SettingsScreen`, `SettingsCatalog`): every setting a player keeps for themselves, in sections (Look, Camera and motion, Blood, HUD and hints, Moving, Sound, Powers, Kingdoms). A click steps to the next choice, a right click to the one before; the look settings that show only from the next start say so. Pages of their own (HUD layout, sound browser, symbiote settings, nanites) are links. A Controls... button opens the key binds. The old buttons, keys and commands still set the same settings.
+- Built; checked by compiling Powers and Kingdoms. Not played.
+
+## 0.33.4 (2026-12-10): nanite forms: everything worn morphs into the cloud (#3095)
+
+- **Worn things morph**: in a nanite form that isn't a body (scout swarm, ball, wall, bridge, climb, block disguise and the rest) or while bursting apart, what you wear no longer vanishes or floats: bandages, rags, splints and open cuts, baubles, backpack, quiver, cloak, cape, costumes and the like go into the cloud as cubes of their own colours, fly apart with it and come back where they were. Held items still vanish (a swarm has no hands); arrows stuck in you, a shoulder parrot and the riptide swirl too. Not while blended in as the chameleon. Anything a layer draws that isn't a model (items, flat pictures, effects) is left out, as before.
+- How: each render layer of a player in such a form is handed a stand-in drawing queue (`CloudCapture`) that turns every model it queues into a cloud layer; MCA's body layers get it too, so things drawn from inside them (Kingdoms' 3D hair) are caught. `PlayerFrame.morphExtras`, `LivingEntityRendererMixin`, `McaBodyCubesMixin`.
+- Compiled; not played. Not checked in game which worn pieces draw as models; a piece drawn as an item (a trade hat) will vanish rather than turn to cubes.
+
+## 0.33.5 (2026-12-10): nanites - legs form and six-leg rise in place of the ball and wall climber (#3097)
+
+- **Ball gone** (Andy's ask): no rolling, no bowling the kinetic charge (the blast stays crouch + punch, now from the legs form too). Its key and sprint + crouch gesture are gone.
+- **Nanite legs** (in place of the wall climber, starter power): one wheel slot (or its own key) pours your lower half into packed, amethyst-lit nanite cubes in the shape of your legs, a few cubes drifting; leggings and boots are hidden but still worn. Free to stay in: walk normally, quiet steps, no fall damage. Folk who see the legs form count it as a morph.
+- **Rise up on six legs**: from the legs form the same slot (or the Rise key) lifts you on six nanite legs from your waist, two blocks up and faster than the Octo arm walk; walking into a tall wall rises and climbs it too, and so does gliding into one. At a wall three legs root at your shoulders and reach over, three stay at the waist; on a ceiling all six go up; the legs re-root round you as you look about. Sneak gets you lower. Trickles energy (EnergyRules.ARMS) while up; out of energy you settle down safely. Hands stay free.
+- Classes: NanoForm LEGS/RISEN (CLIMB/BALL retired, old saves load as your own body / legs), NanoArms, NanoServer rise/settle, client look/NaniteLegs (cube legs for every player look, MCA too), RigOctoClient/RigOctoWalk nano mounts, PowerWheel, NanoInput keys, ControlHints, PowerGuide, lang parts/nanite.json. BallRules, BallShape, ClimbShape removed.
+- Built; nanite server game tests pass (25); screenshot tests updated but not run; not played.
+
+## 0.33.6 (2026-12-10): nanites - long punch, nanite barrage, ledge grab for Verdant and Rubber-folk (#3099)
+
+- **Long punch** (starter power, free, 2 s wait, 1 s once every nanite power is open): hold left mouse bare-handed (Sneak + hold in combat mode or with another power) and your arm shoots out up to 8 blocks as a strand of amethyst nanite cubes, fist first, or with whatever weapon you hold, which strikes with it. It hits the first creature in line with your own blow and a small push, snatches an item back to your hand, or takes hold of a ledge and pulls you up onto it. Out and back in under half a second, first person too. Works in your own body, the legs form, up on six legs, on thrusters and gliding. With nanites in, it takes over the Verdant/Rubber stretch punch.
+- **Nanite barrage** (opens first by days): keep holding after a long punch lands. Both arms pour into blurred amethyst fists and pound everything in a narrow cone up to 5 blocks ahead, a full punch +1 every 3 ticks for 2 s (or until you let go); the last blow throws them with a shockwave ring. Targets are rooted, a shield or guard breaks after about a second, and meeting a spirit barrage starts the Kingdoms barrage clash. You turn and walk slowly. 15 energy, 6 s wait.
+- **Ledge grab for Verdant and Rubber-folk** (Andy's note on p5): the stretch hold aimed at a wall's lip with nothing to hit pulls you up onto it, the arm staying stretched to the edge.
+- **Nanite folk fight with it** (Mad Tinkerer, Swarm folk, scientists): long punch at 2.6 to 8 blocks, a barrage after it up close; Swarm folk blocked by a wall rise on six nanite legs and climb over it.
+- Classes: core/LedgePull + PlayerLedgePullMixin, nanite/form/PunchRules, nanite/server/NanoPunch, NanoNpcs, NanoFeatures.PUNCH, NanoPayloads, RaceMoves, client PunchClient, look/BarrageLook, GrappleLook, RaceHoldClient, RigOctoClient, PowerGuide, lang parts/nanite.json.
+- Built; 29 server game tests pass (4 new: forms, NPC long punch, barrage, ledge find); not played.
+
+## 0.33.7 (2026-12-10): More punches - four new ones for each boxing style's string, body shots (#3104)
+
+- Each boxing style has more punches to set its string from on the Strings and Styles tab (H menu):
+  - **Arrow Slit** adds the rear hook, the lead hook to the body, the shovel hook and the lead uppercut.
+  - **Long Guard** adds the double jab, the jab to the body, the stepping straight and the overhand.
+  - **Bastion** adds the rear hook, the check hook (pivots off the line as it lands), the lead uppercut and the cross to the body.
+- Every new punch has its own pose, in third person and first person: the double jab flicks once before the real one, body shots aim low with the knees bent, the stepping straight steps the lead foot in, the overhand loops down over the top, the shovel hook scoops in under the ribs.
+- **Body shots** that get through cost the one you hit extra wind (a player's stamina, a Kingdoms fighter's wind) and land with a duller thud. Head shots are as before.
+- **Mastered styles mix**: once a style is mastered, its string can use every punch of every boxing style you know.
+- Classes: boxing/Boxing (Punch: 9 new, lead/body/hook/rising; pickable; bodyShot; LOOK punch field now 5 bits), combat/StringPicks, client/boxing/BoxingPoses, client/combat/StringsStylesScreen.
+- Built; not played.
+
+## 0.33.8 (2026-12-10): More weapon attacks - every weapon kind has at least four (#3105)
+
+- Every weapon kind now has at least four different attacks to set its string from on the Strings and Styles tab (H menu), with no attack repeated within a kind.
+- **Six new swings**: a pommel strike (swords, broadswords, sabers), a high backhand cut falling across the body (cleavers, hatchets), a spinning chop (machetes), a two-handed rising cut (claymores, war axes), an overhead reaper's chop (war scythes) and a shove-off into a lunging thrust (spears).
+- **Better Combat's unused swings** go in too: the quick chop (cleavers, machetes), the rising hack (axes), the rising cut (sabers), the backswing (maces) and the switch-blade cut (daggers, which now have four even when not dual wielding).
+- The last attack of each kind is still its finisher, the fourth blow of the string.
+- Classes: tools/combat_animations.py (the six animations and the combos), data weapon_attributes/combo_*.json, assets player_animations.
+- Built; not played.

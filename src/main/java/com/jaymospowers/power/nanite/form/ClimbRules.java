@@ -10,9 +10,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The wall climber: strands of nanites hold you on a wall. Forward climbs up, back climbs down,
- * left and right move along the wall, jump leaps off it, crouch lets go. Reaching the top pulls
- * you up over the edge. Both sides (your game and the world) work this out the same way.
+ * Walls for the legs form's six legs (NanoArms): whether there's a tall wall in front of you to rise and climb, and the keys a
+ * player holds. (The wall climber that once held you on by strands is gone, Andy 2026-12-10: the six legs walk you up walls by
+ * the Octo Core's arm walk now.) Both sides (your game and the world) work this out the same way.
  */
 public final class ClimbRules {
 	private ClimbRules() {
@@ -20,12 +20,6 @@ public final class ClimbRules {
 
 	/** How close (blocks) a wall has to be to hold on to it. */
 	private static final double REACH = 0.12;
-	/** Speeds, in blocks per tick (20 ticks a second). */
-	private static final double UP = 0.2;
-	private static final double DOWN = 0.24;
-	private static final double SIDEWAYS = 0.16;
-	/** A slight pull into the wall, so you stay touching it. */
-	private static final double STICK = 0.04;
 
 	/**
 	 * A wall next to the player: which way it is ({@code dx}, {@code dz}: one of the four flat directions)
@@ -44,11 +38,6 @@ public final class ClimbRules {
 		return clientInput.apply(player);
 	}
 
-	/** Is this player clinging to a wall right now (in the climber form, with a wall to hold)? */
-	public static boolean climbing(final Player player) {
-		final NanoState state = NanoAttachments.get(player);
-		return state.form() == NanoForm.CLIMB && state.feature(NanoFeatures.CLIMB) && canHold(player);
-	}
 
 	/** Things that rule out holding a wall at all. */
 	public static boolean canHold(final Player player) {
@@ -133,40 +122,6 @@ public final class ClimbRules {
 		return !player.level().noCollision(player, new AABB(minX, floor + above, minZ, maxX, floor + above + 0.4, maxZ));
 	}
 
-	/** Is the wall still there at the player's upper body? (If not, they're at the top and can pull themselves over.) */
-	public static boolean wallAtChest(final Player player, final Wall wall) {
-		final AABB box = player.getBoundingBox();
-		final AABB upper = new AABB(box.minX, box.minY + box.getYsize() * 0.45, box.minZ, box.maxX, box.maxY, box.maxZ)
-			.expandTowards(wall.dx() * REACH, 0.0, wall.dz() * REACH);
-		return !player.level().noCollision(player, upper);
-	}
 
-	/** One tick of movement while holding a wall. */
-	public static Vec3 climbMotion(final Player player, final Wall wall, final Input input) {
-		final int up = (input.forward() ? 1 : 0) - (input.backward() ? 1 : 0);
-		final int side = (input.left() ? 1 : 0) - (input.right() ? 1 : 0);
-		final float yaw = player.getYRot() * Mth.DEG_TO_RAD;
-		// "left" on screen, turned into a direction along the wall
-		final double leftX = Mth.cos(yaw);
-		final double leftZ = Mth.sin(yaw);
-		double alongX = -wall.dz();
-		double alongZ = wall.dx();
-		if (alongX * leftX + alongZ * leftZ < 0.0) {
-			alongX = -alongX;
-			alongZ = -alongZ;
-		}
-		double vy = up > 0 ? UP : up < 0 ? -DOWN : 0.0;
-		double push = STICK;
-		if (up > 0 && !wallAtChest(player, wall)) {
-			// at the top: pull up and over the edge
-			vy = 0.34;
-			push = 0.12;
-		}
-		return new Vec3(alongX * side * SIDEWAYS + wall.dx() * push, vy, alongZ * side * SIDEWAYS + wall.dz() * push);
-	}
 
-	/** Jumping off: away from the wall and up. */
-	public static Vec3 leap(final Wall wall) {
-		return new Vec3(-wall.dx() * 0.42, 0.48, -wall.dz() * 0.42);
-	}
 }

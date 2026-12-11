@@ -23,7 +23,11 @@ public final class CloudRegistry {
 	/** Whether this player is made of nanites (absorbed them, or the world doesn't have the mod at all). */
 	public static final RenderStateDataKey<Boolean> CUBES = RenderStateDataKey.create(() -> "jaymosnanites cubes");
 	/** Clinging to a wall: which wall, and how far along the climb (for the pose and the strands). */
+	/** A barrage under way: its clock (ticks), so both arms pound away (BarrageLook). */
+	public static final RenderStateDataKey<Float> BARRAGE = RenderStateDataKey.create(() -> "jaymosnanites barrage");
 	public static final RenderStateDataKey<ClimbLook.Pose> CLIMB = RenderStateDataKey.create(() -> "jaymosnanites climb");
+	/** The legs form: 0 your own legs, 1 nanite legs, 2 up on the six legs (see NaniteLegs). */
+	public static final RenderStateDataKey<Integer> LEGS = RenderStateDataKey.create(() -> "jaymosnanites legs");
 	/** The nano-tool hand: what shape the empty main hand is in (see ToolLook). */
 	public static final RenderStateDataKey<com.jaymospowers.client.power.nanite.look.ToolLook.Pose> TOOL = RenderStateDataKey.create(() -> "jaymosnanites tool");
 	/** Suited up (and how far along the change is). */

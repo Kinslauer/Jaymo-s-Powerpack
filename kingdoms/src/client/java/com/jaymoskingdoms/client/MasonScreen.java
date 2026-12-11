@@ -23,7 +23,8 @@ import org.jspecify.annotations.Nullable;
  * settlement you're in; save what you marked with a surveyor's rod. Below, what the table is building, how far it is,
  * what it waits for and the materials still to lay (the Materials button lists them all, {@link PlanMaterialsScreen}).
  * The server decides everything ({@link MasonNet}). The left list's second tab is the masons' pattern books (the
- * building library): pick one and it's copied among your designs and drawn on a plan, like a file of yours.
+ * building library): pick one and it's copied among your designs and drawn on a plan, like a file of yours. Look shows
+ * the picked world design or pattern book as a turnable model, cut open floor by floor ({@code HouseViewScreen}).
  */
 final class MasonScreen extends Screen {
 	static final int W = 360, PAD = 8, HEADER = 22, ROW = 12, ROWS = 8, MIN_ROWS = 3, BUTTON_H = 16, GAP = 4, ICON = 18;
@@ -162,14 +163,20 @@ final class MasonScreen extends Screen {
 			tip(folder, "folder", true);
 			addRenderableWidget(folder);
 		}
-		// draw on a plan; offer to the settlement
-		Button draw = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mason.draw"), b -> draw()).bounds(x, actionsY(), cw, BUTTON_H).build();
+		// draw on a plan; look at it as a model; offer to the settlement
+		int tw = (W - 2 * PAD - 2 * GAP) / 3;
+		Button draw = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mason.draw"), b -> draw()).bounds(x, actionsY(), tw, BUTTON_H).build();
 		draw.active = this.picked != null && this.open.blankPlans() > 0;
 		tip(draw, "draw", draw.active);
 		addRenderableWidget(draw);
+		Button look = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mason.look"),
+			b -> send(this.pickedBook ? MasonNet.LOOK_BOOK : MasonNet.LOOK, this.picked)).bounds(x + tw + GAP, actionsY(), tw, BUTTON_H).build();
+		look.active = this.picked != null && !this.pickedFile;
+		tip(look, "look", look.active);
+		addRenderableWidget(look);
 		MasonNet.Design design = pickedDesign();
 		Button submit = FlatButton.builder(Component.translatable("gui.jaymoskingdoms.mason.submit"), b -> send(MasonNet.SUBMIT, this.picked))
-			.bounds(x + cw + GAP, actionsY(), cw, BUTTON_H).build();
+			.bounds(x + 2 * (tw + GAP), actionsY(), tw, BUTTON_H).build();
 		submit.active = design != null && design.crews();
 		tip(submit, "submit", submit.active);
 		addRenderableWidget(submit);

@@ -105,7 +105,8 @@ public final class ScreenShake {
 				.executes(c -> setPercent(c.getSource(), IntegerArgumentType.getInteger(c, "percent"))))));
 	}
 
-	private static int percent() {
+	/** The player's shake strength in percent, 0 to {@link #STRENGTH_MAX} ({@code /shake}). */
+	public static int percent() {
 		try {
 			return Math.clamp(Integer.parseInt(ZFighterClientConfig.get(KEY_STRENGTH, "100").trim()), 0, STRENGTH_MAX);
 		} catch (NumberFormatException e) {
@@ -113,9 +114,15 @@ public final class ScreenShake {
 		}
 	}
 
-	private static int setPercent(FabricClientCommandSource source, int percent) {
+	/** Sets the shake strength in percent, as {@code /shake} does (the Settings page's choice). */
+	public static void setPercent(int percent) {
+		percent = Math.clamp(percent, 0, STRENGTH_MAX);
 		ZFighterClientConfig.set(KEY_STRENGTH, Integer.toString(percent));
 		intensity = percent / 100.0F;
+	}
+
+	private static int setPercent(FabricClientCommandSource source, int percent) {
+		setPercent(percent);
 		source.sendFeedback(percent == 0 ? Component.translatable("message.jaymospowers.shake.off")
 			: Component.translatable("message.jaymospowers.shake.set", percent));
 		return Command.SINGLE_SUCCESS;

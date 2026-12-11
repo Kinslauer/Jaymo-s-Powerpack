@@ -1,0 +1,20 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:cooked_mountain_whitefish",
+				"jaymoskitchen:mountain_whitefish"
+			]
+		}
+	],
+	"type": "minecraft:campfire_cooking",
+	"category": "food",
+	"cookingtime": 600,
+	"experience": 0.35,
+	"ingredient": "jaymoskitchen:mountain_whitefish",
+	"result": {
+		"id": "jaymoskitchen:cooked_mountain_whitefish"
+	}
+}

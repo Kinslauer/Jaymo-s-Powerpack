@@ -211,7 +211,7 @@ public final class Designs {
 	/** A project or plot of any faction is using design {@code name} (so it may not be changed under them). */
 	static boolean inUse(MinecraftServer server, String name) {
 		String id = PREFIX + name;
-		if (Commissions.wanted(server, id)) {
+		if (Commissions.wanted(server, id) || HouseOrders.usesDesign(server, id)) {
 			return true;
 		}
 		for (Works.Site site : Works.all(server).values()) {

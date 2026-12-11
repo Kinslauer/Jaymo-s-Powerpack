@@ -1,0 +1,20 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:bluegill_sunfish",
+				"jaymoskitchen:cooked_bluegill_sunfish"
+			]
+		}
+	],
+	"type": "minecraft:smoking",
+	"category": "food",
+	"cookingtime": 100,
+	"experience": 0.35,
+	"ingredient": "jaymoskitchen:bluegill_sunfish",
+	"result": {
+		"id": "jaymoskitchen:cooked_bluegill_sunfish"
+	}
+}

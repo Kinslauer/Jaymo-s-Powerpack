@@ -103,7 +103,7 @@ public final class TockMind {
 	/** What's ahead that a power fits: its line key and the power (feature bit) it needs. */
 	enum Hint {
 		GAP("gap", NanoFeatures.BRIDGE), DROP("drop", NanoFeatures.GLIDER), BARS("bars", NanoFeatures.SLIP),
-		DOWNHILL("downhill", NanoFeatures.BALL), WALL("wall", NanoFeatures.CLIMB);
+		WALL("wall", NanoFeatures.LEGS);
 
 		final String key;
 		final int feature;
@@ -407,10 +407,6 @@ public final class TockMind {
 				}
 			}
 			return first > 10 && has(state, Hint.DROP) ? Hint.DROP : null;
-		}
-		if (player.isSprinting() && has(state, Hint.DOWNHILL) && first == 1 && drop(level, at(player, heading, 2.2, -1.5), 3) == 1
-			&& drop(level, at(player, heading, 3.2, -2.5), 3) == 1) {
-			return Hint.DOWNHILL;
 		}
 		return null;
 	}

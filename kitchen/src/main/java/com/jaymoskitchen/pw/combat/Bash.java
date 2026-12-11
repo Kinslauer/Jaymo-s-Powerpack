@@ -213,7 +213,11 @@ public final class Bash {
 			// (a tap is the shove, or the grab on a foe who is down or getting up: Seize.grabDown; held and let go is the
 			// grab: Seize.Ready)
 			// (Andy, 2026-12-09) with a live fish in hand the tap knocks it dead; at a live fish, it grabs it by the tail
-						if (!CHARGING.containsKey(player) && !Seize.grabDown(player)) {
+			// (Kitchen's fishing, Vanilla+ 2026-12-10)
+			if (com.jaymoskitchen.pw.fishing.LiveFish.whack(player) || !CHARGING.containsKey(player) && com.jaymoskitchen.pw.core.Carry.grabFish(player)) {
+				return;
+			}
+			if (!CHARGING.containsKey(player) && !Seize.grabDown(player)) {
 				Shove.shove(player);
 			}
 		});

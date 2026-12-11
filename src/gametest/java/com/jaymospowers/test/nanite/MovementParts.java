@@ -11,8 +11,8 @@ import net.minecraft.core.BlockPos;
 
 /**
  * The 1.1 movement changes, tested and filmed: form changes that flow (no burst), the soft landing, streaming through
- * bars, fences, doors and leaves, the faster ball and its big bounces, and the freer bridge.
- * (Each is its own part: NANOTECH_ONLY=seamless, slip, ball2, bridge2.)
+ * bars, fences, doors and leaves, and the freer bridge.
+ * (Each is its own part: NANOTECH_ONLY=seamless, slip, bridge2.)
  */
 @SuppressWarnings("UnstableApiUsage")
 final class MovementParts {
@@ -22,7 +22,6 @@ final class MovementParts {
 	private static final int GROUND = ActionScreenshots.GROUND;
 	private static final int SEAM_X = -3200;
 	private static final int SLIP_X = -3500;
-	private static final int BALL2_X = -3800;
 	private static final int BRIDGE2_X = -4100;
 
 	/** A flat, empty, lit stretch of ground: x from x0-r to x0+r, z from -10 to {@code length}. */
@@ -54,7 +53,7 @@ final class MovementParts {
 		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
 		context.waitTicks(10);
 		// each change, every tick for 14 ticks: there should be no burst, the body flows into the next shape
-		final NanoForm[][] changes = {{NanoForm.BALL, NanoForm.HUMAN}, {NanoForm.SWARM, NanoForm.HUMAN}, {NanoForm.SQUEEZE, NanoForm.HUMAN}};
+		final NanoForm[][] changes = {{NanoForm.LEGS, NanoForm.HUMAN}, {NanoForm.SWARM, NanoForm.HUMAN}, {NanoForm.SQUEEZE, NanoForm.HUMAN}};
 		for (NanoForm[] change : changes) {
 			for (NanoForm to : change) {
 				// (squeezing only lasts while you hold crouch: with room to stand, letting go stands you back up)
@@ -79,7 +78,7 @@ final class MovementParts {
 		// (from the open side of the wall, where the climber is: the other side only shows the wall)
 		ActionScreenshots.lookFrom(x + 3.2, GROUND + 1.8, -2.4, x, GROUND + 1.0, 1.6);
 		context.waitTicks(10);
-		ActionScreenshots.setFormEverywhere(server, NanoForm.CLIMB);
+		ActionScreenshots.setFormEverywhere(server, NanoForm.RISEN);
 		for (int frame = 0; frame < 14; frame++) {
 			ActionScreenshots.snap(context, String.format("clip-seam-climb-%02d", frame));
 		}
@@ -254,89 +253,6 @@ final class MovementParts {
 			ActionScreenshots.snap(context, String.format("clip-slip-bars-%02d", frame));
 		}
 		context.getInput().releaseKey(options -> options.keyUp);
-		ActionScreenshots.playerCamera(context);
-	}
-
-	// ------------------------------------------------------------------ the ball: faster, steers, big bounces
-
-	static void ball2(final ClientGameTestContext context, final TestServerContext server) {
-		final double x = BALL2_X + 0.5;
-		ActionScreenshots.setFormEverywhere(server, NanoForm.HUMAN);
-		tp(server, x, GROUND, 0.5, 0.0F, 0.0F);
-		context.waitTicks(30);
-		clearGround(server, BALL2_X, 25, 120);
-		context.waitTicks(10);
-		ActionScreenshots.setFormEverywhere(server, NanoForm.BALL);
-		context.waitTicks(15);
-		// top speed on the flat, and how quickly it gets there
-		context.getInput().holdKey(options -> options.keyUp);
-		double top = 0.0;
-		int toEight = -1;
-		for (int t = 0; t < 80; t++) {
-			final double[] speed = {0.0};
-			context.runOnClient(client -> {
-				client.player.setYRot(0.0F);
-				speed[0] = client.player.getDeltaMovement().horizontalDistance() * 20.0;
-			});
-			top = Math.max(top, speed[0]);
-			if (toEight < 0 && speed[0] >= 8.0) {
-				toEight = t;
-			}
-			context.waitTick();
-		}
-		// steering: turn the camera 90 degrees and see how long the roll takes to follow
-		int turned = -1;
-		for (int t = 0; t < 60; t++) {
-			final double[] heading = {0.0};
-			context.runOnClient(client -> {
-				client.player.setYRot(90.0F);
-				heading[0] = Math.toDegrees(Math.atan2(-client.player.getDeltaMovement().x, client.player.getDeltaMovement().z));
-			});
-			if (turned < 0 && Math.abs(net.minecraft.util.Mth.wrapDegrees(heading[0] - 90.0)) < 15.0) {
-				turned = t;
-			}
-			context.waitTick();
-		}
-		context.getInput().releaseKey(options -> options.keyUp);
-		System.out.printf("[nanotech-test] ball2: top speed %.1f blocks a second (8 a second after %.2f s); a quarter turn followed in %s%n",
-			top, toEight / 20.0, turned >= 0 ? String.format("%.2f s", turned / 20.0) : "more than 3 s");
-
-		// pumped bounces: hold jump and log the top of each bounce
-		tp(server, x, GROUND, 60.5, 0.0F, 0.0F);
-		context.waitTicks(20);
-		ActionScreenshots.lookFrom(x + 26.0, GROUND + 10.0, 60.5, x, GROUND + 10.0, 60.5);
-		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
-		context.getInput().holdKey(options -> options.keyJump);
-		final StringBuilder tops = new StringBuilder();
-		double best = 0.0;
-		double rising = 0.0;
-		double lastY = 0.0;
-		boolean up = false;
-		for (int t = 0; t < 320; t++) {
-			final double[] y = {0.0};
-			context.runOnClient(client -> y[0] = client.player.getY() - GROUND);
-			if (y[0] > lastY) {
-				up = true;
-				rising = y[0];
-			} else if (up && y[0] < lastY) {
-				up = false;
-				tops.append(String.format(" %.1f", rising));
-				best = Math.max(best, rising);
-			}
-			lastY = y[0];
-			if (t % 3 == 0) {
-				ActionScreenshots.snap(context, String.format("clip-ball2-bounce-%03d", t / 3));
-			} else {
-				context.waitTick();
-			}
-		}
-		context.getInput().releaseKey(options -> options.keyJump);
-		System.out.printf("[nanotech-test] ball2: holding jump, the tops of the bounces (blocks):%s; highest %.1f%n", tops, best);
-		// let it settle (no more pumping): bounces die down
-		context.waitTicks(160);
-		context.runOnClient(client -> System.out.printf("[nanotech-test] ball2: let go of jump: after 8 s at y=%.2f, on the ground %s, health %.1f%n",
-			client.player.getY() - GROUND, client.player.onGround(), client.player.getHealth()));
-		ActionScreenshots.setFormEverywhere(server, NanoForm.HUMAN);
 		ActionScreenshots.playerCamera(context);
 	}
 

@@ -75,10 +75,7 @@ public final class BoxingClient {
 				pressed = true;
 			}
 			if (pressed) {
-				vignette = !vignette;
-				Properties state = load();
-				state.setProperty(VIGNETTE, Boolean.toString(vignette));
-				save(state);
+				setVignette(!vignette);
 			}
 		});
 		// (Jung) A boxer punches once a click, like a combo fighter: each press throws the string's next punch (the
@@ -112,6 +109,19 @@ public final class BoxingClient {
 	 * The Dodge key, while boxing: the style's evade. Moves the boxer and tells the server; false if there's no style or
 	 * no stamina for it.
 	 */
+	/** Whether a strong blow leaves the dark vignette instead of the blur (the key, or the Settings page). */
+	public static boolean vignette() {
+		return vignette;
+	}
+
+	/** Swaps the blur for the vignette or back, and keeps the pick. */
+	public static void setVignette(boolean on) {
+		vignette = on;
+		Properties state = load();
+		state.setProperty(VIGNETTE, Boolean.toString(on));
+		save(state);
+	}
+
 	public static boolean evade(LocalPlayer player) {
 		Boxing.Style style = Boxing.style(player);
 		if (style == null || !Feathers.canSpend(player, 1) || !ClientPlayNetworking.canSend(BoxingEvades.Evade.TYPE)) {

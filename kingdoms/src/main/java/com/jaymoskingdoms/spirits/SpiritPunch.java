@@ -481,6 +481,11 @@ static final int WAVE_TICKS = 10;
 		}
 	}
 
+	/** Whether {@code id}'s spirit (or Reaper) is in a barrage's rush now. */
+	static boolean rushing(UUID id) {
+		return RUSHES.containsKey(id);
+	}
+
 	/** {@code id} left the game. */
 	static void forget(UUID id) {
 		PENDING.remove(id);

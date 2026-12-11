@@ -1,0 +1,218 @@
+package com.jaymospowers.client.menu;
+
+import com.jaymospowers.client.AimCrosshair;
+import com.jaymospowers.client.CraftWheelSettings;
+import com.jaymospowers.client.GreatHelmView;
+import com.jaymospowers.client.LowEndMode;
+import com.jaymospowers.client.MotionSettings;
+import com.jaymospowers.client.PickupSettings;
+import com.jaymospowers.client.ScreenShake;
+import com.jaymospowers.client.TextureLook;
+import com.jaymospowers.client.UiLook;
+import com.jaymospowers.client.blood.BloodSettings;
+import com.jaymospowers.client.boxing.BoxingClient;
+import com.jaymospowers.client.combat.CritPunchClient;
+import com.jaymospowers.client.compat.AutoHudToggle;
+import com.jaymospowers.client.hud.HudArrange;
+import com.jaymospowers.client.hud.TipCard;
+import com.jaymospowers.client.power.nanite.NanoScreen;
+import com.jaymospowers.client.power.web.WebSymbioteSettingsScreen;
+import com.jaymospowers.client.power.web.WebZipMarker;
+import com.jaymospowers.client.power.zfighter.ZFighterClientConfig;
+import com.jaymospowers.client.power.zfighter.ZFighterImpactFramesClient;
+import com.jaymospowers.client.rig.RigFlightFeel;
+import com.jaymospowers.client.rig.RigImpact;
+import com.jaymospowers.client.sound.SoundBrowserScreen;
+import com.jaymospowers.client.sound.SoundTuning;
+import com.jaymospowers.client.wounds.WoundColours;
+import com.jaymospowers.core.Sitting;
+import com.jaymospowers.power.nanite.form.NanoAttachments;
+import com.jaymospowers.power.web.WebSymbiote;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+
+/**
+ * Powers' rows on the Settings page ({@link SettingsScreen}): every setting a player keeps for themselves, each one the same
+ * switch its button, key or command already sets, so those keep working. Settings that are a page of their own (the HUD
+ * layout, the sound browser, the symbiote's and the nanites' menus) are links to that page.
+ */
+final class SettingsCatalog {
+	/** The screen shake strengths to step through (percent, as {@code /shake} takes them). */
+	static final int[] SHAKE = {0, 25, 50, 75, 100, 150, 200};
+	/** The hit reaction strengths to step through: none, then the gore presets' own (Light, Cinematic, Brutal). */
+	static final float[] REACTIONS = {0.0F, 0.6F, 1.0F, 1.4F};
+
+	private SettingsCatalog() {
+	}
+
+	private static Component t(String key) {
+		return Component.translatable("setting.jaymospowers." + key);
+	}
+
+	private static Component section(String id) {
+		return Component.translatable("menu.jaymospowers.settings.section." + id);
+	}
+
+	private static List<Component> onOff() {
+		return List.of(Component.translatable("menu.jaymospowers.settings.on"), Component.translatable("menu.jaymospowers.settings.off"));
+	}
+
+	private static final BooleanSupplier ALWAYS = () -> true;
+
+	/** A switch that's on or off. */
+	private static void toggle(String section, String key, BooleanSupplier on, Consumer<Boolean> set, BooleanSupplier shown, boolean nextStart) {
+		MenuTabs.setting(section(section), t(key), t(key + ".tip"), SettingsCatalog::onOff, () -> on.getAsBoolean() ? 0 : 1,
+			i -> set.accept(i == 0), shown, nextStart);
+	}
+
+	private static void toggle(String section, String key, BooleanSupplier on, Consumer<Boolean> set) {
+		toggle(section, key, on, set, ALWAYS, false);
+	}
+
+	/** A switch with its own named choices, {@code key.<choice>}. */
+	private static void choice(String section, String key, String[] choices, IntSupplier current, IntConsumer pick, BooleanSupplier shown,
+		boolean nextStart) {
+		List<Component> names = new ArrayList<>();
+		for (String c : choices) {
+			names.add(t(key + "." + c));
+		}
+		MenuTabs.setting(section(section), t(key), t(key + ".tip"), () -> names, current, pick, shown, nextStart);
+	}
+
+	private static void link(String section, String key, Runnable open, BooleanSupplier shown) {
+		MenuTabs.settingLink(section(section), t(key), t(key + ".tip"), open, shown);
+	}
+
+	private static LocalPlayer player() {
+		return Minecraft.getInstance().player;
+	}
+
+	/** The index in {@code steps} nearest {@code value}. */
+	private static int nearest(float[] steps, float value) {
+		int best = 0;
+		for (int i = 1; i < steps.length; i++) {
+			if (Math.abs(steps[i] - value) < Math.abs(steps[best] - value)) {
+				best = i;
+			}
+		}
+		return best;
+	}
+
+	static void init() {
+		// ---- the look ----
+		choice("look", "texture_look", new String[] {"reason", "vanilla"}, () -> TextureLook.vanilla() ? 1 : 0,
+			i -> TextureLook.set(Minecraft.getInstance(), i == 1), ALWAYS, true);
+		choice("look", "ui_look", new String[] {"light", "dark"}, () -> UiLook.dark() ? 1 : 0, i -> UiLook.set(i == 1), ALWAYS, true);
+		choice("look", "menu_look", new String[] {"bar", "side"}, () -> MenuTabs.side() ? 1 : 0, i -> MenuTabs.setLook(i == 1), ALWAYS, false);
+		toggle("look", "low_end", LowEndMode::on, on -> LowEndMode.set(Minecraft.getInstance(), on));
+
+		// ---- camera and motion ----
+		toggle("motion", "reduced_motion", MotionSettings::reduced, MotionSettings::setReduced);
+		MenuTabs.setting(section("motion"), t("shake"), t("shake.tip"), () -> {
+			List<Component> out = new ArrayList<>();
+			for (int p : SHAKE) {
+				out.add(p == 0 ? Component.translatable("menu.jaymospowers.settings.off") : Component.literal(p + "%"));
+			}
+			return out;
+		}, () -> nearest(toFloats(SHAKE), ScreenShake.percent()), i -> ScreenShake.setPercent(SHAKE[i]), ALWAYS, false);
+		choice("motion", "hit_reactions", new String[] {"none", "light", "normal", "strong"}, () -> nearest(REACTIONS, MotionSettings.reactionScale()),
+			i -> MotionSettings.setReactionScale(REACTIONS[i]), ALWAYS, false);
+		toggle("motion", "crit_punch", CritPunchClient::on, CritPunchClient::set);
+		toggle("motion", "impact_frames", ZFighterImpactFramesClient::enabled, ZFighterImpactFramesClient::set);
+		choice("motion", "boxing_blur", new String[] {"blur", "vignette"}, () -> BoxingClient.vignette() ? 1 : 0, i -> BoxingClient.setVignette(i == 1),
+			ALWAYS, false);
+		toggle("motion", "helm_view", GreatHelmView::on, GreatHelmView::set);
+
+		// ---- blood ----
+		choice("blood", "gore", new String[] {"light", "cinematic", "brutal", "custom"}, () -> {
+			BloodSettings.Preset preset = BloodSettings.preset();
+			return preset == null ? 3 : preset.ordinal();
+		}, i -> BloodSettings.set(BloodSettings.Preset.values()[Math.min(i, BloodSettings.Preset.values().length - 1)]), ALWAYS, false);
+		choice("blood", "blood", new String[] {"off", "light", "normal", "heavy"}, () -> BloodSettings.amount().ordinal(),
+			i -> BloodSettings.set(BloodSettings.Amount.values()[i]), ALWAYS, false);
+		toggle("blood", "streamer_safe", BloodSettings::streamerSafe, BloodSettings::setStreamerSafe);
+		toggle("blood", "wound_colours", WoundColours::on, on -> {
+			if (on != WoundColours.on()) {
+				WoundColours.toggle();
+			}
+		});
+
+		// ---- the HUD and hints ----
+		toggle("hud", "hints", TipCard::enabled, TipCard::setEnabled);
+		toggle("hud", "auto_hud", AutoHudToggle::on, AutoHudToggle::set, AutoHudToggle::available, false);
+		String[] styles = new String[AimCrosshair.Style.values().length];
+		for (AimCrosshair.Style s : AimCrosshair.Style.values()) {
+			styles[s.ordinal()] = s.id();
+		}
+		choice("hud", "crosshair_weapon", styles, () -> AimCrosshair.style(true).ordinal(),
+			i -> AimCrosshair.setStyle(true, AimCrosshair.Style.values()[i]), ALWAYS, false);
+		choice("hud", "crosshair_hand", styles, () -> AimCrosshair.style(false).ordinal(),
+			i -> AimCrosshair.setStyle(false, AimCrosshair.Style.values()[i]), ALWAYS, false);
+		toggle("hud", "crosshair_zoom", AimCrosshair::zoomShrinks, AimCrosshair::setZoom);
+		toggle("hud", "zfighter_numbers", () -> !ZFighterClientConfig.getHudHideNumbers(), on -> ZFighterClientConfig.setHudHideNumbers(!on));
+		toggle("hud", "zfighter_always", ZFighterClientConfig::getHudAlwaysVisible, ZFighterClientConfig::setHudAlwaysVisible);
+		toggle("hud", "party_markers", ZFighterClientConfig::getHudPartyMarkers, ZFighterClientConfig::setHudPartyMarkers);
+		toggle("hud", "ki_tally", ZFighterClientConfig::getKiSenseDamageTally, ZFighterClientConfig::setKiSenseDamageTally);
+		toggle("hud", "zip_marker", WebZipMarker::enabled, WebZipMarker::setEnabled);
+		link("hud", "arrange_hud", HudArrange::open, () -> player() != null);
+
+		// ---- moving ----
+		MenuTabs.setting(section("moving"), t("fall_pose"), t("fall_pose.tip"), () -> {
+			List<Component> out = new ArrayList<>();
+			out.add(Component.translatable("setting.jaymospowers.fall_pose.random"));
+			for (int i = 0; i < Sitting.FALL_POSES; i++) {
+				out.add(Component.translatable("setting.jaymospowers.fall_pose." + i));
+			}
+			return out;
+		}, () -> {
+			LocalPlayer player = player();
+			Integer pick = player == null ? null : player.getAttached(Sitting.FALL_POSE);
+			return pick == null || pick < 0 || pick >= Sitting.FALL_POSES ? 0 : pick + 1;
+		}, i -> {
+			if (ClientPlayNetworking.canSend(Sitting.FallPick.TYPE)) {
+				ClientPlayNetworking.send(new Sitting.FallPick(i - 1));
+			}
+		}, () -> player() != null && ClientPlayNetworking.canSend(Sitting.FallPick.TYPE), false);
+		choice("moving", "flight_mode", new String[] {"combat", "travel"}, () -> ZFighterClientConfig.getFlightTravelMode() ? 1 : 0,
+			i -> ZFighterClientConfig.setFlightTravelMode(i == 1), ALWAYS, false);
+		toggle("moving", "flight_lock", ZFighterClientConfig::getFlightModeLocked, ZFighterClientConfig::setFlightModeLocked);
+		toggle("moving", "rig_take_off", RigFlightFeel::jetStart, on -> {
+			if (on != RigFlightFeel.jetStart()) {
+				RigFlightFeel.toggleJetStart();
+			}
+		});
+		toggle("moving", "pickup", PickupSettings::rightClick, PickupSettings::setRightClick, PickupSettings::available, false);
+		toggle("moving", "craft_wheel", CraftWheelSettings::on, CraftWheelSettings::set, CraftWheelSettings::available, false);
+
+		// ---- sound ----
+		toggle("sound", "thinning", SoundTuning::thinning, SoundTuning::setThinning);
+		toggle("sound", "slow_beat", RigImpact::slowBeat, on -> {
+			if (on != RigImpact.slowBeat()) {
+				RigImpact.toggleSlowBeat();
+			}
+		});
+		link("sound", "sounds", () -> Minecraft.getInstance().gui.setScreen(new SoundBrowserScreen(null)), ALWAYS);
+
+		// ---- powers' own pages ----
+		link("powers", "symbiote", () -> WebSymbioteSettingsScreen.open(new SettingsScreen()),
+			() -> player() != null && WebSymbiote.isBonded(player()));
+		link("powers", "nanites", () -> Minecraft.getInstance().gui.setScreen(new NanoScreen(null)),
+			() -> player() != null && NanoAttachments.get(player()).absorbed());
+	}
+
+	private static float[] toFloats(int[] ints) {
+		float[] out = new float[ints.length];
+		for (int i = 0; i < ints.length; i++) {
+			out[i] = ints[i];
+		}
+		return out;
+	}
+}

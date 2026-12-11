@@ -1,6 +1,7 @@
 package com.jaymospowers.power.zfighter;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.LedgePull;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -28,7 +29,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * (0.11.101) The races' own left-mouse holds, for anyone of that blood (Z Fighter or not), bare-handed and not at a
  * block: a Verdant's <b>stretch punch</b>, the arm shooting out up to {@link #STRETCH_RANGE} blocks to strike what it
- * meets or snatch an item back; a Frost-born's <b>ice prison</b> (Jaymo's Kingdoms' FrostPrison, asked for through the
+ * meets, snatch an item back or take hold of a ledge and pull him up onto it ({@link LedgePull}, Andy 2026-12-10; a
+ * Rubber-folk's hold does that last too); a Frost-born's <b>ice prison</b> (Jaymo's Kingdoms' FrostPrison, asked for through the
  * {@link #FROST_TAG} tag). A Frost-born's beam ({@link FrostBeam}) and an Emberborn's Kindle ({@code power.ember.EmberKindle},
  * started here) are blows of Combo Clash's string instead ({@code compat.BloodClash}). A Z Fighter's hold combo keeps anything within plain reach; a Verdant Z Fighter's whole hold
  * is his combo, which stretches ({@link ZFighterStretchCombo}).
@@ -83,16 +85,45 @@ public final class RaceMoves {
 		if (!player.isAlive() || player.isSpectator() || !player.getMainHandItem().isEmpty() || ZFighterLineage.ape(player)) {
 			return;
 		}
+		// (Andy's nanite pick p7) with the nanites in, their long punch takes over: one move on one button, the longer reach wins
+		if (com.jaymospowers.power.nanite.form.PunchRules.canPunch(player)) {
+			return;
+		}
 		int lineage = ZFighterLineage.of(player);
 		if (lineage == ZFighterLineage.VERDANT) {
 			// (a Verdant Z Fighter's hold is his combo, which stretches: ZFighterStretchCombo)
 			if (!com.jaymospowers.core.Powers.has(player, ZFighterPower.INSTANCE)) {
 				stretch(player);
+			} else {
+				// (his hold combo strikes; with no foe about, his arm still takes hold of a ledge)
+				ledge(player);
 			}
 		} else if (lineage == ZFighterLineage.FROST) {
 			// the ice prison, once a day
 			FrostBeam.hold(player);
+		} else if (com.jaymospowers.power.nanite.form.RubberRules.rubber(player)) {
+			// (Andy 2026-12-10, "verdant and rubber should also get the ledge grab") a Rubber-folk's arm stretches up to a ledge
+			ledge(player);
 		}
+	}
+
+	/** A Rubber-folk's (or a Verdant Z Fighter's, with no foe about) stretch at a ledge out of plain reach: the arm takes hold of its edge and pulls them up ({@link LedgePull}). */
+	private static void ledge(ServerPlayer player) {
+		ServerLevel level = player.level();
+		long now = level.getGameTime();
+		Stretch last = player.getAttached(STRETCH);
+		if (last != null && now - last.start() < STRETCH_COOLDOWN && now >= last.start() || LedgePull.pulling(player)) {
+			return;
+		}
+		Vec3 eye = player.getEyePosition();
+		LedgePull.Pull ledge = LedgePull.find(player, eye, player.getViewVector(1.0F), STRETCH_RANGE);
+		if (ledge == null) {
+			return;
+		}
+		player.setAttached(STRETCH, new Stretch(now, (float)ledge.hand().distanceTo(eye)));
+		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_JUMP_SMALL, SoundSource.PLAYERS, 0.8F, 1.4F);
+		LedgePull.start(player, ledge);
 	}
 
 	/** The arm shoots out: the first living thing or item along the look within reach is struck or snatched. */
@@ -117,6 +148,12 @@ public final class RaceMoves {
 		Entity target = hit == null ? null : hit.getEntity();
 		if (target != null) {
 			reach = hit.getLocation().distanceTo(eye);
+		}
+		// (Andy 2026-12-10) nothing to strike, and the arm reached a ledge: it takes hold and pulls him up onto it
+		LedgePull.Pull ledge = target == null ? LedgePull.find(player, eye, look, STRETCH_RANGE) : null;
+		if (ledge != null) {
+			reach = ledge.hand().distanceTo(eye);
+			LedgePull.start(player, ledge);
 		}
 		player.setAttached(STRETCH, new Stretch(now, (float)reach));
 		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);

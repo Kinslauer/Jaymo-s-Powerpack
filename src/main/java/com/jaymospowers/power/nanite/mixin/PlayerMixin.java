@@ -5,7 +5,6 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.jaymospowers.power.nanite.form.NanoTools;
 import net.minecraft.world.item.ItemStack;
-import com.jaymospowers.power.nanite.form.BallRules;
 import com.jaymospowers.power.nanite.form.ClimbRules;
 import com.jaymospowers.power.nanite.form.NanoAttachments;
 import com.jaymospowers.power.nanite.form.NanoFeatures;
@@ -127,11 +126,12 @@ public abstract class PlayerMixin {
 		return original && !SwarmRules.flying((Player) (Object) this) && !ThrustRules.flying((Player) (Object) this);
 	}
 
-	/** A rolling ball doesn't make footsteps (it has its own rolling sound). */
+	/** Nanite legs walk quietly: a soft crystal tick instead of the ground's footsteps (Andy's pick l4). */
 	@Inject(method = "playStepSound", at = @At("HEAD"), cancellable = true)
-	private void nanotech$ballNoSteps(final BlockPos pos, final BlockState state, final CallbackInfo ci) {
-		if (BallRules.rolling((Player) (Object) this)) {
+	private void nanotech$legsQuietSteps(final BlockPos pos, final BlockState state, final CallbackInfo ci) {
+		if (com.jaymospowers.power.nanite.form.NanoArms.legs((Player) (Object) this)) {
 			ci.cancel();
+			com.jaymospowers.power.nanite.form.NanoArms.softStep((Player) (Object) this);
 		}
 	}
 

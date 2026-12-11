@@ -1,0 +1,20 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:catshark",
+				"jaymoskitchen:cooked_catshark"
+			]
+		}
+	],
+	"type": "minecraft:smelting",
+	"category": "food",
+	"cookingtime": 200,
+	"experience": 0.35,
+	"ingredient": "jaymoskitchen:catshark",
+	"result": {
+		"id": "jaymoskitchen:cooked_catshark"
+	}
+}

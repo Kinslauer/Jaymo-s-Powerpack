@@ -23,7 +23,7 @@ public final class SeedWalk {
 			return original;
 		}
 		final NanoForm form = NanoAttachments.get(player).form();
-		if (form != NanoForm.HUMAN && form != NanoForm.SQUEEZE && form != NanoForm.BALL) {
+		if (form != NanoForm.HUMAN && form != NanoForm.SQUEEZE && form != NanoForm.LEGS) {
 			return original;
 		}
 		// only the top of it (water above it is no floor), and only from above

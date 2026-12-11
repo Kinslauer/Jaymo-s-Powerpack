@@ -39,6 +39,10 @@ final class ReadyMove {
 	private static int readied = -2;
 	/** The power key this key is holding down right now, or null. */
 	private static @Nullable KeyMapping holding;
+	/** A tap of ] on a Powers ring pick ({@link #tap}): the slot pressed, and the ticks it's held for yet. */
+	private static int tapSlot = -1, tapLeft;
+	/** Ticks a tap of ] holds the move's key down: one tick down, then let go, as a quick press of the key itself. */
+	static final int TAP_TICKS = 2;
 
 	private ReadyMove() {
 	}
@@ -109,23 +113,41 @@ final class ReadyMove {
 		return key == null ? Component.empty() : key.getTranslatedKeyMessage();
 	}
 
+	/**
+	 * (Andy, 2026-12-10: a tap of ] "should always get you the last action") Power key slot {@code slot} pressed once, as a
+	 * quick tap of its own key: held down for {@link #TAP_TICKS} ticks, then let go. Needs no key bound to this one.
+	 */
+	static void tap(int slot) {
+		if (slot >= 0 && slot < SLOTS.length) {
+			tapSlot = slot;
+			tapLeft = TAP_TICKS;
+		}
+	}
+
 	private static void tick(Minecraft minecraft) {
 		if (key == null) {
 			return;
 		}
+		boolean tapping = tapLeft > 0;
+		if (tapping) {
+			tapLeft--;
+		}
+		// a tap of ] works the slot it picked; else this key works the readied one
+		int slot = tapping ? tapSlot : readied();
+		boolean pressed = tapping || key.isDown();
 		// a Flame Avatar's move: this key is it, pressed and let go
-		int avatar = readied() >= AVATAR && readied() < CINDERFALL ? readied() - AVATAR : -1;
+		int avatar = slot >= AVATAR && slot < CINDERFALL ? slot - AVATAR : -1;
 		// an Emberborn's Cinderfall: one call on each press (the server checks the heat and the wait)
-		boolean cinder = readied() == CINDERFALL && minecraft.player != null && minecraft.gui.screen() == null && key.isDown();
+		boolean cinder = slot == CINDERFALL && minecraft.player != null && minecraft.gui.screen() == null && pressed;
 		if (cinder && !cinderWas && net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(
 			com.jaymospowers.power.ember.Cinderfall.Cast.TYPE)) {
 			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new com.jaymospowers.power.ember.Cinderfall.Cast());
 		}
 		cinderWas = cinder;
 		com.jaymospowers.client.power.ember.FlameAvatarClient.readyMove(avatar,
-			avatar >= 0 && minecraft.player != null && minecraft.gui.screen() == null && key.isDown());
-		KeyMapping target = readied() >= 0 ? mapping(readied()) : null;
-		boolean down = target != null && minecraft.player != null && minecraft.gui.screen() == null && key.isDown();
+			avatar >= 0 && minecraft.player != null && minecraft.gui.screen() == null && pressed);
+		KeyMapping target = slot >= 0 ? mapping(slot) : null;
+		boolean down = target != null && minecraft.player != null && minecraft.gui.screen() == null && pressed;
 		if (down) {
 			if (holding != target) {
 				release();

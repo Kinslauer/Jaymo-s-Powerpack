@@ -75,7 +75,12 @@ public final class TextureLook {
 	}
 
 	private static int pick(FabricClientCommandSource source, boolean toVanilla) {
-		Minecraft minecraft = source.getClient();
+		set(source.getClient(), toVanilla);
+		return Command.SINGLE_SUCCESS;
+	}
+
+	/** Picks the vanilla look or the Reason look, as {@code /texturelook} does (the Settings page's switch). */
+	public static void set(Minecraft minecraft, boolean toVanilla) {
 		// run after the command, serialized with any in-flight reload so nothing piles up on screen
 		minecraft.execute(() -> LookSwitch.runWhenIdle(minecraft, () -> {
 			if (toVanilla) {
@@ -84,7 +89,6 @@ public final class TextureLook {
 				toReason(minecraft);
 			}
 		}));
-		return Command.SINGLE_SUCCESS;
 	}
 
 	/** Picks the vanilla look without a command, for a new install ({@link NewPlayerDefaults}). */

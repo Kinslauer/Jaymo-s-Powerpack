@@ -78,8 +78,8 @@ public class ActionScreenshots implements FabricClientGameTest {
 			TestNanites.asTheOriginal(context, server);
 			absorbClip(context, server);
 			// NANOTECH_ONLY=climb (for example) runs just that part, for quick checks while building;
-			// NANOTECH_SKIP=ball leaves that part out (the full run is split in two, so it fits in memory)
-			// (whole names, so "ball2" doesn't also run "ball")
+			// NANOTECH_SKIP=climb leaves that part out (the full run is split in two, so it fits in memory)
+			// (whole names, so "gallery11" doesn't also run "gallery")
 			final java.util.Set<String> only = new java.util.HashSet<>(java.util.Arrays.asList(
 				System.getenv().getOrDefault("NANOTECH_ONLY", "").trim().split("[\\s,]+")));
 			final java.util.Set<String> skip = new java.util.HashSet<>(java.util.Arrays.asList(
@@ -107,9 +107,6 @@ public class ActionScreenshots implements FabricClientGameTest {
 			}
 			if (wants.test("climb")) {
 				climb(context, server);
-			}
-			if (wants.test("ball")) {
-				ball(context, server);
 			}
 			if (wants.test("swarm")) {
 				swarm(context, server);
@@ -233,9 +230,6 @@ public class ActionScreenshots implements FabricClientGameTest {
 			}
 			if (wants.test("slip")) {
 				MovementParts.slip(context, server);
-			}
-			if (wants.test("ball2")) {
-				MovementParts.ball2(context, server);
 			}
 			if (wants.test("bridge2")) {
 				MovementParts.bridge2(context, server);
@@ -570,14 +564,6 @@ public class ActionScreenshots implements FabricClientGameTest {
 		aimAt(player.getX(), player.getY() + 1.0, player.getZ(), 1.0F);
 	}
 
-	/** Like {@link #follow}, but aimed at the middle of a ball instead of a standing body. */
-	private static void followBall(final LocalPlayer player, final double ox, final double oy, final double oz) {
-		FixedCamera.x += (player.getX() + ox - FixedCamera.x) * 0.5;
-		FixedCamera.y += (player.getY() + oy - FixedCamera.y) * 0.5;
-		FixedCamera.z += (player.getZ() + oz - FixedCamera.z) * 0.5;
-		aimAt(player.getX(), player.getY() + 0.45, player.getZ(), 1.0F);
-	}
-
 	/** Turns the pinned camera toward a spot (part of the way, so it pans smoothly). */
 	private static void aimAt(final double x, final double y, final double z, final float blend) {
 		final double dx = x - FixedCamera.x;
@@ -659,10 +645,11 @@ public class ActionScreenshots implements FabricClientGameTest {
 
 	/** Films from a fixed spot (the player keeps their own controls and is drawn as usual). */
 	/**
-	 * The wall climber: run at a wall holding jump, the nanites grab it; hold forward to climb,
+	 * The legs form at a wall: run at it holding jump, the six legs rise and grab it; hold forward to climb,
 	 * pull over the top; then climb again, move along the wall, and leap off.
 	 */
 	private static void climb(final ClientGameTestContext context, final TestServerContext server) {
+		setFormEverywhere(server, NanoForm.LEGS);
 		server.runCommand("fill 69 " + GROUND + " 30 77 " + (GROUND + 7) + " 33 minecraft:stone_bricks");
 		server.runCommand("tp @a 73.5 " + GROUND + " 27.6 0 -10");
 		context.waitTicks(10);
@@ -683,14 +670,14 @@ public class ActionScreenshots implements FabricClientGameTest {
 				context.getInput().releaseKey(options -> options.keyUp);
 			}
 			context.runOnClient(client -> {
-				if (grabbed[0] && NanoAttachments.get(client.player).form() != NanoForm.CLIMB) {
+				if (grabbed[0] && NanoAttachments.get(client.player).form() != NanoForm.RISEN) {
 					onTop[0] = true; // pulled over the top
 				}
 				follow(client.player, 1.4, 0.7, -2.7);
 				if (Float.isNaN(startY[0])) {
 					startY[0] = (float) client.player.getY();
 				}
-				if (!grabbed[0] && NanoAttachments.get(client.player).form() == NanoForm.CLIMB) {
+				if (!grabbed[0] && NanoAttachments.get(client.player).form() == NanoForm.RISEN) {
 					grabbed[0] = true;
 					System.out.printf("[nanotech-test] grabbed the wall at y=%.2f%n", client.player.getY() - GROUND);
 				}
@@ -793,171 +780,6 @@ public class ActionScreenshots implements FabricClientGameTest {
 		server.runCommand("fill 69 " + GROUND + " 30 77 " + (GROUND + 7) + " 33 minecraft:air");
 	}
 
-	// ------------------------------------------------------------------ the ball
-
-	/** Where the ball course runs (x), from z = 0 toward +Z: steps up, a platform, a drop, then a wall. */
-	private static final int BALL_X = -40;
-
-	/**
-	 * The ball: sprint, crouch, and roll. Up a staircase of one-block steps, along a platform, off its edge
-	 * (bounce), into a wall (bounce back). Then bouncing on the spot with jump held, a close look at it
-	 * rolling past, crouching without sprinting (nothing should happen), and standing back up.
-	 */
-	private static void ball(final ClientGameTestContext context, final TestServerContext server) {
-		final int x0 = BALL_X - 2;
-		final int x1 = BALL_X + 2;
-		server.runCommand("fill " + x0 + " " + GROUND + " 12 " + x1 + " " + GROUND + " 26 minecraft:smooth_stone");
-		server.runCommand("fill " + x0 + " " + (GROUND + 1) + " 13 " + x1 + " " + (GROUND + 1) + " 26 minecraft:smooth_stone");
-		server.runCommand("fill " + x0 + " " + (GROUND + 2) + " 14 " + x1 + " " + (GROUND + 2) + " 26 minecraft:smooth_stone");
-		server.runCommand("fill " + x0 + " " + (GROUND + 3) + " 15 " + x1 + " " + (GROUND + 3) + " 26 minecraft:polished_andesite");
-		server.runCommand("fill " + (x0 - 2) + " " + GROUND + " 44 " + (x1 + 2) + " " + (GROUND + 3) + " 44 minecraft:stone_bricks");
-		for (int z = 2; z <= 42; z += 4) {
-			final String wool = "minecraft:" + COLORS[(z / 4) % COLORS.length] + "_wool";
-			server.runCommand("fill " + (x0 - 2) + " " + GROUND + " " + z + " " + (x0 - 2) + " " + (GROUND + 1) + " " + z + " " + wool);
-		}
-		server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(player ->
-			NanoServer.setForm(player, NanoAttachments.get(player).withForm(NanoForm.HUMAN))));
-		server.runCommand("effect clear @a");
-		server.runCommand("tp @a " + (BALL_X + 0.5) + " " + GROUND + " 0.5 0 0");
-		context.waitTicks(20);
-
-		// crouching while standing still does nothing
-		context.getInput().holdKeyFor(options -> options.keyShift, 3);
-		context.waitTicks(10);
-		context.runOnClient(client -> System.out.printf("[nanotech-test] crouch without sprinting: form=%s%n",
-			NanoAttachments.get(client.player).form()));
-
-		// the run: sprint, crouch, roll
-		FixedCamera.set(BALL_X + 2.5, GROUND + 1.6, -3.0, 0.0F, 0.0F);
-		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
-		context.getInput().holdKey(options -> options.keyUp);
-		context.getInput().holdKey(options -> options.keySprint);
-		final double[] top = {0.0};
-		final double[] peakAfterDrop = {Double.NaN};
-		final double[] wallHitZ = {Double.NaN};
-		final boolean[] dropped = {false};
-		final double[] lastVz = {0.0};
-		for (int frame = 0; frame < 110; frame++) {
-			if (frame == 9) {
-				context.getInput().holdKeyFor(options -> options.keyShift, 2);
-			}
-			if (frame == 12) {
-				context.getInput().releaseKey(options -> options.keySprint);
-			}
-			if (frame == 96) {
-				context.getInput().releaseKey(options -> options.keyUp);
-			}
-			final int f = frame;
-			context.runOnClient(client -> {
-				final LocalPlayer player = client.player;
-				followBall(player, 1.4, 0.75, -2.5);
-				final Vec3 v = player.getDeltaMovement();
-				final double speed = Math.sqrt(v.x * v.x + v.z * v.z) * 20.0;
-				top[0] = Math.max(top[0], speed);
-				if (f == 14) {
-					System.out.printf("[nanotech-test] after crouching while sprinting: form=%s%n", NanoAttachments.get(player).form());
-				}
-				if (player.getZ() > 27.0 && player.getY() < GROUND + 0.05 && !dropped[0]) {
-					dropped[0] = true; // just landed off the platform
-				}
-				if (dropped[0] && player.getZ() < 43.0) {
-					peakAfterDrop[0] = Double.isNaN(peakAfterDrop[0]) ? player.getY() - GROUND : Math.max(peakAfterDrop[0], player.getY() - GROUND);
-				}
-				if (Double.isNaN(wallHitZ[0]) && lastVz[0] > 0.15 && v.z < 0.0) {
-					wallHitZ[0] = player.getZ();
-					System.out.printf("[nanotech-test] bounced off the wall at z=%.2f: %.1f blocks/s in, %.1f out%n",
-						player.getZ(), lastVz[0] * 20.0, v.z * 20.0);
-				}
-				lastVz[0] = v.z;
-				if (f == 40) {
-					System.out.printf("[nanotech-test] on the platform: y=%.2f z=%.2f%n", player.getY() - GROUND, player.getZ());
-				}
-				logRoll(client, player);
-			});
-			snap(context, String.format("clip-ball-%02d", frame));
-		}
-		context.runOnClient(client -> System.out.printf(
-			"[nanotech-test] ball run: form=%s top speed %.1f blocks/s, highest bounce after the drop %.2f, now z=%.2f%n",
-			NanoAttachments.get(client.player).form(), top[0], peakAfterDrop[0], client.player.getZ()));
-
-		// bouncing on the spot: hold jump, and each landing pushes off again
-		server.runCommand("tp @a " + (BALL_X + 0.5) + " " + GROUND + " 34.5 0 0");
-		context.waitTicks(10);
-		FixedCamera.set(BALL_X + 6.4, GROUND + 1.5, 33.6, 81.0F, 0.0F);
-		context.runOnClient(client -> client.options.fov().set(45));
-		context.getInput().holdKey(options -> options.keyJump);
-		final double[] peak = {0.0};
-		final double[] lastY = {0.0};
-		final boolean[] rising = {false};
-		final int[] bounces = {0};
-		for (int frame = 0; frame < 70; frame++) {
-			if (frame == 50) {
-				context.getInput().releaseKey(options -> options.keyJump);
-			}
-			context.runOnClient(client -> {
-				final LocalPlayer player = client.player;
-				final double y = player.getY() - GROUND;
-				if (y > lastY[0]) {
-					rising[0] = true;
-				} else if (rising[0] && y < lastY[0]) {
-					rising[0] = false;
-					bounces[0]++;
-					peak[0] = Math.max(peak[0], lastY[0]);
-					System.out.printf("[nanotech-test] bounce %d peaked at %.2f%n", bounces[0], lastY[0]);
-				}
-				lastY[0] = y;
-				logRoll(client, player);
-				// (the camera keeps level with the ball, close, so its squash and stretch show)
-				lookFrom(player.getX() + 3.2, player.getY() + 0.6, player.getZ() - 0.5, player.getX(), player.getY() + 0.4, player.getZ());
-			});
-			snap(context, String.format("clip-ball-bounce-%02d", frame));
-		}
-		context.waitTicks(20);
-		context.runOnClient(client -> {
-			client.options.fov().set(70);
-			System.out.printf("[nanotech-test] bouncing with jump held: highest %.2f, health %.1f%n", peak[0], client.player.getHealth());
-		});
-
-		// up close from the side: rolling past, then into the wall
-		server.runCommand("tp @a " + (BALL_X + 0.5) + " " + GROUND + " 30.5 0 0");
-		context.waitTicks(10);
-		FixedCamera.set(BALL_X + 3.0, GROUND + 0.75, 39.0, 90.0F, 8.0F);
-		context.getInput().holdKey(options -> options.keyUp);
-		for (int frame = 0; frame < 56; frame++) {
-			if (frame == 40) {
-				context.getInput().releaseKey(options -> options.keyUp);
-			}
-			context.runOnClient(client -> {
-				aimAt(client.player.getX(), client.player.getY() + 0.4, client.player.getZ(), 0.3F);
-				logRoll(client, client.player);
-			});
-			snap(context, String.format("clip-ball-close-%02d", frame));
-		}
-		context.getInput().releaseKey(options -> options.keyUp);
-		context.waitTicks(20);
-
-		// in first person: what rolling looks like from inside the ball
-		server.runCommand("tp @a " + (BALL_X + 0.5) + " " + GROUND + " 4.5 0 0");
-		context.waitTicks(10);
-		playerCamera(context);
-		context.getInput().holdKey(options -> options.keyUp);
-		for (int frame = 0; frame < 40; frame++) {
-			context.runOnClient(client -> logRoll(client, client.player));
-			snap(context, String.format("clip-ball-first-%02d", frame));
-		}
-		context.getInput().releaseKey(options -> options.keyUp);
-		context.runOnClient(client -> System.out.printf("[nanotech-test] first person: form=%s eyes %.2f above the feet, y=%.2f%n",
-			NanoAttachments.get(client.player).form(), client.player.getEyeHeight(), client.player.getY() - GROUND));
-		context.waitTicks(30);
-
-		// and stand back up
-		context.getInput().holdKeyFor(options -> options.keyShift, 2);
-		context.waitTicks(20);
-		context.runOnClient(client -> System.out.printf("[nanotech-test] crouched again: form=%s y=%.2f%n",
-			NanoAttachments.get(client.player).form(), client.player.getY() - GROUND));
-		playerCamera(context);
-		server.runCommand("fill " + (x0 - 2) + " " + GROUND + " 0 " + (x1 + 2) + " " + (GROUND + 3) + " 44 minecraft:air");
-	}
 
 	// ------------------------------------------------------------------ the scout swarm
 
@@ -1825,11 +1647,11 @@ public class ActionScreenshots implements FabricClientGameTest {
 		context.waitTicks(6);
 		snap(context, "suitcolor-night-own");
 		server.runCommand("time set noon");
-		// in a form, the armor's cubes go along in their colors (the ball)
+		// in a form, the armor's cubes go along in their colors (the scout swarm)
 		context.runOnClient(client -> com.jaymospowers.client.power.nanite.NanoSettings.setSuitColors(11, 6));
-		setFormEverywhere(server, NanoForm.BALL);
+		setFormEverywhere(server, NanoForm.SWARM);
 		context.waitTicks(25);
-		snap(context, "suitcolor-ball");
+		snap(context, "suitcolor-swarm");
 		setFormEverywhere(server, NanoForm.HUMAN);
 		context.waitTicks(20);
 		// first person: the gauntlets and the display, in red and yellow
@@ -1923,10 +1745,10 @@ public class ActionScreenshots implements FabricClientGameTest {
 			client.gui.toastManager().clear();
 			client.gui.hud.getChat().clearMessages(false);
 		});
-		// in another form, the nanite armor's cubes go along with the body's (here, rolled up into a ball)
-		setFormEverywhere(server, NanoForm.BALL);
+		// in another form, the nanite armor's cubes go along with the body's (here, the scout swarm)
+		setFormEverywhere(server, NanoForm.SWARM);
 		context.waitTicks(25);
-		snap(context, "suit-ball");
+		snap(context, "suit-swarm");
 		setFormEverywhere(server, NanoForm.HUMAN);
 		context.waitTicks(20);
 
@@ -2454,6 +2276,8 @@ public class ActionScreenshots implements FabricClientGameTest {
 	/** Holds forward (and jump, if asked) for a while, counting the times the wall climber grabbed on. */
 	private static void runAndCount(final ClientGameTestContext context, final TestServerContext server, final String what, final int ticks,
 		final boolean jump) {
+		// (in the legs form: walking into a hill or a cave's steps mustn't set the six legs climbing)
+		setFormEverywhere(server, NanoForm.LEGS);
 		final int[] grabs = {0};
 		final NanoForm[] last = {NanoForm.HUMAN};
 		context.getInput().holdKey(options -> options.keyUp);
@@ -2465,7 +2289,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 			context.waitTick();
 			context.runOnClient(client -> {
 				final NanoForm form = NanoAttachments.get(client.player).form();
-				if (form == NanoForm.CLIMB && last[0] != NanoForm.CLIMB) {
+				if (form == NanoForm.RISEN && last[0] != NanoForm.RISEN) {
 					grabs[0]++;
 				}
 				last[0] = form;
@@ -2599,7 +2423,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 		context.waitTicks(30);
 
 		// --- the powers stacked: what each form still lets you do
-		for (NanoForm form : new NanoForm[] {NanoForm.HUMAN, NanoForm.THRUST, NanoForm.CLIMB, NanoForm.GLIDER, NanoForm.BALL}) {
+		for (NanoForm form : new NanoForm[] {NanoForm.HUMAN, NanoForm.THRUST, NanoForm.LEGS, NanoForm.RISEN, NanoForm.GLIDER}) {
 			server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(p -> {
 				final com.jaymospowers.power.nanite.form.NanoState st = NanoAttachments.get(p).withForm(form);
 				System.out.printf("[nanotech-test] play: in %s: tools %s, suit %s, scan %s, copying a skin %s%n", form,
@@ -2757,9 +2581,9 @@ public class ActionScreenshots implements FabricClientGameTest {
 		context.waitTicks(3);
 		snap(context, "mimic-front");
 		// the forms are made of the copied colors too
-		setFormEverywhere(server, NanoForm.BALL);
+		setFormEverywhere(server, NanoForm.LEGS);
 		context.waitTicks(25);
-		snap(context, "mimic-ball");
+		snap(context, "mimic-legs");
 		setFormEverywhere(server, NanoForm.HUMAN);
 		context.waitTicks(20);
 
@@ -2837,7 +2661,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 	}
 
 	/**
-	 * Changing shape right up against walls: rolling into a ball, turning into a block, dropping into water next to a
+	 * Changing shape right up against walls: turning into a block, dropping into water next to a
 	 * wall (the boat), all in the open, in a corridor one block wide, and in a water channel one block wide; then
 	 * changing back under a low ceiling. The body should never end up inside a block: it steps aside to where the new
 	 * shape fits, or (no room anywhere close) doesn't change.
@@ -2867,18 +2691,9 @@ public class ActionScreenshots implements FabricClientGameTest {
 			client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 		});
 
-		// 1. rolling into a ball facing a wall, right up against it (the ball is wider than you)
+		// 1. a block disguise right against the wall
 		final double wallZ = 3.0 - 0.3;
-		placeAt(server, STUCK_X + 0.5, GROUND, wallZ, 0.0F);
 		FixedCamera.set(STUCK_X + 0.5 + 2.6, GROUND + 1.4, wallZ - 1.6, 120.0F, 20.0F);
-		context.waitTicks(10);
-		setFormEverywhere(server, NanoForm.BALL);
-		watchStuck(context, server, "ball, face against a wall", 30, STUCK_X + 0.5, wallZ);
-		snap(context, "stuck-ball-wall");
-		setFormEverywhere(server, NanoForm.HUMAN);
-		context.waitTicks(10);
-
-		// 2. a block disguise right against the wall
 		placeAt(server, STUCK_X + 0.5, GROUND, wallZ, 0.0F);
 		context.waitTicks(10);
 		server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(p -> NanoServer.setForm(p,
@@ -2888,16 +2703,9 @@ public class ActionScreenshots implements FabricClientGameTest {
 		setFormEverywhere(server, NanoForm.HUMAN);
 		context.waitTicks(10);
 
-		// 3. and 4. the same in a corridor one block wide, pressed against one side
+		// 2. the same in a corridor one block wide, pressed against one side
 		final double corridorX = STUCK_X - 6 + 0.3;
-		placeAt(server, corridorX, GROUND, -5.0, 0.0F);
 		FixedCamera.set(STUCK_X - 6 + 0.5, GROUND + 3.2, -7.2, 0.0F, 55.0F);
-		context.waitTicks(10);
-		setFormEverywhere(server, NanoForm.BALL);
-		watchStuck(context, server, "ball, in a corridor one block wide", 30, corridorX, -5.0);
-		snap(context, "stuck-ball-corridor");
-		setFormEverywhere(server, NanoForm.HUMAN);
-		context.waitTicks(10);
 		placeAt(server, corridorX, GROUND, -5.0, 0.0F);
 		context.waitTicks(10);
 		server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(p -> NanoServer.setForm(p,
@@ -2926,16 +2734,16 @@ public class ActionScreenshots implements FabricClientGameTest {
 		placeAt(server, STUCK_X + 0.5, GROUND, 0.5, 0.0F);
 		context.waitTicks(20);
 
-		// 7. a ball rolled under a low ceiling (1.5 blocks), then back to your own shape: crouching, not stuck in the ceiling
+		// 7. squeezed under a low ceiling (1.5 blocks), then back to your own shape: crouching, not stuck in the ceiling
 		placeAt(server, STUCK_X + 6.5, GROUND, -6.0, 0.0F);
 		FixedCamera.set(STUCK_X + 6.5 + 3.0, GROUND + 1.0, -6.0 - 2.2, 125.0F, 5.0F);
 		context.waitTicks(10);
-		setFormEverywhere(server, NanoForm.BALL);
+		setFormEverywhere(server, NanoForm.SQUEEZE);
 		context.waitTicks(20);
 		server.runOnServer(s -> s.getPlayerList().getPlayers().forEach(p -> System.out.printf(
 			"[nanotech-test] stuck: room to change back under the low ceiling: %s%n", com.jaymospowers.power.nanite.form.FormRules.roomToStand(p))));
 		setFormEverywhere(server, NanoForm.HUMAN);
-		watchStuck(context, server, "back from a ball under a 1.5-block ceiling", 30, STUCK_X + 6.5, -6.0);
+		watchStuck(context, server, "back from a squeeze under a 1.5-block ceiling", 30, STUCK_X + 6.5, -6.0);
 		snap(context, "stuck-ceiling");
 
 		FixedCamera.active = false;
@@ -3111,7 +2919,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 			client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 		});
 
-		// 5. no other shape-changing power works as a mob: thrusters, the ball; and water doesn't make it a boat
+		// 5. no other shape-changing power works as a mob: thrusters, sprint + crouch (once the ball); and water doesn't make it a boat
 		server.runCommand("item replace entity @p weapon.mainhand with minecraft:air");
 		server.runCommand("tp @a " + x + " " + GROUND + " 0.5 0 0");
 		context.waitTicks(10);
@@ -3128,7 +2936,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 		context.getInput().releaseKey(options -> options.keyUp);
 		context.getInput().releaseKey(options -> options.keySprint);
 		context.waitTicks(5);
-		logCopy(server, "after crouching while sprinting (the ball)");
+		logCopy(server, "after crouching while sprinting");
 		server.runCommand("fill " + (COPY_X - 12) + " " + (GROUND - 2) + " 14 " + (COPY_X - 8) + " " + (GROUND - 1) + " 18 minecraft:water");
 		server.runCommand("tp @a " + (COPY_X - 10 + 0.5) + " " + (GROUND + 0.5) + " 16.5 0 0");
 		context.waitTicks(40);
@@ -3636,7 +3444,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 		server.runCommand("tp @a " + x + " " + GROUND + " 0.5 0 0");
 		context.waitTicks(5);
 
-		// 7. a giant rolls into a ball (sprint, then crouch): a giant boulder
+		// 7. a giant sprints and crouches (once the ball; now nothing changes)
 		context.getInput().holdKey(options -> options.keyUp);
 		context.getInput().holdKey(options -> options.keySprint);
 		context.waitTicks(10);
@@ -3698,8 +3506,8 @@ public class ActionScreenshots implements FabricClientGameTest {
 		context.getInput().pressKey(com.jaymospowers.client.power.nanite.NanoInput.DECOY_KEY);
 		context.waitTicks(30);
 
-		// 10. sprint to the edge of a drop and crouch to stop there: you stop at the edge (no rolling off as a ball);
-		// the same on open ground still rolls you up
+		// 10. sprint to the edge of a drop and crouch to stop there: you stop at the edge;
+		// the same on open ground (nothing to roll up into now)
 		server.runCommand("fill " + (bx - 3) + " " + (GROUND - 4) + " 6 " + (bx + 3) + " " + (GROUND - 1) + " 14 minecraft:air");
 		server.runCommand("tp @a " + x + " " + GROUND + " 0.5 0 0");
 		lookFrom(x + 5.5, GROUND + 2.2, 2.5, x, GROUND + 0.2, 5.5);
@@ -3854,8 +3662,8 @@ public class ActionScreenshots implements FabricClientGameTest {
 
 	/**
 	 * Powers on top of forms: the nano tools while squeezed and as a mob copy (and the tool arm in first person on the
-	 * wall), the chameleon on a wall, the decoy sent from a glider, thrusters, a wall and a ball, giant and tiny while
-	 * gliding and climbing, the kinetic charge soaked up as a ball and let out on thrusters, and the superhero landing
+	 * wall), the chameleon on a wall, the decoy sent from a glider, thrusters, a wall, giant and tiny while
+	 * gliding and climbing, the kinetic charge soaked up and let out on thrusters, and the superhero landing
 	 * out of the sky on thrusters and the glider.
 	 */
 	private static void stack(final ClientGameTestContext context, final TestServerContext server) {
@@ -3927,7 +3735,8 @@ public class ActionScreenshots implements FabricClientGameTest {
 		// 3. on a wall: dig the wall in first person (the tool arm shows now), then hold still and blend in
 		server.runCommand("fill " + (bx - 3) + " " + GROUND + " 6 " + (bx + 3) + " " + (GROUND + 8) + " 7 minecraft:stone_bricks");
 		stackReset(context, server, x, 5.0, 0.0F);
-		// walk up to the wall, then jump at it while still pushing
+		setFormEverywhere(server, NanoForm.LEGS);
+		// walk up to the wall in the legs form, then jump at it while still pushing: the six legs rise and climb
 		context.getInput().holdKey(options -> options.keyUp);
 		context.waitTicks(6);
 		context.getInput().holdKey(options -> options.keyJump);
@@ -3936,7 +3745,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 				context.getInput().releaseKey(options -> options.keyJump);
 			}
 			final boolean[] climbing = {false};
-			server.runOnServer(srv -> climbing[0] = NanoAttachments.get(srv.getPlayerList().getPlayers().getFirst()).form() == NanoForm.CLIMB);
+			server.runOnServer(srv -> climbing[0] = NanoAttachments.get(srv.getPlayerList().getPlayers().getFirst()).form() == NanoForm.RISEN);
 			if (climbing[0]) {
 				break;
 			}
@@ -4035,64 +3844,56 @@ public class ActionScreenshots implements FabricClientGameTest {
 		logStack(server, "back to my own size after the glide");
 		context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
 
-		// 6. the kinetic charge soaked up as a ball
+		// 6. the kinetic charge soaked up in the legs form
 		stackReset(context, server, x, -15.5, 0.0F);
 		server.runCommand("summon minecraft:zombie " + (x + 3) + " " + GROUND + " -14.5 {NoAI:1b,PersistenceRequired:1b,Tags:[\"nanostack\"]}");
-		context.getInput().holdKey(options -> options.keyUp);
-		context.getInput().holdKey(options -> options.keySprint);
+		setFormEverywhere(server, NanoForm.LEGS);
 		context.waitTicks(10);
-		context.getInput().pressKey(options -> options.keyShift);
-		context.waitTicks(6);
-		context.getInput().releaseKey(options -> options.keySprint);
-		context.getInput().releaseKey(options -> options.keyUp);
-		context.waitTicks(5);
 		for (int hit = 0; hit < 2; hit++) {
 			server.runCommand("damage @p 4 minecraft:mob_attack by @e[tag=nanostack,limit=1]");
 			context.waitTicks(12);
 		}
-		logStack(server, "a ball hit twice");
-		snap(context, "stack-hints-ball");
-		// a decoy sent out by the ball
+		logStack(server, "nanite legs hit twice");
+		snap(context, "stack-hints-legs");
+		// a decoy sent out from the legs form
 		context.getInput().pressKey(com.jaymospowers.client.power.nanite.NanoInput.DECOY_KEY);
 		context.waitTicks(10);
-		logStack(server, "pressed H as a ball");
+		logStack(server, "pressed H in the legs form");
 		context.getInput().pressKey(com.jaymospowers.client.power.nanite.NanoInput.DECOY_KEY);
 		context.waitTicks(20);
 		vanish(server, "@e[tag=nanostack]");
 
-		// 6b. a giant rolls up into a boulder (sprint, crouch) and stays a giant
+		// 6b. risen on six legs, then settled down again
 		stackReset(context, server, x, -15.5, 0.0F);
-		context.getInput().pressKey(com.jaymospowers.client.power.nanite.NanoInput.SIZE_KEY);
-		context.waitTicks(25);
-		context.getInput().holdKey(options -> options.keyUp);
-		context.getInput().holdKey(options -> options.keySprint);
-		context.waitTicks(10);
-		context.getInput().pressKey(options -> options.keyShift);
-		context.waitTicks(6);
-		context.getInput().releaseKey(options -> options.keySprint);
-		context.getInput().releaseKey(options -> options.keyUp);
-		context.waitTicks(10);
-		logStack(server, "a giant who sprinted and crouched");
+		setFormEverywhere(server, NanoForm.LEGS);
+		context.waitTicks(5);
+		context.getInput().pressKey(com.jaymospowers.client.power.nanite.NanoInput.RISE_KEY);
+		context.waitTicks(15);
+		logStack(server, "rose on six legs");
 		context.runOnClient(client -> {
 			client.options.setCameraType(CameraType.THIRD_PERSON_BACK);
 			FixedCamera.set(client.player.getX() + 5.0, client.player.getY() + 2.5, client.player.getZ() - 3.0, 0.0F, 0.0F);
 			aimAt(client.player.getX(), client.player.getY() + 0.8, client.player.getZ(), 1.0F);
 		});
 		context.waitTicks(2);
-		snap(context, "stack-giant-ball");
+		snap(context, "stack-six-legs");
 		FixedCamera.active = false;
 		context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
+		context.getInput().pressKey(com.jaymospowers.client.power.nanite.NanoInput.RISE_KEY);
+		context.waitTicks(10);
+		logStack(server, "settled back down");
 		setFormEverywhere(server, NanoForm.HUMAN);
 		context.waitTicks(10);
 		context.getInput().pressKey(com.jaymospowers.client.power.nanite.NanoInput.SIZE_KEY);
 		context.waitTicks(25);
 		logStack(server, "back to my own size after the boulder");
 
-		// 6c. a giant climbs a tall wall: a giant wall climber
+		// 6c. a giant climbs a tall wall on six legs
 		server.runCommand("fill " + (bx - 4) + " " + GROUND + " -24 " + (bx + 4) + " " + (GROUND + 12) + " -23 minecraft:stone_bricks");
 		stackReset(context, server, x, -19.5, 180.0F);
 		context.getInput().pressKey(com.jaymospowers.client.power.nanite.NanoInput.SIZE_KEY);
 		context.waitTicks(25);
+		setFormEverywhere(server, NanoForm.LEGS);
 		context.getInput().holdKey(options -> options.keyUp);
 		context.waitTicks(10);
 		context.getInput().holdKey(options -> options.keyJump);
@@ -4101,7 +3902,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 				context.getInput().releaseKey(options -> options.keyJump);
 			}
 			final boolean[] climbing = {false};
-			server.runOnServer(srv -> climbing[0] = NanoAttachments.get(srv.getPlayerList().getPlayers().getFirst()).form() == NanoForm.CLIMB);
+			server.runOnServer(srv -> climbing[0] = NanoAttachments.get(srv.getPlayerList().getPlayers().getFirst()).form() == NanoForm.RISEN);
 			if (climbing[0]) {
 				break;
 			}
@@ -4246,13 +4047,13 @@ public class ActionScreenshots implements FabricClientGameTest {
 			setHud(client, true);
 			client.options.setCameraType(CameraType.FIRST_PERSON);
 			bind(com.jaymospowers.client.power.nanite.NanoInput.COPY_KEY, com.mojang.blaze3d.platform.InputConstants.KEY_K);
-			bind(com.jaymospowers.client.power.nanite.NanoInput.BALL_KEY, com.mojang.blaze3d.platform.InputConstants.KEY_U);
+			bind(com.jaymospowers.client.power.nanite.NanoInput.RISE_KEY, com.mojang.blaze3d.platform.InputConstants.KEY_U);
 			bind(com.jaymospowers.client.power.nanite.NanoInput.SWARM_KEY, com.mojang.blaze3d.platform.InputConstants.KEY_Y);
 			bind(com.jaymospowers.client.power.nanite.NanoInput.THRUST_KEY, com.mojang.blaze3d.platform.InputConstants.KEY_M);
 			bind(com.jaymospowers.client.power.nanite.NanoInput.GLIDE_KEY, com.mojang.blaze3d.platform.InputConstants.KEY_COMMA);
 			bind(com.jaymospowers.client.power.nanite.NanoInput.BLAST_KEY, com.mojang.blaze3d.platform.InputConstants.KEY_PERIOD);
 			bind(com.jaymospowers.client.power.nanite.NanoInput.BRIDGE_KEY, com.mojang.blaze3d.platform.InputConstants.KEY_SEMICOLON);
-			bind(com.jaymospowers.client.power.nanite.NanoInput.CLIMB_KEY, com.mojang.blaze3d.platform.InputConstants.KEY_APOSTROPHE);
+			bind(com.jaymospowers.client.power.nanite.NanoInput.LEGS_KEY, com.mojang.blaze3d.platform.InputConstants.KEY_APOSTROPHE);
 		});
 		context.waitTicks(5);
 		// the mod's keys in Controls (at the bottom of the list)
@@ -4270,29 +4071,24 @@ public class ActionScreenshots implements FabricClientGameTest {
 		context.runOnClient(client -> client.gui.setScreen(null));
 		context.waitTicks(5);
 
-		// the ball from its key, standing still; again to stand up
+		// the legs form from its key, then up onto six legs from the rise key and down again; the legs key again to stand as yourself
 		lookFrom(x + 3.0, GROUND + 1.8, -2.0, x, GROUND + 0.6, 0.5);
 		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
-		context.getInput().pressKey(com.jaymospowers.client.power.nanite.NanoInput.BALL_KEY);
+		context.getInput().pressKey(com.jaymospowers.client.power.nanite.NanoInput.LEGS_KEY);
 		context.waitTicks(10);
-		System.out.println("[nanotech-test] keys: pressed the ball key standing still: " + formNow(server));
-		snap(context, "keys-ball");
-		playerCamera(context);
-		context.getInput().pressKey(com.jaymospowers.client.power.nanite.NanoInput.BALL_KEY);
+		System.out.println("[nanotech-test] keys: pressed the legs key standing still: " + formNow(server));
+		snap(context, "keys-legs");
+		context.getInput().pressKey(com.jaymospowers.client.power.nanite.NanoInput.RISE_KEY);
+		context.waitTicks(20);
+		System.out.println("[nanotech-test] keys: pressed the rise key: " + formNow(server));
+		snap(context, "keys-risen");
+		context.getInput().pressKey(com.jaymospowers.client.power.nanite.NanoInput.RISE_KEY);
 		context.waitTicks(10);
 		System.out.println("[nanotech-test] keys: pressed it again: " + formNow(server));
-		// the ball gesture switched off: sprint + crouch does nothing now
-		context.runOnClient(client -> com.jaymospowers.client.power.nanite.NanoSettings.setGesture(com.jaymospowers.power.nanite.form.Gestures.BALL, false));
-		context.getInput().holdKey(options -> options.keyUp);
-		context.getInput().holdKey(options -> options.keySprint);
+		playerCamera(context);
+		context.getInput().pressKey(com.jaymospowers.client.power.nanite.NanoInput.LEGS_KEY);
 		context.waitTicks(10);
-		context.getInput().pressKey(options -> options.keyShift);
-		context.waitTicks(6);
-		context.getInput().releaseKey(options -> options.keySprint);
-		context.getInput().releaseKey(options -> options.keyUp);
-		context.waitTicks(8);
-		System.out.println("[nanotech-test] keys: sprint + crouch with the ball gesture off: " + formNow(server));
-		context.runOnClient(client -> com.jaymospowers.client.power.nanite.NanoSettings.setGesture(com.jaymospowers.power.nanite.form.Gestures.BALL, true));
+		System.out.println("[nanotech-test] keys: pressed the legs key again: " + formNow(server));
 		setFormEverywhere(server, NanoForm.HUMAN);
 
 		// the swarm from its key, and back
@@ -4347,16 +4143,19 @@ public class ActionScreenshots implements FabricClientGameTest {
 		}
 		setFormEverywhere(server, NanoForm.HUMAN);
 
-		// the wall climber from its key, standing at a wall; then its gesture switched off (checked by the world)
+		// in the legs form, walking into a wall rises and climbs it; then that gesture switched off (checked by the world)
 		server.runCommand("fill " + (bx - 3) + " " + GROUND + " 6 " + (bx + 3) + " " + (GROUND + 8) + " 7 minecraft:stone_bricks");
 		server.runCommand("tp @a " + x + " " + GROUND + " 5.6 0 0");
 		context.waitTicks(5);
-		context.getInput().pressKey(com.jaymospowers.client.power.nanite.NanoInput.CLIMB_KEY);
-		context.waitTicks(8);
-		System.out.println("[nanotech-test] keys: pressed the wall climber key at a wall: " + formNow(server));
+		setFormEverywhere(server, NanoForm.LEGS);
+		context.getInput().holdKey(options -> options.keyUp);
+		context.waitTicks(15);
+		context.getInput().releaseKey(options -> options.keyUp);
+		System.out.println("[nanotech-test] keys: walked into a wall in the legs form: " + formNow(server));
 		setFormEverywhere(server, NanoForm.HUMAN);
 		context.runOnClient(client -> com.jaymospowers.client.power.nanite.NanoSettings.setGesture(com.jaymospowers.power.nanite.form.Gestures.CLIMB, false));
 		server.runCommand("tp @a " + x + " " + GROUND + " 5.0 0 0");
+		setFormEverywhere(server, NanoForm.LEGS);
 		context.waitTicks(5);
 		context.getInput().holdKey(options -> options.keyUp);
 		context.waitTicks(6);
@@ -4365,7 +4164,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 		context.getInput().releaseKey(options -> options.keyJump);
 		context.waitTicks(20);
 		context.getInput().releaseKey(options -> options.keyUp);
-		System.out.println("[nanotech-test] keys: jumped at the wall with the climber gesture off: " + formNow(server));
+		System.out.println("[nanotech-test] keys: jumped at the wall in the legs form with the rise gesture off: " + formNow(server));
 		context.runOnClient(client -> com.jaymospowers.client.power.nanite.NanoSettings.setGesture(com.jaymospowers.power.nanite.form.Gestures.CLIMB, true));
 		server.runCommand("fill " + (bx - 3) + " " + GROUND + " 6 " + (bx + 3) + " " + (GROUND + 8) + " 7 minecraft:air");
 		setFormEverywhere(server, NanoForm.HUMAN);
@@ -5915,28 +5714,30 @@ public class ActionScreenshots implements FabricClientGameTest {
 		FixedCamera.active = false;
 		waitLanded(context, server, 100);
 
-		// 4. the wall climber, up the cliff
+		// 4. the legs form risen onto six legs, up the cliff
 		server.runCommand("tp @a " + (GX + 13.69) + " " + GROUND + " 26.5 -90 -10");
 		context.waitTicks(10);
-		context.runOnClient(client -> ClientPlayNetworking.send(new NanoPayloads.Action(NanoPayloads.Action.CLIMB)));
+		context.runOnClient(client -> ClientPlayNetworking.send(new NanoPayloads.Action(NanoPayloads.Action.LEGS)));
+		context.waitTicks(4);
+		context.runOnClient(client -> ClientPlayNetworking.send(new NanoPayloads.Action(NanoPayloads.Action.RISE)));
 		context.waitTicks(4);
 		context.getInput().holdKey(options -> options.keyUp);
 		context.waitTicks(12);
 		context.getInput().releaseKey(options -> options.keyUp);
 		follow(server, -3.2, 0.4, -2.6, 0.9);
-		still(context, "04-climber");
-		context.runOnClient(client -> ClientPlayNetworking.send(new NanoPayloads.Action(NanoPayloads.Action.UNCLIMB)));
+		still(context, "04-six-legs");
+		context.runOnClient(client -> ClientPlayNetworking.send(new NanoPayloads.Action(NanoPayloads.Action.LEGS)));
 		FixedCamera.active = false;
 		waitLanded(context, server, 100);
 		setFormEverywhere(server, NanoForm.HUMAN);
 
-		// 5. the ball, in the flowers
+		// 5. the legs form, in the flowers
 		server.runCommand("tp @a " + (x - 6) + " " + GROUND + " 4.5 0 0");
 		context.waitTicks(5);
-		setFormEverywhere(server, NanoForm.BALL);
-		context.waitTicks(5);
+		setFormEverywhere(server, NanoForm.LEGS);
+		context.waitTicks(10);
 		follow(server, 1.6, 0.5, -1.9, 0.45);
-		still(context, "05-ball");
+		still(context, "05-legs");
 		FixedCamera.active = false;
 		setFormEverywhere(server, NanoForm.HUMAN);
 		context.waitTicks(10);
@@ -6081,7 +5882,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 
 	/**
 	 * More of fair play: what the swarm, the shield wall, a mob copy, the decoy, the bridge and the grapple cost, how the
-	 * swarm, the wall and a mob copy end when the energy runs out, a ball's bounce and a superhero landing paid like the
+	 * swarm, the wall and a mob copy end when the energy runs out, a superhero landing paid like the
 	 * cushion, and the suit's air lasting twice as long.
 	 */
 	private static void costs(final ClientGameTestContext context, final TestServerContext server) {
@@ -6204,15 +6005,15 @@ public class ActionScreenshots implements FabricClientGameTest {
 		waitLanded(context, server, 200);
 		context.waitTicks(10);
 
-		// a ball's bounce: paid for like the cushion
+		// the legs form takes a fall for free (Andy's legs pick l4)
 		server.runCommand("effect give @a minecraft:instant_health 1 5 true");
 		setEnergy(server, 100.0F);
 		context.waitTicks(5);
 		server.runCommand("tp @a " + x + " " + (GROUND + 12) + " 0.5 0 0");
-		setFormEverywhere(server, NanoForm.BALL);
+		setFormEverywhere(server, NanoForm.LEGS);
 		waitLanded(context, server, 100);
 		context.waitTicks(5);
-		line.accept(String.format("a ball dropped 12 blocks: health %s, energy %.1f (9 soaked: 4.5)", healthNow(server), energyNow(server)));
+		line.accept(String.format("nanite legs dropped 12 blocks: health %s, energy %.1f (nothing soaked: free)", healthNow(server), energyNow(server)));
 		setFormEverywhere(server, NanoForm.HUMAN);
 		context.waitTicks(30);
 
@@ -6304,9 +6105,9 @@ public class ActionScreenshots implements FabricClientGameTest {
 		snap(context, "shaders-suit");
 		context.runOnClient(client -> ClientPlayNetworking.send(new NanoPayloads.Action(NanoPayloads.Action.SUIT)));
 		context.waitTicks(30);
-		setFormEverywhere(server, NanoForm.BALL);
+		setFormEverywhere(server, NanoForm.LEGS);
 		context.waitTicks(30);
-		snap(context, "shaders-ball");
+		snap(context, "shaders-legs");
 		setFormEverywhere(server, NanoForm.SWARM);
 		context.waitTicks(30);
 		snap(context, "shaders-swarm");
@@ -6446,46 +6247,6 @@ public class ActionScreenshots implements FabricClientGameTest {
 		setFormEverywhere(server, NanoForm.HUMAN);
 		server.runCommand("fill " + (bx - 8) + " " + GROUND + " 22 " + (bx + 8) + " " + (GROUND + 24) + " 23 minecraft:air");
 		context.waitTicks(10);
-
-		// 4. bowling: a charged ball rolling hard into a zombie lets the charge out into it
-		server.runCommand("summon minecraft:zombie " + x + " " + GROUND + " 16.5 {PersistenceRequired:1b,Rotation:[180f,0f],Tags:[\"nanobowl\"],"
-			+ "equipment:{head:{id:\"minecraft:leather_helmet\",count:1}}}");
-		server.runCommand("tp @a " + x + " " + GROUND + " 0.5 0 10");
-		context.waitTicks(5);
-		server.runOnServer(s2 -> NanoAttachments.setCharge(s2.getPlayerList().getPlayers().getFirst(), 14));
-		setFormEverywhere(server, NanoForm.BALL);
-		context.waitTicks(10);
-		lookFrom(x + 7.0, GROUND + 2.5, 6.5, x, GROUND + 0.8, 8.0);
-		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
-		context.getInput().holdKey(options -> options.keyUp);
-		int bowled = -1;
-		for (int t = 0; t < 120; t++) {
-			final int[] charge = {0};
-			server.runOnServer(s2 -> charge[0] = NanoAttachments.charge(s2.getPlayerList().getPlayers().getFirst()));
-			if (charge[0] == 0) {
-				bowled = t;
-				break;
-			}
-			if (t % 2 == 0 && t / 2 < 50) {
-				snap(context, String.format("clip-flow-bowl-%02d", t / 2));
-			} else {
-				context.waitTick();
-			}
-		}
-		for (int frame = 0; frame < 10; frame++) {
-			snap(context, String.format("clip-flow-bowl-after-%02d", frame));
-			context.waitTick();
-		}
-		context.getInput().releaseKey(options -> options.keyUp);
-		final int when = bowled;
-		server.runOnServer(s2 -> s2.overworld().getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Zombie.class,
-			new net.minecraft.world.phys.AABB(bx - 40, GROUND - 5, -20, bx + 40, GROUND + 20, 80), z -> z.entityTags().contains("nanobowl")).forEach(z ->
-			System.out.printf("[nanotech-test] flow: rolled a charged ball at a zombie: charge used after %d ticks, zombie now %.1f blocks from me, health %.1f%n",
-				when, Math.sqrt(s2.getPlayerList().getPlayers().getFirst().distanceToSqr(z)), z.getHealth())));
-		vanish(server, "@e[tag=nanobowl]");
-		playerCamera(context);
-		setFormEverywhere(server, NanoForm.HUMAN);
-		context.waitTicks(10);
 	}
 
 	/** What the wheel shows right now (or that it's closed). */
@@ -6572,21 +6333,25 @@ public class ActionScreenshots implements FabricClientGameTest {
 		context.waitTicks(4);
 		System.out.println("[nanotech-test] wheel: let go on the glider, on the ground: " + formNow(server) + ", wheel " + wheelNow(context));
 
-		// 2. the ball, and standing up again
+		// 2. the legs form, rising on six legs, and your own legs again
 		lookFrom(x + 3.0, GROUND + 1.8, -2.0, x, GROUND + 0.6, 0.5);
 		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
-		useWheel(context, "Ball", "wheel-ball");
+		useWheel(context, "Nanite legs", "wheel-legs");
 		context.waitTicks(6);
-		System.out.println("[nanotech-test] wheel: picked the ball: " + formNow(server));
-		snap(context, "wheel-ball-done");
+		System.out.println("[nanotech-test] wheel: picked nanite legs: " + formNow(server));
+		snap(context, "wheel-legs-done");
 		context.waitTicks(10);
+		useWheel(context, "Rise up", "wheel-rise");
+		context.waitTicks(10);
+		System.out.println("[nanotech-test] wheel: picked rise up: " + formNow(server));
+		snap(context, "wheel-risen");
 		context.getInput().holdKey(com.jaymospowers.client.power.nanite.NanoInput.WHEEL_KEY);
 		context.waitTicks(3);
-		System.out.println("[nanotech-test] wheel: as a ball: " + wheelNow(context));
-		pointAt(context, "Stand up");
+		System.out.println("[nanotech-test] wheel: on six legs: " + wheelNow(context));
+		pointAt(context, "Your own legs");
 		context.getInput().releaseKey(com.jaymospowers.client.power.nanite.NanoInput.WHEEL_KEY);
 		context.waitTicks(10);
-		System.out.println("[nanotech-test] wheel: picked stand up: " + formNow(server));
+		System.out.println("[nanotech-test] wheel: picked your own legs: " + formNow(server));
 		playerCamera(context);
 
 		// 3. in the air: the glider opens
@@ -6760,8 +6525,8 @@ public class ActionScreenshots implements FabricClientGameTest {
 	private static void logPowers(final TestServerContext server, final String what) {
 		server.runOnServer(s -> {
 			final com.jaymospowers.power.nanite.form.NanoState state = NanoAttachments.get(s.getPlayerList().getPlayers().getFirst());
-			System.out.printf("[nanotech-test] menu: %s: all powers %s, ball %s, glider %s%n", what, state.feature(com.jaymospowers.power.nanite.form.NanoFeatures.MASTER),
-				state.feature(com.jaymospowers.power.nanite.form.NanoFeatures.BALL), state.feature(com.jaymospowers.power.nanite.form.NanoFeatures.GLIDER));
+			System.out.printf("[nanotech-test] menu: %s: all powers %s, barrage %s, glider %s%n", what, state.feature(com.jaymospowers.power.nanite.form.NanoFeatures.MASTER),
+				state.feature(com.jaymospowers.power.nanite.form.NanoFeatures.BARRAGE), state.feature(com.jaymospowers.power.nanite.form.NanoFeatures.GLIDER));
 		});
 	}
 
@@ -6781,24 +6546,24 @@ public class ActionScreenshots implements FabricClientGameTest {
 		context.runOnClient(client -> System.out.println("[nanotech-test] menu: after clicking it: " + client.gui.screen().getClass().getSimpleName()
 			+ " \"" + client.gui.screen().getTitle().getString() + "\""));
 		context.takeScreenshot("menu-screen");
-		// point at the ball's switch: how to use it shows up
-		final double[] ball = context.computeOnClient(client -> {
-			final net.minecraft.client.gui.components.AbstractWidget widget = findWidget(client, "Ball");
+		// point at the legs form's switch: how to use it shows up
+		final double[] legs = context.computeOnClient(client -> {
+			final net.minecraft.client.gui.components.AbstractWidget widget = findWidget(client, "Nanite legs");
 			return widget == null ? null : centerOf(client, widget);
 		});
-		if (ball != null) {
-			context.getInput().setCursorPos(ball[0], ball[1]);
+		if (legs != null) {
+			context.getInput().setCursorPos(legs[0], legs[1]);
 			context.waitTicks(25);
 			context.takeScreenshot("menu-tooltip");
 		}
-		clickWidget(context, "Ball");
+		clickWidget(context, "Nanite legs");
 		context.waitTicks(10);
-		logPowers(server, "clicked the ball's switch");
+		logPowers(server, "clicked the legs form's switch");
 		context.runOnClient(client -> {
-			final net.minecraft.client.gui.components.AbstractWidget widget = findWidget(client, "Ball");
+			final net.minecraft.client.gui.components.AbstractWidget widget = findWidget(client, "Nanite legs");
 			System.out.println("[nanotech-test] menu: the switch now says: " + (widget == null ? "(not there)" : widget.getMessage().getString()));
 		});
-		clickWidget(context, "Ball");
+		clickWidget(context, "Nanite legs");
 		context.waitTicks(10);
 		logPowers(server, "clicked it again");
 		// the gestures, further down: point at one to see what it does and its key
@@ -6809,7 +6574,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 						final net.minecraft.client.gui.components.ContainerObjectSelectionList.Entry<?> entry =
 							(net.minecraft.client.gui.components.ContainerObjectSelectionList.Entry<?>) item;
 						for (net.minecraft.client.gui.components.events.GuiEventListener widget : entry.children()) {
-							if (widget instanceof net.minecraft.client.gui.components.AbstractWidget w && w.getMessage().getString().startsWith("Sprint + crouch")) {
+							if (widget instanceof net.minecraft.client.gui.components.AbstractWidget w && w.getMessage().getString().startsWith("Walk into a wall")) {
 								list.setScrollAmount(list.scrollAmount() + entry.getY() - list.getY() - 60);
 							}
 						}
@@ -6819,7 +6584,7 @@ public class ActionScreenshots implements FabricClientGameTest {
 		});
 		context.waitTicks(5);
 		final double[] gesture = context.computeOnClient(client -> {
-			final net.minecraft.client.gui.components.AbstractWidget widget = findWidget(client, "Sprint + crouch");
+			final net.minecraft.client.gui.components.AbstractWidget widget = findWidget(client, "Walk into a wall");
 			return widget == null ? null : centerOf(client, widget);
 		});
 		if (gesture != null) {
@@ -7103,9 +6868,9 @@ public class ActionScreenshots implements FabricClientGameTest {
 		context.getInput().pressKey(com.jaymospowers.client.power.nanite.NanoInput.SIZE_KEY);
 		context.waitTicks(20);
 		logSize(server, "a giant again");
-		setFormEverywhere(server, NanoForm.BALL);
+		setFormEverywhere(server, NanoForm.SWARM);
 		context.waitTicks(5);
-		logSize(server, "rolled up as a ball");
+		logSize(server, "came apart into the swarm");
 		setFormEverywhere(server, NanoForm.HUMAN);
 		context.waitTicks(10);
 		logSize(server, "back in my own shape");

@@ -5,7 +5,6 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.List;
-import com.jaymospowers.power.nanite.form.BallRules;
 import com.jaymospowers.power.nanite.form.SwarmRules;
 import com.jaymospowers.power.nanite.form.ThrustRules;
 import com.jaymospowers.power.nanite.form.FormRules;
@@ -27,7 +26,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -41,40 +39,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class LivingEntityMixin {
 	@Shadow
 	protected abstract double getEffectiveGravity();
-
-	/**
-	 * The ball rolls with its own feel: it builds speed slowly, keeps it, turns wide, and in the air it keeps
-	 * flying the way it was going. Bounces happen as it hits things (see EntityMixin).
-	 */
-	@Inject(method = "travelInAir", at = @At("HEAD"), cancellable = true)
-	private void nanotech$ballRoll(final Vec3 input, final CallbackInfo ci) {
-		if (!((Object) this instanceof Player player) || !BallRules.rolling(player)) {
-			return;
-		}
-		final boolean ground = player.onGround();
-		final BlockPos below = player.getBlockPosBelowThatAffectsMyMovement();
-		final float blockFriction = ground ? player.level().getBlockState(below).getBlock().getFriction() : 0.6F;
-		// steering: the keys turn the roll (less on ice, and less in the air)
-		final float yaw = player.getYRot() * Mth.DEG_TO_RAD;
-		final double wishX = input.x * Mth.cos(yaw) - input.z * Mth.sin(yaw);
-		final double wishZ = input.z * Mth.cos(yaw) + input.x * Mth.sin(yaw);
-		player.setDeltaMovement(BallRules.steer(player.getDeltaMovement(), wishX, wishZ,
-			ground ? BallRules.TURN * Math.min(1.0, BallRules.grip(blockFriction)) : BallRules.AIR_TURN));
-		player.moveRelative((float) (ground ? BallRules.ROLL_PUSH * BallRules.grip(blockFriction) : BallRules.AIR_PUSH), input);
-		player.move(MoverType.SELF, player.getDeltaMovement());
-		final Vec3 moved = player.getDeltaMovement();
-		double fall = moved.y;
-		if (!player.level().isClientSide() || player.level().hasChunkAt(below)) {
-			fall -= this.getEffectiveGravity();
-		} else if (player.getY() > player.level().getMinY()) {
-			fall = -0.1;
-		} else {
-			fall = 0.0;
-		}
-		final double keep = ground ? BallRules.rollKeep(blockFriction) : BallRules.AIR_KEEP;
-		player.setDeltaMovement(moved.x * keep, fall * BallRules.AIR_FALL_KEEP, moved.z * keep);
-		ci.cancel();
-	}
 
 	/** A nanite body flows up steps and ledges instead of stopping at them (see FlowRules). */
 	@ModifyReturnValue(method = "maxUpStep", at = @At("RETURN"))
@@ -97,8 +61,8 @@ public abstract class LivingEntityMixin {
 	@ModifyReturnValue(method = "canGlide", at = @At("RETURN"))
 	private boolean nanotech$nanoGlider(final boolean original) {
 		if ((Object) this instanceof Player player) {
-			if (BallRules.rolling(player) || SwarmRules.flying(player) || ThrustRules.flying(player) || com.jaymospowers.power.nanite.form.GrappleRules.grappling(player)) {
-				return false; // a ball, a swarm or a flyer on thrusters can't open a wing, not even a real elytra (change back first)
+			if (SwarmRules.flying(player) || ThrustRules.flying(player) || com.jaymospowers.power.nanite.form.GrappleRules.grappling(player)) {
+				return false; // a swarm or a flyer on thrusters can't open a wing, not even a real elytra (change back first)
 			}
 			if (!original) {
 				return FormRules.canNanoGlide(player);
@@ -173,6 +137,10 @@ public abstract class LivingEntityMixin {
 			if (com.jaymospowers.power.nanite.form.RubberRules.bouncing(player)) {
 				return 0;
 			}
+			// (nanite legs, standing or risen, take a fall like springs: Andy's pick l4)
+			if (com.jaymospowers.power.nanite.form.NanoArms.legs(player)) {
+				return 0;
+			}
 			return Math.round(NanoServer.soften(player, damage, false));
 		}
 		// the Mad Tinkerer and the other nanite folk land the nanites' way (Andy's nanite pick D9)
@@ -192,12 +160,6 @@ public abstract class LivingEntityMixin {
 			|| NanoAttachments.get(player).form() == NanoForm.SAY)) {
 			ci.cancel();
 		}
-	}
-
-	/** A ball's hops don't get the sprint-jump push forward (holding jump would keep adding speed with every bounce). */
-	@WrapOperation(method = "jumpFromGround", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;isSprinting()Z"))
-	private boolean nanotech$ballNoSprintJump(final LivingEntity self, final Operation<Boolean> original) {
-		return original.call(self) && !(self instanceof Player player && BallRules.rolling(player));
 	}
 
 	/** How deep a nanite boat's floor sits under the water (blocks). */

@@ -35,6 +35,11 @@
     "jaymoskitchen:olive_fence_gate",
     "jaymoskitchen:bark_catcher",
     "jaymoskitchen:sawpit",
-    "jaymoskitchen:bamboo_steamer"
+    "jaymoskitchen:bamboo_steamer",
+    {"id": "jaymoskitchen:rod_pod", "required": false},
+    {"id": "jaymoskitchen:tackle_bench", "required": false},
+    {"id": "jaymoskitchen:crab_pot", "required": false},
+    {"id": "jaymoskitchen:keepnet", "required": false},
+    {"id": "jaymoskitchen:trophy_plaque", "required": false}
   ]
 }

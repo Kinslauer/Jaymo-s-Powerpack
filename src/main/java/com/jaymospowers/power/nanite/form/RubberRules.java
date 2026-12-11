@@ -48,9 +48,9 @@ public final class RubberRules {
 		}
 	}
 
-	/** Bouncing a landing now: Rubber-folk, holding jump, not crouched, not a ball (the ball bounces its own way). */
+	/** Bouncing a landing now: Rubber-folk, holding jump, not crouched. */
 	public static boolean bouncing(final Player player) {
 		return !player.isSuppressingBounce() && !player.isSpectator() && !player.isPassenger() && !player.getAbilities().flying
-			&& !BallRules.rolling(player) && BallRules.pumping(player) && rubber(player);
+			&& ClimbRules.input(player).jump() && rubber(player);
 	}
 }

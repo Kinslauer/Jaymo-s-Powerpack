@@ -81,7 +81,8 @@ public final class ZFighterImpactFramesClient {
 		return enabled;
 	}
 
-	private static void set(boolean value) {
+	/** Switches impact frames on or off and keeps it (the key, or the Settings page). */
+	public static void set(boolean value) {
 		enabled = value;
 		loaded = true;
 		if (!value) {

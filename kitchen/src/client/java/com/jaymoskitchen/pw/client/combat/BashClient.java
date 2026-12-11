@@ -214,7 +214,7 @@ public final class BashClient {
 		ClientPlayNetworking.send(Bash.Tap.INSTANCE);
 		wait = Shove.COOLDOWN;
 		Minecraft minecraft = Minecraft.getInstance();
-		boolean fish = com.jaymoskitchen.pw.core.Carry.isCarrying(player);
+		boolean fish = com.jaymoskitchen.pw.fishing.LiveFish.isFish(minecraft.crosshairPickEntity) || com.jaymoskitchen.pw.core.Carry.isCarrying(player);
 		if (player.onGround() && !player.isPassenger() && !fish) {
 			// (a tap that grabs a fish, or knocks one dead in your hand, doesn't step you into the water)
 			Vec3 look = Vec3.directionFromRotation(0.0F, player.getYRot());

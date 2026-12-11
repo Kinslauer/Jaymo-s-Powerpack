@@ -5,8 +5,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 
 /**
- * Clinging to a wall, as seen this frame. The climber itself is drawn by the cube cloud: the body's
- * cubes become a mass of goo on the wall, with the arms and legs as limbs that grip it (see ClimbShape).
+ * Clinging to a wall, as seen this frame. Always {@link Pose#NONE} now: the wall climber's goo body is gone (Andy
+ * 2026-12-10), and up a wall you stand on the six nanite legs (RigOctoClient draws them) in your own shape.
  */
 public final class ClimbLook {
 	private ClimbLook() {

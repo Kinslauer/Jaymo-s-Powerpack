@@ -1,0 +1,18 @@
+{
+	"block.jaymoskitchen.tackle_bench": "Tackle Bench",
+	"container.jaymoskitchen.tackle_bench": "Tackle Bench",
+	"item.jaymoskitchen.barbed_hook": "Barbed Hook",
+	"item.jaymoskitchen.braided_line": "Braided Line",
+	"item.jaymoskitchen.weighted_line": "Weighted Line",
+	"item.jaymoskitchen.torn_note": "Torn Note",
+	"tooltip.jaymoskitchen.fit.barbed": "Barbed hook: a hooked fish takes line back slowly",
+	"tooltip.jaymoskitchen.fit.braided": "Braided line: takes more strain before it snaps",
+	"tooltip.jaymoskitchen.fit.weighted": "Weighted line: the hook sinks fast",
+	"tooltip.jaymoskitchen.fit.float": "Float: %s",
+	"message.jaymoskitchen.fishing.note_read": "You copy the scrap into your journal.",
+	"message.jaymoskitchen.fishing.note_known": "Your journal has this one already.",
+	"gui.jaymoskitchen.journal.hint.cavefish": "A torn scrap: \"...pale and blind, in the still pools far under the hills. Keeps to the bottom. Bait that lies there...\"",
+	"gui.jaymoskitchen.journal.hint.olm": "A torn scrap: \"...slow, and wants it cold and dark. Not a fish for the sun. Leave the bait on the bottom and wait...\"",
+	"gui.jaymoskitchen.journal.hint.ember_tilapia": "A torn scrap: \"...in the fire lakes the big ones hang at middle depth, not at the top. Let a lure sink before you reel...\"",
+	"gui.jaymoskitchen.journal.hint.cinder_pupfish": "A torn scrap: \"...tiny, right at the top, along the warm edge of the lava. Not worth a big hook...\""
+}

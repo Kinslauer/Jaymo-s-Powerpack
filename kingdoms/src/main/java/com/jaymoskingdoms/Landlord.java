@@ -369,7 +369,39 @@ public final class Landlord {
 		choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.menu.rent", houses), houses > 0L && !hasLodging(level, player),
 			p -> listing(level, p, steward, f, false, true)));
 		choices.add(Menus.Choice.of(Component.translatable("landlord.jaymoskingdoms.menu.mine", mine), mine > 0L, p -> mine(level, p, steward, f, 0)));
+		// (its builders put up a house for you, where you choose: HouseOrders)
+		choices.add(Menus.Choice.of(Component.translatable("house_orders.jaymoskingdoms.menu.hire"), HouseOrders.builds(f), p -> HouseOrders.menu(level, p, steward, f)));
 		Menus.ask(player, steward, Component.translatable("landlord.jaymoskingdoms.words." + level.getRandom().nextInt(3), f.name()), choices);
+	}
+
+	/**
+	 * A house {@code f}'s builders put up for {@code owner} ({@link HouseOrders}) is theirs: kept as one of their
+	 * properties (so they may let it here), {@code paid} what they paid for it.
+	 */
+	static void own(ServerLevel level, Faction f, UUID owner, BlockPos min, BlockPos max, long paid) {
+		MinecraftServer server = level.getServer();
+		BoundingBox box = BoundingBox.fromCorners(min, max);
+		long id = BlockPos.containing(box.getCenter().getX(), box.getCenter().getY(), box.getCenter().getZ()).asLong();
+		if (find(server, id) != null) {
+			return;
+		}
+		add(server, new Property(id, f.id(), false, min, max, priceOf(box, false), Optional.of(owner), Optional.empty(), 0L, -1, Optional.empty(), "",
+			solids(level, box), 0L, Deeds.today(server), paid));
+	}
+
+	/** {@code owner}'s house from {@code min} to {@code max} has a wing ({@code wingMin} to {@code wingMax}) added: one property, the larger. */
+	static void widen(ServerLevel level, UUID owner, BlockPos min, BlockPos max, BlockPos wingMin, BlockPos wingMax) {
+		MinecraftServer server = level.getServer();
+		BoundingBox house = BoundingBox.fromCorners(min, max);
+		for (Property p : book(server).properties()) {
+			if (p.ownedBy(owner) && p.box().intersects(house)) {
+				BoundingBox all = BoundingBox.fromCorners(min, max).encapsulate(BoundingBox.fromCorners(wingMin, wingMax)).encapsulate(p.box());
+				BlockPos lo = new BlockPos(all.minX(), all.minY(), all.minZ()), hi = new BlockPos(all.maxX(), all.maxY(), all.maxZ());
+				replace(server, p.id(), new Property(p.id(), p.faction(), p.shop(), lo, hi, p.price(), p.owner(), p.lodger(), p.paidUntil(), p.rent(), p.tenant(),
+					p.tenantName(), solids(level, all), p.warned(), p.checked(), p.bought()));
+				return;
+			}
+		}
 	}
 
 	private static boolean hasLodging(ServerLevel level, ServerPlayer player) {

@@ -40,9 +40,12 @@ public final class NanoLook {
 		final com.jaymospowers.client.power.nanite.look.GrabLook.Pose grab,
 		final com.jaymospowers.client.power.nanite.look.KineticLook.Charge kinetic,
 		final boolean suitShowing, final boolean skinChanging) {
-		return nano.form() == com.jaymospowers.power.nanite.form.NanoForm.HUMAN && !tool.any() && !grapple.any() && !grab.any()
+		// (the legs form counts: only the legs are nanites, drawn by NaniteLegs over your own look)
+		return (nano.form() == com.jaymospowers.power.nanite.form.NanoForm.HUMAN || com.jaymospowers.power.nanite.form.NanoArms.legsForm(nano.form())) && !tool.any() && !grapple.any() && !grab.any()
 			&& kinetic.charge() <= 0.0F && kinetic.flash() <= 0.0F && !suitShowing && !nano.suited() && !skinChanging
-			&& !nano.blending() && !com.jaymospowers.power.nanite.form.DecoyRules.out(player);
+			&& !nano.blending() && !com.jaymospowers.power.nanite.form.DecoyRules.out(player)
+			// (a barrage: both arms are nanites, pick b7)
+			&& !com.jaymospowers.power.nanite.form.PunchRules.barraging(player);
 	}
 
 	/** How full this player's nanite energy is (0 to 1; full where powers cost nothing). */
@@ -60,7 +63,7 @@ public final class NanoLook {
 
 	/**
 	 * One of the nanite powers' body poses is on this player (thrusters, the grapple arm, the other hand snatching drops,
-	 * a nano tool, the knee landing, the wall climb): Fresh Animations steps aside for it, as it does for our other poses
+	 * a nano tool, the knee landing): Fresh Animations steps aside for it, as it does for our other poses
 	 * (PoseTakeover), so the pose isn't moved out from under the nanites (Andy's nanite pick D7).
 	 */
 	public static boolean posed(final net.minecraft.client.renderer.entity.state.AvatarRenderState state) {

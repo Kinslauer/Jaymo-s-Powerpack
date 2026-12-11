@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "jaymoskitchen:item/metal_fishing_rod",
+    "particle": "jaymoskitchen:item/metal_fishing_rod"
+  }
+}

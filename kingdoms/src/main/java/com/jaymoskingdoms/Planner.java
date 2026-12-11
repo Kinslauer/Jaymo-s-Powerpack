@@ -193,7 +193,9 @@ public final class Planner {
 	 * ({@link Debris}), and no mine being dug unless its crew can spare the hands ({@link Mines#mayBuild}).
 	 */
 	static boolean ready(ServerLevel level, Faction f) {
-		return Works.of(level.getServer(), f.id()).projects().size() < PROJECTS_AT_ONCE && !Debris.busy(level.getServer(), f.id())
+		// (players' commissions are the crew's too, but not the town's own: HouseOrders)
+		return HouseOrders.own(level.getServer(), f.id(), Works.of(level.getServer(), f.id()).projects()).size() < PROJECTS_AT_ONCE
+			&& !Debris.busy(level.getServer(), f.id())
 			&& Mines.mayBuild(level.getServer(), f)
 			&& Economy.adequatePersonnel(f)
 			&& Economy.atPeace(level.getServer(), f) && Economy.healthy(level, f);
@@ -288,6 +290,10 @@ public final class Planner {
 		if (Designs.isDesign(id)) {
 			// (0.7.116) a player's own design
 			return Designs.entry(id);
+		}
+		if (HousePlanner.isPlanned(id)) {
+			// a house drawn with the planner for a player's commission
+			return HousePlanner.entry(id);
 		}
 		for (Blueprint.Entry e : Blueprint.catalogue(f.type())) {
 			if (e.id().equals(id)) {
@@ -553,6 +559,8 @@ public final class Planner {
 	/** Every building finished and every plot marked, of every faction ({minX, minZ, maxX, maxZ}): never torn down round a new one. */
 	static List<int[]> kept(MinecraftServer server) {
 		List<int[]> out = new ArrayList<>(WalledTowns.raised(server));
+		// (and every player's commissioned house)
+		out.addAll(HouseOrders.boxes(server));
 		for (Works.Site site : Works.all(server).values()) {
 			for (Works.Built b : site.built()) {
 				out.add(new int[] {b.min().getX(), b.min().getZ(), b.max().getX(), b.max().getZ()});
@@ -716,6 +724,8 @@ public final class Planner {
 	static List<int[]> taken(ServerLevel level, Faction f) {
 		MinecraftServer server = level.getServer();
 		List<int[]> out = new ArrayList<>(WalledTowns.raised(server));
+		// (players' commissioned houses, set, going up or handed over)
+		out.addAll(HouseOrders.boxes(server));
 		for (var e : Works.all(server).entrySet()) {
 			Faction owner = Factions.get(server, e.getKey());
 			for (Works.Built b : e.getValue().built()) {
@@ -956,7 +966,7 @@ public final class Planner {
 
 	private static Map<Item, Integer> compute(ServerLevel level, Faction f) {
 		MinecraftServer server = level.getServer();
-		List<Works.Project> projects = Works.of(server, f.id()).projects();
+		List<Works.Project> projects = HouseOrders.own(server, f.id(), Works.of(server, f.id()).projects());
 		if (!projects.isEmpty()) {
 			return Construction.remaining(level, f, projects.getFirst());
 		}

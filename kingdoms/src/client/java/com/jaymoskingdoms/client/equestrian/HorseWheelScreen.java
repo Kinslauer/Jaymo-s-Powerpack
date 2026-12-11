@@ -140,6 +140,8 @@ final class HorseWheelScreen extends Screen {
 			onClose();
 			return;
 		}
+		// (Andy, 2026-12-10) a tap of ] makes this pick again while the ] wheel's last pick is the horse
+		com.jaymoskingdoms.client.WheelRepeatShare.remember("horse", () -> again(slice));
 		switch (slice) {
 			case RIDE_ON -> {
 				EquestrianClient.toggleCruise();
@@ -150,6 +152,30 @@ final class HorseWheelScreen extends Screen {
 			default -> {
 				ClientPlayNetworking.send(new Herding.Command(this.horse.getId(), slice.order));
 				onClose();
+			}
+		}
+	}
+
+	/** {@code slice} picked again by a tap of ]: on the horse the wheel would order now (the one looked at, else ridden). */
+	private static void again(Slice slice) {
+		net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+		LocalPlayer player = minecraft.player;
+		if (player == null || minecraft.gui.screen() != null) {
+			return;
+		}
+		switch (slice) {
+			case RIDE_ON -> {
+				if (EquestrianClient.ridden(player) != null) {
+					EquestrianClient.toggleCruise();
+				}
+			}
+			case HORSES -> minecraft.gui.setScreen(new RosterScreen());
+			case HANDBOOK -> minecraft.gui.setScreen(new HandbookScreen());
+			default -> {
+				AbstractHorse horse = EquestrianClient.commanded(player);
+				if (horse != null && horse.isAlive()) {
+					ClientPlayNetworking.send(new Herding.Command(horse.getId(), slice.order));
+				}
 			}
 		}
 	}

@@ -117,9 +117,23 @@ public final class CuddleClient {
 		return shot;
 	}
 
-	private static boolean heartsOn() {
+	static boolean heartsOn() {
 		load();
 		return hearts;
+	}
+
+	/** The close shot switched on or off and kept, as {@code /cuddle shot} does (Powers' Settings page). */
+	static void setShot(boolean on) {
+		load();
+		shot = on;
+		save();
+	}
+
+	/** The hearts switched on or off and kept, as {@code /cuddle hearts} does (Powers' Settings page). */
+	static void setHearts(boolean on) {
+		load();
+		hearts = on;
+		save();
 	}
 
 	private static Path file() {

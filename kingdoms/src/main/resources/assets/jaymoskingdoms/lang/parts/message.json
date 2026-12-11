@@ -607,7 +607,7 @@
   "message.jaymoskingdoms.courier_nobody": "There's nobody about free to run an errand.",
   "message.jaymoskingdoms.courier_refused": "The folk of %s won't run errands for you.",
   "message.jaymoskingdoms.heritage.chosen": "You are %s born.",
-  "message.jaymoskingdoms.heritage.unlocked": "Something old stirs in your blood: %s. Your children may be born to it.",
+  "toast.jaymoskingdoms.heritage.unlocked": "New heritage unlocked",
   "message.jaymoskingdoms.heritage.rite_crumbles": "The rite crumbles to dust. Blood isn't changed by rites any more: it runs on in your children.",
   "message.jaymoskingdoms.elder.set_off": "%s has packed a bag and set off for %s, to see it again while the legs still carry them. Don't wait up.",
   "message.jaymoskingdoms.elder.home": "%s is home again from %s, tired and full of stories.",

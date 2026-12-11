@@ -142,6 +142,8 @@ public final class RigOctoClient {
 	 */
 	static final double STRIDE_HEIGHT = 1.3, STRIDE_LIFT = 0.3, STRIDE_SPEED = 0.2, STRIDE_SPRINT = 0.3, STRIDE_GRIP = 0.35, STRIDE_CLIMB = 0.22;
 	static final int STRIDE_RISE_ANCHORS = 4;
+	/** The nanites' six legs walk you higher and quicker than a Core's arms (Andy's legs pick r2: two blocks up, faster). */
+	static final double NANO_STRIDE_HEIGHT = 2.0, NANO_QUICKER = 1.35;
 	/** The pinwheel's spin (radians a tick). */
 	static final float SPIN_RATE = 0.9F;
 	/** How far the rods may run out (times the struts' own length): walking, and reaching for something far off (a grab, the anchor, a punch). */
@@ -219,7 +221,24 @@ public final class RigOctoClient {
 	 * The extra values after the arms' in the pose: on the reactor, the lights' brightness, the tank (a harness's boiler),
 	 * over a chestplate, a steam harness's.
 	 */
-	private static final int EXTRA_REACTOR = 0, EXTRA_LIGHT = 1, EXTRA_TANK = 2, EXTRA_OVER = 3, EXTRA_STEAM = 4, EXTRA_NANO = 5, EXTRAS = 6;
+	private static final int EXTRA_REACTOR = 0, EXTRA_LIGHT = 1, EXTRA_TANK = 2, EXTRA_OVER = 3, EXTRA_STEAM = 4, EXTRA_NANO = 5, EXTRA_MOUNTS = 6,
+		EXTRAS = EXTRA_MOUNTS + RigOcto.MAX_ARMS * 3;
+	/**
+	 * The nanites' six legs (Andy 2026-12-10, legs picks r2, r3): they grow from a ring round your waist ({@code NANO_WAIST}, body
+	 * pixels down from the neck), each rooted on the side its foot is, so you can turn and look all round while they hold on
+	 * (they slide round the ring to keep up, {@code NANO_MOUNT_EASE} of the way a frame). On a wall three of them (0, 1 and 4)
+	 * root high on your back instead ({@code NANO_SHOULDER}), across from the wall, and reach up over your shoulders onto it;
+	 * under a ceiling all six do. The ring is the body's outline, {@code NANO_RING_X} by {@code NANO_RING_Z} pixels out.
+	 */
+	private static final float NANO_WAIST = 11.0F, NANO_SHOULDER = 1.0F, NANO_RING_X = 3.6F, NANO_RING_Z = 1.9F, NANO_MOUNT_EASE = 0.3F,
+		NANO_HIGH_SPREAD = 2.6F;
+	/** Each leg's way out (model x, z) when it has nothing planted: front pair, back pair, then out to the sides. */
+	private static final float[][] NANO_WAYS = {{-0.7F, -0.7F}, {0.7F, -0.7F}, {-0.7F, 0.7F}, {0.7F, 0.7F}, {-1.0F, 0.0F}, {1.0F, 0.0F}};
+	/** Each player's legs' roots as last drawn (x, y, z per leg), eased round the ring. */
+	private static final Map<UUID, float[]> NANO_MOUNTS = new HashMap<>();
+	/** While posing the nanites' legs: their roots this frame, and the way each one's knee goes out. */
+	private static float @Nullable [] nanoMounts;
+	private static final float[][] NANO_KNEES = new float[RigOcto.MAX_ARMS][];
 	/** A steam work harness's brass, its paint over the arms' sheet. */
 	static final int HARNESS_BRASS = 0xC0904A;
 	/** The arm's lengths (pixels): the shoulder strut (to the elbow, at rest), the forearm (to the claw), the claw to its prongs' tips. */
@@ -446,6 +465,9 @@ public final class RigOctoClient {
 
 	/** Where arm {@code i} meets the body in the pose being worked out: the spine, or the reactor with the suit hidden. */
 	private static float[] mount(int i) {
+		if (nano && nanoMounts != null) {
+			return new float[] {nanoMounts[i * 3], nanoMounts[i * 3 + 1], nanoMounts[i * 3 + 2]};
+		}
 		float[] m = (front ? MOUNT_FRONT : MOUNT)[i];
 		return front ? m : onSpine(m, tanked, over);
 	}
@@ -519,6 +541,66 @@ public final class RigOctoClient {
 		Vec3 w = z.scale(Math.cos(bend)).subtract(y.scale(Math.sin(bend)));
 		float[] m = mount(i);
 		return new Vec3(m[0], m[1], m[2]).add(z.scale(a)).add(w.scale(b));
+	}
+
+	/**
+	 * Roots the nanites' six legs for this frame (see {@link #NANO_WAIST}): each on the ring at your waist on the side its
+	 * planted foot is; on a wall three (0, 1, 4) high on your back across from the wall, reaching up over your shoulders, and
+	 * under a ceiling all six up there. Eased round from where they were, so turning to look about slides them round you.
+	 */
+	private static void nanoMounts(Player player, float partial, Vec3 @Nullable [] claws) {
+		boolean wall = RigOcto.clinging(player), ceiling = RigOcto.onCeiling(player);
+		float[] want = new float[ARM_COUNT * 3];
+		for (int i = 0; i < ARM_COUNT; i++) {
+			double dx = NANO_WAYS[i][0], dz = NANO_WAYS[i][1];
+			boolean planted = claws != null && claws[i] != null;
+			Vec3 foot = planted ? model(player, partial, claws[i]) : null;
+			if (foot != null && foot.x * foot.x + foot.z * foot.z > 1.0) {
+				dx = foot.x;
+				dz = foot.z;
+			}
+			double flat = Math.sqrt(dx * dx + dz * dz);
+			dx /= flat;
+			dz /= flat;
+			boolean high = ceiling || wall && (i == 0 || i == 1 || i == 4) || planted && !wall && foot.y < NANO_SHOULDER;
+			int o = i * 3;
+			if (high && !ceiling) {
+				// across from the foot, on your back (facing the wall) or chest (back to it), spread along the shoulders
+				double edge = ring(-dx, -dz);
+				double side = i == 4 ? 0.0 : side(i) * NANO_HIGH_SPREAD;
+				want[o] = (float)Mth.clamp(-dx * edge - dz * side, -NANO_RING_X, NANO_RING_X);
+				want[o + 1] = NANO_SHOULDER;
+				want[o + 2] = (float)Mth.clamp(-dz * edge + dx * side, -NANO_RING_Z, NANO_RING_Z);
+				// the knee rides up over the shoulder and on toward the wall
+				NANO_KNEES[i] = new float[] {(float)dx * 0.6F, -1.4F, (float)dz * 0.6F, 0.45F};
+			} else {
+				double edge = ring(dx, dz);
+				want[o] = (float)(dx * edge);
+				want[o + 1] = high ? NANO_SHOULDER : NANO_WAIST;
+				want[o + 2] = (float)(dz * edge);
+				// spider knees: out toward the foot and up
+				NANO_KNEES[i] = new float[] {(float)dx, high ? -1.0F : -0.6F, (float)dz, 0.45F};
+			}
+		}
+		float[] now = NANO_MOUNTS.get(player.getUUID());
+		if (now == null) {
+			now = want;
+			NANO_MOUNTS.put(player.getUUID(), now);
+		} else {
+			for (int k = 0; k < now.length; k++) {
+				now[k] += (want[k] - now[k]) * NANO_MOUNT_EASE;
+			}
+		}
+		if (NANO_MOUNTS.size() > 64) {
+			NANO_MOUNTS.keySet().removeIf(id -> player.level().getPlayerByUUID(id) == null);
+		}
+		nanoMounts = now.clone();
+	}
+
+	/** How far out from the middle the body's outline is (pixels) along the flat way ({@code dx}, {@code dz}, unit length). */
+	private static double ring(double dx, double dz) {
+		double a = dx / NANO_RING_X, b = dz / NANO_RING_Z;
+		return 1.0 / Math.sqrt(Math.max(a * a + b * b, 1.0E-6));
 	}
 
 	/** {@code player} is you, seen from your own eyes. */
@@ -605,11 +687,23 @@ public final class RigOctoClient {
 		boolean gripping = grips != null && (grips.right() >= 0 || grips.left() >= 0) || tug != null;
 		// walking or climbing: the claws on whatever they planted on (the upper pair stays free while a move needs it)
 		Vec3[] claws = RigOctoWalk.claws(player, partial, held >= 0 || gripping || kind != 0 && kind != RigOcto.MOVE_WATCH);
+		if (nano) {
+			nanoMounts(player, partial, claws);
+		}
 		if (claws != null) {
 			for (int i = 0; i < claws.length; i++) {
 				if (claws[i] != null) {
-					reach(t, i, model(player, partial, claws[i]), 0.15F, EXT_WALK, knee(i));
+					reach(t, i, model(player, partial, claws[i]), 0.15F, EXT_WALK, nano ? NANO_KNEES[i] : knee(i));
 					flags |= PLACED;
+				}
+			}
+		}
+		if (nano) {
+			// a nanite leg with nothing to stand on hangs down and out from where it grows, like a spider's
+			for (int i = 0; i < ARM_COUNT; i++) {
+				if (claws == null || claws[i] == null) {
+					float[] m = mount(i);
+					reach(t, i, v(m[0] + NANO_WAYS[i][0] * 9.0F, NANO_WAIST + 14.0F, m[2] + NANO_WAYS[i][1] * 9.0F), 0.2F, EXT_WALK, NANO_KNEES[i]);
 				}
 			}
 		}
@@ -636,7 +730,7 @@ public final class RigOctoClient {
 			double side = (hold.getBbWidth() * 0.5 + 0.1) * 16.0 / player.getScale();
 			flags |= at(t, 0, point.add(-side, 0.0, 0.0), reaching ? 0.9F : 0.0F);
 			flags |= at(t, 1, point.add(side, 0.0, 0.0), reaching ? 0.9F : 0.0F);
-		} else if (kind == 0 && held < 0 && !gripping && ownView(player)) {
+		} else if (kind == 0 && held < 0 && !gripping && !nano && ownView(player)) {
 			// your own first person, at rest: the upper claws hover at the top corners of your view, so you see they're out
 			float bob = Mth.sin(now * 0.08F) * 0.6F;
 			for (int i = 0; i < 2; i++) {
@@ -830,6 +924,9 @@ public final class RigOctoClient {
 		float[] arms = null;
 		if (entity instanceof Player player) {
 			arms = SteamHarness.in(player) ? pose(player, partialTicks) : null;
+		} else if (entity.getAttached(com.jaymospowers.power.nanite.server.NanoNpcs.RISEN) != null) {
+			// (Andy's nanite pick u4) a Swarm body risen on six nanite legs to come over a wall after its foe
+			arms = poseNanoFolk(entity, partialTicks);
 		} else if (SteamHarness.wears(entity)) {
 			arms = poseWorker(entity, partialTicks, false);
 		} else if (RigOcto.is(entity.getItemBySlot(EquipmentSlot.CHEST))) {
@@ -914,6 +1011,66 @@ public final class RigOctoClient {
 		}
 	}
 
+	/**
+	 * A Swarm body's six nanite legs as it comes over a wall (NanoNpcs#RISEN): rooted round its waist, the three on the wall side
+	 * (0, 1 and 4) high on its back reaching up over its shoulders onto the wall while it climbs, the rest down to the ground,
+	 * stepping in turn. Drawn in the nanites' own gunmetal and amethyst, as a player's are.
+	 */
+	private static float[] poseNanoFolk(LivingEntity entity, float partial) {
+		float now = entity.level().getGameTime() + partial + entity.getId() * 5.0F;
+		boolean climbing = entity.getDeltaMovement().y > 0.05;
+		float[] want = new float[ARM_COUNT * VALUES];
+		float[] mounts = new float[ARM_COUNT * 3];
+		nano = true;
+		try {
+			for (int i = 0; i < ARM_COUNT; i++) {
+				boolean high = climbing && (i == 0 || i == 1 || i == 4);
+				double dx = NANO_WAYS[i][0], dz = NANO_WAYS[i][1];
+				double flat = Math.sqrt(dx * dx + dz * dz);
+				dx /= flat;
+				dz /= flat;
+				float step = Mth.sin(now * 0.45F + i * 2.1F);
+				Vec3 tip;
+				float[] way;
+				if (high) {
+					// across the back, reaching up over the shoulders onto the wall ahead
+					double across = i == 4 ? 0.0 : side(i) * NANO_HIGH_SPREAD;
+					mounts[i * 3] = (float)Mth.clamp(across, -NANO_RING_X, NANO_RING_X);
+					mounts[i * 3 + 1] = NANO_SHOULDER;
+					mounts[i * 3 + 2] = NANO_RING_Z;
+					tip = v(across * 1.6, -9.0 + 3.0 * step, -11.0);
+					way = new float[] {(float)across * 0.2F, -1.4F, -0.6F, 0.45F};
+				} else {
+					double edge = ring(dx, dz);
+					mounts[i * 3] = (float)(dx * edge);
+					mounts[i * 3 + 1] = NANO_WAIST;
+					mounts[i * 3 + 2] = (float)(dz * edge);
+					tip = v(dx * 10.0, NANO_WAIST + 13.0 - Math.max(0.0F, step) * 3.0, dz * 10.0 + (climbing ? -4.0 : 0.0));
+					way = new float[] {(float)dx, -0.6F, (float)dz, 0.45F};
+				}
+				nanoMounts = mounts;
+				reach(want, i, tip, 0.15F, EXT_WALK, way);
+			}
+			float[] pose = WORKERS.get(entity);
+			if (pose == null || pose.length != want.length) {
+				pose = want.clone();
+				WORKERS.put(entity, pose);
+			} else {
+				for (int i = 0; i < pose.length; i++) {
+					pose[i] += (i % VALUES < 3 ? turn(pose[i], want[i]) : want[i] - pose[i]) * EASE_PLACED;
+				}
+			}
+			float[] out = java.util.Arrays.copyOf(pose, pose.length + EXTRAS);
+			out[pose.length + EXTRA_LIGHT] = 1.0F;
+			out[pose.length + EXTRA_NANO] = 1.0F;
+			System.arraycopy(mounts, 0, out, pose.length + EXTRA_MOUNTS, mounts.length);
+			return out;
+		} finally {
+			nanoMounts = null;
+			nano = false;
+		}
+	}
+
 	/** The hold's weapon or shield, in the claw that carries it, while the arms are out (null otherwise). */
 	private static @Nullable Held held(Player player) {
 		if (!RigOcto.out(player)) {
@@ -938,6 +1095,7 @@ public final class RigOctoClient {
 			UNFOLD.remove(id);
 			ANCHORS.remove(id);
 			FRONT.remove(id);
+			NANO_MOUNTS.remove(id);
 			return null;
 		}
 		// (the arms always come from the back now: MOUNT_FRONT is retired, Andy's "one look")
@@ -959,8 +1117,12 @@ public final class RigOctoClient {
 			out[pose.length + EXTRA_OVER] = over ? 1.0F : 0.0F;
 			out[pose.length + EXTRA_STEAM] = steam ? 1.0F : 0.0F;
 			out[pose.length + EXTRA_NANO] = nano ? 1.0F : 0.0F;
+			if (nano && nanoMounts != null) {
+				System.arraycopy(nanoMounts, 0, out, pose.length + EXTRA_MOUNTS, nanoMounts.length);
+			}
 			return out;
 		} finally {
+			nanoMounts = null;
 			nano = false;
 			front = false;
 			tanked = false;
@@ -1131,10 +1293,13 @@ public final class RigOctoClient {
 		panels.xScale = armour ? (4.0F + OVER_ARMOUR) / 4.0F : 1.0F;
 		panels.zScale = armour ? (2.0F + OVER_ARMOUR) / 2.0F : 1.0F;
 		panels.y = armour ? -OVER_ARMOUR * 0.5F : 0.0F;
+		boolean nanoLegs = p.length >= extras + EXTRAS && p[extras + EXTRA_NANO] > 0.5F;
 		for (int i = 0; i < ARM_COUNT; i++) {
 			int o = i * VALUES;
 			ModelPart arm = ARM[i];
-			float[] m = onSpine(mounts[i], slung, armour);
+			// (the nanites' legs grow where they were rooted this frame: see nanoMounts)
+			float[] m = nanoLegs ? new float[] {p[extras + EXTRA_MOUNTS + i * 3], p[extras + EXTRA_MOUNTS + i * 3 + 1], p[extras + EXTRA_MOUNTS + i * 3 + 2]}
+				: onSpine(mounts[i], slung, armour);
 			arm.x = m[0];
 			arm.y = m[1];
 			arm.z = m[2];
@@ -1475,7 +1640,7 @@ public final class RigOctoClient {
 		int slip = RigOcto.slipped(player);
 		Vec3 wish = latchHold > 0 ? Vec3.ZERO : climbWish(player, input);
 		double length = wish.length();
-		Vec3 want = length < 1.0E-4 ? Vec3.ZERO : wish.scale((length > 1.0 ? 1.0 / length : 1.0) * CRAWL_SPEED * scale * (1.0 - SLIP_SLOW * slip));
+		Vec3 want = length < 1.0E-4 ? Vec3.ZERO : wish.scale((length > 1.0 ? 1.0 / length : 1.0) * CRAWL_SPEED * quicker(player) * scale * (1.0 - SLIP_SLOW * slip));
 		Vec3 next = player.getDeltaMovement().lerp(want, CRAWL_GRIP);
 		if (ceiling && !wall && want.y >= 0.0) {
 			next = new Vec3(next.x, CEILING_PRESS, next.z);
@@ -1621,7 +1786,7 @@ public final class RigOctoClient {
 				player.level().playLocalSound(player.getX(), player.getY(), player.getZ(), SoundEvents.PISTON_CONTRACT, SoundSource.PLAYERS,
 					0.5F, 0.8F, false);
 			}
-			vy = Mth.clamp((STRIDE_HEIGHT * STRIDE_COIL * scale - ground) * STRIDE_LIFT, -STRIDE_CLIMB, STRIDE_CLIMB);
+			vy = Mth.clamp((strideHeight(player) * STRIDE_COIL * scale - ground) * STRIDE_LIFT, -STRIDE_CLIMB, STRIDE_CLIMB);
 		} else {
 			if (coil >= COIL_MIN) {
 				leap(player, coil);
@@ -1636,7 +1801,7 @@ public final class RigOctoClient {
 			} else if (ground >= 0.0) {
 				// held up on them, rising and dipping a touch with each stride
 				double bob = move.lengthSqr() > 0.0 ? Mth.sin(player.tickCount * 0.45F) * 0.06 : 0.0;
-				vy = Mth.clamp((STRIDE_HEIGHT * scale + bob - ground) * STRIDE_LIFT, -STRIDE_CLIMB, STRIDE_CLIMB);
+				vy = Mth.clamp((strideHeight(player) * scale + bob - ground) * STRIDE_LIFT, -STRIDE_CLIMB, STRIDE_CLIMB);
 			} else {
 				// hanging between whatever they hold
 				vy = 0.0;
@@ -1647,10 +1812,23 @@ public final class RigOctoClient {
 			// short of arms: they sag, and you sink
 			vy -= SLIP_SLIDE * slip;
 		}
-		Vec3 want = move.scale((coiling ? STRIDE_SPEED * 0.5 : player.isSprinting() ? STRIDE_SPRINT : STRIDE_SPEED) * (1.0 - SLIP_SLOW * slip));
+		Vec3 want = move.scale((coiling ? STRIDE_SPEED * 0.5 : player.isSprinting() ? STRIDE_SPRINT : STRIDE_SPEED) * quicker(player) * (1.0 - SLIP_SLOW * slip));
 		Vec3 v = player.getDeltaMovement();
 		player.setDeltaMovement(Mth.lerp(STRIDE_GRIP, v.x, want.x), vy, Mth.lerp(STRIDE_GRIP, v.z, want.z));
 		player.resetFallDistance();
+	}
+
+	/** Up on the nanites' six legs rather than a Core's arms (they walk higher and quicker). */
+	private static boolean nanoLegs(Player player) {
+		return !RigOcto.wears(player) && com.jaymospowers.power.nanite.form.NanoArms.out(player);
+	}
+
+	private static double strideHeight(Player player) {
+		return nanoLegs(player) ? NANO_STRIDE_HEIGHT : STRIDE_HEIGHT;
+	}
+
+	private static double quicker(Player player) {
+		return nanoLegs(player) ? NANO_QUICKER : 1.0;
 	}
 
 	/** The coil let go after {@code ticks}: the arms fling you down the look, harder the longer they coiled. */

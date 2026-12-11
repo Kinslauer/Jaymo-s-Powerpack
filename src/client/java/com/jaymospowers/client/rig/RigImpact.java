@@ -46,11 +46,11 @@ public final class RigImpact {
 	private RigImpact() {
 	}
 
-	static boolean slowBeat() {
+	public static boolean slowBeat() {
 		return !"false".equals(com.jaymospowers.client.power.zfighter.ZFighterClientConfig.get(KEY_SLOW, "true"));
 	}
 
-	static void toggleSlowBeat() {
+	public static void toggleSlowBeat() {
 		com.jaymospowers.client.power.zfighter.ZFighterClientConfig.set(KEY_SLOW, Boolean.toString(!slowBeat()));
 	}
 

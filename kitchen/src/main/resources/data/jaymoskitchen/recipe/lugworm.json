@@ -1,0 +1,21 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:lugworm"
+			]
+		}
+	],
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"minecraft:sand",
+		"minecraft:rotten_flesh"
+	],
+	"result": {
+		"id": "jaymoskitchen:lugworm",
+		"count": 4
+	}
+}

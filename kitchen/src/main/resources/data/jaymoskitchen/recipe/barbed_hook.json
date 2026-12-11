@@ -1,0 +1,25 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:barbed_hook"
+			]
+		}
+	],
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"key": {
+		"I": "minecraft:iron_ingot",
+		"F": "minecraft:flint"
+	},
+	"pattern": [
+		"I",
+		"F"
+	],
+	"result": {
+		"id": "jaymoskitchen:barbed_hook",
+		"count": 4
+	}
+}

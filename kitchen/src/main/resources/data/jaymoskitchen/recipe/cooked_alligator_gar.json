@@ -1,0 +1,20 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:alligator_gar",
+				"jaymoskitchen:cooked_alligator_gar"
+			]
+		}
+	],
+	"type": "minecraft:smelting",
+	"category": "food",
+	"cookingtime": 200,
+	"experience": 0.35,
+	"ingredient": "jaymoskitchen:alligator_gar",
+	"result": {
+		"id": "jaymoskitchen:cooked_alligator_gar"
+	}
+}

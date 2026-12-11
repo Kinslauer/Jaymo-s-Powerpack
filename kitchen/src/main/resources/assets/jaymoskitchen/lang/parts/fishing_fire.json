@@ -1,0 +1,10 @@
+{
+	"message.jaymoskitchen.fishing.lava_burns": "The hook burns up in the lava. Only a heat-proof rod can fish it.",
+	"message.jaymoskitchen.fishing.crate_up": "Something heavy came up with the line!",
+	"message.jaymoskitchen.fishing.crate_opened": "The wet slats give way.",
+	"tooltip.jaymoskitchen.fishing.rod_heatproof": "Heat-proof: fishes lava",
+	"item.jaymoskitchen.river_crate": "River Crate",
+	"item.jaymoskitchen.sea_crate": "Sea Crate",
+	"item.jaymoskitchen.swamp_crate": "Swamp Crate",
+	"item.jaymoskitchen.lava_crate": "Lava Crate"
+}

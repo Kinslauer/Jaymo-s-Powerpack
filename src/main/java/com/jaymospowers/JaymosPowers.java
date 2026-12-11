@@ -41,6 +41,8 @@ public class JaymosPowers implements ModInitializer {
 		// (0.18.57) Sneak + the wheel steps through the stances
 		com.jaymospowers.core.Stance.init();
 		com.jaymospowers.core.Ledge.init();
+		// a stretching arm (nanite long punch, Verdant stretch, Rubber-folk) pulling you up a ledge
+		com.jaymospowers.core.LedgePull.init();
 		com.jaymospowers.core.ProneHaul.init();
 		com.jaymospowers.core.PowerRoads.init();
 		// (0.14.3) freerunning, Kingdoms' Stealth tree's second page
@@ -75,6 +77,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.divine.DivineWard.init();
 		com.jaymospowers.core.Meditate.init();
 		com.jaymospowers.core.Sitting.init();
+		com.jaymospowers.core.FreefallDive.init();
 		com.jaymospowers.core.Emotes.init();
 		com.jaymospowers.core.Expressions.init();
 		com.jaymospowers.core.StrangerGift.register();
@@ -429,7 +432,7 @@ public class JaymosPowers implements ModInitializer {
 	 */
 	private static void registerAttachments() {
 		String[] holders = {
-			"boxing.PressurePoints", "mortal.AirCombo", "core.wounds.LastHold", "mutation.ConjoinedTwins", "fishing.LureDepth", "fishing.SalmonRun", "water.SeaTides",
+			"boxing.PressurePoints", "core.FreefallDive", "mortal.AirCombo", "core.wounds.LastHold", "mutation.ConjoinedTwins", "fishing.LureDepth", "fishing.SalmonRun", "water.SeaTides",
 			"core.OneHolder", "core.PickupChoice", "costume.MaskMotion", "core.TerrainReturn",
 			"core.Affinity", "divine.DivineSense", "dogs.Dogs", "core.wet.Smell", "compat.HomesteadsCompat", "core.BeamClash", "core.BlockCluster", "core.Callings", "core.Carry", "core.PackWeight", "core.Sling", "core.CarryBlock", "core.Perch", "core.Crawl", "core.Dismember", "core.HangingLimbs", "core.Prosthetics", "core.FlightRoll", "core.Fate", "core.HiddenArmor", "core.Ledge", "core.ProneHaul", "core.LockOn", "core.Mastery", "core.Meditate", "core.Emotes", "core.Expressions", "core.StrangerGift", "core.Roads", "core.Powers", "core.Stance", "core.SwallowedPower", "core.wounds.Wounds", "core.MobHurtStances", "core.wounds.Downed", "core.wounds.Knockout", "core.wounds.Stubborn", "core.wounds.DownedLie", "core.wounds.DownedFight", "core.wounds.DownedStruggle", "core.wounds.BleedComa", "core.wounds.Mortality", "core.wounds.Revival", "core.wounds.Limbo", "core.wounds.OutOfBody", "core.wounds.Karma", "core.wounds.Afflictions", "core.wounds.Scars", "core.wounds.DeathToll", "core.wounds.Breaks", "core.wounds.Adrenaline", "core.wounds.Fainting", "core.wounds.Exhaustion", "core.wounds.SpinDizzy", "core.wounds.Bleeding", "core.wounds.Treatment", "core.wounds.WoundMarks", "core.wounds.Pain", "core.wounds.SelfRevive", "core.wounds.Battered", "core.wounds.Tripped", "core.wounds.LegFell", "core.wounds.Tending", "core.wounds.HeartCrystals", "core.blood.Bloodied", "core.blood.CorpseArteries", "core.wet.ArmourGrime", "core.wet.Wet", "core.blood.BleedOut", "core.finisher.Finishers", "core.finisher.ExecutionLock", "core.finisher.Prompts", "core.gifted.Gifted", "core.gifted.GiftedCostume", "core.mobs.BlightMobs", "combat.CombatStance", "combat.GuardStances", "combat.HeavyHold", "combat.Tempo", "combat.Flourish", "combat.Stagger", "combat.Bash", "combat.Seize", "combat.Guard", "combat.FieryCombat", "combat.Grounded", "combat.Vulnerable", "combat.BeastMoments", "combat.Grip", "combat.StringPicks", "combat.PassiveBlocks", "combat.ReflexBlock", "combat.HitStreak", "combat.Armed", "combat.BladeStyle", "armory.Twinblade", "armory.TwinBatons",
 			"power.arsenal.ArsenalArmory", "power.arsenal.GlassGauntlet", "power.arsenal.ArsenalAnywhere", "power.arsenal.ArsenalPower", "power.arsenal.ArsenalReach", "power.arsenal.ArsenalRelics",
@@ -451,7 +454,7 @@ public class JaymosPowers implements ModInitializer {
 			"power.xenoform.forms.FuseStore",
 			"power.ember.RunningHot", "power.ember.EmberSoak", "power.smoke.SmokeBanish",
 			"power.xenoform.XenoMinds",
-			"power.nanite.form.NanoAttachments", "power.nanite.tock.TockMind", "power.nanite.form.NanoOpening", "power.nanite.form.Minerals", "power.nanite.form.HeldRules", "power.zfighter.TinkererTock", "power.zfighter.ZFighterPower", "power.zfighter.ZFighterTraining", "power.zfighter.ZFighterGrowth", "power.zfighter.ZFighterLineage", "power.zfighter.ApeRage", "power.zfighter.ApeSmash", "power.zfighter.ApeGrab", "power.zfighter.ApeMoves", "power.zfighter.VillagerApe", "power.zfighter.UndeadBlood", "power.zfighter.UndeadGiant","power.zfighter.RaceMoves", "power.zfighter.FrostBeam", "power.zfighter.ZFighterGuard", "power.zfighter.ZFighterCombo", "power.zfighter.ZFighterStretchCombo", "power.zfighter.ZFighterDisc", "power.zfighter.ZFighterWaveBeam", "power.zfighter.ZFighterHands", "power.zfighter.ZFighterKiSense", "power.zfighter.ZFighterOverburn",
+			"power.nanite.form.NanoAttachments", "power.nanite.form.PunchRules", "power.nanite.server.NanoNpcs", "core.LedgePull", "power.nanite.tock.TockMind", "power.nanite.form.NanoOpening", "power.nanite.form.Minerals", "power.nanite.form.HeldRules", "power.zfighter.TinkererTock", "power.zfighter.ZFighterPower", "power.zfighter.ZFighterTraining", "power.zfighter.ZFighterGrowth", "power.zfighter.ZFighterLineage", "power.zfighter.ApeRage", "power.zfighter.ApeSmash", "power.zfighter.ApeGrab", "power.zfighter.ApeMoves", "power.zfighter.VillagerApe", "power.zfighter.UndeadBlood", "power.zfighter.UndeadGiant","power.zfighter.RaceMoves", "power.zfighter.FrostBeam", "power.zfighter.ZFighterGuard", "power.zfighter.ZFighterCombo", "power.zfighter.ZFighterStretchCombo", "power.zfighter.ZFighterDisc", "power.zfighter.ZFighterWaveBeam", "power.zfighter.ZFighterHands", "power.zfighter.ZFighterKiSense", "power.zfighter.ZFighterOverburn",
 			"power.zfighter.ZFighterTeleport", "power.zfighter.ZFighterScan",
 			"power.zfighter.ZFighterAerialCharge",
 			"power.zfighter.ZFighterPatrolRelief", "power.zfighter.ZFighterBranchForms", "power.zfighter.ZFighterEgo", "power.zfighter.ZFighterAndroid", "power.zfighter.TinkererVisits", "power.zfighter.TinkererLabs", "power.zfighter.TinkererKeepsakes", "power.zfighter.ZFighterFrostForms",

@@ -1,0 +1,16 @@
+{
+	"values": [
+		{
+			"id": "jaymoskitchen:fishing/pirk",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:fishing/trolling_squid",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:fishing/spinning_rod",
+			"required": false
+		}
+	]
+}

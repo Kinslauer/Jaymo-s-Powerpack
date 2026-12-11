@@ -94,6 +94,11 @@ public final class PlayerFrame {
 	public boolean cloudMode;
 	/** Held items, capes, wings and heads would float in mid-air: hidden while in a form or falling apart. */
 	public boolean hideExtras;
+	/**
+	 * In a form that isn't a body (or bursting apart): what the player wears goes into the cloud as cubes instead of
+	 * vanishing (see {@link CloudCapture}); what they hold still vanishes. Never while blended in, where it would show.
+	 */
+	public boolean morphExtras;
 	/** Invisible (a potion): no light at all, it would give them away. */
 	public boolean invisible;
 	/** The chameleon: blended in (crouched and still), the cubes showing what's behind them. */
@@ -193,6 +198,7 @@ public final class PlayerFrame {
 			this.cloud = null;
 			this.cloudMode = false;
 			this.hideExtras = false;
+			this.morphExtras = false;
 			this.newHit = null;
 			return;
 		}
@@ -270,6 +276,7 @@ public final class PlayerFrame {
 		this.settleSkin(state, nanoState);
 		// (blended in: what you hold, a cape or wings would give you away)
 		this.hideExtras = !nanoState.form().bodyShaped() || this.dying || this.blending && !this.gui;
+		this.morphExtras = this.cloudMode && !this.vanillaToo && (!nanoState.form().bodyShaped() || this.dying) && !(this.blending && !this.gui);
 		if (this.cloudMode) {
 			this.floorY = floorBelow(this.worldX, this.worldY, this.worldZ);
 		}

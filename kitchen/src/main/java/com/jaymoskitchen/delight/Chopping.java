@@ -1,5 +1,6 @@
 package com.jaymoskitchen.delight;
 
+import com.jaymoskitchen.JaymosKitchen;
 import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.ModItems;
 import com.jaymoskitchen.cooking.Dish;
@@ -40,6 +41,11 @@ public final class Chopping {
 	/** Powers' new fish (its Track C species): white-fleshed ones fillet like a cod, oily ones like a salmon, by their weight. */
 	static final TagKey<Item> POWERS_WHITE = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("jaymospowers", "fish/white"));
 	static final TagKey<Item> POWERS_OILY = TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("jaymospowers", "fish/oily"));
+	/** (Vanilla+ fishing) Kitchen's own copy of Powers' fishing, when Powers isn't here: the same fish under Kitchen's ids. */
+	static final Identifier OWN_TUNA = JaymosKitchen.id("tuna"), OWN_TUNA_STEAK = JaymosKitchen.id("tuna_steak"),
+		OWN_FISH_WEIGHT = JaymosKitchen.id("fish_weight");
+	static final TagKey<Item> OWN_WHITE = TagKey.create(Registries.ITEM, JaymosKitchen.id("fish/white"));
+	static final TagKey<Item> OWN_OILY = TagKey.create(Registries.ITEM, JaymosKitchen.id("fish/oily"));
 	/** The cooking groups (item tags, see cooking/Step) whose meats cut like beef, pork, chicken and mutton. */
 	static final TagKey<Item> RED_MEAT = group("red_meat"), PORK = group("pork"), POULTRY = group("poultry"), MUTTON = group("mutton");
 	static final int CABBAGE_LEAVES = 2;
@@ -88,10 +94,10 @@ public final class Chopping {
 		if (item == Items.SALMON) {
 			return List.of(new ItemStack(Delight.SALMON_SLICE, fillets(stack)), new ItemStack(com.jaymoskitchen.wok.WokBowl.FISH_BONES));
 		}
-		if (stack.is(POWERS_WHITE)) {
+		if (stack.is(POWERS_WHITE) || stack.is(OWN_WHITE)) {
 			return List.of(new ItemStack(Delight.COD_SLICE, fillets(stack)), new ItemStack(com.jaymoskitchen.wok.WokBowl.FISH_BONES));
 		}
-		if (stack.is(POWERS_OILY)) {
+		if (stack.is(POWERS_OILY) || stack.is(OWN_OILY)) {
 			return List.of(new ItemStack(Delight.SALMON_SLICE, fillets(stack)), new ItemStack(com.jaymoskitchen.wok.WokBowl.FISH_BONES));
 		}
 		// any other meat of the same kind cuts the same way (the cooking groups, see cooking/Step): venison minces like beef
@@ -107,8 +113,9 @@ public final class Chopping {
 		if (stack.is(MUTTON)) {
 			return List.of(new ItemStack(Delight.MUTTON_CHOPS, MEAT_CUTS));
 		}
-		if (BuiltInRegistries.ITEM.getKey(item).equals(POWERS_TUNA)) {
-			Item steak = BuiltInRegistries.ITEM.getOptional(POWERS_TUNA_STEAK).orElse(null);
+		Identifier itemId = BuiltInRegistries.ITEM.getKey(item);
+		if (itemId.equals(POWERS_TUNA) || itemId.equals(OWN_TUNA)) {
+			Item steak = BuiltInRegistries.ITEM.getOptional(itemId.equals(OWN_TUNA) ? OWN_TUNA_STEAK : POWERS_TUNA_STEAK).orElse(null);
 			if (steak != null) {
 				Float kg = weight(stack);
 				int steaks = kg == null ? TUNA_STEAKS_LEAST : KMth.clamp(Math.round(kg / KG_PER_TUNA_STEAK), TUNA_STEAKS_LEAST, TUNA_STEAKS_MOST);
@@ -170,10 +177,15 @@ public final class Chopping {
 		return kg == null ? FISH_FILLETS : KMth.clamp(Math.round(kg / KG_PER_FILLET), FILLETS_LEAST, FILLETS_MOST);
 	}
 
-	/** The weight (kg) Powers' fishing put on {@code stack}, or null (none, or no Powers). */
+	/** The weight (kg) Powers' fishing (or Kitchen's copy of it) put on {@code stack}, or null. */
 	private static Float weight(ItemStack stack) {
-		DataComponentType<?> type = BuiltInRegistries.DATA_COMPONENT_TYPE.getOptional(POWERS_FISH_WEIGHT).orElse(null);
-		return type != null && stack.get(type) instanceof Float kg ? kg : null;
+		for (Identifier id : new Identifier[] {POWERS_FISH_WEIGHT, OWN_FISH_WEIGHT}) {
+			DataComponentType<?> type = BuiltInRegistries.DATA_COMPONENT_TYPE.getOptional(id).orElse(null);
+			if (type != null && stack.get(type) instanceof Float kg) {
+				return kg;
+			}
+		}
+		return null;
 	}
 
 	// --- sturdy blocks: Tinker's Delight's brick split ---

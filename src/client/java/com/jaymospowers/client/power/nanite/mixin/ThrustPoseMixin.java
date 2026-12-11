@@ -18,6 +18,8 @@ public abstract class ThrustPoseMixin {
 		if (!(state instanceof FabricRenderState data)) {
 			return;
 		}
+		// the legs form: the game's own legs aren't drawn (NaniteLegs draws the nanites' instead)
+		com.jaymospowers.client.power.nanite.look.NaniteLegs.hideLegs((HumanoidModel<?>) (Object) this, state);
 		final ThrustLook.Pose thrust = data.getData(CloudRegistry.THRUST);
 		if (thrust != null && thrust.posed()) {
 			ThrustLook.pose((HumanoidModel<?>) (Object) this, state, thrust);
@@ -36,6 +38,11 @@ public abstract class ThrustPoseMixin {
 		final com.jaymospowers.client.power.nanite.look.ToolLook.Pose tool = data.getData(CloudRegistry.TOOL);
 		if (tool != null && tool.any()) {
 			com.jaymospowers.client.power.nanite.look.ToolLook.pose((HumanoidModel<?>) (Object) this, tool, state.swingAnimation > 0.0F, state.ageInTicks);
+		}
+		// a barrage: both arms pounding out ahead (Andy 2026-12-10, pick b7)
+		final Float barrage = data.getData(CloudRegistry.BARRAGE);
+		if (barrage != null) {
+			com.jaymospowers.client.power.nanite.look.BarrageLook.pose((HumanoidModel<?>) (Object) this, state, barrage);
 		}
 		// a superhero landing: down on one knee
 		final com.jaymospowers.client.power.nanite.look.LandingLook.Pose landing = data.getData(CloudRegistry.LANDING);

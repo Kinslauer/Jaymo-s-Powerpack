@@ -11,9 +11,9 @@ import net.minecraft.client.Minecraft;
 
 /**
  * The Meditate key (I by default; shown as Shadowbox since Motion patch 0): held, it tells the server; let go (or a screen
- * opens), it tells it again. (0.19.67) The Sit key (] by default): each press tells the server (see {@link Sitting}); in
- * midair, falling, it asks for the next falling pose instead (see {@link FreefallPose#fallKeyShown}). (2026-12-01) Held a
- * moment on the ground, it opens the ] wheel ({@link ActionWheelScreen}): the heritage ability, and emotes.
+ * opens), it tells it again. The Sit key (] by default): a tap does the ] wheel's last pick (Sit at first, see
+ * {@link Sitting}); held a moment, it opens the ] wheel ({@link ActionWheelScreen}). (Andy, 2026-12-10) Both work on the
+ * ground and in the air alike: the key no longer swaps falling poses (that's Settings and Sneak now, {@link FreefallDive}).
  */
 final class MeditateClient {
 	private static KeyMapping key;
@@ -25,6 +25,11 @@ final class MeditateClient {
 	private static int held = -1;
 
 	private MeditateClient() {
+	}
+
+	/** The Sit key (] by default), which opens the ] wheel. */
+	static KeyMapping sitKey() {
+		return sit;
 	}
 
 	static void init() {
@@ -43,14 +48,9 @@ final class MeditateClient {
 			return;
 		}
 		while (sit.consumeClick()) {
-			if (minecraft.gui.screen() == null) {
-				int shown = FreefallPose.fallKeyShown(minecraft.player);
-				if (shown >= -1) {
-					ClientPlayNetworking.send(new Sitting.FallKey(shown));
-					held = -1;
-				} else if (held < 0) {
-					held = 0;
-				}
+			// (Andy, 2026-12-10) on the ground or in the air alike: falling poses are Sneak's now (FreefallDive), not this key's
+			if (minecraft.gui.screen() == null && held < 0) {
+				held = 0;
 			}
 		}
 		if (held >= 0) {

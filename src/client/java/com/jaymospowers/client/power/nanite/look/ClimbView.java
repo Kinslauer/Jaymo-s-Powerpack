@@ -56,7 +56,7 @@ public final class ClimbView {
 		}
 		final NanoState nano = NanoAttachments.get(player);
 		boolean want = NanoSettings.enabled && NanoSettings.climbView && nano.absorbed()
-			&& nano.form() == NanoForm.CLIMB && nano.feature(NanoFeatures.CLIMB);
+			&& nano.form() == NanoForm.RISEN && nano.feature(NanoFeatures.LEGS) && com.jaymospowers.rig.RigOcto.clinging(player);
 		if (want) {
 			final ClimbRules.Wall wall = ClimbRules.wall(player);
 			if (wall != null) {

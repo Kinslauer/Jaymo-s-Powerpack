@@ -95,21 +95,31 @@ public final class PowerGuide {
 				"Floating at the top of water, you become a boat with oars and move fast. Press jump to get out and swim as yourself (a"
 					+ " quick tap of jump gets you back in), or crouch to dive. It ends on dry land.", null),
 			power(NanoFeatures.TOOLS, "tools", "Bare-hand tools", Txt.s("power.tools.how", "dig or hit with an empty hand"),
-				"Your arm becomes the right tool for the block (pickaxe, axe, shovel, hoe), or a blade when you hit a mob. Works on a"
-					+ " wall, on thrusters, on the grapple, squeezed into a gap and as a mob copy too, and digs as fast in the air as"
+				"Your arm becomes the right tool for the block (pickaxe, axe, shovel, hoe), or a blade when you hit a mob. Works up on"
+					+ " six legs, on thrusters, on the grapple, squeezed into a gap and as a mob copy too, and digs as fast in the air as"
 					+ " on the ground.",
 				Txt.s("power.tools.cost", "your arm copies the best tool (or sword) you carry, enchantments and all, and that tool wears down as if you"
 					+ " used it (never its last use). Carrying none, it works like stone tools.")),
-			power(NanoFeatures.CLIMB, "climb", "Wall climber", Txt.s("power.climb.how", "jump at a wall while holding forward"),
-				"Your body grips the wall: climb up, down and sideways. Crouch lets go, jump leaps off, or climb over the top."
-					+ " Gliding into a wall while holding forward grabs it too.", null),
+			power(NanoFeatures.LEGS, "legs", "Nanite legs", Txt.s("power.legs.how", "the power wheel, or its key in Controls"),
+				"Your lower half pours into nanites: same legs, lit cubes, quiet steps and no fall damage, and free to stay in. From"
+					+ " there, rise up: six legs from your waist lift you two blocks up and walk you anywhere, up walls (three of them"
+					+ " reach over your shoulders) and along ceilings. Sneak to get lower. Walking into a tall wall rises and climbs it"
+					+ " too, and so does gliding into one.",
+				Txt.s("power.legs.cost", "free on two legs; up on six, a trickle of energy (you settle down safely when it runs out).")),
+			power(NanoFeatures.PUNCH, "punch", "Long punch", Txt.s("power.punch.how", "hold left mouse (Sneak + hold in combat mode or with another power)"),
+				"Your arm shoots out as a strand of nanite cubes, fist first (or whatever weapon you hold, which strikes with it), up to"
+					+ " 8 blocks along your aim. It hits the first creature in line with your own blow and a little push, snatches an item"
+					+ " back to your hand, or takes hold of a ledge and pulls you up onto it. Works in your own body, in the legs form, up"
+					+ " on six legs, on thrusters and gliding.",
+				Txt.s("power.punch.cost", "free; 2 seconds before the next (1 once every nanite power is open).")),
+			power(NanoFeatures.BARRAGE, "barrage", "Nanite barrage", Txt.s("power.barrage.how", "keep holding after a long punch lands"),
+				"Both arms pour into nanites and pound everything in a narrow cone up to 5 blocks ahead, a full punch of yours and"
+					+ " more every few ticks for 2 seconds (or until you let go); the last blow throws them. What it pounds can't get"
+					+ " away, a raised shield or guard breaks after about a second, and another barrage meeting yours starts a clash."
+					+ " You can turn and walk slowly while it runs.",
+				Txt.s("power.barrage.cost", "%s energy to start; 6 seconds before the next.", amount(com.jaymospowers.power.nanite.form.PunchRules.COST))),
 			power(NanoFeatures.SQUEEZE, "squeeze", "Squeeze", Txt.s("power.squeeze.how", "crouch-walk into a gap too low for you"),
 				"You become a small cube that fits through 1-block-high gaps. Stop crouching once there's room to stand.", null),
-			power(NanoFeatures.BALL, "ball", "Ball", Txt.s("power.ball.how", "crouch while sprinting"),
-				"You roll up into a ball that keeps its speed, steers with the move keys (even in the air), rolls up steps and bounces"
-					+ " without getting hurt. Hold jump and every bounce goes higher, up to over 20 blocks; hold crouch to brake, crouch"
-					+ " again to stand up. (At the edge of a drop, crouching just stops you the way it always does.)",
-				Txt.s("power.ball.cost", "a big bounce takes energy, like a soft landing.")),
 			power(NanoFeatures.BLOCK, "block", "Block disguise", Txt.s("power.block.how", "double-tap crouch at a block"),
 				"You become a copy of the full block you're looking at (up to 16 blocks away). A single tap locks you onto the block grid."
 					+ " Mobs that didn't see you change ignore you. Double-tap crouch again to change back.", null),
@@ -172,23 +182,23 @@ public final class PowerGuide {
 				Txt.s("power.landing.cost", "soaking the fall takes energy, like a soft landing.")),
 			power(NanoFeatures.KINETIC, "kinetic", "Kinetic charge", Txt.s("power.kinetic.how", "take hits, then crouch and punch"),
 				"Hits you take charge your cubes, in any form, and so do shots that hit your shield wall (they glow violet as it fills)."
-					+ " Crouch and punch to let it all out as a blast in front of you, on the ground, on thrusters or gliding, or roll into"
-					+ " something as a ball. The more you stored, the farther and harder it hits.", null),
+					+ " Crouch and punch to let it all out as a blast in front of you, on the ground, on thrusters or gliding. The more you"
+					+ " stored, the farther and harder it hits.", null),
 			power(NanoFeatures.DECOY, "decoy", "Decoy", press(NanoInput.DECOY_KEY),
 				Txt.s("power.decoy.more", "Half your cubes step off as a running copy of you that monsters chase instead. You're see-through until it comes back"
-					+ " (after 12 seconds, when you %s, or when it's torn apart). Works while gliding, flying,"
-					+ " climbing or rolling too: it drops to the ground and runs.",
+					+ " (after 12 seconds, when you %s, or when it's torn apart). Works while gliding, flying"
+					+ " or up on six legs too: it drops to the ground and runs.",
 					NanoInput.DECOY_KEY.isUnbound() ? Txt.s("power.decoy.call_back", "call it back") : Txt.s("power.decoy.press_again", "press %s again", decoyKey)),
 				"", Txt.s("guide.energy", "%s energy", amount(com.jaymospowers.power.nanite.form.EnergyRules.DECOY)) + "."),
 			power(NanoFeatures.SIZE, "size", "Tiny", NanoInput.SIZE_KEY.isUnbound() ? wheel()
 				: Txt.s("power.size.how", "press %s", sizeKey),
 				"Pack your cubes into a mini you that fits through a hole a block high. Press it again for your own size. Works"
-					+ " gliding and on thrusters too, and a tiny you who rolls up is a marble.",
+					+ " gliding and on thrusters too.",
 				Txt.s("power.size.cost", "%s.", amount(com.jaymospowers.power.nanite.form.EnergyRules.TINY_START))),
 			power(NanoFeatures.FLOW, "flow", "Flow over rough ground", Txt.s("power.flow.how", "happens by itself"),
 				"Your cubes pour up over what's in your way, so forests and mountainsides go as easily as plains: walking you flow up"
 					+ " a block without jumping, running (or pushing into a ledge a moment) up two, and a jump at a two-block ledge pours"
-					+ " you up over its edge. The ball rolls up steps too. Crouching keeps you to ordinary steps.", null),
+					+ " you up over its edge. Crouching keeps you to ordinary steps.", null),
 			power(NanoFeatures.SLIP, "slip", "Slip through", Txt.s("power.slip.how", "walk into bars, a fence, leaves or a door with holes"),
 				"Your cubes stream through the gaps to the other side: iron bars, chains, fences and gates, copper grates, leaves,"
 					+ " and doors and trapdoors with holes in them. Crouch and hold still on a trapdoor or leaves to sink through."

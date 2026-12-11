@@ -26,6 +26,11 @@
 		"jaymoskitchen.combat.mixins.json",
 		"jaymoskitchen.rest.mixins.json",
 		"jaymoskitchen.water.mixins.json",
+		"jaymoskitchen.fishing.mixins.json",
+		{
+			"config": "jaymoskitchen.fishing.client.mixins.json",
+			"environment": "client"
+		},
 		{
 			"config": "jaymoskitchen.rest.client.mixins.json",
 			"environment": "client"

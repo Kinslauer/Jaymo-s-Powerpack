@@ -1,0 +1,20 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:cooked_creek_chub",
+				"jaymoskitchen:creek_chub"
+			]
+		}
+	],
+	"type": "minecraft:campfire_cooking",
+	"category": "food",
+	"cookingtime": 600,
+	"experience": 0.35,
+	"ingredient": "jaymoskitchen:creek_chub",
+	"result": {
+		"id": "jaymoskitchen:cooked_creek_chub"
+	}
+}

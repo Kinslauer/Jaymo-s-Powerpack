@@ -86,12 +86,12 @@ public final class NanoTools {
 	}
 
 	/**
-	 * The forms that keep your hands (and so can use the tools): normal, thrusters, the grapple, the wall climber,
-	 * squeezing through a gap (dig on ahead) and a mob copy (it's still you inside: you can still dig). Not a block,
-	 * a boat, a glider, a ball, a swarm, or a body spread out into a wall, a bridge or letters.
+	 * The forms that keep your hands (and so can use the tools): normal, thrusters, the grapple, the legs form (on the
+	 * ground or risen: Andy's pick r7), squeezing through a gap (dig on ahead) and a mob copy (it's still you inside: you
+	 * can still dig). Not a block, a boat, a glider, a swarm, or a body spread out into a wall, a bridge or letters.
 	 */
 	public static boolean handsFree(final NanoForm form) {
-		return form == NanoForm.HUMAN || form == NanoForm.THRUST || form == NanoForm.GRAPPLE || form == NanoForm.CLIMB
+		return form == NanoForm.HUMAN || form == NanoForm.THRUST || form == NanoForm.GRAPPLE || form == NanoForm.LEGS || form == NanoForm.RISEN
 			|| form == NanoForm.SQUEEZE || form == NanoForm.MOB;
 	}
 

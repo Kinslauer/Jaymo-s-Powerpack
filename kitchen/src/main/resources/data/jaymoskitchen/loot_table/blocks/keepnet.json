@@ -1,0 +1,28 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:blocks",
+				"jaymoskitchen:keepnet"
+			]
+		}
+	],
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"rolls": 1,
+			"condition": {
+				"type": "minecraft:survives_explosion"
+			},
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "jaymoskitchen:keepnet"
+				}
+			]
+		}
+	],
+	"random_sequence": "jaymoskitchen:blocks/keepnet"
+}

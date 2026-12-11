@@ -1,0 +1,188 @@
+{
+	"values": [
+		{
+			"id": "jaymoskitchen:carp",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:pike",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:perch",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:zander",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:bream",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:tench",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:catfish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:chub",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:grayling",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:whitefish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:burbot",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:pollock",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:sea_bass",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:halibut",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:catshark",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:dogfish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cavefish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:olm",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:ash_molly",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cinder_pupfish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:ember_tilapia",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:yellow_perch",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:walleye",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:smallmouth_bass",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:largemouth_bass",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:white_bass",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:striped_bass",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:yelloweye_rockfish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:lingcod",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:mountain_whitefish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:bluegill_sunfish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:rock_bass",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:crappie",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:muskie",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:bullhead_catfish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:channel_catfish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:white_sucker",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:shorthead_redhorse",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:northern_pikeminnow",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:creek_chub",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:longnose_dace",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:white_sturgeon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:mahi_mahi",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:tarpon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:barracuda",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:alligator_gar",
+			"required": false
+		}
+	]
+}

@@ -1,0 +1,22 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:groundbait"
+			]
+		}
+	],
+	"gives": {
+		"id": "jaymoskitchen:groundbait",
+		"count": 4
+	},
+	"max_uses": 12,
+	"reputation_discount": 0.05,
+	"wants": {
+		"id": "minecraft:emerald",
+		"count": 2
+	},
+	"xp": 5
+}
