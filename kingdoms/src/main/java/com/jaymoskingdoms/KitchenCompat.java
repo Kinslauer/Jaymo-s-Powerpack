@@ -1187,6 +1187,38 @@ public final class KitchenCompat {
 			: java.util.List.of();
 	}
 
+	/** Kitchen's {@code CorpseEntity.dragger()} and {@code butcherStage()}: who drags a body, and how far its butchering has got. */
+	private static @Nullable Method draggerOf, butcherStageOf;
+	private static boolean draggerLooked;
+
+	private static void lookForDragger() {
+		if (!draggerLooked) {
+			draggerLooked = true;
+			if (CORPSE != null) {
+				try {
+					draggerOf = CORPSE.getMethod("dragger");
+					butcherStageOf = CORPSE.getMethod("butcherStage");
+				} catch (ReflectiveOperationException e) {
+					draggerOf = null;
+					butcherStageOf = null;
+				}
+			}
+		}
+	}
+
+	/** (Deep beasts' feeding, 2026-12-11) Who's dragging this corpse, if anyone. */
+	public static @Nullable Entity dragger(Entity corpse) {
+		lookForDragger();
+		return call(draggerOf, corpse) instanceof Entity e ? e : null;
+	}
+
+	/** (Deep beasts' feeding, 2026-12-11) A whole body: nothing lost, not skinned, gutted or cut up yet. */
+	public static boolean wholeBody(Entity corpse) {
+		lookForDragger();
+		return CORPSE != null && CORPSE.isInstance(corpse) && wholeness(corpse) >= 0.999F
+			&& !(call(butcherStageOf, corpse) instanceof Integer stage && stage != 0);
+	}
+
 	/** Who's carrying this corpse, if anyone. */
 	public static @Nullable Entity carrier(Entity corpse) {
 		return call(CARRIER, corpse) instanceof Entity e ? e : null;

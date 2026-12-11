@@ -4,6 +4,7 @@ import java.util.EnumSet;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.KitchenCompat;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.block.state.BlockState;
@@ -94,6 +95,15 @@ public final class DeepBeast extends Monster {
 	/** How often (ticks) it smashes, how far ahead of its box (blocks), and the most blocks one smash breaks. */
 	static final int SMASH_EVERY = 5, SMASH_MAX = 48;
 	static final double SMASH_AHEAD = 1.5;
+	/**
+	 * Feeding with a whole body (Andy, 2026-12-11): one brought within this reach of its box (blocks) is eaten, a snack
+	 * ({@link #SNACKS}) or a meal ({@link #MEALS}) by its kind, and whoever brought it is its friend. Bodies carried or dragged
+	 * by a player within {@link #BRINGERS} blocks are remembered as theirs for {@link #BROUGHT_TICKS}.
+	 */
+	public static final TagKey<EntityType<?>> SNACKS = TagKey.create(Registries.ENTITY_TYPE, JaymosKingdoms.id("kaiju_snacks"));
+	public static final TagKey<EntityType<?>> MEALS = TagKey.create(Registries.ENTITY_TYPE, JaymosKingdoms.id("kaiju_meals"));
+	static final double EAT_REACH = 4.0, BRINGERS = 48.0;
+	static final int BROUGHT_TICKS = 20 * 60;
 	/** How often (ticks) one with no path on land strides straight at its prey. */
 	static final int STRIDE_EVERY = 10;
 	/** Its health share it breaks off at and turns out again at, and the health it heals a second in water and out of it. */
@@ -115,6 +125,9 @@ public final class DeepBeast extends Monster {
 	private @Nullable UUID friend;
 	private long friendUntil;
 	private @Nullable LivingEntity lastTarget;
+	/** A body → the player who last carried or dragged it near, and when. */
+	private final java.util.Map<UUID, UUID> broughtBy = new java.util.HashMap<>();
+	private final java.util.Map<UUID, Long> broughtAt = new java.util.HashMap<>();
 
 	public DeepBeast(EntityType<? extends DeepBeast> type, Level level) {
 		super(type, level);
@@ -279,6 +292,9 @@ public final class DeepBeast extends Monster {
 		if (this.tickCount % SMASH_EVERY == 0 && !commanded() && level.getGameRules().get(GameRules.MOB_GRIEFING)) {
 			smash(level, target);
 		}
+		if (this.tickCount % 20 == 0 && this.isAlive() && !commanded() && KitchenCompat.corpsesExist()) {
+			eatBodies(level);
+		}
 		if (this.tickCount % 20 == 0 && this.isAlive()) {
 			if (this.retreating) {
 				this.heal(this.isInWater() ? HEAL_WET : HEAL_DRY);
@@ -326,6 +342,66 @@ public final class DeepBeast extends Monster {
 				return;
 			}
 		}
+	}
+
+	/** Notes who brings bodies near, then eats any whole body of a {@link #SNACKS} or {@link #MEALS} kind lying in reach. */
+	private void eatBodies(ServerLevel level) {
+		long now = level.getGameTime();
+		broughtAt.entrySet().removeIf(e -> now - e.getValue() > BROUGHT_TICKS);
+		broughtBy.keySet().retainAll(broughtAt.keySet());
+		for (Entity body : level.getEntities(this, this.getBoundingBox().inflate(BRINGERS), KitchenCompat::isCorpse)) {
+			Entity holder = KitchenCompat.carrier(body);
+			if (holder == null) {
+				holder = KitchenCompat.dragger(body);
+			}
+			if (holder instanceof Player p) {
+				broughtBy.put(body.getUUID(), p.getUUID());
+				broughtAt.put(body.getUUID(), now);
+			}
+		}
+		for (Entity body : level.getEntities(this, this.getBoundingBox().inflate(EAT_REACH), KitchenCompat::isFreeCorpse)) {
+			if (KitchenCompat.dragger(body) != null || !KitchenCompat.wholeBody(body)) {
+				continue;
+			}
+			EntityType<?> kind = KitchenCompat.isPlayerCorpse(body) ? net.minecraft.world.entity.EntityTypes.PLAYER : KitchenCompat.sourceType(body);
+			if (kind == null) {
+				continue;
+			}
+			boolean meal = kind.builtInRegistryHolder().is(MEALS);
+			if (!meal && !kind.builtInRegistryHolder().is(SNACKS)) {
+				continue;
+			}
+			UUID by = broughtBy.remove(body.getUUID());
+			broughtAt.remove(body.getUUID());
+			Player friend = by == null ? null : level.getPlayerByUUID(by);
+			if (friend == null) {
+				friend = level.getNearestPlayer(body, 24.0);
+			}
+			this.lookAt(body, 90.0F, 90.0F);
+			this.entityData.set(DATA_BITE, BITE_TICKS);
+			body.discard();
+			feed(level, friend, meal ? MEAL_TICKS : SNACK_TICKS);
+			return;
+		}
+	}
+
+	/** Fed for {@code ticks} more (up to a full belly), {@code friend} its friend for a day, and maybe a gift for them. */
+	private void feed(ServerLevel level, @Nullable Player friend, int ticks) {
+		long now = level.getGameTime();
+		this.fedUntil = Math.min(Math.max(this.fedUntil, now) + ticks, now + FULL_TICKS);
+		level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.GENERIC_EAT, SoundSource.HOSTILE, 3.0F, 0.5F);
+		if (friend == null) {
+			return;
+		}
+		this.friend = friend.getUUID();
+		this.friendUntil = now + FRIEND_TICKS;
+		if (this.getTarget() == friend) {
+			this.setTarget(null);
+		}
+		if (this.random.nextFloat() < GIFT_CHANCE) {
+			this.spawnAtLocation(level, new ItemStack(this.random.nextBoolean() ? Items.PRISMARINE_SHARD : Items.NAUTILUS_SHELL), 1.0F);
+		}
+		friend.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.deep.fed", this.getDisplayName()));
 	}
 
 	/** Prey or a foe sensed within {@link #SIGHT}, seen or not, up and down {@link #SENSE_UP} past its own box. */
