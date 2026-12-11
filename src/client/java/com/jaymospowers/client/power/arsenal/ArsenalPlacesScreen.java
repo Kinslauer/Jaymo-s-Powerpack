@@ -148,6 +148,11 @@ public final class ArsenalPlacesScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+		if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT && com.jaymospowers.client.ActionWheelScreen.stepBack("arsenal_places")) {
+			// (Andy, 2026-12-11) opened from the ] wheel: a right click steps back out to it
+			onClose();
+			return true;
+		}
 		int clickedTab = tabAt((int)event.x(), (int)event.y());
 		if (clickedTab >= 0) {
 			if (clickedTab != tab) {

@@ -51,8 +51,16 @@ final class DogWheelScreen extends Screen {
 		}
 	}
 
+	@SuppressWarnings("unchecked")
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT && true
+			&& net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("jaymospowers:wheel_back") instanceof java.util.function.Predicate<?> back
+			&& ((java.util.function.Predicate<String>) back).test("dog")) {
+			// opened from Jaymo's Powers' ] wheel: a right click steps back out to it
+			onClose();
+			return true;
+		}
 		if (!this.chosen) {
 			this.chosen = true;
 			if (this.selected >= 0 && this.dog != null) {

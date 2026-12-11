@@ -115,8 +115,16 @@ final class HorseWheelScreen extends Screen {
 		return super.keyReleased(event);
 	}
 
+	@SuppressWarnings("unchecked")
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT && this.key == null
+			&& net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("jaymospowers:wheel_back") instanceof java.util.function.Predicate<?> back
+			&& ((java.util.function.Predicate<String>) back).test("horse")) {
+			// opened from Jaymo's Powers' ] wheel: a right click steps back out to it
+			onClose();
+			return true;
+		}
 		choose();
 		return true;
 	}

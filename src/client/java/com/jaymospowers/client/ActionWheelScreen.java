@@ -66,7 +66,7 @@ import org.jspecify.annotations.Nullable;
  * on the dark UI, {@link UiStyle#NIGHT}), the dark wheel on the Reason look. All pop open with a staggered spring, lift what's pointed at, pull the pointer onto it, and answer a pick
  * with a short hitstop and a ripple; the Reason look adds the light: glow, gradient rims, a lit slice.
  */
-final class ActionWheelScreen extends Screen {
+public final class ActionWheelScreen extends Screen {
 	/** Jaymo's Kingdoms' share: the player's heritage ability's name (null: no heritage), and what pressing it does. */
 	static final String HERITAGE_NAME = "jaymoskingdoms:heritage_wheel_name", HERITAGE_CAST = "jaymoskingdoms:heritage_wheel_cast";
 	/** Kingdoms' share: whether the player has a horse that knows them (a {@code Predicate<Player>}), and opening its wheel (a {@code Runnable}). */
@@ -146,8 +146,18 @@ final class ActionWheelScreen extends Screen {
 	 * tap of ] uses; Sit until anything else is picked. Kept in {@code config/jaymospowers/action_wheel.txt}.
 	 */
 	private static int last = -1;
-	/** Whether the wheel last closed on the Powers ring (it opens there next); kept in {@code action_wheel_tab.txt}. */
+	/**
+	 * The ring the wheel last closed on (Andy, 2026-12-11: ] "should go back to the radial menu you were just in"): the first
+	 * ring, a slice's ring or the Powers ring; it opens there next. Kept in {@code action_wheel_tab.txt}.
+	 */
 	private static int lastView = -2;
+	/**
+	 * The menu last opened from the wheel (the nanites' power wheel, Expressions, Scouter, Arsenal's Places, the horse and dog
+	 * wheels), or -1: holding ] opens that menu again, until a right click in it steps back out to the ring it sits on.
+	 */
+	private static int lastMenu = -1;
+	/** The slots that open a menu of their own. */
+	private static final java.util.Set<Integer> MENUS = java.util.Set.of(NANITES, EXPRESSIONS, SCOUTER, ARSENAL_PLACES, HORSE, DOG);
 
 	private final KeyMapping key;
 	/** {@link #MAIN}, a slice, or {@link #POWERS}. */
@@ -172,15 +182,69 @@ final class ActionWheelScreen extends Screen {
 		super(Component.translatable("screen.jaymospowers.action_wheel"));
 		this.key = key;
 		Player player = Minecraft.getInstance().player;
-		view = lastView() == POWERS && player != null && !powerSlots(player).isEmpty() ? POWERS : MAIN;
+		// back on the ring you were last in, if there's still anything on it
+		int ring = lastView();
+		view = ring != MAIN && player != null && !slots(player, ring).isEmpty() ? ring : MAIN;
 		openedAt = Util.getMillis();
 	}
 
 	static void open(KeyMapping key) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.gui.screen() == null && minecraft.player != null) {
+			if (lastMenu >= 0 && usable(minecraft.player, lastMenu)) {
+				// (Andy, 2026-12-11) the menu you were just in, straight away
+				use(minecraft.player, lastMenu);
+				return;
+			}
+			lastMenu = -1;
 			minecraft.gui.setScreen(new ActionWheelScreen(key));
 		}
+	}
+
+	/**
+	 * A right click in a menu ({@code id}, its ] wheel slot's name: "nanites", "horse"...): if the wheel opened it, out of it
+	 * and back to the wheel on the ring that menu sits on (true; the menu closes itself), else false. Kingdoms' menus reach
+	 * this by {@link #BACK_SHARE}.
+	 */
+	public static boolean stepBack(String id) {
+		Minecraft minecraft = Minecraft.getInstance();
+		int slot = java.util.Arrays.asList(IDS).indexOf(id);
+		if (minecraft.player == null || slot < 0 || slot != lastMenu) {
+			return false;
+		}
+		lastMenu = -1;
+		int ring = MAIN;
+		for (int menu : POWER_MENUS) {
+			if (menu == slot) {
+				ring = POWERS;
+			}
+		}
+		for (int s = 0; s < SECTION_SLOTS.length; s++) {
+			for (int at : SECTION_SLOTS[s]) {
+				if (at == slot) {
+					ring = s;
+				}
+			}
+		}
+		lastView = ring;
+		write(viewFile(), ring);
+		KeyMapping opener = MeditateClient.sitKey();
+		minecraft.schedule(() -> {
+			if (minecraft.gui.screen() == null && minecraft.player != null) {
+				ActionWheelScreen wheel = new ActionWheelScreen(opener);
+				// (opened by a click, not by holding ]: it waits for a click)
+				wheel.released = true;
+				minecraft.gui.setScreen(wheel);
+			}
+		});
+		return true;
+	}
+
+	/** Kingdoms' way back out of its menus: a {@code Predicate<String>} taking the ] wheel slot's name ({@link #stepBack}). */
+	public static final String BACK_SHARE = "jaymospowers:wheel_back";
+
+	static void registerBack() {
+		FabricLoader.getInstance().getObjectShare().put(BACK_SHARE, (java.util.function.Predicate<String>)ActionWheelScreen::stepBack);
 	}
 
 	/** The player's heritage ability's name, from Jaymo's Kingdoms; null without one (or without Kingdoms). */
@@ -656,18 +720,21 @@ final class ActionWheelScreen extends Screen {
 				last = slot;
 				save();
 			}
+			lastMenu = -1;
 			return;
 		}
 		if (slot != last()) {
 			last = slot;
 			save();
 		}
+		// a menu: ] opens it again next time, till a right click in it steps back out
+		lastMenu = MENUS.contains(slot) ? slot : -1;
 		use(player, slot);
 	}
 
 	@Override
 	public void removed() {
-		int kept = view == POWERS ? POWERS : MAIN;
+		int kept = view;
 		if (kept != lastView()) {
 			lastView = kept;
 			write(viewFile(), kept);
@@ -848,8 +915,11 @@ final class ActionWheelScreen extends Screen {
 			lastView = MAIN;
 			try {
 				java.nio.file.Path file = viewFile();
-				if (java.nio.file.Files.exists(file) && Integer.parseInt(java.nio.file.Files.readString(file).trim()) == POWERS) {
-					lastView = POWERS;
+				if (java.nio.file.Files.exists(file)) {
+					int read = Integer.parseInt(java.nio.file.Files.readString(file).trim());
+					if (read >= MAIN && read <= POWERS) {
+						lastView = read;
+					}
 				}
 			} catch (Exception e) {
 				// (unreadable: the first ring)
