@@ -218,7 +218,7 @@ final class CorpseRagdoll {
 			write(corpse);
 		}
 		double[] v = body.speed();
-		corpse.setTumbling(!body.grounded() && v[0] * v[0] + v[1] * v[1] + v[2] * v[2] > TUMBLE_SPEED * TUMBLE_SPEED);
+		corpse.setTumbling(!footing() && v[0] * v[0] + v[1] * v[1] + v[2] * v[2] > TUMBLE_SPEED * TUMBLE_SPEED);
 		// awake it's sent every tick; it falling asleep is sent once more; asleep, now and then
 		sinceSent++;
 		if (!asleep || !wasAsleep || sinceSent >= RESEND_EVERY) {
@@ -280,13 +280,23 @@ final class CorpseRagdoll {
 		return Math.sqrt(most);
 	}
 
+	/**
+	 * Whether it's down on something, not in the air: touching the ground, still where it lies, sat or sliding against a
+	 * wall (held there by nothing the physics feels, so never {@link RagdollBody#grounded}), or keeling over on its feet
+	 * (steered without gravity, so never pressing into the ground either). Andy (2026-12-11: "right click tap looting didnt
+	 * seem to work until the mob was on the ground"): a body dying on its feet or slumped against a wall counted as falling.
+	 */
+	private boolean footing() {
+		return body.grounded() || body.asleep() || propped != null || slump != null || keel != null && keelAir == 0;
+	}
+
 	/** Puts the entity where the body is, moving as it moves. */
 	private void write(CorpseEntity corpse) {
 		double[] m = body.middle();
 		corpse.setPos(m[0], body.bottom(), m[2]);
 		double[] v = body.speed();
 		corpse.setDeltaMovement(v[0], v[1], v[2]);
-		corpse.setOnGround(body.grounded());
+		corpse.setOnGround(footing());
 		corpse.setYRot(body.yaw());
 		wrotePos = corpse.position();
 		wroteVel = corpse.getDeltaMovement();

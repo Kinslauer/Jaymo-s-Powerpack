@@ -35,17 +35,17 @@ public final class CorpseMenu {
 			Consumer<Object[]> add = (Consumer<Object[]>) adder;
 			// Andy (2026-12-09: "shift right click tap should now always open the corpse inventory, it should also always be
 			// number 1 in this menu"): its loot screen first, arrows in it or not, the arrows pulled from there
-			row(add, "search", 1, (player, corpse) -> corpse.lyingLoose() && (corpse.hasInventory() || corpse.arrowsIn() == 0 && corpse.tapDoes() == CorpseEntity.TAP_LOOT),
+			row(add, "search", 1, (player, corpse) -> corpse.lootable() && (corpse.hasInventory() || corpse.arrowsIn() == 0 && corpse.tapDoes() == CorpseEntity.TAP_LOOT),
 				(player, corpse) -> {
 					corpse.openInventory(player);
 					return false;
 				});
 			// (a body with no loot screen, an animal's carcass, a fish or a machine, still has its arrows pulled here)
-			row(add, "pull_arrow", 15, (player, corpse) -> corpse.lyingLoose() && !corpse.hasInventory() && corpse.arrowsIn() > 0, (player, corpse) -> {
+			row(add, "pull_arrow", 15, (player, corpse) -> corpse.lootable() && !corpse.hasInventory() && corpse.arrowsIn() > 0, (player, corpse) -> {
 				corpse.menuTap(player);
 				return false;
 			});
-			row(add, "take_bone", 21, (player, corpse) -> corpse.lyingLoose() && corpse.tapDoes() == CorpseEntity.TAP_BONE,
+			row(add, "take_bone", 21, (player, corpse) -> corpse.lootable() && corpse.tapDoes() == CorpseEntity.TAP_BONE,
 				(player, corpse) -> {
 					corpse.takeBone(player);
 					return false;
