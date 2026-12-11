@@ -422,6 +422,8 @@ public final class HeritageKits {
 		kind(Heritage.Kind.RUBBERFOLK, Move.ENGULF, Perk.NONE, Perk.NONE);
 		kind(Heritage.Kind.BEASTFOLK, Move.FERAL_SPRINT, Perk.SWIFT, Perk.HUNGRY);
 		kind(Heritage.Kind.HOLLOW, Move.GRAVE_CHILL, Perk.UNDEAD_STOMACH, Perk.LESS_HEALING);
+		// the illagers' blood: no move; its gift (axes, crossbows, the tongue) and flaw (golems, guards) are IllagerBlood's
+		kind(Heritage.Kind.ILLAGER, Move.NONE, Perk.NONE, Perk.NONE);
 		// (Andy's nanite picks B6, Q3) the Swarm's move is its nanites (Jaymo's Powers' power wheel)
 		kind(Heritage.Kind.SWARM, Move.NONE, Perk.IRON_MEND, Perk.MINERAL_DIET);
 		// the looks with a race of their own

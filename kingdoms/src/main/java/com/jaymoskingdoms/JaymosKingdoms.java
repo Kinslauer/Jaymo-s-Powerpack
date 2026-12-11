@@ -320,6 +320,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// 0.7.130: the purist ruler's townsfolk mind a stranger's blood
 		Purists.register();
 		Prejudice.register();
+		IllagerBlood.register();
 		Havens.register();
 		Peoples.register();
 		// 0.7.562: everyone has a word for the orcs they meet (friendly, wary, fighting)

@@ -48,6 +48,7 @@ public abstract class ThrallTargetMixin {
 			|| com.jaymoskingdoms.Parleys.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.Masterless.sameBand((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.IllagerTalk.spares((LivingEntity)(Object)this, target)
+			|| com.jaymoskingdoms.IllagerBlood.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.Reaper.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.Sieges.spares((LivingEntity)(Object)this, target)
 			|| com.jaymoskingdoms.WhiteFlags.spares((LivingEntity)(Object)this, target)

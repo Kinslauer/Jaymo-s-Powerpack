@@ -538,7 +538,7 @@ public class Folk extends PathfinderMob implements net.minecraft.world.entity.mo
 		// anyone the faction counts as hostile; (0.6.4) and a player changed into an alien they don't know (Aliens)
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
 			(target, level) -> this.combatant() && target instanceof ServerPlayer player && !player.isCreative()
-				&& (Reputation.get(player, this.factionId()) <= Reputation.HOSTILE && !Careers.passes(player, this.factionId()) || Aliens.feared(player, this.factionId())
+				&& (Reputation.get(player, this.factionId()) <= Reputation.HOSTILE && !Careers.passes(player, this.factionId()) || Aliens.feared(player, this.factionId()) || IllagerBlood.hunted(player, this.factionId())
 					// (0.7.0) a vampire player seen hunting tonight
 					|| Vampires.exposed(player)
 					// (0.7.332) and a werewolf player a priest has named, till dawn (Accusations)

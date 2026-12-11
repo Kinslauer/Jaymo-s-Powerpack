@@ -387,7 +387,7 @@ public final class Heritage {
 			int shunned = Prejudice.degree(this);
 			if (shunned > 0) {
 				// (0.7.490) the Beastfolk and the Hollow have a line each (their degrees repeat another blood's)
-				out.add(Component.translatable("heritage.jaymoskingdoms.shunned." + (this == BEASTFOLK || this == HOLLOW ? key() : String.valueOf(shunned))));
+				out.add(Component.translatable("heritage.jaymoskingdoms.shunned." + (this == BEASTFOLK || this == HOLLOW || this == ILLAGER ? key() : String.valueOf(shunned))));
 			} else if (this == VERDANT) {
 				// Andy: "verdants should also have the weakness shunned, but people dont necessarily show it": folk deal with
 				// them anyway, so it's the card's line only, no worse prices or trust (Prejudice)
@@ -705,6 +705,7 @@ public final class Heritage {
 		// (0.7.262) the Bio-built's form, the Rubber-folk's stretch and burn (taken off everyone else)
 		BioBuilt.attributes(player, kind);
 		RubberFolk.attributes(player, kind);
+		IllagerBlood.attributes(player, kind);
 		// (0.7.214) the variant's trait
 		HeritageVariants.traits(player);
 		// (0.7.490) and the kit's gifts and flaws that are plain attributes
@@ -1108,6 +1109,7 @@ public final class Heritage {
 		amount = BloodTraits.taken(target, source, amount);
 		if (source.getEntity() instanceof LivingEntity striker) {
 			amount = HeritageKits.dealt(striker, target, source, amount);
+			amount = IllagerBlood.dealt(striker, source, amount);
 		}
 		Entity by = source.getEntity();
 		if (!(by instanceof LivingEntity attacker) || by != source.getDirectEntity() || target.level().isClientSide()) {
