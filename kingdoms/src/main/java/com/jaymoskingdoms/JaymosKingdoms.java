@@ -366,6 +366,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Emergencies.register();
 		Parasols.register();
 		TakeCover.register();
+		WalkSearches.register();
 		ArmedFright.register();
 		// the Family farmhand's family: wary of monsters, indoors at night, at work on the farm
 		FarmFamily.register();

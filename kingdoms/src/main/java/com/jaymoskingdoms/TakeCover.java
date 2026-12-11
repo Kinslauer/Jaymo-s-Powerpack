@@ -1,9 +1,11 @@
 package com.jaymoskingdoms;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -57,12 +59,15 @@ final class TakeCover {
 	/** Home counts as near within this many blocks. */
 	static final int HOME_NEAR = 40;
 	/**
-	 * At most this many ways are looked for each tick, across everyone: to a roofed spot ({@link #shelter}) and somewhere to
-	 * run from a monster ({@link Frights}, {@link #spendPath}). Ways in out of the night leave the last
-	 * {@link #FRIGHT_RESERVE} of them to the frightened; whoever's left waits for their next turn. One who found no way
-	 * waits {@link #FAILED_WAIT} ticks (and a share of {@link #FAILED_SPREAD} by who they are) before looking again: the
-	 * Deck, a war on in a big town at night, 15 of 188 samples of the busy server thread were these searches, repeated
-	 * every second for the same people.
+	 * At most this many ways are looked for each tick by these two, across everyone: to a roofed spot ({@link #shelter}) and
+	 * somewhere to run from a monster ({@link Frights}, {@link #spendPath}). Only these searches are counted: the walks the
+	 * game then makes there (and every other walk of a villager's) are searched for where the game walks them, and held back
+	 * there instead ({@link WalkSearches}). Ways in out of the night may take at most all but {@link #FRIGHT_RESERVE} of them,
+	 * counted on their own, so the frightened always have those whichever looks first on a tick (as it is, the frightened look first); the
+	 * people are looked at from a different one each time ({@link #rotated}), so the same few aren't the ones always left
+	 * over. Whoever's left waits for their next turn. One who found no way waits {@link #FAILED_WAIT} ticks (and a share of
+	 * {@link #FAILED_SPREAD} by who they are) before looking again: the Deck, a war on in a big town at night, 15 of 188
+	 * samples of the busy server thread were these searches, repeated every second for the same people.
 	 */
 	static final int PATH_BUDGET = 12, FRIGHT_RESERVE = 4;
 	static final long FAILED_WAIT = 200L, FAILED_SPREAD = 100L;
@@ -87,8 +92,8 @@ final class TakeCover {
 	private static final Map<UUID, Long> NEXT_SEARCH = new HashMap<>();
 	/** The spots each gave up walking to ({@link #gaveUp}), oldest first, and till when each isn't gone for again. */
 	private static final Map<UUID, LinkedHashMap<BlockPos, Long>> GAVE_UP = new HashMap<>();
-	/** Ways that may still be looked for on tick {@link #pathsTick} ({@link #PATH_BUDGET}); the last search was cut short by it. */
-	private static int paths;
+	/** Ways looked for on tick {@link #pathsTick}, by everyone and by those going in ({@link #PATH_BUDGET}); the last search was cut short by it. */
+	private static int paths, coverPaths;
 	private static long pathsTick = Long.MIN_VALUE;
 	private static boolean cutShort;
 
@@ -100,6 +105,7 @@ final class TakeCover {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			HOODED.clear();
 			NEXT_PUNCH.clear();
+			pathsTick = Long.MIN_VALUE;
 			NEXT_SEARCH.clear();
 			GAVE_UP.clear();
 		});
@@ -124,17 +130,21 @@ final class TakeCover {
 		if (now % EVERY == 0 && !NEXT_SEARCH.isEmpty()) {
 			NEXT_SEARCH.values().removeIf(t -> t <= now);
 		}
+		if (now % EVERY == 0 && !NEXT_PUNCH.isEmpty()) {
+			NEXT_PUNCH.values().removeIf(t -> t <= now);
+		}
 		if (now % EVERY == 0 && !GAVE_UP.isEmpty()) {
 			GAVE_UP.values().removeIf(spots -> {
 				spots.values().removeIf(t -> t <= now);
 				return spots.isEmpty();
 			});
 		}
-		for (Faction f : Factions.all(server)) {
+		long round = now / LOOK;
+		for (Faction f : rotated(Factions.all(server), round)) {
 			if (f.fallen() || !level.isPositionEntityTicking(f.seat())) {
 				continue;
 			}
-			for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(WATCHED), v -> v.isAlive() && !v.isBaby())) {
+			for (Villager v : rotated(level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(WATCHED), v -> v.isAlive() && !v.isBaby()), round)) {
 				if (Temperaments.fearless(v) && !BlastFright.standsGround(v)) {
 					fight(level, v, f, now);
 				}
@@ -191,7 +201,7 @@ final class TakeCover {
 			Frights.cover(level, v, home, now + COVER_TICKS, rained);
 			return;
 		}
-		if (!pathsLeft(now, FRIGHT_RESERVE)) {
+		if (!pathsLeft(now, true)) {
 			return; // enough ways looked for this tick: another time
 		}
 		BlockPos to = shelter(level, v, gave, now);
@@ -221,22 +231,44 @@ final class TakeCover {
 		NEXT_SEARCH.put(villager, now + FAILED_WAIT + Math.floorMod(villager.hashCode(), FAILED_SPREAD));
 	}
 
-	/** One more way may be looked for on tick {@code now} with more than {@code keep} of {@link #PATH_BUDGET} left: it's counted. */
-	static boolean spendPath(long now, int keep) {
-		if (!pathsLeft(now, keep)) {
+	/**
+	 * One more way may be looked for on tick {@code now} ({@link #pathsLeft}), by one going in ({@code cover}) or one
+	 * frightened: it's counted.
+	 */
+	static boolean spendPath(long now, boolean cover) {
+		if (!pathsLeft(now, cover)) {
 			return false;
 		}
-		paths--;
+		paths++;
+		if (cover) {
+			coverPaths++;
+		}
 		return true;
 	}
 
-	/** More than {@code keep} of this tick's {@link #PATH_BUDGET} ways are left to look for. */
-	static boolean pathsLeft(long now, int keep) {
+	/**
+	 * Some of this tick's {@link #PATH_BUDGET} ways are left to look for; for one going in ({@code cover}), and those going
+	 * in have had fewer than all but {@link #FRIGHT_RESERVE} of them this tick.
+	 */
+	static boolean pathsLeft(long now, boolean cover) {
 		if (pathsTick != now) {
 			pathsTick = now;
-			paths = PATH_BUDGET;
+			paths = 0;
+			coverPaths = 0;
 		}
-		return paths > keep;
+		return paths < PATH_BUDGET && (!cover || coverPaths < PATH_BUDGET - FRIGHT_RESERVE);
+	}
+
+	/** {@code all} from a different one each {@code round} (and round to the start again), so the same few aren't always last. */
+	static <T> List<T> rotated(List<T> all, long round) {
+		if (all.size() < 2) {
+			return all;
+		}
+		int from = (int)Math.floorMod(round, (long)all.size());
+		List<T> out = new ArrayList<>(all.size());
+		out.addAll(all.subList(from, all.size()));
+		out.addAll(all.subList(0, from));
+		return out;
 	}
 
 	/** Home if it's near (no way there looked for); null if it isn't. */
@@ -250,7 +282,7 @@ final class TakeCover {
 
 	/**
 	 * The nearest roofed spot within reach that it can walk to (not one of {@code not}, those it gave up on); null if there's
-	 * none. Counts its searches against {@link #spendPath} (leaving {@link #FRIGHT_RESERVE}), and stops when that's spent
+	 * none. Counts its searches against {@link #spendPath} (as one going in), and stops when that's spent
 	 * ({@link #cutShort}: it looks again on its next turn).
 	 */
 	private static @Nullable BlockPos shelter(ServerLevel level, Villager v, Set<BlockPos> not, long now) {
@@ -266,7 +298,7 @@ final class TakeCover {
 		// (the nearest it can walk to: a roof behind a wall had them pacing at the wall all night)
 		roofed.sort(java.util.Comparator.comparingDouble(p -> p.distSqr(v.blockPosition())));
 		for (int i = 0; i < Math.min(PATHS, roofed.size()); i++) {
-			if (!spendPath(now, FRIGHT_RESERVE)) {
+			if (!spendPath(now, true)) {
 				cutShort = true;
 				return null;
 			}
@@ -314,7 +346,11 @@ final class TakeCover {
 			return;
 		}
 		if (v.distanceTo(monster) > REACH) {
-			BehaviorUtils.setWalkAndLookTargetMemories(v, new EntityTracker(monster, false), SPEED, 1);
+			if (!Frights.walkingTo(v, monster, SPEED)) {
+				// (after it already: not set again, so the game isn't asked for a fresh way after it every look; how often
+				// its way after a moving monster is looked for again is held back where the game walks it: WalkSearches)
+				BehaviorUtils.setWalkAndLookTargetMemories(v, new EntityTracker(monster, false), SPEED, 1);
+			}
 			return;
 		}
 		if (now >= NEXT_PUNCH.getOrDefault(v.getUUID(), 0L)) {
