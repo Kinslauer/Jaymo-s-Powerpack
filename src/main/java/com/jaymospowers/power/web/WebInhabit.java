@@ -232,8 +232,17 @@ public final class WebInhabit {
 		if (fierce(host)) {
 			// lashing at everything near (the black only for its needs, WebBehemoth#needs), and wasting away, faster toward the end
 			// (and, as it weakens, the frenzy, the roar and the Shroud: WebBehemoth#HURT_HASTE)
+			if (host.tickCount % 20 == 0 && (host.getTarget() == null || !host.getTarget().isAlive())) {
+				// a rival symbiote near: it goes for it when it has nothing else to fight (WebSymbioteVault#rivalNear)
+				LivingEntity rival = WebSymbioteVault.rivalNear(level, host);
+				if (rival != null) {
+					host.setTarget(rival);
+				}
+			}
 			WebBehemoth.lash(level, host, now);
 			WebBehemoth.fury(level, host, host.getTarget(), now);
+			// (stuck short of what it's after, up a ledge or over a wall: it hauls itself over, WebSymbioteVault)
+			WebSymbioteVault.chase(level, host, host.getTarget());
 			boolean hunting = false;
 			if (WebSymbioteStrains.of(host) == WebSymbioteStrain.RED && humanoid(host) && !WebHiveBoss.is(host)) {
 				// the red one in a humanoid hunts all it can find (WebRedHunt), and wastes slower while it does
@@ -285,7 +294,8 @@ public final class WebInhabit {
 
 	/** Keeps a host from standing stuck in one spot (see {@link #STILL_CHECK}). */
 	private static void unstick(ServerLevel level, Mob host) {
-		if (host.tickCount % STILL_CHECK != 0) {
+		if (host.tickCount % STILL_CHECK != 0 || WebSymbioteVault.flying(host)) {
+			// (mid-haul to what it's after: WebSymbioteVault has it; if no haul can get it there, this still walks it off)
 			return;
 		}
 		double[] was = STILL.computeIfAbsent(host, h -> new double[] {h.getX(), h.getY(), h.getZ(), 0.0});

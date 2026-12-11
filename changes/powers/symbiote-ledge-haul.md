@@ -1,0 +1,5 @@
+# symbiotes haul themselves up to what they can't walk to
+- **Up the ledge**: Andy: "when the symbiotes infest something they seem to get stuck, the pillager at the end of the city also got stuck". In his clip the taken pillager stood in a nook below a ledge and the red symbiote stood above it: neither could walk to the other, so both waited there for good. Now a taken mob, a risen body or a roaming symbiote that makes no headway for a second and a half toward what it's after (within 14 blocks, with no way there on foot) throws a tendril to a spot beside it and hauls itself over in an arc, only where the arc is clear of walls and roofs, and not again for 3 seconds. The walk-off for idle hosts stays as the fallback.
+- **Rivals go for each other**: a taken mob with nothing to fight now goes for a rival symbiote near it (red against black or white), where before only the red one did and the others stood and waited.
+- Classes: new `power/web/WebSymbioteVault`; `WebInhabit` (rival target, haul, unstick waits out a haul), `WebBehemoth` and `WebSymbioteBlob` (haul), `WebPower` (register).
+- Built; not played.
