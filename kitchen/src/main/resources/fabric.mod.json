@@ -84,5 +84,10 @@
 		"Alexthe666 and the Rats maintainers (Rats' rat and rat trap models, textures and sounds, LGPL-3.0)",
 		"NightBeam (Spore & Stem mushrooms, soils, cultivation log, knife and their art, Apache-2.0)",
 		"Tihyo and the Legends Mod Team (Legends Mod Core player animation clips for the freerun moves, LGPL-3.0)"
-	]
+	],
+	"custom": {
+		"fabric:mod_protocol_v1": {
+			"require_client": "=${version}"
+		}
+	}
 }
