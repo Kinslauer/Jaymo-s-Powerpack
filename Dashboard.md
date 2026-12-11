@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 06:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 07:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3144 no steel ring from figures on screens (Powers, Kingdoms, Kitchen, 2026-12-11)
+- [ ] #3143 easy starts - only the class's weapons, no second armour set (Kingdoms, 2026-12-11)
+- [ ] #3138 Foes waiting their turn swing again after a reload (Powers, 2026-12-11)
 - [ ] #3137 Crowd fights hold their turns when players are in different dimensions (Kitchen, 2026-12-11)
 - [ ] #3136 Crowd fights hold their turns when players are in different dimensions (Powers, 2026-12-11)
 - [ ] #3135 Spears held long and couched again, with KSPACK on (Powers, 2026-12-11)
@@ -77,10 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3046 Frig's talk bugs - thank after a faint, real bowl offers, quest answer, Esc leaves (Kingdoms, 2026-12-10)
 - [ ] #3045 eat and drink while downed, feed the downed (Powers, Kingdoms, 2026-12-10)
 - [ ] #3044 fish: blows land, F+M1 tap grab, held by the tail, knock dead in hand (Powers, 2026-12-10)
-- [ ] #3043 Lakes slope down to lower land instead of standing as a wall of water (Powers, 2026-12-09)
-- [ ] #3042 Infected players' bodies rise the next night; infected bodies show it (Kingdoms, Kitchen, 2026-12-09)
-- [ ] #3041 nanites - settings button hidden until you have nanites (Powers, 2026-12-09)
-- …and 1290 older ones.
+- …and 1293 older ones.
 
 ## Health
 
