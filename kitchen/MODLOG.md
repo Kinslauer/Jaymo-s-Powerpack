@@ -4013,3 +4013,9 @@ An air combo no longer crashes the server when a blow sets off another one in th
 
 - Kitchen's freerunning copy (used without Powers) gets the same fix: chasers head for the block you stand on at a ledge's edge, not the ground under you (`Footing.cell`, `EntityTrackerFootingMixin`, `GroundPathFootingMixin`), and climbs from dirt path, farmland, mud and soul sand get a little more reach (`NpcClimb.CLIMB_HEIGHT` 2.15, `CATCH_HEIGHT` 3.15).
 - Built; not played.
+
+## 0.8.43 (2026-12-11): flesh chunk gibs, illager corpses lose the right arm (#3162)
+
+- `Gibs.fleshChunk`: the small meat chunk thrown when a heavy hit takes a chunk out of a body or corpse (called from Powers' wound gouges); soft bodies only, small bodies none.
+- Illager-shaped corpses (folded arms) that lost an arm unfold their arms so the body shows only the arm it kept (`Severed.unfoldArms`); Entity Model Features' rebuilt bodies skip the cached part lookups.
+- Built; not played.
