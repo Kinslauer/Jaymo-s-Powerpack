@@ -4070,3 +4070,13 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
   Sneaking still digs anything; empty hands and non-weapons keep the old rule.
 - Grip's "need Might" overlay now says Strength II (Kitchen has no Might).
 - Built; not tested in game.
+
+## 0.8.49 (2026-12-11): Vanilla+: an axe has two grips (#3180)
+
+- An axe now swings as a one-hander in its own grip: the sword's stance, walk and string (Fiery's sword clips), with
+  the axe's own extra swings still pickable. Taken in both hands from the ] wheel's Grip it's the great weapon's
+  stance and string. Before, the axe was always the greatsword's, so both grips looked the same (Andy, clips
+  2026-12-11 15-24-22 and 15-24-47).
+- A great axe Better Combat holds two-handed is still the great weapon's. Maces and hammers are unchanged.
+- Axe string picks are now made from the sword's swings; any old pick that no longer fits falls back to the plain swing.
+- Built; not tested in game.
