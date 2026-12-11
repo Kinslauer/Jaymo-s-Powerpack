@@ -9,5 +9,6 @@ public final class BoxingGear {
 
 	public static float blockShare(Item item, float otherwise) { return otherwise; }
 	public static boolean isGear(ItemStack stack) { return false; }
-	public static int wornIndex(ItemStack stack) { return 0; }
+	/** No boxing gear here: -1 (not gear) for everything, as Powers' answers for anything but its wraps and cestus. */
+	public static int wornIndex(ItemStack stack) { return -1; }
 }
