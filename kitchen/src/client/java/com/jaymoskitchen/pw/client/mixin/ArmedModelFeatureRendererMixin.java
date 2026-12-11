@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Right after a model animates: the grapple's reaching hands (see GrapplePose), a weapon's guard on its line, else the armed stance (see ParryPose, ArmedPose). */
+/** Right after a model animates: the grapple's reaching hands (see GrapplePose), a weapon's guard on its line, else the armed stance (see ParryPose, ArmedPose), and over it a blow's flinch (HitReactionsClient#applyOverStance). */
 @Mixin(ModelFeatureRenderer.class)
 abstract class ArmedModelFeatureRendererMixin {
 	@Inject(method = "prepareModel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/Model;setupAnim(Ljava/lang/Object;)V",
@@ -20,5 +20,7 @@ abstract class ArmedModelFeatureRendererMixin {
 		ParryPose.applyModel(submit.model(), submit.state());
 		ArmedPose.applyModel(submit.model(), submit.state());
 		com.jaymoskitchen.pw.client.combat.AttentionPose.applyModel(submit.model(), submit.state());
+		// over a stance, a blow's flinch (a poise twitch) and a reflex block still show (HitReactionsClient)
+		com.jaymoskitchen.pw.client.HitReactionsClient.applyOverStance(submit.model(), submit.state());
 	}
 }
