@@ -24386,3 +24386,10 @@ When a whaler start (or a new capital or second town) has to raise a town where 
 - **Elbowroom** (new, the safeguard): once a second, any villager or folk who has shared one block with others for 3 looks (2 alone: 10 looks) is given room. All but the one nearest the middle (or one who can't move) step out to the nearest free spot within 5 blocks they can walk to, a roofed one first if they were under a roof, and stand there 5 s with their brain waiting (`Workers.step`, as `MakeWay` does). A fright or cover that sent them there is pointed at the new spot (`Frights.redirect`), so it doesn't send them back. A knot of 4+ still there after 20 s is puffed out to free spots. Asleep, down, carried, tied, fighting, at the fire or talking with a player: left alone. A knot of 3+ is logged once as `[crowd]` with each one's walk target and why. `Unstick`'s `[stall]` line shows `elbowroom` among its holds.
 - Not fixed here: almost every Fenmere villager in the log had no home (`home none, mca home none`). That's why they were all out at night. Worth its own look.
 - Built; not played.
+
+## 0.19.37 (2026-12-11): house commissions - a finished house is yours when its town falls (#3161)
+
+- **The town falls before the second half**: a house its builders had finished for you (groundwork under way, or waiting for the second half) is now yours for what you paid, with nobody left to pay the rest. It's your property, your homestead if you had none and are on, and a gift house counts as handed over. With no key to give, its doors are unlocked. A finished wing joins your house and keeps your house's key. Before, the order vanished: the house's doors stayed locked to a key you never got, and it was nobody's.
+- Waits until the house's land is loaded.
+- Classes: HouseOrders (fell, new keep).
+- Built by CI; not played.
