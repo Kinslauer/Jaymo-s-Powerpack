@@ -607,7 +607,14 @@ public final class LifeStory {
 				// (0.7.490) the beastfolk are picked at the start (a den in the wild); the Hollow are earned and have no birthplace
 				Answer.born(Heritage.Kind.BEASTFOLK, "den"),
 				// (Andy's nanite pick Q8) the Swarm aren't born anywhere: they're rebuilt from a stack of who they were
-				Answer.born(Heritage.Kind.SWARM, "stack")));
+				Answer.born(Heritage.Kind.SWARM, "stack"),
+				// (Andy 2026-12-11) every blood that is woken in play has a birthplace, shown once it is woken: the high peaks,
+				// a house back from the End, a hall on a hoard, the deep dark, a grave that would not keep you
+				Answer.born(Heritage.Kind.STORMBORN, "peaks"),
+				Answer.born(Heritage.Kind.ENDBORN, "endward"),
+				Answer.born(Heritage.Kind.DRAGONBLOOD, "hoard"),
+				Answer.born(Heritage.Kind.DEEPBORN, "deep"),
+				Answer.born(Heritage.Kind.HOLLOW, "grave")));
 			RAISED.answers.addAll(List.of(
 				Answer.raised("farmers", Items.WHEAT_SEEDS, Stats.Stat.ENDURANCE, false),
 				Answer.raised("smiths", Items.ANVIL, Stats.Stat.MIGHT, false),

@@ -254,6 +254,8 @@ public final class RaisedPeoples {
 		if (who == player || player.isSpectator()) {
 			return;
 		}
+		// (Andy 2026-12-11) one of a haven's own folk wakes the Stoneborn, Tideborn or Beastfolk blood
+		BloodWakes.met(player, who);
 		String met = people(who);
 		if (met != null && RoadDeeds.done(player, MET + met)) {
 			unshown(player, PEOPLE_KEY + met);

@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Block;
@@ -64,19 +65,26 @@ public final class BeastLairs {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> QUEUE.clear());
 	}
 
-	/** A gorgon came into the world at {@code at}. */
-	public static void gorgon(ServerLevelAccessor level, BlockPos at, EntitySpawnReason reason) {
-		queue(level, at, reason, true);
+	/**
+	 * The tag on a creature that keeps a lair (one that came into the world by nature): killing it wakes the Beastfolk blood
+	 * ({@link BloodWakes}).
+	 */
+	public static final String KEEPER_TAG = "jaymoskingdoms.lair_keeper";
+
+	/** A gorgon came into the world. */
+	public static void gorgon(ServerLevelAccessor level, Entity gorgon, EntitySpawnReason reason) {
+		queue(level, gorgon, reason, true);
 	}
 
-	/** A grizzly came into the world at {@code at}. */
-	public static void grizzly(ServerLevelAccessor level, BlockPos at, EntitySpawnReason reason) {
-		queue(level, at, reason, false);
+	/** A grizzly came into the world. */
+	public static void grizzly(ServerLevelAccessor level, Entity grizzly, EntitySpawnReason reason) {
+		queue(level, grizzly, reason, false);
 	}
 
-	private static void queue(ServerLevelAccessor level, BlockPos at, EntitySpawnReason reason, boolean gorgon) {
+	private static void queue(ServerLevelAccessor level, Entity keeper, EntitySpawnReason reason, boolean gorgon) {
 		if (reason == EntitySpawnReason.NATURAL || reason == EntitySpawnReason.CHUNK_GENERATION) {
-			QUEUE.add(new Job(level.getLevel(), at.immutable(), gorgon));
+			QUEUE.add(new Job(level.getLevel(), keeper.blockPosition().immutable(), gorgon));
+			keeper.addTag(KEEPER_TAG);
 		}
 	}
 

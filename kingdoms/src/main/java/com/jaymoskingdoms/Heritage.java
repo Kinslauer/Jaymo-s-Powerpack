@@ -260,11 +260,15 @@ public final class Heritage {
 	 * your children ({@link VillagerHeritage#passed}).
 	 */
 	public enum Kind {
+		// (Andy 2026-12-11) the birthplace page offers nine bloods: Hearthlander, Earthling, Sylvan, Emberborn, Frostborn,
+		// Nightborn, Warrior-born, Dawnborn and Rubber-folk. The Stoneborn, Tideborn, Verdant and Beastfolk are earned now:
+		// they wake in one who talks with their folk in a haven of theirs (Stoneborn, Tideborn, Beastfolk), reaches the
+		// Verdant World (Verdant) or kills the beast that keeps a lair (Beastfolk) ({@link BloodWakes})
 		HEARTLANDER(2, Items.WHEAT),
-		STONEBORN(0, Items.IRON_PICKAXE, Stats.Stat.GRIT, Stats.Stat.ENDURANCE),
-		TIDEBORN(0, Items.NAUTILUS_SHELL, Stats.Stat.AGILITY, Stats.Stat.ENDURANCE),
+		STONEBORN(true, 0, Items.IRON_PICKAXE, Stats.Stat.GRIT, Stats.Stat.ENDURANCE),
+		TIDEBORN(true, 0, Items.NAUTILUS_SHELL, Stats.Stat.AGILITY, Stats.Stat.ENDURANCE),
 		SYLVAN(0, Items.OAK_SAPLING, Stats.Stat.AGILITY, Stats.Stat.FINESSE),
-		VERDANT(0, Items.MOSS_BLOCK, Stats.Stat.ENDURANCE, Stats.Stat.WITS),
+		VERDANT(true, 0, Items.MOSS_BLOCK, Stats.Stat.ENDURANCE, Stats.Stat.WITS),
 		EMBERBORN(0, Items.BLAZE_POWDER, Stats.Stat.MIGHT, Stats.Stat.MIGHT),
 		FROSTBORN(0, Items.SNOWBALL, Stats.Stat.GRIT, Stats.Stat.MIGHT),
 		NIGHTBORN(0, Items.PHANTOM_MEMBRANE, Stats.Stat.FINESSE, Stats.Stat.WITS),
@@ -288,7 +292,7 @@ public final class Heritage {
 		// (0.7.490, Andy: missing Runic Races come in by family, races as variants, docs/Races-Plan.md) the beastfolk are picked at
 		// the start (arachnid, avian, canine, feline, kitsune, serpen); the Hollow, the risen dead, are earned: they wake in one
 		// the dead killed and who got up again ({@link #hollowCheck}). Appended last: ordinals are in packets and life stories.
-		BEASTFOLK(0, Items.RABBIT_FOOT, Stats.Stat.AGILITY, Stats.Stat.ENDURANCE),
+		BEASTFOLK(true, 0, Items.RABBIT_FOOT, Stats.Stat.AGILITY, Stats.Stat.ENDURANCE),
 		HOLLOW(true, 0, Items.SKELETON_SKULL, Stats.Stat.ENDURANCE, Stats.Stat.GRIT),
 		// (Andy's nanite picks B2 to B7, 2026-12-09) the Swarm: a body part nanite, a mind kept as a stack. Earned: it wakes in a
 		// Tinkerer who dies with the Mad Tinkerer's nanites in them, or who has opened every nanite power ({@link Swarms}).
@@ -1227,6 +1231,25 @@ public final class Heritage {
 		List<String> keys = new ArrayList<>(player.getAttachedOrElse(UNLOCKED, List.of()));
 		keys.add(kind.key());
 		player.setAttached(UNLOCKED, List.copyOf(keys));
+	}
+
+	/**
+	 * Wakes earned heritage {@code kind} in {@code player} even while it is the blood they were born to: one who is Stoneborn
+	 * from before that blood was earned still has to wake it for a later life ({@link BloodWakes}). The toast comes as for
+	 * {@link #unlock}.
+	 */
+	static void unlockForLater(ServerPlayer player, Kind kind) {
+		List<String> keys = player.getAttachedOrElse(UNLOCKED, List.of());
+		if (kind == of(player) && !keys.contains(kind.key()) && kind.earned && !kind.brood) {
+			List<String> next = new ArrayList<>(keys);
+			next.add(kind.key());
+			player.setAttached(UNLOCKED, List.copyOf(next));
+			List<String> unshown = new ArrayList<>(player.getAttachedOrElse(UNSHOWN, List.of()));
+			unshown.add(kind.key());
+			player.setAttached(UNSHOWN, List.copyOf(unshown));
+			return;
+		}
+		unlock(player, kind);
 	}
 
 	/**
