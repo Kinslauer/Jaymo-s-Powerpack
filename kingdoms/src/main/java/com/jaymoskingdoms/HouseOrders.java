@@ -957,6 +957,37 @@ public final class HouseOrders {
 		save(server);
 	}
 
+	/**
+	 * {@code o}'s town fell (or is gone) with it still open: a house being built is dropped as {@link #lost} drops it (paid
+	 * back, a gift house offered again, the camp struck), and, when its site is loaded, its stakes pulled and what was
+	 * carted onto its pile put back in the crate ({@link Construction#cancel}); a planned gift house is offered again.
+	 * Then it leaves the book.
+	 */
+	private static void fell(ServerLevel level, @Nullable Faction f, Order o) {
+		MinecraftServer server = level.getServer();
+		if (o.stage == BUILDING) {
+			Works.Project p = f == null ? null : project(server, o);
+			if (p != null && of(server, f.id(), p) == o && siteLoaded(level, p, o)) {
+				Construction.cancel(level, f, p);
+			} else {
+				lost(level, o);
+			}
+		} else if (o.stage == PLANNED && o.gift) {
+			GiftHouses.reoffer(server, o.owner, o.faction);
+		}
+		all(server).remove(o.id);
+	}
+
+	/** Every chunk {@code p}'s stakes, {@code o}'s crate and its origin stand in is loaded. */
+	private static boolean siteLoaded(ServerLevel level, Works.Project p, Order o) {
+		for (BlockPos stake : p.stakes()) {
+			if (!Loaded.made(level, stake)) {
+				return false;
+			}
+		}
+		return Loaded.made(level, o.origin) && (o.crate == null || Loaded.made(level, o.crate));
+	}
+
 	// ---- calling off, handing over, mending -------------------------------------------------------------------------
 
 	private static long teardownFee(ServerLevel level, ServerPlayer player, Faction f, Order o) {
@@ -1177,7 +1208,7 @@ public final class HouseOrders {
 			Faction f = Factions.get(server, o.faction);
 			if (f == null || f.fallen()) {
 				if (o.active()) {
-					all(server).remove(o.id);
+					fell(level, f, o);
 					changed = true;
 				}
 				continue;
