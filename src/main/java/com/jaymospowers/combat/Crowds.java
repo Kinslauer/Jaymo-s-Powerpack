@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -143,6 +144,15 @@ public final class Crowds {
 			INCOMING.clear();
 			HOLDS.clear();
 			CHAINS.clear();
+		});
+		// The waiting tag is saved with the mob, but who is waiting is only known while it stays loaded: one that was
+		// waiting when its chunk unloaded or the server stopped came back still tagged with nothing to take the tag off,
+		// and never struck again. A mob loaded in is never in WAITING (it's a new object), so it waits only once a later
+		// step puts it back in line.
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof Mob m && !WAITING.contains(m)) {
+				m.removeTag(WAITING_TAG);
+			}
 		});
 	}
 
