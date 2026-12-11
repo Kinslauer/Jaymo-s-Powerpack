@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: start-deck-crash-watchdog-2026-12-08
 branch: none (operational task)
 with: 
