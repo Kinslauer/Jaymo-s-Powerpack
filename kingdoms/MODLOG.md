@@ -24260,3 +24260,7 @@ Archers' fire arrows, blood grabs, bounty bosses, crooks' muggings, legendary pa
 ## 0.19.22 (2026-12-11): Mannequins no longer crash the game with Cube Animals (#3141)
 
 Seeing a mannequin, such as the Mad Tinkerer's decoy, a nanite decoy or a Practice Dummy, no longer crashes your game.
+
+## 0.19.23 (2026-12-11): Whaler start no longer freezes the server (#3142)
+
+When a whaler start (or a new capital or second town) has to raise a town where none stands, the town is now laid out in the background instead of holding up the server, which could freeze it long enough to crash.
