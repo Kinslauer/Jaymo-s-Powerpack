@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.fishing;
 
+import com.jaymoskitchen.KMth;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -104,7 +105,7 @@ final class FishOnLine {
         double ox = line.cx - player.getX(), oz = line.cz - player.getZ();
         double len = Math.hypot(ox, oz);
         if (len > 1.0E-4D) {
-            double step = Mth.clamp(want - len, -FOLLOW, FOLLOW);
+            double step = KMth.clamp(want - len, -FOLLOW, FOLLOW);
             double nx = line.cx + ox / len * step, nz = line.cz + oz / len * step;
             // only through water (or lava): drawn in to the bank it stops at the edge, never dragged up onto land
             if (fluidAt(level, nx, line.fluidY, nz, line.fluid)) {
@@ -114,7 +115,7 @@ final class FishOnLine {
         }
         // a run swings it out to the side, and the line draws it back between runs
         boolean diving = run != 0 && FishRun.diving(player);
-        line.swing = run != 0 ? Mth.clamp(line.swing + FishRun.RUN_SPEED * state.strength() * run * 2.0D * (diving ? DIVE_SWING : 1.0D),
+        line.swing = run != 0 ? KMth.clamp(line.swing + FishRun.RUN_SPEED * state.strength() * run * 2.0D * (diving ? DIVE_SWING : 1.0D),
                 -SWING_MOST, SWING_MOST) : line.swing * SWING_BACK;
         double sideX = len > 1.0E-4D ? -oz / len : 0.0D, sideZ = len > 1.0E-4D ? ox / len : 0.0D;
         double tx = line.cx + sideX * line.swing, tz = line.cz + sideZ * line.swing;
@@ -133,16 +134,16 @@ final class FishOnLine {
         boolean held = fish instanceof Mob mob && mob.isNoAi();
         if (held) {
             // a big shark held without its AI is moved by hand
-            double dx = Mth.clamp((tx - fish.getX()) * STEER, -STEER_MOST, STEER_MOST);
-            double dz = Mth.clamp((tz - fish.getZ()) * STEER, -STEER_MOST, STEER_MOST);
-            double dy = Mth.clamp((ty - fish.getY()) * HOLD_DEPTH, -STEER_MOST, STEER_MOST);
+            double dx = KMth.clamp((tx - fish.getX()) * STEER, -STEER_MOST, STEER_MOST);
+            double dz = KMth.clamp((tz - fish.getZ()) * STEER, -STEER_MOST, STEER_MOST);
+            double dy = KMth.clamp((ty - fish.getY()) * HOLD_DEPTH, -STEER_MOST, STEER_MOST);
             fish.setPos(fish.getX() + dx, fish.getY() + dy, fish.getZ() + dz);
         } else {
             Vec3 v = fish.getDeltaMovement();
-            double vx = Mth.lerp(STEER * 2.0D, v.x, Mth.clamp((tx - fish.getX()) * STEER, -STEER_MOST, STEER_MOST));
-            double vz = Mth.lerp(STEER * 2.0D, v.z, Mth.clamp((tz - fish.getZ()) * STEER, -STEER_MOST, STEER_MOST));
+            double vx = Mth.lerp(STEER * 2.0D, v.x, KMth.clamp((tx - fish.getX()) * STEER, -STEER_MOST, STEER_MOST));
+            double vz = Mth.lerp(STEER * 2.0D, v.z, KMth.clamp((tz - fish.getZ()) * STEER, -STEER_MOST, STEER_MOST));
             // in the air on a leap it falls as it will; in the water it's held at the top
-            double vy = leaping ? v.y : Mth.lerp(thrash ? HOLD_DEPTH_THRASH : HOLD_DEPTH, v.y, Mth.clamp(ty - fish.getY(), -STEER_MOST, STEER_MOST));
+            double vy = leaping ? v.y : Mth.lerp(thrash ? HOLD_DEPTH_THRASH : HOLD_DEPTH, v.y, KMth.clamp(ty - fish.getY(), -STEER_MOST, STEER_MOST));
             fish.setDeltaMovement(vx, vy, vz);
             if (fish instanceof Mob mob) {
                 // the line steers it now, not its wandering
@@ -178,7 +179,7 @@ final class FishOnLine {
             send(level, lava ? ParticleTypes.SMOKE : ParticleTypes.BUBBLE, fish.getX(), y - 0.2D, fish.getZ(), 4, w, 0.1D, 0.05D);
         } else if (run != 0 && fish.getY() + fish.getBbHeight() < y - 1.0D) {
             // deep on a dive: bubbles rising from it
-            send(level, lava ? ParticleTypes.SMOKE : ParticleTypes.BUBBLE_COLUMN_UP, fish.getX(), fish.getY() + fish.getBbHeight(), fish.getZ(), 2, w, 0.1D, 0.05D);
+            send(level, lava ? ParticleTypes.SMOKE : net.minecraft.core.particles.BubbleColumnUpParticleOptions.HALF_POP, fish.getX(), fish.getY() + fish.getBbHeight(), fish.getZ(), 2, w, 0.1D, 0.05D);
         } else if (run != 0) {
             send(level, lava ? ParticleTypes.SMOKE : ParticleTypes.FISHING, fish.getX(), y, fish.getZ(), 3, w, 0.0D, 0.02D);
             send(level, lava ? ParticleTypes.LAVA : ParticleTypes.SPLASH, fish.getX(), y, fish.getZ(), 2, w, 0.05D, 0.1D);

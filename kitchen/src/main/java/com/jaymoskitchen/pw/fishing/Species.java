@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.fishing;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.core.Solar;
 import java.util.HashMap;
 import java.util.Map;
@@ -417,6 +418,6 @@ public enum Species {
 
 	/** How much bigger than its kind's usual a fish of {@code kg} is drawn (the scale attribute). */
 	public float scaleFor(float kg) {
-		return Mth.clamp((float) Math.cbrt(kg / usualKg()), 0.45F, 2.6F);
+		return KMth.clamp((float) Math.cbrt(kg / usualKg()), 0.45F, 2.6F);
 	}
 }

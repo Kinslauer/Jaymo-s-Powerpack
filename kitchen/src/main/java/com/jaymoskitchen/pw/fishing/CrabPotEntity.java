@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.fishing;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.pw.core.Solar;
 import java.util.ArrayList;
 import java.util.List;
@@ -194,7 +195,7 @@ public class CrabPotEntity extends BlockEntity {
 		if (--meals <= 0) {
 			baitItem = ItemStack.EMPTY;
 		}
-		level.playSound(null, worldPosition, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.4F, 1.4F);
+		level.playSound(null, worldPosition, BlockSfx.hit(SoundEvents.WOOD), SoundSource.BLOCKS, 0.4F, 1.4F);
 		changed();
 	}
 
@@ -247,7 +248,7 @@ public class CrabPotEntity extends BlockEntity {
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+	public CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider registries) {
 		TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
 		saveAdditional(out);
 		return out.buildResult();

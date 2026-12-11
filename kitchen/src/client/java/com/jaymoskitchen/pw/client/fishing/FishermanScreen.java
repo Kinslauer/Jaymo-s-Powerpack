@@ -67,7 +67,9 @@ final class FishermanScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float a) {
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+		float a = graphics.partialTicks();
 		int x = left(), y = topY();
 		UiStyle.panel(graphics, x, y, W, H, ACCENT);
 		UiStyle.header(graphics, font, x, y, W, new ItemStack(Items.FISHING_ROD), Component.translatable("screen.jaymoskitchen.fisherman"),

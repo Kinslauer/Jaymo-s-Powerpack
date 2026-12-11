@@ -51,7 +51,7 @@ public class TackleBenchMenu extends AbstractContainerMenu {
 	public TackleBenchMenu(int id, Inventory inventory, ContainerLevelAccess access) {
 		super(TYPE, id);
 		this.access = access;
-		this.addSlot(new Slot(inputs, ROD, AT[ROD][0], AT[ROD][1]) {
+		this.addSlot(new Slot(inputs, ROD, AT[ROD][0], AT[ROD][1], Slot.Section.INPUT) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return HookBait.isRod(stack);
@@ -62,25 +62,25 @@ public class TackleBenchMenu extends AbstractContainerMenu {
 				return 1;
 			}
 		});
-		this.addSlot(new Slot(inputs, HOOK, AT[HOOK][0], AT[HOOK][1]) {
+		this.addSlot(new Slot(inputs, HOOK, AT[HOOK][0], AT[HOOK][1], Slot.Section.INPUT) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return stack.is(FishTackle.BARBED_HOOK);
 			}
 		});
-		this.addSlot(new Slot(inputs, LINE, AT[LINE][0], AT[LINE][1]) {
+		this.addSlot(new Slot(inputs, LINE, AT[LINE][0], AT[LINE][1], Slot.Section.INPUT) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return stack.is(FishTackle.BRAIDED_LINE) || stack.is(FishTackle.WEIGHTED_LINE);
 			}
 		});
-		this.addSlot(new Slot(inputs, BEAD, AT[BEAD][0], AT[BEAD][1]) {
+		this.addSlot(new Slot(inputs, BEAD, AT[BEAD][0], AT[BEAD][1], Slot.Section.INPUT) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return stack.has(DataComponents.DYE);
 			}
 		});
-		this.addSlot(new Slot(result, 0, AT[RESULT][0], AT[RESULT][1]) {
+		this.addSlot(new Slot(result, 0, AT[RESULT][0], AT[RESULT][1], Slot.Section.RESULT) {
 			@Override
 			public boolean mayPlace(ItemStack stack) {
 				return false;

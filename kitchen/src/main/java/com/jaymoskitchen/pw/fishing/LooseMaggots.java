@@ -65,7 +65,7 @@ public final class LooseMaggots {
 			BlockState ground = level.getBlockState(below);
 			if (!ground.isAir()) {
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), item.getX(), item.getY() + 0.05, item.getZ(), 4, 0.1, 0.02, 0.1, 0.05);
-				level.playSound(null, item.getX(), item.getY(), item.getZ(), ground.getSoundType().getHitSound(), SoundSource.NEUTRAL, 0.3F, 1.5F);
+				level.playSound(null, item.getX(), item.getY(), item.getZ(), com.jaymoskitchen.BlockSfx.hitOf(ground, level), SoundSource.NEUTRAL, 0.3F, 1.5F);
 			}
 		}
 		item.discard();

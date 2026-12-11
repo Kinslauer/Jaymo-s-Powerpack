@@ -26,8 +26,10 @@ public class TackleBenchScreen extends AbstractContainerScreen<TackleBenchMenu> 
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-		super.extractBackground(graphics, mouseX, mouseY, a);
+	public void extractBackground(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
+		float a = graphics.partialTicks();
+		super.extractBackground(graphics);
 		int x = this.leftPos, y = this.topPos;
 		UiStyle.panel(graphics, x, y, this.imageWidth, this.imageHeight, ACCENT);
 		UiStyle.slots(graphics, this.menu.slots, x, y);
@@ -46,7 +48,8 @@ public class TackleBenchScreen extends AbstractContainerScreen<TackleBenchMenu> 
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+	protected void extractLabels(GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
 		graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, ACCENT);
 		graphics.text(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, UiStyle.DIM);
 	}

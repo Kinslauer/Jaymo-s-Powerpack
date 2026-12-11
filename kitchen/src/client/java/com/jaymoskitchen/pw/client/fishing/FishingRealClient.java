@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.fishing;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.client.UiStyle;
 import com.jaymoskitchen.client.hud.HudStyle;
 import com.jaymoskitchen.pw.JaymosPowers;
@@ -103,17 +104,17 @@ public final class FishingRealClient {
         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS,
                 JaymosPowers.id("fishing_tension"), FishingRealClient::render);
         // (0.21.62) the skipjack tuna
-        net.minecraft.client.renderer.entity.EntityRenderers.register(com.jaymoskitchen.pw.fishing.Skipjack.SKIPJACK, SkipjackRenderer::new);
+        com.jaymoskitchen.client.ClientReg.entity(com.jaymoskitchen.pw.fishing.Skipjack.SKIPJACK, SkipjackRenderer::new);
         // (Track C) every new species with its own model, and (Track B leftovers, D) the angler's blocks
         for (java.util.Map.Entry<com.jaymoskitchen.pw.fishing.Species, net.minecraft.world.entity.EntityType<?>> e
                 : com.jaymoskitchen.pw.fishing.FishSpecies.types().entrySet()) {
             register(e.getValue(), e.getKey());
         }
-        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.jaymoskitchen.pw.fishing.FishingBlocks.ROD_POD_ENTITY, RodPodRenderer::new);
-        net.minecraft.client.renderer.blockentity.BlockEntityRenderers.register(com.jaymoskitchen.pw.fishing.FishingBlocks.TROPHY_PLAQUE_ENTITY,
+        com.jaymoskitchen.client.ClientReg.blockEntity(com.jaymoskitchen.pw.fishing.FishingBlocks.ROD_POD_ENTITY, RodPodRenderer::new);
+        com.jaymoskitchen.client.ClientReg.blockEntity(com.jaymoskitchen.pw.fishing.FishingBlocks.TROPHY_PLAQUE_ENTITY,
                 TrophyPlaqueRenderer::new);
         // the tackle bench's screen, and what is fitted to a rod
-        net.minecraft.client.gui.screens.MenuScreens.register(com.jaymoskitchen.pw.fishing.TackleBenchMenu.TYPE, TackleBenchScreen::new);
+        com.jaymoskitchen.client.ClientReg.menu(com.jaymoskitchen.pw.fishing.TackleBenchMenu.TYPE, TackleBenchScreen::new);
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
             com.jaymoskitchen.pw.fishing.FishTackle.Fit fit = com.jaymoskitchen.pw.fishing.FishTackle.fit(stack);
             int at = Math.min(1, lines.size());
@@ -195,7 +196,7 @@ public final class FishingRealClient {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static void register(net.minecraft.world.entity.EntityType<?> type, com.jaymoskitchen.pw.fishing.Species species) {
-        net.minecraft.client.renderer.entity.EntityRenderers.register((net.minecraft.world.entity.EntityType) type,
+        com.jaymoskitchen.client.ClientReg.entity((net.minecraft.world.entity.EntityType) type,
                 context -> new WildFishRenderer<>(context, species));
     }
 
@@ -282,7 +283,7 @@ public final class FishingRealClient {
      * gold notch on it, a run's way a chevron at its end), the fish's fight left in pips, the drag in diamonds, and the line
      * out in metres. The keys show under it for the first moments of a fight.
      */
-    private static void render(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+    private static void render(GuiGraphicsExtractor graphics) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         if (player == null) {
@@ -333,7 +334,7 @@ public final class FishingRealClient {
         Component fightLabel = Component.translatable("hud.jaymoskitchen.fishing.fight");
         graphics.text(font, fightLabel, x + 7, rowY, INK_LIGHT, true);
         int pipX = x + 10 + font.width(fightLabel);
-        int lit = Mth.ceil(Mth.clamp(state.energy(), 0.0F, 1.0F) * PIPS);
+        int lit = Mth.ceil(KMth.clamp(state.energy(), 0.0F, 1.0F) * PIPS);
         for (int i = 0; i < PIPS; i++) {
             int px = pipX + i * 4;
             graphics.fill(px, rowY + 2, px + 3, rowY + 5, i < lit ? INK_LIGHT : DIM_PIP);
@@ -369,7 +370,7 @@ public final class FishingRealClient {
     private static void rope(GuiGraphicsExtractor graphics, int x, int y, int w, float share, int colour) {
         graphics.fill(x - 1, y - 1, x + w + 1, y + ROPE_H + 1, 0xC0000000);
         graphics.fill(x, y, x + w, y + ROPE_H, ROPE_SLACK);
-        int filled = Math.round(w * Mth.clamp(share, 0.0F, 1.0F));
+        int filled = Math.round(w * KMth.clamp(share, 0.0F, 1.0F));
         graphics.fill(x, y, x + filled, y + ROPE_H, colour);
         int twist = HudStyle.mix(colour, 0xFF000000, 0.35F);
         for (int px = 0; px < filled; px++) {

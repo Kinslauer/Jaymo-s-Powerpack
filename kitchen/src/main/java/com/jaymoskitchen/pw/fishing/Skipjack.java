@@ -65,7 +65,7 @@ public class Skipjack extends AbstractSchoolingFish {
         BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTags.IS_OCEAN).and(ctx -> !ctx.getBiomeKey().identifier().getPath().contains("frozen")),
                 MobCategory.WATER_AMBIENT, SKIPJACK, SPAWN_WEIGHT, SCHOOL_MIN, SCHOOL_MAX);
         ResourceKey<Item> egg = ResourceKey.create(Registries.ITEM, JaymosPowers.id("skipjack_spawn_egg"));
-        SKIPJACK_SPAWN_EGG = Registry.register(BuiltInRegistries.ITEM, egg, new SpawnEggItem(new Item.Properties().setId(egg).spawnEgg(SKIPJACK)));
+        SKIPJACK_SPAWN_EGG = Registry.register(BuiltInRegistries.ITEM, egg, new SpawnEggItem(new Item.Properties().setId(egg).spawns(SKIPJACK)));
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> output.accept(SKIPJACK_SPAWN_EGG));
     }
 

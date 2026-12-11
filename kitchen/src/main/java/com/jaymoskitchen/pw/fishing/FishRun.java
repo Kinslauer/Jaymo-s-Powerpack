@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.fishing;
 
+import com.jaymoskitchen.KMth;
 import com.mojang.serialization.Codec;
 import com.jaymoskitchen.pw.JaymosPowers;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -138,7 +139,7 @@ public final class FishRun {
         RandomSource random = player.getRandom();
         boolean held = fish instanceof Mob mob && mob.isNoAi();
         // (2026-11-23) a tired fish rests longer between its runs
-        float tired = 1.0F + TIRED_GAP * (1.0F - Mth.clamp(state.energy(), 0.0F, 1.0F));
+        float tired = 1.0F + TIRED_GAP * (1.0F - KMth.clamp(state.energy(), 0.0F, 1.0F));
         if (run.dir != 0 && now >= run.endsAt) {
             run.dir = 0;
             run.nextAt = now + Math.round(Mth.nextInt(random, RUN_GAP_LEAST, RUN_GAP_MOST) * tired / (0.5F + state.strength()));
@@ -164,7 +165,7 @@ public final class FishRun {
                     run.jumpUntil = now + JUMP_TICKS;
                 } else if (fish.isInWater() || held) {
                     // (2026-11-26) or it sounds, down for the bottom
-                    float fresh = 1.0F - DIVE_TIRED * (1.0F - Mth.clamp(state.energy(), 0.0F, 1.0F));
+                    float fresh = 1.0F - DIVE_TIRED * (1.0F - KMth.clamp(state.energy(), 0.0F, 1.0F));
                     run.dive = random.nextFloat() < DIVE_CHANCE * fresh;
                 }
             }
@@ -260,7 +261,7 @@ public final class FishRun {
     /** The rod's drag step, 1..{@link #DRAG_STEPS}. */
     public static int drag(ItemStack rod) {
         Integer drag = DRAG == null ? null : rod.get(DRAG);
-        return drag == null ? DRAG_DEFAULT : Mth.clamp(drag, 1, DRAG_STEPS);
+        return drag == null ? DRAG_DEFAULT : KMth.clamp(drag, 1, DRAG_STEPS);
     }
 
     /** Whether {@code stack} is a fishing rod (vanilla or metal). */
@@ -286,7 +287,7 @@ public final class FishRun {
             return;
         }
         int was = drag(rod);
-        int next = delta == 0 ? was % DRAG_STEPS + 1 : Mth.clamp(was + delta, 1, DRAG_STEPS);
+        int next = delta == 0 ? was % DRAG_STEPS + 1 : KMth.clamp(was + delta, 1, DRAG_STEPS);
         rod.set(DRAG, next);
         player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.fishing.drag", next, DRAG_STEPS)
                 .withStyle(ChatFormatting.AQUA));

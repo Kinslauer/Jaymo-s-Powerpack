@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.fishing;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.mojang.serialization.Codec;
 import java.util.HashMap;
@@ -110,7 +111,7 @@ public final class IceFishing {
 		level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5,
 			24, 0.3, 0.1, 0.3, 0.1);
 		level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
-		level.playSound(null, pos, SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.8F, 0.8F);
+		level.playSound(null, pos, BlockSfx.breakOf(SoundEvents.GLASS), SoundSource.BLOCKS, 0.8F, 0.8F);
 		Map<BlockPos, Long> holes = new HashMap<>(level.getAttachedOrElse(HOLES, Map.of()));
 		long now = level.getGameTime();
 		holes.values().removeIf(until -> until <= now);
@@ -188,7 +189,7 @@ public final class IceFishing {
 				return;
 			}
 			if (ticksRemaining % 8 == 0) {
-				level.playSound(player, hit.getBlockPos(), SoundEvents.GLASS_HIT, SoundSource.BLOCKS, 0.6F, 0.7F);
+				level.playSound(player, hit.getBlockPos(), BlockSfx.hit(SoundEvents.GLASS), SoundSource.BLOCKS, 0.6F, 0.7F);
 			}
 		}
 

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.fishing;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.mojang.serialization.Codec;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -93,7 +94,7 @@ public final class FishCatch {
         WEIGHT = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosPowers.id("fish_weight"),
                 DataComponentType.<Float>builder().persistent(Codec.FLOAT).networkSynchronized(ByteBufCodecs.FLOAT).build());
         CATCH = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosPowers.id("fish_catch"),
-                DataComponentType.<Info>builder().persistent(Info.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(Info.CODEC)).build());
+                DataComponentType.<Info>builder().persistent(Info.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(Info.CODEC, net.minecraft.nbt.NbtAccounter::defaultQuota)).build());
         TUNA = food("tuna", TUNA_FOOD, RAW_SATURATION);
         TUNA_STEAK = food("tuna_steak", TUNA_STEAK_FOOD, RAW_SATURATION);
         COOKED_TUNA_STEAK = food("cooked_tuna_steak", COOKED_TUNA_STEAK_FOOD, COOKED_SATURATION);
@@ -130,7 +131,7 @@ public final class FishCatch {
 
     /** {@code kg} as it runs over {@code depth} blocks of water ({@link #DEEP_MOST}), held to {@code most}. */
     public static float deeper(float kg, int depth, float most) {
-        float deep = 1.0F + (DEEP_MOST - 1.0F) * Mth.clamp((depth - DEEP_FROM) / (float) (DEEP_FULL - DEEP_FROM), 0.0F, 1.0F);
+        float deep = 1.0F + (DEEP_MOST - 1.0F) * KMth.clamp((depth - DEEP_FROM) / (float) (DEEP_FULL - DEEP_FROM), 0.0F, 1.0F);
         float grown = Math.min(Math.max(kg, most), kg * deep);
         return grown < 1.0F ? Math.round(grown * 100.0F) / 100.0F : Math.round(grown * 10.0F) / 10.0F;
     }
@@ -152,7 +153,7 @@ public final class FishCatch {
     /** How much harder (or softer) a fish of {@code kind} weighing {@code kg} pulls than one of its usual size. */
     public static float pull(int kind, float kg) {
         Species sp = Species.of(kind);
-        return sp == null ? 1.0F : Mth.clamp(kg / sp.usualKg(), PULL_LEAST, PULL_MOST);
+        return sp == null ? 1.0F : KMth.clamp(kg / sp.usualKg(), PULL_LEAST, PULL_MOST);
     }
 
     /** What landing a fish of {@code kind} weighing {@code kg} gives, or empty (another mod's fish gives its own drops). */
@@ -180,7 +181,7 @@ public final class FishCatch {
     }
 
     private static int sharkCuts(float kg) {
-        return Mth.clamp(Math.round(kg / SHARK_KG_PER_CUT), SHARK_CUTS_LEAST, SHARK_CUTS_MOST);
+        return KMth.clamp(Math.round(kg / SHARK_KG_PER_CUT), SHARK_CUTS_LEAST, SHARK_CUTS_MOST);
     }
 
     /** (Track D) Put the catch's story on {@code stack}: species, weight, length, angler, day, alive for a while, a legend's name. */

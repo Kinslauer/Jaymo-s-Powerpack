@@ -81,7 +81,7 @@ public final class FishSpecies {
 			BY_TYPE.put(type, sp);
 			TYPES.put(sp, type);
 			ResourceKey<Item> egg = ResourceKey.create(Registries.ITEM, JaymosPowers.id(sp.id + "_spawn_egg"));
-			Item eggItem = Registry.register(BuiltInRegistries.ITEM, egg, new SpawnEggItem(new Item.Properties().setId(egg).spawnEgg(type)));
+			Item eggItem = Registry.register(BuiltInRegistries.ITEM, egg, new SpawnEggItem(new Item.Properties().setId(egg).spawns(type)));
 			CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> output.accept(eggItem));
 			if (sp.fillet != Species.Fillet.NONE) {
 				boolean shell = sp.fillet == Species.Fillet.SHELL;
@@ -205,7 +205,7 @@ public final class FishSpecies {
 		for (int far = 0; far <= HILLS_NEAR; far += HILLS_STEP) {
 			for (int i = 0; i < (far == 0 ? 1 : 8); i++) {
 				double a = Math.PI / 4.0 * i;
-				Holder<Biome> biome = level.getLevel().getUncachedNoiseBiome(QuartPos.fromBlock(pos.getX() + (int) (Math.cos(a) * far)),
+				Holder<Biome> biome = level.getLevel().getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(level.getLevel().getChunkSource().randomState()).getNoiseBiome(QuartPos.fromBlock(pos.getX() + (int) (Math.cos(a) * far)),
 					QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ() + (int) (Math.sin(a) * far)));
 				if (biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(BiomeTags.IS_HILL)) {
 					return true;

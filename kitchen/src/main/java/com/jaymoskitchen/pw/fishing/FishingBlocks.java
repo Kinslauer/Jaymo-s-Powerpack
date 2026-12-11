@@ -27,7 +27,7 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -64,11 +64,11 @@ public final class FishingBlocks {
 	}
 
 	static void init() {
-		ROD_POD = block("rod_pod", p -> new Kind(p, Kind.POD), BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.METAL).noOcclusion());
-		CRAB_POT = block("crab_pot", p -> new Kind(p, Kind.POT), BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD).noOcclusion());
-		KEEPNET = block("keepnet", p -> new Kind(p, Kind.NET), BlockBehaviour.Properties.of().strength(0.6F).sound(SoundType.WOOL).noOcclusion());
+		ROD_POD = block("rod_pod", p -> new Kind(p, Kind.POD), BlockBehaviour.Properties.of().strength(1.0F).sound(BlockSoundSets.METAL).noOcclusion());
+		CRAB_POT = block("crab_pot", p -> new Kind(p, Kind.POT), BlockBehaviour.Properties.of().strength(1.0F).sound(BlockSoundSets.WOOD).noOcclusion());
+		KEEPNET = block("keepnet", p -> new Kind(p, Kind.NET), BlockBehaviour.Properties.of().strength(0.6F).sound(BlockSoundSets.WOOL).noOcclusion());
 		TROPHY_PLAQUE = block("trophy_plaque", p -> new Kind(p, Kind.PLAQUE),
-			BlockBehaviour.Properties.of().strength(1.0F).sound(SoundType.WOOD).noOcclusion());
+			BlockBehaviour.Properties.of().strength(1.0F).sound(BlockSoundSets.WOOD).noOcclusion());
 		ROD_POD_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosPowers.id("rod_pod"),
 			new BlockEntityType<>(RodPodEntity::new, Set.of(ROD_POD)));
 		CRAB_POT_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, JaymosPowers.id("crab_pot"),
@@ -173,7 +173,7 @@ public final class FishingBlocks {
 
 		@Override
 		protected FluidState getFluidState(BlockState state) {
-			return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
+			return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
 		}
 
 		@Override

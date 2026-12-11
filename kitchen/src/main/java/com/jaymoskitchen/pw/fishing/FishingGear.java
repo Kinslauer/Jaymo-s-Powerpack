@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.fishing;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.pw.JaymosPowers;
 import java.util.ArrayList;
 import java.util.List;
@@ -111,7 +112,7 @@ public final class FishingGear {
                 player.spawnAtLocation(level, item, 1.0F);
             }
         }
-        level.playSound(null, hook.getX(), hook.getY(), hook.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.NEUTRAL, 0.8F, 0.8F);
+        level.playSound(null, hook.getX(), hook.getY(), hook.getZ(), BlockSfx.place(SoundEvents.CHAIN), SoundSource.NEUTRAL, 0.8F, 0.8F);
         player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.fishing.magnet_snag").withStyle(ChatFormatting.GOLD));
         hook.discard();
         player.fishing = null;

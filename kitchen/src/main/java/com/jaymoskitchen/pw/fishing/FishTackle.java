@@ -18,7 +18,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootPool;
@@ -76,7 +76,7 @@ public final class FishTackle {
 
 	static void init() {
 		FIT = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosPowers.id("rod_fit"),
-			DataComponentType.<Fit>builder().persistent(Fit.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(Fit.CODEC)).build());
+			DataComponentType.<Fit>builder().persistent(Fit.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(Fit.CODEC, net.minecraft.nbt.NbtAccounter::defaultQuota)).build());
 		HINT = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, JaymosPowers.id("note_hint"),
 			DataComponentType.<String>builder().persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8).build());
 		BARBED_HOOK = Tackle.register("barbed_hook", new Item(Tackle.props("barbed_hook")));
@@ -86,7 +86,7 @@ public final class FishTackle {
 		TORN_NOTE = Registry.register(BuiltInRegistries.ITEM, noteKey, new TornNote(new Item.Properties().setId(noteKey)));
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, JaymosPowers.id("tackle_bench"));
 		TACKLE_BENCH = Registry.register(BuiltInRegistries.BLOCK, key,
-			new TackleBenchBlock(BlockBehaviour.Properties.of().setId(key).strength(2.0F).sound(SoundType.WOOD)));
+			new TackleBenchBlock(BlockBehaviour.Properties.of().setId(key).strength(2.0F).sound(BlockSoundSets.WOOD)));
 		ResourceKey<Item> benchItem = ResourceKey.create(Registries.ITEM, JaymosPowers.id("tackle_bench"));
 		Registry.register(BuiltInRegistries.ITEM, benchItem,
 			new net.minecraft.world.item.BlockItem(TACKLE_BENCH, new Item.Properties().setId(benchItem).useBlockDescriptionPrefix()));
