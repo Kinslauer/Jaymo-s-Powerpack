@@ -74,7 +74,7 @@ public final class RaceHoldClient {
 		boolean rubber = player != null && rubber(player);
 		boolean down = player != null && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && !player.isSpectator()
 			&& player.getMainHandItem().isEmpty() && (lineage == ZFighterLineage.VERDANT || lineage == ZFighterLineage.FROST || ember || blood || rubber)
-			&& !com.jaymospowers.power.nanite.form.PunchRules.canPunch(player)
+			&& !punchTakes(player, lineage, ember, blood, rubber)
 			&& (claims(minecraft, player) || ember && EmberKindleClient.kindling() || blood && HeritageMovesClient.charging()
 			|| lineage == ZFighterLineage.FROST && fired) && !yielded(player);
 		// (0.14.0) Kindle times itself; (0.15.72) so do Thunderclap and Sunflare
@@ -165,8 +165,9 @@ public final class RaceHoldClient {
 		int lineage = ZFighterLineage.of(player);
 		boolean ember = EmberKindle.ember(player);
 		boolean blood = HeritageMoves.blood(player) != HeritageMoves.NONE;
-		if (lineage != ZFighterLineage.VERDANT && lineage != ZFighterLineage.FROST && !ember && !blood && !rubber(player)
-			|| com.jaymospowers.power.nanite.form.PunchRules.canPunch(player)) {
+		boolean rubber = rubber(player);
+		if (lineage != ZFighterLineage.VERDANT && lineage != ZFighterLineage.FROST && !ember && !blood && !rubber
+			|| punchTakes(player, lineage, ember, blood, rubber)) {
 			return false;
 		}
 		HitResult hit = minecraft.hitResult;
@@ -197,9 +198,38 @@ public final class RaceHoldClient {
 			return true;
 		}
 		int lineage = ZFighterLineage.of(player);
-		return (lineage == ZFighterLineage.VERDANT || lineage == ZFighterLineage.FROST || EmberKindle.ember(player)
-			|| HeritageMoves.blood(player) != HeritageMoves.NONE || rubber(player)) && claims(minecraft, player)
-			&& !yielded(player) && !com.jaymospowers.power.nanite.form.PunchRules.canPunch(player);
+		boolean ember = EmberKindle.ember(player);
+		boolean blood = HeritageMoves.blood(player) != HeritageMoves.NONE;
+		boolean rubber = rubber(player);
+		return (lineage == ZFighterLineage.VERDANT || lineage == ZFighterLineage.FROST || ember || blood || rubber) && claims(minecraft, player)
+			&& !yielded(player) && !punchTakes(player, lineage, ember, blood, rubber);
+	}
+
+	/**
+	 * (Andy's nanite pick p7) Whether the nanite long punch takes this race hold over: only the stretch (a Verdant's, or a
+	 * Rubber-folk's reach for a ledge), and only while the long punch can be thrown. A Frost-born's ice prison, an Emberborn's
+	 * Kindle and Backdraft, a Stormborn's Thunderclap and a Dawnborn's Sunflare keep their hold, and the long punch stands
+	 * aside for them ({@link #keeps}).
+	 */
+	static boolean punchTakes(Player player, int lineage, boolean ember, boolean blood, boolean rubber) {
+		return !ember && !blood && (lineage == ZFighterLineage.VERDANT || rubber && lineage != ZFighterLineage.FROST)
+			&& com.jaymospowers.power.nanite.form.PunchRules.canPunch(player);
+	}
+
+	/**
+	 * Whether a Frost-born's, Emberborn's, Stormborn's or Dawnborn's own hold has the left mouse now (it's held): the same test
+	 * as this class's tick, for these races alone. The nanite long punch stands aside while it does ({@code PunchClient}); the
+	 * stretch is not one of these, as the long punch takes it over ({@link #punchTakes}).
+	 */
+	public static boolean keeps(Minecraft minecraft, Player player) {
+		int lineage = ZFighterLineage.of(player);
+		boolean ember = EmberKindle.ember(player);
+		boolean blood = HeritageMoves.blood(player) != HeritageMoves.NONE;
+		if (lineage != ZFighterLineage.FROST && !ember && !blood || player.isSpectator() || !player.getMainHandItem().isEmpty()) {
+			return false;
+		}
+		return (claims(minecraft, player) || ember && EmberKindleClient.kindling() || blood && HeritageMovesClient.charging()
+			|| lineage == ZFighterLineage.FROST && fired) && !yielded(player);
 	}
 
 	/**

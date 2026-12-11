@@ -78,7 +78,8 @@ public final class PunchClient {
 
 	/**
 	 * Whether the long punch has the left hold now: not at a block in reach (that's digging), nor at someone downed (the
-	 * execution's), nor crouch + punch with kinetic charge to let out; and Sneak held where a plain hold is something else's.
+	 * execution's), nor crouch + punch with kinetic charge to let out, nor while a race's own hold has it (not the stretch's);
+	 * and Sneak held where a plain hold is something else's.
 	 */
 	public static boolean claims(final Minecraft minecraft, final Player player) {
 		final HitResult hit = minecraft.hitResult;
@@ -87,6 +88,11 @@ public final class PunchClient {
 		}
 		if (player.isShiftKeyDown() && NanoAttachments.get(player).feature(NanoFeatures.KINETIC)
 			&& NanoAttachments.charge(player) >= KineticRules.MIN_RELEASE) {
+			return false;
+		}
+		// (pick p7) the long punch takes over only the Verdant and Rubber-folk stretch: a Frost-born's, Emberborn's, Stormborn's
+		// or Dawnborn's own hold keeps the click while it has it
+		if (com.jaymospowers.client.power.zfighter.RaceHoldClient.keeps(minecraft, player)) {
 			return false;
 		}
 		return player.isShiftKeyDown() || !secondary(player);
