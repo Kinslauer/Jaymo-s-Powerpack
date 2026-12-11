@@ -168,7 +168,6 @@ public class NaniteBodyClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {
 			if (renderer instanceof net.minecraft.client.renderer.entity.player.AvatarRenderer<?> avatar) {
 				helper.register(new com.jaymospowers.client.power.nanite.look.ThrustJets(jetParent(avatar)));
-				helper.register(new com.jaymospowers.client.power.nanite.look.NaniteLegs(jetParent(avatar)));
 				helper.register(com.jaymospowers.client.power.nanite.look.NaniteArmor.layer(jetParent(avatar), context));
 				helper.register(new com.jaymospowers.client.power.nanite.look.GrappleStrand(jetParent(avatar)));
 				helper.register(new com.jaymospowers.client.power.nanite.look.GrabStrand(jetParent(avatar)));
@@ -181,6 +180,8 @@ public class NaniteBodyClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.BarrageLook::draw);
 		// the nano tool's other hand: drops popping out of dug blocks, and in first person your grabbing arm
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.GrabStrand::draw);
+		// the legs form's tail of cubes (and its changes), out in the world so it shows whoever draws the body, first person too
+		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.NaniteTail::draw);
 		// a decoy's cubes flying back, out in the world (they show from anywhere, first person too)
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.look.DecoyStream::draw);
 		net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.COLLECT_SUBMITS.register(com.jaymospowers.client.power.nanite.seed.SeedLook::draw);

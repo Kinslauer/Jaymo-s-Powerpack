@@ -1959,6 +1959,12 @@ public final class NanoServer {
 
 	/** The sound of changing form (everyone nearby hears it). */
 	private static void formSound(final ServerPlayer player, final NanoForm from, final NanoForm to) {
+		// (Andy 2026-12-11, pick c5) every change, both ways, carries the swarm's soft rustle of cubes under its own sound
+		final boolean swarmy = to == NanoForm.SWARM || to == NanoForm.SAY
+			|| to == NanoForm.HUMAN && (from == NanoForm.SWARM || from == NanoForm.WALL || from == NanoForm.BRIDGE || from == NanoForm.SAY);
+		if (!swarmy) {
+			play(player, NanoSounds.GATHER, 0.28F, 1.3F + player.getRandom().nextFloat() * 0.15F);
+		}
 		switch (to) {
 			// (the everyday ones are quieter: they happen all the time while moving about)
 			case GLIDER -> play(player, NanoSounds.GLIDE, 0.55F, 0.95F + player.getRandom().nextFloat() * 0.1F);
