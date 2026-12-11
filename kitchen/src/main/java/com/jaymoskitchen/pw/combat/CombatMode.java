@@ -662,8 +662,8 @@ public final class CombatMode {
 
 	/**
 	 * What the blow did to {@code target}: a player flinches (a riposte, or a swing already coming out, trades instead); a
-	 * mob's poise takes the blow ({@link ClashPoise}) and it swings back, and the blow that breaks it flinches it and spoils
-	 * its wind-up.
+	 * mob's poise takes the blow ({@link ClashPoise}), twitches ({@code HitReactions#twitch}) and swings back, and the blow
+	 * that breaks it flinches it and spoils its wind-up.
 	 */
 	private static void flinch(ServerPlayer player, LivingEntity target, boolean heavy) {
 		if (target instanceof ServerPlayer victim) {
@@ -671,7 +671,12 @@ public final class CombatMode {
 			Swing swing = state == null ? null : state.swing;
 			long now = victim.level().getGameTime();
 			if (swing != null && !swing.landed && (swing.riposte && now - swing.start < swing.impact
-				|| now - swing.start >= swing.impact - 1 || HyperArmor.absorbs(victim, player, swing.start))) {
+				|| now - swing.start >= swing.impact - 1)) {
+				return;
+			}
+			if (swing != null && !swing.landed && HyperArmor.absorbs(victim, player, swing.start)) {
+				// armour heavy enough to carry the wind-up through it: no flinch, only the twitch that shows the blow landed
+				com.jaymoskitchen.pw.core.HitReactions.twitch(victim, player);
 				return;
 			}
 			flinchPlayer(victim, swing != null && !swing.landed);
@@ -685,6 +690,9 @@ public final class CombatMode {
 			com.jaymoskitchen.pw.power.darktide.DarktideStatus.stun(mob, Tempo.MOB_FLINCH);
 		} else {
 			Tempo.answer(mob, player);
+			// its poise took it: no stagger and its swing goes on, but it twitches, so the blow reads as landed (Andy,
+			// 2026-12-11: "theres no hit feedback on a poise hit so the player thinks thayre doing no damage")
+			com.jaymoskitchen.pw.core.HitReactions.twitch(mob, player);
 		}
 	}
 
@@ -886,8 +894,12 @@ public final class CombatMode {
 		Swing swing = state.swing != null && !state.swing.landed ? state.swing : null;
 		long now = player.level().getGameTime();
 		if (swing != null) {
-			if (swing.riposte && now - swing.start < swing.impact || now - swing.start >= swing.impact - 1
-				|| HyperArmor.absorbs(player, swing.start)) {
+			if (swing.riposte && now - swing.start < swing.impact || now - swing.start >= swing.impact - 1) {
+				return;
+			}
+			if (HyperArmor.absorbs(player, swing.start)) {
+				// carried through in heavy armour: only the twitch that shows the blow landed
+				com.jaymoskitchen.pw.core.HitReactions.twitch(player, null);
 				return;
 			}
 		}

@@ -717,12 +717,16 @@ public final class ArcherSkills {
 
 	private static void tick(MinecraftServer server) {
 		if (!SHOTS.isEmpty()) {
-			for (Iterator<Map.Entry<AbstractArrow, Shot>> it = SHOTS.entrySet().iterator(); it.hasNext();) {
-				Map.Entry<AbstractArrow, Shot> e = it.next();
+			// a copy: a fire arrow's burst hurts foes, and that blow comes back through struck, which takes the arrow out of
+			// SHOTS (and a ricochet puts a new one in) while this walks it
+			for (Map.Entry<AbstractArrow, Shot> e : new ArrayList<>(SHOTS.entrySet())) {
 				AbstractArrow arrow = e.getKey();
 				Shot shot = e.getValue();
+				if (SHOTS.get(arrow) != shot) {
+					continue;
+				}
 				if (arrow.isRemoved() || !(arrow.level() instanceof ServerLevel level)) {
-					it.remove();
+					SHOTS.remove(arrow, shot);
 					continue;
 				}
 				Vec3 now = arrow.position();
@@ -737,7 +741,7 @@ public final class ArcherSkills {
 					if (shot.skill.equals(FIRE_ARROW) && by != null && by.level() == level) {
 						fireBurst(level, by, now, arrow);
 					}
-					it.remove();
+					SHOTS.remove(arrow, shot);
 				}
 			}
 		}

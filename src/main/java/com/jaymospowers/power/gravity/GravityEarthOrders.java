@@ -155,19 +155,25 @@ public final class GravityEarthOrders {
 
 	private static void tick(MinecraftServer server) {
 		if (!BARRAGES.isEmpty()) {
-			for (Iterator<Barrage> it = BARRAGES.values().iterator(); it.hasNext(); ) {
-				Barrage b = it.next();
+			// A copy: a rock that downs another Gravity holder runs forget(), which drops their barrage mid-walk.
+			for (Map.Entry<UUID, Barrage> e : new ArrayList<>(BARRAGES.entrySet())) {
+				UUID id = e.getKey();
+				Barrage b = e.getValue();
+				if (BARRAGES.get(id) != b) {
+					continue;
+				}
 				ServerPlayer player = server.getPlayerList().getPlayer(b.owner());
 				GravityRocks.Rocks rocks = player == null ? null : player.getAttached(GravityRocks.ROCKS);
 				if (player == null || rocks == null || !player.isAlive() || b.left() <= 0 || player.level().getGameTime() > b.until()) {
-					it.remove();
+					BARRAGES.remove(id, b);
 					continue;
 				}
 				if ((player.level().getGameTime() - b.until()) % BARRAGE_GAP == 0) {
 					if (shoot(player, rocks)) {
-						BARRAGES.put(b.owner(), new Barrage(b.owner(), b.until(), b.left() - 1));
+						// Only if the shot didn't forget this barrage, so it doesn't come back.
+						BARRAGES.replace(b.owner(), b, new Barrage(b.owner(), b.until(), b.left() - 1));
 					} else {
-						it.remove();
+						BARRAGES.remove(id, b);
 					}
 				}
 			}
@@ -194,13 +200,16 @@ public final class GravityEarthOrders {
 		}
 		LINES.addAll(next);
 		if (!SLAMS.isEmpty()) {
-			for (Iterator<Map.Entry<UUID, Long>> it = SLAMS.entrySet().iterator(); it.hasNext(); ) {
-				Map.Entry<UUID, Long> e = it.next();
+			// A copy: a slam that downs another Gravity holder runs forget(), which drops their slam mid-walk.
+			for (Map.Entry<UUID, Long> e : new ArrayList<>(SLAMS.entrySet())) {
+				if (SLAMS.get(e.getKey()) != e.getValue()) {
+					continue;
+				}
 				ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
 				if (player == null || !player.isAlive() || player.level().getGameTime() > e.getValue()) {
-					it.remove();
+					SLAMS.remove(e.getKey(), e.getValue());
 				} else if (player.onGround() || player.isInWater()) {
-					it.remove();
+					SLAMS.remove(e.getKey(), e.getValue());
 					slam(player);
 				} else {
 					player.setDeltaMovement(player.getDeltaMovement().multiply(0.6, 1.0, 0.6).add(0.0, -0.4, 0.0));

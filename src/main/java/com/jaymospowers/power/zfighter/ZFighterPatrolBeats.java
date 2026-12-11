@@ -894,12 +894,15 @@ public final class ZFighterPatrolBeats {
 	/** Officers carrying a run's leaves on the road: the bandit who waits for one run in three. And lures under way. */
 	private static void lures(MinecraftServer server) {
 		long now = server.overworld().getGameTime();
-		for (Iterator<Lure> it = LURES.iterator(); it.hasNext();) {
-			Lure l = it.next();
+		// Walk a copy: lure() drops a lure from LURES itself once the handed-over leaves have had their time.
+		for (Lure l : new ArrayList<>(LURES)) {
+			if (!LURES.contains(l)) {
+				continue;
+			}
 			ServerPlayer player = server.getPlayerList().getPlayer(l.player);
 			if (player == null || !l.bandit.isAlive() && l.band.stream().noneMatch(LivingEntity::isAlive) || player.level() != l.bandit.level()
 				|| player.distanceTo(l.bandit) > LURE_LOST && l.band.stream().noneMatch(b -> b.isAlive() && b.distanceTo(player) <= LURE_LOST)) {
-				it.remove();
+				LURES.remove(l);
 				clearLure(l);
 				continue;
 			}

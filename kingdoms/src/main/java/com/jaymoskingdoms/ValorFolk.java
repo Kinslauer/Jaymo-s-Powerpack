@@ -531,20 +531,23 @@ public final class ValorFolk {
 	}
 
 	private static void sparring(MinecraftServer server) {
-		for (Iterator<Spar> it = SPARS.iterator(); it.hasNext();) {
-			Spar s = it.next();
+		// walk a copy: the teacher's blow can end this spar mid-walk (spar() -> end() drops it from SPARS)
+		for (Spar s : new ArrayList<>(SPARS)) {
+			if (!SPARS.contains(s)) {
+				continue;
+			}
 			ServerPlayer player = server.getPlayerList().getPlayer(s.player);
 			PathfinderMob teacher = s.teacher;
 			if (player == null || teacher.isRemoved() || !teacher.isAlive() || !player.isAlive() || Downed.isDowned(player) || Downed.isDowned(teacher)
 				|| player.level() != teacher.level() || teacher.distanceTo(player) > SPAR_LEAVE) {
-				it.remove();
+				SPARS.remove(s);
 				continue;
 			}
 			ServerLevel level = player.level();
 			long now = level.getGameTime();
 			if (now >= s.until) {
 				// lasted the minute
-				it.remove();
+				SPARS.remove(s);
 				won(level, player, teacher);
 				continue;
 			}

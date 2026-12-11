@@ -375,6 +375,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		PullOutClient.init();
 		MeditateClient.init();
 		WheelRepeat.init();
+		ActionWheelScreen.registerBack();
 		FreefallDiveClient.init();
 		com.jaymospowers.client.compat.TakeASeatPoses.init();
 		SwallowedPowerClient.init();

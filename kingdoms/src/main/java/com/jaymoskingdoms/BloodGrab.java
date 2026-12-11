@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -329,16 +330,20 @@ public final class BloodGrab {
 	}
 
 	private static void tick(MinecraftServer server) {
-		for (Iterator<Map.Entry<UUID, Hold>> it = HOLDS.entrySet().iterator(); it.hasNext(); ) {
-			Map.Entry<UUID, Hold> e = it.next();
-			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
+		// a copy: a gulp can let go (sour blood, a slipped bite) and take its hold out of HOLDS mid-walk
+		for (Map.Entry<UUID, Hold> e : new ArrayList<>(HOLDS.entrySet())) {
 			Hold hold = e.getValue();
+			if (HOLDS.get(e.getKey()) != hold) {
+				// let go earlier this tick
+				continue;
+			}
+			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
 			LivingEntity target = hold.target;
 			boolean gone = player == null || !player.isAlive() || Downed.isDowned(player) || !Vampires.isVampire(player) || !target.isAlive()
 				|| target.isRemoved() || target.level() != player.level() || !player.getMainHandItem().isEmpty()
 				|| target.distanceTo(player) > LEASH;
 			if (gone) {
-				it.remove();
+				HOLDS.remove(e.getKey(), hold);
 				if (player != null) {
 					player.removeAttached(GRABBING);
 					BloodBottling.endHold(player);

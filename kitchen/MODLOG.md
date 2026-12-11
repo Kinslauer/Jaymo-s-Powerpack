@@ -3918,3 +3918,14 @@ A body lying still no longer makes the server look up its chunk the slow way eve
 - Left Alt in mid-air during your own air combo is a short dash that gives the combo its time back. One per jump; an enemy step gives it back.
 - Falling attacks: a hit landed after falling 2.5 blocks or more hits harder (1 per block, up to 8) and breaks your fall, in or out of combat mode. Each weapon kind adds its own: a greatsword's splash, a dagger through armour, an axe's stagger, a blunt shockwave, a spear's pin, a staff's shove. Bare hands get half. The mace keeps its own smash.
 - Foes you step on squash down for a moment.
+
+## 0.8.29 (2026-12-11): Vanilla+ combat: the Strings screen (#3118)
+
+- The ] wheel's Strings slot now opens a Strings screen like Reason's: a page for fists and for every kind of weapon (swords, axes, maces, spears and so on). Kinds you haven't held since you last died are greyed and say to hold one first.
+- Each kind keeps its own string now, so your axe and your mace can throw different blows.
+- Each blow is a button showing its swing by name. Left click steps to the next swing, right click steps back, and "default" throws the plain string's swing.
+- Each string has more to pick from: the family's own swings, its lunge, and for great weapons an overhead slam.
+
+## 0.8.30 (2026-12-11): Fix a server crash from air combos (#3122)
+
+An air combo no longer crashes the server when a blow sets off another one in the same moment.

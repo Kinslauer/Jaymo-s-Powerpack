@@ -608,10 +608,13 @@ public final class ZFighterPatrol {
 
 	/** Pods coming down and going up. */
 	private static void fliers() {
-		for (Iterator<Flier> it = FLIERS.iterator(); it.hasNext();) {
-			Flier f = it.next();
+		// walk a copy: a landed callback (an arrest pickup's writLeave) sends the pod back up through takeOff, which adds to FLIERS
+		for (Flier f : new ArrayList<>(FLIERS)) {
+			if (!FLIERS.contains(f)) {
+				continue;
+			}
 			if (f.pod.isRemoved() || !(f.pod.level() instanceof ServerLevel level)) {
-				it.remove();
+				FLIERS.remove(f);
 				continue;
 			}
 			Vec3 at = f.pod.position();
@@ -641,7 +644,7 @@ public final class ZFighterPatrol {
 					if (f.landed != null) {
 						f.landed.accept(f);
 					}
-					it.remove();
+					FLIERS.remove(f);
 					continue;
 				}
 				f.pod.setPos(at.x, at.y - speed, at.z);
@@ -649,7 +652,7 @@ public final class ZFighterPatrol {
 				f.pod.setPos(at.x, at.y + Math.min(DEPART_SPEED, 0.1 + f.ticks * 0.03), at.z);
 				if (f.ticks >= DEPART_TICKS) {
 					f.pod.discard();
-					it.remove();
+					FLIERS.remove(f);
 				}
 			}
 		}

@@ -34,7 +34,8 @@ import net.minecraft.world.phys.HitResult;
  *  - crouch and hold still (no keys) for a moment: blend in, the chameleon (the world decides; this only says so)
  *  - tap crouch once while disguised: lock onto the block grid
  *  - crouch-walk into a gap too low to crouch through: squeeze
- *  - the legs form (wheel or its key): your lower half into nanites; its rise key (or walking into a tall wall) rises onto six legs
+ *  - the legs form (wheel or its key): your lower half into nanites; crouch + jump, its rise key (or walking into a tall wall)
+ *    rises onto six legs, and crouch + jump (or the rise key) again settles back down
  *  - hold crouch and press jump: come apart into the scout swarm; the same again to pull back together
  *  - hold the shield wall key (Z unless you change it): spread out into a wall in front of you; let go to pull back
  *  - the emote key (B unless you change it): spell out your last /nano say or /nano emote again (a heart at first)
@@ -256,6 +257,10 @@ public final class NanoInput {
 			} else if (minecraft.options.keyShift.isDown() && state.form() != NanoForm.THRUST) {
 				if (state.form() == NanoForm.SWARM) {
 					send(new NanoPayloads.Action(NanoPayloads.Action.UNSWARM));
+				} else if (com.jaymospowers.power.nanite.form.NanoArms.legsForm(state.form())) {
+					// (Andy 2026-12-11) in the legs form: pull the six legs out of the swarm and rise onto them, anywhere; again to
+					// draw them back in, down to the legs form
+					send(new NanoPayloads.Action(NanoPayloads.Action.RISE));
 				} else if (state.form() == NanoForm.HUMAN && state.feature(NanoFeatures.SWARM) && NanoSettings.gesture(com.jaymospowers.power.nanite.form.Gestures.SWARM)) {
 					send(new NanoPayloads.Action(NanoPayloads.Action.SWARM));
 				}

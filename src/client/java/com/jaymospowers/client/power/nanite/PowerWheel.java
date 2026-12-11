@@ -103,6 +103,9 @@ public final class PowerWheel extends Screen {
 	}
 
 	/** Opens the wheel with what you can do right now (and pages for your suit's enchantments, if it has any). */
+	/** The ] key that opened this is still held down from opening it (its presses don't count till it's let go). */
+	private boolean openerHeld;
+
 	public static void open(final Minecraft minecraft, final LocalPlayer player) {
 		open(minecraft, player, null);
 	}
@@ -122,6 +125,9 @@ public final class PowerWheel extends Screen {
 		if (opener != null) {
 			wheel.opener = opener;
 			wheel.held = false;
+			// (opened straight from holding ], the menu you were last in: that hold, and its key repeats, don't pick or close)
+			final InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(opener);
+			wheel.openerHeld = bound.getType() == InputConstants.Type.KEYBOARD && InputConstants.isKeyDown(bound.getValue());
 		}
 		minecraft.gui.setScreen(wheel);
 		if (!NanoSettings.wheelUsed) {
@@ -165,6 +171,10 @@ public final class PowerWheel extends Screen {
 	@Override
 	public void tick() {
 		this.ticks++;
+		if (this.openerHeld && this.opener != null) {
+			final InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(this.opener);
+			this.openerHeld = bound.getType() == InputConstants.Type.KEYBOARD && InputConstants.isKeyDown(bound.getValue());
+		}
 		final LocalPlayer player = this.minecraft.player;
 		if (player == null || !player.isAlive()) {
 			this.onClose();
@@ -241,6 +251,9 @@ public final class PowerWheel extends Screen {
 	@Override
 	public boolean keyPressed(final KeyEvent event) {
 		if (NanoInput.WHEEL_KEY.matches(event) || this.opener != null && this.opener.matches(event)) {
+			if (this.openerHeld && this.opener != null && this.opener.matches(event)) {
+				return true;
+			}
 			if (!this.held) {
 				this.choose(this.hovered); // opened with a tap: the key again uses what you point at (or just closes)
 			}
@@ -271,6 +284,11 @@ public final class PowerWheel extends Screen {
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+		if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT && com.jaymospowers.client.ActionWheelScreen.stepBack("nanites")) {
+			// (Andy, 2026-12-11) opened from the ] wheel: a right click steps back out to it
+			this.onClose();
+			return true;
+		}
 		if (this.held && NanoInput.WHEEL_KEY.matchesMouse(event)) {
 			return true;
 		}

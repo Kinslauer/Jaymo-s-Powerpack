@@ -350,8 +350,12 @@ public final class Trials {
 
 	private static void tick(ServerLevel level) {
 		long now = level.getGameTime();
-		for (var it = TRIALS.entrySet().iterator(); it.hasNext();) {
-			Trial t = it.next().getValue();
+		// walk a copy: a hall trap's blow can end a trial mid-walk (allowDamage -> TRIALS.remove)
+		for (var e : new java.util.ArrayList<>(TRIALS.entrySet())) {
+			Trial t = e.getValue();
+			if (TRIALS.get(e.getKey()) != t) {
+				continue;
+			}
 			ServerPlayer player = level.getServer().getPlayerList().getPlayer(t.player);
 			Entity other = t.other == null ? null : level.getEntity(t.other);
 			String result = null;
@@ -366,8 +370,7 @@ public final class Trials {
 					case BRAWL -> brawlTick(level, t, player, other);
 				};
 			}
-			if (result != null) {
-				it.remove();
+			if (result != null && TRIALS.remove(e.getKey(), t)) {
 				end(level, t, player, other, result);
 			}
 		}

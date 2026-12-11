@@ -14175,3 +14175,27 @@ The server no longer crashes when a corpse that lost a limb or its head had more
 - **Light**: the amethyst glints between the cubes now and then and glows in the thick of the tail, dimmer as energy runs low.
 - Classes: client look/CubeStream (new: a churning cloud of cubes along a line), look/LegPalette (new: legs' colours from the skin the player is drawn in, worn gear), look/NanoLegs (new: one of the six legs as a stream), look/NaniteTail (tail and strands use CubeStream; gear colours moved to LegPalette), look/NanoCubes (packed model-part drawing removed), RigOctoClient (nano legs drawn by NanoLegs), LivingEntityRendererMixin and McaBodyCubesMixin (note the skin, and MCA skin and clothes, for LegPalette), FormClock.
 - Built; screenshot test run in a cloud client (no MCA, no shaders); not played in the full pack.
+
+## 0.33.14 (2026-12-11): Fix a server crash from ground fights (#3119)
+
+The server no longer crashes when a mob fighting someone on the ground strikes or lunges and the blow sets off another ground fight in the same moment.
+
+## 0.33.15 (2026-12-11): nanites - legs form as a swarm ball, Shift+Space six legs, ] wheel reopens the last ring (#3120)
+
+- **Legs form** (Andy 2026-12-11, round 3: "the legs should become a swarm visible just like the named ability"): the wispy tail is gone. Where the legs were hangs a buzzing ball of swarm cubes, churning like the scout swarm, from the hips to the ground and a little wider than you, in your legs' own colours (worn leggings and boots mixed in), amethyst glinting now and then. Moving, it streams out behind you. Going in, the two legs burst into cubes that gather into the ball; going back to the body, the ball regathers into legs and settles as cubes into skin.
+- **Six legs**: unchanged. Shift+Space in the legs form pulls them out (anywhere, energy and grip rules as before); Shift+Space again draws them back in, down to the legs form. The rise key still works too; the control hints show both.
+- **] wheel**: opens on the ring you were last in (Main, Skills, Gestures, Utility, Draughts or Powers). If the last pick opened a menu of its own (nanite powers, expressions, scouter modes, Arsenal places, horse or dog wheel), ] opens that menu again; right click in it steps back out to the ring it came from. The nanite wheel no longer reacts to the key that opened it while that key is still held.
+- Classes: client look/NaniteTail (swarm ball replaces the tail chain cubes and shedding), NanoInput (Shift+Space rise/settle), look/ControlHints, ActionWheelScreen (last ring and last menu kept, stepBack, ObjectShare jaymospowers:wheel_back), ExpressionWheelScreen, ScouterModeWheelScreen, ArsenalPlacesScreen, PowerWheel (right click back, opener guard), JaymosPowersClient.
+- Built; screenshot test run in a cloud client (no MCA, no shaders); keys and wheel not played; not played in the full pack.
+
+## 0.33.16 (2026-12-11): Pack: newer C2ME, and Neruina against crash loops (#3121)
+
+- **C2ME** 0.4.2-alpha.0.106 -> alpha.0.126, the newest 26.3 build (Andy's Calcite pick, 2026-12-11). Moved to
+  packModsNoCf until its CurseForge file id is looked up.
+- **Neruina** 3.3.5 (MIT) with its library **Configurable** 3.5.3 (MIT): a mob, item or block entity that throws
+  while ticking is stopped and logged instead of crashing the server, so one broken thing can't crash-loop the Deck.
+- Both resolve from Modrinth; not run in a game or on the Deck yet.
+
+## 0.33.17 (2026-12-11): Fix server crashes from powers that change their own lists mid-tick (#3122)
+
+Several powers could crash the server when one of their moves set off another in the same moment: an ancestral dream whose trial clock ran out (every time), air combos, the Z Fighter androids, patrols and sky scenes, the Tinkerer's scenes, chrono flow and flurries, cryo flash freezes and ice picks, the Arsenal's chains, gravity barrages and plummets, and the wind's spiral and thunder dives. Each now goes through a copy of its list.

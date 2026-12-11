@@ -24219,3 +24219,25 @@ A hall or gate guard whose post can't be reached, and anyone else sent again and
 - Checked headless: 2,400 planned houses with a cellar asked for. The 240 on stilts get none and pay none; the other 2,160 all get a hatch with nothing over it, a cellar whose plan joins up, and a wall behind the ladder. The reachability walk still reaches all 6,880 rooms with the hatches in, and 4,000 drawings still all have a hall and a bed.
 - Simplified: the mine's labour is a set price, not counted per block (the depth isn't known until the plan is staked); one miner works a house's mine at a time; he's put down the ladder in a puff rather than climbing it.
 - Built; not played. Untested in a world: the cellar under a real house, the miner walking out and working the shaft, chests filling, caves and aquifers on the way down.
+
+## 0.19.17 (2026-12-11): horse and dog wheels - right click steps back to the ] ring (#3120)
+
+- When the horse or dog wheel was opened from the ] wheel, ] now reopens it directly, and right click in it steps back out to the ring it came from (through Powers' jaymospowers:wheel_back share).
+- Classes: client equestrian/HorseWheelScreen, dog/DogWheelScreen.
+- Built; not played.
+
+## 0.19.18 (2026-12-11): Chunky gives way to players and keeps memory flat (#3121)
+
+- **Players first**: while any player is waiting on new land (a chunk within 2 of theirs not loaded yet), every
+  running Chunky task is paused so the workers make that player's land first. Five seconds after nobody is waiting,
+  the tasks Kingdoms paused carry on; a task someone paused by hand is left alone. The console logs each pause and
+  carry-on. Andy's Calcite pick, 2026-12-11 (Calcite's own pregen does this).
+- **Flat memory**: while a Chunky task runs, the world is saved with a flush every 2 minutes, as `save-all flush`
+  does. Calcite's benchmark found Fabric with Chunky let loaded chunks pile up (14 GB in under 7 minutes on their
+  machine) and a flush every 2 minutes held it at 3 to 4.5 GB for an 8% slower run; the Deck's server has a 5 GB heap.
+- `PregenPacing` (Chunky's own API, `compileOnly`, never required; nothing happens without Chunky).
+- Built; not run on a server, not checked with C2ME.
+
+## 0.19.19 (2026-12-11): Fix server crashes from fights that change their own lists mid-tick (#3122)
+
+Archers' fire arrows, blood grabs, bounty bosses, crooks' muggings, legendary parleys, hall trials, valor folk sparring and routed piglins at nether forts could crash the server when a blow or a death changed the list being worked through. Each now goes through a copy of its list.

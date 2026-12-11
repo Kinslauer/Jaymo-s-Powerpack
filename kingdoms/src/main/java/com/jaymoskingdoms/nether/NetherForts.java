@@ -524,15 +524,21 @@ public final class NetherForts {
 
 	/** Routed piglins run from the nearest player; once the rout is over and nobody's near, they're gone. */
 	private static void routs(ServerLevel nether, long now) {
-		ROUTED.entrySet().removeIf(e -> {
+		// Walk a copy: discard() fires ENTITY_UNLOAD, whose handler takes the mob out of ROUTED mid-walk.
+		for (var e : new java.util.ArrayList<>(ROUTED.entrySet())) {
 			Mob mob = e.getKey();
+			if (ROUTED.get(mob) != e.getValue()) {
+				continue;
+			}
 			if (!mob.isAlive() || mob.level() != nether) {
-				return true;
+				ROUTED.remove(mob, e.getValue());
+				continue;
 			}
 			Player near = nether.getNearestPlayer(mob, ROUT_GONE_RANGE);
 			if (near == null && now - e.getValue() > ROUT_TICKS) {
+				ROUTED.remove(mob, e.getValue());
 				mob.discard();
-				return true;
+				continue;
 			}
 			if (mob instanceof AbstractPiglin piglin) {
 				piglin.getBrain().eraseMemory(MemoryModuleType.ANGRY_AT);
@@ -543,8 +549,7 @@ public final class NetherForts {
 					piglin.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(to, 1.2F, 1));
 				}
 			}
-			return false;
-		});
+		}
 	}
 
 	private static void news(ServerLevel level, BlockPos at, Component message) {

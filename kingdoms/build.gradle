@@ -98,6 +98,9 @@ dependencies {
 	// find villages in One Dimension worlds and share the village spots with Moog's Paths (RoadPool), and King's Roads
 	// follow its road where one already joins two towns (CountryRoadsLink). Compiled against, never required.
 	compileOnly "curse.maven:country-roads-1777943:9876420"
+	// Chunky (GPL-3.0, by pop4959; the pack ships it unchanged): PregenPacing pauses its tasks while a player's land loads
+	// and saves with a flush while one runs, through Chunky's own API. Compiled against, never required.
+	compileOnly "maven.modrinth:chunky:4Eotm6ov"
 	// Immersive Hair Growth (MIT, by Mellowitsch; curseforge.com/minecraft/mc-mods/immersive-hair-growth): its 3D hair is
 	// drawn on everyone with an MCA look, its editor is the creator's Hair page and the tailor's chair, and HairGrowth drives
 	// it (HairLooks, mixin/ihg). Compiled against, never required.
