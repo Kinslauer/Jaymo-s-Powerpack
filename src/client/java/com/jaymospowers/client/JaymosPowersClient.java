@@ -62,6 +62,9 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.frost.IceCaves.place();
 		// (0.15.147) the inventory's tab to the powers screen
 		PowerInventoryTab.init();
+		// a frame of a second or more writes what the game was doing to the log ([stall])
+		Runnable stallBeat = com.jaymospowers.core.StallWatch.client();
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> stallBeat.run());
 		DreamView.init();
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.core.SpiritPanther.TYPE, SpiritPantherRenderer::new);
 		// Powers' training on the experience meter (Kingdoms' SkillMeter)
