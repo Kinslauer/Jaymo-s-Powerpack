@@ -78,6 +78,22 @@ public final class WoundMarks {
 	static final int EXIT_STRAY = 40;
 
 	/**
+	 * Andy (2026-12-11): "there should be chunks of flesh taken out of bodies, not just the painted overlays". His picks: a
+	 * heavy blade hit, an axe, claws or teeth, or a blast takes a real chunk out ({@link #GOUGES}); arrows, fists and light
+	 * cuts stay painted. A hit is heavy from {@link #GOUGE_FROM} health points (an axe from {@link #AXE_GOUGE_FROM}). The
+	 * living carry {@link #GOUGES_LIVING} at most (the oldest fills back in first); a corpse keeps every one it has, up to
+	 * {@link #GOUGES_CORPSE} so a hacked-at body can't grow without end.
+	 */
+	public static final float GOUGE_FROM = 4.0F, AXE_GOUGE_FROM = 2.5F;
+	public static final int GOUGES_LIVING = 4, GOUGES_CORPSE = 48;
+	/**
+	 * A chunk out of the living fills back in to a painted scar (its mark stays) once its part has healed this share of the
+	 * way back from how hurt it was when the chunk was taken, or once it is this old (ticks), whichever comes first.
+	 */
+	static final float GOUGE_FILLS_AT = 0.5F;
+	static final int GOUGE_LIFE = 6000;
+
+	/**
 	 * One mark. {@code shape} packs, from the bottom: the part (its {@link BodyPart#ordinal()}, 4 bits), the kind (3), the
 	 * side (2), where on that side across and down (8 and 8, 0 to 255) and its angle (8, 0 to 255 for a half turn), and 16
 	 * bits of seed for its own small shape, then its depth ({@link CutDepth}, 2 bits), whether it is a bullet's exit hole
@@ -186,6 +202,7 @@ public final class WoundMarks {
 
 	/** {@code dead}'s marks go with its new body {@code corpse}, held as they were at the death (see {@link #CORPSE_MARKS}). */
 	public static void toCorpse(Entity dead, Entity corpse) {
+		gougesToCorpse(dead, corpse);
 		List<Mark> marks = marks(dead);
 		if (marks.isEmpty()) {
 			return;
@@ -198,6 +215,92 @@ public final class WoundMarks {
 		corpse.setAttached(CORPSE_MARKS, List.copyOf(held));
 	}
 
+	/** {@code dead}'s chunks taken out go with its corpse (see {@link #CORPSE_GOUGES}). */
+	static void gougesToCorpse(Entity dead, Entity corpse) {
+		List<Mark> gouges = gouges(dead);
+		if (!gouges.isEmpty()) {
+			corpse.setAttached(CORPSE_GOUGES, List.copyOf(gouges));
+		}
+	}
+
+	/** The chunks taken out of a living body ({@link #GOUGES}); empty if none. */
+	public static List<Mark> gouges(Entity body) {
+		List<Mark> gouges = body.getAttached(GOUGES);
+		return gouges == null ? List.of() : gouges;
+	}
+
+	/** The chunks taken out of a corpse ({@link #CORPSE_GOUGES}); empty if none. */
+	public static List<Mark> corpseGouges(Entity corpse) {
+		List<Mark> gouges = corpse.getAttached(CORPSE_GOUGES);
+		return gouges == null ? List.of() : gouges;
+	}
+
+	/**
+	 * Whether a hit from {@code source} for {@code loss} takes a chunk out ({@link #GOUGE_FROM}): a heavy blade hit, any solid
+	 * axe hit, a heavy rake of claws or teeth, a heavy blast. {@code kind} is the mark it left.
+	 */
+	static boolean gouges(Kind kind, DamageSource source, float loss) {
+		return switch (kind) {
+			case CUT -> loss >= GOUGE_FROM || loss >= AXE_GOUGE_FROM && axe(source.getWeaponItem());
+			case CLAW, BLAST -> loss >= GOUGE_FROM;
+			default -> false;
+		};
+	}
+
+	private static boolean axe(@Nullable ItemStack weapon) {
+		return weapon != null && !weapon.isEmpty() && weapon.is(net.minecraft.tags.ItemTags.AXES);
+	}
+
+	/**
+	 * A chunk taken out of {@code body} where {@code mark} lies: kept on it ({@code most} at most, the oldest filled back in
+	 * first) and the piece itself thrown off it, a small lump of skin and meat (Kitchen's {@code Gibs.fleshChunk}).
+	 */
+	private static void gouge(Entity body, Mark mark, @Nullable Vec3 from, AttachmentType<List<Mark>> type, int most) {
+		List<Mark> held = body.getAttached(type);
+		List<Mark> gouges = held == null ? new ArrayList<>() : new ArrayList<>(held);
+		gouges.add(mark);
+		while (gouges.size() > most) {
+			gouges.remove(0);
+		}
+		body.setAttached(type, List.copyOf(gouges));
+		Vec3 at = body.position().add(0.0, body.getBbHeight() * partHeight(mark.part()), 0.0);
+		Vec3 away = from == null ? Vec3.ZERO : at.subtract(from);
+		com.jaymospowers.power.web.KitchenCompat.fleshChunk(body, at, away);
+	}
+
+	/** About how high up a body (share of its height) a part is, for where its chunk flies from. */
+	private static double partHeight(BodyPart part) {
+		return switch (part) {
+			case HEAD -> 0.88;
+			case BODY, WINGS -> 0.6;
+			case LEFT_ARM, RIGHT_ARM -> 0.62;
+			case LEFT_FOOT, RIGHT_FOOT -> 0.08;
+			default -> 0.3;
+		};
+	}
+
+	/**
+	 * A blow on a corpse (Kitchen's {@code CorpseEntity.addOnHit}): a heavy enough blade, axe or claw takes a chunk out of it
+	 * as it would the living ({@link #gouges}), somewhere on the body facing the blow.
+	 */
+	public static void corpseHit(Entity corpse, DamageSource source, float damage) {
+		if (!(corpse.level() instanceof ServerLevel level)) {
+			return;
+		}
+		Kind kind = kind(source);
+		if (kind == null || kind == Kind.BLAST || !gouges(kind, source, damage)) {
+			return;
+		}
+		RandomSource random = level.getRandom();
+		// (where a corpse is struck isn't routed to a part: the trunk most often, then a limb or the head)
+		BodyPart[] parts = {BodyPart.BODY, BodyPart.BODY, BodyPart.BODY, BodyPart.HEAD, BodyPart.LEFT_ARM, BodyPart.RIGHT_ARM, BodyPart.LEFT_LEG,
+			BodyPart.RIGHT_LEG};
+		BodyPart part = parts[random.nextInt(parts.length)];
+		Mark mark = Mark.of(part, kind, random.nextInt(4), 40 + random.nextInt(176), 30 + random.nextInt(196), random.nextInt(256),
+			random.nextInt(65536), 0L).with(CutDepth.NORMAL, false, 1.0F);
+		gouge(corpse, mark, source.getSourcePosition(), CORPSE_GOUGES, GOUGES_CORPSE);
+	}
+
 	/** The marks a corpse (or anything) died with, as {@link #CORPSE_MARKS} holds them; empty if none. */
 	public static List<Mark> corpseMarks(Entity corpse) {
 		List<Mark> marks = corpse.getAttached(CORPSE_MARKS);
@@ -207,6 +310,18 @@ public final class WoundMarks {
 	/** On every marked body, synced to everyone near it. Not saved: marks are gone after a restart, as blood coats are. */
 	public static final AttachmentType<List<Mark>> MARKS = AttachmentRegistry.create(JaymosPowers.id("wound_marks"),
 		builder -> builder.syncWith(Mark.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all()));
+
+	/**
+	 * The chunks taken out of a living body ({@link #GOUGE_FROM}): each a {@link Mark} saying where (its part, side, across and
+	 * down; its seed varies its size), drawn by the client as a real notch in the model with raw meat inside it
+	 * ({@code client.wounds.Gouges}). Synced, not saved, like the marks.
+	 */
+	public static final AttachmentType<List<Mark>> GOUGES = AttachmentRegistry.create(JaymosPowers.id("wound_gouges"),
+		builder -> builder.syncWith(Mark.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all()));
+
+	/** The chunks a corpse lies with: the ones it died with and any hacked out of it since. The dead don't heal: saved and synced. */
+	public static final AttachmentType<List<Mark>> CORPSE_GOUGES = AttachmentRegistry.create(JaymosPowers.id("corpse_wound_gouges"),
+		builder -> builder.persistent(CODEC.listOf()).syncWith(Mark.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all()));
 
 	/** The bodies carrying marks (to tidy). */
 	private static final Map<LivingEntity, Boolean> MARKED = Collections.synchronizedMap(new WeakHashMap<>());
@@ -264,6 +379,10 @@ public final class WoundMarks {
 			Collections.shuffle(parts, new java.util.Random(random.nextLong()));
 			for (int i = 0; i < Math.min(BLAST_PARTS, parts.size()); i++) {
 				marks.add(make(victim, parts.get(i), kind, side, random, now, depth, -1, false, -1, -1));
+				if (i == 0 && gouges(kind, source, loss)) {
+					// a heavy blast takes a chunk out where it struck hardest
+					gouge(victim, marks.get(marks.size() - 1), source.getSourcePosition(), GOUGES, GOUGES_LIVING);
+				}
 			}
 		} else {
 			BodyPart part = landed != null && plan.index(landed) >= 0 ? landed : BodyPart.BODY;
@@ -272,6 +391,9 @@ public final class WoundMarks {
 				entry = entry.seared();
 			}
 			marks.add(entry);
+			if (gouges(kind, source, loss)) {
+				gouge(victim, entry, source.getSourcePosition(), GOUGES, GOUGES_LIVING);
+			}
 			if (kind == Kind.HOLE) {
 				// the bullet's way out: the far side of the same part, a little off the entry
 				int across = Mth.clamp(Math.round(entry.across() * 255.0F) + random.nextInt(2 * EXIT_STRAY + 1) - EXIT_STRAY, 40, 215);
@@ -366,6 +488,38 @@ public final class WoundMarks {
 		return rel > 0.0F ? LEFT : RIGHT;
 	}
 
+	/**
+	 * A living body's chunks fill back in as it heals ({@link #GOUGE_FILLS_AT}, {@link #GOUGE_LIFE}): what's left is the
+	 * painted mark the same hit made.
+	 */
+	private static void fillGouges(LivingEntity body, long now) {
+		List<Mark> gouges = gouges(body);
+		if (gouges.isEmpty() || !body.isAlive()) {
+			return;
+		}
+		BodyPlan plan = Wounds.plan(body);
+		List<Mark> kept = new ArrayList<>(gouges.size());
+		for (Mark gouge : gouges) {
+			boolean old = now - gouge.laid() >= GOUGE_LIFE;
+			boolean healed = false;
+			if (plan != null && plan.index(gouge.part()) >= 0) {
+				float fraction = Wounds.fraction(body, gouge.part());
+				float hurt = Math.max(gouge.hurt(), HEAL_MEASURED_FROM);
+				healed = fraction >= 1.0F - hurt * (1.0F - GOUGE_FILLS_AT) || fraction >= MENDED && now - gouge.laid() >= MENDED_AGE;
+			}
+			if (!old && !healed) {
+				kept.add(gouge);
+			}
+		}
+		if (kept.size() != gouges.size()) {
+			if (kept.isEmpty()) {
+				body.removeAttached(GOUGES);
+			} else {
+				body.setAttached(GOUGES, List.copyOf(kept));
+			}
+		}
+	}
+
 	private static void tick(MinecraftServer server) {
 		if (MARKED.isEmpty() || server.getTickCount() % 2 != 0) {
 			return;
@@ -380,12 +534,17 @@ public final class WoundMarks {
 				MARKED.remove(body);
 				continue;
 			}
+			long now = level.getGameTime();
+			if (server.getTickCount() % TIDY_EVERY == 0) {
+				fillGouges(body, now);
+			}
 			List<Mark> marks = marks(body);
 			if (marks.isEmpty()) {
-				MARKED.remove(body);
+				if (gouges(body).isEmpty()) {
+					MARKED.remove(body);
+				}
 				continue;
 			}
-			long now = level.getGameTime();
 			if (tidy) {
 				List<Mark> kept = new ArrayList<>(marks.size());
 				boolean moved = false;

@@ -30,6 +30,8 @@ public final class Severed {
 		"part10", "part11", "rods"};
 	private static final Map<ModelPart, Function<String, ModelPart>> LOOKUPS = new WeakHashMap<>();
 	private static final List<ModelPart> HIDDEN = new ArrayList<>();
+	/** Parts the model had hidden that are drawn for this draw (an illager's own arms, unfolded). */
+	private static final List<ModelPart> SHOWN = new ArrayList<>();
 
 	private Severed() {
 	}
@@ -65,6 +67,9 @@ public final class Severed {
 				hide(root, NAMES[i]);
 			}
 		}
+		if ((missing & 0b110) != 0) {
+			unfoldArms(root);
+		}
 		if ((missing & com.jaymoskitchen.corpse.CorpseEntity.PART_RODS) != 0) {
 			hide(root, RODS);
 		}
@@ -80,12 +85,39 @@ public final class Severed {
 		}
 	}
 
+	/**
+	 * Andy (2026-12-11), on pillagers: "an arm came off but the body still had both arms". An illager draws its arms folded
+	 * across its chest as one more part ({@code arms}) and hides its own two while they are: a body that lost an arm can't
+	 * fold them, so the folded pair is hidden and the arm it kept hangs at its side.
+	 */
+	private static void unfoldArms(ModelPart root) {
+		ModelPart folded = root.hasChild("arms") ? root.getChild("arms") : null;
+		if (folded == null || !folded.visible) {
+			return;
+		}
+		folded.visible = false;
+		HIDDEN.add(folded);
+		for (String name : new String[] {"right_arm", "left_arm"}) {
+			ModelPart arm = root.hasChild(name) ? root.getChild(name) : null;
+			if (arm != null && !arm.visible && !HIDDEN.contains(arm)) {
+				arm.visible = true;
+				SHOWN.add(arm);
+			}
+		}
+	}
+
 	public static void restore() {
 		if (!HIDDEN.isEmpty()) {
 			for (ModelPart part : HIDDEN) {
 				part.visible = true;
 			}
 			HIDDEN.clear();
+		}
+		if (!SHOWN.isEmpty()) {
+			for (ModelPart part : SHOWN) {
+				part.visible = false;
+			}
+			SHOWN.clear();
 		}
 	}
 
@@ -94,6 +126,11 @@ public final class Severed {
 			return root.getChild(name);
 		}
 		try {
+			if (root.getClass().getName().startsWith("traben.entity_model_features.")) {
+				// a resource pack's model (Entity Model Features) swaps its parts' children as it changes variant: a lookup
+				// kept from an earlier draw would find parts no longer drawn
+				return root.createPartLookup().apply(name);
+			}
 			return LOOKUPS.computeIfAbsent(root, ModelPart::createPartLookup).apply(name);
 		} catch (RuntimeException e) {
 			return null;

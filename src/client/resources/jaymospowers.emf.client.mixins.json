@@ -1,0 +1,11 @@
+{
+	"required": false,
+	"package": "com.jaymospowers.client.mixin.emf",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"GougeEmfCubeMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}
