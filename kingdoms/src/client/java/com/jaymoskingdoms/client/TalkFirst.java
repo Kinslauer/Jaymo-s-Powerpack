@@ -689,6 +689,10 @@ public final class TalkFirst {
 		if (spoke.startsWith(ANSWER) && screen != null) {
 			return AskHails.label(((McaInteractScreenAccessor) screen).jaymoskingdoms$villager().asEntity().getId(), answerIndex(spoke));
 		}
+		if (!local(spoke)) {
+			// (an MCA answer: its words are its question's, McaDialogueBoxMixin's to look up; never its raw id)
+			return Component.translatable("dialogue.main." + spoke);
+		}
 		String id = spoke.substring(LOCAL.length());
 		if (id.equals(INTERACT)) {
 			return Component.translatable("gui.jaymoskingdoms.talk.ask");
@@ -827,14 +831,12 @@ public final class TalkFirst {
 	}
 
 	/**
-	 * (Andy 2026-12-11: "then extend out with a vanilla button") What's on the button out of {@code spoke}'s slice: the
-	 * option's whole label, or null for a slice that is only its word (a tree, Quests).
+	 * (Andy 2026-12-11: "then extend out with a vanilla button") Whether {@code spoke}'s slice has a button out of it with the
+	 * option's whole label: false for a slice that is only its word (a tree, Quests). The label is the talk box's to word
+	 * ({@code McaDialogueBoxMixin}): an MCA answer's words come from the question it answers, which {@link #label} can't see.
 	 */
-	public static @Nullable String button(String spoke) {
-		if (spoke.startsWith(TREE) || spoke.equals(LOCAL + QUESTS)) {
-			return null;
-		}
-		return label(spoke).getString();
+	public static boolean button(String spoke) {
+		return !spoke.startsWith(TREE) && !spoke.equals(LOCAL + QUESTS);
 	}
 
 	/** The answer's place in their question, for an {@link #ANSWER} spoke. */

@@ -298,9 +298,10 @@ abstract class McaDialogueBoxMixin extends Screen {
 			for (int i = 0; i < n; i++) {
 				names.add(TalkFirst.word(spokes.get(i)));
 				accents[i] = TalkFirst.accent(spokes.get(i));
-				String button = TalkFirst.button(spokes.get(i));
-				buttons[i] = button == null ? null : Ui.cut(this.font, button, SLICE_BUTTON_MAX);
-				anyButton |= button != null;
+				// (the option's whole label, worded as on a tree's ring: an MCA answer's from its question, not its id)
+				boolean button = TalkFirst.button(spokes.get(i));
+				buttons[i] = button ? Ui.cut(this.font, jaymoskingdoms$text(spokes.get(i)).getString(), SLICE_BUTTON_MAX) : null;
+				anyButton |= button;
 			}
 			int reach = anyButton ? LABEL_HIGH + TreeWheel.SLICE_ARM : 0;
 			int radius = Mth.clamp((floor - top - 4 - reach * 2) / 2, SLICES_MIN, SLICES_MAX);
