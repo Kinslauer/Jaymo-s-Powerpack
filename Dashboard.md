@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 05:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 06:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3131 symbiotes absorb a beaten rival; hosts don't stand stuck (Powers, Kitchen, 2026-12-11)
 - [ ] #3129 a tap loots any corpse, falling, dying or slumped against a wall (Kitchen, 2026-12-11)
 - [ ] #3128 Bed view stays over the pillow (Powers, Kingdoms, Kitchen, 2026-12-11)
 - [ ] #3126 poise hits twitch - a blow an enemy's poise shrugs off still shows (Powers, 2026-12-11)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3034 The tinkered dagger is the tinkered knife (Powers, Kitchen, 2026-12-09)
 - [ ] #3033 Solar day 7: the sky from each far world, and sun and night strength off home (Powers, 2026-12-09)
 - [ ] #3032 scythe mowing - the draw cut and Swathe (Powers, Kingdoms, 2026-12-09)
-- [ ] #3029 nanite body, part 6 - what still holds a nanite body, the downed swarm, the H menu page and the ] wheel (Powers, Kingdoms, 2026-12-09)
-- …and 1284 older ones.
+- …and 1285 older ones.
 
 ## Health
 
