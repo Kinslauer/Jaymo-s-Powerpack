@@ -3886,3 +3886,7 @@ A body lying still no longer makes the server look up its chunk the slow way eve
 - Held in someone's grapple or locked in their execution, your hands shove and strain against them, and each Sneak press is a hard shove.
 - Super sprint no longer widens the view (Jamuu found it too much). The ] wheel's Skills slice has a new Sprint Widening switch to turn it back on. Plain sprinting, Speed and the game's FOV Effects slider work as before.
 - A heavy charging in combat mode has your arm: holding attack no longer cracks the block you're looking at, and right click uses, places and opens nothing till you let go. With no fight about, holding attack at a block still digs as before.
+
+## 0.8.25 (2026-12-11): Corpses no longer get checkered arms and legs with Sodium (#3114)
+
+- A dead body's bent elbows and knees were drawn from the wrong corner of the skin when Sodium was installed (Andy's Vanilla+ corpses showed his bandana's red checks on their arms and legs). The bent limb halves now draw their own faces, so they show the right part of the skin with or without Sodium.
