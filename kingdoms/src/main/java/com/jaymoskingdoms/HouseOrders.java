@@ -974,8 +974,47 @@ public final class HouseOrders {
 			}
 		} else if (o.stage == PLANNED && o.gift) {
 			GiftHouses.reoffer(server, o.owner, o.faction);
+		} else if ((o.stage == GROUNDWORK || o.stage == AWAITING) && f != null && !keep(level, f, o)) {
+			// (its land isn't loaded: waits for it)
+			return;
 		}
 		all(server).remove(o.id);
+	}
+
+	/**
+	 * {@code o}'s house (or wing) stood finished when its town fell, with nobody left to take the second half: it's its
+	 * owner's for what they paid, as a hand-over makes it ({@link #handOver}), but with no key to give its doors are
+	 * unlocked (a wing's keep the house's own key). False, and nothing done, while its land isn't loaded.
+	 */
+	private static boolean keep(ServerLevel level, Faction f, Order o) {
+		MinecraftServer server = level.getServer();
+		if (!Loaded.made(level, o.min, o.max)) {
+			return false;
+		}
+		BlockPos middle = new BlockPos((o.min.getX() + o.max.getX()) / 2, o.min.getY() + 1, (o.min.getZ() + o.max.getZ()) / 2);
+		if (o.kind == WING) {
+			Order house = get(server, o.parent);
+			Landlord.widen(level, o.owner, house != null ? house.min : o.min, house != null ? house.max : o.max, o.min, o.max);
+			return true;
+		}
+		Planner.Layout l = layout(level, f, o);
+		if (l != null) {
+			for (Planner.Op op : l.ops()) {
+				if (op.state().getBlock() instanceof DoorBlock) {
+					Locks.remove(level, op.pos());
+				}
+			}
+		}
+		Landlord.own(level, f, o.owner, o.min, o.max, o.paid + o.travel + o.goods);
+		ServerPlayer owner = server.getPlayerList().getPlayer(o.owner);
+		if (owner != null && Homesteads.of(level, o.owner) == null) {
+			Homesteads.grant(owner, level, middle);
+		}
+		if (o.gift) {
+			GiftHouses.handed(server, o.owner, f.id(), middle);
+		}
+		JaymosKingdoms.LOGGER.info("{}'s {} at {} is theirs: {} fell before the second half", o.ownerName, o.entry, o.origin, f.name());
+		return true;
 	}
 
 	/** Every chunk {@code p}'s stakes, {@code o}'s crate and its origin stand in is loaded. */
