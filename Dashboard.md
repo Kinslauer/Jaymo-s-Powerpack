@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 15:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 15:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,7 +20,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3178 Vanilla+: weapons count as weapons again (grip, throw, guard), swings at the ground are swings (Kitchen, 2026-12-11)
 - [ ] #3177 Joining a server on a different version says which mod to update (Powers, Kingdoms, Kitchen, 2026-12-11)
+- [ ] #3176 Tempest Buster's bolts name their caller; Great Apes fight like the kaiju (Powers, Kingdoms, 2026-12-11)
 - [ ] #3175 fight-time server freeze fixed (sea tides) + stall watch (Powers, 2026-12-11)
 - [ ] #3174 Boat helms re-checked - a helm on record that isn't there is set again (Kingdoms, 2026-12-11)
 - [ ] #3172 Vanilla+ fights as vanilla unless combat mode is on (Kitchen, 2026-12-11)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3096 ] tap repeats your last pick, Shift freefall dive, Settings page on the H menu (Powers, Kingdoms, 2026-12-10)
 - [ ] #3095 nanite forms: everything worn morphs into the cloud (Powers, Kingdoms, 2026-12-10)
 - [ ] #3094 Idle camera comes back cleanly, bandages stay under the nanite suit (Powers, 2026-12-10)
-- [ ] #3089 Character creator: no gap on General, the hair colour picker stays in the frame, the 3D hair editor previews the right base (Kingdoms, 2026-12-10)
-- [ ] #3088 ops can pick any locked start (Kingdoms, 2026-12-10)
-- …and 1320 older ones.
+- …and 1322 older ones.
 
 ## Health
 
