@@ -1,4 +1,0 @@
-# Reason's combat picks up three things from Vanilla+
-- **Screen effects can't drop you from a world**: if one of our screen effects (hurt grey, the gravity lens, both Chrono slows, wind sense) fails to build on your graphics card, it is skipped and noted in the log once, instead of the game trying to recover and dropping you from the world.
-- **F swaps hands outside combat mode**: out of combat mode F swaps your hands again, as in Vanilla+. Guard, parry, feint, bash, kick, grab and shield bang on F wait for combat mode. A power's own F (guard or counter) and a Kingdoms spirit's guard still answer it outside.
-- **Fiery swings as extra string picks**: the Strings and Styles tab now offers Fiery Combat's swings after a weapon's own attacks (sword: 3; greatsword, axe, mace, hammer, staff and polearms: 3; rapier, spear and dagger: 4; fists and claws: 4). A picked one is drawn at its own pace with its blow landing as the hit lands. Strings left on default are unchanged.

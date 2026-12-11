@@ -14146,3 +14146,9 @@ The server no longer crashes when a corpse that lost a limb or its head had more
 - **First person without First-person Model's body**: the weapon or fists draw back while a heavy is held, and the swing comes out on the let-go (as Vanilla+ does).
 - Classes: compat/ComboClashCompat (swingArm, swingSound, wait), mixin/comboclash/CombatManagerMixin (startM1's swing sound), combat/Grounded (begin without the whoosh), client/combat/HeavyHoldClient (Better: paced by position), client/combat/FirstPersonCombatStance (wind, cock), combat/HeavyHold (at, SLOWEST public).
 - Built; not played.
+
+## 0.33.10 (2026-12-11): Reason's combat picks up three things from Vanilla+ (#3109)
+
+- **Screen effects can't drop you from a world**: if one of our screen effects (hurt grey, the gravity lens, both Chrono slows, wind sense) fails to build on your graphics card, it is skipped and noted in the log once, instead of the game trying to recover and dropping you from the world.
+- **F swaps hands outside combat mode**: out of combat mode F swaps your hands again, as in Vanilla+. Guard, parry, feint, bash, kick, grab and shield bang on F wait for combat mode. A power's own F (guard or counter) and a Kingdoms spirit's guard still answer it outside.
+- **Fiery swings as extra string picks**: the Strings and Styles tab now offers Fiery Combat's swings after a weapon's own attacks (sword: 3; greatsword, axe, mace, hammer, staff and polearms: 3; rapier, spear and dagger: 4; fists and claws: 4). A picked one is drawn at its own pace with its blow landing as the hit lands. Strings left on default are unchanged.
