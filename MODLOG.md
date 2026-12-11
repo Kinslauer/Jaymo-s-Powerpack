@@ -14161,3 +14161,17 @@ The server no longer crashes when a corpse that lost a limb or its head had more
 - **Sound**: every change also carries the swarm's soft rustle of cubes, quietly, under its own sound.
 - Classes: client look/NaniteTail (new: tail, strands, loose cubes, worn-gear colours, change clocks), look/NanoCubes (new: packed-cube drawing for any model part, the tip splash), look/NaniteLegs (now only hides your own legs; no longer a render layer), RigOctoClient (nano legs as cubes, EXTRA_PLANTED, fold-in, clock-timed unfold), cloud/PlayerFrame (fuse into skin after two legs come back), cloud/FormClock, NaniteBodyClient; NanoServer.formSound (rustle). Game test part NANOTECH_ONLY=tail.
 - Built; screenshot test run in a cloud client (no MCA, no shaders); not played in the full pack.
+
+## 0.33.12 (2026-12-11): A held heavy has the arm (#3112)
+
+- **No digging mid-charge**: while you hold a heavy attack in combat mode, looking at a block no longer starts breaking it, and a dig the hold took over stops where it was.
+- **No right click mid-charge**: right click places, opens, eats and talks to nothing while a heavy is held. Once you let go it works as before.
+
+## 0.33.13 (2026-12-11): nanites - legs form and six legs as a loose cloud of swarm cubes (#3113)
+
+- **Legs form** (Andy 2026-12-11, round 2: "an amorphous mass of cubes like the swarm"): the tail is no longer packed cubes but a loose cloud of the swarm's own cubes in the tail's shape: mixed sizes, each tumbling on its own, looping round the tail and drifting slowly down it, thick at the hips and ragged and wispy toward the tip, so the shape still reads from a distance. Still hangs on springs, trails as you move, hovers, sheds cubes from the tip.
+- **Six legs**: no Octo arm rods or joints any more. Each leg is a shapeless swirling stream of loose cubes from the waist, through the knee, to where it stands (thinner toward the tip), still reaching out, planting and climbing as before; a tip on something piles up into a splash of cubes. The tail's split into six strands on rising is the same loose stream.
+- **Colours**: the cubes are your legs' own colours, read off your skin from the hips down (trousers over skin where they show), with worn leggings and boots mixed in in their colours, each cube a shade lighter or darker; gunmetal only where nothing can be read.
+- **Light**: the amethyst glints between the cubes now and then and glows in the thick of the tail, dimmer as energy runs low.
+- Classes: client look/CubeStream (new: a churning cloud of cubes along a line), look/LegPalette (new: legs' colours from the skin the player is drawn in, worn gear), look/NanoLegs (new: one of the six legs as a stream), look/NaniteTail (tail and strands use CubeStream; gear colours moved to LegPalette), look/NanoCubes (packed model-part drawing removed), RigOctoClient (nano legs drawn by NanoLegs), LivingEntityRendererMixin and McaBodyCubesMixin (note the skin, and MCA skin and clothes, for LegPalette), FormClock.
+- Built; screenshot test run in a cloud client (no MCA, no shaders); not played in the full pack.
