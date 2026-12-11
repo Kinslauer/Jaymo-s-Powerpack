@@ -27,22 +27,22 @@
       },
       {
         "hitbox": "VERTICAL_PLANE",
-        "damage_multiplier": 1.1,
-        "angle": 150,
-        "upswing": 0.5,
-        "animation": "jaymospowers:rising_cut",
-        "swing_sound": {
-          "id": "bettercombat:claymore_swing"
-        }
-      },
-      {
-        "hitbox": "VERTICAL_PLANE",
         "damage_multiplier": 1.4,
         "angle": 150,
         "upswing": 0.5,
         "animation": "bettercombat:two_handed_slam_heavy",
         "swing_sound": {
           "id": "bettercombat:claymore_slam"
+        }
+      },
+      {
+        "hitbox": "VERTICAL_PLANE",
+        "damage_multiplier": 1.1,
+        "angle": 150,
+        "upswing": 0.5,
+        "animation": "jaymospowers:rising_cut",
+        "swing_sound": {
+          "id": "bettercombat:claymore_swing"
         }
       }
     ]

@@ -390,6 +390,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.combat.HitWeightClient.init();
 		com.jaymospowers.client.sound.MusicFilter.init();
 		com.jaymospowers.client.Warmup.init();
+		// a screen effect that failed to build is tried again after each resource reload
+		com.jaymospowers.client.PostEffectGuard.init();
 		HitReactionsClient.init();
 		KillMomentClient.init();
 		PickupSettings.init();

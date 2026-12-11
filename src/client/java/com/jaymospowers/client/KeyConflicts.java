@@ -54,8 +54,10 @@ final class KeyConflicts {
 	 * comes off Tab (unbound, Controls can set it again).
 	 * v19: Field Guide joins the pack and opens from the H menu's World plates (Andy, 2026-12-08); its own open key comes
 	 * off B, where our keys already sit (unbound, Controls can set it again).
+	 * v20: Andy (2026-12-11): "F outside combat mode should always swap hands". Vanilla's swap-hands, unbound by v15, goes
+	 * back on F beside the guard key; {@code GuardKeyClient} spends its presses in combat mode, where F is the guard's.
 	 */
-	private static final String MARKER = "jaymospowers-keys-v19";
+	private static final String MARKER = "jaymospowers-keys-v20";
 
 	/** Key mapping name → where it goes (unknown = unbound), applied only while it's still on {@code from} (or one of several, split by |). */
 	private record Move(String from, String to) {
@@ -88,7 +90,7 @@ final class KeyConflicts {
 		Map.entry("key.comboclash.toggle", new Move("key.keyboard.g", "key.keyboard.grave.accent")),
 		Map.entry("key.comboclash.dash", new Move("key.keyboard.q", "key.keyboard.left.alt")),
 		Map.entry("key.comboclash.hud", new Move("key.keyboard.h", "key.keyboard.unknown")),
-		Map.entry("key.swapOffhand", new Move("key.keyboard.f", "key.keyboard.unknown")),
+		Map.entry("key.swapOffhand", new Move("key.keyboard.unknown", "key.keyboard.f")),
 		Map.entry("key.firstperson.toggle", new Move("key.keyboard.f5", "key.keyboard.unknown")),
 		Map.entry("key.debug.debugOptions", new Move("key.keyboard.f6", "key.keyboard.unknown")),
 		Map.entry("key.jaymoskingdoms.formation_shape", new Move("key.keyboard.f6", "key.keyboard.unknown")),

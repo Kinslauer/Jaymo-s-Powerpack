@@ -18,7 +18,8 @@ import net.minecraft.world.item.ItemStack;
  * Better Combat's weapon swings in Combo Clash's 4-hit string (Andy, 2026-11-29). With a weapon Better Combat knows in
  * hand (and none of our own weapon sets taking it first: the katana forms, Sword Technique), each blow of the string is
  * one of that weapon's own Better Combat attacks, drawn by Better Combat in first and third person: the first three step
- * through its attacks (all but the last, when it has more than one), and the fourth is its last, its heaviest. Each swing
+ * through its attacks (all but the finisher, when it has more than one), and the fourth is the finisher, its heaviest: its
+ * last attack, or for one of our combos with attacks added after it, the one before those ({@code Bc#finisher}). Each swing
  * peaks as Combo Clash's blow lands, and the one it's aimed at is warned as for any swing ({@code IncomingBlows}). The
  * attack's damage share applies to Combo Clash's damage. A work tool swings this way only while locked on, as it does
  * Better Combat's own way ({@code RegionSwings#tool}).
@@ -167,6 +168,7 @@ public final class BetterCombatClash {
 				return null;
 			}
 			int light = Math.max(1, attacks.length - 1);
+			int finisher = finisher(attacks);
 			net.bettercombat.api.WeaponAttributes.Attack attack;
 			// (Weapon Forms: the attack picked for this place of the string, com.jaymospowers.combat.StringPicks)
 			java.util.List<Fiery> extras = fiery(held);
@@ -184,10 +186,12 @@ public final class BetterCombatClash {
 			if (picked != null) {
 				attack = attacks[picked];
 			} else if (blow.fourth()) {
-				attack = attacks[attacks.length - 1];
+				attack = attacks[finisher];
 			} else {
 				int step = STEP.merge(player.getUUID(), 1, Integer::sum) - 1;
-				attack = attacks[Math.floorMod(step, light)];
+				int at = Math.floorMod(step, light);
+				// (the light blows are every attack but the finisher, wherever it stands)
+				attack = attacks[attacks.length == 1 || at < finisher ? at : at + 1];
 			}
 			String animation = attack.animation();
 			if (animation == null || animation.isEmpty()) {
@@ -235,5 +239,44 @@ public final class BetterCombatClash {
 
 		/** Where each player's light blows stand in their weapon's attacks. */
 		private static final Map<UUID, Integer> STEP = new HashMap<>();
+
+		/**
+		 * Our combos ({@code tools/combat_animations.py}) whose attacks added for string picks come after the finisher: a saved
+		 * pick is an attack's place in the list ({@code combat.StringPicks}), so new attacks go on the end and every old place
+		 * keeps its attack. Each entry is the finisher's animation, then the animations of the attacks after it, in order:
+		 * the axe, broadsword, claymore, cleaver and hatchet, dagger, mace, saber, sword, war axe and war scythe.
+		 */
+		private static final java.util.List<java.util.List<String>> PICKS_AFTER_FINISHER = java.util.List.of(
+			java.util.List.of("jaymospowers:axe_flip_chop", "bettercombat:one_handed_uppercut_right"),
+			java.util.List.of("bettercombat:one_handed_slam", "jaymospowers:pommel_strike"),
+			java.util.List.of("bettercombat:two_handed_slam_heavy", "jaymospowers:rising_cut"),
+			java.util.List.of("bettercombat:one_handed_slam", "jaymospowers:backhand_cut"),
+			java.util.List.of("bettercombat:dual_handed_stab", "bettercombat:one_handed_slash_switch_blade_right"),
+			java.util.List.of("bettercombat:one_handed_slam", "bettercombat:one_handed_slash_horizontal_left"),
+			java.util.List.of("bettercombat:one_handed_stab", "bettercombat:one_handed_uppercut_right", "jaymospowers:pommel_strike"),
+			java.util.List.of("jaymospowers:sword_whirl", "jaymospowers:pommel_strike"),
+			java.util.List.of("bettercombat:two_handed_spin", "jaymospowers:rising_cut"),
+			java.util.List.of("jaymospowers:polearm_whirl", "jaymospowers:overhead_chop"));
+
+		/**
+		 * Where the default string's finisher stands in {@code attacks}: the last attack, unless they end with one of
+		 * {@link #PICKS_AFTER_FINISHER}, where it's that entry's first.
+		 */
+		static int finisher(net.bettercombat.api.WeaponAttributes.Attack[] attacks) {
+			for (java.util.List<String> tail : PICKS_AFTER_FINISHER) {
+				int at = attacks.length - tail.size();
+				if (at < 0) {
+					continue;
+				}
+				boolean match = true;
+				for (int i = 0; i < tail.size() && match; i++) {
+					match = attacks[at + i] != null && tail.get(i).equals(attacks[at + i].animation());
+				}
+				if (match) {
+					return at;
+				}
+			}
+			return attacks.length - 1;
+		}
 	}
 }

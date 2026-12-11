@@ -343,10 +343,13 @@ public final class ComboClashClient {
 		return dashing(player) || com.jaymospowers.client.stamina.EvadePose.cutIn(player) ? 0 : ticks;
 	}
 
-	/** Whether Combo Clash's block (on F) stands aside for a power's own guard or counter, our raise of what's held, or a bash or kick letting the guard down, just now. */
+	/**
+	 * Whether Combo Clash's block (on F) stands aside for a power's own guard or counter, our raise of what's held, or a bash
+	 * or kick letting the guard down, just now; and always out of combat mode, where F only swaps hands ({@code GuardKeyClient}).
+	 */
 	public static boolean blockYields() {
 		LocalPlayer player = Minecraft.getInstance().player;
-		return player != null && (GuardKeyClient.powerOwns(player) || GuardKey.guards(player) || com.jaymospowers.client.combat.BashClient.guardDown());
+		return player != null && (!active() || GuardKeyClient.powerOwns(player) || GuardKey.guards(player) || com.jaymospowers.client.combat.BashClient.guardDown());
 	}
 
 	/**
