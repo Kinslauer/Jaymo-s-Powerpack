@@ -2,7 +2,6 @@ package com.jaymoskitchen.pw.client.combat;
 
 import com.jaymoskitchen.pw.client.LedgeClient;
 import com.jaymoskitchen.pw.client.armory.TaczFirstPerson;
-import com.jaymoskitchen.pw.client.power.web.FirstPersonCompat;
 import com.jaymoskitchen.pw.combat.Armed;
 import com.jaymoskitchen.pw.combat.CombatStance;
 import com.jaymoskitchen.pw.combat.GuardStances;
@@ -174,7 +173,7 @@ public final class FirstPersonCombatStance {
 	 * Returns {@code true} if the arm was posed and should be rendered by the caller.
 	 */
 	public static boolean poseEmptyArm(LocalPlayer player, InteractionHand hand, HumanoidArm arm, PoseStack pose, float partialTicks) {
-		if (FirstPersonCompat.bodyShown() || LedgeClient.active()) {
+		if (com.jaymoskitchen.pw.client.FirstPersonHands.onBody(player) || LedgeClient.active()) {
 			return false;
 		}
 		boolean right = arm == HumanoidArm.RIGHT;
@@ -333,10 +332,10 @@ public final class FirstPersonCombatStance {
 	 * ({@link FirstPersonGrapple}), so vanilla's swing is left out.
 	 */
 	public static boolean ownsSwing(LocalPlayer player, InteractionHand hand) {
-		if (hand == InteractionHand.MAIN_HAND && !FirstPersonCompat.bodyShown() && !LedgeClient.active() && FirstPersonGrapple.showing(player)) {
+		if (hand == InteractionHand.MAIN_HAND && !com.jaymoskitchen.pw.client.FirstPersonHands.onBody(player) && !LedgeClient.active() && FirstPersonGrapple.showing(player)) {
 			return true;
 		}
-		return hand == InteractionHand.MAIN_HAND && com.jaymoskitchen.pw.client.ViewToggles.stance() && CombatStance.on(player) && !FirstPersonCompat.bodyShown()
+		return hand == InteractionHand.MAIN_HAND && com.jaymoskitchen.pw.client.ViewToggles.stance() && CombatStance.on(player) && !com.jaymoskitchen.pw.client.FirstPersonHands.onBody(player)
 			&& !LedgeClient.active() && player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty();
 	}
 

@@ -60,6 +60,17 @@ public final class RagdollNet {
 		}
 	}
 
+	/** Client → server: the sender, knocked down, pressed Shift or the roll key to get up quicker ({@link GetUp#hurry}). */
+	public record Hurry() implements CustomPacketPayload {
+		public static final Type<Hurry> TYPE = new Type<>(JaymosKitchen.id("hurry_up"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Hurry> CODEC = StreamCodec.unit(new Hurry());
+
+		@Override
+		public Type<Hurry> type() {
+			return TYPE;
+		}
+	}
+
 	/** Server → client: something knocked you limp, flinging you this fast (blocks a tick). */
 	public record Knock(float vx, float vy, float vz) implements CustomPacketPayload {
 		public static final Type<Knock> TYPE = new Type<>(JaymosKitchen.id("knock_limp"));
@@ -112,6 +123,7 @@ public final class RagdollNet {
 		PayloadTypeRegistry.clientboundPlay().register(Knock.TYPE, Knock.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(LimpPose.TYPE, LimpPose.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Limp.TYPE, Limp.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Hurry.TYPE, Hurry.CODEC);
 		LearnedRigs.registerPayloads();
 	}
 
