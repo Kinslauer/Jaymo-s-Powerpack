@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 05:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 05:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3128 Bed view stays over the pillow (Powers, Kingdoms, Kitchen, 2026-12-11)
 - [ ] #3126 poise hits twitch - a blow an enemy's poise shrugs off still shows (Powers, 2026-12-11)
 - [ ] #3120 nanites - legs form as a swarm ball, Shift+Space six legs, ] wheel reopens the last ring (Powers, Kingdoms, 2026-12-11)
 - [ ] #3115 Open chat: drag to look around, scroll past the newest line, F1 hides it (Kitchen, 2026-12-11)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3027 nanite body, part 5b - six arms to walk (Powers, 2026-12-09)
 - [ ] #3026 nanite body, part 5a - one landing for every power (Powers, 2026-12-09)
 - [ ] #3025 nanite body, part 4 - powers open bit by bit, minerals, the Swarm's swarm (Powers, Kingdoms, 2026-12-09)
-- [ ] #3024 storm of fire - Cinderfall and the storm behind Rain of Fire (Powers, Kingdoms, 2026-12-09)
-- …and 1279 older ones.
+- …and 1280 older ones.
 
 ## Health
 
