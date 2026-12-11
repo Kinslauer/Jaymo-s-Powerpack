@@ -273,6 +273,10 @@ public final class PlayerFrame {
 		this.energy = energyNow != null ? energyNow : 1.0F;
 		this.energyLight = BodyGlow.energyLight(this.energy, state.ageInTicks / 20.0F, this.entityId);
 		this.glow = this.glow.withEnergy(this.energyLight);
+		if (com.jaymospowers.client.power.nanite.look.NaniteTail.takeFuse(this.entityId)) {
+			// two legs back out of the tail or the six legs: the body settles as cubes into seamless skin, as after any change
+			this.cloudEndTicks = state.ageInTicks;
+		}
 		this.settleSkin(state, nanoState);
 		// (blended in: what you hold, a cape or wings would give you away)
 		this.hideExtras = !nanoState.form().bodyShaped() || this.dying || this.blending && !this.gui;
