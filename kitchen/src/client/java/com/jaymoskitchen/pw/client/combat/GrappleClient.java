@@ -61,6 +61,7 @@ public final class GrappleClient {
 		}
 		if (heave && minecraft.gui.screen() == null) {
 			ClientPlayNetworking.send(new Seize.Struggle());
+			FirstPersonGrapple.heaved();
 			// the limp body hanging from their hands thrashes, arms and legs (Andy: "their legs and arms should flail")
 			com.jaymoskitchen.ragdoll.LivingRagdolls.flail(1.0F);
 		}

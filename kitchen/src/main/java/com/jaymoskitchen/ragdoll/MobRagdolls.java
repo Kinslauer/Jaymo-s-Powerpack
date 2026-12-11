@@ -502,7 +502,9 @@ public final class MobRagdolls {
 			return true;
 		}
 		boolean settled = asleep || limp.still >= STILL_TICKS;
-		return limp.gripped || (limp.ticks < MAX_LIMP && !(limp.ticks >= MIN_LIMP && settled));
+		// (Vanilla+ executions) one being finished stays down till it's over (Kitchen's own finishers: off with Powers)
+		return limp.gripped || com.jaymoskitchen.pw.core.finisher.Finishers.targeted(mob)
+			|| (limp.ticks < MAX_LIMP && !(limp.ticks >= MIN_LIMP && settled));
 	}
 
 	/** Puts the mob where the body lies, at rest (its own walking is held while it's limp: LimpMobMixin). */

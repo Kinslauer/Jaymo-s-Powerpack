@@ -35,8 +35,9 @@ abstract class HeldInputMixin {
 		}
 	}
 
-	/** A bash or a shield bang held has the attack key (Powers' other holds aren't in Kitchen). */
+	/** A finisher, a bash or a shield bang held has the attack key (Powers' other holds aren't in Kitchen). */
 	private static boolean jaymoskitchen$locks(Minecraft minecraft) {
-		return com.jaymoskitchen.pw.client.combat.ShieldBangClient.holdsAttack(minecraft) || com.jaymoskitchen.pw.client.combat.BashClient.holdsAttack(minecraft);
+		return com.jaymoskitchen.pw.client.finisher.FinisherClient.holdsAttack(minecraft) || com.jaymoskitchen.pw.client.combat.ShieldBangClient.holdsAttack(minecraft)
+			|| com.jaymoskitchen.pw.client.combat.BashClient.holdsAttack(minecraft);
 	}
 }
