@@ -665,6 +665,20 @@ def packModsNoCf = [
 	// hauling and travel ships, wanderer rafts, wrecks, Atlantis ruins, sea temples and sea dragon bones, all from vanilla
 	// blocks. Server-side worldgen. 1.1.1. No CurseForge file id found for 26.3 (checked 2026-11-14).
 	[dep: "maven.modrinth:mos-moogs-ocean-structures:QfMITqh9", cf: null],
+	// Living seas (Andy, 2026-12-11, on a clip of a bare kelp floor: "the water life should look more like this"; his picks
+	// on the Fill the oceans with life page). All four shipped unchanged; Jaymo's Kingdoms' seas/SeaFloor adds the reefs,
+	// kelp forests and rock spires, seas/Schools the schools, DeepOnes the Tideborn in the sea-floor villages.
+	// Sea Life 26.3.0 (MIT, Fuzss; needs Puzzles Lib and Forge Config API Port, above): about 40 fish placed by biome (reef
+	// fish, rays, anglerfish, river fish), a fish trap and a hatchery. Its anglerfish and rays sit beside Alex's Mobs' own.
+	[dep: "maven.modrinth:new-sea-life:7w1aet11", cf: [1370259, 8984041]],
+	// Fish of Thieves 26.3.1.3 (MIT, SteveKunG; needs YACL, above): Sea of Thieves' fish in a vanilla-like style.
+	[dep: "maven.modrinth:fish-of-thieves:6TA8ZJB6", cf: [568372, 10082824]],
+	// Hopo Better Underwater Ruins 1.2.9 (LGPL-3.0 on its page, "All Rights Reserved" in its jar; modpacks welcome): sunken
+	// cities in the deep ocean, small ruins and fossils on the floor, archaeology. Server-side worldgen.
+	[dep: "maven.modrinth:hopo-better-underwater-ruins:3e1d4sqD", cf: [632622, 9005916]],
+	// Underwater Village 1.0.0 (CC0-1.0 in its jar, FlashHUN): sea-floor gates, houses, fountains, temples, a library, a tower
+	// and a dungeon. The wild Tideborn of the deep live in them (Kingdoms' DeepOnes). Server-side worldgen.
+	[dep: "maven.modrinth:underwater-village:VuuTqAIF", cf: [1228716, 8907181]],
 	// Signpost 2.04.1 (GPL-3.0-only, by Gollorum; curseforge.com/minecraft/mc-mods/signpost, modrinth.com/mod/signpost;
 	// shipped unchanged): directional and large signposts in wood, stone and metal variants. Jaymo's Kingdoms uses a
 	// per-realm variation for road milestones, construction site signs and wayside inns (SignpostCompat). Needs Cloth Config
