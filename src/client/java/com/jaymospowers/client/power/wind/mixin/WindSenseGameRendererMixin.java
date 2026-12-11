@@ -20,7 +20,7 @@ abstract class WindSenseGameRendererMixin {
 	@Inject(method = "update", at = @At("TAIL"))
 	private void jaymospowers$senseGrey(DeltaTracker delta, CallbackInfo ci) {
 		Identifier effect = WindAirSense.greyEffect();
-		if (effect != null && !this.getRequestedPostEffects().contains(effect)) {
+		if (effect != null && com.jaymospowers.client.PostEffectGuard.ok(effect) && !this.getRequestedPostEffects().contains(effect)) {
 			this.getRequestedPostEffects().add(effect);
 		}
 	}

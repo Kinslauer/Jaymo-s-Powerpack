@@ -20,11 +20,11 @@ abstract class HurtGreyGameRendererMixin {
 	@Inject(method = "update", at = @At("TAIL"))
 	private void jaymospowers$hurtGrey(DeltaTracker delta, CallbackInfo ci) {
 		Identifier effect = HurtGrey.effect();
-		if (effect != null && !this.getRequestedPostEffects().contains(effect)) {
+		if (effect != null && com.jaymospowers.client.PostEffectGuard.ok(effect) && !this.getRequestedPostEffects().contains(effect)) {
 			this.getRequestedPostEffects().add(effect);
 		}
 		Identifier impact = com.jaymospowers.client.combat.FieryFeedback.effect();
-		if (impact != null && !this.getRequestedPostEffects().contains(impact)) {
+		if (impact != null && com.jaymospowers.client.PostEffectGuard.ok(impact) && !this.getRequestedPostEffects().contains(impact)) {
 			this.getRequestedPostEffects().add(impact);
 		}
 	}

@@ -26,7 +26,7 @@ abstract class LensGameRendererMixin {
 	@Inject(method = "update", at = @At("TAIL"))
 	private void jaymospowers$lensAsk(DeltaTracker delta, CallbackInfo ci) {
 		Identifier effect = LensClient.effect();
-		if (effect != null && !this.getRequestedPostEffects().contains(effect)) {
+		if (effect != null && com.jaymospowers.client.PostEffectGuard.ok(effect) && !this.getRequestedPostEffects().contains(effect)) {
 			this.getRequestedPostEffects().add(effect);
 		}
 	}
