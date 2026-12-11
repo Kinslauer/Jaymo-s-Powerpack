@@ -814,6 +814,11 @@ hash = "c5087fb4306c3100019a5ea0b9f5f3805c1c5ffbab9a3437d17464ba955059c9"
 metafile = true
 
 [[files]]
+file = "mods/c2me-fabric-mc26-4-0-4-2-alpha-0-159.pw.toml"
+hash = "be6ece1fe2b91fb14d51bd6186dd851c2960422ef0606a0a74fbf8610c9bf2f0"
+metafile = true
+
+[[files]]
 file = "mods/chat-heads-1-3-4-fabric-26-4.pw.toml"
 hash = "c5825188c9922a55fab80ec49eca61bbae03ea0dcea06dff4f4fe7043d999d02"
 metafile = true
