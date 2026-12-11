@@ -24,8 +24,11 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
+import net.minecraft.world.entity.ai.behavior.BlockPosTracker;
 import net.minecraft.world.entity.ai.behavior.EntityTracker;
+import net.minecraft.world.entity.ai.behavior.PositionTracker;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.memory.WalkTarget;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.monster.Enemy;
@@ -103,11 +106,16 @@ public final class Frights {
 	static final double HEADWAY = 0.6, ARRIVED = 1.5;
 	static final int STALL_LOOKS = 4, REPICKS = 2, CORNERED_TICKS = 200, AWAY_TRIES = 4;
 
-	/** Where a frightened one was when it last made headway, how many looks since, how often it was sent elsewhere, and until when it hides where it is. */
+	/**
+	 * Where a frightened one (or one going in) was when it last made headway, how many looks since, how often it was sent
+	 * elsewhere, until when it hides where it is, and what it was last sent to ({@link #walk}: a spot, or the child it went
+	 * for), so a walk the game gave up on isn't asked for again ({@link #walkFailed}).
+	 */
 	private static final class Stall {
 		@Nullable Vec3 at;
 		int still, repicks;
 		long cornered = Long.MIN_VALUE;
+		@Nullable Object sent;
 	}
 
 	private static final Map<UUID, Stall> STALLS = new HashMap<>();
@@ -239,7 +247,9 @@ public final class Frights {
 				}
 				if (fright != null) {
 					fright = headway(level, v, fright, now);
-					flee(level, v, fright);
+					if (fright != null) {
+						flee(level, v, fright);
+					}
 				}
 			}
 		}
@@ -247,32 +257,51 @@ public final class Frights {
 
 	/**
 	 * Once a look: {@code v}, running to {@code fright}'s spot, has it got anywhere? Stuck ({@link #STALL_LOOKS} looks with no
-	 * {@link #HEADWAY}), it's sent to a spot it can reach away from what it's running from; with none (or after
-	 * {@link #REPICKS}), it hides where it stands. The fright itself holds (no idle talk) either way.
+	 * {@link #HEADWAY}), or its walk there given up by the game as out of reach ({@link #walkFailed}), it's sent to a spot it
+	 * can reach away from what it's running from; with none (or after {@link #REPICKS}), it hides where it stands. The fright
+	 * itself holds (no idle talk) either way.
+	 * <p>
+	 * One only going in out of the night or the rain ({@link #cover}) that is stuck the same way is in already if there's a
+	 * roof over it, and stays where it is; else the spot is given up ({@link TakeCover#gaveUp}) and it looks for another way
+	 * in a little later. Asked for again every look, a walk to a spot it couldn't reach was searched for again every second
+	 * or two all night (the Deck, a big town at night with its risen dead walking: 35 to 44 of 90 samples of the server thread
+	 * were these searches). Returns null if it let go of the spot.
 	 */
-	private static Fright headway(ServerLevel level, Villager v, Fright fright, long now) {
+	private static @Nullable Fright headway(ServerLevel level, Villager v, Fright fright, long now) {
 		UUID id = v.getUUID();
 		Vec3 here = v.position();
-		// (only going in out of the night or the rain is no fright: Unstick sees to a walk home that's stuck)
-		if (fright.cover() || across(here, Vec3.atBottomCenterOf(fright.to())) < ARRIVED || v.isPassenger() || v.isSleeping()
-			|| Downed.isDowned(v) || Captives.bound(v)) {
-			Stall s = STALLS.get(id);
-			if (s != null) {
-				s.at = null;
-				s.still = 0;
-			}
-			return fright;
-		}
 		Stall s = STALLS.computeIfAbsent(id, k -> new Stall());
-		if (s.at == null || across(here, s.at) > HEADWAY) {
-			s.at = here;
+		boolean failed = walkFailed(v, s, fright.to());
+		if (!failed && (across(here, Vec3.atBottomCenterOf(fright.to())) < ARRIVED || v.isPassenger() || v.isSleeping()
+			|| Downed.isDowned(v) || Captives.bound(v))) {
+			s.at = null;
 			s.still = 0;
 			return fright;
 		}
-		if (++s.still < STALL_LOOKS) {
-			return fright;
+		if (!failed) {
+			if (s.at == null || across(here, s.at) > HEADWAY) {
+				s.at = here;
+				s.still = 0;
+				return fright;
+			}
+			if (++s.still < STALL_LOOKS) {
+				return fright;
+			}
 		}
 		s.still = 0;
+		if (fright.cover()) {
+			if (!failed && !level.canSeeSky(v.blockPosition().above())) {
+				// under a roof already, if not quite where it was going: it stays where it is
+				Fright in = new Fright(v.blockPosition(), fright.child(), fright.until(), true, fright.speed(), null, false);
+				FRIGHTS.put(id, in);
+				return in;
+			}
+			FRIGHTS.remove(id);
+			STALLS.remove(id);
+			stopWalkTo(v, fright.to());
+			TakeCover.gaveUp(id, fright.to(), now);
+			return null;
+		}
 		BlockPos to = null;
 		if (fright.from() != null && s.repicks < REPICKS) {
 			s.repicks++;
@@ -522,7 +551,11 @@ public final class Frights {
 		}
 		Fright fright = new Fright(had != null ? had.to() : to, had != null ? had.child() : null, until, true, hurry ? SPEED : WALK, null, false);
 		FRIGHTS.put(v.getUUID(), fright);
-		flee(level, v, fright);
+		if (had == null) {
+			// (only stays in longer if it was on its way already: the walk is kept up once a look by tick, which sees first
+			// whether it got anywhere: headway)
+			flee(level, v, fright);
+		}
 	}
 
 	/**
@@ -601,17 +634,74 @@ public final class Frights {
 			// running for its life: it sprints (and so does the child it takes)
 			Emergencies.hurry(v);
 		}
+		Stall s = STALLS.computeIfAbsent(v.getUUID(), k -> new Stall());
 		if (fright.child() != null && level.getEntity(fright.child()) instanceof Villager c && c.isAlive()) {
 			if (!fright.cover()) {
 				Emergencies.hurry(c);
 			}
-			if (v.distanceToSqr(c) > 4.0) {
-				BehaviorUtils.setWalkAndLookTargetMemories(v, new EntityTracker(c, false), fright.speed(), 1);
+			if (walkFailed(v, s, c.getUUID())) {
+				// (no way to the child: it goes on without it, rather than ask for the same way again and again)
+				fright = new Fright(fright.to(), null, fright.until(), fright.cover(), fright.speed(), fright.from(), fright.heard());
+				FRIGHTS.put(v.getUUID(), fright);
+			} else if (v.distanceToSqr(c) > 4.0) {
+				if (!walkingTo(v, c, fright.speed())) {
+					BehaviorUtils.setWalkAndLookTargetMemories(v, new EntityTracker(c, false), fright.speed(), 1);
+				}
+				s.sent = c.getUUID();
+				return;
+			} else {
+				walk(c, null, fright.to(), fright.speed());
+			}
+		}
+		walk(v, s, fright.to(), fright.speed());
+	}
+
+	/**
+	 * {@code who} walks to {@code to} at {@code speed}: not set again if that's its walk already (nothing new to look for),
+	 * nor if it's the walk the game just gave up on ({@link #walkFailed}: {@link #headway} sees to that one). {@code s}, its
+	 * stall (null for a child taken along), notes where it was sent.
+	 */
+	private static void walk(LivingEntity who, @Nullable Stall s, BlockPos to, float speed) {
+		if (s != null) {
+			if (walkFailed(who, s, to)) {
 				return;
 			}
-			BehaviorUtils.setWalkAndLookTargetMemories(c, fright.to(), fright.speed(), 1);
+			s.sent = to;
 		}
-		BehaviorUtils.setWalkAndLookTargetMemories(v, fright.to(), fright.speed(), 1);
+		if (!walkingTo(who, to, speed)) {
+			BehaviorUtils.setWalkAndLookTargetMemories(who, to, speed, 1);
+		}
+	}
+
+	/** {@code who}'s walk is to {@code target} (a block, or that entity) at {@code speed} already. */
+	private static boolean walkingTo(LivingEntity who, Object target, float speed) {
+		Optional<WalkTarget> walk = who.getBrain().getMemoryInternal(MemoryModuleType.WALK_TARGET);
+		if (walk == null || walk.isEmpty() || walk.get().getSpeedModifier() != speed) {
+			return false;
+		}
+		PositionTracker at = walk.get().getTarget();
+		return target instanceof Entity e ? at instanceof EntityTracker t && t.getEntity() == e
+			: at instanceof BlockPosTracker && at.currentBlockPosition().equals(target);
+	}
+
+	/**
+	 * The game gave up on {@code who}'s walk to {@code target} (a spot, or a child's UUID), last sent there by {@link #walk}:
+	 * MoveToTargetSink found no whole way there (it sets {@code CANT_REACH_WALK_TARGET_SINCE}, and only a way that reaches, or
+	 * getting there, clears it; MCA clears it too when the walk is to somewhere else), walked as far as it could, and erased
+	 * the walk ({@code WALK_TARGET}). Set again, the same way would be searched for again at once, and fail again.
+	 */
+	private static boolean walkFailed(LivingEntity who, Stall s, Object target) {
+		return target.equals(s.sent) && !who.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)
+			&& who.getBrain().hasMemoryValue(MemoryModuleType.CANT_REACH_WALK_TARGET_SINCE);
+	}
+
+	/** {@code v} stops walking to {@code to}, if that's where it was going (a spot it gave up on: {@link #headway}). */
+	private static void stopWalkTo(Villager v, BlockPos to) {
+		Optional<WalkTarget> walk = v.getBrain().getMemoryInternal(MemoryModuleType.WALK_TARGET);
+		if (walk != null && walk.isPresent() && walk.get().getTarget() instanceof BlockPosTracker && walk.get().getTarget().currentBlockPosition().equals(to)) {
+			v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+			v.getNavigation().stop();
+		}
 	}
 
 	/** A spot on the ground {@link #RUN} blocks from {@code monster}, the way {@code v} already is from it. */

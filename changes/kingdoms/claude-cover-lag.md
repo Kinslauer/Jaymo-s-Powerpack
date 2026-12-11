@@ -1,3 +1,4 @@
 # Less lag when a town takes cover at night
 
 - A big town at night or in heavy rain no longer stalls the server while its people go under cover. Villagers still run for home or a roof, but someone already on their way in is not sent looking again every second, and someone with no roof they can reach waits a little before looking again.
+- Someone running from a monster, or going in for the night, who can't get to where they were heading no longer stands asking for the same way over and over (that was most of the lag at night with the risen dead walking through town). Someone running scared picks somewhere else to run to they can reach, or hides where they are. Someone going in who is stuck already under a roof stays put; out under the sky, they give up that spot and look for another way in a few seconds later (their home too, if that was the spot they couldn't reach).
