@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 15:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 15:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3180 Vanilla+: an axe has two grips (Kitchen, 2026-12-11)
+- [ ] #3179 Ancient trader's raft is a real ship (Kingdoms, 2026-12-11)
 - [ ] #3178 Vanilla+: weapons count as weapons again (grip, throw, guard), swings at the ground are swings (Kitchen, 2026-12-11)
 - [ ] #3177 Joining a server on a different version says which mod to update (Powers, Kingdoms, Kitchen, 2026-12-11)
 - [ ] #3176 Tempest Buster's bolts name their caller; Great Apes fight like the kaiju (Powers, Kingdoms, 2026-12-11)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3099 nanites - long punch, nanite barrage, ledge grab for Verdant and Rubber-folk (Powers, Kingdoms, 2026-12-10)
 - [ ] #3097 nanites - legs form and six-leg rise in place of the ball and wall climber (Powers, 2026-12-10)
 - [ ] #3096 ] tap repeats your last pick, Shift freefall dive, Settings page on the H menu (Powers, Kingdoms, 2026-12-10)
-- [ ] #3095 nanite forms: everything worn morphs into the cloud (Powers, Kingdoms, 2026-12-10)
-- [ ] #3094 Idle camera comes back cleanly, bandages stay under the nanite suit (Powers, 2026-12-10)
-- …and 1322 older ones.
+- …and 1324 older ones.
 
 ## Health
 
