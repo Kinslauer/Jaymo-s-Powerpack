@@ -95,35 +95,50 @@ public final class LegPalette {
 	private record Sample(float y, int color, int cover) {
 	}
 
-	/** A player's skin as it was last queued for drawing: its model, picture and tint. */
+	/** One picture a player's body is drawn in (the skin; with MCA also its clothes), with its model and tint. */
 	private record Skin(HumanoidModel<?> model, Identifier texture, int color) {
 	}
 
-	private static final Map<Integer, Skin> SKINS = new HashMap<>();
+	/** Per player, the pictures their body was drawn in, in the order drawn (later ones lie over earlier ones). */
+	private static final Map<Integer, List<Skin>> SKINS = new HashMap<>();
 
-	/** Notes the skin a player is drawn in (only for players whose legs are nanites now: see NaniteTail). */
+	/** Notes a picture a player's body is drawn in (only for players whose legs are nanites now: see NaniteTail). */
 	public static void note(final int entityId, final HumanoidModel<?> model, final @Nullable Identifier texture, final int color) {
-		if (texture != null && NaniteTail.active(entityId)) {
-			final Skin was = SKINS.get(entityId);
-			if (was == null || was.model() != model || !was.texture().equals(texture) || was.color() != color) {
-				SKINS.put(entityId, new Skin(model, texture, color));
-				CACHE.remove(entityId);
+		if (texture == null || !NaniteTail.active(entityId)) {
+			return;
+		}
+		final List<Skin> skins = SKINS.computeIfAbsent(entityId, id -> new ArrayList<>());
+		for (int i = 0; i < skins.size(); i++) {
+			final Skin was = skins.get(i);
+			if (was.texture().equals(texture)) {
+				if (was.model() != model || was.color() != color) {
+					skins.set(i, new Skin(model, texture, color));
+					CACHE.remove(entityId);
+				}
+				return;
 			}
+		}
+		if (skins.size() < 6) {
+			skins.add(new Skin(model, texture, color));
+			CACHE.remove(entityId);
 		}
 	}
 
 	private static int @Nullable [][] read(final int entityId) {
-		final Skin skin = SKINS.get(entityId);
-		if (skin == null) {
-			return null;
-		}
-		final Pixels.Image image = IMAGES.computeIfAbsent(skin.texture(), Pixels::read);
-		if (image == null || image.width() == 0) {
+		final List<Skin> skins = SKINS.get(entityId);
+		if (skins == null) {
 			return null;
 		}
 		final List<Sample> samples = new ArrayList<>();
-		collect(skin.model().leftLeg, image, skin.color(), 0, 0, samples);
-		collect(skin.model().rightLeg, image, skin.color(), 0, 0, samples);
+		for (int index = 0; index < skins.size(); index++) {
+			final Skin skin = skins.get(index);
+			final Pixels.Image image = IMAGES.computeIfAbsent(skin.texture(), Pixels::read);
+			if (image == null || image.width() == 0) {
+				continue;
+			}
+			collect(skin.model().leftLeg, image, skin.color(), index * 4, 0, samples);
+			collect(skin.model().rightLeg, image, skin.color(), index * 4, 0, samples);
+		}
 		if (samples.isEmpty()) {
 			return null;
 		}
