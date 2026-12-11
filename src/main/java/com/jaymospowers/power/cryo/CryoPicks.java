@@ -186,12 +186,16 @@ public final class CryoPicks {
 	// ---- ticking ----
 
 	private static void tick(MinecraftServer server) {
-		for (Iterator<Map.Entry<UUID, Gaze>> it = GAZES.entrySet().iterator(); it.hasNext();) {
-			Map.Entry<UUID, Gaze> entry = it.next();
+		// Walk a copy: a gaze can down another gazing Cryo player, and CryoPower.onDowned ends that player's gaze
+		// (GAZES.remove) while this loop is still going.
+		for (Map.Entry<UUID, Gaze> entry : new ArrayList<>(GAZES.entrySet())) {
+			if (GAZES.get(entry.getKey()) != entry.getValue()) {
+				continue;
+			}
 			ServerPlayer owner = server.getPlayerList().getPlayer(entry.getKey());
 			if (owner == null || !owner.isAlive() || owner.isSpectator() || owner.level().getGameTime() - entry.getValue().start >= EYES_MAX
 				|| CryoPower.spent(owner, MIN_FOOD)) {
-				it.remove();
+				GAZES.remove(entry.getKey(), entry.getValue());
 				if (owner != null) {
 					cooldown(owner, EYES, EYES_COOLDOWN);
 				}

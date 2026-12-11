@@ -421,13 +421,17 @@ final class ZFighterSkyBeats {
 	// ---- the tick -----------------------------------------------------------------------------------------------------
 
 	private static void tick(MinecraftServer server) {
-		for (Iterator<Map.Entry<UUID, Pillars>> it = PILLARS_SHOWN.entrySet().iterator(); it.hasNext();) {
-			Map.Entry<UUID, Pillars> e = it.next();
-			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
-			if (player == null || !e.getValue().keeper.isAlive()) {
-				it.remove();
-			} else if (PILLARS_SHOWN.get(e.getKey()) == e.getValue()) {
-				pillarTick(player, e.getValue());
+		// a copy: pillarTick drops the player's own pillars from PILLARS_SHOWN when they end, mid-walk
+		for (UUID id : new ArrayList<>(PILLARS_SHOWN.keySet())) {
+			Pillars p = PILLARS_SHOWN.get(id);
+			if (p == null) {
+				continue;
+			}
+			ServerPlayer player = server.getPlayerList().getPlayer(id);
+			if (player == null || !p.keeper.isAlive()) {
+				PILLARS_SHOWN.remove(id, p);
+			} else {
+				pillarTick(player, p);
 			}
 		}
 		PILLARS_SHOWN.values().removeIf(p -> p.ticks > PILLAR_FIRST + PILLARS * PILLAR_GAP + 400);

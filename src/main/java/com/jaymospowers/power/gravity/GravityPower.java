@@ -1152,12 +1152,15 @@ public final class GravityPower implements Power {
 
 	/** Collapse's dropped: driven down until they land, then the extra weight of the fall lands on them. */
 	private static void tickPlummets(MinecraftServer server) {
-		for (Iterator<Plummet> it = PLUMMETS.iterator(); it.hasNext(); ) {
-			Plummet plummet = it.next();
+		// A copy: a lethal landing can down a Collapse lifter, whose dropLift re-adds plummets mid-walk
+		for (Plummet plummet : new ArrayList<>(PLUMMETS)) {
+			if (!PLUMMETS.contains(plummet)) {
+				continue;
+			}
 			ServerLevel level = server.getLevel(plummet.dimension());
 			Entity entity = level == null ? null : level.getEntity(plummet.entity());
 			if (!(entity instanceof LivingEntity living) || !living.isAlive() || level.getGameTime() > plummet.until()) {
-				it.remove();
+				PLUMMETS.remove(plummet);
 				continue;
 			}
 			if (!living.onGround() && !living.isInWater()) {
@@ -1165,7 +1168,7 @@ public final class GravityPower implements Power {
 				living.syncVelocity = true;
 				continue;
 			}
-			it.remove();
+			PLUMMETS.remove(plummet);
 			double fell = Math.max(0.0, plummet.fromY() - living.getY());
 			if (fell > 1.0) {
 				living.setInvulnerableTime(0);

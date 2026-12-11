@@ -396,10 +396,15 @@ public final class Crooks {
 		ServerLevel level = Factions.level(server);
 		long now = level.getGameTime();
 		if (!JOBS.isEmpty()) {
-			for (Iterator<Job> it = JOBS.values().iterator(); it.hasNext();) {
-				Job job = it.next();
+			// (walk a copy: a mugging blow can end a job mid-walk, this one or another crook's, through the
+			// AFTER_DAMAGE and AFTER_DEATH handlers, when the mark hits back with Thorns or is a working crook)
+			for (Job job : new ArrayList<>(JOBS.values())) {
+				UUID id = job.crook.getUUID();
+				if (JOBS.get(id) != job) {
+					continue;
+				}
 				if (!work(level, job, now)) {
-					it.remove();
+					JOBS.remove(id, job);
 				}
 			}
 		}

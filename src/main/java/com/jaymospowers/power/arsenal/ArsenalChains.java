@@ -411,28 +411,31 @@ public final class ArsenalChains {
 				}
 			}
 		}
-		for (Iterator<Map.Entry<UUID, Bind>> it = BINDS.entrySet().iterator(); it.hasNext(); ) {
-			Map.Entry<UUID, Bind> entry = it.next();
-			Bind bind = entry.getValue();
-			ServerPlayer owner = server.getPlayerList().getPlayer(entry.getKey());
+		// walk a copy: a Maw bite can down a bound Arsenal player, whose onLost takes their own bind out mid-walk
+		for (UUID id : new java.util.ArrayList<>(BINDS.keySet())) {
+			Bind bind = BINDS.get(id);
+			if (bind == null) {
+				continue; // let go earlier this tick
+			}
+			ServerPlayer owner = server.getPlayerList().getPlayer(id);
 			Entity target = bind.target;
 			Chained chained = target.getAttached(CHAINED);
 			long now = bind.level.getGameTime();
 			boolean gone = owner == null || !owner.isAlive() || owner.level() != bind.level || !target.isAlive() || target.isRemoved()
 				|| target.level() != bind.level || chained == null;
-			Long reel = REELS.get(entry.getKey());
+			Long reel = REELS.get(id);
 			if (!gone && reel != null && (now >= reel || !reelIn(owner, target))) {
 				// there (or out of time): it's let go, and the next blow comes out quick
-				REELS.remove(entry.getKey());
-				it.remove();
+				REELS.remove(id);
+				BINDS.remove(id, bind);
 				release(bind.level, target);
 				com.jaymospowers.combat.Tempo.riposteReady(owner, REEL_BLOW_TICKS);
 				owner.resetFallDistance();
 				continue;
 			}
 			if (gone || now >= bind.until || chained.yank() != 0L && !pull(owner, target)) {
-				it.remove();
-				REELS.remove(entry.getKey());
+				BINDS.remove(id, bind);
+				REELS.remove(id);
 				release(bind.level, target);
 				continue;
 			}

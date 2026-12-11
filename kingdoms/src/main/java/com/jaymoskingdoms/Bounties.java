@@ -1204,12 +1204,15 @@ public final class Bounties {
 
 	private static void bosses(ServerLevel level) {
 		long now = level.getGameTime();
-		for (var it = BARS.entrySet().iterator(); it.hasNext();) {
-			var e = it.next();
+		// walk a copy: a boss's swing can kill it (Thorns on the player) and its death drops it from BARS mid-walk
+		for (var e : new java.util.ArrayList<>(BARS.entrySet())) {
 			ServerBossEvent bar = e.getValue();
+			if (BARS.get(e.getKey()) != bar) {
+				continue;
+			}
 			if (!(level.getEntity(e.getKey()) instanceof Mob boss) || !boss.isAlive()) {
 				bar.removeAllPlayers();
-				it.remove();
+				BARS.remove(e.getKey(), bar);
 				SWING.remove(e.getKey());
 				continue;
 			}

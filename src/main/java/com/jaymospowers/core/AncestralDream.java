@@ -6,7 +6,6 @@ import com.mojang.math.Transformation;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -196,17 +195,20 @@ public final class AncestralDream {
 				ServerPlayNetworking.send(player, new DreamCall.Dream(DreamCall.ANCESTRAL, DreamCall.PAN, PAN_TICKS));
 			}
 		}
-		for (Iterator<Map.Entry<UUID, Dream>> it = DREAMS.entrySet().iterator(); it.hasNext(); ) {
-			Map.Entry<UUID, Dream> e = it.next();
-			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
+		// walks a copy: step() can wake() a dreamer whose trial ran out, and wake() takes them out of DREAMS
+		for (Map.Entry<UUID, Dream> e : new ArrayList<>(DREAMS.entrySet())) {
 			Dream d = e.getValue();
+			if (DREAMS.get(e.getKey()) != d) {
+				continue;
+			}
+			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
 			if (player == null || !player.isAlive() || player.level() != d.level) {
 				clear(d);
-				it.remove();
+				DREAMS.remove(e.getKey(), d);
 				continue;
 			}
 			if (!step(player, d)) {
-				it.remove();
+				DREAMS.remove(e.getKey(), d);
 			}
 		}
 	}

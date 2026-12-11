@@ -684,8 +684,11 @@ public final class ZFighterAndroid {
 
 	/** Once a second: keep each unit on its fighter, and end the test when it is won, lost or abandoned. */
 	private static void tests(MinecraftServer server, long now) {
-		for (Iterator<Map.Entry<UUID, UUID>> it = TEST_UNITS.entrySet().iterator(); it.hasNext(); ) {
-			Map.Entry<UUID, UUID> entry = it.next();
+		// walk a copy: passed() removes the owner's entry from TEST_UNITS when a unit is beaten
+		for (Map.Entry<UUID, UUID> entry : new java.util.ArrayList<>(TEST_UNITS.entrySet())) {
+			if (TEST_UNITS.get(entry.getKey()) != entry.getValue()) {
+				continue;
+			}
 			ServerPlayer owner = server.getPlayerList().getPlayer(entry.getKey());
 			Entity unit = null;
 			if (owner != null) {
@@ -699,7 +702,7 @@ public final class ZFighterAndroid {
 				}
 				TEST_OWNERS.remove(entry.getValue());
 				TEST_STARTS.remove(entry.getKey());
-				it.remove();
+				TEST_UNITS.remove(entry.getKey(), entry.getValue());
 				if (owner != null) {
 					ZFighterRebuildBeats.testEnds(owner, entry.getValue(), false);
 				}
@@ -715,7 +718,7 @@ public final class ZFighterAndroid {
 				// (a downed unit is a beaten one)
 				passed(owner, unit.getUUID());
 				unit.discard();
-				it.remove();
+				TEST_UNITS.remove(entry.getKey(), entry.getValue());
 			}
 		}
 	}

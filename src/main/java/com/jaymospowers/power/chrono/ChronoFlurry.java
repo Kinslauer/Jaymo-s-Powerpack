@@ -5,7 +5,6 @@ import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.wounds.Downed;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -128,19 +127,21 @@ public final class ChronoFlurry {
 	}
 
 	private static void tick(MinecraftServer server) {
-		for (Iterator<Map.Entry<UUID, Integer>> it = RUNS.entrySet().iterator(); it.hasNext(); ) {
-			Map.Entry<UUID, Integer> entry = it.next();
-			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+		// walk a copy: a flurry's hit can down another Chrono player mid-walk, and onDowned stops their flurry
+		for (UUID id : new java.util.ArrayList<>(RUNS.keySet())) {
+			Integer run = RUNS.get(id);
+			if (run == null) continue;
+			ServerPlayer player = server.getPlayerList().getPlayer(id);
 			if (player == null || !able(player)) {
-				it.remove();
+				RUNS.remove(id);
 				continue;
 			}
-			int t = entry.getValue();
+			int t = run;
 			if (weapon(player.getMainHandItem())) {
 				if (t % JAB_EVERY == 0) {
 					swingWeapon(player, t % WEAPON_HIT_EVERY == 0);
 				}
-				entry.setValue((t + 1) % (JAB_EVERY * WEAPON_HIT_EVERY));
+				RUNS.replace(id, (t + 1) % (JAB_EVERY * WEAPON_HIT_EVERY));
 				continue;
 			}
 			int jabsEnd = JABS * JAB_EVERY;
@@ -153,7 +154,7 @@ public final class ChronoFlurry {
 			} else if (t == jabsEnd + FINISH_WINDUP) {
 				finish(player);
 			}
-			entry.setValue(t + 1 >= jabsEnd + FINISH_WINDUP + REST ? 0 : t + 1);
+			RUNS.replace(id, t + 1 >= jabsEnd + FINISH_WINDUP + REST ? 0 : t + 1);
 		}
 	}
 

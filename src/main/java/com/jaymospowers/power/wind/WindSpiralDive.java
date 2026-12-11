@@ -174,16 +174,20 @@ public final class WindSpiralDive {
 		if (DIVES.isEmpty()) {
 			return;
 		}
-		for (Iterator<Map.Entry<UUID, Dive>> it = DIVES.entrySet().iterator(); it.hasNext();) {
-			Map.Entry<UUID, Dive> entry = it.next();
-			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+		// a copy: a landing's ring can down or kill another diver, and stop() or the death hook then takes them out of DIVES mid-walk
+		for (Map.Entry<UUID, Dive> entry : new java.util.ArrayList<>(DIVES.entrySet())) {
+			UUID id = entry.getKey();
 			Dive dive = entry.getValue();
+			if (DIVES.get(id) != dive) {
+				continue;
+			}
+			ServerPlayer player = server.getPlayerList().getPlayer(id);
 			if (player == null) {
-				it.remove();
+				DIVES.remove(id, dive);
 				continue;
 			}
 			if (!player.isAlive() || player.isSpectator() || !Powers.has(player, WindPower.INSTANCE)) {
-				it.remove();
+				DIVES.remove(id, dive);
 				WindMoves.unpose(player, WindMoves.DIVE);
 				continue;
 			}
@@ -194,19 +198,19 @@ public final class WindSpiralDive {
 					WindPower.INSTANCE.dropFlight(player);
 				} else {
 					// taking flight again pulls you out of it
-					it.remove();
+					DIVES.remove(id, dive);
 					WindMoves.unpose(player, WindMoves.DIVE);
 					continue;
 				}
 			}
 			if (player.isInWater() || !WindFlight.canFly(player) || age > MAX_TICKS || age < 0) {
 				// into water, onto a mount, picked up, downed or out of time: the dive just ends (the fall is whatever it is)
-				it.remove();
+				DIVES.remove(id, dive);
 				WindMoves.unpose(player, WindMoves.DIVE);
 				continue;
 			}
 			if (age >= 2 && (player.onGround() || player.verticalCollisionBelow)) {
-				it.remove();
+				DIVES.remove(id, dive);
 				land(player, dive);
 				continue;
 			}

@@ -4,7 +4,6 @@ import com.jaymoskingdoms.money.Money;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -157,11 +156,14 @@ public final class LegendaryParley {
 		if (server.getTickCount() % EVERY != 0) {
 			return;
 		}
-		for (Iterator<Mob> it = TRACKED.iterator(); it.hasNext();) {
-			Mob m = it.next();
+		// walk a copy: m.discard() below fires ENTITY_UNLOAD, whose handler takes m out of TRACKED mid-walk
+		for (Mob m : new ArrayList<>(TRACKED)) {
+			if (!TRACKED.contains(m)) {
+				continue;
+			}
 			Parley p = m.getAttached(PARLEY);
 			if (!m.isAlive() || m.isRemoved() || p == null || !(m.level() instanceof ServerLevel level)) {
-				it.remove();
+				TRACKED.remove(m);
 				continue;
 			}
 			if (Downed.isDowned(m)) {
@@ -173,7 +175,7 @@ public final class LegendaryParley {
 			if (p.acted() == 0L) {
 				m.setAttached(PARLEY, p.acting(now));
 				if (!act(level, m, way, player)) {
-					it.remove();
+					TRACKED.remove(m);
 				}
 				continue;
 			}
@@ -181,7 +183,7 @@ public final class LegendaryParley {
 				if (now - p.acted() > FIGHT_FOR || player == null || !player.isAlive() || player.level() != level || Downed.isDowned(player)) {
 					calm(m);
 					m.removeAttached(PARLEY);
-					it.remove();
+					TRACKED.remove(m);
 				} else {
 					target(m, player);
 				}
@@ -190,7 +192,7 @@ public final class LegendaryParley {
 			// the rest go
 			if (level.getNearestPlayer(m, GONE) == null || now - p.acted() > GIVE_UP && level.getNearestPlayer(m, 16.0) == null) {
 				m.discard();
-				it.remove();
+				TRACKED.remove(m);
 				continue;
 			}
 			calm(m);

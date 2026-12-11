@@ -4,7 +4,6 @@ import com.jaymospowers.core.Roads;
 import com.jaymospowers.core.wounds.Downed;
 import com.jaymospowers.power.smoke.SmokeField;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -175,19 +174,23 @@ public final class CryoFlashFreeze {
 		if (SHELLS.isEmpty()) {
 			return;
 		}
-		for (Iterator<Shell> it = SHELLS.iterator(); it.hasNext();) {
-			Shell shell = it.next();
+		// walk a copy: a dark-road shatter hurts a foe in another shell, and Shatter's damage hook can then break that
+		// shell (shatterBy takes it out of SHELLS) mid-walk
+		for (Shell shell : new ArrayList<>(SHELLS)) {
+			if (!SHELLS.contains(shell)) {
+				continue;
+			}
 			if (!shell.target.isAlive() || shell.target.level() != shell.level) {
 				// the ice falls away with nobody in it (Shatter still bursts where it stood)
 				if (shell.road == DARK) {
 					shatter(shell);
 				}
 				CryoIce.meltNow(shell.level, shell.ice, shell.until);
-				it.remove();
+				SHELLS.remove(shell);
 				continue;
 			}
 			if (shell.level.getGameTime() >= shell.until) {
-				it.remove();
+				SHELLS.remove(shell);
 				if (shell.road == DARK) {
 					shatter(shell);
 				} else if (shell.road == LIGHT) {

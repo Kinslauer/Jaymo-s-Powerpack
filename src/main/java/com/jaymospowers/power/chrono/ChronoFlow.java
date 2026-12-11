@@ -1607,11 +1607,15 @@ public final class ChronoFlow {
 			}
 		}
 		if (!HELD.isEmpty()) {
-			for (Iterator<Held> it = HELD.iterator(); it.hasNext(); ) {
-				Held held = it.next();
+			// walk a copy: a lethal held blow downs the player, and Chrono's onDowned calls stop(), whose release()
+			// takes that player's other held blows out of HELD mid-walk
+			for (Held held : new ArrayList<>(HELD)) {
+				if (!HELD.contains(held)) {
+					continue;
+				}
 				ServerPlayer player = server.getPlayerList().getPlayer(held.victim());
 				if (player == null || !player.isAlive()) {
-					it.remove();
+					HELD.remove(held);
 					if (player != null) {
 						mark(player);
 					}
@@ -1621,7 +1625,7 @@ public final class ChronoFlow {
 				Entity attacker = level.getEntity(held.attacker());
 				long now = level.getGameTime();
 				if (attacker == null || !attacker.isAlive()) {
-					it.remove();
+					HELD.remove(held);
 					mark(player);
 					continue;
 				}
@@ -1632,7 +1636,7 @@ public final class ChronoFlow {
 					continue;
 				}
 				// too late: it lands, and the combo breaks
-				it.remove();
+				HELD.remove(held);
 				mark(player);
 				hit(player, held);
 				Fighter fighter = FIGHTERS.get(player.getUUID());
@@ -1663,30 +1667,38 @@ public final class ChronoFlow {
 			});
 		}
 		if (!BLOWS.isEmpty()) {
-			for (Iterator<Blow> it = BLOWS.iterator(); it.hasNext(); ) {
-				Blow blow = it.next();
+			// walk a copy: a landed blow on a Chrono player who parried runs counter(), which adds to and
+			// removes from BLOWS mid-walk
+			for (Blow blow : new ArrayList<>(BLOWS)) {
+				if (!BLOWS.contains(blow)) {
+					continue;
+				}
 				ServerPlayer player = server.getPlayerList().getPlayer(blow.player());
 				if (player == null) {
-					it.remove();
+					BLOWS.remove(blow);
 					continue;
 				}
 				if (player.level().getGameTime() < blow.due()) {
 					continue;
 				}
-				it.remove();
+				BLOWS.remove(blow);
 				if (player.level().getEntity(blow.target()) instanceof LivingEntity target) {
 					land(player, target, blow.style(), blow.variant());
 				}
 			}
 		}
 		if (!SPINS.isEmpty()) {
-			for (Iterator<SpinKick> it = SPINS.iterator(); it.hasNext(); ) {
-				SpinKick kick = it.next();
+			// walk a copy: a spin kick that downs another Chrono player runs their stop(), which takes their
+			// kicks out of SPINS mid-walk
+			for (SpinKick kick : new ArrayList<>(SPINS)) {
+				if (!SPINS.contains(kick)) {
+					continue;
+				}
 				ServerPlayer player = server.getPlayerList().getPlayer(kick.player());
 				if (player == null || !on(player) || !player.isAlive()) {
-					it.remove();
+					SPINS.remove(kick);
 				} else if (player.level().getGameTime() >= kick.due()) {
-					it.remove();
+					SPINS.remove(kick);
 					if (kick.stop()) {
 						stopTime(player);
 					} else {
