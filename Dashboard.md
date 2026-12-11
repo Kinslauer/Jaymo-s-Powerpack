@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-10 21:56). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 07:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,24 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3144 no steel ring from figures on screens (Powers, Kingdoms, Kitchen, 2026-12-11)
+- [ ] #3143 easy starts - only the class's weapons, no second armour set (Kingdoms, 2026-12-11)
+- [ ] #3140 Foes that fled in fright fight again after a reload (Kingdoms, 2026-12-11)
+- [ ] #3139 Foes waiting their turn swing again after a reload (Kitchen, 2026-12-11)
+- [ ] #3138 Foes waiting their turn swing again after a reload (Powers, 2026-12-11)
+- [ ] #3137 Crowd fights hold their turns when players are in different dimensions (Kitchen, 2026-12-11)
+- [ ] #3136 Crowd fights hold their turns when players are in different dimensions (Powers, 2026-12-11)
+- [ ] #3135 Spears held long and couched again, with KSPACK on (Powers, 2026-12-11)
+- [ ] #3134 F3+F4 game mode switcher works again (Powers, 2026-12-11)
+- [ ] #3133 symbiotes haul themselves up to what they can't walk to (Powers, 2026-12-11)
+- [ ] #3131 symbiotes absorb a beaten rival; hosts don't stand stuck (Powers, Kitchen, 2026-12-11)
+- [ ] #3129 a tap loots any corpse, falling, dying or slumped against a wall (Kitchen, 2026-12-11)
+- [ ] #3128 Bed view stays over the pillow (Powers, Kingdoms, Kitchen, 2026-12-11)
+- [ ] #3126 poise hits twitch - a blow an enemy's poise shrugs off still shows (Powers, 2026-12-11)
+- [ ] #3125 house commissions: fixes to what's carted, refunds, lost houses and loads in hand (Kingdoms, 2026-12-11)
+- [ ] #3124 Nanites: race left-holds work again with nanites in, a barrage's guard break counts one guard, Swarm folk fight as nanites (Powers, 2026-12-11)
+- [ ] #3123 F swaps hands outside combat mode, screen effects retried after a reload, Gore switch, saved weapon string picks (Powers, 2026-12-11)
+- [ ] #3120 nanites - legs form as a swarm ball, Shift+Space six legs, ] wheel reopens the last ring (Powers, Kingdoms, 2026-12-11)
 - [ ] #3115 Open chat: drag to look around, scroll past the newest line, F1 hides it (Kitchen, 2026-12-11)
 - [ ] #3113 nanites - legs form and six legs as a loose cloud of swarm cubes (Powers, 2026-12-11)
 - [ ] #3110 nanites - legs form tail, six legs of cubes, smooth changes between forms (Powers, 2026-12-11)
@@ -62,25 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3048 talk and hail wheels as trees, in the ] wheel's look (Kingdoms, 2026-12-10)
 - [ ] #3047 fish drawn as far as their bubbles show (Powers, 2026-12-10)
 - [ ] #3046 Frig's talk bugs - thank after a faint, real bowl offers, quest answer, Esc leaves (Kingdoms, 2026-12-10)
-- [ ] #3045 eat and drink while downed, feed the downed (Powers, Kingdoms, 2026-12-10)
-- [ ] #3044 fish: blows land, F+M1 tap grab, held by the tail, knock dead in hand (Powers, 2026-12-10)
-- [ ] #3043 Lakes slope down to lower land instead of standing as a wall of water (Powers, 2026-12-09)
-- [ ] #3042 Infected players' bodies rise the next night; infected bodies show it (Kingdoms, Kitchen, 2026-12-09)
-- [ ] #3041 nanites - settings button hidden until you have nanites (Powers, 2026-12-09)
-- [ ] #3037 The sea really rises and falls (off by default) (Powers, Kingdoms, 2026-12-09)
-- [ ] #3035 boats out to the Tideborn isles, isle charts, warm-sea galleys (Kingdoms, 2026-12-09)
-- [ ] #3034 The tinkered dagger is the tinkered knife (Powers, Kitchen, 2026-12-09)
-- [ ] #3033 Solar day 7: the sky from each far world, and sun and night strength off home (Powers, 2026-12-09)
-- [ ] #3032 scythe mowing - the draw cut and Swathe (Powers, Kingdoms, 2026-12-09)
-- [ ] #3029 nanite body, part 6 - what still holds a nanite body, the downed swarm, the H menu page and the ] wheel (Powers, Kingdoms, 2026-12-09)
-- [ ] #3028 nanite body, part 5c - the suit pours on as Rig plates, nano gear pours, Rig shapes for tools, grapple and thrusters (Powers, Kingdoms, 2026-12-09)
-- [ ] #3027 nanite body, part 5b - six arms to walk (Powers, 2026-12-09)
-- [ ] #3026 nanite body, part 5a - one landing for every power (Powers, 2026-12-09)
-- [ ] #3025 nanite body, part 4 - powers open bit by bit, minerals, the Swarm's swarm (Powers, Kingdoms, 2026-12-09)
-- [ ] #3024 storm of fire - Cinderfall and the storm behind Rain of Fire (Powers, Kingdoms, 2026-12-09)
-- [ ] #3023 nanite body, part 3c - Tock working beside the Mad Tinkerer (Powers, Kingdoms, 2026-12-09)
-- [ ] #3021 hunter's brews - draught window on the ] wheel, Witcher 3 refills (Powers, 2026-12-09)
-- …and 1311 older ones.
+- …and 1295 older ones.
 
 ## Health
 
