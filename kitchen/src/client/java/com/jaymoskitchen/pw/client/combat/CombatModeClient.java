@@ -276,6 +276,24 @@ public final class CombatModeClient {
 		}
 	}
 
+	/**
+	 * Whether the arm is the string's just now: the attack key held in combat mode for a blow (a heavy charging, from the
+	 * press on, before the server has caught it as held), or a heavy still held on the server. Holding it digs nothing and
+	 * uses nothing (Andy, Vanilla+ 2026-12-11: "held heavy attacks still let blocks break and other interactions, it should
+	 * be held as the arm is in use charging an attack"; {@code HeldInputMixin}).
+	 */
+	public static boolean armCharging(Minecraft minecraft) {
+		LocalPlayer player = minecraft.player;
+		if (player == null || !on) {
+			return false;
+		}
+		if (minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && (heldSent || !yieldsAttack())) {
+			return true;
+		}
+		com.jaymoskitchen.pw.combat.HeavyHold.Hold hold = player.getAttached(com.jaymoskitchen.pw.combat.HeavyHold.HOLD);
+		return hold != null && hold.released() < 0L;
+	}
+
 	/** Whether this client is holding the attack key in combat mode, for a heavy. */
 	public static boolean attackHeld() {
 		return heldSent;

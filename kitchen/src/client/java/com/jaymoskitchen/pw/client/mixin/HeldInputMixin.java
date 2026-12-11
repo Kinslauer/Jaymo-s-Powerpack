@@ -9,7 +9,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * While a bash or a shield bang is held, the click doesn't swing and holding it doesn't dig; with the guard key held, right
- * click is the kick's. Ahead of the default priority so nothing else takes the click first.
+ * click is the kick's. A heavy charging in combat mode has the arm ({@code CombatModeClient#armCharging}): holding attack
+ * digs no block, and right click uses, places and opens nothing till it's let go. Ahead of the default priority so nothing
+ * else takes the click first.
  */
 @Mixin(value = Minecraft.class, priority = 900)
 abstract class HeldInputMixin {
@@ -22,15 +24,21 @@ abstract class HeldInputMixin {
 
 	@Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
 	private void jaymoskitchen$heldAttack(boolean down, CallbackInfo ci) {
-		if (jaymoskitchen$locks((Minecraft)(Object)this)) {
+		Minecraft minecraft = (Minecraft)(Object)this;
+		if (jaymoskitchen$locks(minecraft) || com.jaymoskitchen.pw.client.combat.CombatModeClient.armCharging(minecraft)) {
+			if (minecraft.gameMode != null && minecraft.gameMode.isDestroying()) {
+				// (a block begun before the hold was caught stops cracking)
+				minecraft.gameMode.stopDestroyBlock();
+			}
 			ci.cancel();
 		}
 	}
 
-	/** With the guard key held, right click is the kick's ({@code BashClient}): held, it uses nothing either. */
+	/** With the guard key held, right click is the kick's ({@code BashClient}): held, it uses nothing either; nor while a heavy charges. */
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void jaymoskitchen$kickUse(CallbackInfo ci) {
-		if (com.jaymoskitchen.pw.client.combat.BashClient.ownsUse((Minecraft)(Object)this)) {
+		Minecraft minecraft = (Minecraft)(Object)this;
+		if (com.jaymoskitchen.pw.client.combat.BashClient.ownsUse(minecraft) || com.jaymoskitchen.pw.client.combat.CombatModeClient.armCharging(minecraft)) {
 			ci.cancel();
 		}
 	}
