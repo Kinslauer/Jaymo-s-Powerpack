@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 09:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 09:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,10 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3153 Vanilla+ strings: new weapon swings and sixteen punches (Kitchen, 2026-12-11)
+- [ ] #3152 Held players no longer float forever after logging out (Powers, 2026-12-11)
+- [ ] #3151 house commissions - paid back when the town falls (Kingdoms, 2026-12-11)
+- [ ] #3149 Loot and gear drop where no body is left (Kitchen, 2026-12-11)
 - [ ] #3148 guards get down tower ladders through a hatch, and stop calling out a foe they gave up on (Kingdoms, 2026-12-11)
 - [ ] #3147 Fold arms gesture on the ] wheel (Powers, Kingdoms, 2026-12-11)
 - [ ] #3146 throne golem only in a throne room, guards and golems at peace, ladder hatches (Kingdoms, 2026-12-11)
@@ -76,11 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3059 Powers' combat for players without Jaymo's Powers (Vanilla+) (Kitchen, 2026-12-10)
 - [ ] #3058 menu text stays inside its panel (Powers, Kingdoms, Kitchen, 2026-12-10)
 - [ ] #3057 Questions people come over with are on the hail wheel at once (Kingdoms, 2026-12-10)
-- [ ] #3056 dark UI mode - /uilook dark and a pause-menu button (Powers, Kingdoms, Kitchen, 2026-12-10)
-- [ ] #3055 Chapel and ancient city checks no longer wait on land being made (Powers, Kingdoms, 2026-12-10)
-- [ ] #3054 nanites: Scout swarm first, /nanites max for testing (Powers, Kingdoms, 2026-12-10)
-- [ ] #3053 freerunning for players without Jaymo's Powers (Vanilla+) (Kitchen, 2026-12-10)
-- …and 1299 older ones.
+- …and 1303 older ones.
 
 ## Health
 
