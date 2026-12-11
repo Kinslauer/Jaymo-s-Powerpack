@@ -39,6 +39,8 @@ public class JaymosKitchenClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		// a start check for every client mixin, only when launched with -Djaymoskitchen.mixinAudit=true
+		MixinAudit.init();
 		// Powers' freerunning, for players without Powers (off when Powers is installed)
 		com.jaymoskitchen.client.freerun.KitchenFreerunClient.init();
 		com.jaymoskitchen.client.combat.KitchenCombatClient.init();
