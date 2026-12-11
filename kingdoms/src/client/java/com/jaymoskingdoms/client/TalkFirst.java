@@ -807,16 +807,63 @@ public final class TalkFirst {
 		}
 	}
 
-	/** The line you'd say for {@code spoke}, shown under the wheel while it's pointed at (null: none written). */
-	public static @Nullable Component preview(InteractScreen s, String spoke) {
-		if (spoke.startsWith(ANSWER)) {
-			return com.jaymoskingdoms.SaidLines.of(AskHails.label(((McaInteractScreenAccessor) s).jaymoskingdoms$villager().asEntity().getId(),
-				answerIndex(spoke)));
+	/**
+	 * (Andy 2026-12-11: "you should not be shown your exact wording on the right before your character says it, just a short
+	 * summary") What {@code spoke} comes to, shown under the wheel while it's pointed at: its label, whole (a button may cut
+	 * it), never the line you'll say for it. Null for a spoke that only opens a ring (a tree, a topic, More..., Back) or
+	 * leaves.
+	 */
+	public static @Nullable Component gist(String spoke) {
+		if (spoke.equals(BACK) || spoke.equals(MORE) || spoke.startsWith(TREE) || spoke.startsWith(TOPIC) || spoke.equals(Conversations.GOODBYE)) {
+			return null;
+		}
+		return label(spoke);
+	}
+
+	/** The heading over {@code spoke}'s {@link #gist}: its topic, or its tree where the topic is the tree's own. */
+	public static Component heading(InteractScreen s, String spoke) {
+		if (!MAIN.equals(s.getActiveScreen())) {
+			return Component.translatable("gui.jaymoskingdoms.talk.tree.ask");
 		}
 		if (introduction(spoke)) {
-			return introLine(((McaInteractScreenAccessor) s).jaymoskingdoms$villager().asEntity(), spoke);
+			return Component.translatable("gui.jaymoskingdoms.talk.word.meeting");
 		}
-		return TalkWheel.line(spoke);
+		if (spoke.equals(LOCAL + QUESTS)) {
+			return label(spoke);
+		}
+		String topic = topicOf(spoke);
+		return TREES.contains(topic) || "more".equals(topic) ? Component.translatable("gui.jaymoskingdoms.talk.tree." + treeOf(topic))
+			: Component.translatable("gui.jaymoskingdoms.talk.topic." + topic);
+	}
+
+	/**
+	 * (Andy 2026-12-11: "they should show a single word topic for the section") The one word on {@code spoke}'s slice of
+	 * the first ring: a tree's name, Quests, the stranger's way of meeting them, or for one option standing in its tree's
+	 * place, its tree's name.
+	 */
+	public static Component word(String spoke) {
+		if (spoke.startsWith(TREE)) {
+			return label(spoke);
+		}
+		if (spoke.equals(LOCAL + QUESTS)) {
+			return label(spoke);
+		}
+		if (introduction(spoke)) {
+			return Component.translatable("gui.jaymoskingdoms.talk.word." + spoke.substring(LOCAL.length()));
+		}
+		String topic = spoke.startsWith(TOPIC) ? spoke.substring(TOPIC.length()) : topicOf(spoke);
+		return Component.translatable("gui.jaymoskingdoms.talk.tree." + treeOf(topic));
+	}
+
+	/**
+	 * (Andy 2026-12-11: "then extend out with a vanilla button") What's on the button out of {@code spoke}'s slice: the
+	 * option's whole label, or null for a slice that is only its word (a tree, Quests).
+	 */
+	public static @Nullable String button(String spoke) {
+		if (spoke.startsWith(TREE) || spoke.equals(LOCAL + QUESTS)) {
+			return null;
+		}
+		return label(spoke).getString();
 	}
 
 	/** The answer's place in their question, for an {@link #ANSWER} spoke. */

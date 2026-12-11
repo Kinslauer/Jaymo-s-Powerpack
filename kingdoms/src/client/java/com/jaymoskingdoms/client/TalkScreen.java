@@ -318,7 +318,7 @@ final class TalkScreen extends Screen {
 		}
 	}
 
-	/** The answers on Reply's ring, Leave in the middle; the line you'd say for the one pointed at under it. */
+	/** The answers on Reply's ring, Leave in the middle; the one pointed at summed up under it. */
 	private void wheel(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		List<Integer> now = shown();
 		if (!now.equals(this.spokes)) {
@@ -339,11 +339,11 @@ final class TalkScreen extends Screen {
 		TreeWheel.arms(graphics, this.font, cx, cy, RADIUS, labels, boxes, dim, TreeWheel.REPLY, Component.translatable("gui.jaymoskingdoms.talk.leave"),
 			this.pointed, this.openedAt, pressed, this.pickedAt, 0.0F, null);
 		if (this.pointed >= 0 && this.pointed < now.size() && now.get(this.pointed) != MORE && Minecraft.getInstance().player != null) {
+			// (Andy 2026-12-11) the answer summed up (its label, whole), never the words you'll say for it
 			Component shownLabel = this.ask.options().get(now.get(this.pointed));
-			Component said = SaidLines.of(shownLabel);
 			int bottom = this.box != null ? this.box.getY() - 4 : this.height - IllagerTalkScreen.BOX_FOOT;
-			TreeWheel.sayBox(graphics, this.font, Minecraft.getInstance().player.getDisplayName(), said != null ? said : shownLabel,
-				DialogueCinematic.NAME_COLOR, this.width - IllagerTalkScreen.RIGHT_GAP, bottom, 190);
+			TreeWheel.gistBox(graphics, this.font, Component.translatable("gui.jaymoskingdoms.talk.tree.reply"), TreeWheel.REPLY, shownLabel,
+				this.width - IllagerTalkScreen.RIGHT_GAP, bottom, 190);
 		}
 	}
 }

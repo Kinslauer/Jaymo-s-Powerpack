@@ -19,6 +19,12 @@ import org.jspecify.annotations.Nullable;
  * lines, too long to sit inside a slice), the lit one's wedge filled in that colour; the hub is Back.</li>
  * <li>Both spring open when a ring opens ({@link Ui#spring}), and a pick sinks the lit spoke and ripples out from it.</li>
  * </ul>
+ * Andy (2026-12-11): "talk options get cut off in the wheel, they should show a single word topic for the section, then
+ * extend out with a vanilla button like the later windows". A first-ring slice holds one word (its tree: Reply, Ask,
+ * Relations...), shrunk to fit rather than cut; a slice that stands for a single option (a tree with one thing in it) has
+ * an arm out of its rim to that option's whole label on a vanilla button ({@link #sliceBoxes}), as a tree's ring does.
+ * And "you should not be shown your exact wording ... before your character says it, just a short summary": what's
+ * pointed at is summed up under the wheel ({@link #gistBox}), never the line you'll say.
  * The look follows the talk look ({@link TalkLook}): vanilla grey on the vanilla look, the dark wheel on ours.
  */
 public final class TreeWheel {
@@ -31,6 +37,9 @@ public final class TreeWheel {
 	public static final int LABEL_PAD = 4, LABEL_HIGH = 12, LABEL_MAX = 110;
 	/** How long a ring takes to spring open, the stagger between its spokes, and a pick's ripple (ms). */
 	public static final long OPEN_MS = 220L, STAGGER_MS = 18L, PICK_MS = 160L;
+	/** How far a slice's button sits out from the rim, and the smallest a slice's word is shrunk to before it's cut. */
+	public static final int SLICE_ARM = 6;
+	public static final float WORD_MIN_SCALE = 0.7F;
 
 	private TreeWheel() {
 	}
@@ -67,6 +76,17 @@ public final class TreeWheel {
 	 */
 	public static void slices(GuiGraphicsExtractor g, Font font, int cx, int cy, int radius, List<Component> names, int[] accents,
 		@Nullable Component hub, int lit, long openedAt, boolean pressed, long pickedAt) {
+		slices(g, font, cx, cy, radius, names, accents, null, null, hub, lit, openedAt, pressed, pickedAt);
+	}
+
+	/**
+	 * {@link #slices}, with {@code buttons}: the whole label of the one option a slice stands for (null for a slice that
+	 * opens a tree), drawn on a vanilla button at the end of an arm out of the slice's rim, at {@code boxes}
+	 * ({@link #sliceBoxes}).
+	 */
+	public static void slices(GuiGraphicsExtractor g, Font font, int cx, int cy, int radius, List<Component> names, int[] accents,
+		@Nullable String @Nullable [] buttons, int @Nullable [] @Nullable [] boxes, @Nullable Component hub, int lit, long openedAt, boolean pressed,
+		long pickedAt) {
 		int n = names.size();
 		int r = sprung(radius, openedAt);
 		Ui.shadowDisc(g, cx, cy, r, 1.0F);
@@ -103,18 +123,130 @@ public final class TreeWheel {
 			boolean on = i == lit;
 			double d = inner + (r - inner) * 0.52 + (on && !pressed ? 2.0 : 0.0) + (on && pressed ? -1.0 : 0.0);
 			int lx = cx + (int)Math.round(Math.cos(t) * d), ly = cy + (int)Math.round(Math.sin(t) * d);
-			int room = (int)Math.max(28, Math.min(r * 1.1, 2 * d * Math.sin(Math.min(slice, Math.PI) / 2.0) - 4));
-			String text = Ui.cut(font, names.get(i).getString(), room);
+			int room = wordRoom(r, inner, d, t, slice);
+			String word = names.get(i).getString();
+			// (a word too wide for its slice is shrunk to fit; only past the smallest size is it cut)
+			float fit = Math.max(WORD_MIN_SCALE, Math.min(1.0F, (float)room / Math.max(1, font.width(word))));
+			String text = Ui.cut(font, word, Math.round(room / fit));
 			g.pose().pushMatrix();
 			g.pose().translate(lx, ly);
-			g.pose().scale(Math.max(0.01F, pop * (on && !pressed ? 1.08F : 1.0F)));
+			g.pose().scale(Math.max(0.01F, pop * fit * (on && !pressed ? 1.08F : 1.0F)));
 			int color = TalkLook.ink(on ? Ui.mix(accents[i], 0xFFFFFFFF, 0.35F) : pressed ? Ui.fade(accents[i], 0.5F) : accents[i]);
 			g.text(font, text, -font.width(text) / 2, -4, color, TalkLook.shadow());
 			g.pose().popMatrix();
 		}
+		if (buttons != null && boxes != null) {
+			// (Andy 2026-12-11) a slice standing for one option: an arm out of its rim to the option's whole label, on a button
+			for (int i = 0; i < n && i < boxes.length; i++) {
+				int[] b = boxes[i];
+				if (b == null || i >= buttons.length || buttons[i] == null) {
+					continue;
+				}
+				double t = -Math.PI / 2.0 + i * slice;
+				boolean on = i == lit;
+				int arm = on ? TalkLook.ink(accents[i]) : pressed ? TalkLook.ARM_DIM : TalkLook.ink(Ui.fade(accents[i], 0.8F));
+				for (int d = r - 1; d <= radius + SLICE_ARM; d++) {
+					int px = cx + (int)Math.round(Math.cos(t) * d), py = cy + (int)Math.round(Math.sin(t) * d);
+					g.fill(px, py, px + (on ? 2 : 1), py + (on ? 2 : 1), arm);
+				}
+				float pop = Ui.spring(Ui.progress(openedAt, i * STAGGER_MS * 2, OPEN_MS));
+				int mx = (b[0] + b[2]) / 2, my = (b[1] + b[3]) / 2;
+				g.pose().pushMatrix();
+				g.pose().translate(mx, my);
+				g.pose().scale(Math.max(0.01F, pop));
+				g.pose().translate(-mx, -my);
+				TalkLook.option(g, font, b[0], b[1], b[2], b[3], buttons[i], LABEL_PAD, on && !pressed, pressed && on, pressed && !on);
+				g.pose().popMatrix();
+			}
+		}
 		hub(g, font, cx, cy, inner, hub, lit == HUB, pressed, LEAVE);
 		ripple(g, cx, cy, lit >= 0 && lit < n ? -Math.PI / 2.0 + lit * slice : Double.NaN, (r + inner) / 2, pickedAt,
 			lit >= 0 && lit < n ? accents[lit] : LEAVE);
+	}
+
+	/**
+	 * How wide a slice's word may be, its middle {@code d} out at angle {@code t} in a slice {@code slice} wide: across the
+	 * slice (the chord) where the slice stands above or below the middle; where it stands beside it the word runs along the
+	 * band between hub and rim, so that band (or the chord, if narrower) holds it; and between the two on a slant.
+	 */
+	private static int wordRoom(int r, int inner, double d, double t, double slice) {
+		double chord = 2 * d * Math.sin(Math.min(slice, Math.PI) / 2.0) - 4;
+		double band = 2 * Math.min(d - inner, r - d) - 2;
+		double side = Math.abs(Math.cos(t));
+		return (int)Math.max(20, Math.min(r * 1.4, chord * (1.0 - side) + Math.min(chord, band) * side));
+	}
+
+	/**
+	 * Where each slice's button sits, out of its rim ({@code null} for a slice with no button: {@code buttons[i]} null):
+	 * {x0, y0, x1, y1}, beside the rim at the slice's middle as a tree ring's labels are ({@link #boxes}).
+	 */
+	public static int @Nullable [] @Nullable [] sliceBoxes(Font font, int cx, int cy, int radius, @Nullable String @Nullable [] buttons) {
+		if (buttons == null) {
+			return null;
+		}
+		int n = buttons.length;
+		int[][] boxes = new int[n][];
+		double slice = Math.PI * 2.0 / Math.max(1, n);
+		for (int i = 0; i < n; i++) {
+			if (buttons[i] == null) {
+				continue;
+			}
+			double s = Math.sin(i * slice), c = Math.cos(i * slice);
+			int tx = cx + (int)Math.round((radius + SLICE_ARM) * s), ty = cy - (int)Math.round((radius + SLICE_ARM) * c);
+			int lw = font.width(buttons[i]) + LABEL_PAD * 2;
+			int x0 = s > 0.3 ? tx + 1 : s < -0.3 ? tx - 1 - lw : tx - lw / 2;
+			int y0 = Math.abs(s) > 0.3 ? ty - LABEL_HIGH / 2 : c > 0.0 ? ty - LABEL_HIGH : ty;
+			boxes[i] = new int[] {x0, y0, x0 + lw, y0 + LABEL_HIGH};
+		}
+		return boxes;
+	}
+
+	/** How far right of the middle a first ring's buttons reach past the rim (0 with none on the right). */
+	public static int sliceRightRoom(Font font, @Nullable String @Nullable [] buttons) {
+		if (buttons == null) {
+			return 0;
+		}
+		double slice = Math.PI * 2.0 / Math.max(1, buttons.length);
+		int room = 0;
+		for (int i = 0; i < buttons.length; i++) {
+			if (buttons[i] == null) {
+				continue;
+			}
+			double s = Math.sin(i * slice);
+			int lw = font.width(buttons[i]) + LABEL_PAD * 2;
+			if (s > 0.3) {
+				room = Math.max(room, SLICE_ARM + 1 + lw);
+			} else if (Math.abs(s) <= 0.3) {
+				room = Math.max(room, lw / 2 - (int)Math.round(SLICE_ARM * s));
+			}
+		}
+		return room;
+	}
+
+	/** How far below the middle the first ring and its buttons reach. */
+	public static int sliceBelow(int radius, int @Nullable [] @Nullable [] boxes, int cy) {
+		int below = radius;
+		if (boxes != null) {
+			for (int[] b : boxes) {
+				if (b != null) {
+					below = Math.max(below, b[3] - cy);
+				}
+			}
+		}
+		return below;
+	}
+
+	/** {@link #sliceAt}, with the slices' buttons ({@link #sliceBoxes}) taking the pointer first. */
+	public static int sliceAt(int mouseX, int mouseY, int cx, int cy, int radius, int n, boolean hub, int @Nullable [] @Nullable [] boxes) {
+		if (boxes != null) {
+			for (int i = 0; i < boxes.length && i < n; i++) {
+				int[] b = boxes[i];
+				if (b != null && mouseX >= b[0] && mouseX < b[2] && mouseY >= b[1] && mouseY < b[3]) {
+					return i;
+				}
+			}
+		}
+		return sliceAt(mouseX - cx, mouseY - cy, radius, n, hub);
 	}
 
 	// ---- a tree's ring: arms -------------------------------------------------------------------------------------------
@@ -235,13 +367,15 @@ public final class TreeWheel {
 	}
 
 	/**
-	 * The line you'd say for what's pointed at, in a talk box under your name, its bottom right corner at {@code right,
-	 * bottom} ({@code width} wide at most, three rows at most).
+	 * (Andy 2026-12-11: "you should not be shown your exact wording ... before your character says it, just a short
+	 * summary") What's pointed at, summed up in a box: {@code heading} (its topic) in {@code headingColor} over {@code gist}
+	 * (its label, whole), never the line you'll say. Its bottom right corner at {@code right, bottom}, {@code width} wide at
+	 * most, two rows of gist at most.
 	 */
-	public static void sayBox(GuiGraphicsExtractor g, Font font, Component name, Component line, int nameColor, int right, int bottom, int width) {
-		List<net.minecraft.util.FormattedCharSequence> rows = font.split(line, width - DialogueCinematic.BOX_PAD * 2);
-		rows = rows.subList(0, Math.min(3, rows.size()));
-		int wide = font.width(name);
+	public static void gistBox(GuiGraphicsExtractor g, Font font, Component heading, int headingColor, Component gist, int right, int bottom, int width) {
+		List<net.minecraft.util.FormattedCharSequence> rows = font.split(gist, width - DialogueCinematic.BOX_PAD * 2);
+		rows = rows.subList(0, Math.min(GIST_ROWS, rows.size()));
+		int wide = font.width(heading);
 		for (net.minecraft.util.FormattedCharSequence row : rows) {
 			wide = Math.max(wide, font.width(row));
 		}
@@ -249,13 +383,16 @@ public final class TreeWheel {
 		int x0 = right - wide - DialogueCinematic.BOX_PAD * 2, y0 = bottom - DialogueCinematic.BOX_PAD * 2 - (rows.size() + 1) * rowHigh - 2;
 		TalkLook.box(g, x0, y0, right, bottom);
 		int y = y0 + DialogueCinematic.BOX_PAD;
-		TalkLook.text(g, font, name.getVisualOrderText(), x0 + DialogueCinematic.BOX_PAD, y, nameColor);
+		TalkLook.text(g, font, heading.getVisualOrderText(), x0 + DialogueCinematic.BOX_PAD, y, TalkLook.ink(headingColor));
 		y += rowHigh + 2;
 		for (net.minecraft.util.FormattedCharSequence row : rows) {
 			TalkLook.text(g, font, row, x0 + DialogueCinematic.BOX_PAD, y, TalkLook.TEXT);
 			y += rowHigh;
 		}
 	}
+
+	/** Rows of gist at most in a {@link #gistBox}. */
+	public static final int GIST_ROWS = 2;
 
 	// ---- parts ---------------------------------------------------------------------------------------------------------
 

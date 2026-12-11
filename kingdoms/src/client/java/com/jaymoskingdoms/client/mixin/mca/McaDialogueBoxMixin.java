@@ -108,6 +108,9 @@ abstract class McaDialogueBoxMixin extends Screen {
 	/** The radius of a first ring of slices at least and at most (GUI pixels). */
 	@Unique
 	private static final int SLICES_MIN = 34, SLICES_MAX = 62;
+	/** The widest a first-ring slice's button is (its label cut past this). */
+	@Unique
+	private static final int SLICE_BUTTON_MAX = 170;
 
 	protected McaDialogueBoxMixin(Component title) {
 		super(title);
@@ -285,24 +288,32 @@ abstract class McaDialogueBoxMixin extends Screen {
 		int floor = this.height - bar - GAP - LINE_ROOM - GAP;
 		String lit = null;
 		if (TalkFirst.sliced()) {
-			// (Andy's pick t8) the first ring: the trees as coloured slices, names only
+			// (Andy's pick t8) the first ring: the trees as coloured slices; (Andy 2026-12-11) one word on each, and a slice
+			// standing for one option has an arm out to it on a button
 			int n = spokes.size();
-			int radius = Mth.clamp((floor - top - 4) / 2, SLICES_MIN, SLICES_MAX);
-			int cy = Math.max(top + radius + 2, (top + floor) / 2);
-			int cx = this.width - RIGHT_GAP - radius - 6;
+			List<Component> names = new java.util.ArrayList<>();
+			int[] accents = new int[n];
+			String[] buttons = new String[n];
+			boolean anyButton = false;
+			for (int i = 0; i < n; i++) {
+				names.add(TalkFirst.word(spokes.get(i)));
+				accents[i] = TalkFirst.accent(spokes.get(i));
+				String button = TalkFirst.button(spokes.get(i));
+				buttons[i] = button == null ? null : Ui.cut(this.font, button, SLICE_BUTTON_MAX);
+				anyButton |= button != null;
+			}
+			int reach = anyButton ? LABEL_HIGH + TreeWheel.SLICE_ARM : 0;
+			int radius = Mth.clamp((floor - top - 4 - reach * 2) / 2, SLICES_MIN, SLICES_MAX);
+			int cy = Math.max(top + reach + radius + 2, (top + floor) / 2);
+			int cx = this.width - RIGHT_GAP - TreeWheel.sliceRightRoom(this.font, buttons) - radius - 6;
 			this.jaymoskingdoms$cx = cx;
 			this.jaymoskingdoms$cy = cy;
 			this.jaymoskingdoms$radius = radius;
-			List<Component> names = new java.util.ArrayList<>();
-			int[] accents = new int[n];
-			for (int i = 0; i < n; i++) {
-				names.add(jaymoskingdoms$text(spokes.get(i)));
-				accents[i] = TalkFirst.accent(spokes.get(i));
-			}
-			int at = TreeWheel.sliceAt(mouseX - cx, mouseY - cy, radius, n, hub != null);
+			int[][] boxes = TreeWheel.sliceBoxes(this.font, cx, cy, radius, buttons);
+			int at = TreeWheel.sliceAt(mouseX, mouseY, cx, cy, radius, n, hub != null, boxes);
 			lit = at == TreeWheel.HUB ? hub : at >= 0 ? spokes.get(at) : null;
-			TreeWheel.slices(g, this.font, cx, cy, radius, names, accents, hubLabel, at, this.jaymoskingdoms$openedAt, pressed && lit != null,
-				lit != null ? this.jaymoskingdoms$pickedAt : 0L);
+			TreeWheel.slices(g, this.font, cx, cy, radius, names, accents, buttons, boxes, hubLabel, at, this.jaymoskingdoms$openedAt,
+				pressed && lit != null, lit != null ? this.jaymoskingdoms$pickedAt : 0L);
 		} else {
 			// a tree's ring (or a page, or a question of their own): the options at the arms' ends, Back in the middle
 			int pages = (spokes.size() + PER_PAGE - 1) / PER_PAGE;
@@ -338,14 +349,19 @@ abstract class McaDialogueBoxMixin extends Screen {
 		}
 		this.dialogAnswerHover = lit;
 
-		// the line you'd say, under the wheel
-		Component line = lit == null || "jk:back".equals(lit) ? null : TalkFirst.preview(self, lit);
+		// (Andy 2026-12-11) what's pointed at, summed up under the wheel: never the words you'll say, which come when you say them
+		Component gist = lit == null ? null : TalkFirst.gist(lit);
+		if (gist != null && Minecraft.getInstance().player != null) {
+			TreeWheel.gistBox(g, this.font, TalkFirst.heading(self, lit), TalkFirst.accent(lit), gist, this.width - RIGHT_GAP, this.height - bar - GAP,
+				LINE_WIDTH);
+			return;
+		}
 		// (Andy 2026-11-27) nothing pointed at, with one who has a quest for you: the tip in its place, how to get to it
-		Component tip = line == null ? TalkFirst.questTip(self) : null;
-		if ((line != null || tip != null) && Minecraft.getInstance().player != null) {
-			List<FormattedCharSequence> rows = this.font.split(line != null ? line : tip, LINE_WIDTH - DialogueCinematic.BOX_PAD * 2);
+		Component tip = lit == null ? TalkFirst.questTip(self) : null;
+		if (tip != null && Minecraft.getInstance().player != null) {
+			List<FormattedCharSequence> rows = this.font.split(tip, LINE_WIDTH - DialogueCinematic.BOX_PAD * 2);
 			rows = rows.subList(0, Math.min(LINE_ROWS, rows.size()));
-			Component name = line != null ? Minecraft.getInstance().player.getDisplayName() : Component.translatable("gui.jaymoskingdoms.talk.tip");
+			Component name = Component.translatable("gui.jaymoskingdoms.talk.tip");
 			int wide = this.font.width(name);
 			for (FormattedCharSequence row : rows) {
 				wide = Math.max(wide, this.font.width(row));
@@ -355,7 +371,7 @@ abstract class McaDialogueBoxMixin extends Screen {
 			int y1 = this.height - bar - GAP, y0 = y1 - DialogueCinematic.BOX_PAD * 2 - (rows.size() + 1) * rowHigh - 2;
 			TalkLook.box(g, x0, y0, x1, y1);
 			int y = y0 + DialogueCinematic.BOX_PAD;
-			TalkLook.text(g, this.font, name.getVisualOrderText(), x0 + DialogueCinematic.BOX_PAD, y, line != null ? DialogueCinematic.NAME_COLOR : HudStyle.GOLD);
+			TalkLook.text(g, this.font, name.getVisualOrderText(), x0 + DialogueCinematic.BOX_PAD, y, HudStyle.GOLD);
 			y += rowHigh + 2;
 			for (FormattedCharSequence row : rows) {
 				TalkLook.text(g, this.font, row, x0 + DialogueCinematic.BOX_PAD, y, TalkLook.TEXT);
