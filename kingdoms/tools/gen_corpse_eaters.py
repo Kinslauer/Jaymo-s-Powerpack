@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Hunter's Road 3 — Corpse-eaters (Kingdoms monsters/) rows B1, B5, B6, B7, F1, F2:
-  - B1: grave_gnawer, grave_gnawer_leader (spined pack leader, 1-to-1 UV palette swap + dorsal spines)
+  - B1: grave_gnawer, grave_gnawer_leader (a flayed Heartlander crawling on long arms; the leader the same sheet a shade
+    darker, bone spines bursting through its back)
   - B5: bloated_dead, bloated_dead_spined (visibly swelling torso & burst, 1-to-1 UV palette swap + spines)
   - B6: grave_brute (2.63-block deep-cave miniboss, broad shoulders, battering-ram skull, block-breaking charge)
   - B7: bone_burrower, bone_burrower_heavy (low digging spade-claws, curl & dive, rot-sick heavy variant)
@@ -9,12 +10,13 @@ Hunter's Road 3 — Corpse-eaters (Kingdoms monsters/) rows B1, B5, B6, B7, F1, 
   - F2: old_skeleton, fallen_warrior (slumped cave skeleton & kneeling armored warrior, optional blade bone)
 
 Follows docs/Vanilla-Style.md (the Reason look):
-  - Every colour comes strictly from tools/vanilla_style/vstyle.py MAT ramps (rotting hide, bone, filth, sinew, eyes).
+  - Colours come from tools/vanilla_style/vstyle.py MAT ramps (rotting hide, bone, filth, sinew, eyes); the grave
+    gnawer has its own 7-step ramps (flayed muscle, pallid skin, yellowed bone, fresh blood) in common.py.
   - Zero per-pixel noise, zero soft gradients, zero half-transparent pixels; ~26-34 colours per sheet.
   - Variants share their base mob's exact 64x64 UV layout as true 1-to-1 palette swaps.
 
 Run from the repository root:
-  python -I kingdoms/tools/gen_corpse_eaters.py [--preview docs/previews/hunters-road-3-models]
+  python -I kingdoms/tools/gen_corpse_eaters.py [--only grave_gnawer,grave_gnawer_leader] [--preview docs/previews/hunters-road-3-models]
 """
 from __future__ import annotations
 
@@ -32,7 +34,8 @@ sys.path.insert(0, HERE)
 from corpse_eaters.blocks_nest_bones import build_corpse_nest, build_fallen_warrior, build_old_skeleton  # noqa: E402
 from corpse_eaters.common import ASSETS, ART_DIR, ROOT, export_model_files  # noqa: E402
 from corpse_eaters.mobs_brute_burrower import build_burrowers, build_grave_brute  # noqa: E402
-from corpse_eaters.mobs_gnawer_bloated import build_bloated, build_gnawers  # noqa: E402
+from corpse_eaters.mobs_gnawer import build_gnawers, gnawer_eggs  # noqa: E402
+from corpse_eaters.mobs_gnawer_bloated import build_bloated  # noqa: E402
 import bbmodel_render  # noqa: E402
 
 
@@ -88,7 +91,7 @@ def _compose_strip(cards: list[tuple[str, Image.Image]], out_path: str, title: s
 	print("rendered", os.path.relpath(out_path, ROOT))
 
 
-def render_all_previews(preview_dir: str, specs: list[dict]):
+def render_all_previews(preview_dir: str, specs: list[dict], lineup_specs: list[dict] | None = None):
 	os.makedirs(preview_dir, exist_ok=True)
 	with tempfile.TemporaryDirectory() as tmp:
 		for sp in specs:
@@ -111,6 +114,8 @@ def render_all_previews(preview_dir: str, specs: list[dict]):
 
 		# 3. Variant & bare-vs-blade comparison sheets
 		for bare_name in ("old_skeleton", "fallen_warrior"):
+			if not any(sp["name"] == bare_name for sp in specs):
+				continue
 			art_path = os.path.join(ART_DIR, f"{bare_name}.bbmodel")
 			_bake_for_preview(art_path, tmp, f"{bare_name}_bare", drop="blade")
 			cards = [
@@ -124,7 +129,7 @@ def render_all_previews(preview_dir: str, specs: list[dict]):
 		# 4. True game-scale relative size lineup (using bbmodel_render at uniform 7 px/unit = 112 px/block!)
 		scale_px = 7.0
 		renders = []
-		for sp in specs:
+		for sp in lineup_specs or specs:
 			name = sp["name"]
 			art_path = os.path.join(ART_DIR, f"{name}.bbmodel")
 			im = bbmodel_render.render(art_path, yaw=32.0, scale=scale_px)
@@ -173,12 +178,14 @@ def main(argv: list[str]):
 			"pose_frames": [
 				("idle (1.2s)", "idle", 1.2, 2),
 				("walk (0.0s)", "walk", 0.0, 1),
-				("run (0.35s)", "run", 0.18, 1),
-				("attack (0.30s)", "attack", 0.30, 2),
+				("run (0.2s)", "run", 0.2, 1),
+				("attack windup (0.18s)", "attack", 0.18, 1),
+				("attack strike (0.32s)", "attack", 0.32, 1),
 				("lunge coil (0.22s)", "lunge", 0.22, 1),
-				("lunge air (0.46s)", "lunge", 0.46, 2),
+				("lunge air (0.46s)", "lunge", 0.46, 1),
+				("feed (0.55s)", "feed", 0.55, 2),
 				("knit_back down (0.0s)", "knit_back", 0.0, 2),
-				("knit_back wrench (0.72s)", "knit_back", 0.72, 2),
+				("knit_back rising (0.7s)", "knit_back", 0.7, 1),
 			],
 		},
 		{
@@ -186,8 +193,8 @@ def main(argv: list[str]):
 			"pose_frames": [
 				("idle (1.2s)", "idle", 1.2, 2),
 				("walk (0.0s)", "walk", 0.0, 1),
-				("lunge air (0.46s)", "lunge", 0.46, 2),
-				("knit_back (0.35s)", "knit_back", 0.35, 2),
+				("lunge air (0.46s)", "lunge", 0.46, 1),
+				("knit_back down (0.0s)", "knit_back", 0.0, 2),
 				("roar (0.48s)", "roar", 0.48, 2),
 			],
 		},
@@ -277,16 +284,22 @@ def main(argv: list[str]):
 		},
 	]
 
+	all_specs = specs
+	if "--only" in argv:
+		only = set(argv[argv.index("--only") + 1].split(","))
+		specs = [sp for sp in specs if sp["name"] in only]
 	for sp in specs:
 		export_model_files(
 			sp["rig"], sp["anims"], sp["pal"],
 			is_block=sp["block"],
 			extra_block_variants=sp.get("block_variants", ()),
 		)
+	if any(sp["name"].startswith("grave_gnawer") for sp in specs):
+		gnawer_eggs(os.path.join(ASSETS, "textures", "item"))
 
 	if "--preview" in argv:
 		pdir = argv[argv.index("--preview") + 1]
-		render_all_previews(pdir, specs)
+		render_all_previews(pdir, specs, all_specs)
 
 
 if __name__ == "__main__":

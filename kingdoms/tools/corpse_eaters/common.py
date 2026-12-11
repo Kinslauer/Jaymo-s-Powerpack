@@ -76,21 +76,39 @@ AMBER_EYES = [
 	MAT["gold"][3], MAT["gold"][4], MAT["gold"][4], MAT["gold"][5],
 ]
 
+# The grave gnawer's own ramps (a mob skin, so not tied to MAT): flayed muscle and sinew, the pallid grey skin left in
+# scraps and drawn tight over bone, yellowed teeth and bone, and fresh wet blood
+def _hexr(*cols):
+	return [tuple(int(c[i:i + 2], 16) for i in (0, 2, 4)) for c in cols]
+
+
+def _darker(ramp, k=0.24):
+	return [tuple(int(round(v * (1 - k))) for v in c) for c in ramp]
+
+
+FLAYED_MUSCLE = _hexr("240f0c", "421812", "62221a", "812e22", "9c3f2c", "b5573b", "c97253")
+PALLID_SKIN = _hexr("1d1f23", "33373d", "4b5056", "63686d", "7c8084", "95989a", "aeb0ae")
+YELLOWED_BONE = _hexr("2d2516", "4b4028", "6b5d3b", "8b7c54", "a9996d", "c3b689", "dbd0a6")
+FRESH_BLOOD = _hexr("2b0607", "4a090b", "6d0e10", "931517", "b71d1f", "d32f2c", "ec5747")
+
 PALETTES = {
-	# B1: grave-gnawer & spined pack leader (exact 1-to-1 palette swap on shared UV sheet)
+	# B1: grave-gnawer & pack leader: a flayed, crawling Heartlander. Same sheet; the leader is the same pixels a shade or
+	# two darker (Andy's picks, 2026-12-11)
 	"grave_gnawer": {
-		"hide": MAT["netherite"],
-		"bone": BLEACHED_BONE,
-		"filth": DARK_FILTH,
-		"sinew": RAW_SINEW,
+		"muscle": FLAYED_MUSCLE,
+		"skin": PALLID_SKIN,
+		"bone": YELLOWED_BONE,
+		"blood": FRESH_BLOOD,
 		"eyes": AMBER_EYES,
+		"dirt": DARK_FILTH,
 	},
 	"grave_gnawer_leader": {
-		"hide": LIVID_DARK,
-		"bone": AGED_BONE,
-		"filth": DARK_FILTH,
-		"sinew": DARK_GORE,
+		"muscle": _darker(FLAYED_MUSCLE),
+		"skin": _darker(PALLID_SKIN),
+		"bone": _darker(YELLOWED_BONE, 0.12),
+		"blood": _darker(FRESH_BLOOD, 0.12),
 		"eyes": AMBER_EYES,
+		"dirt": _darker(DARK_FILTH, 0.12),
 	},
 	# B5: bloated dead & spined variant (exact 1-to-1 palette swap on shared UV sheet)
 	"bloated_dead": {
