@@ -24305,3 +24305,23 @@ When a whaler start (or a new capital or second town) has to raise a town where 
 - **Illager blood**: drawn as a vanilla illager (pillager or vindicator texture by UUID) at illager height, also in first person and the creator figure; "Fold arms" on the Powers ] wheel with illager mutters; illager hurt and death sounds; illager tongue native; axes and crossbows hit 15% harder; iron golems attack on sight; realm guards attack on sight unless sworn to the realm or standing 100+; living illagers spare them unless struck; towns mind them like a half-orc unless a full mask hides it. Kit: crossbow, 12 arrows, stone axe, 3 bread.
 - Classes: RaisedPeoples (new), HornkinBlood, IllagerBlood, LifeStory (people on the Live/Road packets, wakes, kits), RoadLocks, Hails, Conversations, IllagerTalk, GreenskinLife, Barbarians, ScalebaneArcher, NetherForts (hornkinNear, raiseFor, inside), StoryGround.aheadIn, Heritage, HeritageKits, Prejudice; client LifeStoryScreen (people page), HeritageToast, GreenskinLooks, HornkinPlayerLook, IllagerPlayerBody; illagerblood mixins.
 - Built (compile + resources); not played. Untested: every wake, the Nether fort raise, a 2.7-block Hornkin in doorways, the illager mixins (renderHand, hurt/death sounds), the toast.
+
+## 0.19.29 (2026-12-11): talk wheels - one word per slice, options on buttons, no preview of your line (#3145)
+
+- **Slices**: every first-ring slice of the hail wheel, MCA's talk and the illager talk shows one word (Reply, Ask,
+  Relations, Favours, Pet, Talk/Bow/Introduce, Quests; Friendly/Introduce/Confront for strangers), shrunk to fit
+  instead of cut ("Relatio..."). A slice that stands for one option has an arm out to a vanilla button with the
+  option's whole label, as the later rings have; the button can be clicked too. The hail wheel's first ring is a
+  little bigger (48).
+- **No preview of your words**: the box under the talk wheels (MCA's talk, our talk boxes, the illager talk) that showed
+  the exact line you'd say for the option pointed at is gone (Andy's pick: no box at all). Your words only show when
+  your character says them; the quest tip still shows there when nothing is pointed at.
+- Classes: TreeWheel (slices with buttons, sliceBoxes, sliceRightRoom, sliceBelow; sayBox removed), TalkFirst (word, button;
+  preview removed), HailsClient, McaDialogueBoxMixin, TalkScreen, IllagerTalkScreen; lang talk-trees.json.
+- Built; not played.
+
+## 0.19.30 (2026-12-11): guards get down tower ladders through a hatch, and stop calling out a foe they gave up on (#3148)
+
+- **Hatches over ladders**: MCA's villagers no longer have the trapdoor over a ladder shut on them as they reach it. It stays open while their path still goes down (or up) that ladder, and is shut behind them once they're through (`Doorways.inUse`, `McaHatchHeldMixin` on MCA's `SmarterOpenDoorsTask.closeDoors`). Andy's archer Stamen on Selholm's watchtower walked onto the shut hatch, turned back and never got down.
+- **Given-up foes stay given up**: a foe a guard or monster gave up on as out of reach or never seen (any but a player) is now let be for up to 60 s while it comes no more than 4 blocks nearer, instead of being taken up again after 10 s. No more "Creeper! Keep your distance!" / "That's Creeper seen off" loop every 15 s (`Senses.Drop`, `DROP_LONGEST`, `DROP_NEARER`). Players keep the old 10 s.
+- Tested on a headless server with a copy of Andy's tower: the guard got down from the top in about 6 s, and the hatch shut behind him. The call-out loop wasn't seen in game (no line of sight to a creeper in the test world). Not played in a client.
