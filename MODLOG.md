@@ -14227,3 +14227,10 @@ Several powers could crash the server when one of their moves set off another in
 - **Swarm folk**: NPCs of the Swarm heritage (for example a Swarm player's old self after living on as their child) are now known as nanite folk: they rise on six legs over walls, land like nanites and use the long punch and barrage. Nothing gave them the old tag, so none ever did. Classes: NanoNpcs, TockMind.
 - **Nanite NPC fights** act on a list of the mobs taken before the blows, so drops and XP from a kill no longer land in the middle of the entity loop. Class: NanoNpcs.
 - Not built here (CI builds); not played.
+
+## 0.33.22 (2026-12-11): symbiotes absorb a beaten rival; hosts don't stand stuck (#3131)
+
+- **The winner absorbs the loser**: Andy: "when symbiotes fight, the winner should absorb the other, not leaving a corpse." A roaming symbiote killed by a rival one (red against black or white) is drawn across the ground into the winner, shrinking as it goes, and leaves no body. One in a host or a risen body streams out of the dead body into the winner instead of crawling out as a new blob (the host's own body is left as any dead person's is). The winner heals (half the loser's health, at most 5 hearts); a web slinger's own symbiote is fed a quarter and calmed, and their screen shakes a little as it swallows.
+- **Hosts don't stand stuck**: Andy: "when the symbiotes infest something they seem to get stuck, the pillager at the end of the city also got stuck". A mob the symbiote has taken that barely moves for 4 seconds with nothing to fight is walked off somewhere new (up to 14 blocks, through a villager's brain too); one wedged on a path it can't follow, or held by a goal waiting on one (a pillager's crossbow drawn at no one), drops the path and hops loose. Red hunters are left to their hunt.
+- Classes: new `power/web/WebAbsorb`; `WebSymbioteBlob` (die, tickDeath), `WebInhabit` (absorb on death, unstick), `WebBehemoth` (absorb on death), client `WebBlobRenderer` (shrinks as it dies).
+- Built; not played. The stuck cause wasn't confirmed from a log (the server log is on the Deck); the fix covers both readings (standing idle, wedged on a path).
