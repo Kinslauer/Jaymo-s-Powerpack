@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-11 06:12
+updated: 2026-12-11 06:16
 ---
 # Open PRs
 
-2 open, as of 2026-12-11 06:12. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+2 open, as of 2026-12-11 06:16. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2890](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2890) Spears held long again with KSPACK on; stuck crowd-wait tag cleared on load (draft)
@@ -13,5 +13,5 @@ Andy merges only on "merge", one at a time.
 
 ## [#3134](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3134) Fix F3+F4 game mode switcher (F3 debug keys mended)
 - **Branch:** `claude/project-thread-yp9x6q` · **Updated:** 2026-12-11 (today)
-- **Checks:** ⏳ 3 of 4 running
+- **Checks:** ✅ 6 passed
 - **Agent:** no agent note
