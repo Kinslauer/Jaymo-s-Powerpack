@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.core.finisher;
 
+import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.core.BladeBlood;
 import com.jaymoskitchen.pw.core.Carry;
@@ -1388,7 +1389,7 @@ public final class Finishers {
 		}
 		if (kind == Kind.ROCK) {
 			// (0.17.181) stone on bone: the rock's crack, and chips of it
-			level.playSound(null, x, y, z, SoundEvents.STONE_BREAK, SoundSource.PLAYERS, kill ? 1.0F : 0.8F, pitch * 0.7F);
+			level.playSound(null, x, y, z, BlockSfx.breakOf(SoundEvents.STONE), SoundSource.PLAYERS, kill ? 1.0F : 0.8F, pitch * 0.7F);
 			if (player.getMainHandItem().getItem() instanceof net.minecraft.world.item.BlockItem rock) {
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, rock.getBlock().defaultBlockState()), x, y + 0.2, z, kill ? 16 : 8,
 					0.15, 0.1, 0.15, 0.1);
@@ -1463,7 +1464,7 @@ public final class Finishers {
 			case CROSSBOW -> SoundEvents.CROSSBOW_LOADING_END.value();
 			case FIST, S_SNAP -> SoundEvents.ARMOR_EQUIP_LEATHER.value();
 			case BLUNT, STAFF, SLAM, FLAIL, SMASH -> SoundEvents.ARMOR_EQUIP_CHAIN.value();
-			case ROCK -> SoundEvents.STONE_HIT;
+			case ROCK -> BlockSfx.hit(SoundEvents.STONE);
 			case STOMP, HEAD_SMASH -> SoundEvents.ARMOR_EQUIP_LEATHER.value();
 			case WHIP -> SoundEvents.FISHING_BOBBER_THROW;
 			default -> SoundEvents.ARMOR_EQUIP_IRON.value();

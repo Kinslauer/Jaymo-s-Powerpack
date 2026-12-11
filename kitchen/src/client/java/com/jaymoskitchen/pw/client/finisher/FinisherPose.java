@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.finisher;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.client.PoseBlend;
 import com.jaymoskitchen.pw.core.finisher.Finishers;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -715,13 +716,13 @@ public final class FinisherPose {
 				float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
 				float head = state.bodyRot + state.yRot;
 				state.bodyRot = yaw;
-				state.yRot = Mth.clamp(Mth.wrapDegrees(head - yaw), -50.0F, 50.0F);
+				state.yRot = KMth.clamp(Mth.wrapDegrees(head - yaw), -50.0F, 50.0F);
 			}
 			// (a step in, over the first few ticks, if they lie further off than the move reaches)
-			float in = Mth.clamp(t / 5.0F, 0.0F, 1.0F);
+			float in = KMth.clamp(t / 5.0F, 0.0F, 1.0F);
 			// (a stealth kill is done close behind them, a drop attack on top of them)
 			float reach = kind.drop() ? DROP_REACH : kind.stealth() ? STEALTH_REACH : kind.standing() ? STANDING_REACH : REACH;
-			step = Mth.clamp((float) Math.sqrt(dx * dx + dz * dz) - reach, 0.0F, STEP_MAX) * in * in * (3.0F - 2.0F * in);
+			step = KMth.clamp((float) Math.sqrt(dx * dx + dz * dz) - reach, 0.0F, STEP_MAX) * in * in * (3.0F - 2.0F * in);
 		}
 		state.walkAnimationSpeed = 0.0F;
 		state.setData(KEY, new Pose(sample(keys, t), step, entity.getMainArm() == HumanoidArm.RIGHT));

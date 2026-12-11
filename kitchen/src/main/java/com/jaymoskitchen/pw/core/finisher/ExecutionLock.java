@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.core.finisher;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.core.Wrestle;
 import com.jaymoskitchen.pw.core.wounds.Downed;
@@ -222,7 +223,7 @@ public final class ExecutionLock {
 		lock.lastPress = now;
 		lock.presses++;
 		level.playSound(null, held.getX(), held.getY(), held.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.6F,
-			0.8F + 0.4F * Mth.clamp(lock.presses / (float) lock.need, 0.0F, 1.0F));
+			0.8F + 0.4F * KMth.clamp(lock.presses / (float) lock.need, 0.0F, 1.0F));
 		com.jaymoskitchen.pw.core.Shakes.send(held, 0.15F);
 	}
 

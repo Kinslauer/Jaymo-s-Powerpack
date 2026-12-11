@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.combat.Seize;
 import com.jaymoskitchen.pw.core.finisher.ExecutionLock;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -162,11 +163,11 @@ public final class FirstPersonGrapple {
 		} else if (grab.phase() == Seize.MISS) {
 			return CLAP.clone();
 		} else {
-			float t = grab.phase() == Seize.CHARGE ? Mth.clamp((now - grab.since()) / Seize.CHARGE_TICKS, 0.0F, 1.0F) : 1.0F;
+			float t = grab.phase() == Seize.CHARGE ? KMth.clamp((now - grab.since()) / Seize.CHARGE_TICKS, 0.0F, 1.0F) : 1.0F;
 			float open = easeOut(t / OPEN);
 			float reach = t <= OPEN ? 0.0F : easeOut((t - OPEN) / (1.0F - OPEN));
 			p = lerp(reach, lerp(open, new float[SLOTS], WIDE), REACH);
-			float wound = grab.wind() == Seize.WIND_NONE ? 0.0F : Mth.clamp((now - grab.windSince()) / Seize.WIND_TICKS, 0.0F, 1.0F);
+			float wound = grab.wind() == Seize.WIND_NONE ? 0.0F : KMth.clamp((now - grab.windSince()) / Seize.WIND_TICKS, 0.0F, 1.0F);
 			if (grab.phase() == Seize.SLAM) {
 				p = lerp(easeOut((now - grab.since()) / Seize.SLAM_LIFT_TICKS), p, HEAVE);
 			} else if (grab.wind() == Seize.WIND_THROW) {
@@ -207,12 +208,12 @@ public final class FirstPersonGrapple {
 	}
 
 	private static float easeOut(float x) {
-		x = Mth.clamp(x, 0.0F, 1.0F);
+		x = KMth.clamp(x, 0.0F, 1.0F);
 		return 1.0F - (1.0F - x) * (1.0F - x);
 	}
 
 	private static float smooth(float x) {
-		x = Mth.clamp(x, 0.0F, 1.0F);
+		x = KMth.clamp(x, 0.0F, 1.0F);
 		return x * x * (3.0F - 2.0F * x);
 	}
 }
