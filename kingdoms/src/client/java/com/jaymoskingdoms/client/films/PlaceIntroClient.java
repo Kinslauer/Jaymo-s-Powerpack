@@ -203,6 +203,15 @@ public final class PlaceIntroClient {
 		}
 	}
 
+	/**
+	 * Whether the mouse is kept from turning you ({@code FilmMouseMixin}): while the film flies, until you walk off. Andy,
+	 * 2026-12-11 (the settle-in "jolts the camera violently side to side rather than a smooth glide"): the film turns you
+	 * to face the place each tick, and the mouse used to turn you back between ticks, shaking the glide into your eyes.
+	 */
+	public static boolean mouseHeld() {
+		return running && walkedAt < 0;
+	}
+
 	/** Whether the film has just begun and holds you still ({@code ClashInputMixin}): its first second, unless you've walked off. */
 	public static boolean holding() {
 		return running && walkedAt < 0 && tick < HOLD_TICKS;
@@ -224,7 +233,8 @@ public final class PlaceIntroClient {
 		kind = play.kind();
 		name = play.name();
 		tick = 0;
-		length = PlaceIntros.FILM_TICKS;
+		// (a group of places near each other is one longer film: PlaceIntros#GROUP_RANGE)
+		length = play.length() > 0 ? play.length() : PlaceIntros.FILM_TICKS;
 		sneak = 0;
 		handsBefore = true;
 		hurtBefore = self.hurtTime;
@@ -308,10 +318,15 @@ public final class PlaceIntroClient {
 				}
 				// you face the heart, so the film comes into your eyes looking at it
 				Vec3 to = heart.subtract(self.getEyePosition());
+				// (last tick's facing too, so the frames between ticks don't swing from an old one)
 				float yaw = (float)(Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90.0F;
+				float pitch = Mth.clamp((float)-(Mth.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * Mth.RAD_TO_DEG), -30.0F, 30.0F);
 				self.setYRot(yaw);
+				self.yRotO = yaw;
 				self.setYHeadRot(yaw);
-				self.setXRot(Mth.clamp((float)-(Mth.atan2(to.y, Math.sqrt(to.x * to.x + to.z * to.z)) * Mth.RAD_TO_DEG), -30.0F, 30.0F));
+				self.yHeadRotO = yaw;
+				self.setXRot(pitch);
+				self.xRotO = pitch;
 				if (tick == length - BARS_OUT && nameTick < 0) {
 					nameTick = 0;
 				}
@@ -319,7 +334,7 @@ public final class PlaceIntroClient {
 		}
 		if (nameTick >= 0) {
 			nameTick++;
-			if (nameTick > name.length() * LETTER_TICKS + NAME_HOLD + NAME_FADE) {
+			if (nameTick > name.replace("\n", "").length() * LETTER_TICKS + NAME_HOLD + NAME_FADE) {
 				nameTick = -1;
 			}
 		}
@@ -672,17 +687,29 @@ public final class PlaceIntroClient {
 			double s = smooth((t - outEnd) / (driftEnd - outEnd));
 			pos = covered ? pushFrom.lerp(pushTo, s) : round(Mth.lerp(s, driftFrom, driftTo), driftY);
 			look = heart;
-		} else if (t < backEnd) {
-			// zoom back down toward your shoulder, still on the area
-			double s = smooth((t - driftEnd) / (backEnd - driftEnd));
-			pos = back.at(s);
-			look = heart;
-			targetVeil = veilAt(backVeil, s);
 		} else {
-			// into your eyes, looking where you look (at it)
-			double s = smooth((t - backEnd) / Math.max(1.0, length - backEnd));
-			pos = shoulder.lerp(eyes, s);
-			look = heart.lerp(eyes.add(ahead.scale(Math.max(8.0, eyes.distanceTo(heart)))), s);
+			// Andy, 2026-12-11 (the settle-in jolted): back down past your shoulder and into your eyes as one eased glide, no
+			// stop at the shoulder; the last stretch is a curve that carries on the way the flight was going and lands softly
+			double k = (backEnd - driftEnd) / Math.max(1.0, length - driftEnd);
+			double s = smooth(Mth.clamp((t - driftEnd) / Math.max(1.0, length - driftEnd), 0.0, 1.0));
+			if (s < k) {
+				double q = s / k;
+				pos = back.at(q);
+				look = heart;
+				targetVeil = veilAt(backVeil, q);
+			} else {
+				double u = (s - k) / Math.max(1.0E-6, 1.0 - k);
+				Vec3 span = eyes.subtract(shoulder);
+				// the flight's heading as it reaches the shoulder, in this stretch's terms, kept short enough not to overshoot
+				Vec3 lead = back.b().subtract(back.mid()).scale(2.0 * (1.0 - k) / Math.max(1.0E-6, k));
+				double most = span.length() * 1.5;
+				if (lead.length() > most) {
+					lead = lead.normalize().scale(most);
+				}
+				double u2 = u * u, u3 = u2 * u;
+				pos = shoulder.scale(2 * u3 - 3 * u2 + 1).add(lead.scale(u3 - 2 * u2 + u)).add(eyes.scale(-2 * u3 + 3 * u2));
+				look = heart.lerp(eyes.add(ahead.scale(Math.max(8.0, eyes.distanceTo(heart)))), smooth(u));
+			}
 		}
 		if (walkedAt >= 0) {
 			// walking off: straight back into your eyes, looking where you look
@@ -733,25 +760,34 @@ public final class PlaceIntroClient {
 		if (nameTick < 0 || name.isEmpty()) {
 			return;
 		}
-		int letters = Math.min(name.length(), nameTick / LETTER_TICKS + 1);
-		int fadeFrom = name.length() * LETTER_TICKS + NAME_HOLD;
+		// a group's film names each place someone sent you to on a line of its own, written one after another (Andy, 2026-12-11)
+		String[] lines = name.split("\n");
+		int total = name.replace("\n", "").length();
+		int letters = Math.min(total, nameTick / LETTER_TICKS + 1);
+		int fadeFrom = total * LETTER_TICKS + NAME_HOLD;
 		float alpha = nameTick < fadeFrom ? 1.0F : 1.0F - (nameTick - fadeFrom) / (float)NAME_FADE;
 		if (alpha <= 0.02F) {
 			return;
 		}
 		Font font = Minecraft.getInstance().font;
 		Style hand = Style.EMPTY.withFont(HAND);
-		Component whole = Component.literal(name).withStyle(hand);
-		Component written = Component.literal(name.substring(0, letters)).withStyle(hand);
 		int a = Math.round(alpha * 255.0F) << 24;
-		// low on the left third, where the whole name will end up starting
-		float x = width / 3.0F - font.width(whole) * NAME_SCALE * 0.5F;
-		float y = height * (2.0F / 3.0F) + height * 0.06F;
-		graphics.pose().pushMatrix();
-		graphics.pose().translate(x, y);
-		graphics.pose().scale(NAME_SCALE, NAME_SCALE);
-		graphics.text(font, written, 1, 1, a | NAME_SHADOW, false);
-		graphics.text(font, written, 0, 0, a | NAME_INK, false);
-		graphics.pose().popMatrix();
+		float lineStep = (font.lineHeight + 3) * NAME_SCALE;
+		// low on the left third, where each whole name will end up starting; more lines climb up from there
+		float top = height * (2.0F / 3.0F) + height * 0.06F - (lines.length - 1) * lineStep;
+		for (int i = 0; i < lines.length && letters > 0; i++) {
+			String line = lines[i];
+			int part = Math.min(line.length(), letters);
+			letters -= line.length();
+			Component whole = Component.literal(line).withStyle(hand);
+			Component written = Component.literal(line.substring(0, part)).withStyle(hand);
+			float x = width / 3.0F - font.width(whole) * NAME_SCALE * 0.5F;
+			graphics.pose().pushMatrix();
+			graphics.pose().translate(x, top + i * lineStep);
+			graphics.pose().scale(NAME_SCALE, NAME_SCALE);
+			graphics.text(font, written, 1, 1, a | NAME_SHADOW, false);
+			graphics.text(font, written, 0, 0, a | NAME_INK, false);
+			graphics.pose().popMatrix();
+		}
 	}
 }
