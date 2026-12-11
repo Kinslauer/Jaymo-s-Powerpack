@@ -44,6 +44,14 @@
     {
       "id": "jaymoskingdoms:war_elephant",
       "required": false
+    },
+    {
+      "id": "jaymoskitchen:bluefin_tuna",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:bluefin_tuna",
+      "required": false
     }
   ]
 }

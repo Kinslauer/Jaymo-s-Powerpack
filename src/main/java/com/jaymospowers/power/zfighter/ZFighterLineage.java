@@ -134,13 +134,21 @@ public final class ZFighterLineage {
 	/** The wild ape is a little smaller than a Z Fighter's (scale added to 1), and lasts at most this long (5 min). */
 	static final double WILD_SCALE = 13.0;
 	static final long WILD_MAX_TICKS = 6000L;
+	/**
+	 * (Andy, 2026-12-11: apes get the kaiju's aggression, destruction and behaviour) Berserk, it senses prey 128 blocks off
+	 * (was 40), seen or not, 64 up or down (was 10) and in the water too; it goes for rigs and Kaiju Busters ({@link #FOES})
+	 * ahead of anything else; it never runs from a blow ({@link #flee}); and every Great Ape smashes soft blocks as it goes
+	 * ({@link ApeBreak}).
+	 */
+	public static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> FOES = net.minecraft.tags.TagKey.create(
+		net.minecraft.core.registries.Registries.ENTITY_TYPE, JaymosPowers.id("ape_foes"));
 	/** Berserk, the wild ape goes for anything alive this near (blocks), swinging every this many ticks once in reach. */
-	static final double BERSERK_RANGE = 40.0;
+	static final double BERSERK_RANGE = 128.0;
 	static final int BERSERK_SWING_EVERY = 16, BERSERK_PICK_EVERY = 20;
 	/** How far past its own bulk its fists reach while berserk (blocks, at full size). */
 	static final double BERSERK_REACH = 4.0;
 	/** (0.13.5) It only goes for what it can see and stand over: no higher or lower than this (blocks), nor under water. */
-	static final double BERSERK_DROP = 10.0;
+	static final double BERSERK_DROP = 64.0;
 	/** Chasing one this long (ticks) without landing a blow, it gives up on it for this long and looks for another. */
 	static final int BERSERK_GIVE_UP = 300, BERSERK_IGNORE = 600;
 	/** With nothing to go for it roams: a spot this far off (blocks), picked again this often (ticks) or once there. */
@@ -733,6 +741,7 @@ public final class ZFighterLineage {
 			}
 		}
 		if (now % APE_STOMP_EVERY == 0 && live.apeSize >= 0.5F) {
+			ApeBreak.smash(player, level);
 			stomp(player, level);
 		}
 		if (live.apeSize >= 0.5F) {
@@ -1048,16 +1057,8 @@ public final class ZFighterLineage {
 			live.berserkIgnoreUntil = now + BERSERK_IGNORE;
 			target = null;
 		}
-		if (target == null || now % BERSERK_PICK_EVERY == 0) {
-			LivingEntity nearest = null;
-			double best = BERSERK_RANGE * BERSERK_RANGE;
-			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(BERSERK_RANGE), e -> quarry(player, live, e, now))) {
-				double d = e.distanceToSqr(player);
-				if (d < best) {
-					best = d;
-					nearest = e;
-				}
-			}
+		if (target == null && now % APE_STOMP_EVERY == 0 || now % BERSERK_PICK_EVERY == 0) {
+			LivingEntity nearest = pick(player, live, level, now);
 			if (nearest != null || target == null) {
 				target = nearest;
 			}
@@ -1089,6 +1090,25 @@ public final class ZFighterLineage {
 		}
 	}
 
+	/** The berserk ape's pick: the nearest rig or buster ({@link #FOES}) it senses, else the nearest other quarry. */
+	static @org.jspecify.annotations.Nullable LivingEntity pick(LivingEntity ape, ZFighterPower.Live live, ServerLevel level, long now) {
+		LivingEntity nearest = null, foe = null;
+		double best = BERSERK_RANGE * BERSERK_RANGE, bestFoe = best;
+		for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, ape.getBoundingBox().inflate(BERSERK_RANGE), e -> quarry(ape, live, e, now))) {
+			double d = e.distanceToSqr(ape);
+			if (e.getType().builtInRegistryHolder().is(FOES)) {
+				if (d < bestFoe) {
+					bestFoe = d;
+					foe = e;
+				}
+			} else if (d < best) {
+				best = d;
+				nearest = e;
+			}
+		}
+		return foe != null ? foe : nearest;
+	}
+
 	/** Its fists reach {@link #BERSERK_REACH} past its bulk, across the ground and from its feet up to its shoulders. */
 	static boolean inReach(LivingEntity player, ZFighterPower.Live live, LivingEntity target) {
 		double reach = BERSERK_REACH * Math.max(0.25F, live.apeSize);
@@ -1110,40 +1130,20 @@ public final class ZFighterLineage {
 
 	/**
 	 * (Andy, 2026-11-25: takeovers should fight with the new MCA fighting AI's aggression: "they are the most playerlike
-	 * and aggressive".) Hurt, the wild ape turns on whatever hit it; only badly hurt (at or under {@code APE_FALL_BACK}
-	 * of its health, the fighting AI's fall-back line) does it turn tail from the blow and run a way off, unless it only
-	 * just stopped running.
+	 * and aggressive".) Hurt, the wild ape turns on whatever hit it. (Andy, 2026-12-11: it used to run
+	 * from the blow at or under {@code APE_FALL_BACK} of its health; now it never runs.)
 	 */
 	static final float APE_FALL_BACK = 0.2F;
 
 	static void flee(LivingEntity player, ZFighterPower.Live live, DamageSource source, long now) {
-		if (player.getHealth() > player.getMaxHealth() * APE_FALL_BACK) {
-			if (live.fleeUntil < 0L && source.getEntity() instanceof LivingEntity by && by != player && by.isAlive()
-				&& quarry(player, live, by, now) && by.getId() != live.berserkTarget) {
-				// it turns on them
-				live.berserkTarget = by.getId();
-				live.berserkSince = now;
-				player.setAttached(BERSERK, by.getId());
-				player.removeAttached(WILD_GOAL);
-			}
-			return;
+		// (Andy, 2026-12-11) it never runs from a blow now: it fights to the end, turning on whatever hit it at any health
+		if (live.fleeUntil < 0L && source.getEntity() instanceof LivingEntity by && by != player && by.isAlive()
+			&& quarry(player, live, by, now) && by.getId() != live.berserkTarget) {
+			live.berserkTarget = by.getId();
+			live.berserkSince = now;
+			player.setAttached(BERSERK, by.getId());
+			player.removeAttached(WILD_GOAL);
 		}
-		if (live.fleeUntil >= 0L || now < live.fleeRestUntil || live.apeSize < 0.5F) {
-			return;
-		}
-		Vec3 from = source.getSourcePosition();
-		Vec3 away = from == null ? Vec3.ZERO : player.position().subtract(from).multiply(1.0, 0.0, 1.0);
-		if (away.lengthSqr() < 1.0E-4) {
-			float angle = player.getRandom().nextFloat() * Mth.TWO_PI;
-			away = new Vec3(Math.cos(angle), 0.0, Math.sin(angle));
-		}
-		away = away.normalize().scale(FLEE_DISTANCE);
-		live.fleeUntil = now + FLEE_TICKS;
-		live.berserkTarget = -1;
-		player.setAttached(BERSERK, -1);
-		player.setAttached(WILD_GOAL, groundAt((ServerLevel)player.level(), player.getX() + away.x, player.getZ() + away.z));
-		player.setAttached(WILD_FLEE, true);
-		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.RAVAGER_HURT, SoundSource.PLAYERS, 4.0F, 0.4F);
 	}
 
 	private static BlockPos groundAt(ServerLevel level, double x, double z) {
@@ -1169,8 +1169,7 @@ public final class ZFighterLineage {
 		return e != player && e.isAlive() && !(e instanceof ArmorStand) && !e.isInvisible()
 			&& !(e instanceof Player other && (other.isCreative() || other.isSpectator()))
 			&& !(e.getId() == live.berserkIgnore && now < live.berserkIgnoreUntil)
-			&& Math.abs(e.getY() - player.getY()) <= BERSERK_DROP && !e.isUnderWater()
-			&& player.hasLineOfSight(e);
+			&& Math.abs(e.getY() - player.getY()) <= BERSERK_DROP;
 	}
 
 	// ---------------------------------------------------------------- Verdant: healing
