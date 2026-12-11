@@ -26,6 +26,8 @@
 		"PostChainGuardMixin",
 		"ScreenShakeMixin",
 		"SpearCouchFirstPersonMixin",
+		"StepSquashAvatarMixin",
+		"StepSquashMixin",
 		"StaggerLivingEntityRendererMixin",
 		"StanceScrollMixin"
 	],

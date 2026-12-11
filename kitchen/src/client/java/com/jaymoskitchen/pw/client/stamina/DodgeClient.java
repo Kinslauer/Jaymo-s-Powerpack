@@ -25,8 +25,8 @@ import org.jspecify.annotations.Nullable;
  * press in a dodge's last {@link #BUFFER} ticks of cooldown is kept and goes as it ends, so dashes run into each other.
  * <p>It's the same in Combo Clash's combat mode: on the ground its own dash no longer answers ({@code ClientCombatMixin}); in the
  * air it still does (the air combo's cancel), and stunned, its evasive.
- * <p>In the air the key is the air's, as it was: a dive over water, the shield vault, the flip, a trick, the dive over land, and
- * the landing roll. Jump just after a backward dash throws the backflip ({@link #tickBackflip}, {@code AcrobaticsClient}).
+ * <p>In the air the key is the air's, as it was: a dive over water, the shield vault, the flip, the air combo's dash (in your own
+ * combo, {@code EnemyStepClient#airDash}), a trick, the dive over land, and the landing roll. Jump just after a backward dash throws the backflip ({@link #tickBackflip}, {@code AcrobaticsClient}).
  */
 public final class DodgeClient {
 	private static @Nullable KeyMapping dodgeKey;
@@ -165,6 +165,11 @@ public final class DodgeClient {
 			// in the air off a jump, armed and schooled: the flip, once a jump
 			wanted = false;
 			flipped = true;
+			landingRoll = 0;
+		}
+		if (wanted && !player.onGround() && com.jaymoskitchen.pw.client.jump.EnemyStepClient.airDash(player)) {
+			// in the air in our own air combo: the air dash, and the combo goes on from there
+			wanted = false;
 			landingRoll = 0;
 		}
 		if (wanted && !player.onGround() && com.jaymoskitchen.pw.client.freerun.moves.AcrobaticsClient.trick(player)) {

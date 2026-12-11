@@ -60,7 +60,7 @@ public final class FirstPersonCombatStance {
 			return;
 		}
 		Armed.Kind kind = Armed.kind(stack);
-		boolean throwingItem = false; // (Kitchen's port: no weapon throw)
+		boolean throwingItem = false; // (no throwing weapons in Kitchen: those are Powers' Armory)
 		if (kind == null && !throwingItem) {
 			return;
 		}
@@ -115,8 +115,8 @@ public final class FirstPersonCombatStance {
 				tPitch += 16.0F;
 				tRoll -= 12.0F;
 			}
-			// a held blow's wind-up (HeavyHold): cock the weapon back and up-outward
-			float wind = wind(player, partialTicks);
+			// the Q throw's wind-up (WeaponThrowClient), or a held blow's (HeavyHold): cock the weapon back and up-outward
+			float wind = Math.max(WeaponThrowClient.windup(partialTicks), wind(player, partialTicks));
 			if (wind > 0.001F) {
 				float ease = wind * (2.0F - wind);
 				tx += 0.12F * ease;
@@ -129,8 +129,8 @@ public final class FirstPersonCombatStance {
 		}
 
 		if (!stanceOn) {
-			// (the stance switched off on the wheel: only a held blow's wind-up moves the weapon)
-			float wind = hand == InteractionHand.MAIN_HAND ? windShown : 0.0F;
+			// (the stance switched off on the wheel: only a throw's or a held blow's wind-up moves the weapon)
+			float wind = hand == InteractionHand.MAIN_HAND ? Math.max(WeaponThrowClient.windup(partialTicks), windShown) : 0.0F;
 			float ease = wind * (2.0F - wind);
 			tx = 0.12F * ease;
 			ty = 0.16F * ease;
@@ -186,6 +186,19 @@ public final class FirstPersonCombatStance {
 		if (!CombatStance.on(player)) {
 			return false;
 		}
+		// the Q throw's follow-through on the main hand, now empty (shown even with the stance switched off on the wheel, as
+		// a held blow's wind-up is)
+		if (hand == InteractionHand.MAIN_HAND) {
+			float follow = WeaponThrowClient.followThrough(partialTicks);
+			if (follow > 0.001F) {
+				// snaps forward at first (follow near 1), then eases back down
+				float thrust = Mth.sin(follow * Mth.PI);
+				pose.translate(side * (-0.12F * thrust), -0.06F - 0.10F * (1.0F - follow), -0.32F * thrust);
+				pose.rotateDegrees(Axis.XP, -28.0F * thrust);
+				pose.rotateDegrees(Axis.YP, side * 18.0F * thrust);
+				return true;
+			}
+		}
 		float wind = hand == InteractionHand.MAIN_HAND ? wind(player, partialTicks) : 0.0F;
 		if (!com.jaymoskitchen.pw.client.ViewToggles.stance()) {
 			// (the stance switched off on the wheel: only a held blow's wind-up draws the fist back, from vanilla's low arm)
@@ -196,18 +209,6 @@ public final class FirstPersonCombatStance {
 			return true;
 		}
 
-		// Throw follow-through on main hand
-		if (hand == InteractionHand.MAIN_HAND) {
-			float follow = 0.0F;
-			if (follow > 0.001F) {
-				// Snaps forward at start (follow near 1), then eases back down
-				float thrust = Mth.sin(follow * Mth.PI);
-				pose.translate(side * (-0.12F * thrust), -0.06F - 0.10F * (1.0F - follow), -0.32F * thrust);
-				pose.rotateDegrees(Axis.XP, -28.0F * thrust);
-				pose.rotateDegrees(Axis.YP, side * 18.0F * thrust);
-				return true;
-			}
-		}
 
 		// Off-hand aim/balance guide when holding a throwing weapon in main hand
 		if (false) {

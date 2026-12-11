@@ -13,10 +13,10 @@ import com.jaymoskitchen.freerun.KitchenFreerun;
 public final class KitchenCombat {
 	/** Classes whose static attachment types must exist before the first world loads (so saved ones are read back). */
 	private static final String[] HOLDERS = {
-		"combat.Armed", "combat.Bash", "combat.BeastMoments", "combat.BladeStyle", "combat.CombatMode", "combat.CombatStance",
+		"armory.Lodged", "combat.Armed", "combat.Bash", "combat.BeastMoments", "combat.BladeStyle", "combat.CombatMode", "combat.CombatStance",
 		"combat.FieryCombat", "combat.Flourish", "combat.Grip", "combat.Grounded", "combat.Guard", "combat.GuardStances",
 		"combat.HeavyHold", "combat.HitStreak", "combat.PassiveBlocks", "combat.Poise", "combat.ReflexBlock", "combat.Seize",
-		"combat.Stagger", "combat.StringPicks", "combat.Tempo", "combat.Vulnerable", "core.LockOn",
+		"combat.Stagger", "combat.StringPicks", "combat.Tempo", "combat.Vulnerable", "core.LockOn", "mortal.AirCombo",
 		"power.darktide.DarktideStatus",
 	};
 
@@ -47,6 +47,10 @@ public final class KitchenCombat {
 		com.jaymoskitchen.pw.combat.Bash.init();
 		com.jaymoskitchen.pw.combat.GroundFight.init();
 		com.jaymoskitchen.pw.combat.Seize.init();
+		// the mid-fight weapon throw (Q in combat mode) and what it leaves stuck in a body
+		com.jaymoskitchen.pw.armory.ThrownWeapon.register();
+		com.jaymoskitchen.pw.armory.Lodged.init();
+		com.jaymoskitchen.pw.combat.WeaponThrow.init();
 		// (Vanilla+ executions) finishing a foe on the ground and low, or one whose posture is broken
 		com.jaymoskitchen.pw.core.finisher.Finishers.register();
 		com.jaymoskitchen.pw.combat.SwapString.init();
@@ -78,6 +82,9 @@ public final class KitchenCombat {
 		// Kitchen's own string in place of Combo Clash (combat mode, its stance and its tempo too), and the stun it hands out
 		com.jaymoskitchen.pw.combat.CombatMode.init();
 		com.jaymoskitchen.pw.power.darktide.DarktideStatus.init();
+		// once the launcher has thrown a foe up: the juggle, the slam, the enemy step and the air dash; and the falling attacks
+		com.jaymoskitchen.pw.mortal.AirCombo.init();
+		com.jaymoskitchen.pw.mortal.FallingAttacks.init();
 		for (String holder : HOLDERS) {
 			try {
 				Class.forName("com.jaymoskitchen.pw." + holder, true, KitchenCombat.class.getClassLoader());

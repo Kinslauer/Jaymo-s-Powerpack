@@ -3886,3 +3886,16 @@ A body lying still no longer makes the server look up its chunk the slow way eve
 - Held in someone's grapple or locked in their execution, your hands shove and strain against them, and each Sneak press is a hard shove.
 - Super sprint no longer widens the view (Jamuu found it too much). The ] wheel's Skills slice has a new Sprint Widening switch to turn it back on. Plain sprinting, Speed and the game's FOV Effects slider work as before.
 - A heavy charging in combat mode has your arm: holding attack no longer cracks the block you're looking at, and right click uses, places and opens nothing till you let go. With no fight about, holding attack at a block still digs as before.
+
+## 0.8.25 (2026-12-11): Corpses no longer get checkered arms and legs with Sodium (#3114)
+
+- A dead body's bent elbows and knees were drawn from the wrong corner of the skin when Sodium was installed (Andy's Vanilla+ corpses showed his bandana's red checks on their arms and legs). The bent limb halves now draw their own faces, so they show the right part of the skin with or without Sodium.
+
+## 0.8.26 (2026-12-11): Open chat: drag to look around, scroll past the newest line, F1 hides it (#3115)
+
+- **Drag to look**: with chat open, dragging the mouse anywhere off the typing box turns your view, as moving the mouse does in play (your own sensitivity and invert settings), so you can keep an eye on the world while you read back. Selecting text in the typing box still works; in bed the bed's own look-around drag stays as it was. Andy's picks from the scrollable chat page (2026-12-11): chat itself stays as it is (20 lines tall, last 100 messages, the wheel and Page Up/Down scroll it).
+- **Scroll past the newest line** (Andy: "you should be able to scroll past any new messages so the screen is black"): with chat open, scrolling down carries on past the last line, which rises and leaves by the top row by row until the chat is empty. Scrolling up brings them back, then on into the older lines. New lines that come in while it's emptied don't show; closing chat or sending a line puts it back as normal.
+- **F1 with chat open** ("or disable it with nohud"): hides and shows the HUD as in play, and while the HUD is hidden (also when you pressed F1 before opening chat) open chat draws only its typing box, and the hidden lines can't be clicked.
+- **New lines below**: when lines come in while you're scrolled back, a small gold "▼ New lines below" shows under the chat until you scroll down to them or close chat.
+- Classes: client/chat/ChatLook, mixins ChatScreenLookMixin, ChatScrollPastMixin and ChatComponentAccessor (in jaymoskitchen.client.mixins.json). Comes with Kitchen, so both the main pack and Vanilla+ get it.
+- Built; injection targets checked against the 26.3 bytecode; not played.
