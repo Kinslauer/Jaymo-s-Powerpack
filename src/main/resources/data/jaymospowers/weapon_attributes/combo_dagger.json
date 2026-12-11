@@ -35,16 +35,6 @@
         }
       },
       {
-        "hitbox": "HORIZONTAL_PLANE",
-        "damage_multiplier": 1.2,
-        "angle": 150,
-        "upswing": 0.5,
-        "animation": "bettercombat:one_handed_slash_switch_blade_right",
-        "swing_sound": {
-          "id": "bettercombat:dagger_slash"
-        }
-      },
-      {
         "hitbox": "FORWARD_BOX",
         "damage_multiplier": 1.4,
         "angle": 150,
@@ -57,6 +47,16 @@
           "DUAL_WIELDING_SAME_CATEGORY",
           "MAIN_HAND_ONLY"
         ]
+      },
+      {
+        "hitbox": "HORIZONTAL_PLANE",
+        "damage_multiplier": 1.2,
+        "angle": 150,
+        "upswing": 0.5,
+        "animation": "bettercombat:one_handed_slash_switch_blade_right",
+        "swing_sound": {
+          "id": "bettercombat:dagger_slash"
+        }
       }
     ]
   }

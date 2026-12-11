@@ -16,8 +16,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * A post chain that fails to compile makes vanilla "recover" by dropping resource packs and leaving the world. One of
- * ours failing (a shader pack swapping the core shaders, a driver) must never do that: the effect is switched off for
- * the session instead ({@link PostEffectGuard}), as Kitchen does in Vanilla+.
+ * ours failing (a shader pack swapping the core shaders, a driver) must never do that: the effect is switched off until
+ * the next resource reload instead ({@link PostEffectGuard}), as Kitchen does in Vanilla+.
  */
 @Mixin(ShaderManager.class)
 abstract class PostChainGuardMixin {

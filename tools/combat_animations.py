@@ -513,6 +513,9 @@ H, V, F = "HORIZONTAL_PLANE", "VERTICAL_PLANE", "FORWARD_BOX"
 DUAL_STAB = attack(F, 1.4, "dual_handed_stab", "dagger_slash", 150,
                    conditions=["DUAL_WIELDING_SAME_CATEGORY", "MAIN_HAND_ONLY"])
 
+# A saved string pick (combat/StringPicks) is an attack's place in its combo, so a combo's attacks never move: a new one
+# goes after the rest. Where it goes after the finisher (the attack the default string ends on), list that finisher and
+# what follows it in BetterCombatClash's PICKS_AFTER_FINISHER, or the default string ends on the new one instead.
 COMBOS = {
     # twirl, sweep, whirlwind, jab, helicopter into a strike
     "quarterstaff": {"range_bonus": 0.5, "two_handed": True, "category": "battlestaff", "attacks": [
@@ -536,23 +539,23 @@ COMBOS = {
                  "category": "claymore", "attacks": [
         attack(H, 0.8, "two_handed_slash_horizontal_right", "claymore_swing", 180),
         attack(H, 1.0, "two_handed_slash_horizontal_left", "claymore_swing", 180),
-        attack(V, 1.1, NS + ":rising_cut", "claymore_swing", 150),
         attack(V, 1.4, "two_handed_slam_heavy", "claymore_slam", 150),
+        attack(V, 1.1, NS + ":rising_cut", "claymore_swing", 150),
     ]},
     "broadsword": {"range_bonus": 0, "category": "sword", "attacks": [
         attack(H, 1.0, "one_handed_slash_horizontal_right", "sword_slash", 120),
         attack(V, 1.1, "one_handed_uppercut_right", "sword_slash", 120),
         attack(H, 1.0, "one_handed_slash_horizontal_left", "sword_slash", 120),
-        attack(F, 1.1, NS + ":pommel_strike", "mace_slash", 0),
         attack(V, 1.3, "one_handed_slam", "sword_slash", 90),
+        attack(F, 1.1, NS + ":pommel_strike", "mace_slash", 0),
     ]},
-    # fencing: cut, cut, a rising cut, the guard driven into the face, lunge
+    # fencing: cut, cut, lunge (the finisher), then a rising cut and the guard driven into the face
     "saber": {"range_bonus": 0, "category": "cutlass", "attacks": [
         attack(H, 0.9, "one_handed_slash_horizontal_right", "rapier_slash", 120),
         attack(H, 0.9, "one_handed_slash_horizontal_left", "rapier_slash", 120),
+        attack(F, 1.2, "one_handed_stab", "rapier_stab", 0),
         attack(V, 1.0, "one_handed_uppercut_right", "rapier_slash", 120),
         attack(F, 1.0, NS + ":pommel_strike", "mace_slash", 0),
-        attack(F, 1.2, "one_handed_stab", "rapier_stab", 0),
     ]},
     # hacking: sideways cut, quick chop, backhand, and a spinning chop
     "machete": {"range_bonus": -0.25, "category": "cutlass", "attacks": [
@@ -561,25 +564,25 @@ COMBOS = {
         attack(H, 0.9, "one_handed_slash_horizontal_left", "sword_slash", 120),
         attack(V, 1.2, NS + ":spinning_cut", "axe_slash", 90, 0.5),
     ]},
-    # quick chop, backhand, a high backhand falling across, the full chop
+    # quick chop, backhand, the full chop (the finisher), then a high backhand falling across
     "cleaver": {"range_bonus": -0.25, "category": "axe", "attacks": [
         attack(V, 1.1, "one_handed_slam_instant", "axe_slash", 90, 0.4),
         attack(H, 0.9, "one_handed_slash_horizontal_left", "axe_slash", 120),
-        attack(V, 1.0, NS + ":backhand_cut", "axe_slash", 120, 0.5),
         attack(V, 1.3, "one_handed_slam", "mace_slam", 90, 0.4),
+        attack(V, 1.0, NS + ":backhand_cut", "axe_slash", 120, 0.5),
     ]},
     "hatchet": {"range_bonus": -0.25, "category": "axe", "attacks": [
         attack(H, 1.0, "one_handed_slash_horizontal_right", "axe_slash", 90, 0.3),
         attack(H, 1.0, "one_handed_slash_horizontal_left", "axe_slash", 90, 0.3),
-        attack(V, 1.0, NS + ":backhand_cut", "axe_slash", 90, 0.5),
         attack(V, 1.2, "one_handed_slam", "axe_slash", 90, 0.4),
+        attack(V, 1.0, NS + ":backhand_cut", "axe_slash", 90, 0.5),
     ]},
     "war_axe": {"range_bonus": 0, "two_handed": True, "pose": "bettercombat:pose_two_handed_heavy",
                 "category": "heavy_axe", "attacks": [
         attack(H, 1.0, "two_handed_slash_horizontal_right", "double_axe_swing", 180),
-        attack(V, 1.1, NS + ":rising_cut", "double_axe_swing", 150),
         attack(V, 1.4, "two_handed_slam_heavy", "hammer_slam", 150),
         attack(H, 1.1, "two_handed_spin", "double_axe_swing", 360),
+        attack(V, 1.1, NS + ":rising_cut", "double_axe_swing", 150),
     ]},
     "glaive": {"range_bonus": 0.5, "two_handed": True, "pose": "bettercombat:pose_two_handed_polearm",
                "category": "glaive", "attacks": [
@@ -592,24 +595,24 @@ COMBOS = {
                    "category": "scythe", "attacks": [
         attack(H, 1.0, "two_handed_slash_horizontal_right", "scythe_slash", 150),
         attack(H, 1.0, "two_handed_slash_horizontal_left", "scythe_slash", 150),
-        attack(V, 1.2, NS + ":overhead_chop", "scythe_slash", 150),
         attack(H, 1.3, NS + ":polearm_whirl", "scythe_slash", 360),
+        attack(V, 1.2, NS + ":overhead_chop", "scythe_slash", 150),
     ]},
-    # flanged mace and cudgels: swing, backswing, uppercut, overhead
+    # flanged mace and cudgels: swing, uppercut, overhead (the finisher), backswing
     "mace": {"range_bonus": -0.25, "category": "mace", "attacks": [
         attack(H, 0.8, "one_handed_slash_horizontal_right", "mace_slash", 150),
-        attack(H, 0.9, "one_handed_slash_horizontal_left", "mace_slash", 150),
         attack(V, 1.0, "one_handed_uppercut_right", "mace_slash", 90),
         attack(V, 1.4, "one_handed_slam", "mace_slam", 90),
+        attack(H, 0.9, "one_handed_slash_horizontal_left", "mace_slash", 150),
     ]},
     # daggers and knives: cut, flip and stab, backhand
     "dagger": {"range_bonus": -0.5, "two_handed": False, "category": "dagger", "attacks": [
         attack(H, 0.9, "one_handed_slash_horizontal_right", "dagger_slash", 150),
         attack(F, 1.2, NS + ":dagger_flip", "dagger_slash", 0, 0.55),
         attack(H, 0.9, "one_handed_slash_horizontal_left", "dagger_slash", 150),
+        DUAL_STAB,
         # (Better Combat's switch-blade cut: the knife turned in the hand as it cuts; the last when not dual wielding)
         attack(H, 1.2, "one_handed_slash_switch_blade_right", "dagger_slash", 150),
-        DUAL_STAB,
     ]},
     "ninjato": {"range_bonus": 0, "two_handed": True, "pose": "bettercombat:pose_two_handed_katana",
                 "category": "katana", "attacks": [
@@ -626,20 +629,20 @@ COMBOS = {
         attack(H, 0.7, "two_handed_slash_horizontal_right", "staff_slash", 120),
         attack(F, 1.2, NS + ":shove_thrust", "spear_stab", 0),
     ]},
-    # vanilla swords: cut, twirl and cut back, thrust, pommel, spin
+    # vanilla swords: cut, twirl and cut back, thrust, spin (the finisher), pommel
     "sword": {"range_bonus": 0, "category": "sword", "attacks": [
         attack(H, 1.0, "one_handed_slash_horizontal_right", "sword_slash", 120),
         attack(H, 1.0, NS + ":sword_twirl_slash", "sword_slash", 120, 0.55),
         attack(F, 1.0, "one_handed_stab", "sword_slash", 0),
-        attack(F, 1.0, NS + ":pommel_strike", "mace_slash", 0),
         attack(H, 1.1, NS + ":sword_whirl", "sword_slash", 360),
+        attack(F, 1.0, NS + ":pommel_strike", "mace_slash", 0),
     ]},
-    # vanilla axes: two cuts, a rising hack, then flip it overhead and chop
+    # vanilla axes: two cuts, flip it overhead and chop (the finisher), a rising hack
     "axe": {"range_bonus": -0.25, "category": "axe", "attacks": [
         attack(H, 1.0, "one_handed_slash_horizontal_right", "axe_slash", 90, 0.3),
         attack(H, 1.0, "one_handed_slash_horizontal_left", "axe_slash", 90, 0.3),
-        attack(V, 1.1, "one_handed_uppercut_right", "axe_slash", 90, 0.5),
         attack(V, 1.3, NS + ":axe_flip_chop", "axe_slash", 90, 0.55),
+        attack(V, 1.1, "one_handed_uppercut_right", "axe_slash", 90, 0.5),
     ]},
 }
 

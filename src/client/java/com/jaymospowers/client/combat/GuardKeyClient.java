@@ -37,6 +37,9 @@ import org.jspecify.annotations.Nullable;
  * Clash's own block (also on F) stands aside ({@code ComboClashClient}). In Combo Clash's combat mode its block is F's
  * only for hands with nothing that blocks; a shield or a guarding weapon is ours in every mode ({@link GuardKey#guards}),
  * so the body raises what it holds, and the sparks, the parry and the shield moves work on it.
+ * <p>
+ * With Combo Clash, all of this waits for its combat mode; out of it F is vanilla's swap-hands and nothing else
+ * ({@link #live}, {@link #noSwap}).
  */
 public final class GuardKeyClient {
 	private static @Nullable KeyMapping key;
@@ -84,31 +87,31 @@ public final class GuardKeyClient {
 
 	/**
 	 * Whether a press of vanilla's swap-hands is spent unused. Andy (2026-11-30): "f swap should not fire when in combat mode
-	 * across the board": in combat mode always, whatever is held and whatever key it's on. Out of it F swaps hands as ever
-	 * (Andy, 2026-12-11, as in Vanilla+), unless a power or a Kingdoms spirit has the key ({@link #live}).
+	 * across the board": in combat mode always, whatever is held and whatever key it's on. Andy (2026-12-11): "F outside
+	 * combat mode should always swap hands": out of it, it always swaps. Without Combo Clash there's no combat mode to
+	 * switch and the guard key always acts ({@link #live}), so a press is held back only where swap-hands is on the guard's
+	 * key and something answers it (a shield or guarding weapon in hand, a power's own guard or counter, a Kingdoms spirit).
 	 */
 	private static boolean noSwap(@Nullable LocalPlayer player, @Nullable KeyMapping guard, KeyMapping swap) {
 		if (player == null) {
 			return false;
 		}
-		if (fightMode()) {
-			return true;
+		if (ComboClashClient.present()) {
+			return ComboClashClient.active();
 		}
-		return guard != null && !guard.isUnbound() && swap.same(guard) && live(player);
-	}
-
-	/** Whether combat mode is on (always so without Combo Clash, whose mode it is). */
-	private static boolean fightMode() {
-		return ComboClashClient.active() || !net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded(com.jaymospowers.compat.ComboClashCompat.MOD_ID);
+		return guard != null && !guard.isUnbound() && swap.same(guard)
+			&& (GuardKey.guards(player) || powerOwns(player) || com.jaymospowers.compat.KingdomsCompat.spiritOut(player));
 	}
 
 	/**
-	 * Whether the guard key acts at all just now. Andy (2026-12-11, "Make Reason's F swap hands outside combat mode too"):
-	 * the guard, parry, feint, shaky block, bash, kick, grab and shield bang that ride on F wait for combat mode, as in
-	 * Vanilla+. A power's own guard or counter ({@link #powerOwns}) and a Kingdoms spirit's guard still answer it outside.
+	 * Whether the guard key acts at all just now: only in combat mode (always, without Combo Clash, whose mode it is). Andy
+	 * (2026-12-11): "F outside combat mode should always swap hands". So out of combat mode nothing answers F but swap-hands:
+	 * the guard, parry, feint, shaky block, bash, kick, grab and shield bang, the powers' own guards and counters
+	 * ({@link #powerOwns}: Chrono's, Spider-Sense's and the web shield, the Z Fighter's, the Arsenal's, the Darktide guard)
+	 * and a Kingdoms spirit's guard all wait for combat mode.
 	 */
 	private static boolean live(@Nullable LocalPlayer player) {
-		return player != null && (fightMode() || powerOwns(player) || com.jaymospowers.compat.KingdomsCompat.spiritOut(player));
+		return player != null && (ComboClashClient.active() || !ComboClashClient.present());
 	}
 
 	/** The key's mapping (hints name its binding), or null before {@link #init}. */

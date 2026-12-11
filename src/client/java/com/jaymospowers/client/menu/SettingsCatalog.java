@@ -132,9 +132,20 @@ final class SettingsCatalog {
 		toggle("motion", "helm_view", GreatHelmView::on, GreatHelmView::set);
 
 		// ---- blood ----
-		choice("blood", "gore", new String[] {"light", "cinematic", "brutal", "custom"}, () -> {
+		// the three presets, and "custom" only while the blood and gore match none of them, so a click steps light,
+		// cinematic, brutal and round again (from custom, on to light; a right click, back to brutal)
+		MenuTabs.setting(section("blood"), t("gore"), t("gore.tip"), () -> {
+			List<Component> out = new ArrayList<>();
+			for (String c : new String[] {"light", "cinematic", "brutal"}) {
+				out.add(t("gore." + c));
+			}
+			if (BloodSettings.preset() == null) {
+				out.add(t("gore.custom"));
+			}
+			return out;
+		}, () -> {
 			BloodSettings.Preset preset = BloodSettings.preset();
-			return preset == null ? 3 : preset.ordinal();
+			return preset == null ? BloodSettings.Preset.values().length : preset.ordinal();
 		}, i -> BloodSettings.set(BloodSettings.Preset.values()[Math.min(i, BloodSettings.Preset.values().length - 1)]), ALWAYS, false);
 		choice("blood", "blood", new String[] {"off", "light", "normal", "heavy"}, () -> BloodSettings.amount().ordinal(),
 			i -> BloodSettings.set(BloodSettings.Amount.values()[i]), ALWAYS, false);

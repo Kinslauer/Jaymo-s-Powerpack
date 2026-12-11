@@ -152,7 +152,8 @@ public final class ArsenalPowerClient implements PowerClient {
 			return;
 		}
 		net.minecraft.client.KeyMapping key = com.jaymospowers.client.combat.GuardKeyClient.key();
-		if (key == null || !key.isDown()) {
+		// (out of combat mode F only swaps hands: GuardKeyClient#down)
+		if (key == null || !com.jaymospowers.client.combat.GuardKeyClient.down()) {
 			wingHeld = -1;
 			return;
 		}
