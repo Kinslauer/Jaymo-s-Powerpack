@@ -15,6 +15,7 @@
   "message.jaymoskingdoms.war.offer_standing": "Your offer of peace still stands.",
   "message.jaymoskingdoms.war.ended_fallen": "The war is over: %s stands, %s has fallen.",
   "message.jaymoskingdoms.war.ended_joined": "The war between %s and %s is over: they are one realm now.",
+  "message.jaymoskingdoms.war.ended_absorbed": "The war between %s and %s is folded into the war of %s and %s, where they already fight.",
   "message.jaymoskingdoms.war.ended_op": "The war between %s and %s has been called off.",
   "message.jaymoskingdoms.war.party": "A war party of %s marches on %s!",
   "message.jaymoskingdoms.war.party_arrives": "The soldiers of %s lay siege to the seat of %s!",
