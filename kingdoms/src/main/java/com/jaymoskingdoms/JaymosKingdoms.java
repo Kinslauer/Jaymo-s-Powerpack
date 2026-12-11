@@ -1540,6 +1540,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Corsairs.register();
 		Navies.register();
 		Fishers.register();
+		ShipRounds.register();
 		Anglers.register();
 		PillagerShips.register();
 		SeaPassers.register();

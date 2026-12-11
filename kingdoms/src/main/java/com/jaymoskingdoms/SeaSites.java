@@ -128,7 +128,8 @@ final class SeaSites {
 			TO_RIG.clear();
 			Map<String, Rig> done = rigs(server);
 			for (Map.Entry<Long, Structure> e : due.entrySet()) {
-				if (done.containsKey(Long.toString(e.getKey()))) {
+				Rig had = done.get(Long.toString(e.getKey()));
+				if (had != null && had.helm().isPresent()) {
 					continue;
 				}
 				net.minecraft.world.level.ChunkPos from = net.minecraft.world.level.ChunkPos.unpack(e.getKey());
@@ -166,11 +167,16 @@ final class SeaSites {
 	static Rig rig(ServerLevel level, long ref, String path, BoundingBox box) {
 		Map<String, Rig> all = rigs(level.getServer());
 		Rig had = all.get(Long.toString(ref));
-		if (had != null) {
+		if (had != null && (had.helm().isPresent() || !sails(path) || !afloat(level, box))) {
 			return had;
 		}
+		// (2026-12-11, Andy's clip: a crewed boat with no helm) one rigged before with none is looked at again each time
+		// she's loaded, with the wider search below, until she has one
 		BlockPos helm = sails(path) ? helm(level, box) : null;
-		List<Long> guns = path.equals(LONG_SHIP) ? guns(level, box) : List.of();
+		if (had != null && helm == null) {
+			return had;
+		}
+		List<Long> guns = had != null ? had.guns() : path.equals(LONG_SHIP) ? guns(level, box) : List.of();
 		Rig rig = new Rig(Optional.ofNullable(helm), guns);
 		if (helm != null) {
 			// (Moog's boats are solid below their decks: cast off, she keeps the lines she lies on, Ship#LINES)
@@ -448,6 +454,94 @@ final class SeaSites {
 				}
 			}
 		}
+		// (2026-12-11, Andy: "this boat spawned with no helm") nowhere clear down her middle (a slab or stair deck, a cabin
+		// there, water lying on her): any deck spot of hers, nearest one of her ends; and failing that, a plank of her deck
+		BlockPos at = anyDeck(level, box, alongX, lo, hi);
+		boolean plank = false;
+		if (at == null) {
+			at = deckPlank(level, box, alongX, lo, hi, mid);
+			plank = true;
+		}
+		if (at == null) {
+			return null;
+		}
+		int along = alongX ? at.getX() : at.getZ();
+		boolean aftLo = along <= halfway;
+		Direction bow = alongX ? (aftLo ? Direction.EAST : Direction.WEST) : (aftLo ? Direction.SOUTH : Direction.NORTH);
+		level.setBlockAndUpdate(at, com.jaymoskingdoms.sailing.Sailing.HELM.defaultBlockState().setValue(com.jaymoskingdoms.sailing.HelmBlock.FACING, bow));
+		JaymosKingdoms.LOGGER.info("A helm set on a {} at {}", plank ? "plank of the deck" : "deck spot off her middle", at.toShortString());
+		return at;
+	}
+
+	/** How high above the sea a deck is looked for by the wider searches ({@link #anyDeck}, {@link #deckPlank}). */
+	static final int DECK_REACH = 16;
+
+	/** Whether there's anything of a boat still there to stand on in {@code box} (one cast off and sailed away has none). */
+	static boolean afloat(ServerLevel level, BoundingBox box) {
+		return !deck(level, box, RandomSource.create(box.getCenter().asLong())).isEmpty();
+	}
+
+	/**
+	 * Any place on her deck a helm can stand (dry, room to stand at it, something solid under it, whatever its shape: a
+	 * slab, a stair), the one nearest either end of her length; null if none.
+	 */
+	private static @Nullable BlockPos anyDeck(ServerLevel level, BoundingBox box, boolean alongX, int lo, int hi) {
+		int sea = level.getSeaLevel();
+		BlockPos best = null;
+		int bestEnd = Integer.MAX_VALUE;
+		for (int x = box.minX(); x <= box.maxX(); x++) {
+			for (int z = box.minZ(); z <= box.maxZ(); z++) {
+				for (int y = Math.min(box.maxY(), sea + DECK_REACH); y > sea; y--) {
+					BlockPos at = new BlockPos(x, y, z);
+					if (!clear(level, at)) {
+						break;
+					}
+					BlockPos under = at.below();
+					if (!level.getBlockState(under).getCollisionShape(level, under).isEmpty()) {
+						if (clear(level, at.above()) && level.getFluidState(under).isEmpty()) {
+							int along = alongX ? x : z;
+							int end = Math.min(along - lo, hi - along);
+							if (end < bestEnd) {
+								best = at;
+								bestEnd = end;
+							}
+						}
+						break;
+					}
+				}
+			}
+		}
+		return best;
+	}
+
+	/**
+	 * The last resort: a plank of her deck down her middle (near an end first) turned into her helm, where the deck has
+	 * room above it to stand: a solid block, not a chest, a door, a hatch or her rigging. Null if even that can't be found.
+	 */
+	private static @Nullable BlockPos deckPlank(ServerLevel level, BoundingBox box, boolean alongX, int lo, int hi, int mid) {
+		int sea = level.getSeaLevel();
+		int length = hi - lo;
+		for (int step = 1; step < length; step++) {
+			for (boolean fromLo : new boolean[] {true, false}) {
+				int along = fromLo ? lo + step : hi - step;
+				for (int off : new int[] {0, 1, -1, 2, -2}) {
+					for (int y = Math.min(box.maxY(), sea + DECK_REACH); y > sea; y--) {
+						BlockPos at = alongX ? new BlockPos(along, y, mid + off) : new BlockPos(mid + off, y, along);
+						if (clear(level, at)) {
+							continue;
+						}
+						BlockState there = level.getBlockState(at);
+						if (level.getFluidState(at).isEmpty() && level.getBlockEntity(at) == null && !there.canBeReplaced()
+							&& !there.is(net.minecraft.tags.BlockTags.DOORS) && !there.is(net.minecraft.tags.BlockTags.TRAPDOORS)
+							&& !there.is(net.minecraft.tags.BlockTags.FENCE_GATES) && !there.is(net.minecraft.tags.BlockTags.FENCES)
+							&& !there.is(net.minecraft.tags.BlockTags.WOOL) && clear(level, at.above()) && clear(level, at.above(2))) {
+							return at;
+						}
+						break;
+					}
+				}
+			}
+		}
 		return null;
 	}
 
@@ -471,6 +565,41 @@ final class SeaSites {
 		}
 		BlockPos helm = helmOf(level, ref, SMALL_SHIP, box);
 		return helm != null && Fishers.atSea(level, realm, helm, center) != null ? AWAY : MOORED;
+	}
+
+	/** A hauling ship's or travel ship's site once she's sailed off as a realm's ship ({@link #sailAway}). */
+	static final String SAILED = "sailed";
+
+	/**
+	 * (2026-12-11) Whether the boat at {@code path} puts to sea as a realm's own once a harbour is in reach: the small ship
+	 * as its fishing smack ({@link #smack}), the hauling ship as a trader and the travel ship carrying passengers on their
+	 * rounds ({@link ShipRounds}). Andy: "all fishing ships and otherwise need a way to move the boat, and they should
+	 * switch locations often".
+	 */
+	static boolean sailsAway(String path) {
+		return path.equals(SMALL_SHIP) || path.equals(HAULER_SHIP) || path.equals(TRAVEL_SHIP);
+	}
+
+	/**
+	 * The boat at {@code path} put to sea as the nearest harbour realm's ({@link #sailsAway}): {@link #AWAY} or
+	 * {@link #SAILED} if she went; {@link #MOORED} if she couldn't (no deck for a helm, or she wouldn't cast off); null,
+	 * nothing done, if no realm's harbour is in reach or she isn't where things move.
+	 */
+	static @Nullable String sailAway(ServerLevel level, long ref, String path, BoundingBox box) {
+		if (path.equals(SMALL_SHIP)) {
+			return smack(level, ref, box);
+		}
+		BlockPos center = box.getCenter();
+		if (!level.isPositionEntityTicking(center)) {
+			return null;
+		}
+		Faction realm = Fishers.harbourRealm(level.getServer(), center);
+		if (realm == null) {
+			return null;
+		}
+		BlockPos helm = helmOf(level, ref, path, box);
+		return helm != null && ShipRounds.castOff(level, realm, helm, path.equals(HAULER_SHIP) ? ShipRounds.TRADE : ShipRounds.PASSAGE) != null
+			? SAILED : MOORED;
 	}
 
 	private static boolean clear(ServerLevel level, BlockPos at) {

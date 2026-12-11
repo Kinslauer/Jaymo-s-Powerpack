@@ -465,7 +465,7 @@ final class IllagerSites {
 							}
 							Site old = settled.get(Long.toString(ref));
 							if (old != null) {
-								if (old.path().equals(SeaSites.SMALL_SHIP) && old.dweller().equals(plan.dwellers())) {
+								if (SeaSites.sailsAway(old.path()) && old.dweller().equals(plan.dwellers())) {
 									refit(level, ref, old, now);
 								}
 								continue;
@@ -558,6 +558,16 @@ final class IllagerSites {
 			smack(level, ref, path, box, now);
 			return;
 		}
+		if (SeaSites.sailsAway(path)) {
+			// (2026-12-11) a hauling or travel ship puts to sea as a harbour realm's, on her rounds (ShipRounds); with no
+			// harbour in reach yet, or no way to sail her, her own folk move in as before (and she's looked at again later)
+			String what = SeaSites.sailAway(level, ref, path, box);
+			if (SeaSites.SAILED.equals(what)) {
+				put(server, ref, new Site(path, center, box, what, -1, -1, 0, List.of(), "", now, Production.day(server)));
+				JaymosKingdoms.LOGGER.info("the {} at {}: {}", path, center, what);
+				return;
+			}
+		}
 		if (boat) {
 			// Moog's boats come without posts: their people stand about the deck
 			for (BlockPos at : SeaSites.deck(level, box, random)) {
@@ -626,9 +636,12 @@ final class IllagerSites {
 		}
 	}
 
-	/** A small ship made a realm's smack ({@link SeaSites#smack}) and her site put down as done, unless nothing came of it yet. */
+	/**
+	 * A small ship made a realm's smack ({@link SeaSites#smack}), (2026-12-11) or a hauling or travel ship sent on her rounds
+	 * ({@link SeaSites#sailAway}), and her site put down as done, unless nothing came of it yet.
+	 */
 	private static void smack(ServerLevel level, long ref, String path, BoundingBox box, long now) {
-		String what = SeaSites.smack(level, ref, box);
+		String what = SeaSites.sailAway(level, ref, path, box);
 		if (what != null) {
 			MinecraftServer server = level.getServer();
 			put(server, ref, new Site(path, box.getCenter(), box, what, -1, -1, 0, List.of(), "", now, Production.day(server)));
@@ -637,13 +650,15 @@ final class IllagerSites {
 	}
 
 	/**
-	 * A small ship settled before she was a realm's smack, with the two jobless villagers she was given then: when nobody
-	 * is near, they go and she puts to sea as one ({@link #smack}). Left as she is while no realm's harbour is in reach.
+	 * A small ship settled before she was a realm's smack, with the two jobless villagers she was given then, (2026-12-11)
+	 * or a hauling or travel ship with her strangers aboard: when nobody is near, they go and she puts to sea as the
+	 * nearest harbour realm's ({@link #smack}). Left as she is while no realm's harbour is in reach, or she has no helm.
 	 */
 	private static void refit(ServerLevel level, long ref, Site s, long now) {
 		BoundingBox box = s.box();
 		if (Raids.playerNear(level, box.getCenter(), HIDE_RANGE + Math.max(box.getXSpan(), box.getZSpan()) / 2.0)
-			|| !level.isPositionEntityTicking(box.getCenter()) || Fishers.harbourRealm(level.getServer(), box.getCenter()) == null) {
+			|| !level.isPositionEntityTicking(box.getCenter()) || Fishers.harbourRealm(level.getServer(), box.getCenter()) == null
+			|| !s.path().equals(SeaSites.SMALL_SHIP) && SeaSites.helmOf(level, ref, s.path(), box) == null) {
 			return;
 		}
 		for (Villager v : level.getEntitiesOfClass(Villager.class, AABB.of(box).inflate(1.0))) {

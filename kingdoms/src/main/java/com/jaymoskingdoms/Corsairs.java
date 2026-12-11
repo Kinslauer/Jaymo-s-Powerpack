@@ -348,10 +348,27 @@ final class Corsairs implements Ship.Captaincy {
 			crew.row = false;
 			crew.astern = false;
 			return;
+		} else if (ShipRounds.is(crew)) {
+			// a trader or travel ship on her rounds: lying a while at each harbour or isle, then on to the next
+			float[] plan = ShipRounds.think(level, ship, crew);
+			if (plan == null) {
+				crew.wantYaw = ship.getYRot();
+				crew.wantSail = 0.0;
+				crew.row = false;
+				crew.astern = false;
+				return;
+			}
+			want = plan[0];
+			sail = plan[1];
 		} else if (crew.side == Crew.Side.FISHER) {
-			// a fishing smack: out to her grounds, fishing there a while, then home with the catch
+			// a fishing smack: out to her grounds, fishing there a while, then on to fresh grounds or home with the catch,
+			// where she ties up a while before putting out again
 			float[] plan = Fishers.think(level, ship, crew);
 			if (plan == null) {
+				crew.wantYaw = ship.getYRot();
+				crew.wantSail = 0.0;
+				crew.row = false;
+				crew.astern = false;
 				return;
 			}
 			want = plan[0];
@@ -1098,8 +1115,9 @@ final class Corsairs implements Ship.Captaincy {
 				}
 			}
 			case WHALER -> Whalers.lost(level, crew);
-			case FISHER -> Fishers.lost(level, crew, player);
+			case FISHER -> Fishers.lost(level, ship, crew, player);
 		}
+		ShipRounds.forget(ship);
 	}
 
 	// ---- her hold ---------------------------------------------------------------------------------------------------
