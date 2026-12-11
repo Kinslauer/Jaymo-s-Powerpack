@@ -275,6 +275,10 @@ public final class Stacked {
 		}
 		MinecraftServer owner = server.getServer();
 		if (seaFor != owner) {
+			if (band(owner, Level.OVERWORLD) == null) {
+				// not stacked, or the stack isn't readable yet: the level's own, and not kept, so a stack read later still counts
+				return level.getSeaLevel();
+			}
 			Ground ground = overworldGround(server);
 			sea = ground.generator().getSeaLevel() + ground.shift();
 			seaFor = owner;
