@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 09:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 10:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3154 heritage faces 1 - soft eyes, Stoneborn stones that grow and are trimmed (Kingdoms, 2026-12-11)
 - [ ] #3153 Vanilla+ strings: new weapon swings and sixteen punches (Kitchen, 2026-12-11)
 - [ ] #3152 Held players no longer float forever after logging out (Powers, 2026-12-11)
 - [ ] #3151 house commissions - paid back when the town falls (Kingdoms, 2026-12-11)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3060 nanites: the Scout swarm shows as cubes (MCA bodies, first person) (Powers, 2026-12-10)
 - [ ] #3059 Powers' combat for players without Jaymo's Powers (Vanilla+) (Kitchen, 2026-12-10)
 - [ ] #3058 menu text stays inside its panel (Powers, Kingdoms, Kitchen, 2026-12-10)
-- [ ] #3057 Questions people come over with are on the hail wheel at once (Kingdoms, 2026-12-10)
-- …and 1303 older ones.
+- …and 1304 older ones.
 
 ## Health
 
