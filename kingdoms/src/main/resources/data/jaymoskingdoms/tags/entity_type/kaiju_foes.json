@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    {"id": "jaymospowers:frostborn_siege_rig", "required": false},
+    {"id": "jaymospowers:tinkerer_colossus", "required": false},
+    {"id": "jaymospowers:heavy_frame", "required": false},
+    {"id": "jaymospowers:tempest_buster", "required": false},
+    {"id": "jaymospowers:stinger_buster", "required": false},
+    {"id": "jaymospowers:drill_buster", "required": false}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "gui.button.act.buy_raft": "Buy Her",
+  "talk.jaymoskingdoms.raft.sale": "Buy her? She's carried me a long way, this old raft. %s emeralds and she's yours. I'll ride along till you make land, then I'm off.",
+  "talk.jaymoskingdoms.raft.option.pay": "Pay %s emeralds",
+  "talk.jaymoskingdoms.raft.sold": "Done. The helm's yours, and she answers easy. Set me down at the first land you see.",
+  "talk.jaymoskingdoms.raft.ashore": "Land! This is where I leave her. Look after her, she's a good old raft.",
+  "ship.jaymoskingdoms.raft.helm_held": "The trader keeps his own helm. Ask him: for the right price, he'd sell her.",
+  "place.jaymoskingdoms.bound.open_sea": "open water"
+}

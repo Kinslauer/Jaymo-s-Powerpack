@@ -18,6 +18,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -380,7 +381,8 @@ public class KaijuBuster extends PathfinderMob implements PlayerRideableJumping 
 						}
 					}
 					for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(BOLT_REACH), this::foeOrTarget)) {
-						e.hurtServer(level, this.damageSources().lightningBolt(), damage * BOLT_SHARE);
+						// its own bolts: the struck know who called them down, so a kaiju turns on it (Andy, 2026-12-11)
+						e.hurtServer(level, this.damageSources().source(DamageTypes.LIGHTNING_BOLT, this), damage * BOLT_SHARE);
 					}
 				}
 			}

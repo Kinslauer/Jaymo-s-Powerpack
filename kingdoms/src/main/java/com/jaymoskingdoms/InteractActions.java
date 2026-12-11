@@ -69,9 +69,11 @@ public final class InteractActions {
 	/** Ask for a Job (a fence), Commission a Sketch / Fine Work / Masterwork and Collect the Commission (a painter): {@link ArtDealing}, {@link Painters}. */
 	public static final String FENCE_JOB = ArtDealing.JOB, COMMISSION_SKETCH = Painters.COMMISSION + "sketch", COMMISSION_FINE = Painters.COMMISSION + "fine",
 		COMMISSION_MASTER = Painters.COMMISSION + "master", COLLECT_WORK = Painters.COLLECT;
+	/** Buy Her: the raft trader sells you his raft ({@link TraderRafts}). */
+	public static final String BUY_RAFT = TraderRafts.ACTION;
 	public static final List<String> ALL = List.of(AUDIENCE, WARES, TRIBUTE, SPY, RAID, PLANT, MONEY, RITE, ENVOY, PROMISE, STORY,
 		ROUND, NIGHT, TEACH, CONSULT, FAVOUR, ALIBI, PAPERS, ALMS, SEAL, DEED, HELM, HIRE_HELM, PASSAGE, ISLE_CHART, STEEL, CLEAN, WEATHER, EAST, WOK,
-		OFFER_WORK, FENCE_WORK, FENCE_JOB, COMMISSION_SKETCH, COMMISSION_FINE, COMMISSION_MASTER, COLLECT_WORK);
+		OFFER_WORK, FENCE_WORK, FENCE_JOB, COMMISSION_SKETCH, COMMISSION_FINE, COMMISSION_MASTER, COLLECT_WORK, BUY_RAFT);
 
 	/** Which of {@link #ALL} a villager ({@code entityId}) offers the player now. */
 	public record Offered(int entityId, List<String> actions) implements CustomPacketPayload {
@@ -142,6 +144,7 @@ public final class InteractActions {
 			case HIRE_HELM -> Helmsmen.offersHire(player, v);
 			case PASSAGE -> ShipRounds.offers(player, v) || BlossomTraders.offers(player, v) || SteamAirships.offers(player, v) || Ferries.offers(player, v);
 			case ISLE_CHART -> Ferries.offersChart(player, v);
+			case BUY_RAFT -> TraderRafts.offers(player, v);
 			case STEEL -> BlossomSteel.offers(player, v);
 			case EAST -> MohkneeTravellers.offers(player, v);
 			case WOK -> WokLessons.offers(player, v);
@@ -286,6 +289,10 @@ public final class InteractActions {
 			}
 			case ISLE_CHART -> {
 				Ferries.talkChart(player, v);
+				return null;
+			}
+			case BUY_RAFT -> {
+				TraderRafts.talk(player, v);
 				return null;
 			}
 			case STEEL -> {

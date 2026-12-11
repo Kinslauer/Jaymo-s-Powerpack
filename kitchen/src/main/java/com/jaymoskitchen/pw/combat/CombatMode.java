@@ -206,11 +206,17 @@ public final class CombatMode {
 		}
 	}
 
-	/** The family a weapon of {@code kind} swings as in its own grip. */
+	/**
+	 * The family a weapon of {@code kind} swings as in its own grip. An axe is a one-hander: the sword's stance, walk and
+	 * swings, and the great weapon's once it's taken in both hands ({@link Grip}, {@link #family}; Andy, Vanilla+
+	 * 2026-12-11: "THE AXE ONLY SEEMS TO HAVE ONE GRIP. it should use the one handed stance and over the shoulder carry,
+	 * then the two handed grip and animations when in that mode"). A great axe Better Combat holds in both hands is still
+	 * the great weapon's.
+	 */
 	public static Family home(WeaponKind kind) {
 		return switch (kind) {
-			case SWORD -> Family.SWORD;
-			case GREATSWORD, AXE, MACE, HAMMER, STAFF, POLEARM, POLEHAMMER -> Family.GREATSWORD;
+			case SWORD, AXE -> Family.SWORD;
+			case GREATSWORD, MACE, HAMMER, STAFF, POLEARM, POLEHAMMER -> Family.GREATSWORD;
 			case RAPIER, SPEAR, DAGGER -> Family.RAPIER;
 			case FIST, CLAW -> Family.GAUNTLET;
 		};

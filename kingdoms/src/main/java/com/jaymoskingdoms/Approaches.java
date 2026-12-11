@@ -1380,6 +1380,10 @@ public final class Approaches {
 			// a steam town's airship captain named his price for a flight
 			return;
 		}
+		if (TraderRafts.answer(player, answer)) {
+			// the raft trader named his price for her
+			return;
+		}
 		if (ShipRounds.answer(player, answer)) {
 			// a sailing ship's skipper named the fare for her next voyage (or a smack's trip out and back)
 			return;
