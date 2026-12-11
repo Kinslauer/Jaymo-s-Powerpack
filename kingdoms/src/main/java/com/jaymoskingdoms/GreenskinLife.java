@@ -73,10 +73,15 @@ public final class GreenskinLife {
 		return p instanceof Player && p.hasAttached(RAISED);
 	}
 
-	/** {@code p} is a half-orc (raised in an orc camp). */
+	/** {@code p} is a half-orc (raised in an orc camp; (Andy 2026-12-11) not one born an orc, who wears the orc's own look). */
 	public static boolean halfOrc(@Nullable Entity p) {
 		String r = p instanceof Player ? p.getAttached(RAISED) : null;
-		return r != null && r.startsWith(ORC + "|");
+		return r != null && r.startsWith(ORC + "|") && VillagerHeritage.of(p) != Heritage.Kind.ORC;
+	}
+
+	/** (Andy 2026-12-11) {@code p} was born a goblin or an orc: no mask hides the brood's own body. */
+	static boolean bornBrood(@Nullable Entity p) {
+		return p instanceof Player && Greenskins.of(p) != null;
 	}
 
 	/** (0.7.474) A half-orc's skin at {@code tone} (0 to 1) along the slider (opaque ARGB). */
@@ -133,13 +138,13 @@ public final class GreenskinLife {
 	 * {@code whom} wasn't raised so (or hides it under a mask) and their blood decides as ever.
 	 */
 	static float minds(LivingEntity who, Entity whom) {
-		if (!(whom instanceof Player p) || !raised(p) || !halfOrc(p) && Prejudice.masked(p)) {
+		if (!(whom instanceof Player p) || !raised(p) || !halfOrc(p) && !bornBrood(p) && Prejudice.masked(p)) {
 			return -1.0F;
 		}
 		if (!(who.level() instanceof ServerLevel level)) {
 			return 0.0F;
 		}
-		Heritage.Kind raisedAs = halfOrc(p) ? Heritage.Kind.ORC : Heritage.Kind.GOBLIN;
+		Heritage.Kind raisedAs = halfOrc(p) || Greenskins.of(p) == Heritage.Kind.ORC ? Heritage.Kind.ORC : Heritage.Kind.GOBLIN;
 		Heritage.Kind brood = Greenskins.of(who);
 		if (brood != null) {
 			// (their own kind; (0.7.490) the other brood minds them as it minds its own kind of greenskin: Peoples)
@@ -163,6 +168,6 @@ public final class GreenskinLife {
 
 	/** (From {@link Prejudice#degree(Entity)}) how far from human {@code p} is seen to be by their upbringing (0: not raised so, or masked). */
 	static int degree(Player p) {
-		return !raised(p) || !halfOrc(p) && Prejudice.masked(p) ? 0 : DEGREE;
+		return !raised(p) && !bornBrood(p) || !halfOrc(p) && !bornBrood(p) && Prejudice.masked(p) ? 0 : DEGREE;
 	}
 }

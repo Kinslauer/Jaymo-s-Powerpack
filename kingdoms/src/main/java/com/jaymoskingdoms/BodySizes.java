@@ -58,6 +58,8 @@ public final class BodySizes {
 	static final float PLAYER_WIDTH = 0.6F, PLAYER_HEIGHT = 1.8F;
 	/** Squat from the deep. */
 	static final Body DEEPBORN = new Body(0.15F, 0.7F, 0.3F, 0.8F);
+	/** The illagers' blood: one body, the vanilla illager's (IllagerBlood draws it), so the Size and Width sliders are held at the middle. */
+	static final Body ILLAGER = new Body(0.5F, 0.5F, 0.5F, 0.5F);
 	static final Body BIOBUILT = new Body(0.2F, 0.8F, 0.3F, 0.85F);
 	/**
 	 * (0.7.292) Andy: "Orcs are bigger, goblins smaller" ({@link Greenskins}). A goblin is short and stringy on top of its
@@ -103,6 +105,7 @@ public final class BodySizes {
 			case DEEPBORN -> DEEPBORN;
 			case DIVINE -> DIVINE;
 			case BIOBUILT -> BIOBUILT;
+			case ILLAGER -> ILLAGER;
 			case RUBBERFOLK -> RUBBERFOLK;
 			case GOBLIN -> GOBLIN;
 			case ORC -> ORC;

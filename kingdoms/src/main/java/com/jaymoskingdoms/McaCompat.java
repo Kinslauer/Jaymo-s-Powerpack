@@ -1120,7 +1120,8 @@ public final class McaCompat {
 		int faction = w.factionId();
 		if (target instanceof ServerPlayer player) {
 			// (0.7.220) a Master Courier passes freely
-			return !player.isCreative() && !player.isSpectator() && Reputation.get(player, faction) <= Reputation.HOSTILE && !Careers.passes(player, faction);
+			return !player.isCreative() && !player.isSpectator() && Reputation.get(player, faction) <= Reputation.HOSTILE && !Careers.passes(player, faction)
+				|| IllagerBlood.hunted(player, faction);
 		}
 		if (target instanceof Folk folk) {
 			return folk.factionId() != faction && (folk.style() == FactionType.BARBARIAN || Relations.between(server, faction, folk.factionId()) == Relation.WAR);

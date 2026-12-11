@@ -8,6 +8,7 @@ import com.jaymoskingdoms.Heritage;
 import com.jaymoskingdoms.HeritageVariants;
 import com.jaymoskingdoms.LifeStory;
 import com.jaymoskingdoms.McaCompat;
+import com.jaymoskingdoms.RaisedPeoples;
 import com.jaymoskingdoms.RoadLocks;
 import com.jaymoskingdoms.LifeStory.Answer;
 import com.jaymoskingdoms.LifeStory.Question;
@@ -96,8 +97,10 @@ final class LifeStoryScreen extends Screen {
 	static final int SLIDE_PX = 36;
 
 	/** One page: a question, the realm to name for a question's answer, the ideal, bond and flaw, or the story read back. */
-	private record Step(@Nullable Question question, boolean realm, boolean gender, boolean sparks) {
+	private record Step(@Nullable Question question, boolean realm, boolean gender, boolean sparks, boolean people) {
 		static final Step SUMMARY = new Step(null, false, false);
+		/** (Andy 2026-12-11) After the "Raised by another people" card: which people (RaisedPeoples.People), of those met. */
+		static final Step PEOPLE = new Step(Question.ROAD, false, false, false, true);
 		/** (0.7.304) Andy: "The first screen should be choosing your gender". */
 		static final Step GENDER = new Step(null, false, true);
 		/**
@@ -107,7 +110,11 @@ final class LifeStoryScreen extends Screen {
 		static final Step SPARKS = new Step(null, false, false, true);
 
 		Step(@Nullable Question question, boolean realm, boolean gender) {
-			this(question, realm, gender, false);
+			this(question, realm, gender, false, false);
+		}
+
+		Step(@Nullable Question question, boolean realm, boolean gender, boolean sparks) {
+			this(question, realm, gender, sparks, false);
 		}
 
 		boolean summary() {
@@ -131,6 +138,8 @@ final class LifeStoryScreen extends Screen {
 		boolean sparksTouched;
 		/** (0.7.474) A half-orc's skin on the greenskin road's slider (0 to 1, {@link GreenskinLife#TONE}). */
 		float tone = GreenskinLife.TONE_DEFAULT;
+		/** (Andy 2026-12-11) The people picked on the "Raised by another people" card's page (its ordinal; -1 none yet). */
+		int people = -1;
 		/**
 		 * Andy: "people who skip the story go to a new character creator that they can choose everything explicitly except
 		 * their power (only affinity)". Whether the story was skipped for the creator: a row for each thing the story would
@@ -437,6 +446,9 @@ final class LifeStoryScreen extends Screen {
 		if (roadOnly()) {
 			out.add(new Step(Question.ROAD, false, false));
 			Answer a = picked(Question.ROAD);
+			if (peoplesRoad(a)) {
+				out.add(Step.PEOPLE);
+			}
 			if (a != null && a.realm() && !realms.isEmpty()) {
 				out.add(new Step(Question.ROAD, true, false));
 			}
@@ -458,6 +470,9 @@ final class LifeStoryScreen extends Screen {
 			}
 			out.add(new Step(q, false, false));
 			Answer a = picked(q);
+			if (q == Question.ROAD && peoplesRoad(a)) {
+				out.add(Step.PEOPLE);
+			}
 			// with no realm standing yet there's none to pick: the first to rise is the one the story names (realmName)
 			if (a != null && a.realm() && !realms.isEmpty()) {
 				out.add(new Step(q, true, false));
@@ -509,7 +524,13 @@ final class LifeStoryScreen extends Screen {
 	 * realm to stand ({@code LifeStory#NOBLE_OWED}).
 	 */
 	private static boolean open(Answer a) {
-		return a.offered() && a.fits(bornAs()) && earned(a) && woken(a) && !otherFaith(a);
+		return a.offered() && a.fits(bornAs()) && earned(a) && woken(a) && !otherFaith(a) && havenMet(a);
+	}
+
+	/** (Andy 2026-12-11) The "Born in a haven" card asks that one of your own blood has been met (or ops opened it). */
+	private static boolean havenMet(Answer a) {
+		Heritage.Kind kind = bornAs();
+		return a.start() != LifeStory.Start.HAVEN || kind != null && unlockedRoads.contains(RaisedPeoples.HAVEN_KEY + kind.key());
 	}
 
 	/** A faith that isn't the one the blood is bound to ({@code Faiths#bound}: the Tideborn's Deep Mother, the Dawnborn's Crowned Sun). */
@@ -597,8 +618,15 @@ final class LifeStoryScreen extends Screen {
 					return false;
 				}
 			}
+			// (Andy 2026-12-11) the people of the "Raised by another people" card picked, and still open
+			if (peoplesRoad(road) && !peopleOpen(draft.people)) {
+				return false;
+			}
 			Classes.PlayerClass cls = youthClass();
 			return cls == null || cls.options.isEmpty() || draft.option >= 0;
+		}
+		if (s.people) {
+			return peopleOpen(draft.people);
 		}
 		if (s.realm) {
 			return realmName(s.question) != null;
@@ -611,8 +639,8 @@ final class LifeStoryScreen extends Screen {
 	/** The heritage the story makes (or the one picked over it), and its look (the childhood's leaning until one is picked). */
 	private static Heritage.@Nullable Kind heritage() {
 		Answer road = picked(Question.ROAD);
-		if (road != null && road.makes() != null) {
-			return road.makes();
+		if (madeBy(road) != null) {
+			return madeBy(road);
 		}
 		if (draft.heritage >= 0 && draft.heritage < Heritage.Kind.values().length) {
 			return Heritage.Kind.values()[draft.heritage];
@@ -628,7 +656,7 @@ final class LifeStoryScreen extends Screen {
 
 	private static Heritage.@Nullable Kind storyHeritage() {
 		Answer road = picked(Question.ROAD);
-		return road != null && road.makes() != null ? road.makes() : told() != null ? told() : bornAs();
+		return madeBy(road) != null ? madeBy(road) : told() != null ? told() : bornAs();
 	}
 
 	/** (0.7.349) The heritage the birthplace gives, whatever the road makes of it. */
@@ -834,7 +862,8 @@ final class LifeStoryScreen extends Screen {
 
 	/** The rows the page lists: a question's answers, or the realms. */
 	private int rowCount(Step s) {
-		return s.gender ? GENDERS.length : s.question == null ? 0 : s.realm ? realms.size() : listed(s.question).size();
+		return s.gender ? GENDERS.length : s.question == null ? 0 : s.people ? RaisedPeoples.People.values().length : s.realm ? realms.size()
+			: listed(s.question).size();
 	}
 
 	private int rowH(Step s) {
@@ -1061,6 +1090,15 @@ final class LifeStoryScreen extends Screen {
 				}
 				continue;
 			}
+			if (s.people) {
+				RaisedPeoples.People p = RaisedPeoples.People.values()[i];
+				entries.add(new PickerLayout.Entry(new ItemStack(peopleIcon(p)), null, Component.translatable(PEOPLE + p.key()),
+					PickerLayout.tag(PEOPLE + p.key() + ".tag"), ACCENT, !peopleOpen(i)));
+				if (draft.people == i) {
+					pickedRow = i;
+				}
+				continue;
+			}
 			Answer a = listedAt(s.question, i);
 			if (draft.answers[s.question.ordinal()] == s.question.answers().indexOf(a)) {
 				pickedRow = i;
@@ -1075,7 +1113,95 @@ final class LifeStoryScreen extends Screen {
 		int[] box = this.picker.figureBox();
 		figure(graphics, s, mouseX, mouseY, box[0], box[1], box[2], box[3], true);
 		int shown = hover >= 0 ? hover : pickedRow;
-		this.picker.info(graphics, this.font, pickerInfo(s, shown), s.gender ? "gender" + shown : s.question + "." + shown, mouseX, mouseY);
+		this.picker.info(graphics, this.font, pickerInfo(s, shown), s.gender ? "gender" + shown : s.people ? "people." + shown : s.question + "." + shown,
+			mouseX, mouseY);
+		// (a half-orc's skin: the greenskin road's slider, under the figure, while the half-orc is the one shown)
+		boolean halfOrc = s.people && shown == RaisedPeoples.People.HALF_ORC.ordinal() && peopleOpen(shown);
+		GreenskinLooks.previewTone = halfOrc ? draft.tone : -1.0F;
+		if (this.tone != null) {
+			this.tone.visible = halfOrc && !this.asking;
+			if (halfOrc) {
+				this.tone.setX(box[0] + 4);
+				this.tone.setY(box[3] - TONE_H - 3);
+				this.tone.setWidth(box[2] - box[0] - 8);
+				int rx0 = box[0] + 4, rx1 = box[2] - 4, ry = box[3] - TONE_H - 8;
+				for (int rx = rx0; rx < rx1; rx++) {
+					graphics.fill(rx, ry, rx + 1, ry + 4, GreenskinLife.toneColor((rx - rx0) / (float)Math.max(1, rx1 - rx0 - 1)));
+				}
+			}
+		}
+	}
+
+	// ---- (Andy 2026-12-11) the peoples' page, after the "Raised by another people" card ----------------------------------
+
+	private static final String PEOPLE = "story.jaymoskingdoms.people.";
+
+	/** {@code road} is the card whose page picks a people. */
+	private static boolean peoplesRoad(@Nullable Answer road) {
+		return road != null && road.start() == LifeStory.Start.GREENSKIN;
+	}
+
+	/** Whether people {@code ordinal} may be picked: met (or opened by ops), and for the first page's blood. */
+	private static boolean peopleOpen(int ordinal) {
+		RaisedPeoples.People p = RaisedPeoples.People.of(ordinal);
+		return p != null && p.fits(bornAs()) && unlockedRoads.contains(RaisedPeoples.PEOPLE_KEY + p.key());
+	}
+
+	/** The people picked on the page, while the road is its card; else null. */
+	private static RaisedPeoples.@Nullable People pickedPeople() {
+		return peoplesRoad(picked(Question.ROAD)) ? RaisedPeoples.People.of(draft.people) : null;
+	}
+
+	/** The blood the road (and the people on its page) make you, over the first page's; null for none. */
+	private static Heritage.@Nullable Kind madeBy(@Nullable Answer road) {
+		if (road == null) {
+			return null;
+		}
+		if (road.makes() != null) {
+			return road.makes();
+		}
+		RaisedPeoples.People p = peoplesRoad(road) ? RaisedPeoples.People.of(draft.people) : null;
+		return p == null ? null : p.makes;
+	}
+
+	private static net.minecraft.world.item.Item peopleIcon(RaisedPeoples.People p) {
+		return switch (p) {
+			case HALF_ORC, ORC -> net.minecraft.world.item.Items.BONE;
+			case GOBLIN_RAISED, GOBLIN -> net.minecraft.world.item.Items.ROTTEN_FLESH;
+			case HORNKIN -> net.minecraft.world.item.Items.GOAT_HORN;
+			case ILLAGER -> net.minecraft.world.item.Items.CROSSBOW;
+			case SCALEBANE -> net.minecraft.world.item.Items.BOW;
+		};
+	}
+
+	/** The info panel for people {@code row} (-1: none picked or pointed at yet). */
+	private PickerLayout.Info peopleInfo(int row) {
+		List<Component> story = new ArrayList<>();
+		List<PickerLayout.Section> sections = new ArrayList<>();
+		RaisedPeoples.People p = RaisedPeoples.People.of(row);
+		if (p == null) {
+			story.add(Component.translatable(PEOPLE + "lead").withColor(Ui.DIM));
+			return new PickerLayout.Info(ItemStack.EMPTY, null, Component.translatable(PEOPLE + "title"), null, ACCENT, List.of(), story, sections, null,
+				List.of(), -1);
+		}
+		story.add(Component.translatable(PEOPLE + p.key() + ".short"));
+		List<Component> gives = new ArrayList<>();
+		gives.add(Component.translatable(PEOPLE + p.key() + ".wake"));
+		Heritage.Kind was = bornAs();
+		if (p.makes != null) {
+			// (Andy's b1) the people's blood replaces the first page's, and the summary says so
+			gives.add(was == null || was == p.makes ? Component.translatable("heritage.jaymoskingdoms." + p.makes.key())
+				: Component.translatable("gui.jaymoskingdoms.story.people.replaces", Component.translatable("heritage.jaymoskingdoms." + p.makes.key()),
+					Component.translatable("heritage.jaymoskingdoms." + was.key())));
+		}
+		sections.add(new PickerLayout.Section(Component.translatable("gui.jaymoskingdoms.picker.strengths"), Ui.GOOD, gives));
+		if (!peopleOpen(row)) {
+			Component why = !p.fits(was) ? Component.translatable("gui.jaymoskingdoms.story.people.passing")
+				: Component.translatable(PEOPLE + p.met + ".hint");
+			sections.add(new PickerLayout.Section(Component.translatable("gui.jaymoskingdoms.picker.weaknesses"), Ui.BAD, List.of(why)));
+		}
+		return new PickerLayout.Info(new ItemStack(peopleIcon(p)), null, Component.translatable(PEOPLE + p.key()),
+			PickerLayout.tag(PEOPLE + p.key() + ".tag"), ACCENT, List.of(), story, sections, null, List.of(), -1);
 	}
 
 	/** The info panel for row {@code row} of the page (-1: none picked or pointed at yet). */
@@ -1089,6 +1215,9 @@ final class LifeStoryScreen extends Screen {
 		if (s.gender) {
 			name = Component.translatable(row < 0 ? "story.jaymoskingdoms.gender.title" : "story.jaymoskingdoms.gender." + GENDERS[row]);
 			return new PickerLayout.Info(icon, null, name, null, ACCENT, List.of(), story, sections, null, paths, -1);
+		}
+		if (s.people) {
+			return peopleInfo(row);
 		}
 		Answer a = row >= 0 ? listedAt(s.question, row) : null;
 		if (a == null) {
@@ -1292,9 +1421,17 @@ final class LifeStoryScreen extends Screen {
 				if (a != null) {
 					out.add(story(q.key() + "." + a.key() + ".tale"));
 				}
+				RaisedPeoples.People p = q == Question.ROAD ? pickedPeople() : null;
+				if (p != null) {
+					// (Andy 2026-12-11) and who raised you, and what you were born
+					out.add(PEOPLE + p.key() + ".tale");
+				}
 			}
 			out.add(Voices.STORY_END);
 			return out;
+		}
+		if (s.people) {
+			return List.of(PEOPLE + "title");
 		}
 		if (s.realm) {
 			Answer a = picked(s.question);
@@ -1320,7 +1457,7 @@ final class LifeStoryScreen extends Screen {
 			Answer road = picked(Question.ROAD);
 			refused = null;
 			ClientPlayNetworking.send(new LifeStory.Road(draft.answers[Question.ROAD.ordinal()], road != null && road.realm() ? draft.roadRealm : -1, lookIndex(),
-				draft.tone));
+				draft.tone, peoplesRoad(road) ? draft.people : -1));
 			quietUntil = System.currentTimeMillis() + LIVE_GRACE_MS;
 			onClose();
 			return;
@@ -1350,7 +1487,7 @@ final class LifeStoryScreen extends Screen {
 		Answer raised = picked(Question.RAISED), road = picked(Question.ROAD);
 		return new LifeStory.Live(List.copyOf(answers), raised != null && raised.realm() ? draft.raisedRealm : -1,
 			road != null && road.realm() ? draft.roadRealm : -1, lookIndex(), draft.option, draft.heritage, draft.cls, gender,
-			draft.flaws, draft.switches, draft.sparks[0] | draft.sparks[1] << 3 | draft.sparks[2] << 6);
+			draft.flaws, draft.switches, draft.sparks[0] | draft.sparks[1] << 3 | draft.sparks[2] << 6, peoplesRoad(road) ? draft.people : -1);
 	}
 
 	/**
@@ -1442,6 +1579,17 @@ final class LifeStoryScreen extends Screen {
 			if (row >= 0) {
 				draft.gender = row;
 				click();
+				return true;
+			}
+		} else if (s.people) {
+			int row = rowAt(s, mx, my);
+			if (row >= 0) {
+				if (peopleOpen(row)) {
+					draft.people = row;
+					// (a people that makes another blood drops a look picked for the old one)
+					draft.look = -1;
+					click();
+				}
 				return true;
 			}
 		} else if (s.question != null) {
@@ -1821,7 +1969,7 @@ final class LifeStoryScreen extends Screen {
 
 	/** (0.7.356) Whether page {@code s} is the road's carousel (not the realm it names). */
 	private static boolean carousel(Step s) {
-		return s.question == Question.ROAD && !s.realm;
+		return s.question == Question.ROAD && !s.realm && !s.people;
 	}
 
 	/**
@@ -1945,7 +2093,8 @@ final class LifeStoryScreen extends Screen {
 		graphics.fillGradient(bx0, ground + 1, bx1, sy1, 0x00000000, 0x60000000);
 
 		// (0.7.474) the greenskin road: you're drawn a half-orc on the slider's skin, the slider along the foot of the place
-		boolean greenskin = a.start() == LifeStory.Start.GREENSKIN && open(a);
+		// ((Andy 2026-12-11) the card holds every people now: the slider shows here once the half-orc is picked on its page)
+		boolean greenskin = a.start() == LifeStory.Start.GREENSKIN && open(a) && draft.people == RaisedPeoples.People.HALF_ORC.ordinal();
 		GreenskinLooks.previewTone = greenskin ? draft.tone : -1.0F;
 		if (this.tone != null) {
 			this.tone.visible = greenskin && !this.asking;
@@ -2048,7 +2197,7 @@ final class LifeStoryScreen extends Screen {
 				? Component.translatable("gui.jaymoskingdoms.story.only_for", onlyForNames(a))
 				: !woken(a)
 					? Component.translatable("heritage.jaymoskingdoms." + a.heritage().key() + ".hint")
-				: !earned(a)
+				: !earned(a) || !havenMet(a)
 					? Component.translatable("story.jaymoskingdoms.road." + a.key() + ".hint")
 				: otherFaith(a)
 					? Component.translatable("gui.jaymoskingdoms.story.bound_faith",
@@ -2114,6 +2263,9 @@ final class LifeStoryScreen extends Screen {
 		}
 		if (s.question == null) {
 			return Component.translatable(draft.explicit ? "gui.jaymoskingdoms.creator.title" : "gui.jaymoskingdoms.story.summary");
+		}
+		if (s.people) {
+			return Component.translatable(PEOPLE + "title");
 		}
 		return s.realm ? Component.translatable("story.jaymoskingdoms.realm.title") : Component.translatable(story(s.question.key() + ".title"));
 	}
@@ -3089,6 +3241,13 @@ final class LifeStoryScreen extends Screen {
 			name = Component.translatable("heritage.jaymoskingdoms." + kind.key());
 			String root = HeritageVariants.langKey(kind, look);
 			lines.add(Component.translatable("gui.jaymoskingdoms.story.look", HeritageVariants.title(kind, look)).withColor(ACCENT));
+			RaisedPeoples.People raisedBy = pickedPeople();
+			Heritage.Kind was = bornAs();
+			if (raisedBy != null && raisedBy.makes != null && was != null && was != raisedBy.makes) {
+				// (Andy's b1) the people picked on the card's page replaces the first page's blood: the story says so
+				lines.add(Component.translatable("gui.jaymoskingdoms.story.people.replaces", Component.translatable("heritage.jaymoskingdoms." + kind.key()),
+					Component.translatable("heritage.jaymoskingdoms." + was.key())).withColor(Ui.DIM));
+			}
 			lines.add(Component.translatable(root + ".desc"));
 			good.add(Component.translatable(root + ".trait"));
 		} else if (s.realm) {
@@ -3217,6 +3376,27 @@ final class LifeStoryScreen extends Screen {
 			// (0.7.304) the one pointed at, before the story gives you any blood
 			int row = rowAt(s, mouseX, mouseY);
 			StoryFigure.draw(graphics, player, null, 0, List.of(), ItemStack.EMPTY, x0, y0, x1, y1, row >= 0 ? row : draft.gender);
+			return;
+		}
+		if (s.people) {
+			// (Andy 2026-12-11) the people pointed at (or picked): one born to it is shown as one of them, the raised as you
+			int row = rowAt(s, mouseX, mouseY);
+			RaisedPeoples.People p = RaisedPeoples.People.of(row >= 0 ? row : draft.people);
+			GreenskinLooks.previewTone = p == RaisedPeoples.People.HALF_ORC ? draft.tone : -1.0F;
+			int gender = roadOnly() ? LifeStory.FEMALE.equals(player.getAttached(LifeStory.GENDER)) ? 1 : 0 : draft.gender;
+			HornkinPlayerLook.preview = p == RaisedPeoples.People.HORNKIN;
+			try {
+				if (p != null && p.makes != null) {
+					int shownLook = p == RaisedPeoples.People.SCALEBANE ? Math.max(0, HeritageVariants.of(p.makes).indexOf(HeritageVariants.Variant.SCALEBOUND)) : 0;
+					StoryFigure.draw(graphics, player, p.makes, shownLook, List.of(), new ItemStack(peopleIcon(p)), x0, y0, x1, y1, gender);
+				} else if (roadOnly()) {
+					StoryFigure.drawYou(graphics, player, null, look, List.of(), icon, x0, y0, x1, y1);
+				} else {
+					StoryFigure.draw(graphics, player, kind, look, List.of(), icon, x0, y0, x1, y1, gender);
+				}
+			} finally {
+				HornkinPlayerLook.preview = false;
+			}
 			return;
 		}
 		// (0.7.364) Andy: "have every choice influence the model displayed, so it builds instead of resetting every page".

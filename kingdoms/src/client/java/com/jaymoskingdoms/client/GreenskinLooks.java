@@ -91,6 +91,14 @@ public final class GreenskinLooks {
 	static boolean extract(LivingEntity entity, LivingEntityRenderState state) {
 		long bits = entity.getUUID().getLeastSignificantBits();
 		if (entity instanceof Player) {
+			// (Andy 2026-12-11) a player born an orc or a goblin (the "Raised by another people" road, or the monster-born): their
+			// brood's own look and green, the goblin's whole body for a goblin (GoblinBody), the orc's tusks for an orc
+			Heritage.Kind brood = Greenskins.of(entity);
+			if (brood != null) {
+				state.setData(KEY, new Look(brood, (int)Math.floorMod(bits >>> 3, (long)SHAPES), (int)Math.floorMod(bits >>> 7, (long)MARKS),
+					(int)Math.floorMod(bits >>> 11, (long)MARKS), Greenskins.skin(entity)));
+				return true;
+			}
 			// (0.7.474) a half-orc player: an orc's tusks, brow, ears and marks, on the skin they picked
 			int skin = halfOrcSkin(entity);
 			state.setData(KEY, skin == 0 ? null : new Look(Heritage.Kind.ORC, (int)Math.floorMod(bits >>> 3, (long)SHAPES),

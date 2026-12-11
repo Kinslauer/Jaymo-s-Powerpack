@@ -293,7 +293,13 @@ public final class Heritage {
 		// (Andy's nanite picks B2 to B7, 2026-12-09) the Swarm: a body part nanite, a mind kept as a stack. Earned: it wakes in a
 		// Tinkerer who dies with the Mad Tinkerer's nanites in them, or who has opened every nanite power ({@link Swarms}).
 		// Never passed to children (Q2). Appended last: ordinals are in packets and life stories.
-		SWARM(true, 0, Items.AMETHYST_SHARD, Stats.Stat.WITS, Stats.Stat.AGILITY);
+		SWARM(true, 0, Items.AMETHYST_SHARD, Stats.Stat.WITS, Stats.Stat.AGILITY),
+		// (Andy 2026-12-11, nonhuman starts b2 to b6) two peoples a player can be born to on the "Raised by another people" road
+		// (LifeStory.Start#GREENSKIN, RaisedPeoples): the Hornkin, the Nether's bull-folk (HornkinBlood), and the illagers
+		// (IllagerBlood). Earned: never offered on the first page; the road makes you one and they pass to your children.
+		// Appended last: ordinals are in packets and life stories.
+		HORNKIN(true, 0, Items.GOAT_HORN, Stats.Stat.MIGHT, Stats.Stat.ENDURANCE),
+		ILLAGER(true, 0, Items.CROSSBOW, Stats.Stat.WITS, Stats.Stat.FINESSE);
 
 		/** Attribute points to spend as you like. */
 		public final int freePoints;
@@ -381,7 +387,7 @@ public final class Heritage {
 			int shunned = Prejudice.degree(this);
 			if (shunned > 0) {
 				// (0.7.490) the Beastfolk and the Hollow have a line each (their degrees repeat another blood's)
-				out.add(Component.translatable("heritage.jaymoskingdoms.shunned." + (this == BEASTFOLK || this == HOLLOW ? key() : String.valueOf(shunned))));
+				out.add(Component.translatable("heritage.jaymoskingdoms.shunned." + (this == BEASTFOLK || this == HOLLOW || this == ILLAGER ? key() : String.valueOf(shunned))));
 			} else if (this == VERDANT) {
 				// Andy: "verdants should also have the weakness shunned, but people dont necessarily show it": folk deal with
 				// them anyway, so it's the card's line only, no worse prices or trust (Prejudice)
@@ -517,6 +523,7 @@ public final class Heritage {
 		ServerLivingEntityEvents.AFTER_DEATH.register(Heritage::died);
 		// (0.7.490) the kits: the abilities, the gifts and the flaws of every heritage and look (HeritageKits)
 		HeritageKits.register();
+		HornkinBlood.register();
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			BLINK_READY.remove(handler.player.getUUID());
 			SPARKED.remove(handler.player.getUUID());
@@ -699,6 +706,12 @@ public final class Heritage {
 		// (0.7.262) the Bio-built's form, the Rubber-folk's stretch and burn (taken off everyone else)
 		BioBuilt.attributes(player, kind);
 		RubberFolk.attributes(player, kind);
+		// the Hornkin's body, and the sickness and chill taken off everyone else
+		HornkinBlood.attributes(player, kind);
+		// the illager-born's height
+		IllagerBlood.attributes(player, kind);
+		// a born orc's bigger body
+		RaisedPeoples.attributes(player, kind);
 		// (0.7.214) the variant's trait
 		HeritageVariants.traits(player);
 		// (0.7.490) and the kit's gifts and flaws that are plain attributes
@@ -896,6 +909,7 @@ public final class Heritage {
 			case FROSTBORN -> cold(player) ? saving(player, THRIVE_HUNGER) : hot(player) ? WILT_HUNGER : 1.0F;
 			case WARRIORBORN -> WARRIOR_HUNGER;
 			case DAWNBORN -> dark(player) ? DAWN_DARK_HUNGER : 1.0F;
+			case HORNKIN -> HornkinBlood.hunger(player);
 			default -> 1.0F;
 		};
 	}
@@ -1100,8 +1114,10 @@ public final class Heritage {
 		// (0.7.490) the kits: what each look's flaws and gifts do to a blow taken, and to one dealt
 		amount = HeritageKits.taken(target, source, amount);
 		amount = BloodTraits.taken(target, source, amount);
+		amount = HornkinBlood.taken(target, source, amount);
 		if (source.getEntity() instanceof LivingEntity striker) {
 			amount = HeritageKits.dealt(striker, target, source, amount);
+			amount = IllagerBlood.dealt(striker, source, amount);
 		}
 		Entity by = source.getEntity();
 		if (!(by instanceof LivingEntity attacker) || by != source.getDirectEntity() || target.level().isClientSide()) {

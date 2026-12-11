@@ -154,7 +154,11 @@ public final class RoadLocks {
 		lock(Start.CHAINED, p -> is(p, Question.RAISED, "soldiers") && is(p, Question.YOUTH, "levy"), "rise.captive");
 		lock(Start.EVICTED, p -> is(p, Question.RAISED, "farmers") && is(p, Question.YOUTH, "winter"), "cells.served");
 		// (0.7.443, Havens patch 7b) Andy: "unlockable by reaching good rep with the orcs" (TribePacts); no secret past opens it
-		lock(Start.GREENSKIN, p -> false, TribePacts.FRIEND_DEED);
+		// (Andy 2026-12-11, nonhuman starts u1 to u3) now "Raised by another people": meeting one of any people on its page opens it
+		// (RaisedPeoples), the old friendship with an orc's fire still does
+		lock(Start.GREENSKIN, p -> false, RaisedPeoples.peopleDeeds());
+		// born in a haven: meeting one of a haven's blood (the card asks for your own: RaisedPeoples#havenOpen)
+		lock(Start.HAVEN, p -> false, RaisedPeoples.havenDeeds());
 		// (0.7.501) the Bio-built's own road opens with their blood: the Mad Tinkerer met, or an android made; no secret past
 		lock(Start.CAST_OUT, p -> false, BIOBUILT_DEED);
 		lock(Start.HIDEOUT, p -> is(p, Question.RAISED, "outlaws") && is(p, Question.YOUTH, "cutpurses"), "market.black", "cells.broke");
@@ -338,6 +342,8 @@ public final class RoadLocks {
 				out.add(key(s));
 			}
 		}
+		// (Andy 2026-12-11) and the peoples and havens on those two cards' pages open to them (RaisedPeoples)
+		out.addAll(RaisedPeoples.opened(server, player));
 		return List.copyOf(out);
 	}
 

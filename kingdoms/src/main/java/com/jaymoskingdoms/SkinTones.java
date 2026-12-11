@@ -60,7 +60,9 @@ public final class SkinTones {
 		// (0.7.490) the beastfolk are anyone's shade (their fur and scales are the look); the Hollow are drained pale
 		BEASTFOLK_SKIN = {0.0F, 1.0F}, HOLLOW_SKIN = {0.0F, 0.3F},
 		// the Swarm wear the skin of whoever they were stacked from: any shade
-		SWARM_SKIN = {0.0F, 1.0F};
+		SWARM_SKIN = {0.0F, 1.0F},
+		// (Andy 2026-12-11) a Hornkin's hide is dark (the bull head over it is its own); an illager's grey skin is the illager's own texture
+		HORNKIN_SKIN = {0.6F, 1.0F}, ILLAGER_SKIN = {0.0F, 0.3F};
 
 	/** (0.7.236) {@code kind}'s melanin range, least and most. */
 	public static float[] skinRange(Heritage.Kind kind) {
@@ -87,6 +89,8 @@ public final class SkinTones {
 			case BEASTFOLK -> BEASTFOLK_SKIN;
 			case HOLLOW -> HOLLOW_SKIN;
 			case SWARM -> SWARM_SKIN;
+			case HORNKIN -> HORNKIN_SKIN;
+			case ILLAGER -> ILLAGER_SKIN;
 		};
 	}
 

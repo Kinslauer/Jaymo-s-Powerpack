@@ -77,6 +77,8 @@ public final class ActionWheelScreen extends Screen {
 	static final String CLASS_HAS = "jaymoskingdoms:class_wheel_has", CLASS_USE = "jaymoskingdoms:class_wheel_use";
 	/** Kingdoms' share: lying down on the floor where you stand (a {@code Runnable}): asleep at night, resting by day. */
 	static final String LIE_DOWN_USE = "jaymoskingdoms:floor_wheel_lie";
+	/** Kingdoms' share: whether the player is illager-born (a {@code Predicate<Player>}) and the arms-folded gesture (a {@code Runnable}). */
+	static final String FOLD_ARMS_HAS = "jaymoskingdoms:fold_arms_has", FOLD_ARMS_USE = "jaymoskingdoms:fold_arms_use";
 	/**
 	 * Kingdoms' share: whether the player's blood sees in the dark (a {@code Predicate<Player>}), switching its grey screen on
 	 * or off (a {@code Runnable}), and what the switch says now (a {@code Supplier<Component>}).
@@ -99,11 +101,13 @@ public final class ActionWheelScreen extends Screen {
 		// (Andy, 2026-12-09: "a gesture to lay and sleep on the floor") Kingdoms' FloorSleep
 		LIE_DOWN = 33,
 		// (Andy's nanite pick Q11: "nanite powers also show the way rigs do, and on the powers ] wheel") the nanites' own wheel
-		NANITES = 34;
+		NANITES = 34,
+		// the illager-born's folded arms
+		FOLD_ARMS = 35;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
 		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog", "pull_out", "stranger_gift", "spirit_command", "spirit_guard", "spirit_ready",
-		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites"};
+		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -126,7 +130,7 @@ public final class ActionWheelScreen extends Screen {
 	private static final int[][] SECTION_SLOTS = {
 		// (Andy, 2026-12-10: strings and styles "only as a tab in the H character menu", so the String slot is gone)
 		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP},
-		{SIT, LIE_DOWN, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
+		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		{HORSE, DOG, SCOUTER, DARKVISION, PULL_OUT}};
 	/** The Powers ring's menus (after its keys). */
 	private static final int[] POWER_MENUS = {NANITES, ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD};
@@ -296,6 +300,9 @@ public final class ActionWheelScreen extends Screen {
 			case HERITAGE -> heritage(player) != null;
 			case CLASS_ABILITY -> hasClass(player);
 			case LIE_DOWN -> FabricLoader.getInstance().getObjectShare().get(LIE_DOWN_USE) instanceof Runnable;
+			case FOLD_ARMS -> FabricLoader.getInstance().getObjectShare().get(FOLD_ARMS_HAS) instanceof java.util.function.Predicate<?> has
+				&& FabricLoader.getInstance().getObjectShare().get(FOLD_ARMS_USE) instanceof Runnable
+				&& ((java.util.function.Predicate<Object>) has).test(player);
 			case COMBAT -> ComboClashClient.present();
 			case WEAPON_STRING -> com.jaymospowers.compat.KingdomsCompat.knowsForms(player);
 			case HORSE -> horse(player);
@@ -505,6 +512,7 @@ public final class ActionWheelScreen extends Screen {
 			case PULL_OUT -> Items.ARROW;
 			case SIT -> Items.OAK_STAIRS;
 			case LIE_DOWN -> Items.CAMPFIRE;
+			case FOLD_ARMS -> Items.CROSSBOW;
 			case TAUNT -> Items.GOAT_HORN;
 			case CLAP -> Items.NOTE_BLOCK;
 			case WHISTLE -> Items.BELL;
@@ -828,6 +836,11 @@ public final class ActionWheelScreen extends Screen {
 			case LIE_DOWN -> {
 				if (FabricLoader.getInstance().getObjectShare().get(LIE_DOWN_USE) instanceof Runnable lie) {
 					lie.run();
+				}
+			}
+			case FOLD_ARMS -> {
+				if (FabricLoader.getInstance().getObjectShare().get(FOLD_ARMS_USE) instanceof Runnable fold) {
+					fold.run();
 				}
 			}
 			case WAVE -> ClientPlayNetworking.send(new Emotes.Play(Emotes.WAVE));

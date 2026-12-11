@@ -143,10 +143,12 @@ public final class Prejudice {
 		}
 		return switch (kind) {
 			case TIDEBORN -> TIDEBORN;
+			case HORNKIN -> HornkinBlood.PREJUDICE;
 			case STONEBORN -> STONEBORN;
 			case WARRIORBORN -> WARRIORBORN;
 			case SYLVAN -> SYLVAN;
 			case BIOBUILT -> BIOBUILT;
+			case ILLAGER -> IllagerBlood.PREJUDICE;
 			case BEASTFOLK -> BEASTFOLK;
 			case HOLLOW -> HOLLOW;
 			case EMBERBORN -> EMBERBORN;

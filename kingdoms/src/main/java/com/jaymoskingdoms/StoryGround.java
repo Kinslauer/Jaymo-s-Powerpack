@@ -122,6 +122,8 @@ public final class StoryGround {
 		int radius = TICKET_RADIUS;
 		/** More chunks made and kept loaded while it's tried, each on its own ({@link #ahead(ServerPlayer, List, long, Runnable)}). */
 		List<ChunkPos> chunks = List.of();
+		/** (Andy 2026-12-11) The level its land is made in when it's not the Overworld (the Hornkin-born's Nether), or null. */
+		@Nullable ServerLevel in;
 		/** (0.7.350) The capital's village still being looked for (null: found, or not looked for). */
 		@Nullable VillageSearch search;
 		/** The mainland the capital's citadel is looked for round, and its spot there (null: not chosen yet). */
@@ -1151,7 +1153,7 @@ public final class StoryGround {
 		for (UUID id : List.copyOf(AHEAD.keySet())) {
 			Job job = AHEAD.get(id);
 			// (gone meanwhile: the start's own check sees it and keeps the road owed for when they're back)
-			if (server.getPlayerList().getPlayer(id) == null || step(level, job, "")) {
+			if (server.getPlayerList().getPlayer(id) == null || step(job.in != null ? job.in : level, job, "")) {
 				AHEAD.remove(id);
 				job.then.forEach(Runnable::run);
 			}
@@ -1188,6 +1190,20 @@ public final class StoryGround {
 		});
 		job.radius = 0;
 		job.chunks = List.copyOf(chunks);
+		job.waiting.add(player.getUUID());
+		job.then.add(then);
+		AHEAD.put(player.getUUID(), job);
+	}
+
+	/**
+	 * (Andy 2026-12-11) {@link #ahead(ServerPlayer, BlockPos, Runnable)} in another level than the Overworld: the land within
+	 * {@code radius} chunks of {@code at} in {@code in} (the Nether, for a Hornkin-born's war fort) made in the background while {@code player} waits.
+	 */
+	static void aheadIn(ServerPlayer player, ServerLevel in, BlockPos at, int radius, Runnable then) {
+		Job job = new Job(at, Long.MAX_VALUE, l -> loaded(l, at, radius), l -> {
+		});
+		job.in = in;
+		job.radius = radius;
 		job.waiting.add(player.getUUID());
 		job.then.add(then);
 		AHEAD.put(player.getUUID(), job);

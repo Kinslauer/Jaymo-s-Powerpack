@@ -333,7 +333,7 @@ public final class HeritageKits {
 		FERAL_SPRINT(30), WEB_SNARE(25), WIND_BURST(25), HOWL(60), POUNCE(15), FOXFIRE(40), SHED_SKIN(60),
 		GRAVE_CHILL(35), UNDYING_HUNGER(40), CONSCRIPT_THE_DEAD(60), SPECTRAL_PHASE(60), SOUL_HARVEST(30),
 		VERDANT_BLOOM(45), MIRROR_SHIFT(20), PHASE_SHIFT(30), SIRENS_CHARM(45), FAERIE_BARGAIN(45),
-		ARCANE_REFLEX(25), MOONLIT_VEIL(40), BLOOD_FRENZY(60), STORM_BREATH(30), ACID_BREATH(30);
+		ARCANE_REFLEX(25), MOONLIT_VEIL(40), BLOOD_FRENZY(60), STORM_BREATH(30), ACID_BREATH(30), HORN_CHARGE(25);
 
 		public final int cooldown;
 
@@ -422,8 +422,12 @@ public final class HeritageKits {
 		kind(Heritage.Kind.RUBBERFOLK, Move.ENGULF, Perk.NONE, Perk.NONE);
 		kind(Heritage.Kind.BEASTFOLK, Move.FERAL_SPRINT, Perk.SWIFT, Perk.HUNGRY);
 		kind(Heritage.Kind.HOLLOW, Move.GRAVE_CHILL, Perk.UNDEAD_STOMACH, Perk.LESS_HEALING);
+		// the illagers' blood: no move; its gift (axes, crossbows, the tongue) and flaw (golems, guards) are IllagerBlood's
+		kind(Heritage.Kind.ILLAGER, Move.NONE, Perk.NONE, Perk.NONE);
 		// (Andy's nanite picks B6, Q3) the Swarm's move is its nanites (Jaymo's Powers' power wheel)
 		kind(Heritage.Kind.SWARM, Move.NONE, Perk.IRON_MEND, Perk.MINERAL_DIET);
+		// the Hornkin: the horn charge; their gift and flaw (fire's half harm, the Nether sickness) are HornkinBlood's
+		kind(Heritage.Kind.HORNKIN, Move.HORN_CHARGE, Perk.NONE, Perk.NONE);
 		// the looks with a race of their own
 		// (0.7.490) the look's own +3% speed is its gift: no second SWIFT on top
 		look(HeritageVariants.Variant.SUNFRECKLED, Move.MESSENGERS_DASH, Perk.NONE, Perk.HUNGRY);
@@ -1841,6 +1845,9 @@ public final class HeritageKits {
 				fx(p, MobEffects.SPEED, 10, 0);
 				burst(p, ParticleTypes.ANGRY_VILLAGER, 12);
 				sound(p, SoundEvents.RAVAGER_ROAR, 0.7F, 1.5F);
+			}
+			case HORN_CHARGE -> {
+				return HornkinBlood.charge(p, level, now, awakened);
 			}
 			default -> {
 				return false;

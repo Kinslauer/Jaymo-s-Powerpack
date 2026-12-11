@@ -181,6 +181,8 @@ public final class Peoples {
 			case HOLLOW -> People.HOLLOW;
 			// (Andy's nanite pick B7) a Swarm passes for human: folk only know what they are when they see them change
 			case SWARM -> People.HUMAN;
+			// (Andy 2026-12-11) a Hornkin or an illager player is no one's kin in a village: folk take them as others
+			case HORNKIN, ILLAGER -> People.OTHER;
 			default -> People.OTHER;
 		};
 	}
