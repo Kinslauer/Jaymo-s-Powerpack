@@ -55,6 +55,13 @@ public final class LimpController {
 	private static final int MIN_LIMP = 30, MAX_LIMP = 140;
 	private static final double STILL_SPEED = 0.02;
 	private static final int STILL_TICKS = 10;
+	/**
+	 * Shift or the roll key while down (Andy, Vanilla+ 2026-12-11: "when knocked down, a roll or pressing shift should get
+	 * you to your feet quicker"): once this many ticks limp and the body has about stopped tumbling, it gets up at once,
+	 * and the rise itself is hurried ({@code GetUp.hurry}); pressed while getting up, the rest of it is.
+	 */
+	private static final int HURRY_MIN = 10;
+	private static final double HURRY_SPEED = 0.12;
 	/** After getting up, no going limp again for this many ticks. */
 	private static final int GETUP_COOLDOWN = 40;
 	/** The player's standing height (blocks, before their scale). */
@@ -162,15 +169,20 @@ public final class LimpController {
 			reset(minecraft, false);
 			return;
 		}
+		boolean hurry = minecraft.gui.screen() == null && (minecraft.options.keyShift.isDown()
+			|| com.jaymoskitchen.pw.client.stamina.DodgeClient.keyDown());
 		if (body != null) {
 			if (player != owner || minecraft.level != level || !player.isAlive() || player.isRemoved()) {
 				// died: the server already knows; respawned or changed level: let it know we're up (the new player object
 				// after a portal isn't the owner, so it can't be told apart by that)
 				finish(minecraft, player.isAlive());
 			} else {
-				limpTick(minecraft, player);
+				limpTick(minecraft, player, hurry);
 			}
 		} else {
+			if (hurry && RisePose.holdsLocal()) {
+				hurryUp();
+			}
 			if (cooldown > 0) {
 				cooldown--;
 			}
@@ -312,7 +324,7 @@ public final class LimpController {
 		publish(player);
 	}
 
-	private static void limpTick(Minecraft minecraft, LocalPlayer player) {
+	private static void limpTick(Minecraft minecraft, LocalPlayer player, boolean hurry) {
 		RagdollBody b = body;
 		ticks++;
 		grip(player, b);
@@ -352,6 +364,18 @@ public final class LimpController {
 		}
 		if (held || gripped ? freed : letGo || ticks >= MAX_LIMP || ticks >= MIN_LIMP && settled || player.isUnderWater() || freed) {
 			finish(minecraft, true);
+		} else if (hurry && !held && !gripped && waitThrow == 0 && ticks >= HURRY_MIN && fastest < HURRY_SPEED) {
+			// up at once, and quickly
+			finish(minecraft, true);
+			hurryUp();
+		}
+	}
+
+	/** The local player's rise, hurried here and on the server ({@code GetUp.hurry}). */
+	private static void hurryUp() {
+		RisePose.hurryLocal();
+		if (ClientPlayNetworking.canSend(RagdollNet.Hurry.TYPE)) {
+			ClientPlayNetworking.send(new RagdollNet.Hurry());
 		}
 	}
 

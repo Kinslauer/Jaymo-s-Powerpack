@@ -43,27 +43,53 @@ public final class GetUp {
 	/** A player still crawling or lying this long into the rise (ticks) has been kept down by something else: it's let go. */
 	private static final int CRAWL_GRACE = 3;
 
+	/** A hurried rise (Shift or the roll key pressed while down, {@link #hurry}) takes this share of the time. */
+	public static final float QUICK = 0.5F;
+
 	/**
 	 * A rise: the game time it began, the body built like a person, lying face up (a person; another body: its right side
-	 * up), and the way the head points (degrees, a Minecraft yaw; the body ends up facing it, or turns to the entity's own
-	 * facing as it stands).
+	 * up), the way the head points (degrees, a Minecraft yaw; the body ends up facing it, or turns to the entity's own
+	 * facing as it stands), and hurried ({@link #QUICK} of the time).
 	 */
-	public record Rise(long start, boolean person, boolean faceUp, float yaw) {
+	public record Rise(long start, boolean person, boolean faceUp, float yaw, boolean quick) {
 		public static final StreamCodec<ByteBuf, Rise> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_LONG, Rise::start,
 			ByteBufCodecs.BOOL, Rise::person,
 			ByteBufCodecs.BOOL, Rise::faceUp,
 			ByteBufCodecs.FLOAT, Rise::yaw,
+			ByteBufCodecs.BOOL, Rise::quick,
 			Rise::new);
+
+		public Rise(long start, boolean person, boolean faceUp, float yaw) {
+			this(start, person, faceUp, yaw, false);
+		}
 
 		/** How long it takes in all (ticks). */
 		public int ticks() {
-			return !this.person ? OTHER_TICKS : this.faceUp ? PERSON_TICKS + ROLL_TICKS : PERSON_TICKS;
+			return pace(!this.person ? OTHER_TICKS : this.faceUp ? PERSON_TICKS + ROLL_TICKS : PERSON_TICKS);
 		}
 
 		/** The roll over onto the belly first (ticks; none if it lies face down, or isn't a person). */
 		public int rollTicks() {
-			return this.person && this.faceUp ? ROLL_TICKS : 0;
+			return this.person && this.faceUp ? pace(ROLL_TICKS) : 0;
+		}
+
+		private int pace(int ticks) {
+			return this.quick ? Math.max(1, Math.round(ticks * QUICK)) : ticks;
+		}
+
+		/**
+		 * The same rise hurried from {@code now}: as far along as it was, the rest at {@link #QUICK} of the time. Itself if
+		 * it's hurried already.
+		 */
+		public Rise hurried(long now) {
+			if (this.quick) {
+				return this;
+			}
+			Rise quick = new Rise(this.start, this.person, this.faceUp, this.yaw, true);
+			long age = Math.max(0L, now - this.start);
+			long scaled = Math.round(age * (double) quick.ticks() / this.ticks());
+			return new Rise(now - scaled, this.person, this.faceUp, this.yaw, true);
 		}
 	}
 
@@ -127,6 +153,17 @@ public final class GetUp {
 		}
 		if (entity instanceof LivingEntity living) {
 			RISING.remove(living);
+		}
+	}
+
+	/**
+	 * Andy (Vanilla+, 2026-12-11): "when knocked down, a roll or pressing shift should get you to your feet quicker". A
+	 * player getting up who presses either hurries the rest of it ({@link Rise#hurried}).
+	 */
+	public static void hurry(LivingEntity body) {
+		Rise rise = of(body);
+		if (rise != null && !rise.quick()) {
+			body.setAttached(RISE, rise.hurried(body.level().getGameTime()));
 		}
 	}
 
