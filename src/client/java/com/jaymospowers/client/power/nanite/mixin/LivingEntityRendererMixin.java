@@ -99,6 +99,12 @@ public abstract class LivingEntityRendererMixin {
 		final int outlineColor,
 		final Operation<Void> original
 	) {
+		if (state instanceof AvatarRenderState noted && model instanceof net.minecraft.client.model.HumanoidModel<?> humanoid
+			&& com.jaymospowers.client.power.nanite.look.NaniteTail.active(noted.id)) {
+			// the legs form's tail and the six legs are made of your legs: their colours are read off the skin (see LegPalette)
+			com.jaymospowers.client.power.nanite.look.LegPalette.note(noted.id, humanoid,
+				((LivingEntityRenderer) (Object) this).getTextureLocation((LivingEntityRenderState) state), color);
+		}
 		final PlayerFrame frame = state instanceof AvatarRenderState avatar && model instanceof PlayerModel ? CloudRegistry.open(avatar.id) : null;
 		if (frame == null || !frame.cubes) {
 			original.call(collector, model, state, poseStack, renderType, light, overlay, color, uvMapping, outlineColor);

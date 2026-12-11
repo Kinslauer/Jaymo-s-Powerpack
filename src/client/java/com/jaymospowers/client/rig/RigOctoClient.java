@@ -1305,9 +1305,14 @@ public final class RigOctoClient {
 		int[] plates = state.getData(RigSuit.COLORS);
 		int paint = trim != null ? trim : plates != null ? plates[Rig.Piece.CORE.ordinal()] : -1;
 		Integer lights = state.getData(RigSuit.LIGHTS);
+		drawingFor = state.id;
 		draw(poseStack, collector, light, p, paint, lights == null ? -1 : lights, state.getData(HELD));
+		drawingFor = -1;
 		poseStack.popPose();
 	}
+
+	/** Whose arms {@link #draw} is drawing (an entity id), or -1 if no one's in particular: the nanites' legs take their colours. */
+	private static int drawingFor = -1;
 
 	/** The arms in pose {@code p}, from the body's model space, in {@code paint} with lights in {@code lights} (-1 for their own). */
 	private static void draw(PoseStack poseStack, SubmitNodeCollector collector, int light, float[] p, int paint, int lights, @Nullable Held held) {
@@ -1372,25 +1377,34 @@ public final class RigOctoClient {
 			PRONG_C[i].yRot = open;
 		}
 		if (nanoLegs) {
-			// (Andy 2026-12-11, legs pick b1) the nanites' six legs keep the arms' shape but are packed nanite cubes, the swarm's
-			// own, lit amethyst through the gaps; a tip on something spreads into a splash of cubes that grips it (pick b2)
+			// (Andy 2026-12-11, round 2) the nanites' six legs are no rods at all: each a shapeless, swirling stream of the swarm's
+			// loose cubes from the waist to where it stands, in your legs' own colours, the amethyst glinting between; a tip on
+			// something piles up into a splash of cubes that grips it
 			Minecraft minecraft = Minecraft.getInstance();
 			float seconds = minecraft.level == null ? 0.0F
 				: (float)(((minecraft.level.getGameTime() % 2000000L) + minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false)) / 20.0);
-			int seed = 13;
-			com.jaymospowers.client.power.nanite.look.NanoCubes.submitPart(root, poseStack, collector, light, paint, bright, seconds, seed);
+			int who = drawingFor;
 			for (int i = 0; i < ARM_COUNT; i++) {
-				if (!ARM[i].visible || p[extras + EXTRA_PLANTED + i] < 0.5F) {
+				if (!ARM[i].visible) {
 					continue;
 				}
 				poseStack.pushPose();
 				root.translateAndRotate(poseStack);
 				ARM[i].translateAndRotate(poseStack);
+				org.joml.Vector3f hip = poseStack.last().pose().transformPosition(0.0F, 0.0F, 0.0F, new org.joml.Vector3f());
 				FORE_PART[i].translateAndRotate(poseStack);
+				org.joml.Vector3f knee = poseStack.last().pose().transformPosition(0.0F, 0.0F, 0.0F, new org.joml.Vector3f());
 				CLAW[i].translateAndRotate(poseStack);
 				poseStack.translate(0.0F, 0.0F, CLAW_TIP / 16.0F);
-				com.jaymospowers.client.power.nanite.look.NanoCubes.submitSplash(poseStack, collector, light, paint, bright, seconds, seed + i * 17);
+				org.joml.Vector3f tip = poseStack.last().pose().transformPosition(0.0F, 0.0F, 0.0F, new org.joml.Vector3f());
+				float px = poseStack.last().pose().transformDirection(1.0F / 16.0F, 0.0F, 0.0F, new org.joml.Vector3f()).length();
+				boolean planted = p[extras + EXTRA_PLANTED + i] > 0.5F;
+				if (planted) {
+					com.jaymospowers.client.power.nanite.look.NanoCubes.submitSplash(poseStack, collector, light,
+						com.jaymospowers.client.power.nanite.look.LegPalette.at(who, 1.0F, i * 31, paint) & 0xFFFFFF, bright, seconds, 13 + i * 17);
+				}
 				poseStack.popPose();
+				com.jaymospowers.client.power.nanite.look.NanoLegs.submit(collector, hip, knee, tip, px, light, paint, who, bright, seconds, i);
 			}
 			return;
 		}
@@ -1476,7 +1490,9 @@ public final class RigOctoClient {
 		if (noPanels.length > ARM_COUNT * VALUES + EXTRA_REACTOR) {
 			noPanels[ARM_COUNT * VALUES + EXTRA_REACTOR] = 0.0F;
 		}
+		drawingFor = player.getId();
 		draw(poseStack, context.submitNodeCollector(), light, noPanels, paint, lights, held(player));
+		drawingFor = -1;
 		poseStack.popPose();
 	}
 

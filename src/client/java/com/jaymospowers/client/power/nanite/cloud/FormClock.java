@@ -48,6 +48,7 @@ public final class FormClock {
 			CloudRegistry.clear();
 			com.jaymospowers.client.power.nanite.look.DecoyStream.clear();
 			com.jaymospowers.client.power.nanite.look.NaniteTail.clear();
+			com.jaymospowers.client.power.nanite.look.LegPalette.clear();
 			TextureAlpha.clear();
 			com.jaymospowers.client.power.nanite.voxel.VoxelCube.clearTextured();
 			TileTextures.clear();
