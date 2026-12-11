@@ -80,8 +80,10 @@ public final class SharedBeds {
 	static final int LIFT_TICKS = 20 * 60;
 	/** MCA hearts an MCA spouse gains for a night beside you. */
 	static final int HEARTS = 2;
+	/** (heritage faces) How long the warmth of a bed shared with an Emberborn keeps the cold off after (ticks). */
+	static final int EMBER_WARMTH_TICKS = 2 * 60 * 20;
 
-	/** Two in one bed: the head of the bed, who lay down first and who joined them, Emberborn heat keeping them back to back, and whether it began at night. */
+	/** Two in one bed: the head of the bed, who lay down first and who joined them, back to back (once for Emberborn heat; now never, it warms), and whether it began at night. */
 	record Pair(GlobalPos bed, UUID first, UUID second, boolean apart, boolean night) {
 		UUID other(UUID one) {
 			return one.equals(this.first) ? this.second : this.first;
@@ -600,6 +602,19 @@ public final class SharedBeds {
 				}
 			} else {
 				walk(v, head);
+			}
+		}
+		// (heritage faces, Andy: "can cuddle as they are warm to the touch") the one lying beside an Emberborn is thawed and
+		// warmed, and stays warm a while after
+		for (Pair p : PAIRS.values()) {
+			ServerLevel level = server.getLevel(p.bed.dimension());
+			if (level != null && level.getEntity(p.first) instanceof LivingEntity a && level.getEntity(p.second) instanceof LivingEntity b
+				&& EmberHugs.warms(a, b)) {
+				LivingEntity cold = EmberHugs.hot(a) ? b : a;
+				cold.setTicksFrozen(0);
+				if (cold instanceof ServerPlayer player) {
+					Cantrips.warm(player, EMBER_WARMTH_TICKS);
+				}
 			}
 		}
 		// (a pair whose bed went, or who were moved apart, is over: no morning for them)

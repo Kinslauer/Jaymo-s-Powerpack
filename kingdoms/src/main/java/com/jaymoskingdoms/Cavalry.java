@@ -225,7 +225,7 @@ final class Cavalry {
 					&& !x.mob().isSleeping() && !Downed.isDowned(x.mob()) && (keep == null || !x.mob().getHomePosition().closerThan(keep.gate(), POST_ON_FOOT)
 						&& !x.mob().getHomePosition().closerThan(keep.throne(), POST_ON_FOOT))).map(Worker::mob).toList());
 				// (0.7.486) those whose shape takes no helmet or chestplate first (SeaBodies: archery and the saddle)
-				walkers.sort(Comparator.comparing((PathfinderMob x) -> !SeaBodies.unarmoured(HeritageVariants.of(x)))
+				walkers.sort(Comparator.comparing((PathfinderMob x) -> !SeaBodies.unarmoured((net.minecraft.world.entity.LivingEntity) x))
 					.thenComparingDouble(x -> x.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(f.seat()))));
 				if (!walkers.isEmpty()) {
 					PathfinderMob rider = walkers.getFirst();

@@ -51,70 +51,22 @@ import org.jspecify.annotations.Nullable;
  * cut small to fit the texels it borrows); {@code tint=RRGGBB} colours it.
  * A look's key is a variant's ({@link HeritageVariants.Variant#key}), or {@code *} and a heritage's for its first look.
  * <p>
+ * (2026-12-11) Andy's face rework moved every other look to {@link HeritageFaces} (its own art, approved on the mockup
+ * pages): this table keeps only the Spinepuff's lips, the Shellclaw's mandibles and the Weedfrond's snout, the sea looks
+ * that keep today's parts.
+ * <p>
  * Hidden under a helmet or a hood, a Powers mask or costume ({@link PowersCover}), on the invisible, and on a Bio-built's
  * form (its own face). Drawn on MCA's skin body when MCA draws it ({@link McaLookModels}), so they follow its head.
  */
 public final class FaceParts {
 	static final String TABLE = """
-		# ---- the Beastfolk: muzzles in their own fur (parts/<design>.png: the tail's fur), noses cut from vanilla's spider
-		@*beastfolk tex=jaymoskingdoms:textures/entity/heritage/parts/beastfolk.png
-		muzzle   0   -1.5 -1 -3   3 2 3    0 -2.2 -4    0 0 0   uv=1,17 s=1.3,1,0.8
-		nose     0   -1 -0.5 -0.5   2 1 1    0 -2.9 -6.4    0 0 0   uv=6,0 tex=minecraft:textures/entity/spider/spider.png size=64,32
-		@canine tex=jaymoskingdoms:textures/entity/heritage/parts/canine.png
-		muzzle   0   -1.5 -1.5 -4   3 3 4    0 -2.4 -4    0 0 0   uv=0,16 s=1.3,0.9,1
-		jaw      0   -1.5 -0.5 -3   3 1 3    0 -0.4 -4    0 0 0   uv=1,18
-		nose     0   -1 -0.5 -0.5   2 1 1    0 -3.4 -7.6    0 0 0   uv=6,0 tex=minecraft:textures/entity/spider/spider.png size=64,32
-		@feline tex=jaymoskingdoms:textures/entity/heritage/parts/feline.png
-		muzzle   0   -1.5 -1 -1.5   3 2 2    0 -2 -4    0 0 0   uv=2,18 s=1.2,1,0.8
-		nose     0   -0.5 -0.5 -0.5   1 1 1    0 -2.8 -5.3    0 0 0   uv=6,0 tex=minecraft:textures/entity/spider/spider.png size=64,32
-		@kitsune tex=jaymoskingdoms:textures/entity/heritage/parts/kitsune.png
-		muzzle   0   -1.5 -1 -4   3 2 4    0 -2.4 -4    0 0 0   uv=0,16
-		jaw      0   -1 -0.5 -3   2 1 3    0 -0.9 -4    0 0 0   uv=18,17
-		nose     0   -0.5 -0.5 -0.5   1 1 1    0 -3.2 -7.6    0 0 0   uv=6,0 tex=minecraft:textures/entity/spider/spider.png size=64,32
-		# ---- the Avian's beak (vanilla chicken), the Arachnid's fangs (vanilla spider), the snake's and the lizard's snouts
-		@avian tex=minecraft:textures/entity/chicken/chicken_temperate.png size=64,32
-		beak     0   -2 -1 -2   4 2 2    0 -3 -4    10 0 0   uv=14,0
-		hook     0   -1 0 -1   2 1 1    0 -2.2 -5.8    0 0 0   uv=14,2
-		@arachnid tex=minecraft:textures/entity/spider/spider.png size=64,32
-		fang     1   -0.5 0 -0.5   1 2 1    1 -2 -4.4    -12 0 -10   uv=6,0
-		@serpen tex=jaymoskingdoms:textures/entity/heritage/parts/serpen.png
-		snout    0   -1.5 -1 -3   3 2 3    0 -2 -4    0 0 0   uv=1,17 s=1.8,1,1
-		fang     1   -0.5 0 -0.5   1 1 1    1.6 -1 -6.2    0 0 0   uv=8,0 tex=minecraft:textures/entity/skeleton/skeleton.png size=64,32
-		@scalebound tex=jaymoskingdoms:textures/entity/heritage/parts/scalebound.png
-		snout    0   -1.5 -1.5 -4   3 3 4    0 -2.2 -4    0 0 0   uv=0,16 s=1.5,0.9,1
-		brow     0   -1.5 -0.5 -0.5   3 1 1    0 -5.2 -4.3    0 0 0   uv=1,20 s=2.7,1,1
-		# ---- the Dragonblood: horns swept back from the temples (vanilla goat horn), all four bloods
-		@*dragonblood tex=minecraft:textures/entity/goat/goat.png
-		horn     1   -1 -4 -1   2 4 2    3 -7 -1.5    -55 0 18   uv=12,55
-		tip      1   -0.5 -3 -0.5   1 3 1    3.6 -8.9 1.5    -80 0 18   uv=14,55
-		@goldscale tex=minecraft:textures/entity/goat/goat.png
-		horn     1   -1 -4 -1   2 4 2    3 -7 -1.5    -55 0 18   uv=12,55
-		tip      1   -0.5 -3 -0.5   1 3 1    3.6 -8.9 1.5    -80 0 18   uv=14,55
-		@rimewyrm tex=minecraft:textures/entity/goat/goat.png
-		horn     1   -1 -4 -1   2 4 2    3 -7 -1.5    -55 0 18   uv=12,55
-		tip      1   -0.5 -3 -0.5   1 3 1    3.6 -8.9 1.5    -80 0 18   uv=14,55
-		@stormwyrm tex=minecraft:textures/entity/goat/goat.png
-		horn     1   -1 -4 -1   2 4 2    3 -7 -1.5    -55 0 18   uv=12,55
-		tip      1   -0.5 -3 -0.5   1 3 1    3.6 -8.9 1.5    -80 0 18   uv=14,55
-		@venomscale tex=minecraft:textures/entity/goat/goat.png
-		horn     1   -1 -4 -1   2 4 2    3 -7 -1.5    -55 0 18   uv=12,55
-		tip      1   -0.5 -3 -0.5   1 3 1    3.6 -8.9 1.5    -80 0 18   uv=14,55
-		# ---- the sea looks whose faces were painted: a dolphin-grey shark snout, the moray's own hide, the anglerfish's toothed jaw
-		@greyfin tex=minecraft:textures/entity/dolphin/dolphin.png
-		snout    0   -3 -2 -3   6 2 3    0 -2.5 -4    6 0 0   uv=3,3
-		jaw      0   -3 -1 -2   6 2 2    0 -0.6 -3.8    0 0 0   uv=12,0 tex=jaymoskingdoms:textures/entity/heritage/parts/sea_lanternjaw.png
-		@moray tex=jaymoskingdoms:textures/entity/heritage/parts/sea_moray.png
-		snout    0   -2 -1 -2   4 2 2    0 -2.4 -4    4 0 0   uv=0,4 s=1.2,1,1.4
-		jaw      0   -3 -1 -2   6 2 2    0 -0.6 -3.8    0 0 0   uv=12,0 tex=jaymoskingdoms:textures/entity/heritage/parts/sea_lanternjaw.png
+		# ---- the sea looks that keep only today's parts (Andy's mockup 3 picks); the rest of the faces are HeritageFaces'
 		@spinepuff tex=jaymoskingdoms:textures/entity/heritage/parts/sea_spinepuff.png
 		lips     0   -1.5 -1 -1   3 2 1    0 -1.5 -4    0 0 0   uv=0,1 s=1,1,1.6
 		@shellclaw tex=jaymoskingdoms:textures/entity/heritage/parts/sea_shellclaw.png
 		mandible 1   -0.5 0 -1   1 2 1    1 -2.2 -4    -10 0 -14   uv=2,0
 		@weedfrond tex=jaymoskingdoms:textures/entity/heritage/parts/sea_weedfrond.png
 		snout    0   -1 -0.5 -2   2 1 2    0 -2.6 -4    4 0 0   uv=4,1 s=1,2,2.4
-		# ---- the Hollow's Skeleton: a bare jaw (vanilla skeleton's teeth)
-		@skeleton tex=minecraft:textures/entity/skeleton/skeleton.png size=64,32
-		jaw      0   -3 -1 -2   6 2 2    0 -0.8 -3.4    0 0 0   uv=7,10
 		""";
 
 	/** One box: whether it has a mirrored twin, where it sits and turns, its texture and place on it, its tint. */

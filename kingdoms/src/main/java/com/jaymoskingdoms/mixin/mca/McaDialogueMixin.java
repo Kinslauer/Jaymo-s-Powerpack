@@ -256,10 +256,11 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
-		if ("main".equals(question) && com.jaymoskingdoms.StoneTrims.ANSWER.equals(answer)) {
-			// (heritage faces, 2026-12-11) "Trim my stone": they chip a stage off you, a mason for a coin if they don't know you well
+		if ("main".equals(question) && (com.jaymoskingdoms.StoneTrims.ANSWER.equals(answer) || com.jaymoskingdoms.StoneTrims.ANSWER_BARK.equals(answer))) {
+			// (heritage faces, 2026-12-11) "Trim my stone": they chip a stage off you, a mason for a coin if they don't know you
+			// well; "Trim my bark" the same for a Dryad, a woodsman for the coin
 			villager.getInteractions().stopInteracting();
-			villager.sendChatMessage(com.jaymoskingdoms.StoneTrims.byTalk(player, villager), player);
+			villager.sendChatMessage(com.jaymoskingdoms.StoneTrims.byTalk(player, villager, com.jaymoskingdoms.StoneTrims.ANSWER_BARK.equals(answer)), player);
 			ci.cancel();
 			return;
 		}

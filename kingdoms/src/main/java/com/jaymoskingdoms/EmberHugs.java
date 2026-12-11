@@ -17,6 +17,10 @@ import org.jspecify.annotations.Nullable;
  * MCA's menu (either way round: an Emberborn player burns a villager they hug, {@code mixin/mca/McaDialogueMixin}) and
  * for villagers hugging each other or their partners ({@link Neighbours}; they mostly know better than to try,
  * {@link #TRY_ANYWAY}).
+ * <p>
+ * Andy (2026-12-11, heritage faces): "can cuddle as they are warm to the touch, not scalding". His pick: their touch never
+ * burns friends; hugging, carrying or sharing a bed with one is safe, and a shared bed warms you ({@code SharedBeds});
+ * their fire still burns foes (their powers, not their skin). So no hug burns now: {@link #burned} is always null.
  */
 public final class EmberHugs {
 	/** How long the burned one burns (seconds), the scald on top of it, and how hard they pull back. */
@@ -39,15 +43,14 @@ public final class EmberHugs {
 		return hot(e) || e.fireImmune() || e.hasEffect(MobEffects.FIRE_RESISTANCE);
 	}
 
-	/** Which of {@code a} and {@code b} a hug between them would burn (the one who isn't safe from the other's heat), or null. */
+	/** Which of {@code a} and {@code b} a hug between them would burn: none (warm to the touch, never scalding). */
 	public static @Nullable LivingEntity burned(LivingEntity a, LivingEntity b) {
-		if (hot(b) && !safe(a)) {
-			return a;
-		}
-		if (hot(a) && !safe(b)) {
-			return b;
-		}
 		return null;
+	}
+
+	/** Whether a hug or a shared bed between {@code a} and {@code b} warms one of them: one is Emberborn, the other isn't. */
+	public static boolean warms(LivingEntity a, LivingEntity b) {
+		return hot(a) != hot(b);
 	}
 
 	/** {@code burned} tried to hug {@code hot}: a hiss and a flare, they catch fire, take a scald and pull away. */
