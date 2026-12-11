@@ -24256,3 +24256,7 @@ Archers' fire arrows, blood grabs, bounty bosses, crooks' muggings, legendary pa
 - **A builder carrying a load out of your crate** when the order is called off, finished or dropped, or when the crew turn to other work, takes it back to your crate (or to you, if the crate's gone and you're on; else leaves it where the crate stood) instead of the town's storehouse or another building's pile.
 - Classes: HouseSites (deliver's cap, giveBack to a crate whose order is gone), HouseOrders (refund, lost, handOver, status and menu for a lost house, the short-of news), HouseCellars (refuse), HousePlan (wing check), Construction (the job keeps the crate and its owner; returnToCrate). Lang: four lines in house-orders.json.
 - Not built here (CI builds); not played. Untested in a world: a refund to an offline owner's bank account, a builder walking a load back to a crate after a calling off.
+
+## 0.19.22 (2026-12-11): Mannequins no longer crash the game with Cube Animals (#3141)
+
+Seeing a mannequin, such as the Mad Tinkerer's decoy, a nanite decoy or a Practice Dummy, no longer crashes your game.
