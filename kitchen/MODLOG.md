@@ -3985,3 +3985,8 @@ An air combo no longer crashes the server when a blow sets off another one in th
   closed in again. Any mob loaded in now has the tag cleared; it waits again only if a crowd puts it back in line. Same
   in Reason and in Vanilla+.
 - Built; not played.
+
+## 0.8.39 (2026-12-11): Ground butchering always gives food (#3150)
+
+- Chopping a body up where it lies now always gives at least one of the animal's food drops. Before, the rough job's halving could leave you with only hide or bones.
+- A butcher block, a meat hook and a village butcher still give more.
