@@ -14187,3 +14187,11 @@ The server no longer crashes when a mob fighting someone on the ground strikes o
 - **] wheel**: opens on the ring you were last in (Main, Skills, Gestures, Utility, Draughts or Powers). If the last pick opened a menu of its own (nanite powers, expressions, scouter modes, Arsenal places, horse or dog wheel), ] opens that menu again; right click in it steps back out to the ring it came from. The nanite wheel no longer reacts to the key that opened it while that key is still held.
 - Classes: client look/NaniteTail (swarm ball replaces the tail chain cubes and shedding), NanoInput (Shift+Space rise/settle), look/ControlHints, ActionWheelScreen (last ring and last menu kept, stepBack, ObjectShare jaymospowers:wheel_back), ExpressionWheelScreen, ScouterModeWheelScreen, ArsenalPlacesScreen, PowerWheel (right click back, opener guard), JaymosPowersClient.
 - Built; screenshot test run in a cloud client (no MCA, no shaders); keys and wheel not played; not played in the full pack.
+
+## 0.33.16 (2026-12-11): Pack: newer C2ME, and Neruina against crash loops (#3121)
+
+- **C2ME** 0.4.2-alpha.0.106 -> alpha.0.126, the newest 26.3 build (Andy's Calcite pick, 2026-12-11). Moved to
+  packModsNoCf until its CurseForge file id is looked up.
+- **Neruina** 3.3.5 (MIT) with its library **Configurable** 3.5.3 (MIT): a mob, item or block entity that throws
+  while ticking is stopped and logged instead of crashing the server, so one broken thing can't crash-loop the Deck.
+- Both resolve from Modrinth; not run in a game or on the Deck yet.
