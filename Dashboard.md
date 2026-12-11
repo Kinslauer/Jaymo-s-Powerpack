@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 10:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 11:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3159 NPCs climb up to a foe standing at a ledge's edge (Powers, Kitchen, 2026-12-11)
 - [ ] #3157 heritage faces 2 - raised faces for every heritage, Dryad bark, ember patches, zombie heads (Kingdoms, 2026-12-11)
 - [ ] #3155 wars stay decided: no more war declared and called off every few seconds between allies (Kingdoms, 2026-12-11)
 - [ ] #3154 heritage faces 1 - soft eyes, Stoneborn stones that grow and are trimmed (Kingdoms, 2026-12-11)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3064 3D hair: no bald spots, follows the head as drawn (Kingdoms, 2026-12-10)
 - [ ] #3063 ragdolls built of solid parts (Ragdoll Deaths' physics) (Kitchen, 2026-12-10)
 - [ ] #3061 Strings and Styles tab - fist strings, every weapon held, styles menu (Powers, Kingdoms, 2026-12-10)
-- [ ] #3060 nanites: the Scout swarm shows as cubes (MCA bodies, first person) (Powers, 2026-12-10)
-- …and 1306 older ones.
+- …and 1307 older ones.
 
 ## Health
 
