@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 12:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 12:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3164 place films: nearby places filmed together, smooth glide into your eyes (Kingdoms, 2026-12-11)
 - [ ] #3163 grave gnawer - flayed, crawling humanoid look (Kingdoms, 2026-12-11)
 - [ ] #3162 flesh chunks cut out of bodies, illager gibs come off right (Powers, Kitchen, 2026-12-11)
 - [ ] #3161 house commissions - a finished house is yours when its town falls (Kingdoms, 2026-12-11)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3074 painters and stealable works of art (Kingdoms, 2026-12-10)
 - [ ] #3072 Flowing Fluids and Trash Slot in the pack (Powers, Kitchen, 2026-12-10)
 - [ ] #3068 ragdolls throw out their arms as they fall, and corpses twitch (Kitchen, 2026-12-10)
-- [ ] #3066 Default hair choices back; the 3D hair editor looks like MCA's hair page (Kingdoms, 2026-12-10)
-- …and 1311 older ones.
+- …and 1312 older ones.
 
 ## Health
 
