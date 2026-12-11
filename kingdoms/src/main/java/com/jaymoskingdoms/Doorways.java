@@ -136,6 +136,42 @@ public final class Doorways {
 		return false;
 	}
 
+	/** Path nodes looked back at, from the one being walked to, for the ladder under a hatch {@link #inUse}. */
+	static final int BEHIND = 2;
+
+	/**
+	 * The trapdoor at {@code at} is over a ladder (or vine) that {@code mob} is still going through: its path still takes it
+	 * down or up that ladder, or it's on the ladder right under it. MCA's door task (from {@code McaHatchHeldMixin}) shut such a
+	 * hatch whenever the villager stood beside the hole rather than in it, and opened it again only when its very next step was
+	 * the drop: a guard on a tower top (Andy, 2026-12-11, Stamen) walked up to the hatch over the tower ladder as it shut, stood
+	 * on it, turned back, and never got down.
+	 */
+	public static boolean inUse(LivingEntity mob, BlockPos at) {
+		BlockState s = mob.level().getBlockState(at);
+		BlockPos under = at.below();
+		if (!(s.getBlock() instanceof TrapDoorBlock) || !mob.level().getBlockState(under).is(BlockTags.CLIMBABLE)) {
+			return false;
+		}
+		if (mob.onClimbable() && mob.getBlockX() == at.getX() && mob.getBlockZ() == at.getZ() && mob.getBlockY() < at.getY()
+			&& mob.getBlockY() >= at.getY() - 3) {
+			return true;
+		}
+		if (!(mob instanceof net.minecraft.world.entity.Mob m)) {
+			return false;
+		}
+		Path path = m.getNavigation().getPath();
+		if (path == null || path.isDone()) {
+			return false;
+		}
+		for (int i = Math.max(0, path.getNextNodeIndex() - BEHIND); i < path.getNodeCount(); i++) {
+			BlockPos n = path.getNodePos(i);
+			if (n.equals(under) || n.equals(at)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** A shut wooden trapdoor. */
 	private static boolean shutHatch(BlockState s) {
 		return s.is(BlockTags.WOODEN_TRAPDOORS) && s.hasProperty(TrapDoorBlock.OPEN) && !s.getValue(TrapDoorBlock.OPEN);

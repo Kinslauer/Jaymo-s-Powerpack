@@ -133,6 +133,14 @@ public final class Senses {
 	static final int LOSE_TRACK_TICKS = 100, SLIP_THE_NET_DIVISOR = 2;
 	/** Ticks before dropping a target that was never in line of sight, ticks stalled before dropping an unreachable target, and cooldown before re-acquiring a dropped target. */
 	static final int UNSEEN_NEW_TICKS = 20, UNREACHABLE_TICKS = 120, DROP_COOLDOWN = 200;
+	/**
+	 * A foe given up on (any but a player) stays given up on for up to {@link #DROP_LONGEST} ticks while it keeps its distance (comes no
+	 * more than {@link #DROP_NEARER} blocks nearer than when it was dropped). Andy (2026-12-11, a guard
+	 * on a tower calling out a creeper far below every 15 s): one he couldn't get to was taken up again 10 s after he gave it
+	 * up, cried out again and given up again, over and over.
+	 */
+	static final int DROP_LONGEST = 1200;
+	static final double DROP_NEARER = 4.0;
 	/** Within this distance and height difference a melee fighter is in reach; closing by this much counts as headway. */
 	static final double REACH_CLOSE = 3.5, REACH_VERTICAL = 2.5, REACH_HEADWAY = 1.0;
 	/** Searching: the most ticks to walk to the last-seen spot, ticks spent looking around once there (5 s), and the radius of the looking (blocks). */
@@ -223,8 +231,15 @@ public final class Senses {
 		@Nullable Vec3 reachMark;
 		double reachDist;
 		int reachStall;
-		/** Targets recently dropped as unreachable or never seen, mapped to game time until which they are ignored. */
-		final Map<UUID, Long> dropped = new HashMap<>();
+		/** Targets recently dropped as unreachable or never seen, and how long they are ignored ({@link Drop}). */
+		final Map<UUID, Drop> dropped = new HashMap<>();
+	}
+
+	/**
+	 * A foe given up on: ignored till {@code until} (game time) whatever it does; any but a player ({@link #DROP_LONGEST}) till
+	 * {@code longest} while it stays at least {@code far} off.
+	 */
+	record Drop(long until, long longest, double far) {
 	}
 
 	/** Every hostile or neutral mob's, made when it loads together with its goals. */
@@ -804,22 +819,29 @@ public final class Senses {
 			t.dropped.remove(foe.getUUID());
 			return false;
 		}
-		Long until = t.dropped.get(foe.getUUID());
-		if (until == null) {
+		Drop drop = t.dropped.get(foe.getUUID());
+		if (drop == null) {
 			return false;
 		}
-		if (mob.level().getGameTime() >= until) {
-			t.dropped.remove(foe.getUUID());
-			return false;
+		long now = mob.level().getGameTime();
+		if (now < drop.until()) {
+			return true;
 		}
-		return true;
+		// (still as far out of the way: still let be, for a while)
+		if (now < drop.longest() && mob.distanceTo(foe) >= drop.far()) {
+			return true;
+		}
+		t.dropped.remove(foe.getUUID());
+		return false;
 	}
 
 	private static void rememberDrop(Mob mob, Track track, LivingEntity foe) {
 		long now = mob.level().getGameTime();
-		track.dropped.put(foe.getUUID(), now + DROP_COOLDOWN);
+		// (a player is looked for again soon: hiding from it is the stealth game's, and its own rules keep it fair)
+		long longest = foe instanceof Player ? now + DROP_COOLDOWN : now + DROP_LONGEST;
+		track.dropped.put(foe.getUUID(), new Drop(now + DROP_COOLDOWN, longest, mob.distanceTo(foe) - DROP_NEARER));
 		if (track.dropped.size() > 4) {
-			track.dropped.values().removeIf(until -> until <= now);
+			track.dropped.values().removeIf(d -> d.longest() <= now);
 		}
 	}
 
