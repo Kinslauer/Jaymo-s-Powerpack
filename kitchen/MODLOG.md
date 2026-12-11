@@ -3929,3 +3929,9 @@ A body lying still no longer makes the server look up its chunk the slow way eve
 ## 0.8.30 (2026-12-11): Fix a server crash from air combos (#3122)
 
 An air combo no longer crashes the server when a blow sets off another one in the same moment.
+
+## 0.8.31 (2026-12-11): Vanilla+ combat: a blow a foe's poise shrugs off still shows (#3127)
+
+- When an enemy's poise takes your blow (no stagger, its swing goes on), the part you struck now twitches, so the hit reads as one that landed. Its attack is not interrupted.
+- The same goes for a player whose heavy armour carries their wind-up through a blow.
+- Enemies with a weapon or fists up, a levelled pike or a guard now show a blow's flinch, and their reflex or shaky block, over that stance. Before, they showed nothing.
