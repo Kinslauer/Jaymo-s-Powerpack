@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.network.chat.Component;
@@ -61,6 +62,14 @@ public final class Dread {
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> FRIGHTS.clear());
+		// The no-blows tag a fright puts on is saved with the mob, but the fright itself lives only while the mob stays
+		// loaded: one still running when its chunk unloaded or the server stopped came back tagged with nothing to take
+		// the tag off, and never struck again. A mob loaded in is never in FRIGHTS (it's a new object), so its tag goes.
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof PathfinderMob pm && !FRIGHTS.containsKey(pm)) {
+				pm.removeTag(MobCombat.WAITING_TAG);
+			}
+		});
 	}
 
 	/** {@code killer} finished {@code victim}: those near who saw it and are weaker may run. */

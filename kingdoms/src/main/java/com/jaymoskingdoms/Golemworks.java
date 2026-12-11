@@ -23,11 +23,16 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -36,7 +41,7 @@ import org.jspecify.annotations.Nullable;
  * A share of realms ({@link #REALM_SHARE}; never a purist's, never a camp) are <b>golemworks</b>: their folk are attuned
  * (each glows faintly to the attuned, {@link Mana}, and can be asked about their magic), and the realm keeps its own town
  * golems ({@link TownGolem}) about its seat: {@link #ROSTER} of each kind (lamp wardens, menders, and a throne golem knelt
- * into its throne by the seat). When a player first comes near, the whole roster
+ * into its throne in the realm's throne room, only if it has one: {@link #buildThrone}). When a player first comes near, the whole roster
  * is built at once; after that a lost golem is rebuilt one at a time, one every {@link #REBUILD_TICKS}. Whether a realm is
  * one is drawn once from who it is, so it never changes; an op can set it with {@code /kingdom golemworks on|off} at a seat.
  * <p>
@@ -52,7 +57,7 @@ public final class Golemworks {
 	static final int CHECK_TICKS = 200;
 	static final double PLAYER_NEAR = 96.0;
 	static final long REBUILD_TICKS = 6000L;
-	/** Golems are set down this far from the seat (the throne nearer), and counted this far. */
+	/** Lamp wardens and menders are set down this far from the seat; the throne golem this far from its ruler's place in the throne room. Counted this far. */
 	static final int SET_MIN = 6, SET_MAX = 20, THRONE_MIN = 3, THRONE_MAX = 7;
 	static final double COUNT_RANGE = 64.0;
 	/** Its folk: attuned this near the seat, with a power of 1 to this. */
@@ -205,12 +210,13 @@ public final class Golemworks {
 	}
 
 	private static boolean build(ServerLevel level, Faction f, TownGolem.Kind kind) {
+		if (kind == TownGolem.Kind.DIAMOND) {
+			return buildThrone(level, f);
+		}
 		BlockPos seat = f.seat();
-		boolean throne = kind == TownGolem.Kind.DIAMOND;
-		int min = throne ? THRONE_MIN : SET_MIN, max = throne ? THRONE_MAX : SET_MAX;
 		for (int tries = 0; tries < 12; tries++) {
 			double angle = level.getRandom().nextDouble() * Math.PI * 2.0;
-			int r = min + level.getRandom().nextInt(max - min + 1);
+			int r = SET_MIN + level.getRandom().nextInt(SET_MAX - SET_MIN + 1);
 			BlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
 				seat.offset((int)Math.round(Math.cos(angle) * r), 0, (int)Math.round(Math.sin(angle) * r)));
 			if (!level.getBlockState(at.below()).isSolid() || Math.abs(at.getY() - seat.getY()) > 12) {
@@ -220,10 +226,8 @@ public final class Golemworks {
 			if (golem == null) {
 				return false;
 			}
-			// the throne faces its seat, so whoever sits in it looks over the realm; the others look about at random
-			float yaw = throne
-				? (float)(Mth.atan2(seat.getZ() - at.getZ(), seat.getX() - at.getX()) * Mth.RAD_TO_DEG) - 90.0F
-				: level.getRandom().nextFloat() * 360.0F;
+			// the others look about at random
+			float yaw = level.getRandom().nextFloat() * 360.0F;
 			golem.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0.0F);
 			golem.setYHeadRot(yaw);
 			golem.setYBodyRot(yaw);
@@ -231,14 +235,131 @@ public final class Golemworks {
 				continue;
 			}
 			level.addFreshEntity(golem);
-			if (throne) {
-				// a realm's throne golem kneels by the seat as its throne, and stays one
-				golem.setThrone(true);
-			}
 			level.sendParticles(ParticleTypes.ENCHANT, at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5, 20, 0.4, 0.8, 0.4, 0.5);
 			return true;
 		}
 		return false;
+	}
+
+	/**
+	 * Andy (2026-12-11): "the throne golem should NOT be spawning outside of a throne room, if there is no throne room or
+	 * grandhall. then no throne golem." The throne golem is built only in its realm's throne room: the room its keep was
+	 * made in ({@link Factions#keep}: the castle's throne room, or the great room of the seat it took in its town, a grand
+	 * seat's or a tenshu's), knelt there as a second throne beside the ruler's place, facing down the hall. That room is its
+	 * home, so it kneels there again after a fight. A realm with no keep, a keep whose throne room is open to the sky (fallen
+	 * in), or a room with no floor clear and high enough for it, has no throne golem at all.
+	 */
+	private static boolean buildThrone(ServerLevel level, Faction f) {
+		BlockPos at = throneSpot(level, f);
+		if (at == null) {
+			return false;
+		}
+		Castle.Keep keep = Factions.keep(level.getServer(), f.id());
+		TownGolem golem = TownGolem.make(level, TownGolem.Kind.DIAMOND, at, f.id(), null);
+		if (golem == null || keep == null) {
+			return false;
+		}
+		// it faces down the hall (toward the door), as the ruler's own throne does, so whoever sits in it looks over the room
+		BlockPos toward = keep.hall().distManhattan(at) > 2 ? keep.hall() : keep.gate();
+		float yaw = toward.equals(at) ? 0.0F : (float)(Mth.atan2(toward.getZ() - at.getZ(), toward.getX() - at.getX()) * Mth.RAD_TO_DEG) - 90.0F;
+		golem.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, yaw, 0.0F);
+		golem.setYHeadRot(yaw);
+		golem.setYBodyRot(yaw);
+		if (!level.noCollision(golem)) {
+			return false;
+		}
+		level.addFreshEntity(golem);
+		// a realm's throne golem kneels in its throne room as its throne, and stays one
+		golem.setThrone(true);
+		level.sendParticles(ParticleTypes.ENCHANT, at.getX() + 0.5, at.getY() + 1.0, at.getZ() + 0.5, 20, 0.4, 0.8, 0.4, 0.5);
+		return true;
+	}
+
+	/**
+	 * Where {@code f}'s throne golem kneels: a spot in its throne room {@link #THRONE_MIN} to {@link #THRONE_MAX} blocks
+	 * from where its ruler stands at the throne ({@link Castle.Keep#throne}), on the same floor (within a block up or down),
+	 * under a roof, on solid floor, with room for its body, and in plain sight of the ruler's place (so it's in the same
+	 * room, not through a wall). The nearest such spot is taken. Null if there's none: then there's no throne golem.
+	 */
+	static @Nullable BlockPos throneSpot(ServerLevel level, Faction f) {
+		Castle.Keep keep = Factions.keep(level.getServer(), f.id());
+		if (keep == null) {
+			return null;
+		}
+		BlockPos king = keep.throne();
+		if (!com.jaymoskingdoms.Loaded.made(level, king.offset(-THRONE_MAX, 0, -THRONE_MAX), king.offset(THRONE_MAX, 0, THRONE_MAX))
+			|| level.canSeeSky(king)) {
+			// (the throne room is in land not yet loaded, or it's open to the sky: no room to kneel in)
+			return null;
+		}
+		TownGolem probe = TownGolem.make(level, TownGolem.Kind.DIAMOND, king, f.id(), null);
+		if (probe == null) {
+			return null;
+		}
+		// (its body at its kind's size)
+		probe.refreshDimensions();
+		Vec3 kingEye = Vec3.atBottomCenterOf(king).add(0.0, 1.5, 0.0);
+		BlockPos best = null;
+		double bestD = Double.MAX_VALUE;
+		for (int dx = -THRONE_MAX; dx <= THRONE_MAX; dx++) {
+			for (int dz = -THRONE_MAX; dz <= THRONE_MAX; dz++) {
+				double flat = Math.sqrt(dx * dx + dz * dz);
+				if (flat < THRONE_MIN || flat > THRONE_MAX || flat >= bestD) {
+					continue;
+				}
+				for (int dy = -1; dy <= 1; dy++) {
+					BlockPos at = king.offset(dx, dy, dz);
+					if (!level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP) || level.canSeeSky(at)) {
+						continue;
+					}
+					probe.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0.0F, 0.0F);
+					if (!level.noCollision(probe) || level.containsAnyLiquid(probe.getBoundingBox())) {
+						continue;
+					}
+					Vec3 eye = Vec3.atBottomCenterOf(at).add(0.0, 1.5, 0.0);
+					if (level.clip(new ClipContext(kingEye, eye, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, probe)).getType() != HitResult.Type.MISS) {
+						continue;
+					}
+					best = at.immutable();
+					bestD = flat;
+					break;
+				}
+			}
+		}
+		probe.discard();
+		return best;
+	}
+
+	/**
+	 * A town's golem (Andy, 2026-12-11: "the guards treat town golems as enemies for some reason"): a town golem
+	 * ({@link TownGolem}, a realm's or one a player set down) or an iron golem of the vanilla kind (a clockwork golem, an
+	 * earth Sorcerer's golem and a goblin robot are their own things, and a rogue clockwork is a foe).
+	 */
+	public static boolean townGolem(@Nullable Entity e) {
+		return e instanceof TownGolem || e != null && e.getType() == EntityTypes.IRON_GOLEM;
+	}
+
+	/**
+	 * One of a town's own people, whom its golems keep and who never take them for a foe: a villager (MCA's too, its guards
+	 * among them) that isn't a camp's, or a realm's folk (not a raider, a chief or an orc).
+	 */
+	public static boolean townsOwn(@Nullable Entity e) {
+		if (e instanceof Folk folk) {
+			return folk.role() != Folk.BARBARIAN && folk.role() != Folk.CHIEF && folk.style() != FactionType.BARBARIAN && !Orcs.isOrc(folk);
+		}
+		return e instanceof Villager v && !Barbarians.isCampVillager(v) && !Orcs.isOrc(v);
+	}
+
+	/**
+	 * {@code a} and {@code b} are never each other's foe: one is a town's golem ({@link #townGolem}) and the other one of a
+	 * town's own ({@link #townsOwn}). The cause of the guards going for the golems: a guard's stray arrow or swing hit a golem,
+	 * the golem's hurt-by goal set it on that guard, and MCA's guards (and the {@link Comrades}) take anything set on one of
+	 * them for a foe, so the guards and the golems fought on. Now a town's own never go for its golems
+	 * ({@code McaGuardFoesMixin}, {@link Comrades#candidates}, {@link Folk}'s goals), their shots pass over them
+	 * ({@code ProjectileAlliesMixin}), and the golems never turn on them ({@link TownGolem#canAttack}, {@code IronGolemPeaceMixin}).
+	 */
+	public static boolean atPeace(@Nullable Entity a, @Nullable Entity b) {
+		return a != null && b != null && (townGolem(a) && townsOwn(b) || townGolem(b) && townsOwn(a));
 	}
 
 	/**

@@ -14263,3 +14263,19 @@ Several powers could crash the server when one of their moves set off another in
 
 - **Crowds**: with one player in the Overworld and another in the Nether (or the End), each dimension's crowd step let go of every foe that wasn't waiting in its own dimension, so the other crowd's waiting foes were freed for most of every quarter second. They swung out of turn, Kingdoms' fighters among them, and stopped circling because their path was cut each step. Each dimension now only lets go of its own foes (`combat/Crowds`).
 - Built; not played.
+
+## 0.33.27 (2026-12-11): no steel ring from figures on screens (#3144)
+
+- **No more "chainmail" noise in the life story**: Andy heard a loud repeating rattle on "What sets you on the road now?". The start's figure there is your own body, lent the start's sword or tool for each frame of the picture; the world took it back for the next frame, so every frame counted as a weapon drawn and the weapon-draw ring played over and over. Figures drawn on any screen (inventory, H menu, life story) no longer count as drawing a weapon: no draw sound, no draw pose, and the body in the world keeps its own track.
+- Classes: new `GuiFigureMixin` (InventoryScreen's private `extractRenderState(LivingEntity)`, the one path every screen figure takes); `ArmedPose.figureDepth` skips the draw tracking while it's above 0.
+- Built; not played or listened to.
+
+## 0.33.28 (2026-12-11): Foes waiting their turn swing again after a reload (#3138)
+
+- **Foes stuck waiting their turn** (`combat/Crowds`): a foe waiting its turn round a player carries a tag that is saved
+  with it, but the list of who is waiting lives only while it stays loaded. One that was waiting when its chunk unloaded
+  or the server stopped came back still tagged with nothing to take the tag off: it never wound up a blow again, a
+  goal-driven one never closed in, and an MCA villager's brain stayed paused (Kingdoms' turns). Any mob loaded in now has
+  the tag cleared; it waits again only if a crowd puts it back in line. This also clears the same tag left by Kingdoms'
+  Dread on a foe that was still running in fright when it was saved.
+- Built; not played.

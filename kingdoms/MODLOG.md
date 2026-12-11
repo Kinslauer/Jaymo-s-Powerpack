@@ -24256,3 +24256,41 @@ Archers' fire arrows, blood grabs, bounty bosses, crooks' muggings, legendary pa
 - **A builder carrying a load out of your crate** when the order is called off, finished or dropped, or when the crew turn to other work, takes it back to your crate (or to you, if the crate's gone and you're on; else leaves it where the crate stood) instead of the town's storehouse or another building's pile.
 - Classes: HouseSites (deliver's cap, giveBack to a crate whose order is gone), HouseOrders (refund, lost, handOver, status and menu for a lost house, the short-of news), HouseCellars (refuse), HousePlan (wing check), Construction (the job keeps the crate and its owner; returnToCrate). Lang: four lines in house-orders.json.
 - Not built here (CI builds); not played. Untested in a world: a refund to an offline owner's bank account, a builder walking a load back to a crate after a calling off.
+
+## 0.19.22 (2026-12-11): Mannequins no longer crash the game with Cube Animals (#3141)
+
+Seeing a mannequin, such as the Mad Tinkerer's decoy, a nanite decoy or a Practice Dummy, no longer crashes your game.
+
+## 0.19.23 (2026-12-11): Whaler start no longer freezes the server (#3142)
+
+When a whaler start (or a new capital or second town) has to raise a town where none stands, the town is now laid out in the background instead of holding up the server, which could freeze it long enough to crash.
+
+## 0.19.24 (2026-12-11): easy starts - only the class's weapons, no second armour set (#3143)
+
+- **Sworn and Family farmhand** (the two easy starts) no longer hand out the class's armour and shield on top of their own wear. A sworn recruit wears the realm's kit and shield, a farmhand the farm's clothes; the class adds only its weapons and tools (a Brute's mace, a Cleric's symbol and scroll, a Ranger's bow and arrows). Before, a sworn Brute woke with a berserker's chestplate and a plain shield in the pack beside the realm's.
+- A sworn caster the realm leaves in robes (Mage, Sorcerer, Warlock, Druid, Monk) still gets the class's robes. City, Cave, Evicted and Banished keep the class's full gear (they put no armour of their own on you).
+- The Sworn and Family farmhand wake lines now say "your class's weapons and tools".
+- `LifeStory.dressesOwn`, `LifeStory.worn`. Built; not played.
+
+## 0.19.25 (2026-12-11): go back from every creator page to the story's first page (#3144)
+
+- Andy: "you should also be able to go ALLL the way back to the beginning of the creator". The start page's Back opened MCA's creator on its looks, where "Who are you?" (the only page with a Back into the story) was never shown, so the story before the creator couldn't be reached again. Now every creator page with Done (General, Character, Traits and the rest) has a Back beside it: it keeps what you changed (as Done would) and goes back into the life story on its last page, and the story's own Back steps from there to its first page (man or woman), so every answer (who raised you, patron, realm) can be changed.
+- After a rejoin the client no longer held the answers already told; going back now reads them from the story the server has, so the pages come back filled in rather than empty (realm picks are picked again).
+- Classes: `McaDestinyBackMixin` (Back on every page, Done narrowed beside it), `McaEditorPageAccessor` (Done), `LifeStoryScreen.retell`.
+- Built; not played.
+
+## 0.19.26 (2026-12-11): Foes that fled in fright fight again after a reload (#3140)
+
+- **Frightened foes stuck harmless** (`Dread`): a foe running from a brutal kill, a rout or something too much for it
+  carries the no-blows tag, which is saved with it, while the fright itself lives only while it stays loaded. One still
+  running when its chunk unloaded or the server stopped came back tagged with nothing to take the tag off, and never
+  struck again. Any mob loaded in now has that tag cleared unless it is really frightened. Frights in progress are
+  unchanged.
+- Built; not played.
+
+## 0.19.27 (2026-12-11): throne golem only in a throne room, guards and golems at peace, ladder hatches (#3146)
+
+- **Throne golem**: a golemworks realm's throne golem is now built only in its keep's throne room (the castle's, or the great room of the town building, grand seat or tenshu its keep was made in): knelt as a second throne 3-7 blocks from the ruler's place, under the roof, in plain sight of it, facing down the hall. That spot is its home, so it kneels there again after a fight. A realm with no keep, a throne room open to the sky, or one with no floor clear and high enough for it gets no throne golem (`Golemworks.buildThrone`, `throneSpot`). Lamp wardens and menders are set down round the seat as before. A throne golem a player sets down from its item is unchanged.
+- **Guards and town golems**: a guard's stray arrow or swing on a town golem (or a village iron golem) set the golem on that guard (its hurt-by goal), and MCA's guards, and the comrades AI, take anything set on one of them for a foe, so guards and golems fought on. Now a town's own (villagers, MCA guards, realm folk; not camps, raiders or orcs) never take a town golem or vanilla iron golem for a foe (`Golemworks.atPeace`: `McaGuardFoesMixin`, `Comrades.candidates`, `Folk.canAttack`), their shots pass over them (`ProjectileAlliesMixin`), and the golems never turn on them (`TownGolem.canAttack`, new `IronGolemPeaceMixin`). A throne golem still fights whoever struck its ruler. Clockwork, earth and goblin robot golems keep their own rules.
+- **Ladder hatches**: an open trapdoor is a plate on one side of its block. Paths down a ladder through a trapdoor (ours, `Climbing`, and MCA's own, new `McaPathPlateMixin`) no longer go in or out through the plate's side, where the NPC walked into it and stuck, gave its foe up as out of reach and took it up again (Stamen on Selholm's watchtower crying "Creeper!" and "seen off" over and over) (`Climbing.unplated`).
+- Built; not played. The creeper itself wasn't in the saved chunks (no entities there), so where it stood is unknown.

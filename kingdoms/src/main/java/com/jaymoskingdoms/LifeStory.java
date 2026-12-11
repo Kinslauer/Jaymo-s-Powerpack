@@ -3355,7 +3355,13 @@ public final class LifeStory {
 		}
 		if (GEARED.contains(start) && cls != null) {
 			// (a drifter with no class yet has no class's gear)
+			boolean dressed = dressesOwn(start, landed, realm, cls);
 			for (ItemStack stack : Classes.gear(cls, option)) {
+				if (dressed && worn(stack)) {
+					// (Andy 2026-12-11, a sworn Brute with a berserker's chest and a second shield in the pack: "I only get the
+					// weapons, the realm gear would be what I have realistically") an easy start's own wear is all they wear
+					continue;
+				}
 				equip(player, stack.copy());
 			}
 		}
@@ -3525,6 +3531,29 @@ public final class LifeStory {
 				give(player, arm);
 			}
 		}
+	}
+
+	/**
+	 * Whether an easy start ({@link Mark#EASY}) puts {@code player} in its own wear, so their class's gear adds only its
+	 * weapons and tools, no second set of armour or shield: a sworn recruit in the realm's kit, a farmhand in the farm's.
+	 * A sworn recruit the realm leaves in their robes ({@link #recruitAs} 0) keeps their class's, and a farmhand who woke
+	 * somewhere else has no farm wear to put on.
+	 */
+	static boolean dressesOwn(Start start, Start landed, @Nullable Faction realm, Classes.@Nullable PlayerClass cls) {
+		if (terms(start).mark() != Mark.EASY) {
+			return false;
+		}
+		return switch (start) {
+			case SWORN -> realm == null || recruitAs(cls) != 0;
+			case VILLAGE -> landed == Start.VILLAGE;
+			default -> false;
+		};
+	}
+
+	/** Whether {@code stack} is something worn: a piece of armour, or a shield. */
+	private static boolean worn(ItemStack stack) {
+		Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
+		return equippable != null && equippable.slot().isArmor() || stack.is(Items.SHIELD) || stack.has(DataComponents.BLOCKS_ATTACKS);
 	}
 
 	/** Which of a realm's guards a sworn recruit of {@code cls} is dressed as ({@link GuardKit#recruit}); 0, one who keeps their robes. */

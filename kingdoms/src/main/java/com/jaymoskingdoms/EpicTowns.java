@@ -2,12 +2,14 @@ package com.jaymoskingdoms;
 
 import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -18,10 +20,12 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiRecord;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
@@ -36,6 +40,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -61,7 +66,7 @@ public final class EpicTowns {
 	static final int START_SEARCH = 4;
 	/** The most starts that pass those checks to look at the ground under (each loads its chunks) before giving up. */
 	static final int GROUND_LOOKS = 3;
-	/** The most time (ms) the search may take on the server thread: each try lays a whole town out and has its rivers checked. */
+	/** The most time (ms) the background search may take: each try lays a whole town out and has its rivers checked. */
 	static final long SEARCH_MS = 2000;
 	/**
 	 * Only an Epic town is crowned (Andy, 2026-11-18): where none can be raised at the spot, the nearest one world
@@ -79,6 +84,23 @@ public final class EpicTowns {
 	private static @Nullable Far far;
 
 	private record Far(ChunkPos chunk, long since) {
+	}
+
+	/**
+	 * The towns being laid out for each spot (its chunk, packed), on a background thread ({@link #layOut}): a town's layout
+	 * (a jigsaw village with every piece's ground height worked out from the noise) once held the server thread a whole
+	 * minute, inside a whaler start's packet, and the watchdog killed the server. Read only once done.
+	 */
+	private static final Map<Long, Laying> LAYING = new HashMap<>();
+	/** Spots whose kingdom was asked for by a caller that asks only once ({@link #foundLater}): asked again each try until their towns are laid out. */
+	private static final List<BlockPos> LATER = new ArrayList<>();
+
+	/** The town being laid out round a spot, and its starts as they come (nearest first, at most {@link #GROUND_LOOKS}). */
+	private record Laying(Holder.Reference<Structure> holder, String id, CompletableFuture<List<Laid>> starts) {
+	}
+
+	/** A town laid out at a start chunk, not yet placed. */
+	private record Laid(ChunkPos chunk, StructureStart start) {
 	}
 
 	/** How often (ticks) and how long (ticks) a background {@link #seek} tries. */
@@ -119,6 +141,8 @@ public final class EpicTowns {
 			far = null;
 			PASSED.clear();
 			RAISE_FAILED.clear();
+			LAYING.clear();
+			LATER.clear();
 		});
 	}
 
@@ -177,8 +201,20 @@ public final class EpicTowns {
 	}
 
 	private static void seekTick(net.minecraft.server.MinecraftServer server) {
+		if (server.getTickCount() % SEEK_EVERY != 0) {
+			return;
+		}
+		if (!LATER.isEmpty()) {
+			ServerLevel level = Factions.level(server);
+			for (BlockPos at : List.copyOf(LATER)) {
+				KingdomEvents.foundTown(level, at);
+				if (!laying(at)) {
+					LATER.remove(at);
+				}
+			}
+		}
 		BlockPos from = seeking;
-		if (from == null || server.getTickCount() % SEEK_EVERY != 0) {
+		if (from == null) {
 			return;
 		}
 		ServerLevel level = Factions.level(server);
@@ -212,18 +248,84 @@ public final class EpicTowns {
 		return "minecraft:village_plains";
 	}
 
-	/** A new kingdom in a town raised at {@code at}; null (nothing raised) if no town would do there. */
+	/**
+	 * A new kingdom in a town raised at {@code at}; null (nothing raised) if no town would do there, or while its towns are
+	 * still being laid out in the background ({@link #laying}: asked again later). The layout never runs on the server
+	 * thread; only the checks of the land under the towns laid out, and the placing, do.
+	 */
 	static @Nullable Faction found(ServerLevel level, BlockPos at) {
-		String id = villageFor(Palette.at(level, at));
-		Optional<Holder.Reference<Structure>> holder = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(Identifier.parse(id));
-		if (holder.isEmpty()) {
-			return null;
-		}
 		ChunkPos centre = ChunkPos.containing(at);
 		// (a spot already tried is not laid out again: a job waiting on a kingdom asks each second)
 		if (RAISE_FAILED.contains(centre.pack())) {
 			return null;
 		}
+		Laying laying = LAYING.get(centre.pack());
+		if (laying == null) {
+			String id = villageFor(Palette.at(level, at));
+			Optional<Holder.Reference<Structure>> holder = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(Identifier.parse(id));
+			if (holder.isEmpty()) {
+				return null;
+			}
+			LAYING.put(centre.pack(), new Laying(holder.get(), id, layOut(level, holder.get(), centre)));
+			return null;
+		}
+		if (!laying.starts().isDone()) {
+			return null;
+		}
+		LAYING.remove(centre.pack());
+		RAISE_FAILED.add(centre.pack());
+		String id = laying.id();
+		List<Laid> laid;
+		try {
+			laid = laying.starts().join();
+		} catch (RuntimeException e) {
+			JaymosKingdoms.LOGGER.warn("The {} by {} couldn't be laid out", id, at, e);
+			laid = List.of();
+		}
+		StructureStart start = null;
+		ChunkPos origin = null;
+		int looks = 0;
+		for (Laid tried : laid) {
+			if (wet(level, tried.start())) {
+				if (++looks >= GROUND_LOOKS) {
+					break;
+				}
+				continue;
+			}
+			start = tried.start();
+			origin = tried.chunk();
+			break;
+		}
+		if (start == null) {
+			JaymosKingdoms.LOGGER.info("No {} would generate by {} ({} spots in water)", id, at, looks);
+			return null;
+		}
+		place(level, laying.holder().value(), start, origin);
+		return crown(level, start, id);
+	}
+
+	/** Whether the towns for a kingdom at {@code at} are still being laid out, or are laid out and not yet looked at ({@link #found}). */
+	static boolean laying(BlockPos at) {
+		return LAYING.containsKey(ChunkPos.containing(at).pack());
+	}
+
+	/**
+	 * {@link KingdomEvents#foundTown} for a caller that asks only once: if its towns are still being laid out, it is asked
+	 * again each {@link #SEEK_EVERY} ticks until they are, and the kingdom founded then.
+	 */
+	static void foundLater(ServerLevel level, BlockPos at) {
+		KingdomEvents.foundTown(level, at);
+		if (laying(at) && !LATER.contains(at)) {
+			LATER.add(at);
+		}
+	}
+
+	/**
+	 * Lays {@code holder}'s town out at the chunks round {@code centre}, nearest first, on a background thread, as world
+	 * generation lays structures out (by the Overworld's ground, read here on the server thread): the first
+	 * {@link #GROUND_LOOKS} that will start, within {@link #SEARCH_MS}. Nothing is placed.
+	 */
+	private static CompletableFuture<List<Laid>> layOut(ServerLevel level, Holder.Reference<Structure> holder, ChunkPos centre) {
 		List<ChunkPos> around = new ArrayList<>();
 		for (int dx = -START_SEARCH; dx <= START_SEARCH; dx++) {
 			for (int dz = -START_SEARCH; dz <= START_SEARCH; dz++) {
@@ -231,36 +333,26 @@ public final class EpicTowns {
 			}
 		}
 		around.sort(java.util.Comparator.comparingInt(c -> (c.x() - centre.x()) * (c.x() - centre.x()) + (c.z() - centre.z()) * (c.z() - centre.z())));
-		StructureStart start = null;
-		ChunkPos origin = null;
-		int looks = 0;
-		long until = System.nanoTime() + SEARCH_MS * 1_000_000L;
-		for (ChunkPos c : around) {
-			if (System.nanoTime() > until) {
-				break;
-			}
-			StructureStart tried = GrandSeats.generate(level, holder.get(), c);
-			if (tried == null) {
-				continue;
-			}
-			if (wet(level, tried)) {
-				if (++looks >= GROUND_LOOKS) {
+		// (in a One Dimension world, the Overworld band's own generator: GrandSeats#generate)
+		Stacked.Ground ground = Stacked.overworldGround(level);
+		ResourceKey<Level> dimension = level.dimension();
+		RegistryAccess registries = level.registryAccess();
+		StructureTemplateManager templates = level.getStructureTemplateManager();
+		long seed = level.getSeed();
+		return CompletableFuture.supplyAsync(() -> {
+			List<Laid> laid = new ArrayList<>();
+			long until = System.nanoTime() + SEARCH_MS * 1_000_000L;
+			for (ChunkPos c : around) {
+				if (laid.size() >= GROUND_LOOKS || System.nanoTime() > until) {
 					break;
 				}
-				continue;
+				StructureStart tried = GrandSeats.generate(dimension, registries, templates, seed, holder, c, ground);
+				if (tried != null) {
+					laid.add(new Laid(c, tried));
+				}
 			}
-			start = tried;
-			origin = c;
-			break;
-		}
-		if (start == null) {
-			JaymosKingdoms.LOGGER.info("No {} would generate by {} ({} spots in water)", id, at, looks);
-			RAISE_FAILED.add(centre.pack());
-			return null;
-		}
-		RAISE_FAILED.add(centre.pack());
-		place(level, holder.get().value(), start, origin);
-		return crown(level, start, id);
+			return laid;
+		}, Util.backgroundExecutor());
 	}
 
 	/** A new kingdom in {@code start}, a town made in its chunks, round its bell; null if no building there will do. */
@@ -318,9 +410,9 @@ public final class EpicTowns {
 		return Scout.find(level, towns(level), from, FAR_RINGS, chunk -> PASSED.contains(chunk.pack()));
 	}
 
-	/** Whether a far town is being waited on or another is still to look at ({@link #foundFar}). */
+	/** Whether the towns at {@code from} are still being laid out ({@link #laying}), a far town is being waited on, or another is still to look at ({@link #foundFar}). */
 	static boolean farLeft(ServerLevel level, BlockPos from) {
-		return far != null || nextFar(level, from) != null;
+		return laying(from) || far != null || nextFar(level, from) != null;
 	}
 
 	/**

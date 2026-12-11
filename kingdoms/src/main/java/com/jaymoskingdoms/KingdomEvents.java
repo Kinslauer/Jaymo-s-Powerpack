@@ -267,11 +267,12 @@ public final class KingdomEvents {
 	/**
 	 * A kingdom where no village stands: an Epic town is raised there for it ({@link EpicTowns}), and if none will do, the
 	 * nearest one further out is looked for, a try at a time ({@link EpicTowns#foundFar}). Never a lone castle: null if
-	 * none stands ready yet (asked again later), when {@link EpicTowns#farLeft} says if there is any left to look at.
+	 * none stands ready yet (asked again later), when {@link EpicTowns#farLeft} says if there is any left to look at. While
+	 * the town there is still being laid out ({@link EpicTowns#laying}) no further one is looked for.
 	 */
 	static @Nullable Faction foundTown(ServerLevel level, BlockPos at) {
 		Faction town = EpicTowns.found(level, at);
-		return town != null ? town : EpicTowns.foundFar(level, at);
+		return town != null || EpicTowns.laying(at) ? town : EpicTowns.foundFar(level, at);
 	}
 
 	/** A new kingdom at {@code capital}: named, coloured, its land claimed, its banner raised, its king and guards. */

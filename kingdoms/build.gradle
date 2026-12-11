@@ -114,6 +114,9 @@ dependencies {
 	// Alex's Caves Continued (LGPL-3.0; in Powers' pack): AlexsCavesCompat and mixin/alexscaves place its cave biomes mostly
 	// under Mohknee. Compiled against (the same version as Powers' pack), never required.
 	compileOnly "maven.modrinth:alexs-caves-continued:dq5bmMF9"
+	// Cube Animals (in Powers' pack, unchanged): mixin/cubeanimals gives mannequins its toucan and chameleon holder
+	// interfaces so its player renderer hook can draw them. Compiled against (the same file as Powers' pack), never required.
+	compileOnly "curse.maven:cube-animals-1550917:9411257"
 	// (TierHiding) JEI, the same version as Powers' pack: what is beyond a player's world tier is taken off its list. Touched
 	// only through client/compat/TierJei (its jei_mod_plugin entrypoint), never required.
 	compileOnly "maven.modrinth:jei:wQJNj1C5"
