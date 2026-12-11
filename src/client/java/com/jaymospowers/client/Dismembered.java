@@ -135,6 +135,8 @@ public final class Dismembered {
 
 	private static final Map<ModelPart, Function<String, ModelPart>> LOOKUPS = new WeakHashMap<>();
 	private static final List<ModelPart> HIDDEN = new ArrayList<>();
+	/** Parts the model had hidden that are drawn for this draw (an illager's own arms while it holds them folded). */
+	private static final List<ModelPart> SHOWN = new ArrayList<>();
 	private static final List<ModelPart> SKIPPED = new ArrayList<>();
 	private static @Nullable Entity cameraBefore;
 
@@ -347,10 +349,20 @@ public final class Dismembered {
 			return root.getChild(name);
 		}
 		try {
+			if (rebuilt(root)) {
+				// a resource pack's model (Entity Model Features) swaps its parts' children as it changes variant: a lookup
+				// kept from an earlier draw would find parts no longer drawn
+				return root.createPartLookup().apply(name);
+			}
 			return LOOKUPS.computeIfAbsent(root, ModelPart::createPartLookup).apply(name);
 		} catch (RuntimeException e) {
 			return null;
 		}
+	}
+
+	/** Whether {@code root} is a model Entity Model Features built (whose children can change between draws). */
+	static boolean rebuilt(ModelPart root) {
+		return root.getClass().getName().startsWith("traben.entity_model_features.");
 	}
 
 	public static void extract(LivingEntity entity, EntityRenderState state) {
@@ -432,6 +444,10 @@ public final class Dismembered {
 			prepareCutModel(model, renderState, torsoCutModel);
 			return;
 		}
+		// the pits of chunks taken out are posed from the model they sit in
+		if (Gouges.rig(model)) {
+			return;
+		}
 		ModelPart root = model.root();
 		// (gore 6) vaporized: the parts the unmaking has reached shrink away
 		Vaporized.crumble(root, renderState);
@@ -460,6 +476,8 @@ public final class Dismembered {
 				own.xRot = 0.0F;
 				own.yRot = 0.0F;
 				own.zRot = 0.0F;
+				// an illager whose arms are folded has its own arms hidden (only the folded pair shows): the cut one is drawn
+				showPart(own);
 			}
 			for (String name : names(only)) {
 				ModelPart part = find(root, name);
@@ -472,12 +490,7 @@ public final class Dismembered {
 					part.zRot = 0.0F;
 				}
 			}
-			for (ModelPart part : root.getAllParts()) {
-				if (!keep.contains(part) && !part.skipDraw) {
-					part.skipDraw = true;
-					SKIPPED.add(part);
-				}
-			}
+			keepOnly(root, keep);
 			return;
 		}
 		Integer broken = renderState.getData(BROKEN);
@@ -487,6 +500,10 @@ public final class Dismembered {
 		}
 		if (gait != null && model instanceof HumanoidModel<?> && renderState instanceof LivingEntityRenderState living) {
 			walk(root, living, gait, broken == null ? 0 : broken);
+		}
+		// chunks taken out of the body: holes in its boxes for this draw (blood off and streamer safe leave none on the state)
+		if (!com.jaymospowers.client.wounds.ProstheticLayer.owns(model)) {
+			Gouges.punch(model, renderState);
 		}
 		Integer missing = renderState.getData(MISSING);
 		// streamer safe: living bodies are drawn whole
@@ -509,6 +526,9 @@ public final class Dismembered {
 			return;
 		}
 		Integer stubs = model instanceof HumanoidModel<?> ? renderState.getData(STUBS) : null;
+		if ((missing & (Dismember.RIGHT_ARM | Dismember.LEFT_ARM)) != 0) {
+			unfoldArms(root);
+		}
 		for (int part : Dismember.PARTS) {
 			if ((missing & part) != 0) {
 				boolean stub = stubs != null && (stubs & part) != 0;
@@ -561,12 +581,7 @@ public final class Dismembered {
 				}
 			}
 		}
-		for (ModelPart part : root.getAllParts()) {
-			if (!keep.contains(part) && !part.skipDraw) {
-				part.skipDraw = true;
-				SKIPPED.add(part);
-			}
-		}
+		keepOnly(root, keep);
 		Halves.keep(root, side);
 	}
 
@@ -607,12 +622,7 @@ public final class Dismembered {
 				}
 			}
 		}
-		for (ModelPart part : root.getAllParts()) {
-			if (!keep.contains(part) && !part.skipDraw) {
-				part.skipDraw = true;
-				SKIPPED.add(part);
-			}
-		}
+		keepOnly(root, keep);
 		Halves.keepDiagonal(root, diagonal, true);
 	}
 
@@ -896,6 +906,64 @@ public final class Dismembered {
 	}
 
 	/** Hides {@code part} until the model's drawn ({@link #restore}). */
+	/**
+	 * Draws only {@code keep} (a severed part and what hangs off it) of the model at {@code root}. Andy (2026-12-11): a
+	 * pillager's cut-off part "flew still attached to an invisible torso". Fresh Animations rebuilds the illagers as boxes
+	 * hung under vanilla's part names (a head's face, a body's coat, a leg's lower leg), and only the named parts' own
+	 * boxes were skipped, so the rest of the body came along. Now whatever isn't kept is hidden whole, with everything
+	 * under it; only a part that the kept one hangs from is drawn without its own boxes.
+	 */
+	private static void keepOnly(ModelPart root, Set<ModelPart> keep) {
+		for (ModelPart part : root.getAllParts()) {
+			if (keep.contains(part) || part == root) {
+				continue;
+			}
+			boolean holdsKept = false;
+			for (ModelPart below : part.getAllParts()) {
+				if (below != part && keep.contains(below)) {
+					holdsKept = true;
+					break;
+				}
+			}
+			if (holdsKept) {
+				if (!part.skipDraw) {
+					part.skipDraw = true;
+					SKIPPED.add(part);
+				}
+			} else {
+				hidePart(part);
+			}
+		}
+		if (!keep.contains(root) && !root.skipDraw) {
+			root.skipDraw = true;
+			SKIPPED.add(root);
+		}
+	}
+
+	/**
+	 * Andy (2026-12-11), on pillagers: "an arm came off but the body still had both arms". An illager draws its arms folded
+	 * across its chest as one more part ({@code arms}, with its {@code left_shoulder}) and hides its own two arms while they
+	 * are. A body that lost an arm can't fold them: the folded pair is hidden and the arm it still has hangs at its side.
+	 */
+	private static void unfoldArms(ModelPart root) {
+		ModelPart folded = root.hasChild("arms") ? root.getChild("arms") : null;
+		if (folded == null || !folded.visible) {
+			return;
+		}
+		hidePart(folded);
+		for (int arm : new int[] {Dismember.RIGHT_ARM, Dismember.LEFT_ARM}) {
+			showPart(limb(root, arm));
+		}
+	}
+
+	/** Shows {@code part} for this draw if its model had it hidden (put back by {@link #restore}). */
+	static void showPart(@Nullable ModelPart part) {
+		if (part != null && !part.visible) {
+			part.visible = true;
+			SHOWN.add(part);
+		}
+	}
+
 	public static void hidePart(@Nullable ModelPart part) {
 		if (part != null && part.visible) {
 			part.visible = false;
@@ -929,6 +997,13 @@ public final class Dismembered {
 			}
 			HIDDEN.clear();
 		}
+		if (!SHOWN.isEmpty()) {
+			for (ModelPart part : SHOWN) {
+				part.visible = false;
+			}
+			SHOWN.clear();
+		}
+		Gouges.clear();
 		if (!SKIPPED.isEmpty()) {
 			for (ModelPart part : SKIPPED) {
 				part.skipDraw = false;
@@ -1002,6 +1077,7 @@ public final class Dismembered {
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	private static void registerCutFaces() {
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> helper.register((RenderLayer) new CutLayer(renderer)));
+		Gouges.register();
 		hookCorpses();
 	}
 
@@ -1143,6 +1219,7 @@ public final class Dismembered {
 	private static void corpseBody(Entity corpse, EntityRenderState state) {
 		state.setData(SEVERED_CUT, null);
 		int missing = corpseMissingBits(corpse, state);
+		Gouges.corpse(corpse, state, missing);
 		// a body split head to toe lies as the half it kept (Halves; Kitchen hides that side's arm and leg)
 		int split = missing & Dismember.CLEAVES;
 		state.setData(SPLIT, split == 0 || BloodSettings.streamerSafe() ? null : split);
@@ -1174,6 +1251,11 @@ public final class Dismembered {
 	private static void submitPlayerCorpse(AvatarRenderState avatar, Object[] args) {
 		if (BloodSettings.off() || BloodSettings.streamerSafe()) {
 			return;
+		}
+		Gouges.Gouged gouged = avatar.getData(Gouges.KEY);
+		if (gouged != null && args.length >= 4 && args[0] instanceof PlayerModel gougedBody && args[1] instanceof PoseStack gougedPose
+			&& args[2] instanceof SubmitNodeCollector gougedCollector && args[3] instanceof Integer gougedLight) {
+			Gouges.submit(gougedBody, gouged, avatar, gougedPose, gougedCollector, gougedLight, OverlayTexture.NO_OVERLAY, avatar.outlineColor);
 		}
 		CutState cuts = avatar.getData(CUTS);
 		if (cuts == null || args.length < 4 || !(args[0] instanceof PlayerModel body) || !(args[1] instanceof PoseStack poseStack)
@@ -1337,7 +1419,7 @@ public final class Dismembered {
 	}
 
 	@SuppressWarnings("unchecked")
-	private static CutKind resolveCorpse(Entity corpse) {
+	static CutKind resolveCorpse(Entity corpse) {
 		try {
 			boolean playerCorpse = corpseIsPlayer != null && Boolean.TRUE.equals(corpseIsPlayer.invoke(corpse));
 			if (playerCorpse) {
@@ -1441,7 +1523,7 @@ public final class Dismembered {
 
 	// ---- MCA active model lookup (safe with or without MCA installed) ------------------------------------------------
 
-	private static final class McaRef {
+	static final class McaRef {
 		private static final boolean LOADED = FabricLoader.getInstance().isModLoaded("mca");
 		private static final Map<Object, @Nullable Model<?>> SKIN_MODELS = Collections.synchronizedMap(new WeakHashMap<>());
 		private static @Nullable Method isActive;
@@ -1489,7 +1571,7 @@ public final class Dismembered {
 
 	// ---- Cut-face model geometry (built once per entity model from its own cube bounds) ------------------------------
 
-	private static @Nullable ModelPart findTorso(ModelPart root) {
+	static @Nullable ModelPart findTorso(ModelPart root) {
 		for (String name : TORSO_NAMES) {
 			ModelPart found = find(root, name);
 			if (found != null) {
@@ -1809,7 +1891,7 @@ public final class Dismembered {
 	}
 
 	@SuppressWarnings({"unchecked", "rawtypes"})
-	private static void syncFromParent(Model<?> parent, Object state, ModelPart[] sources, ModelPart[] targets) {
+	static void syncFromParent(Model<?> parent, Object state, ModelPart[] sources, ModelPart[] targets) {
 		try {
 			((Model) parent).setupAnim(state);
 		} catch (RuntimeException ignored) {

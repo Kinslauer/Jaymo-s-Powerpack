@@ -266,6 +266,57 @@ public final class Gibs {
 		}
 	}
 
+	/** A chunk of flesh hacked out ({@link #fleshChunk}): how big beside a blast's chunk, how long it lies (ticks), how hard it flies. */
+	static final float FLESH_CHUNK_SIZE = 0.45F;
+	static final int FLESH_CHUNK_LIFE_MIN = 300, FLESH_CHUNK_LIFE_MAX = 600;
+	static final double FLESH_CHUNK_SPEED = 0.45;
+
+	/**
+	 * Andy (2026-12-11): "there should be chunks of flesh taken out of bodies". A heavy blow (a big blade or axe hit, claws
+	 * or teeth, a blast) took a chunk out of {@code body} (a living one or a corpse) at {@code at}: the piece that came out
+	 * flies a little way off toward {@code away} (flat) and lies there a while, a small lump of the body's own skin and meat
+	 * ({@link Gib#CHUNK}, drawn from the body's model like a blast's chunks, plain meat off a body the client can't rebuild).
+	 * A body with nothing soft in it (bones, machines, slimes) throws nothing. Jaymo's Powers calls it by name. True if a
+	 * chunk was thrown.
+	 */
+	public static boolean fleshChunk(Entity body, Vec3 at, Vec3 away) {
+		if (!(body.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		Insides insides;
+		String look;
+		double width;
+		if (body instanceof CorpseEntity corpse) {
+			insides = Insides.of(corpse);
+			look = corpse.look();
+			EntityType<?> type = corpse.sourceType();
+			width = type == null ? corpse.getBbWidth() : type.getWidth() * corpse.bodyScale();
+		} else if (body instanceof LivingEntity mob) {
+			look = Corpses.look(mob);
+			insides = Insides.of(mob, CorpseKind.of(mob), mob.getType(), mob instanceof Player, false, look,
+				mob instanceof Player ? mob.getStringUUID() : "");
+			width = mob.getBbWidth();
+		} else {
+			return false;
+		}
+		if (!insides.soft() || width < GORE_MIN_WIDTH) {
+			return false;
+		}
+		RandomSource random = level.getRandom();
+		Vec3 flat = away.multiply(1.0, 0.0, 1.0);
+		flat = flat.lengthSqr() < 1.0E-4 ? Vec3.ZERO : flat.normalize();
+		Gib gib = new Gib(GIB, level);
+		gib.snapTo(at.x, at.y, at.z, random.nextFloat() * 360.0F, 0.0F);
+		double angle = random.nextDouble() * Math.PI * 2.0;
+		double out = GIB_SPEED * FLESH_CHUNK_SPEED * (0.6 + random.nextDouble() * 0.4);
+		gib.setDeltaMovement((flat.x * 0.7 + Math.cos(angle) * 0.3) * out, GIB_HOP * FLESH_CHUNK_SPEED * (0.8 + random.nextDouble() * 0.5),
+			(flat.z * 0.7 + Math.sin(angle) * 0.3) * out);
+		gib.setUp(look, goreSize(width) * FLESH_CHUNK_SIZE, FLESH_CHUNK_LIFE_MIN + random.nextInt(FLESH_CHUNK_LIFE_MAX - FLESH_CHUNK_LIFE_MIN + 1));
+		gib.setPiece(Gib.CHUNK, insides.blood());
+		level.addFreshEntity(gib);
+		return true;
+	}
+
 	/** Guts a man's living body spills cut through the trunk ({@link #livingGuts}): organs, and ropes of gut (one more at random). */
 	static final int LIVING_ORGANS = 2, LIVING_GUT_ROPES = 2;
 

@@ -433,6 +433,37 @@ public final class KitchenCompat {
 		return true;
 	}
 
+	private static java.lang.reflect.@Nullable Method fleshChunkMethod;
+	private static boolean fleshChunkLooked;
+
+	/**
+	 * A heavy blow took a chunk out of {@code body} (living or a corpse) at {@code at} ({@code WoundMarks#GOUGES}): Kitchen
+	 * throws the piece off toward {@code away} ({@code Gibs.fleshChunk}, by reflection, so an older Kitchen without it is
+	 * fine). True if it did.
+	 */
+	public static boolean fleshChunk(Entity body, net.minecraft.world.phys.Vec3 at, net.minecraft.world.phys.Vec3 away) {
+		if (!LOADED) {
+			return false;
+		}
+		if (!fleshChunkLooked) {
+			fleshChunkLooked = true;
+			try {
+				fleshChunkMethod = Class.forName("com.jaymoskitchen.corpse.Gibs").getMethod("fleshChunk", Entity.class,
+					net.minecraft.world.phys.Vec3.class, net.minecraft.world.phys.Vec3.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				fleshChunkMethod = null;
+			}
+		}
+		if (fleshChunkMethod == null) {
+			return false;
+		}
+		try {
+			return (boolean) fleshChunkMethod.invoke(null, body, at, away);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return false;
+		}
+	}
+
 	private static java.lang.reflect.@Nullable Method skullCrushedMethod;
 	private static boolean skullCrushedLooked;
 
@@ -1201,6 +1232,10 @@ public final class KitchenCompat {
 				.getMethod("addOnHit", java.util.function.BiConsumer.class);
 			addOnHit.invoke(null, bleed);
 			addOnHit.invoke(null, crush);
+			// a heavy blade, axe or claw takes a chunk out of a body lying dead too (WoundMarks#corpseHit)
+			java.util.function.BiConsumer<Entity, java.util.Map.Entry<net.minecraft.world.damagesource.DamageSource, Float>> gouge =
+				(corpse, blow) -> com.jaymospowers.core.wounds.WoundMarks.corpseHit(corpse, blow.getKey(), blow.getValue());
+			addOnHit.invoke(null, gouge);
 		} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
 			// an older Kitchen that doesn't say when a body is hit: the dead don't bleed
 		}

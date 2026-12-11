@@ -12,6 +12,7 @@
 		"VertexBufferGrowthMixin",
 		"StaggerLivingEntityRendererMixin",
 		"ModelCubeAccessor",
+		"GougeCubeMixin",
 		"HalcyonCarryMixin",
 		"CloudFloorMixin",
 		"ByteBufferBuilderAccessor",
