@@ -14179,3 +14179,11 @@ The server no longer crashes when a corpse that lost a limb or its head had more
 ## 0.33.14 (2026-12-11): Fix a server crash from ground fights (#3119)
 
 The server no longer crashes when a mob fighting someone on the ground strikes or lunges and the blow sets off another ground fight in the same moment.
+
+## 0.33.15 (2026-12-11): nanites - legs form as a swarm ball, Shift+Space six legs, ] wheel reopens the last ring (#3120)
+
+- **Legs form** (Andy 2026-12-11, round 3: "the legs should become a swarm visible just like the named ability"): the wispy tail is gone. Where the legs were hangs a buzzing ball of swarm cubes, churning like the scout swarm, from the hips to the ground and a little wider than you, in your legs' own colours (worn leggings and boots mixed in), amethyst glinting now and then. Moving, it streams out behind you. Going in, the two legs burst into cubes that gather into the ball; going back to the body, the ball regathers into legs and settles as cubes into skin.
+- **Six legs**: unchanged. Shift+Space in the legs form pulls them out (anywhere, energy and grip rules as before); Shift+Space again draws them back in, down to the legs form. The rise key still works too; the control hints show both.
+- **] wheel**: opens on the ring you were last in (Main, Skills, Gestures, Utility, Draughts or Powers). If the last pick opened a menu of its own (nanite powers, expressions, scouter modes, Arsenal places, horse or dog wheel), ] opens that menu again; right click in it steps back out to the ring it came from. The nanite wheel no longer reacts to the key that opened it while that key is still held.
+- Classes: client look/NaniteTail (swarm ball replaces the tail chain cubes and shedding), NanoInput (Shift+Space rise/settle), look/ControlHints, ActionWheelScreen (last ring and last menu kept, stepBack, ObjectShare jaymospowers:wheel_back), ExpressionWheelScreen, ScouterModeWheelScreen, ArsenalPlacesScreen, PowerWheel (right click back, opener guard), JaymosPowersClient.
+- Built; screenshot test run in a cloud client (no MCA, no shaders); keys and wheel not played; not played in the full pack.
