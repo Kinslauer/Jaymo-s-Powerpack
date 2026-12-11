@@ -305,15 +305,17 @@ public final class Wars {
 
 	/**
 	 * The oldest war under way (lowest id, booked before {@code war}) whose pledges already set {@code war}'s two
-	 * principals against each other, or null. It applies only when each of {@code war}'s principals is either one of
-	 * that older war's two principals or heads its own side (itself if free, else its top) with a pledge in that older
-	 * war ({@link GreatWars#pledgeOf}), at least one of them holds such a pledge, and the two sides they get are
-	 * opposite. Those are the repeats the old adopt step booked between realms pledged to two sides of one war.
-	 * A genuine war isn't hit: a realm that reaches a side of the older war only through an overlord (a fiefdom made
-	 * mid-war by a ruler killed, a horde, a grim site or a command) gets no side here, so a war it declared while free
-	 * stands; and a free realm that holds no pledge in the older war can't match unless it is one of its principals.
+	 * principals against each other, or null. Only a war booked with no warm-up ({@code declaredAt == startsAt}: the old
+	 * adopt step's, or an operator's skip-warmup declaration) can be such a repeat; a war declared the usual way always
+	 * had a warm-up, so it is never folded. Each of {@code war}'s principals must be one of the older war's principals,
+	 * or a free realm holding its own pledge in that older war ({@link GreatWars#pledgeOf}); at least one must be pledged,
+	 * and the two sides must be opposite. A realm's overlord never lends it a side: a fiefdom made mid-war (a ruler
+	 * killed, a horde, a grim site, a command) keeps the war it declared while free.
 	 */
 	static @Nullable War absorbedBy(MinecraftServer server, War war) {
+		if (war.declaredAt() != war.startsAt()) {
+			return null;
+		}
 		int p = war.attacker().principal(), q = war.defender().principal();
 		War oldest = null;
 		for (War older : WarData.wars(server)) {
@@ -330,9 +332,8 @@ public final class Wars {
 	}
 
 	/**
-	 * The principal of the side of {@code older} that {@code faction} is set on by being its principal or by a pledge in
-	 * it held by the realm heading {@code faction}'s side (itself if free, else its top), or -1. An overlord's side
-	 * alone gives nothing: vassalage can come mid-war and doesn't make a war declared before it a repeat.
+	 * The principal of the side of {@code older} that {@code faction} is on as one of its principals, or by its own pledge
+	 * in it while it is free; else -1. An overlord's side (or its pledge) gives nothing: vassalage can come mid-war.
 	 */
 	private static int pledgedSide(MinecraftServer server, War older, int faction) {
 		Faction f = Factions.get(server, faction);
@@ -342,8 +343,10 @@ public final class Wars {
 		if (older.involves(faction)) {
 			return faction;
 		}
-		Faction head = top(server, f);
-		GreatWars.Pledge pledge = GreatWars.pledgeOf(server, head.id());
+		if (f.overlord() >= 0) {
+			return -1;
+		}
+		GreatWars.Pledge pledge = GreatWars.pledgeOf(server, f.id());
 		return pledge != null && pledge.war() == older.id() && older.involves(pledge.principal()) ? pledge.principal() : -1;
 	}
 
