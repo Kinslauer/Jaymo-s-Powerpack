@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 07:43). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 08:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3147 Fold arms gesture on the ] wheel (Powers, Kingdoms, 2026-12-11)
 - [ ] #3146 throne golem only in a throne room, guards and golems at peace, ladder hatches (Kingdoms, 2026-12-11)
 - [ ] #3144 no steel ring from figures on screens (Powers, Kingdoms, Kitchen, 2026-12-11)
 - [ ] #3143 easy starts - only the class's weapons, no second armour set (Kingdoms, 2026-12-11)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3053 freerunning for players without Jaymo's Powers (Vanilla+) (Kitchen, 2026-12-10)
 - [ ] #3050 Downed hails: lock-on key and the hail wheel's clicks live while down (Powers, Kingdoms, 2026-12-10)
 - [ ] #3048 talk and hail wheels as trees, in the ] wheel's look (Kingdoms, 2026-12-10)
-- [ ] #3047 fish drawn as far as their bubbles show (Powers, 2026-12-10)
-- …and 1296 older ones.
+- …and 1297 older ones.
 
 ## Health
 
