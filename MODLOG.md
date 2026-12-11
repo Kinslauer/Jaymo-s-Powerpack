@@ -14199,3 +14199,9 @@ The server no longer crashes when a mob fighting someone on the ground strikes o
 ## 0.33.17 (2026-12-11): Fix server crashes from powers that change their own lists mid-tick (#3122)
 
 Several powers could crash the server when one of their moves set off another in the same moment: an ancestral dream whose trial clock ran out (every time), air combos, the Z Fighter androids, patrols and sky scenes, the Tinkerer's scenes, chrono flow and flurries, cryo flash freezes and ice picks, the Arsenal's chains, gravity barrages and plummets, and the wind's spiral and thunder dives. Each now goes through a copy of its list.
+
+## 0.33.18 (2026-12-11): poise hits twitch - a blow an enemy's poise shrugs off still shows (#3126)
+
+- **The twitch**: a Combo Clash blow a foe's poise takes (no stagger, its swing or wind-up goes on) now makes the part struck twitch, at least `HitReactions.POISE_TWITCH` (0.4) hard whatever the damage, so the hit reads as one that landed. Same for a player whose armour carries their wind-up through a blow (HyperArmor). Only the look: no shove, no stagger, nothing interrupted (`HitReactions.twitch`, from `ComboClashCompat.stunTicks`).
+- **Flinches over fighting stances**: a mob with its weapon or fists up (ArmedPose), a levelled pike (AttentionPose) or a guard (ParryPose) drew no hit flinch at all, nor its reflex or shaky block, because those stances counted as one of our poses. The flinch and those blocks are now laid over the stance, after it (`HitReactionsClient.applyOverStance`, from `ArmedModelFeatureRendererMixin`). The hurt hunch/limp stays off under a fighting stance.
+- Built; not played. GeckoLib bodies (most bosses) have no flinch rig and still don't twitch.
