@@ -16,20 +16,25 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * The nanite folk who aren't players wear the forms too (Andy's nanite pick D9): the Mad Tinkerer and his copies (the
- * {@code jaymospowers_scientist} tag), and anyone else given {@link #SWARM_TAG}. Their bodies land the nanites' way: a big
- * fall comes down on one knee with the pack's one landing look in amethyst, a smaller one gives at the knees, and neither
- * hurts. The poses are drawn on their own (MCA) bodies by the same code as a player's (ThrustPoseMixin on every humanoid
+ * {@code jaymospowers_scientist} tag), and the Swarm folk ({@link #swarm}: of the Swarm heritage, or given {@link #SWARM_TAG}).
+ * Their bodies land the nanites' way: a big fall comes down on one knee with the pack's one landing look in amethyst, a
+ * smaller one gives at the knees, and neither hurts. The poses are drawn on their own (MCA) bodies by the same code as a player's (ThrustPoseMixin on every humanoid
  * model). His other works in the world (the swarm at his side, the wall, the bridge, the pulse and the decoy) are Tock's,
  * TockWorks.
  * <p>
  * Those who fight use the long punch and the barrage (Andy's nanite pick u4, 2026-12-10): a foe a few blocks off gets the
  * arm shot out at it ({@link NanoPunch#punch(Mob, LivingEntity)}), and a punch that lands near enough is followed by a barrage.
- * Swarm folk ({@link #SWARM_TAG}) rise on six nanite legs to come over walls after you ({@link #RISEN}): drawn by the Octo
+ * Swarm folk ({@link #swarm}) rise on six nanite legs to come over walls after you ({@link #RISEN}): drawn by the Octo
  * arms' code on any humanoid (RigOctoClient), they climb a wall in their way and settle once they're over it.
  */
 public final class NanoNpcs {
 	/** On a body that's nanites through, beside the Tinkerer's own tag. */
 	public static final String SWARM_TAG = "jaymosnanites_swarm";
+	/**
+	 * The Swarm heritage's tag, which Jaymo's Kingdoms puts on everyone of it, folk as well as players (its villagers'
+	 * {@code VillagerHeritage.born}; a Swarm player who lives on as their child leaves their old self a Swarm villager).
+	 */
+	public static final String SWARM_HERITAGE_TAG = com.jaymospowers.power.nanite.tock.TockMind.SWARM_TAG;
 	/** From this far a fall is a knee landing (blocks): the pack's big-fall mark (LandingFx). */
 	static final double KNEE_FALL = 8.0;
 
@@ -53,8 +58,15 @@ public final class NanoNpcs {
 
 	public static void init() {
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_LEVEL_TICK.register(level -> {
+			// gathered first: a blow that kills drops loot and experience, which joins the world mid-walk
+			final java.util.List<Mob> fighters = new java.util.ArrayList<>();
 			for (net.minecraft.world.entity.Entity entity : level.getAllEntities()) {
 				if (entity instanceof Mob mob && mob.isAlive() && nanite(mob)) {
+					fighters.add(mob);
+				}
+			}
+			for (Mob mob : fighters) {
+				if (mob.isAlive() && !mob.isRemoved()) {
 					fight(level, mob);
 				}
 			}
@@ -65,7 +77,7 @@ public final class NanoNpcs {
 	/** One tick of a nanite body's fighting: the long punch, a barrage after it, and (Swarm folk) rising over a wall. */
 	private static void fight(final ServerLevel level, final Mob mob) {
 		final LivingEntity foe = mob.getTarget();
-		if (mob.entityTags().contains(SWARM_TAG)) {
+		if (swarm(mob)) {
 			rise(level, mob, foe);
 		}
 		if (foe == null || !foe.isAlive() || PunchRules.barraging(mob)) {
@@ -112,8 +124,12 @@ public final class NanoNpcs {
 
 	/** Not a player, and nanites through. */
 	public static boolean nanite(final LivingEntity entity) {
-		return !(entity instanceof Player) && (entity.entityTags().contains(com.jaymospowers.power.zfighter.ZFighterAndroid.TAG)
-			|| entity.entityTags().contains(SWARM_TAG));
+		return !(entity instanceof Player) && (entity.entityTags().contains(com.jaymospowers.power.zfighter.ZFighterAndroid.TAG) || swarm(entity));
+	}
+
+	/** Swarm folk: a body of the Swarm heritage (Jaymo's Kingdoms' tag), or one given {@link #SWARM_TAG}. */
+	public static boolean swarm(final LivingEntity entity) {
+		return entity.entityTags().contains(SWARM_HERITAGE_TAG) || entity.entityTags().contains(SWARM_TAG);
 	}
 
 	/** A nanite body landing a fall that would hurt {@code damage}: it lands the nanites' way and takes none. */

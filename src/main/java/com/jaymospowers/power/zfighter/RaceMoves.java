@@ -85,12 +85,14 @@ public final class RaceMoves {
 		if (!player.isAlive() || player.isSpectator() || !player.getMainHandItem().isEmpty() || ZFighterLineage.ape(player)) {
 			return;
 		}
-		// (Andy's nanite pick p7) with the nanites in, their long punch takes over: one move on one button, the longer reach wins
-		if (com.jaymospowers.power.nanite.form.PunchRules.canPunch(player)) {
-			return;
-		}
+		// (Andy's nanite pick p7) with the nanites in, their long punch takes over the stretch (a Verdant's, a Rubber-folk's):
+		// one move on one button, the longer reach wins. A Frost-born's ice prison stays theirs.
+		boolean punchTakes = com.jaymospowers.power.nanite.form.PunchRules.canPunch(player);
 		int lineage = ZFighterLineage.of(player);
 		if (lineage == ZFighterLineage.VERDANT) {
+			if (punchTakes) {
+				return;
+			}
 			// (a Verdant Z Fighter's hold is his combo, which stretches: ZFighterStretchCombo)
 			if (!com.jaymospowers.core.Powers.has(player, ZFighterPower.INSTANCE)) {
 				stretch(player);
@@ -101,7 +103,7 @@ public final class RaceMoves {
 		} else if (lineage == ZFighterLineage.FROST) {
 			// the ice prison, once a day
 			FrostBeam.hold(player);
-		} else if (com.jaymospowers.power.nanite.form.RubberRules.rubber(player)) {
+		} else if (!punchTakes && com.jaymospowers.power.nanite.form.RubberRules.rubber(player)) {
 			// (Andy 2026-12-10, "verdant and rubber should also get the ledge grab") a Rubber-folk's arm stretches up to a ledge
 			ledge(player);
 		}
