@@ -119,6 +119,7 @@ public final class LivingRagdolls {
 				}
 			}
 		});
+		ServerPlayNetworking.registerGlobalReceiver(RagdollNet.Hurry.TYPE, (payload, ctx) -> GetUp.hurry(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(RagdollNet.LimpPose.TYPE, (payload, ctx) -> {
 			ServerPlayer player = ctx.player();
 			if (!isLimp(player)) {

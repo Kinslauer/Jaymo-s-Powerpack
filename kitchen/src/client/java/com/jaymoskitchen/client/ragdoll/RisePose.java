@@ -112,6 +112,14 @@ public final class RisePose {
 		local = new GetUp.Rise(player.level().getGameTime(), true, faceUp, headYaw);
 	}
 
+	/** The local player's own stand-in rise hurried, as the server hurries theirs ({@link GetUp#hurry}). */
+	public static void hurryLocal() {
+		Player player = Minecraft.getInstance().player;
+		if (local != null && player != null) {
+			local = local.hurried(player.level().getGameTime());
+		}
+	}
+
 	/** The rise {@code entity} is in now: the server's, or the local player's own stand-in. */
 	static GetUp.@Nullable Rise of(Entity entity) {
 		GetUp.Rise rise = GetUp.of(entity);

@@ -64,8 +64,8 @@ final class FieryAnimations {
 			if (!(PlayerAnimationAccess.getPlayerAnimationLayer(player, LAYER) instanceof Layer layer)) {
 				continue;
 			}
-			FieryCombatClient.Clip clip = player == minecraft.player && minecraft.options.getCameraType().isFirstPerson()
-				? null : FieryCombatClient.clip(player);
+			// (your own in first person only on First-person Model's body, and no roll)
+			FieryCombatClient.Clip clip = FieryCombatClient.shownClip(player);
 			if (Objects.equals(layer.shown, clip)) {
 				if (clip != null && clip.group().equals(FieryCombatClient.SWING)) {
 					// a held heavy creeps through its wind-up, then snaps on into the blow (HeavyHold)

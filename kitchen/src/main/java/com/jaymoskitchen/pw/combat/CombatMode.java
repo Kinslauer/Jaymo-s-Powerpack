@@ -319,6 +319,12 @@ public final class CombatMode {
 		/** A click waiting for its turn: its target, and when it was made (-1: none). */
 		int buffered = NO_TARGET;
 		long bufferedAt = -1L;
+		/**
+		 * A click too early even to wait ({@link #BUFFER}) with the key still held: its target, or -2 for none. It goes as
+		 * soon as the blow before is done, if the key is down then, so holding through a heavy's recovery charges the next
+		 * one (Andy, Vanilla+ 2026-12-11: "I was only able to charge one heavy axe swing").
+		 */
+		int early = -2;
 		/** The vent's evasive: blows taken towards {@link #EVASIVE_FULL}. */
 		int evasive;
 	}
@@ -405,6 +411,8 @@ public final class CombatMode {
 			if (state.readyAt - now <= BUFFER) {
 				state.buffered = target;
 				state.bufferedAt = now;
+			} else {
+				state.early = target;
 			}
 			return;
 		}
@@ -415,6 +423,7 @@ public final class CombatMode {
 		long now = player.level().getGameTime();
 		state.buffered = NO_TARGET;
 		state.bufferedAt = -1L;
+		state.early = -2;
 		Family family = family(player);
 		boolean going = now - state.lastBlowAt <= STRING_TICKS && state.index >= 0;
 		int index = going ? (state.index + 1) % family.blows() : 0;
@@ -492,6 +501,14 @@ public final class CombatMode {
 				state.bufferedAt = -1L;
 			} else if (now >= state.readyAt && (state.swing == null || state.swing.landed) && CombatStance.on(player) && !cantFight(player)) {
 				start(player, state, state.buffered);
+			}
+		}
+		if (state.early != -2) {
+			if (!HELD_DOWN.contains(player.getUUID())) {
+				// let go before its turn: it was only an early click
+				state.early = -2;
+			} else if (now >= state.readyAt && (state.swing == null || state.swing.landed) && CombatStance.on(player) && !cantFight(player)) {
+				start(player, state, state.early);
 			}
 		}
 	}
@@ -598,6 +615,7 @@ public final class CombatMode {
 		state.swing = null;
 		state.buffered = NO_TARGET;
 		state.bufferedAt = -1L;
+		state.early = -2;
 		player.removeAttached(HeavyHold.HOLD);
 		player.removeAttached(SWING);
 		Grounded.end(player);
