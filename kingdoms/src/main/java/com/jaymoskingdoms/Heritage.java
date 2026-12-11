@@ -293,7 +293,13 @@ public final class Heritage {
 		// (Andy's nanite picks B2 to B7, 2026-12-09) the Swarm: a body part nanite, a mind kept as a stack. Earned: it wakes in a
 		// Tinkerer who dies with the Mad Tinkerer's nanites in them, or who has opened every nanite power ({@link Swarms}).
 		// Never passed to children (Q2). Appended last: ordinals are in packets and life stories.
-		SWARM(true, 0, Items.AMETHYST_SHARD, Stats.Stat.WITS, Stats.Stat.AGILITY);
+		SWARM(true, 0, Items.AMETHYST_SHARD, Stats.Stat.WITS, Stats.Stat.AGILITY),
+		// (Andy 2026-12-11, nonhuman starts b2 to b6) two peoples a player can be born to on the "Raised by another people" road
+		// (LifeStory.Start#GREENSKIN, RaisedPeoples): the Hornkin, the Nether's bull-folk (HornkinBlood), and the illagers
+		// (IllagerBlood). Earned: never offered on the first page; the road makes you one and they pass to your children.
+		// Appended last: ordinals are in packets and life stories.
+		HORNKIN(true, 0, Items.GOAT_HORN, Stats.Stat.MIGHT, Stats.Stat.ENDURANCE),
+		ILLAGER(true, 0, Items.CROSSBOW, Stats.Stat.WITS, Stats.Stat.FINESSE);
 
 		/** Attribute points to spend as you like. */
 		public final int freePoints;

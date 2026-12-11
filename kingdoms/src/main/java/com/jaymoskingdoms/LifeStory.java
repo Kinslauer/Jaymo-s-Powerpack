@@ -303,7 +303,9 @@ public final class LifeStory {
 		// reborn a monster: the goblin people's forms (MonsterBorn), opened by naming a follower
 		MONSTERBORN(false),
 		// (Andy 2026-11-25, "curate a start like an adventure map") a start built by hand: WrittenStarts
-		WRITTEN(false);
+		WRITTEN(false),
+		// (Andy 2026-12-11, nonhuman starts h1 to h3) born in a haven of your own blood, taken in by its folk (RaisedPeoples)
+		HAVEN(false);
 
 		public final boolean realm;
 
