@@ -904,8 +904,8 @@ hash = "6091413174f518974b14f8ad5634e72db76c7c65923130e205a6d41f8761d0bf"
 metafile = true
 
 [[files]]
-file = "mods/jaymos-kitchen-0-8-24-mc26-4.pw.toml"
-hash = "4549fecc7c58314b5055499ddc8a06e595b9e472ebb03150afe1155836420045"
+file = "mods/jaymos-kitchen-0-8-25-mc26-4.pw.toml"
+hash = "44eb20777a6d07a30135d46e15d4bf21674dbc78b7eadfdd5c2acfb643610a87"
 metafile = true
 
 [[files]]
