@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 07:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 07:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,8 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #3144 no steel ring from figures on screens (Powers, Kingdoms, Kitchen, 2026-12-11)
 - [ ] #3143 easy starts - only the class's weapons, no second armour set (Kingdoms, 2026-12-11)
+- [ ] #3140 Foes that fled in fright fight again after a reload (Kingdoms, 2026-12-11)
+- [ ] #3139 Foes waiting their turn swing again after a reload (Kitchen, 2026-12-11)
 - [ ] #3138 Foes waiting their turn swing again after a reload (Powers, 2026-12-11)
 - [ ] #3137 Crowd fights hold their turns when players are in different dimensions (Kitchen, 2026-12-11)
 - [ ] #3136 Crowd fights hold their turns when players are in different dimensions (Powers, 2026-12-11)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3048 talk and hail wheels as trees, in the ] wheel's look (Kingdoms, 2026-12-10)
 - [ ] #3047 fish drawn as far as their bubbles show (Powers, 2026-12-10)
 - [ ] #3046 Frig's talk bugs - thank after a faint, real bowl offers, quest answer, Esc leaves (Kingdoms, 2026-12-10)
-- [ ] #3045 eat and drink while downed, feed the downed (Powers, Kingdoms, 2026-12-10)
-- [ ] #3044 fish: blows land, F+M1 tap grab, held by the tail, knock dead in hand (Powers, 2026-12-10)
-- …and 1293 older ones.
+- …and 1295 older ones.
 
 ## Health
 
