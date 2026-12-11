@@ -131,5 +131,6 @@
 	"subtitles.jaymoskitchen.armed.hit.plate": "Plate rings",
 	"subtitles.jaymoskitchen.armed.hit.stone": "Steel chips stone",
 	"subtitles.jaymoskitchen.armed.swing": "Blade swings",
-	"subtitles.jaymoskitchen.grapple.grunt": "Grunt of effort"
+	"subtitles.jaymoskitchen.grapple.grunt": "Grunt of effort",
+	"entity.jaymoskitchen.thrown_weapon": "Thrown Weapon"
 }
