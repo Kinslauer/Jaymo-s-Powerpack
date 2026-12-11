@@ -2,6 +2,8 @@ package com.jaymoskingdoms;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -55,15 +57,21 @@ final class TakeCover {
 	/** Home counts as near within this many blocks. */
 	static final int HOME_NEAR = 40;
 	/**
-	 * At most this many ways to a roofed spot are looked for each look, across everyone ({@link #shelter}); whoever's left
-	 * waits for their next turn. One who found no way waits {@link #FAILED_WAIT} ticks (and a share of {@link #FAILED_SPREAD}
-	 * by who they are) before looking again: the Deck, a war on in a big town at night, 15 of 188 samples of the busy server
-	 * thread were these searches, repeated every second for the same people.
+	 * At most this many ways are looked for each tick, across everyone: to a roofed spot ({@link #shelter}) and somewhere to
+	 * run from a monster ({@link Frights}, {@link #spendPath}). Ways in out of the night leave the last
+	 * {@link #FRIGHT_RESERVE} of them to the frightened; whoever's left waits for their next turn. One who found no way
+	 * waits {@link #FAILED_WAIT} ticks (and a share of {@link #FAILED_SPREAD} by who they are) before looking again: the
+	 * Deck, a war on in a big town at night, 15 of 188 samples of the busy server thread were these searches, repeated
+	 * every second for the same people.
 	 */
-	static final int PATH_BUDGET = 8;
+	static final int PATH_BUDGET = 12, FRIGHT_RESERVE = 4;
 	static final long FAILED_WAIT = 200L, FAILED_SPREAD = 100L;
-	/** A spot one gave up walking to ({@link #gaveUp}) isn't gone for again for this long (ticks), home or not. */
+	/**
+	 * A spot one gave up walking to ({@link #gaveUp}) isn't gone for again for this long (ticks), home or not; the last
+	 * {@link #GAVE_UP_MOST} given up are kept for each, so it doesn't go back and forth between two it can't reach.
+	 */
 	static final long GAVE_UP_TICKS = 1200L;
+	static final int GAVE_UP_MOST = 4;
 	/** A brave villager's blow: reach, damage, ticks between blows, speed going at it. */
 	static final double REACH = 2.0;
 	static final float PUNCH = 2.0F, SPEED = 0.8F;
@@ -77,13 +85,11 @@ final class TakeCover {
 	private static final Map<UUID, Long> NEXT_PUNCH = new HashMap<>();
 	/** Who found no roofed spot they could reach, and when they may look again. */
 	private static final Map<UUID, Long> NEXT_SEARCH = new HashMap<>();
-	/** The spot each gave up walking to ({@link #gaveUp}), and till when it isn't gone for again. */
-	private record GaveUp(BlockPos spot, long until) {
-	}
-
-	private static final Map<UUID, GaveUp> GAVE_UP = new HashMap<>();
-	/** Ways to a roofed spot that may still be looked for this look ({@link #PATH_BUDGET}); the last search was cut short by it. */
-	private static int pathsLeft;
+	/** The spots each gave up walking to ({@link #gaveUp}), oldest first, and till when each isn't gone for again. */
+	private static final Map<UUID, LinkedHashMap<BlockPos, Long>> GAVE_UP = new HashMap<>();
+	/** Ways that may still be looked for on tick {@link #pathsTick} ({@link #PATH_BUDGET}); the last search was cut short by it. */
+	private static int paths;
+	private static long pathsTick = Long.MIN_VALUE;
 	private static boolean cutShort;
 
 	private TakeCover() {
@@ -115,12 +121,14 @@ final class TakeCover {
 		// searches aren't all on one tick; the turn is read from another bit of who they are than the hood is, so in heavy
 		// rain by day the hoodless aren't all on one turn)
 		int turns = EVERY / LOOK, turn = (int)Math.floorMod(now / LOOK, (long)turns);
-		pathsLeft = PATH_BUDGET;
 		if (now % EVERY == 0 && !NEXT_SEARCH.isEmpty()) {
 			NEXT_SEARCH.values().removeIf(t -> t <= now);
 		}
 		if (now % EVERY == 0 && !GAVE_UP.isEmpty()) {
-			GAVE_UP.values().removeIf(g -> g.until() <= now);
+			GAVE_UP.values().removeIf(spots -> {
+				spots.values().removeIf(t -> t <= now);
+				return spots.isEmpty();
+			});
 		}
 		for (Faction f : Factions.all(server)) {
 			if (f.fallen() || !level.isPositionEntityTicking(f.seat())) {
@@ -170,17 +178,23 @@ final class TakeCover {
 			Frights.cover(level, v, going, now + COVER_TICKS, rained);
 			return;
 		}
-		GaveUp gave = GAVE_UP.get(id);
+		Long next = NEXT_SEARCH.get(id);
+		if (next != null && now < next) {
+			// found no way in just now, or gave up on one: another time (home too, so it doesn't go back and forth between
+			// home and a spot it can't reach)
+			return;
+		}
+		Map<BlockPos, Long> gaveUp = GAVE_UP.get(id);
+		Set<BlockPos> gave = gaveUp != null ? gaveUp.keySet() : Set.of();
 		BlockPos home = nearHome(level, v);
-		if (home != null && (gave == null || !gave.spot().equals(home))) {
+		if (home != null && !gave.contains(home)) {
 			Frights.cover(level, v, home, now + COVER_TICKS, rained);
 			return;
 		}
-		Long next = NEXT_SEARCH.get(id);
-		if (next != null && now < next || pathsLeft <= 0) {
-			return; // found no way in just now, or enough ways looked for this look: another time
+		if (!pathsLeft(now, FRIGHT_RESERVE)) {
+			return; // enough ways looked for this tick: another time
 		}
-		BlockPos to = shelter(level, v, gave != null ? gave.spot() : null);
+		BlockPos to = shelter(level, v, gave, now);
 		if (to != null) {
 			NEXT_SEARCH.remove(id);
 			Frights.cover(level, v, to, now + COVER_TICKS, rained);
@@ -192,11 +206,37 @@ final class TakeCover {
 	/**
 	 * {@code villager} gave up walking in to {@code spot} ({@link Frights#headway}: the game found no way there, or it got
 	 * nowhere and is still out under the sky). It waits as after a search that found no way in ({@link #FAILED_WAIT}), then
-	 * looks for another way in; the spot (its home too) isn't gone for again for {@link #GAVE_UP_TICKS}.
+	 * looks for another way in; the spot (its home too) isn't gone for again for {@link #GAVE_UP_TICKS}, nor are the others
+	 * it gave up on lately (the last {@link #GAVE_UP_MOST}).
 	 */
 	static void gaveUp(UUID villager, BlockPos spot, long now) {
-		GAVE_UP.put(villager, new GaveUp(spot.immutable(), now + GAVE_UP_TICKS));
+		LinkedHashMap<BlockPos, Long> spots = GAVE_UP.computeIfAbsent(villager, k -> new LinkedHashMap<>());
+		BlockPos at = spot.immutable();
+		spots.remove(at);
+		spots.put(at, now + GAVE_UP_TICKS);
+		for (Iterator<BlockPos> it = spots.keySet().iterator(); spots.size() > GAVE_UP_MOST && it.hasNext(); ) {
+			it.next();
+			it.remove();
+		}
 		NEXT_SEARCH.put(villager, now + FAILED_WAIT + Math.floorMod(villager.hashCode(), FAILED_SPREAD));
+	}
+
+	/** One more way may be looked for on tick {@code now} with more than {@code keep} of {@link #PATH_BUDGET} left: it's counted. */
+	static boolean spendPath(long now, int keep) {
+		if (!pathsLeft(now, keep)) {
+			return false;
+		}
+		paths--;
+		return true;
+	}
+
+	/** More than {@code keep} of this tick's {@link #PATH_BUDGET} ways are left to look for. */
+	static boolean pathsLeft(long now, int keep) {
+		if (pathsTick != now) {
+			pathsTick = now;
+			paths = PATH_BUDGET;
+		}
+		return paths > keep;
 	}
 
 	/** Home if it's near (no way there looked for); null if it isn't. */
@@ -209,28 +249,27 @@ final class TakeCover {
 	}
 
 	/**
-	 * The nearest roofed spot within reach that it can walk to (not {@code not}, one it gave up on); null if there's none.
-	 * Counts its searches against {@link #pathsLeft}, and stops when that's spent ({@link #cutShort}: it looks again on its
-	 * next turn).
+	 * The nearest roofed spot within reach that it can walk to (not one of {@code not}, those it gave up on); null if there's
+	 * none. Counts its searches against {@link #spendPath} (leaving {@link #FRIGHT_RESERVE}), and stops when that's spent
+	 * ({@link #cutShort}: it looks again on its next turn).
 	 */
-	private static @Nullable BlockPos shelter(ServerLevel level, Villager v, @Nullable BlockPos not) {
+	private static @Nullable BlockPos shelter(ServerLevel level, Villager v, Set<BlockPos> not, long now) {
 		cutShort = false;
 		java.util.List<BlockPos> roofed = new java.util.ArrayList<>();
 		for (int i = 0; i < TRIES; i++) {
 			BlockPos spot = Construction.standable(level, v.blockPosition().offset(v.getRandom().nextInt(2 * SEARCH + 1) - SEARCH, 0,
 				v.getRandom().nextInt(2 * SEARCH + 1) - SEARCH), 1);
-			if (Math.abs(spot.getY() - v.getBlockY()) <= 3 && !level.canSeeSky(spot.above(2)) && !spot.equals(not)) {
+			if (Math.abs(spot.getY() - v.getBlockY()) <= 3 && !level.canSeeSky(spot.above(2)) && !not.contains(spot)) {
 				roofed.add(spot);
 			}
 		}
 		// (the nearest it can walk to: a roof behind a wall had them pacing at the wall all night)
 		roofed.sort(java.util.Comparator.comparingDouble(p -> p.distSqr(v.blockPosition())));
 		for (int i = 0; i < Math.min(PATHS, roofed.size()); i++) {
-			if (pathsLeft <= 0) {
+			if (!spendPath(now, FRIGHT_RESERVE)) {
 				cutShort = true;
 				return null;
 			}
-			pathsLeft--;
 			net.minecraft.world.level.pathfinder.Path path = v.getNavigation().createPath(roofed.get(i), 1);
 			if (path != null && path.canReach()) {
 				return roofed.get(i);
