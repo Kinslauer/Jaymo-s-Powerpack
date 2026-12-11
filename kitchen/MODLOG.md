@@ -4038,3 +4038,21 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - **Looks kept:** a player's blow on a creature still shows its flinch, bone and metal sounds, sparks, thud and white flash. Kitchen's corpses, knock-limp ragdolls, get-ups and gibs stay for everyone.
 - Classes: pw/combat/Fights (new: `ours`, `blowsOurs`, `lands`, `damageRules`, `shown`) gates Poise, Stagger, HitStop, Impacts, HitShare, Blows, Guard, GuardKey, Clash and the rest; client CombatModeClient (no rouse), ViewToggles, ArmedPose, HitWeightClient, FinisherClient, ShoveClient.
 - Built; not played.
+
+## 0.8.46 (2026-12-11): Get up quicker; your swings on your first-person body (#3173)
+
+- Knocked down, pressing Shift or the roll key gets you up sooner. You stand as soon as the body stops tumbling, and the get-up takes half the time. Pressed while already getting up, the rest of it goes at that pace.
+- With First-person Model, your swings, heavy wind-ups and punches now play on your own body in first person. Before, they were left off it, so nothing showed. Rolls still tuck the body instead of tumbling it under the camera.
+- Holding attack through the end of a heavy, after clicking a moment too early, now starts and charges the next blow once the last one is done. Before, that early click was dropped, so holding did nothing.
+
+## 0.8.47 (2026-12-11): Joining a server on a different version says which mod to update (#3177)
+
+- A client whose Jaymo's Powers, Kingdoms or Kitchen version differs from the server's is turned away at join with
+  Fabric's "Required mod versions are mismatched!" screen, listing each mismatched mod with your version and the
+  server's (Local / Remote). Before, the join went through and the player was dropped moments later with
+  "Connection Lost ... Failed to decode packet (fabric:attachment_sync_v1)" whenever synced data had changed
+  between the two versions (Kitchen 0.8.46's get-up data vs a 0.8.44 server, 2026-12-11).
+- fabric.mod.json `custom."fabric:mod_protocol_v1"`, `require_client: "=<version>"` (Fabric Mod Protocol API).
+  Only the client is checked: a client with our mods can still join a server without them.
+- Every release now needs the server and every player on the same jars (pbdr + the new zip).
+- Built; join not tested in game.

@@ -114,6 +114,9 @@
 		"sv-voice-changer": "*"
 	},
 	"custom": {
+		"fabric:mod_protocol_v1": {
+			"require_client": "=${version}"
+		},
 		"lithium:options": {
 			"mixin.world.chunk_access": false
 		},

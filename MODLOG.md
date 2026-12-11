@@ -14329,3 +14329,21 @@ Several powers could crash the server when one of their moves set off another in
 - Swimming at the surface with your eyes out of the water, holding forward and Jump into an edge 1.1 blocks over your feet up to a little over your eyes (a deck, a jetty, a bank) now catches it as a jump would, and, still holding forward, you pull up and over onto it. Edges still under the water aren't caught, and sprint-swimming doesn't catch. A rail of fences along a gunwale still can't be climbed from the water: board where there's a gap.
 - `LedgeClient.tryGrab`: the swim-up catch, with the climb going on by itself while forward is held (as at the top of a freerun climb).
 - Built; checked by compiling. Not played.
+
+## 0.33.36 (2026-12-11): fight-time server freeze fixed (sea tides) + stall watch (#3175)
+
+- **The server no longer freezes for seconds when you're carried off to wake far away, or teleport near the sea.** The sea tides' shore survey around each player asked whether a chunk was "there" in a way that also says yes to a chunk still being made. The block read that followed then held the server thread until the chunk was done. Andy's fight on 2026-12-11 froze the Deck server for 6.4 s this way as he was moved to wake elsewhere (spark aNLrxuVjLt: 11.8 s of that minute in `SeaTides$Survey.step` waiting on chunk loads). The survey, the sea-level vote, the tide's block changes and the tide current (`TideStream`) now only read chunks that are fully loaded (`SeaTides.loaded`, `getChunkNow`). Ground still being made is left for the next survey.
+- **Stall watch:** nothing changes in play. When the game or the server freezes for a second or more, the log gets one `[stall]` line with how long it lasted and the code the game was stuck in, mixin handlers included, so the mod at fault is named. It covers the server thread (each tick) and, on a client, the game's own thread (a gap of a second between client ticks). Andy's same clip froze his own game four times (up to 3.7 s) with nothing in his log. `core/StallWatch` samples the stuck thread every 100 ms. Full reports stop after 40 a run; after that each stall gets one short line.
+- Built. A 2.5 s test freeze outside the game logged the right stack. Not played.
+
+## 0.33.37 (2026-12-11): Joining a server on a different version says which mod to update (#3177)
+
+- A client whose Jaymo's Powers, Kingdoms or Kitchen version differs from the server's is turned away at join with
+  Fabric's "Required mod versions are mismatched!" screen, listing each mismatched mod with your version and the
+  server's (Local / Remote). Before, the join went through and the player was dropped moments later with
+  "Connection Lost ... Failed to decode packet (fabric:attachment_sync_v1)" whenever synced data had changed
+  between the two versions (Kitchen 0.8.46's get-up data vs a 0.8.44 server, 2026-12-11).
+- fabric.mod.json `custom."fabric:mod_protocol_v1"`, `require_client: "=<version>"` (Fabric Mod Protocol API).
+  Only the client is checked: a client with our mods can still join a server without them.
+- Every release now needs the server and every player on the same jars (pbdr + the new zip).
+- Built; join not tested in game.

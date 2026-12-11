@@ -78,7 +78,8 @@ public final class TideStream {
 			double dx = Math.cos(angle), dz = Math.sin(angle);
 			for (int step = 1; step <= COAST_RANGE && step < nearest; step++) {
 				int x = pos.getX() + (int) Math.round(dx * step), z = pos.getZ() + (int) Math.round(dz * step);
-				if (!level.hasChunk(x >> 4, z >> 4)) {
+				// (on a server, only a chunk loaded now: a wanted one still being made would hold the server thread till it's done)
+				if (level instanceof net.minecraft.server.level.ServerLevel server ? !SeaTides.loaded(server, x >> 4, z >> 4) : !level.hasChunk(x >> 4, z >> 4)) {
 					break;
 				}
 				BlockPos top = new BlockPos(x, sea, z);

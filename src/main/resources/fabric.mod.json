@@ -118,6 +118,9 @@
 		"weaponmod": "*"
 	},
 	"custom": {
+		"fabric:mod_protocol_v1": {
+			"require_client": "=${version}"
+		},
 		"lithium:options": {
 			"mixin.world.explosions.entity_raycast": false
 		}
