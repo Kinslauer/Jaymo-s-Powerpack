@@ -4,6 +4,8 @@
 package com.jaymoskitchen.client.ragdoll;
 
 import com.jaymoskitchen.client.mixin.ModelPartAccessor;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -15,6 +17,7 @@ import java.util.WeakHashMap;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.core.Direction;
+import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
@@ -273,8 +276,7 @@ final class LimbSplitter {
 		for (int i = 0; i < faces.size(); i++) {
 			sides.add(directions[i]);
 		}
-		ModelPart.Cube cube = new ModelPart.Cube(0, 0, minX - offsetX, minY - offsetY, minZ - offsetZ, maxX - minX, maxY - minY, maxZ - minZ,
-			0.0F, 0.0F, 0.0F, false, 64.0F, 64.0F, sides);
+		ModelPart.Cube cube = new Half(minX - offsetX, minY - offsetY, minZ - offsetZ, maxX - minX, maxY - minY, maxZ - minZ, sides);
 		if (cube.polygons.length != faces.size()) {
 			return null;
 		}
@@ -288,6 +290,31 @@ final class LimbSplitter {
 			cube.polygons[i] = new ModelPart.Polygon(moved, new Vector3f(face.normal()));
 		}
 		return cube;
+	}
+
+	/**
+	 * A half limb's cube, which draws the faces cut for it. Sodium draws every cube from a box it builds out of the
+	 * constructor's numbers instead of the cube's faces: a half built at texture corner (0, 0) then showed the head's corner
+	 * of the skin (Andy, 2026-12-10: Vanilla+ corpses with gingham arms and legs, his bandana's checks).
+	 */
+	private static final class Half extends ModelPart.Cube {
+		Half(float x, float y, float z, float width, float height, float depth, Set<Direction> sides) {
+			super(0, 0, x, y, z, width, height, depth, 0.0F, 0.0F, 0.0F, false, 64.0F, 64.0F, sides);
+		}
+
+		@Override
+		public void compile(PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color) {
+			Matrix4f matrix = pose.pose();
+			Vector3f scratch = new Vector3f();
+			for (ModelPart.Polygon polygon : this.polygons) {
+				Vector3f normal = pose.transformNormal(polygon.normal(), scratch);
+				float nx = normal.x(), ny = normal.y(), nz = normal.z();
+				for (ModelPart.Vertex vertex : polygon.vertices()) {
+					Vector3f at = matrix.transformPosition(vertex.worldX(), vertex.worldY(), vertex.worldZ(), scratch);
+					buffer.addVertex(at.x(), at.y(), at.z(), color, vertex.u(), vertex.v(), overlay, light, nx, ny, nz);
+				}
+			}
+		}
 	}
 
 	/** The part of a side face above the plane (smaller y) or below it, with the texture cut at the same place. */
