@@ -14258,3 +14258,8 @@ Several powers could crash the server when one of their moves set off another in
   inventory, the ground, a frame or a shelf, a spear now reads our own definition, which draws the game's long in-hand
   model; the inventory keeps KSPACK's trims. The hand-swap dip reads it too, so it keeps the long spear's scale.
 - Spear part of draft PR #2890, moved onto master on its own. Built; not played.
+
+## 0.33.26 (2026-12-11): Crowd fights hold their turns when players are in different dimensions (#3136)
+
+- **Crowds**: with one player in the Overworld and another in the Nether (or the End), each dimension's crowd step let go of every foe that wasn't waiting in its own dimension, so the other crowd's waiting foes were freed for most of every quarter second. They swung out of turn, Kingdoms' fighters among them, and stopped circling because their path was cut each step. Each dimension now only lets go of its own foes (`combat/Crowds`).
+- Built; not played.
