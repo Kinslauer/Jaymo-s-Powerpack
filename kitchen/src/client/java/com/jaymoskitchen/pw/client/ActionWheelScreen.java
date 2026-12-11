@@ -337,11 +337,11 @@ final class ActionWheelScreen extends Screen {
 			case COMBAT -> CombatModeClient.toggle();
 			// the other grip: two hands on a one-hander, one on a great weapon (combat.Grip)
 			case GRIP -> ClientPlayNetworking.send(new com.jaymoskitchen.pw.combat.Grip.Switch());
-			// pick the blows of the string (combat.StringPicks)
+			// the Strings screen: pick the blows of every string (combat.StringPicks)
 			case WEAPON_STRING -> {
 				if (player instanceof LocalPlayer local && StringPicks.canPick(local)) {
 					// (on the next tick: this screen is still closing)
-					Minecraft.getInstance().schedule(() -> com.jaymoskitchen.pw.client.combat.StringPickScreen.open(local));
+					Minecraft.getInstance().schedule(() -> com.jaymoskitchen.pw.client.combat.StringsScreen.open(local));
 				}
 			}
 			// lie down on the floor where you stand: asleep at night, resting by day (rest.LieDown)

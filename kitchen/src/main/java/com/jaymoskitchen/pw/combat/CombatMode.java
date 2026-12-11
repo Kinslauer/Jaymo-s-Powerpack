@@ -105,6 +105,8 @@ public final class CombatMode {
 	static final int EVASIVE_FULL = 4;
 	/** No target sent with a blow. */
 	public static final int NO_TARGET = -1;
+	/** The overhead slam's raise ({@code fiery_greatsword_slam_attack_0}, half a second): its blow comes as the raise ends (ticks). */
+	public static final int SLAM_PEAK = 10;
 
 	/**
 	 * The four families of Fiery Combat's swings (fieryabyss, ported with permission: licenses/fiery-combat), and which
@@ -139,18 +141,55 @@ public final class CombatMode {
 			return peak.length;
 		}
 
-		/** Ticks to the blow of its {@code index}th swing at the clip's own pace ({@link Shown#SPRINT}: the lunge's). */
-		public int peak(int index) {
-			return index == Shown.SPRINT ? sprintPeak > 0 ? sprintPeak : peak[0] : peak[Math.floorMod(index, peak.length)];
+		/**
+		 * How many swings can be picked for a place of its string ({@code StringPicks}; Andy's Vanilla+ Strings pick k1): its
+		 * string's own, then its lunge (the sprint attack, where it has one), then the greatsword's overhead slam.
+		 */
+		public int moves() {
+			return blows() + (sprintPeak > 0 ? 1 : 0) + (this == GREATSWORD ? 1 : 0);
 		}
 
-		/** The clip of its {@code index}th swing: {@code fiery_<family>_attack_<n>}, or its sprint attack. */
+		/** Whether swing {@code index} is its lunge swing, picked into the string (past the string's own swings). */
+		public boolean lungeMove(int index) {
+			return index == blows() && sprintPeak > 0;
+		}
+
+		/** Whether swing {@code index} is the overhead slam ({@link #SLAM_PEAK}): the raise, then the crash ({@code FieryCombatClient}). */
+		public boolean slam(int index) {
+			return this == GREATSWORD && index == blows() + (sprintPeak > 0 ? 1 : 0);
+		}
+
+		/** Ticks to the blow of its {@code index}th swing at the clip's own pace ({@link Shown#SPRINT}: the lunge's). */
+		public int peak(int index) {
+			if (index == Shown.SPRINT || lungeMove(index)) {
+				return sprintPeak > 0 ? sprintPeak : peak[0];
+			}
+			return slam(index) ? SLAM_PEAK : peak[Math.floorMod(index, peak.length)];
+		}
+
+		/**
+		 * The clip of its {@code index}th swing: {@code fiery_<family>_attack_<n>}, its sprint attack, or the slam's raise
+		 * (its crash, {@code _slam_attack_1}, is played after the blow).
+		 */
 		public String clip(int index) {
-			if (index == Shown.SPRINT) {
+			if (index == Shown.SPRINT || lungeMove(index)) {
 				return sprintPeak > 0 ? "fiery_" + clip + "_sprint_attack" : "fiery_" + clip + "_attack_1";
+			}
+			if (slam(index)) {
+				return "fiery_" + clip + "_slam_attack_0";
 			}
 			return "fiery_" + clip + "_attack_" + (Math.floorMod(index, peak.length) + 1);
 		}
+	}
+
+	/** The family a weapon of {@code kind} swings as in its own grip. */
+	public static Family home(WeaponKind kind) {
+		return switch (kind) {
+			case SWORD -> Family.SWORD;
+			case GREATSWORD, AXE, MACE, HAMMER, STAFF, POLEARM, POLEHAMMER -> Family.GREATSWORD;
+			case RAPIER, SPEAR, DAGGER -> Family.RAPIER;
+			case FIST, CLAW -> Family.GAUNTLET;
+		};
 	}
 
 	/** The family {@code player} swings what's in hand as, in the grip they hold it (two hands on a sword: the great weapon's). */
@@ -161,12 +200,7 @@ public final class CombatMode {
 		if (kind == null) {
 			return main.isEmpty() || grip == null ? Family.GAUNTLET : grip == Armed.Kind.ONE_HAND ? Family.SWORD : Family.GREATSWORD;
 		}
-		Family family = switch (kind) {
-			case SWORD -> Family.SWORD;
-			case GREATSWORD, AXE, MACE, HAMMER, STAFF, POLEARM, POLEHAMMER -> Family.GREATSWORD;
-			case RAPIER, SPEAR, DAGGER -> Family.RAPIER;
-			case FIST, CLAW -> Family.GAUNTLET;
-		};
+		Family family = home(kind);
 		if (grip == Armed.Kind.TWO_HAND && family == Family.SWORD) {
 			return Family.GREATSWORD;
 		}

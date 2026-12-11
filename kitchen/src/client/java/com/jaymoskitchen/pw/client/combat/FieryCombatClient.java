@@ -176,8 +176,13 @@ public final class FieryCombatClient {
 		if (age < 0.0F || age > shown.impact() + SWING_AFTER) {
 			return null;
 		}
-		return new Clip("jaymoskitchen:" + shown.kind().clip(shown.index()), SWING, shown.start(), shown.rate(), 3,
-			player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
+		boolean left = player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT;
+		if (shown.kind().slam(shown.index()) && age >= shown.impact()) {
+			// the overhead slam: the raise is done and its blow has come; the crash and the haul back up follow at its own pace
+			long crash = shown.start() + shown.impact() + Math.round(HeavyHold.delay(player, shown.start(), 0.0F));
+			return new Clip("jaymoskitchen:fiery_" + shown.kind().clip + "_slam_attack_1", SWING, crash, 1.0F, 1, left);
+		}
+		return new Clip("jaymoskitchen:" + shown.kind().clip(shown.index()), SWING, shown.start(), shown.rate(), 3, left);
 	}
 
 	/** The group of a string's swing ({@link #swing}). */
