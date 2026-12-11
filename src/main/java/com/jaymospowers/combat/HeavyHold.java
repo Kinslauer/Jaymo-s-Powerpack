@@ -26,7 +26,7 @@ public final class HeavyHold {
 	static final float CREEP = 40.0F;
 	public static final int RELEASE = 3;
 	/** The motion goes no slower than this (a share of its pace), for the libraries that can't stand still. */
-	static final float SLOWEST = 0.001F;
+	public static final float SLOWEST = 0.001F;
 
 	/** The swing's start (game time), the ticks from it to its blow, and when it was let go and how long until it lands (-1: held). */
 	public record Hold(long start, int impact, long released, int left) {
@@ -34,7 +34,7 @@ public final class HeavyHold {
 			ByteBufCodecs.VAR_LONG, Hold::released, ByteBufCodecs.VAR_INT, Hold::left, Hold::new);
 
 		/** How far into its motion it is (ticks of that motion), {@code age} ticks after the swing began. */
-		float at(float age) {
+		public float at(float age) {
 			if (age <= CATCH) {
 				return age;
 			}

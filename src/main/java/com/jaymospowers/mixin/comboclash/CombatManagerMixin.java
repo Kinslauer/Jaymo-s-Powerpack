@@ -81,6 +81,18 @@ abstract class CombatManagerMixin {
 		original.call(entity, ours ? ComboClashCompat.GIVE_WAY : clip, played);
 	}
 
+	/**
+	 * Its swing sound as it starts a blow waits for the swing to go ({@link ComboClashCompat#swingSound}): at once for a
+	 * plain click, on the let-go for a held one.
+	 */
+	@WrapOperation(method = START_M1, at = @At(value = "INVOKE",
+		target = "Lcom/comboclash/combat/CombatManager;sound(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/sounds/SoundEvent;FF)V"))
+	private static void jaymospowers$swingWhoosh(LivingEntity entity, SoundEvent sound, float volume, float pitch, Operation<Void> original) {
+		if (!(entity instanceof ServerPlayer player) || !ComboClashCompat.swingSound(player, sound, volume, pitch)) {
+			original.call(entity, sound, volume, pitch);
+		}
+	}
+
 	/** Its fourth blow's throw along (its only 1.45 in {@code m1Hit})... */
 	@ModifyConstant(method = M1_HIT, constant = @Constant(doubleValue = 1.45))
 	private static double jaymospowers$finisherAlong(double along) {

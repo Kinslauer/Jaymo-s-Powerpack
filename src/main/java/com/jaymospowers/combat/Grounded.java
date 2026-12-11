@@ -46,6 +46,14 @@ public final class Grounded {
 	}
 
 	public static void begin(LivingEntity body, int ticks) {
+		begin(body, ticks, true);
+	}
+
+	/**
+	 * As {@link #begin(LivingEntity, int)}; {@code whoosh} false leaves the swing's whoosh to the caller (the string's held
+	 * blows whoosh as they're let go, not as they start: {@code ComboClashCompat#swingArm}).
+	 */
+	public static void begin(LivingEntity body, int ticks, boolean whoosh) {
 		if (body.level().isClientSide()) {
 			return;
 		}
@@ -53,7 +61,9 @@ public final class Grounded {
 		body.setAttached(UNTIL, Math.max(body.getAttachedOrElse(UNTIL, 0L), end));
 		Clash.swing(body);
 		tick(body);
-		FieryCombat.feedback(body, "swing", 1.0F);
+		if (whoosh) {
+			FieryCombat.feedback(body, "swing", 1.0F);
+		}
 	}
 
 	/** Recovery lengthens the same blow without another whoosh or another clash intent. */
