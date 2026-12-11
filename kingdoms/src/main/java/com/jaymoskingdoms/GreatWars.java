@@ -488,8 +488,13 @@ final class GreatWars {
 
 	/** The principal {@code faction} (a realm at the head of its own side) is pledged to, or -1. */
 	static int pledgedTo(MinecraftServer server, int faction) {
-		Pledge p = ledger(server).pledges().get(Integer.toString(faction));
+		Pledge p = pledgeOf(server, faction);
 		return p == null ? -1 : p.principal();
+	}
+
+	/** {@code faction}'s pledge (the war and the principal whose side it is pledged to), or null. */
+	static @Nullable Pledge pledgeOf(MinecraftServer server, int faction) {
+		return ledger(server).pledges().get(Integer.toString(faction));
 	}
 
 	/** The realms pledged to {@code principal}'s side in {@code war}. */

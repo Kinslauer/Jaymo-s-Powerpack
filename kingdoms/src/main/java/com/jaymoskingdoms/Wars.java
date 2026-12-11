@@ -304,27 +304,51 @@ public final class Wars {
 	}
 
 	/**
-	 * The older war under way that already sets {@code war}'s two principals against each other (through pledges or
-	 * fiefdoms, or as its own principals), or null. Such a war only repeats that one: the pair is fought out there.
-	 * Only a war booked earlier (a lower id) counts, so of two such wars the older one stands. A war between two free,
-	 * unpledged realms can't be one: no older war has them on opposite sides unless it is a war between the two.
+	 * The oldest war under way (lowest id, booked before {@code war}) whose pledges already set {@code war}'s two
+	 * principals against each other, or null. It applies only when each of {@code war}'s principals is either one of
+	 * that older war's two principals or heads its own side (itself if free, else its top) with a pledge in that older
+	 * war ({@link GreatWars#pledgeOf}), at least one of them holds such a pledge, and the two sides they get are
+	 * opposite. Those are the repeats the old adopt step booked between realms pledged to two sides of one war.
+	 * A genuine war isn't hit: a realm that reaches a side of the older war only through an overlord (a fiefdom made
+	 * mid-war by a ruler killed, a horde, a grim site or a command) gets no side here, so a war it declared while free
+	 * stands; and a free realm that holds no pledge in the older war can't match unless it is one of its principals.
 	 */
 	static @Nullable War absorbedBy(MinecraftServer server, War war) {
 		int p = war.attacker().principal(), q = war.defender().principal();
+		War oldest = null;
 		for (War older : WarData.wars(server)) {
-			if (older.id() >= war.id() || !older.active()) {
+			if (older.id() >= war.id() || !older.active() || (oldest != null && older.id() >= oldest.id())) {
 				continue;
 			}
-			int sp = sideOf(server, older, p), sq = sideOf(server, older, q);
-			if (sp >= 0 && sq >= 0 && sp != sq) {
-				return older;
+			int sp = pledgedSide(server, older, p), sq = pledgedSide(server, older, q);
+			boolean pledged = !older.involves(p) || !older.involves(q);
+			if (sp >= 0 && sq >= 0 && sp != sq && pledged) {
+				oldest = older;
 			}
 		}
-		return null;
+		return oldest;
 	}
 
 	/**
-	 * Ends each war that only repeats an older war under way ({@link #absorbedBy}), quietly: struck from the book with
+	 * The principal of the side of {@code older} that {@code faction} is set on by being its principal or by a pledge in
+	 * it held by the realm heading {@code faction}'s side (itself if free, else its top), or -1. An overlord's side
+	 * alone gives nothing: vassalage can come mid-war and doesn't make a war declared before it a repeat.
+	 */
+	private static int pledgedSide(MinecraftServer server, War older, int faction) {
+		Faction f = Factions.get(server, faction);
+		if (f == null || f.fallen() || !f.type().isRealm()) {
+			return -1;
+		}
+		if (older.involves(faction)) {
+			return faction;
+		}
+		Faction head = top(server, f);
+		GreatWars.Pledge pledge = GreatWars.pledgeOf(server, head.id());
+		return pledge != null && pledge.war() == older.id() && older.involves(pledge.principal()) ? pledge.principal() : -1;
+	}
+
+	/**
+	 * Ends each war that only repeats an older war under way through its pledges ({@link #absorbedBy}), quietly: struck from the book with
 	 * no tribute, land, truce or spoils, its banners dropped, wagers on it handed back. Clears duplicates the old adopt
 	 * step booked between realms pledged to two sides of one war; the pairs stay at war in the older war.
 	 */

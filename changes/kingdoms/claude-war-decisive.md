@@ -11,7 +11,8 @@
   minutes. A realm that becomes a fiefdom by losing its seat drops its pledge (`GreatWars.unpledge`); a fiefdom and its
   overlord are allied again when a war between them is lifted.
 - **Worlds already caught in the loop mend themselves**: within seconds of loading, a war that only repeats an older war
-  already setting the same two realms against each other is folded into that war, with nothing paid or taken, and a
+  in which a pledge already sets the same two realms against each other is folded into the oldest such war (a
+  realm that is on a side only through its overlord doesn't count, so a war it declared while free stands), with nothing paid or taken, and a
   fiefdom drops a pledge it still held to a side of a war (its overlord's side decides now).
   (`Wars.absorbDuplicates`, `GreatWars.dropFiefPledges`, every 5 seconds with the war check.)
 - Built; not played.
