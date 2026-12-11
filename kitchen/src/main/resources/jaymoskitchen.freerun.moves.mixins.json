@@ -6,6 +6,8 @@
 	"mixins": [
 		"HidingVisibilityMixin",
 		"HidingWallMixin",
+		"EntityTrackerFootingMixin",
+		"GroundPathFootingMixin",
 		"MoveControlClimbMixin",
 		"ShallowSwimMixin",
 		"WalkNodeClimbMixin"

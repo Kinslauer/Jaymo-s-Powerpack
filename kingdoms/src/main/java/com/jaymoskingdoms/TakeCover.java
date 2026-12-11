@@ -144,12 +144,15 @@ final class TakeCover {
 			if (f.fallen() || !level.isPositionEntityTicking(f.seat())) {
 				continue;
 			}
+			// (the spots others are already going in to, taken as they're handed out, so a town without beds doesn't all
+			// crowd under the one roof by its bell: Andy, 2026-12-11, twenty-odd of Fenmere's in one block, two squished)
+			Set<BlockPos> taken = sweep ? Frights.headedTo() : Set.of();
 			for (Villager v : rotated(level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(WATCHED), v -> v.isAlive() && !v.isBaby()), round)) {
 				if (Temperaments.fearless(v) && !BlastFright.standsGround(v)) {
 					fight(level, v, f, now);
 				}
 				if (sweep && Math.floorMod(v.getUUID().hashCode() >> 1, turns) == turn && wantsCover(v)) {
-					cover(level, v, heavy, night, now);
+					cover(level, v, heavy, night, now, taken);
 				}
 			}
 		}
@@ -161,7 +164,7 @@ final class TakeCover {
 			&& !v.hasAttached(Captives.CAPTIVE) && !Thralls.isThrall(v) && !Drifters.is(v);
 	}
 
-	private static void cover(ServerLevel level, Villager v, boolean heavy, boolean night, long now) {
+	private static void cover(ServerLevel level, Villager v, boolean heavy, boolean night, long now, Set<BlockPos> taken) {
 		BlockPos at = v.blockPosition();
 		if (!level.canSeeSky(at.above())) {
 			return;
@@ -204,8 +207,9 @@ final class TakeCover {
 		if (!pathsLeft(now, true)) {
 			return; // enough ways looked for this tick: another time
 		}
-		BlockPos to = shelter(level, v, gave, now);
+		BlockPos to = shelter(level, v, gave, taken, now);
 		if (to != null) {
+			taken.add(to);
 			NEXT_SEARCH.remove(id);
 			Frights.cover(level, v, to, now + COVER_TICKS, rained);
 		} else if (!cutShort) {
@@ -281,17 +285,19 @@ final class TakeCover {
 	}
 
 	/**
-	 * The nearest roofed spot within reach that it can walk to (not one of {@code not}, those it gave up on); null if there's
-	 * none. Counts its searches against {@link #spendPath} (as one going in), and stops when that's spent
+	 * The nearest roofed spot within reach that it can walk to, not one of {@code not} (those it gave up on) nor one somebody
+	 * stands in or is going in to ({@code taken}: it stays out, rather than squeeze in under a roof that's full); null if
+	 * there's none. Counts its searches against {@link #spendPath} (as one going in), and stops when that's spent
 	 * ({@link #cutShort}: it looks again on its next turn).
 	 */
-	private static @Nullable BlockPos shelter(ServerLevel level, Villager v, Set<BlockPos> not, long now) {
+	private static @Nullable BlockPos shelter(ServerLevel level, Villager v, Set<BlockPos> not, Set<BlockPos> taken, long now) {
 		cutShort = false;
 		java.util.List<BlockPos> roofed = new java.util.ArrayList<>();
 		for (int i = 0; i < TRIES; i++) {
 			BlockPos spot = Construction.standable(level, v.blockPosition().offset(v.getRandom().nextInt(2 * SEARCH + 1) - SEARCH, 0,
 				v.getRandom().nextInt(2 * SEARCH + 1) - SEARCH), 1);
-			if (Math.abs(spot.getY() - v.getBlockY()) <= 3 && !level.canSeeSky(spot.above(2)) && !not.contains(spot)) {
+			if (Math.abs(spot.getY() - v.getBlockY()) <= 3 && !level.canSeeSky(spot.above(2)) && !not.contains(spot)
+				&& !taken.contains(spot) && !roofed.contains(spot) && !Elbowroom.occupied(level, spot, v)) {
 				roofed.add(spot);
 			}
 		}

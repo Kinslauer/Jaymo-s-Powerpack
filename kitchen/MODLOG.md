@@ -4008,3 +4008,8 @@ An air combo no longer crashes the server when a blow sets off another one in th
 - The new swings are as quick as their family's own, and a held click still makes any of them a heavy or a launcher. All are open from the start.
 - Classes: pw/combat/StringMoves (new), CombatMode (Family.pace, extras), StringPicks (options, allowed), ClashPoise/Poise (share), client StringsScreen, FirstPersonCombatStance; clips from tools/kitchen_string_clips.py.
 - Built; not played.
+
+## 0.8.42 (2026-12-11): NPCs climb up to a foe standing at a ledge's edge (#3159)
+
+- Kitchen's freerunning copy (used without Powers) gets the same fix: chasers head for the block you stand on at a ledge's edge, not the ground under you (`Footing.cell`, `EntityTrackerFootingMixin`, `GroundPathFootingMixin`), and climbs from dirt path, farmland, mud and soul sand get a little more reach (`NpcClimb.CLIMB_HEIGHT` 2.15, `CATCH_HEIGHT` 3.15).
+- Built; not played.
