@@ -76,6 +76,19 @@ public final class WebInhabit {
 
 	private static final Set<Mob> HOSTS = Collections.newSetFromMap(new WeakHashMap<>());
 
+	/**
+	 * Andy (2026-12-11, a villager and a pillager the symbiote had taken, each standing in one spot until he left): "when
+	 * the symbiotes infest something they seem to get stuck". It's the symbiote driving the body now, so a host never stands
+	 * idle: checked every {@code STILL_CHECK} ticks, a host that has gone less than {@code STILL_MOVE} blocks in
+	 * {@code STILL_CHECKS} checks in a row with nothing to fight is walked off somewhere new ({@code ROAM_REACH} blocks out,
+	 * looking), and one wedged with a path it can't follow (or a goal it can't finish, like a crossbow drawn at no one) has
+	 * its path dropped and is shoved loose with a hop.
+	 */
+	static final int STILL_CHECK = 20, STILL_CHECKS = 4, ROAM_REACH = 14, ROAM_RISE = 5;
+	static final double STILL_MOVE = 0.6, ROAM_SPEED = 1.0, HOP_PUSH = 0.25, HOP_UP = 0.42;
+	/** Per host: where it was at the last check, and how many checks in a row it has barely moved. */
+	private static final java.util.Map<Mob, double[]> STILL = new WeakHashMap<>();
+
 	private WebInhabit() {
 	}
 
@@ -143,10 +156,17 @@ public final class WebInhabit {
 				if (entity instanceof Mob mob) {
 					WebRedHunt.end(level, mob);
 				}
+				// (killed by a rival symbiote: the winner absorbs it, nothing crawls out: WebAbsorb)
+				LivingEntity winner = WebAbsorb.winner(entity, source);
+				WebSymbioteStrain strain = WebSymbioteStrains.of(entity);
 				entity.removeAttached(HOST);
 				WebSymbioteStrains.oddUnmark(entity);
+				if (winner != null) {
+					WebAbsorb.stream(level, entity.getBoundingBox().getCenter(), winner, strain, (float)WebSymbioteBlob.MAX_HEALTH);
+					return;
+				}
 				// (out comes the same strain it went in as)
-				WebSymbioteStrains.mark(WebSymbioteBlob.release(level, entity.position()), WebSymbioteStrains.of(entity)).spurn(entity);
+				WebSymbioteStrains.mark(WebSymbioteBlob.release(level, entity.position()), strain).spurn(entity);
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> HOSTS.clear());
@@ -253,6 +273,7 @@ public final class WebInhabit {
 			reject(level, host);
 			return;
 		}
+		unstick(level, host);
 		if (host.getRandom().nextInt(5) == 0) {
 			level.sendParticles(WebSymbioteStrains.dust(host, 0.9F), host.getX(), host.getY() + host.getBbHeight() * 0.5, host.getZ(), 1,
 				host.getBbWidth() * 0.4, host.getBbHeight() * 0.3, host.getBbWidth() * 0.4, 0.0);
@@ -260,6 +281,49 @@ public final class WebInhabit {
 		if (Soundscape.due(host, "symbiote.inhabit", 85, 115)) {
 			Soundscape.play(level, host.position(), SoundSource.HOSTILE, HEARTBEAT);
 		}
+	}
+
+	/** Keeps a host from standing stuck in one spot (see {@link #STILL_CHECK}). */
+	private static void unstick(ServerLevel level, Mob host) {
+		if (host.tickCount % STILL_CHECK != 0) {
+			return;
+		}
+		double[] was = STILL.computeIfAbsent(host, h -> new double[] {h.getX(), h.getY(), h.getZ(), 0.0});
+		double moved = host.position().distanceTo(new Vec3(was[0], was[1], was[2]));
+		was[0] = host.getX();
+		was[1] = host.getY();
+		was[2] = host.getZ();
+		LivingEntity target = host.getTarget();
+		boolean fighting = target != null && target.isAlive() && target.distanceTo(host) < 3.0;
+		if (moved >= STILL_MOVE || fighting || WebRedHunt.hunting(host) || host.isPassenger() || host.isLeashed() || host.isSleeping()) {
+			was[3] = 0.0;
+			return;
+		}
+		if (++was[3] < STILL_CHECKS) {
+			return;
+		}
+		was[3] = 0.0;
+		if (host.onGround() && !host.getNavigation().isDone()) {
+			// wedged: a path it isn't getting anywhere on (or a goal holding it, waiting on that path): let go and shake loose
+			host.getNavigation().stop();
+			float angle = host.getRandom().nextFloat() * net.minecraft.util.Mth.TWO_PI;
+			host.setDeltaMovement(host.getDeltaMovement().add(net.minecraft.util.Mth.cos(angle) * HOP_PUSH, HOP_UP, net.minecraft.util.Mth.sin(angle) * HOP_PUSH));
+			host.needsSync = true;
+		}
+		if (!(host instanceof net.minecraft.world.entity.PathfinderMob walker)) {
+			return;
+		}
+		Vec3 to = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPos(walker, ROAM_REACH, ROAM_RISE);
+		if (to == null) {
+			return;
+		}
+		// (a villager walks where its brain says: tell its brain too)
+		if (host.getBrain().checkMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET,
+			net.minecraft.world.entity.ai.memory.MemoryStatus.REGISTERED)) {
+			host.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET,
+				new net.minecraft.world.entity.ai.memory.WalkTarget(to, (float)ROAM_SPEED * 0.6F, 1));
+		}
+		host.getNavigation().moveTo(to.x, to.y, to.z, ROAM_SPEED);
 	}
 
 	/**

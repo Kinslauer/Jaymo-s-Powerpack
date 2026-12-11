@@ -153,6 +153,8 @@ public class WebSymbioteBlob extends PathfinderMob {
 	WebSymbioteLife.@Nullable Remains remains;
 	@Nullable BlockPos rampageSite;
 	int feast;
+	/** The rival symbiote that killed it, drawing it in as it dies ({@link WebAbsorb}); server only, never saved. */
+	@Nullable LivingEntity absorber;
 	/** The host whose sleep it's walking through (see {@link WebSymbioteSleep}); not saved, nor is it. */
 	java.util.@Nullable UUID sleepOwner;
 
@@ -790,6 +792,13 @@ public class WebSymbioteBlob extends PathfinderMob {
 
 	@Override
 	public void die(DamageSource source) {
+		if (this.level() instanceof ServerLevel && !this.dead && !this.isRemoved()) {
+			// killed by a rival symbiote: it's drawn into the winner, no body left (WebAbsorb)
+			this.absorber = WebAbsorb.winner(this, source);
+			if (this.absorber != null) {
+				KitchenCompat.leaveNoCorpse(this);
+			}
+		}
 		super.die(source);
 		if (this.level() instanceof ServerLevel level) {
 			// (0.17.150) killed: what it kept spills
@@ -798,6 +807,15 @@ public class WebSymbioteBlob extends PathfinderMob {
 			level.sendParticles(ParticleTypes.LARGE_SMOKE, this.getX(), this.getY() + 0.3, this.getZ(), 20, 0.4, 0.3, 0.4, 0.03);
 			level.playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.WARDEN_DEATH, SoundSource.HOSTILE, 0.8F, 1.6F);
 		}
+	}
+
+	@Override
+	protected void tickDeath() {
+		if (this.absorber != null && this.level() instanceof ServerLevel level) {
+			WebAbsorb.draw(level, this, this.absorber, this.strain());
+			return;
+		}
+		super.tickDeath();
 	}
 
 	@Override

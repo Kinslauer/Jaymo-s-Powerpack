@@ -32,6 +32,8 @@ public class WebBlobRenderer extends EntityRenderer<WebSymbioteBlob, WebBlobRend
 	private static final int RINGS = 7, SEGMENTS = 12;
 	/** Tendrils: how many, where they plant (ahead of the body, spread over this many degrees each side), how far before one lets go. */
 	private static final int LEGS = 5;
+	/** Dying, it has shrunk to nothing by this many ticks in (WebAbsorb draws one a rival killed in sooner). */
+	private static final float DYING_TICKS = 16.0F;
 	private static final float LEG_SPREAD = 110.0F;
 	private static final double PLANT_REACH = 0.95, PLANT_AHEAD = 0.45, LET_GO = 1.55;
 	/** A step: ticks to reach its new spot, and how high it arcs. */
@@ -56,6 +58,8 @@ public class WebBlobRenderer extends EntityRenderer<WebSymbioteBlob, WebBlobRend
 		/** Which way it's heading (horizontal, unit). */
 		Vec3 heading = new Vec3(0.0, 0.0, 1.0);
 		boolean moving;
+		/** How much of it is left as it dies (1 whole): drawn into a rival that killed it (WebAbsorb), or melting away. */
+		float left = 1.0F;
 	}
 
 	/** Per blob: where each tendril has planted, where it came from, and when it set off. */
@@ -85,6 +89,7 @@ public class WebBlobRenderer extends EntityRenderer<WebSymbioteBlob, WebBlobRend
 		super.extractRenderState(blob, state, partialTicks);
 		// its strain's colours (WebBehemothClient.extract puts this on every entity too; a blob always needs it)
 		WebStrainLook.extract(blob, state);
+		state.left = blob.deathTime <= 0 ? 1.0F : Mth.clamp(1.0F - (blob.deathTime + partialTicks) / DYING_TICKS, 0.0F, 1.0F);
 		Vec3 body = blob.getPosition(partialTicks);
 		// how far it actually moved this tick (a mob's velocity isn't kept on clients)
 		Vec3 motion = new Vec3(blob.getX() - blob.xo, 0.0, blob.getZ() - blob.zo);
@@ -181,6 +186,12 @@ public class WebBlobRenderer extends EntityRenderer<WebSymbioteBlob, WebBlobRend
 		// it leans and bulges the way it's hauling itself
 		Vec3 lean = state.moving ? state.heading.scale(0.08) : Vec3.ZERO;
 		Vec3 center = new Vec3(lean.x, BODY_HEIGHT * 0.95, lean.z);
+		if (state.left <= 0.0F) {
+			return;
+		}
+		poseStack.pushPose();
+		// dying, it shrinks into itself (drawn into the rival that killed it, it shrinks into them as it goes)
+		poseStack.scale(state.left, state.left, state.left);
 		collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(WebStrainLook.texture(WebLineRenderer.TENDRIL_TEXTURE, state)), (pose, buffer) -> {
 			body(buffer, pose, center, time, state.moving ? 1.6F : 1.0F, light);
 			for (int i = 0; i < LEGS; i++) {
@@ -198,6 +209,7 @@ public class WebBlobRenderer extends EntityRenderer<WebSymbioteBlob, WebBlobRend
 				WebLineRenderer.tube(buffer, pose, knee, tip, kneeRadius, LEG_TIP_RADIUS, i + 1, light);
 			}
 		});
+		poseStack.popPose();
 		super.submit(state, poseStack, collector, camera);
 	}
 
