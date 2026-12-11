@@ -159,6 +159,8 @@ public final class RoadLocks {
 		lock(Start.GREENSKIN, p -> false, RaisedPeoples.peopleDeeds());
 		// born in a haven: meeting one of a haven's blood (the card asks for your own: RaisedPeoples#havenOpen)
 		lock(Start.HAVEN, p -> false, RaisedPeoples.havenDeeds());
+		// (Andy 2026-12-11, round 3 "cards") of another blood: any blood of its page woken (BloodWakes); no secret past
+		lock(Start.BLOODLINE, p -> false, BloodWakes.BLOOD_DEED);
 		// (0.7.501) the Bio-built's own road opens with their blood: the Mad Tinkerer met, or an android made; no secret past
 		lock(Start.CAST_OUT, p -> false, BIOBUILT_DEED);
 		lock(Start.HIDEOUT, p -> is(p, Question.RAISED, "outlaws") && is(p, Question.YOUTH, "cutpurses"), "market.black", "cells.broke");
@@ -226,6 +228,10 @@ public final class RoadLocks {
 		// (0.7.606) a Divine-born blood woken before the afterlife's road was locked still opens it
 		if (Heritage.unlocked(player, Heritage.Kind.DIVINE)) {
 			Deeds.done(player, DIVINE_DEED);
+		}
+		// (Andy 2026-12-11) a blood of the "Of another blood" page woken opens its card
+		if (BloodWakes.anyBloodline(player)) {
+			Deeds.done(player, BloodWakes.BLOOD_DEED);
 		}
 		net.minecraft.server.level.ServerLevel level = player.level();
 		long time = level.getOverworldClockTime() % 24000L;

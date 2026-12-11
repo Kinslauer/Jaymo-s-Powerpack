@@ -77,6 +77,13 @@ public final class VillagerHeritage {
 	/** (0.7.490) The beastfolk: fairly rare, leaning to the savannas, taigas and jungles; the Hollow are earned, only ever inherited. */
 	static final int W_BEASTFOLK = 18;
 	/**
+	 * (Andy 2026-12-11: "a quarter as common outside a haven; havens unchanged") the bloods that left the life story's
+	 * birthplace page are this much as common anywhere but their havens (and the Verdant World, all Verdant).
+	 */
+	static final float RARER = 0.25F;
+	static final java.util.Set<Heritage.Kind> RARE = java.util.Set.of(Heritage.Kind.STONEBORN, Heritage.Kind.TIDEBORN,
+		Heritage.Kind.VERDANT, Heritage.Kind.BEASTFOLK);
+	/**
 	 * (Andy, 2026-12-03, "mostly at home") the share of those born in a land who are of its own heritages
 	 * ({@link HomeLands}); the rest are travellers' children, of some other blood, who stand out ({@link OutOfPlace}).
 	 */
@@ -217,7 +224,8 @@ public final class VillagerHeritage {
 		}
 		if (random.nextFloat() < HOME_SHARE) {
 			Heritage.Kind kind = pick(kinds, own, ownTotal, random);
-			if (kind != null) {
+			// (one of the rarer bloods only a quarter of the time: the rest are born to some other blood)
+			if (kind != null && (!RARE.contains(kind) || random.nextFloat() < RARER)) {
 				return kind;
 			}
 		}
@@ -326,6 +334,9 @@ public final class VillagerHeritage {
 				// (Andy 2026-12-11) the Hornkin and the illagers are never village-born: only a born one's children carry them
 				case HORNKIN, ILLAGER -> 0;
 			};
+			if (RARE.contains(kinds[i])) {
+				w *= RARER;
+			}
 			weights[i] = w;
 			total += w;
 		}
