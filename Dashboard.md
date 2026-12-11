@@ -10,7 +10,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 ## Stuck
 
-- [[Inbox/start-deck-crash-watchdog-2026-12-08|start-deck-crash-watchdog-2026-12-08]]: in review since 2026-12-08.
+Nothing stuck.
 
 ## On the board
 
@@ -84,7 +84,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 ## Health
 
-11 problems in the notes: [[Health]].
+10 problems in the notes: [[Health]].
 
 ## Last week
 
