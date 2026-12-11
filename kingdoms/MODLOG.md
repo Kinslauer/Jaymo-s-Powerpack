@@ -24331,3 +24331,11 @@ When a whaler start (or a new capital or second town) has to raise a town where 
 - **A town falls mid-build**: a house its builders were putting up for you is now dropped the way a lost one is: before the first block you get the fee and the walk back, and always what wasn't carted of the materials you bought (into your purse, or your bank account if you're away). A gift house is offered again and the crew's camp comes down. When the site is loaded, its stakes are pulled and what was carted onto the pile goes back into your crate. A planned gift house not yet staked is offered again too. Before, the order just vanished: no money back, no re-offer, the camp and stakes left standing.
 - Classes: HouseOrders (tick's fallen-town branch, new fell and siteLoaded).
 - Built by CI; not played.
+
+## 0.19.32 (2026-12-11): heritage faces 1 - soft eyes, Stoneborn stones that grow and are trimmed (#3154)
+
+- **Eyes**: only the iris glows now, not the whole eye. Sylvan eyes are coloured and unlit (Moon elf, Changeling, Faerie and Sprite glow at night only); the Hollow and Zombie have pale filmy dead eyes; the Skeleton has dark sockets with a faint pinprick at night. Vampire, werewolf, Valor and dark eyes keep their look (`McaEyes.Paint`, `HeritageLooks.Eyes` TINT/DEAD/SOCKET).
+- **Stoneborn**: a rock layer over the whole body (Stoneborn, Obsidian, Magmavein), raised stone plates on the head and arms as real model parts, hair hidden (`StoneLook`, art from `tools/stoneborn_stones.py`). The old brow box is gone. Amethyst glints glow when attuned; Magmavein's cracks glow at night.
+- **Growing**: the stones grow a stage every two in-game days (just trimmed, grown in, grown long, overgrown). Grown long gives +2 armour and 5% slower, overgrown +4 armour and 10% slower and pushes the helmet and chestplate into the bag (`StoneGrowth`).
+- **Trimming**: hold use with a pickaxe for two seconds (sneak on nothing for yourself, or on another Stoneborn or a villager who likes you) to chip off a stage, for 1-2 cobblestone (obsidian or magma cream by look, an amethyst shard when attuned). Or ask in talk, "Trim my stone": a friend does it free, a mason for a coin (`StoneTrims`). Stoneborn villagers grow too; housed ones keep trimmed.
+- Built; not played.
