@@ -10,6 +10,7 @@
 		"CombatLivingRendererMixin",
 		"CombatStanceFirstPersonMixin",
 		"DodgeAvatarRendererMixin",
+		"FirstPersonModelHandsMixin",
 		"FinisherAvatarRendererMixin",
 		"FinisherItemInHandLayerMixin",
 		"GrappledInputMixin",
