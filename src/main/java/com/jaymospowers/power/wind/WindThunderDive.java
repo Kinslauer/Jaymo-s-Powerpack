@@ -4,7 +4,6 @@ import com.jaymospowers.core.AbilityPower;
 import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.core.Shakes;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -126,22 +125,26 @@ public final class WindThunderDive {
 		if (DIVES.isEmpty()) {
 			return;
 		}
-		for (Iterator<Map.Entry<UUID, Dive>> it = DIVES.entrySet().iterator(); it.hasNext();) {
-			Map.Entry<UUID, Dive> entry = it.next();
-			ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+		// a copy: a landing's shockwave can kill another diver, and the death hook then takes them out of DIVES mid-walk
+		for (Map.Entry<UUID, Dive> entry : new java.util.ArrayList<>(DIVES.entrySet())) {
+			UUID id = entry.getKey();
 			Dive dive = entry.getValue();
+			if (DIVES.get(id) != dive) {
+				continue;
+			}
+			ServerPlayer player = server.getPlayerList().getPlayer(id);
 			if (player == null || !player.isAlive() || player.isSpectator() || WindModes.mode(player) != WindModes.BOTH) {
-				it.remove();
+				DIVES.remove(id, dive);
 				continue;
 			}
 			int age = player.tickCount - dive.startTick();
 			if (player.isInWater() || player.isPassenger() || age > MAX_TICKS || WindPower.flying(player)) {
 				// into water, onto a mount, out of time or into flight: the dive just ends (the fall is whatever it is)
-				it.remove();
+				DIVES.remove(id, dive);
 				continue;
 			}
 			if (age >= 2 && (player.onGround() || player.verticalCollisionBelow)) {
-				it.remove();
+				DIVES.remove(id, dive);
 				land(player, dive);
 				continue;
 			}

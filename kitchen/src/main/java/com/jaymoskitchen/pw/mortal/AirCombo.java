@@ -4,6 +4,7 @@ import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.power.darktide.DarktideStatus;
 import com.jaymoskitchen.pw.power.web.KitchenCompat;
 import io.netty.buffer.ByteBuf;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -572,23 +573,27 @@ public final class AirCombo {
 				it.remove();
 			}
 		}
-		for (Iterator<Map.Entry<LivingEntity, Down>> it = DOWN.entrySet().iterator(); it.hasNext();) {
-			Map.Entry<LivingEntity, Down> e = it.next();
+		// a copy: the slam's hurts reach blow() through AFTER_DAMAGE, which can slam another juggled foe into DOWN mid-walk
+		for (Map.Entry<LivingEntity, Down> e : new ArrayList<>(DOWN.entrySet())) {
 			LivingEntity target = e.getKey();
-			if (!target.isAlive() || !(target.level() instanceof ServerLevel level) || level.getGameTime() > e.getValue().until()) {
-				it.remove();
+			Down down = e.getValue();
+			if (DOWN.get(target) != down) {
+				continue; // removed or replaced earlier in this walk; a new slam waits for the next tick
+			}
+			if (!target.isAlive() || !(target.level() instanceof ServerLevel level) || level.getGameTime() > down.until()) {
+				DOWN.remove(target, down);
 				continue;
 			}
 			if (!target.onGround() && !target.isInWater()) {
 				continue;
 			}
-			it.remove();
-			ServerPlayer by = server.getPlayerList().getPlayer(e.getValue().by());
+			DOWN.remove(target, down);
+			ServerPlayer by = server.getPlayerList().getPlayer(down.by());
 			var source = by != null ? by.damageSources().playerAttack(by) : level.damageSources().generic();
 			target.setInvulnerableTime(0);
-			target.hurtServer(level, source, e.getValue().damage());
+			target.hurtServer(level, source, down.damage());
 			com.jaymoskitchen.pw.combat.Vulnerable.down(target, 20);
-			com.jaymoskitchen.pw.combat.FieryCombat.feedback(target, "slam", e.getValue().damage());
+			com.jaymoskitchen.pw.combat.FieryCombat.feedback(target, "slam", down.damage());
 			for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(SLAM_WIDE, 1.0, SLAM_WIDE),
 				n -> n != target && n != by && n.isAlive() && !n.isSpectator() && !spared(by, n))) {
 				near.hurtServer(level, source, SLAM_SPLASH);

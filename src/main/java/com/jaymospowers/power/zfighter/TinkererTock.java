@@ -138,11 +138,15 @@ final class TinkererTock {
 
 	private static void tick(final MinecraftServer server) {
 		if (!SCENES.isEmpty()) {
-			for (Iterator<Scene> it = SCENES.values().iterator(); it.hasNext();) {
-				final Scene scene = it.next();
+			// A copy: play() takes a finished scene out of SCENES itself, mid-walk.
+			for (Map.Entry<UUID, Scene> e : new ArrayList<>(SCENES.entrySet())) {
+				final Scene scene = e.getValue();
+				if (SCENES.get(e.getKey()) != scene) {
+					continue;
+				}
 				if (!play(scene)) {
 					end(scene, false);
-					it.remove();
+					SCENES.remove(e.getKey(), scene);
 				}
 			}
 		}
