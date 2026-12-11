@@ -523,6 +523,7 @@ public final class Heritage {
 		ServerLivingEntityEvents.AFTER_DEATH.register(Heritage::died);
 		// (0.7.490) the kits: the abilities, the gifts and the flaws of every heritage and look (HeritageKits)
 		HeritageKits.register();
+		HornkinBlood.register();
 		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			BLINK_READY.remove(handler.player.getUUID());
 			SPARKED.remove(handler.player.getUUID());
@@ -705,6 +706,8 @@ public final class Heritage {
 		// (0.7.262) the Bio-built's form, the Rubber-folk's stretch and burn (taken off everyone else)
 		BioBuilt.attributes(player, kind);
 		RubberFolk.attributes(player, kind);
+		// the Hornkin's body, and the sickness and chill taken off everyone else
+		HornkinBlood.attributes(player, kind);
 		// (0.7.214) the variant's trait
 		HeritageVariants.traits(player);
 		// (0.7.490) and the kit's gifts and flaws that are plain attributes
@@ -902,6 +905,7 @@ public final class Heritage {
 			case FROSTBORN -> cold(player) ? saving(player, THRIVE_HUNGER) : hot(player) ? WILT_HUNGER : 1.0F;
 			case WARRIORBORN -> WARRIOR_HUNGER;
 			case DAWNBORN -> dark(player) ? DAWN_DARK_HUNGER : 1.0F;
+			case HORNKIN -> HornkinBlood.hunger(player);
 			default -> 1.0F;
 		};
 	}
@@ -1106,6 +1110,7 @@ public final class Heritage {
 		// (0.7.490) the kits: what each look's flaws and gifts do to a blow taken, and to one dealt
 		amount = HeritageKits.taken(target, source, amount);
 		amount = BloodTraits.taken(target, source, amount);
+		amount = HornkinBlood.taken(target, source, amount);
 		if (source.getEntity() instanceof LivingEntity striker) {
 			amount = HeritageKits.dealt(striker, target, source, amount);
 		}

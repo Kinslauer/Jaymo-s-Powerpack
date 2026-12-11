@@ -474,6 +474,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		FaceParts.register();
 		// (0.7.292) goblins and orcs as MCA villagers
 		GreenskinLooks.register();
+		// a Hornkin player's bull head
+		HornkinPlayerLook.register();
 		// (0.7.616, Rivals patch 1) the marks captains carry back
 		CaptainMarks.register();
 		StoryChains.register();
