@@ -29,15 +29,29 @@ abstract class HeldInputMixin {
 
 	@Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$heldAttack(boolean down, CallbackInfo ci) {
-		if (HeldInput.locksAttack((Minecraft)(Object)this)) {
+		Minecraft minecraft = (Minecraft)(Object)this;
+		if (HeldInput.locksAttack(minecraft)) {
+			ci.cancel();
+		} else if (com.jaymospowers.client.compat.ComboClashClient.attackHeld()) {
+			// a heavy being held has the arm (Andy, 2026-12-11: "held heavy attacks still let blocks break and other
+			// interactions, it should be held as the arm is in use charging an attack"): the crosshair drifting onto a
+			// block mid-hold no longer digs it, and a dig the hold took over stops where it was
+			if (minecraft.gameMode != null && minecraft.gameMode.isDestroying()) {
+				minecraft.gameMode.stopDestroyBlock();
+			}
 			ci.cancel();
 		}
 	}
 
-	/** With the guard key held, right click is the kick's ({@code BashClient}): held, it uses nothing either. */
+	/**
+	 * With the guard key held, right click is the kick's ({@code BashClient}): held, it uses nothing either. While a heavy
+	 * is held ({@code ComboClashClient#attackHeld}) the arm is the blow's: right click places, opens, eats and talks to
+	 * nothing till it's let go.
+	 */
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$kickUse(CallbackInfo ci) {
-		if (com.jaymospowers.client.combat.BashClient.ownsUse((Minecraft)(Object)this)) {
+		if (com.jaymospowers.client.combat.BashClient.ownsUse((Minecraft)(Object)this)
+			|| com.jaymospowers.client.compat.ComboClashClient.attackHeld()) {
 			ci.cancel();
 		}
 	}
