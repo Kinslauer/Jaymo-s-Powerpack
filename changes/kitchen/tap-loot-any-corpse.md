@@ -1,7 +1,0 @@
-# a tap loots any corpse, falling, dying or slumped against a wall
-- Andy (2026-12-11, clip): "right click tap looting didnt seem to work until the mob was on the ground, it should work with a tap on any corpse."
-- **Why it failed**: a body only counted as on the ground while its ragdoll touched it. One still keeling over as it dies (steered without gravity), or sat slumped against a wall after a throw, never did, so it counted as falling: the body menu had no rows ("There's nothing you can do for ... just now"), the sneak tap and double tap did nothing, and a click caught it into your arms.
-- **Fix**: `CorpseRagdoll.footing()`: touching the ground, asleep, propped or sliding on a wall, or keeling over on its feet counts as on the ground (entity `onGround` and tumbling follow it). New `CorpseEntity.lootable()` (`lyingLoose()` without the falling test) gates the menu's search, pull-arrow and take-bone rows, the search bar and opening the screen; `lootGesture`/`sneakTap` no longer refuse a falling body.
-- **Bodies really in the air** (thrown, dropped, blown off a ledge): a tap of an empty hand loots them too; a hold catches them into your arms once it's plainly a hold (0.2 s, was the first click); sneak + hold lifts as on the ground. Just let go of (the 1 s grab cooldown), a tap still loots, the hold takes nothing.
-- Unchanged: bodies in a cart, on a meat hook, held, dragged, burning, fading or ash.
-- Built; not played.
