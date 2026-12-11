@@ -108,6 +108,9 @@ public class ActionScreenshots implements FabricClientGameTest {
 			if (wants.test("climb")) {
 				climb(context, server);
 			}
+			if (wants.test("tail")) {
+				tail(context, server);
+			}
 			if (wants.test("swarm")) {
 				swarm(context, server);
 			}
@@ -554,6 +557,97 @@ public class ActionScreenshots implements FabricClientGameTest {
 		report(context, "after the wall crash (" + name + ")");
 		playerCamera(context);
 		server.runCommand("execute as @a run attribute @s minecraft:camera_distance base set 4.0");
+	}
+
+	/**
+	 * The legs form's tail and the changes into and out of it (Andy 2026-12-11): two legs flowing into the tail, standing,
+	 * walking (it trails), leggings and boots in it, up onto the six legs and back, back into two legs, out into the swarm
+	 * and back. NANOTECH_ONLY=tail.
+	 */
+	private static void tail(final ClientGameTestContext context, final TestServerContext server) {
+		server.runCommand("fill 60 " + GROUND + " 40 90 " + (GROUND + 6) + " 60 minecraft:air");
+		server.runCommand("item replace entity @a armor.legs with minecraft:air");
+		server.runCommand("item replace entity @a armor.feet with minecraft:air");
+		setFormEverywhere(server, NanoForm.HUMAN);
+		server.runCommand("tp @a 70.5 " + GROUND + " 50.5 0 0");
+		context.waitTicks(40);
+		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+		// from the side, a little behind
+		FixedCamera.set(73.2, GROUND + 1.0, 49.0, 60.0F, 8.0F);
+		context.waitTicks(4);
+		snap(context, "tail-00-human");
+		setFormEverywhere(server, NanoForm.LEGS);
+		for (int frame = 0; frame < 14; frame++) {
+			snap(context, String.format("tail-01-into-%02d", frame));
+		}
+		context.waitTicks(10);
+		snap(context, "tail-02-standing-side");
+		FixedCamera.set(70.5, GROUND + 1.1, 53.3, 180.0F, 6.0F);
+		context.waitTicks(4);
+		snap(context, "tail-03-standing-front");
+		FixedCamera.set(70.5, GROUND + 1.3, 47.6, 0.0F, 12.0F);
+		context.waitTicks(4);
+		snap(context, "tail-04-standing-back");
+		// walking: it trails
+		FixedCamera.set(73.2, GROUND + 1.0, 49.0, 60.0F, 8.0F);
+		context.getInput().holdKey(options -> options.keyUp);
+		for (int frame = 0; frame < 16; frame++) {
+			context.runOnClient(client -> follow(client.player, 2.6, 0.9, -1.4));
+			snap(context, String.format("tail-05-walk-%02d", frame));
+		}
+		context.getInput().releaseKey(options -> options.keyUp);
+		context.waitTicks(20);
+		// leggings and boots in it
+		server.runCommand("item replace entity @a armor.legs with minecraft:diamond_leggings");
+		server.runCommand("item replace entity @a armor.feet with minecraft:golden_boots");
+		context.waitTicks(10);
+		context.runOnClient(client -> follow(client.player, 2.6, 0.9, -1.4));
+		context.waitTicks(6);
+		snap(context, "tail-06-gear");
+		server.runCommand("item replace entity @a armor.legs with minecraft:air");
+		server.runCommand("item replace entity @a armor.feet with minecraft:air");
+		context.waitTicks(4);
+		// up onto the six legs and back down
+		setFormEverywhere(server, NanoForm.RISEN);
+		for (int frame = 0; frame < 16; frame++) {
+			context.runOnClient(client -> follow(client.player, 2.8, 1.4, -1.8));
+			snap(context, String.format("tail-07-rise-%02d", frame));
+		}
+		context.waitTicks(20);
+		snap(context, "tail-08-risen");
+		setFormEverywhere(server, NanoForm.LEGS);
+		for (int frame = 0; frame < 14; frame++) {
+			context.runOnClient(client -> follow(client.player, 2.6, 0.9, -1.4));
+			snap(context, String.format("tail-09-settle-%02d", frame));
+		}
+		context.waitTicks(20);
+		// back into two legs
+		setFormEverywhere(server, NanoForm.HUMAN);
+		for (int frame = 0; frame < 20; frame++) {
+			snap(context, String.format("tail-10-out-%02d", frame));
+		}
+		// legs form, then out into the swarm and back
+		setFormEverywhere(server, NanoForm.LEGS);
+		context.waitTicks(20);
+		setFormEverywhere(server, NanoForm.SWARM);
+		for (int frame = 0; frame < 12; frame++) {
+			snap(context, String.format("tail-11-swarm-%02d", frame));
+		}
+		setFormEverywhere(server, NanoForm.LEGS);
+		for (int frame = 0; frame < 14; frame++) {
+			snap(context, String.format("tail-12-back-%02d", frame));
+		}
+		// first person, looking down
+		FixedCamera.active = false;
+		context.runOnClient(client -> {
+			client.options.setCameraType(CameraType.FIRST_PERSON);
+			client.player.setXRot(70.0F);
+		});
+		context.waitTicks(6);
+		snap(context, "tail-13-first-person");
+		context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+		setFormEverywhere(server, NanoForm.HUMAN);
+		context.waitTicks(20);
 	}
 
 	/** Keeps the pinned camera at an offset from the player (smoothly), looking at their middle. */

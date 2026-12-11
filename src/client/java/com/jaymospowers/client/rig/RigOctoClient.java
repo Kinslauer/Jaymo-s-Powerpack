@@ -222,7 +222,7 @@ public final class RigOctoClient {
 	 * over a chestplate, a steam harness's.
 	 */
 	private static final int EXTRA_REACTOR = 0, EXTRA_LIGHT = 1, EXTRA_TANK = 2, EXTRA_OVER = 3, EXTRA_STEAM = 4, EXTRA_NANO = 5, EXTRA_MOUNTS = 6,
-		EXTRAS = EXTRA_MOUNTS + RigOcto.MAX_ARMS * 3;
+		EXTRA_PLANTED = EXTRA_MOUNTS + RigOcto.MAX_ARMS * 3, EXTRAS = EXTRA_PLANTED + RigOcto.MAX_ARMS;
 	/**
 	 * The nanites' six legs (Andy 2026-12-10, legs picks r2, r3): they grow from a ring round your waist ({@code NANO_WAIST}, body
 	 * pixels down from the neck), each rooted on the side its foot is, so you can turn and look all round while they hold on
@@ -239,6 +239,16 @@ public final class RigOctoClient {
 	/** While posing the nanites' legs: their roots this frame, and the way each one's knee goes out. */
 	private static float @Nullable [] nanoMounts;
 	private static final float[][] NANO_KNEES = new float[RigOcto.MAX_ARMS][];
+	/** While posing the nanites' legs: which have their tip on something (1), for the splash of cubes there. */
+	private static final float[] NANO_PLANTED = new float[RigOcto.MAX_ARMS];
+	/**
+	 * The nanites' six legs drawing back in after you've left them (Andy 2026-12-11: every change flows both ways): each
+	 * player's, while they fold in, and how far out they still are, eased by the clock rather than the frame
+	 * ({@link com.jaymospowers.client.power.nanite.look.NaniteTail#CHANGE} for the whole way out or in).
+	 */
+	private static final Map<UUID, Float> NANO_FOLDING = new HashMap<>();
+	private static final Map<UUID, Float> NANO_CLOCK = new HashMap<>();
+	private static boolean folding;
 	/** A steam work harness's brass, its paint over the arms' sheet. */
 	static final int HARNESS_BRASS = 0xC0904A;
 	/** The arm's lengths (pixels): the shoulder strut (to the elbow, at rest), the forearm (to the claw), the claw to its prongs' tips. */
@@ -689,6 +699,9 @@ public final class RigOctoClient {
 		Vec3[] claws = RigOctoWalk.claws(player, partial, held >= 0 || gripping || kind != 0 && kind != RigOcto.MOVE_WATCH);
 		if (nano) {
 			nanoMounts(player, partial, claws);
+			for (int i = 0; i < NANO_PLANTED.length; i++) {
+				NANO_PLANTED[i] = claws != null && i < claws.length && claws[i] != null ? 1.0F : 0.0F;
+			}
 		}
 		if (claws != null) {
 			for (int i = 0; i < claws.length; i++) {
@@ -910,7 +923,8 @@ public final class RigOctoClient {
 	/** (From {@link RigSuit#extract}) what the arms are doing on {@code player} this frame. */
 	static void extract(Player player, AvatarRenderState state, float partialTicks) {
 		// (a steam harness's arms are SteamHarnessLayer's)
-		float[] arms = RigOcto.wears(player) || com.jaymospowers.power.nanite.form.NanoArms.out(player) && !state.isInvisible ? pose(player, partialTicks) : null;
+		float[] arms = RigOcto.wears(player) || (com.jaymospowers.power.nanite.form.NanoArms.out(player) || NANO_FOLDING.containsKey(player.getUUID()))
+			&& !state.isInvisible ? pose(player, partialTicks) : null;
 		state.setData(ARMS, arms);
 		state.setData(HELD, arms == null ? null : held(player));
 	}
@@ -1050,6 +1064,7 @@ public final class RigOctoClient {
 				}
 				nanoMounts = mounts;
 				reach(want, i, tip, 0.15F, EXT_WALK, way);
+				NANO_PLANTED[i] = !high && step <= 0.0F || high ? 1.0F : 0.0F;
 			}
 			float[] pose = WORKERS.get(entity);
 			if (pose == null || pose.length != want.length) {
@@ -1064,6 +1079,7 @@ public final class RigOctoClient {
 			out[pose.length + EXTRA_LIGHT] = 1.0F;
 			out[pose.length + EXTRA_NANO] = 1.0F;
 			System.arraycopy(mounts, 0, out, pose.length + EXTRA_MOUNTS, mounts.length);
+			System.arraycopy(NANO_PLANTED, 0, out, pose.length + EXTRA_PLANTED, NANO_PLANTED.length);
 			return out;
 		} finally {
 			nanoMounts = null;
@@ -1090,7 +1106,15 @@ public final class RigOctoClient {
 	private static float @Nullable [] pose(Player player, float partialTicks) {
 		UUID id = player.getUUID();
 		boolean nanoArms = !RigOcto.wears(player) && com.jaymospowers.power.nanite.form.NanoArms.out(player);
-		if (!RigOcto.wears(player) && !SteamHarness.in(player) && !nanoArms) {
+		// off the six legs: they draw back in round your waist rather than vanishing (and their roots stay where they were)
+		boolean foldingIn = !nanoArms && !RigOcto.wears(player) && !SteamHarness.in(player) && NANO_FOLDING.containsKey(id)
+			&& UNFOLD.getOrDefault(id, 0.0F) > 0.02F;
+		if (nanoArms) {
+			NANO_FOLDING.put(id, 1.0F);
+		}
+		if (!RigOcto.wears(player) && !SteamHarness.in(player) && !nanoArms && !foldingIn) {
+			NANO_FOLDING.remove(id);
+			NANO_CLOCK.remove(id);
 			POSE.remove(id);
 			UNFOLD.remove(id);
 			ANCHORS.remove(id);
@@ -1103,7 +1127,13 @@ public final class RigOctoClient {
 		Boolean wasReactor = FRONT.put(id, false);
 		front = false;
 		// a steam harness: its two arms round the boiler on its spine, out over a chestplate
-		nano = nanoArms;
+		nano = nanoArms || foldingIn;
+		folding = foldingIn;
+		if (foldingIn) {
+			float[] kept = NANO_MOUNTS.get(id);
+			nanoMounts = kept != null ? kept.clone() : null;
+			java.util.Arrays.fill(NANO_PLANTED, 0.0F);
+		}
 		steam = !RigOcto.wears(player) && !nano;
 		tanked = steam || RigOctoTank.fitted(player);
 		over = steam ? !player.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && !HiddenArmor.hidden(player, EquipmentSlot.CHEST) : overArmour(player);
@@ -1112,18 +1142,21 @@ public final class RigOctoClient {
 			// after the arms: which mount they're drawn from, how bright their lights are, and whether the tank's there
 			float[] out = java.util.Arrays.copyOf(pose, pose.length + EXTRAS);
 			out[pose.length + EXTRA_REACTOR] = reactor ? 1.0F : 0.0F;
-			out[pose.length + EXTRA_LIGHT] = steam ? 0.0F : lightLevel(player, player.level().getGameTime() + partialTicks);
+			out[pose.length + EXTRA_LIGHT] = steam ? 0.0F : nano ? Math.max(0.35F, com.jaymospowers.client.power.nanite.NanoLook.energy(player))
+				: lightLevel(player, player.level().getGameTime() + partialTicks);
 			out[pose.length + EXTRA_TANK] = tanked ? 1.0F : 0.0F;
 			out[pose.length + EXTRA_OVER] = over ? 1.0F : 0.0F;
 			out[pose.length + EXTRA_STEAM] = steam ? 1.0F : 0.0F;
 			out[pose.length + EXTRA_NANO] = nano ? 1.0F : 0.0F;
 			if (nano && nanoMounts != null) {
 				System.arraycopy(nanoMounts, 0, out, pose.length + EXTRA_MOUNTS, nanoMounts.length);
+				System.arraycopy(NANO_PLANTED, 0, out, pose.length + EXTRA_PLANTED, NANO_PLANTED.length);
 			}
 			return out;
 		} finally {
 			nanoMounts = null;
 			nano = false;
+			folding = false;
 			front = false;
 			tanked = false;
 			over = false;
@@ -1133,10 +1166,21 @@ public final class RigOctoClient {
 
 	private static float[] pose(Player player, float partialTicks, UUID id, boolean moved) {
 		float now = player.level().getGameTime() + partialTicks;
-		boolean out = nano || (steam ? SteamHarness.working(player) : RigOcto.out(player));
+		boolean out = nano ? !folding : steam ? SteamHarness.working(player) : RigOcto.out(player);
 		float unfold = UNFOLD.getOrDefault(id, 0.0F);
-		unfold += ((out ? 1.0F : 0.0F) - unfold) * UNFOLD_EASE;
+		if (nano) {
+			// the nanites' legs come out (or draw in) over the same half second as every other nanite change, by the clock
+			Float last = NANO_CLOCK.put(id, now);
+			float dt = last == null ? 0.0F : Mth.clamp(now - last, 0.0F, 4.0F) / 20.0F;
+			float step = dt / com.jaymospowers.client.power.nanite.look.NaniteTail.CHANGE;
+			unfold = out ? Math.min(1.0F, unfold + step) : Math.max(0.0F, unfold - step);
+		} else {
+			unfold += ((out ? 1.0F : 0.0F) - unfold) * UNFOLD_EASE;
+		}
 		UNFOLD.put(id, unfold);
+		if (nano) {
+			unfold = unfold * unfold * (3.0F - 2.0F * unfold);
+		}
 		float[] want = new float[ARM_COUNT * VALUES];
 		float[] fold = new float[ARM_COUNT * VALUES];
 		int flags = 0;
@@ -1326,6 +1370,29 @@ public final class RigOctoClient {
 			PRONG_B[i].yRot = -open;
 			PRONG_C[i].xRot = open * 0.5F;
 			PRONG_C[i].yRot = open;
+		}
+		if (nanoLegs) {
+			// (Andy 2026-12-11, legs pick b1) the nanites' six legs keep the arms' shape but are packed nanite cubes, the swarm's
+			// own, lit amethyst through the gaps; a tip on something spreads into a splash of cubes that grips it (pick b2)
+			Minecraft minecraft = Minecraft.getInstance();
+			float seconds = minecraft.level == null ? 0.0F
+				: (float)(((minecraft.level.getGameTime() % 2000000L) + minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false)) / 20.0);
+			int seed = 13;
+			com.jaymospowers.client.power.nanite.look.NanoCubes.submitPart(root, poseStack, collector, light, paint, bright, seconds, seed);
+			for (int i = 0; i < ARM_COUNT; i++) {
+				if (!ARM[i].visible || p[extras + EXTRA_PLANTED + i] < 0.5F) {
+					continue;
+				}
+				poseStack.pushPose();
+				root.translateAndRotate(poseStack);
+				ARM[i].translateAndRotate(poseStack);
+				FORE_PART[i].translateAndRotate(poseStack);
+				CLAW[i].translateAndRotate(poseStack);
+				poseStack.translate(0.0F, 0.0F, CLAW_TIP / 16.0F);
+				com.jaymospowers.client.power.nanite.look.NanoCubes.submitSplash(poseStack, collector, light, paint, bright, seconds, seed + i * 17);
+				poseStack.popPose();
+			}
+			return;
 		}
 		collector.submitModelPart(root, poseStack, RenderTypes.entityCutout(paint < 0 ? TEXTURE : PAINT), light, OverlayTexture.NO_OVERLAY, null,
 			RigSuit.tint(paint));

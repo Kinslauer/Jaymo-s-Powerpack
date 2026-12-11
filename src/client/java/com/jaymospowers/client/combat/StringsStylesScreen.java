@@ -348,7 +348,8 @@ public final class StringsStylesScreen extends Screen {
 	/** A Better Combat attack's name: its place and its animation as words ("bettercombat:one_handed_slash_horizontal_right" is "slash horizontal right"). */
 	static Component attackName(String animation, int at) {
 		String path = animation.substring(animation.indexOf(':') + 1);
-		path = path.substring(path.lastIndexOf('/') + 1).replace("one_handed_", "").replace("two_handed_", "").replace("dual_handed_", "");
+		path = path.substring(path.lastIndexOf('/') + 1).replace("one_handed_", "").replace("two_handed_", "").replace("dual_handed_", "")
+			.replace("_attack_", "_");
 		String words = path.replace('_', ' ').trim();
 		return Component.literal((at + 1) + ". " + (words.isEmpty() ? "?" : words.toLowerCase(Locale.ROOT)));
 	}

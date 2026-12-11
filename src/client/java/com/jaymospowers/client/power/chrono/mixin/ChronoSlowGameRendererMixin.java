@@ -30,11 +30,11 @@ abstract class ChronoSlowGameRendererMixin {
 	@Inject(method = "update", at = @At("TAIL"))
 	private void jaymospowers$chronoSlowGold(DeltaTracker delta, CallbackInfo ci) {
 		Identifier effect = ChronoSlowLook.effect();
-		if (effect != null && !this.getRequestedPostEffects().contains(effect)) {
+		if (effect != null && com.jaymospowers.client.PostEffectGuard.ok(effect) && !this.getRequestedPostEffects().contains(effect)) {
 			this.getRequestedPostEffects().add(effect);
 		}
 		Identifier warp = ChronoSkipClient.effect();
-		if (warp != null && !this.getRequestedPostEffects().contains(warp)) {
+		if (warp != null && com.jaymospowers.client.PostEffectGuard.ok(warp) && !this.getRequestedPostEffects().contains(warp)) {
 			this.getRequestedPostEffects().add(warp);
 		}
 	}

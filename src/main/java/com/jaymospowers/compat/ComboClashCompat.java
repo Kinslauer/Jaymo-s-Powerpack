@@ -302,6 +302,11 @@ public final class ComboClashCompat {
 		boolean airDash;
 		/** A riposte ({@code combat.Tempo}): quicker, and nothing spoils its wind-up. */
 		boolean riposte;
+		/** Whether the swing has been heard ({@link #swingArm}): it waits on the let-go of a held blow. */
+		boolean swung;
+		/** Combo Clash's own swing sound for this blow, kept back till then ({@link #swingSound}), and its volume and pitch. */
+		net.minecraft.sounds.@org.jspecify.annotations.Nullable SoundEvent whoosh;
+		float whooshVolume, whooshPitch;
 
 		Swing(long started, boolean lunge) {
 			this.started = started;
@@ -348,7 +353,8 @@ public final class ComboClashCompat {
 			SWINGS.put(player.getUUID(), swing);
 			int impact = m1Impact.getInt(state);
 			int duration = Math.max(impact, (int) (m1Ready.getLong(state) - at));
-			com.jaymospowers.combat.Grounded.begin(player, Math.max(1, duration));
+			// (the whoosh waits for the swing to go: a key still down then holds the blow wound up, and it's heard on the let-go; swingArm)
+			com.jaymospowers.combat.Grounded.begin(player, Math.max(1, duration), false);
 			if (HELD_DOWN.contains(player.getUUID()) && impact <= com.jaymospowers.combat.HeavyHold.CATCH) {
 				// fast weapons/ripostes still give heldTick room to catch a held LMB before firing
 				impact = com.jaymospowers.combat.HeavyHold.CATCH + 1;
@@ -416,7 +422,10 @@ public final class ComboClashCompat {
 					swing.chargedAt = at;
 					swing.gap = Math.max(0L, m1Ready.getLong(state) - (actionStart.getLong(state) + impact));
 					player.setAttached(com.jaymospowers.combat.HeavyHold.HOLD, new com.jaymospowers.combat.HeavyHold.Hold(swing.start, impact, -1L, 0));
-					wait(state, at, age, swing);
+					wait(player, state, at, age, swing);
+				} else if (age >= com.jaymospowers.combat.HeavyHold.CATCH) {
+					// a plain click: the swing is heard now
+					swingArm(player, swing);
 				}
 				return;
 			}
@@ -434,7 +443,7 @@ public final class ComboClashCompat {
 			if (!dashing && (!down || at - swing.chargedAt >= CHARGE_MOST)) {
 				release(player, state, swing, at, age);
 			} else {
-				wait(state, at, age, swing);
+				wait(player, state, at, age, swing);
 			}
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't hold Combo Clash's blow", e);
@@ -442,10 +451,47 @@ public final class ComboClashCompat {
 		}
 	}
 
-	/** The held blow goes no nearer to landing this tick, and nothing follows it. */
-	private static void wait(Object state, long at, long age, Swing swing) throws ReflectiveOperationException {
+	/**
+	 * The held blow goes no nearer to landing this tick, and nothing follows it. The blow's committed step goes on too, so
+	 * the view stays as narrow as it went for the blow while it's held (as in Vanilla+, Andy 2026-12-10: "your fov should
+	 * stay focused while you have an attack charged"): it widened again once the step ran out under a long hold.
+	 */
+	private static void wait(ServerPlayer player, Object state, long at, long age, Swing swing) throws ReflectiveOperationException {
 		m1Impact.setInt(state, (int)age + HELD_EXTRA);
 		m1Ready.setLong(state, at + HELD_EXTRA + swing.gap);
+		com.jaymospowers.combat.Grounded.extend(player, HELD_EXTRA + (int)swing.gap);
+	}
+
+	/**
+	 * The swing is heard, Combo Clash's own whoosh and ours: as a plain blow goes, or as a held one is let go (Andy,
+	 * 2026-12-11: holding a heavy "doesn't ... fire on release", as it does in Vanilla+). Both used to sound as the key
+	 * went down, so a heavy seemed to go at once and its let-go was silent.
+	 */
+	private static void swingArm(ServerPlayer player, Swing swing) {
+		if (swing.swung) {
+			return;
+		}
+		swing.swung = true;
+		if (swing.whoosh != null) {
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), swing.whoosh, net.minecraft.sounds.SoundSource.PLAYERS,
+				swing.whooshVolume, swing.whooshPitch);
+		}
+		com.jaymospowers.combat.FieryCombat.feedback(player, "swing", 1.0F);
+	}
+
+	/**
+	 * From {@code CombatManagerMixin}: Combo Clash plays its swing sound as it starts {@code player}'s blow. It's kept for
+	 * {@link #swingArm} when the blow is one we follow (true); otherwise it plays as ever (false).
+	 */
+	public static boolean swingSound(ServerPlayer player, net.minecraft.sounds.SoundEvent sound, float volume, float pitch) {
+		Swing swing = SWINGS.get(player.getUUID());
+		if (swing == null || swing.swung) {
+			return false;
+		}
+		swing.whoosh = sound;
+		swing.whooshVolume = volume;
+		swing.whooshPitch = pitch;
+		return true;
 	}
 
 	/**
@@ -492,7 +538,8 @@ public final class ComboClashCompat {
 		}
 		m1Impact.setInt(state, (int)age + left);
 		m1Ready.setLong(state, at + left + swing.gap);
-		com.jaymospowers.combat.Grounded.begin(player, Math.max(1, left + (int)swing.gap));
+		swingArm(player, swing);
+		com.jaymospowers.combat.Grounded.begin(player, Math.max(1, left + (int)swing.gap), false);
 		lockUntil.setLong(state, Math.max(lockUntil.getLong(state), at + left));
 		if (swing.held) {
 			// the one red star, just before the blow comes out, held till it lands
@@ -520,6 +567,8 @@ public final class ComboClashCompat {
 		if (swing == null) {
 			return;
 		}
+		// (a blow quicker than the look at the key is heard as it lands)
+		swingArm(player, swing);
 		if (!swing.held && !swing.lunge) {
 			reach(player);
 			return;
