@@ -71,6 +71,37 @@ public final class BetterCombatClash {
 	private BetterCombatClash() {
 	}
 
+	/**
+	 * One of Fiery Combat's swings, the ones Vanilla+ strings with: its clip ({@code player_animations}), its own ticks to
+	 * the blow, and its length (ticks). Andy (2026-12-11): they're offered on the Strings and Styles tab as extra picks,
+	 * after a weapon's own Better Combat attacks; a string left on default never throws them.
+	 */
+	record Fiery(String clip, int peak, float length) {
+	}
+
+	private static final java.util.List<Fiery> FIERY_SWORD = java.util.List.of(new Fiery("fiery_sword_attack_1", 9, 25.83F),
+		new Fiery("fiery_sword_attack_2", 7, 25.83F), new Fiery("fiery_sword_attack_3", 7, 25.83F));
+	private static final java.util.List<Fiery> FIERY_GREATSWORD = java.util.List.of(new Fiery("fiery_greatsword_attack_1", 13, 32.5F),
+		new Fiery("fiery_greatsword_attack_2", 12, 32.5F), new Fiery("fiery_greatsword_attack_3", 15, 37.5F));
+	private static final java.util.List<Fiery> FIERY_RAPIER = java.util.List.of(new Fiery("fiery_rapier_attack_1", 7, 25.0F),
+		new Fiery("fiery_rapier_attack_2", 5, 19.17F), new Fiery("fiery_rapier_attack_3", 6, 25.0F), new Fiery("fiery_rapier_attack_4", 4, 20.0F));
+	private static final java.util.List<Fiery> FIERY_GAUNTLET = java.util.List.of(new Fiery("fiery_gauntlet_attack_1", 4, 24.17F),
+		new Fiery("fiery_gauntlet_attack_2", 3, 24.17F), new Fiery("fiery_gauntlet_attack_3", 3, 24.17F), new Fiery("fiery_gauntlet_attack_4", 3, 24.17F));
+
+	/** The Fiery swings offered for {@code stack}'s kind of weapon, by the family Vanilla+ gives it ({@code CombatMode#family}). */
+	static java.util.List<Fiery> fiery(ItemStack stack) {
+		com.jaymospowers.combat.WeaponKind kind = com.jaymospowers.combat.WeaponKind.of(stack);
+		if (kind == null) {
+			return java.util.List.of();
+		}
+		return switch (kind) {
+			case SWORD -> FIERY_SWORD;
+			case GREATSWORD, AXE, MACE, HAMMER, STAFF, POLEARM, POLEHAMMER -> FIERY_GREATSWORD;
+			case RAPIER, SPEAR, DAGGER -> FIERY_RAPIER;
+			case FIST, CLAW -> FIERY_GAUNTLET;
+		};
+	}
+
 	/** Only with Better Combat loaded ({@code ComboClashCompat}). */
 	static void init() {
 		PayloadTypeRegistry.clientboundPlay().register(Swing.TYPE, Swing.CODEC);
@@ -114,6 +145,12 @@ public final class BetterCombatClash {
 			for (net.bettercombat.api.WeaponAttributes.Attack attack : attacks) {
 				out.add(attack.animation() == null ? "" : attack.animation());
 			}
+			if (!out.isEmpty()) {
+				// (then Fiery's, as extra picks)
+				for (Fiery extra : fiery(stack)) {
+					out.add(JaymosPowers.MOD_ID + ":" + extra.clip());
+				}
+			}
 			return out;
 		}
 
@@ -132,7 +169,18 @@ public final class BetterCombatClash {
 			int light = Math.max(1, attacks.length - 1);
 			net.bettercombat.api.WeaponAttributes.Attack attack;
 			// (Weapon Forms: the attack picked for this place of the string, com.jaymospowers.combat.StringPicks)
-			Integer picked = com.jaymospowers.combat.StringPicks.picked(player, held, ComboClashCompat.blowNumber(player), blow.fourth(), attacks.length);
+			java.util.List<Fiery> extras = fiery(held);
+			Integer picked = com.jaymospowers.combat.StringPicks.picked(player, held, ComboClashCompat.blowNumber(player), blow.fourth(),
+				attacks.length + extras.size());
+			if (picked != null && picked >= attacks.length) {
+				// one of Fiery's swings, at its own pace: its blow comes through as Combo Clash's lands
+				Fiery extra = extras.get(picked - attacks.length);
+				int impact = Math.max(1, blow.impact());
+				float upswing = net.minecraft.util.Mth.clamp(extra.peak() / extra.length(), 0.1F, 0.9F);
+				send(player, JaymosPowers.MOD_ID + ":" + extra.clip(), attributes.isTwoHanded(), impact / upswing, upswing, impact,
+					BetterCombatWeapons.reach(player, held));
+				return 1.0;
+			}
 			if (picked != null) {
 				attack = attacks[picked];
 			} else if (blow.fourth()) {
@@ -148,8 +196,12 @@ public final class BetterCombatClash {
 			int impact = Math.max(1, blow.impact());
 			float upswing = (float)net.minecraft.util.Mth.clamp(attack.upswing(), 1.0 / MAX_LENGTH_SHARE, 1.0 / MIN_LENGTH_SHARE);
 			float length = impact / upswing;
-			boolean twoHanded = attributes.isTwoHanded();
-			double range = BetterCombatWeapons.reach(player, held);
+			send(player, animation, attributes.isTwoHanded(), length, upswing, impact, BetterCombatWeapons.reach(player, held));
+			return attack.damageMultiplier();
+		}
+
+		/** Draws {@code animation} as {@code player}'s swing for everyone watching and for the swinger, its blow {@code impact} ticks in. */
+		private static void send(ServerPlayer player, String animation, boolean twoHanded, float length, float upswing, int impact, double range) {
 			com.jaymospowers.combat.IncomingBlows.swing(player, impact, range);
 			net.bettercombat.network.Packets.AttackAnimation packet = new net.bettercombat.network.Packets.AttackAnimation(player.getId(),
 				twoHanded ? net.bettercombat.logic.AnimatedHand.TWO_HANDED : net.bettercombat.logic.AnimatedHand.MAIN_HAND, animation,
@@ -162,7 +214,6 @@ public final class BetterCombatClash {
 			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, Swing.TYPE)) {
 				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, twoHanded, length, upswing));
 			}
-			return attack.damageMultiplier();
 		}
 
 		static void play(ServerPlayer player, String animation, int impact, double range) {
