@@ -39,23 +39,9 @@ import net.minecraft.world.phys.EntityHitResult;
 public final class FinisherClient {
 	/** Who attack was last said to be held on (entity id), or -1. */
 	private static int sent = -1;
-	/** (0.18.97) The body the choice is put about (question or kill), or -1; and which way you faced when it was. */
-	private static int choosing = -1;
-	private static float choiceYaw;
-	/** (0.18.97) The choice's slider: this many marks a side. */
-	private static final int CHOICE_MARKS = 6;
 	/** Client ticks counted; attack's state last tick; whether the hands are the execution's till attack is let go. */
 	private static int ticks;
 	private static boolean attackWasDown, locked;
-	/**
-	 * A press on someone you could take with a stealth kill is the kill's, and begins it at once; if the server wouldn't
-	 * (they'd seen you after all) and it's let go within this many ticks, it was a tap, and the blow is thrown then (your
-	 * sneak attack), as if nothing had held it.
-	 */
-	static final int TAP_TICKS = 5;
-	/** A press held back for the stealth kill, on whom (entity id, -1 none); and whether the late blow is being thrown now. */
-	private static int tapOn = -1, tapAt;
-	private static boolean tapping;
 
 	private FinisherClient() {
 	}
@@ -69,27 +55,12 @@ public final class FinisherClient {
 		LocalPlayer player = minecraft.player;
 		struggle(minecraft, player);
 		boolean down = minecraft.options.keyAttack.isDown();
-		boolean pressed = down && !attackWasDown;
 		boolean released = !down && attackWasDown;
 		attackWasDown = down;
 		if (released && player != null) {
 			// attack let go: a hold still waiting (out of reach, the choice up) ends; one already begun is locked in and plays on
 			ClientPlayNetworking.send(new Finishers.Execute(Finishers.LET_GO_ID));
 			sent = -1;
-		}
-		if (pressed && player != null && minecraft.gui.screen() == null && minecraft.hitResult instanceof EntityHitResult hit
-			&& hit.getEntity() instanceof LivingEntity body && false) {
-			// (a press on someone you could take from behind is the kill's; if the server wouldn't, a quick let-go is a blow)
-			tapOn = body.getId();
-			tapAt = ticks;
-		}
-		if (released && tapOn >= 0 && ticks - tapAt <= TAP_TICKS && player != null && minecraft.gui.screen() == null && !Finishers.busy(player)) {
-			// a tap after all: the blow goes now, whatever held it back
-			tapping = true;
-			tapping = false;
-		}
-		if (!down) {
-			tapOn = -1;
 		}
 		locked = player != null && (Finishers.busy(player) || locked && down);
 		int target = -1;
@@ -164,8 +135,7 @@ public final class FinisherClient {
 	 */
 	public static boolean holdsAttack(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
-		if (player == null || player.isSpectator() || tapping) {
-			// (the stealth kill's held-back tap, thrown late, is a blow like any)
+		if (player == null || player.isSpectator()) {
 			return false;
 		}
 		if (Finishers.busy(player) || locked) {

@@ -45,10 +45,10 @@ final class ActionWheelScreen extends Screen {
 	/** The slots, by the number kept for a tap. */
 	private static final int SIT = 0, WAVE = 1, TAUNT = 2, CLAP = 3, WHISTLE = 4, SNAP = 5, SHUSH = 6, CHEER = 7, BOW = 8, LAUGH = 9,
 		BIRD_CALL = 10, STOMP = 11, EXPRESSIONS = 12, COMBAT = 13, GRIP = 14, WEAPON_STRING = 15, LIE_DOWN = 16,
-		SHADOWBOX = 17, STANCE_VIEW = 18, CLIMB_VIEW = 19;
+		SHADOWBOX = 17, STANCE_VIEW = 18, CLIMB_VIEW = 19, RUN_FOV = 20;
 	private static final String[] IDS = {"sit", "wave", "taunt", "clap", "whistle", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "combat", "grip", "weapon_string", "lie_down", "shadowbox", "stance_view",
-		"climb_view"};
+		"climb_view", "run_fov"};
 
 	/** The two slices, clockwise from the top. */
 	private static final int SKILLS = 0, GESTURES = 1;
@@ -64,7 +64,7 @@ final class ActionWheelScreen extends Screen {
 	private static final int POINTER = NIGHT ? 0xFFE0E0E0 : 0xFF404040;
 	/** Every slot of a slice, clockwise from the top, before what the player can't use is left out. */
 	private static final int[][] SECTION_SLOTS = {
-		{COMBAT, GRIP, WEAPON_STRING, STANCE_VIEW, CLIMB_VIEW},
+		{COMBAT, GRIP, WEAPON_STRING, STANCE_VIEW, CLIMB_VIEW, RUN_FOV},
 		{SIT, LIE_DOWN, SHADOWBOX, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS}};
 
 	/** The first ring's radius; a ring of slots' radius for many slots and for few ({@link #FEW} or less). */
@@ -153,7 +153,8 @@ final class ActionWheelScreen extends Screen {
 		String desc = slot == COMBAT && CombatModeClient.active() ? "combat.on"
 			: slot == GRIP && com.jaymoskitchen.pw.combat.Grip.swapped(player) ? "grip.on"
 			: slot == STANCE_VIEW && !ViewToggles.stance() ? "stance_view.off"
-			: slot == CLIMB_VIEW && !ViewToggles.climb() ? "climb_view.off" : IDS[slot] + ".desc";
+			: slot == CLIMB_VIEW && !ViewToggles.climb() ? "climb_view.off"
+			: slot == RUN_FOV && ViewToggles.runFov() ? "run_fov.on" : IDS[slot] + ".desc";
 		return Component.translatable("screen.jaymoskitchen.action_wheel." + desc);
 	}
 
@@ -167,6 +168,7 @@ final class ActionWheelScreen extends Screen {
 			case SHADOWBOX -> Items.TARGET;
 			case STANCE_VIEW -> Items.SHIELD;
 			case CLIMB_VIEW -> Items.LADDER;
+			case RUN_FOV -> Items.SPYGLASS;
 			case TAUNT -> Items.GOAT_HORN;
 			case CLAP -> Items.NOTE_BLOCK;
 			case WHISTLE -> Items.BELL;
@@ -308,7 +310,7 @@ final class ActionWheelScreen extends Screen {
 			return;
 		}
 		// (the view switches aren't a tap's repeat: a tap of ] flipping your view back would only confuse)
-		if (slot != last() && slot != STANCE_VIEW && slot != CLIMB_VIEW) {
+		if (slot != last() && slot != STANCE_VIEW && slot != CLIMB_VIEW && slot != RUN_FOV) {
 			last = slot;
 			save();
 		}
@@ -351,6 +353,9 @@ final class ActionWheelScreen extends Screen {
 				+ (ViewToggles.toggleStance() ? "on" : "off")));
 			case CLIMB_VIEW -> player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.view.climb."
 				+ (ViewToggles.toggleClimb() ? "on" : "off")));
+			// super sprint's widening of the view (Jamuu didn't like it: off till switched on; FastRunFovMixin)
+			case RUN_FOV -> player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.view.run_fov."
+				+ (ViewToggles.toggleRunFov() ? "on" : "off")));
 			case WAVE -> ClientPlayNetworking.send(new Emotes.Play(Emotes.WAVE));
 			case TAUNT -> ClientPlayNetworking.send(new Emotes.Play(Emotes.TAUNT));
 			case CLAP -> ClientPlayNetworking.send(new Emotes.Play(Emotes.CLAP));

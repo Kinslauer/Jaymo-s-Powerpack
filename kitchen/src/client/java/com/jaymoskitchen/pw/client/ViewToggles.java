@@ -8,14 +8,16 @@ import java.util.List;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
- * The two first-person view switches on the ] wheel's Skills slice (Andy, 2026-12-10: "there should also be a toggle for
- * the first person view", then "Both"): the combat stance hands ({@code FirstPersonCombatStance}: fists or weapon raised
- * in a guard) and the climbing view ({@code freerun.ClimbView}: the view eases back off the wall while you climb). Both
- * start on and stay as you left them, kept in {@code config/jaymoskitchen-views.txt}.
+ * The view switches on the ] wheel's Skills slice (Andy, 2026-12-10: "there should also be a toggle for the first person
+ * view", then "Both"): the combat stance hands ({@code FirstPersonCombatStance}: fists or weapon raised in a guard) and the
+ * climbing view ({@code freerun.ClimbView}: the view eases back off the wall while you climb), both starting on; and the
+ * super sprint's widening ({@code FastRunFovMixin}), starting off (Jamuu, Vanilla+ 2026-12-11, through Andy: "complains
+ * about the fov increase during super sprint, can it be toggled ?"). They stay as you left them, kept in
+ * {@code config/jaymoskitchen-views.txt}.
  */
 public final class ViewToggles {
-	private static final String FILE = "jaymoskitchen-views.txt", KEY_STANCE = "stance", KEY_CLIMB = "climb";
-	private static boolean stance = true, climb = true, loaded;
+	private static final String FILE = "jaymoskitchen-views.txt", KEY_STANCE = "stance", KEY_CLIMB = "climb", KEY_RUN_FOV = "run_fov";
+	private static boolean stance = true, climb = true, runFov, loaded;
 
 	private ViewToggles() {
 	}
@@ -30,6 +32,20 @@ public final class ViewToggles {
 	public static boolean climb() {
 		load();
 		return climb;
+	}
+
+	/** Whether the view widens with super sprint's speed, as vanilla's does with any speed (off till switched on). */
+	public static boolean runFov() {
+		load();
+		return runFov;
+	}
+
+	/** Switches super sprint's widening; returns the new setting. */
+	public static boolean toggleRunFov() {
+		load();
+		runFov = !runFov;
+		save();
+		return runFov;
 	}
 
 	/** Switches the stance hands; returns the new setting. */
@@ -70,17 +86,20 @@ public final class ViewToggles {
 						stance = on;
 					} else if (kv[0].trim().equals(KEY_CLIMB)) {
 						climb = on;
+					} else if (kv[0].trim().equals(KEY_RUN_FOV)) {
+						runFov = on;
 					}
 				}
 			}
 		} catch (IOException | RuntimeException e) {
-			JaymosPowers.LOGGER.warn("Couldn't read the view switches; both stay on", e);
+			JaymosPowers.LOGGER.warn("Couldn't read the view switches; they stay as they start", e);
 		}
 	}
 
 	private static void save() {
 		try {
-			Files.write(file(), List.of(KEY_STANCE + "=" + (stance ? "on" : "off"), KEY_CLIMB + "=" + (climb ? "on" : "off")));
+			Files.write(file(), List.of(KEY_STANCE + "=" + (stance ? "on" : "off"), KEY_CLIMB + "=" + (climb ? "on" : "off"),
+				KEY_RUN_FOV + "=" + (runFov ? "on" : "off")));
 		} catch (IOException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't save the view switches", e);
 		}
