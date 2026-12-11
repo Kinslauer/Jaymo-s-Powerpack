@@ -218,9 +218,9 @@ public final class LifeStory {
 	 * from a new point while none is found (Departure#elsewhere), till it is or they choose to skip the wait (StoryBegin).
 	 */
 	static final Set<Start> LOOSE_ROADS = java.util.EnumSet.of(Start.WILD, Start.UNARMED, Start.FATE, Start.MONSTERBORN, Start.HEIRLOOM,
-		Start.PUP, Start.NOBODIES, Start.BURNED, Start.SKYFALL, Start.MOON_CURSED, Start.BITTEN, Start.CAST_OUT);
+		Start.PUP, Start.NOBODIES, Start.BURNED, Start.SKYFALL, Start.MOON_CURSED, Start.BITTEN, Start.CAST_OUT, Start.BLOODLINE);
 	/** (Andy 2026-12-03) The wild starts that wake in their heritage's own land (HomeLands), and keep their road if the wild's fallbacks place them. */
-	static final Set<Start> HOME_WILD = java.util.EnumSet.of(Start.WILD, Start.UNARMED, Start.HEIRLOOM, Start.PUP, Start.NOBODIES);
+	static final Set<Start> HOME_WILD = java.util.EnumSet.of(Start.WILD, Start.UNARMED, Start.HEIRLOOM, Start.PUP, Start.NOBODIES, Start.BLOODLINE);
 	/** (0.7.223) Your village burned: the ruin's half-width (blocks), and how many saved things you carry out. */
 	static final int RUIN_HALF = 3, RUIN_SAVED = 3;
 	/**
@@ -286,6 +286,8 @@ public final class LifeStory {
 	static final int FATE_TITLE_IN = 20, FATE_TITLE_STAY = 200, FATE_TITLE_OUT = 40;
 
 	public static final String FATE = "fate";
+	/** (Andy 2026-12-11) The goblin's birthplace: the monster-born's warren, waking in a monster's form wherever the road goes (MonsterBorn). */
+	public static final String GOBLIN_BIRTH = "warren";
 
 	/** Where a story can start. {@code realm}: you name a realm for it. */
 	public enum Start {
@@ -309,7 +311,10 @@ public final class LifeStory {
 		// (Andy 2026-11-25, "curate a start like an adventure map") a start built by hand: WrittenStarts
 		WRITTEN(false),
 		// (Andy 2026-12-11, nonhuman starts h1 to h3) born in a haven of your own blood, taken in by its folk (RaisedPeoples)
-		HAVEN(false);
+		HAVEN(false),
+		// (Andy 2026-12-11, round 3 "cards") of another blood: a page after the card picks one of the bloods woken in you
+		// (BloodWakes#BLOODLINE), which you're born to, woken where its own wake
+		BLOODLINE(false);
 
 		public final boolean realm;
 
@@ -369,6 +374,8 @@ public final class LifeStory {
 		TERMS.put(Start.GREENSKIN, new Terms(Mark.HARD, 0));
 		// (Andy's h3) born in a haven: hard, no coin
 		TERMS.put(Start.HAVEN, new Terms(Mark.HARD, 0));
+		// (Andy 2026-12-11) of another blood: hard, no coin, as the other blood-made roads
+		TERMS.put(Start.BLOODLINE, new Terms(Mark.HARD, 0));
 		TERMS.put(Start.ROCK_BOTTOM, new Terms(Mark.CRUEL, 0));
 		// (0.7.414) the kit roads
 		TERMS.put(Start.HEIRLOOM, new Terms(Mark.HARD, 0));
@@ -614,7 +621,17 @@ public final class LifeStory {
 				Answer.born(Heritage.Kind.ENDBORN, "endward"),
 				Answer.born(Heritage.Kind.DRAGONBLOOD, "hoard"),
 				Answer.born(Heritage.Kind.DEEPBORN, "deep"),
-				Answer.born(Heritage.Kind.HOLLOW, "grave")));
+				Answer.born(Heritage.Kind.HOLLOW, "grave"),
+				// (Andy 2026-12-11, round 3 "divine") the Divine-born's: an Aether village, shown once woken (the afterlife's road
+				// stays its own way in)
+				Answer.born(Heritage.Kind.DIVINE, "aether"),
+				// (Andy 2026-12-11, round 3 "peoplebirth", "gobbirth2") the peoples' birthplaces, shown once that people is met
+				// (RaisedPeoples#birthOpen): an orc camp, a Hornkin war fort, an illager camp; the goblin's is the monster-born's
+				// warren, opened as its road is (a follower named), and wakes you in a monster's form (MonsterBorn)
+				Answer.born(Heritage.Kind.ORC, "warcamp"),
+				Answer.born(Heritage.Kind.GOBLIN, GOBLIN_BIRTH),
+				Answer.born(Heritage.Kind.HORNKIN, "warfort"),
+				Answer.born(Heritage.Kind.ILLAGER, "outpost")));
 			RAISED.answers.addAll(List.of(
 				Answer.raised("farmers", Items.WHEAT_SEEDS, Stats.Stat.ENDURANCE, false),
 				Answer.raised("smiths", Items.ANVIL, Stats.Stat.MIGHT, false),
@@ -732,7 +749,9 @@ public final class LifeStory {
 				Answer.road(Start.MONSTERBORN, Items.BONE),
 				Answer.road(Start.WRITTEN, Items.CAMPFIRE),
 				// (Andy 2026-12-11) born in a haven of your own blood (RaisedPeoples)
-				Answer.road(Start.HAVEN, Items.LANTERN)));
+				Answer.road(Start.HAVEN, Items.LANTERN),
+				// (Andy 2026-12-11) of another blood (BloodWakes)
+				Answer.road(Start.BLOODLINE, Items.NETHER_WART)));
 			// (gb-faith) the eight patrons, each drawn by its own shrine glyph on the page (the item is the fallback picture)
 			FAITH.answers.addAll(List.of(
 				Answer.faith(Patron.HEARTHKEEPER, Items.CAMPFIRE),
@@ -1408,6 +1427,15 @@ public final class LifeStory {
 		};
 	}
 
+	/**
+	 * (Andy 2026-12-11, round 3 "gobbirth2") Born in the goblin's warren and still a goblin (no road made them another): they
+	 * wake in a monster's form, as the monster-born do.
+	 */
+	private static boolean goblinBorn(ServerPlayer player) {
+		List<String> story = player.getAttached(STORY);
+		return story != null && !story.isEmpty() && GOBLIN_BIRTH.equals(story.get(0)) && Heritage.of(player) == Heritage.Kind.GOBLIN;
+	}
+
 	/** From the story screen: live this life, all of it at once. */
 	private static void live(ServerPlayer player, Live live) {
 		if (!untold(player)) {
@@ -1450,7 +1478,7 @@ public final class LifeStory {
 		Heritage.Kind heritage = born.heritage;
 		if (live.heritage() >= 0) {
 			Heritage.Kind[] kinds = Heritage.Kind.values();
-			if (live.heritage() >= kinds.length || !Heritage.unlocked(player, kinds[live.heritage()])) {
+			if (live.heritage() >= kinds.length || !RaisedPeoples.bornOpen(server, player, kinds[live.heritage()])) {
 				refuse(player, "blood");
 				return;
 			}
@@ -1482,15 +1510,27 @@ public final class LifeStory {
 			refuse(player, "road");
 			return;
 		}
-		Heritage.Kind made = road == null ? null : RaisedPeoples.made(road, people);
+		// (Andy 2026-12-11) the blood picked on the "Of another blood" card's page, one woken in them (BloodWakes)
+		Heritage.Kind bloodline = null;
+		if (road != null && road.start == Start.BLOODLINE) {
+			bloodline = BloodWakes.bloodlinePick(player, live.people());
+			if (bloodline == null) {
+				refuse(player, "road");
+				return;
+			}
+		}
+		Heritage.Kind made = road == null ? null : bloodline != null ? bloodline : RaisedPeoples.made(road, people);
 		// (0.7.501) an earned blood (the Bio-built's vats) is only born to one it has woken in, unless the road makes another
-		if (made == null && !Heritage.unlocked(player, heritage)) {
+		if (made == null && !RaisedPeoples.bornOpen(server, player, heritage)) {
 			refuse(player, "blood");
 			return;
 		}
 		if (made != null) {
 			heritage = made;
 			// (no toast: the player picked this road themselves)
+			Heritage.unlockQuietly(player, heritage);
+		} else if (heritage.brood || heritage == Heritage.Kind.HORNKIN || heritage == Heritage.Kind.ILLAGER) {
+			// (Andy 2026-12-11) born to a people on the birthplace page: theirs, and their children's, as the road's would be
 			Heritage.unlockQuietly(player, heritage);
 		}
 		RaisedPeoples.raised(player, people);
@@ -1650,8 +1690,17 @@ public final class LifeStory {
 			refuse(player, "road");
 			return;
 		}
+		// (Andy 2026-12-11) the blood picked on the "Of another blood" card's page, one woken in them (BloodWakes)
+		Heritage.Kind bloodline = null;
+		if (road.start == Start.BLOODLINE) {
+			bloodline = BloodWakes.bloodlinePick(player, payload.people());
+			if (bloodline == null) {
+				refuse(player, "road");
+				return;
+			}
+		}
 		RaisedPeoples.raised(player, people);
-		Heritage.Kind made = RaisedPeoples.made(road, people);
+		Heritage.Kind made = bloodline != null ? bloodline : RaisedPeoples.made(road, people);
 		if (made != null && heritage != made) {
 			Heritage.unlockQuietly(player, made);
 			Heritage.set(player, made);
@@ -2713,6 +2762,36 @@ public final class LifeStory {
 					}
 				}
 			}
+			case BLOODLINE -> {
+				// (Andy 2026-12-11, round 1 "land") woken where the blood's own wake: a Verdant on the Verdant World (as its own
+				// road), a Stoneborn in a cave under the mountains (without the cave road's sickness), a Bio-built at the Mad
+				// Tinkerer's bench, the rest in the wild of their own land (HomeLands)
+				if (heritage == Heritage.Kind.VERDANT) {
+					BlockPos back = spot(level, null, spawn, WILD_MIN, WILD_MAX, random);
+					if (back == null) {
+						back = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spawn);
+					}
+					if (PowersCompat.otherWorld(player, "verdant", back, freeFor(player, mate == null ? null : mate.who, PLACE_APART))) {
+						landSafely(player);
+						landedAt(player, start, -1, player.blockPosition(), -1, player.blockPosition());
+						home(player, player.level(), player.blockPosition());
+						player.setAttached(STRANDED, Stacked.realm(player).identifier().toString());
+						return start;
+					}
+				} else if (heritage == Heritage.Kind.STONEBORN) {
+					BlockPos by = mate == null ? null : beside(level, mate.pos, random);
+					to = by != null ? by : cave(level, wildFrom, random);
+				} else if (heritage == Heritage.Kind.BIOBUILT) {
+					BlockPos bench = TinkererTower.wake(server);
+					if (bench != null) {
+						place = bench;
+						to = mate != null ? beside(level, mate.pos, random) : bench;
+					}
+				}
+				if (to == null) {
+					to = spot(level, mate, wildFrom, wildMin, wildMax, random);
+				}
+			}
 			case WILD, UNARMED, FATE, MONSTERBORN -> {
 				// the unarmed start sets out from the wild too, and the monster-born wake in it; (2026-12-03) the wild of your
 				// own land, if it's a harsher one, its spot looked for here so its land is waited on as any start's is
@@ -3428,7 +3507,7 @@ public final class LifeStory {
 		if (landed == Start.HIDEOUT) {
 			give(player, purse(player, HIDEOUT_SILVER));
 		}
-		if (landed == Start.MONSTERBORN) {
+		if (landed == Start.MONSTERBORN || goblinBorn(player)) {
 			MonsterBorn.wake(player);
 		}
 		if (landed == Start.GREENSKIN) {

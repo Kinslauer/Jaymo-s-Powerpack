@@ -260,8 +260,9 @@ public final class RaisedPeoples {
 		if (met != null && RoadDeeds.done(player, MET + met)) {
 			unshown(player, PEOPLE_KEY + met);
 		}
+		// (Andy 2026-12-11, round 3 "havenmeet") "Born in a haven" opens only on one of that blood met in a haven of theirs
 		Heritage.Kind blood = havenBlood(who);
-		if (blood != null && RoadDeeds.done(player, bloodDeed(blood))) {
+		if (blood != null && BloodWakes.inOwnHaven(player, who, blood) && RoadDeeds.done(player, bloodDeed(blood))) {
 			unshown(player, HAVEN_KEY + blood.key());
 		}
 	}
@@ -305,6 +306,27 @@ public final class RaisedPeoples {
 		}
 		return player instanceof ServerPlayer sp && (RoadDeeds.of(sp).contains(bloodDeed(kind))
 			|| LifeStory.startedAs(sp, LifeStory.Start.HAVEN) && Heritage.of(sp) == kind);
+	}
+
+	/**
+	 * (Andy 2026-12-11, round 3 "peoplebirth", "gobbirth2") Whether {@code player} may be born {@code kind} on the birthplace
+	 * page: a blood open to them ({@link Heritage#unlocked}), or a people's they have met (an orc, a Hornkin, an illager), or
+	 * the goblin's warren once the monster-born's road is open to them (a follower named).
+	 */
+	public static boolean bornOpen(MinecraftServer server, @Nullable Player player, Heritage.@Nullable Kind kind) {
+		if (kind == null || player == null) {
+			return false;
+		}
+		if (Heritage.unlocked(player, kind)) {
+			return true;
+		}
+		return switch (kind) {
+			case ORC -> open(server, player, People.ORC);
+			case HORNKIN -> open(server, player, People.HORNKIN);
+			case ILLAGER -> open(server, player, People.ILLAGER);
+			case GOBLIN -> RoadLocks.allowed(server, player, LifeStory.Start.MONSTERBORN, q -> null);
+			default -> false;
+		};
 	}
 
 	/** The peoples and havens open to {@code player}, as the story screen is sent them ({@link #PEOPLE_KEY}, {@link #HAVEN_KEY}). */
