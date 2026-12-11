@@ -14205,3 +14205,8 @@ Several powers could crash the server when one of their moves set off another in
 - **The twitch**: a Combo Clash blow a foe's poise takes (no stagger, its swing or wind-up goes on) now makes the part struck twitch, at least `HitReactions.POISE_TWITCH` (0.4) hard whatever the damage, so the hit reads as one that landed. Same for a player whose armour carries their wind-up through a blow (HyperArmor). Only the look: no shove, no stagger, nothing interrupted (`HitReactions.twitch`, from `ComboClashCompat.stunTicks`).
 - **Flinches over fighting stances**: a mob with its weapon or fists up (ArmedPose), a levelled pike (AttentionPose) or a guard (ParryPose) drew no hit flinch at all, nor its reflex or shaky block, because those stances counted as one of our poses. The flinch and those blocks are now laid over the stance, after it (`HitReactionsClient.applyOverStance`, from `ArmedModelFeatureRendererMixin`). The hurt hunch/limp stays off under a fighting stance.
 - Built; not played. GeckoLib bodies (most bosses) have no flinch rig and still don't twitch.
+
+## 0.33.19 (2026-12-11): Bed view stays over the pillow (#3128)
+
+- In bed, the first-person view is vanilla's again, just over the pillow. A crawl left on from being downed (coming round still prone, then laid in a village bed) moved the eyes a block and a half along the body's facing, into the wall beside or behind the bed. `ProneCameraMixin` now leaves a sleeper's view alone, and `Crawl` ends that left-over crawl (and lying on the back) as a player not downed lies down in a bed, so they're no longer drawn prone in it either. Broken legs still put the crawl back once they're up.
+- Built; not played.

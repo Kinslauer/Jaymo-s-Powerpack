@@ -3935,3 +3935,8 @@ An air combo no longer crashes the server when a blow sets off another one in th
 - When an enemy's poise takes your blow (no stagger, its swing goes on), the part you struck now twitches, so the hit reads as one that landed. Its attack is not interrupted.
 - The same goes for a player whose heavy armour carries their wind-up through a blow.
 - Enemies with a weapon or fists up, a levelled pike or a guard now show a blow's flinch, and their reflex or shaky block, over that stance. Before, they showed nothing.
+
+## 0.8.32 (2026-12-11): Close bed shot stays in the room (#3128)
+
+- The close shot of two in one bed (`CloseShot`) no longer climbs up through a low ceiling or out through a wall: a block in the way brings the camera in nearer the two of you instead. Vanilla+ gets this too.
+- Built; not played.
