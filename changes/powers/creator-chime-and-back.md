@@ -1,4 +1,0 @@
-# no steel ring from figures on screens
-- **No more "chainmail" noise in the life story**: Andy heard a loud repeating rattle on "What sets you on the road now?". The start's figure there is your own body, lent the start's sword or tool for each frame of the picture; the world took it back for the next frame, so every frame counted as a weapon drawn and the weapon-draw ring played over and over. Figures drawn on any screen (inventory, H menu, life story) no longer count as drawing a weapon: no draw sound, no draw pose, and the body in the world keeps its own track.
-- Classes: new `GuiFigureMixin` (InventoryScreen's private `extractRenderState(LivingEntity)`, the one path every screen figure takes); `ArmedPose.figureDepth` skips the draw tracking while it's above 0.
-- Built; not played or listened to.

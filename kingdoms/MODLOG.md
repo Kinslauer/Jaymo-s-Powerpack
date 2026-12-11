@@ -24271,3 +24271,10 @@ When a whaler start (or a new capital or second town) has to raise a town where 
 - A sworn caster the realm leaves in robes (Mage, Sorcerer, Warlock, Druid, Monk) still gets the class's robes. City, Cave, Evicted and Banished keep the class's full gear (they put no armour of their own on you).
 - The Sworn and Family farmhand wake lines now say "your class's weapons and tools".
 - `LifeStory.dressesOwn`, `LifeStory.worn`. Built; not played.
+
+## 0.19.25 (2026-12-11): go back from every creator page to the story's first page (#3144)
+
+- Andy: "you should also be able to go ALLL the way back to the beginning of the creator". The start page's Back opened MCA's creator on its looks, where "Who are you?" (the only page with a Back into the story) was never shown, so the story before the creator couldn't be reached again. Now every creator page with Done (General, Character, Traits and the rest) has a Back beside it: it keeps what you changed (as Done would) and goes back into the life story on its last page, and the story's own Back steps from there to its first page (man or woman), so every answer (who raised you, patron, realm) can be changed.
+- After a rejoin the client no longer held the answers already told; going back now reads them from the story the server has, so the pages come back filled in rather than empty (realm picks are picked again).
+- Classes: `McaDestinyBackMixin` (Back on every page, Done narrowed beside it), `McaEditorPageAccessor` (Done), `LifeStoryScreen.retell`.
+- Built; not played.

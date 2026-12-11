@@ -3971,3 +3971,8 @@ An air combo no longer crashes the server when a blow sets off another one in th
 
 - **Crowds** (Vanilla+ combat): with one player in the Overworld and another in the Nether (or the End), each dimension's crowd step let go of every foe that wasn't waiting in its own dimension, so the other crowd's waiting foes swung out of turn and stopped circling. Each dimension now only lets go of its own foes (`pw/combat/Crowds`).
 - Built; not played.
+
+## 0.8.37 (2026-12-11): no steel ring from figures on screens (Vanilla+ copy) (#3144)
+
+- Kitchen's copy of the weapon stances (used without Jaymo's Powers) gets the same fix: a figure drawn on a screen holding a weapon no longer plays the weapon-draw sound every frame. New `GuiFigureMixin` (combat client mixins), `ArmedPose.figureDepth`.
+- Built; not played.

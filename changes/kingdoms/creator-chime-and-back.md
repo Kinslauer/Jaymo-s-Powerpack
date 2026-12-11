@@ -1,5 +1,0 @@
-# go back from every creator page to the story's first page
-- Andy: "you should also be able to go ALLL the way back to the beginning of the creator". The start page's Back opened MCA's creator on its looks, where "Who are you?" (the only page with a Back into the story) was never shown, so the story before the creator couldn't be reached again. Now every creator page with Done (General, Character, Traits and the rest) has a Back beside it: it keeps what you changed (as Done would) and goes back into the life story on its last page, and the story's own Back steps from there to its first page (man or woman), so every answer (who raised you, patron, realm) can be changed.
-- After a rejoin the client no longer held the answers already told; going back now reads them from the story the server has, so the pages come back filled in rather than empty (realm picks are picked again).
-- Classes: `McaDestinyBackMixin` (Back on every page, Done narrowed beside it), `McaEditorPageAccessor` (Done), `LifeStoryScreen.retell`.
-- Built; not played.
