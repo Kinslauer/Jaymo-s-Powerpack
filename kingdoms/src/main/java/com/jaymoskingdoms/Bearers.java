@@ -1223,8 +1223,10 @@ public final class Bearers {
 
 	/** Walks one mourner on; false when they're done. */
 	private static boolean mourn(ServerLevel level, Mourner m, long now) {
+		// (a blow taken, a fright, or a foe in sight, an enemy's soldier too: the grieving waits, Andy 2026-12-11)
 		if (!(level.getEntity(m.who) instanceof PathfinderMob who) || !who.isAlive() || who.isSleeping() || Comrades.target(who) != null || Frights.alarmed(who)
-			|| Undertakers.busy(who)
+			|| Undertakers.busy(who) || who.hurtTime > 0 || Frights.afraid(who.getUUID())
+			|| now % (STEP * 4) == 0 && Frights.threatened(who)
 			|| who instanceof Villager v && McaCompat.panicking(v)) {
 			return false;
 		}

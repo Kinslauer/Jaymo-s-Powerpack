@@ -106,6 +106,7 @@ public final class Pondering {
 		if (!(mob.level() instanceof ServerLevel level) || !NpcPace.humanoid(mob) || mob.isBaby()) {
 			return;
 		}
+		// (never with a monster or an enemy's soldier in sight: a village stood thinking through a war, Andy 2026-12-11)
 		State s = STATES.get(mob);
 		if (s == null) {
 			s = new State();
@@ -114,7 +115,7 @@ public final class Pondering {
 		}
 		long now = level.getGameTime();
 		if (now < s.until) {
-			if (!calm(mob)) {
+			if (!calm(mob) || (now + mob.getId()) % CHECK == 0 && Frights.dangerNear(mob, Frights.THREAT)) {
 				s.until = now;
 				return;
 			}
@@ -132,7 +133,7 @@ public final class Pondering {
 		s.moving = moving;
 		s.busy = busy;
 		ease(mob, moving && nearEnd(mob));
-		if ((arrived || done) && now >= s.next && !busy && calm(mob)) {
+		if ((arrived || done) && now >= s.next && !busy && calm(mob) && !Frights.dangerNear(mob, Frights.THREAT)) {
 			start(level, mob, s, now);
 			return;
 		}
@@ -141,7 +142,7 @@ public final class Pondering {
 			if (!calm(mob)) {
 				s.kept++;
 			} else {
-				if (s.kept >= KEPT_FROM && !busy && !moving) {
+				if (s.kept >= KEPT_FROM && !busy && !moving && !Frights.dangerNear(mob, Frights.THREAT)) {
 					start(level, mob, s, now);
 				}
 				s.kept = 0;

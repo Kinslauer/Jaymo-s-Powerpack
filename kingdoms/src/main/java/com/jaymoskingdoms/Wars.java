@@ -455,6 +455,14 @@ public final class Wars {
 		}
 	}
 
+	/** Whether {@code war}'s two sides have come under one crown (one now a vassal or pledge of the other): it ends at the next check. */
+	static boolean joined(MinecraftServer server, War war) {
+		Faction a = Factions.get(server, war.attacker().principal());
+		Faction d = Factions.get(server, war.defender().principal());
+		return a != null && d != null && !a.fallen() && !d.fallen()
+			&& (top(server, a).id() == top(server, d).id() || onSide(server, a.id(), d.id()) || onSide(server, d.id(), a.id()));
+	}
+
 	private static void check(MinecraftServer server, ServerLevel level, long now) {
 		boolean begun = false;
 		for (War war : List.copyOf(WarData.wars(server))) {
@@ -466,7 +474,7 @@ public final class Wars {
 					a == null || a.fallen() ? name(server, war.attacker().principal()) : name(server, war.defender().principal())));
 				continue;
 			}
-			if (top(server, a).id() == top(server, d).id() || onSide(server, a.id(), d.id()) || onSide(server, d.id(), a.id())) {
+			if (joined(server, war)) {
 				end(server, war, Component.translatable("message.jaymoskingdoms.war.ended_joined", a.name(), d.name()));
 				continue;
 			}
