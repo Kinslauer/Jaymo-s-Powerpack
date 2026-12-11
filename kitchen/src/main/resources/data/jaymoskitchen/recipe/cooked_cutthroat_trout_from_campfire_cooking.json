@@ -1,0 +1,20 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:cooked_cutthroat_trout",
+				"jaymoskitchen:cutthroat_trout"
+			]
+		}
+	],
+	"type": "minecraft:campfire_cooking",
+	"category": "food",
+	"cookingtime": 600,
+	"experience": 0.35,
+	"ingredient": "jaymoskitchen:cutthroat_trout",
+	"result": {
+		"id": "jaymoskitchen:cooked_cutthroat_trout"
+	}
+}

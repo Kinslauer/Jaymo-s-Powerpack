@@ -1,0 +1,27 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:pirk"
+			]
+		}
+	],
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		" L ",
+		"II ",
+		"N  "
+	],
+	"key": {
+		"L": "minecraft:string",
+		"I": "minecraft:iron_ingot",
+		"N": "minecraft:iron_nugget"
+	},
+	"result": {
+		"id": "jaymoskitchen:pirk",
+		"count": 1
+	}
+}

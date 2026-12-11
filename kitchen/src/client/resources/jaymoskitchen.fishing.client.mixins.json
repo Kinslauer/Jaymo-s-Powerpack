@@ -1,0 +1,22 @@
+{
+	"required": true,
+	"plugin": "com.jaymoskitchen.freerun.FreerunMixins",
+	"package": "com.jaymoskitchen.pw.client.fishing.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"FishingHookRenderStateMixin",
+		"FishingHookRendererMixin",
+		"FishingRodFirstPersonMixin",
+		"FishingRodThirdPersonMixin",
+		"FishingScrollMixin",
+		"RodTipArmedMixin",
+		"RodTipHandsMixin",
+		"RodTipItemMixin",
+		"RodTipLayerMixin",
+		"FishCarryArmMixin",
+		"FishCarryLivingRendererMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

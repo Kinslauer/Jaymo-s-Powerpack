@@ -1,0 +1,20 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:coho_salmon",
+				"jaymoskitchen:cooked_coho_salmon"
+			]
+		}
+	],
+	"type": "minecraft:campfire_cooking",
+	"category": "food",
+	"cookingtime": 600,
+	"experience": 0.35,
+	"ingredient": "jaymoskitchen:coho_salmon",
+	"result": {
+		"id": "jaymoskitchen:cooked_coho_salmon"
+	}
+}

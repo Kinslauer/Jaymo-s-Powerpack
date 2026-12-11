@@ -1,0 +1,22 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:spinner"
+			]
+		}
+	],
+	"gives": {
+		"id": "jaymoskitchen:spinner",
+		"count": 1
+	},
+	"max_uses": 8,
+	"reputation_discount": 0.05,
+	"wants": {
+		"id": "minecraft:emerald",
+		"count": 4
+	},
+	"xp": 10
+}

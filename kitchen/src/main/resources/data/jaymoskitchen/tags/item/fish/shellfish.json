@@ -1,0 +1,20 @@
+{
+	"values": [
+		{
+			"id": "jaymoskitchen:shrimp",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:crayfish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:crab",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:lobster",
+			"required": false
+		}
+	]
+}

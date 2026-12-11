@@ -1,0 +1,21 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:tuna",
+				"jaymoskitchen:tuna_steak"
+			]
+		}
+	],
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"jaymoskitchen:tuna"
+	],
+	"result": {
+		"id": "jaymoskitchen:tuna_steak",
+		"count": 3
+	}
+}

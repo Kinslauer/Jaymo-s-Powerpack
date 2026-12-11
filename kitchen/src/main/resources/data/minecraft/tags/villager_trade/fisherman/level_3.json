@@ -1,0 +1,16 @@
+{
+	"values": [
+		{
+			"id": "jaymoskitchen:fishing/spinner",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:fishing/wobbler",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:fishing/soft_shad",
+			"required": false
+		}
+	]
+}

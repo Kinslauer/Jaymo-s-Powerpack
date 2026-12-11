@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "jaymoskitchen:block/crab_pot"
+    },
+    "facing=east": {
+      "model": "jaymoskitchen:block/crab_pot",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "jaymoskitchen:block/crab_pot",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "jaymoskitchen:block/crab_pot",
+      "y": 270
+    }
+  }
+}

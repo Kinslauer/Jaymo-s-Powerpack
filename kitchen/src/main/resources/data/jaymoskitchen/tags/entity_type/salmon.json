@@ -1,0 +1,32 @@
+{
+	"values": [
+		{
+			"id": "jaymoskitchen:steelhead",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:atlantic_salmon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:king_salmon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:coho_salmon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:chum_salmon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:pink_salmon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:masu_salmon",
+			"required": false
+		}
+	]
+}
