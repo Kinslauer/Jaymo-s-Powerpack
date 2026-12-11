@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 11:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 12:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3161 house commissions - a finished house is yours when its town falls (Kingdoms, 2026-12-11)
 - [ ] #3160 Villagers no longer pile into one block: one roof spot each at night, and anyone sharing a block is given room (Kingdoms, 2026-12-11)
 - [ ] #3159 NPCs climb up to a foe standing at a ledge's edge (Powers, Kitchen, 2026-12-11)
 - [ ] #3157 heritage faces 2 - raised faces for every heritage, Dryad bark, ember patches, zombie heads (Kingdoms, 2026-12-11)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3066 Default hair choices back; the 3D hair editor looks like MCA's hair page (Kingdoms, 2026-12-10)
 - [ ] #3065 Cut-off talks: they come back to you, or say why next time (Kingdoms, 2026-12-10)
 - [ ] #3064 3D hair: no bald spots, follows the head as drawn (Kingdoms, 2026-12-10)
-- [ ] #3063 ragdolls built of solid parts (Ragdoll Deaths' physics) (Kitchen, 2026-12-10)
-- …and 1308 older ones.
+- …and 1309 older ones.
 
 ## Health
 
