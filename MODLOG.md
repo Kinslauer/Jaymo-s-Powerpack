@@ -14175,3 +14175,7 @@ The server no longer crashes when a corpse that lost a limb or its head had more
 - **Light**: the amethyst glints between the cubes now and then and glows in the thick of the tail, dimmer as energy runs low.
 - Classes: client look/CubeStream (new: a churning cloud of cubes along a line), look/LegPalette (new: legs' colours from the skin the player is drawn in, worn gear), look/NanoLegs (new: one of the six legs as a stream), look/NaniteTail (tail and strands use CubeStream; gear colours moved to LegPalette), look/NanoCubes (packed model-part drawing removed), RigOctoClient (nano legs drawn by NanoLegs), LivingEntityRendererMixin and McaBodyCubesMixin (note the skin, and MCA skin and clothes, for LegPalette), FormClock.
 - Built; screenshot test run in a cloud client (no MCA, no shaders); not played in the full pack.
+
+## 0.33.14 (2026-12-11): Fix a server crash from ground fights (#3119)
+
+The server no longer crashes when a mob fighting someone on the ground strikes or lunges and the blow sets off another ground fight in the same moment.
