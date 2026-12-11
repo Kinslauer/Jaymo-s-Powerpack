@@ -26,6 +26,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -42,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  * crosshair), and the key held makes it a heavy; Jump held with it is the launcher (its jump is left out, {@link
  * #launcherHold}). Holding the key never throws another blow.</li>
  * <li>The click is still vanilla's (and our other moves') where the string has nothing to do ({@link #yieldsAttack}): in
- * the air, digging a block with no fight about, sneaking, at someone helpless, a flail or whip, a couched spear, an item
+ * the air, digging a block with no fight about (a weapon only one it's the tool for), sneaking, at someone helpless, a flail or whip, a couched spear, an item
  * in use or a guard up, on a ledge, in a grapple, or a bash held. Our own attack callbacks run first ({@link
  * #BEFORE_CLASH}).</li>
  * </ul>
@@ -187,7 +188,12 @@ public final class CombatModeClient {
 			|| BashClient.holdsAttack(minecraft) || ShieldBangClient.holdsAttack(minecraft);
 	}
 
-	/** At a block: a pick, shovel or hoe always digs it; anything else does when there's no fight about. */
+	/**
+	 * At a block: a pick, shovel or hoe always digs it; anything else does when there's no fight about, but a weapon only
+	 * at a block it's the tool for (an axe at a log). Swung at the ground or the grass it's the string's blow (Andy,
+	 * Vanilla+ 2026-12-11: "the combat animations stopped showing after the first few strikes": the axe swung at the
+	 * grass with no foe near was taken for a dig, and the dig drew nothing). Sneaking still digs anything.
+	 */
 	private static boolean digging(Minecraft minecraft, LocalPlayer player, ItemStack main) {
 		if (!(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
 			return false;
@@ -198,8 +204,16 @@ public final class CombatModeClient {
 		if (LockOnClient.locked() != null) {
 			return false;
 		}
-		return player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(FIGHT_NEAR),
-			mob -> mob.isAlive() && (mob instanceof Enemy || mob.isAggressive())).isEmpty();
+		if (!player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(FIGHT_NEAR),
+			mob -> mob.isAlive() && (mob instanceof Enemy || mob.isAggressive())).isEmpty()) {
+			return false;
+		}
+		if (com.jaymoskitchen.pw.combat.Armed.kind(main) == null) {
+			return true;
+		}
+		BlockState block = player.level().getBlockState(hit.getBlockPos());
+		return block.getDestroySpeed(player.level(), hit.getBlockPos()) > 0.0F
+			&& (main.isCorrectToolForDrops(block) || main.getDestroySpeed(block) > 1.0F);
 	}
 
 	private static void tick(Minecraft minecraft) {
