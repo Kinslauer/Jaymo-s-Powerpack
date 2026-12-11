@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-10 21:56). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-10 22:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3120 nanites - legs form as a swarm ball, Shift+Space six legs, ] wheel reopens the last ring (Powers, Kingdoms, 2026-12-11)
 - [ ] #3115 Open chat: drag to look around, scroll past the newest line, F1 hides it (Kitchen, 2026-12-11)
 - [ ] #3113 nanites - legs form and six legs as a loose cloud of swarm cubes (Powers, 2026-12-11)
 - [ ] #3110 nanites - legs form tail, six legs of cubes, smooth changes between forms (Powers, 2026-12-11)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3025 nanite body, part 4 - powers open bit by bit, minerals, the Swarm's swarm (Powers, Kingdoms, 2026-12-09)
 - [ ] #3024 storm of fire - Cinderfall and the storm behind Rain of Fire (Powers, Kingdoms, 2026-12-09)
 - [ ] #3023 nanite body, part 3c - Tock working beside the Mad Tinkerer (Powers, Kingdoms, 2026-12-09)
-- [ ] #3021 hunter's brews - draught window on the ] wheel, Witcher 3 refills (Powers, 2026-12-09)
-- …and 1311 older ones.
+- …and 1312 older ones.
 
 ## Health
 
