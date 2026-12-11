@@ -160,18 +160,21 @@ public final class GroundFight {
 		if (STATES.isEmpty()) {
 			return;
 		}
-		var it = STATES.entrySet().iterator();
-		while (it.hasNext()) {
-			var entry = it.next();
+		// (walked over a copy: a strike or lunge hurts someone, and a hurt noted here adds to the map mid-walk)
+		for (var entry : new java.util.ArrayList<>(STATES.entrySet())) {
 			Mob mob = entry.getKey();
 			State s = entry.getValue();
+			if (mob == null || STATES.get(mob) != s) {
+				// (gone from the map since the copy was taken)
+				continue;
+			}
 			if (mob.isRemoved() || !mob.isAlive() || !(mob.level() instanceof ServerLevel level)) {
-				it.remove();
+				STATES.remove(mob);
 				continue;
 			}
 			long now = level.getGameTime();
 			if (now - s.lastRemembered > MEMORY_TICKS && s.strikeAt < 0L) {
-				it.remove();
+				STATES.remove(mob);
 				continue;
 			}
 			if (!grounded(mob) || !eligible(mob)) {
