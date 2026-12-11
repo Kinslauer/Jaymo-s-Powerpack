@@ -3976,3 +3976,12 @@ An air combo no longer crashes the server when a blow sets off another one in th
 
 - Kitchen's copy of the weapon stances (used without Jaymo's Powers) gets the same fix: a figure drawn on a screen holding a weapon no longer plays the weapon-draw sound every frame. New `GuiFigureMixin` (combat client mixins), `ArmedPose.figureDepth`.
 - Built; not played.
+
+## 0.8.38 (2026-12-11): Foes waiting their turn swing again after a reload (#3139)
+
+- **Foes stuck waiting their turn** (`pw/combat/Crowds`): a foe waiting its turn round a player carries a tag that is
+  saved with it, but the list of who is waiting lives only while it stays loaded. One that was waiting when its chunk
+  unloaded or the server stopped came back still tagged with nothing to take the tag off, and never wound up a blow or
+  closed in again. Any mob loaded in now has the tag cleared; it waits again only if a crowd puts it back in line. Same
+  in Reason and in Vanilla+.
+- Built; not played.
