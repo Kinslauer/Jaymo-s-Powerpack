@@ -25,9 +25,9 @@ public final class DeepBeastRenderer extends MobRenderer<DeepBeast, DeepBeastSta
 	private final float scale;
 
 	DeepBeastRenderer(EntityRendererProvider.Context context, DeepSpecies species, DeepBeastModel.Spec spec) {
-		super(context, new DeepBeastModel(DeepBeastModel.layer(spec).bakeRoot(), spec), species.width * 0.5F);
+		super(context, new DeepBeastModel(DeepBeastModel.layer(spec).bakeRoot(), spec), species.drawnWidth * 0.5F);
 		this.species = species;
-		this.scale = species.height * 16.0F / spec.tall();
+		this.scale = species.drawnHeight * 16.0F / spec.tall();
 		this.texture = JaymosKingdoms.id("textures/entity/deep/" + species.id + ".png");
 		Identifier glow = JaymosKingdoms.id("textures/entity/deep/" + species.id + "_glow.png");
 		this.addLayer(new EyesLayer<DeepBeastState, DeepBeastModel>(this) {
@@ -68,6 +68,6 @@ public final class DeepBeastRenderer extends MobRenderer<DeepBeast, DeepBeastSta
 
 	@Override
 	protected AABB getBoundingBoxForCulling(DeepBeast entity, float partialTicks) {
-		return super.getBoundingBoxForCulling(entity, partialTicks).inflate(this.species.width, 1.0, this.species.width);
+		return super.getBoundingBoxForCulling(entity, partialTicks).inflate(this.species.drawnWidth, this.species.drawnHeight - this.species.height + 1.0, this.species.drawnWidth);
 	}
 }
