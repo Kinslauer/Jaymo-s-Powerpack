@@ -60,6 +60,11 @@ public abstract class McaBodyCubesMixin {
 		final Operation<Void> original,
 		@Local(argsOnly = true) final Identifier texture
 	) {
+		if (state instanceof AvatarRenderState noted && model instanceof net.minecraft.client.model.HumanoidModel<?> humanoid
+			&& !((Object) this).getClass().getName().endsWith(".FaceLayer") && com.jaymospowers.client.power.nanite.look.NaniteTail.active(noted.id)) {
+			// the legs form's tail and the six legs take your MCA skin's and clothes' colours (see LegPalette)
+			com.jaymospowers.client.power.nanite.look.LegPalette.note(noted.id, humanoid, texture, color);
+		}
 		final PlayerFrame frame = state instanceof AvatarRenderState avatar ? CloudRegistry.open(avatar.id) : null;
 		if (frame == null || !frame.cubes || !frame.cloudMode) {
 			// standing as yourself (or not a nanite host): MCA draws the body as it always does

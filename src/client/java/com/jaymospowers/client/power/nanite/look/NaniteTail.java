@@ -5,8 +5,6 @@ import com.jaymospowers.power.nanite.form.NanoArms;
 import com.jaymospowers.power.nanite.form.NanoAttachments;
 import com.jaymospowers.power.nanite.form.NanoForm;
 import com.jaymospowers.power.nanite.form.SuitColors;
-import com.mojang.blaze3d.platform.NativeImage;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -19,18 +17,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.DyedItemColor;
-import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jspecify.annotations.Nullable;
 
 /**
  * The legs form's look (Andy 2026-12-11, "the nanite legs ... should look like a nanite version of the wispy ghost tail"):
@@ -120,6 +111,11 @@ public final class NaniteTail {
 	}
 
 	/** Up on the six legs (or rising or drawing them in), rather than on the tail. */
+	/** Are this player's legs nanites now (the legs form's tail, or up on the six legs)? */
+	public static boolean active(final int id) {
+		return TAILS.containsKey(id);
+	}
+
 	public static boolean risen(final Player player) {
 		final Tail tail = TAILS.get(player.getId());
 		return NanoAttachments.get(player).form() == NanoForm.RISEN || tail != null && tail.rise > tail.amt;
@@ -134,7 +130,6 @@ public final class NaniteTail {
 	public static void clear() {
 		TAILS.clear();
 		FUSE.clear();
-		GEAR.clear();
 	}
 
 	/** Forms drawn with your own two legs. */
@@ -266,7 +261,7 @@ public final class NaniteTail {
 			final int light = Minecraft.getInstance().getEntityRenderDispatcher().getPackedLightCoords(player, partial);
 			final float energy = Math.max(0.35F, com.jaymospowers.client.power.nanite.NanoLook.energy(player));
 			cubes(player, tail, now, eye, light, energy, solids, glows);
-			shed(tail, dt, now, eye, light, solids, glows);
+			shed(player, tail, dt, now, eye, light, solids, glows);
 		} else {
 			tail.loose.clear();
 		}
@@ -458,107 +453,64 @@ public final class NaniteTail {
 		}
 	}
 
+
+	/**
+	 * The tail: a loose cloud of the swarm's cubes in the tail's shape, churning round the chain and drifting down it, thick
+	 * at the hips and wispy at the tip (Andy's round 2 picks); its cubes the colours of your legs and what's worn on them.
+	 */
 	private static void cubes(final Player player, final Tail tail, final float now, final Vec3 eye, final int light, final float energy,
 		final List<float[]> solids, final List<float[]> glows) {
-		final int plates = SuitColors.OWN_PLATES;
 		final float px = PX * tail.scale;
-		final int rows = Math.max(4, Math.round(LENGTH / PX));
 		// grown from (or drawn up into) the hips: how much of the tail shows; out of two legs it all shows, its cubes on the way
 		final float shown = tail.morph ? 1.0F : smooth(tail.amt);
 		final float morphing = tail.morph ? tail.amt : 1.0F;
-		final Integer legsGear = gear(player, EquipmentSlot.LEGS), feetGear = gear(player, EquipmentSlot.FEET);
-		final double[] c = new double[3], t = new double[3];
-		final int seed = player.getId() * 977;
 		final float glowK = tail.morph ? tail.amt * tail.amt : 1.0F;
-		if (tail.amt > 0.001F) {
-			for (int row = 0; row < rows; row++) {
-				final float f = (row + 0.5F) / rows;
-				if (f > shown) {
-					break;
-				}
-				along(tail, f, c, t);
-				// the way across (your right, square to the chain) and the way front to back
-				double rx = tail.rx - t[0] * (tail.rx * t[0] + tail.rz * t[2]), ry = -t[1] * (tail.rx * t[0] + tail.rz * t[2]),
-					rz = tail.rz - t[2] * (tail.rx * t[0] + tail.rz * t[2]);
-				final double rl = Math.sqrt(rx * rx + ry * ry + rz * rz);
-				if (rl < 1.0E-5) {
-					rx = 1.0;
-					ry = 0.0;
-					rz = 0.0;
-				} else {
-					rx /= rl;
-					ry /= rl;
-					rz /= rl;
-				}
-				final double ux = t[1] * rz - t[2] * ry, uy = t[2] * rx - t[0] * rz, uz = t[0] * ry - t[1] * rx;
-				final float taper = 1.0F - 0.9F * (float) Math.pow(f, 0.85);
-				final float a = HIP_X * taper, b = HIP_Z * taper;
-				final int around = Math.max(1, Math.round(Mth.TWO_PI * Mth.sqrt((a * a + b * b) * 0.5F)));
-				final float size = (0.62F + 0.38F * taper) * (1.0F - NanoCubes.GAP) * 0.5F * px;
-				for (int k = 0; k < around; k++) {
-					final int hash = NanoCubes.hash(seed, row, k, 3);
-					// each row turned a little from the last: the cubes wind down the tail, braided
-					final float theta = (k + 0.5F) / around * Mth.TWO_PI + row * 0.37F;
-					final float cos = Mth.cos(theta), sin = Mth.sin(theta);
-					final float shimmer = 1.0F + 0.05F * Mth.sin(now * 3.3F + (hash & 1023) * 0.0061F);
-					double x = c[0] + (rx * a * cos + ux * b * sin) * px * shimmer;
-					double y = c[1] + (ry * a * cos + uy * b * sin) * px * shimmer;
-					double z = c[2] + (rz * a * cos + uz * b * sin) * px * shimmer;
-					if (morphing < 1.0F) {
-						// on the way between your two legs and the tail, along a curve that bows out
-						final float delay = f * 0.45F;
-						final float e = smooth((morphing * 1.45F - delay) / 1.0F);
-						final double[] from = legSpot(tail, cos, sin, f, px);
-						final float bow = Mth.sin(e * Mth.PI) * 2.6F * px;
-						x = from[0] + (x - from[0]) * e + (cos * tail.rx - sin * tail.fx * 0.5) * bow - tail.fx * bow * 0.4;
-						y = from[1] + (y - from[1]) * e + Mth.sin(e * Mth.PI) * px;
-						z = from[2] + (z - from[2]) * e + (cos * tail.rz - sin * tail.fz * 0.5) * bow - tail.fz * bow * 0.4;
-					}
-					final int color = colorOf(plates, legsGear, feetGear, f, hash);
-					final float half = size * (0.92F + (hash >> 10 & 7) * 0.02F);
-					solids.add(new float[] {(float) (x - eye.x), (float) (y - eye.y), (float) (z - eye.z),
-						(float) rx * half, (float) ry * half, (float) rz * half,
-						(float) t[0] * half, (float) t[1] * half, (float) t[2] * half,
-						(float) ux * half, (float) uy * half, (float) uz * half, hi(color), lo(color), light});
-				}
-				if (row == 0 && morphing >= 1.0F) {
-					// the top closed with a lid of cubes, so looking down at it in first person it is not a hollow ring
-					for (float ring = 0.7F; ring > 0.05F; ring -= 0.3F) {
-						final float ia = a * ring, ib = b * ring;
-						final int inner = Math.max(1, Math.round(Mth.TWO_PI * Mth.sqrt((ia * ia + ib * ib) * 0.5F)));
-						for (int k = 0; k < inner; k++) {
-							final int hash = NanoCubes.hash(seed, 97, k, Math.round(ring * 10));
-							final float theta = (k + 0.5F) / inner * Mth.TWO_PI + ring;
-							final float cos = Mth.cos(theta), sin = Mth.sin(theta);
-							final double x = c[0] + (rx * ia * cos + ux * ib * sin) * px;
-							final double y = c[1] + (ry * ia * cos + uy * ib * sin) * px;
-							final double z = c[2] + (rz * ia * cos + uz * ib * sin) * px;
-							final int color = colorOf(plates, legsGear, feetGear, f, hash);
-							solids.add(new float[] {(float) (x - eye.x), (float) (y - eye.y), (float) (z - eye.z),
-								(float) rx * size, (float) ry * size, (float) rz * size,
-								(float) t[0] * size, (float) t[1] * size, (float) t[2] * size,
-								(float) ux * size, (float) uy * size, (float) uz * size, hi(color), lo(color), light});
-						}
-					}
-					final float cs = size * 0.9F;
-					final int color = colorOf(plates, legsGear, feetGear, f, seed);
-					solids.add(new float[] {(float) (c[0] - eye.x), (float) (c[1] - eye.y), (float) (c[2] - eye.z),
-						(float) rx * cs, (float) ry * cs, (float) rz * cs, (float) t[0] * cs, (float) t[1] * cs, (float) t[2] * cs,
-						(float) ux * cs, (float) uy * cs, (float) uz * cs, hi(color), lo(color), light});
-				}
-				if (row % 2 == 0 && energy > 0.0F) {
-					// the light inside, through the gaps (dimmer as energy runs low)
-					final float pulse = 0.8F + 0.2F * Mth.sin(now * 2.4F + row * 0.5F + player.getId());
-					final int color = Glow.color(0.6F * energy * pulse * glowK, 0.25F);
-					final float ga = a * 0.62F * px, gb = b * 0.62F * px, gt = px * 1.05F;
-					glows.add(new float[] {(float) (c[0] - eye.x), (float) (c[1] - eye.y), (float) (c[2] - eye.z),
-						(float) rx * ga, (float) ry * ga, (float) rz * ga,
-						(float) t[0] * gt, (float) t[1] * gt, (float) t[2] * gt,
-						(float) ux * gb, (float) uy * gb, (float) uz * gb, hi(color), lo(color)});
-				}
-			}
+		if (tail.amt > 0.001F && shown > 0.001F) {
+			final Paint paint = paint(player);
+			final CubeStream.Curve curve = (f, at, way) -> along(tail, f, at, way);
+			final CubeStream.Morph morph = morphing >= 1.0F ? (f, cos, sin, hash, pos) -> {
+			} : (f, cos, sin, hash, pos) -> {
+				// on the way between your two legs and the tail, along a curve that bows out, the hips' cubes first
+				final float e = smooth(morphing * 1.45F - f * 0.45F);
+				final double[] from = legSpot(tail, cos, sin, f, px);
+				final float bow = Mth.sin(e * Mth.PI) * 2.6F * px;
+				pos[0] = from[0] + (pos[0] - from[0]) * e + (cos * tail.rx - sin * tail.fx * 0.5) * bow - tail.fx * bow * 0.4;
+				pos[1] = from[1] + (pos[1] - from[1]) * e + Mth.sin(e * Mth.PI) * px;
+				pos[2] = from[2] + (pos[2] - from[2]) * e + (cos * tail.rz - sin * tail.fz * 0.5) * bow - tail.fz * bow * 0.4;
+			};
+			CubeStream.draw(curve, new CubeStream.Look(TAIL_CUBES, HIP_X * px, 0.5F * px, px, 0.12F, HIP_Z / HIP_X), now, player.getId() * 977,
+				paint, energy, glowK, shown, new double[] {tail.rx, 0.0, tail.rz}, morph, sink(eye, light, solids, glows));
 		}
-		strands(player, tail, now, eye, light, energy, solids, glows, shown);
+		strands(player, tail, now, eye, light, energy, solids, glows);
+	}
+
+	/** How many cubes make the tail. */
+	private static final int TAIL_CUBES = 300;
+
+	/** The cubes' colours: your legs' own, down the legs as down the tail (see LegPalette), each a shade lighter or darker. */
+	private interface Paint extends CubeStream.Paint {
+	}
+
+	private static Paint paint(final Player player) {
+		final CubeStream.Paint paint = LegPalette.paint(player, player.getId(), SuitColors.OWN_PLATES);
+		return paint::color;
+	}
+
+	/** Collects cubes (world space) as camera-relative draw lists. */
+	private static CubeStream.Sink sink(final Vec3 eye, final int light, final List<float[]> solids, final List<float[]> glows) {
+		return new CubeStream.Sink() {
+			@Override
+			public void cube(final double x, final double y, final double z, final float[] a, final int color) {
+				solids.add(new float[] {(float) (x - eye.x), (float) (y - eye.y), (float) (z - eye.z), a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8],
+					hi(color), lo(color), light});
+			}
+
+			@Override
+			public void glow(final double x, final double y, final double z, final float[] a, final int color) {
+				glows.add(new float[] {(float) (x - eye.x), (float) (y - eye.y), (float) (z - eye.z), a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8],
+					hi(color), lo(color)});
+			}
+		};
 	}
 
 	/**
@@ -572,11 +524,11 @@ public final class NaniteTail {
 	}
 
 	/**
-	 * Rising onto the six legs (or drawing them back in): the tail's end splits into six strands of cubes reaching out to where
-	 * the legs stand, gone as the legs take your weight (Andy's pick c6).
+	 * Rising onto the six legs (or drawing them back in): the tail splits into six streams of cubes reaching out to where the
+	 * legs stand, gone as the legs take your weight (Andy's pick c6).
 	 */
 	private static void strands(final Player player, final Tail tail, final float now, final Vec3 eye, final int light, final float energy,
-		final List<float[]> solids, final List<float[]> glows, final float shown) {
+		final List<float[]> solids, final List<float[]> glows) {
 		final float k = tail.rise;
 		if (k <= 0.001F || k >= 0.999F || tail.riseToLegs) {
 			return;
@@ -587,37 +539,40 @@ public final class NaniteTail {
 		}
 		final float px = PX * tail.scale;
 		final double[] start = new double[3], dir = new double[3];
-		along(tail, Math.max(0.05F, shown * (1.0F - k)), start, dir);
-		final double floor = tail.ground + HOVER * tail.scale;
+		along(tail, Math.max(0.05F, (tail.morph ? 1.0F : smooth(tail.amt)) * (1.0F - k)), start, dir);
+		final double floor = Math.max(tail.ground + HOVER * tail.scale, tail.ground);
 		final float[][] ways = {{-0.7F, 0.7F}, {0.7F, 0.7F}, {-0.7F, -0.7F}, {0.7F, -0.7F}, {-1.0F, 0.0F}, {1.0F, 0.0F}};
-		final int plates = SuitColors.OWN_PLATES;
-		final int seed = player.getId() * 131;
+		final Paint paint = paint(player);
+		final CubeStream.Sink sink = sink(eye, light, solids, glows);
+		final float reach = smooth(k * 1.6F);
 		for (int s = 0; s < ways.length; s++) {
 			final double ex = tail.ax + (tail.rx * ways[s][0] + tail.fx * ways[s][1]) * 0.62 * tail.scale;
 			final double ez = tail.az + (tail.rz * ways[s][0] + tail.fz * ways[s][1]) * 0.62 * tail.scale;
-			final double ey = Math.max(floor, tail.ground);
-			final int n = 9;
-			final float reach = smooth(k * 1.6F);
-			for (int i = 0; i < n; i++) {
-				final float u = (i + 0.5F) / n * reach;
-				final double x = start[0] + (ex - start[0]) * u;
-				final double y = start[1] + (ey - start[1]) * u + Mth.sin(u * Mth.PI) * 0.18 * tail.scale;
-				final double z = start[2] + (ez - start[2]) * u;
-				final int hash = NanoCubes.hash(seed, s, i, 7);
-				final float half = (0.48F - 0.18F * u) * weight * px;
-				solids.add(new float[] {(float) (x - eye.x), (float) (y - eye.y), (float) (z - eye.z), half, 0, 0, 0, half, 0, 0, 0, half,
-					hi(NanoCubes.shade(plates, hash)), lo(NanoCubes.shade(plates, hash)), light});
-				if (i % 3 == 1) {
-					final int color = Glow.color(0.4F * energy * weight, 0.3F);
-					glows.add(new float[] {(float) (x - eye.x), (float) (y - eye.y), (float) (z - eye.z), half * 0.8F, 0, 0, 0, half * 0.8F, 0, 0, 0,
-						half * 0.8F, hi(color), lo(color)});
+			final double arch = 0.18 * tail.scale;
+			final CubeStream.Curve curve = (u, at, way) -> {
+				at[0] = start[0] + (ex - start[0]) * u;
+				at[1] = start[1] + (floor - start[1]) * u + Mth.sin(u * Mth.PI) * arch;
+				at[2] = start[2] + (ez - start[2]) * u;
+				way[0] = ex - start[0];
+				way[1] = floor - start[1] + Mth.cos(u * Mth.PI) * Mth.PI * arch;
+				way[2] = ez - start[2];
+				final double len = Math.sqrt(way[0] * way[0] + way[1] * way[1] + way[2] * way[2]);
+				if (len > 1.0E-6) {
+					way[0] /= len;
+					way[1] /= len;
+					way[2] /= len;
+				} else {
+					way[1] = -1.0;
 				}
-			}
+			};
+			CubeStream.draw(curve, new CubeStream.Look(40, 1.8F * px * weight, 0.7F * px * weight, px, 0.15F, 1.0F), now, player.getId() * 131 + s * 7,
+				paint, energy, weight, reach, null, (f, cos, sin, hash, pos) -> {
+				}, sink);
 		}
 	}
 
 	/** Loose cubes peeling off the tip and fading (shrinking away), more the faster you go (Andy's pick a3). */
-	private static void shed(final Tail tail, final float dt, final float now, final Vec3 eye, final int light, final List<float[]> solids,
+	private static void shed(final Player player, final Tail tail, final float dt, final float now, final Vec3 eye, final int light, final List<float[]> solids,
 		final List<float[]> glows) {
 		final float shown = tail.morph ? (tail.amt >= 0.999F ? 1.0F : 0.0F) : smooth(tail.amt) * (1.0F - tail.rise);
 		if (shown > 0.6F && dt > 0.0F) {
@@ -643,7 +598,7 @@ public final class NaniteTail {
 			}
 			tail.shed = Math.min(tail.shed, 1.0F);
 		}
-		final int plates = SuitColors.OWN_PLATES;
+		final CubeStream.Paint paint = paint(player);
 		final java.util.Iterator<Loose> it = tail.loose.iterator();
 		while (it.hasNext()) {
 			final Loose cube = it.next();
@@ -664,69 +619,10 @@ public final class NaniteTail {
 			final float spin = now * 2.0F + (cube.hash & 255) * 0.1F;
 			final float cs = Mth.cos(spin) * half, sn = Mth.sin(spin) * half;
 			final float x = (float) (cube.x - eye.x), y = (float) (cube.y - eye.y), z = (float) (cube.z - eye.z);
-			solids.add(new float[] {x, y, z, cs, 0, sn, 0, half, 0, -sn, 0, cs, hi(NanoCubes.shade(plates, cube.hash)), lo(NanoCubes.shade(plates, cube.hash)), light});
+			solids.add(new float[] {x, y, z, cs, 0, sn, 0, half, 0, -sn, 0, cs, hi(paint.color(1.0F, cube.hash)), lo(paint.color(1.0F, cube.hash)), light});
 			if (cube.lit) {
 				glows.add(new float[] {x, y, z, half * 1.3F, 0, 0, 0, half * 1.3F, 0, 0, 0, half * 1.3F, hi(Glow.color(0.7F * left, 0.5F)), lo(Glow.color(0.7F * left, 0.5F))});
 			}
-		}
-	}
-
-	// ---- leggings and boots, as cubes of their own colour in the tail (Andy's pick a5) ---------------------------------------
-
-	private static final Map<Identifier, Integer> GEAR = new HashMap<>();
-
-	/** The tail's cube colour at {@code f} of the way down: the gear worn there (now and then a nanite showing through), else gunmetal. */
-	private static int colorOf(final int plates, final @Nullable Integer legs, final @Nullable Integer feet, final float f, final int hash) {
-		final Integer worn = f < 0.62F ? legs : feet;
-		if (worn == null || (hash >> 5) % 6 == 0) {
-			return NanoCubes.shade(plates, hash);
-		}
-		return NanoCubes.shade(worn, hash);
-	}
-
-	/** The colour of what's worn in {@code slot} (its dye, else its worn picture's own average colour), or null for nothing shown. */
-	private static @Nullable Integer gear(final Player player, final EquipmentSlot slot) {
-		final ItemStack stack = player.getItemBySlot(slot);
-		if (stack.isEmpty() || com.jaymospowers.core.HiddenArmor.hidden(player, slot)) {
-			return null;
-		}
-		if (stack.has(DataComponents.DYED_COLOR)) {
-			return DyedItemColor.getOrDefault(stack, 0xA06540) & 0xFFFFFF;
-		}
-		final Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
-		if (equippable == null || equippable.assetId().isEmpty()) {
-			return null;
-		}
-		final Identifier asset = equippable.assetId().get().identifier();
-		final String layer = slot == EquipmentSlot.LEGS ? "humanoid_leggings" : "humanoid";
-		final Identifier texture = asset.withPath(path -> "textures/entity/equipment/" + layer + "/" + path + ".png");
-		final Integer color = GEAR.computeIfAbsent(texture, NaniteTail::average);
-		return color < 0 ? null : color;
-	}
-
-	/** The average colour of a texture's solid pixels (-1 if it can't be read). */
-	private static Integer average(final Identifier texture) {
-		final var resource = Minecraft.getInstance().getResourceManager().getResource(texture);
-		if (resource.isEmpty()) {
-			return -1;
-		}
-		try (InputStream in = resource.get().open(); NativeImage image = NativeImage.read(in)) {
-			long r = 0, g = 0, b = 0, n = 0;
-			for (int y = 0; y < image.getHeight(); y++) {
-				for (int x = 0; x < image.getWidth(); x++) {
-					final int argb = image.getPixel(x, y);
-					if ((argb >>> 24) < 128) {
-						continue;
-					}
-					r += argb >> 16 & 0xFF;
-					g += argb >> 8 & 0xFF;
-					b += argb & 0xFF;
-					n++;
-				}
-			}
-			return n == 0 ? -1 : (int) (r / n) << 16 | (int) (g / n) << 8 | (int) (b / n);
-		} catch (Exception e) {
-			return -1;
 		}
 	}
 }
