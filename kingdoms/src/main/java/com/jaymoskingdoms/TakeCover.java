@@ -54,6 +54,14 @@ final class TakeCover {
 	static final int PATHS = 4;
 	/** Home counts as near within this many blocks. */
 	static final int HOME_NEAR = 40;
+	/**
+	 * At most this many ways to a roofed spot are looked for each look, across everyone ({@link #shelter}); whoever's left
+	 * waits for their next turn. One who found no way waits {@link #FAILED_WAIT} ticks (and a share of {@link #FAILED_SPREAD}
+	 * by who they are) before looking again: the Deck, a war on in a big town at night, 15 of 188 samples of the busy server
+	 * thread were these searches, repeated every second for the same people.
+	 */
+	static final int PATH_BUDGET = 8;
+	static final long FAILED_WAIT = 200L, FAILED_SPREAD = 100L;
 	/** A brave villager's blow: reach, damage, ticks between blows, speed going at it. */
 	static final double REACH = 2.0;
 	static final float PUNCH = 2.0F, SPEED = 0.8F;
@@ -65,6 +73,10 @@ final class TakeCover {
 	/** Who has a hood up, and who may strike next. */
 	private static final Set<UUID> HOODED = new HashSet<>();
 	private static final Map<UUID, Long> NEXT_PUNCH = new HashMap<>();
+	/** Who found no roofed spot they could reach, and when they may look again. */
+	private static final Map<UUID, Long> NEXT_SEARCH = new HashMap<>();
+	/** Ways to a roofed spot that may still be looked for this look ({@link #PATH_BUDGET}). */
+	private static int pathsLeft;
 
 	private TakeCover() {
 	}
@@ -74,6 +86,7 @@ final class TakeCover {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			HOODED.clear();
 			NEXT_PUNCH.clear();
+			NEXT_SEARCH.clear();
 		});
 	}
 
@@ -88,16 +101,23 @@ final class TakeCover {
 			unhood(level);
 		}
 		boolean night = Vampires.night(level.getOverworldClockTime());
+		boolean sweep = heavy || night;
+		// (each villager is looked at once every EVERY ticks, on its own turn of the LOOK ticks in between, so a town's
+		// searches aren't all on one tick)
+		int turns = EVERY / LOOK, turn = (int)Math.floorMod(now / LOOK, (long)turns);
+		pathsLeft = PATH_BUDGET;
+		if (now % EVERY == 0 && !NEXT_SEARCH.isEmpty()) {
+			NEXT_SEARCH.values().removeIf(t -> t <= now);
+		}
 		for (Faction f : Factions.all(server)) {
 			if (f.fallen() || !level.isPositionEntityTicking(f.seat())) {
 				continue;
 			}
-			boolean sweep = now % EVERY == 0 && (heavy || night);
 			for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(WATCHED), v -> v.isAlive() && !v.isBaby())) {
 				if (Temperaments.fearless(v) && !BlastFright.standsGround(v)) {
 					fight(level, v, f, now);
 				}
-				if (sweep && wantsCover(v)) {
+				if (sweep && Math.floorMod(v.getUUID().hashCode(), turns) == turn && wantsCover(v)) {
 					cover(level, v, heavy, night, now);
 				}
 			}
@@ -126,18 +146,46 @@ final class TakeCover {
 			hood(v);
 			return;
 		}
+		UUID id = v.getUUID();
+		if (Frights.scared(id)) {
+			return; // a real fright stands (Frights#cover): no use looking for a roof
+		}
+		BlockPos going = Frights.covering(id);
+		if (going != null) {
+			// on its way in already: it keeps going where it was going (Frights#cover keeps that spot), and stays in longer,
+			// without the way being looked for again
+			Frights.cover(level, v, going, now + COVER_TICKS, rained);
+			return;
+		}
+		BlockPos home = nearHome(level, v);
+		if (home != null) {
+			Frights.cover(level, v, home, now + COVER_TICKS, rained);
+			return;
+		}
+		Long next = NEXT_SEARCH.get(id);
+		if (next != null && now < next || pathsLeft <= 0) {
+			return; // found no way in just now, or enough ways looked for this look: another time
+		}
 		BlockPos to = shelter(level, v);
 		if (to != null) {
+			NEXT_SEARCH.remove(id);
 			Frights.cover(level, v, to, now + COVER_TICKS, rained);
+		} else {
+			NEXT_SEARCH.put(id, now + FAILED_WAIT + Math.floorMod(id.hashCode(), FAILED_SPREAD));
 		}
 	}
 
-	/** Home if it's near, else the nearest roofed spot within reach; null if there's none. */
-	private static @Nullable BlockPos shelter(ServerLevel level, Villager v) {
+	/** Home if it's near (no way there looked for); null if it isn't. */
+	private static @Nullable BlockPos nearHome(ServerLevel level, Villager v) {
 		Optional<GlobalPos> home = v.getBrain().getMemoryInternal(MemoryModuleType.HOME);
 		if (home != null && home.isPresent() && home.get().dimension() == level.dimension() && home.get().pos().closerThan(v.blockPosition(), HOME_NEAR)) {
 			return home.get().pos();
 		}
+		return null;
+	}
+
+	/** The nearest roofed spot within reach that it can walk to; null if there's none. Counts its searches against {@link #pathsLeft}. */
+	private static @Nullable BlockPos shelter(ServerLevel level, Villager v) {
 		java.util.List<BlockPos> roofed = new java.util.ArrayList<>();
 		for (int i = 0; i < TRIES; i++) {
 			BlockPos spot = Construction.standable(level, v.blockPosition().offset(v.getRandom().nextInt(2 * SEARCH + 1) - SEARCH, 0,
@@ -149,6 +197,7 @@ final class TakeCover {
 		// (the nearest it can walk to: a roof behind a wall had them pacing at the wall all night)
 		roofed.sort(java.util.Comparator.comparingDouble(p -> p.distSqr(v.blockPosition())));
 		for (int i = 0; i < Math.min(PATHS, roofed.size()); i++) {
+			pathsLeft--;
 			net.minecraft.world.level.pathfinder.Path path = v.getNavigation().createPath(roofed.get(i), 1);
 			if (path != null && path.canReach()) {
 				return roofed.get(i);

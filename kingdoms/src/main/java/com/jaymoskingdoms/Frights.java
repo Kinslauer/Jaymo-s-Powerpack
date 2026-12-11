@@ -171,7 +171,7 @@ public final class Frights {
 	}
 
 	/** (0.5.21) It's running from a monster, or hiding from one (or going in out of the rain or the night: {@link #cover}). */
-	static boolean afraid(UUID villager) {
+	public static boolean afraid(UUID villager) {
 		return FRIGHTS.containsKey(villager);
 	}
 
