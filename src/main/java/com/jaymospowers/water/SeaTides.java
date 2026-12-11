@@ -198,7 +198,7 @@ public final class SeaTides {
 		for (int i = 0; i < ORDER.size(); i++) {
 			long at = ORDER.getLong(i);
 			Cell cell = CELLS.get(at);
-			if (cell != null && !cell.natural() && home.isLoaded(BlockPos.of(at))) {
+			if (cell != null && !cell.natural() && loaded(home, BlockPos.getX(at) >> 4, BlockPos.getZ(at) >> 4)) {
 				set(home, at, cell, cell.layer == 0 ? MOST : 0);
 			}
 		}
@@ -412,7 +412,7 @@ public final class SeaTides {
 		int top = Math.min(home.getMaxY(), y + ROW_LOOK_UP), bottom = Math.max(home.getMinY(), y - ROW_LOOK_DOWN);
 		for (int dx = -RADIUS; dx <= RADIUS; dx += ROW_STEP) {
 			for (int dz = -RADIUS; dz <= RADIUS; dz += ROW_STEP) {
-				if ((long) dx * dx + (long) dz * dz > r2 || !home.hasChunk((x + dx) >> 4, (z + dz) >> 4)) {
+				if ((long) dx * dx + (long) dz * dz > r2 || !loaded(home, (x + dx) >> 4, (z + dz) >> 4)) {
 					continue;
 				}
 				for (int h = top; h >= bottom; h--) {
@@ -511,7 +511,7 @@ public final class SeaTides {
 			int want = wanted(cell, sea);
 			if (want != cell.amount) {
 				BlockPos pos = BlockPos.of(at);
-				if (!home.isLoaded(pos)) {
+				if (!loaded(home, pos.getX() >> 4, pos.getZ() >> 4)) {
 					cursor++;
 					continue;
 				}
@@ -597,7 +597,7 @@ public final class SeaTides {
 						continue;
 					}
 					int x = cx + dx, z = cz + dz;
-					if (!home.hasChunk(x >> 4, z >> 4)) {
+					if (!loaded(home, x >> 4, z >> 4)) {
 						continue;
 					}
 					int i = (dx + RADIUS) * size + dz + RADIUS;
@@ -683,7 +683,8 @@ public final class SeaTides {
 			}
 			offer(BlockPos.asLong(x, s, z), 0, weight);
 			offer(BlockPos.asLong(x, s + 1, z), 1, weight);
-			if (air(home, pos.set(x, s + 2, z))) {
+			// (a survey spans ticks: a chunk it read rows ago may be gone now)
+			if (loaded(home, x >> 4, z >> 4) && air(home, pos.set(x, s + 2, z))) {
 				offer(BlockPos.asLong(x, s + 2, z), 2, weight);
 			}
 			if (dist[i] == 1) {
@@ -726,7 +727,7 @@ public final class SeaTides {
 			for (int[] d : SIDES) {
 				int nx = x + d[0], nz = z + d[1];
 				long key = pack(nx, nz);
-				if (reached.containsKey(key) || (long) (nx - cx) * (nx - cx) + (long) (nz - cz) * (nz - cz) > r2 || !home.hasChunk(nx >> 4, nz >> 4)) {
+				if (reached.containsKey(key) || (long) (nx - cx) * (nx - cx) + (long) (nz - cz) * (nz - cz) > r2 || !loaded(home, nx >> 4, nz >> 4)) {
 					continue;
 				}
 				if (!air(home, pos.set(nx, y, nz))) {
@@ -746,6 +747,16 @@ public final class SeaTides {
 				queue.enqueue(key);
 			}
 		}
+	}
+
+	/**
+	 * Whether the chunk at {@code chunkX}, {@code chunkZ} is loaded and whole now. Not {@code hasChunk} or {@code isLoaded}:
+	 * those only ask whether the chunk is wanted, so one still being made (all round a player who has just been moved far)
+	 * passes them, and the block read after it then waits on the server thread until the chunk is done. A survey around a
+	 * player carried off to wake far away did that and froze the Deck server 6.4 s (spark, 2026-12-11).
+	 */
+	static boolean loaded(ServerLevel home, int chunkX, int chunkZ) {
+		return home.getChunkSource().getChunkNow(chunkX, chunkZ) != null;
 	}
 
 	/** Empty, or water the tide holds there. */
