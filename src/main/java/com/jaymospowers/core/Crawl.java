@@ -177,6 +177,15 @@ public final class Crawl {
 				player.removeAttached(SUPINE);
 			}
 		});
+		// (Andy, 2026-12-11) lying down in a bed ends a crawl the downed state left them in (they came round still prone, then
+		// were laid in a village bed): left on, it drew them prone in the bed and moved their view off the pillow into the wall.
+		// Still downed, the downed state keeps hold of it; broken legs put it back once they're up.
+		net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents.START_SLEEPING.register((entity, pos) -> {
+			if (entity instanceof ServerPlayer player && !com.jaymospowers.core.wounds.Downed.isDowned(player)) {
+				player.removeAttached(SUPINE);
+				player.removeAttached(CRAWLING);
+			}
+		});
 	}
 
 	private static void set(ServerPlayer player, boolean down) {

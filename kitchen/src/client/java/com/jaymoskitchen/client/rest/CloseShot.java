@@ -9,13 +9,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The close shot of two in one bed ({@link CuddleClient}; Andy's pick u1, "a close camera shot"), Cuddle Together's numbers as
  * Jaymo's Kingdoms has them: the camera leaves the pillow and rises over the bed beside the two heads, swaying slowly, so you
  * see the pair of you. Leaving bed, or the morning, puts the view straight back in your eyes. Kingdoms widens it out to its
  * night time-lapse circle; Vanilla+ has no time-lapse (the night is skipped as in vanilla), so the shot stays close. It keeps
- * clear of blocks, climbing out of any it would sit in.
+ * clear of blocks and inside the room: a wall or ceiling in the way brings it in nearer the bed.
  */
 public final class CloseShot {
 	/**
@@ -28,6 +29,8 @@ public final class CloseShot {
 	/** Blocks the camera may climb to get out of a block, and how near a block it may come. */
 	static final int MOST_LIFT = 6;
 	static final double CLEARANCE = 0.3;
+	/** Points checked along the way out from the two of you to where the camera would sit. */
+	static final int PATH_CHECKS = 24;
 
 	private static boolean active;
 	private static long startMs;
@@ -64,7 +67,13 @@ public final class CloseShot {
 		double cu = CLOSE_ELEVATION * Mth.DEG_TO_RAD;
 		double flat = Math.cos(cu) * CLOSE_DISTANCE;
 		Vec3 out = new Vec3(spot.x + Math.sin(cr) * flat, spot.y + Math.sin(cu) * CLOSE_DISTANCE, spot.z - Math.cos(cr) * flat);
-		for (int lift = 0; lift < MOST_LIFT && blocked(minecraft.level, out); lift++) {
+		// (Andy, 2026-12-11: the view went "within the wall, instead of right over the bed") a wall or ceiling in the way brings
+		// the camera in toward the two of you, so it stays in the room; only with no room at all over the bed does it climb
+		Vec3 inRoom = clearToward(minecraft.level, spot, out);
+		if (inRoom != null) {
+			out = inRoom;
+		}
+		for (int lift = 0; inRoom == null && lift < MOST_LIFT && blocked(minecraft.level, out); lift++) {
 			out = out.add(0.0, 1.0, 0.0);
 		}
 		Vec3 to = spot.subtract(out);
@@ -73,6 +82,23 @@ public final class CloseShot {
 		float p = Mth.smoothstep(rise);
 		Vec3 at = eye.lerp(out, p);
 		return new double[] {at.x, at.y, at.z, Mth.rotLerp(p, eyeYaw, lookYaw), Mth.lerp(p, eyePitch, lookPitch)};
+	}
+
+	/**
+	 * The furthest point from {@code from} toward {@code to} that a camera can reach without coming nearer a block than
+	 * {@link #CLEARANCE} on the way ({@code to} itself when nothing is in the way), or null when even the first step off
+	 * {@code from} is blocked.
+	 */
+	static @Nullable Vec3 clearToward(Level level, Vec3 from, Vec3 to) {
+		@Nullable Vec3 last = null;
+		for (int i = 1; i <= PATH_CHECKS; i++) {
+			Vec3 at = from.lerp(to, i / (double) PATH_CHECKS);
+			if (blocked(level, at)) {
+				return last;
+			}
+			last = at;
+		}
+		return last;
 	}
 
 	/** Whether a camera at {@code at} would be in a block or nearer one than {@link #CLEARANCE}. */
