@@ -1,0 +1,21 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:maggots"
+			]
+		}
+	],
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"minecraft:rotten_flesh",
+		"minecraft:rotten_flesh"
+	],
+	"result": {
+		"id": "jaymoskitchen:maggots",
+		"count": 6
+	}
+}

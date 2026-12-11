@@ -1,0 +1,20 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:cooked_sea_bass",
+				"jaymoskitchen:sea_bass"
+			]
+		}
+	],
+	"type": "minecraft:smelting",
+	"category": "food",
+	"cookingtime": 200,
+	"experience": 0.35,
+	"ingredient": "jaymoskitchen:sea_bass",
+	"result": {
+		"id": "jaymoskitchen:cooked_sea_bass"
+	}
+}

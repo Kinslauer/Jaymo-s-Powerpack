@@ -1,0 +1,27 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:wobbler"
+			]
+		}
+	],
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		" L ",
+		"PPN",
+		"  N"
+	],
+	"key": {
+		"L": "minecraft:string",
+		"P": "#minecraft:planks",
+		"N": "minecraft:iron_nugget"
+	},
+	"result": {
+		"id": "jaymoskitchen:wobbler",
+		"count": 1
+	}
+}

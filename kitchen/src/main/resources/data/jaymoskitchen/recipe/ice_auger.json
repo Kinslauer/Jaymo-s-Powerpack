@@ -1,0 +1,26 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:ice_auger"
+			]
+		}
+	],
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		" I ",
+		"SI ",
+		" S "
+	],
+	"key": {
+		"I": "minecraft:iron_ingot",
+		"S": "minecraft:stick"
+	},
+	"result": {
+		"id": "jaymoskitchen:ice_auger",
+		"count": 1
+	}
+}

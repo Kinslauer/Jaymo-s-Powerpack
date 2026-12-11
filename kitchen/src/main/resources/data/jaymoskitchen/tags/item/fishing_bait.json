@@ -1,0 +1,96 @@
+{
+	"values": [
+		{
+			"id": "jaymoskitchen:earthworm",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:maggots",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:dough_bait",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:boilie",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:lugworm",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:spinner",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:wobbler",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:soft_shad",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:pirk",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:trolling_squid",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:fishing_magnet",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:herring",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:grayling",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:shrimp",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:mountain_whitefish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:bluegill_sunfish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:rock_bass",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:crappie",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:creek_chub",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:longnose_dace",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:threadfin_shad",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:goldeye",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:capelin",
+			"required": false
+		}
+	]
+}

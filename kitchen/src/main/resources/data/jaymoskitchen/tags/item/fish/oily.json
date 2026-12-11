@@ -1,0 +1,104 @@
+{
+	"values": [
+		{
+			"id": "jaymoskitchen:eel",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:trout",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:char",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:mackerel",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:herring",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:swordfish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:rainbow_trout",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:steelhead",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cutthroat_trout",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:brook_trout",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:tiger_trout",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:lake_trout",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:atlantic_salmon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:king_salmon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:coho_salmon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:chum_salmon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:pink_salmon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:masu_salmon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:american_shad",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:threadfin_shad",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:goldeye",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:capelin",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:bluefin_tuna",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:yellowfin_tuna",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:sailfish",
+			"required": false
+		}
+	]
+}

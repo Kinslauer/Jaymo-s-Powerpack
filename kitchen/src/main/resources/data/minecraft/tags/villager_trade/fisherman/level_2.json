@@ -1,0 +1,16 @@
+{
+	"values": [
+		{
+			"id": "jaymoskitchen:fishing/lugworm",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:fishing/groundbait",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:fishing/boilie",
+			"required": false
+		}
+	]
+}

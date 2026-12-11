@@ -1,0 +1,20 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:bullhead_catfish",
+				"jaymoskitchen:cooked_bullhead_catfish"
+			]
+		}
+	],
+	"type": "minecraft:smoking",
+	"category": "food",
+	"cookingtime": 100,
+	"experience": 0.35,
+	"ingredient": "jaymoskitchen:bullhead_catfish",
+	"result": {
+		"id": "jaymoskitchen:cooked_bullhead_catfish"
+	}
+}

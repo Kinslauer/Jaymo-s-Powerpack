@@ -42,7 +42,7 @@ public final class StrayBlows {
 		if (target == player || fighting(player, target)) {
 			return false;
 		}
-		if (false) {
+		if (com.jaymoskitchen.pw.fishing.LiveFish.isFish(target) && !com.jaymoskitchen.pw.core.Carry.isCarried(target)) {
 			// (Andy, 2026-12-09: "the catfish is visible but i was unable to hurt it ... the hitbox while it is flopping
 			// needs to be hittable") a wild fish or crab wrongs nobody when it's struck, and it's too small and quick to
 			// keep under the crosshair: any blow whose swing takes it in lands, swimming or flopping on the bank

@@ -1,0 +1,20 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:channel_catfish",
+				"jaymoskitchen:cooked_channel_catfish"
+			]
+		}
+	],
+	"type": "minecraft:campfire_cooking",
+	"category": "food",
+	"cookingtime": 600,
+	"experience": 0.35,
+	"ingredient": "jaymoskitchen:channel_catfish",
+	"result": {
+		"id": "jaymoskitchen:cooked_channel_catfish"
+	}
+}

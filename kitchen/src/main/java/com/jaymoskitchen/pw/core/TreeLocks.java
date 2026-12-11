@@ -8,7 +8,8 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class TreeLocks {
 	public static final String SLIDE = "slide", UP_RUN = "up_run", LONG_JUMP = "long_jump", CHARGE_JUMP = "charge_jump",
-		TRICK_JUMP = "trick_jump", SWIM_BURST = "swim_burst", BREACH = "breach", COYOTE_TIME = "coyote_time";
+		TRICK_JUMP = "trick_jump", SWIM_BURST = "swim_burst", BREACH = "breach", COYOTE_TIME = "coyote_time",
+		ANGLER = "angler";
 
 	private TreeLocks() {
 	}

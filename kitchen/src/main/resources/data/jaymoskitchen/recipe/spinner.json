@@ -1,0 +1,27 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:spinner"
+			]
+		}
+	],
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"pattern": [
+		" L ",
+		"GN ",
+		" N "
+	],
+	"key": {
+		"L": "minecraft:string",
+		"G": "minecraft:gold_nugget",
+		"N": "minecraft:iron_nugget"
+	},
+	"result": {
+		"id": "jaymoskitchen:spinner",
+		"count": 1
+	}
+}

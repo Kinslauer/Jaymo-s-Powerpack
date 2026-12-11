@@ -1,0 +1,25 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:entities",
+				"jaymoskitchen:jellyfish"
+			]
+		}
+	],
+	"type": "minecraft:entity",
+	"pools": [
+		{
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "jaymoskitchen:jellyfish"
+				}
+			],
+			"rolls": 1
+		}
+	],
+	"random_sequence": "jaymoskitchen:entities/jellyfish"
+}

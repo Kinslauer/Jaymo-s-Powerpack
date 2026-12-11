@@ -1,0 +1,288 @@
+{
+	"values": [
+		{
+			"id": "jaymoskitchen:cooked_carp",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_pike",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_perch",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_zander",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_bream",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_tench",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_catfish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_chub",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_grayling",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_whitefish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_burbot",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_pollock",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_sea_bass",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_halibut",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_catshark",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_dogfish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_cavefish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_olm",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_ash_molly",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_cinder_pupfish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_ember_tilapia",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_yellow_perch",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_walleye",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_smallmouth_bass",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_largemouth_bass",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_white_bass",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_striped_bass",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_yelloweye_rockfish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_lingcod",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_mountain_whitefish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_bluegill_sunfish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_rock_bass",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_crappie",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_muskie",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_bullhead_catfish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_channel_catfish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_white_sucker",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_shorthead_redhorse",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_northern_pikeminnow",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_creek_chub",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_longnose_dace",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_white_sturgeon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_mahi_mahi",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_tarpon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_barracuda",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_alligator_gar",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_eel",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_trout",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_char",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_mackerel",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_herring",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_swordfish",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_rainbow_trout",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_steelhead",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_cutthroat_trout",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_brook_trout",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_tiger_trout",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_lake_trout",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_atlantic_salmon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_king_salmon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_coho_salmon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_chum_salmon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_pink_salmon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_masu_salmon",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_american_shad",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_threadfin_shad",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_goldeye",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_capelin",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_bluefin_tuna",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_yellowfin_tuna",
+			"required": false
+		},
+		{
+			"id": "jaymoskitchen:cooked_sailfish",
+			"required": false
+		}
+	]
+}

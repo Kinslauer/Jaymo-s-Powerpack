@@ -1,0 +1,20 @@
+{
+	"fabric:load_conditions": [
+		{
+			"condition": "fabric:registry_contains",
+			"registry": "minecraft:item",
+			"values": [
+				"jaymoskitchen:cooked_steelhead",
+				"jaymoskitchen:steelhead"
+			]
+		}
+	],
+	"type": "minecraft:smoking",
+	"category": "food",
+	"cookingtime": 100,
+	"experience": 0.35,
+	"ingredient": "jaymoskitchen:steelhead",
+	"result": {
+		"id": "jaymoskitchen:cooked_steelhead"
+	}
+}
