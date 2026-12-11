@@ -3966,3 +3966,8 @@ An air combo no longer crashes the server when a blow sets off another one in th
 - **No squash**: a chunk no longer slaps down squashed and springs back; it lands as it is (organs and gut still squash).
 - Classes: `client/corpse/GibRenderer` (whole boxes again, slab code removed), `corpse/Gib` (no squash for chunks).
 - Built; not played.
+
+## 0.8.36 (2026-12-11): Crowd fights hold their turns when players are in different dimensions (#3137)
+
+- **Crowds** (Vanilla+ combat): with one player in the Overworld and another in the Nether (or the End), each dimension's crowd step let go of every foe that wasn't waiting in its own dimension, so the other crowd's waiting foes swung out of turn and stopped circling. Each dimension now only lets go of its own foes (`pw/combat/Crowds`).
+- Built; not played.
