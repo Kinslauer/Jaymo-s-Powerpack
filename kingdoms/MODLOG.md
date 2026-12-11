@@ -24325,3 +24325,9 @@ When a whaler start (or a new capital or second town) has to raise a town where 
 - **Hatches over ladders**: MCA's villagers no longer have the trapdoor over a ladder shut on them as they reach it. It stays open while their path still goes down (or up) that ladder, and is shut behind them once they're through (`Doorways.inUse`, `McaHatchHeldMixin` on MCA's `SmarterOpenDoorsTask.closeDoors`). Andy's archer Stamen on Selholm's watchtower walked onto the shut hatch, turned back and never got down.
 - **Given-up foes stay given up**: a foe a guard or monster gave up on as out of reach or never seen (any but a player) is now let be for up to 60 s while it comes no more than 4 blocks nearer, instead of being taken up again after 10 s. No more "Creeper! Keep your distance!" / "That's Creeper seen off" loop every 15 s (`Senses.Drop`, `DROP_LONGEST`, `DROP_NEARER`). Players keep the old 10 s.
 - Tested on a headless server with a copy of Andy's tower: the guard got down from the top in about 6 s, and the hatch shut behind him. The call-out loop wasn't seen in game (no line of sight to a creeper in the test world). Not played in a client.
+
+## 0.19.31 (2026-12-11): house commissions - paid back when the town falls (#3151)
+
+- **A town falls mid-build**: a house its builders were putting up for you is now dropped the way a lost one is: before the first block you get the fee and the walk back, and always what wasn't carted of the materials you bought (into your purse, or your bank account if you're away). A gift house is offered again and the crew's camp comes down. When the site is loaded, its stakes are pulled and what was carted onto the pile goes back into your crate. A planned gift house not yet staked is offered again too. Before, the order just vanished: no money back, no re-offer, the camp and stakes left standing.
+- Classes: HouseOrders (tick's fallen-town branch, new fell and siteLoaded).
+- Built by CI; not played.
