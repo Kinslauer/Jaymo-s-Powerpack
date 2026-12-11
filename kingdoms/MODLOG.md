@@ -24492,3 +24492,12 @@ When a whaler start (or a new capital or second town) has to raise a town where 
   Only the client is checked: a client with our mods can still join a server without them.
 - Every release now needs the server and every player on the same jars (pbdr + the new zip).
 - Built; join not tested in game.
+
+## 0.19.48 (2026-12-11): kaiju fight harder, sense farther, stand bigger (#3176)
+
+- **Sense**: deep beasts (kaiju) sense prey and foes 256 blocks off (was 40), seen or not, 64 up and down past their body, so they come in from the sea. They chase up to 320 blocks from their lair (was 112).
+- **Rigs and busters first**: future rigs, heavy frames and Kaiju Busters (entity tag `jaymoskingdoms:kaiju_foes`) are attacked on sight, ahead of players, fed or not (not while breaking off at 35%). The hunger rule, feeding and the 35% retreat are unchanged for everything else.
+- **Bigger**: drawn 1.5x taller and wider; the hit box grows 1.25x so they still get about on land. Health and damage 1.5x; past the game's 1024 health cap the bigger kinds take that much less of each hit instead.
+- **Stride and smash**: on land with no path they stride straight at their prey; with mobGriefing on they smash soft blocks just ahead of them (block tag `jaymoskingdoms:kaiju_smashes`: axe/hoe blocks, leaves, wool, carpets, fences, glass), up to 48 a sweep every 5 ticks, no drops; chests, beds, signs and other block entities are left whole. Darktide-commanded beasts don't smash.
+- **Feeding with whole bodies**: drop, throw or drag a whole body (nothing lost, not skinned or cut up) within 4 blocks of a kaiju and it eats it: a snack (fed about 2.5 minutes) for kinds in `jaymoskingdoms:kaiju_snacks` (dolphin, swordfish, walrus, cow, horse, camel, bears, deer, moose, bison, big cats, crocodiles, villagers, players, illagers...) or a full meal (a day) for `jaymoskingdoms:kaiju_meals` (bluefin tuna, sharks, whales, aerwhale, rhino, hippo, giraffe, elephants). Whoever last carried or dragged it near (else the nearest player) is its friend for a day, with the 30% gift. Hand-fed fish and meat stay a snack.
+- DeepBeast, DeepSpecies, KitchenCompat (dragger, wholeBody) (DRAWN_SCALE/BOX_SCALE/STAT_SCALE), DeepBeastRenderer. Compiled; not played.
