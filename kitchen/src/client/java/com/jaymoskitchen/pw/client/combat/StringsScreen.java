@@ -166,20 +166,22 @@ public final class StringsScreen extends Screen {
 			return;
 		}
 		CombatMode.Family family = StringPicks.family(kind);
-		int count = family.moves();
+		// (its family's own swings, then the extra ones that fit the kind: StringMoves)
+		List<Integer> options = StringPicks.options(kind);
 		List<Integer> picks = StringPicks.picks(player, kind);
 		for (int place = 0; place < family.blows(); place++) {
 			int at = place, ry = y + place * ROW;
 			String key = place == family.blows() - 1 ? "screen.jaymoskitchen.strings.finisher" : "screen.jaymoskitchen.strings.blow";
 			graphics.text(this.font, Component.translatable(key, place + 1), x, ry + 4, UiStyle.TEXT, false);
 			int pick = picks.get(place);
-			boolean set = pick >= 0 && pick < count;
+			boolean set = options.contains(pick);
 			Component label = set ? moveName(family, pick) : Component.translatable("screen.jaymoskitchen.strings.default_as", moveName(family, place));
 			int bx = x + LABEL, bw = w - LABEL;
 			UiStyle.button(graphics, this.font, bx, ry, bw, BUTTON_H, label, UiStyle.ACCENT, UiStyle.over(mouseX, mouseY, bx, ry, bw, BUTTON_H), true);
-			int now = set ? pick : StringPicks.DEFAULT;
-			this.hits.add(new Hit(bx, ry, bw, BUTTON_H, () -> step(player, kind, at, now + 1 >= count ? StringPicks.DEFAULT : now + 1),
-				() -> step(player, kind, at, now == StringPicks.DEFAULT ? count - 1 : now - 1)));
+			// left click steps on through the options (past the last, back to default), right click back
+			int now = set ? options.indexOf(pick) : -1, count = options.size();
+			this.hits.add(new Hit(bx, ry, bw, BUTTON_H, () -> step(player, kind, at, now + 1 >= count ? StringPicks.DEFAULT : options.get(now + 1)),
+				() -> step(player, kind, at, now == -1 ? options.get(count - 1) : now == 0 ? StringPicks.DEFAULT : options.get(now - 1))));
 		}
 		UiStyle.wrapped(graphics, this.font, Component.translatable("screen.jaymoskitchen.strings.hint"), x, y + family.blows() * ROW + 4, w, 5,
 			UiStyle.LINE, UiStyle.DIM, false);

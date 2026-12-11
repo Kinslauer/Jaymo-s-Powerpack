@@ -159,8 +159,15 @@ public final class CombatMode {
 			return this == GREATSWORD && index == blows() + (sprintPeak > 0 ? 1 : 0);
 		}
 
-		/** Ticks to the blow of its {@code index}th swing at the clip's own pace ({@link Shown#SPRINT}: the lunge's). */
+		/**
+		 * Ticks to the blow of its {@code index}th swing at the clip's own pace ({@link Shown#SPRINT}: the lunge's; an extra
+		 * swing's own clip, {@link StringMoves}).
+		 */
 		public int peak(int index) {
+			StringMoves extra = StringMoves.of(index);
+			if (extra != null) {
+				return extra.clipPeak;
+			}
 			if (index == Shown.SPRINT || lungeMove(index)) {
 				return sprintPeak > 0 ? sprintPeak : peak[0];
 			}
@@ -168,10 +175,27 @@ public final class CombatMode {
 		}
 
 		/**
-		 * The clip of its {@code index}th swing: {@code fiery_<family>_attack_<n>}, its sprint attack, or the slam's raise
-		 * (its crash, {@code _slam_attack_1}, is played after the blow).
+		 * Ticks to the blow of its {@code index}th swing as it's thrown, before its weapon's speed: its clip's own pace, or for
+		 * an extra swing ({@link StringMoves}) its family's first swing's, so it's as quick as the family's own.
+		 */
+		public int pace(int index) {
+			StringMoves extra = StringMoves.of(index);
+			if (extra != null) {
+				// (a punch keeps its own: they're all paced to the gauntlet's; the double jab is a tick longer for its flick)
+				return extra.punch() ? extra.clipPeak : peak[0];
+			}
+			return peak(index);
+		}
+
+		/**
+		 * The clip of its {@code index}th swing: {@code fiery_<family>_attack_<n>}, its sprint attack, the slam's raise
+		 * (its crash, {@code _slam_attack_1}, is played after the blow), or an extra swing's own ({@link StringMoves#clip}).
 		 */
 		public String clip(int index) {
+			StringMoves extra = StringMoves.of(index);
+			if (extra != null) {
+				return extra.clip();
+			}
 			if (index == Shown.SPRINT || lungeMove(index)) {
 				return sprintPeak > 0 ? "fiery_" + clip + "_sprint_attack" : "fiery_" + clip + "_attack_1";
 			}
@@ -402,7 +426,7 @@ public final class CombatMode {
 		// a quicker weapon swings quicker (within reason), the other grip slower or quicker, a riposte quickest of all
 		float rate = KMth.clamp((float) player.getAttributeValue(Attributes.ATTACK_SPEED) / family.speed, 0.75F, 1.35F);
 		float pace = Grip.pace(player);
-		int impact = Math.max(1, Math.round(family.peak(shownIndex) / rate * pace));
+		int impact = Math.max(1, Math.round(family.pace(shownIndex) / rate * pace));
 		int gap = Math.max(1, Math.round(family.recovery / rate * pace));
 		boolean riposte = Tempo.takeRiposte(player);
 		if (riposte && impact > Tempo.RIPOSTE_WINDUP) {
@@ -603,7 +627,7 @@ public final class CombatMode {
 			((AttackTickerAccessor) player).jaymoskitchen$setAttackStrengthTicker(1000);
 			player.attack(target);
 			player.resetOnlyAttackStrengthTicker();
-			flinch(player, target, swing.held);
+			flinch(player, target, swing.held, bodyShot(swing));
 			landed(player, target, swing);
 		} finally {
 			hitBy = hitOn = null;
@@ -665,7 +689,13 @@ public final class CombatMode {
 	 * mob's poise takes the blow ({@link ClashPoise}), twitches ({@code HitReactions#twitch}) and swings back, and the blow
 	 * that breaks it flinches it and spoils its wind-up.
 	 */
-	private static void flinch(ServerPlayer player, LivingEntity target, boolean heavy) {
+	/** Whether {@code swing} is a body shot ({@link StringMoves#body}): it counts {@link StringMoves#BODY_POISE} times against poise. */
+	private static boolean bodyShot(Swing swing) {
+		StringMoves extra = StringMoves.of(swing.index);
+		return extra != null && extra.body;
+	}
+
+	private static void flinch(ServerPlayer player, LivingEntity target, boolean heavy, boolean body) {
 		if (target instanceof ServerPlayer victim) {
 			State state = STATES.get(victim.getUUID());
 			Swing swing = state == null ? null : state.swing;
@@ -685,7 +715,7 @@ public final class CombatMode {
 		if (!(target instanceof Mob mob)) {
 			return;
 		}
-		if (!ClashPoise.absorbs(mob, player, heavy)) {
+		if (!ClashPoise.absorbs(mob, player, heavy, body ? StringMoves.BODY_POISE : 1.0F)) {
 			Tempo.spoil(mob);
 			com.jaymoskitchen.pw.power.darktide.DarktideStatus.stun(mob, Tempo.MOB_FLINCH);
 		} else {

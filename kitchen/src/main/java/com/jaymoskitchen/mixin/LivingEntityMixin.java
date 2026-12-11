@@ -47,6 +47,9 @@ abstract class LivingEntityMixin implements CorpseCapture {
 	private @Nullable Map<EquipmentSlot, ItemStack> jaymoskitchen$worn;
 	@Unique
 	private @Nullable List<EquipmentSlot> jaymoskitchen$keptOn;
+	/** The slots whose gear was kept on for the body ({@link #jaymoskitchen$keptOn}), until the body takes its place. */
+	@Unique
+	private @Nullable List<EquipmentSlot> jaymoskitchen$keptForBody;
 
 	@Override
 	public boolean jaymoskitchen$isCapturing() {
@@ -95,9 +98,12 @@ abstract class LivingEntityMixin implements CorpseCapture {
 	@Inject(method = "dropAllDeathLoot", at = @At("HEAD"))
 	private void jaymoskitchen$startCapture(ServerLevel level, DamageSource source, CallbackInfo ci) {
 		LivingEntity self = (LivingEntity) (Object) this;
-		jaymoskitchen$capturing = Corpses.leavesCorpse(self);
+		// one dying where no body is left (the Other World, or unmade by a vaporizing blow) drops its loot and gear loose,
+		// as the game has it: there's no body to carry them
+		jaymoskitchen$capturing = Corpses.leavesCorpse(self) && !Corpses.inNoCorpseZone(self);
 		jaymoskitchen$worn = null;
 		jaymoskitchen$keptOn = null;
+		jaymoskitchen$keptForBody = null;
 		if (jaymoskitchen$capturing) {
 			jaymoskitchen$worn = new EnumMap<>(EquipmentSlot.class);
 			for (EquipmentSlot slot : EquipmentSlot.VALUES) {
@@ -118,6 +124,7 @@ abstract class LivingEntityMixin implements CorpseCapture {
 			for (EquipmentSlot slot : jaymoskitchen$keptOn) {
 				equipment.set(slot, jaymoskitchen$worn.get(slot).copy());
 			}
+			jaymoskitchen$keptForBody = jaymoskitchen$keptOn;
 		}
 		jaymoskitchen$worn = null;
 		jaymoskitchen$keptOn = null;
@@ -152,6 +159,7 @@ abstract class LivingEntityMixin implements CorpseCapture {
 		if (self.entityTags().contains(Corpses.NO_CORPSE_TAG) || Corpses.inNoCorpseZone(self)) {
 			// (marked by another mod: a body that leaves nothing behind, like a Darktide shade; (0.5.61) or dying where
 			// no body is left, the Other World)
+			jaymoskitchen$dropLoose(self);
 			return;
 		}
 		if (self instanceof ServerPlayer player && !player.isSpectator()) {
@@ -172,6 +180,35 @@ abstract class LivingEntityMixin implements CorpseCapture {
 			}
 			self.remove(Entity.RemovalReason.KILLED);
 			ci.cancel();
+		}
+	}
+
+	/**
+	 * Its death loot was caught for a body, but none is left after all (marked after its loot was dealt): what was caught,
+	 * and the gear that was kept on for the body, drop loose where it died instead of vanishing with it.
+	 */
+	@Unique
+	private void jaymoskitchen$dropLoose(LivingEntity self) {
+		if (!(self.level() instanceof ServerLevel level)) {
+			return;
+		}
+		List<ItemStack> loot = jaymoskitchen$loot;
+		jaymoskitchen$loot = null;
+		if (loot != null) {
+			for (ItemStack stack : loot) {
+				self.spawnAtLocation(level, stack);
+			}
+		}
+		List<EquipmentSlot> kept = jaymoskitchen$keptForBody;
+		jaymoskitchen$keptForBody = null;
+		if (kept != null) {
+			for (EquipmentSlot slot : kept) {
+				ItemStack stack = self.getItemBySlot(slot);
+				if (!stack.isEmpty()) {
+					equipment.set(slot, ItemStack.EMPTY);
+					self.spawnAtLocation(level, stack);
+				}
+			}
 		}
 	}
 

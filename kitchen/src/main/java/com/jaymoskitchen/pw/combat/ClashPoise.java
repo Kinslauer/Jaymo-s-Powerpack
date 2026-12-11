@@ -27,6 +27,11 @@ public final class ClashPoise {
 	 * class's old per-hit bars; true when the blow is absorbed without a stagger, false when it breaks through.
 	 */
 	public static boolean absorbs(LivingEntity target, LivingEntity attacker, boolean heavy) {
+		return absorbs(target, attacker, heavy, 1.0F);
+	}
+
+	/** {@link #absorbs(LivingEntity, LivingEntity, boolean)}, the blow counting {@code share} times against the poise (a body shot: 2). */
+	public static boolean absorbs(LivingEntity target, LivingEntity attacker, boolean heavy, float share) {
 		if (!(target instanceof Mob) || target.level().isClientSide()) {
 			return false;
 		}
@@ -37,7 +42,7 @@ public final class ClashPoise {
 			}
 			PassiveBlocks.foeParried(target);
 		}
-		return !Poise.hit(target, attacker, false, heavy || Poise.heavy(attacker));
+		return !Poise.hit(target, attacker, false, heavy || Poise.heavy(attacker), share);
 	}
 
 	/** How many hits {@code target} stands through against {@code attacker} (see the class note). */
