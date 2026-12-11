@@ -8,3 +8,4 @@
 - In first person, your hands now show the whole grapple: drawn back while you wind up, swept in from the edges, holding on, or clapping on air on a miss.
 - Held in someone's grapple or locked in their execution, your hands shove and strain against them, and each Sneak press is a hard shove.
 - Super sprint no longer widens the view (Jamuu found it too much). The ] wheel's Skills slice has a new Sprint Widening switch to turn it back on. Plain sprinting, Speed and the game's FOV Effects slider work as before.
+- A heavy charging in combat mode has your arm: holding attack no longer cracks the block you're looking at, and right click uses, places and opens nothing till you let go. With no fight about, holding attack at a block still digs as before.
