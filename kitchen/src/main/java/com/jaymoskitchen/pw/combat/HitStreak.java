@@ -70,7 +70,8 @@ public final class HitStreak {
 				// (hit back: the streak's over)
 				end(hit);
 			}
-			if (source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player && victim != player && !victim.isSpectator()) {
+			if (source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player && victim != player && !victim.isSpectator()
+				&& player.isAlive()) {
 				landed(level, player);
 			}
 		});
@@ -88,6 +89,13 @@ public final class HitStreak {
 			}
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> LAST.clear());
+		// (Vanilla+ 2026-12-10: "Streak 4, 5, 6" kept counting on the death screen) a streak ends with its fighter, and nothing
+		// counts while they're dead
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof ServerPlayer player) {
+				end(player);
+			}
+		});
 		// (0.21.23, Rivals patch 9) a roll keeps the count
 		com.jaymoskitchen.pw.stamina.Dodge.onDodge((player, dir) -> kept(player));
 	}
@@ -134,6 +142,9 @@ public final class HitStreak {
 	}
 
 	private static void landed(ServerLevel level, ServerPlayer player) {
+		if (!player.isAlive()) {
+			return;
+		}
 		LAST.put(player.getUUID(), level.getGameTime());
 		int was = count(player);
 		if (was >= MAX) {

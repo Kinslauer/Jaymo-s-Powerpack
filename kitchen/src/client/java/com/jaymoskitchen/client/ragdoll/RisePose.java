@@ -336,7 +336,12 @@ public final class RisePose {
 		Vector3f eye = body(frame).transformPosition(new Vector3f(0.0F, eyeHeight, -0.2F));
 		Vector3f stood = new Vector3f(0.0F, eyeHeight, -0.2F);
 		Vector3f shift = eye.sub(stood).rotateY((180.0F - yaw(frame)) * Mth.DEG_TO_RAD).mul(scale);
-		return standing.add(shift.x(), shift.y(), shift.z());
+		// (Vanilla+ 2026-12-10, Andy: "the getup animation ... sink[s] the player into the ground") measured from the feet
+		// and a standing eye, not from the camera's own spot: that one still sits at a crawling or lying eye height (and
+		// eases up from it) as the rise begins, and the shift laid on it took the view under the ground
+		Vec3 feet = player.getPosition(partialTicks);
+		Vector3f shiftedEye = new Vector3f(stood).mul(scale);
+		return new Vec3(standing.x + shift.x(), feet.y + shiftedEye.y() + shift.y(), standing.z + shift.z());
 	}
 
 	// ===== curves =========================================================================================================
