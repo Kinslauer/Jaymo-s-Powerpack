@@ -1,11 +1,6 @@
 hash-format = "sha256"
 
 [[files]]
-file = "config/DistantHorizons.toml"
-hash = "caae83ace06bc9ce8d42efae5cf364f81dd8dd55c405690eb8ad24c7b1ca0fe4"
-preserve = true
-
-[[files]]
 file = "config/MouseTweaks.cfg"
 hash = "4069ce1a439d8c37453c1b1e9f2037e0942674c7e48723a39b37eab245792ad4"
 preserve = true
@@ -846,11 +841,6 @@ metafile = true
 [[files]]
 file = "mods/cookingforblockheads-fabric-26-4-26-4-0-1.pw.toml"
 hash = "d6349e7648eca523723eeb29b2b0bbb0048e0454d10ef77f510442b66ece7487"
-metafile = true
-
-[[files]]
-file = "mods/distanthorizons-3-4-1-26-4-fabric-neoforge.pw.toml"
-hash = "c7c10be9437422c33be434068e34bc2310155b8480ea7b181290950f840f1e8c"
 metafile = true
 
 [[files]]
