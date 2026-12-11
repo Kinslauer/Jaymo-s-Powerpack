@@ -566,6 +566,12 @@ public class Folk extends PathfinderMob implements net.minecraft.world.entity.mo
 		Wars.addGoals(this, this.targetSelector);
 	}
 
+	/** (Andy, 2026-12-11) The realms' folk never take a town's golem for a foe, nor one of them (Golemworks#atPeace). */
+	@Override
+	public boolean canAttack(LivingEntity target) {
+		return !Golemworks.atPeace(this, target) && super.canAttack(target);
+	}
+
 	/** {@code other} is on its side: the same faction, or one allied with it. */
 	public boolean sameSide(Folk other) {
 		if (other.factionId() == this.factionId()) {
