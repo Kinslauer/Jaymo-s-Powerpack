@@ -35,7 +35,8 @@ public final class LockedSwings {
 			return true;
 		}
 		LivingEntity lock = LockOn.target(server);
-		if (lock == null || target == lock || wide(player)) {
+		// (Vanilla+) out of combat mode the lock is the camera's only: a swing hits as vanilla's does
+		if (lock == null || target == lock || wide(player) || !Fights.ours(player)) {
 			return true;
 		}
 		// (the dragon is struck through its parts)

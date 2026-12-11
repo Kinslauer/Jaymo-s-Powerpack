@@ -66,7 +66,8 @@ public final class FieryCombat {
 		Poise.init();
 		Guard.PARRIED.register(FieryCombat::parried);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
-			if (base <= 0.0F) {
+			// (Vanilla+) a vanilla fight has none of Fiery's feedback or posture; a player's vanilla blow on a mob keeps its looks
+			if (base <= 0.0F || !Fights.shown(victim, source)) {
 				return;
 			}
 			if (blocked) {

@@ -84,7 +84,7 @@ public final class HitWeight {
 
 	private static void afterDamage(LivingEntity victim, DamageSource source, float base, float taken, boolean blocked) {
 		LivingEntity attacker = striker(victim, source);
-		if (blocked || attacker == null || taken < MIN_DAMAGE || !(victim.level() instanceof ServerLevel level)) {
+		if (blocked || attacker == null || taken < MIN_DAMAGE || !(victim.level() instanceof ServerLevel level) || !Fights.shown(victim, attacker)) {
 			return;
 		}
 		Vec3 at = victim.getBoundingBox().getCenter();
@@ -104,7 +104,7 @@ public final class HitWeight {
 	}
 
 	private static void afterDeath(LivingEntity body, DamageSource source) {
-		if (striker(body, source) instanceof ServerPlayer player) {
+		if (striker(body, source) instanceof ServerPlayer player && Fights.ours(player)) {
 			push(player, body);
 		}
 	}

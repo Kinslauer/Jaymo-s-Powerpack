@@ -37,7 +37,8 @@ public final class ShoveClient {
 			return;
 		}
 		while (shoveKey.consumeClick()) {
-			if (cooldown > 0 || !Shove.ready(player)) {
+			// (Vanilla+) the shove is a combat mode move
+			if (cooldown > 0 || !Shove.ready(player) || !CombatModeClient.active()) {
 				continue;
 			}
 			cooldown = Shove.COOLDOWN;

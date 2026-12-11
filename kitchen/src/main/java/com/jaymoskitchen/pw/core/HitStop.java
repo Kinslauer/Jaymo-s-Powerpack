@@ -84,7 +84,8 @@ public final class HitStop {
 
 	private static void afterDamage(LivingEntity victim, DamageSource source, float base, float taken, boolean blocked) {
 		if (blocked || taken <= 0.0F || source.is(DamageTypeTags.IS_PROJECTILE) || source.is(DamageTypeTags.IS_EXPLOSION)
-			|| !(source.getEntity() instanceof Player attacker) || source.getDirectEntity() != attacker || attacker == victim) {
+			|| !(source.getEntity() instanceof Player attacker) || source.getDirectEntity() != attacker || attacker == victim
+			|| !com.jaymoskitchen.pw.combat.Fights.lands(victim, attacker)) {
 			return;
 		}
 		boolean heavy = taken >= HEAVY_DAMAGE && attacker.getAttributeValue(Attributes.ATTACK_SPEED) <= HEAVY_SPEED;
@@ -93,7 +94,8 @@ public final class HitStop {
 
 	/** Holds {@code attacker} (may be null) and {@code target} for {@code ticks}; the target's knockback waits for it. */
 	public static void hit(Entity attacker, LivingEntity target, int ticks) {
-		if (!(target.level() instanceof ServerLevel level) || ticks <= 0) {
+		// (Vanilla+) nobody out of combat mode is held, and a mob's fight with a mob is vanilla's
+		if (!(target.level() instanceof ServerLevel level) || ticks <= 0 || !com.jaymoskitchen.pw.combat.Fights.lands(target, attacker)) {
 			return;
 		}
 		ticks = Math.min(ticks, MAX_TICKS);

@@ -78,7 +78,12 @@ public final class Shove {
 
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Press.TYPE, Press.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Press.TYPE, (payload, context) -> shove(context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(Press.TYPE, (payload, context) -> {
+			// (Vanilla+) the shove is a combat mode move: out of it, only vanilla's controls
+			if (Fights.ours(context.player())) {
+				shove(context.player());
+			}
+		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> LAST.remove(handler.player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> LAST.clear());
 	}

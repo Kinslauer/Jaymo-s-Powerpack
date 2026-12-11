@@ -114,6 +114,7 @@ public final class LockOnRegions {
 	/** Whether this blow, aimed at {@code victim}'s head through the lock, misses ({@link #HEAD_MISS}); a whiff is heard. */
 	private static boolean missesHead(LivingEntity victim, DamageSource source) {
 		if (aimedRegion(victim, source) != Region.HEAD || !(source.getEntity() instanceof Player player) || sure(victim, source)
+			|| !com.jaymoskitchen.pw.combat.Fights.ours(player)
 			|| victim.getRandom().nextFloat() >= HEAD_MISS * steadiness(player) || !(victim.level() instanceof ServerLevel level)) {
 			return false;
 		}

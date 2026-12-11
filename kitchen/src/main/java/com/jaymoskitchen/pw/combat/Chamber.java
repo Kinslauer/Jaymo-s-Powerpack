@@ -50,7 +50,7 @@ public final class Chamber {
 	}
 
 	private static boolean chambered(ServerPlayer player, DamageSource source, float amount) {
-		if (amount <= 0.0F || Guard.raised(player) || !(player.level() instanceof ServerLevel level)) {
+		if (amount <= 0.0F || Guard.raised(player) || !Fights.ours(player) || !(player.level() instanceof ServerLevel level)) {
 			return false;
 		}
 		if (source.is(DamageTypeTags.IS_EXPLOSION) || source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_FALL)
