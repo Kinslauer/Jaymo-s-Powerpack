@@ -55,7 +55,8 @@ then start it again.
 **Pre-generating the world (once, makes fast flight smooth):** with the server running, type in its window
 `chunky radius 2500` then `chunky start`. It generates every chunk within 2500 blocks of spawn in the background;
 players can stay on, and it pauses when the server stops and carries on with `chunky continue`. `chunky progress`
-shows how far along it is. It takes a few hours on the Deck and the world folder grows by about a GB, so start it before
+shows how far along it is. While someone is waiting on new land, Kingdoms pauses it and lets it carry on a few seconds
+after (the console says so), and it saves with a flush every 2 minutes while it runs to keep memory down. It takes a few hours on the Deck and the world folder grows by about a GB, so start it before
 bed. In `server.properties`, `view-distance=12` and `simulation-distance=8` are a good balance on the Deck: more chunks
 are sent ahead of flyers, fewer are ticked.
 
