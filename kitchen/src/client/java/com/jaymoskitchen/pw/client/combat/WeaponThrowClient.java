@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.combat.CombatMode;
 import com.jaymoskitchen.pw.combat.CombatStance;
 import com.jaymoskitchen.pw.combat.WeaponThrow;
@@ -104,7 +105,7 @@ public final class WeaponThrowClient {
 	}
 
 	private static void release() {
-		float charge = Mth.clamp(windupTicks / (float) MAX_WINDUP, 0.0F, 1.0F);
+		float charge = KMth.clamp(windupTicks / (float) MAX_WINDUP, 0.0F, 1.0F);
 		winding = false;
 		windupTicks = 0;
 		heldSlot = -1;
@@ -118,7 +119,7 @@ public final class WeaponThrowClient {
 		if (!winding && prevWindupTicks == 0) {
 			return 0.0F;
 		}
-		return Mth.clamp(Mth.lerp(partialTicks, prevWindupTicks, windupTicks) / MAX_WINDUP, 0.0F, 1.0F);
+		return KMth.clamp(Mth.lerp(partialTicks, prevWindupTicks, windupTicks) / MAX_WINDUP, 0.0F, 1.0F);
 	}
 
 	/** What's left of the throw's follow-through (1 right after the throw, down to 0), for the first-person bare arm. */
@@ -126,6 +127,6 @@ public final class WeaponThrowClient {
 		if (followTicks <= 0 && prevFollowTicks <= 0) {
 			return 0.0F;
 		}
-		return Mth.clamp(Mth.lerp(partialTicks, prevFollowTicks, followTicks) / FOLLOW_TICKS, 0.0F, 1.0F);
+		return KMth.clamp(Mth.lerp(partialTicks, prevFollowTicks, followTicks) / FOLLOW_TICKS, 0.0F, 1.0F);
 	}
 }

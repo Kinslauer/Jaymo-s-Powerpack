@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.armory.ThrownWeapon;
 import io.netty.buffer.ByteBuf;
@@ -74,7 +75,7 @@ public final class WeaponThrow {
 		if (!throwable(main) || !(player.level() instanceof ServerLevel level)) {
 			return;
 		}
-		float charge = Mth.clamp(rawCharge, 0.0F, 1.0F);
+		float charge = KMth.clamp(rawCharge, 0.0F, 1.0F);
 		Armed.Kind kind = Armed.kind(main);
 		boolean heavy = kind == Armed.Kind.TWO_HAND || kind == Armed.Kind.POLE;
 
