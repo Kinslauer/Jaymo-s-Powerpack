@@ -24339,3 +24339,10 @@ When a whaler start (or a new capital or second town) has to raise a town where 
 - **Growing**: the stones grow a stage every two in-game days (just trimmed, grown in, grown long, overgrown). Grown long gives +2 armour and 5% slower, overgrown +4 armour and 10% slower and pushes the helmet and chestplate into the bag (`StoneGrowth`).
 - **Trimming**: hold use with a pickaxe for two seconds (sneak on nothing for yourself, or on another Stoneborn or a villager who likes you) to chip off a stage, for 1-2 cobblestone (obsidian or magma cream by look, an amethyst shard when attuned). Or ask in talk, "Trim my stone": a friend does it free, a mason for a coin (`StoneTrims`). Stoneborn villagers grow too; housed ones keep trimmed.
 - Built; not played.
+
+## 0.19.33 (2026-12-11): Villages answer a war in their streets (#3156)
+
+- Townsfolk now count an enemy's soldiers marching on their town as a danger, as they do monsters. They run from them, stop burying the dead, carrying bodies and mourning at graves, and no longer stand thinking (looking at the ground) with a fight going on around them.
+- A mourner kneeling at a grave gets up when struck, frightened or with a foe in sight.
+- A town's alarm no longer sends its guards after a foe the crier saw far away (one guard went for a spider 190 m off and walked into the town wall). Guards only take the cried foe when it's within the call's reach.
+- A realm's war party can no longer march on itself or on its own side ("A war party of Selholm marches on Selholm!"). A war whose two sides have come under one crown sends no more parties before it ends, and a party already out whose target joined its side goes home.
