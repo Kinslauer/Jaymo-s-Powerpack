@@ -731,9 +731,10 @@ public final class Frights {
 					to = running;
 				} else {
 					to = v.blockPosition();
-					if (there || TakeCover.pathsLeft(now, false)) {
-						// (looked everywhere it might, not cut short, or already at where it was running, its danger there
-						// looked at every look: nowhere to go, it hides where it is, with no more looks for elsewhere a while)
+					if (TakeCover.pathsLeft(now, false)) {
+						// (looked everywhere it might, not cut short: nowhere to go, it hides where it is, with no more looks
+						// for elsewhere a while. Cut short, it hides there this look and looks again the next, within the
+						// shared budget, so a monster closing in isn't waited out standing still.)
 						corner(STALLS.computeIfAbsent(v.getUUID(), k -> new Stall()), now);
 					}
 				}
