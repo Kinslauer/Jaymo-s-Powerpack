@@ -445,6 +445,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		ValorWingsLook.register();
 		// 0.7.79: every other heritage's look (Heartlander and Warrior-born aside)
 		HeritageLooks.register();
+		IllagerPlayerBody.register();
 		ManaClient.register();
 		// 0.7.415: the moon-cursed's red screen under a blood moon
 		MoonCurseClient.register();
