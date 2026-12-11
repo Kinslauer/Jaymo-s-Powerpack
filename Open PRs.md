@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-10 19:34
+updated: 2026-12-10 21:30
 ---
 # Open PRs
 
-1 open, as of 2026-12-10 19:34. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+1 open, as of 2026-12-10 21:30. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#2890](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2890) Spears held long again with KSPACK on; stuck crowd-wait tag cleared on load (draft)
