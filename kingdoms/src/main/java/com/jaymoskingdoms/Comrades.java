@@ -459,7 +459,8 @@ public final class Comrades {
 				continue;
 			}
 			String theirs = side(e);
-			if (theirs.equals(mine)) {
+			if (theirs.equals(mine) || Golemworks.atPeace(m, e)) {
+				// (a town's golem and a town's own never fight, even with one set on the other: Golemworks#atPeace)
 				continue;
 			}
 			boolean inFight = e == current || ours.containsKey(e);
