@@ -349,13 +349,8 @@ abstract class McaDialogueBoxMixin extends Screen {
 		}
 		this.dialogAnswerHover = lit;
 
-		// (Andy 2026-12-11) what's pointed at, summed up under the wheel: never the words you'll say, which come when you say them
-		Component gist = lit == null ? null : TalkFirst.gist(lit);
-		if (gist != null && Minecraft.getInstance().player != null) {
-			TreeWheel.gistBox(g, this.font, TalkFirst.heading(self, lit), TalkFirst.accent(lit), gist, this.width - RIGHT_GAP, this.height - bar - GAP,
-				LINE_WIDTH);
-			return;
-		}
+		// (Andy 2026-12-11: "you should not be shown your exact wording on the right before your character says it"; his pick:
+		// no box at all) nothing under the wheel for what's pointed at: your words show only when your character says them
 		// (Andy 2026-11-27) nothing pointed at, with one who has a quest for you: the tip in its place, how to get to it
 		Component tip = lit == null ? TalkFirst.questTip(self) : null;
 		if (tip != null && Minecraft.getInstance().player != null) {

@@ -808,35 +808,6 @@ public final class TalkFirst {
 	}
 
 	/**
-	 * (Andy 2026-12-11: "you should not be shown your exact wording on the right before your character says it, just a short
-	 * summary") What {@code spoke} comes to, shown under the wheel while it's pointed at: its label, whole (a button may cut
-	 * it), never the line you'll say for it. Null for a spoke that only opens a ring (a tree, a topic, More..., Back) or
-	 * leaves.
-	 */
-	public static @Nullable Component gist(String spoke) {
-		if (spoke.equals(BACK) || spoke.equals(MORE) || spoke.startsWith(TREE) || spoke.startsWith(TOPIC) || spoke.equals(Conversations.GOODBYE)) {
-			return null;
-		}
-		return label(spoke);
-	}
-
-	/** The heading over {@code spoke}'s {@link #gist}: its topic, or its tree where the topic is the tree's own. */
-	public static Component heading(InteractScreen s, String spoke) {
-		if (!MAIN.equals(s.getActiveScreen())) {
-			return Component.translatable("gui.jaymoskingdoms.talk.tree.ask");
-		}
-		if (introduction(spoke)) {
-			return Component.translatable("gui.jaymoskingdoms.talk.word.meeting");
-		}
-		if (spoke.equals(LOCAL + QUESTS)) {
-			return label(spoke);
-		}
-		String topic = topicOf(spoke);
-		return TREES.contains(topic) || "more".equals(topic) ? Component.translatable("gui.jaymoskingdoms.talk.tree." + treeOf(topic))
-			: Component.translatable("gui.jaymoskingdoms.talk.topic." + topic);
-	}
-
-	/**
 	 * (Andy 2026-12-11: "they should show a single word topic for the section") The one word on {@code spoke}'s slice of
 	 * the first ring: a tree's name, Quests, the stranger's way of meeting them, or for one option standing in its tree's
 	 * place, its tree's name.

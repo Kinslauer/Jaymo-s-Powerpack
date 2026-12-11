@@ -23,8 +23,8 @@ import org.jspecify.annotations.Nullable;
  * extend out with a vanilla button like the later windows". A first-ring slice holds one word (its tree: Reply, Ask,
  * Relations...), shrunk to fit rather than cut; a slice that stands for a single option (a tree with one thing in it) has
  * an arm out of its rim to that option's whole label on a vanilla button ({@link #sliceBoxes}), as a tree's ring does.
- * And "you should not be shown your exact wording ... before your character says it, just a short summary": what's
- * pointed at is summed up under the wheel ({@link #gistBox}), never the line you'll say.
+ * And "you should not be shown your exact wording ... before your character says it": nothing under the wheel shows the
+ * line you'll say (his pick: no box at all).
  * The look follows the talk look ({@link TalkLook}): vanilla grey on the vanilla look, the dark wheel on ours.
  */
 public final class TreeWheel {
@@ -365,34 +365,6 @@ public final class TreeWheel {
 			ripple(g, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, pickedAt, accent);
 		}
 	}
-
-	/**
-	 * (Andy 2026-12-11: "you should not be shown your exact wording ... before your character says it, just a short
-	 * summary") What's pointed at, summed up in a box: {@code heading} (its topic) in {@code headingColor} over {@code gist}
-	 * (its label, whole), never the line you'll say. Its bottom right corner at {@code right, bottom}, {@code width} wide at
-	 * most, two rows of gist at most.
-	 */
-	public static void gistBox(GuiGraphicsExtractor g, Font font, Component heading, int headingColor, Component gist, int right, int bottom, int width) {
-		List<net.minecraft.util.FormattedCharSequence> rows = font.split(gist, width - DialogueCinematic.BOX_PAD * 2);
-		rows = rows.subList(0, Math.min(GIST_ROWS, rows.size()));
-		int wide = font.width(heading);
-		for (net.minecraft.util.FormattedCharSequence row : rows) {
-			wide = Math.max(wide, font.width(row));
-		}
-		int rowHigh = font.lineHeight + 1;
-		int x0 = right - wide - DialogueCinematic.BOX_PAD * 2, y0 = bottom - DialogueCinematic.BOX_PAD * 2 - (rows.size() + 1) * rowHigh - 2;
-		TalkLook.box(g, x0, y0, right, bottom);
-		int y = y0 + DialogueCinematic.BOX_PAD;
-		TalkLook.text(g, font, heading.getVisualOrderText(), x0 + DialogueCinematic.BOX_PAD, y, TalkLook.ink(headingColor));
-		y += rowHigh + 2;
-		for (net.minecraft.util.FormattedCharSequence row : rows) {
-			TalkLook.text(g, font, row, x0 + DialogueCinematic.BOX_PAD, y, TalkLook.TEXT);
-			y += rowHigh;
-		}
-	}
-
-	/** Rows of gist at most in a {@link #gistBox}. */
-	public static final int GIST_ROWS = 2;
 
 	// ---- parts ---------------------------------------------------------------------------------------------------------
 

@@ -412,11 +412,6 @@ final class IllagerTalkScreen extends Screen {
 		int accent = !paged(this.card) ? TreeWheel.REPLY : this.page == Page.TALK ? TreeWheel.ASK : TreeWheel.FAVOURS;
 		TreeWheel.arms(g, this.font, cx, cy, RADIUS, labels, boxes, dim, accent, hub, at, this.openedAt, pressed, pressed ? this.pickedAt : 0L, 0.0F,
 			null);
-		if (at >= 0 && at < now.size() && now.get(at) >= 0 && Minecraft.getInstance().player != null) {
-			// (Andy 2026-12-11) the answer summed up (its tree, its label whole), never the words you'll say for it
-			Component shown = this.card.options().get(now.get(at));
-			TreeWheel.gistBox(g, this.font, treeWord(accent), accent, shown, this.width - RIGHT_GAP, this.height - BOX_FOOT, 190);
-		}
 	}
 
 	/** The card's answers in {@code slot}, as buttons. */
