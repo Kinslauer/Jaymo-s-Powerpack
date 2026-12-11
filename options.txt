@@ -9,7 +9,7 @@ entityShadows:false
 forceUnicodeFont:false
 japaneseGlyphVariants:false
 fov:1.0
-fovEffectScale:1.0
+fovEffectScale:0.4871485468339169
 darknessEffectScale:1.0
 glintSpeed:0.5
 glintStrength:0.75
@@ -35,8 +35,8 @@ particles:1
 reducedDebugInfo:false
 renderClouds:"false"
 cloudRange:32
-renderDistance:8
-simulationDistance:6
+renderDistance:15
+simulationDistance:10
 screenEffectScale:1.0
 soundDevice:""
 vignette:true
@@ -201,7 +201,7 @@ key_key.jaymoskitchen.air_step:key.keyboard.unknown
 key_key.jaymoskitchen.lock_on:key.mouse.middle
 key_key.jaymoskitchen.guard:key.keyboard.f
 key_key.jaymoskitchen.shove:key.keyboard.backslash
-key_key.jaymoskitchen.combat_mode:key.keyboard.grave.accent
+key_key.jaymoskitchen.combat_mode:key.keyboard.tab
 key_key.jaymoskitchen.shadowbox:key.keyboard.i
 key_key.jaymoskitchen.sit:key.keyboard.right.bracket
 key_key.jei.toggleOverlay:key.keyboard.o
