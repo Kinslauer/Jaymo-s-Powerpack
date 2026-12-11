@@ -14247,3 +14247,14 @@ Several powers could crash the server when one of their moves set off another in
 - **F3 combos mended at every start** (`KeyConflicts.mendDebugKeys`): the debug modifier (the F3 you hold for F3+F4, F3+B, F3+G, F3+T...) goes back on F3 whenever it has no key, and Debug Options comes off F4 whenever it shares the game mode switcher's key. Andy's game had both: the modifier unbound (cause unknown) and Debug Options on F4, so F3+F4 did nothing.
 - **No key question for the F3 debug keys** (`UnboundKeyAsk`): the F3 screen names Debug Options, which the pack leaves unbound, so the "press a key" question could come up for it (most likely how it landed on F4). It never asks about a debug key now.
 - Built; not played.
+
+## 0.33.25 (2026-12-11): Spears held long and couched again, with KSPACK on (#3135)
+
+- **Held spear model** (`client/mixin/SpearHeldModelMixin`, `assets/jaymospowers/items/held/<x>_spear.json`): Andy's
+  clips (2026-12-07) showed the spear "still broken" in first person: short, and couched point-backwards. KSPACK (on
+  for Tiered Shields' textures) replaces the item definitions of all seven of the game's spears, and an untrimmed spear
+  falls back to its flat inventory icon in every view, so the long in-hand model was never drawn and the first-person
+  couch, worked out for that model, laid the icon the wrong way round. In hand, on the body and anywhere else but the
+  inventory, the ground, a frame or a shelf, a spear now reads our own definition, which draws the game's long in-hand
+  model; the inventory keeps KSPACK's trims. The hand-swap dip reads it too, so it keeps the long spear's scale.
+- Spear part of draft PR #2890, moved onto master on its own. Built; not played.
