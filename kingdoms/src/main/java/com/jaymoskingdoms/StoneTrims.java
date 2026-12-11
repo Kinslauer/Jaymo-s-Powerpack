@@ -36,6 +36,9 @@ import net.minecraft.world.phys.HitResult;
  * stage; the same on another Stoneborn (a player, or a villager who likes you) trims theirs. Each trim wears the pickaxe
  * one use, like mining a block. Let go, stop sneaking or put the pickaxe away and the trim stops. A villager can trim you
  * through talk too ({@code McaDialogueMixin}): one who likes you for nothing, a mason for anyone for a coin.
+ * <p>
+ * A Dryad's bark is trimmed the same way with an axe ("Dryad bark trimmed with axes"), and through talk by a friend or a
+ * woodsman ("Trim my bark").
  */
 public final class StoneTrims {
 	/** Ticks of chipping a trim takes (two seconds); how long the use button may go unheard before the trim stops (it repeats every 4). */
@@ -53,45 +56,57 @@ public final class StoneTrims {
 
 	private static final Map<UUID, Trim> UNDER_WAY = new HashMap<>();
 
-	/** MCA's main-menu answer: trim my stone. */
-	public static final String ANSWER = "jaymoskingdoms_trim_stone";
+	/** MCA's main-menu answers: trim my stone, trim my bark (a Dryad's). */
+	public static final String ANSWER = "jaymoskingdoms_trim_stone", ANSWER_BARK = "jaymoskingdoms_trim_bark";
 	/** What a mason asks of one who isn't a friend (silver coins). */
 	static final int MASON_FEE = 1;
 
 	private StoneTrims() {
 	}
 
-	/** Whether {@code v} offers to trim {@code player}'s stone: there's some to trim, and they like you or are a mason. */
-	public static boolean canOffer(ServerPlayer player, Villager v) {
-		return StoneGrowth.trimmable(player) && !v.isBaby() && (McaBridge.hearts(v, player) >= LIKES_HEARTS || mason(v));
+	/**
+	 * Whether {@code v} offers to trim {@code player}'s stone ({@code bark}: a Dryad's bark): there's some to trim, and they
+	 * like you, or they're a mason (a woodsman for bark).
+	 */
+	public static boolean canOffer(ServerPlayer player, Villager v, boolean bark) {
+		return StoneGrowth.trimmable(player, bark) && !v.isBaby() && (McaBridge.hearts(v, player) >= LIKES_HEARTS || trade(v, bark));
 	}
 
-	private static boolean mason(Villager v) {
-		return v.getVillagerData().profession().is(VillagerProfession.MASON);
+	/** A mason trims stone for a fee, a woodsman (MCA's lumberjack, our woodcutter) bark. */
+	private static boolean trade(Villager v, boolean bark) {
+		if (!bark) {
+			return v.getVillagerData().profession().is(VillagerProfession.MASON);
+		}
+		String job = v.getVillagerData().profession().unwrapKey().map(k -> k.identifier().getPath()).orElse("");
+		return job.equals("lumberjack") || job.equals("woodcutter");
 	}
 
-	/** "Trim my stone": {@code v} chips a stage off {@code player}, free for a friend, a coin to a mason; what they say to it. */
-	public static Component byTalk(ServerPlayer player, Villager v) {
-		if (!StoneGrowth.trimmable(player)) {
-			return Component.translatable("talk.jaymoskingdoms.trim_stone.nothing");
+	/**
+	 * "Trim my stone" ("Trim my bark"): {@code v} takes a stage off {@code player}, free for a friend, a coin to a mason (or
+	 * woodsman); what they say to it.
+	 */
+	public static Component byTalk(ServerPlayer player, Villager v, boolean bark) {
+		String lines = bark ? "talk.jaymoskingdoms.trim_bark." : "talk.jaymoskingdoms.trim_stone.";
+		if (!StoneGrowth.trimmable(player, bark)) {
+			return Component.translatable(lines + "nothing");
 		}
 		boolean friend = McaBridge.hearts(v, player) >= LIKES_HEARTS;
 		if (!friend) {
-			if (!mason(v)) {
-				return Component.translatable("talk.jaymoskingdoms.trim_stone.nothing");
+			if (!trade(v, bark)) {
+				return Component.translatable(lines + "nothing");
 			}
 			if (!Money.charge(player, Money.worth(MASON_FEE))) {
-				return Component.translatable("talk.jaymoskingdoms.trim_stone.poor");
+				return Component.translatable(lines + "poor");
 			}
 		}
 		StoneGrowth.trim(player);
 		v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-		return Component.translatable(friend ? "talk.jaymoskingdoms.trim_stone.friend" : "talk.jaymoskingdoms.trim_stone.paid");
+		return Component.translatable(lines + (friend ? "friend" : "paid"));
 	}
 
 	static void register() {
 		UseItemCallback.EVENT.register((player, level, hand) -> {
-			if (hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || !pickaxe(player) || !StoneGrowth.grows(player)
+			if (hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || !tool(player, player) || !StoneGrowth.grows(player)
 				|| StoneGrowth.stage(player) <= StoneGrowth.TRIMMED
 				|| player.pick(player.blockInteractionRange(), 1.0F, false).getType() != HitResult.Type.MISS) {
 				return InteractionResult.PASS;
@@ -102,7 +117,7 @@ public final class StoneTrims {
 			return InteractionResult.SUCCESS;
 		});
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-			if (hand != InteractionHand.MAIN_HAND || !pickaxe(player) || !(entity instanceof LivingEntity target) || !StoneGrowth.grows(target)
+			if (hand != InteractionHand.MAIN_HAND || !(entity instanceof LivingEntity target) || !StoneGrowth.grows(target) || !tool(player, target)
 				|| StoneGrowth.stage(target) <= StoneGrowth.TRIMMED) {
 				return InteractionResult.PASS;
 			}
@@ -119,8 +134,9 @@ public final class StoneTrims {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> UNDER_WAY.clear());
 	}
 
-	private static boolean pickaxe(Player player) {
-		return player.getMainHandItem().is(ItemTags.PICKAXES) && !player.isSpectator();
+	/** Whether {@code player} holds what trims {@code target}: a pickaxe for stone, an axe for bark. */
+	private static boolean tool(Player player, LivingEntity target) {
+		return !player.isSpectator() && player.getMainHandItem().is(StoneGrowth.bark(target) ? ItemTags.AXES : ItemTags.PICKAXES);
 	}
 
 	/** The use button heard again: a trim of {@code target} by {@code by} starts or goes on. */
@@ -144,7 +160,7 @@ public final class StoneTrims {
 			Entity target = by == null ? null : by.level().getEntity(t.target());
 			long now = by == null ? 0L : by.level().getGameTime();
 			boolean self = target == by;
-			if (by == null || !(target instanceof LivingEntity living) || !living.isAlive() || !pickaxe(by) || now - t.heard() > LET_GO_TICKS
+			if (by == null || !(target instanceof LivingEntity living) || !living.isAlive() || !tool(by, living) || now - t.heard() > LET_GO_TICKS
 				|| self && !by.isShiftKeyDown() || !self && by.distanceTo(target) > REACH) {
 				it.remove();
 				continue;
@@ -152,7 +168,8 @@ public final class StoneTrims {
 			ServerLevel level = (ServerLevel) by.level();
 			long held = now - t.began();
 			if (held % CHIP_EVERY == 0) {
-				level.playSound(null, living.getX(), living.getY(), living.getZ(), SoundEvents.STONE_HIT, SoundSource.PLAYERS, 0.7F,
+				level.playSound(null, living.getX(), living.getY(), living.getZ(), StoneGrowth.bark(living) ? SoundEvents.WOOD_HIT : SoundEvents.STONE_HIT,
+					SoundSource.PLAYERS, 0.7F,
 					0.9F + level.getRandom().nextFloat() * 0.3F);
 				level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, StoneGrowth.stoneOf(living).defaultBlockState()), living.getX(),
 					living.getY() + living.getBbHeight() * 0.85, living.getZ(), 3, 0.2, 0.15, 0.2, 0.02);

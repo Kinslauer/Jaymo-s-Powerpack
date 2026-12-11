@@ -38,12 +38,26 @@ public final class SeaBodies {
 	static final int SHED_LINES = 5, BOW_LINES = 4;
 	static final double SPEECH_RANGE = 16.0;
 
-	/** Heads too strange for a helmet: mantles, lures, bells, eyestalks, bills, manes, spines, frills and fronds. */
+	/**
+	 * Heads too strange for a helmet: mantles, lures, bells, eyestalks, bills, manes, spines, frills and fronds; and (Andy's
+	 * heritage face picks, 2026-12-11: "anything with horns or back protruding spikes or otherwise cannot wear the
+	 * traditional armor") the Reefcrowned's coral, the Chorusgrown's stalks, the Geode's crystals, the Scalebound's crest
+	 * and every Dragonblood's horns ({@link #NO_HELMET_FIRST} for the Dragonblood's first look).
+	 */
 	public static final Set<Variant> NO_HELMET = EnumSet.of(Variant.EIGHTARM, Variant.LANTERNJAW, Variant.DRIFTBELL, Variant.SHELLCLAW,
-		Variant.SWORDBILL, Variant.LIONMANE, Variant.SPINEPUFF, Variant.FRILLBACK, Variant.WEEDFROND);
-	/** Backs too strange for a chestplate: dorsal fins, wings, shells, sails, spines, frills and fronds. */
+		Variant.SWORDBILL, Variant.LIONMANE, Variant.SPINEPUFF, Variant.FRILLBACK, Variant.WEEDFROND, Variant.REEFCROWNED, Variant.CHORUSGROWN,
+		Variant.GEODE, Variant.SCALEBOUND, Variant.GOLDSCALE, Variant.RIMEWYRM, Variant.STORMWYRM, Variant.VENOMSCALE);
+	/** A heritage's first look that takes no helmet: the Dragonblood's horns. */
+	static final Set<Heritage.Kind> NO_HELMET_FIRST = EnumSet.of(Heritage.Kind.DRAGONBLOOD);
+	/**
+	 * Backs too strange for a chestplate: dorsal fins, wings, shells, sails, spines, frills and fronds; and (the same picks)
+	 * the Sprite's and the Faerie's wings, the Avian's wings and the Arachnid's spider legs.
+	 */
 	public static final Set<Variant> NO_CHEST = EnumSet.of(Variant.GREYFIN, Variant.MANTAWING, Variant.SHELLCLAW, Variant.OLDSHELL,
-		Variant.LIONMANE, Variant.SWORDBILL, Variant.SPINEPUFF, Variant.FRILLBACK, Variant.WEEDFROND, Variant.MORAY);
+		Variant.LIONMANE, Variant.SWORDBILL, Variant.SPINEPUFF, Variant.FRILLBACK, Variant.WEEDFROND, Variant.MORAY, Variant.SPRITE, Variant.FAERIE,
+		Variant.AVIAN, Variant.ARACHNID);
+	/** How many lines there are of a land shape's shedding (not the sea's: horns, wings, crests; {@code .odd_body.shed.N}). */
+	static final int ODD_SHED_LINES = 5;
 
 	private SeaBodies() {
 	}
@@ -57,10 +71,24 @@ public final class SeaBodies {
 		return look != null && (NO_HELMET.contains(look) || NO_CHEST.contains(look));
 	}
 
+	/** Whether {@code e}'s shape takes no traditional armour in {@code slot} (its look's, or its heritage's first look's). */
+	public static boolean barred(LivingEntity e, EquipmentSlot slot) {
+		Variant look = HeritageVariants.of(e);
+		if (slot == EquipmentSlot.HEAD) {
+			return look != null ? NO_HELMET.contains(look) : NO_HELMET_FIRST.contains(VillagerHeritage.of(e));
+		}
+		return slot == EquipmentSlot.CHEST && look != null && NO_CHEST.contains(look);
+	}
+
+	/** Whether {@code e} has a shape that takes no helmet or no chestplate. */
+	public static boolean unarmoured(LivingEntity e) {
+		return barred(e, EquipmentSlot.HEAD) || barred(e, EquipmentSlot.CHEST);
+	}
+
 	private static void tick(MinecraftServer server) {
 		if (server.getTickCount() % VILLAGERS_EVERY == 0) {
 			for (ServerLevel level : server.getAllLevels()) {
-				for (Mob mob : level.getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive() && unarmoured(HeritageVariants.of(m)))) {
+				for (Mob mob : level.getEntities(EntityTypeTest.forClass(Mob.class), m -> m.isAlive() && unarmoured(m))) {
 					villager(level, mob);
 				}
 			}
@@ -72,14 +100,10 @@ public final class SeaBodies {
 			if (player.isSpectator()) {
 				continue;
 			}
-			Variant look = HeritageVariants.of(player);
-			if (look == null) {
-				continue;
-			}
-			if (NO_HELMET.contains(look)) {
+			if (barred(player, EquipmentSlot.HEAD)) {
 				shed(player, EquipmentSlot.HEAD, "message.jaymoskingdoms.sea_body.head");
 			}
-			if (NO_CHEST.contains(look)) {
+			if (barred(player, EquipmentSlot.CHEST)) {
 				shed(player, EquipmentSlot.CHEST, "message.jaymoskingdoms.sea_body.back");
 			}
 		}
@@ -97,10 +121,9 @@ public final class SeaBodies {
 
 	/** A villager (or any humanoid mob) of a shape that takes no helmet or chestplate. */
 	private static void villager(ServerLevel level, Mob mob) {
-		Variant look = HeritageVariants.of(mob);
 		boolean shed = false;
 		for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST}) {
-			if (!(slot == EquipmentSlot.HEAD ? NO_HELMET : NO_CHEST).contains(look)) {
+			if (!barred(mob, slot)) {
 				continue;
 			}
 			ItemStack worn = mob.getItemBySlot(slot);
@@ -113,7 +136,12 @@ public final class SeaBodies {
 			shed |= McaCompat.shedPacked(mob, slot, level);
 		}
 		if (shed) {
-			say(level, mob, "shed", SHED_LINES);
+			if (VillagerHeritage.of(mob) == Heritage.Kind.TIDEBORN) {
+				say(level, mob, "shed", SHED_LINES);
+			} else {
+				Speech.say(level, mob, Component.translatable("talk.jaymoskingdoms.odd_body.shed." + level.getRandom().nextInt(ODD_SHED_LINES)), Speech.WHITE,
+					SPEECH_RANGE);
+			}
 		}
 		if (McaCompat.toBow(mob)) {
 			say(level, mob, "bow", BOW_LINES);
@@ -131,9 +159,7 @@ public final class SeaBodies {
 	 * the piece is shed at their feet and put back on again, a fresh one every few seconds.
 	 */
 	public static boolean fits(LivingEntity wearer, EquipmentSlot slot, ItemStack stack) {
-		Variant look = HeritageVariants.of(wearer);
-		Set<Variant> bars = slot == EquipmentSlot.HEAD ? NO_HELMET : slot == EquipmentSlot.CHEST ? NO_CHEST : null;
-		return look == null || bars == null || !bars.contains(look) || stack.isEmpty() || !armour(stack, slot);
+		return stack.isEmpty() || !barred(wearer, slot) || !armour(stack, slot);
 	}
 
 	/** Whether {@code stack} is traditional armour in {@code slot}: it gives armour there (or, on the back, it's an elytra). */

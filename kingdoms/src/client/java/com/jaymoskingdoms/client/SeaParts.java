@@ -159,7 +159,6 @@ public final class SeaParts {
 		la1      ARM 1   -2 -4 0   4 4 0    0 -3 0    0 0 0   on=fa1 mat=frond_leaf
 		tail     BODY 0   -1.5 -1.5 0   3 3 3    0 10.5 1.8    -60 0 0   n=7 step=0,0,3 bend=22,0,0 taper=0.86 wave=4,y,0.08,0.4 ar=1.3 mat=dragon_tail
 		@swordbill fins=ARMS glow=NONE
-		bill     HEAD 0   -1 -1 -4   2 2 4    0 -3 -4    4 0 0   n=3 step=0,0,-4 taper=0.72 mat=sword_bill
 		sail     BODY 0   0 0 0   0 11 9    0 0.5 2.2    0 0 0   ar=1.5 mat=sword_sail
 		tail     BODY 0   -1 -1 0   2 2 3    0 10.5 1.8    -30 0 0   n=2 step=0,0,3 bend=12,0,0 taper=0.85 wave=10,y,0.13,0.6 ar=1.5 mat=sword_hide
 		caudal   BODY 0   0 -6 0   0 12 3    0 0 0    0 0 0   on=tail mat=sword_caudal
@@ -177,7 +176,6 @@ public final class SeaParts {
 		shell    BODY 0   -5 -1 0   10 12 3    0 0.5 2.1    5 0 0   ar=1.5 mat=turtle_shell
 		dome     BODY 0   -4 0 0   8 10 1    0 1.2 5    5 0 0   ar=1.5 mat=turtle_dome
 		tail     BODY 0   -1 -1 0   2 2 2    0 11 2    -40 0 0   n=2 step=0,0,2 bend=10,0,0 taper=0.7 wave=6,y,0.08,0.5 ar=1.5 mat=turtle_skin
-		beak     HEAD 0   -2 -1 -1   4 2 1    0 -2.4 -4    0 0 0   mat=turtle_beak
 		""";
 
 	/** One box of a look, with its place, its segments and its sway, and what hangs off its end. */

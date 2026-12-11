@@ -197,9 +197,13 @@ abstract class McaAnswersMixin {
 			// (0.7.449) only one who came over to you lately
 			cir.getReturnValue().remove(com.jaymoskingdoms.ComingOver.ANSWER);
 		}
-		if ("main".equals(name) && !com.jaymoskingdoms.StoneTrims.canOffer(player, villager)) {
+		if ("main".equals(name) && !com.jaymoskingdoms.StoneTrims.canOffer(player, villager, false)) {
 			// (heritage faces, 2026-12-11) only to a Stoneborn with stone to trim, from one who likes them or a mason
 			cir.getReturnValue().remove(com.jaymoskingdoms.StoneTrims.ANSWER);
+		}
+		if ("main".equals(name) && !com.jaymoskingdoms.StoneTrims.canOffer(player, villager, true)) {
+			// (heritage faces) only to a Dryad with bark to trim, from one who likes them or a woodsman
+			cir.getReturnValue().remove(com.jaymoskingdoms.StoneTrims.ANSWER_BARK);
 		}
 		if ("main".equals(name) && !com.jaymoskingdoms.Talks.canOffer(player, villager)) {
 			// (0.7.523) only when they have something to talk of

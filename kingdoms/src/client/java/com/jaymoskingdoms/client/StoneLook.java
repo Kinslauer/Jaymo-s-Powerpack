@@ -83,7 +83,7 @@ public final class StoneLook {
 
 	/** From the living renderer's extractRenderState: {@code entity}'s stones, if it grows any. */
 	public static void extract(LivingEntity entity, LivingEntityRenderState state) {
-		if (!StoneGrowth.grows(entity)) {
+		if (!StoneGrowth.stone(entity)) {
 			state.setData(KEY, null);
 			return;
 		}

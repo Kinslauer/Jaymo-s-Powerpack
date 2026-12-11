@@ -255,10 +255,8 @@ public final class VillagerLooks {
 				collector.order(1).submitModel(marks, state, poseStack, RenderTypes.entityCutout(HeritageLooks.STONE_CRACKS), lightCoords,
 					OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor);
 			}
-			if (kind == HeritageLooks.Kind.BIOBUILT) {
-				// (0.7.443) more than marks: the first form's horns, beak, claws and growths, and its tail
-				BioForms.villagerForm(poseStack, collector, lightCoords, marks, look.form(), look.palette(), state.ageInTicks);
-			}
+			// (Bio-built: the brow bar, cheek and temple plates Andy approved for villagers are HeritageFaces' now, in place of
+			// the form's horns, beak and claws BioForms.villagerForm drew)
 		}
 	}
 

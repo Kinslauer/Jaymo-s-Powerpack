@@ -82,7 +82,8 @@ public final class VariantLooks {
 		style(Variant.GLOWCAP, 0xFFE8F57A, HeritageLooks.Eyes.NIGHT, GLOWCAP_SPORE, 20, When.ALWAYS);
 		style(Variant.MOSSHIDE, 0, null, ParticleTypes.SPORE_BLOSSOM_AIR, 50, When.ALWAYS);
 		style(Variant.SOULFLAME, 0xFF7CF4FF, HeritageLooks.Eyes.ALWAYS, ParticleTypes.SOUL_FIRE_FLAME, 12, When.DRY);
-		style(Variant.ASHEN, 0xFFFFD8B0, HeritageLooks.Eyes.NIGHT, ParticleTypes.ASH, 10, When.ALWAYS);
+		// (heritage faces) the Ashen's ash falls off the whole body now, more when they run or are hit: EmberAmbience
+		style(Variant.ASHEN, 0xFFFFD8B0, HeritageLooks.Eyes.NIGHT, null, 0, When.ALWAYS);
 		style(Variant.RIMEGLASS, 0xFFE8F8FF, HeritageLooks.Eyes.ALWAYS, ParticleTypes.SNOWFLAKE, 12, When.ALWAYS);
 		style(Variant.AURORA, 0xFF9CFFD0, HeritageLooks.Eyes.NIGHT, AURORA_MOTE, 14, When.NIGHT);
 		style(Variant.MOONPALE, 0xFFF4F6FF, HeritageLooks.Eyes.NIGHT, MOON_MOTE, 18, When.NIGHT);

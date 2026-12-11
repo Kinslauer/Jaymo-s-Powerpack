@@ -76,4 +76,10 @@ abstract class McaVerdantSkinMixin {
 			}
 		}
 	}
+
+	/** (heritage faces) The colour the skin was drawn in at last, for the raised parts that are skin ({@code HeritageFaces}). */
+	@Inject(method = "getColor(Lnet/conczin/mca/client/render/VillagerVisuals;F)I", at = @At("RETURN"))
+	private void jaymoskingdoms$rememberSkin(VillagerVisuals visuals, float partialTicks, CallbackInfoReturnable<Integer> cir) {
+		com.jaymoskingdoms.client.HeritageFaces.skinOf(visuals.entityId(), cir.getReturnValueI());
+	}
 }
