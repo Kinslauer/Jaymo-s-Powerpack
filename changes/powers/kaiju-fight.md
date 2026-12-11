@@ -1,0 +1,5 @@
+# Tempest Buster's bolts name their caller; Great Apes fight like the kaiju
+- The Tempest Buster's Thundercloud bolts now hurt as lightning from the buster itself, so a struck kaiju knows who hit it and fights back (they hit with no attacker before).
+- **Great Apes** (Andy: "apes should get the same aggression destruction and behavior"): a raging wild ape (villager, Warrior-born dead or a player's wild ape) senses prey 128 blocks off (was 40), seen or not, 64 up or down (was 10) and in the water too; goes for rigs, heavy frames and Kaiju Busters (`jaymospowers:ape_foes`) ahead of anything else; never runs from a blow, it turns on whoever hit it at any health. Still gives up on a target after 15 s without a hit. No hunger.
+- Every Great Ape, a Z Fighter's own included, smashes soft blocks just ahead of it with mobGriefing on (`jaymospowers:ape_breaks`: axe/hoe blocks, leaves, wool, carpets, fences, glass), up to 48 every 5 ticks, no drops, block entities left whole.
+- KaijuBuster, ZFighterLineage (pick, quarry, flee), VillagerApe, new ApeBreak. Compiled; not played.

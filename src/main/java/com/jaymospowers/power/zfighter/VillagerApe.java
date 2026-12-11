@@ -277,6 +277,7 @@ final class VillagerApe {
 			}
 		}
 		if (now % ZFighterLineage.APE_STOMP_EVERY == 0 && live.apeSize >= 0.5F) {
+			ApeBreak.smash(mob, level);
 			ZFighterLineage.stomp(mob, level);
 		}
 		if (live.apeSize >= 0.5F) {
@@ -365,17 +366,8 @@ final class VillagerApe {
 			live.berserkIgnoreUntil = now + ZFighterLineage.BERSERK_IGNORE;
 			target = null;
 		}
-		if (target == null || now % ZFighterLineage.BERSERK_PICK_EVERY == 0) {
-			LivingEntity nearest = null;
-			double best = ZFighterLineage.BERSERK_RANGE * ZFighterLineage.BERSERK_RANGE;
-			for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(ZFighterLineage.BERSERK_RANGE),
-				e -> ZFighterLineage.quarry(mob, live, e, now))) {
-				double d = e.distanceToSqr(mob);
-				if (d < best) {
-					best = d;
-					nearest = e;
-				}
-			}
+		if (target == null && now % ZFighterLineage.APE_STOMP_EVERY == 0 || now % ZFighterLineage.BERSERK_PICK_EVERY == 0) {
+			LivingEntity nearest = ZFighterLineage.pick(mob, live, level, now);
 			if (nearest != null || target == null) {
 				target = nearest;
 			}

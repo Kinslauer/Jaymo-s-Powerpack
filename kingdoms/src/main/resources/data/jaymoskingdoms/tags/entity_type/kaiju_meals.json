@@ -1,0 +1,57 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "naturalist:great_white_shark",
+      "required": false
+    },
+    {
+      "id": "naturalist:whale",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:great_whale",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:aerwhale",
+      "required": false
+    },
+    {
+      "id": "naturalist:rhino",
+      "required": false
+    },
+    {
+      "id": "naturalist:hippo",
+      "required": false
+    },
+    {
+      "id": "naturalist:giraffe",
+      "required": false
+    },
+    {
+      "id": "naturalist:elephant",
+      "required": false
+    },
+    {
+      "id": "cubeanimals:elephant",
+      "required": false
+    },
+    {
+      "id": "alexsmobs:elephant",
+      "required": false
+    },
+    {
+      "id": "jaymoskingdoms:war_elephant",
+      "required": false
+    },
+    {
+      "id": "jaymoskitchen:bluefin_tuna",
+      "required": false
+    },
+    {
+      "id": "jaymospowers:bluefin_tuna",
+      "required": false
+    }
+  ]
+}
