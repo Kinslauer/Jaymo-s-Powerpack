@@ -400,7 +400,8 @@ public final class Frights {
 	 * The nearest monster it can see, close enough to frighten it; null if none. (0.6.4) A player changed into one of
 	 * the Xeno-Band's aliens counts, unless {@code f}'s people saw them change ({@link Aliens}); (0.6.11) so does one in
 	 * the symbiote's suit or walking as a shade, and a mob the symbiote has taken ({@link Oddities#monstrous}); (0.7.10) and a Z Fighter
-	 * with a tail out, unless they have explained it to {@code v} ({@link Tails}).
+	 * with a tail out, unless they have explained it to {@code v} ({@link Tails}). And an enemy's soldier marching on the town
+	 * ({@link WarParties#againstSide}).
 	 */
 	static @Nullable LivingEntity monster(ServerLevel level, Villager v, Faction f) {
 		LivingEntity best = null;
@@ -410,7 +411,7 @@ public final class Frights {
 		for (LivingEntity m : level.getEntitiesOfClass(LivingEntity.class, v.getBoundingBox().inflate(range),
 			m -> m != v && m.isAlive() && !sameSide(v, m) && !Downed.isDowned(m) && !Captives.bound(m) && !(m instanceof Mob k && knitting(k))
 				&& !(m instanceof OwnableEntity o && o.getOwnerReference() != null)
-				&& (m instanceof Mob mob && (frightful(mob) || Oddities.monstrous(mob))
+				&& (m instanceof Mob mob && (frightful(mob) || Oddities.monstrous(mob) || WarParties.againstSide(level.getServer(), mob, f.id()))
 				|| m instanceof ServerPlayer p && (Aliens.feared(p, f.id()) || Tails.feared(p, v))))) {
 			double d = m.distanceToSqr(v);
 			if (d < bestD && v.hasLineOfSight(m)) {
@@ -652,8 +653,9 @@ public final class Frights {
 		if (!(who.level() instanceof ServerLevel level)) {
 			return false;
 		}
+		int town = townOf(level, who, who.blockPosition());
 		for (Mob m : level.getEntitiesOfClass(Mob.class, who.getBoundingBox().inflate(range), m -> m != who && m.isAlive() && !Downed.isDowned(m) && !knitting(m)
-			&& menace(who, m))) {
+			&& menace(level, who, town, m))) {
 			if (who.hasLineOfSight(m)) {
 				return true;
 			}
@@ -663,13 +665,30 @@ public final class Frights {
 
 	/** A monster (or anything that has just hurt someone) within {@code range} of {@code at} on or near the surface. */
 	static boolean dangerAt(ServerLevel level, BlockPos at, double range) {
+		int town = townOf(level, null, at);
 		return !level.getEntitiesOfClass(Mob.class, new AABB(at).inflate(range, 12.0, range),
-			m -> m.isAlive() && !Downed.isDowned(m) && menace(null, m) && AlarmBells.aboveGround(level, at, m)).isEmpty();
+			m -> m.isAlive() && !Downed.isDowned(m) && menace(level, null, town, m) && AlarmBells.aboveGround(level, at, m)).isEmpty();
 	}
 
-	/** {@code m} is a danger to the town's people (to {@code to}, if given: not one of its own side). */
-	private static boolean menace(@Nullable Mob to, Mob m) {
-		if (m instanceof Villager || m instanceof IronGolem) {
+	/** The faction {@code who} belongs to (one of a realm's people), else the one whose law holds at {@code at}; -1 for none. */
+	private static int townOf(ServerLevel level, @Nullable Mob who, BlockPos at) {
+		if (who instanceof Worker w && w.factionId() >= 0) {
+			return w.factionId();
+		}
+		Faction f = Theft.lawAt(level, at);
+		return f != null ? f.id() : -1;
+	}
+
+	/**
+	 * {@code m} is a danger to the town's people (to {@code to}, if given: not one of its own side; {@code town} the faction
+	 * they're of). An enemy's soldier marching on them is (Andy, 2026-12-11: the whole village stood looking at the ground,
+	 * burying and mourning, while Selholm's enemies fought in its streets: their soldiers are MCA villagers, never counted).
+	 */
+	private static boolean menace(ServerLevel level, @Nullable Mob to, int town, Mob m) {
+		if (m instanceof Villager) {
+			return WarParties.againstSide(level.getServer(), m, town);
+		}
+		if (m instanceof IronGolem) {
 			return false;
 		}
 		return (frightful(m) || Oddities.monstrous(m)) && !(to instanceof Villager v && sameSide(v, m));
@@ -853,8 +872,9 @@ public final class Frights {
 	private static @Nullable LivingEntity nearestMenace(ServerLevel level, Mob mob, double range) {
 		LivingEntity best = null;
 		double bestD = range * range;
+		int town = townOf(level, mob, mob.blockPosition());
 		for (Mob m : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(range),
-			m -> m.isAlive() && !Downed.isDowned(m) && menace(mob, m) && !Senses.ignored(mob, m) && mob.hasLineOfSight(m))) {
+			m -> m.isAlive() && !Downed.isDowned(m) && menace(level, mob, town, m) && !Senses.ignored(mob, m) && mob.hasLineOfSight(m))) {
 			double d = m.distanceToSqr(mob);
 			if (d < bestD) {
 				bestD = d;
