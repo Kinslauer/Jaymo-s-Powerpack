@@ -284,6 +284,18 @@ public class TownGolem extends AbstractGolem implements GeoEntity {
 		this.targetSelector.addGoal(3, com.jaymoskingdoms.mobs.GolemHunt.creeperGoal(this, () -> this.kind() == Kind.DIAMOND && !this.throne()));
 	}
 
+	/**
+	 * (Andy, 2026-12-11: "the guards treat town golems as enemies") It never turns on a town's own people, nor on another
+	 * golem, not even when one of their stray blows lands on it: its hurt-by goal set it on the guard who struck it, and
+	 * MCA's guards take anything set on them for a foe ({@link Golemworks#atPeace}). The one exception: whoever struck the
+	 * ruler a throne golem keeps ({@link #takeFor}).
+	 */
+	@Override
+	public boolean canAttack(LivingEntity target) {
+		boolean rulersFoe = this.rulersFoe != null && this.rulersFoe.equals(target.getUUID());
+		return (rulersFoe || !Golemworks.townsOwn(target) && !Golemworks.townGolem(target)) && super.canAttack(target);
+	}
+
 	public Kind kind() {
 		return Kind.byId(this.entityData.get(KIND));
 	}
@@ -399,6 +411,8 @@ public class TownGolem extends AbstractGolem implements GeoEntity {
 	private long lastBlow;
 	private boolean roseToFight;
 	private int calm;
+	/** The last who struck its ruler hard enough to make it rise: the one of the town's own it may still fight. */
+	private @Nullable UUID rulersFoe;
 
 	boolean isRuler(@Nullable Entity e) {
 		UUID r = this.ruler();
@@ -438,6 +452,8 @@ public class TownGolem extends AbstractGolem implements GeoEntity {
 				this.setThrone(false);
 			}
 			if (by != null) {
+				// (whoever struck its ruler it fights, one of the town's own as much as anyone: canAttack)
+				this.rulersFoe = by.getUUID();
 				this.setTarget(by);
 			}
 			this.calm = 0;

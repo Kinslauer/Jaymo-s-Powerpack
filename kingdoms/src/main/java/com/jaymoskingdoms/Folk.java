@@ -538,7 +538,7 @@ public class Folk extends PathfinderMob implements net.minecraft.world.entity.mo
 		// anyone the faction counts as hostile; (0.6.4) and a player changed into an alien they don't know (Aliens)
 		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
 			(target, level) -> this.combatant() && target instanceof ServerPlayer player && !player.isCreative()
-				&& (Reputation.get(player, this.factionId()) <= Reputation.HOSTILE && !Careers.passes(player, this.factionId()) || Aliens.feared(player, this.factionId())
+				&& (Reputation.get(player, this.factionId()) <= Reputation.HOSTILE && !Careers.passes(player, this.factionId()) || Aliens.feared(player, this.factionId()) || IllagerBlood.hunted(player, this.factionId())
 					// (0.7.0) a vampire player seen hunting tonight
 					|| Vampires.exposed(player)
 					// (0.7.332) and a werewolf player a priest has named, till dawn (Accusations)
@@ -564,6 +564,12 @@ public class Folk extends PathfinderMob implements net.minecraft.world.entity.mo
 		Pirates.addGoals(this, this.goalSelector, this.targetSelector);
 		// realms at war: each other's folk (and sworn players) on sight
 		Wars.addGoals(this, this.targetSelector);
+	}
+
+	/** (Andy, 2026-12-11) The realms' folk never take a town's golem for a foe, nor one of them (Golemworks#atPeace). */
+	@Override
+	public boolean canAttack(LivingEntity target) {
+		return !Golemworks.atPeace(this, target) && super.canAttack(target);
 	}
 
 	/** {@code other} is on its side: the same faction, or one allied with it. */

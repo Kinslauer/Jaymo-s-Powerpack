@@ -89,7 +89,9 @@ public final class HailsClient {
 	/** A tree's spoke: this plus its {@link Tree} ordinal. */
 	static final int TREE = 200;
 	/** The first ring's radius (slices with names inside), and a tree's (labels at the arms' ends). */
-	static final int ROOT_RADIUS = 44;
+	static final int ROOT_RADIUS = 48;
+	/** The widest a first-ring slice's button is (its label cut past this). */
+	static final int SLICE_BUTTON_MAX = 170;
 
 	/** (Andy's picks t1, t11) The trees on the first ring. */
 	enum Tree {
@@ -728,6 +730,24 @@ public final class HailsClient {
 		return current() != null && ownLine() != null;
 	}
 
+	/**
+	 * (Andy 2026-12-11: "they should show a single word topic for the section") The one word on {@code spoke}'s slice of the
+	 * first ring: its tree's name (a tree, or one option standing in its tree's place), or the plain right click's.
+	 */
+	private static Component word(LivingEntity who, int spoke) {
+		if (spoke == TALK) {
+			String talk = Hails.talk(who);
+			return Component.translatable("gui.jaymoskingdoms.talk.word." + talk);
+		}
+		Tree t = treeOf(spoke);
+		return t == null ? label(who, spoke) : Component.translatable("gui.jaymoskingdoms.talk.tree." + t.key());
+	}
+
+	/** Whether {@code spoke}'s slice has a button out of it with its whole label: an option standing in its tree's place. */
+	private static boolean button(LivingEntity who, int spoke) {
+		return spoke != TALK && spoke != BACK && !(spoke >= TREE && spoke < ANSWER);
+	}
+
 	/** A spoke's label. */
 	private static Component label(LivingEntity who, int spoke) {
 		if (spoke == TALK) {
@@ -883,17 +903,25 @@ public final class HailsClient {
 		boolean root = !list.contains(BACK);
 		int cx, cy, radius;
 		if (root) {
+			// (Andy 2026-12-11) one word on each slice; a slice standing for one option has an arm out to it on a button
 			radius = ROOT_RADIUS;
-			cx = x - GAP - radius;
-			cy = Math.clamp(y, radius + 2, Math.max(radius + 2, graphics.guiHeight() - radius - below - 2));
 			List<Component> names = new ArrayList<>();
 			int[] accents = new int[list.size()];
+			String[] buttons = new String[list.size()];
+			boolean anyButton = false;
 			for (int i = 0; i < list.size(); i++) {
-				names.add(label(who, list.get(i)));
+				names.add(word(who, list.get(i)));
 				Tree t = treeOf(list.get(i));
 				accents[i] = t == null ? TreeWheel.PLAIN : t.accent();
+				buttons[i] = button(who, list.get(i)) ? Ui.cut(font, label(who, list.get(i)).getString(), SLICE_BUTTON_MAX) : null;
+				anyButton |= buttons[i] != null;
 			}
-			TreeWheel.slices(graphics, font, cx, cy, radius, names, accents, null, at, openedAt, pressed, pressed ? pickedAt : 0L);
+			int reach = radius + (anyButton ? TreeWheel.LABEL_HIGH + TreeWheel.SLICE_ARM : 0) + 2;
+			cx = x - GAP - TreeWheel.sliceRightRoom(font, buttons) - radius;
+			cy = Math.clamp(y, reach, Math.max(reach, graphics.guiHeight() - reach - below));
+			int[][] boxes = TreeWheel.sliceBoxes(font, cx, cy, radius, buttons);
+			TreeWheel.slices(graphics, font, cx, cy, radius, names, accents, buttons, boxes, null, at, openedAt, pressed, pressed ? pickedAt : 0L);
+			radius = TreeWheel.sliceBelow(radius, boxes, cy);
 		} else {
 			List<Integer> arms = list.subList(0, list.size() - 1);
 			String[] labels = new String[arms.size()];

@@ -31,6 +31,8 @@ final class HeritageToast implements Toast {
 
 	private final List<ItemStack> icons = new ArrayList<>();
 	private final List<Component> names = new ArrayList<>();
+	/** Each name's heading: a blood woken, or (Andy 2026-12-11) a start opened by meeting a people. */
+	private final List<Component> titles = new ArrayList<>();
 	private Visibility wanted = Visibility.HIDE;
 
 	private HeritageToast(List<String> keys) {
@@ -39,6 +41,21 @@ final class HeritageToast implements Toast {
 			if (kind != null) {
 				this.icons.add(new ItemStack(kind.icon));
 				this.names.add(Component.translatable("heritage.jaymoskingdoms." + kind.key()));
+				this.titles.add(Component.translatable("toast.jaymoskingdoms.heritage.unlocked"));
+			} else if (key.startsWith(com.jaymoskingdoms.RaisedPeoples.PEOPLE_KEY)) {
+				// (Andy 2026-12-11) a people met: their start is open now
+				String met = key.substring(com.jaymoskingdoms.RaisedPeoples.PEOPLE_KEY.length());
+				this.icons.add(new ItemStack(net.minecraft.world.item.Items.LANTERN));
+				this.names.add(Component.translatable("toast.jaymoskingdoms.people_met", Component.translatable("story.jaymoskingdoms.people.met." + met)));
+				this.titles.add(Component.translatable("toast.jaymoskingdoms.start.unlocked"));
+			} else if (key.startsWith(com.jaymoskingdoms.RaisedPeoples.HAVEN_KEY)) {
+				// one of a haven's blood met: born in a haven is open to that blood now
+				Heritage.Kind blood = Heritage.Kind.byKey(key.substring(com.jaymoskingdoms.RaisedPeoples.HAVEN_KEY.length()));
+				if (blood != null) {
+					this.icons.add(new ItemStack(blood.icon));
+					this.names.add(Component.translatable("toast.jaymoskingdoms.haven_met", Component.translatable("heritage.jaymoskingdoms." + blood.key())));
+					this.titles.add(Component.translatable("toast.jaymoskingdoms.start.unlocked"));
+				}
 			}
 		}
 	}
@@ -69,11 +86,12 @@ final class HeritageToast implements Toast {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, Font font, long time) {
 		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND, 0, 0, this.width(), this.height());
-		graphics.text(font, Component.translatable("toast.jaymoskingdoms.heritage.unlocked"), TEXT_X, 7, 0xFFFFFF00, false);
-		// every name on one line when they fit; else they take turns, each with its own icon
+		// every name on one line when they fit and share a heading; else they take turns, each with its own icon and heading
 		Component all = ComponentUtils.formatList(this.names, Component.literal(", "));
 		int turn = (int) (time / EACH % this.names.size());
-		if (font.width(all) <= TEXT_WIDTH) {
+		boolean oneHeading = this.titles.stream().distinct().count() <= 1;
+		graphics.text(font, this.titles.get(oneHeading ? 0 : turn), TEXT_X, 7, 0xFFFFFF00, false);
+		if (oneHeading && font.width(all) <= TEXT_WIDTH) {
 			graphics.text(font, all, TEXT_X, 18, 0xFFFFFFFF, false);
 		} else {
 			graphics.text(font, this.names.get(turn), TEXT_X, 18, 0xFFFFFFFF, false);

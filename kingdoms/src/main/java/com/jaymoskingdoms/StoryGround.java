@@ -122,6 +122,8 @@ public final class StoryGround {
 		int radius = TICKET_RADIUS;
 		/** More chunks made and kept loaded while it's tried, each on its own ({@link #ahead(ServerPlayer, List, long, Runnable)}). */
 		List<ChunkPos> chunks = List.of();
+		/** (Andy 2026-12-11) The level its land is made in when it's not the Overworld (the Hornkin-born's Nether), or null. */
+		@Nullable ServerLevel in;
 		/** (0.7.350) The capital's village still being looked for (null: found, or not looked for). */
 		@Nullable VillageSearch search;
 		/** The mainland the capital's citadel is looked for round, and its spot there (null: not chosen yet). */
@@ -608,13 +610,17 @@ public final class StoryGround {
 		return ground != null ? ground : level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, near);
 	}
 
-	/** A kingdom on open ground near {@code near} (no village would do): an Epic town raised there, else the nearest one further out (never a castle). */
-	private static @Nullable Faction citadel(ServerLevel level, BlockPos near) {
+	/**
+	 * A kingdom on open ground near {@code near} (no village would do): an Epic town raised there, else the nearest one
+	 * further out (never a castle). Asked once: its town is laid out in the background and founded when ready
+	 * ({@link EpicTowns#foundLater}).
+	 */
+	private static void citadel(ServerLevel level, BlockPos near) {
 		if (!realmless(level.getServer())) {
-			return null;
+			return;
 		}
 		// never out at sea or on an island: from the mainland nearest it
-		return KingdomEvents.foundTown(level, citadelSpot(level, mainland(level, near)));
+		EpicTowns.foundLater(level, citadelSpot(level, mainland(level, near)));
 	}
 
 	/**
@@ -707,13 +713,18 @@ public final class StoryGround {
 		Whaler w = new Whaler(player.getUUID(), spawn, free);
 		w.realm = w.next(level);
 		Faction first = w.realm < 0 ? null : Factions.get(server, w.realm);
-		if (first == null) {
+		if (first == null && w.realm != Whaler.RAISING) {
 			fallback.run();
 			return;
 		}
-		JaymosKingdoms.LOGGER.info("A whaler's story: {} fits out a whaler", first.name());
+		if (first != null) {
+			JaymosKingdoms.LOGGER.info("A whaler's story: {} fits out a whaler", first.name());
+		} else {
+			// (the shore's town is laid out in the background: each try asks again till it stands, Whaler#attempt)
+			JaymosKingdoms.LOGGER.info("A whaler's story: a town is being raised on the shore at {}", w.shore);
+		}
 		// waits as long as loading takes; only gives up if Whaler#passOver runs out of coastal realms
-		Job job = new Job(first.seat(), Long.MAX_VALUE, w::attempt, l -> {
+		Job job = new Job(first != null ? first.seat() : w.shore, Long.MAX_VALUE, w::attempt, l -> {
 			WHALER_REALMS.remove(w.player);
 			if (!w.made) {
 				fallback.run();
@@ -786,7 +797,8 @@ public final class StoryGround {
 		BlockPos ground = LifeStory.ground(level, from, SECOND_TOWN_MIN, SECOND_TOWN_MAX, level.getRandom());
 		if (ground != null) {
 			JaymosKingdoms.LOGGER.info("No second town for a trader's road: raising one at {}", ground);
-			KingdomEvents.foundTown(level, ground);
+			// (asked once: its town is laid out in the background and founded when ready)
+			EpicTowns.foundLater(level, ground);
 		}
 	}
 
@@ -802,12 +814,16 @@ public final class StoryGround {
 
 	/** A whaler being made ready for a story: the realm tried, the realms passed over, and how many tries it's missed. */
 	private static final class Whaler {
+		/** {@link #next}: no realm left, and no shore to raise one on; or the shore's town is still being laid out (asked again). */
+		static final int NONE = -1, RAISING = -2;
 		final UUID player;
 		final BlockPos spawn;
 		final java.util.Set<Integer> passed = new java.util.HashSet<>();
 		final java.util.function.BiPredicate<ServerLevel, BlockPos> free;
-		int realm = -1, misses;
+		int realm = NONE, misses;
 		boolean founded, made, settled;
+		/** The shore a town is raised on for her, once looked for (null: not looked for, or none). */
+		@Nullable BlockPos shore;
 		Job job;
 
 		Whaler(UUID player, BlockPos spawn, java.util.function.BiPredicate<ServerLevel, BlockPos> free) {
@@ -816,16 +832,21 @@ public final class StoryGround {
 			this.free = free;
 		}
 
-		/** The next realm to try (-1: none left, and no shore to raise one on). */
+		/** The next realm to try ({@link #NONE}: none left, and no shore to raise one on; {@link #RAISING}: ask again later). */
 		int next(ServerLevel level) {
 			misses = 0;
 			Faction f = coastalRealm(level, spawn, passed, free);
 			if (f == null && !founded) {
+				if (shore == null) {
+					shore = shore(level, spawn);
+				}
+				f = shore == null ? null : KingdomEvents.foundTown(level, shore);
+				if (f == null && shore != null && EpicTowns.laying(shore)) {
+					return RAISING;
+				}
 				founded = true;
-				BlockPos seat = shore(level, spawn);
-				f = seat == null ? null : KingdomEvents.foundTown(level, seat);
 			}
-			return f == null ? -1 : f.id();
+			return f == null ? NONE : f.id();
 		}
 
 		/** One try: the realm's land ticking, its harbour built, its whaler afloat at her mooring. */
@@ -878,7 +899,7 @@ public final class StoryGround {
 				passed.add(realm);
 			}
 			realm = next(level);
-			if (realm < 0) {
+			if (realm == NONE) {
 				// (nowhere left to try: give up now)
 				job.giveUpAt = 0L;
 			}
@@ -1132,7 +1153,7 @@ public final class StoryGround {
 		for (UUID id : List.copyOf(AHEAD.keySet())) {
 			Job job = AHEAD.get(id);
 			// (gone meanwhile: the start's own check sees it and keeps the road owed for when they're back)
-			if (server.getPlayerList().getPlayer(id) == null || step(level, job, "")) {
+			if (server.getPlayerList().getPlayer(id) == null || step(job.in != null ? job.in : level, job, "")) {
 				AHEAD.remove(id);
 				job.then.forEach(Runnable::run);
 			}
@@ -1169,6 +1190,20 @@ public final class StoryGround {
 		});
 		job.radius = 0;
 		job.chunks = List.copyOf(chunks);
+		job.waiting.add(player.getUUID());
+		job.then.add(then);
+		AHEAD.put(player.getUUID(), job);
+	}
+
+	/**
+	 * (Andy 2026-12-11) {@link #ahead(ServerPlayer, BlockPos, Runnable)} in another level than the Overworld: the land within
+	 * {@code radius} chunks of {@code at} in {@code in} (the Nether, for a Hornkin-born's war fort) made in the background while {@code player} waits.
+	 */
+	static void aheadIn(ServerPlayer player, ServerLevel in, BlockPos at, int radius, Runnable then) {
+		Job job = new Job(at, Long.MAX_VALUE, l -> loaded(l, at, radius), l -> {
+		});
+		job.in = in;
+		job.radius = radius;
 		job.waiting.add(player.getUUID());
 		job.then.add(then);
 		AHEAD.put(player.getUUID(), job);

@@ -132,6 +132,12 @@ public final class ArmedPose {
 	}
 
 	private static final Int2ObjectOpenHashMap<Seen> SEEN = new Int2ObjectOpenHashMap<>();
+	/**
+	 * Above 0 while a figure on a screen is being drawn ({@code GuiFigureMixin}). Andy: "a loud repetitive chainmail like
+	 * noise playing during the sets you on the road": the life story lends its figure (your own body) a start's sword for
+	 * each frame and the world takes it back for the next, so every frame read as a weapon drawn and rang the steel.
+	 */
+	public static int figureDepth;
 
 	private ArmedPose() {
 	}
@@ -155,7 +161,11 @@ public final class ArmedPose {
 		long now = entity.level().getGameTime();
 		Seen seen = SEEN.get(entity.getId());
 		long drawn = seen == null ? Long.MIN_VALUE : seen.drawn();
-		if (seen == null || seen.item() != main.getItem()) {
+		// a figure on a screen is a picture: what it holds there was never drawn, and the body in the world keeps its own track
+		boolean figure = figureDepth > 0;
+		if (figure) {
+			drawn = Long.MIN_VALUE;
+		} else if (seen == null || seen.item() != main.getItem()) {
 			if (seen != null && kind != null && entity.isAlive()) {
 				// a weapon just came into the hand
 				drawn = now;
@@ -173,14 +183,16 @@ public final class ArmedPose {
 		}
 		if (special != null) {
 			// a special cut is the whole arm's business: it is drawn over a swing of the hand, and no draw plays under it
-			SEEN.put(entity.getId(), new Seen(main.getItem(), Long.MIN_VALUE));
+			if (!figure) {
+				SEEN.put(entity.getId(), new Seen(main.getItem(), Long.MIN_VALUE));
+			}
 			state.setData(KEY, new Held(entity.getId(), kind, entity.getMainArm() == HumanoidArm.RIGHT, -1.0F, special.kind(),
 				now - special.start() + partialTicks, special.ticks(), Armed.dual(entity), false, false, false));
 			return;
 		}
 		boolean swinging = state.currentSwing != null && state.swingAnimation > 0.0F;
 		if (kind == null || swinging || entity.isUsingItem() || entity.isSleeping() || !entity.isAlive() || CombatAnimCompat.attack(entity) != null) {
-			if (swinging || entity.isUsingItem()) {
+			if ((swinging || entity.isUsingItem()) && !figure) {
 				// a blow or a guard cuts the draw short
 				SEEN.put(entity.getId(), new Seen(main.getItem(), Long.MIN_VALUE));
 			}

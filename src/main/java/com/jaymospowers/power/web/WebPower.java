@@ -379,6 +379,7 @@ public final class WebPower implements Power {
 		WebSymbioteBlob.init();
 		WebBehemoth.register();
 		WebInhabit.register();
+		WebSymbioteVault.register();
 		WebHive.register();
 		ReefWorld.register();
 		WebRedHunt.register();

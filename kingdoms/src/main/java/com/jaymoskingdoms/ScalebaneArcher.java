@@ -99,6 +99,10 @@ public class ScalebaneArcher extends Monster implements RangedAttackMob, Acting 
 		if (target instanceof ScalebaneArcher) {
 			return false;
 		}
+		if (RaisedPeoples.sellswordSpares(this, target)) {
+			// (Andy 2026-12-11) one of the Scalebound the sellswords raised, unless they struck it
+			return false;
+		}
 		if (this.camp < 0) {
 			if (target instanceof Player player) {
 				return !player.isCreative() && !player.isSpectator();

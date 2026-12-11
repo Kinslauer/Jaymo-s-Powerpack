@@ -14227,3 +14227,60 @@ Several powers could crash the server when one of their moves set off another in
 - **Swarm folk**: NPCs of the Swarm heritage (for example a Swarm player's old self after living on as their child) are now known as nanite folk: they rise on six legs over walls, land like nanites and use the long punch and barrage. Nothing gave them the old tag, so none ever did. Classes: NanoNpcs, TockMind.
 - **Nanite NPC fights** act on a list of the mobs taken before the blows, so drops and XP from a kill no longer land in the middle of the entity loop. Class: NanoNpcs.
 - Not built here (CI builds); not played.
+
+## 0.33.22 (2026-12-11): symbiotes absorb a beaten rival; hosts don't stand stuck (#3131)
+
+- **The winner absorbs the loser**: Andy: "when symbiotes fight, the winner should absorb the other, not leaving a corpse." A roaming symbiote killed by a rival one (red against black or white) is drawn across the ground into the winner, shrinking as it goes, and leaves no body. One in a host or a risen body streams out of the dead body into the winner instead of crawling out as a new blob (the host's own body is left as any dead person's is). The winner heals (half the loser's health, at most 5 hearts); a web slinger's own symbiote is fed a quarter and calmed, and their screen shakes a little as it swallows.
+- **Hosts don't stand stuck**: Andy: "when the symbiotes infest something they seem to get stuck, the pillager at the end of the city also got stuck". A mob the symbiote has taken that barely moves for 4 seconds with nothing to fight is walked off somewhere new (up to 14 blocks, through a villager's brain too); one wedged on a path it can't follow, or held by a goal waiting on one (a pillager's crossbow drawn at no one), drops the path and hops loose. Red hunters are left to their hunt.
+- Classes: new `power/web/WebAbsorb`; `WebSymbioteBlob` (die, tickDeath), `WebInhabit` (absorb on death, unstick), `WebBehemoth` (absorb on death), client `WebBlobRenderer` (shrinks as it dies).
+- Built; not played. The stuck cause wasn't confirmed from a log (the server log is on the Deck); the fix covers both readings (standing idle, wedged on a path).
+
+## 0.33.23 (2026-12-11): symbiotes haul themselves up to what they can't walk to (#3133)
+
+- **Up the ledge**: Andy: "when the symbiotes infest something they seem to get stuck, the pillager at the end of the city also got stuck". In his clip the taken pillager stood in a nook below a ledge and the red symbiote stood above it: neither could walk to the other, so both waited there for good. Now a taken mob, a risen body or a roaming symbiote that makes no headway for a second and a half toward what it's after (within 14 blocks, with no way there on foot) throws a tendril to a spot beside it and hauls itself over in an arc, only where the arc is clear of walls and roofs, and not again for 3 seconds. The walk-off for idle hosts stays as the fallback.
+- **Rivals go for each other**: a taken mob with nothing to fight now goes for a rival symbiote near it (red against black or white), where before only the red one did and the others stood and waited.
+- Classes: new `power/web/WebSymbioteVault`; `WebInhabit` (rival target, haul, unstick waits out a haul), `WebBehemoth` and `WebSymbioteBlob` (haul), `WebPower` (register).
+- Built; not played.
+
+## 0.33.24 (2026-12-11): F3+F4 game mode switcher works again (#3134)
+
+- **F3 combos mended at every start** (`KeyConflicts.mendDebugKeys`): the debug modifier (the F3 you hold for F3+F4, F3+B, F3+G, F3+T...) goes back on F3 whenever it has no key, and Debug Options comes off F4 whenever it shares the game mode switcher's key. Andy's game had both: the modifier unbound (cause unknown) and Debug Options on F4, so F3+F4 did nothing.
+- **No key question for the F3 debug keys** (`UnboundKeyAsk`): the F3 screen names Debug Options, which the pack leaves unbound, so the "press a key" question could come up for it (most likely how it landed on F4). It never asks about a debug key now.
+- Built; not played.
+
+## 0.33.25 (2026-12-11): Spears held long and couched again, with KSPACK on (#3135)
+
+- **Held spear model** (`client/mixin/SpearHeldModelMixin`, `assets/jaymospowers/items/held/<x>_spear.json`): Andy's
+  clips (2026-12-07) showed the spear "still broken" in first person: short, and couched point-backwards. KSPACK (on
+  for Tiered Shields' textures) replaces the item definitions of all seven of the game's spears, and an untrimmed spear
+  falls back to its flat inventory icon in every view, so the long in-hand model was never drawn and the first-person
+  couch, worked out for that model, laid the icon the wrong way round. In hand, on the body and anywhere else but the
+  inventory, the ground, a frame or a shelf, a spear now reads our own definition, which draws the game's long in-hand
+  model; the inventory keeps KSPACK's trims. The hand-swap dip reads it too, so it keeps the long spear's scale.
+- Spear part of draft PR #2890, moved onto master on its own. Built; not played.
+
+## 0.33.26 (2026-12-11): Crowd fights hold their turns when players are in different dimensions (#3136)
+
+- **Crowds**: with one player in the Overworld and another in the Nether (or the End), each dimension's crowd step let go of every foe that wasn't waiting in its own dimension, so the other crowd's waiting foes were freed for most of every quarter second. They swung out of turn, Kingdoms' fighters among them, and stopped circling because their path was cut each step. Each dimension now only lets go of its own foes (`combat/Crowds`).
+- Built; not played.
+
+## 0.33.27 (2026-12-11): no steel ring from figures on screens (#3144)
+
+- **No more "chainmail" noise in the life story**: Andy heard a loud repeating rattle on "What sets you on the road now?". The start's figure there is your own body, lent the start's sword or tool for each frame of the picture; the world took it back for the next frame, so every frame counted as a weapon drawn and the weapon-draw ring played over and over. Figures drawn on any screen (inventory, H menu, life story) no longer count as drawing a weapon: no draw sound, no draw pose, and the body in the world keeps its own track.
+- Classes: new `GuiFigureMixin` (InventoryScreen's private `extractRenderState(LivingEntity)`, the one path every screen figure takes); `ArmedPose.figureDepth` skips the draw tracking while it's above 0.
+- Built; not played or listened to.
+
+## 0.33.28 (2026-12-11): Foes waiting their turn swing again after a reload (#3138)
+
+- **Foes stuck waiting their turn** (`combat/Crowds`): a foe waiting its turn round a player carries a tag that is saved
+  with it, but the list of who is waiting lives only while it stays loaded. One that was waiting when its chunk unloaded
+  or the server stopped came back still tagged with nothing to take the tag off: it never wound up a blow again, a
+  goal-driven one never closed in, and an MCA villager's brain stayed paused (Kingdoms' turns). Any mob loaded in now has
+  the tag cleared; it waits again only if a crowd puts it back in line. This also clears the same tag left by Kingdoms'
+  Dread on a foe that was still running in fright when it was saved.
+- Built; not played.
+
+## 0.33.29 (2026-12-11): Fold arms gesture on the ] wheel (#3147)
+
+- A "Fold arms" slot in the gestures slice, shown only to illager-born players (Kingdoms shares the check and the action).
+- Built; not played.

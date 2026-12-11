@@ -23,7 +23,9 @@ abstract class McaGuardFoesMixin {
 		at = @At("RETURN"), cancellable = true)
 	private static void jaymoskingdoms$foes(LivingEntity entity, LivingEntity guard, Optional<Player> followed, Optional<Integer> configured,
 		CallbackInfoReturnable<Integer> cir) {
-		if (guard != null && (com.jaymoskingdoms.SwornCaptains.spares(guard, entity) || com.jaymoskingdoms.InBalming.spares(guard, entity)
+		if (guard != null && (com.jaymoskingdoms.Golemworks.atPeace(guard, entity)
+			// (Andy, 2026-12-11) nor ever a town's golem, even one a stray blow has set on them (Golemworks#atPeace)
+			|| com.jaymoskingdoms.SwornCaptains.spares(guard, entity) || com.jaymoskingdoms.InBalming.spares(guard, entity)
 			|| com.jaymoskingdoms.OgreHolds.spares(guard, entity) || com.jaymoskingdoms.Downed.holdsFire(guard, entity)
 			// (am-sieges, am-whiteflag, am-colours) nor one a siege spares, one under a white flag, one passing in its colours
 			|| com.jaymoskingdoms.Sieges.spares(guard, entity) || com.jaymoskingdoms.WhiteFlags.spares(guard, entity)

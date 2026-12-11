@@ -91,7 +91,88 @@ public final class Climbing {
 				count = add(acc, out, count, side.below());
 			}
 		}
-		return count;
+		// and never a step through the plate a trapdoor stands as once it's open
+		return unplated(ctx, out, count, pos);
+	}
+
+	/**
+	 * Andy (2026-12-11, Stamen on Selholm's watchtower: "he cant seem to navigate down the ladder toward it"). The tower's
+	 * ladder comes up through a spruce trapdoor facing east, and an open trapdoor is a plate standing on the side of its block
+	 * away from its facing: this one's west side. The path down went in from the west, so the hatch was opened and Stamen
+	 * walked into its plate until he gave the creeper up as out of reach ({@code Senses}), saw it again, and so on: a cry, and
+	 * "That's Creeper seen off", over and over. Paths planned both by ours ({@link #neighbors}) and by MCA's own climbing
+	 * ({@code McaPathPlateMixin}) went that way.
+	 * <p>
+	 * Here {@code out}'s first {@code count} steps from {@code from} lose any sideways step that crosses such a plate: out of a
+	 * trapdoor's block, or into one, through the side its plate stands on, where the trapdoor is open, or is to be opened on
+	 * the way (at head height, over a ladder, or dropped through: {@link Doorways}). One only walked across shut is no plate.
+	 */
+	public static int unplated(@Nullable PathfindingContext ctx, Node[] out, int count, Node from) {
+		if (ctx == null) {
+			return count;
+		}
+		int kept = 0;
+		for (int i = 0; i < count; i++) {
+			Node n = out[i];
+			if (n == null || !plated(ctx, from, n)) {
+				out[kept++] = n;
+			}
+		}
+		for (int i = kept; i < count; i++) {
+			out[i] = null;
+		}
+		return kept;
+	}
+
+	/** The step {@code from} → {@code to} crosses an open (or to be opened) trapdoor's plate. */
+	private static boolean plated(PathfindingContext ctx, Node from, Node to) {
+		int dx = to.x - from.x, dz = to.z - from.z;
+		if (Math.abs(dx) + Math.abs(dz) != 1) {
+			return false;
+		}
+		Direction d = Direction.getApproximateNearest(dx, 0.0, dz);
+		int top = Math.max(from.y, to.y) + 1;
+		BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+		for (int y = Math.min(from.y, to.y); y <= top; y++) {
+			// out of its own column, through the side it leaves by
+			p.set(from.x, y, from.z);
+			if (y >= from.y && y <= from.y + 1 && plate(ctx, p, y == from.y + 1, from.y, to.y) && platedSide(ctx, p, ctx.getBlockState(p), d)) {
+				return true;
+			}
+			// into the next, through the side it comes in by
+			p.set(to.x, y, to.z);
+			if (y >= from.y && plate(ctx, p, y >= Math.max(from.y, to.y) + 1, from.y, to.y) && platedSide(ctx, p, ctx.getBlockState(p), d.getOpposite())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The trapdoor at {@code p} is a plate for this step: open already, or shut but to be opened on the way (at head height,
+	 * over a ladder, or one the step drops through from {@code fromY} to {@code toY}).
+	 */
+	private static boolean plate(PathfindingContext ctx, BlockPos p, boolean head, int fromY, int toY) {
+		BlockState s = ctx.getBlockState(p);
+		if (!hatch(s)) {
+			return false;
+		}
+		return s.getValue(TrapDoorBlock.OPEN) || head || climbable(ctx.getBlockState(p.below())) || toY < fromY && p.getY() == fromY;
+	}
+
+	/** A wooden trapdoor at {@code p} (shut or open) whose plate, open, stands hard against its {@code face} side (read from its own open shape). */
+	static boolean platedSide(PathfindingContext ctx, BlockPos p, BlockState s, Direction face) {
+		if (!hatch(s)) {
+			return false;
+		}
+		net.minecraft.world.phys.shapes.VoxelShape open = s.setValue(TrapDoorBlock.OPEN, true).getCollisionShape(ctx.level(), p);
+		if (open.isEmpty()) {
+			return false;
+		}
+		AABB b = open.bounds();
+		Direction.Axis axis = face.getAxis();
+		double lo = axis.choose(b.minX, b.minY, b.minZ), hi = axis.choose(b.maxX, b.maxY, b.maxZ);
+		return face.getAxisDirection() == Direction.AxisDirection.NEGATIVE ? lo < 0.25 && hi < 0.5 : hi > 0.75 && lo > 0.5;
 	}
 
 	/** A climbable block at {@code p}, or a wooden trapdoor over one. */

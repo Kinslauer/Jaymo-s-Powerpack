@@ -722,6 +722,36 @@ public final class NetherForts {
 		}
 	}
 
+	/**
+	 * (Andy 2026-12-11, the Hornkin-born's start: LifeStory) the standing Hornkin war fort nearest {@code from} whose gate
+	 * passes {@code free}, or null.
+	 */
+	public static @Nullable Fort hornkinNear(ServerLevel nether, BlockPos from, java.util.function.Predicate<BlockPos> free) {
+		Fort best = null;
+		double bestD = Double.MAX_VALUE;
+		for (Fort f : standing(nether)) {
+			if (f.side() != HORNKIN || !free.test(f.center())) {
+				continue;
+			}
+			double d = f.center().distSqr(from);
+			if (d < bestD) {
+				best = f;
+				bestD = d;
+			}
+		}
+		return best;
+	}
+
+	/** (The Hornkin-born's start) a war fort raised now near {@code at}, its land already made, with its piglin rivals; null if no ground fits. */
+	public static @Nullable Fort raiseFor(ServerLevel nether, BlockPos at) {
+		return foundPair(nether, at, at.getY(), true);
+	}
+
+	/** (The Hornkin-born's start) where one of {@code fort}'s own stands inside its gate. */
+	public static BlockPos inside(Fort fort) {
+		return gateInside(fort);
+	}
+
 	private static BlockPos gateInside(Fort fort) {
 		return fort.center().relative(fort.gate(), (fort.side() == HORNKIN ? FortBuildings.FORT_RADIUS : FortBuildings.CAMP_RADIUS) - 2).above();
 	}

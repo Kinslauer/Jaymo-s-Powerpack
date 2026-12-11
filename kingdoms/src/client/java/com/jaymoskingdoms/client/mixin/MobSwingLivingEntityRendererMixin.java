@@ -82,6 +82,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.StakeLayer.extract(entity, state);
 		com.jaymoskingdoms.client.StakeStruggle.extract(entity, state, partialTicks);
 		com.jaymoskingdoms.client.BioForms.extract(entity, state);
+		com.jaymoskingdoms.client.IllagerPlayerBody.extract(entity, state);
 		com.jaymoskingdoms.client.ManaClient.extract(entity, state);
 		// (0.7.479) a corpse's body, drawn outside the world: found again by its id (MCA's skin colour)
 		com.jaymoskingdoms.client.DrawnBodies.drawn(entity);
@@ -99,6 +100,7 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.SeaParts.extract(entity, state);
 		// the snouts, beaks, fangs and horns of the looks whose faces were only painted
 		com.jaymoskingdoms.client.FaceParts.extract(entity, state);
+		com.jaymoskingdoms.client.HornkinPlayerLook.extract(entity, state);
 		com.jaymoskingdoms.client.TinkererOutfit.extract(entity, state);
 		// what they wear in the harness (HeraldryLayer, UnderArmourLayer)
 		com.jaymoskingdoms.client.HeraldryLayer.extract(entity, state);

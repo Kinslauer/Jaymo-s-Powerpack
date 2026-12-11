@@ -287,7 +287,7 @@ public final class IllagerTongue {
 
 	/** {@code player}'s points in the tongue (creative and spectators know it all). */
 	public static int points(Player player) {
-		if (player.isCreative() || player.isSpectator()) {
+		if (player.isCreative() || player.isSpectator() || IllagerBlood.has(player)) {
 			return FLUENT;
 		}
 		return Math.min(FLUENT, player.getAttachedOrElse(POINTS, 0));

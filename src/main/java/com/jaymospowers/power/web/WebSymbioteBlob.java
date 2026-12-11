@@ -473,6 +473,8 @@ public class WebSymbioteBlob extends PathfinderMob {
 		if (this.tickCount % SCAN_EVERY == 0 && this.grudge == null && this.pursuing == null) {
 			this.quarry = findHost(level);
 		}
+		// stuck short of what it's after (a host up a ledge, a rival over a wall): it throws a tendril and hauls itself over
+		WebSymbioteVault.chase(level, this, this.fleeFrom == null && !this.isOnFire() ? this.quarry : null);
 		boolean moving = this.getDeltaMovement().horizontalDistanceSqr() > 1.0E-4;
 		if (moving && Soundscape.due(this, "symbiote.blob", 7, 14)) {
 			Soundscape.play(level, this.position(), SoundSource.HOSTILE, WebSymbiote.SQUELCH.louder(0.9F).pitched(0.6F));

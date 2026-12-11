@@ -445,6 +445,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		ValorWingsLook.register();
 		// 0.7.79: every other heritage's look (Heartlander and Warrior-born aside)
 		HeritageLooks.register();
+		IllagerPlayerBody.register();
 		ManaClient.register();
 		// 0.7.415: the moon-cursed's red screen under a blood moon
 		MoonCurseClient.register();
@@ -474,6 +475,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		FaceParts.register();
 		// (0.7.292) goblins and orcs as MCA villagers
 		GreenskinLooks.register();
+		// a Hornkin player's bull head
+		HornkinPlayerLook.register();
 		// (0.7.616, Rivals patch 1) the marks captains carry back
 		CaptainMarks.register();
 		StoryChains.register();

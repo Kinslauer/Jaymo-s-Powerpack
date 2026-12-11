@@ -323,6 +323,8 @@ public final class VillagerHeritage {
 				case HOLLOW -> 0;
 				// (Andy's nanite pick Q2) the Swarm is a copied mind, not a bloodline: never born to anyone
 				case SWARM -> 0;
+				// (Andy 2026-12-11) the Hornkin and the illagers are never village-born: only a born one's children carry them
+				case HORNKIN, ILLAGER -> 0;
 			};
 			weights[i] = w;
 			total += w;

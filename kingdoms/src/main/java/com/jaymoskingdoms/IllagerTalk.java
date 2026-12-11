@@ -449,6 +449,8 @@ public final class IllagerTalk {
 		}
 		int tick = level.getServer().getTickCount();
 		TALKS.put(player.getUUID(), new Talk(illager.getId(), attitude, tick));
+		// (Andy 2026-12-11) a talk with an illager opens the illager-born's start (RaisedPeoples)
+		RaisedPeoples.meet(player, illager);
 		if (attitude == Attitude.HOSTILE) {
 			HEARING.put(illager, new Hearing(player.getUUID(), tick + HEAR_TICKS));
 			if (illager.getTarget() == player) {

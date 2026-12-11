@@ -222,6 +222,8 @@ public final class WebBehemoth {
 		}
 		lash(level, host, now);
 		fury(level, host, target, now);
+		// (stuck short of it, up a ledge or over a wall: it hauls itself over, WebSymbioteVault)
+		WebSymbioteVault.chase(level, host, host.getTarget());
 		if (red(host)) {
 			WebRedHunt.tick(level, host);
 		}

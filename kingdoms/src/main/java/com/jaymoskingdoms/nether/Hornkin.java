@@ -259,7 +259,7 @@ public class Hornkin extends Monster implements RangedAttackMob {
 		if (this.admiring() || this.routed() || this.homeward || !(target instanceof Player player)) {
 			return false;
 		}
-		if (!this.zombified() && Heritage.is(player, Heritage.Kind.EMBERBORN)) {
+		if (!this.zombified() && (Heritage.is(player, Heritage.Kind.EMBERBORN) || com.jaymoskingdoms.HornkinBlood.kin(player))) {
 			return false;
 		}
 		return this.distanceTo(player) <= SIGHT || !this.zombified() && wearsGold(player);
