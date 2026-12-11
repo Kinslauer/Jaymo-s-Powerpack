@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 06:12). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 06:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3134 F3+F4 game mode switcher works again (Powers, 2026-12-11)
 - [ ] #3133 symbiotes haul themselves up to what they can't walk to (Powers, 2026-12-11)
 - [ ] #3131 symbiotes absorb a beaten rival; hosts don't stand stuck (Powers, Kitchen, 2026-12-11)
 - [ ] #3129 a tap loots any corpse, falling, dying or slumped against a wall (Kitchen, 2026-12-11)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3037 The sea really rises and falls (off by default) (Powers, Kingdoms, 2026-12-09)
 - [ ] #3035 boats out to the Tideborn isles, isle charts, warm-sea galleys (Kingdoms, 2026-12-09)
 - [ ] #3034 The tinkered dagger is the tinkered knife (Powers, Kitchen, 2026-12-09)
-- [ ] #3033 Solar day 7: the sky from each far world, and sun and night strength off home (Powers, 2026-12-09)
-- …and 1286 older ones.
+- …and 1287 older ones.
 
 ## Health
 
