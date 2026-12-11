@@ -192,8 +192,10 @@ public final class Crowds {
 				}
 			}
 		}
+		// Each dimension's step looks only at its own foes: the waiting list is shared, and a step that let go of every
+		// foe not waiting here freed the other dimension's whole crowd whenever two players fought in different ones.
 		for (Mob m : List.copyOf(WAITING)) {
-			if (!waitingNow.contains(m)) {
+			if (m.level() == level && !waitingNow.contains(m)) {
 				m.removeTag(WAITING_TAG);
 				WAITING.remove(m);
 			}
