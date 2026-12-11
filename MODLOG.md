@@ -14317,3 +14317,8 @@ Several powers could crash the server when one of their moves set off another in
 - `/tides lag` now also says the sea height in use and how it was found (and what the world's settings say when they differ), plus how many open-sea columns the last survey found, so a wrong height shows straight away.
 - `Stacked.seaLevel` no longer keeps the level's own sea level for good if it was asked before the stack could be read.
 - Built; checked by compiling. Not run in a stacked world.
+
+## 0.33.34 (2026-12-11): Living seas - four ocean mods (#3166)
+
+- Ships four ocean mods unchanged (build.gradle packMods): Sea Life 26.3.0 (MIT, Fuzss; about 40 biome fish, rays, anglerfish, a fish trap and hatchery), Fish of Thieves 26.3.1.3 (MIT; Sea of Thieves' fish), Hopo Better Underwater Ruins 1.2.9 (sunken cities, ruins and fossils) and Underwater Village 1.0.0 (CC0; sea-floor gates, houses, temples, a library, tower and dungeon, home to the wild Tideborn in Jaymo's Kingdoms).
+- checkPackMods passes (669 mods' needs met). Not booted with the full pack.
