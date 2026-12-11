@@ -19,3 +19,4 @@ suggested_owns: []
 - Operational task only: no code changes, mod changes, new world, deployment or PR.
 - Use the existing Deck watchdog procedure in `references/deck-server.md`: `watchdog.sh on`, then read back `watchdog.sh status` and the server log/process state.
 - Youth filed the current crash separately as `server-crash-2026-12-08-0825`; do not fold diagnosis into this task.
+- 2026-12-10 21:55 Claude (board pass 2026-12-10): operational task, finished 2026-12-08 (watchdog enabled and active, fresh Done line at 8:28 AM, no GAVE UP). No PR to review: done.
