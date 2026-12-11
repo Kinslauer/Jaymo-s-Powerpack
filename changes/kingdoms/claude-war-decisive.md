@@ -10,4 +10,8 @@
   whose sides have become one (`Wars.oneSide`); a pair whose war just ended that way can't be put at war again for two
   minutes. A realm that becomes a fiefdom by losing its seat drops its pledge (`GreatWars.unpledge`); a fiefdom and its
   overlord are allied again when a war between them is lifted.
+- **Worlds already caught in the loop mend themselves**: within seconds of loading, a war that only repeats an older war
+  already setting the same two realms against each other is folded into that war, with nothing paid or taken, and a
+  fiefdom drops a pledge it still held to a side of a war (its overlord's side decides now).
+  (`Wars.absorbDuplicates`, `GreatWars.dropFiefPledges`, every 5 seconds with the war check.)
 - Built; not played.

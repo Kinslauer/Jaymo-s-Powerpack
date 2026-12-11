@@ -457,6 +457,35 @@ final class GreatWars {
 		}
 	}
 
+	/**
+	 * Drops every pledge held by a realm that now has an overlord: a fiefdom fights under its overlord's side, as
+	 * {@link #unpledge} does when a seat is taken. Clears pledges left in older saves, where a pledged realm became a
+	 * fiefdom without losing its pledge (still counted in {@link #allies} for upkeep and reparations, and back in force
+	 * if it were ever freed). Does nothing when there are none.
+	 */
+	static void dropFiefPledges(MinecraftServer server) {
+		Map<String, Pledge> pledges = ledger(server).pledges();
+		List<String> fiefs = new ArrayList<>();
+		for (String key : pledges.keySet()) {
+			Faction f = Factions.get(server, Integer.parseInt(key));
+			if (f != null && f.overlord() >= 0) {
+				fiefs.add(key);
+			}
+		}
+		if (fiefs.isEmpty()) {
+			return;
+		}
+		edit(server, l -> {
+			Map<String, Pledge> kept = new HashMap<>(l.pledges());
+			kept.keySet().removeAll(fiefs);
+			return withPledges(l, Map.copyOf(kept));
+		});
+		for (String key : fiefs) {
+			JaymosKingdoms.LOGGER.info("Dropped the war pledge of {}, a fiefdom now", Wars.name(server, Integer.parseInt(key)));
+		}
+		Wars.syncRelations(server);
+	}
+
 	/** The principal {@code faction} (a realm at the head of its own side) is pledged to, or -1. */
 	static int pledgedTo(MinecraftServer server, int faction) {
 		Pledge p = ledger(server).pledges().get(Integer.toString(faction));

@@ -303,6 +303,50 @@ public final class Wars {
 		return theirs != null && enemies(server, theirs.id(), faction.id());
 	}
 
+	/**
+	 * The older war under way that already sets {@code war}'s two principals against each other (through pledges or
+	 * fiefdoms, or as its own principals), or null. Such a war only repeats that one: the pair is fought out there.
+	 * Only a war booked earlier (a lower id) counts, so of two such wars the older one stands. A war between two free,
+	 * unpledged realms can't be one: no older war has them on opposite sides unless it is a war between the two.
+	 */
+	static @Nullable War absorbedBy(MinecraftServer server, War war) {
+		int p = war.attacker().principal(), q = war.defender().principal();
+		for (War older : WarData.wars(server)) {
+			if (older.id() >= war.id() || !older.active()) {
+				continue;
+			}
+			int sp = sideOf(server, older, p), sq = sideOf(server, older, q);
+			if (sp >= 0 && sq >= 0 && sp != sq) {
+				return older;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Ends each war that only repeats an older war under way ({@link #absorbedBy}), quietly: struck from the book with
+	 * no tribute, land, truce or spoils, its banners dropped, wagers on it handed back. Clears duplicates the old adopt
+	 * step booked between realms pledged to two sides of one war; the pairs stay at war in the older war.
+	 */
+	private static void absorbDuplicates(MinecraftServer server) {
+		List<War> wars = new ArrayList<>(WarData.wars(server));
+		wars.sort(Comparator.comparingInt(War::id));
+		for (War war : wars) {
+			if (WarData.war(server, war.id()) == null) {
+				continue;
+			}
+			War into = absorbedBy(server, war);
+			if (into == null) {
+				continue;
+			}
+			String a = name(server, war.attacker().principal()), d = name(server, war.defender().principal());
+			JaymosKingdoms.LOGGER.info("War {} ({} and {}) folded into war {} ({} and {}), which already sets them against each other", war.id(), a, d,
+				into.id(), name(server, into.attacker().principal()), name(server, into.defender().principal()));
+			end(server, war, Component.translatable("message.jaymoskingdoms.war.ended_absorbed", a, d,
+				name(server, into.attacker().principal()), name(server, into.defender().principal())));
+		}
+	}
+
 	/** War-time goals (from {@link Folk#registerGoals}): fighting folk attack the folk of realms at war with theirs, and those realms' sworn players. */
 	static void addGoals(Folk folk, GoalSelector targets) {
 		targets.addGoal(2, new NearestAttackableTargetGoal<>(folk, Folk.class, true,
@@ -485,6 +529,9 @@ public final class Wars {
 	}
 
 	private static void check(MinecraftServer server, ServerLevel level, long now) {
+		// leftovers of the old adopt step in existing saves: fiefdoms' pledges, and wars that only repeat an older one
+		GreatWars.dropFiefPledges(server);
+		absorbDuplicates(server);
 		boolean begun = false;
 		for (War war : List.copyOf(WarData.wars(server))) {
 			Faction a = Factions.get(server, war.attacker().principal());
