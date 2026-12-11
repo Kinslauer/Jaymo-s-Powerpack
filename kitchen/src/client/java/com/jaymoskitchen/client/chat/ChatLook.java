@@ -14,6 +14,11 @@ import net.minecraft.network.chat.Component;
  * does in play, at your own sensitivity and invert settings; the wheel and Page Up/Down still scroll the chat. And
  * when new lines come in while you're scrolled back reading, a small "new lines below" mark sits under the chat until
  * you scroll down to them or close it (closing chat always takes you back to the newest).
+ * <p>
+ * Andy, the same day: "you should be able to scroll past any new messages so the screen is black or disable it with
+ * nohud". Scrolling down past the newest line empties the chat row by row (ChatScrollPastMixin, counted in
+ * {@link #below}), and F1, the hide-HUD key, works with chat open too: while the HUD is hidden the open chat draws only
+ * its typing box (ChatScreenLookMixin).
  */
 public final class ChatLook {
 	/** The mark's colour: a warm gold, readable over the chat's backing. */
@@ -21,7 +26,23 @@ public final class ChatLook {
 	/** The backing behind the mark, as the chat lines' own. */
 	private static final int MARK_BACK = 0x90000000;
 
+	/** Rows emptied at the bottom of the open chat by scrolling down past the newest line. */
+	private static int below;
+
 	private ChatLook() {
+	}
+
+	public static int below() {
+		return below;
+	}
+
+	public static void below(int rows) {
+		below = Math.max(0, rows);
+	}
+
+	/** The open chat draws no lines while the HUD is hidden (F1). */
+	public static boolean hidden() {
+		return Minecraft.getInstance().gui.hud.isHidden();
 	}
 
 	/** A drag with chat open that nothing on the screen took: turn the player as the mouse would in play. */
@@ -44,7 +65,7 @@ public final class ChatLook {
 	/** Under the open chat, between the last line and the typing box: "new lines below" while scrolled back past them. */
 	public static void mark(GuiGraphicsExtractor graphics, Font font, int screenHeight) {
 		ChatComponentAccessor chat = (ChatComponentAccessor) Minecraft.getInstance().gui.hud.getChat();
-		if (chat.jaymoskitchen$scrollPos() <= 0 || !chat.jaymoskitchen$newSinceScroll()) {
+		if (hidden() || chat.jaymoskitchen$scrollPos() <= 0 || !chat.jaymoskitchen$newSinceScroll()) {
 			return;
 		}
 		Component text = Component.translatable("chat.jaymoskitchen.new_lines_below");
