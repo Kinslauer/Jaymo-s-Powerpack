@@ -710,6 +710,8 @@ public final class Heritage {
 		HornkinBlood.attributes(player, kind);
 		// the illager-born's height
 		IllagerBlood.attributes(player, kind);
+		// a born orc's bigger body
+		RaisedPeoples.attributes(player, kind);
 		// (0.7.214) the variant's trait
 		HeritageVariants.traits(player);
 		// (0.7.490) and the kit's gifts and flaws that are plain attributes

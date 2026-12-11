@@ -244,6 +244,10 @@ public final class Barbarians {
 	/** {@code camp} (a barbarian camp or a pirate cove) lets {@code player} be: an outlaw to it ({@link #outlaw}) it has no grudge with. */
 	public static boolean spares(ServerPlayer player, int camp) {
 		MinecraftServer server = player.level().getServer();
+		if (RaisedPeoples.raisedAt(player, camp) && !exposed(player, camp)) {
+			// (Andy 2026-12-11) the Scalebound its sellswords raised: one of the camp's own, unless they struck one of its people
+			return true;
+		}
 		return server != null && sparingCamp(server, camp)
 			&& (passesFor(player, camp) || outlaw(player, camp) && Reputation.get(player, camp) > Reputation.HOSTILE);
 	}

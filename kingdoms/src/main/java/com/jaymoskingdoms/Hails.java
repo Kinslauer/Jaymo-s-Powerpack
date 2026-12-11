@@ -423,7 +423,9 @@ public final class Hails {
 		// (a Z Fighter foe of Jaymo's Powers stopped to talk before the fight, PowersCompat#WORDS_TAG, hears too)
 		// ((Andy, 2026-12-03) a captive still in chains hears you too, though they've no AI to turn their head: PrisonTalk)
 		// ((Z Fighter beat sheet V5) and one beaten who still holds words: the Master of the Abyss's last offer, made from the floor)
-		return who instanceof Mob mob && (Temperaments.humanoid(mob) || mob.entityTags().contains(PowersCompat.WORDS_TAG)) && !mob.isSleeping()
+		// ((Andy 2026-12-11) a Hornkin of the wastes and a scalebane sellsword hear a hail too, so they can be met: RaisedPeoples)
+		return who instanceof Mob mob && (Temperaments.humanoid(mob) || mob.entityTags().contains(PowersCompat.WORDS_TAG) || RaisedPeoples.hailable(mob))
+			&& !mob.isSleeping()
 			&& (!Downed.isDowned(mob) || mob.entityTags().contains(PowersCompat.WORDS_TAG))
 			&& (Captives.bound(mob) || !mob.isNoAi() && !mob.hasAttached(Captives.CAPTIVE)) && !Thralls.isThrall(mob);
 	}
@@ -886,6 +888,8 @@ public final class Hails {
 		}
 		// (a word back answers whatever they'd brought up with you: Mentions)
 		Mentions.answered(player, who);
+		// (Andy 2026-12-11) a word with one of a people opens their start (RaisedPeoples)
+		RaisedPeoples.meet(player, who);
 		if (act.topic == Topic.SIGNS) {
 			DeepbornSigns.perform(player, who, act);
 			return;

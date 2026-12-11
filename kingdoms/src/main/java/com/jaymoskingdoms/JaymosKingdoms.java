@@ -720,6 +720,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		TribePacts.register();
 		Tails.register();
 		GreenskinLife.register();
+		RaisedPeoples.register();
 		FrostPrison.register();
 		SorcererJump.register();
 		FrostTech.register();

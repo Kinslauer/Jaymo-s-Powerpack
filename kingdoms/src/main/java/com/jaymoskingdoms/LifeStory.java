@@ -275,7 +275,11 @@ public final class LifeStory {
 	/** (0.7.443) The heritages that can take the greenskin road: those that pass for human (not the Tideborn, Stoneborn, Warrior-born, Sylvan, Bio-built, (0.7.490) Beastfolk or Hollow). */
 	static final Set<Heritage.Kind> GREENSKIN_KINDS = java.util.Collections.unmodifiableSet(java.util.EnumSet.complementOf(java.util.EnumSet.of(
 		Heritage.Kind.TIDEBORN, Heritage.Kind.STONEBORN, Heritage.Kind.WARRIORBORN, Heritage.Kind.SYLVAN, Heritage.Kind.BIOBUILT, Heritage.Kind.GOBLIN,
-		Heritage.Kind.ORC, Heritage.Kind.BEASTFOLK, Heritage.Kind.HOLLOW)));
+		Heritage.Kind.ORC, Heritage.Kind.BEASTFOLK, Heritage.Kind.HOLLOW, Heritage.Kind.HORNKIN, Heritage.Kind.ILLAGER)));
+	/** (Andy 2026-12-11) The Hornkin-born's war fort: the land made round it before they wake (chunks; a fort rising needs its rivals' too). */
+	static final int HORNKIN_LAND = 8;
+	/** (Andy 2026-12-11) The peoples' kits: a Hornkin's gold nuggets, an illager's crossbow bolts, a Scalebound's arrows. */
+	static final int HORNKIN_GOLD = 6, ILLAGER_BOLTS = 12, SCALEBANE_ARROWS = 16;
 	/** A matching start takes this off the power's wait (ticks): a day. */
 	static final int ECHO_TICKS = 24000;
 	/** (0.7.451) "Let fate decide": how its pick is shown across the screen on waking (ticks to fade in, to stay, to fade out). */
@@ -363,6 +367,8 @@ public final class LifeStory {
 		TERMS.put(Start.CHAINED, new Terms(Mark.VERY_HARD, 0));
 		TERMS.put(Start.CAST_OUT, new Terms(Mark.VERY_HARD, 0));
 		TERMS.put(Start.GREENSKIN, new Terms(Mark.HARD, 0));
+		// (Andy's h3) born in a haven: hard, no coin
+		TERMS.put(Start.HAVEN, new Terms(Mark.HARD, 0));
 		TERMS.put(Start.ROCK_BOTTOM, new Terms(Mark.CRUEL, 0));
 		// (0.7.414) the kit roads
 		TERMS.put(Start.HEIRLOOM, new Terms(Mark.HARD, 0));
@@ -384,7 +390,9 @@ public final class LifeStory {
 	static final java.util.Map<Start, Integer> FATE_ODDS = new java.util.EnumMap<>(Start.class);
 
 	static {
-		FATE_ODDS.put(Start.VILLAGE, 8);
+		// (Andy's r3: fate gives each new road at 1 in 100; the village gave up the one for the haven's)
+		FATE_ODDS.put(Start.VILLAGE, 7);
+		FATE_ODDS.put(Start.HAVEN, 1);
 		FATE_ODDS.put(Start.CITY, 6);
 		FATE_ODDS.put(Start.WILD, 6);
 		FATE_ODDS.put(Start.SHIPWRECK, 6);
@@ -526,8 +534,10 @@ public final class LifeStory {
 				case VERDANT -> Set.of(Heritage.Kind.VERDANT);
 				case DEMON -> Set.of(Heritage.Kind.EMBERBORN);
 				case CAST_OUT -> Set.of(Heritage.Kind.BIOBUILT);
-				// (0.7.443) a half-orc or a goblin-raised human: one who passes for human
-				case GREENSKIN -> GREENSKIN_KINDS;
+				// (0.7.443) a half-orc or a goblin-raised human: one who passes for human; (Andy 2026-12-11) now any blood takes
+				// the card, and each people on its page says who it is for (RaisedPeoples.People#fits)
+				// (Andy's h1) born in a haven: the eight bloods that keep havens
+				case HAVEN -> RaisedPeoples.HAVEN_KINDS;
 				case LAB -> LAB_KINDS;
 				case null, default -> Set.of();
 			};
@@ -713,7 +723,9 @@ public final class LifeStory {
 				Answer.road(Start.AFTERLIFE, Items.TOTEM_OF_UNDYING),
 				Answer.road(Start.FATE, Items.ENDER_EYE),
 				Answer.road(Start.MONSTERBORN, Items.BONE),
-				Answer.road(Start.WRITTEN, Items.CAMPFIRE)));
+				Answer.road(Start.WRITTEN, Items.CAMPFIRE),
+				// (Andy 2026-12-11) born in a haven of your own blood (RaisedPeoples)
+				Answer.road(Start.HAVEN, Items.LANTERN)));
 			// (gb-faith) the eight patrons, each drawn by its own shrine glyph on the page (the item is the fallback picture)
 			FAITH.answers.addAll(List.of(
 				Answer.faith(Patron.HEARTHKEEPER, Items.CAMPFIRE),
@@ -981,7 +993,7 @@ public final class LifeStory {
 	 * {@code sparks}: the ideal, bond and flaw picked, a position 1-3 in each offered list, 3 bits apiece ({@link Sparks#choose}).
 	 */
 	public record Live(List<Integer> answers, int raisedRealm, int roadRealm, int look, int option, int heritage, int cls, int gender, int flaws, int switches,
-		int sparks) implements CustomPacketPayload {
+		int sparks, int people) implements CustomPacketPayload {
 		public static final Type<Live> TYPE = new Type<>(JaymosKingdoms.id("story_live"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Live> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
@@ -999,6 +1011,7 @@ public final class LifeStory {
 				buf.writeVarInt(p.flaws);
 				buf.writeVarInt(p.switches);
 				buf.writeVarInt(p.sparks);
+				buf.writeVarInt(p.people + 1);
 			}, buf -> {
 				int n = Math.min(buf.readVarInt(), Question.values().length);
 				List<Integer> answers = new ArrayList<>(n);
@@ -1006,7 +1019,7 @@ public final class LifeStory {
 					answers.add(buf.readVarInt() - 1);
 				}
 				return new Live(List.copyOf(answers), buf.readVarInt() - 1, buf.readVarInt() - 1, buf.readVarInt(), buf.readVarInt() - 1,
-					buf.readVarInt() - 1, buf.readVarInt() - 1, buf.readVarInt() - 1, buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
+					buf.readVarInt() - 1, buf.readVarInt() - 1, buf.readVarInt() - 1, buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt() - 1);
 			});
 
 		@Override
@@ -1051,9 +1064,10 @@ public final class LifeStory {
 	 * (0.7.356) Player → server: the road, told after MCA's creator ({@link #roadOwed}). {@code road}: the answer's index;
 	 * {@code roadRealm}: the realm named for a banished or sworn start (-1: none); {@code look}: the look of a heritage the
 	 * road makes you (the afterlife's); {@code tone}: (0.7.474) a half-orc's skin on the greenskin road's slider
-	 * ({@link GreenskinLife#TONE}).
+	 * ({@link GreenskinLife#TONE}); {@code people}: (Andy 2026-12-11) the people picked on the "Raised by another people"
+	 * card's page ({@link RaisedPeoples.People} ordinal, -1: none).
 	 */
-	public record Road(int road, int roadRealm, int look, float tone) implements CustomPacketPayload {
+	public record Road(int road, int roadRealm, int look, float tone, int people) implements CustomPacketPayload {
 		public static final Type<Road> TYPE = new Type<>(JaymosKingdoms.id("story_road_pick"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Road> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
@@ -1061,7 +1075,8 @@ public final class LifeStory {
 				buf.writeVarInt(p.roadRealm + 1);
 				buf.writeVarInt(p.look);
 				buf.writeFloat(p.tone);
-			}, buf -> new Road(buf.readVarInt() - 1, buf.readVarInt() - 1, buf.readVarInt(), buf.readFloat()));
+				buf.writeVarInt(p.people + 1);
+			}, buf -> new Road(buf.readVarInt() - 1, buf.readVarInt() - 1, buf.readVarInt(), buf.readFloat(), buf.readVarInt() - 1));
 
 		@Override
 		public Type<Road> type() {
@@ -1288,7 +1303,7 @@ public final class LifeStory {
 				player.removeAttached(SKIPPED);
 				for (int i = 0; i < Question.ROAD.answers.size(); i++) {
 					if (Question.ROAD.answers.get(i).start == Start.FATE) {
-						road(player, new Road(i, -1, 0, GreenskinLife.TONE_DEFAULT));
+						road(player, new Road(i, -1, 0, GreenskinLife.TONE_DEFAULT, -1));
 					}
 				}
 				if (!roadOwed(player)) {
@@ -1446,16 +1461,32 @@ public final class LifeStory {
 			refuse(player, "road");
 			return;
 		}
+		// (Andy 2026-12-11) the people picked on the "Raised by another people" card's page, one met and fit for the blood; a
+		// haven's card only for a blood whose own have been met (RaisedPeoples)
+		RaisedPeoples.People people = null;
+		if (road != null && road.start == Start.GREENSKIN) {
+			people = RaisedPeoples.pick(server, player, live.people(), heritage);
+			if (people == null) {
+				refuse(player, "road");
+				return;
+			}
+		}
+		if (road != null && road.start == Start.HAVEN && !RaisedPeoples.havenOpen(server, player, heritage)) {
+			refuse(player, "road");
+			return;
+		}
+		Heritage.Kind made = road == null ? null : RaisedPeoples.made(road, people);
 		// (0.7.501) an earned blood (the Bio-built's vats) is only born to one it has woken in, unless the road makes another
-		if ((road == null || road.makes() == null) && !Heritage.unlocked(player, heritage)) {
+		if (made == null && !Heritage.unlocked(player, heritage)) {
 			refuse(player, "blood");
 			return;
 		}
-		if (road != null && road.makes() != null) {
-			heritage = road.makes();
+		if (made != null) {
+			heritage = made;
 			// (no toast: the player picked this road themselves)
 			Heritage.unlockQuietly(player, heritage);
 		}
+		RaisedPeoples.raised(player, people);
 		// (Andy, 2026-11-17) a bound blood's faith is its patron's, whatever page came back (Faiths.bound)
 		Patron bound = Faiths.bound(heritage);
 		if (bound != null) {
@@ -1504,7 +1535,7 @@ public final class LifeStory {
 		Heritage.set(player, heritage);
 		// (0.7.509) the patron of their blood is known; a devout upbringing starts sworn
 		Patrons.storyStart(player);
-		HeritageVariants.choose(player, heritage, live.look());
+		HeritageVariants.choose(player, heritage, RaisedPeoples.look(people, heritage, live.look()));
 		if (classless) {
 			Classes.setNone(player);
 		} else {
@@ -1598,10 +1629,30 @@ public final class LifeStory {
 			refuse(player, "realm");
 			return;
 		}
-		if (road.makes() != null && heritage != road.makes()) {
-			Heritage.unlockQuietly(player, road.makes());
-			Heritage.set(player, road.makes());
-			HeritageVariants.choose(player, road.makes(), payload.look());
+		// (Andy 2026-12-11) the people picked on the "Raised by another people" card's page; a haven's card only for a blood whose
+		// own have been met (RaisedPeoples)
+		RaisedPeoples.People people = null;
+		if (road.start == Start.GREENSKIN) {
+			people = RaisedPeoples.pick(player.level().getServer(), player, payload.people(), heritage);
+			if (people == null) {
+				refuse(player, "road");
+				return;
+			}
+		}
+		if (road.start == Start.HAVEN && !RaisedPeoples.havenOpen(player.level().getServer(), player, heritage)) {
+			refuse(player, "road");
+			return;
+		}
+		RaisedPeoples.raised(player, people);
+		Heritage.Kind made = RaisedPeoples.made(road, people);
+		if (made != null && heritage != made) {
+			Heritage.unlockQuietly(player, made);
+			Heritage.set(player, made);
+			HeritageVariants.choose(player, made, RaisedPeoples.look(people, made, payload.look()));
+			Stats.attributes(player);
+		} else if (people == RaisedPeoples.People.SCALEBANE) {
+			// (a Beastfolk already: the Scalebound's look)
+			HeritageVariants.choose(player, made, RaisedPeoples.look(people, made, payload.look()));
 			Stats.attributes(player);
 		}
 		if (road.start == Start.GREENSKIN) {
@@ -1724,7 +1775,12 @@ public final class LifeStory {
 		} else if (road0 == Start.TRADER) {
 			// (0.7.414) a milestone to wake beside: a capital, a second town and the road between them are raised if the world has none
 			StoryGround.milestone(player, departure.wanted().origin, () -> go.accept(Start.TRADER), () -> departure.elsewhere(server, Start.TRADER));
-		} else if (road0 == Start.VILLAGE || road0 == Start.SHIPWRECK) {
+		} else if (road0 == Start.GREENSKIN && RaisedPeoples.of(player) == RaisedPeoples.People.HORNKIN && netherAhead(server, departure.wanted().origin) != null) {
+			// (Andy 2026-12-11) a Hornkin-born wakes at a war fort in the Nether: its land (and the ground a new fort would need, with
+			// its piglin rivals) is made first, behind the loading screen
+			ServerLevel nether = Stacked.level(server, net.minecraft.world.level.Level.NETHER);
+			StoryGround.aheadIn(player, nether, netherAhead(server, departure.wanted().origin), HORNKIN_LAND, () -> go.accept(road0));
+		} else if (road0 == Start.VILLAGE || road0 == Start.SHIPWRECK || road0 == Start.HAVEN) {
 			// (Deck crash 2026-11-13 07:43) the land where the start will most likely put them is made first, in the
 			// background, while they wait behind the loading screen; making it as the start ran held the server thread
 			BlockPos there = together(player, road0, null) == null ? landAhead(server, player, road0, bornAs, departure.wanted().origin) : null;
@@ -2240,7 +2296,8 @@ public final class LifeStory {
 					to = spot(level, mate, wreck, 0, STRUCTURE_NEAR, random);
 				}
 			}
-			case VILLAGE -> {
+			case VILLAGE, HAVEN -> {
+				// (Andy 2026-12-11) born in a haven: the haven of your blood below, never a farmhouse (StoryHomes makes one where none stands)
 				// (0.7.605, Andy) the Family farmhand: inside a lone farmhouse, taken in by the family there (FarmhandHome).
 				// A party mate's farmhouse is yours too; with no farmhouse in reach, the old village start below.
 				// (Tiv) one nobody else was taken in at, looked past a few taken ones
@@ -2248,7 +2305,7 @@ public final class LifeStory {
 				long farmDeadline = FarmhandHome.deadline();
 				// (Andy 2026-12-03) a heritage of a harsher land in a farmhouse there; the nearest anywhere only if none is found
 				FarmhandHome.House house = null;
-				if (mate == null && home != null) {
+				if (start == Start.VILLAGE && mate == null && home != null) {
 					house = lookPast(home, from -> FarmhandHome.find(level, from, random, farmDeadline), h -> freePlace(level, h.box().getCenter()), random);
 				}
 				boolean wasMild = MILD;
@@ -2256,7 +2313,7 @@ public final class LifeStory {
 					// (the fallback farmhouse, wherever it stands)
 					MILD = false;
 				}
-				if (house == null) {
+				if (house == null && start == Start.VILLAGE) {
 					house = lookPast(mate != null ? mate.pos : spawn, from -> FarmhandHome.find(level, from, random, farmDeadline),
 						h -> freePlace(level, h.box().getCenter()), random);
 				}
@@ -2515,14 +2572,53 @@ public final class LifeStory {
 				}
 			}
 			case GREENSKIN -> {
-				// (0.7.443) just outside the orc camp or goblin village that raised you (GreenskinLife)
-				// (Tiv) one nobody else was raised in; with every one taken, the wild
-				Faction camp = GreenskinLife.home(server, spawn, f -> freePlace(level, f.seat()));
-				if (camp != null) {
-					place = camp.seat();
-					to = spot(level, mate, camp.seat(), GreenskinLife.WAKE_MIN, GreenskinLife.WAKE_MAX, random);
-					if (to != null) {
-						GreenskinLife.raise(player, camp);
+				// (Andy 2026-12-11) raised by another people: where the people picked on the card's page live (RaisedPeoples)
+				RaisedPeoples.People people = RaisedPeoples.of(player);
+				if (people == RaisedPeoples.People.HORNKIN) {
+					// at a Hornkin war fort in the Nether (one raised for them if none stands free), woken among its own
+					ServerLevel nether = Stacked.level(server, net.minecraft.world.level.Level.NETHER);
+					BlockPos wake = nether == null ? null : hornkinWake(server, nether, spawn);
+					if (wake != null) {
+						player.teleportTo(nether, wake.getX() + 0.5, wake.getY(), wake.getZ() + 0.5, Set.<net.minecraft.world.entity.Relative>of(),
+							random.nextFloat() * 360.0F, 0.0F, false);
+						landSafely(player);
+						home(player, nether, player.blockPosition());
+						landedAt(player, start, -1, player.blockPosition(), -1, player.blockPosition());
+						// (its respawn kept in the Nether till they first leave it, as for the other worlds' starts)
+						player.setAttached(STRANDED, Stacked.realm(player).identifier().toString());
+						return start;
+					}
+				} else if (people == RaisedPeoples.People.ILLAGER) {
+					// by an illager camp, else a pillager outpost (its own spawn there always); one nobody else woke by
+					BlockPos camp = illagerHome(server, level, spawn);
+					if (camp != null) {
+						place = camp;
+						to = spot(level, mate, camp, RaisedPeoples.ILLAGER_WAKE_MIN, RaisedPeoples.ILLAGER_WAKE_MAX, random);
+					}
+				} else if (people == RaisedPeoples.People.SCALEBANE) {
+					// just outside a camp that keeps scalebane sellswords (a barbarian camp, an orc camp or a goblin village)
+					Faction camp = sellswordCamp(server, spawn, f -> freePlace(level, f.seat()));
+					if (camp != null) {
+						place = camp.seat();
+						to = spot(level, mate, camp.seat(), RaisedPeoples.SELLSWORD_WAKE_MIN, RaisedPeoples.SELLSWORD_WAKE_MAX, random);
+						if (to != null) {
+							RaisedPeoples.raisedBy(player, camp);
+						}
+					}
+				} else {
+					// (0.7.443) just outside the orc camp or goblin village that raised you (GreenskinLife): (Andy 2026-12-11) the
+					// one the page picked, an orc camp for a half-orc or a born orc, a goblin village for the goblins'
+					// (Tiv) one nobody else was raised in; with every one taken, the wild
+					java.util.function.Predicate<Faction> kind = people == null ? f -> true
+						: people == RaisedPeoples.People.HALF_ORC || people == RaisedPeoples.People.ORC ? f -> Camps.orc(server, f.id())
+						: f -> Camps.goblin(server, f.id());
+					Faction camp = GreenskinLife.home(server, spawn, f -> kind.test(f) && freePlace(level, f.seat()));
+					if (camp != null) {
+						place = camp.seat();
+						to = spot(level, mate, camp.seat(), GreenskinLife.WAKE_MIN, GreenskinLife.WAKE_MAX, random);
+						if (to != null) {
+							GreenskinLife.raise(player, camp);
+						}
 					}
 				}
 			}
@@ -3323,12 +3419,42 @@ public final class LifeStory {
 			MonsterBorn.wake(player);
 		}
 		if (landed == Start.GREENSKIN) {
-			// (0.7.443) what the camp gave you: hide on your back, a stone axe, and a goblin's mask (theirs know you by it)
-			equip(player, new ItemStack(Items.LEATHER_CHESTPLATE));
-			give(player, new ItemStack(Items.STONE_AXE));
-			give(player, new ItemStack(Items.ROTTEN_FLESH, 3));
-			if (!GreenskinLife.halfOrc(player) && Disguise.MASK != null) {
-				give(player, new ItemStack(Disguise.MASK));
+			RaisedPeoples.People people = RaisedPeoples.of(player);
+			if (people == RaisedPeoples.People.HORNKIN) {
+				// (Andy 2026-12-11) what the war fort gave you: hide, an axe, a little gold, and fire's draught for the sickness above
+				equip(player, new ItemStack(Items.LEATHER_CHESTPLATE));
+				give(player, new ItemStack(Items.STONE_AXE));
+				give(player, new ItemStack(Items.GOLD_NUGGET, HORNKIN_GOLD));
+				give(player, net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.FIRE_RESISTANCE));
+				give(player, net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.FIRE_RESISTANCE));
+			} else if (people == RaisedPeoples.People.ILLAGER) {
+				// a crossbow and its bolts, a hatchet, the camp's bread
+				give(player, new ItemStack(Items.CROSSBOW));
+				give(player, new ItemStack(Items.ARROW, ILLAGER_BOLTS));
+				give(player, new ItemStack(Items.STONE_AXE));
+				give(player, new ItemStack(Items.BREAD, 3));
+			} else if (people == RaisedPeoples.People.SCALEBANE) {
+				// the sellswords' bow, a quiver, and hide on your back
+				equip(player, new ItemStack(Items.LEATHER_CHESTPLATE));
+				give(player, new ItemStack(Items.BOW));
+				give(player, new ItemStack(Items.ARROW, SCALEBANE_ARROWS));
+				give(player, new ItemStack(Items.COOKED_COD, 3));
+			} else {
+				// (0.7.443) what the camp gave you: hide on your back, a stone axe, and a goblin's mask (theirs know you by it); a born
+				// orc's face is their own
+				equip(player, new ItemStack(Items.LEATHER_CHESTPLATE));
+				give(player, new ItemStack(Items.STONE_AXE));
+				give(player, new ItemStack(Items.ROTTEN_FLESH, 3));
+				if (!GreenskinLife.halfOrc(player) && people != RaisedPeoples.People.ORC && Disguise.MASK != null) {
+					give(player, new ItemStack(Disguise.MASK));
+				}
+			}
+		}
+		if (landed == Start.HAVEN) {
+			// (Andy's h3) born in a haven: no coin, what its folk give their own, a tool of the blood's trade and a little food
+			Heritage.Kind kind = Heritage.of(player);
+			for (ItemStack stack : havenKit(kind)) {
+				give(player, stack);
 			}
 		}
 		if (landed == Start.CAVE) {
@@ -3842,6 +3968,130 @@ public final class LifeStory {
 	}
 
 	/** (Tiv) Whether a start's place at {@code at} on {@code level} is free: nobody else's start was within {@link #PLACE_APART} of it. */
+	/**
+	 * (Andy 2026-12-11) Where a Hornkin-born's Nether start looks from {@code origin} (the departure's own point): the war fort
+	 * standing free nearest it, else the point itself (a fort rises there as they wake). Null with no Nether.
+	 */
+	private static @Nullable BlockPos netherAhead(MinecraftServer server, BlockPos origin) {
+		ServerLevel nether = Stacked.level(server, net.minecraft.world.level.Level.NETHER);
+		if (nether == null) {
+			return null;
+		}
+		BlockPos from = netherFrom(server, nether, origin);
+		com.jaymoskingdoms.nether.NetherForts.Fort fort = com.jaymoskingdoms.nether.NetherForts.hornkinNear(nether, from, c -> freePlace(nether, c));
+		return fort != null ? fort.center() : from;
+	}
+
+	/** The Nether's point under {@code origin}: an eighth of the way out in its own world, straight below in a One Dimension band. */
+	private static BlockPos netherFrom(MinecraftServer server, ServerLevel nether, BlockPos origin) {
+		int scale = nether == server.overworld() ? 1 : 8;
+		return new BlockPos(origin.getX() / scale, Stacked.shift(server, net.minecraft.world.level.Level.NETHER) + NETHER_FLOOR, origin.getZ() / scale);
+	}
+
+	/** A height in the Nether's own terms its forts are looked for round. */
+	static final int NETHER_FLOOR = 64;
+
+	/**
+	 * (Andy 2026-12-11) Where a Hornkin-born wakes: inside the gate of the war fort standing free nearest {@code origin}'s point
+	 * in the Nether, or of one raised there now (its land made behind the loading screen first); else on open Nether floor
+	 * there. Null if nowhere.
+	 */
+	private static @Nullable BlockPos hornkinWake(MinecraftServer server, ServerLevel nether, BlockPos origin) {
+		BlockPos from = netherFrom(server, nether, origin);
+		com.jaymoskingdoms.nether.NetherForts.Fort fort = com.jaymoskingdoms.nether.NetherForts.hornkinNear(nether, from, c -> freePlace(nether, c));
+		if (fort == null && Loaded.made(nether, from)) {
+			fort = com.jaymoskingdoms.nether.NetherForts.raiseFor(nether, from);
+		}
+		if (fort != null) {
+			return com.jaymoskingdoms.nether.NetherForts.inside(fort);
+		}
+		return netherFloor(server, nether, from);
+	}
+
+	/** Open Nether floor at or round {@code at} (solid, two clear blocks over it, no lava), loaded; null if none. */
+	private static @Nullable BlockPos netherFloor(MinecraftServer server, ServerLevel nether, BlockPos at) {
+		int top = Stacked.maxY(server, net.minecraft.world.level.Level.NETHER) - 8, bottom = Stacked.minY(server, net.minecraft.world.level.Level.NETHER) + 8;
+		for (int r = 0; r <= 48; r += 8) {
+			for (int i = 0; i < (r == 0 ? 1 : 8); i++) {
+				double a = i * Math.PI / 4.0;
+				int x = at.getX() + (int)(Math.cos(a) * r), z = at.getZ() + (int)(Math.sin(a) * r);
+				if (!Loaded.made(nether, new BlockPos(x, at.getY(), z))) {
+					continue;
+				}
+				for (int y = Math.min(top, at.getY() + 32); y > bottom; y--) {
+					BlockPos feet = new BlockPos(x, y, z);
+					if (nether.getBlockState(feet).isAir() && nether.getBlockState(feet.above()).isAir()
+						&& nether.getBlockState(feet.below()).isSolidRender() && nether.getFluidState(feet.below()).isEmpty()) {
+						return feet;
+					}
+				}
+			}
+		}
+		return null;
+	}
+
+	/** (Andy 2026-12-11) The illager-born's home: the standing illager camp nearest {@code from}, else the nearest pillager outpost. */
+	private static @Nullable BlockPos illagerHome(MinecraftServer server, ServerLevel level, BlockPos from) {
+		Faction best = null;
+		double bestD = Double.MAX_VALUE;
+		for (Faction f : Factions.all(server, FactionType.BARBARIAN)) {
+			Camps.CampData data = f.fallen() || !Camps.illager(server, f.id()) ? null : Camps.data(server, f.id());
+			if (data == null || data.clearedAt() >= 0 || !freePlace(level, f.seat())) {
+				continue;
+			}
+			double d = f.seat().distSqr(from);
+			if (d < bestD) {
+				best = f;
+				bestD = d;
+			}
+		}
+		if (best != null) {
+			return best.seat();
+		}
+		return structure(level, BuiltinStructures.PILLAGER_OUTPOST, from);
+	}
+
+	/**
+	 * (Andy 2026-12-11) The camp a Scalebound is raised at: the standing camp nearest {@code from} that keeps scalebane sellswords
+	 * (a barbarian camp, an orc camp, a goblin village) and is {@code free}; null if none.
+	 */
+	private static @Nullable Faction sellswordCamp(MinecraftServer server, BlockPos from, java.util.function.Predicate<Faction> free) {
+		Faction best = null;
+		double bestD = Double.MAX_VALUE;
+		for (Faction f : Factions.all(server, FactionType.BARBARIAN)) {
+			Camps.CampData data = f.fallen() ? null : Camps.data(server, f.id());
+			String kind = data == null ? "" : Camps.kind(server, f.id());
+			if (data == null || data.clearedAt() >= 0 || !(Camps.BARBARIAN.equals(kind) || Camps.orc(server, f.id()) || Camps.goblin(server, f.id()))
+				|| !free.test(f)) {
+				continue;
+			}
+			double d = f.seat().distSqr(from);
+			if (d < bestD) {
+				best = f;
+				bestD = d;
+			}
+		}
+		return best;
+	}
+
+	/** (Andy's h3) What a haven gives one of its own born there: a tool of the blood's way of life and a little food. */
+	private static List<ItemStack> havenKit(Heritage.@Nullable Kind kind) {
+		if (kind == null) {
+			return List.of();
+		}
+		return switch (kind) {
+			case TIDEBORN -> List.of(new ItemStack(Items.FISHING_ROD), new ItemStack(Items.COOKED_COD, 4));
+			case STONEBORN -> List.of(new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.BREAD, 3));
+			case WARRIORBORN -> List.of(new ItemStack(Items.STONE_SWORD), new ItemStack(Items.COOKED_BEEF, 3));
+			case SYLVAN -> List.of(new ItemStack(Items.BOW), new ItemStack(Items.ARROW, 12), new ItemStack(Items.APPLE, 4));
+			case BEASTFOLK -> List.of(new ItemStack(Items.STONE_AXE), new ItemStack(Items.COOKED_RABBIT, 3));
+			case EMBERBORN -> List.of(new ItemStack(Items.FLINT_AND_STEEL), new ItemStack(Items.BAKED_POTATO, 4));
+			case FROSTBORN -> List.of(new ItemStack(Items.STONE_SHOVEL), new ItemStack(Items.COOKED_SALMON, 3));
+			case RUBBERFOLK -> List.of(new ItemStack(Items.SHEARS), new ItemStack(Items.MELON_SLICE, 6));
+			default -> List.of(new ItemStack(Items.BREAD, 3));
+		};
+	}
+
 	private static boolean freePlace(ServerLevel level, BlockPos at) {
 		return clear(level, at, PLACE_APART, true);
 	}
@@ -4202,6 +4452,7 @@ public final class LifeStory {
 		p.removeAttached(STRANDED);
 		p.removeAttached(SKIPPED);
 		p.removeAttached(NOBLE_OWED);
+		p.removeAttached(RaisedPeoples.PEOPLE);
 		StoryHomes.clear(p);
 		StoryHard.clear(p);
 		StoryKit.clear(p);

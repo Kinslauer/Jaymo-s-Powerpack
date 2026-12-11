@@ -240,6 +240,8 @@ public final class Conversations {
 		if (!(villager instanceof Mob mob) || !mob.isAlive() || mob.level() != player.level()) {
 			return;
 		}
+		// (Andy 2026-12-11) a talk with one of a people opens their start (RaisedPeoples)
+		RaisedPeoples.meet(player, mob);
 		long now = mob.level().getGameTime();
 		Talk talk = TALKS.get(player.getUUID());
 		if (talk != null && talk.villager == mob && !talk.watched) {
