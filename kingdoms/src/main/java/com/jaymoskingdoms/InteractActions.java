@@ -140,7 +140,7 @@ public final class InteractActions {
 				&& !ForgedPapers.householder(player, guardRealm(player, v));
 			case HELM -> Helmsmen.offersHelm(player, v);
 			case HIRE_HELM -> Helmsmen.offersHire(player, v);
-			case PASSAGE -> BlossomTraders.offers(player, v) || SteamAirships.offers(player, v) || Ferries.offers(player, v);
+			case PASSAGE -> ShipRounds.offers(player, v) || BlossomTraders.offers(player, v) || SteamAirships.offers(player, v) || Ferries.offers(player, v);
 			case ISLE_CHART -> Ferries.offersChart(player, v);
 			case STEEL -> BlossomSteel.offers(player, v);
 			case EAST -> MohkneeTravellers.offers(player, v);
@@ -269,6 +269,10 @@ public final class InteractActions {
 				return null;
 			}
 			case PASSAGE -> {
+				if (ShipRounds.offers(player, v)) {
+					ShipRounds.talk(player, v);
+					return null;
+				}
 				if (SteamAirships.offers(player, v)) {
 					SteamAirships.talk(player, v);
 					return null;

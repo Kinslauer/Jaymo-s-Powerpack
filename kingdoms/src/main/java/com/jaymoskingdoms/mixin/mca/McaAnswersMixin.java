@@ -107,6 +107,10 @@ abstract class McaAnswersMixin {
 			// Powers' fishing: only a fisherman talks fish, the market and the contest
 			cir.getReturnValue().remove(com.jaymoskingdoms.FisherTalk.ANSWER);
 		}
+		if ("main".equals(name) && !com.jaymoskingdoms.ShipRounds.canAsk(villager)) {
+			// only someone aboard a crewed ship is asked where she is bound
+			cir.getReturnValue().remove(com.jaymoskingdoms.ShipRounds.ANSWER);
+		}
 		if ("main".equals(name) && !com.jaymoskingdoms.TideTables.canAsk(villager)) {
 			// (Solar day 8) only a Tideborn elder keeps the tide tables
 			cir.getReturnValue().remove(com.jaymoskingdoms.TideTables.ANSWER);
