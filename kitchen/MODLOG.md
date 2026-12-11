@@ -4038,3 +4038,9 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - **Looks kept:** a player's blow on a creature still shows its flinch, bone and metal sounds, sparks, thud and white flash. Kitchen's corpses, knock-limp ragdolls, get-ups and gibs stay for everyone.
 - Classes: pw/combat/Fights (new: `ours`, `blowsOurs`, `lands`, `damageRules`, `shown`) gates Poise, Stagger, HitStop, Impacts, HitShare, Blows, Guard, GuardKey, Clash and the rest; client CombatModeClient (no rouse), ViewToggles, ArmedPose, HitWeightClient, FinisherClient, ShoveClient.
 - Built; not played.
+
+## 0.8.46 (2026-12-11): Get up quicker; your swings on your first-person body (#3173)
+
+- Knocked down, pressing Shift or the roll key gets you up sooner. You stand as soon as the body stops tumbling, and the get-up takes half the time. Pressed while already getting up, the rest of it goes at that pace.
+- With First-person Model, your swings, heavy wind-ups and punches now play on your own body in first person. Before, they were left off it, so nothing showed. Rolls still tuck the body instead of tumbling it under the camera.
+- Holding attack through the end of a heavy, after clicking a moment too early, now starts and charges the next blow once the last one is done. Before, that early click was dropped, so holding did nothing.
