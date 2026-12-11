@@ -45,7 +45,6 @@ public final class AlexsCavesCompat {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> longerMaps());
 		BurningBeast.register();
 		ToxicCaves.register();
-		ChasmTideborn.register();
 		com.jaymoskingdoms.deep.Deeps.registerRising();
 		RubberNewborns.register();
 		PrimordialVerdant.register();

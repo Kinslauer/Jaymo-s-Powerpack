@@ -40,10 +40,19 @@ import org.jspecify.annotations.Nullable;
  * ({@link #KIN_FROM}). In the water they swim straight at their foe
  * ({@link #SWIM}; the mantas faster), where the villagers' own legs would only bob them up. They keep to the chasm: one
  * with no player within {@link #GONE} is gone, and none are left after a restart.
+ *
+ * <p>They keep the drowned villages too (Andy, 2026-12-11, on shipping Underwater Village: "can be inhabited by the deep
+ * ones the same tideborn outcasts in lore from the abyssal caves"): a player in or over one of Underwater Village's
+ * sea-floor gates, houses, fountains, temples, its library, tower or dungeon ({@link #village}) meets them the same way,
+ * coming out of the village's own water, in any sea.
  */
 public final class ChasmTideborn {
 	public static final ResourceKey<Biome> CHASM = ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(AlexsCavesCompat.MOD_ID, "abyssal_chasm"));
 	public static final String TAG = "jaymoskingdoms.chasm_wild";
+	/** Underwater Village's namespace: every structure of it is one of their villages. */
+	static final String VILLAGES = "underwater_village";
+	/** How far over a village's pieces a player still counts as at it (blocks up, for one swimming above it). */
+	static final int OVER_VILLAGE = 24;
 	// ---- tuning ----
 	/** How often (ticks) the chasm may send more, the chance each time, how many come, and the most near one player. */
 	static final int COME_EVERY = 100;
@@ -104,13 +113,24 @@ public final class ChasmTideborn {
 		}
 		RandomSource random = level.getRandom();
 		for (ServerPlayer player : level.players()) {
-			if (player.isSpectator() || player.isCreative() || !level.getBiome(player.blockPosition()).is(CHASM) || random.nextFloat() >= COME_CHANCE) {
+			if (player.isSpectator() || player.isCreative() || random.nextFloat() >= COME_CHANCE) {
 				continue;
+			}
+			net.minecraft.world.level.levelgen.structure.@Nullable StructureStart home = null;
+			if (!level.getBiome(player.blockPosition()).is(CHASM)) {
+				home = village(level, player.blockPosition());
+				if (home == null) {
+					continue;
+				}
 			}
 			int near = level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(NEAR), ChasmTideborn::wild).size();
 			int count = Math.min(MAX_NEAR - near, COME_LEAST + random.nextInt(COME_MOST - COME_LEAST + 1));
 			for (int i = 0; i < count; i++) {
-				come(level, player, random);
+				if (home == null) {
+					come(level, player, random);
+				} else {
+					comeHome(level, home, random);
+				}
 			}
 		}
 	}
@@ -125,26 +145,58 @@ public final class ChasmTideborn {
 			if (!level.getFluidState(at).is(FluidTags.WATER) || !level.getFluidState(at.above()).is(FluidTags.WATER) || !level.getBiome(at).is(CHASM)) {
 				continue;
 			}
-			Villager wild = McaCompat.spawnGuard(level, Vec3.atBottomCenterOf(at));
-			if (wild == null) {
-				return;
-			}
-			wild.addTag(TAG);
-			VillagerHeritage.born(wild, Heritage.Kind.TIDEBORN, null);
-			HeritageVariants.set(wild, random.nextBoolean() ? HeritageVariants.Variant.MORAY : HeritageVariants.Variant.MANTAWING);
-			for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.OFFHAND)) {
-				wild.setItemSlot(slot, ItemStack.EMPTY);
-			}
-			wild.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.TRIDENT));
-			wild.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
-			wild.getAttribute(Attributes.MAX_HEALTH).setBaseValue(HEALTH);
-			wild.setHealth((float)HEALTH);
-			if (wild.getAttribute(Attributes.ATTACK_DAMAGE) != null) {
-				wild.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(DAMAGE);
-			}
-			WILD.add(wild.getUUID());
+			wake(level, at, random);
 			return;
 		}
+	}
+
+	/** One comes out of a drowned village's own water, somewhere inside it. */
+	private static void comeHome(ServerLevel level, net.minecraft.world.level.levelgen.structure.StructureStart home, RandomSource random) {
+		net.minecraft.world.level.levelgen.structure.BoundingBox box = home.getBoundingBox();
+		for (int i = 0; i < TRIES; i++) {
+			BlockPos at = new BlockPos(box.minX() + random.nextInt(box.getXSpan()), box.minY() + random.nextInt(Math.max(1, box.getYSpan())),
+				box.minZ() + random.nextInt(box.getZSpan()));
+			if (level.getFluidState(at).is(FluidTags.WATER) && level.getFluidState(at.above()).is(FluidTags.WATER)
+				&& level.getBlockState(at).getCollisionShape(level, at).isEmpty() && level.getNearestPlayer(at.getX(), at.getY(), at.getZ(), 6.0, false) == null) {
+				wake(level, at, random);
+				return;
+			}
+		}
+	}
+
+	/** The village {@code pos} is in or swims over (one of Underwater Village's structures), or none. */
+	static net.minecraft.world.level.levelgen.structure.@Nullable StructureStart village(ServerLevel level, BlockPos pos) {
+		var manager = level.structureManager();
+		for (int down = 0; down <= OVER_VILLAGE; down += 8) {
+			BlockPos at = pos.below(down);
+			var start = manager.getStructureWithPieceAt(at, holder -> holder.unwrapKey().map(k -> VILLAGES.equals(k.identifier().getNamespace())).orElse(false));
+			if (start.isValid()) {
+				return start;
+			}
+		}
+		return null;
+	}
+
+	/** Brings one of them up at {@code at}: a Tideborn of the eel or manta kind, bare but for a trident. */
+	private static void wake(ServerLevel level, BlockPos at, RandomSource random) {
+		Villager wild = McaCompat.spawnGuard(level, Vec3.atBottomCenterOf(at));
+		if (wild == null) {
+			return;
+		}
+		wild.addTag(TAG);
+		VillagerHeritage.born(wild, Heritage.Kind.TIDEBORN, null);
+		HeritageVariants.set(wild, random.nextBoolean() ? HeritageVariants.Variant.MORAY : HeritageVariants.Variant.MANTAWING);
+		for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.OFFHAND)) {
+			wild.setItemSlot(slot, ItemStack.EMPTY);
+		}
+		wild.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.TRIDENT));
+		wild.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
+		wild.getAttribute(Attributes.MAX_HEALTH).setBaseValue(HEALTH);
+		wild.setHealth((float)HEALTH);
+		if (wild.getAttribute(Attributes.ATTACK_DAMAGE) != null) {
+			wild.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(DAMAGE);
+		}
+		WILD.add(wild.getUUID());
 	}
 
 	/** Every tick: gone with nobody near; else at the nearest foe in sight, swimming straight at it in the water. */

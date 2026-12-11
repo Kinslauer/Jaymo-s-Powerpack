@@ -1256,6 +1256,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		IllagerTongue.register();
 		// Alex's Caves: its cave biomes mostly under Mohknee, and cave maps that reach that far
 		AlexsCavesCompat.register();
+		// the wild Tideborn: in Alex's Abyssal Chasm and in Underwater Village's drowned villages
+		ChasmTideborn.register();
 		IllagerHolds.register();
 		BlastMend.register();
 		GlassMend.register();

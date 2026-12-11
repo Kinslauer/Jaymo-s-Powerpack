@@ -9,10 +9,9 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
 /**
- * Open sea, for the sea's spawn caps. Coasts, rivers and lakes spawn their water life as the game does (Andy 2026-11-26:
- * the shore's thinning and low water caps came out; the "too many in the water" of 2026-11-07 was one mob overspawning);
- * open sea chunks ask the open sea's caps ({@code MonsterCapMixin}, through {@code SeaCapsMixin}), with more room for
- * squid, dolphins, sharks and whales.
+ * Open sea, for the sea's spawn caps. Coasts, rivers and lakes have double the game's water caps (Andy 2026-12-11: "coast
+ * 40"; the shore's thinning came out 2026-11-26), and open sea chunks ask the open sea's still higher ones
+ * ({@code MonsterCapMixin}, through {@code SeaCapsMixin}), with more room for squid, dolphins, sharks and whales.
  */
 public final class SeaLife {
 	/** Open sea: this far out ({@link Offshore#far}) or more. Andy (2026-11-19, crossing an ocean: "only saw dolphins"). */
