@@ -24319,3 +24319,9 @@ When a whaler start (or a new capital or second town) has to raise a town where 
 - Classes: TreeWheel (slices with buttons, sliceBoxes, sliceRightRoom, sliceBelow; sayBox removed), TalkFirst (word, button;
   preview removed), HailsClient, McaDialogueBoxMixin, TalkScreen, IllagerTalkScreen; lang talk-trees.json.
 - Built; not played.
+
+## 0.19.30 (2026-12-11): guards get down tower ladders through a hatch, and stop calling out a foe they gave up on (#3148)
+
+- **Hatches over ladders**: MCA's villagers no longer have the trapdoor over a ladder shut on them as they reach it. It stays open while their path still goes down (or up) that ladder, and is shut behind them once they're through (`Doorways.inUse`, `McaHatchHeldMixin` on MCA's `SmarterOpenDoorsTask.closeDoors`). Andy's archer Stamen on Selholm's watchtower walked onto the shut hatch, turned back and never got down.
+- **Given-up foes stay given up**: a foe a guard or monster gave up on as out of reach or never seen (any but a player) is now let be for up to 60 s while it comes no more than 4 blocks nearer, instead of being taken up again after 10 s. No more "Creeper! Keep your distance!" / "That's Creeper seen off" loop every 15 s (`Senses.Drop`, `DROP_LONGEST`, `DROP_NEARER`). Players keep the old 10 s.
+- Tested on a headless server with a copy of Andy's tower: the guard got down from the top in about 6 s, and the hatch shut behind him. The call-out loop wasn't seen in game (no line of sight to a creeper in the test world). Not played in a client.
