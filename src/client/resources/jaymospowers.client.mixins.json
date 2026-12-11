@@ -77,6 +77,7 @@
 		"GuardFirstPersonMixin",
 		"CombatStanceFirstPersonMixin",
 		"SpearCouchFirstPersonMixin",
+		"SpearHeldModelMixin",
 		"HammerFirstPersonMixin",
 		"HammerPoseMixin",
 		"TranqRiflePoseMixin",
