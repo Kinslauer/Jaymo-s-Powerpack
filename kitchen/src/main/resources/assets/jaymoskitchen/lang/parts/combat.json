@@ -63,7 +63,7 @@
 	"message.jaymoskitchen.edge.keen": "The edge is keen.",
 	"message.jaymoskitchen.edge.sharpened": "You work the edge on the grindstone.",
 	"message.jaymoskitchen.grip.light": "Too light a weapon to take in both hands",
-	"message.jaymoskitchen.grip.might": "You need %s Might to swing that in one hand",
+	"message.jaymoskitchen.grip.might": "You need Strength II or more to swing that in one hand",
 	"message.jaymoskitchen.grip.none": "Nothing in hand to change your grip on",
 	"message.jaymoskitchen.grip.offhand": "Empty your off hand to take it in both hands",
 	"message.jaymoskitchen.grip.one": "One-handed grip: quicker, lighter blows",
