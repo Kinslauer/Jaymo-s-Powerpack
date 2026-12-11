@@ -15,6 +15,8 @@ abstract class ArmedModelFeatureRendererMixin {
 		shift = At.Shift.AFTER))
 	private void jaymoskitchen$armedPose(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
 		com.jaymoskitchen.pw.client.combat.GrapplePose.applyModel(submit.model(), submit.state());
+		// a finisher's arms, legs and head (FinisherPose)
+		com.jaymoskitchen.pw.client.finisher.FinisherPose.applyModel(submit.model(), submit.state());
 		ParryPose.applyModel(submit.model(), submit.state());
 		ArmedPose.applyModel(submit.model(), submit.state());
 		com.jaymoskitchen.pw.client.combat.AttentionPose.applyModel(submit.model(), submit.state());

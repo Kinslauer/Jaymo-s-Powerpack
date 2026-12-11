@@ -18,6 +18,8 @@ public final class KitchenCombatClient {
 		com.jaymoskitchen.pw.client.combat.FieryCombatClient.init();
 		com.jaymoskitchen.pw.client.combat.PostureBar.init();
 		com.jaymoskitchen.pw.client.combat.GrappleClient.init();
+		com.jaymoskitchen.pw.client.finisher.FinisherPose.register();
+		com.jaymoskitchen.pw.client.finisher.FinisherClient.register();
 		com.jaymoskitchen.pw.client.combat.GuardKeyClient.init();
 		com.jaymoskitchen.pw.client.combat.CritPunchClient.init();
 		com.jaymoskitchen.pw.client.combat.IncomingBlowsClient.init();

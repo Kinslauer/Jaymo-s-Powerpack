@@ -119,5 +119,10 @@
 	"message.jaymoskitchen.view.stance.on": "Stance hands: on",
 	"message.jaymoskitchen.view.stance.off": "Stance hands: off",
 	"message.jaymoskitchen.view.climb.on": "Climbing view: on",
-	"message.jaymoskitchen.view.climb.off": "Climbing view: off"
+	"message.jaymoskitchen.view.climb.off": "Climbing view: off",
+	"screen.jaymoskitchen.action_wheel.run_fov": "Sprint Widening",
+	"screen.jaymoskitchen.action_wheel.run_fov.desc": "Super sprinting, the view stays as wide as when you walk. Pick it to have it widen with the speed.",
+	"screen.jaymoskitchen.action_wheel.run_fov.on": "Super sprinting, the view widens with the speed: on now. Pick it to keep it steady.",
+	"message.jaymoskitchen.view.run_fov.on": "Sprint widening: on",
+	"message.jaymoskitchen.view.run_fov.off": "Sprint widening: off"
 }

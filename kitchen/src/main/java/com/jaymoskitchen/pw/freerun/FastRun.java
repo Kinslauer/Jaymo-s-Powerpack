@@ -63,7 +63,8 @@ public final class FastRun {
 	public static final AttachmentType<Boolean> ACTIVE = AttachmentRegistry.create(JaymosPowers.id("freerun_fast"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 
-	private static final Identifier SPEED_ID = JaymosPowers.id("freerun_fast_run");
+	/** Super sprint's speed modifier (multiplies the total); the client's FastRunFovMixin takes its share back out of the view's widening. */
+	public static final Identifier SPEED_ID = JaymosPowers.id("freerun_fast_run");
 	private static final Identifier STEP_ID = JaymosPowers.id("freerun_fast_step");
 
 	private static final class State {
