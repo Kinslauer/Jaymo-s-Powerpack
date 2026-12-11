@@ -148,6 +148,11 @@ public final class Poise {
 
 	/** {@link #hit(LivingEntity, LivingEntity, boolean)}, saying whether the blow is a heavy one. */
 	public static boolean hit(LivingEntity target, LivingEntity attacker, boolean parry, boolean heavy) {
+		return hit(target, attacker, parry, heavy, 1.0F);
+	}
+
+	/** {@link #hit(LivingEntity, LivingEntity, boolean, boolean)}, the blow counting {@code share} times (a body shot's 2). */
+	public static boolean hit(LivingEntity target, LivingEntity attacker, boolean parry, boolean heavy, float share) {
 		if (!(target.level() instanceof ServerLevel level) || !target.isAlive()) {
 			return false;
 		}
@@ -163,7 +168,7 @@ public final class Poise {
 		bar.lastBy = attacker.getUUID();
 		// Andy's existing exceptions stay: skeletons and baby zombies have no poise to absorb a blow.
 		float taken = target instanceof Mob && ClashPoise.of(target, attacker) <= 0 ? max
-			: impact(attacker) * (parry ? PARRY_MULTIPLIER : 1.0F) * (heavy ? HEAVY_MULTIPLIER : 1.0F);
+			: impact(attacker) * (parry ? PARRY_MULTIPLIER : 1.0F) * (heavy ? HEAVY_MULTIPLIER : 1.0F) * share;
 		bar.left = Math.max(0.0F, bar.left - taken);
 		if (bar.left > 0.0F) {
 			sync(target, bar, max, false);

@@ -14,6 +14,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /**
  * First-person combat framing and weapon stances: keeps held weapons and bare fists low and wide in combat mode so the
@@ -225,8 +226,10 @@ public final class FirstPersonCombatStance {
 			int stance = GuardStances.stance(player);
 			float stanceY = stance == GuardStances.HIGH ? 0.04F : stance == GuardStances.LOW ? -0.04F : 0.0F;
 			float bob = Mth.sin((player.tickCount + partialTicks) * 0.14F) * 0.012F;
-			if (hand == InteractionHand.MAIN_HAND) {
-				jab(pose, side, player.getSwingAnimation(partialTicks));
+			// (a lead punch picked into the string is the off hand's: StringMoves)
+			com.jaymoskitchen.pw.combat.StringMoves punch = punchShown(player);
+			if (hand == InteractionHand.MAIN_HAND ? punch == null || !punch.lead : punch != null && punch.lead) {
+				jab(pose, side, player.getSwingAnimation(partialTicks), punch);
 			}
 			cover(pose, side, hand == InteractionHand.MAIN_HAND ? coverShown(player) : coverOff);
 			pose.translate(side * FIST_IN, FIST_UP + stanceY + bob, FIST_BACK);
@@ -247,15 +250,52 @@ public final class FirstPersonCombatStance {
 	 * empty-hand swing, laid over the raised guard, only shrugged the fist sideways (Andy, Vanilla+ 2026-12-10: "I DIDNT SEE
 	 * FIRST PERSON PUNCH"), so the guard draws it and hands vanilla no swing ({@link #ownsSwing}).
 	 */
-	private static void jab(PoseStack pose, float side, float attack) {
+	private static void jab(PoseStack pose, float side, float attack, com.jaymoskitchen.pw.combat.@Nullable StringMoves punch) {
 		if (attack <= 0.0F) {
 			return;
 		}
 		// out fast on the first third, back to guard over the rest
 		float thrust = attack < 0.3F ? Mth.sin(attack / 0.3F * Mth.HALF_PI) : Mth.cos((attack - 0.3F) / 0.7F * Mth.HALF_PI);
-		pose.translate(side * -0.24F * thrust, 0.12F * thrust, -0.62F * thrust);
-		pose.rotateDegrees(Axis.YP, side * 14.0F * thrust);
-		pose.rotateDegrees(Axis.XP, -10.0F * thrust);
+		// (a body shot goes in low)
+		float low = punch != null && punch.body ? -0.2F * thrust : 0.0F;
+		com.jaymoskitchen.pw.combat.StringMoves.Shape shape = punch == null ? com.jaymoskitchen.pw.combat.StringMoves.Shape.STRAIGHT : punch.shape;
+		switch (shape) {
+			case HOOK -> {
+				// out wide, then swept in level toward the middle
+				pose.translate(side * (0.1F - 0.44F * thrust), 0.1F * thrust + low, -0.4F * thrust);
+				pose.rotateDegrees(Axis.YP, side * 32.0F * thrust);
+				pose.rotateDegrees(Axis.ZP, side * -18.0F * thrust);
+			}
+			case RISING -> {
+				// up from below, the knuckles turned up
+				pose.translate(side * -0.18F * thrust, 0.26F * thrust + low, -0.36F * thrust);
+				pose.rotateDegrees(Axis.XP, -30.0F * thrust);
+			}
+			case OVERHAND -> {
+				// looped over the top and down onto the line
+				pose.translate(side * -0.22F * thrust, 0.06F * thrust + 0.18F * Mth.sin(thrust * Mth.PI), -0.55F * thrust);
+				pose.rotateDegrees(Axis.XP, 15.0F * thrust);
+				pose.rotateDegrees(Axis.YP, side * 10.0F * thrust);
+			}
+			default -> {
+				pose.translate(side * -0.24F * thrust, 0.12F * thrust + low, -0.62F * thrust);
+				pose.rotateDegrees(Axis.YP, side * 14.0F * thrust);
+				pose.rotateDegrees(Axis.XP, (low != 0.0F ? 6.0F : -10.0F) * thrust);
+			}
+		}
+	}
+
+	/**
+	 * The punch of the string {@code player} is throwing just now, if it's one of the extra ones picked into it
+	 * ({@code StringMoves}: its hand and the way it travels), else null (the gauntlet's own, drawn as a straight punch).
+	 */
+	private static com.jaymoskitchen.pw.combat.@Nullable StringMoves punchShown(LocalPlayer player) {
+		com.jaymoskitchen.pw.combat.CombatMode.Shown shown = player.getAttached(com.jaymoskitchen.pw.combat.CombatMode.SWING);
+		if (shown == null || player.level().getGameTime() - shown.start() > shown.impact() + 10L) {
+			return null;
+		}
+		com.jaymoskitchen.pw.combat.StringMoves move = com.jaymoskitchen.pw.combat.StringMoves.of(shown.index());
+		return move != null && move.punch() ? move : null;
 	}
 
 	/**

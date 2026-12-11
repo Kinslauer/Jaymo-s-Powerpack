@@ -28,7 +28,8 @@ import net.minecraft.world.item.Items;
  * Picking the blows of your string (Andy, 2026-12-08: "weapon forms should let you pick the attacks in your string,
  * something like the five arts belt"). Kitchen's string ({@link CombatMode}) throws its family's Fiery Combat swings in
  * turn; each place can be set to any of the swings the family can throw ({@link CombatMode.Family#moves}: its string's
- * own, its lunge, the greatsword's overhead slam), from the Strings screen on the ] wheel
+ * own, its lunge, the greatsword's overhead slam, and the extra swings that fit the kind, {@link StringMoves}), from the
+ * Strings screen on the ] wheel
  * ({@code client.combat.StringsScreen}). Kitchen has no Weapon Forms to learn first, so it's open from the start.
  * <p>Andy's Vanilla+ Strings picks (2026-12-11), as Reason's tab: picks are kept per weapon kind ({@link #KINDS}: every
  * axe shares one string, every mace another), each kind picking from its own family's swings
@@ -189,7 +190,32 @@ public final class StringPicks {
 			return own;
 		}
 		int pick = picks(player, kind).get(own);
-		return pick >= 0 && pick < family.moves() ? pick : own;
+		return allowed(kind, pick) ? pick : own;
+	}
+
+	/**
+	 * Every swing {@code kind}'s string may be set to, in the screen's order: its family's own ({@link CombatMode.Family#moves}),
+	 * then the extra swings that fit it ({@link StringMoves}: Andy's Vanilla+ picks, 2026-12-11).
+	 */
+	public static List<Integer> options(String kind) {
+		CombatMode.Family family = family(kind);
+		List<Integer> out = new ArrayList<>();
+		for (int i = 0; i < family.moves(); i++) {
+			out.add(i);
+		}
+		for (StringMoves move : StringMoves.forKind(kind)) {
+			out.add(move.code());
+		}
+		return out;
+	}
+
+	/** Whether {@code attack} is one of {@code kind}'s swings ({@link #options}). */
+	public static boolean allowed(String kind, int attack) {
+		if (attack >= 0 && attack < family(kind).moves()) {
+			return true;
+		}
+		StringMoves move = StringMoves.of(attack);
+		return move != null && move.fits(kind);
 	}
 
 	private static void set(ServerPlayer player, String kind, int place, int attack) {
@@ -197,7 +223,7 @@ public final class StringPicks {
 			return;
 		}
 		CombatMode.Family family = family(kind);
-		if (place < 0 || place >= family.blows() || attack < DEFAULT || attack >= family.moves()) {
+		if (place < 0 || place >= family.blows() || attack != DEFAULT && !allowed(kind, attack)) {
 			return;
 		}
 		Map<String, List<Integer>> all = new HashMap<>(player.getAttachedOrElse(PICKS, Map.of()));
