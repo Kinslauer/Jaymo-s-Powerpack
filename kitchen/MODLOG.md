@@ -3899,3 +3899,11 @@ A body lying still no longer makes the server look up its chunk the slow way eve
 - **New lines below**: when lines come in while you're scrolled back, a small gold "▼ New lines below" shows under the chat until you scroll down to them or close chat.
 - Classes: client/chat/ChatLook, mixins ChatScreenLookMixin, ChatScrollPastMixin and ChatComponentAccessor (in jaymoskitchen.client.mixins.json). Comes with Kitchen, so both the main pack and Vanilla+ get it.
 - Built; injection targets checked against the 26.3 bytecode; not played.
+
+## 0.8.27 (2026-12-11): Vanilla+ combat: throw your weapon with Q (#3116)
+
+- In combat mode, hold Q with a melee weapon in hand to wind it back, and let go to hurl it. Holding longer throws harder and faster; a quick tap still throws. Sneak+Q still drops as before, and Q out of combat mode drops as always.
+- The weapon spins end over end (spears and polearms fly point first), strikes the first thing it meets for part of its swing damage, then lies where it fell until you pick it up. Spears and other polearms fly slower, hit softer and wander more.
+- A thrown blunt weapon (a mace) staggers and dazes whoever it hits.
+- An axe, dagger, knife, hatchet or cleaver that hits someone and leaves them alive sticks in them where it struck: the face, the back of the head, the chest or the back. Up to three can be stuck in one body. Pull one out with an empty hand's use (it hurts them), or it drops where they die.
+- In first person the weapon draws back while you hold Q, and your empty arm follows through after the throw.
