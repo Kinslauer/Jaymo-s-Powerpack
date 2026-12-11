@@ -24241,3 +24241,8 @@ A hall or gate guard whose post can't be reached, and anyone else sent again and
 ## 0.19.19 (2026-12-11): Fix server crashes from fights that change their own lists mid-tick (#3122)
 
 Archers' fire arrows, blood grabs, bounty bosses, crooks' muggings, legendary parleys, hall trials, valor folk sparring and routed piglins at nether forts could crash the server when a blow or a death changed the list being worked through. Each now goes through a copy of its list.
+
+## 0.19.20 (2026-12-11): Close bed shot stays in the room (#3128)
+
+- The close shot of two in one bed (`NightCam`) no longer climbs up through a low ceiling or out through a wall: a block in the way brings the camera in nearer the two of you instead. The wide night circle still climbs clear as before.
+- Built; not played.

@@ -975,7 +975,8 @@ public final class ComboClashCompat {
 	 * From {@code CombatManagerMixin}: Combo Clash would stagger {@code entity} for {@code ticks} (its flinch and stun); the
 	 * ticks it gets, or -1 for none. For the foe of the blow landing now ({@code combat.Tempo}): a light blow of a player's
 	 * string flinches a player only {@code FLINCH_GUARD} ticks (and no attack for longer), never one winding up a riposte;
-	 * a mob's poise takes the blow ({@link com.jaymospowers.combat.ClashPoise}) and it swings back, and the blow that breaks
+	 * a mob's poise takes the blow ({@link com.jaymospowers.combat.ClashPoise}), twitches ({@link com.jaymospowers.core.HitReactions#twitch})
+	 * and swings back, and the blow that breaks
 	 * it flinches it {@code MOB_FLINCH} ticks and spoils its wind-up. Heavies stagger as Combo Clash has it.
 	 */
 	public static int stunTicks(LivingEntity entity, int ticks) {
@@ -998,7 +999,9 @@ public final class ComboClashCompat {
 				}
 				if (action.get(state) == actionM1 && at - actionStart.getLong(state) < m1Impact.getInt(state) - 1
 					&& com.jaymospowers.combat.HyperArmor.absorbs(victim, hitBy, actionStart.getLong(state))) {
-					// (Andy, 2026-12-08) winding up in armour heavy enough to carry them through it: no flinch, no stun
+					// (Andy, 2026-12-08) winding up in armour heavy enough to carry them through it: no flinch, no stun,
+					// only the twitch that shows the blow landed (Andy, 2026-12-11)
+					com.jaymospowers.core.HitReactions.twitch(victim, hitBy);
 					return -1;
 				}
 				flinch(victim, state, at, action.get(state) == actionM1);
@@ -1018,6 +1021,9 @@ public final class ComboClashCompat {
 		if (entity instanceof net.minecraft.world.entity.Mob mob) {
 			com.jaymospowers.combat.Tempo.answer(mob, hitBy);
 		}
+		// its poise took it: no stagger and its swing goes on, but it twitches, so the blow reads as landed (Andy, 2026-12-11:
+		// "theres no hit feedback on a poise hit so the player thinks thayre doing no damage")
+		com.jaymospowers.core.HitReactions.twitch(entity, hitBy);
 		return -1;
 	}
 

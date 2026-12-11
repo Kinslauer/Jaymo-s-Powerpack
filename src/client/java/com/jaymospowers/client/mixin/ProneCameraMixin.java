@@ -24,7 +24,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * 2026-11-20: "it should also follow the rising head as you get up from downed or wall sit") getting up off the floor, at
  * the rising body's eyes ({@link CrawlPose#riseEye}). Stood up from either, vanilla's view (still easing up from lying)
  * is set at the standing eyes at once, so it doesn't dip back down from where the head got to. (2026-12-06) On one knee
- * in the low crouch, a little lower ({@link com.jaymospowers.client.KneelCamera}).
+ * in the low crouch, a little lower ({@link com.jaymospowers.client.KneelCamera}). Never in bed: lying there the view stays
+ * vanilla's, over the pillow.
  */
 @Mixin(Camera.class)
 abstract class ProneCameraMixin {
@@ -52,7 +53,10 @@ abstract class ProneCameraMixin {
 
 	@Inject(method = "alignWithEntity", at = @At("TAIL"))
 	private void jaymospowers$proneView(float partialTicks, CallbackInfo ci) {
-		if (this.detached || !(this.entity instanceof Player player) || player.isPassenger()) {
+		// (Andy, 2026-12-11: "when im in bed my POV goes within the wall, instead of right over the bed") in bed the view is
+		// vanilla's, over the pillow: a crawl left over from being downed (on the back, it shifted the eyes a block and a half
+		// along the body's facing) must not move it
+		if (this.detached || !(this.entity instanceof Player player) || player.isPassenger() || player.isSleeping()) {
 			return;
 		}
 		Vec3 at = this.position();

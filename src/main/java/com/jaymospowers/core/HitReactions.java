@@ -43,6 +43,17 @@ public final class HitReactions {
 	/** A mob of less volume than this is shoved by a blow, by most {@link #SHOVE} blocks a tick (a player-sized body is 0.65). */
 	public static final float LIGHT_VOLUME = 0.4F;
 	public static final double SHOVE = 0.22, SHOVE_LIFT = 0.06;
+	/**
+	 * A blow the body's poise shrugs off still shows (Andy, 2026-12-11: "they should still flinch or twitch but not
+	 * interrupted"): its flinch is at least this strong (0-1), whatever the damage. Only the look: no shove, no stagger.
+	 */
+	public static final float POISE_TWITCH = 0.4F;
+
+	/** The flinch each body was last sent, and the game time it was sent, so a poise twitch that tick keeps its part and side. */
+	private record Sent(Flinch flinch, long at) {
+	}
+
+	private static final java.util.Map<LivingEntity, Sent> LAST = new java.util.WeakHashMap<>();
 
 	/** The flinch: who, which {@link BodyPart} (its ordinal), how hard (0-1), and which side the blow came from (0 unknown, 1 left, 2 right). */
 	public record Flinch(int entity, int part, float strength, int side) implements CustomPacketPayload {
@@ -90,9 +101,7 @@ public final class HitReactions {
 		Vec3 from = source.getSourcePosition();
 		int side = side(victim, from);
 		Flinch flinch = new Flinch(victim.getId(), (landed == null ? BodyPart.BODY : landed).ordinal(), strength, side);
-		for (ServerPlayer player : PlayerLookup.around(level, victim.position(), HitStop.RANGE)) {
-			ServerPlayNetworking.send(player, flinch);
-		}
+		send(level, victim, flinch);
 		if (victim instanceof Mob mob && volume(victim) <= LIGHT_VOLUME && from != null && !mob.isPassenger()) {
 			shove(mob, from, strength);
 		}
@@ -103,10 +112,37 @@ public final class HitReactions {
 	/** {@code body}'s {@code part} snaps back from something at {@code from} that did it no harm (a parry's jolt), {@code strength} 0-1. */
 	public static void jolt(LivingEntity body, BodyPart part, float strength, @Nullable Vec3 from) {
 		if (body.level() instanceof ServerLevel level && strength > 0.0F) {
-			Flinch flinch = new Flinch(body.getId(), part.ordinal(), Math.min(MAX_STRENGTH, strength), side(body, from));
-			for (ServerPlayer player : PlayerLookup.around(level, body.position(), HitStop.RANGE)) {
-				ServerPlayNetworking.send(player, flinch);
+			send(level, body, new Flinch(body.getId(), part.ordinal(), Math.min(MAX_STRENGTH, strength), side(body, from)));
+		}
+	}
+
+	/**
+	 * {@code body}'s poise shrugged off {@code by}'s blow just now: no stagger, its swing or wind-up goes on, but it twitches
+	 * where it was struck, at least {@link #POISE_TWITCH} hard, so the blow reads as one that landed. The flinch the blow's
+	 * damage already sent this tick ({@link #onHit}) keeps its part and side and is only made stronger; with none (no damage
+	 * got through), the body twitches from the side the blow came from.
+	 */
+	public static void twitch(LivingEntity body, @Nullable LivingEntity by) {
+		if (!(body.level() instanceof ServerLevel level) || !body.isAlive()) {
+			return;
+		}
+		Sent last = LAST.get(body);
+		Flinch flinch;
+		if (last != null && last.at() == level.getGameTime()) {
+			if (last.flinch().strength() >= POISE_TWITCH) {
+				return;
 			}
+			flinch = new Flinch(body.getId(), last.flinch().part(), POISE_TWITCH, last.flinch().side());
+		} else {
+			flinch = new Flinch(body.getId(), BodyPart.BODY.ordinal(), POISE_TWITCH, side(body, by == null ? null : by.position()));
+		}
+		send(level, body, flinch);
+	}
+
+	private static void send(ServerLevel level, LivingEntity body, Flinch flinch) {
+		LAST.put(body, new Sent(flinch, level.getGameTime()));
+		for (ServerPlayer player : PlayerLookup.around(level, body.position(), HitStop.RANGE)) {
+			ServerPlayNetworking.send(player, flinch);
 		}
 	}
 

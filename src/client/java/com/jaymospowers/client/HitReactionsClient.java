@@ -33,7 +33,8 @@ import org.jspecify.annotations.Nullable;
  * under half hunches, a head under half hangs and sways, a hurt leg limps (dragged, the body tipping off it), a hurt arm
  * hangs limp. Eased in and out with {@link PoseBlend}.</li>
  * </ul>
- * Not on a body one of our other poses has (downed, falling, carried...).
+ * Not on a body one of our other poses has (downed, falling, carried...); over a fighting stance, only the flinch and a
+ * block ({@link #applyOverStance}).
  */
 public final class HitReactionsClient {
 	/** The flinch: ms it takes to reach full, and the ms it takes to fade to a fifth after; and its whole length (ms). */
@@ -101,8 +102,34 @@ public final class HitReactionsClient {
 		return (float)Math.exp(-(age - ATTACK_MS) * 1.6F / DECAY_MS) * (1.0F - (age - ATTACK_MS) / (float)(LENGTH_MS - ATTACK_MS));
 	}
 
-	/** Right after a model animates: the flinch of a part just struck, and the stance of a body that is hurt. */
+	/**
+	 * Right after a model animates: the flinch of a part just struck, and the stance of a body that is hurt. A body in a
+	 * fighting stance (a weapon or fists up, a pike levelled, a guard) is left to {@link #applyOverStance}, which runs
+	 * after those stances are laid on.
+	 */
 	public static void applyModel(Model<?> model, Object state) {
+		draw(model, state, false);
+	}
+
+	/**
+	 * After the fighting stances ({@code ArmedModelFeatureRendererMixin}): on a body in one, the flinch of a part just
+	 * struck, and a reflex or shaky block, laid over the stance. Before, a mob with its weapon or fists up drew no flinch
+	 * at all (the stance counted as one of our poses), so a blow its poise shrugged off showed nothing (Andy, 2026-12-11:
+	 * "they should still flinch or twitch but not interrupted"). The hurt stances stay off under a fighting stance.
+	 */
+	public static void applyOverStance(Model<?> model, Object state) {
+		draw(model, state, true);
+	}
+
+	/** Whether {@code living} is in a fighting stance only (none of our other poses). */
+	private static boolean inStance(LivingEntityRenderState living) {
+		if (living instanceof AvatarRenderState avatar) {
+			return !PoseTakeover.posedOtherwise(avatar) && com.jaymospowers.client.combat.ArmedPose.on(avatar);
+		}
+		return !PoseTakeover.mobPosedOtherwise(living) && PoseTakeover.mobPosed(living);
+	}
+
+	private static void draw(Model<?> model, Object state, boolean overStance) {
 		if (com.jaymospowers.client.EmfCompat.foreignRig(model)) {
 			// a resource pack's own rig (Fresh Animations' golem, wolf...): its parts aren't vanilla's, EMF animates it
 			return;
@@ -114,15 +141,15 @@ public final class HitReactionsClient {
 		if (id == null) {
 			return;
 		}
-		boolean posed = living instanceof AvatarRenderState avatar ? PoseTakeover.posedOtherwise(avatar) : PoseTakeover.mobPosed(living);
-		if (posed) {
+		boolean posed = living instanceof AvatarRenderState avatar ? PoseTakeover.posedOtherwise(avatar) : PoseTakeover.mobPosedOtherwise(living);
+		if (posed || inStance(living) != overStance) {
 			return;
 		}
 		Hit hit = HITS.get(id);
 		Minecraft minecraft = Minecraft.getInstance();
 		Entity entity = minecraft.level == null ? null : minecraft.level.getEntity(id);
-		int hurt = entity instanceof Player || entity == null ? 0 : MobHurtStances.hurt((net.minecraft.world.entity.LivingEntity)entity);
-		PoseBlend.Track track = STANCES.track(id, hurt != 0 && !MotionSettings.reduced());
+		int hurt = overStance || entity instanceof Player || entity == null ? 0 : MobHurtStances.hurt((net.minecraft.world.entity.LivingEntity)entity);
+		PoseBlend.Track track = overStance ? null : STANCES.track(id, hurt != 0 && !MotionSettings.reduced());
 		boolean block = entity instanceof net.minecraft.world.entity.LivingEntity body && com.jaymospowers.client.combat.ReflexBlockPose.on(body);
 		// (a shaky block: both arms up over the head, shaking, combat.Tempo)
 		boolean shaky = entity instanceof net.minecraft.world.entity.LivingEntity body && com.jaymospowers.client.combat.ShakyPose.on(body);

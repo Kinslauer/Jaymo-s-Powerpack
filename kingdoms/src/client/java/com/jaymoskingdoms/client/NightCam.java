@@ -9,6 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The view while the night runs by ({@link com.jaymoskingdoms.Timelapse}): once everyone needed is asleep, the camera
@@ -17,7 +18,8 @@ import net.minecraft.world.phys.Vec3;
  * pull-out and the circling run on real time, not ticks, since the world's ticks are sped up. Leaving bed, or the
  * morning, puts the view straight back in your eyes. The camera never shows the inside of a wall: where the pull-out
  * passes through walls or a roof the screen dips to black ({@link #veil}) and comes up again outside, and wherever it
- * settles it keeps clear of blocks.
+ * settles it keeps clear of blocks. The close shot of two in one bed stays inside the room: a wall or ceiling in the way
+ * brings it in nearer the bed.
  */
 public final class NightCam {
 	/** How far from the bed the camera settles (blocks) and the nearest and furthest the wheel takes it. */
@@ -42,6 +44,8 @@ public final class NightCam {
 	static final float CLOSE_DISTANCE = 2.0F, CLOSE_ELEVATION = 60.0F, CLOSE_YAW = 35.0F, CLOSE_SWAY = 10.0F;
 	static final long CLOSE_SWAY_MS = 16000L, CLOSE_RISE_MS = 1600L;
 	static final double CLOSE_UP = 0.6, CLOSE_FOOT = 0.65, CLOSE_ACROSS = -0.02;
+	/** Points checked on the way out from the two of them to the close camera, which a wall or ceiling brings nearer. */
+	static final int CLOSE_CHECKS = 24;
 	/** Andy's pick: close for this share of the night, then widening out to the circle over the next share. */
 	static final float CLOSE_FOR = 1.0F / 3.0F, WIDEN_OVER = 1.0F / 3.0F;
 	/** Where the night runs on the overworld clock (ticks of the day): dusk to dawn, for how far through it is. */
@@ -125,6 +129,12 @@ public final class NightCam {
 			double cu = Mth.clamp(CLOSE_ELEVATION - RestClient.lookPitch(), ELEVATION_MIN, ELEVATION_MAX) * Mth.DEG_TO_RAD;
 			double cflat = Math.cos(cu) * CLOSE_DISTANCE;
 			Vec3 near = new Vec3(spot.x + Math.sin(cr) * cflat, spot.y + Math.sin(cu) * CLOSE_DISTANCE, spot.z - Math.cos(cr) * cflat);
+			// (Andy, 2026-12-11: the view went "within the wall, instead of right over the bed") close, a wall or ceiling in the
+			// way brings the camera in toward the two of you so it stays in the room, rather than climbing out over the roof
+			Vec3 inRoom = clearToward(minecraft.level, spot, near);
+			if (inRoom != null) {
+				near = inRoom;
+			}
 			float w = Mth.smoothstep(widen);
 			out = near.lerp(out, w);
 			look = spot.lerp(bed, w);
@@ -176,6 +186,23 @@ public final class NightCam {
 		}
 		float outside = Math.max(first - p, p - last);
 		return Mth.clamp(1.0F - outside / VEIL_EDGE, 0.0F, 1.0F);
+	}
+
+	/**
+	 * The furthest point from {@code from} toward {@code to} that a camera can reach without coming nearer a block than
+	 * {@link #CLEARANCE} on the way ({@code to} itself when nothing is in the way), or null when even the first step off
+	 * {@code from} is blocked.
+	 */
+	private static @Nullable Vec3 clearToward(Level level, Vec3 from, Vec3 to) {
+		@Nullable Vec3 last = null;
+		for (int i = 1; i <= CLOSE_CHECKS; i++) {
+			Vec3 at = from.lerp(to, i / (double) CLOSE_CHECKS);
+			if (blocked(level, at)) {
+				return last;
+			}
+			last = at;
+		}
+		return last;
 	}
 
 	/** Whether a camera at {@code at} would be in a block or nearer one than {@link #CLEARANCE}. */
