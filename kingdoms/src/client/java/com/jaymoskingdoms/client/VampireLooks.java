@@ -131,7 +131,7 @@ public final class VampireLooks extends RenderLayer<AvatarRenderState, PlayerMod
 			HeritageLooks.Look heritage = state.getData(HeritageLooks.KEY);
 			if (heritage == null || !heritage.blood()) {
 				// (0.7.88) a Nightborn's red-silver eyes take the place of these (HeritageLooks)
-				collector.order(2).submitModel(glowing, state, poseStack, RenderTypes.eyes(faceEyes(state, this.getParentModel(), GLOW,
+				collector.order(2).submitModel(glowing, state, poseStack, RenderTypes.eyes(faceEyes(state, this.getParentModel(), GLOW, McaEyes.Paint.WHOLE,
 					() -> eyesFor(state.skin.body().texturePath()))), lightCoords,
 					OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor);
 			}
@@ -160,8 +160,13 @@ public final class VampireLooks extends RenderLayer<AvatarRenderState, PlayerMod
 	 * Mojang skin's eyes are, not on MCA's face.
 	 */
 	static Identifier faceEyes(AvatarRenderState state, PlayerModel parent, int color, java.util.function.Supplier<Identifier> fromSkin) {
+		return faceEyes(state, parent, color, McaEyes.Paint.IRIS, fromSkin);
+	}
+
+	/** The same, MCA's eyes painted {@code paint} (the werewolf's flashing eyes are still lit whole, {@link McaEyes.Paint#WHOLE}). */
+	static Identifier faceEyes(AvatarRenderState state, PlayerModel parent, int color, McaEyes.Paint paint, java.util.function.Supplier<Identifier> fromSkin) {
 		if (McaCompat.LOADED && McaLookModels.drawsPlayer(parent)) {
-			Identifier mca = McaEyes.glowing(state, color | 0xFF000000);
+			Identifier mca = McaEyes.painted(state, color | 0xFF000000, paint);
 			if (mca != null) {
 				return mca;
 			}

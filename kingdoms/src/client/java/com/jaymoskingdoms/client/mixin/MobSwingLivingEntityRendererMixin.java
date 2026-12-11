@@ -100,6 +100,8 @@ abstract class MobSwingLivingEntityRendererMixin {
 		com.jaymoskingdoms.client.SeaParts.extract(entity, state);
 		// the snouts, beaks, fangs and horns of the looks whose faces were only painted
 		com.jaymoskingdoms.client.FaceParts.extract(entity, state);
+		// a Stoneborn's stones, grown or trimmed
+		com.jaymoskingdoms.client.StoneLook.extract(entity, state);
 		com.jaymoskingdoms.client.HornkinPlayerLook.extract(entity, state);
 		com.jaymoskingdoms.client.TinkererOutfit.extract(entity, state);
 		// what they wear in the harness (HeraldryLayer, UnderArmourLayer)

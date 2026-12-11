@@ -71,7 +71,7 @@ public final class DarkEyes {
 			Identifier tex = STOCK;
 			if (McaCompat.LOADED) {
 				HumanoidModel<S> glow = mcaGlow(model);
-				Identifier mca = McaEyes.glowing(state, RED);
+				Identifier mca = McaEyes.painted(state, RED, McaEyes.Paint.WHOLE);
 				if (glow != null && mca != null) {
 					model = glow;
 					tex = mca;

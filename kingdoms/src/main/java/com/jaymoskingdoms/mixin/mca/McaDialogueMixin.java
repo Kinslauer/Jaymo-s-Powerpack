@@ -256,6 +256,13 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
+		if ("main".equals(question) && com.jaymoskingdoms.StoneTrims.ANSWER.equals(answer)) {
+			// (heritage faces, 2026-12-11) "Trim my stone": they chip a stage off you, a mason for a coin if they don't know you well
+			villager.getInteractions().stopInteracting();
+			villager.sendChatMessage(com.jaymoskingdoms.StoneTrims.byTalk(player, villager), player);
+			ci.cancel();
+			return;
+		}
 		if ("main".equals(question) && com.jaymoskingdoms.Talks.ANSWER.equals(answer)) {
 			// (0.7.523) "Have a word": a short talk on the talk screen, or nothing much to say today
 			villager.getInteractions().stopInteracting();
