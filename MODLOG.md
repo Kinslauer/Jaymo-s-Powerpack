@@ -14195,3 +14195,7 @@ The server no longer crashes when a mob fighting someone on the ground strikes o
 - **Neruina** 3.3.5 (MIT) with its library **Configurable** 3.5.3 (MIT): a mob, item or block entity that throws
   while ticking is stopped and logged instead of crashing the server, so one broken thing can't crash-loop the Deck.
 - Both resolve from Modrinth; not run in a game or on the Deck yet.
+
+## 0.33.17 (2026-12-11): Fix server crashes from powers that change their own lists mid-tick (#3122)
+
+Several powers could crash the server when one of their moves set off another in the same moment: an ancestral dream whose trial clock ran out (every time), air combos, the Z Fighter androids, patrols and sky scenes, the Tinkerer's scenes, chrono flow and flurries, cryo flash freezes and ice picks, the Arsenal's chains, gravity barrages and plummets, and the wind's spiral and thunder dives. Each now goes through a copy of its list.

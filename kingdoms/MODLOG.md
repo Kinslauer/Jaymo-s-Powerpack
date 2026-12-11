@@ -24237,3 +24237,7 @@ A hall or gate guard whose post can't be reached, and anyone else sent again and
   machine) and a flush every 2 minutes held it at 3 to 4.5 GB for an 8% slower run; the Deck's server has a 5 GB heap.
 - `PregenPacing` (Chunky's own API, `compileOnly`, never required; nothing happens without Chunky).
 - Built; not run on a server, not checked with C2ME.
+
+## 0.19.19 (2026-12-11): Fix server crashes from fights that change their own lists mid-tick (#3122)
+
+Archers' fire arrows, blood grabs, bounty bosses, crooks' muggings, legendary parleys, hall trials, valor folk sparring and routed piglins at nether forts could crash the server when a blow or a death changed the list being worked through. Each now goes through a copy of its list.

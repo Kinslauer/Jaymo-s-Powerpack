@@ -3925,3 +3925,7 @@ A body lying still no longer makes the server look up its chunk the slow way eve
 - Each kind keeps its own string now, so your axe and your mace can throw different blows.
 - Each blow is a button showing its swing by name. Left click steps to the next swing, right click steps back, and "default" throws the plain string's swing.
 - Each string has more to pick from: the family's own swings, its lunge, and for great weapons an overhead slam.
+
+## 0.8.30 (2026-12-11): Fix a server crash from air combos (#3122)
+
+An air combo no longer crashes the server when a blow sets off another one in the same moment.
