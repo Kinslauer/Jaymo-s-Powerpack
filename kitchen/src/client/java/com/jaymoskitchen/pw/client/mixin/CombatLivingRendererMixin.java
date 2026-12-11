@@ -25,6 +25,8 @@ abstract class CombatLivingRendererMixin {
 		com.jaymoskitchen.pw.client.combat.AttentionPose.extract(entity, state, partialTicks);
 		com.jaymoskitchen.pw.client.combat.ArmedPose.extractMob(entity, state, partialTicks);
 		com.jaymoskitchen.pw.client.combat.BeastMomentsClient.extract(entity, state, partialTicks);
+		// weapons stuck in the body (the weapon throw)
+		com.jaymoskitchen.pw.client.armory.LodgedLayer.extract(entity, state);
 	}
 
 	@Inject(method = "setupRotations", at = @At("TAIL"))

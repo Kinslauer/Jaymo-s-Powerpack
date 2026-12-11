@@ -18,6 +18,10 @@ public final class KitchenCombatClient {
 		com.jaymoskitchen.pw.client.combat.FieryCombatClient.init();
 		com.jaymoskitchen.pw.client.combat.PostureBar.init();
 		com.jaymoskitchen.pw.client.combat.GrappleClient.init();
+		com.jaymoskitchen.pw.client.combat.WeaponThrowClient.init();
+		net.minecraft.client.renderer.entity.EntityRenderers.register(com.jaymoskitchen.pw.armory.ThrownWeapon.TYPE,
+			com.jaymoskitchen.pw.client.armory.ThrownWeaponRenderer::new);
+		com.jaymoskitchen.pw.client.armory.LodgedLayer.register();
 		com.jaymoskitchen.pw.client.finisher.FinisherPose.register();
 		com.jaymoskitchen.pw.client.finisher.FinisherClient.register();
 		com.jaymoskitchen.pw.client.combat.GuardKeyClient.init();

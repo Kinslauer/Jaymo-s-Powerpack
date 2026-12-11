@@ -13,7 +13,7 @@ import com.jaymoskitchen.freerun.KitchenFreerun;
 public final class KitchenCombat {
 	/** Classes whose static attachment types must exist before the first world loads (so saved ones are read back). */
 	private static final String[] HOLDERS = {
-		"combat.Armed", "combat.Bash", "combat.BeastMoments", "combat.BladeStyle", "combat.CombatMode", "combat.CombatStance",
+		"armory.Lodged", "combat.Armed", "combat.Bash", "combat.BeastMoments", "combat.BladeStyle", "combat.CombatMode", "combat.CombatStance",
 		"combat.FieryCombat", "combat.Flourish", "combat.Grip", "combat.Grounded", "combat.Guard", "combat.GuardStances",
 		"combat.HeavyHold", "combat.HitStreak", "combat.PassiveBlocks", "combat.Poise", "combat.ReflexBlock", "combat.Seize",
 		"combat.Stagger", "combat.StringPicks", "combat.Tempo", "combat.Vulnerable", "core.LockOn",
@@ -47,6 +47,10 @@ public final class KitchenCombat {
 		com.jaymoskitchen.pw.combat.Bash.init();
 		com.jaymoskitchen.pw.combat.GroundFight.init();
 		com.jaymoskitchen.pw.combat.Seize.init();
+		// the mid-fight weapon throw (Q in combat mode) and what it leaves stuck in a body
+		com.jaymoskitchen.pw.armory.ThrownWeapon.register();
+		com.jaymoskitchen.pw.armory.Lodged.init();
+		com.jaymoskitchen.pw.combat.WeaponThrow.init();
 		// (Vanilla+ executions) finishing a foe on the ground and low, or one whose posture is broken
 		com.jaymoskitchen.pw.core.finisher.Finishers.register();
 		com.jaymoskitchen.pw.combat.SwapString.init();
