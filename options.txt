@@ -43,7 +43,7 @@ vignette:true
 weatherRadius:5
 autoJump:false
 rotateWithMinecart:false
-operatorItemsTab:false
+operatorItemsTab:true
 autoSuggestions:true
 chatColors:true
 chatLinks:true

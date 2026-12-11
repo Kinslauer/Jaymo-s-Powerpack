@@ -904,8 +904,8 @@ hash = "6091413174f518974b14f8ad5634e72db76c7c65923130e205a6d41f8761d0bf"
 metafile = true
 
 [[files]]
-file = "mods/jaymos-kitchen-0-8-20-mc26-4.pw.toml"
-hash = "1899fcf99cfc7370dee940565caf1084bdc48d1661ecf9447bfb65e9467fc0f7"
+file = "mods/jaymos-kitchen-0-8-22-mc26-4.pw.toml"
+hash = "909dc0888685b6bb2a3abf0bf143083d5a3dc7be9a9414e17e1f5cb4217f15b1"
 metafile = true
 
 [[files]]
@@ -1040,7 +1040,7 @@ metafile = true
 
 [[files]]
 file = "options.txt"
-hash = "8ee12af81d76e34d04a3f82cb4da8bd50604f413cab20a9f011ed509b6e6b628"
+hash = "7f1c4a4eb8a02b52a674a0972e980cef7abf3bd7d7a15e9bd533b08e01d5ad9f"
 preserve = true
 
 [[files]]
