@@ -221,7 +221,7 @@ public final class PlaceIntroClient {
 		LocalPlayer self = minecraft.player;
 		if (running || self == null || minecraft.level == null || minecraft.gui.screen() != null || BossIntroClient.locked() || LoreFilmClient.locked()
 			|| com.jaymoskingdoms.client.spirits.ClashCinematic.locked() || minecraft.getCameraEntity() != self
-			|| !inBand(minecraft.level, self, play.focus())) {
+			|| !PlaceIntros.steady(self) || !inBand(minecraft.level, self, play.focus())) {
 			if (!(running && kind.equals(play.kind()))) {
 				ClientPlayNetworking.send(new PlaceIntros.State(play.kind(), PlaceIntros.State.REFUSED));
 			}

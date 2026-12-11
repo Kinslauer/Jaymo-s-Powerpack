@@ -48,6 +48,9 @@ import org.jspecify.annotations.Nullable;
  * structure id), kept through death. In the way of {@link BossIntros}:
  * <ul>
  * <li>It waits while monsters are near or something is hunting you, then offers again.</li>
+ * <li>It waits while you aren't on firm footing ({@link #steady}): swimming, under water, climbing, hanging from a ledge
+ * or in the air. Andy, 2026-12-11 (clip: climbing out of the water onto a fishing boat, the film began, held him
+ * still and he sank under its hull).</li>
  * <li>It's written down as seen only when your game says the film began; it couldn't play (a screen, another film), it's offered again.</li>
  * <li><b>No harm while it plays</b>; a blow you strike or a step off the spot ends that, and the film can be skipped.</li>
  * <li>Ops: {@code /kingdom placeintro} plays the film of the place you stand in (or the nearest one you've been to);
@@ -338,7 +341,7 @@ public final class PlaceIntros {
 				continue;
 			}
 			if (player.isSpectator() || !player.isAlive() || player.isSleeping() || WATCHING.containsKey(player.getUUID())
-				|| !ServerPlayNetworking.canSend(player, Play.TYPE) || threatened(player)) {
+				|| !ServerPlayNetworking.canSend(player, Play.TYPE) || threatened(player) || !steady(player)) {
 				continue;
 			}
 			Long next = NEXT_OFFER.get(player.getUUID());
@@ -370,6 +373,17 @@ public final class PlaceIntros {
 			}
 		}
 		return group;
+	}
+
+	/**
+	 * Whether {@code player} stands on firm footing, or rides, so the film's first second can hold them still: not
+	 * afloat or swimming (held still in the water they sink), not under water, not on a ladder, a ledge or in the air.
+	 */
+	public static boolean steady(net.minecraft.world.entity.player.Player player) {
+		if (player.isUnderWater() || player.isSwimming() || player.isInLava() || player.onClimbable() || player.isFallFlying()) {
+			return false;
+		}
+		return player.isPassenger() || player.getAbilities().flying || player.onGround();
 	}
 
 	/** Monsters near, or anything hunting them: the film waits. */
