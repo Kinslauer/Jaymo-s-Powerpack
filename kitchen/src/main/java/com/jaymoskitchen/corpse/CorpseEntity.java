@@ -4346,7 +4346,8 @@ public class CorpseEntity extends Entity {
 
 	/** Chopped up on the butcher block: out comes the loot, plus a bit extra for doing it properly. */
 	/**
-	 * Chopped up. On a butcher block: everything it would have dropped. On the ground: a rough job, about half the usual.
+	 * Chopped up. On a butcher block: everything it would have dropped. On the ground: a rough job, about half the usual, but
+	 * always at least one of its food drops.
 	 * The extras (more meat, {@link ButcheringBonus}) come only off a meat hook ({@link Hanging}) or from a village butcher;
 	 * a block gets only their hides, at half the chance ({@link ButcheringBonus#tableHides}).
 	 */
@@ -4370,8 +4371,9 @@ public class CorpseEntity extends Entity {
 					rough.add(stack.copyWithCount(count));
 				}
 			}
-			if (rough.isEmpty()) {
-				// (0.5.77) a small animal (a crab's one or two bits of meat) never comes away with nothing: its meal at least
+			if (rough.stream().noneMatch(stack -> stack.has(DataComponents.FOOD))) {
+				// Andy (2026-12-11): "a ground butcher should always give at least one of the animal's food drops. the other
+				// methods still give more". A rough job never comes away without its meal: one of the first food it drops
 				loot.stream().filter(stack -> stack.has(DataComponents.FOOD)).findFirst()
 					.ifPresent(food -> rough.add(food.copyWithCount(1)));
 			}
