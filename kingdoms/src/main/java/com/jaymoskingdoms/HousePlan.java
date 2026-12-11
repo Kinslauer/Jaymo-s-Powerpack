@@ -172,11 +172,14 @@ public final class HousePlan {
 		if (!Loaded.made(level, x0 - 1, z0 - 1, x1 + 1, z1 + 1)) {
 			return no("unloaded");
 		}
-		// a wing must touch the house it's for
+		// a wing must touch the house it's for, a house handed over (not one gone to the town unpaid)
 		HouseOrders.Order parent = o.kind == HouseOrders.WING ? HouseOrders.get(server, o.parent) : null;
 		if (o.kind == HouseOrders.WING) {
 			if (parent == null) {
 				return no("gone");
+			}
+			if (parent.stage != HouseOrders.HANDED) {
+				return no("lost");
 			}
 			boolean near = x0 <= parent.max.getX() + 1 && x1 >= parent.min.getX() - 1 && z0 <= parent.max.getZ() + 1 && z1 >= parent.min.getZ() - 1;
 			if (!near) {

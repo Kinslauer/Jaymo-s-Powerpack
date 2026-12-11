@@ -101,6 +101,9 @@ public final class Construction {
 		@Nullable BlockPos home;
 		/** The commission whose crate his load came out of (null: the town's storage). */
 		@Nullable String from;
+		/** Where that crate stands and whose it is, so the load goes back to it after the order's gone from the book. */
+		@Nullable BlockPos crate;
+		@Nullable UUID owner;
 	}
 
 	private static final Map<UUID, Job> JOBS = new HashMap<>();
@@ -284,6 +287,15 @@ public final class Construction {
 			b.setHomeTo(home, order != null && order.far ? HouseSites.CAMP_FAR * 4 : WORK_RADIUS);
 		}
 		b.setSite(p.origin());
+		// (a load out of a crate whose order isn't this project's goes back to that crate, not onto this pile)
+		if (b.isCarrying() && job.from != null && (order == null || !job.from.equals(order.id))) {
+			job.phase = IDLE;
+			b.setTask("returning");
+			if (!returnToCrate(level, b, job, now)) {
+				job.from = null;
+			}
+			return;
+		}
 		switch (job.phase) {
 			case IDLE -> {
 				if (now % DECIDE_TICKS == Math.floorMod(b.getId(), DECIDE_TICKS) || b.isCarrying()) {
@@ -338,13 +350,8 @@ public final class Construction {
 		BlockPos depot = Builders.depot(f);
 		if (b.isCarrying()) {
 			b.setTask("returning");
-			// (a load out of a commission's crate goes back to it)
-			HouseOrders.Order from = job.from == null ? null : HouseOrders.get(level.getServer(), job.from);
-			if (from != null && from.crate != null) {
-				if (approach(level, b, job, from.crate, DEPOT_REACH, VERTICAL_SLACK, now)) {
-					HouseSites.giveBack(level, from, b.takeCarried());
-					job.from = null;
-				}
+			// (a load out of a commission's crate goes back to it, even once the order's called off or done)
+			if (returnToCrate(level, b, job, now)) {
 				return;
 			}
 			if (approach(level, b, job, depot, DEPOT_REACH, VERTICAL_SLACK, now)) {
@@ -361,6 +368,31 @@ public final class Construction {
 			b.setHomeTo(depot, Builders.HOME_RADIUS);
 			b.setTask("idle");
 		}
+	}
+
+	/**
+	 * Takes a load out of a commission's crate back to that crate: the order's, or (the order called off, done or dropped)
+	 * the one it came from, which is its owner's. If that crate is gone, the load goes to its owner if they're on, else
+	 * it's left where the crate stood ({@link HouseSites#giveBack(ServerLevel, BlockPos, UUID, ItemStack)}). False if
+	 * his load didn't come out of a crate.
+	 */
+	private static boolean returnToCrate(ServerLevel level, Worker b, Job job, long now) {
+		HouseOrders.Order from = job.from == null ? null : HouseOrders.get(level.getServer(), job.from);
+		BlockPos crate = from != null && from.crate != null ? from.crate : job.crate;
+		if (crate == null) {
+			return false;
+		}
+		if (approach(level, b, job, crate, DEPOT_REACH, VERTICAL_SLACK, now)) {
+			if (from != null && from.crate != null) {
+				HouseSites.giveBack(level, from, b.takeCarried());
+			} else {
+				HouseSites.giveBack(level, crate, job.owner, b.takeCarried());
+			}
+			job.from = null;
+			job.crate = null;
+			job.owner = null;
+		}
+		return true;
 	}
 
 	/** Chooses his next step: stake the site (the foreman), fetch what the next blocks need, or lay them. */
@@ -488,6 +520,8 @@ public final class Construction {
 		b.setCarried(load);
 		job.fetch = need.item();
 		job.from = order != null ? order.id : null;
+		job.crate = order != null ? order.crate : null;
+		job.owner = order != null ? order.owner : null;
 		job.phase = HAUL;
 		b.setTask("hauling");
 	}
@@ -515,6 +549,8 @@ public final class Construction {
 		level.playSound(null, b.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.4F, 0.8F);
 		job.fetch = null;
 		job.from = null;
+		job.crate = null;
+		job.owner = null;
 		job.phase = WORK;
 		job.placed = 0;
 		job.actAt = now + PLACE_TICKS / 2;

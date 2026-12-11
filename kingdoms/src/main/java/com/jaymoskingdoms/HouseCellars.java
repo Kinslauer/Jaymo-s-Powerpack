@@ -81,10 +81,17 @@ final class HouseCellars {
 		return true;
 	}
 
-	/** No cellar after all: its digging (and the mine's) comes off the bill, and the owner hears why. */
+	/**
+	 * No cellar after all: its digging (and the mine's) comes off the bill, and the owner hears why. Where the first half
+	 * (half the dearer fee) is now more than the whole fee, what's over goes back to them ({@link HouseOrders#refund}).
+	 */
 	private static void refuse(ServerLevel level, Faction f, HouseOrders.Order o) {
 		o.fee = Math.max(0L, o.fee - o.labour);
 		o.labour = 0L;
+		if (o.paid > o.fee) {
+			HouseOrders.refund(level.getServer(), f, o, o.paid - o.fee);
+			o.paid = o.fee;
+		}
 		o.news |= HouseOrders.NO_CELLAR;
 		// (the mine was to start from it: there's none either)
 		o.mineStage = HouseMines.DONE;

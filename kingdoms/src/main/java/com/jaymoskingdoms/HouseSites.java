@@ -13,6 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -178,7 +179,36 @@ final class HouseSites {
 
 	/** Puts {@code stack} into {@code o}'s crate; what doesn't fit is dropped beside it. */
 	static void giveBack(ServerLevel level, HouseOrders.Order o, ItemStack stack) {
-		Container c = crate(level, o);
+		ItemStack left = into(crate(level, o), stack);
+		if (!left.isEmpty()) {
+			BlockPos at = o.crate != null ? o.crate.above() : o.origin.above();
+			Block.popResource(level, at, left);
+		}
+	}
+
+	/**
+	 * A builder's load out of the crate at {@code at} whose order is gone from the book (called off, done, dropped): back
+	 * into that crate; if the crate's gone, to its {@code owner} if they're on, else left where it stood. What doesn't fit
+	 * in the crate is dropped beside it.
+	 */
+	static void giveBack(ServerLevel level, BlockPos at, @Nullable UUID owner, ItemStack stack) {
+		Container c = Loaded.made(level, at) && level.getBlockEntity(at) instanceof Container x ? x : null;
+		ItemStack left = into(c, stack);
+		if (left.isEmpty()) {
+			return;
+		}
+		ServerPlayer player = c == null && owner != null ? level.getServer().getPlayerList().getPlayer(owner) : null;
+		if (player != null) {
+			if (!player.getInventory().add(left)) {
+				player.drop(left, false, net.minecraft.util.Prediction.SERVER_ONLY);
+			}
+			return;
+		}
+		Block.popResource(level, at.above(), left);
+	}
+
+	/** Puts what it can of {@code stack} into {@code c} (null: nothing); returns what's left. */
+	private static ItemStack into(@Nullable Container c, ItemStack stack) {
 		ItemStack left = stack.copy();
 		if (c != null) {
 			for (int slot = 0; slot < c.getContainerSize() && !left.isEmpty(); slot++) {
@@ -193,15 +223,15 @@ final class HouseSites {
 			}
 			c.setChanged();
 		}
-		if (!left.isEmpty()) {
-			BlockPos at = o.crate != null ? o.crate.above() : o.origin.above();
-			Block.popResource(level, at, left);
-		}
+		return left;
 	}
 
 	/**
 	 * Materials bought from the town go to the crate as they're needed (carted, as the town's own goods are): what's
-	 * still to lay, less what's on the pile and in the crate, a cart a round. True if anything changed.
+	 * still to lay, less what's on the pile and in the crate, a cart a round, and never more than was bought: once the
+	 * worth carted ({@code delivered}) reaches what was paid ({@code goods}), reckoned at the worth of the raw item the bill
+	 * was priced in, the stores send no more (what's taken out of the crate is the owner's to bring back). A gift house's
+	 * materials are the town's, without a bill. True if anything changed.
 	 */
 	static boolean deliver(ServerLevel level, Faction f, HouseOrders.Order o) {
 		if (!o.buy || o.crate == null || !Storage.loaded(level, f) || crate(level, o) == null) {
@@ -219,6 +249,11 @@ final class HouseSites {
 		boolean changed = false;
 		for (var e : needs.entrySet()) {
 			int want = Math.min(CART, e.getValue() - stock(level, o, e.getKey()));
+			long worth = Math.max(1L, Economy.worth(level.getServer(), e.getKey()));
+			if (!o.gift) {
+				// (no more than what's left of the bill buys: a part load if that's all)
+				want = (int)Math.min(want, Math.max(0L, o.goods - o.delivered) / worth);
+			}
 			if (want <= 0) {
 				continue;
 			}
@@ -227,7 +262,7 @@ final class HouseSites {
 				HouseOrders.outOf(level.getServer(), o, e.getKey());
 				continue;
 			}
-			o.delivered = Math.min(o.goods, o.delivered + Economy.worth(level.getServer(), load.getItem()) * load.getCount());
+			o.delivered = Math.min(o.goods, o.delivered + worth * load.getCount());
 			giveBack(level, o, load);
 			changed = true;
 		}
