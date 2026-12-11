@@ -24278,3 +24278,12 @@ When a whaler start (or a new capital or second town) has to raise a town where 
 - After a rejoin the client no longer held the answers already told; going back now reads them from the story the server has, so the pages come back filled in rather than empty (realm picks are picked again).
 - Classes: `McaDestinyBackMixin` (Back on every page, Done narrowed beside it), `McaEditorPageAccessor` (Done), `LifeStoryScreen.retell`.
 - Built; not played.
+
+## 0.19.26 (2026-12-11): Foes that fled in fright fight again after a reload (#3140)
+
+- **Frightened foes stuck harmless** (`Dread`): a foe running from a brutal kill, a rout or something too much for it
+  carries the no-blows tag, which is saved with it, while the fright itself lives only while it stays loaded. One still
+  running when its chunk unloaded or the server stopped came back tagged with nothing to take the tag off, and never
+  struck again. Any mob loaded in now has that tag cleared unless it is really frightened. Frights in progress are
+  unchanged.
+- Built; not played.
