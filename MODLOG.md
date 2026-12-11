@@ -14279,3 +14279,8 @@ Several powers could crash the server when one of their moves set off another in
   the tag cleared; it waits again only if a crowd puts it back in line. This also clears the same tag left by Kingdoms'
   Dread on a foe that was still running in fright when it was saved.
 - Built; not played.
+
+## 0.33.29 (2026-12-11): Fold arms gesture on the ] wheel (#3147)
+
+- A "Fold arms" slot in the gestures slice, shown only to illager-born players (Kingdoms shares the check and the action).
+- Built; not played.
