@@ -14161,3 +14161,8 @@ The server no longer crashes when a corpse that lost a limb or its head had more
 - **Sound**: every change also carries the swarm's soft rustle of cubes, quietly, under its own sound.
 - Classes: client look/NaniteTail (new: tail, strands, loose cubes, worn-gear colours, change clocks), look/NanoCubes (new: packed-cube drawing for any model part, the tip splash), look/NaniteLegs (now only hides your own legs; no longer a render layer), RigOctoClient (nano legs as cubes, EXTRA_PLANTED, fold-in, clock-timed unfold), cloud/PlayerFrame (fuse into skin after two legs come back), cloud/FormClock, NaniteBodyClient; NanoServer.formSound (rustle). Game test part NANOTECH_ONLY=tail.
 - Built; screenshot test run in a cloud client (no MCA, no shaders); not played in the full pack.
+
+## 0.33.12 (2026-12-11): A held heavy has the arm (#3112)
+
+- **No digging mid-charge**: while you hold a heavy attack in combat mode, looking at a block no longer starts breaking it, and a dig the hold took over stops where it was.
+- **No right click mid-charge**: right click places, opens, eats and talks to nothing while a heavy is held. Once you let go it works as before.
