@@ -96,8 +96,26 @@ public final class FieryCombatClient {
 
 	/** Whether the old Java guard/stance should leave this player's model to the ported clip this frame. */
 	public static boolean overrides(Player player) {
-		return PAL && !(player == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson())
-			&& clip(player) != null;
+		return PAL && shownClip(player) != null;
+	}
+
+	/**
+	 * The clip played on {@code player}'s model: {@link #clip}, except your own in first person. There it plays only on
+	 * the body First-person Model draws (Andy, Vanilla+ 2026-12-11: "the first person animations were not working ... i
+	 * didnt see the animation in FPV": the swings, wind-ups and punches were left off it), and never a roll, which would
+	 * tumble the body round under the camera ({@code EvadePose} tucks it instead). Without the body, none: there's nothing
+	 * of yours drawn for it.
+	 */
+	public static @Nullable Clip shownClip(Player player) {
+		Minecraft minecraft = Minecraft.getInstance();
+		if (player != minecraft.player || !minecraft.options.getCameraType().isFirstPerson()) {
+			return clip(player);
+		}
+		if (!com.jaymoskitchen.pw.client.power.web.FirstPersonCompat.bodyShown()) {
+			return null;
+		}
+		Clip clip = clip(player);
+		return clip == null || clip.group().equals("roll") ? null : clip;
 	}
 
 	/** Fiery's roll playing on this player: used to keep our previous keyed roll from being applied over it. */
