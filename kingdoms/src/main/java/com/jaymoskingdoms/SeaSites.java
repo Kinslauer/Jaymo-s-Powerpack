@@ -183,14 +183,14 @@ final class SeaSites {
 		if (had != null && (standing(level, had) || !sails(path))) {
 			return had;
 		}
-		if (had != null && !afloat(level, box)) {
+		if (had != null && !afloat(level, path, box)) {
 			JaymosKingdoms.LOGGER.info("The {} at {} has no helm and no deck to stand one on (sea level {}, box y {} to {})", path,
 				box.getCenter().toShortString(), level.getSeaLevel(), box.minY(), box.maxY());
 			return had;
 		}
 		// (2026-12-11, Andy's clip: a crewed boat with no helm) one rigged before with none is looked at again each time
 		// she's loaded, with the wider search below, until she has one
-		BlockPos helm = sails(path) ? helm(level, box) : null;
+		BlockPos helm = sails(path) ? helmFor(level, path, box) : null;
 		if (had != null && helm == null) {
 			JaymosKingdoms.LOGGER.info("The {} at {} still has no helm: nowhere on her deck takes one (sea level {}, box y {} to {})",
 				path, box.getCenter().toShortString(), level.getSeaLevel(), box.minY(), box.maxY());
@@ -270,7 +270,7 @@ final class SeaSites {
 		if (at != null && level.getBlockState(at).is(com.jaymoskingdoms.sailing.Sailing.HELM)) {
 			return at;
 		}
-		BlockPos helm = helm(level, box);
+		BlockPos helm = helmFor(level, path, box);
 		if (helm != null) {
 			com.jaymoskingdoms.sailing.Ship.laidOn(level, helm, com.jaymoskingdoms.sailing.Ship.AS_SHE_LIES);
 		}
@@ -485,10 +485,21 @@ final class SeaSites {
 	/**
 	 * Whether the boat at {@code path} is one a helm goes on: every one with a crew (a long ship, the hauling ship, the small
 	 * ship, the travel ship). Andy (2026-11-22), meeting a ship's folk at sea: the ship "should spawn with a helm placed, so
-	 * the villager i met out there has a realistic reason".
+	 * the villager i met out there has a realistic reason". (2026-12-11) The wanderer raft too, her trader's ship
+	 * ({@link TraderRafts}).
 	 */
 	static boolean sails(String path) {
-		return path.equals(LONG_SHIP) || path.equals(HAULER_SHIP) || path.equals(SMALL_SHIP) || path.equals(TRAVEL_SHIP);
+		return path.equals(LONG_SHIP) || path.equals(HAULER_SHIP) || path.equals(SMALL_SHIP) || path.equals(TRAVEL_SHIP) || path.equals(RAFT);
+	}
+
+	/** A helm set on the boat at {@code path} in {@code box} ({@link #helm}; the raft's, with her sailcloth, {@link TraderRafts#rig}), or null. */
+	private static @Nullable BlockPos helmFor(ServerLevel level, String path, BoundingBox box) {
+		return path.equals(RAFT) ? TraderRafts.rig(level, box) : helm(level, box);
+	}
+
+	/** Whether there's still a boat at {@code path} in {@code box} to set a helm on ({@link #afloat}; the raft's, {@link TraderRafts#afloat}). */
+	private static boolean afloat(ServerLevel level, String path, BoundingBox box) {
+		return path.equals(RAFT) ? TraderRafts.afloat(level, box) : afloat(level, box);
 	}
 
 	/**

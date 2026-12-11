@@ -56,10 +56,24 @@ public final class ShipRounds {
 	public static final String ANSWER = "jaymoskingdoms_bound";
 	/** {@link Crew#flag}s: a hauling ship trading harbour to harbour; a travel ship carrying passengers, the isles too. */
 	static final String TRADE = "rounds_trade", PASSAGE = "rounds_passage";
+	/**
+	 * (2026-12-11) A raft trader wandering the open sea ({@link TraderRafts}): lying a while at one stretch of water, then off
+	 * to another a few hundred blocks away ({@link #WANDER_LEAST} to {@link #WANDER_MOST}), now and then calling at a Tideborn
+	 * isle or a realm's harbour ({@link #WANDER_LAND}); hove to while a player is near ({@link #HEAVE}); never stowed.
+	 */
+	public static final String WANDER = "rounds_wander";
 	/** {@link Crew#mode}s: lying at a stop; under way to the next. */
 	static final String LYING = "lying", VOYAGE = "voyage";
-	/** {@link Crew#boundFor} when she's bound for a Tideborn isle, not a realm's harbour. */
-	static final int ISLE = -2;
+	/** {@link Crew#boundFor} when she's bound for a Tideborn isle, not a realm's harbour; (a raft trader) for open water. */
+	static final int ISLE = -2, OPEN = -3;
+	/** A raft trader's next stretch of open water: this far off (blocks). */
+	static final double WANDER_LEAST = 200.0, WANDER_MOST = 400.0;
+	/** The chance a raft trader's next stop is land (a harbour or an isle within {@link #RANGE}) instead of open water. */
+	static final float WANDER_LAND = 0.35F;
+	/** A raft trader lies hove to while a player who hasn't paid passage is this near her (blocks). */
+	static final double HEAVE = 32.0;
+	/** A raft trader who hasn't made her stop in this long (ticks: ten minutes, held up on a shore or hove to) lies where she is. */
+	static final long WANDER_VOYAGE = 20L * 60L * 10L;
 	/** How long she lies at each stop (ticks: 3 to 5 minutes), and her first stop when she's just put to sea. */
 	static final long STOP_LEAST = 20L * 60L * 3L, STOP_MOST = 20L * 60L * 5L, FIRST_STOP = 20L * 60L;
 	/** Home with nobody within {@link #SEEN} for this long while ticking (a day), she's stowed. */
@@ -93,6 +107,8 @@ public final class ShipRounds {
 	private static final Map<UUID, Set<UUID>> RIDERS = new HashMap<>();
 	/** Player → the skipper they're talking passage with. */
 	private static final Map<UUID, Integer> ASKED = new HashMap<>();
+	/** Not saved: since when each raft trader has been under way to her stop. */
+	private static final Map<UUID, Long> SAILED = new HashMap<>();
 
 	private ShipRounds() {
 	}
@@ -104,12 +120,40 @@ public final class ShipRounds {
 			IDLE.clear();
 			RIDERS.clear();
 			ASKED.clear();
+			SAILED.clear();
 		});
 	}
 
 	/** Whether {@code crew}'s ship is on her rounds. */
 	static boolean is(@Nullable Crew crew) {
-		return crew != null && (TRADE.equals(crew.flag) || PASSAGE.equals(crew.flag));
+		return crew != null && (TRADE.equals(crew.flag) || PASSAGE.equals(crew.flag) || WANDER.equals(crew.flag));
+	}
+
+	/** Whether {@code crew}'s ship is a raft trader wandering the sea ({@link #WANDER}). */
+	static boolean wanders(@Nullable Crew crew) {
+		return crew != null && WANDER.equals(crew.flag);
+	}
+
+	/** A raft trader just cast off ({@link TraderRafts}): she lies a little where she was, then wanders. */
+	static void wander(ServerLevel level, Ship ship, Crew crew) {
+		crew.flag = WANDER;
+		crew.mode = LYING;
+		UNTIL.put(ship.getUUID(), level.getGameTime() + FIRST_STOP);
+		Stop first = next(level, ship, crew);
+		if (first != null) {
+			crew.bound = first.at();
+			crew.boundFor = first.realm();
+		}
+	}
+
+	/** {@code player} no longer has a fare named to them ({@link TraderRafts} named them a price for her instead). */
+	static void unask(ServerPlayer player) {
+		ASKED.remove(player.getUUID());
+	}
+
+	/** She's been sold ({@link TraderRafts}): her rounds and her passengers are over. */
+	static void sold(Ship ship) {
+		forget(ship);
 	}
 
 	/** One of Moog's boats, her helm at {@code helm}, cast off as {@code realm}'s on her rounds ({@code flag}). The ship, or null. */
@@ -148,10 +192,19 @@ public final class ShipRounds {
 	 */
 	static float @Nullable [] think(ServerLevel level, Ship ship, Crew crew) {
 		long now = level.getGameTime();
+		boolean wanders = wanders(crew);
+		if (wanders && heaveTo(level, ship)) {
+			// (a raft trader: a player near who hasn't paid passage, so she lies to for them to come aboard and trade)
+			if (VOYAGE.equals(crew.mode)) {
+				// (time hove to isn't time lost on her way)
+				SAILED.put(ship.getUUID(), now);
+			}
+			return null;
+		}
 		if (LYING.equals(crew.mode) || crew.bound == null) {
 			crew.mode = LYING;
 			long until = UNTIL.computeIfAbsent(ship.getUUID(), k -> now + stop(level.getRandom()));
-			if (idle(level, ship, crew, now)) {
+			if (!wanders && idle(level, ship, crew, now)) {
 				return null;
 			}
 			if (now < until) {
@@ -168,10 +221,13 @@ public final class ShipRounds {
 			}
 			UNTIL.remove(ship.getUUID());
 			IDLE.remove(ship.getUUID());
+			SAILED.put(ship.getUUID(), now);
 			crew.mode = VOYAGE;
 		}
 		double d = Math.sqrt(Raids.horizontal(ship.blockPosition(), crew.bound));
-		if (d < (crew.boundFor == ISLE ? ISLE_REACH : HARBOUR_REACH)) {
+		long since = SAILED.computeIfAbsent(ship.getUUID(), k -> now);
+		if (d < (crew.boundFor == ISLE ? ISLE_REACH : HARBOUR_REACH) || wanders && now - since > WANDER_VOYAGE) {
+			// (a raft trader held up on her way, run onto a shore or hove to long: she lies where she is, and picks again)
 			arrive(level, ship, crew);
 			return null;
 		}
@@ -189,6 +245,7 @@ public final class ShipRounds {
 			Factions.update(level.getServer(), crew.faction, x -> x.withTreasury(x.treasury() + CALL_PROFIT));
 		}
 		crew.mode = LYING;
+		SAILED.remove(ship.getUUID());
 		UNTIL.put(ship.getUUID(), level.getGameTime() + stop(level.getRandom()));
 		Stop next = next(level, ship, crew);
 		crew.bound = next == null ? null : next.at();
@@ -225,6 +282,70 @@ public final class ShipRounds {
 		UNTIL.remove(ship.getUUID());
 		IDLE.remove(ship.getUUID());
 		RIDERS.remove(ship.getUUID());
+		SAILED.remove(ship.getUUID());
+	}
+
+	/** Whether a player is within {@link #HEAVE} of her who isn't riding with her on a paid passage. */
+	private static boolean heaveTo(ServerLevel level, Ship ship) {
+		Set<UUID> riders = RIDERS.getOrDefault(ship.getUUID(), Set.of());
+		for (ServerPlayer p : level.players()) {
+			if (!p.isSpectator() && p.distanceToSqr(ship) < HEAVE * HEAVE && !riders.contains(p.getUUID())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * A raft trader's next stop ({@link #WANDER}): now and then ({@link #WANDER_LAND}) the nearest of a few harbours and
+	 * Tideborn isles within {@link #RANGE}, else a stretch of open water {@link #WANDER_LEAST} to {@link #WANDER_MOST} off,
+	 * the sea's own (an ocean) where one is found that way.
+	 */
+	private static @Nullable Stop wanderNext(ServerLevel level, Ship ship) {
+		MinecraftServer server = level.getServer();
+		RandomSource random = level.getRandom();
+		BlockPos at = ship.blockPosition();
+		if (random.nextFloat() < WANDER_LAND) {
+			List<Stop> stops = new ArrayList<>();
+			for (Faction other : Factions.all(server)) {
+				if (other.fallen() || !other.type().isRealm() && !TidalTowns.is(server, other)) {
+					continue;
+				}
+				Navies.Harbour h = Navies.harbour(server, other.id());
+				if (h == null) {
+					continue;
+				}
+				double d = Raids.horizontal(h.mooring(), at);
+				if (d >= LEAST * LEAST && d <= RANGE * RANGE) {
+					stops.add(new Stop(h.mooring(), other.id()));
+				}
+			}
+			stops.sort(Comparator.comparingDouble(s -> Raids.horizontal(s.at(), at)));
+			List<Stop> picks = new ArrayList<>(stops.subList(0, Math.min(CHOICES, stops.size())));
+			Ferries.Isle isle = Ferries.nearestIsle(level, at);
+			if (isle != null) {
+				double d = Raids.horizontal(isle.at(), at);
+				if (d >= ISLE_REACH * ISLE_REACH && d <= RANGE * RANGE) {
+					picks.add(new Stop(new BlockPos(isle.at().getX(), level.getSeaLevel() - 1, isle.at().getZ()), ISLE));
+				}
+			}
+			if (!picks.isEmpty()) {
+				return picks.get(random.nextInt(picks.size()));
+			}
+		}
+		BlockPos any = null;
+		for (int tries = 0; tries < 8; tries++) {
+			double angle = random.nextDouble() * Math.PI * 2.0;
+			double d = WANDER_LEAST + random.nextDouble() * (WANDER_MOST - WANDER_LEAST);
+			BlockPos to = new BlockPos(at.getX() + Mth.floor(Math.cos(angle) * d), level.getSeaLevel() - 1, at.getZ() + Mth.floor(Math.sin(angle) * d));
+			if (level.getBiome(to).is(net.minecraft.tags.BiomeTags.IS_OCEAN)) {
+				return new Stop(to, OPEN);
+			}
+			if (any == null) {
+				any = to;
+			}
+		}
+		return any == null ? null : new Stop(any, OPEN);
 	}
 
 	/**
@@ -233,6 +354,9 @@ public final class ShipRounds {
 	 * Never where she lies now. Null if there's nowhere to go (she lies on).
 	 */
 	static @Nullable Stop next(ServerLevel level, Ship ship, Crew crew) {
+		if (wanders(crew)) {
+			return wanderNext(level, ship);
+		}
 		MinecraftServer server = level.getServer();
 		RandomSource random = level.getRandom();
 		BlockPos at = ship.blockPosition();
@@ -398,6 +522,9 @@ public final class ShipRounds {
 
 	/** A stop's name: its realm's (a harbour), the isle village's, or "an isle" if it has none yet. */
 	static Component placeName(ServerLevel level, BlockPos at, int realm) {
+		if (realm == OPEN) {
+			return Component.translatable("place.jaymoskingdoms.bound.open_sea");
+		}
 		if (realm == ISLE) {
 			Ferries.Isle isle = Ferries.nearestIsle(level, at);
 			return isle != null && isle.name() != null ? Component.literal(isle.name()) : Component.translatable("place.jaymoskingdoms.ferry.isle");
@@ -430,7 +557,8 @@ public final class ShipRounds {
 			return false;
 		}
 		Crew crew = ship.crew;
-		boolean goes = is(crew) && crew.bound != null || crew.side == Crew.Side.FISHER;
+		// (a raft trader takes passengers only while she's bound for land: open water is nowhere to be set down)
+		boolean goes = is(crew) && crew.bound != null && !(wanders(crew) && crew.boundFor == OPEN) || crew.side == Crew.Side.FISHER;
 		return goes && !RIDERS.getOrDefault(ship.getUUID(), Set.of()).contains(player.getUUID());
 	}
 
@@ -441,6 +569,7 @@ public final class ShipRounds {
 		}
 		ServerLevel level = player.level();
 		Crew crew = ship.crew;
+		TraderRafts.unask(player);
 		Component words = crew.side == Crew.Side.FISHER
 			? Component.translatable("talk.jaymoskingdoms.bound.passage.fisher", Ferries.FARE)
 			: Component.translatable("talk.jaymoskingdoms.bound.passage", placeName(level, crew.bound, crew.boundFor), Ferries.FARE);

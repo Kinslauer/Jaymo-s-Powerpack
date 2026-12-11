@@ -1541,7 +1541,9 @@ public final class Ship extends Entity {
 		if (state.getBlock() instanceof HelmBlock) {
 			if (i == h.helm && !player.isPassenger()) {
 				if (this.crew != null && this.crew.captained(this)) {
-					player.sendOverlayMessage(Component.translatable("ship.jaymoskingdoms.crew.helm_held"));
+					// (a raft trader keeps his own helm, but he'd sell her: TraderRafts)
+					player.sendOverlayMessage(Component.translatable(com.jaymoskingdoms.ShipRounds.WANDER.equals(this.crew.flag)
+						? "ship.jaymoskingdoms.raft.helm_held" : "ship.jaymoskingdoms.crew.helm_held"));
 				} else if (this.helmsman() == null) {
 					player.startRiding(this);
 				}
@@ -1580,6 +1582,21 @@ public final class Ship extends Entity {
 					Component.translatable("ship.jaymoskingdoms.crew.hold", this.crew.name)));
 			}
 			return;
+		}
+		if (be != null && ShipLoot.is(be)) {
+			// a Lootr chest or barrel she sailed off with (a boat the world made): each player their own share, as ashore
+			if (be.getLevel() == null) {
+				be.setLevel(this.level());
+			}
+			Container share = ShipLoot.share(be, player);
+			if (share != null && share.getContainerSize() % 9 == 0 && share.getContainerSize() <= 54) {
+				int rows = share.getContainerSize() / 9;
+				Container held = new Held(share, this, i);
+				MenuType<?>[] types = {MenuType.GENERIC_9x1, MenuType.GENERIC_9x2, MenuType.GENERIC_9x3, MenuType.GENERIC_9x4, MenuType.GENERIC_9x5, MenuType.GENERIC_9x6};
+				this.level().playSound(null, player.blockPosition(), SoundEvents.CHEST_OPEN, SoundSource.BLOCKS, 0.5F, 1.0F);
+				player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new ChestMenu(types[rows - 1], id, inventory, held, rows), state.getBlock().getName()));
+				return;
+			}
 		}
 		if (be instanceof Container chest && chest.getContainerSize() % 9 == 0 && chest.getContainerSize() <= 54) {
 			if (be.getLevel() == null) {
@@ -1667,6 +1684,11 @@ public final class Ship extends Entity {
 
 		@Override
 		public void setChanged() {
+			// a chest of hers is out of the world (its own setChanged would stir the blocks where it once stood); a player's
+			// share of a Lootr chest is kept by Lootr, which saves it on this
+			if (!(this.chest instanceof BlockEntity)) {
+				this.chest.setChanged();
+			}
 		}
 
 		@Override

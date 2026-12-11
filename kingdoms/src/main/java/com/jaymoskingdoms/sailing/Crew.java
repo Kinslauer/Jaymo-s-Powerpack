@@ -73,6 +73,8 @@ public final class Crew {
 	}
 	/** Her hold's chest (its place in her frame, packed; 0 with none is never a chest: the keel's middle). */
 	public long hold;
+	/** A hold no chest of hers is ever at (above any frame): a crew with nothing kept from players, every chest open to them. */
+	public static final long NO_HOLD = BlockPos.asLong(0, 2047, 0);
 	/** Gun (packed place) → its gunner. */
 	public final Map<Long, UUID> gunners = new HashMap<>();
 	/** Player → their share of her hold, once they've opened it. */

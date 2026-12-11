@@ -236,6 +236,17 @@ public final class RoadTraders {
 
 	public static final AttachmentType<State> STATE = AttachmentRegistry.create(JaymosKingdoms.id("road_trader"),
 		builder -> builder.persistent(State.CODEC));
+	/**
+	 * The packs a raft trader keeps by him aboard ({@link TraderRafts}), in place of a mule and llamas: his wares, his
+	 * purse and his kit, slot by slot ({@link #CARRIED_SLOTS}, as much as a mule and two llamas carry).
+	 */
+	static final AttachmentType<List<ItemStack>> CARRIED = AttachmentRegistry.create(JaymosKingdoms.id("road_trader_carried"),
+		builder -> builder.persistent(ItemStack.OPTIONAL_CODEC.listOf()));
+	static final int CARRIED_SLOTS = 45;
+	/** A raft trader's time aboard: he never goes of himself while his raft is his ({@link State#leaveAt}). */
+	static final long NEVER = Long.MAX_VALUE / 4;
+	/** Set ashore at last ({@link #ashore}), he stays about the landing this long before he's on his way (a day). */
+	static final long ASHORE_STAYS = 24000L;
 
 	/** What's going on with him now (not saved: a fight or an escape ends with a restart). */
 	private static final class Doing {
@@ -355,6 +366,20 @@ public final class RoadTraders {
 	 * world {@code stays} ticks ({@code managed}: a roaming caravan sends him on and says when he goes). Null without MCA.
 	 */
 	static @Nullable PathfinderMob arrive(ServerLevel level, Vec3 at, float yaw, @Nullable MerchantOffers wares, BlockPos target, long stays, boolean managed) {
+		return arrive(level, at, yaw, wares, target, stays, managed, false);
+	}
+
+	/**
+	 * A raft trader ({@link TraderRafts}): a road trader in all but his animals, who keeps his packs by him aboard
+	 * ({@link #CARRIED}) and never goes of himself. {@code wares}: the game trader's he stands in for (null: a fresh set).
+	 * Null without MCA.
+	 */
+	static @Nullable PathfinderMob afloat(ServerLevel level, Vec3 at, float yaw, @Nullable MerchantOffers wares) {
+		return arrive(level, at, yaw, wares, BlockPos.containing(at), NEVER, false, true);
+	}
+
+	private static @Nullable PathfinderMob arrive(ServerLevel level, Vec3 at, float yaw, @Nullable MerchantOffers wares, BlockPos target, long stays,
+		boolean managed, boolean afloat) {
 		if (!McaCompat.LOADED) {
 			return null;
 		}
@@ -409,26 +434,34 @@ public final class RoadTraders {
 		// his purse and his kit, carried in the mule's chest with the rest
 		List<ItemStack> purse = List.of(new ItemStack(Items.EMERALD, PURSE_MIN + random.nextInt(PURSE_MAX - PURSE_MIN + 1)),
 			PotionContents.createItemStack(Items.POTION, Potions.INVISIBILITY).copyWithCount(KIT_INVISIBILITY), new ItemStack(Items.MILK_BUCKET, KIT_MILK));
-		AbstractChestedHorse mule = animal(level, man, EntityTypes.MULE, true);
+		AbstractChestedHorse mule = afloat ? null : animal(level, man, EntityTypes.MULE, true);
 		List<UUID> packs = new ArrayList<>();
 		List<AbstractChestedHorse> carriers = new ArrayList<>();
-		for (int i = 0; i < 2; i++) {
+		for (int i = 0; i < (afloat ? 0 : 2); i++) {
 			AbstractChestedHorse llama = animal(level, man, EntityTypes.TRADER_LLAMA, false);
 			if (llama != null) {
 				packs.add(llama.getUUID());
 				carriers.add(llama);
 			}
 		}
-		if (mule != null) {
+		if (afloat) {
+			// (no animals aboard a raft: he keeps his packs by him)
+			man.setAttached(CARRIED, List.copyOf(java.util.Collections.nCopies(CARRIED_SLOTS, ItemStack.EMPTY)));
+			List<Pack> his = List.of(new CarriedPack(man));
+			stow(his, purse);
+			stow(his, load);
+		} else if (mule != null) {
 			carriers.add(mule);
-			stow(List.of(mule), purse);
+			stow(packs(List.of(mule)), purse);
 		} else {
-			stow(carriers, purse);
+			stow(packs(carriers), purse);
 		}
 		// (what won't fit isn't carried, so it isn't sold either)
-		stow(carriers, load);
+		if (!afloat) {
+			stow(packs(carriers), load);
+		}
 		boolean rides = mule != null && random.nextFloat() < RIDE_SHARE;
-		man.setAttached(STATE, new State(style.ordinal(), level.getGameTime() + stays, Optional.of(target), target,
+		man.setAttached(STATE, new State(style.ordinal(), stays >= NEVER ? NEVER : level.getGameTime() + stays, Optional.of(target), target,
 			Optional.ofNullable(mule == null ? null : mule.getUUID()), packs, list, rides, managed, tool, element, buys));
 		man.setHomeTo(target, ROAM);
 		if (rides) {
@@ -599,11 +632,73 @@ public final class RoadTraders {
 		return a;
 	}
 
-	/** {@code goods} put into the first chests with room; what doesn't fit is left behind. */
-	private static void stow(List<AbstractChestedHorse> into, List<ItemStack> goods) {
+	/**
+	 * One of his packs: a chest on one of his animals, or (a raft trader's, {@link TraderRafts}) the packs he keeps by
+	 * him aboard ({@link #CARRIED}), slot by slot.
+	 */
+	interface Pack {
+		int size();
+
+		ItemStack get(int i);
+
+		void set(int i, ItemStack stack);
+	}
+
+	/** A pack animal's chest. */
+	private record AnimalPack(AbstractChestedHorse a) implements Pack {
+		@Override
+		public int size() {
+			return this.a.getInventorySize();
+		}
+
+		@Override
+		public ItemStack get(int i) {
+			return this.a.getSlot(AbstractHorse.INVENTORY_SLOT_OFFSET + i).get();
+		}
+
+		@Override
+		public void set(int i, ItemStack stack) {
+			this.a.getSlot(AbstractHorse.INVENTORY_SLOT_OFFSET + i).set(stack);
+		}
+	}
+
+	/** The packs he keeps by him ({@link #CARRIED}), written back to him as they change. */
+	private record CarriedPack(LivingEntity man) implements Pack {
+		@Override
+		public int size() {
+			return CARRIED_SLOTS;
+		}
+
+		@Override
+		public ItemStack get(int i) {
+			List<ItemStack> all = this.man.getAttachedOrElse(CARRIED, List.of());
+			return i < all.size() ? all.get(i) : ItemStack.EMPTY;
+		}
+
+		@Override
+		public void set(int i, ItemStack stack) {
+			List<ItemStack> all = new ArrayList<>(this.man.getAttachedOrElse(CARRIED, List.of()));
+			while (all.size() < CARRIED_SLOTS) {
+				all.add(ItemStack.EMPTY);
+			}
+			all.set(i, stack);
+			this.man.setAttached(CARRIED, List.copyOf(all));
+		}
+	}
+
+	private static List<Pack> packs(List<AbstractChestedHorse> animals) {
+		List<Pack> out = new ArrayList<>();
+		for (AbstractChestedHorse a : animals) {
+			out.add(new AnimalPack(a));
+		}
+		return out;
+	}
+
+	/** {@code goods} put into the first packs with room; what doesn't fit is left behind. */
+	private static void stow(List<Pack> into, List<ItemStack> goods) {
 		for (ItemStack g : goods) {
 			ItemStack rest = g.copy();
-			for (AbstractChestedHorse a : into) {
+			for (Pack a : into) {
 				rest = put(a, rest);
 				if (rest.isEmpty()) {
 					break;
@@ -612,21 +707,20 @@ public final class RoadTraders {
 		}
 	}
 
-	/** {@code stack} into {@code a}'s chest, topping up like stacks first; what didn't fit comes back. */
-	private static ItemStack put(AbstractChestedHorse a, ItemStack stack) {
-		int size = a.getInventorySize();
+	/** {@code stack} into {@code a}, topping up like stacks first; what didn't fit comes back. */
+	private static ItemStack put(Pack a, ItemStack stack) {
+		int size = a.size();
 		for (int pass = 0; pass < 2 && !stack.isEmpty(); pass++) {
 			for (int i = 0; i < size && !stack.isEmpty(); i++) {
-				var slot = a.getSlot(AbstractHorse.INVENTORY_SLOT_OFFSET + i);
-				ItemStack in = slot.get();
+				ItemStack in = a.get(i).copy();
 				if (pass == 0 && !in.isEmpty() && ItemStack.isSameItemSameComponents(in, stack) && in.getCount() < in.getMaxStackSize()) {
 					int n = Math.min(stack.getCount(), in.getMaxStackSize() - in.getCount());
 					in.grow(n);
 					stack.shrink(n);
-					slot.set(in);
+					a.set(i, in);
 				} else if (pass == 1 && in.isEmpty()) {
 					int n = Math.min(stack.getCount(), stack.getMaxStackSize());
-					slot.set(stack.copyWithCount(n));
+					a.set(i, stack.copyWithCount(n));
 					stack.shrink(n);
 				}
 			}
@@ -634,23 +728,26 @@ public final class RoadTraders {
 		return stack;
 	}
 
-	/** His animals still about. */
-	private static List<AbstractChestedHorse> carriers(ServerLevel level, State s) {
-		List<AbstractChestedHorse> out = new ArrayList<>();
+	/** His packs: his animals' chests (those still about), and what he keeps by him aboard a raft ({@link #CARRIED}). */
+	private static List<Pack> carriers(ServerLevel level, LivingEntity man, State s) {
+		List<Pack> out = new ArrayList<>();
 		for (UUID id : s.animals()) {
 			if (level.getEntity(id) instanceof AbstractChestedHorse a && a.isAlive() && a.hasChest()) {
-				out.add(a);
+				out.add(new AnimalPack(a));
 			}
+		}
+		if (man.hasAttached(CARRIED)) {
+			out.add(new CarriedPack(man));
 		}
 		return out;
 	}
 
 	/** How many like {@code like} his packs hold. */
-	private static int count(List<AbstractChestedHorse> carriers, ItemStack like) {
+	private static int count(List<Pack> carriers, ItemStack like) {
 		int n = 0;
-		for (AbstractChestedHorse a : carriers) {
-			for (int i = 0; i < a.getInventorySize(); i++) {
-				ItemStack in = a.getSlot(AbstractHorse.INVENTORY_SLOT_OFFSET + i).get();
+		for (Pack a : carriers) {
+			for (int i = 0; i < a.size(); i++) {
+				ItemStack in = a.get(i);
 				if (ItemStack.isSameItemSameComponents(in, like)) {
 					n += in.getCount();
 				}
@@ -660,15 +757,14 @@ public final class RoadTraders {
 	}
 
 	/** Up to {@code n} like {@code like} taken out of his packs. */
-	private static void take(List<AbstractChestedHorse> carriers, ItemStack like, int n) {
-		for (AbstractChestedHorse a : carriers) {
-			for (int i = 0; i < a.getInventorySize() && n > 0; i++) {
-				var slot = a.getSlot(AbstractHorse.INVENTORY_SLOT_OFFSET + i);
-				ItemStack in = slot.get();
+	private static void take(List<Pack> carriers, ItemStack like, int n) {
+		for (Pack a : carriers) {
+			for (int i = 0; i < a.size() && n > 0; i++) {
+				ItemStack in = a.get(i).copy();
 				if (ItemStack.isSameItemSameComponents(in, like)) {
 					int k = Math.min(n, in.getCount());
 					in.shrink(k);
-					slot.set(in.isEmpty() ? ItemStack.EMPTY : in);
+					a.set(i, in.isEmpty() ? ItemStack.EMPTY : in);
 					n -= k;
 				}
 			}
@@ -691,7 +787,7 @@ public final class RoadTraders {
 		if (s == null) {
 			return;
 		}
-		List<AbstractChestedHorse> carriers = carriers(level, s);
+		List<Pack> carriers = carriers(level, v, s);
 		MerchantOffers offers = v.getOffers();
 		offers.clear();
 		List<Integer> source = new ArrayList<>();
@@ -756,11 +852,11 @@ public final class RoadTraders {
 	}
 
 	/** The worth of the coin in his packs (thousandths of an emerald). */
-	private static long purse(List<AbstractChestedHorse> carriers) {
+	private static long purse(List<Pack> carriers) {
 		long milli = 0L;
-		for (AbstractChestedHorse a : carriers) {
-			for (int i = 0; i < a.getInventorySize(); i++) {
-				milli += milli(a.getSlot(AbstractHorse.INVENTORY_SLOT_OFFSET + i).get());
+		for (Pack a : carriers) {
+			for (int i = 0; i < a.size(); i++) {
+				milli += milli(a.get(i));
 			}
 		}
 		return milli;
@@ -770,7 +866,7 @@ public final class RoadTraders {
 	 * {@code milli} of coin taken out of his packs (what he paid out across the counter): the coin he paid in first, then
 	 * any other, the smallest first; what he took over the sum comes back as change in {@code change}'s coin.
 	 */
-	private static void spend(List<AbstractChestedHorse> carriers, long milli, ItemStack paidIn, PathfinderMob v) {
+	private static void spend(List<Pack> carriers, long milli, ItemStack paidIn, PathfinderMob v) {
 		long need = milli;
 		Currency in = Currency.byItem(paidIn.getItem());
 		List<Currency> order = new ArrayList<>();
@@ -785,16 +881,15 @@ public final class RoadTraders {
 			}
 		}
 		for (Currency c : order) {
-			for (AbstractChestedHorse a : carriers) {
-				for (int i = 0; i < a.getInventorySize() && need > 0L; i++) {
-					var slot = a.getSlot(AbstractHorse.INVENTORY_SLOT_OFFSET + i);
-					ItemStack coin = slot.get();
+			for (Pack a : carriers) {
+				for (int i = 0; i < a.size() && need > 0L; i++) {
+					ItemStack coin = a.get(i).copy();
 					if (coin.isEmpty() || !coin.is(c.item())) {
 						continue;
 					}
 					int k = (int)Math.min(coin.getCount(), (need + c.base - 1L) / c.base);
 					coin.shrink(k);
-					slot.set(coin.isEmpty() ? ItemStack.EMPTY : coin);
+					a.set(i, coin.isEmpty() ? ItemStack.EMPTY : coin);
 					need -= (long)k * c.base;
 				}
 			}
@@ -807,9 +902,9 @@ public final class RoadTraders {
 	}
 
 	/** {@code stack} into his packs; what won't fit, into his own pockets. */
-	private static void keep(List<AbstractChestedHorse> carriers, ItemStack stack, PathfinderMob v) {
+	private static void keep(List<Pack> carriers, ItemStack stack, PathfinderMob v) {
 		ItemStack rest = stack;
-		for (AbstractChestedHorse a : carriers) {
+		for (Pack a : carriers) {
 			rest = put(a, rest);
 			if (rest.isEmpty()) {
 				return;
@@ -842,7 +937,7 @@ public final class RoadTraders {
 		if (s == null || !(v.level() instanceof ServerLevel level)) {
 			return;
 		}
-		List<AbstractChestedHorse> carriers = carriers(level, s);
+		List<Pack> carriers = carriers(level, v, s);
 		MerchantOffers offers = v.getOffers();
 		List<Ware> wares = new ArrayList<>(s.wares());
 		List<Buy> buys = new ArrayList<>(s.buys());
@@ -942,9 +1037,27 @@ public final class RoadTraders {
 			}
 			return true;
 		}
+		if (man.getVehicle() instanceof com.jaymoskingdoms.sailing.Ship) {
+			// (a raft trader at his helm: his raft takes him where he goes, TraderRafts)
+			return true;
+		}
 		mount(man, s);
 		travel(level, man, s, d, now);
 		return true;
+	}
+
+	/**
+	 * A raft trader who sold his raft ({@link TraderRafts}) set ashore at {@code at}: a road trader of the land from now on,
+	 * strolling round where he landed with his packs by him, and on his way after {@link #ASHORE_STAYS}.
+	 */
+	static void ashore(ServerLevel level, PathfinderMob man, BlockPos at) {
+		State s = man.getAttached(STATE);
+		if (s == null) {
+			return;
+		}
+		man.setAttached(STATE, new State(s.style(), level.getGameTime() + ASHORE_STAYS, Optional.empty(), at, s.mule(), s.packs(), s.wares(), s.rides(),
+			s.managed(), s.tool(), s.element(), s.buys()));
+		man.setHomeTo(at, ROAM);
 	}
 
 	private static boolean holdsTool(PathfinderMob man, State s) {
@@ -1220,7 +1333,7 @@ public final class RoadTraders {
 		// his kit, drunk in the smoke: milk first if he's been hampered (it would wash the invisibility off after), then invisibility
 		d.drinks.clear();
 		d.drunkAt = -1L;
-		List<AbstractChestedHorse> carriers = carriers(level, s);
+		List<Pack> carriers = carriers(level, man, s);
 		boolean hampered = man.getActiveEffects().stream().anyMatch(e -> e.getEffect().value().getCategory() == MobEffectCategory.HARMFUL);
 		ItemStack milk = new ItemStack(Items.MILK_BUCKET), potion = PotionContents.createItemStack(Items.POTION, Potions.INVISIBILITY);
 		if (hampered && count(carriers, milk) > 0) {
@@ -1290,7 +1403,7 @@ public final class RoadTraders {
 		}
 		d.drinks.removeFirst();
 		d.drunkAt = -1L;
-		List<AbstractChestedHorse> carriers = carriers(level, s);
+		List<Pack> carriers = carriers(level, man, s);
 		if (count(carriers, sip) > 0) {
 			take(carriers, sip, 1);
 			if (sip.is(Items.MILK_BUCKET)) {
@@ -1347,6 +1460,13 @@ public final class RoadTraders {
 				release(a);
 			}
 		}
+		// (a raft trader's packs were on him: they fall where he fell)
+		for (ItemStack stack : entity.getAttachedOrElse(CARRIED, List.<ItemStack>of())) {
+			if (!stack.isEmpty()) {
+				entity.spawnAtLocation(level, stack.copy());
+			}
+		}
+		entity.removeAttached(CARRIED);
 	}
 
 	/** One of his animals let go: no longer his, off his lead, and the world's to keep. */
