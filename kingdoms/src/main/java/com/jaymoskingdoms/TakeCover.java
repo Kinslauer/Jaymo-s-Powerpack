@@ -93,12 +93,17 @@ final class TakeCover {
 				continue;
 			}
 			boolean sweep = now % EVERY == 0 && (heavy || night);
+			// (the spots others are already going in to, taken as they're handed out, so a town without beds doesn't all
+			// crowd under the one roof by its bell: Andy, 2026-12-11, twenty-odd of Fenmere's in one block, two squished)
+			java.util.Set<BlockPos> taken = sweep ? Frights.headedTo() : java.util.Set.of();
 			for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(f.seat()).inflate(WATCHED), v -> v.isAlive() && !v.isBaby())) {
 				if (Temperaments.fearless(v) && !BlastFright.standsGround(v)) {
 					fight(level, v, f, now);
 				}
-				if (sweep && wantsCover(v)) {
-					cover(level, v, heavy, night, now);
+				// (one already going in, or running scared, isn't sent anywhere new: Frights#cover keeps the spot it has, and
+				// looking for a roof and a way to it every second for each one was half the server's time on a dark night)
+				if (sweep && wantsCover(v) && !Frights.afraid(v.getUUID())) {
+					cover(level, v, heavy, night, now, taken);
 				}
 			}
 		}
@@ -110,7 +115,7 @@ final class TakeCover {
 			&& !v.hasAttached(Captives.CAPTIVE) && !Thralls.isThrall(v) && !Drifters.is(v);
 	}
 
-	private static void cover(ServerLevel level, Villager v, boolean heavy, boolean night, long now) {
+	private static void cover(ServerLevel level, Villager v, boolean heavy, boolean night, long now, java.util.Set<BlockPos> taken) {
 		BlockPos at = v.blockPosition();
 		if (!level.canSeeSky(at.above())) {
 			return;
@@ -126,14 +131,18 @@ final class TakeCover {
 			hood(v);
 			return;
 		}
-		BlockPos to = shelter(level, v);
+		BlockPos to = shelter(level, v, taken);
 		if (to != null) {
+			taken.add(to);
 			Frights.cover(level, v, to, now + COVER_TICKS, rained);
 		}
 	}
 
-	/** Home if it's near, else the nearest roofed spot within reach; null if there's none. */
-	private static @Nullable BlockPos shelter(ServerLevel level, Villager v) {
+	/**
+	 * Home if it's near, else the nearest roofed spot within reach that nobody stands in or is going in to ({@code taken});
+	 * null if there's none (it stays out, rather than squeeze in under a roof that's full).
+	 */
+	private static @Nullable BlockPos shelter(ServerLevel level, Villager v, java.util.Set<BlockPos> taken) {
 		Optional<GlobalPos> home = v.getBrain().getMemoryInternal(MemoryModuleType.HOME);
 		if (home != null && home.isPresent() && home.get().dimension() == level.dimension() && home.get().pos().closerThan(v.blockPosition(), HOME_NEAR)) {
 			return home.get().pos();
@@ -142,7 +151,8 @@ final class TakeCover {
 		for (int i = 0; i < TRIES; i++) {
 			BlockPos spot = Construction.standable(level, v.blockPosition().offset(v.getRandom().nextInt(2 * SEARCH + 1) - SEARCH, 0,
 				v.getRandom().nextInt(2 * SEARCH + 1) - SEARCH), 1);
-			if (Math.abs(spot.getY() - v.getBlockY()) <= 3 && !level.canSeeSky(spot.above(2))) {
+			if (Math.abs(spot.getY() - v.getBlockY()) <= 3 && !level.canSeeSky(spot.above(2)) && !taken.contains(spot) && !roofed.contains(spot)
+				&& !Elbowroom.occupied(level, spot, v)) {
 				roofed.add(spot);
 			}
 		}
