@@ -473,6 +473,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		SeaParts.register();
 		// snouts, beaks, fangs and horns on the looks whose faces were only painted (players and villagers)
 		FaceParts.register();
+		// (heritage faces, 2026-12-11) a Stoneborn's stones over the head and arms, as grown (players and villagers)
+		StoneLook.register();
 		// (0.7.292) goblins and orcs as MCA villagers
 		GreenskinLooks.register();
 		// a Hornkin player's bull head

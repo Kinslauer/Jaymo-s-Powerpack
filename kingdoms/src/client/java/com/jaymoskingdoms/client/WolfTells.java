@@ -68,7 +68,7 @@ public final class WolfTells extends RenderLayer<AvatarRenderState, PlayerModel>
 				state.outlineColor);
 		}
 		if ((tells & HiddenChange.FLASHING_EYES) != 0 && flashing(state)) {
-			Identifier eyes = VampireLooks.faceEyes(state, this.getParentModel(), EYE_GLOW,
+			Identifier eyes = VampireLooks.faceEyes(state, this.getParentModel(), EYE_GLOW, McaEyes.Paint.WHOLE,
 				() -> VampireLooks.glowingEyes(state.skin.body().texturePath(), EYE_GLOW, EYES, "wolf_eyes/", EYES_BY_SKIN));
 			collector.order(2).submitModel(VampireLooks.glowBody(this.getParentModel()), state, poseStack, RenderTypes.eyes(eyes), lightCoords, OverlayTexture.NO_OVERLAY, -1, null,
 				state.outlineColor);

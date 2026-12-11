@@ -108,14 +108,56 @@ public final class HeritageLooks extends RenderLayer<AvatarRenderState, PlayerMo
 	/** (0.7.490) The variants whose marks are painted half-clear (the Wraith's mist): drawn blended. */
 	private static final java.util.Set<HeritageVariants.Variant> TRANSLUCENT_MARKS = java.util.EnumSet.of(HeritageVariants.Variant.WRAITH);
 
-	/** How a heritage's eyes glow. (0.7.106) {@code NIGHT}: in the dark of night only. */
-	enum Eyes { ALWAYS, DAY, NIGHT, STORM, NEVER }
+	/**
+	 * How a heritage's eyes glow. (0.7.106) {@code NIGHT}: in the dark of night only. The last three never glow but are
+	 * painted (Andy's picks, 2026-12-11): {@code TINT} the iris in the eye colour, unlit (most Sylvan); {@code DEAD} pale and
+	 * filmy (the Hollow, the Zombie); {@code SOCKET} dark sockets, with a faint pinprick of light at night (the Skeleton).
+	 */
+	enum Eyes { ALWAYS, DAY, NIGHT, STORM, NEVER, TINT, DEAD, SOCKET }
+
+	/** The eyes {@code kind} in variant {@code style} has (null: none). */
+	static @Nullable Eyes eyesOf(@Nullable Kind kind, VariantLooks.@Nullable Style style) {
+		return style != null && style.eyes() != null ? style.eyes() : kind != null ? kind.eyes : null;
+	}
+
+	/** How eyes that don't glow are painted over MCA's (null: they aren't). */
+	static McaEyes.@Nullable Paint stillPaint(@Nullable Eyes eyes) {
+		return eyes == null ? null : switch (eyes) {
+			case TINT -> McaEyes.Paint.IRIS;
+			case DEAD -> McaEyes.Paint.DEAD;
+			case SOCKET -> McaEyes.Paint.SOCKET;
+			default -> null;
+		};
+	}
+
+	/** How lit eyes are painted: the iris, or a socket's pinprick. */
+	static McaEyes.Paint litPaint(@Nullable Eyes eyes) {
+		return eyes == Eyes.SOCKET ? McaEyes.Paint.PINPRICK : McaEyes.Paint.IRIS;
+	}
+
+	/** Painted (unlit) eyes found on a player's own skin, by paint and colour (when MCA doesn't draw them). */
+	private static final Map<String, Map<Identifier, Identifier>> STILL_BY_SKIN = new HashMap<>();
+
+	/**
+	 * Eyes that don't glow, painted over {@code state}'s face in {@code color}: MCA's eyes when MCA draws them ({@link McaEyes}),
+	 * else the eyes found on the player's own skin in the paint's colour.
+	 */
+	static Identifier stillEyes(AvatarRenderState state, PlayerModel parent, int color, McaEyes.Paint paint, Identifier stock) {
+		int flat = switch (paint) {
+			case DEAD -> McaEyes.paint(0xFF9C9C9C, color, McaEyes.Paint.DEAD);
+			case SOCKET -> McaEyes.SOCKET_DARK;
+			default -> color | 0xFF000000;
+		};
+		return VampireLooks.faceEyes(state, parent, color, paint, () -> VampireLooks.glowingEyes(state.skin.body().texturePath(), flat, stock,
+			"still_eyes/" + paint.name().toLowerCase(java.util.Locale.ROOT) + "_" + Integer.toHexString(flat) + "/",
+			STILL_BY_SKIN.computeIfAbsent(paint + "#" + flat, k -> new HashMap<>())));
+	}
 
 	/** One heritage's look: its texture name, how many drawings to pick from (by UUID), eyes, and particle rate (0: none). */
 	enum Kind {
 		STONEBORN(Heritage.Kind.STONEBORN, "stoneborn", 1, 0xFFD6AAFF, Eyes.DAY, 24),
 		TIDEBORN(Heritage.Kind.TIDEBORN, "tideborn", 3, 0xFF6EFAEB, Eyes.ALWAYS, 14),
-		SYLVAN(Heritage.Kind.SYLVAN, "sylvan", 4, 0xFFD6F596, Eyes.ALWAYS, 30),
+		SYLVAN(Heritage.Kind.SYLVAN, "sylvan", 4, 0xFFD6F596, Eyes.TINT, 30),
 		VERDANT(Heritage.Kind.VERDANT, "verdant", 1, 0, Eyes.NEVER, 0),
 		FROSTBORN(Heritage.Kind.FROSTBORN, "frostborn", 1, 0xFFC8ECFF, Eyes.ALWAYS, 16),
 		NIGHTBORN(Heritage.Kind.NIGHTBORN, "nightborn", 1, 0xFFECEEFF, Eyes.DAY, 12),
@@ -131,7 +173,7 @@ public final class HeritageLooks extends RenderLayer<AvatarRenderState, PlayerMo
 		RUBBERFOLK(Heritage.Kind.RUBBERFOLK, "rubberfolk", 1, 0, Eyes.NEVER, 0),
 		// (0.7.490) the beastfolk's fur, ears and tail (their variants add the rest) and the Hollow's drained pallor and cold eyes
 		BEASTFOLK(Heritage.Kind.BEASTFOLK, "beastfolk", 1, 0xFFFFD27A, Eyes.NIGHT, 0),
-		HOLLOW(Heritage.Kind.HOLLOW, "hollow", 1, 0xFFBEEBDC, Eyes.ALWAYS, 0),
+		HOLLOW(Heritage.Kind.HOLLOW, "hollow", 1, 0xFFBEEBDC, Eyes.DEAD, 0),
 		// (Andy's nanite pick B6) the Swarm pass for human: no marks, no eyes; only a faint amethyst seam light under the skin
 		// while their nanites are at work ({@link #mood}, textures from {@code kingdoms/tools/gen_swarm_look.py})
 		SWARM(Heritage.Kind.SWARM, "swarm", 1, 0, Eyes.NEVER, 0);
@@ -228,11 +270,8 @@ public final class HeritageLooks extends RenderLayer<AvatarRenderState, PlayerMo
 	 */
 	static final float FIN_SCALE = 1.45F, WEB_TOP = 8.5F;
 	static final int WEB_HEIGHT = 4;
-	/** (0.7.443) A Stoneborn's heavy stone brow (head space: just over the eyes) and the cracks over the face, neck and chest. */
-	static final Identifier STONE_BROW = JaymosKingdoms.id("textures/entity/heritage/stoneborn_brow.png"),
-		STONE_CRACKS = JaymosKingdoms.id("textures/entity/heritage/stoneborn_cracks.png");
-	static final float BROW_Y = -5.6F, BROW_JUT = 1.4F;
-	private static ModelPart brow;
+	/** (0.7.443) The cracks over a Stoneborn's face, neck and chest (its stones are {@link StoneLook}'s). */
+	static final Identifier STONE_CRACKS = JaymosKingdoms.id("textures/entity/heritage/stoneborn_cracks.png");
 
 	/** (0.7.262) A Divine-born's drifting light. */
 	private static final ParticleOptions LIGHT_MOTE = Fx.wisp(0xFFE9A0, 0.6F);
@@ -328,7 +367,9 @@ public final class HeritageLooks extends RenderLayer<AvatarRenderState, PlayerMo
 			case DAY -> entity.level().isBrightOutside();
 			case NIGHT -> entity.level().isDarkOutside();
 			case STORM -> entity.level().isThundering();
-			case NEVER -> false;
+			case NEVER, TINT, DEAD -> false;
+			// a socket's pinprick
+			case SOCKET -> entity.level().isDarkOutside();
 		};
 	}
 
@@ -408,9 +449,18 @@ public final class HeritageLooks extends RenderLayer<AvatarRenderState, PlayerMo
 			collector.order(2).submitModel(glowing, state, poseStack, RenderTypes.eyes(glow), lightCoords, OverlayTexture.NO_OVERLAY, look.glow(), null,
 				state.outlineColor);
 		}
+		Eyes eyeKind = look.blood() ? null : eyesOf(kind, style);
+		McaEyes.Paint still = stillPaint(eyeKind);
+		int stillColor = style != null && style.stockEyes() != null ? style.eyeColor() : kind != null ? kind.eyeColor : 0;
+		Identifier stillStock = style != null && style.stockEyes() != null ? style.stockEyes() : kind != null ? kind.stockEyes : null;
+		if (still != null && stillColor != 0 && stillStock != null) {
+			// (2026-12-11) eyes that don't glow, painted: a Sylvan's coloured iris, the Hollow's dead film, a Skeleton's sockets
+			collector.order(1).submitModel(glowing, state, poseStack, RenderTypes.entityCutout(stillEyes(state, model, stillColor, still, stillStock)), lightCoords,
+				OverlayTexture.NO_OVERLAY, -1, null, state.outlineColor);
+		}
 		if (look.eyesLit() && !look.blood() && style != null && style.stockEyes() != null) {
 			// (0.7.214) a variant's own eyes
-			Identifier eyes = VampireLooks.faceEyes(state, model, style.eyeColor(), () -> VampireLooks.glowingEyes(state.skin.body().texturePath(),
+			Identifier eyes = VampireLooks.faceEyes(state, model, style.eyeColor(), litPaint(style.eyes()), () -> VampireLooks.glowingEyes(state.skin.body().texturePath(),
 				style.eyeColor(), style.stockEyes(), style.eyesPrefix(), style.eyesBySkin()));
 			collector.order(2).submitModel(glowing, state, poseStack, RenderTypes.eyes(eyes), lightCoords, OverlayTexture.NO_OVERLAY, look.glow(), null,
 				state.outlineColor);
@@ -418,7 +468,7 @@ public final class HeritageLooks extends RenderLayer<AvatarRenderState, PlayerMo
 			Integer vampire = state.getData(VampireLooks.LOOK);
 			boolean redSilver = look.blood() && vampire != null && vampire == 2;
 			// (0.7.609) on a player MCA draws, MCA's own eyes lit (VampireLooks#faceEyes)
-			Identifier eyes = VampireLooks.faceEyes(state, model, redSilver ? BLOOD_EYE_COLOR : kind.eyeColor, () -> redSilver
+			Identifier eyes = VampireLooks.faceEyes(state, model, redSilver ? BLOOD_EYE_COLOR : kind.eyeColor, redSilver ? McaEyes.Paint.IRIS : litPaint(kind.eyes), () -> redSilver
 				? VampireLooks.glowingEyes(state.skin.body().texturePath(), BLOOD_EYE_COLOR, BLOOD_EYES, "nightborn_blood_eyes/", BLOOD_EYES_BY_SKIN)
 				: VampireLooks.glowingEyes(state.skin.body().texturePath(), kind.eyeColor, kind.stockEyes,
 					kind.name().toLowerCase(java.util.Locale.ROOT) + "_eyes/", kind.eyesBySkin));
@@ -450,30 +500,10 @@ public final class HeritageLooks extends RenderLayer<AvatarRenderState, PlayerMo
 			fins(poseStack, collector, lightCoords, marks, look.variant(), look.glow() != 0, headFinsCovered || !keep.head, armFinsCovered || !keep.arms);
 		}
 		if (kind == Kind.STONEBORN) {
-			// (0.7.443) cracks over the face and chest, and the heavy brow
+			// (0.7.443) cracks over the face and chest; the stones themselves are StoneLook's (they took the old brow's place)
 			collector.order(1).submitModel(marks, state, poseStack, RenderTypes.entityCutout(STONE_CRACKS), lightCoords, OverlayTexture.NO_OVERLAY, -1, null,
 				state.outlineColor);
-			if (!headFinsCovered) {
-				brow(poseStack, collector, lightCoords, marks);
-			}
 		}
-	}
-
-	/** (0.7.443) A Stoneborn's heavy brow ridge over the eyes (players and villagers). */
-	static void brow(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, net.minecraft.client.model.HumanoidModel<?> model) {
-		if (!model.head.visible) {
-			return;
-		}
-		if (brow == null) {
-			MeshDefinition mesh = new MeshDefinition();
-			mesh.getRoot().addOrReplaceChild("brow", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -1.0F, -BROW_JUT, 8.0F, 2.0F, 2.0F),
-				PartPose.offset(0.0F, BROW_Y, -4.0F + BROW_JUT * 0.5F));
-			brow = LayerDefinition.create(mesh, 32, 32).bakeRoot();
-		}
-		poseStack.pushPose();
-		model.head.translateAndRotate(poseStack);
-		collector.order(1).submitModelPart(brow, poseStack, RenderTypes.entityCutout(STONE_BROW), lightCoords, OverlayTexture.NO_OVERLAY, null, -1);
-		poseStack.popPose();
 	}
 
 	/** (0.7.262) The Bio-built's plates laid over a variant's own marks, by form (the second, the third). */
