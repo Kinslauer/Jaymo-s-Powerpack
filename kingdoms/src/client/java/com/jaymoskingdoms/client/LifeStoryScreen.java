@@ -350,10 +350,23 @@ final class LifeStoryScreen extends Screen {
 			return;
 		}
 		Minecraft minecraft = Minecraft.getInstance();
+		// the answers as told; after a rejoin this client no longer holds them, so they are read back from the story the
+		// server has (before it's untold), and every page from the first can still be stepped back to and changed
+		Draft back = told;
+		if (back == null && minecraft.player != null) {
+			back = new Draft();
+			back.gender = draft.gender;
+			for (Question q : Question.values()) {
+				Answer a = q == Question.ROAD ? null : LifeStory.answer(minecraft.player, q);
+				if (a != null) {
+					back.answers[q.ordinal()] = q.answers().indexOf(a);
+				}
+			}
+		}
 		ClientPlayNetworking.send(new LifeStory.Retell());
 		retellingSince = System.currentTimeMillis();
-		if (told != null) {
-			draft = told;
+		if (back != null) {
+			draft = back;
 		}
 		draft.explicit = false;
 		// (the last page: the story read back, with "On to your looks")
