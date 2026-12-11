@@ -54,10 +54,16 @@ public final class NanoPunch {
 
 	/** Everyone barraging now. */
 	private static final List<LivingEntity> RUSHING = new ArrayList<>();
-	/** When each barrage's foe first held up a guard against it (entity id, game time). */
-	private static final Map<Integer, Long> GUARDED = new HashMap<>();
+	/** Each foe holding up a guard against the blows now (entity id): since when, and the last blow it took on it. */
+	private static final Map<Integer, Guard> GUARDED = new HashMap<>();
 	/** When each barrager may start the next (entity id, game time). */
 	private static final Map<Integer, Long> RESTED = new HashMap<>();
+	/** How often the guards and rests of bodies that are gone, or no longer guarding or resting, are swept out (ticks). */
+	static final int SWEEP_EVERY = 100;
+
+	/** A guard under the blows (game time): when it went up against them, and when the last blow met it. */
+	private record Guard(long since, long seen) {
+	}
 
 	public static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(NanoPunch::tick);
@@ -222,6 +228,9 @@ public final class NanoPunch {
 	}
 
 	private static void tick(final MinecraftServer server) {
+		if (server.getTickCount() % SWEEP_EVERY == 0) {
+			sweep(server);
+		}
 		if (RUSHING.isEmpty()) {
 			return;
 		}
@@ -239,6 +248,31 @@ public final class NanoPunch {
 				blow(body, now, false);
 			}
 		}
+	}
+
+	/**
+	 * Drops the guards and rests that no longer count: of bodies that are gone or dead, guards no blow has met for longer than
+	 * a blow's gap, rests that are over. So the maps hold only those under a barrage or resting from one.
+	 */
+	private static void sweep(final MinecraftServer server) {
+		GUARDED.entrySet().removeIf(e -> {
+			final LivingEntity body = find(server, e.getKey());
+			return body == null || !body.isAlive() || body.level().getGameTime() - e.getValue().seen() > PunchRules.EVERY;
+		});
+		RESTED.entrySet().removeIf(e -> {
+			final LivingEntity body = find(server, e.getKey());
+			return body == null || !body.isAlive() || body.level().getGameTime() >= e.getValue();
+		});
+	}
+
+	/** The living body with this entity id in any of the server's worlds, or null. */
+	private static @Nullable LivingEntity find(final MinecraftServer server, final int id) {
+		for (ServerLevel level : server.getAllLevels()) {
+			if (level.getEntity(id) instanceof LivingEntity body) {
+				return body;
+			}
+		}
+		return null;
 	}
 
 	/** The barrage is over (or broken off): its rest starts, the slowing comes off. */
@@ -324,14 +358,17 @@ public final class NanoPunch {
 
 	/**
 	 * A raised shield or guard takes the blows for {@link PunchRules#GUARD_BREAK} ticks and then breaks (pick b4): true while it
-	 * holds.
+	 * holds. Only a guard held under blow after blow counts toward the break: one that no blow met for longer than a blow's gap
+	 * (the barrage ended, or the foe left its cone) starts over.
 	 */
 	private static boolean guarding(final ServerLevel level, final LivingEntity target, final long now) {
 		if (!target.isBlocking()) {
 			GUARDED.remove(target.getId());
 			return false;
 		}
-		final long since = GUARDED.computeIfAbsent(target.getId(), id -> now);
+		final Guard last = GUARDED.get(target.getId());
+		final long since = last == null || now - last.seen() > PunchRules.EVERY || now < last.seen() ? now : last.since();
+		GUARDED.put(target.getId(), new Guard(since, now));
 		if (now - since < PunchRules.GUARD_BREAK) {
 			return true;
 		}

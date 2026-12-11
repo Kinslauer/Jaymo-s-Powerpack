@@ -121,7 +121,7 @@ public final class CorpseSearch {
 			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
 			Opening o = e.getValue();
 			if (player == null || !(player.level() instanceof ServerLevel level) || !player.isAlive() || player.isSpectator()
-				|| !(level.getEntity(o.body()) instanceof CorpseEntity body) || !body.lyingLoose() || !player.isWithinEntityInteractionRange(body, 1.0)
+				|| !(level.getEntity(o.body()) instanceof CorpseEntity body) || !body.lootable() || !player.isWithinEntityInteractionRange(body, 1.0)
 				|| player.containerMenu != player.inventoryMenu || CorpseEntity.carriedBy(player) != null || CorpseEntity.draggedBy(player) != null) {
 				it.remove();
 				continue;

@@ -27,6 +27,8 @@ abstract class FreerunModelMixin {
 	@Inject(method = "prepareModel", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/model/Model;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V"))
 	private void jaymoskitchen$freerunBends(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
+		// your own body in first person (First-person Model): the top of the torso off, before anything bends what's left
+		com.jaymoskitchen.pw.client.FirstPersonTrim.apply(submit.model(), submit.state());
 		com.jaymoskitchen.pw.client.power.web.WebParkourPose.bendLimbs(submit.model(), submit.state());
 		com.jaymoskitchen.pw.client.power.web.WebWallRunPose.bendLimbs(submit.model(), submit.state());
 		com.jaymoskitchen.pw.client.freerun.UpRunPose.bendLimbs(submit.model(), submit.state());
@@ -42,5 +44,7 @@ abstract class FreerunModelMixin {
 	@Inject(method = "prepareModel", at = @At("RETURN"))
 	private void jaymoskitchen$freerunStraighten(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
 		com.jaymoskitchen.pw.client.KneeBend.restore();
+		// after the bends, which may have wrapped the cut boxes
+		com.jaymoskitchen.pw.client.FirstPersonTrim.restore();
 	}
 }

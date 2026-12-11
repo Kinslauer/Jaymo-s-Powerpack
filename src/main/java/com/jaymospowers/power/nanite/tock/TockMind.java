@@ -82,7 +82,7 @@ public final class TockMind {
 	/** How near the Mad Tinkerer (blocks) a Swarm's sleeping Tock wakes. */
 	static final double WAKE_NEAR = 8.0;
 	/** The Swarm heritage's tag (Jaymo's Kingdoms puts it on whoever is of it). */
-	static final String SWARM_TAG = "jaymoskingdoms_heritage_swarm";
+	public static final String SWARM_TAG = "jaymoskingdoms_heritage_swarm";
 	/** The Mad Tinkerer's tag. */
 	static final String TINKERER_TAG = "jaymospowers_scientist";
 

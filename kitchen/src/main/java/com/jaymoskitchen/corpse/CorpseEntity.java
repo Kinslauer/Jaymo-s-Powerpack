@@ -2566,19 +2566,34 @@ public class CorpseEntity extends Entity {
 			return InteractionResult.SUCCESS;
 		}
 		if (grabCooldown > 0) {
-			// just let go of (thrown, dropped, tipped out): not caught again in the same click
+			// just let go of (thrown, dropped, tipped out): not caught again in the same click. Andy (2026-12-11: "it should work
+			// with a tap on any corpse"): a plain tap of an empty hand still loots it, the hold just takes nothing
+			if (player.getItemInHand(hand).isEmpty() && !player.isShiftKeyDown() && hook() == null && !handSized()
+				&& level() instanceof ServerLevel level) {
+				press(level, player);
+				pressOver = true;
+			}
 			return InteractionResult.PASS;
 		}
 		if (isTumbling() || falling()) {
 			// (0.4.36) caught as it falls: an empty hand takes it into your arms (an iron golem is too heavy to catch)
-			if (!player.getItemInHand(hand).isEmpty() || isHeavy() || tooBigToLift()) {
+			if (!player.getItemInHand(hand).isEmpty()) {
 				return InteractionResult.PASS;
 			}
 			if (!(level() instanceof ServerLevel level)) {
 				return InteractionResult.SUCCESS;
 			}
-			// (a tiny one is caught in the hand and pocketed)
-			return handSized() ? pickUp(level, player) : carry(level, player);
+			if (handSized()) {
+				// (a tiny one is caught in the hand and pocketed)
+				return isHeavy() ? InteractionResult.PASS : pickUp(level, player);
+			}
+			// Andy (2026-12-11): "right click tap looting didnt seem to work until the mob was on the ground, it should work
+			// with a tap on any corpse". In the air too, a tap is the loot (tickPress) and a hold is the catch, taken into
+			// your arms as soon as it's plainly a hold (takeHoldTick); sneak + a hold lifts it as it does one lying down
+			if (player.isShiftKeyDown()) {
+				return isHeavy() || tooBigToLift() ? InteractionResult.PASS : lift(level, player);
+			}
+			return press(level, player);
 		}
 		if (!(level() instanceof ServerLevel level)) {
 			return InteractionResult.SUCCESS;
@@ -2716,6 +2731,15 @@ public class CorpseEntity extends Entity {
 	private boolean takeHoldTick(Player player, long held) {
 		if (!(level() instanceof ServerLevel level) || carrier() != null || dragger() != null
 			|| carriedBy(player) != null || draggedBy(player) != null || !player.getMainHandItem().isEmpty()) {
+			return false;
+		}
+		if ((isTumbling() || falling()) && !isHeavy() && !tooBigToLift()) {
+			// (0.4.36) caught as it falls, from as far as the crosshair takes it (CATCH_RADIUS): into your arms once it's
+			// plainly a hold, not a tap (Andy, 2026-12-11: a tap loots it, in the air or not)
+			if (held < TAP_TICKS) {
+				return true;
+			}
+			carry(level, player);
 			return false;
 		}
 		if (isHeavy() || touchGap(player) > LIFT_GAP) {
@@ -2975,7 +2999,7 @@ public class CorpseEntity extends Entity {
 
 	/** Server, once {@link CorpseSearch}'s bar is full: the loot screen, its pockets still to be searched. */
 	void openSearch(net.minecraft.server.level.ServerPlayer player, boolean sneaking) {
-		if (level() instanceof ServerLevel level && !isRemoved() && lyingLoose()) {
+		if (level() instanceof ServerLevel level && !isRemoved() && lootable()) {
 			openLoot(level, player, true, sneaking);
 		}
 	}
@@ -3024,7 +3048,16 @@ public class CorpseEntity extends Entity {
 
 	/** Lying loose for the menu's rows: not held, dragged, hung, burning, falling, fading or ash. */
 	public boolean lyingLoose() {
-		return !isRemoved() && carrier() == null && dragger() == null && hook() == null && !isPassenger() && !isTumbling() && !falling()
+		return lootable() && !isTumbling() && !falling();
+	}
+
+	/**
+	 * Andy (2026-12-11): "right click tap looting didnt seem to work until the mob was on the ground, it should work with a tap
+	 * on any corpse". What it has on it can be gone through ({@link #lyingLoose}, falling or not): still keeling over as it
+	 * dies, tumbling, thrown, or sat against a wall. Not held, dragged, hung, in a cart, burning, fading or ash.
+	 */
+	public boolean lootable() {
+		return !isRemoved() && carrier() == null && dragger() == null && hook() == null && !isPassenger()
 			&& !(isOnFire() && burns()) && !ashen() && !Wear.fading(wear());
 	}
 
@@ -3094,7 +3127,7 @@ public class CorpseEntity extends Entity {
 	 */
 	public void lootGesture(Player player) {
 		if (!(level() instanceof ServerLevel level) || isRemoved() || !player.isAlive() || player.isSpectator() || Wear.fading(wear()) || ashen()
-			|| isOnFire() && burns() || isTumbling() || falling() || carrier() != null || dragger() != null || kind == CorpseKind.ANIMAL
+			|| isOnFire() && burns() || carrier() != null || dragger() != null || kind == CorpseKind.ANIMAL
 			|| handSized() || carriedBy(player) != null || draggedBy(player) != null || player.containerMenu instanceof CorpseLootMenu
 			|| !player.isWithinEntityInteractionRange(this, 1.0)) {
 			return;
@@ -3117,7 +3150,7 @@ public class CorpseEntity extends Entity {
 	 */
 	public void sneakTap(Player player) {
 		if (!(level() instanceof ServerLevel level) || isRemoved() || !player.isAlive() || player.isSpectator() || Wear.fading(wear()) || ashen()
-			|| isOnFire() && burns() || isTumbling() || falling() || carrier() != null || dragger() != null || handSized()
+			|| isOnFire() && burns() || carrier() != null || dragger() != null || handSized()
 			|| carriedBy(player) != null || draggedBy(player) != null || player.containerMenu instanceof CorpseLootMenu
 			|| !player.isWithinEntityInteractionRange(this, 1.0)) {
 			return;

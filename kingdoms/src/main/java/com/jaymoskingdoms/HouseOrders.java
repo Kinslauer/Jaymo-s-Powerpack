@@ -426,6 +426,25 @@ public final class HouseOrders {
 		}
 	}
 
+	/**
+	 * Paid back to {@code o}'s owner out of the town's treasury: into their purse if they're on, else into their account
+	 * at the bank ({@link CityBank#credit}), as a landlord's rent is paid while they're away.
+	 */
+	static void refund(MinecraftServer server, @Nullable Faction f, Order o, long milli) {
+		if (milli <= 0L) {
+			return;
+		}
+		ServerPlayer owner = server.getPlayerList().getPlayer(o.owner);
+		if (owner != null) {
+			Money.pay(owner, f, milli);
+		} else {
+			CityBank.credit(server, o.owner, milli);
+		}
+		if (f != null) {
+			toTown(server, f, -milli);
+		}
+	}
+
 	// ---- who takes orders -------------------------------------------------------------------------------------------
 
 	/** A town whose builders take orders: standing, lawful, with a catalogue and a crew. */
@@ -722,6 +741,7 @@ public final class HouseOrders {
 			case GROUNDWORK -> t("status.groundwork");
 			case AWAITING -> o.gift ? t("status.ready") : t("status.awaiting", Math.max(0L, o.done + WAIT_DAYS - Deeds.today(level.getServer())));
 			case TEARDOWN -> t("status.teardown");
+			case LOST -> t("status.lost");
 			default -> t("status.handed");
 		};
 	}
@@ -783,6 +803,8 @@ public final class HouseOrders {
 				words = o.gift ? t("one.ready") : t("one.awaiting", Math.max(0L, o.done + WAIT_DAYS - Deeds.today(server)));
 			}
 			case TEARDOWN -> words = t("one.teardown");
+			// (gone to the town unpaid: no wing or mending, it isn't theirs)
+			case LOST -> words = t("one.lost", WAIT_DAYS);
 			default -> {
 				if (o.kind == NEW) {
 					choices.add(Menus.Choice.of(t("one.wing"), refusal(server, player, f, false) == null,
@@ -914,17 +936,21 @@ public final class HouseOrders {
 		save(server);
 	}
 
-	/** {@code o}'s project was dropped by the crew (its design gone): it's called off, all paid back. */
+	/**
+	 * {@code o}'s project was dropped by the crew (its design gone): it's called off, paid back as a calling off is
+	 * ({@link #callOff}): before the first block the fee and the walk, and always what's not been carted of the materials
+	 * bought; out of the town's treasury, to the owner's purse or, away, their bank account ({@link #refund}).
+	 */
 	static void lost(ServerLevel level, Order o) {
 		MinecraftServer server = level.getServer();
 		if (o.stage != BUILDING) {
 			return;
 		}
 		Faction f = Factions.get(server, o.faction);
-		ServerPlayer owner = server.getPlayerList().getPlayer(o.owner);
-		long back = o.paid + o.travel + o.goods - o.delivered;
-		if (owner != null && back > 0L) {
-			Money.pay(owner, f, back);
+		long back = (o.laid ? 0L : o.paid + o.travel) + Math.max(0L, o.goods - o.delivered);
+		refund(server, f, o, back);
+		if (o.gift) {
+			GiftHouses.reoffer(server, o.owner, o.faction);
 		}
 		HouseSites.strike(level, o);
 		all(server).remove(o.id);
@@ -1009,12 +1035,17 @@ public final class HouseOrders {
 		if (o == null || !o.owner.equals(player.getUUID()) || o.stage != AWAITING) {
 			return;
 		}
-		long due = Math.max(0L, o.fee - o.paid);
+		long due = o.fee - o.paid;
 		if (due > 0L && !Money.charge(player, f, due)) {
 			player.sendOverlayMessage(t("plan.poor", Money.text(f, due)));
 			return;
 		}
-		toTown(server, f, due);
+		if (due > 0L) {
+			toTown(server, f, due);
+		} else {
+			// (paid more than the fee came to, as a refused cellar's digging came off it after the first half: it goes back)
+			refund(server, f, o, -due);
+		}
 		o.paid = o.fee;
 		o.stage = HANDED;
 		save(server);
@@ -1278,8 +1309,11 @@ public final class HouseOrders {
 				o.news &= ~SHORT;
 				return true;
 			}
-			key = o.buy ? "news.short_stores" : "news.short." + level.getRandom().nextInt(2);
-			args = new Object[] {Component.translatable(Materials.item(o.shortOf).getDescriptionId())};
+			Item lacking = Materials.item(o.shortOf);
+			// (bought: the stores ran short, or all that was paid for is carted and the rest is the owner's to bring)
+			boolean billed = o.buy && !o.gift && o.goods - o.delivered < Math.max(1L, Economy.worth(server, lacking));
+			key = billed ? "news.short_paid" : o.buy ? "news.short_stores" : "news.short." + level.getRandom().nextInt(2);
+			args = new Object[] {Component.translatable(lacking.getDescriptionId())};
 		} else if ((o.news & DONE) != 0) {
 			bit = DONE;
 			key = o.gift ? "news.done_gift" : "news.done." + level.getRandom().nextInt(2);
