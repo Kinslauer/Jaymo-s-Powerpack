@@ -1,6 +1,0 @@
-# Nanites: race left-holds work again with nanites in, a barrage's guard break counts one guard, Swarm folk fight as nanites
-- **Race holds with nanites**: a Frost-born, Emberborn, Stormborn or Dawnborn player with the nanites in keeps their left-hold moves (ice prison, Kindle and Backdraft, Thunderclap, Sunflare); the long punch now only takes the plain left-hold over the Verdant and Rubber-folk stretch, as meant. Classes: RaceHoldClient, PunchClient, RaceMoves.
-- **Barrage and shields**: a shield breaks after about a second of unbroken blocking against the current blows. An old guard from an earlier barrage no longer breaks it on the first blow. The guard and rest records are swept for gone, dead or finished entities, so they no longer grow all game. Class: NanoPunch.
-- **Swarm folk**: NPCs of the Swarm heritage (for example a Swarm player's old self after living on as their child) are now known as nanite folk: they rise on six legs over walls, land like nanites and use the long punch and barrage. Nothing gave them the old tag, so none ever did. Classes: NanoNpcs, TockMind.
-- **Nanite NPC fights** act on a list of the mobs taken before the blows, so drops and XP from a kill no longer land in the middle of the entity loop. Class: NanoNpcs.
-- Not built here (CI builds); not played.
