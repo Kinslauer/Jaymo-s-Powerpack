@@ -13,11 +13,13 @@ import net.fabricmc.loader.api.FabricLoader;
  * climbing view ({@code freerun.ClimbView}: the view eases back off the wall while you climb), both starting on; and the
  * super sprint's widening ({@code FastRunFovMixin}), starting off (Jamuu, Vanilla+ 2026-12-11, through Andy: "complains
  * about the fov increase during super sprint, can it be toggled ?"). They stay as you left them, kept in
- * {@code config/jaymoskitchen-views.txt}.
+ * {@code config/jaymoskitchen-views.txt}. Combat mode's own switch is kept there too ({@link #combatMode}; Andy's Vanilla+ pick,
+ * 2026-12-11: off the first time, then as you left it).
  */
 public final class ViewToggles {
-	private static final String FILE = "jaymoskitchen-views.txt", KEY_STANCE = "stance", KEY_CLIMB = "climb", KEY_RUN_FOV = "run_fov";
-	private static boolean stance = true, climb = true, runFov, loaded;
+	private static final String FILE = "jaymoskitchen-views.txt", KEY_STANCE = "stance", KEY_CLIMB = "climb", KEY_RUN_FOV = "run_fov",
+		KEY_COMBAT = "combat_mode";
+	private static boolean stance = true, climb = true, runFov, combatMode, loaded;
 
 	private ViewToggles() {
 	}
@@ -38,6 +40,21 @@ public final class ViewToggles {
 	public static boolean runFov() {
 		load();
 		return runFov;
+	}
+
+	/** Whether the player last left combat mode on (off till they first switch it on). */
+	public static boolean combatMode() {
+		load();
+		return combatMode;
+	}
+
+	/** Remembers combat mode's switch as the player left it. */
+	public static void combatMode(boolean on) {
+		load();
+		if (combatMode != on) {
+			combatMode = on;
+			save();
+		}
 	}
 
 	/** Switches super sprint's widening; returns the new setting. */
@@ -88,6 +105,8 @@ public final class ViewToggles {
 						climb = on;
 					} else if (kv[0].trim().equals(KEY_RUN_FOV)) {
 						runFov = on;
+					} else if (kv[0].trim().equals(KEY_COMBAT)) {
+						combatMode = on;
 					}
 				}
 			}
@@ -99,7 +118,7 @@ public final class ViewToggles {
 	private static void save() {
 		try {
 			Files.write(file(), List.of(KEY_STANCE + "=" + (stance ? "on" : "off"), KEY_CLIMB + "=" + (climb ? "on" : "off"),
-				KEY_RUN_FOV + "=" + (runFov ? "on" : "off")));
+				KEY_RUN_FOV + "=" + (runFov ? "on" : "off"), KEY_COMBAT + "=" + (combatMode ? "on" : "off")));
 		} catch (IOException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't save the view switches", e);
 		}

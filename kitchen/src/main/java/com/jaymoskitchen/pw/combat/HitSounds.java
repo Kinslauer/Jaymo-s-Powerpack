@@ -45,7 +45,7 @@ public final class HitSounds {
 
 	public static void init() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
-			if (!blocked && base >= MIN_DAMAGE && victim.level() instanceof ServerLevel level) {
+			if (!blocked && base >= MIN_DAMAGE && victim.level() instanceof ServerLevel level && Fights.shown(victim, source)) {
 				struck(level, victim, source, base);
 			}
 		});

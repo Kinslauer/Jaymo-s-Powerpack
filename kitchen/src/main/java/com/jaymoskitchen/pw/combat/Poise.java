@@ -153,7 +153,8 @@ public final class Poise {
 
 	/** {@link #hit(LivingEntity, LivingEntity, boolean, boolean)}, the blow counting {@code share} times (a body shot's 2). */
 	public static boolean hit(LivingEntity target, LivingEntity attacker, boolean parry, boolean heavy, float share) {
-		if (!(target.level() instanceof ServerLevel level) || !target.isAlive()) {
+		// (Vanilla+) a vanilla fight has no posture: a player out of combat mode, or a mob's fight with a mob
+		if (!(target.level() instanceof ServerLevel level) || !target.isAlive() || !Fights.lands(target, attacker)) {
 			return false;
 		}
 		long now = level.getGameTime();

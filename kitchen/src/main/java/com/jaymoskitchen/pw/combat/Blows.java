@@ -131,7 +131,7 @@ public final class Blows {
 	/** The damage of a swing on {@code victim}, as its distance leaves it (from {@code LivingEntity.hurtServer}). */
 	public static float measure(LivingEntity victim, DamageSource source, float damage) {
 		if (damage <= 0.0F || !(source.getDirectEntity() instanceof LivingEntity attacker) || source.getEntity() != attacker || attacker == victim
-			|| !(swinging(attacker) || attacker.entityTags().contains(SWING_TAG))) {
+			|| !(swinging(attacker) || attacker.entityTags().contains(SWING_TAG)) || !Fights.damageRules(victim, attacker)) {
 			return damage;
 		}
 		ItemStack weapon = source.getWeaponItem();
@@ -184,6 +184,10 @@ public final class Blows {
 	public static float meetArmour(LivingEntity victim, DamageSource source, float damage) {
 		Measured swing = measured;
 		measured = null;
+		if (!Fights.damageRules(victim, source.getEntity())) {
+			// (Vanilla+) a vanilla fight: vanilla's armour sums only
+			return damage;
+		}
 		if (source.getDirectEntity() instanceof AbstractArrow missile) {
 			return damage <= 0.0F || source.is(DamageTypeTags.BYPASSES_ARMOR) ? damage
 				: damage * missile(victim, missile, source.is(DamageTypes.ARROW), ArmourKind.worn(victim, struck(victim, source)));
@@ -266,6 +270,10 @@ public final class Blows {
 	 */
 	private static float landed(ServerLevel level, LivingEntity victim, LivingEntity attacker, ArmourFace.Aim aim, boolean bare, @Nullable BodyPart part,
 		EquipmentSlot slot, float damage) {
+		if (!Fights.lands(victim, attacker)) {
+			// (Vanilla+) dents, holes and a knocked helmet only where the blow lands by our rules
+			return damage;
+		}
 		if (aim.head()) {
 			ArmourFace.knock(level, victim, damage);
 		}

@@ -225,7 +225,8 @@ public final class AttackTells {
 		if (!Dismember.canAttack(mob)) {
 			return false;
 		}
-		if (!(target instanceof LivingEntity living)) {
+		// (Vanilla+) a mob's blow at anything but a player is vanilla's: no wind-up, no glint (a mob's fight with a mob)
+		if (!(target instanceof LivingEntity living) || !(target instanceof net.minecraft.world.entity.player.Player)) {
 			if (!Dismember.armless(mob)) {
 				mob.swingForAttack(InteractionHand.MAIN_HAND);
 			}
@@ -291,7 +292,7 @@ public final class AttackTells {
 		if (!Dismember.canAttack(mob)) {
 			return false;
 		}
-		if (mob.isPassenger()) {
+		if (mob.isPassenger() || !(target instanceof net.minecraft.world.entity.player.Player)) {
 			return true;
 		}
 		AttackRange range = mob.getActiveItem().get(DataComponents.ATTACK_RANGE);

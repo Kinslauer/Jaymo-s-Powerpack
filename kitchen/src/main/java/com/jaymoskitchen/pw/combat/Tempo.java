@@ -154,12 +154,12 @@ public final class Tempo {
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
-			if (!blocked && taken > 0.0F && entity instanceof ServerPlayer player && source.getEntity() instanceof LivingEntity attacker
+			if (!blocked && taken > 0.0F && entity instanceof ServerPlayer player && Fights.ours(player) && source.getEntity() instanceof LivingEntity attacker
 				&& source.getDirectEntity() == attacker && attacker != player) {
 				// a melee blow landed: a guard tried in the next moment is a shaky one
 				player.setAttached(STRUCK, player.level().getGameTime());
 			}
-			if (!blocked && entity instanceof ServerPlayer player && source.getEntity() instanceof Mob mob && source.getDirectEntity() == mob) {
+			if (!blocked && entity instanceof ServerPlayer player && Fights.ours(player) && source.getEntity() instanceof Mob mob && source.getDirectEntity() == mob) {
 				// a mob's blow landed on a player (not a shot): it flinches them, and spoils a swing they were winding up
 				com.jaymoskitchen.pw.combat.CombatMode.struck(player);
 			}

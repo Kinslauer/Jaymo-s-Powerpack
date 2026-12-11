@@ -137,7 +137,7 @@ public final class Vulnerable {
 	/** Shared damage entry point also catches Combat Arts, forms, heavy blows and power takedowns. */
 	public static float damage(LivingEntity body, DamageSource source, float damage) {
 		if (damage <= 0.0F || !(source.getEntity() instanceof LivingEntity by) || by == body || source.getDirectEntity() != by
-			|| !openTo(body, by)) {
+			|| !openTo(body, by) || !Fights.lands(body, by)) {
 			return damage;
 		}
 		if (body.level() instanceof ServerLevel level) {

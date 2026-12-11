@@ -13,7 +13,9 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 abstract class EdgeLivingMixin {
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float jaymoskitchen$dullBlade(float damage, @Local(argsOnly = true) DamageSource source) {
-		if (source.getDirectEntity() instanceof LivingEntity attacker && attacker == source.getEntity() && attacker != (Object) this) {
+		// (Vanilla+) blades dull only in our fights: a player out of combat mode, and a mob's fight with a mob, keep vanilla's
+		if (source.getDirectEntity() instanceof LivingEntity attacker && attacker == source.getEntity() && attacker != (Object) this
+			&& com.jaymoskitchen.pw.combat.Fights.blowsOurs(attacker, (LivingEntity) (Object) this)) {
 			return Edge.cut(attacker, damage);
 		}
 		return damage;

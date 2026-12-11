@@ -110,7 +110,7 @@ public final class MetalHits {
 	public static void init() {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
 			// (a blow on a raised guard is ClashFx's, from BlockFxMixin)
-			if (!blocked && base > 0.0F && victim.level() instanceof ServerLevel level) {
+			if (!blocked && base > 0.0F && victim.level() instanceof ServerLevel level && Fights.shown(victim, source)) {
 				struck(level, victim, source, base);
 			}
 		});

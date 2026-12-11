@@ -143,6 +143,12 @@ public final class ArmedPose {
 
 	/** From the avatar renderer's extractRenderState. */
 	public static void extract(Avatar entity, AvatarRenderState state, float partialTicks) {
+		if (figureDepth <= 0 && com.jaymoskitchen.pw.combat.Fights.vanilla(entity)) {
+			// (Vanilla+, Andy's pick, 2026-12-11) out of combat mode a player carries a weapon as vanilla draws it: no stance, no draw
+			state.setData(KEY, null);
+			SEEN.remove(entity.getId());
+			return;
+		}
 		if (entity instanceof net.minecraft.world.entity.player.Player player && FieryCombatClient.overrides(player)) {
 			state.setData(KEY, null);
 			return;

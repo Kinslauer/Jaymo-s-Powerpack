@@ -66,7 +66,9 @@ public final class FinisherClient {
 		int target = -1;
 		// (Andy, 2026-11-20: "Holding left click should execute period") attack held on someone down is the execution's,
 		// sneaking or not; on one standing, only sneaking (Quiet Word, a hit streak's quick kill)
-		boolean held = player != null && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && !player.isSpectator();
+		// (Vanilla+) executions are a combat mode move: out of it, attack held is only vanilla's
+		boolean held = player != null && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && !player.isSpectator()
+			&& com.jaymoskitchen.pw.client.combat.CombatModeClient.active();
 		if (held && minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body
 			&& (player.isShiftKeyDown() || down(body))) {
 			target = body.getId();
@@ -142,7 +144,8 @@ public final class FinisherClient {
 			// (or the choice is up, or attack's still held from either)
 			return true;
 		}
-		if (!aimingAtHelpless(minecraft)) {
+		if (!aimingAtHelpless(minecraft) || !com.jaymoskitchen.pw.client.combat.CombatModeClient.active()) {
+			// (Vanilla+) out of combat mode a click at someone down is vanilla's blow
 			return false;
 		}
 		if (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body && stealthOnly(player, body)) {

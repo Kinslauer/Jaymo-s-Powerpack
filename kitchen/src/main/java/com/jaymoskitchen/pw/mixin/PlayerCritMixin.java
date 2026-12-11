@@ -16,7 +16,9 @@ abstract class PlayerCritMixin {
 	@Inject(method = "attackVisualEffects", at = @At("HEAD"))
 	private void jaymoskitchen$critCue(Entity target, boolean criticalAttack, boolean sweepAttack, boolean fullStrengthAttack,
 		boolean stabAttack, float magicBoost, CallbackInfo ci) {
-		if (criticalAttack && (Object) this instanceof ServerPlayer player && target instanceof LivingEntity victim) {
+		// (Vanilla+) a vanilla crit out of combat mode keeps vanilla's own look only
+		if (criticalAttack && (Object) this instanceof ServerPlayer player && target instanceof LivingEntity victim
+			&& com.jaymoskitchen.pw.combat.Fights.ours(player)) {
 			CritCue.crit(player, victim);
 		}
 	}

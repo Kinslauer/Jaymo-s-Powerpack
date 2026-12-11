@@ -89,7 +89,7 @@ public final class GroundFight {
 		ServerTickEvents.END_SERVER_TICK.register(GroundFight::tick);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (!blocked && taken > 0.0F && entity instanceof Mob mob && grounded(mob) && eligible(mob)
-				&& source.getEntity() instanceof LivingEntity attacker && attacker != mob) {
+				&& source.getEntity() instanceof LivingEntity attacker && attacker != mob && attacker instanceof net.minecraft.world.entity.player.Player) {
 				remember(mob, attacker, false);
 			}
 		});

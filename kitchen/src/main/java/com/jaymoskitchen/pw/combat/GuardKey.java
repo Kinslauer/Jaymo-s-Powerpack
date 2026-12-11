@@ -151,6 +151,10 @@ public final class GuardKey {
 			return false;
 		}
 		ItemStack using = player.getUseItem();
+		if (!Fights.ours(player) && using.getItem() instanceof net.minecraft.world.item.ShieldItem) {
+			// (Vanilla+) out of combat mode a shield raised on right click is vanilla's block, and stays up
+			return false;
+		}
 		return blocks(using) && using.getUseAnimation() == ItemUseAnimation.BLOCK && !HammerSlam.charging(player);
 	}
 }

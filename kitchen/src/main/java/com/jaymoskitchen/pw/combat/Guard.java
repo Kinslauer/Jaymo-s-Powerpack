@@ -364,6 +364,10 @@ public final class Guard {
 		}
 		ItemStack inHand = player.getItemInHand(hand);
 		if (!player.isSpectator() && GuardKey.blocks(inHand) && !ownUse(inHand.getItem()) && !HammerSlam.isWarhammer(inHand.getItem())) {
+			if (inHand.getItem() instanceof net.minecraft.world.item.ShieldItem && !Fights.ours(player)) {
+				// (Vanilla+) out of combat mode a shield blocks on right click, as in vanilla
+				return InteractionResult.PASS;
+			}
 			// a shield, or a weapon whose only right click is the guard, in either hand: it comes up on the guard key only
 			return InteractionResult.FAIL;
 		}
@@ -436,7 +440,8 @@ public final class Guard {
 
 	/** Whether {@code player} holds anything up that blocks (a shield or a weapon's guard; not a warhammer's smash charge). */
 	public static boolean raised(Player player) {
-		return player.isUsingItem() && player.getUseItem().has(DataComponents.BLOCKS_ATTACKS) && !HammerSlam.charging(player);
+		// (Vanilla+) out of combat mode a raised shield is vanilla's block, never our guard or parry
+		return Fights.ours(player) && player.isUsingItem() && player.getUseItem().has(DataComponents.BLOCKS_ATTACKS) && !HammerSlam.charging(player);
 	}
 
 	private static Raise raise(ServerPlayer player) {
@@ -510,6 +515,9 @@ public final class Guard {
 
 	/** Damage on its way to {@code player}: true when the guard met it whole (a parry), so none of it lands. */
 	private static boolean met(ServerPlayer player, DamageSource source, float amount) {
+		if (!Fights.ours(player)) {
+			return false;
+		}
 		if (deflected(player, source, amount) || autoParried(player, source, amount)) {
 			return true;
 		}
@@ -785,8 +793,10 @@ public final class Guard {
 	 */
 	public static float riposte(LivingEntity victim, DamageSource source, float damage) {
 		// (defence disciplines) a passive block catches it first
-		damage = PassiveBlocks.caught(victim, source, damage);
-		damage = Stances.adjust(victim, source, damage);
+		if (Fights.lands(victim, source)) {
+			damage = PassiveBlocks.caught(victim, source, damage);
+			damage = Stances.adjust(victim, source, damage);
+		}
 		if (!(source.getEntity() instanceof ServerPlayer player) || source.getDirectEntity() != player || RIPOSTES.isEmpty()) {
 			return damage;
 		}

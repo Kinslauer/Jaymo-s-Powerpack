@@ -140,6 +140,23 @@
       }
     ]
   },
+  "armed.sheathe": {
+    "subtitle": "subtitles.jaymoskitchen.armed.sheathe",
+    "sounds": [
+      {
+        "name": "jaymoskitchen:blade/sheathe_1",
+        "preload": true
+      },
+      {
+        "name": "jaymoskitchen:blade/sheathe_2",
+        "preload": true
+      },
+      {
+        "name": "jaymoskitchen:blade/sheathe_3",
+        "preload": true
+      }
+    ]
+  },
   "armed.hit.mail": {
     "subtitle": "subtitles.jaymoskitchen.armed.hit.mail",
     "sounds": [
