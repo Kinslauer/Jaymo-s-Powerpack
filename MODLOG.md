@@ -14442,3 +14442,12 @@ Several powers could crash the server when one of their moves set off another in
 - **Three new emotes for Jaymo's Kingdoms' Hails wheel only** (not on the ] wheel): Rude gesture now plays one of three poses everyone sees, matching the line said: a thumb to the nose with waggling fingers ("thumbs their nose", "makes a rude gesture"), a nod forward and spit with a llama-spit sound and a spit arc to the ground ("spits at their feet"), and a raised hand flicked away with the head turned aside ("waves them off with a sneer"). First person shows the hand for the thumb and the wave off.
 - Classes: `core.Emotes` (RUDE, SPIT, WAVE_OFF; `perform` takes them, the ] wheel's packet still can't; slights don't tell Kingdoms they were heard), `client.EmotePose`, `client.EmoteFirstPerson`.
 - Built by CI; not played. Unchecked: how the three poses look in third person and in first person, and the spit arc's length.
+
+## 0.33.52 (2026-12-12): Fiery Combat's stance and swings keep showing after a swing or a parry (#3222)
+
+- When a swing or a parry handed back to the stance, the blend between them was set up as a fade out, and the
+  animation library never takes a fade out off again. Once it had run longer than the clip playing, it hid that clip
+  and every one after it, so the stance and swings could stop showing after a swing or two. Vanilla+ had the same
+  fault (Andy, clip 2026-12-11 21-39-30).
+- Now the next clip blends in from where the last one left the body, and the blend is taken off once it's done.
+- Built; not tested in game.
