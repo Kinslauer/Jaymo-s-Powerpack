@@ -1,12 +1,12 @@
 name = "Vanilla+"
 author = "Andy"
-version = "1.0.30"
+version = "1.0.31"
 pack-format = "packwiz:1.1.0"
 
 [index]
 file = "index.toml"
 hash-format = "sha256"
-hash = "8068a0cd49efac6bf96a36bc795b65ec76722081dda9fa977dbd282fdefb221c"
+hash = "2c2bc6440dd6e158a96e98f5a2c71cbbfddc1b49fe708b5d3049cd9b38d50c08"
 
 [versions]
 minecraft = "26.4"
