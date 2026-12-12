@@ -28,6 +28,32 @@ public final class DayTimeCache {
 		return moved;
 	}
 
+	/** 1 when a level's day time may be kept, -1 when not, 0 before the first ask ({@link #usable}). */
+	private static int usable;
+
+	/**
+	 * Whether a level's day time may be kept at all. Not when CustomChunks lets some mods see a band of the stacked
+	 * Overworld as its own dimension (its {@code band_identity_mods}, or its dimension-check logging): then the level's
+	 * dimension type, and so which clock Unloaded Activity reads, can depend on the band being ticked (the Beneath's
+	 * clock is the End's), and one time kept for the whole level would be wrong for some of them. CustomChunks settles
+	 * that once, when the mod starts, so it is read once here, on the first ask (always after every mod has started).
+	 */
+	public static boolean usable() {
+		int known = usable;
+		if (known == 0) {
+			known = 1;
+			try {
+				if (Class.forName("codx.customchunks.BandIdentity").getField("active").getBoolean(null)) {
+					known = -1;
+				}
+			} catch (ReflectiveOperationException | LinkageError | RuntimeException e) {
+				// no CustomChunks (or not this one): no band sees its own dimension, so keeping is safe
+			}
+			usable = known;
+		}
+		return known > 0;
+	}
+
 	/**
 	 * A server level's kept day time (ServerLevelDayTimeMixin). It is also keyed to the server tick it was read in, so
 	 * that even if the clock hooks didn't apply, a kept time is never more than a tick old.

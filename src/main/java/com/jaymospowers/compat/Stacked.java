@@ -182,13 +182,14 @@ public final class Stacked {
 	/** A band whose heights couldn't be read: ask CustomChunks each time instead. */
 	private static final int[] UNREADABLE = new int[0];
 	private static final java.util.Map<ResourceKey<Level>, int[]> BANDS = new java.util.concurrent.ConcurrentHashMap<>();
-	private static volatile MinecraftServer bandsFor;
+	/** The server {@link #BANDS} is for; weak, so a closed singleplayer world's server isn't kept in memory by it. */
+	private static volatile java.lang.ref.WeakReference<MinecraftServer> bandsFor = new java.lang.ref.WeakReference<>(null);
 
 	/** The realm's band heights in the stacked Overworld ({min, max exclusive}), NO_BAND or UNREADABLE; kept per server. */
 	private static int[] bandHeights(MinecraftServer server, ResourceKey<Level> realm) {
-		if (bandsFor != server) {
+		if (bandsFor.get() != server) {
 			BANDS.clear();
-			bandsFor = server;
+			bandsFor = new java.lang.ref.WeakReference<>(server);
 		}
 		int[] heights = BANDS.get(realm);
 		if (heights != null) {
@@ -346,20 +347,20 @@ public final class Stacked {
 		}
 		MinecraftServer owner = server.getServer();
 		Sea kept = sea;
-		if (kept == null || kept.server() != owner) {
+		if (kept == null || kept.server().get() != owner) {
 			if (band(owner, Level.OVERWORLD) == null) {
 				// not stacked, or the stack isn't readable yet: the level's own, and not kept, so a stack read later still counts
 				return level.getSeaLevel();
 			}
 			Ground ground = overworldGround(server);
-			kept = new Sea(owner, ground.generator().getSeaLevel() + ground.shift());
+			kept = new Sea(new java.lang.ref.WeakReference<>(owner), ground.generator().getSeaLevel() + ground.shift());
 			sea = kept;
 		}
 		return kept.level();
 	}
 
-	/** The Overworld's sea level worked out for this server. */
-	private record Sea(MinecraftServer server, int level) {
+	/** The Overworld's sea level worked out for a server, held weakly so a closed singleplayer world's server can go. */
+	private record Sea(java.lang.ref.WeakReference<MinecraftServer> server, int level) {
 	}
 
 	private static volatile Sea sea;

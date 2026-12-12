@@ -20,7 +20,8 @@ import org.spongepowered.asm.mixin.Pseudo;
 abstract class UnloadedActivityDayTimeMixin {
 	@WrapMethod(method = "getDayTime(Lnet/minecraft/world/level/Level;)J", require = 0)
 	private static long jaymospowers$keptDayTime(Level level, Operation<Long> original) {
-		if (!(level instanceof ServerLevel server) || !(level instanceof DayTimeCache.Kept kept) || !server.getServer().isSameThread()) {
+		if (!(level instanceof ServerLevel server) || !(level instanceof DayTimeCache.Kept kept) || !server.getServer().isSameThread()
+			|| !DayTimeCache.usable()) {
 			return original.call(level);
 		}
 		long moved = DayTimeCache.moved();
