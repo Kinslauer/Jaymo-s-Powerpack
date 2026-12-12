@@ -34,7 +34,8 @@ import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 /**
- * (0.7.425) Havens patch 1: the <b>bestiary</b>, a greasy book the pedlar sells ({@link Pedlars}). One page for each kind of
+ * (0.7.425) Havens patch 1: the <b>bestiary</b>, a greasy book the pedlar once sold (no more: its pages are the journal's
+ * Bestiary tab, {@link #journalNotes}; copies already made still read). One page for each kind of
  * goblin and orc, filled in by what you've done: a page is a smudge until you've met that kind; killing one writes a hint
  * of how they fight, and one of them talking under questioning ({@link Questioning}) writes a hint of their ways. Hints
  * only, never plain lore (Andy's rule), each line {@code bestiary.jaymoskingdoms.<kind>.<n>}.
