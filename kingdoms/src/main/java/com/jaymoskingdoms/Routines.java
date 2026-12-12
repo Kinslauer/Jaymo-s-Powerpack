@@ -389,9 +389,9 @@ final class Routines {
 		return d == null || d.arrived >= 0 && v.level().getGameTime() - d.arrived >= d.linger / 2;
 	}
 
-	/** Free for a routine at {@code t}: awake, unafraid, not working, guarding, fighting or talking (nor at a festival). */
+	/** Free for a routine at {@code t}: awake, unafraid, not working, guarding, fighting or talking (nor at a festival or a service). */
 	static boolean free(Villager v, long t) {
-		return !Festivals.going(v) && freeOf(v, t);
+		return !Festivals.going(v) && !Services.attending(v) && freeOf(v, t);
 	}
 
 	/** {@link #free}, a festival aside (Festivals asks this of its own). */

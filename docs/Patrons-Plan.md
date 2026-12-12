@@ -266,8 +266,8 @@ one, being sworn, the devout start, carrying that patron's lore book (`LoreBooks
 Truth; a non-human knows their heritage's patron, `Faiths.lean(kind)`). (Andy, 2026-12-12: "Patron books should no
 longer spawn player".) No book is popped on the shrine, handed over on swearing or given at a devout start any more: a
 follower may carry their patron's book (`PatronBooks.carried`, in `NpcPockets`), chests hold them by whose the place is
-(`PatronBooks.CHESTS`), and every book of commandments opened is kept on the H menu's Commandments page
-(`Commandments.READ`).
+(`PatronBooks.CHESTS`). (Andy, 2026-12-12: "no more menu, commandments should be taught".) There is no Commandments page
+on H: the commandments are said aloud about the village and read out at services (`Services`).
 
 ### The devout start (`storyStart(sp)`, also on `JOIN` for old players)
 Once (`seeded`): mark the story-start known patron. If `PlayerTemperaments.of(sp) == DEVOUT` and unsworn: sworn to

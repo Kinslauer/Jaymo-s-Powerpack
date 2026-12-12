@@ -1240,6 +1240,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		CastOut.register();
 		Rites.register();
 		Sermons.register();
+		Services.register();
+		FaithMutters.register();
 		RealmFaiths.register();
 		RealmGifts.register();
 		Names.register();
