@@ -14565,3 +14565,10 @@ Several powers could crash the server when one of their moves set off another in
 - **Stealth kills on sleepers**: anyone asleep, in a bed or lying or dozing at a Kingdoms camp, now shows the stealth kill prompt from any side (sleepers were left out since stealth kills came in). The kill plays one of three new over-the-bed moves: Across the Throat (blade), Never Woke (blunt) and Hand Over the Mouth (bare hand with Quiet Word). A sleeper never throws you off; the size limits are the same as awake targets. Quiet Word's choke no longer picks a sleeper.
 - Finishers (SL_BLADE, SL_BLUNT, SL_SNAP, asleep(), stealthKillable), FinisherPose (sleeper poses and reach), lang finishers.json and body_menu.json.
 - Built; not played.
+
+## 0.33.66 (2026-12-12): Executions: Shift + attack in a fight, the scene only for the last foe (#3271)
+
+- **Shift + M1 in a fight**: in combat mode (Combo Clash's), or with a mob fighting within 16 blocks, an execution on someone down wants Sneak held with the press; without it the click there is an ordinary blow (Combo Clash's string, a Z Fighter combo, the F bash). Out of a fight a press on someone down still executes, sneaking or not. Chrono's and Web's Sneak + attack takedowns stand aside at someone down, so the two never fire together (FinisherClient#inCombat, aimingAtHelpless; TakedownClient).
+- **The scene for the last foe only**: the execution camera (its cuts, black bars and cleared HUD) and a Z Fighter execution's ki film play only when no other foe is left in the fight: no other living mob within 24 blocks that is after a player, traded blows with you in the last 5 s, or is a hostile within 10 blocks (the kill moment's rule, also counting foes still downed). Others play in the usual view. The server decides as the execution begins (Finishers#lastInFight, Finish#film).
+- The execute body tip says Sneak in a fight.
+- Not built here (Fabric's maven unreachable from the session); the PR checks build it. Not played.

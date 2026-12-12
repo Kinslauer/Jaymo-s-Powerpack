@@ -24757,3 +24757,7 @@ Built in CI; not played.
 - **Lines inside other lines**: an illager's line held inside another (a stranger's line with what they meant) came out as gibberish whole; the words you know now show in it too.
 - `TalkLook.inked`, `DialogueCinematic.styled`, `IllagerWords.within`.
 - Built; not played.
+
+## 0.19.82 (2026-12-12): Story hint: Sneak to execute in a fight (#3271)
+
+- The hint on finishing a downed enemy says to sneak as you attack in a fight (Jaymo's Powers now wants it there).

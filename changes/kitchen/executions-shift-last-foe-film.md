@@ -1,4 +1,0 @@
-# Executions: Shift + attack, the scene only for the last foe
-- **Shift + M1**: executions are combat mode's in Vanilla+, so each one now wants Sneak held with the press of attack, and begins on the press (the short hold that told a tap from an execution is gone). A click at someone down without Sneak is the string's blow, held a heavy, as at anyone (FinisherClient, CombatModeClient).
-- **The scene for the last foe only**: the execution camera (cuts, black bars, cleared HUD) plays only when no other foe is left in the fight: no other living mob within 24 blocks that is after a player, traded blows with you in the last 5 s, or is a hostile within 10 blocks (foes still downed count). Others play in the usual view (Finishers#lastInFight, Finish#film).
-- Not built here (Fabric's maven unreachable from the session); the PR checks build it. Not played.
