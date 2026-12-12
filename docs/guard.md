@@ -147,3 +147,14 @@ attracting mobs (or repelling sensitive ones...)".
 - A perfect parry made with a blade bats an arrow back at its shooter at half speed (`combat/Swat`); balls and
   unparryable shots are only ever blocked. Darktide's guard is seen swinging at every shot it meets.
 - A Wheel Cut (Kingdoms' `forms/SpecialCuts`) tags its striker unparryable for the blow, as a heavy tell does.
+
+## Red blows parried with tight timing
+Andy (2026-12-12): "can you make red attacks parryable with percise timing?"
+- A red blow (its attacker carries `Guard.UNPARRYABLE_TAG` as it lands: a mob's red tell, Kingdoms' heavy swings and
+  bosses, a player's held heavy) now meets a parry when the weapon guard or shield went up no more than
+  `Guard.RED_PARRY_TICKS` before it lands: 2 ticks untrained, 2 / 3 / 4 with Keen Timing ranks 1 to 3. There's no
+  lock-on bonus, and no plain-parry band after it. Caught there it's a perfect parry, with a perfect parry's ring,
+  sparks, shove, stun and riposte. Any later, or on a too-eager raise, the guard only blocks it, as before.
+- Still never parried: gun balls and bullets, a red shooter's hitscan shots, the auto parry after a parry, and Kingdoms'
+  spark. Chambering still skips red blows. Mobs' own parries of your blows are unchanged.
+- The same in Kitchen's copy (`com.jaymoskitchen.pw.combat.Guard`), for Vanilla+.
