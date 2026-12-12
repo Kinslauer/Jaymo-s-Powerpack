@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 22:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 23:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3233 Mobs getting up no longer sink through the floor (Kitchen, 2026-12-12)
+- [ ] #3231 Locked-on swings also hit the other enemies you're fighting (Kitchen, 2026-12-12)
 - [ ] #3230 Lock-on lets go when you look away, and only pulls your view inside a small deadzone (Kitchen, 2026-12-12)
 - [ ] #3227 Food waits 5 minutes before it starts to rot, and stacks with different dates join (Kitchen, 2026-12-12)
 - [ ] #3226 Less server work at sea: Flowing Fluids' sea level, faster mob and spawn checks (Powers, Kingdoms, 2026-12-12)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3171 Ship helms and routes - every crewed boat sails, "Where are you bound?" (Kingdoms, 2026-12-11)
 - [ ] #3170 Climb out of the water onto a boat, jetty or bank (Powers, Kingdoms, Kitchen, 2026-12-11)
 - [ ] #3169 talk wheels: no second wheel under a talk, no raw answer ids on slice buttons (Kingdoms, 2026-12-11)
-- [ ] #3168 nine birthplaces, the rest unlockable starts (Kingdoms, 2026-12-11)
-- [ ] #3164 place films: nearby places filmed together, smooth glide into your eyes (Kingdoms, 2026-12-11)
-- …and 1371 older ones.
+- …and 1373 older ones.
 
 ## Health
 
