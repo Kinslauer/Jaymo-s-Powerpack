@@ -36,6 +36,11 @@ public final class LongJump {
 	private LongJump() {
 	}
 
+	/** The server stopped: the next world opened has its own clock. */
+	static void forget() {
+		LAST.clear();
+	}
+
 	static void jumped(ServerPlayer player) {
 		long now = player.level().getGameTime();
 		Long last = LAST.get(player.getUUID());
