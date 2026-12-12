@@ -208,6 +208,9 @@ public final class Hearing {
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(Hearing::tick);
+		// (Jaymo's Powers' stealth kills make their weapon's noise through here)
+		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put(StealthKills.SHARE,
+			(java.util.function.BiConsumer<Entity, Double>) StealthKills::noise);
 		ServerEntityEvents.ENTITY_LOAD.register(Hearing::loaded);
 		ServerEntityEvents.ENTITY_UNLOAD.register(Hearing::unloaded);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
