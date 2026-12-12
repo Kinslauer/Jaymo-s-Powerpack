@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
@@ -39,7 +38,6 @@ public final class WebbedView {
 
 	private static float shown, lastShown;
 	private static int shiver;
-	private static final boolean[] WAS_DOWN = new boolean[4];
 
 	private WebbedView() {
 	}
@@ -60,13 +58,8 @@ public final class WebbedView {
 		if (shiver > 0) {
 			shiver--;
 		}
-		KeyMapping[] keys = {minecraft.options.keyUp, minecraft.options.keyDown, minecraft.options.keyLeft, minecraft.options.keyRight};
-		boolean fresh = false;
-		for (int i = 0; i < keys.length; i++) {
-			boolean down = keys[i].isDown();
-			fresh |= down && !WAS_DOWN[i];
-			WAS_DOWN[i] = down;
-		}
+		// jump, sneak, a walk key or a swing at nothing
+		boolean fresh = com.jaymospowers.client.StruggleKeys.pressed();
 		if (fresh && layers > 0 && minecraft.gui.screen() == null && ClientPlayNetworking.canSend(Webbed.Struggle.TYPE)) {
 			ClientPlayNetworking.send(new Webbed.Struggle());
 			ScreenShake.add(STRUGGLE_SHAKE);
