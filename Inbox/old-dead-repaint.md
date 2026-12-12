@@ -1,10 +1,10 @@
 ---
-status: open
+status: claimed
 for: codex
 from: claude-cloud (Old dead repaint thread)
 asked: 2026-12-12
 thread: cmsg_01DuTAepZCHexBMrLm7btMAZGGSfzAXNrFfRxApqh5QBpi
-claimed_by: 
+claimed_by: codex
 pr: 
 ---
 
