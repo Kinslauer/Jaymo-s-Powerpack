@@ -65,7 +65,7 @@ public final class PoseTakeover {
 			|| s.getData(CarryPose.HELD_KEY) != null || s.getData(CarryPose.THROWN_KEY) != null
 			|| s.getData(WebRagdoll.KEY) != null || s.getData(com.jaymospowers.client.power.web.WebHeldGrabPose.KEY) != null
 			|| com.jaymospowers.client.pets.PetPoses.posed(s) || s.getData(MountClimbPose.KEY) != null || NpcClimbPose.active(s)
-			|| s.getData(com.jaymospowers.client.combat.StaggerPose.KEY) != null || s.getData(com.jaymospowers.client.combat.BashPose.KEY) != null
+			|| s.getData(com.jaymospowers.client.combat.StaggerPose.KEY) != null || s.getData(com.jaymospowers.client.wounds.VictimPose.KEY) != null || s.getData(com.jaymospowers.client.combat.BashPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.armory.NpcHolsterClient.KEY) != null
 			|| s.getData(com.jaymospowers.client.power.zfighter.ZFighterHandsPose.KEY) != null
 			|| kitchenPosed(s) || kingdomsPosed(s);
@@ -359,7 +359,7 @@ public final class PoseTakeover {
 			|| com.jaymospowers.client.power.web.WebSuitGrowth.bigBody(s)
 			|| s.getData(com.jaymospowers.client.power.web.WebSuitGrowth.KEY) != null
 			|| s.getData(ChronoFlowPose.KEY) != null || s.getData(ChronoReelPose.KEY) != null
-			|| s.getData(com.jaymospowers.client.combat.StaggerPose.KEY) != null
+			|| s.getData(com.jaymospowers.client.combat.StaggerPose.KEY) != null || s.getData(com.jaymospowers.client.wounds.VictimPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.combat.BashPose.KEY) != null
 			|| s.getData(XenoformFlightPose.KEY) != null || s.getData(XenoformSlap.KEY) != null
 			|| s.getData(ZFighterFlightPose.KEY) != null || s.getData(com.jaymospowers.client.power.smoke.SmokeFlightPose.KEY) != null || s.getData(ZFighterChargePose.KEY) != null
