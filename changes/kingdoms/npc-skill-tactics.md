@@ -6,4 +6,5 @@
 - **Realm masters** can fight with a pair: some realm knights and leaders of master skill carry a second blade, and realm masters may dual-wield. `Ranks`, `DualBlades.dual`.
 - NPC stance clips (npc_<weapon>_stance_0..3, npc_<weapon>_breather) for all 15 weapons, from tools/gen_npc_stances.py, and the new parry clips below.
 - **Shield stances**: trained and better fighters with a shield and a one-handed weapon hold the shield stance near a foe and raise it to block; green fighters carry it loose. `NpcStances`.
+- High and low guard clips for every stance (player animations, from tools/gen_weapon_stances.py); NPCs hold the middle guard.
 - Built by the PR checks only; not played.

@@ -197,7 +197,7 @@ public final class FieryCombatClient {
 		if (shield != null) {
 			// (2026-12-12) a shield on the off arm: the weapon's shield stance, raised to block (tools/gen_weapon_stances.py)
 			StanceMotion.moved(entity);
-			String held = "fiery_" + shield + "_" + (moving ? "move" : "base") + (guard ? "_guard" : "_pose");
+			String held = "fiery_" + shield + "_" + (moving ? "move" : "base") + (guard ? "_guard" + line(entity) : "_pose");
 			return new Clip("jaymoskitchen:" + held, guard ? "guard" : "stance", 0L, 1.0F, 0, left);
 		}
 		if (!guard && StanceMotion.recovering(entity, stance) != null) {
@@ -205,7 +205,7 @@ public final class FieryCombatClient {
 			StanceMotion.moved(entity);
 			return new Clip("jaymoskitchen:fiery_" + stance + "_recover", "recover", StanceMotion.ended(entity), 1.0F, 0, left);
 		}
-		String name = "fiery_" + stance + "_" + (moving ? "move" : "base") + (guard ? "_guard" : "_pose");
+		String name = "fiery_" + stance + "_" + (moving ? "move" : "base") + (guard ? "_guard" + line(entity) : "_pose");
 		if (!moving && !guard) {
 			// standing at rest, once stepped in: the stance's breathing loop
 			name = StanceMotion.settled(entity, stance, name);
@@ -274,6 +274,15 @@ public final class FieryCombatClient {
 		}
 		PARRIES.put(entity.getId(), new Parry(pose.at(), pose.action(), variant));
 		return variant;
+	}
+
+	/**
+	 * (2026-12-12) The guard held on its line (GuardStances; Andy: "The blocks should all look different in high low and
+	 * middle guard"): {@code _high} or {@code _low} after the guard clip's name, nothing for the middle.
+	 */
+	static String line(LivingEntity entity) {
+		int line = com.jaymoskitchen.pw.combat.GuardStances.stance(entity);
+		return line == com.jaymoskitchen.pw.combat.GuardStances.HIGH ? "_high" : line == com.jaymoskitchen.pw.combat.GuardStances.LOW ? "_low" : "";
 	}
 
 	/** One-handed stances with a shield stance of their own (tools/gen_weapon_stances.py SHIELDS). */
