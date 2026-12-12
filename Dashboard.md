@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 02:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 02:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,7 +20,10 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3266 Illager lines read properly in the talk box (Kingdoms, 2026-12-12)
+- [ ] #3264 Illagers greet an illager-born as one of their own (Kingdoms, 2026-12-12)
 - [ ] #3263 fewer blood runs down walls (Powers, 2026-12-12)
+- [ ] #3261 stealth kills on sleepers - any side, bed and camp (Powers, Kingdoms, 2026-12-12)
 - [ ] #3260 The crosshair cue's dots form the blow's arrow (Powers, 2026-12-12)
 - [ ] #3259 Vanilla+ guard: blows at the edge of the guard cost wind too (Kitchen, 2026-12-12)
 - [ ] #3258 blood no longer drips through solid floors (Powers, 2026-12-12)
@@ -77,10 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3200 Spirit arms: fluid arms, big wind-ups, and every spirit's hit waits for its wind-up (Kingdoms, 2026-12-12)
 - [ ] #3199 Every guard steps in when someone downed is being eaten alive, and no guard stands by watching (Kingdoms, 2026-12-12)
 - [ ] #3198 Skeleton bodies hold together until struck or stripped (Kitchen, 2026-12-12)
-- [ ] #3197 eat a body raw (Kitchen, 2026-12-12)
-- [ ] #3196 grave gnawers gallop, flail and go down as ragdolls (Kingdoms, Kitchen, 2026-12-12)
-- [ ] #3195 Guards step in when a monster eats someone downed, or goes for someone (Kingdoms, 2026-12-12)
-- …and 1371 older ones.
+- …and 1374 older ones.
 
 ## Health
 
