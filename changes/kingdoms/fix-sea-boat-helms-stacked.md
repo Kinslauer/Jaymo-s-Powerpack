@@ -1,0 +1,5 @@
+# Moog's sea boats get their helm in a One Dimension world
+- **No helm on Moog's boats in a stacked world**: every crewed boat Moog's Ocean Structures floats should get a ship's helm, but her deck was looked for just above the level's own sea level, which in a One Dimension world is the Cloud Sea's (far below the boat), so no deck was ever found and she got none. The ancient trader's raft had the same fault. Both now read the sea's level from the water round the boat (`seas/SeaTop`: the top of the water in columns just outside her, the height at least 3 agree on). An ordinary world keeps the level's own sea level, so nothing changes there.
+- The "no helm" log lines and the boat inspector now give the sea level read from the water (the inspector also gives the level's own).
+- Only boats loaded from now on; one already rigged with no helm is looked at again when she next loads, as before.
+- Built and compile-checked; not played. Not done: Kingdoms' other uses of the level's own sea level (fleets, fishers, pirate coves) are unchanged.

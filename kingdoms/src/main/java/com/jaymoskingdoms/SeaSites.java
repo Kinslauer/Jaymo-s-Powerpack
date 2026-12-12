@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.seas.SeaTop;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -185,7 +186,7 @@ final class SeaSites {
 		}
 		if (had != null && !afloat(level, path, box)) {
 			JaymosKingdoms.LOGGER.info("The {} at {} has no helm and no deck to stand one on (sea level {}, box y {} to {})", path,
-				box.getCenter().toShortString(), level.getSeaLevel(), box.minY(), box.maxY());
+				box.getCenter().toShortString(), SeaTop.at(level, box), box.minY(), box.maxY());
 			return had;
 		}
 		// (2026-12-11, Andy's clip: a crewed boat with no helm) one rigged before with none is looked at again each time
@@ -193,7 +194,7 @@ final class SeaSites {
 		BlockPos helm = sails(path) ? helmFor(level, path, box) : null;
 		if (had != null && helm == null) {
 			JaymosKingdoms.LOGGER.info("The {} at {} still has no helm: nowhere on her deck takes one (sea level {}, box y {} to {})",
-				path, box.getCenter().toShortString(), level.getSeaLevel(), box.minY(), box.maxY());
+				path, box.getCenter().toShortString(), SeaTop.at(level, box), box.minY(), box.maxY());
 			return had;
 		}
 		List<Long> guns = had != null ? had.guns() : path.equals(LONG_SHIP) ? guns(level, box) : List.of();
@@ -239,7 +240,7 @@ final class SeaSites {
 				BoundingBox box = start.getBoundingBox();
 				Rig had = rigs(level.getServer()).get(Long.toString(ref));
 				out.add(id + " box " + box.minX() + " " + box.minY() + " " + box.minZ() + " to " + box.maxX() + " " + box.maxY() + " " + box.maxZ()
-					+ ", sea level " + level.getSeaLevel() + ", sails " + sails(path));
+					+ ", sea level " + SeaTop.at(level, box) + " (the level's own " + level.getSeaLevel() + "), sails " + sails(path));
 				out.add("on record: " + (had == null ? "never rigged" : had.helm().map(h -> "helm at " + h.toShortString()
 					+ (standing(level, had) ? " (standing)" : " (not there: " + level.getBlockState(h).getBlock() + ")")).orElse("rigged with no helm"))
 					+ ", deck spots " + deck(level, box, level.getRandom()).size() + ", made " + Loaded.made(level, box.minX(), box.minZ(), box.maxX(), box.maxZ()));
@@ -290,12 +291,13 @@ final class SeaSites {
 		int lo = alongX ? box.minX() : box.minZ(), hi = alongX ? box.maxX() : box.maxZ();
 		int mid = alongX ? (box.minZ() + box.maxZ()) / 2 : (box.minX() + box.maxX()) / 2;
 		int half = (alongX ? box.getZSpan() : box.getXSpan()) / 2;
-		int top = Math.min(box.maxY(), level.getSeaLevel() + 12);
+		int sea = SeaTop.at(level, box);
+		int top = Math.min(box.maxY(), sea + 12);
 		// her main deck
 		Map<Integer, Integer> floors = new HashMap<>();
 		for (int along = lo; along <= hi; along++) {
 			for (int off = -1; off <= 1; off++) {
-				int f = floor(level, alongX ? new BlockPos(along, top, mid + off) : new BlockPos(mid + off, top, along), level.getSeaLevel());
+				int f = floor(level, alongX ? new BlockPos(along, top, mid + off) : new BlockPos(mid + off, top, along), sea);
 				if (f != Integer.MIN_VALUE) {
 					floors.merge(f, 1, Integer::sum);
 				}
@@ -310,7 +312,7 @@ final class SeaSites {
 			Direction way = alongX ? (side > 0 ? Direction.SOUTH : Direction.NORTH) : (side > 0 ? Direction.EAST : Direction.WEST);
 			List<BlockPos[]> rails = new ArrayList<>();
 			for (int along = lo; along <= hi; along++) {
-				BlockPos[] r = railAt(level, alongX, along, mid, half, side, way, top, deck);
+				BlockPos[] r = railAt(level, alongX, along, mid, half, side, way, top, deck, sea);
 				if (r != null) {
 					rails.add(r);
 				}
@@ -363,12 +365,12 @@ final class SeaSites {
 	 * side under it, clear air beyond it; the deck just inboard of it takes the barrel. {gun, barrel}, or null.
 	 */
 	private static BlockPos @Nullable [] railAt(ServerLevel level, boolean alongX, int along, int mid, int half, int side, Direction out, int top,
-		int deck) {
+		int deck, int sea) {
 		BlockPos inboard = null;
 		for (int off = 0; off <= half + 1; off++) {
 			int across = mid + side * off;
 			BlockPos column = alongX ? new BlockPos(along, top, across) : new BlockPos(across, top, along);
-			int floor = floor(level, column, level.getSeaLevel());
+			int floor = floor(level, column, sea);
 			if (inboard == null) {
 				if (floor == deck && off <= 3) {
 					inboard = column.atY(deck);
@@ -449,7 +451,7 @@ final class SeaSites {
 	 */
 	static List<BlockPos> deck(ServerLevel level, BoundingBox box, RandomSource random) {
 		List<BlockPos> all = new ArrayList<>();
-		int sea = level.getSeaLevel();
+		int sea = SeaTop.at(level, box);
 		for (int x = box.minX(); x <= box.maxX(); x++) {
 			for (int z = box.minZ(); z <= box.maxZ(); z++) {
 				for (int y = Math.min(box.maxY(), sea + 12); y >= sea; y--) {
@@ -516,7 +518,7 @@ final class SeaSites {
 		int length = alongX ? box.getXSpan() : box.getZSpan();
 		int lo = alongX ? box.minX() : box.minZ(), hi = alongX ? box.maxX() : box.maxZ();
 		int mid = alongX ? (box.minZ() + box.maxZ()) / 2 : (box.minX() + box.maxX()) / 2;
-		int sea = level.getSeaLevel(), halfway = (lo + hi) / 2;
+		int sea = SeaTop.at(level, box), halfway = (lo + hi) / 2;
 		for (int reach : new int[] {Math.max(2, (int) (length * HELM_END)), length - 2}) {
 			for (boolean fromLo : new boolean[] {true, false}) {
 				for (int step = 1; step <= reach; step++) {
@@ -571,7 +573,7 @@ final class SeaSites {
 	 * slab, a stair), the one nearest either end of her length; null if none.
 	 */
 	private static @Nullable BlockPos anyDeck(ServerLevel level, BoundingBox box, boolean alongX, int lo, int hi) {
-		int sea = level.getSeaLevel();
+		int sea = SeaTop.at(level, box);
 		BlockPos best = null;
 		int bestEnd = Integer.MAX_VALUE;
 		for (int x = box.minX(); x <= box.maxX(); x++) {
@@ -604,7 +606,7 @@ final class SeaSites {
 	 * room above it to stand: a solid block, not a chest, a door, a hatch or her rigging. Null if even that can't be found.
 	 */
 	private static @Nullable BlockPos deckPlank(ServerLevel level, BoundingBox box, boolean alongX, int lo, int hi, int mid) {
-		int sea = level.getSeaLevel();
+		int sea = SeaTop.at(level, box);
 		int length = hi - lo;
 		for (int step = 1; step < length; step++) {
 			for (boolean fromLo : new boolean[] {true, false}) {
