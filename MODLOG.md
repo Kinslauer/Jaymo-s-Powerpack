@@ -14761,3 +14761,10 @@ Not tested in game: how each finish looks with its blow.
 
 - The future civilians and husks still wear their city clothes. Stronger shadows and small patches of wear make their faces, outfits and damaged tails easier to read.
 - Updated gen_future_zombies.py. Built and checked skin previews. Not played.
+
+## 0.33.89 (2026-12-12): Grabs take man-sized mobs again (#3262)
+
+- **Grabs** (F + hold attack, let go, in combat mode) no longer say "too strong" for zombies, skeletons, pillagers and other mobs a little taller than a person. Anyone with no brawn (no Strength, no Might or Brute) got "too strong" on nearly every grab. A mob up to a quarter over a man's bulk now counts as a man's, as Vanilla+ already did (Kitchen's copy took this in #3087).
+- The same count sets how hard a mob fights an execution lock and how far a held mob is thrown, so those match Vanilla+ too.
+- `Wrestle.need` (`MAN_SLACK`).
+- Built; not played.
