@@ -492,14 +492,14 @@ public final class CombatMode {
 		state.readyAt = now + impact + gap;
 		player.removeAttached(HeavyHold.HOLD);
 		player.setAttached(SWING, new Shown(now, family.ordinal(), shownIndex, impact, off));
+		// (Hellish Quart picks) the first blow steps the way they hold, a feint step's real cut steps in (StepBlows)
+		StepBlows.swung(player, state.blows, lunge);
 		// (the whoosh waits for the arm's swing: swingArm)
 		Grounded.begin(player, impact + gap, false);
 		// (committed: no guard from here to its blow)
 		Tempo.lockGuard(player, impact + 1, true);
 		// (Hellish Quart picks) back held as it starts: a blow at the legs coming in is slipped (Footwork)
 		Footwork.swung(player);
-		// (Hellish Quart picks) the first blow steps the way they hold, a feint step's real cut steps in (StepBlows)
-		StepBlows.swung(player, state.blows, lunge);
 		// (the arm's swing waits a tick: a key still down then holds the blow wound up, and it swings on the let-go; swingArm)
 		if (lunge) {
 			AttackTells.tellYellow(player.level(), player, impact);
