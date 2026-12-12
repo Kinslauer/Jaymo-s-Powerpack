@@ -65,6 +65,8 @@ public final class RagdollBody {
 	private static final float KICK_SPEED = 0.03F, KICK_SHARE = 0.45F, KICK_LIFT = 0.04F;
 	/** A point pressed into a block from inside it goes out of the top if that's within this much of the nearest way out. */
 	private static final float PREFER_UP = 0.35F;
+	/** The most speed (blocks a tick) a point keeps from being pushed out of another body: the rigid solver's 3 blocks/s. */
+	private static final double BODY_POP = 0.15;
 	/** (0.5.47) A chain body (a snake) sliding slower than this along what it lies on grips it (blocks a sub-step). */
 	private static final float CHAIN_GRIP = 0.03F;
 	/**
@@ -1329,6 +1331,17 @@ public final class RagdollBody {
 				x[i] += nx * push;
 				y[i] += ny * push;
 				z[i] += nz * push;
+				if (solids.body(b)) {
+					// Andy (2026-12-12, husk bodies "flying around"): out of another body it's in, it moves out but keeps only a
+					// little of that as speed (as the rigid solver's push-out does), or a body keeling over or dragged into a
+					// heap is flung off it as fast as it was buried deep
+					double spare = push - BODY_POP / substepsNow;
+					if (spare > 0) {
+						px[i] += nx * spare;
+						py[i] += ny * spare;
+						pz[i] += nz * spare;
+					}
+				}
 				nxSum += nx;
 				nySum += ny;
 				nzSum += nz;
