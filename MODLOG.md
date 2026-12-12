@@ -14786,3 +14786,16 @@ Not tested in game: how each finish looks with its blow.
 - **Chevrons, not arrows** (Andy: "instead of a full arrow it should just be a chevron like dawnwalker"): a high blow's cue forms an up chevron, a low blow's a down chevron; the middle stays a line across. The in-world shape beside a foe's star is a chevron too (Andy: "Make it a chevron").
 - `client/combat/IncomingBlowsClient` (aroundMark, way, atEdge, vignette, bolts, weaponSide, sense), `TellShapeParticle` (the chevron), `client/LockOnClient` (markX, markY), `JaymosPowersClient` (sets sense for Web and Chrono).
 - Built in CI only; not played. Same change as Kitchen's.
+
+## 0.33.92 (2026-12-12): power guide - a picture and a handwritten page for every ability (#3313)
+
+- **Abilities tab** (H screen): now fills the screen. A list of your keys sits on the left; pick one and its page opens on the right, on journal paper: a picture of the power in use, the ability's name and key, and a new paragraph in the Caveat hand with the keys, action words and key phrases in red. The exact control line follows in small grey type. The text scrolls inside the page; nothing is cut.
+- **Written in as you learn it**: the first time you read a page after unlocking the ability, its words write themselves in letter by letter, like a place intro. A gold dot marks pages you haven't read. A click on the page finishes the writing. Read pages are kept per player in `jaymospowers/guide/written.txt`.
+- **Fate buttons**: Mortal, Ascended, Corrupted and Both above the page show how each ability reads on each road. Your own fate has a gold dot.
+- **Locked abilities** show only their key and "Locked".
+- **Pictures**: the camera button on a page closes the guide, counts down 3 seconds on the action bar, hides the HUD and takes a 320x180 picture into `jaymospowers/guide/<power>/<page>.png`, which the page then shows. A picture shipped at `assets/jaymospowers/textures/gui/guide/<power>/<page>.png` is used when there is no player picture. None ship yet.
+- **Keys** are read from your own bindings (the 7 power keys, guard, attack, use, sneak, sprint, jump, toolbelt).
+- New paragraphs for all 12 powers (122 pages: `lang/parts/guide_<power>.json`), plus `lang/parts/guide.json` for the screen. Xenoform's alien forms and a few fate variants with no paragraph of their own show their control line in the hand instead.
+- The Abilities tab no longer shows cooldown overlays or mastery stars; those stay on the Powers tab and the HUD.
+- Classes: `client/guide/GuidePanel`, `GuideBook`, `GuideText`, `GuidePictures`, `GuideWritten`, `GuideBridge` (new); `KeyGuide` (lines carry their lang key, can be read for any fate), `PowerScreen` (Abilities tab), `JaymosPowersClient`. Font `jaymospowers:hand` (Caveat, copied from Kingdoms).
+- Built by CI only; not played. The camera's capture and file writing were not tried in game.

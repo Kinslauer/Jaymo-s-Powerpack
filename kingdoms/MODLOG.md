@@ -24906,3 +24906,10 @@ Built in CI; not played.
 
 - `MobCombat#redWindingUp`: whether a fighter is winding up a red swing that hasn't landed. Jaymo's Powers and Kitchen ask it so a player's heavy that interrupts that swing throws the fighter down as a ragdoll; other heavies only stagger and push it back.
 - Built by CI only; not played.
+
+## 0.20.4 (2026-12-12): Powers page in the traveller's journal (#3313)
+
+- When Jaymo's Powers is loaded, the journal gets a **Powers** tab (nether star) with the same handwritten ability guide as the H screen's Abilities tab: list on the left, picture and paragraph on the right, written in as you learn each ability.
+- Kingdoms reaches Powers' `GuideBridge` by reflection only (`client/PowersGuide`), so it still runs alone.
+- Classes: `JournalScreen` (POWERS page), `PowersGuide` (new); lang part `powers_guide.json`.
+- Built by CI only; not played.
