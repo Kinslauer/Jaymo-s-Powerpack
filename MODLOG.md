@@ -14419,3 +14419,11 @@ Several powers could crash the server when one of their moves set off another in
 - **Fisher's Journal**: a torn scrap you copy no longer hides as one nameless "? ? ? *" row far down the list. Opening the journal goes straight to the newest scrap's page (for a fish not caught yet), with its row in view. (`client/fishing/JournalScreen#init`)
 - **Scrap lines**: "You copy the scrap into your Fisher's Journal." (and "Your Fisher's Journal has this one already."), so it's clear which journal, not the Traveller's Journal.
 - Built in CI; not played.
+
+## 0.33.49 (2026-12-12): The tide no longer freezes the server at a chunk's edge (#3211)
+
+- **Freezes at sea**: when the tide set water at the edge of a chunk, the blue-ice check (water beside blue ice turns to
+  brittle ice) read the next chunk over, and if that chunk was still being made the server sat about 5 s waiting for
+  it. The check now only looks at sides whose land is made and loaded; water by blue ice in land not made yet freezes
+  the next time it's placed.
+- `IceCaves.freezeOnBlueIce`. Built; not played.
