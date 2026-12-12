@@ -24626,3 +24626,9 @@ Andy (2026-12-11, clip): "ancient trader doesnt have a real boat". His answers o
 - **None on a hard start**: a road marked Hard, Very Hard or Cruel starts with no journal at all; craft one from a book and a map. Fate goes by the road it actually lands on.
 - Classes: Journal (handOut, withhold), LifeStory (hard), PowersCompat#wearCharm.
 - Built in CI; not played.
+
+## 0.19.65 (2026-12-12): hail and talk emotes acted out (#3214)
+
+- **Wave, Rude gesture and Bow now move your body** when Jaymo's Powers is there, everyone seeing it, the words kept as the bubble: the Hails wheel's Wave plays the ] wheel's wave; Rude gesture plays the slight its line says (a thumb to the nose, a spit at their feet, a sneering wave off); the plain right click on a ruler you don't know (the "Bow" on the talk wheel) bows, as the ] wheel's Bow does, and the ruler takes it as that bow. Laugh already laughed. Without Powers nothing changes.
+- Classes: `PowersCompat` (`emote`, the emote kinds; `laugh` goes through it), `Hails`, `Conversations`.
+- Built by CI; not played. Unchecked: that the bow plays as the talk menu opens, and the ruler's regard for it.

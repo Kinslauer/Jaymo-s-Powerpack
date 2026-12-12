@@ -1,4 +1,0 @@
-# hail slights acted out - a thumb to the nose, a spit, a wave off
-- **Three new emotes for Jaymo's Kingdoms' Hails wheel only** (not on the ] wheel): Rude gesture now plays one of three poses everyone sees, matching the line said: a thumb to the nose with waggling fingers ("thumbs their nose", "makes a rude gesture"), a nod forward and spit with a llama-spit sound and a spit arc to the ground ("spits at their feet"), and a raised hand flicked away with the head turned aside ("waves them off with a sneer"). First person shows the hand for the thumb and the wave off.
-- Classes: `core.Emotes` (RUDE, SPIT, WAVE_OFF; `perform` takes them, the ] wheel's packet still can't; slights don't tell Kingdoms they were heard), `client.EmotePose`, `client.EmoteFirstPerson`.
-- Built by CI; not played. Unchecked: how the three poses look in third person and in first person, and the spit arc's length.
