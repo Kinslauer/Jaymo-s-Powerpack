@@ -46,6 +46,8 @@ public class DarktideSoulScreen extends Screen {
 	private int selected = -1;
 	/** Picking which shadow the selected one is given up into. */
 	private boolean fusing;
+	/** The ] wheel slot that opened this ({@link com.jaymospowers.client.WheelMenu}): a right click off the buttons steps back to it. */
+	private final @org.jspecify.annotations.Nullable String fromWheel = com.jaymospowers.client.WheelMenu.claim();
 
 	public DarktideSoulScreen(DarktideNet.Souls souls) {
 		super(Component.translatable("screen.jaymospowers.darktide_souls"));
@@ -228,6 +230,23 @@ public class DarktideSoulScreen extends Screen {
 				new ArrayList<>(this.fusions), picked, this.active));
 		}
 		super.removed();
+	}
+
+	@Override
+	public boolean mouseClicked(final net.minecraft.client.input.MouseButtonEvent event, final boolean doubleClick) {
+		if (getChildAt(event.x(), event.y()).isEmpty() && com.jaymospowers.client.WheelMenu.back(fromWheel, event)) {
+			// opened from the ] wheel: a right click off the buttons steps back out to it (what was changed is kept, as on Esc)
+			onClose();
+			return true;
+		}
+		return super.mouseClicked(event, doubleClick);
+	}
+
+	/** Asks the server for the soul menu, as Sneak + Z does: the ] wheel's Utility ring (it opens when the server answers). */
+	public static void request() {
+		if (ClientPlayNetworking.canSend(DarktideNet.OpenSouls.TYPE)) {
+			ClientPlayNetworking.send(new DarktideNet.OpenSouls());
+		}
 	}
 
 	@Override

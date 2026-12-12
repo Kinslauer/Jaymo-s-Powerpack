@@ -179,5 +179,7 @@
  "screen.jaymospowers.action_wheel.zfighter_forms": "Forms",
  "screen.jaymospowers.action_wheel.zfighter_forms.desc": "Go straight to a form you've unlocked, the same as holding C.",
  "screen.jaymospowers.action_wheel.zfighter_techniques": "Techniques",
- "screen.jaymospowers.action_wheel.zfighter_techniques.desc": "Put a technique on G or V, the same as holding Y."
+ "screen.jaymospowers.action_wheel.zfighter_techniques.desc": "Put a technique on G or V, the same as holding Y.",
+ "screen.jaymospowers.action_wheel.soul_menu": "Soul menu",
+ "screen.jaymospowers.action_wheel.soul_menu.desc": "Your shadows, waves and orders, the same as Sneak + Z. Right click outside the buttons to come back here."
 }

@@ -118,6 +118,14 @@ public final class DarktidePower implements Power {
 				DarktideMarks.sheathe(player);
 			}
 		});
+		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.OpenSouls.TYPE, (payload, ctx) -> {
+			ServerPlayer player = ctx.player();
+			if (has(player) && player.isAlive() && !player.isSpectator() && !DarktideSouls.openMenu(player)) {
+				// (no shadows held yet, or a corpse in the sights)
+				player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.jaymospowers.darktide.no_soul_menu")
+					.withStyle(net.minecraft.ChatFormatting.GRAY));
+			}
+		});
 		ServerPlayNetworking.registerGlobalReceiver(DarktideNet.Surf.TYPE, (payload, ctx) -> {
 			ServerPlayer player = ctx.player();
 			if (has(player) && player.isAlive() && !player.isSpectator() && Mastery.isUnlocked(player, PowerKey.ABILITY_2)) {

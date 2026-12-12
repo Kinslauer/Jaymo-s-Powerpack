@@ -11,8 +11,8 @@ import org.jspecify.annotations.Nullable;
  * it, it waits for a click instead, and a right click steps back out to the ] wheel ({@link #back}).
  */
 public final class WheelMenu {
-	/** How long after the ] wheel asks for a menu that menu may still claim it (ms): it opens on the next tick. */
-	private static final long CLAIM_MS = 500L;
+	/** How long after the ] wheel asks for a menu that menu may still claim it (ms): the next tick, or the server's answer for the soul menu. */
+	private static final long CLAIM_MS = 1500L;
 
 	private static @Nullable String pending;
 	private static long pendingAt;
