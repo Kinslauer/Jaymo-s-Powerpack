@@ -55,6 +55,15 @@ public final class Struggles {
 	public static final AttachmentType<Bar> BAR = AttachmentRegistry.create(JaymosKingdoms.id("struggle_bar"),
 		b -> b.syncWith(Bar.CODEC, AttachmentSyncPredicate.targetOnly()));
 
+	/**
+	 * Until when (game time) a player's client sends heaves for a hold that draws its own bar or line (a pin, a rope, fangs),
+	 * synced to them. Kept topped up by {@link #listen} while the hold lasts; it runs out by itself after.
+	 */
+	public static final AttachmentType<Long> HEAVING = AttachmentRegistry.create(JaymosKingdoms.id("struggle_heaving"),
+		b -> b.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.targetOnly()));
+	/** How far ahead {@link #listen} keeps a player's heaving open (ticks). */
+	static final int LISTEN = 40;
+
 	/** Player → server: a heave against whatever holds them. */
 	public record Heave() implements CustomPacketPayload {
 		public static final Type<Heave> TYPE = new Type<>(JaymosKingdoms.id("struggle_heave"));
@@ -138,6 +147,15 @@ public final class Struggles {
 		Bar bar = new Bar(kind.ordinal(), Math.min(100, Math.round(100.0F * heaves / Math.max(1, needed))));
 		if (!bar.equals(player.getAttached(BAR))) {
 			player.setAttached(BAR, bar);
+		}
+	}
+
+	/** Keeps {@code player}'s client sending heaves a little longer (call each tick while a hold with its own bar has them). */
+	public static void listen(Player player) {
+		long now = player.level().getGameTime();
+		Long until = player.getAttached(HEAVING);
+		if (until == null || until - now < LISTEN / 2) {
+			player.setAttached(HEAVING, now + LISTEN);
 		}
 	}
 

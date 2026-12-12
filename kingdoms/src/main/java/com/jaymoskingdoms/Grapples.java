@@ -36,8 +36,8 @@ import net.minecraft.world.phys.Vec3;
  * {@link Comrades.Leaning#BIGGEST}), close to its foe with you near, may get it from behind and hold it still for
  * {@link #HOLD_TICKS}: it can't walk or strike while you hit it ("hold.grab").</li>
  * <li><b>Foe</b>: a raider with a mate on you may pin you ("hold.pin"); a second can join, for longer. Pinned, you
- * can't walk or jump, but you can still swing: hit one of them and they let go, or work free with jumps
- * ({@link #STRUGGLE}). Your companions go for whoever holds you ({@link Comrades}' guard leaning sees them on you).</li>
+ * can't walk or jump, but you can still swing: hit one of them and they let go, or work free by struggling (jump, sneak,
+ * a walk key or a swing at nothing, {@link Struggles}: each heave takes {@link #STRUGGLE} off the pin). Your companions go for whoever holds you ({@link Comrades}' guard leaning sees them on you).</li>
  * </ul>
  * Any blow on a holder makes it let go. Only someone no bigger than a person is held ({@link #fits}).
  */
@@ -46,7 +46,7 @@ public final class Grapples {
 	static final double REACH = 2.2, LEADER_NEAR = 8.0, JOIN = 6.0;
 	/** How often fighters are looked at (ticks); a companion's hold lasts this long; a pin this, and this more for a second holder (ticks). */
 	static final int CHECK = 10, HOLD_TICKS = 80, PIN_TICKS = 60, PIN_MORE = 40;
-	/** One jump while pinned takes this much off the pin (ticks). */
+	/** One heave while pinned takes this much off the pin (ticks). */
 	static final int STRUGGLE = 12;
 	/** A holder doesn't grab again for this long; someone just let go isn't grabbed again for this long (ticks). */
 	static final int GAP = 400, AGAIN = 200;
@@ -65,7 +65,8 @@ public final class Grapples {
 		final List<Mob> holders = new ArrayList<>();
 		int ticks;
 		int max;
-		boolean jumpWas;
+		/** Heaves the pinned player's client sent since the last tick. */
+		int heaves;
 
 		Hold(LivingEntity held, int max) {
 			this.held = held;
@@ -83,6 +84,15 @@ public final class Grapples {
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(Grapples::tick);
+		// a pinned player heaves against the pin
+		Struggles.add((player, now) -> {
+			Hold h = HOLDS.get(player);
+			if (h == null) {
+				return false;
+			}
+			h.heaves++;
+			return true;
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			HOLDS.clear();
 			HOLDING.clear();
@@ -209,11 +219,9 @@ public final class Grapples {
 			return;
 		}
 		if (held instanceof ServerPlayer player) {
-			boolean jump = player.getLastClientInput().jump();
-			if (jump && !h.jumpWas) {
-				h.ticks += STRUGGLE;
-			}
-			h.jumpWas = jump;
+			Struggles.listen(player);
+			h.ticks += STRUGGLE * h.heaves;
+			h.heaves = 0;
 		} else if (held instanceof Mob mob) {
 			mob.getNavigation().stop();
 			Comrades.stand(mob);

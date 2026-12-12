@@ -18,7 +18,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.HitResult;
 
 /**
- * Struggling free ({@link Struggles}): while the server shows the player a struggle bar ({@link Struggles#BAR}), every fresh
+ * Struggling free ({@link Struggles}): while the server shows the player a struggle bar ({@link Struggles#BAR}), or keeps a
+ * hold of its own open to heaves ({@link Struggles#HEAVING}: a pin, a rope, fangs), every fresh
  * press of jump, sneak or a walk key, and every swing at nothing (a swing that lands on someone is only a weak blow), sends a
  * heave. The server counts at most one each {@link Struggles#GAP} ticks. The bar sits in the focus band.
  */
@@ -37,7 +38,8 @@ public final class StruggleClient {
 
 	private static void tick(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
-		if (player == null || player.getAttached(Struggles.BAR) == null) {
+		Long heaving = player == null ? null : player.getAttached(Struggles.HEAVING);
+		if (player == null || player.getAttached(Struggles.BAR) == null && (heaving == null || heaving <= player.level().getGameTime())) {
 			was = new boolean[0];
 			return;
 		}

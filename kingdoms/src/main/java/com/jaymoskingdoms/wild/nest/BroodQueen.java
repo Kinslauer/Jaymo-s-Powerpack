@@ -12,6 +12,7 @@ import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.Hearing;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
+import com.jaymoskingdoms.Struggles;
 import com.jaymoskingdoms.wild.SilkShots;
 import com.jaymoskingdoms.wild.SpiderKinds;
 import java.util.ArrayList;
@@ -19,7 +20,9 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -55,7 +58,6 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.spider.Spider;
-import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -74,7 +76,7 @@ import org.jspecify.annotations.Nullable;
  * ground from each ({@link #WAVE_RANGE}); jump it.</li>
  * <li><b>Web spit</b> at prey out of reach: a glob of silk that wraps whoever it meets in two layers ({@link SilkShots}).</li>
  * <li><b>Fang grab</b>: she seizes prey right in front of her in her fangs and holds them up. Struggle (fresh presses of the
- * walking keys and jump, or blows on her: {@link #STRUGGLE_NEEDED}) and she drops them; held out the hold
+ * jump, sneak, walking keys or a swing at nothing, {@link Struggles}, or blows on her: {@link #STRUGGLE_NEEDED}) and she drops them; held out the hold
  * ({@link #HOLD_TICKS}) and she bites, poisoning them.</li>
  * <li><b>Spiders off her back</b>: her brood spills off her as she fights, and at three quarters, half and a quarter health
  * ({@link SpiderKinds#hatch}).</li>
@@ -162,7 +164,10 @@ public class BroodQueen extends Monster implements GeoEntity {
 	private boolean airborne;
 	private long leapReady, slamReady, spitReady, grabReady, broodReady, restUntil;
 	private @Nullable LivingEntity held;
-	private Input lastInput = Input.EMPTY;
+	/** Heaves the player in her fangs sent since the last tick ({@link Struggles}). */
+	private int heaves;
+	/** Which queen has each player in her fangs. */
+	private static final Map<Player, BroodQueen> FANGS = new WeakHashMap<>();
 	private final List<Wave> waves = new ArrayList<>();
 
 	public BroodQueen(EntityType<? extends BroodQueen> type, Level level) {
@@ -549,7 +554,10 @@ public class BroodQueen extends Monster implements GeoEntity {
 		this.held = prey;
 		this.holdTicks = HOLD_TICKS;
 		this.struggles = 0;
-		this.lastInput = prey instanceof ServerPlayer p ? p.getLastClientInput() : Input.EMPTY;
+		this.heaves = 0;
+		if (prey instanceof Player p) {
+			FANGS.put(p, this);
+		}
 		this.entityData.set(HOLDING, true);
 		level.playSound(null, prey.getX(), prey.getY(), prey.getZ(), SoundEvents.SPIDER_HURT, SoundSource.HOSTILE, 1.6F, 0.4F);
 		if (prey instanceof ServerPlayer p) {
@@ -570,14 +578,14 @@ public class BroodQueen extends Monster implements GeoEntity {
 		prey.teleportTo(fangs.x, fangs.y, fangs.z);
 		prey.setDeltaMovement(Vec3.ZERO);
 		prey.resetFallDistance();
-		// struggling: fresh presses of the walking keys and jump
+		// struggling: heaves (jump, sneak, a walk key, a swing at nothing)
 		if (prey instanceof ServerPlayer p) {
-			Input in = p.getLastClientInput();
-			if (in.forward() && !this.lastInput.forward() || in.backward() && !this.lastInput.backward() || in.left() && !this.lastInput.left()
-				|| in.right() && !this.lastInput.right() || in.jump() && !this.lastInput.jump()) {
-				this.struggled(level, 1);
+			Struggles.listen(p);
+			int n = this.heaves;
+			this.heaves = 0;
+			if (n > 0) {
+				this.struggled(level, n);
 			}
-			this.lastInput = in;
 		} else if (this.random.nextFloat() < MOB_STRUGGLE) {
 			this.struggled(level, 1);
 		}
@@ -591,6 +599,17 @@ public class BroodQueen extends Monster implements GeoEntity {
 			level.playSound(null, prey.getX(), prey.getY(), prey.getZ(), SoundEvents.SPIDER_AMBIENT, SoundSource.HOSTILE, 1.6F, 0.6F);
 			this.release(level, false);
 		}
+	}
+
+	/** {@code player} heaves in the fangs of the queen that has them; false if none has them. */
+	static boolean heave(ServerPlayer player, long now) {
+		BroodQueen queen = FANGS.get(player);
+		if (queen == null || queen.isRemoved() || !queen.isAlive() || queen.held != player) {
+			FANGS.remove(player);
+			return false;
+		}
+		queen.heaves++;
+		return true;
 	}
 
 	private void struggled(ServerLevel level, int by) {
@@ -613,6 +632,7 @@ public class BroodQueen extends Monster implements GeoEntity {
 		LivingEntity prey = this.held;
 		this.held = null;
 		this.entityData.set(HOLDING, false);
+		FANGS.values().removeIf(queen -> queen == this);
 		this.grabReady = level.getGameTime() + GRAB_COOLDOWN;
 		if (prey == null || !prey.isAlive()) {
 			return;

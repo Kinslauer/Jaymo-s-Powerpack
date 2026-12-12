@@ -3,6 +3,7 @@ package com.jaymoskingdoms.forms;
 import com.jaymoskingdoms.BossBars;
 import com.jaymoskingdoms.Captives;
 import com.jaymoskingdoms.Downed;
+import com.jaymoskingdoms.Struggles;
 import com.jaymoskingdoms.Fx;
 import com.jaymoskingdoms.HudBars;
 import com.jaymoskingdoms.JaymosKingdoms;
@@ -218,12 +219,13 @@ public final class Lasso {
 	public static EntityType<Loop> TYPE;
 	public static Item ITEM;
 
-	/** A struggle against a rope: how much is left of it, of how much, and the sneak presses and punches that work on it. */
+	/** A struggle against a rope: how much is left of it, of how much, and the heaves and punches that work on it. */
 	private static class Struggle {
 		final MinecraftServer server;
 		double left, total;
 		long stalledUntil, lastStall, lastPress = -PRESS_GAP;
-		Input lastInput = Input.EMPTY;
+		/** Heaves the roped player's client sent since the last tick ({@link Struggles}: jump, sneak, a walk key, a swing at nothing). */
+		int heaves;
 
 		Struggle(MinecraftServer server, double total) {
 			this.server = server;
@@ -325,6 +327,16 @@ public final class Lasso {
 				? InteractionResult.FAIL : InteractionResult.PASS;
 		});
 		UseItemCallback.EVENT.register((player, level, hand) -> hogtied(player) ? InteractionResult.FAIL : InteractionResult.PASS);
+		// a roped or tied player heaves against it
+		Struggles.add((player, now) -> {
+			Tie tie = TIES.get(player.getUUID());
+			Struggle struggle = tie != null ? tie : BY_HELD.get(player.getUUID());
+			if (struggle == null) {
+				return false;
+			}
+			struggle.heaves++;
+			return true;
+		});
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> hogtied(player) ? InteractionResult.FAIL : InteractionResult.PASS);
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> hogtied(player) ? InteractionResult.FAIL : InteractionResult.PASS);
 		// use on the one on your rope works the rope, before anything else they'd do with a click (a villager's talk)
@@ -1179,21 +1191,22 @@ public final class Lasso {
 	}
 
 	/**
-	 * One tick of a struggle: a mob works at it all along; a player's sneak presses count, one in {@link #PRESS_GAP} ticks at
-	 * most. Nothing counts while a punch has it stalled. True when they're out.
+	 * One tick of a struggle: a mob works at it all along; a player's heaves count (jump, sneak, a walk key or a swing at
+	 * nothing, {@link Struggles}), one in {@link #PRESS_GAP} ticks at most. Nothing counts while a punch has it stalled. True when they're out.
 	 */
 	private static boolean struggle(Struggle struggle, LivingEntity body, ServerLevel level) {
 		long now = level.getGameTime();
 		boolean stalled = now < struggle.stalledUntil;
 		if (body instanceof ServerPlayer player) {
-			Input input = player.getLastClientInput();
-			if (input.shift() && !struggle.lastInput.shift() && !stalled && now - struggle.lastPress >= PRESS_GAP) {
+			Struggles.listen(player);
+			boolean heaved = struggle.heaves > 0;
+			struggle.heaves = 0;
+			if (heaved && !stalled && now - struggle.lastPress >= PRESS_GAP) {
 				struggle.left -= 1.0;
 				struggle.lastPress = now;
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.4F, 0.7F
 					+ level.getRandom().nextFloat() * 0.3F);
 			}
-			struggle.lastInput = input;
 			if (now % 5 == 0 || struggle.lastPress == now) {
 				HudBars.hold(player, "lasso_struggle", (float) struggle.share(), stalled ? HudBars.RED : HudBars.GREY,
 					Component.translatable(stalled ? "bar.jaymoskingdoms.dazed" : "bar.jaymoskingdoms.struggle"), true);
