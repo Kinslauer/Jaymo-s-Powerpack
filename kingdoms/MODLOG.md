@@ -24885,3 +24885,9 @@ Built in CI; not played.
 
 - Strike one of the Cordon and it comes at you with its own weapon (a Sentinel's spear, a Stalker's sword) and keeps at you for 30 seconds after your last blow. Before, the villagers' brawl took it over: it punched for half a heart like any villager hit in the street, and armour soaked that to nothing, so a Sentinel seemed unable to hurt you. The Cordon never join a brawl as onlookers either. `Retaliation`, `CordonMen`.
 - Built by the PR checks only; not played.
+
+## 0.20.1 (2026-12-12): Esc opens the pause menu during character creation (#3307)
+
+- **Esc on character creation**: on the life story's pages ("Who are you?" and the rest), the loading hold, a heritage or class the server asks for, and MCA's creator, Esc now opens the pause menu, so a player can reach Options, Disconnect or Quit. Back to Game puts the same screen back, on the same page with every choice kept, so creation can't be skipped this way. A story, heritage or class screen opened by choice still shuts on Esc as before.
+- `CreationPause` (new), registered in `JaymosKingdomsClient`.
+- Built by the PR checks; not played.
