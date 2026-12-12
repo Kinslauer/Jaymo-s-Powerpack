@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 19:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 20:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,10 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3196 grave gnawers gallop, flail and go down as ragdolls (Kingdoms, Kitchen, 2026-12-12)
+- [ ] #3195 Guards step in when a monster eats someone downed, or goes for someone (Kingdoms, 2026-12-12)
+- [ ] #3194 birds give raw chicken (Kitchen, 2026-12-12)
+- [ ] #3193 Ki Wave vaporizes what it kills (Powers, 2026-12-12)
 - [ ] #3192 Kaiju Busters path far cheaper: no more server lag around them (Powers, 2026-12-12)
 - [ ] #3191 Vanilla+ combat mode: a tap at a downed foe is a swing, holding executes (Kitchen, 2026-12-12)
 - [ ] #3190 Take All on your own body puts your gear back as you had it (Kitchen, 2026-12-12)
@@ -76,11 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3128 Bed view stays over the pillow (Powers, Kingdoms, Kitchen, 2026-12-11)
 - [ ] #3126 poise hits twitch - a blow an enemy's poise shrugs off still shows (Powers, 2026-12-11)
 - [ ] #3125 house commissions: fixes to what's carted, refunds, lost houses and loads in hand (Kingdoms, 2026-12-11)
-- [ ] #3124 Nanites: race left-holds work again with nanites in, a barrage's guard break counts one guard, Swarm folk fight as nanites (Powers, 2026-12-11)
-- [ ] #3123 F swaps hands outside combat mode, screen effects retried after a reload, Gore switch, saved weapon string picks (Powers, 2026-12-11)
-- [ ] #3120 nanites - legs form as a swarm ball, Shift+Space six legs, ] wheel reopens the last ring (Powers, Kingdoms, 2026-12-11)
-- [ ] #3115 Open chat: drag to look around, scroll past the newest line, F1 hides it (Kitchen, 2026-12-11)
-- …and 1336 older ones.
+- …and 1340 older ones.
 
 ## Health
 
