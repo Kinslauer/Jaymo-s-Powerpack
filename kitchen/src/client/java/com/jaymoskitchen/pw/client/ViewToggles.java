@@ -15,12 +15,12 @@ import net.fabricmc.loader.api.FabricLoader;
  * about the fov increase during super sprint, can it be toggled ?"). They stay as you left them, kept in
  * {@code config/jaymoskitchen-views.txt}. Combat mode's own switch is kept there too ({@link #combatMode}; Andy's Vanilla+ pick,
  * 2026-12-11: off the first time, then as you left it), and which shoulder the over-the-shoulder view sits over
- * ({@link #shoulderLeft}).
+ * ({@link #shoulderLeft}), and the execution camera's switch ({@link #execCamera}, Andy's pick 2026-12-12: on, switched in the Skills slice beside Sprint Widening).
  */
 public final class ViewToggles {
 	private static final String FILE = "jaymoskitchen-views.txt", KEY_STANCE = "stance", KEY_CLIMB = "climb", KEY_RUN_FOV = "run_fov",
-		KEY_COMBAT = "combat_mode", KEY_SHOULDER = "shoulder_left";
-	private static boolean stance = true, climb = true, runFov, combatMode, shoulderLeft, loaded;
+		KEY_COMBAT = "combat_mode", KEY_SHOULDER = "shoulder_left", KEY_EXEC = "exec_camera";
+	private static boolean stance = true, climb = true, runFov, combatMode, shoulderLeft, execCamera = true, loaded;
 
 	private ViewToggles() {
 	}
@@ -71,6 +71,20 @@ public final class ViewToggles {
 			shoulderLeft = left;
 			save();
 		}
+	}
+
+	/** Whether your executions (and one done to you) are filmed in cuts round you ({@code finisher.ExecutionCamera}); on till switched off. */
+	public static boolean execCamera() {
+		load();
+		return execCamera;
+	}
+
+	/** Switches the execution camera; returns the new setting. */
+	public static boolean toggleExecCamera() {
+		load();
+		execCamera = !execCamera;
+		save();
+		return execCamera;
 	}
 
 	/** Switches super sprint's widening; returns the new setting. */
@@ -125,6 +139,8 @@ public final class ViewToggles {
 						combatMode = on;
 					} else if (kv[0].trim().equals(KEY_SHOULDER)) {
 						shoulderLeft = on;
+					} else if (kv[0].trim().equals(KEY_EXEC)) {
+						execCamera = on;
 					}
 				}
 			}
@@ -137,7 +153,7 @@ public final class ViewToggles {
 		try {
 			Files.write(file(), List.of(KEY_STANCE + "=" + (stance ? "on" : "off"), KEY_CLIMB + "=" + (climb ? "on" : "off"),
 				KEY_RUN_FOV + "=" + (runFov ? "on" : "off"), KEY_COMBAT + "=" + (combatMode ? "on" : "off"),
-				KEY_SHOULDER + "=" + (shoulderLeft ? "on" : "off")));
+				KEY_SHOULDER + "=" + (shoulderLeft ? "on" : "off"), KEY_EXEC + "=" + (execCamera ? "on" : "off")));
 		} catch (IOException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't save the view switches", e);
 		}

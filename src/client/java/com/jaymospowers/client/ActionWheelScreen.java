@@ -103,11 +103,13 @@ public final class ActionWheelScreen extends Screen {
 		// (Andy's nanite pick Q11: "nanite powers also show the way rigs do, and on the powers ] wheel") the nanites' own wheel
 		NANITES = 34,
 		// the illager-born's folded arms
-		FOLD_ARMS = 35;
+		FOLD_ARMS = 35,
+		// (Andy's Vanilla+ pick, 2026-12-12, for both packs) the execution camera's switch
+		EXEC_VIEW = 36;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
 		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog", "pull_out", "stranger_gift", "spirit_command", "spirit_guard", "spirit_ready",
-		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms"};
+		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -129,7 +131,7 @@ public final class ActionWheelScreen extends Screen {
 	/** Every slot of a slice, clockwise from the top, before what the player can't use is left out. */
 	private static final int[][] SECTION_SLOTS = {
 		// (Andy, 2026-12-10: strings and styles "only as a tab in the H character menu", so the String slot is gone)
-		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP},
+		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP, EXEC_VIEW},
 		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		{HORSE, DOG, SCOUTER, DARKVISION, PULL_OUT}};
 	/** The Powers ring's menus (after its keys). */
@@ -499,7 +501,8 @@ public final class ActionWheelScreen extends Screen {
 			return Component.translatable("screen.jaymospowers.action_wheel." + say, ReadyMove.keyName(), what);
 		}
 		String desc = slot == COMBAT && ComboClashClient.active() ? "combat.on"
-			: slot == GRIP && com.jaymospowers.combat.Grip.swapped(player) ? "grip.on" : IDS[slot] + ".desc";
+			: slot == GRIP && com.jaymospowers.combat.Grip.swapped(player) ? "grip.on"
+			: slot == EXEC_VIEW && !com.jaymospowers.client.finisher.ExecutionCamera.enabled() ? "exec_camera.off" : IDS[slot] + ".desc";
 		return Component.translatable("screen.jaymospowers.action_wheel." + desc);
 	}
 
@@ -534,6 +537,7 @@ public final class ActionWheelScreen extends Screen {
 			case ARSENAL_SURFACE -> Items.FEATHER;
 			case CLASS_ABILITY -> Items.BOOK;
 			case DARKVISION -> Items.ENDER_EYE;
+			case EXEC_VIEW -> Items.PAINTING;
 			case SPIRIT_COMMAND -> Items.AMETHYST_CLUSTER;
 			case SPIRIT_GUARD -> Items.SHIELD;
 			case SPIRIT_READY -> Items.ECHO_SHARD;
@@ -731,7 +735,8 @@ public final class ActionWheelScreen extends Screen {
 			lastMenu = -1;
 			return;
 		}
-		if (slot != last()) {
+		// (the execution camera's switch isn't a tap's repeat: a tap of ] flipping it back would only confuse)
+		if (slot != last() && slot != EXEC_VIEW) {
 			last = slot;
 			save();
 		}
@@ -822,6 +827,9 @@ public final class ActionWheelScreen extends Screen {
 					press.run();
 				}
 			}
+			// the execution camera's cuts round your executions (finisher.ExecutionCamera): on till switched off
+			case EXEC_VIEW -> player.sendOverlayMessage(Component.translatable("message.jaymospowers.view.exec_camera."
+				+ (com.jaymospowers.client.finisher.ExecutionCamera.toggle() ? "on" : "off")));
 			// (Andy, 2026-12-07: "same with the vision") the grey screen on or off, as the Character page's button does
 			case DARKVISION -> {
 				if (darkvision(player) && FabricLoader.getInstance().getObjectShare().get(DARKVISION_FLIP) instanceof Runnable flip) {
