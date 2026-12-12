@@ -934,7 +934,7 @@ metafile = true
 
 [[files]]
 file = "mods/mezz-config-26-4-fabric-0-7-3.pw.toml"
-hash = "a2c700301143e380a09098b6bf3c89953c61c609ed22c91b92521d486aea6a9e"
+hash = "9ece949f7f457f1eda0c662591ef2129db7151bdeb4b773a651ea1b512b2bce1"
 metafile = true
 
 [[files]]
