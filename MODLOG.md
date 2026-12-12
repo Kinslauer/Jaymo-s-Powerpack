@@ -14756,3 +14756,8 @@ punch's drive, the axe's hook the slam's drive down. Vanilla+ already did.
 Classes: `combat/Seize`.
 
 Not tested in game: how each finish looks with its blow.
+
+## 0.33.88 (2026-12-12): The dead of Los Perrito (#3302)
+
+- The future civilians and husks still wear their city clothes. Stronger shadows and small patches of wear make their faces, outfits and damaged tails easier to read.
+- Updated gen_future_zombies.py. Built and checked skin previews. Not played.

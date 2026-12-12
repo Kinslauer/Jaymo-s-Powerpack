@@ -24856,3 +24856,9 @@ Built in CI; not played.
 
 - Villagers now greet, say farewell, cheer and cry out in all five tongues without reading the acting directions aloud. Replaced the 40 voice clips for both speakers in each land.
 - Checked the recordings offline. Not tested in game.
+
+## 0.19.97 (2026-12-12): Old dead in weathered robes (#3302)
+
+- The risen and husks have lighter parchment skin, darker folds and torn hems in the colours of their land. Some still wear a leather shoulder strap, arm bands and a buckled belt. Older straps have snapped across the ribs.
+- Mutants wear the same repainted skins. The bloated dead, spined dead, corpse nest and three zombie horse coats have deeper shadows and brighter bone.
+- Updated the old dead, mutant, corpse-eater and horse art generators. Built and checked offline previews. Not played.
