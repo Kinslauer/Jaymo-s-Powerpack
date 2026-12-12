@@ -6,10 +6,14 @@ import com.jaymospowers.power.xenoform.XenoForm;
 import com.jaymospowers.power.xenoform.XenoUltimate;
 import com.jaymospowers.power.xenoform.XenoformPower;
 import com.jaymospowers.power.xenoform.forms.ultimate.Geode;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -28,6 +32,7 @@ import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -60,6 +65,8 @@ public final class Prism extends XenoForm {
 	public static final float SPIKE_DAMAGE = 5.0F;
 	private static final BlockState CRYSTAL = Blocks.AMETHYST_BLOCK.defaultBlockState();
 	private static final BlockParticleOption CRYSTAL_DUST = new BlockParticleOption(ParticleTypes.BLOCK, CRYSTAL);
+	/** The dimension each player's wall stands in, so it comes down there after a portal. */
+	private static final Map<UUID, ResourceKey<Level>> WALL_IN = new HashMap<>();
 
 	private final XenoUltimate geode = new Geode(this);
 
@@ -75,7 +82,7 @@ public final class Prism extends XenoForm {
 	@Override
 	public void onExit(ServerPlayer player, XenoformPower.Live live) {
 		live.reflecting = false;
-		clearWall(player.level(), live);
+		clearWall(player, live);
 	}
 
 	@Override
@@ -144,7 +151,7 @@ public final class Prism extends XenoForm {
 			}
 		}
 		if (!live.wall.isEmpty() && level.getGameTime() >= live.wallUntil) {
-			clearWall(level, live);
+			clearWall(player, live);
 		}
 	}
 
@@ -229,8 +236,8 @@ public final class Prism extends XenoForm {
 
 	/** A wall of amethyst {@link #WALL_AHEAD} blocks in front, across your facing; only air and grass make way for it. */
 	private static boolean wall(ServerPlayer player, XenoformPower.Live live) {
+		clearWall(player, live);
 		ServerLevel level = player.level();
-		clearWall(level, live);
 		Direction facing = player.getDirection();
 		Direction across = facing.getClockWise();
 		BlockPos base = player.blockPosition().relative(facing, WALL_AHEAD);
@@ -247,6 +254,7 @@ public final class Prism extends XenoForm {
 		if (live.wall.isEmpty()) {
 			return false;
 		}
+		WALL_IN.put(player.getUUID(), level.dimension());
 		live.wallUntil = level.getGameTime() + WALL_TICKS;
 		player.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);
 		level.playSound(null, base, SoundEvents.AMETHYST_CLUSTER_PLACE, net.minecraft.sounds.SoundSource.PLAYERS, 1.2F, 0.7F);
@@ -254,7 +262,13 @@ public final class Prism extends XenoForm {
 		return true;
 	}
 
-	private static void clearWall(ServerLevel level, XenoformPower.Live live) {
+	/** Takes the wall down in the dimension it was raised in (the player may have gone through a portal since). */
+	private static void clearWall(ServerPlayer player, XenoformPower.Live live) {
+		ResourceKey<Level> in = WALL_IN.remove(player.getUUID());
+		ServerLevel level = in == null ? null : player.level().getServer().getLevel(in);
+		if (level == null) {
+			level = player.level();
+		}
 		for (BlockPos pos : live.wall) {
 			if (level.getBlockState(pos).is(Blocks.AMETHYST_BLOCK)) {
 				level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
