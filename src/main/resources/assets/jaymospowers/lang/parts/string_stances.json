@@ -1,0 +1,22 @@
+{
+ "screen.jaymospowers.action_wheel.stances": "Stances",
+ "screen.jaymospowers.action_wheel.stances.desc": "Save your strings as a stance, and swap between your saved stances, mid fight too. Once picked, a tap of ] goes to your next stance.",
+ "screen.jaymospowers.stance_wheel": "Stances",
+ "screen.jaymospowers.stance_wheel.slot": "Stance %s",
+ "screen.jaymospowers.stance_wheel.hint": "Click a stance to fight in its strings, or an empty one to save your strings there. Right click goes back.",
+ "screen.jaymospowers.stance_wheel.empty": "Empty. Click to save your strings here.",
+ "screen.jaymospowers.stance_wheel.saved": "Holds %s strings. Click to fight in it, or Shift+click to save your strings over it.",
+ "screen.jaymospowers.stance_wheel.worn": "You fight in this stance (%s strings). Shift+click to save your strings over it.",
+ "screen.jaymospowers.strings.stances": "Stances",
+ "screen.jaymospowers.strings.stances.save": "Save",
+ "screen.jaymospowers.strings.stances.wear": "Wear",
+ "screen.jaymospowers.strings.stances.worn": "Worn",
+ "screen.jaymospowers.strings.stances.clear": "Clear",
+ "screen.jaymospowers.strings.stances.holds": "Holds %s strings",
+ "screen.jaymospowers.strings.stances.empty": "Empty",
+ "screen.jaymospowers.strings.hint.stances": "A stance keeps every string you've picked. Save your strings to one, then swap stances from the Stances slot on the ] wheel, mid fight too.",
+ "message.jaymospowers.stance.saved": "Saved your strings as %s",
+ "message.jaymospowers.stance.worn": "%s: your strings are set",
+ "message.jaymospowers.stance.empty": "%s is empty: save your strings to it first",
+ "message.jaymospowers.stance.cleared": "Cleared %s"
+}

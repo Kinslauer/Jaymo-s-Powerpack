@@ -1,0 +1,14 @@
+{
+ "screen.jaymoskitchen.action_wheel.stances": "Stances",
+ "screen.jaymoskitchen.action_wheel.stances.desc": "Save your strings as a stance, and swap between your saved stances, mid fight too. Once picked, a tap of ] goes to your next stance.",
+ "screen.jaymoskitchen.stance_wheel": "Stances",
+ "screen.jaymoskitchen.stance_wheel.slot": "Stance %s",
+ "screen.jaymoskitchen.stance_wheel.hint": "Click a stance to fight in its strings, or an empty one to save your strings there. Right click closes it.",
+ "screen.jaymoskitchen.stance_wheel.empty": "Empty. Click to save your strings here.",
+ "screen.jaymoskitchen.stance_wheel.saved": "Holds %s strings. Click to fight in it, or Shift+click to save your strings over it.",
+ "screen.jaymoskitchen.stance_wheel.worn": "You fight in this stance (%s strings). Shift+click to save your strings over it.",
+ "message.jaymoskitchen.stance.saved": "Saved your strings as %s",
+ "message.jaymoskitchen.stance.worn": "%s: your strings are set",
+ "message.jaymoskitchen.stance.empty": "%s is empty: save your strings to it first",
+ "message.jaymoskitchen.stance.cleared": "Cleared %s"
+}
