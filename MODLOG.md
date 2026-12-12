@@ -14616,3 +14616,11 @@ Several powers could crash the server when one of their moves set off another in
 - **Shield stances**: with a shield in the off hand and a dagger, sword, axe, mace or hammer, or a polearm in one hand, you (and NPCs) take a shield stance: the boss forward at the chest, drawn in while walking, and raised to the eyes with the hips turned behind it when you block, instead of vanilla's blocking arm. Clips fiery_<weapon>_shield_*. `FieryCombatClient.shield`.
 - **Guard lines**: a raised guard now looks different on each line you step it to with F and the wheel: high covers the head (a hanging guard, the haft over the head, the shield over the head), low covers the legs (point or haft dropped across the shins, the shield low, bent over it), middle stays the stance's own. For all 15 stances and the 5 shield stances, Fiery's own four sets included. Clips fiery_<stance>_{base,move}_guard_{high,low}. `FieryCombatClient.line`.
 - Built by the PR checks only; not played.
+
+## 0.33.72 (2026-12-12): executions: the victim reacts (#3282)
+
+- **Taken on their feet**: someone finished standing (a stealth kill from behind, a finisher on one who isn't downed) now reacts to each blow: a blade or a shot folds them over it, a blunt blow staggers them, and a hand over the mouth has them struggle in the hold, hands up at it.
+- **Eased down**: after a stealth kill's blow they slump back against you for a moment, head back and arms loose, and then die, their body falling back toward your feet instead of away.
+- **Asleep**: a sleeper jerks once under the blow, then lies still.
+- Finishers (Kind.settle and dies: the stealth kills' death waits out the slump; dies(): the kill, with the fall toward you), VictimPose (new: the reactions, slump and jerk), ExecutionReact (react shared), StaggerLivingEntityRendererMixin, HitPoseModelFeatureRendererMixin, ModelPoses, PoseTakeover (hooks).
+- Built; not played.
