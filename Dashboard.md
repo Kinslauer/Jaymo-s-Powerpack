@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 01:49). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 07:36). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3256 corpse cut faces no longer re-read the corpse every frame (Powers, 2026-12-12)
 - [ ] #3254 Vanilla+ guard: every raise starts in the middle, and the middle stops everything for wind (Kitchen, 2026-12-12)
 - [ ] #3253 Vanilla+ carry action card; sneak + tap right-click searches a body you hold (Kitchen, 2026-12-12)
 - [ ] #3252 The crosshair cue's dots form the blow's arrow (Vanilla+) (Kitchen, 2026-12-12)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3192 Kaiju Busters path far cheaper: no more server lag around them (Powers, 2026-12-12)
 - [ ] #3191 Vanilla+ combat mode: a tap at a downed foe is a swing, holding executes (Kitchen, 2026-12-12)
 - [ ] #3190 Take All on your own body puts your gear back as you had it (Kitchen, 2026-12-12)
-- [ ] #3189 A hooked fish saved mid-fight swims again after a crash (Kitchen, 2026-12-12)
-- …and 1365 older ones.
+- …and 1366 older ones.
 
 ## Health
 
