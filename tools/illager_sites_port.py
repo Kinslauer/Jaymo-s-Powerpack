@@ -278,6 +278,71 @@ def fix_entities(root, name):
     return posts
 
 
+# The Simple Cart's cart, built of blocks (trapdoor wheels, a slab bed, fence shafts, hay and a barrel), becomes a real
+# Jaymo's Kitchen supply cart in the same spruce, standing where it stood with its shafts the same way and its hay on board
+# (Andy, 2026-12-12: it "should spawn as one of our actual carts, instead of this facsimile"). The barrel, which holds the
+# site's junk until someone holds it (IllagerSites), is set down on the grass by the cart's tail. Without Kitchen the game
+# skips an entity it doesn't know, so the site is the barrel and the cart's worn ground.
+CART_SITE = "simple_cart"
+CART_GROUND = 5  # the first layer of air over the template's grass
+CART_PARTS = {"minecraft:oak_trapdoor", "minecraft:spruce_trapdoor", "minecraft:spruce_slab", "minecraft:spruce_stairs",
+              "minecraft:spruce_fence", "minecraft:spruce_fence_gate", "minecraft:bamboo_mosaic_slab", "minecraft:hay_block"}
+CART_ID = "jaymoskitchen:supply_cart"
+CART_AT = (3.5, 5.0, 2.0)  # the old bed's middle, on the grass
+CART_YAW = -90.0  # shafts east, the way the fence shafts pointed
+CART_PITCH = 25.0  # CartEntity.RESTING_PITCH: resting forward on its shafts
+CART_HAY = 4  # the hay bales the old cart carried
+BARREL_TO = (1, 5, 0)  # by the tail, clear of the cart
+
+
+def fix_cart(root, name):
+    """Swaps the Simple Cart's block-built cart for a Kitchen supply cart (again on a template already done: no change)."""
+    if name != CART_SITE:
+        return
+    palette = root["palette"].v[1]
+    blocks = root["blocks"].v[1]
+    air = next((i for i, p in enumerate(palette) if p.v["Name"].v == "minecraft:air"), None)
+    if air is None:
+        palette.append(Tag(COMPOUND, {"Name": Tag(STRING, "minecraft:air")}))
+        air = len(palette) - 1
+
+    def at(b):
+        return tuple(b.v["pos"].v[1][k].v for k in range(3))
+
+    barrel = None
+    for b in blocks:
+        if at(b)[1] < CART_GROUND:
+            continue
+        state = palette[b.v["state"].v].v["Name"].v
+        if state in CART_PARTS:
+            b.v["state"] = Tag(INT, air)
+        elif state == "minecraft:barrel" and at(b) != BARREL_TO:
+            barrel = b
+    if barrel is not None:
+        target = next(b for b in blocks if at(b) == BARREL_TO)
+        target.v["state"] = barrel.v["state"]
+        target.v["nbt"] = barrel.v.pop("nbt")
+        barrel.v["state"] = Tag(INT, air)
+    hay = [Tag(COMPOUND, {"Slot": Tag(BYTE, i), "id": Tag(STRING, "minecraft:hay_block"), "Count": Tag(BYTE, 1)}) for i in range(CART_HAY)]
+    cart = {
+        "id": Tag(STRING, CART_ID),
+        "Pos": Tag(LIST, (DOUBLE, [Tag(DOUBLE, c) for c in CART_AT])),
+        "Motion": Tag(LIST, (DOUBLE, [Tag(DOUBLE, 0.0) for _ in range(3)])),
+        "Rotation": Tag(LIST, (FLOAT, [Tag(FLOAT, CART_YAW), Tag(FLOAT, CART_PITCH)])),
+        "OnGround": Tag(BYTE, 1),
+        "Wood": Tag(STRING, "spruce"),
+        "Lowered": Tag(BYTE, 0),
+        "Items": Tag(LIST, (COMPOUND, hay)),
+    }
+    entities = [e for e in root["entities"].v[1] if e.v["nbt"].v["id"].v != CART_ID]
+    entities.append(Tag(COMPOUND, {
+        "pos": Tag(LIST, (DOUBLE, [Tag(DOUBLE, c) for c in CART_AT])),
+        "blockPos": Tag(LIST, (INT, [Tag(INT, int(c)) for c in CART_AT])),
+        "nbt": Tag(COMPOUND, cart),
+    }))
+    root["entities"] = Tag(LIST, (COMPOUND, entities))
+
+
 # ---- worldgen JSON -----------------------------------------------------------------------------------------------------
 
 def write_json(path, data):
@@ -308,6 +373,7 @@ def main(src):
         swapped = fix_palette(root["palette"], root["blocks"], name)
         chests = fix_containers(root["blocks"], name, junk_tables)
         posts = fix_entities(root, name)
+        fix_cart(root, name)
         save(os.path.join(out_struct, name + ".nbt"), root)
         all_posts[name] = posts
         sizes[name] = [t.v for t in root["size"].v[1]]
