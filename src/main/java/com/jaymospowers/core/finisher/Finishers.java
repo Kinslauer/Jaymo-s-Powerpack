@@ -203,7 +203,8 @@ public final class Finishers {
 	static final float BEHIND_DEGREES = 110.0F;
 	/**
 	 * The stealth kill, everyone's ({@link #stealthKind}): sneak + hold attack from behind ({@link #BEHIND_DEGREES}) on one
-	 * on their feet who hasn't noticed you, a weapon in hand, and they die where they stand, quietly. How long the hold is
+	 * on their feet who hasn't noticed you, a weapon in hand, and they die where they stand, quietly. Someone asleep
+	 * ({@link #asleep}) is taken the same way from any side, where they lie ({@link Kind#sleeper}), and never throws you off. How long the hold is
 	 * at each rank of Kingdoms' Quick Work (ticks: none, one, two), and the biggest one it takes at each rank of Bigger Game:
 	 * most health, tallest and widest (blocks). Bare hands do it only with Silent Snap; Into the Dark is Kingdoms' own.
 	 * There's no hold to shorten now: Quick Work cuts the mark's chance to throw you off instead
@@ -393,7 +394,16 @@ public final class Finishers {
 		 */
 		SLICE(18, new int[] {8}, Strike.CUT),
 		/** (Andy, 2026-11-23: the single smash) Smashed, a club's or a staff's on a small body: one blow straight down on it. */
-		SMASH(16, new int[] {7}, Strike.CRUSH);
+		SMASH(16, new int[] {7}, Strike.CRUSH),
+		// ---- stealth kills on someone asleep ({@link Finishers#asleep}), from any side. Andy, 2026-12-12 (picks page "Stealth
+		// kills on sleepers"): any side of the bed, bed and camp sleepers, new moves over the bed, the same size limits, and a
+		// sleeper never throws you off. Kept last so no other kind's number moves -------------------------------------------
+		/** Across the Throat, a blade's: leant over them, the off hand pressed over the mouth, the blade drawn across the throat. */
+		SL_BLADE(30, new int[] {16}, Strike.SILENT),
+		/** Never Woke, anything else that kills: leant over them, the weapon raised over the bed and brought down once on the head. */
+		SL_BLUNT(28, new int[] {15}, Strike.SILENT),
+		/** (Silent Snap) Hand Over the Mouth: one hand pressed over the mouth, the other on the brow, held, and one sharp twist. */
+		SL_SNAP(30, new int[] {17}, Strike.SILENT);
 
 		/** (0.15.148) The tick the whip's crack lands round the neck. */
 		public static final int WHIP_CRACK = 8;
@@ -425,9 +435,24 @@ public final class Finishers {
 			return this.strike == Strike.HOLD;
 		}
 
-		/** One of the stealth kills: taken standing, from behind. */
+		/** One of the stealth kills: taken from behind on their feet, or ({@link #sleeper}) asleep from any side. */
 		public boolean stealth() {
 			return this.strike == Strike.SILENT;
+		}
+
+		/** One of the stealth kills on someone asleep ({@link Finishers#asleep}): played leant over them where they lie. */
+		public boolean sleeper() {
+			return this.name().startsWith("SL_");
+		}
+
+		/** The stealth kill on someone asleep that this standing one becomes (itself if it isn't one of the three). */
+		public Kind asleep() {
+			return switch (this) {
+				case S_BLADE -> SL_BLADE;
+				case S_BLUNT -> SL_BLUNT;
+				case S_SNAP -> SL_SNAP;
+				default -> this;
+			};
 		}
 
 		/** (2026-12-09) One of the standing finishers: played on one whose posture is broken, on a knee in front of you. */
@@ -1059,6 +1084,10 @@ public final class Finishers {
 			}
 			if (stealth) {
 				Kind kind = stealthKind(player);
+				if (kind != null && asleep(hold.body)) {
+					// asleep: the same kill, played leant over them where they lie
+					kind = kind.asleep();
+				}
 				if (held >= COMMIT_TICKS && kind != null) {
 					it.remove();
 					begin(level, player, hold.body, kind);
@@ -1345,7 +1374,7 @@ public final class Finishers {
 	 */
 	public static boolean chokeable(Player player, Entity entity) {
 		if (!(entity instanceof LivingEntity body) || body instanceof Player || !body.isAlive() || helpless(body) || targeted(body) || Carry.isCarried(body)
-			|| !KingdomsQuestioning.questionable(body) || !questionPerk(player, QUIET_PERK)) {
+			|| asleep(body) || !KingdomsQuestioning.questionable(body) || !questionPerk(player, QUIET_PERK)) {
 			return false;
 		}
 		// (a weapon in hand makes it the stealth kill: the choke hold is the empty hand's, Silent Snap's too)
@@ -1428,12 +1457,13 @@ public final class Finishers {
 
 	/**
 	 * Whether {@code player} could take {@code entity} with a stealth kill from where they stand (sneaking aside, which the
-	 * hold asks for): a monster or a person (not a player, an animal, a boss or someone's pet), on their feet, awake and not
-	 * riding, small enough for Bigger Game's rank, with {@code player} behind them and something in hand that kills
-	 * ({@link #stealthKind}). Also asked on the client, so the hold doesn't swing at them; the server asks {@link #unaware} too.
+	 * hold asks for): a monster or a person (not a player, an animal, a boss or someone's pet), not riding, small enough for
+	 * Bigger Game's rank, with something in hand that kills ({@link #stealthKind}), and either on their feet with
+	 * {@code player} behind them or asleep ({@link #asleep}), when any side will do. Also asked on the client, so the hold
+	 * doesn't swing at them and the prompt shows; the server asks {@link #unaware} too.
 	 */
 	public static boolean stealthKillable(Player player, Entity entity) {
-		if (!(entity instanceof Mob body) || !body.isAlive() || helpless(body) || targeted(body) || Carry.isCarried(body) || body.isSleeping()
+		if (!(entity instanceof Mob body) || !body.isAlive() || helpless(body) || targeted(body) || Carry.isCarried(body)
 			|| body.isPassenger() || com.jaymospowers.core.wounds.Mortality.boss(body) || body instanceof TamableAnimal tame && tame.isTame()
 			|| !(body instanceof net.minecraft.world.entity.monster.Enemy || Carry.isVillager(body) || DarktideStatus.humanoid(body))
 			|| stealthKind(player) == null || swornFaceToFace(player)) {
@@ -1444,7 +1474,23 @@ public final class Finishers {
 			|| body.getBbWidth() > STEALTH_WIDTH[rank])) {
 			return false;
 		}
-		return behind(player, body);
+		return asleep(body) || behind(player, body);
+	}
+
+	/** Kingdoms' camp sleepers, through Fabric Loader's object share: a {@code Predicate<Entity>}, true while one lies or dozes asleep. */
+	public static final String CAMP_ASLEEP_SHARE = "jaymoskingdoms:camp_asleep";
+
+	/**
+	 * Whether {@code body} is asleep: in a bed, or (Kingdoms) lying or dozing at a camp's night. Both sides (the camp's mark
+	 * is synced).
+	 */
+	@SuppressWarnings("unchecked")
+	public static boolean asleep(LivingEntity body) {
+		if (body.isSleeping()) {
+			return true;
+		}
+		Object camp = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get(CAMP_ASLEEP_SHARE);
+		return camp instanceof java.util.function.Predicate<?> p && ((java.util.function.Predicate<Entity>) p).test(body);
 	}
 
 	/**
@@ -1527,7 +1573,8 @@ public final class Finishers {
 		PLAYING.put(player.getUUID(), new Playing(player, body, Downed.isDowned(body)));
 		TARGETED.put(body.getUUID(), player.getUUID());
 		// both held in till the killing blow: moved off your spot, or thrown off by them, and they're spared
-		ExecutionLock.lock(player, body, kind.questioning() ? 0.0F : kind.stealth() ? stealthHeave(player) : 1.0F);
+		// (a sleeper never wakes in time to throw you off)
+		ExecutionLock.lock(player, body, kind.questioning() || kind.sleeper() ? 0.0F : kind.stealth() ? stealthHeave(player) : 1.0F);
 		Prompts.begin(player, body, kind);
 		player.stopUsingItem();
 		player.setSprinting(false);
@@ -1766,10 +1813,10 @@ public final class Finishers {
 			case POWER -> PowerFinishers.blow(level, player, body, kind, kill);
 			case SILENT -> {
 				// a stealth kill: heard only close by
-				if (kind == Kind.S_BLADE) {
+				if (kind == Kind.S_BLADE || kind == Kind.SL_BLADE) {
 					level.playSound(null, x, y, z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.3F, pitch * 0.8F);
 					BladeBlood.splash(body, 5.0F);
-				} else if (kind == Kind.S_BLUNT) {
+				} else if (kind == Kind.S_BLUNT || kind == Kind.SL_BLUNT) {
 					level.playSound(null, x, y, z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.35F, pitch * 0.7F);
 					BladeBlood.blunt(body, 4.0F);
 				} else {
@@ -1921,7 +1968,7 @@ public final class Finishers {
 		return switch (kind) {
 			case BOW -> SoundEvents.ARROW_SHOOT;
 			case CROSSBOW -> SoundEvents.CROSSBOW_LOADING_END.value();
-			case FIST, S_SNAP -> SoundEvents.ARMOR_EQUIP_LEATHER.value();
+			case FIST, S_SNAP, SL_SNAP -> SoundEvents.ARMOR_EQUIP_LEATHER.value();
 			case BLUNT, STAFF, SLAM, FLAIL, SMASH -> SoundEvents.ARMOR_EQUIP_CHAIN.value();
 			case ROCK -> SoundEvents.STONE_HIT;
 			case STOMP, HEAD_SMASH -> SoundEvents.ZOMBIE_AMBIENT;

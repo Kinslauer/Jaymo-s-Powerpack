@@ -38,6 +38,8 @@ public final class FinisherPose {
 	static final float REACH = 1.3F, STEP_MAX = 1.4F;
 	/** A stealth kill's reach: close behind the one taken. */
 	static final float STEALTH_REACH = 0.6F;
+	/** A stealth kill on someone asleep: how far from their head it's done, leant over them where they lie (blocks). */
+	static final float SLEEPER_REACH = 0.75F;
 	/** (2026-12-09) A standing finisher's reach: one on a knee in front, broken (Finishers.finishBroken). */
 	static final float STANDING_REACH = 1.05F;
 	/** A drop attack's reach (on top of them), and how far off their middle it may land before it turns to face them (blocks). */
@@ -484,6 +486,30 @@ public final class FinisherPose {
 			k(12, 0.05F, 6, -10, -1.8F, 0.6F, 0.1F, -1.7F, -0.25F, -0.1F, -0.1F, 0.1F, 0.25F, 0),
 			at(snapped, 14), at(snapped, 17),
 			k(22, 0.3F, 28, 0, -0.9F, 0.2F, 0.05F, -0.9F, -0.2F, 0.0F, -0.6F, 0.5F, 0.5F, 0), rest(26, 0)});
+		// Stealth kills on someone asleep: stood at their head, leant down over the bed (or the bedroll), looking down at them
+		// Across the Throat: the off hand pressed over the mouth, the blade brought round and drawn across the throat
+		Key overMouth = k(0, 0.12F, 40, 0, -0.95F, 0.65F, 0.2F, -0.75F, -0.3F, 0.0F, -0.35F, 0.3F, 0.6F, 60);
+		Key across = k(0, 0.14F, 42, -10, -0.8F, -0.45F, 0.0F, -0.75F, -0.3F, 0.0F, -0.35F, 0.3F, 0.65F, 60);
+		KEYS.put(Finishers.Kind.SL_BLADE, new Key[] {
+			rest(0, 0), at(overMouth, 6),
+			k(12, 0.12F, 40, 8, -1.05F, 0.85F, 0.25F, -0.75F, -0.3F, 0.0F, -0.35F, 0.3F, 0.6F, 60),
+			at(across, 16), at(across, 20),
+			k(24, 0.08F, 18, 0, -0.6F, 0.1F, 0.05F, -0.5F, -0.1F, 0.0F, -0.2F, 0.15F, 0.5F, 30), rest(30, 0)});
+		// Never Woke: the off hand on their shoulder, the weapon raised over the bed, and one blow down on the head
+		Key raisedOver = k(0, 0.0F, 10, -6, -3.0F, -0.1F, 0.3F, -1.0F, -0.25F, 0.0F, -0.2F, 0.15F, 0.45F, -10);
+		Key broughtDown = k(0, 0.15F, 42, 4, -0.85F, 0.0F, 0.05F, -0.9F, -0.25F, 0.0F, -0.4F, 0.35F, 0.65F, 40);
+		KEYS.put(Finishers.Kind.SL_BLUNT, new Key[] {
+			rest(0, 0),
+			k(5, 0.08F, 28, 0, -0.5F, 0.0F, 0.05F, -0.9F, -0.25F, 0.0F, -0.3F, 0.25F, 0.6F, 0),
+			at(raisedOver, 11), at(broughtDown, 15), at(broughtDown, 18),
+			k(22, 0.08F, 20, 0, -0.7F, 0.0F, 0.05F, -0.6F, -0.1F, 0.0F, -0.2F, 0.15F, 0.5F, 20), rest(28, 0)});
+		// Hand Over the Mouth (Silent Snap): one hand pressed over the mouth, the other on the brow, held, and one sharp twist
+		Key held = k(0, 0.12F, 40, 0, -0.75F, 0.25F, 0.1F, -0.75F, -0.3F, 0.0F, -0.35F, 0.3F, 0.6F, 0);
+		Key twisted = k(0, 0.12F, 42, 14, -0.7F, -0.2F, 0.1F, -0.8F, -0.5F, 0.0F, -0.35F, 0.3F, 0.65F, 0);
+		KEYS.put(Finishers.Kind.SL_SNAP, new Key[] {
+			rest(0, 0), at(held, 6), turned(held, 13, 4), turned(held, 15, -6),
+			at(twisted, 17), at(twisted, 21),
+			k(25, 0.08F, 18, 0, -0.6F, 0.1F, 0.05F, -0.6F, -0.1F, 0.0F, -0.2F, 0.15F, 0.5F, 0), rest(30, 0)});
 	}
 
 	/**
@@ -707,7 +733,7 @@ public final class FinisherPose {
 			net.minecraft.world.phys.Vec3 at = (kind == Finishers.Kind.FIST || kind == Finishers.Kind.ROCK || kind == Finishers.Kind.Q_BLADE
 				|| kind == Finishers.Kind.STOMP || kind == Finishers.Kind.HEAD_SMASH
 				|| kind == Finishers.Kind.Q_GRIP || kind == Finishers.Kind.FUTURE_SHOT || kind == Finishers.Kind.FUTURE_BURST
-				|| kind == Finishers.Kind.FUTURE_AUTO || kind == Finishers.Kind.FUTURE_WILD) && body instanceof net.minecraft.world.entity.LivingEntity living
+				|| kind == Finishers.Kind.FUTURE_AUTO || kind == Finishers.Kind.FUTURE_WILD || kind.sleeper()) && body instanceof net.minecraft.world.entity.LivingEntity living
 				? Finishers.headAt(living) : body.position();
 			double dx = at.x - entity.getX(), dz = at.z - entity.getZ();
 			// (a drop attack is astride them, on top: it keeps the way it came down facing, unless it landed off to one side)
@@ -719,8 +745,8 @@ public final class FinisherPose {
 			}
 			// (a step in, over the first few ticks, if they lie further off than the move reaches)
 			float in = Mth.clamp(t / 5.0F, 0.0F, 1.0F);
-			// (a stealth kill is done close behind them, a drop attack on top of them)
-			float reach = kind.drop() ? DROP_REACH : kind.stealth() ? STEALTH_REACH : kind.standing() ? STANDING_REACH : REACH;
+			// (a stealth kill is done close behind them, or at the head of one asleep; a drop attack on top of them)
+			float reach = kind.drop() ? DROP_REACH : kind.sleeper() ? SLEEPER_REACH : kind.stealth() ? STEALTH_REACH : kind.standing() ? STANDING_REACH : REACH;
 			step = Mth.clamp((float) Math.sqrt(dx * dx + dz * dz) - reach, 0.0F, STEP_MAX) * in * in * (3.0F - 2.0F * in);
 		}
 		state.walkAnimationSpeed = 0.0F;
