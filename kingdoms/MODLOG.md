@@ -24685,3 +24685,8 @@ Andy (2026-12-11, clip): "ancient trader doesnt have a real boat". His answers o
 - Harsh-land monster caps keep their band answer per level instead of asking by reflection every pass (same result).
   `HarshLands.capSteps`.
 - Built; not played.
+
+## 0.19.72 (2026-12-12): Illager-born: one pair of hands in first person (#3240)
+
+- **Two pairs of hands**: with First-person Model, holding something (a map, a tool) shows the first-person hands and hides your body's arms. The illager body's arms were shown again on top of that hiding, so the illager arms of your body and the first-person illager hands both drew. The illager body now keeps First-person Model's arm hiding, its folded arms too. Third person is unchanged. (`IllagerPlayerBody.apply`, `IllagerPlayerBody.FirstPersonModel`)
+- Built; not played.
