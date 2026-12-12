@@ -568,11 +568,16 @@ public final class Guard {
 			return false;
 		}
 		Vec3 from = source.getSourcePosition();
-		if (from == null || !inFront(player, from, PARRY_ANGLE)) {
+		// (the guard stops blows out to GUARD_ANGLE, so those pay wind too; only inside PARRY_ANGLE can one be parried)
+		if (from == null || !inFront(player, from, GUARD_ANGLE)) {
 			return false;
 		}
+		boolean parryable = inFront(player, from, PARRY_ANGLE);
 		Timing timing = timing(player, source, player.getTicksUsingItem());
-		if (timing == Timing.BLOCK && melee && !(source.getEntity() instanceof LivingEntity foe && foe.entityTags().contains(UNPARRYABLE_TAG)) && SPARK.test(player)) {
+		if (!parryable) {
+			timing = Timing.BLOCK;
+		}
+		if (timing == Timing.BLOCK && parryable && melee && !(source.getEntity() instanceof LivingEntity foe && foe.entityTags().contains(UNPARRYABLE_TAG)) && SPARK.test(player)) {
 			// a spark of Jaymo's Kingdoms (held for playing true) turns a missed parry into one
 			timing = Timing.PARRY;
 		}
