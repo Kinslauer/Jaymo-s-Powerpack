@@ -51,7 +51,7 @@ public final class GuardForms {
 	public static final int HANGING_PARRY = 2;
 	// ================================================================================================================
 
-	private static final Identifier LONG_REACH_ID = JaymosKitchenPw.id("long_guard_reach");
+	private static final Identifier LONG_REACH_ID = JaymosPowers.id("long_guard_reach");
 	private static final Map<LivingEntity, Long> STOPPED = new WeakHashMap<>();
 
 	private GuardForms() {
