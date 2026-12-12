@@ -611,7 +611,7 @@ public class CorpseEntity extends Entity {
 		onRobbed = hook;
 	}
 
-	private void robbed(Player player) {
+	void robbed(Player player) {
 		if (onRobbed != null) {
 			try {
 				onRobbed.accept(player, this);
@@ -1600,6 +1600,21 @@ public class CorpseEntity extends Entity {
 
 	List<ItemStack> lootView() {
 		return java.util.Collections.unmodifiableList(loot);
+	}
+
+	/** Takes one of the first thing in its loot {@code test} likes (empty if nothing is). */
+	ItemStack takeOne(java.util.function.Predicate<ItemStack> test) {
+		for (int i = 0; i < loot.size(); i++) {
+			ItemStack stack = loot.get(i);
+			if (!stack.isEmpty() && test.test(stack)) {
+				ItemStack one = stack.split(1);
+				if (stack.isEmpty()) {
+					loot.remove(i);
+				}
+				return one;
+			}
+		}
+		return ItemStack.EMPTY;
 	}
 
 	/** Takes out of its loot everything {@code test} likes. */
@@ -3176,7 +3191,9 @@ public class CorpseEntity extends Entity {
 		}
 		switch (kind) {
 			case ANIMAL -> {
-				if (Hanging.use(this, level, player, ItemStack.EMPTY) == null) {
+				// (Andy, 2026-12-11) without Jaymo's Powers' menu, a tap on a carcass you could eat starts eating it raw
+				if (Hanging.use(this, level, player, ItemStack.EMPTY) == null
+					&& !(!menuPresent && player instanceof net.minecraft.server.level.ServerPlayer eater && RawEating.tapStart(eater, this))) {
 					player.sendOverlayMessage(Component.translatable(tooBigToLift() ? "message.jaymoskitchen.corpse.too_big" : "message.jaymoskitchen.corpse.lift_hint"));
 				}
 			}
@@ -4543,6 +4560,11 @@ public class CorpseEntity extends Entity {
 		return bites;
 	}
 
+	/** The bites start over (a player eating it raw has finished a piece off its trunk, with no part torn off: {@link RawEating}). */
+	void resetBites() {
+		bites = 0;
+	}
+
 	void eatPart(ServerLevel level, int part) {
 		if (part == GUTS) {
 			// (the guts it didn't finish fall out first, while there's anything soft left to throw)
@@ -4563,10 +4585,15 @@ public class CorpseEntity extends Entity {
 	 * body is gone. Returns the dropped meat.
 	 */
 	List<net.minecraft.world.entity.item.ItemEntity> tearApart(ServerLevel level) {
+		return tearApart(level, true);
+	}
+
+	/** {@link #tearApart}; {@code flesh}: with a little rotten flesh left of a body with no meat in it (not once a player's eaten it all). */
+	List<net.minecraft.world.entity.item.ItemEntity> tearApart(ServerLevel level, boolean flesh) {
 		List<net.minecraft.world.entity.item.ItemEntity> meat = new ArrayList<>();
 		List<ItemStack> spill = new ArrayList<>(loot);
 		loot.clear();
-		if (spill.stream().noneMatch(stack -> stack.has(DataComponents.FOOD))) {
+		if (flesh && spill.stream().noneMatch(stack -> stack.has(DataComponents.FOOD))) {
 			// nothing that was meat to a person: the flesh itself, then
 			spill.add(new ItemStack(Items.ROTTEN_FLESH, 1 + random.nextInt(2)));
 		}

@@ -790,7 +790,7 @@ public final class Scavengers {
 	 * How much of {@code body} is eaten: a share (under 1) of its parts and trunk, a part being done when it's torn off, so the
 	 * flesh falls away in patches as the meal goes on ({@link CorpseEntity#eaten}).
 	 */
-	private static float eatenShare(CorpseEntity body, int bites, int needed) {
+	static float eatenShare(CorpseEntity body, int bites, int needed) {
 		// (the belly torn open is a stage of its own)
 		int lost = Integer.bitCount(body.missing() & CorpseEntity.ALL_PARTS) + (body.gutted() ? 1 : 0);
 		int stages = lost > 0 || body.nextPart(null) != 0 ? Integer.bitCount(CorpseEntity.ALL_PARTS) + 2 : 1;
@@ -798,12 +798,12 @@ public final class Scavengers {
 	}
 
 	/**
-	 * One bite into {@code body} by {@code eater}, its jaws coming in along {@code in}: the body is dragged a little after
-	 * them and blood flies. Each {@code needed} bites tear off its next part ({@link CorpseEntity#nextPart}: a monster
-	 * the head, the belly, then the limbs; anything else the limbs, the belly, then the head), and that's returned; with none left, the trunk is torn open: its meat spilled for the
-	 * scavengers, a villager's grave emptied, the body gone ({@link #GONE}). {@link #BITTEN} for a bite and no more.
+	 * What a bite into {@code body} by {@code eater} looks and sounds like, its jaws (or hands) coming in along {@code in}: the
+	 * body dragged a little after them, jerking, its flesh going in patches ({@link #eatenShare}), chunks and blood flying.
+	 * Returns the bites taken toward its next part, {@code needed} to each. Shared by the scavengers ({@link #tear}) and a
+	 * player eating a body raw ({@link RawEating}).
 	 */
-	private static int tear(ServerLevel level, net.minecraft.world.entity.Entity eater, CorpseEntity body, Vec3 in, int needed) {
+	static int chew(ServerLevel level, net.minecraft.world.entity.Entity eater, CorpseEntity body, Vec3 in, int needed, SoundSource source) {
 		int bites = body.bite();
 		Vec3 drag = in.scale(-DRAG);
 		if (level.noCollision(body, body.getBoundingBox().move(drag))) {
@@ -818,8 +818,25 @@ public final class Scavengers {
 		com.jaymoskitchen.KitchenBlood.send(level, body, body.getX(), body.getY() + 0.25, body.getZ(), 10, 0.2, 0.1, 0.2, 0.15);
 		level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, body.getX(), body.getY() + 0.3, body.getZ(), 2, 0.2, 0.1, 0.2, 0.05);
 		float pitch = 0.6F + eater.getRandom().nextFloat() * 0.3F;
-		level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.GENERIC_EAT.value(), SoundSource.HOSTILE, 1.0F, pitch);
-		level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, 0.8F, pitch);
+		level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.GENERIC_EAT.value(), source, 1.0F, pitch);
+		level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.SLIME_SQUISH, source, 0.8F, pitch);
+		return bites;
+	}
+
+	/** A part of {@code body} torn away: a gout of blood and a crack. */
+	static void partOff(ServerLevel level, CorpseEntity body, SoundSource source) {
+		com.jaymoskitchen.KitchenBlood.send(level, body, body.getX(), body.getY() + 0.3, body.getZ(), 25, 0.3, 0.15, 0.3, 0.2);
+		level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, source, 0.8F, 0.7F);
+	}
+
+	/**
+	 * One bite into {@code body} by {@code eater}, its jaws coming in along {@code in}: the body is dragged a little after
+	 * them and blood flies. Each {@code needed} bites tear off its next part ({@link CorpseEntity#nextPart}: a monster
+	 * the head, the belly, then the limbs; anything else the limbs, the belly, then the head), and that's returned; with none left, the trunk is torn open: its meat spilled for the
+	 * scavengers, a villager's grave emptied, the body gone ({@link #GONE}). {@link #BITTEN} for a bite and no more.
+	 */
+	private static int tear(ServerLevel level, net.minecraft.world.entity.Entity eater, CorpseEntity body, Vec3 in, int needed) {
+		int bites = chew(level, eater, body, in, needed, SoundSource.HOSTILE);
 		if (bites < needed) {
 			return BITTEN;
 		}
@@ -827,8 +844,7 @@ public final class Scavengers {
 		if (part != 0) {
 			// the head, the guts or a limb comes away
 			body.eatPart(level, part);
-			com.jaymoskitchen.KitchenBlood.send(level, body, body.getX(), body.getY() + 0.3, body.getZ(), 25, 0.3, 0.15, 0.3, 0.2);
-			level.playSound(null, body.getX(), body.getY(), body.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.HOSTILE, 0.8F, 0.7F);
+			partOff(level, body, SoundSource.HOSTILE);
 			return part;
 		}
 		com.jaymoskitchen.KitchenBlood.send(level, body, body.getX(), body.getY() + 0.3, body.getZ(), 40, 0.35, 0.15, 0.35, 0.25);

@@ -62,6 +62,8 @@ public final class CorpseMenu {
 					}
 					return corpse.menuTakeHold(player, true);
 				});
+			// Andy (2026-12-11: "there should be a way to eat raw corpses"): kneel and eat it, a piece at a time, till you're full
+			row(add, "eat", 45, (player, corpse) -> RawEating.offered(player, corpse), RawEating::step);
 			row(add, "throw", 50, (player, corpse) -> corpse.dragger() == player, (player, corpse) -> {
 				corpse.heaveFromDrag(player);
 				return false;
