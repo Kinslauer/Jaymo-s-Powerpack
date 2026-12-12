@@ -7,6 +7,7 @@ import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -78,6 +79,14 @@ public final class RunMoves {
 		FastSwim.init();
 		Hiding.init();
 		Acrobatics.init();
+		// (the moves' last-used times are game times: cleared at a stop, or a second world opened in the same game would wait for the first one's clock)
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+			LongJump.forget();
+			Breach.forget();
+			AirRoll.forget();
+			SwimBurst.forget();
+			Leap.forget();
+		});
 	}
 
 	private static void ask(ServerPlayer player, Ask ask) {
