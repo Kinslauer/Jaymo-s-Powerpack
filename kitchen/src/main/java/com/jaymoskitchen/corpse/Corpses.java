@@ -437,6 +437,29 @@ public final class Corpses {
 		}
 	}
 
+	/** A bird at least this wide or tall (blocks) is a big one ({@link #birdMeat}): a crane, an eagle, an emu, not a parrot or a chicken. */
+	static final float BIG_BIRD_WIDTH = 0.9F, BIG_BIRD_HEIGHT = 1.2F;
+
+	/**
+	 * Andy (2026-12-11, of a bird he shot out of the sky): "there should be a way to eat raw corpses. im not sure there was
+	 * any way i could have eaten the bird". Most birds ({@link #BIRDS}: parrots, crows, pigeons, cranes, seagulls) drop only
+	 * feathers, so their bodies held no meat to butcher or eat. Andy's pick (2026-12-11): a grown bird whose loot has no food
+	 * in it gets raw chicken, one for a small bird and two for a big one ({@link #BIG_BIRD_WIDTH}). A chick has none, as a
+	 * chick's own loot has none; a chicken keeps its own.
+	 */
+	static void birdMeat(LivingEntity mob, List<ItemStack> kept) {
+		if (!isBird(mob.getType()) || mob.isBaby()) {
+			return;
+		}
+		for (ItemStack stack : kept) {
+			if (stack.has(net.minecraft.core.component.DataComponents.FOOD)) {
+				return;
+			}
+		}
+		boolean big = mob.getBbWidth() >= BIG_BIRD_WIDTH || mob.getBbHeight() >= BIG_BIRD_HEIGHT;
+		kept.add(new ItemStack(Items.CHICKEN, big ? 2 : 1));
+	}
+
 	/** Replaces a mob that has finished dying with its corpse, holding the loot it would have dropped. */
 	public static void spawnCorpse(LivingEntity mob, List<ItemStack> loot) {
 		spawnCorpse(mob, loot, 0.0F);
@@ -472,6 +495,9 @@ public final class Corpses {
 		boolean rodsFall = !fades && !frozen && RodFall.falls(mob.getType());
 		if (rodsFall) {
 			RodFall.fall(level, mob, kept);
+		}
+		if (!fades) {
+			birdMeat(mob, kept);
 		}
 		String death = kind == CorpseKind.ANIMAL ? CleanKill.of(mob) : CleanKill.CLEAN;
 		// how it died costs it hide or meat (a wolf's kill, a burnt one, one beaten to death)
