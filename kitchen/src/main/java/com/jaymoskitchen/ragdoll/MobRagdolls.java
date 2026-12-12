@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
+import net.minecraft.core.Direction;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
@@ -20,7 +21,9 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -579,13 +582,38 @@ public final class MobRagdolls {
 		if (mob.isAlive()) {
 			double[] m = limp.body.middle();
 			float yaw = limp.body.yaw();
-			mob.snapTo(m[0], limp.body.bottom(), m[2], yaw, mob.getXRot());
+			mob.snapTo(m[0], standY(mob, m[0], limp.body.bottom(), m[2]), m[2], yaw, mob.getXRot());
 			mob.setYBodyRot(yaw);
 			mob.setYHeadRot(yaw);
 			mob.setDeltaMovement(Vec3.ZERO);
 			READY_AT.put(mob, mob.level().getGameTime() + GETUP_COOLDOWN);
 			GetUp.start(mob, faceUp(limp.body), yaw);
 		}
+	}
+
+	/** How far a body's feet may be lifted out of the ground it sank into as it gets up (blocks: about a step). */
+	private static final double STAND_LIFT = 0.6;
+
+	/**
+	 * Where the feet go when a body gets up at {@code y} (its lowest point as it lay): on top of the ground it lies on.
+	 * Andy (Vanilla+, 2026-12-11): "enemies clip through the floor on getup". The solid parts rest a hair into the floor
+	 * (the physics lets a contact sink a few thousandths), and a mob stood with its feet even a hair inside a block
+	 * falls straight through it once its own gravity is back: the game only stops a body falling onto a block top it's
+	 * above. So the feet are raised onto the top of any block its standing box sinks into, no more than a step.
+	 */
+	static double standY(Mob mob, double x, double y, double z) {
+		double half = mob.getDimensions(Pose.STANDING).width() / 2.0 - 1.0E-3;
+		AABB feet = new AABB(x - half, y, z - half, x + half, y + STAND_LIFT, z + half);
+		double top = y;
+		for (VoxelShape shape : mob.level().getBlockCollisions(mob, feet)) {
+			if (!shape.isEmpty()) {
+				double max = shape.max(Direction.Axis.Y);
+				if (max <= y + STAND_LIFT) {
+					top = Math.max(top, max);
+				}
+			}
+		}
+		return top;
 	}
 
 	/**
