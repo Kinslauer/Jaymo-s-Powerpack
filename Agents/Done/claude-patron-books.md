@@ -1,5 +1,5 @@
 ---
-status: stalled
+status: done
 task: Patron books on followers, as loot, and a Commandments page on H
 branch: claude/patron-books-followers-loot
 with: 
@@ -28,3 +28,4 @@ Commandments page on the H menu to read them again after reading.
 
 ## Done
 - 2026-12-12 17:27 No sign of work for 30 min: marked stalled (whoever ran it stopped).
+- 2026-12-12 23:21 PR #3305 is merged into master; moved to Agents/Done.
