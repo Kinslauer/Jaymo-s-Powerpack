@@ -24528,3 +24528,10 @@ Andy (2026-12-11, clip): "ancient trader doesnt have a real boat". His answers o
 - Opening a second world in the same game (single player) no longer carries the first world's timers into it. Before, a pedlar or the wandering goblin could not turn up until the new world's clock passed the time you last met one in the old world, a priest gave no alms until it passed the old world's day, and the first tick of the new world ran a "dawn" for the day's living (`Lifestyle`) at once.
 - `Pedlars` clears its parties and meeting times, and `Lifestyle` its alms days, bath counters and last dawn, when the server stops, as a restart already did.
 - Built by CI; not played.
+
+## 0.19.52 (2026-12-12): Guards step in when a monster eats someone downed, or goes for someone (#3195)
+
+- **Eaten alive**: a monster eating one of the downed alive (a grave gnawer, a wolf, a bear: Powers' eaters of the downed) now counts as a monster at the people. Guards who put the people first go for it as they would for one at their own throat, the realms' folk guards turn on it, and townsfolk nearby take it for danger. Before, such an eater had no target, so guards only noticed it once its bites had marked it, and then gave it less weight than a monster at themselves.
+- **Modded monsters**: MCA's guards only fight the vanilla monsters on MCA's list (its "guards target monsters" setting is off), so a modded monster going for a villager or a player (a grave gnawer, any of the pack's own) got no notice from them until it drew blood. Guards who put the people first now take up any loose monster at the people. Timid, gloomy, greedy and spiteful guards still look to themselves first, as before. Someone's own creature is left to MCA's rules.
+- Classes: `Emergencies` (`eating`, `atPeople`, `guardPriority`), `PowersCompat` (`toreAt`, `eatersOfTheDowned`), `McaCompat` (comment).
+- Built in CI; not played. Reason only (Kingdoms).
