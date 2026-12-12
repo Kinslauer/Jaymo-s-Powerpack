@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -13,8 +14,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.AABB;
@@ -39,7 +45,8 @@ import org.jspecify.annotations.Nullable;
  * is as pressing to them as one at their own throat (MCA's guards through {@code McaGuardFoesMixin}, the realms' folk
  * turned on it here, {@link #defend}). The timid, the gloomy, the greedy and the spiteful look to themselves first
  * ({@link #selfFirst}): they fight a monster that's after them or right on them ({@link #SELF_RANGE}), and leave the rest,
- * save one eating someone downed alive ({@link #eatingSomeone}): every guard steps in for that (Andy, 2026-12-11).
+ * save one eating someone downed alive ({@link #eatingSomeone}): every guard steps in for that (Andy, 2026-12-11). A
+ * self-first guard who won't step in doesn't stand there watching either: it gets well clear ({@link #standingAside}).
  */
 public final class Emergencies {
 	/** Danger this near (blocks) puts a stop to idle talk; a fire this near too. */
@@ -74,6 +81,20 @@ public final class Emergencies {
 	}
 
 	private static final Map<Mob, Eating> EATING = new WeakHashMap<>();
+	/**
+	 * Andy (2026-12-11): "if they dont step in, they get far away because sitting there and watching is unjustifiable". How
+	 * far a {@link #selfFirst} guard sees a fight at the people it stays out of (blocks), how often it looks (ticks), how long it
+	 * keeps clear after it last saw one (ticks), and how far it goes (blocks).
+	 */
+	static final double ASIDE_RANGE = 24.0;
+	static final int ASIDE_EVERY = 10, ASIDE_RUN = 24;
+	static final long ASIDE_TICKS = 200L;
+
+	/** When a guard last looked ({@code checked}), the fight it keeps clear of ({@code from}, null for none) and until when. */
+	private record Aside(long checked, @Nullable Vec3 from, long until) {
+	}
+
+	private static final Map<LivingEntity, Aside> ASIDE = new WeakHashMap<>();
 
 	private record Seen(long at, boolean danger) {
 	}
@@ -91,6 +112,7 @@ public final class Emergencies {
 			SEEN.clear();
 			HURRYING.clear();
 			EATING.clear();
+			ASIDE.clear();
 		});
 	}
 
@@ -253,6 +275,87 @@ public final class Emergencies {
 		}
 		return ((Mob) foe).getTarget() == guard || guard.getLastHurtByMob() == foe || foe.distanceToSqr(guard) < SELF_RANGE * SELF_RANGE
 			|| eatingSomeone(guard, foe);
+	}
+
+	/**
+	 * Where the fight is that {@code guard}, a {@link #selfFirst} guard or archer not in a fight of its own, stays out of (a
+	 * monster it can see at the people that it won't go for: {@link #engages}), so it gets well clear of it rather than stand
+	 * by; kept {@link #ASIDE_TICKS} after it last saw one. Null if it isn't standing aside. MCA's guards run as frightened
+	 * villagers do ({@link Frights#standsFirm}); the realms' folk guards with {@link AsideGoal}.
+	 */
+	public static @Nullable Vec3 standingAside(LivingEntity guard) {
+		if (!(guard.level() instanceof ServerLevel level) || !Downed.isGuard(guard) || !selfFirst(guard) || Downed.isDowned(guard)) {
+			return null;
+		}
+		if (guard instanceof Mob g && g.getTarget() != null && g.getTarget().isAlive()
+			|| guard.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_TARGET)) {
+			// (in a fight of its own: not standing by)
+			ASIDE.remove(guard);
+			return null;
+		}
+		long now = level.getGameTime();
+		Aside was = ASIDE.get(guard);
+		if (was != null && now >= was.checked() && now - was.checked() < ASIDE_EVERY) {
+			return was.until() >= now ? was.from() : null;
+		}
+		Mob near = null;
+		double best = ASIDE_RANGE * ASIDE_RANGE;
+		for (Mob m : level.getEntitiesOfClass(Mob.class, guard.getBoundingBox().inflate(ASIDE_RANGE),
+			m -> m.isAlive() && !Downed.isDowned(m) && !CampBeasts.spares(guard, m) && atPeople(guard, m) && !engages(guard, m))) {
+			double d = m.distanceToSqr(guard);
+			if (d < best && guard.hasLineOfSight(m)) {
+				best = d;
+				near = m;
+			}
+		}
+		boolean kept = was != null && was.until() >= now && was.from() != null;
+		Vec3 from = near != null ? near.position() : kept ? was.from() : null;
+		long until = near != null ? now + ASIDE_TICKS : kept ? was.until() : -1L;
+		ASIDE.put(guard, new Aside(now, from, until));
+		return from;
+	}
+
+	/** A realms' folk guard standing aside ({@link #standingAside}) gets well clear of the fight. */
+	static final class AsideGoal extends Goal {
+		private final PathfinderMob mob;
+		private final double speed;
+		private @Nullable Path path;
+
+		AsideGoal(PathfinderMob mob, double speed) {
+			this.mob = mob;
+			this.speed = speed;
+			this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+		}
+
+		@Override
+		public boolean canUse() {
+			Vec3 from = standingAside(this.mob);
+			if (from == null || from.distanceToSqr(this.mob.position()) > ASIDE_RUN * ASIDE_RUN) {
+				return false;
+			}
+			Vec3 to = DefaultRandomPos.getPosAway(this.mob, ASIDE_RUN, 7, from);
+			if (to == null || to.distanceToSqr(from) < this.mob.distanceToSqr(from)) {
+				return false;
+			}
+			this.path = this.mob.getNavigation().createPath(BlockPos.containing(to), 0);
+			return this.path != null;
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return !this.mob.getNavigation().isDone() && standingAside(this.mob) != null;
+		}
+
+		@Override
+		public void start() {
+			this.mob.getNavigation().moveTo(this.path, this.speed);
+		}
+
+		@Override
+		public void stop() {
+			this.path = null;
+			this.mob.getNavigation().stop();
+		}
 	}
 
 	/** An MCA guard's keenness on {@code foe} ({@code priority}, MCA's, -1 for none), by the guard's temper. */

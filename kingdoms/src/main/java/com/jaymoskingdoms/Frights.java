@@ -304,8 +304,11 @@ public final class Frights {
 						}
 					}
 				} else if (fright == null || fright.cover()) {
-					// a neighbour running from something: run from it too
+					// a neighbour running from something: run from it too; a guard standing aside, from the fight it stays out of
 					Vec3 from = caught(level, v);
+					if (from == null) {
+						from = Emergencies.standingAside(v);
+					}
 					if (from != null) {
 						fright = frighten(level, v, from, now, true);
 					}
@@ -555,6 +558,11 @@ public final class Frights {
 		if (NobleTyrants.levied(v)) {
 			// (Andy's noble tyrant, q21) one of his last levy holds the gate
 			return true;
+		}
+		if (Emergencies.standingAside(v) != null) {
+			// (Andy, 2026-12-11: "if they dont step in, they get far away") a self-first guard staying out of a fight at the
+			// people runs from it, as the frightened do, rather than stand by and watch
+			return false;
 		}
 		if (BlastFright.standsGround(v) || Temperaments.fearless(v) && !NobleTyrants.shelters(v)) {
 			// ((q21) under his law the women and children shelter, however brave)
