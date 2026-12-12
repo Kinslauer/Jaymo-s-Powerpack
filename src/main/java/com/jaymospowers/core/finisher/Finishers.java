@@ -902,6 +902,91 @@ public final class Finishers {
 	 * down with its head ahead, the rest on their backs with it behind), else its head's hitbox ({@link LimbBoxes}), else
 	 * its eyes. Both sides (the client's finisher kneels to it).
 	 */
+	/** How far ahead a move reaches (blocks): the executioner is stood this far from what it aims at ({@link #aimedAt}). */
+	public static final float REACH = 1.3F;
+	/** A stealth kill's reach: close behind the one taken. */
+	public static final float STEALTH_REACH = 0.6F;
+	/** A stealth kill on someone asleep: how far from their head it's done, leant over them where they lie (blocks). */
+	public static final float SLEEPER_REACH = 0.75F;
+	/** (2026-12-09) A standing finisher's reach: one on a knee in front, broken (finishBroken). */
+	public static final float STANDING_REACH = 1.05F;
+	/** A drop attack's reach: on top of them. */
+	public static final float DROP_REACH = 0.0F;
+
+	/** How far {@code kind} reaches from what it aims at (blocks): where its executioner stands. */
+	public static float reach(Kind kind) {
+		return kind.drop() ? DROP_REACH : kind.sleeper() ? SLEEPER_REACH : kind.stealth() ? STEALTH_REACH : kind.standing() ? STANDING_REACH : REACH;
+	}
+
+	/** What {@code kind} is done to on {@code body}: the head for the moves at the head (a neck snap, a rock, a stomp...), else their middle. */
+	public static Vec3 aimedAt(LivingEntity body, Kind kind) {
+		boolean head = kind == Kind.FIST || kind == Kind.ROCK || kind == Kind.Q_BLADE || kind == Kind.STOMP || kind == Kind.HEAD_SMASH
+			|| kind == Kind.Q_GRIP || kind == Kind.FUTURE_SHOT || kind == Kind.FUTURE_BURST || kind == Kind.FUTURE_AUTO
+			|| kind == Kind.FUTURE_WILD || kind.sleeper();
+		return head ? headAt(body) : body.position();
+	}
+
+	/** How far off the move's reach the executioner may be before it's stood in place (blocks), and the turns tried around them (degrees). */
+	static final double STAND_SLACK = 0.15;
+	static final int[] STAND_TURNS = {0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180};
+
+	/**
+	 * Before the move begins, the executioner is stood at its reach from what it aims at, facing it, so the whole scene
+	 * plays where both are seen: on the side they came from, or the nearest way round it that has room and a floor. A
+	 * drop attack (on top of them) and a power's or a Z Fighter's own scenes are left where they are, and so is anyone
+	 * with nowhere free to stand (the client's step in covers that).
+	 */
+	static void standInPlace(ServerLevel level, ServerPlayer player, LivingEntity body, Kind kind) {
+		if (kind.drop() || kind.strike == Strike.POWER || kind.strike == Strike.KI || player.isPassenger()) {
+			return;
+		}
+		Vec3 at = aimedAt(body, kind);
+		double reach = reach(kind);
+		Vec3 from = new Vec3(player.getX() - at.x, 0.0, player.getZ() - at.z);
+		double off = from.length();
+		if (Math.abs(off - reach) <= STAND_SLACK) {
+			face(player, at);
+			return;
+		}
+		if (off < 1.0E-3) {
+			from = Vec3.directionFromRotation(0.0F, player.getYRot()).reverse();
+		}
+		from = new Vec3(from.x, 0.0, from.z).normalize();
+		double[] floors = {player.getY(), body.getY()};
+		for (int turn : STAND_TURNS) {
+			Vec3 way = from.yRot((float) Math.toRadians(turn)).scale(reach);
+			for (double y : floors) {
+				Vec3 spot = new Vec3(at.x + way.x, y, at.z + way.z);
+				if (standable(level, player, spot)) {
+					float yaw = (float) (Mth.atan2(at.z - spot.z, at.x - spot.x) * Mth.RAD_TO_DEG) - 90.0F;
+					player.teleportTo(level, spot.x, spot.y, spot.z, java.util.Set.of(), yaw, player.getXRot(), false);
+					player.setYHeadRot(yaw);
+					player.yBodyRot = yaw;
+					return;
+				}
+			}
+		}
+		face(player, at);
+	}
+
+	/** Whether {@code player} fits at {@code spot} with a floor under its feet. */
+	private static boolean standable(ServerLevel level, ServerPlayer player, Vec3 spot) {
+		net.minecraft.world.phys.AABB box = player.getBoundingBox().move(spot.subtract(player.position()));
+		if (!level.noCollision(player, box)) {
+			return false;
+		}
+		net.minecraft.world.phys.AABB under = new net.minecraft.world.phys.AABB(box.minX, box.minY - 0.1, box.minZ, box.maxX, box.minY, box.maxZ);
+		return !level.noCollision(player, under);
+	}
+
+	/** Turns {@code player} where it stands to face {@code at}. */
+	private static void face(ServerPlayer player, Vec3 at) {
+		float yaw = (float) (Mth.atan2(at.z - player.getZ(), at.x - player.getX()) * Mth.RAD_TO_DEG) - 90.0F;
+		player.teleportTo((ServerLevel) player.level(), player.getX(), player.getY(), player.getZ(), java.util.Set.of(), yaw, player.getXRot(), false);
+		player.setYHeadRot(yaw);
+		player.yBodyRot = yaw;
+	}
+
 	public static Vec3 headAt(LivingEntity body) {
 		if (!(body instanceof Player) && Downed.isDowned(body) && !Carry.isCarried(body)) {
 			Vec3 forward = Vec3.directionFromRotation(0.0F, body.yBodyRot);
@@ -1569,6 +1654,8 @@ public final class Finishers {
 	// ---- playing it out ---------------------------------------------------------------------------------------------------
 
 	private static void begin(ServerLevel level, ServerPlayer player, LivingEntity body, Kind kind) {
+		// (Dege: "the executor always moves to the proper position before the scene plays so everything is always visible")
+		standInPlace(level, player, body, kind);
 		player.setAttached(FINISHING, new Finish(kind.ordinal(), level.getGameTime(), body.getId(), 0, false));
 		PLAYING.put(player.getUUID(), new Playing(player, body, Downed.isDowned(body)));
 		TARGETED.put(body.getUUID(), player.getUUID());
