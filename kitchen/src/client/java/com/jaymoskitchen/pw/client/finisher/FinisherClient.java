@@ -42,6 +42,14 @@ public final class FinisherClient {
 	/** Client ticks counted; attack's state last tick; whether the hands are the execution's till attack is let go. */
 	private static int ticks;
 	private static boolean attackWasDown, locked;
+	/**
+	 * How long (client ticks) attack must be held on someone down before it's the execution's: a tap there is a blow, the
+	 * string's in combat mode (Andy, Vanilla+ 2026-12-11: "after a swing or two the animations no longer show": every click
+	 * at a knocked-down or posture-broken foe was taken for the execution, and drew nothing when none began).
+	 */
+	public static final int EXECUTE_HOLD = 6;
+	/** How long attack has been held on someone you could finish (client ticks), 0 when it isn't. */
+	private static int heldOn;
 
 	private FinisherClient() {
 	}
@@ -71,7 +79,12 @@ public final class FinisherClient {
 			&& com.jaymoskitchen.pw.client.combat.CombatModeClient.active();
 		if (held && minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body
 			&& (player.isShiftKeyDown() || down(body))) {
-			target = body.getId();
+			heldOn++;
+			if (heldOn >= EXECUTE_HOLD) {
+				target = body.getId();
+			}
+		} else {
+			heldOn = 0;
 		}
 		if (target != sent && (player != null || target < 0)) {
 			sent = target;
@@ -146,6 +159,10 @@ public final class FinisherClient {
 		}
 		if (!aimingAtHelpless(minecraft) || !com.jaymoskitchen.pw.client.combat.CombatModeClient.active()) {
 			// (Vanilla+) out of combat mode a click at someone down is vanilla's blow
+			return false;
+		}
+		if (heldOn < EXECUTE_HOLD) {
+			// a tap, or a hold not yet long enough: the click is a blow ({@link #EXECUTE_HOLD})
 			return false;
 		}
 		if (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body && stealthOnly(player, body)) {

@@ -343,7 +343,8 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 	 * as a shift-click on each would. What doesn't fit stays on the body. True if anything moved.
 	 */
 	private boolean takeAll(Player player) {
-		boolean moved = false;
+		boolean moved = container instanceof CorpseLoot loot && loot.corpse.isPlayerCorpse()
+			&& loot.corpse.owner().filter(player.getUUID()::equals).isPresent() && putBack(player, loot.corpse);
 		for (int i = 0; i < CorpseLoot.SIZE && i < this.slots.size(); i++) {
 			Slot slot = this.slots.get(i);
 			if (slot.isActive() && slot.hasItem() && (i >= CorpseLoot.GEAR || attached(i) < 0)) {
@@ -352,6 +353,54 @@ public class CorpseLootMenu extends AbstractContainerMenu {
 		}
 		if (moved) {
 			broadcastChanges();
+		}
+		return moved;
+	}
+
+	/**
+	 * Your own body (Andy, 2026-12-11: "take all on a corpse should put all the gear back on the way you had it"): each
+	 * thing goes back to the slot it had when you died (armour worn again, the off hand, the hotbar and inventory places),
+	 * where that slot is free or holds more of the same, and the hotbar slot you had picked is picked again. What can't go
+	 * back (something else is in its place now) is taken after, as on any other body. What other mods left on the body
+	 * (harness, baubles) goes into the inventory as before. True if anything went back.
+	 */
+	private boolean putBack(Player player, CorpseEntity body) {
+		boolean moved = false;
+		net.minecraft.world.entity.player.Inventory inventory = player.getInventory();
+		for (int i = 0; i < CorpseLoot.SIZE && i < this.slots.size(); i++) {
+			Slot slot = this.slots.get(i);
+			int at = CorpseLoot.inventorySlot(i);
+			if (at < 0 || at >= CorpseEntity.INVENTORY_SLOTS || !slot.isActive() || !slot.hasItem() || !slot.mayPickup(player)) {
+				continue;
+			}
+			ItemStack stack = slot.getItem();
+			ItemStack there = inventory.getItem(at);
+			int room = there.isEmpty() ? stack.getCount()
+				: ItemStack.isSameItemSameComponents(there, stack) ? Math.max(0, there.getMaxStackSize() - there.getCount()) : 0;
+			int count = Math.min(room, stack.getCount());
+			if (count <= 0) {
+				continue;
+			}
+			ItemStack taken = slot.remove(count);
+			if (taken.isEmpty()) {
+				continue;
+			}
+			if (there.isEmpty()) {
+				inventory.setItem(at, taken);
+			} else {
+				there.grow(taken.getCount());
+			}
+			slot.onTake(player, taken);
+			moved = true;
+		}
+		int selected = body.selectedSlot();
+		if (moved && net.minecraft.world.entity.player.Inventory.isHotbarSlot(selected)
+			&& player instanceof net.minecraft.server.level.ServerPlayer server) {
+			inventory.setSelectedSlot(selected);
+			server.connection.send(new net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket(selected));
+		}
+		if (moved) {
+			inventory.setChanged();
 		}
 		return moved;
 	}

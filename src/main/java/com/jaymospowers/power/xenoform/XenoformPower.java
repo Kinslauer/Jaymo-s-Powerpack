@@ -654,12 +654,14 @@ public final class XenoformPower implements Power {
 		com.jaymospowers.power.xenoform.forms.ultimate.Geode.init(); // (0.20.21)
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			// (0.20.21) players are disconnected after LIVES is cleared, so an Ultimate's world changes (clones, crystals, a possessed host) are undone here
-			for (Map.Entry<UUID, Live> entry : LIVES.entrySet()) {
+			// and anyone still changed goes back to themselves here too, as at a logout: the alien's tags would be saved on them, and
+			// its own undoing (a Prism's wall, riders) would never run
+			for (Map.Entry<UUID, Live> entry : new ArrayList<>(LIVES.entrySet())) {
 				Live live = entry.getValue();
 				ServerPlayer online = server.getPlayerList().getPlayer(entry.getKey());
-				if (online != null && live.ult != null) {
+				if (online != null && live.form != null) {
 					try {
-						live.ult.onExit(online, live);
+						revert(online, false, false);
 					} catch (RuntimeException ignored) {
 						// never block the stop
 					}

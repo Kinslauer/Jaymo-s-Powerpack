@@ -38,6 +38,11 @@ public final class SwimBurst {
 	private SwimBurst() {
 	}
 
+	/** The server stopped: the next world opened has its own clock. */
+	static void forget() {
+		LAST.clear();
+	}
+
 	/** Whether {@code player} has the air left for a burst (both sides). */
 	public static boolean hasAir(net.minecraft.world.entity.player.Player player) {
 		return player.getAirSupply() - AIR_COST >= AIR_LEFT;

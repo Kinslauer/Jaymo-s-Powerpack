@@ -14354,3 +14354,39 @@ Several powers could crash the server when one of their moves set off another in
 - **Great Apes** (Andy: "apes should get the same aggression destruction and behavior"): a raging wild ape (villager, Warrior-born dead or a player's wild ape) senses prey 128 blocks off (was 40), seen or not, 64 up or down (was 10) and in the water too; goes for rigs, heavy frames and Kaiju Busters (`jaymospowers:ape_foes`) ahead of anything else; never runs from a blow, it turns on whoever hit it at any health. Still gives up on a target after 15 s without a hit. No hunger.
 - Every Great Ape, a Z Fighter's own included, smashes soft blocks just ahead of it with mobGriefing on (`jaymospowers:ape_breaks`: axe/hoe blocks, leaves, wool, carpets, fences, glass), up to 48 every 5 ticks, no drops, block entities left whole.
 - KaijuBuster, ZFighterLineage (pick, quarry, flee), VillagerApe, new ApeBreak. Compiled; not played.
+
+## 0.33.39 (2026-12-12): Freerun moves work straight away in a second world (#3183)
+
+- In single player, after playing one world and opening another in the same game, Long Jump, Leap, Air Roll, Swim Burst and Breach no longer stay locked until the new world's clock passes the old one's. Their last-used times are cleared when the server stops, as the rest of freerunning already was.
+- `RunMoves` clears `LongJump`, `Breach`, `AirRoll`, `SwimBurst` and `Leap` on `SERVER_STOPPING`.
+- Built by CI; not played.
+
+## 0.33.40 (2026-12-12): Leaving a world while changed into an alien no longer leaves alien traces on you (#3185)
+
+- Quitting a single-player world (or stopping the server) while changed by the Xeno-Band now turns you back first, as logging out already did. Before, only an Ultimate's world changes were undone at a stop: the alien's tags stayed saved on you (so Kingdoms' townsfolk and guards still took you for an alien after you rejoined as yourself), its own clean-up never ran (a Prism's crystal wall, anything riding you), and you came back with the alien's health instead of your own.
+- `XenoformPower`'s `SERVER_STOPPING` handler calls `revert` for every online player still changed (which runs the Ultimate's undoing too).
+- Built by CI; not played.
+
+## 0.33.41 (2026-12-12): Prism's Crystal Wall comes down in the dimension it was raised in (#3186)
+
+- A Prism's Crystal Wall (G) raised just before going through a portal now falls where it stands when its time is up. Before, the wall's blocks were remembered without their dimension, so it was "taken down" in the dimension you had gone to: the real wall stayed for good, and any amethyst blocks at the same spots on the other side were broken instead.
+- `Prism` remembers each wall's dimension and clears it there (the same idea Geode, its Ultimate, already used).
+- Built by CI; not played.
+
+## 0.33.42 (2026-12-12): A husk saved while digging under is buried when it loads, not frozen (#3187)
+
+- A husk that was saved during its one-second dig into the sand (a chunk unloading, an autosave before a crash, leaving the world) no longer comes back standing still for good. Before, it had its AI switched off but no buried tag yet, so nothing ever woke it, and hitting it did nothing to it either.
+- `HuskBurrow` tags a sinking husk (`jaymospowers.sinking`, kept in its save); one that loads with the tag finishes going under and waits buried as usual.
+- Built by CI; not played.
+
+## 0.33.43 (2026-12-12): A hooked fish saved mid-fight swims again after a crash (#3188)
+
+- A shark held on the line, or a fish grown to its weight while hooked, no longer stays that way if the game was saved during the fight and then crashed. Before, the shark's AI stayed off for good (frozen in the water) and the grown fish kept its bigger size.
+- `FishingReal` tags a hooked fish while the fight lasts (`jaymospowers.fish_held`, `jaymospowers.fish_grown`); one that loads with a tag and no fight gets its AI back and its normal size.
+- Built by CI; not played.
+
+## 0.33.44 (2026-12-12): Kaiju Busters path far cheaper: no more server lag around them (#3192)
+
+- **The giant future mechs no longer eat the server while they chase.** Each step of a path search tested their whole 7 x 24 body (8 x 25 x 8 blocks, so 1,600 block looks a step), up to 1,536 steps a search, several searches a second. The Deck's spark profile of 2026-12-11 (aNLrxuVjLt) had them taking 50 s of the run, and up to 17 s of every minute at 14:33. Their path search now tests a 3-wide, 6-high footprint and tries at most 384 steps. Their 4-block stride steps over what the narrower test misses, and a search that runs out of steps still walks them most of the way. How they fight, their reach and their moves are unchanged.
+- `KaijuBuster.createNavigation` (`PATH_WIDTH`, `PATH_HEIGHT`, `PATH_STEPS`).
+- Built; not played. Watch for a Buster stuck against a wall or under an overhang it now plans through.

@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -115,6 +116,12 @@ public final class Lifestyle {
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Lifestyle::tick);
+		// (game days and the last dawn are this world's: the next world opened in the same game starts its own count)
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			ALMSED.clear();
+			SOAKING.clear();
+			lastDay = -1L;
+		});
 	}
 
 	public static Living of(Player player) {

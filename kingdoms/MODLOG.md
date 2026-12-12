@@ -24514,3 +24514,17 @@ Andy (2026-12-11, clip): "ancient trader doesnt have a real boat". His answers o
 - **Loot aboard ships**: a Lootr chest or barrel sailing in any ship (the raft's, and Moog's other boats' that already sail) opens each player's own share, through Lootr (`ShipLoot`), kept by the chest's own id so it holds after she anchors. Before, they opened empty at sea.
 - Classes: TraderRafts (new), sailing/ShipLoot (new), RoadTraders, ShipRounds, SeaSites, IllagerSites, Drifters, McaCompat, InteractActions, Approaches, Workers, sailing/Ship, sailing/Crew; lang part trader-rafts.json.
 - Built; not played. Not seen in game: the raft's helm spot and sail on every one of the ten variants, how she sits in the water, Lootr shares opening at sea, the sale and going ashore.
+
+## 0.19.50 (2026-12-12): Traders no longer restock or double their offers when the world is reloaded (#3181)
+
+- **Fences** lay out their stock once a game day, even across a reload. Before, the day they last stocked was only kept in memory, so leaving and rejoining (or a server restart) gave a fresh stock and reset everything you had bought out.
+- **Street crooks** in a hotbed city add their buy rows (Pmeh, shash brick, forged papers) once. Before, every restart added the same rows again, so a crook's trade list grew longer each time.
+- **Cloudwrights, sky whalers, ambrosia farmers** (`SkyTrades`) and the **steam town's aeronauts, tinkers and engineers** (`SteamTrades`) restock once a game day, kept across a reload, instead of restocking every time the world loaded.
+- The day is now saved on each trader (`Underworld.STOCKED`, `SkyTrades.STOCKED`, `SteamTrades.STOCKED` attachments); a crook's rows are added only when its offers have no shash brick row yet.
+- Built by CI; not played.
+
+## 0.19.51 (2026-12-12): Pedlars, alms and the day's living start fresh in each world (#3182)
+
+- Opening a second world in the same game (single player) no longer carries the first world's timers into it. Before, a pedlar or the wandering goblin could not turn up until the new world's clock passed the time you last met one in the old world, a priest gave no alms until it passed the old world's day, and the first tick of the new world ran a "dawn" for the day's living (`Lifestyle`) at once.
+- `Pedlars` clears its parties and meeting times, and `Lifestyle` its alms days, bath counters and last dawn, when the server stops, as a restart already did.
+- Built by CI; not played.

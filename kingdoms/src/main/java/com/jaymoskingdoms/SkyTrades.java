@@ -1,10 +1,12 @@
 package com.jaymoskingdoms;
 
+import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -60,8 +62,9 @@ public final class SkyTrades {
 	static final int USES = 12, XP = 2;
 	static final float PRICE_MULT = 0.05F;
 
-	/** The day each cloudwright's stall was last stocked. */
-	private static final Map<UUID, Long> STOCKED = new HashMap<>();
+	/** On a trader: the day their stall was last stocked (game day). Saved, so a reload doesn't stock it again. */
+	static final AttachmentType<Long> STOCKED = AttachmentRegistry.create(JaymosKingdoms.id("sky_stall_stocked"),
+		builder -> builder.persistent(Codec.LONG));
 
 	private SkyTrades() {
 	}
@@ -184,8 +187,8 @@ public final class SkyTrades {
 					continue;
 				}
 				working.computeIfAbsent(job, j -> new ArrayList<>()).add(v);
-				if (STOCKED.getOrDefault(v.getUUID(), -1L) != day) {
-					STOCKED.put(v.getUUID(), day);
+				if (v.getAttachedOrElse(STOCKED, -1L) != day) {
+					v.setAttached(STOCKED, day);
 					if (v.getOffers().isEmpty()) {
 						v.setOffers(job.wares().get());
 					} else {
@@ -221,7 +224,7 @@ public final class SkyTrades {
 					if (!tool.isEmpty() && v.getMainHandItem().isEmpty()) {
 						v.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, tool);
 					}
-					STOCKED.put(v.getUUID(), day);
+					v.setAttached(STOCKED, day);
 					those.add(v);
 					level.sendParticles(ParticleTypes.HAPPY_VILLAGER, v.getX(), v.getY() + 2.1, v.getZ(), 5, 0.3, 0.2, 0.3, 0.0);
 					break;

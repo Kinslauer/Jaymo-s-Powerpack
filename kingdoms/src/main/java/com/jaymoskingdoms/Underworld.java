@@ -320,8 +320,9 @@ public final class Underworld {
 	/** Realm → when its den last lost its fence (or dice-thrower). */
 	private static final Map<String, Long> MISSING_FENCE = new HashMap<>(), MISSING_DICER = new HashMap<>(), MISSING_BOOKIE = new HashMap<>(),
 		MISSING_FIXER = new HashMap<>();
-	/** Fence or street buyer → the day their stock was last laid out. */
-	private static final Map<UUID, Long> STOCKED = new HashMap<>();
+	/** On a fence: the day their stock was last laid out (game day). Saved, so a reload doesn't lay it out again. */
+	static final AttachmentType<Long> STOCKED = AttachmentRegistry.create(JaymosKingdoms.id("den_stock_laid"),
+		builder -> builder.persistent(Codec.LONG));
 	/** Player → when they may throw dice again; games thrown (to warm the city). */
 	private static final Map<UUID, Long> DICE_NEXT = new HashMap<>();
 	private static int games;
@@ -394,7 +395,6 @@ public final class Underworld {
 			MISSING_DICER.clear();
 			MISSING_BOOKIE.clear();
 			MISSING_FIXER.clear();
-			STOCKED.clear();
 			PITCHED.clear();
 			DICE_NEXT.clear();
 			NO_SITE.clear();
@@ -1048,12 +1048,12 @@ public final class Underworld {
 			return;
 		}
 		long day = level.getGameTime() / 24000L;
-		Long last = STOCKED.get(v.getUUID());
 		if (v.entityTags().contains(FENCE_TAG)) {
+			Long last = v.getAttached(STOCKED);
 			if (last != null && last >= day) {
 				return;
 			}
-			STOCKED.put(v.getUUID(), day);
+			v.setAttached(STOCKED, day);
 			MerchantOffers offers = v.getOffers();
 			offers.clear();
 			boolean home = d.makes() == PMEH;
@@ -1080,12 +1080,14 @@ public final class Underworld {
 			}
 			return;
 		}
-		if (!d.known() || !Crooks.isCrook(v) || last != null) {
+		if (!d.known() || !Crooks.isCrook(v)) {
 			return;
 		}
-		// a hotbed's crook buys in the street (offers kept once made, as with whale goods)
-		STOCKED.put(v.getUUID(), day);
 		MerchantOffers offers = v.getOffers();
+		if (offers.stream().anyMatch(o -> o.getCostA().is(SHASH_BRICK))) {
+			return;
+		}
+		// a hotbed's crook buys in the street (offers kept once made, as with whale goods; the brick row says they're made)
 		Item pmeh = pmeh();
 		if (pmeh != null) {
 			buyGraded(offers, pmeh, STREET_PMEH, STREET_STOCK);

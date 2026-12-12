@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -137,6 +138,11 @@ public final class FishingReal {
         float maxStrain, minProgress = 1.0F;
     }
     private static final Map<UUID, Feel> FEEL = new HashMap<>();
+    /**
+     * Kept in a hooked fish's save while the fight lasts: held still (a shark), grown to its weight. A fish that loads still
+     * carrying one was saved mid-fight and the fight is gone (a crash): it is let go as it was.
+     */
+    static final String HELD_TAG = "jaymospowers.fish_held", GROWN_TAG = "jaymospowers.fish_grown";
 
     private FishingReal() {
     }
@@ -177,6 +183,11 @@ public final class FishingReal {
             }
         });
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> endFight(handler.player, false));
+        ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+            if (entity instanceof LivingEntity fish && (fish.entityTags().contains(HELD_TAG) || fish.entityTags().contains(GROWN_TAG)) && !onLine(fish)) {
+                letGo(fish);
+            }
+        });
         // reeling is driven by the client's ReelInput packet
         ServerPlayNetworking.registerGlobalReceiver(FishingPayloads.ReelInput.TYPE, (payload, context) -> {
             ServerPlayer player = context.player();
@@ -442,6 +453,7 @@ public final class FishingReal {
         if (fish instanceof net.minecraft.world.entity.Mob mob && sharkLike(fishKind)) {
             // a real shark, held on the line: no AI until it's landed or breaks free
             mob.setNoAi(true);
+            mob.addTag(HELD_TAG);
         }
         // a heavy fish fights harder, and looks it; one of ours already has its weight, and its size shows it
         float kg;
@@ -466,6 +478,7 @@ public final class FishingReal {
             if (scale != null) {
                 BASE_SCALE.put(fish.getUUID(), (float) scale.getBaseValue());
                 scale.setBaseValue(scale.getBaseValue() * Math.cbrt(FishCatch.pull(fishKind, kg)));
+                fish.addTag(GROWN_TAG);
             }
         }
         player.setAttached(FIGHTING, new FishFight(fishKind, strength, START_PROGRESS, player.level().getGameTime(), lineMetres(player), kg));
@@ -517,11 +530,31 @@ public final class FishingReal {
                     scale.setBaseValue(base);
                 }
             }
+            fish.removeTag(HELD_TAG);
+            fish.removeTag(GROWN_TAG);
             BASE_SCALE.remove(fish.getUUID());
         }
         if (hook != null) {
             hook.discard();
             player.fishing = null;
+        }
+    }
+
+    /** A fish saved mid-fight, loaded with no fight: its mind back and its own size again. */
+    private static void letGo(LivingEntity fish) {
+        if (fish.entityTags().contains(HELD_TAG)) {
+            fish.removeTag(HELD_TAG);
+            if (fish instanceof net.minecraft.world.entity.Mob mob) {
+                mob.setNoAi(false);
+            }
+        }
+        if (fish.entityTags().contains(GROWN_TAG)) {
+            fish.removeTag(GROWN_TAG);
+            net.minecraft.world.entity.ai.attributes.AttributeInstance scale =
+                    fish.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+            if (scale != null) {
+                scale.setBaseValue(scale.getAttribute().value().getDefaultValue());
+            }
         }
     }
 

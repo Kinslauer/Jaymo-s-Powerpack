@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -127,6 +128,13 @@ public final class Pedlars {
 				// (one left from before a restart: gone on his way)
 				entity.discard();
 			}
+		});
+		// (meetings are timed in this world's game time, and its parties are its own: the next world opened in the same game
+		// starts clean, as after a restart)
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			PARTIES.clear();
+			MET.clear();
+			WANDER_MET.clear();
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			Party p = party(entity) ? find(entity.getUUID()) : null;

@@ -1,11 +1,13 @@
 package com.jaymoskingdoms;
 
+import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import java.util.function.Supplier;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -62,8 +64,9 @@ public final class SteamTrades {
 		new Job(() -> Professions.TINKER, TINKERS, SteamTrades::tinkerWares, () -> new ItemStack(Items.IRON_INGOT)),
 		new Job(() -> Professions.ENGINEER, ENGINEERS, SteamTrades::engineerWares, () -> new ItemStack(Items.COAL)));
 
-	/** The day each trader's stall was last stocked. */
-	private static final Map<UUID, Long> STOCKED = new HashMap<>();
+	/** On a trader: the day their stall was last stocked (game day). Saved, so a reload doesn't stock it again. */
+	static final AttachmentType<Long> STOCKED = AttachmentRegistry.create(JaymosKingdoms.id("steam_stall_stocked"),
+		builder -> builder.persistent(Codec.LONG));
 
 	private SteamTrades() {
 	}
@@ -201,8 +204,8 @@ public final class SteamTrades {
 				} else {
 					working.merge(job, 1, Integer::sum);
 				}
-				if (STOCKED.getOrDefault(v.getUUID(), -1L) != day) {
-					STOCKED.put(v.getUUID(), day);
+				if (v.getAttachedOrElse(STOCKED, -1L) != day) {
+					v.setAttached(STOCKED, day);
 					if (v.getOffers().isEmpty()) {
 						v.setOffers(job.wares().get());
 					} else {
@@ -231,7 +234,7 @@ public final class SteamTrades {
 					if (v.getMainHandItem().isEmpty()) {
 						v.setItemSlot(EquipmentSlot.MAINHAND, job.tool().get());
 					}
-					STOCKED.put(v.getUUID(), day);
+					v.setAttached(STOCKED, day);
 					working.merge(job, 1, Integer::sum);
 					level.sendParticles(ParticleTypes.HAPPY_VILLAGER, v.getX(), v.getY() + 2.1, v.getZ(), 5, 0.3, 0.2, 0.3, 0.0);
 					break;

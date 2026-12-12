@@ -4080,3 +4080,33 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - A great axe Better Combat holds two-handed is still the great weapon's. Maces and hammers are unchanged.
 - Axe string picks are now made from the sword's swings; any old pick that no longer fits falls back to the plain swing.
 - Built; not tested in game.
+
+## 0.8.50 (2026-12-12): Take All on your own body puts your gear back as you had it (#3190)
+
+- On your own body, the loot screen's Take All now puts each thing back in the slot it had when you died: armour
+  worn again, the off hand, and the same hotbar and inventory places. The hotbar slot you had picked is picked again.
+- If something else is in a slot now, that item goes wherever there's room, as before. Things other mods left on the
+  body (harness, baubles) still go into the inventory. Other people's bodies are unchanged.
+- Built; not tested in game.
+
+## 0.8.51 (2026-12-12): Vanilla+ combat mode: a tap at a downed foe is a swing, holding executes (#3191)
+
+- In combat mode every click at a foe that was down under a third of its health, or reeling with its posture broken,
+  was taken for an execution: the swing was dropped, and if no execution began nothing happened at all. So after a
+  swing or two knocked a zombie down, the swings stopped showing (Andy, clips 2026-12-11 19-09-59 and 19-10-12).
+- Now a tap there throws the string's next blow as anywhere else (a plain blow, never a heavy). Holding attack on them
+  for 0.3 s starts the execution, and the blow under way is cut as it begins.
+- Out of combat mode nothing changes.
+- Built; not tested in game.
+
+## 0.8.52 (2026-12-12): Freerun moves work straight away in a second world (#3184)
+
+- Vanilla+ freerunning: in single player, after playing one world and opening another in the same game, Long Jump, Leap, Air Roll, Swim Burst and Breach no longer stay locked until the new world's clock passes the old one's. Their last-used times are cleared when the server stops.
+- `pw/freerun/moves/RunMoves` clears `LongJump`, `Breach`, `AirRoll`, `SwimBurst` and `Leap` on `SERVER_STOPPING` (same fix as Powers).
+- Built by CI; not played.
+
+## 0.8.53 (2026-12-12): A hooked fish saved mid-fight swims again after a crash (#3189)
+
+- Vanilla+ fishing: a shark held on the line, or a fish grown to its weight while hooked, no longer stays that way if the game was saved during the fight and then crashed. Before, the shark's AI stayed off for good and the grown fish kept its bigger size.
+- `pw/fishing/FishingReal` tags a hooked fish while the fight lasts (`jaymoskitchen.fish_held`, `jaymoskitchen.fish_grown`); one that loads with a tag and no fight gets its AI back and its normal size (same fix as Powers).
+- Built by CI; not played.
