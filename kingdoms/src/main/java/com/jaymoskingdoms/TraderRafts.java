@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import com.jaymoskingdoms.money.Money;
 import com.jaymoskingdoms.sailing.Crew;
 import com.jaymoskingdoms.sailing.Fleet;
+import com.jaymoskingdoms.seas.SeaTop;
 import com.jaymoskingdoms.sailing.HelmBlock;
 import com.jaymoskingdoms.sailing.SailBlock;
 import com.jaymoskingdoms.sailing.Sailing;
@@ -113,7 +114,7 @@ public final class TraderRafts {
 		boolean alongX = box.getXSpan() >= box.getZSpan();
 		int lo = alongX ? box.minX() : box.minZ(), hi = alongX ? box.maxX() : box.maxZ();
 		int mid = alongX ? (box.minZ() + box.maxZ()) / 2 : (box.minX() + box.maxX()) / 2;
-		int sea = level.getSeaLevel();
+		int sea = SeaTop.at(level, box);
 		for (int step = 1; step <= (hi - lo) / 2; step++) {
 			for (boolean fromLo : new boolean[] {true, false}) {
 				int along = fromLo ? lo + step : hi - step;
@@ -136,7 +137,7 @@ public final class TraderRafts {
 
 	/** Whether there's still a raft in {@code box} (one cast off and sailed away, or sunk, has none). */
 	static boolean afloat(ServerLevel level, BoundingBox box) {
-		int sea = level.getSeaLevel(), found = 0;
+		int sea = SeaTop.at(level, box), found = 0;
 		for (BlockPos p : BlockPos.betweenClosed(box.minX(), Math.max(box.minY(), sea - 2), box.minZ(), box.maxX(), Math.min(box.maxY(), sea + 1), box.maxZ())) {
 			if (deck(level, p) && ++found >= 6) {
 				return true;
