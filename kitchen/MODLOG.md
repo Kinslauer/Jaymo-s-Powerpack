@@ -4110,3 +4110,9 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - Vanilla+ fishing: a shark held on the line, or a fish grown to its weight while hooked, no longer stays that way if the game was saved during the fight and then crashed. Before, the shark's AI stayed off for good and the grown fish kept its bigger size.
 - `pw/fishing/FishingReal` tags a hooked fish while the fight lasts (`jaymoskitchen.fish_held`, `jaymoskitchen.fish_grown`); one that loads with a tag and no fight gets its AI back and its normal size (same fix as Powers).
 - Built by CI; not played.
+
+## 0.8.54 (2026-12-12): birds give raw chicken (#3194)
+
+- **Birds have meat**: a grown bird whose own loot has no food in it (a parrot, crow, pigeon, crane, owl, seagull and the like) now leaves a body holding raw chicken: one for a small bird, two for a big one (at least 0.9 blocks wide or 1.2 tall, such as a crane, an eagle or an emu). Butcher it, crack it with a rock, or eat it raw once that lands. A chick has none; a chicken keeps its own drop. How it died still spoils some, as with any meat.
+- Classes: `corpse/Corpses` (`birdMeat`, called in `spawnCorpse`).
+- Built in CI; not played. Check: shoot a parrot or pigeon, butcher the body with an axe or knife, and see raw chicken come out.
