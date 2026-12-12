@@ -159,6 +159,7 @@ public final class FinisherClient {
 		}
 		if (heave && minecraft.gui.screen() == null && ClientPlayNetworking.canSend(ExecutionLock.Struggle.TYPE)) {
 			ClientPlayNetworking.send(new ExecutionLock.Struggle());
+			com.jaymospowers.client.FirstPersonArms.heaved();
 		}
 	}
 

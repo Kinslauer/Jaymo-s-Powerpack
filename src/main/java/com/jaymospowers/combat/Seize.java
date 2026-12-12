@@ -160,6 +160,39 @@ public final class Seize {
 	public static final AttachmentType<Grab> GRAB = AttachmentRegistry.create(JaymosPowers.id("grapple"),
 		builder -> builder.syncWith(Grab.CODEC, AttachmentSyncPredicate.all()));
 
+	/**
+	 * The blows thrown from a hold, for their animations (Andy, Vanilla+ 2026-12-11: "no animation for attacks while
+	 * grabbed"; brought to Reason 2026-12-12).
+	 */
+	public static final int BLOW_JAB = 0, BLOW_PUNCH = 1, BLOW_SLAM = 2;
+	/** How long each blow's motion plays (ticks): the jab's snap, the punch's drive and follow-through, the slam's drive down. */
+	public static final int[] BLOW_TICKS = {6, 9, 9};
+
+	/**
+	 * On the grappler (synced to everyone): the last blow thrown from the hold ({@link #BLOW_JAB}, {@link #BLOW_PUNCH},
+	 * {@link #BLOW_SLAM}) and when (game time). Kept after the hold ends, so a punch or slam that lets go still plays out;
+	 * the client's GrapplePose and first-person hands (FirstPersonArms) play it for {@link #BLOW_TICKS}.
+	 */
+	public record Blow(int kind, long at) {
+		public static final StreamCodec<ByteBuf, Blow> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Blow::kind, ByteBufCodecs.VAR_LONG, Blow::at,
+			Blow::new);
+
+		/** How far through its motion the blow is at {@code now} (0 to 1), or -1 once it's over. */
+		public float progress(float now) {
+			int ticks = BLOW_TICKS[Math.floorMod(this.kind, BLOW_TICKS.length)];
+			float t = (now - this.at) / ticks;
+			return t < 0.0F || t >= 1.0F ? -1.0F : t;
+		}
+	}
+
+	public static final AttachmentType<Blow> BLOW = AttachmentRegistry.create(JaymosPowers.id("grapple_blow"),
+		builder -> builder.syncWith(Blow.CODEC, AttachmentSyncPredicate.all()));
+
+	/** The blow {@code holder} throws now, for its animation. */
+	private static void blow(ServerPlayer holder, int kind) {
+		holder.setAttached(BLOW, new Blow(kind, holder.level().getGameTime()));
+	}
+
 	/** Client to server, while holding: attack ({@code button} 0) or use (1) went down or came up. */
 	public record Press(int button, boolean down) implements CustomPacketPayload {
 		public static final Type<Press> TYPE = new Type<>(JaymosPowers.id("grapple_press"));
@@ -853,6 +886,7 @@ public final class Seize {
 		switch (kind) {
 			case RAPIER, DAGGER -> {
 				// run through: the whole edge and more, and the foe slides off the blade where it stands
+				blow(holder, BLOW_PUNCH);
 				holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 				release(holder, foe, state, ahead.x * 0.05, 0.0, ahead.z * 0.05);
 				float edge = (float) Math.max(1.0, holder.getAttributeValue(Attributes.ATTACK_DAMAGE));
@@ -861,6 +895,7 @@ public final class Seize {
 			}
 			case AXE -> {
 				// the beard hooked round the neck: dragged in and down at your feet, and left stunned there
+				blow(holder, BLOW_SLAM);
 				holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 				release(holder, foe, state, -ahead.x * HOOK_PULL, -SLAM_DOWN * 0.6, -ahead.z * HOOK_PULL);
 				foe.hurtServer(level, holder.damageSources().playerAttack(holder), fist(holder, Mth.lerp(power, SLAM_MIN, SLAM_MAX)));
@@ -871,6 +906,7 @@ public final class Seize {
 			}
 			case SWORD, GREATSWORD -> {
 				// the pommel in the face: rocked back and dazed
+				blow(holder, BLOW_PUNCH);
 				holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 				double speed = Mth.lerp(power, PUNCH_SPEED_MIN, PUNCH_SPEED_MAX) * 0.6;
 				release(holder, foe, state, ahead.x * speed, PUNCH_LIFT * 0.5, ahead.z * speed);
@@ -898,6 +934,7 @@ public final class Seize {
 		}
 		state.jabReady = now + JAB_GAP;
 		ServerLevel level = holder.level();
+		blow(holder, BLOW_JAB);
 		holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		foe.hurtServer(level, holder.damageSources().playerAttack(holder), fist(holder, JAB_DAMAGE));
 		level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.9F, 1.1F);
@@ -905,6 +942,7 @@ public final class Seize {
 
 	private static void punch(ServerPlayer holder, LivingEntity foe, State state, float power) {
 		ServerLevel level = holder.level();
+		blow(holder, BLOW_PUNCH);
 		holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		Vec3 ahead = Vec3.directionFromRotation(0.0F, holder.getYRot());
 		double speed = Mth.lerp(power, PUNCH_SPEED_MIN, PUNCH_SPEED_MAX);
@@ -917,6 +955,7 @@ public final class Seize {
 	/** The slam comes down: driven into the ground, hurt, and left stunned where it lies. */
 	private static void slamDown(ServerPlayer holder, LivingEntity foe, State state) {
 		ServerLevel level = holder.level();
+		blow(holder, BLOW_SLAM);
 		holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		Vec3 ahead = Vec3.directionFromRotation(0.0F, holder.getYRot());
 		release(holder, foe, state, ahead.x * 0.15, -SLAM_DOWN, ahead.z * 0.15);

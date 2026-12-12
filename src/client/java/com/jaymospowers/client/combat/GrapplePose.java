@@ -19,6 +19,11 @@ import net.minecraft.world.phys.Vec3;
  * straining. Closing on air ({@link Seize#MISS}) the hands clap together past each other and the body stumbles forward.
  * Holding: winding a punch draws the main fist back while the other hand keeps hold; winding a throw or heaving up a slam
  * takes both arms up over the shoulder; the springs ({@link PoseBlend}) carry the arms through when it lets go.
+ * <p>
+ * (Vanilla+, Andy 2026-12-11: "no animation for attacks while grabbed") The blows thrown from the hold play their own motion
+ * ({@link Seize#BLOW}): a jab snaps the main fist out at the foe and back to its hold, a punch drives the main arm straight
+ * through as the other hand lets go and comes back to the chest, and a slam drives both arms down from over the head with the
+ * body bent into it. The punch and the slam play on after the hold ends.
  */
 public final class GrapplePose {
 	/** How far the reach turns the chest (radians at the most) and leans into it. */
@@ -50,13 +55,26 @@ public final class GrapplePose {
 		}
 		Entity self = minecraft.level.getEntity(avatar.id);
 		Seize.Grab grab = self == null ? null : self.getAttached(Seize.GRAB);
-		boolean on = grab != null && avatar.deathTime <= 0.0F;
+		Seize.Blow blow = self == null ? null : self.getAttached(Seize.BLOW);
+		float blowNow = minecraft.level.getGameTime() + (avatar.ageInTicks - (float) Math.floor(avatar.ageInTicks));
+		float blowT = blow == null ? -1.0F : blow.progress(blowNow);
+		boolean on = (grab != null || blowT >= 0.0F) && avatar.deathTime <= 0.0F;
 		PoseBlend.Track track = BLEND.track(avatar.id, on);
 		if (track == null) {
 			return;
 		}
 		if (!on) {
 			track.apply(humanoid, null);
+			return;
+		}
+		boolean after = blowT >= 0.0F && blow.kind() != Seize.BLOW_JAB;
+		if (grab == null || after && grab.phase() != Seize.HOLD && grab.phase() != Seize.SLAM) {
+			// the hold has let go on a punch or a slam: its motion plays out
+			if (after) {
+				blowAfter(humanoid, avatar, track, blow.kind(), blowT);
+			} else {
+				track.apply(humanoid, null);
+			}
 			return;
 		}
 		Entity foe = minecraft.level.getEntity(grab.target());
@@ -141,8 +159,54 @@ public final class GrapplePose {
 		} else {
 			f.mix(offArm, FREE_ARM, 0.0F, -side * FREE_OUT, open);
 		}
+		if (blowT >= 0.0F && blow.kind() == Seize.BLOW_JAB && grab.phase() == Seize.HOLD) {
+			// the jab: the main fist snapped out at it, past where it held, and back onto it
+			float snap = jabCurve(blowT);
+			f.set(mainArm, Mth.lerp(snap, mainX, reachX - JAB_REACH), Mth.lerp(snap, mainY, aimY - turn), 0.0F);
+			f.add(PoseBlend.HIP_YAW, -mainSide * JAB_TWIST * snap);
+		}
 		f.add(PoseBlend.HEAD, -lean);
 		f.add(PoseBlend.HEAD + 1, -turn * close);
+		track.apply(humanoid, f);
+	}
+
+	/** The jab's thrust: out fast over the first third, back over the rest (0 to 1 and back). */
+	static float jabCurve(float t) {
+		return t < 0.3F ? PoseBlend.smooth(t / 0.3F) : 1.0F - PoseBlend.smooth((t - 0.3F) / 0.7F);
+	}
+
+	/** How much further out the jab reaches than the hold (radians of arm pitch), and the shoulder it turns in with it. */
+	static final float JAB_REACH = 0.3F, JAB_TWIST = 0.25F;
+	/** The punch: the main arm driven straight out at shoulder height and a little in, the hips turned into it. */
+	static final float PUNCH_PITCH = -Mth.HALF_PI - 0.1F, PUNCH_IN = 0.15F, PUNCH_TWIST = 0.4F;
+	/** The punch's other hand, let go and brought back to the chest. */
+	static final float GUARD_PITCH = -1.0F, GUARD_IN = 0.45F;
+	/** The slam: both arms driven down from over the head to low ahead, and the bend into it. */
+	static final float SLAM_LOW = -0.6F, SLAM_BEND = 0.35F;
+
+	/** A punch or a slam that let go of the hold: its motion, from where the hold left the arms. */
+	private static void blowAfter(HumanoidModel<?> humanoid, AvatarRenderState avatar, PoseBlend.Track track, int kind, float t) {
+		boolean right = avatar.mainArm != HumanoidArm.LEFT;
+		int mainArm = right ? PoseBlend.RIGHT_ARM : PoseBlend.LEFT_ARM, offArm = right ? PoseBlend.LEFT_ARM : PoseBlend.RIGHT_ARM;
+		float mainSide = mainArm == PoseBlend.RIGHT_ARM ? 1.0F : -1.0F, offSide = -mainSide;
+		PoseBlend.Frame f = new PoseBlend.Frame(humanoid);
+		if (kind == Seize.BLOW_PUNCH) {
+			// out hard over the first quarter, held through, eased back over the last half
+			float out = t < 0.25F ? PoseBlend.smooth(t / 0.25F) : t < 0.5F ? 1.0F : 1.0F - PoseBlend.smooth((t - 0.5F) / 0.5F);
+			f.mix(mainArm, PUNCH_PITCH, -mainSide * PUNCH_IN, 0.0F, out);
+			f.mix(offArm, GUARD_PITCH, -offSide * GUARD_IN, 0.0F, out);
+			f.set(PoseBlend.HIP_YAW, -mainSide * PUNCH_TWIST * out);
+			f.set(PoseBlend.HIP_PITCH, 0.08F * out);
+		} else {
+			// down from over the head over the first third, the bend held, then eased back up
+			float down = PoseBlend.smooth(Math.min(1.0F, t / 0.35F));
+			float stay = t < 0.6F ? 1.0F : 1.0F - PoseBlend.smooth((t - 0.6F) / 0.4F);
+			float pitch = Mth.lerp(down, OVERHEAD, SLAM_LOW);
+			f.mix(mainArm, pitch, -mainSide * SPREAD, 0.0F, stay);
+			f.mix(offArm, pitch, -offSide * SPREAD, 0.0F, stay);
+			f.set(PoseBlend.HIP_PITCH, SLAM_BEND * down * stay);
+			f.add(PoseBlend.HEAD, -SLAM_BEND * 0.5F * down * stay);
+		}
 		track.apply(humanoid, f);
 	}
 }
