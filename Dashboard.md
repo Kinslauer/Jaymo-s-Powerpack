@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 00:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 01:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3253 Vanilla+ carry action card; sneak + tap right-click searches a body you hold (Kitchen, 2026-12-12)
 - [ ] #3252 The crosshair cue's dots form the blow's arrow (Vanilla+) (Kitchen, 2026-12-12)
 - [ ] #3251 Hang from a ship's rail under sail (with Powers) (Kingdoms, 2026-12-12)
 - [ ] #3250 Hang from a ship's rail while she's under sail, and pull yourself up onto her deck (Powers, 2026-12-12)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3190 Take All on your own body puts your gear back as you had it (Kitchen, 2026-12-12)
 - [ ] #3189 A hooked fish saved mid-fight swims again after a crash (Kitchen, 2026-12-12)
 - [ ] #3188 A hooked fish saved mid-fight swims again after a crash (Powers, 2026-12-12)
-- [ ] #3187 A husk saved while digging under is buried when it loads, not frozen (Powers, 2026-12-12)
-- …and 1363 older ones.
+- …and 1364 older ones.
 
 ## Health
 
