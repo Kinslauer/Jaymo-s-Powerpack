@@ -177,8 +177,8 @@ public final class ZFighterStickyBind {
 		net.minecraft.world.entity.player.Input keys = target.getLastClientInput();
 		if (keys != null && keys.jump()) curr |= 2;
 		if (keys != null && (keys.forward() || keys.backward() || keys.left() || keys.right())) curr |= 4;
-		// a swing (a fresh one starts the arm's swing over)
-		if (target.swinging && target.swingTime <= 1) curr |= 8;
+		// a swing (the arm swinging; a new swing counts once the last one has finished)
+		if (target.isSwinging()) curr |= 8;
 		int pressed = curr & ~prev; // edges: newly pressed this tick
 		target.setAttached(MASH_STATE, curr);
 		if (pressed != 0) {
