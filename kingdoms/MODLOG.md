@@ -24730,3 +24730,10 @@ Built in CI; not played.
 - **Diagnostics**: when the server ignores a hail (a talk wheel's Mean, Funny or Friendly pick, or one from the social lock), it writes one line to the server log saying why: too soon after the last one, no one held or talked to, they can't hear it (distance, line of sight, asleep, no AI and the like), or it isn't something they can be told now. Nothing changes in game. Added after Antagonize and Mock did nothing in a talk on the Deck with no error anywhere.
 - `Hails.ignored`.
 - Built in CI; not played.
+
+## 0.19.78 (2026-12-12): Hang from a ship's rail under sail (with Powers) (#3251)
+
+- Andy (2026-12-12), asking for the part cut from the ship climb: "CAN YOU MAKE THIS POSSIBLE?"
+- Powers' ledge hang and climb on a ship's rail under sail go along with her: `PowersCompat#shipWalls` also hands Powers `PowersCompat#carrierAt` (`FreerunWalls.carrier`), which takes each point of the hold, as it was on her when you caught her rail, to where she's carried it since (her turns included).
+- Needs Powers' side (its own PR); nothing changes without Powers.
+- Built in CI only (this machine can't reach Fabric's maven); not played.
