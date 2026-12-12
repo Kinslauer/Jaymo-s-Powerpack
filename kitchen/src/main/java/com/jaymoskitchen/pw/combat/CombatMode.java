@@ -407,7 +407,7 @@ public final class CombatMode {
 	/** The attack key in combat mode: the next blow now, or as soon as it may go. */
 	private static void clicked(ServerPlayer player, int target) {
 		if (!CombatStance.on(player) || player.isSpectator() || cantFight(player)
-			|| com.jaymoskitchen.pw.power.darktide.DarktideStatus.stunned(player)) {
+			|| com.jaymoskitchen.pw.power.darktide.DarktideStatus.stunned(player) || com.jaymoskitchen.pw.core.finisher.Finishers.busy(player)) {
 			return;
 		}
 		State state = state(player);
@@ -481,7 +481,8 @@ public final class CombatMode {
 		if (state == null) {
 			return;
 		}
-		if (!CombatStance.on(player) || cantFight(player)) {
+		// (an execution begun by holding attack on someone down cuts the blow the click threw)
+		if (!CombatStance.on(player) || cantFight(player) || com.jaymoskitchen.pw.core.finisher.Finishers.busy(player)) {
 			if (swing != null && !swing.landed) {
 				cut(player, state);
 			}

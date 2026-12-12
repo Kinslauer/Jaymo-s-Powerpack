@@ -43,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  * crosshair), and the key held makes it a heavy; Jump held with it is the launcher (its jump is left out, {@link
  * #launcherHold}). Holding the key never throws another blow.</li>
  * <li>The click is still vanilla's (and our other moves') where the string has nothing to do ({@link #yieldsAttack}): in
- * the air, digging a block with no fight about (a weapon only one it's the tool for), sneaking, at someone helpless, a flail or whip, a couched spear, an item
+ * the air, digging a block with no fight about (a weapon only one it's the tool for), sneaking, a flail or whip, a couched spear, an item
  * in use or a guard up, on a ledge, in a grapple, or a bash held. Our own attack callbacks run first ({@link
  * #BEFORE_CLASH}).</li>
  * </ul>
@@ -71,7 +71,7 @@ public final class CombatModeClient {
 	private static boolean on, playerOn;
 	/** {@link #yieldsAttack}, worked out once a tick. */
 	private static long yieldTick = Long.MIN_VALUE;
-	private static boolean yieldCached;
+	private static boolean yieldCached, helplessCached;
 	/** What the server was last told: the attack key held, Jump with it, and combat mode on. */
 	private static boolean heldSent, heldJumpSent, stanceSent;
 
@@ -145,7 +145,8 @@ public final class CombatModeClient {
 
 	/** The attack key: in combat mode, and where the string has something to do, the next blow (vanilla's attack and digging stand aside). */
 	private static boolean attack(Minecraft minecraft, LocalPlayer player, int clicks) {
-		if (!on || yieldsAttack()) {
+		// (at someone helpless the click is still a blow, a plain one: held there, it's the execution's: FinisherClient)
+		if (!on || yieldsClick()) {
 			return false;
 		}
 		if (clicks > 0 && ClientPlayNetworking.canSend(CombatMode.Blow.TYPE)) {
@@ -165,8 +166,22 @@ public final class CombatModeClient {
 		return aimed != null && aimed.isAlive() ? aimed.getId() : CombatMode.NO_TARGET;
 	}
 
-	/** Whether the attack key is ours (or vanilla's) just now rather than the string's. See the class note for the list. */
+	/**
+	 * Whether the attack key held is ours (or vanilla's) just now rather than the string's: {@link #yieldsClick}, or the
+	 * crosshair on someone helpless, where holding it is the execution's (so the blow a click there throws is never made a
+	 * heavy). See the class note for the list.
+	 */
 	public static boolean yieldsAttack() {
+		return yieldsClick() || helplessCached;
+	}
+
+	/**
+	 * Whether a click is ours (or vanilla's) just now rather than the string's next blow. A click at someone helpless is
+	 * still a blow (Andy, Vanilla+ 2026-12-11: "COMBAT MODE IS still broken, after a swing or two the animations no longer
+	 * show": a foe knocked down under a third of its health, or with its posture broken, took every click for an
+	 * execution, and a tap there drew nothing); only holding it executes ({@code FinisherClient#EXECUTE_HOLD}).
+	 */
+	public static boolean yieldsClick() {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
 		if (player == null || minecraft.level == null) {
@@ -176,6 +191,7 @@ public final class CombatModeClient {
 		if (now != yieldTick) {
 			yieldTick = now;
 			yieldCached = yields(minecraft, player);
+			helplessCached = FinisherClient.aimingAtHelpless(minecraft);
 		}
 		return yieldCached;
 	}
@@ -183,7 +199,7 @@ public final class CombatModeClient {
 	private static boolean yields(Minecraft minecraft, LocalPlayer player) {
 		ItemStack main = player.getMainHandItem();
 		return player.isShiftKeyDown() || airTicks >= AIR_TICKS || player.getAbilities().flying || digging(minecraft, player, main)
-			|| FinisherClient.aimingAtHelpless(minecraft) || Lash.isFlail(main.getItem()) || Lash.isWhip(main) || SpearCouch.spear(main)
+			|| Lash.isFlail(main.getItem()) || Lash.isWhip(main) || SpearCouch.spear(main)
 			|| player.isUsingItem() || Guard.raised(player) || Ledge.onLedge(player) || com.jaymoskitchen.pw.combat.Seize.grappling(player)
 			|| BashClient.holdsAttack(minecraft) || ShieldBangClient.holdsAttack(minecraft);
 	}
