@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 21:10). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 21:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #3209 Illager-born: what's held stays in the hand (Kingdoms, 2026-12-12)
+- [ ] #3206 Life story: monster births leave the birthplace page, the "Raised by another people" card keeps three (Kingdoms, 2026-12-12)
 - [ ] #3204 Life story: monster bloods hidden, their look text, one button style on MCA's editor (Kingdoms, 2026-12-12)
 - [ ] #3203 Execution camera (Powers, Kitchen, 2026-12-12)
 - [ ] #3202 raised faces stay on a severed head (Kingdoms, 2026-12-12)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3139 Foes waiting their turn swing again after a reload (Kitchen, 2026-12-11)
 - [ ] #3138 Foes waiting their turn swing again after a reload (Powers, 2026-12-11)
 - [ ] #3137 Crowd fights hold their turns when players are in different dimensions (Kitchen, 2026-12-11)
-- [ ] #3136 Crowd fights hold their turns when players are in different dimensions (Powers, 2026-12-11)
-- …and 1348 older ones.
+- …and 1349 older ones.
 
 ## Health
 
