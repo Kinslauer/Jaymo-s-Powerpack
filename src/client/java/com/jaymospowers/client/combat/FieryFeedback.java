@@ -115,7 +115,15 @@ public final class FieryFeedback {
 			return;
 		}
 		switch (action) {
+			case "rebound" -> {
+				if (entity == minecraft.player) {
+					BlockJolt.rebound();
+				}
+			}
 			case "guard" -> {
+				if (entity == minecraft.player) {
+					BlockJolt.guard(strength);
+				}
 				sound(entity, "metal_guard", 0.75F, 0.8F + entity.getRandom().nextFloat() * 0.3F);
 				ClashFxClient.fierySparks(entity, contact(entity), false, 5);
 			}

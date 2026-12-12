@@ -107,11 +107,14 @@ public final class ActionWheelScreen extends Screen {
 		// (Andy's Vanilla+ pick, 2026-12-12, for both packs) the execution camera's switch
 		EXEC_VIEW = 36,
 		// (Andy, 2026-12-12: "there should be a gesture to tie your hair up like this villager did")
-		TIE_HAIR = 37;
+		TIE_HAIR = 37,
+		// (Andy, 2026-12-12: "a new stance skill on the wheel that you save strings to... in the ] menu allows for it to swap
+		// mid fight") saved strings, worn and swapped from a small wheel of their own (client.combat.StanceWheelScreen)
+		STANCES = 38;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
 		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog", "pull_out", "stranger_gift", "spirit_command", "spirit_guard", "spirit_ready",
-		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair"};
+		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair", "stances"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -133,7 +136,7 @@ public final class ActionWheelScreen extends Screen {
 	/** Every slot of a slice, clockwise from the top, before what the player can't use is left out. */
 	private static final int[][] SECTION_SLOTS = {
 		// (Andy, 2026-12-10: strings and styles "only as a tab in the H character menu", so the String slot is gone)
-		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP, EXEC_VIEW},
+		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP, STANCES, EXEC_VIEW},
 		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		// (Andy, 2026-12-12, of Tie hair: "put it in the utility section")
 		{HORSE, DOG, SCOUTER, DARKVISION, PULL_OUT, TIE_HAIR}};
@@ -166,7 +169,7 @@ public final class ActionWheelScreen extends Screen {
 	 */
 	private static int lastMenu = -1;
 	/** The slots that open a menu of their own. */
-	private static final java.util.Set<Integer> MENUS = java.util.Set.of(NANITES, EXPRESSIONS, SCOUTER, ARSENAL_PLACES, HORSE, DOG);
+	private static final java.util.Set<Integer> MENUS = java.util.Set.of(NANITES, EXPRESSIONS, SCOUTER, ARSENAL_PLACES, HORSE, DOG, STANCES);
 
 	private final KeyMapping key;
 	/** {@link #MAIN}, a slice, or {@link #POWERS}. */
@@ -310,6 +313,7 @@ public final class ActionWheelScreen extends Screen {
 				&& ((java.util.function.Predicate<Object>) has).test(player);
 			case COMBAT -> ComboClashClient.present();
 			case WEAPON_STRING -> com.jaymospowers.compat.KingdomsCompat.knowsForms(player);
+			case STANCES -> com.jaymospowers.client.combat.StringsStylesScreen.available(player);
 			case HORSE -> horse(player);
 			case DOG -> dog(player);
 			case STRANGER_GIFT -> com.jaymospowers.core.StrangerGift.has(player);
@@ -515,6 +519,7 @@ public final class ActionWheelScreen extends Screen {
 			case COMBAT -> Items.IRON_SWORD;
 			case GRIP -> Items.IRON_AXE;
 			case WEAPON_STRING -> Items.WRITABLE_BOOK;
+			case STANCES -> Items.ARMOR_STAND;
 			case PULL_OUT -> Items.ARROW;
 			case SIT -> Items.OAK_STAIRS;
 			case LIE_DOWN -> Items.CAMPFIRE;
@@ -788,6 +793,13 @@ public final class ActionWheelScreen extends Screen {
 			ZFighterScouterModesClient.toggleLast(player);
 			return;
 		}
+		if (last() == STANCES) {
+			// (mid fight) the next saved stance, without the wheel
+			if (com.jaymospowers.client.combat.StringsStylesScreen.available(player)) {
+				com.jaymospowers.client.combat.StanceWheelScreen.next(player);
+			}
+			return;
+		}
 		use(player, last());
 	}
 
@@ -881,6 +893,7 @@ public final class ActionWheelScreen extends Screen {
 			case TIE_HAIR -> ClientPlayNetworking.send(new Emotes.Play(Emotes.TIE_HAIR));
 			// (on the next tick: this screen is still closing)
 			case EXPRESSIONS -> Minecraft.getInstance().schedule(ExpressionWheelScreen::open);
+			case STANCES -> Minecraft.getInstance().schedule(com.jaymospowers.client.combat.StanceWheelScreen::open);
 			case SCOUTER -> {
 				if (ZFighterScouter.wearing(player)) {
 					Minecraft.getInstance().schedule(ScouterModeWheelScreen::open);

@@ -29,11 +29,15 @@ import net.minecraft.world.item.ItemStack;
  * Better Combat is "Better Combat" by ZsoltMolnarrr; nothing of it is copied, only its API called. Only ever loaded with it.
  */
 public final class BetterCombatClash {
-	/** Server to the swinger: play this Better Combat attack animation on yourself ({@code length} ticks, peaking at {@code upswing}). */
-	public record Swing(String animation, boolean twoHanded, float length, float upswing) implements CustomPacketPayload {
+	/**
+	 * Server to the swinger: play this Better Combat attack animation on yourself ({@code length} ticks, peaking at
+	 * {@code upswing}), in both hands, or with the off hand of a pair ({@code offHand}).
+	 */
+	public record Swing(String animation, boolean twoHanded, float length, float upswing, boolean offHand) implements CustomPacketPayload {
 		public static final Type<Swing> TYPE = new Type<>(JaymosPowers.id("combo_clash_bc_swing"));
 		public static final StreamCodec<ByteBuf, Swing> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Swing::animation,
-			ByteBufCodecs.BOOL, Swing::twoHanded, ByteBufCodecs.FLOAT, Swing::length, ByteBufCodecs.FLOAT, Swing::upswing, Swing::new);
+			ByteBufCodecs.BOOL, Swing::twoHanded, ByteBufCodecs.FLOAT, Swing::length, ByteBufCodecs.FLOAT, Swing::upswing,
+			ByteBufCodecs.BOOL, Swing::offHand, Swing::new);
 
 		@Override
 		public Type<Swing> type() {
@@ -167,6 +171,43 @@ public final class BetterCombatClash {
 			if (attacks == null || attacks.length == 0) {
 				return null;
 			}
+			// (2026-12-12) a blow thrown out of a bind, after a guard turned the last one: the manuals' answer for the weapon
+			// (com.jaymospowers.combat.Bind), drawn whole-body, landing a little harder
+			String technique = com.jaymospowers.combat.Bind.take(player);
+			if (technique != null) {
+				int impact = Math.max(1, blow.impact());
+				float upswing = net.minecraft.util.Mth.clamp(TECHNIQUE_PEAK, 0.1F, 0.9F);
+				send(player, JaymosPowers.MOD_ID + ":" + technique, true, false, impact / upswing, upswing, impact,
+					BetterCombatWeapons.reach(player, held));
+				float share = com.jaymospowers.combat.Bind.BONUS;
+				return (double) (technique.equals("fiery_offhand_cut") ? share * com.jaymospowers.combat.DualWield.offShare(player) : share);
+			}
+			// (2026-12-12) a pair swings hand about: every other light blow is the off hand's, with its own attacks if Better
+			// Combat knows it (com.jaymospowers.combat.DualWield)
+			boolean pair = com.jaymospowers.combat.DualWield.pair(player);
+			boolean off = pair && !blow.fourth() && Math.floorMod(OFF_TURN.merge(player.getUUID(), 1, Integer::sum), 2) == 0;
+			if (!pair) {
+				OFF_TURN.remove(player.getUUID());
+			}
+			if (off) {
+				ItemStack second = player.getOffhandItem();
+				net.bettercombat.api.WeaponAttributes offAttributes;
+				try {
+					offAttributes = net.bettercombat.logic.WeaponRegistry.getAttributes(second);
+				} catch (RuntimeException e) {
+					offAttributes = null;
+				}
+				net.bettercombat.api.WeaponAttributes.Attack[] offAttacks = offAttributes == null ? null : offAttributes.attacks();
+				net.bettercombat.api.WeaponAttributes.Attack[] from = offAttacks == null || offAttacks.length == 0 ? attacks : offAttacks;
+				net.bettercombat.api.WeaponAttributes.Attack attack = from[Math.floorMod(OFF_TURN.get(player.getUUID()) / 2, Math.max(1, from.length - 1))];
+				String animation = attack.animation();
+				if (animation != null && !animation.isEmpty()) {
+					int impact = Math.max(1, blow.impact());
+					float upswing = (float)net.minecraft.util.Mth.clamp(attack.upswing(), 1.0 / MAX_LENGTH_SHARE, 1.0 / MIN_LENGTH_SHARE);
+					send(player, animation, false, true, impact / upswing, upswing, impact, BetterCombatWeapons.reach(player, second));
+					return attack.damageMultiplier() * com.jaymospowers.combat.DualWield.offShare(player);
+				}
+			}
 			int light = Math.max(1, attacks.length - 1);
 			int finisher = finisher(attacks);
 			net.bettercombat.api.WeaponAttributes.Attack attack;
@@ -179,7 +220,7 @@ public final class BetterCombatClash {
 				Fiery extra = extras.get(picked - attacks.length);
 				int impact = Math.max(1, blow.impact());
 				float upswing = net.minecraft.util.Mth.clamp(extra.peak() / extra.length(), 0.1F, 0.9F);
-				send(player, JaymosPowers.MOD_ID + ":" + extra.clip(), attributes.isTwoHanded(), impact / upswing, upswing, impact,
+				send(player, JaymosPowers.MOD_ID + ":" + extra.clip(), attributes.isTwoHanded(), false, impact / upswing, upswing, impact,
 					BetterCombatWeapons.reach(player, held));
 				return 1.0;
 			}
@@ -200,15 +241,20 @@ public final class BetterCombatClash {
 			int impact = Math.max(1, blow.impact());
 			float upswing = (float)net.minecraft.util.Mth.clamp(attack.upswing(), 1.0 / MAX_LENGTH_SHARE, 1.0 / MIN_LENGTH_SHARE);
 			float length = impact / upswing;
-			send(player, animation, attributes.isTwoHanded(), length, upswing, impact, BetterCombatWeapons.reach(player, held));
+			send(player, animation, attributes.isTwoHanded(), false, length, upswing, impact, BetterCombatWeapons.reach(player, held));
 			return attack.damageMultiplier();
 		}
 
-		/** Draws {@code animation} as {@code player}'s swing for everyone watching and for the swinger, its blow {@code impact} ticks in. */
-		private static void send(ServerPlayer player, String animation, boolean twoHanded, float length, float upswing, int impact, double range) {
+		/**
+		 * Draws {@code animation} as {@code player}'s swing for everyone watching and for the swinger, its blow {@code impact}
+		 * ticks in: in both hands, the main hand, or the off hand of a pair.
+		 */
+		private static void send(ServerPlayer player, String animation, boolean twoHanded, boolean offHand, float length, float upswing, int impact,
+			double range) {
 			com.jaymospowers.combat.IncomingBlows.swing(player, impact, range);
 			net.bettercombat.network.Packets.AttackAnimation packet = new net.bettercombat.network.Packets.AttackAnimation(player.getId(),
-				twoHanded ? net.bettercombat.logic.AnimatedHand.TWO_HANDED : net.bettercombat.logic.AnimatedHand.MAIN_HAND, animation,
+				twoHanded ? net.bettercombat.logic.AnimatedHand.TWO_HANDED
+					: offHand ? net.bettercombat.logic.AnimatedHand.OFF_HAND : net.bettercombat.logic.AnimatedHand.MAIN_HAND, animation,
 				length, upswing, (float)range, impact, net.bettercombat.network.Packets.SwingParticles.EMPTY);
 			for (ServerPlayer viewer : net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(player)) {
 				if (viewer != player && net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(viewer, net.bettercombat.network.Packets.AttackAnimation.PACKET_ID)) {
@@ -216,7 +262,7 @@ public final class BetterCombatClash {
 				}
 			}
 			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, Swing.TYPE)) {
-				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, twoHanded, length, upswing));
+				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, twoHanded, length, upswing, offHand));
 			}
 		}
 
@@ -233,12 +279,16 @@ public final class BetterCombatClash {
 				}
 			}
 			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, Swing.TYPE)) {
-				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, true, length, upswing));
+				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, true, length, upswing, false));
 			}
 		}
 
 		/** Where each player's light blows stand in their weapon's attacks. */
 		private static final Map<UUID, Integer> STEP = new HashMap<>();
+		/** Each player's blows with a pair in hand: every other one is the off hand's. */
+		private static final Map<UUID, Integer> OFF_TURN = new HashMap<>();
+		/** Where a technique from the bind peaks in its clip ({@code tools/gen_weapon_stances.py}: about 0.4 s of 1 s). */
+		static final float TECHNIQUE_PEAK = 0.4F;
 
 		/**
 		 * Our combos ({@code tools/combat_animations.py}) whose attacks added for string picks come after the finisher: a saved

@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
 import net.minecraft.core.Direction;
@@ -116,6 +117,13 @@ public final class MobRagdolls {
 				knock(mob, source);
 			} else if (HeavyHits.heavy(mob, source, baseDamage, damageTaken) && npcFloored(mob, source)) {
 				knock(mob, source);
+			}
+		});
+		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+			if (entity instanceof Mob mob && LIMPS.get(mob) instanceof Limp limp) {
+				// a limp mob leaving the level: killed, discarded, its chunk unloaded or changed dimension
+				GrabDebug.LOG.info("[grab] server: limp {} unloaded, reason {}, at {}, held {}", GrabDebug.who(mob),
+					mob.getRemovalReason(), GrabDebug.at(mob.position()), limp.gripped);
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -322,6 +330,10 @@ public final class MobRagdolls {
 			GetUp.clear(mob);
 			mob.setAttached(LIMP, true);
 			LIMPS.put(mob, limp);
+			double hx = both ? (rx + lx) * 0.5 : rx, hy = both ? (ry + ly) * 0.5 : ry, hz = both ? (rz + lz) * 0.5 : rz;
+			GrabDebug.LOG.info("[grab] server: {} goes limp in the hands at {}, hands {} and {}, hand middle {} blocks from its feet, "
+				+ "rig {}, both hands {}", GrabDebug.who(mob), GrabDebug.at(mob.position()), GrabDebug.at(rx, ry, rz),
+				GrabDebug.at(lx, ly, lz), GrabDebug.blocks(mob.position().distanceTo(new Vec3(hx, hy, hz))), rig.shape, both);
 		} else if (!limp.gripped) {
 			// already ragdolling on the ground: wake and pull cleanly into the hands instead of fighting residual slide
 			limp.body.wake();
@@ -498,6 +510,11 @@ public final class MobRagdolls {
 		if ((!knockedOut && mob.entityTags().contains(DOWNED_TAG)) || mob.entityTags().contains(FINISHING_TAG) || mob.isInWater()
 			|| mob.isInLava() || mob.isPassenger()) {
 			// downed (Powers draws it lying its own way unless knocked out), in water, or picked up: let go of the ragdoll
+			if (limp.gripped) {
+				GrabDebug.LOG.info("[grab] server: held {} lets go of its ragdoll at {}: downed {}, finishing {}, water {}, lava {}, "
+					+ "riding {}", GrabDebug.who(mob), GrabDebug.at(mob.position()), mob.entityTags().contains(DOWNED_TAG),
+					mob.entityTags().contains(FINISHING_TAG), mob.isInWater(), mob.isInLava(), mob.isPassenger());
+			}
 			return false;
 		}
 		RagdollBody body = limp.body;
@@ -516,6 +533,8 @@ public final class MobRagdolls {
 		}
 		body.step(limp.world, mob.isNoGravity() ? 0.0F : RagdollBody.GRAVITY);
 		if (!body.sane()) {
+			GrabDebug.LOG.info("[grab] server: {} ragdoll body broke (points not finite) at {}, held {}", GrabDebug.who(mob),
+				GrabDebug.at(mob.position()), limp.gripped);
 			return false;
 		}
 		limp.ticks++;
@@ -547,7 +566,14 @@ public final class MobRagdolls {
 	 */
 	private static void write(Mob mob, Limp limp) {
 		double[] m = limp.body.middle();
+		Vec3 before = mob.position();
 		mob.setPos(m[0], standY(mob, limp.body, m[0], m[2]), m[2]);
+		double jumped = before.distanceTo(mob.position());
+		if (limp.gripped && jumped > GrabDebug.JUMP) {
+			GrabDebug.LOG.info("[grab] server: held {} jumped {} blocks in a tick, {} to {} (body middle {}, bottom {}, asleep {})",
+				GrabDebug.who(mob), GrabDebug.blocks(jumped), GrabDebug.at(before), GrabDebug.at(mob.position()),
+				GrabDebug.at(m[0], m[1], m[2]), GrabDebug.blocks(limp.body.bottom()), limp.body.asleep());
+		}
 		double[] v = limp.body.speed();
 		mob.setDeltaMovement(v[0], v[1], v[2]);
 		mob.setOnGround(limp.body.grounded());

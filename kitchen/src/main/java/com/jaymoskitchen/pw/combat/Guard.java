@@ -28,7 +28,6 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -236,7 +235,11 @@ public final class Guard {
 	public static final AttachmentType<Shown> SHOWN = AttachmentRegistry.create(JaymosPowers.id("guard_shown"),
 		builder -> builder.syncWith(Shown.CODEC, AttachmentSyncPredicate.targetOnly()));
 
-	/** Server → the one who parried: draw the cue ({@code perfect}: the bright one). */
+	/**
+	 * The old parry cue packet (server → the one who parried; {@code perfect}: the bright one). Not sent any more: Fiery
+	 * Combat draws no combat readout and no client handles it, so each parry logged "Unknown custom packet payload" on the
+	 * client. Parry feedback comes from {@code FieryFeedback}. The type stays registered so mixed builds still agree.
+	 */
 	public record Parried(boolean perfect) implements CustomPacketPayload {
 		public static final Type<Parried> TYPE = new Type<>(JaymosPowers.id("parried"));
 		public static final StreamCodec<ByteBuf, Parried> CODEC = ByteBufCodecs.BOOL.map(Parried::new, Parried::perfect);
@@ -820,7 +823,7 @@ public final class Guard {
 			(perfect ? PERFECT_RIPOSTE : PARRY_RIPOSTE) * chain));
 	}
 
-	/** Only the cue of a parry and {@link #PARRIED}; the raise counts as having parried so the next raise isn't too eager.
+	/** Only {@link #PARRIED} for a parry; the raise counts as having parried so the next raise isn't too eager.
 	 * For a parry that answers in its own way (Darktide's Gedan).
 	 */
 	public static void cue(ServerPlayer player, @Nullable LivingEntity attacker, boolean perfect) {
@@ -828,7 +831,6 @@ public final class Guard {
 		if (raise != null) {
 			raise.parried = true;
 		}
-		ServerPlayNetworking.send(player, new Parried(perfect));
 		PARRIED.invoker().parried(player, attacker, perfect);
 	}
 

@@ -4346,3 +4346,52 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - Drawn the same in first and third person and for everyone else (the rise is synced as before, with the option and its way added).
 - Classes: `GetUp` (Rise option and way, `choose`, `STAND`, kicks landing from the tick), new `RiseMoves` (the blows, the guard, the floor kick, receivers), `RagdollNet` (`Choose`, `FloorKick`), client `LimpController` (the keys, the stand for the dodge), `RisePose` (`chooseLocal`, `standLocal`), new `OptionPose` (the poses).
 - Not built locally (the Fabric maven was out of reach), so the PR checks are the compile test. Not played.
+
+## 0.8.83 (2026-12-12): grab debug logging - [grab] log lines for a mob that vanishes from your hands (#3276)
+
+- **Nothing changes in play.** A grabbed mob that went missing in the hands (Dec 11 clip) left nothing in the log, so the
+  grab now writes `[grab]` lines (logger `jaymoskitchen-grab`) to find where it goes next time.
+- **Server**: `Seize.take` logs who grabs what, both positions and the distance; `MobRagdolls.grip` logs where the limp
+  body starts against your hands; `MobRagdolls.write` logs a held mob moving more than 1.5 blocks in one tick;
+  `MobRagdolls.tick` and `Seize` log why a hold or limp ends (slipped out, downed, water, lava, riding, body broke,
+  holder or mob gone); an unload of a limp mob logs its removal reason.
+- **Client**: `ClientRagdolls.put` logs the first pose it gets for a mob's ragdoll (and where its middle is against the
+  mob), a pose dropped for a rig size mismatch, and once per ragdoll a body drawn more than 3 blocks from its mob; an
+  unload of a limp mob logs on the client too.
+- New `GrabDebug` holds the logger and the formatting.
+- Built; not played.
+
+## 0.8.84 (2026-12-12): Wound hit sounds play in Kitchen; no parried packet warnings in the client log (#3275)
+
+- **Wound sounds**: a blow that hits bone, metal, slime or flesh, a limb breaking and a disarm now play their sounds in
+  Kitchen (Vanilla+), with subtitles. Kitchen named these sounds but its `sounds.json` never listed them, so the client
+  logged "Unable to play unknown or empty soundEvent: jaymoskitchen:wound.hit.bone" and played nothing. They point at the
+  same vanilla sounds as Powers' copies.
+- **Parried packet**: a parry no longer sends the old cue packet that no client handles, so the client log stops
+  showing "Unknown custom packet payload: jaymoskitchen:parried" on every parry. Parry effects are unchanged; the
+  `Guard.PARRIED` event still fires.
+- Classes: `pw/combat/Guard` (`cue`), `sounds.json`, lang part `wound_sounds.json`.
+- Not built locally (CI builds it); not played.
+
+## 0.8.85 (2026-12-12): weapon stances from the manuals, dual wielding, blocks that bounce off into a bind (#3274)
+
+- **Stances**: daggers, claws, axes, maces, staves, polearms and spears get their own guard and ready pose from the fighting manuals (Fiore, Liechtenauer, Meyer, Silver, Le Jeu de la Hache, Hurstwic), as do two hands on an axe or mace, one hand on a polearm, and a pair. Swords, rapiers and fists keep Fiery's.
+- **Dual wielding**: any two one-handed weapons pair. The Grip switch on a dagger, claw or fists with the off hand empty takes a partner from the inventory; switching again puts it back. In the string, a pair's off hand throws every other blow but the last (the swing mirrored), landing for 0.8 of the main hand's scaled by the two weapons' damage.
+- **Blocked blows**: a blow turned by a guard bounces off wide, the attacker twisting back to guard (first person: flung out, and the blocker's guard jolted). The next string blow soon after comes out of the bind as a technique (Zwerchhau, Krumphau, Schielhau, Mordhau, axe hook, crown blow, butt strike, dagger over the arm, off-hand cut), 1.15 times as hard.
+- **Saved stances** (Andy, 2026-12-12): a Stances slot on the ] wheel beside Strings opens a small wheel of four stances. Click an empty one to save your strings into it, a saved one to fight in its strings (mid fight too), Shift+click to save over one. With Stances picked last, a tap of ] goes to the next saved stance. Stances outlast a death, and the one worn last comes back with you.
+- **Stance idles and transitions** (Andy, 2026-12-12): the eleven weapon stances breathe at rest, draw a 0.15 s windup over the first blow of a string (the blow lands when it always did), and recover from the follow-through over 0.4 s after each blow. Classes: client/combat/StanceMotion, FieryCombatClient, FieryAnimations. Not seen in game.
+- Classes: combat/StringStances, client/combat/StanceWheelScreen, ActionWheelScreen, combat/DualWield, combat/Bind, Grip, Armed, CombatMode (Shown carries the off hand), StringMoves (the techniques, never offered as picks), FieryCombat, GuardRiposteMixin; client FieryCombatClient, BlockJolt, FirstPersonCombatStance, FieryFeedback.
+- Built by the PR checks only; not played.
+
+## 0.8.86 (2026-12-12): Executions keep the weapon in the hand that swings it (#3277)
+
+- **Executions (Vanilla+)**: the weapon now stays in your hand through an execution. Before, the arm went up for the
+  wind-up and came down empty while the weapon stayed down by your hip, where the plain standing arm holds it (Andy's
+  clip: an iron axe on a downed zombie, under the execution camera).
+- Cause: the held item is placed by a render layer from the arm as the renderer animates it just before the layers, and
+  Kitchen laid its combat poses only later, when the body is drawn. Reason (Powers) has laid them at both points since
+  `PoseLayersLivingEntityRendererMixin`; the Vanilla+ port of executions (#3111) didn't bring that pass.
+- New `CombatPoses` (grapple, finisher, guard line, armed stance, attention, flinch over a stance) laid at both points:
+  `ArmedModelFeatureRendererMixin` (as before) and the new `PoseLayersLivingEntityRendererMixin`. So a weapon held in a
+  fighting stance, a guard or a grapple blow follows the arm too, for players and armed mobs.
+- Built in CI; not played.

@@ -8,6 +8,7 @@ import com.jaymoskitchen.pw.core.wounds.Downed;
 import com.jaymoskitchen.pw.core.wounds.Tripped;
 import com.jaymoskitchen.pw.power.darktide.DarktideStatus;
 import com.jaymoskitchen.pw.power.web.KitchenCompat;
+import com.jaymoskitchen.ragdoll.GrabDebug;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -534,6 +535,9 @@ public final class Seize {
 			boolean fine = holder != null && foe != null && holder.isAlive() && foe.isAlive() && foe.level() == holder.level() && !holder.isSpectator()
 				&& !Downed.isDowned(holder) && !Downed.isDowned(foe) && !Carry.isCarried(holder) && !Carry.isCarrying(holder);
 			if (!fine) {
+				if (state.phase != CHARGE) {
+					GrabDebug.LOG.info("[grab] server: hold ends, {}", notFine(holder, foe));
+				}
 				it.remove();
 				end(entry.getKey(), state, holder, foe, LOCKED_TICKS);
 				continue;
@@ -568,6 +572,8 @@ public final class Seize {
 				// (Andy, 2026-12-08: "no more progress bars": the struggle shows in the flailing body, no bar)
 			} else if (state.phase == HOLD && now - state.since >= HOLD_TICKS) {
 				// it wriggles free
+				GrabDebug.LOG.info("[grab] server: {} wriggles free after {} ticks at {}",
+					GrabDebug.who(foe), now - state.since, GrabDebug.at(foe.position()));
 				it.remove();
 				end(entry.getKey(), state, holder, foe, LOCKED_TICKS);
 				continue;
@@ -698,8 +704,26 @@ public final class Seize {
 		}
 	}
 
+	/** Why a hold can't go on this tick (for the log): who is gone, dead, downed or elsewhere. */
+	private static String notFine(@Nullable ServerPlayer holder, @Nullable LivingEntity foe) {
+		if (holder == null) {
+			return "the holder left";
+		}
+		if (foe == null) {
+			return "the held mob isn't in the holder's level any more (removed or unloaded)";
+		}
+		return GrabDebug.who(foe) + " at " + GrabDebug.at(foe.position())
+			+ ": holder alive " + holder.isAlive() + ", held alive " + foe.isAlive() + ", same level " + (foe.level() == holder.level())
+			+ ", spectator " + holder.isSpectator() + ", holder downed " + Downed.isDowned(holder) + ", held downed "
+			+ Downed.isDowned(foe) + ", holder carried " + Carry.isCarried(holder) + ", holder carrying " + Carry.isCarrying(holder);
+	}
+
 	/** The grab lands: it's in your hands, limp if it can be. */
 	private static void take(ServerPlayer holder, LivingEntity foe, State state, long now) {
+		GrabDebug.LOG.info("[grab] server: {} grabs {}: holder at {}, held at {}, {} blocks apart, both hands {}",
+			holder.getName().getString(), GrabDebug.who(foe),
+			GrabDebug.at(holder.position()), GrabDebug.at(foe.position()),
+			GrabDebug.blocks(holder.distanceTo(foe)), state.both);
 		state.phase = HOLD;
 		state.since = now;
 		HELD_FOES.add(foe.getUUID());
@@ -758,10 +782,20 @@ public final class Seize {
 				mob.setTarget(null);
 				Vec3 mid = hands[0].add(hands[1]).scale(0.5);
 				// give a freshly grabbed ragdoll a few ticks to lift off the ground into the hands before slip checks
-				return holder.level().getGameTime() - state.since < 5 || foe.getBoundingBox().distanceToSqr(mid) <= SLIP * SLIP;
+				boolean kept = holder.level().getGameTime() - state.since < 5 || foe.getBoundingBox().distanceToSqr(mid) <= SLIP * SLIP;
+				if (!kept) {
+					GrabDebug.LOG.info("[grab] server: limp {} slips out of the hands: it's at {}, {} blocks "
+						+ "from the hands at {}", GrabDebug.who(foe),
+						GrabDebug.at(foe.position()),
+						GrabDebug.blocks(Math.sqrt(foe.getBoundingBox().distanceToSqr(mid))),
+						GrabDebug.at(mid));
+				}
+				return kept;
 			}
 			if (state.limp) {
 				// stopped being limp under the hands (into water, downed): the hold ends
+				GrabDebug.LOG.info("[grab] server: {} stopped being limp in the hands at {}",
+					GrabDebug.who(foe), GrabDebug.at(foe.position()));
 				return false;
 			}
 		}

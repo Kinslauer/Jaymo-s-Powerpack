@@ -34,6 +34,7 @@ public final class KitchenCombat {
 		com.jaymoskitchen.pw.combat.Guard.init();
 		com.jaymoskitchen.pw.combat.Grip.init();
 		com.jaymoskitchen.pw.combat.StringPicks.init();
+		com.jaymoskitchen.pw.combat.StringStances.init();
 		com.jaymoskitchen.pw.combat.Vent.init();
 		com.jaymoskitchen.pw.combat.HyperArmor.init();
 		com.jaymoskitchen.pw.combat.WallBang.init();
