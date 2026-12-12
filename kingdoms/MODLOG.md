@@ -24584,3 +24584,18 @@ Andy (2026-12-11, clip): "ancient trader doesnt have a real boat". His answers o
 - **Raised by another people**: the card's page lists the half-orc, the goblin-raised and the Scalebound only; born an orc, a goblin, a Hornkin or an illager is gone from it. Meeting a Hornkin or an illager no longer opens the card or shows a toast. (`RaisedPeoples.People.vile`, `RaisedPeoples.pick`, `RaisedPeoples.peopleDeeds`, `LifeStoryScreen.peopleRows`)
 - A start as one of those four peoples comes back as the Vile soul pick in a later change.
 - Built in CI; not played.
+
+## 0.19.60 (2026-12-12): Life story: Vile soul, a harder life pick to be born an orc, a goblin, a Hornkin or an illager (#3210)
+
+- **Harder life choices**: a new "Vile soul" row of its own (no points, no flaw slot). Leave all to fate and skip the story clear it. (`Flaws.VILE`, `LifeStoryScreen.VILE_CHOICE`)
+- **Summary**: with Vile soul ticked, "On to your looks" reads "On to the road": the look and heritage buttons go, MCA's creator is skipped, and the road page opens on the Vile soul card (Hard, no coin). Without MCA it opens the road page the same way. (`LifeStoryScreen.forward`, `LifeStoryScreen.vileCard`, `LifeStory` Live receiver)
+- **Which vile soul?**: the card's next page, laid out like "Which blood?", lists the orc, goblin, Hornkin and illager births, all open to everyone, and ends on "Live this life". You are born that people with a look drawn at random and wake among them, as the Raised card's births did. (`RaisedPeoples.pickVile`, `RaisedPeoples.anyLook`, `LifeStory.Start.VILE_SOUL`, `Start.setsOutAs`)
+- The Vile soul card shows only with the tick, and the server refuses it without the tick (and the tick without it). The childhood, raising and calling answers still give their points and class.
+- Built in CI; not played.
+
+## 0.19.61 (2026-12-12): ops see locked starts locked again (#3205)
+
+- **Life story**: being an op no longer opens any start. An op sees the same locked starts as any player (the "Locked" count and greyed cards on "What sets you on the road now?"), and the server refuses them the same way (`RoadLocks.allowed`, `RoadLocks.opened`). The op check `RoadLocks.op` is gone.
+- The peoples on "Raised by another people" and the havens on "Born in a haven" no longer open for ops either (`RaisedPeoples.open`, `RaisedPeoples.havenOpen`).
+- `/kingdom roads unlock <start|all>` still opens starts for everyone (including those two cards' peoples and havens), and `/kingdom roads lock` still shuts them.
+- Built; not played.
