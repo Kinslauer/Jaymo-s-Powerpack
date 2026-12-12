@@ -4229,3 +4229,8 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - Kitchen's combat only runs without Powers, so Powers keeps the locked-foe-only rule.
 - `pw.combat.LockedSwings` (`foe`, uses `StrayBlows.fighting`). Server side.
 - Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.8.69 (2026-12-12): Right-click climbing for everyone in Vanilla+ (#3232)
+
+- Andy (Vanilla+): "I am for some reason unable to climb?" Holding right-click with empty hands at a wall waited on Climber rank 1. In Powers that's a skill-tree pick, but in Kitchen it takes practice level 3 (45 practice points, at most one every two seconds of freerunning), so a new Vanilla+ player's right-click did nothing.
+- Now right-click held with empty hands climbs from the start, as jumping at a wall holding forward already did. Climber's ranks still lengthen the grip and speed the climb.
