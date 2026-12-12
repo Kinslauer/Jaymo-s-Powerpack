@@ -868,6 +868,11 @@ public final class Hails {
 		long now = level.getGameTime();
 		Long last = SAID.get(player.getUUID());
 		if (act == null || last != null && now - last < SAY_TICKS || player.isSpectator()) {
+			if (act != null && !player.isSpectator()) {
+				// (Andy 2026-12-12: Antagonize and Mock did nothing on the Deck) why a hail went unsaid, in the server log
+				JaymosKingdoms.LOGGER.info("Hail {} from {} to #{} ignored: too soon after the last ({} ticks)", act.key(),
+					player.getName().getString(), id, now - last);
+			}
 			return;
 		}
 		// only to the one the social lock holds (a fight's lock is no one's here), or the one you're talking to (the talk
@@ -880,6 +885,7 @@ public final class Hails {
 		}
 		long[] can = locked ? sayable(player, who) : null;
 		if (can == null || !act.in(can[0], can[1])) {
+			ignored(player, level, id, act, locked ? who : null, can);
 			return;
 		}
 		SAID.put(player.getUUID(), now);
@@ -930,6 +936,34 @@ public final class Hails {
 		if (who instanceof Mob) {
 			REPLIES.add(new Reply(player.getUUID(), who.getUUID(), act, now + REPLY_TICKS));
 		}
+	}
+
+	/**
+	 * (Andy 2026-12-12: Antagonize and Mock did nothing in a talk on the Deck, with nothing in the client's log) Why a hail
+	 * {@code act} to entity {@code id} went unsaid, one line in the server log: no one held or talked to, or what about the one
+	 * that kept them from hearing it, or that it isn't a thing to say to them just now. Nothing is shown in game.
+	 */
+	private static void ignored(ServerPlayer player, ServerLevel level, int id, Act act, @Nullable LivingEntity who, long @Nullable [] can) {
+		String from = player.getName().getString();
+		if (who == null) {
+			net.minecraft.world.entity.Entity e = level.getEntity(id);
+			LivingEntity focus = PowersCompat.lockFocus(player);
+			JaymosKingdoms.LOGGER.info("Hail {} from {} to #{} ({}) ignored: not held by the social lock (lock on {}, fight lock {}) and no talk with them",
+				act.key(), from, id, e == null ? "gone" : e.getName().getString(), focus == null ? "no one" : focus.getName().getString() + " #" + focus.getId(),
+				PowersCompat.lockTarget(player) != null);
+			return;
+		}
+		String to = who.getName().getString() + " #" + id;
+		if (can != null) {
+			JaymosKingdoms.LOGGER.info("Hail {} from {} to {} ignored: not one they can be told now (foe {}, engaged {}, talking {})", act.key(),
+				from, to, who instanceof Mob mob && foe(mob, player), Engaged.with(who, player), Conversations.talking(player, who));
+			return;
+		}
+		JaymosKingdoms.LOGGER.info("Hail {} from {} to {} ignored: they can't hear it (downed {}, alive {}, same level {}, distance {}, "
+				+ "line of sight {}, sleeping {}, no AI {}, captive {}, thrall {}, humanoid {})", act.key(), from, to, Downed.isDowned(player),
+			who.isAlive(), who.level() == player.level(), String.format(java.util.Locale.ROOT, "%.1f", player.distanceTo(who)),
+			player.hasLineOfSight(who), who.isSleeping(), who instanceof Mob m && m.isNoAi(), who.hasAttached(Captives.CAPTIVE),
+			Thralls.isThrall(who), Temperaments.humanoid(who));
 	}
 
 	/** {@code mob} answers {@code act} from {@code player}. */
