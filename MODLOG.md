@@ -14512,3 +14512,11 @@ Several powers could crash the server when one of their moves set off another in
 - Andy's Low-end mode went on by itself on Dec 11 at 6:45 AM while he was changing the look settings: a click anywhere on a Settings row stepped that row's setting, and Low-end sits right under Menu look. Low-end mode then kept Distant Horizons and the shaders off, which showed as a short render distance.
 - Clicks (left for the next choice, right for the one before) now only count on the row's value button at its right end. The row still lights up and shows its tip on hover; the tip now says to click its button (`client/menu/SettingsScreen.mouseClicked`, `menu.jaymospowers.settings.how`).
 - Built by CI; not played.
+
+## 0.33.58 (2026-12-12): Lock-on lets go when you look away; executions show the weapon in your hand (#3249)
+
+- Andy (2026-12-12): asked what Reason was missing from the night's Vanilla+ fixes, then picked "Both" of the two missing ones. Both were fixed in Kitchen's copy of Powers' combat first (Kitchen #3230, #3236); this brings them to Powers.
+- **Lock-on deadzone** (Andy, Vanilla+: "No more view dragging outside a small deadzone from your target ... looking away should break the lock, while it stays magnetic within the deadzone"): the lock only pulls the camera while the crosshair is within 10 degrees of the point it aims at, or on the target's body. Turn the camera out of that by hand and a fight's lock lets go at once, so you aim at who you look at again. The social lock (Combo Clash's dot) keeps its 1.5 s before letting go but no longer pulls you back. A target that moves out of the deadzone while your hand is still is still followed. (`LockOnClient#ease`, `#inDeadzone`, `DEADZONE_DEGREES`; the old 20-degree `AWAY_DEGREES` is gone.)
+- Locked swings still hit only the locked foe in Powers (Andy's ally-protection rule); Vanilla+'s override (Kitchen #3231) is not brought over.
+- **Execution weapon** (Andy, Vanilla+: an execution "didn't show the weapon in my hand"): no Fiery Combat clip plays while a finisher is under way, so a weapon stance clip no longer holds the weapon by the hip while the drawn arm swings empty (`FieryCombatClient#clip`, `Finishers.busy`). Powers had the same code as Kitchen; not seen in Reason in game.
+- Built in CI only; not played.
