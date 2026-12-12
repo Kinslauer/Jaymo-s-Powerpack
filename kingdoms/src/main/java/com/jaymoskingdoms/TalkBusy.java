@@ -197,8 +197,11 @@ public final class TalkBusy {
 		return Component.literal((kind.matches("^[aeiou].*") ? "an " : "a ") + kind);
 	}
 
-	/** What one of the people is, in a word: "guard", "soldier", their trade, else what they are ("villager", "orc"). */
+	/** What one of the people is, in a word: "cultist" (the Cordon), "guard", "soldier", their trade, else what they are ("villager", "orc"). */
 	private static String role(net.minecraft.world.entity.Mob m) {
+		if (CordonMen.rank(m) != null) {
+			return "cultist";
+		}
 		if (Downed.isGuard(m) || m instanceof PathfinderMob pm && McaCompat.isGuard(pm)) {
 			return "guard";
 		}

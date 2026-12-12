@@ -10,12 +10,14 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -73,8 +75,9 @@ public final class CordonMen {
 	/** What the Cordon fight as one: their side ({@link Comrades#side}). */
 	static final String SIDE = "cordon";
 
-	/** On one of the Cordon: their rank's key ({@link Cordon.Rank#key}). Saved. */
-	static final AttachmentType<String> RANK = AttachmentRegistry.create(JaymosKingdoms.id("cordon_rank"), b -> b.persistent(Codec.STRING));
+	/** On one of the Cordon: their rank's key ({@link Cordon.Rank#key}). Saved, and sent to clients, which call them a cultist ({@link Introductions#what}). */
+	static final AttachmentType<String> RANK = AttachmentRegistry.create(JaymosKingdoms.id("cordon_rank"),
+		b -> b.persistent(Codec.STRING).syncWith(ByteBufCodecs.STRING_UTF8, AttachmentSyncPredicate.all()));
 	/** On a court's Arbiter and guards: the court (packed position). Saved. */
 	static final AttachmentType<Long> COURT = AttachmentRegistry.create(JaymosKingdoms.id("cordon_court"), b -> b.persistent(Codec.LONG));
 	/** On an Overseer: it has rallied (once) / its summons is out. On an Arbiter: its court is judged. Saved. */
