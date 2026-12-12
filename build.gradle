@@ -605,6 +605,12 @@ def packModsNoCf = [
 	// modrinth.com/datapack/tidal-towns): driftwood raft villages out on the deep ocean. Jaymo's Kingdoms makes each a
 	// Tideborn haven moored to the sea's trade (TidalTowns). Data only (structures), server-side worldgen. No CurseForge id looked up.
 	[dep: "maven.modrinth:tidal-towns:ahvrY85Y", cf: null],
+	// Villages Unbound 1.0.1+mod (all rights reserved; by HardWater and ATi, the team behind Epic Structures: Villages;
+	// "feel free to add to any modpack"; linked unchanged: modrinth.com/datapack/villages-unbound): villages in biomes vanilla
+	// has none, each built in its biome's style from vanilla blocks (jungle, Nether, frozen ocean, mushroom island and old
+	// growth taiga so far). Villages join Jaymo's Kingdoms' shared village pool (SharedPools). One jar for 1.19 to 26.4.
+	// Server-side worldgen. No CurseForge id looked up.
+	[dep: "maven.modrinth:villages-unbound:EAvMgmPI", cf: null],
 	// Icy's Better Horses 2.1.8 (Bare Minimum License, Icywhenhot; the official jar, shipped unchanged: its models, textures and
 	// sounds may be used only as part of it, and it may not be reposted on its own, so it travels only inside the pack,
 	// credited, with its licence in licenses/LICENSE_icys_better_horses): supplies the fifteen sculpted breed horse models,
