@@ -562,8 +562,7 @@ preserve = true
 
 [[files]]
 file = "config/ji-afk-cinematic.json"
-hash = "0798c363b8af4a3d34895626dc4562641c3800bfb28b0734371a1bab750e3d63"
-preserve = true
+hash = "133ae81b264fa658160abc37b94fc2941f1dc86b21dea0557e58389c254c0c9e"
 
 [[files]]
 file = "config/lambdynlights.toml"
@@ -905,7 +904,7 @@ metafile = true
 
 [[files]]
 file = "mods/jei-26-4-fabric-32-2-0-2.pw.toml"
-hash = "6b5995cfd1f710454178e3eadb0d3425c074339407fd178a5ea06cf14c9dd93d"
+hash = "7fbd2bedad739ac6ff963ad2970911656877ef60253220a9d458dc7c62fb8bb1"
 metafile = true
 
 [[files]]
