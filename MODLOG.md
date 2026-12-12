@@ -14506,3 +14506,9 @@ Several powers could crash the server when one of their moves set off another in
 - At her top there's no ledge to hang from yet (the ledge grab only knows world blocks): climbing on with Space or forward held, you scramble over her side onto the deck, as at the top of any wall with no ledge.
 - Kingdoms' side (her hull, and carrying you along as you cling) is its own PR.
 - Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.33.57 (2026-12-12): Settings page: a setting changes only when its own button is clicked (#3247)
+
+- Andy's Low-end mode went on by itself on Dec 11 at 6:45 AM while he was changing the look settings: a click anywhere on a Settings row stepped that row's setting, and Low-end sits right under Menu look. Low-end mode then kept Distant Horizons and the shaders off, which showed as a short render distance.
+- Clicks (left for the next choice, right for the one before) now only count on the row's value button at its right end. The row still lights up and shows its tip on hover; the tip now says to click its button (`client/menu/SettingsScreen.mouseClicked`, `menu.jaymospowers.settings.how`).
+- Built by CI; not played.
