@@ -47,6 +47,13 @@ public final class StealthMoves {
 			case POLEARM -> Finishers.Kind.S_REAPED;
 			case STAFF -> Finishers.Kind.S_BARRED;
 			case ROCK -> Finishers.Kind.S_ROCK;
+			case BOW -> Finishers.Kind.S_BOWSTRING;
+			// (an empty crossbow with no bolts to load takes them with its stock: Lights Out)
+			case CROSSBOW -> Finishers.loaded(player, player.getMainHandItem(), Finishers.Kind.CROSSBOW) ? Finishers.Kind.S_BOLT : null;
+			case GUN -> Finishers.Kind.S_BUTT;
+			case LASH -> Finishers.Kind.S_GARROTTE;
+			case CLAW -> Finishers.Kind.S_CLAWS;
+			case KNUCKLE -> Finishers.Kind.S_KNUCKLES;
 			// (clubs, maces and plain tools keep Lights Out)
 			default -> null;
 		};
@@ -126,6 +133,27 @@ public final class StealthMoves {
 					// (a rock is used up on the last blow, as the rock's finisher)
 					player.getMainHandItem().shrink(1);
 				}
+			}
+			case S_BOWSTRING, S_GARROTTE -> {
+				// (no blood: strangled)
+				level.playSound(null, x, y, z, SoundEvents.SKELETON_HURT, SoundSource.PLAYERS, kind == Finishers.Kind.S_BOWSTRING ? 0.25F : 0.4F, 0.5F);
+				if (kind == Finishers.Kind.S_GARROTTE) {
+					level.playSound(null, x, y, z, SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.4F, 0.8F);
+				}
+			}
+			case S_BOLT -> {
+				Finishers.spend(level, player, player.getMainHandItem(), Finishers.Kind.CROSSBOW);
+				level.playSound(null, x, y, z, SoundEvents.CROSSBOW_SHOOT, SoundSource.PLAYERS, 0.45F, pitch);
+				level.playSound(null, x, y, z, SoundEvents.ARROW_HIT, SoundSource.PLAYERS, 0.4F, pitch * 0.8F);
+				BladeBlood.splash(body, 8.0F);
+			}
+			case S_BUTT, S_KNUCKLES -> {
+				level.playSound(null, x, y, z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.45F, pitch * 0.7F);
+				BladeBlood.blunt(body, 5.0F);
+			}
+			case S_CLAWS -> {
+				level.playSound(null, x, y, z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.35F, pitch * 1.1F);
+				BladeBlood.splash(body, 9.0F);
 			}
 			default -> {
 				return false;

@@ -434,7 +434,19 @@ public final class Finishers {
 		/** Barred, a staff's: the staff across the throat from behind, hauled back until they go limp. */
 		S_BARRED(30, new int[] {22}, Strike.SILENT),
 		/** A rock's: a hand on the shoulder, and the rock brought down twice on the back of the head. */
-		S_ROCK(28, new int[] {12, 19}, Strike.SILENT);
+		S_ROCK(28, new int[] {12, 19}, Strike.SILENT),
+		/** Bowstring, a bow's: the bow brought down over the head, the string across the throat, and pulled back until it's over. */
+		S_BOWSTRING(36, new int[] {26}, Strike.SILENT),
+		/** Bolt Behind the Ear, a crossbow's (a loaded one, or one with bolts to load): its head to the back of the skull, and loosed. */
+		S_BOLT(28, new int[] {15}, Strike.SILENT),
+		/** Butt Stroke, a gun's: turned about and the stock brought down on the back of the head; no shot. */
+		S_BUTT(26, new int[] {13}, Strike.SILENT),
+		/** Garrotte, a flail's or a whip's: the chain or the lash round the throat from behind, crossed and hauled tight. */
+		S_GARROTTE(30, new int[] {22}, Strike.SILENT),
+		/** Claws drawn across the throat from behind. */
+		S_CLAWS(28, new int[] {15}, Strike.SILENT),
+		/** Knuckles or a gauntlet: a hand on the shoulder, and one hammer blow behind the ear. */
+		S_KNUCKLES(26, new int[] {13}, Strike.SILENT);
 
 		/** (0.15.148) The tick the whip's crack lands round the neck. */
 		public static final int WHIP_CRACK = 8;
@@ -2269,7 +2281,9 @@ public final class Finishers {
 		return switch (kind) {
 			case BOW -> SoundEvents.ARROW_SHOOT;
 			case CROSSBOW -> SoundEvents.CROSSBOW_LOADING_END.value();
-			case FIST, S_SNAP, SL_SNAP -> SoundEvents.ARMOR_EQUIP_LEATHER.value();
+			case FIST, S_SNAP, SL_SNAP, S_CLAWS, S_KNUCKLES, S_BARRED -> SoundEvents.ARMOR_EQUIP_LEATHER.value();
+			case S_GARROTTE -> SoundEvents.ARMOR_EQUIP_CHAIN.value();
+			case S_BOLT -> SoundEvents.CROSSBOW_LOADING_END.value();
 			case BLUNT, STAFF, SLAM, FLAIL, SMASH -> SoundEvents.ARMOR_EQUIP_CHAIN.value();
 			case ROCK -> SoundEvents.STONE_HIT;
 			case STOMP, HEAD_SMASH -> SoundEvents.ZOMBIE_AMBIENT;

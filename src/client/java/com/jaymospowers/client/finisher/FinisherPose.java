@@ -611,6 +611,45 @@ public final class FinisherPose {
 		KEYS.put(Finishers.Kind.S_ROCK, new Key[] {
 			rest(0, 0), at(rockUp, 6), at(rockDown, 12), at(rockUp, 16), at(rockDown, 19), at(rockDown, 22),
 			k(25, 0.25F, 28, 0, -0.7F, 0.0F, 0.05F, -0.9F, -0.3F, 0.0F, -0.6F, 0.5F, 0.5F, 0), rest(28, 0)});
+		// held while they struggle, then down on a knee with them
+		Key strangledDown = k(0, 0.25F, 26, 0, -0.9F, -0.2F, 0.1F, -0.9F, 0.2F, -0.1F, -0.55F, 0.45F, 0.45F, 0);
+		// Bowstring: the bow raised in both hands over their head, brought down in front of the throat, and pulled back
+		Key overHead = k(0, 0.0F, 0, 0, -2.7F, -0.3F, 0.2F, -2.7F, 0.3F, -0.2F, -0.1F, 0.1F, 0.25F, 0);
+		Key stringOn = k(0, 0.02F, 6, 0, -1.8F, -0.35F, 0.15F, -1.8F, 0.35F, -0.15F, -0.15F, 0.15F, 0.2F, 0);
+		Key stringPulled = k(0, 0.0F, -8, 0, -1.2F, -0.3F, 0.3F, -1.2F, 0.3F, -0.3F, -0.05F, 0.3F, 0.1F, 0);
+		KEYS.put(Finishers.Kind.S_BOWSTRING, new Key[] {
+			rest(0, 0), at(overHead, 7), at(stringOn, 11), at(stringPulled, 15), turned(stringPulled, 18, 6), turned(stringPulled, 21, -6),
+			turned(stringPulled, 24, 4), turned(stringPulled, 26, 0), at(strangledDown, 31), rest(36, 0)});
+		// Bolt Behind the Ear: the crossbow raised level in both hands, its head to the back of the skull, loosed, and lowered
+		Key boltAim = k(0, 0.02F, 4, 0, -1.55F, 0.05F, 0.0F, -1.45F, 0.55F, 0.0F, -0.1F, 0.1F, 0.15F, 0);
+		Key boltKick = k(0, 0.0F, 0, 0, -1.85F, 0.0F, 0.05F, -1.6F, 0.5F, 0.0F, -0.1F, 0.15F, 0.1F, 0);
+		KEYS.put(Finishers.Kind.S_BOLT, new Key[] {
+			rest(0, 0), at(boltAim, 7), at(boltAim, 14), at(boltKick, 16), at(boltAim, 19),
+			k(23, 0.2F, 20, 0, -0.8F, 0.0F, 0.05F, -0.8F, 0.4F, 0.0F, -0.5F, 0.4F, 0.45F, 0), rest(28, 0)});
+		// Butt Stroke: the gun turned about in both hands, raised, and the stock brought down on the back of the head
+		Key buttUp = k(0, 0.0F, -4, -6, -2.6F, -0.1F, 0.2F, -2.2F, 0.4F, -0.1F, -0.1F, 0.1F, 0.2F, 160);
+		Key buttDown = k(0, 0.12F, 22, 4, -1.1F, 0.0F, 0.05F, -1.05F, 0.35F, 0.0F, -0.45F, 0.35F, 0.45F, 160);
+		KEYS.put(Finishers.Kind.S_BUTT, new Key[] {
+			rest(0, 0), at(buttUp, 7), at(buttDown, 13), at(buttDown, 16),
+			k(21, 0.2F, 22, 0, -0.8F, 0.0F, 0.05F, -0.8F, 0.3F, 0.0F, -0.5F, 0.4F, 0.45F, 0), rest(26, 0)});
+		// Garrotte: the chain or the lash over their head and round the throat, the hands crossed behind the neck, hauled tight
+		Key lashOn = k(0, 0.02F, 6, 0, -1.8F, -0.3F, 0.15F, -1.8F, 0.3F, -0.15F, -0.15F, 0.15F, 0.2F, 0);
+		Key lashTight = k(0, 0.0F, -8, 0, -1.3F, 0.45F, 0.3F, -1.3F, -0.45F, -0.3F, -0.05F, 0.3F, 0.1F, 0);
+		KEYS.put(Finishers.Kind.S_GARROTTE, new Key[] {
+			rest(0, 0), at(overHead, 6), at(lashOn, 10), at(lashTight, 13), turned(lashTight, 16, 6), turned(lashTight, 19, -6),
+			turned(lashTight, 22, 0), at(strangledDown, 26), rest(30, 0)});
+		// Claws: the off hand on the shoulder, the claws reached round the right of the neck and drawn across the throat
+		Key clawSet = k(0, 0.05F, 8, -10, -1.65F, -0.6F, 0.2F, -1.3F, -0.35F, 0.0F, -0.15F, 0.15F, 0.2F, 0);
+		Key clawDrawn = k(0, 0.05F, 10, 14, -1.55F, 0.8F, 0.1F, -1.3F, -0.35F, 0.0F, -0.2F, 0.2F, 0.25F, 0);
+		KEYS.put(Finishers.Kind.S_CLAWS, new Key[] {
+			rest(0, 0), at(clawSet, 8), turned(clawSet, 13, -14), at(clawDrawn, 15), at(clawDrawn, 19),
+			k(23, 0.25F, 26, 0, -0.8F, 0.1F, 0.05F, -0.9F, -0.3F, 0.0F, -0.55F, 0.45F, 0.45F, 0), rest(28, 0)});
+		// Knuckles: the off hand on the shoulder, the fist drawn back high, and one hammer blow behind the ear
+		Key knuckleBack = k(0, 0.0F, -2, -12, -2.4F, -0.4F, 0.4F, -1.3F, -0.35F, 0.0F, -0.1F, 0.1F, 0.2F, 0);
+		Key knuckleIn = k(0, 0.08F, 16, 8, -1.3F, 0.25F, 0.05F, -1.25F, -0.3F, 0.0F, -0.35F, 0.3F, 0.4F, 0);
+		KEYS.put(Finishers.Kind.S_KNUCKLES, new Key[] {
+			rest(0, 0), at(knuckleBack, 7), at(knuckleIn, 13), at(knuckleIn, 16),
+			k(21, 0.25F, 26, 0, -0.8F, 0.1F, 0.05F, -0.9F, -0.3F, 0.0F, -0.55F, 0.45F, 0.45F, 0), rest(26, 0)});
 	}
 
 	/**
