@@ -36,7 +36,7 @@ public final class FinisherPose {
 	static final boolean CINEMATIC = true;
 	/**
 	 * How far the step in may go (blocks), if they're further off than the move reaches ({@link Finishers#reach}). The
-	 * server stands you at that reach before the move begins ({@link Finishers#standInPlace}), so this only covers a
+	 * server walks you to that reach before the move begins ({@link Finishers#standSpot}), so this only covers a
 	 * spot it couldn't fit you.
 	 */
 	static final float STEP_MAX = 1.4F;

@@ -62,6 +62,7 @@ public final class FinisherClient {
 
 	public static void register() {
 		ClientTickEvents.END_CLIENT_TICK.register(FinisherClient::tick);
+		FinisherApproach.register();
 		// (0.18.97) the hold's full and the choice is yours: turn left to question, right to kill
 		ClientPlayNetworking.registerGlobalReceiver(Finishers.Choose.TYPE, (payload, context) -> {
 			choosing = payload.target();
