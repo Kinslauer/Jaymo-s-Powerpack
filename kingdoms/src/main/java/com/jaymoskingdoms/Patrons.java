@@ -43,7 +43,6 @@ import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
@@ -350,7 +349,7 @@ public final class Patrons {
 
 	// ---- knowing the patrons -----------------------------------------------------------------------------------------------------
 
-	/** Marks in the known list for a lore book already left (not a patron key). */
+	/** Marks in the known list for a lore book already left (not a patron key). No longer written; older saves still hold them. */
 	static final String BOOK_MARK = "book:";
 
 	/** {@code p} is now known to {@code sp}; true if it is news. */
@@ -365,23 +364,13 @@ public final class Patrons {
 		return true;
 	}
 
-	/** A shrine of {@code p} dedicated or looked at: known from now on, and its book is left on the altar the first time. */
+	/**
+	 * A shrine of {@code p} dedicated or looked at: known from now on. (Andy, 2026-12-12: "Patron books should no longer spawn
+	 * player") Its books are no longer left on the altar: they're found on the patron's followers and in the world
+	 * ({@link PatronBooks}).
+	 */
 	static void met(ServerPlayer sp, Patron p, BlockPos pos) {
 		learn(sp, p);
-		// (0.7.499) the book is its own mark in the known list, so a patron learned some other way still leaves it once
-		State s = state(sp);
-		String mark = BOOK_MARK + p.key;
-		if (!s.known.contains(mark) && sp.level() instanceof ServerLevel level) {
-			List<String> next = new ArrayList<>(s.known);
-			next.add(mark);
-			set(sp, s.withKnown(List.copyOf(next)));
-			ItemStack book = LoreBooks.book("patron_" + p.key);
-			if (!book.isEmpty()) {
-				Block.popResource(level, pos.above(), book);
-			}
-			// (0.7.535) and the book of its commandments
-			Block.popResource(level, pos.above(), Commandments.book(p));
-		}
 	}
 
 	/** Sneak and use on a shrine: the patrons screen, with this shrine's patron picked. */
@@ -697,22 +686,13 @@ public final class Patrons {
 			mine = raised;
 			if (!state(sp).sworn() && !Warlocks.despised(sp) && !GraveKnight.sworn(sp)) {
 				boolean devout = PlayerTemperaments.of(sp) == Temperaments.Temperament.DEVOUT;
+				// (no patron book handed over any more, devout or not: it's found on the faithful and in the world, PatronBooks)
 				swear(sp, mine, devout ? FAVOUR_DEVOUT : FAVOUR_SWORN, today(sp.level().getServer()));
-				if (devout) {
-					ItemStack book = LoreBooks.book("patron_" + mine.key);
-					if (!book.isEmpty() && !sp.getInventory().add(book) && sp.level() instanceof ServerLevel level) {
-						sp.spawnAtLocation(level, book);
-					}
-				}
 			}
 			return;
 		}
 		if (PlayerTemperaments.of(sp) == Temperaments.Temperament.DEVOUT && !state(sp).sworn()) {
 			swear(sp, mine, FAVOUR_DEVOUT, today(sp.level().getServer()));
-			ItemStack book = LoreBooks.book("patron_" + mine.key);
-			if (!book.isEmpty() && !sp.getInventory().add(book) && sp.level() instanceof ServerLevel level) {
-				sp.spawnAtLocation(level, book);
-			}
 		}
 	}
 

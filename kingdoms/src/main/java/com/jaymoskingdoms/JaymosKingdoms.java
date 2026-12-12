@@ -1227,6 +1227,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Patrons.register();
 		// (0.7.535) every patron's ten commandments, and the Truth's folk keeping its own
 		Commandments.register();
+		// (Andy, 2026-12-12) the patrons' books: on their followers and in the world's chests
+		PatronBooks.register();
 		// the hidden karma meter under spirits, patrons and vampires
 		Karma.register();
 		// (Andy's picks A1, A2, E3, E13) Karma's marks on you, purity, and two more opinions of you
@@ -1238,6 +1240,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		CastOut.register();
 		Rites.register();
 		Sermons.register();
+		Services.register();
+		FaithMutters.register();
 		RealmFaiths.register();
 		RealmGifts.register();
 		Names.register();

@@ -79,7 +79,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * (0.7.535) Andy: "all the patrons should have commandments like these, these are all good to keep for Truth, and truth
  * villagers will vehemently refuse if asked/forced to break any of them." Every patron has ten commandments, written in
- * its book of Commandments ({@link #ITEM}, given with the patron's lore book and on swearing). A sworn player who breaks
+ * its book of Commandments ({@link #ITEM}), carried by the patron's followers and found in the world ({@link PatronBooks}),
+ * and taught aloud: folk mutter them about the village and the services read them out ({@link Services}). A sworn player who breaks
  * one of their own patron's loses favour ({@link #FAVOUR_BROKEN}, once a day for each) and the book counts the ones broken
  * ("Broken: n / 10") until they swear to someone else.
  * <p>
@@ -781,17 +782,14 @@ public final class Commandments {
 		return false;
 	}
 
-	/** Sworn to {@code p}: their book, if they don't have one on them; and the count starts fresh. */
+	/**
+	 * Sworn to {@code p}: the count starts fresh. (Andy, 2026-12-12: "Patron books should no longer spawn player") No book is
+	 * handed over: it's found on the patron's followers and in the world ({@link PatronBooks}).
+	 */
 	static void sworn(ServerPlayer sp, Patron p) {
 		Kept k = state(sp);
 		if (!k.patron.equals(p.key)) {
 			sp.setAttached(KEPT, new Kept(p.key, 0, -1L, 0, k.wet, k.night));
-		}
-		if (!carries(sp, p)) {
-			ItemStack book = book(p);
-			if (!sp.getInventory().add(book)) {
-				sp.spawnAtLocation(sp.level(), book);
-			}
 		}
 	}
 
