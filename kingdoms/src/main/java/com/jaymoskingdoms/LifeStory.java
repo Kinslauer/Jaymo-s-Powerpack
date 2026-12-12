@@ -1529,9 +1529,6 @@ public final class LifeStory {
 			heritage = made;
 			// (no toast: the player picked this road themselves)
 			Heritage.unlockQuietly(player, heritage);
-		} else if (heritage.brood || heritage == Heritage.Kind.HORNKIN || heritage == Heritage.Kind.ILLAGER) {
-			// (Andy 2026-12-11) born to a people on the birthplace page: theirs, and their children's, as the road's would be
-			Heritage.unlockQuietly(player, heritage);
 		}
 		RaisedPeoples.raised(player, people);
 		// (Andy, 2026-11-17) a bound blood's faith is its patron's, whatever page came back (Faiths.bound)

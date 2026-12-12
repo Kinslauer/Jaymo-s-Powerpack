@@ -550,24 +550,17 @@ final class LifeStoryScreen extends Screen {
 			: cls.options.indexOf(faith.patron().key);
 	}
 
-	/** (0.7.501) Whether a birthplace's blood is one this player may be born to: an earned one (the Bio-built's vats) only once woken. */
+	/**
+	 * (0.7.501) Whether a birthplace's blood is one this player may be born to: an earned one (the Bio-built's vats) only once
+	 * woken. (Andy 2026-12-12, "hide=monsters") never the orc's war camp, the goblin's warren, the Hornkin's war fort or the
+	 * illager's outpost: those four leave the birthplace page ({@code RaisedPeoples#vileBlood}).
+	 */
 	private static boolean woken(Answer a) {
 		Minecraft mc = Minecraft.getInstance();
-		return a.heritage() == null || mc.player == null || Heritage.unlocked(mc.player, a.heritage()) || peopleBorn(a.heritage());
-	}
-
-	/**
-	 * (Andy 2026-12-11, round 3 "peoplebirth", "gobbirth2") A people's birthplace is open once that people is met (an orc, a
-	 * Hornkin, an illager), the goblin's warren once the monster-born's road is ({@code RaisedPeoples#bornOpen}).
-	 */
-	private static boolean peopleBorn(Heritage.Kind kind) {
-		return switch (kind) {
-			case ORC -> unlockedRoads.contains(RaisedPeoples.PEOPLE_KEY + RaisedPeoples.People.ORC.key());
-			case HORNKIN -> unlockedRoads.contains(RaisedPeoples.PEOPLE_KEY + RaisedPeoples.People.HORNKIN.key());
-			case ILLAGER -> unlockedRoads.contains(RaisedPeoples.PEOPLE_KEY + RaisedPeoples.People.ILLAGER.key());
-			case GOBLIN -> unlockedRoads.contains(RoadLocks.key(LifeStory.Start.MONSTERBORN));
-			default -> false;
-		};
+		if (RaisedPeoples.vileBlood(a.heritage())) {
+			return false;
+		}
+		return a.heritage() == null || mc.player == null || Heritage.unlocked(mc.player, a.heritage());
 	}
 
 	/**
@@ -891,7 +884,7 @@ final class LifeStoryScreen extends Screen {
 
 	/** The rows the page lists: a question's answers, or the realms. */
 	private int rowCount(Step s) {
-		return s.gender ? GENDERS.length : s.question == null ? 0 : s.people ? bloodPage() ? bloodRows().size() : RaisedPeoples.People.values().length : s.realm ? realms.size()
+		return s.gender ? GENDERS.length : s.question == null ? 0 : s.people ? bloodPage() ? bloodRows().size() : peopleRows().size() : s.realm ? realms.size()
 			: listed(s.question).size();
 	}
 
@@ -1129,10 +1122,10 @@ final class LifeStoryScreen extends Screen {
 				continue;
 			}
 			if (s.people) {
-				RaisedPeoples.People p = RaisedPeoples.People.values()[i];
+				RaisedPeoples.People p = peopleRows().get(i);
 				entries.add(new PickerLayout.Entry(new ItemStack(peopleIcon(p)), null, Component.translatable(PEOPLE + p.key()),
-					PickerLayout.tag(PEOPLE + p.key() + ".tag"), ACCENT, !peopleOpen(i)));
-				if (draft.people == i) {
+					PickerLayout.tag(PEOPLE + p.key() + ".tag"), ACCENT, !peopleOpen(p.ordinal())));
+				if (draft.people == p.ordinal()) {
 					pickedRow = i;
 				}
 				continue;
@@ -1154,7 +1147,7 @@ final class LifeStoryScreen extends Screen {
 		this.picker.info(graphics, this.font, pickerInfo(s, shown), s.gender ? "gender" + shown : s.people ? "people." + shown : s.question + "." + shown,
 			mouseX, mouseY);
 		// (a half-orc's skin: the greenskin road's slider, under the figure, while the half-orc is the one shown)
-		boolean halfOrc = s.people && !bloodPage() && shown == RaisedPeoples.People.HALF_ORC.ordinal() && peopleOpen(shown);
+		boolean halfOrc = s.people && !bloodPage() && peopleAt(shown) == RaisedPeoples.People.HALF_ORC && peopleOpen(RaisedPeoples.People.HALF_ORC.ordinal());
 		GreenskinLooks.previewTone = halfOrc ? draft.tone : -1.0F;
 		if (this.tone != null) {
 			this.tone.visible = halfOrc && !this.asking;
@@ -1249,15 +1242,35 @@ final class LifeStoryScreen extends Screen {
 		return road != null && road.start() == LifeStory.Start.GREENSKIN;
 	}
 
-	/** Whether people {@code ordinal} may be picked: met (or opened by ops), and for the first page's blood. */
+	/** Whether people {@code ordinal} may be picked: on the page, met (or opened by ops), and for the first page's blood. */
 	private static boolean peopleOpen(int ordinal) {
 		RaisedPeoples.People p = RaisedPeoples.People.of(ordinal);
-		return p != null && p.fits(bornAs()) && unlockedRoads.contains(RaisedPeoples.PEOPLE_KEY + p.key());
+		return p != null && peopleRows().contains(p) && p.fits(bornAs()) && unlockedRoads.contains(RaisedPeoples.PEOPLE_KEY + p.key());
+	}
+
+	/**
+	 * The peoples the page lists, in order. (Andy 2026-12-12, "raised=trim") the card's page keeps the half-orc, the
+	 * goblin-raised and the Scalebound; one born an orc, a goblin, a Hornkin or an illager is left off ({@code People#vile}).
+	 */
+	private static List<RaisedPeoples.People> peopleRows() {
+		List<RaisedPeoples.People> out = new ArrayList<>();
+		for (RaisedPeoples.People p : RaisedPeoples.People.values()) {
+			if (!p.vile()) {
+				out.add(p);
+			}
+		}
+		return out;
+	}
+
+	/** The people on row {@code row} of the page, or null. */
+	private static RaisedPeoples.@Nullable People peopleAt(int row) {
+		List<RaisedPeoples.People> rows = peopleRows();
+		return row >= 0 && row < rows.size() ? rows.get(row) : null;
 	}
 
 	/** The people picked on the page, while the road is its card; else null. */
 	private static RaisedPeoples.@Nullable People pickedPeople() {
-		return peoplesRoad(picked(Question.ROAD)) ? RaisedPeoples.People.of(draft.people) : null;
+		return peoplesRoad(picked(Question.ROAD)) && peopleOpen(draft.people) ? RaisedPeoples.People.of(draft.people) : null;
 	}
 
 	/** The blood the road (and the people on its page) make you, over the first page's; null for none. */
@@ -1271,7 +1284,7 @@ final class LifeStoryScreen extends Screen {
 		if (bloodRoad(road)) {
 			return bloodOpen(draft.people) ? Heritage.Kind.values()[draft.people] : null;
 		}
-		RaisedPeoples.People p = peoplesRoad(road) ? RaisedPeoples.People.of(draft.people) : null;
+		RaisedPeoples.People p = peoplesRoad(road) && peopleOpen(draft.people) ? RaisedPeoples.People.of(draft.people) : null;
 		return p == null ? null : p.makes;
 	}
 
@@ -1289,7 +1302,7 @@ final class LifeStoryScreen extends Screen {
 	private PickerLayout.Info peopleInfo(int row) {
 		List<Component> story = new ArrayList<>();
 		List<PickerLayout.Section> sections = new ArrayList<>();
-		RaisedPeoples.People p = RaisedPeoples.People.of(row);
+		RaisedPeoples.People p = peopleAt(row);
 		if (p == null) {
 			story.add(Component.translatable(PEOPLE + "lead").withColor(Ui.DIM));
 			return new PickerLayout.Info(ItemStack.EMPTY, null, Component.translatable(PEOPLE + "title"), null, ACCENT, List.of(), story, sections, null,
@@ -1306,7 +1319,7 @@ final class LifeStoryScreen extends Screen {
 					Component.translatable("heritage.jaymoskingdoms." + was.key())));
 		}
 		sections.add(new PickerLayout.Section(Component.translatable("gui.jaymoskingdoms.picker.strengths"), Ui.GOOD, gives));
-		if (!peopleOpen(row)) {
+		if (!peopleOpen(p.ordinal())) {
 			Component why = !p.fits(was) ? Component.translatable("gui.jaymoskingdoms.story.people.passing")
 				: Component.translatable(PEOPLE + p.met + ".hint");
 			sections.add(new PickerLayout.Section(Component.translatable("gui.jaymoskingdoms.picker.weaknesses"), Ui.BAD, List.of(why)));
@@ -1707,9 +1720,10 @@ final class LifeStoryScreen extends Screen {
 			}
 		} else if (s.people) {
 			int row = rowAt(s, mx, my);
-			if (row >= 0) {
-				if (peopleOpen(row)) {
-					draft.people = row;
+			RaisedPeoples.People p = peopleAt(row);
+			if (p != null) {
+				if (peopleOpen(p.ordinal())) {
+					draft.people = p.ordinal();
 					// (a people that makes another blood drops a look picked for the old one)
 					draft.look = -1;
 					click();
@@ -3525,7 +3539,7 @@ final class LifeStoryScreen extends Screen {
 		if (s.people) {
 			// (Andy 2026-12-11) the people pointed at (or picked): one born to it is shown as one of them, the raised as you
 			int row = rowAt(s, mouseX, mouseY);
-			RaisedPeoples.People p = RaisedPeoples.People.of(row >= 0 ? row : draft.people);
+			RaisedPeoples.People p = row >= 0 ? peopleAt(row) : RaisedPeoples.People.of(draft.people);
 			GreenskinLooks.previewTone = p == RaisedPeoples.People.HALF_ORC ? draft.tone : -1.0F;
 			int gender = roadOnly() ? LifeStory.FEMALE.equals(player.getAttached(LifeStory.GENDER)) ? 1 : 0 : draft.gender;
 			HornkinPlayerLook.preview = p == RaisedPeoples.People.HORNKIN;
