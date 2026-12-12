@@ -231,8 +231,23 @@ public final class TalkBusy {
 
 	/** Whether {@code mob} is busy with something that can't wait (as {@link #why} has it, with anyone at all). */
 	static boolean occupied(PathfinderMob mob) {
+		return McaCompat.busy(mob) || busyElse(mob);
+	}
+
+	/**
+	 * Whether {@code mob} is busy with something that can't wait, for {@code player}: {@link #occupied}, less an MCA talk with
+	 * {@code player} themselves. Andy (2026-12-12): Antagonize and Mock on the talk wheel did nothing to the villager he was
+	 * talking to, as their talk with him counted as keeping them busy (and {@link #why} has no reason for that, so not even
+	 * the busy line came).
+	 */
+	static boolean occupied(PathfinderMob mob, ServerPlayer player) {
+		return McaCompat.busy(mob) && !McaCompat.interactingWith(mob, player) || busyElse(mob);
+	}
+
+	/** {@link #occupied} but for an MCA talk. */
+	private static boolean busyElse(PathfinderMob mob) {
 		return fighting(mob) || Duels.busy(mob.getUUID()) || GuardDrills.busy(mob.getUUID()) || SpiritBarrage.busy(mob)
-			|| McaCompat.busy(mob) || FieldMedics.busy(mob) || Downed.helping(mob) || Bearers.busy(mob) || Undertakers.busy(mob) || Gravediggers.busy(mob)
+			|| FieldMedics.busy(mob) || Downed.helping(mob) || Bearers.busy(mob) || Undertakers.busy(mob) || Gravediggers.busy(mob)
 			|| RoyalRemains.busy(mob) || Arrests.busy(mob) || Unmasking.busy(mob) || Grapples.busy(mob) || Looters.busy(mob)
 			|| Scavengers.busy(mob);
 	}
