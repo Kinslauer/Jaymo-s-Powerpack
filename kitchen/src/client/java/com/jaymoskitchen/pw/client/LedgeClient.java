@@ -246,7 +246,10 @@ public final class LedgeClient {
 	 */
 	private static void tryGrab(LocalPlayer player, Input input) {
 		boolean swimUp = player.isInWater() && input.jump() && !player.isUnderWater() && !player.isSwimming();
-		if (cooldown > 0 || !input.forward() || input.shift() || input.backward() || player.onGround()
+		// Andy's picks (2026-12-12): Space pressed or held catches the edge you face as forward does, unless a side is
+		// held without forward (that Jump kicks off a wall, FreerunClient)
+		boolean reach = input.forward() || input.jump() && !input.left() && !input.right();
+		if (cooldown > 0 || !reach || input.shift() || input.backward() || player.onGround()
 			|| player.getDeltaMovement().y < Ledge.GRAB_MIN_VY || !Ledge.canHang(player, swimUp) || com.jaymoskitchen.pw.client.freerun.FreerunClient.active()) {
 			return;
 		}

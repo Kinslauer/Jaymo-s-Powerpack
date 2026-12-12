@@ -58,13 +58,31 @@ public final class ShipClient {
 		}
 		Vec3 before = new Vec3(ship.xo, ship.yo, ship.zo);
 		Vec3 local = Ship.toLocal(you.getX(), you.getY(), you.getZ(), before, ship.yRotO);
-		if (!ship.aboard(local, 0.3) || before.equals(ship.position()) && turned == 0.0F) {
+		if (!(ship.aboard(local, 0.3) || clinging(you, ship, local)) || before.equals(ship.position()) && turned == 0.0F) {
 			return;
 		}
 		Vec3 now = Ship.toWorld(local.x, local.y, local.z, ship.position(), ship.getYRot());
 		you.setPos(now);
 		you.setYRot(you.getYRot() + turned);
 		you.setYHeadRot(you.getYHeadRot() + turned);
+	}
+
+	/** How far out from her side (blocks) someone holding on to it is still carried with her. */
+	static final double CLING_MARGIN = 1.2;
+
+	/**
+	 * (Andy, 2026-12-12: climb a ship's side under sail and be carried along) Whether you're off the deck and in the air
+	 * against her side (clinging to it with Powers' freerunning, or a moment off it): she carries you as she carries
+	 * those on her deck. Not swimming beside her.
+	 */
+	private static boolean clinging(LocalPlayer you, Ship ship, Vec3 local) {
+		if (you.onGround() || you.isInWater() || you.getAbilities().flying || !ship.aboard(local, CLING_MARGIN)) {
+			return false;
+		}
+		// (where you'd be beside her now: her hull's looked at where she lies after this tick's move)
+		Vec3 moved = new Vec3(ship.getX() - ship.xo, ship.getY() - ship.yo, ship.getZ() - ship.zo);
+		AABB beside = you.getBoundingBox().inflate(0.45, 0.0, 0.45).move(moved);
+		return !Ships.collisions(you, beside, java.util.List.of()).isEmpty();
 	}
 
 	/** (0.7.18) At the helm, a left click fires a broadside to the side you look. True if it did (the click's used). */

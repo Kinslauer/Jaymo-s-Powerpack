@@ -51,6 +51,9 @@ import org.jspecify.annotations.Nullable;
  * ({@link BodySizes}), so the body is the illager's and no slider's.</li>
  * <li><b>Gifts:</b> the illager tongue is native to them ({@link IllagerTongue#points}), and axes and crossbows strike
  * {@link #STEEL} harder ({@link #dealt}).</li>
+ * <li><b>Tongue:</b> raised on the illager tongue, they grew up with only half the land's ({@link Languages#homeStart}), so
+ * townsfolk can't talk with them, beyond trade and gestures, until they learn the rest; a village's librarians and clerics
+ * speak the illager tongue with them ({@link Languages#learned}).</li>
  * <li><b>Flaws:</b> iron golems go for them on sight ({@link #golemGoal}), and so do a realm's guards unless the realm
  * vouches for them ({@link #hunted}: standing of {@link #VOUCHED_STANDING} or more with it, which MCA's hearts from its
  * people count towards, or sworn to it), and a full mask hides it ({@link Prejudice#masked}). Townsfolk mind them as hard as

@@ -14488,3 +14488,44 @@ Several powers could crash the server when one of their moves set off another in
 - Kingdoms' fighters and players' swings don't pick a line ahead, so they keep the plain star.
 - Classes: `combat/AttackTells` (`Shape` particle, timings, feints), client `combat/TellShapeParticle` (new), `TellGlintParticle` (registers it, clears it on a called-off blow). Texture `particle/tell/tell_mote.png`.
 - Built in CI only; not played.
+
+## 0.33.55 (2026-12-12): Grab a wall in midair with Space or right-click, from a longer fall, and out of the water (#3242)
+
+- Andy (2026-12-12): "can you make the wall climb activate while pressing or holding space in midair on the wall, or also right click so its consistent with climbing? i cant get onto the boat reliably after falling or jumping off". His picks:
+- **Space**: in the air, pressing or holding Jump at a tall wall you face grabs it, with or without forward (it took forward + Jump). Holding Jump from the jump grabs as soon as you're close enough. With Freerunner 2, the kick off the wall ahead now takes Back, A or D held with Jump; a wall beside you still kicks with Jump alone. Jump also catches a ledge you face as forward does (not with A or D held alone).
+- **Right-click** (empty hands): grabs the wall rising or falling (it grabbed only while rising; falling it was always the wall slide). Falling too fast to grab, it slides you down the wall first and grabs once you're slow enough. Sneak + right-click only slides, as does right-click at glass, ice or leaves, or once the grip is spent.
+- **Falls**: a wall can be grabbed from a fall of about 6 blocks (it was about 3), `Freerun#CLING_CATCH_FALL` 0.6 to 0.9. The pole grab uses the same limit.
+- **From the water**: treading water at the foot of a wall that rises over your head, Space or right-click held pulls you up out of the water against it, and you grab it once clear (three ticks out of the water, so the server sees you dry). Lower edges are still the ledge grab's.
+- `FreerunClient#tryStart`, `#waterClimb`, `Freerun#canClimbFromWater`, `LedgeClient#tryGrab`.
+- Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.33.56 (2026-12-12): Climb a ship's side while she's under sail (#3244)
+
+- Andy (2026-12-12), picked on the climb picks page: climb the side of a ship under sail and be carried along with her.
+- A ship under sail isn't blocks in the world, so the cling, wall slide, wall kick and wall run never saw her hull: you slid off her as if she wasn't there. They now ask Kingdoms for her hull too (`FreerunWalls#elsewhere`, set by Kingdoms; nothing without it), through `FreerunWalls#free` in `WebWallRun#wallAt`, `FreerunWalls#wallAtBox` and `Freerun#climbable`. Her planks hold like any wall.
+- At her top there's no ledge to hang from yet (the ledge grab only knows world blocks): climbing on with Space or forward held, you scramble over her side onto the deck, as at the top of any wall with no ledge.
+- Kingdoms' side (her hull, and carrying you along as you cling) is its own PR.
+- Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.33.57 (2026-12-12): Settings page: a setting changes only when its own button is clicked (#3247)
+
+- Andy's Low-end mode went on by itself on Dec 11 at 6:45 AM while he was changing the look settings: a click anywhere on a Settings row stepped that row's setting, and Low-end sits right under Menu look. Low-end mode then kept Distant Horizons and the shaders off, which showed as a short render distance.
+- Clicks (left for the next choice, right for the one before) now only count on the row's value button at its right end. The row still lights up and shows its tip on hover; the tip now says to click its button (`client/menu/SettingsScreen.mouseClicked`, `menu.jaymospowers.settings.how`).
+- Built by CI; not played.
+
+## 0.33.58 (2026-12-12): Lock-on lets go when you look away; executions show the weapon in your hand (#3249)
+
+- Andy (2026-12-12): asked what Reason was missing from the night's Vanilla+ fixes, then picked "Both" of the two missing ones. Both were fixed in Kitchen's copy of Powers' combat first (Kitchen #3230, #3236); this brings them to Powers.
+- **Lock-on deadzone** (Andy, Vanilla+: "No more view dragging outside a small deadzone from your target ... looking away should break the lock, while it stays magnetic within the deadzone"): the lock only pulls the camera while the crosshair is within 10 degrees of the point it aims at, or on the target's body. Turn the camera out of that by hand and a fight's lock lets go at once, so you aim at who you look at again. The social lock (Combo Clash's dot) keeps its 1.5 s before letting go but no longer pulls you back. A target that moves out of the deadzone while your hand is still is still followed. (`LockOnClient#ease`, `#inDeadzone`, `DEADZONE_DEGREES`; the old 20-degree `AWAY_DEGREES` is gone.)
+- Locked swings still hit only the locked foe in Powers (Andy's ally-protection rule); Vanilla+'s override (Kitchen #3231) is not brought over.
+- **Execution weapon** (Andy, Vanilla+: an execution "didn't show the weapon in my hand"): no Fiery Combat clip plays while a finisher is under way, so a weapon stance clip no longer holds the weapon by the hip while the drawn arm swings empty (`FieryCombatClient#clip`, `Finishers.busy`). Powers had the same code as Kitchen; not seen in Reason in game.
+- Built in CI only; not played.
+
+## 0.33.59 (2026-12-12): Hang from a ship's rail while she's under sail, and pull yourself up onto her deck (#3250)
+
+- Andy (2026-12-12), asking for the part cut from the ship climb: "CAN YOU MAKE THIS POSSIBLE?"
+- The ledge grab found only blocks in the world, which a ship under sail isn't. With no block in reach, `Ledge#find` now looks at her side (`FreerunWalls#elsewhere`, from Kingdoms): her highest box in the column ahead is the edge, under the usual height and reach rules (any of her blocks holds, a rail included). Climbing her side with Climber, Space or right-click by her rail, all catch it as they would a wall's top.
+- The hang and the climb go along with her (`FreerunWalls#carrier`, from Kingdoms; `LedgeClient#travel` moves each point of the hold with her), and the climb ends on her deck or rail. The server keeps the hold while her side is within reach of your hands (`Ledge#heldAfloat`), not by a block.
+- No shimmying along a rail under sail (A and D do nothing there); letting go, the castaway and Sneak + Back work as usual. Her planks' sound as you take hold.
+- Needs Kingdoms' side for the carrying (its own PR); without it nothing changes.
+- Built in CI only (this machine can't reach Fabric's maven); not played.

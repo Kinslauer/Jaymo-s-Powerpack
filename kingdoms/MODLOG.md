@@ -24685,3 +24685,55 @@ Andy (2026-12-11, clip): "ancient trader doesnt have a real boat". His answers o
 - Harsh-land monster caps keep their band answer per level instead of asking by reflection every pass (same result).
   `HarshLands.capSteps`.
 - Built; not played.
+
+## 0.19.72 (2026-12-12): Illager-born: one pair of hands in first person (#3240)
+
+- **Two pairs of hands**: with First-person Model, holding something (a map, a tool) shows the first-person hands and hides your body's arms. The illager body's arms were shown again on top of that hiding, so the illager arms of your body and the first-person illager hands both drew. The illager body now keeps First-person Model's arm hiding, its folded arms too. Third person is unchanged. (`IllagerPlayerBody.apply`, `IllagerPlayerBody.FirstPersonModel`)
+- Built; not played.
+
+## 0.19.73 (2026-12-12): Illager-born speak only half the land's tongue; librarians and clerics speak the illager tongue (#3239)
+
+- **Illager-born**: you grow up with the illager tongue and only half of the land's tongue round spawn, so villagers and guards can't talk with you (trade, gifts, hugs and gestures still work) until you learn the rest. Time near its speakers and trades teach it, as with any other tongue; being sworn to a realm that speaks it makes you fluent.
+- **The learned**: a village's librarians and clerics speak the illager tongue, so anyone who can talk with illagers (halting or better) can talk with them, illager-born included.
+- `Languages.points`/`homeStart`/`learned`/`understands`/`traded`, `IllagerBlood` doc.
+- Built in CI; not played.
+
+## 0.19.74 (2026-12-12): Folk say they don't understand you in their own way; hails need a shared tongue (#3241)
+
+- **Not understanding you**: when someone doesn't share a tongue with you and you try something that takes words (MCA's talk menu, an order, a quest, a hail), they say so in their own manner, slowly enough to follow, instead of a bare "?": villagers by their temperament (the timid back off, the greedy point at your purse, the proud tell you to learn their words), guards send you on, nobles want an interpreter, barbarians grunt, the ruins' folk speak old words, illagers sneer. Villagers make their "no" sound; the grey hotbar hint still says what they speak and how much of it you know.
+- **Hails**: spoken lines (compliment, encourage, joke, tease, mock, insult, defuse, apologise, and every question or request) to someone who doesn't share your tongue get that answer instead, and only their tone carries: a warm line eases their tension a quarter point, an insult or a mock puts a quarter of the usual rise on. Greeting, waving, thanks, laughing, a rude gesture, standing down, taking a hand, handing over and animal hails work as before. Illagers count as sharing a tongue once you can talk with them (halting).
+- `Languages.notUnderstood`/`sharesTongue`/`people`, `Hails.SPOKEN`/`misheard`, lang `parts/not-understood.json`.
+- Built in CI; not played.
+
+## 0.19.75 (2026-12-12): Climb a ship's side while she's under sail (with Powers) (#3245)
+
+- Andy (2026-12-12), picked on the climb picks page: climb the side of a ship under sail and be carried along with her.
+- Powers' freerunning now asks for her hull (`PowersCompat#shipWalls` sets `FreerunWalls.elsewhere` to `Ships#collisions`), so a cling, wall slide or wall kick holds to her side while she sails. The server looks a block wider, as it has her a little ahead of where your game sees her.
+- In the air against her side (clinging, or a moment off it) she carries you along as she carries those on her deck (`ShipClient#clinging`), up to 1.2 blocks out from her. Not when swimming beside her or flying.
+- Needs Powers' side (its own PR); nothing changes without Powers.
+- Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.19.76 (2026-12-12): Orcs and the Hornkin speak tongues of their own (#3246)
+
+- Orcs (a camp's grunts, rangers, shaman and warchief, orc villagers and anyone of an orc tribe) speak the orc tongue, wherever their camp stands. The Hornkin of the wastes, and Hornkin living among villagers, speak the Hornkin tongue.
+- Without the tongue, what they say comes out as their own gibberish, the talk menu and spoken hails don't get through, and they tell you in their own way that they don't follow you (an orc grunts it, a Hornkin snorts it), with the usual reminder over the hotbar.
+- You pick either tongue up the way you pick up any other: time spent among its speakers (twice as quick as a captive), trading, lessons, a translator companion.
+- An orc-born speaks only the orc tongue, and a Hornkin-born only the Hornkin tongue: the land's tongue is one they have to learn like anyone else's. A half-orc raised in an orc camp grew up speaking the orc tongue as well as their own.
+- Goblins still talk broken English anyone can follow.
+
+Classes: `Languages` (two new tongues, `bloodTongue`, `RAISED`, `orc`, Hornkin mobs as speakers), lang parts `language.json` and `not-understood.json`.
+
+Built in CI; not played.
+
+## 0.19.77 (2026-12-12): Server log says why a hail went unsaid (#3248)
+
+- **Diagnostics**: when the server ignores a hail (a talk wheel's Mean, Funny or Friendly pick, or one from the social lock), it writes one line to the server log saying why: too soon after the last one, no one held or talked to, they can't hear it (distance, line of sight, asleep, no AI and the like), or it isn't something they can be told now. Nothing changes in game. Added after Antagonize and Mock did nothing in a talk on the Deck with no error anywhere.
+- `Hails.ignored`.
+- Built in CI; not played.
+
+## 0.19.78 (2026-12-12): Hang from a ship's rail under sail (with Powers) (#3251)
+
+- Andy (2026-12-12), asking for the part cut from the ship climb: "CAN YOU MAKE THIS POSSIBLE?"
+- Powers' ledge hang and climb on a ship's rail under sail go along with her: `PowersCompat#shipWalls` also hands Powers `PowersCompat#carrierAt` (`FreerunWalls.carrier`), which takes each point of the hold, as it was on her when you caught her rail, to where she's carried it since (her turns included).
+- Needs Powers' side (its own PR); nothing changes without Powers.
+- Built in CI only (this machine can't reach Fabric's maven); not played.
