@@ -72,6 +72,14 @@ public final class HintCards {
 		return true;
 	}
 
+	/**
+	 * Whether an action-bar line goes on a card ({@link #take}): its card puts it on the Notices page itself, so the page
+	 * leaves the bar line out ({@link com.jaymospowers.client.menu.NoticeLog}) and doesn't list one hint twice.
+	 */
+	public static boolean carded(Component message) {
+		return TipCard.enabled() && hint(message);
+	}
+
 	/** Whether the line is one of the listed hints: its own key, or the one line inside an empty wrapper. */
 	static boolean hint(Component message) {
 		if (message.getContents() instanceof TranslatableContents said) {
