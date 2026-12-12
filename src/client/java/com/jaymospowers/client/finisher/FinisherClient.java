@@ -146,14 +146,14 @@ public final class FinisherClient {
 	}
 
 	/**
-	 * Being executed (the lock's on you, {@link ExecutionLock#HELD}): each press of Sneak is a heave against it, sent to the
-	 * server, which counts them, as out of a grapple.
+	 * Being executed (the lock's on you, {@link ExecutionLock#HELD}): each fresh press of jump, Sneak, a walk key or a swing at
+	 * nothing is a heave against it, sent to the server, which counts them, as out of a grapple.
 	 */
 	private static void struggle(Minecraft minecraft, @org.jspecify.annotations.Nullable LocalPlayer player) {
 		if (player == null || !ExecutionLock.locked(player)) {
 			return;
 		}
-		boolean heave = false;
+		boolean heave = com.jaymospowers.client.StruggleKeys.pressed();
 		while (minecraft.options.keyShift.consumeClick()) {
 			heave = true;
 		}
