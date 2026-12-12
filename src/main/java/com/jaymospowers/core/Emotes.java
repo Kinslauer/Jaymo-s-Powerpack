@@ -61,6 +61,11 @@ import net.minecraft.world.entity.player.Player;
  * hail options that make you emote actually do the emote?"), not on the ] wheel, shown as the gestures above but heard
  * by nobody's ears ({@link #slight}): <b>Rude</b>, a thumb to the nose with the fingers waggled; <b>Spit</b>, the head
  * snapped forward and a gob at their feet; <b>Wave off</b>, the chin up and a backhand flick away.
+ * <p>
+ * <b>Tie hair</b> (Andy, 2026-12-12: "there should be a gesture to tie your hair up like this villager did"): both hands
+ * up behind the head, the hair gathered, a tie looped round it and pulled tight, the head dipped for it. On the ] wheel,
+ * shown as the gestures above with a rustle, and nothing hears it. It only acts the motion out: the hair itself is tied
+ * with a hair tie (Kingdoms' {@code HairGrowth}).
  */
 public final class Emotes {
 	/** The emotes, as sent from the wheel. */
@@ -68,15 +73,17 @@ public final class Emotes {
 		STOMP = 10;
 	/** The Hails wheel's slights (Kingdoms, by {@link #perform}; not on the ] wheel): a thumb to the nose, a spit, a wave off. */
 	public static final int RUDE = 11, SPIT = 12, WAVE_OFF = 13;
-	/** The last of the gestures (snap to wave off). */
-	public static final int LAST = WAVE_OFF;
-	/** Snap to wave off, by {@code kind - SNAP}: their names (sounds {@code emote.<name>} for snap to stomp, Kingdoms' {@code Hearing#emote}). */
-	public static final String[] NAMES = {"snap", "shush", "cheer", "bow", "laugh", "bird_call", "stomp", "rude", "spit", "wave_off"};
-	/** Snap to wave off: how long each shows (ticks), and the least time between two of it (ticks). */
-	public static final int[] TICKS = {12, 30, 30, 34, 32, 32, 12, 34, 20, 24};
-	static final int[] GAPS = {8, 40, 60, 40, 40, 60, 8, 20, 20, 20};
-	/** Snap to wave off: how loud (16 blocks a unit over 1). The bow and the slights are only a rustle of clothes (a spit its own sound). */
-	static final float[] VOLUMES = {0.6F, 0.5F, 1.6F, 0.4F, 1.1F, 1.8F, 1.0F, 0.4F, 0.6F, 0.4F};
+	/** The ] wheel's hair tie: the hands up behind the head, tying the hair back. */
+	public static final int TIE_HAIR = 14;
+	/** The last of the gestures (snap to tie hair). */
+	public static final int LAST = TIE_HAIR;
+	/** Snap to tie hair, by {@code kind - SNAP}: their names (sounds {@code emote.<name>} for snap to stomp, Kingdoms' {@code Hearing#emote}). */
+	public static final String[] NAMES = {"snap", "shush", "cheer", "bow", "laugh", "bird_call", "stomp", "rude", "spit", "wave_off", "tie_hair"};
+	/** Snap to tie hair: how long each shows (ticks), and the least time between two of it (ticks). */
+	public static final int[] TICKS = {12, 30, 30, 34, 32, 32, 12, 34, 20, 24, 56};
+	static final int[] GAPS = {8, 40, 60, 40, 40, 60, 8, 20, 20, 20, 40};
+	/** Snap to tie hair: how loud (16 blocks a unit over 1). The bow, the slights and the hair tie are only a rustle of clothes (a spit its own sound). */
+	static final float[] VOLUMES = {0.6F, 0.5F, 1.6F, 0.4F, 1.1F, 1.8F, 1.0F, 0.4F, 0.6F, 0.4F, 0.35F};
 	/** Flourish meter for a cheer (you and each ally within {@link #CHEER_RANGE}) and a laugh at a downed foe (within {@link #LAUGH_RANGE}), at most every {@link #METER_GAP} ticks. */
 	static final int CHEER_METER = 15, LAUGH_METER = 20, METER_GAP = 200;
 	static final double CHEER_RANGE = 16.0, LAUGH_RANGE = 10.0;
@@ -100,7 +107,7 @@ public final class Emotes {
 	}
 
 	/**
-	 * The emote from snap to stomp this player is making, packed: when it began (game time) shifted up four bits, and
+	 * The gesture (snap to tie hair) this player is making, packed: when it began (game time) shifted up four bits, and
 	 * {@code kind - SNAP} in the low four. Synced to everyone; taken off once it's done.
 	 */
 	public static final AttachmentType<Long> GESTURE = AttachmentRegistry.create(JaymosPowers.id("gesture"),
@@ -169,7 +176,7 @@ public final class Emotes {
 	 * {@code player} makes emote {@code kind}, as from the wheel; the slights ({@link #RUDE} to {@link #WAVE_OFF}) only from here.
 	 */
 	public static void perform(ServerPlayer player, int kind) {
-		if (kind > STOMP && kind <= LAST) {
+		if (kind > STOMP && kind <= WAVE_OFF) {
 			slight(player, kind);
 			return;
 		}
@@ -222,7 +229,7 @@ public final class Emotes {
 			}
 			return;
 		}
-		if (kind < WAVE || kind > STOMP || !player.isAlive() || player.isSpectator() || com.jaymospowers.core.wounds.Downed.isDowned(player)) {
+		if (kind < WAVE || kind > STOMP && kind != TIE_HAIR || !player.isAlive() || player.isSpectator() || com.jaymospowers.core.wounds.Downed.isDowned(player)) {
 			return;
 		}
 		switch (kind) {
@@ -256,7 +263,7 @@ public final class Emotes {
 		}
 	}
 
-	/** Snap to wave off: gesture {@code kind}'s pose, one at a time; false (nothing shown) when the same one is still too fresh. */
+	/** Snap to tie hair: gesture {@code kind}'s pose, one at a time; false (nothing shown) when the same one is still too fresh. */
 	private static boolean pose(ServerPlayer player, int kind, long now) {
 		int i = kind - SNAP;
 		Long packed = player.getAttached(GESTURE);
@@ -273,15 +280,15 @@ public final class Emotes {
 		return true;
 	}
 
-	/** Snap to stomp: the pose (one at a time), the sound, and what it does. */
+	/** Snap to stomp and the hair tie: the pose (one at a time), the sound, and what it does. */
 	private static void gesture(ServerPlayer player, int kind, long now) {
 		int i = kind - SNAP;
 		if (!pose(player, kind, now)) {
 			return;
 		}
-		if (kind == BOW) {
+		if (kind == BOW || kind == TIE_HAIR) {
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER.value(),
-				SoundSource.PLAYERS, VOLUMES[i], 0.9F);
+				SoundSource.PLAYERS, VOLUMES[i], kind == BOW ? 0.9F : 1.3F);
 		} else {
 			sound(player, SOUNDS[i], VOLUMES[i], 1.0F);
 		}
@@ -379,13 +386,13 @@ public final class Emotes {
 		return t >= 0.0F && t < TAUNT_TICKS ? t : -1.0F;
 	}
 
-	/** Which of snap to wave off {@code player} is making, or -1. */
+	/** Which of snap to tie hair {@code player} is making, or -1. */
 	public static int gesture(Player player) {
 		Long packed = player.getAttached(GESTURE);
 		return packed == null ? -1 : SNAP + (int)(packed & 15L);
 	}
 
-	/** How far into their gesture (snap to wave off) {@code player} is (ticks), or -1 when they aren't making one. */
+	/** How far into their gesture (snap to tie hair) {@code player} is (ticks), or -1 when they aren't making one. */
 	public static float gestureTime(Player player, float partialTicks) {
 		Long packed = player.getAttached(GESTURE);
 		if (packed == null) {
