@@ -912,7 +912,16 @@ public final class Hails {
 			// (a hand you hold already: the act lets go, and you say so)
 			// (Sit to a pet told to sit already: you tell it to get up)
 			String said = act == Act.TAKE_HAND && HandInHand.heldBy(who, player) ? "take_hand.let_go" : AnimalHails.said(who, act);
-			Speech.say(level, player, Component.translatable("hail.jaymoskingdoms.you." + said + "." + random.nextInt(YOU_LINES)), color, SPEECH_RANGE);
+			int line = random.nextInt(YOU_LINES);
+			Speech.say(level, player, Component.translatable("hail.jaymoskingdoms.you." + said + "." + line), color, SPEECH_RANGE);
+			// (Andy, 2026-12-12: "can you make talk/ hail options that make you emote actually do the emote?") a wave or a
+			// rude gesture is acted out too, everyone seeing it, the words kept as the bubble over it: the slight matching
+			// the line said (a thumb to the nose, a spit, a sneering wave off)
+			if (act == Act.WAVE) {
+				PowersCompat.emote(player, PowersCompat.WAVE_EMOTE);
+			} else if (act == Act.RUDE_GESTURE) {
+				PowersCompat.emote(player, line == 2 ? PowersCompat.SPIT_EMOTE : line == 3 ? PowersCompat.WAVE_OFF_EMOTE : PowersCompat.RUDE_EMOTE);
+			}
 		}
 		if (PowersCompat.ringHailed(player, who, act.key())) {
 			// (Z Fighter beat sheet T6) a fighter in a last-one-standing fight, offered an alliance: Jaymo's Powers answers it

@@ -261,6 +261,12 @@ public final class Conversations {
 				return;
 			}
 		}
+		if (!said && Rulers.is(mob) && !mob.isBaby() && !Introductions.knows(player, mob)) {
+			// (Andy, 2026-12-12: "can you make talk/ hail options that make you emote actually do the emote?") the plain right
+			// click on a ruler you don't know reads "Bow" (Hails.talk): you bow as the ] wheel's Bow does, everyone seeing it,
+			// and the ruler takes it as that bow (Hearing)
+			PowersCompat.emote(player, PowersCompat.BOW_EMOTE);
+		}
 		Talk fresh = new Talk(mob, now, patience(player, mob));
 		fresh.said = said;
 		TALKS.put(player.getUUID(), fresh);
