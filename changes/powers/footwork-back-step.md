@@ -1,4 +1,6 @@
-# Arsenal Footwork: back step on S + F
+# Arsenal Footwork: back step on S + F, and a lost foe under you
 - **Back step**: in the Footwork stance, holding back (S) while pressing the guard key (F) now steps through a rift 8 blocks straight back from where you face, level with the ground and stopping short of any wall, still facing the same way. Plain F is the rift step as before (over the lock-on or aimed foe's head, else 8 blocks where you look). Both are the same step, so they share its charge (once till you touch the ground or step off a foe's head) and its half-second cooldown, with the same rifts and sound.
-- `ArsenalFootwork.step` reads the held keys (`getLastClientInput`) and picks `back` or `destination`. The other stances' F moves and the plain guard are unchanged.
+- **Hanging over a locked foe**: a rift step that lands over the head of the foe you're locked onto holds you there in the air for 1.5 s, as an air combo holds you up. Sneak drops you; water or a step off its head ends it early.
+- **The foe loses you**: that foe stands stunned for 3 s, turning its head left and right looking for you (never up), and forgets who it was fighting. It works once per foe (saved on it); players, bosses, endermen and shulkers are never fooled. A foe picked by the crosshair, not the lock-on, gets neither.
+- `ArsenalFootwork`: `step` reads the held keys (`getLastClientInput`) and picks `back`, `over` or `ahead`; `linger`, `fool`, `lookAround`, `knowsTheTrick`, the saved `FOOLED` attachment (listed in `registerAttachments`). The stun is `Wrestle.stun`. The other stances' F moves and the plain guard are unchanged.
 - Built by the PR checks only; not played.

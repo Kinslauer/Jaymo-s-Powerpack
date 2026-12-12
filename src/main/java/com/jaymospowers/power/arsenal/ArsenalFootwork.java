@@ -1,24 +1,35 @@
 package com.jaymospowers.power.arsenal;
 
+import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.LockOn;
+import com.jaymospowers.core.Wrestle;
+import com.jaymospowers.core.wounds.Mortality;
 import com.jaymospowers.mortal.AirCombo;
 import com.jaymospowers.stamina.Dodge;
+import com.mojang.serialization.Codec;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.EntityHitResult;
@@ -40,24 +51,53 @@ import org.jspecify.annotations.Nullable;
  * teleport in footwork"): through a rift {@link #RANGE} blocks straight back from where you face, level with the
  * ground and short of any wall, still facing the same way. It is the same step, so it spends the same charge and
  * cooldown.</li>
+ * <li>Over a locked foe (Andy, 2026-12-12: "you should get the air combo linger in midair after rift stepping over a
+ * locked foe's head, it should also confuse them, giving a stun effect where they can't move, but animate looking
+ * around. it only works once per enemy, and not at all on anyone who knows the trick"): a step that lands over the
+ * head of the foe you're locked onto leaves you hanging there {@link #LINGER} ticks, as an air combo holds you up
+ * (Sneak drops you; the ground, water or a step off its head ends it). The foe has lost you: it stands stunned
+ * {@link #CONFUSED} ticks, its head turning this way and that (never up), forgets who it was fighting, and is marked
+ * {@link #FOOLED} for good. Once per foe; players, bosses, endermen and shulkers ({@link #knowsTheTrick}) are never
+ * fooled.</li>
  * </ul>
  */
 public final class ArsenalFootwork {
 	// ===== the knobs ================================================================================================
 	static final double FOE_RANGE = 20.0, RANGE = 8.0;
 	static final int COOLDOWN = 10;
+	/** How long you hang over a locked foe's head, and how long it stands lost (ticks). */
+	static final int LINGER = 30, CONFUSED = 60;
+	/** Ticks after the step before the ground ends the hang (the server still has you where you stepped from). */
+	static final int GROUND_GRACE = 3;
+	/** The lost foe's head: how far it turns either way (degrees) and how long one look left and right takes (ticks). */
+	static final float LOOK_SWING = 70.0F;
+	static final int LOOK_PERIOD = 30;
 	// ================================================================================================================
 
 	/** Who has spent their step since last touching ground or a foe's head. */
 	private static final Set<UUID> SPENT = new HashSet<>();
 	private static final Map<UUID, Long> LAST = new HashMap<>();
+	/** Who hangs over a locked foe's head just now, until when. */
+	private static final Map<UUID, Long> LINGERING = new HashMap<>();
+	/** The foes standing lost just now: since when, until when, and the way their head faced. */
+	private static final Map<Mob, Lost> LOST = new HashMap<>();
+
+	/** On a foe fooled once by the step over its head: it won't be again. Saved, server only. */
+	public static final AttachmentType<Boolean> FOOLED = AttachmentRegistry.create(JaymosPowers.id("arsenal_footwork_fooled"),
+		builder -> builder.persistent(Codec.BOOL));
+
+	private record Lost(long since, long until, float yaw) {
+	}
 
 	private ArsenalFootwork() {
 	}
 
 	static void init() {
 		Dodge.quickFeet = player -> ArsenalLeaning.in(player, ArsenalLeaning.FOOTWORK);
-		AirCombo.onStep = (player, foe) -> SPENT.remove(player.getUUID());
+		AirCombo.onStep = (player, foe) -> {
+			SPENT.remove(player.getUUID());
+			LINGERING.remove(player.getUUID());
+		};
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (!SPENT.isEmpty()) {
 				SPENT.removeIf(id -> {
@@ -65,14 +105,28 @@ public final class ArsenalFootwork {
 					return player == null || player.onGround() || player.isInWater();
 				});
 			}
+			if (!LINGERING.isEmpty()) {
+				LINGERING.entrySet().removeIf(e -> !linger(server.getPlayerList().getPlayer(e.getKey()), e.getValue()));
+			}
+			if (!LOST.isEmpty()) {
+				for (Iterator<Map.Entry<Mob, Lost>> it = LOST.entrySet().iterator(); it.hasNext(); ) {
+					Map.Entry<Mob, Lost> e = it.next();
+					if (!lookAround(e.getKey(), e.getValue())) {
+						it.remove();
+					}
+				}
+			}
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			SPENT.remove(handler.player.getUUID());
 			LAST.remove(handler.player.getUUID());
+			LINGERING.remove(handler.player.getUUID());
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			SPENT.clear();
 			LAST.clear();
+			LINGERING.clear();
+			LOST.clear();
 		});
 	}
 
@@ -87,7 +141,13 @@ public final class ArsenalFootwork {
 		}
 		Vec3 from = player.position();
 		var input = player.getLastClientInput();
-		Vec3 to = input.backward() && !input.forward() ? back(level, player) : destination(level, player);
+		boolean backward = input.backward() && !input.forward();
+		LivingEntity foe = backward ? null : foe(player);
+		Vec3 to = backward ? back(level, player) : foe != null ? over(level, player, foe) : null;
+		if (to == null) {
+			foe = null;
+			to = backward ? null : ahead(level, player);
+		}
 		if (to == null) {
 			return;
 		}
@@ -99,18 +159,21 @@ public final class ArsenalFootwork {
 		level.playSound(null, to.x, to.y, to.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.7F, 1.5F);
 		LAST.put(player.getUUID(), now);
 		SPENT.add(player.getUUID());
-	}
-
-	/** Where the step lands: over the foe's head, else ahead along the look, wherever the body fits. */
-	private static @Nullable Vec3 destination(ServerLevel level, ServerPlayer player) {
-		LivingEntity foe = foe(player);
-		if (foe != null) {
-			Vec3 top = new Vec3(foe.getX(), foe.getBoundingBox().maxY + 0.1, foe.getZ());
-			Vec3 spot = ArsenalBlinks.fit(level, player, top);
-			if (spot != null) {
-				return spot;
+		if (foe != null && foe == LockOn.target(player)) {
+			LINGERING.put(player.getUUID(), now + LINGER);
+			if (foe instanceof Mob mob && !knowsTheTrick(mob)) {
+				fool(level, mob, now);
 			}
 		}
+	}
+
+	/** Where the step lands over {@code foe}'s head, wherever the body fits. */
+	private static @Nullable Vec3 over(ServerLevel level, ServerPlayer player, LivingEntity foe) {
+		return ArsenalBlinks.fit(level, player, new Vec3(foe.getX(), foe.getBoundingBox().maxY + 0.1, foe.getZ()));
+	}
+
+	/** Where the step lands with no foe to land on: ahead along the look, wherever the body fits. */
+	private static @Nullable Vec3 ahead(ServerLevel level, ServerPlayer player) {
 		Vec3 eye = player.getEyePosition();
 		Vec3 end = eye.add(player.getLookAngle().scale(RANGE));
 		HitResult wall = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
@@ -131,6 +194,46 @@ public final class ArsenalFootwork {
 			}
 		}
 		return null;
+	}
+
+	/** One tick hanging over the foe's head; false once it's over. */
+	private static boolean linger(@Nullable ServerPlayer player, long until) {
+		if (player == null || !player.isAlive() || player.isInWater() || player.isShiftKeyDown()
+			|| player.level().getGameTime() >= until || !ArsenalLeaning.in(player, ArsenalLeaning.FOOTWORK)
+			|| player.onGround() && player.level().getGameTime() > until - LINGER + GROUND_GRACE) {
+			return false;
+		}
+		player.setDeltaMovement(Vec3.ZERO);
+		player.resetFallDistance();
+		player.connection.send(new ClientboundSetEntityMotionPacket(player));
+		return true;
+	}
+
+	/** Whether {@code mob} can't be fooled by the step over its head: fooled once already, a boss, or a teleporter itself. */
+	static boolean knowsTheTrick(Mob mob) {
+		return Boolean.TRUE.equals(mob.getAttached(FOOLED)) || Mortality.boss(mob)
+			|| mob.getType() == EntityType.ENDERMAN || mob.getType() == EntityType.SHULKER;
+	}
+
+	/** {@code mob} has lost the one who stepped over its head: it stands stunned, looking round for them. */
+	private static void fool(ServerLevel level, Mob mob, long now) {
+		mob.setAttached(FOOLED, true);
+		Wrestle.stun(mob, CONFUSED);
+		LOST.put(mob, new Lost(now, now + CONFUSED, mob.getYHeadRot()));
+		level.sendParticles(ParticleTypes.ENCHANT, mob.getX(), mob.getBoundingBox().maxY + 0.3, mob.getZ(), 12, 0.3, 0.1, 0.3, 0.2);
+	}
+
+	/** One tick of a lost foe looking round, left and right and back, its eyes level; false once it's over. */
+	private static boolean lookAround(Mob mob, Lost lost) {
+		long now = mob.level().getGameTime();
+		if (!mob.isAlive() || mob.isRemoved() || now >= lost.until()) {
+			return false;
+		}
+		float t = (float)(now - lost.since()) / LOOK_PERIOD;
+		float yaw = lost.yaw() + LOOK_SWING * Mth.sin(t * Mth.TWO_PI);
+		mob.setYHeadRot(yaw);
+		mob.setXRot(0.0F);
+		return true;
 	}
 
 	private static @Nullable LivingEntity foe(ServerPlayer player) {
