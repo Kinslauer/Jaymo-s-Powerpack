@@ -4260,3 +4260,9 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - Before, a tap looted (arrows first) and the tap on a carcass started raw eating or gave a hint; arrows now come out from the loot screen.
 - `corpse.CorpseEntity` (`tapTake`, `doubleTapped`, `takeUp`, `setDownFromDrag`, `takeHoldTick`, `tickPress`), `net.Payloads.TapBody`, client `LootGesture`, `MinecraftUseMixin`. New lang part `drag_tap.json`.
 - Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.8.73 (2026-12-12): Executions show your weapon in your hand (#3236)
+
+- Andy (Vanilla+, clip 2026-12-11 23-28-18): an execution "didn't show the weapon in my hand". His arm swung up empty while the axe stayed low by his hip, and it came back to his hand only at the end.
+- The combat-mode stance clip kept playing under the execution. The weapon followed the stance's arm while the arm you see followed the execution, so the two split apart.
+- Now no stance or swing clip plays during an execution, so the weapon moves with the arm.
