@@ -40,6 +40,24 @@ final class JournalScreen extends Screen {
 	}
 
 	@Override
+	protected void init() {
+		super.init();
+		if (picked == null) {
+			// a scrap read but its fish not caught yet: open on that page, its row in view (else it hides as one "? ? ? *" far down the list)
+			FishLog.Log log = log();
+			for (int i = log.notes().size() - 1; i >= 0; i--) {
+				Species sp = Species.byId(log.notes().get(i));
+				int at = sp == null ? -1 : kinds.indexOf(sp);
+				if (at >= 0 && log.entry(sp).caught() <= 0) {
+					picked = sp;
+					scroll = Math.max(0, Math.min(Math.max(0, kinds.size() - rows()), at - rows() / 2));
+					break;
+				}
+			}
+		}
+	}
+
+	@Override
 	public boolean isPauseScreen() {
 		return false;
 	}
