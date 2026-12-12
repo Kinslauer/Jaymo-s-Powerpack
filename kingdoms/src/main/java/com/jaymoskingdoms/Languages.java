@@ -129,6 +129,8 @@ public final class Languages {
 	 * {@link #ACCENT_FROM} points (a stumbling try at their words) until then, by tier: halting, broken, thick, slight.
 	 */
 	public static final int NATIVE = 200, ACCENT_FROM = 50;
+	/** How far an illager-born grew up into the land's tongue ({@link #homeStart}): half of speaking it. */
+	static final int ILLAGER_BORN_HOME = FLUENT / 2;
 	static final int[] ACCENT_TIERS = {50, 75, 100, 150};
 	static final String[] ACCENTS = {"halting", "broken", "thick", "slight"};
 	/** Lines per accent tier (lang {@code language.jaymoskingdoms.accent.<tier>.<n>}), and for sounding native. */
@@ -253,13 +255,42 @@ public final class Languages {
 		return level.dimension() == net.minecraft.world.level.Level.OVERWORLD ? Tongue.of(Climate.at(level, speaker.blockPosition())) : null;
 	}
 
-	/** Points {@code player} has in {@code t}: {@link #NATIVE} in their own, at least {@link #FLUENT} in their sworn realm's. */
+	/**
+	 * Points {@code player} has in {@code t}: {@link #NATIVE} in their own (an illager-born starts only {@link #ILLAGER_BORN_HOME}
+	 * into it, {@link #homeStart}), at least {@link #FLUENT} in their sworn realm's.
+	 */
 	public static int points(ServerPlayer player, Tongue t) {
-		if (t == home(player)) {
-			return NATIVE;
-		}
 		int learned = Math.min(NATIVE, player.getAttachedOrElse(LEARNED, Map.<String, Integer>of()).getOrDefault(t.id(), 0));
+		if (t == home(player)) {
+			int start = homeStart(player);
+			if (start >= NATIVE) {
+				return NATIVE;
+			}
+			learned = Math.max(start, learned);
+		}
 		return sworn(player, t) ? Math.max(FLUENT, learned) : learned;
+	}
+
+	/**
+	 * (Andy's pick, 2026-12-12: "born=half") How far into the land's tongue {@code player} grew up: all the way, but an
+	 * illager-born was raised on the illager tongue and has only half of it, so villagers can't talk with them until
+	 * they learn the rest like anyone else.
+	 */
+	static int homeStart(ServerPlayer player) {
+		return IllagerBlood.has(player) ? ILLAGER_BORN_HOME : NATIVE;
+	}
+
+	/**
+	 * (Andy's pick, 2026-12-12: "knows=learned") The learned few of a village, its librarians and clerics, read and speak
+	 * the illager tongue: with them, the illager tongue is a shared one.
+	 */
+	public static boolean learned(@Nullable Entity speaker) {
+		if (!(speaker instanceof Villager v)) {
+			return false;
+		}
+		net.minecraft.core.Holder<net.minecraft.world.entity.npc.villager.VillagerProfession> trade = v.getVillagerData().profession();
+		return trade.is(net.minecraft.world.entity.npc.villager.VillagerProfession.LIBRARIAN)
+			|| trade.is(net.minecraft.world.entity.npc.villager.VillagerProfession.CLERIC);
 	}
 
 	/** How much of {@code t} {@code player} knows, as a percentage of speaking it (never over 100). */
@@ -287,7 +318,9 @@ public final class Languages {
 			// (a tongue-speaker companion by you puts it into words you know: docs/Pawn-Plan.md row G2)
 			|| Specialties.translated(player)
 			// (a banded camp's barbarian has picked up the illager tongue, which this player can talk in: MohkneeBands)
-			|| MohkneeBands.heardInIllagerTongue(player, speaker);
+			|| MohkneeBands.heardInIllagerTongue(player, speaker)
+			// (a librarian or cleric speaks the illager tongue with one who can talk in it: learned)
+			|| learned(speaker) && IllagerTongue.points(player) >= IllagerTongue.TALK_FROM;
 	}
 
 	/** (0.7.61) MCA voice lines that are words (hello, yes, no, a cheer, an angry shout) → the plain grunt heard instead without the tongue. */
@@ -536,7 +569,8 @@ public final class Languages {
 	public static void traded(Villager villager) {
 		if (villager.getTradingPlayer() instanceof ServerPlayer player && !player.isCreative()) {
 			Tongue t = of(villager);
-			if (t != null && t != home(player)) {
+			// (the land's tongue too, for an illager-born who grew up with only half of it: homeStart)
+			if (t != null && points(player, t) < NATIVE) {
 				learn(player, t, TRADE_POINTS);
 			}
 		}
