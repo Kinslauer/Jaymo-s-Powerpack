@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 22:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 22:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3220 Vanilla+ combat mode works again after you die (Kitchen, 2026-12-12)
+- [ ] #3219 a raft town's ships get helms, and sailing one off is theft (Kingdoms, 2026-12-12)
 - [ ] #3218 The pedlar stops selling the Greasy Bestiary (Kingdoms, 2026-12-12)
 - [ ] #3217 Moog's sea boats get their helm in a One Dimension world (Kingdoms, 2026-12-12)
 - [ ] #3216 Tidal Towns' ship villages float at the higher sea (Kingdoms, 2026-12-12)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3157 heritage faces 2 - raised faces for every heritage, Dryad bark, ember patches, zombie heads (Kingdoms, 2026-12-11)
 - [ ] #3155 wars stay decided: no more war declared and called off every few seconds between allies (Kingdoms, 2026-12-11)
 - [ ] #3154 heritage faces 1 - soft eyes, Stoneborn stones that grow and are trimmed (Kingdoms, 2026-12-11)
-- [ ] #3153 Vanilla+ strings: new weapon swings and sixteen punches (Kitchen, 2026-12-11)
-- [ ] #3152 Held players no longer float forever after logging out (Powers, 2026-12-11)
-- …and 1361 older ones.
+- …and 1363 older ones.
 
 ## Health
 
