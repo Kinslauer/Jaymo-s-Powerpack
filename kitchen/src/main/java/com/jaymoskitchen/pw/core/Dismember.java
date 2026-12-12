@@ -1,6 +1,11 @@
 package com.jaymoskitchen.pw.core;
 
+import com.mojang.serialization.Codec;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,9 +18,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Powers' Dismember as the combat sees it, in Kitchen's port: nobody loses a part here (Vanilla+ has no severing), so
- * every body keeps its arms and legs. What's left is which part a blow aims at, what counts as a blade, and the armour
- * over a part.
+ * Powers' Dismember as the combat sees it, in Kitchen's port: which part a blow aims at, what counts as a blade, the armour
+ * over a part, and the parts a mob has lost. Andy (Vanilla+, 2026-12-12) wanted dismemberment back without Powers: a
+ * blade now takes heads, arms and legs off mobs built like people ({@link Severing}); players keep theirs. The lost parts
+ * are {@link #MISSING}, as Powers keeps them, so the mobs' fighting (armless, legless, headless) reads them as Powers' own.
  */
 public final class Dismember {
 	public static final int HEAD = 1, RIGHT_ARM = 2, LEFT_ARM = 4, RIGHT_LEG = 8, LEFT_LEG = 16;
@@ -24,6 +30,13 @@ public final class Dismember {
 	private static final String[] BLADE_WORDS = {"sword", "katana", "knife", "dagger", "cleaver", "glaive", "machete", "saber", "sabre",
 		"ninjato", "scythe", "kunai", "halberd", "blade", "claymore", "hatchet", "war_axe", "battleaxe", "battle_axe", "scimitar", "rapier",
 		"cutlass", "falchion", "tanto", "wakizashi", "naginata"};
+
+	public static final int ARMS = RIGHT_ARM | LEFT_ARM, LEGS = RIGHT_LEG | LEFT_LEG;
+	public static final int[] PARTS = {HEAD, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG};
+
+	/** The parts this creature has lost (a {@link #HEAD}... bitmask). Saved, synced to everyone. */
+	public static final AttachmentType<Integer> MISSING = AttachmentRegistry.create(com.jaymoskitchen.JaymosKitchen.id("missing_parts"),
+		builder -> builder.persistent(Codec.INT).syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
 
 	private Dismember() {}
 
@@ -50,21 +63,24 @@ public final class Dismember {
 		return false;
 	}
 
-	/** Nobody loses their arms here. */
+	/** A mob with both arms gone (a player is never left so). */
 	public static boolean armless(LivingEntity entity) {
-		return false;
+		return !(entity instanceof Player) && (missing(entity) & ARMS) == ARMS;
 	}
 
+	/** Whether {@code entity} still has a leg to kick with. */
 	public static boolean hasLegs(LivingEntity entity) {
-		return true;
+		return (missing(entity) & LEGS) != LEGS;
 	}
 
+	/** Whether an armless creature can still bite: a zombie that still has its head. */
 	public static boolean biter(LivingEntity entity) {
-		return entity instanceof Zombie;
+		return entity instanceof Zombie && (missing(entity) & HEAD) == 0;
 	}
 
+	/** Anyone with an arm left attacks as before; with both gone, only a biter bites and only one with a leg kicks. */
 	public static boolean canAttack(LivingEntity entity) {
-		return true;
+		return !armless(entity) || biter(entity) || hasLegs(entity);
 	}
 
 	/**
@@ -133,9 +149,10 @@ public final class Dismember {
 		return points;
 	}
 
-	/** The parts {@code entity} has lost: none, here. */
+	/** The parts {@code entity} has lost ({@link #MISSING}). */
 	public static int missing(net.minecraft.world.entity.Entity entity) {
-		return 0;
+		Integer mask = entity.getAttached(MISSING);
+		return mask == null ? 0 : mask;
 	}
 
 	/** Whether {@code entity} is laid out as a person (its limb boxes): players and the humanoid tag. */
