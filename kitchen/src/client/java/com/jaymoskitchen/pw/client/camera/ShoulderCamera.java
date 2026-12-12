@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.camera;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.client.JaymosPowersClient;
 import com.jaymoskitchen.pw.client.ViewToggles;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -99,7 +100,7 @@ public final class ShoulderCamera {
 		}
 		autoFlip(minecraft.player);
 		float target = flipped ? -picked : picked;
-		side += Mth.clamp(target - side, -SWAP_STEP * 2.0F, SWAP_STEP * 2.0F);
+		side += KMth.clamp(target - side, -SWAP_STEP * 2.0F, SWAP_STEP * 2.0F);
 	}
 
 	/** F7: over the shoulder, or back to first person. */
@@ -214,8 +215,8 @@ public final class ShoulderCamera {
 		if (clip.w <= 0.05F) {
 			return new float[] {0.0F, 0.0F};
 		}
-		float x = Mth.clamp(clip.x / clip.w, -1.0F, 1.0F) * guiWidth * 0.5F;
-		float y = -Mth.clamp(clip.y / clip.w, -1.0F, 1.0F) * guiHeight * 0.5F;
+		float x = KMth.clamp(clip.x / clip.w, -1.0F, 1.0F) * guiWidth * 0.5F;
+		float y = -KMth.clamp(clip.y / clip.w, -1.0F, 1.0F) * guiHeight * 0.5F;
 		return new float[] {x, y};
 	}
 }
