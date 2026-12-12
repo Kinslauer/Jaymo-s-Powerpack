@@ -4346,3 +4346,17 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - Drawn the same in first and third person and for everyone else (the rise is synced as before, with the option and its way added).
 - Classes: `GetUp` (Rise option and way, `choose`, `STAND`, kicks landing from the tick), new `RiseMoves` (the blows, the guard, the floor kick, receivers), `RagdollNet` (`Choose`, `FloorKick`), client `LimpController` (the keys, the stand for the dodge), `RisePose` (`chooseLocal`, `standLocal`), new `OptionPose` (the poses).
 - Not built locally (the Fabric maven was out of reach), so the PR checks are the compile test. Not played.
+
+## 0.8.83 (2026-12-12): grab debug logging - [grab] log lines for a mob that vanishes from your hands (#3276)
+
+- **Nothing changes in play.** A grabbed mob that went missing in the hands (Dec 11 clip) left nothing in the log, so the
+  grab now writes `[grab]` lines (logger `jaymoskitchen-grab`) to find where it goes next time.
+- **Server**: `Seize.take` logs who grabs what, both positions and the distance; `MobRagdolls.grip` logs where the limp
+  body starts against your hands; `MobRagdolls.write` logs a held mob moving more than 1.5 blocks in one tick;
+  `MobRagdolls.tick` and `Seize` log why a hold or limp ends (slipped out, downed, water, lava, riding, body broke,
+  holder or mob gone); an unload of a limp mob logs its removal reason.
+- **Client**: `ClientRagdolls.put` logs the first pose it gets for a mob's ragdoll (and where its middle is against the
+  mob), a pose dropped for a rig size mismatch, and once per ragdoll a body drawn more than 3 blocks from its mob; an
+  unload of a limp mob logs on the client too.
+- New `GrabDebug` holds the logger and the formatting.
+- Built; not played.
