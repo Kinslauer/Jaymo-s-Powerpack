@@ -317,6 +317,30 @@ public final class Gibs {
 		return true;
 	}
 
+	/**
+	 * Andy (Vanilla+, 2026-12-12): "return the gibbing and dismemberment". A blade took a part off {@code body} (a living
+	 * mob: {@code pw.core.Severing}) at {@code at}: a lump of its skin and meat ({@link #fleshChunk}) and a shard of the
+	 * bone it was cut through fly off toward {@code away}, more of both for a head.
+	 */
+	public static void severed(LivingEntity body, Vec3 at, Vec3 away, boolean head) {
+		if (!(body.level() instanceof ServerLevel level)) {
+			return;
+		}
+		String look = Corpses.look(body);
+		Insides insides = Insides.of(body, CorpseKind.of(body), body.getType(), false, false, look, "");
+		double width = body.getBbWidth();
+		if (insides == Insides.NONE || width < GORE_MIN_WIDTH) {
+			return;
+		}
+		for (int i = head ? 2 : 1; i > 0; i--) {
+			fleshChunk(body, at, away);
+		}
+		if (insides.bones()) {
+			float size = goreSize(width);
+			throwPiece(level, at, away, width, head ? Gib.SKULL : Gib.BONE, insides, size, life(level.getRandom()), BITE_SPEED);
+		}
+	}
+
 	/** Guts a man's living body spills cut through the trunk ({@link #livingGuts}): organs, and ropes of gut (one more at random). */
 	static final int LIVING_ORGANS = 2, LIVING_GUT_ROPES = 2;
 
