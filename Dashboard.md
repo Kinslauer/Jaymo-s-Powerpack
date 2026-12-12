@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 07:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 09:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3276 grab debug logging - [grab] log lines for a mob that vanishes from your hands (Kitchen, 2026-12-12)
+- [ ] #3275 Wound hit sounds play in Kitchen; no parried packet warnings in the client log (Kitchen, 2026-12-12)
 - [ ] #3273 The bandits' roadside cart is a real Kitchen cart (Kingdoms, 2026-12-12)
 - [ ] #3272 getup options for players - dodge to your feet, guard, rising kicks (Kitchen, 2026-12-12)
 - [ ] #3271 Executions: Shift + attack in a fight, the scene only for the last foe (Powers, Kingdoms, Kitchen, 2026-12-12)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3208 a hint is listed once on the Notices page (Powers, 2026-12-12)
 - [ ] #3207 a copied fishing scrap is easy to find (Powers, 2026-12-12)
 - [ ] #3206 Life story: monster births leave the birthplace page, the "Raised by another people" card keeps three (Kingdoms, 2026-12-12)
-- [ ] #3205 ops see locked starts locked again (Kingdoms, 2026-12-12)
-- [ ] #3204 Life story: monster bloods hidden, their look text, one button style on MCA's editor (Kingdoms, 2026-12-12)
-- …and 1379 older ones.
+- …and 1381 older ones.
 
 ## Health
 
