@@ -1,0 +1,41 @@
+# Vanilla+ (Minecraft 26.4): builds Kitchen from this 26.4 branch and puts the jar on the "vanilla-plus-files" release,
+# where the Vanilla+ pack (branch vanilla-plus) downloads it. Runs on each push to this branch that touches kitchen/.
+name: Kitchen 26.4 jar
+
+on:
+  push:
+    branches: [claude/kitchen-26-4-jar2-1796894739]
+    paths: ['kitchen/**', '.github/workflows/kitchen-26-4-jar.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kitchen-26-4-jar
+  cancel-in-progress: true
+
+jobs:
+  jar:
+    name: Build and upload the 26.4 jar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build Kitchen
+        working-directory: kitchen
+        run: sh ./gradlew jar --no-daemon --stacktrace
+      - name: Upload to the vanilla-plus-files release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^version=//p' kitchen/gradle.properties)
+          built=$(ls kitchen/build/libs/*.jar | grep -v -- '-sources' | head -1)
+          out="jaymos-kitchen-${version}-mc26.4.jar"
+          cp "$built" "$out"
+          sha256sum "$out"
+          gh release upload vanilla-plus-files "$out" --clobber
