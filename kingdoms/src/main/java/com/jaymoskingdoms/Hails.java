@@ -1519,6 +1519,11 @@ public final class Hails {
 	/** A foe's parley: if it takes ({@link #parleying}, halved for one already set on you), they leave you be a while. */
 	private static void parley(ServerLevel level, ServerPlayer player, Mob mob, float weight) {
 		RandomSource random = level.getRandom();
+		if (IllagerBlood.kin(mob, player)) {
+			// (Dege, 2026-12-12) an illager hailed by one of its own blood greets them as kin: nothing to parley
+			Speech.sayTo(level, mob, player, IllagerTalk.kinGreeting(random), Speech.WHITE);
+			return;
+		}
 		boolean after = Comrades.target(mob) == player;
 		float chance = parleying(Temperaments.of(mob)) * weight * (after ? 0.5F : 1.0F);
 		if (random.nextFloat() < chance) {

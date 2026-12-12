@@ -60,7 +60,8 @@ import org.jspecify.annotations.Nullable;
  * are with them), <b>bluff</b> (only with a good command of the tongue, {@link IllagerTongue#BLUFF_FROM}), or walk away.
  * Won, they and their own near them hold off you for a while (a truce); lost, they come for you and won't hear you again
  * for a time. Strike any of them and every truce near is off. Those who come to regard you highly
- * ({@link #TRUSTED}) leave you be on their own, until you strike one of theirs.</li>
+ * ({@link #TRUSTED}) leave you be on their own, until you strike one of theirs. An illager-born player is one of theirs
+ * ({@link IllagerBlood#kin}): the talk opens at peace and trusting, with no parley ({@link #regard}).</li>
  * <li><b>At peace</b> (in a truce, or trusted), the card offers: their name, a chat (once a day), what they want (each
  * wants something by nature; bring it for their thanks, {@link #WANTS}), a gift of what you hold, trade (a few goods by
  * who they are, and iron bought), word of their hold (who leads, captives, where another hold lies), Talk Them Round
@@ -332,15 +333,27 @@ public final class IllagerTalk {
 		return item;
 	}
 
-	static Attitude attitude(AbstractIllager illager, Self s, ServerPlayer player) {
+	/**
+	 * How {@code illager} regards {@code player}: their hearts with it, and one of its own blood ({@link IllagerBlood#kin})
+	 * is trusted from the first word ({@link #TRUSTED} more), so wronging it still costs them.
+	 */
+	static int regard(AbstractIllager illager, Self s, ServerPlayer player) {
 		int hearts = s.heartsOf(player.getUUID());
+		return IllagerBlood.kin(illager, player) ? Math.min(HEARTS_MAX, hearts + TRUSTED) : hearts;
+	}
+
+	static Attitude attitude(AbstractIllager illager, Self s, ServerPlayer player) {
+		int hearts = regard(illager, s, player);
 		if (!atPeace(illager, s, player)) {
 			return Attitude.HOSTILE;
 		}
 		return hearts >= TRUSTED ? Attitude.FRIENDLY : hearts >= CIVIL ? Attitude.CIVIL : Attitude.WARY;
 	}
 
-	/** Whether {@code illager} leaves {@code player} be: a truce runs, or it trusts them (and no blow of theirs is fresh). */
+	/**
+	 * Whether {@code illager} leaves {@code player} be: a truce runs, or it trusts them or takes them for one of its own
+	 * ({@link IllagerBlood#kin}), and no blow of theirs is fresh.
+	 */
 	static boolean atPeace(AbstractIllager illager, Self s, ServerPlayer player) {
 		long now = illager.level().getGameTime();
 		Long until = s.truce().get(player.getUUID().toString());
@@ -351,7 +364,7 @@ public final class IllagerTalk {
 			return true;
 		}
 		Long refusing = REFUSING.get(illager.getUUID() + "|" + player.getUUID());
-		return s.heartsOf(player.getUUID()) >= TRUSTED && (refusing == null || refusing <= now);
+		return (IllagerBlood.kin(illager, player) || s.heartsOf(player.getUUID()) >= TRUSTED) && (refusing == null || refusing <= now);
 	}
 
 	/** Seen armed, and its hands empty now. */
@@ -404,12 +417,17 @@ public final class IllagerTalk {
 		int step = moodStep(s.mood());
 		IllagerCard.send(player, illager, List.of(who, kind, Component.translatable("illager_talk.jaymoskingdoms.nature." + s.nature()),
 			Component.translatable("illager_talk.jaymoskingdoms.attitude." + attitude.key()), Component.translatable("illager_talk.jaymoskingdoms.mood." + step)),
-			step, s.heartsOf(player.getUUID()), MohkneeBands.heardInCampTongue(player, illager) ? words : IllagerTongue.heard(player, illager, words), options);
+			step, regard(illager, s, player), MohkneeBands.heardInCampTongue(player, illager) ? words : IllagerTongue.heard(player, illager, words), options);
 	}
 
 	/** Mood in five steps: 0 spiteful .. 4 pleased. */
 	static int moodStep(int mood) {
 		return mood <= -9 ? 0 : mood <= -3 ? 1 : mood < 3 ? 2 : mood < 9 ? 3 : 4;
+	}
+
+	/** (Hails) an illager's greeting to one of its own blood ({@link IllagerBlood#kin}): the friendly greeting of its talk card. */
+	static Component kinGreeting(RandomSource random) {
+		return line("greet.friendly", random);
 	}
 
 	/** A line of theirs (lang {@code illager_talk.jaymoskingdoms.line.<kind>.<n>}). */
@@ -607,7 +625,7 @@ public final class IllagerTalk {
 
 	/** The chance {@code player}'s {@code move} on {@code illager} works now. */
 	static float chance(ServerPlayer player, AbstractIllager illager, Self s, String move, float base) {
-		float c = base + Presence.talk(player) + nature(s.nature(), move) + s.mood() * MOOD_LEAN + s.heartsOf(player.getUUID()) * HEARTS_LEAN
+		float c = base + Presence.talk(player) + nature(s.nature(), move) + s.mood() * MOOD_LEAN + regard(illager, s, player) * HEARTS_LEAN
 			* (move.equals("threaten") ? -0.3F : 1.0F) + (IllagerTongue.points(player) - IllagerTongue.TALK_FROM) * TONGUE_LEAN;
 		if (move.equals("bluff")) {
 			c += FeatsTrade.actorLie(player);
@@ -710,7 +728,7 @@ public final class IllagerTalk {
 		}
 		Self s = self(illager);
 		RandomSource random = level.getRandom();
-		if (s.heartsOf(player.getUUID()) < 0 || s.mood() <= -9) {
+		if (regard(illager, s, player) < 0 || s.mood() <= -9) {
 			say(level, illager, player, line("name_no", random), Speech.WHITE);
 		} else {
 			if (illager.getCustomName() == null) {
@@ -867,7 +885,7 @@ public final class IllagerTalk {
 		if (offer.price() < 0) {
 			return offer.price();
 		}
-		int hearts = s.heartsOf(player.getUUID());
+		int hearts = regard(illager, s, player);
 		float f = hearts >= TRUSTED ? TRUSTED_PRICE : hearts < 0 ? COLD_PRICE : 1.0F;
 		if (s.nature().equals("greedy")) {
 			f *= GREEDY_PRICE;
