@@ -14529,3 +14529,9 @@ Several powers could crash the server when one of their moves set off another in
 - No shimmying along a rail under sail (A and D do nothing there); letting go, the castaway and Sneak + Back work as usual. Her planks' sound as you take hold.
 - Needs Kingdoms' side for the carrying (its own PR); without it nothing changes.
 - Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.33.60 (2026-12-12): corpse cut faces no longer re-read the corpse every frame (#3256)
+
+- **Smoother frames near corpses**: the colour of a corpse's or severed limb's cut face (heritage, bone, goo, blood colour) was worked out by re-parsing the corpse's whole saved look every frame for every corpse on screen. Andy's spark profile of 2026-12-12 showed this at about 3.5% of the render thread. Each look is now parsed once and remembered (up to 256 looks), so cut faces look the same but cost almost nothing.
+- `Dismembered`: `resolveSnbtHeritage` and `resolveSnbt` read from a small cache of parsed looks (`LookInfo`).
+- Built by the PR checks; not played.
