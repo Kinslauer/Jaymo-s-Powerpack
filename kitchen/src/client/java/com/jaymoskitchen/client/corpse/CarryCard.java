@@ -40,7 +40,7 @@ public final class CarryCard {
 	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
-		int now = player == null || CorpseEntity.menuPresent || minecraft.options.hideGui ? 0
+		int now = player == null || CorpseEntity.menuPresent ? 0
 			: CorpseEntity.draggedBy(player) != null ? 1 : CorpseEntity.carriedBy(player) != null ? 2 : 0;
 		long time = Util.getMillis();
 		if (now != showing) {
