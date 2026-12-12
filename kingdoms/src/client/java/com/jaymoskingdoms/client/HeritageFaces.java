@@ -173,14 +173,23 @@ public final class HeritageFaces {
 				return;
 			}
 			HumanoidModel<S> model = this.getParentModel();
-			HumanoidModel<S> posed = model;
+			HumanoidModel<?> posed = model;
 			if (McaCompat.LOADED) {
 				// on MCA's skin body, in the pose MCA gives it (the face parts and the fins do the same)
 				HumanoidModel<?> mca = model instanceof PlayerModel player ? McaLookModels.playerMarks(player) : McaLookModels.marks(model);
 				if (mca != null) {
-					posed = (HumanoidModel<S>) mca;
+					posed = mca;
 				}
 			}
+			// the head and arms as they'll be drawn: lost ones hidden, a severed one at rest (LostParts)
+			try (LostParts.Held held = LostParts.settle(posed, state)) {
+				draw(poseStack, collector, lightCoords, state, model, posed, look);
+			}
+		}
+
+		@SuppressWarnings({"unchecked", "rawtypes"})
+		private static <S extends HumanoidRenderState> void draw(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S state,
+			HumanoidModel<S> model, HumanoidModel<?> posed, Look look) {
 			Entry entry = look.entry();
 			Form form = entry.forms().get(look.form());
 			boolean head = posed.head.visible && !HairCover.covered(state) && !(state instanceof AvatarRenderState && PowersCover.face(state));

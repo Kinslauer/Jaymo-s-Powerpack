@@ -412,6 +412,14 @@ public final class HeritageLooks extends RenderLayer<AvatarRenderState, PlayerMo
 
 	@Override
 	public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state, float yRot, float xRot) {
+		// the head and arms as they'll be drawn, so the fins, halo and a Bio-built's form stay on them: gone from a body that
+		// lost them, at rest on a severed head (LostParts; MCA's body copies its pose and what shows from this model)
+		try (LostParts.Held held = LostParts.settle(this.getParentModel(), state)) {
+			this.draw(poseStack, collector, lightCoords, state);
+		}
+	}
+
+	private void draw(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, AvatarRenderState state) {
 		Look look = state.getData(KEY);
 		if (look == null || state.isInvisible || PowersCover.face(state)) {
 			// (0.7.81) a mask or the symbiote's suit over it all (a costume always covers the body too)
