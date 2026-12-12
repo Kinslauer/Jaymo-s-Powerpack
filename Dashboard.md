@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 18:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 18:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -24,6 +24,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3312 heavies stagger and push back by Might, and ragdoll only on an interrupt or a get-up (Powers, Kingdoms, Kitchen, 2026-12-12)
 - [ ] #3311 Incoming-blow arrows round the lock mark, warnings at the screen's edges (Powers, Kitchen, 2026-12-12)
 - [ ] #3310 The Cordon go by "Cultist" until you're introduced (Kingdoms, 2026-12-12)
+- [ ] #3309 Arsenal: Tab is the toolbelt again; the toolbelt and every power's wheels on the ] wheel's Utility ring (Powers, 2026-12-12)
 - [ ] #3308 settler's gear drawn closer to the body (Kingdoms, 2026-12-12)
 - [ ] #3307 Esc opens the pause menu during character creation (Kingdoms, 2026-12-12)
 - [ ] #3306 a body sat against a wall stays sat while you loot it (Kitchen, 2026-12-12)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3253 Vanilla+ carry action card; sneak + tap right-click searches a body you hold (Kitchen, 2026-12-12)
 - [ ] #3252 The crosshair cue's dots form the blow's arrow (Vanilla+) (Kitchen, 2026-12-12)
 - [ ] #3251 Hang from a ship's rail under sail (with Powers) (Kingdoms, 2026-12-12)
-- [ ] #3250 Hang from a ship's rail while she's under sail, and pull yourself up onto her deck (Powers, 2026-12-12)
-- …and 1420 older ones.
+- …and 1421 older ones.
 
 ## Health
 
