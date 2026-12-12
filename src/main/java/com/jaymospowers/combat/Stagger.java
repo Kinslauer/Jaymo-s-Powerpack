@@ -65,6 +65,8 @@ public final class Stagger {
 	public static final float BLUNT = 1.4F;
 	/** The reel's length (ticks): the least, at the threshold, and the most, from the hardest blows. */
 	public static final int LEAST_TICKS = 10, MOST_TICKS = 20;
+	/** A heavy blow's stagger reels this long (ticks): longer than the hardest plain one ({@link #MOST_TICKS}). */
+	public static final int HEAVY_TICKS = 24;
 	/** The same body isn't staggered again for this long (ticks), so a flurry can't hold it. */
 	public static final int AGAIN_TICKS = 40;
 	/** The step back (blocks/tick, flat and up): under Kitchen's ragdoll caps (0.45 carry, 0.1 lift). */
@@ -162,6 +164,38 @@ public final class Stagger {
 		}
 		level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 0.7F,
 			0.8F + level.getRandom().nextFloat() * 0.2F);
+		return true;
+	}
+
+	/**
+	 * A player's heavy blow landed on {@code victim} and didn't floor it ({@code HeavyBlows}). Andy (2026-12-12): "otherwise
+	 * it should be a stronger stagger if landed". The longest reel ({@link #HEAVY_TICKS}), however hard the blow, and no
+	 * step back here: the heavy pushes it back itself. One staggered by an earlier blow under {@link #AGAIN_TICKS} ago doesn't
+	 * reel again; one this same blow has just staggered reels the longer reel instead. True if it reels.
+	 */
+	public static boolean heavy(ServerLevel level, LivingEntity victim, @Nullable LivingEntity by, int side) {
+		if (!staggerable(victim)) {
+			return false;
+		}
+		long now = level.getGameTime();
+		Long last = LAST.get(victim);
+		if (last != null && last != now && now - last < AGAIN_TICKS) {
+			return false;
+		}
+		Reel was = victim.getAttached(REEL);
+		int from = side == 0 && was != null && was.start() == now ? was.side() : side;
+		LAST.put(victim, now);
+		victim.setAttached(REEL, new Reel(now, HEAVY_TICKS, from));
+		REELING.put(victim, by == null ? null : by.getUUID());
+		if (victim instanceof ServerPlayer player) {
+			com.jaymospowers.compat.ComboClashCompat.daze(player, HEAVY_TICKS);
+			player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, HEAVY_TICKS, PLAYER_SLOW, false, false));
+		} else if (victim instanceof Mob mob) {
+			Tempo.spoil(mob);
+			DarktideStatus.stun(mob, HEAVY_TICKS);
+		}
+		level.playSound(null, victim.getX(), victim.getY(), victim.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 0.9F,
+			0.7F + level.getRandom().nextFloat() * 0.15F);
 		return true;
 	}
 

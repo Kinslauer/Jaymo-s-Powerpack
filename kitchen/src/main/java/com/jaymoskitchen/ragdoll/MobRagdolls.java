@@ -115,7 +115,7 @@ public final class MobRagdolls {
 			}
 			if (hardLanding(mob, source, damageTaken)) {
 				knock(mob, source);
-			} else if (HeavyHits.heavy(mob, source, baseDamage, damageTaken) && npcFloored(mob, source)) {
+			} else if (!heavyBlowNow(mob) && HeavyHits.heavy(mob, source, baseDamage, damageTaken) && npcFloored(mob, source)) {
 				knock(mob, source);
 			}
 		});
@@ -149,6 +149,24 @@ public final class MobRagdolls {
 				}
 			}
 		});
+	}
+
+	/** Mobs a player's heavy blow is landing on this tick (game time): the blow decides itself whether they go limp. */
+	private static final Map<Mob, Long> HEAVY_BLOW = new WeakHashMap<>();
+
+	/**
+	 * A player's heavy blow (Kitchen's combat mode, Jaymo's Powers' Combo Clash heavies) is about to land on {@code mob}.
+	 * Andy (2026-12-12): "the ragdoll should only happen if you interrupt an enemy heavy attack or hit them during their get
+	 * up animation". So the big-hit floor ({@link HeavyHits}) leaves this blow alone: the heavy itself throws it limp in those
+	 * two cases ({@link #knockedBack}) and only staggers it otherwise.
+	 */
+	public static void heavyBlow(Mob mob) {
+		HEAVY_BLOW.put(mob, mob.level().getGameTime());
+	}
+
+	private static boolean heavyBlowNow(Mob mob) {
+		Long at = HEAVY_BLOW.get(mob);
+		return at != null && at == mob.level().getGameTime();
 	}
 
 	/**

@@ -1087,6 +1087,36 @@ public final class KitchenCompat {
 		}
 	}
 
+	private static java.lang.reflect.@Nullable Method mobHeavyBlow;
+	private static boolean heavyBlowLooked;
+
+	/**
+	 * A player's heavy blow is about to land on {@code mob} (Kitchen's {@code MobRagdolls.heavyBlow}): Kitchen's big-hit floor
+	 * leaves it alone, and the heavy decides itself whether it goes limp ({@code combat.HeavyBlows}). Nothing with a Kitchen
+	 * too old to have it.
+	 */
+	public static void heavyBlow(net.minecraft.world.entity.Mob mob) {
+		if (!LOADED) {
+			return;
+		}
+		if (!heavyBlowLooked) {
+			heavyBlowLooked = true;
+			try {
+				mobHeavyBlow = Class.forName("com.jaymoskitchen.ragdoll.MobRagdolls").getMethod("heavyBlow", net.minecraft.world.entity.Mob.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				mobHeavyBlow = null;
+			}
+		}
+		if (mobHeavyBlow == null) {
+			return;
+		}
+		try {
+			mobHeavyBlow.invoke(null, mob);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			mobHeavyBlow = null;
+		}
+	}
+
 	private static java.lang.reflect.@Nullable Method mobKnockOut;
 	private static boolean knockOutLooked;
 

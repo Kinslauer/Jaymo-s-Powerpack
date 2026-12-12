@@ -361,6 +361,15 @@ public final class AttackTells {
 		return PENDING.containsKey(mob);
 	}
 
+	/**
+	 * Whether {@code mob} is winding up a red (heavy) blow just now. A player's heavy blow landing on it interrupts it, and
+	 * that floors it as a ragdoll ({@code HeavyBlows}).
+	 */
+	public static boolean windingUpHeavy(Mob mob) {
+		Pending pending = PENDING.get(mob);
+		return pending != null && pending.heavy();
+	}
+
 	/** {@code mob}'s blow being wound up is spoiled (it flinched): it never lands, and its star goes. False if it had none. */
 	public static boolean spoil(Mob mob) {
 		if (PENDING.remove(mob) == null) {

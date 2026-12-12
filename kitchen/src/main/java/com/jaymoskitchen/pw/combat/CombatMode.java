@@ -55,8 +55,10 @@ import org.jspecify.annotations.Nullable;
  * onto, and nudges it only a little ({@link #NUDGE_ALONG}) so the next one reaches. A pause of {@link #STRING_TICKS}
  * starts it again. A click a moment early waits for its turn ({@link #BUFFER}).</li>
  * <li><b>Held blows:</b> the key still down {@link HeavyHold#CATCH} ticks in, the blow waits wound up (up to
- * {@link #CHARGE_MOST}), and let go it's a heavy: red, unblockable and unparryable, it throws the foe back as a ragdoll
- * ({@link #HEAVY_ALONG}). With Jump held as well it's the launcher, up into the air ({@link #LAUNCH_UP}).</li>
+ * {@link #CHARGE_MOST}), and let go it's a heavy: red, unblockable and unparryable, it staggers the foe and pushes it
+ * back by the player's Might; it throws it back as a ragdoll ({@link #HEAVY_ALONG}) only when it interrupts the foe's own
+ * heavy or catches it getting up ({@link HeavyBlows}). With Jump held as well it's the launcher, up into the air
+ * ({@link #LAUNCH_UP}).</li>
  * <li><b>Cancels:</b> a dodge ends a swing (the string keeps its place) and clears the wait before the next blow; one
  * forward makes the next blow a lunge (yellow, through a plain block). A wound-up heavy is carried through a dodge and
  * goes as it stops ({@link #dodged}). Jump in a blow's recovery clears the wait too ({@link #jumpCancel}).</li>
@@ -91,8 +93,11 @@ public final class CombatMode {
 	 * and the attack knockback that takes it there.
 	 */
 	public static final double HEAVY_ALONG = 0.7, HEAVY_UP = 0.25, HEAVY_ALONG_MOST = 1.45, HEAVY_UP_MOST = 0.42, HEAVY_FULL = 0.75;
-	/** A ragdoll's share of that speed along: it loses little to the air, so at the same speed it would fly half as far again. */
-	public static final double HEAVY_LIMP = 0.6;
+	/**
+	 * A ragdoll's share of that speed along: it loses little to the air, so at the same speed it would fly half as far again.
+	 * Andy (2026-12-12), of a heavy that floors: "make them half as far" (it was 0.6).
+	 */
+	public static final double HEAVY_LIMP = 0.3;
 	/** The launcher's lift (blocks a tick up) and its little push along. */
 	public static final double LAUNCH_UP = 0.85, LAUNCH_ALONG = 0.1;
 	/** Thrown back by a heavy blow, nothing throws it back again for this long (ticks). */
@@ -351,6 +356,8 @@ public final class CombatMode {
 	/** The share the blow landing just now hits for ({@link Swing#share}). */
 	private static float hitShare = 1.0F;
 	private static Vec3 hitMoving = Vec3.ZERO;
+	/** Whether the heavy landing just now floors its foe ({@link HeavyBlows#floors}), seen before it landed. */
+	private static boolean hitFloors;
 
 	private CombatMode() {
 	}
@@ -721,6 +728,13 @@ public final class CombatMode {
 		hitHeavy = swing.held;
 		hitShare = swing.share;
 		hitMoving = target.getDeltaMovement();
+		// a heavy (not the launcher): Kitchen's big-hit floor leaves it to landed, and whether it floors the foe is seen now,
+		// before it lands and spoils the foe's own wind-up (HeavyBlows)
+		boolean heavy = swing.held && !swing.launch;
+		if (heavy && target instanceof Mob mob) {
+			com.jaymoskitchen.ragdoll.MobRagdolls.heavyBlow(mob);
+		}
+		hitFloors = heavy && HeavyBlows.floors(target);
 		try {
 			// the string's own pace stands in for the attack charge: every blow of it lands whole
 			((AttackTickerAccessor) player).jaymoskitchen$setAttackStrengthTicker(1000);
@@ -731,6 +745,7 @@ public final class CombatMode {
 		} finally {
 			hitBy = hitOn = null;
 			hitShare = 1.0F;
+			hitFloors = false;
 			if (tagBlock) {
 				player.removeTag(Guard.UNBLOCKABLE_TAG);
 			}
@@ -839,8 +854,9 @@ public final class CombatMode {
 	}
 
 	/**
-	 * The blow landed on {@code target}: a plain one only nudges it (the next reaches it still); a held one throws it back
-	 * as a ragdoll ({@link #HEAVY_ALONG}); held with Jump held too, it's launched up instead ({@link #LAUNCH_UP}).
+	 * The blow landed on {@code target}: a plain one only nudges it (the next reaches it still); a held one staggers it and
+	 * pushes it back by the player's Might, or, interrupting its own heavy or catching it getting up, throws it back as a
+	 * ragdoll ({@link #HEAVY_ALONG}, {@link HeavyBlows}); held with Jump held too, it's launched up instead ({@link #LAUNCH_UP}).
 	 */
 	private static void landed(ServerPlayer player, LivingEntity target, Swing swing) {
 		if (com.jaymoskitchen.pw.mortal.AirCombo.owns(target)) {
@@ -850,7 +866,9 @@ public final class CombatMode {
 		Vec3 away = target.position().subtract(player.position());
 		away = new Vec3(away.x, 0.0, away.z);
 		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : away.normalize();
-		boolean steady = steady(target);
+		// (a heavy that interrupts the foe's own heavy, or catches it getting up, floors it even if it was thrown lately)
+		boolean floors = swing.held && !swing.launch && hitFloors;
+		boolean steady = steady(target) && !floors;
 		if (swing.held && swing.launch) {
 			// the air combo takes it from here (the juggle, the slam, the enemy step); too big or too soon, it's only thrown up
 			Vec3 launched = com.jaymoskitchen.pw.mortal.AirCombo.launcher(player, target);
@@ -865,17 +883,26 @@ public final class CombatMode {
 			knock(target, v -> new Vec3(before.x * 0.5 + nudge.x, Math.min(v.y, Math.max(before.y, 0.0) + nudge.y), before.z * 0.5 + nudge.z));
 			return;
 		}
-		STEADY.put(target, target.level().getGameTime() + STEADY_TICKS);
-		// (thrown into a wall, it bangs on it)
+		// (thrown or pushed into a wall, it bangs on it)
 		WallBang.knocked(target, player);
-		double upgrade = Mth.clamp(player.getAttributeValue(Attributes.ATTACK_KNOCKBACK) / HEAVY_FULL, 0.0, 1.0);
-		double along = Mth.lerp(upgrade, HEAVY_ALONG, HEAVY_ALONG_MOST);
-		Vec3 thrown = new Vec3(away.x * along, Mth.lerp(upgrade, HEAVY_UP, HEAVY_UP_MOST), away.z * along);
-		knock(target, v -> new Vec3(thrown.x, Math.max(v.y, thrown.y), thrown.z));
-		// it goes limp and is thrown as its ragdoll; what can't (a boss, a player, in water) is thrown standing
-		if (target instanceof Mob mob) {
-			com.jaymoskitchen.pw.power.web.KitchenCompat.knockBackLimp(mob, thrown.x * HEAVY_LIMP, thrown.y, thrown.z * HEAVY_LIMP);
+		if (floors && target instanceof Mob mob) {
+			// it goes limp and is thrown as its ragdoll (HeavyBlows); one that can't (a boss, in water) is staggered below
+			double upgrade = Mth.clamp(player.getAttributeValue(Attributes.ATTACK_KNOCKBACK) / HEAVY_FULL, 0.0, 1.0);
+			double along = Mth.lerp(upgrade, HEAVY_ALONG, HEAVY_ALONG_MOST);
+			Vec3 thrown = new Vec3(away.x * along, Mth.lerp(upgrade, HEAVY_UP, HEAVY_UP_MOST), away.z * along);
+			knock(target, v -> new Vec3(thrown.x, Math.max(v.y, thrown.y), thrown.z));
+			if (com.jaymoskitchen.pw.power.web.KitchenCompat.knockBackLimp(mob, thrown.x * HEAVY_LIMP, thrown.y, thrown.z * HEAVY_LIMP)) {
+				STEADY.put(target, target.level().getGameTime() + STEADY_TICKS);
+				return;
+			}
 		}
+		// any other heavy: the stronger stagger, and a push back on its feet by the player's Might (HeavyBlows)
+		if (target.level() instanceof ServerLevel level) {
+			Stagger.heavy(level, target, player, 0);
+		}
+		double push = HeavyBlows.pushSpeed(player);
+		Vec3 before = hitMoving, pushed = away.scale(push);
+		knock(target, v -> new Vec3(pushed.x, Math.min(v.y, Math.max(before.y, 0.0)), pushed.z));
 	}
 
 	/** Changes how {@code target} is thrown by the blow that just landed on it. */
