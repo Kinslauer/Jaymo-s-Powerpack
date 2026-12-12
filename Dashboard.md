@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 00:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 00:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,11 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3248 Server log says why a hail went unsaid (Kingdoms, 2026-12-12)
+- [ ] #3247 Settings page: a setting changes only when its own button is clicked (Powers, 2026-12-12)
+- [ ] #3246 Orcs and the Hornkin speak tongues of their own (Kingdoms, 2026-12-12)
+- [ ] #3245 Climb a ship's side while she's under sail (with Powers) (Kingdoms, 2026-12-12)
+- [ ] #3244 Climb a ship's side while she's under sail (Powers, 2026-12-12)
 - [ ] #3243 Grab a wall in midair with Space or right-click, from a longer fall, and out of the water (Kitchen, 2026-12-12)
 - [ ] #3242 Grab a wall in midair with Space or right-click, from a longer fall, and out of the water (Powers, 2026-12-12)
 - [ ] #3241 Folk say they don't understand you in their own way; hails need a shared tongue (Kingdoms, 2026-12-12)
@@ -75,12 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3185 Leaving a world while changed into an alien no longer leaves alien traces on you (Powers, 2026-12-12)
 - [ ] #3184 Freerun moves work straight away in a second world (Kitchen, 2026-12-12)
 - [ ] #3183 Freerun moves work straight away in a second world (Powers, 2026-12-12)
-- [ ] #3182 Pedlars, alms and the day's living start fresh in each world (Kingdoms, 2026-12-12)
-- [ ] #3181 Traders no longer restock or double their offers when the world is reloaded (Kingdoms, 2026-12-12)
-- [ ] #3180 Vanilla+: an axe has two grips (Kitchen, 2026-12-11)
-- [ ] #3179 Ancient trader's raft is a real ship (Kingdoms, 2026-12-11)
-- [ ] #3178 Vanilla+: weapons count as weapons again (grip, throw, guard), swings at the ground are swings (Kitchen, 2026-12-11)
-- …and 1354 older ones.
+- …and 1359 older ones.
 
 ## Health
 
