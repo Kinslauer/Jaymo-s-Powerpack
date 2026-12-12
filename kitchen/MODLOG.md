@@ -4466,3 +4466,11 @@ Not tested in game: how the swapped legs look on each clip, and how fast a step 
 - **Fighting manners**: a Manner button under each string on the strings screen, kept with the string so a saved stance keeps it, with combat mode on: Italian school and Destreza for rapiers, Ginga for fists, claws, daggers and rapiers, Drunken sway for any weapon, as in Reason. `Manners`, `StringsScreen`.
 - New clips `string_wrist_cut` and `string_hanging_cut` (tools/kitchen_string_clips.py).
 - Built on the step blows pull request. Built by the PR checks only; not played.
+
+## 0.8.96 (2026-12-12): No string_swing warnings in the client log when a player dies mid-swing (#3280)
+
+- Seen in a Reason client log (2026-12-11 23:40:11, two seconds after a player was slain by a husk): "Received attachment change for unknown target! Attachment identifier: jaymoskitchen:string_swing".
+- The likely cause: a player who died during or just after a combat swing kept that swing shown to everyone until it timed out, about 1.5 s on. By then the other clients had already taken the dead body away, so the swing's removal reached them for an entity they no longer had. Fabric drops such a change, so nothing broke; it only left the warning.
+- Now a player's death cuts a swing under way and takes the shown swing and the heavy hold off at once, while every client still has the body.
+- `pw.combat.CombatMode` (`died`, on `ServerLivingEntityEvents.AFTER_DEATH`). Server side.
+- Not built locally (no JDK 25 here); built in CI. Not played: the cause is read from the code and the log's timing, not reproduced.
