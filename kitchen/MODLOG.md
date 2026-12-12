@@ -4292,3 +4292,14 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - Sneak + right-click on a body you drag or carry is timed (client `corpse.SneakPressClient`): let go within 0.4s, it lets go of the body and opens its inventory (`TapBody` second tap, `CorpseEntity#doubleTapped`); held 0.4s, a dragged one is set down where you look (as before) and a carried one's throw winds up (as before, from 0.4s in). A hand-sized body held by the neck, or a carcass, isn't let go by the tap.
 - `MinecraftUseMixin`, `CorpseEntity` (`drag`, `doubleTapped`), new lang part `carry_card.json`; `drag_tap.json` loses `dragging_tap`.
 - Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.8.77 (2026-12-12): Vanilla+ guard: every raise starts in the middle, and the middle stops everything for wind (#3254)
+
+- **Every raise starts in the middle.** Pressing F always brings the guard up on the middle line, whatever line it was on last time, so you never have to scroll back to it: let go and press F again for a middle block. F + scroll still steps it high or low while it's up.
+- **The middle guard stops every blow from the front whole**, high, middle or low, and arrows too. Each blow it stops costs wind (the sprint bar): half a point of wind per point of damage, at least half a point, with Iron Guard 0.35 a point (a full bar is 20; a zombie's 3 costs 1.5). A shield still costs no wind.
+- **Out of wind, the guard drops.** The blow that empties your wind is still stopped, then the guard breaks (the old guard-break stagger) and stays down while you're winded, until the wind is back to a quarter. Sprinting yourself winded holds a weapon's guard down the same way.
+- **Raised bare fists** are a middle guard now: they stop the blow whole for wind instead of letting half through, and stay down while you're winded.
+- **High and low keep their bonuses**: the covered line is stopped whole with a longer parry window, a shield's matching block repels, and the open line still gets through.
+- **Every parry plays the clash's burst** (Andy's clip at 23 s, a clash won bare-handed): the black-and-white frame with the orange ring round the crosshair, and the clash's bigger sparks and ring. Before, only a perfect parry, a clash won or a finisher got the frame. Fists caught on the raise show it too.
+- Classes: pw/combat/GuardStances (`MIDDLE_SHARE`, `blocked`), Guard (`BLOCK_WIND_PER_DAMAGE`, `IRON_GUARD_WIND`, `BLOCK_WIND_MIN`, `windLocked`, out-of-wind break at tick end), GuardKey (fresh press resets the stance, no raise while wind-locked), BareGuard, climate/Stamina (`guard`), client GuardKeyClient, FieryFeedback (parry cue).
+- Not compiled here (the cloud can't reach Fabric's maven); not played.

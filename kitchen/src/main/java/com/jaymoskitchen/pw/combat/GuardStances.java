@@ -34,8 +34,13 @@ import org.jspecify.annotations.Nullable;
  * <li><b>High</b> covers the head and shoulders: a blow there is stopped whole and its parry window is longer
  * ({@link #COVERED_PARRY}); a blow at the legs gets past it almost whole ({@link #OPEN_SHARE}).</li>
  * <li><b>Low</b> covers the legs and hips, and is as weak against the head.</li>
- * <li><b>Middle</b> is the guard as it was: everything at {@link Guard#GUARD_SHARE}, the usual window.</li>
+ * <li><b>Middle</b> stops every blow whole, on any line, for wind ({@link Guard#BLOCK_WIND_PER_DAMAGE}), with the
+ * usual parry window. Andy (Vanilla+ 2026-12-12): "blocking should always start in the middle, that way you dont have be
+ * percise with a scroll, you can always repull guard to get a middle block. middle block should defend against
+ * everything only taking from your stamina (wind)". Every raise starts here: a fresh press of F puts the stance back to
+ * the middle ({@code GuardKey}'s receiver, the client's {@code GuardKeyClient}).</li>
  * </ul>
+ * High and low keep their bonuses: the longer parry window on the covered line, a shield's repel.
  * Every blow comes on a line ({@link #line}): a player's where they aim, an arrow's where it flies, a mob's as it chose
  * when it wound up ({@link #pick}; its glint shows it, {@code AttackTells}). Mobs aim at the line your stance leaves
  * open more often than not, and a veteran ({@link #veteran}) may show one line and strike on another. The stance also
@@ -47,6 +52,8 @@ public final class GuardStances {
 	public static final int LOW = -1, MID = 0, HIGH = 1;
 	/** Share of a blow on the covered line a guard stops, and on the open line (as against {@link Guard#GUARD_SHARE}). */
 	static final float COVERED_SHARE = 1.0F, OPEN_SHARE = 0.1F;
+	/** Share of any blow the middle guard stops (it pays wind for it: {@link Guard#BLOCK_WIND_PER_DAMAGE}). */
+	static final float MIDDLE_SHARE = 1.0F;
 	/** Ticks the parry windows grow by against a blow on the covered line, and shrink by against one on the open line. */
 	static final int COVERED_PARRY = 2, OPEN_PARRY = 2;
 	/** A mob facing a stance aims at the open line this share of the time, at the covered line this share, else the middle. */
@@ -221,7 +228,14 @@ public final class GuardStances {
 	 * {@code LivingEntity.applyItemBlocking}, {@code GuardStanceBlockMixin}).
 	 */
 	public static float blocked(LivingEntity victim, DamageSource source, float damage, float blocked) {
-		if (blocked <= 0.0F || damage <= 0.0F || !onLine(victim)) {
+		if (blocked <= 0.0F || damage <= 0.0F) {
+			return blocked;
+		}
+		if (victim instanceof Player player && stance(player) == MID && Guard.raised(player)) {
+			// the middle guard stops it whole, whatever the line (and pays wind for it: Guard)
+			return Math.max(blocked, damage * MIDDLE_SHARE);
+		}
+		if (!onLine(victim)) {
 			return blocked;
 		}
 		int stance = stance(victim);
