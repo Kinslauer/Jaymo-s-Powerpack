@@ -1,0 +1,3 @@
+# Arsenal: Tab is the toolbelt again, Sneak + Tab the stance wheel
+- **Toolbelt for an Arsenal (`ToolbeltScreen`)**: Tab works for an Arsenal the way it does for everyone: a tap swaps with the belt's last thing, held it opens the belt (bare hands, the two base slots, a worn Traveler Tool Belt's slots). Since Darktide rework 2 an Arsenal's Tab opened the stance wheel and the belt hid behind Sneak + Tab, which no hint named, so the belt looked unreachable. The stance wheel moves to Sneak + Tab (a Sneak + Tab tap still flashes the current stance), and the arrow keys still pick stances. Each wheel's hint names the other one, and the Pocket Arsenal's description now says where the stances and the belt are. Darktide users are unchanged.
+- Built; not played.

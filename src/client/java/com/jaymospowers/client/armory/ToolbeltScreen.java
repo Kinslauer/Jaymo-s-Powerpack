@@ -31,7 +31,8 @@ import net.minecraft.world.item.ItemStack;
  * ({@link Toolbelt#tapSlot}). <b>Held</b>, the menu opens: a ring of bare hands and every belt slot, clockwise from the top:
  * everyone's two base slots, then a worn belt's. Point at one and let go (or click): a slot's thing comes to hand (a shield
  * to the off hand) and what's held goes in its place; an empty slot takes what's held; bare hands put what's held away.
- * Let go in the middle and nothing changes; Escape shuts it too. It doesn't pause.
+ * Let go in the middle and nothing changes; Escape shuts it too. It doesn't pause. Darktide's forms and an Arsenal's
+ * stances share the key ({@link #modeFor}).
  * <p>It no longer touches Combo Clash's combat mode (Andy, 2026-12-07: on Tab it "constantly switches and the input gets
  * lost"); that is the ] wheel's and its own key's now ({@link ComboClashClient#toggle}). The key was Caps Lock (tapped),
  * which Kingdoms' slow pace holds; Tab was the game's player list, which comes off it once per install
@@ -85,8 +86,18 @@ public final class ToolbeltScreen extends Screen {
 		this.mode = mode;
 	}
 
+	/**
+	 * Which wheel Tab gives this player. A Darktide user with a form out gets the forms and Sneak + Tab the belt. An Arsenal
+	 * gets the belt like everyone (Andy, 2026-12-12: "Arsenal still needs a way to access the toolbelt ... i could only access
+	 * the styles"), and Sneak + Tab the stance wheel; the stances are on the arrow keys too.
+	 */
 	private static Mode modeFor(LocalPlayer player) {
-		if (player.isShiftKeyDown()) {
+		boolean sneak = player.isShiftKeyDown();
+		if (com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.arsenal.ArsenalPower.INSTANCE)
+			&& !com.jaymospowers.power.darktide.DarktidePower.has(player)) {
+			return sneak ? Mode.ARSENAL : Mode.BELT;
+		}
+		if (sneak) {
 			return Mode.BELT;
 		}
 		if (com.jaymospowers.power.darktide.DarktidePower.has(player)) {
@@ -98,9 +109,6 @@ public final class ToolbeltScreen extends Screen {
 			if (hasForm) {
 				return Mode.DARKTIDE;
 			}
-		}
-		if (com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.arsenal.ArsenalPower.INSTANCE)) {
-			return Mode.ARSENAL;
 		}
 		return Mode.BELT;
 	}
@@ -143,7 +151,7 @@ public final class ToolbeltScreen extends Screen {
 		});
 	}
 
-	/** The quick swap: Darktide swaps forms, Arsenal enters/flashes current stance, others swap the last belt slot. */
+	/** The quick swap: Darktide swaps forms, Sneak + Tab flashes an Arsenal's stance, the rest swap the last belt slot. */
 	private static void tap(LocalPlayer player) {
 		Mode m = modeFor(player);
 		if (m == Mode.DARKTIDE) {
@@ -437,7 +445,9 @@ public final class ToolbeltScreen extends Screen {
 				: "screen.jaymospowers.toolbelt.arsenal.pick");
 		}
 		if (selected < 0) {
-			return Component.translatable("screen.jaymospowers.toolbelt.hint");
+			boolean arsenal = com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.arsenal.ArsenalPower.INSTANCE)
+				&& !com.jaymospowers.power.darktide.DarktidePower.has(player);
+			return Component.translatable(arsenal ? "screen.jaymospowers.toolbelt.hint.arsenal" : "screen.jaymospowers.toolbelt.hint");
 		}
 		if (selected == 0) {
 			boolean free = player.getMainHandItem().isEmpty() && BodyWeapons.kind(player.getOffhandItem()) == null;
