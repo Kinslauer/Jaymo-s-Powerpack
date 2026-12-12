@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 18:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 23:13). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3310 The Cordon go by "Cultist" until you're introduced (Kingdoms, 2026-12-12)
 - [ ] #3308 settler's gear drawn closer to the body (Kingdoms, 2026-12-12)
 - [ ] #3304 Villagers act their lines (Kingdoms, 2026-12-12)
 - [ ] #3303 Grapple blows animate; held players strain against the hold (Powers, 2026-12-12)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3246 Orcs and the Hornkin speak tongues of their own (Kingdoms, 2026-12-12)
 - [ ] #3245 Climb a ship's side while she's under sail (with Powers) (Kingdoms, 2026-12-12)
 - [ ] #3244 Climb a ship's side while she's under sail (Powers, 2026-12-12)
-- [ ] #3243 Grab a wall in midair with Space or right-click, from a longer fall, and out of the water (Kitchen, 2026-12-12)
-- …and 1413 older ones.
+- …and 1414 older ones.
 
 ## Health
 
