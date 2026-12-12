@@ -1,0 +1,6 @@
+# Life story: Vile soul, a harder life pick to be born an orc, a goblin, a Hornkin or an illager
+- **Harder life choices**: a new "Vile soul" row of its own (no points, no flaw slot). Leave all to fate and skip the story clear it. (`Flaws.VILE`, `LifeStoryScreen.VILE_CHOICE`)
+- **Summary**: with Vile soul ticked, "On to your looks" reads "On to the road": the look and heritage buttons go, MCA's creator is skipped, and the road page opens on the Vile soul card (Hard, no coin). Without MCA it opens the road page the same way. (`LifeStoryScreen.forward`, `LifeStoryScreen.vileCard`, `LifeStory` Live receiver)
+- **Which vile soul?**: the card's next page, laid out like "Which blood?", lists the orc, goblin, Hornkin and illager births, all open to everyone, and ends on "Live this life". You are born that people with a look drawn at random and wake among them, as the Raised card's births did. (`RaisedPeoples.pickVile`, `RaisedPeoples.anyLook`, `LifeStory.Start.VILE_SOUL`, `Start.setsOutAs`)
+- The Vile soul card shows only with the tick, and the server refuses it without the tick (and the tick without it). The childhood, raising and calling answers still give their points and class.
+- Built in CI; not played.

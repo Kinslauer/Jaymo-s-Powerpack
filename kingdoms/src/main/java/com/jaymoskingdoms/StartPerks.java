@@ -99,6 +99,7 @@ public final class StartPerks {
 		PERKS.put(Start.HIDEOUT, Perk.of(Circle.UNDERWORLD, Boon.TRUST, Boon.HIDE));
 		PERKS.put(Start.CAST_OUT, Perk.of(Circle.HERMITS, Boon.FEED));
 		PERKS.put(Start.GREENSKIN, Perk.of(Circle.GREENSKINS, Boon.FEED));
+		PERKS.put(Start.VILE_SOUL, Perk.of(Circle.GREENSKINS, Boon.FEED));
 		PERKS.put(Start.HEIRLOOM, Perk.of(Circle.SMITHS, Boon.DISCOUNT));
 		PERKS.put(Start.TRADER, Perk.of(Circle.MERCHANTS, Boon.NEWS));
 		PERKS.put(Start.PUP, Perk.of(Circle.HUNTERS, Boon.NEWS));

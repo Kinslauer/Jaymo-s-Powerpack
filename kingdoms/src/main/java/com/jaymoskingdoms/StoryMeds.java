@@ -102,7 +102,7 @@ final class StoryMeds {
 			case SNOWED -> List.of(new Need(RAG, 2), new Need(WILLOW, 1));
 			case UNARMED -> List.of(new Need(CLEAN_RAG, 2));
 			case HIDEOUT -> List.of(new Need(RAG, 2), new Need(POPPY, 1));
-			case GREENSKIN -> List.of(new Need(RAG, 2), new Need(GARLIC, 1));
+			case GREENSKIN, VILE_SOUL -> List.of(new Need(RAG, 2), new Need(GARLIC, 1));
 			// an alchemist's bench: a little of each remedy
 			case LAB -> List.of(new Need(YARROW, 1), new Need(KNITBONE, 1), new Need(SALVE, 1), new Need(GARLIC, 1));
 			// everyone else: a couple of rags
