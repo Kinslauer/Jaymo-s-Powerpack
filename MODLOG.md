@@ -14413,3 +14413,9 @@ Several powers could crash the server when one of their moves set off another in
 
 - **Notices page**: a hint that comes up as a tip card (like "You haven't learned that yet: Thrower") was listed twice, once as the plain hotbar line and once as "Hint: ...". Now only the "Hint: ..." line is kept. With tip cards off, hints stay on the hotbar and are listed as before. (`client/menu/NoticeLog`, `client/hud/HintCards#carded`)
 - Built in CI; not played.
+
+## 0.33.48 (2026-12-12): a copied fishing scrap is easy to find (#3207)
+
+- **Fisher's Journal**: a torn scrap you copy no longer hides as one nameless "? ? ? *" row far down the list. Opening the journal goes straight to the newest scrap's page (for a fish not caught yet), with its row in view. (`client/fishing/JournalScreen#init`)
+- **Scrap lines**: "You copy the scrap into your Fisher's Journal." (and "Your Fisher's Journal has this one already."), so it's clear which journal, not the Traveller's Journal.
+- Built in CI; not played.
