@@ -370,10 +370,25 @@ public final class RaisedPeoples {
 		return people != null && !people.vile() && people.fits(bornAs) && open(server, player, people) ? people : null;
 	}
 
+	/**
+	 * (Andy 2026-12-12, "list=open") The people picked on the Vile soul's page ({@code ordinal}): one of the four born to a
+	 * monstrous people ({@link People#vile}), open to everyone from the start; null for any other.
+	 */
+	static @Nullable People pickVile(int ordinal) {
+		People people = People.of(ordinal);
+		return people != null && people.vile() ? people : null;
+	}
+
+	/** (Andy 2026-12-12, "random=look") A look of {@code kind} drawn at random, for a Vile soul whose looks were never shown. */
+	static int anyLook(ServerPlayer player, Heritage.Kind kind) {
+		return player.getRandom().nextInt(Math.max(1, HeritageVariants.of(kind).size()));
+	}
+
 	/** The blood a road makes {@code road}'s taker with {@code people} picked on its page: the road's own, else the people's; null for none. */
 	static Heritage.@Nullable Kind made(LifeStory.Answer road, @Nullable People people) {
 		Heritage.Kind own = road.makes();
-		return own != null ? own : road.start() == LifeStory.Start.GREENSKIN && people != null ? people.makes : null;
+		boolean paged = road.start() == LifeStory.Start.GREENSKIN || road.start() == LifeStory.Start.VILE_SOUL;
+		return own != null ? own : paged && people != null ? people.makes : null;
 	}
 
 	/** The look of {@code kind} to take: a Scalebound raised by the sellswords wears the Scalebound's, whatever was picked. */

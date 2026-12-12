@@ -1,0 +1,12 @@
+{
+  "gui.jaymoskingdoms.story.switch.vile": "Vile soul",
+  "gui.jaymoskingdoms.story.switch.vile.fx": "Be born an orc, a goblin, a Hornkin or an illager. Your looks are left to fate, your road is the Vile soul's, and you pick the people on its next page. Gives no points.",
+  "gui.jaymoskingdoms.story.vile_road": "On to the road",
+  "story.jaymoskingdoms.road.vile_soul": "Vile soul",
+  "story.jaymoskingdoms.road.vile_soul.tale": "You were born to one of the vile peoples, and you set out from among them.",
+  "story.jaymoskingdoms.road.vile_soul.short": "Born an orc, a goblin, a Hornkin or an illager.",
+  "story.jaymoskingdoms.road.vile_soul.wake": "Pick the people on the next page: all of them are open. You are born one of them, your looks drawn at random, and wake among them. Hard: no coin. Human towns mind you hard.",
+  "story.jaymoskingdoms.road.vile_soul.hint": "Tick Vile soul under the harder life choices.",
+  "story.jaymoskingdoms.vile.title": "Which vile soul?",
+  "story.jaymoskingdoms.vile.lead": "Pick the people you are born to. You wake among them, and your looks are left to fate."
+}
