@@ -4780,6 +4780,11 @@ public class CorpseEntity extends Entity {
 		return hotbar;
 	}
 
+	/** A player's body: the hotbar slot they had picked when they died. */
+	int selectedSlot() {
+		return selected;
+	}
+
 	private void dropLoot(ServerLevel level) {
 		for (ItemStack stack : loot) {
 			spawnAtLocation(level, stack.copy(), 0.3F);
