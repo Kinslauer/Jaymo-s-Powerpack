@@ -156,6 +156,14 @@ public final class FirstPersonCombatStance {
 			tRoll = curRoll;
 		}
 
+		// a blow on your guard, or yours turned by one (BlockJolt)
+		float[] jolt = BlockJolt.offsets(partialTicks);
+		tx += jolt[0];
+		ty += jolt[1];
+		tz += jolt[2];
+		tPitch += jolt[3];
+		tYaw += jolt[4];
+		tRoll += jolt[5];
 		pose.translate(side * tx, ty, tz);
 		pose.rotateDegrees(Axis.YP, side * tYaw);
 		pose.rotateDegrees(Axis.XP, tPitch);

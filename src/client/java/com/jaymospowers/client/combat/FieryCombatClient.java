@@ -138,6 +138,12 @@ public final class FieryCombatClient {
 				// visibly in that mode")
 				return new Clip("jaymospowers:posture_broken", action, pose.at(), 1.0F, 2, false);
 			}
+			if (action.equals("rebound")) {
+				// (2026-12-12) a blow turned by a guard: the weapon bounces off wide, a twist and a step back, then back to guard
+				// (Bind; Andy's Kingdom Come: Deliverance clip)
+				return new Clip("jaymospowers:fiery_rebound", action, pose.at(), 1.0F, 2,
+					entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
+			}
 			if (action.equals("stunned") || action.equals("recoil") || action.equals("clash_draw")) {
 				return new Clip("jaymospowers:fiery_stunned", action, pose.at(), action.equals("stunned") ? 1.0F : 1.5F, 2, false);
 			}
@@ -159,7 +165,7 @@ public final class FieryCombatClient {
 		}
 		boolean guard = guarding(entity);
 		boolean moving = entity.getDeltaMovement().horizontalDistanceSqr() > 0.0004;
-		String name = "fiery_" + weapon + "_" + (moving ? "move" : "base") + (guard ? "_guard" : "_pose");
+		String name = "fiery_" + stance(entity, weapon) + "_" + (moving ? "move" : "base") + (guard ? "_guard" : "_pose");
 		return new Clip("jaymospowers:" + name, guard ? "guard" : "stance", 0L, 1.0F, 0,
 			entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
 	}
@@ -202,6 +208,38 @@ public final class FieryCombatClient {
 			case GREATSWORD, POLEARM, POLEHAMMER, SPEAR, STAFF -> "greatsword";
 			case FIST, CLAW -> "gauntlet";
 			default -> "sword";
+		};
+	}
+
+	/**
+	 * (2026-12-12) The stance clips for what {@code entity} holds and how ({@code tools/gen_weapon_stances.py}), on top of
+	 * Fiery's four families ({@code weapon}, which the parries and swings still go by): each kind of weapon its own guard
+	 * from the manuals, two hands on an axe or a mace the half-hafted grip, one hand on a polearm the couched grip, and a
+	 * pair the sword-and-dagger guard. Fists keep the gauntlet's, a sword and a rapier their own family's.
+	 */
+	static String stance(LivingEntity entity, String weapon) {
+		net.minecraft.world.item.ItemStack main = entity.getMainHandItem();
+		WeaponKind kind = WeaponKind.of(main);
+		if (kind == null || kind == WeaponKind.FIST) {
+			return weapon;
+		}
+		if (com.jaymospowers.combat.DualWield.pair(entity) && kind != WeaponKind.CLAW) {
+			return "dual";
+		}
+		com.jaymospowers.combat.Armed.Kind grip = entity instanceof Player player ? Grip.kind(player) : com.jaymospowers.combat.Armed.kind(main);
+		boolean both = grip == com.jaymospowers.combat.Armed.Kind.TWO_HAND || grip == com.jaymospowers.combat.Armed.Kind.POLE;
+		return switch (kind) {
+			case DAGGER -> both ? weapon : "dagger";
+			case CLAW -> "claw";
+			case AXE -> both ? "haft" : "axe";
+			case MACE, HAMMER -> both ? "haft" : "mace";
+			case SWORD, GREATSWORD -> both ? "greatsword" : "sword";
+			case RAPIER -> weapon;
+			case STAFF -> both ? "staff" : "pole_one";
+			case POLEARM -> both ? "halberd" : "pole_one";
+			case POLEHAMMER -> both ? "poleaxe" : "pole_one";
+			case SPEAR -> both ? "spear" : "pole_one";
+			case FIST -> weapon;
 		};
 	}
 

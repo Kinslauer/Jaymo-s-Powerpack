@@ -98,6 +98,14 @@ public final class Grip {
 		return kind != WeaponKind.DAGGER && kind != WeaponKind.CLAW && kind != WeaponKind.FIST;
 	}
 
+	/** A one-handed weapon too light to take in both hands (a dagger, a claw, fists), with the off hand empty: it pairs instead. */
+	static boolean light(LivingEntity body) {
+		ItemStack main = body.getMainHandItem();
+		WeaponKind kind = WeaponKind.of(main);
+		return DualWield.pairs(main) && body.getOffhandItem().isEmpty()
+			&& (kind == WeaponKind.DAGGER || kind == WeaponKind.CLAW || kind == WeaponKind.FIST);
+	}
+
 	/** A great weapon or polearm {@code body} is strong enough to swing in one hand. */
 	static boolean canOneHand(LivingEntity body) {
 		Armed.Kind kind = Armed.kind(body.getMainHandItem());
@@ -133,8 +141,29 @@ public final class Grip {
 		return held == Armed.Kind.TWO_HAND && own == Armed.Kind.ONE_HAND ? TWO_PACE : ONE_PACE;
 	}
 
-	/** The ] wheel's Grip: switch to the other grip, saying what it is now (or why it can't be). */
+	/**
+	 * The ] wheel's Grip: switch to the other grip, saying what it is now (or why it can't be). With a pair in hand it puts
+	 * the off-hand weapon away; with a weapon too light for both hands and the off hand empty, it draws a partner for it
+	 * ({@link DualWield}).
+	 */
 	static void toggle(ServerPlayer player) {
+		if (DualWield.pair(player)) {
+			boolean stowed = DualWield.stow(player);
+			player.sendOverlayMessage(Component.translatable(stowed ? "message.jaymospowers.grip.stow" : "message.jaymospowers.grip.full"));
+			if (stowed) {
+				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.5F, 1.2F);
+			}
+			return;
+		}
+		if (!swapped(player) && light(player)) {
+			boolean drawn = DualWield.draw(player);
+			player.sendOverlayMessage(drawn ? Component.translatable("message.jaymospowers.grip.pair", player.getOffhandItem().getHoverName())
+				: Component.translatable("message.jaymospowers.grip.light"));
+			if (drawn) {
+				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 0.5F, 1.6F);
+			}
+			return;
+		}
 		boolean now = !swapped(player);
 		if (now && !canTwoHand(player) && !canOneHand(player)) {
 			Armed.Kind kind = Armed.kind(player.getMainHandItem());

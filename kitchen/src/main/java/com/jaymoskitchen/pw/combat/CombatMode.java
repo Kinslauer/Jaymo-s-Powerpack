@@ -238,12 +238,14 @@ public final class CombatMode {
 
 	/**
 	 * A swing under way, for everyone to draw (its clip, timed so its blow comes through at {@code impact} ticks): when it
-	 * started (game time), its family and blow ({@link #SPRINT} for a lunge), and its ticks to the blow as first thrown.
+	 * started (game time), its family and blow ({@link #SPRINT} for a lunge), its ticks to the blow as first thrown, and
+	 * whether the off hand of a pair throws it (its clip mirrored; {@link DualWield}).
 	 */
-	public record Shown(long start, int family, int index, int impact) {
+	public record Shown(long start, int family, int index, int impact, boolean off) {
 		public static final int SPRINT = -1;
 		public static final StreamCodec<ByteBuf, Shown> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_LONG, Shown::start,
-			ByteBufCodecs.VAR_INT, Shown::family, ByteBufCodecs.INT, Shown::index, ByteBufCodecs.VAR_INT, Shown::impact, Shown::new);
+			ByteBufCodecs.VAR_INT, Shown::family, ByteBufCodecs.INT, Shown::index, ByteBufCodecs.VAR_INT, Shown::impact,
+			ByteBufCodecs.BOOL, Shown::off, Shown::new);
 
 		public Family kind() {
 			return Family.values()[Math.floorMod(family, Family.values().length)];
@@ -294,6 +296,8 @@ public final class CombatMode {
 		final int motion;
 		/** The wait from its blow to the next one. */
 		int gap;
+		/** How hard it lands against a plain blow: an off-hand blow's share, a technique's bonus ({@link DualWield}, {@link Bind}). */
+		float share = 1.0F;
 		boolean held, launch, charging, let, landed;
 		/** Whether the arm's swing has been shown (it waits on the let-go of a held blow). */
 		boolean swung;
@@ -343,6 +347,8 @@ public final class CombatMode {
 	/** The blow landing just now: by whom, on whom, whether held, and how the foe was moving before it. */
 	private static @Nullable LivingEntity hitBy, hitOn;
 	private static boolean hitHeavy;
+	/** The share the blow landing just now hits for ({@link Swing#share}). */
+	private static float hitShare = 1.0F;
 	private static Vec3 hitMoving = Vec3.ZERO;
 
 	private CombatMode() {
@@ -437,6 +443,18 @@ public final class CombatMode {
 		boolean lunge = dashed != null && now - dashed <= DASH_BLOW_TICKS || DashAttack.chained(player);
 		// (the place's own swing, or the one picked for it: StringPicks)
 		int shownIndex = lunge ? Shown.SPRINT : StringPicks.swing(player, family, index);
+		float share = 1.0F;
+		boolean off = false;
+		// (2026-12-12) out of a bind, after a guard turned the blow before: the manuals' answer for the weapon (Bind)
+		StringMoves technique = lunge ? null : techniqueFor(player);
+		if (technique != null) {
+			shownIndex = technique.code();
+			share = Bind.BONUS * (technique == StringMoves.OFFHAND_CUT ? DualWield.offShare(player) : 1.0F);
+		} else if (!lunge && DualWield.pair(player) && index % 2 == 1 && index < family.blows() - 1) {
+			// (2026-12-12) a pair swings hand about: the off hand throws every other blow but the last, mirrored (DualWield)
+			off = true;
+			share = DualWield.offShare(player);
+		}
 		// a quicker weapon swings quicker (within reason), the other grip slower or quicker, a riposte quickest of all
 		float rate = Mth.clamp((float) player.getAttributeValue(Attributes.ATTACK_SPEED) / family.speed, 0.75F, 1.35F);
 		float pace = Grip.pace(player);
@@ -451,12 +469,13 @@ public final class CombatMode {
 			impact = HeavyHold.CATCH + 1;
 		}
 		Swing swing = new Swing(now, family, shownIndex, lunge, riposte, target, impact, gap);
+		swing.share = share;
 		state.swing = swing;
 		state.index = index;
 		state.lastBlowAt = now;
 		state.readyAt = now + impact + gap;
 		player.removeAttached(HeavyHold.HOLD);
-		player.setAttached(SWING, new Shown(now, family.ordinal(), shownIndex, impact));
+		player.setAttached(SWING, new Shown(now, family.ordinal(), shownIndex, impact, off));
 		// (the whoosh waits for the arm's swing: swingArm)
 		Grounded.begin(player, impact + gap, false);
 		// (committed: no guard from here to its blow)
@@ -645,6 +664,7 @@ public final class CombatMode {
 		hitBy = player;
 		hitOn = target;
 		hitHeavy = swing.held;
+		hitShare = swing.share;
 		hitMoving = target.getDeltaMovement();
 		try {
 			// the string's own pace stands in for the attack charge: every blow of it lands whole
@@ -655,6 +675,7 @@ public final class CombatMode {
 			landed(player, target, swing);
 		} finally {
 			hitBy = hitOn = null;
+			hitShare = 1.0F;
 			if (tagBlock) {
 				player.removeTag(Guard.UNBLOCKABLE_TAG);
 			}
@@ -880,6 +901,17 @@ public final class CombatMode {
 	public static int blowNumber(ServerPlayer player) {
 		State state = STATES.get(player.getUUID());
 		return state == null ? 0 : state.blows;
+	}
+
+	/** {@code damage} to {@code entity}, as the string's blow landing on it just now hits for (an off-hand blow, a technique's bonus). */
+	public static float share(LivingEntity entity, net.minecraft.world.damagesource.DamageSource source, float damage) {
+		return entity == hitOn && hitBy != null && source.getEntity() == hitBy ? damage * hitShare : damage;
+	}
+
+	/** The technique {@code player}'s next blow comes out of a bind as, or null ({@link Bind}). */
+	private static @Nullable StringMoves techniqueFor(ServerPlayer player) {
+		String clip = Bind.take(player);
+		return clip == null ? null : StringMoves.technique(clip);
 	}
 
 	/** Whether a blow of the string is landing on {@code entity} right now. */
