@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 00:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 00:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3240 Illager-born: one pair of hands in first person (Kingdoms, 2026-12-12)
 - [ ] #3237 Corpse controls in Vanilla+: tap drags, hold lifts, sneak + right-click sets it down (Kitchen, 2026-12-12)
 - [ ] #3235 Attack tells show their line as a shape: a straight line, an up arrow or a down arrow (Vanilla+) (Kitchen, 2026-12-12)
 - [ ] #3234 Attack tells show their line as a shape: a straight line, an up arrow or a down arrow (Powers, 2026-12-12)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3176 Tempest Buster's bolts name their caller; Great Apes fight like the kaiju (Powers, Kingdoms, 2026-12-11)
 - [ ] #3175 fight-time server freeze fixed (sea tides) + stall watch (Powers, 2026-12-11)
 - [ ] #3174 Boat helms re-checked - a helm on record that isn't there is set again (Kingdoms, 2026-12-11)
-- [ ] #3172 Vanilla+ fights as vanilla unless combat mode is on (Kitchen, 2026-12-11)
-- …and 1349 older ones.
+- …and 1350 older ones.
 
 ## Health
 
