@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 09:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 12:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3281 own parries for the newer stances; NPC grip and skilled downed fighters (Powers, Kingdoms, Kitchen, 2026-12-12)
 - [ ] #3279 A mob knocked onto a step gets up on the step, with its hitbox on its body (Kitchen, 2026-12-12)
 - [ ] #3278 Talk wheel: Mean, Funny and Friendly picks answered; Gift and Trade on every page; action-bar line clear of the talk box (Kingdoms, 2026-12-12)
 - [ ] #3277 Executions keep the weapon in the hand that swings it (Kitchen, 2026-12-12)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3214 hail slights acted out - a thumb to the nose, a spit, a wave off (Powers, Kingdoms, 2026-12-12)
 - [ ] #3213 The Traveller's Journal gets a Bestiary tab (Kingdoms, 2026-12-12)
 - [ ] #3212 The fish log moves into the Traveller's Journal (Powers, 2026-12-12)
-- [ ] #3211 The tide no longer freezes the server at a chunk's edge (Powers, Kingdoms, 2026-12-12)
-- …and 1386 older ones.
+- …and 1387 older ones.
 
 ## Health
 
