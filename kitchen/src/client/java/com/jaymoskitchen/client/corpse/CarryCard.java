@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -37,7 +36,7 @@ public final class CarryCard {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, JaymosKitchen.id("carry_card"), CarryCard::draw);
 	}
 
-	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
+	private static void draw(GuiGraphicsExtractor graphics) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
 		int now = player == null || CorpseEntity.menuPresent ? 0
