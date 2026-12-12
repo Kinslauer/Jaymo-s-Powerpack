@@ -104,6 +104,15 @@ public final class RaisedPeoples {
 			return !this.passing || kind != null && LifeStory.GREENSKIN_KINDS.contains(kind);
 		}
 
+		/**
+		 * (Andy 2026-12-12, "raised=trim") Born to a monstrous people: an orc, a goblin, a Hornkin, an illager. They are left
+		 * off the "Raised by another people" card's page and off the birthplace page; the card keeps the half-orc, the
+		 * goblin-raised and the Scalebound.
+		 */
+		public boolean vile() {
+			return this == ORC || this == GOBLIN || this == HORNKIN || this == ILLAGER;
+		}
+
 		/** A greenskin people: the orc camp's or the goblin village's. */
 		public boolean greenskin() {
 			return this == HALF_ORC || this == ORC || this == GOBLIN_RAISED || this == GOBLIN;
@@ -147,12 +156,20 @@ public final class RaisedPeoples {
 		return MET_BLOOD + kind.key();
 	}
 
-	/** Every deed that opens the card (any people met, or the old orc friendship). */
+	/**
+	 * (Andy 2026-12-12) The bloods no birthplace makes any more: the orc, the goblin, the Hornkin and the illager. They are
+	 * left off the birthplace page, and the server refuses one sent as a birthplace or picked over it.
+	 */
+	public static boolean vileBlood(Heritage.@Nullable Kind kind) {
+		return kind == Heritage.Kind.ORC || kind == Heritage.Kind.GOBLIN || kind == Heritage.Kind.HORNKIN || kind == Heritage.Kind.ILLAGER;
+	}
+
+	/** Every deed that opens the card (one of its peoples met, or the old orc friendship). */
 	static String[] peopleDeeds() {
 		List<String> out = new ArrayList<>();
 		out.add(TribePacts.FRIEND_DEED);
 		for (People p : People.values()) {
-			if (!out.contains(p.deed())) {
+			if (!p.vile() && !out.contains(p.deed())) {
 				out.add(p.deed());
 			}
 		}
@@ -257,7 +274,7 @@ public final class RaisedPeoples {
 		// (Andy 2026-12-11) one of a haven's own folk wakes the Stoneborn, Tideborn or Beastfolk blood
 		BloodWakes.met(player, who);
 		String met = people(who);
-		if (met != null && RoadDeeds.done(player, MET + met)) {
+		if (met != null && RoadDeeds.done(player, MET + met) && onCard(met)) {
 			unshown(player, PEOPLE_KEY + met);
 		}
 		// (Andy 2026-12-11, round 3 "havenmeet") "Born in a haven" opens only on one of that blood met in a haven of theirs
@@ -265,6 +282,16 @@ public final class RaisedPeoples {
 		if (blood != null && BloodWakes.inOwnHaven(player, who, blood) && RoadDeeds.done(player, bloodDeed(blood))) {
 			unshown(player, HAVEN_KEY + blood.key());
 		}
+	}
+
+	/** Whether meeting {@code met} opens a people on the card's page (a Hornkin or an illager met opens none now: no toast). */
+	private static boolean onCard(String met) {
+		for (People p : People.values()) {
+			if (!p.vile() && p.met.equals(met)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** A new start opened for {@code player}: shown with the woken bloods' toast when they next wake from a death. */
@@ -309,24 +336,13 @@ public final class RaisedPeoples {
 	}
 
 	/**
-	 * (Andy 2026-12-11, round 3 "peoplebirth", "gobbirth2") Whether {@code player} may be born {@code kind} on the birthplace
-	 * page: a blood open to them ({@link Heritage#unlocked}), or a people's they have met (an orc, a Hornkin, an illager), or
-	 * the goblin's warren once the monster-born's road is open to them (a follower named).
+	 * Whether {@code player} may be born {@code kind} on the birthplace page: a blood open to them ({@link Heritage#unlocked}).
+	 * (Andy 2026-12-11, round 3 "peoplebirth", "gobbirth2") a people's met (an orc, a Hornkin, an illager) and the goblin's
+	 * warren opened here once; (Andy 2026-12-12, "hide=monsters") those four bloods have no birthplace now.
 	 */
 	public static boolean bornOpen(MinecraftServer server, @Nullable Player player, Heritage.@Nullable Kind kind) {
-		if (kind == null || player == null) {
-			return false;
-		}
-		if (Heritage.unlocked(player, kind)) {
-			return true;
-		}
-		return switch (kind) {
-			case ORC -> open(server, player, People.ORC);
-			case HORNKIN -> open(server, player, People.HORNKIN);
-			case ILLAGER -> open(server, player, People.ILLAGER);
-			case GOBLIN -> RoadLocks.allowed(server, player, LifeStory.Start.MONSTERBORN, q -> null);
-			default -> false;
-		};
+		// (Andy 2026-12-12) never the orc's, the goblin's, the Hornkin's or the illager's any more ({@link #vileBlood})
+		return kind != null && player != null && !vileBlood(kind) && Heritage.unlocked(player, kind);
 	}
 
 	/** The peoples and havens open to {@code player}, as the story screen is sent them ({@link #PEOPLE_KEY}, {@link #HAVEN_KEY}). */
@@ -351,7 +367,7 @@ public final class RaisedPeoples {
 	 */
 	static @Nullable People pick(MinecraftServer server, ServerPlayer player, int ordinal, Heritage.@Nullable Kind bornAs) {
 		People people = People.of(ordinal);
-		return people != null && people.fits(bornAs) && open(server, player, people) ? people : null;
+		return people != null && !people.vile() && people.fits(bornAs) && open(server, player, people) ? people : null;
 	}
 
 	/** The blood a road makes {@code road}'s taker with {@code people} picked on its page: the road's own, else the people's; null for none. */
