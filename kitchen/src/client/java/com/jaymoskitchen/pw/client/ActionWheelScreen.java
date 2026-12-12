@@ -170,7 +170,7 @@ final class ActionWheelScreen extends Screen {
 			case STANCE_VIEW -> Items.SHIELD;
 			case CLIMB_VIEW -> Items.LADDER;
 			case RUN_FOV -> Items.SPYGLASS;
-			case EXEC_VIEW -> Items.ENDER_EYE;
+			case EXEC_VIEW -> Items.PAINTING;
 			case TAUNT -> Items.GOAT_HORN;
 			case CLAP -> Items.NOTE_BLOCK;
 			case WHISTLE -> Items.BELL;

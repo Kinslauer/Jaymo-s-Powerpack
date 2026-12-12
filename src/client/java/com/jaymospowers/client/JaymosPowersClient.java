@@ -156,6 +156,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// (0.18.71) a bolas' cord on a tripped body's legs
 		com.jaymospowers.client.wounds.TrippedPose.register();
 		com.jaymospowers.client.finisher.FinisherPose.register();
+		// the execution camera's cuts round an execution (yours, or one done to you)
+		com.jaymospowers.client.finisher.ExecutionCamera.register();
 		com.jaymospowers.client.finisher.FinisherClient.register();
 		DragLetGoClient.register();
 		com.jaymospowers.client.HeldInput.register();
