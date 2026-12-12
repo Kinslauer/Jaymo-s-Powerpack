@@ -2895,7 +2895,8 @@ public class CorpseEntity extends Entity {
 	 * stays in hand.
 	 */
 	public void doubleTapped(Player player) {
-		if (!(level() instanceof ServerLevel) || menuPresent || kind == CorpseKind.ANIMAL) {
+		// (a hand-sized one, a bird or fish held by the neck, has nothing to search: it stays in hand)
+		if (!(level() instanceof ServerLevel) || menuPresent || kind == CorpseKind.ANIMAL || handSized()) {
 			return;
 		}
 		if (draggedBy(player) == this) {
@@ -3846,7 +3847,11 @@ public class CorpseEntity extends Entity {
 		this.entityData.set(GRIP, nearestGrip(player));
 		this.entityData.set(DRAGGER, player.getId());
 		play(level, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.6F);
-		player.sendOverlayMessage(Component.translatable(menuPresent ? "message.jaymoskitchen.corpse.dragging" : "message.jaymoskitchen.corpse.dragging_tap"));
+		// (Vanilla+, Andy 2026-12-12: "the possible actions should show like they do in reason") the client's CarryCard lists
+		// them in the top right instead of one long line over the hotbar
+		if (menuPresent) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.dragging"));
+		}
 		return InteractionResult.SUCCESS_SERVER;
 	}
 
