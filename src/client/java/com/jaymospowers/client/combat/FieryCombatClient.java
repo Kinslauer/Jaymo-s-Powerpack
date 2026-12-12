@@ -149,8 +149,10 @@ public final class FieryCombatClient {
 			}
 		}
 		if (entity instanceof Player player) {
-			if (CombatAnimCompat.attack(player) != null || player.isSwinging()
-				|| com.jaymospowers.client.freerun.CoreMotionClient.active(player) || com.jaymospowers.combat.Seize.grappling(player)) {
+			boolean swinging = CombatAnimCompat.attack(player) != null || player.isSwinging();
+			// (2026-12-12) when a blow starts and ends, for the stance's windup and recovery (StanceMotion)
+			StanceMotion.attacking(player, swinging, weapon != null && CombatStance.fighting(player) ? stance(player, weapon) : null);
+			if (swinging || com.jaymospowers.client.freerun.CoreMotionClient.active(player) || com.jaymospowers.combat.Seize.grappling(player)) {
 				return null;
 			}
 			if (player instanceof net.minecraft.client.player.AbstractClientPlayer avatar) {
@@ -165,9 +167,31 @@ public final class FieryCombatClient {
 		}
 		boolean guard = guarding(entity);
 		boolean moving = entity.getDeltaMovement().horizontalDistanceSqr() > 0.0004;
-		String name = "fiery_" + stance(entity, weapon) + "_" + (moving ? "move" : "base") + (guard ? "_guard" : "_pose");
-		return new Clip("jaymospowers:" + name, guard ? "guard" : "stance", 0L, 1.0F, 0,
-			entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
+		boolean left = entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT;
+		String stance = stance(entity, weapon);
+		if (!guard && StanceMotion.recovering(entity, stance) != null) {
+			// (2026-12-12) out of the blow: from its follow-through back into the stance (StanceMotion)
+			StanceMotion.moved(entity);
+			return new Clip("jaymospowers:fiery_" + stance + "_recover", "recover", StanceMotion.ended(entity), 1.0F, 0, left);
+		}
+		String name = "fiery_" + stance + "_" + (moving ? "move" : "base") + (guard ? "_guard" : "_pose");
+		if (!moving && !guard) {
+			// standing at rest, once stepped in: the stance's breathing loop
+			name = StanceMotion.settled(entity, stance, name);
+		} else {
+			StanceMotion.moved(entity);
+		}
+		return new Clip("jaymospowers:" + name, guard ? "guard" : "stance", 0L, 1.0F, 0, left);
+	}
+
+	/**
+	 * (2026-12-12) The windup drawn over the first blow of a string, on its own layer above the blow's ({@link
+	 * FieryAnimations}), or null.
+	 */
+	static @Nullable Clip windup(Player player) {
+		String id = StanceMotion.windup(player);
+		return id == null ? null : new Clip("jaymospowers:" + id, "windup", StanceMotion.windupAt(player), 1.0F, 0,
+			player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
 	}
 
 	private static boolean active(LivingEntity entity, @Nullable Pose pose) {

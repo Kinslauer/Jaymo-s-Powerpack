@@ -13,6 +13,7 @@ Each stance follows a real fighting manual, named with it below. Output goes to 
 Jaymo's Kingdoms' `player_animations`.
 """
 import importlib.util
+import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -109,6 +110,26 @@ def _chain(feet):
     return r
 
 
+class Arms(dict):
+    """Aimed arms (bone -> channels), keeping the directions they were aimed with, so a breath or a step can re-aim them."""
+
+    def __init__(self, bones, feet, args):
+        super().__init__(bones)
+        self.feet, self.args = feet, args
+
+    def again(self, feet=None, **changes):
+        """The same aim from other feet, with some directions changed (each a tuple, or a (dx, dy, dz) nudge as `nudge_<name>`)."""
+        args = dict(self.args)
+        for key, value in changes.items():
+            if key.startswith("nudge_"):
+                name = key[len("nudge_"):]
+                if args.get(name) is not None:
+                    args[name] = tuple(a + b for a, b in zip(args[name], value))
+            else:
+                args[key] = value
+        return aim(feet if feet is not None else self.feet, **args)
+
+
 def aim(feet, right, item=None, left=None, along=None, left_item=None):
     """
     Arms that point the right arm along {@code right} and its item along {@code item}; the left arm along {@code left},
@@ -121,6 +142,7 @@ def aim(feet, right, item=None, left=None, along=None, left_item=None):
     def body(d):
         return None if d is None else CONVERT.apply(back, _norm(d))
 
+    right_in, item_in, left_in, left_item_in = right, item, left, left_item
     right, item, left, left_item = body(right), body(item), body(left), body(left_item)
     out = {}
     r_rot = _arm_angles(right)
@@ -140,7 +162,7 @@ def aim(feet, right, item=None, left=None, along=None, left_item=None):
         out["leftArm"] = {"rotation": l_rot, "position": [0.0, 0.0, 0.0]}
         if left_item is not None:
             out["leftItem"] = {"rotation": _item_angles(l_rot, left_item)}
-    return out
+    return Arms(out, feet, {"right": right_in, "item": item_in, "left": left_in, "along": along, "left_item": left_item_in})
 
 
 # stance -> (feet, rest arms, guard arms, source)
@@ -317,6 +339,82 @@ MOVES = {
 }
 
 
+# ---- the idle and the way into and out of a blow -------------------------------------------------------------------------
+# (2026-12-12) Andy: "idle and transition animations into and out of attacks for each stance, like the axe's one and two
+# handed animations", Blockbench and GeckoLib's way; picked from previews: a windup before the first blow of a string
+# only, a breathing idle, these eleven stances. The blow itself stays Better Combat's (or Kitchen's string): the windup
+# is drawn the moment the first blow of a string starts, and the recovery from where the blow ends back into the stance.
+IDLE = 2.0  # seconds for one breath, looped
+ENTER = 0.15  # the windup before a string's first blow
+RECOVER = 0.4  # from the follow-through back into the stance
+
+# stance: (windup: hips turned (yaw + to the right, lean + back, right foot back), the arms aimed as aim() takes them;
+#          follow-through: the same)
+TRANSITIONS = {
+    # the rondel raised higher and drawn back for the blow down; it ends low and forward, the left hand following
+    "dagger": ((15, 4, 0), dict(right=(-0.2, -1.0, 0.4), item=(0.1, 0.6, -0.8)),
+               (-15, -6, 0), dict(right=(0.25, 0.9, -0.5), item=(0.2, 1.0, 0.1), left=(0.3, 0.6, -0.7))),
+    # the clawed fist pulled back to the chest, then driven out straight
+    "claw": ((20, 0, 0), dict(right=(-0.3, 0.6, 0.7), item=(-0.1, -0.3, -1.0)),
+             (-20, -5, 0), dict(right=(-0.05, -0.05, -1.0), item=(0.0, -0.1, -1.0))),
+    # cocked back over the right shoulder, then through and low across the left hip
+    "axe": ((20, 6, 0), dict(right=(-0.3, -0.85, 0.45), item=(0.0, -0.3, 1.0)),
+            (-25, -8, 0), dict(right=(0.45, 0.85, -0.3), item=(0.6, 0.3, -0.7))),
+    # the head raised behind the shoulder for the crown blow, ending low in front
+    "mace": ((15, 6, 0), dict(right=(-0.35, -0.9, 0.35), item=(0.05, -0.2, 1.0)),
+             (-20, -8, 0), dict(right=(0.3, 0.85, -0.4), item=(0.2, 0.9, -0.3))),
+    # both hands over the right shoulder, the haft back; ending low on the left
+    "haft": ((30, 5, 0), dict(right=(-0.6, -0.7, 0.3), item=(-0.2, -0.7, 0.7)),
+             (-30, -8, 0), dict(right=(0.2, 0.85, -0.5), item=(0.9, 0.4, -0.3))),
+    # the staff drawn back along itself, then the lunge, point at the face
+    "staff": ((15, 4, 0), dict(right=(-0.35, 0.6, 0.7), item=(0.2, -0.1, -1.0)),
+              (-10, -8, 2), dict(right=(-0.1, 0.2, -1.0), item=(0.15, 0.05, -1.0))),
+    # the halberd raised high behind for the chop, ending with the head down in front
+    "halberd": ((15, 6, 0), dict(right=(-0.45, -0.8, 0.2), item=(0.1, -0.6, 0.8)),
+                (-10, -8, 0), dict(right=(-0.1, 0.6, -0.8), item=(0.1, 0.7, -0.7))),
+    # the poleaxe's head up and back over the shoulder, then down in front
+    "poleaxe": ((15, 6, 0), dict(right=(-0.5, -0.7, 0.3), item=(0.0, -0.75, 0.65), along=10),
+                (-10, -8, 0), dict(right=(-0.15, 0.55, -0.8), item=(0.1, 0.75, -0.65), along=10)),
+    # the spear drawn back to the hip, then the thrust with a step
+    "spear": ((15, 3, 0), dict(right=(-0.35, 0.75, 0.55), item=(0.1, -0.05, -1.0)),
+              (-15, -8, 2), dict(right=(-0.1, 0.15, -1.0), item=(0.1, 0.0, -1.0))),
+    # the couched haft drawn back under the arm, then the thrust
+    "pole_one": ((15, 3, 0), dict(right=(-0.3, 0.5, 0.8), item=(0.05, 0.0, -1.0)),
+                 (-10, -6, 0), dict(right=(-0.1, 0.1, -1.0), item=(0.05, 0.1, -1.0))),
+    # the main blade back high while the off hand comes forward to cover; the blade ends across the left
+    "dual": ((15, 4, 0), dict(right=(-0.35, -0.9, 0.3), item=(0.0, -0.3, 1.0), left=(0.15, -0.3, -1.0),
+                              left_item=(-1.0, -0.25, -0.1)),
+             (-20, -6, 0), dict(right=(0.4, 0.6, -0.6), item=(0.7, 0.2, -0.7), left=(0.1, 0.5, -0.9),
+                                left_item=(-0.1, -1.0, -0.3))),
+}
+
+
+def planted(feet, arms):
+    """One keyframe: the feet and hips of {@code feet} (already turned) with these arms."""
+    out = {bone: {"rotation": list(rot), "position": list(pos)} for bone, (rot, pos) in feet.items()}
+    out.update(arms)
+    return out
+
+
+def transitions(name):
+    """The stance's idle (one breath), its windup into a string's first blow and its recovery after a blow."""
+    feet, rest, guard, _source = STANCES[name]
+    windup_turn, windup_arms, follow_turn, follow_arms = TRANSITIONS[name]
+    breath = turned(feet, lean=-1.5)
+    idle = [(0.0, planted(feet, rest)),
+            (IDLE / 2, planted(breath, rest.again(feet=breath, nudge_right=(0, -0.05, 0), nudge_left=(0, -0.05, 0)))),
+            (IDLE, planted(feet, rest))]
+    windup_feet, follow_feet = turned(feet, *windup_turn), turned(feet, *follow_turn)
+    windup = planted(windup_feet, guard.again(feet=windup_feet, **windup_arms))
+    follow = planted(follow_feet, guard.again(feet=follow_feet, **follow_arms))
+    return {"idle": idle, "enter": [(0.0, planted(feet, rest)), (ENTER, windup)],
+            "recover": [(0.0, follow), (RECOVER, planted(feet, rest))]}
+
+
+# how each is played: the idle loops, the windup plays once (the blow takes over), the recovery holds the stance
+LOOPS = {"idle": True, "enter": "play_once", "recover": "hold_on_last_frame"}
+
+
 # ---- writing -----------------------------------------------------------------------------------------------------------
 def keyed(frames):
     """Source-rig bones keyed by time, from a list of (seconds, keyframe)."""
@@ -353,9 +451,66 @@ def jobs():
                             ("move_guard", move_guard)):
             out.append(("fiery_%s_%s" % (name, clip), clip, {"animation_length": STEP_IN if clip.startswith("base")
                                                               else 1.0, "bones": bones}))
+    for name in TRANSITIONS:
+        for clip, frames in transitions(name).items():
+            out.append(("fiery_%s_%s" % (name, clip), clip, {"animation_length": frames[-1][0], "bones": keyed(frames)}))
     for name, frames in MOVES.items():
         out.append(("fiery_%s" % name, name, {"animation_length": frames[-1][0], "bones": keyed(frames)}))
     return out
+
+
+# ---- Blockbench and GeckoLib -------------------------------------------------------------------------------------------
+# The source clips are Bedrock animations on the Bedrock humanoid (Fiery's rig), so they open in Blockbench as they are:
+# open art/stances/stance_player.geo.json as a Bedrock model, then File > Import Animations and pick a stance's file.
+# GeckoLib reads the same two files. This script stays the source: change the numbers here and run it again.
+ART = os.path.join(ROOT, "art", "stances")
+
+
+def geo():
+    """The Bedrock humanoid with Fiery's bones (y up: a rig pivot's y is 24 minus the model's)."""
+    cubes = {"head": [((-4, 24, -4), (8, 8, 8))], "body": [((-4, 12, -2), (8, 12, 4))],
+             "rightArm": [((-8, 12, -2), (4, 12, 4))], "leftArm": [((4, 12, -2), (4, 12, 4))],
+             "rightLeg": [((-3.9, 0, -2), (4, 12, 4))], "leftLeg": [((-0.1, 0, -2), (4, 12, 4))],
+             "rightItem": [((-6.5, 14.5, -15), (1, 1, 18))], "leftItem": [((5.5, 14.5, -7), (1, 1, 9))]}
+    bones = []
+    for bone, (parent, (x, y, z)) in CONVERT.RIG.items():
+        entry = {"name": bone, "pivot": [x, round(24.0 - y, 4), z]}
+        if parent:
+            entry["parent"] = parent
+        if bone in cubes:
+            entry["cubes"] = [{"origin": list(o), "size": list(sz), "uv": [0, 0]} for o, sz in cubes[bone]]
+        bones.append(entry)
+    return {"format_version": "1.12.0", "minecraft:geometry": [{
+        "description": {"identifier": "geometry.stance_player", "texture_width": 64, "texture_height": 64,
+                        "visible_bounds_width": 4, "visible_bounds_height": 4, "visible_bounds_offset": [0, 1.5, 0]},
+        "bones": bones}]}
+
+
+def blockbench(name):
+    """A stance's clips as one Bedrock animation file: rest, guard, the idle, the windup and the recovery."""
+    feet, rest, guard, source = STANCES[name]
+    animations = {}
+    for clip, bones, length, loop in (("rest", stance_clips(feet, rest)[0], STEP_IN, "hold_on_last_frame"),
+                                      ("guard", stance_clips(feet, guard)[0], STEP_IN, "hold_on_last_frame")):
+        animations["animation.stance.%s.%s" % (name, clip)] = {"loop": loop, "animation_length": length,
+                                                                "bones": bones}
+    for clip, frames in transitions(name).items():
+        animations["animation.stance.%s.%s" % (name, clip)] = {
+            "loop": LOOPS[clip] if LOOPS[clip] is not True else True,
+            "animation_length": frames[-1][0], "bones": keyed(frames)}
+    return {"format_version": "1.8.0", "animations": animations}
+
+
+def write_art():
+    os.makedirs(ART, exist_ok=True)
+    files = {"stance_player.geo.json": geo()}
+    for name in TRANSITIONS:
+        files["%s.animation.json" % name] = blockbench(name)
+    for file, data in files.items():
+        with open(os.path.join(ART, file), "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+            f.write("\n")
+    return len(files)
 
 
 def main():
@@ -363,10 +518,12 @@ def main():
     names = jobs()
     for name, clip, animation in names:
         converted = CONVERT.convert(clip, animation, False)
+        if clip in LOOPS:
+            converted["loop"] = LOOPS[clip]
         for out in OUT_DIRS:
             CONVERT.write(os.path.join(out, name + ".json"), name, converted)
             count += 1
-    print("%d clips, %d files written" % (len(names), count))
+    print("%d clips, %d files written; %d Blockbench files in art/stances" % (len(names), count, write_art()))
 
 
 if __name__ == "__main__":
