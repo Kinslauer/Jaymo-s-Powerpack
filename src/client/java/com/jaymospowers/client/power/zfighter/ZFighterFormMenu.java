@@ -51,6 +51,8 @@ public final class ZFighterFormMenu extends Screen {
 	private final List<Integer> forms;
 	private int selected = -1;
 	private boolean chosen;
+	/** The ] wheel slot that opened this ({@link com.jaymospowers.client.WheelMenu}): it then picks on a click. Null when its own key did. */
+	private final @org.jspecify.annotations.Nullable String fromWheel = com.jaymospowers.client.WheelMenu.claim();
 
 	private ZFighterFormMenu(List<Integer> forms) {
 		super(Component.translatable("screen.jaymospowers.zfighter_forms"));
@@ -101,6 +103,20 @@ public final class ZFighterFormMenu extends Screen {
 		return false;
 	}
 
+	/** Whether the ] wheel's Utility ring offers this menu: a Z Fighter with more than one form to pick. */
+	public static boolean available(LocalPlayer player) {
+		return Powers.has(player, ZFighterPower.INSTANCE) && !ZFighterLineage.ape(player) && ZFighterForms.menu(player).size() > 1;
+	}
+
+	/** Opened from the ] wheel ({@link com.jaymospowers.client.WheelMenu}): it waits for a click. */
+	public static void openFromWheel() {
+		Minecraft minecraft = Minecraft.getInstance();
+		LocalPlayer player = minecraft.player;
+		if (minecraft.gui.screen() == null && player != null && available(player)) {
+			minecraft.gui.setScreen(new ZFighterFormMenu(ZFighterForms.menu(player)));
+		}
+	}
+
 	@Override
 	public boolean isPauseScreen() {
 		return false;
@@ -114,8 +130,8 @@ public final class ZFighterFormMenu extends Screen {
 	@Override
 	public void tick() {
 		// let go of C: take what's picked (polled, in case the release went elsewhere)
-		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(JaymosPowersClient.ultimateKey());
-		if (bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
+		InputConstants.Key bound = fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(JaymosPowersClient.ultimateKey());
+		if (bound != null && bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
 			choose();
 		}
 		LocalPlayer player = minecraft.player;
@@ -126,7 +142,7 @@ public final class ZFighterFormMenu extends Screen {
 
 	@Override
 	public boolean keyReleased(final KeyEvent event) {
-		if (JaymosPowersClient.ultimateKey().matches(event)) {
+		if (fromWheel == null && JaymosPowersClient.ultimateKey().matches(event)) {
 			choose();
 			return true;
 		}
@@ -135,6 +151,12 @@ public final class ZFighterFormMenu extends Screen {
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+		if (com.jaymospowers.client.WheelMenu.back(fromWheel, event)) {
+			// opened from the ] wheel: a right click steps back out to it
+			chosen = true;
+			onClose();
+			return true;
+		}
 		choose();
 		return true;
 	}

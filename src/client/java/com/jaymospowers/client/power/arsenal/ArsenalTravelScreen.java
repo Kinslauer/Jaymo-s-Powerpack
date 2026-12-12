@@ -58,6 +58,8 @@ public final class ArsenalTravelScreen extends Screen {
 	private final List<Integer> slots;
 	private int selected = -1;
 	private boolean chosen;
+	/** The ] wheel slot that opened this ({@link com.jaymospowers.client.WheelMenu}): it then picks on a click. Null when its own key did. */
+	private final @org.jspecify.annotations.Nullable String fromWheel = com.jaymospowers.client.WheelMenu.claim();
 
 	private ArsenalTravelScreen(List<Integer> slots) {
 		super(Component.translatable("screen.jaymospowers.arsenal_travel"));
@@ -150,6 +152,23 @@ public final class ArsenalTravelScreen extends Screen {
 		};
 	}
 
+	/** Whether the ] wheel's Utility ring offers this wheel: an Arsenal with Power Mode (Z) unlocked. */
+	public static boolean available(LocalPlayer player) {
+		return Powers.has(player, ArsenalPower.INSTANCE) && ArsenalPower.INSTANCE.slotUnlocked(player, "mode");
+	}
+
+	/** Opened from the ] wheel ({@link com.jaymospowers.client.WheelMenu}): it waits for a click. */
+	public static void openFromWheel() {
+		Minecraft minecraft = Minecraft.getInstance();
+		LocalPlayer player = minecraft.player;
+		if (minecraft.gui.screen() == null && player != null && available(player)) {
+			List<Integer> list = buildSlots(player);
+			if (!list.isEmpty()) {
+				minecraft.gui.setScreen(new ArsenalTravelScreen(list));
+			}
+		}
+	}
+
 	@Override
 	public boolean isPauseScreen() {
 		return false;
@@ -163,8 +182,8 @@ public final class ArsenalTravelScreen extends Screen {
 	@Override
 	public void tick() {
 		// let go of Z: take what's picked (polled, in case the release went elsewhere)
-		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(JaymosPowersClient.modeKey());
-		if (bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
+		InputConstants.Key bound = fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(JaymosPowersClient.modeKey());
+		if (bound != null && bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
 			choose();
 		}
 		LocalPlayer player = minecraft.player;
@@ -175,7 +194,7 @@ public final class ArsenalTravelScreen extends Screen {
 
 	@Override
 	public boolean keyReleased(final KeyEvent event) {
-		if (JaymosPowersClient.modeKey().matches(event)) {
+		if (fromWheel == null && JaymosPowersClient.modeKey().matches(event)) {
 			choose();
 			return true;
 		}
@@ -184,6 +203,12 @@ public final class ArsenalTravelScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+		if (com.jaymospowers.client.WheelMenu.back(fromWheel, event)) {
+			// opened from the ] wheel: a right click steps back out to it
+			chosen = true;
+			onClose();
+			return true;
+		}
 		choose();
 		return true;
 	}
