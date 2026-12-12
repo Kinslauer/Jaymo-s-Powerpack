@@ -14572,3 +14572,15 @@ Several powers could crash the server when one of their moves set off another in
 - **The scene for the last foe only**: the execution camera (its cuts, black bars and cleared HUD) and a Z Fighter execution's ki film play only when no other foe is left in the fight: no other living mob within 24 blocks that is after a player, traded blows with you in the last 5 s, or is a hostile within 10 blocks (the kill moment's rule, also counting foes still downed). Others play in the usual view. The server decides as the execution begins (Finishers#lastInFight, Finish#film).
 - The execute body tip says Sneak in a fight.
 - Not built here (Fabric's maven unreachable from the session); the PR checks build it. Not played.
+
+## 0.33.67 (2026-12-12): red blows can be parried with tight timing; gunshots go through guards (#3269)
+
+- **Red blows parry with precise timing**: a red-glint blow is no longer block-only. Raise the weapon guard or shield
+  just as it lands (no more than 2 ticks before untrained, up to 4 at Keen Timing 3, no lock-on bonus) and it's a
+  perfect parry: ring, sparks, the attacker shoved and stunned, a riposte owed. Raised any earlier it's blocked as
+  before. Gun shots, the auto parry and the Kingdoms spark still never parry a red blow (`Guard.RED_PARRY_TICKS`,
+  `Guard.timing`).
+- **Gunshots are unblockable**: a gun's ball or bullet (and a gunman's hitscan shot) now goes through a raised weapon
+  guard or shield whole, on players and mobs, and costs nothing to hold. The guard isn't knocked aside: it stays up for
+  the next blow (`Guard.shot(DamageSource)`, `Guard.knockAside`). Power guards are unchanged.
+- Built; not played.

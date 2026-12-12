@@ -24761,3 +24761,8 @@ Built in CI; not played.
 ## 0.19.82 (2026-12-12): Story hint: Sneak to execute in a fight (#3271)
 
 - The hint on finishing a downed enemy says to sneak as you attack in a fight (Jaymo's Powers now wants it there).
+
+## 0.19.83 (2026-12-12): red glint hint says red blows parry with tight timing (#3269)
+
+- The loading-screen hint on glints now says a red blow can be parried by raising your guard just as it lands (Powers
+  and Kitchen now allow it). Text only.
