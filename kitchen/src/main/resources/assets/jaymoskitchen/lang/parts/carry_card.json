@@ -1,0 +1,14 @@
+{
+	"hint.jaymoskitchen.carry_card.dragging": "Dragging",
+	"hint.jaymoskitchen.carry_card.dragging.heave": "Hold right-click: heave it ahead (longer, further)",
+	"hint.jaymoskitchen.carry_card.dragging.search": "Sneak + tap right-click: let go and search it",
+	"hint.jaymoskitchen.carry_card.dragging.set_down": "Sneak + hold right-click: set it down where you look",
+	"hint.jaymoskitchen.carry_card.dragging.let_go": "Left-click: let go",
+	"hint.jaymoskitchen.carry_card.dragging.butcher": "Right-click a Butcher Block: lay it on",
+	"hint.jaymoskitchen.carry_card.carrying": "Carrying",
+	"hint.jaymoskitchen.carry_card.carrying.set_down": "Right-click a block: set it down there",
+	"hint.jaymoskitchen.carry_card.carrying.drop": "Right-click the air: drop it",
+	"hint.jaymoskitchen.carry_card.carrying.search": "Sneak + tap right-click: put it down and search it",
+	"hint.jaymoskitchen.carry_card.carrying.throw": "Sneak + hold right-click, let go: throw it",
+	"hint.jaymoskitchen.carry_card.carrying.butcher": "Right-click a Butcher Block: lay it on"
+}
