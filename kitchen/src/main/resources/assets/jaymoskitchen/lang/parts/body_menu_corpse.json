@@ -5,9 +5,11 @@
 	"body_menu.jaymoskitchen.roll_over": "Roll %s over",
 	"body_menu.jaymoskitchen.drag": "Drag %s",
 	"body_menu.jaymoskitchen.lift": "Lift %s",
+	"body_menu.jaymoskitchen.eat": "Eat %s raw",
 	"body_menu.jaymoskitchen.throw": "Throw %s",
 	"body_menu.jaymoskitchen.let_go": "Let go of %s",
 	"screen.jaymoskitchen.corpse.arrows": "Arrows stuck in it: %s",
 	"screen.jaymoskitchen.corpse.arrows.tip": "Click to pull one out. Some snap.",
-	"bar.jaymoskitchen.searching": "Searching %s"
+	"bar.jaymoskitchen.searching": "Searching %s",
+	"bar.jaymoskitchen.eating_raw": "Eating %s"
 }

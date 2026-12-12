@@ -39,6 +39,11 @@ public final class RawFood {
 			context.modify(Items.CHICKEN, builder -> builder.set(DataComponents.CONSUMABLE, Consumables.DEFAULT_FOOD)));
 	}
 
+	/** Server: {@code player} is sick from what they ate (a body eaten raw as it rotted: {@code corpse.RawEating}). */
+	public static void sicken(ServerPlayer player) {
+		player.addEffect(new MobEffectInstance(MobEffects.HUNGER, SICK_TICKS, SICK_AMPLIFIER));
+	}
+
 	/** Server: {@code player} has just eaten {@code stack} (still whole). */
 	public static void eaten(ServerPlayer player, ItemStack stack) {
 		float chance = stack.is(RAW_MEATS) ? RAW_SICK_CHANCE : Quality.of(stack) == Quality.UNDERCOOKED ? UNDERCOOKED_SICK_CHANCE : 0.0F;
