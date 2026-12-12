@@ -5,4 +5,5 @@
 - **Masters** switch grip mid-fight (two hands on a one-hander with a free off hand, one hand on a greatsword), with the same pace and damage as a player's grip. `NpcGrip`.
 - **Realm masters** can fight with a pair: some realm knights and leaders of master skill carry a second blade, and realm masters may dual-wield. `Ranks`, `DualBlades.dual`.
 - NPC stance clips (npc_<weapon>_stance_0..3, npc_<weapon>_breather) for all 15 weapons, from tools/gen_npc_stances.py, and the new parry clips below.
+- **Shield stances**: trained and better fighters with a shield and a one-handed weapon hold the shield stance near a foe and raise it to block; green fighters carry it loose. `NpcStances`.
 - Built by the PR checks only; not played.

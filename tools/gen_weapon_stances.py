@@ -434,6 +434,40 @@ PARRIES = {
 }
 
 
+# A shield on the left arm with a one-handed weapon (Andy's pick: a shield stance for each one-handed weapon). Hurstwic's
+# Viking shield and the spear-and-shield grip: the boss forward at the chest, the weapon ready over or beside it; walking,
+# the shield comes in a little; raised, the rim up to the eyes and the hips turned behind it, the weapon cocked to answer.
+# stance -> (standing arms, moving arms, raised arms); the left arm holds the shield, so it is aimed with no left item.
+SHIELDS = {
+    "dagger": (dict(right=(-0.2, 0.45, -0.85), item=(0.05, -0.2, -1.0), left=(-0.05, -0.15, -1.0)),
+               dict(right=(-0.2, 0.6, -0.7), item=(0.05, -0.1, -1.0), left=(0.0, 0.1, -1.0)),
+               dict(right=(-0.3, 0.3, -0.6), item=(0.1, -0.6, -0.8), left=(-0.2, -0.75, -0.65))),
+    "sword": (dict(right=(-0.35, 0.35, -0.85), item=(0.1, -0.45, -0.9), left=(-0.05, -0.15, -1.0)),
+              dict(right=(-0.35, 0.6, -0.7), item=(0.1, -0.2, -1.0), left=(0.0, 0.1, -1.0)),
+              dict(right=(-0.4, -0.85, 0.25), item=(0.05, -0.4, -0.95), left=(-0.2, -0.75, -0.65))),
+    "axe": (dict(right=(-0.3, -0.85, 0.3), item=(0.0, -0.35, 0.95), left=(-0.05, -0.15, -1.0)),
+            dict(right=(-0.3, 0.7, -0.4), item=(0.05, -0.8, -0.6), left=(0.0, 0.1, -1.0)),
+            dict(right=(-0.35, -0.95, 0.15), item=(0.0, -0.5, 0.85), left=(-0.2, -0.75, -0.65))),
+    "mace": (dict(right=(-0.3, 0.5, -0.8), item=(0.0, -0.7, 0.7), left=(-0.05, -0.15, -1.0)),
+             dict(right=(-0.3, 0.75, -0.5), item=(0.0, -0.75, 0.65), left=(0.0, 0.1, -1.0)),
+             dict(right=(-0.35, -0.95, 0.15), item=(0.05, -0.25, 0.95), left=(-0.2, -0.75, -0.65))),
+    "pole_one": (dict(right=(-0.4, -0.9, 0.1), item=(0.05, 0.3, -1.0), left=(-0.05, -0.15, -1.0)),
+                 dict(right=(-0.2, 0.75, -0.6), item=(0.05, -0.1, -1.0), left=(0.0, 0.1, -1.0)),
+                 dict(right=(-0.45, -0.9, 0.0), item=(0.05, 0.35, -1.0), left=(-0.2, -0.75, -0.65))),
+}
+SHIELD_RAISED = dict(yaw=-8.0, lean=2.0)  # the hips turned behind the raised shield
+
+
+def shield_clips(name):
+    """base_pose (standing), move_pose (walking), base_guard and move_guard (the shield raised)."""
+    standing, moving, raised = SHIELDS[name]
+    behind = turned(NARROW, **SHIELD_RAISED)
+    base_pose, _ = stance_clips(NARROW, aim(NARROW, **standing))
+    _, move_pose = stance_clips(NARROW, aim(NARROW, **moving))
+    base_guard, move_guard = stance_clips(behind, aim(behind, **raised))
+    return {"base_pose": base_pose, "move_pose": move_pose, "base_guard": base_guard, "move_guard": move_guard}
+
+
 def parries(name):
     """The stance's two parries: from its guard into the deflection, held, then back."""
     feet, _rest, guard, _source = STANCES[name]
@@ -514,6 +548,10 @@ def jobs():
     for name in PARRIES:
         for clip, frames in parries(name).items():
             out.append(("fiery_%s_%s" % (name, clip), clip, {"animation_length": frames[-1][0], "bones": keyed(frames)}))
+    for name in SHIELDS:
+        for clip, bones in shield_clips(name).items():
+            out.append(("fiery_%s_shield_%s" % (name, clip), clip, {"animation_length": STEP_IN if clip.startswith("base")
+                                                                     else 1.0, "bones": bones}))
     for name, frames in MOVES.items():
         out.append(("fiery_%s" % name, name, {"animation_length": frames[-1][0], "bones": keyed(frames)}))
     return out

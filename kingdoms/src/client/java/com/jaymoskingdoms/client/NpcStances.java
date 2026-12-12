@@ -84,6 +84,15 @@ final class NpcStances {
 		if (!group.equals("stance") && !group.equals("guard")) {
 			return clip;
 		}
+		if (clip.id().contains("_shield_")) {
+			// (2026-12-12) a shield stance: a green fighter carries it loose and anyone far from the foe lets it down; the
+			// guard (the shield raised) always shows. The stance turns below are for an open off hand.
+			if (group.equals("stance") && (!FightSkill.atLeast(entity, FightSkill.TRAINED) || FightStances.shown(entity) == FightStances.FAR)) {
+				STATES.remove(entity.getId());
+				return null;
+			}
+			return clip;
+		}
 		String weapon = weapon(clip.id());
 		if (weapon == null) {
 			return clip;

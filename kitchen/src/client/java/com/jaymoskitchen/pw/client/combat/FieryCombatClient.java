@@ -184,13 +184,22 @@ public final class FieryCombatClient {
 				return null;
 			}
 		}
-		if (weapon == null || !CombatStance.fighting(entity) || entity.isUsingItem() && !guarding(entity)) {
+		String shield = weapon == null ? null : shield(entity, stance(entity, weapon));
+		boolean raised = shield != null && entity.isUsingItem()
+			&& entity.getUsedItemHand() == net.minecraft.world.InteractionHand.OFF_HAND;
+		if (weapon == null || !CombatStance.fighting(entity) || entity.isUsingItem() && !guarding(entity) && !raised) {
 			return null;
 		}
-		boolean guard = guarding(entity);
+		boolean guard = guarding(entity) || raised;
 		boolean moving = entity.getDeltaMovement().horizontalDistanceSqr() > 0.0004;
 		boolean left = entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT;
 		String stance = stance(entity, weapon);
+		if (shield != null) {
+			// (2026-12-12) a shield on the off arm: the weapon's shield stance, raised to block (tools/gen_weapon_stances.py)
+			StanceMotion.moved(entity);
+			String held = "fiery_" + shield + "_" + (moving ? "move" : "base") + (guard ? "_guard" : "_pose");
+			return new Clip("jaymoskitchen:" + held, guard ? "guard" : "stance", 0L, 1.0F, 0, left);
+		}
 		if (!guard && StanceMotion.recovering(entity, stance) != null) {
 			// (2026-12-12) out of the blow: from its follow-through back into the stance (StanceMotion)
 			StanceMotion.moved(entity);
@@ -265,6 +274,22 @@ public final class FieryCombatClient {
 		}
 		PARRIES.put(entity.getId(), new Parry(pose.at(), pose.action(), variant));
 		return variant;
+	}
+
+	/** One-handed stances with a shield stance of their own (tools/gen_weapon_stances.py SHIELDS). */
+	private static final java.util.Set<String> SHIELDED = java.util.Set.of("dagger", "sword", "axe", "mace", "pole_one");
+
+	/**
+	 * (2026-12-12) {@code <stance>_shield} when {@code entity} holds a shield (a blocking item that isn't a weapon) in the
+	 * off hand with a one-handed weapon that has a shield stance, else null.
+	 */
+	static @Nullable String shield(LivingEntity entity, String stance) {
+		net.minecraft.world.item.ItemStack off = entity.getOffhandItem();
+		if (!SHIELDED.contains(stance) || off.isEmpty() || !off.has(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS)
+			|| off.has(net.minecraft.core.component.DataComponents.WEAPON)) {
+			return null;
+		}
+		return stance + "_shield";
 	}
 
 	/** Fiery's four animation sets, from our weapon classification. Null means no weapon stance. */
