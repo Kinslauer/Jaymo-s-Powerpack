@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "com.jaymoskitchen.pw.client.mixin.camera",
+	"plugin": "com.jaymoskitchen.pw.client.camera.ShoulderMixins",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ShoulderBodyFadeMixin",
+		"ShoulderCameraMixin",
+		"ShoulderCrosshairMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
