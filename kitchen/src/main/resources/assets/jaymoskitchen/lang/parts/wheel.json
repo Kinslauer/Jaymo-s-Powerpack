@@ -129,5 +129,10 @@
 	"screen.jaymoskitchen.action_wheel.exec_camera.desc": "Your executions, and one done to you, are filmed in cuts round you, with the HUD cleared and black bars: on now. Pick it to watch them from behind you instead.",
 	"screen.jaymoskitchen.action_wheel.exec_camera.off": "Executions are watched from behind you. Pick it to have them filmed in cuts round you again.",
 	"message.jaymoskitchen.view.exec_camera.on": "Execution camera: on",
-	"message.jaymoskitchen.view.exec_camera.off": "Execution camera: off"
+	"message.jaymoskitchen.view.exec_camera.off": "Execution camera: off",
+	"screen.jaymoskitchen.action_wheel.gore": "Gore",
+	"screen.jaymoskitchen.action_wheel.gore.desc": "Gibs, bare bone and rot on bodies, and the parts torn from them are shown: on now. Pick it to hide them.",
+	"screen.jaymoskitchen.action_wheel.gore.off": "Gibs are hidden and bodies are drawn whole. Pick it to show the gore again.",
+	"message.jaymoskitchen.view.gore.on": "Gore: on",
+	"message.jaymoskitchen.view.gore.off": "Gore: off"
 }

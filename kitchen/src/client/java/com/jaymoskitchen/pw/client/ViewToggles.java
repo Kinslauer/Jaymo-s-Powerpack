@@ -16,11 +16,13 @@ import net.fabricmc.loader.api.FabricLoader;
  * {@code config/jaymoskitchen-views.txt}. Combat mode's own switch is kept there too ({@link #combatMode}; Andy's Vanilla+ pick,
  * 2026-12-11: off the first time, then as you left it), and which shoulder the over-the-shoulder view sits over
  * ({@link #shoulderLeft}), and the execution camera's switch ({@link #execCamera}, Andy's pick 2026-12-12: on, switched in the Skills slice beside Sprint Widening).
+ * And gore's ({@link #gore}): Andy (Vanilla+, 2026-12-12) wanted an Off switch for gore and blood in the Kitchen itself, Powers'
+ * blood settings being the only one before and Vanilla+ having no Powers. On till switched off.
  */
 public final class ViewToggles {
 	private static final String FILE = "jaymoskitchen-views.txt", KEY_STANCE = "stance", KEY_CLIMB = "climb", KEY_RUN_FOV = "run_fov",
-		KEY_COMBAT = "combat_mode", KEY_SHOULDER = "shoulder_left", KEY_EXEC = "exec_camera";
-	private static boolean stance = true, climb = true, runFov, combatMode, shoulderLeft, execCamera = true, loaded;
+		KEY_COMBAT = "combat_mode", KEY_SHOULDER = "shoulder_left", KEY_EXEC = "exec_camera", KEY_GORE = "gore";
+	private static boolean stance = true, climb = true, runFov, combatMode, shoulderLeft, execCamera = true, gore = true, loaded;
 
 	private ViewToggles() {
 	}
@@ -87,6 +89,23 @@ public final class ViewToggles {
 		return execCamera;
 	}
 
+	/**
+	 * Whether gore is shown: gibs and their drips, bodies' bare bone and rot, the parts gone from them
+	 * ({@link com.jaymoskitchen.client.corpse.StreamerSafe}). On till switched off.
+	 */
+	public static boolean gore() {
+		load();
+		return gore;
+	}
+
+	/** Switches gore; returns the new setting. */
+	public static boolean toggleGore() {
+		load();
+		gore = !gore;
+		save();
+		return gore;
+	}
+
 	/** Switches super sprint's widening; returns the new setting. */
 	public static boolean toggleRunFov() {
 		load();
@@ -141,6 +160,8 @@ public final class ViewToggles {
 						shoulderLeft = on;
 					} else if (kv[0].trim().equals(KEY_EXEC)) {
 						execCamera = on;
+					} else if (kv[0].trim().equals(KEY_GORE)) {
+						gore = on;
 					}
 				}
 			}
@@ -153,7 +174,8 @@ public final class ViewToggles {
 		try {
 			Files.write(file(), List.of(KEY_STANCE + "=" + (stance ? "on" : "off"), KEY_CLIMB + "=" + (climb ? "on" : "off"),
 				KEY_RUN_FOV + "=" + (runFov ? "on" : "off"), KEY_COMBAT + "=" + (combatMode ? "on" : "off"),
-				KEY_SHOULDER + "=" + (shoulderLeft ? "on" : "off"), KEY_EXEC + "=" + (execCamera ? "on" : "off")));
+				KEY_SHOULDER + "=" + (shoulderLeft ? "on" : "off"), KEY_EXEC + "=" + (execCamera ? "on" : "off"),
+				KEY_GORE + "=" + (gore ? "on" : "off")));
 		} catch (IOException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't save the view switches", e);
 		}

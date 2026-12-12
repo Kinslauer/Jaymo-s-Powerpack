@@ -804,6 +804,12 @@ public final class Scavengers {
 	 * player eating a body raw ({@link RawEating}).
 	 */
 	static int chew(ServerLevel level, net.minecraft.world.entity.Entity eater, CorpseEntity body, Vec3 in, int needed, SoundSource source) {
+		return chew(level, eater, body, in, needed, source, -1.0F);
+	}
+
+	/** As above, {@code share} how much of it is eaten after this bite (a player eating it a mouthful at a time); negative for {@link #eatenShare}. */
+	static int chew(ServerLevel level, net.minecraft.world.entity.Entity eater, CorpseEntity body, Vec3 in, int needed, SoundSource source,
+		float share) {
 		int bites = body.bite();
 		Vec3 drag = in.scale(-DRAG);
 		if (level.noCollision(body, body.getBoundingBox().move(drag))) {
@@ -813,7 +819,7 @@ public final class Scavengers {
 		Vec3 at = body.position().add(-in.x * body.getBbWidth() * 0.4, BITE_HEIGHT, -in.z * body.getBbWidth() * 0.4);
 		boolean partOff = bites >= needed;
 		body.tug(at, in, partOff);
-		body.eaten(eatenShare(body, bites, needed));
+		body.eaten(share >= 0.0F ? share : eatenShare(body, bites, needed));
 		Gibs.bitten(body, level, at, in.scale(-1.0), partOff);
 		com.jaymoskitchen.KitchenBlood.send(level, body, body.getX(), body.getY() + 0.25, body.getZ(), 10, 0.2, 0.1, 0.2, 0.15);
 		level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, body.getX(), body.getY() + 0.3, body.getZ(), 2, 0.2, 0.1, 0.2, 0.05);

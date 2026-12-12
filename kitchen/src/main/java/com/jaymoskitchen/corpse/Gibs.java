@@ -357,6 +357,8 @@ public final class Gibs {
 	/** Bite chunks: lumps a bite throws (more when a part comes away), how big beside a blast's, how long they lie (ticks), how hard they fly. */
 	static final int BITE_LUMPS = 1, PART_LUMPS = 3, BITE_LIFE_MIN = 60, BITE_LIFE_MAX = 120;
 	static final float BITE_SIZE = 0.4F;
+	/** A bone a bite cracks off, beside a whole one of the same body. */
+	static final float BITE_BONE_SIZE = 0.7F;
 	static final double BITE_SPEED = 0.55;
 	/** One bite in this many tears a scrap off what the body wore (a part coming away always does). */
 	static final int BITE_TATTERS_ONE_IN = 4;
@@ -378,10 +380,11 @@ public final class Gibs {
 		int lumps = partOff ? PART_LUMPS + random.nextInt(2) : BITE_LUMPS + random.nextInt(2);
 		for (int i = 0; i < lumps; i++) {
 			// flesh where it bleeds, bone where it's only bone
-			biteChunk(level, at, away, insides.soft() ? Gib.ORGAN : Gib.BONE, insides, size, random);
+			biteChunk(level, at, away, insides.soft() ? Gib.ORGAN : Gib.BONE, insides,
+				insides.soft() ? size : boneSize(goreSize(width)) * BITE_BONE_SIZE, random);
 		}
 		if (partOff && insides.bones()) {
-			biteChunk(level, at, away, Gib.BONE, insides, size, random);
+			biteChunk(level, at, away, Gib.BONE, insides, boneSize(goreSize(width)) * BITE_BONE_SIZE, random);
 		}
 		if (insides.clothes() && (partOff || random.nextInt(BITE_TATTERS_ONE_IN) == 0)) {
 			biteChunk(level, at, away, Gib.TATTERS, insides, size, random);
@@ -445,6 +448,22 @@ public final class Gibs {
 		return (float) Mth.clamp(width / 0.6, 0.4, 2.5);
 	}
 
+	/**
+	 * Andy (2026-12-12): "there are super tiny gib peices like the bones and ribcage, while offal and intestines stay
+	 * large", and his pick, bigger bones. The gut piles are blocks of one size whatever the body; its bones were drawn to
+	 * its width, small beside them. Bones, ribs, spines and skulls are drawn half again as big as the rest of a body's
+	 * insides, and never smaller than a man's, so a ribcage sits beside a pile of guts about as big as it.
+	 */
+	static final float BONE_SCALE = 1.5F, BONE_MIN = 1.0F, BONE_MAX = 3.0F;
+
+	private static float boneSize(float size) {
+		return Mth.clamp(size * BONE_SCALE, BONE_MIN, BONE_MAX);
+	}
+
+	private static boolean bone(int piece) {
+		return piece == Gib.RIBS || piece == Gib.SPINE || piece == Gib.BONE || piece == Gib.SKULL;
+	}
+
 	/** {@code count} for a man-sized body, more or fewer for a body this wide (at least one). */
 	private static int scaled(int count, double width) {
 		return Math.max(1, Math.round(count * (float) Mth.clamp(width / 0.6, 0.6, 2.0)));
@@ -495,7 +514,7 @@ public final class Gibs {
 		double out = GIB_SPEED * speed * (0.4 + random.nextDouble() * 0.6);
 		gib.setDeltaMovement((away.x * 0.7 + cos * 0.6) * out, GIB_HOP * speed * (0.6 + random.nextDouble() * 0.6), (away.z * 0.7 + sin * 0.6) * out);
 		// a scrap of cloth knows whose it was, to be cut from their clothes
-		gib.setUp(piece == Gib.TATTERS ? insides.look() : "", size, life);
+		gib.setUp(piece == Gib.TATTERS ? insides.look() : "", bone(piece) ? boneSize(size) : size, life);
 		if (piece == Gib.TATTERS) {
 			gib.setOwner(insides.owner());
 		}

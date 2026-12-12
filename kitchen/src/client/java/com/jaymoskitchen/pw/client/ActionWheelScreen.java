@@ -45,10 +45,10 @@ final class ActionWheelScreen extends Screen {
 	/** The slots, by the number kept for a tap. */
 	private static final int SIT = 0, WAVE = 1, TAUNT = 2, CLAP = 3, WHISTLE = 4, SNAP = 5, SHUSH = 6, CHEER = 7, BOW = 8, LAUGH = 9,
 		BIRD_CALL = 10, STOMP = 11, EXPRESSIONS = 12, COMBAT = 13, GRIP = 14, WEAPON_STRING = 15, LIE_DOWN = 16,
-		SHADOWBOX = 17, STANCE_VIEW = 18, CLIMB_VIEW = 19, RUN_FOV = 20, EXEC_VIEW = 21;
+		SHADOWBOX = 17, STANCE_VIEW = 18, CLIMB_VIEW = 19, RUN_FOV = 20, EXEC_VIEW = 21, GORE_VIEW = 22;
 	private static final String[] IDS = {"sit", "wave", "taunt", "clap", "whistle", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "combat", "grip", "weapon_string", "lie_down", "shadowbox", "stance_view",
-		"climb_view", "run_fov", "exec_camera"};
+		"climb_view", "run_fov", "exec_camera", "gore"};
 
 	/** The two slices, clockwise from the top. */
 	private static final int SKILLS = 0, GESTURES = 1;
@@ -64,7 +64,7 @@ final class ActionWheelScreen extends Screen {
 	private static final int POINTER = NIGHT ? 0xFFE0E0E0 : 0xFF404040;
 	/** Every slot of a slice, clockwise from the top, before what the player can't use is left out. */
 	private static final int[][] SECTION_SLOTS = {
-		{COMBAT, GRIP, WEAPON_STRING, STANCE_VIEW, CLIMB_VIEW, RUN_FOV, EXEC_VIEW},
+		{COMBAT, GRIP, WEAPON_STRING, STANCE_VIEW, CLIMB_VIEW, RUN_FOV, EXEC_VIEW, GORE_VIEW},
 		{SIT, LIE_DOWN, SHADOWBOX, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS}};
 
 	/** The first ring's radius; a ring of slots' radius for many slots and for few ({@link #FEW} or less). */
@@ -155,7 +155,8 @@ final class ActionWheelScreen extends Screen {
 			: slot == STANCE_VIEW && !ViewToggles.stance() ? "stance_view.off"
 			: slot == CLIMB_VIEW && !ViewToggles.climb() ? "climb_view.off"
 			: slot == RUN_FOV && ViewToggles.runFov() ? "run_fov.on"
-			: slot == EXEC_VIEW && !ViewToggles.execCamera() ? "exec_camera.off" : IDS[slot] + ".desc";
+			: slot == EXEC_VIEW && !ViewToggles.execCamera() ? "exec_camera.off"
+			: slot == GORE_VIEW && !ViewToggles.gore() ? "gore.off" : IDS[slot] + ".desc";
 		return Component.translatable("screen.jaymoskitchen.action_wheel." + desc);
 	}
 
@@ -171,6 +172,7 @@ final class ActionWheelScreen extends Screen {
 			case CLIMB_VIEW -> Items.LADDER;
 			case RUN_FOV -> Items.SPYGLASS;
 			case EXEC_VIEW -> Items.PAINTING;
+			case GORE_VIEW -> Items.BONE;
 			case TAUNT -> Items.GOAT_HORN;
 			case CLAP -> Items.NOTE_BLOCK;
 			case WHISTLE -> Items.BELL;
@@ -312,7 +314,7 @@ final class ActionWheelScreen extends Screen {
 			return;
 		}
 		// (the view switches aren't a tap's repeat: a tap of ] flipping your view back would only confuse)
-		if (slot != last() && slot != STANCE_VIEW && slot != CLIMB_VIEW && slot != RUN_FOV && slot != EXEC_VIEW) {
+		if (slot != last() && slot != STANCE_VIEW && slot != CLIMB_VIEW && slot != RUN_FOV && slot != EXEC_VIEW && slot != GORE_VIEW) {
 			last = slot;
 			save();
 		}
@@ -361,6 +363,9 @@ final class ActionWheelScreen extends Screen {
 			// the execution camera's cuts round your execution (finisher.ExecutionCamera): on till switched off
 			case EXEC_VIEW -> player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.view.exec_camera."
 				+ (ViewToggles.toggleExecCamera() ? "on" : "off")));
+			// gore and blood (Andy, Vanilla+: an Off switch in the Kitchen itself; ViewToggles#gore): on till switched off
+			case GORE_VIEW -> player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.view.gore."
+				+ (ViewToggles.toggleGore() ? "on" : "off")));
 			case WAVE -> ClientPlayNetworking.send(new Emotes.Play(Emotes.WAVE));
 			case TAUNT -> ClientPlayNetworking.send(new Emotes.Play(Emotes.TAUNT));
 			case CLAP -> ClientPlayNetworking.send(new Emotes.Play(Emotes.CLAP));
