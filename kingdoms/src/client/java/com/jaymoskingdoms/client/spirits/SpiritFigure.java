@@ -77,10 +77,15 @@ final class SpiritFigure {
 	static final float LEVEL_RAISE = -2.75F, LEVEL_SPREAD = 0.45F, LEVEL_UP = 6.0F, LEVEL_HOLD = 18.0F, LEVEL_DOWN = 10.0F;
 	/** Forming: how far the arms are spread as it rises (radians). Fading: how far the head bows. */
 	static final float FORM_SPREAD = 0.8F, FADE_BOW = 0.35F;
-	/** A blow (the fight with the Grue, the Grue's own): the arm drawn back, then thrown forward (radians), and the share of the swing spent drawing back. */
-	static final float STRIKE_BACK = 0.7F, STRIKE_OUT = -1.95F, STRIKE_DRAW = 0.45F, STRIKE_LEAN = 0.18F;
+	/**
+	 * A blow (the fight with the Grue, the Grue's own): the arm drawn back, then thrown forward (radians), the share of the swing
+	 * spent drawing back and the share whipping out, how far the body leans into it, and how fast its settle dies and wobbles.
+	 * (Andy, 2026-12-11: "all attacks need more exaggeration and telegraphing")
+	 */
+	static final float STRIKE_BACK = 1.15F, STRIKE_OUT = -2.3F, STRIKE_DRAW = 0.45F, STRIKE_SNAP = 0.18F, STRIKE_LEAN = 0.26F,
+		SETTLE_DAMP = 4.0F, SETTLE_WOBBLE = 5.0F;
 	/** The elbow (radians, negative bends the forearm forward and up): at rest, talking, drawn back for a blow, thrown out, and arms up. */
-	static final float ELBOW_REST = -0.25F, ELBOW_TALK = -0.95F, ELBOW_TALK_SWING = 0.3F, ELBOW_DRAWN = -1.7F, ELBOW_THROWN = -0.08F, ELBOW_UP = -0.2F;
+	static final float ELBOW_REST = -0.25F, ELBOW_TALK = -0.95F, ELBOW_TALK_SWING = 0.3F, ELBOW_DRAWN = -2.2F, ELBOW_THROWN = -0.08F, ELBOW_UP = -0.2F;
 	/** The wings: how far spread at rest (radians back from the body), how far they beat, and how fast at a flap of 1. */
 	static final float WING_SPREAD = 0.45F, WING_BEAT = 0.55F, WING_SPEED = 0.35F, WING_TIP = 0.25F;
 	/** Its shells: thinner and dimmer than the arms', so the arms read over it. */
@@ -117,7 +122,11 @@ final class SpiritFigure {
 			return Mth.lerp(k * k * (3.0F - 2.0F * k), ELBOW_REST, ELBOW_DRAWN);
 		}
 		float k = (p - STRIKE_DRAW) / (1.0F - STRIKE_DRAW);
-		return k < 0.15F ? Mth.lerp(k / 0.15F, ELBOW_DRAWN, ELBOW_THROWN) : Mth.lerp((k - 0.15F) / 0.85F, ELBOW_THROWN, ELBOW_REST);
+		if (k < STRIKE_SNAP) {
+			float s = k / STRIKE_SNAP;
+			return Mth.lerp(s * s, ELBOW_DRAWN, ELBOW_THROWN);
+		}
+		return ELBOW_REST + (ELBOW_THROWN - ELBOW_REST) * settle((k - STRIKE_SNAP) / (1.0F - STRIKE_SNAP));
 	}
 
 	/** The arm's swing at {@code phase} (0-1) of a blow: drawn back, thrown forward, recovered (radians on x). */
@@ -128,9 +137,17 @@ final class SpiritFigure {
 			return STRIKE_BACK * k * k * (3.0F - 2.0F * k);
 		}
 		float k = (p - STRIKE_DRAW) / (1.0F - STRIKE_DRAW);
-		// the snap: most of the way out in the first fifth, then easing back toward rest
-		float out = k < 0.2F ? k / 0.2F : 1.0F - (k - 0.2F) / 0.8F;
-		return Mth.lerp(Math.min(k / 0.2F, 1.0F), STRIKE_BACK, STRIKE_OUT * out);
+		// the snap: whipped out faster and faster, all the way, then settling back to rest with a wobble (a little recoil)
+		if (k < STRIKE_SNAP) {
+			float s = k / STRIKE_SNAP;
+			return Mth.lerp(s * s, STRIKE_BACK, STRIKE_OUT);
+		}
+		return STRIKE_OUT * settle((k - STRIKE_SNAP) / (1.0F - STRIKE_SNAP));
+	}
+
+	/** How much of a blow is left {@code r} (0-1) of the way through its settle: 1, dying away with a wobble. */
+	private static float settle(float r) {
+		return (float)Math.exp(-r * SETTLE_DAMP) * Mth.cos(r * SETTLE_WOBBLE);
 	}
 
 	/** How strong the figure's flare is {@code since} ticks after a move showed it: up at once, held, then faded out. */

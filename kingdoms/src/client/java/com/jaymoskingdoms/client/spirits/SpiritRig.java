@@ -22,23 +22,40 @@ import net.minecraft.util.Mth;
  * <li>Thessaly: slim: a bracelet at the wrist, four slender fingers, rings on three of them.</li>
  * <li>The Quiet One: smooth and seamless, no knuckles, three long fingers and a thumb.</li>
  * </ul>
- * Every move has a shape ({@link Shape}): a strike winds up (drawn back, elbow bent, fist), snaps out past its mark and settles
- * (the forearm stretching on a thrust); a swing raises high and cuts across; a grasp reaches open and closes; an open move
- * spreads the hand. Idle, the fingers flex and the wrist drifts. The impact pulses the hand ({@link #pulse}); the motion
+ * Every move has a shape ({@link Shape}): a strike winds up (drawn back, elbow bent, wrist cocked, fist), coils there a moment,
+ * whips out past its mark and settles back with a wobble (the forearm stretching on a thrust); a swing raises high and wide and
+ * cuts across the body; a grasp draws back opening, lunges and squeezes shut; an open move spreads the hand. The elbow trails
+ * the shoulder and the hand trails the elbow, so each move ripples down the arm. Idle, the fingers flex and the wrist drifts. The impact pulses the hand ({@link #pulse}); the motion
  * trails and the hit's burst are {@link SpiritArms}'.
  */
 final class SpiritRig {
 	/** How a pose moves: holds, strikes (wind-up and snap), swings (high and across), grasps (open, then close), opens. */
 	static final int HOLD = 0, STRIKE = 1, SWING = 2, GRASP = 3, OPEN = 4;
 
-	/** Ticks of the wind-up, the tick the blow lands, and how far the snap overshoots (the back-out ease's strength). */
-	static final float WIND_T = 3.0F, HIT_T = 5.0F, OVERSHOOT = 2.2F;
-	/** A grasp: ticks reaching open, then ticks closing. */
-	static final float OPEN_T = 4.0F, CLOSE_T = 3.0F;
-	/** The wind-up of a strike: the shoulder drawn back by this, the elbow bent this far. A swing: raised this much higher, opened out this much. */
-	static final float WIND_BACK = 0.9F, WIND_ELBOW = -2.1F, SWING_HIGH = 1.0F, SWING_OUT = 0.9F;
+	/**
+	 * A quick blow (a jab, a stance's own blows): ticks of its wind-up, of its snap, and the tick it lands. A told blow (one whose
+	 * hit waits for it, {@link Poses#tells}) winds up for {@link Poses#TELL_WIND} and lands at {@link Poses#TELL_HIT}, as the
+	 * server deals it. Andy (2026-12-11): "the arms are too stiff and attacks arent readable. all attacks need more exaggeration
+	 * and telegraphing".
+	 */
+	static final float WIND_T = 3.0F, SNAP_T = Poses.TELL_SNAP, HIT_T = WIND_T + SNAP_T, OVERSHOOT = 2.2F;
+	/** A grasp: ticks drawing back as it opens, then ticks lunging closed; how far it draws back (radians). */
+	static final float OPEN_T = 4.0F, CLOSE_T = 3.0F, GRASP_DRAW = 0.45F;
+	/** The wind-up of a strike: the shoulder drawn back by this, the elbow bent this far, the wrist cocked back. A swing: raised this much higher, opened out this much. */
+	static final float WIND_BACK = 1.4F, WIND_ELBOW = -2.4F, WIND_WRIST = -0.6F, SWING_HIGH = 1.5F, SWING_OUT = 1.3F;
+	/**
+	 * The coil at the end of a wind-up: the share of it spent getting drawn back, then how much further it creeps back (shoulder,
+	 * elbow) and how hard it trembles while it holds there, ready to go.
+	 */
+	static final float COIL_FROM = 0.55F, COIL = 0.3F, COIL_ELBOW = -0.25F, TREMBLE = 0.05F, TREMBLE_SPEED = 2.6F;
+	/** The follow-through: how far past its mark a blow carries (a share of its swing), and the settle back (damping, wobble a tick). */
+	static final float THROUGH = 0.3F, SETTLE_DAMP = 0.5F, SETTLE_WOBBLE = 1.0F;
+	/** Overlapping action: how many ticks the elbow and stretch, and the wrist and fingers, lag the shoulder. */
+	static final float ELBOW_LAG = 0.6F, HAND_LAG = 1.2F;
+	/** A held pose still lives: the shoulder and wrist drift by this, at this speed. A pose eases in past its mark by this much. */
+	static final float LIVE = 0.045F, LIVE_SPEED = 0.13F, EASE_IN_BACK = 1.2F;
 	/** The impact: the hand swells by this at the hit, fading over this many ticks. */
-	static final float PULSE = 0.3F, PULSE_TICKS = 3.0F;
+	static final float PULSE = 0.45F, PULSE_TICKS = 3.0F;
 	/** Idle life: the fingers' flex (how much, how fast), the elbow's rest bend (on your arm, floating). */
 	static final float IDLE_CURL = 0.3F, FLEX = 0.04F, FLEX_SPEED = 0.06F, IDLE_ELBOW = -0.45F, FLOAT_ELBOW = -0.7F;
 	/**
@@ -51,8 +68,8 @@ final class SpiritRig {
 	static final float STRETCH_SPEED = 0.035F, STRETCH_ELBOW = 0.0F, STRETCH_CURL = 0.0F, STRETCH_WRIST = 0.0F;
 	/** How far a curl turns each finger segment (radians at a full fist), and a spread fans them (radians per finger from the middle). */
 	static final float CURL_BASE = 1.45F, CURL_TIP = 1.65F, SPREAD = 0.2F;
-	/** The flurry and shove: the arms pump in turn at this speed. */
-	static final float PUMP_SPEED = 1.8F;
+	/** The flurry and shove: the arms pump in turn at this speed, swinging this far. */
+	static final float PUMP_SPEED = 1.8F, PUMP_SWING = 0.7F;
 	/** (0.7.467) The barrage: how fast the fists pound (radians a tick), and how far each blow strays from straight ahead. */
 	static final float BARRAGE_SPEED = 4.2F, BARRAGE_SPREAD = 0.22F;
 
@@ -158,11 +175,51 @@ final class SpiritRig {
 		}
 	}
 
+	/** Ticks of a blow's wind-up: a told blow's long one, or a quick one. */
+	static float wind(boolean told) {
+		return told ? Poses.TELL_WIND : WIND_T;
+	}
+
+	/** The tick a blow lands: a told blow's, or a quick one's. */
+	static float hit(boolean told) {
+		return told ? Poses.TELL_HIT : HIT_T;
+	}
+
 	/**
 	 * Arm {@code i}'s frame into {@code out}: {@code pose} held {@code age} ticks with the envelope {@code weight} (in, held,
-	 * out), the idle shoulder {@code idle} and the pose's {@code target} shoulder angles, {@code ageInTicks} for the idle's life.
+	 * out), the idle shoulder {@code idle} and the pose's {@code target} shoulder angles, {@code ageInTicks} for the idle's life,
+	 * {@code told} for a blow with the long wind-up. The elbow and stretch follow the shoulder a little late, and the wrist and
+	 * fingers later still (overlapping action), so the arm moves as a whip and not as a stick.
 	 */
-	static void frame(Frame out, int pose, float age, float weight, float[] idle, float[] target, boolean floats, int i, float ageInTicks) {
+	static void frame(Frame out, int pose, float age, float weight, float[] idle, float[] target, boolean floats, int i, float ageInTicks,
+		boolean told) {
+		core(out, pose, age, weight, idle, target, floats, i, ageInTicks, told);
+		if (pose == Poses.BARRAGE) {
+			// (its pounding is stamped again and again on its own clock)
+			return;
+		}
+		Frame late = new Frame();
+		core(late, pose, Math.max(0.0F, age - ELBOW_LAG), lagged(pose, age, weight, ELBOW_LAG, told), idle, target, floats, i,
+			ageInTicks - ELBOW_LAG, told);
+		out.elbow = late.elbow;
+		out.reach = late.reach;
+		core(late, pose, Math.max(0.0F, age - HAND_LAG), lagged(pose, age, weight, HAND_LAG, told), idle, target, floats, i,
+			ageInTicks - HAND_LAG, told);
+		out.wrist = late.wrist;
+		out.curl = late.curl;
+		out.spread = late.spread;
+	}
+
+	/** The envelope {@code lag} ticks behind {@code weight} (none if the arm is held at rest). */
+	private static float lagged(int pose, float age, float weight, float lag, boolean told) {
+		if (weight <= 0.0F) {
+			return 0.0F;
+		}
+		return Mth.clamp(weight - SpiritArms.weightAt(pose, age, told) + SpiritArms.weightAt(pose, Math.max(0.0F, age - lag), told), 0.0F, 1.0F);
+	}
+
+	private static void core(Frame out, int pose, float age, float weight, float[] idle, float[] target, boolean floats, int i, float ageInTicks,
+		boolean told) {
 		Frame rest = new Frame();
 		float flex = FLEX * Mth.sin(ageInTicks * FLEX_SPEED + i * 1.7F);
 		float bend = ELBOW_SWAY * (0.5F + 0.5F * Mth.sin(ageInTicks * ELBOW_SPEED + i * 2.3F));
@@ -186,31 +243,48 @@ final class SpiritRig {
 		Frame now = new Frame();
 		switch (shape.how()) {
 			case STRIKE -> {
+				// drawn right back, the elbow folded and the wrist cocked, the fist balled
 				Frame wind = new Frame();
-				wind.set(target[0] + WIND_BACK, target[1] * 0.5F, target[2], WIND_ELBOW, -0.3F, Math.max(shape.curl(), 0.6F), shape.spread() * 0.3F, 0.0F);
-				strike(now, age, rest, wind, aim);
+				wind.set(target[0] + WIND_BACK, target[1] * 0.5F, target[2], WIND_ELBOW, WIND_WRIST, Math.max(shape.curl(), 0.6F),
+					shape.spread() * 0.3F, 0.0F);
+				strike(now, age, rest, wind, aim, told, i, ageInTicks);
 			}
 			case SWING -> {
 				Frame wind = new Frame();
 				if (pose == Poses.HAMMER || pose == Poses.SLAM) {
 					// a slam: heaved straight up over the head, elbow bent behind, then brought down in front
-					wind.set(SLAM_HIGH, 0.0F, target[2], -1.4F, -0.6F, 1.0F, 0.0F, 0.0F);
+					wind.set(SLAM_HIGH, 0.0F, target[2], -1.7F, -0.9F, 1.0F, 0.0F, 0.0F);
 				} else {
-					wind.set(target[0] - SWING_HIGH, target[1] + SWING_OUT, target[2] + 0.3F, -1.1F, -0.5F, 1.0F, 0.0F, 0.0F);
+					wind.set(target[0] - SWING_HIGH, target[1] + SWING_OUT, target[2] + 0.4F, -1.4F, -0.8F, 1.0F, 0.0F, 0.0F);
 				}
-				strike(now, age, rest, wind, aim);
+				strike(now, age, rest, wind, aim, told, i, ageInTicks);
 			}
 			case GRASP -> {
+				// drawn back as the hand opens wide, then a lunge that closes hard (a squeeze), easing to its hold
 				Frame open = new Frame();
-				open.set(aim.sx, aim.sy, aim.sz, aim.elbow * 0.5F, aim.wrist - 0.3F, 0.0F, 1.0F, aim.reach * 1.1F);
+				open.set(aim.sx + GRASP_DRAW, aim.sy, aim.sz, aim.elbow * 0.5F - 0.5F, aim.wrist - 0.5F, 0.0F, 1.0F, aim.reach * 0.5F);
+				Frame lunge = new Frame();
+				lunge.set(aim.sx - GRASP_DRAW * 0.4F, aim.sy, aim.sz, Math.min(0.05F, aim.elbow * 0.3F), aim.wrist, 1.0F,
+					aim.spread * 0.6F, aim.reach * 1.25F + 0.15F);
 				if (age < OPEN_T) {
 					now.lerp(smooth(age / OPEN_T), rest, open);
+				} else if (age < OPEN_T + CLOSE_T) {
+					float k = (age - OPEN_T) / CLOSE_T;
+					now.lerp(k * k, open, lunge);
 				} else {
-					now.lerp(smooth(Math.min(1.0F, (age - OPEN_T) / CLOSE_T)), open, aim);
+					now.lerp(settle(age - OPEN_T - CLOSE_T), aim, lunge);
 				}
 			}
 			// (the barrage is stamped again and again: it never eases back in)
-			default -> now.lerp(pose == Poses.BARRAGE ? 1.0F : smooth(Math.min(1.0F, age / SpiritArms.POSE_IN)), rest, aim);
+			default -> {
+				now.lerp(pose == Poses.BARRAGE ? 1.0F : backOut(Math.min(1.0F, age / SpiritArms.POSE_IN), EASE_IN_BACK), rest, aim);
+				if (pose != Poses.BARRAGE) {
+					// held, it still lives: the shoulder and the wrist drift a little
+					now.sx += LIVE * Mth.sin(ageInTicks * LIVE_SPEED + i * 1.3F);
+					now.sy += LIVE * 0.6F * Mth.sin(ageInTicks * LIVE_SPEED * 0.7F + i * 2.1F);
+					now.wrist += LIVE * Mth.sin(ageInTicks * LIVE_SPEED * 1.4F + i);
+				}
+			}
 		}
 		if (pose == Poses.BARRAGE) {
 			// (0.7.467) the barrage: both fists pounding out in turn, far faster than the flurry, timed by the clock (not the
@@ -223,20 +297,24 @@ final class SpiritRig {
 			now.reach = shape.reach() * pump;
 		}
 		if (pose == Poses.FLURRY || pose == Poses.SHOVE) {
-			// the blows: the two arms pump in turn, each straightening out and drawing back
-			float pump = 0.5F + 0.5F * Mth.sin(age * PUMP_SPEED + i * Mth.PI);
-			now.sx += 0.5F * Mth.sin(age * PUMP_SPEED + i * Mth.PI);
-			now.elbow = Mth.lerp(pump, WIND_ELBOW * 0.8F, 0.0F);
-			now.reach = shape.reach() * pump;
+			// the blows: once the wind-up lets go, the two arms pump in turn, each straightening out and drawing back
+			float on = Mth.clamp((age - wind(told)) / SNAP_T, 0.0F, 1.0F);
+			if (on > 0.0F) {
+				float phase = (age - wind(told)) * PUMP_SPEED + i * Mth.PI;
+				float pump = 0.5F + 0.5F * Mth.sin(phase);
+				now.sx += on * PUMP_SWING * Mth.sin(phase);
+				now.elbow = Mth.lerp(on, now.elbow, Mth.lerp(pump, WIND_ELBOW * 0.8F, 0.0F));
+				now.reach = Mth.lerp(on, now.reach, shape.reach() * 1.15F * pump);
+			}
 		}
 		// the strike's own timing carries it in; only its going out is eased back to rest by the envelope
-		float envelope = shape.how() == STRIKE || shape.how() == SWING ? (age < SpiritArms.POSE_TICKS ? 1.0F : weight) : weight;
+		float envelope = shape.how() == STRIKE || shape.how() == SWING ? (age < SpiritArms.hold(told) ? 1.0F : weight) : weight;
 		out.lerp(envelope, rest, now);
-		out.hand = 1.0F + (lands(pose) ? pulse(age) : 0.0F);
+		out.hand = 1.0F + (lands(pose) ? pulse(age, told) : 0.0F);
 		if (out.weapon != BLADE) {
 			// the weapon forms out of the blade over the wind-up, swells at the blow, and melts back as the pose lets go
 			float peak = out.weapon == GREAT || out.weapon == MAUL ? BIG_GROW : 1.0F;
-			out.grow = weight * peak * (smooth(age / WIND_T) + pulse(age));
+			out.grow = weight * peak * (smooth(age / wind(told)) + pulse(age, told));
 		}
 	}
 
@@ -258,20 +336,58 @@ final class SpiritRig {
 		};
 	}
 
-	/** Wind-up, snap past the mark, settle: from {@code rest} to {@code wind}, then out to {@code aim}. */
-	private static void strike(Frame now, float age, Frame rest, Frame wind, Frame aim) {
-		if (age < WIND_T) {
-			now.lerp(smooth(age / WIND_T), rest, wind);
-		} else if (age < HIT_T) {
-			now.lerp(backOut((age - WIND_T) / (HIT_T - WIND_T)), wind, aim);
+	/**
+	 * A blow: drawn back from {@code rest} to {@code wind}, coiling there a moment (creeping further back, trembling), then
+	 * whipped out (faster and faster) past {@code aim} to its follow-through, landing at {@link #hit}, and settling back onto
+	 * {@code aim} with a wobble.
+	 */
+	private static void strike(Frame now, float age, Frame rest, Frame wind, Frame aim, boolean told, int i, float ageInTicks) {
+		float windT = wind(told);
+		float drawn = windT * COIL_FROM;
+		// (further back is whichever way the wind-up went from the mark: down and behind for a thrust, up over the head for a swing)
+		float back = Math.signum(wind.sx - aim.sx);
+		Frame coiled = new Frame();
+		copy(coiled, wind);
+		coil(coiled, 1.0F, back, 0.0F);
+		Frame through = new Frame();
+		through(through, coiled, aim);
+		if (age < drawn) {
+			now.lerp(smooth(age / drawn), rest, wind);
+		} else if (age < windT) {
+			float c = smooth((age - drawn) / (windT - drawn));
+			copy(now, wind);
+			coil(now, c, back, TREMBLE * Mth.sin(c * Mth.PI) * Mth.sin(ageInTicks * TREMBLE_SPEED + i * 1.9F));
+		} else if (age < windT + SNAP_T) {
+			float k = (age - windT) / SNAP_T;
+			now.lerp(k * k, coiled, through);
 		} else {
-			copy(now, aim);
+			now.lerp(settle(age - windT - SNAP_T), aim, through);
 		}
 	}
 
-	/** The hand's swell at the hit: {@link #PULSE} at {@link #HIT_T}, gone {@link #PULSE_TICKS} later. */
-	static float pulse(float age) {
-		float since = age - HIT_T;
+	/** Coils {@code f} {@code c} of the way (0-1) further back (the way {@code back} says), trembling by {@code shake}. */
+	private static void coil(Frame f, float c, float back, float shake) {
+		f.sx += COIL * c * back + shake;
+		f.sy += shake * 0.7F;
+		f.elbow += COIL_ELBOW * c;
+	}
+
+	/** The follow-through into {@code t}: {@code aim} carried on past by {@link #THROUGH} of the way from {@code from}, the arm straight. */
+	private static void through(Frame t, Frame from, Frame aim) {
+		t.set(aim.sx + (aim.sx - from.sx) * THROUGH, aim.sy + (aim.sy - from.sy) * THROUGH, aim.sz + (aim.sz - from.sz) * THROUGH * 0.5F,
+			Math.min(0.05F, aim.elbow + (aim.elbow - from.elbow) * THROUGH), aim.wrist + (aim.wrist - from.wrist) * THROUGH,
+			Mth.clamp(aim.curl + (aim.curl - from.curl) * THROUGH, 0.0F, 1.0F), Mth.clamp(aim.spread + (aim.spread - from.spread) * THROUGH, 0.0F, 1.0F),
+			Math.max(0.0F, aim.reach + (aim.reach - from.reach) * THROUGH));
+	}
+
+	/** How much of the follow-through is left {@code t} ticks after it: 1 at once, dying away with a wobble (it dips below 0, a recoil). */
+	static float settle(float t) {
+		return (float)Math.exp(-t * SETTLE_DAMP) * Mth.cos(t * SETTLE_WOBBLE);
+	}
+
+	/** The hand's swell at the hit: {@link #PULSE} at {@link #hit}, gone {@link #PULSE_TICKS} later. */
+	static float pulse(float age, boolean told) {
+		float since = age - hit(told);
 		return since < 0.0F || since > PULSE_TICKS ? 0.0F : PULSE * (1.0F - since / PULSE_TICKS);
 	}
 
@@ -286,8 +402,13 @@ final class SpiritRig {
 
 	/** An ease that runs past 1 and comes back (the snap of a blow). */
 	static float backOut(float k) {
+		return backOut(k, OVERSHOOT);
+	}
+
+	/** An ease that runs past 1 by as much as {@code over} says, and comes back. */
+	static float backOut(float k, float over) {
 		k = Mth.clamp(k, 0.0F, 1.0F) - 1.0F;
-		return 1.0F + k * k * ((OVERSHOOT + 1.0F) * k + OVERSHOOT);
+		return 1.0F + k * k * ((over + 1.0F) * k + over);
 	}
 
 	// ---- the limb -------------------------------------------------------------------------------------------------------

@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -31,7 +32,8 @@ import org.jspecify.annotations.Nullable;
  * cooldown ({@link #FOLK_EVERY}) ready, a Grimsby keeper lays a flurry on it (or a riposte for a player in melee) and a Varro
  * keeper throws a javelin, or a volley when {@link #VOLLEY_FOES} foes are about. A Grimsby keeper also parries one blow in
  * {@link #PARRY_ONE_IN} from a player in melee. Every cast ripples their aura and shows its pose. The moves are the spirits'
- * own, cast through {@link Move#castFrom}: no mana, no key.
+ * own, cast through {@link Move#castFrom}: no mana, no key. A blow is told as a keeper's is ({@link Poses#tells}): shown at
+ * once, wound up, and cast only when the hand lands ({@link #WINDING}), so it can be seen coming and stepped out of.
  * <p>
  * Spirit-stands pick f5 (Andy, 2026-12-08: "Their spirits step out, guard, barrage and clash by these same rules, and a group
  * of them takes turns at you rather than all at once"):
@@ -70,6 +72,13 @@ public final class FolkSpirits {
 
 	private static final Map<UUID, Turn> TURNS = new HashMap<>();
 
+	/** A folk's told blow being wound up: who throws it, at whom, the move, and when it was shown. */
+	private record Winding(LivingEntity folk, UUID target, Move move, long shownAt) {
+	}
+
+	/** (Andy, 2026-12-11, "Every spirit, mine too") each folk's blow waiting for its wind-up, by the folk. */
+	private static final Map<UUID, Winding> WINDING = new HashMap<>();
+
 	private FolkSpirits() {
 	}
 
@@ -79,6 +88,12 @@ public final class FolkSpirits {
 			LAST_TARGET.clear();
 			GUARD.clear();
 			TURNS.clear();
+			WINDING.clear();
+		});
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (!WINDING.isEmpty()) {
+				windUp();
+			}
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !keeperBlocks(entity, source, amount));
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
@@ -97,6 +112,40 @@ public final class FolkSpirits {
 		LAST_TARGET.remove(e.getUUID());
 		GUARD.remove(e.getUUID());
 		TURNS.values().removeIf(t -> t.keeper().equals(e.getUUID()));
+		WINDING.remove(e.getUUID());
+	}
+
+	/** Every tick: each folk's told blow whose wind-up is done is cast now, if its keeper can still throw it and its foe is there. */
+	private static void windUp() {
+		// (taken off the map before any is cast: a blow can kill a keeper, whose death forgets its own wind-up)
+		List<Winding> due = new java.util.ArrayList<>();
+		WINDING.values().removeIf(w -> {
+			if (w.folk().isRemoved() || !w.folk().isAlive() || !(w.folk().level() instanceof ServerLevel level)) {
+				return true;
+			}
+			if (level.getGameTime() < w.shownAt() + Poses.TELL_HIT) {
+				return false;
+			}
+			due.add(w);
+			return true;
+		});
+		for (Winding w : due) {
+			LivingEntity folk = w.folk();
+			ServerLevel level = (ServerLevel)folk.level();
+			SpiritState state = Spirits.state(folk);
+			if (!folk.isAlive() || state == null || !state.out() || com.jaymoskingdoms.Downed.isDowned(folk) || SpiritBarrage.busy(folk)
+				|| SpiritClash.inClash(folk) || !(level.getEntity(w.target()) instanceof LivingEntity target) || !target.isAlive()) {
+				continue;
+			}
+			if (w.move().castFrom(folk, target, state)) {
+				Mana.ripple(folk, Mana.HARM);
+			}
+			// (the pose keeps the time it was shown at, so the arms go on from their wind-up rather than start over)
+			SpiritState after = Spirits.state(folk);
+			if (after != null && after.out()) {
+				set(folk, after.withShow(w.shownAt(), w.move().pose(), 0.0, true));
+			}
+		}
 	}
 
 	/** Whether {@code e} is one of the folk with a spirit (not a player). */
@@ -219,11 +268,22 @@ public final class FolkSpirits {
 			}
 			return;
 		}
-		if (folk.distanceTo(target) > CAST_RANGE || now < READY.getOrDefault(id, 0L) || !myTurn(folk, target, now)) {
+		if (folk.distanceTo(target) > CAST_RANGE || now < READY.getOrDefault(id, 0L) || !myTurn(folk, target, now) || WINDING.containsKey(id)) {
 			return;
 		}
 		Move move = pick(level, folk, target, state);
-		if (move == null || !move.castFrom(folk, target, state)) {
+		if (move == null) {
+			return;
+		}
+		if (Poses.tells(move.pose())) {
+			// shown now and wound up; it lands (windUp) when the hand does
+			WINDING.put(id, new Winding(folk, target.getUUID(), move, now));
+			READY.put(id, now + FOLK_EVERY);
+			TURNS.put(target.getUUID(), new Turn(id, now + TURN_TICKS));
+			set(folk, state.withShow(now, move.pose(), 0.0, true));
+			return;
+		}
+		if (!move.castFrom(folk, target, state)) {
 			return;
 		}
 		READY.put(id, now + FOLK_EVERY);
