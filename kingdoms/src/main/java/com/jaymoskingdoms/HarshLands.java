@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
+import java.lang.ref.WeakReference;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -151,6 +152,26 @@ public final class HarshLands {
 
 	/** The steps of chunk {@code pos} of {@code level}, for its monster cap. */
 	public static int capSteps(ServerLevel level, ChunkPos pos) {
-		return at(level, pos.getMiddleBlockPosition(level.getSeaLevel()));
+		// the same answer as at(level, middle), without asking the band by reflection on every chunk: every chunk is asked
+		// at the same height, and a level's bands are laid out before it is made, so which band that height is never changes
+		if (level.dimension() != Level.OVERWORLD) {
+			return 0;
+		}
+		BlockPos middle = pos.getMiddleBlockPosition(level.getSeaLevel());
+		CapBand known = capBand;
+		boolean overworld;
+		if (known != null && known.y() == middle.getY() && known.level().get() == level) {
+			overworld = known.overworld();
+		} else {
+			overworld = Stacked.at(level, middle, Level.OVERWORLD);
+			capBand = new CapBand(new WeakReference<>(level), middle.getY(), overworld);
+		}
+		return overworld ? chunk(level, ChunkPos.pack(middle)) : 0;
 	}
+
+	/** Whether height {@code y} of a level is its Overworld (band), as {@link #capSteps} last asked it. */
+	private record CapBand(WeakReference<ServerLevel> level, int y, boolean overworld) {
+	}
+
+	private static volatile CapBand capBand;
 }

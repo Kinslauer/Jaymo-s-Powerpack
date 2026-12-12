@@ -5,7 +5,8 @@
 	"mixins": [
 		"InStructureRegionMixin",
 		"LithostitchedBandsMixin",
-		"StructureAttributeTickMixin"
+		"StructureAttributeTickMixin",
+		"TimelineLayersOnceMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

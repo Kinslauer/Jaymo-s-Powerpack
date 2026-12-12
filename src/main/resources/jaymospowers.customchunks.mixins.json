@@ -1,0 +1,11 @@
+{
+	"required": false,
+	"package": "com.jaymospowers.mixin.customchunks",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"BandSpawnSurfaceMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

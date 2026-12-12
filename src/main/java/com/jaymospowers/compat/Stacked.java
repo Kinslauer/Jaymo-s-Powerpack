@@ -1,6 +1,7 @@
 package com.jaymospowers.compat;
 
 import com.jaymospowers.core.Loaded;
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,6 +38,12 @@ public final class Stacked {
 	private static Method bandGenerator, bandRandomState, bandHeight, bandStructures;
 	/** CustomChunks' {@code BandSpawning.spawning()}: the band whose mobs are being spawned now, or null if it can't be read. */
 	private static Method spawningBand;
+	/**
+	 * The heights of the bands met while spawning, so each chunk's pass doesn't read them again by reflection. A band's
+	 * heights never change (its type and shift are final). Held weakly, so an old world's bands go with it.
+	 */
+	private static volatile SpawningBounds[] spawningBounds = new SpawningBounds[0];
+	private static final int SPAWNING_BOUNDS_MOST = 16;
 	/** CustomChunks' own "searching this band" mark ({@code StackedChunkGenerator.SEARCHING}), or null if it can't be read. */
 	private static ThreadLocal<Object> searching;
 	/** Set while {@link #surface} runs, so its own chunk reads never come back through the heightmap hook. */
@@ -124,10 +131,40 @@ public final class Stacked {
 		}
 		try {
 			Object band = spawningBand.invoke(null);
-			return band == null ? null : new int[] {read(band, bandMin, Integer.MIN_VALUE), read(band, bandMax, Integer.MAX_VALUE)};
+			return band == null ? null : spawningBounds(band);
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return null;
 		}
+	}
+
+	/** A band's heights ({min, max exclusive}), read once per band; shared, so callers must not change the array. */
+	private static int[] spawningBounds(Object band) {
+		SpawningBounds[] known = spawningBounds;
+		for (SpawningBounds bounds : known) {
+			if (bounds.band().get() == band) {
+				return bounds.heights();
+			}
+		}
+		int[] heights = {read(band, bandMin, Integer.MIN_VALUE), read(band, bandMax, Integer.MAX_VALUE)};
+		if (heights[0] == Integer.MIN_VALUE || heights[1] == Integer.MAX_VALUE) {
+			return heights; // unreadable: asked again next time, as before
+		}
+		// copy on write: drop bands that are gone, keep the newest, so readers on any thread see a whole array
+		List<SpawningBounds> kept = new ArrayList<>(known.length + 1);
+		for (SpawningBounds bounds : known) {
+			if (bounds.band().get() != null) {
+				kept.add(bounds);
+			}
+		}
+		while (kept.size() >= SPAWNING_BOUNDS_MOST) {
+			kept.remove(0);
+		}
+		kept.add(new SpawningBounds(new WeakReference<>(band), heights));
+		spawningBounds = kept.toArray(new SpawningBounds[0]);
+		return heights;
+	}
+
+	private record SpawningBounds(WeakReference<Object> band, int[] heights) {
 	}
 
 	/** Whether this entity is in that realm (its own dimension, or that band of a stacked world). */

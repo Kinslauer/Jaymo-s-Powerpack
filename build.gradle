@@ -1285,6 +1285,12 @@ dependencies {
 	// (2026-12-03) compiled against for its fog event only: client/DhWeatherFog draws its far land into our rain, sea and
 	// dust fog. Loaded only when the mod is there (DhWeatherFogEvent); the pack ships the jar itself (packMods, dev: false)
 	compileOnly "maven.modrinth:distanthorizons:TGgEbP9A"
+	// compiled against so mixin/customchunks can read a band's top from the chunk being spawned (BandSpawnSurfaceMixin,
+	// an optional mixin config); the pack ships the jar itself (packMods, dev: false)
+	compileOnly "curse.maven:customchunks-1727847:9101536"
+	// compiled against for its timeline layer type only: compat/LithostitchedTimelines, behind mixin/lithostitched (an optional
+	// mixin config); the pack ships the jar itself (packMods, dev: false)
+	compileOnly "maven.modrinth:lithostitched:pZgI6b2t"
 	packMods.drop(1).findAll { it.dev != false }.each { localRuntime it.dep }
 	packMods.each { packJars it.dep }
 	packModsNoCf.each { localRuntime it.dep; packJars it.dep; packOverrideJars it.dep }
