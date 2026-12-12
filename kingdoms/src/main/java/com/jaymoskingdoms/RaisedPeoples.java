@@ -311,9 +311,9 @@ public final class RaisedPeoples {
 
 	// ---- what's open -----------------------------------------------------------------------------------------------------
 
-	/** Whether {@code people} is open to {@code player}: an op, the card forced open, the people met, or the road taken so. */
+	/** Whether {@code people} is open to {@code player}: the card forced open (/kingdom roads unlock), the people met, or the road taken so. */
 	public static boolean open(MinecraftServer server, @Nullable Player player, People people) {
-		if (RoadLocks.op(player) || RoadDeeds.has(server, RoadLocks.FORCE_OPEN + RoadLocks.key(LifeStory.Start.GREENSKIN))) {
+		if (RoadDeeds.has(server, RoadLocks.FORCE_OPEN + RoadLocks.key(LifeStory.Start.GREENSKIN))) {
 			return true;
 		}
 		if (!(player instanceof ServerPlayer sp)) {
@@ -323,12 +323,12 @@ public final class RaisedPeoples {
 		return done.contains(people.deed()) || people.greenskin() && done.contains(TribePacts.FRIEND_DEED) || of(sp) == people;
 	}
 
-	/** Whether a haven of {@code kind} is open to {@code player}: an op, the card forced open, one of that blood met, or the road taken. */
+	/** Whether a haven of {@code kind} is open to {@code player}: the card forced open (/kingdom roads unlock), one of that blood met, or the road taken. */
 	public static boolean havenOpen(MinecraftServer server, @Nullable Player player, Heritage.@Nullable Kind kind) {
 		if (kind == null || !HAVEN_KINDS.contains(kind)) {
 			return false;
 		}
-		if (RoadLocks.op(player) || RoadDeeds.has(server, RoadLocks.FORCE_OPEN + RoadLocks.key(LifeStory.Start.HAVEN))) {
+		if (RoadDeeds.has(server, RoadLocks.FORCE_OPEN + RoadLocks.key(LifeStory.Start.HAVEN))) {
 			return true;
 		}
 		return player instanceof ServerPlayer sp && (RoadDeeds.of(sp).contains(bloodDeed(kind))
