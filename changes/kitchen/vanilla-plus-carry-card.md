@@ -1,0 +1,2 @@
+- Vanilla+ (no Jaymo's Powers): dragging or carrying a body shows its actions on a card in the top right, one to a line, like Powers' hint cards, instead of one long line over the hotbar.
+- Vanilla+: sneak + tap right-click on a body you drag or carry lets go of it and opens its inventory; sneak + hold right-click still sets a dragged one down where you look, or throws a carried one.

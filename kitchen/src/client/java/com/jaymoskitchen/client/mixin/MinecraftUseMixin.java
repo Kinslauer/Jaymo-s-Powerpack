@@ -72,6 +72,12 @@ abstract class MinecraftUseMixin {
 			ci.cancel();
 			return;
 		}
+		// (Vanilla+) a sneak + right-click on a body you hold being timed as a tap or a hold, or already done: SneakPressClient
+		if (com.jaymoskitchen.client.corpse.SneakPressClient.swallowing()) {
+			jaymoskitchen$lastUse = now;
+			ci.cancel();
+			return;
+		}
 		boolean sameHold = now - jaymoskitchen$lastUse <= SAME_HOLD;
 		jaymoskitchen$lastUse = now;
 		if (sameHold && jaymoskitchen$swallow) {
@@ -123,11 +129,9 @@ abstract class MinecraftUseMixin {
 			// Vanilla+ (Andy, 2026-12-12): "shift right click should set it down where you are looking, telling you if it is to
 			// heavy to do so" (the server says so); at the air it's laid down where it lies. A hold of right-click on it
 			// once it's lying lifts it into the arms (CorpseEntity#takeHoldTick)
+			// (Andy, 2026-12-12, "Tap opens, hold places") a sneak tap searches it instead, so the press is timed first
 			if (toss && !CorpseEntity.menuPresent) {
-				Vec3 spot = jaymoskitchen$spot(hitResult);
-				ClientPlayNetworking.send(spot != null ? Payloads.DropCarried.at(spot) : new Payloads.DropCarried(false));
-				player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
-				jaymoskitchen$swallow = true;
+				com.jaymoskitchen.client.corpse.SneakPressClient.start(CorpseEntity.draggedBy(player), false);
 			} else if (toss) {
 				ClientPlayNetworking.send(new Payloads.DropCarried(true));
 				player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
@@ -154,6 +158,12 @@ abstract class MinecraftUseMixin {
 		// sneaking, held and let go, throws it a little way ahead (onto the ground, or into a cart), harder the longer it
 		// was held (Andy, 2026-12-01: one throw input everywhere); a click on a block sets it down on that spot ("dropping
 		// them where your cursor is"); a click at the air drops it from the arms
+		// (Vanilla+, Andy 2026-12-12) a sneak tap lets go of it and searches it, a sneak hold throws: timed first
+		if (toss && !CorpseEntity.menuPresent) {
+			com.jaymoskitchen.client.corpse.SneakPressClient.start(CorpseEntity.carriedBy(player), true);
+			ci.cancel();
+			return;
+		}
 		if (toss) {
 			ClientPlayNetworking.send(new Payloads.TossHold(true));
 			com.jaymoskitchen.client.corpse.TossHoldClient.start();

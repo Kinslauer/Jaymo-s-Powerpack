@@ -55,6 +55,8 @@ public class JaymosKitchenClient implements ClientModInitializer {
 		com.jaymoskitchen.corpse.CorpseEntity.viewer = () -> net.minecraft.client.Minecraft.getInstance().player;
 		com.jaymoskitchen.client.corpse.LootGesture.register();
 		com.jaymoskitchen.client.corpse.TossHoldClient.register();
+		com.jaymoskitchen.client.corpse.SneakPressClient.register();
+		com.jaymoskitchen.client.corpse.CarryCard.register();
 		// (Andy, 2026-12-04) left click held on a body takes hold of it
 		com.jaymoskitchen.client.corpse.DragLetGoClient.register();
 		com.jaymoskitchen.client.corpse.HeaveHoldClient.register();
