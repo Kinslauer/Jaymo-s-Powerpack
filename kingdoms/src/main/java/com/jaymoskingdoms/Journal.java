@@ -277,15 +277,26 @@ public final class Journal {
 		return false;
 	}
 
-	/** Gives {@code player} their journal, once ({@link #GIVEN}). */
+	/**
+	 * Gives {@code player} their journal, once ({@link #GIVEN}): worn in Jaymo's Powers' charm slot (Andy's pick), or in
+	 * the pack when that slot is taken or Powers isn't loaded.
+	 */
 	static void handOut(ServerPlayer player) {
 		if (player.getAttachedOrElse(GIVEN, false)) {
 			return;
 		}
 		player.setAttached(GIVEN, true);
 		if (!carries(player)) {
-			player.getInventory().placeItemBackInInventory(new ItemStack(JOURNAL), net.minecraft.util.Prediction.SERVER_ONLY);
+			ItemStack journal = new ItemStack(JOURNAL);
+			if (!PowersCompat.wearCharm(player, journal)) {
+				player.getInventory().placeItemBackInInventory(journal, net.minecraft.util.Prediction.SERVER_ONLY);
+			}
 		}
+	}
+
+	/** A hard start: no journal for {@code player}, now or when they next join (they craft their own). */
+	static void withhold(ServerPlayer player) {
+		player.setAttached(GIVEN, true);
 	}
 
 	/** Writes up {@code player}'s journal and sends it to them to open. */
