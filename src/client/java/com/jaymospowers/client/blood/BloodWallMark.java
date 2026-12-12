@@ -52,6 +52,13 @@ public final class BloodWallMark extends Particle implements BloodDecals.Decal {
 	static final int DRIP_EVERY = 14, DRIPS = 4;
 	/** A drop splats on a wall this many times its size; a splat this big or more starts a run (by chance). */
 	static final float SPLAT_GROWTH = 2.6F, RUNS_FROM = 0.3F;
+	/**
+	 * At most this many runs down one face of one block at a time. Andy (2026-12-12): blood was "dripping through solid
+	 * ground at an alarming and unrealistic rate": every drop of a big spray that hit a wall, and every pool by a ledge,
+	 * started its own run, so a pit wall filled with dozens of streaks. Past this, a splat lies without a run and a pool
+	 * at the edge pours no new one.
+	 */
+	static final int RUNS_PER_FACE = 3;
 	/** How far off the face it's drawn (against flicker). */
 	static final float LIFT = 0.015F;
 	/** Scrubbed off ({@link #wipe}), or its stain gone: it fades away over this many ticks. */
@@ -348,7 +355,7 @@ public final class BloodWallMark extends Particle implements BloodDecals.Decal {
 		}
 		float splat = Mth.clamp(size * SPLAT_GROWTH, 0.15F, 0.9F);
 		float run = 0.0F;
-		if (splat >= RUNS_FROM && level.getRandom().nextFloat() < 0.6F) {
+		if (splat >= RUNS_FROM && level.getRandom().nextFloat() < 0.6F && runsOn(level, wall, face) < RUNS_PER_FACE) {
 			run = Math.min(reach(level, wall, face, at.y), splat * (1.0F + level.getRandom().nextFloat() * 1.5F));
 		}
 		add(new BloodWallMark(level, wall, at.x, at.y, at.z, face, splat, run, splat * 0.35F, color, 0, LIFE + level.getRandom().nextInt(600), false));
@@ -386,7 +393,7 @@ public final class BloodWallMark extends Particle implements BloodDecals.Decal {
 				continue;
 			}
 			BlockPos beyond = under.relative(face);
-			if (!open(level, beyond) || !open(level, beyond.above())) {
+			if (!open(level, beyond) || !open(level, beyond.above()) || runsOn(level, under, face) >= RUNS_PER_FACE) {
 				continue;
 			}
 			double over = half - edge;
@@ -463,6 +470,17 @@ public final class BloodWallMark extends Particle implements BloodDecals.Decal {
 			below = below.below();
 		}
 		return (float) Math.min(MOST_RUN, fromY - bottom - 0.05);
+	}
+
+	/** How many runs lie down this face of this block now. */
+	private static int runsOn(ClientLevel level, BlockPos host, Direction face) {
+		int runs = 0;
+		for (BloodWallMark mark : LYING) {
+			if (mark.run > 0.0F && mark.isAlive() && mark.level == level && mark.face == face && mark.host.equals(host)) {
+				runs++;
+			}
+		}
+		return runs;
 	}
 
 	private static boolean open(ClientLevel level, BlockPos pos) {
