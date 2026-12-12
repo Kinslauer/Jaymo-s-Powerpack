@@ -65,6 +65,13 @@ abstract class MinecraftUseMixin {
 		}
 		// (0.5.31) a corpse is lifted with a held right-click now: that same hold mustn't drop it again at once
 		int now = player.tickCount;
+		// (Vanilla+) a quick second tap on the body the first tap just took hold of: its loot screen (LootGesture)
+		if (com.jaymoskitchen.client.corpse.LootGesture.secondTap()) {
+			jaymoskitchen$lastUse = now;
+			jaymoskitchen$swallow = true;
+			ci.cancel();
+			return;
+		}
 		boolean sameHold = now - jaymoskitchen$lastUse <= SAME_HOLD;
 		jaymoskitchen$lastUse = now;
 		if (sameHold && jaymoskitchen$swallow) {
@@ -113,7 +120,15 @@ abstract class MinecraftUseMixin {
 			// Andy (2026-12-04): "right click heaves them a bit infront of you, scaling with weight, shift right click is the
 			// transition into the arms" (a left click lets go: DragLetGoClient). Sneaking, one click into the arms and the rest
 			// of that press does nothing; standing, the hold charges the heave and it goes when let go (HeaveHoldClient)
-			if (toss) {
+			// Vanilla+ (Andy, 2026-12-12): "shift right click should set it down where you are looking, telling you if it is to
+			// heavy to do so" (the server says so); at the air it's laid down where it lies. A hold of right-click on it
+			// once it's lying lifts it into the arms (CorpseEntity#takeHoldTick)
+			if (toss && !CorpseEntity.menuPresent) {
+				Vec3 spot = jaymoskitchen$spot(hitResult);
+				ClientPlayNetworking.send(spot != null ? Payloads.DropCarried.at(spot) : new Payloads.DropCarried(false));
+				player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+				jaymoskitchen$swallow = true;
+			} else if (toss) {
 				ClientPlayNetworking.send(new Payloads.DropCarried(true));
 				player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
 				jaymoskitchen$swallow = true;
