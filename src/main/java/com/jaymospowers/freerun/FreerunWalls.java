@@ -31,6 +31,13 @@ public final class FreerunWalls {
 	 */
 	public static volatile java.util.function.BiFunction<Entity, AABB, java.util.List<VoxelShape>> elsewhere = (entity, area) -> java.util.List.of();
 
+	/**
+	 * (Andy, 2026-12-12) What carries a point on one of {@link #elsewhere}'s solid things as it moves (a ship under sail;
+	 * Kingdoms sets this): given a point on it now, a mover from where things on it are now to where they are later, or
+	 * null when nothing of the kind is there. The ledge hang on a ship's rail goes along with her by it.
+	 */
+	public static volatile java.util.function.BiFunction<Entity, Vec3, java.util.function.UnaryOperator<Vec3>> carrier = (entity, at) -> null;
+
 	private FreerunWalls() {
 	}
 
