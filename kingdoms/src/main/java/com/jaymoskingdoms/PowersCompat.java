@@ -8206,4 +8206,35 @@ public final class PowersCompat {
 			}
 		}
 	}
+
+	/** Powers' {@code FishLog.journalNotes(ServerPlayer)}, looked up once (null without Powers). */
+	private static java.lang.invoke.@Nullable MethodHandle fishNotes;
+	private static boolean lookedForFish;
+
+	/**
+	 * The fish log Powers keeps for {@code player}, as pages for the journal's Bestiary tab: each {@code {String key,
+	 * Component name, List<Component> lines, Long day}}, {@code day} above 0 for a kind caught. Empty without Powers.
+	 */
+	@SuppressWarnings("unchecked")
+	public static java.util.List<Object[]> fishNotes(net.minecraft.server.level.ServerPlayer player) {
+		if (!lookedForFish) {
+			lookedForFish = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					fishNotes = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.fishing.FishLog"), "journalNotes",
+						java.lang.invoke.MethodType.methodType(java.util.List.class, net.minecraft.server.level.ServerPlayer.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					fishNotes = null;
+				}
+			}
+		}
+		if (fishNotes != null) {
+			try {
+				return (java.util.List<Object[]>)fishNotes.invoke(player);
+			} catch (Throwable t) {
+				// (no fish pages, then)
+			}
+		}
+		return java.util.List.of();
+	}
 }

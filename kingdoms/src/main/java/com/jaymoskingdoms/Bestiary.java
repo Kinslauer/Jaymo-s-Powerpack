@@ -293,6 +293,59 @@ public final class Bestiary extends Item {
 		return pages;
 	}
 
+	/**
+	 * The beasts as notes for the journal's Bestiary tab ({@link Crumbs#BESTIARY}), as far as {@code player} has learned
+	 * them, the same lines as the book: the goblin and orc kinds met, then each monster kind's members met, then what tales
+	 * have taught. What's not met isn't listed.
+	 */
+	static List<Crumbs.Note> journalNotes(ServerPlayer player) {
+		Map<String, Integer> notes = player.getAttachedOrElse(NOTES, Map.of());
+		List<Crumbs.Note> out = new ArrayList<>();
+		for (String kind : KINDS) {
+			int known = notes.getOrDefault(kind, 0);
+			if (known != 0) {
+				out.add(beast("beast:" + kind, Component.translatable("bestiary.jaymoskingdoms." + kind), "bestiary.jaymoskingdoms." + kind + ".", known, TOLD));
+			}
+		}
+		for (String kind : MonsterKinds.ALL) {
+			for (String id : members(kind)) {
+				int known = notes.getOrDefault(MEMBER + id, 0);
+				if ((known & MET) == 0) {
+					continue;
+				}
+				Component name = VAMPIRE.equals(id) ? Component.translatable("bestiary.jaymoskingdoms.vampire")
+					: BuiltInRegistries.ENTITY_TYPE.getOptional(net.minecraft.resources.Identifier.parse(id)).map(EntityType::getDescription).orElse(Component.literal(id));
+				out.add(beast("beast:" + MEMBER + id, name, "bestiary.jaymoskingdoms.kind." + kind + ".", known, FEARED));
+			}
+		}
+		for (Map.Entry<String, String> e : new java.util.TreeMap<>(player.getAttachedOrElse(LEARNED, Map.of())).entrySet()) {
+			List<Component> lines = new ArrayList<>();
+			for (String note : e.getValue().split(NOTE_GAP)) {
+				if (!lines.isEmpty()) {
+					lines.add(Component.empty());
+				}
+				lines.add(Component.literal(note).withStyle(ChatFormatting.RED));
+			}
+			out.add(new Crumbs.Note(Crumbs.BESTIARY, "beast:learned:" + e.getKey(), Component.literal(e.getKey()), List.copyOf(lines), 1L, java.util.Optional.empty()));
+		}
+		return out;
+	}
+
+	/** One beast's note: its hint, how it fights once slain, what it fears once {@code told}. */
+	private static Crumbs.Note beast(String key, Component name, String line, int known, int told) {
+		List<Component> lines = new ArrayList<>();
+		lines.add(Component.translatable(line + "0"));
+		if ((known & SLAIN) != 0) {
+			lines.add(Component.empty());
+			lines.add(Component.translatable(line + "1").withStyle(ChatFormatting.RED));
+		}
+		if ((known & told) != 0) {
+			lines.add(Component.empty());
+			lines.add(Component.translatable(line + "2").withStyle(ChatFormatting.AQUA));
+		}
+		return new Crumbs.Note(Crumbs.BESTIARY, key, name, List.copyOf(lines), 1L, java.util.Optional.empty());
+	}
+
 	/** The pages of the monster kinds: a smudge for the kind's members not met, then a page for each met, as far as {@link #MEMBER_PAGES_MOST}. */
 	private static void pages(Map<String, Integer> notes, List<Filterable<Component>> pages) {
 		int written = 0;
