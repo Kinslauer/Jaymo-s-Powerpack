@@ -15,11 +15,11 @@ kanban-plugin: board
 - [ ] [[Inbox/look-shots-remaining|look-shots-remaining]] · for any · open
 - [ ] [[Inbox/zombie-model|zombie-model]] · for 🔥 Prometheus · open
 - [ ] [[Inbox/crude-log-hook-art|crude-log-hook-art]] · for 🔥 Prometheus · open
-- [ ] [[Inbox/old-dead-repaint|old-dead-repaint]] · for codex · open
 
 
 ## Being built
 
+- [ ] [[Inbox/old-dead-repaint|old-dead-repaint]] · codex · claimed
 
 
 ## In review
