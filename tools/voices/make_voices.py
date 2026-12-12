@@ -66,18 +66,20 @@ VOICES = {
 KIAI_VOICE = dict(seed=81, desc="A strong young adult male kendo fighter, sharp clear voice, shouting short fierce battle cries from the belly",
                   ref="Men! Kote! Yaaah!")
 KIAI_DIR = os.path.join(POWERS, "sounds", "kiai")
+# Each shout's manner is how it's said, never words to say: `acted` clones from the ref alone, where VoxCPM2 takes the
+# bracket as the delivery (with the ref as a spoken prompt too, it reads the bracket out with the shout).
 KIAI = {
-    "men": ("Men!", "shouting sharply as he strikes the head"),
-    "kote": ("Kote!", "shouting sharply as he strikes the wrist"),
-    "do": ("Doh!", "shouting sharply as he cuts across the body"),
-    "tsuki": ("Tsuki!", "shouting sharply as he thrusts"),
-    "yaaah": ("Yaaaaah!", "a long, rising battle cry at the start of a fight"),
-    "ei": ("Ei!", "a short, explosive shout as he draws the sword"),
-    "sei": ("Sei!", "a short shout rising from his knees"),
-    "to": ("Toh!", "a short grunted shout as he turns and cuts"),
-    "yato": ("Ya-toh!", "a fierce two-part shout for the finishing cut"),
-    "hah": ("Hah!", "a sharp shout as he counters"),
-    "push": ("Nnh... ya!", "straining hard, then bursting out with a shout"),
+    "men": ("Men!", "A sharp, fierce shout from the belly, explosive and short, as he strikes"),
+    "kote": ("Kote!", "A sharp, fierce shout from the belly, explosive and short, as he strikes"),
+    "do": ("Doh!", "A sharp, fierce shout from the belly, explosive and short, as he cuts"),
+    "tsuki": ("Tsuki!", "A sharp, piercing shout, explosive and short, as he thrusts"),
+    "yaaah": ("Yaaaaah!", "A long, rising battle cry, loud and fierce, held to its end"),
+    "ei": ("Ei!", "One short, explosive shout, sudden and fierce"),
+    "sei": ("Sei!", "One short, firm shout, rising and strong"),
+    "to": ("Toh!", "One short, grunted shout, clipped and hard"),
+    "yato": ("Ya-toh!", "A fierce two-part shout, the second part harder and final"),
+    "hah": ("Hah!", "One sharp, startled shout, quick and hard"),
+    "push": ("Nnh... ya!", "Straining hard through gritted teeth, then bursting out with a shout"),
 }
 # the breath out at the click, made without the model: noise shaped like a slow out-breath through the nose
 KIAI_BREATH = "breath"
@@ -484,8 +486,7 @@ def kiai():
             print("designed", ref)
         for n, (name, text, manner) in enumerate(todo, 1):
             seeded(KIAI_VOICE["seed"])
-            wav = model.generate(text="(" + manner + ")" + text, prompt_wav_path=ref, prompt_text=KIAI_VOICE["ref"],
-                                 reference_wav_path=ref, cfg_value=2.0, inference_timesteps=10)
+            wav = acted(model, ref, manner, text)
             path = os.path.join(KIAI_DIR, name + ".ogg")
             sf.write(path, tidy(wav, rate), rate, format="OGG", subtype="VORBIS")
             print(f"[{n}/{len(todo)}] wrote", path)
@@ -551,6 +552,13 @@ def resnarl(folder, all_lines):
         sf.write(path, wav * (0.89 / (float(abs(wav).max()) or 1.0)), rate, format="OGG", subtype="VORBIS")
         n += 1
     print("resnarled", n, "clips")
+
+
+def acted(model, ref, how, text):
+    """`text` in the voice of the clip `ref`, said the way `how` describes (a scream, a cheer). VoxCPM2 takes a bracketed
+    description before the text as how to say it only when it clones from `reference_wav_path` alone; given the ref as
+    a spoken prompt too (prompt_wav_path and prompt_text) it ignores the description and reads it out with the line."""
+    return model.generate(text="(" + how + ")" + text, reference_wav_path=ref, cfg_value=2.0, inference_timesteps=10)
 
 
 def make(model, rate, sf, lang, voice, key, text):
