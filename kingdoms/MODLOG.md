@@ -24846,3 +24846,8 @@ Built in CI; not played.
 
 - A skilled duellist (a person of veteran skill or better, and not reckless) no longer walks straight at its foe. From 6 blocks in to striking range it comes round the foe, keeping one way round for 2 to 4 seconds before it may switch, and faces the foe throughout. Inside striking range it comes in as before; anyone behind a shield, and green or trained fighters, are unchanged. It never steps off a ledge or into water for it. `Duellists`.
 - Built by the PR checks only; not played.
+
+## 0.19.95 (2026-12-12): Hellish Quart picks: the feint step for skilled fighters (#3295)
+
+- **The feint step**: a fighter who feints its swing now steps aside as it draws back, and its quick real swing after it steps in on the other side. `MobCombat`.
+- Built by the PR checks only; not played.
