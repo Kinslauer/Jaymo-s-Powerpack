@@ -14648,3 +14648,13 @@ Several powers could crash the server when one of their moves set off another in
 - Hint lines say the new keys: the grapple and execution bars, the carried line, the webbed tip and the sticky bind lines.
 - Classes: client `StruggleKeys` (new), `GrappleClient`, `FinisherClient`, `CarryClient`, `WebbedView`, `JaymosPowersClient`; `ZFighterStickyBind`; lang parts hero_addons_fighting, finishers, core, body_menu, zfighter.
 - Built; not played.
+
+## 0.33.76 (2026-12-12): Stealth kills for hammers, spears, polearms, staffs and rocks (Tools of the Trade) (#3290)
+
+- **Heavy hammers** (loud): Pole-axed, heaved overhead in both hands and brought down on the crown; they drop flat, crushed.
+- **Spears** (quiet): Skewered, the off hand over the mouth, the spear through the back, and them lowered off the point.
+- **Polearms** (quiet): Reaped, the blade hooked round the front of the throat from behind and drawn back hard.
+- **Staffs** (quiet): Barred, the staff across the throat from behind, hauled back until they go limp. No blood.
+- **Rocks** (quiet): brought down twice on the back of the head; the rock is used up, as with the rock's finisher.
+- Clubs, maces and plain tools keep Lights Out. `StealthMoves`, `Finishers`, `FinisherPose.stealthArms`, finishers lang.
+- Built by the PR checks only; not played.
