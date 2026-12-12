@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 21:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 21:51). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3215 The Traveller's Journal starts worn, except on hard roads (Kingdoms, 2026-12-12)
+- [ ] #3213 The Traveller's Journal gets a Bestiary tab (Kingdoms, 2026-12-12)
+- [ ] #3212 The fish log moves into the Traveller's Journal (Powers, 2026-12-12)
 - [ ] #3211 The tide no longer freezes the server at a chunk's edge (Powers, Kingdoms, 2026-12-12)
 - [ ] #3210 Life story: Vile soul, a harder life pick to be born an orc, a goblin, a Hornkin or an illager (Kingdoms, 2026-12-12)
 - [ ] #3209 Illager-born: what's held stays in the hand (Kingdoms, 2026-12-12)
@@ -77,10 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3149 Loot and gear drop where no body is left (Kitchen, 2026-12-11)
 - [ ] #3148 guards get down tower ladders through a hatch, and stop calling out a foe they gave up on (Kingdoms, 2026-12-11)
 - [ ] #3147 Fold arms gesture on the ] wheel (Powers, Kingdoms, 2026-12-11)
-- [ ] #3146 throne golem only in a throne room, guards and golems at peace, ladder hatches (Kingdoms, 2026-12-11)
-- [ ] #3145 talk wheels - one word per slice, options on buttons, no preview of your line (Kingdoms, 2026-12-11)
-- [ ] #3144 no steel ring from figures on screens (Powers, Kingdoms, Kitchen, 2026-12-11)
-- …and 1354 older ones.
+- …and 1357 older ones.
 
 ## Health
 
