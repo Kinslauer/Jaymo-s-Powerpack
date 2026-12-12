@@ -452,9 +452,9 @@ public final class Gibs {
 	 * Andy (2026-12-12): "there are super tiny gib peices like the bones and ribcage, while offal and intestines stay
 	 * large", and his pick, bigger bones. The gut piles are blocks of one size whatever the body; its bones were drawn to
 	 * its width, small beside them. Bones, ribs, spines and skulls are drawn half again as big as the rest of a body's
-	 * insides, and never smaller than a man's, so a ribcage sits beside a pile of guts about as big as it.
+	 * insides, and a small body's never under three quarters of a man's, so a ribcage sits beside a pile of guts about as big as it.
 	 */
-	static final float BONE_SCALE = 1.5F, BONE_MIN = 1.0F, BONE_MAX = 3.0F;
+	static final float BONE_SCALE = 1.5F, BONE_MIN = 0.75F, BONE_MAX = 3.0F;
 
 	private static float boneSize(float size) {
 		return Mth.clamp(size * BONE_SCALE, BONE_MIN, BONE_MAX);
