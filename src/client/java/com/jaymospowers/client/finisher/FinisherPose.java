@@ -298,6 +298,7 @@ public final class FinisherPose {
 		powers();
 		drops();
 		standing();
+		stealthArms();
 		// (2026-11-23) Cut Down, a blade's on a small body: drawn back to the right, one quick slice down and across it, and up
 		KEYS.put(Finishers.Kind.SLICE, new Key[] {
 			rest(0, 0),
@@ -508,6 +509,74 @@ public final class FinisherPose {
 			rest(0, 0), at(held, 6), turned(held, 13, 4), turned(held, 15, -6),
 			at(twisted, 17), at(twisted, 21),
 			k(25, 0.08F, 18, 0, -0.6F, 0.1F, 0.05F, -0.6F, -0.1F, 0.0F, -0.2F, 0.15F, 0.5F, 0), rest(30, 0)});
+	}
+
+	/**
+	 * Each weapon's own stealth kill (Kingdoms' Tools of the Trade): stood close behind someone on their feet, as the stealth
+	 * kills above. Picks page "Stealth kills for every weapon".
+	 */
+	private static void stealthArms() {
+		// the off hand clamped over the mouth, the blade low (as Silent Blade's)
+		Key mouth = k(0, 0.05F, 8, -6, -0.5F, 0.0F, 0.35F, -1.9F, -0.55F, 0.0F, -0.15F, 0.15F, 0.2F, 90);
+		// lowered: down on a knee with them as they go
+		Key lowered = k(0, 0.3F, 30, 0, -0.9F, 0.2F, 0.05F, -1.1F, -0.3F, 0.0F, -0.6F, 0.5F, 0.5F, 90);
+		// a hand on their shoulder, the weapon raised behind the head
+		Key shoulder = k(0, 0.0F, -4, -8, -2.8F, -0.1F, 0.25F, -1.3F, -0.35F, 0.0F, -0.1F, 0.1F, 0.2F, 0);
+		// Cut Throat: the blade brought up under the right side of the jaw, then drawn hard across to the left
+		Key throatSet = k(0, 0.05F, 8, -10, -1.6F, -0.55F, 0.2F, -1.9F, -0.55F, 0.0F, -0.15F, 0.15F, 0.2F, 100);
+		Key throatDrawn = k(0, 0.05F, 10, 12, -1.55F, 0.75F, 0.1F, -1.9F, -0.5F, 0.0F, -0.2F, 0.2F, 0.25F, 100);
+		KEYS.put(Finishers.Kind.S_THROAT, new Key[] {
+			rest(0, 0), at(mouth, 6), at(throatSet, 13), turned(throatSet, 19, -14), at(throatDrawn, 22), at(throatDrawn, 26),
+			at(lowered, 31), rest(36, 0)});
+		// Behind the Ear: the blade drawn back beside their head and jabbed in under the ear, three times
+		Key earBack = k(0, 0.05F, 6, -10, -1.2F, -0.3F, 0.35F, -1.9F, -0.55F, 0.0F, -0.15F, 0.15F, 0.2F, 90);
+		Key earIn = k(0, 0.06F, 9, 4, -1.75F, 0.25F, 0.1F, -1.9F, -0.55F, 0.0F, -0.2F, 0.2F, 0.25F, 90);
+		KEYS.put(Finishers.Kind.S_EAR, new Key[] {
+			rest(0, 0), at(mouth, 5), at(earBack, 10), at(earIn, 14), at(earBack, 17), at(earIn, 20), at(earBack, 23), at(earIn, 25),
+			turned(earIn, 28, 8), at(lowered, 32), rest(36, 0)});
+		// Run Through: the off hand on the shoulder, the blade drawn back at the hip, driven in level through the back, held,
+		// and them eased down off it
+		Key runBack = k(0, 0.02F, 4, -14, -0.55F, 0.1F, 0.35F, -1.3F, -0.35F, 0.0F, -0.1F, 0.1F, 0.2F, 90);
+		Key runIn = k(0, 0.12F, 14, 8, -1.3F, 0.2F, 0.05F, -1.25F, -0.35F, 0.0F, -0.35F, 0.3F, 0.3F, 90);
+		KEYS.put(Finishers.Kind.S_RUN_THROUGH, new Key[] {
+			rest(0, 0), at(runBack, 6), at(runBack, 11), at(runIn, 15), turned(runIn, 19, 12),
+			k(24, 0.25F, 24, 0, -0.85F, 0.15F, 0.1F, -1.0F, -0.3F, 0.0F, -0.55F, 0.45F, 0.45F, 90), rest(30, 0)});
+		// Headsman's Turn: turned away with the greatsword back over the right shoulder, then one level two-handed swing
+		// through the neck from right to left
+		Key headWind = k(0, 0.0F, -4, -40, -2.2F, -0.9F, 0.3F, -2.0F, 0.2F, 0.0F, -0.15F, 0.15F, 0.25F, 40);
+		Key headCut = k(0, 0.1F, 8, 35, -1.45F, 0.8F, 0.0F, -1.45F, 1.1F, 0.0F, -0.4F, 0.3F, 0.3F, 90);
+		KEYS.put(Finishers.Kind.S_HEADSMAN, new Key[] {
+			rest(0, 0), at(headWind, 6), turned(headWind, 11, -48),
+			k(13, 0.05F, 4, 0, -1.5F, -0.1F, 0.05F, -1.5F, 0.3F, 0.0F, -0.3F, 0.25F, 0.25F, 90),
+			at(headCut, 15), at(headCut, 18),
+			k(21, 0.05F, 10, 15, -0.7F, 0.3F, 0.05F, -0.7F, 0.4F, 0.0F, -0.2F, 0.15F, 0.35F, 60), rest(24, 0)});
+		// Hatchet to the Skull: a hand on the shoulder, the hatchet up, one chop into the back of the head, and let down
+		Key chopped = k(0, 0.1F, 22, 6, -1.05F, 0.0F, 0.05F, -1.25F, -0.3F, 0.0F, -0.4F, 0.35F, 0.45F, 70);
+		KEYS.put(Finishers.Kind.S_HATCHET, new Key[] {
+			rest(0, 0), at(shoulder, 6),
+			k(11, -0.02F, -8, -10, -3.05F, -0.1F, 0.3F, -1.3F, -0.35F, 0.0F, -0.1F, 0.1F, 0.15F, -10),
+			at(chopped, 14), at(chopped, 18),
+			k(23, 0.25F, 28, 0, -0.7F, 0.0F, 0.05F, -0.9F, -0.3F, 0.0F, -0.6F, 0.5F, 0.5F, 40), rest(28, 0)});
+		// Hooked: the hatchet reached round in front of their throat, the beard hooked under the jaw, then yanked back and
+		// drawn across, leaning back with it
+		Key hookOn = k(0, 0.05F, 8, 10, -1.75F, 0.75F, 0.15F, -1.3F, -0.35F, 0.0F, -0.15F, 0.15F, 0.2F, 150);
+		Key hookBack = k(0, 0.0F, -6, -16, -1.15F, -0.45F, 0.3F, -1.2F, -0.3F, 0.0F, -0.1F, 0.25F, 0.15F, 150);
+		KEYS.put(Finishers.Kind.S_HOOKED, new Key[] {
+			rest(0, 0), k(6, 0.02F, 6, 6, -2.2F, 0.5F, 0.2F, -1.3F, -0.35F, 0.0F, -0.1F, 0.1F, 0.2F, 120),
+			at(hookOn, 11), turned(hookOn, 15, 14), at(hookBack, 18), at(hookBack, 21),
+			k(25, 0.25F, 26, 0, -0.8F, 0.1F, 0.05F, -0.9F, -0.3F, 0.0F, -0.55F, 0.45F, 0.45F, 90), rest(30, 0)});
+		// Felled: the great axe swung back over the right shoulder, then round and in at the neck, two-handed
+		Key fellWind = k(0, 0.0F, -6, -30, -2.6F, -0.6F, 0.3F, -2.4F, 0.4F, 0.0F, -0.2F, 0.2F, 0.25F, 0);
+		Key fellIn = k(0, 0.12F, 12, 25, -1.4F, 0.5F, 0.0F, -1.4F, 0.8F, 0.0F, -0.45F, 0.35F, 0.35F, 60);
+		KEYS.put(Finishers.Kind.S_FELLED, new Key[] {
+			rest(0, 0), at(fellWind, 6), turned(fellWind, 11, -38), at(fellIn, 14), at(fellIn, 18),
+			k(21, 0.05F, 8, 10, -0.8F, 0.2F, 0.05F, -0.8F, 0.4F, 0.0F, -0.25F, 0.2F, 0.35F, 40), rest(24, 0)});
+		// Split: the great axe heaved straight up in both hands, and down between the shoulders
+		Key splitUp = k(0, -0.03F, -10, 0, -3.1F, 0.0F, 0.3F, -3.1F, 0.0F, -0.3F, -0.3F, 0.3F, 0.3F, -15);
+		Key splitDown = k(0, 0.18F, 24, 0, -1.0F, -0.3F, 0.0F, -1.0F, 0.3F, 0.0F, -0.6F, 0.5F, 0.5F, 70);
+		KEYS.put(Finishers.Kind.S_SPLIT, new Key[] {
+			rest(0, 0), k(5, 0.0F, -4, 0, -2.5F, -0.2F, 0.25F, -2.5F, 0.2F, -0.25F, -0.2F, 0.2F, 0.35F, 0), at(splitUp, 10),
+			at(splitDown, 13), at(splitDown, 17), rest(22, 0)});
 	}
 
 	/**

@@ -405,7 +405,26 @@ public final class Finishers {
 		/** Never Woke, anything else that kills: leant over them, the weapon raised over the bed and brought down once on the head. */
 		SL_BLUNT(28, new int[] {15}, Strike.SILENT),
 		/** (Silent Snap) Hand Over the Mouth: one hand pressed over the mouth, the other on the brow, held, and one sharp twist. */
-		SL_SNAP(30, new int[] {17}, Strike.SILENT);
+		SL_SNAP(30, new int[] {17}, Strike.SILENT),
+		// ---- each weapon's own stealth kill ({@link StealthMoves}, with Kingdoms' Tools of the Trade). Dege, 2026-12-12 (picks
+		// page "Stealth kills for every weapon"): some quieter than others, the silent ones slowest and the loud ones quickest;
+		// daggers, swords and axes get two each. Kept last so no other kind's number moves ----------------------------------
+		/** Cut Throat, a dagger's: the off hand over the mouth from behind, the blade drawn across the throat, and them lowered. */
+		S_THROAT(36, new int[] {22}, Strike.SILENT),
+		/** Behind the Ear, a dagger's: the off hand over the mouth, a quick stab under the ear and two more into the neck. */
+		S_EAR(36, new int[] {14, 20, 25}, Strike.SILENT),
+		/** Run Through, a sword's: the off hand on the shoulder, the blade through the back and out of the chest, and them eased off it. */
+		S_RUN_THROUGH(30, new int[] {15}, Strike.SILENT),
+		/** Headsman's Turn, a greatsword's: one full two-handed swing from behind, and the head comes off. */
+		S_HEADSMAN(24, new int[] {14}, Strike.SILENT),
+		/** Hatchet to the Skull: a hand on the shoulder, one chop into the back of the head, and them let down. */
+		S_HATCHET(28, new int[] {14}, Strike.SILENT),
+		/** Hooked, a hatchet's: the beard hooked round the throat from behind, yanked back and drawn across. */
+		S_HOOKED(30, new int[] {18}, Strike.SILENT),
+		/** Felled, a great axe's: swung from behind into the neck, and the head comes off. */
+		S_FELLED(24, new int[] {14}, Strike.SILENT),
+		/** Split, a great axe's: heaved up and brought down two-handed between the shoulders. */
+		S_SPLIT(22, new int[] {13}, Strike.SILENT);
 
 		/** (0.15.148) The tick the whip's crack lands round the neck. */
 		public static final int WHIP_CRACK = 8;
@@ -1324,7 +1343,9 @@ public final class Finishers {
 				}
 				if (held >= COMMIT_TICKS && kind != null) {
 					it.remove();
-					begin(level, player, hold.body, kind);
+					// (one on their feet: the weapon's own, with Tools of the Trade)
+					Kind own = kind.sleeper() ? null : StealthMoves.move(player, level.getRandom());
+					begin(level, player, hold.body, own != null ? own : kind);
 				}
 				continue;
 			}
@@ -2053,8 +2074,10 @@ public final class Finishers {
 			case KI -> com.jaymospowers.power.zfighter.ZFighterExecutions.blow(level, player, body, kind, kill);
 			case POWER -> PowerFinishers.blow(level, player, body, kind, kill);
 			case SILENT -> {
-				// a stealth kill: heard only close by
-				if (kind == Kind.S_BLADE || kind == Kind.SL_BLADE) {
+				// a stealth kill: heard only close by (a weapon's own: StealthMoves)
+				if (StealthMoves.blow(level, body, kind, kill, x, y, z, pitch)) {
+					// (its own sound and blood)
+				} else if (kind == Kind.S_BLADE || kind == Kind.SL_BLADE) {
 					level.playSound(null, x, y, z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.3F, pitch * 0.8F);
 					BladeBlood.splash(body, 5.0F);
 				} else if (kind == Kind.S_BLUNT || kind == Kind.SL_BLUNT) {
@@ -2129,7 +2152,7 @@ public final class Finishers {
 		if (bossBlow(level, player, body)) {
 			return;
 		}
-		if (kind == Kind.AXE && Dismember.canLoseParts(body)) {
+		if ((kind == Kind.AXE || StealthMoves.beheads(kind)) && Dismember.canLoseParts(body)) {
 			// the head comes off first (Kitchen's corpse goes without it)
 			Dismember.sever(body, Dismember.HEAD, player);
 		}
