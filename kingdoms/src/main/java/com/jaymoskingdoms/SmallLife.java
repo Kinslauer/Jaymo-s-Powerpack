@@ -151,15 +151,15 @@ public final class SmallLife {
 		boolean night = dayTime >= NIGHT_FROM && dayTime <= NIGHT_TO && !level.isRaining();
 		if (night && have.getOrDefault(Kind.CRICKET, 0) < CRICKET_CAP) {
 			BlockPos spot = groundNear(level, at, random);
-			if (spot != null && level.getBlockState(spot.below()).is(Blocks.GRASS_BLOCK) && level.getBiome(spot).value().getBaseTemperature() >= CRICKET_WARM
-				&& !level.getBiome(spot).is(BiomeTags.IS_OCEAN)) {
+			if (spot != null && level.getBlockState(spot.below()).is(Blocks.GRASS_BLOCK) && Loaded.biome(level, spot).value().getBaseTemperature() >= CRICKET_WARM
+				&& !Loaded.biome(level, spot).is(BiomeTags.IS_OCEAN)) {
 				put(level, MocWild.CRICKET, spot, null);
 			}
 		}
 		Long rained = RAINED.get(level.dimension());
 		if (rained != null && !level.isRaining() && now - rained <= SNAIL_WINDOW && have.getOrDefault(Kind.SNAIL, 0) < SNAIL_CAP) {
 			BlockPos spot = groundNear(level, at, random);
-			if (spot != null && snailGround(level.getBlockState(spot.below())) && !level.getBiome(spot).is(BiomeTags.IS_BADLANDS)) {
+			if (spot != null && snailGround(level.getBlockState(spot.below())) && !Loaded.biome(level, spot).is(BiomeTags.IS_BADLANDS)) {
 				put(level, MocWild.SNAIL, spot, null);
 			}
 		}
