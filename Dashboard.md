@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 15:38). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 19:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,17 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3191 Vanilla+ combat mode: a tap at a downed foe is a swing, holding executes (Kitchen, 2026-12-12)
+- [ ] #3190 Take All on your own body puts your gear back as you had it (Kitchen, 2026-12-12)
+- [ ] #3189 A hooked fish saved mid-fight swims again after a crash (Kitchen, 2026-12-12)
+- [ ] #3188 A hooked fish saved mid-fight swims again after a crash (Powers, 2026-12-12)
+- [ ] #3187 A husk saved while digging under is buried when it loads, not frozen (Powers, 2026-12-12)
+- [ ] #3186 Prism's Crystal Wall comes down in the dimension it was raised in (Powers, 2026-12-12)
+- [ ] #3185 Leaving a world while changed into an alien no longer leaves alien traces on you (Powers, 2026-12-12)
+- [ ] #3184 Freerun moves work straight away in a second world (Kitchen, 2026-12-12)
+- [ ] #3183 Freerun moves work straight away in a second world (Powers, 2026-12-12)
+- [ ] #3182 Pedlars, alms and the day's living start fresh in each world (Kingdoms, 2026-12-12)
+- [ ] #3181 Traders no longer restock or double their offers when the world is reloaded (Kingdoms, 2026-12-12)
 - [ ] #3180 Vanilla+: an axe has two grips (Kitchen, 2026-12-11)
 - [ ] #3179 Ancient trader's raft is a real ship (Kingdoms, 2026-12-11)
 - [ ] #3178 Vanilla+: weapons count as weapons again (grip, throw, guard), swings at the ground are swings (Kitchen, 2026-12-11)
@@ -69,18 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3120 nanites - legs form as a swarm ball, Shift+Space six legs, ] wheel reopens the last ring (Powers, Kingdoms, 2026-12-11)
 - [ ] #3115 Open chat: drag to look around, scroll past the newest line, F1 hides it (Kitchen, 2026-12-11)
 - [ ] #3113 nanites - legs form and six legs as a loose cloud of swarm cubes (Powers, 2026-12-11)
-- [ ] #3110 nanites - legs form tail, six legs of cubes, smooth changes between forms (Powers, 2026-12-11)
-- [ ] #3108 Held heavies wind up and go on the let-go, as in Vanilla+ (Powers, 2026-12-11)
-- [ ] #3105 More weapon attacks - every weapon kind has at least four (Powers, 2026-12-10)
-- [ ] #3104 More punches - four new ones for each boxing style's string, body shots (Powers, 2026-12-10)
-- [ ] #3103 house commissions - a cellar and a deep mine under your own house (Kingdoms, 2026-12-10)
-- [ ] #3102 house commissions - plan your own house (Kingdoms, 2026-12-10)
-- [ ] #3101 house commissions - see the house before you pay (Kingdoms, 2026-12-10)
-- [ ] #3100 house commissions - pay a town's builders to put up your house (Kingdoms, 2026-12-10)
-- [ ] #3099 nanites - long punch, nanite barrage, ledge grab for Verdant and Rubber-folk (Powers, Kingdoms, 2026-12-10)
-- [ ] #3097 nanites - legs form and six-leg rise in place of the ball and wall climber (Powers, 2026-12-10)
-- [ ] #3096 ] tap repeats your last pick, Shift freefall dive, Settings page on the H menu (Powers, Kingdoms, 2026-12-10)
-- …and 1324 older ones.
+- …and 1335 older ones.
 
 ## Health
 
