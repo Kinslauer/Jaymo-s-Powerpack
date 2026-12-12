@@ -560,11 +560,14 @@ public final class MobRagdolls {
 			|| (limp.ticks < MAX_LIMP && !(limp.ticks >= MIN_LIMP && settled));
 	}
 
-	/** Puts the mob where the body lies, at rest (its own walking is held while it's limp: LimpMobMixin). */
+	/**
+	 * Puts the mob where the body lies, at rest (its own walking is held while it's limp: LimpMobMixin): under its middle,
+	 * on what its torso lies on ({@link #standY}).
+	 */
 	private static void write(Mob mob, Limp limp) {
 		double[] m = limp.body.middle();
 		Vec3 before = mob.position();
-		mob.setPos(m[0], limp.body.bottom(), m[2]);
+		mob.setPos(m[0], standY(mob, limp.body, m[0], m[2]), m[2]);
 		double jumped = before.distanceTo(mob.position());
 		if (limp.gripped && jumped > GrabDebug.JUMP) {
 			GrabDebug.LOG.info("[grab] server: held {} jumped {} blocks in a tick, {} to {} (body middle {}, bottom {}, asleep {})",
@@ -608,7 +611,7 @@ public final class MobRagdolls {
 		if (mob.isAlive()) {
 			double[] m = limp.body.middle();
 			float yaw = limp.body.yaw();
-			mob.snapTo(m[0], standY(mob, m[0], limp.body.bottom(), m[2]), m[2], yaw, mob.getXRot());
+			mob.snapTo(m[0], standY(mob, limp.body, m[0], m[2]), m[2], yaw, mob.getXRot());
 			mob.setYBodyRot(yaw);
 			mob.setYHeadRot(yaw);
 			mob.setDeltaMovement(Vec3.ZERO);
@@ -617,24 +620,30 @@ public final class MobRagdolls {
 		}
 	}
 
-	/** How far a body's feet may be lifted out of the ground it sank into as it gets up (blocks: about a step). */
+	/** How far over its torso's underside a body's feet may be lifted onto what it lies on (blocks: about a step). */
 	private static final double STAND_LIFT = 0.6;
 
 	/**
-	 * Where the feet go when a body gets up at {@code y} (its lowest point as it lay): on top of the ground it lies on.
+	 * Where the mob's feet go for a body lying at {@code x, z} (its middle): on top of the ground it lies on, found from
+	 * its lowest point up to a step over its torso's underside (RagdollBody#torsoBottom).
 	 * Andy (Vanilla+, 2026-12-11): "enemies clip through the floor on getup". The solid parts rest a hair into the floor
 	 * (the physics lets a contact sink a few thousandths), and a mob stood with its feet even a hair inside a block
 	 * falls straight through it once its own gravity is back: the game only stops a body falling onto a block top it's
-	 * above. So the feet are raised onto the top of any block its standing box sinks into, no more than a step.
+	 * above. So the feet are raised onto the top of any block its standing box sinks into.
+	 * Measured up from the torso, not the lowest limb: thrown onto a step, a body can lie on top with its legs hanging
+	 * down the side, and from its feet the step's top is more than a step up; the mob then stood (and got up) at the
+	 * foot of the step, its hitbox apart from the body lying on top and its rise drawn into the step's side. A wall it
+	 * merely lies beside is still left alone: its top is out of reach of a torso lying on the ground.
 	 */
-	static double standY(Mob mob, double x, double y, double z) {
+	static double standY(Mob mob, RagdollBody body, double x, double z) {
 		double half = mob.getDimensions(Pose.STANDING).width() / 2.0 - 1.0E-3;
-		AABB feet = new AABB(x - half, y, z - half, x + half, y + STAND_LIFT, z + half);
-		double top = y;
+		double low = body.bottom(), reach = body.torsoBottom() + STAND_LIFT;
+		AABB feet = new AABB(x - half, low, z - half, x + half, reach, z + half);
+		double top = low;
 		for (VoxelShape shape : mob.level().getBlockCollisions(mob, feet)) {
 			if (!shape.isEmpty()) {
 				double max = shape.max(Direction.Axis.Y);
-				if (max <= y + STAND_LIFT) {
+				if (max <= reach) {
 					top = Math.max(top, max);
 				}
 			}

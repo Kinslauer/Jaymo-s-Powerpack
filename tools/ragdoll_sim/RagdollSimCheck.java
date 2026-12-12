@@ -1155,6 +1155,35 @@ public final class RagdollSimCheck {
 			check("one at the blast's radius goes 10 to 15", went[1] > 7 && went[1] < 18, "went " + f(went[1]));
 		}
 
+		System.out.println("Thrown onto a step: a knocked-down mob stands where its torso lies (MobRagdolls#write, getUp)");
+		{
+			// a husk knocked up and back at a one-block step: wherever it lands, the ground under its middle is within
+			// a lift (MobRagdolls.STAND_LIFT, 0.6) over its torso's underside, where MobRagdolls#standY looks for the
+			// floor it stands on, even when its legs hang down the step's side (from them the step's top is out of reach)
+			RagdollRig husk = RagdollRig.of(RagdollRig.Shape.HUMANOID, 0.6F, 1.95F);
+			double worstTorso = 0, worstWhole = 0;
+			int landings = 0;
+			for (double sx = 0.6; sx <= 3.6; sx += 0.15) {
+				for (float yaw : new float[] {-90, 90}) {
+					World w = ground().add(sx, 64, -50, 60, 65, 50);
+					RagdollBody b = RagdollBody.standing(husk, 0, 64, 0, yaw);
+					b.setSpeed(0.25, 0.35, 0);
+					for (int t = 0; t < 140 && b.sane(); t++) {
+						b.step(w);
+						if (t >= 30 && b.asleep()) {
+							break;
+						}
+					}
+					double under = b.middle()[0] >= sx ? 65 : 64;
+					worstTorso = Math.max(worstTorso, under - b.torsoBottom());
+					worstWhole = Math.max(worstWhole, under - b.bottom());
+					landings++;
+				}
+			}
+			check("torso's underside within a lift of the ground under it", worstTorso < 0.6,
+				"worst " + f(worstTorso) + " over " + landings + " landings; lowest limb's worst " + f(worstWhole));
+		}
+
 		System.out.println(failures == 0 ? "All good." : failures + " failed.");
 		System.exit(failures == 0 ? 0 : 1);
 	}

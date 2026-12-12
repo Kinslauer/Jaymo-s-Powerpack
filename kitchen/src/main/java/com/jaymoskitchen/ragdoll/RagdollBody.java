@@ -851,6 +851,22 @@ public final class RagdollBody {
 	}
 
 	/**
+	 * The lowest the torso reaches (the undersides of its shoulders and hips, never below {@link #bottom}): what the body
+	 * rests its weight on. Draped over a ledge, the legs hang down its side while the torso lies on top, so this is the
+	 * ledge's top where {@link #bottom} is the foot of it.
+	 */
+	public double torsoBottom() {
+		double low = Double.MAX_VALUE;
+		for (int i = 0; i < 4; i++) {
+			if (!lost[i]) {
+				low = Math.min(low, y[i] - rig.radius[i]);
+			}
+		}
+		double whole = bottom();
+		return low == Double.MAX_VALUE ? whole : Math.max(low, whole);
+	}
+
+	/**
 	 * The corners of the solid parts as they lie now (x, y, z of eight corners a part), or null when the body isn't lying
 	 * as solid parts or something has moved its points since.
 	 */
