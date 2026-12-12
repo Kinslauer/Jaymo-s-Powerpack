@@ -63,9 +63,15 @@ import org.jspecify.annotations.Nullable;
  * drawn as the dot too (plain white), and goes back to the bracket the moment they see you.
  * <p>Andy (2026-12-03): "Hails should not lock your view on that character after you manually look away, it should instead
  * just leave that lock, and return to your fov. only for the lock on, and it should kick in 1.5s after looking away now".
- * Once he turns the camera off the one the social lock holds ({@link #AWAY_DEGREES}), the camera stays his and isn't eased
+ * Once he turns the camera off the one the social lock holds (out of the deadzone, {@link #DEADZONE_DEGREES}), the camera stays his and isn't eased
  * back; still looking away {@link #AWAY_TICKS} later, the social lock lets go. Turning back onto them before then keeps it.
- * A fight's lock still eases back after {@link #FREE_LOOK_TICKS}, as before.
+ * <p>Andy (Vanilla+, 2026-12-12): "No more view dragging outside a small deadzone from your target, in this clip im
+ * expeirencing an inability to hit who im looking at because of an old lockon. looking away should break the lock, while it
+ * stays magnetic within the deadzone". The lock only pulls the camera while the crosshair is within {@link #DEADZONE_DEGREES}
+ * of the point it aims at, or on the target's body ({@link #inDeadzone}). Turn the camera out of that by hand and a fight's
+ * lock lets go at once, so a swing hits whoever you look at again ({@code LockedSwings}); the social lock keeps its 1.5 s
+ * before it lets go, but never pulls you back either. A target that moves out of the deadzone by itself, while your hand is
+ * still, is still followed: only your own turning breaks it.
  */
 public final class LockOnClient {
 	static final String KEY_NAME = "key.jaymoskitchen.lock_on";
@@ -80,8 +86,13 @@ public final class LockOnClient {
 	static final float FREE_LOOK_DEGREES = 1.5F;
 	/** After he turns it himself, the camera stays his for this many ticks before easing back onto the target. */
 	static final int FREE_LOOK_TICKS = 10;
-	/** The social lock: he's looking away when the one it holds is this many degrees off the crosshair, turned by his hand. */
-	static final double AWAY_DEGREES = 20.0;
+	/** While the camera is his, it's still turning by his hand when it moved more than this many degrees in a tick. */
+	static final float HAND_STILL_DEGREES = 0.05F;
+	/**
+	 * The deadzone: the lock pulls the camera only while the crosshair is this many degrees from the point it aims at, or on
+	 * the target's body. Turned out of it by his hand, a fight's lock lets go and the social lock starts its 1.5 s.
+	 */
+	static final double DEADZONE_DEGREES = 10.0;
 	/** The social lock lets go after he's looked away this many ticks (1.5 s). */
 	static final int AWAY_TICKS = 30;
 	/** How far round a thing's box the crosshair may pass and still be "right on" it for a swap (blocks). */
@@ -410,12 +421,21 @@ public final class LockOnClient {
 		if (minecraft.gui.screen() != null || minecraft.isPaused()) {
 			return;
 		}
-		// turned by his own hand since the ease last set it: the camera is his for a moment (to put another on the crosshair)
-		if (eased && Math.abs(Mth.wrapDegrees(player.getYRot() - easedYaw)) + Math.abs(player.getXRot() - easedPitch) > FREE_LOOK_DEGREES) {
+		// turned by his own hand since the ease last set it: the camera is his for a moment
+		float handTurn = eased ? Math.abs(Mth.wrapDegrees(player.getYRot() - easedYaw)) + Math.abs(player.getXRot() - easedPitch) : 0.0F;
+		boolean turned = handTurn > FREE_LOOK_DEGREES;
+		if (turned) {
 			freeLook = FREE_LOOK_TICKS;
 		}
+		boolean outside = !inDeadzone(player, target);
+		// a fight's lock, and his hand took the crosshair out of the deadzone (a flick, or still turning while the camera
+		// is his): it lets go at once, so he hits who he looks at. Out of it with his hand still, the target moved: followed
+		if (!soft() && outside && (turned || freeLook > 0 && handTurn > HAND_STILL_DEGREES)) {
+			release(true);
+			return;
+		}
 		// the social lock, and he's turned the camera off them himself: no easing back; 1.5 s of that and it lets go
-		if (soft() && (freeLook > 0 || away > 0) && offCrosshair(player, target)) {
+		if (soft() && (freeLook > 0 || away > 0) && outside) {
 			if (++away >= AWAY_TICKS) {
 				release(true);
 				return;
@@ -444,11 +464,20 @@ public final class LockOnClient {
 		eased = true;
 	}
 
-	/** Whether {@code target}'s middle is more than {@link #AWAY_DEGREES} off where he looks. */
-	private static boolean offCrosshair(LocalPlayer player, LivingEntity target) {
-		Vec3 to = target.getBoundingBox().getCenter().subtract(player.getEyePosition());
+	/**
+	 * Whether the crosshair is in the lock's deadzone: within {@link #DEADZONE_DEGREES} of the point the lock aims at (the
+	 * region picked), or on the target's body ({@link #CROSSHAIR_SLACK} round its box), so a big one close by doesn't count
+	 * as looked away from while he's still looking at it.
+	 */
+	private static boolean inDeadzone(LocalPlayer player, LivingEntity target) {
+		Vec3 eye = player.getEyePosition();
+		Vec3 look = player.getViewVector(1.0F);
+		Vec3 to = LockOnRegions.point(target, LockOnRegions.fit(target, region), eye).subtract(eye);
 		double length = to.length();
-		return length > 1.0E-3 && to.scale(1.0 / length).dot(player.getViewVector(1.0F)) < Math.cos(Math.toRadians(AWAY_DEGREES));
+		if (length < 1.0E-3 || to.scale(1.0 / length).dot(look) >= Math.cos(Math.toRadians(DEADZONE_DEGREES))) {
+			return true;
+		}
+		return target.getBoundingBox().inflate(CROSSHAIR_SLACK).clip(eye, eye.add(look.scale(LockOn.RANGE + 2.0))).isPresent();
 	}
 
 	/** The lock's mark: a small dot on the region aimed at (Kitchen draws no bracket or region name). */
