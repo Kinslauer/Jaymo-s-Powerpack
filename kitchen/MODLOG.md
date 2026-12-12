@@ -4395,3 +4395,12 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
   `ArmedModelFeatureRendererMixin` (as before) and the new `PoseLayersLivingEntityRendererMixin`. So a weapon held in a
   fighting stance, a guard or a grapple blow follows the arm too, for players and armed mobs.
 - Built in CI; not played.
+
+## 0.8.87 (2026-12-12): A mob knocked onto a step gets up on the step, with its hitbox on its body (#3279)
+
+- Seen in a Vanilla+ clip (2026-12-12): a husk knocked up and back onto a one-block step lay on top of it while its hitbox stayed on the ground below, then stood up at the foot of the step with its body drawn half inside the step's side.
+- The cause: while a mob lies limp it is put under its body's middle but at the height of its lowest point, and gets up from there. Draped over a step's edge, the torso lies on top and the legs hang down the side, so the lowest point is the foot of the step, and the get-up's lift (at most 0.6) couldn't reach the step's top a block up.
+- Now the mob is put, limp and getting up, on top of what its torso lies on: the floor is looked for from its lowest point up to 0.6 over its torso's underside (`RagdollBody.torsoBottom`). A wall it only lies beside is still out of reach, so it isn't lifted onto one.
+- `ragdoll.MobRagdolls` (`write`, `getUp`, `standY`), `ragdoll.RagdollBody` (`torsoBottom`). Server side; players weren't affected. New check in `tools/ragdoll_sim/RagdollSimCheck` ("Thrown onto a step").
+- The other thing in the clip, a husk drawn under flat grass for about a second while its hitbox stood on top, isn't changed here: the server code doesn't explain it, and the clip was recorded minutes before the earlier floor fix (#3233) was merged, so it may be gone already.
+- Built in CI only (this machine can't reach Fabric's maven); not played.
