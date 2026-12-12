@@ -511,6 +511,40 @@ public final class Finishers {
 	public static final AttachmentType<Finish> FINISHING = AttachmentRegistry.create(JaymosPowers.id("finishing"),
 		builder -> builder.syncWith(Finish.STREAM_CODEC, AttachmentSyncPredicate.all()));
 
+	// ---- the last foe (the execution camera's film) ----------------------------------------------------------------------
+
+	/** Blocks round the executor in which another foe still in the fight keeps the execution off film. */
+	public static final double FIGHT_RANGE = 24.0;
+	/** A hostile this close (blocks), busy or not, is still in the fight. */
+	public static final double FIGHT_NEAR = 10.0;
+	/** A mob and a player count as fighting if either hit the other within this many ticks. */
+	public static final int FIGHT_TICKS = 100;
+
+	/**
+	 * Whether {@code body} is the last foe of the fight, so the execution gets the camera's scene and black bars (Andy,
+	 * 2026-12-12: "executions during combat shouldnt get a scene or letterboxing until its the last enemy in the fight").
+	 * The kill moment's rule ({@code KillMoment}), wider: no other living mob within {@link #FIGHT_RANGE} blocks that is
+	 * after a player, has traded blows with the executor within {@link #FIGHT_TICKS}, or is a hostile within
+	 * {@link #FIGHT_NEAR} blocks. One still downed but in the fight counts, so with three down only the third is filmed.
+	 * Out of a fight there are none, and every execution is filmed as before.
+	 */
+	public static boolean lastInFight(ServerPlayer player, LivingEntity body) {
+		for (Mob other : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(FIGHT_RANGE),
+			m -> m != body && m.isAlive() && !m.isSpectator())) {
+			if (other instanceof TamableAnimal tame && tame.isTame()) {
+				continue;
+			}
+			boolean hostile = other instanceof net.minecraft.world.entity.monster.Enemy;
+			boolean after = other.getTarget() instanceof Player;
+			boolean traded = other.getLastHurtByMob() == player && other.tickCount - other.getLastHurtByMobTimestamp() < FIGHT_TICKS
+				|| player.getLastHurtByMob() == other && player.tickCount - player.getLastHurtByMobTimestamp() < FIGHT_TICKS;
+			if (after || traded || hostile && other.distanceToSqr(player) < FIGHT_NEAR * FIGHT_NEAR) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	/** Rooted while it plays: walking and jumping gone (the finisher, and a downed player being finished). */
 	static final Identifier ROOT_ID = JaymosPowers.id("finisher_root"), JUMP_ID = JaymosPowers.id("finisher_jump");
 
@@ -1565,40 +1599,6 @@ public final class Finishers {
 		if (kill && p.body().isAlive() && finishable(player, p.body())) {
 			kill(level, player, p.body());
 		}
-	}
-
-	// ---- the last foe (the execution camera's film) ----------------------------------------------------------------------
-
-	/** Blocks round the executor in which another foe still in the fight keeps the execution off film. */
-	public static final double FIGHT_RANGE = 24.0;
-	/** A hostile this close (blocks), busy or not, is still in the fight. */
-	public static final double FIGHT_NEAR = 10.0;
-	/** A mob and a player count as fighting if either hit the other within this many ticks. */
-	public static final int FIGHT_TICKS = 100;
-
-	/**
-	 * Whether {@code body} is the last foe of the fight, so the execution gets the camera's scene and black bars (Andy,
-	 * 2026-12-12: "executions during combat shouldnt get a scene or letterboxing until its the last enemy in the fight").
-	 * The kill moment's rule ({@code KillMoment}), wider: no other living mob within {@link #FIGHT_RANGE} blocks that is
-	 * after a player, has traded blows with the executor within {@link #FIGHT_TICKS}, or is a hostile within
-	 * {@link #FIGHT_NEAR} blocks. One still downed but in the fight counts, so with three down only the third is filmed.
-	 * Out of a fight there are none, and every execution is filmed as before.
-	 */
-	public static boolean lastInFight(ServerPlayer player, LivingEntity body) {
-		for (Mob other : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(FIGHT_RANGE),
-			m -> m != body && m.isAlive() && !m.isSpectator())) {
-			if (other instanceof TamableAnimal tame && tame.isTame()) {
-				continue;
-			}
-			boolean hostile = other instanceof net.minecraft.world.entity.monster.Enemy;
-			boolean after = other.getTarget() instanceof Player;
-			boolean traded = other.getLastHurtByMob() == player && other.tickCount - other.getLastHurtByMobTimestamp() < FIGHT_TICKS
-				|| player.getLastHurtByMob() == other && player.tickCount - player.getLastHurtByMobTimestamp() < FIGHT_TICKS;
-			if (after || traded || hostile && other.distanceToSqr(player) < FIGHT_NEAR * FIGHT_NEAR) {
-				return false;
-			}
-		}
-		return true;
 	}
 
 	// ---- playing it out ---------------------------------------------------------------------------------------------------
