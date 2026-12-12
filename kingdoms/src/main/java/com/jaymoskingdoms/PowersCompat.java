@@ -34,6 +34,26 @@ public final class PowersCompat {
 	private PowersCompat() {
 	}
 
+	/** How much wider a ship's hull is looked for on the server, which has her a little ahead of where your game sees her. */
+	static final double SHIP_WALL_SLACK = 1.0;
+
+	/**
+	 * (Andy, 2026-12-12: climb a ship's side while she's under sail) Tells Powers' freerunning about ships' hulls
+	 * ({@code FreerunWalls.elsewhere}): a ship under sail isn't blocks in the world, so without this a cling or wall
+	 * slide never sees her side. Nothing without Powers.
+	 */
+	public static void shipWalls() {
+		try {
+			java.lang.reflect.Field field = Class.forName("com.jaymospowers.freerun.FreerunWalls").getField("elsewhere");
+			java.util.function.BiFunction<net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB,
+				java.util.List<net.minecraft.world.phys.shapes.VoxelShape>> walls = (entity, area) -> com.jaymoskingdoms.sailing.Ships.collisions(entity,
+					entity.level().isClientSide() ? area : area.inflate(SHIP_WALL_SLACK, 0.0, SHIP_WALL_SLACK), java.util.List.of());
+			field.set(null, walls);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			// (no Powers, or an older one without it)
+		}
+	}
+
 	/** Powers' {@code SeedServer.curtain(ServerLevel, BlockPos, BlockState, boolean)}, looked up once (null without Powers). */
 	private static java.lang.invoke.@Nullable MethodHandle curtain;
 	private static boolean lookedForCurtain;
