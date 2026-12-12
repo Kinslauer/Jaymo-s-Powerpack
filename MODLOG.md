@@ -14498,3 +14498,11 @@ Several powers could crash the server when one of their moves set off another in
 - **From the water**: treading water at the foot of a wall that rises over your head, Space or right-click held pulls you up out of the water against it, and you grab it once clear (three ticks out of the water, so the server sees you dry). Lower edges are still the ledge grab's.
 - `FreerunClient#tryStart`, `#waterClimb`, `Freerun#canClimbFromWater`, `LedgeClient#tryGrab`.
 - Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.33.56 (2026-12-12): Climb a ship's side while she's under sail (#3244)
+
+- Andy (2026-12-12), picked on the climb picks page: climb the side of a ship under sail and be carried along with her.
+- A ship under sail isn't blocks in the world, so the cling, wall slide, wall kick and wall run never saw her hull: you slid off her as if she wasn't there. They now ask Kingdoms for her hull too (`FreerunWalls#elsewhere`, set by Kingdoms; nothing without it), through `FreerunWalls#free` in `WebWallRun#wallAt`, `FreerunWalls#wallAtBox` and `Freerun#climbable`. Her planks hold like any wall.
+- At her top there's no ledge to hang from yet (the ledge grab only knows world blocks): climbing on with Space or forward held, you scramble over her side onto the deck, as at the top of any wall with no ledge.
+- Kingdoms' side (her hull, and carrying you along as you cling) is its own PR.
+- Built in CI only (this machine can't reach Fabric's maven); not played.

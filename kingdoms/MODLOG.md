@@ -24704,3 +24704,11 @@ Andy (2026-12-11, clip): "ancient trader doesnt have a real boat". His answers o
 - **Hails**: spoken lines (compliment, encourage, joke, tease, mock, insult, defuse, apologise, and every question or request) to someone who doesn't share your tongue get that answer instead, and only their tone carries: a warm line eases their tension a quarter point, an insult or a mock puts a quarter of the usual rise on. Greeting, waving, thanks, laughing, a rude gesture, standing down, taking a hand, handing over and animal hails work as before. Illagers count as sharing a tongue once you can talk with them (halting).
 - `Languages.notUnderstood`/`sharesTongue`/`people`, `Hails.SPOKEN`/`misheard`, lang `parts/not-understood.json`.
 - Built in CI; not played.
+
+## 0.19.75 (2026-12-12): Climb a ship's side while she's under sail (with Powers) (#3245)
+
+- Andy (2026-12-12), picked on the climb picks page: climb the side of a ship under sail and be carried along with her.
+- Powers' freerunning now asks for her hull (`PowersCompat#shipWalls` sets `FreerunWalls.elsewhere` to `Ships#collisions`), so a cling, wall slide or wall kick holds to her side while she sails. The server looks a block wider, as it has her a little ahead of where your game sees her.
+- In the air against her side (clinging, or a moment off it) she carries you along as she carries those on her deck (`ShipClient#clinging`), up to 1.2 blocks out from her. Not when swimming beside her or flying.
+- Needs Powers' side (its own PR); nothing changes without Powers.
+- Built in CI only (this machine can't reach Fabric's maven); not played.
