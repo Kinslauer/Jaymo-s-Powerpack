@@ -14,7 +14,6 @@ Creatures' horse.
 Patterns (dapples, pinto, leopard spots, the dorsal stripe, socks) are laid in the horse's own space, so they run on
 from one box to the next. Seeded, so every run draws the same pixels. Previews go to /tmp/claude-0/horses/.
 Run from kingdoms/: python3 -I tools/gen_horses.py"""
-import colorsys
 import json
 import math
 import os
@@ -602,40 +601,47 @@ def skeleton(pxs, seed):
     return out
 
 
-def zombie(pxs, seed):
-    hidec, hairc = (102, 116, 86), (52, 46, 40)
+ZOMBIE_HIDES = {
+    "rotten": ((125, 111, 82), (81, 75, 55)),
+    "pale": ((186, 187, 194), (115, 121, 151)),
+    "mottled": ((145, 88, 56), (99, 105, 54)),
+}
+
+
+def zombie(pxs, seed, coat="rotten"):
+    hide, patch = ZOMBIE_HIDES[coat]
     out = {}
     for x in pxs:
-        c, f, w, q = x.cube, x.face, x.w, x.q
+        c, f, w = x.cube, x.face, x.w
         r = c.region
+        step = 4 if f == "top" else 0 if f == "bottom" else 3 if x.t < 0.28 else 2 if x.t < 0.8 else 1
         if c.kind in ("saddle", "strap", "iron", "rein", "headstall"):
             p = tack(x)
             if p:
                 out[(x.X, x.Y)] = p
             continue
         if c.kind == "hair":
-            if ragged(x, seed, start=0.4, holes=0.8) or vnoise3(w, 2.0, seed + 5) > 0.62:
+            if along(x) > 0.48 + 0.48 * h3(x.X//3, x.Y//5, 7, seed):
                 continue
-            col = shade(hairc, int((strand(x, seed) - 0.5) * 18))
-            out[(x.X, x.Y)] = light(x, col, 0.6) + (255,)
-            continue
-        if c.kind == "hoof":
-            out[(x.X, x.Y)] = light(x, shade((48, 44, 38), int(12 * (h3(x.X, x.Y, 16, seed) - 0.5)))) + (255,)
-            continue
-        n = vnoise3(w, 3.0, seed)
-        col = mix(hidec, (70, 82, 58), 0.6) if n > 0.6 else hidec
-        col = shade(col, int((h3(x.X, x.Y, 17, seed) - 0.5) * 14))
-        if r in ("muzzle", "lip"):
-            col = mouth(x, mix(col, (120, 118, 104), 0.3), (78, 70, 64))
-        # the ribs show through a torn flank
-        if r == "body" and f == "a" and ((w[2] + 2) / 4.0) ** 2 + ((w[1] - 7.5 + hr.LIFT) / 2.2) ** 2 < 0.6 + 0.6 * vnoise3(w, 1.5, seed + 3):
-            col = BONE if (w[2] % 1.6) < 0.8 else (92, 22, 22)
-        elif r in BODY_REGIONS + ("leg_a", "head") and nearest(w, 4.5, seed + 9)[0] < 0.55:
-            col = (128, 30, 28) if nearest(w, 4.5, seed + 9)[0] < 0.35 else (70, 34, 28)  # wounds
-        e = eye(x)
-        if e:
-            col = (196, 206, 186) if e != 1 else shade(col, -24)
-        out[(x.X, x.Y)] = light(x, col) + (255,)
+            col = (61, 43, 43)
+        elif c.kind == "hoof":
+            col = (50, 36, 37)
+        else:
+            # Broad patches cross box seams. Bone and the wound stay the same on all coats.
+            col = patch if vnoise3(w, 3.0, seed) > (0.54 if coat == "mottled" else 0.65) else hide
+            if r in ("muzzle", "lip"):
+                col = mouth(x, col, (78, 51, 50))
+            elif r == "body" and f == "a" and ((w[2]+2)/4)**2 + ((w[1]-7.5+hr.LIFT)/2.2)**2 < 0.95:
+                col = (233, 203, 150) if (w[2] + 0.12*(w[1]-7.5+hr.LIFT)**2) % 1.6 < 0.85 else (92, 22, 32)
+            elif r in BODY_REGIONS + ("leg_a", "head"):
+                distance = nearest(w, 4.5, seed + 9)[0]
+                if distance < 0.75:
+                    col = (150, 46, 39) if distance < 0.48 else (72, 30, 33)
+            e = eye(x)
+            if e:
+                col = (201, 230, 224) if e != 1 else (43, 28, 38)
+                step = 4 if e == 3 else 3
+        out[(x.X, x.Y)] = clamp(scale(col, (0.52, 0.7, 0.89, 1, 1.17)[step])) + (255,)
     return out
 
 
@@ -672,32 +678,11 @@ def undead(pxs):
             return shade((78, 110, 46), rnd.choice((-14, 0, 0, 12, 22)))
         return mix(c, (196, 188, 156), 0.2)
 
-    rotten = zombie(pxs, 202)
-
-    def sat(c):
-        return colorsys.rgb_to_hsv(*(v / 255 for v in c))[1]
-
-    def pale(c, n, rnd):
-        if sat(c) > 0.45 and c[0] > c[1]:
-            return c  # wounds stay red
-        g = lum(c) / 110
-        out = tuple(v * g for v in (150, 160, 172))
-        return mix(out, (110, 116, 140), 0.35) if n > 0.6 else out
-
-    def mottled(c, n, rnd):
-        if sat(c) > 0.45 and c[0] > c[1]:
-            return c
-        g = lum(c) / 100
-        out = tuple(v * g for v in (112, 86, 60))
-        return mix(out, (106, 128, 66), 0.8) if n > 0.58 else out
-
     return {
         "skeleton/bone": bone,
         "skeleton/sooty": keep_tack(bone, recolour(bone, sooty, 103)),
         "skeleton/mossy": keep_tack(bone, recolour(bone, mossy, 104)),
-        "zombie/rotten": rotten,
-        "zombie/pale": keep_tack(rotten, recolour(rotten, pale, 203)),
-        "zombie/mottled": keep_tack(rotten, recolour(rotten, mottled, 204)),
+        **{"zombie/" + coat: zombie(pxs, 202, coat) for coat in ZOMBIE_HIDES},
     }
 
 
