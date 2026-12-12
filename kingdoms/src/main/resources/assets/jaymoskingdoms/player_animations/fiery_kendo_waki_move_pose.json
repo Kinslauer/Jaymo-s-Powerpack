@@ -1,0 +1,49 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "fiery_kendo_waki_move_pose": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "torso": {
+     "rotation": [
+      0.0,
+      -5.0,
+      0.0
+     ]
+    },
+    "right_arm": {
+     "rotation": [
+      19.0253,
+      -4.6365,
+      22.0328
+     ],
+     "position": [
+      0.019,
+      -0.0,
+      -0.4358
+     ]
+    },
+    "left_arm": {
+     "rotation": [
+      -1.9944,
+      -1.5642,
+      71.8129
+     ],
+     "position": [
+      -6.5855,
+      -1.1405,
+      -0.8213
+     ]
+    },
+    "right_item": {
+     "rotation": [
+      43.0157,
+      -176.7355,
+      0.0
+     ]
+    }
+   }
+  }
+ }
+}

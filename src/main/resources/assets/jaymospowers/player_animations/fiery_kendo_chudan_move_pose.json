@@ -1,0 +1,49 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "fiery_kendo_chudan_move_pose": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "torso": {
+     "rotation": [
+      0.0,
+      -5.0,
+      0.0
+     ]
+    },
+    "right_arm": {
+     "rotation": [
+      -41.0372,
+      -4.9503,
+      8.1095
+     ],
+     "position": [
+      0.019,
+      -0.0,
+      -0.4358
+     ]
+    },
+    "left_arm": {
+     "rotation": [
+      -8.2961,
+      -2.4986,
+      60.0809
+     ],
+     "position": [
+      -5.988,
+      -2.3798,
+      -1.544
+     ]
+    },
+    "right_item": {
+     "rotation": [
+      21.4243,
+      5.0064,
+      0.0
+     ]
+    }
+   }
+  }
+ }
+}

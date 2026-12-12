@@ -29,5 +29,7 @@ abstract class BackpackAvatarRendererMixin {
 		com.jaymospowers.client.costume.HoodedCloakLayer.extract(entity, state);
 		// weapons in their set places on the body
 		com.jaymospowers.client.armory.BodyWeaponsLayer.extract(entity, state);
+		// a katana's scabbard at the hip, and in Iai the hand empty while the blade is home
+		com.jaymospowers.client.armory.KatanaSheathLayer.extract(entity, state);
 	}
 }

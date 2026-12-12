@@ -292,6 +292,10 @@ public final class FieryCombatClient {
 		// (a player's grip, or a master NPC's: unswapped it is the weapon's own)
 		com.jaymospowers.combat.Armed.Kind grip = Grip.kind(entity);
 		boolean both = grip == com.jaymospowers.combat.Armed.Kind.TWO_HAND || grip == com.jaymospowers.combat.Armed.Kind.POLE;
+		if (com.jaymospowers.combat.KatanaForms.isKatana(main)) {
+			// a katana's own two stances: Iai in one hand, Kendo (its guard) in both
+			return both ? "kendo_" + com.jaymospowers.combat.KatanaForms.kamae(entity) : "iai";
+		}
 		return switch (kind) {
 			case DAGGER -> both ? weapon : "dagger";
 			case CLAW -> "claw";

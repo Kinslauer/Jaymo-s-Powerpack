@@ -10,7 +10,8 @@ import net.minecraft.world.item.ItemStack;
  * master NPC makes the same choice as it fights, every {@link #RETHINK_MIN} to {@link #RETHINK_MAX} ticks, and the
  * choice is told to everyone through Powers' own {@code Grip#SWAPPED}, so its stance and its bind technique follow the
  * grip as a player's do. Its blows then take the grip's pace and weight ({@link #TWO_PACE}, {@link #ONE_PACE}; Powers'
- * numbers). Anyone else, or a master out of a fight, holds each weapon in its own grip.
+ * numbers). Anyone else, or a master out of a fight, holds each weapon in its own grip. A katana is the exception: its
+ * grip is its stance, so a master in a fight holds it in one hand (Iai) and everyone else in both (Kendo).
  */
 final class NpcGrip {
 	/** Powers' {@code Grip}: two hands on a one-hander, one hand on a great weapon (times its swing and its blow). */
@@ -27,6 +28,15 @@ final class NpcGrip {
 	/** (FightStances, every AI step of a person in a fight) a master thinks about its grip; anyone else lets it go. */
 	static void aiStep(Mob mob, boolean fighting) {
 		if (!PowersCompat.gripAvailable()) {
+			return;
+		}
+		ItemStack main = mob.getMainHandItem();
+		if ("katana".equals(BetterCombatBridge.category(main))) {
+			// (Kinslauer's pick, 2026-12-12) a katana's grip is its stance: a master swordsman in a fight draws from the
+			// scabbard (Iai, one hand); anyone else fights Kendo (both hands)
+			boolean bothOwn = Blows.twoHanded(main);
+			boolean iai = fighting && FightSkill.atLeast(mob, FightSkill.MASTER);
+			PowersCompat.gripSwapped(mob, iai ? bothOwn : !bothOwn && mob.getOffhandItem().isEmpty());
 			return;
 		}
 		if (!fighting || !FightSkill.atLeast(mob, FightSkill.MASTER) || !switchable(mob)) {
