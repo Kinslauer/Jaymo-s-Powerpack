@@ -397,7 +397,7 @@ public final class FreerunClient {
 			}
 		}
 		if (!WebWallRun.wallAt(player.level(), player, face, REACH)) {
-			if (upHeld && player.level().noCollision(player, player.getBoundingBox().move(0.0, 0.6, 0.0))) {
+			if (upHeld && FreerunWalls.free(player.level(), player, player.getBoundingBox().move(0.0, 0.6, 0.0))) {
 				// the wall ran out under the hands with no ledge to catch: a scramble up and over it
 				scramble(player, face);
 				return;
@@ -815,7 +815,7 @@ public final class FreerunClient {
 		}
 		boolean touching = WebWallRun.wallAt(player.level(), player, face, 0.12);
 		if (!touching && !FreerunWalls.wallNear(player.level(), player, face)) {
-			if (!upSliding && player.level().noCollision(player, player.getBoundingBox().move(0.0, 0.6, 0.0))) {
+			if (!upSliding && FreerunWalls.free(player.level(), player, player.getBoundingBox().move(0.0, 0.6, 0.0))) {
 				scramble(player, face);
 			} else {
 				letGo(player);
