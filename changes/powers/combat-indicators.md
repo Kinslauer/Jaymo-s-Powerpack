@@ -1,0 +1,5 @@
+# Incoming-blow arrows round the lock mark, warnings at the screen's edges
+- **Your lock's blow** (Andy, after The Blood of Dawnwalker and God of War Ragnarok, ideas only): the five cue dots close on the lock bracket instead of the crosshair, and its arrow forms just outside it: a high blow's up arrow over the mark, a low blow's down arrow under it, a middle blow's line on the side the foe's weapon comes from. Colours, the gold perfect-parry window and the pulse for a second blow are as before.
+- **Every other blow** (anyone you aren't locked onto, or your lock while the mark is off screen): the dots show at the screen's edge, round it like a compass (ahead at the top, behind at the bottom, the sides at the sides), sliding in and closing up as the blow comes, and gather into the blow's arrow just inside the edge. A blow from behind or off the screen can now be seen.
+- `client/combat/IncomingBlowsClient` (aroundMark, atEdge, weaponSide), `client/LockOnClient` (markX, markY).
+- Built in CI only; not played. Same change as Kitchen's.

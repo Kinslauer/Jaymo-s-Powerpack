@@ -26,12 +26,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3fc;
 
 /**
  * The incoming-blow cue on this side (see {@link IncomingBlows}): for a player's swing, the star at their weapon hand and
- * the warning bell (only you get them); for every blow coming at you, an arc of dots round the crosshair on the side it
- * comes from (top: in front of you, bottom: behind), closing on the crosshair as it comes in. White: parry it. Yellow: can't be blocked, parry it or dodge. Red: too
- * heavy, block or dodge. Gold in its last {@link Guard#PERFECT_TICKS} (more while locked on to the one swinging): raise
+ * the warning bell (only you get them); for every blow coming at you, five dots that close in as it comes. White: parry
+ * it. Yellow: can't be blocked, parry it or dodge. Red: too heavy, block or dodge. Gold in its last {@link Guard#PERFECT_TICKS} (more while locked on to the one swinging): raise
  * the guard while it's gold for a perfect parry; any time before that is still a parry. The close is brought forward by
  * your own ping (up to {@link #MAX_PING_TICKS}), since your guard reaches the server that much later.
  * <p>
@@ -42,15 +42,34 @@ import net.minecraft.world.phys.Vec3;
  * <p>
  * Andy (2026-12-12): "I also need the arrow to form from the existing indicator particles near the crosshair". A mob's
  * blow shows its line beside its star as a shape ({@link TellShapeParticle}: an up arrow for high, a down arrow for low,
- * a straight line across for the middle); the cue's dots gather into the same shape as that one does, on the side the
- * blow comes from, upright, and set with it. A blow with no shape (a player's swing) keeps the arc.
+ * a straight line across for the middle); the cue's dots gather into the same shape as that one does, upright, and set
+ * with it. A blow with no shape (a player's swing) keeps its dots.
+ * <p>
+ * Andy (2026-12-12, after The Blood of Dawnwalker and God of War Ragnarok, ideas only): "our arrows should form around the
+ * lock crosshair, and the current particles can form around the edges of the screen to tip players to incoming attacks".
+ * Where the cue is drawn:
+ * <ul>
+ * <li>The blow of the one you're locked onto, while its mark is on the screen ({@link LockOnClient#markX}): an arc round
+ * the mark, closing from {@link #LOCK_START} to {@link #LOCK_END}, and its arrow forms just outside it: a high blow's
+ * over the mark, a low blow's under it, and a middle blow's line (or a player's swing, which has none) on the side their
+ * weapon comes from as you see it ({@link #weaponSide}).</li>
+ * <li>Every other blow (anyone else's, or your lock's while the mark is off the screen): at the screen's edge, round it
+ * like a compass as the crosshair's dots were (top: in front of you, bottom: behind, the sides: left and right). The
+ * dots lie along the edge, sliding in from {@link #EDGE_START} to {@link #EDGE_END} and closing up as the blow comes,
+ * and gather into its arrow {@link #EDGE_SHAPE_IN} in from the edge. So a blow from behind or off the screen is seen.</li>
+ * </ul>
  */
 public final class IncomingBlowsClient {
-	/** The arc's radius as the cue starts and as the blow lands (pixels). */
-	static final float START_RADIUS = 34.0F, END_RADIUS = 11.0F;
-	/** Its dots: how many, how far apart (degrees), and their size (pixels). */
+	/** The arc's radius round the lock mark as the cue starts and as the blow lands (pixels; clear of Powers' bracket). */
+	static final float LOCK_START = 30.0F, LOCK_END = 16.0F;
+	/** Its dots: how many, how far apart round the mark (degrees), and their size (pixels). */
 	static final int DOTS = 5, DOT_SIZE = 3;
-	static final float DOT_STEP = 11.0F;
+	static final float DOT_STEP = 15.0F;
+	/**
+	 * At the screen's edge: how far in from it the dots lie as the cue starts and as the blow lands, how far apart they
+	 * are then and then, and how far in the middle of the arrow they gather into sits (pixels).
+	 */
+	static final float EDGE_START = 2.0F, EDGE_END = 9.0F, EDGE_SPREAD_START = 16.0F, EDGE_SPREAD_END = 7.0F, EDGE_SHAPE_IN = 14.0F;
 	/** How long the arc lingers after the blow, flashing (ticks). */
 	static final int LINGER = 3;
 	/** At most this many cues at once (the oldest go). */
@@ -60,7 +79,7 @@ public final class IncomingBlowsClient {
 	static final int WHITE = 0xFFFFFF, RED = 0xE02020, GOLD = 0xFFC940, YELLOW = AttackTells.YELLOW_TELL_COLOR, SHADOW = 0x000000;
 	/** A blow landing this soon (ticks) after another's pulses; the pulse's period (ticks) and the ring's size (pixels). */
 	static final int CLOSE_TICKS = 6, PULSE_PERIOD = 4, RING = 4;
-	/** The shape's dot spacing, and how much further out than the arc it sits so it clears the crosshair (pixels). */
+	/** The shape's dot spacing, and how much further out than the arc round the lock mark it sits, clear of the mark (pixels). */
 	static final float SHAPE_GAP = 5.0F, SHAPE_CLEAR = 8.0F;
 	/**
 	 * Where each of the arc's dots goes in the line's shape (across, down; in {@link #SHAPE_GAP}s), its middle dot the
@@ -175,21 +194,20 @@ public final class IncomingBlowsClient {
 			return;
 		}
 		float partial = delta.getGameTimeDeltaPartialTick(false);
-		float cx = graphics.guiWidth() / 2.0F, cy = graphics.guiHeight() / 2.0F;
+		int w = graphics.guiWidth(), h = graphics.guiHeight();
 		float yaw = player.getViewYRot(partial);
 		Vec3 eye = player.getEyePosition(partial);
 		LivingEntity locked = LockOnClient.locked();
+		// the lock's mark this frame (drawn before the crosshair, so before this), or none
+		boolean marked = locked != null && LockOnClient.markX >= 0;
+		float[] xs = new float[DOTS], ys = new float[DOTS];
 		for (Cue cue : CUES) {
 			Entity attacker = minecraft.level.getEntity(cue.attacker());
 			if (attacker == null) {
 				continue;
 			}
-			Vec3 to = attacker.getEyePosition(partial).subtract(eye);
-			// 0: straight ahead (drawn above the crosshair), clockwise round to behind (below)
-			float bearing = (float) Math.toDegrees(Mth.atan2(to.z, to.x)) - 90.0F - yaw;
 			float elapsed = now - cue.start() + partial;
 			float share = Mth.clamp(elapsed / cue.ticks(), 0.0F, 1.0F);
-			float radius = Mth.lerp(share, START_RADIUS, END_RADIUS);
 			Guard.Shown shown = player.getAttached(Guard.SHOWN);
 			int keen = shown != null ? shown.keen() : 0;
 			int perfect = Guard.PERFECT_TICKS[keen] + (locked != null && locked.getId() == cue.attacker() ? Guard.LOCK_PERFECT_BONUS[keen] : 0);
@@ -208,27 +226,98 @@ public final class IncomingBlowsClient {
 			int alpha = landed ? (((int) elapsed & 1) == 0 ? 255 : 90) : Math.round(Mth.lerp(share, 220.0F, 255.0F));
 			// a second blow close behind another pulses: a dot bigger every other beat, and a ring round the middle one
 			boolean pulse = !landed && second(cue) && ((int)(elapsed / (PULSE_PERIOD / 2.0F)) & 1) == 0;
-			int swell = pulse ? 1 : 0;
-			// the blow's line shape, as far as it has gathered beside the star (none: the arc as ever)
+			// the blow's line shape, as far as it has gathered beside the star (none: the dots stay as they are)
 			float form = TellShapeParticle.formed(cue.attacker(), partial);
 			int line = TellShapeParticle.line(cue.attacker());
-			float[][] shape = line == GuardStances.HIGH ? UP : line == GuardStances.LOW ? DOWN : ACROSS;
-			float side = (float) Math.toRadians(bearing);
-			float sx = cx + Mth.sin(side) * (radius + SHAPE_CLEAR), sy = cy - Mth.cos(side) * (radius + SHAPE_CLEAR);
-			for (int i = 0; i < DOTS; i++) {
-				float angle = (float) Math.toRadians(bearing + (i - (DOTS - 1) / 2.0F) * DOT_STEP);
-				float ax = cx + Mth.sin(angle) * radius, ay = cy - Mth.cos(angle) * radius;
-				if (form > 0.0F) {
-					ax = Mth.lerp(form, ax, sx + shape[i][0] * SHAPE_GAP);
-					ay = Mth.lerp(form, ay, sy + shape[i][1] * SHAPE_GAP);
-				}
-				int x = Math.round(ax) - DOT_SIZE / 2, y = Math.round(ay) - DOT_SIZE / 2;
-				int middle = (i == DOTS / 2 ? 1 : 0) + swell;
-				graphics.fill(x - 1 - middle, y - 1 - middle, x + DOT_SIZE + 1 + middle, y + DOT_SIZE + 1 + middle, alpha << 24 | SHADOW);
-				graphics.fill(x - middle, y - middle, x + DOT_SIZE + middle, y + DOT_SIZE + middle, alpha << 24 | rgb);
-				if (pulse && i == DOTS / 2) {
-					ring(graphics, x + DOT_SIZE / 2, y + DOT_SIZE / 2, DOT_SIZE / 2 + middle + RING, alpha << 24 | rgb);
-				}
+			float[][] shape = form < 0.0F ? null : line == GuardStances.HIGH ? UP : line == GuardStances.LOW ? DOWN : ACROSS;
+			if (marked && locked.getId() == cue.attacker()) {
+				aroundMark(xs, ys, shape, line, attacker, share, form, partial);
+			} else {
+				// 0: straight ahead (the top edge), clockwise round to behind (the bottom)
+				Vec3 to = attacker.getEyePosition(partial).subtract(eye);
+				float bearing = (float) Math.toDegrees(Mth.atan2(to.z, to.x)) - 90.0F - yaw;
+				atEdge(xs, ys, shape, bearing, w, h, share, form);
+			}
+			dots(graphics, xs, ys, rgb, alpha, pulse);
+		}
+	}
+
+	/**
+	 * The cue round the lock mark: an arc on the line's side of the mark ({@link #weaponSide} for a middle blow or none),
+	 * closing on it, gathering into its arrow just outside the arc.
+	 */
+	private static void aroundMark(float[] xs, float[] ys, float[][] shape, int line, Entity attacker, float share, float form, float partial) {
+		float mx = LockOnClient.markX, my = LockOnClient.markY;
+		float facing = shape != null && line == GuardStances.HIGH ? 0.0F : shape != null && line == GuardStances.LOW ? 180.0F
+			: 90.0F * weaponSide(attacker, partial);
+		float radius = Mth.lerp(share, LOCK_START, LOCK_END);
+		float side = (float) Math.toRadians(facing);
+		float sx = mx + Mth.sin(side) * (radius + SHAPE_CLEAR), sy = my - Mth.cos(side) * (radius + SHAPE_CLEAR);
+		for (int i = 0; i < DOTS; i++) {
+			float angle = (float) Math.toRadians(facing + (i - (DOTS - 1) / 2.0F) * DOT_STEP);
+			xs[i] = mx + Mth.sin(angle) * radius;
+			ys[i] = my - Mth.cos(angle) * radius;
+			if (shape != null && form > 0.0F) {
+				xs[i] = Mth.lerp(form, xs[i], sx + shape[i][0] * SHAPE_GAP);
+				ys[i] = Mth.lerp(form, ys[i], sy + shape[i][1] * SHAPE_GAP);
+			}
+		}
+	}
+
+	/**
+	 * The side of the screen the attacker's weapon hand is on as you see it: 1 your right, -1 your left (their main arm,
+	 * from the way their head faces, against the camera's left).
+	 */
+	static int weaponSide(Entity attacker, float partial) {
+		float headYaw = attacker instanceof LivingEntity living ? living.getYHeadRot() : attacker.getYRot();
+		Vec3 facing = Vec3.directionFromRotation(0.0F, headYaw);
+		boolean right = !(attacker instanceof LivingEntity body) || body.getMainArm() == HumanoidArm.RIGHT;
+		// a body's right hand lies toward (facing.z, -facing.x)
+		Vec3 hand = new Vec3(facing.z, 0.0, -facing.x).scale(right ? 1.0 : -1.0);
+		Vector3fc left = Minecraft.getInstance().gameRenderer.mainCamera().leftVector();
+		return hand.x * left.x() + hand.z * left.z() > 0.0 ? -1 : 1;
+	}
+
+	/**
+	 * The cue at the screen's edge toward {@code bearing} (0 the top, clockwise): the dots along the edge, sliding in and
+	 * closing up, gathering into its arrow (upright) {@link #EDGE_SHAPE_IN} in from it.
+	 */
+	private static void atEdge(float[] xs, float[] ys, float[][] shape, float bearing, int w, int h, float share, float form) {
+		float inset = Mth.lerp(share, EDGE_START, EDGE_END), spread = Mth.lerp(share, EDGE_SPREAD_START, EDGE_SPREAD_END);
+		float dx = Mth.sin((float) Math.toRadians(bearing)), dy = -Mth.cos((float) Math.toRadians(bearing));
+		float t = edge(dx, dy, w, h, inset), ts = edge(dx, dy, w, h, EDGE_SHAPE_IN);
+		float px = w / 2.0F + dx * t, py = h / 2.0F + dy * t;
+		float sx = w / 2.0F + dx * ts, sy = h / 2.0F + dy * ts;
+		// along a side edge the dots run up and down, along the top or bottom across
+		boolean side = Math.abs(dx) * (h / 2.0F - inset) > Math.abs(dy) * (w / 2.0F - inset);
+		for (int i = 0; i < DOTS; i++) {
+			float k = (i - (DOTS - 1) / 2.0F) * spread;
+			xs[i] = Mth.clamp(px + (side ? 0.0F : k), inset, w - inset);
+			ys[i] = Mth.clamp(py + (side ? k : 0.0F), inset, h - inset);
+			if (shape != null && form > 0.0F) {
+				xs[i] = Mth.lerp(form, xs[i], sx + shape[i][0] * SHAPE_GAP);
+				ys[i] = Mth.lerp(form, ys[i], sy + shape[i][1] * SHAPE_GAP);
+			}
+		}
+	}
+
+	/** How far from the middle of a {@code w} by {@code h} screen the way ({@code dx}, {@code dy}) meets its edge {@code inset} in. */
+	private static float edge(float dx, float dy, int w, int h, float inset) {
+		float tx = Math.abs(dx) > 1.0E-4F ? (w / 2.0F - inset) / Math.abs(dx) : Float.MAX_VALUE;
+		float ty = Math.abs(dy) > 1.0E-4F ? (h / 2.0F - inset) / Math.abs(dy) : Float.MAX_VALUE;
+		return Math.min(tx, ty);
+	}
+
+	/** The cue's five dots, the middle one bigger, each on a dark edge; with {@code pulse}, a beat bigger and a ring round the middle. */
+	private static void dots(GuiGraphicsExtractor graphics, float[] xs, float[] ys, int rgb, int alpha, boolean pulse) {
+		int swell = pulse ? 1 : 0;
+		for (int i = 0; i < DOTS; i++) {
+			int x = Math.round(xs[i]) - DOT_SIZE / 2, y = Math.round(ys[i]) - DOT_SIZE / 2;
+			int middle = (i == DOTS / 2 ? 1 : 0) + swell;
+			graphics.fill(x - 1 - middle, y - 1 - middle, x + DOT_SIZE + 1 + middle, y + DOT_SIZE + 1 + middle, alpha << 24 | SHADOW);
+			graphics.fill(x - middle, y - middle, x + DOT_SIZE + middle, y + DOT_SIZE + middle, alpha << 24 | rgb);
+			if (pulse && i == DOTS / 2) {
+				ring(graphics, x + DOT_SIZE / 2, y + DOT_SIZE / 2, DOT_SIZE / 2 + middle + RING, alpha << 24 | rgb);
 			}
 		}
 	}
