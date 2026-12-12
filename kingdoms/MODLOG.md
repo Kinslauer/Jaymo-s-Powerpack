@@ -24742,3 +24742,10 @@ Built in CI; not played.
 
 - **Camp sleepers**: someone lying or dozing at a camp counts as asleep for Jaymo's Powers' stealth kills, so they can be taken from any side. CampNights shares its asleep check with Powers through Fabric's object share; nothing changes without Powers.
 - Built; not played.
+
+## 0.19.80 (2026-12-12): Illagers greet an illager-born as one of their own (#3264)
+
+- **Talk**: an illager talks with an illager-born player as kin: the talk card opens at peace and Friendly, with no parley (calm, pay, bluff), and its trust counts toward prices and Talk Them Round. Striking one of them ends it for a while, as their grudge already did in a fight.
+- **Hails**: a greeting, compliment or calming word to an illager is answered with a kin's greeting instead of a parley that could fail and set it on you.
+- `IllagerBlood.kin`, `IllagerTalk.regard`/`atPeace`/`kinGreeting`, `Hails.parley`.
+- Built; not played.
