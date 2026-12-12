@@ -2,6 +2,11 @@
 
     python3 -I tools/gen_katana_forms.py            (from the repo root)
 
+The second page (2026-12-12): three kneeling forms (kneel_mae, the draw across and the rise to cut down; kneel_ushiro, the
+turn on the knee and the cut behind; kneel_uke, a blow slid off the blade from the knee and cut back) and the blade lock
+(blade_lock hilt to hilt, lock_push, and the winner's hiki_men and hiki_do backing off), written without the katana_form.
+prefix since any two swords lock (HiltLock, FieryCombatClient).
+
 Kinslauer's picks (2026-12-12, katana stances page): every blow of the Iai string is drawn from the scabbard (1 a draw
 cut across, 2 a rising draw, 3 straight up and down, 4 both hands for the finishing cut, then the flick and the click
 home); Kendo's strikes are men, kote, do and tsuki, with kaeshi-do and suriage-men after a perfect parry. The ideas are
@@ -20,11 +25,13 @@ COIL = dict(torso=[8, -35, 0], right_arm=[-48, -52, 30], left_arm=[-52, 22, -30]
 COIL_ITEM = ([-10, 6, 14], [0.22, 0.28, -0.28])
 
 
-def clip(length, keys, item=None, loop="once"):
-    """keys: [(t, {bone: rotation})], each bone eased from 0 at the start to 0 at the end; item: [(t, rot, pos)]."""
+def clip(length, keys, item=None, loop="once", end=None):
+    """keys: [(t, {bone: rotation})], each bone eased from 0 at the start to 0 at the end (or to the frame {@code end});
+    item: [(t, rot, pos)]. A leg or the head is in the clip only if some frame moves it."""
     bones = {}
-    for t, frame in [(0.0, {})] + keys + [(length, {})]:
-        for bone in ("torso", "right_arm", "left_arm"):
+    names = ["torso", "right_arm", "left_arm"] + sorted({b for _, f in keys for b in f} - {"torso", "right_arm", "left_arm"})
+    for t, frame in [(0.0, {})] + keys + [(length, end or {})]:
+        for bone in names:
             bones.setdefault(bone, {"rotation": {}})["rotation"][str(round(t, 4))] = list(frame.get(bone, Z))
     if item:
         rot, pos = {}, {}
@@ -89,6 +96,40 @@ CLIPS = {
     "kendo_suriage_men": clip(0.42, [(0.1, dict(**both(-120, -20))), (0.2, dict(torso=[-8, 0, 0], **both(-170))),
                                      (0.3, dict(torso=[10, 0, 0], **both(-100)))],
                               [(0.1, [-15, -20, 0], [0.0, -0.1, -0.2]), (0.3, [8, 0, 0], [0.0, 0.0, -0.3])]),
+    # kneeling, in front: the draw across from the knee, then up onto the foot to cut down with both hands
+    "kneel_mae": clip(0.7, [(0.07, COIL), (0.2, dict(torso=[0, 35, 0], right_arm=[-85, 40, -40], left_arm=[-35, -10, -20])),
+                            (0.38, dict(torso=[-10, 0, 0], **both(-170))), (0.5, dict(torso=[25, 0, 0], **both(-55))),
+                            (0.6, dict(torso=[20, 0, 0], **both(-55)))],
+                      [(0.07,) + COIL_ITEM, (0.2, [0, 38, -30], [0.5, -0.1, -0.5]), (0.38, [0, 0, 0], [0.0, -0.2, 0.0]),
+                       (0.5, [12, 0, 0], [0.0, 0.0, -0.35])]),
+    # kneeling, a foe behind: the hips turned round on the knee and the blade drawn out behind on the right
+    "kneel_ushiro": clip(0.5, [(0.08, COIL), (0.22, dict(torso=[5, 80, 0], right_arm=[-90, 80, -40], left_arm=[-40, -5, -20])),
+                               (0.34, dict(torso=[10, 95, 0], right_arm=[-70, 95, -30], left_arm=[-35, 0, -20]))],
+                         [(0.08,) + COIL_ITEM, (0.22, [0, 60, -30], [0.5, -0.1, -0.4]), (0.34, [0, 80, -25], [0.5, 0.0, -0.3])]),
+    # kneeling, a blow blocked: the blade up and slanted so the blow slides off it (uke-nagashi), then cut down
+    "kneel_uke": clip(0.4, [(0.06, dict(torso=[-6, 15, 0], **both(-160, 20))), (0.16, dict(torso=[-4, -10, 0], **both(-150, -30))),
+                            (0.28, dict(torso=[20, -10, 0], **both(-60)))],
+                      [(0.06, [-20, 30, 40], [0.0, -0.2, 0.0]), (0.16, [-20, -30, 40], [0.0, -0.2, 0.0]),
+                       (0.28, [10, 0, 0], [0.0, 0.0, -0.3])]),
+}
+
+# blade to blade: hilt to hilt, leaning in, the front foot forward
+LOCK = dict(torso=[12, 0, 0], head=[-10, 0, 0], right_leg=[-18, 0, 0], left_leg=[14, 0, 0], **both(-68))
+LOCK_ITEM = ([-35, 0, 0], [0.0, -0.1, -0.15])
+LOCKS = {
+    "blade_lock": clip(4.0, [(0.15, LOCK)], [(0.15,) + LOCK_ITEM, (4.0,) + LOCK_ITEM], loop="hold_on_last_frame", end=LOCK),
+    # a push: the weight thrown into the hilts
+    "lock_push": clip(0.25, [(0.0, LOCK), (0.08, dict(LOCK, torso=[22, 0, 0], right_leg=[-28, 0, 0], left_leg=[24, 0, 0],
+                                                       **both(-80)))],
+                      [(0.0,) + LOCK_ITEM, (0.08, [-30, 0, 0], [0.0, -0.1, -0.25])], loop="hold_on_last_frame", end=LOCK),
+    # the winner backs off cutting: hiki-men straight back to the head
+    "hiki_men": clip(0.5, [(0.0, LOCK), (0.12, dict(torso=[-8, 0, 0], left_leg=[25, 0, 0], **both(-170))),
+                           (0.26, dict(torso=[10, 0, 0], left_leg=[20, 0, 0], **both(-95)))],
+                     [(0.0,) + LOCK_ITEM, (0.26, [8, 0, 0], [0.0, 0.0, -0.3])]),
+    # ...or hiki-do, stepping aside and across to the body
+    "hiki_do": clip(0.5, [(0.0, LOCK), (0.12, dict(torso=[-4, 15, 0], **both(-160, 20))),
+                          (0.3, dict(torso=[8, -30, 0], right_leg=[-10, 0, -10], left_leg=[10, 0, 10], **both(-80, -45, 30)))],
+                    [(0.0,) + LOCK_ITEM, (0.3, [0, -30, 25], [-0.2, 0.0, -0.3])]),
 }
 
 
@@ -98,10 +139,12 @@ def main():
     animations = data["animations"]
     for name, animation in CLIPS.items():
         animations["katana_form." + name] = animation
+    for name, animation in LOCKS.items():
+        animations[name] = animation
     with open(FILE, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
         f.write("\n")
-    print("%d katana clips written to %s" % (len(CLIPS), os.path.relpath(FILE, ROOT)))
+    print("%d katana clips and %d blade lock clips written to %s" % (len(CLIPS), len(LOCKS), os.path.relpath(FILE, ROOT)))
 
 
 if __name__ == "__main__":

@@ -109,6 +109,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.combat.GroundFight.init();
 		com.jaymospowers.core.wounds.DownedFight.init();
 		com.jaymospowers.combat.Seize.init();
+		com.jaymospowers.combat.HiltLock.init();
 		// switching weapons keeps the string; Darktide's and Arsenal's jump cancel
 		com.jaymospowers.combat.SwapString.init();
 		// the Flourish meter and the taunt (on the ] wheel)

@@ -99,7 +99,17 @@ public final class KatanaForms {
 
 	private static final net.minecraft.resources.Identifier DRAW_REACH_ID = JaymosPowers.id("katana_draw_reach");
 	private static final net.minecraft.resources.Identifier QUICK_ID = JaymosPowers.id("katana_from_sheath");
-	private static final int KIND_GROUND = 0, KIND_AIR = 1, KIND_DASH = 2, KIND_DRAW = 3, KIND_KENDO = 4;
+	private static final int KIND_GROUND = 0, KIND_AIR = 1, KIND_DASH = 2, KIND_DRAW = 3, KIND_KENDO = 4, KIND_KNEEL = 5;
+	/**
+	 * Kinslauer (2026-12-12, second katana page): three kneeling forms, picked by where the foe is. In front, the draw across
+	 * and a rise to cut down ({@link #RISE_AFTER} ticks later, {@link #RISE_REACH} blocks ahead); a foe behind within
+	 * {@link #BEHIND_REACH}, the turn on the knee and the cut behind; a blow blocked from the knee slides off and is cut back.
+	 * A foe not fighting you yet takes the first cut as a hidden draw ({@link #UNSEEN_SHARE} more); one that is, a draw from
+	 * the scabbard. Seiza (meditating with a katana) swings into the front form, in either stance.
+	 */
+	static final int RISE_AFTER = 9, BEHIND_AFTER = 5;
+	static final double RISE_REACH = 3.0, BEHIND_REACH = 4.0, BEHIND_COS = -0.34;
+	static final float RISE_SHARE = 0.8F, BEHIND_SHARE = 1.0F, UNSEEN_SHARE = 1.0F;
 	/** Set while extra damage is dealt, so it doesn't count as another hit. */
 	private static boolean bonusing;
 	private static final double LAUNCH = 0.6, DASH = 0.56, SPIKE = -0.8;
@@ -135,6 +145,11 @@ public final class KatanaForms {
 		String strike = "";
 		boolean koteSpent = true;
 		long counterUntil;
+		/** Kneeling: when the front form's rise cut and the turn's cut behind land (-1: none), and at whom the turn cuts. */
+		long riseAt = -1, behindAt = -1;
+		@Nullable LivingEntity behind;
+		/** Kneeling: whom the cut under way caught unaware (read before the blow lands, since the blow itself makes them aware). */
+		@Nullable LivingEntity unseen;
 
 		Stance(ItemStack blade, boolean kendo) {
 			this.blade = blade;
@@ -163,6 +178,13 @@ public final class KatanaForms {
 		});
 		PayloadTypeRegistry.serverboundPlay().register(Key.TYPE, Key.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Key.TYPE, (payload, ctx) -> key(ctx.player(), payload.down()));
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((victim, source, amount) -> {
+			if (!bonusing && source.is(DamageTypes.PLAYER_ATTACK) && source.getEntity() instanceof ServerPlayer player
+				&& source.getDirectEntity() == player && player.getAttached(STANCE) instanceof Stance stance && stance.kind == KIND_KNEEL) {
+				stance.unseen = unaware(player, victim) ? victim : null;
+			}
+			return true;
+		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
 			if (!bonusing && !blocked && taken > 0 && source.is(DamageTypes.PLAYER_ATTACK)
 				&& source.getEntity() instanceof ServerPlayer player && source.getDirectEntity() == player) {
@@ -265,6 +287,9 @@ public final class KatanaForms {
 			}
 			if (regrip) {
 				play(player, "stance_swap", 7);
+				if (kendo) {
+					Kiai.cry(player, Kiai.YAAAH);
+				}
 				player.sendOverlayMessage(kendo ? Component.translatable("message.jaymospowers.katana_kendo",
 					Component.translatable("message.jaymospowers.kamae." + kamae(player)))
 					: Component.translatable("message.jaymospowers.katana_iai"));
@@ -275,6 +300,7 @@ public final class KatanaForms {
 		if (stance.pressed >= 0 && now - stance.pressed >= MAX_HOLD) {
 			key(player, false);
 		}
+		kneelCuts(player, stance, now);
 		if (!kendo) {
 			home(player, stance, now);
 		}
@@ -304,6 +330,7 @@ public final class KatanaForms {
 			player.setAttached(SHEATHED, now);
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_CHAIN.value(),
 				SoundSource.PLAYERS, 0.7F, 1.9F);
+			Kiai.cry(player, Kiai.BREATH);
 			if (stance.late) {
 				stance.late = false;
 				lateCut(player);
@@ -344,6 +371,7 @@ public final class KatanaForms {
 					player.setAttached(GUARD, next);
 				}
 				play(player, "kamae_swap", 6);
+				Kiai.cry(player, Kiai.YAAAH);
 				player.sendOverlayMessage(Component.translatable("message.jaymospowers.kamae." + KAMAE[next]));
 			}
 			return;
@@ -439,11 +467,17 @@ public final class KatanaForms {
 		stance.lastCut = now;
 		stance.cutAt = now;
 		stance.spent = false;
+		boolean seiza = com.jaymospowers.core.Meditate.seiza(player);
+		if (seiza || !stance.kendo && com.jaymospowers.core.Kneel.kneeling(player)) {
+			kneel(player, stance, now, seiza);
+			return;
+		}
 		if (stance.kendo) {
 			String name = strike(player, stance, now, stance.kstep == 3);
 			stance.kstep = (stance.kstep + 1) % 4;
 			stance.kind = KIND_KENDO;
 			cut(player, stance, now, name, ticks(name));
+			Kiai.cry(player, call(name));
 			stride(player, name.equals(TSUKI) ? PASS : STAMP);
 			return;
 		}
@@ -455,6 +489,7 @@ public final class KatanaForms {
 			stance.kind = KIND_DRAW;
 			stance.homeNow = true;
 			cut(player, stance, now, "draw_slash", 9 - quicker);
+			Kiai.cry(player, Kiai.EI);
 		} else if (!player.onGround() && !player.isInWater() && !player.isFallFlying() && !player.getAbilities().flying) {
 			int step = player.isShiftKeyDown() ? 2 : stance.air;
 			stance.air = (step + 1) % AIR.length;
@@ -472,9 +507,97 @@ public final class KatanaForms {
 			stance.step = step;
 			stance.homeNow = step == 3;
 			cut(player, stance, now, GROUND[step], GROUND_TICKS[step] - quicker);
+			if (step == 0 && stance.fromSheath || step == 3) {
+				Kiai.cry(player, step == 3 ? Kiai.YATO : Kiai.EI);
+			}
 		}
 		stance.late = stance.homeNow && lateCutter(player);
 		stance.cutEnd = stance.nextCut;
+	}
+
+	/** A swing from the knee (or seiza): the turn and cut behind if a foe is there, else the draw across and the rise. */
+	private static void kneel(ServerPlayer player, Stance stance, long now, boolean seiza) {
+		if (seiza) {
+			com.jaymospowers.core.Meditate.breakOff(player);
+		}
+		stance.fromSheath = draw(player, stance);
+		stance.homeNow = true;
+		stance.kind = KIND_KNEEL;
+		LivingEntity back = behind(player);
+		if (back != null) {
+			stance.step = 1;
+			stance.behind = back;
+			stance.behindAt = now + BEHIND_AFTER;
+			cut(player, stance, now, "kneel_ushiro", 10);
+		} else {
+			stance.step = 0;
+			stance.riseAt = now + RISE_AFTER;
+			cut(player, stance, now, "kneel_mae", 14);
+		}
+		stance.late = !stance.kendo && lateCutter(player);
+		stance.cutEnd = stance.nextCut;
+		Kiai.cry(player, back != null ? Kiai.TO : Kiai.EI);
+	}
+
+	/** The nearest foe within {@link #BEHIND_REACH} blocks behind you (past {@link #BEHIND_COS} from where you face). */
+	private static @Nullable LivingEntity behind(ServerPlayer player) {
+		Vec3 facing = Vec3.directionFromRotation(0, player.getYRot());
+		LivingEntity best = null;
+		double bestSq = BEHIND_REACH * BEHIND_REACH;
+		for (LivingEntity e : player.level().getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(BEHIND_REACH),
+			e -> foe(player, e))) {
+			Vec3 to = e.position().subtract(player.position());
+			double flat = Math.sqrt(to.x * to.x + to.z * to.z);
+			double sq = to.x * to.x + to.z * to.z;
+			if (flat < 1.0E-3 || sq > bestSq || (to.x * facing.x + to.z * facing.z) / flat > BEHIND_COS) {
+				continue;
+			}
+			best = e;
+			bestSq = sq;
+		}
+		return best;
+	}
+
+	/** Whether {@code e} isn't fighting {@code player} yet: not after them and not hurt by them. */
+	static boolean unaware(ServerPlayer player, LivingEntity e) {
+		return !(e instanceof Mob mob && mob.getTarget() == player) && e.getLastHurtByMob() != player;
+	}
+
+	/** The rise cut and the turn's cut (from {@link #tick}), each a hidden draw on a foe that isn't fighting you yet. */
+	private static void kneelCuts(ServerPlayer player, Stance stance, long now) {
+		if (stance.riseAt >= 0 && now >= stance.riseAt) {
+			stance.riseAt = -1;
+			Vec3 from = player.getEyePosition();
+			Vec3 ahead = Vec3.directionFromRotation(0, player.getYRot());
+			AABB box = new AABB(from, from.add(ahead.scale(RISE_REACH))).inflate(1.0);
+			for (LivingEntity foe : player.level().getEntitiesOfClass(LivingEntity.class, box, e -> foe(player, e))) {
+				Vec3 to = foe.getBoundingBox().getCenter().subtract(from);
+				double along = to.x * ahead.x + to.z * ahead.z;
+				if (along >= 0.0 && along <= RISE_REACH + 0.5) {
+					kneelHit(player, foe, RISE_SHARE);
+				}
+			}
+			Kiai.cry(player, Kiai.SEI);
+		}
+		if (stance.behindAt >= 0 && now >= stance.behindAt) {
+			stance.behindAt = -1;
+			LivingEntity back = stance.behind;
+			stance.behind = null;
+			if (back != null && back.isAlive() && player.distanceToSqr(back) <= (BEHIND_REACH + 1) * (BEHIND_REACH + 1)) {
+				kneelHit(player, back, BEHIND_SHARE);
+				player.level().sendParticles(ParticleTypes.SWEEP_ATTACK, back.getX(), back.getY(0.5), back.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
+				player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP,
+					SoundSource.PLAYERS, 1.0F, 1.1F);
+			}
+		}
+	}
+
+	private static void kneelHit(ServerPlayer player, LivingEntity foe, float share) {
+		float damage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE) * share;
+		if (unaware(player, foe)) {
+			damage *= 1.0F + UNSEEN_SHARE;
+		}
+		bonus(player, foe, player.damageSources().playerAttack(player), damage);
 	}
 
 	/**
@@ -495,6 +618,17 @@ public final class KatanaForms {
 		stance.strike = name;
 		stance.koteSpent = false;
 		return name;
+	}
+
+	/** The kiai a Kendo strike calls: its target, or hah for a counter. */
+	private static String call(String strike) {
+		return switch (strike) {
+			case "kendo_men" -> Kiai.MEN;
+			case KOTE -> Kiai.KOTE;
+			case "kendo_do" -> Kiai.DO;
+			case TSUKI -> Kiai.TSUKI;
+			default -> Kiai.HAH;
+		};
 	}
 
 	private static String aimed(ServerPlayer player, int step) {
@@ -563,6 +697,12 @@ public final class KatanaForms {
 		stance.fromSheath = false;
 		switch (stance.kind) {
 			case KIND_DRAW -> more += DRAW_DAMAGE;
+			case KIND_KNEEL -> {
+				if (stance.unseen == victim) {
+					more += UNSEEN_SHARE;
+				}
+				stance.unseen = null;
+			}
 			case KIND_AIR -> {
 				if (stance.step == 2) {
 					vertical(victim, SPIKE);
@@ -605,10 +745,26 @@ public final class KatanaForms {
 	/** A parry: in Iai a perfect one answers at once with a draw cut; in Kendo it readies the counter for the next blow. */
 	private static void onParry(ServerPlayer player, @Nullable LivingEntity attacker, boolean perfect) {
 		Stance stance = player.getAttached(STANCE);
-		if (!perfect || attacker == null || !attacker.isAlive() || stance == null || !armed(player)) {
+		if (attacker == null || !attacker.isAlive() || stance == null || !armed(player)) {
 			return;
 		}
 		long now = player.level().getGameTime();
+		if (!stance.kendo && com.jaymospowers.core.Kneel.kneeling(player)) {
+			// a blow blocked from the knee slides off the blade and is cut back (any block, not only a perfect one)
+			double reach = player.entityInteractionRange() + 1.0;
+			if (player.distanceToSqr(attacker) <= reach * reach) {
+				draw(player, stance);
+				stance.cutEnd = now + 8;
+				play(player, "kneel_uke", 8);
+				bonus(player, attacker, player.damageSources().playerAttack(player),
+					(float) player.getAttributeValue(Attributes.ATTACK_DAMAGE) * COUNTER_SHARE);
+				Kiai.cry(player, Kiai.HAH);
+			}
+			return;
+		}
+		if (!perfect) {
+			return;
+		}
 		if (stance.kendo) {
 			stance.counterUntil = now + Guard.PERFECT_RIPOSTE_TICKS;
 			return;
@@ -620,6 +776,7 @@ public final class KatanaForms {
 		draw(player, stance);
 		stance.cutEnd = now + 6;
 		play(player, "iai_counter", 6);
+		Kiai.cry(player, Kiai.HAH);
 		bonus(player, attacker, player.damageSources().playerAttack(player),
 			(float) player.getAttributeValue(Attributes.ATTACK_DAMAGE) * COUNTER_SHARE);
 	}
