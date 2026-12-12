@@ -24817,3 +24817,10 @@ Built in CI; not played.
 - **Loud kills** still count for Stealth experience, but Into the Dark only follows a silent or quiet one. `StealthKills.killed`, `Skills`.
 - **Tools of the Trade** (Rogue's Arts, row 1, middle): every weapon gets its own stealth kill in Jaymo's Powers; without it, today's moves. `Skills.Perk.TOOLS_OF_THE_TRADE`, `SkillIcons`, rogues-arts lang.
 - Built by the PR checks only; not played.
+
+## 0.19.90 (2026-12-12): struggle out of a clear cube and out of a hold (#3285)
+
+- **Clear cube**: a swallowed player can fight their way out. Jump, sneak, walk keys or a swing at nothing heave (one every 4 ticks); about 20 heaves get you out, fewer with more Might, down to 10. The Might save every 2 s and being spat out after 15 s still work as before. A "Swallowed!" bar shows in the HUD focus band.
+- **Held fast** (hold spell, stone gaze, a ghoul's claw, spider venom): the same struggle breaks the hold, about 20 heaves, fewer with more Grit, down to 10, alongside the Grit save every 3 s. A "Held fast!" bar shows. Startled and asleep stay as they were: no struggling out of those.
+- Classes: `ClearCube`, `Creatures`, `HeldFast` (on `Struggles`).
+- Built; not played.
