@@ -14541,3 +14541,9 @@ Several powers could crash the server when one of their moves set off another in
 - **Smoother frames around blood**: Andy's spark profile of 2026-12-12 put drawing blood puddles at about 8.7% of the render thread. Puddles look exactly the same, but each frame now does much less work per puddle: the soaked-in stain works out its 25 grid corners once instead of 64, allocates nothing, and full-block ground skips splitting its shape into boxes.
 - `BloodPuddle.onBlock` (full-cube fast path, no `TreeSet`), `BloodPuddle.soak` (shared grid corners, reused arrays), `BloodDecals.blockSprite` (block texture looked up once per block state, cleared on resource reload).
 - Built by the PR checks; not played.
+
+## 0.33.62 (2026-12-12): blood no longer drips through solid floors (#3258)
+
+- **Blood soaking through floors**: a fresh pool on planks, wool or hay counted as lying on a "thin floor" and dripped from the block's underside, about 35 drops in its first 30 seconds, so a fight on a wooden floor rained blood into the room below. Andy saw it pouring through solid ground. Only really thin floors soak through now (slabs, trapdoors, leaves, scaffolding), and each pool lets at most 4 drops fall.
+- `BloodSurfaces.thin` (planks, wool and hay out), `BloodSurfaces.SOAK_DRIP` 0.04 to 0.01 and new `SOAK_DROPS`; `BloodPuddle.soakDrops`.
+- Built by the PR checks; not played.
