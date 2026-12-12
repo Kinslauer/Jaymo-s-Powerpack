@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 16:24). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 16:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3304 Villagers act their lines (Kingdoms, 2026-12-12)
 - [ ] #3303 Grapple blows animate; held players strain against the hold (Powers, 2026-12-12)
 - [ ] #3299 Lead foot switching (Hellish Quart pick) (Powers, Kitchen, 2026-12-12)
 - [ ] #3298 Hellish Quart picks: skilled duellists circle on the way in (Kingdoms, 2026-12-12)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3240 Illager-born: one pair of hands in first person (Kingdoms, 2026-12-12)
 - [ ] #3239 Illager-born speak only half the land's tongue; librarians and clerics speak the illager tongue (Kingdoms, 2026-12-12)
 - [ ] #3237 Corpse controls in Vanilla+: tap drags, hold lifts, sneak + right-click sets it down (Kitchen, 2026-12-12)
-- [ ] #3235 Attack tells show their line as a shape: a straight line, an up arrow or a down arrow (Vanilla+) (Kitchen, 2026-12-12)
-- …and 1407 older ones.
+- …and 1408 older ones.
 
 ## Health
 
