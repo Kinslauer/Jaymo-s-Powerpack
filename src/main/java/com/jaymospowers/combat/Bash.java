@@ -216,7 +216,8 @@ public final class Bash {
 			if (com.jaymospowers.fishing.LiveFish.whack(player) || !CHARGING.containsKey(player) && com.jaymospowers.core.Carry.grabFish(player)) {
 				return;
 			}
-			if (!CHARGING.containsKey(player) && !Seize.grabDown(player)) {
+			// (Hellish Quart picks) further out than a shove reaches, an armed tap at an armed foe beats their blade aside
+			if (!CHARGING.containsKey(player) && !Seize.grabDown(player) && !Beat.tap(player)) {
 				Shove.shove(player);
 			}
 		});

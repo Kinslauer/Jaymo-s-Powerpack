@@ -59,6 +59,10 @@ public final class KitchenCombat {
 		com.jaymoskitchen.pw.combat.Flourish.init();
 		com.jaymoskitchen.pw.combat.FieryCombat.init();
 		com.jaymoskitchen.pw.combat.DashAttack.init();
+		// (Hellish Quart picks) the beat, the hand check, the leg slip, the leap-back thrust and afterblows
+		com.jaymoskitchen.pw.combat.Footwork.init();
+		com.jaymoskitchen.pw.combat.Beat.init();
+		com.jaymoskitchen.pw.combat.Afterblow.init();
 		com.jaymoskitchen.pw.combat.ClashFx.init();
 		com.jaymoskitchen.pw.combat.MetalHits.init();
 		com.jaymoskitchen.pw.combat.HitSounds.init();

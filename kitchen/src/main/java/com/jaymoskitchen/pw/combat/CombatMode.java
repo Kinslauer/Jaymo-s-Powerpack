@@ -362,6 +362,12 @@ public final class CombatMode {
 	public static void init() {
 		CombatStance.init();
 		Tempo.init();
+		// (Hellish Quart picks) a blow this close to landing as its striker falls still lands (Afterblow)
+		Afterblow.clock(p -> {
+			State state = STATES.get(p.getUUID());
+			Swing swing = state == null ? null : state.swing;
+			return swing == null || swing.landed || swing.charging ? -1L : swing.start + swing.impact;
+		});
 		PayloadTypeRegistry.serverboundPlay().register(Blow.TYPE, Blow.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Held.TYPE, Held.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Blow.TYPE, (payload, ctx) -> clicked(ctx.player(), payload.target()));
@@ -440,7 +446,8 @@ public final class CombatMode {
 		int index = going ? (state.index + 1) % family.blows() : 0;
 		state.blows = going ? state.blows + 1 : 1;
 		Long dashed = DASHED_FORWARD.remove(player.getUUID());
-		boolean lunge = dashed != null && now - dashed <= DASH_BLOW_TICKS || DashAttack.chained(player);
+		// (Hellish Quart picks) or a blow straight out of a dodge back: the leap-back thrust (Footwork)
+		boolean lunge = dashed != null && now - dashed <= DASH_BLOW_TICKS || DashAttack.chained(player) || Footwork.backThrust(player);
 		// (the place's own swing, or the one picked for it: StringPicks)
 		int shownIndex = lunge ? Shown.SPRINT : StringPicks.swing(player, family, index);
 		float share = 1.0F;
@@ -480,6 +487,8 @@ public final class CombatMode {
 		Grounded.begin(player, impact + gap, false);
 		// (committed: no guard from here to its blow)
 		Tempo.lockGuard(player, impact + 1, true);
+		// (Hellish Quart picks) back held as it starts: a blow at the legs coming in is slipped (Footwork)
+		Footwork.swung(player);
 		// (the arm's swing waits a tick: a key still down then holds the blow wound up, and it swings on the let-go; swingArm)
 		if (lunge) {
 			AttackTells.tellYellow(player.level(), player, impact);
