@@ -72,6 +72,7 @@ public final class FifthClient {
 			Afflictions.clientFearUntil = payload.fearUntil();
 		});
 		NetRender.register();
+		NetStruggleClient.register();
 		EntityRenderers.register(GasBottle.TYPE, context -> new ThrownItemRenderer<>(context, 0.8F, false));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> clear());
 		shoveKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymoskingdoms.shove", InputConstants.KEY_INSERT,
