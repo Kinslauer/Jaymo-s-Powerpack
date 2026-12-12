@@ -54,6 +54,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class HuskBurrow {
 	/** The tag a buried husk carries (it is kept in the save). */
 	public static final String BURIED_TAG = "jaymospowers.buried";
+	/** The tag a husk carries while it digs under (kept in the save, so one saved mid-sink is buried when it loads, not left frozen). */
+	public static final String SINKING_TAG = "jaymospowers.sinking";
 	/** A player this close (blocks) wakes a buried husk, and a husk won't dig under with one this close. */
 	public static final double WAKE_RANGE = 7.0, HIDE_FROM = 14.0;
 	/** The nearest player within this (blocks) must have reached Dread for a husk to be buried at spawn or to dig under. */
@@ -83,7 +85,11 @@ public final class HuskBurrow {
 		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
 			if (entity instanceof Husk husk) {
 				HUSKS.add(husk);
-				if (husk.entityTags().contains(BURIED_TAG)) {
+				if (husk.entityTags().contains(SINKING_TAG)) {
+					// saved while digging under (no AI, no tag of its own yet): it finished going under
+					husk.removeTag(SINKING_TAG);
+					bury(husk);
+				} else if (husk.entityTags().contains(BURIED_TAG)) {
 					// saved while buried (or mid-rise): buried again, until someone comes near
 					hide(husk);
 				}
@@ -100,6 +106,7 @@ public final class HuskBurrow {
 					rise(husk, null);
 				} else if (SINKING.remove(husk) != null) {
 					// hurt halfway under: it comes up again
+					husk.removeTag(SINKING_TAG);
 					thaw(husk);
 				}
 			}
@@ -265,6 +272,7 @@ public final class HuskBurrow {
 		husk.getNavigation().stop();
 		husk.setNoAi(true);
 		husk.setPose(Pose.CROUCHING);
+		husk.addTag(SINKING_TAG);
 		SINKING.put(husk, SINK_TICKS);
 		if (husk.level() instanceof ServerLevel level) {
 			level.playSound(null, husk.getX(), husk.getY(), husk.getZ(), SoundEvents.SAND_BREAK, SoundSource.HOSTILE, 1.0F, 0.6F);
@@ -294,6 +302,7 @@ public final class HuskBurrow {
 	private static void sinking(Husk husk, int left) {
 		if (!(husk.level() instanceof ServerLevel level) || husk.isRemoved() || !husk.isAlive()) {
 			SINKING.remove(husk);
+			husk.removeTag(SINKING_TAG);
 			return;
 		}
 		Player near = level.getNearestPlayer(husk.getX(), husk.getY(), husk.getZ(), WAKE_RANGE,
@@ -301,6 +310,7 @@ public final class HuskBurrow {
 		if (near != null) {
 			// someone came while it was going under: it comes back up at them
 			SINKING.remove(husk);
+			husk.removeTag(SINKING_TAG);
 			thaw(husk);
 			husk.setTarget(near);
 			return;
@@ -311,6 +321,7 @@ public final class HuskBurrow {
 			return;
 		}
 		SINKING.remove(husk);
+		husk.removeTag(SINKING_TAG);
 		bury(husk);
 	}
 
