@@ -430,6 +430,23 @@ public final class Finishers {
 			return this.beats.length == 0 ? this.length : this.beats[this.beats.length - 1];
 		}
 
+		/**
+		 * Ticks the death waits after the last blow (Dege's picks): a stealth kill taken on their feet slumps back against
+		 * you first, and one asleep jerks once under it. Zero for the rest, which die on the blow.
+		 */
+		public int settle() {
+			return switch (this) {
+				case S_BLADE, S_BLUNT, S_SNAP -> SLUMP_TICKS;
+				case SL_BLADE, SL_BLUNT, SL_SNAP -> JERK_TICKS;
+				default -> 0;
+			};
+		}
+
+		/** The tick they die: on the last blow, or {@link #settle} after it. */
+		public int dies() {
+			return kill() + settle();
+		}
+
 		/** (0.18.97) One of the questioning holds: nobody dies of it. */
 		public boolean questioning() {
 			return this.strike == Strike.HOLD;
@@ -904,6 +921,11 @@ public final class Finishers {
 	 * down with its head ahead, the rest on their backs with it behind), else its head's hitbox ({@link LimbBoxes}), else
 	 * its eyes. Both sides (the client's finisher kneels to it).
 	 */
+	/** A stealth kill on their feet: how long they slump back against you before they die (ticks); and a sleeper's one jerk. */
+	public static final int SLUMP_TICKS = 6, JERK_TICKS = 4;
+	/** How fast they're sagging back into you as they die (blocks a tick): their body falls that way, at your feet. */
+	static final double SLUMP_FALL = 0.05;
+
 	/** How far ahead a move reaches (blocks): the executioner is stood this far from what it aims at ({@link #aimedAt}). */
 	public static final float REACH = 1.3F;
 	/** A stealth kill's reach: close behind the one taken. */
@@ -1887,10 +1909,15 @@ public final class Finishers {
 				questionEnded(player, body, true);
 				continue;
 			}
+			boolean spared = DROP_SPARED.contains(player.getUUID());
 			for (int beat : kind.beats) {
 				if (t == beat && present) {
-					blow(level, player, body, kind, beat == kind.kill() && !DROP_SPARED.contains(player.getUUID()));
+					// (a death that waits, kind#settle: the blow lands now, and they die once they've slumped or jerked)
+					blow(level, player, body, kind, beat == kind.kill() && !spared && kind.settle() == 0);
 				}
+			}
+			if (kind.settle() > 0 && t == kind.dies() && present && !spared) {
+				dies(level, player, body, kind);
 			}
 			for (int i = 0; i < kind.after.length; i++) {
 				if (t == kind.after[i]) {
@@ -2028,12 +2055,29 @@ public final class Finishers {
 		}
 		// (the body jolts with it; no damage: the last blow is the death outright)
 		level.broadcastDamageEvent(body, level.damageSources().playerAttack(player));
-		Shakes.send(player, kill ? KILL_SHAKE : BEAT_SHAKE, body.position());
-		if (body instanceof ServerPlayer victim) {
-			Shakes.send(victim, kill ? KILL_SHAKE : BEAT_SHAKE, player.position());
-		}
 		if (!kill) {
+			Shakes.send(player, BEAT_SHAKE, body.position());
+			if (body instanceof ServerPlayer victim) {
+				Shakes.send(victim, BEAT_SHAKE, player.position());
+			}
 			return;
+		}
+		dies(level, player, body, kind);
+	}
+
+	/** The death itself: on the killing blow, or a little after it for a move that lets them slump or jerk first ({@link Kind#settle}). */
+	private static void dies(ServerLevel level, ServerPlayer player, LivingEntity body, Kind kind) {
+		Shakes.send(player, KILL_SHAKE, body.position());
+		if (body instanceof ServerPlayer victim) {
+			Shakes.send(victim, KILL_SHAKE, player.position());
+		}
+		if (kind.stealth() && !kind.sleeper()) {
+			// (Dege's pick: slumped back against you, they go down at your feet: their body falls the way they're sagging)
+			Vec3 back = new Vec3(player.getX() - body.getX(), 0.0, player.getZ() - body.getZ());
+			if (back.lengthSqr() > 1.0E-6) {
+				back = back.normalize().scale(SLUMP_FALL);
+				body.setDeltaMovement(back.x, body.getDeltaMovement().y, back.z);
+			}
 		}
 		// the last blow pushes your view in a touch (HitWeight); Fiery's impact frame belongs to this blow
 		com.jaymospowers.combat.FieryCombat.event(player, "finisher", 3);
