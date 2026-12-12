@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 22:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 00:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,21 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3248 Server log says why a hail went unsaid (Kingdoms, 2026-12-12)
+- [ ] #3247 Settings page: a setting changes only when its own button is clicked (Powers, 2026-12-12)
+- [ ] #3246 Orcs and the Hornkin speak tongues of their own (Kingdoms, 2026-12-12)
+- [ ] #3245 Climb a ship's side while she's under sail (with Powers) (Kingdoms, 2026-12-12)
+- [ ] #3244 Climb a ship's side while she's under sail (Powers, 2026-12-12)
+- [ ] #3243 Grab a wall in midair with Space or right-click, from a longer fall, and out of the water (Kitchen, 2026-12-12)
+- [ ] #3242 Grab a wall in midair with Space or right-click, from a longer fall, and out of the water (Powers, 2026-12-12)
+- [ ] #3241 Folk say they don't understand you in their own way; hails need a shared tongue (Kingdoms, 2026-12-12)
+- [ ] #3240 Illager-born: one pair of hands in first person (Kingdoms, 2026-12-12)
+- [ ] #3239 Illager-born speak only half the land's tongue; librarians and clerics speak the illager tongue (Kingdoms, 2026-12-12)
+- [ ] #3237 Corpse controls in Vanilla+: tap drags, hold lifts, sneak + right-click sets it down (Kitchen, 2026-12-12)
+- [ ] #3235 Attack tells show their line as a shape: a straight line, an up arrow or a down arrow (Vanilla+) (Kitchen, 2026-12-12)
+- [ ] #3234 Attack tells show their line as a shape: a straight line, an up arrow or a down arrow (Powers, 2026-12-12)
+- [ ] #3233 Mobs getting up no longer sink through the floor (Kitchen, 2026-12-12)
+- [ ] #3231 Locked-on swings also hit the other enemies you're fighting (Kitchen, 2026-12-12)
 - [ ] #3230 Lock-on lets go when you look away, and only pulls your view inside a small deadzone (Kitchen, 2026-12-12)
 - [ ] #3227 Food waits 5 minutes before it starts to rot, and stacks with different dates join (Kitchen, 2026-12-12)
 - [ ] #3226 Less server work at sea: Flowing Fluids' sea level, faster mob and spawn checks (Powers, Kingdoms, 2026-12-12)
@@ -65,22 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3185 Leaving a world while changed into an alien no longer leaves alien traces on you (Powers, 2026-12-12)
 - [ ] #3184 Freerun moves work straight away in a second world (Kitchen, 2026-12-12)
 - [ ] #3183 Freerun moves work straight away in a second world (Powers, 2026-12-12)
-- [ ] #3182 Pedlars, alms and the day's living start fresh in each world (Kingdoms, 2026-12-12)
-- [ ] #3181 Traders no longer restock or double their offers when the world is reloaded (Kingdoms, 2026-12-12)
-- [ ] #3180 Vanilla+: an axe has two grips (Kitchen, 2026-12-11)
-- [ ] #3179 Ancient trader's raft is a real ship (Kingdoms, 2026-12-11)
-- [ ] #3178 Vanilla+: weapons count as weapons again (grip, throw, guard), swings at the ground are swings (Kitchen, 2026-12-11)
-- [ ] #3177 Joining a server on a different version says which mod to update (Powers, Kingdoms, Kitchen, 2026-12-11)
-- [ ] #3176 Tempest Buster's bolts name their caller; Great Apes fight like the kaiju (Powers, Kingdoms, 2026-12-11)
-- [ ] #3175 fight-time server freeze fixed (sea tides) + stall watch (Powers, 2026-12-11)
-- [ ] #3174 Boat helms re-checked - a helm on record that isn't there is set again (Kingdoms, 2026-12-11)
-- [ ] #3172 Vanilla+ fights as vanilla unless combat mode is on (Kitchen, 2026-12-11)
-- [ ] #3171 Ship helms and routes - every crewed boat sails, "Where are you bound?" (Kingdoms, 2026-12-11)
-- [ ] #3170 Climb out of the water onto a boat, jetty or bank (Powers, Kingdoms, Kitchen, 2026-12-11)
-- [ ] #3169 talk wheels: no second wheel under a talk, no raw answer ids on slice buttons (Kingdoms, 2026-12-11)
-- [ ] #3168 nine birthplaces, the rest unlockable starts (Kingdoms, 2026-12-11)
-- [ ] #3164 place films: nearby places filmed together, smooth glide into your eyes (Kingdoms, 2026-12-11)
-- …and 1371 older ones.
+- …and 1359 older ones.
 
 ## Health
 
