@@ -52,6 +52,36 @@ public final class PowersCompat {
 		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
 			// (no Powers, or an older one without it)
 		}
+		try {
+			// (Andy, 2026-12-12: "can you make this possible?", the ledge hang on a ship's rail under sail) carries the
+			// hang and the climb along with her: points on her when it's taken, to where they are as she sails on
+			java.lang.reflect.Field field = Class.forName("com.jaymospowers.freerun.FreerunWalls").getField("carrier");
+			java.util.function.BiFunction<net.minecraft.world.entity.Entity, net.minecraft.world.phys.Vec3,
+				java.util.function.UnaryOperator<net.minecraft.world.phys.Vec3>> carrier = PowersCompat::carrierAt;
+			field.set(null, carrier);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			// (no Powers, or an older one without it)
+		}
+	}
+
+	/** The ship whose side is at {@code at} (as she lies now), as a mover of points on her to where she's since taken them; or null. */
+	private static java.util.function.@Nullable UnaryOperator<net.minecraft.world.phys.Vec3> carrierAt(net.minecraft.world.entity.Entity entity,
+		net.minecraft.world.phys.Vec3 at) {
+		for (com.jaymoskingdoms.sailing.Ship ship : com.jaymoskingdoms.sailing.Ships.in(entity.level())) {
+			if (ship.hull() == null || ship.isRemoved() || !ship.getBoundingBox().inflate(1.5).contains(at)) {
+				continue;
+			}
+			net.minecraft.world.phys.Vec3 from = ship.position();
+			float yaw = ship.getYRot();
+			return point -> {
+				if (ship.isRemoved()) {
+					return point;
+				}
+				net.minecraft.world.phys.Vec3 local = com.jaymoskingdoms.sailing.Ship.toLocal(point.x, point.y, point.z, from, yaw);
+				return com.jaymoskingdoms.sailing.Ship.toWorld(local.x, local.y, local.z, ship.position(), ship.getYRot());
+			};
+		}
+		return null;
 	}
 
 	/** Powers' {@code SeedServer.curtain(ServerLevel, BlockPos, BlockState, boolean)}, looked up once (null without Powers). */
