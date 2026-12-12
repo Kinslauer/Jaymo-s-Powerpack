@@ -453,6 +453,23 @@ def _build_gnawer_rig(name: str, sheet: IndexedSheet, uv: dict, scale: float, le
 
 # ---------------------------------------------------------------- animations
 
+def _gallop_side(part: str, length: float, lag: float, right):
+	"""A looping track for {part} on both sides: the right as given (fractions of the loop), the left mirrored and
+	{lag} of the loop behind, so the two hands (or feet) land one after the other as a galloper's do."""
+	def at(keys, f):
+		keys = sorted(keys)
+		ext = [(k - 1.0, v) for k, v in keys] + keys + [(k + 1.0, v) for k, v in keys]
+		for (f0, v0), (f1, v1) in zip(ext, ext[1:]):
+			if f0 <= f <= f1:
+				u = 0.0 if f1 == f0 else (f - f0) / (f1 - f0)
+				return tuple(round(a + (b - a) * u, 2) for a, b in zip(v0, v1))
+		return keys[0][1]
+	left = sorted(((round((f + lag) % 1.0, 4), (v[0], -v[1], -v[2])) for f, v in right))
+	if left[0][0] != 0.0:
+		left.insert(0, (0.0, at(left, 0.0)))
+	return mirror_rot(part, closed_loop(length, *right), closed_loop(length, *left))
+
+
 def build_gnawer_animations(name: str, scale: float, leader: bool) -> list[dict]:
 	S = lambda v: round(v * scale, 4)
 
@@ -500,58 +517,85 @@ def build_gnawer_animations(name: str, scale: float, leader: bool) -> list[dict]
 		"left_hand": {"rotation": closed_loop(L, (0.0, (-16, 0, 0)), (0.25, (-30, 0, 0)), (0.5, (16, 0, 0)))},
 	})
 
-	# run: a scrambling gallop, both arms then both legs
+	# run: a loping gallop on all fours (Andy, 2026-12-11: "more of a gallop type run"): its hind legs kick it off, it
+	# flies stretched out with its long arms flung ahead, slaps down hands first, hauls the body over them, gathers its
+	# legs under it in a second leap with its arms thrashing back and forward, and lands on its feet again. The right
+	# side leads, the left a beat behind.
 	R = 0.5
+	gallop_root = [(0.0, (0, S(1.6), S(0.2))), (0.1, (0, S(3.0), -S(0.4))), (0.24, (0, S(5.6), -S(0.2))), (0.3, (0, S(6.0), 0)), (0.38, (0, S(4.2), S(0.2))),
+		(0.52, (0, S(2.8), S(0.4))), (0.68, (0, S(1.0), S(0.2))), (0.84, (0, S(1.2), S(0.2)))]
 	run = make_anim(name, "run", R, "loop", {
-		"root": {"position": closed_loop(R, (0.0, (0, S(1.2), 0)), (0.3, (0, S(2.4), -S(0.6))), (0.65, (0, S(0.4), S(0.3))))},
-		"waist": {"rotation": closed_loop(R, (0.0, (-8, 0, 0)), (0.5, (8, 0, 0)))},
-		"body": {"rotation": closed_loop(R, (0.0, (-6, 0, 0)), (0.5, (8, 0, 0)))},
-		"chest": {"rotation": closed_loop(R, (0.0, (-6, 0, 0)), (0.5, (6, 0, 0)))},
-		"neck": {"rotation": closed_loop(R, (0.0, (6, 0, 0)), (0.5, (-6, 0, 0)))},
-		"head": {"rotation": closed_loop(R, (0.0, (8, 0, 0)), (0.5, (-6, 0, 0)))},
-		"jaw": {"rotation": closed_loop(R, (0.0, (10, 0, 0)), (0.5, (22, 0, 0)))},
-		"tail": {"rotation": closed_loop(R, (0.0, (10, 0, 0)), (0.5, (-12, 0, 0)))},
-		"tail_mid": {"rotation": closed_loop(R, (0.0, (8, 0, 0)), (0.5, (-10, 0, 0)))},
-		**mirror_rot("leg", closed_loop(R, (0.0, (30, 0, 0)), (0.5, (-28, 0, 0)))),
-		**mirror_rot("shin", closed_loop(R, (0.0, (-16, 0, 0)), (0.25, (24, 0, 0)), (0.5, (4, 0, 0)))),
-		**mirror_rot("foot", closed_loop(R, (0.0, (-10, 0, 0)), (0.5, (16, 0, 0)))),
-		**mirror_rot("arm", closed_loop(R, (0.0, (-30, 0, 4)), (0.5, (36, 0, 6)))),
-		**mirror_rot("forearm", closed_loop(R, (0.0, (6, 0, 0)), (0.25, (30, 0, 0)), (0.5, (-2, 0, 0)))),
-		**mirror_rot("hand", closed_loop(R, (0.0, (20, 0, 0)), (0.5, (-24, 0, 0)))),
+		"root": {"position": closed_loop(R, *gallop_root)},
+		"waist": {"rotation": closed_loop(R, (0.0, (2, 3, 2)), (0.1, (0, 2, 1)), (0.26, (10, -3, -2)), (0.52, (12, -4, -3)),
+			(0.7, (-2, 2, 2)), (0.86, (2, 3, 2)))},
+		"body": {"rotation": closed_loop(R, (0.0, (2, 0, 0)), (0.1, (0, 0, 0)), (0.26, (12, 0, 0)), (0.52, (8, 0, 0)),
+			(0.7, (-4, 0, 0)), (0.86, (0, 0, 0)))},
+		"chest": {"rotation": closed_loop(R, (0.0, (0, 4, 3)), (0.1, (-2, 6, 4)), (0.26, (8, -6, -4)), (0.52, (6, -4, -2)),
+			(0.7, (-2, 4, 3)), (0.86, (0, 4, 3)))},
+		"neck": {"rotation": closed_loop(R, (0.0, (2, 0, 0)), (0.1, (4, 0, 0)), (0.26, (-12, 0, 0)), (0.52, (-8, 0, 0)), (0.7, (6, 0, 0)))},
+		"head": {"rotation": closed_loop(R, (0.0, (2, -4, -4)), (0.1, (4, -6, -6)), (0.26, (-10, 4, 4)), (0.52, (-8, 6, 6)), (0.7, (6, -4, -4)))},
+		"jaw": {"rotation": closed_loop(R, (0.0, (14, 0, 0)), (0.1, (28, 0, 0)), (0.3, (4, 0, 0)), (0.56, (30, 0, 0)), (0.8, (6, 0, 0)))},
+		"tail": {"rotation": closed_loop(R, (0.0, (6, 8, 0)), (0.14, (2, 4, 0)), (0.32, (18, -8, 0)), (0.56, (12, -10, 0)), (0.76, (4, 6, 0)))},
+		"tail_mid": {"rotation": closed_loop(R, (0.0, (4, 6, 0)), (0.2, (-6, 8, 0)), (0.4, (14, -6, 0)), (0.62, (10, -10, 0)), (0.84, (-4, 4, 0)))},
+		"tail_tip": {"rotation": closed_loop(R, (0.0, (2, 10, 0)), (0.26, (-10, 10, 0)), (0.46, (14, -10, 0)), (0.7, (10, -12, 0)), (0.9, (-6, 6, 0)))},
+		**_gallop_side("leg", R, 0.06, [(0.0, (40, 0, 0)), (0.12, (48, 0, 4)), (0.26, (26, 0, 0)), (0.4, (-12, 0, -2)),
+			(0.54, (-40, 0, -4)), (0.68, (-30, 0, 0)), (0.84, (6, 0, 0))]),
+		**_gallop_side("shin", R, 0.06, [(0.0, (-8, 0, 0)), (0.12, (-4, 0, 0)), (0.26, (44, 0, 0)), (0.4, (50, 0, 0)),
+			(0.54, (20, 0, 0)), (0.68, (-6, 0, 0)), (0.84, (-12, 0, 0))]),
+		**_gallop_side("foot", R, 0.06, [(0.0, (-26, 0, 0)), (0.12, (-34, 0, 0)), (0.26, (6, 0, 0)), (0.54, (24, 0, 0)),
+			(0.68, (10, 0, 0)), (0.84, (-12, 0, 0))]),
+		# arms: flung ahead in the stretch, slap down and pull, then thrown back and wildly round again in the gather
+		**_gallop_side("arm", R, 0.07, [(0.0, (-62, -6, 14)), (0.1, (-74, -10, 20)), (0.24, (-30, 0, 6)), (0.38, (30, 0, 6)),
+			(0.5, (46, 14, 30)), (0.62, (10, 20, 40)), (0.76, (-48, -14, 30)), (0.88, (-66, -10, 18))]),
+		**_gallop_side("forearm", R, 0.07, [(0.0, (-10, 0, 0)), (0.1, (-14, 0, 0)), (0.24, (8, 0, 0)), (0.38, (-6, 0, 0)),
+			(0.5, (56, 0, -10)), (0.62, (66, 0, -16)), (0.76, (30, 0, 0)), (0.88, (-4, 0, 0))]),
+		**_gallop_side("hand", R, 0.07, [(0.0, (30, 0, 0)), (0.1, (36, 0, 8)), (0.24, (14, 0, 0)), (0.38, (-30, 0, 0)),
+			(0.5, (-40, 0, -10)), (0.62, (-10, 10, 0)), (0.76, (24, -10, 0)), (0.88, (30, 0, 0))]),
 	})
 
-	# attack: rears up on its legs, brings one long hand up over its head and rakes it down, then snaps
-	attack = make_anim(name, "attack", 0.55, "once", {
-		"root": {"position": [(0.0, Z), (0.18, (0, S(1.0), S(0.6))), (0.32, (0, S(1.6), -S(0.6))), (0.55, Z)]},
-		"body": {"rotation": [(0.0, Z), (0.18, (-16, -8, 0)), (0.32, (6, 10, 0)), (0.55, Z)]},
-		"chest": {"rotation": [(0.0, Z), (0.18, (-8, -14, 0)), (0.32, (4, 16, 0)), (0.55, Z)]},
-		"neck": {"rotation": [(0.0, Z), (0.18, (8, 6, 0)), (0.32, (-8, -8, 0)), (0.55, Z)]},
-		"head": {"rotation": [(0.0, Z), (0.18, (10, 8, 0)), (0.32, (-8, -8, 0)), (0.55, Z)]},
-		"jaw": {"rotation": [(0.0, Z), (0.18, (26, 0, 0)), (0.30, (-2, 0, 0)), (0.55, Z)]},
-		"right_arm": {"rotation": [(0.0, Z), (0.18, (-100, 10, 24)), (0.32, (-14, -10, -4)), (0.55, Z)]},
-		"right_forearm": {"rotation": [(0.0, Z), (0.18, (30, 0, 0)), (0.32, (-10, 0, 0)), (0.55, Z)]},
-		"right_hand": {"rotation": [(0.0, Z), (0.18, (-20, 0, 0)), (0.32, (24, 0, 0)), (0.55, Z)]},
-		"left_arm": {"rotation": [(0.0, Z), (0.18, (-14, 0, -4)), (0.32, (-6, 0, -6)), (0.55, Z)]},
-		"left_forearm": {"rotation": [(0.0, Z), (0.18, (6, 0, 0)), (0.32, (4, 0, 0)), (0.55, Z)]},
-		"left_hand": {"rotation": [(0.0, Z), (0.18, (10, 0, 0)), (0.55, Z)]},
+	# attack: rears up on its legs and rakes with both long arms in turn, right then left, flailing over its head, jaw
+	# snapping between (the right arm's raise is the tell)
+	attack = make_anim(name, "attack", 0.6, "once", {
+		"root": {"position": [(0.0, Z), (0.16, (0, S(1.4), S(0.8))), (0.3, (0, S(3.8), -S(1.0))), (0.42, (0, S(2.6), -S(1.4))), (0.5, (0, S(3.0), -S(0.8))), (0.6, Z)]},
+		"waist": {"rotation": [(0.0, Z), (0.16, (-6, -6, 0)), (0.3, (6, 8, 0)), (0.42, (8, -8, 0)), (0.6, Z)]},
+		"body": {"rotation": [(0.0, Z), (0.16, (-22, -10, -4)), (0.3, (8, 14, 4)), (0.42, (10, -14, -4)), (0.6, Z)]},
+		"chest": {"rotation": [(0.0, Z), (0.16, (-10, -18, 0)), (0.3, (6, 20, 4)), (0.42, (6, -20, -4)), (0.6, Z)]},
+		"neck": {"rotation": [(0.0, Z), (0.16, (12, 10, 0)), (0.3, (-10, -10, 0)), (0.42, (-8, 10, 0)), (0.6, Z)]},
+		"head": {"rotation": [(0.0, Z), (0.16, (14, 10, 0)), (0.3, (-10, -10, 0)), (0.42, (-10, 10, 0)), (0.6, Z)]},
+		"jaw": {"rotation": [(0.0, Z), (0.16, (32, 0, 0)), (0.26, (-2, 0, 0)), (0.36, (28, 0, 0)), (0.46, (0, 0, 0)), (0.6, Z)]},
+		"tail": {"rotation": [(0.0, Z), (0.16, (-14, 12, 0)), (0.3, (10, -14, 0)), (0.42, (8, 14, 0)), (0.6, Z)]},
+		"right_arm": {"rotation": [(0.0, Z), (0.16, (-118, 14, 30)), (0.28, (-44, -12, -6)), (0.38, (24, 6, 18)), (0.5, (-20, 0, 8)), (0.6, Z)]},
+		"right_forearm": {"rotation": [(0.0, Z), (0.16, (40, 0, 0)), (0.28, (-4, 0, 0)), (0.38, (40, 0, -10)), (0.6, Z)]},
+		"right_hand": {"rotation": [(0.0, Z), (0.16, (-30, 0, 0)), (0.28, (30, 0, 0)), (0.38, (-16, 0, 0)), (0.6, Z)]},
+		"left_arm": {"rotation": [(0.0, Z), (0.16, (-30, 0, -14)), (0.28, (-120, -14, -32)), (0.4, (-56, 12, 10)), (0.5, (-20, -4, -12)), (0.6, Z)]},
+		"left_forearm": {"rotation": [(0.0, Z), (0.16, (20, 0, 0)), (0.28, (44, 0, 0)), (0.4, (-4, 0, 0)), (0.6, Z)]},
+		"left_hand": {"rotation": [(0.0, Z), (0.16, (10, 0, 0)), (0.28, (-30, 0, 0)), (0.4, (30, 0, 0)), (0.6, Z)]},
 	})
 
-	# lunge (the tell): drops low on all fours and coils, then springs at you arms-first, jaw wide
+	# lunge (the tell): drops low and coils, then springs at you with both arms flung out ahead, flailing in turn as it
+	# flies, jaw wide, and lands clawing
 	lunge = make_anim(name, "lunge", 0.85, "once", {
 		"root": {"position": [(0.0, Z), (0.22, (0, S(2.0), S(2.0))), (0.46, (0, S(4.2), -S(4.0))),
 			(0.68, (0, S(0.7), -S(1.0))), (0.85, Z)]},
-		"waist": {"rotation": [(0.0, Z), (0.22, (8, 0, 0)), (0.46, (14, 0, 0)), (0.68, (-6, 0, 0)), (0.85, Z)]},
-		"body": {"rotation": [(0.0, Z), (0.22, (8, 0, 0)), (0.46, (12, 0, 0)), (0.68, (-6, 0, 0)), (0.85, Z)]},
-		"neck": {"rotation": [(0.0, Z), (0.22, (14, 0, 0)), (0.46, (6, 0, 0)), (0.85, Z)]},
-		"head": {"rotation": [(0.0, Z), (0.22, (10, 0, 0)), (0.46, (8, 0, 0)), (0.68, (-4, 0, 0)), (0.85, Z)]},
-		"jaw": {"rotation": [(0.0, Z), (0.22, (10, 0, 0)), (0.46, (34, 0, 0)), (0.66, (0, 0, 0)), (0.85, Z)]},
-		"tail": {"rotation": [(0.0, Z), (0.22, (-16, 0, 0)), (0.46, (20, 0, 0)), (0.85, Z)]},
-		**mirror_rot("leg", [(0.0, Z), (0.22, (-18, 0, 0)), (0.46, (-34, 0, 0)), (0.68, (8, 0, 0)), (0.85, Z)]),
-		**mirror_rot("shin", [(0.0, Z), (0.22, (-14, 0, 0)), (0.46, (-40, 0, 0)), (0.68, (6, 0, 0)), (0.85, Z)]),
-		**mirror_rot("foot", [(0.0, Z), (0.22, (14, 0, 0)), (0.46, (30, 0, 0)), (0.85, Z)]),
-		**mirror_rot("arm", [(0.0, Z), (0.22, (-20, 0, 10)), (0.46, (80, 0, 24)), (0.68, (20, 0, 8)), (0.85, Z)]),
-		**mirror_rot("forearm", [(0.0, Z), (0.22, (20, 0, 0)), (0.46, (-8, 0, 0)), (0.85, Z)]),
-		**mirror_rot("hand", [(0.0, Z), (0.22, (-10, 0, 0)), (0.46, (40, 0, 10)), (0.66, (-10, 0, 0)), (0.85, Z)]),
+		"waist": {"rotation": [(0.0, Z), (0.22, (8, 0, 0)), (0.36, (6, 4, 3)), (0.46, (10, -4, -3)), (0.56, (6, 4, 2)), (0.68, (-6, 0, 0)), (0.85, Z)]},
+		"body": {"rotation": [(0.0, Z), (0.22, (8, 0, 0)), (0.36, (6, 0, 0)), (0.46, (10, 0, 0)), (0.68, (-6, 0, 0)), (0.85, Z)]},
+		"chest": {"rotation": [(0.0, Z), (0.22, (4, 0, 0)), (0.34, (-6, 10, 6)), (0.44, (-6, -10, -6)), (0.54, (-6, 10, 6)), (0.66, (0, 0, 0)), (0.85, Z)]},
+		"neck": {"rotation": [(0.0, Z), (0.22, (14, 0, 0)), (0.4, (16, 0, 0)), (0.68, (-4, 0, 0)), (0.85, Z)]},
+		"head": {"rotation": [(0.0, Z), (0.22, (10, 0, 0)), (0.4, (12, -4, 0)), (0.54, (10, 4, 0)), (0.68, (-4, 0, 0)), (0.85, Z)]},
+		"jaw": {"rotation": [(0.0, Z), (0.22, (10, 0, 0)), (0.4, (36, 0, 0)), (0.5, (30, 0, 0)), (0.62, (0, 0, 0)), (0.85, Z)]},
+		"tail": {"rotation": [(0.0, Z), (0.22, (-16, 0, 0)), (0.4, (20, 10, 0)), (0.52, (18, -12, 0)), (0.85, Z)]},
+		"tail_mid": {"rotation": [(0.0, Z), (0.3, (-10, 0, 0)), (0.46, (16, 12, 0)), (0.58, (14, -12, 0)), (0.85, Z)]},
+		**mirror_rot("leg", [(0.0, Z), (0.22, (-18, 0, 0)), (0.36, (30, 0, 0)), (0.46, (16, 0, 6)), (0.58, (-20, 0, 0)), (0.68, (8, 0, 0)), (0.85, Z)]),
+		**mirror_rot("shin", [(0.0, Z), (0.22, (-14, 0, 0)), (0.36, (-6, 0, 0)), (0.46, (30, 0, 0)), (0.58, (20, 0, 0)), (0.68, (6, 0, 0)), (0.85, Z)]),
+		**mirror_rot("foot", [(0.0, Z), (0.22, (14, 0, 0)), (0.36, (-24, 0, 0)), (0.5, (20, 0, 0)), (0.85, Z)]),
+		# the arms windmill out of step, reaching for you and clawing back over and over
+		"right_arm": {"rotation": [(0.0, Z), (0.22, (-20, 0, 10)), (0.32, (-120, -10, 30)), (0.4, (-50, 10, 40)), (0.48, (-130, -14, 24)),
+			(0.56, (-60, 10, 36)), (0.66, (-30, 0, 10)), (0.85, Z)]},
+		"left_arm": {"rotation": [(0.0, Z), (0.22, (-20, 0, -10)), (0.32, (-40, -10, -40)), (0.4, (-128, 12, -26)), (0.48, (-54, -10, -40)),
+			(0.56, (-124, 14, -24)), (0.66, (-30, 0, -10)), (0.85, Z)]},
+		"right_forearm": {"rotation": [(0.0, Z), (0.22, (20, 0, 0)), (0.32, (-6, 0, 0)), (0.4, (50, 0, -10)), (0.48, (-10, 0, 0)), (0.56, (46, 0, -10)), (0.66, (6, 0, 0)), (0.85, Z)]},
+		"left_forearm": {"rotation": [(0.0, Z), (0.22, (20, 0, 0)), (0.32, (48, 0, 10)), (0.4, (-8, 0, 0)), (0.48, (50, 0, 10)), (0.56, (-8, 0, 0)), (0.66, (6, 0, 0)), (0.85, Z)]},
+		**mirror_rot("hand", [(0.0, Z), (0.22, (-10, 0, 0)), (0.32, (40, 0, 10)), (0.4, (-20, 0, 0)), (0.48, (44, 0, 10)), (0.56, (-20, 0, 0)), (0.66, (-10, 0, 0)), (0.85, Z)]),
 	})
 
 	# feed: hunched over a body, hands holding it down, head ducking in to tear and wrenching back

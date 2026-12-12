@@ -7099,6 +7099,43 @@ public final class PowersCompat {
 		return false;
 	}
 
+	/** Powers' {@code LimbEaters.toreAt(Mob, LivingEntity, int)}. */
+	private static java.lang.invoke.@Nullable MethodHandle toreAt;
+	private static boolean lookedForTore;
+
+	/** Whether Jaymo's Powers is here to say who is eating the downed alive ({@link #toreAt}). */
+	public static boolean eatersOfTheDowned() {
+		if (!lookedForTore) {
+			lookedForTore = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					toreAt = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.core.LimbEaters"), "toreAt",
+						java.lang.invoke.MethodType.methodType(boolean.class, net.minecraft.world.entity.Mob.class, LivingEntity.class, int.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' eaters of the downed (older Powers?)", e);
+				}
+			}
+		}
+		return toreAt != null;
+	}
+
+	/**
+	 * Whether {@code eater} has gone for {@code body}, one of the downed, to eat them alive, or torn at them, within
+	 * {@code ticks} (Powers' LimbEaters: a wolf, a bear, a grave gnawer at someone lying hurt). Such an eater has no target
+	 * while it does it. Without Powers nobody is eaten alive, so false.
+	 */
+	public static boolean toreAt(net.minecraft.world.entity.Mob eater, LivingEntity body, int ticks) {
+		java.lang.invoke.MethodHandle handle = eatersOfTheDowned() ? toreAt : null;
+		if (handle == null) {
+			return false;
+		}
+		try {
+			return (boolean)handle.invoke(eater, body, ticks);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	/** Powers' {@code Armed.threatening(LivingEntity)}. */
 	private static java.lang.invoke.@Nullable MethodHandle threatening;
 	private static boolean lookedForThreat;

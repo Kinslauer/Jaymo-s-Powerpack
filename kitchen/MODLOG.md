@@ -4110,3 +4110,24 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - Vanilla+ fishing: a shark held on the line, or a fish grown to its weight while hooked, no longer stays that way if the game was saved during the fight and then crashed. Before, the shark's AI stayed off for good and the grown fish kept its bigger size.
 - `pw/fishing/FishingReal` tags a hooked fish while the fight lasts (`jaymoskitchen.fish_held`, `jaymoskitchen.fish_grown`); one that loads with a tag and no fight gets its AI back and its normal size (same fix as Powers).
 - Built by CI; not played.
+
+## 0.8.54 (2026-12-12): birds give raw chicken (#3194)
+
+- **Birds have meat**: a grown bird whose own loot has no food in it (a parrot, crow, pigeon, crane, owl, seagull and the like) now leaves a body holding raw chicken: one for a small bird, two for a big one (at least 0.9 blocks wide or 1.2 tall, such as a crane, an eagle or an emu). Butcher it, crack it with a rock, or eat it raw once that lands. A chick has none; a chicken keeps its own drop. How it died still spoils some, as with any meat.
+- Classes: `corpse/Corpses` (`birdMeat`, called in `spawnCorpse`).
+- Built in CI; not played. Check: shoot a parrot or pigeon, butcher the body with an axe or knife, and see raw chicken come out.
+
+## 0.8.55 (2026-12-12): limp mobs can thrash (#3196)
+
+- `MobRagdolls.thrash(Mob, strength)`: flings a limp body's hands (and feet, half as hard) a random way, so it flails as it flies or lies; it also keeps the body from counting as settled. Used by Kingdoms' grave gnawer when it is knocked down.
+- Built; not played.
+
+## 0.8.56 (2026-12-12): Skeleton bodies hold together until struck or stripped (#3198)
+
+- A skeleton's body no longer falls apart 3.5 seconds after it dies. It lies whole until 3 blows land on it (any blow:
+  yours, a mob's, an arrow, a small blast) or until nothing is left on it and the loot screen is shut. Then its limbs
+  and skull come loose and bones scatter, as before.
+- A crushing blow or a big blast still breaks it at once.
+- A whole skeleton can still get back up later; one that has come apart stays down.
+- Every skeleton kind that came apart before (strays, bogged, wither skeletons, modded ones), in both packs.
+- Built; not tested in game.

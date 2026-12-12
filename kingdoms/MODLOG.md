@@ -24528,3 +24528,18 @@ Andy (2026-12-11, clip): "ancient trader doesnt have a real boat". His answers o
 - Opening a second world in the same game (single player) no longer carries the first world's timers into it. Before, a pedlar or the wandering goblin could not turn up until the new world's clock passed the time you last met one in the old world, a priest gave no alms until it passed the old world's day, and the first tick of the new world ran a "dawn" for the day's living (`Lifestyle`) at once.
 - `Pedlars` clears its parties and meeting times, and `Lifestyle` its alms days, bath counters and last dawn, when the server stops, as a restart already did.
 - Built by CI; not played.
+
+## 0.19.52 (2026-12-12): Guards step in when a monster eats someone downed, or goes for someone (#3195)
+
+- **Eaten alive**: a monster eating one of the downed alive (a grave gnawer, a wolf, a bear: Powers' eaters of the downed) now counts as a monster at the people. Guards who put the people first go for it as they would for one at their own throat, the realms' folk guards turn on it, and townsfolk nearby take it for danger. Before, such an eater had no target, so guards only noticed it once its bites had marked it, and then gave it less weight than a monster at themselves.
+- **Modded monsters**: MCA's guards only fight the vanilla monsters on MCA's list (its "guards target monsters" setting is off), so a modded monster going for a villager or a player (a grave gnawer, any of the pack's own) got no notice from them until it drew blood. Guards who put the people first now take up any loose monster at the people. Timid, gloomy, greedy and spiteful guards still look to themselves first, as before. Someone's own creature is left to MCA's rules.
+- Classes: `Emergencies` (`eating`, `atPeople`, `guardPriority`), `PowersCompat` (`toreAt`, `eatersOfTheDowned`), `McaCompat` (comment).
+- Built in CI; not played. Reason only (Kingdoms).
+
+## 0.19.53 (2026-12-12): grave gnawers gallop, flail and go down as ragdolls (#3196)
+
+- **Knocked down**: a grave gnawer brought low no longer sinks into the ground playing its own lying-down move. With Jaymo's Kitchen it is thrown limp away from the blow as a ragdoll, its arms and legs flailing as it goes, twitches while its bones knit, and mends once it has got back up (`GraveGnawer`, new `GnawerRagdoll`). Without Kitchen it lies down its old way.
+- **Gallop**: its run is now a loping gallop on all fours: hind legs kick it off, it flies stretched out with its arms flung ahead, slaps down hands first, then gathers its legs under it in a second leap with its arms thrashing back and round. Left side a beat behind the right.
+- **Lunge and attack**: it flies at you with both arms windmilling out of step, clawing; its attack rears up and rakes with both arms in turn, right then left, instead of one stiff swipe.
+- Same for the pack leader. Previews: `docs/previews/hunters-road-3-models/grave_gnawer_moves.png`.
+- Built; not played.

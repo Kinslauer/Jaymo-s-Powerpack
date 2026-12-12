@@ -14390,3 +14390,9 @@ Several powers could crash the server when one of their moves set off another in
 - **The giant future mechs no longer eat the server while they chase.** Each step of a path search tested their whole 7 x 24 body (8 x 25 x 8 blocks, so 1,600 block looks a step), up to 1,536 steps a search, several searches a second. The Deck's spark profile of 2026-12-11 (aNLrxuVjLt) had them taking 50 s of the run, and up to 17 s of every minute at 14:33. Their path search now tests a 3-wide, 6-high footprint and tries at most 384 steps. Their 4-block stride steps over what the narrower test misses, and a search that runs out of steps still walks them most of the way. How they fight, their reach and their moves are unchanged.
 - `KaijuBuster.createNavigation` (`PATH_WIDTH`, `PATH_HEIGHT`, `PATH_STEPS`).
 - Built; not played. Watch for a Buster stuck against a wall or under an overhang it now plans through.
+
+## 0.33.45 (2026-12-12): Ki Wave vaporizes what it kills (#3193)
+
+- **Fix**: the Ki Wave (and a lineage's charged wave) is drawn at a quarter of the width it hits with, and it burned only that drawn line, so nearly everything it killed was left whole: a crow almost never, a deer or capybara only now and then. It now burns the whole width it hits with, so most of its kills lose the parts it covered, and small animals it engulfs are unmade to ash.
+- `ZFighterWaveBeam.burns`: the vaporizing zone takes the beam's full hit radius instead of its drawn thickness. Other beams through `ZFighterWaveBeam` were already drawn at full width, so they're unchanged.
+- Built in CI; not played.

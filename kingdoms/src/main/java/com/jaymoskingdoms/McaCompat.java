@@ -1058,7 +1058,8 @@ public final class McaCompat {
 
 	/**
 	 * (0.5.21) {@code target} is a foe to {@code guard}, an MCA guard in a realm's service: a player the realm counts
-	 * hostile, a barbarian, or the folk of a realm it's at war with. (Monsters MCA's guards fight already.)
+	 * hostile, a barbarian, or the folk of a realm it's at war with. (MCA's guards fight the vanilla monsters on MCA's list;
+	 * any other monster going for someone is taken up in {@link Emergencies#guardPriority}.)
 	 */
 	public static boolean foe(LivingEntity guard, LivingEntity target) {
 		if (NobleTyrants.spares(guard, target)) {
