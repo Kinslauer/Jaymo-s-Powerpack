@@ -90,10 +90,30 @@ import org.jspecify.annotations.Nullable;
  * and every mob's own wind-up) rides its hand or head as it moves and turns ({@link Glint#follow}), and goes the moment the
  * blow is called off ({@link #cancel}: a flinch spoils it, a dash ends a player's swing), so no star is left hanging where
  * the blow was meant to be.
+ * <p>
+ * Andy (2026-12-11): "I need the attack indicators to better signify the type of attack coming. The markers should form
+ * into a straight line for middle, up arrow for high, and down arrow for low. the particles should form together solid at
+ * the last .8s so you can still react." A blow at a player comes on a line, and beside its star a {@link Shape} of
+ * {@link #SHAPE_MOTES} motes shows it: a straight line across for the middle, an up arrow for high, a down arrow for low,
+ * about half a block tall. The motes drift in loose and gather, and stand solid for the last {@link #SHAPE_SOLID} ticks
+ * before the blow lands (his picks page). So that there's always that long to read it, a blow at a player winds up
+ * longer: a plain one {@link #LINED_WINDUP} ticks (a short gather, then solid); a veteran pressing and a punish skip the
+ * gather and wind up {@link #SHAPE_SOLID}; a red charge's star and shape come out, already solid, {@link #SHAPE_SOLID}
+ * ticks before it lands, its charge still of no set length. A veteran's feint turns the blade only while the motes are
+ * still gathering ({@link #FEINT_LEAD}), so a solid shape is always the line the blow lands on.
  */
 public final class AttackTells {
 	/** Ticks from the glint to the blow; for a red blow, longer, so there's time to see it and roll, step or block. */
 	public static final int WINDUP = 14, HEAVY_WINDUP = 20;
+	/**
+	 * A blow at a player: its {@link Shape} stands solid for the last {@link #SHAPE_SOLID} ticks (0.8 s), and a plain one
+	 * winds up {@link #LINED_WINDUP} ticks, the motes gathering before that. A feint turns the blade this many ticks before
+	 * the shape goes solid, and only in a gather at least twice that long.
+	 */
+	public static final int SHAPE_SOLID = 16, LINED_WINDUP = 22, FEINT_LEAD = 3;
+	/** Motes in a shape, and its height (blocks; a middle line is as wide). */
+	public static final int SHAPE_MOTES = 9;
+	public static final float SHAPE_SIZE = 0.5F;
 	/**
 	 * A red blow is charged: its wind-up runs anywhere from {@link #HEAVY_WINDUP_LEAST} to {@link #HEAVY_WINDUP_MOST}
 	 * ticks, and its red star shows only {@link #RED_LEAD_LEAST} to {@link #RED_LEAD_MOST} ticks before it lands
@@ -173,6 +193,33 @@ public final class AttackTells {
 	public static final ParticleType<Glint> GLINT_CORE = Registry.register(BuiltInRegistries.PARTICLE_TYPE, JaymosPowers.id("tell_glint_core"),
 		FabricParticleTypes.complex(true, Glint.CODEC, Glint.STREAM_CODEC));
 
+	/**
+	 * One mote ({@code index} of {@link #SHAPE_MOTES}) of a blow's line shape beside its star: {@code line} ({@link GuardStances})
+	 * picks the shape, a straight line across, an up arrow or a down arrow, in this colour. The client's
+	 * {@code TellShapeParticle} drifts it in from loose and sets it in place {@code solid} ticks before the end of a wind-up
+	 * of {@code windup} ticks; with {@code follow} (an entity id, -1 for none) it rides that body like the star.
+	 */
+	public record Shape(int color, int line, int index, int windup, int solid, int follow) implements ParticleOptions {
+		public static final MapCodec<Shape> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+			Codec.INT.optionalFieldOf("color", TELL_COLOR).forGetter(Shape::color),
+			Codec.INT.optionalFieldOf("line", GuardStances.MID).forGetter(Shape::line),
+			Codec.INT.optionalFieldOf("index", 0).forGetter(Shape::index),
+			Codec.INT.optionalFieldOf("windup", 0).forGetter(Shape::windup),
+			Codec.INT.optionalFieldOf("solid", SHAPE_SOLID).forGetter(Shape::solid),
+			Codec.INT.optionalFieldOf("follow", -1).forGetter(Shape::follow)).apply(i, Shape::new));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Shape> STREAM_CODEC = StreamCodec.composite(
+			ByteBufCodecs.INT, Shape::color, ByteBufCodecs.VAR_INT, Shape::line, ByteBufCodecs.VAR_INT, Shape::index,
+			ByteBufCodecs.VAR_INT, Shape::windup, ByteBufCodecs.VAR_INT, Shape::solid, ByteBufCodecs.VAR_INT, Shape::follow, Shape::new);
+
+		@Override
+		public ParticleType<?> getType() {
+			return SHAPE;
+		}
+	}
+
+	public static final ParticleType<Shape> SHAPE = Registry.register(BuiltInRegistries.PARTICLE_TYPE, JaymosPowers.id("tell_shape"),
+		FabricParticleTypes.complex(true, Shape.CODEC, Shape.STREAM_CODEC));
+
 	/** Server → players near: the blow {@code owner} (entity id) was winding up is off; its stars and its cue go now. */
 	public record Called(int owner) implements CustomPacketPayload {
 		public static final Type<Called> TYPE = new Type<>(JaymosPowers.id("tell_called_off"));
@@ -194,9 +241,6 @@ public final class AttackTells {
 		}
 	}
 
-	/** A line's mark beside the glint: this many motes, this far apart (blocks), this far from the star. */
-	static final int MARK_MOTES = 4;
-	static final double MARK_STEP = 0.12, MARK_FROM = 0.22;
 
 	private static final Map<Mob, Pending> PENDING = new IdentityHashMap<>();
 
@@ -250,21 +294,25 @@ public final class AttackTells {
 		boolean press = veteran && Poise.fill(living) >= PRESS_AT;
 		boolean heavy = quick <= 0 && (red(mob) || press && mob.getRandom().nextFloat() < PRESS_RED);
 		long now = level.getGameTime();
-		// a red blow is charged: a rolled wind-up, its star (and line) only shown its lead before it lands, in the tick
-		int windup = quick > 0 ? quick : heavy ? Mth.randomBetweenInclusive(mob.getRandom(), HEAVY_WINDUP_LEAST, HEAVY_WINDUP_MOST)
-			: press ? Math.round(WINDUP * PRESS_WINDUP) : WINDUP;
+		// a red blow is charged: a rolled wind-up, its star (and line) only shown its lead before it lands, in the tick. At a
+		// player every blow gives its shape the full SHAPE_SOLID ticks solid: a plain one gathers first, the rest come solid
+		boolean atPlayer = living instanceof net.minecraft.world.entity.player.Player;
+		int windup = quick > 0 ? (atPlayer ? Math.max(quick, SHAPE_SOLID) : quick)
+			: heavy ? Mth.randomBetweenInclusive(mob.getRandom(), atPlayer ? SHAPE_SOLID : HEAVY_WINDUP_LEAST, HEAVY_WINDUP_MOST)
+			: press ? (atPlayer ? SHAPE_SOLID : Math.round(WINDUP * PRESS_WINDUP)) : atPlayer ? LINED_WINDUP : WINDUP;
 		long hitAt = now + windup;
-		long tellAt = heavy ? hitAt - redLead(mob) : -1L;
-		if (living instanceof net.minecraft.world.entity.player.Player) {
-			// (guard stances) the blow comes on a line, shown by the glint; a veteran may show one and switch halfway
-			// (a red one doesn't feint: its line shows only as it comes out)
+		long tellAt = heavy ? hitAt - (atPlayer ? SHAPE_SOLID : redLead(mob)) : -1L;
+		if (atPlayer) {
+			// (guard stances) the blow comes on a line, shown by the glint and its shape; a veteran may show one and switch
+			// while the shape still gathers (a red one doesn't feint: its line shows only as it comes out)
 			int line = GuardStances.pick(mob, living);
-			boolean feint = quick <= 0 && !heavy && GuardStances.veteran(mob) && mob.getRandom().nextFloat() < GuardStances.FEINT_CHANCE;
+			boolean feint = quick <= 0 && !heavy && windup - SHAPE_SOLID >= 2 * FEINT_LEAD && GuardStances.veteran(mob)
+				&& mob.getRandom().nextFloat() < GuardStances.FEINT_CHANCE;
 			if (!heavy) {
 				glint(level, lineAt(mob, line), false, windup, mob);
-				mark(level, lineAt(mob, line), line, TELL_COLOR);
+				shape(level, lineAt(mob, line), line, TELL_COLOR, windup, mob);
 			}
-			PENDING.put(mob, new Pending(living, hitAt, heavy, line, feint ? hitAt - windup / 2 : -1L,
+			PENDING.put(mob, new Pending(living, hitAt, heavy, line, feint ? hitAt - SHAPE_SOLID - FEINT_LEAD : -1L,
 				feint ? GuardStances.feintTo(mob, living, line) : line, tellAt));
 		} else {
 			if (!heavy) {
@@ -386,15 +434,21 @@ public final class AttackTells {
 		return at;
 	}
 
-	/** The line's mark: a short streak of motes above a high glint or below a low one, pointing the way the blow comes. */
-	private static void mark(ServerLevel level, Vec3 at, int line, int color) {
-		if (line == GuardStances.MID) {
-			return;
-		}
-		DustParticleOptions dust = new DustParticleOptions(color, TELL_SIZE * 0.8F);
-		for (int i = 0; i < MARK_MOTES; i++) {
-			double y = at.y + line * (MARK_FROM + i * MARK_STEP);
-			level.sendParticles(dust, at.x, y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+	/**
+	 * The line's shape beside the star at {@code at}: {@link #SHAPE_MOTES} motes that gather into a straight line (the
+	 * middle), an up arrow (high) or a down arrow (low), solid for the last {@link #SHAPE_SOLID} ticks of a {@code windup}
+	 * of this many ticks (one no longer than that comes solid). Riding {@code owner}, sent to each player in range.
+	 */
+	private static void shape(ServerLevel level, Vec3 at, int line, int color, int windup, @Nullable LivingEntity owner) {
+		int follow = owner == null ? -1 : owner.getId();
+		int solid = Math.min(SHAPE_SOLID, windup);
+		for (ServerPlayer player : level.players()) {
+			if (player.distanceToSqr(at) > GLINT_RANGE * GLINT_RANGE) {
+				continue;
+			}
+			for (int i = 0; i < SHAPE_MOTES; i++) {
+				level.sendParticles(player, new Shape(color, line, i, windup, solid, follow), true, true, at.x, at.y, at.z, 1, 0.0, 0.0, 0.0, 0.0);
+			}
 		}
 	}
 
@@ -500,7 +554,7 @@ public final class AttackTells {
 				if (pending.target() instanceof net.minecraft.world.entity.player.Player) {
 					Vec3 at = lineAt(mob, pending.line());
 					glint(level, at, true, left, mob);
-					mark(level, at, pending.line(), HEAVY_TELL_COLOR);
+					shape(level, at, pending.line(), HEAVY_TELL_COLOR, left, mob);
 				} else {
 					tell(level, mob, true, left);
 				}
@@ -509,12 +563,13 @@ public final class AttackTells {
 				PENDING.put(mob, pending);
 			}
 			if (now == pending.feintAt()) {
-				// the veteran's feint: the blade turns to another line, and a quick second glint shows where
+				// the veteran's feint: the blade turns to another line, and a quick second glint shows where; the gathering
+				// motes scatter and gather again into the new line's shape
 				Pending turned = new Pending(pending.target(), pending.hitAt(), pending.heavy(), pending.feintTo(), -1L, pending.feintTo(), pending.tellAt());
 				PENDING.put(mob, turned);
 				Vec3 at = lineAt(mob, turned.line());
 				glint(level, at, turned.heavy(), (int) (turned.hitAt() - now), mob);
-				mark(level, at, turned.line(), turned.heavy() ? HEAVY_TELL_COLOR : TELL_COLOR);
+				shape(level, at, turned.line(), turned.heavy() ? HEAVY_TELL_COLOR : TELL_COLOR, (int) (turned.hitAt() - now), mob);
 				level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, mob.getSoundSource(), 0.5F, 1.6F);
 				pending = turned;
 			}

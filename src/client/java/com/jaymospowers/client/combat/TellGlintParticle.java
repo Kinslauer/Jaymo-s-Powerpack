@@ -67,6 +67,7 @@ public final class TellGlintParticle extends SingleQuadParticle {
 		ParticleProviderRegistry.getInstance().register(AttackTells.GLINT,
 			sprites -> (options, level, x, y, z, xd, yd, zd, random) -> new TellGlintParticle(level, x, y, z, options.color(), options.scale(), options.windup(),
 				options.follow(), sprites));
+		TellShapeParticle.register();
 		ParticleProviderRegistry.getInstance().register(AttackTells.GLINT_CORE,
 			sprites -> (options, level, x, y, z, xd, yd, zd, random) -> new TellGlintParticle(level, x, y, z, options.color(), options.scale(), options.windup(),
 				options.follow(), sprites));
@@ -74,6 +75,7 @@ public final class TellGlintParticle extends SingleQuadParticle {
 
 	/** The blow {@code owner} (entity id) was winding up is off: every star riding it goes now. */
 	public static void calledOff(int owner) {
+		TellShapeParticle.calledOff(owner);
 		java.util.List<TellGlintParticle> stars = RIDING.remove(owner);
 		if (stars != null) {
 			for (TellGlintParticle star : stars) {
