@@ -4212,7 +4212,7 @@ public class CorpseEntity extends Entity {
 		if (!piece.isEmpty()) {
 			if (butcherStage < Hanging.DRAINED || entityTags().contains(com.jaymoskitchen.rats.Rats.GNAWED_TAG)) {
 				// (0.5.51) cut up unbled (or rats got at it): spoils in a few days
-				com.jaymoskitchen.butchery.Spoilage.mark(piece, level.getOverworldClockTime() / 24000L);
+				com.jaymoskitchen.butchery.Spoilage.mark(piece);
 			}
 			spawnAtLocation(level, piece, 0.4F);
 		}
@@ -4384,7 +4384,6 @@ public class CorpseEntity extends Entity {
 		settleYield();
 		// (0.5.51) never bled: its raw meat spoils in a few days (Spoilage)
 		boolean unbled = butcherStage < Hanging.DRAINED || entityTags().contains(com.jaymoskitchen.rats.Rats.GNAWED_TAG);
-		long day = level.getOverworldClockTime() / 24000L;
 		// on a block it's all there, and no more: the extras ({@link #blockExtras}) are the hook's now (Hanging), and a village butcher's
 		if (!onBlock) {
 			List<ItemStack> rough = new ArrayList<>();
@@ -4411,7 +4410,7 @@ public class CorpseEntity extends Entity {
 			loot.addAll(ButcheringBonus.tableHides(sourceType(), random));
 		}
 		if (unbled) {
-			com.jaymoskitchen.butchery.Spoilage.mark(loot, day);
+			com.jaymoskitchen.butchery.Spoilage.mark(loot);
 		}
 		dropLoot(level);
 		level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 0.3, getZ(), 20, 0.4, 0.2, 0.4, 0.2);
