@@ -37,7 +37,7 @@ import net.minecraft.world.item.Items;
  * Crawl, Consume, Spike Burst and Shroud clockwise. The three switches that were ring tiles (Mask, Tendrils, Collect)
  * are a row of small chips inside the ring under the bond line, with the Mind chip under them.
  */
-final class WebSymbioteScreen extends Screen {
+public final class WebSymbioteScreen extends Screen {
 	/** Ring radius and segment tile size; the inner ring, and the dead zone inside it (no pick but the chips). */
 	private static final int RADIUS = 66;
 	private static final int TILE = 26;
@@ -79,11 +79,27 @@ final class WebSymbioteScreen extends Screen {
 
 	private int selected = -1;
 	private boolean chosen;
+	/** The ] wheel slot that opened this ({@link com.jaymospowers.client.WheelMenu}): it then picks on a click. Null when its own key did. */
+	private final @org.jspecify.annotations.Nullable String fromWheel = com.jaymospowers.client.WheelMenu.claim();
 	/** The pick was a right-click. */
 	private boolean down;
 
 	WebSymbioteScreen() {
 		super(Component.translatable("screen.jaymospowers.web_symbiote"));
+	}
+
+	/** Whether the ] wheel's Utility ring offers this wheel: bonded to a symbiote. */
+	public static boolean available(LocalPlayer player) {
+		return WebSymbiote.isBonded(player);
+	}
+
+	/** Opened from the ] wheel ({@link com.jaymospowers.client.WheelMenu}): it waits for a click. */
+	public static void openFromWheel() {
+		net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+		LocalPlayer player = minecraft.player;
+		if (minecraft.gui.screen() == null && player != null && !player.isSpectator() && available(player)) {
+			minecraft.gui.setScreen(new WebSymbioteScreen());
+		}
 	}
 
 	@Override
@@ -99,8 +115,8 @@ final class WebSymbioteScreen extends Screen {
 	@Override
 	public void tick() {
 		// let go of the key: use what's picked (polled, in case the release went elsewhere)
-		InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(WebSymbioteClient.menuKey);
-		if (key.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(key.getValue())) {
+		InputConstants.Key key = fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(WebSymbioteClient.menuKey);
+		if (key != null && key.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(key.getValue())) {
 			choose();
 		}
 		LocalPlayer player = minecraft.player;
@@ -111,7 +127,7 @@ final class WebSymbioteScreen extends Screen {
 
 	@Override
 	public boolean keyReleased(final KeyEvent event) {
-		if (WebSymbioteClient.menuKey.matches(event)) {
+		if (fromWheel == null && WebSymbioteClient.menuKey.matches(event)) {
 			choose();
 			return true;
 		}
@@ -120,6 +136,12 @@ final class WebSymbioteScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+		if (selected < 0 && com.jaymospowers.client.WheelMenu.back(fromWheel, event)) {
+			// opened from the ] wheel: a right click steps back out to it
+			chosen = true;
+			onClose();
+			return true;
+		}
 		// (a right-click on the Suit comes down one form, the same as a sneak-pick)
 		down = event.button() == InputConstants.MOUSE_BUTTON_RIGHT;
 		choose();

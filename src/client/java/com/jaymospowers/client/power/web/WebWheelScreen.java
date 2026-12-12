@@ -29,7 +29,7 @@ import net.minecraft.world.item.Items;
  * out like the Z Fighter's technique wheel, clockwise from the top; a lit strip under what's on V now. It doesn't pause,
  * and the world stays in view.
  */
-final class WebWheelScreen extends Screen {
+public final class WebWheelScreen extends Screen {
 	private static final int RADIUS = 62;
 	private static final int TILE = 26;
 	private static final int DEAD_ZONE = 24;
@@ -39,6 +39,8 @@ final class WebWheelScreen extends Screen {
 
 	private int selected = -1;
 	private boolean chosen;
+	/** The ] wheel slot that opened this ({@link com.jaymospowers.client.WheelMenu}): it then picks on a click. Null when its own key did. */
+	private final @org.jspecify.annotations.Nullable String fromWheel = com.jaymospowers.client.WheelMenu.claim();
 
 	private WebWheelScreen() {
 		super(Component.translatable("screen.jaymospowers.web_wheel"));
@@ -71,6 +73,19 @@ final class WebWheelScreen extends Screen {
 		return JaymosPowersClient.keyMapping(PowerKey.ABILITY_3);
 	}
 
+	/** Whether the ] wheel's Utility ring offers this wheel: a web slinger with a move to load on V. */
+	public static boolean available(LocalPlayer player) {
+		return Powers.has(player, WebPower.INSTANCE) && !WebWheel.available(player).isEmpty();
+	}
+
+	/** Opened from the ] wheel ({@link com.jaymospowers.client.WheelMenu}): it waits for a click. */
+	public static void openFromWheel() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		if (player != null) {
+			open(player);
+		}
+	}
+
 	@Override
 	public boolean isPauseScreen() {
 		return false;
@@ -84,8 +99,8 @@ final class WebWheelScreen extends Screen {
 	@Override
 	public void tick() {
 		// let go of V: take what's picked (polled, in case the release went elsewhere)
-		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(vKey());
-		if (bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
+		InputConstants.Key bound = fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(vKey());
+		if (bound != null && bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
 			choose();
 		}
 		LocalPlayer player = minecraft.player;
@@ -96,7 +111,7 @@ final class WebWheelScreen extends Screen {
 
 	@Override
 	public boolean keyReleased(final KeyEvent event) {
-		if (vKey().matches(event)) {
+		if (fromWheel == null && vKey().matches(event)) {
 			choose();
 			return true;
 		}
@@ -105,6 +120,12 @@ final class WebWheelScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+		if (com.jaymospowers.client.WheelMenu.back(fromWheel, event)) {
+			// opened from the ] wheel: a right click steps back out to it
+			chosen = true;
+			onClose();
+			return true;
+		}
 		choose();
 		return true;
 	}

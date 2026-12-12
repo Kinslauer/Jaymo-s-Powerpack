@@ -31,7 +31,7 @@ import net.minecraft.world.item.ItemStack;
  * quick one, sneak+V for a charged one. Laid out like the Rig's radial menu, clockwise from the top; a lit strip under
  * what's on G or V now. It doesn't pause, and the world stays in view.
  */
-final class ZFighterWheelScreen extends Screen {
+public final class ZFighterWheelScreen extends Screen {
 	private static final int RADIUS = 62;
 	private static final int TILE = 26;
 	private static final int DEAD_ZONE = 24;
@@ -44,6 +44,8 @@ final class ZFighterWheelScreen extends Screen {
 
 	private int selected = -1;
 	private boolean chosen;
+	/** The ] wheel slot that opened this ({@link com.jaymospowers.client.WheelMenu}): it then picks on a click. Null when its own key did. */
+	private final @org.jspecify.annotations.Nullable String fromWheel = com.jaymospowers.client.WheelMenu.claim();
 
 	private ZFighterWheelScreen() {
 		super(Component.translatable("screen.jaymospowers.zfighter_wheel"));
@@ -65,6 +67,20 @@ final class ZFighterWheelScreen extends Screen {
 		});
 	}
 
+	/** Whether the ] wheel's Utility ring offers this wheel: a Z Fighter. */
+	public static boolean available(LocalPlayer player) {
+		return Powers.has(player, ZFighterPower.INSTANCE);
+	}
+
+	/** Opened from the ] wheel ({@link com.jaymospowers.client.WheelMenu}): it waits for a click. */
+	public static void openFromWheel() {
+		Minecraft minecraft = Minecraft.getInstance();
+		LocalPlayer player = minecraft.player;
+		if (minecraft.gui.screen() == null && player != null && !player.isSpectator() && available(player)) {
+			minecraft.gui.setScreen(new ZFighterWheelScreen());
+		}
+	}
+
 	@Override
 	public boolean isPauseScreen() {
 		return false;
@@ -78,8 +94,8 @@ final class ZFighterWheelScreen extends Screen {
 	@Override
 	public void tick() {
 		// let go of the key: take what's picked (polled, in case the release went elsewhere)
-		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(key);
-		if (bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
+		InputConstants.Key bound = fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(key);
+		if (bound != null && bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
 			choose();
 		}
 		LocalPlayer player = minecraft.player;
@@ -90,7 +106,7 @@ final class ZFighterWheelScreen extends Screen {
 
 	@Override
 	public boolean keyReleased(final KeyEvent event) {
-		if (key.matches(event)) {
+		if (fromWheel == null && key.matches(event)) {
 			choose();
 			return true;
 		}
@@ -99,6 +115,12 @@ final class ZFighterWheelScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+		if (com.jaymospowers.client.WheelMenu.back(fromWheel, event)) {
+			// opened from the ] wheel: a right click steps back out to it
+			chosen = true;
+			onClose();
+			return true;
+		}
 		choose();
 		return true;
 	}

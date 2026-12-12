@@ -87,6 +87,11 @@ public final class PowerWheel extends Screen {
 
 	private List<Tab> tabs;
 	private int tab;
+	/**
+	 * The page last shown, by its title (Andy, 2026-12-12: "reopening a ] wheel should take you to the deepest menu you were
+	 * at"): opened from the ] wheel, it opens on that page again while the page is still there.
+	 */
+	private static @Nullable String lastTab;
 	private List<Slot> slots;
 	private int hovered = -1;
 	private int ticks;
@@ -122,6 +127,14 @@ public final class PowerWheel extends Screen {
 			return;
 		}
 		final PowerWheel wheel = new PowerWheel(tabs);
+		if (opener != null && lastTab != null) {
+			for (int i = 0; i < tabs.size(); i++) {
+				if (tabs.get(i).title().equals(lastTab)) {
+					wheel.tab = i;
+					wheel.slots = tabs.get(i).slots();
+				}
+			}
+		}
 		if (opener != null) {
 			wheel.opener = opener;
 			wheel.held = false;
@@ -325,6 +338,7 @@ public final class PowerWheel extends Screen {
 		if (page != this.tab && page >= 0 && page < this.tabs.size()) {
 			this.tab = page;
 			this.slots = this.tabs.get(page).slots();
+			lastTab = this.tabs.get(page).title();
 			this.hovered = -1;
 			if (this.minecraft != null && this.minecraft.player != null) {
 				this.minecraft.player.playSound(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK.value(), 0.25F, 1.6F);

@@ -110,11 +110,17 @@ public final class ActionWheelScreen extends Screen {
 		TIE_HAIR = 37,
 		// (Andy, 2026-12-12: "a new stance skill on the wheel that you save strings to... in the ] menu allows for it to swap
 		// mid fight") saved strings, worn and swapped from a small wheel of their own (client.combat.StanceWheelScreen)
-		STANCES = 38;
+		STANCES = 38,
+		// (Andy, 2026-12-12: the toolbelt "should also be accessible from the utility menu when you have the power. same for any
+		// power's wheels") the toolbelt and each power's own wheel, on the Utility slice; each waits for a click (WheelMenu)
+		TOOLBELT = 39, ARSENAL_STANCES = 40, TIDE_FORMS = 41, ARSENAL_TRAVEL = 42, ARSENAL_WING = 43, GRAVITY_ROCKS = 44,
+		WEB_MOVES = 45, SYMBIOTE = 46, ZFIGHTER_FORMS = 47, ZFIGHTER_TECHNIQUES = 48;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
 		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog", "pull_out", "stranger_gift", "spirit_command", "spirit_guard", "spirit_ready",
-		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair", "stances"};
+		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair", "stances",
+		"toolbelt", "arsenal_stances", "tide_forms", "arsenal_travel", "arsenal_wing", "gravity_rocks", "web_moves", "symbiote",
+		"zfighter_forms", "zfighter_techniques"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -139,7 +145,8 @@ public final class ActionWheelScreen extends Screen {
 		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP, STANCES, EXEC_VIEW},
 		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		// (Andy, 2026-12-12, of Tie hair: "put it in the utility section")
-		{HORSE, DOG, SCOUTER, DARKVISION, PULL_OUT, TIE_HAIR}};
+		{HORSE, DOG, SCOUTER, DARKVISION, PULL_OUT, TIE_HAIR, TOOLBELT, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
+			TIDE_FORMS, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, NANITES}};
 	/** The Powers ring's menus (after its keys). */
 	private static final int[] POWER_MENUS = {NANITES, ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD};
 
@@ -165,11 +172,14 @@ public final class ActionWheelScreen extends Screen {
 	private static int lastView = -2;
 	/**
 	 * The menu last opened from the wheel (the nanites' power wheel, Expressions, Scouter, Arsenal's Places, the horse and dog
-	 * wheels), or -1: holding ] opens that menu again, until a right click in it steps back out to the ring it sits on.
+	 * wheels, the toolbelt and each power's own wheel), or -1: holding ] opens that menu again, until a right click in it steps
+	 * back out to the ring it sits on. (Andy, 2026-12-12: "reopening a ] wheel should take you to the deepest menu you were at
+	 * before clicking the ability") Kept in {@code action_wheel_menu.txt}, so a restart keeps it too; -2 until read.
 	 */
-	private static int lastMenu = -1;
+	private static int lastMenu = -2;
 	/** The slots that open a menu of their own. */
-	private static final java.util.Set<Integer> MENUS = java.util.Set.of(NANITES, EXPRESSIONS, SCOUTER, ARSENAL_PLACES, HORSE, DOG, STANCES);
+	private static final java.util.Set<Integer> MENUS = java.util.Set.of(NANITES, EXPRESSIONS, SCOUTER, ARSENAL_PLACES, HORSE, DOG, STANCES,
+		TOOLBELT, ARSENAL_STANCES, TIDE_FORMS, ARSENAL_TRAVEL, ARSENAL_WING, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES);
 
 	private final KeyMapping key;
 	/** {@link #MAIN}, a slice, or {@link #POWERS}. */
@@ -203,12 +213,12 @@ public final class ActionWheelScreen extends Screen {
 	static void open(KeyMapping key) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.gui.screen() == null && minecraft.player != null) {
-			if (lastMenu >= 0 && usable(minecraft.player, lastMenu)) {
+			if (lastMenu() >= 0 && usable(minecraft.player, lastMenu())) {
 				// (Andy, 2026-12-11) the menu you were just in, straight away
-				use(minecraft.player, lastMenu);
+				use(minecraft.player, lastMenu());
 				return;
 			}
-			lastMenu = -1;
+			setLastMenu(-1);
 			minecraft.gui.setScreen(new ActionWheelScreen(key));
 		}
 	}
@@ -221,10 +231,10 @@ public final class ActionWheelScreen extends Screen {
 	public static boolean stepBack(String id) {
 		Minecraft minecraft = Minecraft.getInstance();
 		int slot = java.util.Arrays.asList(IDS).indexOf(id);
-		if (minecraft.player == null || slot < 0 || slot != lastMenu) {
+		if (minecraft.player == null || slot < 0 || slot != lastMenu()) {
 			return false;
 		}
-		lastMenu = -1;
+		setLastMenu(-1);
 		int ring = MAIN;
 		for (int menu : POWER_MENUS) {
 			if (menu == slot) {
@@ -233,8 +243,23 @@ public final class ActionWheelScreen extends Screen {
 		}
 		for (int s = 0; s < SECTION_SLOTS.length; s++) {
 			for (int at : SECTION_SLOTS[s]) {
-				if (at == slot) {
+				if (at == slot && ring == MAIN) {
 					ring = s;
+				}
+			}
+		}
+		// (a menu on two rings, the nanites' on Powers and Utility: back to the one it was opened from)
+		int was = lastView();
+		if (was == POWERS) {
+			for (int menu : POWER_MENUS) {
+				if (menu == slot) {
+					ring = POWERS;
+				}
+			}
+		} else if (was >= 0 && was < SECTION_SLOTS.length) {
+			for (int at : SECTION_SLOTS[was]) {
+				if (at == slot) {
+					ring = was;
 				}
 			}
 		}
@@ -314,6 +339,16 @@ public final class ActionWheelScreen extends Screen {
 			case COMBAT -> ComboClashClient.present();
 			case WEAPON_STRING -> com.jaymospowers.compat.KingdomsCompat.knowsForms(player);
 			case STANCES -> com.jaymospowers.client.combat.StringsStylesScreen.available(player);
+			case TOOLBELT -> player instanceof net.minecraft.client.player.LocalPlayer;
+			case ARSENAL_STANCES -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.armory.ToolbeltScreen.stancesAvailable(local);
+			case TIDE_FORMS -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.armory.ToolbeltScreen.formsAvailable(local);
+			case ARSENAL_TRAVEL -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.power.arsenal.ArsenalTravelScreen.available(local);
+			case ARSENAL_WING -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.power.arsenal.ArsenalWingScreen.available(local);
+			case GRAVITY_ROCKS -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.power.gravity.GravityRocksScreen.available(local);
+			case WEB_MOVES -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.power.web.WebWheelScreen.available(local);
+			case SYMBIOTE -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.power.web.WebSymbioteScreen.available(local);
+			case ZFIGHTER_FORMS -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.power.zfighter.ZFighterFormMenu.available(local);
+			case ZFIGHTER_TECHNIQUES -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.power.zfighter.ZFighterWheelScreen.available(local);
 			case HORSE -> horse(player);
 			case DOG -> dog(player);
 			case STRANGER_GIFT -> com.jaymospowers.core.StrangerGift.has(player);
@@ -520,6 +555,16 @@ public final class ActionWheelScreen extends Screen {
 			case GRIP -> Items.IRON_AXE;
 			case WEAPON_STRING -> Items.WRITABLE_BOOK;
 			case STANCES -> Items.ARMOR_STAND;
+			case TOOLBELT -> Items.LEATHER_LEGGINGS;
+			case ARSENAL_STANCES -> Items.IRON_SWORD;
+			case TIDE_FORMS -> Items.NETHERITE_SWORD;
+			case ARSENAL_TRAVEL -> Items.ENDER_PEARL;
+			case ARSENAL_WING -> Items.ELYTRA;
+			case GRAVITY_ROCKS -> Items.COBBLESTONE;
+			case WEB_MOVES -> Items.COBWEB;
+			case SYMBIOTE -> Items.INK_SAC;
+			case ZFIGHTER_FORMS -> Items.GLOWSTONE_DUST;
+			case ZFIGHTER_TECHNIQUES -> Items.BLAZE_ROD;
 			case PULL_OUT -> Items.ARROW;
 			case SIT -> Items.OAK_STAIRS;
 			case LIE_DOWN -> Items.CAMPFIRE;
@@ -741,7 +786,7 @@ public final class ActionWheelScreen extends Screen {
 				last = slot;
 				save();
 			}
-			lastMenu = -1;
+			setLastMenu(-1);
 			return;
 		}
 		// (the execution camera's switch isn't a tap's repeat: a tap of ] flipping it back would only confuse)
@@ -750,7 +795,7 @@ public final class ActionWheelScreen extends Screen {
 			save();
 		}
 		// a menu: ] opens it again next time, till a right click in it steps back out
-		lastMenu = MENUS.contains(slot) ? slot : -1;
+		setLastMenu(MENUS.contains(slot) ? slot : -1);
 		use(player, slot);
 	}
 
@@ -894,6 +939,16 @@ public final class ActionWheelScreen extends Screen {
 			// (on the next tick: this screen is still closing)
 			case EXPRESSIONS -> Minecraft.getInstance().schedule(ExpressionWheelScreen::open);
 			case STANCES -> Minecraft.getInstance().schedule(com.jaymospowers.client.combat.StanceWheelScreen::open);
+			case TOOLBELT -> menu(slot, com.jaymospowers.client.armory.ToolbeltScreen::openBelt);
+			case ARSENAL_STANCES -> menu(slot, com.jaymospowers.client.armory.ToolbeltScreen::openStances);
+			case TIDE_FORMS -> menu(slot, com.jaymospowers.client.armory.ToolbeltScreen::openForms);
+			case ARSENAL_TRAVEL -> menu(slot, com.jaymospowers.client.power.arsenal.ArsenalTravelScreen::openFromWheel);
+			case ARSENAL_WING -> menu(slot, com.jaymospowers.client.power.arsenal.ArsenalWingScreen::openFromWheel);
+			case GRAVITY_ROCKS -> menu(slot, com.jaymospowers.client.power.gravity.GravityRocksScreen::openFromWheel);
+			case WEB_MOVES -> menu(slot, com.jaymospowers.client.power.web.WebWheelScreen::openFromWheel);
+			case SYMBIOTE -> menu(slot, com.jaymospowers.client.power.web.WebSymbioteScreen::openFromWheel);
+			case ZFIGHTER_FORMS -> menu(slot, com.jaymospowers.client.power.zfighter.ZFighterFormMenu::openFromWheel);
+			case ZFIGHTER_TECHNIQUES -> menu(slot, com.jaymospowers.client.power.zfighter.ZFighterWheelScreen::openFromWheel);
 			case SCOUTER -> {
 				if (ZFighterScouter.wearing(player)) {
 					Minecraft.getInstance().schedule(ScouterModeWheelScreen::open);
@@ -927,6 +982,19 @@ public final class ActionWheelScreen extends Screen {
 		}
 	}
 
+	/**
+	 * Opens a power's own wheel (or the toolbelt) from this one, on the next tick (this screen is still closing). It is told
+	 * the ] wheel opened it ({@link WheelMenu}), so it waits for a click and a right click comes back here.
+	 */
+	private static void menu(int slot, Runnable open) {
+		Minecraft.getInstance().schedule(() -> {
+			WheelMenu.opening(IDS[slot]);
+			open.run();
+			// (nothing opened, say the power's gone: Tab's own toolbelt mustn't take the claim)
+			WheelMenu.claim();
+		});
+	}
+
 	private static int last() {
 		if (last < 0) {
 			last = SIT;
@@ -947,6 +1015,31 @@ public final class ActionWheelScreen extends Screen {
 
 	private static void save() {
 		write(file(), last);
+	}
+
+	private static int lastMenu() {
+		if (lastMenu < -1) {
+			lastMenu = -1;
+			try {
+				java.nio.file.Path file = menuFile();
+				if (java.nio.file.Files.exists(file)) {
+					int read = Integer.parseInt(java.nio.file.Files.readString(file).trim());
+					if (MENUS.contains(read)) {
+						lastMenu = read;
+					}
+				}
+			} catch (Exception e) {
+				// (unreadable: no menu)
+			}
+		}
+		return lastMenu;
+	}
+
+	private static void setLastMenu(int slot) {
+		if (slot != lastMenu()) {
+			lastMenu = slot;
+			write(menuFile(), slot);
+		}
 	}
 
 	private static int lastView() {
@@ -978,6 +1071,10 @@ public final class ActionWheelScreen extends Screen {
 
 	private static java.nio.file.Path file() {
 		return FabricLoader.getInstance().getConfigDir().resolve("jaymospowers").resolve("action_wheel.txt");
+	}
+
+	private static java.nio.file.Path menuFile() {
+		return FabricLoader.getInstance().getConfigDir().resolve("jaymospowers").resolve("action_wheel_menu.txt");
 	}
 
 	private static java.nio.file.Path viewFile() {

@@ -76,6 +76,8 @@ public final class ToolbeltScreen extends Screen {
 	private final Mode mode;
 	private int selected = -1;
 	private boolean chosen;
+	/** The ] wheel slot that opened this ({@link com.jaymospowers.client.WheelMenu}): it then picks on a click. Null when Tab did. */
+	private final @org.jspecify.annotations.Nullable String fromWheel = com.jaymospowers.client.WheelMenu.claim();
 
 	private ToolbeltScreen(Mode mode) {
 		super(Component.translatable(switch (mode) {
@@ -111,6 +113,41 @@ public final class ToolbeltScreen extends Screen {
 			}
 		}
 		return Mode.BELT;
+	}
+
+	/** The ] wheel's Utility ring offers the stance wheel to an Arsenal. */
+	public static boolean stancesAvailable(LocalPlayer player) {
+		return com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.arsenal.ArsenalPower.INSTANCE);
+	}
+
+	/** The ] wheel's Utility ring offers the forms wheel to a Darktide user. */
+	public static boolean formsAvailable(LocalPlayer player) {
+		return com.jaymospowers.power.darktide.DarktidePower.has(player);
+	}
+
+	/** Opened from the ] wheel's Utility ring: the belt. It waits for a click; a right click steps back to the ] wheel. */
+	public static void openBelt() {
+		openFromWheel(Mode.BELT);
+	}
+
+	/** Opened from the ] wheel's Utility ring: an Arsenal's stance wheel. */
+	public static void openStances() {
+		openFromWheel(Mode.ARSENAL);
+	}
+
+	/** Opened from the ] wheel's Utility ring: Darktide's forms. */
+	public static void openForms() {
+		openFromWheel(Mode.DARKTIDE);
+	}
+
+	private static void openFromWheel(Mode mode) {
+		net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+		LocalPlayer player = minecraft.player;
+		if (minecraft.gui.screen() != null || player == null || player.isSpectator()
+			|| mode == Mode.ARSENAL && !stancesAvailable(player) || mode == Mode.DARKTIDE && !formsAvailable(player)) {
+			return;
+		}
+		minecraft.gui.setScreen(new ToolbeltScreen(mode));
 	}
 
 	/** Called once from {@code JaymosPowersClient}: the toolbelt key, Tab. */
@@ -242,8 +279,9 @@ public final class ToolbeltScreen extends Screen {
 			onClose();
 			return;
 		}
-		// polled too, in case the key was let go where this screen didn't hear it (another window, say)
-		if (!held(minecraft)) {
+		// polled too, in case the key was let go where this screen didn't hear it (another window, say); opened from the
+		// ] wheel, Tab isn't down: a click picks
+		if (fromWheel == null && !held(minecraft)) {
 			choose();
 		}
 	}
@@ -263,7 +301,7 @@ public final class ToolbeltScreen extends Screen {
 
 	@Override
 	public boolean mouseReleased(final MouseButtonEvent event) {
-		if (key.matchesMouse(event)) {
+		if (fromWheel == null && key.matchesMouse(event)) {
 			choose();
 			return true;
 		}
@@ -281,7 +319,7 @@ public final class ToolbeltScreen extends Screen {
 
 	@Override
 	public boolean keyReleased(final KeyEvent event) {
-		if (key.matches(event)) {
+		if (fromWheel == null && key.matches(event)) {
 			choose();
 			return true;
 		}
@@ -299,6 +337,12 @@ public final class ToolbeltScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+		if (com.jaymospowers.client.WheelMenu.back(fromWheel, event)) {
+			// back out to the ] wheel, picking nothing
+			chosen = true;
+			onClose();
+			return true;
+		}
 		choose();
 		return true;
 	}
@@ -436,6 +480,10 @@ public final class ToolbeltScreen extends Screen {
 	}
 
 	private Component status(LocalPlayer player) {
+		if (fromWheel != null && selected < 0) {
+			// (opened from the ] wheel: no key to let go of)
+			return Component.translatable("screen.jaymospowers.toolbelt.hint.click");
+		}
 		if (mode == Mode.DARKTIDE) {
 			return Component.translatable(selected < 0 ? "screen.jaymospowers.toolbelt.darktide.hint"
 				: "screen.jaymospowers.toolbelt.darktide.pick");
