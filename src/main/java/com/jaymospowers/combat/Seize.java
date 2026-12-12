@@ -112,6 +112,10 @@ public final class Seize {
 	static final int JAB_GAP = 6;
 	/** Damage: a jab, a punch from least to full wind-up, a slam from least to full. */
 	static final float JAB_DAMAGE = 2.0F, PUNCH_MIN = 3.0F, PUNCH_MAX = 8.0F, SLAM_MIN = 4.0F, SLAM_MAX = 10.0F;
+	/** A weapon's finish from the hold: a run-through's times the edge (least to full wind-up), an axe's pull in, a pommel's daze (ticks). */
+	static final float RUN_THROUGH_MIN = 1.2F, RUN_THROUGH_MAX = 2.0F;
+	static final double HOOK_PULL = 0.25;
+	static final int POMMEL_DAZE = 30;
 	/** Your own blow's damage over a bare fist adds this share on. */
 	static final float WEAPON_SHARE = 0.5F;
 	/** A punch's knock (blocks a tick, least to full) and its lift. */
@@ -826,7 +830,60 @@ public final class Seize {
 			return;
 		}
 		HOLDS.remove(holder.getUUID());
+		// (Hellish Quart picks) a weapon in hand finishes the hold its own way
+		if (weaponFinish(holder, foe, state, power)) {
+			return;
+		}
 		punch(holder, foe, state, power);
+	}
+
+	/**
+	 * (Hellish Quart picks, Andy, 2026-12-12) the charged blow from the hold, with a weapon in hand, is the weapon's own:
+	 * a rapier or a dagger runs the foe through ({@link #RUN_THROUGH_MIN} to {@link #RUN_THROUGH_MAX} times its edge), an
+	 * axe hooks the neck and drags it down at your feet, stunned as a slam leaves it, and a sword strikes with the pommel,
+	 * rocking it back dazed ({@link #POMMEL_DAZE}). False for anything else, which punches.
+	 */
+	private static boolean weaponFinish(ServerPlayer holder, LivingEntity foe, State state, float power) {
+		WeaponKind kind = WeaponKind.of(holder.getMainHandItem());
+		if (kind == null) {
+			return false;
+		}
+		ServerLevel level = holder.level();
+		Vec3 ahead = Vec3.directionFromRotation(0.0F, holder.getYRot());
+		switch (kind) {
+			case RAPIER, DAGGER -> {
+				// run through: the whole edge and more, and the foe slides off the blade where it stands
+				holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+				release(holder, foe, state, ahead.x * 0.05, 0.0, ahead.z * 0.05);
+				float edge = (float) Math.max(1.0, holder.getAttributeValue(Attributes.ATTACK_DAMAGE));
+				foe.hurtServer(level, holder.damageSources().playerAttack(holder), edge * Mth.lerp(power, RUN_THROUGH_MIN, RUN_THROUGH_MAX));
+				level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.1F, 0.7F);
+			}
+			case AXE -> {
+				// the beard hooked round the neck: dragged in and down at your feet, and left stunned there
+				holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+				release(holder, foe, state, -ahead.x * HOOK_PULL, -SLAM_DOWN * 0.6, -ahead.z * HOOK_PULL);
+				foe.hurtServer(level, holder.damageSources().playerAttack(holder), fist(holder, Mth.lerp(power, SLAM_MIN, SLAM_MAX)));
+				if (foe instanceof Mob mob) {
+					Wrestle.stun(mob, Wrestle.STUN_TICKS);
+				}
+				level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.1F, 0.6F);
+			}
+			case SWORD, GREATSWORD -> {
+				// the pommel in the face: rocked back and dazed
+				holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+				double speed = Mth.lerp(power, PUNCH_SPEED_MIN, PUNCH_SPEED_MAX) * 0.6;
+				release(holder, foe, state, ahead.x * speed, PUNCH_LIFT * 0.5, ahead.z * speed);
+				foe.hurtServer(level, holder.damageSources().playerAttack(holder), fist(holder, Mth.lerp(power, PUNCH_MIN, PUNCH_MAX)));
+				Tempo.daze(foe, POMMEL_DAZE);
+				level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0F, 0.6F);
+			}
+			default -> {
+				return false;
+			}
+		}
+		end(holder.getUUID(), state, holder, foe, LOCKED_TICKS);
+		return true;
 	}
 
 	/** How hard {@code holder} hits bare-handed, with what's in hand counting for {@link #WEAPON_SHARE} of its edge. */
