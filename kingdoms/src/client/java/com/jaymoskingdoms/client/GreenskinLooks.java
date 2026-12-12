@@ -142,6 +142,14 @@ public final class GreenskinLooks {
 
 		@Override
 		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S state, float yRot, float xRot) {
+			// the head and arms as they'll be drawn, so an orc's raised brow and tusks stay on them: gone from a body that lost them, at rest on a
+			// severed head (LostParts; an MCA body copies its pose and what shows from this model)
+			try (LostParts.Held held = LostParts.settle(this.getParentModel(), state)) {
+				this.draw(poseStack, collector, lightCoords, state, yRot, xRot);
+			}
+		}
+
+		private void draw(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S state, float yRot, float xRot) {
 			Look look = state.getData(KEY);
 			if (look == null || state.isInvisible || state instanceof AvatarRenderState && PowersCover.face(state)) {
 				// ((0.7.474) a half-orc's mask or the symbiote's suit covers it)

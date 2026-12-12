@@ -251,6 +251,15 @@ public final class BeastParts {
 					posed = mca;
 				}
 			}
+			// the head as it'll be drawn: gone from a headless body, at rest on a severed head; a severed piece brings no
+			// trunk, so no tail, wings or legs come along with it (LostParts)
+			try (LostParts.Held held = LostParts.settle(posed, state)) {
+				draw(state, parts, posed, headCovered, bodyCovered, poseStack, collector, lightCoords);
+			}
+		}
+
+		private static void draw(HumanoidRenderState state, Parts parts, HumanoidModel<?> posed, boolean headCovered, boolean bodyCovered,
+			PoseStack poseStack, SubmitNodeCollector collector, int lightCoords) {
 			boolean armour = !state.chestEquipment.isEmpty() || !state.legsEquipment.isEmpty();
 			float run = Mth.clamp(state.walkAnimationSpeed, 0.0F, 1.0F);
 			Ctx ctx = new Ctx(poseStack, collector, lightCoords, parts.design().sheet, parts.design().hasGlow ? parts.design().glow : null,

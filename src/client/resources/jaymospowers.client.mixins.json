@@ -152,6 +152,8 @@
 		"GuardKeyHoldMixin",
 		"BeamCinematicCameraMixin",
 		"UltimateCinematicCameraMixin",
+		"ExecutionCameraMixin",
+		"ExecutionHudMixin",
 		"UltimateCinematicFovMixin",
 		"SpeedFovMixin",
 		"ZoomFovMixin",

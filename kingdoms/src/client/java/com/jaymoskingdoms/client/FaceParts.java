@@ -186,21 +186,24 @@ public final class FaceParts {
 					posed = mca;
 				}
 			}
-			if (!posed.head.visible) {
-				return;
-			}
-			poseStack.pushPose();
-			posed.head.translateAndRotate(poseStack);
-			for (Piece p : pieces) {
-				for (int side = 0; side < (p.pair ? 2 : 1); side++) {
-					poseStack.pushPose();
-					p.place(poseStack, side == 1);
-					collector.order(1).submitModelPart(p.part(side == 1), poseStack, RenderTypes.entityCutout(p.tex), lightCoords,
-						OverlayTexture.NO_OVERLAY, null, p.tint);
-					poseStack.popPose();
+			// the head as it'll be drawn: gone from a headless body, at rest on a severed head (LostParts)
+			try (LostParts.Held held = LostParts.settle(posed, state)) {
+				if (!posed.head.visible) {
+					return;
 				}
+				poseStack.pushPose();
+				posed.head.translateAndRotate(poseStack);
+				for (Piece p : pieces) {
+					for (int side = 0; side < (p.pair ? 2 : 1); side++) {
+						poseStack.pushPose();
+						p.place(poseStack, side == 1);
+						collector.order(1).submitModelPart(p.part(side == 1), poseStack, RenderTypes.entityCutout(p.tex), lightCoords,
+							OverlayTexture.NO_OVERLAY, null, p.tint);
+						poseStack.popPose();
+					}
+				}
+				poseStack.popPose();
 			}
-			poseStack.popPose();
 		}
 	}
 

@@ -26,6 +26,8 @@ public final class KitchenCombatClient {
 		com.jaymoskitchen.pw.client.armory.LodgedLayer.register();
 		com.jaymoskitchen.pw.client.finisher.FinisherPose.register();
 		com.jaymoskitchen.pw.client.finisher.FinisherClient.register();
+		// the execution camera's cuts round an execution (yours, or one done to you)
+		com.jaymoskitchen.pw.client.finisher.ExecutionCamera.register();
 		com.jaymoskitchen.pw.client.combat.GuardKeyClient.init();
 		com.jaymoskitchen.pw.client.combat.CritPunchClient.init();
 		com.jaymoskitchen.pw.client.combat.IncomingBlowsClient.init();
