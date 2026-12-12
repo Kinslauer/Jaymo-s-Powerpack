@@ -1,15 +1,35 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.sailing.SailBlock;
+import com.jaymoskingdoms.sailing.Ship;
+import com.jaymoskingdoms.seas.SeaTop;
+import com.mojang.serialization.Codec;
+import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -24,6 +44,10 @@ import org.jspecify.annotations.Nullable;
  * <li>It is part of the sea's life: a mooring off the raft ({@link #moor}) where realms' merchantmen call to trade
  * ({@link Navies#destination}), its own fishing smack puts out ({@link Fishers}), its handcarts go as skiffs
  * ({@link TradeRoutes}), and pirate coves raid it from the sea as they do every coastal settlement ({@link Raids}).</li>
+ * <li>Its ships have helms ({@link #rig}). Andy's picks (2026-12-11, after a town whose ships had none): every ship of
+ * it with a sail gets one on her deck, like Moog's boats ({@link SeaSites#helm}), so she can be sailed like any other;
+ * she casts off with only her own blocks, not the walks she's moored to ({@link Ship#boundTo}). Sailing one away is
+ * theft from the town ({@link #sailedOff}), as taking from its chests is.</li>
  * </ul>
  * Inert while the mod is absent.
  */
@@ -36,12 +60,156 @@ public final class TidalTowns {
 	static final String KEY = "tidal:";
 	/** How far round the town's bell open water is looked for, for its mooring (blocks). */
 	static final int MOORING_REACH = 120;
+	/**
+	 * A piece of the town is a ship with a sail ({@link #sailed}) when this many columns of it hold a run of sailcloth
+	 * (wool, or a ship's sail) this many blocks high, above her deck: an awning or a bed of wool is never that tall.
+	 */
+	static final int SAIL_COLUMNS = 2, SAIL_RUN = 4;
+
+	/**
+	 * On the Overworld: each piece of a raft town looked at so far ("start chunk, packed:piece") → the helm set on her
+	 * (packed; none: not a ship with a sail, or no deck for one, or she has sailed). Saved, so none is rigged twice.
+	 */
+	static final AttachmentType<Map<String, List<Long>>> RIGGED = AttachmentRegistry.create(JaymosKingdoms.id("tidal_towns_rigged"),
+		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.LONG.listOf())));
+	/** Raft towns with chunks loaded this tick (start chunk, packed → structure), looked at at the tick's end. */
+	private static final Map<Long, Structure> TO_RIG = new HashMap<>();
 
 	private TidalTowns() {
 	}
 
 	static boolean loaded() {
 		return FabricLoader.getInstance().isModLoaded(MOD);
+	}
+
+	static void register() {
+		if (!loaded()) {
+			return;
+		}
+		// a town's ship is rigged as soon as all of her is made: each of the town's chunks, as it loads, has it looked at
+		ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
+			if (level != Factions.level(level.getServer())) {
+				return;
+			}
+			var registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+			for (Map.Entry<Structure, LongSet> e : chunk.getAllReferences().entrySet()) {
+				Identifier id = registry.getKey(e.getKey());
+				if (id != null && id.toString().equals(ID)) {
+					for (long ref : e.getValue()) {
+						TO_RIG.put(ref, e.getKey());
+					}
+				}
+			}
+		});
+		ServerTickEvents.END_SERVER_TICK.register(server -> {
+			if (TO_RIG.isEmpty()) {
+				return;
+			}
+			ServerLevel level = Factions.level(server);
+			Map<Long, Structure> due = Map.copyOf(TO_RIG);
+			TO_RIG.clear();
+			for (Map.Entry<Long, Structure> e : due.entrySet()) {
+				ChunkPos from = ChunkPos.unpack(e.getKey());
+				ChunkAccess startChunk = level.getChunkSource().getChunkNow(from.x(), from.z());
+				StructureStart start = startChunk == null ? null : startChunk.getStartForStructure(e.getValue());
+				if (start != null && start.isValid()) {
+					rig(level, e.getKey(), start);
+				}
+			}
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> TO_RIG.clear());
+	}
+
+	/**
+	 * The town started in the chunk {@code ref}: each piece of it all made and not looked at yet is looked at once. A ship
+	 * with a sail ({@link #sailed}) gets a helm on her deck ({@link SeaSites#helm}), keeps the lines she lies on, and casts
+	 * off with her own piece of the town only ({@link Ship#boundTo}); anything else (a walk, a raft, a house) gets none.
+	 */
+	static void rig(ServerLevel level, long ref, StructureStart start) {
+		Map<String, List<Long>> all = level.getAttachedOrElse(RIGGED, Map.of());
+		Map<String, List<Long>> next = null;
+		List<StructurePiece> pieces = start.getPieces();
+		for (int i = 0; i < pieces.size(); i++) {
+			String key = ref + ":" + i;
+			BoundingBox box = pieces.get(i).getBoundingBox();
+			if (all.containsKey(key) || !Loaded.made(level, box.minX(), box.minZ(), box.maxX(), box.maxZ())) {
+				continue;
+			}
+			BlockPos helm = null;
+			boolean ship = sailed(level, box, SeaTop.at(level, box));
+			if (ship) {
+				helm = SeaSites.helm(level, box);
+				if (helm != null) {
+					Ship.laidOn(level, helm, Ship.AS_SHE_LIES);
+					Ship.boundTo(level, helm, box);
+				}
+				JaymosKingdoms.LOGGER.info("A raft town's ship at {} ({}): helm {}", box.getCenter().toShortString(), pieces.get(i),
+					helm == null ? "none, no deck takes one" : helm.toShortString());
+			}
+			if (next == null) {
+				next = new HashMap<>(all);
+			}
+			next.put(key, helm == null ? List.of() : List.of(helm.asLong()));
+		}
+		if (next != null) {
+			level.setAttached(RIGGED, Map.copyOf(next));
+		}
+	}
+
+	/**
+	 * Whether the piece of a town in {@code box} is a ship with a sail: {@link #SAIL_COLUMNS} columns of it hold a run of
+	 * {@link #SAIL_RUN} or more blocks of wool (or a ship's sail) one above another, higher than a block over the sea.
+	 */
+	static boolean sailed(ServerLevel level, BoundingBox box, int sea) {
+		int columns = 0;
+		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+		for (int x = box.minX(); x <= box.maxX(); x++) {
+			for (int z = box.minZ(); z <= box.maxZ(); z++) {
+				int run = 0;
+				for (int y = Math.max(box.minY(), sea + 2); y <= box.maxY(); y++) {
+					BlockState state = level.getBlockState(at.set(x, y, z));
+					run = state.is(BlockTags.WOOL) || state.getBlock() instanceof SailBlock ? run + 1 : 0;
+					if (run >= SAIL_RUN) {
+						break;
+					}
+				}
+				if (run >= SAIL_RUN && ++columns >= SAIL_COLUMNS) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * {@code player} cast off the ship whose helm stood at {@code helm}. If she was a raft town's own ({@link #rig}), she's
+	 * off its books, and taking her is theft from the town ({@link Theft.Crime#TAKE}, as from its chests): seen, it thinks
+	 * less of them and its guards go after them; unseen, it may be found out later. Nothing if the town has fallen, was
+	 * never founded, or they may take from its stores.
+	 */
+	public static void sailedOff(ServerLevel level, BlockPos helm, ServerPlayer player) {
+		if (!loaded() || level != Factions.level(level.getServer())) {
+			return;
+		}
+		Map<String, List<Long>> all = level.getAttachedOrElse(RIGGED, Map.of());
+		String key = null;
+		for (Map.Entry<String, List<Long>> e : all.entrySet()) {
+			if (e.getValue().contains(helm.asLong())) {
+				key = e.getKey();
+				break;
+			}
+		}
+		if (key == null) {
+			return;
+		}
+		Map<String, List<Long>> next = new HashMap<>(all);
+		next.put(key, List.of());
+		level.setAttached(RIGGED, Map.copyOf(next));
+		Faction f = Theft.lawAt(level, helm);
+		if (f == null || !is(level.getServer(), f) || Theft.exempt(player, f)) {
+			return;
+		}
+		Theft.commit(player, level, f, Theft.Crime.TAKE, helm, null, true);
 	}
 
 	/** {@code holder} is the raft village. */
