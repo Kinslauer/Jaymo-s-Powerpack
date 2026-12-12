@@ -30,7 +30,12 @@ public final class NoticeLog {
 	}
 
 	public static void init() {
-		ClientReceiveMessageEvents.GAME.register((message, overlay) -> add(message));
+		ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
+			// a hint over the hotbar becomes a tip card, which adds it here as "Hint: ..." (one line, not two)
+			if (!overlay || !com.jaymospowers.client.hud.HintCards.carded(message)) {
+				add(message);
+			}
+		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, minecraft) -> LOG.clear());
 	}
 
