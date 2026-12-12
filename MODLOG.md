@@ -14553,3 +14553,9 @@ Several powers could crash the server when one of their moves set off another in
 - **Crosshair cue**: brought over from Vanilla+ (Kitchen #3252), Andy (2026-12-12): "I also need the arrow to form from the existing indicator particles near the crosshair". The five dots that close on the crosshair for an incoming blow now gather into the same shape as the motes beside the mob's star: an up arrow for a high blow, a down arrow for a low one, a straight line across for the middle. They gather as the motes do and set with them, upright, on the side the blow comes from, a little further out than the arc so they clear the crosshair. Colours, gold window, pulse and ring are unchanged. A feint re-forms them into the new line's shape. A blow with no shape (a player's swing) keeps the arc.
 - Classes: client `client/combat/IncomingBlowsClient` (shapes), `TellShapeParticle` (`line`, `formed`).
 - Built; not played.
+
+## 0.33.64 (2026-12-12): fewer blood runs down walls (#3263)
+
+- **Blood streaking down walls**: every drop of a big spray that hit a wall, and every pool lying by a ledge, started its own run down the face, so a pit wall filled with dozens of streaks and looked like blood pouring through the ground (Andy's screenshot of 2026-12-12). Now one face of one block carries at most 3 runs at a time; past that a splat stays a splat and a pool at the edge pours no new run.
+- `BloodWallMark.RUNS_PER_FACE`, `runsOn`, checked in `splat` and `edges`.
+- Built by the PR checks; not played.
