@@ -998,6 +998,11 @@ public final class Hails {
 			CaptorTalk.answer(level, player, mob, act);
 			return;
 		}
+		if (SPOKEN.contains(act) && !Languages.sharesTongue(player, mob)) {
+			// (Andy's picks "hails=tone", "say=plain": words without a shared tongue don't land, only their tone a little)
+			misheard(level, player, mob, act);
+			return;
+		}
 		mob.getLookControl().setLookAt(player);
 		switch (act) {
 			case GREET -> greet(level, player, mob);
@@ -1076,6 +1081,40 @@ public final class Hails {
 	 * half a point; disliked, it puts half a point on, and a tease that lands badly costs a heart. The same act again
 	 * straight off wears thin ({@link #AGAIN_TICKS}); someone who can't stand you, or already squaring up, isn't having it.
 	 */
+	/**
+	 * (Andy, 2026-12-12: NPCs "should have to know the illager tounge and any other language to converse with you") The acts
+	 * that are words: said to someone who doesn't share a tongue with you ({@link Languages#sharesTongue}) they don't land,
+	 * and they say they don't understand ({@link #misheard}). A greeting, a wave, thanks, a laugh, a rude gesture, standing
+	 * down, a hand taken, something handed over, a petting and food held out need no words and go on as ever.
+	 */
+	static final java.util.Set<Act> SPOKEN = java.util.EnumSet.of(Act.COMPLIMENT, Act.ENCOURAGE, Act.JOKE, Act.TEASE, Act.ANTAGONIZE,
+		Act.MOCK, Act.DEFUSE, Act.APOLOGISE, Act.ASK_LIKES, Act.TELL_NEWS, Act.SHOW_ME, Act.BUY_TITLE, Act.ASK_HEARD, Act.BOAST,
+		Act.CONFESS, Act.ASK_STAY, Act.WAYFARER_TREAT, Act.WAYFARER_EXPLORE, Act.WAYFARER_TEACH, Act.WAYFARER_RAISE, Act.WAYFARER_BREED,
+		Act.WAYFARER_TRAIN, Act.WAYFARER_MAKE_UP, Act.WAYFARER_MEND, Act.WAYFARER_TALE, Act.WAYFARER_HUNT, Act.ASK_DOING, Act.ASK_ROOM,
+		Act.PROPERTY, Act.HOUSE_ORDER, Act.ASK_OVERHEARD, Act.SPARE_WATER, Act.BUY_WATER, Act.TAN_HIDES, Act.BUY_HIDES, Act.SELL_HIDES,
+		Act.KNOW_ABOUT);
+	/** Words not understood still carry their tone: this share of what the words would have done to their tension. */
+	static final float TONE_SHARE = 0.25F;
+
+	/**
+	 * {@code act}, words {@code mob} doesn't understand: a warm voice (a compliment, encouragement, a joke, an apology, a calming
+	 * word) eases their tension by {@link #TONE_SHARE} of a point, a cold one (an insult, a mock) puts that share of the
+	 * usual rise on, and nothing else comes of it; they say they don't understand ({@link Languages#notUnderstood}). A foe
+	 * isn't parleyed with this way.
+	 */
+	private static void misheard(ServerLevel level, ServerPlayer player, Mob mob, Act act) {
+		if (!foe(mob, player)) {
+			float by = switch (act) {
+				case COMPLIMENT, ENCOURAGE, JOKE, APOLOGISE, DEFUSE -> -TONE_SHARE;
+				case ANTAGONIZE -> rising(Temperaments.of(mob)) * TONE_SHARE;
+				case MOCK -> rising(Temperaments.of(mob)) * MOCK_RISE * TONE_SHARE;
+				default -> 0.0F;
+			};
+			nudge(mob, player, by);
+		}
+		Languages.notUnderstood(player, mob);
+	}
+
 	private static void social(ServerLevel level, ServerPlayer player, Mob mob, Act act) {
 		RandomSource random = level.getRandom();
 		long now = level.getGameTime();

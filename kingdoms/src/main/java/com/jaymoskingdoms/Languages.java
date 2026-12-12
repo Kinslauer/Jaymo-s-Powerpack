@@ -30,7 +30,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.villager.Villager;
 import org.jspecify.annotations.Nullable;
@@ -524,21 +523,89 @@ public final class Languages {
 		return word.toString();
 	}
 
-	/** {@code speaker} answers a foreigner who tried something that takes words: a shrug, and words they don't know. */
+	/** {@code speaker} answers a foreigner who tried something that takes words: they say they don't understand ({@link #notUnderstood}). */
 	public static void shrug(ServerPlayer player, Entity speaker) {
+		notUnderstood(player, speaker);
+	}
+
+	/**
+	 * Whether {@code player} and {@code speaker} share a tongue to talk in: {@link #understands}, and for an illager its own
+	 * tongue at the level that lets you talk with them ({@link IllagerTongue#TALK_FROM}), its camp's tongue for a band
+	 * illager, or a tongue-speaker companion.
+	 */
+	public static boolean sharesTongue(ServerPlayer player, Entity speaker) {
+		if (IllagerTongue.speaker(speaker)) {
+			return player.isCreative() || player.isSpectator() || IllagerTongue.points(player) >= IllagerTongue.TALK_FROM
+				|| MohkneeBands.heardInCampTongue(player, speaker) || Specialties.translated(player);
+		}
+		return understands(player, speaker);
+	}
+
+	/** Lines each people has for not understanding you (lang {@code language.jaymoskingdoms.not_understood.<people>.<n>}). */
+	static final Map<String, Integer> NOT_UNDERSTOOD = Map.of("illager", 4, "ruin", 3, "barbarian", 3, "guard", 3, "noble", 3, "folk", 2);
+	/** Lines for townsfolk by temperament ({@code ...not_understood.folk.<temperament>.<n>}). */
+	static final int TEMPERAMENT_LINES = 2;
+
+	/**
+	 * (Andy, 2026-12-12: "else they'll say they dont understand in their own way"; his pick "say=plain") {@code speaker}
+	 * doesn't share a tongue with {@code player}, who tried something that takes words: they say so in their own manner,
+	 * slowly and simply enough to follow ({@link Speech#sayPlainly}), with a head shake or a shrug in the line, their sound,
+	 * and the reminder over the hotbar of what they speak and how much of it you know.
+	 */
+	public static void notUnderstood(ServerPlayer player, Entity speaker) {
 		if (!(speaker.level() instanceof ServerLevel level)) {
 			return;
 		}
-		Speech.say(level, speaker, Component.translatable("language.jaymoskingdoms.shrug"), Speech.WHITE, 12.0);
+		RandomSource random = level.getRandom();
+		String people = people(speaker);
+		Integer lines = NOT_UNDERSTOOD.get(people);
+		String key = "language.jaymoskingdoms.not_understood." + people + "." + random.nextInt(lines == null ? TEMPERAMENT_LINES : lines);
+		Speech.sayPlainly(level, speaker, player, Component.translatable(key), Speech.WHITE);
+		if (speaker instanceof Mob mob) {
+			mob.getLookControl().setLookAt(player, 30.0F, 30.0F);
+		}
+		int now = level.getServer().getTickCount();
+		REMINDED.put(player.getUUID(), now);
+		if (IllagerTongue.speaker(speaker)) {
+			player.sendOverlayMessage(Component.translatable("illager_talk.jaymoskingdoms.too_little", IllagerTongue.describe(IllagerTongue.points(player)))
+				.withStyle(ChatFormatting.GRAY));
+			level.playSound(null, speaker.getX(), speaker.getY(), speaker.getZ(), SoundEvents.PILLAGER_AMBIENT, SoundSource.HOSTILE, 0.8F, 1.0F);
+			return;
+		}
 		Tongue t = of(speaker);
 		if (t != null) {
-			REMINDED.put(player.getUUID(), level.getServer().getTickCount());
-			player.sendOverlayMessage(Component.translatable("language.jaymoskingdoms.shrugged", speaker.getDisplayName(), t.title(), percent(player, t))
-				.withStyle(ChatFormatting.GRAY));
+			player.sendOverlayMessage(Component.translatable("language.jaymoskingdoms.foreign", t.title(), percent(player, t)).withStyle(ChatFormatting.GRAY));
 		}
-		if (speaker instanceof LivingEntity) {
+		if (speaker instanceof Villager) {
 			level.playSound(null, speaker.getX(), speaker.getY(), speaker.getZ(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.8F, 1.0F);
 		}
+	}
+
+	/** Which people {@code speaker} answers as, for {@link #notUnderstood}: illagers, the ruins' folk, barbarians, guards, nobles, or townsfolk by temperament. */
+	static String people(Entity speaker) {
+		if (IllagerTongue.speaker(speaker)) {
+			return "illager";
+		}
+		if (com.jaymoskingdoms.oldage.RuinFolk.is(speaker)) {
+			return "ruin";
+		}
+		if (speaker instanceof Folk folk) {
+			int role = folk.role();
+			if (role == Folk.BARBARIAN || role == Folk.CHIEF) {
+				return "barbarian";
+			}
+			if (role == Folk.GUARD || role == Folk.ARCHER) {
+				return "guard";
+			}
+			if (role == Folk.KING || role == Folk.LORD) {
+				return "noble";
+			}
+		}
+		if (Barbarians.isCampVillager(speaker)) {
+			return "barbarian";
+		}
+		Temperaments.Temperament t = Temperaments.of(speaker);
+		return t == null ? "folk" : "folk." + t.key();
 	}
 
 	// ---- learning ------------------------------------------------------------------------------------------------------
