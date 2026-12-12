@@ -24632,3 +24632,10 @@ Andy (2026-12-11, clip): "ancient trader doesnt have a real boat". His answers o
 - **Wave, Rude gesture and Bow now move your body** when Jaymo's Powers is there, everyone seeing it, the words kept as the bubble: the Hails wheel's Wave plays the ] wheel's wave; Rude gesture plays the slight its line says (a thumb to the nose, a spit at their feet, a sneering wave off); the plain right click on a ruler you don't know (the "Bow" on the talk wheel) bows, as the ] wheel's Bow does, and the ruler takes it as that bow. Laugh already laughed. Without Powers nothing changes.
 - Classes: `PowersCompat` (`emote`, the emote kinds; `laugh` goes through it), `Hails`, `Conversations`.
 - Built by CI; not played. Unchecked: that the bow plays as the talk menu opens, and the ruler's regard for it.
+
+## 0.19.66 (2026-12-12): Tidal Towns' ship villages float at the higher sea (#3216)
+
+- **Sunk ship villages** (Andy's clip of Falham: the whole fleet of a Tidal Towns village stood upright under the sea, decks 4 to 6 blocks down, only the masts out): in a One Dimension world the generator that places structures still answers with the old sea, so the village was built for it and sank the 8 blocks the sea rose. A ship village whose water stood lower than the raised sea, by no more than that rise, is now lifted onto it (`HighSeaStructureMixin`, `HighSea.top`).
+- In an ordinary world with the higher sea, the rule that keeps villages off drowned land turned every ship village away (all of them stand over open sea), so none was made. Tidal Towns' villages are now let through; they already stood on the raised sea there.
+- Only new chunks: a village already made stays where it is.
+- Built and compile-checked; not played. Not checked in a world: that the structure generator in a One Dimension world really sees the old sea (the tides found that its settings don't match the water, which fits Falham sinking exactly the rise).
