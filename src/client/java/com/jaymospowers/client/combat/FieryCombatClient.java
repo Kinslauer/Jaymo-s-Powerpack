@@ -130,7 +130,11 @@ public final class FieryCombatClient {
 			String action = pose.action();
 			if (weapon != null && (action.equals("parry") || action.equals("perfect_parry"))) {
 				int variant = parry(entity, pose);
-				return new Clip("jaymospowers:fiery_" + weapon + "_parry_" + variant, "parry", pose.at(), 2.5F, 4,
+				// (2026-12-12) the eleven stances of our own parry their own way (tools/gen_weapon_stances.py, Andy's pick: "an axe
+				// hooks the blow aside and a spear turns it with the haft"); Fiery's four keep theirs
+				String held = stance(entity, weapon);
+				String parried = StanceMotion.OURS.contains(held) ? held : weapon;
+				return new Clip("jaymospowers:fiery_" + parried + "_parry_" + variant, "parry", pose.at(), 2.5F, 4,
 					entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
 			}
 			if (action.equals("posture_broken")) {
@@ -217,7 +221,8 @@ public final class FieryCombatClient {
 
 	/** Fiery's four animation sets, from our weapon classification. Null means no weapon stance. */
 	public static @Nullable String weapon(LivingEntity entity) {
-		if (entity instanceof Player player && Grip.kind(player) == com.jaymospowers.combat.Armed.Kind.TWO_HAND) {
+		// (2026-12-12) a master NPC switches grip too (Kingdoms' NpcGrip sets Grip.SWAPPED on it)
+		if ((entity instanceof Player || Grip.swapped(entity)) && Grip.kind(entity) == com.jaymospowers.combat.Armed.Kind.TWO_HAND) {
 			return "greatsword";
 		}
 		WeaponKind kind = WeaponKind.of(entity.getMainHandItem());
@@ -250,7 +255,8 @@ public final class FieryCombatClient {
 		if (com.jaymospowers.combat.DualWield.pair(entity) && kind != WeaponKind.CLAW) {
 			return "dual";
 		}
-		com.jaymospowers.combat.Armed.Kind grip = entity instanceof Player player ? Grip.kind(player) : com.jaymospowers.combat.Armed.kind(main);
+		// (a player's grip, or a master NPC's: unswapped it is the weapon's own)
+		com.jaymospowers.combat.Armed.Kind grip = Grip.kind(entity);
 		boolean both = grip == com.jaymospowers.combat.Armed.Kind.TWO_HAND || grip == com.jaymospowers.combat.Armed.Kind.POLE;
 		return switch (kind) {
 			case DAGGER -> both ? weapon : "dagger";

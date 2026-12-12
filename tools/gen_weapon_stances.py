@@ -389,6 +389,63 @@ TRANSITIONS = {
 }
 
 
+# ---- the parries ------------------------------------------------------------------------------------------------------
+# Andy's pick (2026-12-12): "Two parries each for the 11 new stances: an axe hooks the blow aside and a spear turns it
+# with the haft, instead of a sword parry." Fiery's own (sword, greatsword, rapier, gauntlet) are its, not these. Played
+# by Fiery Combat's layer at its parries' pace (2.5 times): from the guard a quick snap into the deflection, held as the
+# blow is turned, then back to the guard. stance: (parry 1, parry 2), each (hips turned as TRANSITIONS', the arms aimed).
+PARRY_SNAP, PARRY_HOLD, PARRY_END = 0.25, 0.85, 1.25
+PARRIES = {
+    # Fiore's dagger: the rondel caught up high against the blow from above; or the left arm across low, blade drawn back
+    "dagger": (((-12, 3, 0), dict(right=(-0.2, -0.8, -0.6), item=(0.6, 0.2, -0.6))),
+               ((12, -2, 0), dict(right=(-0.3, 0.3, -0.9), item=(0.3, -0.8, -0.5), left=(0.1, 0.4, -0.9)))),
+    # the claws raked up and out across the blow; or the fist driven across the body to beat it down
+    "claw": (((-12, 3, 0), dict(right=(-0.4, -0.6, -0.7), item=(-0.1, -0.9, -0.4))),
+             ((12, -2, 0), dict(right=(0.2, 0.1, -1.0), item=(0.8, 0.0, -0.6)))),
+    # Hurstwic: the beard hooks the blade aside high and across; or low, hooking it down and away
+    "axe": (((-12, 3, 0), dict(right=(0.15, -0.3, -1.0), item=(0.9, -0.4, -0.2))),
+            ((12, -2, 0), dict(right=(-0.35, 0.6, -0.75), item=(-0.3, 0.5, -0.8)))),
+    # the haft taken high across the blow; or the head beaten down and across to the left
+    "mace": (((-12, 3, 0), dict(right=(-0.35, -0.7, -0.6), item=(0.8, -0.5, -0.2))),
+             ((12, -2, 0), dict(right=(0.1, 0.3, -1.0), item=(0.7, -0.6, -0.4)))),
+    # Le Jeu de la Hache: the haft between the hands, flat overhead; or upright on the left
+    "haft": (((-12, 3, 0), dict(right=(-0.45, -0.6, -0.7), item=(1.0, -0.05, 0.0), along=10)),
+             ((12, -2, 0), dict(right=(-0.1, 0.3, -1.0), item=(0.3, -1.0, -0.1), along=9))),
+    # Silver's staff: the high ward, flat across; or the low sweep that carries the blow aside
+    "staff": (((-12, 3, 0), dict(right=(-0.4, -0.5, -0.8), item=(1.0, -0.1, -0.1), along=12)),
+              ((12, -2, 0), dict(right=(-0.3, 0.7, -0.6), item=(0.5, 0.7, -0.5), along=10))),
+    # Meyer's halberd: the shaft turned up into the blow; or the head swept low to the left
+    "halberd": (((-12, 3, 0), dict(right=(-0.35, -0.4, -0.9), item=(0.6, -0.7, -0.4), along=12)),
+                ((12, -2, 0), dict(right=(-0.2, 0.6, -0.8), item=(0.7, 0.3, -0.6), along=11))),
+    # the poleaxe: the queue up and forward to take it high; or the head across low
+    "poleaxe": (((-12, 3, 0), dict(right=(-0.45, -0.5, -0.8), item=(-0.2, -0.9, 0.4), along=-10)),
+                ((12, -2, 0), dict(right=(-0.25, 0.5, -0.85), item=(0.8, -0.2, -0.55), along=10))),
+    # Fiore's spear: the haft turns the blow aside to the left; or the point lifted high to the right
+    "spear": (((-12, 3, 0), dict(right=(-0.25, 0.4, -0.9), item=(0.6, -0.2, -0.75), along=12)),
+              ((12, -2, 0), dict(right=(-0.4, -0.3, -0.85), item=(-0.3, -0.6, -0.75), along=11))),
+    # the couched haft swept across; or turned out to the right, the free hand covering
+    "pole_one": (((-12, 3, 0), dict(right=(-0.2, 0.1, -1.0), item=(0.6, -0.3, -0.7), left=(0.3, -0.4, -0.9))),
+                 ((12, -2, 0), dict(right=(-0.35, 0.5, -0.8), item=(-0.4, 0.2, -0.9), left=(0.35, 0.1, -1.0)))),
+    # Marozzo's sword and dagger: the dagger up across the face to catch high; or the main blade beats it aside
+    "dual": (((-12, 3, 0), dict(right=(-0.2, 0.6, -0.8), item=(0.2, -0.2, -1.0), left=(0.2, -0.6, -0.8),
+                                left_item=(-1.0, -0.2, 0.0))),
+             ((12, -2, 0), dict(right=(0.1, 0.2, -1.0), item=(0.8, -0.3, -0.5), left=(0.15, 0.4, -0.9),
+                                left_item=(-0.1, -1.0, -0.3)))),
+}
+
+
+def parries(name):
+    """The stance's two parries: from its guard into the deflection, held, then back."""
+    feet, _rest, guard, _source = STANCES[name]
+    out = {}
+    for i, (turn, parry_arms) in enumerate(PARRIES[name], 1):
+        parry_feet = turned(feet, *turn)
+        deflect = planted(parry_feet, guard.again(feet=parry_feet, **parry_arms))
+        home = planted(feet, guard)
+        out["parry_%d" % i] = [(0.0, home), (PARRY_SNAP, deflect), (PARRY_HOLD, deflect), (PARRY_END, home)]
+    return out
+
+
 def planted(feet, arms):
     """One keyframe: the feet and hips of {@code feet} (already turned) with these arms."""
     out = {bone: {"rotation": list(rot), "position": list(pos)} for bone, (rot, pos) in feet.items()}
@@ -412,7 +469,7 @@ def transitions(name):
 
 
 # how each is played: the idle loops, the windup plays once (the blow takes over), the recovery holds the stance
-LOOPS = {"idle": True, "enter": "play_once", "recover": "hold_on_last_frame"}
+LOOPS = {"idle": True, "enter": "play_once", "recover": "hold_on_last_frame", "parry_1": "play_once", "parry_2": "play_once"}
 
 
 # ---- writing -----------------------------------------------------------------------------------------------------------
@@ -453,6 +510,9 @@ def jobs():
                                                               else 1.0, "bones": bones}))
     for name in TRANSITIONS:
         for clip, frames in transitions(name).items():
+            out.append(("fiery_%s_%s" % (name, clip), clip, {"animation_length": frames[-1][0], "bones": keyed(frames)}))
+    for name in PARRIES:
+        for clip, frames in parries(name).items():
             out.append(("fiery_%s_%s" % (name, clip), clip, {"animation_length": frames[-1][0], "bones": keyed(frames)}))
     for name, frames in MOVES.items():
         out.append(("fiery_%s" % name, name, {"animation_length": frames[-1][0], "bones": keyed(frames)}))

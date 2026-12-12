@@ -173,6 +173,10 @@ public final class MobCombat {
 	 * after a wasted one no parry window). No two feints within {@link #FEINT_GAP} ticks; never a red swing.
 	 */
 	static final float FEINT_CHANCE = 0.25F;
+	/** (FightSkill) The share of blows out of a bind a trained fighter or better throws as the bind's technique. */
+	static final float BIND_SHARE = 0.5F;
+	/** A technique's share of its swing before the blow (Powers' {@code BetterCombatClash} technique peak). */
+	static final float BIND_UPSWING = 0.4F;
 	static final int FEINT_LEAD = 3, FEINT_GAP = 80;
 	/** The animation name a {@link MobSwing} carries to stop the one playing (a feint drawn back). */
 	public static final String STOP_ANIMATION = "!stop";
@@ -361,6 +365,25 @@ public final class MobCombat {
 	 */
 	private static void start(ServerLevel level, Mob mob, LivingEntity target, Moves moves, Move move, boolean red, Swing swing, long now, boolean offHand) {
 		int length = swingTicks(mob);
+		// (FightSkill) a fighter who knows its weapon answers a bind with the manuals' technique (Powers' Bind), drawn
+		// whole-body and landing a little harder: trained and up, half the time
+		String technique = !red && FightSkill.atLeast(mob, FightSkill.TRAINED) && mob.getRandom().nextFloat() < BIND_SHARE
+			? PowersCompat.bindTechnique(mob) : null;
+		if (technique != null) {
+			move = new Move(move.shape(), move.angle(), move.damage() * PowersCompat.bindBonus(), move.reachScale(), BIND_UPSWING,
+				move.movement(), JaymosKingdoms.MOD_ID + ":" + technique, move.sound(), move.volume(), move.pitch(), move.pitchSpread(),
+				move.needsShield(), move.needsEmptyOffhand());
+			offHand = false;
+		}
+		boolean both = NpcGrip.twoHanded(mob), one = !both && NpcGrip.oneHanded(mob);
+		if (!offHand && (both || one)) {
+			// (FightSkill) a master in the other grip: a one-hander in both hands swings slower and harder, a great weapon in one
+			// hand quicker and lighter, as a player's grip (Powers' Grip)
+			length = Math.max(MIN_SWING_TICKS, Math.round(length * (both ? NpcGrip.TWO_PACE : NpcGrip.ONE_PACE)));
+			move = new Move(move.shape(), move.angle(), move.damage() * (both ? NpcGrip.TWO_DAMAGE : NpcGrip.ONE_DAMAGE), move.reachScale(), move.upswing(),
+				move.movement(), move.animation(), move.sound(), move.volume(), move.pitch(), move.pitchSpread(), move.needsShield(),
+				move.needsEmptyOffhand());
+		}
 		if (now < swing.quickUntil) {
 			// (Duellists) a punishing swing comes quicker
 			length = Math.max(MIN_SWING_TICKS, (int) Math.round(length * QUICK_SWING));
@@ -378,7 +401,7 @@ public final class MobCombat {
 		swing.hitAt = now + Math.min(upswing, length - 1);
 		swing.feintAt = -1;
 		if (!red && target instanceof Player && swing.hitAt - now > FEINT_LEAD + 1 && now - swing.lastFeint > FEINT_GAP
-			&& WeaponForms.experienced(mob) && mob.getRandom().nextFloat() < FEINT_CHANCE) {
+			&& mob.getRandom().nextFloat() < (FightStances.person(mob) ? FightSkill.feintChance(mob) : WeaponForms.experienced(mob) ? FEINT_CHANCE : 0.0F)) {
 			swing.feintAt = swing.hitAt - FEINT_LEAD;
 		}
 		redTell(level, mob, target, red, swing, now);
@@ -724,8 +747,14 @@ public final class MobCombat {
 		if (usable.isEmpty()) {
 			usable = moves.attacks();
 		}
-		// (0.7.30) only the experienced know the whole combo; the rest swing one or two plain blows
-		if (!WeaponForms.experienced(mob)) {
+		// (0.7.30) only the experienced know the whole combo; (FightSkill) a person's step sets how much of it: two blows green,
+		// three trained, the whole combo from veteran up
+		if (FightStances.person(mob)) {
+			int length = FightSkill.comboLength(mob);
+			if (length > 0) {
+				usable = WeaponForms.basic(usable, Move::animation, length);
+			}
+		} else if (!WeaponForms.experienced(mob)) {
 			usable = WeaponForms.basic(usable, Move::animation);
 		}
 		return usable;

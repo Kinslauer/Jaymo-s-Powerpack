@@ -150,7 +150,11 @@ public final class FieryCombatClient {
 			String action = pose.action();
 			if (weapon != null && (action.equals("parry") || action.equals("perfect_parry"))) {
 				int variant = parry(entity, pose);
-				return new Clip("jaymoskitchen:fiery_" + weapon + "_parry_" + variant, "parry", pose.at(), 2.5F, 4,
+				// (2026-12-12) the eleven stances of our own parry their own way (tools/gen_weapon_stances.py, Andy's pick: "an axe
+				// hooks the blow aside and a spear turns it with the haft"); Fiery's four keep theirs
+				String held = stance(entity, weapon);
+				String parried = StanceMotion.OURS.contains(held) ? held : weapon;
+				return new Clip("jaymoskitchen:fiery_" + parried + "_parry_" + variant, "parry", pose.at(), 2.5F, 4,
 					entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
 			}
 			if (action.equals("posture_broken")) {

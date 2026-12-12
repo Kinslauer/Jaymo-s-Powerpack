@@ -87,14 +87,17 @@ public final class DualBlades {
 
 	// ---- two blades ------------------------------------------------------------------------------------------------------
 
-	/** A dodger with a blade in each hand, neither two-handed (and no shield in the off hand). */
+	/**
+	 * A dodger with a blade in each hand, neither two-handed (and no shield in the off hand); or (FightSkill) a master of a
+	 * realm's army so armed ({@link Ranks}: some of them carry a pair).
+	 */
 	static boolean dual(Mob mob) {
 		ItemStack off = mob.getOffhandItem();
 		if (off.isEmpty() || off.has(DataComponents.BLOCKS_ATTACKS) || !blade(off) || Blows.twoHanded(off)) {
 			return false;
 		}
 		ItemStack main = mob.getMainHandItem();
-		return blade(main) && !Blows.twoHanded(main) && NpcDodge.dodger(mob);
+		return blade(main) && !Blows.twoHanded(main) && (NpcDodge.dodger(mob) || BandStyles.realmSoldier(mob) && FightSkill.atLeast(mob, FightSkill.MASTER));
 	}
 
 	/** A blade to fight with: a weapon, or an assassin's hidden blade. */

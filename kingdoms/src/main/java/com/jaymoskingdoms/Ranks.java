@@ -64,6 +64,8 @@ public final class Ranks {
 	public static final int MILITIA = 0, SOLDIER = 1, KNIGHT = 2, VETERAN = 3, LEADER = 4;
 	/** Added to a rank for the bow's branch: an archer at {@link #KNIGHT}, a veteran or leader of archers above it. */
 	public static final int BOW = 8;
+	/** (FightSkill) The share of a realm's masters of the blade who carry a pair ({@link #pairs}). */
+	static final float PAIR_SHARE = 0.35F;
 	static final String[] NAMES = {"militia", "soldier", "knight", "veteran", "leader"};
 	/** The wins a recruit needs for each rank ({@link Learners#WINS}; a road veteran starts with 10, a fallen knight with 24). */
 	static final int[] WINS_TO = {0, 6, 16, 30, 50};
@@ -638,6 +640,10 @@ public final class Ranks {
 			}
 			if (step(code) == LEADER) {
 				standard(level, m);
+			} else if (pairs(m, code)) {
+				// (FightSkill) some of a realm's masters fight with a blade in each hand (DualBlades)
+				m.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(DualBlades.OFF_BLADE));
+				m.setDropChance(EquipmentSlot.OFFHAND, 0.0F);
 			} else if (!bow(code) && step(code) <= SOLDIER && m.getOffhandItem().isEmpty() && !(m.getMainHandItem().getItem() instanceof ProjectileWeaponItem)
 				&& !net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(m.getMainHandItem().getItem()).getPath().contains("double_axe")) {
 				Faction realm = realm(level, m);
@@ -649,5 +655,22 @@ public final class Ranks {
 				}
 			}
 		}
+	}
+
+	/**
+	 * (FightSkill) Whether {@code m}, a realm's knight or veteran of the blade with its off hand free, is one of the masters
+	 * who carry a pair ({@link #PAIR_SHARE} of them, fixed by who they are). Andy's pick: "Some elite guards and captains
+	 * carry a pair as well."
+	 */
+	private static boolean pairs(PathfinderMob m, int code) {
+		if (!(m instanceof Folk) || bow(code) || step(code) < KNIGHT || !m.getOffhandItem().isEmpty()) {
+			return false;
+		}
+		ItemStack main = m.getMainHandItem();
+		if (!Blows.weapon(main) || Blows.twoHanded(main) || main.getItem() instanceof ProjectileWeaponItem
+			|| FightSkill.judge(m) < FightSkill.MASTER) {
+			return false;
+		}
+		return Math.floorMod(m.getUUID().hashCode() * 31 + 17, 1000) < PAIR_SHARE * 1000.0F;
 	}
 }

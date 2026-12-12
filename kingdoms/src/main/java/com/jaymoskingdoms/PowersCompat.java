@@ -303,6 +303,85 @@ public final class PowersCompat {
 		}
 	}
 
+	// ---- the bind and the grip (FightSkill: NPCs who know their weapon) ----
+	private static boolean lookedForBind;
+	private static java.lang.invoke.@Nullable MethodHandle bindTake;
+	private static float bindBonus = 1.0F;
+	private static @Nullable AttachmentType<Boolean> gripSwapped;
+
+	@SuppressWarnings("unchecked")
+	private static void bind() {
+		if (lookedForBind) {
+			return;
+		}
+		lookedForBind = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> bind = Class.forName("com.jaymospowers.combat.Bind");
+			bindTake = java.lang.invoke.MethodHandles.publicLookup().findStatic(bind, "take",
+				java.lang.invoke.MethodType.methodType(String.class, LivingEntity.class));
+			bindBonus = bind.getField("BONUS").getFloat(null);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			bindTake = null;
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no Bind.take", e);
+		}
+		try {
+			gripSwapped = (AttachmentType<Boolean>) Class.forName("com.jaymospowers.combat.Grip").getField("SWAPPED").get(null);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			gripSwapped = null;
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no Grip.SWAPPED", e);
+		}
+	}
+
+	/**
+	 * (Powers' {@code Bind#take}) The technique {@code attacker}'s blow thrown now comes out of a bind as (a clip's name, no
+	 * namespace), ending the bind; null for none, or without Powers.
+	 */
+	public static @Nullable String bindTechnique(LivingEntity attacker) {
+		bind();
+		if (bindTake == null) {
+			return null;
+		}
+		try {
+			return (String) bindTake.invokeExact(attacker);
+		} catch (Throwable e) {
+			return null;
+		}
+	}
+
+	/** How much harder a blow out of a bind lands (Powers' {@code Bind#BONUS}; 1 without it). */
+	public static float bindBonus() {
+		bind();
+		return bindBonus;
+	}
+
+	/** Whether Powers' grip switch is here to read ({@code Grip#SWAPPED}). */
+	public static boolean gripAvailable() {
+		bind();
+		return gripSwapped != null;
+	}
+
+	/** Whether {@code body} holds its weapon in the other grip (Powers' {@code Grip#SWAPPED}); false without Powers. */
+	public static boolean gripSwapped(LivingEntity body) {
+		bind();
+		return gripSwapped != null && Boolean.TRUE.equals(body.getAttached(gripSwapped));
+	}
+
+	/** Sets or clears {@code body}'s other grip (synced to everyone by Powers). */
+	public static void gripSwapped(LivingEntity body, boolean swapped) {
+		bind();
+		if (gripSwapped == null || gripSwapped(body) == swapped) {
+			return;
+		}
+		if (swapped) {
+			body.setAttached(gripSwapped, true);
+		} else {
+			body.removeAttached(gripSwapped);
+		}
+	}
+
 	// ---- Fiery Combat's server API (Powers stays optional) ----
 	private static boolean lookedForFiery, fieryAvailable;
 	private static java.lang.invoke.@Nullable MethodHandle fieryParry, fieryEvent, fieryBegin, fieryEnd, fieryGuard, fieryStun;
