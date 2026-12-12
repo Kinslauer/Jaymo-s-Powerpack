@@ -14732,3 +14732,10 @@ passing cut (0.09 blocks a tick, a first guess).
 - **Fighting manners**: a new Manner button under each string on the Strings and Styles page, kept with the string, so a saved stance keeps its manner. Rapiers: Italian school (115% damage, half a block more reach, 10% slower) or Destreza (95% damage, 12% quicker, every blow after the first steps around the foe the same way). Bare hands, claws, daggers and rapiers: Ginga (8% quicker, each blow after the first rocks to the other side). Any weapon: Drunken sway (the string's own swings come in no order with a lurching step, 105% damage, 5% slower; picked swings stay put). `Manners`, `StringsStylesScreen`, `ComboClashCompat`.
 - New clips `wrist_cut` and `hanging_cut` (tools/combat_animations.py).
 - Built on the step blows pull request. Built by the PR checks only; not played. The two new clips and the Manner button haven't been seen in game.
+
+## 0.33.85 (2026-12-12): Kiai voices (#3300)
+
+- **The breath out at the click** now plays: a soft breath through the nose, made from shaped noise (`sounds/kiai/breath.ogg`, mono), so Iai's click home has its kiai.
+- **The other eleven kiai** can be made on your PC: `python tools/voices/make_voices.py --kiai` designs one kendo fighter's voice with VoxCPM2 and makes men, kote, dō, tsuki, yaaah, ei, sei, tō, ya-tō, hah and the lock's "nnh, ya" into `sounds/kiai/`, then writes their sounds.json entries (`tools/gen_kiai_sounds.py`). A clip already there is skipped; delete one to remake it. `--limit=3` makes only the first few, to hear them. Each shout is acted in its manner (a sharp shout, a long rising cry) and the description is never spoken: it clones from the voice alone, the way PR 3301 fixed the tongues' screams.
+- `tools/gen_kiai_sounds.py` now edits only the kiai entries in sounds.json, leaving the rest of the file's layout as it is.
+- Reason only. The voice mode isn't run here (no GPU); only the breath was made and checked.
