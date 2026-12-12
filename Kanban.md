@@ -19,11 +19,11 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Inbox/old-dead-repaint|old-dead-repaint]] · codex · claimed
 
 
 ## In review
 
+- [ ] [[Inbox/old-dead-repaint|old-dead-repaint]] · codex · #3302 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
