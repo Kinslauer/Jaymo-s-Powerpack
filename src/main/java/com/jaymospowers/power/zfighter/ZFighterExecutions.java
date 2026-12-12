@@ -206,7 +206,9 @@ public final class ZFighterExecutions {
 	public static void tick(ServerLevel level, ServerPlayer player, LivingEntity body, Kind kind, int t, boolean present) {
 		int color = color(player, kind);
 		Film film = film(kind);
-		if (film != null && t == film.from() && present) {
+		// (the film only for the last foe of a fight, as the execution camera: Finishers#lastInFight)
+		Finishers.Finish finish = Finishers.of(player);
+		if (film != null && t == film.from() && present && finish != null && finish.film()) {
 			UltimateFilm.play(player, film.shot(), film.ticks(), body.getBoundingBox().getCenter(), body, FILM_WITNESSES);
 		}
 		int from = chargeFrom(kind), kill = kind.kill();

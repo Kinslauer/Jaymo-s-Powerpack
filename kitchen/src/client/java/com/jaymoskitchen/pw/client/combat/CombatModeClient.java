@@ -174,8 +174,8 @@ public final class CombatModeClient {
 
 	/**
 	 * Whether the attack key held is ours (or vanilla's) just now rather than the string's: {@link #yieldsClick}, or the
-	 * crosshair on someone helpless, where holding it is the execution's (so the blow a click there throws is never made a
-	 * heavy). See the class note for the list.
+	 * crosshair on someone helpless with Sneak held, where it's the execution's ({@code FinisherClient#aimingAtHelpless}).
+	 * See the class note for the list.
 	 */
 	public static boolean yieldsAttack() {
 		return yieldsClick() || helplessCached;
@@ -185,7 +185,8 @@ public final class CombatModeClient {
 	 * Whether a click is ours (or vanilla's) just now rather than the string's next blow. A click at someone helpless is
 	 * still a blow (Andy, Vanilla+ 2026-12-11: "COMBAT MODE IS still broken, after a swing or two the animations no longer
 	 * show": a foe knocked down under a third of its health, or with its posture broken, took every click for an
-	 * execution, and a tap there drew nothing); only holding it executes ({@code FinisherClient#EXECUTE_HOLD}).
+	 * execution, and a tap there drew nothing). Only Sneak with the press executes (Andy, 2026-12-12: "shift m1 in combat"),
+	 * and a click while sneaking is vanilla's already ({@code yields}).
 	 */
 	public static boolean yieldsClick() {
 		Minecraft minecraft = Minecraft.getInstance();

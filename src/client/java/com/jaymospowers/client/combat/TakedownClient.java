@@ -33,6 +33,10 @@ public final class TakedownClient {
 		if (!Takedowns.mayAsk(player)) {
 			return false;
 		}
+		if (com.jaymospowers.client.finisher.FinisherClient.aimingAtDown(minecraft)) {
+			// sneak + attack at someone down is the execution's (in a fight it's the only way to one: FinisherClient#inCombat)
+			return false;
+		}
 		LivingEntity target = target(minecraft, player, ChronoFlow.on(player) ? Takedowns.ASK_RANGE : 6.0);
 		if (target == null) {
 			return false;
