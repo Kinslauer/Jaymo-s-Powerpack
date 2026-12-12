@@ -16,6 +16,7 @@ import java.util.function.UnaryOperator;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -394,6 +395,14 @@ public final class CombatMode {
 			}
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> forget(handler.player.getUUID()));
+		// (Reason clip 2026-12-11, "Received attachment change for unknown target! jaymoskitchen:string_swing") a player who
+		// dies mid-swing kept it shown until it timed out, about 1.5 s on, after the other clients had already taken the
+		// body away, so its removal reached them for an entity they no longer had: the swing goes with its fighter
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity instanceof ServerPlayer player) {
+				died(player);
+			}
+		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			STATES.clear();
 			HELD_DOWN.clear();
@@ -408,6 +417,20 @@ public final class CombatMode {
 		HELD_DOWN.remove(id);
 		HELD_JUMP.remove(id);
 		DASHED_FORWARD.remove(id);
+	}
+
+	/** {@code player} died: a swing under way is cut, and what everyone was shown of it goes at once. */
+	private static void died(ServerPlayer player) {
+		State state = STATES.get(player.getUUID());
+		if (state != null && state.swing != null && !state.swing.landed) {
+			cut(player, state);
+		}
+		if (player.hasAttached(SWING)) {
+			player.removeAttached(SWING);
+		}
+		if (player.hasAttached(HeavyHold.HOLD)) {
+			player.removeAttached(HeavyHold.HOLD);
+		}
 	}
 
 	private static State state(ServerPlayer player) {
