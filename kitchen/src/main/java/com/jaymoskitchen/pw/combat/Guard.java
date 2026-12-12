@@ -82,7 +82,8 @@ import org.jspecify.annotations.Nullable;
  * <li>Up to {@link #PARRY_TICKS} it's a parry: nothing taken, a smaller shove and stun, a lighter riposte.</li>
  * <li>Locked on (middle mouse) to the one swinging, both windows are longer ({@link #LOCK_PERFECT_BONUS},
  * {@link #LOCK_PARRY_BONUS}): watch your foe and the timing is easier.</li>
- * <li>A heavy blow (a fighter's, warned of by a red glint as it winds up: see Kingdoms' MobCombat) can't be parried.</li>
+ * <li>A heavy blow (a fighter's, warned of by a red glint as it winds up: see Kingdoms' MobCombat) is parried only on a
+ * raise timed tight to it ({@link #RED_PARRY_TICKS}, a perfect parry); any later and the guard only blocks it.</li>
  * <li>A yellow blow ({@link #UNBLOCKABLE_TAG}: a zombie's lunge, a spider's pounce) can't be blocked, only parried (the
  * windows above) or dodged: a raised guard is knocked aside and the hit lands.</li>
  * <li>Mashing doesn't work: a raise within {@link #EAGER_TICKS} of the last one, when that one parried nothing, is only
@@ -116,6 +117,13 @@ public final class Guard {
 	public static final int[] PERFECT_TICKS = {2, 3, 4, 5}, PARRY_TICKS = {6, 8, 10, 12};
 	/** Extra ticks on both windows against the one you're locked onto, by Keen Timing's rank. */
 	public static final int[] LOCK_PERFECT_BONUS = {1, 1, 2, 2}, LOCK_PARRY_BONUS = {2, 2, 3, 4};
+	/**
+	 * Andy (2026-12-12): "can you make red attacks parryable with percise timing?" A red blow ({@link #UNPARRYABLE_TAG})
+	 * is parried only when it lands within this many ticks of the raise, by Keen Timing's rank: no more than the perfect
+	 * window, tighter for the trained, and no lock-on bonus. Caught there it's a perfect parry; any later the guard only
+	 * blocks it, as before. Gunshots are never parried or blocked ({@link #shot(DamageSource)}).
+	 */
+	public static final int[] RED_PARRY_TICKS = {2, 2, 3, 4};
 	/** A raise this soon after the last one's start, when that one parried nothing, has no parry window. */
 	public static final int EAGER_TICKS = 15;
 	/** Fallback share of a frontal blow a weapon guard takes; each weapon's own share comes from {@link #guardShare}. */
@@ -155,8 +163,8 @@ public final class Guard {
 	public static final float KNIFE_ECHO_SHARE = 0.6F;
 	public static final double POLE_SHOVE = 0.9;
 	/**
-	 * (0.17.67) An attacker carrying this tag while its blow lands can't be parried, only blocked or dodged (Kingdoms puts
-	 * it on a fighter's heavy blows, the ones its red glint warns of).
+	 * (0.17.67) An attacker carrying this tag while its blow lands is a red blow (Kingdoms puts it on a fighter's heavy
+	 * blows, the ones its red glint warns of): blocked or dodged, or parried only inside {@link #RED_PARRY_TICKS}.
 	 */
 	public static final String UNPARRYABLE_TAG = "jaymoskitchen.unparryable";
 	/**
@@ -506,7 +514,8 @@ public final class Guard {
 
 	/**
 	 * (0.18.24) What a blow from {@code source} meets on {@code player}'s weapon or shield guard, up {@code held} ticks. A perfect parry in the first {@link #PERFECT_TICKS} (arrows too), a parry up to {@link #PARRY_TICKS}
-	 * (melee only), both longer against the one you're locked onto; never for a too-eager raise or an unparryable blow.
+	 * (melee only), both longer against the one you're locked onto; never for a too-eager raise or a gun's shot. A red
+	 * blow ({@link #UNPARRYABLE_TAG}) only meets a perfect parry, inside {@link #RED_PARRY_TICKS}, and only in melee.
 	 */
 	public static Timing timing(ServerPlayer player, DamageSource source, int held) {
 		Entity direct = source.getDirectEntity();
@@ -522,12 +531,16 @@ public final class Guard {
 		if (raise == null || !raise.up) {
 			raise = raise(player);
 		}
-		boolean heavy = attacker != null && attacker.entityTags().contains(UNPARRYABLE_TAG) || shot;
-		if (raise.eager || heavy) {
+		boolean red = attacker != null && attacker.entityTags().contains(UNPARRYABLE_TAG);
+		if (raise.eager || shot || red && projectile) {
 			return Timing.BLOCK;
 		}
-		boolean watching = attacker != null && LockOn.target(player) == attacker;
 		int keen = PassiveBlocks.keenTiming(player);
+		if (red) {
+			// a red blow: only a raise timed tight to it parries it, and then perfectly; otherwise it's blocked as ever
+			return held <= RED_PARRY_TICKS[keen] ? Timing.PERFECT : Timing.BLOCK;
+		}
+		boolean watching = attacker != null && LockOn.target(player) == attacker;
 		if (held <= PERFECT_TICKS[keen] + (watching ? LOCK_PERFECT_BONUS[keen] : 0)) {
 			return Timing.PERFECT;
 		}
@@ -543,10 +556,22 @@ public final class Guard {
 	 */
 	public static volatile java.util.function.Predicate<ServerPlayer> SPARK = p -> false;
 
-	/** (0.17.67) A gun's ball or bullet (tagged by whoever fired it, or any of TaCZ's): blocked, never parried. */
+	/** (0.17.67) A gun's ball or bullet (tagged by whoever fired it, or any of TaCZ's): never blocked or parried ({@link #shot(DamageSource)}). */
 	public static boolean shot(@Nullable Entity direct) {
 		return direct instanceof Projectile && (direct.entityTags().contains(UNPARRYABLE_TAG)
 			|| "tacz".equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(direct.getType()).getNamespace()));
+	}
+
+	/**
+	 * Andy (2026-12-12): "gunshots should be unblockable". Whether {@code source} is a gunshot: a gun's ball or bullet
+	 * ({@link #shot(Entity)}), or a gunman's hitscan shot (a projectile hit thrown by an attacker carrying
+	 * {@link #UNPARRYABLE_TAG}). It passes every weapon guard and shield whole, and the guard stays up
+	 * ({@link #knockAside}).
+	 */
+	public static boolean shot(DamageSource source) {
+		Entity direct = source.getDirectEntity();
+		return shot(direct) || !(direct instanceof Projectile) && source.is(DamageTypeTags.IS_PROJECTILE)
+			&& source.getEntity() != null && source.getEntity().entityTags().contains(UNPARRYABLE_TAG);
 	}
 
 	/** Damage on its way to {@code player}: true when the guard met it whole (a parry), so none of it lands. */
@@ -596,8 +621,9 @@ public final class Guard {
 			return true;
 		}
 		ItemStack guard = player.getUseItem();
-		if (unblockable(source)) {
+		if (unblockable(source) || shot(source)) {
 			// a yellow blow passes the guard whole: it costs nothing to hold, and it is knocked aside as the blow lands
+			// (a gunshot passes it whole too, and the guard stays up: knockAside)
 			return false;
 		}
 		if (weaponGuard(guard) && player.isBlocking() && !Stamina.guard(player,
@@ -690,9 +716,13 @@ public final class Guard {
 	/**
 	 * An unblockable blow reached {@code victim}'s raised guard (from {@code LivingEntity.applyItemBlocking}, see
 	 * {@code UnblockableMixin}): the guard is knocked aside for {@link #KNOCK_ASIDE_SECONDS} and the blow lands whole.
-	 * True when {@code source} is such a blow.
+	 * True when {@code source} is such a blow. A gunshot ({@link #shot(DamageSource)}) lands whole too, but leaves the guard up.
 	 */
 	public static boolean knockAside(ServerLevel level, LivingEntity victim, DamageSource source) {
+		if (shot(source)) {
+			// a gunshot goes through the guard or shield whole, and the guard stays up for the next blow
+			return true;
+		}
 		if (!unblockable(source)) {
 			return false;
 		}

@@ -14559,3 +14559,35 @@ Several powers could crash the server when one of their moves set off another in
 - **Blood streaking down walls**: every drop of a big spray that hit a wall, and every pool lying by a ledge, started its own run down the face, so a pit wall filled with dozens of streaks and looked like blood pouring through the ground (Andy's screenshot of 2026-12-12). Now one face of one block carries at most 3 runs at a time; past that a splat stays a splat and a pool at the edge pours no new run.
 - `BloodWallMark.RUNS_PER_FACE`, `runsOn`, checked in `splat` and `edges`.
 - Built by the PR checks; not played.
+
+## 0.33.65 (2026-12-12): stealth kills on sleepers - any side, bed and camp (#3261)
+
+- **Stealth kills on sleepers**: anyone asleep, in a bed or lying or dozing at a Kingdoms camp, now shows the stealth kill prompt from any side (sleepers were left out since stealth kills came in). The kill plays one of three new over-the-bed moves: Across the Throat (blade), Never Woke (blunt) and Hand Over the Mouth (bare hand with Quiet Word). A sleeper never throws you off; the size limits are the same as awake targets. Quiet Word's choke no longer picks a sleeper.
+- Finishers (SL_BLADE, SL_BLUNT, SL_SNAP, asleep(), stealthKillable), FinisherPose (sleeper poses and reach), lang finishers.json and body_menu.json.
+- Built; not played.
+
+## 0.33.66 (2026-12-12): Executions: Shift + attack in a fight, the scene only for the last foe (#3271)
+
+- **Shift + M1 in a fight**: in combat mode (Combo Clash's), or with a mob fighting within 16 blocks, an execution on someone down wants Sneak held with the press; without it the click there is an ordinary blow (Combo Clash's string, a Z Fighter combo, the F bash). Out of a fight a press on someone down still executes, sneaking or not. Chrono's and Web's Sneak + attack takedowns stand aside at someone down, so the two never fire together (FinisherClient#inCombat, aimingAtHelpless; TakedownClient).
+- **The scene for the last foe only**: the execution camera (its cuts, black bars and cleared HUD) and a Z Fighter execution's ki film play only when no other foe is left in the fight: no other living mob within 24 blocks that is after a player, traded blows with you in the last 5 s, or is a hostile within 10 blocks (the kill moment's rule, also counting foes still downed). Others play in the usual view. The server decides as the execution begins (Finishers#lastInFight, Finish#film).
+- The execute body tip says Sneak in a fight.
+- Not built here (Fabric's maven unreachable from the session); the PR checks build it. Not played.
+
+## 0.33.67 (2026-12-12): red blows can be parried with tight timing; gunshots go through guards (#3269)
+
+- **Red blows parry with precise timing**: a red-glint blow is no longer block-only. Raise the weapon guard or shield
+  just as it lands (no more than 2 ticks before untrained, up to 4 at Keen Timing 3, no lock-on bonus) and it's a
+  perfect parry: ring, sparks, the attacker shoved and stunned, a riposte owed. Raised any earlier it's blocked as
+  before. Gun shots, the auto parry and the Kingdoms spark still never parry a red blow (`Guard.RED_PARRY_TICKS`,
+  `Guard.timing`).
+- **Gunshots are unblockable**: a gun's ball or bullet (and a gunman's hitscan shot) now goes through a raised weapon
+  guard or shield whole, on players and mobs, and costs nothing to hold. The guard isn't knocked aside: it stays up for
+  the next blow (`Guard.shot(DamageSource)`, `Guard.knockAside`). Power guards are unchanged.
+- Built; not played.
+
+## 0.33.68 (2026-12-12): Tie hair gesture on the ] wheel (#3270)
+
+- **Tie hair** (Andy: "there should be a gesture to tie your hair up like this villager did"): a new slot in the ] wheel's Utility slice, after Pull out (Andy: "put it in the utility section"); Utility now always shows, since Tie hair is always there. Both hands go up behind the head, wide at first, and sweep in to gather the hair; the off hand holds it while the main hand loops a tie round it three times; both pull apart a little to snug it and come down. The head dips for it. About 2.8 seconds, with a soft rustle of clothes. Everyone sees it (synced like the other gestures), and a tap of ] repeats it once picked.
+- It only acts the motion out: Kingdoms' hair stays as it is (a hair tie still ties it). Nothing hears it. In first person without First-person Model the hands stay out of sight (they're behind your head).
+- Classes: `core.Emotes` (`TIE_HAIR`, gesture index 10), `client.EmotePose#tieHair`, `client.ActionWheelScreen` (slot `tie_hair`), `client.EmoteFirstPerson` (doc only); lang `action_wheel.json`.
+- Built by the PR checks only (no local build: Fabric's maven is blocked in this session); not played.

@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
  * <p>(Andy, 2026-12-08, with a sketch: "the wheel split three ways, down the middle like pictured, with sections, skills
  * gestures, utility, then they open into their specific options from there. the powers tab should still be accessed with
  * tab, and also contain all the power's moves once unlocked") The first ring is three slices: Skills (heritage, class
- * ability, combat mode, grip, string), Gestures (sit, the emotes, expressions) and Utility (horse, scouter, Darkvision).
+ * ability, combat mode, grip, string), Gestures (sit, the emotes, expressions) and Utility (horse, scouter, Darkvision, tie hair).
  * Clicking a slice opens its own ring in its place (Andy, 2026-12-09: "should require a click on the initial page, instead
  * of the push and activate. and remove the icons on that page": a click or letting go of ] opens one, pointing alone doesn't,
  * and the first ring shows names only); right click or Backspace goes back. Tab or the mouse wheel goes to the Powers ring: a slot for each of
@@ -105,11 +105,13 @@ public final class ActionWheelScreen extends Screen {
 		// the illager-born's folded arms
 		FOLD_ARMS = 35,
 		// (Andy's Vanilla+ pick, 2026-12-12, for both packs) the execution camera's switch
-		EXEC_VIEW = 36;
+		EXEC_VIEW = 36,
+		// (Andy, 2026-12-12: "there should be a gesture to tie your hair up like this villager did")
+		TIE_HAIR = 37;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
 		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog", "pull_out", "stranger_gift", "spirit_command", "spirit_guard", "spirit_ready",
-		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera"};
+		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -133,7 +135,8 @@ public final class ActionWheelScreen extends Screen {
 		// (Andy, 2026-12-10: strings and styles "only as a tab in the H character menu", so the String slot is gone)
 		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP, EXEC_VIEW},
 		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
-		{HORSE, DOG, SCOUTER, DARKVISION, PULL_OUT}};
+		// (Andy, 2026-12-12, of Tie hair: "put it in the utility section")
+		{HORSE, DOG, SCOUTER, DARKVISION, PULL_OUT, TIE_HAIR}};
 	/** The Powers ring's menus (after its keys). */
 	private static final int[] POWER_MENUS = {NANITES, ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD};
 
@@ -529,6 +532,7 @@ public final class ActionWheelScreen extends Screen {
 			case LAUGH -> Items.SLIME_BALL;
 			case BIRD_CALL -> Items.EGG;
 			case STOMP -> Items.LEATHER_BOOTS;
+			case TIE_HAIR -> Items.LEAD;
 			case EXPRESSIONS -> Items.CARVED_PUMPKIN;
 			case SCOUTER -> ZFighterScouter.SCOUTER_EYEPIECE != null ? ZFighterScouter.SCOUTER_EYEPIECE : Items.SPYGLASS;
 			case NANITES -> com.jaymospowers.power.nanite.item.NanoItems.NANITES;
@@ -874,6 +878,7 @@ public final class ActionWheelScreen extends Screen {
 			case LAUGH -> ClientPlayNetworking.send(new Emotes.Play(Emotes.LAUGH));
 			case BIRD_CALL -> ClientPlayNetworking.send(new Emotes.Play(Emotes.BIRD_CALL));
 			case STOMP -> ClientPlayNetworking.send(new Emotes.Play(Emotes.STOMP));
+			case TIE_HAIR -> ClientPlayNetworking.send(new Emotes.Play(Emotes.TIE_HAIR));
 			// (on the next tick: this screen is still closing)
 			case EXPRESSIONS -> Minecraft.getInstance().schedule(ExpressionWheelScreen::open);
 			case SCOUTER -> {

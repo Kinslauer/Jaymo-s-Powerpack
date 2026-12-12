@@ -4309,3 +4309,40 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - **Edge blows pay wind.** The guard stops blows from up to 90 degrees either side of where you face, but only charged wind for blows within 75 degrees, so a blow from the side of the guard was stopped for free. Every blow the guard stops now costs wind. Blows past 75 degrees still can't be parried (as before), only blocked.
 - Classes: pw/combat/Guard (`met`: wind checked out to `GUARD_ANGLE`, parry only inside `PARRY_ANGLE`).
 - Built by the PR checks; not played.
+
+## 0.8.79 (2026-12-12): Executions: Shift + attack, the scene only for the last foe (#3271)
+
+- **Shift + M1**: executions are combat mode's in Vanilla+, so each one now wants Sneak held with the press of attack, and begins on the press (the short hold that told a tap from an execution is gone). A click at someone down without Sneak is the string's blow, held a heavy, as at anyone (FinisherClient, CombatModeClient).
+- **The scene for the last foe only**: the execution camera (cuts, black bars, cleared HUD) plays only when no other foe is left in the fight: no other living mob within 24 blocks that is after a player, traded blows with you in the last 5 s, or is a hostile within 10 blocks (foes still downed count). Others play in the usual view (Finishers#lastInFight, Finish#film).
+- Not built here (Fabric's maven unreachable from the session); the PR checks build it. Not played.
+
+## 0.8.80 (2026-12-12): red blows can be parried with tight timing; gunshots go through guards (#3269)
+
+- **Red blows parry with precise timing** (Vanilla+, as in Powers): a red-glint blow is no longer block-only. Raise the
+  weapon guard or shield just as it lands (no more than 2 ticks before untrained, up to 4 at Keen Timing 3, no lock-on
+  bonus) and it's a perfect parry; raised earlier it's blocked as before. Gun shots and the auto parry still never parry
+  it (`pw.combat.Guard.RED_PARRY_TICKS`, `Guard.timing`).
+- **Gunshots are unblockable**: a gun's ball or bullet (and a gunman's hitscan shot) now goes through a raised weapon
+  guard or shield whole, on players and mobs, and costs nothing to hold. The guard isn't knocked aside: it stays up for
+  the next blow (`Guard.shot(DamageSource)`, `Guard.knockAside`). Power guards are unchanged.
+- Built; not played.
+
+## 0.8.81 (2026-12-12): Tie hair gesture on the ] wheel (Vanilla+) (#3270)
+
+- **Tie hair**: the same new gesture as Jaymo's Powers' on Vanilla+'s ] wheel (Gestures slice, between Stomp and Expressions; Vanilla+'s wheel has no Utility slice, so it stays there): both hands up behind the head, the hair gathered, a tie looped round it and pulled snug, the head dipped for it. About 2.8 seconds, a soft rustle, seen by everyone, repeated by a tap of ].
+- Classes: `pw.core.Emotes` (`TIE_HAIR`, `LAST`; the emote end times now run to `LAST`), `pw.client.EmotePose#tieHair`, `pw.client.ActionWheelScreen` (slot `tie_hair`), `pw.client.EmoteFirstPerson` (doc only); lang `wheel.json`.
+- Built by the PR checks only; not played.
+
+## 0.8.82 (2026-12-12): getup options for players - dodge to your feet, guard, rising kicks (#3272)
+
+- **Getting up your way**: Andy, "our tekken getup option work should extend to players too ... it should actually let me roll straight to my feet, and the other options as well". Knocked down, once you've about stopped tumbling (or early in the rise), a player now picks how they get up, the same ground options downed NPCs have:
+  - **Dodge to your feet**: the Dodge key (Alt). Andy, "the alt dodge should be what plays so it doesnt overlap": it stands you up at once, with no rise, and the pack's own dodge plays from your feet (Kitchen's in Vanilla+, Jaymo's Powers' in Reason). Works part way up too.
+  - **Up behind the guard**: the Guard key (F; Andy, "our guard is F in reason"). A quicker rise turning to face where you look, arms up; blows from the front are turned aside while you rise.
+  - **Rising middle kick**: Use (right click; Andy, "move middle kicks to right click now"). Up onto one knee, stood, then a front kick: a shove back, and into a raised shield it knocks the shield aside.
+  - **Rising low kick**: Shift + Attack. From one knee, a sweep at the shins that can take a foe's legs out (as often as any sweep floors them), else slows them.
+  - **Spring kick**: Jump. A kip up off your back kicking out, the strongest blow, but into a raised shield it leaves you slowed and open.
+  - **Stay down**: hold Back (S) to keep lying there (until the longest limp). Back + Attack is a toe kick from the floor that can sweep whoever is over you; into a shield it leaves you open a moment.
+  - Shift alone still hurries the plain rise. A press while still tumbling is kept and used once you've stopped.
+- Drawn the same in first and third person and for everyone else (the rise is synced as before, with the option and its way added).
+- Classes: `GetUp` (Rise option and way, `choose`, `STAND`, kicks landing from the tick), new `RiseMoves` (the blows, the guard, the floor kick, receivers), `RagdollNet` (`Choose`, `FloorKick`), client `LimpController` (the keys, the stand for the dodge), `RisePose` (`chooseLocal`, `standLocal`), new `OptionPose` (the poses).
+- Not built locally (the Fabric maven was out of reach), so the PR checks are the compile test. Not played.

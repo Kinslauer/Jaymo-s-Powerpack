@@ -98,6 +98,9 @@ public final class RisePose {
 	private static GetUp.@Nullable Rise local;
 	/** The local stand-in is dropped if the server's rise hasn't come in this long (it said no). */
 	private static final int LOCAL_WAIT = 6;
+	/** When the local player last stood at once (game time), and how long a rise of theirs begun before it is passed over. */
+	private static long stoodAt = Long.MIN_VALUE / 2;
+	private static final int STAND_SKIP = 20;
 
 	private RisePose() {
 	}
@@ -119,10 +122,52 @@ public final class RisePose {
 		}
 	}
 
+	/**
+	 * The local player picked how they get up ({@link GetUp#choose}): their own stand-in rise (or the server's, if theirs is
+	 * gone) becomes that ground option here at once, as the server will have it. False if it's too late for that one.
+	 */
+	public static boolean chooseLocal(int option, float way) {
+		Player player = Minecraft.getInstance().player;
+		if (player == null) {
+			return false;
+		}
+		GetUp.Rise rise = of(player);
+		GetUp.Rise chosen = rise == null ? null : rise.choose(player.level().getGameTime(), option, way);
+		if (chosen == null) {
+			return false;
+		}
+		local = chosen;
+		return true;
+	}
+
+	/** The local player's rise now, if it's a plain one they may still hurry or pick a ground option in. */
+	static GetUp.@Nullable Rise localPlain() {
+		Player player = Minecraft.getInstance().player;
+		GetUp.Rise rise = player == null ? null : of(player);
+		return rise == null || rise.chosen() ? null : rise;
+	}
+
+	/**
+	 * The local player stood up at once for the dodge to take over ({@link GetUp#STAND}): no rise here, and the server's,
+	 * if one comes or is still on them, isn't drawn either for a moment while its end comes through.
+	 */
+	public static void standLocal(Player player) {
+		local = null;
+		stoodAt = player.level().getGameTime();
+	}
+
 	/** The rise {@code entity} is in now: the server's, or the local player's own stand-in. */
 	static GetUp.@Nullable Rise of(Entity entity) {
 		GetUp.Rise rise = GetUp.of(entity);
-		if (entity != Minecraft.getInstance().player || local == null) {
+		if (entity != Minecraft.getInstance().player) {
+			return rise;
+		}
+		long now = entity.level().getGameTime();
+		if (rise != null && now - stoodAt <= STAND_SKIP && rise.start() <= stoodAt + LOCAL_WAIT) {
+			// stood at once for a dodge: the server's rise is ending (or never begins), not drawn meanwhile
+			return null;
+		}
+		if (local == null) {
 			return rise;
 		}
 		long age = entity.level().getGameTime() - local.start();
@@ -187,12 +232,18 @@ public final class RisePose {
 
 	/** The way the body faces this frame (a Minecraft yaw): its head's, turning to its own as it stands. */
 	static float yaw(Frame frame) {
+		if (frame.rise().chosen()) {
+			return OptionPose.yaw(frame);
+		}
 		float turn = smooth((frame.up() - TURN_FROM) / (1.0F - TURN_FROM));
 		return frame.rise().yaw() + Mth.wrapDegrees(frame.bodyRot() - frame.rise().yaw()) * turn;
 	}
 
 	/** The body's move off the stood pose (at the feet, facing -z, y up). */
 	static Matrix4f body(Frame frame) {
+		if (frame.rise().chosen()) {
+			return OptionPose.body(frame);
+		}
 		Matrix4f m = new Matrix4f();
 		if (!frame.rise().person()) {
 			float up = curve(OTHER_KEYS, OTHER_UP, frame.age() / frame.rise().ticks());
@@ -266,6 +317,10 @@ public final class RisePose {
 			return;
 		}
 		ModelPart root = model.root();
+		if (frame.rise().chosen()) {
+			OptionPose.apply(root, frame);
+			return;
+		}
 		float t = frame.up();
 		// the model's own animation takes the limbs back at the end
 		float mine = 1.0F - smooth((t - HAND_BACK) / (1.0F - HAND_BACK));
@@ -304,7 +359,7 @@ public final class RisePose {
 		set(root, "head", head + strain * 0.5F, 0.0F, -0.15F * sway, mine);
 	}
 
-	private static void set(ModelPart root, String name, float x, float y, float z, float mine) {
+	static void set(ModelPart root, String name, float x, float y, float z, float mine) {
 		if (!root.hasChild(name)) {
 			return;
 		}
@@ -373,12 +428,12 @@ public final class RisePose {
 		return 0.5F * (2.0F * p1 + (-p0 + p2) * x + (2.0F * p0 - 5.0F * p1 + 4.0F * p2 - p3) * x2 + (-p0 + 3.0F * p1 - 3.0F * p2 + p3) * x3);
 	}
 
-	private static float deg(float degrees) {
+	static float deg(float degrees) {
 		return degrees * Mth.DEG_TO_RAD;
 	}
 
 	/** Smoothstep, clamped. */
-	private static float smooth(float x) {
+	static float smooth(float x) {
 		x = Mth.clamp(x, 0.0F, 1.0F);
 		return x * x * (3.0F - 2.0F * x);
 	}

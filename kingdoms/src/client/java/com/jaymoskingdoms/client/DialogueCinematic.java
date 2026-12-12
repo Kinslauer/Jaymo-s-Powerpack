@@ -406,6 +406,10 @@ public final class DialogueCinematic {
 		if (paragraphs.size() <= 1) {
 			return java.util.List.of(text);
 		}
+		java.util.List<Component> styled = styled(text, paragraphs);
+		if (styled != null) {
+			return styled;
+		}
 		java.util.List<Component> out = new java.util.ArrayList<>(paragraphs.size());
 		net.minecraft.network.chat.Style style = text.getStyle();
 		if (style.isEmpty() && !text.getSiblings().isEmpty()) {
@@ -413,6 +417,63 @@ public final class DialogueCinematic {
 		}
 		for (String p : paragraphs) {
 			out.add(Component.literal(p).withStyle(style));
+		}
+		return out;
+	}
+
+	/**
+	 * {@code paragraphs} of {@code text}, each letter keeping the style it had there (Dege, 2026-12-12: a long illager line
+	 * came out in plain letters, the words not yet known out of their glyphs, {@code IllagerWords}); null if the paragraphs
+	 * can't be matched back to the line letter for letter (then the line's own style is used, as ever).
+	 */
+	static java.util.@Nullable List<Component> styled(Component text, java.util.List<String> paragraphs) {
+		StringBuilder letters = new StringBuilder();
+		java.util.List<net.minecraft.network.chat.Style> styles = new java.util.ArrayList<>();
+		text.visit((style, piece) -> {
+			for (int i = 0; i < piece.length(); i++) {
+				letters.append(piece.charAt(i));
+				styles.add(style);
+			}
+			return java.util.Optional.empty();
+		}, net.minecraft.network.chat.Style.EMPTY);
+		java.util.List<Component> out = new java.util.ArrayList<>(paragraphs.size());
+		int at = 0;
+		for (String p : paragraphs) {
+			while (at < letters.length() && Character.isWhitespace(letters.charAt(at))) {
+				at++;
+			}
+			net.minecraft.network.chat.MutableComponent part = Component.empty();
+			StringBuilder run = new StringBuilder();
+			net.minecraft.network.chat.Style runStyle = null;
+			for (int i = 0; i < p.length(); i++) {
+				char c = p.charAt(i);
+				if (at >= letters.length()) {
+					return null;
+				}
+				net.minecraft.network.chat.Style style = styles.get(at);
+				if (Character.isWhitespace(c)) {
+					if (!Character.isWhitespace(letters.charAt(at))) {
+						return null;
+					}
+					while (at < letters.length() && Character.isWhitespace(letters.charAt(at))) {
+						at++;
+					}
+				} else if (letters.charAt(at) == c) {
+					at++;
+				} else {
+					return null;
+				}
+				if (runStyle != null && !style.equals(runStyle)) {
+					part.append(Component.literal(run.toString()).withStyle(runStyle));
+					run.setLength(0);
+				}
+				runStyle = style;
+				run.append(c);
+			}
+			if (runStyle != null) {
+				part.append(Component.literal(run.toString()).withStyle(runStyle));
+			}
+			out.add(part);
 		}
 		return out;
 	}

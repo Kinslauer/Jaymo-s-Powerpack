@@ -24737,3 +24737,43 @@ Built in CI; not played.
 - Powers' ledge hang and climb on a ship's rail under sail go along with her: `PowersCompat#shipWalls` also hands Powers `PowersCompat#carrierAt` (`FreerunWalls.carrier`), which takes each point of the hold, as it was on her when you caught her rail, to where she's carried it since (her turns included).
 - Needs Powers' side (its own PR); nothing changes without Powers.
 - Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.19.79 (2026-12-12): camp sleepers can be stealth killed (#3261)
+
+- **Camp sleepers**: someone lying or dozing at a camp counts as asleep for Jaymo's Powers' stealth kills, so they can be taken from any side. CampNights shares its asleep check with Powers through Fabric's object share; nothing changes without Powers.
+- Built; not played.
+
+## 0.19.80 (2026-12-12): Illagers greet an illager-born as one of their own (#3264)
+
+- **Talk**: an illager talks with an illager-born player as kin: the talk card opens at peace and Friendly, with no parley (calm, pay, bluff), and its trust counts toward prices and Talk Them Round. Striking one of them ends it for a while, as their grudge already did in a fight.
+- **Hails**: a greeting, compliment or calming word to an illager is answered with a kin's greeting instead of a parley that could fail and set it on you.
+- `IllagerBlood.kin`, `IllagerTalk.regard`/`atPeace`/`kinGreeting`, `Hails.parley`.
+- Built; not played.
+
+## 0.19.81 (2026-12-12): Illager lines read properly in the talk box (#3266)
+
+- **Talk box**: on the light vanilla look, the words of an illager's line you don't know yet (their glyphs, in pale grey) all but vanished on the grey window, so a line like "Bring me ... and we'll talk properly." showed as "Bring me". Coloured words in any talk box are now darkened to read on the light grey, as the box's own words already were.
+- **Long lines**: an illager line long enough to come in paragraphs lost its glyphs and showed the unknown words in plain letters. Each paragraph now keeps every word's own look.
+- **Lines inside other lines**: an illager's line held inside another (a stranger's line with what they meant) came out as gibberish whole; the words you know now show in it too.
+- `TalkLook.inked`, `DialogueCinematic.styled`, `IllagerWords.within`.
+- Built; not played.
+
+## 0.19.82 (2026-12-12): Story hint: Sneak to execute in a fight (#3271)
+
+- The hint on finishing a downed enemy says to sneak as you attack in a fight (Jaymo's Powers now wants it there).
+
+## 0.19.83 (2026-12-12): red glint hint says red blows parry with tight timing (#3269)
+
+- The loading-screen hint on glints now says a red blow can be parried by raising your guard just as it lands (Powers
+  and Kitchen now allow it). Text only.
+
+## 0.19.84 (2026-12-12): The bandits' roadside cart is a real Kitchen cart (#3273)
+
+- **Simple Cart site** (the bandit or abandoned roadside camp): its cart was built of blocks (trapdoor wheels, a slab bed,
+  fence shafts, hay and a barrel). It's now a real Jaymo's Kitchen supply cart in spruce, standing where the old one
+  stood with its shafts the same way and four hay bales on board. You can open it, hitch it to a horse and take it.
+- The site's barrel (its junk, and its loot once the site is held) now stands on the grass by the cart's tail.
+- Without Jaymo's Kitchen the game skips the cart, and the site is the barrel and the worn ground.
+- Only new sites: one already in a world keeps its block cart. The template is changed by `fix_cart` in
+  `tools/illager_sites_port.py`, so a new port of Illager Structures keeps the swap.
+- Built through the PR checks only; not played.
