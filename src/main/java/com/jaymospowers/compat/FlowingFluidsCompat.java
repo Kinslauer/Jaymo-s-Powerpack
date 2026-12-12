@@ -7,7 +7,7 @@ import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * Keeps Flowing Fluids' water moving only near players ({@link FlowingFluidsPreset#REACH}, Andy's picks 2026-12-10:
- * "auto performance on, water only moves within 64 blocks of a player"). Its auto performance sets that distance itself
+ * "auto performance on, water only moves within 64 blocks of a player"; cut to 32 on 2026-12-11 for server time). Its auto performance sets that distance itself
  * as the server's load changes: each step resets it to "everywhere" (its lower qualities then set 80 or 160, still
  * further than ours). So at the start of every tick, before any water ticks, a distance of "everywhere" or further than
  * ours is brought back to ours (once every 5 seconds left each step's water ticking everywhere until the next look).
