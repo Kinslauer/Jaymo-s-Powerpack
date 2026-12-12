@@ -820,7 +820,14 @@ public final class Guard {
 			WallBang.knocked(attacker, player);
 		}
 		attacker.needsSync = true;
-		stagger(attacker, shieldMatch ? SHIELD_REPEL_TICKS : Math.round((perfect ? PERFECT_STUN : PARRY_STUN) * impact.stun));
+		// (Andy's Hellish Quart pick, 2026-12-12: "Thrusts get their own parry") a thrust met on a weapon guard is turned aside
+		// with a small circle of the blade, and leaves its thrower open longer (GuardForms)
+		boolean thrust = !shieldMatch && GuardForms.thrustParry(player, attacker);
+		if (thrust) {
+			circle(level, player, from);
+		}
+		stagger(attacker, shieldMatch ? SHIELD_REPEL_TICKS
+			: Math.round((perfect ? PERFECT_STUN : PARRY_STUN) * impact.stun * (thrust ? GuardForms.THRUST_PARRY_STUN : 1.0F)));
 		// (defence disciplines) a fist parry knocks the weapon out of the attacker's hand (Snatch: into yours)
 		PassiveBlocks.disarm(player, attacker, perfect);
 		PassiveBlocks.foeParried(attacker);
@@ -829,6 +836,23 @@ public final class Guard {
 		}
 		RIPOSTES.put(player.getUUID(), new Riposte(attacker.getUUID(), now + (perfect ? PERFECT_RIPOSTE_TICKS : PARRY_RIPOSTE_TICKS),
 			(perfect ? PERFECT_RIPOSTE : PARRY_RIPOSTE) * chain));
+	}
+
+	/** The thrust parry's small circle: sparks round where the point was turned, and the scrape of it. */
+	private static void circle(ServerLevel level, ServerPlayer player, Vec3 from) {
+		Vec3 eye = player.getEyePosition();
+		Vec3 toward = from.subtract(eye);
+		toward = toward.lengthSqr() > 1.0E-4 ? toward.normalize() : player.getLookAngle();
+		Vec3 at = eye.add(toward.scale(0.8)).add(0.0, -0.25, 0.0);
+		Vec3 side = toward.cross(new Vec3(0.0, 1.0, 0.0));
+		side = side.lengthSqr() > 1.0E-4 ? side.normalize() : new Vec3(1.0, 0.0, 0.0);
+		Vec3 up = side.cross(toward).normalize();
+		for (int i = 0; i < 8; i++) {
+			double a = i * Math.PI / 4.0;
+			Vec3 p = at.add(side.scale(Math.cos(a) * 0.18)).add(up.scale(Math.sin(a) * 0.18));
+			level.sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
+		}
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 0.5F, 1.7F);
 	}
 
 	/** Only the cue of a parry and {@link #PARRIED}; the raise counts as having parried so the next raise isn't too eager.
