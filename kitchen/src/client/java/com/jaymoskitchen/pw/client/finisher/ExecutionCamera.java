@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.client.finisher;
 
+import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.client.ViewToggles;
 import com.jaymoskitchen.pw.core.finisher.Finishers;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -200,7 +201,7 @@ public final class ExecutionCamera {
 			case WIDE -> {
 				Vec3 middle = from.add(to).scale(0.5);
 				Vec3 focus = middle.add(0.0, 0.8 * scale, 0.0);
-				double drift = Math.toRadians(WIDE_DRIFT * side * Mth.clamp((t - shotStart) / 30.0F, 0.0F, 1.0F));
+				double drift = Math.toRadians(WIDE_DRIFT * side * KMth.clamp((t - shotStart) / 30.0F, 0.0F, 1.0F));
 				Vec3 out = rotate(across, drift).scale(WIDE_OUT * scale);
 				return new Vec3[] {middle.add(out).add(0.0, WIDE_UP * scale, 0.0), focus};
 			}
@@ -255,7 +256,7 @@ public final class ExecutionCamera {
 		Vec3 dir = view[1].subtract(view[0]);
 		dir = dir.lengthSqr() < 1.0E-6 ? new Vec3(0.0, 0.0, 1.0) : dir.normalize();
 		double yaw = Math.toDegrees(Math.atan2(-dir.x, dir.z));
-		double pitch = Math.toDegrees(-Math.asin(Mth.clamp(dir.y, -1.0, 1.0)));
+		double pitch = Math.toDegrees(-Math.asin(KMth.clamp(dir.y, -1.0, 1.0)));
 		return new double[] {view[0].x, view[0].y, view[0].z, yaw, pitch};
 	}
 
