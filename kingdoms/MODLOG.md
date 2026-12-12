@@ -24558,3 +24558,9 @@ Andy (2026-12-11, clip): "ancient trader doesnt have a real boat". His answers o
 - **No standing by**: a self-first guard that sees a monster at the people that it still won't go for (one not after it, not eating anyone, more than a few blocks off) now gets well clear of it instead of standing there watching. MCA's guards run and hide as frightened villagers do; the realms' folk guards run about 24 blocks from it. It keeps clear for 10 seconds after it last saw the fight, and fights as usual if a monster comes after it.
 - Classes: `Emergencies` (`eatingSomeone`, `engages`, `guardPriority`, `defend`, `standingAside`, `AsideGoal`), `Frights` (`standsFirm`, the run from a fight), `Bloodshed` (a guard standing aside doesn't go to look), `Folk` (goal), `McaGuardFoesMixin` (comment).
 - Built in CI; not played. Reason only (Kingdoms).
+
+## 0.19.56 (2026-12-12): raised faces stay on a severed head (#3202)
+
+- **Severed head**: the raised parts of a face (heritage faces, beast ears, horns, halo, fins, the Stoneborn's stones, greenskin tusks) now come off with the head and sit on it where it lies, instead of hanging where the head was on the body. Same for a severed arm with its raised parts (`LostParts`, used by every Kingdoms head and arm layer).
+- **Headless body and corpse**: a body or Kitchen corpse that lost its head, or an arm, no longer shows that part's raised features floating in the air. A body split in half shows none on its cut head.
+- Built; not played.
