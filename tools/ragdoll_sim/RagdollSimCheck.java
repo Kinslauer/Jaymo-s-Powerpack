@@ -31,6 +31,10 @@ public final class RagdollSimCheck {
 		return cy / Math.max(1.0E-6, Math.sqrt(cx * cx + cy * cy + cz * cz));
 	}
 
+	static double sq(double v) {
+		return v * v;
+	}
+
 	static final class World implements RagdollWorld {
 		final List<Box> boxes = new ArrayList<>();
 		/** Each box's grip and bounce (absent: an ordinary block's). */
@@ -741,6 +745,36 @@ public final class RagdollSimCheck {
 				// (its feet catch on the floor for the first ticks of the turn, tugging at it: the drawn model never stretches)
 				check(name + " " + seed + ": bones keep length sliding", worst < 0.12, "stretch " + f(worst));
 				check(name + " " + seed + ": at rest", b.asleep(), "");
+				// gone through where it sits (looted): it stirs a little and stays sat (WallSlump.Stir, as CorpseRagdoll runs it)
+				double[] sx = b.x.clone(), sy = b.y.clone(), sz = b.z.clone();
+				WallSlump.Stir stir = new WallSlump.Stir(b, -1, 0);
+				int stirTicks = 0;
+				while (stir.steer(b)) {
+					b.step(w, 0.0F);
+					stirTicks++;
+				}
+				b.settle();
+				for (int t = 0; t < 400; t++) {
+					b.step(w, 0.0F);
+				}
+				double most = 0, headMoved = Math.sqrt(sq(b.x[RagdollRig.HEAD] - sx[RagdollRig.HEAD]) + sq(b.y[RagdollRig.HEAD] - sy[RagdollRig.HEAD])
+					+ sq(b.z[RagdollRig.HEAD] - sz[RagdollRig.HEAD]));
+				for (int i = 0; i < rig.count; i++) {
+					most = Math.max(most, Math.sqrt(sq(b.x[i] - sx[i]) + sq(b.y[i] - sy[i]) + sq(b.z[i] - sz[i])));
+				}
+				double hipsMoved = Math.max(Math.abs(b.y[RagdollRig.R_HIP] - sy[RagdollRig.R_HIP]), Math.abs(b.x[RagdollRig.R_HIP] - sx[RagdollRig.R_HIP]));
+				float[] fs = b.frame();
+				furthest = -99;
+				for (int i = 0; i < rig.count; i++) {
+					furthest = Math.max(furthest, b.x[i] + rig.radius[i]);
+				}
+				check(name + " " + seed + ": looted, stirs where it sits", headMoved > 0.02 && stirTicks > 0, "head moved " + f(headMoved));
+				check(name + " " + seed + ": looted, only a little", most < 0.15 * Math.sqrt(rig.height / 1.8), "most moved " + f(most));
+				check(name + " " + seed + ": looted, hips stay put", hipsMoved < 0.03 * Math.sqrt(rig.height / 1.8), "hips moved " + f(hipsMoved));
+				check(name + " " + seed + ": looted, still sits up", fs[4] > 0.7, "up y " + f(fs[4]));
+				check(name + " " + seed + ": looted, back still to the wall", face - furthest < 0.1 && furthest <= face + 0.01, "gap " + f(face - furthest));
+				check(name + " " + seed + ": looted, nothing in a block", worstDepth(b, w) < 0.04, "depth " + f(worstDepth(b, w)));
+				check(name + " " + seed + ": looted, at rest again", b.asleep(), "");
 			}
 		}
 
