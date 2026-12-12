@@ -4433,3 +4433,8 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - **The hanging guard**: a notch above the high line, for swords, rapiers and greatswords: the hand high and the point hanging down over the head. It guards as the high line does, with a longer parry window still against blows at the head. The guard and the first-person weapon show both forms. `GuardForms`, `GuardStances`, `ParryPose`, `FirstPersonCombatStance`, `GuardLineScroll`.
 - **The thrust parry**: a thrust (a dagger, rapier or spear blow, or a polearm's lunge) parried on a weapon guard is turned with a small circle of the blade (a ring of sparks and a scrape), and its thrower is staggered half again as long. `Guard`.
 - The hanging cut as a string blow is still to come, with the step blows. Built by the PR checks only; not played.
+
+## 0.8.92 (2026-12-12): Hellish Quart picks: weapon finishes from the grapple (#3297)
+
+- Holding a foe in the grapple, the charged blow (hold attack and let go, not looking down) is now the weapon's own when one is in hand. A rapier or a dagger runs the foe through for 1.2 to 2 times its edge, by wind-up, and it slides off the blade where it stands. An axe hooks the neck and drags the foe down at your feet, stunned as a slam leaves it. A sword or greatsword strikes with the pommel, rocking the foe back dazed for 1.5 seconds. Bare hands and every other weapon punch as before; the jab, the slam and the throw are unchanged. `Seize` (Vanilla+ copy).
+- Built by the PR checks only; not played. No new clips: the arm swings as it does for the punch.
