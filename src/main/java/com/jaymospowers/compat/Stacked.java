@@ -267,27 +267,32 @@ public final class Stacked {
 	/**
 	 * The Overworld's sea level in {@code level}, in the level's own heights: in a stacked world the Overworld band's own
 	 * (the level's generator gives the top band's, the Cloud Sea's -64), shifted into place; anywhere else, and on the
-	 * client, the level's own. Kept per server once worked out.
+	 * client, the level's own. Kept per server once worked out. Safe off the server thread too (Flowing Fluids asks it from
+	 * world generation): the server and its sea level are kept together in one record.
 	 */
 	public static int seaLevel(Level level) {
 		if (!(level instanceof ServerLevel server) || level.dimension() != Level.OVERWORLD) {
 			return level.getSeaLevel();
 		}
 		MinecraftServer owner = server.getServer();
-		if (seaFor != owner) {
+		Sea kept = sea;
+		if (kept == null || kept.server() != owner) {
 			if (band(owner, Level.OVERWORLD) == null) {
 				// not stacked, or the stack isn't readable yet: the level's own, and not kept, so a stack read later still counts
 				return level.getSeaLevel();
 			}
 			Ground ground = overworldGround(server);
-			sea = ground.generator().getSeaLevel() + ground.shift();
-			seaFor = owner;
+			kept = new Sea(owner, ground.generator().getSeaLevel() + ground.shift());
+			sea = kept;
 		}
-		return sea;
+		return kept.level();
 	}
 
-	private static MinecraftServer seaFor;
-	private static int sea;
+	/** The Overworld's sea level worked out for this server. */
+	private record Sea(MinecraftServer server, int level) {
+	}
+
+	private static volatile Sea sea;
 
 	/** {@link #overworldGround}, for any realm's band (the Nether's, for its castles): the level's own when it isn't stacked. */
 	public static Ground ground(ServerLevel level, ResourceKey<Level> realm) {
