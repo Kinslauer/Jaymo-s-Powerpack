@@ -4459,3 +4459,10 @@ Not tested in game: how the swapped legs look on each clip, and how fast a step 
 - **The feint step**: feint a side-stepping first blow (F mid wind-up), then attack within 16 ticks: you step in on the other side and the real cut lands on poise as a heavy blow. Veteran NPCs' line feints step aside and in again the same way. `StepBlows`, `Poise`, `AttackTells`.
 - **Close blows**: with the foe inside arm's length and a weapon in hand, the string's blows are a knee, an elbow and a pommel strike in turn (70%, 75%, 85% of the blow; the knee is a body shot). The knee dazes, the elbow turns the foe aside, the pommel rocks it back and dazes. The last blow of the string and lunges stay the weapon's. New swings `KNEE_STRIKE` and `ELBOW_STRIKE` at the end of `StringMoves` (never picked), clips from tools/kitchen_string_clips.py. `CloseBlows`, `CombatMode`, `StringMoves`.
 - Built by the PR checks only; not played.
+
+## 0.8.95 (2026-12-12): Hellish Quart picks: the wrist cut, the hanging blow, fighting manners (#3296)
+
+- **Wrist cut** and **hanging blow**: two new picks for sword and rapier strings (StringMoves `WRIST_CUT`, `HANGING_CUT`, appended last so saved picks keep their numbers). The wrist cut is a quick flick at the hand at 70%; the hanging blow steps aside to the left and cuts down at 115%. Here the wrist cut knocks nothing loose (that is Reason's). `QuartCuts`, `CombatMode`.
+- **Fighting manners**: a Manner button under each string on the strings screen, kept with the string so a saved stance keeps it, with combat mode on: Italian school and Destreza for rapiers, Ginga for fists, claws, daggers and rapiers, Drunken sway for any weapon, as in Reason. `Manners`, `StringsScreen`.
+- New clips `string_wrist_cut` and `string_hanging_cut` (tools/kitchen_string_clips.py).
+- Built on the step blows pull request. Built by the PR checks only; not played.
