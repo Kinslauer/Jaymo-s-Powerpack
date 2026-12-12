@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 21:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 22:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3218 The pedlar stops selling the Greasy Bestiary (Kingdoms, 2026-12-12)
 - [ ] #3217 Moog's sea boats get their helm in a One Dimension world (Kingdoms, 2026-12-12)
 - [ ] #3216 Tidal Towns' ship villages float at the higher sea (Kingdoms, 2026-12-12)
 - [ ] #3215 The Traveller's Journal starts worn, except on hard roads (Kingdoms, 2026-12-12)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3154 heritage faces 1 - soft eyes, Stoneborn stones that grow and are trimmed (Kingdoms, 2026-12-11)
 - [ ] #3153 Vanilla+ strings: new weapon swings and sixteen punches (Kitchen, 2026-12-11)
 - [ ] #3152 Held players no longer float forever after logging out (Powers, 2026-12-11)
-- [ ] #3151 house commissions - paid back when the town falls (Kingdoms, 2026-12-11)
-- …and 1360 older ones.
+- …and 1361 older ones.
 
 ## Health
 
