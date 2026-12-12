@@ -424,7 +424,17 @@ public final class Finishers {
 		/** Felled, a great axe's: swung from behind into the neck, and the head comes off. */
 		S_FELLED(24, new int[] {14}, Strike.SILENT),
 		/** Split, a great axe's: heaved up and brought down two-handed between the shoulders. */
-		S_SPLIT(22, new int[] {13}, Strike.SILENT);
+		S_SPLIT(22, new int[] {13}, Strike.SILENT),
+		/** Pole-axed, a heavy hammer's: heaved overhead in both hands and brought down on the crown, and they drop flat. */
+		S_POLEAXED(22, new int[] {13}, Strike.SILENT),
+		/** Skewered, a spear's: the off hand over the mouth, the spear driven through the back, and them lowered off the point. */
+		S_SKEWERED(30, new int[] {15}, Strike.SILENT),
+		/** Reaped, a polearm's: the blade hooked round the front of the throat from behind, and drawn back hard. */
+		S_REAPED(30, new int[] {17}, Strike.SILENT),
+		/** Barred, a staff's: the staff across the throat from behind, hauled back until they go limp. */
+		S_BARRED(30, new int[] {22}, Strike.SILENT),
+		/** A rock's: a hand on the shoulder, and the rock brought down twice on the back of the head. */
+		S_ROCK(28, new int[] {12, 19}, Strike.SILENT);
 
 		/** (0.15.148) The tick the whip's crack lands round the neck. */
 		public static final int WHIP_CRACK = 8;
@@ -2075,7 +2085,7 @@ public final class Finishers {
 			case POWER -> PowerFinishers.blow(level, player, body, kind, kill);
 			case SILENT -> {
 				// a stealth kill: heard only close by (a weapon's own: StealthMoves)
-				if (StealthMoves.blow(level, body, kind, kill, x, y, z, pitch)) {
+				if (StealthMoves.blow(level, player, body, kind, kill, x, y, z, pitch)) {
 					// (its own sound and blood)
 				} else if (kind == Kind.S_BLADE || kind == Kind.SL_BLADE) {
 					level.playSound(null, x, y, z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.3F, pitch * 0.8F);
@@ -2172,7 +2182,8 @@ public final class Finishers {
 		}
 		// (0.18.118) now and then the blade stays in them (less, the more you've done this)
 		com.jaymospowers.armory.Lodged.killingStroke(level, player, body, kind);
-		if (kind.strike == Strike.CRUSH || kind == Kind.GREATSWORD || com.jaymospowers.power.zfighter.ZFighterExecutions.crushes(kind)) {
+		if (kind.strike == Strike.CRUSH || kind == Kind.GREATSWORD || kind == Kind.S_POLEAXED
+			|| com.jaymospowers.power.zfighter.ZFighterExecutions.crushes(kind)) {
 			// (0.15.117) a spider under it is crushed flat: legs, no body (Kitchen); a greatsword is heavy enough too (Andy)
 			com.jaymospowers.core.Crushing.mark(body);
 		}
