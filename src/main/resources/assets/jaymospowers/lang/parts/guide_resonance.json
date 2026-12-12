@@ -1,0 +1,14 @@
+{
+	"power.jaymospowers.resonance.key.ability_1.corrupted.guide": "Your Pulse has gone dark: the cone of sound now {spreads sculk} wherever it lands.",
+	"power.jaymospowers.resonance.key.ability_1.guide": "%1$s sends {a cone of sound} that hurts and knocks back. It {stops shields, eating and drinking} and shatters panes, and what it hits {stays outlined} for you for five seconds.",
+	"power.jaymospowers.resonance.key.ability_2.guide": "Hold %2$s and {hum at a block until it breaks}; only obsidian holds out. Hum at a creature instead and you {strip its armour}.",
+	"power.jaymospowers.resonance.key.ability_3.guide": "%3$s {pings everything within 32 blocks}: every creature glows through the walls for you for four seconds, though others can see the ping. Ascended and in the dark, %11$s + %3$s lifts your view {high over you}.",
+	"power.jaymospowers.resonance.key.ability_4.corrupted.guide": "Your Hush {deafens you too} now. Hold %4$s instead to be {Quiet} and make no sound at all.",
+	"power.jaymospowers.resonance.key.ability_4.guide": "%4$s spreads {a dome of silence} six blocks round for five seconds, and other players' power keys {go dead inside it}. Hold %4$s instead to be {Quiet}: you make no sound at all while you hold it.",
+	"power.jaymospowers.resonance.key.mode.guide": "%5$s {throws your voice}: a sound plays at the block you look at, and creatures {go to it}. Hold %5$s and scroll to pick the sound.",
+	"power.jaymospowers.resonance.key.special.guide": "Hold %7$s and scroll to {tune your sound}. Low {knocks back harder} and breaks stone faster; high {hits harder} and strips armour faster. Tap %7$s to go back to the middle.",
+	"power.jaymospowers.resonance.key.starter.guide": "You can hear heartbeats now, faintly. Creatures within twelve blocks {pulse on a ring round your crosshair}, so you know where they are before you see them.",
+	"power.jaymospowers.resonance.key.ultimate.ascended.guide": "%6$s fires {a Sonic Boom}, the Warden's own beam, twenty blocks long, {through armour and shields}.",
+	"power.jaymospowers.resonance.key.ultimate.ascended_corrupted.guide": "%6$s fires a {Sonic Boom}; %11$s + %6$s lets out the {Shriek} instead.",
+	"power.jaymospowers.resonance.key.ultimate.corrupted.guide": "%6$s lets out {a Shriek}: Darkness falls on everything within 16 blocks, you {hear their hearts}, and the {Wardens come for you}."
+}

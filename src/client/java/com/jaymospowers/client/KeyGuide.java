@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * R G V B, %5$s Z, %6$s C and %7$s X. Each line's {@code .name} (e.g. {@code .key.ability_1.corrupted.name}) is its
  * short name, for the screen's rows and the unlock title; a line without one shows its text cut short.
  */
-final class KeyGuide {
+public final class KeyGuide {
 	static final int COLOR_TEXT = 0xFFFFFFFF;
 	static final int COLOR_DIM = 0xFFA8A8B8;
 	static final int COLOR_STARTER = 0xFFE8D8A0;
@@ -63,14 +63,19 @@ final class KeyGuide {
 	 * (0.15.147) which key it is: {@code ability_1}-{@code ability_4}, {@code mode}, {@code ultimate}, {@code special},
 	 * or {@code other} (the starter while passive, the Rig's and the costume's lines).
 	 */
-	record Line(Component key, @Nullable Component name, Component text, int color, boolean locked, String slot) {
+	public record Line(Component key, @Nullable Component name, Component text, int color, boolean locked, String slot, String lang) {
+		/** A line with no lang key of its own (the nanites'). */
+		Line(Component key, @Nullable Component name, Component text, int color, boolean locked, String slot) {
+			this(key, name, text, color, locked, slot, "");
+		}
+
 		Component full() {
 			return Component.literal("[").append(key).append("] ").append(text);
 		}
 	}
 
 	/** A resolved line: its text and short name. */
-	private record Resolved(Component text, @Nullable Component name) {
+	private record Resolved(Component text, @Nullable Component name, String lang) {
 	}
 
 	private KeyGuide() {
@@ -80,9 +85,17 @@ final class KeyGuide {
 	 * The lines for {@code power}. With a {@code player} (your own power) they follow its state and mastery;
 	 * without one (another power's card in creative) they're the plain lines.
 	 */
-	static List<Line> lines(Power power, @Nullable Player player) {
+	public static List<Line> lines(Power power, @Nullable Player player) {
+		return lines(power, player, null);
+	}
+
+	/**
+	 * The same, read as if {@code player} had the fate {@code view} (the power guide's fate buttons): its lines follow that
+	 * fate instead of theirs, with their own mastery. Null: their own fate.
+	 */
+	public static List<Line> lines(Power power, @Nullable Player player, Fate.@Nullable State view) {
 		String base = "power." + power.id().getNamespace() + "." + power.id().getPath() + ".key.";
-		List<String> suffixes = suffixes(power, player);
+		List<String> suffixes = suffixes(power, player, view);
 		Object[] args = keyNames();
 		List<Line> lines = new ArrayList<>();
 		boolean mastering = player != null && !player.isCreative();
@@ -91,7 +104,7 @@ final class KeyGuide {
 			// a fresh awakening: only the starter, on its key (or always on, if it's passive)
 			PowerKey key = power.starterKey();
 			lines.add(new Line(key == null ? Component.translatable("screen.jaymospowers.passive") : name(JaymosPowersClient.keyMapping(key)),
-				shortName(base + "starter"), Component.translatable(base + "starter", args), COLOR_STARTER, false, key == null ? OTHER : key.id()));
+				shortName(base + "starter"), Component.translatable(base + "starter", args), COLOR_STARTER, false, key == null ? OTHER : key.id(), base + "starter"));
 		}
 		for (PowerKey key : PowerKey.values()) {
 			Resolved line = resolve(base + key.id(), suffixes, args);
@@ -103,18 +116,21 @@ final class KeyGuide {
 			// (a key that already does something before its ability unlocks, e.g. Web's weblines on B, says what: lang .early)
 			Resolved early = locked && power.usableEarly(player, key) ? resolve(base + key.id() + ".early", suffixes, args) : null;
 			if (early != null) {
-				lines.add(new Line(name(JaymosPowersClient.keyMapping(key)), early.name(), early.text(), COLOR_STARTER, false, key.id()));
+				lines.add(new Line(name(JaymosPowersClient.keyMapping(key)), early.name(), early.text(), COLOR_STARTER, false, key.id(), early.lang()));
 				continue;
 			}
-			lines.add(locked ? locked(name(JaymosPowersClient.keyMapping(key)), key.id())
-				: new Line(name(JaymosPowersClient.keyMapping(key)), line.name(), line.text(), COLOR_TEXT, false, key.id()));
+			lines.add(locked ? locked(name(JaymosPowersClient.keyMapping(key)), key.id(), line.lang())
+				: new Line(name(JaymosPowersClient.keyMapping(key)), line.name(), line.text(), COLOR_TEXT, false, key.id(), line.lang()));
 		}
 		add(lines, power, player, "mode", base, suffixes, args, JaymosPowersClient.modeKey(), COLOR_TEXT, mastering);
 		// the C key shows up only once it answers (ascended; some powers' corruption too)
 		// (or when the power's own state has its own C line: Darktide's Drown at night)
 		String own = player == null ? null : power.statusSuffix(player);
-		if (player != null && (power.ultimateAnswers(player)
-			|| own != null && Language.getInstance().has(base + "ultimate" + own))) {
+		// (another fate, read in the power guide: C shows when that fate has a C of its own, or is ascended)
+		boolean viewed = view != null && (player == null || !sameFate(view, Fate.state(player)));
+		Resolved viewUltimate = viewed ? resolve(base + "ultimate", suffixes, args) : null;
+		if (viewed ? viewUltimate != null && (view.ascended() || !viewUltimate.lang().equals(base + "ultimate"))
+			: player != null && (power.ultimateAnswers(player) || own != null && Language.getInstance().has(base + "ultimate" + own))) {
 			// (0.21.37) the C line of a melded Ironpour is the Ultimate's (Foundry Slam), though its R/G/V/B are the shell's
 			List<String> ultimateSuffixes = suffixes;
 			com.jaymospowers.power.xenoform.XenoForm ultForm = com.jaymospowers.power.xenoform.XenoformState.form(player);
@@ -175,14 +191,14 @@ final class KeyGuide {
 		String base = com.jaymospowers.costume.Costume.unmasked(player) ? "costume.jaymospowers.key.mask.off" : "costume.jaymospowers.key.mask";
 		Component piece = Component.translatable("costume.jaymospowers.mask." + worn.mask().getSerializedName());
 		lines.add(new Line(name(com.jaymospowers.client.costume.CostumeClient.maskKey()), shortName(base), Component.translatable(base, piece),
-			COLOR_COSTUME, false, OTHER));
+			COLOR_COSTUME, false, OTHER, base));
 	}
 
 	private static void rigLine(List<Line> lines, String id, Component key, Object[] args, int needs, int level) {
 		String base = "rig.jaymospowers.key." + id;
 		Component name = shortName(base);
 		if (level >= needs) {
-			lines.add(new Line(key, name, Component.translatable(base, args), COLOR_RIG, false, OTHER));
+			lines.add(new Line(key, name, Component.translatable(base, args), COLOR_RIG, false, OTHER, base));
 		}
 	}
 
@@ -193,14 +209,15 @@ final class KeyGuide {
 			return;
 		}
 		boolean locked = mastering && !power.slotUnlocked(player, slot);
-		lines.add(locked ? locked(name(mapping), slot) : new Line(name(mapping), line.name(), line.text(), color, false, slot));
+		lines.add(locked ? locked(name(mapping), slot, line.lang()) : new Line(name(mapping), line.name(), line.text(), color, false, slot, line.lang()));
 	}
 
 	/** The lang suffixes to try for {@code player}'s state, most specific first, ending with the plain line. */
-	private static List<String> suffixes(Power power, @Nullable Player player) {
+	private static List<String> suffixes(Power power, @Nullable Player player, Fate.@Nullable State view) {
 		List<String> suffixes = new ArrayList<>();
-		if (player != null) {
-			String own = power.statusSuffix(player);
+		if (player != null || view != null) {
+			// (the power's own state, e.g. Web's symbiote, belongs to the fate it's in; another fate read from the guide goes without it)
+			String own = player != null && (view == null || sameFate(view, Fate.state(player))) ? power.statusSuffix(player) : null;
 			if (own != null) {
 				suffixes.add(own);
 				// ".symbiote_ascended" falls back to ".symbiote"
@@ -209,7 +226,7 @@ final class KeyGuide {
 					suffixes.add(own.substring(0, cut));
 				}
 			}
-			Fate.State fate = Fate.state(player);
+			Fate.State fate = view != null ? view : Fate.state(player);
 			if (fate.ascended() && fate.corrupted()) {
 				suffixes.add(".ascended_corrupted");
 			}
@@ -224,9 +241,14 @@ final class KeyGuide {
 		return suffixes;
 	}
 
-	private static Line locked(Component key, String slot) {
+	/** Whether two fates read the same: ascended or not, corrupted or not. */
+	public static boolean sameFate(Fate.State a, Fate.State b) {
+		return a.ascended() == b.ascended() && a.corrupted() == b.corrupted();
+	}
+
+	private static Line locked(Component key, String slot, String lang) {
 		return new Line(key, Component.translatable("screen.jaymospowers.locked_name"), Component.translatable("message.jaymospowers.locked"), COLOR_DIM, true,
-			slot);
+			slot, lang);
 	}
 
 	/** The short name for the line {@code key}, or null if it has none. */
@@ -240,14 +262,14 @@ final class KeyGuide {
 		for (String suffix : suffixes) {
 			if (language.has(key + suffix)) {
 				return language.getOrDefault(key + suffix).isEmpty() ? null
-					: new Resolved(Component.translatable(key + suffix, args), shortName(key + suffix));
+					: new Resolved(Component.translatable(key + suffix, args), shortName(key + suffix), key + suffix);
 			}
 		}
 		return null;
 	}
 
 	/** The bound keys, as arguments for key lines: R G V B, Z, C, X. */
-	static Object[] keyNames() {
+	public static Object[] keyNames() {
 		Object[] names = new Object[7];
 		for (PowerKey key : PowerKey.values()) {
 			names[key.ordinal()] = name(JaymosPowersClient.keyMapping(key));
@@ -259,11 +281,11 @@ final class KeyGuide {
 		return names;
 	}
 
-	private static Component name(KeyMapping mapping) {
+	static Component name(KeyMapping mapping) {
 		return mapping.getTranslatedKeyMessage();
 	}
 
-	private static @Nullable KeyMapping special() {
+	static @Nullable KeyMapping special() {
 		for (KeyMapping mapping : Minecraft.getInstance().options.keyMappings) {
 			if (SPECIAL_KEY.equals(mapping.getName())) {
 				return mapping;
