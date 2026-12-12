@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * (0.7.425) Havens patch 1: a tribe's <b>pedlar</b>, a goblin trader with two orc guards at his back, walking from one of
  * his tribe's camps to the next. He meets players out in the tribe's country and sells odd wares, a goblin mask, a map to
- * the king's seat, a truce token ({@link Tribes#token}) and the bestiary ({@link Bestiary}); he'll take tribute toward
+ * the king's seat and a truce token ({@link Tribes#token}); he'll take tribute toward
  * the tribe's grudge and tell you how the tribe takes to you. His party strikes no one who hasn't struck them first, and
  * no greenskin of any tribe sets on them. Killing him raises the tribe's grudge by {@link #GRUDGE}.
  * <p>The <b>wandering goblin</b> is the same thing alone: one goblin of a goblin village, no guards, walking from village
@@ -60,8 +60,8 @@ public final class Pedlars {
 	static final double ARRIVE = 20.0, STOP_FOR = 6.0;
 	/** Walking pace (his and his guards'), and how far his guards let him get. */
 	static final double PACE = 0.55, GUARD_PACE = 0.7, GUARD_SLACK = 5.0;
-	/** Prices ((0.7.490) in bent worth, BentIngots): his odd wares (each), the mask, a seat map, the bestiary. */
-	static final int WARES = 3, WARE_PRICE_MIN = 2, WARE_PRICE_MAX = 8, MASK_PRICE = 20, MAP_PRICE = 16, BESTIARY_PRICE = 12;
+	/** Prices ((0.7.490) in bent worth, BentIngots): his odd wares (each), the mask, a seat map. */
+	static final int WARES = 3, WARE_PRICE_MIN = 2, WARE_PRICE_MAX = 8, MASK_PRICE = 20, MAP_PRICE = 16;
 	/** The wandering goblin: how likely a player out in the open meets him at each check ({@link Tribes#EVERY}), and the wait after (ticks). */
 	static final float WANDER_CHANCE = 0.015F;
 	static final long WANDER_COOLDOWN = 36000L;
@@ -363,7 +363,7 @@ public final class Pedlars {
 		return best;
 	}
 
-	/** His goods: a few odd wares, a goblin mask, a seat map, a truce token, the bestiary. */
+	/** His goods: a few odd wares, a goblin mask, a seat map, a truce token (no bestiary: Andy's pick, it's the journal's Bestiary tab now). */
 	private static void stock(ServerLevel level, PathfinderMob pedlar, String tribe) {
 		if (!(pedlar instanceof Villager v)) {
 			return;
@@ -384,9 +384,6 @@ public final class Pedlars {
 			offers.add(sell(Tribes.seatMap(level, tribe, seat), MAP_PRICE, 1));
 		}
 		offers.add(sell(Tribes.token(tribe), Tribes.TOKEN_PRICE, 1));
-		if (Bestiary.ITEM != null) {
-			offers.add(sell(new ItemStack(Bestiary.ITEM), BESTIARY_PRICE, 1));
-		}
 	}
 
 	/** The wandering goblin's goods, for gold ingots: the decoys, an engineer's hammer, and a few things from the raids. */
