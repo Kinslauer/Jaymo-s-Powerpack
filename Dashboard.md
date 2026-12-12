@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 00:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 00:53). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3249 Lock-on lets go when you look away; executions show the weapon in your hand (Powers, 2026-12-12)
 - [ ] #3248 Server log says why a hail went unsaid (Kingdoms, 2026-12-12)
 - [ ] #3247 Settings page: a setting changes only when its own button is clicked (Powers, 2026-12-12)
 - [ ] #3246 Orcs and the Hornkin speak tongues of their own (Kingdoms, 2026-12-12)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3186 Prism's Crystal Wall comes down in the dimension it was raised in (Powers, 2026-12-12)
 - [ ] #3185 Leaving a world while changed into an alien no longer leaves alien traces on you (Powers, 2026-12-12)
 - [ ] #3184 Freerun moves work straight away in a second world (Kitchen, 2026-12-12)
-- [ ] #3183 Freerun moves work straight away in a second world (Powers, 2026-12-12)
-- …and 1359 older ones.
+- …and 1360 older ones.
 
 ## Health
 
