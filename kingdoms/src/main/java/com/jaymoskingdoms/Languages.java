@@ -1,5 +1,6 @@
 package com.jaymoskingdoms;
 
+import com.jaymoskingdoms.nether.Hornkin;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
@@ -61,7 +62,14 @@ public final class Languages {
 		/** The cherry groves. */
 		BLOSSOM("ka", "shi", "ro", "mei", "ten", "yu", "sa", "hon", "ri", "ko", "na", "jin", "ha", "mo"),
 		/** (medieval picks) The old age's tongue, spoken now only by its descendants in the ruins ({@code oldage/RuinFolk}). */
-		OLD("ush", "anu", "mer", "teh", "ka", "sar", "ith", "khe", "nam", "ur", "eb", "zu", "til", "ash");
+		OLD("ush", "anu", "mer", "teh", "ka", "sar", "ith", "khe", "nam", "ur", "eb", "zu", "til", "ash"),
+		/**
+		 * (Andy 2026-12-12, pick "vile=own") The orcs' own tongue, wherever their camp stands: an orc-born speaks only it
+		 * ({@link #bloodTongue}), and one raised in an orc camp grew up speaking it ({@link #RAISED}).
+		 */
+		ORCISH("grak", "uz", "mog", "gul", "dak", "rr", "oth", "ug", "naz", "krug", "bo", "zog", "gash", "dur"),
+		/** (Andy 2026-12-12, pick "vile=own") The Hornkin's own tongue, the Nether's bull-folk: a Hornkin-born speaks only it. */
+		HORNKIN("ghor", "ar", "mekh", "bra", "tuu", "kh", "zhar", "oom", "rha", "dun", "ek", "hra", "bel", "uur");
 
 		final String[] syllables;
 
@@ -190,8 +198,16 @@ public final class Languages {
 
 	// ---- who speaks what ---------------------------------------------------------------------------------------------
 
-	/** The tongue {@code player} grew up with: the land's round the world's spawn, the first time they're asked. */
+	/**
+	 * The tongue {@code player} grew up with: the land's round the world's spawn, the first time they're asked; (Andy
+	 * 2026-12-12, pick "vile=own") for an orc-born or a Hornkin-born, their people's own ({@link #bloodTongue}), and then
+	 * the land's is one they have to learn like anyone else's.
+	 */
 	public static Tongue home(ServerPlayer player) {
+		Tongue blood = bloodTongue(player);
+		if (blood != null) {
+			return blood;
+		}
 		Tongue t = Tongue.parse(player.getAttachedOrElse(HOME, ""));
 		if (t == null) {
 			ServerLevel level = player.level().getServer().overworld();
@@ -200,6 +216,15 @@ public final class Languages {
 		}
 		return t;
 	}
+
+	/** The tongue {@code player}'s blood speaks in place of the land's: an orc's, a Hornkin's; else null. */
+	static @Nullable Tongue bloodTongue(ServerPlayer player) {
+		Heritage.Kind kind = Heritage.of(player);
+		return kind == Heritage.Kind.ORC ? Tongue.ORCISH : kind == Heritage.Kind.HORNKIN ? Tongue.HORNKIN : null;
+	}
+
+	/** A people's own tongue that one raised among them grew up speaking: the half-orc of an orc camp (RaisedPeoples). */
+	static final Map<RaisedPeoples.People, Tongue> RAISED = Map.of(RaisedPeoples.People.HALF_ORC, Tongue.ORCISH);
 
 	/** {@code f}'s tongue: the land's round its seat. */
 	static Tongue of(MinecraftServer server, Faction f) {
@@ -211,7 +236,7 @@ public final class Languages {
 	 * none, the land they stand on). Null for anyone who isn't townsfolk.
 	 */
 	public static @Nullable Tongue of(Entity speaker) {
-		if (!(speaker.level() instanceof ServerLevel level) || !(speaker instanceof Villager || speaker instanceof Folk)) {
+		if (!(speaker.level() instanceof ServerLevel level) || !(speaker instanceof Villager || speaker instanceof Folk || speaker instanceof Hornkin)) {
 			return null;
 		}
 		int now = level.getServer().getTickCount();
@@ -238,6 +263,17 @@ public final class Languages {
 			// (medieval picks) the old age's descendants keep the old tongue
 			return Tongue.OLD;
 		}
+		if (orc(speaker)) {
+			// (Andy 2026-12-12, pick "vile=own") an orc speaks the orcs' tongue, whatever land the camp is in
+			return Tongue.ORCISH;
+		}
+		if (speaker instanceof Hornkin h ? !h.zombified() : VillagerHeritage.of(speaker) == Heritage.Kind.HORNKIN) {
+			// (so a Hornkin of the wastes, and one of the bull-folk living among the villagers; a zombified one has no words)
+			return Tongue.HORNKIN;
+		}
+		if (speaker instanceof Hornkin) {
+			return null;
+		}
 		MinecraftServer server = level.getServer();
 		Faction f;
 		if (speaker instanceof Folk folk) {
@@ -254,6 +290,11 @@ public final class Languages {
 		return level.dimension() == net.minecraft.world.level.Level.OVERWORLD ? Tongue.of(Climate.at(level, speaker.blockPosition())) : null;
 	}
 
+	/** {@code e} is an orc: by blood, by a camp's orc role, or of an orc tribe (never a player). */
+	static boolean orc(Entity e) {
+		return !(e instanceof net.minecraft.world.entity.player.Player) && Dialects.ORC.equals(Dialects.of(e));
+	}
+
 	/**
 	 * Points {@code player} has in {@code t}: {@link #NATIVE} in their own (an illager-born starts only {@link #ILLAGER_BORN_HOME}
 	 * into it, {@link #homeStart}), at least {@link #FLUENT} in their sworn realm's.
@@ -267,7 +308,9 @@ public final class Languages {
 			}
 			learned = Math.max(start, learned);
 		}
-		return sworn(player, t) ? Math.max(FLUENT, learned) : learned;
+		// (a half-orc raised in an orc camp grew up speaking its tongue: RAISED)
+		RaisedPeoples.People raised = RaisedPeoples.of(player);
+		return sworn(player, t) || raised != null && RAISED.get(raised) == t ? Math.max(FLUENT, learned) : learned;
 	}
 
 	/**
@@ -542,7 +585,8 @@ public final class Languages {
 	}
 
 	/** Lines each people has for not understanding you (lang {@code language.jaymoskingdoms.not_understood.<people>.<n>}). */
-	static final Map<String, Integer> NOT_UNDERSTOOD = Map.of("illager", 4, "ruin", 3, "barbarian", 3, "guard", 3, "noble", 3, "folk", 2);
+	static final Map<String, Integer> NOT_UNDERSTOOD = Map.of("illager", 4, "ruin", 3, "barbarian", 3, "guard", 3, "noble", 3, "folk", 2,
+		"orc", 3, "hornkin", 3);
 	/** Lines for townsfolk by temperament ({@code ...not_understood.folk.<temperament>.<n>}). */
 	static final int TEMPERAMENT_LINES = 2;
 
@@ -576,7 +620,12 @@ public final class Languages {
 		if (t != null) {
 			player.sendOverlayMessage(Component.translatable("language.jaymoskingdoms.foreign", t.title(), percent(player, t)).withStyle(ChatFormatting.GRAY));
 		}
-		if (speaker instanceof Villager) {
+		if (t == Tongue.ORCISH) {
+			// (an orc grunts it, a Hornkin snorts it)
+			level.playSound(null, speaker.getX(), speaker.getY(), speaker.getZ(), SoundEvents.PIGLIN_BRUTE_AMBIENT, SoundSource.NEUTRAL, 0.8F, 0.8F);
+		} else if (t == Tongue.HORNKIN) {
+			level.playSound(null, speaker.getX(), speaker.getY(), speaker.getZ(), SoundEvents.HOGLIN_AMBIENT, SoundSource.NEUTRAL, 0.8F, 1.1F);
+		} else if (speaker instanceof Villager) {
 			level.playSound(null, speaker.getX(), speaker.getY(), speaker.getZ(), SoundEvents.VILLAGER_NO, SoundSource.NEUTRAL, 0.8F, 1.0F);
 		}
 	}
@@ -588,6 +637,13 @@ public final class Languages {
 		}
 		if (com.jaymoskingdoms.oldage.RuinFolk.is(speaker)) {
 			return "ruin";
+		}
+		Tongue own = of(speaker);
+		if (own == Tongue.ORCISH) {
+			return "orc";
+		}
+		if (own == Tongue.HORNKIN) {
+			return "hornkin";
 		}
 		if (speaker instanceof Folk folk) {
 			int role = folk.role();
@@ -653,7 +709,7 @@ public final class Languages {
 				continue;
 			}
 			List<Mob> near = level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(IMMERSION_RANGE),
-				e -> (e instanceof Villager || e instanceof Folk) && e.isAlive() && !e.isBaby());
+				e -> (e instanceof Villager || e instanceof Folk || e instanceof Hornkin) && e.isAlive() && !e.isBaby());
 			near.sort(java.util.Comparator.comparingDouble(e -> e.distanceToSqr(player)));
 			for (Mob m : near) {
 				Tongue t = of(m);
