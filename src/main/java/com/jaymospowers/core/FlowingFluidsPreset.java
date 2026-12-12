@@ -12,7 +12,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 
 /**
- * Flowing Fluids (LGPL-3.0, Traben; shipped unchanged) set up as Andy picked (2026-12-10), written before it reads its files:
+ * Flowing Fluids (LGPL-3.0, Traben; shipped unchanged) set up as Andy picked (2026-12-10, reach and quality cut for server
+ * time on 2026-12-11), written before it reads its files:
  * <ul>
  * <li>{@code config/flowing_fluids_launch.json}: leveled waterlogging off ({@code leveledWaterloggingMaxBlockStates} 0), so
  * waterloggable blocks stay full or empty as before and keep their block states (eight times as many otherwise, which costs
@@ -20,16 +21,17 @@ import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
  * launch.</li>
  * <li>{@code config/flowing_fluids.json}, once per install (after that a server owner's own changes are kept): no plugging
  * of water at world generation (lakes find their own level), farmland and breeding don't drain water (buckets and bottles
- * still take real water), water only moves within 64 blocks of a player ({@link com.jaymospowers.compat.FlowingFluidsCompat}
- * keeps it there when its auto performance resets it), and no chat messages from it (its start message and auto
+ * still take real water), water only moves within 32 blocks of a player ({@link com.jaymospowers.compat.FlowingFluidsCompat}
+ * keeps it there when its auto performance resets it), auto performance at medium quality (water looks 3 blocks for an edge
+ * to fall off, not 4; Nether lava spreads 3, not 4), and no chat messages from it (its start message and auto
  * performance notes). Rivers, seas and swamps keep refilling and its river currents stay on, as it ships.</li>
  * </ul>
  */
 public final class FlowingFluidsPreset implements PreLaunchEntrypoint {
 	/** Bump to write the main settings again. */
-	private static final String MARKER = "jaymospowers-flowing-fluids-preset-v1";
+	private static final String MARKER = "jaymospowers-flowing-fluids-preset-v2";
 	/** How far from a player water keeps moving (blocks). */
-	public static final int REACH = 64;
+	public static final int REACH = 32;
 
 	@Override
 	public void onPreLaunch() {
@@ -56,7 +58,7 @@ public final class FlowingFluidsPreset implements PreLaunchEntrypoint {
 			config.addProperty("farmlandDrainWaterChance", 0.0F);
 			config.addProperty("drinkWaterToBreedAnimalChance", 0.0F);
 			config.addProperty("playerBlockDistanceForFlowing", REACH);
-			config.addProperty("autoPerformanceMode", "HIGH_QUALITY_DEFAULT");
+			config.addProperty("autoPerformanceMode", "MEDIUM_QUALITY");
 			config.addProperty("autoPerformanceShowMessages", false);
 			config.addProperty("hideStartMessage", true);
 			Files.writeString(file, gson.toJson(config));

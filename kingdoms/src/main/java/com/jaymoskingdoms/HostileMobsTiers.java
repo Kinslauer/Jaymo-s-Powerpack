@@ -16,6 +16,13 @@ import net.minecraft.server.level.ServerPlayer;
  * <p>
  * It's a datapack that keeps its state in scoreboards, so it's driven with the same commands its own config menu uses.
  * When it isn't installed its objectives don't exist and the commands just fail, unseen.
+ * <p>
+ * Three of its abilities are off ({@link #OFF}; Andy 2026-12-11, cutting the server's work: "Turn off some Hostile Mobs
+ * Improve Over Time abilities: skeletons switching to swords, spiders trampling crops, zoglin auras"): each makes the
+ * datapack search every loaded mob of its kind many times a second. They're switched off through the datapack's own
+ * toggles, every {@link #EVERY} ticks whether or not anyone is on, so they stay off after its first load in a new world
+ * (which switches them all on), after its config menu's reset or apply, and on every server start. Turning one back on
+ * in its config menu lasts only till then. Every other ability stays.
  */
 public final class HostileMobsTiers {
 	/** How often the levels are set again (ticks). */
@@ -24,6 +31,8 @@ public final class HostileMobsTiers {
 	static final int[] LEVEL = {0, 5, 12, 20, 30};
 	/** Its time between level-ups, set out of reach so time alone never raises it. */
 	static final int NEVER = Integer.MAX_VALUE;
+	/** Its abilities kept off: skeletons switching to swords, spiders trampling crops, zoglins' corruption auras. */
+	static final String[] OFF = {"#knize.skeleton.sword_switch", "#knize.spider.trample", "#knize.zoglin.corruption"};
 
 	private HostileMobsTiers() {
 	}
@@ -33,10 +42,16 @@ public final class HostileMobsTiers {
 	}
 
 	private static void tick(MinecraftServer server) {
-		if (server.getTickCount() % EVERY != 0 || server.getPlayerList().getPlayers().isEmpty()) {
+		if (server.getTickCount() % EVERY != 0) {
 			return;
 		}
 		CommandSourceStack source = server.createCommandSourceStack().withSuppressedOutput();
+		for (String ability : OFF) {
+			run(server, source, "scoreboard players set " + ability + " knize.hostilemobs 0");
+		}
+		if (server.getPlayerList().getPlayers().isEmpty()) {
+			return;
+		}
 		run(server, source, "scoreboard players set #leveluptimer TimerScoreboard " + NEVER);
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			int level = LEVEL[Math.min(WorldTiers.of(player).ordinal(), LEVEL.length - 1)];

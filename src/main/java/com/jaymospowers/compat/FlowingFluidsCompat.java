@@ -6,15 +6,15 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
 
 /**
- * Keeps Flowing Fluids' water moving only near players ({@link FlowingFluidsPreset#REACH}, Andy's picks 2026-12-10: "auto
- * performance on, water only moves within 64 blocks of a player"). Its auto performance sets that distance itself as the
- * server's load changes, back to "everywhere" at its best quality, so every few seconds a distance of "everywhere" or
- * further than ours is brought back to ours. Its config is reached by reflection ({@code FlowingFluids.config}, a public
- * static field it may swap for a new object), so Powers builds and runs without it.
+ * Keeps Flowing Fluids' water moving only near players ({@link FlowingFluidsPreset#REACH}, Andy's picks 2026-12-10:
+ * "auto performance on, water only moves within 64 blocks of a player"; cut to 32 on 2026-12-11 for server time). Its auto performance sets that distance itself
+ * as the server's load changes: each step resets it to "everywhere" (its lower qualities then set 80 or 160, still
+ * further than ours). So at the start of every tick, before any water ticks, a distance of "everywhere" or further than
+ * ours is brought back to ours (once every 5 seconds left each step's water ticking everywhere until the next look).
+ * Its config is reached by reflection ({@code FlowingFluids.config}, a public static field it may swap for a new
+ * object), so Powers builds and runs without it.
  */
 public final class FlowingFluidsCompat {
-	/** How often the distance is looked at (ticks). */
-	private static final int EVERY = 100;
 	private static Field config, reach;
 
 	private FlowingFluidsCompat() {
@@ -31,11 +31,8 @@ public final class FlowingFluidsCompat {
 			com.jaymospowers.JaymosPowers.LOGGER.warn("Flowing Fluids' config wasn't found; its water moves as far as it likes", e);
 			return;
 		}
-		ServerTickEvents.END_SERVER_TICK.register(server -> {
-			if (server.getTickCount() % EVERY == 0) {
-				keepNear();
-			}
-		});
+		// its auto performance changes the distance at the end of a tick; this runs before the next one's water ticks
+		ServerTickEvents.START_SERVER_TICK.register(server -> keepNear());
 	}
 
 	private static void keepNear() {
