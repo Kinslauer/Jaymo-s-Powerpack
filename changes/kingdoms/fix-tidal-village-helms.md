@@ -1,7 +1,0 @@
-# a raft town's ships get helms, and sailing one off is theft
-- **Helms**: every ship of a Tidal Towns ship village that has a sail now gets a helm on her deck, the same way Moog's sea boats get theirs, so she can be sailed like any other ship. A piece counts as a ship with a sail when at least 2 columns of it hold 4 or more blocks of wool (or a ship's sail) stacked above the sea; walks, rafts and houses get none. Each ship is rigged once, as soon as all of her chunks are made (Andy's picks, 2026-12-11).
-- **Casting off**: a town's ship takes only her own blocks with her (her own piece of the town), not the floating walks she's moored to and the rest of the town, and she keeps the waterline she lies at.
-- **Theft**: sailing one of the town's ships away counts as theft from the town, the same as taking from its chests: if its people see it, the town thinks less of you and its guards come after you; if nobody sees, it may be found out later. Nothing happens if the town has fallen or was never founded, or if you may take from its stores.
-- Only towns whose ships are made from now on. No chat text, no command.
-- Classes: `TidalTowns` (rig, sailed, sailedOff, RIGGED, register), `sailing/Ship` (BOUNDS, boundTo, cast off within a bound, calls TidalTowns.sailedOff), `JaymosKingdoms` (register call).
-- Built; not played. Not checked in a world: whether Tidal Towns' sails are wool (the sail test depends on it; the server log names each ship it rigged and what it set), and whether a ship cast off with her own piece leaves a clean gap in the walks.
