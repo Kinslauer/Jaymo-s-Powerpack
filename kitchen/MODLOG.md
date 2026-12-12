@@ -4382,3 +4382,16 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - **Stance idles and transitions** (Andy, 2026-12-12): the eleven weapon stances breathe at rest, draw a 0.15 s windup over the first blow of a string (the blow lands when it always did), and recover from the follow-through over 0.4 s after each blow. Classes: client/combat/StanceMotion, FieryCombatClient, FieryAnimations. Not seen in game.
 - Classes: combat/StringStances, client/combat/StanceWheelScreen, ActionWheelScreen, combat/DualWield, combat/Bind, Grip, Armed, CombatMode (Shown carries the off hand), StringMoves (the techniques, never offered as picks), FieryCombat, GuardRiposteMixin; client FieryCombatClient, BlockJolt, FirstPersonCombatStance, FieryFeedback.
 - Built by the PR checks only; not played.
+
+## 0.8.86 (2026-12-12): Executions keep the weapon in the hand that swings it (#3277)
+
+- **Executions (Vanilla+)**: the weapon now stays in your hand through an execution. Before, the arm went up for the
+  wind-up and came down empty while the weapon stayed down by your hip, where the plain standing arm holds it (Andy's
+  clip: an iron axe on a downed zombie, under the execution camera).
+- Cause: the held item is placed by a render layer from the arm as the renderer animates it just before the layers, and
+  Kitchen laid its combat poses only later, when the body is drawn. Reason (Powers) has laid them at both points since
+  `PoseLayersLivingEntityRendererMixin`; the Vanilla+ port of executions (#3111) didn't bring that pass.
+- New `CombatPoses` (grapple, finisher, guard line, armed stance, attention, flinch over a stance) laid at both points:
+  `ArmedModelFeatureRendererMixin` (as before) and the new `PoseLayersLivingEntityRendererMixin`. So a weapon held in a
+  fighting stance, a guard or a grapple blow follows the arm too, for players and armed mobs.
+- Built in CI; not played.
