@@ -24875,3 +24875,13 @@ Built in CI; not played.
   only those sets. Only the settler's baked model and its four item icons changed; its texture is the one already in the
   pack.
 - Previewed with an offline render on a plain Steve; not built or played in game.
+
+## 0.19.99 (2026-12-12): The Cordon go by "Cultist" until you're introduced (#3310)
+
+- One of the Cordon you haven't been introduced to is called a Cultist, not "Male Villager" or "Female Villager": over their head in Jade and MCA's screens, in their speech and in a death message, in a handshake's "you offer your hand" line, and as "that cultist" when someone busy fighting them turns you away. Their rank now reaches the client so it can name them. `Introductions`, `CordonMen`, `TalkBusy`, `Handshakes`.
+- Built by the PR checks only; not played.
+
+## 0.20.0 (2026-12-12): The Cordon fight back with their weapons, not their fists (#3310)
+
+- Strike one of the Cordon and it comes at you with its own weapon (a Sentinel's spear, a Stalker's sword) and keeps at you for 30 seconds after your last blow. Before, the villagers' brawl took it over: it punched for half a heart like any villager hit in the street, and armour soaked that to nothing, so a Sentinel seemed unable to hurt you. The Cordon never join a brawl as onlookers either. `Retaliation`, `CordonMen`.
+- Built by the PR checks only; not played.
