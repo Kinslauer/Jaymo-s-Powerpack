@@ -14624,3 +14624,9 @@ Several powers could crash the server when one of their moves set off another in
 - **Asleep**: a sleeper jerks once under the blow, then lies still.
 - Finishers (Kind.settle and dies: the stealth kills' death waits out the slump; dies(): the kill, with the fall toward you), VictimPose (new: the reactions, slump and jerk), ExecutionReact (react shared), StaggerLivingEntityRendererMixin, HitPoseModelFeatureRendererMixin, ModelPoses, PoseTakeover (hooks).
 - Built; not played.
+
+## 0.33.73 (2026-12-12): Stealth kills are as loud as the weapon (#3284)
+
+- **Stealth kill noise**: each stealth kill, standing or over the bed, is now as loud as the weapon in hand. Daggers, bows and bare hands make no sound anyone hears; swords, one-handed axes, clubs, spears, polearms, staffs, crossbows, guns, flails and whips, claws, knuckles, tools and rocks about 4 blocks; greatswords, great axes and heavy hammers (mauls, sledgehammers, warhammers) about 12. Kingdoms makes the noise (its listeners hear it like any other); without Kingdoms nobody hears it. `StealthArms`, `Finishers`.
+- **Loud kills** put a second tag beside the stealth kill tag, so Kingdoms gives no Into the Dark after them. `Finishers.STEALTH_KILL_LOUD_TAG`.
+- Built by the PR checks only; not played.
