@@ -58,6 +58,11 @@ public final class IllagerPlayerBody {
 	}
 
 	static final RenderStateDataKey<Look> KEY = RenderStateDataKey.create(() -> "jaymoskingdoms:illager_body");
+	/**
+	 * (Andy 2026-12-12: "the sword isnt held in hand as it moves, it floats in mid air") The player's own body as it was posed
+	 * for the layers ({@link #follow}): head, body, arms and legs, each as x, y, z, xRot, yRot, zRot, xScale, yScale, zScale.
+	 */
+	static final RenderStateDataKey<float[][]> POSED = RenderStateDataKey.create(() -> "jaymoskingdoms:illager_body_posed");
 	private static final Identifier PILLAGER = Identifier.fromNamespaceAndPath("minecraft", "textures/entity/illager/pillager.png");
 	private static final Identifier VINDICATOR = Identifier.fromNamespaceAndPath("minecraft", "textures/entity/illager/vindicator.png");
 	/** How the armour's boxes are stretched to wrap the illager's longer head and deeper robe and legs. */
@@ -175,6 +180,64 @@ public final class IllagerPlayerBody {
 		HIDDEN.add(model);
 	}
 
+	/**
+	 * (Andy 2026-12-12: "the sword isnt held in hand as it moves, it floats in mid air") What's held is drawn from the player's
+	 * own (hidden) arm, as it was posed for the layers, with every swing and stance on it (Better Combat's attacks, the armed
+	 * stance, the story figure's swings, MCA's). The illager body was posed again on its own when drawn, and the poses laid
+	 * only on the player's model never reached it, so its arm stayed while the sword moved. Right after the reshapes
+	 * ({@link ModelPoses#after}), the illager body takes that very pose, bone for bone, so the hand is where the sword is.
+	 */
+	public static void follow(Model<?> model, Object state) {
+		if (model != body || !(model instanceof HumanoidModel<?> m) || !(state instanceof LivingEntityRenderState living)) {
+			return;
+		}
+		float[][] posed = living.getData(POSED);
+		if (posed == null) {
+			return;
+		}
+		ModelPart[] parts = bones(m);
+		for (int i = 0; i < parts.length; i++) {
+			load(parts[i], posed[i]);
+		}
+	}
+
+	private static ModelPart[] bones(HumanoidModel<?> m) {
+		return new ModelPart[] {m.head, m.body, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg};
+	}
+
+	private static float[] store(ModelPart p) {
+		return new float[] {p.x, p.y, p.z, p.xRot, p.yRot, p.zRot, p.xScale, p.yScale, p.zScale};
+	}
+
+	private static void load(ModelPart p, float[] f) {
+		p.x = f[0];
+		p.y = f[1];
+		p.z = f[2];
+		p.xRot = f[3];
+		p.yRot = f[4];
+		p.zRot = f[5];
+		p.xScale = f[6];
+		p.yScale = f[7];
+		p.zScale = f[8];
+	}
+
+	/**
+	 * The illager body is drawn back from the player's height to its own, about the feet: so is what's held in its hands
+	 * ({@code IllagerItemInHandLayerMixin}), so the grip stays in the hand.
+	 */
+	public static void drawnBack(LivingEntityRenderState state, PoseStack poseStack) {
+		if (state.getData(KEY) == null || state.isInvisible) {
+			return;
+		}
+		float back = state.scale >= 1.0F + (float)IllagerBlood.SCALE_UP - 0.001F ? 1.0F / (1.0F + (float)IllagerBlood.SCALE_UP) : 1.0F;
+		if (back == 1.0F) {
+			return;
+		}
+		poseStack.translate(0.0F, FEET, 0.0F);
+		poseStack.scale(back, back, back);
+		poseStack.translate(0.0F, -FEET, 0.0F);
+	}
+
 	private static void show(HumanoidModel<?> m) {
 		set(m, true);
 	}
@@ -215,12 +278,16 @@ public final class IllagerPlayerBody {
 			if (look == null || state.isInvisible) {
 				return;
 			}
+			// the player's own body as it was posed for the layers, which what's held follows, for the illager body to take (follow)
+			ModelPart[] parts = bones(this.getParentModel());
+			float[][] posed = new float[parts.length][];
+			for (int i = 0; i < parts.length; i++) {
+				posed[i] = store(parts[i]);
+			}
+			state.setData(POSED, posed);
 			// the player was made as tall as an illager; the illager's body is drawn back at its own size, standing on the same ground
-			float back = state.scale >= 1.0F + (float)IllagerBlood.SCALE_UP - 0.001F ? 1.0F / (1.0F + (float)IllagerBlood.SCALE_UP) : 1.0F;
 			poseStack.pushPose();
-			poseStack.translate(0.0F, FEET, 0.0F);
-			poseStack.scale(back, back, back);
-			poseStack.translate(0.0F, -FEET, 0.0F);
+			drawnBack(state, poseStack);
 			collector.submitModel(body(), state, poseStack, RenderTypes.entityCutout(texture(look.pillager())), lightCoords,
 				LivingEntityRenderer.getOverlayCoords(state, 0.0F), -1, null, state.outlineColor);
 			poseStack.popPose();
