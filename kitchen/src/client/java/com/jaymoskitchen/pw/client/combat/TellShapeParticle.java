@@ -18,8 +18,9 @@ import net.minecraft.world.phys.Vec3;
  * (2026-12-11): "The markers should form into a straight line for middle, up arrow for high, and down arrow for low. the
  * particles should form together solid at the last .8s so you can still react." The nine motes of a shape start loose
  * round its place, dim and small, and drift together; for the last {@link AttackTells.Shape#solid} ticks of the wind-up
- * they stand solid and full bright: a straight line across, or an arrow pointing up or down. The shape always faces the
- * camera (it turns about the upright, so an arrow still points up or down), and rides the body like the star, going with
+ * they stand solid and full bright: a straight line across, or a chevron pointing up or down (2026-12-12: "just be a
+ * chevron like dawnwalker"). The shape always faces the
+ * camera (it turns about the upright, so a chevron still points up or down), and rides the body like the star, going with
  * it, or at once when the blow is called off ({@link #calledOff}). When a feint turns the blade, the motes of the old
  * shape scatter as the new one gathers.
  */
@@ -150,11 +151,19 @@ public final class TellShapeParticle extends SingleQuadParticle {
 		return places;
 	}
 
-	/** An arrow pointing up ({@code way} 1) or down (-1): a shaft of five and a head of two each side, the star at its middle. */
+	/**
+	 * A chevron pointing up ({@code way} 1) or down (-1), its tip and four motes down each wing, the star at the middle of
+	 * its height. Andy (2026-12-12): "instead of a full arrow it should just be a chevron like dawnwalker".
+	 */
 	private static double[][] arrow(double way) {
-		return new double[][] {
-			{0.0, 0.5 * way}, {0.0, 0.25 * way}, {0.0, 0.0}, {0.0, -0.25 * way}, {0.0, -0.5 * way},
-			{-0.125, 0.375 * way}, {0.125, 0.375 * way}, {-0.25, 0.25 * way}, {0.25, 0.25 * way}};
+		double[][] places = new double[AttackTells.SHAPE_MOTES][];
+		places[0] = new double[] {0.0, 0.25 * way};
+		for (int i = 1; i < places.length; i++) {
+			int out = (i + 1) / 2;
+			double side = (i & 1) == 1 ? -1.0 : 1.0;
+			places[i] = new double[] {side * 0.125 * out, (0.25 - 0.125 * out) * way};
+		}
+		return places;
 	}
 
 	/** Which way a body faces (degrees): a living one's body, anything else its look. */
