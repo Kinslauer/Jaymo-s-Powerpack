@@ -61,6 +61,29 @@ public final class BloodDecals {
 	/** The texture a block shows (its particle texture, as its breaking crumbs use), or null if it has none to show. */
 	static net.minecraft.client.renderer.texture.@org.jspecify.annotations.Nullable TextureAtlasSprite blockSprite(
 		net.minecraft.world.level.block.state.BlockState state) {
+		Object models = net.minecraft.client.Minecraft.getInstance().getModelManager().getBlockStateModelSet();
+		if (models != spriteModels) {
+			// resources reloaded: the sprites looked up before are stale
+			SPRITES.clear();
+			spriteModels = models;
+		}
+		// looked up once per block state (every puddle soak asks every frame), null kept as NO_SPRITE
+		Object cached = SPRITES.get(state);
+		if (cached != null) {
+			return cached == NO_SPRITE ? null : (net.minecraft.client.renderer.texture.TextureAtlasSprite) cached;
+		}
+		net.minecraft.client.renderer.texture.TextureAtlasSprite found = lookUpBlockSprite(state);
+		SPRITES.put(state, found == null ? NO_SPRITE : found);
+		return found;
+	}
+
+	/** {@link #blockSprite} by block state, for the model set {@link #spriteModels}; render thread only. */
+	private static final Map<net.minecraft.world.level.block.state.BlockState, Object> SPRITES = new IdentityHashMap<>();
+	private static final Object NO_SPRITE = new Object();
+	private static @org.jspecify.annotations.Nullable Object spriteModels;
+
+	private static net.minecraft.client.renderer.texture.@org.jspecify.annotations.Nullable TextureAtlasSprite lookUpBlockSprite(
+		net.minecraft.world.level.block.state.BlockState state) {
 		try {
 			net.minecraft.client.renderer.texture.TextureAtlasSprite sprite = net.minecraft.client.Minecraft.getInstance().getModelManager()
 				.getBlockStateModelSet().getParticleMaterial(state).sprite();

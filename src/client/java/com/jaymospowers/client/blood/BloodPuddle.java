@@ -16,12 +16,13 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import com.jaymospowers.core.blood.BloodBurn;
 import com.jaymospowers.core.blood.BloodParticles;
 import com.jaymospowers.core.blood.BloodTrail;
 import java.util.List;
-import java.util.TreeSet;
+import java.util.Arrays;
 
 /**
  * (0.15.93) A pool of blood on the ground (Iron's Simple Blood's {@code BloodGroundParticle}, ported): a square of one
@@ -549,13 +550,33 @@ public final class BloodPuddle extends Particle implements BloodDecals.Decal {
 		if (x0 >= x1 || z0 >= z1) {
 			return false;
 		}
-		List<AABB> boxes = shape.toAabbs();
-		TreeSet<Double> tops = new TreeSet<>();
-		for (AABB box : boxes) {
-			tops.add(box.maxY);
-		}
 		boolean laid = false;
-		for (double localTop : tops) {
+		if (shape == Shapes.block()) {
+			// a full cube (most ground): one box, one top; skip splitting the shape into boxes every frame
+			double topY = pos.getY() + 1.0;
+			if (topY <= cy + 0.25) {
+				float fade = Mth.lerp(Mth.clamp((float) (cy - topY) / MAX_DROP, 0.0F, 1.0F), 1.0F, 0.25F);
+				this.plane(decals, camera, x0, x1, z0, z1, topY, cx, cz, size, light, fade);
+				this.soak(decals, camera, pos, x0, x1, z0, z1, topY, cx, cz, size, light, fade);
+				laid = true;
+			}
+			return laid;
+		}
+		List<AABB> boxes = shape.toAabbs();
+		// each distinct box top, lowest first
+		double[] tops = new double[boxes.size()];
+		int count = 0;
+		for (AABB box : boxes) {
+			int at = Arrays.binarySearch(tops, 0, count, box.maxY);
+			if (at < 0) {
+				at = -at - 1;
+				System.arraycopy(tops, at, tops, at + 1, count - at);
+				tops[at] = box.maxY;
+				count++;
+			}
+		}
+		for (int t = 0; t < count; t++) {
+			double localTop = tops[t];
 			double topY = pos.getY() + localTop;
 			if (topY > cy + 0.25) {
 				continue;
@@ -608,33 +629,47 @@ public final class BloodPuddle extends Particle implements BloodDecals.Decal {
 			return;
 		}
 		float bu0 = block.getU0(), bu1 = block.getU1(), bv0 = block.getV0(), bv1 = block.getV1();
-		for (int i = 0; i < SOAK_GRID; i++) {
-			for (int k = 0; k < SOAK_GRID; k++) {
-				double qx0 = Mth.lerp(i / (double) SOAK_GRID, x0, x1), qx1 = Mth.lerp((i + 1) / (double) SOAK_GRID, x0, x1);
-				double qz0 = Mth.lerp(k / (double) SOAK_GRID, z0, z1), qz1 = Mth.lerp((k + 1) / (double) SOAK_GRID, z0, z1);
-				double[][] corners = {{qx0, qz0}, {qx0, qz1}, {qx1, qz1}, {qx1, qz0}};
-				float[] alphas = new float[4];
-				float shown = 0.0F;
-				for (int c = 0; c < 4; c++) {
-					float dx = (float) (corners[c][0] - cx), dz = (float) (corners[c][1] - cz);
-					float lx = dx * cos - dz * sin, lz = dx * sin + dz * cos;
-					float e = Mth.sqrt((lx / halfX) * (lx / halfX) + (lz / halfZ) * (lz / halfZ));
-					alphas[c] = most * (float) Math.pow(Mth.clamp(1.0F - e, 0.0F, 1.0F), 0.6);
-					shown = Math.max(shown, alphas[c]);
-				}
-				if (shown <= 0.005F) {
-					continue;
-				}
-				for (int c = 0; c < 4; c++) {
-					// the block's own texel under this spot (each block's texture laid once over its own square)
-					double fx = corners[c][0] - pos.getX(), fz = corners[c][1] - pos.getZ();
-					float u = bu0 + (bu1 - bu0) * (float) Mth.clamp(fx, 0.0, 1.0);
-					float v = bv0 + (bv1 - bv0) * (float) Mth.clamp(fz, 0.0, 1.0);
-					decals.add(BloodDecals.SOAK_LAYER, (float) (corners[c][0] - cam.x), (float) (y - cam.y) + lift, (float) (corners[c][1] - cam.z),
-						u, v, ARGB.color(Math.round(alphas[c] * 255.0F), this.shown), light);
-				}
+		// the grid's corners are shared by up to four squares: work each one out once
+		int n = SOAK_GRID + 1;
+		double[] gx = this.soakX, gz = this.soakZ;
+		float[] ga = this.soakAlpha, gu = this.soakU, gv = this.soakV;
+		for (int i = 0; i < n; i++) {
+			gx[i] = Mth.lerp(i / (double) SOAK_GRID, x0, x1);
+			gz[i] = Mth.lerp(i / (double) SOAK_GRID, z0, z1);
+			gu[i] = bu0 + (bu1 - bu0) * (float) Mth.clamp(gx[i] - pos.getX(), 0.0, 1.0);
+			gv[i] = bv0 + (bv1 - bv0) * (float) Mth.clamp(gz[i] - pos.getZ(), 0.0, 1.0);
+		}
+		for (int i = 0; i < n; i++) {
+			for (int k = 0; k < n; k++) {
+				float dx = (float) (gx[i] - cx), dz = (float) (gz[k] - cz);
+				float lx = dx * cos - dz * sin, lz = dx * sin + dz * cos;
+				float e = Mth.sqrt((lx / halfX) * (lx / halfX) + (lz / halfZ) * (lz / halfZ));
+				ga[i * n + k] = e >= 1.0F ? 0.0F : most * (float) Math.pow(1.0F - e, 0.6);
 			}
 		}
+		float camY = (float) (y - cam.y) + lift;
+		for (int i = 0; i < SOAK_GRID; i++) {
+			for (int k = 0; k < SOAK_GRID; k++) {
+				// corners in the order (x0, z0), (x0, z1), (x1, z1), (x1, z0)
+				float a0 = ga[i * n + k], a1 = ga[i * n + k + 1], a2 = ga[(i + 1) * n + k + 1], a3 = ga[(i + 1) * n + k];
+				if (Math.max(Math.max(a0, a1), Math.max(a2, a3)) <= 0.005F) {
+					continue;
+				}
+				this.soakVertex(decals, cam, gx[i], gz[k], camY, gu[i], gv[k], a0, light);
+				this.soakVertex(decals, cam, gx[i], gz[k + 1], camY, gu[i], gv[k + 1], a1, light);
+				this.soakVertex(decals, cam, gx[i + 1], gz[k + 1], camY, gu[i + 1], gv[k + 1], a2, light);
+				this.soakVertex(decals, cam, gx[i + 1], gz[k], camY, gu[i + 1], gv[k], a3, light);
+			}
+		}
+	}
+
+	/** {@link #soak}'s grid corners for this frame, kept so each frame allocates nothing. */
+	private final double[] soakX = new double[SOAK_GRID + 1], soakZ = new double[SOAK_GRID + 1];
+	private final float[] soakU = new float[SOAK_GRID + 1], soakV = new float[SOAK_GRID + 1];
+	private final float[] soakAlpha = new float[(SOAK_GRID + 1) * (SOAK_GRID + 1)];
+
+	private void soakVertex(BloodDecals.State decals, Vec3 cam, double x, double z, float y, float u, float v, float alpha, int light) {
+		decals.add(BloodDecals.SOAK_LAYER, (float) (x - cam.x), y, (float) (z - cam.z), u, v, ARGB.color(Math.round(alpha * 255.0F), this.shown), light);
 	}
 
 	/** One flat piece of the puddle, its sprite cut to fit. */
