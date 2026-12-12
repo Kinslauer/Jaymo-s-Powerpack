@@ -1013,19 +1013,6 @@ def blocks(lang):
 
     tex("ice_auger", 16, 16, auger).save(os.path.join(idir, "ice_auger.png"))
 
-    def journal(x, y):
-        if 3 <= x <= 12 and 2 <= y <= 13:
-            if x == 3 or x == 12 or y == 2 or y == 13:
-                return (52, 38, 24, 255)
-            if 5 <= x <= 10 and 6 <= y <= 9:
-                return (90, 150, 170, 255) if not (x in (5, 10) and y in (6, 9)) else (60, 110, 130, 255)
-            return (108, 72, 40, 255)
-        if x == 13 and 3 <= y <= 12:
-            return (236, 226, 200, 255)
-        return None
-
-    tex("fishers_journal", 16, 16, journal).save(os.path.join(idir, "fishers_journal.png"))
-
     def jaw(x, y):
         r = math.hypot(x - 7.5, y - 8.5)
         if 3.5 <= r <= 6.5 and y >= 4:
@@ -1044,7 +1031,7 @@ def blocks(lang):
         return None
 
     tex("anglers_ribbon", 16, 16, ribbon).save(os.path.join(idir, "anglers_ribbon.png"))
-    for i in ("ice_auger", "fishers_journal", "shark_jaw", "anglers_ribbon"):
+    for i in ("ice_auger", "shark_jaw", "anglers_ribbon"):
         item_model(i)
 
 

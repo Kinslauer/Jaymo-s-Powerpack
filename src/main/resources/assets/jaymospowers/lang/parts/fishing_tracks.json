@@ -6,7 +6,6 @@
   "block.jaymospowers.trophy_plaque.weight": "%s kg, %s cm",
   "block.jaymospowers.trophy_plaque.by": "Caught by %s, day %s",
   "item.jaymospowers.ice_auger": "Ice Auger",
-  "item.jaymospowers.fishers_journal": "Fisher's Journal",
   "item.jaymospowers.shark_jaw": "Shark Jaw",
   "item.jaymospowers.anglers_ribbon": "Angler's Ribbon",
   "species.jaymospowers.shark": "Shark",
@@ -71,7 +70,8 @@
   "gui.jaymospowers.fisherman.no_legend": "Nothing big lives here now. One will grow into its place in time.",
   "gui.jaymospowers.fisherman.no_legend.short": "Nothing big lives here now.",
   "gui.jaymospowers.journal.sub": "%s of %s kinds caught",
-  "gui.jaymospowers.journal.pick": "Pick a fish to read its page.",
+  "gui.jaymospowers.journal.title": "Your fishing",
+  "gui.jaymospowers.journal.scrap_fish": "? ? ? (a scrap's fish)",
   "gui.jaymospowers.journal.unknown": "You haven't caught one of these yet.",
   "gui.jaymospowers.journal.caught": "Caught %s, let %s go",
   "gui.jaymospowers.journal.best": "Best: %s kg, %s cm, on day %s",
@@ -91,7 +91,6 @@
   "tooltip.jaymospowers.crab_pot": "Set it on the bed underwater and bait it with meat or fish. Crabs, lobsters, crayfish and shrimp walk in",
   "tooltip.jaymospowers.keepnet": "Set it in water. Fish inside stay alive",
   "tooltip.jaymospowers.trophy_plaque": "Hang it on a wall and mount a landed fish or a shark jaw on it",
-  "tooltip.jaymospowers.fishers_journal": "Every fish you've caught, your bests, and where and when they bite",
   "tooltip.jaymospowers.release": "Use on water to let it go. Sneak and use to look it over",
   "gui.jaymospowers.journal.clean": "Landed: %s"
 }
