@@ -23,6 +23,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3299 Lead foot switching (Hellish Quart pick) (Powers, Kitchen, 2026-12-12)
 - [ ] #3298 Hellish Quart picks: skilled duellists circle on the way in (Kingdoms, 2026-12-12)
 - [ ] #3297 Hellish Quart picks: weapon finishes from the grapple (Powers, Kitchen, 2026-12-12)
+- [ ] #3296 Hellish Quart picks: the wrist cut, the hanging blow, fighting manners (Powers, Kitchen, 2026-12-12)
 - [ ] #3295 Hellish Quart picks: step blows, the feint step, close blows (Powers, Kingdoms, Kitchen, 2026-12-12)
 - [ ] #3294 Hellish Quart picks: the long guard, the hanging guard, the thrust parry (Powers, Kitchen, 2026-12-12)
 - [ ] #3293 Katana stances: Iai draws and Kendo (Powers, Kingdoms, 2026-12-12)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3237 Corpse controls in Vanilla+: tap drags, hold lifts, sneak + right-click sets it down (Kitchen, 2026-12-12)
 - [ ] #3235 Attack tells show their line as a shape: a straight line, an up arrow or a down arrow (Vanilla+) (Kitchen, 2026-12-12)
 - [ ] #3234 Attack tells show their line as a shape: a straight line, an up arrow or a down arrow (Powers, 2026-12-12)
-- [ ] #3233 Mobs getting up no longer sink through the floor (Kitchen, 2026-12-12)
-- …and 1405 older ones.
+- …and 1406 older ones.
 
 ## Health
 
