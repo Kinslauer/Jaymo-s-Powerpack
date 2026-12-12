@@ -1,6 +1,7 @@
 package com.jaymoskitchen.client.ragdoll;
 
 import com.jaymoskitchen.horse.CartEntity;
+import com.jaymoskitchen.ragdoll.GetUp;
 import com.jaymoskitchen.ragdoll.LevelRagdollWorld;
 import com.jaymoskitchen.ragdoll.LivingRagdolls;
 import com.jaymoskitchen.ragdoll.RagdollBody;
@@ -8,19 +9,23 @@ import com.jaymoskitchen.ragdoll.RagdollNet;
 import com.jaymoskitchen.ragdoll.RagdollRig;
 import com.jaymoskitchen.ragdoll.RagdollShapes;
 import com.jaymoskitchen.ragdoll.RagdollSnapshot;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.phys.AABB;
@@ -62,6 +67,25 @@ public final class LimpController {
 	 */
 	private static final int HURRY_MIN = 10;
 	private static final double HURRY_SPEED = 0.12;
+	/**
+	 * Andy (2026-12-12): "our tekken getup option work should extend to players too ... it should actually let me roll
+	 * straight to my feet, and the other options as well". Down, once the body has about stopped tumbling (as for the
+	 * hurry), or early in the rise, a player picks how they get up ({@code GetUp.choose}): the roll key (Alt, with the
+	 * movement keys for the way; back, away from where they look, with none) rolls them to their feet; Use comes up behind
+	 * the guard; Attack is the rising middle kick, Shift + Attack the low kick; Jump is the spring kick. Holding Back keeps
+	 * them down (until the longest limp), and Back + Attack there is the toe kick from the floor.
+	 */
+	private static boolean rollWas, useWas, attackWas, jumpWas;
+	/** Ticks until the next toe kick from the floor may go ({@code RiseMoves.FLOOR_GAP}). */
+	private static int floorWait;
+	/** A ground option pressed while still tumbling: taken as soon as the body has about stopped. */
+	private static int pending = GetUp.PLAIN;
+	private static float pendingWay;
+	/** The toe kick's kick to the ragdoll's feet (blocks a tick, out and up). */
+	private static final double FLOOR_KICK = 0.45, FLOOR_KICK_UP = 0.15;
+	/** Jaymo's Powers' Dodge key, looked up once (Kitchen's own isn't there in a Powers pack). */
+	private static @Nullable KeyMapping powersDodge;
+	private static boolean powersDodgeLooked;
 	/** After getting up, no going limp again for this many ticks. */
 	private static final int GETUP_COOLDOWN = 40;
 	/** The player's standing height (blocks, before their scale). */
@@ -155,6 +179,11 @@ public final class LimpController {
 		}
 		Vec3 jump = startVelocity.subtract(lastEndVelocity);
 		kick = jump.length() >= KICK_SPEED ? jump : null;
+		Vec3 roll = body == null && player.isAlive() ? RisePose.rollTravel(player) : null;
+		if (roll != null) {
+			// rolling to the feet: carried along the ground with the roll (the server sees the move as any other)
+			player.setDeltaMovement(roll.x, player.getDeltaMovement().y, roll.z);
+		}
 		if (body != null && kick != null && player == owner) {
 			// a blast or shove while down moves the body too, tamed (MAX_CARRY)
 			Vec3 push = tame(kick.x * KNOCK_CARRY, kick.y, kick.z * KNOCK_CARRY);
@@ -169,18 +198,39 @@ public final class LimpController {
 			reset(minecraft, false);
 			return;
 		}
-		boolean hurry = minecraft.gui.screen() == null && (minecraft.options.keyShift.isDown()
-			|| com.jaymoskitchen.pw.client.stamina.DodgeClient.keyDown());
+		boolean free = minecraft.gui.screen() == null;
+		boolean hurry = free && minecraft.options.keyShift.isDown();
+		Input keys = player.input.keyPresses;
+		boolean stay = free && keys.backward();
+		// a ground option is a press, not a hold (so the press that floored you, or a held key, doesn't pick one)
+		boolean rollDown = free && rollKeyDown(), useDown = free && minecraft.options.keyUse.isDown();
+		boolean attackDown = free && minecraft.options.keyAttack.isDown(), jumpDown = free && minecraft.options.keyJump.isDown();
+		boolean attackPress = attackDown && !attackWas;
+		int option = rollDown && !rollWas ? GetUp.ROLL
+			: useDown && !useWas ? GetUp.GUARD
+			: jumpDown && !jumpWas ? GetUp.SPRING
+			: attackPress && !stay ? (minecraft.options.keyShift.isDown() ? GetUp.LOW : GetUp.MID)
+			: GetUp.PLAIN;
+		rollWas = rollDown;
+		useWas = useDown;
+		attackWas = attackDown;
+		jumpWas = jumpDown;
+		if (floorWait > 0) {
+			floorWait--;
+		}
+		float way = option == GetUp.ROLL ? rollWay(player, keys) : player.getYRot();
 		if (body != null) {
 			if (player != owner || minecraft.level != level || !player.isAlive() || player.isRemoved()) {
 				// died: the server already knows; respawned or changed level: let it know we're up (the new player object
 				// after a portal isn't the owner, so it can't be told apart by that)
 				finish(minecraft, player.isAlive());
 			} else {
-				limpTick(minecraft, player, hurry);
+				limpTick(minecraft, player, hurry, stay, option, way, attackPress && stay);
 			}
 		} else {
-			if (hurry && RisePose.holdsLocal()) {
+			if (option != GetUp.PLAIN && RisePose.localPlain() != null) {
+				choose(option, way);
+			} else if (hurry && RisePose.localPlain() != null) {
 				hurryUp();
 			}
 			if (cooldown > 0) {
@@ -324,8 +374,13 @@ public final class LimpController {
 		publish(player);
 	}
 
-	private static void limpTick(Minecraft minecraft, LocalPlayer player, boolean hurry) {
+	private static void limpTick(Minecraft minecraft, LocalPlayer player, boolean hurry, boolean stay, int option, float way,
+		boolean floorKick) {
 		RagdollBody b = body;
+		if (option != GetUp.PLAIN) {
+			pending = option;
+			pendingWay = way;
+		}
 		ticks++;
 		grip(player, b);
 		b.step(new LevelRagdollWorld(player.level(), player));
@@ -362,13 +417,70 @@ public final class LimpController {
 			finish(minecraft, true);
 			return;
 		}
-		if (held || gripped ? freed : letGo || ticks >= MAX_LIMP || ticks >= MIN_LIMP && settled || player.isUnderWater() || freed) {
+		// about stopped tumbling, and nothing else has them: they may get up as they like
+		boolean ready = !held && !gripped && waitThrow == 0 && ticks >= HURRY_MIN && fastest < HURRY_SPEED;
+		if (floorKick && ready && floorWait == 0) {
+			// staying down: a toe kick at whoever's over them, the feet driven out the way they look
+			floorWait = com.jaymoskitchen.ragdoll.RiseMoves.FLOOR_GAP;
+			float yaw = way * Mth.DEG_TO_RAD;
+			double dx = -Mth.sin(yaw) * FLOOR_KICK, dz = Mth.cos(yaw) * FLOOR_KICK;
+			b.kick(RagdollRig.R_FOOT, dx, FLOOR_KICK_UP, dz);
+			b.kick(RagdollRig.L_FOOT, dx * 0.7, FLOOR_KICK_UP, dz * 0.7);
+			ClientPlayNetworking.send(new RagdollNet.FloorKick(way));
+		}
+		// holding Back keeps them down once they've stopped (the longest limp still ends it)
+		boolean rested = ticks >= MIN_LIMP && settled && !(stay && !held && !gripped);
+		int picked = pending;
+		if (held || gripped ? freed : letGo || ticks >= MAX_LIMP || rested || player.isUnderWater() || freed) {
 			finish(minecraft, true);
-		} else if (hurry && !held && !gripped && waitThrow == 0 && ticks >= HURRY_MIN && fastest < HURRY_SPEED) {
+			if (picked != GetUp.PLAIN && !held && !gripped) {
+				choose(picked, pendingWay);
+			}
+		} else if (picked != GetUp.PLAIN && ready) {
+			// up at once, the way they picked
+			finish(minecraft, true);
+			choose(picked, pendingWay);
+		} else if (hurry && ready) {
 			// up at once, and quickly
 			finish(minecraft, true);
 			hurryUp();
 		}
+	}
+
+	/** The local player's rise turned into ground option {@code option} going {@code way}, here and on the server. */
+	private static void choose(int option, float way) {
+		if (RisePose.chooseLocal(option, way) && ClientPlayNetworking.canSend(RagdollNet.Choose.TYPE)) {
+			ClientPlayNetworking.send(new RagdollNet.Choose(option, way));
+		}
+	}
+
+	/**
+	 * The roll key: Kitchen's own Dodge key where it's there (Vanilla+), else Jaymo's Powers' (its Dodge key, Left Alt by
+	 * default), and Left Alt itself either way.
+	 */
+	private static boolean rollKeyDown() {
+		if (com.jaymoskitchen.pw.client.stamina.DodgeClient.keyDown() || InputConstants.isKeyDown(InputConstants.KEY_LALT)) {
+			return true;
+		}
+		if (!powersDodgeLooked) {
+			powersDodgeLooked = true;
+			for (KeyMapping mapping : Minecraft.getInstance().options.keyMappings) {
+				if ("key.jaymospowers.dodge".equals(mapping.getName())) {
+					powersDodge = mapping;
+				}
+			}
+		}
+		return powersDodge != null && powersDodge.isDown();
+	}
+
+	/** Where a roll goes (a Minecraft yaw): the way the movement keys point from where they look, or back with none. */
+	private static float rollWay(LocalPlayer player, Input keys) {
+		float ahead = (keys.forward() ? 1.0F : 0.0F) - (keys.backward() ? 1.0F : 0.0F);
+		float right = (keys.right() ? 1.0F : 0.0F) - (keys.left() ? 1.0F : 0.0F);
+		if (ahead == 0.0F && right == 0.0F) {
+			ahead = -1.0F;
+		}
+		return player.getYRot() + (float) Math.toDegrees(Math.atan2(right, ahead));
 	}
 
 	/** The local player's rise, hurried here and on the server ({@code GetUp.hurry}). */
@@ -463,5 +575,6 @@ public final class LimpController {
 		still = 0;
 		kick = null;
 		knock = null;
+		pending = GetUp.PLAIN;
 	}
 }

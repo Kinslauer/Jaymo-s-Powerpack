@@ -34,6 +34,13 @@ import org.jspecify.annotations.Nullable;
  * While it rises a mob has no mind (no goals, no walking, no attacks: {@code LimpMobAiMixin}) and a player doesn't steer
  * ({@code LimpInputMixin}). A blow can still put it straight back down. Bodies not built like a person (an animal on its
  * side) scramble up in a shorter rise of their own.
+ * <p>
+ * Andy (2026-12-12): "our tekken getup option work should extend to players too ... it should actually let me roll
+ * straight to my feet, and the other options as well". A player down picks how they get up ({@link #choose}, the keys in
+ * {@code LimpController}), the same ground options a downed NPC has in Jaymo's Powers ({@code DownedFight}): a roll to
+ * their feet ({@link #ROLL}), up behind their guard ({@link #GUARD}), or up with a low kick at the shins, a middle kick or
+ * a spring kick ({@link #LOW}, {@link #MID}, {@link #SPRING}); or they stay down and kick from the floor
+ * ({@link RiseMoves#floorKick}). The blows themselves are {@link RiseMoves}.
  */
 public final class GetUp {
 	/** A person's rise from the belly (ticks), and the roll over first when it lies on its back. */
@@ -46,32 +53,105 @@ public final class GetUp {
 	/** A hurried rise (Shift or the roll key pressed while down, {@link #hurry}) takes this share of the time. */
 	public static final float QUICK = 0.5F;
 
+	// ---- a player's ground options (Rise#option) ----
+	/** The plain rise (hurried or not), a roll to the feet, up behind the guard, up with a low, a middle or a spring kick. */
+	public static final int PLAIN = 0, ROLL = 1, GUARD = 2, LOW = 3, MID = 4, SPRING = 5;
+	/** A quick turn over first (ticks): onto the belly for the guard and the knee kicks, onto the back for the spring kick. */
+	public static final int TURN_TICKS = 6;
+	/** The roll to the feet: the log roll along the ground (ticks, and how far, blocks), then up off the belly. */
+	public static final int ROLL_LOG_TICKS = 12, ROLL_UP_TICKS = 14;
+	public static final double ROLL_DISTANCE = 1.8;
+	/** Up behind the guard (ticks). */
+	public static final int GUARD_TICKS = 20;
+	/** The knee kicks: up onto one knee (ticks), then the low kick and the stand after it, or the stand and the middle kick. */
+	public static final int KNEE_TICKS = 10, LOW_KICK_TICKS = 9, LOW_UP_TICKS = 7, MID_STAND_TICKS = 6, MID_KICK_TICKS = 9;
+	/** The spring kick off the back (ticks). */
+	public static final int SPRING_TICKS = 16;
+	/** How far into its kick (ticks) each kick lands: the low, the middle, the spring. */
+	public static final int LOW_LANDS = 5, MID_LANDS = 4, SPRING_LANDS = 9;
+	/**
+	 * How far into a plain rise (its share from the belly, {@link Rise#up}) the ground options can still be chosen: the roll
+	 * and the spring kick only while still near the ground, the knee kicks before the knee, the guard until nearly up.
+	 */
+	static final float LOW_CHOICE = 0.25F, KNEE_CHOICE = 0.55F, GUARD_CHOICE = 0.8F;
+
 	/**
 	 * A rise: the game time it began, the body built like a person, lying face up (a person; another body: its right side
 	 * up), the way the head points (degrees, a Minecraft yaw; the body ends up facing it, or turns to the entity's own
-	 * facing as it stands), and hurried ({@link #QUICK} of the time).
+	 * facing as it stands), hurried ({@link #QUICK} of the time), and a player's ground option ({@link #PLAIN} for the
+	 * plain rise) with its way (a Minecraft yaw: where a roll goes, where a kick or the guard faces).
 	 */
-	public record Rise(long start, boolean person, boolean faceUp, float yaw, boolean quick) {
+	public record Rise(long start, boolean person, boolean faceUp, float yaw, boolean quick, int option, float way) {
 		public static final StreamCodec<ByteBuf, Rise> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_LONG, Rise::start,
 			ByteBufCodecs.BOOL, Rise::person,
 			ByteBufCodecs.BOOL, Rise::faceUp,
 			ByteBufCodecs.FLOAT, Rise::yaw,
 			ByteBufCodecs.BOOL, Rise::quick,
+			ByteBufCodecs.VAR_INT, Rise::option,
+			ByteBufCodecs.FLOAT, Rise::way,
 			Rise::new);
 
 		public Rise(long start, boolean person, boolean faceUp, float yaw) {
 			this(start, person, faceUp, yaw, false);
 		}
 
+		public Rise(long start, boolean person, boolean faceUp, float yaw, boolean quick) {
+			this(start, person, faceUp, yaw, quick, PLAIN, yaw);
+		}
+
+		/** Whether this is one of a player's ground options, not the plain rise. */
+		public boolean chosen() {
+			return this.option != PLAIN && this.person;
+		}
+
 		/** How long it takes in all (ticks). */
 		public int ticks() {
+			if (this.chosen()) {
+				return this.turnTicks() + switch (this.option) {
+					case ROLL -> ROLL_LOG_TICKS + ROLL_UP_TICKS;
+					case GUARD -> GUARD_TICKS;
+					case LOW -> KNEE_TICKS + LOW_KICK_TICKS + LOW_UP_TICKS;
+					case MID -> KNEE_TICKS + MID_STAND_TICKS + MID_KICK_TICKS;
+					default -> SPRING_TICKS;
+				};
+			}
 			return pace(!this.person ? OTHER_TICKS : this.faceUp ? PERSON_TICKS + ROLL_TICKS : PERSON_TICKS);
 		}
 
-		/** The roll over onto the belly first (ticks; none if it lies face down, or isn't a person). */
+		/** The roll over onto the belly first (ticks; none if it lies face down, or isn't a person). Plain rises only. */
 		public int rollTicks() {
-			return this.person && this.faceUp ? pace(ROLL_TICKS) : 0;
+			return this.person && this.faceUp && !this.chosen() ? pace(ROLL_TICKS) : 0;
+		}
+
+		/**
+		 * A ground option's quick turn over first (ticks): onto the belly from the back for the guard and the knee kicks,
+		 * onto the back from the belly for the spring kick; none for the roll (it rolls from either) or a plain rise.
+		 */
+		public int turnTicks() {
+			if (!this.chosen() || this.option == ROLL) {
+				return 0;
+			}
+			return (this.option == SPRING ? !this.faceUp : this.faceUp) ? TURN_TICKS : 0;
+		}
+
+		/** How far into the rise (ticks) its kick lands; -1 if it has none. */
+		public int kickAt() {
+			if (!this.chosen()) {
+				return -1;
+			}
+			return switch (this.option) {
+				case LOW -> this.turnTicks() + KNEE_TICKS + LOW_LANDS;
+				case MID -> this.turnTicks() + KNEE_TICKS + MID_STAND_TICKS + MID_LANDS;
+				case SPRING -> this.turnTicks() + SPRING_LANDS;
+				default -> -1;
+			};
+		}
+
+		/** A plain rise's share from the belly at {@code age} (0 all through the roll over), as {@code RisePose} draws it. */
+		public float up(float age) {
+			int ticks = this.ticks() - this.rollTicks();
+			return Math.max(0.0F, Math.min(1.0F, (age - this.rollTicks()) / ticks));
 		}
 
 		private int pace(int ticks) {
@@ -80,16 +160,59 @@ public final class GetUp {
 
 		/**
 		 * The same rise hurried from {@code now}: as far along as it was, the rest at {@link #QUICK} of the time. Itself if
-		 * it's hurried already.
+		 * it's hurried already, or one of the ground options (they have their own pace).
 		 */
 		public Rise hurried(long now) {
-			if (this.quick) {
+			if (this.quick || this.chosen()) {
 				return this;
 			}
 			Rise quick = new Rise(this.start, this.person, this.faceUp, this.yaw, true);
 			long age = Math.max(0L, now - this.start);
 			long scaled = Math.round(age * (double) quick.ticks() / this.ticks());
 			return new Rise(now - scaled, this.person, this.faceUp, this.yaw, true);
+		}
+
+		/**
+		 * This plain rise turned at {@code now} into ground option {@code option} going {@code way}, carried on from about
+		 * where the body is: still on its back, on its belly, or part way up (the guard and the knee kicks keep the height
+		 * it has; the roll and the spring kick go from lying). Null if it's too late for that one, or this isn't a person's
+		 * plain rise.
+		 */
+		public @Nullable Rise choose(long now, int option, float way) {
+			if (!this.person || this.chosen() || option <= PLAIN || option > SPRING) {
+				return null;
+			}
+			float age = Math.max(0L, now - this.start);
+			int roll = this.rollTicks();
+			boolean onBack = age < roll;
+			float up = this.up(age);
+			switch (option) {
+				case ROLL, SPRING -> {
+					if (!onBack && up > LOW_CHOICE) {
+						return null;
+					}
+					// still more than half on its back: from the back
+					boolean faceUp = onBack && age < roll * 0.5F;
+					return new Rise(now, true, faceUp, this.yaw, false, option, way);
+				}
+				case GUARD, LOW, MID -> {
+					if (!onBack && up > (option == GUARD ? GUARD_CHOICE : KNEE_CHOICE)) {
+						return null;
+					}
+					if (onBack) {
+						// part way over: the quick turn takes it from there
+						long done = Math.round(age / roll * TURN_TICKS);
+						return new Rise(now - done, true, true, this.yaw, false, option, way);
+					}
+					// up from the belly: as high as it got (the knee kicks reach the knee at 0.6 of a plain rise)
+					float share = option == GUARD ? up : Math.min(up / 0.6F, 1.0F);
+					long done = Math.round(share * (option == GUARD ? GUARD_TICKS : KNEE_TICKS));
+					return new Rise(now - done, true, false, this.yaw, false, option, way);
+				}
+				default -> {
+					return null;
+				}
+			}
 		}
 	}
 
@@ -167,6 +290,24 @@ public final class GetUp {
 		}
 	}
 
+	/**
+	 * A player down picks how they get up ({@link Rise#choose}): their rise becomes that ground option, if it's still early
+	 * enough for it. The kick lands from {@link #tick} ({@link RiseMoves#kick}); a roll's travel is their own client's.
+	 */
+	public static boolean choose(Player player, int option, float way) {
+		Rise rise = of(player);
+		if (rise == null || !player.isAlive() || player.isPassenger() || LivingRagdolls.isLimp(player)) {
+			return false;
+		}
+		Rise chosen = rise.choose(player.level().getGameTime(), option, way);
+		if (chosen == null) {
+			return false;
+		}
+		player.setAttached(RISE, chosen);
+		RISING.put(player, Boolean.TRUE);
+		return true;
+	}
+
 	private static void still(Mob mob) {
 		mob.getNavigation().stop();
 		mob.setJumping(false);
@@ -179,6 +320,7 @@ public final class GetUp {
 		if (RISING.isEmpty()) {
 			return;
 		}
+		java.util.List<LivingEntity> kicking = null;
 		var it = RISING.keySet().iterator();
 		while (it.hasNext()) {
 			LivingEntity body = it.next();
@@ -198,6 +340,20 @@ public final class GetUp {
 				}
 			} else if (body instanceof Mob mob) {
 				still(mob);
+			} else if (rise.kickAt() >= 0 && body.level().getGameTime() - rise.start() == rise.kickAt()) {
+				if (kicking == null) {
+					kicking = new java.util.ArrayList<>();
+				}
+				kicking.add(body);
+			}
+		}
+		if (kicking != null) {
+			// a player's rising kick lands (after the walk: a kick can floor someone else who was rising)
+			for (LivingEntity body : kicking) {
+				Rise rise = of(body);
+				if (rise != null && body.level() instanceof ServerLevel level) {
+					RiseMoves.kick(level, body, rise);
+				}
 			}
 		}
 	}
