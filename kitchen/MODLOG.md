@@ -4332,3 +4332,17 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - **Tie hair**: the same new gesture as Jaymo's Powers' on Vanilla+'s ] wheel (Gestures slice, between Stomp and Expressions; Vanilla+'s wheel has no Utility slice, so it stays there): both hands up behind the head, the hair gathered, a tie looped round it and pulled snug, the head dipped for it. About 2.8 seconds, a soft rustle, seen by everyone, repeated by a tap of ].
 - Classes: `pw.core.Emotes` (`TIE_HAIR`, `LAST`; the emote end times now run to `LAST`), `pw.client.EmotePose#tieHair`, `pw.client.ActionWheelScreen` (slot `tie_hair`), `pw.client.EmoteFirstPerson` (doc only); lang `wheel.json`.
 - Built by the PR checks only; not played.
+
+## 0.8.82 (2026-12-12): getup options for players - dodge to your feet, guard, rising kicks (#3272)
+
+- **Getting up your way**: Andy, "our tekken getup option work should extend to players too ... it should actually let me roll straight to my feet, and the other options as well". Knocked down, once you've about stopped tumbling (or early in the rise), a player now picks how they get up, the same ground options downed NPCs have:
+  - **Dodge to your feet**: the Dodge key (Alt). Andy, "the alt dodge should be what plays so it doesnt overlap": it stands you up at once, with no rise, and the pack's own dodge plays from your feet (Kitchen's in Vanilla+, Jaymo's Powers' in Reason). Works part way up too.
+  - **Up behind the guard**: the Guard key (F; Andy, "our guard is F in reason"). A quicker rise turning to face where you look, arms up; blows from the front are turned aside while you rise.
+  - **Rising middle kick**: Use (right click; Andy, "move middle kicks to right click now"). Up onto one knee, stood, then a front kick: a shove back, and into a raised shield it knocks the shield aside.
+  - **Rising low kick**: Shift + Attack. From one knee, a sweep at the shins that can take a foe's legs out (as often as any sweep floors them), else slows them.
+  - **Spring kick**: Jump. A kip up off your back kicking out, the strongest blow, but into a raised shield it leaves you slowed and open.
+  - **Stay down**: hold Back (S) to keep lying there (until the longest limp). Back + Attack is a toe kick from the floor that can sweep whoever is over you; into a shield it leaves you open a moment.
+  - Shift alone still hurries the plain rise. A press while still tumbling is kept and used once you've stopped.
+- Drawn the same in first and third person and for everyone else (the rise is synced as before, with the option and its way added).
+- Classes: `GetUp` (Rise option and way, `choose`, `STAND`, kicks landing from the tick), new `RiseMoves` (the blows, the guard, the floor kick, receivers), `RagdollNet` (`Choose`, `FloorKick`), client `LimpController` (the keys, the stand for the dodge), `RisePose` (`chooseLocal`, `standLocal`), new `OptionPose` (the poses).
+- Not built locally (the Fabric maven was out of reach), so the PR checks are the compile test. Not played.
