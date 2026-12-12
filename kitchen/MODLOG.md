@@ -4404,3 +4404,10 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - `ragdoll.MobRagdolls` (`write`, `getUp`, `standY`), `ragdoll.RagdollBody` (`torsoBottom`). Server side; players weren't affected. New check in `tools/ragdoll_sim/RagdollSimCheck` ("Thrown onto a step").
 - The other thing in the clip, a husk drawn under flat grass for about a second while its hitbox stood on top, isn't changed here: the server code doesn't explain it, and the clip was recorded minutes before the earlier floor fix (#3233) was merged, so it may be gone already.
 - Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.8.88 (2026-12-12): own parries for the newer stances (#3281)
+
+- **Parries**: dagger, claw, axe, mace, hammer, staff, halberd, poleaxe, spear, one-handed polearm and pairs each have two parries of their own instead of borrowing the sword's, and a parry plays from the stance you hold. `FieryCombatClient`.
+- **Shield stances**: with a shield in the off hand and a dagger, sword, axe, mace or hammer, or a polearm in one hand, you take a shield stance, raised to the eyes when you block, instead of vanilla's blocking arm. `FieryCombatClient.shield`.
+- **Guard lines**: a raised guard looks different on the high, middle and low line, for every stance and shield stance. `FieryCombatClient.line`.
+- Built by the PR checks only; not played.
