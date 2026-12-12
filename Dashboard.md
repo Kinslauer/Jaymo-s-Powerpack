@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 20:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 20:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,11 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3202 raised faces stay on a severed head (Kingdoms, 2026-12-12)
+- [ ] #3200 Spirit arms: fluid arms, big wind-ups, and every spirit's hit waits for its wind-up (Kingdoms, 2026-12-12)
+- [ ] #3199 Every guard steps in when someone downed is being eaten alive, and no guard stands by watching (Kingdoms, 2026-12-12)
+- [ ] #3198 Skeleton bodies hold together until struck or stripped (Kitchen, 2026-12-12)
+- [ ] #3197 eat a body raw (Kitchen, 2026-12-12)
 - [ ] #3196 grave gnawers gallop, flail and go down as ragdolls (Kingdoms, Kitchen, 2026-12-12)
 - [ ] #3195 Guards step in when a monster eats someone downed, or goes for someone (Kingdoms, 2026-12-12)
 - [ ] #3194 birds give raw chicken (Kitchen, 2026-12-12)
@@ -75,12 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3135 Spears held long and couched again, with KSPACK on (Powers, 2026-12-11)
 - [ ] #3134 F3+F4 game mode switcher works again (Powers, 2026-12-11)
 - [ ] #3133 symbiotes haul themselves up to what they can't walk to (Powers, 2026-12-11)
-- [ ] #3131 symbiotes absorb a beaten rival; hosts don't stand stuck (Powers, Kitchen, 2026-12-11)
-- [ ] #3129 a tap loots any corpse, falling, dying or slumped against a wall (Kitchen, 2026-12-11)
-- [ ] #3128 Bed view stays over the pillow (Powers, Kingdoms, Kitchen, 2026-12-11)
-- [ ] #3126 poise hits twitch - a blow an enemy's poise shrugs off still shows (Powers, 2026-12-11)
-- [ ] #3125 house commissions: fixes to what's carted, refunds, lost houses and loads in hand (Kingdoms, 2026-12-11)
-- …and 1340 older ones.
+- …and 1345 older ones.
 
 ## Health
 
