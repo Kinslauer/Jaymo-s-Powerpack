@@ -78,6 +78,8 @@ public final class BareGuard {
 			// caught on the raise: knocked aside whole, and the one who threw it reels
 			Stagger.stagger((ServerLevel) player.level(), attacker, player, player.position(), 1.0F, 0);
 			FieryCombat.feedback(player, "blunt_medium", damage);
+			// (the parry's burst and black-and-white frame, as a weapon's parry shows: FieryFeedback)
+			FieryCombat.feedback(player, "parry", 1.0F);
 			return 0.0F;
 		}
 		FieryCombat.feedback(player, "blunt_soft", damage);

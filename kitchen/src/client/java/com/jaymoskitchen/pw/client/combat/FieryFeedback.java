@@ -82,8 +82,9 @@ public final class FieryFeedback {
 		Vec3 at = contact(entity);
 		switch (action) {
 			case "parry", "perfect_parry" -> {
+				// (Andy, Vanilla+ 2026-12-12: the clash's burst "should also play for parries": its bigger sparks and ring)
 				sound(entity, "metal_clash", 0.9F, 1.0F + entity.getRandom().nextFloat() * 0.3F);
-				ClashFxClient.fierySparks(entity, at, false);
+				ClashFxClient.fierySparks(entity, at, true);
 				ClashFxClient.fieryRing(entity, at);
 			}
 			case "clash_win", "clash_draw" -> {
@@ -94,7 +95,8 @@ public final class FieryFeedback {
 			default -> {
 			}
 		}
-		if (action.equals("perfect_parry") || action.equals("clash_win") || action.equals("finisher")) {
+		// (and its black-and-white frame with the orange crosshair ring, for every parry now, not only a perfect one)
+		if (action.equals("parry") || action.equals("perfect_parry") || action.equals("clash_win") || action.equals("finisher")) {
 			Minecraft minecraft = Minecraft.getInstance();
 			if (minecraft.player != null && minecraft.player.distanceTo(entity) <= IMPACT_RANGE && ZFighterImpactFramesClient.enabled()) {
 				impactAt = ticks;
