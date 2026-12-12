@@ -1,27 +1,42 @@
 ---
-updated: 2026-12-06 12:30
+updated: 2026-12-12 07:36
 ---
 # Open PRs
 
-4 open, as of 2026-12-06 12:30. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+7 open, as of 2026-12-12 07:36. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
-## [#2814](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2814) Review only: Future code, fighters & guns (do not merge) (draft)
-- **Branch:** `review/future-fighters` · **Updated:** 2026-12-06 (today)
-- **Checks:** no checks
+## [#3238](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3238) Kitchen: knocked-down mobs never start or stand up inside a block (Vanilla+)
+- **Branch:** `claude/vanilla-plus-getup-unstick` · **Updated:** 2026-12-12 (today)
+- **Checks:** ✅ 6 passed
 - **Agent:** no agent note
 
-## [#2815](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2815) Review only: Future code, machines (do not merge) (draft)
-- **Branch:** `review/future-machines` · **Updated:** 2026-12-06 (today)
-- **Checks:** no checks
+## [#3255](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3255) Kitchen: bodies in a heap settle instead of shoving and flinging each other
+- **Branch:** `claude/husk-pile-settle` · **Updated:** 2026-12-12 (today)
+- **Checks:** ✅ 6 passed
 - **Agent:** no agent note
 
-## [#2827](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2827) Otherworld 12c: Savage lowlands, more (hyena, larder, hot lands, village looks)
-- **Branch:** `claude/otherworld-12c-savage-more` · **Updated:** 2026-12-06 (today)
-- **Checks:** ✅ 5 passed
+## [#3257](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3257) Draw blood puddles with less work per frame, same look
+- **Branch:** `perf/blood-puddle-draw` · **Updated:** 2026-12-12 (today)
+- **Checks:** ⏳ 1 of 4 running
 - **Agent:** no agent note
 
-## [#2828](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/2828) Otherworld 8b: more Mage schools (warding, mending, charm, hold, icons, points)
-- **Branch:** `claude/otherworld-8b-schools-more` · **Updated:** 2026-12-06 (today)
-- **Checks:** ✅ 5 passed
+## [#3258](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3258) Stop blood dripping through planks, wool and hay; cap soak drips
+- **Branch:** `fix/blood-soak-through-full-blocks` · **Updated:** 2026-12-12 (today)
+- **Checks:** ⏳ 2 of 4 running
+- **Agent:** no agent note
+
+## [#3259](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3259) Kitchen (Vanilla+): blows at the edge of the guard cost wind too
+- **Branch:** `claude/guard-edge-wind` · **Updated:** 2026-12-12 (today)
+- **Checks:** ⏳ 3 of 4 running
+- **Agent:** no agent note
+
+## [#3260](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3260) Powers: the crosshair cue's dots form the blow's arrow
+- **Branch:** `powers-crosshair-cue-arrows` · **Updated:** 2026-12-12 (today)
+- **Checks:** ⏳ 3 of 4 running
+- **Agent:** no agent note
+
+## [#3261](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3261) Stealth kills on sleepers: any side, bed and camp
+- **Branch:** `fix/stealth-kill-sleepers` · **Updated:** 2026-12-12 (today)
+- **Checks:** ⏳ 4 of 4 running
 - **Agent:** no agent note
