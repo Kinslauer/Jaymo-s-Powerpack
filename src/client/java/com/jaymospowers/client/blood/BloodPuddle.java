@@ -115,6 +115,8 @@ public final class BloodPuddle extends Particle implements BloodDecals.Decal {
 	/** What it lies on, and the thin floor it soaks through (null: none). */
 	private final BloodSurfaces.Surface surface;
 	private final @org.jspecify.annotations.Nullable BlockPos soakThrough;
+	/** Drops it can still let fall through {@link #soakThrough}. */
+	private int soakDrops = BloodSurfaces.SOAK_DROPS;
 
 	BloodPuddle(ClientLevel level, double x, double y, double z, SpriteSet sprites, int color, float scale, int age, int life) {
 		this(level, x, y, z, sprites, color, scale, age, life, BloodParticles.Puddle.ROUND);
@@ -318,8 +320,9 @@ public final class BloodPuddle extends Particle implements BloodDecals.Decal {
 			this.stepsLeft--;
 		}
 		// a fresh pool on a thin floor drips through from its underside
-		if (this.soakThrough != null && this.age < BloodSurfaces.SOAK_TICKS && !this.magma
+		if (this.soakThrough != null && this.soakDrops > 0 && this.age < BloodSurfaces.SOAK_TICKS && !this.magma
 			&& this.random.nextFloat() < BloodSurfaces.SOAK_DRIP * Math.min(1.5F, this.baseSize / SIZE)) {
+			this.soakDrops--;
 			double dx = Mth.clamp(this.x + (this.random.nextFloat() - 0.5F) * this.baseSize * 0.5, this.soakThrough.getX() + 0.05,
 				this.soakThrough.getX() + 0.95);
 			double dz = Mth.clamp(this.z + (this.random.nextFloat() - 0.5F) * this.baseSize * 0.5, this.soakThrough.getZ() + 0.05,

@@ -13,8 +13,8 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 /**
  * What blood lands on changes how it lies (a pick from Cruor's ideas): cloth soaks it up into a small dark stain that
  * lasts, earth, sand and gravel drink it into a darker patch that dries and goes sooner, glass, metal and ice make it bead
- * into small drops that wipe off soon, snow turns it pink, and the rest keeps it as before. A pool on a thin floor (planks, a slab, a trapdoor, leaves, wool, hay, scaffolding) with open air
- * under it soaks through and drips from the underside while it's fresh ({@link #soaksThrough}).
+ * into small drops that wipe off soon, snow turns it pink, and the rest keeps it as before. A pool on a thin floor (a slab, a trapdoor, leaves, scaffolding; never a full block like planks, wool or hay) with open
+ * air under it soaks through and lets a few drops fall from the underside while it's fresh ({@link #soaksThrough}).
  */
 public final class BloodSurfaces {
 	/**
@@ -45,9 +45,10 @@ public final class BloodSurfaces {
 	static final float PINK_MIX = 0.5F;
 	static final int PINK = 0xE58B9B;
 
-	/** A fresh pool soaks through for this long (ticks), dripping this often at most (chance a tick at full size). */
+	/** A fresh pool soaks through for this long (ticks), dripping this often at most (chance a tick at full size), this many drops in all. */
 	static final int SOAK_TICKS = 600;
-	static final float SOAK_DRIP = 0.04F;
+	static final float SOAK_DRIP = 0.01F;
+	static final int SOAK_DROPS = 4;
 
 	private BloodSurfaces() {
 	}
@@ -106,7 +107,7 @@ public final class BloodSurfaces {
 		if (state.getBlock() instanceof SlabBlock) {
 			return state.getValue(SlabBlock.TYPE) != SlabType.DOUBLE;
 		}
-		return state.is(BlockTags.PLANKS) || state.is(BlockTags.TRAPDOORS) || state.is(BlockTags.LEAVES) || state.is(BlockTags.WOOL)
-			|| state.is(Blocks.HAY_BLOCK) || state.is(Blocks.SCAFFOLDING);
+		// (full blocks like planks, wool and hay are solid floors: blood dripping through them looked wrong)
+		return state.is(BlockTags.TRAPDOORS) || state.is(BlockTags.LEAVES) || state.is(Blocks.SCAFFOLDING);
 	}
 }
