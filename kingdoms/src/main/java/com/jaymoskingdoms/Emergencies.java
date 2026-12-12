@@ -3,6 +3,7 @@ package com.jaymoskingdoms;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -18,6 +19,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Andy (2026-12-01), in a village on fire with skeletons cutting people down: "Everyone's priorities in the video are
@@ -58,6 +60,19 @@ public final class Emergencies {
 	static final double SELF_RANGE = 8.0, DEFEND_RANGE = 24.0, GUARDS_NEAR = 64.0;
 	/** How keen an MCA guard is on a monster at the people: as keen as on one at itself (MCA's 9). */
 	static final int DEFEND_PRIORITY = 9;
+	/**
+	 * Andy (2026-12-11), a guard looking on while a grave gnawer ate a downed ally: a monster eating one of the downed alive
+	 * (Powers' eaters of the downed, which have no target while they do) is at them too. The downed it may be eating are
+	 * looked for this far round it (blocks), and it counts while it went for them or tore at them this lately (ticks).
+	 */
+	static final double EATING_NEAR = 16.0;
+	static final int EATING_LATELY = 40;
+
+	/** What a monster was found eating alive, and the game time it was looked at (looked at once a tick at most). */
+	private record Eating(long at, @Nullable LivingEntity body) {
+	}
+
+	private static final Map<Mob, Eating> EATING = new WeakHashMap<>();
 
 	private record Seen(long at, boolean danger) {
 	}
@@ -74,6 +89,7 @@ public final class Emergencies {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			SEEN.clear();
 			HURRYING.clear();
+			EATING.clear();
 		});
 	}
 
@@ -126,6 +142,9 @@ public final class Emergencies {
 			return false;
 		}
 		LivingEntity prey = Comrades.target(m);
+		if (prey == null) {
+			prey = eating(m);
+		}
 		return prey != null && prey.isAlive() && prey.distanceToSqr(at) < HUNTING_NEAR * HUNTING_NEAR || seen(level, eye, m);
 	}
 
@@ -180,7 +199,35 @@ public final class Emergencies {
 			return false;
 		}
 		LivingEntity prey = ((Mob) foe).getTarget();
+		if (prey == null) {
+			prey = eating((Mob) foe);
+		}
 		return prey != null && prey != guard && prey.isAlive() && Bloodshed.person(prey);
+	}
+
+	/**
+	 * The downed person {@code m} is eating alive, or going to (Powers' eaters of the downed: {@link PowersCompat#toreAt}),
+	 * or null. Such an eater has no target, so without this nobody would take it for a monster at the people.
+	 */
+	static @Nullable LivingEntity eating(Mob m) {
+		if (!(m.level() instanceof ServerLevel level) || !PowersCompat.eatersOfTheDowned()) {
+			return null;
+		}
+		long now = level.getGameTime();
+		Eating was = EATING.get(m);
+		if (was != null && was.at() == now) {
+			return was.body();
+		}
+		LivingEntity found = null;
+		for (LivingEntity body : level.getEntitiesOfClass(LivingEntity.class, m.getBoundingBox().inflate(EATING_NEAR),
+			e -> e != m && e.isAlive() && Downed.isDowned(e) && Bloodshed.person(e))) {
+			if (PowersCompat.toreAt(m, body, EATING_LATELY)) {
+				found = body;
+				break;
+			}
+		}
+		EATING.put(m, new Eating(now, found));
+		return found;
 	}
 
 	/** Whether {@code guard} goes for monster {@code foe} at all: a {@link #selfFirst} guard only for one after them, that hurt them, or right on them. */
@@ -193,13 +240,16 @@ public final class Emergencies {
 
 	/** An MCA guard's keenness on {@code foe} ({@code priority}, MCA's, -1 for none), by the guard's temper. */
 	public static int guardPriority(LivingEntity guard, LivingEntity foe, int priority) {
-		if (priority < 0) {
+		// MCA's guards only know the vanilla monsters on its list (its "guards target monsters" is off), so a modded one
+		// going for someone (a grave gnawer, a ghoul) gets nothing from MCA: one loose at the people is taken up all the same
+		boolean defends = defendsPeople(guard) && atPeople(guard, foe);
+		if (priority < 0 && (!defends || foe instanceof OwnableEntity o && o.getOwnerReference() != null)) {
 			return priority;
 		}
 		if (!engages(guard, foe)) {
 			return -1;
 		}
-		return defendsPeople(guard) && atPeople(guard, foe) ? Math.max(priority, DEFEND_PRIORITY) : priority;
+		return defends ? Math.max(priority, DEFEND_PRIORITY) : priority;
 	}
 
 	/**
