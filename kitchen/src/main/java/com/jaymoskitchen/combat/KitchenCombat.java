@@ -51,6 +51,7 @@ public final class KitchenCombat {
 		com.jaymoskitchen.pw.armory.ThrownWeapon.register();
 		com.jaymoskitchen.pw.armory.Lodged.init();
 		com.jaymoskitchen.pw.combat.WeaponThrow.init();
+		com.jaymoskitchen.pw.combat.ItemToss.init();
 		// (Vanilla+ executions) finishing a foe on the ground and low, or one whose posture is broken
 		com.jaymoskitchen.pw.core.finisher.Finishers.register();
 		com.jaymoskitchen.pw.combat.SwapString.init();
