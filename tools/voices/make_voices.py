@@ -21,6 +21,13 @@ redesign a voice (then delete its clips too).
     python make_voices.py --resnarl=<folder>   # remake the symbiote's clips from gritted takes, no model
     python make_voices.py --audition           # candidate symbiote voices, 5 lines each, into audition/
     python make_voices.py --sounds        # only rewrite sounds.json (no model needed)
+    python make_voices.py --kiai          # the katana's twelve kiai (Powers' sounds/kiai, then tools/gen_kiai_sounds.py)
+
+(Powers, 2026-12-12) `--kiai`: Kinslauer asked for the twelve kiai (combat/Kiai.java) to be made rather than recorded. One
+voice is designed from KIAI_VOICE's description, and each shout in KIAI is cloned from it in its own manner, short and
+loud, into src/main/resources/assets/jaymospowers/sounds/kiai/<name>.ogg (mono Vorbis); the breath out at the click is
+made from shaped noise, no model. A clip already there is skipped (delete one to remake it). Then the sounds.json
+entries are written by tools/gen_kiai_sounds.py.
 """
 import json
 import os
@@ -55,6 +62,26 @@ VOICES = {
                      desc="A deep, guttural, snarling monster voice, wet and raspy, growling and hissing through bared teeth, hungry and menacing, inhuman",
                      ref="We are hungry. Tear it open. Take what is ours, and feed us."),
 }
+# (Powers, 2026-12-12) The katana's kiai (`--kiai`): one fighter's voice, and each shout with how it's delivered.
+KIAI_VOICE = dict(seed=81, desc="A strong young adult male kendo fighter, sharp clear voice, shouting short fierce battle cries from the belly",
+                  ref="Men! Kote! Yaaah!")
+KIAI_DIR = os.path.join(POWERS, "sounds", "kiai")
+KIAI = {
+    "men": ("Men!", "shouting sharply as he strikes the head"),
+    "kote": ("Kote!", "shouting sharply as he strikes the wrist"),
+    "do": ("Doh!", "shouting sharply as he cuts across the body"),
+    "tsuki": ("Tsuki!", "shouting sharply as he thrusts"),
+    "yaaah": ("Yaaaaah!", "a long, rising battle cry at the start of a fight"),
+    "ei": ("Ei!", "a short, explosive shout as he draws the sword"),
+    "sei": ("Sei!", "a short shout rising from his knees"),
+    "to": ("Toh!", "a short grunted shout as he turns and cuts"),
+    "yato": ("Ya-toh!", "a fierce two-part shout for the finishing cut"),
+    "hah": ("Hah!", "a sharp shout as he counters"),
+    "push": ("Nnh... ya!", "straining hard, then bursting out with a shout"),
+}
+# the breath out at the click, made without the model: noise shaped like a slow out-breath through the nose
+KIAI_BREATH = "breath"
+
 # (Kingdoms 0.7.348) The tongues' speakers, a man and a woman each (`<tongue>_male`, `<tongue>_female`), designed on that
 # tongue's own greeting and farewell so the made-up words keep its sound. Each line is said in its mood (`TONGUE_MOODS`).
 TONGUE_FOLK = {
@@ -390,6 +417,9 @@ def load_lang():
 
 
 def main():
+    if "--kiai" in sys.argv:
+        kiai()
+        return
     lang, powers = load_lang()
     all_lines = lines(lang, powers)
     write_sounds(all_lines)
@@ -424,6 +454,56 @@ def main():
     finally:
         # (Powers and the tongues list only the clips that exist, so list the new ones even if the run is stopped)
         write_sounds(all_lines)
+
+
+def kiai():
+    """The katana's kiai: each shout in KIAI from one designed voice, the breath from noise, then sounds.json."""
+    import subprocess
+    import soundfile as sf
+    os.makedirs(KIAI_DIR, exist_ok=True)
+    rate = 48000
+    breath = os.path.join(KIAI_DIR, KIAI_BREATH + ".ogg")
+    if not os.path.exists(breath):
+        sf.write(breath, breath_out(rate), rate, format="OGG", subtype="VORBIS")
+        print("wrote", breath)
+    todo = [(n, t, m) for n, (t, m) in KIAI.items() if not os.path.exists(os.path.join(KIAI_DIR, n + ".ogg"))]
+    for a in sys.argv[1:]:
+        if a.startswith("--limit="):
+            todo = todo[:int(a[len("--limit="):])]
+    print(len(todo), "kiai to make")
+    if todo:
+        from voxcpm import VoxCPM
+        os.makedirs(REFS, exist_ok=True)
+        model = VoxCPM.from_pretrained("openbmb/VoxCPM2", load_denoiser=False)
+        rate = model.tts_model.sample_rate
+        ref = os.path.join(REFS, "kiai.wav")
+        if not os.path.exists(ref):
+            seeded(KIAI_VOICE["seed"])
+            wav = model.generate(text="(" + KIAI_VOICE["desc"] + ")" + KIAI_VOICE["ref"], cfg_value=2.0, inference_timesteps=10)
+            sf.write(ref, tidy(wav, rate), rate)
+            print("designed", ref)
+        for n, (name, text, manner) in enumerate(todo, 1):
+            seeded(KIAI_VOICE["seed"])
+            wav = model.generate(text="(" + manner + ")" + text, prompt_wav_path=ref, prompt_text=KIAI_VOICE["ref"],
+                                 reference_wav_path=ref, cfg_value=2.0, inference_timesteps=10)
+            path = os.path.join(KIAI_DIR, name + ".ogg")
+            sf.write(path, tidy(wav, rate), rate, format="OGG", subtype="VORBIS")
+            print(f"[{n}/{len(todo)}] wrote", path)
+    subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools", "gen_kiai_sounds.py")], check=True)
+
+
+def breath_out(rate, seconds=1.1, seed=7):
+    """A slow breath out through the nose: soft noise, band-passed to a breath's hiss, swelling in and fading away."""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    n = int(rate * seconds)
+    noise = rng.standard_normal(n).astype(np.float32)
+    hiss = band(noise, rate, 300.0, 3000.0)
+    t = np.linspace(0.0, 1.0, n, dtype=np.float32)
+    swell = np.minimum(1.0, t / 0.15) * np.exp(-3.0 * np.maximum(0.0, t - 0.15))
+    wav = hiss * swell
+    peak = float(np.max(np.abs(wav))) or 1.0
+    return wav * (0.35 / peak)
 
 
 def audition():

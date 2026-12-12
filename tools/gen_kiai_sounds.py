@@ -9,6 +9,7 @@ stays silent for it). A second take of a line, <name>_2.ogg, <name>_3.ogg..., is
 """
 import json
 import os
+import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ASSETS = os.path.join(ROOT, "src", "main", "resources", "assets", "jaymospowers")
@@ -36,8 +37,17 @@ def main():
     if json.dumps(data, sort_keys=True) == before:
         print("%d of %d kiai recorded; sounds.json already has them" % (added, len(NAMES)))
         return
+    # edit the text, not the whole file, so the other entries keep their own layout
+    with open(SOUNDS, encoding="utf-8") as f:
+        text = f.read()
+    text = re.sub(r',\n\t"kiai\.[a-z]+": \{.*?\n\t\}', "", text, flags=re.S)
+    entries = "".join(",\n\t" + json.dumps(key) + ": " + json.dumps(data[key], indent="\t", ensure_ascii=False).replace("\n", "\n\t")
+                      for key in ("kiai." + name for name in NAMES) if key in data)
+    end = text.rstrip().rindex("}")
+    text = text[:end].rstrip() + entries + "\n}\n"
+    json.loads(text)
     with open(SOUNDS, "w", encoding="utf-8") as f:
-        f.write(json.dumps(data, indent="\t", ensure_ascii=False) + "\n")
+        f.write(text)
     print("%d of %d kiai recorded and in sounds.json" % (added, len(NAMES)))
 
 
