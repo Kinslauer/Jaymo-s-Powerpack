@@ -193,7 +193,9 @@
 		"PlayerArrowPickMixin",
 		"AbstractArrowTippedMixin",
 		"NanRotationDiagnosticMixin",
-		"PenguinSwimPitchMixin"
+		"PenguinSwimPitchMixin",
+		"EntityTypeIndexMixin",
+		"SelectorTypeScanMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
