@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 16:24). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 16:27). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -24,7 +24,6 @@ kanban-plugin: board
 ## In review
 
 - [ ] [[Inbox/old-dead-repaint|old-dead-repaint]] · codex · #3302 · in-review
-- [ ] [[Agents/acted-tongues|acted-tongues]] · 💻 Odysseus · #3304 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
