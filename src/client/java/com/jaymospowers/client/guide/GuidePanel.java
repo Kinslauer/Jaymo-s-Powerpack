@@ -47,7 +47,7 @@ public final class GuidePanel {
 	private long writingFrom;
 	/** The last page drawn: its text, wrapped, and what it was wrapped for. */
 	private List<FormattedCharSequence> titleLines = List.of(), paragraphLines = List.of(), controlLines = List.of();
-	private @Nullable GuideBook.Entry wrappedFor;
+	private GuideBook.@Nullable Entry wrappedFor;
 	private int wrappedWidth = -1;
 	/** Where the last frame drew things, for clicks. */
 	private int listX, listY, listW, listH, pageX, pageY, pageW, pageH, chipsY, photoX, photoY, photoW, photoH, textTop, textH;
@@ -71,7 +71,7 @@ public final class GuidePanel {
 	}
 
 	/** The entry picked, if any. */
-	public @Nullable GuideBook.Entry picked() {
+	public GuideBook.@Nullable Entry picked() {
 		entries();
 		return this.picked >= 0 && this.picked < this.entries.size() ? this.entries.get(this.picked) : null;
 	}
@@ -174,7 +174,7 @@ public final class GuidePanel {
 		}
 	}
 
-	private void page(GuiGraphicsExtractor graphics, Font font, @Nullable GuideBook.Entry entry, int mouseX, int mouseY) {
+	private void page(GuiGraphicsExtractor graphics, Font font, GuideBook.@Nullable Entry entry, int mouseX, int mouseY) {
 		int x = this.pageX, y = this.pageY, w = this.pageW, h = this.pageH;
 		// the journal's paper, with a shadow under it
 		graphics.fill(x + 2, y + 2, x + w + 2, y + h + 2, 0x60000000);

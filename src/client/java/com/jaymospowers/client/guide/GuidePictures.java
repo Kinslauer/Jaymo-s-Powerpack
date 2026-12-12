@@ -93,8 +93,8 @@ public final class GuidePictures {
 		shooting = power + "/" + entry.picture();
 		back = screen;
 		count = COUNT_TICKS;
-		hudWasHidden = minecraft.options.hideGui;
-		minecraft.setScreen(null);
+		hudWasHidden = minecraft.gui.hud.isHidden();
+		minecraft.gui.setScreen(null);
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -108,22 +108,26 @@ public final class GuidePictures {
 		count--;
 		if (count > HIDE_TICKS) {
 			if (count % 20 == 0 || count == COUNT_TICKS - 1) {
-				minecraft.gui.setOverlayMessage(Component.translatable("screen.jaymospowers.guide.camera.count", (count + 19) / 20), false);
+				minecraft.gui.hud.setOverlayMessage(Component.translatable("screen.jaymospowers.guide.camera.count", (count + 19) / 20), false);
 			}
 			return;
 		}
-		minecraft.options.hideGui = true;
+		if (!minecraft.gui.hud.isHidden()) {
+			minecraft.gui.hud.toggle();
+		}
 		if (count > 0) {
 			return;
 		}
 		String name = shooting;
 		shooting = null;
-		Screenshot.takeScreenshot(minecraft.getMainRenderTarget(), image -> save(name, image));
-		minecraft.options.hideGui = hudWasHidden;
+		Screenshot.takeScreenshot(minecraft.gameRenderer.mainRenderTarget(), image -> save(name, image));
+		if (minecraft.gui.hud.isHidden() != hudWasHidden) {
+			minecraft.gui.hud.toggle();
+		}
 		Screen screen = back;
 		back = null;
 		if (screen != null) {
-			minecraft.setScreen(screen);
+			minecraft.gui.setScreen(screen);
 		}
 	}
 
@@ -142,7 +146,7 @@ public final class GuidePictures {
 			Files.createDirectories(file.getParent());
 			out.writeToFile(file);
 			LOADED.remove(name);
-			Minecraft.getInstance().gui.setOverlayMessage(Component.translatable("screen.jaymospowers.guide.camera.saved"), false);
+			Minecraft.getInstance().gui.hud.setOverlayMessage(Component.translatable("screen.jaymospowers.guide.camera.saved"), false);
 		} catch (IOException e) {
 			JaymosPowers.LOGGER.warn("Couldn't save the power guide's picture {}", name, e);
 		}

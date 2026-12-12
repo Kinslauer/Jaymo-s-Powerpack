@@ -11,7 +11,7 @@ import net.minecraft.client.player.LocalPlayer;
  * calls them with plain arguments: draw the page in a box, and pass it clicks and the wheel. The page is your own power's.
  */
 public final class GuideBridge {
-	private static final GuidePanel PANEL = new GuidePanel(() -> Minecraft.getInstance().screen);
+	private static final GuidePanel PANEL = new GuidePanel(() -> Minecraft.getInstance().gui.screen());
 
 	private GuideBridge() {
 	}
