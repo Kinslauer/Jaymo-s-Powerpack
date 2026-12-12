@@ -62,7 +62,8 @@ public final class BetterCombatClash {
 				SHARE.remove(player.getUUID());
 				return ComboClashCompat.NOT_OURS;
 			}
-			SHARE.put(player.getUUID(), share);
+			// (Hellish Quart picks) the manner fought in lands harder or lighter (combat.Manners)
+			SHARE.put(player.getUUID(), share * com.jaymospowers.combat.Manners.damage(player));
 			return blow.outOfDash() && player.onGround() ? ComboClashCompat.LUNGE : ComboClashCompat.THROWN;
 		}
 
@@ -93,6 +94,15 @@ public final class BetterCombatClash {
 	private static final java.util.List<Fiery> FIERY_GAUNTLET = java.util.List.of(new Fiery("fiery_gauntlet_attack_1", 4, 24.17F),
 		new Fiery("fiery_gauntlet_attack_2", 3, 24.17F), new Fiery("fiery_gauntlet_attack_3", 3, 24.17F), new Fiery("fiery_gauntlet_attack_4", 3, 24.17F));
 
+	/**
+	 * (Hellish Quart picks, 2026-12-12) the wrist cut and the hanging blow, our own clips, offered after Fiery's to swords
+	 * and rapiers (combat.QuartCuts): last, so no saved pick's number moves.
+	 */
+	private static final java.util.List<Fiery> QUART = java.util.List.of(new Fiery(com.jaymospowers.combat.QuartCuts.WRIST, 4, 12.0F),
+		new Fiery(com.jaymospowers.combat.QuartCuts.HANGING, 10, 22.0F));
+	private static final java.util.List<Fiery> FIERY_SWORD_QUART = java.util.stream.Stream.concat(FIERY_SWORD.stream(), QUART.stream()).toList();
+	private static final java.util.List<Fiery> FIERY_RAPIER_QUART = java.util.stream.Stream.concat(FIERY_RAPIER.stream(), QUART.stream()).toList();
+
 	/** The Fiery swings offered for {@code stack}'s kind of weapon, by the family Vanilla+ gives it ({@code CombatMode#family}). */
 	static java.util.List<Fiery> fiery(ItemStack stack) {
 		com.jaymospowers.combat.WeaponKind kind = com.jaymospowers.combat.WeaponKind.of(stack);
@@ -100,9 +110,10 @@ public final class BetterCombatClash {
 			return java.util.List.of();
 		}
 		return switch (kind) {
-			case SWORD -> FIERY_SWORD;
+			case SWORD -> FIERY_SWORD_QUART;
 			case GREATSWORD, AXE, MACE, HAMMER, STAFF, POLEARM, POLEHAMMER -> FIERY_GREATSWORD;
-			case RAPIER, SPEAR, DAGGER -> FIERY_RAPIER;
+			case RAPIER -> FIERY_RAPIER_QUART;
+			case SPEAR, DAGGER -> FIERY_RAPIER;
 			case FIST, CLAW -> FIERY_GAUNTLET;
 		};
 	}
@@ -231,7 +242,9 @@ public final class BetterCombatClash {
 				float upswing = net.minecraft.util.Mth.clamp(extra.peak() / extra.length(), 0.1F, 0.9F);
 				send(player, JaymosPowers.MOD_ID + ":" + extra.clip(), attributes.isTwoHanded(), false, impact / upswing, upswing, impact,
 					BetterCombatWeapons.reach(player, held));
-				return 1.0;
+				// (Hellish Quart picks) the wrist cut and the hanging blow (combat.QuartCuts)
+				com.jaymospowers.combat.QuartCuts.thrown(player, extra.clip());
+				return (double) com.jaymospowers.combat.QuartCuts.share(extra.clip());
 			}
 			if (picked != null) {
 				attack = attacks[picked];
@@ -239,7 +252,8 @@ public final class BetterCombatClash {
 				attack = attacks[finisher];
 			} else {
 				int step = STEP.merge(player.getUUID(), 1, Integer::sum) - 1;
-				int at = Math.floorMod(step, light);
+				// (Hellish Quart picks) the drunken sway's own swings come in no order (combat.Manners)
+				int at = com.jaymospowers.combat.Manners.drunk(player) ? player.getRandom().nextInt(light) : Math.floorMod(step, light);
 				// (the light blows are every attack but the finisher, wherever it stands)
 				attack = attacks[attacks.length == 1 || at < finisher ? at : at + 1];
 			}

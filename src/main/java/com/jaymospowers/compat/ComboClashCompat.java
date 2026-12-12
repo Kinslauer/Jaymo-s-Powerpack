@@ -375,6 +375,8 @@ public final class ComboClashCompat {
 			com.jaymospowers.power.darktide.DarktidePower.stir(player);
 			// (Hellish Quart picks) the first blow steps the way they hold, a feint step's real cut steps in (combat.StepBlows)
 			com.jaymospowers.combat.StepBlows.swung(player, blowNumber(player), lunge);
+			// (and the manner fought in steps around, rocks or lurches: combat.Manners)
+			com.jaymospowers.combat.Manners.swung(player, blowNumber(player), lunge);
 			if (lunge) {
 				com.jaymospowers.combat.AttackTells.tellYellow(player.level(), player, Math.max(1, m1Impact.getInt(state)));
 				// (the dash gives way to the dash attack's carry: combat.DashAttack)
