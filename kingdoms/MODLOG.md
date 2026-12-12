@@ -24564,3 +24564,10 @@ Andy (2026-12-11, clip): "ancient trader doesnt have a real boat". His answers o
 - **Severed head**: the raised parts of a face (heritage faces, beast ears, horns, halo, fins, the Stoneborn's stones, greenskin tusks) now come off with the head and sit on it where it lies, instead of hanging where the head was on the body. Same for a severed arm with its raised parts (`LostParts`, used by every Kingdoms head and arm layer).
 - **Headless body and corpse**: a body or Kitchen corpse that lost its head, or an arm, no longer shows that part's raised features floating in the air. A body split in half shows none on its cut head.
 - Built; not played.
+
+## 0.19.57 (2026-12-12): Life story: monster bloods hidden, their look text, one button style on MCA's editor (#3204)
+
+- **Look text**: the Swarm's, Hornkin's and Illager's first looks had no words, so the life story showed raw keys (`variant.jaymoskingdoms.illager_base`, `.desc`, `.trait`). They have a name, a line and a trait line now. Every other heritage already had them.
+- **Hidden bloods**: the story page's Heritage button and the creator's Life tab no longer step to a blood listed after the Dawnborn that no birthplace makes (Endborn, Dragonblood, Deepborn, Divine-born, Biobuilt, goblin and orc broods, Hollow, Swarm, Hornkin, Illager), so MCA's creator never shows one. A blood the story itself makes (the road's "of another blood") is still yours. Rubber-folk and Beastfolk keep their birthplaces and stay. (`LifeStoryScreen.pastDawnborn`)
+- **Buttons on MCA's editor and creator**: on the vanilla texture look every button is vanilla's (MCA's, the pack's flat ones like 3D hair and the Life tab's, the gene sliders); on the Reason look every button is the pack's flat plate, the added Back and Beard buttons included. (`McaEditorButtonMixin`, new `McaEditorButtonLookMixin`, `McaEditorSliderMixin`)
+- Built in CI; not played.
