@@ -102,6 +102,18 @@ Once AdamNew releases for 26.3, the pack switches to the official jar and this f
   reads through one caching context of its own thread (`surfaceAt` makes its own). The heights are the same (2,048
   columns checked against the old way, no difference), and a new world's first river region, which the spawn search
   waits for, went from about 9 minutes to under 1.5 on the cloud test host.
+- **River current looked up less often per mob** (server tick cost, Deck spark profile 2026-12-11: the push was 0.9%
+  of the server thread at sea, 0.7% of it `getRiverFlow`, since every fish and drowned at sea is in water):
+  `LivingEntityMixin.pushMobsInRiver` keeps each mob's last flow and the block it was looked up in, and looks it up
+  again only on entering water, on moving to another block (x, y or z) or every 4th tick (spread over mobs by entity
+  id). The push itself still applies every tick. Players look it up every tick as before. Vehicles and items keep
+  their every-tick lookup (their `getRiverFlow` share was too small to show in the profile). Not built or played yet.
+- **No river spawns asked for on ocean spots**: `SpawningEvents.riverSpawns` ran `getRiverFlow` for every water spot
+  the spawner tried (about 0.8% of the server thread at sea), although on the open sea it comes out zero (`lowlandFlow`
+  returns zero through `isOceanAt`). It now returns before `getRiverFlow` where `isOceanAt` is true (ocean-tagged,
+  blacklisted or "ocean"-named biome), so those spots keep the ocean's own mob list. Only change: where a mountain
+  river mouth, a flow zone or a flow-override block lies in an ocean biome, ocean mobs spawn there instead of river
+  ones. Not built or played yet.
 
 - **Lakes slope down to lower land instead of standing as a wall of water**: a lake column whose neighbour stood more
   than the lake's lip (3) below its surface, or more than `LAKE_HOLD_DEPTH` (8) in an open hollow, got neither water
