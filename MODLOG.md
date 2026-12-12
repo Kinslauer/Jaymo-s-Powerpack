@@ -14372,3 +14372,15 @@ Several powers could crash the server when one of their moves set off another in
 - A Prism's Crystal Wall (G) raised just before going through a portal now falls where it stands when its time is up. Before, the wall's blocks were remembered without their dimension, so it was "taken down" in the dimension you had gone to: the real wall stayed for good, and any amethyst blocks at the same spots on the other side were broken instead.
 - `Prism` remembers each wall's dimension and clears it there (the same idea Geode, its Ultimate, already used).
 - Built by CI; not played.
+
+## 0.33.42 (2026-12-12): A husk saved while digging under is buried when it loads, not frozen (#3187)
+
+- A husk that was saved during its one-second dig into the sand (a chunk unloading, an autosave before a crash, leaving the world) no longer comes back standing still for good. Before, it had its AI switched off but no buried tag yet, so nothing ever woke it, and hitting it did nothing to it either.
+- `HuskBurrow` tags a sinking husk (`jaymospowers.sinking`, kept in its save); one that loads with the tag finishes going under and waits buried as usual.
+- Built by CI; not played.
+
+## 0.33.43 (2026-12-12): A hooked fish saved mid-fight swims again after a crash (#3188)
+
+- A shark held on the line, or a fish grown to its weight while hooked, no longer stays that way if the game was saved during the fight and then crashed. Before, the shark's AI stayed off for good (frozen in the water) and the grown fish kept its bigger size.
+- `FishingReal` tags a hooked fish while the fight lasts (`jaymospowers.fish_held`, `jaymospowers.fish_grown`); one that loads with a tag and no fight gets its AI back and its normal size.
+- Built by CI; not played.
