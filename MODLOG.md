@@ -14559,3 +14559,9 @@ Several powers could crash the server when one of their moves set off another in
 - **Blood streaking down walls**: every drop of a big spray that hit a wall, and every pool lying by a ledge, started its own run down the face, so a pit wall filled with dozens of streaks and looked like blood pouring through the ground (Andy's screenshot of 2026-12-12). Now one face of one block carries at most 3 runs at a time; past that a splat stays a splat and a pool at the edge pours no new run.
 - `BloodWallMark.RUNS_PER_FACE`, `runsOn`, checked in `splat` and `edges`.
 - Built by the PR checks; not played.
+
+## 0.33.65 (2026-12-12): stealth kills on sleepers - any side, bed and camp (#3261)
+
+- **Stealth kills on sleepers**: anyone asleep, in a bed or lying or dozing at a Kingdoms camp, now shows the stealth kill prompt from any side (sleepers were left out since stealth kills came in). The kill plays one of three new over-the-bed moves: Across the Throat (blade), Never Woke (blunt) and Hand Over the Mouth (bare hand with Quiet Word). A sleeper never throws you off; the size limits are the same as awake targets. Quiet Word's choke no longer picks a sleeper.
+- Finishers (SL_BLADE, SL_BLUNT, SL_SNAP, asleep(), stealthKillable), FinisherPose (sleeper poses and reach), lang finishers.json and body_menu.json.
+- Built; not played.

@@ -24737,3 +24737,8 @@ Built in CI; not played.
 - Powers' ledge hang and climb on a ship's rail under sail go along with her: `PowersCompat#shipWalls` also hands Powers `PowersCompat#carrierAt` (`FreerunWalls.carrier`), which takes each point of the hold, as it was on her when you caught her rail, to where she's carried it since (her turns included).
 - Needs Powers' side (its own PR); nothing changes without Powers.
 - Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.19.79 (2026-12-12): camp sleepers can be stealth killed (#3261)
+
+- **Camp sleepers**: someone lying or dozing at a camp counts as asleep for Jaymo's Powers' stealth kills, so they can be taken from any side. CampNights shares its asleep check with Powers through Fabric's object share; nothing changes without Powers.
+- Built; not played.
