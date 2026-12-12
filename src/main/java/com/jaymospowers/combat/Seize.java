@@ -886,6 +886,7 @@ public final class Seize {
 		switch (kind) {
 			case RAPIER, DAGGER -> {
 				// run through: the whole edge and more, and the foe slides off the blade where it stands
+				blow(holder, BLOW_PUNCH);
 				holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 				release(holder, foe, state, ahead.x * 0.05, 0.0, ahead.z * 0.05);
 				float edge = (float) Math.max(1.0, holder.getAttributeValue(Attributes.ATTACK_DAMAGE));
@@ -894,6 +895,7 @@ public final class Seize {
 			}
 			case AXE -> {
 				// the beard hooked round the neck: dragged in and down at your feet, and left stunned there
+				blow(holder, BLOW_SLAM);
 				holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 				release(holder, foe, state, -ahead.x * HOOK_PULL, -SLAM_DOWN * 0.6, -ahead.z * HOOK_PULL);
 				foe.hurtServer(level, holder.damageSources().playerAttack(holder), fist(holder, Mth.lerp(power, SLAM_MIN, SLAM_MAX)));
@@ -904,6 +906,7 @@ public final class Seize {
 			}
 			case SWORD, GREATSWORD -> {
 				// the pommel in the face: rocked back and dazed
+				blow(holder, BLOW_PUNCH);
 				holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 				double speed = Mth.lerp(power, PUNCH_SPEED_MIN, PUNCH_SPEED_MAX) * 0.6;
 				release(holder, foe, state, ahead.x * speed, PUNCH_LIFT * 0.5, ahead.z * speed);
