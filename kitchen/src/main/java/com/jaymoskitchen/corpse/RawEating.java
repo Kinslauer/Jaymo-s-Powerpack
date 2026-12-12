@@ -31,10 +31,15 @@ import net.minecraft.world.phys.Vec3;
  * no meat in it (a villager, a player) gives rotten flesh, a piece a part, as a scavenger leaves of one. What isn't eaten is
  * still there to butcher. A rotting body always makes you sick; one burnt through is cooked and safe. Eating one of a
  * settlement's dead in its land is grave robbing to Jaymo's Kingdoms, a crime if seen ({@link CorpseEntity#robbed}).
+ * <p>
+ * Andy (2026-12-12): "the corpse eating should only be for small birds, and sequential i instantly devoured a whole sheep".
+ * Only a grown small bird with meat in it can be eaten now ({@link #smallBird}); anything bigger is butchered. Each of its
+ * pieces of meat goes down a mouthful at a time ({@link #MOUTHFULS}), the bird going bare a little with each, so a pigeon
+ * takes about ten seconds and not two.
  */
 public final class RawEating {
-	/** Ticks between bites, and the bites to each piece. */
-	static final int BITE_TICKS = 12, BITES_PER_PIECE = 3;
+	/** Ticks between bites, the bites to each mouthful, and the mouthfuls to each piece of meat. */
+	static final int BITE_TICKS = 16, BITES_PER_PIECE = 3, MOUTHFULS = 4;
 	/** How far from where you knelt you can be before you've stepped away (as the body menu's own). */
 	static final double STEP_OFF = 1.25;
 
@@ -50,6 +55,9 @@ public final class RawEating {
 		final boolean monster;
 		/** It had its own meat to eat (not a body with none, eaten as rotten flesh a piece a part). */
 		final boolean meaty;
+		/** Its pieces of meat when begun, and how many of them are eaten; mouthfuls into the next. */
+		final int pieces;
+		int ate, mouthfuls;
 
 		Session(CorpseEntity body, Vec3 at, long started, boolean own, boolean monster, boolean meaty) {
 			this.body = body;
@@ -59,6 +67,19 @@ public final class RawEating {
 			this.own = own;
 			this.monster = monster;
 			this.meaty = meaty;
+			int n = 0;
+			for (ItemStack stack : body.lootView()) {
+				if (monster ? stack.is(Items.ROTTEN_FLESH) : stack.has(DataComponents.FOOD)) {
+					n += stack.getCount();
+				}
+			}
+			this.pieces = Math.max(1, n);
+		}
+
+		/** How much of it is eaten, {@code bites} into this mouthful: the flesh goes from it a little at a time. */
+		float share(float bites) {
+			float piece = (mouthfuls + Math.min(1.0F, bites / BITES_PER_PIECE)) / MOUTHFULS;
+			return Math.min(0.99F, (ate + piece) / pieces);
 		}
 	}
 
@@ -69,8 +90,25 @@ public final class RawEating {
 
 	/** Whether {@code player} could begin eating {@code body} raw now (the menu's row; the tap). */
 	static boolean offered(ServerPlayer player, CorpseEntity body) {
-		return !player.isSpectator() && body.lyingLoose() && body.isFleshForDevourer() && !body.handSized()
+		return !player.isSpectator() && body.lyingLoose() && body.isFleshForDevourer() && smallBird(body)
 			&& CorpseEntity.carriedBy(player) == null && CorpseEntity.draggedBy(player) == null && hungry(player, body);
+	}
+
+	/**
+	 * A grown small bird with its meat still in it (a pigeon, a parrot, a crow, a chicken): the only body eaten raw. Not a
+	 * chick, with no meat on it, and not a big bird ({@link Corpses#BIG_BIRD_WIDTH}: a crane, an emu), which is butchered.
+	 */
+	static boolean smallBird(CorpseEntity body) {
+		var type = body.sourceType();
+		if (!Corpses.isBird(type) || !body.grown() || body.isHostile()) {
+			return false;
+		}
+		var size = type.getDimensions();
+		float scale = body.bodyScale();
+		if (size.width() * scale >= Corpses.BIG_BIRD_WIDTH || size.height() * scale >= Corpses.BIG_BIRD_HEIGHT) {
+			return false;
+		}
+		return body.lootView().stream().anyMatch(stack -> stack.has(DataComponents.FOOD));
 	}
 
 	/** Room for another piece of {@code body}: hungry, or room in the stomach for it. */
@@ -154,7 +192,8 @@ public final class RawEating {
 			stop(player);
 			return false;
 		}
-		float fill = (Math.min(body.biteCount(), BITES_PER_PIECE - 1) + into / (float) BITE_TICKS) / BITES_PER_PIECE;
+		// the bar: the whole of it, from the first bite to the last
+		float fill = Math.min(1.0F, s.share(Math.min(body.biteCount(), BITES_PER_PIECE - 1) + into / (float) BITE_TICKS) / 0.99F);
 		HudBars.hold(player, "eat_raw", fill, HudBars.RED, Component.translatable("bar.jaymoskitchen.eating_raw", body.getDisplayName()), true);
 		return true;
 	}
@@ -165,10 +204,17 @@ public final class RawEating {
 		Vec3 in = body.position().subtract(player.position()).multiply(1.0, 0.0, 1.0);
 		in = in.lengthSqr() < 1.0E-4 ? Vec3.ZERO : in.normalize();
 		Gnawing.kneel(player, body, Gnawing.BITE);
-		int bites = Scavengers.chew(level, player, body, in, BITES_PER_PIECE, SoundSource.PLAYERS);
+		int bites = Scavengers.chew(level, player, body, in, BITES_PER_PIECE, SoundSource.PLAYERS, s.share(body.biteCount() + 1));
 		if (bites < BITES_PER_PIECE) {
 			return true;
 		}
+		if (++s.mouthfuls < MOUTHFULS) {
+			// a mouthful, swallowed: on to the next of the same piece
+			body.resetBites();
+			return true;
+		}
+		s.mouthfuls = 0;
+		s.ate++;
 		// a piece: a limb (or the belly, or the head) comes away with it; with none left, off the trunk
 		int part = body.nextPart(player);
 		if (part != 0) {

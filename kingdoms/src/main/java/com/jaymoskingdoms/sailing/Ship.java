@@ -184,6 +184,14 @@ public final class Ship extends Entity {
 	static final AttachmentType<Map<String, Float>> LAID = AttachmentRegistry.create(JaymosKingdoms.id("laid_lines"),
 		builder -> builder.persistent(com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING, com.mojang.serialization.Codec.FLOAT)));
 	public static final float AS_SHE_LIES = -1.0F;
+	/**
+	 * On each level: the helm (packed) of a boat the world made → the box she is cast off within. A ship moored among
+	 * other pieces of the same place (a raft town's ships, joined to its floating walks, {@link com.jaymoskingdoms.TidalTowns})
+	 * takes only her own blocks when she casts off, not the walks and the rest of the town.
+	 */
+	static final AttachmentType<Map<String, net.minecraft.world.level.levelgen.structure.BoundingBox>> BOUNDS = AttachmentRegistry.create(
+		JaymosKingdoms.id("ship_bounds"), builder -> builder.persistent(com.mojang.serialization.Codec.unboundedMap(com.mojang.serialization.Codec.STRING,
+			net.minecraft.world.level.levelgen.structure.BoundingBox.CODEC)));
 	public static final AttachmentType<List<Shown>> SHOWN = AttachmentRegistry.create(JaymosKingdoms.id("ship_shown"),
 		builder -> builder.syncWith(Shown.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all()));
 	/** (0.7.42) The most crew aboard one ship. */
@@ -393,6 +401,25 @@ public final class Ship extends Entity {
 		level.setAttached(LAID, Map.copyOf(all));
 	}
 
+	/** The boat whose helm is at {@code helm} casts off within {@code box} only ({@link #BOUNDS}). */
+	public static void boundTo(ServerLevel level, BlockPos helm, net.minecraft.world.level.levelgen.structure.BoundingBox box) {
+		Map<String, net.minecraft.world.level.levelgen.structure.BoundingBox> all = new HashMap<>(level.getAttachedOrElse(BOUNDS, Map.of()));
+		all.put(Long.toString(helm.asLong()), box);
+		level.setAttached(BOUNDS, Map.copyOf(all));
+	}
+
+	/** The box the boat whose helm is at {@code helm} casts off within, forgotten there if {@code take}; null if none. */
+	private static net.minecraft.world.level.levelgen.structure.@Nullable BoundingBox bound(ServerLevel level, BlockPos helm, boolean take) {
+		Map<String, net.minecraft.world.level.levelgen.structure.BoundingBox> all = level.getAttachedOrElse(BOUNDS, Map.of());
+		net.minecraft.world.level.levelgen.structure.BoundingBox box = all.get(Long.toString(helm.asLong()));
+		if (box != null && take) {
+			Map<String, net.minecraft.world.level.levelgen.structure.BoundingBox> rest = new HashMap<>(all);
+			rest.remove(Long.toString(helm.asLong()));
+			level.setAttached(BOUNDS, Map.copyOf(rest));
+		}
+		return box;
+	}
+
 	/** The lines of the boat whose helm is at {@code helm}, now she casts off (forgotten there), or null if she has none. */
 	private static @Nullable Float takeLaid(ServerLevel level, BlockPos helm) {
 		Map<String, Float> all = level.getAttachedOrElse(LAID, Map.of());
@@ -424,10 +451,11 @@ public final class Ship extends Entity {
 		}
 		// every block joined to the helm (water and loose plants are where the hull ends); a wreck joined to the sea bed
 		// is searched again stopping at the ground she lies on (salvage: a vanilla shipwreck, pumped out and patched)
-		Object search = joined(level, helm, false);
+		var within = bound(level, helm, false);
+		Object search = joined(level, helm, false, within);
 		boolean salvage = false;
 		if (search instanceof String && !"ship.jaymoskingdoms.finish_frame".equals(search)) {
-			Object wreck = joined(level, helm, true);
+			Object wreck = joined(level, helm, true, within);
 			if (wreck instanceof List<?>) {
 				search = wreck;
 				salvage = true;
@@ -580,12 +608,15 @@ public final class Ship extends Entity {
 				level.setBlock(p, water, quiet);
 			}
 		}
+		bound(level, helm, true);
 		level.addFreshEntity(ship);
 		Berths.castOff(level, ship, heads);
 		if (player != null) {
 			player.startRiding(ship);
 			level.playSound(null, helm, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 1.0F, 0.6F);
 			level.playSound(null, helm, afloat ? SoundEvents.BOAT_PADDLE_WATER : SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.4F, 0.7F);
+			// (a raft town's own ship sailed off is taken from it)
+			com.jaymoskingdoms.TidalTowns.sailedOff(level, helm, player);
 		}
 		return ship;
 	}
@@ -593,9 +624,11 @@ public final class Ship extends Entity {
 	/**
 	 * Every block joined to the helm at {@code helm} (water and loose plants are where a hull ends), or why not (a lang key):
 	 * too big, too long, an unfinished build kit, or run into the land. A {@code wreck} is searched only as far as the ground
-	 * she lies on (sand, gravel, clay, earth, stone, coral, ice): a vanilla shipwreck on the sea bed.
+	 * she lies on (sand, gravel, clay, earth, stone, coral, ice): a vanilla shipwreck on the sea bed. Nothing outside
+	 * {@code within} counts as hers, where she has such a box ({@link #BOUNDS}).
 	 */
-	private static Object joined(ServerLevel level, BlockPos helm, boolean wreck) {
+	private static Object joined(ServerLevel level, BlockPos helm, boolean wreck,
+		net.minecraft.world.level.levelgen.structure.@Nullable BoundingBox within) {
 		List<BlockPos> found = new ArrayList<>();
 		LongOpenHashSet seen = new LongOpenHashSet();
 		ArrayDeque<BlockPos> open = new ArrayDeque<>();
@@ -620,7 +653,7 @@ public final class Ship extends Entity {
 			for (Direction d : Direction.values()) {
 				BlockPos q = p.relative(d);
 				BlockState there = level.getBlockState(q);
-				if (seen.add(q.asLong()) && part(there)) {
+				if (seen.add(q.asLong()) && part(there) && (within == null || within.isInside(q))) {
 					if (there.getBlock() instanceof ShipFrameBlock) {
 						return "ship.jaymoskingdoms.finish_frame";
 					}

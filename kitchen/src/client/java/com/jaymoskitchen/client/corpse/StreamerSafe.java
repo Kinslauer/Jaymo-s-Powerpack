@@ -6,8 +6,9 @@ import java.lang.invoke.MethodType;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Whether this player has streamer safe on (Jaymo's Powers' {@code BloodSettings.streamerSafe()}, by name; never without
- * Powers): gibs aren't drawn, bodies are drawn whole and rot doesn't show bare bone.
+ * Whether this player has streamer safe on (Jaymo's Powers' {@code BloodSettings.streamerSafe()}, by name), or has switched
+ * the Kitchen's own gore off ({@link com.jaymoskitchen.pw.client.ViewToggles#gore}, for a pack without Powers): gibs aren't
+ * drawn and don't drip, bodies are drawn whole and rot doesn't show bare bone.
  */
 public final class StreamerSafe {
 	private static @Nullable MethodHandle safe;
@@ -17,6 +18,9 @@ public final class StreamerSafe {
 	}
 
 	public static boolean on() {
+		if (!com.jaymoskitchen.pw.client.ViewToggles.gore()) {
+			return true;
+		}
 		if (!looked) {
 			looked = true;
 			try {

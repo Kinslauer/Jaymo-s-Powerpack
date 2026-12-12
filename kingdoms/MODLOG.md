@@ -24564,3 +24564,124 @@ Andy (2026-12-11, clip): "ancient trader doesnt have a real boat". His answers o
 - **Severed head**: the raised parts of a face (heritage faces, beast ears, horns, halo, fins, the Stoneborn's stones, greenskin tusks) now come off with the head and sit on it where it lies, instead of hanging where the head was on the body. Same for a severed arm with its raised parts (`LostParts`, used by every Kingdoms head and arm layer).
 - **Headless body and corpse**: a body or Kitchen corpse that lost its head, or an arm, no longer shows that part's raised features floating in the air. A body split in half shows none on its cut head.
 - Built; not played.
+
+## 0.19.57 (2026-12-12): Life story: monster bloods hidden, their look text, one button style on MCA's editor (#3204)
+
+- **Look text**: the Swarm's, Hornkin's and Illager's first looks had no words, so the life story showed raw keys (`variant.jaymoskingdoms.illager_base`, `.desc`, `.trait`). They have a name, a line and a trait line now. Every other heritage already had them.
+- **Hidden bloods**: the story page's Heritage button and the creator's Life tab no longer step to a blood listed after the Dawnborn that no birthplace makes (Endborn, Dragonblood, Deepborn, Divine-born, Biobuilt, goblin and orc broods, Hollow, Swarm, Hornkin, Illager), so MCA's creator never shows one. A blood the story itself makes (the road's "of another blood") is still yours. Rubber-folk and Beastfolk keep their birthplaces and stay. (`LifeStoryScreen.pastDawnborn`)
+- **Buttons on MCA's editor and creator**: on the vanilla texture look every button is vanilla's (MCA's, the pack's flat ones like 3D hair and the Life tab's, the gene sliders); on the Reason look every button is the pack's flat plate, the added Back and Beard buttons included. (`McaEditorButtonMixin`, new `McaEditorButtonLookMixin`, `McaEditorSliderMixin`)
+- Built in CI; not played.
+
+## 0.19.58 (2026-12-12): Illager-born: what's held stays in the hand (#3209)
+
+- **Floating sword**: an illager-born body (the life story's figure, MCA's editor figure, a player in the world) was posed again on its own when drawn, while the sword was drawn from the player's hidden arm with every swing and stance on it (Better Combat's attacks, the armed stance, the figure's swings). The illager's arm stayed and the sword moved through the air. The illager body now takes the player's own pose from the layers, bone for bone, before the lean is laid on its legs. (`IllagerPlayerBody.follow`, `ModelPoses.after`)
+- **Grip at the illager's size**: the body is drawn back from the player's height to the illager's own about the feet; what's held is drawn back the same way, so the grip sits in the smaller hand. (`IllagerPlayerBody.drawnBack`, new `IllagerItemInHandLayerMixin`)
+- Built in CI; not played.
+
+## 0.19.59 (2026-12-12): Life story: monster births leave the birthplace page, the "Raised by another people" card keeps three (#3206)
+
+- **Birthplace page**: the orc's war camp, the goblin's warren, the Hornkin's war fort and the illager's outpost are no longer listed, and the server refuses one sent as a birthplace or picked over it. Rubber-folk's fair and the woken bloods stay. (`LifeStoryScreen.woken`, `RaisedPeoples.vileBlood`, `RaisedPeoples.bornOpen`)
+- **Raised by another people**: the card's page lists the half-orc, the goblin-raised and the Scalebound only; born an orc, a goblin, a Hornkin or an illager is gone from it. Meeting a Hornkin or an illager no longer opens the card or shows a toast. (`RaisedPeoples.People.vile`, `RaisedPeoples.pick`, `RaisedPeoples.peopleDeeds`, `LifeStoryScreen.peopleRows`)
+- A start as one of those four peoples comes back as the Vile soul pick in a later change.
+- Built in CI; not played.
+
+## 0.19.60 (2026-12-12): Life story: Vile soul, a harder life pick to be born an orc, a goblin, a Hornkin or an illager (#3210)
+
+- **Harder life choices**: a new "Vile soul" row of its own (no points, no flaw slot). Leave all to fate and skip the story clear it. (`Flaws.VILE`, `LifeStoryScreen.VILE_CHOICE`)
+- **Summary**: with Vile soul ticked, "On to your looks" reads "On to the road": the look and heritage buttons go, MCA's creator is skipped, and the road page opens on the Vile soul card (Hard, no coin). Without MCA it opens the road page the same way. (`LifeStoryScreen.forward`, `LifeStoryScreen.vileCard`, `LifeStory` Live receiver)
+- **Which vile soul?**: the card's next page, laid out like "Which blood?", lists the orc, goblin, Hornkin and illager births, all open to everyone, and ends on "Live this life". You are born that people with a look drawn at random and wake among them, as the Raised card's births did. (`RaisedPeoples.pickVile`, `RaisedPeoples.anyLook`, `LifeStory.Start.VILE_SOUL`, `Start.setsOutAs`)
+- The Vile soul card shows only with the tick, and the server refuses it without the tick (and the tick without it). The childhood, raising and calling answers still give their points and class.
+- Built in CI; not played.
+
+## 0.19.61 (2026-12-12): ops see locked starts locked again (#3205)
+
+- **Life story**: being an op no longer opens any start. An op sees the same locked starts as any player (the "Locked" count and greyed cards on "What sets you on the road now?"), and the server refuses them the same way (`RoadLocks.allowed`, `RoadLocks.opened`). The op check `RoadLocks.op` is gone.
+- The peoples on "Raised by another people" and the havens on "Born in a haven" no longer open for ops either (`RaisedPeoples.open`, `RaisedPeoples.havenOpen`).
+- `/kingdom roads unlock <start|all>` still opens starts for everyone (including those two cards' peoples and havens), and `/kingdom roads lock` still shuts them.
+- Built; not played.
+
+## 0.19.62 (2026-12-12): Bugs and mice no longer freeze the server in new land or open loot chests (#3211)
+
+- **Freezes at sea**: the bugs-and-mice spawner (every 5 s round each player) read land beside the player that was still
+  being made, so sailing into new land the server sat 3-5 s waiting for it. Crickets, snails, moles and roaches now only
+  pick spots on land that is made and loaded (their biome read without loading land), and a mouse only comes out
+  beside a store whose side is loaded.
+- **Loot chests stay unrolled**: looking for grain, mice read every chest and barrel near the player, which rolled the
+  loot of structure chests nobody had opened (a shipwreck's treasure map then searched far land for its treasure, and
+  the chest's update loaded neighbouring land). A store whose loot isn't rolled yet is now passed over.
+- `SmallLife.groundNear`, `roaches`, `stores`. Built; not played.
+
+## 0.19.63 (2026-12-12): The Traveller's Journal gets a Bestiary tab (#3213)
+
+- **Bestiary, the tenth tab** (Andy's pick): fish and beasts in one list, read the same way as People, Places and Secrets (a row each on the left, the pressed one's lines beside it).
+- **Fish**: with Jaymo's Powers loaded, the fish log it keeps is shown here (the old Fisher's Journal is gone): fish a scrap told of but not yet caught, a page on your fishing, then each kind caught with its best, bait, water and hours. Read it without the Angler perk.
+- **Beasts**: the same lines as the Greasy Bestiary, as far as you've learned them: goblin and orc kinds, each monster kind's members you've met (how they fight once slain, what they fear once told), and what tales taught. Nothing you haven't met is listed. The Greasy Bestiary itself is unchanged.
+- **Angler perk text** no longer mentions a fishing journal; it still unlocks proper rods and selling your catch by weight.
+- Classes: Crumbs (BESTIARY, written fresh when the journal opens), Bestiary#journalNotes, PowersCompat#fishNotes, client JournalScreen.
+- Built in CI; not played.
+
+## 0.19.64 (2026-12-12): The Traveller's Journal starts worn, except on hard roads (#3215)
+
+- **Worn in the charm slot** (Andy's pick): a new life story's journal goes straight into Jaymo's Powers' charm bauble slot, so it opens on M without taking a pack slot. If the charm slot is already taken (or Powers isn't loaded), it goes in the pack as before. The same holds for the one-time journal a player gets on joining after their story.
+- **None on a hard start**: a road marked Hard, Very Hard or Cruel starts with no journal at all; craft one from a book and a map. Fate goes by the road it actually lands on.
+- Classes: Journal (handOut, withhold), LifeStory (hard), PowersCompat#wearCharm.
+- Built in CI; not played.
+
+## 0.19.65 (2026-12-12): hail and talk emotes acted out (#3214)
+
+- **Wave, Rude gesture and Bow now move your body** when Jaymo's Powers is there, everyone seeing it, the words kept as the bubble: the Hails wheel's Wave plays the ] wheel's wave; Rude gesture plays the slight its line says (a thumb to the nose, a spit at their feet, a sneering wave off); the plain right click on a ruler you don't know (the "Bow" on the talk wheel) bows, as the ] wheel's Bow does, and the ruler takes it as that bow. Laugh already laughed. Without Powers nothing changes.
+- Classes: `PowersCompat` (`emote`, the emote kinds; `laugh` goes through it), `Hails`, `Conversations`.
+- Built by CI; not played. Unchecked: that the bow plays as the talk menu opens, and the ruler's regard for it.
+
+## 0.19.66 (2026-12-12): Tidal Towns' ship villages float at the higher sea (#3216)
+
+- **Sunk ship villages** (Andy's clip of Falham: the whole fleet of a Tidal Towns village stood upright under the sea, decks 4 to 6 blocks down, only the masts out): in a One Dimension world the generator that places structures still answers with the old sea, so the village was built for it and sank the 8 blocks the sea rose. A ship village whose water stood lower than the raised sea, by no more than that rise, is now lifted onto it (`HighSeaStructureMixin`, `HighSea.top`).
+- In an ordinary world with the higher sea, the rule that keeps villages off drowned land turned every ship village away (all of them stand over open sea), so none was made. Tidal Towns' villages are now let through; they already stood on the raised sea there.
+- Only new chunks: a village already made stays where it is.
+- Built and compile-checked; not played. Not checked in a world: that the structure generator in a One Dimension world really sees the old sea (the tides found that its settings don't match the water, which fits Falham sinking exactly the rise).
+
+## 0.19.67 (2026-12-12): Moog's sea boats get their helm in a One Dimension world (#3217)
+
+- **No helm on Moog's boats in a stacked world**: every crewed boat Moog's Ocean Structures floats should get a ship's helm, but her deck was looked for just above the level's own sea level, which in a One Dimension world is the Cloud Sea's (far below the boat), so no deck was ever found and she got none. The ancient trader's raft had the same fault. Both now read the sea's level from the water round the boat (`seas/SeaTop`: the top of the water in columns just outside her, the height at least 3 agree on). An ordinary world keeps the level's own sea level, so nothing changes there.
+- The "no helm" log lines and the boat inspector now give the sea level read from the water (the inspector also gives the level's own).
+- Only boats loaded from now on; one already rigged with no helm is looked at again when she next loads, as before.
+- Built and compile-checked; not played. Not done: Kingdoms' other uses of the level's own sea level (fleets, fishers, pirate coves) are unchanged.
+
+## 0.19.68 (2026-12-12): The pedlar stops selling the Greasy Bestiary (#3218)
+
+- **No more Greasy Bestiary at the goblin pedlar** (Andy's pick): its pages are in the Traveller's Journal's Bestiary tab now, so the book only repeated them. A copy already bought still opens and reads.
+- Classes: Pedlars, Bestiary (doc only).
+- Built in CI; not played.
+
+## 0.19.69 (2026-12-12): a raft town's ships get helms, and sailing one off is theft (#3219)
+
+- **Helms**: every ship of a Tidal Towns ship village that has a sail now gets a helm on her deck, the same way Moog's sea boats get theirs, so she can be sailed like any other ship. A piece counts as a ship with a sail when at least 2 columns of it hold 4 or more blocks of wool (or a ship's sail) stacked above the sea; walks, rafts and houses get none. Each ship is rigged once, as soon as all of her chunks are made (Andy's picks, 2026-12-11).
+- **Casting off**: a town's ship takes only her own blocks with her (her own piece of the town), not the floating walks she's moored to and the rest of the town, and she keeps the waterline she lies at.
+- **Theft**: sailing one of the town's ships away counts as theft from the town, the same as taking from its chests: if its people see it, the town thinks less of you and its guards come after you; if nobody sees, it may be found out later. Nothing happens if the town has fallen or was never founded, or if you may take from its stores.
+- Only towns whose ships are made from now on. No chat text, no command.
+- Classes: `TidalTowns` (rig, sailed, sailedOff, RIGGED, register), `sailing/Ship` (BOUNDS, boundTo, cast off within a bound, calls TidalTowns.sailedOff), `JaymosKingdoms` (register call).
+- Built; not played. Not checked in a world: whether Tidal Towns' sails are wool (the sail test depends on it; the server log names each ship it rigged and what it set), and whether a ship cast off with her own piece leaves a clean gap in the walks.
+
+## 0.19.70 (2026-12-12): NPC animations keep showing after a blended change (#3223)
+
+- When an NPC's animation changed with a blend, the blend was set up as a fade out, and the animation library never
+  takes a fade out off again. Once it had run longer than the clip playing, it hid that clip and every one after it on
+  that NPC. Kitchen's combat mode had the same fault (Andy, clip 2026-12-11 21-39-30).
+- Now the next clip blends in from where the last one left the body, and the blend is taken off once it's done.
+- Built; not tested in game.
+
+## 0.19.71 (2026-12-12): Fewer starfish, urchins, jellyfish and Fish of Thieves fish; slower sea refill; three Hostile Mobs abilities off (#3226)
+
+- **Sea life thinned** (Andy 2026-12-11, to cut server work while sailing): starfish and sea urchins come out about a
+  quarter as often (one new chunk in four keeps them; the spawner refills one try in four, and not where one is already
+  within 64 blocks), and nothing takes their place. Jellyfish and every Fish of Thieves fish are about half as common;
+  other fish and swimmers fill the room, so the sea still looks full. Those already out stay.
+  `seas/SeaFloorThinning`, `mixin/tweaks/SeaFloorSpawnMixin`, `wild/Thinning`.
+- **The sea refills half as fast**: fish, squid, dolphins and other water mobs are spawned on every other tick per chunk.
+  How many the sea holds is unchanged. `mixin/tweaks/SeaRefillMixin`.
+- **Hostile Mobs Improve Over Time**: levelled skeletons no longer swap their bow for a sword, spiders no longer trample
+  crops, and zoglins lose their corruption auras (its own switches, held off every 5 s). Every other ability still grows
+  with the world tier. `HostileMobsTiers`.
+- Harsh-land monster caps keep their band answer per level instead of asking by reflection every pass (same result).
+  `HarshLands.capSteps`.
+- Built; not played.

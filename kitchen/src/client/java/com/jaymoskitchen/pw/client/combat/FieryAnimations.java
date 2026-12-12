@@ -85,7 +85,11 @@ final class FieryAnimations {
 			layer.forceAnimationReset();
 			if (previous != null && previous.fade() > 0 && animation != null) {
 				// Fiery's 0.2 s blend out belongs to the finishing parry, not to the stance replacing it.
-				layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeOut(previous.fade(), EasingType.LINEAR), animation);
+				// (a fade in from where the last clip left the body, which the library drops once it's done. A fade out was
+				// never dropped: it stayed on the layer and, once it ran past the new clip's length, hid that clip and every
+				// one after it. So after a swing or two the stance and the swings stopped showing; Andy, Vanilla+ clip
+				// 2026-12-11 21-39-30)
+				layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(previous.fade(), EasingType.LINEAR), animation);
 			} else {
 				layer.stopTriggeredAnimation();
 				layer.stop();

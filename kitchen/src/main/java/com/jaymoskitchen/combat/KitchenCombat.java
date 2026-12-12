@@ -16,7 +16,7 @@ public final class KitchenCombat {
 		"armory.Lodged", "combat.Armed", "combat.Bash", "combat.BeastMoments", "combat.BladeStyle", "combat.CombatMode", "combat.CombatStance",
 		"combat.FieryCombat", "combat.Flourish", "combat.Grip", "combat.Grounded", "combat.Guard", "combat.GuardStances",
 		"combat.HeavyHold", "combat.HitStreak", "combat.PassiveBlocks", "combat.Poise", "combat.ReflexBlock", "combat.Seize",
-		"combat.Stagger", "combat.StringPicks", "combat.Tempo", "combat.Vulnerable", "core.LockOn", "mortal.AirCombo",
+		"combat.Stagger", "combat.StringPicks", "combat.Tempo", "combat.Vulnerable", "core.Dismember", "core.LockOn", "mortal.AirCombo",
 		"power.darktide.DarktideStatus",
 	};
 
@@ -51,6 +51,7 @@ public final class KitchenCombat {
 		com.jaymoskitchen.pw.armory.ThrownWeapon.register();
 		com.jaymoskitchen.pw.armory.Lodged.init();
 		com.jaymoskitchen.pw.combat.WeaponThrow.init();
+		com.jaymoskitchen.pw.combat.ItemToss.init();
 		// (Vanilla+ executions) finishing a foe on the ground and low, or one whose posture is broken
 		com.jaymoskitchen.pw.core.finisher.Finishers.register();
 		com.jaymoskitchen.pw.combat.SwapString.init();
@@ -85,6 +86,8 @@ public final class KitchenCombat {
 		// once the launcher has thrown a foe up: the juggle, the slam, the enemy step and the air dash; and the falling attacks
 		com.jaymoskitchen.pw.mortal.AirCombo.init();
 		com.jaymoskitchen.pw.mortal.FallingAttacks.init();
+		// (Vanilla+, Andy's pick) a blade takes heads, arms and legs off mobs built like people (Powers' severing, slimmed)
+		com.jaymoskitchen.pw.core.Severing.init();
 		for (String holder : HOLDERS) {
 			try {
 				Class.forName("com.jaymoskitchen.pw." + holder, true, KitchenCombat.class.getClassLoader());

@@ -72,7 +72,16 @@ public final class Flaws {
 
 	/** The switches, a bit each. */
 	public static final int WARY = 1, HUNTED = 2, RAGS = 4, NOTHING = 8;
-	private static final int ALL_SWITCHES = WARY | HUNTED | RAGS | NOTHING;
+	/**
+	 * (Andy 2026-12-12, "vile soul") Born a monster: the looks are skipped (its look is drawn at random), and the road is the
+	 * Vile soul's card, whose page picks the orc, the goblin, the Hornkin or the illager ({@link LifeStory.Start#VILE_SOUL}).
+	 * Its own row, no flaw slot, no points. Kept in {@link #PENDING} until the road lands, so the road told after MCA's
+	 * creator knows it ({@link #vile}).
+	 */
+	public static final int VILE = 16;
+	/** The key the story screen is sent (with the open roads) while a Vile soul's road is still to be told. */
+	public static final String VILE_KEY = "vile_soul.ticked";
+	private static final int ALL_SWITCHES = WARY | HUNTED | RAGS | NOTHING | VILE;
 	private static final int ALL_FLAWS = (1 << Flaw.values().length) - 1;
 	/** The attribute slots of {@link #GIVEN_UP}: one a stat, then the foundling's free point. */
 	private static final int SLOTS = Stats.Stat.values().length + 1;
@@ -125,7 +134,7 @@ public final class Flaws {
 		} else {
 			player.setAttached(TAKEN, List.copyOf(taken));
 		}
-		int hard = switches & (WARY | HUNTED | RAGS);
+		int hard = switches & (WARY | HUNTED | RAGS | VILE);
 		if (hard == 0) {
 			player.removeAttached(PENDING);
 		} else {
@@ -163,6 +172,12 @@ public final class Flaws {
 	}
 
 	// ---- reading -----------------------------------------------------------------------------------------------------
+
+	/** Whether {@code player} ticked Vile soul for this life (the road not yet landed). */
+	public static boolean vile(Player player) {
+		Integer pending = player.getAttached(PENDING);
+		return pending != null && (pending & VILE) != 0;
+	}
 
 	/** Whether {@code player} took {@code flaw}. */
 	public static boolean has(Player player, Flaw flaw) {

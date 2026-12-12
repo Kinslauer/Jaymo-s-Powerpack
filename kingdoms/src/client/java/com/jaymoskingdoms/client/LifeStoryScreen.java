@@ -524,7 +524,41 @@ final class LifeStoryScreen extends Screen {
 	 * realm to stand ({@code LifeStory#NOBLE_OWED}).
 	 */
 	private static boolean open(Answer a) {
-		return a.offered() && a.fits(bornAs()) && earned(a) && woken(a) && !otherFaith(a) && havenMet(a);
+		return a.offered() && a.fits(bornAs()) && earned(a) && woken(a) && !otherFaith(a) && havenMet(a) && vileFits(a);
+	}
+
+	/**
+	 * (Andy 2026-12-12, "flow=road") With Vile soul ticked the Vile soul's card is the only road, and without it that card is
+	 * never one ({@link Flaws#VILE}).
+	 */
+	private static boolean vileFits(Answer a) {
+		return a.start() == null || vileRoad(a) == vile();
+	}
+
+	/** Whether this life is a Vile soul's: ticked on the story page, or (the road told after) as the server says it was. */
+	static boolean vile() {
+		return roadOnly() ? unlockedRoads.contains(Flaws.VILE_KEY) : !draft.explicit && (draft.switches & Flaws.VILE) != 0;
+	}
+
+	/** {@code road} is the Vile soul's card, whose page picks the monster you are born. */
+	private static boolean vileRoad(@Nullable Answer road) {
+		return road != null && road.start() == LifeStory.Start.VILE_SOUL;
+	}
+
+	/** The Vile soul's card on the road page, as an index into the road's answers (-1: none). */
+	private static int vileCard() {
+		List<Answer> roads = Question.ROAD.answers();
+		for (int i = 0; i < roads.size(); i++) {
+			if (vileRoad(roads.get(i))) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/** A Vile soul's road and its people are picked: the story can be lived. */
+	private static boolean vileDone() {
+		return vileRoad(picked(Question.ROAD)) && peopleOpen(draft.people);
 	}
 
 	/** (Andy 2026-12-11) The "Born in a haven" card asks that one of your own blood has been met (or ops opened it). */
@@ -550,24 +584,17 @@ final class LifeStoryScreen extends Screen {
 			: cls.options.indexOf(faith.patron().key);
 	}
 
-	/** (0.7.501) Whether a birthplace's blood is one this player may be born to: an earned one (the Bio-built's vats) only once woken. */
+	/**
+	 * (0.7.501) Whether a birthplace's blood is one this player may be born to: an earned one (the Bio-built's vats) only once
+	 * woken. (Andy 2026-12-12, "hide=monsters") never the orc's war camp, the goblin's warren, the Hornkin's war fort or the
+	 * illager's outpost: those four leave the birthplace page ({@code RaisedPeoples#vileBlood}).
+	 */
 	private static boolean woken(Answer a) {
 		Minecraft mc = Minecraft.getInstance();
-		return a.heritage() == null || mc.player == null || Heritage.unlocked(mc.player, a.heritage()) || peopleBorn(a.heritage());
-	}
-
-	/**
-	 * (Andy 2026-12-11, round 3 "peoplebirth", "gobbirth2") A people's birthplace is open once that people is met (an orc, a
-	 * Hornkin, an illager), the goblin's warren once the monster-born's road is ({@code RaisedPeoples#bornOpen}).
-	 */
-	private static boolean peopleBorn(Heritage.Kind kind) {
-		return switch (kind) {
-			case ORC -> unlockedRoads.contains(RaisedPeoples.PEOPLE_KEY + RaisedPeoples.People.ORC.key());
-			case HORNKIN -> unlockedRoads.contains(RaisedPeoples.PEOPLE_KEY + RaisedPeoples.People.HORNKIN.key());
-			case ILLAGER -> unlockedRoads.contains(RaisedPeoples.PEOPLE_KEY + RaisedPeoples.People.ILLAGER.key());
-			case GOBLIN -> unlockedRoads.contains(RoadLocks.key(LifeStory.Start.MONSTERBORN));
-			default -> false;
-		};
+		if (RaisedPeoples.vileBlood(a.heritage())) {
+			return false;
+		}
+		return a.heritage() == null || mc.player == null || Heritage.unlocked(mc.player, a.heritage());
 	}
 
 	/**
@@ -618,7 +645,9 @@ final class LifeStoryScreen extends Screen {
 		if (s.question == null) {
 			// (0.7.349) a road that's no longer open (the birthplace changed under it) has to be picked again
 			Answer road = picked(Question.ROAD);
-			if (road != null && !open(road)) {
+			// (Andy 2026-12-12) a Vile soul's road isn't told yet: "On to the road" puts its card in place of any picked before
+			boolean roadAhead = vile() && !vileDone();
+			if (road != null && !roadAhead && !open(road)) {
 				return false;
 			}
 			// the creator's one row with nothing picked for you
@@ -628,12 +657,12 @@ final class LifeStoryScreen extends Screen {
 			// a realm the story names has to be one there is (it may have fallen since it was picked)
 			for (Question q : new Question[] {Question.RAISED, Question.ROAD}) {
 				Answer a = picked(q);
-				if (a != null && a.realm() && realmName(q) == null) {
+				if (a != null && a.realm() && realmName(q) == null && !(q == Question.ROAD && roadAhead)) {
 					return false;
 				}
 			}
 			// (Andy 2026-12-11) the people of the "Raised by another people" card picked, and still open
-			if (peoplesRoad(road) && !peopleOpen(draft.people) || bloodRoad(road) && !bloodOpen(draft.people)) {
+			if (!roadAhead && (peoplesRoad(road) && !peopleOpen(draft.people) || bloodRoad(road) && !bloodOpen(draft.people))) {
 				return false;
 			}
 			Classes.PlayerClass cls = youthClass();
@@ -656,10 +685,16 @@ final class LifeStoryScreen extends Screen {
 		if (madeBy(road) != null) {
 			return madeBy(road);
 		}
-		if (draft.heritage >= 0 && draft.heritage < Heritage.Kind.values().length) {
+		if (draft.heritage >= 0 && draft.heritage < Heritage.Kind.values().length && !pastDawnborn(Heritage.Kind.values()[draft.heritage])) {
 			return Heritage.Kind.values()[draft.heritage];
 		}
 		return storyHeritage();
+	}
+
+	/** The heritage picked over the story's, as sent: none if it is one no longer offered ({@link #pastDawnborn}). */
+	private static int heritageOverride() {
+		// (a Vile soul's blood is the people picked on its page)
+		return !vile() && draft.heritage >= 0 && draft.heritage < Heritage.Kind.values().length && !pastDawnborn(Heritage.Kind.values()[draft.heritage]) ? draft.heritage : -1;
 	}
 
 	/** (0.7.356) Your heritage as the story told before MCA's creator made it (null before then). */
@@ -777,12 +812,22 @@ final class LifeStoryScreen extends Screen {
 		Heritage.Kind[] kinds = Heritage.Kind.values();
 		for (int i = 1; i <= kinds.length; i++) {
 			Heritage.Kind next = kinds[Math.floorMod(now.ordinal() + i * step, kinds.length)];
-			if (Heritage.unlocked(minecraft.player, next)) {
+			if (Heritage.unlocked(minecraft.player, next) && (next == story || !pastDawnborn(next))) {
 				draft.heritage = next == story ? -1 : next.ordinal();
 				draft.look = -1;
 				return;
 			}
 		}
+	}
+
+	/**
+	 * (Andy 2026-12-11: "all heritages after dawnborn should be hidden from this screen as they have no applicable life story
+	 * or customization") The bloods listed after the Dawnborn that no birthplace makes (the earned and the monstrous ones) are
+	 * never stepped to by the story's Heritage button or the creator's Life tab, so MCA's creator never shows one either; one
+	 * the story itself makes (the road's) is still yours.
+	 */
+	static boolean pastDawnborn(Heritage.Kind kind) {
+		return kind.ordinal() > Heritage.Kind.DAWNBORN.ordinal() && bornOf(kind) < 0;
 	}
 
 	/** The next class after the one shown (wrapping), or the one before; back at the story's, the override is dropped. */
@@ -876,7 +921,7 @@ final class LifeStoryScreen extends Screen {
 
 	/** The rows the page lists: a question's answers, or the realms. */
 	private int rowCount(Step s) {
-		return s.gender ? GENDERS.length : s.question == null ? 0 : s.people ? bloodPage() ? bloodRows().size() : RaisedPeoples.People.values().length : s.realm ? realms.size()
+		return s.gender ? GENDERS.length : s.question == null ? 0 : s.people ? bloodPage() ? bloodRows().size() : peopleRows().size() : s.realm ? realms.size()
 			: listed(s.question).size();
 	}
 
@@ -999,6 +1044,8 @@ final class LifeStoryScreen extends Screen {
 	 */
 	private void skipStory(CharacterPresets.@Nullable Preset preset) {
 		draft.explicit = true;
+		// (a skipped story has no Vile soul: its road is fate's)
+		draft.switches &= ~Flaws.VILE;
 		randomize(false);
 		if (draft.sparks[0] == 0 && draft.sparks[1] == 0 && draft.sparks[2] == 0 && !draft.sparksTouched) {
 			Arrays.fill(draft.sparks, 1);
@@ -1026,6 +1073,8 @@ final class LifeStoryScreen extends Screen {
 	 */
 	private void leaveAllToFate() {
 		draft.explicit = false;
+		// (a life left to fate is fate's: no Vile soul)
+		draft.switches &= ~Flaws.VILE;
 		randomize(true);
 		java.util.Random random = new java.util.Random();
 		for (int i = 0; i < draft.sparks.length; i++) {
@@ -1114,10 +1163,10 @@ final class LifeStoryScreen extends Screen {
 				continue;
 			}
 			if (s.people) {
-				RaisedPeoples.People p = RaisedPeoples.People.values()[i];
+				RaisedPeoples.People p = peopleRows().get(i);
 				entries.add(new PickerLayout.Entry(new ItemStack(peopleIcon(p)), null, Component.translatable(PEOPLE + p.key()),
-					PickerLayout.tag(PEOPLE + p.key() + ".tag"), ACCENT, !peopleOpen(i)));
-				if (draft.people == i) {
+					PickerLayout.tag(PEOPLE + p.key() + ".tag"), ACCENT, !peopleOpen(p.ordinal())));
+				if (draft.people == p.ordinal()) {
 					pickedRow = i;
 				}
 				continue;
@@ -1139,7 +1188,7 @@ final class LifeStoryScreen extends Screen {
 		this.picker.info(graphics, this.font, pickerInfo(s, shown), s.gender ? "gender" + shown : s.people ? "people." + shown : s.question + "." + shown,
 			mouseX, mouseY);
 		// (a half-orc's skin: the greenskin road's slider, under the figure, while the half-orc is the one shown)
-		boolean halfOrc = s.people && !bloodPage() && shown == RaisedPeoples.People.HALF_ORC.ordinal() && peopleOpen(shown);
+		boolean halfOrc = s.people && !bloodPage() && peopleAt(shown) == RaisedPeoples.People.HALF_ORC && peopleOpen(RaisedPeoples.People.HALF_ORC.ordinal());
 		GreenskinLooks.previewTone = halfOrc ? draft.tone : -1.0F;
 		if (this.tone != null) {
 			this.tone.visible = halfOrc && !this.asking;
@@ -1229,20 +1278,50 @@ final class LifeStoryScreen extends Screen {
 			PickerLayout.tag(bornKey(k) + ".tag"), ACCENT, List.of(), story, sections, null, List.of(), -1);
 	}
 
-	/** {@code road} is the card whose page picks a people. */
+	/** {@code road} is a card whose page picks a people: the "Raised by another people" card, or the Vile soul's. */
 	private static boolean peoplesRoad(@Nullable Answer road) {
-		return road != null && road.start() == LifeStory.Start.GREENSKIN;
+		return road != null && road.start() == LifeStory.Start.GREENSKIN || vileRoad(road);
 	}
 
-	/** Whether people {@code ordinal} may be picked: met (or opened by ops), and for the first page's blood. */
+	private static final String VILE = "story.jaymoskingdoms.vile.";
+
+	/** The lang root of the peoples' page's title and lead: the Vile soul's ("Which vile soul?") or the card's ("Who raised you?"). */
+	private static String peoplePage() {
+		return vileRoad(picked(Question.ROAD)) ? VILE : PEOPLE;
+	}
+
+	/** Whether people {@code ordinal} may be picked: on the page, met (or opened by ops), and for the first page's blood. */
 	private static boolean peopleOpen(int ordinal) {
 		RaisedPeoples.People p = RaisedPeoples.People.of(ordinal);
-		return p != null && p.fits(bornAs()) && unlockedRoads.contains(RaisedPeoples.PEOPLE_KEY + p.key());
+		// (Andy 2026-12-12, "list=open") a Vile soul's peoples are open to everyone from the start
+		return p != null && peopleRows().contains(p) && (p.vile() || p.fits(bornAs()) && unlockedRoads.contains(RaisedPeoples.PEOPLE_KEY + p.key()));
+	}
+
+	/**
+	 * The peoples the page lists, in order. (Andy 2026-12-12, "raised=trim") the card's page keeps the half-orc, the
+	 * goblin-raised and the Scalebound; one born an orc, a goblin, a Hornkin or an illager is left off ({@code People#vile}).
+	 */
+	private static List<RaisedPeoples.People> peopleRows() {
+		// (Andy 2026-12-12) the Vile soul's page lists the four instead: the orc, the goblin, the Hornkin, the illager
+		boolean vile = vileRoad(picked(Question.ROAD));
+		List<RaisedPeoples.People> out = new ArrayList<>();
+		for (RaisedPeoples.People p : RaisedPeoples.People.values()) {
+			if (p.vile() == vile) {
+				out.add(p);
+			}
+		}
+		return out;
+	}
+
+	/** The people on row {@code row} of the page, or null. */
+	private static RaisedPeoples.@Nullable People peopleAt(int row) {
+		List<RaisedPeoples.People> rows = peopleRows();
+		return row >= 0 && row < rows.size() ? rows.get(row) : null;
 	}
 
 	/** The people picked on the page, while the road is its card; else null. */
 	private static RaisedPeoples.@Nullable People pickedPeople() {
-		return peoplesRoad(picked(Question.ROAD)) ? RaisedPeoples.People.of(draft.people) : null;
+		return peoplesRoad(picked(Question.ROAD)) && peopleOpen(draft.people) ? RaisedPeoples.People.of(draft.people) : null;
 	}
 
 	/** The blood the road (and the people on its page) make you, over the first page's; null for none. */
@@ -1256,7 +1335,7 @@ final class LifeStoryScreen extends Screen {
 		if (bloodRoad(road)) {
 			return bloodOpen(draft.people) ? Heritage.Kind.values()[draft.people] : null;
 		}
-		RaisedPeoples.People p = peoplesRoad(road) ? RaisedPeoples.People.of(draft.people) : null;
+		RaisedPeoples.People p = peoplesRoad(road) && peopleOpen(draft.people) ? RaisedPeoples.People.of(draft.people) : null;
 		return p == null ? null : p.makes;
 	}
 
@@ -1274,10 +1353,10 @@ final class LifeStoryScreen extends Screen {
 	private PickerLayout.Info peopleInfo(int row) {
 		List<Component> story = new ArrayList<>();
 		List<PickerLayout.Section> sections = new ArrayList<>();
-		RaisedPeoples.People p = RaisedPeoples.People.of(row);
+		RaisedPeoples.People p = peopleAt(row);
 		if (p == null) {
-			story.add(Component.translatable(PEOPLE + "lead").withColor(Ui.DIM));
-			return new PickerLayout.Info(ItemStack.EMPTY, null, Component.translatable(PEOPLE + "title"), null, ACCENT, List.of(), story, sections, null,
+			story.add(Component.translatable(peoplePage() + "lead").withColor(Ui.DIM));
+			return new PickerLayout.Info(ItemStack.EMPTY, null, Component.translatable(peoplePage() + "title"), null, ACCENT, List.of(), story, sections, null,
 				List.of(), -1);
 		}
 		story.add(Component.translatable(PEOPLE + p.key() + ".short"));
@@ -1291,7 +1370,7 @@ final class LifeStoryScreen extends Screen {
 					Component.translatable("heritage.jaymoskingdoms." + was.key())));
 		}
 		sections.add(new PickerLayout.Section(Component.translatable("gui.jaymoskingdoms.picker.strengths"), Ui.GOOD, gives));
-		if (!peopleOpen(row)) {
+		if (!peopleOpen(p.ordinal())) {
 			Component why = !p.fits(was) ? Component.translatable("gui.jaymoskingdoms.story.people.passing")
 				: Component.translatable(PEOPLE + p.met + ".hint");
 			sections.add(new PickerLayout.Section(Component.translatable("gui.jaymoskingdoms.picker.weaknesses"), Ui.BAD, List.of(why)));
@@ -1531,7 +1610,7 @@ final class LifeStoryScreen extends Screen {
 			return out;
 		}
 		if (s.people) {
-			return List.of(bloodPage() ? BLOODS + "title" : PEOPLE + "title");
+			return List.of(bloodPage() ? BLOODS + "title" : peoplePage() + "title");
 		}
 		if (s.realm) {
 			Answer a = picked(s.question);
@@ -1562,6 +1641,12 @@ final class LifeStoryScreen extends Screen {
 			onClose();
 			return;
 		}
+		// (Andy 2026-12-12) a Vile soul's people picked on its page, told before the story page: back to the story page to live it
+		if (s.people && vileRoad(picked(Question.ROAD)) && !creatorAhead) {
+			draft.step = steps().size() - 1;
+			this.scroll = 0;
+			return;
+		}
 		if (!s.summary()) {
 			draft.step++;
 			this.scroll = 0;
@@ -1570,6 +1655,33 @@ final class LifeStoryScreen extends Screen {
 		// (a skipped story's picks made whole first: its road is fate's, and every pick one this character can have)
 		if (draft.explicit) {
 			settle();
+		}
+		if (vile() && !vileDone()) {
+			// (Andy 2026-12-12, "flow=road") a Vile soul: "On to the road" opens on the Vile soul's card, its page after it
+			draft.answers[Question.ROAD.ordinal()] = vileCard();
+			if (!peopleOpen(draft.people)) {
+				draft.people = -1;
+			}
+			draft.look = -1;
+			if (!creatorAhead) {
+				// (no MCA: the road is a page of the story, told now)
+				List<Step> steps = steps();
+				for (int i = 0; i < steps.size(); i++) {
+					if (steps.get(i).question == Question.ROAD && !steps.get(i).realm && !steps.get(i).people) {
+						draft.step = i;
+						break;
+					}
+				}
+				this.scroll = 0;
+				return;
+			}
+			// with MCA its creator is never shown: the look is drawn on the server, and the road is asked straight after
+			if (McaCompat.LOADED) {
+				McaCreatorDrop.drop();
+			}
+			creatorScreen = null;
+			// (the road told after opens on its card, not on its page)
+			draft.step = 0;
 		}
 		refused = null;
 		ClientPlayNetworking.send(life(draft.gender));
@@ -1586,7 +1698,7 @@ final class LifeStoryScreen extends Screen {
 		}
 		Answer raised = picked(Question.RAISED), road = picked(Question.ROAD);
 		return new LifeStory.Live(List.copyOf(answers), raised != null && raised.realm() ? draft.raisedRealm : -1,
-			road != null && road.realm() ? draft.roadRealm : -1, lookIndex(), draft.option, draft.heritage, draft.cls, gender,
+			road != null && road.realm() ? draft.roadRealm : -1, lookIndex(), draft.option, heritageOverride(), draft.cls, gender,
 			draft.flaws, draft.switches, draft.sparks[0] | draft.sparks[1] << 3 | draft.sparks[2] << 6, pagedRoad(road) ? draft.people : -1);
 	}
 
@@ -1692,9 +1804,10 @@ final class LifeStoryScreen extends Screen {
 			}
 		} else if (s.people) {
 			int row = rowAt(s, mx, my);
-			if (row >= 0) {
-				if (peopleOpen(row)) {
-					draft.people = row;
+			RaisedPeoples.People p = peopleAt(row);
+			if (p != null) {
+				if (peopleOpen(p.ordinal())) {
+					draft.people = p.ordinal();
 					// (a people that makes another blood drops a look picked for the old one)
 					draft.look = -1;
 					click();
@@ -1898,7 +2011,8 @@ final class LifeStoryScreen extends Screen {
 			// (0.7.356) with MCA's creator to come the story's page leads on to it; after it, the road's last page sets out
 			boolean last = draft.step >= steps().size() - 1;
 			String label = roadOnly() ? last ? "gui.jaymoskingdoms.story.live" : "gui.jaymoskingdoms.story.next"
-				: s.summary() ? creatorAhead ? "gui.jaymoskingdoms.story.creator" : "gui.jaymoskingdoms.story.live" : "gui.jaymoskingdoms.story.next";
+				: s.summary() ? vile() && !vileDone() ? "gui.jaymoskingdoms.story.vile_road" : creatorAhead ? "gui.jaymoskingdoms.story.creator" : "gui.jaymoskingdoms.story.live"
+				: s.people && vileRoad(picked(Question.ROAD)) ? "gui.jaymoskingdoms.story.live" : "gui.jaymoskingdoms.story.next";
 			// (gb-realmcards) a realm picked, the review card is confirmed
 			if (s.realm && answered(s) && !(roadOnly() && last)) {
 				label = "gui.jaymoskingdoms.story.confirm";
@@ -1911,7 +2025,8 @@ final class LifeStoryScreen extends Screen {
 		}
 		if (this.look != null) {
 			Heritage.Kind kind = heritage();
-			this.look.visible = s.summary() && !draft.explicit && kind != null;
+			// (Andy 2026-12-12, "random=look") a Vile soul's look is drawn at random: no look to pick
+			this.look.visible = s.summary() && !draft.explicit && kind != null && !vile();
 			if (kind != null) {
 				this.look.setMessage(Component.translatable("gui.jaymoskingdoms.heritage.variant", HeritageVariants.title(kind, lookIndex()),
 					lookIndex() + 1, HeritageVariants.of(kind).size() + 1));
@@ -1920,7 +2035,7 @@ final class LifeStoryScreen extends Screen {
 		Heritage.Kind kind = heritage();
 		Classes.PlayerClass cls = youthClass();
 		if (this.heritageButton != null) {
-			this.heritageButton.visible = s.summary() && !draft.explicit && kind != null;
+			this.heritageButton.visible = s.summary() && !draft.explicit && kind != null && !vile();
 			if (kind != null) {
 				this.heritageButton.setMessage(Component.translatable("gui.jaymoskingdoms.story.heritage", Component.translatable("heritage.jaymoskingdoms." + kind.key()))
 					.withColor(draft.heritage >= 0 ? ACCENT : Ui.TEXT));
@@ -2089,6 +2204,10 @@ final class LifeStoryScreen extends Screen {
 		List<Answer> roads = Question.ROAD.answers();
 		List<Integer> out = new ArrayList<>();
 		for (int i = 0; i < roads.size(); i++) {
+			// (the Vile soul's card shows only while it is ticked, and then it's the only one: no others shown shut)
+			if (vileRoad(roads.get(i)) != vile()) {
+				continue;
+			}
 			if (open(roads.get(i)) != locked) {
 				out.add(i);
 			}
@@ -2378,7 +2497,7 @@ final class LifeStoryScreen extends Screen {
 			return Component.translatable(draft.explicit ? "gui.jaymoskingdoms.creator.title" : "gui.jaymoskingdoms.story.summary");
 		}
 		if (s.people) {
-			return Component.translatable(bloodPage() ? BLOODS + "title" : PEOPLE + "title");
+			return Component.translatable(bloodPage() ? BLOODS + "title" : peoplePage() + "title");
 		}
 		return s.realm ? Component.translatable("story.jaymoskingdoms.realm.title") : Component.translatable(story(s.question.key() + ".title"));
 	}
@@ -2728,7 +2847,7 @@ final class LifeStoryScreen extends Screen {
 		Heritage.Kind[] kinds = Heritage.Kind.values();
 		for (int i = 1; i <= kinds.length; i++) {
 			Heritage.Kind next = kinds[Math.floorMod((now == null ? 0 : now.ordinal()) + i * dir, kinds.length)];
-			if (Heritage.unlocked(minecraft.player, next)) {
+			if (Heritage.unlocked(minecraft.player, next) && !pastDawnborn(next)) {
 				setBlood(next);
 				draft.look = 0;
 				return;
@@ -2909,7 +3028,7 @@ final class LifeStoryScreen extends Screen {
 		draft.heritage = -1;
 		setAnswer(Question.BORN, p.born);
 		for (Heritage.Kind kind : Heritage.Kind.values()) {
-			if (kind.key().equals(p.heritage) && minecraft.player != null && Heritage.unlocked(minecraft.player, kind) && kind != heritage()) {
+			if (kind.key().equals(p.heritage) && minecraft.player != null && Heritage.unlocked(minecraft.player, kind) && kind != heritage() && !pastDawnborn(kind)) {
 				setBlood(kind);
 			}
 		}
@@ -2946,6 +3065,9 @@ final class LifeStoryScreen extends Screen {
 
 	// ---- a harder life (0.7.420) --------------------------------------------------------------------------------------
 
+	/** (Andy 2026-12-12, "points=free") The Vile soul's tick: its own row under the switches, no flaw slot and no points. */
+	static final int VILE_CHOICE = 40;
+
 	/** The switches shown under the flaws, as {bit, key}. */
 	private static final String[] SWITCH_KEYS = {"wary", "hunted", "rags", "nothing"};
 	private static final int[] SWITCH_BITS = {Flaws.WARY, Flaws.HUNTED, Flaws.RAGS, Flaws.NOTHING};
@@ -2955,6 +3077,7 @@ final class LifeStoryScreen extends Screen {
 	/** The effect line of choice {@code i}, with its numbers. */
 	static Component effect(int i) {
 		return switch (i) {
+			case VILE_CHOICE -> Component.translatable("gui.jaymoskingdoms.story.switch.vile.fx");
 			case 0 -> Component.translatable("gui.jaymoskingdoms.story.flaw.light_sleeper.fx", (int)Flaws.SLEEPER_RANGE);
 			case 1 -> Component.translatable("gui.jaymoskingdoms.story.flaw.glass_jaw.fx", Math.round((Flaws.JAW_TAKEN - 1.0F) * 100.0F));
 			case 2 -> Component.translatable("gui.jaymoskingdoms.story.flaw.poor_swimmer.fx", Math.round(-Flaws.SWIM_SLOW * 100.0));
@@ -2967,6 +3090,9 @@ final class LifeStoryScreen extends Screen {
 	}
 
 	static boolean chosen(int i) {
+		if (i == VILE_CHOICE) {
+			return (draft.switches & Flaws.VILE) != 0;
+		}
 		return i < 4 ? (draft.flaws & Flaws.Flaw.values()[i].bit()) != 0 : (draft.switches & SWITCH_BITS[i - 4]) != 0;
 	}
 
@@ -2976,6 +3102,9 @@ final class LifeStoryScreen extends Screen {
 	}
 
 	static Component choiceName(int i) {
+		if (i == VILE_CHOICE) {
+			return Component.translatable("gui.jaymoskingdoms.story.switch.vile");
+		}
 		return Component.translatable(i < 4 ? "gui.jaymoskingdoms.story.flaw." + Flaws.Flaw.values()[i].key() : "gui.jaymoskingdoms.story.switch." + SWITCH_KEYS[i - 4]);
 	}
 
@@ -2987,7 +3116,8 @@ final class LifeStoryScreen extends Screen {
 		int free = Integer.bitCount(draft.flaws) * Flaws.POINTS_EACH * com.jaymoskingdoms.Stats.STEP;
 		graphics.text(this.font, Component.translatable("gui.jaymoskingdoms.story.harder"), px + 10, y, ACCENT);
 		y += 11;
-		for (int i = 0; i < 8; i++) {
+		int[] shown = draft.explicit ? new int[] {0, 1, 2, 3, 4, 5, 6, 7} : new int[] {0, 1, 2, 3, 4, 5, 6, 7, VILE_CHOICE};
+		for (int i : shown) {
 			if (i == 0) {
 				graphics.text(this.font, Component.translatable("gui.jaymoskingdoms.story.flaws", Flaws.MAX, Flaws.POINTS_EACH * com.jaymoskingdoms.Stats.STEP, free), px + 10, y, Ui.DIM);
 				y += 11;
@@ -2995,6 +3125,8 @@ final class LifeStoryScreen extends Screen {
 				y += 4;
 				graphics.text(this.font, Component.translatable("gui.jaymoskingdoms.story.switches"), px + 10, y, Ui.DIM);
 				y += 11;
+			} else if (i == VILE_CHOICE) {
+				y += 4;
 			}
 			boolean on = chosen(i), able = choosable(i);
 			List<FormattedCharSequence> fx = this.font.split(effect(i), textW - 14);
@@ -3120,6 +3252,10 @@ final class LifeStoryScreen extends Screen {
 
 	/** Flips choice {@code i}: a flaw (never a third), or a switch; or picks an ideal, bond or flaw (one stays picked: they aren't optional). */
 	static void flip(int i) {
+		if (i == VILE_CHOICE) {
+			draft.switches ^= Flaws.VILE;
+			return;
+		}
 		if (i >= SPARK_BASE) {
 			int kind = (i - SPARK_BASE) / 3, pos = (i - SPARK_BASE) % 3 + 1;
 			draft.sparks[kind] = pos;
@@ -3510,7 +3646,7 @@ final class LifeStoryScreen extends Screen {
 		if (s.people) {
 			// (Andy 2026-12-11) the people pointed at (or picked): one born to it is shown as one of them, the raised as you
 			int row = rowAt(s, mouseX, mouseY);
-			RaisedPeoples.People p = RaisedPeoples.People.of(row >= 0 ? row : draft.people);
+			RaisedPeoples.People p = row >= 0 ? peopleAt(row) : RaisedPeoples.People.of(draft.people);
 			GreenskinLooks.previewTone = p == RaisedPeoples.People.HALF_ORC ? draft.tone : -1.0F;
 			int gender = roadOnly() ? LifeStory.FEMALE.equals(player.getAttached(LifeStory.GENDER)) ? 1 : 0 : draft.gender;
 			HornkinPlayerLook.preview = p == RaisedPeoples.People.HORNKIN;

@@ -74,6 +74,11 @@ public final class CombatModeClient {
 	private static boolean yieldCached, helplessCached;
 	/** What the server was last told: the attack key held, Jump with it, and combat mode on. */
 	private static boolean heldSent, heldJumpSent, stanceSent;
+	/**
+	 * The body that was told combat mode is on. A respawn gives you a new one on both sides, and the server's new one starts
+	 * out of combat mode, so it's told again ({@link #tick}).
+	 */
+	private static @Nullable LocalPlayer toldFor;
 
 	private CombatModeClient() {
 	}
@@ -108,6 +113,7 @@ public final class CombatModeClient {
 			heldSent = false;
 			heldJumpSent = false;
 			stanceSent = false;
+			toldFor = null;
 		});
 	}
 
@@ -236,6 +242,13 @@ public final class CombatModeClient {
 		LocalPlayer player = minecraft.player;
 		if (player == null) {
 			return;
+		}
+		if (player != toldFor) {
+			// a new body (a respawn): the server knows nothing of what the last one was told (left as it was, combat mode
+			// stayed on here and off there, and every click was swallowed with nothing thrown)
+			// (the held key is kept by name over there, so it stands as it was told)
+			toldFor = player;
+			stanceSent = false;
 		}
 		airTicks = player.onGround() || player.isInWater() || player.isPassenger() || player.onClimbable() ? 0 : airTicks + 1;
 		if (LockOnClient.guardDown >= 0 && !LockOnClient.guardLowered()) {

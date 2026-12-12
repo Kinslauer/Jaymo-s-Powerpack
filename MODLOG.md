@@ -14408,3 +14408,74 @@ Several powers could crash the server when one of their moves set off another in
 - On by default; switch it with Execution Camera in the ] wheel's Skills slice.
 - An ultimate's or the beam battle's film keeps the view while it runs.
 - Built; not played.
+
+## 0.33.47 (2026-12-12): a hint is listed once on the Notices page (#3208)
+
+- **Notices page**: a hint that comes up as a tip card (like "You haven't learned that yet: Thrower") was listed twice, once as the plain hotbar line and once as "Hint: ...". Now only the "Hint: ..." line is kept. With tip cards off, hints stay on the hotbar and are listed as before. (`client/menu/NoticeLog`, `client/hud/HintCards#carded`)
+- Built in CI; not played.
+
+## 0.33.48 (2026-12-12): a copied fishing scrap is easy to find (#3207)
+
+- **Fisher's Journal**: a torn scrap you copy no longer hides as one nameless "? ? ? *" row far down the list. Opening the journal goes straight to the newest scrap's page (for a fish not caught yet), with its row in view. (`client/fishing/JournalScreen#init`)
+- **Scrap lines**: "You copy the scrap into your Fisher's Journal." (and "Your Fisher's Journal has this one already."), so it's clear which journal, not the Traveller's Journal.
+- Built in CI; not played.
+
+## 0.33.49 (2026-12-12): The tide no longer freezes the server at a chunk's edge (#3211)
+
+- **Freezes at sea**: when the tide set water at the edge of a chunk, the blue-ice check (water beside blue ice turns to
+  brittle ice) read the next chunk over, and if that chunk was still being made the server sat about 5 s waiting for
+  it. The check now only looks at sides whose land is made and loaded; water by blue ice in land not made yet freezes
+  the next time it's placed.
+- `IceCaves.freezeOnBlueIce`. Built; not played.
+
+## 0.33.50 (2026-12-12): The fish log moves into the Traveller's Journal (#3212)
+
+- **Fisher's Journal gone**: the item, its recipe and its own screen are removed. Your catches, bests, scraps, legends and contests were always kept on you (FishLog), so nothing is lost.
+- **Read it in the Traveller's Journal**: Kingdoms' journal shows the log on its new Bestiary tab, which asks Powers for it as pages (`FishLog.journalNotes`): the fish a scrap told of but not yet caught first (newest scrap first), then a page on your fishing (kinds caught, legends, contests), then each kind caught with its count, best, bait, water, hours and any scrap's hint.
+- **No Angler needed** to read it (Andy's pick: Angler still unlocks proper rods and selling by weight).
+- Reading a torn scrap now says it goes into your journal's Bestiary.
+- Classes: FishLog, FishingReal, FishingRealClient (client JournalScreen removed); tools/gen_fishing_species.py no longer draws the old book.
+- Built in CI; not played.
+
+## 0.33.51 (2026-12-12): hail slights acted out - a thumb to the nose, a spit, a wave off (#3214)
+
+- **Three new emotes for Jaymo's Kingdoms' Hails wheel only** (not on the ] wheel): Rude gesture now plays one of three poses everyone sees, matching the line said: a thumb to the nose with waggling fingers ("thumbs their nose", "makes a rude gesture"), a nod forward and spit with a llama-spit sound and a spit arc to the ground ("spits at their feet"), and a raised hand flicked away with the head turned aside ("waves them off with a sneer"). First person shows the hand for the thumb and the wave off.
+- Classes: `core.Emotes` (RUDE, SPIT, WAVE_OFF; `perform` takes them, the ] wheel's packet still can't; slights don't tell Kingdoms they were heard), `client.EmotePose`, `client.EmoteFirstPerson`.
+- Built by CI; not played. Unchecked: how the three poses look in third person and in first person, and the spit arc's length.
+
+## 0.33.52 (2026-12-12): Fiery Combat's stance and swings keep showing after a swing or a parry (#3222)
+
+- When a swing or a parry handed back to the stance, the blend between them was set up as a fade out, and the
+  animation library never takes a fade out off again. Once it had run longer than the clip playing, it hid that clip
+  and every one after it, so the stance and swings could stop showing after a swing or two. Vanilla+ had the same
+  fault (Andy, clip 2026-12-11 21-39-30).
+- Now the next clip blends in from where the last one left the body, and the blend is taken off once it's done.
+- Built; not tested in game.
+
+## 0.33.53 (2026-12-12): Less server work at sea: Flowing Fluids' sea level, faster mob and spawn checks (#3226)
+
+- **Flowing Fluids knows where the sea is**: in the stacked world it read the sea level as far up the sky, so it treated
+  the whole sea as rising water and spread thin sheets of water over the open sea one block above the surface, which
+  kept the server busy. The sheets drain within a few minutes of a player coming near and stop forming. Ocean, river,
+  beach and swamp water above sea level now behaves as Flowing Fluids normally has it (no refill in dry weather).
+  `mixin/freeze/FlowingFluidsSeaLevelMixin`, `compat/Stacked.seaLevel` (safe from world-generation threads).
+- **Water reach, and it holds**: water moves only within 32 blocks of a player (was 64), and Flowing Fluids' auto
+  performance runs at medium quality (water looks 3 blocks for an edge to fall off, not 4; Nether lava spreads 3, not 4),
+  Andy's picks 2026-12-11. The reach is now put back at the start of every tick, so a performance change no longer lets
+  all loaded water flow for up to 5 s. `core/FlowingFluidsPreset` (preset v2, written again once), `compat/FlowingFluidsCompat`.
+- **Same results, less work** (nothing a player sees changes):
+  - Fish of Thieves' magma check uses the game's section-skipping block search (`mixin/fishofthieves/MagmaSensorScanMixin`).
+  - Enderscape's ambient voiding is only looked up in and near the Beneath (`mixin/enderscape/AmbientVoidingMixin`).
+  - Unloaded Activity reads the time of day once a tick per level, not once per chunk (`mixin/freeze/UnloadedActivityDayTimeMixin`,
+    `ServerLevelDayTimeMixin`, `ClockMovedMixin`, `core/DayTimeCache`).
+  - Aether edge guard checks the realm before its collision probes (`aether/EdgeGuard`, `Stacked.inQuick`).
+  - Spawning skips a band more than 128 blocks above or below every player (`mixin/BandSpawnNearPlayersMixin`), and reads
+    band heights and CustomChunks' spawn surface without looking the chunk up again (`mixin/customchunks/BandSpawnSurfaceMixin`).
+  - Lithostitched's environment layer filtering is worked out once, not on every lookup (`mixin/lithostitched/TimelineLayersOnceMixin`,
+    `compat/LithostitchedTimelines`).
+  - `@e[type=X]` selectors (datapacks such as Incendium, Stellarity and Hostile Mobs) walk only that type's entities
+    (`mixin/EntityTypeIndexMixin`, `mixin/SelectorTypeScanMixin`, `core/SelectorTypeScan`).
+- **Dynamic Waters port**: mobs in water look the river current up a few times a second instead of every tick (the
+  push still applies every tick; players still every tick), and river spawns skip the river lookup in the open sea.
+  `ports/dynamicwaters` `LivingEntityMixin`, `SpawningEvents`.
+- Built (Powers, Kingdoms, Dynamic Waters); not played. Savings estimated from a spark profile; to be measured again.

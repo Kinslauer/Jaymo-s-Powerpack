@@ -9,7 +9,7 @@
   "tooltip.jaymospowers.fit.braided": "Braided line: takes more strain before it snaps",
   "tooltip.jaymospowers.fit.weighted": "Weighted line: the hook sinks fast",
   "tooltip.jaymospowers.fit.float": "Float: %s",
-  "message.jaymospowers.fishing.note_read": "You copy the scrap into your journal.",
+  "message.jaymospowers.fishing.note_read": "You copy the scrap into your journal's Bestiary.",
   "message.jaymospowers.fishing.note_known": "Your journal has this one already.",
   "gui.jaymospowers.journal.hint.cavefish": "A torn scrap: \"...pale and blind, in the still pools far under the hills. Keeps to the bottom. Bait that lies there...\"",
   "gui.jaymospowers.journal.hint.olm": "A torn scrap: \"...slow, and wants it cold and dark. Not a fish for the sun. Leave the bait on the bottom and wait...\"",

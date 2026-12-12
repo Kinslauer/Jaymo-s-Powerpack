@@ -206,7 +206,9 @@ final class PalMobAnimator {
 			playing.mirror.enabled = clip.mirror();
 			playing.controller.forceAnimationReset();
 			if (old != null && old.clip.fade() > 0) {
-				playing.controller.replaceAnimationWithFade(AbstractFadeModifier.standardFadeOut(old.clip.fade(), EasingType.LINEAR), animation);
+				// (a fade in from where the last clip left the body, which the library drops once it's done. A fade out was
+				// never dropped: it stayed on the controller and, once it ran past the new clip's length, hid every clip after)
+				playing.controller.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(old.clip.fade(), EasingType.LINEAR), animation);
 			} else {
 				playing.controller.stopTriggeredAnimation();
 				playing.controller.stop();

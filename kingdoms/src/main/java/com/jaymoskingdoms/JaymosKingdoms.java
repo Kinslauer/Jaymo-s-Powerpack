@@ -1553,6 +1553,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Fishers.register();
 		ShipRounds.register();
 		TraderRafts.register();
+		TidalTowns.register();
 		Anglers.register();
 		PillagerShips.register();
 		SeaPassers.register();

@@ -156,6 +156,8 @@ public final class LifeAims {
 		AIMS.put(Start.HIDEOUT, new Aim(Kind.REP, 0, Stats.Stat.FINESSE));
 		AIMS.put(Start.CAST_OUT, new Aim(Kind.SETTLE, 1, Stats.Stat.WITS));
 		AIMS.put(Start.GREENSKIN, new Aim(Kind.REP, 100, Stats.Stat.MIGHT));
+		// (Andy 2026-12-12) a Vile soul sets out as the "Raised by another people" road does, and is after the same
+		AIMS.put(Start.VILE_SOUL, new Aim(Kind.REP, 100, Stats.Stat.MIGHT));
 		AIMS.put(Start.HEIRLOOM, new Aim(Kind.BLADE, 10, Stats.Stat.MIGHT));
 		AIMS.put(Start.TRADER, new Aim(Kind.ORDERS, 5, Stats.Stat.WITS));
 		AIMS.put(Start.PUP, new Aim(Kind.WOLF, 1, Stats.Stat.AGILITY));

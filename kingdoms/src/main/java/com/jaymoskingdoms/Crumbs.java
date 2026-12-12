@@ -30,8 +30,11 @@ import org.jspecify.annotations.Nullable;
  * you've walked into ({@link JournalLog#PLACES}) are listed there too.
  */
 public final class Crumbs {
-	/** The pages. */
-	public static final int PEOPLE = 0, PLACES = 1, SECRETS = 2;
+	/**
+	 * The pages. {@link #BESTIARY} is written fresh each time the journal opens, never kept as notes: the fish log Jaymo's
+	 * Powers keeps (when it's loaded) and the beasts you've learned of ({@link Bestiary#journalNotes}).
+	 */
+	public static final int PEOPLE = 0, PLACES = 1, SECRETS = 2, BESTIARY = 3;
 	/** The most notes kept (the oldest go first), and the most lines under one. */
 	static final int MOST_NOTES = 150, MOST_LINES = 12;
 
@@ -53,7 +56,7 @@ public final class Crumbs {
 	static final AttachmentType<List<Note>> NOTES = AttachmentRegistry.create(JaymosKingdoms.id("journal_crumbs"),
 		builder -> builder.persistent(Note.CODEC.listOf()).copyOnDeath());
 
-	/** Server to player: the three pages, sent with the journal. */
+	/** Server to player: the four pages, sent with the journal. */
 	public record Sync(List<Note> notes) implements CustomPacketPayload {
 		public static final Type<Sync> TYPE = new Type<>(JaymosKingdoms.id("journal_crumbs"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Sync> CODEC = CustomPacketPayload.codec(Sync::write, Sync::read);
@@ -165,8 +168,8 @@ public final class Crumbs {
 	}
 
 	/**
-	 * Writes up the three pages and sends them to {@code player}: their notes, then everyone whose name they know and
-	 * every place they've walked into that has no note of its own.
+	 * Writes up the four pages and sends them to {@code player}: their notes, then everyone whose name they know and
+	 * every place they've walked into that has no note of its own, then the Bestiary.
 	 */
 	static void send(ServerPlayer player) {
 		if (!ServerPlayNetworking.canSend(player, Sync.TYPE)) {
@@ -202,6 +205,19 @@ public final class Crumbs {
 			notes.add(new Note(PLACES, places.get(i), Component.literal(name), List.of(Component.translatable("journal.jaymoskingdoms.crumbs.walked", at.getX(), at.getZ())), 0L,
 				Optional.of(at)));
 		}
+		// (the Bestiary: the fish, then the beasts)
+		for (Object[] f : PowersCompat.fishNotes(player)) {
+			if (f.length == 4 && f[0] instanceof String key && f[1] instanceof Component name && f[2] instanceof List<?> lines && f[3] instanceof Long day) {
+				List<Component> text = new ArrayList<>();
+				for (Object line : lines) {
+					if (line instanceof Component c) {
+						text.add(c);
+					}
+				}
+				notes.add(new Note(BESTIARY, key, name, List.copyOf(text), day, Optional.empty()));
+			}
+		}
+		notes.addAll(Bestiary.journalNotes(player));
 		ServerPlayNetworking.send(player, new Sync(notes));
 	}
 }

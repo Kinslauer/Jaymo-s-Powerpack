@@ -314,12 +314,21 @@ public final class LifeStory {
 		HAVEN(false),
 		// (Andy 2026-12-11, round 3 "cards") of another blood: a page after the card picks one of the bloods woken in you
 		// (BloodWakes#BLOODLINE), which you're born to, woken where its own wake
-		BLOODLINE(false);
+		BLOODLINE(false),
+		// (Andy 2026-12-12, "vile soul") born a monster, from the harder life's Vile soul tick (Flaws#VILE): a page after the
+		// card picks the orc, the goblin, the Hornkin or the illager (RaisedPeoples.People#vile), open to everyone; it sets
+		// out as the "Raised by another people" road does, among that people ({@link #setsOutAs})
+		VILE_SOUL(false);
 
 		public final boolean realm;
 
 		Start(boolean realm) {
 			this.realm = realm;
+		}
+
+		/** The road it sets out on and lands as: the Vile soul's is the "Raised by another people" road's, among the people picked. */
+		public Start setsOutAs() {
+			return this == VILE_SOUL ? GREENSKIN : this;
 		}
 	}
 
@@ -341,6 +350,12 @@ public final class LifeStory {
 	 * table: the village the easiest, rock bottom the hardest. The purse is what {@link #kit} gives in silver coins.
 	 */
 	static final java.util.Map<Start, Terms> TERMS = new java.util.EnumMap<>(Start.class);
+
+	/** Whether {@code road} is marked Hard, Very Hard or Cruel. */
+	static boolean hard(Start road) {
+		Terms terms = TERMS.get(road);
+		return terms != null && (terms.mark() == Mark.HARD || terms.mark() == Mark.VERY_HARD || terms.mark() == Mark.CRUEL);
+	}
 
 	static {
 		TERMS.put(Start.VILLAGE, new Terms(Mark.EASY, VILLAGE_SILVER));
@@ -376,6 +391,8 @@ public final class LifeStory {
 		TERMS.put(Start.HAVEN, new Terms(Mark.HARD, 0));
 		// (Andy 2026-12-11) of another blood: hard, no coin, as the other blood-made roads
 		TERMS.put(Start.BLOODLINE, new Terms(Mark.HARD, 0));
+		// (Andy 2026-12-12) a Vile soul: hard, no coin
+		TERMS.put(Start.VILE_SOUL, new Terms(Mark.HARD, 0));
 		TERMS.put(Start.ROCK_BOTTOM, new Terms(Mark.CRUEL, 0));
 		// (0.7.414) the kit roads
 		TERMS.put(Start.HEIRLOOM, new Terms(Mark.HARD, 0));
@@ -751,7 +768,9 @@ public final class LifeStory {
 				// (Andy 2026-12-11) born in a haven of your own blood (RaisedPeoples)
 				Answer.road(Start.HAVEN, Items.LANTERN),
 				// (Andy 2026-12-11) of another blood (BloodWakes)
-				Answer.road(Start.BLOODLINE, Items.NETHER_WART)));
+				Answer.road(Start.BLOODLINE, Items.NETHER_WART),
+				// (Andy 2026-12-12) a Vile soul, born a monster (only with its harder-life tick, Flaws#VILE)
+				Answer.road(Start.VILE_SOUL, Items.WITHER_ROSE)));
 			// (gb-faith) the eight patrons, each drawn by its own shrine glyph on the page (the item is the fallback picture)
 			FAITH.answers.addAll(List.of(
 				Answer.faith(Patron.HEARTHKEEPER, Items.CAMPFIRE),
@@ -1182,7 +1201,16 @@ public final class LifeStory {
 		PayloadTypeRegistry.clientboundPlay().register(Open.TYPE, Open.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Refused.TYPE, Refused.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Live.TYPE, Live.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Live.TYPE, (payload, context) -> live(context.player(), payload));
+		ServerPlayNetworking.registerGlobalReceiver(Live.TYPE, (payload, context) -> {
+			ServerPlayer player = context.player();
+			boolean untold = untold(player);
+			live(player, payload);
+			// (Andy 2026-12-12, "flow=road") a Vile soul skips MCA's creator: its look and name are drawn here, as a story left
+			// to fate's are, and the road (the Vile soul's card and its page) is asked straight after
+			if (untold && of(player) != null && Flaws.vile(player) && roadOwed(player) && McaCompat.destinyPending(player)) {
+				McaCompat.fateLook(player, payload.gender(), Heritage.of(player));
+			}
+		});
 		PayloadTypeRegistry.serverboundPlay().register(Skipped.TYPE, Skipped.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Skipped.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
@@ -1373,8 +1401,13 @@ public final class LifeStory {
 				realms.add(dressed(Factions.level(server), f).keeping(patron == null ? "" : patron.key, GreatWars.creed(server, f).key()));
 			}
 		}
+		// (Andy 2026-12-12) a Vile soul's road still to be told: the screen is told so, and opens on its card (Flaws#VILE)
+		List<String> unlocked = new ArrayList<>(RoadLocks.opened(server, player));
+		if (roadOwed(player) && Flaws.vile(player)) {
+			unlocked.add(Flaws.VILE_KEY);
+		}
 		ServerPlayNetworking.send(player, new Open(forced, List.copyOf(realms), untold(player) && McaCompat.destinyPending(player), mates(player),
-			RoadLocks.opened(server, player), RoadLocks.shutKeys(server)));
+			List.copyOf(unlocked), RoadLocks.shutKeys(server)));
 	}
 
 	/** The answer at {@code index} of {@code q}, or null (out of range, or not asked). */
@@ -1510,6 +1543,18 @@ public final class LifeStory {
 			refuse(player, "road");
 			return;
 		}
+		// (Andy 2026-12-12) the Vile soul's card is the road of one who ticked it, and theirs alone; its page picks the people
+		if (road != null && (road.start == Start.VILE_SOUL) != ((live.switches() & Flaws.VILE) != 0)) {
+			refuse(player, "road");
+			return;
+		}
+		if (road != null && road.start == Start.VILE_SOUL) {
+			people = RaisedPeoples.pickVile(live.people());
+			if (people == null) {
+				refuse(player, "road");
+				return;
+			}
+		}
 		// (Andy 2026-12-11) the blood picked on the "Of another blood" card's page, one woken in them (BloodWakes)
 		Heritage.Kind bloodline = null;
 		if (road != null && road.start == Start.BLOODLINE) {
@@ -1528,9 +1573,6 @@ public final class LifeStory {
 		if (made != null) {
 			heritage = made;
 			// (no toast: the player picked this road themselves)
-			Heritage.unlockQuietly(player, heritage);
-		} else if (heritage.brood || heritage == Heritage.Kind.HORNKIN || heritage == Heritage.Kind.ILLAGER) {
-			// (Andy 2026-12-11) born to a people on the birthplace page: theirs, and their children's, as the road's would be
 			Heritage.unlockQuietly(player, heritage);
 		}
 		RaisedPeoples.raised(player, people);
@@ -1582,7 +1624,8 @@ public final class LifeStory {
 		Heritage.set(player, heritage);
 		// (0.7.509) the patron of their blood is known; a devout upbringing starts sworn
 		Patrons.storyStart(player);
-		HeritageVariants.choose(player, heritage, RaisedPeoples.look(people, heritage, live.look()));
+		HeritageVariants.choose(player, heritage, road != null && road.start == Start.VILE_SOUL ? RaisedPeoples.anyLook(player, heritage)
+			: RaisedPeoples.look(people, heritage, live.look()));
 		if (classless) {
 			Classes.setNone(player);
 		} else {
@@ -1641,7 +1684,7 @@ public final class LifeStory {
 		// (0.7.419) a road taken stays open to them for good, whatever happens to the deeds
 		RoadLocks.note(player, road.start);
 		BEFORE_STORY.remove(player.getUUID());
-		player.setAttached(ROAD, road.start.name() + "|" + (roadRealm == null ? -1 : roadRealm.id()) + "|" + power);
+		player.setAttached(ROAD, road.start.setsOutAs().name() + "|" + (roadRealm == null ? -1 : roadRealm.id()) + "|" + power);
 		if (!McaCompat.destinyPending(player)) {
 			depart(player);
 		}
@@ -1690,6 +1733,18 @@ public final class LifeStory {
 			refuse(player, "road");
 			return;
 		}
+		// (Andy 2026-12-12) one who ticked Vile soul takes its card, and only they do; its page picks the people
+		if ((road.start == Start.VILE_SOUL) != Flaws.vile(player)) {
+			refuse(player, "road");
+			return;
+		}
+		if (road.start == Start.VILE_SOUL) {
+			people = RaisedPeoples.pickVile(payload.people());
+			if (people == null) {
+				refuse(player, "road");
+				return;
+			}
+		}
 		// (Andy 2026-12-11) the blood picked on the "Of another blood" card's page, one woken in them (BloodWakes)
 		Heritage.Kind bloodline = null;
 		if (road.start == Start.BLOODLINE) {
@@ -1704,7 +1759,9 @@ public final class LifeStory {
 		if (made != null && heritage != made) {
 			Heritage.unlockQuietly(player, made);
 			Heritage.set(player, made);
-			HeritageVariants.choose(player, made, RaisedPeoples.look(people, made, payload.look()));
+			// (Andy 2026-12-12, "random=look") a Vile soul's look is drawn at random: its looks were never shown
+			HeritageVariants.choose(player, made, road.start == Start.VILE_SOUL ? RaisedPeoples.anyLook(player, made)
+				: RaisedPeoples.look(people, made, payload.look()));
 			Stats.attributes(player);
 		} else if (people == RaisedPeoples.People.SCALEBANE) {
 			// (a Beastfolk already: the Scalebound's look)
@@ -2085,8 +2142,13 @@ public final class LifeStory {
 		RAGS_ONLY = Flaws.rags(player);
 		try {
 			kit(player, start, landed, raised, cls, option, roadRealm, random);
-			// (0.7.649) Andy: "everyone spawns with a journal now", whatever the start (rags, chains and all)
-			Journal.handOut(player);
+			// (Andy's picks) the journal worn in the charm slot, except on a road marked Hard, Very Hard or Cruel (fate goes by
+			// the road it landed on): those start with none and craft their own
+			if (hard(landed)) {
+				Journal.withhold(player);
+			} else {
+				Journal.handOut(player);
+			}
 			// (0.7.503) and the medicine that road would have left them (StoryMeds: a full satchel for the sworn, none at rock bottom)
 			for (ItemStack meds : StoryMeds.of(player, start, landed, cls)) {
 				give(player, meds);

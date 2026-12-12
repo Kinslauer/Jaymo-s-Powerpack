@@ -1,6 +1,7 @@
 package com.jaymospowers.frost;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.core.Loaded;
 import com.mojang.datafixers.util.Pair;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -165,7 +166,10 @@ public final class IceCaves {
 	 */
 	public static boolean freezeOnBlueIce(Level level, BlockPos pos) {
 		for (Direction d : Direction.Plane.HORIZONTAL) {
-			if (level.getBlockState(pos.relative(d)).is(Blocks.BLUE_ICE)) {
+			BlockPos side = pos.relative(d);
+			// (only land made and loaded: the sea's tide setting water at a chunk's edge held the server thread on the next
+			// chunk, still being made)
+			if (Loaded.made(level, side.getX(), side.getZ()) && level.getBlockState(side).is(Blocks.BLUE_ICE)) {
 				level.setBlockAndUpdate(pos, Frost.BRITTLE_ICE.defaultBlockState());
 				level.playSound(null, pos, SoundEvents.GLASS_HIT, SoundSource.BLOCKS, 0.6F, 1.6F + level.getRandom().nextFloat() * 0.3F);
 				return true;

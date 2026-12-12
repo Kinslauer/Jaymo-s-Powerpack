@@ -1,6 +1,7 @@
 package com.jaymospowers.compat;
 
 import com.jaymospowers.core.Loaded;
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,6 +38,12 @@ public final class Stacked {
 	private static Method bandGenerator, bandRandomState, bandHeight, bandStructures;
 	/** CustomChunks' {@code BandSpawning.spawning()}: the band whose mobs are being spawned now, or null if it can't be read. */
 	private static Method spawningBand;
+	/**
+	 * The heights of the bands met while spawning, so each chunk's pass doesn't read them again by reflection. A band's
+	 * heights never change (its type and shift are final). Held weakly, so an old world's bands go with it.
+	 */
+	private static volatile SpawningBounds[] spawningBounds = new SpawningBounds[0];
+	private static final int SPAWNING_BOUNDS_MOST = 16;
 	/** CustomChunks' own "searching this band" mark ({@code StackedChunkGenerator.SEARCHING}), or null if it can't be read. */
 	private static ThreadLocal<Object> searching;
 	/** Set while {@link #surface} runs, so its own chunk reads never come back through the heightmap hook. */
@@ -124,10 +131,40 @@ public final class Stacked {
 		}
 		try {
 			Object band = spawningBand.invoke(null);
-			return band == null ? null : new int[] {read(band, bandMin, Integer.MIN_VALUE), read(band, bandMax, Integer.MAX_VALUE)};
+			return band == null ? null : spawningBounds(band);
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return null;
 		}
+	}
+
+	/** A band's heights ({min, max exclusive}), read once per band; shared, so callers must not change the array. */
+	private static int[] spawningBounds(Object band) {
+		SpawningBounds[] known = spawningBounds;
+		for (SpawningBounds bounds : known) {
+			if (bounds.band().get() == band) {
+				return bounds.heights();
+			}
+		}
+		int[] heights = {read(band, bandMin, Integer.MIN_VALUE), read(band, bandMax, Integer.MAX_VALUE)};
+		if (heights[0] == Integer.MIN_VALUE || heights[1] == Integer.MAX_VALUE) {
+			return heights; // unreadable: asked again next time, as before
+		}
+		// copy on write: drop bands that are gone, keep the newest, so readers on any thread see a whole array
+		List<SpawningBounds> kept = new ArrayList<>(known.length + 1);
+		for (SpawningBounds bounds : known) {
+			if (bounds.band().get() != null) {
+				kept.add(bounds);
+			}
+		}
+		while (kept.size() >= SPAWNING_BOUNDS_MOST) {
+			kept.remove(0);
+		}
+		kept.add(new SpawningBounds(new WeakReference<>(band), heights));
+		spawningBounds = kept.toArray(new SpawningBounds[0]);
+		return heights;
+	}
+
+	private record SpawningBounds(WeakReference<Object> band, int[] heights) {
 	}
 
 	/** Whether this entity is in that realm (its own dimension, or that band of a stacked world). */
@@ -138,6 +175,77 @@ public final class Stacked {
 	/** Whether this spot of the level is in that realm. */
 	public static boolean at(Level level, BlockPos pos, ResourceKey<Level> realm) {
 		return realm(level, pos.getY()) == realm;
+	}
+
+	/**
+	 * {@link #in} for checks run on every entity every tick, without CustomChunks' reflective lookup each time: the
+	 * realm's band heights are read once per server and kept. Not for the Overworld itself (use {@link #in}). On a client
+	 * level, or if the band can't be read, it asks {@link #in}.
+	 */
+	public static boolean inQuick(Entity entity, ResourceKey<Level> realm) {
+		return near(entity, realm, 0);
+	}
+
+	/**
+	 * Whether this entity is in that realm or within {@code margin} blocks above or below its band: its own level is
+	 * that realm, or it is in the stacked Overworld within the band's heights widened by the margin. For skipping work
+	 * that only matters in one realm, where a few extra blocks at the edge don't hurt. As {@link #inQuick} otherwise.
+	 */
+	public static boolean near(Entity entity, ResourceKey<Level> realm, int margin) {
+		Level level = entity.level();
+		if (level.dimension() == realm) {
+			return true;
+		}
+		if (!(level instanceof ServerLevel serverLevel) || realm == Level.OVERWORLD) {
+			return in(entity, realm);
+		}
+		if (level.dimension() != Level.OVERWORLD) {
+			// only the Overworld is ever stacked
+			return false;
+		}
+		int[] heights = bandHeights(serverLevel.getServer(), realm);
+		if (heights == UNREADABLE) {
+			return in(entity, realm);
+		}
+		if (heights == NO_BAND) {
+			return false;
+		}
+		int y = entity.getBlockY();
+		return y >= heights[0] - margin && y < heights[1] + margin;
+	}
+
+	/** A realm that isn't a band of the stacked Overworld (or no stack at all). */
+	private static final int[] NO_BAND = new int[0];
+	/** A band whose heights couldn't be read: ask CustomChunks each time instead. */
+	private static final int[] UNREADABLE = new int[0];
+	private static final java.util.Map<ResourceKey<Level>, int[]> BANDS = new java.util.concurrent.ConcurrentHashMap<>();
+	/** The server {@link #BANDS} is for; weak, so a closed singleplayer world's server isn't kept in memory by it. */
+	private static volatile java.lang.ref.WeakReference<MinecraftServer> bandsFor = new java.lang.ref.WeakReference<>(null);
+
+	/** The realm's band heights in the stacked Overworld ({min, max exclusive}), NO_BAND or UNREADABLE; kept per server. */
+	private static int[] bandHeights(MinecraftServer server, ResourceKey<Level> realm) {
+		if (bandsFor.get() != server) {
+			BANDS.clear();
+			bandsFor = new java.lang.ref.WeakReference<>(server);
+		}
+		int[] heights = BANDS.get(realm);
+		if (heights != null) {
+			return heights;
+		}
+		if (server.overworld() == null) {
+			// still starting: nothing to read yet, and nothing kept
+			return UNREADABLE;
+		}
+		Object band = band(server, realm);
+		if (band == null) {
+			heights = NO_BAND;
+		} else {
+			int min = read(band, bandMin, Integer.MIN_VALUE);
+			int max = read(band, bandMax, Integer.MIN_VALUE);
+			heights = min == Integer.MIN_VALUE || max == Integer.MIN_VALUE ? UNREADABLE : new int[] {min, max};
+		}
+		BANDS.put(realm, heights);
+		return heights;
 	}
 
 	/** The band of the stacked Overworld that holds this realm, or null (no stack, or the realm isn't in it). */
@@ -267,27 +375,32 @@ public final class Stacked {
 	/**
 	 * The Overworld's sea level in {@code level}, in the level's own heights: in a stacked world the Overworld band's own
 	 * (the level's generator gives the top band's, the Cloud Sea's -64), shifted into place; anywhere else, and on the
-	 * client, the level's own. Kept per server once worked out.
+	 * client, the level's own. Kept per server once worked out. Safe off the server thread too (Flowing Fluids asks it from
+	 * world generation): the server and its sea level are kept together in one record.
 	 */
 	public static int seaLevel(Level level) {
 		if (!(level instanceof ServerLevel server) || level.dimension() != Level.OVERWORLD) {
 			return level.getSeaLevel();
 		}
 		MinecraftServer owner = server.getServer();
-		if (seaFor != owner) {
+		Sea kept = sea;
+		if (kept == null || kept.server().get() != owner) {
 			if (band(owner, Level.OVERWORLD) == null) {
 				// not stacked, or the stack isn't readable yet: the level's own, and not kept, so a stack read later still counts
 				return level.getSeaLevel();
 			}
 			Ground ground = overworldGround(server);
-			sea = ground.generator().getSeaLevel() + ground.shift();
-			seaFor = owner;
+			kept = new Sea(new java.lang.ref.WeakReference<>(owner), ground.generator().getSeaLevel() + ground.shift());
+			sea = kept;
 		}
-		return sea;
+		return kept.level();
 	}
 
-	private static MinecraftServer seaFor;
-	private static int sea;
+	/** The Overworld's sea level worked out for a server, held weakly so a closed singleplayer world's server can go. */
+	private record Sea(java.lang.ref.WeakReference<MinecraftServer> server, int level) {
+	}
+
+	private static volatile Sea sea;
 
 	/** {@link #overworldGround}, for any realm's band (the Nether's, for its castles): the level's own when it isn't stacked. */
 	public static Ground ground(ServerLevel level, ResourceKey<Level> realm) {

@@ -21,6 +21,7 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -150,15 +151,15 @@ public final class SmallLife {
 		boolean night = dayTime >= NIGHT_FROM && dayTime <= NIGHT_TO && !level.isRaining();
 		if (night && have.getOrDefault(Kind.CRICKET, 0) < CRICKET_CAP) {
 			BlockPos spot = groundNear(level, at, random);
-			if (spot != null && level.getBlockState(spot.below()).is(Blocks.GRASS_BLOCK) && level.getBiome(spot).value().getBaseTemperature() >= CRICKET_WARM
-				&& !level.getBiome(spot).is(BiomeTags.IS_OCEAN)) {
+			if (spot != null && level.getBlockState(spot.below()).is(Blocks.GRASS_BLOCK) && Loaded.biome(level, spot).value().getBaseTemperature() >= CRICKET_WARM
+				&& !Loaded.biome(level, spot).is(BiomeTags.IS_OCEAN)) {
 				put(level, MocWild.CRICKET, spot, null);
 			}
 		}
 		Long rained = RAINED.get(level.dimension());
 		if (rained != null && !level.isRaining() && now - rained <= SNAIL_WINDOW && have.getOrDefault(Kind.SNAIL, 0) < SNAIL_CAP) {
 			BlockPos spot = groundNear(level, at, random);
-			if (spot != null && snailGround(level.getBlockState(spot.below())) && !level.getBiome(spot).is(BiomeTags.IS_BADLANDS)) {
+			if (spot != null && snailGround(level.getBlockState(spot.below())) && !Loaded.biome(level, spot).is(BiomeTags.IS_BADLANDS)) {
 				put(level, MocWild.SNAIL, spot, null);
 			}
 		}
@@ -185,7 +186,12 @@ public final class SmallLife {
 	private static @Nullable BlockPos groundNear(ServerLevel level, BlockPos around, RandomSource random) {
 		double angle = random.nextDouble() * Math.PI * 2.0;
 		int distance = NEAR_MIN + random.nextInt(NEAR_MAX - NEAR_MIN);
-		BlockPos spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, around.offset((int) (Math.cos(angle) * distance), 0, (int) (Math.sin(angle) * distance)));
+		BlockPos column = around.offset((int) (Math.cos(angle) * distance), 0, (int) (Math.sin(angle) * distance));
+		// (only land made and loaded: sailing into new land, a chunk beside the player still being made held the server thread)
+		if (!Loaded.made(level, column.getX(), column.getZ())) {
+			return null;
+		}
+		BlockPos spot = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
 		if (Math.abs(spot.getY() - around.getY()) > 12 || !level.getBlockState(spot).isAir() || !level.getFluidState(spot).isEmpty()) {
 			return null;
 		}
@@ -267,12 +273,13 @@ public final class SmallLife {
 		RandomSource random = level.getRandom();
 		for (int attempt = 0; attempt < 12; attempt++) {
 			BlockPos floor = around.offset(random.nextInt(25) - 12, random.nextInt(5) - 2, random.nextInt(25) - 12);
-			if (floor.distSqr(around) < 9 || !level.getBlockState(floor).isAir()
+			if (floor.distSqr(around) < 9 || !Loaded.made(level, floor.getX(), floor.getZ()) || !level.getBlockState(floor).isAir()
 				|| !level.getBlockState(floor.below()).isSolid() || !Strays.indoors(level, floor)) {
 				continue;
 			}
 			for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
-				if (level.getBlockState(floor.relative(side)).isSolid()) {
+				BlockPos wall = floor.relative(side);
+				if (Loaded.made(level, wall.getX(), wall.getZ()) && level.getBlockState(wall).isSolid()) {
 					BlockPos food = foodNear(level, floor);
 					if (food == null || food.distSqr(floor) >= 4) {
 						put(level, MocWild.ROACH, floor, food);
@@ -307,12 +314,15 @@ public final class SmallLife {
 				}
 				for (Map.Entry<BlockPos, BlockEntity> e : chunk.getBlockEntities().entrySet()) {
 					BlockEntity be = e.getValue();
-					if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && grain((Container) be) >= GRAIN_MIN && !catKeeps(level, e.getKey())
+					// (a store whose loot isn't rolled yet holds nothing to smell: reading it would roll the loot, a shipwreck's
+					// treasure map searching far land for its treasure while the server thread waited)
+					if ((be instanceof ChestBlockEntity || be instanceof BarrelBlockEntity) && !(be instanceof RandomizableContainer unrolled && unrolled.getLootTable() != null)
+						&& grain((Container) be) >= GRAIN_MIN && !catKeeps(level, e.getKey())
 						&& level.getEntitiesOfClass(Critter.class, new AABB(e.getKey()).inflate(6.0), c -> c.kind == Kind.MOUSE).isEmpty()) {
 						BlockPos floor = e.getKey();
 						for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
 							BlockPos beside = floor.relative(side);
-							if (level.getBlockState(beside).isAir()) {
+							if (Loaded.made(level, beside.getX(), beside.getZ()) && level.getBlockState(beside).isAir()) {
 								put(level, MocWild.MOUSE, beside, e.getKey());
 								return;
 							}

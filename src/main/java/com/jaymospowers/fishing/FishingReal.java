@@ -165,12 +165,11 @@ public final class FishingReal {
         // Track C: every new species, the waters they keep, and the old giants of each water
         FishSpecies.init();
         FishLegends.init();
-        // Track B's leftovers and Track D: ice holes, rod pods, crab pots, keepnets, plaques, the journal, the market
+        // Track B's leftovers and Track D: ice holes, rod pods, crab pots, keepnets, plaques, the fish log, the market
         IceFishing.init();
         Flotsam.init();
         FishingBlocks.init();
         CatchRelease.init();
-        FishLog.init();
         Fishermen.init();
         // the salmon run (Andy's nature picks): autumn upriver, the beds, the spent, spring's young
         SalmonRun.init();

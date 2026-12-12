@@ -14,7 +14,8 @@ import org.jspecify.annotations.Nullable;
  * it the game draws only the two held-item hands, so the emotes that use the hands draw them here
  * ({@code mixin.EmoteFirstPersonMixin}), in place of the usual hands, while they last: the clap's hands meeting before
  * you, the wave, the beckon, the whistle's and the shush's hand up to the mouth, both cupped for the bird call, the snap
- * out at chest height and both arms flung up for the cheer. The laugh, the bow and the stomp keep the hands out of sight.
+ * out at chest height, both arms flung up for the cheer, and the Hails wheel's thumb to the nose and backhand wave off.
+ * The laugh, the bow, the stomp and the spit keep the hands out of sight.
  * <p>
  * Each arm is placed by a pivot below the view {x, y, z} (x toward its own side), how far it tips forward and how far it
  * leans in (degrees), then vanilla's own placement undone ({@link LedgePose#undoVanillaArm}); it rises in from below.
@@ -71,6 +72,12 @@ public final class EmoteFirstPerson {
 					Mth.clamp(Math.min(g, Emotes.TICKS[0] - g) / 3.0F, 0.0F, 1.0F));
 			}
 			case Emotes.SHUSH -> new Hands(new Place(0.28F, -0.84F, -0.45F, 8.0F, 25.0F), null, k);
+			// (the Hails wheel's slights: the thumb to the nose, waggled; a backhand flick away. A spit keeps the hands down)
+			case Emotes.RUDE -> new Hands(new Place(0.28F, -0.84F, -0.45F, 8.0F, 25.0F + 8.0F * Mth.sin(g * 1.6F)), null, k);
+			case Emotes.WAVE_OFF -> {
+				float flick = Mth.clamp((g - 6.0F) / 5.0F, 0.0F, 1.0F);
+				yield new Hands(new Place(0.36F, -0.8F, -0.6F, 20.0F, Mth.lerp(flick * flick * (3.0F - 2.0F * flick), 30.0F, -25.0F)), null, k);
+			}
 			case Emotes.BIRD_CALL -> {
 				Place p = new Place(0.30F, -0.88F, -0.45F, 8.0F, 22.0F);
 				yield new Hands(p, p, k);

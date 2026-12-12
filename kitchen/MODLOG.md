@@ -4159,3 +4159,64 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - A shot that would sit inside a wall is taken from the other side, or else from over your shoulder.
 - On by default; switch it with Execution Camera in the ] wheel's Skills slice, beside Sprint Widening.
 - Built; not played.
+
+## 0.8.60 (2026-12-12): Vanilla+ combat mode works again after you die (#3220)
+
+- Combat mode left on when you died stayed on for you but came back off on the server. Every click in it was then
+  swallowed and nothing was thrown, until combat mode was switched off and on again.
+- Now your new body tells the server combat mode is on as soon as you respawn.
+- Built; not tested in game.
+
+## 0.8.61 (2026-12-12): Vanilla+ combat mode: the stance and swings keep showing after a swing or two (#3221)
+
+- When a swing or a parry handed back to the stance, the blend between them was set up as a fade out, and the
+  animation library never takes a fade out off again. Once it had run longer than the clip playing, it hid that clip and
+  every one after it. So after a swing or two your guard dropped, your arms hung, and every later blow showed only as a
+  plain arm swing, though the blows still landed (Andy, clip 2026-12-11 21-39-30).
+- Now the stance blends in from where the swing left your body, and the blend is taken off once it's done.
+- Built; not tested in game.
+
+## 0.8.62 (2026-12-12): Raw eating is for small birds and goes a mouthful at a time; bigger bones; a gore switch (#3224)
+
+- **Raw eating** (Andy, Vanilla+: "the corpse eating should only be for small birds, and sequential"): only a grown small bird with its meat in it (a pigeon, a parrot, a crow, a chicken) can be eaten raw now, by the tap on its carcass or Powers' "Eat it raw" row. A sheep, a cow, a big bird (a crane, an emu), a chick or a person is butchered instead, and a tap on one gives the lift hint again. Each piece of meat goes down in four mouthfuls of three bites, a bite every 0.8 s, so a small bird takes about ten seconds; the bird goes bare a little with each mouthful, the bar fills over the whole of it, and the meat is eaten (hunger, stomach, raw meat's sickness) with the last mouthful (`RawEating`, `Scavengers.chew`).
+- **Bigger bones** (Andy: bones and ribcages came out tiny beside the offal and intestine piles; his pick, bigger bones): ribcages, spines, skulls and bone shards are drawn half again as big as a body's other insides, a small body's never under three quarters of a man's, and a bone a bite cracks off is 0.7 of a whole one, not 0.4 (`Gibs.boneSize`). Flesh lumps and gut piles stay as they were.
+- **Gore switch** in the ] wheel's Skills slice (bone icon, beside Execution Camera), for a pack without Jaymo's Powers: Gore off hides gibs and their drips, draws bodies whole and keeps rot from showing bare bone, as Powers' streamer safe does. On till switched off; kept in `config/jaymoskitchen-views.txt` (`ViewToggles.gore`, `StreamerSafe`). Gut piles on the ground (they're blocks) still show with it off.
+- Not built here (the build machine couldn't reach Fabric's maven); not tested in game.
+
+## 0.8.63 (2026-12-12): Dismemberment for Vanilla+: a blade takes heads, arms and legs off mobs (#3225)
+
+- Andy (Vanilla+, 2026-12-12): "return the gibbing and dismemberment", and his pick, port Powers' severing into the Kitchen. A slim copy: a sword, axe or other blade can take a part off a mob built like a person (zombies, skeletons, villagers, illagers, piglins). Where the blow lands picks the part (high for the head, low for a leg, the side for which arm or leg). Players never lose parts.
+- A killing blow takes the part it lands on 30% of the time, the head too, and the body lies without it. A heavy blow that doesn't kill (a third of the mob's health or more) takes an arm or a leg 12% of the time, never the head. Armour over the part lowers the chance (3% a point, at most 60%, as in Powers).
+- A mob fights on without the part: an arm gone drops what that hand held, and with both gone a zombie can only bite and the rest only kick; a leg gone slows it hard, both all but stop it. The part flies off as a lump of its own flesh with the bone it was cut through (a skull for a head), and the mob is drawn without it. With the Gore switch off it's drawn whole.
+- `pw.core.Severing` (new), `pw.core.Dismember` (the lost parts kept and synced, so the armless and legless fighting already in the port reads them), `Gibs.severed`, `LivingEntityRendererMixin`. Stays off with Jaymo's Powers installed, with the rest of Kitchen's combat.
+- Not built here (the build machine couldn't reach Fabric's maven); not tested in game.
+
+## 0.8.64 (2026-12-12): Food waits 5 minutes before it starts to rot, and stacks with different dates join (#3227)
+
+- **A 5-minute wait**: food you pick up, cook or take out of a chest has no freshness date (and no freshness bar) for its first 5 minutes in your inventory. The 5 minutes count from the first undated piece of that kind, so everything of a kind you gather in that window gets the same date and stays one stack. Andy: "items that expire shouldnt start to deteriorate until 5m in your inventory, that way more items can stack".
+- **Stacks join**: stacks of the same food with different dates join into one in your inventory (every few seconds, not while you're eating) and in a chest or barrel when you open it (both halves of a double chest). The joined stack takes the older date, so nothing gets fresher by stacking. Food still in its 5-minute wait doesn't join until it's dated.
+- **Unbled meat** follows the same rules: its 3-day clock starts with the freshness clock, after the 5-minute wait, instead of the moment it's cut, and unbled cuts of different days join taking the older day. Unbled and bled meat still don't mix.
+- `fresh/Freshness` (`GRACE_TICKS`, `WAITING`, `stamp`, `join`, `sameFood`), `butchery/Spoilage` (`PENDING`, `started`, `setDay`; `mark` no longer takes a day), `corpse/CorpseEntity` (the two `Spoilage.mark` calls).
+- Built in CI; not played.
+
+## 0.8.65 (2026-12-12): A dead player's body wears their armour, lying and swinging with it (#3228)
+
+- Andy (Vanilla+): "player corpses dont animate the armor they are wearing". A dead player's armour was left standing in their death pose beside the body, which was drawn bare.
+- The body now wears the armour they died in (copied from what the body carries, only for drawing), posed with every limb: ragdoll, carried, hanging and lost parts.
+- The dead player's own armour and held items are no longer drawn while their body is by.
+- The armour is on Kitchen's own model layers, so animation packs that move a standing player's armour leave it with the body.
+
+## 0.8.66 (2026-12-12): Hold Q to throw any item (#3229)
+
+- Andy (Vanilla+): "hold to throw wasnt working on items". Vanilla+ only had the combat-mode weapon throw, so holding Q with anything else just dropped it.
+- Now a tap of Q drops as before, and holding Q winds up and throws what's in hand on release, further the longer it was held (up to about a second). Ctrl throws the whole stack.
+- In combat mode with a melee weapon in hand, Q is still the weapon throw.
+
+## 0.8.67 (2026-12-12): Lock-on lets go when you look away, and only pulls your view inside a small deadzone (#3230)
+
+- Andy (Vanilla+, 2026-12-12): "No more view dragging outside a small deadzone from your target ... looking away should break the lock, while it stays magnetic within the deadzone". An old lock kept dragging the camera back and, in combat mode, kept every swing on the locked one, so he couldn't hit who he was looking at.
+- The lock now only pulls the camera while the crosshair is within 10 degrees of where it aims (the body part picked with the wheel) or on the target's body. Inside that it stays magnetic as before.
+- Turn the camera out of it with the mouse and a combat lock lets go at once: no pull back, and your swings hit whoever you look at again. The social lock (out of combat mode) also stops pulling, and lets go after 1.5 s looking away, as before.
+- A target that moves out of the deadzone by itself while your mouse is still (a mob dodging or running) is still followed; only your own turning breaks the lock. Turning the mouse during the short ease right after you press lock on a target far off the crosshair breaks it too.
+- `pw.client.LockOnClient` (`DEADZONE_DEGREES`, `HAND_STILL_DEGREES`, `inDeadzone`; `AWAY_DEGREES` and `offCrosshair` replaced). Client only.
+- Built in CI only (this machine can't reach Fabric's maven); not played.

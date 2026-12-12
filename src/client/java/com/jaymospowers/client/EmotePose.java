@@ -403,7 +403,9 @@ public final class EmotePose {
 	 * The gestures: snap (main hand out at chest height, the fingers flicking at the snap); shush (a finger to the lips,
 	 * head bowed a touch); cheer (both arms flung up, pumping); bow (a bend at the waist, head down, arms hanging); laugh
 	 * (head thrown back and shaking, hands at the belly); bird call (both hands cupped at the mouth); stomp (a knee raised
-	 * and stamped down).
+	 * and stamped down). And the Hails wheel's slights: rude (the main thumb to the nose, the hand waggled, the head
+	 * cocked back); spit (the head drawn back and snapped forward and down); wave off (the chin up, the head turned
+	 * aside, the main hand brought across and flicked away backhand).
 	 */
 	private static void gesture(HumanoidModel<?> h, AvatarRenderState state, int kind, float t) {
 		float length = Emotes.TICKS[kind - Emotes.SNAP];
@@ -485,6 +487,31 @@ public final class EmotePose {
 				leg.z = Mth.lerp(lift, leg.z, -2.0F);
 				off.xRot = Mth.lerp(lift, off.xRot, 0.25F);
 				main.zRot = Mth.lerp(lift, main.zRot, out * 0.2F);
+			}
+			case Emotes.RUDE -> {
+				// the thumb at the nose, the fingers waggled (the whole hand rocking), the head cocked back at them
+				float waggle = 0.14F * Mth.sin(t * 1.6F);
+				main.xRot = Mth.lerp(k, main.xRot, -2.3F);
+				main.yRot = Mth.lerp(k, main.yRot, -out * 0.55F);
+				main.zRot = Mth.lerp(k, main.zRot, out * (0.1F + waggle));
+				h.head.xRot = Mth.lerp(k, h.head.xRot, h.head.xRot - 0.12F);
+				h.head.zRot = Mth.lerp(k, h.head.zRot, out * 0.12F);
+			}
+			case Emotes.SPIT -> {
+				// drawn back over the first two ticks, snapped forward and down by the fourth (the gob goes as it starts)
+				float nod = t < 2.0F ? -0.3F * t / 2.0F : Mth.lerp(Mth.clamp((t - 2.0F) / 2.0F, 0.0F, 1.0F), -0.3F, 0.45F);
+				h.head.xRot = Mth.lerp(k, h.head.xRot, h.head.xRot + nod);
+				h.body.xRot = Mth.lerp(k, h.body.xRot, Math.max(0.0F, nod) * 0.3F);
+			}
+			case Emotes.WAVE_OFF -> {
+				// the hand brought in across the chest, then flicked out away backhand; the chin up, the head turned aside
+				float flick = Mth.clamp((t - 6.0F) / 5.0F, 0.0F, 1.0F);
+				flick = flick * flick * (3.0F - 2.0F * flick);
+				main.xRot = Mth.lerp(k, main.xRot, -1.35F + 0.2F * flick);
+				main.yRot = Mth.lerp(k, main.yRot, out * Mth.lerp(flick, -0.7F, 0.45F));
+				main.zRot = Mth.lerp(k, main.zRot, out * 0.35F * flick);
+				h.head.xRot = Mth.lerp(k, h.head.xRot, h.head.xRot - 0.25F);
+				h.head.yRot = Mth.lerp(k, h.head.yRot, h.head.yRot - out * 0.35F);
 			}
 			default -> {
 			}

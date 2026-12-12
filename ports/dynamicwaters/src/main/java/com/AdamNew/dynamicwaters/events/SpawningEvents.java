@@ -17,6 +17,9 @@ public class SpawningEvents {
         if (level == null) return null;
 
         if (!level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)) return null;
+        // ocean spots keep the ocean's mobs: the open sea has no river flow anyway (lowlandFlow returns zero there),
+        // and getRiverFlow ran for every water spot the spawner tried at sea
+        if (HydrologyManager.isOceanAt(level, pos)) return null;
 
         net.minecraft.world.level.Level mcLevel = level instanceof net.minecraft.world.level.Level ? (net.minecraft.world.level.Level) level : null;
         Vec3 flow = HydrologyManager.getRiverFlow(pos.getX(), pos.getY(), pos.getZ(), mcLevel);

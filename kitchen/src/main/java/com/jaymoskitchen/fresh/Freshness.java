@@ -3,9 +3,15 @@ package com.jaymoskitchen.fresh;
 import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.BlockSfx;
 import com.jaymoskitchen.JaymosKitchen;
+import com.jaymoskitchen.butchery.Spoilage;
 import com.jaymoskitchen.stomach.RawFood;
 import com.mojang.serialization.Codec;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -13,6 +19,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -33,13 +40,17 @@ import net.minecraft.util.Unit;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
@@ -52,6 +63,12 @@ import org.jspecify.annotations.Nullable;
  * icebox) it ages at {@link #CELLAR_RATE} of the speed, counted when the container is opened ({@link #SEEN}). So does food
  * in an ice chest, anywhere (Expired Food's cold items, MIT; the idea only, none of its code): a chest or barrel with a
  * block of ice, packed ice, blue ice or snow ({@link #ICE_CHEST}) in among the food.
+ * <p>
+ * Andy, 2026-12-11: "items that expire shouldnt start to deteriorate until 5m in your inventory, that way more items can
+ * stack". Food isn't stamped until it has been in a player's inventory for {@link #GRACE_TICKS}, counted from the first
+ * unstamped piece of that kind ({@link #WAITING}), so everything of a kind picked up together gets one stamp. And stacks of
+ * the same food with different stamps join ({@link #join}), in your pockets and in a chest or barrel when it's opened,
+ * taking the older stamp (his pick), so nothing gets fresher by stacking.
  */
 public final class Freshness {
 	/** Days each kind keeps (raw meat, raw fish, cooked meat or fish, fruit, vegetables, bread and baking, soup, anything else). */
@@ -67,6 +84,10 @@ public final class Freshness {
 	static final int PER_SALT = 8;
 	/** How often players' pockets are checked (ticks). */
 	static final int CHECK_EVERY = 100;
+	/** How long food sits in a player's inventory before its clock starts (ticks): five minutes. */
+	static final int GRACE_TICKS = 6000;
+	/** Per player, each kind of food in their pockets with no stamp yet, and the tick the first of it was seen there. */
+	private static final Map<UUID, Map<Item, Long>> WAITING = new HashMap<>();
 
 	/** Never rots (golden food, honey, dried kelp, rotten flesh...), plus anything a data pack adds. */
 	public static final TagKey<Item> KEEPS = TagKey.create(Registries.ITEM, JaymosKitchen.id("keeps"));
@@ -92,11 +113,23 @@ public final class Freshness {
 		SPOILED_FOOD = Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key)));
 		JaymosKitchen.LOGGER.debug("cellar attachment: {}", SEEN);
 		ServerTickEvents.END_SERVER_TICK.register(Freshness::tick);
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> WAITING.remove(handler.player.getUUID()));
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			if (level instanceof ServerLevel server && hand == InteractionHand.MAIN_HAND) {
-				BlockEntity entity = level.getBlockEntity(hit.getBlockPos());
+				BlockPos pos = hit.getBlockPos();
+				BlockEntity entity = level.getBlockEntity(pos);
 				if (entity instanceof Container container) {
-					opened(server, hit.getBlockPos(), entity, container);
+					opened(server, pos, entity, container);
+				}
+				// a chest (both halves of a double one) or barrel tidies its food into as few stacks as it can
+				Container larder = null;
+				if (entity instanceof ChestBlockEntity && level.getBlockState(pos).getBlock() instanceof ChestBlock chest) {
+					larder = ChestBlock.getContainer(chest, level.getBlockState(pos), level, pos, true);
+				} else if (entity instanceof BarrelBlockEntity barrel) {
+					larder = barrel;
+				}
+				if (larder != null && join(larder, 0, larder.getContainerSize())) {
+					larder.setChanged();
 				}
 			}
 			return InteractionResult.PASS;
@@ -179,36 +212,123 @@ public final class Freshness {
 		return new ItemStack(flesh ? Items.ROTTEN_FLESH : SPOILED_FOOD, stack.getCount());
 	}
 
-	/** Stamps or rots one stack; what should be in its place, or null to leave it. */
+	/** Rots one stamped stack; what should be in its place, or null to leave it. Unstamped food is left for {@link #tick}. */
 	static @Nullable ItemStack age(ItemStack stack, long today) {
 		if (!perishable(stack)) {
 			return null;
 		}
 		Long made = stack.get(MADE);
 		if (made == null) {
-			stack.set(MADE, today);
 			return null;
 		}
 		return today - made >= days(stack) ? rotten(stack) : null;
+	}
+
+	/** Starts {@code stack}'s clock on {@code today} (an unbled cut's with it). */
+	static void stamp(ItemStack stack, long today) {
+		stack.set(MADE, today);
+		Spoilage.started(stack, today);
 	}
 
 	private static void tick(MinecraftServer server) {
 		if (server.getTickCount() % CHECK_EVERY != 0) {
 			return;
 		}
+		long now = server.getTickCount();
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			if (player.isCreative() || player.isSpectator()) {
 				continue;
 			}
 			long today = today(player.level());
 			var inventory = player.getInventory();
+			// the kinds of food here with no stamp yet: each waits GRACE_TICKS from when the first of it came in
+			Set<Item> unstamped = new HashSet<>();
 			for (int i = 0; i < inventory.getContainerSize(); i++) {
-				ItemStack instead = age(inventory.getItem(i), today);
+				ItemStack stack = inventory.getItem(i);
+				if (perishable(stack) && !stack.has(MADE)) {
+					unstamped.add(stack.getItem());
+				}
+			}
+			Map<Item, Long> waiting = WAITING.computeIfAbsent(player.getUUID(), id -> new HashMap<>());
+			waiting.keySet().retainAll(unstamped);
+			for (Item kind : unstamped) {
+				waiting.putIfAbsent(kind, now);
+			}
+			for (int i = 0; i < inventory.getContainerSize(); i++) {
+				ItemStack stack = inventory.getItem(i);
+				if (perishable(stack) && !stack.has(MADE)) {
+					Long since = waiting.get(stack.getItem());
+					if (since != null && now - since >= GRACE_TICKS) {
+						stamp(stack, today);
+					}
+					continue;
+				}
+				ItemStack instead = age(stack, today);
 				if (instead != null) {
 					inventory.setItem(i, instead);
 				}
 			}
+			// not while eating or drinking, so the stack in hand isn't taken away mid-bite
+			if (!player.isUsingItem()) {
+				join(inventory, 0, Inventory.INVENTORY_SIZE);
+			}
 		}
+	}
+
+	/**
+	 * Joins stacks of the same stamped food in {@code container}'s slots {@code from} to {@code to} (exclusive) whose
+	 * stamps differ: the later slot's food tops up the earlier slot's stack, which takes the older stamp (and the older
+	 * day of an unbled cut). Food still waiting for its stamp is left alone. Whether anything moved.
+	 */
+	static boolean join(Container container, int from, int to) {
+		boolean moved = false;
+		int end = Math.min(to, container.getContainerSize());
+		for (int i = from; i < end; i++) {
+			ItemStack into = container.getItem(i);
+			if (!perishable(into) || !into.has(MADE)) {
+				continue;
+			}
+			int max = Math.min(into.getMaxStackSize(), container.getMaxStackSize());
+			for (int j = i + 1; j < end && into.getCount() < max; j++) {
+				ItemStack other = container.getItem(j);
+				if (other.isEmpty() || !other.has(MADE) || !sameFood(into, other)) {
+					continue;
+				}
+				int take = Math.min(max - into.getCount(), other.getCount());
+				long made = Math.min(into.get(MADE), other.get(MADE));
+				long cutA = Spoilage.cutOn(into), cutB = Spoilage.cutOn(other);
+				into.grow(take);
+				other.shrink(take);
+				into.set(MADE, made);
+				if (cutA >= 0 && cutB >= 0) {
+					Spoilage.setDay(into, Math.min(cutA, cutB));
+				} else if (cutB >= 0) {
+					Spoilage.setDay(into, cutB);
+				}
+				if (other.isEmpty()) {
+					container.setItem(j, ItemStack.EMPTY);
+				}
+				moved = true;
+			}
+		}
+		return moved;
+	}
+
+	/** The same food, stamps aside (the day it was made, and an unbled cut's day). */
+	static boolean sameFood(ItemStack a, ItemStack b) {
+		if (!ItemStack.isSameItem(a, b)) {
+			return false;
+		}
+		return ItemStack.isSameItemSameComponents(undated(a), undated(b));
+	}
+
+	private static ItemStack undated(ItemStack stack) {
+		ItemStack copy = stack.copyWithCount(1);
+		copy.remove(MADE);
+		if (Spoilage.cutOn(copy) != -1L) {
+			Spoilage.setDay(copy, 0L);
+		}
+		return copy;
 	}
 
 	/** A container opened: in a cold cellar or packed with ice, the days since it was last opened count at {@link #CELLAR_RATE}. */

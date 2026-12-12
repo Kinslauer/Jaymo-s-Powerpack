@@ -57,6 +57,7 @@ public final class WeaponThrowClient {
 		if (player == null || minecraft.gui.screen() != null) {
 			winding = false;
 			windupTicks = 0;
+			ItemTossClient.reset();
 			return;
 		}
 		KeyMapping drop = minecraft.options.keyDrop;
@@ -69,8 +70,11 @@ public final class WeaponThrowClient {
 		if (!eligible) {
 			winding = false;
 			windupTicks = 0;
+			// (Vanilla+) any other item: hold Q to throw it (ItemToss)
+			ItemTossClient.tick(minecraft, player, drop);
 			return;
 		}
+		ItemTossClient.reset();
 
 		int slot = player.getInventory().getSelectedSlot();
 		if (winding && slot != heldSlot) {

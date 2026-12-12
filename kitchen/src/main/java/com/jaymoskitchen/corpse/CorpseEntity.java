@@ -182,6 +182,19 @@ public class CorpseEntity extends Entity {
 	 * (0.4.48) Slung over a horse's back ({@link #slingOnto}): the horse's id (-1 for none), which place on its back
 	 * (0 just behind the saddle, 1 further back), and when it was thrown up there (game time, for the arc).
 	 */
+	/**
+	 * A dead player's armour as it's drawn on their body (feet, legs, chest, head: {@link #wornArmour}), copied from what
+	 * the body carries ({@link #hotbar}) for clients to draw. Andy (Vanilla+, 2026-12-12): "player corpses dont animate the
+	 * armor they are wearing". Only the look: the pieces themselves stay in the body's slots.
+	 */
+	private static final EntityDataAccessor<ItemStack> WORN_FEET = SynchedEntityData.defineId(CorpseEntity.class,
+		EntityDataSerializers.ITEM_STACK);
+	private static final EntityDataAccessor<ItemStack> WORN_LEGS = SynchedEntityData.defineId(CorpseEntity.class,
+		EntityDataSerializers.ITEM_STACK);
+	private static final EntityDataAccessor<ItemStack> WORN_CHEST = SynchedEntityData.defineId(CorpseEntity.class,
+		EntityDataSerializers.ITEM_STACK);
+	private static final EntityDataAccessor<ItemStack> WORN_HEAD = SynchedEntityData.defineId(CorpseEntity.class,
+		EntityDataSerializers.ITEM_STACK);
 	private static final EntityDataAccessor<Integer> SLUNG = SynchedEntityData.defineId(CorpseEntity.class,
 		EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Integer> SLUNG_SLOT = SynchedEntityData.defineId(CorpseEntity.class,
@@ -435,6 +448,8 @@ public class CorpseEntity extends Entity {
 	private final List<ItemStack> hotbar = new ArrayList<>(java.util.Collections.nCopies(PLAYER_SLOTS, ItemStack.EMPTY));
 	/** A player's inventory slots that stay on their body: the 36 of the inventory, the four of armour and the off hand. */
 	public static final int INVENTORY_SLOTS = 41, EXTRA_SLOTS = 24, PLAYER_SLOTS = INVENTORY_SLOTS + EXTRA_SLOTS;
+	/** Where a player's armour sits among {@link #INVENTORY_SLOTS}: feet first, then legs, chest and head. */
+	private static final int ARMOUR_SLOT = 36;
 	/** For each handed-over piece ({@link #EXTRA_SLOTS}), the parts it's worn on ({@code PART_} bits; 0: the torso). */
 	private final int[] extraParts = new int[EXTRA_SLOTS];
 	/** Client: the hanging limbs' swing (see {@link #swingLimbs}). */
@@ -489,7 +504,27 @@ public class CorpseEntity extends Entity {
 			this.hotbar.set(i, i < hotbar.size() ? hotbar.get(i).copy() : ItemStack.EMPTY);
 		}
 		this.selected = selected;
+		syncWornArmour();
 		refreshDimensions();
+	}
+
+	/** Server: a dead player's armour slots (feet, legs, chest, head, after the 36 of the inventory) told to clients. */
+	private void syncWornArmour() {
+		EntityDataAccessor<?>[] worn = {WORN_FEET, WORN_LEGS, WORN_CHEST, WORN_HEAD};
+		for (int i = 0; i < worn.length; i++) {
+			@SuppressWarnings("unchecked")
+			EntityDataAccessor<ItemStack> slot = (EntityDataAccessor<ItemStack>) worn[i];
+			ItemStack now = isPlayerCorpse() ? this.hotbar.get(ARMOUR_SLOT + i) : ItemStack.EMPTY;
+			if (!ItemStack.isSameItemSameComponents(now, this.entityData.get(slot))) {
+				this.entityData.set(slot, now.copyWithCount(1));
+			}
+		}
+	}
+
+	/** Client: the armour a dead player's body is drawn wearing, as {@link #syncWornArmour} sent it: feet, legs, chest, head. */
+	public ItemStack[] wornArmour() {
+		return new ItemStack[] {this.entityData.get(WORN_FEET), this.entityData.get(WORN_LEGS), this.entityData.get(WORN_CHEST),
+			this.entityData.get(WORN_HEAD)};
 	}
 
 	/** (0.5.1) Server: its physics body (null while carried, slung or in a cart: those draw it limp instead). */
@@ -1264,6 +1299,10 @@ public class CorpseEntity extends Entity {
 		builder.define(ORIGIN, -1);
 		builder.define(KILL, "");
 		builder.define(ROLLS, 0);
+		builder.define(WORN_FEET, ItemStack.EMPTY);
+		builder.define(WORN_LEGS, ItemStack.EMPTY);
+		builder.define(WORN_CHEST, ItemStack.EMPTY);
+		builder.define(WORN_HEAD, ItemStack.EMPTY);
 	}
 
 	/** Times it's been rolled over from the body menu (see {@link #ROLLS}). */
@@ -2343,6 +2382,7 @@ public class CorpseEntity extends Entity {
 		if (tickCount % TAP_CHECK_TICKS == 0) {
 			fittedPieces();
 			syncTap();
+			syncWornArmour();
 		}
 		age++;
 		if (Keeping.kept(this, level)) {
@@ -4214,7 +4254,7 @@ public class CorpseEntity extends Entity {
 		if (!piece.isEmpty()) {
 			if (butcherStage < Hanging.DRAINED || entityTags().contains(com.jaymoskitchen.rats.Rats.GNAWED_TAG)) {
 				// (0.5.51) cut up unbled (or rats got at it): spoils in a few days
-				com.jaymoskitchen.butchery.Spoilage.mark(piece, level.getOverworldClockTime() / 24000L);
+				com.jaymoskitchen.butchery.Spoilage.mark(piece);
 			}
 			spawnAtLocation(level, piece, 0.4F);
 		}
@@ -4386,7 +4426,6 @@ public class CorpseEntity extends Entity {
 		settleYield();
 		// (0.5.51) never bled: its raw meat spoils in a few days (Spoilage)
 		boolean unbled = butcherStage < Hanging.DRAINED || entityTags().contains(com.jaymoskitchen.rats.Rats.GNAWED_TAG);
-		long day = level.getOverworldClockTime() / 24000L;
 		// on a block it's all there, and no more: the extras ({@link #blockExtras}) are the hook's now (Hanging), and a village butcher's
 		if (!onBlock) {
 			List<ItemStack> rough = new ArrayList<>();
@@ -4413,7 +4452,7 @@ public class CorpseEntity extends Entity {
 			loot.addAll(ButcheringBonus.tableHides(sourceType(), random));
 		}
 		if (unbled) {
-			com.jaymoskitchen.butchery.Spoilage.mark(loot, day);
+			com.jaymoskitchen.butchery.Spoilage.mark(loot);
 		}
 		dropLoot(level);
 		level.sendParticles(ParticleTypes.CRIT, getX(), getY() + 0.3, getZ(), 20, 0.4, 0.2, 0.4, 0.2);

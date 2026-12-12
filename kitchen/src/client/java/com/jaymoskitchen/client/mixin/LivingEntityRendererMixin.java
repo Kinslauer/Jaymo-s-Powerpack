@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** A creature hit in the legs is drawn crawling (see CrawlPose); a corpse with its eyes shut (see ClosedEyes), skinned or gutted (see Dressed). */
+/** A creature hit in the legs is drawn crawling (see CrawlPose); a corpse with its eyes shut (see ClosedEyes), skinned or gutted (see Dressed); a mob without the parts a blade took (see Severed). */
 @Mixin(LivingEntityRenderer.class)
 abstract class LivingEntityRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V",
@@ -38,6 +38,11 @@ abstract class LivingEntityRendererMixin {
 		}
 		// getting back up off the ground, with weight (GetUp): players too
 		com.jaymoskitchen.client.ragdoll.RisePose.extract(entity, state, partialTicks);
+		// the parts a blade took off it (Dismember, Severing): drawn without them, whole with gore off (a corpse sets its own after)
+		if (com.jaymoskitchen.freerun.KitchenFreerun.enabled()) {
+			state.setData(com.jaymoskitchen.client.corpse.Severed.KEY,
+				com.jaymoskitchen.client.corpse.Severed.of(com.jaymoskitchen.pw.core.Dismember.missing(entity), 0));
+		}
 	}
 
 	@Inject(method = "setupRotations", at = @At("TAIL"))
