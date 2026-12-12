@@ -24841,3 +24841,8 @@ Built in CI; not played.
 
 - **Afterblows**: a Kingdoms fighter killed in the last 6 ticks of its swing still lands the blow, so both can fall (Hellish Quart pick). It lands as a plain blow, since the weapon may already have dropped. `MobCombat`.
 - Built by the PR checks only; not played.
+
+## 0.19.94 (2026-12-12): Hellish Quart picks: skilled duellists circle on the way in (#3298)
+
+- A skilled duellist (a person of veteran skill or better, and not reckless) no longer walks straight at its foe. From 6 blocks in to striking range it comes round the foe, keeping one way round for 2 to 4 seconds before it may switch, and faces the foe throughout. Inside striking range it comes in as before; anyone behind a shield, and green or trained fighters, are unchanged. It never steps off a ledge or into water for it. `Duellists`.
+- Built by the PR checks only; not played.
