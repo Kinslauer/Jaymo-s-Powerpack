@@ -6,7 +6,6 @@ import com.jaymospowers.freerun.FastRun;
 import com.jaymospowers.freerun.Freerun;
 import com.jaymospowers.freerun.FreerunWalls;
 import com.jaymospowers.freerun.Slide;
-import com.jaymospowers.freerun.WallSlide;
 import com.jaymospowers.power.web.WebParkour;
 import com.jaymospowers.power.web.WebWallRun;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -30,7 +29,8 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li>A sprinting jump at something waist-high: vault it (Freerunner 1).</li>
  * <li>In the air: Jump held under a bar catches it (Bar Swing); sprinting alongside a wall runs along it (Wall
- * Runner); forward and Jump held at a tall wall clings to it (Climber); a fresh Jump beside or facing a wall kicks off
+ * Runner); Jump pressed or held, or right-click held, at a tall wall you face clings to it (Climber), and from the water
+ * the same keys pull you up onto it first; a fresh Jump beside a wall, or facing it with Back or a side held, kicks off
  * it (Freerunner 2), each face once till you land.</li>
  * <li>Clinging: forward climbs, strafe shimmies, Sneak lets go, Jump kicks off (Freerunner 2); the grip gives out, then
  * you slip. Climbed to the top, the ledge grab takes you and pulls you up and over.</li>
@@ -46,6 +46,11 @@ public final class FreerunClient {
 	private static final double HUG = 0.02, RUN_HUG = 0.06;
 	/** Ticks a refused (unconfirmed) held move lasts, ticks to settle under a bar, and before another move after letting go. */
 	private static final int CONFIRM_TICKS = 20, BAR_SETTLE_TICKS = 4, LET_GO_COOLDOWN = 8;
+	/**
+	 * Out of the water this many ticks before a grab: the server only sees you clear of it a tick or two after you are,
+	 * and refuses a cling it thinks starts in the water.
+	 */
+	private static final int DRY_TICKS = 3;
 	/** (0.15.12) Going round a corner while clinging: how far (blocks) and over how many ticks. */
 	private static final double CORNER_STEP = 0.5;
 	private static final int CORNER_TICKS = 3;
@@ -57,6 +62,8 @@ public final class FreerunClient {
 	private static final double BAR_HAND_AHEAD = 0.25;
 
 	private static int kind = Freerun.NONE;
+	/** Ticks since the local player was last in the water ({@link #DRY_TICKS}). */
+	private static int dry;
 	/** The wall's side for a cling or a run (null otherwise). */
 	private static @Nullable Direction wall;
 	/** The bar hung from, where the hang began and where it settles. */
@@ -158,6 +165,7 @@ public final class FreerunClient {
 		if (cooldown > 0) {
 			cooldown--;
 		}
+		dry = player.isInWater() ? 0 : Math.min(dry + 1, DRY_TICKS);
 		if (player.onGround() || player.isInWater() || player.isInLava() || player.onClimbable()) {
 			kicked = 0;
 			ran = 0;
@@ -177,6 +185,9 @@ public final class FreerunClient {
 				runDir = step.normalize();
 				runSpeed = step.length();
 			}
+		}
+		if (kind == Freerun.NONE && waterClimb(player, input)) {
+			return;
 		}
 		// (0.14.5) a broken arm or a sprained foot mid-climb or mid-hang lets go (Wounds)
 		// a slide reaching water skips off it: the water doesn't end it for the skip's own few ticks (canMove rules water out)
@@ -244,14 +255,39 @@ public final class FreerunClient {
 		if (input.forward() && !input.shift() && player.isSprinting() && Freerun.perk(player, Freerun.Perk.WALL_RUNNER) >= 1 && tryRun(player)) {
 			return;
 		}
-		// (a right-click only while rising or at the top of the jump: falling, it's the wall slide's, WallSlideClient)
-		if ((input.forward() && input.jump() || useClimb(player) && vy > -WallSlide.MIN_FALL) && !input.shift()
+		// Andy's picks (2026-12-12, "i cant get onto the boat reliably after falling or jumping off"): Space pressed or held
+		// at the wall you face grabs it, forward or not, unless Back or a side is held without forward (that Jump is the
+		// kick off it, below); right-click held grabs it rising or falling. Falling too fast to grab, the right-click
+		// slides you down it first (WallSlideClient, which ticks after this) and you grab once slow enough; Sneak with
+		// the right-click only slides.
+		boolean kickKeys = !input.forward() && (input.backward() || input.left() || input.right());
+		if ((input.jump() && !kickKeys || useClimb(player)) && !input.shift() && dry >= DRY_TICKS
 			&& Freerun.canMove(player, Freerun.CLING) && tryCling(player)) {
 			return;
 		}
 		if (jumpPressed && airTicks > 2 && Freerun.perk(player, Freerun.Perk.FREERUNNER) >= 2) {
 			tryKick(player, null);
 		}
+	}
+
+	/**
+	 * Andy's picks ("From the water"): treading water at the foot of a wall or hull you can climb, one that rises over
+	 * your head, Space or right-click held pulls you up out of the water against it; clear of the water, the same keys
+	 * grab it ({@link #tryStart}) and you climb on as usual. A lower edge is the ledge grab's ({@code LedgeClient}).
+	 */
+	private static boolean waterClimb(LocalPlayer player, Input input) {
+		if (!player.isInWater() || player.isUnderWater() || cooldown > 0 || input.shift() || player.isSpectator() || LedgeClient.active()
+			|| !(input.jump() || useClimb(player)) || !Freerun.canClimbFromWater(player)) {
+			return false;
+		}
+		Direction face = player.getDirection();
+		if (!Freerun.climbable(player.level(), player, face, REACH)) {
+			return false;
+		}
+		Vec3 v = player.getDeltaMovement();
+		player.setDeltaMovement(face.getStepX() * HUG * 2.0, Math.max(v.y, Freerun.WATER_PULL), face.getStepZ() * HUG * 2.0);
+		player.resetFallDistance();
+		return true;
 	}
 
 	// ---- vault --------------------------------------------------------------------------------------------------------
