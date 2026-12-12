@@ -601,7 +601,7 @@ public class CorpseEntity extends Entity {
 		if (!player.getInventory().add(stack)) {
 			spawnAtLocation(level, stack, 0.3F);
 		}
-		jolt(false);
+		rummaged();
 		play(level, SoundEvents.ARMOR_EQUIP_GENERIC.value(), 0.9F);
 		robbed(player);
 		return true;
@@ -685,7 +685,7 @@ public class CorpseEntity extends Entity {
 			taken.add(piece);
 		}
 		if (!taken.isEmpty()) {
-			jolt(false);
+			rummaged();
 			play(level, SoundEvents.BUNDLE_DROP_CONTENTS, 0.8F);
 		}
 		return taken;
@@ -966,10 +966,28 @@ public class CorpseEntity extends Entity {
 	 * place"): an arrow pulled out of it. It twitches where it lies, a limb jerking, never shoved along as a jolt would.
 	 */
 	public void twitch() {
+		if (ragdoll != null && !level().isClientSide() && ragdoll.rummagedSitting()) {
+			// sat against a wall: it stays sat (CorpseRagdoll#rummagedSitting)
+			return;
+		}
 		level().broadcastEntityEvent(this, JOLT_TWITCH);
 		if (ragdoll != null && !level().isClientSide()) {
 			ragdoll.twitch(random);
 		}
+	}
+
+	/**
+	 * Server: the body is gone through (its loot screen opened, something taken off it, its pockets emptied): a light
+	 * jolt, as {@link #jolt} gives, unless it sits against a wall. Andy (2026-12-12: "looting seated corpses like this
+	 * shouldnt make the body jump like it did, they should stay on the wall and only move slightly as you first inspect"):
+	 * that jolt knocked it off the wall, so a sat body stays sat, stirred a little the first time only
+	 * (CorpseRagdoll#rummagedSitting).
+	 */
+	void rummaged() {
+		if (ragdoll != null && !level().isClientSide() && ragdoll.rummagedSitting()) {
+			return;
+		}
+		jolt(false);
 	}
 
 	/**
@@ -3430,7 +3448,7 @@ public class CorpseEntity extends Entity {
 				return menu;
 			}
 		});
-		jolt(false);
+		rummaged();
 		play(level, SoundEvents.BUNDLE_DROP_CONTENTS, 1.0F);
 		return true;
 	}
@@ -3651,7 +3669,7 @@ public class CorpseEntity extends Entity {
 	/** A player took something off it in the loot screen. */
 	void lootTaken(Player player, boolean gear) {
 		if (level() instanceof ServerLevel level) {
-			jolt(false);
+			rummaged();
 			play(level, gear ? SoundEvents.ARMOR_EQUIP_GENERIC.value() : SoundEvents.BUNDLE_REMOVE_ONE, 0.9F);
 		}
 		if (!isPlayerCorpse()) {
@@ -4867,7 +4885,7 @@ public class CorpseEntity extends Entity {
 		}
 		dropLoot(level);
 		searched = true;
-		jolt(false);
+		rummaged();
 		play(level, SoundEvents.BUNDLE_DROP_CONTENTS, 1.0F);
 		robbed(player);
 		return InteractionResult.SUCCESS_SERVER;
