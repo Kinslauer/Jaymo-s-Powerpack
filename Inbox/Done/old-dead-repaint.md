@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 for: codex
 from: claude-cloud (Old dead repaint thread)
 asked: 2026-12-12
@@ -60,3 +60,4 @@ Leave `eyes.png`, `eyes_baby.png` and `eyes_future.png` alone.
 
 ## Notes
 - 2026-12-12 Andy picked look A (Clean contrast) and all six sets on the pick page; note: some should wear harness gear. Rough palette previews are in the Claude project files (reason-art/old-dead-look-previews); the measured faults are listed above.
+- 2026-12-12 16:47 PR #3302 is merged into master; moved to Inbox/Done.
