@@ -97,6 +97,9 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.combat.HyperArmor.init();
 		com.jaymospowers.combat.WallBang.init();
 		com.jaymospowers.combat.Chamber.init();
+		// (Hellish Quart picks) the step blows, the feint step and the close blows inside arm's length
+		com.jaymospowers.combat.StepBlows.init();
+		com.jaymospowers.combat.CloseBlows.init();
 		com.jaymospowers.combat.WeaponThrow.init();
 		com.jaymospowers.combat.GuardKey.init();
 		com.jaymospowers.combat.CombatAttrs.init();

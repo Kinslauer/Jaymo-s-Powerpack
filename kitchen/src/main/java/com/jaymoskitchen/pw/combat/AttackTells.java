@@ -576,6 +576,8 @@ public final class AttackTells {
 				glint(level, at, turned.heavy(), (int) (turned.hitAt() - now), mob);
 				shape(level, at, turned.line(), turned.heavy() ? HEAVY_TELL_COLOR : TELL_COLOR, (int) (turned.hitAt() - now), mob);
 				level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, mob.getSoundSource(), 0.5F, 1.6F);
+				// (Hellish Quart picks) and it steps aside, then in on the other side as the real blow comes (StepBlows)
+				StepBlows.npcFeint(mob, turned.target(), turned.hitAt());
 				pending = turned;
 			}
 			if (now < pending.hitAt()) {

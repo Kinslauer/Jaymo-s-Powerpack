@@ -182,6 +182,15 @@ public final class BetterCombatClash {
 				float share = com.jaymospowers.combat.Bind.BONUS;
 				return (double) (technique.equals("fiery_offhand_cut") ? share * com.jaymospowers.combat.DualWield.offShare(player) : share);
 			}
+			// (Hellish Quart picks) the foe inside arm's length: a knee, an elbow, a pommel strike in turn (com.jaymospowers.combat.CloseBlows)
+			com.jaymospowers.combat.CloseBlows.Move close = com.jaymospowers.combat.CloseBlows.take(player, ComboClashCompat.blowNumber(player),
+				blow.fourth(), blow.outOfDash());
+			if (close != null) {
+				int impact = Math.max(1, blow.impact());
+				float upswing = com.jaymospowers.combat.CloseBlows.PEAK;
+				send(player, JaymosPowers.MOD_ID + ":" + close.clip, false, false, impact / upswing, upswing, impact, com.jaymospowers.combat.CloseBlows.REACH);
+				return (double) close.share;
+			}
 			// (2026-12-12) a pair swings hand about: every other light blow is the off hand's, with its own attacks if Better
 			// Combat knows it (com.jaymospowers.combat.DualWield)
 			boolean pair = com.jaymospowers.combat.DualWield.pair(player);

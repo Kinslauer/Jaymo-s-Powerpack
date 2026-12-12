@@ -39,6 +39,9 @@ public final class KitchenCombat {
 		com.jaymoskitchen.pw.combat.HyperArmor.init();
 		com.jaymoskitchen.pw.combat.WallBang.init();
 		com.jaymoskitchen.pw.combat.Chamber.init();
+		// (Hellish Quart picks) the step blows, the feint step and the close blows inside arm's length
+		com.jaymoskitchen.pw.combat.StepBlows.init();
+		com.jaymoskitchen.pw.combat.CloseBlows.init();
 		com.jaymoskitchen.pw.combat.GuardKey.init();
 		com.jaymoskitchen.pw.combat.BareGuard.init();
 		com.jaymoskitchen.pw.combat.CombatAttrs.init();
