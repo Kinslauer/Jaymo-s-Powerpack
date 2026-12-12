@@ -66,8 +66,8 @@ Andy: "Can you make every mob use this glint mechanic?"
 Andy: "All guns should red glint too, all sailors should have at least one flintlock as a side weapon, some carry more".
 - A red glint and a flint's click at the muzzle 10 ticks before a mob fires a gun: pirates' pistols, guards' muskets
   (Kingdoms `MobCombat.aimed`), and Powers' future gunners before each burst (`FutureGuns.AIM_TICKS`).
-- Gun balls and bullets are blocked by a raised guard or shield but never parried (tagged unparryable; any TaCZ bullet
-  counts too). Hitscan shots now count as projectiles, not melee, so they don't cost guard feathers or get parried.
+- Gun balls and bullets are never parried (tagged unparryable; any TaCZ bullet counts too), and now go through a raised
+  guard or shield whole (see "Gunshots go through guards" below). Hitscan shots now count as projectiles, not melee, so they don't cost guard feathers or get parried.
 - Every ship's crewman who fights takes up a flintlock with their weapons (off hand if free, else main hand): one,
   two for a quarter of them (gunners always two or more), three for a tenth. They fire one after another, each after
   its glint, then reload them all (Kingdoms `Crewmen.sidearm`, `brace`, `pistols`).
@@ -82,7 +82,7 @@ Andy: "All guns should red glint too, all sailors should have at least one flint
 6. A sword-armed guard raises its blade now and then; hitting it right after it does gets parried (sparks, you're pushed back, it swings back).
 7. A white glint before a fighter's swing; a red one on about 1 in 5 two-handed swings, coming noticeably slower, and those can't be parried.
 8. A plain zombie glints before each blow and misses if you step back in time; an iron golem's glint is red.
-9. A pirate or musketeer glints red with a click before each shot; a raised sword blocks the ball but never parries it.
+9. A pirate or musketeer glints red with a click before each shot; the ball goes through a raised sword or shield whole.
 10. Every ship's crew who fight draw a flintlock; some fire two or three in a row before reloading.
 
 ## One timing bar for everything that blocks (Powers 0.18.24)
@@ -158,3 +158,10 @@ Andy (2026-12-12): "can you make red attacks parryable with percise timing?"
 - Still never parried: gun balls and bullets, a red shooter's hitscan shots, the auto parry after a parry, and Kingdoms'
   spark. Chambering still skips red blows. Mobs' own parries of your blows are unchanged.
 - The same in Kitchen's copy (`com.jaymoskitchen.pw.combat.Guard`), for Vanilla+.
+
+## Gunshots go through guards
+Andy (2026-12-12): "gunshots should be unblockable".
+- A gunshot (a tagged ball, any TaCZ bullet, or a red gunman's hitscan shot: `Guard.shot(DamageSource)`) now passes a
+  raised weapon guard or shield whole, on players and on mobs alike, and costs no feathers or wind to hold. Unlike a
+  yellow blow it doesn't knock the guard aside: the guard stays up for the next blow. Still never parried.
+- The powers' own guards (Darktide's, a Z Fighter's) are unchanged. The same in Kitchen's copy, for Vanilla+.

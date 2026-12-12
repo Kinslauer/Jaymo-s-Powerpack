@@ -125,7 +125,7 @@ public final class Guard {
 	 * Andy (2026-12-12): "can you make red attacks parryable with percise timing?" A red blow ({@link #UNPARRYABLE_TAG})
 	 * is parried only when it lands within this many ticks of the raise, by Keen Timing's rank: no more than the perfect
 	 * window, tighter for the trained, and no lock-on bonus. Caught there it's a perfect parry; any later the guard only
-	 * blocks it, as before. Gun shots and a red shooter's shots stay blocked, never parried.
+	 * blocks it, as before. Gunshots are never parried or blocked ({@link #shot(DamageSource)}).
 	 */
 	public static final int[] RED_PARRY_TICKS = {2, 2, 3, 4};
 	/** A raise this soon after the last one's start, when that one parried nothing, has no parry window. */
@@ -552,10 +552,22 @@ public final class Guard {
 	 */
 	public static volatile java.util.function.Predicate<ServerPlayer> SPARK = p -> false;
 
-	/** (0.17.67) A gun's ball or bullet (tagged by whoever fired it, or any of TaCZ's): blocked, never parried. */
+	/** (0.17.67) A gun's ball or bullet (tagged by whoever fired it, or any of TaCZ's): never blocked or parried ({@link #shot(DamageSource)}). */
 	public static boolean shot(@Nullable Entity direct) {
 		return direct instanceof Projectile && (direct.entityTags().contains(UNPARRYABLE_TAG)
 			|| "tacz".equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(direct.getType()).getNamespace()));
+	}
+
+	/**
+	 * Andy (2026-12-12): "gunshots should be unblockable". Whether {@code source} is a gunshot: a gun's ball or bullet
+	 * ({@link #shot(Entity)}), or a gunman's hitscan shot (a projectile hit thrown by an attacker carrying
+	 * {@link #UNPARRYABLE_TAG}). It passes every weapon guard and shield whole, and the guard stays up
+	 * ({@link #knockAside}).
+	 */
+	public static boolean shot(DamageSource source) {
+		Entity direct = source.getDirectEntity();
+		return shot(direct) || !(direct instanceof Projectile) && source.is(DamageTypeTags.IS_PROJECTILE)
+			&& source.getEntity() != null && source.getEntity().entityTags().contains(UNPARRYABLE_TAG);
 	}
 
 	/** Damage on its way to {@code player}: true when the guard met it whole (a parry), so none of it lands. */
@@ -608,8 +620,9 @@ public final class Guard {
 			return true;
 		}
 		ItemStack guard = player.getUseItem();
-		if (unblockable(source)) {
+		if (unblockable(source) || shot(source)) {
 			// a yellow blow passes the guard whole: it costs nothing to hold, and it is knocked aside as the blow lands
+			// (a gunshot passes it whole too, and the guard stays up: knockAside)
 			return false;
 		}
 		// (a boxer's block costs by the blow, not by its weight: Boxing.blockCost)
@@ -713,9 +726,13 @@ public final class Guard {
 	/**
 	 * An unblockable blow reached {@code victim}'s raised guard (from {@code LivingEntity.applyItemBlocking}, see
 	 * {@code UnblockableMixin}): the guard is knocked aside for {@link #KNOCK_ASIDE_SECONDS} and the blow lands whole.
-	 * True when {@code source} is such a blow.
+	 * True when {@code source} is such a blow. A gunshot ({@link #shot(DamageSource)}) lands whole too, but leaves the guard up.
 	 */
 	public static boolean knockAside(ServerLevel level, LivingEntity victim, DamageSource source) {
+		if (shot(source)) {
+			// a gunshot goes through the guard or shield whole, and the guard stays up for the next blow
+			return true;
+		}
 		if (!unblockable(source) && !com.jaymospowers.power.smoke.SmokeAmbush.unseen(victim, source)) {
 			return false;
 		}
