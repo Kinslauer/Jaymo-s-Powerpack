@@ -490,12 +490,13 @@ public final class Finishers {
 
 	/**
 	 * The finisher being played: which, since when (game time), and on whom (entity id); how long (ticks) prompts have held
-	 * it still in all ({@link Prompts#HOLD}), and whether one holds it now. Synced to everyone, not saved.
+	 * it still in all ({@link Prompts#HOLD}), and whether one holds it now; and whether the execution camera films it (the
+	 * last foe of a fight: {@link #lastInFight}). Synced to everyone, not saved.
 	 */
-	public record Finish(int kind, long start, int target, int held, boolean holding) {
+	public record Finish(int kind, long start, int target, int held, boolean holding, boolean film) {
 		public static final StreamCodec<ByteBuf, Finish> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Finish::kind,
 			ByteBufCodecs.VAR_LONG, Finish::start, ByteBufCodecs.VAR_INT, Finish::target, ByteBufCodecs.VAR_INT, Finish::held,
-			ByteBufCodecs.BOOL, Finish::holding, Finish::new);
+			ByteBufCodecs.BOOL, Finish::holding, ByteBufCodecs.BOOL, Finish::film, Finish::new);
 
 		public Kind type() {
 			return Kind.of(this.kind);
@@ -1566,10 +1567,44 @@ public final class Finishers {
 		}
 	}
 
+	// ---- the last foe (the execution camera's film) ----------------------------------------------------------------------
+
+	/** Blocks round the executor in which another foe still in the fight keeps the execution off film. */
+	public static final double FIGHT_RANGE = 24.0;
+	/** A hostile this close (blocks), busy or not, is still in the fight. */
+	public static final double FIGHT_NEAR = 10.0;
+	/** A mob and a player count as fighting if either hit the other within this many ticks. */
+	public static final int FIGHT_TICKS = 100;
+
+	/**
+	 * Whether {@code body} is the last foe of the fight, so the execution gets the camera's scene and black bars (Andy,
+	 * 2026-12-12: "executions during combat shouldnt get a scene or letterboxing until its the last enemy in the fight").
+	 * The kill moment's rule ({@code KillMoment}), wider: no other living mob within {@link #FIGHT_RANGE} blocks that is
+	 * after a player, has traded blows with the executor within {@link #FIGHT_TICKS}, or is a hostile within
+	 * {@link #FIGHT_NEAR} blocks. One still downed but in the fight counts, so with three down only the third is filmed.
+	 * Out of a fight there are none, and every execution is filmed as before.
+	 */
+	public static boolean lastInFight(ServerPlayer player, LivingEntity body) {
+		for (Mob other : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(FIGHT_RANGE),
+			m -> m != body && m.isAlive() && !m.isSpectator())) {
+			if (other instanceof TamableAnimal tame && tame.isTame()) {
+				continue;
+			}
+			boolean hostile = other instanceof net.minecraft.world.entity.monster.Enemy;
+			boolean after = other.getTarget() instanceof Player;
+			boolean traded = other.getLastHurtByMob() == player && other.tickCount - other.getLastHurtByMobTimestamp() < FIGHT_TICKS
+				|| player.getLastHurtByMob() == other && player.tickCount - player.getLastHurtByMobTimestamp() < FIGHT_TICKS;
+			if (after || traded || hostile && other.distanceToSqr(player) < FIGHT_NEAR * FIGHT_NEAR) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	// ---- playing it out ---------------------------------------------------------------------------------------------------
 
 	private static void begin(ServerLevel level, ServerPlayer player, LivingEntity body, Kind kind) {
-		player.setAttached(FINISHING, new Finish(kind.ordinal(), level.getGameTime(), body.getId(), 0, false));
+		player.setAttached(FINISHING, new Finish(kind.ordinal(), level.getGameTime(), body.getId(), 0, false, lastInFight(player, body)));
 		PLAYING.put(player.getUUID(), new Playing(player, body, Downed.isDowned(body)));
 		TARGETED.put(body.getUUID(), player.getUUID());
 		// both held in till the killing blow: moved off your spot, or thrown off by them, and they're spared
@@ -1672,7 +1707,7 @@ public final class Finishers {
 			// the finisher still till its key is pressed, for at most Prompts#HOLD: the blows wait and its clock doesn't count
 			boolean hold = present && Prompts.holds(player, kind, t);
 			if (hold || finish.holding()) {
-				player.setAttached(FINISHING, new Finish(finish.kind(), finish.start(), finish.target(), finish.held() + (hold ? 1 : 0), hold));
+				player.setAttached(FINISHING, new Finish(finish.kind(), finish.start(), finish.target(), finish.held() + (hold ? 1 : 0), hold, finish.film()));
 			}
 			if (hold) {
 				continue;

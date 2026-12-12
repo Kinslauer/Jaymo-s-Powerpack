@@ -35,6 +35,11 @@ import net.minecraft.world.phys.EntityHitResult;
  * the buffer loading bar anymore". The bars and the double click are gone: the server begins it as soon as attack is
  * held on someone you could finish ({@link Finishers#COMMIT_TICKS}), and letting go no longer calls it off. Being
  * executed yourself, each press of Sneak is a heave against the lock ({@link ExecutionLock.Struggle}), as out of a grapple.
+ * <p>
+ * Andy (2026-12-12): "executions should be activated by pressing shift m1 in combat, this way you dont get accidental ones".
+ * Executions are combat mode's here, so every one is Sneak with the press of attack, and begins on the press. A click at
+ * someone down without Sneak is the string's blow, held a heavy, as at anyone (the short hold that used to tell a tap
+ * from an execution is gone: Sneak tells them apart now).
  */
 public final class FinisherClient {
 	/** Who attack was last said to be held on (entity id), or -1. */
@@ -42,14 +47,6 @@ public final class FinisherClient {
 	/** Client ticks counted; attack's state last tick; whether the hands are the execution's till attack is let go. */
 	private static int ticks;
 	private static boolean attackWasDown, locked;
-	/**
-	 * How long (client ticks) attack must be held on someone down before it's the execution's: a tap there is a blow, the
-	 * string's in combat mode (Andy, Vanilla+ 2026-12-11: "after a swing or two the animations no longer show": every click
-	 * at a knocked-down or posture-broken foe was taken for the execution, and drew nothing when none began).
-	 */
-	public static final int EXECUTE_HOLD = 6;
-	/** How long attack has been held on someone you could finish (client ticks), 0 when it isn't. */
-	private static int heldOn;
 
 	private FinisherClient() {
 	}
@@ -72,19 +69,12 @@ public final class FinisherClient {
 		}
 		locked = player != null && (Finishers.busy(player) || locked && down);
 		int target = -1;
-		// (Andy, 2026-11-20: "Holding left click should execute period") attack held on someone down is the execution's,
-		// sneaking or not; on one standing, only sneaking (Quiet Word, a hit streak's quick kill)
+		// (Andy, 2026-12-12: "shift m1 in combat") attack with Sneak held on someone down is the execution's, from the press
 		// (Vanilla+) executions are a combat mode move: out of it, attack held is only vanilla's
 		boolean held = player != null && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && !player.isSpectator()
 			&& com.jaymoskitchen.pw.client.combat.CombatModeClient.active();
-		if (held && minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body
-			&& (player.isShiftKeyDown() || down(body))) {
-			heldOn++;
-			if (heldOn >= EXECUTE_HOLD) {
-				target = body.getId();
-			}
-		} else {
-			heldOn = 0;
+		if (held && player.isShiftKeyDown() && minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body) {
+			target = body.getId();
 		}
 		if (target != sent && (player != null || target < 0)) {
 			sent = target;
@@ -127,10 +117,12 @@ public final class FinisherClient {
 	 * Whether the crosshair is on someone helpless enough to execute: left-click held there is the execution's (Andy,
 	 * 2026-11-20: "Holding left click should execute period"; it used to want sneak too), so the powers' own held-attack
 	 * moves (Z Fighter's combos and race holds, a weapon's wind-up) stand aside. Sneaking, also someone on their feet to take
-	 * from behind (Quiet Word) or a full hit streak's quick kill.
+	 * from behind (Quiet Word) or a full hit streak's quick kill. Only sneaking (Andy, 2026-12-12: "shift m1 in combat"):
+	 * without it the click at someone down is the string's, as at anyone.
 	 */
 	public static boolean aimingAtHelpless(Minecraft minecraft) {
-		if (minecraft.player == null || !(minecraft.hitResult instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity body)) {
+		if (minecraft.player == null || !minecraft.player.isShiftKeyDown() || !(minecraft.hitResult instanceof EntityHitResult hit)
+			|| !(hit.getEntity() instanceof LivingEntity body)) {
 			return false;
 		}
 		// (Kitchen: tame animals and armour stands are nobody's to finish)
@@ -159,10 +151,6 @@ public final class FinisherClient {
 		}
 		if (!aimingAtHelpless(minecraft) || !com.jaymoskitchen.pw.client.combat.CombatModeClient.active()) {
 			// (Vanilla+) out of combat mode a click at someone down is vanilla's blow
-			return false;
-		}
-		if (heldOn < EXECUTE_HOLD) {
-			// a tap, or a hold not yet long enough: the click is a blow ({@link #EXECUTE_HOLD})
 			return false;
 		}
 		if (minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body && stealthOnly(player, body)) {

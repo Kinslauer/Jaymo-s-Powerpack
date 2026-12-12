@@ -1,5 +1,6 @@
 package com.jaymospowers.client.finisher;
 
+import com.jaymospowers.combat.CombatStance;
 import com.jaymospowers.core.finisher.ExecutionLock;
 import com.jaymospowers.core.finisher.Finishers;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -10,6 +11,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.EntityHitResult;
 
@@ -35,6 +38,11 @@ import net.minecraft.world.phys.EntityHitResult;
  * the buffer loading bar anymore". The bars and the double click are gone: the server begins it as soon as attack is
  * held on someone you could finish ({@link Finishers#COMMIT_TICKS}), and letting go no longer calls it off. Being
  * executed yourself, each press of Sneak is a heave against the lock ({@link ExecutionLock.Struggle}), as out of a grapple.
+ * <p>
+ * Andy (2026-12-12): "executions should be activated by pressing shift m1 in combat, this way you dont get accidental ones".
+ * In a fight ({@link #inCombat}) an execution wants sneak with the press, as it did before 2026-11-20; a click at someone
+ * down without it is a blow like any other (Combo Clash's string, a Z Fighter's combo). Out of a fight a press on someone
+ * down still does it, sneaking or not.
  */
 public final class FinisherClient {
 	/** Who attack was last said to be held on (entity id), or -1. */
@@ -56,6 +64,11 @@ public final class FinisherClient {
 	/** A press held back for the stealth kill, on whom (entity id, -1 none); and whether the late blow is being thrown now. */
 	private static int tapOn = -1, tapAt;
 	private static boolean tapping;
+	/** A fight within this many blocks of you makes an execution want sneak ({@link #inCombat}). */
+	static final double FIGHT_RANGE = 16.0;
+	/** {@link #inCombat}, worked out once a tick. */
+	private static long fightTick = Long.MIN_VALUE;
+	private static boolean fightCached;
 
 	private FinisherClient() {
 	}
@@ -106,13 +119,14 @@ public final class FinisherClient {
 		locked = player != null && (Finishers.busy(player) || choosing >= 0 || locked && down);
 		int target = -1;
 		// (Andy, 2026-11-20: "Holding left click should execute period") attack held on someone down is the execution's,
-		// sneaking or not; on one standing, only sneaking (Quiet Word, a hit streak's quick kill)
+		// sneaking or not, out of a fight; in one, only sneaking (Andy, 2026-12-12: "shift m1 in combat"); on one standing,
+		// only sneaking (Quiet Word, a hit streak's quick kill)
 		boolean held = player != null && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && !player.isSpectator();
 		if (held && choosing >= 0) {
 			// (0.18.97) turning to choose takes the crosshair off them: the hold stays on whom it was
 			target = choosing;
 		} else if (held && minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body
-			&& (player.isShiftKeyDown() || down(body))) {
+			&& (player.isShiftKeyDown() || down(body) && !inCombat(minecraft))) {
 			target = body.getId();
 		}
 		if (choosing >= 0 && (player == null || target != choosing)) {
@@ -166,6 +180,32 @@ public final class FinisherClient {
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.finisher.choose", slider.toString()).withStyle(ChatFormatting.GOLD));
 	}
 
+	/**
+	 * Whether you're in a fight just now, so an execution wants sneak with the press: combat mode on (Combo Clash's, as
+	 * {@link CombatStance#MODE} has it), or a mob within {@link #FIGHT_RANGE} blocks fighting ({@link CombatStance#fighting})
+	 * that isn't itself down or someone's pet. With the last foe down and combat mode off, a plain press executes again.
+	 */
+	public static boolean inCombat(Minecraft minecraft) {
+		LocalPlayer player = minecraft.player;
+		if (player == null || minecraft.level == null) {
+			return false;
+		}
+		long now = minecraft.level.getGameTime();
+		if (now != fightTick) {
+			fightTick = now;
+			fightCached = Boolean.TRUE.equals(player.getAttached(CombatStance.MODE))
+				|| !minecraft.level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(FIGHT_RANGE),
+					mob -> mob.isAlive() && CombatStance.fighting(mob) && !down(mob) && !(mob instanceof TamableAnimal tame && tame.isTame()))
+					.isEmpty();
+		}
+		return fightCached;
+	}
+
+	/** Whether the crosshair is on someone down for an execution as they are (a takedown stands aside for it: {@code TakedownClient}). */
+	public static boolean aimingAtDown(Minecraft minecraft) {
+		return minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body && down(body);
+	}
+
 	/** Someone down for an execution as they are (downed, crippled, legless, tripped, or a prompted finisher open on them). */
 	private static boolean down(LivingEntity body) {
 		// (not one carried or slung over a horse: the server won't finish them, and the rider's attack strikes a slung captive)
@@ -178,14 +218,16 @@ public final class FinisherClient {
 	 * Whether the crosshair is on someone helpless enough to execute: left-click held there is the execution's (Andy,
 	 * 2026-11-20: "Holding left click should execute period"; it used to want sneak too), so the powers' own held-attack
 	 * moves (Z Fighter's combos and race holds, a weapon's wind-up) stand aside. Sneaking, also someone on their feet to take
-	 * from behind (Quiet Word) or a full hit streak's quick kill.
+	 * from behind (Quiet Word) or a full hit streak's quick kill. In a fight ({@link #inCombat}) someone down too only
+	 * sneaking: without it the click there is a blow.
 	 */
 	public static boolean aimingAtHelpless(Minecraft minecraft) {
 		if (minecraft.player == null || !(minecraft.hitResult instanceof EntityHitResult hit) || !(hit.getEntity() instanceof LivingEntity body)) {
 			return false;
 		}
-		return down(body) || minecraft.player.isShiftKeyDown() && (Finishers.chokeable(minecraft.player, body) || Finishers.quickKillable(minecraft.player, body)
-			|| Finishers.stealthKillable(minecraft.player, body));
+		boolean sneak = minecraft.player.isShiftKeyDown();
+		return down(body) && (sneak || !inCombat(minecraft)) || sneak && (Finishers.chokeable(minecraft.player, body)
+			|| Finishers.quickKillable(minecraft.player, body) || Finishers.stealthKillable(minecraft.player, body));
 	}
 
 	/**
