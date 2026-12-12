@@ -24571,3 +24571,9 @@ Andy (2026-12-11, clip): "ancient trader doesnt have a real boat". His answers o
 - **Hidden bloods**: the story page's Heritage button and the creator's Life tab no longer step to a blood listed after the Dawnborn that no birthplace makes (Endborn, Dragonblood, Deepborn, Divine-born, Biobuilt, goblin and orc broods, Hollow, Swarm, Hornkin, Illager), so MCA's creator never shows one. A blood the story itself makes (the road's "of another blood") is still yours. Rubber-folk and Beastfolk keep their birthplaces and stay. (`LifeStoryScreen.pastDawnborn`)
 - **Buttons on MCA's editor and creator**: on the vanilla texture look every button is vanilla's (MCA's, the pack's flat ones like 3D hair and the Life tab's, the gene sliders); on the Reason look every button is the pack's flat plate, the added Back and Beard buttons included. (`McaEditorButtonMixin`, new `McaEditorButtonLookMixin`, `McaEditorSliderMixin`)
 - Built in CI; not played.
+
+## 0.19.58 (2026-12-12): Illager-born: what's held stays in the hand (#3209)
+
+- **Floating sword**: an illager-born body (the life story's figure, MCA's editor figure, a player in the world) was posed again on its own when drawn, while the sword was drawn from the player's hidden arm with every swing and stance on it (Better Combat's attacks, the armed stance, the figure's swings). The illager's arm stayed and the sword moved through the air. The illager body now takes the player's own pose from the layers, bone for bone, before the lean is laid on its legs. (`IllagerPlayerBody.follow`, `ModelPoses.after`)
+- **Grip at the illager's size**: the body is drawn back from the player's height to the illager's own about the feet; what's held is drawn back the same way, so the grip sits in the smaller hand. (`IllagerPlayerBody.drawnBack`, new `IllagerItemInHandLayerMixin`)
+- Built in CI; not played.
