@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 19:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 19:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3192 Kaiju Busters path far cheaper: no more server lag around them (Powers, 2026-12-12)
 - [ ] #3191 Vanilla+ combat mode: a tap at a downed foe is a swing, holding executes (Kitchen, 2026-12-12)
 - [ ] #3190 Take All on your own body puts your gear back as you had it (Kitchen, 2026-12-12)
 - [ ] #3189 A hooked fish saved mid-fight swims again after a crash (Kitchen, 2026-12-12)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3123 F swaps hands outside combat mode, screen effects retried after a reload, Gore switch, saved weapon string picks (Powers, 2026-12-11)
 - [ ] #3120 nanites - legs form as a swarm ball, Shift+Space six legs, ] wheel reopens the last ring (Powers, Kingdoms, 2026-12-11)
 - [ ] #3115 Open chat: drag to look around, scroll past the newest line, F1 hides it (Kitchen, 2026-12-11)
-- [ ] #3113 nanites - legs form and six legs as a loose cloud of swarm cubes (Powers, 2026-12-11)
-- …and 1335 older ones.
+- …and 1336 older ones.
 
 ## Health
 
