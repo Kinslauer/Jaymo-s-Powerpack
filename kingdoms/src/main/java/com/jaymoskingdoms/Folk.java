@@ -488,6 +488,8 @@ public class Folk extends PathfinderMob implements net.minecraft.world.entity.mo
 				return !Folk.this.combatant() && super.canUse();
 			}
 		});
+		// (Andy, 2026-12-11) a self-first guard that won't go for a monster at the people gets well clear of it
+		this.goalSelector.addGoal(1, new Emergencies.AsideGoal(this, PANIC_SPEED));
 		// (0.5.21) the working folk keep out of monsters' way, as villagers do
 		this.goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.AvoidEntityGoal<>(this, net.minecraft.world.entity.monster.Monster.class, AVOID_RANGE, 0.8, PANIC_SPEED, m -> !PatronChampions.outsideTown(m)) {
 			@Override

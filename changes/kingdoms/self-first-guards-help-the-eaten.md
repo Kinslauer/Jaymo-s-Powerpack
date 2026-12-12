@@ -1,0 +1,5 @@
+# Every guard steps in when someone downed is being eaten alive, and no guard stands by watching
+- **Self-first guards**: timid, gloomy, greedy and spiteful guards now go for a monster eating someone downed alive (a grave gnawer, a wolf, a bear), as the guards who put the people first already do. This covers MCA's guards and the realms' own guards and archers.
+- **No standing by**: a self-first guard that sees a monster at the people that it still won't go for (one not after it, not eating anyone, more than a few blocks off) now gets well clear of it instead of standing there watching. MCA's guards run and hide as frightened villagers do; the realms' folk guards run about 24 blocks from it. It keeps clear for 10 seconds after it last saw the fight, and fights as usual if a monster comes after it.
+- Classes: `Emergencies` (`eatingSomeone`, `engages`, `guardPriority`, `defend`, `standingAside`, `AsideGoal`), `Frights` (`standsFirm`, the run from a fight), `Bloodshed` (a guard standing aside doesn't go to look), `Folk` (goal), `McaGuardFoesMixin` (comment).
+- Built in CI; not played. Reason only (Kingdoms).

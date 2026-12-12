@@ -196,7 +196,7 @@ public final class Bloodshed {
 			if (witness == null && !v.isSleeping()) {
 				witness = v;
 			}
-			if (guard(v)) {
+			if (guard(v) && Emergencies.standingAside(v) == null) {
 				// it'll go for the one who did it if it can see it (attacker); if not, it goes to look
 				if (!v.hasLineOfSight(by)) {
 					look(v, victim.blockPosition());
@@ -259,7 +259,7 @@ public final class Bloodshed {
 		for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(at, at).inflate(SCENE_SIGHT),
 			v -> v.isAlive() && !Downed.isDowned(v) && !s.seen().contains(v.getUUID()) && sees(level, v, at))) {
 			s.seen().add(v.getUUID());
-			if (guard(v)) {
+			if (guard(v) && Emergencies.standingAside(v) == null) {
 				Entity killer = s.killer() == null ? null : level.getEntity(s.killer());
 				if (killer instanceof Mob m && m.isAlive() && m.distanceToSqr(s.at()) < KILLER_NEAR * KILLER_NEAR) {
 					STRUCK.put(m, level.getGameTime());

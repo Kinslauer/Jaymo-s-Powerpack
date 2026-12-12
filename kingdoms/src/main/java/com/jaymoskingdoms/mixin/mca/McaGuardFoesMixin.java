@@ -49,7 +49,7 @@ abstract class McaGuardFoesMixin {
 			cir.setReturnValue(FOE_PRIORITY);
 		}
 		// (Andy, 2026-12-01: "guards prioritize defending the people, or themselves still depending on their temper") most
-		// guards go for a monster at the people as for one at themselves; the self-first leave one that isn't after them
+		// guards go for a monster at the people as for one at themselves; the self-first leave one that isn't after them, unless it's eating someone alive
 		if (guard != null && entity != null) {
 			cir.setReturnValue(com.jaymoskingdoms.Emergencies.guardPriority(guard, entity, cir.getReturnValueI()));
 		}
