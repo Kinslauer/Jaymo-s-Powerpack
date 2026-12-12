@@ -24646,3 +24646,9 @@ Andy (2026-12-11, clip): "ancient trader doesnt have a real boat". His answers o
 - The "no helm" log lines and the boat inspector now give the sea level read from the water (the inspector also gives the level's own).
 - Only boats loaded from now on; one already rigged with no helm is looked at again when she next loads, as before.
 - Built and compile-checked; not played. Not done: Kingdoms' other uses of the level's own sea level (fleets, fishers, pirate coves) are unchanged.
+
+## 0.19.68 (2026-12-12): The pedlar stops selling the Greasy Bestiary (#3218)
+
+- **No more Greasy Bestiary at the goblin pedlar** (Andy's pick): its pages are in the Traveller's Journal's Bestiary tab now, so the book only repeated them. A copy already bought still opens and reads.
+- Classes: Pedlars, Bestiary (doc only).
+- Built in CI; not played.
