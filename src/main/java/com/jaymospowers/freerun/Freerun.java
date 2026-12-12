@@ -467,7 +467,7 @@ public final class Freerun {
 		double eyes = player.getEyeY();
 		AABB above = new AABB(box.minX, eyes + CLING_WALL_ABOVE_EYES - 0.2, box.minZ, box.maxX, eyes + CLING_WALL_ABOVE_EYES, box.maxZ)
 			.move(face.getStepX() * reach, 0.0, face.getStepZ() * reach);
-		if (level.noCollision(player, above)) {
+		if (FreerunWalls.free(level, player, above)) {
 			return false;
 		}
 		boolean any = false;
@@ -476,6 +476,9 @@ public final class Freerun {
 				player.getY() + up, player.getZ() + face.getStepZ() * (player.getBbWidth() * 0.5 + reach));
 			BlockState state = level.getBlockState(pos);
 			if (state.getCollisionShape(level, pos).isEmpty()) {
+				// (a ship's hull under sail: her planks hold like any wall)
+				any |= FreerunWalls.solidElsewhere(player, new Vec3(player.getX() + face.getStepX() * (player.getBbWidth() * 0.5 + reach),
+					player.getY() + up, player.getZ() + face.getStepZ() * (player.getBbWidth() * 0.5 + reach)));
 				continue;
 			}
 			if (state.is(NO_CLIMB) || state.is(BlockTags.ICE) || state.is(BlockTags.LEAVES) || state.getSoundType() == SoundType.GLASS) {

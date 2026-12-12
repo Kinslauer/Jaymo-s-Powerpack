@@ -6,12 +6,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * (0.15.12) Geometry shared by the newer freerun moves (the vertical wall run, wall transitions and the pole climb), both
@@ -21,7 +24,37 @@ public final class FreerunWalls {
 	/** Pole climb: what can be grabbed and climbed (vertical runs of these). */
 	public static final TagKey<Block> POLES = TagKey.create(Registries.BLOCK, JaymosPowers.id("freerun_poles"));
 
+	/**
+	 * Solid things to climb that aren't blocks in the world: a ship's hull under sail (Kingdoms sets this; nothing
+	 * without it). Their boxes in an area, for {@code entity}. Only ever asked whether there's a wall, so on the server
+	 * it may be generous (the client sees the ship a little behind where the server has her).
+	 */
+	public static volatile java.util.function.BiFunction<Entity, AABB, java.util.List<VoxelShape>> elsewhere = (entity, area) -> java.util.List.of();
+
 	private FreerunWalls() {
+	}
+
+	/** Whether a box is clear of blocks, entities and {@link #elsewhere} (a ship's hull). */
+	public static boolean free(Level level, Entity entity, AABB box) {
+		if (!level.noCollision(entity, box)) {
+			return false;
+		}
+		for (VoxelShape shape : elsewhere.apply(entity, box)) {
+			if (!shape.isEmpty()) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Whether a point is inside one of {@link #elsewhere}'s solid things (a ship's hull). */
+	public static boolean solidElsewhere(Entity entity, Vec3 at) {
+		for (VoxelShape shape : elsewhere.apply(entity, AABB.ofSize(at, 0.1, 0.1, 0.1))) {
+			if (!shape.isEmpty()) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Like {@code WebWallRun.wallAt}, for any box (a spot the player is about to be at): solid both knee-high and chest-high on side {@code face}. */
@@ -29,7 +62,7 @@ public final class FreerunWalls {
 		double dx = face.getStepX() * reach, dz = face.getStepZ() * reach;
 		AABB low = new AABB(box.minX, box.minY + 0.3, box.minZ, box.maxX, box.minY + 0.9, box.maxZ).move(dx, 0.0, dz);
 		AABB high = new AABB(box.minX, box.minY + 1.0, box.minZ, box.maxX, box.maxY - 0.15, box.maxZ).move(dx, 0.0, dz);
-		return !level.noCollision(player, low) && !level.noCollision(player, high);
+		return !free(level, player, low) && !free(level, player, high);
 	}
 
 	/** Whether a block is one nobody climbs or runs up (ice, glass, leaves and {@link Freerun#NO_CLIMB}). */
