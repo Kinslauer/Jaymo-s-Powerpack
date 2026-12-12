@@ -14354,3 +14354,9 @@ Several powers could crash the server when one of their moves set off another in
 - **Great Apes** (Andy: "apes should get the same aggression destruction and behavior"): a raging wild ape (villager, Warrior-born dead or a player's wild ape) senses prey 128 blocks off (was 40), seen or not, 64 up or down (was 10) and in the water too; goes for rigs, heavy frames and Kaiju Busters (`jaymospowers:ape_foes`) ahead of anything else; never runs from a blow, it turns on whoever hit it at any health. Still gives up on a target after 15 s without a hit. No hunger.
 - Every Great Ape, a Z Fighter's own included, smashes soft blocks just ahead of it with mobGriefing on (`jaymospowers:ape_breaks`: axe/hoe blocks, leaves, wool, carpets, fences, glass), up to 48 every 5 ticks, no drops, block entities left whole.
 - KaijuBuster, ZFighterLineage (pick, quarry, flee), VillagerApe, new ApeBreak. Compiled; not played.
+
+## 0.33.39 (2026-12-12): Freerun moves work straight away in a second world (#3183)
+
+- In single player, after playing one world and opening another in the same game, Long Jump, Leap, Air Roll, Swim Burst and Breach no longer stay locked until the new world's clock passes the old one's. Their last-used times are cleared when the server stops, as the rest of freerunning already was.
+- `RunMoves` clears `LongJump`, `Breach`, `AirRoll`, `SwimBurst` and `Leap` on `SERVER_STOPPING`.
+- Built by CI; not played.
