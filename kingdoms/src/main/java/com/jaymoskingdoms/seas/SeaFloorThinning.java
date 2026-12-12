@@ -25,7 +25,8 @@ import net.minecraft.world.phys.AABB;
  * spots, so a chance per try would let most through; a chunk's lot is fixed by where it lies).</li>
  * <li>The spawner, refilling round players, gets one try in {@link #ONE_IN}, and never puts one down where
  * {@link #MOST} of them (both kinds together) are already within {@link #ACROSS} blocks: the game's creature cap round
- * a player is 10, so a stretch of sea where they once filled it now holds about a quarter.</li>
+ * a player is 10 over 8 chunks round; now it's one within 4 chunks, so a stretch of sea where they once filled it holds
+ * about a quarter as many.</li>
  * </ul>
  * Nothing else takes their place on the sea floor: a held-back try is lost, not handed to another animal. Starfish and
  * urchins already out in the world stay.
@@ -34,9 +35,12 @@ public final class SeaFloorThinning {
 	/** One chunk, or one try, in this many keeps them. */
 	static final int ONE_IN = 4;
 	/** The most of them the spawner leaves within {@link #ACROSS} blocks of a new one. */
-	static final int MOST = 3;
-	/** How far round (blocks) that count reaches across (a player's mob caps reach 8 chunks), and up and down. */
-	static final int ACROSS = 128, UP = 64;
+	static final int MOST = 1;
+	/**
+	 * How far round (blocks) that count reaches across, and up and down: a quarter of the area a player's mob caps reach
+	 * (8 chunks), and small enough that the count stays cheap (it runs for every try in the 20-second creature pass).
+	 */
+	static final int ACROSS = 64, UP = 32;
 
 	private SeaFloorThinning() {
 	}
@@ -56,18 +60,8 @@ public final class SeaFloorThinning {
 			return false;
 		}
 		AABB around = new AABB(pos).inflate(ACROSS, UP, ACROSS);
-		int near = 0;
-		for (EntityType<?> kind : Kinds.ALL) {
-			near += count(level, kind, around);
-			if (near >= MOST) {
-				return false;
-			}
-		}
-		return true;
-	}
-
-	private static <T extends Entity> int count(ServerLevelAccessor level, EntityType<T> kind, AABB around) {
-		return level.getEntities(kind, around, entity -> true).size();
+		// one pass over the box for both kinds
+		return level.getEntities((Entity) null, around, entity -> Kinds.ALL.contains(entity.getType())).size() < MOST;
 	}
 
 	/** The kinds, looked up the first time a spawn asks (the registries are full by then); none without Re:Animal. */
