@@ -4303,3 +4303,9 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - **Every parry plays the clash's burst** (Andy's clip at 23 s, a clash won bare-handed): the black-and-white frame with the orange ring round the crosshair, and the clash's bigger sparks and ring. Before, only a perfect parry, a clash won or a finisher got the frame. Fists caught on the raise show it too.
 - Classes: pw/combat/GuardStances (`MIDDLE_SHARE`, `blocked`), Guard (`BLOCK_WIND_PER_DAMAGE`, `IRON_GUARD_WIND`, `BLOCK_WIND_MIN`, `windLocked`, out-of-wind break at tick end), GuardKey (fresh press resets the stance, no raise while wind-locked), BareGuard, climate/Stamina (`guard`), client GuardKeyClient, FieryFeedback (parry cue).
 - Not compiled here (the cloud can't reach Fabric's maven); not played.
+
+## 0.8.78 (2026-12-12): Vanilla+ guard: blows at the edge of the guard cost wind too (#3259)
+
+- **Edge blows pay wind.** The guard stops blows from up to 90 degrees either side of where you face, but only charged wind for blows within 75 degrees, so a blow from the side of the guard was stopped for free. Every blow the guard stops now costs wind. Blows past 75 degrees still can't be parried (as before), only blocked.
+- Classes: pw/combat/Guard (`met`: wind checked out to `GUARD_ANGLE`, parry only inside `PARRY_ANGLE`).
+- Built by the PR checks; not played.
