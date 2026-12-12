@@ -1,0 +1,4 @@
+# Illager-born: what's held stays in the hand
+- **Floating sword**: an illager-born body (the life story's figure, MCA's editor figure, a player in the world) was posed again on its own when drawn, while the sword was drawn from the player's hidden arm with every swing and stance on it (Better Combat's attacks, the armed stance, the figure's swings). The illager's arm stayed and the sword moved through the air. The illager body now takes the player's own pose from the layers, bone for bone, before the lean is laid on its legs. (`IllagerPlayerBody.follow`, `ModelPoses.after`)
+- **Grip at the illager's size**: the body is drawn back from the player's height to the illager's own about the feet; what's held is drawn back the same way, so the grip sits in the smaller hand. (`IllagerPlayerBody.drawnBack`, new `IllagerItemInHandLayerMixin`)
+- Built in CI; not played.

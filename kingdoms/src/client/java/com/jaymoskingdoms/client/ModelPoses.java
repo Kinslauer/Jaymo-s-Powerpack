@@ -54,6 +54,9 @@ public final class ModelPoses {
 		IllagerPlayerBody.apply(model, state);
 		// a body built by its Might: broader and thicker; MCA's layers take the pose with the arms and legs already moved out
 		StrongBodyLook.apply(model, state, !McaCompat.LOADED || !McaLookModels.posedByMca(model, state));
+		// the illager body takes the player's own pose from the layers, so what's held stays in its hand (after the reshapes,
+		// which that pose already holds; before the lean, which it doesn't)
+		IllagerPlayerBody.follow(model, state);
 		// a leaning player's legs carrying the lean
 		LeanClient.pose(model, state);
 	}
