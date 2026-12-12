@@ -24551,3 +24551,10 @@ Andy (2026-12-11, clip): "ancient trader doesnt have a real boat". His answers o
 - **The figure's blows** (duels, the Grue): drawn back further, whipped out harder and settling with a recoil.
 - Server: `SpiritState.show` carries a told bit; `Spirits` and `FolkSpirits` hold a told move as winding and cast it at `Poses.TELL_HIT`. Client: `SpiritRig` (the wind-up by told, coil, follow-through, settle, lagged joints), `SpiritArms` (hold and envelope, the gather, the burst keyed on when the blow was shown, a told reach's hand setting off as it lands), `SpiritFigure`.
 - Built; not played.
+
+## 0.19.55 (2026-12-12): Every guard steps in when someone downed is being eaten alive, and no guard stands by watching (#3199)
+
+- **Self-first guards**: timid, gloomy, greedy and spiteful guards now go for a monster eating someone downed alive (a grave gnawer, a wolf, a bear), as the guards who put the people first already do. This covers MCA's guards and the realms' own guards and archers.
+- **No standing by**: a self-first guard that sees a monster at the people that it still won't go for (one not after it, not eating anyone, more than a few blocks off) now gets well clear of it instead of standing there watching. MCA's guards run and hide as frightened villagers do; the realms' folk guards run about 24 blocks from it. It keeps clear for 10 seconds after it last saw the fight, and fights as usual if a monster comes after it.
+- Classes: `Emergencies` (`eatingSomeone`, `engages`, `guardPriority`, `defend`, `standingAside`, `AsideGoal`), `Frights` (`standsFirm`, the run from a fight), `Bloodshed` (a guard standing aside doesn't go to look), `Folk` (goal), `McaGuardFoesMixin` (comment).
+- Built in CI; not played. Reason only (Kingdoms).
