@@ -4411,3 +4411,9 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - **Shield stances**: with a shield in the off hand and a dagger, sword, axe, mace or hammer, or a polearm in one hand, you take a shield stance, raised to the eyes when you block, instead of vanilla's blocking arm. `FieryCombatClient.shield`.
 - **Guard lines**: a raised guard looks different on the high, middle and low line, for every stance and shield stance. `FieryCombatClient.line`.
 - Built by the PR checks only; not played.
+
+## 0.8.89 (2026-12-12): every key struggles out of a grapple or an execution (#3288)
+
+- **Held in a grapple or being executed**: jump, sneak, any walk key and a swing at nothing now all count as a heave, not just Sneak. A swing that lands on someone is still a blow. The hold still counts heaves at its own pace.
+- Classes: client `StruggleKeys` (new), `GrappleClient`, `FinisherClient`, `KitchenCombatClient`.
+- Built; not played.
