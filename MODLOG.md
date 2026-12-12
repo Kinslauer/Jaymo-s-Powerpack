@@ -14739,3 +14739,20 @@ passing cut (0.09 blocks a tick, a first guess).
 - **The other eleven kiai** can be made on your PC: `python tools/voices/make_voices.py --kiai` designs one kendo fighter's voice with VoxCPM2 and makes men, kote, dō, tsuki, yaaah, ei, sei, tō, ya-tō, hah and the lock's "nnh, ya" into `sounds/kiai/`, then writes their sounds.json entries (`tools/gen_kiai_sounds.py`). A clip already there is skipped; delete one to remake it. `--limit=3` makes only the first few, to hear them. Each shout is acted in its manner (a sharp shout, a long rising cry) and the description is never spoken: it clones from the voice alone, the way PR 3301 fixed the tongues' screams.
 - `tools/gen_kiai_sounds.py` now edits only the kiai entries in sounds.json, leaving the rest of the file's layout as it is.
 - Reason only. The voice mode isn't run here (no GPU); only the breath was made and checked.
+
+## 0.33.86 (2026-12-12): Grapple blows animate; held players strain against the hold (#3303)
+
+- **Blows from a grab now play their own motion**, as in Vanilla+: a jab snaps the main fist out at the held foe and back, a punch drives the main arm straight through as the other hand lets go and comes back to the chest, and a slam heaves both arms over the head and drives them down with the body bent into it. The punch and the slam play on after the foe leaves your hands. Seen by everyone in third person, and in your own first-person hands.
+- **Held yourself** (in another player's grab, or locked under an execution): your first-person hands brace and shove against the hold, and each Sneak press is a hard shove out.
+- `Seize.BLOW` (synced, kept after the hold ends), `GrapplePose` (blows and their follow-through), `FirstPersonArms` (blows, the struggle, `heaved`), heaves from `GrappleClient` and `FinisherClient`. Ported from Kitchen's copy (#3111).
+- Built in CI only; not played.
+
+## 0.33.87 (2026-12-12): Weapon finishes from a hold play their blow (#3303)
+
+The weapon finishes thrown from a grapple (a rapier or dagger running the foe through, an axe hooking them down, a
+sword's pommel) now play the hold's blow animations, as the jab, punch and slam do: the run-through and the pommel the
+punch's drive, the axe's hook the slam's drive down. Vanilla+ already did.
+
+Classes: `combat/Seize`.
+
+Not tested in game: how each finish looks with its blow.
