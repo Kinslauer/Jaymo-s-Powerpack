@@ -14384,3 +14384,9 @@ Several powers could crash the server when one of their moves set off another in
 - A shark held on the line, or a fish grown to its weight while hooked, no longer stays that way if the game was saved during the fight and then crashed. Before, the shark's AI stayed off for good (frozen in the water) and the grown fish kept its bigger size.
 - `FishingReal` tags a hooked fish while the fight lasts (`jaymospowers.fish_held`, `jaymospowers.fish_grown`); one that loads with a tag and no fight gets its AI back and its normal size.
 - Built by CI; not played.
+
+## 0.33.44 (2026-12-12): Kaiju Busters path far cheaper: no more server lag around them (#3192)
+
+- **The giant future mechs no longer eat the server while they chase.** Each step of a path search tested their whole 7 x 24 body (8 x 25 x 8 blocks, so 1,600 block looks a step), up to 1,536 steps a search, several searches a second. The Deck's spark profile of 2026-12-11 (aNLrxuVjLt) had them taking 50 s of the run, and up to 17 s of every minute at 14:33. Their path search now tests a 3-wide, 6-high footprint and tries at most 384 steps. Their 4-block stride steps over what the narrower test misses, and a search that runs out of steps still walks them most of the way. How they fight, their reach and their moves are unchanged.
+- `KaijuBuster.createNavigation` (`PATH_WIDTH`, `PATH_HEIGHT`, `PATH_STEPS`).
+- Built; not played. Watch for a Buster stuck against a wall or under an overhang it now plans through.
