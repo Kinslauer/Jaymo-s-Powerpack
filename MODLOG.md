@@ -14691,3 +14691,10 @@ Several powers could crash the server when one of their moves set off another in
 - **The leap-back thrust**: attack within 8 ticks of a dodge back, weapon in hand and on the ground: the lunge comes out as a thrust whatever the weapon, carried 2 blocks further than the forward lunge. `Footwork`, `DashAttack`, `ComboClashCompat`.
 - **Afterblows**: a blow in its last 6 ticks before landing still lands if its thrower is killed or goes down, for players and for mobs' wound-up blows. `Afterblow`, `AttackTells`, `ComboClashCompat`.
 - Built by the PR checks only; not played.
+
+## 0.33.80 (2026-12-12): Hellish Quart picks: the long guard, the hanging guard, the thrust parry (#3294)
+
+- **The long guard**: with F held, a notch of the wheel below the low line puts the point out at the foe's face (any weapon but fists and claws). Raised, it stops a thrust whole and has a longer parry window against one, but a cut or a blunt blow gets more of its damage through (about a third stopped) and is harder to parry. A mob coming at you onto the point is stopped and pushed back. In it, a thrusting weapon (dagger, rapier, spear, polearm) reaches 0.75 blocks further. It counts as the middle line for everything else. `GuardForms`, `GuardStances`.
+- **The hanging guard**: a notch above the high line, for swords, rapiers and greatswords: the hand high and the point hanging down over the head. It guards as the high line does, with a longer parry window still against blows at the head. The guard and the first-person weapon show both forms. `GuardForms`, `GuardStances`, `ParryPose`, `FirstPersonCombatStance`, `GuardLineScroll`.
+- **The thrust parry**: a thrust (a dagger, rapier or spear blow, or a polearm's lunge) parried on a weapon guard is turned with a small circle of the blade (a ring of sparks and a scrape), and its thrower is staggered half again as long. `Guard`.
+- The hanging cut as a string blow is still to come, with the step blows. Built by the PR checks only; not played.
