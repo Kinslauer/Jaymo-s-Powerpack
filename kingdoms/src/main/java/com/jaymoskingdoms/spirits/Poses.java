@@ -19,6 +19,28 @@ public final class Poses {
 	/** How many poses there are (every id is below this, and below 64, which {@code show} packs it into). */
 	public static final int COUNT = 43;
 
+	/**
+	 * A blow's tell (Andy, 2026-12-11: "all attacks need more exaggeration and telegraphing", and his pick "Every spirit, mine
+	 * too"): a move that lands a blow ({@link #tells}) is shown at once and wound up for {@code TELL_WIND} ticks, then snaps out
+	 * over {@code TELL_SNAP}, and only then is it cast, so the hurt lands as the hand does ({@code TELL_HIT} after it was shown).
+	 * A blow that isn't told (the jab, the stances' and the spirits' own blows) keeps the quick wind-up and lands at once.
+	 */
+	public static final int TELL_WIND = 8, TELL_SNAP = 2, TELL_HIT = TELL_WIND + TELL_SNAP;
+
+	/** Whether {@code pose} lands a blow: a strike or a swing, drawn with a wind-up, a snap and a burst where it lands. */
+	public static boolean lands(int pose) {
+		return switch (pose) {
+			case THROW, SHOVE, SWORD, GREATSWORD, SPEAR, AXE, HAMMER, FLURRY, SLAM, JAVELIN, VOLLEY, BOMBARD, FINISH, ECHO, SILENT,
+				PUNCH -> true;
+			default -> false;
+		};
+	}
+
+	/** Whether a move cast with {@code pose} waits for its wind-up before it lands ({@link #TELL_HIT}): every blow but the echo's switch. */
+	public static boolean tells(int pose) {
+		return lands(pose) && pose != ECHO;
+	}
+
 	private Poses() {
 	}
 }

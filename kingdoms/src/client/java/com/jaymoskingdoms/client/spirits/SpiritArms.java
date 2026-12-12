@@ -73,6 +73,27 @@ public final class SpiritArms {
 	static final int MANIFEST_TICKS = 10;
 	/** A pose is lerped in over {@code POSE_IN} ticks, held until {@code POSE_TICKS} after it was stamped, and lerped out over {@code POSE_OUT}. */
 	static final int POSE_IN = 4, POSE_TICKS = 16, POSE_OUT = 6;
+
+	/** Ticks a pose is held at full: a told blow's as much longer as its wind-up is (so it has as long after it lands). */
+	static float hold(boolean told) {
+		return POSE_TICKS + (told ? Poses.TELL_HIT - SpiritRig.HIT_T : 0.0F);
+	}
+
+	/** A pose's strength {@code age} ticks after it was stamped: eased in, held ({@link #hold}), eased out. */
+	static float weightAt(int pose, float age, boolean told) {
+		if (pose <= Poses.IDLE || pose >= Poses.COUNT || age < 0.0F) {
+			return 0.0F;
+		}
+		// (0.7.467) the barrage is stamped again every 8 ticks: held at full, not eased in each time
+		float in = pose == Poses.BARRAGE ? 1.0F : smooth(age / POSE_IN);
+		float hold = hold(told);
+		return age < hold ? in : 1.0F - smooth((age - hold) / POSE_OUT);
+	}
+
+	private static float smooth(float k) {
+		k = Mth.clamp(k, 0.0F, 1.0F);
+		return k * k * (3.0F - 2.0F * k);
+	}
 	/** The size the figure's place is counted to at most, so the biggest don't float off. */
 	static final float FLOAT_SIZE_CAP = 1.6F;
 
@@ -134,10 +155,11 @@ public final class SpiritArms {
 	/**
 	 * What one being's spirit looks like this frame: its {@code kind}, how far manifest it is (0-1), the {@code pose} it holds
 	 * with that pose's strength ({@code poseWeight} 0-1) and age in ticks, whether it has {@code arms} one or two, and the {@code size} of them as conjured ({@link Spirit#size(SpiritState)}).
-	 * The figure they hang from is drawn by {@link SpiritManifest}.
+	 * {@code told} is a blow with the long wind-up; {@code reachAge} is ticks since its hand set off for where it reached (a told
+	 * blow's reach only comes as it lands). The figure they hang from is drawn by {@link SpiritManifest}.
 	 */
 	record Look(int kind, float manifest, int pose, float poseWeight, float poseAge, int arms, float size, int reach, int style, long shown,
-		float stepAhead, float stepRight) {
+		float stepAhead, float stepRight, boolean told, float reachAge) {
 	}
 
 	/**
@@ -221,8 +243,11 @@ public final class SpiritArms {
 		boolean out;
 		float from;
 		double since;
-		/** The show whose blow last burst, so each blow bursts once. */
-		long burst;
+		/** When the blow that last burst, and the last told blow that gathered, were shown, so each does it once. */
+		long burst, gathered;
+		/** When the told blow whose hand last set off for its reach was shown, and when the hand set off. */
+		long reachShown = Long.MIN_VALUE;
+		double reachSince;
 		/** The show last seen, and whether the projection was already up when it began (a held move stamped again doesn't re-form). */
 		long seenShow;
 		boolean carried;
@@ -329,7 +354,7 @@ public final class SpiritArms {
 		if (spirit == null) {
 			TRACKS.remove(entity.getId());
 			if (flickerLeft > 0 && entity == minecraft.player) {
-				return new Look(flickerKind, FLICKER_MANIFEST, Poses.IDLE, 0.0F, 0.0F, 1, Spirits.of(flickerKind).size(), 0, style(flickerKind, 100), 0L, 0.0F, 0.0F);
+				return new Look(flickerKind, FLICKER_MANIFEST, Poses.IDLE, 0.0F, 0.0F, 1, Spirits.of(flickerKind).size(), 0, style(flickerKind, 100), 0L, 0.0F, 0.0F, false, 0.0F);
 			}
 			return null;
 		}
@@ -356,15 +381,19 @@ public final class SpiritArms {
 		}
 		int pose = spirit.pose();
 		float age = (float)(now - spirit.shownAt());
-		float weight = 0.0F;
-		if (spirit.show() != 0L && pose > Poses.IDLE && pose < Poses.COUNT && age >= 0.0F) {
-			// (0.7.467) the barrage is stamped again every 8 ticks: held at full, not eased in each time
-			float in = pose == Poses.BARRAGE ? 1.0F : Math.min(1.0F, age / POSE_IN);
-			weight = age < POSE_TICKS ? in : 1.0F - (age - POSE_TICKS) / POSE_OUT;
-			weight = Mth.clamp(weight, 0.0F, 1.0F);
+		boolean told = spirit.told();
+		float weight = spirit.show() != 0L ? Mth.clamp(weightAt(pose, age, told), 0.0F, 1.0F) : 0.0F;
+		// a told blow's reach is only known as it lands: the hand sets off then
+		float reachAge = age;
+		if (told && spirit.reach() > 0) {
+			if (track.reachShown != spirit.shownAt()) {
+				track.reachShown = spirit.shownAt();
+				track.reachSince = now;
+			}
+			reachAge = (float)(now - track.reachSince);
 		}
 		return new Look(spirit.kind(), manifest, pose, weight, age, spirit.arms(), Spirits.of(spirit.kind()).size(spirit), spirit.reach(),
-			style(spirit.kind(), spirit.scale()), spirit.shownAt(), track.stepAhead, track.stepRight);
+			style(spirit.kind(), spirit.scale()), spirit.shownAt(), track.stepAhead, track.stepRight, told, reachAge);
 	}
 
 	/** How far beyond its keeper's box a being's spirit hand reaches now (blocks), for the culling box; 0 for none. */
@@ -410,7 +439,7 @@ public final class SpiritArms {
 			float k = age / APPEAR_TICKS;
 			return k * k * (3.0F - 2.0F * k);
 		}
-		float gone = age - (spirit.pose() == Poses.SPEAK ? SPEAK_TICKS : POSE_TICKS + POSE_OUT + LINGER_TICKS);
+		float gone = age - (spirit.pose() == Poses.SPEAK ? SPEAK_TICKS : hold(spirit.told()) + POSE_OUT + LINGER_TICKS);
 		return Math.max(glimpse, gone <= 0.0F ? 1.0F : Mth.clamp(1.0F - gone / FADE_TICKS, 0.0F, 1.0F));
 	}
 
@@ -481,6 +510,7 @@ public final class SpiritArms {
 		for (Entity entity : level.entitiesForRendering()) {
 			if (entity instanceof LivingEntity living && living.distanceToSqr(player) < 32.0 * 32.0) {
 				wisp(level, living);
+				gather(level, living);
 				burst(level, living);
 			}
 		}
@@ -549,15 +579,17 @@ public final class SpiritArms {
 	private static void burst(ClientLevel level, LivingEntity entity) {
 		SpiritState spirit = entity.getAttached(Spirits.SPIRIT);
 		Track track = TRACKS.get(entity.getId());
-		if (spirit == null || track == null || !spirit.out() || spirit.show() == 0L || track.burst == spirit.show()
+		if (spirit == null || track == null || !spirit.out() || spirit.show() == 0L || track.burst == spirit.shownAt()
 			|| !SpiritRig.lands(spirit.pose())) {
 			return;
 		}
 		float age = (float)(level.getGameTime() - spirit.shownAt());
-		if (age < SpiritRig.HIT_T || age > SpiritRig.HIT_T + BURST_LATE) {
+		// (a told blow's reach comes from the server as it lands: a tick later, so the burst goes where it struck)
+		float hit = SpiritRig.hit(spirit.told()) + (spirit.told() ? 1.0F : 0.0F);
+		if (age < hit || age > hit + BURST_LATE) {
 			return;
 		}
-		track.burst = spirit.show();
+		track.burst = spirit.shownAt();
 		if (entity.isInvisible() || !visibleToAttuned(entity)) {
 			return;
 		}
@@ -595,6 +627,43 @@ public final class SpiritArms {
 		level.playLocalSound(at.x, at.y, at.z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.7F, 1.3F - 0.15F * size, false);
 		level.playLocalSound(at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.5F, 1.6F, false);
 	}
+
+	/**
+	 * The tell: as a told blow starts its wind-up, the spirit's light gathers in behind its keeper's shoulder, where the hand is
+	 * drawn back, with a low hum (heard, like the burst, only by those who can see the arms), so the blow is seen coming.
+	 */
+	private static void gather(ClientLevel level, LivingEntity entity) {
+		SpiritState spirit = entity.getAttached(Spirits.SPIRIT);
+		Track track = TRACKS.get(entity.getId());
+		if (spirit == null || track == null || !spirit.out() || spirit.show() == 0L || !spirit.told() || track.gathered == spirit.shownAt()) {
+			return;
+		}
+		float age = (float)(level.getGameTime() - spirit.shownAt());
+		if (age < 0.0F || age > GATHER_LATE) {
+			return;
+		}
+		track.gathered = spirit.shownAt();
+		if (entity.isInvisible() || !visibleToAttuned(entity)) {
+			return;
+		}
+		float size = Math.min(Spirits.of(spirit.kind()).size(spirit), FLOAT_SIZE_CAP);
+		Vec3 look = entity.getLookAngle();
+		Vec3 at = entity.getEyePosition().add(look.scale(-GATHER_BEHIND * size)).add(0.0, GATHER_UP * size, 0.0);
+		ParticleOptions dust = Fx.wisp(GrueClient.tint(entity, mix(Spirits.of(spirit.kind()).color())) & 0xFFFFFF, 1.2F);
+		var random = entity.getRandom();
+		for (int n = 0; n < GATHER_MOTES; n++) {
+			// from a ring around it, drawn in
+			double ox = (random.nextDouble() - 0.5) * 2.0, oy = (random.nextDouble() - 0.5) * 2.0, oz = (random.nextDouble() - 0.5) * 2.0;
+			double len = Math.max(0.01, Math.sqrt(ox * ox + oy * oy + oz * oz));
+			double r = GATHER_RADIUS * size / len;
+			level.addParticle(dust, at.x + ox * r, at.y + oy * r, at.z + oz * r, -ox * r * GATHER_PULL, -oy * r * GATHER_PULL, -oz * r * GATHER_PULL);
+		}
+		level.playLocalSound(at.x, at.y, at.z, SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.35F, 0.65F, false);
+	}
+
+	/** The tell: how many ticks late it may still show, how far behind and above the eye it gathers (blocks per size), motes, how far out they start, how fast they're drawn in. */
+	static final float GATHER_LATE = 3.0F, GATHER_BEHIND = 0.5F, GATHER_UP = 0.35F, GATHER_RADIUS = 0.9F, GATHER_PULL = 0.12F;
+	static final int GATHER_MOTES = 10;
 
 	/** The burst: blocks ahead of the eye per unit of size (plus as many), motes, their speed, and how many ticks late it may still fire. */
 	static final float BURST_AHEAD = 0.9F, BURST_SPEED = 0.35F, BURST_LATE = 4.0F;
@@ -782,8 +851,8 @@ public final class SpiritArms {
 			}
 			// the trail: two soft ghosts of the arm behind it while it moves fast (a blow's snap, a grasp closing), not at rest;
 			// the slower wisp is the smoke off it ({@link #wisp})
-			boolean fast = look.pose() != Poses.IDLE && look.poseWeight() > 0.0F && look.poseAge() >= SpiritRig.WIND_T
-				&& look.poseAge() <= SpiritRig.HIT_T + TRAIL_AFTER || look.pose() == Poses.BARRAGE && look.poseWeight() > 0.0F;
+			boolean fast = look.pose() != Poses.IDLE && look.poseWeight() > 0.0F && look.poseAge() >= SpiritRig.wind(look.told())
+				&& look.poseAge() <= SpiritRig.hit(look.told()) + TRAIL_AFTER || look.pose() == Poses.BARRAGE && look.poseWeight() > 0.0F;
 			if (!fast) {
 				return;
 			}
@@ -878,14 +947,14 @@ public final class SpiritArms {
 				float time = state.ageInTicks - this.lag;
 				// reaching out, only the first hand goes; the other waits at rest
 				boolean waits = mode == REACHING && i == 1;
-				SpiritRig.frame(f, waits ? Poses.IDLE : poseId, age, waits ? 0.0F : w, idle, target, true, i, time);
+				SpiritRig.frame(f, waits ? Poses.IDLE : poseId, age, waits ? 0.0F : w, idle, target, true, i, time, look.told());
 				float drift = SWAY * Mth.sin(time * SWAY_SPEED + i * 2.1F) * (1.0F - 0.6F * w);
 				// (Andy: "it needs to be out at that angle. it clips into the user if not") held out from the figure at rest
 				// (Grimsby's blade and Thessaly's glove keep their own rest: Andy, "keep grim and thessaly's hands how they were")
 				if (!alwaysUp(look.style())) {
 					f.sz = Mth.lerp(1.0F - w, f.sz, Math.max(f.sz, REST_OUT));
 				}
-				f.sx += w * poseAdjust(poseId, age, i) + drift;
+				f.sx += w * poseAdjust(poseId, age, i, look.told()) + drift;
 				if (anchor.open()) {
 					// at rest the hand hangs open, fingers spread and the wrist cocked back: ready to grab
 					float rest = 1.0F - w;
@@ -908,7 +977,9 @@ public final class SpiritArms {
 				arm.y = ARM_PIVOT_Y - anchor.up() * built;
 				arm.z = SpiritFigure.back(look.kind(), anchor, built, look.size());
 				if (shaped) {
-					shape(arm, f, mode, look, state, age, w, size, side, look.arms() >= 2);
+					// (a told blow's hand sets off as it lands, its reach known only then)
+					float since = look.told() ? Math.max(0.0F, look.reachAge() - this.lag) : age;
+					shape(arm, f, mode, look, state, age, since, w, size, side, look.arms() >= 2);
 				}
 				(i == 0 ? this.right : this.left).pose(f, side);
 				arm.xScale = size;
@@ -942,6 +1013,8 @@ public final class SpiritArms {
 	static final float BENEATH_APART = 3.0F, BENEATH_AHEAD = 1.5F, BENEATH_DROP = 2.0F, BENEATH_HAND = 2.6F, BENEATH_CUP = 0.45F;
 	/** (0.7.467) The strong strike: ticks the fist stays at full stretch, and ticks it takes to snap back. */
 	static final float PUNCH_HOLD = 7.0F, PUNCH_BACK = 4.0F;
+	/** Ticks a told blow's hand takes to shoot out to where it struck, its reach known only as it lands. */
+	static final float REACH_TRAVEL = 2.0F;
 	/** Ticks the shield and the cradle take to form. */
 	static final float FORM_TICKS = 3.0F;
 
@@ -955,12 +1028,15 @@ public final class SpiritArms {
 	}
 
 	/** Takes {@code arm} (its pivot already placed) where the use is, and sets the joints below it in {@code f}. */
-	private static void shape(ModelPart arm, SpiritRig.Frame f, int mode, Look look, HumanoidRenderState state, float age, float w,
-		float size, float side, boolean pair) {
-		float hold = age < POSE_TICKS ? 1.0F : w;
+	private static void shape(ModelPart arm, SpiritRig.Frame f, int mode, Look look, HumanoidRenderState state, float age, float since,
+		float w, float size, float side, boolean pair) {
+		float hold = age < hold(look.told()) ? 1.0F : w;
+		// how far the hand is on its way out: a told blow's over {@link #REACH_TRAVEL} once it lands, a quick one's as it lands
+		float travel = Math.min(1.0F, since / (look.told() ? REACH_TRAVEL : SpiritRig.HIT_T));
 		if (look.pose() == Poses.PUNCH) {
 			// (0.7.467) a whip, not a reach: out, a beat at full stretch, and snapped back
-			hold = Math.min(hold, Mth.clamp(1.0F - (age - PUNCH_HOLD) / PUNCH_BACK, 0.0F, 1.0F));
+			float struck = look.told() ? since + SpiritRig.HIT_T : age;
+			hold = Math.min(hold, Mth.clamp(1.0F - (struck - PUNCH_HOLD) / PUNCH_BACK, 0.0F, 1.0F));
 		}
 		float pitch = state.xRot * Mth.DEG_TO_RAD, yaw = state.yRot * Mth.DEG_TO_RAD;
 		// the aim, in the model's own space (y down, -z ahead, the right side -x)
@@ -969,7 +1045,7 @@ public final class SpiritArms {
 		switch (mode) {
 			case REACHING -> {
 				// out along the aim, landing as the blow does, overshooting a touch, drawn back as the pose lets go
-				float out = SpiritRig.backOut(Math.min(1.0F, age / SpiritRig.HIT_T)) * hold;
+				float out = SpiritRig.backOut(travel) * hold;
 				float blocks = Mth.lerp(out, REACH_FROM, look.reach());
 				tx = dx * blocks * PX_PER_BLOCK;
 				ty = EYE_Y + dy * blocks * PX_PER_BLOCK;
@@ -999,7 +1075,7 @@ public final class SpiritArms {
 		float formed = SpiritRig.backOut(Math.min(1.0F, age / FORM_TICKS)) * hold;
 		switch (mode) {
 			case REACHING -> {
-				float k = Math.min(1.0F, age / SpiritRig.HIT_T);
+				float k = travel;
 				int how = SpiritRig.shape(look.pose()).how();
 				if (look.pose() == Poses.HAMMER || look.pose() == Poses.SLAM) {
 					// raised high as it goes out, brought down on the mark
@@ -1049,13 +1125,15 @@ public final class SpiritArms {
 	static final float JUGGLE_SWING = 1.0F, JUGGLE_SPEED = 0.9F, ECHO_PULSE = 0.5F, ECHO_SPEED = 1.5F, PULL_DRAW = 1.2F, TURN = 0.4F;
 
 	/** Extra x-angle for the poses that move rather than hold: arm {@code i} at {@code age} ticks into pose {@code pose}. */
-	private static float poseAdjust(int pose, float age, int i) {
+	private static float poseAdjust(int pose, float age, int i, boolean told) {
+		// (a told blow is drawn back as much longer as its wind-up is)
+		float silentDraw = SILENT_DRAW_TICKS + (told ? Poses.TELL_HIT - SpiritRig.HIT_T : 0.0F);
 		return switch (pose) {
 			case Poses.JUGGLE -> JUGGLE_SWING * Mth.sin(age * JUGGLE_SPEED + i * Mth.PI);
 			case Poses.ECHO -> ECHO_PULSE * Mth.sin(age * ECHO_SPEED);
 			case Poses.PULL -> age < POSE_IN + 4 ? 0.0F : PULL_DRAW * Mth.clamp((age - POSE_IN - 4) / 4.0F, 0.0F, 1.0F);
 			case Poses.UNLOCK -> TURN * Mth.sin(age * 0.8F);
-			case Poses.SILENT -> age < SILENT_DRAW_TICKS ? SILENT_DRAW * (1.0F - age / SILENT_DRAW_TICKS) : 0.0F;
+			case Poses.SILENT -> age < silentDraw ? SILENT_DRAW * (1.0F - age / silentDraw) : 0.0F;
 			default -> 0.0F;
 		};
 	}
