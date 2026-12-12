@@ -4116,3 +4116,8 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - **Birds have meat**: a grown bird whose own loot has no food in it (a parrot, crow, pigeon, crane, owl, seagull and the like) now leaves a body holding raw chicken: one for a small bird, two for a big one (at least 0.9 blocks wide or 1.2 tall, such as a crane, an eagle or an emu). Butcher it, crack it with a rock, or eat it raw once that lands. A chick has none; a chicken keeps its own drop. How it died still spoils some, as with any meat.
 - Classes: `corpse/Corpses` (`birdMeat`, called in `spawnCorpse`).
 - Built in CI; not played. Check: shoot a parrot or pigeon, butcher the body with an axe or knife, and see raw chicken come out.
+
+## 0.8.55 (2026-12-12): limp mobs can thrash (#3196)
+
+- `MobRagdolls.thrash(Mob, strength)`: flings a limp body's hands (and feet, half as hard) a random way, so it flails as it flies or lies; it also keeps the body from counting as settled. Used by Kingdoms' grave gnawer when it is knocked down.
+- Built; not played.
