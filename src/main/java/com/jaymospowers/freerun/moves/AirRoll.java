@@ -37,6 +37,11 @@ public final class AirRoll {
 	private AirRoll() {
 	}
 
+	/** The server stopped: the next world opened has its own clock. */
+	static void forget() {
+		LAST.clear();
+	}
+
 	/** Whether this player has unlocked the air roll (both sides: the client reads the synced ranks). */
 	public static boolean allowed(Player player) {
 		return Freerun.perk(player, Freerun.Perk.AIR_ROLL) > 0;
