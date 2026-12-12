@@ -1016,9 +1016,10 @@ public final class Hails {
 			AnimalHails.answer(level, player, mob, act);
 			return;
 		}
-		if (mob instanceof PathfinderMob pm && TalkBusy.occupied(pm) && !foe(mob, player)) {
+		if (mob instanceof PathfinderMob pm && TalkBusy.occupied(pm, player) && !foe(mob, player)) {
 			// in the middle of something that can't wait: (busy-fighting pick s3) they say so in the one line a right click
-			// gets, the foe named if it's a fight, and the hail goes no further
+			// gets, the foe named if it's a fight, and the hail goes no further (their talk with you is no such thing: the
+			// talk wheel's Friendly, Funny and Mean picks are said to them, TalkFirst)
 			TalkBusy.hailed(level, player, pm);
 			return;
 		}
