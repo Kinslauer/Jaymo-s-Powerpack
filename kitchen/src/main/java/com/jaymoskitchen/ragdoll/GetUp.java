@@ -37,10 +37,11 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * Andy (2026-12-12): "our tekken getup option work should extend to players too ... it should actually let me roll
  * straight to my feet, and the other options as well". A player down picks how they get up ({@link #choose}, the keys in
- * {@code LimpController}), the same ground options a downed NPC has in Jaymo's Powers ({@code DownedFight}): a roll to
- * their feet ({@link #ROLL}), up behind their guard ({@link #GUARD}), or up with a low kick at the shins, a middle kick or
- * a spring kick ({@link #LOW}, {@link #MID}, {@link #SPRING}); or they stay down and kick from the floor
- * ({@link RiseMoves#floorKick}). The blows themselves are {@link RiseMoves}.
+ * {@code LimpController}), the same ground options a downed NPC has in Jaymo's Powers ({@code DownedFight}): up behind
+ * their guard ({@link #GUARD}), or up with a low kick at the shins, a middle kick or a spring kick ({@link #LOW},
+ * {@link #MID}, {@link #SPRING}); or they stay down and kick from the floor ({@link RiseMoves#floorKick}). The blows
+ * themselves are {@link RiseMoves}. The roll to the feet is the pack's own dodge (Alt): Andy, "the alt dodge should be what
+ * plays so it doesnt overlap", so the dodge key stands them up at once ({@link #STAND}) and the dodge plays from there.
  */
 public final class GetUp {
 	/** A person's rise from the belly (ticks), and the roll over first when it lies on its back. */
@@ -54,13 +55,15 @@ public final class GetUp {
 	public static final float QUICK = 0.5F;
 
 	// ---- a player's ground options (Rise#option) ----
-	/** The plain rise (hurried or not), a roll to the feet, up behind the guard, up with a low, a middle or a spring kick. */
-	public static final int PLAIN = 0, ROLL = 1, GUARD = 2, LOW = 3, MID = 4, SPRING = 5;
+	/**
+	 * The plain rise (hurried or not), up behind the guard, up with a low, a middle or a spring kick. {@link #STAND} is no
+	 * rise: stood up at once for the dodge to take over ({@link #choose}).
+	 */
+	public static final int PLAIN = 0, STAND = 1, GUARD = 2, LOW = 3, MID = 4, SPRING = 5;
+	/** A stand asked for while still limp counts for the getting up that follows within this long (ticks). */
+	static final int STAND_WAIT = 40;
 	/** A quick turn over first (ticks): onto the belly for the guard and the knee kicks, onto the back for the spring kick. */
 	public static final int TURN_TICKS = 6;
-	/** The roll to the feet: the log roll along the ground (ticks, and how far, blocks), then up off the belly. */
-	public static final int ROLL_LOG_TICKS = 12, ROLL_UP_TICKS = 14;
-	public static final double ROLL_DISTANCE = 1.8;
 	/** Up behind the guard (ticks). */
 	public static final int GUARD_TICKS = 20;
 	/** The knee kicks: up onto one knee (ticks), then the low kick and the stand after it, or the stand and the middle kick. */
@@ -70,8 +73,8 @@ public final class GetUp {
 	/** How far into its kick (ticks) each kick lands: the low, the middle, the spring. */
 	public static final int LOW_LANDS = 5, MID_LANDS = 4, SPRING_LANDS = 9;
 	/**
-	 * How far into a plain rise (its share from the belly, {@link Rise#up}) the ground options can still be chosen: the roll
-	 * and the spring kick only while still near the ground, the knee kicks before the knee, the guard until nearly up.
+	 * How far into a plain rise (its share from the belly, {@link Rise#up}) the ground options can still be chosen: the
+	 * spring kick only while still near the ground, the knee kicks before the knee, the guard until nearly up.
 	 */
 	static final float LOW_CHOICE = 0.25F, KNEE_CHOICE = 0.55F, GUARD_CHOICE = 0.8F;
 
@@ -79,7 +82,7 @@ public final class GetUp {
 	 * A rise: the game time it began, the body built like a person, lying face up (a person; another body: its right side
 	 * up), the way the head points (degrees, a Minecraft yaw; the body ends up facing it, or turns to the entity's own
 	 * facing as it stands), hurried ({@link #QUICK} of the time), and a player's ground option ({@link #PLAIN} for the
-	 * plain rise) with its way (a Minecraft yaw: where a roll goes, where a kick or the guard faces).
+	 * plain rise) with its way (a Minecraft yaw: where a kick or the guard faces).
 	 */
 	public record Rise(long start, boolean person, boolean faceUp, float yaw, boolean quick, int option, float way) {
 		public static final StreamCodec<ByteBuf, Rise> CODEC = StreamCodec.composite(
@@ -109,7 +112,6 @@ public final class GetUp {
 		public int ticks() {
 			if (this.chosen()) {
 				return this.turnTicks() + switch (this.option) {
-					case ROLL -> ROLL_LOG_TICKS + ROLL_UP_TICKS;
 					case GUARD -> GUARD_TICKS;
 					case LOW -> KNEE_TICKS + LOW_KICK_TICKS + LOW_UP_TICKS;
 					case MID -> KNEE_TICKS + MID_STAND_TICKS + MID_KICK_TICKS;
@@ -126,10 +128,10 @@ public final class GetUp {
 
 		/**
 		 * A ground option's quick turn over first (ticks): onto the belly from the back for the guard and the knee kicks,
-		 * onto the back from the belly for the spring kick; none for the roll (it rolls from either) or a plain rise.
+		 * onto the back from the belly for the spring kick; none for a plain rise.
 		 */
 		public int turnTicks() {
-			if (!this.chosen() || this.option == ROLL) {
+			if (!this.chosen()) {
 				return 0;
 			}
 			return (this.option == SPRING ? !this.faceUp : this.faceUp) ? TURN_TICKS : 0;
@@ -175,11 +177,10 @@ public final class GetUp {
 		/**
 		 * This plain rise turned at {@code now} into ground option {@code option} going {@code way}, carried on from about
 		 * where the body is: still on its back, on its belly, or part way up (the guard and the knee kicks keep the height
-		 * it has; the roll and the spring kick go from lying). Null if it's too late for that one, or this isn't a person's
-		 * plain rise.
+		 * it has; the spring kick goes from lying). Null if it's too late for that one, or this isn't a person's plain rise.
 		 */
 		public @Nullable Rise choose(long now, int option, float way) {
-			if (!this.person || this.chosen() || option <= PLAIN || option > SPRING) {
+			if (!this.person || this.chosen() || option < GUARD || option > SPRING) {
 				return null;
 			}
 			float age = Math.max(0L, now - this.start);
@@ -187,7 +188,7 @@ public final class GetUp {
 			boolean onBack = age < roll;
 			float up = this.up(age);
 			switch (option) {
-				case ROLL, SPRING -> {
+				case SPRING -> {
 					if (!onBack && up > LOW_CHOICE) {
 						return null;
 					}
@@ -222,6 +223,8 @@ public final class GetUp {
 
 	/** Server: everyone rising now. */
 	private static final Map<LivingEntity, Boolean> RISING = new WeakHashMap<>();
+	/** Players who asked to stand at once ({@link #STAND}) while still limp: when they asked (game time). */
+	private static final Map<Player, Long> STAND_NEXT = new WeakHashMap<>();
 
 	private GetUp() {
 	}
@@ -238,6 +241,11 @@ public final class GetUp {
 	 */
 	public static boolean start(LivingEntity body, boolean faceUp, float headYaw) {
 		if (!(body.level() instanceof ServerLevel level) || !body.isAlive() || body.isPassenger() || body.isSpectator() || body.isInWater()) {
+			return false;
+		}
+		Long stand = body instanceof Player player ? STAND_NEXT.remove(player) : null;
+		if (stand != null && level.getGameTime() - stand <= STAND_WAIT) {
+			// they're stood up at once, the dodge they pressed takes over
 			return false;
 		}
 		boolean person = body instanceof Player || MobRagdolls.humanoid(body);
@@ -292,9 +300,18 @@ public final class GetUp {
 
 	/**
 	 * A player down picks how they get up ({@link Rise#choose}): their rise becomes that ground option, if it's still early
-	 * enough for it. The kick lands from {@link #tick} ({@link RiseMoves#kick}); a roll's travel is their own client's.
+	 * enough for it. The kick lands from {@link #tick} ({@link RiseMoves#kick}). {@link #STAND} (the dodge key) stands them
+	 * at once instead, still limp or part way up, so the dodge plays from their feet.
 	 */
 	public static boolean choose(Player player, int option, float way) {
+		if (option == STAND) {
+			if (LivingRagdolls.isLimp(player)) {
+				STAND_NEXT.put(player, player.level().getGameTime());
+			} else {
+				clear(player);
+			}
+			return true;
+		}
 		Rise rise = of(player);
 		if (rise == null || !player.isAlive() || player.isPassenger() || LivingRagdolls.isLimp(player)) {
 			return false;

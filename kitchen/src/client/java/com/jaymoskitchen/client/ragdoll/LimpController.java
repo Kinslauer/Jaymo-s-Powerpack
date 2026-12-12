@@ -61,21 +61,25 @@ public final class LimpController {
 	private static final double STILL_SPEED = 0.02;
 	private static final int STILL_TICKS = 10;
 	/**
-	 * Shift or the roll key while down (Andy, Vanilla+ 2026-12-11: "when knocked down, a roll or pressing shift should get
-	 * you to your feet quicker"): once this many ticks limp and the body has about stopped tumbling, it gets up at once,
-	 * and the rise itself is hurried ({@code GetUp.hurry}); pressed while getting up, the rest of it is.
+	 * Shift while down (Andy, Vanilla+ 2026-12-11: "when knocked down, a roll or pressing shift should get you to your feet
+	 * quicker"): once this many ticks limp and the body has about stopped tumbling, it gets up at once, and the rise itself
+	 * is hurried ({@code GetUp.hurry}); pressed while getting up, the rest of it is. The dodge key (the roll) stands them
+	 * at once instead, for the dodge to play ({@link #stand}).
 	 */
 	private static final int HURRY_MIN = 10;
 	private static final double HURRY_SPEED = 0.12;
 	/**
 	 * Andy (2026-12-12): "our tekken getup option work should extend to players too ... it should actually let me roll
 	 * straight to my feet, and the other options as well". Down, once the body has about stopped tumbling (as for the
-	 * hurry), or early in the rise, a player picks how they get up ({@code GetUp.choose}): the roll key (Alt, with the
-	 * movement keys for the way; back, away from where they look, with none) rolls them to their feet; Use comes up behind
-	 * the guard; Attack is the rising middle kick, Shift + Attack the low kick; Jump is the spring kick. Holding Back keeps
-	 * them down (until the longest limp), and Back + Attack there is the toe kick from the floor.
+	 * hurry), or early in the rise, a player picks how they get up ({@code GetUp.choose}): the Guard key (F; Andy, "our
+	 * guard is F in reason") comes up behind the guard; Attack is the rising middle kick, Shift + Attack the low kick; Jump
+	 * is the spring kick. Holding Back keeps them down (until the longest limp), and Back + Attack there is the toe kick
+	 * from the floor. The roll to the feet is the dodge key's own move (Andy: "the alt dodge should be what plays so it
+	 * doesnt overlap"): it stands them at once and the pack's dodge plays from there ({@link #stand}).
 	 */
-	private static boolean rollWas, useWas, attackWas, jumpWas;
+	private static boolean guardWas, attackWas, jumpWas, dodgeWas;
+	/** Whether the body had about stopped tumbling last tick, with nothing else holding it (so they may get up as they like). */
+	private static boolean lastReady;
 	/** Ticks until the next toe kick from the floor may go ({@code RiseMoves.FLOOR_GAP}). */
 	private static int floorWait;
 	/** A ground option pressed while still tumbling: taken as soon as the body has about stopped. */
@@ -83,9 +87,9 @@ public final class LimpController {
 	private static float pendingWay;
 	/** The toe kick's kick to the ragdoll's feet (blocks a tick, out and up). */
 	private static final double FLOOR_KICK = 0.45, FLOOR_KICK_UP = 0.15;
-	/** Jaymo's Powers' Dodge key, looked up once (Kitchen's own isn't there in a Powers pack). */
-	private static @Nullable KeyMapping powersDodge;
-	private static boolean powersDodgeLooked;
+	/** Jaymo's Powers' Dodge and Guard keys, looked up once (Kitchen's own aren't there in a Powers pack). */
+	private static @Nullable KeyMapping powersDodge, powersGuard;
+	private static boolean powersKeysLooked;
 	/** After getting up, no going limp again for this many ticks. */
 	private static final int GETUP_COOLDOWN = 40;
 	/** The player's standing height (blocks, before their scale). */
@@ -179,11 +183,14 @@ public final class LimpController {
 		}
 		Vec3 jump = startVelocity.subtract(lastEndVelocity);
 		kick = jump.length() >= KICK_SPEED ? jump : null;
-		Vec3 roll = body == null && player.isAlive() ? RisePose.rollTravel(player) : null;
-		if (roll != null) {
-			// rolling to the feet: carried along the ground with the roll (the server sees the move as any other)
-			player.setDeltaMovement(roll.x, player.getDeltaMovement().y, roll.z);
+		// the dodge key, read before the dodge itself is (at the end of the tick), so it stands them first and plays from there
+		boolean dodge = minecraft.gui.screen() == null && dodgeKeyDown();
+		if (dodge && !dodgeWas && player.isAlive()) {
+			if (body != null && player == owner ? lastReady : body == null && RisePose.holdsLocal()) {
+				stand(minecraft, player);
+			}
 		}
+		dodgeWas = dodge;
 		if (body != null && kick != null && player == owner) {
 			// a blast or shove while down moves the body too, tamed (MAX_CARRY)
 			Vec3 push = tame(kick.x * KNOCK_CARRY, kick.y, kick.z * KNOCK_CARRY);
@@ -203,22 +210,20 @@ public final class LimpController {
 		Input keys = player.input.keyPresses;
 		boolean stay = free && keys.backward();
 		// a ground option is a press, not a hold (so the press that floored you, or a held key, doesn't pick one)
-		boolean rollDown = free && rollKeyDown(), useDown = free && minecraft.options.keyUse.isDown();
+		boolean guardDown = free && guardKeyDown();
 		boolean attackDown = free && minecraft.options.keyAttack.isDown(), jumpDown = free && minecraft.options.keyJump.isDown();
 		boolean attackPress = attackDown && !attackWas;
-		int option = rollDown && !rollWas ? GetUp.ROLL
-			: useDown && !useWas ? GetUp.GUARD
+		int option = guardDown && !guardWas ? GetUp.GUARD
 			: jumpDown && !jumpWas ? GetUp.SPRING
 			: attackPress && !stay ? (minecraft.options.keyShift.isDown() ? GetUp.LOW : GetUp.MID)
 			: GetUp.PLAIN;
-		rollWas = rollDown;
-		useWas = useDown;
+		guardWas = guardDown;
 		attackWas = attackDown;
 		jumpWas = jumpDown;
 		if (floorWait > 0) {
 			floorWait--;
 		}
-		float way = option == GetUp.ROLL ? rollWay(player, keys) : player.getYRot();
+		float way = player.getYRot();
 		if (body != null) {
 			if (player != owner || minecraft.level != level || !player.isAlive() || player.isRemoved()) {
 				// died: the server already knows; respawned or changed level: let it know we're up (the new player object
@@ -419,6 +424,7 @@ public final class LimpController {
 		}
 		// about stopped tumbling, and nothing else has them: they may get up as they like
 		boolean ready = !held && !gripped && waitThrow == 0 && ticks >= HURRY_MIN && fastest < HURRY_SPEED;
+		lastReady = ready;
 		if (floorKick && ready && floorWait == 0) {
 			// staying down: a toe kick at whoever's over them, the feet driven out the way they look
 			floorWait = com.jaymoskitchen.ragdoll.RiseMoves.FLOOR_GAP;
@@ -455,32 +461,53 @@ public final class LimpController {
 	}
 
 	/**
-	 * The roll key: Kitchen's own Dodge key where it's there (Vanilla+), else Jaymo's Powers' (its Dodge key, Left Alt by
-	 * default), and Left Alt itself either way.
+	 * The dodge key while down or getting up: stood up at once, here and on the server ({@code GetUp.STAND}), so the pack's
+	 * own dodge (Kitchen's in Vanilla+, Jaymo's Powers' in Reason), which reads the same press later this tick, plays from
+	 * their feet with nothing of the ragdoll or the rise drawn over it.
 	 */
-	private static boolean rollKeyDown() {
+	private static void stand(Minecraft minecraft, LocalPlayer player) {
+		if (ClientPlayNetworking.canSend(RagdollNet.Choose.TYPE)) {
+			// ahead of the word that the limp is over, so the server starts no rise
+			ClientPlayNetworking.send(new RagdollNet.Choose(GetUp.STAND, player.getYRot()));
+		}
+		if (body != null) {
+			finish(minecraft, true);
+		}
+		RisePose.standLocal(player);
+	}
+
+	/** Jaymo's Powers' key mappings, looked up once by name (they're registered after Kitchen's client starts). */
+	private static void lookUpPowersKeys() {
+		if (powersKeysLooked) {
+			return;
+		}
+		powersKeysLooked = true;
+		for (KeyMapping mapping : Minecraft.getInstance().options.keyMappings) {
+			if ("key.jaymospowers.dodge".equals(mapping.getName())) {
+				powersDodge = mapping;
+			} else if ("key.jaymospowers.guard".equals(mapping.getName())) {
+				powersGuard = mapping;
+			}
+		}
+	}
+
+	/** The dodge key: Kitchen's own where it's there (Vanilla+), else Jaymo's Powers' (Left Alt by default), and Left Alt itself. */
+	private static boolean dodgeKeyDown() {
 		if (com.jaymoskitchen.pw.client.stamina.DodgeClient.keyDown() || InputConstants.isKeyDown(InputConstants.KEY_LALT)) {
 			return true;
 		}
-		if (!powersDodgeLooked) {
-			powersDodgeLooked = true;
-			for (KeyMapping mapping : Minecraft.getInstance().options.keyMappings) {
-				if ("key.jaymospowers.dodge".equals(mapping.getName())) {
-					powersDodge = mapping;
-				}
-			}
-		}
+		lookUpPowersKeys();
 		return powersDodge != null && powersDodge.isDown();
 	}
 
-	/** Where a roll goes (a Minecraft yaw): the way the movement keys point from where they look, or back with none. */
-	private static float rollWay(LocalPlayer player, Input keys) {
-		float ahead = (keys.forward() ? 1.0F : 0.0F) - (keys.backward() ? 1.0F : 0.0F);
-		float right = (keys.right() ? 1.0F : 0.0F) - (keys.left() ? 1.0F : 0.0F);
-		if (ahead == 0.0F && right == 0.0F) {
-			ahead = -1.0F;
+	/** The Guard key (F by default): Kitchen's own where it's there (Vanilla+), else Jaymo's Powers'. */
+	private static boolean guardKeyDown() {
+		KeyMapping own = com.jaymoskitchen.pw.client.combat.GuardKeyClient.key();
+		if (own != null && own.isDown()) {
+			return true;
 		}
-		return player.getYRot() + (float) Math.toDegrees(Math.atan2(right, ahead));
+		lookUpPowersKeys();
+		return powersGuard != null && powersGuard.isDown();
 	}
 
 	/** The local player's rise, hurried here and on the server ({@code GetUp.hurry}). */
@@ -576,5 +603,6 @@ public final class LimpController {
 		kick = null;
 		knock = null;
 		pending = GetUp.PLAIN;
+		lastReady = false;
 	}
 }

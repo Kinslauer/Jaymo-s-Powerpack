@@ -10,8 +10,6 @@ import org.joml.Matrix4f;
  * same whole-body move (the body laid out from the hips, after the renderer's turn) and the same limbs, so first person
  * ({@link RisePose#eye}) and everyone else's view follow it as they do the plain rise.
  * <ul>
- * <li>the roll to the feet: turned side on to where it goes, a log roll along the ground (the client moves the player with
- * it, {@code LimpController}), then up off the belly at once, the plain rise's last part;</li>
  * <li>up behind the guard: the plain rise, quicker, turning to face the way, the arms up in a guard once off the hands;</li>
  * <li>the low kick: up onto one knee, the front leg sweeping out low, then up;</li>
  * <li>the middle kick: up onto one knee, stood, then a front kick leaning back;</li>
@@ -29,12 +27,8 @@ final class OptionPose {
 	static final float[] SPRING_LEGS = {0, -150, -40, -75, -10, 0};
 	static final float[] SPRING_ARMS = {0, -170, -60, -30, -10, 0};
 	static final float[] SPRING_HEAD = {0, 30, 10, 0, 0, 0};
-	/** The roll: the hips' height lying flat, and how much higher on its side (blocks); the arms stretched overhead. */
-	static final float ROLL_HIP = 0.13F, ROLL_SIDE = 0.14F, ROLL_ARMS = -165.0F;
-	/** The roll's turn side on, as a share of the log roll. */
-	static final float ROLL_TURN = 0.3F;
-	/** Where the roll's rise off the belly starts in the plain rise (its share). */
-	static final float ROLL_UP_FROM = 0.08F;
+	/** The hips' height lying flat (blocks). */
+	static final float ROLL_HIP = 0.13F;
 	/** The knee kicks are on one knee at this share of the plain rise. */
 	static final float KNEE = 0.6F;
 	/** The guard: the arms come up from this share of the rise, all the way by this much more; held forward, turned in. */
@@ -116,7 +110,6 @@ final class OptionPose {
 		} else {
 			float a = age - turn;
 			switch (rise.option()) {
-				case GetUp.ROLL -> roll(p, rise, frame, age);
 				case GetUp.GUARD -> guard(p, rise, a / GetUp.GUARD_TICKS);
 				case GetUp.LOW -> low(p, rise, a);
 				case GetUp.MID -> mid(p, rise, a);
@@ -142,36 +135,6 @@ final class OptionPose {
 		p.lArm = Mth.lerp(reach, -5.0F, -165.0F);
 		p.out = 15.0F + 50.0F * Mth.sin(Mth.PI * s);
 		p.lLeg = -40.0F * Mth.sin(Mth.PI * s);
-	}
-
-	/** The roll to the feet: side on to the way, a log roll along it, then up off the belly. */
-	private static void roll(Pose p, GetUp.Rise rise, RisePose.Frame frame, float age) {
-		// lying along whichever side-on facing is nearer its own, rolling to its right (+) or left (-)
-		float right = rise.way() - 90.0F, left = rise.way() + 90.0F;
-		boolean toRight = Math.abs(Mth.wrapDegrees(right - rise.yaw())) <= Math.abs(Mth.wrapDegrees(left - rise.yaw()));
-		float along = toRight ? right : left;
-		float side = toRight ? 1.0F : -1.0F;
-		if (age < GetUp.ROLL_LOG_TICKS) {
-			float r = age / GetUp.ROLL_LOG_TICKS;
-			// from the belly one whole turn, from the back one and a half: over onto the belly either way
-			float from = rise.faceUp() ? 180.0F : 0.0F;
-			float turns = rise.faceUp() ? 540.0F : 360.0F;
-			p.flip = from + side * turns * r;
-			p.yaw = blend(rise.yaw(), along, RisePose.smooth(r / ROLL_TURN));
-			p.torso = 0.0F;
-			p.hipY = ROLL_HIP + ROLL_SIDE * Math.abs(Mth.sin(p.flip * Mth.DEG_TO_RAD));
-			p.rArm = ROLL_ARMS;
-			p.lArm = ROLL_ARMS;
-			p.out = 5.0F;
-			p.rLeg = 0.0F;
-			p.lLeg = 0.0F;
-			p.head = -10.0F;
-			return;
-		}
-		float u = (age - GetUp.ROLL_LOG_TICKS) / GetUp.ROLL_UP_TICKS;
-		float t = ROLL_UP_FROM + (1.0F - ROLL_UP_FROM) * u;
-		p.plain(t);
-		p.yaw = blend(along, frame.bodyRot(), RisePose.smooth((t - RisePose.TURN_FROM) / (1.0F - RisePose.TURN_FROM)));
 	}
 
 	/** Up behind the guard: the plain rise, facing the way, the arms up in front once they're off the ground. */

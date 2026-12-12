@@ -98,6 +98,9 @@ public final class RisePose {
 	private static GetUp.@Nullable Rise local;
 	/** The local stand-in is dropped if the server's rise hasn't come in this long (it said no). */
 	private static final int LOCAL_WAIT = 6;
+	/** When the local player last stood at once (game time), and how long a rise of theirs begun before it is passed over. */
+	private static long stoodAt = Long.MIN_VALUE / 2;
+	private static final int STAND_SKIP = 20;
 
 	private RisePose() {
 	}
@@ -145,27 +148,26 @@ public final class RisePose {
 	}
 
 	/**
-	 * A roll to the feet carries the local player along the ground ({@link GetUp#ROLL_DISTANCE} over the log roll): this
-	 * tick's travel (blocks), or null if they aren't rolling.
+	 * The local player stood up at once for the dodge to take over ({@link GetUp#STAND}): no rise here, and the server's,
+	 * if one comes or is still on them, isn't drawn either for a moment while its end comes through.
 	 */
-	static @Nullable Vec3 rollTravel(Player player) {
-		GetUp.Rise rise = of(player);
-		if (rise == null || rise.option() != GetUp.ROLL) {
-			return null;
-		}
-		long age = player.level().getGameTime() - rise.start();
-		if (age < 0 || age >= GetUp.ROLL_LOG_TICKS) {
-			return null;
-		}
-		double step = GetUp.ROLL_DISTANCE / GetUp.ROLL_LOG_TICKS;
-		float way = rise.way() * Mth.DEG_TO_RAD;
-		return new Vec3(-Mth.sin(way) * step, 0.0, Mth.cos(way) * step);
+	public static void standLocal(Player player) {
+		local = null;
+		stoodAt = player.level().getGameTime();
 	}
 
 	/** The rise {@code entity} is in now: the server's, or the local player's own stand-in. */
 	static GetUp.@Nullable Rise of(Entity entity) {
 		GetUp.Rise rise = GetUp.of(entity);
-		if (entity != Minecraft.getInstance().player || local == null) {
+		if (entity != Minecraft.getInstance().player) {
+			return rise;
+		}
+		long now = entity.level().getGameTime();
+		if (rise != null && now - stoodAt <= STAND_SKIP && rise.start() <= stoodAt + LOCAL_WAIT) {
+			// stood at once for a dodge: the server's rise is ending (or never begins), not drawn meanwhile
+			return null;
+		}
+		if (local == null) {
 			return rise;
 		}
 		long age = entity.level().getGameTime() - local.start();
