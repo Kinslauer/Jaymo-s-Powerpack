@@ -4277,3 +4277,9 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - `pw.client.freerun.FreerunClient#tryStart`, `#waterClimb`, `Freerun#canClimbFromWater`, `LedgeClient#tryGrab`.
 - Vanilla+ only: Kitchen's freerunning, which runs only without Jaymo's Powers (Powers has the same change for Reason).
 - Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.8.75 (2026-12-12): The crosshair cue's dots form the blow's arrow (Vanilla+) (#3252)
+
+- **Crosshair cue**: Andy (2026-12-12): "I also need the arrow to form from the existing indicator particles near the crosshair". The five dots that close on the crosshair for an incoming blow now gather into the same shape as the motes beside the mob's star: an up arrow for a high blow, a down arrow for a low one, a straight line across for the middle. They gather as the motes do and set with them, upright, on the side the blow comes from, a little further out than the arc so they clear the crosshair. Colours, gold window, pulse and ring are unchanged. A feint re-forms them into the new line's shape. A blow with no shape (a player's swing) keeps the arc.
+- Classes: client `pw/client/combat/IncomingBlowsClient` (shapes), `TellShapeParticle` (`line`, `formed`).
+- Built in CI only; not played. Vanilla+ needs the 26.4 jar and a pack bump after this merges.

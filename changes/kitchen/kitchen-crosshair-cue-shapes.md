@@ -1,4 +1,0 @@
-# The crosshair cue's dots form the blow's arrow (Vanilla+)
-- **Crosshair cue**: Andy (2026-12-12): "I also need the arrow to form from the existing indicator particles near the crosshair". The five dots that close on the crosshair for an incoming blow now gather into the same shape as the motes beside the mob's star: an up arrow for a high blow, a down arrow for a low one, a straight line across for the middle. They gather as the motes do and set with them, upright, on the side the blow comes from, a little further out than the arc so they clear the crosshair. Colours, gold window, pulse and ring are unchanged. A feint re-forms them into the new line's shape. A blow with no shape (a player's swing) keeps the arc.
-- Classes: client `pw/client/combat/IncomingBlowsClient` (shapes), `TellShapeParticle` (`line`, `formed`).
-- Built in CI only; not played. Vanilla+ needs the 26.4 jar and a pack bump after this merges.
