@@ -36,6 +36,10 @@ import org.jspecify.annotations.Nullable;
  * <li>The rift step, the guard key (F, the one stance button, {@link ArsenalLeaning#ownsGuardKey}): through a rift to just over the head of the foe you're locked onto (or the one under the
  * crosshair, within {@link #FOE_RANGE}), or else {@link #RANGE} blocks the way you look. Once, till you touch the ground
  * or step off a foe's head ({@link AirCombo#onStep}); {@link #COOLDOWN} ticks apart even on the ground.</li>
+ * <li>The back step, back (S) held with the guard key (Andy, 2026-12-12: "holding back (S+F) should give you a backward
+ * teleport in footwork"): through a rift {@link #RANGE} blocks straight back from where you face, level with the
+ * ground and short of any wall, still facing the same way. It is the same step, so it spends the same charge and
+ * cooldown.</li>
  * </ul>
  */
 public final class ArsenalFootwork {
@@ -82,7 +86,8 @@ public final class ArsenalFootwork {
 			return;
 		}
 		Vec3 from = player.position();
-		Vec3 to = destination(level, player);
+		var input = player.getLastClientInput();
+		Vec3 to = input.backward() && !input.forward() ? back(level, player) : destination(level, player);
 		if (to == null) {
 			return;
 		}
@@ -111,6 +116,21 @@ public final class ArsenalFootwork {
 		HitResult wall = level.clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
 		Vec3 reach = wall.getType() == HitResult.Type.MISS ? end : wall.getLocation().subtract(player.getLookAngle().scale(0.6));
 		return ArsenalBlinks.fit(level, player, reach.subtract(0.0, player.getEyeHeight(), 0.0));
+	}
+
+	/** Where the back step lands: straight back from the way you face, level, short of any wall, wherever the body fits. */
+	private static @Nullable Vec3 back(ServerLevel level, ServerPlayer player) {
+		Vec3 away = Vec3.directionFromRotation(0.0F, player.getYRot()).scale(-1.0);
+		Vec3 waist = player.position().add(0.0, player.getBbHeight() * 0.5, 0.0);
+		HitResult wall = level.clip(new ClipContext(waist, waist.add(away.scale(RANGE)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+		double reach = wall.getType() == HitResult.Type.MISS ? RANGE : Math.max(0.0, wall.getLocation().distanceTo(waist) - 0.6);
+		for (double d = reach; d >= 1.0; d -= 0.5) {
+			Vec3 spot = ArsenalBlinks.fit(level, player, player.position().add(away.scale(d)));
+			if (spot != null) {
+				return spot;
+			}
+		}
+		return null;
 	}
 
 	private static @Nullable LivingEntity foe(ServerPlayer player) {
