@@ -49,7 +49,8 @@ import org.jspecify.annotations.Nullable;
  * instant it's thrown: a glint shows at its weapon or head, and the blow lands {@link #WINDUP} ticks later if its target
  * is still in reach and in sight (step back or dodge and it whiffs, raise a guard and you can parry it). Its attack
  * cooldown runs as before. White: parryable. Red: heavy ({@link #HEAVY_DAMAGE} attack damage or more, or a body
- * {@link #HEAVY_WIDTH} wide), which carries {@link Guard#UNPARRYABLE_TAG} as it lands, so a guard only blocks it.
+ * {@link #HEAVY_WIDTH} wide), which carries {@link Guard#UNPARRYABLE_TAG} as it lands, so a guard blocks it unless it
+ * was raised tight to the blow ({@link Guard#RED_PARRY_TICKS}), which parries it perfectly.
  * <p>
  * The blows are taken in {@code mixin/AttackTellGoalMixin} (MeleeAttackGoal) and {@code mixin/AttackTellBrainMixin}
  * (the MeleeAttack behaviour).
@@ -120,7 +121,7 @@ public final class AttackTells {
 	 * ({@link #windUp}).
 	 */
 	public static final int HEAVY_WINDUP_LEAST = 14, HEAVY_WINDUP_MOST = 30, RED_LEAD_LEAST = 9, RED_LEAD_MOST = 12;
-	/** The share of a heavy hitter's blows that are red (can't be parried); the rest glint white. */
+	/** The share of a heavy hitter's blows that are red (parried only with tight timing); the rest glint white. */
 	public static final float RED_CHANCE = 0.2F;
 	/**
 	 * (2026-12-09) A veteran ({@link GuardStances#veteran}) playing for posture ({@link Poise}): its own bar this full, it
@@ -136,7 +137,7 @@ public final class AttackTells {
 	/** The step in: this many ticks before the blow, this fast (blocks a tick) toward the target. */
 	static final int LUNGE_LEAD = 3;
 	static final double LUNGE_SPEED = 0.25;
-	/** A blow this heavy (attack damage), or from a body this wide (blocks), can't be parried. */
+	/** A blow this heavy (attack damage), or from a body this wide (blocks), may come red. */
 	public static final double HEAVY_DAMAGE = 10.0, HEAVY_WIDTH = 1.35;
 	public static final int TELL_COLOR = 0xFFFFFF, HEAVY_TELL_COLOR = 0xE02020, YELLOW_TELL_COLOR = 0xF2C230;
 	public static final float TELL_SIZE = 1.2F;
@@ -393,7 +394,7 @@ public final class AttackTells {
 		return mob.getBoundingBox().inflate(reach, 0.5, reach).intersects(target.getBoundingBox());
 	}
 
-	/** Whether {@code mob}'s blows are too heavy to parry. */
+	/** Whether {@code mob}'s blows are heavy enough to come red. */
 	public static boolean heavy(Mob mob) {
 		return mob.getBbWidth() >= HEAVY_WIDTH || mob.getAttributes().hasAttribute(Attributes.ATTACK_DAMAGE)
 			&& mob.getAttributeValue(Attributes.ATTACK_DAMAGE) >= HEAVY_DAMAGE;
