@@ -26,6 +26,12 @@ import org.jspecify.annotations.Nullable;
 final class FieryAnimations {
 	private static final Identifier LAYER = JaymosPowers.id("fiery_combat");
 	private static final int PRIORITY = 1150;
+	/**
+	 * (2026-12-12) The windup before a string's first blow ({@link StanceMotion}): drawn above the swing's own layer for
+	 * its few ticks, then the swing under it shows through.
+	 */
+	private static final Identifier WINDUP = JaymosPowers.id("fiery_windup");
+	private static final int WINDUP_PRIORITY = 3000;
 
 	private static final class Layer extends PlayerAnimationController {
 		final SpeedModifier speed = new SpeedModifier(1.0F);
@@ -44,13 +50,16 @@ final class FieryAnimations {
 
 	static void init() {
 		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, PRIORITY, Layer::new);
+		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(WINDUP, WINDUP_PRIORITY, Layer::new);
 		ClientTickEvents.END_CLIENT_TICK.register(FieryAnimations::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			for (AbstractClientPlayer player : client.level == null ? java.util.List.<AbstractClientPlayer>of() : client.level.players()) {
-				if (PlayerAnimationAccess.getPlayerAnimationLayer(player, LAYER) instanceof Layer layer) {
-					layer.stopTriggeredAnimation();
-					layer.stop();
-					layer.shown = null;
+				for (Identifier id : new Identifier[] {LAYER, WINDUP}) {
+					if (PlayerAnimationAccess.getPlayerAnimationLayer(player, id) instanceof Layer layer) {
+						layer.stopTriggeredAnimation();
+						layer.stop();
+						layer.shown = null;
+					}
 				}
 			}
 		});
@@ -99,5 +108,30 @@ final class FieryAnimations {
 			}
 			layer.shown = clip;
 		}
+		for (AbstractClientPlayer player : minecraft.level.players()) {
+			if (PlayerAnimationAccess.getPlayerAnimationLayer(player, WINDUP) instanceof Layer layer) {
+				windup(minecraft, player, layer);
+			}
+		}
+	}
+
+	/** The windup's own layer: started when a string's first blow begins (after {@link #tick} has seen it), stopped after. */
+	private static void windup(Minecraft minecraft, AbstractClientPlayer player, Layer layer) {
+		FieryCombatClient.Clip clip = player == minecraft.player && minecraft.options.getCameraType().isFirstPerson()
+			? null : FieryCombatClient.windup(player);
+		if (Objects.equals(layer.shown, clip)) {
+			return;
+		}
+		Identifier id = clip == null ? null : Identifier.tryParse(clip.id());
+		Animation animation = id == null || !PlayerAnimResources.hasAnimation(id) ? null : PlayerAnimResources.getAnimation(id);
+		layer.stopTriggeredAnimation();
+		layer.stop();
+		if (animation != null) {
+			layer.speed.speed = 1.0F;
+			layer.mirror.enabled = clip.mirror();
+			layer.forceAnimationReset();
+			layer.triggerAnimation(animation);
+		}
+		layer.shown = animation == null ? null : clip;
 	}
 }

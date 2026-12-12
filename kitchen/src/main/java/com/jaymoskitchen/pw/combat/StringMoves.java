@@ -47,7 +47,17 @@ public enum StringMoves {
 	STEP_STRAIGHT("step_straight", 4, Shape.STRAIGHT, false, false, StringPicks.FISTS),
 	OVERHAND("overhand", 4, Shape.OVERHAND, false, false, StringPicks.FISTS),
 	CHECK_HOOK("check_hook", 4, Shape.HOOK, true, false, StringPicks.FISTS),
-	BODY_CROSS("body_cross", 4, Shape.STRAIGHT, false, true, StringPicks.FISTS);
+	BODY_CROSS("body_cross", 4, Shape.STRAIGHT, false, true, StringPicks.FISTS),
+	// ---- from a bind (Bind): never picked, thrown when the blow before was turned by a guard; the blow comes at tick 8 -----
+	ZWERCHHAU("zwerchhau", "fiery_zwerchhau", 8, Shape.HOOK, false),
+	KRUMPHAU("krumphau", "fiery_krumphau", 8, Shape.OVERHAND, false),
+	SCHIELHAU("schielhau", "fiery_schielhau", 8, Shape.OVERHAND, false),
+	MORDHAU("mordhau", "fiery_mordhau", 9, Shape.OVERHAND, false),
+	AXE_HOOK("axe_hook", "fiery_axe_hook", 8, Shape.HOOK, false),
+	BUTT_STRIKE("butt_strike", "fiery_butt_strike", 8, Shape.STRAIGHT, false),
+	CROWN("crown", "fiery_crown", 8, Shape.OVERHAND, false),
+	DAGGER_OVER("dagger_over", "fiery_dagger_over", 7, Shape.OVERHAND, false),
+	OFFHAND_CUT("offhand_cut", "fiery_offhand_cut", 8, Shape.HOOK, true);
 
 	/** Where these start among a string's swings: a family's own are numbered below it. */
 	public static final int EXTRA = 100;
@@ -66,6 +76,8 @@ public enum StringMoves {
 	/** Whether it goes to the body. */
 	public final boolean body;
 	private final Set<String> kinds;
+	/** A clip of its own name, for a technique from a bind ({@link Bind}); null for {@code string_<id>}. */
+	private final @Nullable String ownClip;
 
 	StringMoves(String id, int clipPeak, Shape shape, boolean lead, boolean body, String... kinds) {
 		this.id = id;
@@ -74,6 +86,18 @@ public enum StringMoves {
 		this.lead = lead;
 		this.body = body;
 		this.kinds = Set.of(kinds);
+		this.ownClip = null;
+	}
+
+	/** A technique from a bind: fits no string's picks, plays {@code clip} ({@code tools/gen_weapon_stances.py}). */
+	StringMoves(String id, String clip, int clipPeak, Shape shape, boolean lead) {
+		this.id = id;
+		this.clipPeak = clipPeak;
+		this.shape = shape;
+		this.lead = lead;
+		this.body = false;
+		this.kinds = Set.of();
+		this.ownClip = clip;
 	}
 
 	/** Its number in a string ({@link #EXTRA} plus its place). */
@@ -83,7 +107,17 @@ public enum StringMoves {
 
 	/** Its clip's name ({@code player_animations/string_<id>.json}), and its name's lang key's last part. */
 	public String clip() {
-		return "string_" + id;
+		return ownClip != null ? ownClip : "string_" + id;
+	}
+
+	/** The technique from a bind that plays {@code clip}, or null. */
+	public static @Nullable StringMoves technique(String clip) {
+		for (StringMoves move : values()) {
+			if (clip.equals(move.ownClip)) {
+				return move;
+			}
+		}
+		return null;
 	}
 
 	/** Whether {@code kind}'s string may be set to it. */

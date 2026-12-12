@@ -1,0 +1,49 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "fiery_spear_move_guard": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "torso": {
+     "rotation": [
+      0.0,
+      17.0,
+      0.0
+     ]
+    },
+    "right_arm": {
+     "rotation": [
+      -27.7987,
+      16.7149,
+      10.8178
+     ],
+     "position": [
+      0.2185,
+      -0.0,
+      1.4619
+     ]
+    },
+    "left_arm": {
+     "rotation": [
+      -43.4876,
+      9.8426,
+      55.4253
+     ],
+     "position": [
+      -6.2867,
+      -1.5431,
+      -8.1371
+     ]
+    },
+    "right_item": {
+     "rotation": [
+      18.2152,
+      -25.1856,
+      0.0
+     ]
+    }
+   }
+  }
+ }
+}
