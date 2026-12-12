@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 14:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 15:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #3293 Katana stances: Iai draws and Kendo (Powers, Kingdoms, 2026-12-12)
 - [ ] #3292 Stealth kills for bows, crossbows, guns, flails, whips, claws and knuckles (Tools of the Trade) (Powers, 2026-12-12)
+- [ ] #3291 Hellish Quart picks: the beat, the hand check, the leg slip, the leap-back thrust, afterblows (Powers, Kingdoms, Kitchen, 2026-12-12)
 - [ ] #3290 Stealth kills for hammers, spears, polearms, staffs and rocks (Tools of the Trade) (Powers, 2026-12-12)
 - [ ] #3289 every key struggles out of pins, ropes and fangs (Kingdoms, 2026-12-12)
 - [ ] #3288 every key struggles out of a grapple or an execution (Kitchen, 2026-12-12)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3227 Food waits 5 minutes before it starts to rot, and stacks with different dates join (Kitchen, 2026-12-12)
 - [ ] #3226 Less server work at sea: Flowing Fluids' sea level, faster mob and spawn checks (Powers, Kingdoms, 2026-12-12)
 - [ ] #3225 Dismemberment for Vanilla+: a blade takes heads, arms and legs off mobs (Kitchen, 2026-12-12)
-- [ ] #3224 Raw eating is for small birds and goes a mouthful at a time; bigger bones; a gore switch (Kitchen, 2026-12-12)
-- …and 1399 older ones.
+- …and 1400 older ones.
 
 ## Health
 
