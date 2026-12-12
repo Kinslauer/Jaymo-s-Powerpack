@@ -39,9 +39,14 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -70,6 +75,14 @@ public class KaijuBuster extends PathfinderMob implements PlayerRideableJumping 
 	static final double KAIJU_NEAR = 128.0;
 	/** Where its pilot sits (a share of its height), and how far its pilot's move reaches for a foe (blocks). */
 	static final double SEAT = 0.82, PILOT_REACH = 40.0;
+	/**
+	 * Its path search: the footprint each step of a path is tested with (blocks across, blocks up), and the most steps one
+	 * search may try. A whole-body test is 8 x 25 x 8 blocks a step, up to 1536 steps a search ({@link Attributes#FOLLOW_RANGE}
+	 * x 16), several times a second while it chases: the Deck's profile of 2026-12-11 had two of them taking up to 17 s of
+	 * every minute's server time. Its stride steps over what a narrower test misses ({@link Attributes#STEP_HEIGHT} 4), and a
+	 * search that runs out of steps still walks it the best part of the way.
+	 */
+	static final int PATH_WIDTH = 3, PATH_HEIGHT = 6, PATH_STEPS = 384;
 	/** How long each move's motion runs (ticks). */
 	public static final int MOVE_TICKS = 30;
 	/** Thundercloud: bolts a wave, waves, how far round the foe, how far a bolt hurts, and its share of the damage. */
@@ -204,6 +217,26 @@ public class KaijuBuster extends PathfinderMob implements PlayerRideableJumping 
 		this.noPhysics = true;
 		this.setTarget(null);
 		this.playSound(SoundEvents.FIREWORK_ROCKET_LAUNCH, 6.0F, 0.4F);
+	}
+
+	/** Walks like any big mob, but its path search tests a narrow, low footprint and gives up sooner (see {@link #PATH_WIDTH}). */
+	@Override
+	protected PathNavigation createNavigation(Level level) {
+		return new GroundPathNavigation(this, level) {
+			@Override
+			protected PathFinder createPathFinder(int steps) {
+				this.nodeEvaluator = new WalkNodeEvaluator() {
+					@Override
+					public void prepare(PathNavigationRegion region, Mob mob) {
+						super.prepare(region, mob);
+						this.entityWidth = Math.min(this.entityWidth, PATH_WIDTH);
+						this.entityDepth = Math.min(this.entityDepth, PATH_WIDTH);
+						this.entityHeight = Math.min(this.entityHeight, PATH_HEIGHT);
+					}
+				};
+				return new PathFinder(this.nodeEvaluator, Math.min(steps, PATH_STEPS));
+			}
+		};
 	}
 
 	@Override
