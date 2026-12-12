@@ -656,10 +656,15 @@ final class LifeStoryScreen extends Screen {
 		if (madeBy(road) != null) {
 			return madeBy(road);
 		}
-		if (draft.heritage >= 0 && draft.heritage < Heritage.Kind.values().length) {
+		if (draft.heritage >= 0 && draft.heritage < Heritage.Kind.values().length && !pastDawnborn(Heritage.Kind.values()[draft.heritage])) {
 			return Heritage.Kind.values()[draft.heritage];
 		}
 		return storyHeritage();
+	}
+
+	/** The heritage picked over the story's, as sent: none if it is one no longer offered ({@link #pastDawnborn}). */
+	private static int heritageOverride() {
+		return draft.heritage >= 0 && draft.heritage < Heritage.Kind.values().length && !pastDawnborn(Heritage.Kind.values()[draft.heritage]) ? draft.heritage : -1;
 	}
 
 	/** (0.7.356) Your heritage as the story told before MCA's creator made it (null before then). */
@@ -777,12 +782,22 @@ final class LifeStoryScreen extends Screen {
 		Heritage.Kind[] kinds = Heritage.Kind.values();
 		for (int i = 1; i <= kinds.length; i++) {
 			Heritage.Kind next = kinds[Math.floorMod(now.ordinal() + i * step, kinds.length)];
-			if (Heritage.unlocked(minecraft.player, next)) {
+			if (Heritage.unlocked(minecraft.player, next) && (next == story || !pastDawnborn(next))) {
 				draft.heritage = next == story ? -1 : next.ordinal();
 				draft.look = -1;
 				return;
 			}
 		}
+	}
+
+	/**
+	 * (Andy 2026-12-11: "all heritages after dawnborn should be hidden from this screen as they have no applicable life story
+	 * or customization") The bloods listed after the Dawnborn that no birthplace makes (the earned and the monstrous ones) are
+	 * never stepped to by the story's Heritage button or the creator's Life tab, so MCA's creator never shows one either; one
+	 * the story itself makes (the road's) is still yours.
+	 */
+	static boolean pastDawnborn(Heritage.Kind kind) {
+		return kind.ordinal() > Heritage.Kind.DAWNBORN.ordinal() && bornOf(kind) < 0;
 	}
 
 	/** The next class after the one shown (wrapping), or the one before; back at the story's, the override is dropped. */
@@ -1586,7 +1601,7 @@ final class LifeStoryScreen extends Screen {
 		}
 		Answer raised = picked(Question.RAISED), road = picked(Question.ROAD);
 		return new LifeStory.Live(List.copyOf(answers), raised != null && raised.realm() ? draft.raisedRealm : -1,
-			road != null && road.realm() ? draft.roadRealm : -1, lookIndex(), draft.option, draft.heritage, draft.cls, gender,
+			road != null && road.realm() ? draft.roadRealm : -1, lookIndex(), draft.option, heritageOverride(), draft.cls, gender,
 			draft.flaws, draft.switches, draft.sparks[0] | draft.sparks[1] << 3 | draft.sparks[2] << 6, pagedRoad(road) ? draft.people : -1);
 	}
 
@@ -2728,7 +2743,7 @@ final class LifeStoryScreen extends Screen {
 		Heritage.Kind[] kinds = Heritage.Kind.values();
 		for (int i = 1; i <= kinds.length; i++) {
 			Heritage.Kind next = kinds[Math.floorMod((now == null ? 0 : now.ordinal()) + i * dir, kinds.length)];
-			if (Heritage.unlocked(minecraft.player, next)) {
+			if (Heritage.unlocked(minecraft.player, next) && !pastDawnborn(next)) {
 				setBlood(next);
 				draft.look = 0;
 				return;
@@ -2909,7 +2924,7 @@ final class LifeStoryScreen extends Screen {
 		draft.heritage = -1;
 		setAnswer(Question.BORN, p.born);
 		for (Heritage.Kind kind : Heritage.Kind.values()) {
-			if (kind.key().equals(p.heritage) && minecraft.player != null && Heritage.unlocked(minecraft.player, kind) && kind != heritage()) {
+			if (kind.key().equals(p.heritage) && minecraft.player != null && Heritage.unlocked(minecraft.player, kind) && kind != heritage() && !pastDawnborn(kind)) {
 				setBlood(kind);
 			}
 		}
