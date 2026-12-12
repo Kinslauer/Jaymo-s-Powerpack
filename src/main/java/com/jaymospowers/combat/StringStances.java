@@ -97,7 +97,8 @@ public final class StringStances {
 	/** How many strings the stance at {@code place} holds (0 for none saved, or one saved with nothing picked). Either side. */
 	public static int strings(Player player, int place) {
 		Map<String, List<Integer>> stance = stance(player, place);
-		return stance == null ? 0 : stance.size();
+		// (a manner kept with the strings is no string: Manners)
+		return stance == null ? 0 : (int) stance.keySet().stream().filter(key -> !key.startsWith(Manners.KEY)).count();
 	}
 
 	/** The next saved stance after the one worn, going round, or {@link #NONE} with none saved. Either side. */

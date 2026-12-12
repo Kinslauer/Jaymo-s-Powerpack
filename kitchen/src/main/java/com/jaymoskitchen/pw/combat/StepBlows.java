@@ -186,7 +186,7 @@ public final class StepBlows {
 	 * Pushes {@code who} off: {@code ahead} parts along {@code facing} (flat), {@code side} parts to its left (negative,
 	 * right), the whole {@code push} hard, with a scuff of the feet.
 	 */
-	private static void step(LivingEntity who, Vec3 facing, double ahead, double side, double push) {
+	static void step(LivingEntity who, Vec3 facing, double ahead, double side, double push) {
 		Vec3 left = new Vec3(facing.z, 0.0, -facing.x);
 		Vec3 way = facing.scale(ahead).add(left.scale(side));
 		if (way.lengthSqr() < 1.0E-4) {

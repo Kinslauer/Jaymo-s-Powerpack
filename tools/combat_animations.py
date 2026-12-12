@@ -400,6 +400,50 @@ def elbow_strike():
     animation("elbow_strike", "Close in: the weapon arm folded and the elbow swung into the face", 6, 15, 20, frames)
 
 
+def wrist_cut():
+    """A sabre's wrist cut (Hellish Quart picks, 2026-12-12): no wind-up but the wrist, the point flicked down onto the
+    foe's sword hand and back up into guard, the blow at tick 4. Strung four in a row it is a string of quick cuts."""
+    cock = {"rightArm": {"pitch": -1.75, "yaw": 0.2, "roll": 0.1, "x": -4.8, "y": 2.0, "z": -2.6},
+            "rightItem": {"pitch": -0.2, "roll": 1.5},
+            "leftArm": {"pitch": 0.35, "yaw": -0.4, "roll": -0.35},
+            "torso": {"yaw": 0.2, "pitch": -0.05}, "head": {"yaw": 0.1},
+            "rightLeg": {"yaw": 0.15, "pitch": 0.2}, "leftLeg": {"yaw": 0.15, "pitch": -0.25}}
+    flick = {"rightArm": {"pitch": -1.45, "yaw": 0.05, "roll": 0.0, "x": -4.4, "y": 1.9, "z": -3.4},
+             "rightItem": {"pitch": -1.35, "roll": 1.55},
+             "torso": {"yaw": 0.05, "pitch": -0.15}, "head": {"yaw": 0.0, "pitch": 0.05},
+             "leftLeg": {"pitch": -0.35, "z": -0.6}}
+    frames = [(2, "EASEOUTQUAD", cock), (4, "EASEINQUAD", flick),
+              (6, "EASEOUTQUAD", {"rightItem": {"pitch": -1.0}, "rightArm": {"pitch": -1.55}}),
+              (12, "EASEINOUTQUAD", {"rightArm": {"pitch": -1.66, "yaw": 0.31, "roll": 0.0, "x": -5.03, "y": 2.3, "z": -2.09},
+                                     "rightItem": {"pitch": 0, "roll": 1.5}, "leftArm": {"pitch": 0.3, "yaw": -0.3, "roll": -0.3},
+                                     "torso": {"yaw": 0.3, "pitch": -0.12}, "head": {"yaw": 0.0, "pitch": 0.0}, **STANCE_REST})]
+    animation("wrist_cut", "A sabre's wrist cut: the point flicked down onto the sword hand", 4, 8, 12, frames)
+
+
+def hanging_cut():
+    """The hanging blow (Hellish Quart picks, 2026-12-12): a step aside to the left with the sword hand raised over the
+    head and the point hanging down past the face, then the edge brought over and down onto the foe, the blow at tick 10."""
+    hang = {"rightArm": {"pitch": -2.85, "yaw": 0.45, "roll": 0.2, "x": -4.6, "y": 1.6, "z": -1.2},
+            "rightItem": {"pitch": 1.25, "roll": 1.5},
+            "leftArm": {"pitch": -0.6, "yaw": 0.4, "roll": -0.2},
+            "torso": {"yaw": -0.35, "pitch": 0.05, "roll": 0.12}, "head": {"yaw": 0.2, "pitch": -0.05},
+            "rightLeg": {"yaw": -0.3, "pitch": 0.1, "x": 1.0}, "leftLeg": {"yaw": -0.3, "pitch": -0.2, "x": 1.2}}
+    over = {"rightArm": {"pitch": -2.4, "yaw": 0.1, "roll": 0.0, "x": -4.4, "y": 1.6, "z": -2.4},
+            "rightItem": {"pitch": -0.4, "roll": 1.55}, "torso": {"yaw": -0.1, "pitch": -0.1}}
+    down = {"rightArm": {"pitch": -1.2, "yaw": 0.05, "roll": 0.0, "x": -4.2, "y": 1.9, "z": -3.6},
+            "rightItem": {"pitch": -1.45, "roll": 1.55},
+            "leftArm": {"pitch": 0.4, "yaw": -0.4, "roll": -0.4},
+            "torso": {"yaw": 0.1, "pitch": -0.35, "roll": 0.0}, "head": {"yaw": 0.0, "pitch": 0.15},
+            "rightLeg": {"yaw": 0.0, "pitch": 0.3, "x": 0.0}, "leftLeg": {"yaw": 0.0, "pitch": -0.5, "z": -1.0, "x": 0.0}}
+    frames = [(6, "EASEOUTQUAD", hang), (8, "EASEINOUTQUAD", over), (10, "EASEINQUAD", down),
+              (13, "EASEOUTQUAD", {"rightArm": {"pitch": -0.9}, "rightItem": {"pitch": -1.2}, "torso": {"pitch": -0.4}}),
+              (20, "EASEINOUTQUAD", {"rightArm": {"pitch": -1.66, "yaw": 0.31, "roll": 0.0, "x": -5.03, "y": 2.3, "z": -2.09},
+                                     "rightItem": {"pitch": 0, "roll": 1.5}, "leftArm": {"pitch": 0.3, "yaw": -0.3, "roll": -0.3},
+                                     "torso": {"yaw": 0.3, "pitch": -0.12, "roll": 0.0}, "head": {"yaw": 0.0, "pitch": 0.0},
+                                     **STANCE_REST})]
+    animation("hanging_cut", "The hanging blow: a step aside, the hand high and the point down, then a cut down", 10, 15, 22, frames)
+
+
 def backhand_cut():
     """One-handed: the blade raised high over the left shoulder, then a backhand cut falling across to the right hip."""
     wound = {"rightArm": {"pitch": -2.6, "yaw": -0.95, "roll": 0.35, "x": -4.9, "y": 2.0, "z": -1.6},
@@ -704,7 +748,7 @@ def main():
     for make in (staff_twirl_front, staff_whirlwind, staff_twirl_overhead, polearm_whirl, dagger_flip,
                  sword_twirl_slash, sword_whirl, axe_flip_chop,
                  pommel_strike, backhand_cut, spinning_cut, rising_cut, overhead_chop, shove_thrust,
-                 knee_strike, elbow_strike):
+                 knee_strike, elbow_strike, wrist_cut, hanging_cut):
         make()
     for name, attributes in COMBOS.items():
         write(os.path.join(ATTRS, "combo_" + name + ".json"), {"attributes": attributes})

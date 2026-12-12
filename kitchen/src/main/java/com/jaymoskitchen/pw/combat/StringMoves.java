@@ -61,7 +61,11 @@ public enum StringMoves {
 	// (Hellish Quart picks) the close blows inside arm's length (CloseBlows): never picked, the blow at tick 6; last, so no saved
 	// pick's number moves
 	KNEE_STRIKE("knee_strike", 6, Shape.RISING, false, true),
-	ELBOW_STRIKE("elbow_strike", 6, Shape.HOOK, false, false);
+	ELBOW_STRIKE("elbow_strike", 6, Shape.HOOK, false, false),
+	// (Hellish Quart picks) the sabre's wrist cut and the hanging blow (QuartCuts), picked into a sword's or a rapier's string;
+	// last, so no saved pick's number moves
+	WRIST_CUT("wrist_cut", 4, Shape.STRAIGHT, false, false, "sword", "rapier"),
+	HANGING_CUT("hanging_cut", 10, Shape.OVERHAND, false, false, "sword", "rapier");
 
 	/** Where these start among a string's swings: a family's own are numbered below it. */
 	public static final int EXTRA = 100;
@@ -122,6 +126,11 @@ public enum StringMoves {
 			}
 		}
 		return null;
+	}
+
+	/** The {@link QuartCuts} clip it is ({@link QuartCuts#WRIST} or {@link QuartCuts#HANGING}), or empty. */
+	public String quart() {
+		return this == WRIST_CUT ? QuartCuts.WRIST : this == HANGING_CUT ? QuartCuts.HANGING : "";
 	}
 
 	/** Whether {@code kind}'s string may be set to it. */

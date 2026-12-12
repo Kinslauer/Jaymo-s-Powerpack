@@ -15,5 +15,16 @@
  "screen.jaymospowers.string_pick.blow": "Blow %s",
  "screen.jaymospowers.string_pick.finisher": "Finisher (%s)",
  "screen.jaymospowers.string_pick.default": "default",
- "screen.jaymospowers.string_pick.hint": "Click a blow to step through the attacks. Every weapon of this kind shares it."
+ "screen.jaymospowers.string_pick.hint": "Click a blow to step through the attacks. Every weapon of this kind shares it.",
+ "screen.jaymospowers.string_pick.manner": "Manner",
+ "manner.jaymospowers.plain": "Plain",
+ "manner.jaymospowers.plain.tip": "No manner: the string as it is.",
+ "manner.jaymospowers.italian": "Italian school",
+ "manner.jaymospowers.italian.tip": "Reaches further and lands harder, but recovers slower.",
+ "manner.jaymospowers.destreza": "Destreza",
+ "manner.jaymospowers.destreza.tip": "Recovers faster and lands a little lighter. Every blow after the first steps around the foe.",
+ "manner.jaymospowers.ginga": "Ginga",
+ "manner.jaymospowers.ginga.tip": "Each blow after the first rocks you to the other side, and the blows come a little quicker.",
+ "manner.jaymospowers.drunken": "Drunken sway",
+ "manner.jaymospowers.drunken.tip": "The string's own swings come in no order, each with a lurching step. A little harder, a little slower."
 }

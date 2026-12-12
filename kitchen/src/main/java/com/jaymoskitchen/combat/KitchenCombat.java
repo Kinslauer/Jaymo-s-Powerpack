@@ -42,6 +42,8 @@ public final class KitchenCombat {
 		// (Hellish Quart picks) the step blows, the feint step and the close blows inside arm's length
 		com.jaymoskitchen.pw.combat.StepBlows.init();
 		com.jaymoskitchen.pw.combat.CloseBlows.init();
+		com.jaymoskitchen.pw.combat.QuartCuts.init();
+		com.jaymoskitchen.pw.combat.Manners.init();
 		com.jaymoskitchen.pw.combat.GuardKey.init();
 		com.jaymoskitchen.pw.combat.BareGuard.init();
 		com.jaymoskitchen.pw.combat.CombatAttrs.init();

@@ -4,6 +4,7 @@ import com.jaymospowers.boxing.Boxing;
 import com.jaymospowers.client.PowerScreen;
 import com.jaymospowers.client.UiStyle;
 import com.jaymospowers.client.menu.MenuTabs;
+import com.jaymospowers.combat.Manners;
 import com.jaymospowers.combat.StringPicks;
 import com.jaymospowers.combat.StringStances;
 import com.jaymospowers.compat.BetterCombatClash;
@@ -329,7 +330,48 @@ public final class StringsStylesScreen extends Screen {
 			this.hits.add(new Hit(bx, ry, bw, BUTTON_H, () -> step(player, entry.key(), at, index + 1 >= count ? StringPicks.DEFAULT : pool.get(index + 1)),
 				() -> step(player, entry.key(), at, index < 0 ? pool.get(count - 1) : index == 0 ? StringPicks.DEFAULT : pool.get(index - 1))));
 		}
-		UiStyle.wrapped(graphics, this.font, hint, x, y + StringPicks.BLOWS * ROW + 4, w, 5, UiStyle.LINE, PowerScreen.COLOR_DIM, false);
+		int below = y + StringPicks.BLOWS * ROW;
+		// (Hellish Quart picks) the manner the string is fought in, kept with it (combat.Manners)
+		String mannerKind = entry.kind() == Kind.FISTS ? "fist" : entry.kind() == Kind.WEAPON ? mannerKind(player, entry) : null;
+		if (mannerKind != null && Manners.open(player, mannerKind) && Manners.fitting(mannerKind).size() > 1) {
+			List<Manners.Manner> manners = Manners.fitting(mannerKind);
+			Manners.Manner now = Manners.chosen(player, mannerKind);
+			int at = Math.max(0, manners.indexOf(now)), count = manners.size();
+			graphics.text(this.font, Component.translatable("screen.jaymospowers.string_pick.manner"), x, below + 4, PowerScreen.COLOR_TEXT);
+			int bx = x + LABEL, bw = w - LABEL;
+			boolean over = UiStyle.over(mouseX, mouseY, bx, below, bw, BUTTON_H);
+			UiStyle.button(graphics, this.font, bx, below, bw, BUTTON_H, now.displayName(), now == Manners.Manner.PLAIN ? UiStyle.ACCENT : UiStyle.GOOD, over, true);
+			if (over) {
+				UiStyle.tip(graphics, this.font, Component.translatable("manner.jaymospowers." + now.key() + ".tip"), mouseX, mouseY);
+			}
+			String chosenKind = mannerKind;
+			this.hits.add(new Hit(bx, below, bw, BUTTON_H, () -> manner(player, chosenKind, manners.get((at + 1) % count)),
+				() -> manner(player, chosenKind, manners.get(Math.floorMod(at - 1, count)))));
+			below += ROW;
+		}
+		UiStyle.wrapped(graphics, this.font, hint, x, below + 4, w, 5, UiStyle.LINE, PowerScreen.COLOR_DIM, false);
+	}
+
+	/** The kind a weapon string's manner is kept for ({@code Manners#kindKey}), from a weapon of its kind held this life. */
+	private static @Nullable String mannerKind(LocalPlayer player, Entry entry) {
+		ItemStack sample = StringPicks.sample(player, entry.key());
+		String key = Manners.kindKey(sample.isEmpty() ? entry.icon() : sample);
+		return key == null || key.equals("fist") ? null : key;
+	}
+
+	/** Fights the string kept as {@code kind} in {@code manner}: shown at once, the server's word follows. */
+	private static void manner(LocalPlayer player, String kind, Manners.Manner manner) {
+		if (!ClientPlayNetworking.canSend(Manners.Pick.TYPE)) {
+			return;
+		}
+		ClientPlayNetworking.send(new Manners.Pick(kind, manner.ordinal()));
+		java.util.Map<String, List<Integer>> all = new java.util.HashMap<>(player.getAttachedOrElse(StringPicks.PICKS, Map.of()));
+		if (manner == Manners.Manner.PLAIN) {
+			all.remove(Manners.KEY + kind);
+		} else {
+			all.put(Manners.KEY + kind, List.of(manner.ordinal()));
+		}
+		player.setAttached(StringPicks.PICKS, Map.copyOf(all));
 	}
 
 	/** Puts {@code attack} at {@code place} of the string kept as {@code kind}: shown at once, the server's word follows. */
