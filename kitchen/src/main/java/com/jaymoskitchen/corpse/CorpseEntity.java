@@ -2814,12 +2814,114 @@ public class CorpseEntity extends Entity {
 		if (held < DRAG_HOLD_TICKS) {
 			return true;
 		}
-		if (pocket) {
+		if (!menuPresent) {
+			// Vanilla+ (Andy, 2026-12-12): "a right click hold lifts into the hands"; a tap drags (tapTake)
+			takeUp(level, player, true);
+		} else if (pocket) {
 			carry(level, player);
 		} else {
 			drag(level, player);
 		}
 		return false;
+	}
+
+	/**
+	 * Taken hold of by {@code player}, with nothing in the way: anything small enough (whatever it was, never a player's) up in
+	 * one hand by the neck; otherwise lifted into the arms ({@code lift}) or dragged by the nearest part. One too big for them
+	 * to lift is dragged instead, and they're told; rotten through or bare bone, a lifted limb comes away.
+	 */
+	private void takeUp(ServerLevel level, Player player, boolean lift) {
+		if (kind != CorpseKind.PLAYER && fitsInPocket()) {
+			carry(level, player);
+			return;
+		}
+		if (!lift) {
+			drag(level, player);
+			return;
+		}
+		if (comesApart() && losePart(level, LIMBS, player, true)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.came_away"));
+			return;
+		}
+		if (!liftableBy(player)) {
+			drag(level, player);
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.too_big_lift"));
+			return;
+		}
+		carry(level, player);
+	}
+
+	/**
+	 * Vanilla+ (no body menu; Andy, 2026-12-12: "a single tap right click should drag whatever corpse"). A right-click of an
+	 * empty hand on it let go before it became a hold (from the client's {@code LootGesture}, the moment it's let go, or
+	 * {@link #tickPress} after): it's taken hold of at once, dragged (a small one up by the neck). A grown small bird they
+	 * could eat raw is eaten instead ({@link RawEating}), as the tap did before. The press is spent.
+	 */
+	public void tapTake(Player player) {
+		if (!(level() instanceof ServerLevel level) || menuPresent || isRemoved() || !player.isAlive() || player.isSpectator()) {
+			return;
+		}
+		if (player.getUUID().equals(pressBy)) {
+			pressBy = null;
+		}
+		if (grabCooldown > 0 || !player.getMainHandItem().isEmpty() || carrier() != null || dragger() != null || hook() != null
+			|| isPassenger() || carriedBy(player) != null || draggedBy(player) != null || Wear.fading(wear()) || ashen()
+			|| isOnFire() && burns() || !player.isWithinEntityInteractionRange(this, 1.0)) {
+			return;
+		}
+		if (player instanceof net.minecraft.server.level.ServerPlayer eater && RawEating.offered(eater, this)) {
+			RawEating.tapStart(eater, this);
+			return;
+		}
+		if (isHeavy()) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.too_heavy"));
+			return;
+		}
+		if (touchGap(player) > LIFT_GAP) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.too_far"));
+			return;
+		}
+		if (isTumbling() || falling()) {
+			// caught as it falls: into the arms if it can be lifted, as the hold does
+			if (!tooBigToLift()) {
+				carry(level, player);
+			}
+			return;
+		}
+		takeUp(level, player, false);
+	}
+
+	/**
+	 * Vanilla+: the second tap of a double tap, on the body the first tap took hold of (Andy, 2026-12-01: "double tap right
+	 * click should get you to the loot menu"): it's let go where it is and its loot screen opens. A carcass has none, so it
+	 * stays in hand.
+	 */
+	public void doubleTapped(Player player) {
+		if (!(level() instanceof ServerLevel) || menuPresent || kind == CorpseKind.ANIMAL) {
+			return;
+		}
+		if (draggedBy(player) == this) {
+			stopDrag();
+		} else if (carriedBy(player) == this) {
+			drop(player);
+		}
+		lootGesture(player);
+	}
+
+	/**
+	 * Server: {@code player}, dragging this, sets it down on the spot they point at ({@code at}, within reach; Vanilla+ sneak +
+	 * right-click, Andy 2026-12-12): swung over and laid there. One too heavy for them to lift stays in their hand, and
+	 * they're told.
+	 */
+	public void setDownFromDrag(Player player, Vec3 at) {
+		if (this.entityData.get(DRAGGER) != player.getId()) {
+			return;
+		}
+		if (!liftableBy(player)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.too_heavy_set_down"));
+			return;
+		}
+		swingTo(player, at);
 	}
 
 	/** Server, each tick: a plain press let go, if it was a tap, is the search ({@link #tapped}). */
@@ -2842,10 +2944,18 @@ public class CorpseEntity extends Entity {
 		}
 		java.util.UUID by = pressBy;
 		boolean tap = pressLast - pressStart < TAP_TICKS;
+		// (Vanilla+: any press let go before it was a hold takes hold of it, if the client's word didn't already: tapTake)
+		boolean take = !menuPresent && !pressOver;
 		pressBy = null;
-		Player player = tap ? level.getPlayerByUUID(by) : null;
+		Player player = tap || take ? level.getPlayerByUUID(by) : null;
 		if (player == null || !player.isAlive() || player.isSpectator() || !player.getMainHandItem().isEmpty() || carrier() != null || dragger() != null
 			|| hook() != null || !player.isWithinEntityInteractionRange(this, 1.0)) {
+			return;
+		}
+		if (!menuPresent) {
+			if (take) {
+				tapTake(player);
+			}
 			return;
 		}
 		if (tapMenu.test(player)) {
@@ -3738,7 +3848,7 @@ public class CorpseEntity extends Entity {
 		this.entityData.set(GRIP, nearestGrip(player));
 		this.entityData.set(DRAGGER, player.getId());
 		play(level, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.6F);
-		player.sendOverlayMessage(Component.translatable("message.jaymoskitchen.corpse.dragging"));
+		player.sendOverlayMessage(Component.translatable(menuPresent ? "message.jaymoskitchen.corpse.dragging" : "message.jaymoskitchen.corpse.dragging_tap"));
 		return InteractionResult.SUCCESS_SERVER;
 	}
 

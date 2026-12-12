@@ -293,6 +293,15 @@ public class JaymosKitchen implements ModInitializer {
 				}
 			}
 		});
+		ServerPlayNetworking.registerGlobalReceiver(Payloads.TapBody.TYPE, (payload, ctx) -> {
+			if (ctx.player().level().getEntity(payload.entity()) instanceof CorpseEntity corpse) {
+				if (payload.second()) {
+					corpse.doubleTapped(ctx.player());
+				} else {
+					corpse.tapTake(ctx.player());
+				}
+			}
+		});
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.TossHold.TYPE, (payload, ctx) -> {
 			CorpseEntity carried = CorpseEntity.carriedBy(ctx.player());
 			if (carried != null) {
@@ -327,8 +336,9 @@ public class JaymosKitchen implements ModInitializer {
 					// someone downed (thrown from there; or "Throw" on the body menu, tapping the body being dragged)
 					dragged.liftFromDrag(player);
 				} else if (at != null) {
-					// "or at least dropping them where your cursor is": swung over onto the block pointed at
-					dragged.swingTo(player, at);
+					// "or at least dropping them where your cursor is": swung over onto the block pointed at (Vanilla+: sneak +
+					// right-click, Andy 2026-12-12, "telling you if it is too heavy to do so")
+					dragged.setDownFromDrag(player, at);
 				} else {
 					// (0.5.31) let go of a carcass being dragged
 					dragged.stopDrag();

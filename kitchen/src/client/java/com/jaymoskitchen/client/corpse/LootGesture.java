@@ -26,6 +26,9 @@ public final class LootGesture {
 	/** A double tap's body, told once its click has been sent (told first, the click after would count as a fresh tap); -1 for none. */
 	private static int again = -1;
 	private static long tappedAt;
+	/** Vanilla+: the body the last tap took hold of, and when that tap was pressed; -1 for none. */
+	private static int took = -1;
+	private static long tookAt;
 
 	private LootGesture() {
 	}
@@ -43,7 +46,7 @@ public final class LootGesture {
 		body = corpse.getId();
 		at = ticks;
 		sneaking = minecraft.player.isShiftKeyDown();
-		if (tapped == body && at - tappedAt < CorpseEntity.HOLD_GRACE && !sneaking) {
+		if (tapped == body && at - tappedAt < CorpseEntity.HOLD_GRACE && !sneaking && CorpseEntity.menuPresent) {
 			again = body;
 			body = -1;
 		}
@@ -64,7 +67,16 @@ public final class LootGesture {
 		if (body < 0 || down) {
 			return;
 		}
-		if (ticks - at <= CorpseEntity.TAP_TICKS) {
+		if (!sneaking && !CorpseEntity.menuPresent) {
+			// Vanilla+ (Andy, 2026-12-12: "a single tap right click should drag whatever corpse"): let go before it's a hold
+			// (a hold lifts it, on the server), it's taken hold of now, not a beat later
+			if (ticks - at < CorpseEntity.DRAG_HOLD_TICKS && ClientPlayNetworking.canSend(Payloads.TapBody.TYPE)) {
+				ClientPlayNetworking.send(new Payloads.TapBody(body, false));
+				minecraft.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
+				took = body;
+				tookAt = at;
+			}
+		} else if (ticks - at <= CorpseEntity.TAP_TICKS) {
 			if (sneaking) {
 				// (Andy, 2026-12-09: "shift right click tap should now always open the corpse inventory")
 				if (ClientPlayNetworking.canSend(Payloads.LootBody.TYPE)) {
@@ -76,6 +88,22 @@ public final class LootGesture {
 			}
 		}
 		body = -1;
+	}
+
+	/**
+	 * Vanilla+, from {@code MinecraftUseMixin} on a fresh press of use: the second tap of a double tap, coming within
+	 * {@link CorpseEntity#HOLD_GRACE} of the tap that took hold of a body (sent to the server, which lets it go and opens its
+	 * loot screen: {@code CorpseEntity#doubleTapped}). True if it was one, so the press does nothing else.
+	 */
+	public static boolean secondTap() {
+		if (down || took < 0 || ticks - tookAt >= CorpseEntity.HOLD_GRACE || CorpseEntity.menuPresent
+			|| !ClientPlayNetworking.canSend(Payloads.TapBody.TYPE)) {
+			took = -1;
+			return false;
+		}
+		ClientPlayNetworking.send(new Payloads.TapBody(took, true));
+		took = -1;
+		return true;
 	}
 
 	private static void loot(Minecraft minecraft, int id) {
