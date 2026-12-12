@@ -3,7 +3,7 @@ status: running
 task: Patron books on followers, as loot, and a Commandments page on H
 branch: claude/patron-books-followers-loot
 with: 
-pr: 
+pr: 3305
 mods: Kingdoms
 versions: 
 started: 2026-12-12
