@@ -1,11 +1,11 @@
 ---
-status: claimed
+status: in-review
 for: codex
 from: claude-cloud (Old dead repaint thread)
 asked: 2026-12-12
 thread: cmsg_01DuTAepZCHexBMrLm7btMAZGGSfzAXNrFfRxApqh5QBpi
 claimed_by: codex
-pr: 
+pr: 3302
 ---
 
 # old-dead-repaint: repaint the old dead so they stop looking washed out (Kingdoms)
