@@ -7,6 +7,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.LockOnClient;
 import com.jaymospowers.combat.AttackTells;
 import com.jaymospowers.combat.Guard;
+import com.jaymospowers.combat.GuardStances;
 import com.jaymospowers.combat.IncomingBlows;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -38,6 +39,11 @@ import net.minecraft.world.phys.Vec3;
  * prompts"): a blow landing within {@link #CLOSE_TICKS} after another's pulses, its dots swelling and a ring round its middle
  * dot, so you know a second answer is wanted right after the first. No letters. A blow called off
  * ({@link AttackTells.Called}) takes its cue with it.
+ * <p>
+ * Andy (2026-12-12): "I also need the arrow to form from the existing indicator particles near the crosshair". A mob's
+ * blow shows its line beside its star as a shape ({@link TellShapeParticle}: an up arrow for high, a down arrow for low,
+ * a straight line across for the middle); the cue's dots gather into the same shape as that one does, on the side the
+ * blow comes from, upright, and set with it. A blow with no shape (a player's swing) keeps the arc.
  */
 public final class IncomingBlowsClient {
 	/** The arc's radius as the cue starts and as the blow lands (pixels). */
@@ -54,6 +60,15 @@ public final class IncomingBlowsClient {
 	static final int WHITE = 0xFFFFFF, RED = 0xE02020, GOLD = 0xFFC940, YELLOW = AttackTells.YELLOW_TELL_COLOR, SHADOW = 0x000000;
 	/** A blow landing this soon (ticks) after another's pulses; the pulse's period (ticks) and the ring's size (pixels). */
 	static final int CLOSE_TICKS = 6, PULSE_PERIOD = 4, RING = 4;
+	/** The shape's dot spacing, and how much further out than the arc it sits so it clears the crosshair (pixels). */
+	static final float SHAPE_GAP = 5.0F, SHAPE_CLEAR = 8.0F;
+	/**
+	 * Where each of the arc's dots goes in the line's shape (across, down; in {@link #SHAPE_GAP}s), its middle dot the
+	 * arrow's tip: an up arrow (tip, a wing each side, a shaft of two), a down arrow, a line across.
+	 */
+	private static final float[][] UP = {{0.0F, 1.5F}, {-1.0F, -0.5F}, {0.0F, -1.5F}, {1.0F, -0.5F}, {0.0F, 0.5F}};
+	private static final float[][] DOWN = {{0.0F, -1.5F}, {-1.0F, 0.5F}, {0.0F, 1.5F}, {1.0F, 0.5F}, {0.0F, -0.5F}};
+	private static final float[][] ACROSS = {{-2.0F, 0.0F}, {-1.0F, 0.0F}, {0.0F, 0.0F}, {1.0F, 0.0F}, {2.0F, 0.0F}};
 
 	private record Cue(int attacker, long start, int ticks, boolean heavy, boolean yellow) {
 	}
@@ -194,9 +209,20 @@ public final class IncomingBlowsClient {
 			// a second blow close behind another pulses: a dot bigger every other beat, and a ring round the middle one
 			boolean pulse = !landed && second(cue) && ((int)(elapsed / (PULSE_PERIOD / 2.0F)) & 1) == 0;
 			int swell = pulse ? 1 : 0;
+			// the blow's line shape, as far as it has gathered beside the star (none: the arc as ever)
+			float form = TellShapeParticle.formed(cue.attacker(), partial);
+			int line = TellShapeParticle.line(cue.attacker());
+			float[][] shape = line == GuardStances.HIGH ? UP : line == GuardStances.LOW ? DOWN : ACROSS;
+			float side = (float) Math.toRadians(bearing);
+			float sx = cx + Mth.sin(side) * (radius + SHAPE_CLEAR), sy = cy - Mth.cos(side) * (radius + SHAPE_CLEAR);
 			for (int i = 0; i < DOTS; i++) {
 				float angle = (float) Math.toRadians(bearing + (i - (DOTS - 1) / 2.0F) * DOT_STEP);
-				int x = Math.round(cx + Mth.sin(angle) * radius), y = Math.round(cy - Mth.cos(angle) * radius);
+				float ax = cx + Mth.sin(angle) * radius, ay = cy - Mth.cos(angle) * radius;
+				if (form > 0.0F) {
+					ax = Mth.lerp(form, ax, sx + shape[i][0] * SHAPE_GAP);
+					ay = Mth.lerp(form, ay, sy + shape[i][1] * SHAPE_GAP);
+				}
+				int x = Math.round(ax) - DOT_SIZE / 2, y = Math.round(ay) - DOT_SIZE / 2;
 				int middle = (i == DOTS / 2 ? 1 : 0) + swell;
 				graphics.fill(x - 1 - middle, y - 1 - middle, x + DOT_SIZE + 1 + middle, y + DOT_SIZE + 1 + middle, alpha << 24 | SHADOW);
 				graphics.fill(x - middle, y - middle, x + DOT_SIZE + middle, y + DOT_SIZE + middle, alpha << 24 | rgb);
