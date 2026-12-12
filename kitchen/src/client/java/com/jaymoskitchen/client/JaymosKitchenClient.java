@@ -101,6 +101,7 @@ public class JaymosKitchenClient implements ClientModInitializer {
 			&& !com.jaymoskitchen.client.corpse.StreamerSafe.on() && (!gib.brutal() || com.jaymoskitchen.client.corpse.GibRenderer.brutal());
 		ModelLayerRegistry.registerModelLayer(CorpseRenderer.PLAYER_BODY, () -> CorpseRenderer.playerBody(false));
 		ModelLayerRegistry.registerModelLayer(CorpseRenderer.PLAYER_BODY_SLIM, () -> CorpseRenderer.playerBody(true));
+		ModelLayerRegistry.registerArmorModelLayers(CorpseRenderer.PLAYER_ARMOUR, CorpseRenderer::playerArmour);
 		ModelLayerRegistry.registerModelLayer(ZombiePlayerModel.TATTERS, () -> ZombiePlayerModel.tatters(false));
 		ModelLayerRegistry.registerModelLayer(ZombiePlayerModel.TATTERS_SLIM, () -> ZombiePlayerModel.tatters(true));
 
