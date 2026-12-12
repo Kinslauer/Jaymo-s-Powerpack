@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 18:28). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 18:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #3312 heavies stagger and push back by Might, and ragdoll only on an interrupt or a get-up (Powers, Kingdoms, Kitchen, 2026-12-12)
+- [ ] #3311 Incoming-blow arrows round the lock mark, warnings at the screen's edges (Powers, Kitchen, 2026-12-12)
 - [ ] #3310 The Cordon go by "Cultist" until you're introduced (Kingdoms, 2026-12-12)
 - [ ] #3308 settler's gear drawn closer to the body (Kingdoms, 2026-12-12)
 - [ ] #3307 Esc opens the pause menu during character creation (Kingdoms, 2026-12-12)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3251 Hang from a ship's rail under sail (with Powers) (Kingdoms, 2026-12-12)
 - [ ] #3250 Hang from a ship's rail while she's under sail, and pull yourself up onto her deck (Powers, 2026-12-12)
 - [ ] #3249 Lock-on lets go when you look away; executions show the weapon in your hand (Powers, 2026-12-12)
-- [ ] #3248 Server log says why a hail went unsaid (Kingdoms, 2026-12-12)
-- …and 1418 older ones.
+- …and 1419 older ones.
 
 ## Health
 
