@@ -50,6 +50,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		new com.jaymospowers.client.power.nanite.NaniteBodyClient().onInitializeClient();
+		// the power guide's camera (its pictures are taken a few seconds after its button)
+		com.jaymospowers.client.guide.GuidePictures.register();
 		// (Andy's menu picks) our items' long tooltip lines wait behind Shift: after every other tooltip listener
 		net.minecraft.resources.Identifier fold = net.minecraft.resources.Identifier.fromNamespaceAndPath("jaymospowers", "fold_tooltip");
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.addPhaseOrdering(net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE, fold);

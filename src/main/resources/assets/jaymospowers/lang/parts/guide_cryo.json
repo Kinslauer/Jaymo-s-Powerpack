@@ -1,0 +1,10 @@
+{
+	"power.jaymospowers.cryo.key.ability_1.guide": "%1$s freezes {a lane of ice} under and ahead of you, and you skate on it: W pushes off, %12$s pushes harder, S brakes. Water {freezes into a bridge} behind you that melts ten seconds later. Mind the walls at speed.",
+	"power.jaymospowers.cryo.key.ability_2.guide": "Hold %2$s and you breathe {a cone of cold} eight blocks long. What it catches slows and freezes, and anything left in it long enough is {frozen stiff}. It puts out burning creatures and {freezes water over}.",
+	"power.jaymospowers.cryo.key.ability_3.guide": "%3$s throws {a fan of five ice shards} that hit, slow and chill. %12$s + %3$s hurls an {Ice Javelin} dead straight for 64 blocks. Locked onto a foe, %3$s is a {slide kick} along a lane of ice that takes its legs out.",
+	"power.jaymospowers.cryo.key.ability_4.guide": "Look at something within 16 blocks and press %4$s: it's {shut in a shell of ice}, frozen through and held still for three seconds. On the light road a downed foe is {cuffed in ice}, taken alive; on the dark road the shell {shatters} into everyone near.",
+	"power.jaymospowers.cryo.key.mode.guide": "%5$s turns {Snow mode} on: your breath and shards become snow that {slows and blinds but never hurts}. Use it round friends and villagers.",
+	"power.jaymospowers.cryo.key.special.guide": "%7$s raises {a wall of packed ice} where you look, five wide and three high; it melts after fifteen seconds. With every ability learned, %11$s + %7$s sends a {Glacier Rampart} surging 20 blocks ahead, freezing every foe it reaches.",
+	"power.jaymospowers.cryo.key.starter.guide": "A {faint lane of ice} freezes under you and you skate along it, slower than you will one day. %1$s again stops.",
+	"power.jaymospowers.cryo.key.ultimate.guide": "%6$s calls {a whiteout} round you for twenty seconds. Snow falls and lies, everything in it {but you slowly freezes}, and the white {hides you} from those outside it."
+}

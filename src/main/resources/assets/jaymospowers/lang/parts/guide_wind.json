@@ -1,0 +1,15 @@
+{
+	"power.jaymospowers.wind.key.ability_1.guide": "%1$s turns {flight} on and off.",
+	"power.jaymospowers.wind.key.ability_2.corrupted.guide": "Your gusts carry the storm now: {lightning strikes} where a gust blast lands. %11$s + tap and %11$s + hold still fire Air Artillery and the Wall Shot.",
+	"power.jaymospowers.wind.key.ability_2.guide": "Hold %2$s for up to five seconds: in the air it's {a tailwind}, on the ground {a gust blast} that hits like TNT at full charge. %11$s + tap fires {Air Artillery}, a homing ball of air; %11$s + hold fires a {Wall Shot} that glances off walls.",
+	"power.jaymospowers.wind.key.ability_3.corrupted.guide": "Hold %3$s to raise the Gale Barrier, and {a bolt strikes the nearest foe}.",
+	"power.jaymospowers.wind.key.ability_3.guide": "Hold %3$s to raise {a Gale Barrier}, a shield of wind round you.",
+	"power.jaymospowers.wind.key.ability_4.corrupted.guide": "Hold %4$s in the rain to {call lightning}, at full strength in a thunderstorm. Under a clear sky it's still {Zephyr's Breath}.",
+	"power.jaymospowers.wind.key.ability_4.guide": "Hold %4$s to breathe {Zephyr's Breath} and {heal}.",
+	"power.jaymospowers.wind.key.mode.ascended.guide": "%5$s turns {Tempest mode} on and off: the wind {turns arrows aside} and your abilities hit {1.25x harder}, at the cost of hunger.",
+	"power.jaymospowers.wind.key.mode.ascended_corrupted.guide": "%5$s turns {Thunderhead mode} on and off: {Tempest and Stormbound at once}, at the cost of hunger.",
+	"power.jaymospowers.wind.key.mode.corrupted.guide": "%5$s turns {Stormbound mode} on and off: your hits {stun and build static}, at the cost of hunger.",
+	"power.jaymospowers.wind.key.special.guide": "Tap %7$s for a {Tempest Kick}, a crescent of wind. Tap it in the air looking steeply down for a {Spiral Dive}. Hold it on the ground for a {Cyclone} that whirls everything up and flings it away; %11$s + hold for a {Wind Whistle} that blows out fire and fills sails.",
+	"power.jaymospowers.wind.key.starter.guide": "A faint {cloak of wind} goes with you: you're a little quicker, and holding %13$s in the air lets you {drift down}.",
+	"power.jaymospowers.wind.key.ultimate.guide": "%6$s throws {a Cyclone Lance}, a spear of wind along your aim that {stuns} while a mode is on. In Thunderhead mode, plunge from the air looking down for a {Thunder Dive}."
+}

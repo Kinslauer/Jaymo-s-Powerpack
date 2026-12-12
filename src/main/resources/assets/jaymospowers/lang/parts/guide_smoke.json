@@ -1,0 +1,16 @@
+{
+	"power.jaymospowers.smoke.key.ability_1.guide": "%1$s turns {everything below your waist to smoke} and you fly on it like the wind: %12$s to cruise, S to brake, %1$s again to land. {Shots pass through the smoke.} Fully mastered, cruising turns your whole body to smoke and {nothing can hurt you}.",
+	"power.jaymospowers.smoke.key.ability_2.corrupted.guide": "Hold %2$s and {toxic smog} pours out of you. Anyone but you with their head in it is {poisoned}, and what grows under it dies.",
+	"power.jaymospowers.smoke.key.ability_2.guide": "Hold %2$s and {thick smoke pours out of you} for up to ten seconds; it rises, fills the room and {hides whoever is in it}. %11$s + %2$s leaves a {Smoke Double}, a copy of you that every mob goes for instead.",
+	"power.jaymospowers.smoke.key.ability_3.corrupted.guide": "%3$s throws a {Choke Bomb}: it bursts into smog, and whoever it blinds is {poisoned} and {coughs out smog of their own}.",
+	"power.jaymospowers.smoke.key.ability_3.guide": "%3$s throws {a ball that bursts with a pop} into a big cloud where it lands, hurting and shoving whoever is right by it. Anyone in the cloud {stays blinded} while they're in it. Mastered, {hold to cook it} for a bigger pop.",
+	"power.jaymospowers.smoke.key.ability_4.corrupted.guide": "Hold %4$s and {smog fills whoever you aim at}: they run out of air {50%% faster} and breathe a poison cloud on everyone round them.",
+	"power.jaymospowers.smoke.key.ability_4.guide": "Hold %4$s and {smoke wraps whoever you aim at}, up to 24 blocks off, blinding and slowing them while {their air runs out}. %11$s while you hold to {reel them in}.",
+	"power.jaymospowers.smoke.key.mode.guide": "%5$s turns on {Smoke Sight}: every creature standing in smoke within 32 blocks is {outlined through walls}, and your own smoke is barely drawn.",
+	"power.jaymospowers.smoke.key.special.corrupted.guide": "Hold %7$s for {a black jet of smog} that blinds what it catches. %11$s + %7$s is still a {Smoke Step}.",
+	"power.jaymospowers.smoke.key.special.guide": "Hold %7$s for {a hard jet of smoke} where you look that hurts, throws back and blinds what it catches. %11$s + %7$s is a {Smoke Step}: you come apart and {re-form inside one of your own clouds}, even through walls.",
+	"power.jaymospowers.smoke.key.starter.guide": "Your legs {turn to smoke} and you fly on it, slower and thinner than you will one day. %1$s again lands you.",
+	"power.jaymospowers.smoke.key.ultimate.ascended_corrupted.guide": "Tap %6$s for {a black storm} over you for thirty seconds, with ash, darkness and {lightning on whoever hurt you}. Hold it to calm a storm or unwind a tornado.",
+	"power.jaymospowers.smoke.key.ultimate.corrupted.guide": "Hold %6$s to gather, then let go: {a burning cloud of smog and ash} rolls out along the ground where you look and {sets what it passes alight}.",
+	"power.jaymospowers.smoke.key.ultimate.guide": "Tap %6$s to {call a raincloud} where you aim; it puts out fires and waters crops. Hold it under a storm to {calm it}, or at a tornado to {unwind it}."
+}

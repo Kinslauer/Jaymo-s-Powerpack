@@ -34,7 +34,8 @@ import org.jspecify.annotations.Nullable;
  * The powers screen (H). (0.15.147) A vanilla container window in dark tones, with tabs down its left edge:
  * <ul>
  * <li><b>Overview:</b> the power, its fate and mastery, and slots that press Z, C and the costume mask for you.</li>
- * <li><b>Abilities:</b> a slot per key; pick one to read it in full, and Use presses it for you.</li>
+ * <li><b>Abilities:</b> the power guide ({@link com.jaymospowers.client.guide.GuidePanel}), the whole screen: each ability
+ * with a picture, a paragraph and its keys in red; Use presses the picked one for you.</li>
  * <li><b>Chrono:</b> (Chrono only) the echo's orders and the three loop slots ({@link ChronoDirectives}).</li>
  * <li><b>Mastery:</b> what's mastered and what comes next.</li>
  * <li><b>Powers:</b> (creative only) every power, to look through and choose.</li>
@@ -82,11 +83,11 @@ public class PowerScreen extends Screen {
 	/** The power being shown (creative can look through any of them). */
 	private @Nullable Power selected;
 	private Tab tab = Tab.OVERVIEW;
-	/** The key line picked on the Abilities tab. */
-	private int picked;
 	/** How many rows of the creative list are scrolled past. */
 	private int scroll;
 	private @Nullable Button useButton, chooseButton, clearButton;
+	/** The Abilities tab: the power guide (Andy's picks, 2026-12-12), a picture and a paragraph for each ability. */
+	private final com.jaymospowers.client.guide.GuidePanel guide = new com.jaymospowers.client.guide.GuidePanel(() -> this);
 
 	public PowerScreen() {
 		super(Component.translatable("screen.jaymospowers.title"));
@@ -161,12 +162,15 @@ public class PowerScreen extends Screen {
 
 	/** The window's width: as wide as the screen allows, clear of the menu's side list, between the least and most. */
 	private int w() {
-		return Mth.clamp(this.width - com.jaymospowers.client.menu.MenuTabs.SIDE - 24, MIN_W, MAX_W);
+		int room = this.width - com.jaymospowers.client.menu.MenuTabs.SIDE - 24;
+		// (the Abilities tab's guide takes the whole screen: Andy's pick)
+		return this.tab == Tab.ABILITIES ? Math.max(MIN_W, room) : Mth.clamp(room, MIN_W, MAX_W);
 	}
 
 	/** The window's height: as tall as fits under its tabs and the menu strip, between the least and most. */
 	private int h() {
-		return Mth.clamp(this.height - TAB_OUT - com.jaymospowers.client.menu.MenuTabs.ROOM - 8, MIN_H, MAX_H);
+		int room = this.height - TAB_OUT - com.jaymospowers.client.menu.MenuTabs.ROOM - 8;
+		return this.tab == Tab.ABILITIES ? Math.max(MIN_H, room) : Mth.clamp(room, MIN_H, MAX_H);
 	}
 
 	private int canvasW() {
@@ -208,7 +212,7 @@ public class PowerScreen extends Screen {
 		this.clearButton = null;
 		int bottom = cy() + canvasH() - 20;
 		if (this.tab == Tab.ABILITIES) {
-			this.useButton = addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.use"), b -> use(this.picked))
+			this.useButton = addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.use"), b -> use())
 				.bounds(cx() + canvasW() - 64, bottom, 60, 16).build());
 		} else if (this.tab == Tab.POWERS) {
 			this.chooseButton = addRenderableWidget(FlatButton.builder(Component.translatable("screen.jaymospowers.choose"), b -> {
@@ -239,22 +243,22 @@ public class PowerScreen extends Screen {
 		JaymosPowersClient.tap(key);
 	}
 
-	/** The Abilities tab's Use: the picked line's key, if it's one that can be pressed. */
-	private void use(int line) {
-		int key = tapKey(line);
+	/** The Abilities tab's Use: the picked ability's key, if it's one that can be pressed. */
+	private void use() {
+		int key = tapKey();
 		if (key >= 0) {
 			press(key);
 		}
 	}
 
-	/** The key {@link JaymosPowersClient#tap} takes for line {@code i}, or -1 if it can't be pressed from here. */
-	private int tapKey(int i) {
-		List<KeyGuide.Line> lines = lines();
+	/** The key {@link JaymosPowersClient#tap} takes for the guide's picked ability, or -1 if it can't be pressed from here. */
+	private int tapKey() {
+		com.jaymospowers.client.guide.GuideBook.Entry picked = this.guide.picked();
 		Player player = this.minecraft.player;
-		if (i < 0 || i >= lines.size() || player == null || this.selected != current() || lines.get(i).locked()) {
+		if (picked == null || player == null || this.selected != current() || picked.locked()) {
 			return -1;
 		}
-		String slot = lines.get(i).slot();
+		String slot = picked.slot();
 		for (PowerKey key : PowerKey.values()) {
 			if (key.id().equals(slot)) {
 				return Mastery.isUsable(player, key) ? key.ordinal() : -1;
@@ -294,12 +298,8 @@ public class PowerScreen extends Screen {
 				}
 			}
 			case ABILITIES -> {
-				List<KeyGuide.Line> lines = lines();
-				for (int i = 0; i < lines.size(); i++) {
-					if (over(mx, my, wellX(i), wellY(i), SLOT, SLOT)) {
-						this.picked = i;
-						return true;
-					}
+				if (this.guide.click(mx, my)) {
+					return true;
 				}
 			}
 			case CHRONO -> {
@@ -315,7 +315,6 @@ public class PowerScreen extends Screen {
 					int n = i + this.scroll;
 					if (n < this.powers.size() && over(mx, my, cx() + 2, cy() + 2 + i * ROW, canvasW() - 4, ROW)) {
 						this.selected = this.powers.get(n);
-						this.picked = 0;
 						return true;
 					}
 				}
@@ -328,6 +327,9 @@ public class PowerScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+		if (this.tab == Tab.ABILITIES) {
+			return this.guide.scroll((int)x, (int)y, scrollY);
+		}
 		if (this.tab == Tab.POWERS) {
 			this.scroll = Mth.clamp(this.scroll - (int)Math.signum(scrollY), 0, Math.max(0, this.powers.size() - listRows()));
 		}
@@ -649,87 +651,13 @@ public class PowerScreen extends Screen {
 
 	// ---------------------------------------------------------------- abilities
 
-	/** The key wells: the four abilities on the first row, the other keys from the second. */
-	private int wellX(int i) {
-		int col = i < 4 ? i : (i - 4) % 7;
-		return cx() + 4 + col * (SLOT + 4);
-	}
-
-	private int wellY(int i) {
-		int row = i < 4 ? 0 : 1 + (i - 4) / 7;
-		return cy() + 4 + row * (SLOT + 6);
-	}
-
 	private void abilities(GuiGraphicsExtractor graphics, Power power, int mouseX, int mouseY) {
-		List<KeyGuide.Line> lines = lines();
-		if (lines.isEmpty()) {
-			return;
-		}
-		this.picked = Mth.clamp(this.picked, 0, lines.size() - 1);
-		Player player = owner(power);
-		PowerClient client = player instanceof net.minecraft.client.player.LocalPlayer local ? JaymosPowersClient.active(local) : null;
-		int hovered = -1;
-		int bottom = 0;
-		for (int i = 0; i < lines.size(); i++) {
-			KeyGuide.Line line = lines.get(i);
-			int x = wellX(i), y = wellY(i);
-			bottom = Math.max(bottom, y + SLOT + 4);
-			well(graphics, x, y);
-			lineCentred(graphics, line.key(), x + SLOT / 2, y + 5, SLOT - 4, line.locked() ? COLOR_DIM : line.color());
-			// a cooldown greys the slot from the top, as vanilla's item cooldowns do
-			PowerKey ability = abilityKey(line);
-			float cooldown = client != null && ability != null ? client.cooldown((net.minecraft.client.player.LocalPlayer)player, ability) : 0.0F;
-			if (cooldown > 0.0F) {
-				graphics.fill(x + 1, y + 1, x + SLOT - 1, y + 1 + Math.round((SLOT - 2) * cooldown), 0x90FFFFFF);
-			}
-			if (line.locked()) {
-				graphics.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, 0x90141418);
-			}
-			if (ability != null && player != null && !player.isCreative()) {
-				// a star under each ability: gold once mastered
-				int sx = x + SLOT / 2 - 1;
-				graphics.fill(sx, y + SLOT + 1, sx + 3, y + SLOT + 3, Mastery.isUnlocked(player, ability) ? COLOR_GOLD : COLOR_WELL_LIGHT);
-			}
-			if (i == this.picked) {
-				graphics.outline(x - 1, y - 1, SLOT + 2, SLOT + 2, accent(power));
-			} else if (over(mouseX, mouseY, x, y, SLOT, SLOT)) {
-				graphics.fill(x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, 0x40FFFFFF);
-			}
-			if (over(mouseX, mouseY, x, y, SLOT, SLOT)) {
-				hovered = i;
-			}
-		}
-		// the picked key's name under the slots (what it does is in the hover box)
-		KeyGuide.Line line = lines.get(this.picked);
-		int x = cx() + 4, y = bottom + 2, w = canvasW() - 8;
-		graphics.fill(x, y - 3, x + w, y - 2, COLOR_WELL_LIGHT);
-		line(graphics, keyTitle(line), x, y, w, line.color());
-		if (hovered >= 0) {
-			KeyGuide.Line over = lines.get(hovered);
-			if (over.locked()) {
-				UiStyle.hoverLocked(graphics, this.font, keyTitle(over), null, over.text(), mouseX, mouseY);
-			} else {
-				UiStyle.hover(graphics, this.font, keyTitle(over), over.text(), mouseX, mouseY);
-			}
-		}
+		this.guide.show(power, owner(power));
+		// the guide over the canvas, the Use button's row under it
+		this.guide.draw(graphics, cx() + 4, cy() + 4, canvasW() - 8, canvasH() - 30, mouseX, mouseY);
 		if (this.useButton != null) {
-			this.useButton.active = tapKey(this.picked) >= 0;
+			this.useButton.active = tapKey() >= 0;
 		}
-	}
-
-	/** A key's line as a title: {@code [key] name}. */
-	private static Component keyTitle(KeyGuide.Line line) {
-		Component name = line.name() != null ? line.name() : line.key();
-		return Component.literal("[").append(line.key()).append("] ").append(name);
-	}
-
-	private static @Nullable PowerKey abilityKey(KeyGuide.Line line) {
-		for (PowerKey key : PowerKey.values()) {
-			if (key.id().equals(line.slot())) {
-				return key;
-			}
-		}
-		return null;
 	}
 
 	// ---------------------------------------------------------------- chrono

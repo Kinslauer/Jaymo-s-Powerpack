@@ -1,0 +1,15 @@
+{
+	"power.jaymospowers.web.key.ability_1.guide": "Hold %1$s to {swing on a web} from your main hand. Let go {on the upswing} for a boost.",
+	"power.jaymospowers.web.key.ability_1.symbiote.guide": "Hold %1$s to {swing on black rope}. In Living Armor a {tendril grabs} a creature or an item, and lets go to throw it; %11$s at a block and it {tears out a chunk}.",
+	"power.jaymospowers.web.key.ability_2.guide": "Hold %2$s to {swing from your off hand}, as long as it's empty. Swing hand over hand to keep your speed.",
+	"power.jaymospowers.web.key.ability_2.symbiote.guide": "Hold %2$s to swing from your off hand. In Living Armor {the other tendril} grabs and throws.",
+	"power.jaymospowers.web.key.ability_3.guide": "%11$s + hold %3$s opens {the V wheel}: point at a move and let go to {load it on %3$s}. Web Snatch takes a weapon, Web Snare nets a foe, Web Dressing {stops bleeding and splints a break}, Webline strings a tripwire. Shooter web adds Pellets, Web Blast and the Web Bomb.",
+	"power.jaymospowers.web.key.ability_3.symbiote.guide": "The V wheel as ever, %11$s + hold %3$s, and the suit adds {Black Mass}, a blast of black mass, and the {black Web Bomb}.",
+	"power.jaymospowers.web.key.ability_4.guide": "Tap %4$s to {Yank} what you aim at toward you. Hold it to run {a web lead}, and let go aimed at a block to {hitch it there}.",
+	"power.jaymospowers.web.key.mode.guide": "Tap %5$s to {tug yourself hard} toward where you aim. Hold it to be {reeled in} to it, and hold %11$s to {land on it}.",
+	"power.jaymospowers.web.key.special.guide": "%7$s coats your fists for thirty seconds: {your hits stick}, slowing harder each time, and the third {cocoons them}. While they last you can {cling to walls} by sneaking in the air.",
+	"power.jaymospowers.web.key.special.symbiote.guide": "Hold %7$s for the {symbiote menu}: mask, tendrils, Living Armor, Wall Crawl and more, each opening as the bond grows. Tap it in the suit to {cycle your weapon arms}. %11$s + %7$s is Webbed Fists.",
+	"power.jaymospowers.web.key.starter.guide": "Before your first ability you have only two things: {web wings} (hold %13$s while falling) and {Webbed Fists} on %7$s. Everything you learn after this {is kept and builds on the last}.",
+	"power.jaymospowers.web.key.ultimate.guide": "Once ascended, %6$s is {Web Strike}: you zip to what you aim at and kick it. With every ability, %11$s + %6$s is {Web Blossom}: you leap and {web every foe in sight}.",
+	"power.jaymospowers.web.key.ultimate.symbiote.guide": "%6$s {feeds the symbiote} the meat in your hand, or {consumes} what you hold."
+}
