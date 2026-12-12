@@ -18,12 +18,16 @@ redesign a voice (then delete its clips too).
     python make_voices.py narrator        # one voice
     python make_voices.py symbiote
     python make_voices.py symbiote --limit=3   # only the first few, to hear them
+    python make_voices.py --tongues --redo     # remake the 40 tongue clips (each acted in its mood), nothing else
+    python make_voices.py --tongues --lines=scream --redo   # only the tongues' screams
+    python make_voices.py --tongues --redo --dry-run   # what those would remake, and the text each is given
     python make_voices.py --resnarl=<folder>   # remake the symbiote's clips from gritted takes, no model
     python make_voices.py --audition           # candidate symbiote voices, 5 lines each, into audition/
     python make_voices.py --sounds        # only rewrite sounds.json (no model needed)
 """
 import json
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -56,7 +60,7 @@ VOICES = {
                      ref="We are hungry. Tear it open. Take what is ours, and feed us."),
 }
 # (Kingdoms 0.7.348) The tongues' speakers, a man and a woman each (`<tongue>_male`, `<tongue>_female`), designed on that
-# tongue's own greeting and farewell so the made-up words keep its sound. Each line is said in its mood (`TONGUE_MOODS`).
+# tongue's own greeting and farewell so the made-up words keep its sound. Each line is acted in its mood (`TONGUE_MOODS`).
 TONGUE_FOLK = {
     "common": "a plain, friendly country villager from green farmland, clear and homely",
     "northern": "a hardy villager from the frozen north, deep and strong, with hard rolled r's and clipped words",
@@ -65,8 +69,31 @@ TONGUE_FOLK = {
     "blossom": "a soft-spoken villager from cherry-blossom hills, light, even and polite, crisp short syllables",
 }
 TONGUE_LINES = ["greet", "farewell", "celebrate", "scream"]
-TONGUE_MOODS = {"greet": "warm and welcoming", "farewell": "kind, saying goodbye", "celebrate": "cheering loudly with joy",
-                "scream": "screaming in terror, loud, shrill and panicked"}
+# Kinslauer: the voices "scream 'ahh screaming in terror' instead of an acted scream". The mood went in front of the
+# line in brackets while the clip was cloned with the ref as a spoken prompt (prompt_wav_path + prompt_text), and in that
+# mode VoxCPM2 ignores a bracketed instruction, so the mood was read out as words. Now a tongue's line is cloned from the
+# ref alone (reference_wav_path), where the bracket is how the line is said and is never spoken (`acted`).
+TONGUE_MOODS = {
+    "greet": "Calling out a warm, friendly hello, smiling",
+    "farewell": "Saying a kind, gentle goodbye, a little wistful",
+    "celebrate": "Cheering with wild joy, laughing and whooping, very loud and excited",
+    "scream": "Screaming in sheer terror, a long piercing shriek, then panicked breathless cries, voice cracking with fear",
+}
+# A scream's first cry, drawn out to this many of its last vowel ("Aaah!" -> "Aaaaaaaah!"), so the voice screams it rather
+# than saying a short word. Only what the voice is given changes; the words on screen stay the lang file's.
+SCREAM_DRAW = 8
+
+
+def drawn(text):
+    """`text` with its first word's last vowel run drawn out to SCREAM_DRAW letters."""
+    word = text.split(" ", 1)[0]
+    runs = list(re.finditer(r"([aeiouy])\1*", word, re.I))
+    if not runs:
+        return text
+    r = runs[-1]
+    vowel = r.group(0)[-1].lower()
+    long_ = r.group(0) + vowel * max(0, SCREAM_DRAW - len(r.group(0)))
+    return word[:r.start()] + long_ + word[r.end():] + text[len(word):]
 for _n, (_tongue, _desc) in enumerate(TONGUE_FOLK.items()):
     for _g, _who in (("male", "A man in his thirties"), ("female", "A woman in her thirties")):
         VOICES[_tongue + "_" + _g] = dict(seed=101 + _n * 10 + (_g == "female"), desc=_who + ", " + _desc, tongue=_tongue)
@@ -142,7 +169,9 @@ def lines(lang, powers):
     for tongue in TONGUE_FOLK:
         for g in ("male", "female"):
             for line in TONGUE_LINES:
-                out.append((tongue + "_" + g, f"tongue.jaymoskingdoms.{tongue}.{g}.{line}", lang[f"tongue.jaymoskingdoms.{tongue}.{line}"]))
+                text = lang[f"tongue.jaymoskingdoms.{tongue}.{line}"]
+                text = drawn(text) if line == "scream" else text
+                out.append((tongue + "_" + g, f"tongue.jaymoskingdoms.{tongue}.{g}.{line}", text))
     # the symbiote: its combat calls (say.*; Andy picked these first, 2026-10-29). Add "mood.say." here for its moods'
     # variants, which are text only until then. A line with a %s in it stays text only.
     for start in ("say.",):
@@ -404,12 +433,22 @@ def main():
             write_sounds(all_lines)
             return
     only = {a for a in sys.argv[1:] if not a.startswith("--")}
+    if "--tongues" in sys.argv:
+        only |= {v for v in VOICES if "tongue" in VOICES[v]}
+    # --lines=scream,greet: only those lines of the tongues; --redo: remake clips that already exist
+    kinds = next((set(a[len("--lines="):].split(",")) for a in sys.argv[1:] if a.startswith("--lines=")), None)
+    redo = "--redo" in sys.argv
     todo = [(v, k, t) for v, k, t in all_lines if (not only or v in only)
-            and not os.path.exists(clip_path(v, k))]
+            and (kinds is None or k.rsplit(".", 1)[1] in kinds)
+            and (redo or not os.path.exists(clip_path(v, k)))]
     for a in sys.argv[1:]:
         if a.startswith("--limit="):
             todo = todo[:int(a[len("--limit="):])]
     print(len(todo), "clips to make")
+    if "--dry-run" in sys.argv:
+        for v, k, t in todo:
+            print(" ", v, k, "|", t)
+        return
     if not todo:
         return
     import soundfile as sf
@@ -473,22 +512,30 @@ def resnarl(folder, all_lines):
     print("resnarled", n, "clips")
 
 
+def acted(model, ref, how, text):
+    """`text` in the voice of the clip `ref`, said the way `how` describes (a scream, a cheer). VoxCPM2 takes a bracketed
+    description before the text as how to say it only when it clones from `reference_wav_path` alone; given the ref as
+    a spoken prompt too (prompt_wav_path and prompt_text) it ignores the description and reads it out with the line."""
+    return model.generate(text="(" + how + ")" + text, reference_wav_path=ref, cfg_value=2.0, inference_timesteps=10)
+
+
 def make(model, rate, sf, lang, voice, key, text):
     v = VOICES[voice]
     ref = os.path.join(REFS, v.get("ref_file", voice) + ".wav")
     ref_text = v.get("ref", REF_TEXT)
     if "tongue" in v:
         ref_text = lang[f"tongue.jaymoskingdoms.{v['tongue']}.greet"] + " " + lang[f"tongue.jaymoskingdoms.{v['tongue']}.farewell"]
-        # a tongue's line is said in its mood: (screaming in terror...)Aiyee!
-        text = "(" + TONGUE_MOODS[key.rsplit(".", 1)[1]] + ")" + text
     if not os.path.exists(ref):
         seeded(v["seed"])
         wav = model.generate(text="(" + v["desc"] + ")" + ref_text, cfg_value=2.0, inference_timesteps=10)
         sf.write(ref, tidy(wav, rate), rate)
         print("designed", ref)
     seeded(v["seed"])
-    wav = model.generate(text=text, prompt_wav_path=ref, prompt_text=ref_text, reference_wav_path=ref,
-                         cfg_value=2.0, inference_timesteps=10)
+    if "tongue" in v:
+        wav = acted(model, ref, TONGUE_MOODS[key.rsplit(".", 1)[1]], text)
+    else:
+        wav = model.generate(text=text, prompt_wav_path=ref, prompt_text=ref_text, reference_wav_path=ref,
+                             cfg_value=2.0, inference_timesteps=10)
     path = clip_path(voice, key)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     sf.write(path, tidy(wav, rate, v.get("grit", False), v.get("snarl", False)), rate, format="OGG", subtype="VORBIS")
