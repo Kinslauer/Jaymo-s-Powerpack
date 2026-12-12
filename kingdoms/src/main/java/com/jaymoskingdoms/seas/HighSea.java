@@ -37,6 +37,8 @@ public final class HighSea {
 
 	/** The Overworld's noise settings this server raises (none: an older world, or before a server starts). */
 	private static final Set<NoiseGeneratorSettings> RAISED = Collections.newSetFromMap(new IdentityHashMap<>());
+	/** The Overworld's raised sea level on this server ({@link Integer#MIN_VALUE}: no higher sea). */
+	private static volatile int top = Integer.MIN_VALUE;
 
 	private HighSea() {
 	}
@@ -47,6 +49,7 @@ public final class HighSea {
 			synchronized (RAISED) {
 				RAISED.clear();
 			}
+			top = Integer.MIN_VALUE;
 		});
 	}
 
@@ -54,6 +57,7 @@ public final class HighSea {
 		synchronized (RAISED) {
 			RAISED.clear();
 		}
+		top = Integer.MIN_VALUE;
 		Path marker = server.getWorldPath(LevelResource.ROOT).resolve(MARKER);
 		boolean on = Files.exists(marker);
 		if (!on && !server.getWorldData().overworldData().isInitialized()) {
@@ -76,6 +80,7 @@ public final class HighSea {
 				settings.getOptional(key).ifPresent(RAISED::add);
 			}
 		}
+		settings.getOptional(NoiseGeneratorSettings.OVERWORLD).ifPresent(s -> top = s.seaLevel());
 		JaymosKingdoms.LOGGER.info("Higher sea: on (the Overworld's sea stands {} blocks higher)", RISE);
 	}
 
@@ -84,6 +89,16 @@ public final class HighSea {
 		synchronized (RAISED) {
 			return RAISED.contains(settings) ? written + RISE : written;
 		}
+	}
+
+	/**
+	 * The Overworld's sea level on this server with the higher sea, or {@link Integer#MIN_VALUE} without it. In a One
+	 * Dimension world the generator that places structures can still answer with the old sea (the tides found the
+	 * same: its settings don't match where the water lies), so what floats on the sea is lifted to this
+	 * ({@code HighSeaStructureMixin}).
+	 */
+	public static int top() {
+		return top;
 	}
 
 	/** Whether {@code settings} is one this server raises. */
