@@ -1562,6 +1562,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// the harbours' yards: ships built block by block by their shipwrights (and their attachments)
 		Shipyards.register();
 		LOGGER.debug("shipyard attachments: {} {}", Shipyards.YARDS, Shipyards.WHALERS);
+		// (Andy, 2026-12-12) Powers' freerunners can cling to a ship's side under sail
+		PowersCompat.shipWalls();
 		SeaPrisoners.register();
 		LOGGER.debug("sea prisoner attachments: {}", SeaPrisoners.HELD);
 		// 0.7.437: the far grounds: whalers go further out with every voyage home with whales (and their attachments)
