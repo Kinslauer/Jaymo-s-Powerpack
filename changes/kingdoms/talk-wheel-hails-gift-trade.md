@@ -1,5 +1,0 @@
-# Talk wheel: Mean, Funny and Friendly picks answered; Gift and Trade on every page; action-bar line clear of the talk box
-- **Fix**: Antagonize, Mock, Rude gesture, Laugh at, Tease, Compliment and Encourage on an MCA villager's talk wheel did nothing. The hail was said, but their answer was dropped because a villager with their talk screen open counts as busy, even when the talk is with you. A talk with you no longer counts as busy for a hail; a talk with anyone else still does. `TalkBusy.occupied(mob, player)`, `Hails.answer`.
-- **Fix**: Gift and Trade left the button column while Ask of them..., Ask the Way or any other page past the first was open. They stay on every page now (Trade only where the villager trades, Gift not for the Judge, the Keeper and the masters, as on the first page). `TalkFirst.laidOut`.
-- **Fix**: an action-bar line during a talk (a wary villager's "They step back from you...") sat partly behind the talk box. It goes up over the box while the box is up. `DialogueCinematic.overlayLift`.
-- Built in CI; not played.
