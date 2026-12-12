@@ -129,6 +129,11 @@ public final class FieryCombatClient {
 		if (!entity.isAlive() || entity.isPassenger() || entity.isSwimming() || entity.isFallFlying()) {
 			return null;
 		}
+		if (com.jaymoskitchen.pw.core.finisher.Finishers.busy(entity)) {
+			// an execution is posed by FinisherPose: a stance clip left playing under it kept the weapon where the clip held
+			// it (low by the hip) while the arm drawn swung empty overhead (Andy, Vanilla+ clip 2026-12-11 23-28-18)
+			return null;
+		}
 		if (entity instanceof Player player) {
 			Dodge.Rolling rolling = EvadePose.currentRoll(player);
 			if (rolling != null && !Boolean.TRUE.equals(player.getAttached(Dodge.STRETCHY))) {
