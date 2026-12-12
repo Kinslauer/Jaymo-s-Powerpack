@@ -14630,3 +14630,14 @@ Several powers could crash the server when one of their moves set off another in
 - **Stealth kill noise**: each stealth kill, standing or over the bed, is now as loud as the weapon in hand. Daggers, bows and bare hands make no sound anyone hears; swords, one-handed axes, clubs, spears, polearms, staffs, crossbows, guns, flails and whips, claws, knuckles, tools and rocks about 4 blocks; greatswords, great axes and heavy hammers (mauls, sledgehammers, warhammers) about 12. Kingdoms makes the noise (its listeners hear it like any other); without Kingdoms nobody hears it. `StealthArms`, `Finishers`.
 - **Loud kills** put a second tag beside the stealth kill tag, so Kingdoms gives no Into the Dark after them. `Finishers.STEALTH_KILL_LOUD_TAG`.
 - Built by the PR checks only; not played.
+
+## 0.33.74 (2026-12-12): Stealth kills for blades and axes (Tools of the Trade) (#3287)
+
+- **Tools of the Trade** (Kingdoms' Rogue's Arts): the stealth kill on someone on their feet becomes the weapon's own. Without the perk, today's moves; someone asleep keeps the three over-the-bed moves. `StealthMoves`, `Finishers`.
+- **Daggers** (silent): Cut Throat, the off hand over the mouth and the blade drawn across the throat; or Behind the Ear, a stab under the ear and two more into the neck.
+- **Swords** (quiet): today's Silent Blade, or Run Through, the blade through the back and out of the chest.
+- **Greatswords** (loud): Headsman's Turn, one two-handed swing from behind, and the head comes off.
+- **Hatchets and one-handed axes** (quiet): Hatchet to the Skull, one chop into the back of the head; or Hooked, the beard hooked round the throat and drawn across.
+- **Great axes** (loud): Felled, swung into the neck, and the head comes off; or Split, brought down two-handed between the shoulders.
+- Where a weapon has two, one is picked at random each time. Silent ones take longest, loud ones are quickest. `FinisherPose.stealthArms`, finishers lang.
+- Built by the PR checks only; not played.
