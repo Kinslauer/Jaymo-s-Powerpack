@@ -454,9 +454,18 @@ public final class CombatMode {
 		boolean off = false;
 		// (2026-12-12) out of a bind, after a guard turned the blow before: the manuals' answer for the weapon (Bind)
 		StringMoves technique = lunge ? null : techniqueFor(player);
+		// (Hellish Quart picks) the foe inside arm's length: a knee, an elbow, a pommel strike in turn (CloseBlows)
+		CloseBlows.Move close = technique != null ? null : CloseBlows.take(player, state.blows, index == family.blows() - 1, lunge);
 		if (technique != null) {
 			shownIndex = technique.code();
 			share = Bind.BONUS * (technique == StringMoves.OFFHAND_CUT ? DualWield.offShare(player) : 1.0F);
+		} else if (close != null) {
+			shownIndex = (switch (close) {
+				case KNEE -> StringMoves.KNEE_STRIKE;
+				case ELBOW -> StringMoves.ELBOW_STRIKE;
+				case POMMEL -> StringMoves.POMMEL_STRIKE;
+			}).code();
+			share = close.share;
 		} else if (!lunge && DualWield.pair(player) && index % 2 == 1 && index < family.blows() - 1) {
 			// (2026-12-12) a pair swings hand about: the off hand throws every other blow but the last, mirrored (DualWield)
 			off = true;
@@ -483,6 +492,8 @@ public final class CombatMode {
 		state.readyAt = now + impact + gap;
 		player.removeAttached(HeavyHold.HOLD);
 		player.setAttached(SWING, new Shown(now, family.ordinal(), shownIndex, impact, off));
+		// (Hellish Quart picks) the first blow steps the way they hold, a feint step's real cut steps in (StepBlows)
+		StepBlows.swung(player, state.blows, lunge);
 		// (the whoosh waits for the arm's swing: swingArm)
 		Grounded.begin(player, impact + gap, false);
 		// (committed: no guard from here to its blow)
@@ -1016,6 +1027,8 @@ public final class CombatMode {
 		cut(player, state);
 		state.readyAt = now + Tempo.FEINT_RECOVERY;
 		Tempo.freeGuard(player);
+		// (Hellish Quart picks) a side-stepping first blow feinted: the next is the feint step's real cut (StepBlows)
+		StepBlows.feinted(player);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.PLAYERS, 0.5F, 1.3F);
 	}
 

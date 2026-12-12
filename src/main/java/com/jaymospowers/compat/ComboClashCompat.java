@@ -373,6 +373,8 @@ public final class ComboClashCompat {
 			// (Hellish Quart picks) back held as it starts: a blow at the legs coming in is slipped (combat.Footwork)
 			com.jaymospowers.combat.Footwork.swung(player);
 			com.jaymospowers.power.darktide.DarktidePower.stir(player);
+			// (Hellish Quart picks) the first blow steps the way they hold, a feint step's real cut steps in (combat.StepBlows)
+			com.jaymospowers.combat.StepBlows.swung(player, blowNumber(player), lunge);
 			if (lunge) {
 				com.jaymospowers.combat.AttackTells.tellYellow(player.level(), player, Math.max(1, m1Impact.getInt(state)));
 				// (the dash gives way to the dash attack's carry: combat.DashAttack)
@@ -713,6 +715,8 @@ public final class ComboClashCompat {
 			}
 			m1Ready.setLong(state, at + com.jaymospowers.combat.Tempo.FEINT_RECOVERY);
 			com.jaymospowers.combat.Tempo.freeGuard(player);
+			// (Hellish Quart picks) a side-stepping first blow feinted: the next is the feint step's real cut (combat.StepBlows)
+			com.jaymospowers.combat.StepBlows.feinted(player);
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_NODAMAGE,
 				net.minecraft.sounds.SoundSource.PLAYERS, 0.5F, 1.3F);
 			if (!com.jaymospowers.combat.GuardKey.guards(player) && clashBlock != null) {

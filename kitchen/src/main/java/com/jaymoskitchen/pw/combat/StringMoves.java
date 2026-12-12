@@ -57,7 +57,11 @@ public enum StringMoves {
 	BUTT_STRIKE("butt_strike", "fiery_butt_strike", 8, Shape.STRAIGHT, false),
 	CROWN("crown", "fiery_crown", 8, Shape.OVERHAND, false),
 	DAGGER_OVER("dagger_over", "fiery_dagger_over", 7, Shape.OVERHAND, false),
-	OFFHAND_CUT("offhand_cut", "fiery_offhand_cut", 8, Shape.HOOK, true);
+	OFFHAND_CUT("offhand_cut", "fiery_offhand_cut", 8, Shape.HOOK, true),
+	// (Hellish Quart picks) the close blows inside arm's length (CloseBlows): never picked, the blow at tick 6; last, so no saved
+	// pick's number moves
+	KNEE_STRIKE("knee_strike", 6, Shape.RISING, false, true),
+	ELBOW_STRIKE("elbow_strike", 6, Shape.HOOK, false, false);
 
 	/** Where these start among a string's swings: a family's own are numbered below it. */
 	public static final int EXTRA = 100;

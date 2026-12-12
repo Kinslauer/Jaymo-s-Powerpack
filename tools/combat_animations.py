@@ -358,6 +358,48 @@ def pommel_strike():
     animation("pommel_strike", "One-handed: drive the pommel into the face", 8, 20, 28, frames)
 
 
+def knee_strike():
+    """Close in (Hellish Quart picks, 2026-12-12): the off hand takes the foe's shoulder and the right knee is driven up
+    into the body, the weapon held back out of the way, the blow at tick 6."""
+    grab = {"rightArm": {"pitch": -0.35, "yaw": 0.2, "roll": 0.15, "z": 0.8}, "rightItem": {"pitch": 0.4},
+            "leftArm": {"pitch": -1.55, "yaw": 0.25, "roll": -0.1, "z": -1.2},
+            "torso": {"pitch": 0.12, "yaw": -0.15}, "head": {"pitch": 0.1},
+            "rightLeg": {"pitch": 0.35}, "leftLeg": {"pitch": -0.1}}
+    knee = {"rightArm": {"pitch": -0.2, "yaw": 0.3, "roll": 0.2, "z": 1.2},
+            "leftArm": {"pitch": -1.25, "yaw": 0.15, "roll": -0.05, "z": -0.6},
+            "torso": {"pitch": -0.22, "yaw": 0.05}, "head": {"pitch": 0.25},
+            "rightLeg": {"pitch": -1.75, "yaw": 0.05, "z": -2.0}, "leftLeg": {"pitch": 0.15}}
+    frames = [(3, "EASEOUTQUAD", grab), (4, "EASEINOUTQUAD", hold("rightLeg", "torso")), (6, "EASEINQUAD", knee),
+              # held up a moment, then the foot comes back down into the guard
+              (9, "EASEOUTQUAD", {"rightLeg": {"pitch": -1.45, "z": -1.6}, "torso": {"pitch": -0.18}}),
+              (15, "EASEINOUTQUAD", {"rightArm": {"pitch": -1.66, "yaw": 0.31, "roll": 0.0, "x": -5.03, "y": 2.3, "z": -2.09},
+                                     "rightItem": {"pitch": 0}, "leftArm": {"pitch": -1.0, "yaw": 0.3, "roll": 0.0, "z": 0.0},
+                                     "torso": {"yaw": 0.3, "pitch": -0.12}, "head": {"pitch": 0.0},
+                                     "rightLeg": {"pitch": 0.0, "yaw": 0.0, "z": 0.0}, **STANCE_REST})]
+    animation("knee_strike", "Close in: the off hand on the shoulder, the right knee into the body", 6, 15, 20, frames)
+
+
+def elbow_strike():
+    """Close in (Hellish Quart picks, 2026-12-12): the weapon arm folds and the elbow is swung across into the face, the
+    blade pointing back over the shoulder, the blow at tick 6."""
+    cock = {"rightArm": {"pitch": -1.35, "yaw": -0.75, "roll": 0.55, "x": -5.2, "y": 2.0, "z": 1.0},
+            "rightItem": {"pitch": 1.4, "roll": 0.0},
+            "leftArm": {"pitch": -0.9, "yaw": 0.35, "roll": 0.1},
+            "torso": {"yaw": -0.55, "pitch": 0.08}, "head": {"yaw": -0.35},
+            "rightLeg": {"yaw": -0.45, "pitch": 0.2}, "leftLeg": {"yaw": -0.45, "pitch": -0.1}}
+    elbow = {"rightArm": {"pitch": -1.6, "yaw": 0.85, "roll": -0.4, "x": -4.4, "y": 1.6, "z": -2.6},
+             "rightItem": {"pitch": 1.55},
+             "leftArm": {"pitch": -0.7, "yaw": -0.2, "roll": -0.25},
+             "torso": {"yaw": 0.6, "pitch": -0.2}, "head": {"yaw": 0.3, "pitch": -0.1},
+             "rightLeg": {"yaw": 0.4, "pitch": 0.25}, "leftLeg": {"yaw": 0.35, "pitch": -0.45, "z": -0.8}}
+    frames = [(3, "EASEOUTQUAD", cock), (4, "EASEINOUTQUAD", hold("rightArm", "rightItem", "torso")), (6, "EASEINQUAD", elbow),
+              (9, "EASEOUTQUAD", {"rightArm": {"yaw": 1.0, "z": -2.2}, "torso": {"yaw": 0.7}}),
+              (15, "EASEINOUTQUAD", {"rightArm": {"pitch": -1.66, "yaw": 0.31, "roll": 0.0, "x": -5.03, "y": 2.3, "z": -2.09},
+                                     "rightItem": {"pitch": 0}, "leftArm": {"pitch": -1.0, "yaw": 0.3, "roll": 0.0},
+                                     "torso": {"yaw": 0.3, "pitch": -0.12}, "head": {"yaw": 0.0, "pitch": 0.0}, **STANCE_REST})]
+    animation("elbow_strike", "Close in: the weapon arm folded and the elbow swung into the face", 6, 15, 20, frames)
+
+
 def backhand_cut():
     """One-handed: the blade raised high over the left shoulder, then a backhand cut falling across to the right hip."""
     wound = {"rightArm": {"pitch": -2.6, "yaw": -0.95, "roll": 0.35, "x": -4.9, "y": 2.0, "z": -1.6},
@@ -661,7 +703,8 @@ OTHER_WEAPONS = {
 def main():
     for make in (staff_twirl_front, staff_whirlwind, staff_twirl_overhead, polearm_whirl, dagger_flip,
                  sword_twirl_slash, sword_whirl, axe_flip_chop,
-                 pommel_strike, backhand_cut, spinning_cut, rising_cut, overhead_chop, shove_thrust):
+                 pommel_strike, backhand_cut, spinning_cut, rising_cut, overhead_chop, shove_thrust,
+                 knee_strike, elbow_strike):
         make()
     for name, attributes in COMBOS.items():
         write(os.path.join(ATTRS, "combo_" + name + ".json"), {"attributes": attributes})

@@ -1,0 +1,5 @@
+# Hellish Quart picks: step blows, the feint step, close blows
+- **Step blows**: in combat mode, the first blow of a string thrown with a walking key held steps that way: W in, S out, A or D off the line, about a block. The picked first blow is still the one thrown. `StepBlows`, `CombatMode`.
+- **The feint step**: feint a side-stepping first blow (F mid wind-up), then attack within 16 ticks: you step in on the other side and the real cut lands on poise as a heavy blow. Veteran NPCs' line feints step aside and in again the same way. `StepBlows`, `Poise`, `AttackTells`.
+- **Close blows**: with the foe inside arm's length and a weapon in hand, the string's blows are a knee, an elbow and a pommel strike in turn (70%, 75%, 85% of the blow; the knee is a body shot). The knee dazes, the elbow turns the foe aside, the pommel rocks it back and dazes. The last blow of the string and lunges stay the weapon's. New swings `KNEE_STRIKE` and `ELBOW_STRIKE` at the end of `StringMoves` (never picked), clips from tools/kitchen_string_clips.py. `CloseBlows`, `CombatMode`, `StringMoves`.
+- Built by the PR checks only; not played.
