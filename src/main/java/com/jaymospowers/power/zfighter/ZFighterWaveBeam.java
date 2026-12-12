@@ -468,9 +468,12 @@ public final class ZFighterWaveBeam {
 		}
 	}
 
-	/** Where the beam burns {@code target}: as thick as it's drawn, and on through the body its head has just reached. */
+	/**
+	 * Where the beam burns {@code target}: as thick as it hits (Andy: "Burn the full width"; a Ki Wave drawn thinner than
+	 * it hits otherwise killed nearly everything without burning any of it), and on through the body its head has just reached.
+	 */
 	private static com.jaymospowers.core.Vaporize.Zone burns(Wave wave, Vec3 head, LivingEntity target) {
-		return new com.jaymospowers.core.Vaporize.Zone(wave.start, head.add(wave.dir.scale(target.getBbWidth() * 1.5)), wave.spec.looks());
+		return new com.jaymospowers.core.Vaporize.Zone(wave.start, head.add(wave.dir.scale(target.getBbWidth() * 1.5)), wave.spec.radius());
 	}
 
 	/** Entity ids of living targets currently inside the beam cylinder (sent to the firer to outline red). */
