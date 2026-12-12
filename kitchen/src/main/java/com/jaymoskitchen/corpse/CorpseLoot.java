@@ -139,7 +139,7 @@ final class CorpseLoot implements Container {
 	}
 
 	/** A player's body: where in its inventory {@code slot} is (pockets: main inventory, then hotbar), or -1. */
-	private static int inventorySlot(int slot) {
+	static int inventorySlot(int slot) {
 		if (slot < 0 || slot >= SIZE) {
 			return -1;
 		}
