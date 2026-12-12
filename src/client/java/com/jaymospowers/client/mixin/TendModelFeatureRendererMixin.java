@@ -13,6 +13,8 @@ abstract class TendModelFeatureRendererMixin {
 	@Inject(method = "prepareModel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/Model;setupAnim(Ljava/lang/Object;)V",
 		shift = At.Shift.AFTER))
 	private void jaymospowers$tendLimbs(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
+		// a swing with the other foot leading: its legs swapped, before anything poses over them (see LeadFoot)
+		com.jaymospowers.client.combat.LeadFoot.applyModel(submit.model(), submit.state());
 		TendPose.applyModel(submit.model(), submit.state());
 		com.jaymospowers.client.CrouchPose.applyModel(submit.model(), submit.state());
 		com.jaymospowers.client.wounds.WoundNursePose.applyModel(submit.model(), submit.state());

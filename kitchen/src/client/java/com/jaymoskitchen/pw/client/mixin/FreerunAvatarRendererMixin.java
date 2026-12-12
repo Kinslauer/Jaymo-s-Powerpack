@@ -9,7 +9,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The slide's lie-back (after the player's own fields, see RunPose) and the dodge roll's tumble (see EvadePose). */
+/**
+ * The slide's lie-back (after the player's own fields, see RunPose), the dodge roll's tumble (see EvadePose) and a
+ * swing's lead foot (see LeadFoot).
+ */
 @Mixin(AvatarRenderer.class)
 abstract class FreerunAvatarRendererMixin {
 	@Inject(
@@ -18,6 +21,8 @@ abstract class FreerunAvatarRendererMixin {
 	private void jaymoskitchen$freerunAvatar(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		com.jaymoskitchen.pw.client.freerun.RunPose.extractAvatar(entity, state, partialTicks);
 		com.jaymoskitchen.pw.client.stamina.EvadePose.extract(entity, state, partialTicks);
+		// and which foot leads the swing (see LeadFoot)
+		com.jaymoskitchen.pw.client.combat.LeadFoot.extract(entity, state);
 	}
 
 	@Inject(
