@@ -10,21 +10,17 @@ import java.util.Map;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import org.jspecify.annotations.Nullable;
 
@@ -32,7 +28,8 @@ import org.jspecify.annotations.Nullable;
  * Track D: personal bests and the fisher's journal (Reel to Fish and Legendary Fishing's ideas, our own code). Every fish
  * an angler lands is written down: how many of each kind, how many went back, the heaviest (the personal best: beating it
  * plays a fanfare), the bait it took, where and on which day, and the hours each kind bites for them. The record is kept
- * through death (a Reincarnation wipes it with everything else). Read it in the {@link #JOURNAL} (no command: Andy's rule).
+ * through death (a Reincarnation wipes it with everything else). Read it on the Bestiary page of Kingdoms' Traveller's
+ * Journal, which asks for it as pages ({@link #journalNotes}); no command (Andy's rule), and no Angler perk needed.
  */
 public final class FishLog {
 	/**
@@ -73,15 +70,10 @@ public final class FishLog {
 	public static final AttachmentType<Log> LOG = AttachmentRegistry.create(JaymosPowers.id("fish_log"),
 		builder -> builder.persistent(Log.CODEC).copyOnDeath().syncWith(ByteBufCodecs.fromCodec(Log.CODEC), AttachmentSyncPredicate.targetOnly()));
 
-	public static Item JOURNAL;
+	/** The times of day, as {@link #quarter} counts them. */
+	private static final String[] QUARTERS = {"dawn", "day", "dusk", "night"};
 
 	private FishLog() {
-	}
-
-	static void init() {
-		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, JaymosPowers.id("fishers_journal"));
-		JOURNAL = Registry.register(BuiltInRegistries.ITEM, key, new Item(new Item.Properties().setId(key).stacksTo(1)));
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> output.accept(JOURNAL));
 	}
 
 	public static Log of(Player player) {
@@ -160,5 +152,83 @@ public final class FishLog {
 	static void contest(ServerPlayer player, boolean won) {
 		Log log = of(player);
 		player.setAttached(LOG, new Log(log.kinds, log.legends, log.contests + 1, log.won + (won ? 1 : 0), log.notes));
+	}
+
+	/**
+	 * The fish log as pages for Kingdoms' Traveller's Journal (its Bestiary tab), called by name from there. Each page is
+	 * an {@code Object[]} of {@code {String key, Component name, List<Component> lines, Long day}}: {@code day} above 0
+	 * marks a kind caught (the day of its best), 0 one not caught. In order: the fish a scrap told of but not yet caught,
+	 * the newest scrap first (so the page opens on it); a page on your fishing (kinds caught, legends, contests); then
+	 * every kind caught, as the species list has them.
+	 */
+	public static List<Object[]> journalNotes(ServerPlayer player) {
+		Log log = of(player);
+		List<Species> kinds = new ArrayList<>();
+		for (Species sp : Species.values()) {
+			if (sp != Species.OTHER && sp != Species.SHARK) {
+				kinds.add(sp);
+			}
+		}
+		List<Object[]> out = new ArrayList<>();
+		for (int i = log.notes.size() - 1; i >= 0; i--) {
+			Species sp = Species.byId(log.notes.get(i));
+			if (sp != null && kinds.contains(sp) && log.entry(sp).caught <= 0) {
+				out.add(new Object[] {"fish:" + sp.id, Component.translatable("gui.jaymospowers.journal.scrap_fish"),
+					List.of(Component.translatable("gui.jaymospowers.journal.unknown"), Component.empty(),
+						Component.translatable("gui.jaymospowers.journal.hint." + sp.id).withStyle(ChatFormatting.DARK_AQUA)), 0L});
+			}
+		}
+		int known = 0;
+		for (Species sp : kinds) {
+			if (log.entry(sp).caught > 0) {
+				known++;
+			}
+		}
+		out.add(new Object[] {"fish:log", Component.translatable("gui.jaymospowers.journal.title"), List.of(
+			Component.translatable("gui.jaymospowers.journal.sub", known, kinds.size()),
+			log.legends.isEmpty() ? Component.translatable("gui.jaymospowers.journal.no_legends")
+				: Component.translatable("gui.jaymospowers.journal.legends", String.join(", ", log.legends)),
+			Component.translatable("gui.jaymospowers.journal.contests", log.contests, log.won)), 0L});
+		for (Species sp : kinds) {
+			Entry e = log.entry(sp);
+			if (e.caught <= 0) {
+				continue;
+			}
+			List<Component> lines = new ArrayList<>();
+			lines.add(Component.translatable("gui.jaymospowers.journal.caught", e.caught, e.released));
+			lines.add(Component.translatable("gui.jaymospowers.journal.best", String.format(java.util.Locale.ROOT, "%.1f", e.best), sp.lengthCm(e.best),
+				e.bestDay));
+			if (e.bestClean > 0) {
+				lines.add(Component.translatable("gui.jaymospowers.journal.clean",
+					"\u2605".repeat(e.bestClean) + "\u2606".repeat(Math.max(0, 3 - e.bestClean))));
+			}
+			lines.add(Component.translatable("gui.jaymospowers.journal.bait", bait(e.bestBait)));
+			lines.add(Component.translatable("gui.jaymospowers.journal.water", water(e.bestWater)));
+			int most = 0;
+			for (int q = 1; q < 4 && q < e.hours.size(); q++) {
+				if (e.hours.get(q) > e.hours.get(most)) {
+					most = q;
+				}
+			}
+			lines.add(Component.translatable("gui.jaymospowers.journal.hours", Component.translatable("gui.jaymospowers.journal.quarter." + QUARTERS[most])));
+			if (log.notes.contains(sp.id)) {
+				lines.add(Component.empty());
+				lines.add(Component.translatable("gui.jaymospowers.journal.hint." + sp.id).withStyle(ChatFormatting.DARK_AQUA));
+			}
+			out.add(new Object[] {"fish:" + sp.id, Component.translatable(sp.nameKey()), List.copyOf(lines), (long) Math.max(1, e.bestDay)});
+		}
+		return out;
+	}
+
+	private static Component bait(String id) {
+		Identifier key = id.isEmpty() ? null : Identifier.tryParse(id);
+		Item item = key == null ? null : BuiltInRegistries.ITEM.getOptional(key).orElse(null);
+		return item == null ? Component.translatable("gui.jaymospowers.journal.none") : new net.minecraft.world.item.ItemStack(item).getHoverName();
+	}
+
+	private static Component water(String id) {
+		Identifier key = id.isEmpty() ? null : Identifier.tryParse(id);
+		return key == null ? Component.translatable("gui.jaymospowers.journal.none")
+			: Component.translatable("biome." + key.getNamespace() + "." + key.getPath());
 	}
 }

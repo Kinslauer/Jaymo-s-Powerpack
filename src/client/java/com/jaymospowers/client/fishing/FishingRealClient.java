@@ -129,20 +129,9 @@ public final class FishingRealClient {
                 lines.add(at, Component.translatable("tooltip.jaymospowers.fit.float", new ItemStack(bead).getHoverName()).withStyle(ChatFormatting.GRAY));
             }
         });
-        // (Track D) a fisherman's screen, and the fisher's journal
+        // (Track D) a fisherman's screen (the fish log is read on the Traveller's Journal's Bestiary page: FishLog#journalNotes)
         ClientPlayNetworking.registerGlobalReceiver(com.jaymospowers.fishing.Fishermen.View.TYPE,
                 (payload, context) -> FishermanScreen.receive(context.client(), payload));
-        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((player, level, hand) -> {
-            if (level.isClientSide() && com.jaymospowers.fishing.FishLog.JOURNAL != null
-                    && player.getItemInHand(hand).is(com.jaymospowers.fishing.FishLog.JOURNAL)) {
-                // (Andy's skill-tree locks) the journal is learned: Angler, on Survival's Trades page
-                if (com.jaymospowers.core.TreeLocks.check(player, com.jaymospowers.core.TreeLocks.ANGLER)) {
-                    Minecraft.getInstance().gui.setScreen(new JournalScreen());
-                }
-                return net.minecraft.world.InteractionResult.SUCCESS;
-            }
-            return net.minecraft.world.InteractionResult.PASS;
-        });
         // (0.21.62) a landed fish shows its weight, a rod the bait on its hook
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
             FishCatch.Info info = FishCatch.info(stack);
@@ -190,7 +179,7 @@ public final class FishingRealClient {
             // (Track B leftovers, D) what the angler's new blocks and tools are for
             String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
             if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(JaymosPowers.MOD_ID)
-                    && java.util.Set.of("ice_auger", "rod_pod", "crab_pot", "keepnet", "trophy_plaque", "fishers_journal").contains(path)) {
+                    && java.util.Set.of("ice_auger", "rod_pod", "crab_pot", "keepnet", "trophy_plaque").contains(path)) {
                 lines.add(Math.min(1, lines.size()), Component.translatable("tooltip.jaymospowers." + path).withStyle(ChatFormatting.GRAY));
             }
             if (info != null && info.alive(Minecraft.getInstance().level == null ? 0L : Minecraft.getInstance().level.getGameTime())) {
