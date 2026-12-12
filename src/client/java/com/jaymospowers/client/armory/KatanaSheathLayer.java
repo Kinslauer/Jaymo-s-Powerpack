@@ -32,12 +32,12 @@ import net.minecraft.world.item.Items;
 /**
  * (Kinslauer's pick, 2026-12-12: "a real scabbard at the hip. The blade stays hidden in it until you cut.") Whoever holds a
  * katana wears its scabbard at the hip of the other side, hung as {@link BodyWeaponsLayer} hangs a sword from the belt.
- * In the Iai stance, while the blade is home ({@code KatanaForms#SHEATHED} for a player; for an NPC, a while after its
- * last swing), the hand is drawn empty and the scabbard with its hilt; once it is out, the empty scabbard.
+ * In the Iai stance, while the blade is home ({@code KatanaForms#SHEATHED} for a player; for an NPC, out of a fight),
+ * the hand is drawn empty and the scabbard with its hilt; once it is out, the empty scabbard.
  */
 public final class KatanaSheathLayer {
 	// ===== the knobs ================================================================================================
-	/** An NPC in Iai keeps its blade out this long after a swing (ticks). */
+	/** An NPC in Iai keeps its blade out this long after it leaves a fight (ticks). */
 	static final int NPC_OUT_TICKS = 30;
 	// ================================================================================================================
 
@@ -49,7 +49,7 @@ public final class KatanaSheathLayer {
 	}
 
 	static final RenderStateDataKey<Shown> KEY = RenderStateDataKey.create(() -> "jaymospowers:katana_saya");
-	/** When each NPC last swung (client game time). */
+	/** When each NPC was last seen fighting (client game time). */
 	private static final Map<LivingEntity, Long> SWUNG = new WeakHashMap<>();
 
 	private KatanaSheathLayer() {
@@ -105,17 +105,24 @@ public final class KatanaSheathLayer {
 		}
 	}
 
-	/** Whether {@code entity}'s blade is in its scabbard just now (it is in the Iai stance). */
+	/**
+	 * Whether {@code entity}'s blade is in its scabbard just now (it is in the Iai stance): a player's as the server says,
+	 * an NPC's once it has been out of a fight (not aggressive) for {@link #NPC_OUT_TICKS}.
+	 */
 	private static boolean home(LivingEntity entity) {
-		if (entity.swinging || entity.isUsingItem()) {
-			SWUNG.put(entity, entity.level().getGameTime());
+		if (entity.isUsingItem()) {
 			return false;
 		}
 		if (entity instanceof Player player) {
 			return KatanaForms.sheathed(player);
 		}
+		long now = entity.level().getGameTime();
+		if (entity instanceof net.minecraft.world.entity.Mob mob && mob.isAggressive()) {
+			SWUNG.put(entity, now);
+			return false;
+		}
 		Long swung = SWUNG.get(entity);
-		return swung == null || entity.level().getGameTime() - swung > NPC_OUT_TICKS;
+		return swung == null || now - swung > NPC_OUT_TICKS;
 	}
 
 	static final class Layer<S extends HumanoidRenderState> extends RenderLayer<S, HumanoidModel<S>> {
