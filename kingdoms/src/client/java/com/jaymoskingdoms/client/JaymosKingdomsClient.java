@@ -241,6 +241,9 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		SkillScreen.register();
 		// 0.7.220: players' job titles (over their heads and in the tab list)
 		JobTitles.register();
+		// Esc on character creation opens the pause menu, and the screen comes back after it (first, so the screen that
+		// was up comes back before the screens' own ticks open them anew)
+		CreationPause.register();
 		// 0.6.0: the class screen (on first joining, and after a Writ of Rebirth)
 		ClassScreen.register();
 		HeritageScreen.register();
