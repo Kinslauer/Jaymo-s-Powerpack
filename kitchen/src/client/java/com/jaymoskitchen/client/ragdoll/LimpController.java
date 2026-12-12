@@ -72,12 +72,12 @@ public final class LimpController {
 	 * Andy (2026-12-12): "our tekken getup option work should extend to players too ... it should actually let me roll
 	 * straight to my feet, and the other options as well". Down, once the body has about stopped tumbling (as for the
 	 * hurry), or early in the rise, a player picks how they get up ({@code GetUp.choose}): the Guard key (F; Andy, "our
-	 * guard is F in reason") comes up behind the guard; Attack is the rising middle kick, Shift + Attack the low kick; Jump
-	 * is the spring kick. Holding Back keeps them down (until the longest limp), and Back + Attack there is the toe kick
+	 * guard is F in reason") comes up behind the guard; Use is the rising middle kick (Andy: "move middle kicks to right
+	 * click now"), Shift + Attack the low kick; Jump is the spring kick. Holding Back keeps them down (until the longest limp), and Back + Attack there is the toe kick
 	 * from the floor. The roll to the feet is the dodge key's own move (Andy: "the alt dodge should be what plays so it
 	 * doesnt overlap"): it stands them at once and the pack's dodge plays from there ({@link #stand}).
 	 */
-	private static boolean guardWas, attackWas, jumpWas, dodgeWas;
+	private static boolean guardWas, useWas, attackWas, jumpWas, dodgeWas;
 	/** Whether the body had about stopped tumbling last tick, with nothing else holding it (so they may get up as they like). */
 	private static boolean lastReady;
 	/** Ticks until the next toe kick from the floor may go ({@code RiseMoves.FLOOR_GAP}). */
@@ -210,14 +210,16 @@ public final class LimpController {
 		Input keys = player.input.keyPresses;
 		boolean stay = free && keys.backward();
 		// a ground option is a press, not a hold (so the press that floored you, or a held key, doesn't pick one)
-		boolean guardDown = free && guardKeyDown();
+		boolean guardDown = free && guardKeyDown(), useDown = free && minecraft.options.keyUse.isDown();
 		boolean attackDown = free && minecraft.options.keyAttack.isDown(), jumpDown = free && minecraft.options.keyJump.isDown();
 		boolean attackPress = attackDown && !attackWas;
 		int option = guardDown && !guardWas ? GetUp.GUARD
+			: useDown && !useWas ? GetUp.MID
 			: jumpDown && !jumpWas ? GetUp.SPRING
-			: attackPress && !stay ? (minecraft.options.keyShift.isDown() ? GetUp.LOW : GetUp.MID)
+			: attackPress && !stay && minecraft.options.keyShift.isDown() ? GetUp.LOW
 			: GetUp.PLAIN;
 		guardWas = guardDown;
+		useWas = useDown;
 		attackWas = attackDown;
 		jumpWas = jumpDown;
 		if (floorWait > 0) {
