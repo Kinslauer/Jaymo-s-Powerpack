@@ -12,6 +12,13 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.ArmorModelSet;
+import net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -75,6 +82,8 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		boolean crushed;
 		float age;
 		final AvatarRenderState avatar = new AvatarRenderState();
+		/** A dead player's armour, drawn on the body so it lies and swings with it: feet, legs, chest, head. */
+		final ItemStack[] worn = {ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY};
 		/** (0.4.39) Ragdoll physics (see Flop): drawn tipped to the ground, bounced up, and still swinging into place. */
 		float anchorX, anchorY, anchorZ;
 		final Quaternionf tilt = new Quaternionf();
@@ -131,11 +140,29 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 
 	private final PlayerModel wide;
 	private final PlayerModel slim;
+	/**
+	 * A dead player's armour, on Kitchen's own layers (as the body is), so animation packs that move a standing player's
+	 * armour (Fresh Animations) leave it lying with the body.
+	 */
+	public static final ArmorModelSet<ModelLayerLocation> PLAYER_ARMOUR = new ArmorModelSet<>(
+		new ModelLayerLocation(JaymosKitchen.id("player_corpse"), "helmet"), new ModelLayerLocation(JaymosKitchen.id("player_corpse"), "chestplate"),
+		new ModelLayerLocation(JaymosKitchen.id("player_corpse"), "leggings"), new ModelLayerLocation(JaymosKitchen.id("player_corpse"), "boots"));
+	/** Drawn chest first, then legs, feet and head, as the game draws a player's armour. */
+	private static final EquipmentSlot[] ARMOUR_ORDER = {EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.HEAD};
+	private final ArmorModelSet<HumanoidModel<AvatarRenderState>> armour;
+	private final EquipmentLayerRenderer equipment;
 
 	public CorpseRenderer(EntityRendererProvider.Context context) {
 		super(context);
 		this.wide = new PlayerModel(context.bakeLayer(PLAYER_BODY), false);
 		this.slim = new PlayerModel(context.bakeLayer(PLAYER_BODY_SLIM), true);
+		this.armour = ArmorModelSet.bake(PLAYER_ARMOUR, context.getModelSet(), HumanoidModel::new);
+		this.equipment = context.getEquipmentRenderer();
+	}
+
+	/** A player's armour pieces, as the game builds them, for {@link #PLAYER_ARMOUR}. */
+	public static ArmorModelSet<LayerDefinition> playerArmour() {
+		return HumanoidModel.createArmorMeshSet(new CubeDeformation(0.5F), new CubeDeformation(1.0F)).map(mesh -> LayerDefinition.create(mesh, 64, 32));
 	}
 
 	/** The player model, as vanilla builds it (LayerDefinitions), for {@link #PLAYER_BODY}. */
@@ -608,6 +635,9 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 		avatar.setData(Limp.KEY, null);
 		avatar.setData(Pinned.KEY, null);
 		avatar.nameTag = null;
+		// (Vanilla+) the armour they died in, lying and swinging with the body
+		ItemStack[] worn = corpse.wornArmour();
+		System.arraycopy(worn, 0, state.worn, 0, state.worn.length);
 		if (state.carried) {
 			avatar.setData(Limp.KEY, new Limp(corpse.swingBack(partialTicks), corpse.swingLeft(partialTicks)));
 		} else {
@@ -666,11 +696,30 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity, CorpseRenderer.
 			PlayerModel model = state.avatar.skin.model() == PlayerModelType.SLIM ? slim : wide;
 			collector.submitModel(model, state.avatar, poseStack, Dressed.texture(model, state.avatar, state.avatar.skin.body().texturePath()), state.lightCoords,
 				OverlayTexture.NO_OVERLAY, state.outlineColor);
+			submitArmour(state, poseStack, collector);
 			CorpseDressing.submit(state.avatar, model, poseStack, collector, state.lightCoords);
 		} else if (state.bodyRenderer != null) {
 			submitBody(state.bodyRenderer, state.body, poseStack, collector, camera);
 		}
 		poseStack.popPose();
+	}
+
+	/**
+	 * A dead player's armour, on the same pose as the body: every pose set on the body (ragdoll, limp, carried, lost parts)
+	 * is set on whatever model is drawn with its state, so the pieces go where the limbs go.
+	 */
+	private void submitArmour(State state, PoseStack poseStack, SubmitNodeCollector collector) {
+		for (EquipmentSlot slot : ARMOUR_ORDER) {
+			ItemStack stack = state.worn[slot.getIndex()];
+			Equippable equippable = stack.isEmpty() ? null : stack.get(DataComponents.EQUIPPABLE);
+			if (equippable == null || equippable.slot() != slot || equippable.assetId().isEmpty()) {
+				continue;
+			}
+			EquipmentClientInfo.LayerType type =
+				slot == EquipmentSlot.LEGS ? EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS : EquipmentClientInfo.LayerType.HUMANOID;
+			this.equipment.renderLayers(type, equippable.assetId().get(), this.armour.get(slot), state.avatar, stack, poseStack, collector,
+				state.lightCoords, null, state.outlineColor, 1);
+		}
 	}
 
 	/**
