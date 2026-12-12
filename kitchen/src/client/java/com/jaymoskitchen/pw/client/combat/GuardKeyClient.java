@@ -173,7 +173,15 @@ public final class GuardKeyClient {
 		boolean closeGuard = false;
 		// (Kingdoms' spirit-stands b6) with a mana spirit out F is its guard, in combat mode too
 		// (bare fists in combat mode raise Kitchen's own block: BareGuard)
-		boolean held = (down() && !waitRelease && (GuardKey.guards(player) || com.jaymoskitchen.pw.combat.BareGuard.can(player)
+		if (pressed() && CombatModeClient.active() && com.jaymoskitchen.pw.combat.GuardStances.stance(player) != com.jaymoskitchen.pw.combat.GuardStances.MID) {
+			// (every raise starts in the middle, Andy 2026-12-12: "you can always repull guard to get a middle block")
+			com.jaymoskitchen.pw.combat.GuardStances.set(player, com.jaymoskitchen.pw.combat.GuardStances.MID);
+			if (ClientPlayNetworking.canSend(com.jaymoskitchen.pw.combat.GuardStances.Step.TYPE)) {
+				ClientPlayNetworking.send(new com.jaymoskitchen.pw.combat.GuardStances.Step(com.jaymoskitchen.pw.combat.GuardStances.MID));
+			}
+		}
+		boolean held = (down() && !waitRelease && !com.jaymoskitchen.pw.combat.Guard.windLocked(player)
+			&& (GuardKey.guards(player) || com.jaymoskitchen.pw.combat.BareGuard.can(player)
 			|| com.jaymoskitchen.pw.compat.KingdomsCompat.spiritOut(player))
 			&& !powerOwns(player) || closeGuard)
 			&& minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()

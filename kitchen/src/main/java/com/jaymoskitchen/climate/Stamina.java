@@ -182,6 +182,30 @@ public final class Stamina {
 		return true;
 	}
 
+	/**
+	 * A blow stopped on a raised guard (Andy, Vanilla+ 2026-12-12: "middle block should defend against everything only
+	 * taking from your stamina (wind) and dropping your guard till it restores when empty"): {@code cost} of wind spent.
+	 * Short of that, what's left goes, you're winded ({@link #windOut}) and false comes back: the guard drops and stays
+	 * down while you're winded ({@code pw.combat.Guard#windLocked}). True without the stamina rule, in creative or
+	 * spectator. With Jaymo's Powers it's {@link #spend} (its stamina decides).
+	 */
+	public static boolean guard(ServerPlayer player, float cost) {
+		if (spend(player, cost)) {
+			return true;
+		}
+		if (MERGED) {
+			return false;
+		}
+		State state = STATES.computeIfAbsent(player.getUUID(), id -> new State());
+		if (!state.winded) {
+			windOut(player, state);
+		}
+		state.rested = 0;
+		// (synced now, so the guard comes down on both sides at once)
+		player.setAttached(WIND, new Wind(0.0F, MAX * player.getFoodData().getFoodLevel() / 20.0F, true));
+		return false;
+	}
+
 	/** The rule switched off: no wind kept, nothing winded. */
 	static void clear(ServerPlayer player) {
 		STATES.remove(player.getUUID());
