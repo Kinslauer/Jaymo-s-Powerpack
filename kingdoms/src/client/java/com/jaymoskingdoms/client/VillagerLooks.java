@@ -153,6 +153,14 @@ public final class VillagerLooks {
 
 		@Override
 		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S state, float yRot, float xRot) {
+			// the head and arms as they'll be drawn, so the halo, horns, scar, fins and a Bio-built's form stay on them: gone from a body that lost them, at rest on a
+			// severed head (LostParts; an MCA body copies its pose and what shows from this model)
+			try (LostParts.Held held = LostParts.settle(this.getParentModel(), state)) {
+				this.draw(poseStack, collector, lightCoords, state, yRot, xRot);
+			}
+		}
+
+		private void draw(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S state, float yRot, float xRot) {
 			Look look = state.getData(KEY);
 			boolean form = state.getData(BioForms.KEY) != null;
 			if (look == null && !form || state.isInvisible) {

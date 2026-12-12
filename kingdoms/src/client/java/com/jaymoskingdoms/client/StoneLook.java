@@ -129,17 +129,20 @@ public final class StoneLook {
 			if (glow != null && !has(glow)) {
 				glow = null;
 			}
-			boolean head = posed.head.visible && !HairCover.covered(state);
-			boolean arms = state.chestEquipment.isEmpty() && !PowersCover.body(state);
-			if (head) {
-				part(poseStack, collector, lightCoords, posed.head, form.getChild("head"), tex, glow);
-			}
-			if (arms) {
-				if (posed.rightArm.visible) {
-					part(poseStack, collector, lightCoords, posed.rightArm, form.getChild("right_arm"), tex, glow);
+			// the head and arms as they'll be drawn: lost ones hidden, a severed one at rest (LostParts)
+			try (LostParts.Held held = LostParts.settle(posed, state)) {
+				boolean head = posed.head.visible && !HairCover.covered(state);
+				boolean arms = state.chestEquipment.isEmpty() && !PowersCover.body(state);
+				if (head) {
+					part(poseStack, collector, lightCoords, posed.head, form.getChild("head"), tex, glow);
 				}
-				if (posed.leftArm.visible) {
-					part(poseStack, collector, lightCoords, posed.leftArm, form.getChild("left_arm"), tex, glow);
+				if (arms) {
+					if (posed.rightArm.visible) {
+						part(poseStack, collector, lightCoords, posed.rightArm, form.getChild("right_arm"), tex, glow);
+					}
+					if (posed.leftArm.visible) {
+						part(poseStack, collector, lightCoords, posed.leftArm, form.getChild("left_arm"), tex, glow);
+					}
 				}
 			}
 		}
