@@ -42,6 +42,11 @@ public final class Leap {
 	private Leap() {
 	}
 
+	/** The server stopped: the next world opened has its own clock. */
+	static void forget() {
+		LAST.clear();
+	}
+
 	/** Whether {@code player} is in a leap's dive in the air (any side, from the synced pose). */
 	public static boolean diving(Player player) {
 		if (player.level().isClientSide() && player.getId() == localId && player.level().getGameTime() - localAt < POSE_TICKS && !player.onGround()) {

@@ -47,6 +47,11 @@ public final class Breach {
 	private Breach() {
 	}
 
+	/** The server stopped: the next world opened has its own clock. */
+	static void forget() {
+		LAST.clear();
+	}
+
 	/** Whether {@code player} breached within the last {@code ticks} ticks (server). */
 	public static boolean recent(ServerPlayer player, int ticks) {
 		Long last = LAST.get(player.getUUID());
