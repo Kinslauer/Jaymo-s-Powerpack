@@ -4140,3 +4140,11 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - **Kingdoms**: eating a settlement's dead in its land counts as grave robbing, a crime if seen.
 - Classes: `corpse/RawEating` (new), `corpse/CorpseMenu` (the row), `corpse/CorpseEntity` (the Vanilla+ tap, `takeOne`, `resetBites`, `tearApart` without the leftover flesh), `corpse/Scavengers` (the bite's look and sound shared as `chew`/`partOff`), `corpse/Gnawing` and client `corpse/GnawPose` (the one-knee pose), `stomach/RawFood` (`sicken`).
 - Built in CI; not played.
+
+## 0.8.58 (2026-12-12): Over-the-shoulder camera (#3201)
+
+- F7 puts the view over your shoulder; F7 again goes back to first person. F5 still cycles the game's own views.
+- O swaps shoulders, and the view moves to the other shoulder by itself while a wall is close on your side.
+- The crosshair shows over the shoulder and sits where your aim lands.
+- The view pulls in at walls, and your body turns see-through when the camera is right on top of you.
+- Stands aside when Shoulder Surfing Reloaded is installed.
