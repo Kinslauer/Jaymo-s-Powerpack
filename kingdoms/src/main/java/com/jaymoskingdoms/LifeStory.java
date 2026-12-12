@@ -351,6 +351,12 @@ public final class LifeStory {
 	 */
 	static final java.util.Map<Start, Terms> TERMS = new java.util.EnumMap<>(Start.class);
 
+	/** Whether {@code road} is marked Hard, Very Hard or Cruel. */
+	static boolean hard(Start road) {
+		Terms terms = TERMS.get(road);
+		return terms != null && (terms.mark() == Mark.HARD || terms.mark() == Mark.VERY_HARD || terms.mark() == Mark.CRUEL);
+	}
+
 	static {
 		TERMS.put(Start.VILLAGE, new Terms(Mark.EASY, VILLAGE_SILVER));
 		TERMS.put(Start.SWORN, new Terms(Mark.EASY, 0));
@@ -2136,8 +2142,13 @@ public final class LifeStory {
 		RAGS_ONLY = Flaws.rags(player);
 		try {
 			kit(player, start, landed, raised, cls, option, roadRealm, random);
-			// (0.7.649) Andy: "everyone spawns with a journal now", whatever the start (rags, chains and all)
-			Journal.handOut(player);
+			// (Andy's picks) the journal worn in the charm slot, except on a road marked Hard, Very Hard or Cruel (fate goes by
+			// the road it landed on): those start with none and craft their own
+			if (hard(landed)) {
+				Journal.withhold(player);
+			} else {
+				Journal.handOut(player);
+			}
 			// (0.7.503) and the medicine that road would have left them (StoryMeds: a full satchel for the sworn, none at rock bottom)
 			for (ItemStack meds : StoryMeds.of(player, start, landed, cls)) {
 				give(player, meds);

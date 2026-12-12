@@ -14427,3 +14427,12 @@ Several powers could crash the server when one of their moves set off another in
   it. The check now only looks at sides whose land is made and loaded; water by blue ice in land not made yet freezes
   the next time it's placed.
 - `IceCaves.freezeOnBlueIce`. Built; not played.
+
+## 0.33.50 (2026-12-12): The fish log moves into the Traveller's Journal (#3212)
+
+- **Fisher's Journal gone**: the item, its recipe and its own screen are removed. Your catches, bests, scraps, legends and contests were always kept on you (FishLog), so nothing is lost.
+- **Read it in the Traveller's Journal**: Kingdoms' journal shows the log on its new Bestiary tab, which asks Powers for it as pages (`FishLog.journalNotes`): the fish a scrap told of but not yet caught first (newest scrap first), then a page on your fishing (kinds caught, legends, contests), then each kind caught with its count, best, bait, water, hours and any scrap's hint.
+- **No Angler needed** to read it (Andy's pick: Angler still unlocks proper rods and selling by weight).
+- Reading a torn scrap now says it goes into your journal's Bestiary.
+- Classes: FishLog, FishingReal, FishingRealClient (client JournalScreen removed); tools/gen_fishing_species.py no longer draws the old book.
+- Built in CI; not played.

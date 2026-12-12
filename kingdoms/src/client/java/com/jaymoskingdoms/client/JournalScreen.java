@@ -54,9 +54,9 @@ final class JournalScreen extends Screen {
 	static final int DEFAULT_ZOOM = 2;
 	static final int COLOR_TEXT = Ui.TEXT, COLOR_DIM = Ui.DIM, COLOR_ROYAL = 0xFFFF6A50, COLOR_GOLD = Ui.GOLD, COLOR_DONE = 0xFF66EE66,
 		COLOR_PARCHMENT = Ui.PAPER, COLOR_HATED = 0xFFE04040;
-	static final int QUESTS = 0, MAP = 1, REPUTATION = 2, STORIES = 3, PAST = 4, CASEBOOK = 5, PEOPLE = 6, PLACES = 7, SECRETS = 8;
+	static final int QUESTS = 0, MAP = 1, REPUTATION = 2, STORIES = 3, PAST = 4, CASEBOOK = 5, PEOPLE = 6, PLACES = 7, SECRETS = 8, BESTIARY = 9;
 	/** The pages' tabs, in order; the first three have their icons in {@link #TAB_ICONS}, the rest show an item. */
-	private static final String[] TABS = {"quests", "map", "reputation", "stories", "past", "casebook", "people", "places", "secrets"};
+	private static final String[] TABS = {"quests", "map", "reputation", "stories", "past", "casebook", "people", "places", "secrets", "bestiary"};
 	/** A tab shown by its icon alone (when the names don't all fit, every tab but the open one): its width (px). */
 	static final int TAB_ICON_W = 24;
 	/** A tab's width beside its name (icon and edges), the gap between two tabs, and the size of a quest's pin (px). */
@@ -299,7 +299,7 @@ final class JournalScreen extends Screen {
 			case STORIES -> book.stories().size() - storyRows();
 			case PAST -> pastMaxScroll();
 			case CASEBOOK -> Math.max(JournalClient.casebook.clues().size(), JournalClient.casebook.faces().size()) - casebookRows();
-			case PEOPLE, PLACES, SECRETS -> notes().size() - storyRows();
+			case PEOPLE, PLACES, SECRETS, BESTIARY -> notes().size() - storyRows();
 			default -> (int)book.places().stream().filter(Journal.Place::rated).count() - repRows();
 		};
 		scroll = Mth.clamp(scroll - (int)Math.signum(scrollY), 0, Math.max(0, rows));
@@ -386,7 +386,7 @@ final class JournalScreen extends Screen {
 			}
 			case PAST -> Component.translatable("journal.jaymoskingdoms.sub.past", book.past().size());
 			case CASEBOOK -> Component.translatable("journal.jaymoskingdoms.sub.casebook", JournalClient.casebook.clues().size(), JournalClient.casebook.faces().size());
-			case PEOPLE, PLACES, SECRETS -> Component.translatable("journal.jaymoskingdoms.sub." + TABS[page], notes().size());
+			case PEOPLE, PLACES, SECRETS, BESTIARY -> Component.translatable("journal.jaymoskingdoms.sub." + TABS[page], notes().size());
 			default -> Component.translatable("journal.jaymoskingdoms.sub.quests", book.entries().size());
 		};
 		Ui.line(graphics, this.font, sub, x + 28, y + 18, w - 36, COLOR_DIM);
@@ -399,7 +399,7 @@ final class JournalScreen extends Screen {
 			case STORIES -> stories(graphics, x, bodyTop, mouseX, mouseY);
 			case PAST -> past(graphics, x, bodyTop, mouseX, mouseY);
 			case CASEBOOK -> casebook(graphics, x, bodyTop, mouseX, mouseY);
-			case PEOPLE, PLACES, SECRETS -> crumbs(graphics, x, bodyTop, mouseX, mouseY);
+			case PEOPLE, PLACES, SECRETS, BESTIARY -> crumbs(graphics, x, bodyTop, mouseX, mouseY);
 			default -> quests(graphics, x, bodyTop, mouseX, mouseY);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
@@ -436,14 +436,15 @@ final class JournalScreen extends Screen {
 			case PEOPLE -> Items.NAME_TAG;
 			case PLACES -> Items.COMPASS;
 			case SECRETS -> Items.PAPER;
+			case BESTIARY -> Items.FISHING_ROD;
 			default -> Items.CLOCK;
 		});
 	}
 
-	// ---- people, places, secrets -----------------------------------------------------------------------------------------
+	// ---- people, places, secrets, bestiary -------------------------------------------------------------------------------
 
 	private boolean crumbsPage() {
-		return page == PEOPLE || page == PLACES || page == SECRETS;
+		return page == PEOPLE || page == PLACES || page == SECRETS || page == BESTIARY;
 	}
 
 	/** The notes on this page ({@link Crumbs}): {@link #PEOPLE} is page 0 of theirs. */
@@ -510,8 +511,9 @@ final class JournalScreen extends Screen {
 		int px = storyTextX(), pw = x + w - 6 - px;
 		Ui.well(graphics, px - 1, top - 1, pw + 2, h);
 		Ui.line(graphics, this.font, shown.name(), px + 5, top + 4, pw - 10, COLOR_TEXT);
+		// (the Bestiary's pages are written fresh, so no day: a fish's best catch carries its own)
 		Component sub = shown.pos().map(p -> (Component)Component.translatable("journal.jaymoskingdoms.crumbs.at", p.getX(), p.getZ()))
-			.orElse(shown.day() > 0L ? Component.translatable("journal.jaymoskingdoms.crumbs.day", shown.day()) : Component.empty());
+			.orElse(shown.day() > 0L && page != BESTIARY ? Component.translatable("journal.jaymoskingdoms.crumbs.day", shown.day()) : Component.empty());
 		Ui.line(graphics, this.font, sub, px + 5, top + 14, pw - 10, COLOR_DIM);
 		Ui.rule(graphics, px + 4, px + pw - 4, top + STORY_HEAD - 5);
 		if (crumbWrapped != crumb || crumbWrappedPage != page) {

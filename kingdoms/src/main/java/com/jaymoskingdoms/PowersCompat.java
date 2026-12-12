@@ -1899,6 +1899,59 @@ public final class PowersCompat {
 		}
 	}
 
+	/** Powers' {@code Baubles.worn}, {@code Baubles.setWorn}, {@code Baubles.fits} and the charm slot's index. */
+	private static java.lang.invoke.@Nullable MethodHandle charmWorn, charmSet, charmFits;
+	private static int charmSlot = -1;
+	private static boolean lookedForCharm;
+
+	/**
+	 * Puts {@code stack} in {@code player}'s Jaymo's Powers charm slot if that slot is empty and takes it. False (and
+	 * nothing done) when it's taken, the stack doesn't fit, or there's no Powers.
+	 */
+	public static boolean wearCharm(net.minecraft.server.level.ServerPlayer player, net.minecraft.world.item.ItemStack stack) {
+		if (!lookedForCharm) {
+			lookedForCharm = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					Class<?> baubles = Class.forName("com.jaymospowers.baubles.Baubles");
+					var lookup = java.lang.invoke.MethodHandles.publicLookup();
+					charmWorn = lookup.findStatic(baubles, "worn", java.lang.invoke.MethodType.methodType(java.util.List.class, Player.class));
+					charmSet = lookup.findStatic(baubles, "setWorn", java.lang.invoke.MethodType.methodType(void.class,
+						net.minecraft.server.level.ServerPlayer.class, java.util.List.class));
+					charmFits = lookup.findStatic(baubles, "fits", java.lang.invoke.MethodType.methodType(boolean.class, int.class,
+						net.minecraft.world.item.ItemStack.class));
+					Object[] slots = (Object[])baubles.getField("SLOTS").get(null);
+					for (int i = 0; i < slots.length; i++) {
+						if (slots[i] instanceof Enum<?> kind && kind.name().equals("CHARM")) {
+							charmSlot = i;
+							break;
+						}
+					}
+				} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+					JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' charm slot (older Powers?)", e);
+					charmWorn = null;
+				}
+			}
+		}
+		if (charmWorn == null || charmSet == null || charmFits == null || charmSlot < 0) {
+			return false;
+		}
+		try {
+			@SuppressWarnings("unchecked")
+			java.util.List<net.minecraft.world.item.ItemStack> worn = new java.util.ArrayList<>(
+				(java.util.List<net.minecraft.world.item.ItemStack>)charmWorn.invoke(player));
+			if (charmSlot >= worn.size() || !worn.get(charmSlot).isEmpty() || !(boolean)charmFits.invoke(charmSlot, stack)) {
+				return false;
+			}
+			worn.set(charmSlot, stack);
+			charmSet.invoke(player, worn);
+			return true;
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't wear a charm", e);
+			return false;
+		}
+	}
+
 	/** Powers' {@code Smell.smell(Player)}. */
 	/** Powers' {@code Stance.low(Player)}: the stance wheel's low crouch. */
 	private static java.lang.invoke.@Nullable MethodHandle lowOf;
@@ -8217,5 +8270,36 @@ public final class PowersCompat {
 				JaymosKingdoms.LOGGER.debug("Powers' StrangerGift.corruptGift failed: {}", e.toString());
 			}
 		}
+	}
+
+	/** Powers' {@code FishLog.journalNotes(ServerPlayer)}, looked up once (null without Powers). */
+	private static java.lang.invoke.@Nullable MethodHandle fishNotes;
+	private static boolean lookedForFish;
+
+	/**
+	 * The fish log Powers keeps for {@code player}, as pages for the journal's Bestiary tab: each {@code {String key,
+	 * Component name, List<Component> lines, Long day}}, {@code day} above 0 for a kind caught. Empty without Powers.
+	 */
+	@SuppressWarnings("unchecked")
+	public static java.util.List<Object[]> fishNotes(net.minecraft.server.level.ServerPlayer player) {
+		if (!lookedForFish) {
+			lookedForFish = true;
+			if (FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					fishNotes = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.fishing.FishLog"), "journalNotes",
+						java.lang.invoke.MethodType.methodType(java.util.List.class, net.minecraft.server.level.ServerPlayer.class));
+				} catch (ReflectiveOperationException | LinkageError e) {
+					fishNotes = null;
+				}
+			}
+		}
+		if (fishNotes != null) {
+			try {
+				return (java.util.List<Object[]>)fishNotes.invoke(player);
+			} catch (Throwable t) {
+				// (no fish pages, then)
+			}
+		}
+		return java.util.List.of();
 	}
 }
