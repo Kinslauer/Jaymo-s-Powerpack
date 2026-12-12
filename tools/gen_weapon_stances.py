@@ -584,6 +584,61 @@ def transitions(name):
 LOOPS = {"idle": True, "enter": "play_once", "recover": "hold_on_last_frame", "parry_1": "play_once", "parry_2": "play_once"}
 
 
+# ---- the katana's two stances (2026-12-12) -----------------------------------------------------------------------------
+# Kinslauer's picks (katana stances page): the grip picks the stance. One hand is Iai, the blade kept in its scabbard at
+# the left hip and every blow drawn from it (KatanaForms); two hands is Kendo, chudan by default and jodan, gedan, hasso
+# and waki on the kata key. Ideas from iaido's mae (nukitsuke, kirioroshi, chiburi, noto) and kendo's five kamae; the
+# poses are our own. Both stand right foot forward, square to the foe.
+KENDO = {
+    "waist": ([0.0, -3.0, 0.0], [0.0, -0.2, 0.6]), "body": ([0.0, -2.0, 0.0], [0.0, 0.0, 0.0]),
+    "rightLeg": ([-6.0, 4.0, 1.5], [0.0, -0.2, -0.9]), "leftLeg": ([8.0, -4.0, -2.0], [0.0, -0.2, 1.6]),
+}
+IAI = turned(KENDO, yaw=8.0, lean=-4.0)
+KATANA = ("iai", "kendo_chudan", "kendo_jodan", "kendo_gedan", "kendo_hasso", "kendo_waki")
+# the right hand on the hilt at the left hip, the left hand on the scabbard's mouth; the blade lies back in the scabbard
+IAI_REST = dict(right=(0.65, 0.75, -0.25), item=(0.3, 0.35, 0.9), left=(-0.05, 0.95, -0.3))
+# the guard: the blade half out across the body, the left hand still at the scabbard (the half-drawn block)
+IAI_GUARD = dict(right=(0.35, 0.35, -0.9), item=(1.0, -0.15, -0.25), left=(-0.05, 0.95, -0.3))
+stance("iai", IAI, aim(IAI, **IAI_REST), aim(IAI, **IAI_GUARD),
+       "iaido's mae (our own poses): the hand on the hilt at the hip, the blade half drawn to block")
+# both hands on the hilt, the left at its end (along -3: below the right hand); the block is the same raised uke for all five
+KENDO_BLOCK = dict(right=(-0.15, 0.3, -0.95), item=(0.5, -0.75, -0.4), along=-3)
+KAMAE = {
+    # chudan: the hands a fist before the navel, the point at the throat
+    "chudan": dict(right=(-0.05, 0.75, -0.65), item=(0.05, -0.35, -1.0), along=-3),
+    # jodan: raised over the head, the blade back and up
+    "jodan": dict(right=(-0.1, -0.95, -0.3), item=(0.0, -0.5, 0.85), along=-3),
+    # gedan: the point dropped to the foe's knee
+    "gedan": dict(right=(-0.05, 0.85, -0.5), item=(0.05, 0.65, -0.75), along=-3),
+    # hasso: the hilt by the right shoulder, the blade upright
+    "hasso": dict(right=(-0.25, -0.1, -1.0), item=(0.1, -1.0, 0.25), along=-3),
+    # waki: the blade hidden behind on the right, the point down and back
+    "waki": dict(right=(-0.35, 0.8, 0.3), item=(-0.2, 0.4, 1.0), along=-3),
+}
+for _k, _arms in KAMAE.items():
+    stance("kendo_" + _k, KENDO, aim(KENDO, **_arms), aim(KENDO, **KENDO_BLOCK),
+           "kendo's %s no kamae (our own pose)" % _k)
+# the windup: Iai's hand grips and the hips coil; Kendo's hands go up (furikaburi). The follow-through: Iai's arm out to
+# the right after the draw cut, Kendo's hands forward and down after the strike
+TRANSITIONS["iai"] = ((20, 4, 0), dict(right=(0.7, 0.7, -0.1), item=(0.6, 0.2, 0.8)),
+                      (-25, -6, 0), dict(right=(-0.85, 0.1, -0.5), item=(-1.0, 0.05, -0.2)))
+for _k in KAMAE:
+    TRANSITIONS["kendo_" + _k] = ((5, 6, 0), dict(right=(-0.1, -1.0, -0.2), item=(0.0, -0.4, 0.9), along=-3),
+                                  (-5, -8, 0), dict(right=(-0.05, 0.3, -1.0), item=(0.0, 0.1, -1.0), along=-3))
+# the parries: Iai turns the blow on the half-drawn blade, high or low; Kendo sweeps it up (suriage) or across
+PARRIES["iai"] = (((-12, 3, 0), dict(right=(0.25, -0.4, -0.9), item=(1.0, -0.3, -0.2))),
+                  ((12, -2, 0), dict(right=(0.4, 0.55, -0.75), item=(0.9, 0.3, -0.3))))
+for _k in KAMAE:
+    PARRIES["kendo_" + _k] = (((-12, 3, 0), dict(right=(-0.15, 0.0, -1.0), item=(0.3, -0.9, -0.3), along=-3)),
+                              ((12, -2, 0), dict(right=(-0.2, 0.45, -0.85), item=(-0.5, -0.5, -0.7), along=-3)))
+# the guard on its line: high over the head, low before the shins
+GUARD_LINES["iai"] = (IAI, dict(right=(0.15, -0.9, -0.4), item=(1.0, -0.1, -0.2), left=(-0.05, 0.95, -0.3)),
+                      dict(right=(0.35, 0.75, -0.55), item=(0.8, 0.5, -0.3), left=(-0.05, 0.95, -0.3)))
+for _k in KAMAE:
+    GUARD_LINES["kendo_" + _k] = (KENDO, dict(right=(-0.15, -0.9, -0.45), item=(1.0, -0.1, -0.2), along=-3),
+                                  dict(right=(-0.1, 0.85, -0.5), item=(0.6, 0.6, -0.5), along=-3))
+
+
 # ---- writing -----------------------------------------------------------------------------------------------------------
 def keyed(frames):
     """Source-rig bones keyed by time, from a list of (seconds, keyframe)."""
@@ -700,6 +755,9 @@ def main():
         if clip in LOOPS:
             converted["loop"] = LOOPS[clip]
         for out in OUT_DIRS:
+            if out == OUT_DIRS[1] and any(name.startswith("fiery_%s_" % k) for k in KATANA):
+                # (Vanilla+ has no katanas)
+                continue
             CONVERT.write(os.path.join(out, name + ".json"), name, converted)
             count += 1
     print("%d clips, %d files written; %d Blockbench files in art/stances" % (len(names), count, write_art()))

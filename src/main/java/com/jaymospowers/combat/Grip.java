@@ -115,7 +115,9 @@ public final class Grip {
 		if (kind != Armed.Kind.TWO_HAND && kind != Armed.Kind.POLE) {
 			return false;
 		}
-		return body instanceof Player player ? player.isCreative() || KingdomsCompat.might(player) >= ONE_HAND_MIGHT : swapped(body);
+		// (a katana held in one hand is the Iai stance, there for anyone who knows the forms: KatanaForms)
+		return body instanceof Player player ? player.isCreative() || KingdomsCompat.might(player) >= ONE_HAND_MIGHT
+			|| KatanaForms.isKatana(body.getMainHandItem()) : swapped(body);
 	}
 
 	/** The grip {@code body}'s main hand weapon is held in just now, or null for no weapon. */

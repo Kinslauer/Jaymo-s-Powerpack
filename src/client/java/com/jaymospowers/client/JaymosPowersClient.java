@@ -173,6 +173,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.combat.FieryCombatClient.init();
 		com.jaymospowers.client.combat.PostureBar.init();
 		com.jaymospowers.client.combat.GrappleClient.init();
+		com.jaymospowers.client.combat.HiltLockClient.init();
 		com.jaymospowers.client.combat.GuardKeyClient.init();
 		com.jaymospowers.client.combat.WeaponThrowClient.init();
 		com.jaymospowers.client.combat.CritPunchClient.init();
@@ -352,6 +353,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.armory.GunHandling.init();
 		com.jaymospowers.client.armory.MusketSights.init();
 		com.jaymospowers.client.armory.BodyWeaponsLayer.init();
+		com.jaymospowers.client.armory.KatanaSheathLayer.init();
 		com.jaymospowers.client.rig.SteamHarnessLayer.init();
 		com.jaymospowers.client.armory.WeaponWheelScreen.register();
 		com.jaymospowers.client.armory.ToolbeltScreen.register();

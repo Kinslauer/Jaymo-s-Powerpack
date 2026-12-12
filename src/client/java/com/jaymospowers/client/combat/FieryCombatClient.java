@@ -148,6 +148,11 @@ public final class FieryCombatClient {
 				return new Clip("jaymospowers:fiery_rebound", action, pose.at(), 1.0F, 2,
 					entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
 			}
+			if (action.equals("blade_lock") || action.equals("lock_push") || action.equals("hiki_men") || action.equals("hiki_do")) {
+				// (2026-12-12) blade to blade (HiltLock): hilt to hilt, a push against it, and the winner's cut backing off
+				return new Clip("jaymospowers:" + action, action, pose.at(), 1.0F, 2,
+					entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
+			}
 			if (action.equals("stunned") || action.equals("recoil") || action.equals("clash_draw")) {
 				return new Clip("jaymospowers:fiery_stunned", action, pose.at(), action.equals("stunned") ? 1.0F : 1.5F, 2, false);
 			}
@@ -292,6 +297,10 @@ public final class FieryCombatClient {
 		// (a player's grip, or a master NPC's: unswapped it is the weapon's own)
 		com.jaymospowers.combat.Armed.Kind grip = Grip.kind(entity);
 		boolean both = grip == com.jaymospowers.combat.Armed.Kind.TWO_HAND || grip == com.jaymospowers.combat.Armed.Kind.POLE;
+		if (com.jaymospowers.combat.KatanaForms.isKatana(main)) {
+			// a katana's own two stances: Iai in one hand, Kendo (its guard) in both
+			return both ? "kendo_" + com.jaymospowers.combat.KatanaForms.kamae(entity) : "iai";
+		}
 		return switch (kind) {
 			case DAGGER -> both ? weapon : "dagger";
 			case CLAW -> "claw";

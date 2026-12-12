@@ -76,8 +76,9 @@ public final class FieryCombat {
 				feedback(victim, "hurt", taken);
 			}
 			if (source.getEntity() instanceof LivingEntity by && by != victim && source.getDirectEntity() == by) {
-				if (blocked) {
-					// (2026-12-12) turned by the guard: the blow bounces off and the attacker is left in the bind (Bind)
+				if (blocked && !HiltLock.met(by, victim)) {
+					// (2026-12-12) turned by the guard: the blow bounces off and the attacker is left in the bind (Bind);
+					// or, sword on sword with one pressing in, the blades lock (HiltLock)
 					Bind.met(by, victim);
 				}
 				if ((taken > 0.0F || blocked) && !Poise.handledNow(victim, by)) {

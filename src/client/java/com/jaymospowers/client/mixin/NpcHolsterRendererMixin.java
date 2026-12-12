@@ -19,5 +19,7 @@ abstract class NpcHolsterRendererMixin {
 		at = @At("TAIL"))
 	private void jaymospowers$holster(Mob entity, HumanoidRenderState state, float partialTicks, CallbackInfo ci) {
 		NpcHolsterClient.extract(entity, state, partialTicks);
+		// a katana's scabbard at the hip, and in Iai the hand empty while the blade is home
+		com.jaymospowers.client.armory.KatanaSheathLayer.extract(entity, state);
 	}
 }
