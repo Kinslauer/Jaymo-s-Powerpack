@@ -17,6 +17,7 @@ public final class KitchenCombatClient {
 		com.jaymoskitchen.pw.client.combat.GuardClient.init();
 		com.jaymoskitchen.pw.client.combat.FieryCombatClient.init();
 		com.jaymoskitchen.pw.client.combat.PostureBar.init();
+		com.jaymoskitchen.pw.client.StruggleKeys.register();
 		com.jaymoskitchen.pw.client.combat.GrappleClient.init();
 		com.jaymoskitchen.pw.client.combat.WeaponThrowClient.init();
 		// the air combo: the enemy step, the spring up after your launcher and the air dash

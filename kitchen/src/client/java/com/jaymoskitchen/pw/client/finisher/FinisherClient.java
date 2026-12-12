@@ -34,7 +34,7 @@ import net.minecraft.world.phys.EntityHitResult;
  * Andy (2026-12-02): "Executions should lock in the same way grabs do ... the input is definite enough that it doesnt need
  * the buffer loading bar anymore". The bars and the double click are gone: the server begins it as soon as attack is
  * held on someone you could finish ({@link Finishers#COMMIT_TICKS}), and letting go no longer calls it off. Being
- * executed yourself, each press of Sneak is a heave against the lock ({@link ExecutionLock.Struggle}), as out of a grapple.
+ * executed yourself, each press of jump, Sneak, a walk key or a swing at nothing is a heave against the lock ({@link ExecutionLock.Struggle}), as out of a grapple.
  * <p>
  * Andy (2026-12-12): "executions should be activated by pressing shift m1 in combat, this way you dont get accidental ones".
  * Executions are combat mode's here, so every one is Sneak with the press of attack, and begins on the press. A click at
@@ -85,14 +85,14 @@ public final class FinisherClient {
 	}
 
 	/**
-	 * Being executed (the lock's on you, {@link ExecutionLock#HELD}): each press of Sneak is a heave against it, sent to the
+	 * Being executed (the lock's on you, {@link ExecutionLock#HELD}): each press of jump, Sneak, a walk key or a swing at nothing is a heave against it, sent to the
 	 * server, which counts them, as out of a grapple.
 	 */
 	private static void struggle(Minecraft minecraft, @org.jspecify.annotations.Nullable LocalPlayer player) {
 		if (player == null || !ExecutionLock.locked(player)) {
 			return;
 		}
-		boolean heave = false;
+		boolean heave = com.jaymoskitchen.pw.client.StruggleKeys.pressed();
 		while (minecraft.options.keyShift.consumeClick()) {
 			heave = true;
 		}
