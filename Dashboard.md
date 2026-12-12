@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 22:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 22:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3227 Food waits 5 minutes before it starts to rot, and stacks with different dates join (Kitchen, 2026-12-12)
+- [ ] #3225 Dismemberment for Vanilla+: a blade takes heads, arms and legs off mobs (Kitchen, 2026-12-12)
 - [ ] #3224 Raw eating is for small birds and goes a mouthful at a time; bigger bones; a gore switch (Kitchen, 2026-12-12)
 - [ ] #3223 NPC animations keep showing after a blended change (Kingdoms, 2026-12-12)
 - [ ] #3222 Fiery Combat's stance and swings keep showing after a swing or a parry (Powers, 2026-12-12)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3164 place films: nearby places filmed together, smooth glide into your eyes (Kingdoms, 2026-12-11)
 - [ ] #3163 grave gnawer - flayed, crawling humanoid look (Kingdoms, 2026-12-11)
 - [ ] #3162 flesh chunks cut out of bodies, illager gibs come off right (Powers, Kitchen, 2026-12-11)
-- [ ] #3161 house commissions - a finished house is yours when its town falls (Kingdoms, 2026-12-11)
-- [ ] #3160 Villagers no longer pile into one block: one roof spot each at night, and anyone sharing a block is given room (Kingdoms, 2026-12-11)
-- …and 1367 older ones.
+- …and 1369 older ones.
 
 ## Health
 
