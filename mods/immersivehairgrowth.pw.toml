@@ -1,0 +1,13 @@
+name = "Immersive Hair Growth"
+filename = "immersive-hair-growth-1810536-9738266.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "788559fa5dc5a660525c4b3b56a01692f5af6050"
+url = "https://mediafilez.forgecdn.net/files/9738/266/immersivehairgrowth-0.6.0_Alpha.jar"
+
+[update]
+[update.curseforge]
+file-id = 9738266
+project-id = 1810536

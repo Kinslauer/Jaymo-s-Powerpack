@@ -1,0 +1,13 @@
+name = "Hold Drop to Throw KKP"
+filename = "hold-drop-to-throw-kkp-1812768-9973567.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "177d11755459f71262cbe99d934d24329d6e891e"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9973567
+project-id = 1812768

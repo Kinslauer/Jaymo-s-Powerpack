@@ -1,0 +1,8 @@
+name = "Luki's Grand Capitals"
+filename = "lukis-grand-capitals-1.1.3-jaymo-26.3.jar"
+side = "both"
+
+[download]
+url = "https://github.com/Kinslauer/jaymo-s-powerpack/releases/download/tester-pack-files/lukis-grand-capitals-1.1.3-jaymo-26.3-2aed3809a1f1.jar"
+hash-format = "sha256"
+hash = "d1ffe25a2b95656842161e9cb9f0fe25f0df3c3df859da75f8da38a9eccee0b9"

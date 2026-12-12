@@ -1,0 +1,13 @@
+name = "Flowing Fluids"
+filename = "flowing_fluids-2.0.3-26.3-fabric.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/s1I3BT95/versions/8BCPd7X9/flowing_fluids-2.0.3-26.3-fabric.jar"
+hash-format = "sha512"
+hash = "93fb69130f6c68249a1b6ccba109b2633af2e4d129f7a5ed970bc18689244c9f43102c58ca1dedafc7abb33b70bd1ecdc399427dd06e53e05441ee83714a0135"
+
+[update]
+[update.modrinth]
+mod-id = "s1I3BT95"
+version = "8BCPd7X9"

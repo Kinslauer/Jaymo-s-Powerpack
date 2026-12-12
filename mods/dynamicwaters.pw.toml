@@ -1,0 +1,8 @@
+name = "Dynamic Waters"
+filename = "dynamicwaters-13.1.1-26.3-jaymo.1.jar"
+side = "both"
+
+[download]
+url = "https://github.com/Kinslauer/jaymo-s-powerpack/releases/download/tester-pack-files/dynamicwaters-13.1.1-26.3-jaymo.1-34331e4d9543.jar"
+hash-format = "sha256"
+hash = "8cfea65b871b2f96626c67a2c8897958d9858c341b9823fa769a0a858c8a6128"

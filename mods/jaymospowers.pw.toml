@@ -1,0 +1,8 @@
+name = "Jaymo's Powers"
+filename = "jaymos-powers-0.33.68.jar"
+side = "both"
+
+[download]
+url = "https://github.com/Kinslauer/jaymo-s-powerpack/releases/download/tester-pack-files/jaymos-powers-0.33.68-65a42f462919.jar"
+hash-format = "sha256"
+hash = "c4b94d2462566f759a3cbbb8faaff0e72d3c0a191ae2282c2d602fb5888b4ae2"

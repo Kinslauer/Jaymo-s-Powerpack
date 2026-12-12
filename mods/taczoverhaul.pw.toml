@@ -1,0 +1,8 @@
+name = "TaCZ Overhaul"
+filename = "tacz-overhaul-2.1-26.3-jaymo.1.jar"
+side = "both"
+
+[download]
+url = "https://github.com/Kinslauer/jaymo-s-powerpack/releases/download/tester-pack-files/tacz-overhaul-2.1-26.3-jaymo.1-1a0b778e66a1.jar"
+hash-format = "sha256"
+hash = "58cf893eb27e08275635daab93aadc7d927cac51eb3eb9ff81e5871e74ece298"

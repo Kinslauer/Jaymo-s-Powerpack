@@ -1,0 +1,13 @@
+name = "Hearthstead: Biome Villages"
+filename = "hearthstead-biome-villages-1751072-9917945.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "11a33222b28fa9a4db52aef46d811fd21eee6e4d"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9917945
+project-id = 1751072

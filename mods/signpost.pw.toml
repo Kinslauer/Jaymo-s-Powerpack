@@ -1,0 +1,13 @@
+name = "signpost"
+filename = "signpost-fabric-26.3-2.04.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/twy9eWkt/versions/SyxI5JYt/signpost-fabric-26.3-2.04.1.jar"
+hash-format = "sha512"
+hash = "69e2743400338505e830f3a671b366a0865e914709de2656278d8a2d40dbd0af43f9d55f5c6b1c1625bb75cf1df38eac8994ae35a61d2051883eb888707c9634"
+
+[update]
+[update.modrinth]
+mod-id = "twy9eWkt"
+version = "SyxI5JYt"
