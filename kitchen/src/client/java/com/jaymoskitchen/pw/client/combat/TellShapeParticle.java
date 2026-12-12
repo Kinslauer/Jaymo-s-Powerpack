@@ -47,6 +47,8 @@ public final class TellShapeParticle extends SingleQuadParticle {
 	/** Where it starts, from its place (blocks; the across part along the camera's right), and where it is in its shape. */
 	private final Vec3 loose;
 	private final double across, up;
+	/** The line it shows ({@link GuardStances}): the crosshair cue forms the same shape ({@link #line}). */
+	private final int line;
 	/** Ticks of the gather before it sets solid. */
 	private final int gather;
 	private Vec3 anchor;
@@ -72,6 +74,7 @@ public final class TellShapeParticle extends SingleQuadParticle {
 			}
 			riding.add(this);
 		}
+		this.line = shape.line();
 		double[][] places = shape.line() == GuardStances.HIGH ? HIGH : shape.line() == GuardStances.LOW ? LOW : MIDDLE;
 		double[] place = places[Mth.clamp(shape.index(), 0, places.length - 1)];
 		this.across = place[0] * AttackTells.SHAPE_SIZE;
@@ -111,6 +114,31 @@ public final class TellShapeParticle extends SingleQuadParticle {
 				mote.remove();
 			}
 		}
+	}
+
+	/** The shape now gathering or set on {@code owner}'s blow (not one scattering after a feint), or null. */
+	private static TellShapeParticle current(int owner) {
+		java.util.List<TellShapeParticle> motes = RIDING.get(owner);
+		if (motes != null) {
+			for (TellShapeParticle mote : motes) {
+				if (mote.scattered < 0 && mote.isAlive()) {
+					return mote;
+				}
+			}
+		}
+		return null;
+	}
+
+	/** The line ({@link GuardStances}) of the shape on {@code owner}'s blow, or {@link GuardStances#MID} with none. */
+	public static int line(int owner) {
+		TellShapeParticle mote = current(owner);
+		return mote == null ? GuardStances.MID : mote.line;
+	}
+
+	/** How far {@code owner}'s shape has gathered (0 loose, 1 set), or -1 when its blow shows none (a player's swing). */
+	public static float formed(int owner, float partial) {
+		TellShapeParticle mote = current(owner);
+		return mote == null ? -1.0F : mote.settled(partial);
 	}
 
 	/** A straight line across, the middle of it at the star. */
