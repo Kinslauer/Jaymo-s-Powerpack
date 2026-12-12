@@ -30,7 +30,7 @@ import net.minecraft.world.entity.LivingEntity;
  * hanging down swings back; - an arm reaches forward), y across, z out.
  */
 public final class GnawPose {
-	/** {weight 0..1, ticks into the bite (-1: none), chewing 0/1, age (ticks), which way it worries first (+1/-1)}. */
+	/** {weight 0..1, ticks into the bite (-1: none), chewing 0/1, age (ticks), which way it worries first (+1/-1), on one knee 0/1}. */
 	public static final RenderStateDataKey<float[]> KEY = RenderStateDataKey.create(() -> "jaymoskitchen:gnawing");
 
 	/** Ticks to get down over the body, and to get up off it. */
@@ -47,8 +47,18 @@ public final class GnawPose {
 	/** Chewing a part torn off: sat back to this lean, the hand holding it up at the mouth, the other on the body; the head's bob. */
 	static final float CHEW_BEND = 0.6F, CHEW_HAND_X = -2.1F, CHEW_HAND_IN = 0.45F, CHEW_REST = -0.7F, CHEW_BOB = 0.12F;
 
+	/**
+	 * A player eating a body raw ({@code RawEating}; Andy's pick, 2026-12-11: "down on one knee, hands to the mouth"): how far
+	 * the hips drop (share of the torso), the knee down behind and the foot planted in front, the lean in, the head down; the
+	 * hands down at the body (each bite takes hold there) and up at the mouth (where they bring what they tore), and in.
+	 */
+	static final float KNEEL_DROP = 0.45F, KNEE_BACK = 0.95F, FOOT_FRONT = -0.95F, KNEEL_LEAN = 0.3F, KNEEL_HEAD = 0.35F,
+		HANDS_DOWN = -0.75F, HANDS_MOUTH = -2.15F, HANDS_IN = 0.45F;
+
 	/** Entity ids drawn down over a body last frame, and those getting up (the game time they began to). */
 	private static final IntSet DOWN = new IntOpenHashSet();
+	/** Of those, the ones on one knee (a player eating it raw). */
+	private static final IntSet KNEELING = new IntOpenHashSet();
 	private static final Int2LongMap UP = new Int2LongOpenHashMap();
 
 	private GnawPose() {
@@ -66,10 +76,15 @@ public final class GnawPose {
 		if (gnaw != null) {
 			DOWN.add(id);
 			UP.remove(id);
+			if (gnaw.kneel()) {
+				KNEELING.add(id);
+			} else {
+				KNEELING.remove(id);
+			}
 			float w = smooth((time - gnaw.since()) / DOWN_TICKS);
 			float bite = gnaw.bite() < 0 ? -1.0F : time - gnaw.bite();
 			state.setData(KEY, new float[] {w, bite > BITE_DONE ? -1.0F : bite, gnaw.chewing() ? 1.0F : 0.0F, state.ageInTicks,
-				(gnaw.bite() & 1) == 0 ? 1.0F : -1.0F});
+				(gnaw.bite() & 1) == 0 ? 1.0F : -1.0F, gnaw.kneel() ? 1.0F : 0.0F});
 			return;
 		}
 		if (DOWN.remove(id)) {
@@ -79,8 +94,9 @@ public final class GnawPose {
 			float t = (time - UP.get(id)) / UP_TICKS;
 			if (t >= 1.0F || t < 0.0F) {
 				UP.remove(id);
+				KNEELING.remove(id);
 			} else {
-				state.setData(KEY, new float[] {1.0F - smooth(t), -1.0F, 0.0F, state.ageInTicks, 1.0F});
+				state.setData(KEY, new float[] {1.0F - smooth(t), -1.0F, 0.0F, state.ageInTicks, 1.0F, KNEELING.contains(id) ? 1.0F : 0.0F});
 				return;
 			}
 		}
@@ -104,6 +120,10 @@ public final class GnawPose {
 			rip = b < DIVE_TICKS ? 0.0F
 				: b < DIVE_TICKS + RIP_TICKS ? smooth((b - DIVE_TICKS) / RIP_TICKS)
 				: 1.0F - smooth((b - DIVE_TICKS - RIP_TICKS) / (BITE_DONE - DIVE_TICKS - RIP_TICKS));
+		}
+		if (pose.length > 5 && pose[5] > 0.5F) {
+			kneel(m, w, dive, rip, age, chewing);
+			return;
 		}
 
 		// the figure's own proportions, from where its parts rest (a baby's are smaller)
@@ -157,6 +177,49 @@ public final class GnawPose {
 			set(m.rightArm, reach, -in, 0.05F, w);
 			set(m.leftArm, reach, in, -0.05F, w);
 		}
+	}
+
+	/**
+	 * Down on one knee at the body (a player eating it raw): the right knee on the ground behind, the left foot planted in
+	 * front, leaning in. Each bite both hands go down to the body ({@code dive}) and tear back up to the mouth with what they
+	 * took, the head ducking to meet them; between bites, and chewing, the hands stay at the mouth and the head works.
+	 */
+	private static void kneel(HumanoidModel<?> m, float w, float dive, float rip, float age, boolean chewing) {
+		float neck0 = m.body.getInitialPose().y(), hip0 = m.rightLeg.getInitialPose().y();
+		float torso = hip0 - neck0;
+		if (torso <= 0.0F) {
+			return;
+		}
+		float shoulder = m.rightArm.getInitialPose().y() - neck0;
+		float hip = hip0 + KNEEL_DROP * torso * w;
+		m.rightLeg.y = hip;
+		set(m.rightLeg, KNEE_BACK, 0.0F, 0.05F, w);
+		m.leftLeg.y = hip;
+		set(m.leftLeg, FOOT_FRONT, 0.0F, -0.05F, w);
+
+		float a = (KNEEL_LEAN + DIVE_BEND * dive - 0.2F * rip) * w;
+		float neckY = hip - torso * Mth.cos(a), neckZ = m.body.getInitialPose().z() - torso * Mth.sin(a);
+		m.body.xRot = a;
+		m.body.y = neckY;
+		m.body.z = neckZ;
+
+		float headAt = m.head.getInitialPose().y() - neck0;
+		m.head.y = neckY + headAt * Mth.cos(a);
+		m.head.z = neckZ + headAt * Mth.sin(a);
+		float chew = chewing ? CHEW_BOB * Mth.sin(age * 1.1F) : 0.0F;
+		m.head.xRot = Mth.lerp(w, m.head.xRot, a + KNEEL_HEAD + DIVE_HEAD * dive + chew);
+		m.head.yRot = Mth.lerp(w, m.head.yRot, m.head.yRot * 0.3F);
+		m.head.zRot = Mth.lerp(w, m.head.zRot, 0.0F);
+
+		float shoulderY = neckY + shoulder * Mth.cos(a), shoulderZ = neckZ + shoulder * Mth.sin(a);
+		m.rightArm.y = shoulderY;
+		m.rightArm.z = shoulderZ;
+		m.leftArm.y = shoulderY;
+		m.leftArm.z = shoulderZ;
+		float x = Mth.lerp(dive, HANDS_MOUTH, HANDS_DOWN) + (chewing ? 0.08F * Mth.sin(age * 1.1F) : 0.0F);
+		float in = HANDS_IN * (1.0F - 0.5F * dive);
+		set(m.rightArm, x, -in, 0.05F, w);
+		set(m.leftArm, x, in, -0.05F, w);
 	}
 
 	/** One leg swung back flat along the ground from the dropped hip, a little out to its side ({@code out}: right -1, left +1). */

@@ -75,6 +75,10 @@
 		{
 			"config": "jaymoskitchen.geckolib.client.mixins.json",
 			"environment": "client"
+		},
+		{
+			"config": "jaymoskitchen.shoulder.client.mixins.json",
+			"environment": "client"
 		}
 	],
 	"depends": {

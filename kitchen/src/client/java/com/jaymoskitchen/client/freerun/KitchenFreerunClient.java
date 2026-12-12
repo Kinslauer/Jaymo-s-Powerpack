@@ -20,6 +20,8 @@ public final class KitchenFreerunClient {
 		com.jaymoskitchen.pw.client.freerun.CoreMotionClient.init();
 		com.jaymoskitchen.pw.client.freerun.moves.RunMovesClient.init();
 		com.jaymoskitchen.pw.client.freerun.CameraFollow.init();
+		// over the shoulder on F7, O swaps shoulders (stands aside for Shoulder Surfing Reloaded)
+		com.jaymoskitchen.pw.client.camera.ShoulderCamera.init();
 		// First-person Model (bundled in the 26.4 jar) set up as in Reason: off in panoramas, its toggle key off F5/F6
 		com.jaymoskitchen.pw.client.power.web.FirstPersonCompat.hideInPanoramas();
 		com.jaymoskitchen.pw.client.FirstPersonKeys.init();

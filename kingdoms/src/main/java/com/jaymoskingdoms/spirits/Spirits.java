@@ -169,6 +169,11 @@ public final class Spirits {
 	private static final Map<UUID, Map<String, Long>> ADVISED = new HashMap<>();
 	/** Game time each player asked to release their spirit. */
 	private static final Map<UUID, Long> RELEASING = new HashMap<>();
+	/** A told blow being wound up ({@link Poses#tells}), by player: the move, the ticks the key was held, and when it was shown. */
+	private record Winding(Move move, int held, long shownAt) {
+	}
+
+	private static final Map<UUID, Winding> WINDING = new HashMap<>();
 
 	private Spirits() {
 	}
@@ -217,6 +222,7 @@ public final class Spirits {
 			IDLE_AT.clear();
 			ADVISED.clear();
 			RELEASING.clear();
+			WINDING.clear();
 			for (Spirit spirit : ALL) {
 				spirit.forgetAll();
 			}
@@ -399,9 +405,14 @@ public final class Spirits {
 
 	/** The arms hold {@code pose} from now, the hand reaching out {@code blocks} to what the move touched. */
 	public static void show(ServerPlayer player, int pose, double blocks) {
+		show(player, pose, blocks, player.level().getGameTime(), false);
+	}
+
+	/** The arms hold {@code pose} from game time {@code at}, the hand reaching out {@code blocks}; {@code told}: a told blow's long wind-up. */
+	static void show(ServerPlayer player, int pose, double blocks, long at, boolean told) {
 		SpiritState state = state(player);
 		if (state != null) {
-			player.setAttached(SPIRIT, state.withShow(player.level().getGameTime(), pose, blocks));
+			player.setAttached(SPIRIT, state.withShow(at, pose, blocks, told));
 		}
 	}
 
@@ -552,6 +563,7 @@ public final class Spirits {
 			return;
 		}
 		set(player, state.withOut(false).withToggle(0, false).withShow(player.level().getGameTime(), Poses.IDLE));
+		WINDING.remove(player.getUUID());
 		OUT_TICKS.remove(player.getUUID());
 		IDLE_AT.remove(player.getUUID());
 		HandGrip.letGo(player);
@@ -600,16 +612,55 @@ public final class Spirits {
 			player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.spirit.no_mana").withStyle(ChatFormatting.BLUE));
 			return;
 		}
+		if (WINDING.containsKey(player.getUUID())) {
+			// (a blow already being wound up: it lands first)
+			return;
+		}
+		if (Poses.tells(move.pose())) {
+			// (Andy, 2026-12-11, "Every spirit, mine too") a blow is wound up where all can see it and lands when the hand does:
+			// shown now, cast in windUp once its wind-up and snap are done
+			WINDING.put(player.getUUID(), new Winding(move, held, now));
+			show(player, move.pose(), 0.0, now, true);
+			return;
+		}
+		fire(player, state, move, held, now, now, false);
+	}
+
+	/** A told blow's wind-up is done: it is cast now, if the spirit can still throw it. */
+	private static void windUp(ServerPlayer player, SpiritState state, long now) {
+		Winding winding = WINDING.get(player.getUUID());
+		if (winding == null || now < winding.shownAt() + Poses.TELL_HIT) {
+			return;
+		}
+		WINDING.remove(player.getUUID());
+		Move move = winding.move();
+		if (SpiritClash.inClash(player) || SpiritBarrage.busy(player) || move.intent() == Mana.HARM && !SpiritStance.mayStrike(player, state)
+			|| !Mana.canPay(player, move.cost())) {
+			return;
+		}
+		fire(player, state, move, winding.held(), now, winding.shownAt(), true);
+	}
+
+	/**
+	 * Casts {@code move} now: pays and starts its cooldown only if it did something, and shows its pose from {@code shownAt}
+	 * ({@code told}: the end of a told blow's wind-up, which keeps its time so the arms don't start over).
+	 */
+	private static void fire(ServerPlayer player, SpiritState state, Move move, int held, long now, long shownAt, boolean told) {
 		CastHints.clear(player);
 		if (!move.cast(player, state, move.charges() ? held : 0)) {
 			CastHints.clear(player);
+			if (told) {
+				// (it found nothing: the swing goes on through the air, as it was wound up)
+				show(player, move.pose(), 0.0, shownAt, true);
+			}
 			return;
 		}
 		// (b2) dearer in the guard stance; (g1) cheaper as its spending grows
 		float paid = move.cost(player) * AsOne.costTimes(player) * SpiritStance.costTimes(player) * SpiritGrowth.costTimes(player);
 		Mana.pay(player, paid, move.intent());
 		Moves.start(player, move, now);
-		show(player, move.pose(player), CastHints.reach(player));
+		int pose = move.pose(player);
+		show(player, pose, CastHints.reach(player), told && Poses.lands(pose) ? shownAt : now, told && Poses.lands(pose));
 		CastHints.clear(player);
 		// (g1) its arts grow by use (the strong strike grows by the blows it lands instead), and so does the mana spent through it
 		if (move != SpiritPunch.MOVE) {
@@ -639,6 +690,11 @@ public final class Spirits {
 		}
 		if (!Mana.attuned(player) || Downed.isDowned(player)) {
 			putAway(player, null);
+			return;
+		}
+		windUp(player, state, now);
+		state = state(player);
+		if (state == null || !state.out()) {
 			return;
 		}
 		if ((now + player.getId()) % 20L == 0L && !second(player, state)) {
