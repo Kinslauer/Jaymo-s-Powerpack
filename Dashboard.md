@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 16:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 21:46). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #3304 Villagers act their lines (Kingdoms, 2026-12-12)
 - [ ] #3303 Grapple blows animate; held players strain against the hold (Powers, 2026-12-12)
+- [ ] #3302 The dead of Los Perrito (Powers, Kingdoms, 2026-12-12)
 - [ ] #3299 Lead foot switching (Hellish Quart pick) (Powers, Kitchen, 2026-12-12)
 - [ ] #3298 Hellish Quart picks: skilled duellists circle on the way in (Kingdoms, 2026-12-12)
 - [ ] #3297 Hellish Quart picks: weapon finishes from the grapple (Powers, Kitchen, 2026-12-12)
@@ -41,6 +42,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3283 Stealth kills make their weapon's noise; Tools of the Trade perk (Kingdoms, 2026-12-12)
 - [ ] #3282 executions: the victim reacts (Powers, 2026-12-12)
 - [ ] #3281 own parries for the newer stances; NPC grip and skilled downed fighters (Powers, Kingdoms, Kitchen, 2026-12-12)
+- [ ] #3280 No string_swing warnings in the client log when a player dies mid-swing (Kitchen, 2026-12-12)
 - [ ] #3279 A mob knocked onto a step gets up on the step, with its hitbox on its body (Kitchen, 2026-12-12)
 - [ ] #3278 Talk wheel: Mean, Funny and Friendly picks answered; Gift and Trade on every page; action-bar line clear of the talk box (Kingdoms, 2026-12-12)
 - [ ] #3277 Executions keep the weapon in the hand that swings it (Kitchen, 2026-12-12)
@@ -57,12 +59,14 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3266 Illager lines read properly in the talk box (Kingdoms, 2026-12-12)
 - [ ] #3264 Illagers greet an illager-born as one of their own (Kingdoms, 2026-12-12)
 - [ ] #3263 fewer blood runs down walls (Powers, 2026-12-12)
+- [ ] #3262 Grabs take man-sized mobs again (Powers, 2026-12-12)
 - [ ] #3261 stealth kills on sleepers - any side, bed and camp (Powers, Kingdoms, 2026-12-12)
 - [ ] #3260 The crosshair cue's dots form the blow's arrow (Powers, 2026-12-12)
 - [ ] #3259 Vanilla+ guard: blows at the edge of the guard cost wind too (Kitchen, 2026-12-12)
 - [ ] #3258 blood no longer drips through solid floors (Powers, 2026-12-12)
 - [ ] #3257 blood puddles cheaper to draw (Powers, 2026-12-12)
 - [ ] #3256 corpse cut faces no longer re-read the corpse every frame (Powers, 2026-12-12)
+- [ ] #3255 Bodies in a heap settle instead of shoving and flinging each other (Kitchen, 2026-12-12)
 - [ ] #3254 Vanilla+ guard: every raise starts in the middle, and the middle stops everything for wind (Kitchen, 2026-12-12)
 - [ ] #3253 Vanilla+ carry action card; sneak + tap right-click searches a body you hold (Kitchen, 2026-12-12)
 - [ ] #3252 The crosshair cue's dots form the blow's arrow (Vanilla+) (Kitchen, 2026-12-12)
@@ -76,11 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3244 Climb a ship's side while she's under sail (Powers, 2026-12-12)
 - [ ] #3243 Grab a wall in midair with Space or right-click, from a longer fall, and out of the water (Kitchen, 2026-12-12)
 - [ ] #3242 Grab a wall in midair with Space or right-click, from a longer fall, and out of the water (Powers, 2026-12-12)
-- [ ] #3241 Folk say they don't understand you in their own way; hails need a shared tongue (Kingdoms, 2026-12-12)
-- [ ] #3240 Illager-born: one pair of hands in first person (Kingdoms, 2026-12-12)
-- [ ] #3239 Illager-born speak only half the land's tongue; librarians and clerics speak the illager tongue (Kingdoms, 2026-12-12)
-- [ ] #3237 Corpse controls in Vanilla+: tap drags, hold lifts, sneak + right-click sets it down (Kitchen, 2026-12-12)
-- …and 1408 older ones.
+- …and 1412 older ones.
 
 ## Health
 
