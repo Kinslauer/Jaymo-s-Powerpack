@@ -483,7 +483,7 @@ public final class Gibs {
 	static final float BONE_SCALE = 1.5F, BONE_MIN = 0.75F, BONE_MAX = 3.0F;
 
 	private static float boneSize(float size) {
-		return Mth.clamp(size * BONE_SCALE, BONE_MIN, BONE_MAX);
+		return com.jaymoskitchen.KMth.clamp(size * BONE_SCALE, BONE_MIN, BONE_MAX);
 	}
 
 	private static boolean bone(int piece) {
