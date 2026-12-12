@@ -5,7 +5,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.InteractionHand;
 
 /**
  * Client side of holding the drop key to throw what's in hand ({@link ItemToss}): a tap drops it as the game does, a held
@@ -36,8 +35,8 @@ public final class ItemTossClient {
 			reset();
 			return;
 		}
-		if (!holding && player.getMainHandItem().isEmpty()) {
-			// nothing to throw: the game's own drop key does as it always does
+		if (!holding && (player.getMainHandItem().isEmpty() || !ClientPlayNetworking.canSend(ItemToss.Toss.TYPE))) {
+			// nothing to throw, or a server without Kitchen: the game's own drop key does as it always does
 			return;
 		}
 		boolean clicked = false;
@@ -72,18 +71,12 @@ public final class ItemTossClient {
 		let(player);
 	}
 
-	/** Q let go: a short press drops as the game does, a longer one throws. */
+	/** Q let go: a short press drops as the game does ({@link ItemToss#DROP}), a longer one throws. */
 	private static void let(LocalPlayer player) {
 		int held = ticks;
 		boolean all = whole;
 		reset();
-		if (held < TAP_TICKS || !ClientPlayNetworking.canSend(ItemToss.Toss.TYPE)) {
-			if (player.drop(all)) {
-				player.swing(InteractionHand.MAIN_HAND);
-			}
-			return;
-		}
-		float charge = Math.clamp((held - TAP_TICKS) / (float) (FULL_TICKS - TAP_TICKS), 0.0F, 1.0F);
+		float charge = held < TAP_TICKS ? ItemToss.DROP : Math.clamp((held - TAP_TICKS) / (float) (FULL_TICKS - TAP_TICKS), 0.0F, 1.0F);
 		ClientPlayNetworking.send(new ItemToss.Toss(charge, all));
 	}
 }

@@ -26,6 +26,10 @@ import net.minecraft.world.phys.Vec3;
 public final class ItemToss {
 	/** A throw's speed (blocks a tick): the least, a little past the game's drop (0.3), and what a full wind-up adds. */
 	static final float SPEED_LEAST = 0.45F, SPEED_CHARGE = 0.85F;
+	/** A tap of Q, sent as the charge: dropped at the game's own drop speed, with no throw sound. */
+	public static final float DROP = -1.0F;
+	/** The game's own drop speed (blocks a tick). */
+	static final float SPEED_DROP = 0.3F;
 	/** Ticks before a thrown item can be picked up, as the game's drop. */
 	static final int PICKUP_DELAY = 40;
 
@@ -53,6 +57,7 @@ public final class ItemToss {
 		if (player.isSpectator() || !player.isAlive() || player.isUsingItem() || player.getMainHandItem().isEmpty()) {
 			return;
 		}
+		boolean tap = rawCharge == DROP;
 		// (written so a NaN from the client counts as none)
 		float charge = rawCharge > 0.0F ? Math.min(rawCharge, 1.0F) : 0.0F;
 		ItemStack thrown = player.getInventory().removeFromSelected(whole);
@@ -63,12 +68,15 @@ public final class ItemToss {
 		item.setPickUpDelay(PICKUP_DELAY);
 		item.setThrower(player);
 		Vec3 look = player.getLookAngle();
-		float speed = SPEED_LEAST + charge * SPEED_CHARGE;
+		float speed = tap ? SPEED_DROP : SPEED_LEAST + charge * SPEED_CHARGE;
 		item.setDeltaMovement(look.scale(speed).add(0.0, 0.1, 0.0).add(player.getDeltaMovement().multiply(1.0, 0.0, 1.0)));
 		player.level().addFreshEntity(item);
 		player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 		player.awardStat(Stats.ITEM_DROPPED.get(thrown.getItem()), thrown.getCount());
 		player.awardStat(Stats.DROP);
+		if (tap) {
+			return;
+		}
 		player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.PLAYERS,
 			0.5F + 0.3F * charge, 0.8F + 0.2F * charge);
 	}
