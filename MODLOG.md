@@ -14547,3 +14547,9 @@ Several powers could crash the server when one of their moves set off another in
 - **Blood soaking through floors**: a fresh pool on planks, wool or hay counted as lying on a "thin floor" and dripped from the block's underside, about 35 drops in its first 30 seconds, so a fight on a wooden floor rained blood into the room below. Andy saw it pouring through solid ground. Only really thin floors soak through now (slabs, trapdoors, leaves, scaffolding), and each pool lets at most 4 drops fall.
 - `BloodSurfaces.thin` (planks, wool and hay out), `BloodSurfaces.SOAK_DRIP` 0.04 to 0.01 and new `SOAK_DROPS`; `BloodPuddle.soakDrops`.
 - Built by the PR checks; not played.
+
+## 0.33.63 (2026-12-12): The crosshair cue's dots form the blow's arrow (#3260)
+
+- **Crosshair cue**: brought over from Vanilla+ (Kitchen #3252), Andy (2026-12-12): "I also need the arrow to form from the existing indicator particles near the crosshair". The five dots that close on the crosshair for an incoming blow now gather into the same shape as the motes beside the mob's star: an up arrow for a high blow, a down arrow for a low one, a straight line across for the middle. They gather as the motes do and set with them, upright, on the side the blow comes from, a little further out than the arc so they clear the crosshair. Colours, gold window, pulse and ring are unchanged. A feint re-forms them into the new line's shape. A blow with no shape (a player's swing) keeps the arc.
+- Classes: client `client/combat/IncomingBlowsClient` (shapes), `TellShapeParticle` (`line`, `formed`).
+- Built; not played.
