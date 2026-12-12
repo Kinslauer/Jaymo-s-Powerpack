@@ -24836,3 +24836,8 @@ Built in CI; not played.
 
 - **Katana grip**: an NPC with a katana fights Kendo (both hands); a master swordsman in a fight draws from the scabbard (Iai, one hand). Masters get no late cuts, which are for power users. `NpcGrip`.
 - Built by the PR checks only; not played.
+
+## 0.19.93 (2026-12-12): Afterblows for Kingdoms fighters (#3291)
+
+- **Afterblows**: a Kingdoms fighter killed in the last 6 ticks of its swing still lands the blow, so both can fall (Hellish Quart pick). It lands as a plain blow, since the weapon may already have dropped. `MobCombat`.
+- Built by the PR checks only; not played.

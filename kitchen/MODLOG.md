@@ -4417,3 +4417,12 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - **Held in a grapple or being executed**: jump, sneak, any walk key and a swing at nothing now all count as a heave, not just Sneak. A swing that lands on someone is still a blow. The hold still counts heaves at its own pace.
 - Classes: client `StruggleKeys` (new), `GrappleClient`, `FinisherClient`, `KitchenCombatClient`.
 - Built; not played.
+
+## 0.8.90 (2026-12-12): Hellish Quart picks: the beat, the hand check, the leg slip, the leap-back thrust, afterblows (#3291)
+
+- **The beat** (combat mode): armed, hold F and tap attack at an armed foe just past shove reach (about 2.4 to 4 blocks): you knock their blade aside. Their guard opens for a second, and a blow they had started is knocked off its line. 2 feathers, a second between beats. Closer than that, the tap is still the shove. Veteran NPCs beat your blade now and then and follow with a blow. `Beat`, `Bash`.
+- **The hand check**: armed, a shove at an armed foe inside about 1.7 blocks now pushes their sword hand aside instead of a pommel strike. Their guard opens for a little over a second, and an NPC can't strike while you hold the hand (up to 24 ticks). A dodge back breaks free; a veteran steps out of it now and then. NPC shoves do it to you too. Further out, and unarmed, the shove is as before. `Beat`, `Shove`.
+- **The leg slip** (combat mode): start a blow with back held, and a blow at your legs coming in during the next 8 ticks misses as you draw the leg back. Your next blow at that foe lands 25% harder. Veteran NPCs slip your low blows about a third of the time and answer at once. `Footwork`, `Blows`.
+- **The leap-back thrust** (combat mode): attack within 8 ticks of a dodge back, weapon in hand and on the ground: the lunge comes out as a thrust whatever the weapon, carried 2 blocks further than the forward lunge. `Footwork`, `DashAttack`, `CombatMode`.
+- **Afterblows**: a blow in its last 6 ticks before landing still lands if its thrower is killed or goes down, for players and for mobs' wound-up blows. `Afterblow`, `AttackTells`, `CombatMode`.
+- Built by the PR checks only; not played.
