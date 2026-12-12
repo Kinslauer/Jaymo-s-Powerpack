@@ -105,11 +105,12 @@ public final class IncomingBlowsClient {
 	/** The shape's dot spacing, and how much further out than the arc round the lock mark it sits, clear of the mark (pixels). */
 	static final float SHAPE_GAP = 5.0F, SHAPE_CLEAR = 8.0F;
 	/**
-	 * Where each of the arc's dots goes in the line's shape (across, down; in {@link #SHAPE_GAP}s), its middle dot the
-	 * arrow's tip: an up arrow (tip, a wing each side, a shaft of two), a down arrow, a line across.
+	 * Where each of the arc's dots goes in the line's shape (across, down; in {@link #SHAPE_GAP}s), its middle dot the tip:
+	 * a chevron pointing up (Andy, 2026-12-12: "instead of a full arrow it should just be a chevron like dawnwalker"), one
+	 * pointing down, a line across.
 	 */
-	private static final float[][] UP = {{0.0F, 1.5F}, {-1.0F, -0.5F}, {0.0F, -1.5F}, {1.0F, -0.5F}, {0.0F, 0.5F}};
-	private static final float[][] DOWN = {{0.0F, -1.5F}, {-1.0F, 0.5F}, {0.0F, 1.5F}, {1.0F, 0.5F}, {0.0F, -0.5F}};
+	private static final float[][] UP = {{-2.0F, 1.0F}, {-1.0F, 0.0F}, {0.0F, -1.0F}, {1.0F, 0.0F}, {2.0F, 1.0F}};
+	private static final float[][] DOWN = {{-2.0F, -1.0F}, {-1.0F, 0.0F}, {0.0F, 1.0F}, {1.0F, 0.0F}, {2.0F, -1.0F}};
 	private static final float[][] ACROSS = {{-2.0F, 0.0F}, {-1.0F, 0.0F}, {0.0F, 0.0F}, {1.0F, 0.0F}, {2.0F, 0.0F}};
 
 	private record Cue(int attacker, long start, int ticks, boolean heavy, boolean yellow) {
