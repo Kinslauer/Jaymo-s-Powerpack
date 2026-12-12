@@ -1,5 +1,5 @@
 ---
-status: running
+status: stalled
 task: Patron books on followers, as loot, and a Commandments page on H
 branch: claude/patron-books-followers-loot
 with: 
@@ -26,3 +26,4 @@ Commandments page on the H menu to read them again after reading.
 - Lore placement added to Lore.md as (new) "The patrons' books".
 
 ## Done
+- 2026-12-12 17:27 No sign of work for 30 min: marked stalled (whoever ran it stopped).
