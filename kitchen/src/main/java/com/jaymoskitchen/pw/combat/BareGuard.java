@@ -20,11 +20,16 @@ import net.minecraft.world.phys.Vec3;
  * or BLOCK ANIMATIONS"). In combat mode, F with an empty main hand and nothing that blocks brings both fists up over the
  * face: a melee blow from ahead comes through at {@link #SHARE}, and one caught in the first {@link #PARRY_TICKS} of the
  * raise is knocked aside whole and staggers the one who threw it. Mid-swing or flinching the fists stay down ({@link
- * Tempo#guardLocked}), as a weapon's guard does. No cost: Vanilla+ has no stamina.
+ * Tempo#guardLocked}), as a weapon's guard does.
+ * <p>
+ * Andy (Vanilla+ 2026-12-12): "middle block should defend against everything only taking from your stamina (wind) and
+ * dropping your guard till it restores when empty". Raised fists are a middle guard: a blow from ahead is stopped whole
+ * for wind, as on a weapon's guard ({@link Guard#BLOCK_WIND_PER_DAMAGE}); the blow that runs it out is stopped too, and
+ * the fists stay down while you're winded ({@link Guard#windLocked}).
  */
 public final class BareGuard {
-	/** The share of a blow from ahead that still lands through raised fists. */
-	public static final float SHARE = 0.5F;
+	/** The share of a blow from ahead that still lands through raised fists (none: they pay wind for it instead). */
+	public static final float SHARE = 0.0F;
 	/** How long after the raise a blow is parried outright. */
 	public static final int PARRY_TICKS = 4;
 	/** How far round from straight ahead the fists cover, in degrees (a weapon guard's {@link Guard#GUARD_ANGLE}). */
@@ -57,7 +62,7 @@ public final class BareGuard {
 
 	/** Whether {@code player}'s bare fists are up just now (both sides). */
 	public static boolean up(Player player) {
-		return GuardKey.held(player) && can(player) && !Tempo.guardLocked(player) && !player.isUsingItem();
+		return GuardKey.held(player) && can(player) && !Tempo.guardLocked(player) && !player.isUsingItem() && !Guard.windLocked(player);
 	}
 
 	/** The damage a blow does to {@code victim} through raised fists (from {@code BareGuardLivingMixin}). */
@@ -76,6 +81,9 @@ public final class BareGuard {
 			return 0.0F;
 		}
 		FieryCombat.feedback(player, "blunt_soft", damage);
+		// (stopped for wind; the blow that runs it out is stopped too, and the fists stay down while winded: up())
+		com.jaymoskitchen.climate.Stamina.guard(player,
+			Math.max(Guard.BLOCK_WIND_MIN, damage * (PassiveBlocks.ironGuard(player) ? Guard.IRON_GUARD_WIND : Guard.BLOCK_WIND_PER_DAMAGE)));
 		return damage * SHARE;
 	}
 

@@ -1,5 +1,6 @@
 package com.jaymoskitchen.pw.combat;
 
+import com.jaymoskitchen.climate.Stamina;
 import com.jaymoskitchen.pw.JaymosPowers;
 import com.jaymoskitchen.pw.armory.HammerSlam;
 import com.jaymoskitchen.pw.armory.KnifeGuard;
@@ -43,7 +44,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -71,8 +71,10 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li>Every melee weapon and tool that does nothing on right click (swords, axes, maces, pickaxes, other mods' blades)
  * now raises a guard on it: vanilla's own blocking ({@link #WEAPON_GUARD}), so the arm comes up for everyone and axes
- * knock it aside as they do a shield. It takes {@link #GUARD_SHARE} of a blow from the front and costs feathers
- * ({@link #BLOCK_COST_PER_DAMAGE}); with none left the guard breaks ({@link #BREAK_SECONDS}, a short stagger).</li>
+ * knock it aside as they do a shield. Held in the middle it stops every blow from the front whole; on a line of its own
+ * it stops that line whole and little of the other ({@link GuardStances}). Every blow it stops costs wind
+ * ({@link #BLOCK_WIND_PER_DAMAGE}, {@link Stamina#guard}); with none left the guard breaks ({@link #BREAK_SECONDS}, a
+ * short stagger) and stays down till you're no longer winded ({@link #windLocked}).</li>
  * <li>Shields (and anything else that blocks) keep their full block and gain the same parry.</li>
  * <li>The first {@link #PERFECT_TICKS} of a raise are the perfect parry: nothing taken, the attacker thrown back and
  * stunned {@link #PERFECT_STUN}, a player's weapon knocked out of rhythm, feathers back, and your next blow on them
@@ -118,11 +120,16 @@ public final class Guard {
 	public static final int EAGER_TICKS = 15;
 	/** Fallback share of a frontal blow a weapon guard takes; each weapon's own share comes from {@link #guardShare}. */
 	public static final float GUARD_SHARE = 0.6F, GUARD_ANGLE = 90.0F;
-	/** Feathers (halves) a blocked blow costs per point of damage, at least {@link #BLOCK_COST_MIN}; shields cost none. */
-	public static final float BLOCK_COST_PER_DAMAGE = 0.6F;
+	/**
+	 * Wind ({@link Stamina}: 20 is a full bar, a second's sprint is 1) a blow stopped on a weapon guard costs per point of
+	 * its damage, at least {@link #BLOCK_WIND_MIN}; shields cost none. Andy (Vanilla+ 2026-12-12): "middle block should
+	 * defend against everything only taking from your stamina (wind)". A zombie's 3 costs 1.5, so a full bar takes about a
+	 * dozen of them.
+	 */
+	public static final float BLOCK_WIND_PER_DAMAGE = 0.5F;
 	/** (defence disciplines) With Iron Guard (a Strength skill), this instead. */
-	public static final float IRON_GUARD_COST = 0.4F;
-	public static final int BLOCK_COST_MIN = 1;
+	public static final float IRON_GUARD_WIND = 0.35F;
+	public static final float BLOCK_WIND_MIN = 0.5F;
 	/** A broken guard: how long the weapon can't guard (seconds), and how long you reel (ticks). */
 	public static final float BREAK_SECONDS = 2.0F;
 	public static final int BREAK_STAGGER = 15;
@@ -251,6 +258,8 @@ public final class Guard {
 	private static final Map<UUID, Riposte> RIPOSTES = new HashMap<>();
 	/** Until when (game time) each player parries everything that reaches them ({@link #AUTO_PARRY_TICKS}). */
 	private static final Map<UUID, Long> AUTO_PARRY = new HashMap<>();
+	/** Whose guard a blow just ran out of wind: stopped all the same, the guard breaks at the end of the tick. */
+	private static final java.util.Set<UUID> OUT_OF_WIND = new java.util.HashSet<>();
 	/** Set while an auto-parry is being made, so it doesn't open its own window again. */
 	private static boolean autoParrying;
 
@@ -285,6 +294,15 @@ public final class Guard {
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				boolean broke = OUT_OF_WIND.remove(player.getUUID());
+				if (raised(player) && windLocked(player)) {
+					// (out of wind: the guard drops, broken by the blow that emptied it, and stays down while winded)
+					if (broke) {
+						guardBreak(player, player.getUseItem());
+					} else {
+						player.stopUsingItem();
+					}
+				}
 				boolean up = raised(player);
 				Raise raise = RAISES.get(player.getUUID());
 				if (up && (raise == null || !raise.up)) {
@@ -300,11 +318,13 @@ public final class Guard {
 			RAISES.remove(handler.player.getUUID());
 			RIPOSTES.remove(handler.player.getUUID());
 			AUTO_PARRY.remove(handler.player.getUUID());
+			OUT_OF_WIND.remove(handler.player.getUUID());
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			RAISES.clear();
 			RIPOSTES.clear();
 			AUTO_PARRY.clear();
+			OUT_OF_WIND.clear();
 		});
 	}
 
@@ -444,6 +464,22 @@ public final class Guard {
 		return Fights.ours(player) && player.isUsingItem() && player.getUseItem().has(DataComponents.BLOCKS_ATTACKS) && !HammerSlam.charging(player);
 	}
 
+	/**
+	 * Whether {@code player}'s guard is held down for want of wind (both sides): winded ({@link Stamina#winded}), in combat
+	 * mode, with a guard that pays wind up or on F (a weapon's guard, bare fists). Andy (Vanilla+ 2026-12-12): "dropping
+	 * your guard till it restores when empty". A shield costs no wind and isn't held down.
+	 */
+	public static boolean windLocked(Player player) {
+		if (!Fights.ours(player) || !Stamina.winded(player)) {
+			return false;
+		}
+		if (player.isUsingItem() && weaponGuard(player.getUseItem())) {
+			return true;
+		}
+		InteractionHand hand = GuardKey.guardHand(player);
+		return hand != null ? weaponGuard(player.getItemInHand(hand)) : BareGuard.can(player);
+	}
+
 	private static Raise raise(ServerPlayer player) {
 		Raise raise = RAISES.computeIfAbsent(player.getUUID(), id -> new Raise());
 		long now = player.level().getGameTime();
@@ -559,9 +595,10 @@ public final class Guard {
 			// a yellow blow passes the guard whole: it costs nothing to hold, and it is knocked aside as the blow lands
 			return false;
 		}
-		if (melee && weaponGuard(guard) && player.isBlocking() && !(Feathers.spend(player, Math.max(BLOCK_COST_MIN, Mth.ceil(amount * (PassiveBlocks.ironGuard(player) ? IRON_GUARD_COST : BLOCK_COST_PER_DAMAGE)
-				* BladeStyle.block(player)))))) {
-			guardBreak(player, guard);
+		if (weaponGuard(guard) && player.isBlocking() && !Stamina.guard(player,
+				Math.max(BLOCK_WIND_MIN, amount * (PassiveBlocks.ironGuard(player) ? IRON_GUARD_WIND : BLOCK_WIND_PER_DAMAGE) * BladeStyle.block(player)))) {
+			// out of wind: this blow is still stopped; the guard breaks at the end of the tick and stays down while winded
+			OUT_OF_WIND.add(player.getUUID());
 		}
 		return false;
 	}

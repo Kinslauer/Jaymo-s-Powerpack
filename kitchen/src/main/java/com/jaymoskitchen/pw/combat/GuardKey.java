@@ -59,6 +59,8 @@ public final class GuardKey {
 		ServerPlayNetworking.registerGlobalReceiver(Held.TYPE, (payload, ctx) -> {
 			if (payload.down()) {
 				HELD.add(ctx.player().getUUID());
+				// (every raise starts in the middle: GuardStances#fresh)
+				GuardStances.set(ctx.player(), GuardStances.MID);
 			} else {
 				HELD.remove(ctx.player().getUUID());
 			}
@@ -131,8 +133,8 @@ public final class GuardKey {
 		if (!held(player)) {
 			return null;
 		}
-		if (hand != guardHand(player) || Tempo.guardLocked(player)) {
-			// (mid-swing, flinching or after a miss, the guard is held back: Tempo)
+		if (hand != guardHand(player) || Tempo.guardLocked(player) || Guard.windLocked(player)) {
+			// (mid-swing, flinching or after a miss, the guard is held back: Tempo; out of wind, till it's back: Guard)
 			return InteractionResult.FAIL;
 		}
 		if (com.jaymoskitchen.pw.armory.KnifeGuard.guards(player.getItemInHand(hand).getItem())) {
