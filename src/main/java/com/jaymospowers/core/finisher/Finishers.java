@@ -693,12 +693,14 @@ public final class Finishers {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			holds(server);
 			sweeps(server);
+			walks(server);
 			plays(server);
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			SWEEPS.clear();
 			HOLDING.clear();
 			PLAYING.clear();
+			WALKING.clear();
 			TARGETED.clear();
 			SILENCED.clear();
 		});
@@ -713,7 +715,7 @@ public final class Finishers {
 
 	/** Whether {@code player} is in the middle of a finisher (rooted, hands busy). */
 	public static boolean busy(Entity player) {
-		return player.hasAttached(FINISHING) || com.jaymospowers.power.web.WebExecutions.busy(player);
+		return player.hasAttached(FINISHING) || player.hasAttached(APPROACH) || com.jaymospowers.power.web.WebExecutions.busy(player);
 	}
 
 	/** Server side: whether someone is finishing {@code body} just now (it lies still for it: {@code Downed.step}). */
@@ -902,6 +904,179 @@ public final class Finishers {
 	 * down with its head ahead, the rest on their backs with it behind), else its head's hitbox ({@link LimbBoxes}), else
 	 * its eyes. Both sides (the client's finisher kneels to it).
 	 */
+	/** How far ahead a move reaches (blocks): the executioner is stood this far from what it aims at ({@link #aimedAt}). */
+	public static final float REACH = 1.3F;
+	/** A stealth kill's reach: close behind the one taken. */
+	public static final float STEALTH_REACH = 0.6F;
+	/** A stealth kill on someone asleep: how far from their head it's done, leant over them where they lie (blocks). */
+	public static final float SLEEPER_REACH = 0.75F;
+	/** (2026-12-09) A standing finisher's reach: one on a knee in front, broken (finishBroken). */
+	public static final float STANDING_REACH = 1.05F;
+	/** A drop attack's reach: on top of them. */
+	public static final float DROP_REACH = 0.0F;
+
+	/** How far {@code kind} reaches from what it aims at (blocks): where its executioner stands. */
+	public static float reach(Kind kind) {
+		return kind.drop() ? DROP_REACH : kind.sleeper() ? SLEEPER_REACH : kind.stealth() ? STEALTH_REACH : kind.standing() ? STANDING_REACH : REACH;
+	}
+
+	/** What {@code kind} is done to on {@code body}: the head for the moves at the head (a neck snap, a rock, a stomp...), else their middle. */
+	public static Vec3 aimedAt(LivingEntity body, Kind kind) {
+		boolean head = kind == Kind.FIST || kind == Kind.ROCK || kind == Kind.Q_BLADE || kind == Kind.STOMP || kind == Kind.HEAD_SMASH
+			|| kind == Kind.Q_GRIP || kind == Kind.FUTURE_SHOT || kind == Kind.FUTURE_BURST || kind == Kind.FUTURE_AUTO
+			|| kind == Kind.FUTURE_WILD || kind.sleeper();
+		return head ? headAt(body) : body.position();
+	}
+
+	/** How far off the move's reach the executioner may be before it walks in (blocks), and the turns tried around them (degrees). */
+	static final double STAND_SLACK = 0.15;
+	static final int[] STAND_TURNS = {0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180};
+	/**
+	 * Dege's pick: the walk in to that spot before the move begins, at a walk (blocks a tick), and the most it may take
+	 * (ticks) before the executioner is put there instead (a step too high, something in the way).
+	 */
+	public static final double WALK_SPEED = 0.2;
+	static final int WALK_MAX = 20, WALK_SPARE = 4;
+
+	/** Server → client: walk to this spot, facing {@code target} (an entity id), before the finisher begins. */
+	public record Approach(double x, double y, double z, int target) {
+		public static final StreamCodec<ByteBuf, Approach> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.DOUBLE, Approach::x,
+			ByteBufCodecs.DOUBLE, Approach::y, ByteBufCodecs.DOUBLE, Approach::z, ByteBufCodecs.VAR_INT, Approach::target, Approach::new);
+	}
+
+	/** Walking in to a finisher just now (synced to that player: their own client walks them there, {@code FinisherApproach}). */
+	public static final AttachmentType<Approach> APPROACH = AttachmentRegistry.create(JaymosPowers.id("finisher_approach"),
+		builder -> builder.syncWith(Approach.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
+
+	/** A walk in under way: who, to whom, the move it's for, where to, whether they lay downed, and the tick it gives up. */
+	private record Walking(ServerPlayer player, LivingEntity body, Kind kind, Vec3 spot, boolean downed, long until) {
+	}
+
+	private static final Map<UUID, Walking> WALKING = new HashMap<>();
+
+	/**
+	 * Where the executioner stands for the move: at its reach from what it aims at, on the side they came from, or the
+	 * nearest way round it that has room and a floor. Null for a drop attack (on top of them), a power's or a Z Fighter's
+	 * own scene, anyone riding, or nowhere free to stand (the client's step in covers that).
+	 */
+	static @Nullable Vec3 standSpot(ServerLevel level, ServerPlayer player, LivingEntity body, Kind kind) {
+		if (kind.drop() || kind.strike == Strike.POWER || kind.strike == Strike.KI || player.isPassenger()) {
+			return null;
+		}
+		Vec3 at = aimedAt(body, kind);
+		double reach = reach(kind);
+		Vec3 from = new Vec3(player.getX() - at.x, 0.0, player.getZ() - at.z);
+		double off = from.length();
+		if (Math.abs(off - reach) <= STAND_SLACK) {
+			return player.position();
+		}
+		if (off < 1.0E-3) {
+			from = Vec3.directionFromRotation(0.0F, player.getYRot()).reverse();
+		}
+		from = new Vec3(from.x, 0.0, from.z).normalize();
+		double[] floors = {player.getY(), body.getY()};
+		for (int turn : STAND_TURNS) {
+			Vec3 way = from.yRot((float) Math.toRadians(turn)).scale(reach);
+			for (double y : floors) {
+				Vec3 spot = new Vec3(at.x + way.x, y, at.z + way.z);
+				if (standable(level, player, spot)) {
+					return spot;
+				}
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Dege: "the executor always moves to the proper position before the scene plays so everything is always visible".
+	 * Off that spot by more than a little: the walk in starts, and the move begins once they're there; else it begins now.
+	 */
+	private static void begin(ServerLevel level, ServerPlayer player, LivingEntity body, Kind kind) {
+		Vec3 spot = standSpot(level, player, body, kind);
+		if (spot != null) {
+			double dx = spot.x - player.getX(), dz = spot.z - player.getZ();
+			double off = Math.sqrt(dx * dx + dz * dz);
+			if (off > STAND_SLACK) {
+				int ticks = Math.min(WALK_MAX, Mth.ceil(off / WALK_SPEED)) + WALK_SPARE;
+				WALKING.put(player.getUUID(), new Walking(player, body, kind, spot, Downed.isDowned(body), level.getGameTime() + ticks));
+				TARGETED.put(body.getUUID(), player.getUUID());
+				player.setAttached(APPROACH, new Approach(spot.x, spot.y, spot.z, body.getId()));
+				player.stopUsingItem();
+				player.setSprinting(false);
+				// (rooted, so the keys don't fight the walk: their client moves them, FinisherApproach)
+				root(player, true);
+				return;
+			}
+			face(player, aimedAt(body, kind));
+		}
+		play(level, player, body, kind);
+	}
+
+	/** Each tick: the walks in. There: the move begins. Out of time: put on the spot if it's free, and begun. Gone: called off. */
+	private static void walks(MinecraftServer server) {
+		if (WALKING.isEmpty()) {
+			return;
+		}
+		for (Iterator<Map.Entry<UUID, Walking>> it = WALKING.entrySet().iterator(); it.hasNext();) {
+			var e = it.next();
+			Walking w = e.getValue();
+			ServerPlayer player = w.player();
+			LivingEntity body = w.body();
+			boolean online = server.getPlayerList().getPlayer(e.getKey()) == player;
+			if (!online || !(player.level() instanceof ServerLevel level) || !player.isAlive() || Downed.isDowned(player) || !body.isAlive()
+				|| body.isRemoved() || body.level() != level || Carry.isCarried(body) || player.distanceTo(body) > MAX_DISTANCE
+				|| w.downed() && !Downed.isDowned(body) || w.kind().sleeper() && !asleep(body)) {
+				it.remove();
+				walked(player, body);
+				root(player, false);
+				continue;
+			}
+			if (!w.downed() && body instanceof Mob mob) {
+				// (held where they are while you close in, as through the move)
+				mob.getNavigation().stop();
+				mob.setTarget(null);
+				mob.setDeltaMovement(0.0, Math.min(0.0, mob.getDeltaMovement().y), 0.0);
+			}
+			Vec3 spot = w.spot();
+			double dx = spot.x - player.getX(), dz = spot.z - player.getZ();
+			boolean there = dx * dx + dz * dz <= STAND_SLACK * STAND_SLACK && Math.abs(spot.y - player.getY()) < 0.6;
+			if (!there && level.getGameTime() < w.until()) {
+				continue;
+			}
+			it.remove();
+			walked(player, body);
+			if (!there && standable(level, player, spot)) {
+				player.teleportTo(level, spot.x, spot.y, spot.z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);
+			}
+			face(player, aimedAt(body, w.kind()));
+			play(level, player, body, w.kind());
+		}
+	}
+
+	/** The walk in is over (begun or called off). */
+	private static void walked(ServerPlayer player, LivingEntity body) {
+		player.removeAttached(APPROACH);
+		TARGETED.remove(body.getUUID(), player.getUUID());
+	}
+
+	/** Whether {@code player} fits at {@code spot} with a floor under its feet. */
+	private static boolean standable(ServerLevel level, ServerPlayer player, Vec3 spot) {
+		net.minecraft.world.phys.AABB box = player.getBoundingBox().move(spot.subtract(player.position()));
+		if (!level.noCollision(player, box)) {
+			return false;
+		}
+		net.minecraft.world.phys.AABB under = new net.minecraft.world.phys.AABB(box.minX, box.minY - 0.1, box.minZ, box.maxX, box.minY, box.maxZ);
+		return !level.noCollision(player, under);
+	}
+
+	/** Turns {@code player} where it stands to face {@code at}. */
+	private static void face(ServerPlayer player, Vec3 at) {
+		float yaw = (float) (Mth.atan2(at.z - player.getZ(), at.x - player.getX()) * Mth.RAD_TO_DEG) - 90.0F;
+		player.teleportTo((ServerLevel) player.level(), player.getX(), player.getY(), player.getZ(), java.util.Set.of(), yaw, player.getXRot(), false);
+		player.setYHeadRot(yaw);
+		player.yBodyRot = yaw;
+	}
+
 	public static Vec3 headAt(LivingEntity body) {
 		if (!(body instanceof Player) && Downed.isDowned(body) && !Carry.isCarried(body)) {
 			Vec3 forward = Vec3.directionFromRotation(0.0F, body.yBodyRot);
@@ -1568,7 +1743,8 @@ public final class Finishers {
 
 	// ---- playing it out ---------------------------------------------------------------------------------------------------
 
-	private static void begin(ServerLevel level, ServerPlayer player, LivingEntity body, Kind kind) {
+	/** The move itself, from where the executioner now stands ({@link #begin} walks them there first). */
+	private static void play(ServerLevel level, ServerPlayer player, LivingEntity body, Kind kind) {
 		player.setAttached(FINISHING, new Finish(kind.ordinal(), level.getGameTime(), body.getId(), 0, false));
 		PLAYING.put(player.getUUID(), new Playing(player, body, Downed.isDowned(body)));
 		TARGETED.put(body.getUUID(), player.getUUID());

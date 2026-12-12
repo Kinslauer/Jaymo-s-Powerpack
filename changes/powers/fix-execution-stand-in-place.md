@@ -1,0 +1,4 @@
+# executions: walk into place first
+- **Walk in before an execution**: before any finisher plays (weapon finishers, stealth kills, standing finishers, questioning), you now walk over a few ticks to the move's distance from them, turned to face them, on the side you came from or the nearest side with room and a floor, and the move begins once you're there. Your keys do nothing during the walk, and they're held where they are. If you can't get there (a step too high, something in the way), you're put on the spot when the walk runs out; with nowhere free to stand, the move plays from where you are as before. Drop attacks, power finishers and Z Fighter finishers keep their own placement.
+- Finishers (standSpot, the walk: APPROACH, walks, begin and play; reach and aimedAt shared with the client), FinisherApproach (new: the client's walk), FinisherPose (uses Finishers' reach).
+- Built; not played.

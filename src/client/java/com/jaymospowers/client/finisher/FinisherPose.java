@@ -34,16 +34,14 @@ public final class FinisherPose {
 	// ===== the knobs ================================================================================================
 	/** Watch your own finisher from behind (first person is put back after it). */
 	static final boolean CINEMATIC = true;
-	/** How far ahead the moves reach (blocks): someone lying further off is stepped in toward, up to {@link #STEP_MAX}. */
-	static final float REACH = 1.3F, STEP_MAX = 1.4F;
-	/** A stealth kill's reach: close behind the one taken. */
-	static final float STEALTH_REACH = 0.6F;
-	/** A stealth kill on someone asleep: how far from their head it's done, leant over them where they lie (blocks). */
-	static final float SLEEPER_REACH = 0.75F;
-	/** (2026-12-09) A standing finisher's reach: one on a knee in front, broken (Finishers.finishBroken). */
-	static final float STANDING_REACH = 1.05F;
-	/** A drop attack's reach (on top of them), and how far off their middle it may land before it turns to face them (blocks). */
-	static final float DROP_REACH = 0.0F, DROP_TURN = 0.6F;
+	/**
+	 * How far the step in may go (blocks), if they're further off than the move reaches ({@link Finishers#reach}). The
+	 * server walks you to that reach before the move begins ({@link Finishers#standSpot}), so this only covers a
+	 * spot it couldn't fit you.
+	 */
+	static final float STEP_MAX = 1.4F;
+	/** How far off their middle a drop attack may land before it turns to face them (blocks). */
+	static final float DROP_TURN = 0.6F;
 	/** The hips over the feet (blocks): the bend and the turn are about them. */
 	static final float HIP = 0.75F;
 	/** How quick the move eases in and out (the weight's spring, times its usual), and how stiff the limbs follow it. */
@@ -730,11 +728,8 @@ public final class FinisherPose {
 		if (body != null) {
 			// (0.15.146) the neck snap kneels to the head, not the middle; (0.17.181) so does the rock
 			// (0.20.100) and a future gun's shots stand over it
-			net.minecraft.world.phys.Vec3 at = (kind == Finishers.Kind.FIST || kind == Finishers.Kind.ROCK || kind == Finishers.Kind.Q_BLADE
-				|| kind == Finishers.Kind.STOMP || kind == Finishers.Kind.HEAD_SMASH
-				|| kind == Finishers.Kind.Q_GRIP || kind == Finishers.Kind.FUTURE_SHOT || kind == Finishers.Kind.FUTURE_BURST
-				|| kind == Finishers.Kind.FUTURE_AUTO || kind == Finishers.Kind.FUTURE_WILD || kind.sleeper()) && body instanceof net.minecraft.world.entity.LivingEntity living
-				? Finishers.headAt(living) : body.position();
+			net.minecraft.world.phys.Vec3 at = body instanceof net.minecraft.world.entity.LivingEntity living
+				? Finishers.aimedAt(living, kind) : body.position();
 			double dx = at.x - entity.getX(), dz = at.z - entity.getZ();
 			// (a drop attack is astride them, on top: it keeps the way it came down facing, unless it landed off to one side)
 			if (!kind.drop() || dx * dx + dz * dz > DROP_TURN * DROP_TURN) {
@@ -746,7 +741,7 @@ public final class FinisherPose {
 			// (a step in, over the first few ticks, if they lie further off than the move reaches)
 			float in = Mth.clamp(t / 5.0F, 0.0F, 1.0F);
 			// (a stealth kill is done close behind them, or at the head of one asleep; a drop attack on top of them)
-			float reach = kind.drop() ? DROP_REACH : kind.sleeper() ? SLEEPER_REACH : kind.stealth() ? STEALTH_REACH : kind.standing() ? STANDING_REACH : REACH;
+			float reach = Finishers.reach(kind);
 			step = Mth.clamp((float) Math.sqrt(dx * dx + dz * dz) - reach, 0.0F, STEP_MAX) * in * in * (3.0F - 2.0F * in);
 		}
 		state.walkAnimationSpeed = 0.0F;
