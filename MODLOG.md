@@ -14408,3 +14408,8 @@ Several powers could crash the server when one of their moves set off another in
 - On by default; switch it with Execution Camera in the ] wheel's Skills slice.
 - An ultimate's or the beam battle's film keeps the view while it runs.
 - Built; not played.
+
+## 0.33.47 (2026-12-12): a hint is listed once on the Notices page (#3208)
+
+- **Notices page**: a hint that comes up as a tip card (like "You haven't learned that yet: Thrower") was listed twice, once as the plain hotbar line and once as "Hint: ...". Now only the "Hint: ..." line is kept. With tip cards off, hints stay on the hotbar and are listed as before. (`client/menu/NoticeLog`, `client/hud/HintCards#carded`)
+- Built in CI; not played.
