@@ -248,8 +248,12 @@ public class CorpseEntity extends Entity {
 	private static final float GHAST_WAIL_VOLUME = 4.0F;
 	/** A long burn takes this many more ticks to become a small, fully ashen body. */
 	private static final int ASH_TICKS = 120;
-	/** A skeleton's body lies whole this long (ticks) after it dies, then its bones come apart. */
-	private static final int COLLAPSE_TICKS = 70;
+	/**
+	 * A skeleton's body holds together until this many blows land on it, or until nothing is left on it (Andy, 2026-12-12:
+	 * "skeletons shouldnt collapse the way they do now as corpses until you hit them a few times or after a search"; it
+	 * used to come apart 3.5 s after it died). A crushing blow or a big blast still breaks it at once.
+	 */
+	static final int HITS_APART = 3;
 	/** In lava it goes much faster: this many ticks and it's gone. */
 	private static final int LAVA_BURN_TICKS = 30;
 	/** Bodies at least this big standing (the smaller of width and height; a ghast is 4) lie as big as they are. */
@@ -391,6 +395,8 @@ public class CorpseEntity extends Entity {
 	private boolean lavaBurn;
 	/** It has come apart into loose bones already (a skeleton, {@link #collapse}). */
 	private boolean collapsed;
+	/** Blows that have landed on a skeleton's body ({@link #HITS_APART}). */
+	private int knocks;
 	/**
 	 * (0.5.51) Hung on a meat hook ({@link Hanging}): the hook (null: not hung), how far the butchering has got
 	 * ({@link Hanging#FRESH} on), the bleeding's length and ticks left, the blood put somewhere so far (grate levels),
@@ -2337,9 +2343,6 @@ public class CorpseEntity extends Entity {
 		if (tickCount % 3 == 0) {
 			checkCrush(level);
 		}
-		if (kind == CorpseKind.SKELETON && !collapsed && age >= COLLAPSE_TICKS && carrier() == null && comesApart()) {
-			collapse(level);
-		}
 		if (!isOnFire() && tickCount % FLAME_CHECK_TICKS == 0 && roasts() && onLitCampfire(level)) {
 			// (0.5.77) a small animal laid on a campfire roasts instead of burning away
 			if (roast(level)) {
@@ -2489,7 +2492,8 @@ public class CorpseEntity extends Entity {
 	 * longer does: it rots, slowly; one that died infected is raised by Kingdoms the next night ({@link #riseNow}).
 	 */
 	public boolean rises() {
-		return !ashen() && (kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON);
+		// (a skeleton that has come apart stays down: Andy's pick, 2026-12-12)
+		return !ashen() && (kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON && !collapsed);
 	}
 
 	/**
@@ -3496,6 +3500,11 @@ public class CorpseEntity extends Entity {
 		loot.removeIf(ItemStack::isEmpty);
 		if (loot.isEmpty()) {
 			searched = true;
+		}
+		if (kind == CorpseKind.SKELETON && !collapsed && looting == null && carrier() == null && comesApart() && nothingOn()
+			&& level() instanceof ServerLevel level) {
+			// stripped bare and the screen shut: its bones come apart
+			collapse(level);
 		}
 		syncTap();
 	}
@@ -5842,6 +5851,10 @@ public class CorpseEntity extends Entity {
 			comeApart(level, away, Math.min(1.6, 0.6 + damage / 20.0));
 			return true;
 		}
+		if (kind == CorpseKind.SKELETON && !collapsed && comesApart() && ++knocks >= HITS_APART) {
+			// any blow counts, a player's or a mob's, an arrow or a small blast
+			collapse(level);
+		}
 		if (!source.is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)) {
 			// (0.5.1) a blow or an arrow: it takes no harm, but the body is knocked about
 			smack(source, damage);
@@ -6491,6 +6504,7 @@ public class CorpseEntity extends Entity {
 		setHook(input.getLong("Hook").map(BlockPos::of).orElse(null));
 		this.entityData.set(WEAR, input.getIntOr("Wear", 0));
 		this.collapsed = input.getBooleanOr("Collapsed", false);
+		this.knocks = input.getIntOr("Knocks", 0);
 		this.lavaBurn = input.getBooleanOr("LavaBurn", false);
 		setBurnShrink(ashen() ? 1.0F : Decay.shrink(Mth.clamp(burnTicks / (float) burnEnd(), 0.0F, 1.0F)));
 		this.strung = input.getLong("Strung").map(BlockPos::of).orElse(null);
@@ -6583,6 +6597,7 @@ public class CorpseEntity extends Entity {
 		}
 		output.putInt("Wear", wear());
 		output.putBoolean("Collapsed", collapsed);
+		output.putInt("Knocks", knocks);
 		output.putBoolean("LavaBurn", lavaBurn);
 		if (strung != null) {
 			output.putLong("Strung", strung.asLong());
