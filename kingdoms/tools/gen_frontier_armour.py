@@ -10,10 +10,13 @@ What is changed on the way:
 - The Despot's set came as a breastplate and tassets only. Its tusked helm and greaves are ours, built from the
   breastplate's own gold.
 - The settler's hat comes twice: the wide hat alone, and the hat over its full steel helm (the guards').
+- The settler's gear is drawn closer to the body (settler_fit): as made it stood off the wearer further than the other
+  sets, the coat's skirt and cuffs boxed out past the trousers and sleeves, and the whole set read as one thick block.
 - The Foxshade mantle's skirt hangs with its chest, so the one piece draws all of it.
 - The blue and purple Sanguine sheets came without their hat and boots: those are the red sheet's, turned to their hue.
 
-Run from the project root:  python -I kingdoms/tools/gen_frontier_armour.py
+Run from the project root:  python -I kingdoms/tools/gen_frontier_armour.py [model ...]
+(naming models, e.g. `settler`, remakes only those sets and leaves every other set's files as they are)
 """
 import colorsys
 import copy
@@ -152,6 +155,51 @@ def finish(data):
 	return im
 
 
+# How far each settler piece stands off the body (pixels): Andy (2026-12-12) "the settler armor is too thick and doesnt
+# look right like the other armor sets". Box-uv cubes keep their size (their texture unfolds from it), only the inflate
+# changes. Each entry: bone, the cube's index, the inflate it came with, the one it gets.
+SETTLER_FIT = [
+	('armorHead', 0, 1.0, 0.75),  # the guards' steel helm, over the head and its hat layer (0.5)
+	('armorBody', 0, 0.6, 0.45),  # the coat: over the jacket layer (0.25) and the trousers' top under it
+	('armorRightArm', 0, 0.0, -0.5), ('armorLeftArm', 1, 0.0, -0.5),  # the cuffs: a little past the sleeve, not a box
+	('armorRightArm', 1, 0.6, 0.35), ('armorLeftArm', 0, 0.6, 0.35),  # the sleeves, over the sleeve layer (0.25)
+	('armorRightArm', 2, 0.85, 0.5), ('armorLeftArm', 2, 0.85, 0.5),  # the shoulders, still standing over the sleeve
+	('armorRightLeg', 0, 0.6, 0.3), ('armorLeftLeg', 0, 0.6, 0.3),  # the trousers, over the pants layer (0.25)
+	('armorRightBoot', 0, 0.85, 0.55), ('armorLeftBoot', 0, 0.85, 0.55),  # the boots, over the trousers
+]
+# The coat's skirt (per-face uv, so it can be resized): four thinner panels hanging just outside the coat and the
+# trousers (clear of both, so no face shares a plane with them and flickers), where the front and back stood a pixel and
+# more off. Bone -> (origin, size), in the geo file's terms.
+SETTLER_SKIRT = {
+	'waistFront': ([-4.95, 7.02925, -2.95], [9.9, 7, 0.35]),
+	'waistBack': ([-4.95, 7.02925, 2.6], [9.9, 7, 0.35]),
+	'waistLeft': ([4.6, 7.02925, -2.95], [0.35, 7, 5.9]),
+	'waistRight': ([-4.95, 7.02925, -2.95], [0.35, 7, 5.9]),
+}
+
+
+def settler_fit(geo):
+	"""The settler's gear drawn closer to the body (see SETTLER_FIT and SETTLER_SKIRT), its cuffs still down to the end of
+	the hand and its boots down on the ground (they were made a pixel up, which the thicker inflate used to hide)."""
+	by = {b['name']: b for b in geo['bones']}
+	for bone, i, was, now in SETTLER_FIT:
+		cube = by[bone]['cubes'][i]
+		assert abs(cube.get('inflate', 0) - was) < 1e-6, (bone, i, cube.get('inflate'))
+		cube['inflate'] = now
+	for bone, (origin, size) in SETTLER_SKIRT.items():
+		cube, = by[bone]['cubes']
+		assert isinstance(cube['uv'], dict), bone
+		cube['origin'], cube['size'] = origin, size
+	# the cuffs, drawn smaller, moved down by as much so they still cover the hand to its end
+	for bone, i in (('armorRightArm', 0), ('armorLeftArm', 1)):
+		cube = by[bone]['cubes'][i]
+		cube['origin'] = [cube['origin'][0], cube['origin'][1] + cube['inflate'], cube['origin'][2]]
+	for bone in ('armorRightBoot', 'armorLeftBoot'):
+		cube = by[bone]['cubes'][0]
+		cube['origin'] = [cube['origin'][0], cube['inflate'], cube['origin'][2]]
+		cube['pivot'] = [cube['pivot'][0], cube['pivot'][1] - 1 + cube['inflate'], cube['pivot'][2]]
+
+
 def despot_extras(geo):
 	"""The Despot's helm and greaves (ours): a gold pot helm with a brow ridge and two tusks curving up from the jaw, and
 	gold greaves with a knee cap, drawn in the sheet's empty lower half (finish() gives them the breastplate's gold)."""
@@ -222,10 +270,12 @@ def item(name):
 	r.write(r.ASSETS + 'models/item/' + name + '.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'jaymoskingdoms:item/' + name}})
 
 
-def main():
+def main(only=()):
 	lang = {}
 	with tempfile.TemporaryDirectory() as tmp:
 		for model, (looks, pieces) in MODELS.items():
+			if only and model not in only:
+				continue
 			geo = json.load(open(SRC + model + '.geo.json', encoding='utf-8'))['minecraft:geometry'][0]
 			first = True
 			for look, tex in looks.items():
@@ -235,6 +285,8 @@ def main():
 					sanguine_whole(look, texture)
 				if model == 'despot':
 					despot_extras(shape)
+				if model == 'settler':
+					settler_fit(shape)
 				if model == 'foxshade':
 					by = {b['name']: b for b in shape['bones']}
 					by['armorBody']['cubes'] += by['armorWaist'].pop('cubes')
@@ -271,8 +323,11 @@ def main():
 					lang['item.jaymoskingdoms.settler_hat_helmet'] = "Settler's Hat"
 					r.write(r.ASSETS + 'equipment/settler_hat.json', {'layers': {}})
 				print(look)
+	if only:
+		# the other sets' names stay as they are
+		lang = {**json.load(open(r.ASSETS + 'lang/parts/frontier-armour-items.json', encoding='utf-8')), **lang}
 	r.write(r.ASSETS + 'lang/parts/frontier-armour-items.json', lang)
 
 
 if __name__ == '__main__':
-	main()
+	main(tuple(sys.argv[1:]))
