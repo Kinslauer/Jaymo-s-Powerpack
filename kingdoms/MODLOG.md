@@ -24831,3 +24831,8 @@ Built in CI; not played.
 - Hints say the new keys: the pin line, the lasso's struggle bar and rope lines, and the hogtied tip.
 - Classes: `Struggles` (`HEAVING`, `listen`), client `StruggleClient`, `Grapples`, `Lasso`, `BroodQueen`, `SpiderNests`; lang parts comrades, hud_bars, rogue-picks, lasso, captive-tips.
 - Built; not played.
+
+## 0.19.92 (2026-12-12): NPC katana stances (#3293)
+
+- **Katana grip**: an NPC with a katana fights Kendo (both hands); a master swordsman in a fight draws from the scabbard (Iai, one hand). Masters get no late cuts, which are for power users. `NpcGrip`.
+- Built by the PR checks only; not played.
