@@ -1666,6 +1666,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Overcome.register();
 		Charm.register();
 		Deafened.register();
+		Struggles.register();
 		Nets.register();
 		Poisons.register();
 		LeechKit.register();
