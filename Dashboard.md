@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 23:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 00:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3235 Attack tells show their line as a shape: a straight line, an up arrow or a down arrow (Vanilla+) (Kitchen, 2026-12-12)
+- [ ] #3234 Attack tells show their line as a shape: a straight line, an up arrow or a down arrow (Powers, 2026-12-12)
 - [ ] #3233 Mobs getting up no longer sink through the floor (Kitchen, 2026-12-12)
 - [ ] #3231 Locked-on swings also hit the other enemies you're fighting (Kitchen, 2026-12-12)
 - [ ] #3230 Lock-on lets go when you look away, and only pulls your view inside a small deadzone (Kitchen, 2026-12-12)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3174 Boat helms re-checked - a helm on record that isn't there is set again (Kingdoms, 2026-12-11)
 - [ ] #3172 Vanilla+ fights as vanilla unless combat mode is on (Kitchen, 2026-12-11)
 - [ ] #3171 Ship helms and routes - every crewed boat sails, "Where are you bound?" (Kingdoms, 2026-12-11)
-- [ ] #3170 Climb out of the water onto a boat, jetty or bank (Powers, Kingdoms, Kitchen, 2026-12-11)
-- [ ] #3169 talk wheels: no second wheel under a talk, no raw answer ids on slice buttons (Kingdoms, 2026-12-11)
-- …and 1373 older ones.
+- …and 1348 older ones.
 
 ## Health
 
