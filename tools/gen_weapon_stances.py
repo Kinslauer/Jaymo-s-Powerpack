@@ -389,6 +389,175 @@ TRANSITIONS = {
 }
 
 
+# ---- the parries ------------------------------------------------------------------------------------------------------
+# Andy's pick (2026-12-12): "Two parries each for the 11 new stances: an axe hooks the blow aside and a spear turns it
+# with the haft, instead of a sword parry." Fiery's own (sword, greatsword, rapier, gauntlet) are its, not these. Played
+# by Fiery Combat's layer at its parries' pace (2.5 times): from the guard a quick snap into the deflection, held as the
+# blow is turned, then back to the guard. stance: (parry 1, parry 2), each (hips turned as TRANSITIONS', the arms aimed).
+PARRY_SNAP, PARRY_HOLD, PARRY_END = 0.25, 0.85, 1.25
+PARRIES = {
+    # Fiore's dagger: the rondel caught up high against the blow from above; or the left arm across low, blade drawn back
+    "dagger": (((-12, 3, 0), dict(right=(-0.2, -0.8, -0.6), item=(0.6, 0.2, -0.6))),
+               ((12, -2, 0), dict(right=(-0.3, 0.3, -0.9), item=(0.3, -0.8, -0.5), left=(0.1, 0.4, -0.9)))),
+    # the claws raked up and out across the blow; or the fist driven across the body to beat it down
+    "claw": (((-12, 3, 0), dict(right=(-0.4, -0.6, -0.7), item=(-0.1, -0.9, -0.4))),
+             ((12, -2, 0), dict(right=(0.2, 0.1, -1.0), item=(0.8, 0.0, -0.6)))),
+    # Hurstwic: the beard hooks the blade aside high and across; or low, hooking it down and away
+    "axe": (((-12, 3, 0), dict(right=(0.15, -0.3, -1.0), item=(0.9, -0.4, -0.2))),
+            ((12, -2, 0), dict(right=(-0.35, 0.6, -0.75), item=(-0.3, 0.5, -0.8)))),
+    # the haft taken high across the blow; or the head beaten down and across to the left
+    "mace": (((-12, 3, 0), dict(right=(-0.35, -0.7, -0.6), item=(0.8, -0.5, -0.2))),
+             ((12, -2, 0), dict(right=(0.1, 0.3, -1.0), item=(0.7, -0.6, -0.4)))),
+    # Le Jeu de la Hache: the haft between the hands, flat overhead; or upright on the left
+    "haft": (((-12, 3, 0), dict(right=(-0.45, -0.6, -0.7), item=(1.0, -0.05, 0.0), along=10)),
+             ((12, -2, 0), dict(right=(-0.1, 0.3, -1.0), item=(0.3, -1.0, -0.1), along=9))),
+    # Silver's staff: the high ward, flat across; or the low sweep that carries the blow aside
+    "staff": (((-12, 3, 0), dict(right=(-0.4, -0.5, -0.8), item=(1.0, -0.1, -0.1), along=12)),
+              ((12, -2, 0), dict(right=(-0.3, 0.7, -0.6), item=(0.5, 0.7, -0.5), along=10))),
+    # Meyer's halberd: the shaft turned up into the blow; or the head swept low to the left
+    "halberd": (((-12, 3, 0), dict(right=(-0.35, -0.4, -0.9), item=(0.6, -0.7, -0.4), along=12)),
+                ((12, -2, 0), dict(right=(-0.2, 0.6, -0.8), item=(0.7, 0.3, -0.6), along=11))),
+    # the poleaxe: the queue up and forward to take it high; or the head across low
+    "poleaxe": (((-12, 3, 0), dict(right=(-0.45, -0.5, -0.8), item=(-0.2, -0.9, 0.4), along=-10)),
+                ((12, -2, 0), dict(right=(-0.25, 0.5, -0.85), item=(0.8, -0.2, -0.55), along=10))),
+    # Fiore's spear: the haft turns the blow aside to the left; or the point lifted high to the right
+    "spear": (((-12, 3, 0), dict(right=(-0.25, 0.4, -0.9), item=(0.6, -0.2, -0.75), along=12)),
+              ((12, -2, 0), dict(right=(-0.4, -0.3, -0.85), item=(-0.3, -0.6, -0.75), along=11))),
+    # the couched haft swept across; or turned out to the right, the free hand covering
+    "pole_one": (((-12, 3, 0), dict(right=(-0.2, 0.1, -1.0), item=(0.6, -0.3, -0.7), left=(0.3, -0.4, -0.9))),
+                 ((12, -2, 0), dict(right=(-0.35, 0.5, -0.8), item=(-0.4, 0.2, -0.9), left=(0.35, 0.1, -1.0)))),
+    # Marozzo's sword and dagger: the dagger up across the face to catch high; or the main blade beats it aside
+    "dual": (((-12, 3, 0), dict(right=(-0.2, 0.6, -0.8), item=(0.2, -0.2, -1.0), left=(0.2, -0.6, -0.8),
+                                left_item=(-1.0, -0.2, 0.0))),
+             ((12, -2, 0), dict(right=(0.1, 0.2, -1.0), item=(0.8, -0.3, -0.5), left=(0.15, 0.4, -0.9),
+                                left_item=(-0.1, -1.0, -0.3)))),
+}
+
+
+# A shield on the left arm with a one-handed weapon (Andy's pick: a shield stance for each one-handed weapon). Hurstwic's
+# Viking shield and the spear-and-shield grip: the boss forward at the chest, the weapon ready over or beside it; walking,
+# the shield comes in a little; raised, the rim up to the eyes and the hips turned behind it, the weapon cocked to answer.
+# stance -> (standing arms, moving arms, raised arms); the left arm holds the shield, so it is aimed with no left item.
+SHIELDS = {
+    "dagger": (dict(right=(-0.2, 0.45, -0.85), item=(0.05, -0.2, -1.0), left=(-0.05, -0.15, -1.0)),
+               dict(right=(-0.2, 0.6, -0.7), item=(0.05, -0.1, -1.0), left=(0.0, 0.1, -1.0)),
+               dict(right=(-0.3, 0.3, -0.6), item=(0.1, -0.6, -0.8), left=(-0.2, -0.75, -0.65))),
+    "sword": (dict(right=(-0.35, 0.35, -0.85), item=(0.1, -0.45, -0.9), left=(-0.05, -0.15, -1.0)),
+              dict(right=(-0.35, 0.6, -0.7), item=(0.1, -0.2, -1.0), left=(0.0, 0.1, -1.0)),
+              dict(right=(-0.4, -0.85, 0.25), item=(0.05, -0.4, -0.95), left=(-0.2, -0.75, -0.65))),
+    "axe": (dict(right=(-0.3, -0.85, 0.3), item=(0.0, -0.35, 0.95), left=(-0.05, -0.15, -1.0)),
+            dict(right=(-0.3, 0.7, -0.4), item=(0.05, -0.8, -0.6), left=(0.0, 0.1, -1.0)),
+            dict(right=(-0.35, -0.95, 0.15), item=(0.0, -0.5, 0.85), left=(-0.2, -0.75, -0.65))),
+    "mace": (dict(right=(-0.3, 0.5, -0.8), item=(0.0, -0.7, 0.7), left=(-0.05, -0.15, -1.0)),
+             dict(right=(-0.3, 0.75, -0.5), item=(0.0, -0.75, 0.65), left=(0.0, 0.1, -1.0)),
+             dict(right=(-0.35, -0.95, 0.15), item=(0.05, -0.25, 0.95), left=(-0.2, -0.75, -0.65))),
+    "pole_one": (dict(right=(-0.4, -0.9, 0.1), item=(0.05, 0.3, -1.0), left=(-0.05, -0.15, -1.0)),
+                 dict(right=(-0.2, 0.75, -0.6), item=(0.05, -0.1, -1.0), left=(0.0, 0.1, -1.0)),
+                 dict(right=(-0.45, -0.9, 0.0), item=(0.05, 0.35, -1.0), left=(-0.2, -0.75, -0.65))),
+}
+SHIELD_RAISED = dict(yaw=-8.0, lean=2.0)  # the hips turned behind the raised shield
+
+
+def shield_clips(name):
+    """base_pose (standing), move_pose (walking), base_guard and move_guard (the shield raised)."""
+    standing, moving, raised = SHIELDS[name]
+    behind = turned(NARROW, **SHIELD_RAISED)
+    base_pose, _ = stance_clips(NARROW, aim(NARROW, **standing))
+    _, move_pose = stance_clips(NARROW, aim(NARROW, **moving))
+    base_guard, move_guard = stance_clips(behind, aim(behind, **raised))
+    return {"base_pose": base_pose, "move_pose": move_pose, "base_guard": base_guard, "move_guard": move_guard}
+
+
+# The guard on its line (GuardStances: F and the wheel step it low, middle, high). The middle is each stance's own guard;
+# high covers the head and shoulders, low the legs and hips, each in the stance's own way (Andy, 2026-12-12: "The blocks
+# should all look different in high low and middle guard"). Fiery's own four sets get theirs here too.
+# stance -> (feet, high arms, low arms)
+LINE_HIGH = dict(lean=3.0)  # the chest up under a high guard
+LINE_LOW = dict(lean=-10.0)  # bent over a low one
+GUARD_LINES = {
+    # the sword's hanging guard over the head, blade flat; low, point down across the forward leg (Meyer's Wechsel)
+    "sword": (NARROW, dict(right=(-0.2, -0.95, -0.35), item=(1.0, -0.1, -0.25), left=(0.3, 0.35, -0.9)),
+              dict(right=(-0.3, 0.7, -0.65), item=(0.35, 0.75, -0.55), left=(0.3, 0.2, -1.0))),
+    # Capo Ferro's prima, hand high and point down at the face; low, the hand at the knee, point still on line
+    "rapier": (NARROW, dict(right=(-0.1, -0.9, -0.45), item=(0.25, 0.45, -0.85), left=(0.35, -0.2, -0.9)),
+               dict(right=(-0.25, 0.55, -0.8), item=(0.15, 0.55, -0.8), left=(0.3, 0.0, -1.0))),
+    # the greatsword's hanging guard (Silver's), hilt high and blade across; low, Alber, point to the ground
+    "greatsword": (WIDE, dict(right=(-0.2, -0.9, -0.4), item=(1.0, -0.2, -0.1), along=3),
+                   dict(right=(-0.25, 0.7, -0.65), item=(0.3, 0.8, -0.5), along=3)),
+    # fists: forearms up round the head; low, elbows in over the ribs and hips
+    "gauntlet": (BOX, dict(right=(-0.15, -0.85, -0.5), left=(0.15, -0.85, -0.5)),
+                 dict(right=(-0.25, 0.6, -0.75), left=(0.25, 0.6, -0.75))),
+    # Fiore: the dagger crossed high with the left arm under it; low, both down across the belly
+    "dagger": (NARROW, dict(right=(-0.1, -0.8, -0.6), item=(0.95, 0.2, -0.25), left=(0.2, -0.55, -0.8)),
+               dict(right=(-0.2, 0.6, -0.75), item=(0.6, 0.6, -0.5), left=(0.25, 0.45, -0.85))),
+    "claw": (BOX, dict(right=(-0.2, -0.8, -0.55), item=(-0.1, -0.9, -0.3), left=(0.2, -0.8, -0.55)),
+             dict(right=(-0.3, 0.55, -0.8), item=(-0.1, -0.2, -1.0), left=(0.25, 0.55, -0.8))),
+    # the axe on end before the face, head up; low, the haft across the shins
+    "axe": (NARROW, dict(right=(-0.25, -0.5, -0.85), item=(0.1, -1.0, -0.1), left=(0.3, -0.6, -0.75)),
+            dict(right=(-0.25, 0.85, -0.45), item=(1.0, 0.15, -0.2), left=(0.3, 0.5, -0.8))),
+    "mace": (NARROW, dict(right=(-0.15, -0.95, -0.3), item=(1.0, -0.2, -0.1), left=(0.3, -0.2, -0.9)),
+             dict(right=(-0.3, 0.8, -0.5), item=(0.5, 0.7, -0.5), left=(0.3, 0.4, -0.85))),
+    # both hands on a haft: raised flat over the head (the demy hache high), or dropped flat across the shins
+    "haft": (WIDE, dict(right=(-0.3, -0.85, -0.45), item=(1.0, -0.1, 0.0), along=10),
+             dict(right=(-0.35, 0.9, -0.25), item=(1.0, 0.2, -0.1), along=10)),
+    "staff": (WIDE, dict(right=(-0.35, -0.8, -0.5), item=(1.0, -0.15, 0.0), along=12),
+              dict(right=(-0.35, 0.85, -0.4), item=(0.6, 0.55, -0.6), along=12)),
+    # Meyer's Oberhut, point up; low, the point to the foe's feet
+    "halberd": (WIDE, dict(right=(-0.3, -0.4, -0.9), item=(0.2, -0.95, -0.3), along=12),
+                dict(right=(-0.25, 0.9, -0.35), item=(0.3, 0.6, -0.75), along=12)),
+    "poleaxe": (WIDE, dict(right=(-0.35, -0.8, -0.45), item=(1.0, -0.25, 0.05), along=10),
+                dict(right=(-0.3, 0.9, -0.3), item=(0.2, 0.55, -0.8), along=10)),
+    "spear": (NARROW, dict(right=(-0.35, -0.75, -0.55), item=(1.0, -0.1, -0.2), along=12),
+              dict(right=(-0.3, 0.95, -0.2), item=(0.25, 0.5, -0.85), along=12)),
+    "pole_one": (NARROW, dict(right=(-0.25, -0.9, -0.35), item=(0.1, 0.35, -0.95), left=(0.3, -0.3, -0.9)),
+                 dict(right=(-0.2, 0.9, -0.4), item=(0.15, 0.45, -0.9), left=(0.3, 0.3, -0.9))),
+    # both blades crossed over the head, or crossed low before the thighs
+    "dual": (NARROW, dict(right=(-0.1, -0.85, -0.5), item=(0.9, -0.1, -0.4), left=(0.1, -0.85, -0.5),
+                          left_item=(-0.9, -0.1, -0.4)),
+             dict(right=(-0.15, 0.6, -0.8), item=(0.7, 0.5, -0.5), left=(0.15, 0.6, -0.8), left_item=(-0.7, 0.5, -0.5))),
+}
+# the shield: over the head, rim to the sky; low, dropped before the shins. The weapon stays as in the middle guard.
+SHIELD_HIGH_ARM = (-0.05, -1.0, -0.1)
+SHIELD_LOW_ARM = (0.0, 0.75, -0.65)
+
+
+def line_clips(feet, high, low):
+    """{base,move}_guard_{high,low} for one stance."""
+    out = {}
+    for line, arms_at, hips in (("high", high, LINE_HIGH), ("low", low, LINE_LOW)):
+        held = turned(feet, **hips)
+        base, move = stance_clips(held, aim(held, **arms_at))
+        out["base_guard_" + line], out["move_guard_" + line] = base, move
+    return out
+
+
+def guard_line_jobs():
+    out = []
+    for name, (feet, high, low) in GUARD_LINES.items():
+        for clip, bones in line_clips(feet, high, low).items():
+            out.append(("fiery_%s_%s" % (name, clip), clip, bones))
+    for name in SHIELDS:
+        raised = dict(SHIELDS[name][2])
+        behind = turned(NARROW, **SHIELD_RAISED)
+        high = dict(raised, left=SHIELD_HIGH_ARM)
+        low = dict(SHIELDS[name][0], left=SHIELD_LOW_ARM)
+        for clip, bones in line_clips(behind, high, low).items():
+            out.append(("fiery_%s_shield_%s" % (name, clip), clip, bones))
+    return out
+
+
+def parries(name):
+    """The stance's two parries: from its guard into the deflection, held, then back."""
+    feet, _rest, guard, _source = STANCES[name]
+    out = {}
+    for i, (turn, parry_arms) in enumerate(PARRIES[name], 1):
+        parry_feet = turned(feet, *turn)
+        deflect = planted(parry_feet, guard.again(feet=parry_feet, **parry_arms))
+        home = planted(feet, guard)
+        out["parry_%d" % i] = [(0.0, home), (PARRY_SNAP, deflect), (PARRY_HOLD, deflect), (PARRY_END, home)]
+    return out
+
+
 def planted(feet, arms):
     """One keyframe: the feet and hips of {@code feet} (already turned) with these arms."""
     out = {bone: {"rotation": list(rot), "position": list(pos)} for bone, (rot, pos) in feet.items()}
@@ -412,7 +581,7 @@ def transitions(name):
 
 
 # how each is played: the idle loops, the windup plays once (the blow takes over), the recovery holds the stance
-LOOPS = {"idle": True, "enter": "play_once", "recover": "hold_on_last_frame"}
+LOOPS = {"idle": True, "enter": "play_once", "recover": "hold_on_last_frame", "parry_1": "play_once", "parry_2": "play_once"}
 
 
 # ---- writing -----------------------------------------------------------------------------------------------------------
@@ -454,6 +623,16 @@ def jobs():
     for name in TRANSITIONS:
         for clip, frames in transitions(name).items():
             out.append(("fiery_%s_%s" % (name, clip), clip, {"animation_length": frames[-1][0], "bones": keyed(frames)}))
+    for name in PARRIES:
+        for clip, frames in parries(name).items():
+            out.append(("fiery_%s_%s" % (name, clip), clip, {"animation_length": frames[-1][0], "bones": keyed(frames)}))
+    for name in SHIELDS:
+        for clip, bones in shield_clips(name).items():
+            out.append(("fiery_%s_shield_%s" % (name, clip), clip, {"animation_length": STEP_IN if clip.startswith("base")
+                                                                     else 1.0, "bones": bones}))
+    for name, clip, bones in guard_line_jobs():
+        # (converted as the stance's own guard, so it holds the same way)
+        out.append((name, clip.rsplit("_", 1)[0], {"animation_length": STEP_IN if clip.startswith("base") else 1.0, "bones": bones}))
     for name, frames in MOVES.items():
         out.append(("fiery_%s" % name, name, {"animation_length": frames[-1][0], "bones": keyed(frames)}))
     return out

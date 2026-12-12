@@ -106,11 +106,16 @@ public final class Grip {
 			&& (kind == WeaponKind.DAGGER || kind == WeaponKind.CLAW || kind == WeaponKind.FIST);
 	}
 
-	/** A great weapon or polearm {@code body} is strong enough to swing in one hand. */
+	/**
+	 * A great weapon or polearm {@code body} is strong enough to swing in one hand: a player with the Might for it, or an NPC
+	 * that switched grip (only Kingdoms' masters do: {@code NpcGrip}).
+	 */
 	static boolean canOneHand(LivingEntity body) {
 		Armed.Kind kind = Armed.kind(body.getMainHandItem());
-		return (kind == Armed.Kind.TWO_HAND || kind == Armed.Kind.POLE) && body instanceof Player player
-			&& (player.isCreative() || KingdomsCompat.might(player) >= ONE_HAND_MIGHT);
+		if (kind != Armed.Kind.TWO_HAND && kind != Armed.Kind.POLE) {
+			return false;
+		}
+		return body instanceof Player player ? player.isCreative() || KingdomsCompat.might(player) >= ONE_HAND_MIGHT : swapped(body);
 	}
 
 	/** The grip {@code body}'s main hand weapon is held in just now, or null for no weapon. */
