@@ -24,6 +24,8 @@ public final class ClientRagdolls {
 	private static final int FORGET_TICKS = 40;
 	/** A body unheard of longer than this (ticks) jumps to its next points instead of gliding there. */
 	private static final int GAP_TICKS = 2;
+	/** Mob ids whose ragdoll was already logged as drawn far from the mob ({@link com.jaymoskitchen.ragdoll.GrabDebug}). */
+	private static final it.unimi.dsi.fastutil.ints.IntSet FAR_SAID = new it.unimi.dsi.fastutil.ints.IntOpenHashSet();
 	/**
 	 * (0.5.16) A four-legged body moving slower than this (blocks a tick) is eased onto its side, this much a tick (see
 	 * RagdollPose#of): its legs prop the physics belly down, sitting up like a dog, but a dead animal lies on its side.
@@ -263,7 +265,17 @@ public final class ClientRagdolls {
 			Track track = TRACKS.get(id);
 			return track == null ? null : new com.jaymoskitchen.ragdoll.LevelRagdollWorld.Laid(track.rig, track.points(1.0F));
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> TRACKS.clear());
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			TRACKS.clear();
+			FAR_SAID.clear();
+		});
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+			if (entity instanceof net.minecraft.world.entity.Mob mob && (com.jaymoskitchen.ragdoll.MobRagdolls.isLimp(mob) || TRACKS.containsKey(mob.getId()))) {
+				com.jaymoskitchen.ragdoll.GrabDebug.LOG.info("[grab] client: limp {} unloaded here, reason {}, at {}",
+					com.jaymoskitchen.ragdoll.GrabDebug.who(mob), mob.getRemovalReason(),
+					com.jaymoskitchen.ragdoll.GrabDebug.at(mob.position()));
+			}
+		});
 	}
 
 	/** The body drawn for entity {@code id}, or null if it has none (not a ragdoll, or not heard of yet). */
@@ -282,12 +294,33 @@ public final class ClientRagdolls {
 			return;
 		}
 		Track track = TRACKS.get(id);
+		Entity mob = Minecraft.getInstance().level == null ? null : Minecraft.getInstance().level.getEntity(id);
+		if (!(mob instanceof net.minecraft.world.entity.Mob)) {
+			mob = null;
+		}
+		if (mob != null && (track == null || !snapshot.fits(track.rig) || track.unseen > GAP_TICKS)) {
+			// a mob's ragdoll starting (or starting again): where it's drawn against where the mob is
+			com.jaymoskitchen.ragdoll.GrabDebug.LOG.info("[grab] client: ragdoll pose starts for {} (limp here {}), mob at {}, body "
+				+ "middle {} blocks from it, {} points", com.jaymoskitchen.ragdoll.GrabDebug.who(mob),
+				com.jaymoskitchen.ragdoll.MobRagdolls.isLimp(mob), com.jaymoskitchen.ragdoll.GrabDebug.at(mob.position()),
+				com.jaymoskitchen.ragdoll.GrabDebug.blocks(middleFrom(snapshot, mob)), snapshot.count());
+			FAR_SAID.remove(id);
+		} else if (mob != null && middleFrom(snapshot, mob) > com.jaymoskitchen.ragdoll.GrabDebug.FAR && FAR_SAID.add(id)) {
+			// said once per ragdoll, not every tick
+			com.jaymoskitchen.ragdoll.GrabDebug.LOG.info("[grab] client: {} ragdoll drawn {} blocks from the mob at {}",
+				com.jaymoskitchen.ragdoll.GrabDebug.who(mob), com.jaymoskitchen.ragdoll.GrabDebug.blocks(middleFrom(snapshot, mob)),
+				com.jaymoskitchen.ragdoll.GrabDebug.at(mob.position()));
+		}
 		if (track == null || !snapshot.fits(track.rig)) {
 			track = new Track(snapshot.rig(), id);
 			if (Minecraft.getInstance().level != null && Minecraft.getInstance().level.getEntity(id) instanceof CorpseEntity corpse) {
 				track.rolls = corpse.rolls();
 			}
 			if (track.rig.count != snapshot.count()) {
+				if (mob != null) {
+					com.jaymoskitchen.ragdoll.GrabDebug.LOG.info("[grab] client: ragdoll pose for {} dropped: its rig has {} points, the "
+						+ "pose {}", com.jaymoskitchen.ragdoll.GrabDebug.who(mob), track.rig.count, snapshot.count());
+				}
 				return;
 			}
 			TRACKS.put(id, track);
@@ -329,6 +362,21 @@ public final class ClientRagdolls {
 		track.fresh = true;
 		track.unseen = 0;
 		track.asleep = body.asleep();
+	}
+
+	/** How far the middle of a sent body's points is from {@code entity} (blocks). */
+	private static double middleFrom(RagdollSnapshot snapshot, Entity entity) {
+		int n = snapshot.count();
+		if (n == 0) {
+			return 0.0;
+		}
+		double x = 0.0, y = 0.0, z = 0.0;
+		for (int i = 0; i < n; i++) {
+			x += snapshot.pointX(i);
+			y += snapshot.pointY(i);
+			z += snapshot.pointZ(i);
+		}
+		return entity.position().distanceTo(new net.minecraft.world.phys.Vec3(x / n, y / n, z / n));
 	}
 
 	private static void fill(double[] into, RagdollSnapshot snapshot) {
