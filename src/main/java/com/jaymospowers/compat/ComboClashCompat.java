@@ -1755,8 +1755,15 @@ public final class ComboClashCompat {
 	 */
 	private static void landed(ServerPlayer player, LivingEntity target, int variant, float damage) {
 		ClashMoveSet owner = owner(player);
+		// a set's own lift (a held dragon fist's, a knee's) carries a staggered foe up still (Andy: "it should still do that")
+		double setLift = -1.0;
 		if (owner != null) {
+			double before = knockSoFar(target).y;
 			owner.landed(player, target, variant, damage);
+			double after = knockSoFar(target).y;
+			if (after > before + 1.0E-4 && after > 0.0) {
+				setLift = after;
+			}
 		}
 		JUMP_FINISHER.remove(player.getUUID());
 		boolean heavy = held(player) && target != player;
@@ -1807,9 +1814,22 @@ public final class ComboClashCompat {
 		if (target.level() instanceof net.minecraft.server.level.ServerLevel level) {
 			com.jaymospowers.combat.Stagger.heavy(level, target, player, 0);
 		}
-		double push = com.jaymospowers.combat.HeavyBlows.pushSpeed(player);
+		// on its feet, unless its set lifted it: then it flies that high, and lands as far back as it would have slid
+		double lift = setLift;
+		double push = lift > 0.0 ? com.jaymospowers.combat.HeavyBlows.pushSpeed(player, lift)
+			: com.jaymospowers.combat.HeavyBlows.pushSpeed(player);
 		Vec3 before = hitMoving, pushed = away.scale(push);
-		knock(target, v -> new Vec3(pushed.x, Math.min(v.y, Math.max(before.y, 0.0)), pushed.z));
+		knock(target, v -> new Vec3(pushed.x, lift > 0.0 ? Math.max(v.y, lift) : Math.min(v.y, Math.max(before.y, 0.0)), pushed.z));
+	}
+
+	/** How {@code target} is to be thrown by the blow that just landed, so far ({@link #knock}'s held throw, else its motion now). */
+	private static Vec3 knockSoFar(LivingEntity target) {
+		Vec3[] seen = {target.getDeltaMovement()};
+		knock(target, v -> {
+			seen[0] = v;
+			return v;
+		});
+		return seen[0];
 	}
 
 	/** The blow that just landed doesn't move {@code target}: it goes on as it was (a ragdoll in flight flies on). */

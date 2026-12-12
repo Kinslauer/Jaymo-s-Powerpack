@@ -30,6 +30,10 @@ public final class HeavyBlows {
 	 * a push of speed v slides v / (1 - GROUND_KEEP) blocks all told.
 	 */
 	static final double GROUND_KEEP = 0.546;
+	/** In the air a body keeps this share of its speed along each tick; its speed up loses {@link #GRAVITY} and keeps {@link #AIR_DRAG_UP}. */
+	static final double AIR_KEEP = 0.91, GRAVITY = 0.08, AIR_DRAG_UP = 0.98;
+	/** A flight is worked out for this many ticks at most. */
+	static final int FLIGHT_MOST = 100;
 	/** Without Kingdoms, each point of brawn (Strength's level, size) stands for this much Might (as Grip has Strength II for its 50). */
 	static final int MIGHT_PER_BRAWN = 25;
 	/** Kingdoms' Might runs to this. */
@@ -52,8 +56,32 @@ public final class HeavyBlows {
 
 	/** The speed (blocks a tick along the ground) a heavy of {@code player}'s pushes its foe back at: {@link #PUSH_LEAST} to {@link #PUSH_MOST} blocks by Might. */
 	public static double pushSpeed(Player player) {
+		return pushSpeed(player, 0.0);
+	}
+
+	/**
+	 * {@link #pushSpeed(Player)}, for a foe also lifted {@code lift} (blocks a tick up: a move set's, a held dragon fist's;
+	 * Andy: "it should still do that"). In the air it keeps more of its speed ({@link #AIR_KEEP}), so the push along is cut
+	 * to land it as far as it would have slid.
+	 */
+	public static double pushSpeed(Player player, double lift) {
 		double share = Mth.clamp(might(player) / (double) MIGHT_MOST, 0.0, 1.0);
-		return Mth.lerp(share, PUSH_LEAST, PUSH_MOST) * (1.0 - GROUND_KEEP);
+		return Mth.lerp(share, PUSH_LEAST, PUSH_MOST) / reach(lift);
+	}
+
+	/** How far (blocks) a body pushed at a speed of 1 along, and {@code lift} up, goes before it stops: its flight, then its slide. */
+	static double reach(double lift) {
+		double far = 0.0, along = 1.0, up = lift, height = 0.0;
+		for (int tick = 0; lift > 0.0 && tick < FLIGHT_MOST; tick++) {
+			height += up;
+			far += along;
+			along *= AIR_KEEP;
+			up = (up - GRAVITY) * AIR_DRAG_UP;
+			if (height <= 0.0) {
+				break;
+			}
+		}
+		return far + along / (1.0 - GROUND_KEEP);
 	}
 
 	/** {@code player}'s Might (0 to 100): Kingdoms' own, or without Kingdoms their brawn's ({@link #MIGHT_PER_BRAWN}). */
