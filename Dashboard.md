@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 12:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 13:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,10 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3285 struggle out of a clear cube and out of a hold (Kingdoms, 2026-12-12)
+- [ ] #3284 Stealth kills are as loud as the weapon (Powers, 2026-12-12)
+- [ ] #3283 Stealth kills make their weapon's noise; Tools of the Trade perk (Kingdoms, 2026-12-12)
+- [ ] #3282 executions: the victim reacts (Powers, 2026-12-12)
 - [ ] #3281 own parries for the newer stances; NPC grip and skilled downed fighters (Powers, Kingdoms, Kitchen, 2026-12-12)
 - [ ] #3279 A mob knocked onto a step gets up on the step, with its hitbox on its body (Kitchen, 2026-12-12)
 - [ ] #3278 Talk wheel: Mean, Funny and Friendly picks answered; Gift and Trade on every page; action-bar line clear of the talk box (Kingdoms, 2026-12-12)
@@ -32,6 +36,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3271 Executions: Shift + attack in a fight, the scene only for the last foe (Powers, Kingdoms, Kitchen, 2026-12-12)
 - [ ] #3270 Tie hair gesture on the ] wheel (Powers, Kitchen, 2026-12-12)
 - [ ] #3269 red blows can be parried with tight timing; gunshots go through guards (Powers, Kingdoms, Kitchen, 2026-12-12)
+- [ ] #3268 struggle out of nets (Kingdoms, 2026-12-12)
 - [ ] #3267 executions: walk into place first (Powers, 2026-12-12)
 - [ ] #3266 Illager lines read properly in the talk box (Kingdoms, 2026-12-12)
 - [ ] #3264 Illagers greet an illager-born as one of their own (Kingdoms, 2026-12-12)
@@ -75,12 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3219 a raft town's ships get helms, and sailing one off is theft (Kingdoms, 2026-12-12)
 - [ ] #3218 The pedlar stops selling the Greasy Bestiary (Kingdoms, 2026-12-12)
 - [ ] #3217 Moog's sea boats get their helm in a One Dimension world (Kingdoms, 2026-12-12)
-- [ ] #3216 Tidal Towns' ship villages float at the higher sea (Kingdoms, 2026-12-12)
-- [ ] #3215 The Traveller's Journal starts worn, except on hard roads (Kingdoms, 2026-12-12)
-- [ ] #3214 hail slights acted out - a thumb to the nose, a spit, a wave off (Powers, Kingdoms, 2026-12-12)
-- [ ] #3213 The Traveller's Journal gets a Bestiary tab (Kingdoms, 2026-12-12)
-- [ ] #3212 The fish log moves into the Traveller's Journal (Powers, 2026-12-12)
-- …and 1387 older ones.
+- …and 1392 older ones.
 
 ## Health
 
