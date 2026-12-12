@@ -4205,3 +4205,9 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - The body now wears the armour they died in (copied from what the body carries, only for drawing), posed with every limb: ragdoll, carried, hanging and lost parts.
 - The dead player's own armour and held items are no longer drawn while their body is by.
 - The armour is on Kitchen's own model layers, so animation packs that move a standing player's armour leave it with the body.
+
+## 0.8.66 (2026-12-12): Hold Q to throw any item (#3229)
+
+- Andy (Vanilla+): "hold to throw wasnt working on items". Vanilla+ only had the combat-mode weapon throw, so holding Q with anything else just dropped it.
+- Now a tap of Q drops as before, and holding Q winds up and throws what's in hand on release, further the longer it was held (up to about a second). Ctrl throws the whole stack.
+- In combat mode with a melee weapon in hand, Q is still the weapon throw.
