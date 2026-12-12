@@ -19,10 +19,14 @@ public final class IllagerWords {
 	private IllagerWords() {
 	}
 
-	/** {@code text}, part-translated if it is such a line; anything else unchanged. */
+	/**
+	 * {@code text}, part-translated if it is such a line, or holds one (as a gist's first half, or a line's part); anything
+	 * else unchanged. (Dege, 2026-12-12: only a line that was such a line itself was part-translated; one held in another
+	 * came out as their gibberish whole, the words you know with it.)
+	 */
 	public static Component resolve(Component text) {
 		if (!(text.getContents() instanceof TranslatableContents t) || !t.getKey().equals(IllagerTongue.PARTIAL) || t.getArgs().length < 2) {
-			return text;
+			return within(text);
 		}
 		Object[] args = t.getArgs();
 		int points;
@@ -47,5 +51,40 @@ public final class IllagerWords {
 			out.append(IllagerTongue.glyphs(token).withColor(UNKNOWN));
 		}
 		return out.withStyle(text.getStyle());
+	}
+
+	/** {@code text} with any such line in its arguments or parts resolved; the same component if it holds none. */
+	private static Component within(Component text) {
+		boolean changed = false;
+		MutableComponent head;
+		if (text.getContents() instanceof TranslatableContents t && t.getArgs().length > 0) {
+			Object[] args = t.getArgs().clone();
+			for (int i = 0; i < args.length; i++) {
+				if (args[i] instanceof Component c) {
+					Component r = resolve(c);
+					if (r != c) {
+						args[i] = r;
+						changed = true;
+					}
+				}
+			}
+			head = changed ? Component.translatableWithFallback(t.getKey(), t.getFallback(), args) : text.plainCopy();
+		} else {
+			head = text.plainCopy();
+		}
+		java.util.List<Component> siblings = new java.util.ArrayList<>(text.getSiblings().size());
+		for (Component sibling : text.getSiblings()) {
+			Component r = resolve(sibling);
+			changed |= r != sibling;
+			siblings.add(r);
+		}
+		if (!changed) {
+			return text;
+		}
+		head.setStyle(text.getStyle());
+		for (Component sibling : siblings) {
+			head.append(sibling);
+		}
+		return head;
 	}
 }
