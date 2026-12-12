@@ -24784,3 +24784,9 @@ Built in CI; not played.
 - **Fix**: Gift and Trade left the button column while Ask of them..., Ask the Way or any other page past the first was open. They stay on every page now (Trade only where the villager trades, Gift not for the Judge, the Keeper and the masters, as on the first page). `TalkFirst.laidOut`.
 - **Fix**: an action-bar line during a talk (a wary villager's "They step back from you...") sat partly behind the talk box. It goes up over the box while the box is up. `DialogueCinematic.overlayLift`.
 - Built in CI; not played.
+
+## 0.19.86 (2026-12-12): weapon stances from the manuals, block rebound (#3274)
+
+- NPCs fighting with a dagger, claw, axe, mace, hammer, staff, halberd, poleaxe, spear or a pair take the new stances Powers picks for them, and a blow of theirs turned by a guard bounces off into the rebound. Clips only (player_animations/fiery_*), from Powers' tools/gen_weapon_stances.py.
+- Each of those stances also has its breathing idle, its windup and its recovery clip (fiery_*_idle, _enter, _recover); NPCs standing at rest in one breathe.
+- Built by the PR checks only; not played.

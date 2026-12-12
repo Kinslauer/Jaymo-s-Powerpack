@@ -4372,3 +4372,13 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
   `Guard.PARRIED` event still fires.
 - Classes: `pw/combat/Guard` (`cue`), `sounds.json`, lang part `wound_sounds.json`.
 - Not built locally (CI builds it); not played.
+
+## 0.8.85 (2026-12-12): weapon stances from the manuals, dual wielding, blocks that bounce off into a bind (#3274)
+
+- **Stances**: daggers, claws, axes, maces, staves, polearms and spears get their own guard and ready pose from the fighting manuals (Fiore, Liechtenauer, Meyer, Silver, Le Jeu de la Hache, Hurstwic), as do two hands on an axe or mace, one hand on a polearm, and a pair. Swords, rapiers and fists keep Fiery's.
+- **Dual wielding**: any two one-handed weapons pair. The Grip switch on a dagger, claw or fists with the off hand empty takes a partner from the inventory; switching again puts it back. In the string, a pair's off hand throws every other blow but the last (the swing mirrored), landing for 0.8 of the main hand's scaled by the two weapons' damage.
+- **Blocked blows**: a blow turned by a guard bounces off wide, the attacker twisting back to guard (first person: flung out, and the blocker's guard jolted). The next string blow soon after comes out of the bind as a technique (Zwerchhau, Krumphau, Schielhau, Mordhau, axe hook, crown blow, butt strike, dagger over the arm, off-hand cut), 1.15 times as hard.
+- **Saved stances** (Andy, 2026-12-12): a Stances slot on the ] wheel beside Strings opens a small wheel of four stances. Click an empty one to save your strings into it, a saved one to fight in its strings (mid fight too), Shift+click to save over one. With Stances picked last, a tap of ] goes to the next saved stance. Stances outlast a death, and the one worn last comes back with you.
+- **Stance idles and transitions** (Andy, 2026-12-12): the eleven weapon stances breathe at rest, draw a 0.15 s windup over the first blow of a string (the blow lands when it always did), and recover from the follow-through over 0.4 s after each blow. Classes: client/combat/StanceMotion, FieryCombatClient, FieryAnimations. Not seen in game.
+- Classes: combat/StringStances, client/combat/StanceWheelScreen, ActionWheelScreen, combat/DualWield, combat/Bind, Grip, Armed, CombatMode (Shown carries the off hand), StringMoves (the techniques, never offered as picks), FieryCombat, GuardRiposteMixin; client FieryCombatClient, BlockJolt, FirstPersonCombatStance, FieryFeedback.
+- Built by the PR checks only; not played.
