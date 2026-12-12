@@ -60,9 +60,19 @@ public final class Wrestle {
 		return granted.test(player) ? GRANTED_BRAWN : KitchenCompat.brawn(player);
 	}
 
-	/** The brawn a takedown of {@code mob} wants: {@link #BASE_BRAWN}, and one more for each time its bulk is a man's. */
+	/**
+	 * How much over a man's bulk still counts as a man's (a share): a zombie, a villager or a pillager stands 1.95 to a
+	 * man's 1.8, so without this every grab of one by someone with no brawn ended in "too strong" (Andy, 2026-12-12: "it
+	 * seems reason's grabs dont work", as Vanilla+ was before Kitchen's own copy took this slack).
+	 */
+	static final double MAN_SLACK = 0.25;
+
+	/**
+	 * The brawn a takedown of {@code mob} wants: {@link #BASE_BRAWN}, and one more for each time its bulk is a man's
+	 * (anything up to {@link #MAN_SLACK} over a man's counts as a man's).
+	 */
 	public static int need(Mob mob) {
 		double ratio = BlastGore.bulk(mob) / BlastGore.MAN_BULK;
-		return BASE_BRAWN + Math.max(0, (int) Math.ceil(ratio) - 1);
+		return BASE_BRAWN + Math.max(0, (int) Math.ceil(ratio - MAN_SLACK) - 1);
 	}
 }
