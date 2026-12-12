@@ -4159,3 +4159,10 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - A shot that would sit inside a wall is taken from the other side, or else from over your shoulder.
 - On by default; switch it with Execution Camera in the ] wheel's Skills slice, beside Sprint Widening.
 - Built; not played.
+
+## 0.8.60 (2026-12-12): Vanilla+ combat mode works again after you die (#3220)
+
+- Combat mode left on when you died stayed on for you but came back off on the server. Every click in it was then
+  swallowed and nothing was thrown, until combat mode was switched off and on again.
+- Now your new body tells the server combat mode is on as soon as you respawn.
+- Built; not tested in game.
