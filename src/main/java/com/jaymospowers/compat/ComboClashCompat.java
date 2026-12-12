@@ -77,9 +77,9 @@ public final class ComboClashCompat {
 	public static final double HEAVY_ALONG = 0.7, HEAVY_UP = 0.25, HEAVY_ALONG_MOST = 1.45, HEAVY_UP_MOST = 0.42, HEAVY_FULL = 0.75;
 	/**
 	 * A ragdoll's share of that speed along: it loses little to the air (0.985 a tick, a living thing 0.91), so at the same
-	 * speed it would fly half as far again.
+	 * speed it would fly half as far again. Andy (2026-12-12), of a heavy that floors: "make them half as far" (it was 0.6).
 	 */
-	public static final double HEAVY_LIMP = 0.6;
+	public static final double HEAVY_LIMP = 0.3;
 	/** The dash's cooldown (ticks): every way, and inside a string. Its own was 50 forward or back, 30 to the side. */
 	public static final int DASH_COOLDOWN = 30, STRING_DASH_COOLDOWN = 12;
 	/** A string is still going this long after its last blow (Combo Clash's own reset, {@code CombatTimings.M1_RESET}). */

@@ -93,8 +93,11 @@ public final class CombatMode {
 	 * and the attack knockback that takes it there.
 	 */
 	public static final double HEAVY_ALONG = 0.7, HEAVY_UP = 0.25, HEAVY_ALONG_MOST = 1.45, HEAVY_UP_MOST = 0.42, HEAVY_FULL = 0.75;
-	/** A ragdoll's share of that speed along: it loses little to the air, so at the same speed it would fly half as far again. */
-	public static final double HEAVY_LIMP = 0.6;
+	/**
+	 * A ragdoll's share of that speed along: it loses little to the air, so at the same speed it would fly half as far again.
+	 * Andy (2026-12-12), of a heavy that floors: "make them half as far" (it was 0.6).
+	 */
+	public static final double HEAVY_LIMP = 0.3;
 	/** The launcher's lift (blocks a tick up) and its little push along. */
 	public static final double LAUNCH_UP = 0.85, LAUNCH_ALONG = 0.1;
 	/** Thrown back by a heavy blow, nothing throws it back again for this long (ticks). */
