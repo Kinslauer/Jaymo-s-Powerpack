@@ -181,8 +181,8 @@ offerings can't be a sneak-use; sneaking with an **empty** hand still reaches `u
    `TRY_WITH_EMPTY_HAND`. If `OFFERING.get(uuid)` is this pos and within `BREAK_TICKS`, refresh it and return `SUCCESS`.
 3. `Patron p = Patrons.offeringFor(stack)`; null (or a lore book) → `TRY_WITH_EMPTY_HAND`.
 4. Undedicated → `level.setBlock(pos, state.setValue(DEDICATION, Dedication.of(p)), 3)`, take one, chime, `SOUL`/`END_ROD`
-   particles, overlay `shrine.dedicated`, `Patrons.met(sp, p, pos)` (known; the patron's book is left on the shrine the
-   first time that patron becomes known to this player).
+   particles, overlay `shrine.dedicated`, `Patrons.met(sp, p, pos)` (known. Since 2026-12-12 no book is left on the
+   shrine: the patrons' books are on their followers and in chests, `PatronBooks`).
 5. Dedicated to `p` → `Patrons.offered(sp, p)` (it takes one only if the offering counts today).
 6. Dedicated to another → overlay `shrine.theirs`, nothing taken, `SUCCESS`.
 7. Put `OFFERING.put(uuid, new Offer(pos, now))`. `OFFERING` is a new static map, cleared with `PRAYERS`.
@@ -263,14 +263,16 @@ and a debug log; no message (deeds are quiet; the tier change speaks).
 `known` holds the keys a player has met. Added: dedicating or sneak-using a shrine of that patron (`met`), praying at
 one, being sworn, the devout start, carrying that patron's lore book (`LoreBooks.idOf(stack)` is
 `jaymoskingdoms:patron_<key>`, scanned every `BOOK_SCAN_EVERY` ticks), and at the story start (a human knows The
-Truth; a non-human knows their heritage's patron, `Faiths.lean(kind)`). The first time a patron becomes known through a
-shrine, its book (`LoreBooks.book(id)`, a new package-private wrapper around the private `dataBook`) is popped on top of
-the shrine.
+Truth; a non-human knows their heritage's patron, `Faiths.lean(kind)`). (Andy, 2026-12-12: "Patron books should no
+longer spawn player".) No book is popped on the shrine, handed over on swearing or given at a devout start any more: a
+follower may carry their patron's book (`PatronBooks.carried`, in `NpcPockets`), chests hold them by whose the place is
+(`PatronBooks.CHESTS`), and every book of commandments opened is kept on the H menu's Commandments page
+(`Commandments.READ`).
 
 ### The devout start (`storyStart(sp)`, also on `JOIN` for old players)
 Once (`seeded`): mark the story-start known patron. If `PlayerTemperaments.of(sp) == DEVOUT` and unsworn: sworn to
-`Faiths.human(Heritage.of(sp)) ? TRUTH : Faiths.lean(Heritage.of(sp))` at `FAVOUR_DEVOUT`, `swornDay = today`, and that
-patron's book goes in their pack. Devout answers today: raised by the wizard, the Tideborn keepers or the Dawnborn
+`Faiths.human(Heritage.of(sp)) ? TRUTH : Faiths.lean(Heritage.of(sp))` at `FAVOUR_DEVOUT`, `swornDay = today` (no book any more:
+the patrons' books are found, `PatronBooks`). Devout answers today: raised by the wizard, the Tideborn keepers or the Dawnborn
 sunpriests, or a childhood of bells (`PlayerTemperaments.RAISED/CHILD`). No message beyond the temperament line the
 story already shows.
 

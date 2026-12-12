@@ -102,5 +102,9 @@
   "gui.jaymoskingdoms.commandments.title": "The Commandments",
   "gui.jaymoskingdoms.commandments.broken": "Broken: %s / %s",
   "gui.jaymoskingdoms.commandments.not_sworn": "You are not sworn here",
-  "message.jaymoskingdoms.commandment.broken": "You broke a commandment of %s: %s"
+  "message.jaymoskingdoms.commandment.broken": "You broke a commandment of %s: %s",
+  "menu.jaymoskingdoms.tab.commandments": "Commandments",
+  "menu.jaymoskingdoms.locked.commandments": "Opens once you swear to a patron or read a book of commandments",
+  "gui.jaymoskingdoms.commandments.none": "You haven't read any patron's commandments yet.",
+  "gui.jaymoskingdoms.commandments.none.where": "The faithful carry them, and old places hide them."
 }

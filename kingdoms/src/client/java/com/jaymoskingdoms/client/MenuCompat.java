@@ -53,7 +53,7 @@ public final class MenuCompat {
 	static final String MAP_SCREEN = "com.jaymospowers.client.menu.MapScreen";
 	/** Where Kingdoms' tabs sit among Powers' (Character 0, Powers 10, Map 50). */
 	static final int ORDER_CLASS = 15, ORDER_SKILLS = 20, ORDER_ATTRIBUTES = 21, ORDER_FORMS = 22, ORDER_STORY = 25, ORDER_GROWTH = 27, ORDER_JOURNAL = 30, ORDER_FACTION = 40, ORDER_PARTY = 60,
-		ORDER_MAGIC = 24, ORDER_VALOR = 26, ORDER_BOONS = 28, ORDER_TIER = 35, ORDER_FOLLOWERS = 62, ORDER_DAILY = 36, ORDER_TITLES = 29, ORDER_REWARDS = 71, ORDER_CONTROLS = 31, ORDER_BLOOD = 32;
+		ORDER_MAGIC = 24, ORDER_VALOR = 26, ORDER_BOONS = 28, ORDER_TIER = 35, ORDER_FOLLOWERS = 62, ORDER_DAILY = 36, ORDER_TITLES = 29, ORDER_REWARDS = 71, ORDER_CONTROLS = 31, ORDER_BLOOD = 32, ORDER_COMMANDMENTS = 33;
 	/** Whether Attributes is a tab of the H menu's You list (Powers took it), so the Skills page leaves it out of its own tabs. */
 	static boolean attributesPage;
 	/** The pins' colour for your party. */
@@ -129,6 +129,12 @@ public final class MenuCompat {
 				Component.translatable("menu.jaymoskingdoms.tab.boons"), (Runnable)() -> Minecraft.getInstance().gui.setScreen(new BoonScreen()),
 				(Predicate<Screen>)s -> s instanceof BoonScreen, (Function<Screen, int[]>)s -> new int[] {0, 0},
 				(BooleanSupplier)() -> Minecraft.getInstance().player != null && Patrons.of(Minecraft.getInstance().player) != null);
+			// (Andy, 2026-12-12: "a menu in the H menu for commandments so that you can view them after you read them") every
+			// patron's book you have read, and your own patron's, to read again
+			register.invoke(null, "commandments", ORDER_COMMANDMENTS, (Supplier<ItemStack>)MenuCompat::commandmentsIcon,
+				Component.translatable("menu.jaymoskingdoms.tab.commandments"), (Runnable)() -> Minecraft.getInstance().gui.setScreen(CommandmentsScreen.page()),
+				(Predicate<Screen>)s -> s instanceof CommandmentsScreen c && c.menu, (Function<Screen, int[]>)s -> new int[] {0, 0},
+				(BooleanSupplier)CommandmentsScreen::available);
 			tab(register, "magic", ORDER_MAGIC, () -> new ItemStack(Items.ENCHANTED_BOOK), "menu.jaymoskingdoms.tab.magic", MenuCompat::openMagic,
 				s -> s instanceof MagicScreen || s instanceof MagicPageScreen, s -> new int[] {0, 0});
 			tab(register, "followers", ORDER_FOLLOWERS, () -> new ItemStack(Items.LEAD), "menu.jaymoskingdoms.tab.followers",
@@ -165,7 +171,7 @@ public final class MenuCompat {
 	private static void arrange(Class<?> menu) {
 		String[][] groups = {{"skills", "you"}, {"attributes", "you"}, {"class", "you"}, {"growth", "you"}, {"forms", "powers"}, {"magic", "powers"}, {"valor", "powers"},
 			{"boons", "powers"}, {"story", "world"}, {"journal", "world"}, {"tier", "world"}, {"faction", "people"}, {"party", "people"}, {"followers", "people"},
-			{"daily", "world"}, {"titles", "you"}, {"rewards", "notices"}, {"controls", "you"}};
+			{"daily", "world"}, {"titles", "you"}, {"rewards", "notices"}, {"controls", "you"}, {"commandments", "you"}};
 		for (String[] g : groups) {
 			reflect(menu, "group", new Class<?>[] {String.class, String.class}, g[0], g[1]);
 		}
@@ -177,6 +183,8 @@ public final class MenuCompat {
 			(Supplier<Component>)() -> Component.translatable("menu.jaymoskingdoms.locked.forms"));
 		reflect(menu, "locked", new Class<?>[] {String.class, Supplier.class}, "boons",
 			(Supplier<Component>)() -> Component.translatable("menu.jaymoskingdoms.locked.boons"));
+		reflect(menu, "locked", new Class<?>[] {String.class, Supplier.class}, "commandments",
+			(Supplier<Component>)() -> Component.translatable("menu.jaymoskingdoms.locked.commandments"));
 	}
 
 	/**
@@ -231,6 +239,13 @@ public final class MenuCompat {
 		if (Minecraft.getInstance().player != null && ClientPlayNetworking.canSend(MagicMenu.Pick.TYPE)) {
 			ClientPlayNetworking.send(new MagicMenu.Pick("key", ""));
 		}
+	}
+
+	/** The Commandments tab's icon: your own patron's book (or the first you read, or the Truth's). */
+	private static ItemStack commandmentsIcon() {
+		LocalPlayer player = Minecraft.getInstance().player;
+		List<Patron> known = player == null ? List.of() : com.jaymoskingdoms.Commandments.known(player);
+		return com.jaymoskingdoms.Commandments.book(known.isEmpty() ? Patron.TRUTH : known.getFirst());
 	}
 
 	private static void tab(Method register, String id, int order, Supplier<ItemStack> icon, String label, Runnable open, Predicate<Screen> owns,

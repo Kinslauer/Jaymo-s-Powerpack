@@ -2,6 +2,7 @@ package com.jaymoskingdoms;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -79,7 +80,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * (0.7.535) Andy: "all the patrons should have commandments like these, these are all good to keep for Truth, and truth
  * villagers will vehemently refuse if asked/forced to break any of them." Every patron has ten commandments, written in
- * its book of Commandments ({@link #ITEM}, given with the patron's lore book and on swearing). A sworn player who breaks
+ * its book of Commandments ({@link #ITEM}), carried by the patron's followers and found in the world ({@link PatronBooks}); a
+ * book once read is kept in the character menu's Commandments page ({@link #READ}). A sworn player who breaks
  * one of their own patron's loses favour ({@link #FAVOUR_BROKEN}, once a day for each) and the book counts the ones broken
  * ("Broken: n / 10") until they swear to someone else.
  * <p>
@@ -188,6 +190,13 @@ public final class Commandments {
 	public static final AttachmentType<Kept> KEPT = AttachmentRegistry.create(JaymosKingdoms.id("commandments"),
 		b -> b.persistent(Kept.CODEC).copyOnDeath().syncWith(ByteBufCodecs.fromCodec(Kept.CODEC), AttachmentSyncPredicate.targetOnly()));
 
+	/**
+	 * On a player: the patrons whose book of commandments they have opened (keys, in the order read), so the character
+	 * menu's Commandments page can show them again. Saved, kept through death, synced to them alone.
+	 */
+	public static final AttachmentType<List<String>> READ = AttachmentRegistry.create(JaymosKingdoms.id("commandments_read"),
+		b -> b.persistent(Codec.STRING.listOf()).copyOnDeath().syncWith(ByteBufCodecs.fromCodec(Codec.STRING.listOf()), AttachmentSyncPredicate.targetOnly()));
+
 	public static Item ITEM;
 	/** Set by the client: open the book of this patron (its key). */
 	public static Consumer<String> open = key -> {
@@ -204,7 +213,7 @@ public final class Commandments {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("commandments"));
 		ITEM = Registry.register(BuiltInRegistries.ITEM, key, new Book(new Item.Properties().setId(key).stacksTo(1).rarity(Rarity.UNCOMMON)));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> output.insertAfter(Items.WRITABLE_BOOK, ITEM));
-		JaymosKingdoms.LOGGER.debug("commandments attachment: {}", KEPT);
+		JaymosKingdoms.LOGGER.debug("commandments attachments: {} {}", KEPT, READ);
 		ServerLivingEntityEvents.AFTER_DEATH.register(Commandments::died);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (taken > 0.0F) {
@@ -238,6 +247,39 @@ public final class Commandments {
 
 	public static Kept state(Player player) {
 		return player.getAttachedOrElse(KEPT, Kept.EMPTY);
+	}
+
+	/** Whether {@code player} has opened {@code p}'s book of commandments. */
+	public static boolean read(Player player, Patron p) {
+		return player.getAttachedOrElse(READ, List.<String>of()).contains(p.key);
+	}
+
+	/**
+	 * The patrons whose commandments the character menu's page shows {@code player}: the one they're sworn to first (they
+	 * swore to its law, book or no book), then every book they have read, in the patrons' order.
+	 */
+	public static List<Patron> known(Player player) {
+		List<Patron> out = new ArrayList<>();
+		Patron mine = Patrons.of(player);
+		if (mine != null) {
+			out.add(mine);
+		}
+		for (Patron p : Patron.values()) {
+			if (p != mine && read(player, p)) {
+				out.add(p);
+			}
+		}
+		return out;
+	}
+
+	/** {@code sp} opened {@code p}'s book: it's kept on their Commandments page from now on. */
+	static void markRead(ServerPlayer sp, Patron p) {
+		List<String> was = sp.getAttachedOrElse(READ, List.<String>of());
+		if (!was.contains(p.key)) {
+			List<String> next = new ArrayList<>(was);
+			next.add(p.key);
+			sp.setAttached(READ, List.copyOf(next));
+		}
 	}
 
 	/** What a patron's commandment {@code n} says. */
@@ -781,17 +823,15 @@ public final class Commandments {
 		return false;
 	}
 
-	/** Sworn to {@code p}: their book, if they don't have one on them; and the count starts fresh. */
+	/**
+	 * Sworn to {@code p}: the count starts fresh. (Andy, 2026-12-12: "Patron books should no longer spawn player") No book is
+	 * handed over: it's found on the patron's followers and in the world ({@link PatronBooks}), and the patron's ten are on
+	 * the character menu's Commandments page from the oath on.
+	 */
 	static void sworn(ServerPlayer sp, Patron p) {
 		Kept k = state(sp);
 		if (!k.patron.equals(p.key)) {
 			sp.setAttached(KEPT, new Kept(p.key, 0, -1L, 0, k.wet, k.night));
-		}
-		if (!carries(sp, p)) {
-			ItemStack book = book(p);
-			if (!sp.getInventory().add(book)) {
-				sp.spawnAtLocation(sp.level(), book);
-			}
 		}
 	}
 
@@ -819,6 +859,10 @@ public final class Commandments {
 		@Override
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
 			Patron p = patronOf(player.getItemInHand(hand));
+			// a patron's own book, read: kept on the Commandments page
+			if (p != null && player instanceof ServerPlayer sp) {
+				markRead(sp, p);
+			}
 			if (p == null) {
 				p = Patrons.of(player);
 			}

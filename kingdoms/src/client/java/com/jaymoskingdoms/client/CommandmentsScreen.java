@@ -3,9 +3,12 @@ package com.jaymoskingdoms.client;
 import com.jaymoskingdoms.Commandments;
 import com.jaymoskingdoms.Patron;
 import com.jaymoskingdoms.Patrons;
+import com.jaymoskingdoms.client.ui.FlatButton;
+import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -13,6 +16,10 @@ import net.minecraft.util.FormattedCharSequence;
 /**
  * (0.7.535) A patron's book of commandments ({@link Commandments}): an open book, its ten on two pages (I to V, VI to X),
  * and, for the patron you're sworn to, the ones you've broken struck through in red and "Broken: n / 10" at the foot.
+ * <p>
+ * (Andy, 2026-12-12: "There should also be a menu in the H menu for commandments so that you can view them after you read
+ * them") The same book is the character menu's Commandments page ({@link #page}, {@link MenuCompat}): the patrons whose
+ * books you have read ({@link Commandments#known}, your own patron's first) in a list at its left, and the one picked open.
  */
 final class CommandmentsScreen extends Screen {
 	static final int PAGE_W = 132, H = 176, SPINE = 6, PAD = 9, GAP = 4;
@@ -21,33 +28,95 @@ final class CommandmentsScreen extends Screen {
 	static final int PAPER = Ui.PAPER, PAPER_EDGE = Ui.PAPER_EDGE, GILT = 0xFFB8862B, GILT_DARK = 0xFF7A5618, SPINE_RED = 0xFF8E1C1C,
 		SPINE_DARK = 0xFF5A0F0F, INK = Ui.INK, STRUCK = 0xFFA02020, FAINT = Ui.INK_FAINT;
 
-	private final Patron patron;
+	/** The menu page's list of patrons: its width, the gap to the book, a row's height. */
+	static final int LIST_W = 110, LIST_GAP = 8, ROW_H = 18;
 
-	private CommandmentsScreen(Patron patron) {
+	private Patron patron;
+	/** Opened as the character menu's page (with the list of patrons read), not from a book in hand. */
+	final boolean menu;
+	private final List<Button> rows = new ArrayList<>();
+	private final List<Patron> listed = new ArrayList<>();
+
+	private CommandmentsScreen(Patron patron, boolean menu) {
 		super(Component.translatable("gui.jaymoskingdoms.commandments.title"));
 		this.patron = patron;
+		this.menu = menu;
+	}
+
+	/** The character menu's Commandments page, open on your own patron's (or the first book you read). */
+	static CommandmentsScreen page() {
+		Minecraft mc = Minecraft.getInstance();
+		List<Patron> known = mc.player == null ? List.of() : Commandments.known(mc.player);
+		return new CommandmentsScreen(known.isEmpty() ? Patron.TRUTH : known.getFirst(), true);
+	}
+
+	/** Whether the page has anything to show: a patron sworn to, or a book read. */
+	static boolean available() {
+		Minecraft mc = Minecraft.getInstance();
+		return mc.player != null && !Commandments.known(mc.player).isEmpty();
 	}
 
 	static void register() {
 		Commandments.open = key -> {
 			Patron p = Patron.byKey(key);
 			if (p != null) {
-				Minecraft.getInstance().gui.setScreen(new CommandmentsScreen(p));
+				Minecraft.getInstance().gui.setScreen(new CommandmentsScreen(p, false));
 			}
 		};
 	}
 
+	/** The book's left edge: centred, or on the menu page right of the list, the two centred together beside the menu's side list. */
 	private int left() {
-		return (this.width - W) / 2;
+		if (!this.menu) {
+			return (this.width - W) / 2;
+		}
+		return MenuCompat.centre(this.width, LIST_W + LIST_GAP + W) + LIST_W + LIST_GAP;
 	}
 
+	/** The book's top edge (on the menu page, below the menu's strip of tabs). */
 	private int top() {
-		return (this.height - H) / 2;
+		int top = (this.height - H) / 2;
+		return this.menu ? Math.max(MenuCompat.STRIP + 6, top) : top;
+	}
+
+	@Override
+	protected void init() {
+		this.rows.clear();
+		this.listed.clear();
+		if (!this.menu || this.minecraft.player == null) {
+			return;
+		}
+		this.listed.addAll(Commandments.known(this.minecraft.player));
+		if (!this.listed.isEmpty() && !this.listed.contains(this.patron)) {
+			this.patron = this.listed.getFirst();
+		}
+		int x = left() - LIST_GAP - LIST_W, y = top();
+		for (int i = 0; i < this.listed.size(); i++) {
+			Patron p = this.listed.get(i);
+			Button row = addRenderableWidget(FlatButton.builder(p.named(), b -> this.patron = p).accent(p.colour)
+				.bounds(x, y + i * ROW_H, LIST_W, ROW_H - 2).build());
+			this.rows.add(row);
+		}
 	}
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 		int x = left(), y = top();
+		if (this.menu) {
+			if (this.listed.isEmpty()) {
+				// nothing read yet (the tab is greyed then, but a page opened another way still says why)
+				int w = 240, px = MenuCompat.centre(this.width, w), py = top() + 20;
+				Ui.panel(graphics, px, py, w, 40, Ui.GOLD);
+				Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.commandments.none"), px + 10, py + 10, w - 20, Ui.TEXT);
+				Ui.line(graphics, this.font, Component.translatable("gui.jaymoskingdoms.commandments.none.where"), px + 10, py + 23, w - 20, Ui.HINT);
+				super.extractRenderState(graphics, mouseX, mouseY, a);
+				return;
+			}
+			// the patron open is the one row that can't be pressed
+			for (int i = 0; i < this.rows.size(); i++) {
+				this.rows.get(i).active = this.listed.get(i) != this.patron;
+			}
+		}
 		page(graphics, x, y);
 		page(graphics, x + PAGE_W + SPINE, y);
 		// the spine
