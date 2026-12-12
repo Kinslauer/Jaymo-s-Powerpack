@@ -467,7 +467,7 @@ preserve = true
 
 [[files]]
 file = "config/iris.properties"
-hash = "68136718b67f60f0540a33ca6861933aebf508ec02234d7cb1024800150c2bda"
+hash = "8a035d2ce1c826e50671954e2fa347c2a1f14e6c96855486f58d02ebf24976a0"
 preserve = true
 
 [[files]]
@@ -899,8 +899,8 @@ hash = "6091413174f518974b14f8ad5634e72db76c7c65923130e205a6d41f8761d0bf"
 metafile = true
 
 [[files]]
-file = "mods/jaymos-kitchen-0-8-49-mc26-4.pw.toml"
-hash = "3eb8b75d182650657f2d7506b0da21311071fe7f4e8df28b40060c02c6d9392e"
+file = "mods/jaymos-kitchen-0-8-53-mc26-4.pw.toml"
+hash = "30e2d4a6f400b588f4c209009ad19bf0f6e99cba592d1776b24f85a9e8052f16"
 metafile = true
 
 [[files]]
