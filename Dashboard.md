@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-06 12:30). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 01:49). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -6,100 +6,86 @@ Start here. The board of every task is [[Kanban]]; versions and the vault's guid
 ## Waiting on you
 
 **Questions for you:**
-- [[Inbox/mythos-c2|mythos-c2]] · 2026-12-02 ON HOLD until mythos-p4 and mythos-c1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/mythos-k3|mythos-k3]] · 2026-12-02 ON HOLD until mythos-k2 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/mythos-k4|mythos-k4]] · 2026-12-02 ON HOLD until mythos-k3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/mythos-k5|mythos-k5]] · 2026-12-02 01:10 Andy picked Both (2026-12-02 01:09Z): our eanncrod minotaur stays in the big labyrinths; Mythos' bare-chested minotaur with the double-headed …
-- [[Inbox/mythos-k6|mythos-k6]] · 2026-12-02 ON HOLD until mythos-k7 (marble) merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/mythos-k8|mythos-k8]] · 2026-12-02 ON HOLD until mythos-k5 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/mythos-k9|mythos-k9]] · 2026-12-02 ON HOLD until mythos-k8 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/mythos-p3|mythos-p3]] · 2026-12-02 ON HOLD until mythos-p1 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
-- [[Inbox/mythos-p4|mythos-p4]] · 2026-12-02 ON HOLD until mythos-p3 merged. Not a question for Andy: the vault coordinator opens it when its turn comes.
 - [[Inbox/narrator-missing-lines|narrator-missing-lines]] · 2026-12-02 09:20 Andy (2026-12-02 9:19 AM): narrator.wav is on his old PC; he'll transfer it later today and start recording the rest himself. Leave this block…
 
 ## Stuck
 
-- [[Agents/claude-deck-crash-watchdog|claude-deck-crash-watchdog]]: stalled, last change 2026-11-29. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/codex-opportunity-crash|codex-opportunity-crash]]: stalled, last change 2026-12-04. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/codex-seedgen-deck|codex-seedgen-deck]]: stalled, last change 2026-12-06. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
-- [[Agents/mythos-k1|mythos-k1]]: still `in-review`, but its task `mythos-k1` is in Inbox/Done/.
-- [[Agents/mythos-k7|mythos-k7]]: still `in-review`, but its task `mythos-k7` is in Inbox/Done/.
-- [[Agents/stylish-combat|stylish-combat]]: stalled, last change 2026-12-02. Restart it, or set it done and move it to Agents/Done/ if the work is finished or dropped.
+Nothing stuck.
 
 ## On the board
 
-24 waiting for a bot, 1 being built, 0 in review: see [[Kanban]].
+7 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
-- [ ] #2830 Towns and Towers outposts and full building library (Kingdoms, 2026-12-06)
-- [ ] #2826 darktide rework 2 - Tab toolbelt wheel for Darktide forms & Arsenal stances (Powers, 2026-12-06)
-- [ ] #2822 bug blood cap and no stuck arrows on severed limbs (Powers, Kingdoms, 2026-12-06)
-- [ ] #2821 fishing - visible bobber nibbles and strike-on-nibble hookset (Powers, 2026-12-06)
-- [ ] #2820 darktide rework 1 - first-person blade/spear swings and no holstered conjured weapons (Powers, Kingdoms, 2026-12-06)
-- [ ] #2819 Future review fixes: survivors remember their dead, hives, the arrival square, the city download (Powers, 2026-12-06)
-- [ ] #2817 Otherworld 12b: the Savage family (thornwild, mound veld, aardvark, the Last Picket) (Kingdoms, 2026-12-06)
-- [ ] #2816 dragon lairs - where the great ones lay (Kingdoms, 2026-12-06)
-- [ ] #2811 wyvern scales are venom; the pillager band wears riveted hide (Kingdoms, 2026-12-06)
-- [ ] #2810 smiths reforge found gear (Kingdoms, 2026-12-06)
-- [ ] #2808 Otherworld 12a: the Volcanic family (cinder country, cinderfowl, vent forge) (Kingdoms, 2026-12-06)
-- [ ] #2807 Fifth-edition traits on our heritages (BloodTraits) (Kingdoms, 2026-12-06)
-- [ ] #2806 feats from the fifth-edition list: 18 new feats (otherworld-9) (Kingdoms, 2026-12-06)
-- [ ] #2804 Affixes on found gear (Kingdoms, 2026-12-06)
-- [ ] #2803 dragon scale armour: ember, rime, venom and storm sets (Kingdoms, 2026-12-06)
-- [ ] #2800 Symbiote review fixes: sleep walk keeps the suit, lava heave, rescues respect protected land, Carapace and Aegis (Powers, 2026-12-06)
-- [ ] #2797 Kaiju Busters: three giant rigs called down from orbit in the future (Powers, Kingdoms, Kitchen, 2026-12-06)
-- [ ] #2796 Fixes from the review of the recent agent PRs: shield bypasses, Scouter traces, belt throwables (Powers, Kingdoms, 2026-12-05)
-- [ ] #2795 frightened people climb out of the speakeasy (Kingdoms, 2026-12-05)
-- [ ] #2794 Mordhau combat feel: chambering, first-person stances, block recoil, streak sparks and mid-fight weapon throws (Powers, Kitchen, 2026-12-05)
-- [ ] #2793 Scouter Detective and Forensic modes (Powers, 2026-12-05)
-- [ ] #2792 non-lethal NPC knockouts - character menu toggle, blunt weapons, stealth rock headshots, floating sleep Zs (Powers, Kingdoms, Kitchen, 2026-12-05)
-- [ ] #2790 realm signposts - per-realm Signpost variants for roads, builds and inns (Kingdoms, 2026-12-05)
-- [ ] #2789 Stop NPCs from tracking underground or out-of-sight targets indefinitely (Kingdoms, 2026-12-05)
-- [ ] #2788 Hold Drop to Throw KKP & Thrower skill gating (Powers, Kingdoms, 2026-12-05)
-- [ ] #2784 scouter eyepiece bauble (Powers, 2026-12-05)
-- [ ] #2783 combat mode - keep camera perspective (Powers, 2026-12-05)
-- [ ] #2782 Split long loading-screen tips (Kingdoms, 2026-12-05)
-- [ ] #2781 Super modes restricted to Warrior-born only (Powers, Kitchen, 2026-12-05)
-- [ ] #2779 humanoid NPCs enter our fighting stances when hostile (Powers, Kingdoms, 2026-12-04)
-- [ ] #2775 Sora's blade display no longer reads unloaded land off disk (Powers, Kingdoms, 2026-12-04)
-- [ ] #2774 Story screen's note button: left click narrator, right click music (Kingdoms, 2026-12-04)
-- [ ] #2773 Fleeing that gets somewhere, and danger only what they can see (Kingdoms, 2026-12-04)
-- [ ] #2772 body dragging - quicker hold, charged right-click heave, one-click lift (Powers, Kitchen, 2026-12-04)
-- [ ] #2771 logging out while downed wakes you; player-left handlers run on the server thread (Powers, 2026-12-04)
-- [ ] #2770 Hair and head parts tucked under hoods; more gear remark wordings (Kingdoms, 2026-12-04)
-- [ ] #2769 Interactive Foliage on its Medium preset, for lag; no Living Horizons twigs on trees (Powers, 2026-12-04)
-- [ ] #2768 Boss entrances fly out to the creature and back into your eyes (Kingdoms, 2026-12-04)
-- [ ] #2767 gear talk - "Not much to you, is there?" varied, and only some folk remark on no armour (Kingdoms, 2026-12-04)
-- [ ] #2766 Immersive Hair Growth fixes: hair kept out of the body, Ponytail fits, beards no longer re-roll hair (Kingdoms, 2026-12-04)
-- [ ] #2765 Talks end at once when something pulls them away, their last words left in view (Kingdoms, 2026-12-04)
-- [ ] #2764 village attack alarm - the cry goes round, chores drop for a fight, risen dead drawn in a real outfit (Kingdoms, 2026-12-04)
-- [ ] #2763 Swings only hit who you aim at and who you're fighting (Powers, 2026-12-04)
-- [ ] #2762 Place entrances fly out to the place and back into your eyes (Kingdoms, 2026-12-04)
-- [ ] #2761 Living Horizons debris off; a stuck sound thread no longer freezes the game (Powers, 2026-12-04)
-- [ ] #2760 Zombie villagers in our jobs no longer purple and black (Kingdoms, 2026-12-04)
-- [ ] #2758 Garlic guards against foul water (Powers, Kingdoms, Kitchen, 2026-12-04)
-- [ ] #2757 The wish orbs as a hunt: the Hermit's story, shrine keepers, rival hunters, the dragon rising, its voice, and the seven lights (Z Fighter quests wave 4, part 6) (Powers, Kingdoms, 2026-12-04)
-- [ ] #2756 every tell star a fifth the size (Powers, 2026-12-04)
-- [ ] #2755 Hailing animals: speak softly, shoo, hold out food, pet your own, Sit and Come (Kingdoms, 2026-12-04)
-- [ ] #2754 Stamina regrows half again as fast out of a fight, and by Endurance in one (Powers, Kingdoms, 2026-12-04)
-- [ ] #2753 The Android rebuild as scenes: his bench, the wreck, a test unit that copies you, the table, the checkup, and an old name (Z Fighter quests wave 4, part 5) (Powers, Kingdoms, 2026-12-04)
-- [ ] #2752 Immersive Hair Growth in: its 3D hair on everyone, its editor in the creator and the tailor's chair (Kingdoms, 2026-12-04)
-- [ ] #2751 Body part injury icons on the wounds screen (Powers, 2026-12-04)
-- [ ] #2750 Jade's panel on the people you hail, none on the living in combat mode (Powers, 2026-12-04)
-- [ ] #2749 Attributes get their own page in the H menu's You list (Kingdoms, 2026-12-04)
-- [ ] #2748 Toolbelt on Tab: tap to swap, hold for the menu (Powers, Kingdoms, 2026-12-04)
-- [ ] #2747 Hunter's blades drawn sword-sized (Powers, Kingdoms, 2026-12-04)
-- [ ] #2746 Rule, part 4 - boasts staked on a job, and confession at the priest (Kingdoms, 2026-12-04)
-- [ ] #2745 Blood: a few hits no longer bleed you dry, and heals and wakes give your blood back (Powers, 2026-12-04)
-- …and 1135 older ones.
+- [ ] #3254 Vanilla+ guard: every raise starts in the middle, and the middle stops everything for wind (Kitchen, 2026-12-12)
+- [ ] #3253 Vanilla+ carry action card; sneak + tap right-click searches a body you hold (Kitchen, 2026-12-12)
+- [ ] #3252 The crosshair cue's dots form the blow's arrow (Vanilla+) (Kitchen, 2026-12-12)
+- [ ] #3251 Hang from a ship's rail under sail (with Powers) (Kingdoms, 2026-12-12)
+- [ ] #3250 Hang from a ship's rail while she's under sail, and pull yourself up onto her deck (Powers, 2026-12-12)
+- [ ] #3249 Lock-on lets go when you look away; executions show the weapon in your hand (Powers, 2026-12-12)
+- [ ] #3248 Server log says why a hail went unsaid (Kingdoms, 2026-12-12)
+- [ ] #3247 Settings page: a setting changes only when its own button is clicked (Powers, 2026-12-12)
+- [ ] #3246 Orcs and the Hornkin speak tongues of their own (Kingdoms, 2026-12-12)
+- [ ] #3245 Climb a ship's side while she's under sail (with Powers) (Kingdoms, 2026-12-12)
+- [ ] #3244 Climb a ship's side while she's under sail (Powers, 2026-12-12)
+- [ ] #3243 Grab a wall in midair with Space or right-click, from a longer fall, and out of the water (Kitchen, 2026-12-12)
+- [ ] #3242 Grab a wall in midair with Space or right-click, from a longer fall, and out of the water (Powers, 2026-12-12)
+- [ ] #3241 Folk say they don't understand you in their own way; hails need a shared tongue (Kingdoms, 2026-12-12)
+- [ ] #3240 Illager-born: one pair of hands in first person (Kingdoms, 2026-12-12)
+- [ ] #3239 Illager-born speak only half the land's tongue; librarians and clerics speak the illager tongue (Kingdoms, 2026-12-12)
+- [ ] #3237 Corpse controls in Vanilla+: tap drags, hold lifts, sneak + right-click sets it down (Kitchen, 2026-12-12)
+- [ ] #3235 Attack tells show their line as a shape: a straight line, an up arrow or a down arrow (Vanilla+) (Kitchen, 2026-12-12)
+- [ ] #3234 Attack tells show their line as a shape: a straight line, an up arrow or a down arrow (Powers, 2026-12-12)
+- [ ] #3233 Mobs getting up no longer sink through the floor (Kitchen, 2026-12-12)
+- [ ] #3231 Locked-on swings also hit the other enemies you're fighting (Kitchen, 2026-12-12)
+- [ ] #3230 Lock-on lets go when you look away, and only pulls your view inside a small deadzone (Kitchen, 2026-12-12)
+- [ ] #3227 Food waits 5 minutes before it starts to rot, and stacks with different dates join (Kitchen, 2026-12-12)
+- [ ] #3226 Less server work at sea: Flowing Fluids' sea level, faster mob and spawn checks (Powers, Kingdoms, 2026-12-12)
+- [ ] #3225 Dismemberment for Vanilla+: a blade takes heads, arms and legs off mobs (Kitchen, 2026-12-12)
+- [ ] #3224 Raw eating is for small birds and goes a mouthful at a time; bigger bones; a gore switch (Kitchen, 2026-12-12)
+- [ ] #3223 NPC animations keep showing after a blended change (Kingdoms, 2026-12-12)
+- [ ] #3222 Fiery Combat's stance and swings keep showing after a swing or a parry (Powers, 2026-12-12)
+- [ ] #3221 Vanilla+ combat mode: the stance and swings keep showing after a swing or two (Kitchen, 2026-12-12)
+- [ ] #3220 Vanilla+ combat mode works again after you die (Kitchen, 2026-12-12)
+- [ ] #3219 a raft town's ships get helms, and sailing one off is theft (Kingdoms, 2026-12-12)
+- [ ] #3218 The pedlar stops selling the Greasy Bestiary (Kingdoms, 2026-12-12)
+- [ ] #3217 Moog's sea boats get their helm in a One Dimension world (Kingdoms, 2026-12-12)
+- [ ] #3216 Tidal Towns' ship villages float at the higher sea (Kingdoms, 2026-12-12)
+- [ ] #3215 The Traveller's Journal starts worn, except on hard roads (Kingdoms, 2026-12-12)
+- [ ] #3214 hail slights acted out - a thumb to the nose, a spit, a wave off (Powers, Kingdoms, 2026-12-12)
+- [ ] #3213 The Traveller's Journal gets a Bestiary tab (Kingdoms, 2026-12-12)
+- [ ] #3212 The fish log moves into the Traveller's Journal (Powers, 2026-12-12)
+- [ ] #3211 The tide no longer freezes the server at a chunk's edge (Powers, Kingdoms, 2026-12-12)
+- [ ] #3210 Life story: Vile soul, a harder life pick to be born an orc, a goblin, a Hornkin or an illager (Kingdoms, 2026-12-12)
+- [ ] #3209 Illager-born: what's held stays in the hand (Kingdoms, 2026-12-12)
+- [ ] #3208 a hint is listed once on the Notices page (Powers, 2026-12-12)
+- [ ] #3207 a copied fishing scrap is easy to find (Powers, 2026-12-12)
+- [ ] #3206 Life story: monster births leave the birthplace page, the "Raised by another people" card keeps three (Kingdoms, 2026-12-12)
+- [ ] #3205 ops see locked starts locked again (Kingdoms, 2026-12-12)
+- [ ] #3204 Life story: monster bloods hidden, their look text, one button style on MCA's editor (Kingdoms, 2026-12-12)
+- [ ] #3203 Execution camera (Powers, Kitchen, 2026-12-12)
+- [ ] #3202 raised faces stay on a severed head (Kingdoms, 2026-12-12)
+- [ ] #3200 Spirit arms: fluid arms, big wind-ups, and every spirit's hit waits for its wind-up (Kingdoms, 2026-12-12)
+- [ ] #3199 Every guard steps in when someone downed is being eaten alive, and no guard stands by watching (Kingdoms, 2026-12-12)
+- [ ] #3198 Skeleton bodies hold together until struck or stripped (Kitchen, 2026-12-12)
+- [ ] #3197 eat a body raw (Kitchen, 2026-12-12)
+- [ ] #3196 grave gnawers gallop, flail and go down as ragdolls (Kingdoms, Kitchen, 2026-12-12)
+- [ ] #3195 Guards step in when a monster eats someone downed, or goes for someone (Kingdoms, 2026-12-12)
+- [ ] #3194 birds give raw chicken (Kitchen, 2026-12-12)
+- [ ] #3193 Ki Wave vaporizes what it kills (Powers, 2026-12-12)
+- [ ] #3192 Kaiju Busters path far cheaper: no more server lag around them (Powers, 2026-12-12)
+- [ ] #3191 Vanilla+ combat mode: a tap at a downed foe is a swing, holding executes (Kitchen, 2026-12-12)
+- [ ] #3190 Take All on your own body puts your gear back as you had it (Kitchen, 2026-12-12)
+- [ ] #3189 A hooked fish saved mid-fight swims again after a crash (Kitchen, 2026-12-12)
+- …and 1365 older ones.
 
 ## Health
 
-21 problems in the notes: [[Health]].
+7 problems in the notes: [[Health]].
 
 ## Last week
 
-[[Weekly/2026-W48|2026-W48]]
+[[Weekly/2026-W49|2026-W49]]

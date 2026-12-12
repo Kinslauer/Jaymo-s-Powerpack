@@ -68,3 +68,5 @@ Warfield is All Rights Reserved (1.20.1 shaderpack) and our pack ships `Compleme
 - **Physical item drops & manual pickup:** already shipped via `Interactic Renewed` (`build.gradle`, items lie flat with resting orientations, right-click pickup, throw on hold-Q, `GroundTooltip` & `PickupSettings`).
 - **Gun handling, recoil, muzzle flash, lasers, magazines, and future-only gating:** already built in `GunHandling`, `GunLasers`, `GunGear`, `TaczGuns`, `FutureGuns`, `TaczHiddenJei`, and `client/mixin/tacz/*`.
 - **Default 26.3 shader pack:** `Complementary Unbound r5.9.3` (Iris + Distant Horizons compatible, `ShaderPreset`).
+
+- 2026-12-06: Andy asked for the magazine and ammo mechanics; written up with open questions in `Inbox/tacz-overhaul-magazines.md`.

@@ -1,7 +1,7 @@
 ---
 type: picklist
 source: choices the agent made in PR #2828 (otherworld-8b, the magic schools follow-up)
-status: open
+status: picked
 page: https://claude.ai/artifact/Q87cajJsCiTnDHfHBonyvJ (db picks/andy)
 created: 2026-12-06
 tags: [inbox, picklist, otherworld-dnd]

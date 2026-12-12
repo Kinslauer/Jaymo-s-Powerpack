@@ -142,3 +142,6 @@ Run two at a time, never two that edit the same files: 3 then 4 (both `FoundQual
   check that first.
 - **Not checked**: Ice and Fire's art licence; how the ore bands sit with Powers' ore systems (patch 2 reads them
   first); nothing here has been run in game.
+
+## 2026-12-09 update
+Built: all 12 patches merged 2026-12-06 (#2801-#2811, #2816-#2818, #2827, #2828, #2831).

@@ -254,3 +254,964 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-06 Otherworld 8b, more Mage schools: CI is green, though the build remains unplayed in the game.
 - 2026-12-06 immersive-armors-pack: STATUS changed from open to in-review.
 - 2026-12-06 immersive-armors-pack: No other facts were added to the note.
+- 2026-12-06 otherworld-8-magic-schools: PR #2818 was merged into master.
+- 2026-12-06 otherworld-8-magic-schools: The task was moved to Agents/Done.
+- 2026-12-06 darktide-rework-1: PR #2820 was merged into master for the darktide-rework-1 task.
+- 2026-12-06 darktide-rework-1: The item was subsequently moved to the Inbox or Done status.
+- 2026-12-06 darktide-rework-2: PR #2823 was merged into master.
+- 2026-12-06 darktide-rework-2: The task was moved to Inbox/Done.
+- 2026-12-06 darktide-rework-3: PR #2824 was merged into master on 2026-12-06.
+- 2026-12-06 darktide-rework-3: The task moved to Inbox status after the merge.
+- 2026-12-06 immersive-armors-pack: PR #2829 was merged into the master branch.
+- 2026-12-06 immersive-armors-pack: The task moved from in-review to done status.
+- 2026-12-06 otherworld-12c-savage-more: PR #2827 was merged into master.
+- 2026-12-06 otherworld-12c-savage-more: The task moved to the Agents/Done folder.
+- 2026-12-06 Otherworld 12d, the hyena den: A den feature in the mound veld was built.
+- 2026-12-06 Otherworld 12d, the hyena den: Hyenas breed four times slower without the feature.
+- 2026-12-06 Otherworld 12d, the hyena den: A disturbed tag remains pending at the den mouth.
+- 2026-12-06 Otherworld 8b, more Mage schools: PR #2828 was merged into the master branch.
+- 2026-12-06 Otherworld 8b, more Mage schools: The task was moved to the Agents/Done folder.
+- 2026-12-06 Port Luki Grand Capitals to 26.3: Built port jar and integrated pack packaging.
+- 2026-12-06 Port Luki Grand Capitals to 26.3: JSON and NBT custom references validated.
+- 2026-12-06 Port Luki Grand Capitals to 26.3: Full Gradle build pending at note write.
+- 2026-12-06 flintlocks-on-tacz: Built hammer-falling, sparking, and reloading animations for every new gun model.
+- 2026-12-06 flintlocks-on-tacz: Swapped existing WeaponMod guns for TaCZ versions used by players and NPCs.
+- 2026-12-06 flintlocks-on-tacz: Patched musket and blunderbuss first, waiting on M1k3hh's permission for the TaCZ Overhaul port.
+- 2026-12-06 Port Luki Grand Capitals to 26.3: PR 2832 merged after five CI checks passed and a full Gradle build succeeded.
+- 2026-12-06 Port Luki Grand Capitals to 26.3: In-game terrain appearance remains unchecked pending further verification.
+- 2026-12-06 codex-tacz-overhaul-port: The team inspects a Forge 1.20.1 pack with 629 classes and a mandatory TaCZ dependency.
+- 2026-12-06 codex-tacz-overhaul-port: They preserve existing integration while coordinating around future-fighters-fixes ownership of FutureGuns and GunGear.
+- 2026-12-06 codex-tacz-overhaul-port: Implementation remains unstarted pending a full port beyond just magazines.
+- 2026-12-06 future-fighters-fixes: Andy fixed nine items in PR #2833.
+- 2026-12-06 future-fighters-fixes: Local gradle build passed after adding FutureFolk.java.
+- 2026-12-06 future-fighters-fixes: TaCZ Overhaul magazine and ammo mechanics remain pending.
+- 2026-12-06 Otherworld 12d, the hyena den: PR #2831 was merged into the master branch.
+- 2026-12-06 Otherworld 12d, the hyena den: The task was moved to the Agents/Done folder.
+- 2026-12-06 drag-by-size-and-strength: The drag slowness now depends on the dragged body's size against the dragger's.
+- 2026-12-06 drag-by-size-and-strength: Brawn reduces this effect, covering corpses, downed players, captives, and live mobs alike.
+- 2026-12-06 drag-by-size-and-strength: The system is tuned via static final constants but remains unplayed.
+- 2026-12-06 integrated-villages-port: Port integrated_villages-1.4.0-1.20.1-fabric.jar to version 26.3 after the TaCZ Overhaul.
+- 2026-12-06 integrated-villages-port: The agent opened and merged a PR to integrate with the current pack.
+- 2026-12-06 integrated-villages-port: A jar file attachment was added to the report for reference.
+- 2026-12-06 future-fighters-fixes: PR #2833 was merged into master.
+- 2026-12-06 future-fighters-fixes: The task moved to the Agents/Done folder.
+- 2026-12-06 codex-tacz-overhaul-port: Source code was recovered and member names were restored.
+- 2026-12-06 codex-tacz-overhaul-port: Identifier and config APIs were migrated with two decompiler errors fixed.
+- 2026-12-06 codex-tacz-overhaul-port: Standalone compilation still hits 1,000 errors and remains un-packaged.
+- 2026-12-06 future-fighters-fixes: TaCZ Overhaul magazines were written up and waiting on Andy's answers.
+- 2026-12-06 future-fighters-fixes: PR #2833 merged on 2026-12-06 with all five CI checks passing.
+- 2026-12-06 future-fighters-fixes: The feature remains unplayed pending further action.
+- 2026-12-06 tacz-overhaul-magazines: Future code reviews for fighters and guns are fixed in #2833 but remain open pending further work.
+- 2026-12-06 tacz-overhaul-magazines: Machines review waits for Andy after a usage reset was applied.
+- 2026-12-06 tacz-overhaul-magazines: World and people reviews were completed and merged into the main branch.
+- 2026-12-06 codex-tacz-overhaul-port: No sign of work for 30 minutes.
+- 2026-12-06 codex-tacz-overhaul-port: Task marked as stalled because the runner stopped.
+- 2026-12-06 meteor-burning-craters: A Smouldering Ground block and BurningGround.light helper were planned for the craters.
+- 2026-12-06 meteor-burning-craters: Andy selected Gravity Meteor and Starfall to keep the craters dug and burning.
+- 2026-12-06 meteor-burning-craters: The build and PR remain pending completion.
+- 2026-12-06 meteor-burning-craters: Merged as PR #2835.
+- 2026-12-06 meteor-burning-craters: Gravity Meteor digs a bowl where the crater stays.
+- 2026-12-06 meteor-burning-craters: Falling stars and Starfall light smoulder the ground for about ten minutes.
+- 2026-12-06 octo-reactor-draft: A new lore paragraph about the chest core was added to Lore.md.
+- 2026-12-06 octo-reactor-draft: The implant builds on Rig.core and fits the Tinkerer perk at row 3, col 4.
+- 2026-12-06 octo-reactor-draft: Nothing is built or tested yet while waiting on Andy's answers.
+- 2026-12-06 codex-tacz-overhaul-port: Server and client compile on Fabric 26.3 against TaCZ: Refabricated.
+- 2026-12-06 codex-tacz-overhaul-port: Dropped existing pack coverage and 1.1-only hooks while deferring optics.
+- 2026-12-06 codex-tacz-overhaul-port: PR #2836 is open and builds, waiting on CI for merge.
+- 2026-12-06 codex-tacz-overhaul-port: PR #2836 was merged into the master branch.
+- 2026-12-06 codex-tacz-overhaul-port: The task status shifted from in-review to done.
+- 2026-12-06 tacz-overhaul-magazines: PR #2836 was merged into master for the full TaCZ Overhaul port.
+- 2026-12-06 tacz-overhaul-magazines: Magazine mechanics now feature strict reloads with escrow and loot-only sourcing.
+- 2026-12-06 tacz-overhaul-magazines: Future dead drops are included while crafting is removed from the loop.
+- 2026-12-06 claude-integrated-villages-port: A data-only port on Integrated API 1.10.1 was built and merged via PR #2837.
+- 2026-12-06 claude-integrated-villages-port: The build process mapped specific blocks to vanilla, cleaned items, and fixed two broken pool links.
+- 2026-12-06 claude-integrated-villages-port: The pack now passes checkPackMods and gradle build but remains unplayed.
+- 2026-12-06 look-quick-fixes: Four quick fixes from Andy's look and feel pick list were identified for implementation.
+- 2026-12-06 look-quick-fixes: The plan involves handling one task at a time within a single PR.
+- 2026-12-06 look-quick-fixes: Nine other look- tasks remain open in the Inbox for the team.
+- 2026-12-06 look-autohud-hide-all: Powers client/compat/AutoHudToggle and AutoHudCrosshair to hide all HUD pieces when AutoHud is on.
+- 2026-12-06 look-autohud-hide-all: The waking shot revealed thirst drops appearing without a hotbar or hearts.
+- 2026-12-06 look-autohud-hide-all: Pictures from the Deck run are stored on Andy's 2026-12-06 pick list.
+- 2026-12-06 look-checks: Andy picked seven unchecked look-and-feel items and agreed with weak points 2 through 5.
+- 2026-12-06 look-checks: Answers are needed for title backgrounds, Combo Clash pauses, vanilla voices, shader material maps, and text-search counts.
+- 2026-12-06 look-checks: Pending tasks include f2 for the title screen, f3 to list hit-weight systems, and f4 to suggest voices.
+- 2026-12-06 look-idle-camera: The idle letterbox camera is the JI AFK Cinematic mod.
+- 2026-12-06 look-idle-camera: Its config is checked first before a compat class handles remaining cases.
+- 2026-12-06 look-idle-camera: The goal is to keep the player in view without blocking the field of view.
+- 2026-12-06 look-inventory-style: The inventory background is plain grey under a gold top bar.
+- 2026-12-06 look-inventory-style: The item list currently covers a hint of the inventory.
+- 2026-12-06 look-inventory-style: Andy's pick list from 2026-12-06 contains pictures from the Deck run.
+- 2026-12-06 look-life-story-tidy: Andy requested life story pages with no empty icon boxes or cut-off button text.
+- 2026-12-06 look-life-story-tidy: The focus is on Kingdoms client/LifeStoryScreen and StoryFigure to fix spilling panel content.
+- 2026-12-06 look-life-story-tidy: A pick list from Andy dated 2026-12-06 serves as the reference for pictures from the Deck run.
+- 2026-12-06 look-mca-screens-reason-style: Andy requested the MCA name screen and editor to match the Reason style.
+- 2026-12-06 look-mca-screens-reason-style: The REASON title replaced "Minecraft Comes Alive" while the head appeared as a dark box.
+- 2026-12-06 look-mca-screens-reason-style: The second "Who are you?" question may be removed since the life story already asks.
+- 2026-12-06 look-new-world-speed: The Deck suffers from server-thread chunk loads causing worldgen starvation.
+- 2026-12-06 look-new-world-speed: Dynamic Waters 75% and Preparing spawn area 16% stall for minutes.
+- 2026-12-06 look-new-world-speed: Andy selected these metrics from a 2026-12-06 pick list for review.
+- 2026-12-06 look-one-dimension-prompt: The agent claimed the task to add a yes/no prompt before One Dimension's settings.
+- 2026-12-06 look-one-dimension-prompt: It will power the `compat/OneDimensionDefaults` and the One Dimension mod's screen class.
+- 2026-12-06 look-one-dimension-prompt: Pending work involves locating the specific screen class within the mod's jar file.
+- 2026-12-06 look-shots-remaining: The broken TaCZ Overhaul jar must be fixed first.
+- 2026-12-06 look-shots-remaining: Andy ticked shots for s5 through s25 plus four clips.
+- 2026-12-06 look-shots-remaining: Real play on a Steam Deck or PC client is needed.
+- 2026-12-06 look-speech-bubble-overlap: Andy noted that a villager's speech bubble covers the coordinates.
+- 2026-12-06 look-speech-bubble-overlap: The goal is to ensure speech bubbles never sit over HUD text.
+- 2026-12-06 look-speech-bubble-overlap: The team will start looking in the Kingdoms client folder.
+- 2026-12-06 look-switch-clutter: Switching the look piles up a toast, a place title, a white-bordered bar, and garbled textures for a minute.
+- 2026-12-06 look-switch-clutter: Powers commands `client/TextureLook` and `client/LowEndMode` are the starting point for the fix.
+- 2026-12-06 look-switch-clutter: The goal is to show only the change without leaving garbled textures on screen after a reload.
+- 2026-12-06 look-voice-changer-update: The update targets the Voicemod plugin to eliminate the first-launch pop-up by shipping the newest 26.3 build.
+- 2026-12-06 look-voice-changer-update: Dependencies in build.gradle were updated by swapping the Modrinth version ID from acFxVUQp to V2OgNZeZ.
+- 2026-12-06 look-voice-changer-update: The build.gradle for kingdoms was adjusted to use compileOnly for the client VoiceChangerCompat integration.
+- 2026-12-06 look-wake-at-night-and-start-wait: The family farmhand start was found far off and woke at night.
+- 2026-12-06 look-wake-at-night-and-start-wait: The hold screen waits as long as finding the start takes instead of falling back.
+- 2026-12-06 look-wake-at-night-and-start-wait: Andy's pick list from 2026-12-06 contains the specific row details for the start.
+- 2026-12-06 look-quick-fixes: PR #2840 fixes voice-changer pop-ups for new players and replaces the Create New World question.
+- 2026-12-06 look-quick-fixes: It also adjusts idle camera positioning and fixes HUD fading for Powers, Kingdoms, and Kitchen mods.
+- 2026-12-06 look-quick-fixes: Three changes are built but nothing has been played in the game yet.
+- 2026-12-06 look-autohud-hide-all: The status changed from claimed to in-review.
+- 2026-12-06 look-autohud-hide-all: No other facts were added to the note.
+- 2026-12-06 look-idle-camera: STATUS changed from claimed to in-review.
+- 2026-12-06 look-idle-camera: Nothing else was added to the note.
+- 2026-12-06 look-one-dimension-prompt: The status changed from claimed to in-review.
+- 2026-12-06 look-one-dimension-prompt: No other facts were added to the note.
+- 2026-12-06 look-voice-changer-update: The status changed from claimed to in-review.
+- 2026-12-06 look-voice-changer-update: No other facts were added to the note.
+- 2026-12-06 look-life-story-tidy: Fixed empty icon boxes, clipped buttons, and panel overflow.
+- 2026-12-06 look-life-story-tidy: Decided to tackle speech-bubble HUD overlap if time allows.
+- 2026-12-06 look-life-story-tidy: Built the layout changes and prepared for a PR.
+- 2026-12-06 drag-by-size-and-strength: The team decided to make dragging slowness depend on the dragged body's size relative to the dragger's size.
+- 2026-12-06 drag-by-size-and-strength: They plan to implement this ratio-based slowness reduced by brawn using static final tuning constants.
+- 2026-12-06 drag-by-size-and-strength: The task is currently in progress after inspecting hauling code across Powers, Kingdoms, and Kitchen.
+- 2026-12-06 look-quick-fixes: PR #2840 was merged into the master branch.
+- 2026-12-06 look-quick-fixes: The item was moved to the Agents/Done folder.
+- 2026-12-06 drag-by-size-and-strength: Status changed from open to claimed.
+- 2026-12-06 drag-by-size-and-strength: No other facts were added to the note.
+- 2026-12-06 look-autohud-hide-all: PR #2840 was merged into master.
+- 2026-12-06 look-autohud-hide-all: The task status changed from in-review to done.
+- 2026-12-06 look-idle-camera: PR #2840 was merged into master.
+- 2026-12-06 look-idle-camera: The task status changed to done.
+- 2026-12-06 look-life-story-tidy: STATUS changed from open to claimed.
+- 2026-12-06 look-life-story-tidy: No other facts were added to the note.
+- 2026-12-06 look-one-dimension-prompt: PR #2840 was merged into master.
+- 2026-12-06 look-one-dimension-prompt: The task status shifted from in-review to done.
+- 2026-12-06 look-voice-changer-update: PR #2840 was merged into the master branch.
+- 2026-12-06 look-voice-changer-update: The task status shifted from in-review to done.
+- 2026-12-06 look-life-story-tidy: Fix empty icon boxes, clipped buttons, and panel overflow.
+- 2026-12-06 look-life-story-tidy: Speech-bubble HUD overlap remains unclaimed, requiring separate world-space integration.
+- 2026-12-06 look-life-story-tidy: Kingdoms build and PR checks passed with three files.
+- 2026-12-06 drag-by-size-and-strength: PR #2841 adds dragging logic for corpses, downed entities, and lassoed mobs based on standing volume.
+- 2026-12-06 drag-by-size-and-strength: The drag penalty is eased by various strength attributes and vanishes for bodies no bigger than the dragger.
+- 2026-12-06 drag-by-size-and-strength: All three mods build cleanly and pass tool checks, though they remain unplayed in-game.
+- 2026-12-06 drag-by-size-and-strength: The status changed from claimed to in-review.
+- 2026-12-06 drag-by-size-and-strength: No other facts were added to the note.
+- 2026-12-06 look-life-story-tidy: Kingdoms build passed with PR checks for three files.
+- 2026-12-06 look-life-story-tidy: Footer space reserved in both placement and rendering.
+- 2026-12-06 look-life-story-tidy: Empty unselected icon frames removed while selected X marks remain.
+- 2026-12-06 look-life-story-tidy: The claim for codex-look-life-story was handed back to open status.
+- 2026-12-06 look-life-story-tidy: It had gone unworked for thirty minutes before the update.
+- 2026-12-06 look-speech-bubble-overlap: Status changed from open to claimed.
+- 2026-12-06 look-speech-bubble-overlap: No other facts were added to the note.
+- 2026-12-06 look-life-story-tidy: Fixed empty icon boxes, clipped buttons, and panel overflow.
+- 2026-12-06 look-life-story-tidy: Built and PR'd speech-bubble HUD overlap fix for Xaero minimap and other HUD zones.
+- 2026-12-06 look-life-story-tidy: Kingdoms build checks passed, though no full game run occurred.
+- 2026-12-06 look-speech-bubble-overlap: Status changed from claimed to in-review.
+- 2026-12-06 look-speech-bubble-overlap: No other facts were added to the note.
+- 2026-12-06 look-wake-at-night-and-start-wait: The status changed from open to claimed.
+- 2026-12-06 look-wake-at-night-and-start-wait: No other facts were added to the note.
+- 2026-12-06 look-wake-at-night-and-start-wait: The task remains open for further work.
+- 2026-12-06 power-parity-0-shared: Status changed from open to claimed.
+- 2026-12-06 power-parity-0-shared: No other facts were added to the note.
+- 2026-12-06 look-life-story-tidy: Status changed from in-review to done.
+- 2026-12-06 look-life-story-tidy: No other facts were added.
+- 2026-12-06 look-wake-at-night-and-start-wait: New players wake in daylight after the Overworld clock pauses during character creation and loading.
+- 2026-12-06 look-wake-at-night-and-start-wait: Start loading waits as long as finding the chosen start takes instead of timing out early.
+- 2026-12-06 look-wake-at-night-and-start-wait: LifeStory tries multiple spots for the written start before giving up.
+- 2026-12-06 power-parity-0-shared: Four shared power-parity hooks were implemented while leaving sh-looks unticked.
+- 2026-12-06 power-parity-0-shared: Power payouts, mode strings, taunt poses, and twin strike finishers were built and verified.
+- 2026-12-06 power-parity-0-shared: The code is ready for in-game testing but remains unplayed.
+- 2026-12-06 look-life-story-tidy: Status changed from open to done.
+- 2026-12-06 look-life-story-tidy: No other facts were added.
+- 2026-12-06 look-speech-bubble-overlap: PR #2843 was merged into master.
+- 2026-12-06 look-speech-bubble-overlap: The task status shifted from in-review to done.
+- 2026-12-06 look-switch-clutter: The status changed from open to claimed.
+- 2026-12-06 look-switch-clutter: No other facts were added to the note.
+- 2026-12-06 look-switch-clutter: The task remains claimed for future work.
+- 2026-12-06 look-wake-at-night-and-start-wait: The status changed from claimed to in-review.
+- 2026-12-06 look-wake-at-night-and-start-wait: The new text was added to the report.
+- 2026-12-06 look-wake-at-night-and-start-wait: Nothing else is worth remembering yet.
+- 2026-12-06 power-parity-0-shared: The status changed from claimed to in-review.
+- 2026-12-06 power-parity-0-shared: No other facts were added to the note.
+- 2026-12-06 towntopia-buildings: Status changed from open to claimed.
+- 2026-12-06 towntopia-buildings: No other facts were added to the note.
+- 2026-12-06 look-switch-clutter: Added LookSwitch to serialize texture look and low end changes while suppressing HUD clutter.
+- 2026-12-06 look-switch-clutter: Added LookSwitchOverlayMixin to LoadingOverlay for a clean dark veil during reloads.
+- 2026-12-06 look-switch-clutter: Added LookSwitchToastMixin to ToastManager to suppress toasts and now-playing popups.
+- 2026-12-06 towntopia-buildings: Five original town buildings were added to JobHalls, Buildings, and CivicHalls.
+- 2026-12-06 towntopia-buildings: Teacher, Rancher, and Librarian roles were wired to existing professions and jobs.
+- 2026-12-06 towntopia-buildings: Lore was updated in Lore.md and the build passed checks without in-game testing.
+- 2026-12-06 towntopia-buildings: The status changed from claimed to in-review.
+- 2026-12-06 towntopia-buildings: No other facts were added to the note.
+- 2026-12-06 towntopia-daily-life: STATUS changed from open to claimed.
+- 2026-12-06 towntopia-daily-life: No other facts were added to the report.
+- 2026-12-06 look-switch-clutter: Added LookSwitchOverlayMixin to LoadingOverlay for a plain dark veil during reloads.
+- 2026-12-06 look-switch-clutter: Batched missing pack downloads into a single CompletableFuture.allOf with a generation counter.
+- 2026-12-06 look-switch-clutter: Switched /texturelook and /lowend commands to reload quietly without piling up chat feedback.
+- 2026-12-06 towntopia-daily-life: PR #2848 opened against master implementing eight TownTopia daily-life inspirations.
+- 2026-12-06 towntopia-daily-life: Villager diaries fold into TalkErrands and TownDoings while thought bubbles stay separate.
+- 2026-12-06 towntopia-daily-life: Food variety hooks into Meals and TownHunger to track recent meals and mood.
+- 2026-12-06 look-inventory-style: STATUS changed from open to claimed.
+- 2026-12-06 look-inventory-style: No other facts were added to the note.
+- 2026-12-06 look-switch-clutter: The status changed from claimed to in-review.
+- 2026-12-06 look-switch-clutter: No other facts were added to the note.
+- 2026-12-06 look-inventory-style: Repainted the survival inventory dark with light labels and a thin gold frame under the top bar.
+- 2026-12-06 look-inventory-style: JEI now excludes the menu tabs and active tip hints so the item list lays out clearly below.
+- 2026-12-06 look-inventory-style: Verified the build with a gradle run and python script before claiming the task.
+- 2026-12-06 arsenal-rework-1: The status changed from open to claimed.
+- 2026-12-06 arsenal-rework-1: No other facts were added to the note.
+- 2026-12-06 arsenal-rework-1: The specific task details remain pending.
+- 2026-12-06 look-inventory-style: The status changed from claimed to in-review.
+- 2026-12-06 look-inventory-style: No other facts were added to the note.
+- 2026-12-06 look-mca-screens-reason-style: The status changed from open to claimed.
+- 2026-12-06 look-mca-screens-reason-style: No other facts were added to the note.
+- 2026-12-06 arsenal-rework-1: Gated HundredBlades and ArsenalSeal behind a 90% Flourish requirement.
+- 2026-12-06 arsenal-rework-1: Reworked ArsenalChains to hold B for binding and tap B for yanking or grappling.
+- 2026-12-06 arsenal-rework-1: Moved ArsenalBlinks to Footwork stance and assigned Endless Fall to a tap V aimed at an enemy.
+- 2026-12-06 look-mca-screens-reason-style: Added McaCreatorStyle to draw the Reason dark backdrop and gold-framed panels.
+- 2026-12-06 look-mca-screens-reason-style: Added McaDestinyStyleMixin to replace the vanilla background and skip redundant intro prompts.
+- 2026-12-06 look-mca-screens-reason-style: Added McaEditorStyleMixin to fix the character's head rendering as a dark box.
+- 2026-12-06 arsenal-rework-1: PR #2852 built Powers and passed pr_checks, though the head commit remains unplayed in game.
+- 2026-12-06 arsenal-rework-1: The surface surface lost its key until arsenal-rework-2 adds it to the travel wheel.
+- 2026-12-06 arsenal-rework-1: Sprint + C was kept as a Rift Seal, while Steered-blade digging and manual flying were removed.
+- 2026-12-06 look-mca-screens-reason-style: PR #2851 reworked the first agent's draft by removing the EditorFigure bind and restyling buttons.
+- 2026-12-06 look-mca-screens-reason-style: A FlatButton was used in CreatorTab, subtitles stayed on the in-world editor, and an isLayeredHairPage invoker was added.
+- 2026-12-06 look-mca-screens-reason-style: The dark-head fix remains unverified as the build has not yet been played in-game.
+- 2026-12-06 arsenal-rework-1: The status changed from claimed to in-review.
+- 2026-12-06 arsenal-rework-1: No other facts were added to the report.
+- 2026-12-06 look-mca-screens-reason-style: The status changed from claimed to in-review.
+- 2026-12-06 look-mca-screens-reason-style: No other facts were added to the note.
+- 2026-12-06 look-new-world-speed: The team read the Deck's client log for the slow run.
+- 2026-12-06 look-new-world-speed: They fixed the code issues the log proved.
+- 2026-12-06 look-new-world-speed: They wrote down remaining leads as pending investigation.
+- 2026-12-06 look-new-world-speed: The status changed from open to claimed.
+- 2026-12-06 look-new-world-speed: No other facts were added to the note.
+- 2026-12-06 Restore missing SeedGen on the Deck: The last server run loaded SeedGen despite a Distant Horizons class warning.
+- 2026-12-06 Restore missing SeedGen on the Deck: A permanent fix via PR #2850 adds SeedGen 0.9.1 to packModsNoCf for the Deck.
+- 2026-12-06 Restore missing SeedGen on the Deck: Vault sync is blocked because powerpack_guard.py lowercases the cwd but compares against mixed-case literals.
+- 2026-12-06 look-checks: The agent committed plan and shots docs from the OneDrive checkout.
+- 2026-12-06 look-checks: It read code and packed jars, configs, and Deck logs for seven items.
+- 2026-12-06 look-checks: The output is limited to docs only with nothing actually played yet.
+- 2026-12-06 look-new-world-speed: Country Roads holds new chunk features until the server thread blocks for 2 seconds.
+- 2026-12-06 look-new-world-speed: Dynamic Waters sets grown-only neighbour regions to 75% and stops clearing them.
+- 2026-12-06 look-new-world-speed: StoryGround.CITADEL_RADIUS remains 13, leaving castle siting to Andy's decision.
+- 2026-12-06 look-checks: The status changed from open to claimed.
+- 2026-12-06 look-checks: No other facts were added to the note.
+- 2026-12-06 look-new-world-speed: STATUS changed from claimed to in-review.
+- 2026-12-06 look-new-world-speed: No other facts were added to the note.
+- 2026-12-06 look-checks: Pick list artifact became unreadable from the current account.
+- 2026-12-06 look-checks: Deck was reached over SSH to Prism Jaymos Test.
+- 2026-12-06 look-checks: Three code-only rulings were added to Decisions.md for late 2026.
+- 2026-12-06 avatar-addon-1: The status changed from open to claimed.
+- 2026-12-06 avatar-addon-1: No other facts were added to the report.
+- 2026-12-06 flintlocks-on-tacz: The claim for flintlocks-on-tacz-1 was handed back to open status.
+- 2026-12-06 flintlocks-on-tacz: It had gone unworked for thirty minutes before the status change.
+- 2026-12-06 look-checks: The status changed from claimed to in-review.
+- 2026-12-06 look-checks: No other facts were added to the note.
+- 2026-12-06 Restore missing SeedGen on the Deck: No sign of work for 30 minutes.
+- 2026-12-06 Restore missing SeedGen on the Deck: Task marked stalled because the runner stopped.
+- 2026-12-06 avatar-addon-1: The claim for avatar-addon-1 sat idle for 30 minutes before being handed back to open status.
+- 2026-12-06 avatar-addon-1: No specific work was recorded during that brief idle period.
+- 2026-12-06 solar-day-plan: A lore paragraph about far world days was appended to Lore.md.
+- 2026-12-06 solar-day-plan: Three conflicting solar system layouts were found and a stretched day timeline pattern was defined.
+- 2026-12-06 solar-day-plan: All six questions were answered on 2026-12-06, adding a section on tides from the Pale Moon's distance.
+- 2026-12-06 creator-back-shard: Merged PR #2864 to add a spark crystal to the hotbar and change the MCA banner to the Reason logo.
+- 2026-12-06 creator-back-shard: Story pages and K or Z Fighter training now start at the top instead of the middle.
+- 2026-12-06 creator-back-shard: An amethyst shard replaced the XP number, changing color based on the character's current state.
+- 2026-12-06 Restore missing SeedGen on the Deck: Marked task as stalled after 30 minutes of no work.
+- 2026-12-06 Restore missing SeedGen on the Deck: Stopped by whoever ran it.
+- 2026-12-06 flintlocks-on-tacz: Built the framework, gunpack, and generator with hammer-fall and pan-flash animations for muskets and blunderbusses.
+- 2026-12-06 flintlocks-on-tacz: Swapped musketeers and WeaponMod's existing guns for the new TaCZ models using default state machines.
+- 2026-12-06 flintlocks-on-tacz: Left the flintlock pistol, dual flintlocks, and various perks pending for later patches after a brief stall.
+- 2026-12-06 road-builders-plan: A plan-only switch was decided to end the chunk-worker gate without game changes.
+- 2026-12-06 road-builders-plan: Clashes were found regarding material prices and the live painter logic in the jar.
+- 2026-12-06 road-builders-plan: Three unknowns remain pending: the noPaint skip effect, village street gates, and road perk readings.
+- 2026-12-06 avatar-addon-1: The claim was handed back to open status after 30 minutes of no visible work.
+- 2026-12-06 avatar-addon-1: Avatar Addon 1 remains open pending further activity.
+- 2026-12-06 flintlocks-on-tacz: Patch 1 opened PR #2865 for the gunpack framework, musket, and blunderbuss.
+- 2026-12-06 flintlocks-on-tacz: The PR is currently in review status.
+- 2026-12-06 towntopia-worker-actions: The status changed from open to claimed.
+- 2026-12-06 towntopia-worker-actions: No other facts were added to the report.
+- 2026-12-06 road-builders-plan: Country Roads paints nothing at generation or load.
+- 2026-12-06 road-builders-plan: King's Roads on its routes are paved by Roads.
+- 2026-12-06 road-builders-plan: The plan doc moved into the main branch.
+- 2026-12-06 mythos-p1: STATUS changed from open to claimed.
+- 2026-12-06 mythos-p1: No other facts were added to the report.
+- 2026-12-06 avatar-addon-1: Shared 3D shard, boulder, and tornado models were added to MagicFx and Kingdoms Fx.
+- 2026-12-06 avatar-addon-1: Bedrock casting animations were ported via KeyframeClip for multiple character types.
+- 2026-12-06 avatar-addon-1: The translucent SpiritPlayerPass was built while keeping Mana Spirits' original figures untouched.
+- 2026-12-06 mythos-c1: Added RangedArches.java with six nodes including passive and five active Spell Engine skills.
+- 2026-12-06 mythos-c1: Wired mechanics into RangerTree, MarksmanTree, and other existing perk and weapon mixin classes.
+- 2026-12-06 mythos-c1: Created spell JSONs, 16x16 icons, and updated Lore.md while running Python pre-checks.
+- 2026-12-06 mythos-p1: Added three bronze arms to Powers with Mythos & Mortals 3D models and pattern-forged heads.
+- 2026-12-06 mythos-p1: Wired Pillared tomb guards, a consul, and ruin chests to carry and drop the new arms.
+- 2026-12-06 mythos-p1: Updated license and lore files, then built and ran pre-checks which passed cleanly.
+- 2026-12-06 road-builders-plan: PR #2866 was merged into the master branch.
+- 2026-12-06 road-builders-plan: The item was moved to the Agents/Done folder.
+- 2026-12-06 towntopia-worker-actions: PR #2868 opened against master implementing all 13 TownTopia worker-action rows.
+- 2026-12-06 towntopia-worker-actions: Lore.md received a new daily life paragraph and stock orders wired into TownLedger.
+- 2026-12-06 towntopia-worker-actions: The build passed pr_checks but remains untested in-game.
+- 2026-12-06 avatar-addon-1: The status changed from claimed to in-review.
+- 2026-12-06 avatar-addon-1: No other facts were added to the note.
+- 2026-12-06 mythos-c1: STATUS changed from open to claimed.
+- 2026-12-06 mythos-c1: No other facts were added to the report.
+- 2026-12-06 mythos-c1: The task remains active for future work.
+- 2026-12-06 mythos-k2: STATUS changed from open to claimed.
+- 2026-12-06 mythos-k2: No other facts were added to the note.
+- 2026-12-06 mythos-k2: The task remains under active claim.
+- 2026-12-06 mythos-p1: The status changed from claimed to in-review.
+- 2026-12-06 mythos-p1: No other facts were added to the note.
+- 2026-12-06 mythos-c1: Six Archer and Marksman ranged nodes were added to RangedArts.java.
+- 2026-12-06 mythos-c1: The build passed and lore was updated, though in-game testing remains pending.
+- 2026-12-06 mythos-k2: Extended GuardKit to support two-material store costs and dyed bronze rows below iron.
+- 2026-12-06 mythos-k2: Added ShieldSense guard cycles and breaks wired into MobShields and MeleeAttackGoalMixin.
+- 2026-12-06 mythos-k2: Integrated CreedTactics for six realm habits including Crown line holds and Old Blood ambushes.
+- 2026-12-06 traveller-npcs-draft: Drafted a plan for wayfarers who arrive at player landmarks, stay, trade, and die permanently.
+- 2026-12-06 traveller-npcs-draft: Eight patches were designed, starting with a Landmark block and six named wayfarers moving in.
+- 2026-12-06 traveller-npcs-draft: Ten questions remain for Andy regarding replacements, personalities, authorship, the Necromancer, the year, hints, and names.
+- 2026-12-06 mythos-c1: The status changed from claimed to in-review.
+- 2026-12-06 mythos-c1: No other facts were added to the report.
+- 2026-12-06 claude-wayfarers-1: Started Wayfarers patch 1 based on Andy's approval.
+- 2026-12-06 claude-wayfarers-1: The task moved from new status to working.
+- 2026-12-06 mythos-k2: Added bronze panoply rows to GuardKit with specific dye colors for different realms.
+- 2026-12-06 mythos-k2: Added a melee guard cycle and CreedTactics for six realm creeds to ShieldSense.
+- 2026-12-06 mythos-k2: Built the Kingdoms project and passed PR checks, though the game remains unplayed.
+- 2026-12-06 mythos-k2: STATUS changed from claimed to in-review.
+- 2026-12-06 mythos-k2: No other facts were added to the note.
+- 2026-12-06 arsenal-rework-1: PR #2852 was merged into master on 2026-12-06.
+- 2026-12-06 arsenal-rework-1: The task status shifted from in-review to done.
+- 2026-12-06 arsenal-rework-1: The report was moved to the Agents/Done folder.
+- 2026-12-06 avatar-addon-1: PR #2870 was merged into the master branch.
+- 2026-12-06 avatar-addon-1: The task status changed from in-review to done.
+- 2026-12-06 drag-by-size-and-strength: PR #2841 was merged into master.
+- 2026-12-06 drag-by-size-and-strength: The task moved to the Agents/Done folder.
+- 2026-12-06 flintlocks-on-tacz: PR #2865 was merged into the master branch.
+- 2026-12-06 flintlocks-on-tacz: The task status shifted from in-review to done.
+- 2026-12-06 look-checks: PR #2854 was merged into the master branch.
+- 2026-12-06 look-checks: The item was moved to the Agents/Done folder.
+- 2026-12-06 look-inventory-style: PR #2849 was merged into the master branch.
+- 2026-12-06 look-inventory-style: The item was moved to the Agents/Done folder.
+- 2026-12-06 look-switch-clutter: PR #2847 was merged into master.
+- 2026-12-06 look-switch-clutter: The task moved to the Agents/Done folder.
+- 2026-12-06 mythos-c1: PR #2871 was merged into the master branch.
+- 2026-12-06 mythos-c1: The task moved to the Agents/Done folder.
+- 2026-12-06 mythos-p1: PR #2869 was merged into the master branch.
+- 2026-12-06 mythos-p1: The task moved to the Agents/Done folder.
+- 2026-12-06 power-parity-0-shared: PR #2845 was merged into master.
+- 2026-12-06 power-parity-0-shared: The task moved to the Agents/Done folder.
+- 2026-12-06 towntopia-buildings: PR #2846 was merged into master.
+- 2026-12-06 towntopia-buildings: The task moved to the Agents/Done folder.
+- 2026-12-06 towntopia-daily-life: PR #2848 was merged into the master branch.
+- 2026-12-06 towntopia-daily-life: The task moved to the Agents/Done folder.
+- 2026-12-06 arsenal-rework-1: PR #2852 was merged into master on 2026-12-06.
+- 2026-12-06 arsenal-rework-1: The task status shifted from in-review to done.
+- 2026-12-06 avatar-addon-1: PR #2870 was merged into the master branch.
+- 2026-12-06 avatar-addon-1: The task status shifted from in-review to done.
+- 2026-12-06 drag-by-size-and-strength: PR #2841 was merged into master.
+- 2026-12-06 drag-by-size-and-strength: The task status changed to done.
+- 2026-12-06 look-checks: PR #2854 was merged into master.
+- 2026-12-06 look-checks: The task moved to Inbox/Done status.
+- 2026-12-06 look-inventory-style: PR #2849 was merged into the master branch.
+- 2026-12-06 look-inventory-style: The item moved from Inbox to Done status.
+- 2026-12-06 look-switch-clutter: PR #2847 was merged into the master branch.
+- 2026-12-06 look-switch-clutter: The task moved to the Inbox or Done status.
+- 2026-12-06 mythos-c1: PR #2871 was merged into the master branch.
+- 2026-12-06 mythos-c1: The task moved to the Inbox or Done status.
+- 2026-12-06 mythos-p1: PR #2869 was merged into master.
+- 2026-12-06 mythos-p1: The task moved to Inbox/Done status.
+- 2026-12-06 power-parity-0-shared: PR #2845 was merged into master on 2026-12-06.
+- 2026-12-06 power-parity-0-shared: The task status shifted from in-review to done.
+- 2026-12-06 towntopia-buildings: PR #2846 was merged into master.
+- 2026-12-06 towntopia-buildings: The task status moved to Done.
+- 2026-12-06 towntopia-daily-life: PR #2848 was merged into master.
+- 2026-12-06 towntopia-daily-life: The item moved to Inbox/Done.
+- 2026-12-06 arsenal-rework-1: PR #2852 was merged into master for the Arsenal rework.
+- 2026-12-06 arsenal-rework-1: The task was moved to the Agents/Done folder.
+- 2026-12-06 arsenal-rework-1: No specific features or fixes were explicitly detailed in the note.
+- 2026-12-06 arsenal-rework-2: Added a Powers tab to the Action Wheel for Arsenal's Standing Portals and Surface.
+- 2026-12-06 arsenal-rework-2: Implemented a Hold Z wheel in JaymosPowersClient for the Travel wheel and Pocket Dimension.
+- 2026-12-06 arsenal-rework-2: Synced server payloads for Pocket, Mark Here, Surface, and Emberborn Nether flip to the owner.
+- 2026-12-06 avatar-addon-1: PR #2870 was merged into the master branch.
+- 2026-12-06 avatar-addon-1: The task was moved to the Agents/Done folder.
+- 2026-12-06 avatar-addon-2: Implemented ElementalAvatarFx and AvatarFx using typed MagicFx primitives.
+- 2026-12-06 avatar-addon-2: Added Air, Fire/Lightning, Earth/Magma, and Utility moves including specific FX and hooks.
+- 2026-12-06 avatar-addon-2: Pending PR approval after running python tools/pr_checks.py.
+- 2026-12-06 claude-wayfarers-1: PR #2874 opened adding spirits, Valor, and Reaper gifts from Andy's voice notes.
+- 2026-12-06 claude-wayfarers-1: The gifts were built but not yet run in the game.
+- 2026-12-06 claude-wayfarers-1: Status moved from working to in-review.
+- 2026-12-06 claude-wayfarers-2: Agent owns WayfarerDays.java and client/PastimePose.java files.
+- 2026-12-06 claude-wayfarers-2: The build was stacked on PR 2874 but not yet run in game.
+- 2026-12-06 claude-wayfarers-2: STATUS changed from new to in-review.
+- 2026-12-06 drag-by-size-and-strength: PR #2841 was merged into master.
+- 2026-12-06 drag-by-size-and-strength: The task was moved to Agents/Done.
+- 2026-12-06 flintlocks-on-tacz: PR #2865 was merged into master.
+- 2026-12-06 flintlocks-on-tacz: The item was moved to Agents/Done.
+- 2026-12-06 look-checks: PR #2854 was merged into the master branch.
+- 2026-12-06 look-checks: The item was moved to the Agents/Done folder.
+- 2026-12-06 look-inventory-style: PR #2849 was merged into the master branch.
+- 2026-12-06 look-inventory-style: The item was moved to the Agents/Done folder.
+- 2026-12-06 look-mca-screens-reason-style: PR #2851 was merged into master.
+- 2026-12-06 look-mca-screens-reason-style: The task moved to the Agents/Done folder.
+- 2026-12-06 look-new-world-speed: PR #2853 was merged into master.
+- 2026-12-06 look-new-world-speed: The task status moved to done.
+- 2026-12-06 look-switch-clutter: PR #2847 was merged into master.
+- 2026-12-06 look-switch-clutter: The task was moved to Agents/Done.
+- 2026-12-06 look-wake-at-night-and-start-wait: PR #2844 was merged into master.
+- 2026-12-06 look-wake-at-night-and-start-wait: The task moved to the Agents/Done folder.
+- 2026-12-06 mythos-c1: PR #2871 was merged into the master branch.
+- 2026-12-06 mythos-c1: The task was moved to the Agents/Done folder.
+- 2026-12-06 claude-wayfarers-2: STATUS changed from in-review to done.
+- 2026-12-06 claude-wayfarers-2: No other facts were added to the note.
+- 2026-12-06 claude-wayfarers-3: Owned WayfarerHelp.java and edited multiple game files including Wayfarers and Hails.
+- 2026-12-06 claude-wayfarers-3: Built the code but did not run it in the game yet.
+- 2026-12-06 claude-wayfarers-3: New lines were approved by Andy on 2026-12-06.
+- 2026-12-06 mythos-k2: PR #2872 was merged into the master branch.
+- 2026-12-06 mythos-k2: The task moved to the Agents/Done folder.
+- 2026-12-06 mythos-p1: PR #2869 was merged into master.
+- 2026-12-06 mythos-p1: The task was moved to Agents/Done.
+- 2026-12-06 power-parity-0-shared: PR #2845 was merged into the master branch.
+- 2026-12-06 power-parity-0-shared: The task was moved to the Agents/Done folder.
+- 2026-12-06 power-parity-1-zfighter: Implemented ZFighterPower.flourish to add ki per tier and waive top-tier Limit Break health drain.
+- 2026-12-06 power-parity-1-zfighter: Added ZFighterAfterimage to intercept hits at top two Flourish tiers with a short internal cooldown.
+- 2026-12-06 power-parity-1-zfighter: Configured ZFighterKi.step to place B behind and Back+B in front of the lock-on target.
+- 2026-12-06 towntopia-buildings: PR #2846 was merged into master.
+- 2026-12-06 towntopia-buildings: The task was moved to the Agents/Done folder.
+- 2026-12-06 towntopia-daily-life: PR #2848 was merged into the master branch.
+- 2026-12-06 towntopia-daily-life: The item was moved to the Agents/Done folder.
+- 2026-12-06 towntopia-worker-actions: PR #2868 was merged into the master branch.
+- 2026-12-06 towntopia-worker-actions: The task moved to the Agents/Done folder.
+- 2026-12-06 arsenal-rework-1: PR #2852 was merged into master on 2026-12-06.
+- 2026-12-06 arsenal-rework-1: The task was moved to the Inbox or Done state.
+- 2026-12-06 avatar-addon-1: PR #2870 was merged into the master branch.
+- 2026-12-06 avatar-addon-1: The task was moved to the Inbox or Done status.
+- 2026-12-06 avatar-addon-2: STATUS changed from open to claimed.
+- 2026-12-06 avatar-addon-2: No other facts were added to the report.
+- 2026-12-06 drag-by-size-and-strength: PR #2841 was merged into master.
+- 2026-12-06 drag-by-size-and-strength: The task was moved to Inbox/Done.
+- 2026-12-06 claude-scythe-plan: Wrote docs/Scythe-Plan.md detailing the war scythe, farm scythe, Hornscythe, and Soul Scythe.
+- 2026-12-06 claude-scythe-plan: Proposed Mowing mechanics where damage grows with foes and a 0.85x solo multiplier.
+- 2026-12-06 claude-scythe-plan: Appended "The levy's scythe" to Lore.md and awaits Andy's review.
+- 2026-12-06 look-checks: PR #2854 was merged into the master branch.
+- 2026-12-06 look-checks: The item was moved to the Inbox or Done status.
+- 2026-12-06 look-inventory-style: PR #2849 was merged into master.
+- 2026-12-06 look-inventory-style: The item was moved to Inbox or Done.
+- 2026-12-06 look-mca-screens-reason-style: PR #2851 was merged into the master branch.
+- 2026-12-06 look-mca-screens-reason-style: The task moved from in-review to done status.
+- 2026-12-06 look-new-world-speed: PR #2853 was merged into master.
+- 2026-12-06 look-new-world-speed: The task status moved to done.
+- 2026-12-06 look-switch-clutter: PR #2847 was merged into master.
+- 2026-12-06 look-switch-clutter: The task was moved to Inbox/Done.
+- 2026-12-06 look-wake-at-night-and-start-wait: PR #2844 was merged into master.
+- 2026-12-06 look-wake-at-night-and-start-wait: The task moved to Inbox/Done status.
+- 2026-12-06 mythos-c1: PR #2871 was merged into the master branch.
+- 2026-12-06 mythos-c1: The task was moved to Inbox or Done status.
+- 2026-12-06 mythos-k2: PR #2872 was merged into the master branch.
+- 2026-12-06 mythos-k2: The task status shifted from in-review to done.
+- 2026-12-06 mythos-p1: PR #2869 was merged into master.
+- 2026-12-06 mythos-p1: The item was moved to Inbox or Done.
+- 2026-12-06 power-parity-0-shared: PR #2845 was merged into master.
+- 2026-12-06 power-parity-0-shared: The task moved to Inbox/Done.
+- 2026-12-06 power-parity-1-zfighter: Status changed from open to claimed.
+- 2026-12-06 power-parity-1-zfighter: No other facts were added to the report.
+- 2026-12-06 towntopia-buildings: PR #2846 was merged into master.
+- 2026-12-06 towntopia-buildings: The item was moved to Inbox or Done.
+- 2026-12-06 towntopia-daily-life: PR #2848 was merged into the master branch.
+- 2026-12-06 towntopia-daily-life: The item was moved to the Inbox or Done status.
+- 2026-12-06 towntopia-worker-actions: PR #2868 was merged into master.
+- 2026-12-06 towntopia-worker-actions: The task moved to Inbox and Done status.
+- 2026-12-06 arsenal-rework-2: No sign of work for 30 minutes.
+- 2026-12-06 arsenal-rework-2: Task marked stalled because the runner stopped.
+- 2026-12-06 avatar-addon-2: Task avatar-addon-2 marked stalled after 30 minutes of no work.
+- 2026-12-06 avatar-addon-2: The agent running the task stopped without further updates.
+- 2026-12-06 power-parity-1-zfighter: No sign of work for 30 minutes.
+- 2026-12-06 power-parity-1-zfighter: Task marked stalled because the runner stopped.
+- 2026-12-06 wayfarers-4-necromancer: Death for good is active, ensuring a dead wayfarer never returns.
+- 2026-12-06 wayfarers-4-necromancer: Margery Crowle raises befriended wayfarers as Reaper-risen entities after paying the Reaper's Toll.
+- 2026-12-06 wayfarers-4-necromancer: Built components include Landmarks, Wayfarers, WayfarerDays, WayfarerHelp, and the lang/parts/wayfarers.json file.
+- 2026-12-06 wayfarers-5-calendar: Four feasts and three real-world days trigger holiday outfits on specific dates.
+- 2026-12-06 wayfarers-5-calendar: Built modules include Landmarks, Wayfarers, WayfarerDays, WayfarerHelp, and a JSON language part.
+- 2026-12-06 wayfarers-5-calendar: New voice lines require Andy's approval before shipping and hold PRs until done.
+- 2026-12-06 wayfarers-6-dogs-and-cats: Wren Halloway is the Dog Whisperer while a new Cat Fanatic character joins the cast.
+- 2026-12-06 wayfarers-6-dogs-and-cats: Built landmarks, Wayfarers cast, WayfarerDays pastimes, and WayfarerHelp hail acts in master.
+- 2026-12-06 wayfarers-6-dogs-and-cats: Andy must approve every new line before the PR ships.
+- 2026-12-06 wayfarers-7-friends-and-feuds: Built Landmarks, Wayfarers, WayfarerDays, WayfarerHelp, and lang/parts/wayfarers.json in master.
+- 2026-12-06 wayfarers-7-friends-and-feuds: Decided Andy approves every new voice line before shipping via an approve/rework page.
+- 2026-12-06 wayfarers-7-friends-and-feuds: Pending PRs 2874, 2875, and 2877 while holding them until Andy finishes line approvals.
+- 2026-12-06 wayfarers-8-more-characters: Andy approves every new wayfarer line before it ships.
+- 2026-12-06 wayfarers-8-more-characters: Built modules for Landmarks, Wayfarers, WayfarerDays, and WayfarerHelp.
+- 2026-12-06 wayfarers-8-more-characters: Fixed skins for named wayfarers and registered HearthDays landmarks.
+- 2026-12-06 arsenal-rework-2: The claim for arsenal-rework-2 sat unworked for 30 minutes.
+- 2026-12-06 arsenal-rework-2: It was then handed back to open status.
+- 2026-12-06 avatar-addon-2: The claim for avatar-addon-2 sat unworked for 30 minutes.
+- 2026-12-06 avatar-addon-2: It was handed back to open status on 2026-12-06.
+- 2026-12-06 power-parity-1-zfighter: The claim for power-parity-1-zfighter was handed back to open status.
+- 2026-12-06 power-parity-1-zfighter: It had gone unworked for thirty minutes before the status change.
+- 2026-12-07 arsenal-rework-2: Marked task as stalled after 30 minutes of no work.
+- 2026-12-07 arsenal-rework-2: Stopped by whoever ran it.
+- 2026-12-07 avatar-addon-2: No work occurred for 30 minutes.
+- 2026-12-07 avatar-addon-2: The task was marked stalled.
+- 2026-12-07 power-parity-1-zfighter: Marked task as stalled after 30 minutes of no work.
+- 2026-12-07 power-parity-1-zfighter: Stopped by whoever ran it.
+- 2026-12-07 spmovesets-plan: Waiting on Andy for answers, lore approval, and PR #2876's merge before any track starts.
+- 2026-12-07 spmovesets-plan: Eight open questions block Track 11 and Chrono's room until resolved.
+- 2026-12-07 spmovesets-plan: Five lore placements in Lore.md were marked as new.
+- 2026-12-07 Claude - red symbiote look: Red tendrils on a teal villager now take the average color instead of the host's tint.
+- 2026-12-07 Claude - red symbiote look: A red hunting villager finally remembers HURT_BY and stops walking past hostile targets.
+- 2026-12-07 Claude - red symbiote look: The red big body remains undrawn in third person, pending a desktop game window approval.
+- 2026-12-07 arsenal-rework-2: Added ArsenalTravel serverbound payload and ArsenalTravelScreen for Z wheel travel with tap/hold filters.
+- 2026-12-07 arsenal-rework-2: Converted ArsenalPlacesScreen to click-to-pick while freeing Sneak + G and syncing Nether mode flags.
+- 2026-12-07 arsenal-rework-2: Merged PR #2884 into master after verifying builds but without final in-game playtesting.
+- 2026-12-07 avatar-addon-2: Added ElementalAvatarFx and AvatarFx using typed MagicFx primitives while wiring Fire FX to avoid blue flame.
+- 2026-12-07 avatar-addon-2: Implemented Air, Fire, Lightning, Earth, and Utility moves including WindArtillery, CombustionBeam, GravityEarthMoves, and SeismicSense.
+- 2026-12-07 avatar-addon-2: Added Kingdoms suite spells and items like ProjectileGuidance, MagmaSurge, and the Tinkerer Metal Wire Hook gadget.
+- 2026-12-07 Restore missing SeedGen on the Deck: PR #2850 was merged into master.
+- 2026-12-07 Restore missing SeedGen on the Deck: The task moved to Agents/Done.
+- 2026-12-07 crowd-fights: Steps 2-5 and 7-10 of the plan were built and pushed to master.
+- 2026-12-07 crowd-fights: Lore.md added "Blows that hang" for the Time Flow placement.
+- 2026-12-07 crowd-fights: PR #2897 was merged, leaving only a play-test pending.
+- 2026-12-07 look-and-feel-follow-ups: Andy merged PR #2899 to combine the Look and Feel follow-ups into one branch.
+- 2026-12-07 look-and-feel-follow-ups: The f2 title screen, f3 one hit-weight rule, and missing sounds were built and refined.
+- 2026-12-07 look-and-feel-follow-ups: Plan patches 4 and 5 were rewritten, while voices-ravager-split waits on Andy listening.
+- 2026-12-07 octo-reactor-draft: Built the plan, Andy's Might 50+ grab rip, and various client panels and perks.
+- 2026-12-07 octo-reactor-draft: All three gradlew builds passed while the project sat mostly unplayed.
+- 2026-12-07 octo-reactor-draft: The status shifted to stalled after thirty minutes with no new work.
+- 2026-12-07 power-parity-1-zfighter: Zero file overlap was confirmed with `arsenal-rework-2` and `avatar-addon-2`.
+- 2026-12-07 power-parity-1-zfighter: Powers were built cleanly and the PR was merged into master.
+- 2026-12-07 power-parity-1-zfighter: The build is not yet played in-game.
+- 2026-12-07 power-parity-2-web: Implemented WebPower.flourish to hasten Zip and Yank cooldowns with per-tier fluid savings.
+- 2026-12-07 power-parity-2-web: Routed C key to WebZipStrike for stagger and airborne rebound on all living targets.
+- 2026-12-07 power-parity-2-web: Added WebMorph.CycleArm to swap weapon arms mid-string via a quick tap of X.
+- 2026-12-07 power-parity-3-cryo: Four power-parity combat upgrades were implemented for Cryokinesis.
+- 2026-12-07 power-parity-3-cryo: The task is currently stalled after 30 minutes of no visible work.
+- 2026-12-07 power-parity-3-cryo: No specific blocker was identified for the stalled progress.
+- 2026-12-07 solar-day-plan: PR #2898 added own clocks for four worlds and a tide model reading Darktide.
+- 2026-12-07 solar-day-plan: PR #2900 merged the Pale Moon's deep space orbit and fixed sky light.
+- 2026-12-07 solar-day-plan: The build passes but remains unplayed, blocked by a failing cloud server boot.
+- 2026-12-07 spear-held-model-mob-aggro: Fixed a Crowds leak where untracked mobs kept a waiting tag, pausing their brains.
+- 2026-12-07 spear-held-model-mob-aggro: Added a SpearHeldModelMixin to swap default spear models for held variants in most display contexts.
+- 2026-12-07 spear-held-model-mob-aggro: Decided to check if ComboClash's FirstPersonArms still causes a giant arm swing after the model fix.
+- 2026-12-07 spmovesets-plan: PR #2876 was merged into master.
+- 2026-12-07 spmovesets-plan: The task moved to Agents/Done.
+- 2026-12-07 arsenal-rework-2: The claim sat open for thirty minutes before being handed back.
+- 2026-12-07 arsenal-rework-2: PR #2884 was merged into master and moved to the Inbox.
+- 2026-12-07 avatar-addon-2: The avatar-addon-2 claim sat idle for 30 minutes on 2026-12-07 at 05:26.
+- 2026-12-07 avatar-addon-2: It remained idle for another 30 minutes at 06:58 before being handed back as open.
+- 2026-12-07 power-parity-1-zfighter: PR #2883 was merged into master.
+- 2026-12-07 power-parity-1-zfighter: The task moved from open to done.
+- 2026-12-07 power-parity-2-web: The claim for power-parity-2-web sat idle for 30 minutes.
+- 2026-12-07 power-parity-2-web: It was handed back to the open state.
+- 2026-12-07 power-parity-3-cryo: The claim for power-parity-3-cryo was handed back as open.
+- 2026-12-07 power-parity-3-cryo: It had shown no sign of work for 30 minutes.
+- 2026-12-07 solar-day-plan: PR #2898 was merged into master.
+- 2026-12-07 solar-day-plan: The item was moved to Agents/Done.
+- 2026-12-07 solar-day-plan: T4 and T5 were built on branch ccr-1eab6704-0gj0bb.
+- 2026-12-07 solar-day-plan: Builds passed but the content remains unplayed.
+- 2026-12-07 solar-day-plan: PR #2898 was merged into master on 2026-12-08.
+- 2026-12-07 solar-day-plan: Step 3 merged featuring one solar model with Cinder as the evening star.
+- 2026-12-07 solar-day-plan: Step 4 merged depicting the sky from each world.
+- 2026-12-07 solar-day-plan: T6 merged positioned behind a setting.
+- 2026-12-07 zombie-model: Andy requested a new distinct zombie model for the pack.
+- 2026-12-07 zombie-model: The team must confirm if it is a brand-new mob or a new skin variant.
+- 2026-12-07 zombie-model: The existing corpse system and client pose classes serve as the starting point.
+- 2026-12-07 action-wheel-three-tabs: The Action Wheel now has three tabs: Skills, Gestures, and Utility.
+- 2026-12-07 action-wheel-three-tabs: The Class ability button moved from the Character page to the Skills tab.
+- 2026-12-07 action-wheel-three-tabs: Darkvision remains on the Character page next to Knockout while also appearing on the Utility tab.
+- 2026-12-08 deepwoken-combat: Andy answered the Deepwoken combat gap list.
+- 2026-12-08 deepwoken-combat: The task status changed from new to running.
+- 2026-12-08 deepwoken-combat: Guard cost is damage multiplied by weapon weight for Andy to tune.
+- 2026-12-08 deepwoken-combat: Grip and String live on the right wheel without a free letter key.
+- 2026-12-08 deepwoken-combat: The vent needs a full Combo Clash evasive meter to fix potential double-ups.
+- 2026-12-08 fiery-combat-beasts: Andy decided Humanoids and beasts need specific combat animations for the Fiery Combat port.
+- 2026-12-08 fiery-combat-beasts: The team must build wind-up, guard, stagger, and knocked-down moments for each beast model.
+- 2026-12-08 fiery-combat-beasts: Hook names in the code need agreement before animating the four-legged creatures.
+- 2026-12-08 fiery-combat-port: The team ported Fiery Combat's grounded swings, parries, and animations from Bedrock to Java for players and humanoid NPCs.
+- 2026-12-08 fiery-combat-port: They implemented per-weapon guard sharing, vulnerability on knockdowns, and added impact frames with red flashes and sparks.
+- 2026-12-08 fiery-combat-port: Pending decisions include whether the parry timing bar stays and if walking speed slows only mid-swing or generally.
+- 2026-12-08 fiery-combat-port: Andy confirmed hiding the parry timing bar.
+- 2026-12-08 fiery-combat-port: Slow movement will occur only during swings.
+- 2026-12-08 fiery-combat-port: The port supplies hooks for the separate beast art task.
+- 2026-12-08 fiery-combat-beasts: Humanoids received Fiery's own clips.
+- 2026-12-08 fiery-combat-beasts: Every beast and humanoid now has access.
+- 2026-12-08 fiery-combat-beasts: The plan sits in docs/FieryCombat-Plan.md on master.
+- 2026-12-08 fiery-combat-port: The plan and Fiery's add-on were merged into the master branch.
+- 2026-12-08 fiery-combat-port: Files for the port including upstream.mcaddon and unpack.py now reside on master.
+- 2026-12-08 fiery-combat-port: The master branch also contains the new licenses folder for fiery-combat.
+- 2026-12-08 claude-fiery-combat-server: The server track is blocked because the Claude delegate hit its weekly limit.
+- 2026-12-08 claude-fiery-combat-server: New server classes for vulnerable states, poise, and clashes were added to the combat folder.
+- 2026-12-08 claude-fiery-combat-server: File ownership transferred to the replacement Codex server track with Andy's authorization.
+- 2026-12-08 fiery-combat-port: Both Claude delegates failed on the weekly usage limit.
+- 2026-12-08 fiery-combat-port: Andy authorized switching to Codex after the limit hit.
+- 2026-12-08 fiery-combat-port: A git index.lock blocks the integration branch update.
+- 2026-12-08 fiery-combat-port: Both Claude implementation delegates hit their weekly usage limit.
+- 2026-12-08 fiery-combat-port: Partial converter and animation assets remain in the animation worktree.
+- 2026-12-08 fiery-combat-port: The team awaits permission to continue with Codex instead.
+- 2026-12-08 fiery-combat-port (server track only): Server owns speed modifier and authoritative timing for combat swings.
+- 2026-12-08 fiery-combat-port (server track only): Shared API synced combat.Vulnerable.STATE and combat.FieryCombat.STATE with specific actions.
+- 2026-12-08 fiery-combat-port (server track only): Beast hooks use generic LivingEntity APIs for clashes and poise tracking.
+- 2026-12-08 fiery-combat-port: Task marked stalled after 30 minutes of no work.
+- 2026-12-08 fiery-combat-port: Status changed from running to stalled.
+- 2026-12-08 fiery-combat-port: Work stopped by the agent who ran it.
+- 2026-12-08 fiery-combat-port (server track only): The task status changed from running to stalled.
+- 2026-12-08 fiery-combat-port (server track only): No work occurred for 30 minutes before the mark.
+- 2026-12-08 fiery-combat-port (server track only): The agent stopped running without a specific reason.
+- 2026-12-08 fiery-combat-port: The codex-fiery-combat-port claim sat idle for 30 minutes.
+- 2026-12-08 fiery-combat-port: It was then handed back to an open status.
+- 2026-12-08 fiery-combat-port: No specific work was recorded during that gap.
+- 2026-12-08 codex-fiery-client: Consume FieryCombat.STATE events for parries, clashes, and recoil to drive client animations.
+- 2026-12-08 codex-fiery-client: Use existing Guard.raised and mob shield states for guard timing and fighting stance logic.
+- 2026-12-08 codex-fiery-client: Expose a reflection-based client bridge for Kingdoms to keep it independent of Powers at compile time.
+- 2026-12-08 fiery-combat-port: Marked task as stalled after 30 minutes of no work.
+- 2026-12-08 fiery-combat-port: Stopped by whoever ran the task.
+- 2026-12-08 fiery-combat-port (server track only): Marked task as stalled after 30 minutes of no work.
+- 2026-12-08 fiery-combat-port (server track only): Stopped by whoever ran the agent.
+- 2026-12-08 fiery-combat-port: The codex for fiery-combat-port showed no work signs for 30 minutes.
+- 2026-12-08 fiery-combat-port: It was handed back to the queue with an open status.
+- 2026-12-08 fiery-combat-port: This status change occurred on 2026-12-08 at 05:46.
+- 2026-12-08 fiery-combat-port: Both existing tracks resumed on the current Kimi provider with partial work preserved.
+- 2026-12-08 fiery-combat-port: The prescribed vault sync is blocked by the guard's path-case defect until fixed.
+- 2026-12-08 written-start-fix-pbdr: Andy requested a crash watchdog after the server crashed at 5:41 AM due to a tick exceeding 60 seconds.
+- 2026-12-08 written-start-fix-pbdr: The fix from PR #2908 is merged on origin/master and will be deployed via a same-world pbdr.
+- 2026-12-08 written-start-fix-pbdr: The Deck watchdog was enabled at 5:51 AM and restarted the world at 5:53 AM to verify the build.
+- 2026-12-08 written-start-fix-pbdr: PR #2908 was merged into origin/master for the written-start fix.
+- 2026-12-08 written-start-fix-pbdr: The server restarted with the new mods while the watchdog held the world.
+- 2026-12-08 written-start-fix-pbdr: Verification of startup and the fixed Kingdoms build remains pending.
+- 2026-12-08 written-start-fix-pbdr: Apollo claimed the deployment and confirmed the Deck server was running.
+- 2026-12-08 written-start-fix-pbdr: The same-world pbdr started from origin/master with no code changes.
+- 2026-12-08 written-start-fix-pbdr: Andy disabled the watchdog timer, leaving it off until the deploy ends.
+- 2026-12-08 fiery-combat-port: No sign of work for 30 minutes.
+- 2026-12-08 fiery-combat-port: Task marked stalled because the runner stopped.
+- 2026-12-08 written-start-fix-pbdr: The deploy hold is released after disabling the watchdog as Andy instructed.
+- 2026-12-08 written-start-fix-pbdr: Full build and package passed, confirming the deployed jar's SHA-256 matches the new build.
+- 2026-12-08 written-start-fix-pbdr: Startup reached Done despite unrelated nonfatal errors from Combo Clash and Unloaded Activity.
+- 2026-12-08 written-start-fix-pbdr: Powers 0.31.94, Kingdoms 0.17.78, and Kitchen 0.7.75 were built and deployed.
+- 2026-12-08 written-start-fix-pbdr: Server reached Done state with ports 25565 and UDP 24454 listening.
+- 2026-12-08 written-start-fix-pbdr: PR #2908 was merged into master while watchdog remained off.
+- 2026-12-08 codex-fiery-client: Consumes FieryCombat.STATE and FeedbackEvent through cached reflective bridges and registered client packet receivers.
+- 2026-12-08 codex-fiery-client: The converter removes Fiery's sentinel endpoint to prevent giant JSON and linear drift while regenerating 27 clips.
+- 2026-12-08 codex-fiery-client: Vault sync remains blocked by powerpack_guard.py's lowercase-cwd/case-sensitive-prefix defect.
+- 2026-12-08 fiery-combat-port: The team fixed four specific issues including impact-shader overflow and particle sprite paths.
+- 2026-12-08 fiery-combat-port: Vault sync remains blocked because the update is currently local.
+- 2026-12-08 fiery-combat-port (server track only): Ordered S2C feedback packets prevent co-tick overwrites while syncing guard, poise, and state flags.
+- 2026-12-08 fiery-combat-port (server track only): Generic damage hooks cover players and mobs without double-firing legacy BladeLock or BladeClash.
+- 2026-12-08 fiery-combat-port (server track only): Particle atlas fixes resolved 22 clash spark IDs, though Vault sync remains blocked by a guard case defect.
+- 2026-12-08 start-deck-crash-watchdog-2026-12-08: The Deck watchdog was enabled and active, successfully restarting the server at 08:27:40 AM.
+- 2026-12-08 start-deck-crash-watchdog-2026-12-08: A fresh Done line appeared at 08:28:33 AM, with PID 772713 running seven minutes of uptime.
+- 2026-12-08 start-deck-crash-watchdog-2026-12-08: The task claimed success despite a prior guard path-case defect blocking a vault sync.
+- 2026-12-08 fiery-combat-port: Settled with Andy to hide the parry timing bar and slow movement only during swings.
+- 2026-12-08 fiery-combat-port: Fixed Long.MIN_VALUE impact overflow and routed transient feedback through the ordered packet queue.
+- 2026-12-08 fiery-combat-port: Corrected Fiery particle frame paths and pruned expired Clash.RESTING entries for NPCs and beasts.
+- 2026-12-08 server-crash-2026-12-08-0825: No crash report or log exists yet for the 8:25 AM incident in Youth's local folders.
+- 2026-12-08 server-crash-2026-12-08-0825: A separate 5:41 AM crash was caused by Kingdoms' `GrandSeats.generate` exceeding a 60-second tick.
+- 2026-12-08 server-crash-2026-12-08-0825: The agent must read the Description and exception frames before naming the actual cause.
+- 2026-12-08 start-deck-crash-watchdog-2026-12-08: Turn on the existing Deck jaymos-watchdog timer and verify it is enabled and active.
+- 2026-12-08 start-deck-crash-watchdog-2026-12-08: Read the server log to confirm a fresh Done line before reporting the server up.
+- 2026-12-08 start-deck-crash-watchdog-2026-12-08: Report any refusal or GAVE UP status rather than changing the safety limits.
+- 2026-12-08 server-crash-2026-12-08-0825: The crash was a java.util.ConcurrentModificationException in Powers WallBang.java at line 77.
+- 2026-12-08 server-crash-2026-12-08-0825: Manigraphic78 fought Norbert and an iron golem before the exception occurred.
+- 2026-12-08 server-crash-2026-12-08-0825: Versions were Minecraft 26.3, Powers 0.31.96, Kingdoms 0.17.80, and Kitchen 0.7.75.
+- 2026-12-08 server-crash-2026-12-08-0825: The 8:24:44 AM crash was a java.util.ConcurrentModificationException in Powers WallBang.java.
+- 2026-12-08 server-crash-2026-12-08-0825: The root cause was WallBang.knocked() re-inserting an entity while a Flying entity iterator was active.
+- 2026-12-08 server-crash-2026-12-08-0825: Diagnosis only; no code changed or PR opened yet.
+- 2026-12-08 mythos-k1: Vault coordinator task is done.
+- 2026-12-08 mythos-k1: Issue #2621 was merged, superseding #2593.
+- 2026-12-08 mythos-k3: k2 merged into the vault.
+- 2026-12-08 mythos-k3: The task status changed to open.
+- 2026-12-08 mythos-k6: k7 landed in vault #2620.
+- 2026-12-08 mythos-k6: #2594 closed as superseded.
+- 2026-12-08 mythos-k7: Vault coordinator task is marked as done.
+- 2026-12-08 mythos-k7: Ticket #2620 was merged into the record.
+- 2026-12-08 mythos-k7: Ticket #2594 closed as superseded by the change.
+- 2026-12-08 mythos-p3: The vault coordinator opened the task on 2026-12-08.
+- 2026-12-08 mythos-p3: The status changed from blocked to open.
+- 2026-12-08 mythos-p3: P1 merged via pull request number 2869.
+- 2026-12-08 action-wheel-three-tabs: The status changed from open to claimed.
+- 2026-12-08 action-wheel-three-tabs: No other facts were added to the note.
+- 2026-12-08 action-wheel-three-tabs: The specific build details remain in the main log.
+- 2026-12-08 action-wheel-three-tabs: Four tabs for Skills, Gestures, Utility, and Powers were created with Powers hidden when empty.
+- 2026-12-08 action-wheel-three-tabs: Grip and String abilities were placed on the Skills tab with gold, green, sky blue, and purple accents.
+- 2026-12-08 action-wheel-three-tabs: Tap toggles Darkvision while unusable slots are hidden everywhere and the PR is numbered 2910.
+- 2026-12-08 fiery-combat-beasts: Hooks for Fiery Combat states and vulnerable entities are already on master.
+- 2026-12-08 fiery-combat-beasts: The stalled codex notes are blocked by PR #2909, now merged.
+- 2026-12-08 fiery-combat-beasts: Scope questions regarding beast types and wind-up timing remain pending.
+- 2026-12-08 fiery-combat-beasts: Claimed by a Claude project thread for Art scope questions.
+- 2026-12-08 fiery-combat-beasts: Merged FieryCombat.STATE code including Vulnerable, Poise, and Clash logic.
+- 2026-12-08 fiery-combat-beasts: Beasts currently lack a pose for those specific states.
+- 2026-12-08 claude-fiery-combat-server: Marked done on Andy's OK.
+- 2026-12-08 claude-fiery-combat-server: Work landed in PR #2909.
+- 2026-12-08 fiery-combat-beasts: Andy answered all six decisions on Dec 8.
+- 2026-12-08 fiery-combat-beasts: The build compiled and passed PR checks on PR #2926.
+- 2026-12-08 fiery-combat-beasts: The feature is built but not yet played.
+- 2026-12-08 fiery-combat-beasts: PR #2926 adds code posing on every beast per Andy's six answers.
+- 2026-12-08 fiery-combat-beasts: The code compiles and passes pr_checks but remains unplayed.
+- 2026-12-08 fiery-combat-beasts: Status shifted from claimed to in-review.
+- 2026-12-08 fiery-combat-beasts: PR #2926 was merged into the master branch.
+- 2026-12-08 fiery-combat-beasts: The task moved to the Agents/Done folder.
+- 2026-12-08 fiery-combat-beasts: PR #2926 was merged into the master branch.
+- 2026-12-08 fiery-combat-beasts: The task status shifted from in-review to done.
+- 2026-12-08 crude-log-hook-art: A proper flint and bone hook texture replaced a Sable Trees copy with a bone-pale tint.
+- 2026-12-08 crude-log-hook-art: The item model was updated to a handheld style while the code remains in LogHook.java.
+- 2026-12-08 crude-log-hook-art: The tint constant in the JSON file is now dropped to match the new primitive art.
+- 2026-12-08 sawpit-art: Andy logged art projects in the vault and merged the sawpit model.
+- 2026-12-08 sawpit-art: The block features vanilla spruce textures and an iron block for the trestle.
+- 2026-12-08 sawpit-art: A hand-worked saw with a long two-handled blade points north toward the log.
+- 2026-12-08 action-wheel-three-tabs: A three-slice wheel was built with a Powers ring on the Tab and an unbound Use readied move key.
+- 2026-12-08 action-wheel-three-tabs: Screens follow the /texturelook command while motion and light helpers were added to tools/ui_style.
+- 2026-12-08 action-wheel-three-tabs: The PR is now merged into master and moved to the Inbox for a fresh text pass.
+- 2026-12-08 action-wheel-three-tabs: PR #2910 was merged into master for the action-wheel-three-tabs task.
+- 2026-12-08 action-wheel-three-tabs: The item was subsequently moved to the Inbox or Done status.
+- 2026-12-08 power-parity-2-web: PR #2885 was merged on 2026-12-09 to close a note that had stayed open.
+- 2026-12-08 power-parity-2-web: The task status changed from open to done on 2026-12-09.
+- 2026-12-08 power-parity-3-cryo: Payout increased by 10% per tier, freezing longer and sliding faster up to 50%.
+- 2026-12-08 power-parity-3-cryo: The blade art uses a CC0 Ice/Water sword from Mikiz's ELEMENTS Sword Pack.
+- 2026-12-08 power-parity-3-cryo: F with empty hands draws the blade and raises guard in one press.
+- 2026-12-08 power-parity-3-cryo: A fresh build was taken over by a Claude cloud thread on 2026-12-09.
+- 2026-12-08 power-parity-3-cryo: PR #2959 was merged into master after passing gradlew and pr_checks.
+- 2026-12-08 power-parity-3-cryo: The task moved to the Agents/Done folder and is no longer played.
+- 2026-12-08 power-parity-3-cryo: PR #2959 was opened and merged into master.
+- 2026-12-08 power-parity-3-cryo: The build passed all PR checks.
+- 2026-12-08 power-parity-3-cryo: The task moved to Inbox/Done status.
+- 2026-12-08 power-parity-4-gravity: PR #2964 was opened on 2026-12-09 for the power-parity-4-gravity task.
+- 2026-12-08 power-parity-4-gravity: The feature was built but not yet played.
+- 2026-12-08 power-parity-5-chrono: Status changed from open to claimed.
+- 2026-12-08 power-parity-5-chrono: No other facts were added to the note.
+- 2026-12-09 mythos-k3: Claimed by the cloud Mythos thread for an Art project.
+- 2026-12-09 mythos-k3: Clarifying questions with Andy are pending before building begins.
+- 2026-12-09 mythos-k6: Claimed by the cloud Mythos thread for an Art project.
+- 2026-12-09 mythos-k6: Clarifying questions with Andy are pending before building begins.
+- 2026-12-09 mythos-p3: Claimed by the cloud Mythos thread for the Art project.
+- 2026-12-09 mythos-p3: Clarifying questions with Andy are pending before building begins.
+- 2026-12-09 power-parity-5-chrono: PR #2966 was opened on 2026-12-09 for the project.
+- 2026-12-09 power-parity-5-chrono: The build was completed but not yet played.
+- 2026-12-09 codex-opportunity-crash: PR #2776 was merged to clean up the board.
+- 2026-12-09 codex-opportunity-crash: The task moved to the Agents/Done folder.
+- 2026-12-09 mythos-k1: Board cleanup work was merged as PR #2621.
+- 2026-12-09 mythos-k1: The PR was closed as superseded by this merge.
+- 2026-12-09 mythos-k1: The task was moved to the Agents/Done folder.
+- 2026-12-09 mythos-k7: The board cleanup work was merged as PR #2620.
+- 2026-12-09 mythos-k7: The task was moved to the Agents/Done folder.
+- 2026-12-09 octo-reactor-draft: Board cleanup was completed via PRs #2887 and #2888.
+- 2026-12-09 octo-reactor-draft: The task moved to the Agents/Done section.
+- 2026-12-09 stylish-combat: The board cleanup task was merged after all PRs from #2607 to #2694 were combined.
+- 2026-12-09 stylish-combat: The work was moved to the Agents/Done location.
+- 2026-12-09 avatar-addon-2: Task claimed by Claude on 2026-12-09 for the Avatar Addon 2 project.
+- 2026-12-09 avatar-addon-2: Agent asked Andy for clarifying questions before beginning construction.
+- 2026-12-09 mythos-k3: PR #2968 opened for peak harpies, nests, and roofed pens.
+- 2026-12-09 mythos-k3: Lore paragraph added to Lore.md and approved.
+- 2026-12-09 mythos-k6: Added to PR #2968 with k3 as one branch for the thread.
+- 2026-12-09 mythos-k6: Lore paragraph in Lore.md was approved.
+- 2026-12-09 mythos-p3: The claim was handed back to open status.
+- 2026-12-09 mythos-p3: It had shown no sign of work for 30 minutes.
+- 2026-12-09 avatar-addon-2: The claim for avatar-addon-2 was handed back to open status.
+- 2026-12-09 avatar-addon-2: No visible work had been done for thirty minutes.
+- 2026-12-09 mythos-p3: Built PR #2968 with k3+k6 for Andy's 8 p3 answers on the Pike Picks page.
+- 2026-12-09 mythos-p3: Four new answers were built on suggested picks until Andy saves them.
+- 2026-12-09 claude-deck-crash-watchdog: Status changed from stalled to closed.
+- 2026-12-09 claude-deck-crash-watchdog: Andy closed the ticket without a PR for the scavenger meat particle fix branch.
+- 2026-12-09 claude-deck-crash-watchdog: The item moved to the Agents/Done folder.
+- 2026-12-09 mythos-k3: PR #2968 was merged into the master branch.
+- 2026-12-09 mythos-k3: The task moved from in-review to done status.
+- 2026-12-09 mythos-k4: Questions remain for Andy on a pick page.
+- 2026-12-09 mythos-k4: The task was opened and claimed by the cloud Mythos thread.
+- 2026-12-09 mythos-k6: PR #2968 was merged into master.
+- 2026-12-09 mythos-k6: The task moved to Inbox status.
+- 2026-12-09 mythos-p3: PR #2968 was merged into master.
+- 2026-12-09 mythos-p3: The task moved to Inbox/Done.
+- 2026-12-09 mythos-p4: Questions remain for Andy on a pick page before building.
+- 2026-12-09 mythos-p4: The task was opened and claimed by the cloud Mythos thread.
+- 2026-12-09 power-parity-5-chrono: STATUS changed to done.
+- 2026-12-09 power-parity-5-chrono: No other facts were added.
+- 2026-12-09 avatar-addon-2: The status changed from open to in-review.
+- 2026-12-09 avatar-addon-2: No other facts were added to the note.
+- 2026-12-09 mythos-k4: The status changed from claimed to in-review.
+- 2026-12-09 mythos-k4: No other facts were added to the note.
+- 2026-12-09 power-parity-6-wind: PR #2975 was opened on 2026-12-09.
+- 2026-12-09 power-parity-6-wind: The branch is named claude/power-parity-6-wind-179681173232319.
+- 2026-12-09 power-parity-6-wind: The status changed from claimed to done.
+- 2026-12-09 mythos-p4: The claim was handed back to open status.
+- 2026-12-09 mythos-p4: It had shown no sign of work for 30 minutes.
+- 2026-12-09 power-parity-7-smoke: Status changed from open to claimed.
+- 2026-12-09 power-parity-7-smoke: No other facts were added to the note.
+- 2026-12-09 avatar-addon-2: PR #2974 was merged into master.
+- 2026-12-09 avatar-addon-2: The task status shifted from in-review to done.
+- 2026-12-09 mythos-c2: Questions remain for Andy regarding the pick page before building.
+- 2026-12-09 mythos-c2: The node was opened and claimed by the cloud Mythos thread.
+- 2026-12-09 mythos-k4: PR #2973 was merged into master.
+- 2026-12-09 mythos-k4: The task moved to Inbox/Done status.
+- 2026-12-09 mythos-k5: Questions to Andy on a pick page before building.
+- 2026-12-09 mythos-k5: Task is now claimed by the cloud Mythos thread.
+- 2026-12-09 mythos-p4: PR #2973 was merged into master.
+- 2026-12-09 mythos-p4: The task moved to Inbox/Done status.
+- 2026-12-09 power-parity-7-smoke: PR #2990 was opened on 2026-12-09.
+- 2026-12-09 power-parity-7-smoke: The branch is named claude/power-parity-7-smoke-1796814052376.
+- 2026-12-09 power-parity-7-smoke: The task status changed from claimed to done.
+- 2026-12-09 claude-scythe-plan: Andy saved his picks excluding Weapon Forms as a scythe family.
+- 2026-12-09 claude-scythe-plan: The build task for Inbox/scythe-mowing.md was initiated.
+- 2026-12-09 power-parity-8-resonance: Skipped by Andy on 2026-12-09.
+- 2026-12-09 power-parity-8-resonance: The resonance build was not completed.
+- 2026-12-09 power-parity-9-xenoform: Status changed from open to claimed.
+- 2026-12-09 power-parity-9-xenoform: No other facts were added to the note.
+- 2026-12-09 scythe-mowing: Rework existing scythes to add mowing, draw cuts, and Swathe enchantments without creating a new item.
+- 2026-12-09 scythe-mowing: Implement a ScytheForms family to handle specific moves like low cuts that trip foes in an arc.
+- 2026-12-09 scythe-mowing: Plan the levy where guards use war scythes instead of spears and ask Andy about open questions before building forms.
+- 2026-12-09 power-parity-9-xenoform: PR #2994 was opened for Part 1 covering band payouts and meter swaps.
+- 2026-12-09 power-parity-9-xenoform: Andy selected one-of-a-kind dash designs for all 43 aliens.
+- 2026-12-09 power-parity-9-xenoform: The design page is next, followed by several pending PRs.
+- 2026-12-09 integrated-villages-port: The port merged as #2837 with the fix #2856.
+- 2026-12-09 integrated-villages-port: The task was closed after the board cleanup.
+- 2026-12-09 mythos-c2: PR #2997 built and pushed k5 and c2 nodes together.
+- 2026-12-09 mythos-c2: The merged PR moved the task from claimed to done.
+- 2026-12-09 mythos-k5: PR #2997 built and pushed k5 and c2 together.
+- 2026-12-09 mythos-k5: The PR was merged into master on 2026-12-09.
+- 2026-12-09 mythos-k5: The task moved from claimed to done status.
+- 2026-12-09 mythos-k8: Claimed after merging #2997 with 13 k8 and k9 questions pending on the pick page.
+- 2026-12-09 mythos-k8: Found that GearSalvage already salvages worn metal gear at the smiths.
+- 2026-12-09 mythos-k9: Claimed after merge of #2997 with 13 questions pending on the pick page.
+- 2026-12-09 mythos-k9: Found that GearSalvage already salvages worn metal gear at smiths.
+- 2026-12-09 power-parity-9-xenoform: Four dash parts for eleven aliens were built and stacked across three PRs.
+- 2026-12-09 power-parity-9-xenoform: The sequence continues with parts two and three added to the existing stack.
+- 2026-12-09 power-parity-9-xenoform: No specific fixes or pending blocks were noted in this brief update.
+- 2026-12-09 ai-texture-pipeline: Andy closed the Leftover Plans page on 2026-12-09.
+- 2026-12-09 ai-texture-pipeline: The art agents were assigned to cover this area.
+- 2026-12-09 ai-texture-pipeline: The task is now marked as done.
+- 2026-12-09 check-five-mods-picks: Rows were checked against code, codemaps, MODLOGs, and merged PRs to determine their build status.
+- 2026-12-09 check-five-mods-picks: Missing rows were identified and queued for Andy's input on a dedicated pick page.
+- 2026-12-09 check-five-mods-picks: No new builds were made directly from this task until Andy confirms the open choices.
+- 2026-12-09 check-ocean-expedition-picks: Rows were checked against code, codemaps, MODLOGs, and merged PRs to determine their build status.
+- 2026-12-09 check-ocean-expedition-picks: Missing rows were identified and queued for Andy's input on a saved pick page before construction.
+- 2026-12-09 check-ocean-expedition-picks: The task remains open pending Andy's decisions on the specific open choices for the missing items.
+- 2026-12-09 power-parity-9-xenoform: Dashes part 4 of 4 was completed via PR #3003.
+- 2026-12-09 power-parity-9-xenoform: The whole patch consists of PRs #2994, #2996, #2999, #3001, and #3003.
+- 2026-12-09 power-parity-9-xenoform: These PRs are scheduled to merge in that specific order.
+- 2026-12-09 flintlocks-on-tacz: Patch 3 for a musket with bayonet and musketoon was claimed.
+- 2026-12-09 flintlocks-on-tacz: Ten questions remain on the database picks and Andy's build.
+- 2026-12-09 flintlocks-on-tacz: The build is pending after Andy saves.
+- 2026-12-09 solar-day-6: A shared solar model holding orbit sizes and day lengths was built.
+- 2026-12-09 solar-day-6: Cinder became the evening star while home's city lights turned at its own speed.
+- 2026-12-09 solar-day-6: A sky light direction test remains pending before solar-day-7.
+- 2026-12-09 solar-day-7: Build order step 7 needs solar-day-6 merged first.
+- 2026-12-09 solar-day-7: The sun scale mixin makes the sun bigger at Cinder and smaller at Glacia.
+- 2026-12-09 solar-day-7: ZFighterSunMoon counts under any world's open sky by that world's own day.
+- 2026-12-09 solar-day-8: The almanac and Tideborn elders' tide tables remain not done.
+- 2026-12-09 solar-day-8: Step 9 stays open for Andy's later call on the other worlds.
+- 2026-12-09 solar-day-8: Measure the sea level lag and write the numbers in the PR.
+- 2026-12-09 wayfarers-4-necromancer: PR #2911 was already built and merged on 2026-12-08.
+- 2026-12-09 wayfarers-4-necromancer: The note was found on 2026-12-09 despite the Inbox status remaining open.
+- 2026-12-09 wayfarers-5-calendar: PR #2912 was merged on 2026-12-08.
+- 2026-12-09 wayfarers-5-calendar: The date 2026-12-09 was found for the status change.
+- 2026-12-09 wayfarers-5-calendar: The Inbox note was never closed.
+- 2026-12-09 wayfarers-6-dogs-and-cats: PR #2913 was merged on 2026-12-08.
+- 2026-12-09 wayfarers-6-dogs-and-cats: The date 2026-12-09 was found for the merge.
+- 2026-12-09 wayfarers-6-dogs-and-cats: The Inbox note remained unclosed until then.
+- 2026-12-09 wayfarers-7-friends-and-feuds: PR #2914 was merged on 2026-12-08.
+- 2026-12-09 wayfarers-7-friends-and-feuds: The date 2026-12-09 was found for the merge.
+- 2026-12-09 wayfarers-7-friends-and-feuds: The Inbox note remained open until this discovery.
+- 2026-12-09 wayfarers-8-more-characters: PR #2915 was merged on 2026-12-08.
+- 2026-12-09 wayfarers-8-more-characters: The date 2026-12-09 was found for this build.
+- 2026-12-09 wayfarers-8-more-characters: The Inbox note remained open until now.
+- 2026-12-09 mythos-k8: Deconstruct was added to PR 3006.
+- 2026-12-09 mythos-k8: It includes Powers bits, Kingdoms SalvageYield, and the Survival perk Salvager.
+- 2026-12-09 mythos-k8: Nothing else is pending or blocked.
+- 2026-12-09 mythos-k8: PR #3006 was merged into master.
+- 2026-12-09 mythos-k8: The item moved to Inbox/Done status.
+- 2026-12-09 mythos-k9: PR #3006 was merged into the master branch.
+- 2026-12-09 mythos-k9: The task moved to the Inbox or Done status.
+- 2026-12-09 solar-day-6: PR #3011 was opened on 2026-12-09.
+- 2026-12-09 solar-day-6: Andy saved all suggestions for the branch.
+- 2026-12-09 flintlocks-on-tacz: The 2026-12-09 claim from the claude-cloud-power-parity-thread was handed back to open status.
+- 2026-12-09 flintlocks-on-tacz: It had gone unworked for thirty minutes before the status change.
+- 2026-12-09 mythos-k8: PR #3006 was merged into the master branch.
+- 2026-12-09 mythos-k8: The task was moved to the Inbox or Done status.
+- 2026-12-09 mythos-k9: PR #3006 was merged into master.
+- 2026-12-09 mythos-k9: The item moved to Inbox or Done.
+- 2026-12-09 solar-day-6: PR #3011 was merged into master.
+- 2026-12-09 solar-day-6: The item moved to Inbox and Done.
+- 2026-12-09 flintlocks-on-tacz: PR #3013 was merged into the master branch.
+- 2026-12-09 flintlocks-on-tacz: The task status changed from open to done.
+- 2026-12-09 check-five-mods-picks: rw-split was decided as needing no build since physics and look share one system.
+- 2026-12-09 check-five-mods-picks: rw-vulkan and rw-perf were done and dropped respectively after trial launches deemed them laggy or moot.
+- 2026-12-09 check-five-mods-picks: dt-wait and dt-worldgen were parked pending a 26.3 Fabric build that hasn't arrived yet.
+- 2026-12-09 check-ocean-expedition-picks: PR #1386 merged to build higher seas, deeper life, and bigger ships while moving the continent offset.
+- 2026-12-09 check-ocean-expedition-picks: Tideborn islands and offshore content were added, though a ferry to reach them remains missing.
+- 2026-12-09 check-ocean-expedition-picks: Galley kits exist but lack NPC crews, and double ocean swells may appear without being seen.
+- 2026-12-09 solar-day-7: Board thread claimed the task on 2026-12-09.
+- 2026-12-09 solar-day-7: Five questions regarding moon, sun, and sky lighting were noted.
+- 2026-12-09 solar-day-7: MoonHomeSky and VerdantSkyClient lighting fixes await the world's own day.
+- 2026-12-09 solar-day-8: Eleven open choices exist on a saved pick page.
+- 2026-12-09 solar-day-8: The page is located at the slug 99ea7b24-72eb-421c-8752-aeeaa717388c.
+- 2026-12-09 solar-day-8: Building continues after Andy saves the page.
+- 2026-12-09 check-five-mods-picks: Cakes, pies, seared bricks, and slime cakes were built or verified.
+- 2026-12-09 check-five-mods-picks: The knife's look, four metals' part art, and Worldbound leftovers remain pending.
+- 2026-12-09 check-five-mods-picks: Andy's save is blocked, leaving the pick page with three open questions.
+- 2026-12-09 check-ocean-expedition-picks: FishCatch deeper fish, sunken shipwrecks, white whales, and uncharted caches were built.
+- 2026-12-09 check-ocean-expedition-picks: Tideborn islands and their village havens were constructed, though no ferry passage exists yet.
+- 2026-12-09 check-ocean-expedition-picks: A pick page decision is pending for the ferry gap and NPC galleys until Andy saves them.
+- 2026-12-09 scythe-mowing: The mowing, draw cut, and Swathe forms wait on a question page.
+- 2026-12-09 scythe-mowing: A second PR is pending after Andy saves the answers.
+- 2026-12-09 solar-day-7: The status changed from claimed to in-review.
+- 2026-12-09 solar-day-7: No other facts were added to the note.
+- 2026-12-09 check-ocean-expedition-picks: Andy added isl_ferry with a boatman and chart.
+- 2026-12-09 check-ocean-expedition-picks: He added sh_galley featuring pirates, navies, and warm seas.
+- 2026-12-09 check-ocean-expedition-picks: Swell requires a check on the Deck first.
+- 2026-12-09 scythe-mowing: Levy scythes were built for one in four militia and non-iron-rich realms.
+- 2026-12-09 scythe-mowing: NPCs mow in Kingdoms, and scythe forms include Leg Reap, Mower's Walk, Neck Hook, and The Last Sheaf.
+- 2026-12-09 scythe-mowing: The Last Sheaf form is taught after the other three at rank 2.
+- 2026-12-09 solar-day-8: Andy saved a tide table book for elders via talk option once daily.
+- 2026-12-09 solar-day-8: The sea rises one block normally and two blocks at king tides.
+- 2026-12-09 solar-day-8: The system uses a /tides on|off command with a lag fixed by cloud testing.
+- 2026-12-09 tinker-metal-part-art: Four new metals now have tool-part textures matching iron's variety.
+- 2026-12-09 tinker-metal-part-art: Daggers, swords, and pickaxes will display correctly without missing textures.
+- 2026-12-09 tinker-metal-part-art: A render sheet of the four metals is pending for Andy.
+- 2026-12-09 build-island-boats-galleys: A boatman transports players to Tideborn islands for 12 emeralds and returns them via an island dock.
+- 2026-12-09 build-island-boats-galleys: A chart sold by Tideborn villagers marks the nearest island village for 10 emeralds.
+- 2026-12-09 build-island-boats-galleys: NPC galleys allow pirates and navies to row during calm winds while sailing normally otherwise.
+- 2026-12-09 check-five-mods-picks: Andy saved all suggestions at 17:03Z.
+- 2026-12-09 check-five-mods-picks: A knife folded into a dagger was added via PR #3034.
+- 2026-12-09 check-five-mods-picks: Metals art became a new task for Prometheus while Worldbound closed with none.
+- 2026-12-09 check-ocean-expedition-picks: Andy answered all nine build questions at 17:07Z.
+- 2026-12-09 check-ocean-expedition-picks: The build was handed on as the Inbox task build-island-boats-galleys.
+- 2026-12-09 check-ocean-expedition-picks: This audit task is now marked as done.
+- 2026-12-09 scythe-mowing: PR #3032 was merged into the master branch.
+- 2026-12-09 scythe-mowing: The task moved to Inbox and Done status.
+- 2026-12-09 tinker-metal-part-art: Andy chose the Five mods thread for the art task as a one-off exception.
+- 2026-12-09 tinker-metal-part-art: Built tools/gen_dagger_metals.py with 150 sprites per metal, models, and item cases.
+- 2026-12-09 tinker-metal-part-art: The setup is no longer intended for prometheus.
+- 2026-12-09 tinker-metal-part-art: The status changed from open to done.
+- 2026-12-09 tinker-metal-part-art: No other facts were added to the note.
+- 2026-12-09 build-island-boats-galleys: Built Ferries with a fare of 12 and a Tideborn Chart of the Isles 10.
+- 2026-12-09 build-island-boats-galleys: Added Galleys to represent one in three small ships in warm or lukewarm ocean.
+- 2026-12-09 build-island-boats-galleys: Set the deck to /kingdom isle times the isle search for the new ships.
+- 2026-12-09 check-five-mods-picks: PR #3034 was merged into the master branch.
+- 2026-12-09 check-five-mods-picks: The task status shifted from in-review to done.
+- 2026-12-09 build-island-boats-galleys: PR #3035 was merged into master.
+- 2026-12-09 build-island-boats-galleys: The task moved to Inbox/Done status.
+- 2026-12-09 solar-day-8: The claim for solar-day-8 was handed back to open status.
+- 2026-12-09 solar-day-8: It sat idle with no sign of work for thirty minutes.
+- 2026-12-09 avatar-addon-2: The status changed from stalled to merged.
+- 2026-12-09 avatar-addon-2: No other facts were added to the report.
+- 2026-12-09 scythe-mowing: PR #3032 was merged into master.
+- 2026-12-09 scythe-mowing: The item was moved to Inbox/Done.
+- 2026-12-09 solar-day-8: Cloud lag bench built with a 0.22 ms average tick.
+- 2026-12-09 solar-day-8: Worst single tick reached 28.5 ms during a 10-minute run.
+- 2026-12-09 solar-day-8: Surveys averaged 3.6 ms before the PR is opened.
+- 2026-12-09 solar-day-8: The status changed from claimed to in-review.
+- 2026-12-09 solar-day-8: No other facts were added to the note.
+- 2026-12-09 solar-day-8: The specific task details remain unchanged.
+- 2026-12-09 sawpit-art: The status changed from open to in-review.
+- 2026-12-09 sawpit-art: No other facts were added to the note.
+- 2026-12-09 solar-day-7: PR #3033 was merged into master.
+- 2026-12-09 solar-day-7: The task moved to Inbox/Done status.
+- 2026-12-09 solar-day-8: PR #3037 was merged into the master branch.
+- 2026-12-09 solar-day-8: The item moved to the Inbox or Done status.
+- 2026-12-09 sawpit-art: PR #3038 was merged into master.
+- 2026-12-09 sawpit-art: The task moved to Inbox/Done status.
