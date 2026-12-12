@@ -111,16 +111,19 @@ public final class FreerunClient {
 	}
 
 	/**
-	 * Right-click held with an empty hand, once Climber is learned: at a wall it does what forward and Jump do, the jump
-	 * onto it, the cling and the climb up (Andy: "the keybind for climbing should also be a right click hold with empty
-	 * hand when you unlock it ... right click will do the same thing reliably"). Not with the crosshair on something a
-	 * click is for (LedgeClient#clickTaken).
+	 * Right-click held with an empty hand: at a wall it does what forward and Jump do, the jump onto it, the cling and the
+	 * climb up (Andy: "the keybind for climbing should also be a right click hold with empty hand when you unlock it ...
+	 * right click will do the same thing reliably"). Not with the crosshair on something a click is for
+	 * (LedgeClient#clickTaken). Kitchen (Vanilla+, Andy 2026-12-12: "I am for some reason unable to climb?"): open to
+	 * everyone from the start. It waited on Climber rank 1, which in Powers is a skill-tree pick but here takes practice
+	 * level 3 (45 practice points, one per two seconds of freerunning at most), so a new Vanilla+ player's right-click
+	 * did nothing at a wall. Climber's ranks still lengthen the grip and speed the climb.
 	 */
 	private static boolean useClimb(LocalPlayer player) {
 		Minecraft minecraft = Minecraft.getInstance();
 		// (both hands empty and nothing in use: a shield raised or food eaten from the off hand isn't a climb)
 		return minecraft.options.keyUse.isDown() && player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty()
-			&& !player.isUsingItem() && minecraft.gui.screen() == null && Freerun.perk(player, Freerun.Perk.CLIMBER) >= 1 && !LedgeClient.clickTaken(minecraft, player);
+			&& !player.isUsingItem() && minecraft.gui.screen() == null && !LedgeClient.clickTaken(minecraft, player);
 	}
 
 	/** Clinging to a wall, hanging from a bar or from a pole (Sneak lets go: no zoom from it, see SneakZoom). */
