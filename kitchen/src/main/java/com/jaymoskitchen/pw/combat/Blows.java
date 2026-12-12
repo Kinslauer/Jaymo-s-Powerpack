@@ -130,6 +130,8 @@ public final class Blows {
 
 	/** The damage of a swing on {@code victim}, as its distance leaves it (from {@code LivingEntity.hurtServer}). */
 	public static float measure(LivingEntity victim, DamageSource source, float damage) {
+		// (Hellish Quart picks) the blow out of a slip lands harder (Footwork)
+		damage = Footwork.bonus(victim, source, damage);
 		if (damage <= 0.0F || !(source.getDirectEntity() instanceof LivingEntity attacker) || source.getEntity() != attacker || attacker == victim
 			|| !(swinging(attacker) || attacker.entityTags().contains(SWING_TAG)) || !Fights.damageRules(victim, attacker)) {
 			return damage;

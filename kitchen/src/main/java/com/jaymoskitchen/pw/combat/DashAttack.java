@@ -178,6 +178,11 @@ public final class DashAttack {
 		}
 		WeaponKind kind = WeaponKind.of(player.getMainHandItem());
 		Shape shape = shape(kind);
+		// (Hellish Quart picks) out of a dodge back it's always the thrust, and it reaches further (Footwork)
+		boolean leapBack = Footwork.thrusting(player) && shape != Shape.SHOULDER;
+		if (leapBack) {
+			shape = Shape.THRUST;
+		}
 		double most = switch (shape) {
 			case THRUST -> kind == WeaponKind.SPEAR || kind == WeaponKind.POLEARM || kind == WeaponKind.POLEHAMMER ? LONG_THRUST : THRUST;
 			case SPIN -> SPIN;
@@ -185,6 +190,9 @@ public final class DashAttack {
 			default -> CUT;
 		};
 		double stop = most == LONG_THRUST ? LONG_STOP_SHORT : STOP_SHORT;
+		if (leapBack) {
+			most += Footwork.BACK_EXTRA;
+		}
 		if (arsenal) {
 			most += riftStep(level, player, dir);
 		}

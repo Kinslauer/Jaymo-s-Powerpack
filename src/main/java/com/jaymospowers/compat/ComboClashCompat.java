@@ -120,6 +120,11 @@ public final class ComboClashCompat {
 		}
 		com.jaymospowers.combat.CombatStance.init();
 		com.jaymospowers.combat.Tempo.init();
+		// (Hellish Quart picks) a blow this close to landing as its striker falls still lands (combat.Afterblow)
+		com.jaymospowers.combat.Afterblow.clock(p -> {
+			Swing swing = SWINGS.get(p.getUUID());
+			return swing == null || swing.charging ? -1L : swing.landsAt;
+		});
 		addSets();
 		try {
 			Class<?> api = Class.forName("com.comboclash.api.ComboAPI");
@@ -307,6 +312,8 @@ public final class ComboClashCompat {
 		/** Combo Clash's own swing sound for this blow, kept back till then ({@link #swingSound}), and its volume and pitch. */
 		net.minecraft.sounds.@org.jspecify.annotations.Nullable SoundEvent whoosh;
 		float whooshVolume, whooshPitch;
+		/** When its blow lands (game time), for an afterblow ({@code combat.Afterblow}). */
+		long landsAt = -1L;
 
 		Swing(long started, boolean lunge) {
 			this.started = started;
@@ -362,6 +369,9 @@ public final class ComboClashCompat {
 			}
 			// (committed: no guard from here to its blow)
 			com.jaymospowers.combat.Tempo.lockGuard(player, Math.max(1, impact) + 1, true);
+			swing.landsAt = player.level().getGameTime() + Math.max(1, impact);
+			// (Hellish Quart picks) back held as it starts: a blow at the legs coming in is slipped (combat.Footwork)
+			com.jaymospowers.combat.Footwork.swung(player);
 			com.jaymospowers.power.darktide.DarktidePower.stir(player);
 			if (lunge) {
 				com.jaymospowers.combat.AttackTells.tellYellow(player.level(), player, Math.max(1, m1Impact.getInt(state)));
@@ -537,6 +547,7 @@ public final class ComboClashCompat {
 				new com.jaymospowers.combat.HeavyHold.Hold(swing.start, swing.impact, player.level().getGameTime(), left));
 		}
 		m1Impact.setInt(state, (int)age + left);
+		swing.landsAt = player.level().getGameTime() + left;
 		m1Ready.setLong(state, at + left + swing.gap);
 		swingArm(player, swing);
 		com.jaymospowers.combat.Grounded.begin(player, Math.max(1, left + (int)swing.gap), false);
@@ -1366,7 +1377,9 @@ public final class ComboClashCompat {
 	/** Whether {@code player} dashed forward a moment ago ({@link #DASH_BLOW_TICKS}); asked once, the blow after it. */
 	private static boolean recentForwardDash(ServerPlayer player) {
 		Long at = DASHED_FORWARD.remove(player.getUUID());
-		return at != null && player.level().getGameTime() - at <= DASH_BLOW_TICKS || com.jaymospowers.combat.DashAttack.chained(player);
+		// (Hellish Quart picks) or a blow straight out of a dodge back: the leap-back thrust (combat.Footwork)
+		return at != null && player.level().getGameTime() - at <= DASH_BLOW_TICKS || com.jaymospowers.combat.DashAttack.chained(player)
+			|| com.jaymospowers.combat.Footwork.backThrust(player);
 	}
 
 	/**

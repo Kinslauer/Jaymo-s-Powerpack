@@ -546,6 +546,10 @@ public final class AttackTells {
 			Pending pending = entry.getValue();
 			if (!(mob.level() instanceof ServerLevel level) || mob.isRemoved() || !mob.isAlive()) {
 				PENDING.remove(mob);
+				// (Hellish Quart picks) killed with its blow already falling: it lands all the same (Afterblow)
+				if (mob.level() instanceof ServerLevel dying && !mob.isRemoved() && Afterblow.falling(pending.hitAt(), dying.getGameTime())) {
+					Afterblow.land(dying, mob, pending.target());
+				}
 				continue;
 			}
 			long now = level.getGameTime();

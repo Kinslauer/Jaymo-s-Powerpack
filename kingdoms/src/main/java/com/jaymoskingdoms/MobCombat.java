@@ -808,6 +808,9 @@ public final class MobCombat {
 		return eye.distanceTo(new Vec3(x, y, z));
 	}
 
+	/** A swing this many ticks or fewer from landing as its fighter is killed still lands (an afterblow). */
+	static final int AFTERBLOW_TICKS = 6;
+
 	private static void tick(MinecraftServer server) {
 		if (SWINGS.isEmpty()) {
 			return;
@@ -821,6 +824,12 @@ public final class MobCombat {
 			long now = level.getGameTime();
 			if (!mob.isAlive() || mob.isRemoved()) {
 				SWINGS.remove(mob);
+				// (Andy's Hellish Quart pick, 2026-12-12: afterblows for everyone) killed with the blow already falling, it
+				// lands all the same, so both can fall
+				if (!mob.isRemoved() && swing.hitAt >= now && swing.hitAt - now <= AFTERBLOW_TICKS
+					&& swing.target != null && swing.target.isAlive()) {
+					plainStrike(level, mob, swing.target, swing.red, swing.offHand);
+				}
 				continue;
 			}
 			if (swing.tellAt >= 0 && now >= swing.tellAt) {
