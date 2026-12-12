@@ -95,6 +95,17 @@ public final class CordonMen {
 	private static final Set<Mob> MEN = Collections.newSetFromMap(new WeakHashMap<>());
 	/** The Arbiters' bars. */
 	private static final Map<UUID, ServerBossEvent> BARS = new HashMap<>();
+	/**
+	 * Andy (2026-12-12), of a Sentinel he fought: "he seemed unable to hurt me". Struck by a player, one of the Cordon
+	 * comes at them with its own weapon ({@link #struck}), not with a villager's fists ({@link Retaliation}), and keeps at
+	 * them this long after their last blow (ticks), however often MCA's guards let a player go after a hit.
+	 */
+	static final long PROVOKED_TICKS = 20L * 30;
+	/** One of the Cordon → the player who struck it, and till when it keeps at them. */
+	private static final Map<Mob, Provoked> PROVOKED = new WeakHashMap<>();
+
+	private record Provoked(UUID player, long until) {
+	}
 
 	private CordonMen() {
 	}
@@ -258,6 +269,9 @@ public final class CordonMen {
 			}
 			if (target == null) {
 				ServerPlayer heretic = heretic(level, m);
+				if (heretic == null) {
+					heretic = provoker(level, m);
+				}
 				if (heretic != null) {
 					Comrades.aim(m, heretic);
 					target = heretic;
@@ -281,6 +295,27 @@ public final class CordonMen {
 	}
 
 	/** The nearest heretic {@code m} can see, within {@link #HUNT_RANGE}; null for none. */
+	/** (from {@link Retaliation#struck}) {@code player} struck {@code m}, one of the Cordon: it sets on them with its weapon. */
+	static void struck(ServerPlayer player, Mob m) {
+		PROVOKED.put(m, new Provoked(player.getUUID(), m.level().getGameTime() + PROVOKED_TICKS));
+		Comrades.aim(m, player);
+	}
+
+	/** The player who struck {@code m} lately, still up and in reach of its hunt; null once that's over. */
+	private static @Nullable ServerPlayer provoker(ServerLevel level, Mob m) {
+		Provoked p = PROVOKED.get(m);
+		if (p == null) {
+			return null;
+		}
+		ServerPlayer player = level.getServer().getPlayerList().getPlayer(p.player());
+		if (level.getGameTime() > p.until() || player == null || player.level() != level || !player.isAlive() || Downed.isDowned(player)
+			|| player.isCreative() || player.isSpectator() || player.distanceToSqr(m) > HUNT_RANGE * HUNT_RANGE) {
+			PROVOKED.remove(m);
+			return null;
+		}
+		return player;
+	}
+
 	private static @Nullable ServerPlayer heretic(ServerLevel level, Mob m) {
 		ServerPlayer best = null;
 		double bestD = HUNT_RANGE * HUNT_RANGE;

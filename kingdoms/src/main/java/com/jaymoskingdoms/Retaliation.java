@@ -176,9 +176,13 @@ final class Retaliation {
 		return b != null && b.brawlers.containsKey(who.getUUID());
 	}
 
-	/** One who'd stand up for themselves: a grown villager, or a settlement's civilian (guards fight anyway; rulers don't brawl). */
+	/**
+	 * One who'd stand up for themselves: a grown villager, or a settlement's civilian (guards fight anyway; rulers don't brawl).
+	 * Never one of the Cordon, who fight with their own weapons ({@link CordonMen#struck}).
+	 */
 	private static boolean fighter(LivingEntity e) {
-		if (!e.isAlive() || e.isBaby() || e.isSleeping() || Downed.isDowned(e) || Thralls.isThrall(e) || e.hasAttached(Captives.CAPTIVE)) {
+		if (!e.isAlive() || e.isBaby() || e.isSleeping() || Downed.isDowned(e) || Thralls.isThrall(e) || e.hasAttached(Captives.CAPTIVE)
+			|| CordonMen.rank(e) != null) {
 			return false;
 		}
 		if (e instanceof Villager) {
@@ -206,6 +210,11 @@ final class Retaliation {
 			// already at it: it only keeps them angry, and raises the price of peace
 			brawl.lastBlow = now;
 			brawl.blows++;
+			return;
+		}
+		if (victim instanceof Mob m && CordonMen.rank(m) != null) {
+			// (Andy 2026-12-12) one of the Cordon struck comes at you with its own weapon, never a villager's fists
+			CordonMen.struck(player, m);
 			return;
 		}
 		if (!fighter(victim) || Theft.rioting(victim)) {
