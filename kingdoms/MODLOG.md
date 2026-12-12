@@ -24851,3 +24851,8 @@ Built in CI; not played.
 
 - **The feint step**: a fighter who feints its swing now steps aside as it draws back, and its quick real swing after it steps in on the other side. `MobCombat`.
 - Built by the PR checks only; not played.
+
+## 0.19.96 (2026-12-12): Villagers act their lines (#3304)
+
+- Villagers now greet, say farewell, cheer and cry out in all five tongues without reading the acting directions aloud. Replaced the 40 voice clips for both speakers in each land.
+- Checked the recordings offline. Not tested in game.
