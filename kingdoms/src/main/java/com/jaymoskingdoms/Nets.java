@@ -9,18 +9,13 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -60,8 +55,8 @@ import java.util.WeakHashMap;
  * <li>a blade cuts it: use a sword, axe, dagger or shears on yourself (right-click in the air) or on someone netted, and the
  * net falls apart into string;</li>
  * <li>or it rots off by itself after {@link #MOST} ticks.</li>
- * <li>A netted player can also struggle: every fresh press of jump, sneak or a walk key, or a swing at nothing, is a heave
- * (one counts each {@link #HEAVE_GAP} ticks); {@link #HEAVES_MOST} heaves tear the net, fewer with more Might, down to
+ * <li>A netted player can also struggle ({@link Struggles}): every fresh press of jump, sneak or a walk key, or a swing at
+ * nothing, is a heave; {@link #HEAVES_MOST} heaves tear the net, fewer with more Might, down to
  * {@link #HEAVES_LEAST}. Stop heaving and the tear slips back. The same goes for webs and roots and for Rogues' spell net
  * ({@code rogues:net_trap}). The net jerks on each heave, and netted NPCs thrash in theirs (only for the look).</li>
  * </ul>
@@ -93,47 +88,23 @@ public final class Nets {
 	/** The game time this entity last heaved at its net (a player's heave, an NPC's thrash), synced to every client so the net jerks. */
 	public static final AttachmentType<Long> HEAVED_AT = AttachmentRegistry.create(JaymosKingdoms.id("net_heaved_at"),
 		b -> b.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
-	/** How far a netted player has torn their net, 0 to 100; present only while they are in one, synced to them for the struggle bar. */
-	public static final AttachmentType<Integer> TORN = AttachmentRegistry.create(JaymosKingdoms.id("net_torn"),
-		b -> b.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 
 	/** Heaves that tear a net for the weakest; full Might needs only {@link #HEAVES_LEAST}. */
 	static final int HEAVES_MOST = 20, HEAVES_LEAST = 10;
-	/** At most one heave counts in this many ticks. */
-	static final int HEAVE_GAP = 4;
-	/** Left alone this long (ticks), the tear slips back one heave, and another every {@link #SLIP_EVERY} ticks after. */
-	static final int SLIP_AFTER = 20, SLIP_EVERY = 10;
 	/** A netted NPC thrashes every this many ticks and up to {@link #THRASH_SPREAD} more. */
 	static final int THRASH_EVERY = 12, THRASH_SPREAD = 14;
 	/** Rogues' spell net (Warlord and Ranger's Throw Net). */
 	private static final Identifier NET_TRAP = Identifier.fromNamespaceAndPath("rogues", "net_trap");
 
-	/** Player → server: a heave against the net they are in. */
-	public record Heave() implements CustomPacketPayload {
-		public static final Type<Heave> TYPE = new Type<>(JaymosKingdoms.id("net_heave"));
-		public static final StreamCodec<RegistryFriendlyByteBuf, Heave> CODEC = StreamCodec.unit(new Heave());
-
-		@Override
-		public Type<Heave> type() {
-			return TYPE;
-		}
-	}
-
-	/** A player's struggle against one net. */
-	private static final class Tear {
-		int heaves;
-		long lastHeave = Long.MIN_VALUE / 2, lastSlip;
-	}
-
 	private static final class Hold {
 		long until, nextSave, nextThrash;
 		boolean rope;
-		final Tear tear = new Tear();
+		final Struggles.Tear tear = new Struggles.Tear();
 	}
 
 	private static final Map<LivingEntity, Hold> HOLDS = new WeakHashMap<>();
 	/** Players in Rogues' spell net, and their struggle against it. */
-	private static final Map<Player, Tear> TRAPPED = new WeakHashMap<>();
+	private static final Map<Player, Struggles.Tear> TRAPPED = new WeakHashMap<>();
 	private static @Nullable Holder<MobEffect> netTrap;
 	private static boolean lookedForTrap;
 
@@ -150,8 +121,7 @@ public final class Nets {
 			HOLDS.clear();
 			TRAPPED.clear();
 		});
-		PayloadTypeRegistry.serverboundPlay().register(Heave.TYPE, Heave.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Heave.TYPE, (payload, context) -> heave(context.player()));
+		Struggles.add(Nets::heave);
 		// bad footing for the netted, the upper hand against them
 		UpperHand.add((attacker, target) -> netted(target) ? 1 : netted(attacker) ? -1 : 0);
 		// a blade used in the air frees yourself; used on someone netted frees them
@@ -194,8 +164,8 @@ public final class Nets {
 		if (rope) {
 			who.setAttached(NETTED_AT, level.getGameTime());
 		}
-		if (who instanceof Player) {
-			who.setAttached(TORN, 0);
+		if (who instanceof Player player) {
+			Struggles.show(player, rope ? Struggles.Kind.NET : Struggles.Kind.WEB, 0, needed(player));
 		}
 		who.setSprinting(false);
 		who.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 25, CRAWL, true, false, false), by);
@@ -212,8 +182,8 @@ public final class Nets {
 		Hold h = HOLDS.remove(who);
 		who.removeAttached(NETTED_AT);
 		who.removeAttached(HEAVED_AT);
-		if (!(who instanceof Player p && TRAPPED.containsKey(p))) {
-			who.removeAttached(TORN);
+		if (who instanceof Player player && h != null) {
+			Struggles.hide(player, h.rope ? Struggles.Kind.NET : Struggles.Kind.WEB);
 		}
 		if (h == null || !(who.level() instanceof ServerLevel level)) {
 			return;
@@ -243,27 +213,21 @@ public final class Nets {
 
 	/** Heaves that tear a net for {@code player}: {@link #HEAVES_MOST} with no Might, down to {@link #HEAVES_LEAST} at the top. */
 	static int needed(Player player) {
-		return Math.round(HEAVES_MOST - (HEAVES_MOST - HEAVES_LEAST) * Saves.share(player, Saves.Kind.GRAB.stat));
+		return Struggles.needed(player, Saves.Kind.GRAB, HEAVES_MOST, HEAVES_LEAST);
 	}
 
-	/** {@code player} heaves at the net they are in (a fresh key press or a swing at nothing, sent by their client). */
-	static void heave(ServerPlayer player) {
-		if (!(player.level() instanceof ServerLevel level) || !player.isAlive() || player.isSpectator()) {
-			return;
+	/** {@code player} heaves at the net they are in; false if they are in none. */
+	private static boolean heave(ServerPlayer player, long now) {
+		if (!(player.level() instanceof ServerLevel level)) {
+			return false;
 		}
 		Hold h = HOLDS.get(player);
 		boolean inNet = h != null && netted(player);
-		Tear t = inNet ? h.tear : trapped(player) ? TRAPPED.computeIfAbsent(player, p -> new Tear()) : null;
+		Struggles.Tear t = inNet ? h.tear : trapped(player) ? TRAPPED.computeIfAbsent(player, p -> new Struggles.Tear()) : null;
 		if (t == null) {
-			return;
+			return false;
 		}
-		long now = level.getGameTime();
-		if (now - t.lastHeave < HEAVE_GAP) {
-			return;
-		}
-		t.lastHeave = now;
-		t.lastSlip = now;
-		t.heaves++;
+		t.heave(now);
 		player.setAttached(HEAVED_AT, now);
 		boolean rope = !inNet || h.rope;
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), rope ? SoundEvents.LEAD_TIED : SoundEvents.COBWEB_PLACE,
@@ -271,32 +235,13 @@ public final class Nets {
 		level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, rope ? Items.STRING : Items.COBWEB), player.getX(), player.getY(0.5),
 			player.getZ(), 2, 0.3, 0.4, 0.3, 0.03);
 		if (t.heaves < needed(player)) {
-			showTorn(player, t);
+			Struggles.show(player, rope ? Struggles.Kind.NET : Struggles.Kind.WEB, t.heaves, needed(player));
 		} else if (inNet) {
 			free(player, false);
 		} else {
 			tearTrap(player);
 		}
-	}
-
-	/** Sets {@code player}'s struggle bar to how far {@code t} has torn their net (only when it changes). */
-	private static void showTorn(Player player, Tear t) {
-		int torn = Math.min(100, Math.round(100.0F * t.heaves / needed(player)));
-		Integer was = player.getAttached(TORN);
-		if (was == null || was != torn) {
-			player.setAttached(TORN, torn);
-		}
-	}
-
-	/** Left alone, the tear in {@code who}'s net slips back a heave at a time. */
-	private static void slip(LivingEntity who, Tear t, long now) {
-		if (t.heaves > 0 && now - t.lastHeave >= SLIP_AFTER && now - t.lastSlip >= SLIP_EVERY) {
-			t.heaves--;
-			t.lastSlip = now;
-			if (who instanceof Player player) {
-				showTorn(player, t);
-			}
-		}
+		return true;
 	}
 
 	/** Rogues' spell net, looked up once (absent without Rogues). */
@@ -320,7 +265,7 @@ public final class Nets {
 		TRAPPED.remove(player);
 		player.removeAttached(HEAVED_AT);
 		if (!netted(player)) {
-			player.removeAttached(TORN);
+			Struggles.hide(player, Struggles.Kind.NET);
 		}
 		if (trap == null || !(player.level() instanceof ServerLevel level)) {
 			return;
@@ -337,22 +282,22 @@ public final class Nets {
 			return;
 		}
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-			Tear t = TRAPPED.get(player);
+			Struggles.Tear t = TRAPPED.get(player);
 			if (!trapped(player)) {
 				if (t != null) {
 					TRAPPED.remove(player);
 					if (!netted(player)) {
-						player.removeAttached(TORN);
+						Struggles.hide(player, Struggles.Kind.NET);
 					}
 				}
 				continue;
 			}
 			if (t == null) {
-				TRAPPED.put(player, t = new Tear());
+				TRAPPED.put(player, t = new Struggles.Tear());
 			}
 			if (!netted(player)) {
-				slip(player, t, player.level().getGameTime());
-				showTorn(player, t);
+				t.slip(player.level().getGameTime());
+				Struggles.show(player, Struggles.Kind.NET, t.heaves, needed(player));
 			}
 		}
 	}
@@ -369,7 +314,9 @@ public final class Nets {
 				if (who != null) {
 					who.removeAttached(NETTED_AT);
 					who.removeAttached(HEAVED_AT);
-					who.removeAttached(TORN);
+					if (who instanceof Player player) {
+						Struggles.hide(player, h.rope ? Struggles.Kind.NET : Struggles.Kind.WEB);
+					}
 				}
 				HOLDS.remove(who);
 				continue;
@@ -382,7 +329,9 @@ public final class Nets {
 			if (now % 10 == 0) {
 				who.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 25, CRAWL, true, false, false));
 			}
-			slip(who, h.tear, now);
+			if (h.tear.slip(now) && who instanceof Player player) {
+				Struggles.show(player, h.rope ? Struggles.Kind.NET : Struggles.Kind.WEB, h.tear.heaves, needed(player));
+			}
 			if (!(who instanceof Player) && now >= h.nextThrash) {
 				// an NPC or a beast thrashes in its net, only for the look: its way out is still the save below
 				h.nextThrash = now + THRASH_EVERY + who.getRandom().nextInt(THRASH_SPREAD);
