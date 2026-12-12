@@ -577,6 +577,40 @@ public final class FinisherPose {
 		KEYS.put(Finishers.Kind.S_SPLIT, new Key[] {
 			rest(0, 0), k(5, 0.0F, -4, 0, -2.5F, -0.2F, 0.25F, -2.5F, 0.2F, -0.25F, -0.2F, 0.2F, 0.35F, 0), at(splitUp, 10),
 			at(splitDown, 13), at(splitDown, 17), rest(22, 0)});
+		// Pole-axed: the hammer heaved high overhead in both hands, and down on the crown with the whole body
+		Key hammerUp = k(0, -0.04F, -12, 0, -3.1F, 0.0F, 0.3F, -3.1F, 0.0F, -0.3F, -0.3F, 0.3F, 0.25F, -20);
+		Key hammerDown = k(0, 0.25F, 32, 0, -0.75F, -0.3F, 0.0F, -0.75F, 0.3F, 0.0F, -0.75F, 0.6F, 0.55F, 65);
+		KEYS.put(Finishers.Kind.S_POLEAXED, new Key[] {
+			rest(0, 0), k(5, 0.0F, -4, 0, -2.4F, -0.2F, 0.25F, -2.4F, 0.2F, -0.25F, -0.2F, 0.2F, 0.35F, 0), at(hammerUp, 10),
+			at(hammerDown, 13), at(hammerDown, 17), rest(22, 0)});
+		// Skewered: the off hand over the mouth, the spear low at the hip, driven in level through the back, and them lowered
+		// off the point
+		Key skewerBack = k(0, 0.02F, 4, -12, -0.6F, 0.15F, 0.35F, -1.9F, -0.55F, 0.0F, -0.1F, 0.1F, 0.2F, 90);
+		Key skewerIn = k(0, 0.1F, 12, 8, -1.35F, 0.25F, 0.05F, -1.9F, -0.55F, 0.0F, -0.3F, 0.3F, 0.25F, 90);
+		KEYS.put(Finishers.Kind.S_SKEWERED, new Key[] {
+			rest(0, 0), at(skewerBack, 6), at(skewerBack, 11), at(skewerIn, 15), turned(skewerIn, 19, 10),
+			k(25, 0.28F, 30, 0, -0.75F, 0.2F, 0.05F, -1.0F, -0.3F, 0.0F, -0.6F, 0.5F, 0.5F, 90), rest(30, 0)});
+		// Reaped: the polearm reached up over their shoulder, the blade hooked round the front of the throat, then both hands
+		// haul it back hard, leaning back with it
+		Key reapOn = k(0, 0.02F, 6, 6, -2.0F, 0.3F, 0.1F, -1.85F, 0.5F, 0.0F, -0.15F, 0.15F, 0.2F, 150);
+		Key reapDrawn = k(0, 0.0F, -8, -14, -1.15F, -0.2F, 0.25F, -1.1F, 0.4F, 0.0F, -0.1F, 0.3F, 0.1F, 150);
+		KEYS.put(Finishers.Kind.S_REAPED, new Key[] {
+			rest(0, 0), k(6, 0.0F, 0, 0, -2.5F, 0.1F, 0.2F, -2.3F, 0.4F, 0.0F, -0.1F, 0.1F, 0.25F, 90),
+			at(reapOn, 11), at(reapDrawn, 17), at(reapDrawn, 21),
+			k(26, 0.25F, 26, 0, -0.8F, 0.1F, 0.05F, -0.8F, 0.3F, 0.0F, -0.55F, 0.45F, 0.45F, 90), rest(30, 0)});
+		// Barred: the staff brought over their head and across the throat in both hands, hauled back and held while they
+		// struggle, until they go limp
+		Key barOn = k(0, 0.02F, 6, 0, -1.85F, -0.5F, 0.2F, -1.85F, 0.5F, -0.2F, -0.15F, 0.15F, 0.2F, 90);
+		Key barHauled = k(0, 0.0F, -8, 0, -1.3F, -0.45F, 0.3F, -1.3F, 0.45F, -0.3F, -0.05F, 0.3F, 0.1F, 90);
+		KEYS.put(Finishers.Kind.S_BARRED, new Key[] {
+			rest(0, 0), at(barOn, 6), at(barHauled, 10), turned(barHauled, 13, 6), turned(barHauled, 16, -6), turned(barHauled, 19, 4),
+			turned(barHauled, 22, 0), k(26, 0.25F, 26, 0, -0.9F, -0.3F, 0.1F, -0.9F, 0.3F, -0.1F, -0.55F, 0.45F, 0.45F, 90), rest(30, 0)});
+		// A rock's: a hand on the shoulder, the rock raised, and down on the back of the head, twice
+		Key rockUp = k(0, 0.0F, -4, -8, -2.9F, -0.1F, 0.25F, -1.3F, -0.35F, 0.0F, -0.1F, 0.1F, 0.2F, 0);
+		Key rockDown = k(0, 0.12F, 24, 6, -1.0F, 0.0F, 0.05F, -1.25F, -0.3F, 0.0F, -0.45F, 0.35F, 0.5F, 0);
+		KEYS.put(Finishers.Kind.S_ROCK, new Key[] {
+			rest(0, 0), at(rockUp, 6), at(rockDown, 12), at(rockUp, 16), at(rockDown, 19), at(rockDown, 22),
+			k(25, 0.25F, 28, 0, -0.7F, 0.0F, 0.05F, -0.9F, -0.3F, 0.0F, -0.6F, 0.5F, 0.5F, 0), rest(28, 0)});
 	}
 
 	/**
