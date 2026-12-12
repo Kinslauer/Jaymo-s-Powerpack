@@ -218,6 +218,9 @@ public final class CampNights {
 				entity.spawnAtLocation(level, key(entity.getAttachedOrElse(KEEPER, -1)));
 			}
 		});
+		// (Jaymo's Powers asks whether someone is asleep here: its stealth kill takes a sleeper from any side)
+		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("jaymoskingdoms:camp_asleep",
+			(java.util.function.Predicate<net.minecraft.world.entity.Entity>) e -> e instanceof LivingEntity living && asleep(living));
 	}
 
 	// ---- asked by the rest -------------------------------------------------------------------------------------------
