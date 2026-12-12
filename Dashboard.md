@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-11 21:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-11 21:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,8 +20,13 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3211 The tide no longer freezes the server at a chunk's edge (Powers, Kingdoms, 2026-12-12)
+- [ ] #3210 Life story: Vile soul, a harder life pick to be born an orc, a goblin, a Hornkin or an illager (Kingdoms, 2026-12-12)
 - [ ] #3209 Illager-born: what's held stays in the hand (Kingdoms, 2026-12-12)
+- [ ] #3208 a hint is listed once on the Notices page (Powers, 2026-12-12)
+- [ ] #3207 a copied fishing scrap is easy to find (Powers, 2026-12-12)
 - [ ] #3206 Life story: monster births leave the birthplace page, the "Raised by another people" card keeps three (Kingdoms, 2026-12-12)
+- [ ] #3205 ops see locked starts locked again (Kingdoms, 2026-12-12)
 - [ ] #3204 Life story: monster bloods hidden, their look text, one button style on MCA's editor (Kingdoms, 2026-12-12)
 - [ ] #3203 Execution camera (Powers, Kitchen, 2026-12-12)
 - [ ] #3202 raised faces stay on a severed head (Kingdoms, 2026-12-12)
@@ -75,12 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3146 throne golem only in a throne room, guards and golems at peace, ladder hatches (Kingdoms, 2026-12-11)
 - [ ] #3145 talk wheels - one word per slice, options on buttons, no preview of your line (Kingdoms, 2026-12-11)
 - [ ] #3144 no steel ring from figures on screens (Powers, Kingdoms, Kitchen, 2026-12-11)
-- [ ] #3143 easy starts - only the class's weapons, no second armour set (Kingdoms, 2026-12-11)
-- [ ] #3140 Foes that fled in fright fight again after a reload (Kingdoms, 2026-12-11)
-- [ ] #3139 Foes waiting their turn swing again after a reload (Kitchen, 2026-12-11)
-- [ ] #3138 Foes waiting their turn swing again after a reload (Powers, 2026-12-11)
-- [ ] #3137 Crowd fights hold their turns when players are in different dimensions (Kitchen, 2026-12-11)
-- …and 1349 older ones.
+- …and 1354 older ones.
 
 ## Health
 
