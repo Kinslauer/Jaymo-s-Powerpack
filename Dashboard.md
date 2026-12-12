@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 09:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 09:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,13 +20,17 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3278 Talk wheel: Mean, Funny and Friendly picks answered; Gift and Trade on every page; action-bar line clear of the talk box (Kingdoms, 2026-12-12)
+- [ ] #3277 Executions keep the weapon in the hand that swings it (Kitchen, 2026-12-12)
 - [ ] #3276 grab debug logging - [grab] log lines for a mob that vanishes from your hands (Kitchen, 2026-12-12)
 - [ ] #3275 Wound hit sounds play in Kitchen; no parried packet warnings in the client log (Kitchen, 2026-12-12)
+- [ ] #3274 weapon stances from the manuals, dual wielding, blocks that bounce off into a bind (Powers, Kingdoms, Kitchen, 2026-12-12)
 - [ ] #3273 The bandits' roadside cart is a real Kitchen cart (Kingdoms, 2026-12-12)
 - [ ] #3272 getup options for players - dodge to your feet, guard, rising kicks (Kitchen, 2026-12-12)
 - [ ] #3271 Executions: Shift + attack in a fight, the scene only for the last foe (Powers, Kingdoms, Kitchen, 2026-12-12)
 - [ ] #3270 Tie hair gesture on the ] wheel (Powers, Kitchen, 2026-12-12)
 - [ ] #3269 red blows can be parried with tight timing; gunshots go through guards (Powers, Kingdoms, Kitchen, 2026-12-12)
+- [ ] #3267 executions: walk into place first (Powers, 2026-12-12)
 - [ ] #3266 Illager lines read properly in the talk box (Kingdoms, 2026-12-12)
 - [ ] #3264 Illagers greet an illager-born as one of their own (Kingdoms, 2026-12-12)
 - [ ] #3263 fewer blood runs down walls (Powers, 2026-12-12)
@@ -76,11 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3212 The fish log moves into the Traveller's Journal (Powers, 2026-12-12)
 - [ ] #3211 The tide no longer freezes the server at a chunk's edge (Powers, Kingdoms, 2026-12-12)
 - [ ] #3210 Life story: Vile soul, a harder life pick to be born an orc, a goblin, a Hornkin or an illager (Kingdoms, 2026-12-12)
-- [ ] #3209 Illager-born: what's held stays in the hand (Kingdoms, 2026-12-12)
-- [ ] #3208 a hint is listed once on the Notices page (Powers, 2026-12-12)
-- [ ] #3207 a copied fishing scrap is easy to find (Powers, 2026-12-12)
-- [ ] #3206 Life story: monster births leave the birthplace page, the "Raised by another people" card keeps three (Kingdoms, 2026-12-12)
-- …and 1381 older ones.
+- …and 1385 older ones.
 
 ## Health
 
