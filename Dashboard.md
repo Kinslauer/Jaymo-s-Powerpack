@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 13:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 13:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,10 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3289 every key struggles out of pins, ropes and fangs (Kingdoms, 2026-12-12)
+- [ ] #3288 every key struggles out of a grapple or an execution (Kitchen, 2026-12-12)
+- [ ] #3287 Stealth kills for blades and axes (Tools of the Trade) (Powers, 2026-12-12)
+- [ ] #3286 every key struggles out of holds (Powers, 2026-12-12)
 - [ ] #3285 struggle out of a clear cube and out of a hold (Kingdoms, 2026-12-12)
 - [ ] #3284 Stealth kills are as loud as the weapon (Powers, 2026-12-12)
 - [ ] #3283 Stealth kills make their weapon's noise; Tools of the Trade perk (Kingdoms, 2026-12-12)
@@ -76,11 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3223 NPC animations keep showing after a blended change (Kingdoms, 2026-12-12)
 - [ ] #3222 Fiery Combat's stance and swings keep showing after a swing or a parry (Powers, 2026-12-12)
 - [ ] #3221 Vanilla+ combat mode: the stance and swings keep showing after a swing or two (Kitchen, 2026-12-12)
-- [ ] #3220 Vanilla+ combat mode works again after you die (Kitchen, 2026-12-12)
-- [ ] #3219 a raft town's ships get helms, and sailing one off is theft (Kingdoms, 2026-12-12)
-- [ ] #3218 The pedlar stops selling the Greasy Bestiary (Kingdoms, 2026-12-12)
-- [ ] #3217 Moog's sea boats get their helm in a One Dimension world (Kingdoms, 2026-12-12)
-- …and 1392 older ones.
+- …and 1396 older ones.
 
 ## Health
 
