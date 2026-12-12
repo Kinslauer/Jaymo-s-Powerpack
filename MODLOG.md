@@ -14479,3 +14479,12 @@ Several powers could crash the server when one of their moves set off another in
   push still applies every tick; players still every tick), and river spawns skip the river lookup in the open sea.
   `ports/dynamicwaters` `LivingEntityMixin`, `SpawningEvents`.
 - Built (Powers, Kingdoms, Dynamic Waters); not played. Savings estimated from a spark profile; to be measured again.
+
+## 0.33.54 (2026-12-12): Attack tells show their line as a shape: a straight line, an up arrow or a down arrow (#3234)
+
+- **Shapes**: a mob's blow at a player shows, beside its star, nine motes about half a block tall: a straight line across for a middle blow, an up arrow for a high one, a down arrow for a low one. They start loose and dim, drift together, and stand solid and full bright for the last 0.8 s before the blow lands. White or red as the star. They face your camera, ride the mob, and go when the blow is called off. Replaces the old 4-speck streak (the middle had none).
+- **Timing** (Andy's picks): a plain blow at a player winds up 1.1 s (was 0.7 s): 0.3 s gathering, 0.8 s solid. A veteran pressing you and a punish for a missed swing wind up 0.8 s, solid at once (were 0.5 s and 0.3 s). A red charge still has no set length (now 0.8 to 1.5 s) and its star and shape come out, already solid, 0.8 s before it lands (was 0.45 to 0.6 s). Mob-on-mob blows keep their old timing and show no shape.
+- **Feints**: a veteran turns the blade only while the motes are still gathering; the old shape's motes scatter and the new one gathers. A solid shape is always the real line.
+- Kingdoms' fighters and players' swings don't pick a line ahead, so they keep the plain star.
+- Classes: `combat/AttackTells` (`Shape` particle, timings, feints), client `combat/TellShapeParticle` (new), `TellGlintParticle` (registers it, clears it on a called-off blow). Texture `particle/tell/tell_mote.png`.
+- Built in CI only; not played.
