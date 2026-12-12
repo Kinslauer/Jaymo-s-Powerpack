@@ -14,12 +14,13 @@ import net.fabricmc.loader.api.FabricLoader;
  * super sprint's widening ({@code FastRunFovMixin}), starting off (Jamuu, Vanilla+ 2026-12-11, through Andy: "complains
  * about the fov increase during super sprint, can it be toggled ?"). They stay as you left them, kept in
  * {@code config/jaymoskitchen-views.txt}. Combat mode's own switch is kept there too ({@link #combatMode}; Andy's Vanilla+ pick,
- * 2026-12-11: off the first time, then as you left it).
+ * 2026-12-11: off the first time, then as you left it), and which shoulder the over-the-shoulder view sits over
+ * ({@link #shoulderLeft}).
  */
 public final class ViewToggles {
 	private static final String FILE = "jaymoskitchen-views.txt", KEY_STANCE = "stance", KEY_CLIMB = "climb", KEY_RUN_FOV = "run_fov",
-		KEY_COMBAT = "combat_mode";
-	private static boolean stance = true, climb = true, runFov, combatMode, loaded;
+		KEY_COMBAT = "combat_mode", KEY_SHOULDER = "shoulder_left";
+	private static boolean stance = true, climb = true, runFov, combatMode, shoulderLeft, loaded;
 
 	private ViewToggles() {
 	}
@@ -53,6 +54,21 @@ public final class ViewToggles {
 		load();
 		if (combatMode != on) {
 			combatMode = on;
+			save();
+		}
+	}
+
+	/** Whether the over-the-shoulder view last sat over the left shoulder (the right till O swaps it). */
+	public static boolean shoulderLeft() {
+		load();
+		return shoulderLeft;
+	}
+
+	/** Remembers which shoulder the over-the-shoulder view sits over. */
+	public static void shoulderLeft(boolean left) {
+		load();
+		if (shoulderLeft != left) {
+			shoulderLeft = left;
 			save();
 		}
 	}
@@ -107,6 +123,8 @@ public final class ViewToggles {
 						runFov = on;
 					} else if (kv[0].trim().equals(KEY_COMBAT)) {
 						combatMode = on;
+					} else if (kv[0].trim().equals(KEY_SHOULDER)) {
+						shoulderLeft = on;
 					}
 				}
 			}
@@ -118,7 +136,8 @@ public final class ViewToggles {
 	private static void save() {
 		try {
 			Files.write(file(), List.of(KEY_STANCE + "=" + (stance ? "on" : "off"), KEY_CLIMB + "=" + (climb ? "on" : "off"),
-				KEY_RUN_FOV + "=" + (runFov ? "on" : "off"), KEY_COMBAT + "=" + (combatMode ? "on" : "off")));
+				KEY_RUN_FOV + "=" + (runFov ? "on" : "off"), KEY_COMBAT + "=" + (combatMode ? "on" : "off"),
+				KEY_SHOULDER + "=" + (shoulderLeft ? "on" : "off")));
 		} catch (IOException | RuntimeException e) {
 			JaymosPowers.LOGGER.warn("Couldn't save the view switches", e);
 		}
