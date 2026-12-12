@@ -24690,3 +24690,10 @@ Andy (2026-12-11, clip): "ancient trader doesnt have a real boat". His answers o
 
 - **Two pairs of hands**: with First-person Model, holding something (a map, a tool) shows the first-person hands and hides your body's arms. The illager body's arms were shown again on top of that hiding, so the illager arms of your body and the first-person illager hands both drew. The illager body now keeps First-person Model's arm hiding, its folded arms too. Third person is unchanged. (`IllagerPlayerBody.apply`, `IllagerPlayerBody.FirstPersonModel`)
 - Built; not played.
+
+## 0.19.73 (2026-12-12): Illager-born speak only half the land's tongue; librarians and clerics speak the illager tongue (#3239)
+
+- **Illager-born**: you grow up with the illager tongue and only half of the land's tongue round spawn, so villagers and guards can't talk with you (trade, gifts, hugs and gestures still work) until you learn the rest. Time near its speakers and trades teach it, as with any other tongue; being sworn to a realm that speaks it makes you fluent.
+- **The learned**: a village's librarians and clerics speak the illager tongue, so anyone who can talk with illagers (halting or better) can talk with them, illager-born included.
+- `Languages.points`/`homeStart`/`learned`/`understands`/`traded`, `IllagerBlood` doc.
+- Built in CI; not played.
