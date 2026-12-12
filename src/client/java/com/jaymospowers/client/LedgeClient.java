@@ -45,6 +45,8 @@ public final class LedgeClient {
 
 	private static Phase phase = Phase.NONE;
 	private static Ledge.@Nullable Spot spot;
+	/** (Andy, 2026-12-12) On a ship's rail under sail: carries the hold's points along with her (null on blocks). */
+	private static java.util.function.@Nullable UnaryOperator<Vec3> carried;
 	/** Where the edge was caught (the hang settles from here). */
 	private static Vec3 caughtAt = Vec3.ZERO;
 	private static int ticks;
@@ -319,11 +321,12 @@ public final class LedgeClient {
 		confirmed = false;
 		jumpReleased = false;
 		caughtAt = player.position();
+		carried = found.moving() ? com.jaymospowers.freerun.FreerunWalls.carrier.apply(player, found.hang()) : null;
 		player.setDeltaMovement(Vec3.ZERO);
 		player.resetFallDistance();
 		Ledge.localId = player.getId();
 		Ledge.localHold = new Ledge.Hold(found.face().get2DDataValue(), player.level().getGameTime(), false);
-		ClientPlayNetworking.send(new Ledge.Grab(found.pos(), found.face().get2DDataValue(), found.vault()));
+		ClientPlayNetworking.send(new Ledge.Grab(found.pos(), found.face().get2DDataValue(), found.vault(), found.moving()));
 	}
 
 	private static void tickHang(LocalPlayer player, Input input) {
@@ -361,7 +364,8 @@ public final class LedgeClient {
 			return;
 		}
 		float away = Math.abs(Mth.wrapDegrees(player.getYRot() - (at == null ? 0.0F : at.face().toYRot())));
-		if (at == null || !Ledge.canHang(player, true) || !Ledge.holdable(player.level(), at.pos()) || input.shift() && !shiftLatch || backTicks > Ledge.CASTAWAY_WAIT_TICKS
+		if (at == null || !Ledge.canHang(player, true) || !(at.moving() ? Ledge.heldAfloat(player) : Ledge.holdable(player.level(), at.pos()))
+			|| input.shift() && !shiftLatch || backTicks > Ledge.CASTAWAY_WAIT_TICKS
 			|| away > Ledge.LOOK_AWAY_DEGREES || ticks > Ledge.HANG_MAX_TICKS || confirmed && !held || !confirmed && ticks > Ledge.CONFIRM_TICKS) {
 			letGo(player);
 			return;
@@ -378,7 +382,7 @@ public final class LedgeClient {
 				startClimb(player, at, true);
 			}
 		}
-		if (phase == Phase.HANG && confirmed && ticks >= Ledge.GRAB_SETTLE_TICKS && input.left() != input.right()) {
+		if (phase == Phase.HANG && confirmed && ticks >= Ledge.GRAB_SETTLE_TICKS && input.left() != input.right() && !at.moving()) {
 			shimmy(player, at, input.left());
 		}
 	}
@@ -459,6 +463,10 @@ public final class LedgeClient {
 			float p = Math.min(1.0F, (ticks + 1.0F) / climbTicks());
 			target = climbPath(at, p);
 		}
+		if (carried != null) {
+			// (on a ship's rail under sail: where that point of hers is now)
+			target = carried.apply(target);
+		}
 		player.setDeltaMovement(Vec3.ZERO);
 		player.move(MoverType.SELF, target.subtract(player.position()));
 		if (phase == Phase.CLIMB && ticks + 1 >= climbTicks()) {
@@ -527,6 +535,7 @@ public final class LedgeClient {
 		prone = false;
 		autoClimb = false;
 		spot = null;
+		carried = null;
 		ticks = 0;
 		Ledge.localHold = null;
 		Ledge.localId = -1;
