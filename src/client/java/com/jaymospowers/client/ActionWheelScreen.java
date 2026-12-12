@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
  * <p>(Andy, 2026-12-08, with a sketch: "the wheel split three ways, down the middle like pictured, with sections, skills
  * gestures, utility, then they open into their specific options from there. the powers tab should still be accessed with
  * tab, and also contain all the power's moves once unlocked") The first ring is three slices: Skills (heritage, class
- * ability, combat mode, grip, string), Gestures (sit, the emotes, expressions) and Utility (horse, scouter, Darkvision).
+ * ability, combat mode, grip, string), Gestures (sit, the emotes, expressions) and Utility (horse, scouter, Darkvision, tie hair).
  * Clicking a slice opens its own ring in its place (Andy, 2026-12-09: "should require a click on the initial page, instead
  * of the push and activate. and remove the icons on that page": a click or letting go of ] opens one, pointing alone doesn't,
  * and the first ring shows names only); right click or Backspace goes back. Tab or the mouse wheel goes to the Powers ring: a slot for each of
@@ -134,8 +134,9 @@ public final class ActionWheelScreen extends Screen {
 	private static final int[][] SECTION_SLOTS = {
 		// (Andy, 2026-12-10: strings and styles "only as a tab in the H character menu", so the String slot is gone)
 		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP, EXEC_VIEW},
-		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, TIE_HAIR, EXPRESSIONS},
-		{HORSE, DOG, SCOUTER, DARKVISION, PULL_OUT}};
+		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
+		// (Andy, 2026-12-12, of Tie hair: "put it in the utility section")
+		{HORSE, DOG, SCOUTER, DARKVISION, PULL_OUT, TIE_HAIR}};
 	/** The Powers ring's menus (after its keys). */
 	private static final int[] POWER_MENUS = {NANITES, ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD};
 
