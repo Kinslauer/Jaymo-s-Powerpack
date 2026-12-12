@@ -14584,3 +14584,10 @@ Several powers could crash the server when one of their moves set off another in
   guard or shield whole, on players and mobs, and costs nothing to hold. The guard isn't knocked aside: it stays up for
   the next blow (`Guard.shot(DamageSource)`, `Guard.knockAside`). Power guards are unchanged.
 - Built; not played.
+
+## 0.33.68 (2026-12-12): Tie hair gesture on the ] wheel (#3270)
+
+- **Tie hair** (Andy: "there should be a gesture to tie your hair up like this villager did"): a new slot in the ] wheel's Utility slice, after Pull out (Andy: "put it in the utility section"); Utility now always shows, since Tie hair is always there. Both hands go up behind the head, wide at first, and sweep in to gather the hair; the off hand holds it while the main hand loops a tie round it three times; both pull apart a little to snug it and come down. The head dips for it. About 2.8 seconds, with a soft rustle of clothes. Everyone sees it (synced like the other gestures), and a tap of ] repeats it once picked.
+- It only acts the motion out: Kingdoms' hair stays as it is (a hair tie still ties it). Nothing hears it. In first person without First-person Model the hands stay out of sight (they're behind your head).
+- Classes: `core.Emotes` (`TIE_HAIR`, gesture index 10), `client.EmotePose#tieHair`, `client.ActionWheelScreen` (slot `tie_hair`), `client.EmoteFirstPerson` (doc only); lang `action_wheel.json`.
+- Built by the PR checks only (no local build: Fabric's maven is blocked in this session); not played.
