@@ -184,7 +184,7 @@ public final class Services {
 				places.add(t.center());
 			}
 		}
-		BlockPos site = places.get(Math.floorMod(day * 31L + f.id(), (long)places.size()));
+		BlockPos site = places.get((int)Math.floorMod(day * 31L + f.id(), (long)places.size()));
 		return Construction.standable(level, site.above(), 3);
 	}
 
