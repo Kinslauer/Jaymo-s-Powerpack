@@ -24810,3 +24810,10 @@ Built in CI; not played.
 - Each heave jerks the draped net, creaks the rope (or rustles the web) and sheds a little string; a small "Netted!" bar in the HUD focus band fills as the net tears. Netted NPCs and beasts thrash in their nets now too, only for the look: their odds of getting out are the same as before.
 - Classes: `Nets` (`HEAVED_AT` attachment, Rogues net_trap struggle, NPC thrash), `Struggles` (the shared heave packet, tear count and bar, for later holds too), client `StruggleClient` (key presses, bar), `NetRender` (jerk). Lang part `struggle.json`.
 - Built; not played.
+
+## 0.19.89 (2026-12-12): Stealth kills make their weapon's noise; Tools of the Trade perk (#3283)
+
+- **Stealth kill noise**: Jaymo's Powers asks Kingdoms to make each stealth kill's noise (object share `jaymoskingdoms:stealth_noise`), heard like any other noise: faint, mobs stop and turn; clear, they come to look. Quiet kills carry about 4 blocks, loud ones about 12, silent ones none. `StealthKills.noise`, `Hearing.register`.
+- **Loud kills** still count for Stealth experience, but Into the Dark only follows a silent or quiet one. `StealthKills.killed`, `Skills`.
+- **Tools of the Trade** (Rogue's Arts, row 1, middle): every weapon gets its own stealth kill in Jaymo's Powers; without it, today's moves. `Skills.Perk.TOOLS_OF_THE_TRADE`, `SkillIcons`, rogues-arts lang.
+- Built by the PR checks only; not played.
