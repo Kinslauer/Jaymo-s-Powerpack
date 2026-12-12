@@ -38,7 +38,8 @@ import org.jspecify.annotations.Nullable;
  * <b>Guards by temper.</b> Most guards put the people first ({@link #defendsPeople}): a monster at a villager or a player
  * is as pressing to them as one at their own throat (MCA's guards through {@code McaGuardFoesMixin}, the realms' folk
  * turned on it here, {@link #defend}). The timid, the gloomy, the greedy and the spiteful look to themselves first
- * ({@link #selfFirst}): they fight a monster that's after them or right on them ({@link #SELF_RANGE}), and leave the rest.
+ * ({@link #selfFirst}): they fight a monster that's after them or right on them ({@link #SELF_RANGE}), and leave the rest,
+ * save one eating someone downed alive ({@link #eatingSomeone}): every guard steps in for that (Andy, 2026-12-11).
  */
 public final class Emergencies {
 	/** Danger this near (blocks) puts a stop to idle talk; a fire this near too. */
@@ -230,19 +231,35 @@ public final class Emergencies {
 		return found;
 	}
 
-	/** Whether {@code guard} goes for monster {@code foe} at all: a {@link #selfFirst} guard only for one after them, that hurt them, or right on them. */
+	/**
+	 * {@code foe} is a monster eating someone downed alive (not {@code guard}). Andy (2026-12-11), after a guard watched an ally
+	 * get devoured: "Yes, them too", so the {@link #selfFirst} guards step in for this as well.
+	 */
+	static boolean eatingSomeone(LivingEntity guard, LivingEntity foe) {
+		if (!monster(foe)) {
+			return false;
+		}
+		LivingEntity body = eating((Mob) foe);
+		return body != null && body != guard;
+	}
+
+	/**
+	 * Whether {@code guard} goes for monster {@code foe} at all: a {@link #selfFirst} guard only for one after them, that hurt
+	 * them, right on them, or eating someone alive.
+	 */
 	public static boolean engages(LivingEntity guard, LivingEntity foe) {
 		if (!selfFirst(guard) || !monster(foe)) {
 			return true;
 		}
-		return ((Mob) foe).getTarget() == guard || guard.getLastHurtByMob() == foe || foe.distanceToSqr(guard) < SELF_RANGE * SELF_RANGE;
+		return ((Mob) foe).getTarget() == guard || guard.getLastHurtByMob() == foe || foe.distanceToSqr(guard) < SELF_RANGE * SELF_RANGE
+			|| eatingSomeone(guard, foe);
 	}
 
 	/** An MCA guard's keenness on {@code foe} ({@code priority}, MCA's, -1 for none), by the guard's temper. */
 	public static int guardPriority(LivingEntity guard, LivingEntity foe, int priority) {
 		// MCA's guards only know the vanilla monsters on its list (its "guards target monsters" is off), so a modded one
 		// going for someone (a grave gnawer, a ghoul) gets nothing from MCA: one loose at the people is taken up all the same
-		boolean defends = defendsPeople(guard) && atPeople(guard, foe);
+		boolean defends = defendsPeople(guard) ? atPeople(guard, foe) : eatingSomeone(guard, foe);
 		if (priority < 0 && (!defends || foe instanceof OwnableEntity o && o.getOwnerReference() != null)) {
 			return priority;
 		}
@@ -254,25 +271,27 @@ public final class Emergencies {
 
 	/**
 	 * The realms' guards and archers who put the people first turn on a monster going for someone (the nearest they can
-	 * see within {@link #DEFEND_RANGE}) unless they're already on one that is.
+	 * see within {@link #DEFEND_RANGE}) unless they're already on one that is; the {@link #selfFirst} ones only on a monster
+	 * eating someone alive.
 	 */
 	private static void defend(ServerLevel level) {
 		java.util.Set<Folk> seen = new java.util.HashSet<>();
 		for (net.minecraft.server.level.ServerPlayer player : level.players()) {
 			for (Folk f : level.getEntitiesOfClass(Folk.class, player.getBoundingBox().inflate(GUARDS_NEAR),
 				f -> f.isAlive() && (f.role() == Folk.GUARD || f.role() == Folk.ARCHER) && f.combatant() && !Downed.isDowned(f) && !Bloodshed.routed(f))) {
-				if (!seen.add(f) || !defendsPeople(f)) {
+				if (!seen.add(f)) {
 					continue;
 				}
+				boolean people = defendsPeople(f);
 				LivingEntity had = f.getTarget();
-				if (had != null && had.isAlive() && (atPeople(f, had) || had instanceof Mob m && m.getTarget() == f)) {
+				if (had != null && had.isAlive() && ((people ? atPeople(f, had) : eatingSomeone(f, had)) || had instanceof Mob m && m.getTarget() == f)) {
 					// already on a monster at someone, or at them
 					continue;
 				}
 				Mob best = null;
 				double bestD = DEFEND_RANGE * DEFEND_RANGE;
 				for (Mob m : level.getEntitiesOfClass(Mob.class, f.getBoundingBox().inflate(DEFEND_RANGE),
-					m -> m.isAlive() && !Downed.isDowned(m) && atPeople(f, m) && !CampBeasts.spares(f, m))) {
+					m -> m.isAlive() && !Downed.isDowned(m) && (people ? atPeople(f, m) : eatingSomeone(f, m)) && !CampBeasts.spares(f, m))) {
 					double d = m.distanceToSqr(f);
 					if (d < bestD && f.hasLineOfSight(m)) {
 						bestD = d;
