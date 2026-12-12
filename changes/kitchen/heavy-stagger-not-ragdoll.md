@@ -1,0 +1,6 @@
+# heavies stagger and push back by Might, and ragdoll only on an interrupt or a get-up
+- **Combat mode heavies** (a held blow, not the launcher): Andy: "the ragdoll should only happen if you interrupt an enemy heavy attack or hit them during their get up animation. otherwise it should be a stronger stagger if landed, that pushes them back up to 3 blocks scaling on might."
+  - A heavy that lands on a mob winding up a red blow of its own (a red tell, or a Kingdoms fighter's red swing), or on anyone getting up off the ground, throws it back as its ragdoll as before, even if it was thrown in the last 5 s.
+  - Any other heavy staggers the foe with the longest reel (`pw/combat/Stagger#heavy`, 24 ticks) and pushes it back on its feet: 1 block at no Might up to 3 at Might 100 (`pw/combat/HeavyBlows`). With Kingdoms its Might is read; without, each point of brawn (Strength's level, size) counts as 25. Something that can't go limp is staggered and pushed too.
+- **Big hits** (`ragdoll/MobRagdolls`): the 8+ damage and big-blade floor leaves a player's heavy alone (`MobRagdolls#heavyBlow`, also called by Jaymo's Powers), so a heavy floors only in the two cases above.
+- Built by CI only; not played.

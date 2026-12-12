@@ -1045,6 +1045,15 @@ public final class MobCombat {
 		return swing != null && mob.level().getGameTime() < swing.endsAt;
 	}
 
+	/**
+	 * Whether this mob is winding up a red (heavy) swing that hasn't landed yet. A player's heavy blow that lands now
+	 * interrupts it, and that floors the mob as a ragdoll (Powers' ComboClashCompat, Kitchen's CombatMode).
+	 */
+	public static boolean redWindingUp(Mob mob) {
+		Swing swing = SWINGS.get(mob);
+		return swing != null && swing.red && swing.hitAt >= 0 && mob.level().getGameTime() < swing.hitAt;
+	}
+
 	/** (0.7.105) Whether this mob's blow is about to land: wound up, landing within {@code ticks} ({@link BladeClash}). */
 	public static boolean blowWithin(Mob mob, int ticks) {
 		Swing swing = SWINGS.get(mob);

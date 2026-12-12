@@ -43,8 +43,9 @@ import net.minecraft.world.phys.Vec3;
  * Andy (2026-11-29): "the 4th hit should no longer knockback, instead the heavy attacks should knockback, meaning the
  * combo now infinitely loops through all your character's applicable combat animations". Its fourth blow only nudges
  * the foe as the others do ({@link #FINISHER_ALONG}, {@link #FINISHER_UP}) and is followed at the string's own pace, with
- * no finisher's wait ({@link #started}), so the string goes round and round. A held blow (a heavy, red) throws the foe
- * back as a ragdoll, with upgrades as far as its fourth blow used to ({@link #HEAVY_ALONG}), whoever throws it; with Jump held too it's the
+ * no finisher's wait ({@link #started}), so the string goes round and round. A held blow (a heavy, red) staggers the foe
+ * and pushes it back by the player's Might, and throws it back as a ragdoll ({@link #HEAVY_ALONG}) only when it interrupts
+ * the foe's own heavy or catches it getting up ({@code combat.HeavyBlows}), whoever throws it; with Jump held too it's the
  * launcher, for everyone ({@link #landed}, {@code mortal.AirCombo#launcher}). "Dashes used to start or mid combo cancel the
  * cooldown and hit recovery, so you can chain them together": a dash mid-swing ends the swing and goes, the string
  * keeping its place ({@link #beforeDash}), and a dash clears the wait before the next blow, the finisher's too
@@ -68,7 +69,8 @@ public final class ComboClashCompat {
 	 */
 	public static final double FINISHER_ALONG = 0.18, FINISHER_UP = 0.0, FINISHER_KNOCKBACK_LEVEL = 0.0;
 	/**
-	 * A held (heavy) blow's throw of the foe it lands on (blocks a tick along, up) with no upgrades, the most it can be, and
+	 * A held (heavy) blow's throw of the foe it floors ({@code combat.HeavyBlows}: its own heavy interrupted, or caught
+	 * getting up; blocks a tick along, up) with no upgrades, the most it can be, and
 	 * the attack knockback that takes it there. Andy (2026-11-30): "knocked back less now. the current should be the maximum
 	 * with upgrades, and they should ragdoll upon knockback". All three ranks of Bulldozer are exactly {@link #HEAVY_FULL}.
 	 */
@@ -981,6 +983,27 @@ public final class ComboClashCompat {
 		}
 		// a player's blow is heavy when it's held; anyone else's (a fighter's skill) by its own kind
 		hitHeavy = attacker instanceof ServerPlayer player ? held(player) : heavyKind;
+		if (attacker instanceof ServerPlayer player && target != attacker && held(player) && !launching(player)) {
+			// a player's heavy (not the launcher): Kitchen's big-hit floor leaves it to landed, and whether it floors the foe
+			// is seen now, before it lands and spoils the foe's own wind-up (combat.HeavyBlows)
+			if (target instanceof net.minecraft.world.entity.Mob mob) {
+				com.jaymospowers.power.web.KitchenCompat.heavyBlow(mob);
+			}
+			if (com.jaymospowers.combat.HeavyBlows.floors(target)) {
+				FLOORS.put(target, target.level().getGameTime());
+			} else {
+				FLOORS.remove(target);
+			}
+		}
+	}
+
+	/** Server: the foes a player's heavy landing this tick (game time) floors ({@code combat.HeavyBlows#floors}). */
+	private static final java.util.Map<LivingEntity, Long> FLOORS = new java.util.WeakHashMap<>();
+
+	/** Whether the heavy landing now on {@code target} floors it ({@link #FLOORS}); asked once, as it lands. */
+	private static boolean floors(LivingEntity target) {
+		Long at = FLOORS.remove(target);
+		return at != null && at == target.level().getGameTime();
 	}
 
 	/** From {@code CombatManagerMixin}, as that blow is done. */
@@ -1725,8 +1748,10 @@ public final class ComboClashCompat {
 
 	/**
 	 * One of its blows landed on {@code target}. Andy (2026-11-29): "the heavy attacks should knockback ... everyone should
-	 * get access to the launcher, by holding jump and the click hold". A held blow throws it back ({@link #HEAVY_ALONG});
-	 * held with Jump held too, it's launched instead ({@code AirCombo#launcher}) if it can be, else thrown back.
+	 * get access to the launcher, by holding jump and the click hold". A held blow staggers it and pushes it back by the
+	 * player's Might; one that interrupts its own heavy or catches it getting up throws it back limp instead
+	 * ({@link #HEAVY_ALONG}, {@code combat.HeavyBlows}). Held with Jump held too, it's launched instead
+	 * ({@code AirCombo#launcher}) if it can be, else as a held blow.
 	 */
 	private static void landed(ServerPlayer player, LivingEntity target, int variant, float damage) {
 		ClashMoveSet owner = owner(player);
@@ -1734,12 +1759,15 @@ public final class ComboClashCompat {
 			owner.landed(player, target, variant, damage);
 		}
 		JUMP_FINISHER.remove(player.getUUID());
-		boolean steady = target != player && steady(target);
+		boolean heavy = held(player) && target != player;
+		// (a heavy that interrupts the foe's own heavy, or catches it getting up, floors it even if it was thrown lately)
+		boolean floors = heavy && !launching(player) && floors(target);
+		boolean steady = target != player && steady(target) && !floors;
 		if (steady && !launching(player)) {
 			hold(target);
 			return;
 		}
-		if (!held(player) || target == player) {
+		if (!heavy) {
 			return;
 		}
 		if (launching(player)) {
@@ -1755,24 +1783,33 @@ public final class ComboClashCompat {
 			hold(target);
 			return;
 		}
-		STEADY.put(target, target.level().getGameTime() + STEADY_TICKS);
-		// (thrown into a wall, it bangs on it: combat.WallBang)
+		// (thrown or pushed into a wall, it bangs on it: combat.WallBang)
 		com.jaymospowers.combat.WallBang.knocked(target, player);
 		Vec3 away = target.position().subtract(player.position());
 		away = new Vec3(away.x, 0.0, away.z);
 		away = away.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, player.getYRot()) : away.normalize();
-		double upgrade = net.minecraft.util.Mth.clamp(
-			player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_KNOCKBACK) / HEAVY_FULL, 0.0, 1.0);
-		double along = net.minecraft.util.Mth.lerp(upgrade, HEAVY_ALONG, HEAVY_ALONG_MOST);
-		Vec3 thrown = new Vec3(away.x * along, net.minecraft.util.Mth.lerp(upgrade, HEAVY_UP, HEAVY_UP_MOST), away.z * along);
-		// (a set's lift on it, a held dragon fist's, is kept if it's higher)
-		Vec3[] thrownAs = {thrown};
-		knock(target, v -> thrownAs[0] = new Vec3(thrown.x, Math.max(v.y, thrown.y), thrown.z));
-		// it goes limp and is thrown as its ragdoll; what can't (a boss, a player, in water) is thrown standing
-		if (target instanceof net.minecraft.world.entity.Mob mob && com.jaymospowers.power.web.KitchenCompat.knockBackLimp(mob,
-			thrown.x * HEAVY_LIMP, thrownAs[0].y, thrown.z * HEAVY_LIMP)) {
-			dropKnock(target);
+		if (floors && target instanceof net.minecraft.world.entity.Mob mob) {
+			// it goes limp and is thrown as its ragdoll (combat.HeavyBlows); one that can't (a boss, in water) is staggered below
+			double upgrade = net.minecraft.util.Mth.clamp(
+				player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_KNOCKBACK) / HEAVY_FULL, 0.0, 1.0);
+			double along = net.minecraft.util.Mth.lerp(upgrade, HEAVY_ALONG, HEAVY_ALONG_MOST);
+			Vec3 thrown = new Vec3(away.x * along, net.minecraft.util.Mth.lerp(upgrade, HEAVY_UP, HEAVY_UP_MOST), away.z * along);
+			// (a set's lift on it, a held dragon fist's, is kept if it's higher)
+			Vec3[] thrownAs = {thrown};
+			knock(target, v -> thrownAs[0] = new Vec3(thrown.x, Math.max(v.y, thrown.y), thrown.z));
+			if (com.jaymospowers.power.web.KitchenCompat.knockBackLimp(mob, thrown.x * HEAVY_LIMP, thrownAs[0].y, thrown.z * HEAVY_LIMP)) {
+				STEADY.put(target, target.level().getGameTime() + STEADY_TICKS);
+				dropKnock(target);
+				return;
+			}
 		}
+		// any other heavy: the stronger stagger, and a push back on its feet by the player's Might (combat.HeavyBlows)
+		if (target.level() instanceof net.minecraft.server.level.ServerLevel level) {
+			com.jaymospowers.combat.Stagger.heavy(level, target, player, 0);
+		}
+		double push = com.jaymospowers.combat.HeavyBlows.pushSpeed(player);
+		Vec3 before = hitMoving, pushed = away.scale(push);
+		knock(target, v -> new Vec3(pushed.x, Math.min(v.y, Math.max(before.y, 0.0)), pushed.z));
 	}
 
 	/** The blow that just landed doesn't move {@code target}: it goes on as it was (a ragdoll in flight flies on). */
