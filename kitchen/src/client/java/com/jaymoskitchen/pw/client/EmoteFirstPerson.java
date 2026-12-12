@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
  * it the game draws only the two held-item hands, so the emotes that use the hands draw them here
  * ({@code mixin.EmoteFirstPersonMixin}), in place of the usual hands, while they last: the clap's hands meeting before
  * you, the wave, the beckon, the whistle's and the shush's hand up to the mouth, both cupped for the bird call, the snap
- * out at chest height and both arms flung up for the cheer. The laugh, the bow and the stomp keep the hands out of sight.
+ * out at chest height and both arms flung up for the cheer. The laugh, the bow, the stomp and the hair tie (the hands up behind the head) keep the hands out of sight.
  * <p>
  * Each arm is placed by a pivot below the view {x, y, z} (x toward its own side), how far it tips forward and how far it
  * leans in (degrees), then vanilla's own placement undone ({@link LedgePose#undoVanillaArm}); it rises in from below.

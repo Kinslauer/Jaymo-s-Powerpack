@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
  * ({@code mixin.EmoteFirstPersonMixin}), in place of the usual hands, while they last: the clap's hands meeting before
  * you, the wave, the beckon, the whistle's and the shush's hand up to the mouth, both cupped for the bird call, the snap
  * out at chest height, both arms flung up for the cheer, and the Hails wheel's thumb to the nose and backhand wave off.
- * The laugh, the bow, the stomp and the spit keep the hands out of sight.
+ * The laugh, the bow, the stomp, the spit and the hair tie (the hands up behind the head) keep the hands out of sight.
  * <p>
  * Each arm is placed by a pivot below the view {x, y, z} (x toward its own side), how far it tips forward and how far it
  * leans in (degrees), then vanilla's own placement undone ({@link LedgePose#undoVanillaArm}); it rises in from below.

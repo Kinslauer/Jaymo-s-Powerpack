@@ -405,7 +405,7 @@ public final class EmotePose {
 	 * (head thrown back and shaking, hands at the belly); bird call (both hands cupped at the mouth); stomp (a knee raised
 	 * and stamped down). And the Hails wheel's slights: rude (the main thumb to the nose, the hand waggled, the head
 	 * cocked back); spit (the head drawn back and snapped forward and down); wave off (the chin up, the head turned
-	 * aside, the main hand brought across and flicked away backhand).
+	 * aside, the main hand brought across and flicked away backhand). And the hair tie ({@link #tieHair}).
 	 */
 	private static void gesture(HumanoidModel<?> h, AvatarRenderState state, int kind, float t) {
 		float length = Emotes.TICKS[kind - Emotes.SNAP];
@@ -513,8 +513,45 @@ public final class EmotePose {
 				h.head.xRot = Mth.lerp(k, h.head.xRot, h.head.xRot - 0.25F);
 				h.head.yRot = Mth.lerp(k, h.head.yRot, h.head.yRot - out * 0.35F);
 			}
+			case Emotes.TIE_HAIR -> tieHair(h, t, length, main, off, out);
 			default -> {
 			}
 		}
+	}
+
+	/**
+	 * The hair tie (Andy, 2026-12-12: "a gesture to tie your hair up like this villager did"): both hands go up behind the
+	 * head, wide at first, and sweep in together to gather the hair at the back; the off hand holds it there while the main
+	 * hand loops the tie round it three times; then both pull apart a little to snug it and come down. The head dips forward
+	 * for it and lifts again with the pull. Its own easing: a slower reach up and let down than the other gestures'.
+	 */
+	private static void tieHair(HumanoidModel<?> h, float t, float length, ModelPart main, ModelPart off, float out) {
+		float w = Math.min(smooth(t / 8.0F), smooth((length - t) / 7.0F));
+		if (w <= 0.0F) {
+			return;
+		}
+		// wide behind the head to begin with, swept in together as the hair is gathered
+		float gather = smooth((t - 6.0F) / 10.0F);
+		float across = Mth.lerp(gather, 0.25F, 0.6F), wide = Mth.lerp(gather, 0.7F, 0.38F);
+		// the main hand's loops round the tail, faded in and out so they start and stop at rest
+		float looping = Mth.sin(Mth.clamp((t - 18.0F) / 24.0F, 0.0F, 1.0F) * Mth.PI);
+		float a = (t - 18.0F) * 0.8F;
+		float loopX = 0.18F * Mth.sin(a) * looping, loopZ = 0.12F * Mth.cos(a) * looping;
+		// the pull that snugs it, both hands out a little
+		float pull = Mth.sin(Mth.clamp((t - 42.0F) / 6.0F, 0.0F, 1.0F) * Mth.PI);
+		main.xRot = Mth.lerp(w, main.xRot, -2.8F + loopX + 0.15F * pull);
+		main.yRot = Mth.lerp(w, main.yRot, -out * across);
+		main.zRot = Mth.lerp(w, main.zRot, out * (wide + loopZ + 0.25F * pull));
+		off.xRot = Mth.lerp(w, off.xRot, -2.8F + 0.15F * pull);
+		off.yRot = Mth.lerp(w, off.yRot, out * across);
+		off.zRot = Mth.lerp(w, off.zRot, -out * (wide + 0.25F * pull));
+		h.head.xRot = Mth.lerp(w, h.head.xRot, h.head.xRot + 0.28F * gather - 0.12F * pull);
+		h.head.zRot = Mth.lerp(w, h.head.zRot, h.head.zRot + out * 0.06F * looping);
+	}
+
+	/** Smoothstep of {@code x}, clamped to 0..1. */
+	private static float smooth(float x) {
+		x = Mth.clamp(x, 0.0F, 1.0F);
+		return x * x * (3.0F - 2.0F * x);
 	}
 }
