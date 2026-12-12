@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 21:51). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 21:52). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -19,7 +19,7 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Agents/claude-patron-books|claude-patron-books]] · 💻 Odysseus · running
+- [ ] [[Agents/claude-patron-books|claude-patron-books]] · 💻 Odysseus · #3305 · running
 
 
 ## In review
