@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 23:13). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 18:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -22,6 +22,8 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 - [ ] #3310 The Cordon go by "Cultist" until you're introduced (Kingdoms, 2026-12-12)
 - [ ] #3308 settler's gear drawn closer to the body (Kingdoms, 2026-12-12)
+- [ ] #3307 Esc opens the pause menu during character creation (Kingdoms, 2026-12-12)
+- [ ] #3306 a body sat against a wall stays sat while you loot it (Kitchen, 2026-12-12)
 - [ ] #3304 Villagers act their lines (Kingdoms, 2026-12-12)
 - [ ] #3303 Grapple blows animate; held players strain against the hold (Powers, 2026-12-12)
 - [ ] #3302 The dead of Los Perrito (Powers, Kingdoms, 2026-12-12)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3248 Server log says why a hail went unsaid (Kingdoms, 2026-12-12)
 - [ ] #3247 Settings page: a setting changes only when its own button is clicked (Powers, 2026-12-12)
 - [ ] #3246 Orcs and the Hornkin speak tongues of their own (Kingdoms, 2026-12-12)
-- [ ] #3245 Climb a ship's side while she's under sail (with Powers) (Kingdoms, 2026-12-12)
-- [ ] #3244 Climb a ship's side while she's under sail (Powers, 2026-12-12)
-- …and 1414 older ones.
+- …and 1416 older ones.
 
 ## Health
 
