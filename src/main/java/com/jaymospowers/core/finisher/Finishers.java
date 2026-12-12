@@ -216,6 +216,8 @@ public final class Finishers {
 	static final String QUICK_WORK = "quick_work", BIGGER_GAME = "bigger_game", SILENT_SNAP = "silent_snap";
 	/** Put on the player for each stealth kill, for Kingdoms (its Stealth experience and Into the Dark); taken off as it's read. */
 	public static final String STEALTH_KILL_TAG = "jaymospowers_stealth_kill";
+	/** Put beside {@link #STEALTH_KILL_TAG} for a loud stealth kill ({@link StealthArms.Loudness#LOUD}): Kingdoms gives no Into the Dark after it. */
+	public static final String STEALTH_KILL_LOUD_TAG = "jaymospowers_stealth_kill_loud";
 	/** A small body, finished with a blade, is sliced ({@link Kind#SLICE}): at most this tall and this wide standing (blocks, at its scale). */
 	static final float SMALL_HEIGHT = 1.2F, SMALL_WIDTH = 1.0F;
 
@@ -2135,6 +2137,15 @@ public final class Finishers {
 		if (kind.stealth() || kind == Kind.D_HIDDEN_BLADE) {
 			// (Kingdoms' Stealth experience, and Into the Dark; the hidden blade's drop kill is an assassination too)
 			player.addTag(STEALTH_KILL_TAG);
+		}
+		if (kind.stealth()) {
+			// each weapon's stealth kill is as loud as the weapon (StealthArms): heard by Kingdoms' listeners, and a loud one
+			// is no Into the Dark
+			StealthArms.Family family = StealthArms.family(player.getMainHandItem());
+			StealthArms.noise(player, family);
+			if (family.loudness == StealthArms.Loudness.LOUD) {
+				player.addTag(STEALTH_KILL_LOUD_TAG);
+			}
 		}
 		// (0.18.118) now and then the blade stays in them (less, the more you've done this)
 		com.jaymospowers.armory.Lodged.killingStroke(level, player, body, kind);
