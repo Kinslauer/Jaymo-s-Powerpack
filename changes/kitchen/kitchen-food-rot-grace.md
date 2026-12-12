@@ -1,6 +1,0 @@
-# Food waits 5 minutes before it starts to rot, and stacks with different dates join
-- **A 5-minute wait**: food you pick up, cook or take out of a chest has no freshness date (and no freshness bar) for its first 5 minutes in your inventory. The 5 minutes count from the first undated piece of that kind, so everything of a kind you gather in that window gets the same date and stays one stack. Andy: "items that expire shouldnt start to deteriorate until 5m in your inventory, that way more items can stack".
-- **Stacks join**: stacks of the same food with different dates join into one in your inventory (every few seconds, not while you're eating) and in a chest or barrel when you open it (both halves of a double chest). The joined stack takes the older date, so nothing gets fresher by stacking. Food still in its 5-minute wait doesn't join until it's dated.
-- **Unbled meat** follows the same rules: its 3-day clock starts with the freshness clock, after the 5-minute wait, instead of the moment it's cut, and unbled cuts of different days join taking the older day. Unbled and bled meat still don't mix.
-- `fresh/Freshness` (`GRACE_TICKS`, `WAITING`, `stamp`, `join`, `sameFood`), `butchery/Spoilage` (`PENDING`, `started`, `setDay`; `mark` no longer takes a day), `corpse/CorpseEntity` (the two `Spoilage.mark` calls).
-- Built in CI; not played.
