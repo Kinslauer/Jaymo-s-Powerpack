@@ -256,6 +256,37 @@ public final class MobRagdolls {
 	}
 
 	/**
+	 * A body limp on the ground or in the air that thrashes (Kingdoms' grave gnawer, Andy 2026-12-11: "it should flail
+	 * its arms and ragdoll after a knockdown"): each hand is flung a random way at up to {@code strength} (blocks a
+	 * tick), the feet half that, so the limbs flail as it goes. Call it now and then while it's down; it also keeps the
+	 * body from counting as settled. Whether it was limp (false: nothing done).
+	 */
+	public static boolean thrash(Mob mob, double strength) {
+		Limp limp = LIMPS.get(mob);
+		if (limp == null) {
+			return false;
+		}
+		RagdollBody body = limp.body;
+		int[] limbs = switch (body.rig.shape) {
+			case HUMANOID -> new int[]{RagdollRig.R_HAND, RagdollRig.L_HAND, RagdollRig.R_FOOT, RagdollRig.L_FOOT};
+			case QUADRUPED -> new int[]{RagdollRig.FR_FOOT, RagdollRig.FL_FOOT, RagdollRig.BR_FOOT, RagdollRig.BL_FOOT};
+			case BOX, CHAIN -> new int[0];
+		};
+		for (int i = 0; i < limbs.length; i++) {
+			int p = limbs[i];
+			if (p >= body.rig.count) {
+				continue;
+			}
+			double k = (i < 2 ? 1.0 : 0.5) * strength * (0.5 + 0.5 * mob.getRandom().nextDouble());
+			double angle = mob.getRandom().nextDouble() * Math.PI * 2.0;
+			double up = mob.getRandom().nextDouble() * 0.8 - 0.2;
+			body.hit(body.x[p], body.y[p], body.z[p], Math.cos(angle) * k, up * k, Math.sin(angle) * k, 0.0F);
+		}
+		limp.still = 0;
+		return true;
+	}
+
+	/**
 	 * Jaymo's Powers' grapple: {@code mob} hangs limp in someone's hands. With {@code both}, its two top torso corners (a
 	 * person's shoulders) are in the holder's right hand at {@code (rx, ry, rz)} and left hand at {@code (lx, ly, lz)}
 	 * (taken facing the holder, so its right shoulder in their left hand); a beast is held by the scruff of its neck in
