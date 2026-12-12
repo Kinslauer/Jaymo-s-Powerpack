@@ -455,7 +455,10 @@ public final class MobRagdolls {
 		}
 		EntityDimensions size = mob.getDimensions(Pose.STANDING);
 		RagdollRig rig = RagdollShapes.rig(mob.getType(), size.width(), size.height());
-		RagdollBody body = RagdollBody.standing(rig, mob.getX(), mob.getY(), mob.getZ(), mob.yBodyRot);
+		// a mob already sunk into a block (stood up inside the floor before 0.8.70, or pushed into a step) is fallen from
+		// where it would stand clear: a body begun inside the ground sinks right under it (Andy's Dec 11 clip)
+		Vec3 start = clear(mob, mob.getX(), mob.getY(), mob.getZ());
+		RagdollBody body = RagdollBody.standing(rig, start.x, start.y, start.z, mob.yBodyRot);
 		double dx = from == null ? 0.0 : mob.getX() - from.x, dz = from == null ? 0.0 : mob.getZ() - from.z;
 		double flat = Math.hypot(dx, dz);
 		double fx = 0.0, fz = 0.0;
@@ -582,7 +585,8 @@ public final class MobRagdolls {
 		if (mob.isAlive()) {
 			double[] m = limp.body.middle();
 			float yaw = limp.body.yaw();
-			mob.snapTo(m[0], standY(mob, m[0], limp.body.bottom(), m[2]), m[2], yaw, mob.getXRot());
+			Vec3 stand = clear(mob, m[0], limp.body.bottom(), m[2]);
+			mob.snapTo(stand.x, stand.y, stand.z, yaw, mob.getXRot());
 			mob.setYBodyRot(yaw);
 			mob.setYHeadRot(yaw);
 			mob.setDeltaMovement(Vec3.ZERO);
@@ -614,6 +618,54 @@ public final class MobRagdolls {
 			}
 		}
 		return top;
+	}
+
+	/** How far a body sunk deeper into a block is lifted onto its top (blocks: a step and a bit, e.g. a slab on a block). */
+	private static final double CLIMB_OUT = 1.25;
+	/** How far a body is slid along the ground to stand clear of a block it lies against (blocks), when lifting won't do. */
+	private static final double[] SLIDE = {0.35, 0.7};
+
+	/**
+	 * Where {@code mob} stands clear of every block, from {@code x, y, z}: the feet lifted out of the floor
+	 * ({@link #standY}); else, still inside a block, lifted onto its top (no more than {@link #CLIMB_OUT}); else slid a
+	 * little along the ground to the nearest clear spot. Andy's Dec 11 clip also had a husk thrown half into a one-block
+	 * step stand up half inside it. Where nothing near is clear, the lifted spot.
+	 */
+	static Vec3 clear(Mob mob, double x, double y, double z) {
+		double lifted = standY(mob, x, y, z);
+		if (free(mob, x, lifted, z)) {
+			return new Vec3(x, lifted, z);
+		}
+		double half = mob.getDimensions(Pose.STANDING).width() / 2.0 - 1.0E-3;
+		AABB deep = new AABB(x - half, y, z - half, x + half, y + CLIMB_OUT, z + half);
+		double top = lifted;
+		for (VoxelShape shape : mob.level().getBlockCollisions(mob, deep)) {
+			if (!shape.isEmpty()) {
+				double max = shape.max(Direction.Axis.Y);
+				if (max <= y + CLIMB_OUT) {
+					top = Math.max(top, max);
+				}
+			}
+		}
+		if (top > lifted && free(mob, x, top, z)) {
+			return new Vec3(x, top, z);
+		}
+		for (double d : SLIDE) {
+			for (int i = 0; i < 8; i++) {
+				double a = i * Math.PI / 4.0;
+				double nx = x + Math.cos(a) * d, nz = z + Math.sin(a) * d;
+				double ny = standY(mob, nx, y, nz);
+				if (free(mob, nx, ny, nz)) {
+					return new Vec3(nx, ny, nz);
+				}
+			}
+		}
+		return new Vec3(x, lifted, z);
+	}
+
+	/** Whether {@code mob} standing with its feet at {@code x, y, z} is inside no block. */
+	private static boolean free(Mob mob, double x, double y, double z) {
+		return mob.level().noCollision(mob, mob.getDimensions(Pose.STANDING).makeBoundingBox(new Vec3(x, y, z)).deflate(1.0E-4));
 	}
 
 	/**
