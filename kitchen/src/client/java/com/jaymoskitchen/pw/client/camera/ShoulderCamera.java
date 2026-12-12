@@ -70,10 +70,14 @@ public final class ShoulderCamera {
 		ClientTickEvents.END_CLIENT_TICK.register(ShoulderCamera::tick);
 	}
 
-	/** Whether the over-the-shoulder view is up: the game's third person behind you, switched to by F7. */
+	/**
+	 * Whether the over-the-shoulder view is up: the game's third person behind you, switched to by F7, or for an execution
+	 * camera's shot that had no room (Andy's pick: such a shot is skipped for the view over your shoulder).
+	 */
 	public static boolean active() {
 		Minecraft minecraft = Minecraft.getInstance();
-		return on && minecraft.options.getCameraType() == CameraType.THIRD_PERSON_BACK;
+		return (on || com.jaymoskitchen.pw.client.finisher.ExecutionCamera.overShoulder())
+			&& minecraft.options.getCameraType() == CameraType.THIRD_PERSON_BACK;
 	}
 
 	private static void tick(Minecraft minecraft) {

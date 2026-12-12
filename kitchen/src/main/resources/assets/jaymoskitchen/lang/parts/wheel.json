@@ -124,5 +124,10 @@
 	"screen.jaymoskitchen.action_wheel.run_fov.desc": "Super sprinting, the view stays as wide as when you walk. Pick it to have it widen with the speed.",
 	"screen.jaymoskitchen.action_wheel.run_fov.on": "Super sprinting, the view widens with the speed: on now. Pick it to keep it steady.",
 	"message.jaymoskitchen.view.run_fov.on": "Sprint widening: on",
-	"message.jaymoskitchen.view.run_fov.off": "Sprint widening: off"
+	"message.jaymoskitchen.view.run_fov.off": "Sprint widening: off",
+	"screen.jaymoskitchen.action_wheel.exec_camera": "Execution Camera",
+	"screen.jaymoskitchen.action_wheel.exec_camera.desc": "Your executions, and one done to you, are filmed in cuts round you, with the HUD cleared and black bars: on now. Pick it to watch them from behind you instead.",
+	"screen.jaymoskitchen.action_wheel.exec_camera.off": "Executions are watched from behind you. Pick it to have them filmed in cuts round you again.",
+	"message.jaymoskitchen.view.exec_camera.on": "Execution camera: on",
+	"message.jaymoskitchen.view.exec_camera.off": "Execution camera: off"
 }
