@@ -10,7 +10,8 @@ started: 2026-12-12
 owns:
   - kingdoms/src/main/java/com/jaymoskingdoms/PatronBooks.java
   - kingdoms/src/main/java/com/jaymoskingdoms/Commandments.java
-  - kingdoms/src/client/java/com/jaymoskingdoms/client/CommandmentsScreen.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/Services.java
+  - kingdoms/src/main/java/com/jaymoskingdoms/FaithMutters.java
 ---
 # Patron books on followers, as loot, and a Commandments page on H
 
@@ -20,7 +21,7 @@ Commandments page on the H menu to read them again after reading.
 ## Plan
 - Stop the gives: Commandments.sworn, Patrons.met (shrine), Patrons.storyStart (devout).
 - PatronBooks: follower books via NpcPockets.fill (decided once, kept through rolls); chest loot by place's patron.
-- Commandments.READ attachment, marked on opening a book; CommandmentsScreen menu mode as an H tab (You group).
+- (Andy 2026-12-12 changed it) no H page; FaithMutters village lines; Services morning services ringed by guards; Truth lore book page on before the many.
 
 ## Notes
 - Lore placement added to Lore.md as (new) "The patrons' books".
