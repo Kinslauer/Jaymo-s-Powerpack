@@ -90,14 +90,14 @@ public final class ToolbeltScreen extends Screen {
 
 	/**
 	 * Which wheel Tab gives this player. A Darktide user with a form out gets the forms and Sneak + Tab the belt. An Arsenal
-	 * gets the belt like everyone (Andy, 2026-12-12: "Arsenal still needs a way to access the toolbelt ... i could only access
-	 * the styles"), and Sneak + Tab the stance wheel; the stances are on the arrow keys too.
+	 * gets the stance wheel on Tab and the belt on Sneak + Tab (Andy, 2026-12-12: "sneak tab should be toolbelt, and tab should
+	 * be stances. it should be quick to swap in combat"); the stances are on the arrow keys too.
 	 */
 	private static Mode modeFor(LocalPlayer player) {
 		boolean sneak = player.isShiftKeyDown();
 		if (com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.arsenal.ArsenalPower.INSTANCE)
 			&& !com.jaymospowers.power.darktide.DarktidePower.has(player)) {
-			return sneak ? Mode.ARSENAL : Mode.BELT;
+			return sneak ? Mode.BELT : Mode.ARSENAL;
 		}
 		if (sneak) {
 			return Mode.BELT;
@@ -154,6 +154,9 @@ public final class ToolbeltScreen extends Screen {
 	public static void register() {
 		key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.toolbelt", InputConstants.KEY_TAB, JaymosPowersClient.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
+			if (minecraft.player != null) {
+				watchStance(minecraft.player);
+			}
 			if (spent) {
 				spent = minecraft.gui.screen() == null && held(minecraft);
 				while (key.consumeClick()) {
@@ -188,7 +191,31 @@ public final class ToolbeltScreen extends Screen {
 		});
 	}
 
-	/** The quick swap: Darktide swaps forms, Sneak + Tab flashes an Arsenal's stance, the rest swap the last belt slot. */
+	/**
+	 * An Arsenal's stance before the one it's in now, however it changed (Tab, the arrow keys, the ] wheel), and the one seen
+	 * last: a tap of Tab swaps back to it, so two stances trade at a tap mid fight. -1 until there's been a change.
+	 */
+	private static int previousStance = -1, seenStance = -1;
+
+	/** Each tick: notes an Arsenal's stance changing, for the tap's swap back. */
+	private static void watchStance(LocalPlayer player) {
+		if (!com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.arsenal.ArsenalPower.INSTANCE)) {
+			previousStance = seenStance = -1;
+			return;
+		}
+		int now = com.jaymospowers.power.arsenal.ArsenalLeaning.of(player);
+		if (now != seenStance) {
+			if (seenStance >= 0) {
+				previousStance = seenStance;
+			}
+			seenStance = now;
+		}
+	}
+
+	/**
+	 * The quick swap: Darktide swaps forms, an Arsenal swaps back to the stance it was in before (or flashes the current one
+	 * when there's none yet), the rest swap the last belt slot.
+	 */
 	private static void tap(LocalPlayer player) {
 		Mode m = modeFor(player);
 		if (m == Mode.DARKTIDE) {
@@ -199,8 +226,9 @@ public final class ToolbeltScreen extends Screen {
 		}
 		if (m == Mode.ARSENAL) {
 			if (ClientPlayNetworking.canSend(com.jaymospowers.power.arsenal.ArsenalLeaning.Pick.TYPE)) {
+				int now = com.jaymospowers.power.arsenal.ArsenalLeaning.of(player);
 				ClientPlayNetworking.send(new com.jaymospowers.power.arsenal.ArsenalLeaning.Pick(
-					com.jaymospowers.power.arsenal.ArsenalLeaning.of(player)));
+					previousStance >= 0 && previousStance != now ? previousStance : now));
 			}
 			return;
 		}
