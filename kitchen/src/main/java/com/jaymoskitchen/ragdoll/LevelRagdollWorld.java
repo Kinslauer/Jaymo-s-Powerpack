@@ -137,13 +137,87 @@ public final class LevelRagdollWorld implements RagdollWorld {
 			if (laid == null) {
 				continue;
 			}
-			double middle = laid.middleY();
-			if (middle > ownMiddle + BODY_UNDER_SLACK || middle > ownMiddle - BODY_UNDER_SLACK && other.getId() > self.getId()) {
+			if (!under(other, laid.middleY(), ownMiddle)) {
 				continue;
 			}
 			laid.addPoints(BODY_POINT_SHARE, out);
 		}
 	}
+
+	/**
+	 * Andy (2026-12-12, husk bodies in a heap "glitching and flying around"): which of two bodies lies under was worked out
+	 * afresh every tick from where their middles were, so two bodies lying through each other at about the same height
+	 * swapped as they settled. The one that had been on top was suddenly solid to the other, still inside it, and shoved it
+	 * out; then they swapped back. Now the pair keeps the order it was first given until the one under rises clearly
+	 * above the other ({@link #BODY_ORDER_FLIP}), shared by both bodies so they never both feel each other.
+	 */
+	private boolean under(Entity other, double middle, double ownMiddle) {
+		boolean fresh = middle < ownMiddle - BODY_UNDER_SLACK || middle <= ownMiddle + BODY_UNDER_SLACK && other.getId() < self.getId();
+		long now = level.getGameTime();
+		int lo = Math.min(self.getId(), other.getId()), hi = Math.max(self.getId(), other.getId());
+		long key = (long) lo << 32 | (hi & 0xFFFFFFFFL);
+		synchronized (BODY_ORDER) {
+			java.util.HashMap<Long, long[]> pairs = BODY_ORDER.computeIfAbsent(level, l -> new java.util.HashMap<>());
+			long[] pruned = pairs.computeIfAbsent(PRUNED_AT, k -> new long[] {0, 0});
+			if (pairs.size() > BODY_ORDER_PRUNE_AT && now - pruned[1] >= BODY_ORDER_FORGET) {
+				// (at most every few seconds, so a big heap that's all still in use isn't swept on every ask)
+				pruned[1] = now;
+				pairs.entrySet().removeIf(e -> e.getKey() != PRUNED_AT && (now - e.getValue()[1] > BODY_ORDER_FORGET || now < e.getValue()[1]));
+			}
+			long[] seen = pairs.get(key);
+			boolean under = fresh;
+			if (seen != null && now - seen[1] <= BODY_ORDER_FORGET && now >= seen[1]) {
+				boolean was = seen[0] == other.getId();
+				under = was ? middle <= ownMiddle + BODY_ORDER_FLIP : middle < ownMiddle - BODY_ORDER_FLIP;
+				if (under != was) {
+					logSwap(other, middle, ownMiddle, under);
+				}
+			} else if (seen == null) {
+				seen = new long[2];
+				pairs.put(key, seen);
+			}
+			seen[0] = under ? other.getId() : self.getId();
+			seen[1] = now;
+			return under;
+		}
+	}
+
+	/** Game time a swap was last logged ({@link #logSwap}), so a heap that keeps swapping doesn't flood the log. */
+	private static long lastSwapLog = Long.MIN_VALUE;
+
+	/**
+	 * Logs two bodies swapping which lies under (a clear rise, past {@link #BODY_ORDER_FLIP}): the bodies, where, and their
+	 * middles, so a heap still moving on its own shows in the log. At most one line a second.
+	 */
+	private void logSwap(Entity other, double middle, double ownMiddle, boolean otherNowUnder) {
+		long now = level.getGameTime();
+		if (lastSwapLog != Long.MIN_VALUE && now - lastSwapLog < 20 && now >= lastSwapLog) {
+			return;
+		}
+		lastSwapLog = now;
+		com.jaymoskitchen.JaymosKitchen.LOGGER.info("[ragdoll] bodies swapped which lies under ({}): {} #{} at {} middle {} / {} #{} at {} middle {}; now under: #{}",
+			level.isClientSide() ? "client" : "server", name(self), self.getId(), where(self), String.format(java.util.Locale.ROOT, "%.2f", ownMiddle),
+			name(other), other.getId(), where(other), String.format(java.util.Locale.ROOT, "%.2f", middle), otherNowUnder ? other.getId() : self.getId());
+	}
+
+	private static String name(Entity entity) {
+		return entity instanceof CorpseEntity ? "body" : BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString();
+	}
+
+	private static String where(Entity entity) {
+		return String.format(java.util.Locale.ROOT, "%.1f %.1f %.1f", entity.getX(), entity.getY(), entity.getZ());
+	}
+
+	/** Each level's pairs of bodies (lower id, higher id) and which lies under, with the game time last asked. */
+	private static final java.util.Map<Level, java.util.HashMap<Long, long[]>> BODY_ORDER = new java.util.WeakHashMap<>();
+	/** A pair's order is kept while it's asked about at least this often (ticks: a sleeping body looks every 40). */
+	private static final long BODY_ORDER_FORGET = 100;
+	/** The key a level's pairs keep the game time of their last sweep under (never a pair: ids aren't negative). */
+	private static final long PRUNED_AT = Long.MIN_VALUE;
+	/** Forgotten pairs are swept out once a level holds more than this many. */
+	private static final int BODY_ORDER_PRUNE_AT = 256;
+	/** The body under has to rise this far above the other's middle (blocks) before they swap. */
+	private static final double BODY_ORDER_FLIP = 0.2;
 
 	/** Another body's point is solid to this one as a box this share of its size. */
 	private static final double BODY_POINT_SHARE = 0.9;
@@ -239,7 +313,7 @@ public final class LevelRagdollWorld implements RagdollWorld {
 				if (r <= 0.0 || Double.isNaN(y)) {
 					continue;
 				}
-				out.add(x - r, y - r, z - r, x + r, y + r, z + r);
+				out.addBody(x - r, y - r, z - r, x + r, y + r, z + r);
 			}
 		}
 

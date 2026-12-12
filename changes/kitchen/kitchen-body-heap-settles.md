@@ -1,0 +1,6 @@
+# Bodies in a heap settle instead of shoving and flinging each other
+- Andy (Vanilla+, 2026-12-12): husk bodies "glitching and flying around" while lying still; his hitbox clip showed a heap of husk bodies reshuffling while he stood still.
+- Two bodies lying through each other at about the same height swapped which one lay under almost every tick (it was worked out afresh from their middles, within 0.08 blocks), so each in turn was solid to the other and shoved it out. Now each pair keeps its order, shared by both bodies, until the one under rises 0.2 blocks above the other (`LevelRagdollWorld#under`; forgotten after 100 ticks without being asked).
+- In the point solver (a body keeling over, held, dragged or pinned), a point pushed out of another body kept the whole push as speed, so a body that fell or was dragged deep into a heap was flung off it. It now keeps about 0.15 blocks a tick of each push as speed, like the rigid solver's cap (`RagdollBody#collide`, `Boxes#addBody`). Pushes out of blocks, and out of someone downed (Jaymo's Powers), are unchanged.
+- Log: `[ragdoll] bodies swapped which lies under (...)` with both bodies, where they are and their middles, at most once a second, so a heap still moving on its own shows in the log.
+- All of Kitchen, so Reason and Vanilla+ alike. Built, not played.
