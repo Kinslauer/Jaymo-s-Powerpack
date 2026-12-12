@@ -14360,3 +14360,15 @@ Several powers could crash the server when one of their moves set off another in
 - In single player, after playing one world and opening another in the same game, Long Jump, Leap, Air Roll, Swim Burst and Breach no longer stay locked until the new world's clock passes the old one's. Their last-used times are cleared when the server stops, as the rest of freerunning already was.
 - `RunMoves` clears `LongJump`, `Breach`, `AirRoll`, `SwimBurst` and `Leap` on `SERVER_STOPPING`.
 - Built by CI; not played.
+
+## 0.33.40 (2026-12-12): Leaving a world while changed into an alien no longer leaves alien traces on you (#3185)
+
+- Quitting a single-player world (or stopping the server) while changed by the Xeno-Band now turns you back first, as logging out already did. Before, only an Ultimate's world changes were undone at a stop: the alien's tags stayed saved on you (so Kingdoms' townsfolk and guards still took you for an alien after you rejoined as yourself), its own clean-up never ran (a Prism's crystal wall, anything riding you), and you came back with the alien's health instead of your own.
+- `XenoformPower`'s `SERVER_STOPPING` handler calls `revert` for every online player still changed (which runs the Ultimate's undoing too).
+- Built by CI; not played.
+
+## 0.33.41 (2026-12-12): Prism's Crystal Wall comes down in the dimension it was raised in (#3186)
+
+- A Prism's Crystal Wall (G) raised just before going through a portal now falls where it stands when its time is up. Before, the wall's blocks were remembered without their dimension, so it was "taken down" in the dimension you had gone to: the real wall stayed for good, and any amethyst blocks at the same spots on the other side were broken instead.
+- `Prism` remembers each wall's dimension and clears it there (the same idea Geode, its Ultimate, already used).
+- Built by CI; not played.

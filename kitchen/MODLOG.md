@@ -4098,3 +4098,9 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
   for 0.3 s starts the execution, and the blow under way is cut as it begins.
 - Out of combat mode nothing changes.
 - Built; not tested in game.
+
+## 0.8.52 (2026-12-12): Freerun moves work straight away in a second world (#3184)
+
+- Vanilla+ freerunning: in single player, after playing one world and opening another in the same game, Long Jump, Leap, Air Roll, Swim Burst and Breach no longer stay locked until the new world's clock passes the old one's. Their last-used times are cleared when the server stops.
+- `pw/freerun/moves/RunMoves` clears `LongJump`, `Breach`, `AirRoll`, `SwimBurst` and `Leap` on `SERVER_STOPPING` (same fix as Powers).
+- Built by CI; not played.
