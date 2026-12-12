@@ -57,18 +57,26 @@ import net.minecraft.world.entity.player.Player;
  * <li><b>Stomp</b>: a stamp of the foot ({@link Stomp}): small critters scatter, and a spider, silverfish or any small bug
  * underfoot is squashed.</li>
  * </ul>
+ * And three slights only Jaymo's Kingdoms' Hails talk wheel makes (its Rude gesture, Andy 2026-12-12: "can you make talk/
+ * hail options that make you emote actually do the emote?"), not on the ] wheel, shown as the gestures above but heard
+ * by nobody's ears ({@link #slight}): <b>Rude</b>, a thumb to the nose with the fingers waggled; <b>Spit</b>, the head
+ * snapped forward and a gob at their feet; <b>Wave off</b>, the chin up and a backhand flick away.
  */
 public final class Emotes {
 	/** The emotes, as sent from the wheel. */
 	public static final int WAVE = 0, TAUNT = 1, CLAP = 2, WHISTLE = 3, SNAP = 4, SHUSH = 5, CHEER = 6, BOW = 7, LAUGH = 8, BIRD_CALL = 9,
 		STOMP = 10;
-	/** Snap to stomp, by {@code kind - SNAP}: their names (sounds {@code emote.<name>}, Kingdoms' {@code Hearing#emote}). */
-	public static final String[] NAMES = {"snap", "shush", "cheer", "bow", "laugh", "bird_call", "stomp"};
-	/** Snap to stomp: how long each shows (ticks), and the least time between two of it (ticks). */
-	public static final int[] TICKS = {12, 30, 30, 34, 32, 32, 12};
-	static final int[] GAPS = {8, 40, 60, 40, 40, 60, 8};
-	/** Snap to stomp: how loud (16 blocks a unit over 1). The bow is only a rustle of clothes. */
-	static final float[] VOLUMES = {0.6F, 0.5F, 1.6F, 0.4F, 1.1F, 1.8F, 1.0F};
+	/** The Hails wheel's slights (Kingdoms, by {@link #perform}; not on the ] wheel): a thumb to the nose, a spit, a wave off. */
+	public static final int RUDE = 11, SPIT = 12, WAVE_OFF = 13;
+	/** The last of the gestures (snap to wave off). */
+	public static final int LAST = WAVE_OFF;
+	/** Snap to wave off, by {@code kind - SNAP}: their names (sounds {@code emote.<name>} for snap to stomp, Kingdoms' {@code Hearing#emote}). */
+	public static final String[] NAMES = {"snap", "shush", "cheer", "bow", "laugh", "bird_call", "stomp", "rude", "spit", "wave_off"};
+	/** Snap to wave off: how long each shows (ticks), and the least time between two of it (ticks). */
+	public static final int[] TICKS = {12, 30, 30, 34, 32, 32, 12, 34, 20, 24};
+	static final int[] GAPS = {8, 40, 60, 40, 40, 60, 8, 20, 20, 20};
+	/** Snap to wave off: how loud (16 blocks a unit over 1). The bow and the slights are only a rustle of clothes (a spit its own sound). */
+	static final float[] VOLUMES = {0.6F, 0.5F, 1.6F, 0.4F, 1.1F, 1.8F, 1.0F, 0.4F, 0.6F, 0.4F};
 	/** Flourish meter for a cheer (you and each ally within {@link #CHEER_RANGE}) and a laugh at a downed foe (within {@link #LAUGH_RANGE}), at most every {@link #METER_GAP} ticks. */
 	static final int CHEER_METER = 15, LAUGH_METER = 20, METER_GAP = 200;
 	static final double CHEER_RANGE = 16.0, LAUGH_RANGE = 10.0;
@@ -82,10 +90,11 @@ public final class Emotes {
 	static final float CLAP_VOLUME = 1.0F, WHISTLE_VOLUME = 2.5F;
 	static final SoundEvent CLAP_SOUND = SoundEvent.createVariableRangeEvent(JaymosPowers.id("emote.clap"));
 	static final SoundEvent WHISTLE_SOUND = SoundEvent.createVariableRangeEvent(JaymosPowers.id("emote.whistle"));
-	private static final SoundEvent[] SOUNDS = new SoundEvent[NAMES.length];
+	/** Snap to stomp's own sounds ({@code sounds/emote/}); the slights have none of their own. */
+	private static final SoundEvent[] SOUNDS = new SoundEvent[STOMP - SNAP + 1];
 
 	static {
-		for (int i = 0; i < NAMES.length; i++) {
+		for (int i = 0; i < SOUNDS.length; i++) {
 			SOUNDS[i] = SoundEvent.createVariableRangeEvent(JaymosPowers.id("emote." + NAMES[i]));
 		}
 	}
@@ -139,7 +148,7 @@ public final class Emotes {
 	/** How far (blocks) an ally may be and still have a bird call marked for them. */
 	static final double BIRD_CALL_REACH = 192.0;
 
-	/** Who has an emote showing, and when each kind ends (game time, by {@link #WAVE} .. {@link #WHISTLE}; 0: none). */
+	/** Who has an emote showing, and when each kind ends (game time, by {@link #WAVE} .. {@link #LAST}; 0: none). */
 	private static final Map<UUID, long[]> ENDS = new HashMap<>();
 
 	private Emotes() {
@@ -155,9 +164,50 @@ public final class Emotes {
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> ENDS.clear());
 	}
 
-	/** (For Jaymo's Kingdoms, by reflection: the Hails talk wheel's Laugh) {@code player} makes emote {@code kind}, as from the wheel. */
+	/**
+	 * (For Jaymo's Kingdoms, by reflection: the Hails talk wheel's Wave, Laugh at and Rude gesture, and the Bow to a ruler)
+	 * {@code player} makes emote {@code kind}, as from the wheel; the slights ({@link #RUDE} to {@link #WAVE_OFF}) only from here.
+	 */
 	public static void perform(ServerPlayer player, int kind) {
+		if (kind > STOMP && kind <= LAST) {
+			slight(player, kind);
+			return;
+		}
 		play(player, kind);
+	}
+
+	/** A slight from the Hails wheel ({@link #RUDE}, {@link #SPIT}, {@link #WAVE_OFF}): the pose and a rustle (a spit's own sound and gob); Kingdoms answers the hail itself. */
+	private static void slight(ServerPlayer player, int kind) {
+		if (!player.isAlive() || player.isSpectator() || com.jaymospowers.core.wounds.Downed.isDowned(player)) {
+			return;
+		}
+		long now = player.level().getGameTime();
+		if (!pose(player, kind, now)) {
+			return;
+		}
+		int i = kind - SNAP;
+		if (kind == SPIT) {
+			player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), net.minecraft.sounds.SoundEvents.LLAMA_SPIT,
+				SoundSource.PLAYERS, VOLUMES[i], 1.5F + (player.getRandom().nextFloat() - 0.5F) * 0.12F);
+			if (player.level() instanceof net.minecraft.server.level.ServerLevel level) {
+				// (a gob from the lips down to the ground a step and a half ahead, at the feet of whoever's in front, as the
+				// taunt's spit is drawn: a short line of spit)
+				net.minecraft.world.phys.Vec3 look = player.getLookAngle();
+				double dx = look.x, dz = look.z, flat = Math.sqrt(dx * dx + dz * dz);
+				dx = flat > 1.0E-4 ? dx / flat : 0.0;
+				dz = flat > 1.0E-4 ? dz / flat : 0.0;
+				double lx = player.getX() + dx * 0.3, ly = player.getEyeY() - 0.15, lz = player.getZ() + dz * 0.3;
+				double hx = player.getX() + dx * 1.5, hy = player.getY() + 0.1, hz = player.getZ() + dz * 1.5;
+				for (int n = 0; n < 6; n++) {
+					double t = n / 5.0;
+					level.sendParticles(net.minecraft.core.particles.ParticleTypes.SPIT, lx + (hx - lx) * t, ly + (hy - ly) * t, lz + (hz - lz) * t,
+						1, 0.02, 0.02, 0.02, 0.0);
+				}
+			}
+		} else {
+			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER.value(),
+				SoundSource.PLAYERS, VOLUMES[i], 1.1F);
+		}
 	}
 
 	/** Player → when a cheer or a laugh last filled their meter. */
@@ -206,20 +256,29 @@ public final class Emotes {
 		}
 	}
 
-	/** Snap to stomp: the pose (one at a time), the sound, and what it does. */
-	private static void gesture(ServerPlayer player, int kind, long now) {
+	/** Snap to wave off: gesture {@code kind}'s pose, one at a time; false (nothing shown) when the same one is still too fresh. */
+	private static boolean pose(ServerPlayer player, int kind, long now) {
 		int i = kind - SNAP;
 		Long packed = player.getAttached(GESTURE);
 		if (packed != null && (packed & 15L) == i && now - (packed >> 4) < GAPS[i] && now >= packed >> 4) {
-			return;
+			return false;
 		}
 		player.setAttached(GESTURE, now << 4 | i);
-		long[] ends = ENDS.computeIfAbsent(player.getUUID(), id -> new long[STOMP + 1]);
-		for (int k = SNAP; k <= STOMP; k++) {
+		long[] ends = ENDS.computeIfAbsent(player.getUUID(), id -> new long[LAST + 1]);
+		for (int k = SNAP; k <= LAST; k++) {
 			// (one gesture at a time: the one before it is over)
 			ends[k] = 0L;
 		}
 		ends[kind] = now + TICKS[i];
+		return true;
+	}
+
+	/** Snap to stomp: the pose (one at a time), the sound, and what it does. */
+	private static void gesture(ServerPlayer player, int kind, long now) {
+		int i = kind - SNAP;
+		if (!pose(player, kind, now)) {
+			return;
+		}
 		if (kind == BOW) {
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER.value(),
 				SoundSource.PLAYERS, VOLUMES[i], 0.9F);
@@ -262,7 +321,7 @@ public final class Emotes {
 
 	/** {@code player}'s emote {@code kind} shows until {@code until} (game time). */
 	private static void end(ServerPlayer player, int kind, long until) {
-		ENDS.computeIfAbsent(player.getUUID(), id -> new long[STOMP + 1])[kind] = until;
+		ENDS.computeIfAbsent(player.getUUID(), id -> new long[LAST + 1])[kind] = until;
 	}
 
 	/** A sound from {@code player}'s head, heard by everyone near (themselves too), its pitch a little different each time. */
@@ -320,13 +379,13 @@ public final class Emotes {
 		return t >= 0.0F && t < TAUNT_TICKS ? t : -1.0F;
 	}
 
-	/** Which of snap to stomp {@code player} is making, or -1. */
+	/** Which of snap to wave off {@code player} is making, or -1. */
 	public static int gesture(Player player) {
 		Long packed = player.getAttached(GESTURE);
 		return packed == null ? -1 : SNAP + (int)(packed & 15L);
 	}
 
-	/** How far into their gesture (snap to stomp) {@code player} is (ticks), or -1 when they aren't making one. */
+	/** How far into their gesture (snap to wave off) {@code player} is (ticks), or -1 when they aren't making one. */
 	public static float gestureTime(Player player, float partialTicks) {
 		Long packed = player.getAttached(GESTURE);
 		if (packed == null) {
