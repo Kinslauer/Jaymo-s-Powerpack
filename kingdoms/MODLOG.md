@@ -24577,3 +24577,10 @@ Andy (2026-12-11, clip): "ancient trader doesnt have a real boat". His answers o
 - **Floating sword**: an illager-born body (the life story's figure, MCA's editor figure, a player in the world) was posed again on its own when drawn, while the sword was drawn from the player's hidden arm with every swing and stance on it (Better Combat's attacks, the armed stance, the figure's swings). The illager's arm stayed and the sword moved through the air. The illager body now takes the player's own pose from the layers, bone for bone, before the lean is laid on its legs. (`IllagerPlayerBody.follow`, `ModelPoses.after`)
 - **Grip at the illager's size**: the body is drawn back from the player's height to the illager's own about the feet; what's held is drawn back the same way, so the grip sits in the smaller hand. (`IllagerPlayerBody.drawnBack`, new `IllagerItemInHandLayerMixin`)
 - Built in CI; not played.
+
+## 0.19.59 (2026-12-12): Life story: monster births leave the birthplace page, the "Raised by another people" card keeps three (#3206)
+
+- **Birthplace page**: the orc's war camp, the goblin's warren, the Hornkin's war fort and the illager's outpost are no longer listed, and the server refuses one sent as a birthplace or picked over it. Rubber-folk's fair and the woken bloods stay. (`LifeStoryScreen.woken`, `RaisedPeoples.vileBlood`, `RaisedPeoples.bornOpen`)
+- **Raised by another people**: the card's page lists the half-orc, the goblin-raised and the Scalebound only; born an orc, a goblin, a Hornkin or an illager is gone from it. Meeting a Hornkin or an illager no longer opens the card or shows a toast. (`RaisedPeoples.People.vile`, `RaisedPeoples.pick`, `RaisedPeoples.peopleDeeds`, `LifeStoryScreen.peopleRows`)
+- A start as one of those four peoples comes back as the Vile soul pick in a later change.
+- Built in CI; not played.
