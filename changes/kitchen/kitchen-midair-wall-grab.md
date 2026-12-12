@@ -1,9 +1,0 @@
-# Grab a wall in midair with Space or right-click, from a longer fall, and out of the water
-- Andy (2026-12-12): "can you make the wall climb activate while pressing or holding space in midair on the wall, or also right click so its consistent with climbing? i cant get onto the boat reliably after falling or jumping off". His picks:
-- **Space**: in the air, pressing or holding Jump at a tall wall you face grabs it, with or without forward (it took forward + Jump). Holding Jump from the jump grabs as soon as you're close enough. With Freerunner 2, the kick off the wall ahead now takes Back, A or D held with Jump; a wall beside you still kicks with Jump alone. Jump also catches a ledge you face as forward does (not with A or D held alone).
-- **Right-click** (empty hands, everyone in Vanilla+): grabs the wall rising or falling (it grabbed only while rising; falling it was always the wall slide). Falling too fast to grab, it slides you down the wall first and grabs once you're slow enough. Sneak + right-click only slides, as does right-click at glass, ice or leaves, or once the grip is spent.
-- **Falls**: a wall can be grabbed from a fall of about 6 blocks (it was about 3), `Freerun#CLING_CATCH_FALL` 0.6 to 0.9. The pole grab uses the same limit.
-- **From the water**: treading water at the foot of a wall that rises over your head, Space or right-click held pulls you up out of the water against it, and you grab it once clear (three ticks out of the water, so the server sees you dry). Lower edges are still the ledge grab's.
-- `pw.client.freerun.FreerunClient#tryStart`, `#waterClimb`, `Freerun#canClimbFromWater`, `LedgeClient#tryGrab`.
-- Vanilla+ only: Kitchen's freerunning, which runs only without Jaymo's Powers (Powers has the same change for Reason).
-- Built in CI only (this machine can't reach Fabric's maven); not played.
