@@ -140,6 +140,76 @@ public final class Stacked {
 		return realm(level, pos.getY()) == realm;
 	}
 
+	/**
+	 * {@link #in} for checks run on every entity every tick, without CustomChunks' reflective lookup each time: the
+	 * realm's band heights are read once per server and kept. Not for the Overworld itself (use {@link #in}). On a client
+	 * level, or if the band can't be read, it asks {@link #in}.
+	 */
+	public static boolean inQuick(Entity entity, ResourceKey<Level> realm) {
+		return near(entity, realm, 0);
+	}
+
+	/**
+	 * Whether this entity is in that realm or within {@code margin} blocks above or below its band: its own level is
+	 * that realm, or it is in the stacked Overworld within the band's heights widened by the margin. For skipping work
+	 * that only matters in one realm, where a few extra blocks at the edge don't hurt. As {@link #inQuick} otherwise.
+	 */
+	public static boolean near(Entity entity, ResourceKey<Level> realm, int margin) {
+		Level level = entity.level();
+		if (level.dimension() == realm) {
+			return true;
+		}
+		if (!(level instanceof ServerLevel serverLevel) || realm == Level.OVERWORLD) {
+			return in(entity, realm);
+		}
+		if (level.dimension() != Level.OVERWORLD) {
+			// only the Overworld is ever stacked
+			return false;
+		}
+		int[] heights = bandHeights(serverLevel.getServer(), realm);
+		if (heights == UNREADABLE) {
+			return in(entity, realm);
+		}
+		if (heights == NO_BAND) {
+			return false;
+		}
+		int y = entity.getBlockY();
+		return y >= heights[0] - margin && y < heights[1] + margin;
+	}
+
+	/** A realm that isn't a band of the stacked Overworld (or no stack at all). */
+	private static final int[] NO_BAND = new int[0];
+	/** A band whose heights couldn't be read: ask CustomChunks each time instead. */
+	private static final int[] UNREADABLE = new int[0];
+	private static final java.util.Map<ResourceKey<Level>, int[]> BANDS = new java.util.concurrent.ConcurrentHashMap<>();
+	private static volatile MinecraftServer bandsFor;
+
+	/** The realm's band heights in the stacked Overworld ({min, max exclusive}), NO_BAND or UNREADABLE; kept per server. */
+	private static int[] bandHeights(MinecraftServer server, ResourceKey<Level> realm) {
+		if (bandsFor != server) {
+			BANDS.clear();
+			bandsFor = server;
+		}
+		int[] heights = BANDS.get(realm);
+		if (heights != null) {
+			return heights;
+		}
+		if (server.overworld() == null) {
+			// still starting: nothing to read yet, and nothing kept
+			return UNREADABLE;
+		}
+		Object band = band(server, realm);
+		if (band == null) {
+			heights = NO_BAND;
+		} else {
+			int min = read(band, bandMin, Integer.MIN_VALUE);
+			int max = read(band, bandMax, Integer.MIN_VALUE);
+			heights = min == Integer.MIN_VALUE || max == Integer.MIN_VALUE ? UNREADABLE : new int[] {min, max};
+		}
+		BANDS.put(realm, heights);
+		return heights;
+	}
+
 	/** The band of the stacked Overworld that holds this realm, or null (no stack, or the realm isn't in it). */
 	private static Object band(MinecraftServer server, ResourceKey<Level> realm) {
 		if (!api() || server == null) {

@@ -3,8 +3,11 @@
 	"package": "com.jaymospowers.mixin.freeze",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"ClockMovedMixin",
 		"EarthWaterChunkScanMixin",
 		"FlowingFluidsSeaLevelMixin",
+		"ServerLevelDayTimeMixin",
+		"UnloadedActivityDayTimeMixin",
 		"UnloadedActivityPositionsMixin"
 	],
 	"injectors": {

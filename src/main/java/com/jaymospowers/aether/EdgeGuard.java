@@ -48,8 +48,10 @@ public final class EdgeGuard {
 			|| mob.getNavigation() instanceof FlyingPathNavigation) {
 			return delta;
 		}
-		if (!emptyBelow(mob, delta.x, delta.z, STEP) || !Stacked.in(mob, WindAether.AETHER) || emptyBelow(mob, 0.0, 0.0, STANDING)) {
-			// ground under the next step; or not in the Aether; or not standing on anything to begin with
+		// The Aether test goes first (band heights kept per server): every mob's own move comes here, and in water the
+		// step probe finds nothing to stand on, so the collision probe used to run for every fish.
+		if (!Stacked.inQuick(mob, WindAether.AETHER) || !emptyBelow(mob, delta.x, delta.z, STEP) || emptyBelow(mob, 0.0, 0.0, STANDING)) {
+			// not in the Aether; or ground under the next step; or not standing on anything to begin with
 			return delta;
 		}
 		double dx = delta.x, dz = delta.z;
