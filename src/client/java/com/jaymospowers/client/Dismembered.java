@@ -1477,12 +1477,41 @@ public final class Dismembered {
 		return blood != null ? CutKind.fromBloodColor(blood.color()) : CutKind.FLESH;
 	}
 
-	private static @Nullable CutKind resolveSnbtHeritage(String snbt) {
-		if (snbt == null || snbt.isEmpty() || !snbt.contains("heritage")) {
-			return null;
+	/** What a corpse or severed part's look SNBT says, parsed once per look string instead of every frame. */
+	private record LookInfo(@Nullable CutKind heritage, @Nullable EntityType<?> type) {
+		private static final LookInfo NONE = new LookInfo(null, null);
+	}
+
+	private static final int LOOK_CACHE_SIZE = 256;
+	private static final Map<String, LookInfo> LOOK_CACHE = Collections.synchronizedMap(new LinkedHashMap<>(64, 0.75F, true) {
+		@Override
+		protected boolean removeEldestEntry(Map.Entry<String, LookInfo> eldest) {
+			return size() > LOOK_CACHE_SIZE;
 		}
+	});
+
+	private static LookInfo lookInfo(@Nullable String snbt) {
+		if (snbt == null || snbt.isEmpty()) {
+			return LookInfo.NONE;
+		}
+		LookInfo cached = LOOK_CACHE.get(snbt);
+		if (cached != null) {
+			return cached;
+		}
+		LookInfo info = parseLook(snbt);
+		LOOK_CACHE.put(snbt, info);
+		return info;
+	}
+
+	private static LookInfo parseLook(String snbt) {
+		CompoundTag tag;
 		try {
-			CompoundTag tag = TagParser.parseCompoundFully(snbt);
+			tag = TagParser.parseCompoundFully(snbt);
+		} catch (Exception e) {
+			return LookInfo.NONE;
+		}
+		CutKind heritageKind = null;
+		if (snbt.contains("heritage")) {
 			String heritage = tag.getStringOr("jaymoskingdoms_heritage", "");
 			String variant = tag.getStringOr("jaymoskingdoms_heritage_variant", "");
 			if (tag.contains("fabric:attachments")) {
@@ -1494,29 +1523,25 @@ public final class Dismembered {
 					variant = att.getStringOr("jaymoskingdoms:heritage_variant", "");
 				}
 			}
-			return fromHeritage(heritage, variant);
-		} catch (Exception e) {
-			return null;
+			heritageKind = fromHeritage(heritage, variant);
 		}
+		Identifier id = Identifier.tryParse(tag.getStringOr("id", ""));
+		EntityType<?> type = id == null ? null : BuiltInRegistries.ENTITY_TYPE.getOptional(id).orElse(null);
+		return new LookInfo(heritageKind, type);
+	}
+
+	private static @Nullable CutKind resolveSnbtHeritage(String snbt) {
+		return lookInfo(snbt).heritage();
 	}
 
 	private static @Nullable CutKind resolveSnbt(String snbt) {
-		if (snbt == null || snbt.isEmpty()) {
-			return null;
+		LookInfo info = lookInfo(snbt);
+		if (info.heritage() != null) {
+			return info.heritage();
 		}
-		CutKind byHeritage = resolveSnbtHeritage(snbt);
-		if (byHeritage != null) {
-			return byHeritage;
-		}
-		try {
-			CompoundTag tag = TagParser.parseCompoundFully(snbt);
-			Identifier id = Identifier.tryParse(tag.getStringOr("id", ""));
-			Optional<EntityType<?>> type = id == null ? Optional.empty() : BuiltInRegistries.ENTITY_TYPE.getOptional(id);
-			if (type.isPresent()) {
-				return BladeBlood.bleeds(type.get()) ? CutKind.fromBloodColor(BladeBlood.color(type.get())) : resolveBloodless(null, type.get());
-			}
-		} catch (Exception e) {
-			// fall back
+		EntityType<?> type = info.type();
+		if (type != null) {
+			return BladeBlood.bleeds(type) ? CutKind.fromBloodColor(BladeBlood.color(type)) : resolveBloodless(null, type);
 		}
 		return null;
 	}
