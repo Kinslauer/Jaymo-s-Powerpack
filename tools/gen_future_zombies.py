@@ -108,8 +108,7 @@ def mix(a, b, t):
 
 
 class Painter:
-    def __init__(self, seed):
-        self.r = random.Random(seed)
+    def __init__(self):
         self.img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
 
     def put(self, x, y, c, a=255):
@@ -123,17 +122,27 @@ class Painter:
                     y = -1 if name == "top" else h if name == "bottom" else j
                     c = colour(name, i, y, fw)
                     if c is not None:
-                        self.put(fx + i, fy + j, c)
+                        self.put(fx + i, fy + j, lit(c, name, i, j, fw, fh))
 
 
-def skin_noise(r, c):
-    return shade(c, 0.88 + r.random() * 0.2)
+def lit(base, face, x, y, w, h):
+    if face == "top":
+        return shade(base, 1.18)
+    if face == "bottom":
+        return shade(base, 0.52)
+    step = 3 if face == "front" else 2
+    if y == 0 or (x == 0 and y < h//2):
+        step += 1
+    elif x == w-1 or y == h-1 or (h == 12 and x == 1 and y in (6, 7)):
+        step -= 1
+    return shade(base, (0.52, 0.69, 0.85, 1, 1.18)[step])
 
 
 def make(index, husk=False):
     r = random.Random(0xF00D + index * 7919 + (0x5A11 if husk else 0))
-    p = Painter(index)
+    p = Painter()
     skin = (HUSK_SKINS if husk else SKINS)[r.randrange(len(SKINS))]
+    skin = shade(skin, 1.18)
     hair = HAIR[r.randrange(len(HAIR))]
     o = OUTFITS[index % len(OUTFITS)]
     hair_rows = r.choice([1, 2, 2, 3])
@@ -141,49 +150,51 @@ def make(index, husk=False):
     flesh, blood = (HUSK_FLESH, HUSK_BLOOD) if husk else (FLESH, BLOOD)
 
     def head(face, x, y, fw):
-        c = skin_noise(r, skin)
+        c = skin
         if hair is not None:
             if face == "top" or (face != "bottom" and y < hair_rows) or (long_hair and face in ("back", "left", "right") and y < 7):
-                return shade(hair, 0.85 + r.random() * 0.25)
+                return hair
         if face == "front":
+            if y == 2 and x in (1, 2, 5, 6):
+                return shade(skin, 0.69)
             if y == 3 and x in (1, 2, 5, 6):
                 return (26, 22, 22)                       # sunken sockets
             if y == 4 and x in (1, 6):
                 return (40, 30, 30)
             if y == 4 and x in (2, 5):
-                return (210, 200, 150) if r.random() < 0.6 else (20, 18, 18)  # clouded eyes
+                return (210, 200, 150) if index % 3 else (20, 18, 18)  # clouded eyes
             if y == 5 and x in (3, 4):
                 return shade(skin, 0.7)                   # nose shadow
             if y == 6 and 2 <= x <= 5:
+                if x == 2 + index % 4 and index % 3:
+                    return (222, 202, 160)
                 return (60, 12, 12) if x in (3, 4) else (90, 26, 24)
-            if y == 7 and x in (3, 4) and r.random() < 0.5:
+            if y == 7 and x == 3 + index % 2 and index % 3:
                 return blood
-        if r.random() < 0.06:
+        if face == "right" and x in (2, 3) and y in (4, 5):
             return flesh
         return c
 
     def cloth(base, x, y, face):
-        c = shade(base, 0.85 + r.random() * 0.2)
-        if face in ("left", "right"):
-            c = shade(c, 0.9)
-        elif face == "back":
-            c = shade(c, 0.95)
-        return mix(c, DUST, 0.35) if husk else c
+        return mix(base, DUST, 0.17) if husk else base
 
     def body(face, x, y, fw):
         top = o["top"]
         extra = o["extra"]
         if face == "top":
-            return skin_noise(r, skin) if x in (3, 4) and o["sleeves"] != "long" else cloth(top, x, y, face)
+            return skin if x in (3, 4) and o["sleeves"] != "long" else cloth(top, x, y, face)
         if face == "bottom":
             return cloth(o["legs"], x, 0, face)
         if y >= 10 and o["legtype"] != "skirt" and extra not in ("jumpsuit", "scrubs"):
             c = cloth(o["legs"], x, y, face)                 # waistband
-            return (40, 30, 24) if y == 10 and face == "front" and r.random() < 0.5 else c
+            return (40, 30, 24) if y == 10 and face == "front" and x in (3, 4) else c
         c = cloth(top, x, y, face)
         if face == "front":
+            if extra not in ("tie", "coat", "hood", "labcoat", "cardigan", "gi"):
+                if (x in (2, 5) and y == 0) or (x in (3, 4) and y == 1):
+                    return shade(c, 0.69)
             if y == 0 and x in (3, 4):
-                return skin_noise(r, skin)                   # neck
+                return skin                   # neck
             if extra == "tie" and x in (3, 4) and y >= 1:
                 return (120, 20, 26) if y < 9 else (90, 14, 20)
             if extra == "tie" and x in (2, 5) and y < 3:
@@ -199,7 +210,7 @@ def make(index, husk=False):
             if extra == "coat" and x == 2 and y in (3, 6, 9):
                 return (30, 24, 20)
             if extra == "band" and 3 <= y <= 5 and 2 <= x <= 5:
-                return (200, 200, 190) if r.random() < 0.6 else c
+                return (200, 200, 190) if y == 4 or x in (3, 4) else c
             if extra == "jersey" and 3 <= y <= 5 and x in (3, 4):
                 return (240, 240, 240)
             if extra == "hood" and 4 <= y <= 6 and 1 <= x <= 6:
@@ -219,12 +230,12 @@ def make(index, husk=False):
             return cloth((220, 200, 40), x, y, face)         # reflective band
         if extra == "delivery" and face == "back" and 2 <= y <= 4 and 2 <= x <= 5:
             return cloth((220, 180, 40), x, y, face)         # the firm's mark
-        if extra == "grease" and r.random() < 0.15:
+        if extra == "grease" and x in (1, 2) and y in (6, 7):
             return shade(c, 0.45)
         return c
 
     def front_extra(extra, x, y, face, c):
-        """The newer outfits' fronts (only these call the RNG, so the first sixteen skins draw as they always did)."""
+        """Details on the fronts of the newer outfits."""
         if extra == "leather":
             if x == 4 and y >= 1:
                 return (150, 150, 150)                       # zip
@@ -271,13 +282,13 @@ def make(index, husk=False):
         sleeves = o["sleeves"]
         sleeve_end = {"none": 0, "short": 4, "long": 11}[sleeves]
         if face == "top":
-            return cloth(o["top"], x, 0, face) if sleeves != "none" else skin_noise(r, skin)
+            return cloth(o["top"], x, 0, face) if sleeves != "none" else skin
         if face == "bottom" or y >= sleeve_end:
             if y >= 11 or face == "bottom":
                 if o["extra"] == "fighter":
                     return cloth((220, 220, 214), x, y, face)  # hand wraps
-                return shade(skin_noise(r, skin), 0.85)      # hand
-            return skin_noise(r, skin) if r.random() > 0.05 else flesh
+                return shade(skin, 0.85)      # hand
+            return skin
         c = cloth(o["top"], x, y, face)
         if o["extra"] == "flannel" and (x % 3 == 0 or y % 3 == 0):
             c = shade(c, 0.6)
@@ -298,13 +309,13 @@ def make(index, husk=False):
             return cloth(o["shoes"], x, y, face)
         end = {"long": 10, "shorts": 5, "skirt": 4}[o["legtype"]]
         if face != "top" and y >= end:
-            return skin_noise(r, skin) if r.random() > 0.05 else flesh
+            return skin
         c = cloth(o["legs"], x, y, face)
         if o["extra"] == "police" and face in ("left", "right") and x == 1:
             return (200, 170, 60)
         if o["extra"] == "stripes" and face in ("left", "right") and x == 1:
             return (230, 230, 230)
-        if o["extra"] == "grease" and r.random() < 0.15:
+        if o["extra"] == "grease" and x in (1, 2) and y in (6, 7):
             return shade(c, 0.45)
         return c
 
@@ -319,31 +330,24 @@ def make(index, husk=False):
             for i in range(fw):
                 for j in range(fh):
                     if name == "top" or (name in ("front", "back", "left", "right") and j < 2):
-                        p.put(fx + i, fy + j, shade(cap, 0.85 + r.random() * 0.2))
+                        p.put(fx + i, fy + j, lit(cap, name, i, j, fw, fh))
 
     # rot: torn cloth showing flesh, blood, grime (a husk's dust)
     img = p.img
-    regions = [(16, 20, 24, 12), (40, 20, 16, 12), (0, 20, 16, 12)]
-    for _ in range(r.randint(5, 10)):
-        x0, y0, w, h = regions[r.randrange(len(regions))]
-        x, y = x0 + r.randrange(w), y0 + r.randrange(h)
-        for _ in range(r.randint(2, 6)):
-            if x0 <= x < x0 + w and y0 <= y < y0 + h:
-                img.putpixel((x, y), flesh + (255,) if r.random() < 0.6 else shade(skin, 0.8) + (255,))
-            x += r.choice([-1, 0, 1])
-            y += r.choice([0, 1])
-    for _ in range(r.randint(6, 14)):
-        x0, y0, w, h = regions[r.randrange(len(regions))]
-        x, y = x0 + r.randrange(w), y0 + r.randrange(h)
-        for k in range(r.randint(1, 4)):
-            if y + k < y0 + h:
-                c = img.getpixel((x, y + k))
-                img.putpixel((x, y + k), mix(c[:3], blood, 0.55 + r.random() * 0.35) + (255,))
-    for x in range(64):
-        for y in range(16, 32):
-            c = img.getpixel((x, y))
-            if c[3] and r.random() < 0.18:
-                img.putpixel((x, y), mix(c[:3], DUST if husk else GRIME, 0.35) + (255,))
+    cuts = (((0, 0), (1, 0), (1, 1), (2, 1)), ((0, 0), (0, 1), (0, 2)),
+            ((0, 0), (1, 0)), ((0, 1), (1, 1), (1, 0)))
+    for box in ((16, 16, 8, 12, 4), (40, 16, 4, 12, 4), (0, 16, 4, 12, 4)):
+        # Mirrored limbs share their marks. Keep most of the wear on the outside.
+        for face in ("front", "back", "right"):
+            if face == "front" and box[2] == 4 and r.random() < 0.65:
+                continue
+            u, v, w, h = faces(*box)[face]
+            cut = r.choice(cuts)
+            x = r.randrange(w - max(dx for dx, dy in cut))
+            y = r.randrange(5 if box[0] == 0 else 2, h-3)
+            colour = r.choice((flesh, blood, DUST if husk else GRIME))
+            for dx, dy in cut:
+                p.put(u+x+dx, v+y+dy, colour if not dy else shade(colour, 0.76))
     marks(img, index, husk)
     return img
 
@@ -365,6 +369,8 @@ def marks(img, index, husk):
         sx = r.choice([0, 4])
         for k in range(4):
             x, y = sx + k, 2 + k
+            if y in (3, 4) and x in (2, 5):
+                continue
             img.putpixel((8 + x, 8 + y), mix(img.getpixel((8 + x, 8 + y))[:3], SCAR, 0.7) + (255,))
         ax = 44 + r.randrange(4)
         for y in range(23, 27):
@@ -374,30 +380,23 @@ def marks(img, index, husk):
 
 def tail_texture():
     """The tail's materials, each a box-UV patch (TAIL_PARTS)."""
-    r = random.Random(0x7A1)
-    img = Image.new("RGBA", TAIL_TEXTURE, (0, 0, 0, 0))
-
-    def fur(rr):
-        return shade(DEAD_FUR, 0.62 + rr.random() * 0.5)
-
-    def paint(name, colour):
-        u, v, w, h, d = TAIL_PARTS[name]
-        for face, (fx, fy, fw, fh) in faces(u, v, w, h, d).items():
-            for i in range(fw):
-                for j in range(fh):
-                    img.putpixel((fx + i, fy + j), colour(face, i, j) + (255,))
-
-    paint("fur", lambda f, i, j: fur(r))
-    paint("mangy", lambda f, i, j: fur(r) if r.random() < 0.45 else shade(TAIL_FLESH, 0.75 + r.random() * 0.35))
-    paint("flesh", lambda f, i, j: shade(TAIL_FLESH, 0.7 + r.random() * 0.35) if r.random() < 0.85 else shade(RAW, 0.9))
-    # bone: pale vertebrae, a dark ring between each
-    paint("bone", lambda f, i, j: shade(TAIL_BONE, 0.55) if f in ("left", "right") and i == 1 else shade(TAIL_BONE, 0.85 + r.random() * 0.2))
-    paint("char", lambda f, i, j: shade(TAIL_CHAR, 0.7 + r.random() * 0.7) if r.random() < 0.9 else (120, 40, 20))
-    paint("rag", lambda f, i, j: shade(RAG, 0.7 + r.random() * 0.3) if r.random() < 0.85 else shade(BLOOD, 1.2))
-    # a cut end: fur round the sides, the back face (the end, +z) raw with the bone in the middle
-    paint("cut", lambda f, i, j: (TAIL_BONE if (i, j) == (0, 1) else shade(RAW, 0.8 + r.random() * 0.3)) if f == "back" else fur(r))
-    paint("strand", lambda f, i, j: shade(TAIL_FLESH, 0.6 + r.random() * 0.3))
-    paint("splinter", lambda f, i, j: shade(TAIL_BONE, 0.85 + r.random() * 0.2) if f != "back" else shade(RAW, 0.9))
+    img = Image.new("RGBA", TAIL_TEXTURE)
+    for name, base in (("fur", DEAD_FUR), ("mangy", DEAD_FUR), ("flesh", TAIL_FLESH),
+                       ("bone", TAIL_BONE), ("char", TAIL_CHAR), ("rag", RAG),
+                       ("cut", DEAD_FUR), ("strand", TAIL_FLESH), ("splinter", TAIL_BONE)):
+        for face, (u, v, w, h) in faces(*TAIL_PARTS[name]).items():
+            for x in range(w):
+                for y in range(h):
+                    c = base
+                    if name == "mangy" and x+y < 2:
+                        c = TAIL_FLESH
+                    elif name == "bone" and face in ("left", "right") and x == 1:
+                        c = shade(base, 0.55)
+                    elif name in ("cut", "splinter", "flesh") and face == "back":
+                        c = TAIL_BONE if name == "cut" and (x, y) == (0, 1) else RAW
+                    elif name in ("char", "rag") and face == "right" and y == 0:
+                        c = BLOOD
+                    img.putpixel((u+x, v+y), lit(c, face, x, y, w, h) + (255,))
     return img
 
 
