@@ -4148,3 +4148,14 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - The crosshair shows over the shoulder and sits where your aim lands.
 - The view pulls in at walls, and your body turns see-through when the camera is right on top of you.
 - Stands aside when Shoulder Surfing Reloaded is installed.
+
+## 0.8.59 (2026-12-12): Execution camera (#3203)
+
+- Your executions, and one done to you, are filmed in cuts round you instead of from behind your back:
+  - a wide shot from the side for the grab and wind-up;
+  - a close shot on each blow, pushed in a little as it lands;
+  - a low shot from behind the one taken, looking up at you, for what comes after.
+- The HUD clears and black bars slide in while it plays.
+- A shot that would sit inside a wall is taken from the other side, or else from over your shoulder.
+- On by default; switch it with Execution Camera in the ] wheel's Skills slice, beside Sprint Widening.
+- Built; not played.
