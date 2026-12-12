@@ -24,6 +24,7 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -49,6 +50,11 @@ public final class NetRender {
 	/** Draped net: ticks to cinch tight on impact, strand/rim thickness (blocks). */
 	private static final float CINCH_TICKS = 7.0F;
 	private static final double DRAPE_STRAND = 0.015, DRAPE_RIM_THICK = 0.024;
+	/** A heave jerks the draped net out for this many ticks: it bulges, its hem lifts and its strands shake by these. */
+	private static final float JERK_TICKS = 6.0F;
+	private static final double JERK_BULGE = 0.07, JERK_LIFT = 0.06, JERK_SWAY = 0.05;
+	/** A beast in Rogues' spell net thrashes about this often (ticks, give or take half). */
+	private static final int THRASH_BEAT = 18;
 	/** Tube cross-section sides (4 gives a crisp 3D cord at low vertex cost). */
 	private static final int TUBE_SIDES = 4;
 	/** Render range for draped nets (blocks). */
@@ -199,16 +205,42 @@ public final class NetRender {
 				}
 			}
 			float age = Math.max(0.0F, (now - caughtAt) + partialTick);
+			float jerk = jerk(living, now, partialTick);
 			Vec3 base = living.getPosition(partialTick).subtract(camera);
 			int light = LightCoordsUtil.getLightCoords(level, BlockPos.containing(living.getX(), living.getY(0.5), living.getZ()));
 			boolean firstPersonSelf = living == mc.player && cameraState.isFirstPerson;
-			submitDraped(context.poseStack(), context.submitNodeCollector(), base, living.getBbWidth(), living.getBbHeight(), age, light, firstPersonSelf);
+			submitDraped(context.poseStack(), context.submitNodeCollector(), base, living.getBbWidth(), living.getBbHeight(), age, light, firstPersonSelf, jerk);
 		}
+	}
+
+	/**
+	 * How hard the net on {@code living} is jerking just now, 0 to 1: it snaps out on a heave ({@link Nets#HEAVED_AT}, a
+	 * player's or a netted NPC's thrash) and settles over {@link #JERK_TICKS}. A beast in Rogues' spell net, which the server
+	 * doesn't time, thrashes on its own beat.
+	 */
+	private static float jerk(LivingEntity living, long now, float partialTick) {
+		Long heavedAt = living.getAttached(Nets.HEAVED_AT);
+		float since;
+		if (heavedAt != null) {
+			since = (now - heavedAt) + partialTick;
+		} else if (!(living instanceof Player) && living.getAttached(Nets.NETTED_AT) == null) {
+			long beat = THRASH_BEAT + Math.floorMod(living.getId(), THRASH_BEAT / 2);
+			since = Math.floorMod(now + living.getId() * 7L, beat) + partialTick;
+		} else {
+			return 0.0F;
+		}
+		return since < 0.0F || since >= JERK_TICKS ? 0.0F : 1.0F - since / JERK_TICKS;
 	}
 
 	/** Draws a draped, weighted diamond-weave rope net wrapped around an entity's bounding box. */
 	public static void submitDraped(PoseStack poseStack, SubmitNodeCollector collector, Vec3 base,
 		float bbWidth, float bbHeight, float age, int light, boolean firstPersonSelf) {
+		submitDraped(poseStack, collector, base, bbWidth, bbHeight, age, light, firstPersonSelf, 0.0F);
+	}
+
+	/** As above, with the net jerking out by {@code jerk} (0 to 1) from a heave against it. */
+	public static void submitDraped(PoseStack poseStack, SubmitNodeCollector collector, Vec3 base,
+		float bbWidth, float bbHeight, float age, int light, boolean firstPersonSelf, float jerk) {
 		float cinchT = Mth.clamp(age / CINCH_TICKS, 0.0F, 1.0F);
 		float cinch = 1.0F - (1.0F - cinchT) * (1.0F - cinchT) * (1.0F - cinchT);
 		double baseRadius = Math.max(0.32, bbWidth * 0.56);
@@ -216,10 +248,10 @@ public final class NetRender {
 		double cinchExpand = Mth.lerp(cinch, 1.38F, 1.0F);
 		double cinchLift = Mth.lerp(cinch, 0.42F, 0.0F);
 		// Subtle struggle/breathing pulse once cinched
-		double pulse = 1.0 + 0.022 * Math.sin(age * 0.34);
+		double pulse = 1.0 + 0.022 * Math.sin(age * 0.34) + JERK_BULGE * jerk;
 
 		int topRing = firstPersonSelf ? Math.max(2, DRAPE_RINGS / 2) : DRAPE_RINGS;
-		double yBottom = height * 0.06 + cinchLift * 0.35;
+		double yBottom = height * 0.06 + cinchLift * 0.35 + JERK_LIFT * jerk;
 		double yTop = height * (firstPersonSelf ? 0.56 : 0.88) + cinchLift;
 
 		// Precompute ring points for clockwise (+1) and counter-clockwise (-1) helical diamond strands
@@ -233,8 +265,8 @@ public final class NetRender {
 			double rad = drapeRadius(baseRadius, frac, cinchExpand, pulse);
 			for (int s = 0; s < DRAPE_STRANDS; s++) {
 				double baseAngle = s * Math.PI * 2.0 / DRAPE_STRANDS;
-				cw[s][r] = drapePoint(base, y, rad, baseAngle + r * twistPerRing, frac, age);
-				ccw[s][r] = drapePoint(base, y, rad, baseAngle - r * twistPerRing, frac, age);
+				cw[s][r] = drapePoint(base, y, rad, baseAngle + r * twistPerRing, frac, age, jerk);
+				ccw[s][r] = drapePoint(base, y, rad, baseAngle - r * twistPerRing, frac, age, jerk);
 			}
 		}
 
@@ -245,9 +277,9 @@ public final class NetRender {
 		double collarRad = drapeRadius(baseRadius, 1.0, cinchExpand, pulse);
 		for (int i = 0; i < DRAPE_RIM; i++) {
 			double a = i * Math.PI * 2.0 / DRAPE_RIM;
-			hem[i] = drapePoint(base, yBottom, hemRad, a, 0.0, age);
+			hem[i] = drapePoint(base, yBottom, hemRad, a, 0.0, age, jerk);
 			if (collar != null) {
-				collar[i] = drapePoint(base, yTop, collarRad, a, 1.0, age);
+				collar[i] = drapePoint(base, yTop, collarRad, a, 1.0, age, jerk);
 			}
 		}
 
@@ -286,8 +318,8 @@ public final class NetRender {
 		return baseRadius * profile * cinchExpand * pulse;
 	}
 
-	private static Vec3 drapePoint(Vec3 base, double y, double rad, double angle, double frac, float age) {
-		double sway = (1.0 - frac) * 0.025 * Math.sin(age * 0.22 + angle * 2.0);
+	private static Vec3 drapePoint(Vec3 base, double y, double rad, double angle, double frac, float age, float jerk) {
+		double sway = (1.0 - frac) * (0.025 * Math.sin(age * 0.22 + angle * 2.0) + JERK_SWAY * jerk * Math.sin(age * 1.9 + angle * 3.0));
 		return base.add(Math.cos(angle) * (rad + sway), y, Math.sin(angle) * (rad + sway));
 	}
 
