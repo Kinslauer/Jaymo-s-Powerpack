@@ -55,8 +55,10 @@ import org.jspecify.annotations.Nullable;
  * from a few blocks off (vanilla's leap, which Powers tells with a gold glint and makes unblockable); one hurt calls the rest
  * of its pack onto whoever did it, and the pack keeps close to its leader.
  *
- * <p><b>Knitting back.</b> Brought low ({@link #KNIT_AT} of its health) but not killed, it drops where it stands and wrenches
- * its bones back into place over {@link #KNIT_TICKS}, then gets up mended ({@link #KNIT_TO}). It won't if it is burning or
+ * <p><b>Knitting back.</b> Brought low ({@link #KNIT_AT} of its health) but not killed, it is knocked down and wrenches its
+ * bones back into place while it lies, then gets up mended ({@link #KNIT_TO}). With Jaymo's Kitchen it goes down as a ragdoll,
+ * thrown away from the blow with its limbs flailing, and mends once it has got up ({@link GnawerRagdoll}); without, it drops
+ * where it stands for {@link #KNIT_TICKS}. It won't if it is burning or
  * dusted with the hunters' stopper ({@link PowersCompat#unhealed}), fire or the dust during it stops it, and a blow while it
  * lies there can finish it. At most {@link #KNITS_MOST} times in its life.
  */
@@ -75,6 +77,13 @@ public class GraveGnawer extends Monster implements GeoEntity {
 	/** Knitting back: below this share of its health, for this long (ticks), mended to this share, at most this often. */
 	static final float KNIT_AT = 0.3F, KNIT_TO = 0.6F;
 	static final int KNIT_TICKS = 70, KNITS_MOST = 2;
+	/**
+	 * Knocked down as a ragdoll: thrown this fast away from the blow and up (blocks a tick); its limbs flung about this
+	 * hard every other tick for the first {@link #FLAIL_TICKS}, weakening, then twitching till {@link #TWITCH_TICKS}; up and
+	 * mended by {@link #DOWN_MOST} whatever.
+	 */
+	static final double KNOCK_FLAT = 0.45, KNOCK_LIFT = 0.35, FLAIL = 0.28, TWITCH = 0.09;
+	static final int FLAIL_TICKS = 18, TWITCH_TICKS = 50, DOWN_MOST = 240;
 
 	static final EntityDataAccessor<Boolean> FEEDING = SynchedEntityData.defineId(GraveGnawer.class, EntityDataSerializers.BOOLEAN);
 	static final EntityDataAccessor<Boolean> KNITTING = SynchedEntityData.defineId(GraveGnawer.class, EntityDataSerializers.BOOLEAN);
@@ -82,6 +91,9 @@ public class GraveGnawer extends Monster implements GeoEntity {
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private final RawAnimation idle, walk, run, feed, knit, attack, lunge, roar;
 	private int knitTicks, knits;
+	/** Knocked down as Kitchen's ragdoll (not its own lying-down), and how long since. */
+	private boolean ragdolled;
+	private int downTicks;
 	private @Nullable BlockPos nestPos;
 
 	public GraveGnawer(EntityType<? extends GraveGnawer> type, Level level) {
@@ -212,6 +224,7 @@ public class GraveGnawer extends Monster implements GeoEntity {
 			// fire or the stopper's dust and the bones won't take
 			if (this.isOnFire() || PowersCompat.unhealed(this)) {
 				this.knitTicks = 0;
+				this.ragdolled = false;
 				this.entityData.set(KNITTING, false);
 				return;
 			}
@@ -219,12 +232,30 @@ public class GraveGnawer extends Monster implements GeoEntity {
 				level.playSound(null, this.blockPosition(), SoundEvents.SKELETON_STEP, this.getSoundSource(), 0.8F, 0.5F + this.random.nextFloat() * 0.3F);
 				level.sendParticles(PowersCompat.blood(0x4A1A12, 1.0F), this.getX(), this.getY() + 0.4, this.getZ(), 3, 0.3, 0.2, 0.3, 0.0);
 			}
-			if (--this.knitTicks == 0) {
-				this.entityData.set(KNITTING, false);
-				this.setHealth(Math.max(this.getHealth(), this.getMaxHealth() * KNIT_TO));
-				this.playSound(SoundEvents.ZOMBIE_INFECT, 1.0F, 0.6F);
+			if (this.ragdolled) {
+				// thrown down limp: it flails as it goes, twitches as the bones take, and mends once it has got up
+				this.downTicks++;
+				if (this.downTicks <= FLAIL_TICKS && this.downTicks % 2 == 0) {
+					GnawerRagdoll.thrash(this, FLAIL * (1.0 - 0.6 * this.downTicks / FLAIL_TICKS));
+				} else if (this.downTicks <= TWITCH_TICKS && this.downTicks % 8 == 4) {
+					GnawerRagdoll.thrash(this, TWITCH);
+				}
+				if ((this.downTicks > 2 && !GnawerRagdoll.down(this)) || this.downTicks >= DOWN_MOST) {
+					this.mend();
+				}
+			} else if (--this.knitTicks == 0) {
+				this.mend();
 			}
 		}
+	}
+
+	/** Its bones knit: up, and back to {@link #KNIT_TO} of its health. */
+	private void mend() {
+		this.knitTicks = 0;
+		this.ragdolled = false;
+		this.entityData.set(KNITTING, false);
+		this.setHealth(Math.max(this.getHealth(), this.getMaxHealth() * KNIT_TO));
+		this.playSound(SoundEvents.ZOMBIE_INFECT, 1.0F, 0.6F);
 	}
 
 	@Override
@@ -234,8 +265,12 @@ public class GraveGnawer extends Monster implements GeoEntity {
 			&& !this.isOnFire() && !PowersCompat.unhealed(this) && !source.is(net.minecraft.tags.DamageTypeTags.IS_FIRE)) {
 			this.knits++;
 			this.knitTicks = KNIT_TICKS;
-			this.entityData.set(KNITTING, true);
 			this.getNavigation().stop();
+			this.downTicks = 0;
+			this.ragdolled = GnawerRagdoll.throwDown(this, source.getSourcePosition(), KNOCK_FLAT, KNOCK_LIFT);
+			if (!this.ragdolled) {
+				this.entityData.set(KNITTING, true);
+			}
 			this.playSound(SoundEvents.SKELETON_HURT, 1.0F, 0.5F);
 		}
 		if (hurt && this.isAlive() && source.getEntity() instanceof LivingEntity by) {
