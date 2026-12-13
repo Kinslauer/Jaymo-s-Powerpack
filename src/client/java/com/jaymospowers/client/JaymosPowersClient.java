@@ -101,6 +101,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		AfkCinematicFishing.init();
 		com.jaymospowers.client.bits.Mentions.init();
 		com.jaymospowers.client.bits.ItemShareClient.init();
+		com.jaymospowers.client.bits.TooltipInspect.init();
 		com.jaymospowers.client.bits.PullApartClient.init();
 		com.jaymospowers.client.bits.BurningBodies.init();
 		// the Verdant World's sky: the blue giant and its ring
