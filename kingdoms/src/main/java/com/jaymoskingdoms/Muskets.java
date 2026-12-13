@@ -137,11 +137,15 @@ final class Muskets {
 			return;
 		}
 		long now = level.getGameTime();
+		if ((folk.tickCount + folk.getId()) % EarlyGuns.CHECK == 0 && folk.hasLineOfSight(foe)) {
+			// (ShotSense) held in sight through the reload too, for a steadier shot
+			ShotSense.see(folk, foe, now);
+		}
 		if (now < NEXT.getOrDefault(folk, 0L)) {
 			return;
 		}
 		double d = folk.distanceTo(foe);
-		if (d < NEAREST || d > FURTHEST || !folk.hasLineOfSight(foe) || !MobCombat.aimed(level, folk, foe)) {
+		if (d < NEAREST || d > FURTHEST || !folk.hasLineOfSight(foe) || ShotSense.friendInLine(level, folk, foe) || !MobCombat.aimed(level, folk, foe)) {
 			return;
 		}
 		int wait = FrontierPerks.reload(folk, RELOAD) + level.getRandom().nextInt(JITTER);
@@ -172,7 +176,7 @@ final class Muskets {
 		if (!RangedTactics.active(folk)) {
 			folk.getNavigation().stop();
 		}
-		Projectile.spawnProjectileUsingShoot(ball, level, ItemStack.EMPTY, dx, dy + flat * 0.02, dz, SPEED, SPREAD);
+		Projectile.spawnProjectileUsingShoot(ball, level, ItemStack.EMPTY, dx, dy + flat * 0.02, dz, SPEED, SPREAD * ShotSense.spread(folk, foe, FURTHEST));
 		// black powder: heard far, even when the ball is an arrow without WeaponMod (Hearing)
 		Hearing.fired(level, ball);
 		Vec3 muzzle = folk.getEyePosition().add(new Vec3(dx, dy, dz).normalize().scale(1.1));

@@ -77,8 +77,8 @@ public final class Gouges {
 	private static final Map<Model<?>, Rig> RIGS = Collections.synchronizedMap(new WeakHashMap<>());
 	private static final Map<Model<?>, Boolean> RIG_MODELS = Collections.synchronizedMap(new WeakHashMap<>());
 
-	/** A body's chunks and the cut-face look of its insides. */
-	public record Gouged(List<WoundMarks.Mark> gouges, Dismembered.CutKind kind, int lost) {
+	/** A body's chunks, where its skull is caved in ({@link SkullCrush}), and the cut-face look of its insides. */
+	public record Gouged(List<WoundMarks.Mark> gouges, List<WoundMarks.Mark> crushes, Dismembered.CutKind kind, int lost) {
 	}
 
 	/**
@@ -104,15 +104,16 @@ public final class Gouges {
 
 	/** From every living renderer's extractRenderState: the chunks taken out of {@code entity}. */
 	public static void extract(LivingEntity entity, EntityRenderState state) {
-		List<WoundMarks.Mark> gouges = WoundMarks.gouges(entity);
+		List<WoundMarks.Mark> gouges = WoundMarks.gouges(entity), crushes = WoundMarks.crushes(entity);
 		Integer lost = state.getData(Dismembered.MISSING);
-		state.setData(KEY, gouges.isEmpty() || hidden() ? null : new Gouged(gouges, Dismembered.resolveEntity(entity), lost == null ? 0 : lost));
+		state.setData(KEY, gouges.isEmpty() && crushes.isEmpty() || hidden() ? null
+			: new Gouged(gouges, crushes, Dismembered.resolveEntity(entity), lost == null ? 0 : lost));
 	}
 
 	/** A corpse's chunks, on the render state of the body it's drawn as (Kitchen's corpse hook). */
 	public static void corpse(Entity corpse, EntityRenderState state, int lost) {
-		List<WoundMarks.Mark> gouges = WoundMarks.corpseGouges(corpse);
-		state.setData(KEY, gouges.isEmpty() || hidden() ? null : new Gouged(gouges, Dismembered.resolveCorpse(corpse), lost));
+		List<WoundMarks.Mark> gouges = WoundMarks.corpseGouges(corpse), crushes = WoundMarks.corpseCrushes(corpse);
+		state.setData(KEY, gouges.isEmpty() && crushes.isEmpty() || hidden() ? null : new Gouged(gouges, crushes, Dismembered.resolveCorpse(corpse), lost));
 	}
 
 	private static boolean hidden() {
@@ -148,6 +149,7 @@ public final class Gouges {
 				}
 			}
 		}
+		SkullCrush.punch(root, gouged);
 	}
 
 	/** True for the models that draw the pits (posed from their parent model, never punched or hidden themselves). */
@@ -160,6 +162,7 @@ public final class Gouges {
 		if (!HOLES.isEmpty()) {
 			HOLES.clear();
 		}
+		SkullCrush.clear();
 	}
 
 	/**
@@ -171,6 +174,10 @@ public final class Gouges {
 			for (ModelPart.Polygon polygon : cube.polygons) {
 				put(pose, buffer, polygon, light, overlay, color);
 			}
+			return true;
+		}
+		// (a crushed skull is drawn whole by SkullCrush, a hole in the same box with it)
+		if (SkullCrush.emit(cube, pose, buffer, light, overlay, color)) {
 			return true;
 		}
 		if (HOLES.isEmpty()) {
@@ -197,7 +204,7 @@ public final class Gouges {
 		return true;
 	}
 
-	private static void put(PoseStack.Pose pose, VertexConsumer buffer, ModelPart.Polygon polygon, int light, int overlay, int color) {
+	static void put(PoseStack.Pose pose, VertexConsumer buffer, ModelPart.Polygon polygon, int light, int overlay, int color) {
 		Matrix4f matrix = pose.pose();
 		Vector3f scratch = new Vector3f();
 		Vector3f normal = pose.transformNormal(polygon.normal(), scratch);
@@ -470,7 +477,7 @@ public final class Gouges {
 	 * The parts holed with {@code main} for a chunk on {@code limb}: it and what lies over it (a sleeve, a jacket, a hat, the
 	 * parts below it that sit right on it), so a layer drawn over the skin doesn't cover the hole.
 	 */
-	private static List<ModelPart> holed(ModelPart root, ModelPart main, int limb) {
+	static List<ModelPart> holed(ModelPart root, ModelPart main, int limb) {
 		List<ModelPart> parts = new ArrayList<>(4);
 		parts.add(main);
 		for (ModelPart below : main.getAllParts()) {
@@ -544,6 +551,9 @@ public final class Gouges {
 		@Nullable Model<EntityRenderState> model;
 		final ModelPart[] mains = new ModelPart[6];
 		final ModelPart[][] slots = new ModelPart[6][];
+		/** The head copy's crater inside ({@link SkullCrush}), and the part holding it. */
+		@Nullable ModelPart crushPart;
+		final SkullCrush.InnerCube crushInner = new SkullCrush.InnerCube();
 
 		/** The limb bits by index: the trunk, then the head and limbs. */
 		static final int[] LIMBS = {0, Dismember.HEAD, Dismember.RIGHT_ARM, Dismember.LEFT_ARM, Dismember.RIGHT_LEG, Dismember.LEFT_LEG};
@@ -622,6 +632,12 @@ public final class Gouges {
 					children.put("jaymospowers_gouge_" + k, slot);
 				}
 				rig.slots[node.slotsFor] = slots;
+				if (LIMBS[node.slotsFor] == Dismember.HEAD) {
+					ModelPart crush = new ModelPart(List.of(rig.crushInner), Map.of());
+					crush.visible = false;
+					rig.crushPart = crush;
+					children.put("jaymospowers_skull_crush", crush);
+				}
 			}
 			ModelPart part = new ModelPart(List.of(), children);
 			part.setInitialPose(node.source.getInitialPose());
@@ -644,6 +660,9 @@ public final class Gouges {
 				}
 			}
 			ModelPart root = parent.root();
+			if (this.crushPart != null) {
+				this.crushPart.visible = SkullCrush.prepare(this.crushInner, SkullCrush.crushed(root, gouged), this.mains[indexOf(Dismember.HEAD)]);
+			}
 			int[] used = new int[LIMBS.length];
 			for (WoundMarks.Mark gouge : gouged.gouges()) {
 				int limb = limb(gouge);

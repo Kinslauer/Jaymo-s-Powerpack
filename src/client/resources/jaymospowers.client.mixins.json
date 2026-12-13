@@ -131,6 +131,7 @@
 		"DismemberLivingEntityRendererMixin",
 		"DismemberModelFeatureRendererMixin",
 		"DismemberGeoEntityRendererMixin",
+		"SkullCrushGeoBoneMixin",
 		"DownedGeoEntityRendererMixin",
 		"DownedLivingEntityRendererMixin",
 		"DownedModelFeatureRendererMixin",

@@ -14934,3 +14934,36 @@ From deep space, a warm orange band now runs along home's line between day and n
 Classes: HighSkyClient (`sunset`, used by the land, clouds and halo).
 
 Not tested in game: how wide and strong the band looks (SUNSET_WIDE and SUNSET_MOST are guesses), and that the band sits on the same line as the day/night shading.
+
+## 0.34.10 (2026-12-13): future gunners fight by distance and sense - bands, strafing, aim, friends downrange, flanking, hearing, squads (#3340)
+
+- **A range for each gun** (Dege, 2026-12-13, after TaCZ Hostiles and TaCZ Simple Enemy: ideas only, our own code): the future's gunners (the armed dead, echoes, survivors, androids) fight from the distance their gun suits: shotgun 3 to 10 blocks, pistol 5 to 16, SMG 6 to 18, rifle 10 to 30, machine gun 14 to 34, sniper 24 to 56. Too far or too close, they walk to a spot in that band with a clear shot, only along a path that exists (before: one distance for every gun, 6 to 18 blocks, and a straight-line back-off into walls).
+- **Strafing**: in their band they sidestep while they aim, changing sides every 1 to 2 seconds. Snipers and machine gunners stay planted.
+- **Aim**: a shot strays more far off and less up close, tightens the longer a gunner has held you in sight, and strays more while it walks or just after it's hurt. The dead still aim badly.
+- **Friends downrange**: before a burst a gunner looks down its line and holds fire, stepping aside, while a friend (its own kind, its team, or one fighting the same foe) stands in it. Friendly fire is still possible: a friend who steps in mid-burst, or a stray, is hit.
+- **Losing sight**: a gunner holds a moment, then goes round one side of where it last saw you, and only then comes straight on (before: straight at you at once).
+- **Hearing gunshots**: a gunner with nobody to fight hears a shot (a player's TaCZ gun, or another gunner's) within 48 blocks, 16 with a suppressor, and goes to look where it came from.
+- **A sight cone**: a gunner only takes up a foe in front of it (180 degrees), unless they're within 4 blocks, hurt it, were heard, or a squadmate is already on them. Once it has them it keeps them all round.
+- **Squads**: a gunner that can see its foe calls its own kind within 16 blocks, and they come to where it saw them.
+- **Near misses**: a bullet passing within 1.5 blocks of a gunner in a fight sends it to cover and spoils its next burst, as a hit does.
+- **Reloads and sidearms**: a gunner with no shot and a magazine under a third full reloads then (topping the magazine up). Two in five with a long gun carry a pistol at the belt, drawn with one magazine when the long gun runs dry, before they fall back on their fists.
+- `FutureTactics`, `FutureSenses` (new), `FutureGuns`, `FutureCover`, `MuzzleFlash`, `FutureSurvivors` and `FutureAndroids` (they turn to a foe only once they've noticed it). The mechs' and Omens' cannons move and aim as before.
+- Built by the PR checks only (the cloud blocks Fabric's maven); not played.
+
+## 0.34.11 (2026-12-13): skull crush - blunt blows cave skulls in, splintered and cracked (#3341)
+
+- **Crushed skulls** (Dege): a hard blunt blow to the head (a mace, a club or any blunt weapon from 4 health points,
+  anything blunt from 8: a fist, a fall, an anvil) caves the skull in where it landed, with bone chips and a crack. The
+  head is broken into cubes one skin pixel each: a ragged patch of skin is knocked out, a ring of bare, cracked bone
+  shows round a smaller hole in the skull, and the inside shows through it, deeper the harder the blow. Cracks run out
+  across the skin. A hat layer over the head is broken the same way. A helmet keeps most crushes off. Up to 3 on the
+  living (they mend as the head heals), 6 on a corpse; corpses keep the ones they died with and a heavy blunt blow on
+  one can cave its head in too.
+- GeckoLib mobs (a Kingdoms Imp) crush too: the head bone's biggest cube, and a hat cube the same size over it, are
+  drawn crushed in place of GeckoLib's own drawing, and the crater's inside is drawn on the head bone after. Their sides
+  are the model's own (front minus z), not turned by a rest pose. Their other painted marks are unchanged.
+- A head whose box isn't whole pixels is bent in instead, darker where it's deepest, with darker cracks. Nothing shows
+  with blood off or streamer safe on. The killing blow that crushes a head off outright is unchanged.
+- The cubes, layers and crater shape are ported from Player: voxel damage (MIT, licenses/LICENSE_player_voxel_damage).
+  `core.wounds.WoundMarks` (CRUSHES, CORPSE_CRUSHES), `client.SkullCrush`, `client.SkullCrushGeo` (`SkullCrushGeoBoneMixin`), `client.Gouges`.
+- Not built locally (this cloud can't reach the Fabric maven) and not played.
