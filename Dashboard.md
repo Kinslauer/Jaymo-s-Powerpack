@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-13 00:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-13 05:11). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,19 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3343 Townsfolk stop gathering on roofs: chimney fires and strolls keep to the ground (Kingdoms, 2026-12-13)
+- [ ] #3341 skull crush - blunt blows cave skulls in, splintered and cracked (Powers, 2026-12-13)
+- [ ] #3340 future gunners fight by distance and sense - bands, strafing, aim, friends downrange, flanking, hearing, squads (Powers, Kingdoms, 2026-12-13)
+- [ ] #3339 third-person guards: Entity Model Features paused under the stance and guard clips (Powers, Kitchen, 2026-12-13)
+- [ ] #3337 no more eating corpses raw (Kitchen, 2026-12-13)
+- [ ] #3336 Q throws: only solid things hurt, soft things fly short (Powers, 2026-12-13)
+- [ ] #3335 choke hold: held from behind, with what's in hand (Powers, Kingdoms, 2026-12-13)
+- [ ] #3334 Overheard words show as dots till you make them out (Kingdoms, 2026-12-13)
+- [ ] #3330 Sunset band on home from deep space (Powers, 2026-12-13)
+- [ ] #3329 clouds over home from deep space (Powers, 2026-12-13)
+- [ ] #3328 home's lights stand on real towns (Powers, 2026-12-13)
+- [ ] #3323 home's map shows explored land (Powers, 2026-12-13)
+- [ ] #3322 home's real land from deep space (Powers, 2026-12-13)
 - [ ] #3321 wounds: villagers see a player through the bleed-out coma (Powers, 2026-12-13)
 - [ ] #3320 wounds: Hold wound on the ] wheel (Powers, 2026-12-13)
 - [ ] #3319 downed: Bleeding out meter, pass out at 30% blood (Powers, 2026-12-13)
@@ -67,20 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3275 Wound hit sounds play in Kitchen; no parried packet warnings in the client log (Kitchen, 2026-12-12)
 - [ ] #3274 weapon stances from the manuals, dual wielding, blocks that bounce off into a bind (Powers, Kingdoms, Kitchen, 2026-12-12)
 - [ ] #3273 The bandits' roadside cart is a real Kitchen cart (Kingdoms, 2026-12-12)
-- [ ] #3272 getup options for players - dodge to your feet, guard, rising kicks (Kitchen, 2026-12-12)
-- [ ] #3271 Executions: Shift + attack in a fight, the scene only for the last foe (Powers, Kingdoms, Kitchen, 2026-12-12)
-- [ ] #3270 Tie hair gesture on the ] wheel (Powers, Kitchen, 2026-12-12)
-- [ ] #3269 red blows can be parried with tight timing; gunshots go through guards (Powers, Kingdoms, Kitchen, 2026-12-12)
-- [ ] #3268 struggle out of nets (Kingdoms, 2026-12-12)
-- [ ] #3267 executions: walk into place first (Powers, 2026-12-12)
-- [ ] #3266 Illager lines read properly in the talk box (Kingdoms, 2026-12-12)
-- [ ] #3264 Illagers greet an illager-born as one of their own (Kingdoms, 2026-12-12)
-- [ ] #3263 fewer blood runs down walls (Powers, 2026-12-12)
-- [ ] #3262 Grabs take man-sized mobs again (Powers, 2026-12-12)
-- [ ] #3261 stealth kills on sleepers - any side, bed and camp (Powers, Kingdoms, 2026-12-12)
-- [ ] #3260 The crosshair cue's dots form the blow's arrow (Powers, 2026-12-12)
-- [ ] #3259 Vanilla+ guard: blows at the edge of the guard cost wind too (Kitchen, 2026-12-12)
-- …and 1412 older ones.
+- …and 1425 older ones.
 
 ## Health
 
