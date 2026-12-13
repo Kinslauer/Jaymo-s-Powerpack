@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-13 09:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-13 09:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,11 +20,14 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3370 grab logging in the grapple - [grab] powers: lines for a mob that vanishes from your hands (Powers, Kitchen, 2026-12-13)
 - [ ] #3369 lighter plants - Interactive Foliage on Low, off in low-end mode (Powers, 2026-12-13)
+- [ ] #3368 ] wheel: the game tells you how to get the wheel back (Powers, 2026-12-13)
 - [ ] #3367 ] wheel: picked abilities keep their holds and Sneak (Powers, Kingdoms, 2026-12-13)
 - [ ] #3365 The launcher is Shift + attack, buffered (Powers, Kingdoms, 2026-12-13)
 - [ ] #3363 hang small animals by the tail: click to shake, hold to kill (Powers, Kitchen, 2026-12-13)
 - [ ] #3362 nanite swarm mends lost limbs, the cubes building them back (Powers, 2026-12-13)
+- [ ] #3361 The Decaying Kingdom: its king, the Withered Demon and the kingdom's stone (from Soulslike Weaponry) (Kingdoms, 2026-12-13)
 - [ ] #3360 Reincarnate goes black, then into the light (Powers, 2026-12-13)
 - [ ] #3359 A Fire Sorcerer's element reads Fire, not Fire Bolt (Kingdoms, 2026-12-13)
 - [ ] #3358 A great hall where a wealthy court feasts with its jester, and townhouses and guardhouses by the 5x5 method (Kingdoms, 2026-12-13)
@@ -77,10 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3306 a body sat against a wall stays sat while you loot it (Kitchen, 2026-12-12)
 - [ ] #3305 patron books found on the faithful and in chests, commandments taught aloud, and guarded services (Kingdoms, 2026-12-12)
 - [ ] #3304 Villagers act their lines (Kingdoms, 2026-12-12)
-- [ ] #3303 Grapple blows animate; held players strain against the hold (Powers, 2026-12-12)
-- [ ] #3302 The dead of Los Perrito (Powers, Kingdoms, 2026-12-12)
-- [ ] #3299 Lead foot switching (Hellish Quart pick) (Powers, Kitchen, 2026-12-12)
-- …and 1451 older ones.
+- …and 1454 older ones.
 
 ## Health
 
