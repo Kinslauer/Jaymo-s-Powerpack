@@ -92,6 +92,15 @@ public final class FieryCombatClient {
 		poseStack.rotate(Axis.YP.rotationDegrees(yaw));
 	}
 
+	/**
+	 * On a player's render state while a clip of ours plays on their model ({@link #overrides}, set by
+	 * {@code ParryPose#extract}): the stance, a guard on its line, a parry, a roll. Entity Model Features is paused for them
+	 * then ({@code PoseTakeover#posed}), with the per-player pause nothing lifts, as for our own poses: EMF's own pauses (its
+	 * one for Player Animation Library among them) Touch'n Motion can lift (see EmfCompat#hold). In Kitchen's copy a raised
+	 * guard in F5 showed only the game's plain held-item block, the same on every line (Dege's clip 2026-12-12 22-30-20).
+	 */
+	public static final RenderStateDataKey<Boolean> SHOWN = RenderStateDataKey.create(() -> "jaymospowers:fiery_shown");
+
 	/** Whether the old Java guard/stance should leave this player's model to the ported clip this frame. */
 	public static boolean overrides(Player player) {
 		Minecraft minecraft = Minecraft.getInstance();

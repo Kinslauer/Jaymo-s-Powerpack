@@ -94,8 +94,10 @@ public final class ParryPose {
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
 		if (entity instanceof net.minecraft.world.entity.player.Player player && FieryCombatClient.overrides(player)) {
 			state.setData(KEY, null);
+			state.setData(FieryCombatClient.SHOWN, Boolean.TRUE);
 			return;
 		}
+		state.setData(FieryCombatClient.SHOWN, null);
 		state.setData(KEY, parry(entity, partialTicks));
 	}
 
