@@ -1,6 +1,0 @@
-# home's real land from deep space
-- **Home from deep space**: home's ball now shows your world's real land and seas instead of the painted picture. The world's middle is the top of the ball and the land lies the same way flying up and coming back down go, so the land you left is right under you. Hills are lightly shaded, seas get darker the deeper they are, cold and high ground is snowy, and the rest of the ball (past where the way down reaches, and its underside) is deep ocean. Its air glow, day and night side and city lights stay as they were.
-- The map is 256 across, made once per world in the background when the world loads (no chunks are made for it) and kept in the world's folder (`jaymospowers/home_map.bin`); each player gets it on joining. The painted ball shows until it arrives.
-- The way of reading the world and the map's colours are borrowed from Cubism (MIT, Coolpick); credit in `licenses/cubism`.
-- Classes: `HomeMap` (new: sampling, keeping, sending), `HomeMapClient` (new: the texture), `HighSkyClient` (draws it on the ball), `SpaceFlight`, `SpaceFlightClient` (hook it up).
-- Built by the PR checks; not played. Unchecked: how long the map takes on a slow machine, whether the colours look right, and the land's line-up with where you fly out.
