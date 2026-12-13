@@ -132,7 +132,7 @@ public final class ParryPose {
 			return;
 		}
 		PoseBlend.Track track = BLEND.track(id, on, 0.0F, SPEED);
-		if (track == null) {
+		if (track == null || SwingElbows.attacking(state)) {
 			return;
 		}
 		if (!on) {

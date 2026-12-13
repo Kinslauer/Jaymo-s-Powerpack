@@ -1,7 +1,6 @@
 package com.jaymospowers.client.compat;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.client.CrouchPose;
 import com.jaymospowers.core.Meditate;
 import com.jaymospowers.core.wounds.Tending;
 import com.zigythebird.playeranim.animation.PlayerAnimResources;
@@ -228,12 +227,12 @@ final class TakeASeatPal {
 		return GROUND;
 	}
 
-	/** Kneeling: the low crouch held still (the whole body), or tending someone (the hands stay ours, at their work). */
+	/** Only tending uses this layer. The low crouch keeps its own joints throughout the descent and rise. */
 	private static @Nullable Play kneelPose(Player player) {
 		Tending.Tend tend = player.getAttached(Tending.TEND);
 		if (tend != null && tend.target() != Tending.GROUND_DRINK) {
 			return new Play(KNEESITTING, true);
 		}
-		return CrouchPose.kneeling(player.getId()) ? new Play(KNEESITTING, false) : null;
+		return null;
 	}
 }

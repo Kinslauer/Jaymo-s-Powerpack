@@ -139,7 +139,7 @@ public class RedstoneGolem extends ActingMonster implements GeoEntity {
 		this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 12.0F));
 		this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
 		this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
+		this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 0, true, false,
 			(target, level) -> level.getDifficulty() != Difficulty.PEACEFUL));
 	}
 
@@ -153,7 +153,12 @@ public class RedstoneGolem extends ActingMonster implements GeoEntity {
 		LivingEntity target = this.getTarget();
 		if (this.acting()) {
 			this.getNavigation().stop();
-			if (target != null) {
+			if (target != null && target.isAlive()) {
+				// strike tests body yaw. Track the foe through the windup, then commit before the fists land.
+				if (this.acting("pound") && this.actionRun() < POUND_HIT - 4) {
+					this.lookAt(target, 20.0F, 0.0F);
+					this.setYBodyRot(this.getYRot());
+				}
 				this.getLookControl().setLookAt(target, 20.0F, 20.0F);
 			}
 			if (this.acting("pound") && this.actionRun() == POUND_HIT) {
@@ -174,11 +179,12 @@ public class RedstoneGolem extends ActingMonster implements GeoEntity {
 			this.getNavigation().moveTo(target, 1.0);
 			return;
 		}
-		if (d < ERUPT_RANGE && d > 4.0 && this.eruptCooldown <= 0) {
+		if (d < ERUPT_RANGE && d > POUND_REACH && this.eruptCooldown <= 0) {
 			this.eruptCooldown = ERUPT_COOLDOWN;
 			this.mark(level, target);
 			this.act("erupt", ERUPT_TICKS);
-		} else if (d < POUND_REACH) {
+		} else if (d <= POUND_REACH) {
+			this.getNavigation().stop();
 			this.act("pound", POUND_TICKS);
 		} else {
 			this.getNavigation().moveTo(target, 1.0);

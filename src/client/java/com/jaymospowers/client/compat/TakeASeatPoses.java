@@ -14,7 +14,7 @@ import net.minecraft.world.entity.Entity;
  * <li><b>Sitting</b> (the Sit key, a seat, meditating): the body plays Take a Seat's pose for where you are and what you
  * hold (a campfire or furnace you look at, a sword, axe, shovel or rod in hand, a seat, a fence, a bed, else the ground),
  * in place of our own ({@code MeditatePose}). Pressing the Sit key again goes round that pose's variants.</li>
- * <li><b>Kneeling</b> (the low crouch held still, and tending someone): the body plays Take a Seat's ground kneel
+ * <li><b>Kneeling</b> while tending someone: the body plays Take a Seat's ground kneel
  * ({@code kneesitting}, its first press) in place of ours. Tending keeps its own working hands.</li>
  * </ul>
  * Nothing of Take a Seat's is copied: its animations are played from the mod as installed, through the Player Animation
