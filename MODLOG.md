@@ -14855,3 +14855,9 @@ Not tested in game: how each finish looks with its blow.
 - **Coma care**: Kingdoms' villagers (and field medics) who come to tend a player lying in the coma after Bled dry now feed them, give them water and settle them where they lie, standing in for a friend's food, drink and bed. The player is told, and wakes when they choose with a hold of sneak. On the brink they already count as the revive and bind the cuts, so villagers now bring a bled-dry player all the way back.
 - `BleedComa` (`CARED` bit, `tended`), `Downed` (the revive tag on one in the coma), lang.
 - Built by CI; not played.
+
+## 0.34.0 (2026-12-13): wounds: Hold wound on the ] wheel (#3320)
+
+- **Hold wound**: a new slot on the ] wheel's Skills slice, shown while you have an open cut or a stump. Pick it (or tap ] after) and you press on your wounds until you pick it again or every cut has closed. Held, you bleed half as much: downed, the Bleeding out meter drains half as fast and the pool under you grows half as fast (and lying still halves it again); on your feet, a cut drips half as often and its bleeding hurts half as much. A line over the hotbar says when you start and stop.
+- `WoundHold` (new: synced HOLDING, the wheel's Toggle), hooks in `BleedOut` and `Bleeding`, `ActionWheelScreen` slot 50, lang.
+- Built by CI; not played. Holding costs nothing yet (your hands still work).
