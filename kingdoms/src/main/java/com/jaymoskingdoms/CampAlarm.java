@@ -12,10 +12,14 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -79,6 +83,17 @@ public final class CampAlarm {
 	static final int STEP_EVERY = 5;
 	/** Lines each (lang {@code talk.jaymoskingdoms.camp_alarm.<key>.<n>}). */
 	static final int RUN_LINES = 6, HORN_LINES = 6, CALM_LINES = 5;
+
+	/** Distinct alert sounds by camp kind ({@code tools/gen_camp_alarm_sounds.py}), each with multiple variants. */
+	static final Identifier BARBARIAN_SOUND_ID = JaymosKingdoms.id("camp_alarm.barbarian");
+	static final Identifier ORC_SOUND_ID = JaymosKingdoms.id("camp_alarm.orc");
+	static final Identifier GOBLIN_SOUND_ID = JaymosKingdoms.id("camp_alarm.goblin");
+	static final Holder<SoundEvent> BARBARIAN_SOUND = Registry.registerForHolder(
+		BuiltInRegistries.SOUND_EVENT, BARBARIAN_SOUND_ID, SoundEvent.createVariableRangeEvent(BARBARIAN_SOUND_ID));
+	static final Holder<SoundEvent> ORC_SOUND = Registry.registerForHolder(
+		BuiltInRegistries.SOUND_EVENT, ORC_SOUND_ID, SoundEvent.createVariableRangeEvent(ORC_SOUND_ID));
+	static final Holder<SoundEvent> GOBLIN_SOUND = Registry.registerForHolder(
+		BuiltInRegistries.SOUND_EVENT, GOBLIN_SOUND_ID, SoundEvent.createVariableRangeEvent(GOBLIN_SOUND_ID));
 
 	/** A camp's alarm: who's running with it (null once the horn's blown), who's struck the camp, when it went up. */
 	private static final class Alarm {
@@ -237,13 +252,25 @@ public final class CampAlarm {
 
 	// ---- the horn ---------------------------------------------------------------------------------------------------------
 
+	/** The camp's own alert sound: war horns for barbarians, heavy drums for orcs, frantic horn-and-clatter for goblins. */
+	static Holder<SoundEvent> alertSound(MinecraftServer server, Faction camp) {
+		String kind = Camps.kind(server, camp.id());
+		if (OrcCamps.KIND.equals(kind)) {
+			return ORC_SOUND;
+		}
+		if (GoblinVillages.KIND.equals(kind)) {
+			return GOBLIN_SOUND;
+		}
+		return BARBARIAN_SOUND;
+	}
+
 	private static void sound(ServerLevel level, Faction camp, Alarm a, Mob blower, long now) {
 		a.runner = null;
 		a.sounded = now;
 		a.lastFoe = now;
 		raiseHorn(blower, now);
-		level.playSound(null, blower.getX(), blower.getY(), blower.getZ(), SoundEvents.GOAT_HORN_SOUND_VARIANTS.get(5).value(), SoundSource.NEUTRAL,
-			HORN_VOLUME, 0.85F);
+		level.playSound(null, blower.getX(), blower.getY(), blower.getZ(), alertSound(level.getServer(), camp), SoundSource.NEUTRAL,
+			HORN_VOLUME, 0.96F + level.getRandom().nextFloat() * 0.08F);
 		Speech.say(level, blower, Component.translatable("talk.jaymoskingdoms.camp_alarm.horn." + level.getRandom().nextInt(HORN_LINES)), Speech.RED, 48.0);
 	}
 
