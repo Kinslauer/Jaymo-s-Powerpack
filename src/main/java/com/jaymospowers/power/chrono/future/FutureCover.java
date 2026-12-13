@@ -16,7 +16,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Cover for the future's gunners (the armed dead and the echoes, {@link FutureGuns}), Andy's Ragdolls and Cover picks: a gunner
  * that has just shot off a burst, or reloaded, goes down behind a wall or a block for as long as the gun takes to be ready, and
- * stands to lean out and shoot again a moment before; one that is shot at does the same for a short while. Where it stands
+ * stands to lean out and shoot again a moment before; one that is shot at, or that a bullet just misses, does the same for a short while. Where it stands
  * already is cover if something hides the crouching body from its foe but not the standing one; if not it looks a few blocks
  * round (a few lines cast, no wide scan), and keeps the spot it finds while the foe stays about where it was. The same craft as
  * Kingdoms' {@code RangedTactics} (the two mods don't share code).
@@ -62,6 +62,13 @@ final class FutureCover {
 			if (hit != null && hit.is(DamageTypeTags.IS_PROJECTILE)) {
 				duck(level, mob, foe, UNDER_FIRE);
 			}
+		}
+	}
+
+	/** A bullet just went past it ({@link FutureSenses#shot}): down for a little, as if it had been hit. */
+	static void nearMiss(ServerLevel level, Mob mob, LivingEntity foe) {
+		if (FutureGuns.held(mob) != null) {
+			duck(level, mob, foe, UNDER_FIRE);
 		}
 	}
 

@@ -108,18 +108,20 @@ public final class MuzzleFlash {
 
 	/** A shot from a TaCZ gun in someone's hands (a player's, mostly): the burst, for everyone. */
 	private static void playerShot(ServerLevel level, LivingEntity who, ItemStack gun) {
+		Vec3 aim = who.getLookAngle();
+		FutureGuns.Gun known = FutureGuns.BY_ID.get(TaczGuns.gunId(gun));
+		Vec3 eye = who.getEyePosition();
+		Vec3 end = level.clip(new net.minecraft.world.level.ClipContext(eye, eye.add(aim.scale(known == null ? GunGear.TRACER_RANGE : known.kind().range())),
+			net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, who)).getLocation();
+		// (Dege, 2026-12-13) the future's gunners hear it, a suppressed one less far, and duck one that goes by close
+		FutureSenses.shot(level, who, eye, end, silenced(gun));
 		// (our flintlocks have their own black-powder blast, armory/TaczFlintlocks)
 		if (silenced(gun) || TaczGuns.ours(gun)) {
 			return;
 		}
-		Vec3 aim = who.getLookAngle();
-		FutureGuns.Gun known = FutureGuns.BY_ID.get(TaczGuns.gunId(gun));
 		Vec3 muzzle = muzzle(who, aim, PLAYER_AHEAD, PLAYER_SIDE, PLAYER_DOWN);
 		flash(level, muzzle, aim, known == null ? UNKNOWN : size(known.kind()));
 		// a tracer's streak runs from the muzzle to whatever the shot meets
-		Vec3 eye = who.getEyePosition();
-		Vec3 end = level.clip(new net.minecraft.world.level.ClipContext(eye, eye.add(aim.scale(known == null ? GunGear.TRACER_RANGE : known.kind().range())),
-			net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, who)).getLocation();
 		GunGear.shot(level, gun, muzzle, end);
 	}
 
