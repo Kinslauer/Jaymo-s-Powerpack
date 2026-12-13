@@ -171,8 +171,10 @@ public class FittingScreen extends Screen {
 			ItemStack offer = this.menu.offers().get(o);
 			boolean limb = Prosthetics.kindOf(offer) != null;
 			Component label = offer.getHoverName();
-			if (!limb && !this.menu.fitPrice().getString().isEmpty()) {
-				label = Component.translatable("screen.jaymospowers.fitting.priced", label, this.menu.fitPrice());
+			// the Reactor Implant goes in for the Mad Tinkerer's own fee
+			Component fee = RigImplant.is(offer) ? this.menu.reactorPrice() : this.menu.fitPrice();
+			if (!limb && !fee.getString().isEmpty()) {
+				label = Component.translatable("screen.jaymospowers.fitting.priced", label, fee);
 			}
 			int ref = this.menu.refs().get(o);
 			FlatButton fit = addRenderableWidget(new Offer(x, y, w, 18, label, offer, b -> act(Fitting.FIT, ref)));

@@ -45,6 +45,9 @@ import org.jspecify.annotations.Nullable;
  * on themselves or another player. Their refinish uses up the metal ({@link Finish#material}).</li>
  * <li>A smith (Kingdoms' armourer, toolsmith or weaponsmith) or the Mad Tinkerer near the patient fits for coin: Kingdoms'
  * silver in the coin of the place ({@link #FIT_SILVER}...), emeralds without Kingdoms.</li>
+ * <li>The Reactor Implant (the chest slot) goes in and comes out only by the Mad Tinkerer, for his own fee to put it in
+ * ({@link RigImplant#fee}), or by a skilled hand; smiths leave it alone (Dege, 2026-12-13: "The rig implant should work
+ * through this system at the tinkerer").</li>
  * <li>Anyone else sees what's in, and may fit or take off a prosthetic (which anyone could already do by hand).</li>
  * </ul>
  * Where it opens (Dege: "the fitting can also be done from a bed or on downed or upright prone players"):
@@ -227,7 +230,8 @@ public final class Fitting {
 		boolean paid = session.mode() == Mode.PAID;
 		ServerPlayNetworking.send(viewer, new Open(patient.getId(), session.fitter(), session.mode().ordinal(), Implants.strain(patient),
 			Implants.limit(patient), stacks, states, refs, offers, paid ? price(viewer, FIT_SILVER, FIT_EMERALDS) : Component.empty(),
-			paid ? price(viewer, OUT_SILVER, OUT_EMERALDS) : Component.empty(), paid ? price(viewer, FINISH_SILVER, FINISH_EMERALDS) : Component.empty()));
+			paid ? price(viewer, OUT_SILVER, OUT_EMERALDS) : Component.empty(), paid ? price(viewer, FINISH_SILVER, FINISH_EMERALDS) : Component.empty(),
+			paid ? RigImplant.fee(viewer) : Component.empty()));
 	}
 
 	/** What {@code slot} shows on {@code patient}, and its state (into {@code state[0]}). */
@@ -313,7 +317,11 @@ public final class Fitting {
 				say(viewer, refused);
 				return;
 			}
-			if (!pay(viewer, session, FIT_SILVER, FIT_EMERALDS)) {
+			if (!reactorHands(viewer, session, fitter)) {
+				return;
+			}
+			if (session.mode() == Mode.PAID && !viewer.isCreative() && !RigImplant.payFee(viewer)) {
+				say(viewer, "message.jaymospowers.implant.poor", RigImplant.fee(viewer));
 				return;
 			}
 			RigImplant.implant(fitter, patient, stack);
@@ -351,6 +359,9 @@ public final class Fitting {
 		} else if (slot == ImplantSlot.CHEST && RigImplant.in(patient)) {
 			if (session.mode() == Mode.LOOK) {
 				say(viewer, "message.jaymospowers.implant.unskilled");
+				return;
+			}
+			if (!reactorHands(viewer, session, fitter)) {
 				return;
 			}
 			if (!pay(viewer, session, OUT_SILVER, OUT_EMERALDS)) {
@@ -410,6 +421,15 @@ public final class Fitting {
 			}
 		}
 		return 0;
+	}
+
+	/** Whether these hands may work a Reactor Implant: a skilled hand, creative, or the Mad Tinkerer; a smith may not (says so). */
+	private static boolean reactorHands(ServerPlayer viewer, Session session, LivingEntity fitter) {
+		if (session.mode() != Mode.PAID || fitter.entityTags().contains(com.jaymospowers.power.zfighter.ZFighterAndroid.TAG)) {
+			return true;
+		}
+		say(viewer, "message.jaymospowers.implant.reactor_tinkerer");
+		return false;
 	}
 
 	private static void hurt(ServerPlayer patient, Session session) {
@@ -503,10 +523,11 @@ public final class Fitting {
 	/**
 	 * Server to client: the menu. The patient and fitter (entity ids; the fitter -1 for the viewer), how it's paid
 	 * ({@link Mode}), the strain and its limit, each slot's item and state, what the viewer could fit (inventory index and
-	 * item), and the paid fitter's fees (empty when free).
+	 * item), and the paid fitter's fees (empty when free): to fit a part, take one out, refinish one, and put a Reactor
+	 * Implant in.
 	 */
 	public record Open(int patient, int fitter, int mode, int strain, int limit, List<ItemStack> slots, List<Integer> states, List<Integer> refs,
-		List<ItemStack> offers, Component fitPrice, Component outPrice, Component finishPrice) implements CustomPacketPayload {
+		List<ItemStack> offers, Component fitPrice, Component outPrice, Component finishPrice, Component reactorPrice) implements CustomPacketPayload {
 		public static final Type<Open> TYPE = new Type<>(JaymosPowers.id("implant_fitting"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Open> CODEC = StreamCodec.of((buf, o) -> {
 			buf.writeVarInt(o.patient);
@@ -527,6 +548,7 @@ public final class Fitting {
 			ComponentSerialization.STREAM_CODEC.encode(buf, o.fitPrice);
 			ComponentSerialization.STREAM_CODEC.encode(buf, o.outPrice);
 			ComponentSerialization.STREAM_CODEC.encode(buf, o.finishPrice);
+			ComponentSerialization.STREAM_CODEC.encode(buf, o.reactorPrice);
 		}, buf -> {
 			int patient = buf.readVarInt();
 			int fitter = buf.readVarInt();
@@ -548,7 +570,7 @@ public final class Fitting {
 				offers.add(ItemStack.STREAM_CODEC.decode(buf));
 			}
 			return new Open(patient, fitter, mode, strain, limit, slots, states, refs, offers, ComponentSerialization.STREAM_CODEC.decode(buf),
-				ComponentSerialization.STREAM_CODEC.decode(buf), ComponentSerialization.STREAM_CODEC.decode(buf));
+				ComponentSerialization.STREAM_CODEC.decode(buf), ComponentSerialization.STREAM_CODEC.decode(buf), ComponentSerialization.STREAM_CODEC.decode(buf));
 		});
 
 		@Override
