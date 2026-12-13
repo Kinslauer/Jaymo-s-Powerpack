@@ -24923,3 +24923,9 @@ Built in CI; not played.
 ## 0.20.6 (2026-12-13): Talking to captors and Scalebane sellswords (#3326)
 
 Shackled players can ask their guards about camp rules and confiscated gear, beg for food or water, bargain or shout for help. CaptorTalk and Hails replace ordinary villager social options while in chains. HailsClient lets you hail Scalebane archers, and those hired by your camp have their own replies. Built and checked dialogue keys. In-game testing is still pending.
+
+## 0.20.7 (2026-12-13): Raiders march and attack together (#3327)
+
+Camp raiders and vanilla illager waves march two abreast and form a line near the settlement. Against a single foe, the outer files spread out before the rush. A scout reaching town alone no longer starts the whole camp band looting. Blocked bands try alternate routes and hidden ambushes keep their own timing.
+
+Changed Raids and Formations, with RaidFormation and RaidFormationMixin coordinating the bands. Built and checked simulated movements. Live raids and terrain pathfinding still need playtesting.
