@@ -24981,3 +24981,33 @@ Changed Raids and Formations, with RaidFormation and RaidFormationMixin coordina
 - `Spots`, `SpotLife` (new), `Blueprint` (spots, read from DATA marks), `Buildings` (`Sketch.spot`, table seats, cookhouse and taverns), `JobHalls` (butchers), `CtovHalls`, `HordeTemplates`, `DntBuildings`, `TradeSigns` (spots kept), `WorkScenes`, `Meals`, `Bards`, `Routines`, `Cushions`.
 - Courtier and jester spots are read but not used yet: the great hall that marks them comes in the next patch.
 - Built by the PR checks only; not played.
+
+## 0.20.13 (2026-12-13): Buildings by the 5x5 method: a tavern with a back kitchen and a butcher's house with real rooms (#3352)
+
+- **The 5x5 method** (Dege, 2026-12-13, from a building video: "divide your building's footprint into sections of 5x5 blocks", outline with pillars first, stack and join the cubes, "easily add extensions"): a new way of drawing town buildings on a grid, a post every 4 blocks and a storey every 4. A building is cells, each a room or part of one. It goes up in the video's order: floors, posts and beams, walls between the posts (a window in each outside bay, a doorway between rooms), a gable over the top storey, a flat roof over a one-storey wing, then each room's furnishings and the spots its people use.
+- **Tavern** (13 x 13, two storeys, sometimes a store-room wing to 17 x 13): a taproom with tables, a hearth to sit by, and the bard's floor. Behind it are a bar with its barkeep, a kitchen with its cook at the smoker, and a ladder. Upstairs is a hall with a table and the stores, with five bedrooms off it.
+- **Butcher's house** (9 x 9, two storeys, sometimes a smoke-room wing to 13 x 9): a shop with the butcher behind the counter, a butchery with the block, the smoker and hooks, and a ladder up to the butcher's bedroom and store.
+- Mixed in with the old designs (Dege: "mix both"): from now on about half of a town's new taverns and butcher's shops are drawn this way, unless Dungeons and Taverns, CTOV or a pattern book already took that try. Standing buildings and ones under way keep their look. The tavern stays a tea house among the cherry trees.
+- `Modules` (new), `Buildings` (tavern and trade halls draw it when marked), `Planner` (marks the variant), `JobHalls` (`hook` shared).
+- Built by the PR checks only; not played.
+
+## 0.20.14 (2026-12-13): Gas lamps in the steam towns (#3356)
+
+- New block: the Gas Lamp, a blackened iron post with a glass lamp on top. It lights itself at dusk and goes out at dawn, each lamp on its own, so a street comes alight over a minute or two. It needs no fuel.
+- New steam towns line their streets with gas lamps, down both sides in turn, wherever the buildings leave room.
+- Craft one from a lantern over an iron ingot over polished blackstone.
+
+Built in CI; not played.
+
+## 0.20.15 (2026-12-13): Smiths fit brass implants for coin; Steady Nerves perk (#3353)
+
+- **Smiths fit parts**: an armourer, toolsmith or weaponsmith within 6 blocks fits, takes out and refinishes Jaymo's Powers' brass implants for coin, in the coin of the place (silver: 10 to fit, 4 to take out, 3 to refinish). Their Interact page has **Fit Parts**, which opens the fitting menu; sitting in a fitting chair or lying in a bed with a smith near opens it too.
+- **Steady Nerves** (Tinkerer tree, level 16, after Implant, 2 ranks): 2 more strain a rank before gear fever.
+- **Implant** perk text now says it also fits brass parts for free.
+- Classes: `tinker.ImplantFitting` (Powers calls `fitter`, `price`, `fee`, `nerves`), `InteractActions` (Fit Parts), `trees.TinkererTree`.
+- Built in CI; not played.
+
+## 0.20.16 (2026-12-13): Brass eyepiece on the skill bar (#3346)
+
+- The skill bar's Brass Eyepiece spell (`move_eyepiece`) for Powers' brass eyepiece implant: lowers or raises the lens. Its icon and lines.
+- Built in CI; not played.

@@ -477,7 +477,8 @@ public final class Planner {
 		// (0.7.521) a trade's building may be CTOV's (every second try), marked so older ones keep their look
 		// (0.7.629) or Dungeons and Taverns' ({@link DntBuildings})
 		// or a pattern book's ({@link Library})
-		return Library.tag(entry, DntBuildings.tag(entry, CtovHalls.tag(entry, v == 0L ? 1L : v, attempt), attempt), attempt);
+		// (or the 5x5 method's: Modules)
+		return Modules.tag(entry, Library.tag(entry, DntBuildings.tag(entry, CtovHalls.tag(entry, v == 0L ? 1L : v, attempt), attempt), attempt), attempt);
 	}
 
 	private static Works.Project start(ServerLevel level, Faction f, String entry, Placing at, int plot, long variant) {

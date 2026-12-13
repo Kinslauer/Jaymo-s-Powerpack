@@ -1073,7 +1073,7 @@ final class JobHalls {
 	}
 
 	/** (0.7.483) Jaymo's Kitchen's meat hook where Kitchen is loaded (carcasses hang on it to bleed), else a chain. */
-	private static BlockState hook() {
+	static BlockState hook() {
 		Block hook = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse("jaymoskitchen:meat_hook"));
 		return (hook == Blocks.AIR ? Blocks.IRON_CHAIN : hook).defaultBlockState();
 	}

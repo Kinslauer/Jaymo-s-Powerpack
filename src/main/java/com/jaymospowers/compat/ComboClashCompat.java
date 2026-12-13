@@ -1362,6 +1362,8 @@ public final class ComboClashCompat {
 		addSet(BloodClash.SET);
 		addSet(com.jaymospowers.power.chrono.ChronoClash.SET);
 		addSet(com.jaymospowers.power.web.WebClash.SET);
+		// (spring blades out of an empty hand's arm before that hand's fists)
+		addSet(com.jaymospowers.implant.SpringBlades.SET);
 		addSet(com.jaymospowers.boxing.BoxingClash.SET);
 		addSet(com.jaymospowers.power.zfighter.ZFighterCombo.CLASH_SET);
 		addSet(com.jaymospowers.combat.KatanaForms.CLASH_SET);

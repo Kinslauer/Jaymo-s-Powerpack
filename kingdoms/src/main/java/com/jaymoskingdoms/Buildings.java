@@ -112,8 +112,11 @@ final class Buildings {
 		// (0.5.27) only a wealthy kingdom with room to spare builds a tavern ({@link Planner#eligible})
 		Blueprint.register(FactionType.KINGDOM, new Blueprint.Entry("tavern",
 			// (0.7.629) Dungeons and Taverns' own tavern house when it's installed and the variant's marked ({@link DntBuildings})
-			(level, faction, variant) -> DntBuildings.draw(level, faction, variant, "tavern",
-				() -> tavern(Kit.of(level, faction, variant, variant), Planner.size(faction))), 1, 26));
+			(level, faction, variant) -> DntBuildings.draw(level, faction, variant, "tavern", () -> {
+				// (or one by the 5x5 method, when the variant's marked for it: Modules)
+				Blueprint modular = Modules.draw(level, faction, variant, "tavern");
+				return modular != null ? modular : tavern(Kit.of(level, faction, variant, variant), Planner.size(faction));
+			}), 1, 26));
 		if (DntBuildings.loaded()) {
 			// (0.7.629) buildings only Dungeons and Taverns draws
 			for (FactionType type : new FactionType[] {FactionType.KINGDOM, FactionType.FIEFDOM}) {
@@ -203,8 +206,11 @@ final class Buildings {
 	 * ({@link CtovHalls}), else ours.
 	 */
 	static void hall(FactionType type, String id, Design design, int max, int minSize) {
-		Blueprint.register(type, new Blueprint.Entry(id, (level, faction, variant) -> DntBuildings.draw(level, faction, variant, id,
-			() -> CtovHalls.draw(level, faction, variant, id, design)), max, minSize));
+		Blueprint.register(type, new Blueprint.Entry(id, (level, faction, variant) -> DntBuildings.draw(level, faction, variant, id, () -> {
+			// (or one by the 5x5 method, when the variant's marked for it: Modules)
+			Blueprint modular = Modules.draw(level, faction, variant, id);
+			return modular != null ? modular : CtovHalls.draw(level, faction, variant, id, design);
+		}), max, minSize));
 	}
 
 	/** A piece of the town's defences: one look for the whole settlement (so they join up), its own details. */
