@@ -1,5 +1,5 @@
 ---
-status: in-review
+status: done
 task: old-dead-repaint
 branch: codex/old-dead-repaint
 pr: 3302
@@ -19,3 +19,6 @@ Repaint six sets with clean contrast and worn harness gear.
 All six sets repainted. 63 risen and 7 husks wear harness gear on the base layer. Glow masks unchanged.
 [PR #3302](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3302) has front and side comparisons.
 Both builds, PR checks and art audit passed. All 341 game PNGs matched the jars and a second generation. Offline renders only. Andy merges.
+
+## Notes
+- 2026-12-12 21:31 PR #3302 is merged into master; moved to Agents/Done.
