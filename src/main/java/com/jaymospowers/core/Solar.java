@@ -231,7 +231,17 @@ public final class Solar {
 	 */
 	public static double turned(int world, double lookX, double lookZ, double towardsX, double towardsZ, long clock, float partial) {
 		double view = Math.atan2(lookX, lookZ);
-		double ref = switch (world) {
+		double ref = spin(world, towardsX, towardsZ, clock, partial);
+		// the picture shows half the ball, so it comes round again every half turn
+		return Double.isNaN(ref) ? Double.NaN : ((view - ref) / Math.PI % 1.0 + 1.0) % 1.0;
+	}
+
+	/**
+	 * How far far world {@code world} has turned round its north-south line (radians, the way {@code atan2(x, z)} goes) at home
+	 * clock time {@code clock}, as {@link #turned} has it; NaN for a world that has no turn.
+	 */
+	public static double spin(int world, double towardsX, double towardsZ, long clock, float partial) {
+		return switch (world) {
 			case ZFighterSpace.RUSTFALL -> Math.PI * 2.0 * (Math.floorMod(clock, RUSTFALL_DAY) + partial) / RUSTFALL_DAY;
 			case ZFighterSpace.GLACIA -> Math.PI * 2.0 * (Math.floorMod(clock, GLACIA_DAY) + partial) / GLACIA_DAY;
 			case ZFighterSpace.MOON, ZFighterSpace.VERDANT -> Math.atan2(towardsX, towardsZ);
@@ -239,8 +249,6 @@ public final class Solar {
 				ZFighterSpace.REEF -> 0.0;
 			default -> Double.NaN;
 		};
-		// the picture shows half the ball, so it comes round again every half turn
-		return Double.isNaN(ref) ? Double.NaN : ((view - ref) / Math.PI % 1.0 + 1.0) % 1.0;
 	}
 
 	// ---------------------------------------------------------------- the moon
