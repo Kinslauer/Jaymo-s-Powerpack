@@ -7841,5 +7841,47 @@
 		"sounds": [
 			"jaymoskingdoms:soulslike/withered_demon_death"
 		]
+	},
+	"sword_hit_shield": {
+		"subtitle": "subtitles.jaymoskingdoms.sword_hit_shield",
+		"sounds": [
+			"jaymoskingdoms:soulslike/sword_hit_shield"
+		]
+	},
+	"posture_break": {
+		"subtitle": "subtitles.jaymoskingdoms.posture_break",
+		"sounds": [
+			"jaymoskingdoms:soulslike/posture_break"
+		]
+	},
+	"nightfall_spawn": {
+		"subtitle": "subtitles.jaymoskingdoms.nightfall_spawn",
+		"sounds": [
+			"jaymoskingdoms:soulslike/nightfall_spawn"
+		]
+	},
+	"moonlight_big": {
+		"subtitle": "subtitles.jaymoskingdoms.moonlight_big",
+		"sounds": [
+			"jaymoskingdoms:soulslike/moonlight_big"
+		]
+	},
+	"frenzied_shade_idle": {
+		"subtitle": "subtitles.jaymoskingdoms.frenzied_shade_idle",
+		"sounds": [
+			"jaymoskingdoms:soulslike/frenzied_shade_idle"
+		]
+	},
+	"frenzied_shade_hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.frenzied_shade_hurt",
+		"sounds": [
+			"jaymoskingdoms:soulslike/frenzied_shade_hurt"
+		]
+	},
+	"frenzied_shade_death": {
+		"subtitle": "subtitles.jaymoskingdoms.frenzied_shade_death",
+		"sounds": [
+			"jaymoskingdoms:soulslike/frenzied_shade_death"
+		]
 	}
 }
