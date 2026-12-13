@@ -151,7 +151,8 @@ final class ActionWheelScreen extends Screen {
 	}
 
 	private Component slotName(Player player, int slot) {
-		return Component.translatable("screen.jaymoskitchen.action_wheel." + IDS[slot]);
+		// (Andy, 2026-12-13: "While your hair is tied, the option should say untie, and vice versa")
+		return Component.translatable("screen.jaymoskitchen.action_wheel." + (slot == TIE_HAIR && Emotes.hairTied(player) ? "untie_hair" : IDS[slot]));
 	}
 
 	private Component slotText(Player player, int slot) {
@@ -161,7 +162,8 @@ final class ActionWheelScreen extends Screen {
 			: slot == CLIMB_VIEW && !ViewToggles.climb() ? "climb_view.off"
 			: slot == RUN_FOV && ViewToggles.runFov() ? "run_fov.on"
 			: slot == EXEC_VIEW && !ViewToggles.execCamera() ? "exec_camera.off"
-			: slot == GORE_VIEW && !ViewToggles.gore() ? "gore.off" : IDS[slot] + ".desc";
+			: slot == GORE_VIEW && !ViewToggles.gore() ? "gore.off"
+			: slot == TIE_HAIR && Emotes.hairTied(player) ? "untie_hair.desc" : IDS[slot] + ".desc";
 		return Component.translatable("screen.jaymoskitchen.action_wheel." + desc);
 	}
 
@@ -391,7 +393,7 @@ final class ActionWheelScreen extends Screen {
 			case LAUGH -> ClientPlayNetworking.send(new Emotes.Play(Emotes.LAUGH));
 			case BIRD_CALL -> ClientPlayNetworking.send(new Emotes.Play(Emotes.BIRD_CALL));
 			case STOMP -> ClientPlayNetworking.send(new Emotes.Play(Emotes.STOMP));
-			case TIE_HAIR -> ClientPlayNetworking.send(new Emotes.Play(Emotes.TIE_HAIR));
+			case TIE_HAIR -> ClientPlayNetworking.send(new Emotes.Play(Emotes.hairTied(player) ? Emotes.UNTIE_HAIR : Emotes.TIE_HAIR));
 			// (on the next tick: this screen is still closing)
 			case EXPRESSIONS -> Minecraft.getInstance().schedule(ExpressionWheelScreen::open);
 			case STANCES -> {
