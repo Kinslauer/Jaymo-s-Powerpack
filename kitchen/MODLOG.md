@@ -4535,3 +4535,23 @@ Not tested in game: how the swapped legs look on each clip, and how fast a step 
 - **Fix**: Entity Model Features animates the player again as it is drawn (Fresh Animations: Player Extension), after our poses and the guard clips are laid on, so its arms came back over them. Kitchen never paused it; Powers does. Now a player under one of our poses or clips (a guard on its line, the stance, a swing, a parry, a roll, or any pose the stances give way to) has Entity Model Features paused by its per-player pause, the one Powers uses because Touch'n Motion lifts EMF's other pauses (`EmfHold`, by reflection, since Kitchen doesn't build against EMF; `PoseTakeover#posed`, `#beginDraw`; `FieryCombatClient#SHOWN`).
 - Every stance's guard has all three lines: dagger, claw, axe, both hands on a haft, mace, sword, greatsword, rapier, staff, a polearm in one hand, halberd, poleaxe, spear, a pair, fists, and the shield stances (checked: each has `base`/`move` `_guard`, `_guard_high` and `_guard_low`, and the three differ).
 - Not played: not seen in game, in F5 or by another player. The cause is worked out from the clip (the body held the game's own block pose and no stance) and the code; Entity Model Features' pause is reached by reflection and hasn't been tried against its jar here.
+
+## 0.9.4 (2026-12-13): Tie hair reads Untie hair once your hair is tied (#3357)
+
+- **Untie hair** (Andy: "While your hair is tied, the option should say untie, and vice versa"): once you've tied your hair with the ] wheel's gesture, its slot reads Untie hair (the tie's motion run back and quicker, 2 seconds), and Tie hair again after. A gesture cut short leaves it as it was. Vanilla+ has no hair of its own to change, so this only remembers which way you left it.
+- Classes: `pw.core.Emotes` (`UNTIE_HAIR`, `HAIR_UP`, `hairTied`), `pw.client.EmotePose`, `pw.client.ActionWheelScreen`; lang `wheel.json`.
+- Built by the PR checks only; not played.
+
+## 0.9.5 (2026-12-13): Vanilla+: hang small animals by the tail: click to shake, hold to kill (#3363)
+
+- Without Powers, the same as Powers' tail grab: sneak + right-click, or F + a tap of attack, at a small wild animal with an empty main hand hangs it upside down by the tail from the right hand; a click of attack shakes out what it holds, holding attack kills it (2 seconds, 0.7 with a weapon or a tool in the off hand). Right-click sets it down, sneak + right-click throws it.
+- Live fish held by the tail: a click now shakes it and holding attack kills it.
+- `pw.core.TailHold` (new), `pw.core.Carry.grabByTail` (an animal held stays still at your feet and is never put in water), `pw.combat.Bash` tap, `pw.client.TailHoldClient` (new), `FishCarryPose` (the animal hangs upside down, struggling), `HeldInputMixin`, `BashClient`; `FishingRealClient`'s old tap-to-kill removed. Its legs don't flop as in Powers.
+- Built in PR checks; not played.
+
+## 0.9.6 (2026-12-13): smoother frames with MCA - pose check no longer throws every frame (#3324)
+
+- Kitchen's copy of `pw/client/PosedCopy` had the same miss: with MCA installed, every humanoid model drawn had its
+  class searched for MCA's flag again each frame, throwing a `NoSuchFieldException` per superclass. Misses are now
+  kept, so each model class is searched once.
+- Built by PR checks; not played.

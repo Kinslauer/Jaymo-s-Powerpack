@@ -265,6 +265,14 @@ public final class HairGrowth {
 	 */
 	static final AttachmentType<Boolean> CLASSIC = AttachmentRegistry.create(JaymosKingdoms.id("hair_classic"),
 		builder -> builder.persistent(Codec.BOOL).copyOnDeath());
+	/**
+	 * Whether a player's hair is tied now ({@link #tied}), kept beside {@link #STATE} each time it is shown, so the ] wheel's
+	 * hair gesture (Powers' {@code core.Emotes}) reads Untie hair while it's tied and Tie hair while it's down (Andy,
+	 * 2026-12-13: "While your hair is tied, the option should say untie, and vice versa"). Saved, and synced to that player alone.
+	 */
+	static final AttachmentType<Boolean> TIED = AttachmentRegistry.create(JaymosKingdoms.id("hair_tied"),
+		builder -> builder.persistent(Codec.BOOL).copyOnDeath()
+			.syncWith(ByteBufCodecs.BOOL, net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.targetOnly()));
 
 	/** Whether {@code who}'s hair is drawn as Immersive Hair Growth's 3D hair: everyone's, with it in, but a player who picked MCA's own. */
 	public static boolean threeD(LivingEntity who) {
@@ -825,6 +833,9 @@ public final class HairGrowth {
 		}
 		State saved = s.withShown(shown);
 		who.setAttached(STATE, saved);
+		if (who instanceof Player && !Boolean.valueOf(tied(saved)).equals(who.getAttached(TIED))) {
+			who.setAttached(TIED, tied(saved));
+		}
 		if (IHG) {
 			HairLooks.sync(who, saved);
 		}
@@ -928,7 +939,10 @@ public final class HairGrowth {
 		return Component.translatable("hair.jaymoskingdoms.beard." + key);
 	}
 
-	/** Sneaking with a comb in the air ({@code McaCombMixin}): the ties come out and back to {@code player}; true if any did. */
+	/**
+	 * Sneaking with a comb in the air ({@code McaCombMixin}), and Powers' ] wheel's Untie hair (by reflection): the ties come out
+	 * and back to {@code player}; true if any did.
+	 */
 	public static boolean untie(ServerPlayer player) {
 		if (!McaCompat.LOADED || !McaHair.has(player)) {
 			return false;
@@ -939,6 +953,48 @@ public final class HairGrowth {
 		}
 		show(player, untied(player, s, true), null);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 0.5F, 1.0F);
+		return true;
+	}
+
+	/**
+	 * (For Powers' ] wheel, by reflection) Whether {@code player}'s hair is tied, as last shown ({@link #TIED}): on the client
+	 * for yourself, and on the server. Null while we keep no hair for them (no MCA look), so the wheel goes by its own.
+	 */
+	public static @Nullable Boolean tiedNow(Player player) {
+		return player.getAttached(TIED);
+	}
+
+	/**
+	 * (For Powers' ] wheel, by reflection: its Tie hair gesture, once the tie is pulled snug) {@code player} ties their hair
+	 * back with a hair tie from their pack, as one used in the air does ({@link #tieUp}): a ponytail, a bun if sneaking. Too
+	 * short, or no hair tie on them (in creative none is needed), and they're told so. False while we keep no hair for them.
+	 */
+	public static boolean tieByGesture(ServerPlayer player) {
+		if (!McaCompat.LOADED || !McaHair.has(player)) {
+			return false;
+		}
+		State s = state(player.level(), player);
+		if (tied(s)) {
+			return true;
+		}
+		if (s.length() < TIE_LENGTH) {
+			player.sendSystemMessage(Component.translatable("hair.jaymoskingdoms.cant_tie"), true);
+			return true;
+		}
+		int slot = -1;
+		for (int i = 0; i < player.getInventory().getContainerSize() && slot < 0; i++) {
+			if (player.getInventory().getItem(i).is(HAIR_TIE)) {
+				slot = i;
+			}
+		}
+		if (slot < 0 && !player.isCreative()) {
+			player.sendSystemMessage(Component.translatable("hair.jaymoskingdoms.need_tie"), true);
+			return true;
+		}
+		show(player, s.withTie(player.isShiftKeyDown() ? BUN : PONYTAIL, s.ties() + 1), null);
+		if (!player.isCreative()) {
+			player.getInventory().getItem(slot).shrink(1);
+		}
 		return true;
 	}
 

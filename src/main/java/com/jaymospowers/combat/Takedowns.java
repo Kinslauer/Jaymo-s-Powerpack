@@ -74,6 +74,18 @@ public final class Takedowns {
 	 * anything in hand.
 	 */
 	public static java.util.List<String> moves(Player player) {
+		java.util.List<String> base = baseMoves(player);
+		// (the implants that aren't an arm's, with anything in hand: implant.ImplantMoves)
+		java.util.List<String> implants = com.jaymospowers.implant.ImplantMoves.moves(player);
+		if (implants.isEmpty()) {
+			return base;
+		}
+		java.util.List<String> out = new java.util.ArrayList<>(base);
+		out.addAll(implants);
+		return out;
+	}
+
+	private static java.util.List<String> baseMoves(Player player) {
 		if (!player.getMainHandItem().isEmpty() || player.isSpectator()) {
 			return java.util.List.of();
 		}
@@ -91,6 +103,9 @@ public final class Takedowns {
 	public static boolean cast(ServerPlayer player, String move) {
 		if (!moves(player).contains(move)) {
 			return false;
+		}
+		if (com.jaymospowers.implant.ImplantMoves.owns(move)) {
+			return com.jaymospowers.implant.ImplantMoves.cast(player, move, com.jaymospowers.core.LockOn.target(player));
 		}
 		LivingEntity target = com.jaymospowers.core.LockOn.target(player);
 		if (target == null) {

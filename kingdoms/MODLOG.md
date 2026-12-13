@@ -24970,3 +24970,87 @@ Changed Raids and Formations, with RaidFormation and RaidFormationMixin coordina
 - **Strolls** aimed at the top block of a random point round the bell, which on a building was its roof. They now take open ground under the sky, trying up to 4 points, and skip the stroll if none is ground.
 - `Grounded` (new), `Routines`, `TownFiresides`.
 - Built by the PR checks only; not played.
+
+## 0.20.12 (2026-12-13): Spots: places kept in buildings for cooks, butchers, barkeeps, bards and anyone sitting down indoors (#3347)
+
+- **Spots** (Dege, 2026-12-13: "can i designate spots for this in each asset?"): a building can keep places for people. Each spot is one person's: where they stand or sit, what for (cook, barkeep, butcher, baker, smith, scribe, priest, bard, courtier, jester, seat, hearth) and which way they face. One person to a spot, so folk spread through a town's rooms instead of all heading for one block.
+- **Marking them**: in any building file (a pattern book, a library building, a structure-block save), put a structure block in DATA mode with the metadata `spot:<role>` or `spot:<role>:<facing>` (for example `spot:cook:north`) where the person's feet go. It's read with the file and never placed. Our own drawn buildings mark theirs in code: every table's two stools are seats; the cookhouse has two cooks at its smokers and one at the counter; each tavern has a barkeep behind the bar, a cook at the smoker and a bard's floor; each butcher's (shop, stall, shed, smokehouse) has the butcher at the chopping block; the smokehouse has a place by its fire.
+- **Found spots**: a building with none marked (a generated village's houses, another mod's) has its stools by tables and the places beside an indoor fire found and used as seats and hearths.
+- **Indoors of an evening** (Dege: "they could be filling the entire city's various interiors"): a grown villager who is free of an evening, or caught in the rain or snow in their free hours, now and then goes in and sits on a free seat or by an indoor fire within 24 blocks for a minute or two. They get up when something needs them, and before bed.
+- **Work**: a butcher, cleric (or another mod's priest), smith, librarian or cartographer, or baker walking to work goes to their trade's spot by their job site where the building marks one. A cook at an eatery goes to the cook's spot by the stove. A tavern's bard walks to the bard's floor before playing.
+- `Spots`, `SpotLife` (new), `Blueprint` (spots, read from DATA marks), `Buildings` (`Sketch.spot`, table seats, cookhouse and taverns), `JobHalls` (butchers), `CtovHalls`, `HordeTemplates`, `DntBuildings`, `TradeSigns` (spots kept), `WorkScenes`, `Meals`, `Bards`, `Routines`, `Cushions`.
+- Courtier and jester spots are read but not used yet: the great hall that marks them comes in the next patch.
+- Built by the PR checks only; not played.
+
+## 0.20.13 (2026-12-13): Buildings by the 5x5 method: a tavern with a back kitchen and a butcher's house with real rooms (#3352)
+
+- **The 5x5 method** (Dege, 2026-12-13, from a building video: "divide your building's footprint into sections of 5x5 blocks", outline with pillars first, stack and join the cubes, "easily add extensions"): a new way of drawing town buildings on a grid, a post every 4 blocks and a storey every 4. A building is cells, each a room or part of one. It goes up in the video's order: floors, posts and beams, walls between the posts (a window in each outside bay, a doorway between rooms), a gable over the top storey, a flat roof over a one-storey wing, then each room's furnishings and the spots its people use.
+- **Tavern** (13 x 13, two storeys, sometimes a store-room wing to 17 x 13): a taproom with tables, a hearth to sit by, and the bard's floor. Behind it are a bar with its barkeep, a kitchen with its cook at the smoker, and a ladder. Upstairs is a hall with a table and the stores, with five bedrooms off it.
+- **Butcher's house** (9 x 9, two storeys, sometimes a smoke-room wing to 13 x 9): a shop with the butcher behind the counter, a butchery with the block, the smoker and hooks, and a ladder up to the butcher's bedroom and store.
+- Mixed in with the old designs (Dege: "mix both"): from now on about half of a town's new taverns and butcher's shops are drawn this way, unless Dungeons and Taverns, CTOV or a pattern book already took that try. Standing buildings and ones under way keep their look. The tavern stays a tea house among the cherry trees.
+- `Modules` (new), `Buildings` (tavern and trade halls draw it when marked), `Planner` (marks the variant), `JobHalls` (`hook` shared).
+- Built by the PR checks only; not played.
+
+## 0.20.14 (2026-12-13): Gas lamps in the steam towns (#3356)
+
+- New block: the Gas Lamp, a blackened iron post with a glass lamp on top. It lights itself at dusk and goes out at dawn, each lamp on its own, so a street comes alight over a minute or two. It needs no fuel.
+- New steam towns line their streets with gas lamps, down both sides in turn, wherever the buildings leave room.
+- Craft one from a lantern over an iron ingot over polished blackstone.
+
+Built in CI; not played.
+
+## 0.20.15 (2026-12-13): Smiths fit brass implants for coin; Steady Nerves perk (#3353)
+
+- **Smiths fit parts**: an armourer, toolsmith or weaponsmith within 6 blocks fits, takes out and refinishes Jaymo's Powers' brass implants for coin, in the coin of the place (silver: 10 to fit, 4 to take out, 3 to refinish). Their Interact page has **Fit Parts**, which opens the fitting menu; sitting in a fitting chair or lying in a bed with a smith near opens it too.
+- **Steady Nerves** (Tinkerer tree, level 16, after Implant, 2 ranks): 2 more strain a rank before gear fever.
+- **Implant** perk text now says it also fits brass parts for free.
+- Classes: `tinker.ImplantFitting` (Powers calls `fitter`, `price`, `fee`, `nerves`), `InteractActions` (Fit Parts), `trees.TinkererTree`.
+- Built in CI; not played.
+
+## 0.20.16 (2026-12-13): Brass eyepiece on the skill bar (#3346)
+
+- The skill bar's Brass Eyepiece spell (`move_eyepiece`) for Powers' brass eyepiece implant: lowers or raises the lens. Its icon and lines.
+- Built in CI; not played.
+
+## 0.20.17 (2026-12-13): Whether your hair is tied, for the ] wheel's Tie hair and Untie hair (#3357)
+
+- Powers' ] wheel now reads Untie hair while your hair is tied (Andy: "While your hair is tied, the option should say untie, and vice versa"). Kingdoms keeps whether a player's hair is tied beside the hair itself (`HairGrowth.TIED`, saved, synced to that player) each time it is shown, and the wheel's gesture ties it with a hair tie from your pack (`HairGrowth#tieByGesture`: a ponytail, a bun if sneaking) or takes the ties out (`HairGrowth#untie`, the comb's).
+- New line: "You need a hair tie to tie your hair back." (`hair-salon.json`).
+- Built by the PR checks only; not played.
+
+## 0.20.18 (2026-12-13): Powder bombs fired from a wrist mortar (#3348)
+
+A powder bomb can now be fired from Jaymo's Powers' wrist mortar implant: it leaves the forearm faster and flatter than a throw and uses up a carried bomb (not in creative). Built in CI; not played.
+
+## 0.20.19 (2026-12-13): Escapement on the skill bar (#3350)
+
+The escapement implant from Jaymo's Powers has its own skill bar spell with an icon. Built in CI; not played.
+
+## 0.20.20 (2026-12-13): Brass eyepiece on the skill bar (#3350)
+
+- The skill bar's Brass Eyepiece spell (`move_eyepiece`) for Powers' brass eyepiece implant: lowers or raises the lens. Its icon and lines.
+- Built in CI; not played.
+
+## 0.20.21 (2026-12-13): A Fire Sorcerer's element reads Fire, not Fire Bolt (#3359)
+
+- **Sorcerer picker**: the fire element is named **Fire** (it was **Fire Bolt**, the Mage's spell), in the class screen, the character creator's chips and story page, and the respec message. Its description now says what the element does, as the other elements' do: it sets alight and the flames leap to who's near; hold J at fire to draw it from a cone into your reserve; hold J empty-handed to throw a barrage of fire blasts.
+- **Imbued blade**: the tooltip and the identify line read "Fire" too.
+- A Mage's first spell is still **Fire Bolt** ("Three bolts of fire in a fan"), and so is the spell everywhere spells are named (scrolls, tomes, medallions, the Magic wheel, spoken spells). The shaman's and wizard's fire bolts are unchanged.
+- Classes: `Classes` (`PlayerClass.optionKey`, `elementKey`), `Rituals`, client `ClassScreen`, `LifeStoryScreen`, `ClassKeys`.
+- Built in CI; not played.
+
+## 0.20.22 (2026-12-13): Class ability on the ] wheel keeps its holds and Sneak (#3367)
+
+- With the Class ability picked last on Jaymo's Powers' ] wheel, ] now works as the class key (J) itself: a Sorcerer's hold and Sneak + J, a Druid's held wheel of shapes, a Hunter's held senses and a Monk's Hundred Fists all work from ] (Powers' Sneak + double ] brings the wheel back).
+- `ClassKeys#holdAbility`, shared to Powers as `jaymoskingdoms:class_wheel_hold`.
+- Not built locally (the PR checks build it); not played.
+
+## 0.20.23 (2026-12-13): A great hall where a wealthy court feasts with its jester, and townhouses and guardhouses by the 5x5 method (#3358)
+
+- **Great hall** (new building, 13 x 17, one tall storey under a steep gable with windows two blocks high). Only a wealthy kingdom builds one (Dege on jesters: "wealth only. they gotta flaunt it somehow"). It has tables either side of the door, places for the courtiers along both walls, and a runner down the middle for the jester. Further in are the hearth and the bard's floor. Across the back are the high table with the court's stools behind it, a kitchen with its cook in one corner and a bar with its barkeep in the other. It never holds up the town wall.
+- **The court feasts there of an evening.** When court has risen, from evening until night, the realm's courtiers come to the great hall and sit at the high table and along the walls. The jester (wealthy realms only, as before) plays on the runner, juggling, tumbling and jesting at any player watching, and the courtiers laugh. By day the court still sits at the throne as before. A courtier at the feast isn't taken off to sit elsewhere.
+- **Townhouse** (9 x 9, two or three storeys, sometimes a store-room wing). The ground floor is one room with a table, a hearth to sit by and a ladder. Bedrooms and a store are above. About one new house in three is drawn this way, mixed in with the old houses.
+- **Guardhouse** (13 x 9, two storeys). Weapons are racked in the guardroom, which also has a table, the hearth and a ladder. The bunk room above has six beds. About half of the new barracks are drawn this way.
+- The 5x5 method now takes taller storeys (the great hall's), and new rooms: the high table, the courtiers' places, the jester's floor, bunks and an arms wall.
+- `Modules` (`greatHall`, `townhouse`, `guardhouse`, new rooms), `Buildings` (the great hall in a kingdom's catalogue; houses and barracks draw by the 5x5 method when marked), `Planner` (great hall only when wealthy, not counted before the wall), `CourtLife` (the feast), `SpotLife` (leaves courtiers be), lang (the great hall's name).
+- Built by the PR checks only; not played.

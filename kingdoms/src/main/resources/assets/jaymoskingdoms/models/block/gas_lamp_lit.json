@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:block/template_gas_lamp",
+  "textures": {
+    "lantern": "minecraft:block/lantern"
+  }
+}

@@ -171,29 +171,54 @@ public final class HomeMap {
 			return;
 		}
 		Build making = new Build(server, ground, server.overworld().getSeed(),
-			server.getWorldPath(LevelResource.ROOT).resolve(JaymosPowers.MOD_ID).resolve("home_map.bin"));
+			server.getWorldPath(LevelResource.ROOT).resolve(JaymosPowers.MOD_ID).resolve("home_map.bin"), SIZE, HomeMap::spot, done -> {
+				made = done;
+				for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+					send(player, done);
+				}
+			});
 		build = making;
-		Thread thread = new Thread(making, "Jaymo's Powers home map");
-		thread.setDaemon(true);
-		thread.setPriority(Thread.MIN_PRIORITY);
-		thread.start();
+		making.start("Jaymo's Powers home map");
 	}
 
-	/** One making of the map: read from the world's folder if it's there and fits, else sampled and kept. */
-	private static final class Build implements Runnable {
+	/** Where texel (i, j) of a map lies in its world (x, z), or null where the map has no land there (the texel is {@link #DEEP}). */
+	@FunctionalInterface
+	interface Spot {
+		double @Nullable [] at(int i, int j);
+	}
+
+	/**
+	 * One making of a map ({@code size} texels across, laid on its world by {@code spot}): read from the world's folder if
+	 * it's there and fits, else sampled and kept; then handed to {@code done} on the server thread, unless stopped first.
+	 */
+	static final class Build implements Runnable {
 		private final MinecraftServer server;
 		private final Stacked.Ground ground;
 		private final long seed;
 		private final Path file;
+		private final int size;
+		private final Spot spot;
+		private final java.util.function.Consumer<Picture> done;
 		private final Map<String, Integer> names = new HashMap<>();
 		private final List<String> biomes = new ArrayList<>();
 		volatile boolean stopped;
 
-		Build(MinecraftServer server, Stacked.Ground ground, long seed, Path file) {
+		Build(MinecraftServer server, Stacked.Ground ground, long seed, Path file, int size, Spot spot, java.util.function.Consumer<Picture> done) {
 			this.server = server;
 			this.ground = ground;
 			this.seed = seed;
 			this.file = file;
+			this.size = size;
+			this.spot = spot;
+			this.done = done;
+		}
+
+		/** Starts the making on a low-priority thread of its own. */
+		void start(String name) {
+			Thread thread = new Thread(this, name);
+			thread.setDaemon(true);
+			thread.setPriority(Thread.MIN_PRIORITY);
+			thread.start();
 		}
 
 		@Override
@@ -206,32 +231,28 @@ public final class HomeMap {
 				}
 				this.write(picture);
 			}
-			Picture done = picture;
+			Picture finished = picture;
 			this.server.execute(() -> {
-				if (build != this || this.stopped) {
-					return;
-				}
-				made = done;
-				for (ServerPlayer player : this.server.getPlayerList().getPlayers()) {
-					send(player, done);
+				if (!this.stopped) {
+					this.done.accept(finished);
 				}
 			});
 		}
 
 		private @Nullable Picture sample() {
 			int sea = this.ground.generator().getSeaLevel();
-			byte[] cells = new byte[SIZE * SIZE * CELL];
+			byte[] cells = new byte[this.size * this.size * CELL];
 			// a thread for each core but one, under the chunk workers, one row at a time (as Cubism's planet map)
 			int threads = Math.max(1, Runtime.getRuntime().availableProcessors() - 1);
 			ExecutorService pool = Executors.newFixedThreadPool(threads, task -> {
-				Thread thread = new Thread(task, "Jaymo's Powers home map rows");
+				Thread thread = new Thread(task, "Jaymo's Powers map rows");
 				thread.setDaemon(true);
 				thread.setPriority(Thread.MIN_PRIORITY);
 				return thread;
 			});
 			try {
-				List<Future<?>> rows = new ArrayList<>(SIZE);
-				for (int j = 0; j < SIZE; j++) {
+				List<Future<?>> rows = new ArrayList<>(this.size);
+				for (int j = 0; j < this.size; j++) {
 					int row = j;
 					rows.add(pool.submit(() -> this.row(row, sea, cells)));
 				}
@@ -242,7 +263,7 @@ public final class HomeMap {
 				Thread.currentThread().interrupt();
 				return null;
 			} catch (ExecutionException e) {
-				JaymosPowers.LOGGER.warn("Home's map from deep space couldn't be made", e.getCause());
+				JaymosPowers.LOGGER.warn("A map from deep space ({}) couldn't be made", this.file.getFileName(), e.getCause());
 				return null;
 			} finally {
 				pool.shutdownNow();
@@ -262,9 +283,9 @@ public final class HomeMap {
 			ChunkGenerator generator = this.ground.generator();
 			// (this thread's own: a resolver's caches aren't shared between threads)
 			var resolver = generator.getBiomeSource().createUncachedResolver(this.ground.randomState());
-			for (int i = 0; i < SIZE; i++) {
-				int at = (j * SIZE + i) * CELL;
-				double[] spot = spot(i, j);
+			for (int i = 0; i < this.size; i++) {
+				int at = (j * this.size + i) * CELL;
+				double[] spot = this.spot.at(i, j);
 				if (spot == null) {
 					put(cells, at, sea, 0, DEEP);
 					continue;
@@ -307,7 +328,7 @@ public final class HomeMap {
 				return null;
 			}
 			try (DataInputStream in = new DataInputStream(new GZIPInputStream(Files.newInputStream(this.file)))) {
-				if (in.readInt() != MAGIC || in.readInt() != VERSION || in.readLong() != this.seed || in.readInt() != SIZE) {
+				if (in.readInt() != MAGIC || in.readInt() != VERSION || in.readLong() != this.seed || in.readInt() != this.size) {
 					return null;
 				}
 				int sea = in.readInt();
@@ -319,11 +340,11 @@ public final class HomeMap {
 				for (int i = 0; i < count; i++) {
 					biomes.add(in.readUTF());
 				}
-				byte[] cells = new byte[SIZE * SIZE * CELL];
+				byte[] cells = new byte[this.size * this.size * CELL];
 				in.readFully(cells);
 				return new Picture(sea, List.copyOf(biomes), cells);
 			} catch (IOException | RuntimeException e) {
-				JaymosPowers.LOGGER.warn("Home's kept map from deep space couldn't be read, so it's made again", e);
+				JaymosPowers.LOGGER.warn("A kept map from deep space ({}) couldn't be read, so it's made again", this.file.getFileName(), e);
 				return null;
 			}
 		}
@@ -336,7 +357,7 @@ public final class HomeMap {
 					out.writeInt(MAGIC);
 					out.writeInt(VERSION);
 					out.writeLong(this.seed);
-					out.writeInt(SIZE);
+					out.writeInt(this.size);
 					out.writeInt(picture.sea());
 					out.writeInt(picture.biomes().size());
 					for (String name : picture.biomes()) {
@@ -346,7 +367,7 @@ public final class HomeMap {
 				}
 				Files.move(part, this.file, StandardCopyOption.REPLACE_EXISTING);
 			} catch (IOException e) {
-				JaymosPowers.LOGGER.warn("Home's map from deep space couldn't be kept; it's made again next time", e);
+				JaymosPowers.LOGGER.warn("A map from deep space ({}) couldn't be kept; it's made again next time", this.file.getFileName(), e);
 			}
 		}
 	}

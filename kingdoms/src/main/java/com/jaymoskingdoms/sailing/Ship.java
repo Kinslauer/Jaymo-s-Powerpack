@@ -274,6 +274,11 @@ public final class Ship extends Entity {
 	 * the wind, a balloon sinking, till someone takes her wheel. A ship simply stepped off isn't let go: she anchors as before.
 	 */
 	private boolean letGo;
+	/**
+	 * Server: ticks her engine stays jammed (a tuning key's, {@code com.jaymoskingdoms.GunJams}): in the air nobody can
+	 * steer her, she drifts and lets down, and her guns misfire.
+	 */
+	private int jammed;
 	/** Server: the player at her wheel last tick (to tell a helmsman fallen from one stepping off). */
 	private java.util.@Nullable UUID lastPilot;
 	/** (0.7.260) Server: ticks still to warp her off astern ({@link #kedge}). */
@@ -737,6 +742,14 @@ public final class Ship extends Entity {
 		}
 		Input input = pilot != null ? pilot.getLastClientInput() : steered != null ? steered : Input.EMPTY;
 		boolean helmed = pilot != null || steered != null;
+		if (this.jammed > 0) {
+			this.jammed--;
+			if (this.flying()) {
+				// her engine jammed: the helm answers nothing, and she drifts on the wind, letting down
+				input = Input.EMPTY;
+				helmed = false;
+			}
+		}
 		if (pilot != null) {
 			this.lastPilot = pilot.getUUID();
 		} else if (this.lastPilot != null) {
@@ -751,7 +764,7 @@ public final class Ship extends Entity {
 			this.letGo = false;
 		}
 		// nobody steering a crewed ship (her captain fallen), or one whose helmsman fell: she drifts
-		boolean drifting = !helmed && (this.crew != null || this.letGo);
+		boolean drifting = !helmed && (this.crew != null || this.letGo || this.jammed > 0);
 		boolean sails = h.sails > 0, oars = h.oars > 0;
 		// a balloon: Space lets her up (off the water too, if she has no oars to row with it), Sprint brings her down
 		if (this.airworthy(h) && helmed) {
@@ -960,6 +973,16 @@ public final class Ship extends Entity {
 	/** Whether her cloth carries her ({@link Hull#airworthy}), or she is one of the fleets borne up anyway ({@link Crew#lifted}). */
 	private boolean airworthy(Hull h) {
 		return h.airworthy || this.crew != null && this.crew.lifted();
+	}
+
+	/** Jams her engine for {@code ticks} (a tuning key's): see {@link #jammed}. */
+	public void jam(int ticks) {
+		this.jammed = Math.max(this.jammed, ticks);
+	}
+
+	/** Whether her engine is jammed just now (her guns misfire). */
+	public boolean jammed() {
+		return this.jammed > 0;
 	}
 
 	/** Whether she's a balloon ship in the air (not afloat). */
