@@ -246,6 +246,10 @@ public final class Awareness {
 			}
 		}
 		sound(level, at, r, who, kind);
+		if (event == GameEvent.BLOCK_DESTROY) {
+			// (Uproar) a crash: a block a monster breaks, or a player tearing a lot down
+			Uproar.broken(level, at, source);
+		}
 		if (thrownLanded) {
 			// (Curiosity) a thing a player threw lands: the townsfolk near turn, and a few go over to see
 			Curiosity.landed(level, at, r, who);

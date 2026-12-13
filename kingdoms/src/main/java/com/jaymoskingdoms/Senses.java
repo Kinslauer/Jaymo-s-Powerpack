@@ -98,7 +98,7 @@ public final class Senses {
 	static final double[] QUIET_STEP_SNEAK = {0.5, 0.4};
 	/** Shadowed: per rank, this much less sight, in proportion to how dark it is where you stand. */
 	static final double SHADOWED_PER_RANK = 0.1;
-	/** A mob sees in front of it within this cosine of its look (0.5: a 120 degree cone); outside, this share, unless closer than {@link #BEHIND_CLOSE} blocks and not sneaking ({@link #close}). */
+	/** A mob sees in front of it within this cosine of its look (0.5: a 120 degree cone; a humanoid's is wider, {@link #HUMANOID_VIEW_COS}); outside, this share, unless closer than {@link #BEHIND_CLOSE} blocks and not sneaking ({@link #close}). */
 	static final double VIEW_COS = 0.5, BEHIND = 0.3, BEHIND_CLOSE = 2.0;
 	/** A mob with darkvision sees in the dark as in this much light (0 dark, 1 full light). */
 	static final double DARKVISION_LIGHT = 0.6;
@@ -117,6 +117,11 @@ public final class Senses {
 	 * (none: beyond {@link #BEHIND_CLOSE} it only hears you, {@link #HEARD} and {@link Hearing}); other mobs keep {@link #BEHIND}.
 	 */
 	static final double HUMANOID_BEHIND = 0.0;
+	/**
+	 * Dege (2026-12-13): "illagers suffer with tactics too and cant see enemies very well". A humanoid's cone is wider than a
+	 * beast's: this cosine (0: 180 degrees, everything in front of it, as TaCZ Hostiles' soldiers see). Past it, only hearing.
+	 */
+	static final double HUMANOID_VIEW_COS = 0.0;
 	/**
 	 * Andy (2026-11-23): "all mobs should have reduced visibility while focused on another task, for example if they are
 	 * eating". A mob busy with something else ({@link #distracted}) sees and hears this share as far.
@@ -413,7 +418,8 @@ public final class Senses {
 			// (the dragon flies along its yaw's back: its head is where a mob's back would be)
 			view = view.multiply(-1.0, 1.0, -1.0);
 		}
-		return view.dot(to.scale(1.0 / len)) >= (looker instanceof Mob mob && boss(mob) ? BOSS_VIEW_COS : VIEW_COS);
+		return view.dot(to.scale(1.0 / len)) >= (looker instanceof Mob mob && boss(mob) ? BOSS_VIEW_COS
+			: looker instanceof Mob man && humanoid(man) ? HUMANOID_VIEW_COS : VIEW_COS);
 	}
 
 	/** (2026-11-19) {@code player} is more than {@link #UP_LIMIT} degrees above where {@code looker} looks (straight up is 90). */
