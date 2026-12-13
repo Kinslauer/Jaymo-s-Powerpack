@@ -83,6 +83,8 @@ public final class ActionWheelScreen extends Screen {
 	static final String HORSE_KNOWN = "jaymoskingdoms:horse_wheel_known", HORSE_OPEN = "jaymoskingdoms:horse_wheel_open";
 	/** Kingdoms' share: whether the player has a dog of theirs near (a {@code Predicate<Player>}), and opening its whistle wheel (a {@code Runnable}). */
 	static final String DOG_KNOWN = "jaymoskingdoms:dog_wheel_known", DOG_OPEN = "jaymoskingdoms:dog_wheel_open";
+	/** Kingdoms' share: whether the player has any magic (a {@code Predicate<Player>}), and opening its Magic screen as the Magic ring (a {@code Runnable}). */
+	static final String MAGIC_KNOWN = "jaymoskingdoms:magic_known", MAGIC_OPEN = "jaymoskingdoms:magic_open";
 	/** Kingdoms' share: whether the player has a class (a {@code Predicate<Player>}), and a tap of its ability key, J (a {@code Runnable}). */
 	static final String CLASS_HAS = "jaymoskingdoms:class_wheel_has", CLASS_USE = "jaymoskingdoms:class_wheel_use";
 	/** Kingdoms' share: the class key (J) held down or let go by ] (a {@code Consumer<Boolean>}), for its holds and Sneak. */
@@ -130,13 +132,16 @@ public final class ActionWheelScreen extends Screen {
 		// (Andy, 2026-12-12: "put the soul menu in utility too") Darktide's soul menu, which the server opens
 		SOUL_MENU = 49,
 		// (Dege, 2026-12-12: "you can also hold the wound at anytime with ]") press on your cuts, or let go (core.wounds.WoundHold)
-		HOLD_WOUND = 50;
+		HOLD_WOUND = 50,
+		// (Andy, 2026-12-13: the H menu's magic "should go to the wheel as well, under a new tab called Magic") Jaymo's Kingdoms'
+		// Magic screen as the Magic ring, after Powers on Tab; on no slice of its own
+		MAGIC = 51;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
 		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog", "pull_out", "stranger_gift", "spirit_command", "spirit_guard", "spirit_ready",
 		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair", "stances",
 		"toolbelt", "arsenal_stances", "tide_forms", "arsenal_travel", "arsenal_wing", "gravity_rocks", "web_moves", "symbiote",
-		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound"};
+		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound", "magic"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -203,7 +208,7 @@ public final class ActionWheelScreen extends Screen {
 	private static int lastMenu = -2;
 	/** The slots that open a menu of their own. */
 	private static final java.util.Set<Integer> MENUS = java.util.Set.of(NANITES, EXPRESSIONS, SCOUTER, ARSENAL_PLACES, HORSE, DOG, STANCES,
-		TOOLBELT, ARSENAL_STANCES, TIDE_FORMS, ARSENAL_TRAVEL, ARSENAL_WING, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, SOUL_MENU);
+		TOOLBELT, ARSENAL_STANCES, TIDE_FORMS, ARSENAL_TRAVEL, ARSENAL_WING, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, SOUL_MENU, MAGIC);
 
 	private final KeyMapping key;
 	/** {@link #MAIN}, a slice, or {@link #POWERS}. */
@@ -340,6 +345,14 @@ public final class ActionWheelScreen extends Screen {
 		return shared instanceof java.util.function.Predicate<?> p && ((java.util.function.Predicate<Player>)p).test(player);
 	}
 
+	/** Whether the player has any magic, from Jaymo's Kingdoms (false without it): the Magic ring is there. */
+	@SuppressWarnings("unchecked")
+	private static boolean magic(Player player) {
+		Object shared = FabricLoader.getInstance().getObjectShare().get(MAGIC_KNOWN);
+		return shared instanceof java.util.function.Predicate<?> p && ((java.util.function.Predicate<Player>)p).test(player)
+			&& FabricLoader.getInstance().getObjectShare().get(MAGIC_OPEN) instanceof Runnable;
+	}
+
 	/** Whether the player has a dog of theirs near, from Jaymo's Kingdoms (false without it). */
 	@SuppressWarnings("unchecked")
 	private static boolean dog(Player player) {
@@ -395,6 +408,7 @@ public final class ActionWheelScreen extends Screen {
 			case ZFIGHTER_TECHNIQUES -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.power.zfighter.ZFighterWheelScreen.available(local);
 			case HORSE -> horse(player);
 			case DOG -> dog(player);
+			case MAGIC -> magic(player);
 			case STRANGER_GIFT -> com.jaymospowers.core.StrangerGift.has(player);
 			case SCOUTER -> ZFighterScouter.wearing(player);
 			case DARKVISION -> darkvision(player);
@@ -675,6 +689,7 @@ public final class ActionWheelScreen extends Screen {
 			case TIDE_FORMS -> Items.NETHERITE_SWORD;
 			case SOUL_MENU -> Items.SOUL_LANTERN;
 			case HOLD_WOUND -> Items.PAPER;
+			case MAGIC -> Items.ENCHANTED_BOOK;
 			case ARSENAL_TRAVEL -> Items.ENDER_PEARL;
 			case ARSENAL_WING -> Items.ELYTRA;
 			case GRAVITY_ROCKS -> Items.COBBLESTONE;
@@ -832,16 +847,50 @@ public final class ActionWheelScreen extends Screen {
 		return true;
 	}
 
-	/** Tab: from the first ring (or a slice's) to the Powers ring and back. */
+	/**
+	 * Tab: from the first ring (or a slice's) to the Powers ring, then the Magic ring, then the first ring again (Andy's pick,
+	 * 2026-12-13); a ring the player has nothing on is passed over. The Magic ring is Kingdoms' own screen, so Tab there comes
+	 * back by {@link #stepBack}.
+	 */
 	private void swapPowers() {
 		LocalPlayer player = minecraft.player;
-		if (player == null || picked >= 0) {
+		if (player == null || picked >= 0 || done) {
 			return;
 		}
-		if (view == POWERS) {
-			enter(MAIN);
-		} else if (!powerSlots(player).isEmpty()) {
+		if (view != POWERS && !powerSlots(player).isEmpty()) {
 			enter(POWERS);
+		} else if (usable(player, MAGIC)) {
+			openMagic(player);
+		} else if (view == POWERS) {
+			enter(MAIN);
+		}
+	}
+
+	/**
+	 * The Magic ring: this wheel closes and Kingdoms' Magic screen opens in its place. Like a menu picked on the wheel, holding
+	 * ] opens it again till a right click (or Tab) in it steps back out; what's cast there is the last pick a tap repeats
+	 * ({@link #magicCast}), opening it alone isn't.
+	 */
+	private void openMagic(LocalPlayer player) {
+		done = true;
+		setLastMenu(MAGIC);
+		// (back out of it, the wheel opens on its first ring)
+		view = MAIN;
+		onClose();
+		use(player, MAGIC);
+	}
+
+	/** The Magic ring's slot name, which Kingdoms hands its casts under ({@link WheelRepeat#remember}). */
+	static final String MAGIC_ID = "magic";
+
+	/**
+	 * A spell was cast on the Magic ring (Andy's pick: "a tap of ] casts the last spell again"): the ring is the last pick, so a
+	 * tap of ] casts it again ({@link WheelRepeat}). Opening the ring alone, by Tab, isn't a pick.
+	 */
+	static void magicCast() {
+		if (last() != MAGIC) {
+			last = MAGIC;
+			save();
 		}
 	}
 
@@ -1098,6 +1147,12 @@ public final class ActionWheelScreen extends Screen {
 			case DOG -> {
 				if (dog(player) && FabricLoader.getInstance().getObjectShare().get(DOG_OPEN) instanceof Runnable open) {
 					// (on the next tick: this screen is still closing)
+					Minecraft.getInstance().schedule(open);
+				}
+			}
+			case MAGIC -> {
+				if (magic(player) && FabricLoader.getInstance().getObjectShare().get(MAGIC_OPEN) instanceof Runnable open) {
+					// (the server sends the screen back; on the next tick, this screen is still closing)
 					Minecraft.getInstance().schedule(open);
 				}
 			}
@@ -1389,7 +1444,8 @@ public final class ActionWheelScreen extends Screen {
 		Component name = selected < 0 ? Component.translatable("screen.jaymospowers.action_wheel.main")
 			: Component.translatable("screen.jaymospowers.action_wheel.section." + SECTION_IDS[selected]);
 		Component text = selected < 0
-			? Component.translatable(powerSlots(player).isEmpty() ? "screen.jaymospowers.action_wheel.main.hint" : "screen.jaymospowers.action_wheel.main.hint_powers")
+			? Component.translatable("screen.jaymospowers.action_wheel.main.hint" + (powerSlots(player).isEmpty() ? "" : "_powers")
+				+ (usable(player, MAGIC) ? "_magic" : ""))
 			: Component.translatable("screen.jaymospowers.action_wheel.section." + SECTION_IDS[selected] + ".desc");
 		info(graphics, cx, cy + outer + 4, name, text, selected < 0 ? UiStyle.GOLD : ACCENT[selected]);
 	}
@@ -1499,7 +1555,8 @@ public final class ActionWheelScreen extends Screen {
 		int hy = cy - outer - 14;
 		// (over the world, not the wheel: light, with a shadow, on either look)
 		graphics.text(font, head, cx - font.width(head) / 2, hy, accent, true);
-		Component back = Component.translatable(view == POWERS ? "screen.jaymospowers.action_wheel.back_powers" : "screen.jaymospowers.action_wheel.back");
+		Component back = Component.translatable(view != POWERS ? "screen.jaymospowers.action_wheel.back"
+			: usable(player, MAGIC) ? "screen.jaymospowers.action_wheel.back_powers_magic" : "screen.jaymospowers.action_wheel.back_powers");
 		graphics.text(font, back, cx - font.width(back) / 2, hy + 10, UiStyle.DIM, true);
 
 		int shown = picked >= 0 ? picked : selected;

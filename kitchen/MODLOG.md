@@ -4576,3 +4576,11 @@ Not tested in game: how the swapped legs look on each clip, and how fast a step 
 - **Bodies, both packs**: a tap of right-click on a dead body drags it; searching it is the key's. Hold of right-click lifts in Vanilla+ as before.
 - Classes: `interact/Interact` (server, payloads, words), `client/interact/InteractKey` (target, outline, Vanilla+ list), `CorpseEntity.keyLabel/keyUse`, `LootGesture`. Other mods add words and acts through the object share (`jaymospowers:interact`, `jaymoskingdoms:interact`, `jaymospowers:conjures_fire`).
 - Built by CI only; not played, and no runServer boot.
+
+## 0.9.10 (2026-12-13): Knocked-down mobs never start or stand up inside a block (#3238)
+
+- Andy's Dec 11 clip (stills read on his PC): a husk dropped out of a half-finished kneel, tipped feet up and sank fully under the grass while its hitbox stood above, then rose head first; later, after a throw, its body sat half inside a one-block step.
+- 0.8.70 stopped a mob getting up a hair inside the floor (and falling into it). A mob already sunk into a block from before that, or pushed into a step, was still knocked down from inside the ground, so its ragdoll began inside the block and sank under it; and a body lying against a step could still stand up half inside it.
+- Now a knockdown starts the ragdoll from where the mob would stand clear of blocks, and getting up stands it clear: first where it already stood (lifted out of the floor, and on getting up onto what its torso lies on, as the get-up-on-a-step fix does), else onto the top of the block it's in (up to 1.25 blocks over the body's lowest point), else slid up to 0.7 blocks along the ground to the nearest clear spot.
+- `ragdoll.MobRagdolls` (`clear`, `free`, used by `knock` and `getUp`). Server side.
+- Built in CI only (this machine can't reach Fabric's maven); not played.

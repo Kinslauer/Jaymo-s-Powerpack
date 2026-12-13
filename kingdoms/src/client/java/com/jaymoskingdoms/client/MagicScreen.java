@@ -29,6 +29,12 @@ import org.jspecify.annotations.Nullable;
  * spells fan round the ring. Point at a spell to read it in full in the info box beside the wheel (as tall as its text needs, so
  * nothing scrolls), click to cast. The middle, right click or Backspace goes back to the kinds. Whisper opens a line to type in;
  * Enter sends. A changed choice keeps the wheel open on the Choices ring (the server sends the screen back).
+ *
+ * <p>(Andy, 2026-12-13: the H menu's magic "should go to the wheel as well, under a new tab called Magic. that way they can do
+ * their abilities quickly as well") With Jaymo's Powers it is also the ] wheel's Magic ring, after Powers on Tab
+ * ({@link #fromWheel}): Tab goes on to the wheel's first ring, and right click, Backspace or the middle on the kinds goes back
+ * to the wheel. It has no menu bar there, and a slot for Counterspell for who knows it (on the H page and Page Up, the Magic
+ * key tries Counterspell first). What's cast there a tap of ] casts again; a choice isn't, nor a whisper.
  */
 final class MagicScreen extends Screen {
 	private static final int RADIUS = 72, TILE = 26, DEAD_ZONE = 26, PER_PAGE = 12, INFO_MAX_W = 260, INFO_MIN_W = 150, GAP = 14;
@@ -36,7 +42,9 @@ final class MagicScreen extends Screen {
 
 	/** The kinds, in ring order. */
 	private enum Kind {
-		EVERYDAY(Items.TORCH), RITUALS(Items.WRITABLE_BOOK), SORCERY(Items.BLAZE_ROD), CHOICES(Items.COMPASS);
+		EVERYDAY(Items.TORCH), RITUALS(Items.WRITABLE_BOOK), SORCERY(Items.BLAZE_ROD), CHOICES(Items.COMPASS),
+		/** (Andy's pick, on the ] wheel's Magic ring only) Counterspell itself: a click casts it, it has no spells to open. */
+		COUNTER(Items.SHIELD);
 
 		final Item icon;
 
@@ -56,19 +64,25 @@ final class MagicScreen extends Screen {
 	/** The ring last left open, so a changed choice (the server reopens the screen) comes back to it. */
 	private static @Nullable Kind lastKind;
 
+	/** The ] wheel's slot name for the Magic ring (Powers' {@code ActionWheelScreen}). */
+	private static final String WHEEL_SLOT = "magic";
+
 	private final List<String> cantrips, rituals, choices, spells;
+	/** Opened as the ] wheel's Magic ring ({@link MagicKeys#openRing}), not from the H menu or Page Up. */
+	private final boolean fromWheel;
 	private final List<Kind> kinds = new ArrayList<>();
 	/** The open ring: null shows the kinds. */
 	private @Nullable Kind kind;
 	private int page, selected = -1;
 	private @Nullable EditBox whisper;
 
-	MagicScreen(List<String> cantrips, List<String> rituals, List<String> choices, List<String> spells) {
+	MagicScreen(List<String> cantrips, List<String> rituals, List<String> choices, List<String> spells, boolean fromWheel) {
 		super(Component.translatable("gui.jaymoskingdoms.magic.title"));
 		this.cantrips = cantrips;
 		this.rituals = rituals;
 		this.choices = choices;
 		this.spells = spells;
+		this.fromWheel = fromWheel;
 		this.kinds.add(Kind.EVERYDAY);
 		if (!rituals.isEmpty()) {
 			this.kinds.add(Kind.RITUALS);
@@ -79,9 +93,22 @@ final class MagicScreen extends Screen {
 		if (!choices.isEmpty()) {
 			this.kinds.add(Kind.CHOICES);
 		}
+		if (fromWheel && MagicKeys.counter()) {
+			this.kinds.add(Kind.COUNTER);
+		}
 		// one kind only: straight to its spells
 		this.kind = lastKind != null && this.kinds.contains(lastKind) ? lastKind : this.kinds.size() == 1 ? Kind.EVERYDAY : null;
 		lastKind = null;
+	}
+
+	/** Whether this is the ] wheel's Magic ring (it gets no menu bar). */
+	boolean fromWheel() {
+		return this.fromWheel;
+	}
+
+	/** The menu bar's height above the wheel: none on the ] wheel's Magic ring. */
+	private int strip() {
+		return this.fromWheel ? 0 : MenuCompat.STRIP;
 	}
 
 	@Override
@@ -125,6 +152,9 @@ final class MagicScreen extends Screen {
 						Component.translatable("magic.jaymoskingdoms.choice." + key + "." + option));
 					out.add(new Entry(name, choiceDesc(key), "choose." + key, new ItemStack(choiceIcon(key, option))));
 				}
+			}
+			case COUNTER -> {
+				// (cast from its kind's tile)
 			}
 		}
 		return out;
@@ -242,7 +272,7 @@ final class MagicScreen extends Screen {
 	}
 
 	private int cy() {
-		int top = 4 + MenuCompat.STRIP + outer();
+		int top = 4 + strip() + outer();
 		return side() ? Math.max(top, this.height / 2) : Math.max(top, Math.min(this.height / 2 - 30, this.height - outer() - 70));
 	}
 
@@ -286,6 +316,10 @@ final class MagicScreen extends Screen {
 			return super.mouseClicked(event, doubleClick);
 		}
 		if (this.kind == null) {
+			if (this.kinds.get(this.selected) == Kind.COUNTER) {
+				send("counter", "");
+				return true;
+			}
 			this.kind = this.kinds.get(this.selected);
 			this.page = 0;
 			this.selected = -1;
@@ -314,7 +348,12 @@ final class MagicScreen extends Screen {
 			}
 			return super.keyPressed(event);
 		}
-		if (event.key() == InputConstants.KEY_BACKSPACE && this.kind != null && this.kinds.size() > 1) {
+		if (this.fromWheel && event.key() == InputConstants.KEY_TAB) {
+			// (Andy's pick: Tab goes Powers, then Magic, then back to the first ring)
+			toWheel();
+			return true;
+		}
+		if (event.key() == InputConstants.KEY_BACKSPACE && (this.fromWheel || this.kind != null && this.kinds.size() > 1)) {
 			back();
 			return true;
 		}
@@ -334,20 +373,45 @@ final class MagicScreen extends Screen {
 		} else if (this.kind != null && this.kinds.size() > 1) {
 			this.kind = null;
 			this.page = 0;
+		} else if (this.fromWheel) {
+			toWheel();
+			return;
 		} else {
 			return;
 		}
 		click();
 	}
 
+	/** Out of the Magic ring and back to the ] wheel's first ring (Powers' {@code ActionWheelScreen#stepBack}). */
+	@SuppressWarnings("unchecked")
+	private void toWheel() {
+		if (net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get("jaymospowers:wheel_back") instanceof java.util.function.Predicate<?> back) {
+			((java.util.function.Predicate<String>)back).test(WHEEL_SLOT);
+		}
+		onClose();
+	}
+
 	private void send(String id, String text) {
-		ClientPlayNetworking.send(new MagicMenu.Pick(id, text));
 		// a changed choice comes back as a fresh screen on the same ring; anything else is cast and the wheel goes
 		if (id.startsWith("choose.") && !id.equals("choose.send")) {
 			lastKind = this.kind;
-		} else {
-			onClose();
+			if (this.fromWheel) {
+				MagicKeys.choose(id);
+			} else {
+				ClientPlayNetworking.send(new MagicMenu.Pick(id, text));
+			}
+			return;
 		}
+		ClientPlayNetworking.send(new MagicMenu.Pick(id, text));
+		if (this.fromWheel && !id.startsWith("choose.") && !id.equals("whisper")) {
+			// (Andy's pick: "a tap of ] casts the last spell again") the server checks they still know it
+			WheelRepeatShare.remember(WHEEL_SLOT, () -> {
+				if (ClientPlayNetworking.canSend(MagicMenu.Pick.TYPE)) {
+					ClientPlayNetworking.send(new MagicMenu.Pick(id, ""));
+				}
+			});
+		}
+		onClose();
 	}
 
 	private void click() {
@@ -394,9 +458,12 @@ final class MagicScreen extends Screen {
 		// the middle: the open ring's name, and the way back
 		int inner = 2 * Ui.wheelInner(RADIUS, TILE) - 8;
 		Component middle = this.kind == null ? this.title : Component.translatable("gui.jaymoskingdoms.magic.tab." + this.kind.key());
-		Ui.lineCentred(graphics, this.font, middle, cx, cy - (this.kind != null && this.kinds.size() > 1 ? 9 : 4), inner, Ui.GOLD);
-		if (this.kind != null && this.kinds.size() > 1) {
-			Ui.lineCentred(graphics, this.font, Component.translatable("gui.jaymoskingdoms.magic.back"), cx, cy + 2, inner, Ui.HINT);
+		// (on the ] wheel, the kinds' way back is Tab to the wheel)
+		Component under = this.kind != null && this.kinds.size() > 1 ? Component.translatable("gui.jaymoskingdoms.magic.back")
+			: this.fromWheel ? Component.translatable("gui.jaymoskingdoms.magic.wheel_back") : null;
+		Ui.lineCentred(graphics, this.font, middle, cx, cy - (under != null ? 9 : 4), inner, Ui.GOLD);
+		if (under != null) {
+			Ui.lineCentred(graphics, this.font, under, cx, cy + 2, inner, Ui.HINT);
 		}
 		if (pages() > 1) {
 			Ui.lineCentred(graphics, this.font, Component.literal((this.page + 1) + " / " + pages()), cx, cy + 13, inner, Ui.HINT);
@@ -412,7 +479,9 @@ final class MagicScreen extends Screen {
 			Kind k = this.selected >= 0 ? this.kinds.get(this.selected) : null;
 			name = k == null ? this.title : Component.translatable("gui.jaymoskingdoms.magic.tab." + k.key());
 			sub = k == null ? null : Component.translatable("gui.jaymoskingdoms.magic.sub." + k.key());
-			body = Component.translatable(k == null ? "gui.jaymoskingdoms.magic.hint.kinds" : "gui.jaymoskingdoms.magic.hint.open");
+			body = k == Kind.COUNTER ? Component.translatable("gui.jaymoskingdoms.magic.counter_desc", Component.translatable("class.jaymoskingdoms.option.counterspell.desc"))
+				: Component.translatable(k != null ? "gui.jaymoskingdoms.magic.hint.open"
+					: this.fromWheel ? "gui.jaymoskingdoms.magic.hint.kinds_wheel" : "gui.jaymoskingdoms.magic.hint.kinds");
 		} else {
 			Entry e = entry(this.selected);
 			if (e == null && this.whisper != null && this.whisper.visible) {
@@ -427,7 +496,7 @@ final class MagicScreen extends Screen {
 		boolean typing = this.whisper != null && this.whisper.visible;
 		int h = 8 + 11 + (sub != null ? 10 : 0) + 4 + rows.size() * Ui.LINE + 6 + (typing ? 22 : 0);
 		int y = side() ? cy() - h / 2 : cy() + outer() + 8;
-		y = Math.max(4 + MenuCompat.STRIP, Math.min(y, this.height - 4 - h));
+		y = Math.max(4 + strip(), Math.min(y, this.height - 4 - h));
 		Ui.panel(graphics, x, y, w, h, ACCENT);
 		int ty = y + 8;
 		Ui.line(graphics, this.font, name, x + 9, ty, textW, ACCENT);

@@ -323,13 +323,21 @@ public final class ComboClashCompat {
 		Swing swing = SWINGS.get(player.getUUID());
 		long time = player.level().getGameTime();
 		if (swing != null && !swing.launch && !swing.held && !swing.charging && swing.landsAt > time) {
-			launch(player, swing, (int)(swing.landsAt - time));
+			int toLand = (int)(swing.landsAt - time);
+			if (com.jaymospowers.combat.Launchers.play(player, toLand)) {
+				// its own motion takes over from the blow's: the set that threw that one stops drawing it
+				Owned owned = OWNERS.remove(player.getUUID());
+				if (owned != null) {
+					owned.set().cancelled(player);
+				}
+			}
+			launch(player, swing, toLand);
 			return;
 		}
 		LAUNCH_ASKED.put(player.getUUID(), time);
 	}
 
-	/** {@code swing} is the launcher: a yellow star till it lands ({@link #beforeHit}), and its own motion ({@code LauncherClips}). */
+	/** {@code swing} is the launcher: a yellow star till it lands ({@link #beforeHit}); its motion is {@code combat.Launchers}'. */
 	private static void launch(ServerPlayer player, Swing swing, int toLand) {
 		swing.launch = true;
 		LAUNCH_ASKED.remove(player.getUUID());
@@ -1366,6 +1374,12 @@ public final class ComboClashCompat {
 			FINISHING.put(id, player.level().getGameTime());
 		} else {
 			FINISHING.remove(id);
+		}
+		if (startingLaunch && com.jaymospowers.combat.Launchers.play(player, impact(player))) {
+			// the launcher's own motion for what's in hand, in place of the string's (combat.Launchers); it's no finisher
+			FINISHING.remove(id);
+			swingStarted(player, false);
+			return true;
 		}
 		ClashMoveSet.Blow blow = new ClashMoveSet.Blow(fourth, fourth && jumped != null && jumped == player.level().getGameTime(),
 			rate, recentForwardDash(player), impact(player));
