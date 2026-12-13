@@ -3,10 +3,12 @@
 Marium's Soulslike Weaponry by MariumBacchus is CC0 (see kingdoms/src/main/resources/licenses/soulslike-weaponry/NOTICE).
 From a checkout of its source (github.com/mariumbacchus/Soulslike-Weaponry, the 1.21.1 Fabric branch) this copies the
 Decaying King's, the Withered Demon's, the Old Champion's, the Frenzied Shade's, the Returning Knight's, the shadow orb's and
-the moonlight blades' models, the Remnant's and the Dark Sorcerer's skins, animations, skins and sounds, the kingdom's three blocks' textures, and the Decaying Kingdom's and the
-Champion's Graves' structures (their blocks and bosses renamed into jaymoskingdoms:, each boss's saved data cut to what a
-placed mob needs). Then it writes the blockstates, models, item definitions, spawn eggs
-(vanilla_egg.py), sound entries, structure json, tags and loot tables. Rerunning gives the same files.
+the moonlight blades' models, the Remnant's and the Dark Sorcerer's skins, animations, skins and sounds, the kingdom's three
+blocks' textures, the cathedral's blocks' (the Old Moon Altar's model too) and the Lost Soul's, and the Decaying Kingdom's,
+the Champion's Graves' and the Cathedral of Resurrection's structures (their blocks, bosses and chest tables renamed into
+jaymoskingdoms:, each boss's saved data cut to what a placed mob needs). Then it writes the blockstates, models, item
+definitions, spawn eggs (vanilla_egg.py), sound entries, structure json, tags and loot tables (the cathedral's chests as the
+old mod's datagen made them). Rerunning gives the same files.
 
     python3 -I kingdoms/tools/gen_soulslike.py <Soulslike-Weaponry checkout>
 """
@@ -36,8 +38,11 @@ MOBS = (("accursed_lord", "decaying_king"), ("withered_demon", "withered_demon")
 SKINS = (("remnant_merged", "remnant"), ("dark_sorcerer_merged", "dark_sorcerer"))
 # the moonlight blades' models (both wear the big blade's skin, and have no animations)
 MOONLIGHT = (("moonlight_projectile_big", "moonlight"), ("vertical_moonlight_projectile", "moonlight_wave"))
-# their structures: (their file, ours, their boss ids -> ours)
-RENAMES = {"accursed_lord_boss": "decaying_king", "draugr_boss": "old_champion"}
+# the cathedral's blocks: (theirs, ours, their texture)
+CATHEDRAL = (("moonstone_block", "moonstone_block"), ("soulfire_stain", "soulfire_stain"), ("verglas_ore_deepslate", "deepslate_verglas_ore"))
+# their structures' names for things that are ours under other names (their bosses, the cathedral's blocks)
+RENAMES = {"accursed_lord_boss": "decaying_king", "draugr_boss": "old_champion", "altar_block": "old_moon_altar", "soul_lamp": "soulfire_lamp",
+           "verglas_ore_deepslate": "deepslate_verglas_ore", "chests/cathedral_loot": "chests/cathedral", "chests/cathedral_good_loot": "chests/cathedral_good"}
 SOUNDS = (("decaying_king_idle", "decaying_king_idle"), ("decaying_king_hurt", "decaying_king_hurt"),
           ("decaying_king_death", "decaying_king_death"), ("dawnbreaker_sound", "dawnbreaker"), ("demon_idle", "withered_demon_idle"),
           ("demon_walk", "withered_demon_walk"), ("demon_damage", "withered_demon_hurt"), ("demon_death", "withered_demon_death"),
@@ -87,6 +92,41 @@ def art(theirs):
     for b in BLOCKS:
         for ext in (".png", ".png.mcmeta"):
             copy(os.path.join(a, "textures", "block", b + ext), os.path.join(ASSETS, "textures", "block", b + ext))
+    for old, new in CATHEDRAL + (("soul_lamp", "soulfire_lamp"), ("soul_lamp_on", "soulfire_lamp_on"), ("altar_texture", "old_moon_altar")):
+        for ext in (".png", ".png.mcmeta"):
+            if os.path.exists(os.path.join(a, "textures", "block", old + ext)):
+                copy(os.path.join(a, "textures", "block", old + ext), os.path.join(ASSETS, "textures", "block", new + ext))
+    for ext in (".png", ".png.mcmeta"):
+        copy(os.path.join(a, "textures", "item", "lost_soul" + ext), os.path.join(ASSETS, "textures", "item", "lost_soul" + ext))
+    # the two with more shades than the Reason look allows (docs/Vanilla-Style.md), cut down to it
+    for path, shades in ((os.path.join(ASSETS, "textures", "block", "moonstone_block.png"), BLOCK_SHADES),
+                         (os.path.join(ASSETS, "textures", "item", "lost_soul.png"), ICON_SHADES)):
+        few(path, shades)
+    # the altar's model, its texture ours (Blockbench's own notes left out)
+    with open(os.path.join(a, "models", "block", "altar_block.json"), encoding="utf-8") as f:
+        altar = json.load(f)
+    altar.pop("credit", None)
+    altar.pop("groups", None)
+    for e in altar["elements"]:
+        e.pop("color", None)
+    altar["textures"] = {"0": "%s:block/old_moon_altar" % NS, "particle": "%s:block/old_moon_altar" % NS}
+    write(os.path.join(ASSETS, "models", "block", "old_moon_altar.json"), altar)
+
+
+# the most shades a block face and an item icon keep (vanilla stays under 80 and 36)
+BLOCK_SHADES = 64
+ICON_SHADES = 32
+
+
+def few(path, shades):
+    """Cuts a picture down to `shades` colours (its see-through pixels kept), in place."""
+    from PIL import Image
+    with Image.open(path) as im:
+        rgba = im.convert("RGBA")
+    alpha = rgba.getchannel("A").point(lambda v: 255 if v >= 128 else 0)
+    cut = rgba.convert("RGB").quantize(shades, method=Image.Quantize.MEDIANCUT).convert("RGBA")
+    cut.putalpha(alpha)
+    cut.save(path)
 
 
 def blocks():
@@ -99,8 +139,67 @@ def blocks():
             "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "%s:%s" % (NS, b)}],
                        "conditions": [{"condition": "minecraft:survives_explosion"}]}],
             "random_sequence": "%s:blocks/%s" % (NS, b)})
-    for name, values in (("mineable/pickaxe", list(BLOCKS)), ("needs_diamond_tool", ["crimson_obsidian"])):
+    cube = [new for _, new in CATHEDRAL]
+    for b in cube:
+        write(os.path.join(ASSETS, "blockstates", b + ".json"), {"variants": {"": {"model": "%s:block/%s" % (NS, b)}}})
+        write(os.path.join(ASSETS, "models", "block", b + ".json"), {"parent": "minecraft:block/cube_all", "textures": {"all": "%s:block/%s" % (NS, b)}})
+    write(os.path.join(ASSETS, "blockstates", "old_moon_altar.json"), {"variants": {
+        "facing=%s" % d: dict({"model": "%s:block/old_moon_altar" % NS}, **({"y": y} if y else {}))
+        for d, y in (("east", 270), ("north", 180), ("south", 0), ("west", 90))}})
+    write(os.path.join(ASSETS, "blockstates", "soulfire_lamp.json"), {"variants": {
+        "lit=false": {"model": "%s:block/soulfire_lamp" % NS}, "lit=true": {"model": "%s:block/soulfire_lamp_on" % NS}}})
+    for m in ("soulfire_lamp", "soulfire_lamp_on"):
+        write(os.path.join(ASSETS, "models", "block", m + ".json"), {"parent": "minecraft:block/cube_all", "textures": {"all": "%s:block/%s" % (NS, m)}})
+    for b in cube + ["old_moon_altar", "soulfire_lamp"]:
+        write(os.path.join(ASSETS, "items", b + ".json"), {"model": {"type": "minecraft:model", "model": "%s:block/%s" % (NS, b)}})
+        write(os.path.join(DATA, NS, "loot_table", "blocks", b + ".json"), {
+            "type": "minecraft:block",
+            "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "%s:%s" % (NS, b)}],
+                       "conditions": [{"condition": "minecraft:survives_explosion"}]}],
+            "random_sequence": "%s:blocks/%s" % (NS, b)})
+    write(os.path.join(ASSETS, "items", "lost_soul.json"), {"model": {"type": "minecraft:model", "model": "%s:item/lost_soul" % NS}})
+    write(os.path.join(ASSETS, "models", "item", "lost_soul.json"), {"parent": "minecraft:item/generated", "textures": {"layer0": "%s:item/lost_soul" % NS}})
+    mined = list(BLOCKS) + ["old_moon_altar", "moonstone_block", "soulfire_stain", "deepslate_verglas_ore"]
+    for name, values in (("mineable/pickaxe", mined), ("needs_diamond_tool", ["crimson_obsidian", "old_moon_altar"]),
+                         ("needs_iron_tool", ["deepslate_verglas_ore"])):
         tag(os.path.join(DATA, "minecraft", "tags", "block", name + ".json"), ["%s:%s" % (NS, v) for v in values])
+    # what the altar takes: a Lost Soul calls the Returning Knight; the Old Champion's call (the Draugr) comes with Powers
+    write(os.path.join(DATA, NS, "tags", "item", "summons", "returning_knight.json"), {"values": ["%s:lost_soul" % NS]})
+    write(os.path.join(DATA, NS, "tags", "item", "summons", "old_champion.json"), {"values": []})
+    loot()
+
+
+def entry(name, weight, least=None, most=None, enchant=False):
+    e = {"type": "minecraft:item", "name": name, "weight": weight}
+    if least is not None:
+        e["functions"] = [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": least, "max": most}}]
+    if enchant:
+        e["functions"] = [{"function": "minecraft:enchant_randomly"}]
+    return e
+
+
+def pool(least, most, entries):
+    rolls = least if least == most else {"type": "minecraft:uniform", "min": least, "max": most}
+    return {"rolls": rolls, "bonus_rolls": 0, "entries": entries}
+
+
+def loot():
+    """The cathedral's two chest tables, as the old mod's datagen made them (its Chungus Emerald left out)."""
+    soul = "%s:lost_soul" % NS
+    good = pool(2, 5, [entry("minecraft:diamond", 4, 1, 3), entry("minecraft:iron_ingot", 15, 1, 5), entry("minecraft:iron_nugget", 25, 1, 5),
+                       entry("minecraft:gold_ingot", 15, 2, 7), entry(soul, 15, 1, 3), entry("minecraft:bone", 25, 4, 6),
+                       entry("minecraft:chainmail_helmet", 15), entry("minecraft:chainmail_chestplate", 10),
+                       entry("minecraft:chainmail_leggings", 10), entry("minecraft:chainmail_boots", 15), entry("minecraft:book", 20, enchant=True),
+                       entry("minecraft:golden_apple", 15), entry("minecraft:enchanted_golden_apple", 2)])
+    plain = [pool(1, 3, [entry("minecraft:golden_apple", 15), entry("minecraft:enchanted_golden_apple", 1), entry("minecraft:music_disc_stal", 10),
+                         entry("minecraft:name_tag", 20), entry("minecraft:iron_chestplate", 10), entry("minecraft:iron_helmet", 15),
+                         entry("minecraft:iron_leggings", 5), entry("minecraft:iron_boots", 5), entry("minecraft:book", 10, enchant=True)]),
+             pool(1, 4, [entry("minecraft:iron_ingot", 10, 1, 4), entry("minecraft:gold_ingot", 5, 1, 4), entry("minecraft:deepslate_tiles", 20),
+                         entry(soul, 20, 1, 4), entry("minecraft:coal", 15, 1, 4), entry("minecraft:iron_block", 4, 1, 2)]),
+             pool(3, 3, [entry("minecraft:bone", 10, 1, 8), entry("minecraft:iron_nugget", 15, 1, 7), entry("minecraft:string", 10, 1, 8)])]
+    for name, pools in (("cathedral_good", [good]), ("cathedral", plain)):
+        write(os.path.join(DATA, NS, "loot_table", "chests", name + ".json"),
+              {"type": "minecraft:chest", "pools": pools, "random_sequence": "%s:chests/%s" % (NS, name)})
 
 
 def tag(path, add):
@@ -173,11 +272,11 @@ def template(theirs, old, ours):
         f.write(write_nbt(root))
 
 
-def place(name, biomes, adapt, height, salt, project=None):
+def place(name, biomes, adapt, height, salt, project=None, overrides=None):
     """The worldgen of a one-piece structure `name`: its piece is structure/`name`/PIECES[`name`].nbt."""
     wg = os.path.join(DATA, NS, "worldgen")
     s = {"type": "minecraft:jigsaw", "biomes": "#%s:has_structure/%s" % (NS, name), "step": "surface_structures",
-         "terrain_adaptation": adapt, "spawn_overrides": {}, "start_pool": "%s:%s" % (NS, name), "size": 1,
+         "terrain_adaptation": adapt, "spawn_overrides": overrides or {}, "start_pool": "%s:%s" % (NS, name), "size": 1,
          "start_height": {"absolute": height}}
     if project:
         s["project_start_to_heightmap"] = project
@@ -193,8 +292,8 @@ def place(name, biomes, adapt, height, salt, project=None):
     write(os.path.join(DATA, NS, "tags", "worldgen", "biome", "has_structure", name + ".json"), {"values": [biomes]})
 
 
-PIECES = {"decaying_kingdom": "hall", "champions_graves": "main"}
-SETS = {"decaying_kingdom": "decaying_kingdoms", "champions_graves": "champions_graves"}
+PIECES = {"decaying_kingdom": "hall", "champions_graves": "main", "cathedral_of_resurrection": "main"}
+SETS = {"decaying_kingdom": "decaying_kingdoms", "champions_graves": "champions_graves", "cathedral_of_resurrection": "cathedrals_of_resurrection"}
 
 
 def structure(theirs):
@@ -202,6 +301,11 @@ def structure(theirs):
     place("decaying_kingdom", "#minecraft:is_nether", "beard_thin", 33, 92177219)
     template(theirs, "champions_graves_main", "champions_graves/main")
     place("champions_graves", "#minecraft:is_taiga", "bury", 0, 61482203, "WORLD_SURFACE_WG")
+    template(theirs, "cathedral_of_resurrection", "cathedral_of_resurrection/main")
+    # dark sorcerers haunt the whole cathedral, one to four at a time
+    place("cathedral_of_resurrection", "#minecraft:is_hill", "beard_thin", 0, 73915561, "WORLD_SURFACE_WG", {"monster": {
+        "bounding_box": "full", "spawns": [{"type": "%s:dark_sorcerer" % NS, "weight": 100,
+                                            "count": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 4}}]}})
 
 
 def tags():
@@ -223,7 +327,7 @@ def main(argv):
     sounds()
     structure(argv[0])
     tags()
-    print("wrote the Decaying Kingdom's and the Champion's Graves' files")
+    print("wrote the Decaying Kingdom's, the Champion's Graves' and the Cathedral of Resurrection's files")
     return 0
 
 

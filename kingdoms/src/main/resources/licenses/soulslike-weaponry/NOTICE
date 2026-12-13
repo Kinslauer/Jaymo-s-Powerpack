@@ -23,6 +23,10 @@ Code, rewritten for Minecraft 26.3 (Mojang names, GeckoLib 5):
 - entity/ai/goal/ReturningKnightGoal (with entity/util/RandomSummonPos) -> com.jaymoskingdoms.soulslike.ReturningKnightGoal
 - entity/mobs/Remnant -> com.jaymoskingdoms.soulslike.Remnant
 - entity/mobs/DarkSorcerer -> com.jaymoskingdoms.soulslike.DarkSorcerer
+- blocks/AltarBlock (the Old Moon Altar) -> com.jaymoskingdoms.soulslike.OldMoonAltarBlock
+- blocks/SoulLampBlock (the Soulfire Lamp) -> com.jaymoskingdoms.soulslike.SoulLampBlock
+- items/LostSoul and the moonstone block, soulfire stain and deepslate verglas ore -> com.jaymoskingdoms.soulslike.Souls
+- datagen ChestLootTableProvider's cathedral tables -> data/jaymoskingdoms/loot_table/chests/cathedral(_good).json (its Chungus Emerald left out)
 
 Models, animations and textures (assets/jaymoskingdoms/geckolib/, textures/entity/, textures/block/):
 - accursed_lord -> decaying_king; withered_demon; cannonball model and shadow_orb texture -> shadow_orb
@@ -30,6 +34,8 @@ Models, animations and textures (assets/jaymoskingdoms/geckolib/, textures/entit
   vertical_moonlight_projectile -> moonlight_wave (both with the moonlight_projectile_big texture)
 - returning_knight; the skins remnant_merged -> remnant, dark_sorcerer_merged -> dark_sorcerer
 - infused_blackstone, cracked_infused_blackstone, crimson_obsidian
+- moonstone_block; soulfire_stain; verglas_ore_deepslate -> deepslate_verglas_ore; soul_lamp(_on) -> soulfire_lamp(_on);
+  altar_texture and the altar_block model -> old_moon_altar; the lost_soul item texture
 
 Sounds (assets/jaymoskingdoms/sounds/soulslike/): decaying_king_idle, decaying_king_hurt, decaying_king_death,
 dawnbreaker_sound -> dawnbreaker, demon_idle/walk/damage/death -> withered_demon_idle/walk/hurt/death, sword_hit_shield,
@@ -37,5 +43,6 @@ posture_break, spawn_undead -> nightfall_spawn, moonlight_big, night_shade_idle/
 death_screams/knight_hit/knight_death/knight_swipe/shield -> returning_knight_idle/hurt/death/swipe/unbreakable, nightfall_bonk.
 
 Structures: data/soulsweapons/structure/decaying_kingdom_altarnate.nbt -> data/jaymoskingdoms/structure/decaying_kingdom/hall.nbt,
-champions_graves_main.nbt -> data/jaymoskingdoms/structure/champions_graves/main.nbt (names moved into jaymoskingdoms:,
+champions_graves_main.nbt -> data/jaymoskingdoms/structure/champions_graves/main.nbt,
+cathedral_of_resurrection.nbt -> data/jaymoskingdoms/structure/cathedral_of_resurrection/main.nbt (names moved into jaymoskingdoms:,
 written by kingdoms/tools/gen_soulslike.py).

@@ -39,5 +39,16 @@
   "subtitles.jaymoskingdoms.returning_knight_death": "Returning Knight dies",
   "subtitles.jaymoskingdoms.returning_knight_swipe": "Mace sweeps",
   "subtitles.jaymoskingdoms.returning_knight_unbreakable": "Iron stands",
-  "subtitles.jaymoskingdoms.nightfall_bonk": "Mace strikes the ground"
+  "subtitles.jaymoskingdoms.nightfall_bonk": "Mace strikes the ground",
+  "block.jaymoskingdoms.old_moon_altar": "Old Moon Altar",
+  "block.jaymoskingdoms.moonstone_block": "Block of Moonstone",
+  "block.jaymoskingdoms.deepslate_verglas_ore": "Deepslate Verglas Ore",
+  "block.jaymoskingdoms.soulfire_stain": "Soulfire Stain Block",
+  "block.jaymoskingdoms.soulfire_lamp": "Soulfire Lamp",
+  "item.jaymoskingdoms.lost_soul": "Lost Soul",
+  "tooltip.jaymoskingdoms.lost_soul.1": "It didn't take long for the discovery",
+  "tooltip.jaymoskingdoms.lost_soul.2": "of soul energy after the ancients",
+  "tooltip.jaymoskingdoms.lost_soul.3": "traversed into the basal.",
+  "tooltip.jaymoskingdoms.lost_soul.4": "There is an altar that seems to crave",
+  "tooltip.jaymoskingdoms.lost_soul.5": "something akin to this power..."
 }

@@ -2,13 +2,16 @@ package com.jaymoskingdoms.soulslike;
 
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.beasts.Beasts;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
@@ -20,8 +23,13 @@ import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.MagmaBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -39,7 +47,9 @@ import net.minecraft.world.level.material.MapColor;
  * ({@link OldChampion}) waits; when he falls, the Frenzied Shade ({@link FrenziedShade}) rises from him, hurling
  * {@link Moonlight}.</li>
  * <li>The Returning Knight ({@link ReturningKnight}), with the Remnants ({@link Remnant}) and Dark Sorcerers
- * ({@link DarkSorcerer}) he calls up.</li>
+ * ({@link DarkSorcerer}) he calls up, and the Cathedral of Resurrection ({@code worldgen/structure/cathedral_of_resurrection}) on the
+ * hills where he's called: its Old Moon Altar ({@link OldMoonAltarBlock}), Soulfire Lamps that hold Lost Souls
+ * ({@link SoulLampBlock}), and its moonstone, soulfire stain and deepslate verglas ore.</li>
  * <li>The kingdom's stone: infused blackstone, its cracked kind, and crimson obsidian ({@link CrimsonObsidianBlock}).</li>
  * </ul>
  */
@@ -57,6 +67,8 @@ public final class Souls {
 	public static EntityType<Remnant> REMNANT;
 	public static EntityType<DarkSorcerer> DARK_SORCERER;
 	public static Block INFUSED_BLACKSTONE, CRACKED_INFUSED_BLACKSTONE, CRIMSON_OBSIDIAN;
+	public static Block MOONSTONE_BLOCK, OLD_MOON_ALTAR, SOULFIRE_LAMP, SOULFIRE_STAIN, DEEPSLATE_VERGLAS_ORE;
+	public static Item LOST_SOUL;
 	public static SoundEvent KING_IDLE, KING_HURT, KING_DEATH, DAWNBREAKER, DEMON_IDLE, DEMON_WALK, DEMON_HURT, DEMON_DEATH;
 	public static SoundEvent SWORD_HIT_SHIELD, POSTURE_BREAK, NIGHTFALL_SPAWN, MOONLIGHT_BIG, SHADE_IDLE, SHADE_HURT, SHADE_DEATH;
 	public static SoundEvent DEATH_SCREAMS, KNIGHT_HIT, KNIGHT_DEATH, KNIGHT_SWIPE, KNIGHT_SHIELD, NIGHTFALL_BONK;
@@ -109,6 +121,7 @@ public final class Souls {
 			.clientTrackingRange(8), DarkSorcerer.createAttributes());
 
 		SpawnPlacements.register(WITHERED_DEMON, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WitheredDemon::canSpawn);
+		SpawnPlacements.register(DARK_SORCERER, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, DarkSorcerer::canSpawn);
 		BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.CRIMSON_FOREST), MobCategory.MONSTER, WITHERED_DEMON, DEMON_WEIGHT, DEMON_MIN,
 			DEMON_MAX);
 
@@ -118,12 +131,53 @@ public final class Souls {
 			.strength(1.8F, 7.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
 		CRIMSON_OBSIDIAN = block("crimson_obsidian", CrimsonObsidianBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
 			.strength(50.0F, 1200.0F).sound(SoundType.STONE).lightLevel(state -> 10).requiresCorrectToolForDrops());
+		MOONSTONE_BLOCK = block("moonstone_block", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).strength(5.0F, 6.0F)
+			.sound(SoundType.AMETHYST).requiresCorrectToolForDrops());
+		OLD_MOON_ALTAR = block("old_moon_altar", OldMoonAltarBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(30.0F, 800.0F)
+			.sound(SoundType.STONE).noOcclusion().requiresCorrectToolForDrops());
+		SOULFIRE_LAMP = block("soulfire_lamp", SoulLampBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(0.3F)
+			.sound(SoundType.GLASS).lightLevel(state -> state.getValue(SoulLampBlock.LIT) ? 15 : 0));
+		SOULFIRE_STAIN = block("soulfire_stain", MagmaBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(0.5F)
+			.lightLevel(state -> 3).randomTicks().requiresCorrectToolForDrops().isValidSpawn((state, level, pos, type) -> type.fireImmune())
+			.hasPostProcess((state, level, pos) -> true).emissiveRendering((state, level, pos) -> true));
+		// (its verglas, a Powers weapon metal, comes with Soulslike's weapons; till then it drops itself and gives no experience)
+		DEEPSLATE_VERGLAS_ORE = block("deepslate_verglas_ore", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F)
+			.sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops());
 		Item infused = item(INFUSED_BLACKSTONE), cracked = item(CRACKED_INFUSED_BLACKSTONE), obsidian = item(CRIMSON_OBSIDIAN);
+		Item moonstone = item(MOONSTONE_BLOCK), altar = item(OLD_MOON_ALTAR), lamp = item(SOULFIRE_LAMP), stain = item(SOULFIRE_STAIN),
+			verglas = item(DEEPSLATE_VERGLAS_ORE);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(output -> {
 			output.accept(infused);
 			output.accept(cracked);
 			output.accept(obsidian);
+			output.accept(moonstone);
+			output.accept(stain);
+			output.accept(verglas);
 		});
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
+			output.accept(altar);
+			output.accept(lamp);
+		});
+		ResourceKey<Item> soul = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("lost_soul"));
+		LOST_SOUL = Registry.register(BuiltInRegistries.ITEM, soul, new LostSoul(new Item.Properties().setId(soul).rarity(Rarity.RARE)));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(LOST_SOUL));
+	}
+
+	/** A Lost Soul, taken from a lit Soulfire Lamp: the Old Moon Altar's call for the Returning Knight. */
+	static final class LostSoul extends Item {
+		/** Its tooltip's lines. */
+		static final int LINES = 5;
+
+		LostSoul(Item.Properties properties) {
+			super(properties);
+		}
+
+		@Override
+		public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+			for (int i = 1; i <= LINES; i++) {
+				tooltip.accept(Component.translatable("tooltip.jaymoskingdoms.lost_soul." + i).withStyle(ChatFormatting.GRAY));
+			}
+		}
 	}
 
 	private static SoundEvent sound(String name) {
