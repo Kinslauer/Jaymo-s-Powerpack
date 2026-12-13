@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:ravager",
+    "minecraft:warden",
+    "minecraft:ghast",
+    "minecraft:wither",
+    "minecraft:ender_dragon",
+    "minecraft:elder_guardian",
+    "minecraft:hoglin",
+    "minecraft:zoglin"
+  ]
+}
