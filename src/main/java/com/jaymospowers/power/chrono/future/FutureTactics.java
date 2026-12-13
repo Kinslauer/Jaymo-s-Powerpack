@@ -28,7 +28,7 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Strafing</b>: inside its band it sidesteps while it aims, switching sides every {@link #STRAFE_LEAST} to
  * {@link #STRAFE_MOST} ticks. Snipers and machine gunners stay planted.</li>
  * <li><b>Aim</b> ({@link #spread}): wider far off, narrower the longer it has held its foe in sight, wider while it walks and
- * just after it is hurt.</li>
+ * just after it is hurt or a bullet goes by close.</li>
  * <li><b>Friends downrange</b> ({@link #friendInLine}): before a burst it looks down its line, and holds fire and steps aside
  * while a friend stands in it. Its bullets still hurt whatever they meet: a friend who steps in mid-burst, or a stray, is hit.</li>
  * <li><b>Losing sight</b>: it holds where it is a moment ({@link #PATIENCE}), then goes round one side of where it last saw its
@@ -76,7 +76,7 @@ final class FutureTactics {
 
 	private static final class State {
 		@Nullable Vec3 lastSeen;
-		long lastSeenAt, sightSince = -1L, nextPick, goingUntil, flipAt, lostSince, blockedAt = Long.MIN_VALUE;
+		long lastSeenAt, sightSince = -1L, nextPick, goingUntil, flipAt, lostSince, blockedAt = Long.MIN_VALUE, shakenAt = Long.MIN_VALUE;
 		@Nullable Vec3 going;
 		int side = 1;
 		Lost lost = Lost.NONE;
@@ -121,6 +121,11 @@ final class FutureTactics {
 			s.going = null;
 		}
 		return s;
+	}
+
+	/** A bullet just went past it ({@link FutureSenses}): its next shots stray as if it had been hurt. */
+	static void shaken(Mob mob, long now) {
+		STATES.computeIfAbsent(mob, m -> new State()).shakenAt = now;
 	}
 
 	/** The fight is over, or the gun is gone. */
@@ -358,7 +363,8 @@ final class FutureTactics {
 		if (mob.getDeltaMovement().horizontalDistanceSqr() > MOVING_SPEED_SQR) {
 			spread *= MOVING;
 		}
-		if (mob.getLastHurtByMobTimestamp() > 0 && mob.tickCount - mob.getLastHurtByMobTimestamp() < SHAKEN_TICKS) {
+		boolean missed = s != null && now - s.shakenAt < SHAKEN_TICKS;
+		if (missed || mob.getLastHurtByMobTimestamp() > 0 && mob.tickCount - mob.getLastHurtByMobTimestamp() < SHAKEN_TICKS) {
 			spread *= SHAKEN;
 		}
 		return spread;

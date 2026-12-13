@@ -1,8 +1,13 @@
-# future gunners fight by distance - bands, strafing, aim, friends downrange, flanking
+# future gunners fight by distance and sense - bands, strafing, aim, friends downrange, flanking, hearing, squads
 - **A range for each gun** (Dege, 2026-12-13, after TaCZ Hostiles and TaCZ Simple Enemy: ideas only, our own code): the future's gunners (the armed dead, echoes, survivors, androids) fight from the distance their gun suits: shotgun 3 to 10 blocks, pistol 5 to 16, SMG 6 to 18, rifle 10 to 30, machine gun 14 to 34, sniper 24 to 56. Too far or too close, they walk to a spot in that band with a clear shot, only along a path that exists (before: one distance for every gun, 6 to 18 blocks, and a straight-line back-off into walls).
 - **Strafing**: in their band they sidestep while they aim, changing sides every 1 to 2 seconds. Snipers and machine gunners stay planted.
 - **Aim**: a shot strays more far off and less up close, tightens the longer a gunner has held you in sight, and strays more while it walks or just after it's hurt. The dead still aim badly.
 - **Friends downrange**: before a burst a gunner looks down its line and holds fire, stepping aside, while a friend (its own kind, its team, or one fighting the same foe) stands in it. Friendly fire is still possible: a friend who steps in mid-burst, or a stray, is hit.
 - **Losing sight**: a gunner holds a moment, then goes round one side of where it last saw you, and only then comes straight on (before: straight at you at once).
-- `FutureTactics` (new), `FutureGuns`. The mechs' and Omens' cannons are unchanged.
-- Not built locally (the cloud blocks Fabric's maven); not played.
+- **Hearing gunshots**: a gunner with nobody to fight hears a shot (a player's TaCZ gun, or another gunner's) within 48 blocks, 16 with a suppressor, and goes to look where it came from.
+- **A sight cone**: a gunner only takes up a foe in front of it (180 degrees), unless they're within 4 blocks, hurt it, were heard, or a squadmate is already on them. Once it has them it keeps them all round.
+- **Squads**: a gunner that can see its foe calls its own kind within 16 blocks, and they come to where it saw them.
+- **Near misses**: a bullet passing within 1.5 blocks of a gunner in a fight sends it to cover and spoils its next burst, as a hit does.
+- **Reloads and sidearms**: a gunner with no shot and a magazine under a third full reloads then (topping the magazine up). Two in five with a long gun carry a pistol at the belt, drawn with one magazine when the long gun runs dry, before they fall back on their fists.
+- `FutureTactics`, `FutureSenses` (new), `FutureGuns`, `FutureCover`, `MuzzleFlash`, `FutureSurvivors` and `FutureAndroids` (they turn to a foe only once they've noticed it). The mechs' and Omens' cannons move and aim as before.
+- Built by the PR checks only (the cloud blocks Fabric's maven); not played.
