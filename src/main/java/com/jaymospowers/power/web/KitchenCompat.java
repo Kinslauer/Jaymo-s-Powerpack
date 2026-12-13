@@ -1002,6 +1002,8 @@ public final class KitchenCompat {
 
 	private static java.lang.reflect.@Nullable Method mobGrip, mobLetGo;
 	private static boolean gripLooked;
+	/** Whether the log already said Kitchen's grip is missing (once is enough). */
+	private static boolean gripMissingSaid;
 
 	private static void lookGrip() {
 		if (gripLooked) {
@@ -1032,11 +1034,18 @@ public final class KitchenCompat {
 		}
 		lookGrip();
 		if (mobGrip == null) {
+			if (!gripMissingSaid) {
+				gripMissingSaid = true;
+				com.jaymospowers.combat.GrabLog.LOG.info("[grab] powers: Kitchen's MobRagdolls.grip wasn't found, so grabbed mobs are held upright");
+			}
 			return false;
 		}
 		try {
 			return Boolean.TRUE.equals(mobGrip.invoke(null, mob, both, right.x, right.y, right.z, left.x, left.y, left.z));
 		} catch (ReflectiveOperationException | RuntimeException e) {
+			Throwable cause = e instanceof java.lang.reflect.InvocationTargetException ite && ite.getCause() != null ? ite.getCause() : e;
+			com.jaymospowers.combat.GrabLog.LOG.warn("[grab] powers: Kitchen's grip failed for {}, so it's held upright",
+				com.jaymospowers.combat.GrabLog.who(mob), cause);
 			return false;
 		}
 	}

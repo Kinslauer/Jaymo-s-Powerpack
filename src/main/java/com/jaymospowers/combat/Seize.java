@@ -541,6 +541,9 @@ public final class Seize {
 			boolean fine = holder != null && foe != null && holder.isAlive() && foe.isAlive() && foe.level() == holder.level() && !holder.isSpectator()
 				&& !Downed.isDowned(holder) && !Downed.isDowned(foe) && !Carry.isCarried(holder) && !Carry.isCarrying(holder);
 			if (!fine) {
+				if (state.phase != CHARGE) {
+					GrabLog.LOG.info("[grab] powers: hold ends, {}", notFine(holder, foe));
+				}
 				it.remove();
 				end(entry.getKey(), state, holder, foe, LOCKED_TICKS);
 				continue;
@@ -553,6 +556,9 @@ public final class Seize {
 				}
 				if (!landing(holder, foe) || HELD_FOES.contains(foe.getUUID()) || Carry.isCarried(foe) || foe.isPassenger()) {
 					// it got away: the hands close on air
+					GrabLog.LOG.info("[grab] powers: {} misses {} at {}: in reach {}, already held {}, carried {}, riding {}",
+						holder.getName().getString(), GrabLog.who(foe), GrabLog.at(foe.position()), landing(holder, foe),
+						HELD_FOES.contains(foe.getUUID()), Carry.isCarried(foe), foe.isPassenger());
 					it.remove();
 					end(entry.getKey(), state, holder, null, MISS_LOCK);
 					miss(holder, state.both);
@@ -575,6 +581,8 @@ public final class Seize {
 				// (Andy, 2026-12-08: "no more progress bars": the struggle shows in the flailing body, no bar)
 			} else if (state.phase == HOLD && now - state.since >= HOLD_TICKS) {
 				// it wriggles free
+				GrabLog.LOG.info("[grab] powers: {} wriggles free after {} ticks at {}", GrabLog.who(foe), now - state.since,
+					GrabLog.at(foe.position()));
 				it.remove();
 				end(entry.getKey(), state, holder, foe, LOCKED_TICKS);
 				continue;
@@ -590,6 +598,8 @@ public final class Seize {
 			}
 			if (!hang(holder, foe, state, 0.0F)) {
 				// dragged out of the hands
+				GrabLog.LOG.info("[grab] powers: {} out of the hands at {}, {} blocks from the holder, held {}", GrabLog.who(foe),
+					GrabLog.at(foe.position()), GrabLog.blocks(holder.distanceTo(foe)), state.limp ? "limp" : "upright");
 				it.remove();
 				end(entry.getKey(), state, holder, foe, LOCKED_TICKS);
 				continue;
@@ -706,7 +716,25 @@ public final class Seize {
 	}
 
 	/** The grab lands: it's in your hands, limp if it can be. */
+	/** Why a hold can't go on this tick (for the log): who is gone, dead, downed or elsewhere. */
+	private static String notFine(@Nullable ServerPlayer holder, @Nullable LivingEntity foe) {
+		if (holder == null) {
+			return "the holder left";
+		}
+		if (foe == null) {
+			return "the held mob isn't in the holder's level any more (removed or unloaded)";
+		}
+		return GrabLog.who(foe) + " at " + GrabLog.at(foe.position()) + ": holder alive " + holder.isAlive() + ", held alive "
+			+ foe.isAlive() + ", same level " + (foe.level() == holder.level()) + ", spectator " + holder.isSpectator()
+			+ ", holder downed " + Downed.isDowned(holder) + ", held downed " + Downed.isDowned(foe) + ", holder carried "
+			+ Carry.isCarried(holder) + ", holder carrying " + Carry.isCarrying(holder);
+	}
+
 	private static void take(ServerPlayer holder, LivingEntity foe, State state, long now) {
+		GrabLog.LOG.info("[grab] powers: {} grabs {}: holder at {}, held at {}, {} blocks apart, both hands {}, limp already {}",
+			holder.getName().getString(), GrabLog.who(foe), GrabLog.at(holder.position()), GrabLog.at(foe.position()),
+			GrabLog.blocks(holder.distanceTo(foe)), state.both, KitchenCompat.limp(foe));
+		Vec3 was = foe.position();
 		state.phase = HOLD;
 		state.since = now;
 		HELD_FOES.add(foe.getUUID());
@@ -717,7 +745,10 @@ public final class Seize {
 		foe.setYBodyRot(yaw);
 		foe.setYHeadRot(yaw);
 		calm(foe);
-		hang(holder, foe, state, 0.0F);
+		boolean kept = hang(holder, foe, state, 0.0F);
+		GrabLog.LOG.info("[grab] powers: {} is held {} after the grab, now at {} ({} blocks from where it was), in the hands {}",
+			GrabLog.who(foe), state.limp ? "limp" : "upright", GrabLog.at(foe.position()), GrabLog.blocks(was.distanceTo(foe.position())),
+			kept);
 		sync(holder, foe, state);
 		// (Andy, 2026-12-08) the grip's thud and a grunt; no swing of the hand: both arms are on it
 		holder.level().playSound(null, foe.getX(), foe.getY(0.6), foe.getZ(), THUD, SoundSource.PLAYERS, 0.9F, 0.9F);
@@ -765,10 +796,17 @@ public final class Seize {
 				mob.setTarget(null);
 				Vec3 mid = hands[0].add(hands[1]).scale(0.5);
 				// give a freshly grabbed ragdoll a few ticks to lift off the ground into the hands before slip checks
-				return holder.level().getGameTime() - state.since < 5 || foe.getBoundingBox().distanceToSqr(mid) <= SLIP * SLIP;
+				boolean kept = holder.level().getGameTime() - state.since < 5 || foe.getBoundingBox().distanceToSqr(mid) <= SLIP * SLIP;
+				if (!kept) {
+					GrabLog.LOG.info("[grab] powers: limp {} slips out of the hands: it's at {}, {} blocks from the hands at {}",
+						GrabLog.who(foe), GrabLog.at(foe.position()), GrabLog.blocks(Math.sqrt(foe.getBoundingBox().distanceToSqr(mid))),
+						GrabLog.at(mid));
+				}
+				return kept;
 			}
 			if (state.limp) {
 				// stopped being limp under the hands (into water, downed): the hold ends
+				GrabLog.LOG.info("[grab] powers: {} stopped being limp in the hands at {}", GrabLog.who(foe), GrabLog.at(foe.position()));
 				return false;
 			}
 		}
@@ -795,6 +833,11 @@ public final class Seize {
 			return holder.distanceTo(foe) < DISTANCE + SLIP;
 		}
 		if (holder.level().noCollision(foe, foe.getBoundingBox().move(at.subtract(foe.position())))) {
+			double jump = foe.position().distanceTo(at);
+			if (jump > GrabLog.JUMP) {
+				GrabLog.LOG.info("[grab] powers: upright {} put {} blocks in a tick, {} to {} in front of the holder", GrabLog.who(foe),
+					GrabLog.blocks(jump), GrabLog.at(foe.position()), GrabLog.at(at));
+			}
 			foe.snapTo(at.x, at.y, at.z, yaw, 0.0F);
 		} else {
 			foe.setYRot(yaw);
@@ -1010,6 +1053,10 @@ public final class Seize {
 
 	/** The grapple is over (or missed): hands free, the window before the next. */
 	private static void end(UUID holderId, State state, @Nullable ServerPlayer holder, @Nullable LivingEntity foe, int lock) {
+		if (state.phase != CHARGE && foe != null) {
+			GrabLog.LOG.info("[grab] powers: {} let go at {}, alive {}, held {}", GrabLog.who(foe), GrabLog.at(foe.position()),
+				foe.isAlive(), state.limp ? "limp" : "upright");
+		}
 		HELD_FOES.remove(state.foe);
 		if (holder != null) {
 			LOCKED.put(holderId, holder.level().getGameTime() + lock);
