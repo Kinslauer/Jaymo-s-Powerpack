@@ -82,8 +82,8 @@ public final class NpcEyes {
 	static final int TURN_TICKS = 20;
 	static final float TURN_BODY = 0.3F;
 	/** (ey-share) How often (ticks) a fighter who sees its foe tells, how far (blocks), how many friends, and how long they know (10 s). */
-	static final int SHARE_EVERY = 20, SHARE_MAX = 3, SHARE_TICKS = 200;
-	static final double SHARE_RANGE = 12.0;
+	static final int SHARE_EVERY = 20, SHARE_MAX = 5, SHARE_TICKS = 200;
+	static final double SHARE_RANGE = 16.0;
 	/** (ey-dev) How often (ticks) the view is sent, and how far (blocks) a spectator's look reaches. */
 	public static final int DEV_EVERY = 5;
 	static final double DEV_RANGE = 48.0;
@@ -568,7 +568,7 @@ public final class NpcEyes {
 			alert = Component.translatable("gui.jaymoskingdoms.eyes.blind", alert, String.format("%.1f", blind / 20.0));
 		}
 		NpcFocus.Focus focus = NpcFocus.of(mob, alert);
-		return new View(mob.getId(), foe == null ? -1 : foe.getId(), why, (float) (Senses.boss(mob) ? Senses.BOSS_VIEW_COS : Senses.VIEW_COS), range, sees,
+		return new View(mob.getId(), foe == null ? -1 : foe.getId(), why, (float) (Senses.boss(mob) ? Senses.BOSS_VIEW_COS : Senses.humanoid(mob) ? Senses.HUMANOID_VIEW_COS : Senses.VIEW_COS), range, sees,
 			blind, track != null && (foe != null || track.searching) ? track.seen : null,
 			track != null && (track.searching || track.returning) ? (track.returning ? track.home : track.spot) : null,
 			track != null && track.heedLeft > 0 ? track.heedAt : null, told ? track.toldAt : null,

@@ -24952,3 +24952,21 @@ Changed Raids and Formations, with RaidFormation and RaidFormationMixin coordina
 - **Only the questions while held**: any other answer picked on their menu while you hold them is refused and the questions are put back up (`McaDialogueMixin`).
 - **No more stuck in the hold**: once the questioning's talk is shut for a second (Esc, Leave, or broken off), the hold ends and they're let go, as use does (`Questioning#tick`). Before, leaving the talk kept you rooted under the execution camera's bars for up to a minute.
 - Not built here (the cloud session can't reach maven.fabricmc.net; the PR checks build it); not played.
+
+## 0.20.10 (2026-12-13): NPCs see wider, call more friends, duck near misses, react to uproar; gunmen aim by distance and hold fire for friends (#3340)
+
+- **Aim** (Dege, 2026-12-13, after TaCZ Simple Enemy: ideas only, our own code): a guard's handgonne, arquebus or musket ball, and a folk musketeer's, strays less up close and more at the far end of the gun's reach, less the longer he has held his foe in sight (through his reload too), more while he walks and just after he's hurt. The Marksman's Steady Aim still applies on top. Bows and crossbows keep their own aim.
+- **Friends downrange**: a gunman won't fire while one his shot would spare (his own side, the villagers and golems he keeps, a creative player) stands between him and his foe; he waits for a clear line.
+- **Wider sight** (Dege: "illagers suffer with tactics too and cant see enemies very well"): every humanoid (illagers, the folk, MCA's villagers and guards, zombies and skeletons) now sees in a 180 degree cone, everything in front of it, up from 120. Outside it they still only hear, per Andy's cone ruling of 2026-11-23. Light, sneaking and the rest are unchanged. A guard's glimpse and a villager noticing a menace use the same cone.
+- **Squads**: a fighter that sees its foe now tells up to 5 of its side within 16 blocks (was 3 within 12).
+- **Near misses**: any shot (an arrow, a bolt, a ball, a bullet) that passes within 1.5 blocks of a shooter (folk, pillagers, skeletons, Hornkin, guards and camp villagers) without hitting it counts as being shot at, so they may go to cover.
+- **Uproar** (Dege: "firing a musket in a city for example should alert guards and scare villagers, same with loud monster noises or crashing block noises"): a gunshot (anyone's, a player's or an NPC's; 32 blocks, 8 for a suppressed TaCZ gun), a monster's roar (a sound at twice the usual volume, or any from a ravager, warden, ghast, wither, dragon, elder guardian, hoglin or zoglin, tag `jaymoskingdoms:loud_monsters`; 24 blocks) or a crash (a block a monster breaks, or a player tearing down 8 blocks within 2 seconds; 20 blocks) sends the villagers who hear it running to hide, as a blast does, and brings the realm's guards and MCA's village guards over to see. Guards, soldiers and anyone fighting stand their ground, and an enderman's quiet lift or a farmer at his crops is no crash.
+- `ShotSense`, `Uproar` (new), `EarlyGuns`, `Muskets`, `Senses`, `NpcEyes`, `RangedTactics`, `Hearing`, `Awareness`, `Frights`, `EntityVoiceMixin`. TaCZ gunshots already reach `Hearing` (suppressed ones less far), so nothing changed there.
+- Built by the PR checks only; not played.
+
+## 0.20.11 (2026-12-13): Townsfolk stop gathering on roofs: chimney fires and strolls keep to the ground (#3343)
+
+- **Chimney fires** (Dege, 2026-12-13: "too often i see groups on the roof of a building"): a house's or a hall's chimney is topped with a lit campfire, and the evening's fire and dance routines and the town's campfire gatherings took it for the town fire, so groups climbed onto roofs or stood under them. A fire now counts only when it stands on the town's ground: at least 3 of the 8 places round it are solid ground one can stand on (level with it, or a step up for a sunk fire pit), with no room underneath. Fire pits, camp fires on the green and the like still draw people; chimneys and fires on flat roofs don't.
+- **Strolls** aimed at the top block of a random point round the bell, which on a building was its roof. They now take open ground under the sky, trying up to 4 points, and skip the stroll if none is ground.
+- `Grounded` (new), `Routines`, `TownFiresides`.
+- Built by the PR checks only; not played.

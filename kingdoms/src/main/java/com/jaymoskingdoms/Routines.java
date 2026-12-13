@@ -69,6 +69,8 @@ final class Routines {
 	/** How far they go calling on someone; how far a stroll takes them from the seat. */
 	static final double CALL_RANGE = 32.0;
 	static final int STROLL_MIN = 18, STROLL_MORE = 22;
+	/** Points tried for a stroll's open ground before giving it up. */
+	static final int STROLL_TRIES = 4;
 	/** Children playing chase: a tag is this close; the runner darts this far. */
 	static final double CHASE_REACH = 1.4;
 	static final int DART = 6;
@@ -583,10 +585,14 @@ final class Routines {
 				yield m;
 			}
 			case STROLL -> {
-				double angle = random.nextDouble() * Math.PI * 2;
-				int r = STROLL_MIN + random.nextInt(STROLL_MORE);
-				BlockPos edge = f.seat().offset((int)(Math.cos(angle) * r), 0, (int)(Math.sin(angle) * r));
-				yield new Doing(kind, level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, edge), now, LINGER_MIN / 3);
+				// (out to open ground under the sky: a point that fell on a building aimed at its roof, Grounded)
+				BlockPos to = null;
+				for (int tries = 0; tries < STROLL_TRIES && to == null; tries++) {
+					double angle = random.nextDouble() * Math.PI * 2;
+					int r = STROLL_MIN + random.nextInt(STROLL_MORE);
+					to = Grounded.skyGround(level, f.seat().offset((int)(Math.cos(angle) * r), 0, (int)(Math.sin(angle) * r)));
+				}
+				yield to != null ? new Doing(kind, to, now, LINGER_MIN / 3) : null;
 			}
 			case HOME -> {
 				GlobalPos home = McaCompat.home(v).orElse(null);
@@ -1658,7 +1664,8 @@ final class Routines {
 				BlockState over = level.getBlockState(p.set(x, y, z));
 				if (top.is(Blocks.WATER) && water.size() < 64) {
 					water.add(new BlockPos(x, y - 1, z));
-				} else if (top.getBlock() instanceof CampfireBlock) {
+				} else if (top.getBlock() instanceof CampfireBlock && Grounded.groundFire(level, new BlockPos(x, y - 1, z))) {
+					// (a chimney's fire on a roof isn't the town's: Grounded)
 					fires.add(new BlockPos(x, y - 1, z));
 				} else if ((top.is(Blocks.COMPOSTER) || top.is(Blocks.FLOWER_POT) || top.is(BlockTags.FLOWER_POTS)) && garden.size() < 64) {
 					garden.add(new BlockPos(x, y - 1, z));
