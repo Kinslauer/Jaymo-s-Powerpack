@@ -775,7 +775,25 @@ public final class Downed {
 		if (down <= ADRENALINE_TICKS) {
 			return 1.0F;
 		}
-		return net.minecraft.util.Mth.clamp(1.0F - (down - ADRENALINE_TICKS) / (float) (BLEED_OUT_TICKS - ADRENALINE_TICKS), 0.0F, 1.0F);
+		float clock = net.minecraft.util.Mth.clamp(1.0F - (down - ADRENALINE_TICKS) / (float) (BLEED_OUT_TICKS - ADRENALINE_TICKS), 0.0F, 1.0F);
+		Float share = entity.getAttached(com.jaymospowers.core.blood.BleedOut.DOWN_SHARE);
+		if (share == null) {
+			return clock;
+		}
+		// (Dege's pick: the crawl slows and the red edge closes in by the Bleeding out meter, to nothing at 30%; one who isn't
+		// bleeding, a player with every cut bound, still fades on the clock)
+		float out = com.jaymospowers.core.blood.BleedOut.OUT_SHARE;
+		float blood = net.minecraft.util.Mth.clamp((share - out) / (1.0F - out), 0.0F, 1.0F);
+		return !(entity instanceof Player) || Bleeding.bleeding(entity) != 0 ? blood : Math.min(clock, blood);
+	}
+
+	/**
+	 * Dege (2026-12-12): "they should pass out and not be able to crawl at 30%". Downed, with no more than
+	 * {@code BleedOut.OUT_SHARE} of their blood left: out cold, and nothing but a revive (or smelling salts) brings them
+	 * round. Both sides.
+	 */
+	public static boolean drained(Entity entity) {
+		return isDowned(entity) && com.jaymospowers.core.blood.BleedOut.downShare(entity) <= com.jaymospowers.core.blood.BleedOut.OUT_SHARE;
 	}
 
 	/** (0.19.55) Still in the first rush of adrenaline after going down (the quick crawl). */
@@ -1092,6 +1110,7 @@ public final class Downed {
 		entity.removeTag(KNOCKED_TAG);
 		entity.removeTag(REVIVE_TAG);
 		BleedComa.forget(entity);
+		com.jaymospowers.core.blood.BleedOut.upAgain(entity);
 		if (entity instanceof Player player) {
 			GIVING_UP.remove(player.getUUID());
 			RISES.remove(player.getUUID());
@@ -1191,6 +1210,13 @@ public final class Downed {
 		}
 		if (BleedComa.holds(entity)) {
 			// (bled dry: no fire, Bloom or knock-out's end brings them round, {@link BleedComa})
+			return;
+		}
+		if (drained(entity)) {
+			// (down to 30% of their blood: out cold till someone gets them up, {@link #drained})
+			if (!passedOut(entity)) {
+				entity.setAttached(OUT, true);
+			}
 			return;
 		}
 		boolean wasOut = passedOut(entity);
@@ -1550,6 +1576,10 @@ public final class Downed {
 		mob.setSpeed(0.0F);
 		// (0.19.55) crawling or dragged, it smears its blood along the ground
 		com.jaymospowers.core.blood.BloodSmears.downed(level, mob);
+		if (drained(mob) && !passedOut(mob)) {
+			// (Dege's pick: down to 30% of its blood, it lies still, no crawl and no fight, till its clock runs out)
+			mob.setAttached(OUT, true);
+		}
 		if (Carry.isCarried(mob) || com.jaymospowers.core.finisher.Finishers.targeted(mob)) {
 			// ((0.15.98) and lying still under a finisher)
 			mob.removeTag(KNOCKED_TAG);
@@ -1623,7 +1653,9 @@ public final class Downed {
 		// (Andy, 2026-11-12) or lying still by a lit fire, which mends them till they can rise ({@link Resting#downed})
 		resting |= Resting.downed(level, player, now);
 		boolean out = passedOut(player);
-		if (!out && !resting && now - since(player) >= BLEED_OUT_TICKS) {
+		// (Dege's picks: bleeding, they pass out when the Bleeding out meter is down to 30%, resting or not; not bleeding,
+		// on the clock as before)
+		if (!out && (drained(player) || !resting && Bleeding.bleeding(player) == 0 && now - since(player) >= BLEED_OUT_TICKS)) {
 			// (Andy: "Lie until roused or give up": no respawn for bleeding out)
 			player.setAttached(OUT, true);
 			out = true;
