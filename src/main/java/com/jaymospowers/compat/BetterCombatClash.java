@@ -144,6 +144,21 @@ public final class BetterCombatClash {
 		}
 	}
 
+	/**
+	 * Plays our launcher clip {@code animation} on {@code player} ({@code combat.Launchers}), in both hands, its blow landing in
+	 * {@code impact} ticks at {@code peak} of the clip, reaching {@code range} blocks (below 0: the held weapon's reach).
+	 * False without Better Combat, which draws it.
+	 */
+	public static boolean launcher(ServerPlayer player, String animation, int impact, float peak, double range) {
+		if (!BetterCombatWeapons.LOADED) {
+			return false;
+		}
+		float upswing = net.minecraft.util.Mth.clamp(peak, 0.1F, 0.9F);
+		int at = Math.max(1, impact);
+		Bc.send(player, animation, true, false, at / upswing, upswing, at, range < 0.0 ? BetterCombatWeapons.reach(player, player.getMainHandItem()) : range);
+		return true;
+	}
+
 	/** Better Combat's own classes, only ever loaded when it is. */
 	private static final class Bc {
 		static java.util.List<String> attacks(ItemStack stack) {
