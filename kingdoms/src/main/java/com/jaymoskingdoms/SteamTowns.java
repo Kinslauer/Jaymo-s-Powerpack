@@ -369,6 +369,10 @@ public final class SteamTowns {
 		place(level, SteamBuildings.windmill(), WINDMILL, bell, gate, built);
 		place(level, SteamBuildings.cokeYard(), COKE_YARD, bell, gate, built);
 		place(level, SteamBuildings.airfield(), AIRFIELD, bell, gate, built);
+		// gas lamps down the streets, where the buildings left room
+		for (int[] street : STREETS) {
+			GasLamps.line(level, frame, street);
+		}
 		Works.update(server, id, w -> {
 			List<Works.Built> all = new ArrayList<>(w.built());
 			all.addAll(built);
