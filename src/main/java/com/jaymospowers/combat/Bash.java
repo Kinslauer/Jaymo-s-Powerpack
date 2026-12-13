@@ -215,8 +215,12 @@ public final class Bash {
 			ServerPlayer player = context.player();
 			// (a tap is the shove, or the grab on a foe who is down or getting up: Seize.grabDown; held and let go is the
 			// grab: Seize.Ready)
-			// (Andy, 2026-12-09) with a live fish in hand the tap knocks it dead; at a live fish, it grabs it by the tail
-			if (com.jaymospowers.fishing.LiveFish.whack(player) || !CHARGING.containsKey(player) && com.jaymospowers.core.Carry.grabFish(player)) {
+			// (Andy, 2026-12-09) at a live fish the tap grabs it by the tail; (Andy, 2026-12-13) at a small wild animal it takes
+			// that by the tail too. With either hanging from your hand attack is TailHold's (a click shakes it, a hold kills it)
+			if (com.jaymospowers.core.TailHold.hanging(player) != null) {
+				return;
+			}
+			if (!CHARGING.containsKey(player) && (com.jaymospowers.core.Carry.grabFish(player) || com.jaymospowers.core.Carry.grabByTail(player))) {
 				return;
 			}
 			// (Hellish Quart picks) further out than a shove reaches, an armed tap at an armed foe beats their blade aside

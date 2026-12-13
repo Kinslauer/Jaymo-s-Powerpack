@@ -387,7 +387,7 @@ public final class ComboClashClient {
 			|| ZFighterGrab.holding(player) || ApeSmashClient.holdsAttack(minecraft) || RaceHoldClient.holding() || ZFighterPowerClient.holdCombo()
 			|| ChronoFlowClient.ownsAttack(player) || WindStaffSurge.eligible(player) || com.jaymospowers.combat.Seize.grappling(player)
 			|| com.jaymospowers.client.combat.BashClient.holdsAttack(minecraft)
-			|| com.jaymospowers.client.implant.ArmToolsClient.holdsAttack(minecraft)
+			|| com.jaymospowers.client.implant.ArmToolsClient.holdsAttack(minecraft) || com.jaymospowers.client.TailHoldClient.active(minecraft)
 			|| com.jaymospowers.client.power.darktide.DarktidePowerClient.holdingStrong()
 			|| com.jaymospowers.client.armory.BayonetClient.ownsAttack(player);
 	}
