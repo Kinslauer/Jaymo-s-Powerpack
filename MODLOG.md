@@ -14985,3 +14985,118 @@ Cinder and the Maw keep their painted look: Cinder is roofed like the Nether, so
 Classes: FarMap (new, server), FarMapClient (new, client), HomeMap (its map making now serves both), HighSkyClient (`farLand`, `spin`), Solar (`spin`, split out of `turned`), HomeMapClient (colours shared).
 
 Not tested in game: the colours on each far world, the smear at each far world's south pole where the map's rim meets, and how long the four maps take to make on first start.
+
+## 0.34.14 (2026-12-13): Brass implants: six body slots, fitting chair and fitting menu (#3342)
+
+- **Six slots**: eyes, right arm, left arm, legs, chest (the Reactor) and spine. Arm and leg slots take an implant, or a prosthetic where the limb is gone.
+- **Five implants** as items (spring blades, brass eyepiece, wrist mortar, escapement, tuning key), each with its own slot and strain. They show on the body: an eye lens, forearm bracers, a spine column. Their powers come in later PRs.
+- **Finishes**: brass, copper (greens over a few days), blackened iron, gilt. Re-finishing costs coin, or the metal when a Tinkerer does it.
+- **Fitting menu**: shows the body, what's fitted, what can go in, come out or be re-finished, and the strain bar. Opens from the Fitting Chair (craftable, sit in it), sleeping in a bed near a fitter, talking to the Mad Tinkerer, using an implant item on yourself or on another player who is downed, crawling, sitting, sleeping or crouching, and from the body menu on a downed player.
+- **Who fits**: a Tinkerer with the Implant perk fits for free; others pay the Mad Tinkerer (emeralds until the Kingdoms smith fitting lands). Prosthetics can be swapped by anyone. Fitting while awake and standing hurts; in the chair, a bed or downed it doesn't.
+- **Kept like the Reactor**: implants stay through death; cut out of a downed or dead body they're gone from the owner for good. An arm implant falls out if the arm is lost.
+- Classes: `implant.Implants`, `ImplantSlot`, `ImplantKind`, `Finish`, `Fitting`, `FittingChair`, `ImplantItem`; client `ImplantLayer`, `FittingScreen`.
+- Built in CI; not played.
+
+## 0.34.15 (2026-12-13): Gear fever: too many implants (#3344)
+
+- Past your strain limit (6, more with the Tinkerer tree), the body starts to fight its parts. A little over: a clock ticks in your ears now and then. Further over: your aim wavers. Far over: an arm implant lashes out now and then at whoever stands nearest, or at you when no one does.
+- Taking a part out lowers the strain. Nothing is said in chat; the fitting menu shows strain against the limit. Creative and spectator players don't get it.
+- Classes: `implant.GearFever`, client `implant.GearFeverClient`.
+- Built in CI; not played.
+
+## 0.34.16 (2026-12-13): Spring blades: an arm implant you fight with (#3345)
+
+- With spring blades fitted in your main hand's arm and that hand empty, combat mode springs three steel blades out past the fist (seen by everyone, and on your own first-person hand).
+- Combat mode's 4-hit string becomes the blades' own: a cut, a backhand cut, a cross cut, and a thrust through for the finisher that opens a bleeding wound and throws the foe back. Held blows hit harder, as with any weapon.
+- A stealth kill with the blades out is a blade's, and silent like a dagger's (with Tools of the Trade, the dagger's own kills). A drop attack with them is a blade's.
+- Blades in the other arm also spring out when that hand is empty, but the string is the main hand's.
+- Classes: `implant.SpringBlades`; client `ImplantLayer` (blades out, first-person hand), `mixin.ImplantHandAvatarRendererMixin`; `StealthArms.family(Player)`.
+- Built in CI; not played.
+
+## 0.34.17 (2026-12-13): Brass eyepiece: lens on the skill bar (#3346)
+
+- With a brass eyepiece fitted, the skill bar has Brass Eyepiece: lower the lens, or raise it again (whatever is in hand).
+- Lens down: Shift + Alt zooms seven times instead of four; monsters within 32 blocks show outlined red on your screen alone, and anyone else who is fighting amber; looking at an MCA villager reads their mood over the hotbar (miserable, unhappy, getting by, content, cheerful).
+- The lens comes up by itself if the eyepiece is taken out. Implant moves join the bar through `combat.Takedowns#moves`.
+- Classes: `implant.ImplantMoves`; client `implant.EyepieceClient`, `mixin.EyepieceOutlineMixin`; `SneakZoom`, `DarkSightGlowMixin`.
+- Built in CI; not played.
+
+## 0.34.18 (2026-12-13): Tie hair reads Untie hair while your hair is tied (#3357)
+
+- **Untie hair** (Andy: "While your hair is tied, the option should say untie, and vice versa"): the ] wheel's Tie hair slot in Utility now reads Untie hair, with its own line, while your hair is tied, and Tie hair while it's down. A tap of ] does whichever it reads now.
+- Untie hair is the tie's motion run back and quicker (2 seconds): the hands go up, the tie is worked loose and the loops unwound, and the hands spread to let the hair down.
+- With Kingdoms keeping your hair, the gesture now really does it: the hair is tied once the tie is pulled snug, with a hair tie from your pack (a bun if you sneak; none needed in creative; told so if you have none or the hair is too short), and untied once the tie comes out, the tie given back. A gesture cut short (another gesture, downed) leaves the hair as it was. The slot follows your hair however it was tied or untied (a hair tie, a comb, a tailor). Without Kingdoms' hair it remembers which way you left it.
+- Classes: `core.Emotes` (`UNTIE_HAIR`, gesture index 11, `HAIR_UP`, `HAIR_AT`, `hairTied`), `compat.KingdomsCompat` (`hairTied`, `tieHair`, `untieHair`), `client.EmotePose` (untie), `client.ActionWheelScreen`; lang `action_wheel.json`.
+- Built by the PR checks only (no local build: Fabric's maven is blocked in this session); not played.
+
+## 0.34.19 (2026-12-13): Spring blades: an arm implant you fight with (#3348)
+
+- With spring blades fitted in your main hand's arm and that hand empty, combat mode springs three steel blades out past the fist (seen by everyone, and on your own first-person hand).
+- Combat mode's 4-hit string becomes the blades' own: a cut, a backhand cut, a cross cut, and a thrust through for the finisher that opens a bleeding wound and throws the foe back. Held blows hit harder, as with any weapon.
+- A stealth kill with the blades out is a blade's, and silent like a dagger's (with Tools of the Trade, the dagger's own kills). A drop attack with them is a blade's.
+- Blades in the other arm also spring out when that hand is empty, but the string is the main hand's.
+- Classes: `implant.SpringBlades`; client `ImplantLayer` (blades out, first-person hand), `mixin.ImplantHandAvatarRendererMixin`; `StealthArms.family(Player)`.
+- Built in CI; not played.
+
+## 0.34.20 (2026-12-13): Wrist mortar and arm implants' clicks (#3348)
+
+The wrist mortar works: in combat mode with that hand empty, the click of the hand whose arm holds it fires one of the powder bombs you carry (Jaymo's Kingdoms), from the forearm where you look, once every 1.5 seconds. With none carried it clicks empty and says so above the hotbar. The main hand's arm takes the attack click; the off hand's arm takes the use click (not when you're looking at a block in reach, so doors and chests still open). Spring blades fitted in the off hand's arm now cut on its use click too. The guard key's shove and kick, sneaking and finishers keep their clicks. Built in CI; not played.
+
+## 0.34.21 (2026-12-13): Escapement: the world runs slow round you (#3350)
+
+The escapement works from the skill bar: the world's clock runs at a third of its pace round you for five seconds while you move at your own, with a slowing tick of its beat and the same old-gold look as Chrono's slow time. Other players near are slowed too. It takes a minute and a half to rewind (said above the hotbar if you try sooner), it won't start while a Chrono's slow or stop or a tick freeze holds the clock, and it ends early if you die, leave or lose the part. Built in CI; not played.
+
+## 0.34.22 (2026-12-13): Brass eyepiece: lens on the skill bar (#3350)
+
+- With a brass eyepiece fitted, the skill bar has Brass Eyepiece: lower the lens, or raise it again (whatever is in hand).
+- Lens down: Shift + Alt zooms seven times instead of four; monsters within 32 blocks show outlined red on your screen alone, and anyone else who is fighting amber; looking at an MCA villager reads their mood over the hotbar (miserable, unhappy, getting by, content, cheerful).
+- The lens comes up by itself if the eyepiece is taken out. Implant moves join the bar through `combat.Takedowns#moves`.
+- Classes: `implant.ImplantMoves`; client `implant.EyepieceClient`, `mixin.EyepieceOutlineMixin`; `SneakZoom`, `DarkSightGlowMixin`.
+- Built in CI; not played.
+
+## 0.34.23 (2026-12-13): nanite swarm mends lost limbs, the cubes building them back (#3362)
+
+- **Swarm mends the body**: a nanite body that's lost an arm, a leg or its head gets it back by going into the scout swarm (half a second out is enough; hanging limbs are put back too). It used to only grow back slowly, a limb every 30 seconds, while downed.
+- **The cubes build it back**: going back to the body, the cubes that were out come back together as before, then the mended limb's cubes build it out from the stump one after another (about a second and a half), and its dark insides light up once they're in. No happy-villager sparkles or chorus sound for this regrowth: the cubes show it.
+- **Lost limbs aren't in the cubes any more**: a body missing a limb used to come apart (swarm, ball, hits) with cubes for the limb it hadn't got; now the cubes leave it out, as the body is drawn. Streamer safe still shows everything whole.
+- A fitted prosthetic pops off as an item when the swarm mends that limb (same as any regrowth).
+- Classes: `power/nanite/form/SwarmMend` (new), `NanoServer` (swarm timer), `client/power/nanite/cloud/CubeCloud` (lost limbs hidden in the walk, `backTogether`, `rebuild`, cores waiting), `PlayerFrame`.
+- Not checked: a cut head to toe or shoulder to hip (half a body) isn't hidden in the cubes yet, only whole limbs; the voxel draw (`VoxelSubmit`) still ignores lost limbs.
+- Built by the PR checks; not played.
+
+## 0.34.24 (2026-12-13): Reincarnate goes black, then into the light (#3360)
+
+- **No look at the world after Reincarnate**: choosing Reincarnate (on the death screen of a death that ends the character, or on the character menu) turns the screen black from that click. Before, the black only came once the server's word arrived (up to a second after respawning, then a short fade), so you saw your body at the last spot first. The server now also starts the new life's black on respawning and on choosing, not at its next once-a-second check (`Mortality.rebirthOwed`).
+- **Going into the light**: the black holds for 2 seconds, then slowly fades to white over 5 seconds; the "life is over" line fades into the white, and the story (Who are you) opens on the white a second later (`Mortality.LIGHT_HOLD_TICKS`, `LIGHT_FADE_TICKS`; `REBIRTH_DELAY` now 160 ticks, was 40). Drawn by `DownedHud`; `ReincarnateRespawnMixin` (LocalPlayer.respawn) marks the death screen's click, and the Limbo button's respawn is left out.
+- Reason only (Powers); Vanilla+ has no reincarnation.
+- Not built locally (Fabric's maven unreachable here); PR checks compile it. Not played.
+
+## 0.34.25 (2026-12-13): ] wheel: picked abilities keep their holds and Sneak (#3367)
+
+- **] as the ability's key**: once a move on the ] wheel's Powers ring (Tab) or the Class ability is your last pick, ] works as that ability's own key. Tap ] for its tap, hold ] for its hold or charge, Sneak + ] for its Sneak version and Sneak + held ] for its Sneak hold. The Use readied move key still works as before.
+- **Wheel back**: with an ability picked, holding ] no longer opens the wheel (it holds the ability). Sneak + double ] brings the wheel back: keep the second press held and let go on a slot, or click, as before. Pick anything that isn't an ability (Sit, an emote, a menu) and ] is a tap of it and a hold for the wheel again.
+- A Sneak + ] tap goes about a quarter second late, so it can tell a single tap from the double; if you let go of Sneak in that time, Sneak is held for you for the few ticks the tap takes (not with toggled Sneak). Sneak + ] held past that quarter second is the Sneak hold.
+- The wheel's move descriptions, the Powers ring hint and the message on picking a move say how ] works now.
+- `MeditateClient` (the ] key), `ActionWheelScreen#armed` and `#drive`, `ReadyMove#drive`; lang `action_wheel.json`, `core.json`.
+- Not built locally (the PR checks build it); not played.
+
+## 0.34.26 (2026-12-13): hang small animals by the tail: click to shake, hold to kill (#3363)
+
+- **Tail grab**: sneak + right-click (as picking up an animal always worked), or F + a tap of attack, at a small wild animal (a fox, a rabbit, a chicken, a modded raccoon; no bigger than 0.8 by 1.0 blocks, not a pet, not one going for you) with an empty main hand takes it by the tail and hangs it upside down from the right hand. Hung there it can't bite or squirm free, and it picks nothing up. Right-click sets it down, sneak + right-click throws it, as with anything carried. Pets are still picked up in your arms.
+- **Shake**: a click of attack shakes it, and whatever is in its mouth or hands falls out in front of you (a fox's catch).
+- **Hold to kill**: holding attack makes it struggle harder and kills it after 2 seconds, or 0.7 seconds with a weapon or a tool in the off hand. It dies as anything you kill does, whole, at your feet.
+- **Live fish**: the same now; a click shakes a fish held by the tail and holding attack kills it (a tap used to kill it).
+- `core.TailHold` (new, attachments `tail_wring`, `tail_shaken`, payload `tail_press`), `Carry.grabByTail`, `Carry.pickUp(.., byTail)`, `combat.Bash` tap, client `TailHoldClient` (new), `CarryPose.tailHold`, `HeldInput`, `ComboClashClient`, `BashClient`; `FishingRealClient`'s old tap-to-kill removed. Game test `TailHoldTests`.
+- Built in PR checks; not played.
+
+## 0.34.27 (2026-12-13): smoother frames with MCA - pose check no longer throws every frame (#3324)
+
+- With MCA installed, every humanoid model drawn (players, zombies, villagers, armour) had `PosedCopy.of` search its
+  class for MCA's `receivesDeferredAnimationPose` flag again each frame, because `computeIfAbsent` never stores a
+  null. Each search threw a `NoSuchFieldException` per superclass. A spark profile from Andy's world showed it among
+  the top exception sources on the render thread. Misses are now kept, so each model class is searched once.
+- Built by PR checks; not played.
+
+## 0.34.28 (2026-12-13): Tuning key: jams golems, guns and airships (#3349)
+
+The tuning key works: in combat mode with that hand empty, its arm's click turns it at what you look at, out to 24 blocks. A clockwork golem (or any machine Rivet's pulse shuts down, iron golems too) stalls for 8 seconds and forgets you; someone carrying a gun has it misfire for 10 seconds; a cannon misfires for 10 seconds; an airship in the air has her engine stall for 10 seconds, so she drifts, lets down and her guns misfire. Once it jams something the key rests for 10 seconds. Built in CI; not played.

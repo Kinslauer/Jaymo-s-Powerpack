@@ -23,15 +23,24 @@
   "implant.jaymospowers.finish.black_iron": "Black iron",
   "implant.jaymospowers.finish.gilt": "Gilt",
 
-  "tooltip.jaymospowers.implant.blades": "Blades on springs, folded along the forearm.",
-  "tooltip.jaymospowers.implant.eyepiece": "A lens that sees far, marks foes and reads a face.",
+  "tooltip.jaymospowers.implant.blades": "Blades on springs, folded along the forearm. In combat mode with that hand empty they spring out: a string of cuts, a thrust through to finish, and a silent stealth kill.",
+  "tooltip.jaymospowers.implant.eyepiece": "A lens that sees far, marks foes and reads a face. Lower it from the skill bar: Shift + Alt zooms further, foes show outlined, and you read the mood of whoever you look at.",
   "tooltip.jaymospowers.implant.mortar": "Fires the powder bombs you carry from the wrist.",
   "tooltip.jaymospowers.implant.escapement": "Lets the world's clock run slow for a few breaths.",
   "tooltip.jaymospowers.implant.key": "Winds down a clockwork golem, a gun or an engine.",
+  "tooltip.jaymospowers.implant.arm_click": "In combat mode with that hand empty, that hand's click works it: attack for the main hand's arm, use for the other.",
   "tooltip.jaymospowers.implant.slot": "Goes in %s. Strain %s.",
   "tooltip.jaymospowers.implant.finish": "Finish: %s",
   "tooltip.jaymospowers.implant.fit": "Fitted in a fitting chair, a bed, or by a Tinkerer's hand.",
 
+  "message.jaymospowers.implant.escapement_rewinding": "The escapement is still rewinding: %s s.",
+  "message.jaymospowers.implant.escapement_held": "The clock is held by something else just now.",
+  "message.jaymospowers.implant.mortar_empty": "No powder bombs to load.",
+  "message.jaymospowers.implant.key_jammed": "Jammed: %s.",
+  "message.jaymospowers.implant.key_gun": "%s's gun",
+  "message.jaymospowers.implant.key_engine": "the airship's engine",
+  "message.jaymospowers.implant.key_cannon": "the cannon",
+  "message.jaymospowers.implant.key_nothing": "Nothing there for the key to jam.",
   "message.jaymospowers.implant.wrong_slot": "That doesn't go there.",
   "message.jaymospowers.implant.slot_full": "There's a part in that slot already.",
   "message.jaymospowers.implant.already": "One of those is fitted already.",
@@ -69,5 +78,12 @@
   "screen.jaymospowers.fitting.nothing": "Nothing you carry fits here.",
   "screen.jaymospowers.fitting.strain": "Strain %s of %s",
   "screen.jaymospowers.fitting.strain_over": "Strain %s of %s: too much",
-  "screen.jaymospowers.fitting.emeralds": "%s emeralds"
+  "screen.jaymospowers.fitting.emeralds": "%s emeralds",
+
+  "message.jaymospowers.implant.mood": "%s: %s",
+  "message.jaymospowers.implant.mood.miserable": "miserable",
+  "message.jaymospowers.implant.mood.unhappy": "unhappy",
+  "message.jaymospowers.implant.mood.fine": "getting by",
+  "message.jaymospowers.implant.mood.content": "content",
+  "message.jaymospowers.implant.mood.cheerful": "cheerful"
 }

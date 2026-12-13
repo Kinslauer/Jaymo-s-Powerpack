@@ -215,7 +215,8 @@ public final class StrongBodies {
 			return false;
 		}
 		for (AttributeModifier modifier : scale.getModifiers()) {
-			if (!modifier.id().equals(HEIGHT_ID) && Math.abs(modifier.amount()) >= FORM_SIZE) {
+			// (a skeleton's own frame, SkeletonBodies, is its body, not a form)
+			if (!modifier.id().equals(HEIGHT_ID) && !modifier.id().equals(SkeletonBodies.SIZE_ID) && Math.abs(modifier.amount()) >= FORM_SIZE) {
 				return true;
 			}
 		}

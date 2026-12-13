@@ -338,6 +338,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.sound.ImmersiveSounds.init();
 		LeafRustle.init();
 		CarryClient.init();
+		// (Andy, 2026-12-13) attack with an animal or a fish hung by the tail: a click shakes it, a hold kills it
+		TailHoldClient.init();
 		BlockChoiceScreen.register();
 		SlingPose.init();
 		PerchClient.init();
@@ -345,7 +347,6 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// boxing: held punches, shadowboxing, the blur and the style's HUD (lost in a merge, put back)
 		com.jaymospowers.client.boxing.BoxingClient.init();
 		com.jaymospowers.client.divine.DivineSenseClient.init();
-		com.jaymospowers.client.combat.TakedownClient.init();
 		SneakZoom.init();
 		com.jaymospowers.client.stamina.FeathersHud.init();
 		com.jaymospowers.client.combat.BlowTooltips.init();

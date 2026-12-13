@@ -1725,7 +1725,8 @@ public final class Finishers {
 	public static @Nullable Kind stealthKind(Player player) {
 		ItemStack stack = player.getMainHandItem();
 		if (stack.isEmpty()) {
-			return questionPerk(player, SILENT_SNAP) ? Kind.S_SNAP : null;
+			// (spring blades out of the arm kill as a blade does)
+			return com.jaymospowers.implant.SpringBlades.out(player) ? Kind.S_BLADE : questionPerk(player, SILENT_SNAP) ? Kind.S_SNAP : null;
 		}
 		Kind kind = kind(stack);
 		if (kind == Kind.FIST && !stack.isDamageableItem()) {
@@ -1745,7 +1746,7 @@ public final class Finishers {
 	public static Kind dropKind(Player player) {
 		ItemStack stack = player.getMainHandItem();
 		if (stack.isEmpty()) {
-			return Kind.D_FIST;
+			return com.jaymospowers.implant.SpringBlades.out(player) ? Kind.D_BLADE : Kind.D_FIST;
 		}
 		return switch (kind(stack)) {
 			case SWORD, GREATSWORD, DAGGER -> Kind.D_BLADE;
@@ -2279,7 +2280,7 @@ public final class Finishers {
 		if (kind.stealth()) {
 			// each weapon's stealth kill is as loud as the weapon (StealthArms): heard by Kingdoms' listeners, and a loud one
 			// is no Into the Dark
-			StealthArms.Family family = StealthArms.family(player.getMainHandItem());
+			StealthArms.Family family = StealthArms.family(player);
 			StealthArms.noise(player, family);
 			if (family.loudness == StealthArms.Loudness.LOUD) {
 				player.addTag(STEALTH_KILL_LOUD_TAG);

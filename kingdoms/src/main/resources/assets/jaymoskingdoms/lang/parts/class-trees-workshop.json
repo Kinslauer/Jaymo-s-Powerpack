@@ -32,7 +32,7 @@
   "classtree.jaymoskingdoms.tink_imitation": "Imitation",
   "classtree.jaymoskingdoms.tink_imitation.desc": "Watch an ability once and you have it studied, with no notebook time.",
   "classtree.jaymoskingdoms.tink_implant": "Implant",
-  "classtree.jaymoskingdoms.tink_implant.desc": "Put a Reactor Implant into a chest: your own, or someone holding still for it.",
+  "classtree.jaymoskingdoms.tink_implant.desc": "Put a Reactor Implant into a chest, and fit, take out and refinish brass parts, for free: your own, or someone holding still for it.",
 
   "message.jaymoskingdoms.workshop.part_already": "That part is already on this gun.",
   "message.jaymoskingdoms.workshop.part_most": "A gun takes only %s parts from you.",

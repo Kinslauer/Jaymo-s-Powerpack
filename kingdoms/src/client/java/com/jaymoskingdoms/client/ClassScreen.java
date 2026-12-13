@@ -319,7 +319,7 @@ final class ClassScreen extends Screen {
 			boolean respec = respec();
 			this.choose.setMessage(this.picked == null ? Component.translatable("gui.jaymoskingdoms.class.choose")
 				: respec ? Component.translatable("gui.jaymoskingdoms.picker.change", this.option >= 0
-					? Component.translatable("class.jaymoskingdoms.option." + this.picked.options.get(this.option)) : Component.translatable("class.jaymoskingdoms." + this.picked.key()))
+					? Component.translatable(this.picked.optionKey(this.picked.options.get(this.option))) : Component.translatable("class.jaymoskingdoms." + this.picked.key()))
 				: Component.translatable("gui.jaymoskingdoms.picker.become", PickerLayout.withArticle(Component.translatable("class.jaymoskingdoms." + this.picked.key()).getString())));
 			this.choose.active = this.picked != null && (this.picked.options.isEmpty() || this.option >= 0);
 			if (respec) {
@@ -429,8 +429,8 @@ final class ClassScreen extends Screen {
 		}
 		// the option under the figure, in full
 		if (isPicked && !shown.isEmpty()) {
-			sections.add(new PickerLayout.Section(Component.translatable("class.jaymoskingdoms.option." + shown), Ui.TEXT,
-				List.of(Component.translatable("class.jaymoskingdoms.option." + shown + ".desc"))));
+			sections.add(new PickerLayout.Section(Component.translatable(cls.optionKey(shown)), Ui.TEXT,
+				List.of(Component.translatable(cls.optionKey(shown) + ".desc"))));
 		}
 
 		// the paths: the options it picks (pressable on the picked class), then the crossroads its tree grows into
@@ -442,7 +442,7 @@ final class ClassScreen extends Screen {
 					icons.add(stack);
 				}
 			}
-			paths.add(new PickerLayout.Path(icons, Component.translatable("class.jaymoskingdoms.option." + cls.options.get(i)), isPicked ? i : -1));
+			paths.add(new PickerLayout.Path(icons, Component.translatable(cls.optionKey(cls.options.get(i))), isPicked ? i : -1));
 		}
 		for (String fork : FORKS.getOrDefault(cls, List.of())) {
 			paths.add(new PickerLayout.Path(List.of(icon(cls)), Component.translatable("classtree.jaymoskingdoms." + fork), -1));

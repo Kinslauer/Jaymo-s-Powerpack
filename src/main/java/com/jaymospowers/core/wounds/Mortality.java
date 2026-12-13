@@ -133,8 +133,17 @@ public final class Mortality {
 	static final int WOKE_GRACE = OUT_AFTER + 20 * 5;
 	/** A boss spares you when your strength ({@link #strength}) is less than this share of its own. */
 	static final float MERCY_SHARE = 0.25F;
-	/** How long after respawning (ticks) one whose life ended is told the story anew (past the loading screen). */
-	static final long REBIRTH_DELAY = 40L;
+	/**
+	 * Andy: "the screen should stay black, slowing fading white to simulate "going into the light" then back to the Who are
+	 * you screen". From the moment a life is over and they are on their feet ({@link #REBORNING}), the screen is only black
+	 * for this long (ticks), then fades to white over {@link #LIGHT_FADE_TICKS} (drawn by Powers' client, DownedHud).
+	 */
+	public static final int LIGHT_HOLD_TICKS = 40, LIGHT_FADE_TICKS = 100;
+	/**
+	 * How long after that (ticks) the story is told anew: once the white is full, and past a loading screen if the respawn
+	 * crossed worlds.
+	 */
+	static final long REBIRTH_DELAY = LIGHT_HOLD_TICKS + LIGHT_FADE_TICKS + 20L;
 	/** A blast's chance to take a limb off outright. */
 	static final float BLAST_SEVER = 0.25F;
 	/**
@@ -426,6 +435,8 @@ public final class Mortality {
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
 			if (!alive) {
 				wakeHungry(newPlayer);
+				// (a final death: black from the first frame of the new body, not from the next second's check)
+				rebirthOwed(newPlayer.level().getServer(), newPlayer);
 			}
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
@@ -1227,12 +1238,7 @@ public final class Mortality {
 				}
 				// ((0.20.117) not while a Chrono is held back from the death for R: the rewind undoes it. Andy's Chrono pressed R
 				// and was born again anyway: the rebirth had started inside the window)
-				if (isFinal(player) && player.isAlive() && !ZFighterAfterlife.among(player) && !REBIRTHS.containsKey(player.getUUID())
-					&& !com.jaymospowers.power.chrono.ChronoCheatDeath.held(player) && !Revival.held(player) && !Limbo.in(player)) {
-					REBIRTHS.put(player.getUUID(), server.getTickCount() + REBIRTH_DELAY);
-					// ((0.20.94) and black until the new character is made)
-					player.setAttached(REBORNING, (long)server.getTickCount());
-				}
+				rebirthOwed(server, player);
 				if (player.isAlive()) {
 					lighten(server, player);
 					unheld(player);
@@ -1260,6 +1266,22 @@ public final class Mortality {
 					endLife(player);
 				}
 			}
+		}
+	}
+
+	/**
+	 * {@code player}'s life is over and they are on their feet: their new life is told after {@link #REBIRTH_DELAY}, and
+	 * until it's made their screen is black, then white ({@link #REBORNING}). Not while a Chrono is held back from the death
+	 * for R (the rewind undoes it; Andy's Chrono pressed R and was born again anyway: the rebirth had started inside the
+	 * window), nor while held for a revival or in Limbo. Asked every second ({@link #tick}), and at once on respawning and on
+	 * choosing to reincarnate, so the world is never seen between the choice and the black.
+	 */
+	private static void rebirthOwed(MinecraftServer server, ServerPlayer player) {
+		if (isFinal(player) && player.isAlive() && !ZFighterAfterlife.among(player) && !REBIRTHS.containsKey(player.getUUID())
+			&& !com.jaymospowers.power.chrono.ChronoCheatDeath.held(player) && !Revival.held(player) && !Limbo.in(player)) {
+			REBIRTHS.put(player.getUUID(), server.getTickCount() + REBIRTH_DELAY);
+			// (and black until the new character is made)
+			player.setAttached(REBORNING, (long)server.getTickCount());
 		}
 	}
 
@@ -1652,6 +1674,9 @@ public final class Mortality {
 		ServerLevel overworld = server.overworld();
 		BlockPos spawn = safe(overworld, overworld.getRespawnData().pos());
 		player.teleportTo(overworld, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, Set.of(), player.getYRot(), 0.0F, true);
+		// (the white's timing starts now, as their screen's does)
+		REBIRTHS.remove(player.getUUID());
+		rebirthOwed(server, player);
 		JaymosPowers.LOGGER.info("{} chose to reincarnate", player.getScoreboardName());
 	}
 

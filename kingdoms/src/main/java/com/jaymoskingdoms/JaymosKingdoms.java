@@ -432,6 +432,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy, 2026-12-04) ...and sprint when it counts, on stamina they have to manage
 		NpcStamina.register();
 		StrongBodies.register();
+		SkeletonBodies.register();
 		FightStances.register();
 		Pondering.register();
 		DayPlans.register();
@@ -974,6 +975,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// the guns before the musket (handgonne, arquebus) and the realms' gunners, by their purse
 		GunBall.register();
 		EarlyGuns.register();
+		// guns and airships a tuning key jams (Jaymo's Powers' implants)
+		GunJams.register();
 		// worn old armour under the ruins' sand, and the old battlefields
 		WornRelics.register();
 		// the siege engines a war party brings (SiegeTrain): the mangonel and its stone
@@ -1371,6 +1374,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		SkyFerries.register();
 		// the steam towns, their stalls and their airships (after SkyFerries: the airships chain its sky helm)
 		SteamTowns.register();
+		// the steam towns' gas lamps, lit at dusk
+		GasLamps.register();
 		SteamTrades.register();
 		SteamHarnesses.register();
 		SteamAirships.register();

@@ -321,6 +321,11 @@ public final class Pirates {
 			return;
 		}
 		PISTOL.put(folk, now + PISTOL_RELOAD + random.nextInt(PISTOL_JITTER + 1));
+		if (GunJams.jammed(folk)) {
+			// a tuning key's jam (Jaymo's Powers): a click, nothing fired
+			GunJams.misfire(level, folk);
+			return;
+		}
 		shoot(level, folk, foe);
 	}
 

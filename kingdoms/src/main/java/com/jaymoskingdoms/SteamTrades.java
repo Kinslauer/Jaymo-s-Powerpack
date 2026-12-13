@@ -29,7 +29,8 @@ import org.jspecify.annotations.Nullable;
  * The steam towns' trades ({@link SteamTowns}). Every steam town takes on some of its idle people:
  * <ul>
  * <li><b>tinkers</b> ({@link Professions#TINKER}), who build steam and sell its parts: Jaymo's Kitchen's steam cylinder,
- * safety valve, fireboxes, boilers, steam engines, shafts and gearboxes, windmill sails and the windsock;</li>
+ * safety valve, fireboxes, boilers, steam engines, shafts and gearboxes, windmill sails and the windsock, and Jaymo's
+ * Powers' brass implants;</li>
  * <li><b>engineers</b> ({@link Professions#ENGINEER}), who keep the coke yard and the boilers fed: Jaymo's Powers' coal
  * coke, creosote, treated planks, coke oven bricks, firebricks and tin, and the town's own steam work harness, one a day
  * ({@link SteamHarnesses});</li>
@@ -120,9 +121,18 @@ public final class SteamTrades {
 		sell(list, 3, SteamGoods.item(k, "wool_sail"), 1);
 		sell(list, 3, SteamGoods.item(k, "leather_sail"), 1);
 		sell(list, 3, SteamGoods.item(k, "windsock"), 1);
+		boolean noKitchen = list.isEmpty();
+		// (Dege's implant picks, 2026-12-13: "steam town tinkers sell them") Jaymo's Powers' brass implants, in brass; a
+		// smith or the Mad Tinkerer fits them
+		String p = SteamGoods.POWERS;
+		sell(list, 12, SteamGoods.item(p, "brass_eyepiece"), 1);
+		sell(list, 14, SteamGoods.item(p, "tuning_key"), 1);
+		sell(list, 18, SteamGoods.item(p, "spring_blades"), 1);
+		sell(list, 20, SteamGoods.item(p, "wrist_mortar"), 1);
+		sell(list, 30, SteamGoods.item(p, "escapement"), 1);
 		buy(list, Items.COPPER_INGOT, 8, 1);
 		buy(list, Items.IRON_INGOT, 4, 1);
-		if (list.size() <= 2) {
+		if (noKitchen) {
 			// without Kitchen: the plain smith's side of the work
 			sell(list, 1, Items.IRON_BARS, 8);
 			sell(list, 2, Items.BUCKET, 1);

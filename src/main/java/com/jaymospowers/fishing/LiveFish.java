@@ -46,6 +46,10 @@ import org.jspecify.annotations.Nullable;
  * instead of sitting in my hand flopping from the tail, there should be an option to execute it there". A live fish is
  * grabbed with F + a tap of attack ({@link Carry#grabFish}, the one aimed at or the nearest in front, {@link #inReach}),
  * hangs by its tail from the right hand, flopping, and a tap of attack (F held or not) knocks it dead there ({@link #whack}).
+ * <p>
+ * Andy (2026-12-13): "hold left mouse to kill it, so you can stop fish flopping". Hung so, attack is
+ * {@link com.jaymospowers.core.TailHold}'s, as for a small animal held by the tail: a click shakes it, a hold kills it
+ * ({@link #whack}).
  */
 public final class LiveFish {
 	/** A fish is quick to grab, and from a little further off than an animal (blocks between the two). */
@@ -60,7 +64,7 @@ public final class LiveFish {
 	/** Nothing aimed at: the nearest fish within this many degrees of the look is taken. */
 	static final double GRAB_CONE = 40.0;
 
-	/** Client → server: a tap of attack with a live fish in hand (no F): it's knocked dead ({@link #whack}). */
+	/** Client → server: knock the live fish in hand dead ({@link #whack}). Kept for older clients; attack now goes through TailHold. */
 	public record Whack() implements CustomPacketPayload {
 		public static final Whack INSTANCE = new Whack();
 		public static final Type<Whack> TYPE = new Type<>(com.jaymospowers.JaymosPowers.id("fish_whack"));

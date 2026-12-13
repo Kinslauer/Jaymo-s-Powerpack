@@ -62,8 +62,8 @@ import net.minecraft.world.phys.HitResult;
  * <li>The attack key is still ours (and vanilla's) where its string has nothing to do ({@link #yieldsAttack}, asked by
  * {@code ClientCombatMixin} both for the click and for the key held): in the air (the air combo's juggle, slam and enemy
  * step are the air game; its server keeps every blow of its string on the ground, {@code CombatManagerMixin}), digging a
- * block with no fight about, sneaking (a
- * takedown, a Quiet Word), at someone downed or helpless (the finishers), a flail or whip, an item in use or a
+ * block with no fight about, at someone downed or helpless, unaware, chokeable or worn down for a quick kill (the
+ * finishers and the Quiet Word, {@link FinisherClient#aimingAtHelpless}), a flail or whip, an item in use or a
  * guard up, riding a dinosaur, a gravity grip, a ledge, the symbiote's hold, and the powers' own held moves (a Z Fighter's
  * grab, ape smash and race hold, Time Flow's lunges, the Staff Surge). Our own attack callbacks also run first
  * ({@link #BEFORE_CLASH}). Our move sets are the string's blows instead ({@code ComboClashCompat}'s sets): a Z Fighter's
@@ -140,9 +140,14 @@ public final class ComboClashClient {
 			} catch (ReflectiveOperationException | RuntimeException e) {
 				togglePressed = false;
 			}
+			shiftTick(minecraft);
 			syncHeld(minecraft, active());
 		});
 		ClientPreAttackCallback.EVENT.register(BEFORE_CLASH, (minecraft, player, clickCountArg) -> {
+			// the launcher's ask goes first too, so the blow Combo Clash starts on it is the launcher from its first tick
+			if (clickCountArg > 0) {
+				launcherClick(minecraft, player);
+			}
 			// send Held(true) before Combo Clash's own pre-attack sends C2SAction(M1), so the server knows LMB is held on tick 0
 			syncHeld(minecraft, active());
 			// (busy-fighting picks) a swing raises a lowered guard: combat mode is back on for the lock
@@ -158,8 +163,11 @@ public final class ComboClashClient {
 			calmUntil = 0L;
 			lastHurtTime = 0;
 			heldSent = false;
-			heldJumpSent = false;
 			stanceSent = false;
+			shiftWas = false;
+			shiftPressedAt = Long.MIN_VALUE;
+			clickedAt = Long.MIN_VALUE;
+			launchAskedAt = Long.MIN_VALUE;
 		});
 	}
 
@@ -380,13 +388,15 @@ public final class ComboClashClient {
 
 	private static boolean yields(Minecraft minecraft, LocalPlayer player) {
 		ItemStack main = player.getMainHandItem();
-		return player.isShiftKeyDown() || airTicks >= AIR_TICKS || player.getAbilities().flying || digging(minecraft, player, main) || FinisherClient.aimingAtHelpless(minecraft)
+		// (Shift held is the launcher's here, not a reason to step aside: launcherClick)
+		return airTicks >= AIR_TICKS || player.getAbilities().flying || digging(minecraft, player, main) || FinisherClient.aimingAtHelpless(minecraft)
 			|| Lash.isFlail(main) || Lash.isWhip(main) || com.jaymospowers.client.combat.SpearCouch.spear(main) || player.isUsingItem() || Guard.raised(player)
 			|| DinoClient.riddenDino() != null || player.getAttached(GravityPower.GRIP) != null && !com.jaymospowers.client.power.gravity.GravityPowerClient.juggleBlow(minecraft, player) || Ledge.onLedge(player)
 			|| WebSymbioteClient.inputLocked()
 			|| ZFighterGrab.holding(player) || ApeSmashClient.holdsAttack(minecraft) || RaceHoldClient.holding() || ZFighterPowerClient.holdCombo()
 			|| ChronoFlowClient.ownsAttack(player) || WindStaffSurge.eligible(player) || com.jaymospowers.combat.Seize.grappling(player)
 			|| com.jaymospowers.client.combat.BashClient.holdsAttack(minecraft)
+			|| com.jaymospowers.client.implant.ArmToolsClient.holdsAttack(minecraft) || com.jaymospowers.client.TailHoldClient.active(minecraft)
 			|| com.jaymospowers.client.power.darktide.DarktidePowerClient.holdingStrong()
 			|| com.jaymospowers.client.armory.BayonetClient.ownsAttack(player);
 	}
@@ -457,15 +467,12 @@ public final class ComboClashClient {
 		if (minecraft.player == null) {
 			return;
 		}
-		// the attack key held in combat mode makes a blow a held one (ComboClashCompat.Held), and Jump held with it the launcher
+		// the attack key held in combat mode makes a blow a held one (ComboClashCompat.Held)
 		// (once it's held it stays so till let go: looking at a block, say, doesn't let a heavy fly)
 		boolean down = want && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && (heldSent || !yieldsAttack());
-		boolean jump = down && minecraft.options.keyJump.isDown();
-		if ((down != heldSent || jump != heldJumpSent)
-			&& net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(ComboClashCompat.Held.TYPE)) {
+		if (down != heldSent && net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(ComboClashCompat.Held.TYPE)) {
 			heldSent = down;
-			heldJumpSent = jump;
-			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new ComboClashCompat.Held(down, jump));
+			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new ComboClashCompat.Held(down));
 		}
 	}
 
@@ -474,19 +481,68 @@ public final class ComboClashClient {
 		return heldSent;
 	}
 
-	/** Whether the server was last told the attack key is held, and Jump with it. */
-	private static boolean heldSent, heldJumpSent;
+	/** Whether the server was last told the attack key is held. */
+	private static boolean heldSent;
 	/** Whether the server was last told combat mode is on ({@code CombatStance}). */
 	private static boolean stanceSent;
 
 	/**
-	 * Whether Jump held now is the launcher's (Andy, 2026-11-29: "holding jump and the click hold"): in combat mode, on the
-	 * ground, with the attack key held for Combo Clash's string. The jump itself is left out then ({@code
-	 * ClashLauncherInputMixin}), so holding both doesn't hop you off the ground and out of the string.
+	 * The launcher's buffer (Andy, 2026-12-12: "change the launcher to a buffered crouch (shift) + attack, like deepwoken
+	 * does it"; the picks, 2026-12-13): in combat mode, on the ground, Shift and a click within this many ticks of each
+	 * other (0.3 s), in either order, throw the launcher. Shift held down counts the whole time it's held.
 	 */
-	public static boolean launcherHold(LocalPlayer player) {
-		Minecraft minecraft = Minecraft.getInstance();
-		return combatMode != null && active() && player.onGround() && minecraft.gui.screen() == null && minecraft.options.keyAttack.isDown()
-			&& minecraft.options.keyJump.isDown() && !yieldsAttack();
+	public static final int LAUNCHER_WINDOW = 6;
+	/** Shift as it was last tick, and when it last went down (game time). */
+	private static boolean shiftWas;
+	private static long shiftPressedAt = Long.MIN_VALUE;
+	/** When a click last went to the string on the ground (game time), and when the launcher was last asked for. */
+	private static long clickedAt = Long.MIN_VALUE, launchAskedAt = Long.MIN_VALUE;
+
+	/**
+	 * Whether Shift is the launcher's just now: in combat mode, on the ground (not hopping), nothing else in front, and Shift
+	 * held or pressed within {@link #LAUNCHER_WINDOW}. A finisher, a stealth kill, a choke or a quick kill on the one in the
+	 * crosshair comes first (they're in {@link #yields}: "a foe who hasn't seen you still gets the stealth kill").
+	 */
+	private static boolean launcherShift(Minecraft minecraft, LocalPlayer player, long now) {
+		return combatMode != null && active() && minecraft.gui.screen() == null && airTicks == 0 && player.onGround() && !player.isPassenger()
+			&& (minecraft.options.keyShift.isDown() || now - shiftPressedAt <= LAUNCHER_WINDOW) && !yieldsAttack();
+	}
+
+	/** A click (before Combo Clash's own): with Shift the launcher's, it's asked for; otherwise it's kept for a Shift just after. */
+	private static void launcherClick(Minecraft minecraft, LocalPlayer player) {
+		if (minecraft.level == null || combatMode == null || !active()) {
+			return;
+		}
+		long now = minecraft.level.getGameTime();
+		if (launcherShift(minecraft, player, now)) {
+			askLauncher(now);
+		} else if (player.onGround() && !yieldsAttack()) {
+			clickedAt = now;
+		}
+	}
+
+	/** Every tick: Shift going down just after a click on the ground turns that blow into the launcher, if it hasn't landed yet. */
+	private static void shiftTick(Minecraft minecraft) {
+		LocalPlayer player = minecraft.player;
+		if (player == null || minecraft.level == null) {
+			return;
+		}
+		boolean shift = minecraft.options.keyShift.isDown() && minecraft.gui.screen() == null;
+		long now = minecraft.level.getGameTime();
+		if (shift && !shiftWas) {
+			shiftPressedAt = now;
+			if (now - clickedAt <= LAUNCHER_WINDOW && clickedAt > launchAskedAt && launcherShift(minecraft, player, now)) {
+				askLauncher(now);
+			}
+		}
+		shiftWas = shift;
+	}
+
+	private static void askLauncher(long now) {
+		launchAskedAt = now;
+		clickedAt = Long.MIN_VALUE;
+		if (net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(ComboClashCompat.Launch.TYPE)) {
+			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new ComboClashCompat.Launch());
+		}
 	}
 }

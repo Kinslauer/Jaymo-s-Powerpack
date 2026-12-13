@@ -36,7 +36,7 @@ public final class StealthMoves {
 			return null;
 		}
 		boolean other = random.nextBoolean();
-		return switch (StealthArms.family(player.getMainHandItem())) {
+		return switch (StealthArms.family(player)) {
 			case DAGGER -> other ? Finishers.Kind.S_EAR : Finishers.Kind.S_THROAT;
 			case SWORD -> other ? Finishers.Kind.S_RUN_THROUGH : Finishers.Kind.S_BLADE;
 			case GREATSWORD -> Finishers.Kind.S_HEADSMAN;

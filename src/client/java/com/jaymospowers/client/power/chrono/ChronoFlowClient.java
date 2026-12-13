@@ -69,9 +69,9 @@ public final class ChronoFlowClient {
 		// stunned by a Chrono: the attack key does nothing (the server holds it to that)
 		ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.compat.ComboClashClient.BEFORE_CLASH,
 			(minecraft, player, clicks) -> ChronoFlow.stunned(player));
-		// ((0.21.23) sneak + attack bare-handed is a takedown or the blink: combat/Takedowns)
+		// (the takedown and the blink are on the skill bar only: Shift + attack is the launcher, combat/Takedowns)
 		ClientPreAttackCallback.EVENT.register(com.jaymospowers.client.compat.ComboClashClient.BEFORE_CLASH, (minecraft, player, clicks) -> clicks > 0 && ChronoFlow.on(player)
-			&& (com.jaymospowers.client.combat.TakedownClient.tryTakedown(minecraft, player) || strike(minecraft, player)));
+			&& strike(minecraft, player));
 		ClientTickEvents.START_CLIENT_TICK.register(minecraft -> {
 			view(minecraft);
 			LocalPlayer player = minecraft.player;

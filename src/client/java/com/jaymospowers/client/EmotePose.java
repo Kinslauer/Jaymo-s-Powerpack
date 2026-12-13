@@ -405,7 +405,7 @@ public final class EmotePose {
 	 * (head thrown back and shaking, hands at the belly); bird call (both hands cupped at the mouth); stomp (a knee raised
 	 * and stamped down). And the Hails wheel's slights: rude (the main thumb to the nose, the hand waggled, the head
 	 * cocked back); spit (the head drawn back and snapped forward and down); wave off (the chin up, the head turned
-	 * aside, the main hand brought across and flicked away backhand). And the hair tie ({@link #tieHair}).
+	 * aside, the main hand brought across and flicked away backhand). And the hair tie ({@link #tieHair}), and the untie (the tie run back).
 	 */
 	private static void gesture(HumanoidModel<?> h, AvatarRenderState state, int kind, float t) {
 		float length = Emotes.TICKS[kind - Emotes.SNAP];
@@ -514,6 +514,11 @@ public final class EmotePose {
 				h.head.yRot = Mth.lerp(k, h.head.yRot, h.head.yRot - out * 0.35F);
 			}
 			case Emotes.TIE_HAIR -> tieHair(h, t, length, main, off, out);
+			// (the untie: the tie run back, quicker; the pull loosens it, the loops unwind and the hands spread to let it fall)
+			case Emotes.UNTIE_HAIR -> {
+				float tie = Emotes.TICKS[Emotes.TIE_HAIR - Emotes.SNAP];
+				tieHair(h, tie * (1.0F - t / length), tie, main, off, out);
+			}
 			default -> {
 			}
 		}
