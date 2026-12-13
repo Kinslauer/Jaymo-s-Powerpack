@@ -25070,3 +25070,8 @@ Guns, cannons and airships can be jammed by Jaymo's Powers' tuning key implant. 
 
 - Every skeleton (stray, bogged and the rest, not the wither skeleton) is given the frame of someone born where it stands the first time it loads: a heritage rolled as a villager's is, and a height in that heritage's range (`BodySizes`), so skeletons run from about 0.75x to 1.25x. Height only for now (scaled whole). Kept on the skeleton; it isn't rerolled (`SkeletonBodies`). The size doesn't count as a form for strong bodies (`StrongBodies#inForm`).
 - Built by the PR checks; not played.
+
+## 0.20.27 (2026-12-13): Air Combo perk text: the launcher is Shift + attack (#3365)
+
+- The Air Combo perk's description says how to launch now: in combat mode, Shift and attack together on the ground (it said hold Jump and hold the attack).
+- Lang `air-combo.json`. Not played.
