@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-13 09:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-13 11:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3378 power controls readout, top left, for every power (Powers, 2026-12-13)
 - [ ] #3371 interact key and the lift hold - body menu on the key, Shift + hold lifts everything (Powers, Kingdoms, Kitchen, 2026-12-13)
 - [ ] #3370 grab logging in the grapple - [grab] powers: lines for a mob that vanishes from your hands (Powers, Kitchen, 2026-12-13)
 - [ ] #3369 lighter plants - Interactive Foliage on Low, off in low-end mode (Powers, 2026-12-13)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3309 Arsenal: Tab is the toolbelt again; the toolbelt and every power's wheels on the ] wheel's Utility ring (Powers, 2026-12-12)
 - [ ] #3308 settler's gear drawn closer to the body (Kingdoms, 2026-12-12)
 - [ ] #3307 Esc opens the pause menu during character creation (Kingdoms, 2026-12-12)
-- [ ] #3306 a body sat against a wall stays sat while you loot it (Kitchen, 2026-12-12)
-- …and 1456 older ones.
+- …and 1457 older ones.
 
 ## Health
 
