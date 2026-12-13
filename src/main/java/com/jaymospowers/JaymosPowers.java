@@ -29,10 +29,13 @@ public class JaymosPowers implements ModInitializer {
 		// (the sling's use on a horse comes before Carry's, which would otherwise lift a horse a Gravity user can carry)
 		com.jaymospowers.core.Sling.init();
 		com.jaymospowers.core.Carry.init();
+		// (Andy, 2026-12-13) a small animal hung by the tail: a click shakes loose what it holds, a hold kills it
+		com.jaymospowers.core.TailHold.init();
 		// grab and take down (or throw) a standing mob by hand: sneak + hold use, empty hands
 		com.jaymospowers.core.Wrestle.init();
-		// (Andy, 2026-11-20) a tap of use on a body opens what can be done to it
+		// (Andy, 2026-11-20) the body menu: what can be done to someone downed or tied (Andy's picks, 2026-12-13: the interact key opens it)
 		com.jaymospowers.core.BodyMenu.init();
+		com.jaymospowers.core.InteractShare.init();
 		com.jaymospowers.core.Perch.init();
 		// (Visceral track 8) the ops-only reader of how mobs and weapons are read, and its overrides file
 		com.jaymospowers.core.reader.GoreReader.init();
@@ -92,12 +95,19 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.combat.Guard.init();
 		com.jaymospowers.combat.Grip.init();
 		com.jaymospowers.combat.StringPicks.init();
+		com.jaymospowers.combat.StringStances.init();
 		com.jaymospowers.combat.Vent.init();
 		com.jaymospowers.combat.HyperArmor.init();
 		com.jaymospowers.combat.WallBang.init();
 		com.jaymospowers.combat.Chamber.init();
+		// (Hellish Quart picks) the step blows, the feint step and the close blows inside arm's length
+		com.jaymospowers.combat.StepBlows.init();
+		com.jaymospowers.combat.CloseBlows.init();
+		com.jaymospowers.combat.QuartCuts.init();
+		com.jaymospowers.combat.Manners.init();
 		com.jaymospowers.combat.WeaponThrow.init();
 		com.jaymospowers.combat.GuardKey.init();
+		com.jaymospowers.core.wounds.WoundHold.init();
 		com.jaymospowers.combat.CombatAttrs.init();
 		com.jaymospowers.combat.CritCue.init();
 		// (0.20.3) a weapon banged on a raised shield: hostiles come, animals bolt
@@ -108,6 +118,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.combat.GroundFight.init();
 		com.jaymospowers.core.wounds.DownedFight.init();
 		com.jaymospowers.combat.Seize.init();
+		com.jaymospowers.combat.HiltLock.init();
 		// switching weapons keeps the string; Darktide's and Arsenal's jump cancel
 		com.jaymospowers.combat.SwapString.init();
 		// the Flourish meter and the taunt (on the ] wheel)
@@ -116,6 +127,10 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.combat.FieryCombat.init();
 		com.jaymospowers.combat.TwinStrike.init();
 		com.jaymospowers.combat.DashAttack.init();
+		// (Hellish Quart picks) the beat, the hand check, the leg slip, the leap-back thrust and afterblows
+		com.jaymospowers.combat.Footwork.init();
+		com.jaymospowers.combat.Beat.init();
+		com.jaymospowers.combat.Afterblow.init();
 		com.jaymospowers.tinkering.WeaponProcs.init();
 		// sparks off meeting steel, shards off wooden shields, and the shields that break
 		com.jaymospowers.combat.ClashFx.init();
@@ -332,6 +347,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.costume.Costume.init();
 		// (0.11.82) the Rig: an AI armour suit, salvaged and forged
 		com.jaymospowers.rig.Rig.init();
+		// brass implants (Dege's picks, 2026-12-13): six slots, five parts, fitted at the fitting chair, in a bed or on the downed
+		com.jaymospowers.implant.Implants.init();
 		// (0.11.89) the Backpack: worn on the back, set down on the ground, torn apart only by strong blasts
 		com.jaymospowers.backpack.Backpack.init();
 		// (0.17.184) Baubles-style accessory slots (amulet, two rings, belt, head, body, charm) and seven baubles to wear
@@ -418,7 +435,6 @@ public class JaymosPowers implements ModInitializer {
 		// Ctrl + right-click pulls wool, cobblestone, leather... apart into their parts
 		com.jaymospowers.bits.PullApart.register();
 		// sneak + use picks a lantern straight up (bits.LanternPickup)
-		com.jaymospowers.bits.LanternPickup.register();
 		// ground that powers tear out comes back (terrain return)
 		com.jaymospowers.core.TerrainReturn.init();
 		// a meteor's crater keeps burning on smouldering ground (BurningGround)
@@ -436,11 +452,11 @@ public class JaymosPowers implements ModInitializer {
 	private static void registerAttachments() {
 		String[] holders = {
 			"boxing.PressurePoints", "core.FreefallDive", "mortal.AirCombo", "core.wounds.LastHold", "mutation.ConjoinedTwins", "fishing.LureDepth", "fishing.SalmonRun", "water.SeaTides",
-			"core.OneHolder", "core.PickupChoice", "costume.MaskMotion", "core.TerrainReturn",
-			"core.Affinity", "divine.DivineSense", "dogs.Dogs", "core.wet.Smell", "compat.HomesteadsCompat", "core.BeamClash", "core.BlockCluster", "core.Callings", "core.Carry", "core.PackWeight", "core.Sling", "core.CarryBlock", "core.Perch", "core.Crawl", "core.Dismember", "core.HangingLimbs", "core.Prosthetics", "core.FlightRoll", "core.Fate", "core.HiddenArmor", "core.Ledge", "core.ProneHaul", "core.LockOn", "core.Mastery", "core.Meditate", "core.Emotes", "core.Expressions", "core.StrangerGift", "core.Roads", "core.Powers", "core.Stance", "core.SwallowedPower", "core.wounds.Wounds", "core.MobHurtStances", "core.wounds.Downed", "core.wounds.Knockout", "core.wounds.Stubborn", "core.wounds.DownedLie", "core.wounds.DownedFight", "core.wounds.DownedStruggle", "core.wounds.BleedComa", "core.wounds.Mortality", "core.wounds.Revival", "core.wounds.Limbo", "core.wounds.OutOfBody", "core.wounds.Karma", "core.wounds.Afflictions", "core.wounds.Scars", "core.wounds.DeathToll", "core.wounds.Breaks", "core.wounds.Adrenaline", "core.wounds.Fainting", "core.wounds.Exhaustion", "core.wounds.SpinDizzy", "core.wounds.Bleeding", "core.wounds.Treatment", "core.wounds.WoundMarks", "core.wounds.Pain", "core.wounds.SelfRevive", "core.wounds.Battered", "core.wounds.Tripped", "core.wounds.LegFell", "core.wounds.Tending", "core.wounds.HeartCrystals", "core.blood.Bloodied", "core.blood.CorpseArteries", "core.wet.ArmourGrime", "core.wet.Wet", "core.blood.BleedOut", "core.finisher.Finishers", "core.finisher.ExecutionLock", "core.finisher.Prompts", "core.gifted.Gifted", "core.gifted.GiftedCostume", "core.mobs.BlightMobs", "combat.CombatStance", "combat.GuardStances", "combat.HeavyHold", "combat.Tempo", "combat.Flourish", "combat.Stagger", "combat.Bash", "combat.Seize", "combat.Guard", "combat.FieryCombat", "combat.Grounded", "combat.Vulnerable", "combat.BeastMoments", "combat.Grip", "combat.StringPicks", "combat.PassiveBlocks", "combat.ReflexBlock", "combat.HitStreak", "combat.Armed", "combat.BladeStyle", "armory.Twinblade", "armory.TwinBatons",
+			"implant.ImplantMoves", "core.OneHolder", "core.PickupChoice", "costume.MaskMotion", "core.TerrainReturn",
+			"core.Affinity", "divine.DivineSense", "dogs.Dogs", "core.wet.Smell", "compat.HomesteadsCompat", "core.BeamClash", "core.BlockCluster", "core.Callings", "core.Carry", "core.TailHold", "core.PackWeight", "core.Sling", "core.CarryBlock", "core.Perch", "core.Crawl", "core.Dismember", "core.Vaporize", "core.HangingLimbs", "core.Prosthetics", "core.FlightRoll", "core.Fate", "core.HiddenArmor", "core.Ledge", "core.ProneHaul", "core.LockOn", "core.Mastery", "core.Meditate", "core.Emotes", "core.Expressions", "core.StrangerGift", "core.Roads", "core.Powers", "core.Stance", "core.SwallowedPower", "core.wounds.Wounds", "core.MobHurtStances", "core.wounds.Downed", "core.wounds.Knockout", "core.wounds.Stubborn", "core.wounds.DownedLie", "core.wounds.DownedFight", "core.wounds.DownedStruggle", "core.wounds.BleedComa", "core.wounds.Mortality", "core.wounds.Revival", "core.wounds.Limbo", "core.wounds.OutOfBody", "core.wounds.Karma", "core.wounds.Afflictions", "core.wounds.Scars", "core.wounds.DeathToll", "core.wounds.Breaks", "core.wounds.Adrenaline", "core.wounds.Fainting", "core.wounds.Exhaustion", "core.wounds.SpinDizzy", "core.wounds.Bleeding", "core.wounds.WoundHold", "core.wounds.Treatment", "core.wounds.WoundMarks", "core.wounds.Pain", "core.wounds.SelfRevive", "core.wounds.Battered", "core.wounds.Tripped", "core.wounds.LegFell", "core.wounds.Tending", "core.wounds.HeartCrystals", "core.blood.Bloodied", "core.blood.CorpseArteries", "core.wet.ArmourGrime", "core.wet.Wet", "core.blood.BleedOut", "core.finisher.Finishers", "core.finisher.ExecutionLock", "core.finisher.Prompts", "core.gifted.Gifted", "core.gifted.GiftedCostume", "core.mobs.BlightMobs", "combat.CombatStance", "combat.GuardStances", "combat.HeavyHold", "combat.Tempo", "combat.Flourish", "combat.Stagger", "combat.Bash", "combat.Seize", "combat.Guard", "combat.FieryCombat", "combat.Grounded", "combat.Vulnerable", "combat.BeastMoments", "combat.Grip", "combat.StringPicks", "combat.PassiveBlocks", "combat.ReflexBlock", "combat.HitStreak", "combat.Armed", "combat.BladeStyle", "armory.Twinblade", "armory.TwinBatons",
 			"power.arsenal.ArsenalArmory", "power.arsenal.GlassGauntlet", "power.arsenal.ArsenalAnywhere", "power.arsenal.ArsenalPower", "power.arsenal.ArsenalReach", "power.arsenal.ArsenalRelics",
 			"power.arsenal.ArsenalStash", "power.arsenal.ArsenalPocket", "power.arsenal.ArsenalEmber", "power.arsenal.HundredBlades", "power.arsenal.ArsenalGates", "power.arsenal.ArsenalVoid",
-			"power.arsenal.ArsenalFlintlock", "power.arsenal.ArsenalDamocles", "power.arsenal.ArsenalCannons", "power.arsenal.ArsenalWing", "power.arsenal.ArsenalWingMoves", "power.arsenal.ArsenalGift", "power.arsenal.ArsenalStorm", "power.arsenal.ArsenalRide", "power.arsenal.ArsenalChains", "power.arsenal.ArsenalPlaces", "power.arsenal.ArsenalStanding", "power.arsenal.ArsenalLeaning", "power.arsenal.ArsenalGuard", "power.arsenal.ArsenalRack", "power.arsenal.ArsenalFar",
+			"power.arsenal.ArsenalFlintlock", "power.arsenal.ArsenalDamocles", "power.arsenal.ArsenalCannons", "power.arsenal.ArsenalWing", "power.arsenal.ArsenalWingMoves", "power.arsenal.ArsenalGift", "power.arsenal.ArsenalStorm", "power.arsenal.ArsenalRide", "power.arsenal.ArsenalChains", "power.arsenal.ArsenalPlaces", "power.arsenal.ArsenalStanding", "power.arsenal.ArsenalLeaning", "power.arsenal.ArsenalGuard", "power.arsenal.ArsenalRack", "power.arsenal.ArsenalFar", "power.arsenal.ArsenalFootwork",
 			"power.chrono.ChronoEchoes", "power.chrono.ChronoDirectives", "power.chrono.ChronoSpeed", "power.chrono.ChronoGears", "power.chrono.ChronoPhase", "power.chrono.ChronoSlowTime", "power.chrono.ChronoSkip", "power.chrono.ChronoMeters", "power.chrono.ChronoMomentum", "power.chrono.ChronoTunnel", "power.chrono.SpeedPrism","power.chrono.ChronoMemory", "power.chrono.ChronoFlow", "power.chrono.ChronoWindDay", "power.chrono.future.Future", "power.chrono.future.FutureGuns", "power.chrono.future.FutureRuins", "power.chrono.future.FutureOmenPilots", "power.chrono.future.FutureSurvivors", "power.chrono.future.FutureHoldouts", "power.chrono.future.MawHoldouts", "power.chrono.future.MawWalker", "power.chrono.future.TinkererWorkshop", "power.chrono.future.FutureHives", "power.chrono.ChronoRoad", "core.PowerRoads", "power.wind.WindKick",
 			"power.gravity.GravityPower", "power.gravity.GravityRocks", "power.gravity.GravityRockOrders", "power.gravity.GravityForward", "power.gravity.GravityFallKick", "power.gravity.GravityWalk", "power.gravity.GravityOverturn",
 			"power.web.WebAscension", "power.web.WebSenseCue", "power.web.CraterSpider", "power.web.WebCounter", "power.web.WebMorph", "power.web.WebBehemoth", "power.web.WebInhabit", "power.web.WebHive", "power.web.WebHiveBoss", "power.web.ReefWorld", "power.web.ReefKing", "power.web.WebSlam", "power.web.WebBrute", "power.web.WebBridges", "power.web.WebLineRide", "power.web.WebPower", "power.web.WebSymbiote", "power.web.WebSymbioteHunger", "power.web.WebSymbioteBond", "power.web.WebSymbioteCushion", "power.web.WebSymbioteMend", "power.web.WebTendrils", "power.web.WebHeldGrab", "power.web.WebStilts", "power.web.WebFury", "power.web.WebLatch", "power.web.WebPuddle", "power.web.WebExecutions",
@@ -471,7 +487,7 @@ public class JaymosPowers implements ModInitializer {
 			"power.ember.EmberKindle", "power.ember.FlameAvatar", "power.ember.AvatarMoves", "power.ember.BurningSteed", "power.heritage.HeritageMoves",
 			"elemental.ElementalCorruption", "power.cryo.CryoPower", "power.cryo.CryoSlide", "power.cryo.CryoBlizzard", "power.cryo.CryoMoves",
 			"power.smoke.SmokePower", "power.smoke.SmokeDouble", "power.smoke.SmokeSmother", "power.smoke.SmokeJet", "power.smoke.SmokeVapour", "power.smoke.SmokeSight", "power.smoke.SmokeSmog", "power.smoke.SmokeAshStorm", "power.smoke.SmokeMoves",
-			"enchanting.Enchanting", "costume.Costume", "freerun.Freerun", "freerun.CoreMotion", "freerun.FastRun", "freerun.Slide", "freerun.moves.RunMoves", "freerun.moves.NpcClimb", "freerun.moves.SkyDive", "freerun.moves.FastSwim", "freerun.moves.Hiding", "stamina.Feathers", "stamina.Dodge", "combat.KatanaForms", "boxing.Boxing", "boxing.BoxingEvades", "boxing.BoxingTraining", "rig.RigWrecks", "rig.RigSentry", "rig.RigCall", "rig.RigSuitUp", "rig.RigFinish", "rig.RigMoves", "rig.RigOcto", "rig.RigImplant", "rig.RigOctoWork", "rig.SteamHarness", "rig.RigOctoCable", "rig.RigHelm", "rig.RigSenses", "rig.RigHex", "rig.RigHeavy", "rig.RigArmory", "rig.RigStudy", "backpack.Backpack", "baubles.Baubles", "baubles.WornSpyglass", "baubles.WornTotems", "baubles.Bonds", "baubles.Fairies", "young.Younglings", "armory.Lodged", "armory.Lash", "armory.FlintlockDraw", "armory.FlintlockString", "armory.BodyWeapons", "armory.NpcHolster", "armory.Toolbelt", "armory.GunBlast", "armory.Cyclebow", "armory.HammerSlam", "armory.KnifeGuard", "aether.structure.OutpostTracker", "aether.halcyon.HalcyonDirector", "aether.dungeon.RuinBoss", "fishing.FishingReal",
+			"enchanting.Enchanting", "costume.Costume", "freerun.Freerun", "freerun.CoreMotion", "freerun.FastRun", "freerun.Slide", "freerun.moves.RunMoves", "freerun.moves.NpcClimb", "freerun.moves.SkyDive", "freerun.moves.FastSwim", "freerun.moves.Hiding", "stamina.Feathers", "stamina.Dodge", "combat.KatanaForms", "boxing.Boxing", "boxing.BoxingEvades", "boxing.BoxingTraining", "rig.RigWrecks", "rig.RigSentry", "rig.RigCall", "rig.RigSuitUp", "rig.RigFinish", "rig.RigMoves", "rig.RigOcto", "rig.RigImplant", "implant.Implants", "implant.GearFever", "rig.RigOctoWork", "rig.SteamHarness", "rig.RigOctoCable", "rig.RigHelm", "rig.RigSenses", "rig.RigHex", "rig.RigHeavy", "rig.RigArmory", "rig.RigStudy", "backpack.Backpack", "baubles.Baubles", "baubles.WornSpyglass", "baubles.WornTotems", "baubles.Bonds", "baubles.Fairies", "young.Younglings", "armory.Lodged", "armory.Lash", "armory.FlintlockDraw", "armory.FlintlockString", "armory.BodyWeapons", "armory.NpcHolster", "armory.Toolbelt", "armory.GunBlast", "armory.Cyclebow", "armory.HammerSlam", "armory.KnifeGuard", "aether.structure.OutpostTracker", "aether.halcyon.HalcyonDirector", "aether.dungeon.RuinBoss", "fishing.FishingReal",
 			"water.Dives", "core.MagicMoves", "core.DreamCall", "core.AncestralDream", "core.RetiredPowers", "core.trials.PowerTrials", "bonebond.Boneiron",
 			"bits.SoulBurn", "alchemy.picks.SkinDraughts", "alchemy.picks.GivingUp", "alchemy.picks.MettleDraught", "alchemy.picks.SizeDraughts", "alchemy.picks.Pacts",
 			"alchemy.Flux", "alchemy.Corruption", "alchemy.toxic.Toxicity", "alchemy.toxic.HunterEyes", "alchemy.hunter.Draughts", "alchemy.hunter.QuickDraughts", "alchemy.oil.Oils", "alchemy.hunter.Leans", "alchemy.Knowledge", "alchemy.codex.Scans", "alchemy.flux.Cures", "alchemy.cauldron.CauldronBrewing", "alchemy.healing.HealingBrews", "alchemy.LabEscape", "ground.ThrownRocks",

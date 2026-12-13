@@ -1,0 +1,66 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "fiery_iai_move_guard_low": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "torso": {
+     "rotation": [
+      -13.966,
+      3.0593,
+      0.4844
+     ],
+     "position": [
+      0.253,
+      -0.3565,
+      2.892
+     ]
+    },
+    "head": {
+     "rotation": [
+      "pal.disabled",
+      "pal.disabled",
+      "pal.disabled"
+     ],
+     "position": [
+      0.253,
+      -0.3565,
+      2.892
+     ]
+    },
+    "right_arm": {
+     "rotation": [
+      -33.6542,
+      -2.8977,
+      -23.0892
+     ],
+     "position": [
+      0.2182,
+      -0.2548,
+      2.6769
+     ]
+    },
+    "left_arm": {
+     "rotation": [
+      -17.535,
+      3.418,
+      1.9335
+     ],
+     "position": [
+      0.2035,
+      -0.3393,
+      2.1432
+     ]
+    },
+    "right_item": {
+     "rotation": [
+      56.4653,
+      -106.6437,
+      0.0
+     ]
+    }
+   }
+  }
+ }
+}

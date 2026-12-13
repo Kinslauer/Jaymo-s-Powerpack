@@ -84,7 +84,9 @@ public final class HeldInput {
 	 */
 	public static boolean locksAttack(Minecraft minecraft) {
 		return locked || FinisherClient.holdsAttack(minecraft) || ShieldBangClient.holdsAttack(minecraft)
-			|| com.jaymospowers.client.combat.BashClient.holdsAttack(minecraft) || DragLetGoClient.holdsAttack(minecraft);
+			|| com.jaymospowers.client.combat.BashClient.holdsAttack(minecraft) || DragLetGoClient.holdsAttack(minecraft)
+			|| com.jaymospowers.client.implant.ArmToolsClient.holdsAttack(minecraft)
+			|| TailHoldClient.active(minecraft);
 	}
 
 	/** Whether a hold has the use key: its repeats still go to the server, but don't swing the arm. */

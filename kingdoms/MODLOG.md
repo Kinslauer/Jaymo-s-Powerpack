@@ -24685,3 +24685,430 @@ Andy (2026-12-11, clip): "ancient trader doesnt have a real boat". His answers o
 - Harsh-land monster caps keep their band answer per level instead of asking by reflection every pass (same result).
   `HarshLands.capSteps`.
 - Built; not played.
+
+## 0.19.72 (2026-12-12): Illager-born: one pair of hands in first person (#3240)
+
+- **Two pairs of hands**: with First-person Model, holding something (a map, a tool) shows the first-person hands and hides your body's arms. The illager body's arms were shown again on top of that hiding, so the illager arms of your body and the first-person illager hands both drew. The illager body now keeps First-person Model's arm hiding, its folded arms too. Third person is unchanged. (`IllagerPlayerBody.apply`, `IllagerPlayerBody.FirstPersonModel`)
+- Built; not played.
+
+## 0.19.73 (2026-12-12): Illager-born speak only half the land's tongue; librarians and clerics speak the illager tongue (#3239)
+
+- **Illager-born**: you grow up with the illager tongue and only half of the land's tongue round spawn, so villagers and guards can't talk with you (trade, gifts, hugs and gestures still work) until you learn the rest. Time near its speakers and trades teach it, as with any other tongue; being sworn to a realm that speaks it makes you fluent.
+- **The learned**: a village's librarians and clerics speak the illager tongue, so anyone who can talk with illagers (halting or better) can talk with them, illager-born included.
+- `Languages.points`/`homeStart`/`learned`/`understands`/`traded`, `IllagerBlood` doc.
+- Built in CI; not played.
+
+## 0.19.74 (2026-12-12): Folk say they don't understand you in their own way; hails need a shared tongue (#3241)
+
+- **Not understanding you**: when someone doesn't share a tongue with you and you try something that takes words (MCA's talk menu, an order, a quest, a hail), they say so in their own manner, slowly enough to follow, instead of a bare "?": villagers by their temperament (the timid back off, the greedy point at your purse, the proud tell you to learn their words), guards send you on, nobles want an interpreter, barbarians grunt, the ruins' folk speak old words, illagers sneer. Villagers make their "no" sound; the grey hotbar hint still says what they speak and how much of it you know.
+- **Hails**: spoken lines (compliment, encourage, joke, tease, mock, insult, defuse, apologise, and every question or request) to someone who doesn't share your tongue get that answer instead, and only their tone carries: a warm line eases their tension a quarter point, an insult or a mock puts a quarter of the usual rise on. Greeting, waving, thanks, laughing, a rude gesture, standing down, taking a hand, handing over and animal hails work as before. Illagers count as sharing a tongue once you can talk with them (halting).
+- `Languages.notUnderstood`/`sharesTongue`/`people`, `Hails.SPOKEN`/`misheard`, lang `parts/not-understood.json`.
+- Built in CI; not played.
+
+## 0.19.75 (2026-12-12): Climb a ship's side while she's under sail (with Powers) (#3245)
+
+- Andy (2026-12-12), picked on the climb picks page: climb the side of a ship under sail and be carried along with her.
+- Powers' freerunning now asks for her hull (`PowersCompat#shipWalls` sets `FreerunWalls.elsewhere` to `Ships#collisions`), so a cling, wall slide or wall kick holds to her side while she sails. The server looks a block wider, as it has her a little ahead of where your game sees her.
+- In the air against her side (clinging, or a moment off it) she carries you along as she carries those on her deck (`ShipClient#clinging`), up to 1.2 blocks out from her. Not when swimming beside her or flying.
+- Needs Powers' side (its own PR); nothing changes without Powers.
+- Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.19.76 (2026-12-12): Orcs and the Hornkin speak tongues of their own (#3246)
+
+- Orcs (a camp's grunts, rangers, shaman and warchief, orc villagers and anyone of an orc tribe) speak the orc tongue, wherever their camp stands. The Hornkin of the wastes, and Hornkin living among villagers, speak the Hornkin tongue.
+- Without the tongue, what they say comes out as their own gibberish, the talk menu and spoken hails don't get through, and they tell you in their own way that they don't follow you (an orc grunts it, a Hornkin snorts it), with the usual reminder over the hotbar.
+- You pick either tongue up the way you pick up any other: time spent among its speakers (twice as quick as a captive), trading, lessons, a translator companion.
+- An orc-born speaks only the orc tongue, and a Hornkin-born only the Hornkin tongue: the land's tongue is one they have to learn like anyone else's. A half-orc raised in an orc camp grew up speaking the orc tongue as well as their own.
+- Goblins still talk broken English anyone can follow.
+
+Classes: `Languages` (two new tongues, `bloodTongue`, `RAISED`, `orc`, Hornkin mobs as speakers), lang parts `language.json` and `not-understood.json`.
+
+Built in CI; not played.
+
+## 0.19.77 (2026-12-12): Server log says why a hail went unsaid (#3248)
+
+- **Diagnostics**: when the server ignores a hail (a talk wheel's Mean, Funny or Friendly pick, or one from the social lock), it writes one line to the server log saying why: too soon after the last one, no one held or talked to, they can't hear it (distance, line of sight, asleep, no AI and the like), or it isn't something they can be told now. Nothing changes in game. Added after Antagonize and Mock did nothing in a talk on the Deck with no error anywhere.
+- `Hails.ignored`.
+- Built in CI; not played.
+
+## 0.19.78 (2026-12-12): Hang from a ship's rail under sail (with Powers) (#3251)
+
+- Andy (2026-12-12), asking for the part cut from the ship climb: "CAN YOU MAKE THIS POSSIBLE?"
+- Powers' ledge hang and climb on a ship's rail under sail go along with her: `PowersCompat#shipWalls` also hands Powers `PowersCompat#carrierAt` (`FreerunWalls.carrier`), which takes each point of the hold, as it was on her when you caught her rail, to where she's carried it since (her turns included).
+- Needs Powers' side (its own PR); nothing changes without Powers.
+- Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.19.79 (2026-12-12): camp sleepers can be stealth killed (#3261)
+
+- **Camp sleepers**: someone lying or dozing at a camp counts as asleep for Jaymo's Powers' stealth kills, so they can be taken from any side. CampNights shares its asleep check with Powers through Fabric's object share; nothing changes without Powers.
+- Built; not played.
+
+## 0.19.80 (2026-12-12): Illagers greet an illager-born as one of their own (#3264)
+
+- **Talk**: an illager talks with an illager-born player as kin: the talk card opens at peace and Friendly, with no parley (calm, pay, bluff), and its trust counts toward prices and Talk Them Round. Striking one of them ends it for a while, as their grudge already did in a fight.
+- **Hails**: a greeting, compliment or calming word to an illager is answered with a kin's greeting instead of a parley that could fail and set it on you.
+- `IllagerBlood.kin`, `IllagerTalk.regard`/`atPeace`/`kinGreeting`, `Hails.parley`.
+- Built; not played.
+
+## 0.19.81 (2026-12-12): Illager lines read properly in the talk box (#3266)
+
+- **Talk box**: on the light vanilla look, the words of an illager's line you don't know yet (their glyphs, in pale grey) all but vanished on the grey window, so a line like "Bring me ... and we'll talk properly." showed as "Bring me". Coloured words in any talk box are now darkened to read on the light grey, as the box's own words already were.
+- **Long lines**: an illager line long enough to come in paragraphs lost its glyphs and showed the unknown words in plain letters. Each paragraph now keeps every word's own look.
+- **Lines inside other lines**: an illager's line held inside another (a stranger's line with what they meant) came out as gibberish whole; the words you know now show in it too.
+- `TalkLook.inked`, `DialogueCinematic.styled`, `IllagerWords.within`.
+- Built; not played.
+
+## 0.19.82 (2026-12-12): Story hint: Sneak to execute in a fight (#3271)
+
+- The hint on finishing a downed enemy says to sneak as you attack in a fight (Jaymo's Powers now wants it there).
+
+## 0.19.83 (2026-12-12): red glint hint says red blows parry with tight timing (#3269)
+
+- The loading-screen hint on glints now says a red blow can be parried by raising your guard just as it lands (Powers
+  and Kitchen now allow it). Text only.
+
+## 0.19.84 (2026-12-12): The bandits' roadside cart is a real Kitchen cart (#3273)
+
+- **Simple Cart site** (the bandit or abandoned roadside camp): its cart was built of blocks (trapdoor wheels, a slab bed,
+  fence shafts, hay and a barrel). It's now a real Jaymo's Kitchen supply cart in spruce, standing where the old one
+  stood with its shafts the same way and four hay bales on board. You can open it, hitch it to a horse and take it.
+- The site's barrel (its junk, and its loot once the site is held) now stands on the grass by the cart's tail.
+- Without Jaymo's Kitchen the game skips the cart, and the site is the barrel and the worn ground.
+- Only new sites: one already in a world keeps its block cart. The template is changed by `fix_cart` in
+  `tools/illager_sites_port.py`, so a new port of Illager Structures keeps the swap.
+- Built through the PR checks only; not played.
+
+## 0.19.85 (2026-12-12): Talk wheel: Mean, Funny and Friendly picks answered; Gift and Trade on every page; action-bar line clear of the talk box (#3278)
+
+- **Fix**: Antagonize, Mock, Rude gesture, Laugh at, Tease, Compliment and Encourage on an MCA villager's talk wheel did nothing. The hail was said, but their answer was dropped because a villager with their talk screen open counts as busy, even when the talk is with you. A talk with you no longer counts as busy for a hail; a talk with anyone else still does. `TalkBusy.occupied(mob, player)`, `Hails.answer`.
+- **Fix**: Gift and Trade left the button column while Ask of them..., Ask the Way or any other page past the first was open. They stay on every page now (Trade only where the villager trades, Gift not for the Judge, the Keeper and the masters, as on the first page). `TalkFirst.laidOut`.
+- **Fix**: an action-bar line during a talk (a wary villager's "They step back from you...") sat partly behind the talk box. It goes up over the box while the box is up. `DialogueCinematic.overlayLift`.
+- Built in CI; not played.
+
+## 0.19.86 (2026-12-12): weapon stances from the manuals, block rebound (#3274)
+
+- NPCs fighting with a dagger, claw, axe, mace, hammer, staff, halberd, poleaxe, spear or a pair take the new stances Powers picks for them, and a blow of theirs turned by a guard bounces off into the rebound. Clips only (player_animations/fiery_*), from Powers' tools/gen_weapon_stances.py.
+- Each of those stances also has its breathing idle, its windup and its recovery clip (fiery_*_idle, _enter, _recover); NPCs standing at rest in one breathe.
+- Built by the PR checks only; not played.
+
+## 0.19.87 (2026-12-12): NPC fighters by skill: stances, binds, grip, parries and feints grow with each fighter's step (#3281)
+
+- **Skill steps**: each person in a fight is green, trained, veteran or master, from their rank (militia green, soldier trained, knight and veteran veteran, leader master), their dual-blade schooling, their veteran grade, their wins with MCA, and their kind (illagers and grunts trained). `FightSkill`.
+- **Green fighters** only carry their weapon: no stance, no breather, combos cut to two blows, few parries and no feints.
+- **Trained and up** take the stances for all 15 weapons, with a windup before the first blow of a string and a recovery after it, and about half the blows that meet a guard turn into a bind technique (Powers' binds, with their bonus). Parries, feints and combo length grow by step. `MobCombat`, `MobParry`, `NpcStances`, `WeaponForms.basic`.
+- **Masters** switch grip mid-fight (two hands on a one-hander with a free off hand, one hand on a greatsword), with the same pace and damage as a player's grip. `NpcGrip`.
+- **Realm masters** can fight with a pair: some realm knights and leaders of master skill carry a second blade, and realm masters may dual-wield. `Ranks`, `DualBlades.dual`.
+- NPC stance clips (npc_<weapon>_stance_0..3, npc_<weapon>_breather) for all 15 weapons, from tools/gen_npc_stances.py, and the new parry clips below.
+- **Shield stances**: trained and better fighters with a shield and a one-handed weapon hold the shield stance near a foe and raise it to block; green fighters carry it loose. `NpcStances`.
+- High and low guard clips for every stance (player animations, from tools/gen_weapon_stances.py); NPCs hold the middle guard.
+- Built by the PR checks only; not played.
+
+## 0.19.88 (2026-12-12): struggle out of nets (#3268)
+
+- **Nets**: a netted player can now fight their way out. Every fresh press of jump, sneak or a walk key, or a swing at nothing, is a heave (one counts every 4 ticks); 20 heaves tear the net, fewer with more Might, down to 10. Stop heaving and the tear slips back a little each half second. The old ways still work alongside: the Might save every 3 s, a blade cut, and the net rotting off after 40 s. A swing that hits someone is still just a weak blow, not a heave.
+- Works on the thrown rope net, on spell webs and roots, and on Rogues' spell net (Warlord and Ranger's Throw Net).
+- Each heave jerks the draped net, creaks the rope (or rustles the web) and sheds a little string; a small "Netted!" bar in the HUD focus band fills as the net tears. Netted NPCs and beasts thrash in their nets now too, only for the look: their odds of getting out are the same as before.
+- Classes: `Nets` (`HEAVED_AT` attachment, Rogues net_trap struggle, NPC thrash), `Struggles` (the shared heave packet, tear count and bar, for later holds too), client `StruggleClient` (key presses, bar), `NetRender` (jerk). Lang part `struggle.json`.
+- Built; not played.
+
+## 0.19.89 (2026-12-12): Stealth kills make their weapon's noise; Tools of the Trade perk (#3283)
+
+- **Stealth kill noise**: Jaymo's Powers asks Kingdoms to make each stealth kill's noise (object share `jaymoskingdoms:stealth_noise`), heard like any other noise: faint, mobs stop and turn; clear, they come to look. Quiet kills carry about 4 blocks, loud ones about 12, silent ones none. `StealthKills.noise`, `Hearing.register`.
+- **Loud kills** still count for Stealth experience, but Into the Dark only follows a silent or quiet one. `StealthKills.killed`, `Skills`.
+- **Tools of the Trade** (Rogue's Arts, row 1, middle): every weapon gets its own stealth kill in Jaymo's Powers; without it, today's moves. `Skills.Perk.TOOLS_OF_THE_TRADE`, `SkillIcons`, rogues-arts lang.
+- Built by the PR checks only; not played.
+
+## 0.19.90 (2026-12-12): struggle out of a clear cube and out of a hold (#3285)
+
+- **Clear cube**: a swallowed player can fight their way out. Jump, sneak, walk keys or a swing at nothing heave (one every 4 ticks); about 20 heaves get you out, fewer with more Might, down to 10. The Might save every 2 s and being spat out after 15 s still work as before. A "Swallowed!" bar shows in the HUD focus band.
+- **Held fast** (hold spell, stone gaze, a ghoul's claw, spider venom): the same struggle breaks the hold, about 20 heaves, fewer with more Grit, down to 10, alongside the Grit save every 3 s. A "Held fast!" bar shows. Startled and asleep stay as they were: no struggling out of those.
+- Classes: `ClearCube`, `Creatures`, `HeldFast` (on `Struggles`).
+- Built; not played.
+
+## 0.19.91 (2026-12-12): every key struggles out of pins, ropes and fangs (#3289)
+
+- **Pinned by raiders, roped or hogtied by a lasso, in the brood queen's fangs**: jump, sneak, any walk key and a swing at nothing now all count as a struggle, not just the one key each hold took before (jump for a pin, sneak for a rope, walk keys and jump for the fangs). One counts every 4 ticks, as the lasso already did; the fangs no longer count faster than that. A swing that lands is still a blow: on a pin's holder it makes them let go, on the queen it counts double, and a captor's punch still sets a roped player back.
+- Hints say the new keys: the pin line, the lasso's struggle bar and rope lines, and the hogtied tip.
+- Classes: `Struggles` (`HEAVING`, `listen`), client `StruggleClient`, `Grapples`, `Lasso`, `BroodQueen`, `SpiderNests`; lang parts comrades, hud_bars, rogue-picks, lasso, captive-tips.
+- Built; not played.
+
+## 0.19.92 (2026-12-12): NPC katana stances (#3293)
+
+- **Katana grip**: an NPC with a katana fights Kendo (both hands); a master swordsman in a fight draws from the scabbard (Iai, one hand). Masters get no late cuts, which are for power users. `NpcGrip`.
+- Built by the PR checks only; not played.
+
+## 0.19.93 (2026-12-12): Afterblows for Kingdoms fighters (#3291)
+
+- **Afterblows**: a Kingdoms fighter killed in the last 6 ticks of its swing still lands the blow, so both can fall (Hellish Quart pick). It lands as a plain blow, since the weapon may already have dropped. `MobCombat`.
+- Built by the PR checks only; not played.
+
+## 0.19.94 (2026-12-12): Hellish Quart picks: skilled duellists circle on the way in (#3298)
+
+- A skilled duellist (a person of veteran skill or better, and not reckless) no longer walks straight at its foe. From 6 blocks in to striking range it comes round the foe, keeping one way round for 2 to 4 seconds before it may switch, and faces the foe throughout. Inside striking range it comes in as before; anyone behind a shield, and green or trained fighters, are unchanged. It never steps off a ledge or into water for it. `Duellists`.
+- Built by the PR checks only; not played.
+
+## 0.19.95 (2026-12-12): Hellish Quart picks: the feint step for skilled fighters (#3295)
+
+- **The feint step**: a fighter who feints its swing now steps aside as it draws back, and its quick real swing after it steps in on the other side. `MobCombat`.
+- Built by the PR checks only; not played.
+
+## 0.19.96 (2026-12-12): Villagers act their lines (#3304)
+
+- Villagers now greet, say farewell, cheer and cry out in all five tongues without reading the acting directions aloud. Replaced the 40 voice clips for both speakers in each land.
+- Checked the recordings offline. Not tested in game.
+
+## 0.19.97 (2026-12-12): Old dead in weathered robes (#3302)
+
+- The risen and husks have lighter parchment skin, darker folds and torn hems in the colours of their land. Some still wear a leather shoulder strap, arm bands and a buckled belt. Older straps have snapped across the ribs.
+- Mutants wear the same repainted skins. The bloated dead, spined dead, corpse nest and three zombie horse coats have deeper shadows and brighter bone.
+- Updated the old dead, mutant, corpse-eater and horse art generators. Built and checked offline previews. Not played.
+
+## 0.19.98 (2026-12-12): settler's gear drawn closer to the body (#3308)
+
+- **Settler's gear** (the Frontier settler set: Kettle Helm, Coat, Trousers, Boots) sits closer to the wearer, the way the
+  other Frontier sets do: the coat 0.45 px off the body (was 0.6), the sleeves 0.35 (0.6), the shoulders 0.5 (0.85), the
+  trousers 0.3 (0.6), the boots 0.55 (0.85), the guards' steel helm 0.75 (1.0). The cuffs no longer box out past the
+  sleeves, the coat's skirt panels are thinner and hang just outside the coat and trousers (the front and back stood up to
+  two pixels off), and the boots reach the ground. The coat no longer shares a plane with the trousers' top, so it
+  doesn't flicker. The Settler's Hat alone is unchanged.
+- `gen_frontier_armour.py`: the fit is `SETTLER_FIT`/`SETTLER_SKIRT`/`settler_fit`; naming models (`... settler`) remakes
+  only those sets. Only the settler's baked model and its four item icons changed; its texture is the one already in the
+  pack.
+- Previewed with an offline render on a plain Steve; not built or played in game.
+
+## 0.19.99 (2026-12-12): The Cordon go by "Cultist" until you're introduced (#3310)
+
+- One of the Cordon you haven't been introduced to is called a Cultist, not "Male Villager" or "Female Villager": over their head in Jade and MCA's screens, in their speech and in a death message, in a handshake's "you offer your hand" line, and as "that cultist" when someone busy fighting them turns you away. Their rank now reaches the client so it can name them. `Introductions`, `CordonMen`, `TalkBusy`, `Handshakes`.
+- Built by the PR checks only; not played.
+
+## 0.20.0 (2026-12-12): The Cordon fight back with their weapons, not their fists (#3310)
+
+- Strike one of the Cordon and it comes at you with its own weapon (a Sentinel's spear, a Stalker's sword) and keeps at you for 30 seconds after your last blow. Before, the villagers' brawl took it over: it punched for half a heart like any villager hit in the street, and armour soaked that to nothing, so a Sentinel seemed unable to hurt you. The Cordon never join a brawl as onlookers either. `Retaliation`, `CordonMen`.
+- Built by the PR checks only; not played.
+
+## 0.20.1 (2026-12-12): Esc opens the pause menu during character creation (#3307)
+
+- **Esc on character creation**: on the life story's pages ("Who are you?" and the rest), the loading hold, a heritage or class the server asks for, and MCA's creator, Esc now opens the pause menu, so a player can reach Options, Disconnect or Quit. Back to Game puts the same screen back, on the same page with every choice kept, so creation can't be skipped this way. A story, heritage or class screen opened by choice still shuts on Esc as before.
+- `CreationPause` (new), registered in `JaymosKingdomsClient`.
+- Built by the PR checks; not played.
+
+## 0.20.2 (2026-12-12): patron books found on the faithful and in chests, commandments taught aloud, and guarded services (#3305)
+
+- **No more free books** (Andy: "Patron books should no longer spawn player"): swearing to a patron no longer hands over its book of commandments, a devout start no longer puts the patron's lore book in your pack, and a shrine's first visit no longer pops either book on the altar. The patron is still learned the same ways (`Patrons.met`, `Commandments.sworn`, `Patrons.storyStart`).
+- **The faithful carry them** (`PatronBooks.carried`, from `NpcPockets.fill`): a villager or townsperson who holds a faith may carry their patron's book of commandments in their pockets: a priest or a devout one always, anyone else 15% of the time, and a quarter of those the patron's lore book too. It's decided once per NPC and the book stays in their pocket through every daily re-roll, so it can be pickpocketed, found when they're searched, or taken from their body.
+- **Chests hold them** (`PatronBooks.CHESTS`), by whose the place is: the village temple 40% (the Truth), village homes 5%, the smiths' 8% (Anvil-Father), fletcher and butcher 8% (Green Huntsman), fisher, wrecks, buried treasure and sunken ruins 8-15% (Deep Mother), desert and jungle temples 12% (Crowned Sun), dungeons, mineshafts, igloos and the deep dark 6-10%, the mansion 15% and ruined portals 6% (Ash Whisperer), the stronghold library 30% (anyone's), Kingdoms' catacombs, smugglers' caches, sunken palace, vent forge and hollow oak, and the old age's houses 10% and tombs 30% (the people's own patron). A third of chest finds are the lore book instead.
+- **Commandments taught aloud** (Andy: "no more menu, commandments should be taught, add them to common village speak even among the agnostic or less devout, that mutter lines sowing doubt but remembering"): there is no Commandments page on H. Now and then one of the faithful near you says a commandment in a bubble (`FaithMutters`, about one every five minutes among folk): the devout quote their own patron's ten as a thing they live by; the seven's less devout mostly mutter one of The Truth's, the faith their grandparents kept, with doubt (60%), or else their own patron's with a shrug; the Truth's less devout say its ten with a doubt in their voice. Clerics keep to their sermons.
+- **Before the many** (Andy: "in lore most were truth followers before the many took its place"): the Truth's lore book has a third page saying so, and the village talk above carries it.
+- **Guarded services** (Andy: "services held in various locations guarded by the kingdom's guard especially in devout kingdoms"; `Services`): on a realm's service morning, before work, its faith holds a service at one of its places, a different one each day: the square, a meeting bell, a cleric's stand or the great temple. A bell rings; a cleric leads it for the Truth, a devout follower of the realm's patron for the seven. The free faithful nearby come and stand round, the leader opens, reads four commandments (a different four each time, so all ten are taught over a few services), the gathered answer, and it closes. The realm's guards take posts in a ring round it facing out. A Faith-creed realm holds one every morning with 4 guards and more of its folk come; other realms every third day with 2 guards. Some days it's out of town instead (Andy: "they should also gather out at nearby streams or fields for service, kept safe by the guard. more of which when they leave town"): on the bank of a stream or pond 32 to 96 blocks from the seat, or in a field (farmland, or open grass beyond the realm's law), and the faithful walk out from town for it. Out of town more guards go with them in a wider ring: 8 in a Faith-creed realm, 4 elsewhere. A service has to begin before work, and one begun is let finish by mid-morning. None on a festival day, at war or under attack. Folk at a service are left alone by routines (`Routines.free`, `Unstick`).
+- Not built locally (no Fabric maven from the cloud session); PR checks are the compile test. Not played.
+
+## 0.20.3 (2026-12-12): a player's heavy can tell a fighter's red swing is coming (#3312)
+
+- `MobCombat#redWindingUp`: whether a fighter is winding up a red swing that hasn't landed. Jaymo's Powers and Kitchen ask it so a player's heavy that interrupts that swing throws the fighter down as a ragdoll; other heavies only stagger and push it back.
+- Built by CI only; not played.
+
+## 0.20.4 (2026-12-12): Powers page in the traveller's journal (#3313)
+
+- When Jaymo's Powers is loaded, the journal gets a **Powers** tab (nether star) with the same handwritten ability guide as the H screen's Abilities tab: list on the left, picture and paragraph on the right, written in as you learn each ability.
+- Kingdoms reaches Powers' `GuideBridge` by reflection only (`client/PowersGuide`), so it still runs alone.
+- Classes: `JournalScreen` (POWERS page), `PowersGuide` (new); lang part `powers_guide.json`.
+- Built by CI only; not played.
+
+## 0.20.5 (2026-12-13): cooks at Kitchen's stations - board, sushi mat, frying pan, keg and kettle (#3317)
+
+- With Kitchen, a town cook cuts the food on a cutting board near the kitchen (the food lies on it), rolls sushi and rice balls on a sushi mat and finishes them with a knife cut, and fries in a frying pan, tossing it now and then with the food in sight; now and then after a dish they pour a drink at a keg (ale) or kettle (tea) and set it out on the counter too.
+- Classes: WorkScenes (cook, prepAt, panWork, top; new POUR step).
+- Built; not played. Not tested: not compiled here; the heights of the food on low stations (board, mat, pan) haven't been seen.
+
+## 0.20.6 (2026-12-13): Talking to captors and Scalebane sellswords (#3326)
+
+Shackled players can ask their guards about camp rules and confiscated gear, beg for food or water, bargain or shout for help. CaptorTalk and Hails replace ordinary villager social options while in chains. HailsClient lets you hail Scalebane archers, and those hired by your camp have their own replies. Built and checked dialogue keys. In-game testing is still pending.
+
+## 0.20.7 (2026-12-13): Raiders march and attack together (#3327)
+
+Camp raiders and vanilla illager waves march two abreast and form a line near the settlement. Against a single foe, the outer files spread out before the rush. A scout reaching town alone no longer starts the whole camp band looting. Blocked bands try alternate routes and hidden ambushes keep their own timing.
+
+Changed Raids and Formations, with RaidFormation and RaidFormationMixin coordinating the bands. Built and checked simulated movements. Live raids and terrain pathfinding still need playtesting.
+
+## 0.20.8 (2026-12-13): Overheard words show as dots till you make them out (#3334)
+
+- **Overheard lines are muffled** (Dege's clip, 2026-12-12: a captives' camp where half a dozen speech bubbles filled
+  the screen). Words not said to you show over the speaker's head as "• • •" in the same bubble and colour, so you still
+  see who is talking to whom. A speaker's run of muffled lines is one row of dots.
+- **Ways to make them out** (`Earshot`, numbers are first guesses): walk within 4 blocks; sneak and stand still for a
+  second to hear to 8; sit on a cushion or any seat that isn't a mount to hear to 12. Shouts (lines ending in "!")
+  carry to 16. A line once made out stays readable.
+- **Beg pardon**: the hail wheel's Reply ring offers "Beg pardon?" on someone whose line you only saw as dots in the last
+  30 seconds. They say it again to you, plainly. After a talk, a Reply or a Beg pardon, that person's words are readable
+  at any distance for 2 minutes.
+- Words to you, MCA villagers' lines (sent to you alone), other players' words and the talk box are never muffled.
+- Beg pardon is client side: others near don't see your "Beg pardon?" and the server doesn't know you asked.
+- Classes: `Earshot` (new), `SpeechBubbles`, `HailsClient`, `JaymosKingdomsClient`; lang part `earshot.json`.
+- Not built locally (this cloud session can't reach maven.fabricmc.net; the PR checks build it). Not played.
+
+## 0.20.9 (2026-12-13): questioning: the questions for a held stranger, and the hold ends with the talk (#3335)
+
+- **Questions for strangers**: holding someone you haven't been introduced to for questioning (Quiet Word's choke hold on a camp guard, say) opened their stranger page, Friendly / Introduce / Confront, instead of the questions. The questions now come up with the screen (`McaBridge#openQuestioning`), whoever they are, and their opening line is kept so the screen asking again shows the same words (`Questioning#opening`).
+- **Only the questions while held**: any other answer picked on their menu while you hold them is refused and the questions are put back up (`McaDialogueMixin`).
+- **No more stuck in the hold**: once the questioning's talk is shut for a second (Esc, Leave, or broken off), the hold ends and they're let go, as use does (`Questioning#tick`). Before, leaving the talk kept you rooted under the execution camera's bars for up to a minute.
+- Not built here (the cloud session can't reach maven.fabricmc.net; the PR checks build it); not played.
+
+## 0.20.10 (2026-12-13): NPCs see wider, call more friends, duck near misses, react to uproar; gunmen aim by distance and hold fire for friends (#3340)
+
+- **Aim** (Dege, 2026-12-13, after TaCZ Simple Enemy: ideas only, our own code): a guard's handgonne, arquebus or musket ball, and a folk musketeer's, strays less up close and more at the far end of the gun's reach, less the longer he has held his foe in sight (through his reload too), more while he walks and just after he's hurt. The Marksman's Steady Aim still applies on top. Bows and crossbows keep their own aim.
+- **Friends downrange**: a gunman won't fire while one his shot would spare (his own side, the villagers and golems he keeps, a creative player) stands between him and his foe; he waits for a clear line.
+- **Wider sight** (Dege: "illagers suffer with tactics too and cant see enemies very well"): every humanoid (illagers, the folk, MCA's villagers and guards, zombies and skeletons) now sees in a 180 degree cone, everything in front of it, up from 120. Outside it they still only hear, per Andy's cone ruling of 2026-11-23. Light, sneaking and the rest are unchanged. A guard's glimpse and a villager noticing a menace use the same cone.
+- **Squads**: a fighter that sees its foe now tells up to 5 of its side within 16 blocks (was 3 within 12).
+- **Near misses**: any shot (an arrow, a bolt, a ball, a bullet) that passes within 1.5 blocks of a shooter (folk, pillagers, skeletons, Hornkin, guards and camp villagers) without hitting it counts as being shot at, so they may go to cover.
+- **Uproar** (Dege: "firing a musket in a city for example should alert guards and scare villagers, same with loud monster noises or crashing block noises"): a gunshot (anyone's, a player's or an NPC's; 32 blocks, 8 for a suppressed TaCZ gun), a monster's roar (a sound at twice the usual volume, or any from a ravager, warden, ghast, wither, dragon, elder guardian, hoglin or zoglin, tag `jaymoskingdoms:loud_monsters`; 24 blocks) or a crash (a block a monster breaks, or a player tearing down 8 blocks within 2 seconds; 20 blocks) sends the villagers who hear it running to hide, as a blast does, and brings the realm's guards and MCA's village guards over to see. Guards, soldiers and anyone fighting stand their ground, and an enderman's quiet lift or a farmer at his crops is no crash.
+- `ShotSense`, `Uproar` (new), `EarlyGuns`, `Muskets`, `Senses`, `NpcEyes`, `RangedTactics`, `Hearing`, `Awareness`, `Frights`, `EntityVoiceMixin`. TaCZ gunshots already reach `Hearing` (suppressed ones less far), so nothing changed there.
+- Built by the PR checks only; not played.
+
+## 0.20.11 (2026-12-13): Townsfolk stop gathering on roofs: chimney fires and strolls keep to the ground (#3343)
+
+- **Chimney fires** (Dege, 2026-12-13: "too often i see groups on the roof of a building"): a house's or a hall's chimney is topped with a lit campfire, and the evening's fire and dance routines and the town's campfire gatherings took it for the town fire, so groups climbed onto roofs or stood under them. A fire now counts only when it stands on the town's ground: at least 3 of the 8 places round it are solid ground one can stand on (level with it, or a step up for a sunk fire pit), with no room underneath. Fire pits, camp fires on the green and the like still draw people; chimneys and fires on flat roofs don't.
+- **Strolls** aimed at the top block of a random point round the bell, which on a building was its roof. They now take open ground under the sky, trying up to 4 points, and skip the stroll if none is ground.
+- `Grounded` (new), `Routines`, `TownFiresides`.
+- Built by the PR checks only; not played.
+
+## 0.20.12 (2026-12-13): Spots: places kept in buildings for cooks, butchers, barkeeps, bards and anyone sitting down indoors (#3347)
+
+- **Spots** (Dege, 2026-12-13: "can i designate spots for this in each asset?"): a building can keep places for people. Each spot is one person's: where they stand or sit, what for (cook, barkeep, butcher, baker, smith, scribe, priest, bard, courtier, jester, seat, hearth) and which way they face. One person to a spot, so folk spread through a town's rooms instead of all heading for one block.
+- **Marking them**: in any building file (a pattern book, a library building, a structure-block save), put a structure block in DATA mode with the metadata `spot:<role>` or `spot:<role>:<facing>` (for example `spot:cook:north`) where the person's feet go. It's read with the file and never placed. Our own drawn buildings mark theirs in code: every table's two stools are seats; the cookhouse has two cooks at its smokers and one at the counter; each tavern has a barkeep behind the bar, a cook at the smoker and a bard's floor; each butcher's (shop, stall, shed, smokehouse) has the butcher at the chopping block; the smokehouse has a place by its fire.
+- **Found spots**: a building with none marked (a generated village's houses, another mod's) has its stools by tables and the places beside an indoor fire found and used as seats and hearths.
+- **Indoors of an evening** (Dege: "they could be filling the entire city's various interiors"): a grown villager who is free of an evening, or caught in the rain or snow in their free hours, now and then goes in and sits on a free seat or by an indoor fire within 24 blocks for a minute or two. They get up when something needs them, and before bed.
+- **Work**: a butcher, cleric (or another mod's priest), smith, librarian or cartographer, or baker walking to work goes to their trade's spot by their job site where the building marks one. A cook at an eatery goes to the cook's spot by the stove. A tavern's bard walks to the bard's floor before playing.
+- `Spots`, `SpotLife` (new), `Blueprint` (spots, read from DATA marks), `Buildings` (`Sketch.spot`, table seats, cookhouse and taverns), `JobHalls` (butchers), `CtovHalls`, `HordeTemplates`, `DntBuildings`, `TradeSigns` (spots kept), `WorkScenes`, `Meals`, `Bards`, `Routines`, `Cushions`.
+- Courtier and jester spots are read but not used yet: the great hall that marks them comes in the next patch.
+- Built by the PR checks only; not played.
+
+## 0.20.13 (2026-12-13): Buildings by the 5x5 method: a tavern with a back kitchen and a butcher's house with real rooms (#3352)
+
+- **The 5x5 method** (Dege, 2026-12-13, from a building video: "divide your building's footprint into sections of 5x5 blocks", outline with pillars first, stack and join the cubes, "easily add extensions"): a new way of drawing town buildings on a grid, a post every 4 blocks and a storey every 4. A building is cells, each a room or part of one. It goes up in the video's order: floors, posts and beams, walls between the posts (a window in each outside bay, a doorway between rooms), a gable over the top storey, a flat roof over a one-storey wing, then each room's furnishings and the spots its people use.
+- **Tavern** (13 x 13, two storeys, sometimes a store-room wing to 17 x 13): a taproom with tables, a hearth to sit by, and the bard's floor. Behind it are a bar with its barkeep, a kitchen with its cook at the smoker, and a ladder. Upstairs is a hall with a table and the stores, with five bedrooms off it.
+- **Butcher's house** (9 x 9, two storeys, sometimes a smoke-room wing to 13 x 9): a shop with the butcher behind the counter, a butchery with the block, the smoker and hooks, and a ladder up to the butcher's bedroom and store.
+- Mixed in with the old designs (Dege: "mix both"): from now on about half of a town's new taverns and butcher's shops are drawn this way, unless Dungeons and Taverns, CTOV or a pattern book already took that try. Standing buildings and ones under way keep their look. The tavern stays a tea house among the cherry trees.
+- `Modules` (new), `Buildings` (tavern and trade halls draw it when marked), `Planner` (marks the variant), `JobHalls` (`hook` shared).
+- Built by the PR checks only; not played.
+
+## 0.20.14 (2026-12-13): Gas lamps in the steam towns (#3356)
+
+- New block: the Gas Lamp, a blackened iron post with a glass lamp on top. It lights itself at dusk and goes out at dawn, each lamp on its own, so a street comes alight over a minute or two. It needs no fuel.
+- New steam towns line their streets with gas lamps, down both sides in turn, wherever the buildings leave room.
+- Craft one from a lantern over an iron ingot over polished blackstone.
+
+Built in CI; not played.
+
+## 0.20.15 (2026-12-13): Smiths fit brass implants for coin; Steady Nerves perk (#3353)
+
+- **Smiths fit parts**: an armourer, toolsmith or weaponsmith within 6 blocks fits, takes out and refinishes Jaymo's Powers' brass implants for coin, in the coin of the place (silver: 10 to fit, 4 to take out, 3 to refinish). Their Interact page has **Fit Parts**, which opens the fitting menu; sitting in a fitting chair or lying in a bed with a smith near opens it too.
+- **Steady Nerves** (Tinkerer tree, level 16, after Implant, 2 ranks): 2 more strain a rank before gear fever.
+- **Implant** perk text now says it also fits brass parts for free.
+- Classes: `tinker.ImplantFitting` (Powers calls `fitter`, `price`, `fee`, `nerves`), `InteractActions` (Fit Parts), `trees.TinkererTree`.
+- Built in CI; not played.
+
+## 0.20.16 (2026-12-13): Brass eyepiece on the skill bar (#3346)
+
+- The skill bar's Brass Eyepiece spell (`move_eyepiece`) for Powers' brass eyepiece implant: lowers or raises the lens. Its icon and lines.
+- Built in CI; not played.
+
+## 0.20.17 (2026-12-13): Whether your hair is tied, for the ] wheel's Tie hair and Untie hair (#3357)
+
+- Powers' ] wheel now reads Untie hair while your hair is tied (Andy: "While your hair is tied, the option should say untie, and vice versa"). Kingdoms keeps whether a player's hair is tied beside the hair itself (`HairGrowth.TIED`, saved, synced to that player) each time it is shown, and the wheel's gesture ties it with a hair tie from your pack (`HairGrowth#tieByGesture`: a ponytail, a bun if sneaking) or takes the ties out (`HairGrowth#untie`, the comb's).
+- New line: "You need a hair tie to tie your hair back." (`hair-salon.json`).
+- Built by the PR checks only; not played.
+
+## 0.20.18 (2026-12-13): Powder bombs fired from a wrist mortar (#3348)
+
+A powder bomb can now be fired from Jaymo's Powers' wrist mortar implant: it leaves the forearm faster and flatter than a throw and uses up a carried bomb (not in creative). Built in CI; not played.
+
+## 0.20.19 (2026-12-13): Escapement on the skill bar (#3350)
+
+The escapement implant from Jaymo's Powers has its own skill bar spell with an icon. Built in CI; not played.
+
+## 0.20.20 (2026-12-13): Brass eyepiece on the skill bar (#3350)
+
+- The skill bar's Brass Eyepiece spell (`move_eyepiece`) for Powers' brass eyepiece implant: lowers or raises the lens. Its icon and lines.
+- Built in CI; not played.
+
+## 0.20.21 (2026-12-13): A Fire Sorcerer's element reads Fire, not Fire Bolt (#3359)
+
+- **Sorcerer picker**: the fire element is named **Fire** (it was **Fire Bolt**, the Mage's spell), in the class screen, the character creator's chips and story page, and the respec message. Its description now says what the element does, as the other elements' do: it sets alight and the flames leap to who's near; hold J at fire to draw it from a cone into your reserve; hold J empty-handed to throw a barrage of fire blasts.
+- **Imbued blade**: the tooltip and the identify line read "Fire" too.
+- A Mage's first spell is still **Fire Bolt** ("Three bolts of fire in a fan"), and so is the spell everywhere spells are named (scrolls, tomes, medallions, the Magic wheel, spoken spells). The shaman's and wizard's fire bolts are unchanged.
+- Classes: `Classes` (`PlayerClass.optionKey`, `elementKey`), `Rituals`, client `ClassScreen`, `LifeStoryScreen`, `ClassKeys`.
+- Built in CI; not played.
+
+## 0.20.22 (2026-12-13): Class ability on the ] wheel keeps its holds and Sneak (#3367)
+
+- With the Class ability picked last on Jaymo's Powers' ] wheel, ] now works as the class key (J) itself: a Sorcerer's hold and Sneak + J, a Druid's held wheel of shapes, a Hunter's held senses and a Monk's Hundred Fists all work from ] (Powers' Sneak + double ] brings the wheel back).
+- `ClassKeys#holdAbility`, shared to Powers as `jaymoskingdoms:class_wheel_hold`.
+- Not built locally (the PR checks build it); not played.
+
+## 0.20.23 (2026-12-13): A great hall where a wealthy court feasts with its jester, and townhouses and guardhouses by the 5x5 method (#3358)
+
+- **Great hall** (new building, 13 x 17, one tall storey under a steep gable with windows two blocks high). Only a wealthy kingdom builds one (Dege on jesters: "wealth only. they gotta flaunt it somehow"). It has tables either side of the door, places for the courtiers along both walls, and a runner down the middle for the jester. Further in are the hearth and the bard's floor. Across the back are the high table with the court's stools behind it, a kitchen with its cook in one corner and a bar with its barkeep in the other. It never holds up the town wall.
+- **The court feasts there of an evening.** When court has risen, from evening until night, the realm's courtiers come to the great hall and sit at the high table and along the walls. The jester (wealthy realms only, as before) plays on the runner, juggling, tumbling and jesting at any player watching, and the courtiers laugh. By day the court still sits at the throne as before. A courtier at the feast isn't taken off to sit elsewhere.
+- **Townhouse** (9 x 9, two or three storeys, sometimes a store-room wing). The ground floor is one room with a table, a hearth to sit by and a ladder. Bedrooms and a store are above. About one new house in three is drawn this way, mixed in with the old houses.
+- **Guardhouse** (13 x 9, two storeys). Weapons are racked in the guardroom, which also has a table, the hearth and a ladder. The bunk room above has six beds. About half of the new barracks are drawn this way.
+- The 5x5 method now takes taller storeys (the great hall's), and new rooms: the high table, the courtiers' places, the jester's floor, bunks and an arms wall.
+- `Modules` (`greatHall`, `townhouse`, `guardhouse`, new rooms), `Buildings` (the great hall in a kingdom's catalogue; houses and barracks draw by the 5x5 method when marked), `Planner` (great hall only when wealthy, not counted before the wall), `CourtLife` (the feast), `SpotLife` (leaves courtiers be), lang (the great hall's name).
+- Built by the PR checks only; not played.
+
+## 0.20.24 (2026-12-13): Steam tinkers sell brass implants; the Tinkerer's notebook builds them (#3354)
+
+- **Steam town tinkers** sell Jaymo's Powers' five brass implants (eyepiece 12, tuning key 14, spring blades 18, wrist mortar 20, escapement 30 emeralds' worth, in the coin of the place). Stalls that were already stocked get them at their next daily restock.
+- **Tinkerer's notebook**: the five implants are new entries, studied by seeing one worn (by a player, a townsman or a raider, or in your own body) and built at a bench. The Mad Tinkerer's gadget trade lists them too.
+- Classes: `SteamTrades`, `tinker.Mimic` (IMPLANT_ entries, `ofImplant`), `tinker.MimicStudy` (reads Powers' `Implants.kinds`).
+- Built in CI; not played.
+
+## 0.20.25 (2026-12-13): Jammed guns and airship engines (#3349)
+
+Guns, cannons and airships can be jammed by Jaymo's Powers' tuning key implant. A jammed gun (early guns, muskets, musketoons, pirates' pistols, a player's too) clicks and puffs smoke instead of firing; a jammed cannon does the same; a jammed airship can't be steered, drifts on the wind, lets down and her guns misfire till it wears off. Built in CI; not played.
+
+## 0.20.26 (2026-12-13): Skeletons come in the heritage pool's sizes (#3351)
+
+- Every skeleton (stray, bogged and the rest, not the wither skeleton) is given the frame of someone born where it stands the first time it loads: a heritage rolled as a villager's is, and a height in that heritage's range (`BodySizes`), so skeletons run from about 0.75x to 1.25x. Height only for now (scaled whole). Kept on the skeleton; it isn't rerolled (`SkeletonBodies`). The size doesn't count as a form for strong bodies (`StrongBodies#inForm`).
+- Built by the PR checks; not played.
+
+## 0.20.27 (2026-12-13): Air Combo perk text: the launcher is Shift + attack (#3365)
+
+- The Air Combo perk's description says how to launch now: in combat mode, Shift and attack together on the ground (it said hold Jump and hold the attack).
+- Lang `air-combo.json`. Not played.
+
+## 0.20.28 (2026-12-13): Chromed folk: townsfolk, guards, raiders and sky pirates wear brass parts (#3355)
+
+- With Jaymo's Powers, some steam town villagers (1 in 4) and their guards (1 in 2) wear one or two brass implants, and now and then a guard elsewhere does.
+- Half the Cloud Sea's illager raiders and half the sky pirates wear them too, in their own finishes (blackened iron; copper, gilt, brass).
+- Some are over-fitted, past what a body takes (townsfolk and guards 15%, raiders and pirates 35%). They twitch: the head jerks, the gears tick, sparks spit, they stumble. A raider's or pirate's arm lashes out at whoever stands within a couple of blocks.
+- A smith or the Mad Tinkerer near you who sees one twitching, or sees you over-fitted, says something about it overhead (not in chat).
+- Each one is looked at once, as they first load; parts can be cut from their bodies like a player's.
+
+Built in CI; not played.
+
+## 0.20.29 (2026-12-13): The Decaying Kingdom: its king, the Withered Demon and the kingdom's stone (from Soulslike Weaponry) (#3361)
+
+- **The Decaying Kingdom**: a ruined hall of soul infused blackstone and crimson obsidian now stands here and there in the Nether. On its throne sleeps **the Decaying King** (600 health, armour 10, fire can't touch him, healing harms him). He wakes when a foe comes within 12 blocks or strikes him: he rises in fire, and the blast as he stands throws back and burns all round him (50 damage within 5 blocks).
+- **His moves**: a sword slam where his foe stood when he raised it, a spinning cut, a wave of heat, a pull that drags a far foe in, sprays of fireballs or withering shadow orbs, and a hand slam that rings the floor round him with lava three times, a step wider each time (the lava goes again after a moment). Each blow that lands heals him a little, more for each foe on him. The more who fight him, the shorter his rests. Struck while boxed in, he breaks the blocks round him (mob griefing on).
+- He's a boss to the pack: his bar shows to those fighting him, he has posture and legendary resistances, his intro film plays, and he counts as a great foe for the world tiers.
+- **The Withered Demon**: a burnt, horned brute of the crimson forests (80 health), spawning on crimson nylium. It hunts players and wither skeletons, swings a heavy blow that throws its foe upward and breaks shields, and calls its kind when struck.
+- **The kingdom's stone**: Soul Infused Blackstone Bricks and their cracked kind (mined like blackstone), and Crimson Obsidian (hard as obsidian, glows, drips fire from beneath and burns whatever walks on it a little; skeletons are spared).
+- Not yet: the king's drops (the Lord Soul, the Darkin Blade, the Withered Demon Heart) and the Decay effect his orbs add come with Soulslike's weapons in Powers; until then he drops experience only and his orbs only wither.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/Souls`, `SoulsBoss`, `DecayingKing`, `DecayingKingGoal`, `WitheredDemon`, `ShadowOrb`, `CrimsonObsidianBlock`, client `soulslike/SoulsClient`; files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.30 (2026-12-13): interact key - talking to MCA villagers (#3371)
+
+- **Interact key** (Kitchen's X): on an MCA villager the prompt is the talk line that was in the list (greet, bow, talk, or busy) and the key talks to them. Right-click still talks too; the line left the list, since the key's prompt says it.
+- Classes: `ContextLines.registerInteract/talk`, from the common initializer.
+- Built by CI only; not played.
+
+## 0.20.31 (2026-12-13): The Champion's Graves: Old Champion's Remains and the Frenzied Shade (from Soulslike Weaponry) (#3364)
+
+- **The Champion's Graves**: a sunken graveyard of deepslate and dark oak now lies here and there in the taiga. **Old Champion's Remains** stands guard in it (300 health, armour 10, healing harms him).
+- **His fight**: he rises with two clangs that slow and weaken all within 10 blocks. Behind his shield he counters, shield-bashes, vaults, slams the ground, parries and leaps; with his sword alone he swipes, backsteps, lands a heavy blow, gives a battle cry and runs in with a thrust. A foe who stops to eat or drink gets leapt on. Struck again and again with the same weapon he hardens to it (each hit after the third does a seventh less), so switch weapons. After three shots with no blow between, he turns arrows back at the shooter. Under the open sky he is slowed and weakened; below half health he grows quick and strong.
+- **The Frenzied Shade** rises from him when he falls (150 health, healing harms it): a floating shadow that passes through walls. It cuts with great swipes, charges through its foe, plunges from above, throws an upright blade of moonlight, and sprays shadow orbs with a great moonlight wave after. At half health it splits off four weaker copies of itself, which die with it.
+- Both are bosses to the pack: their bars show to those fighting them, they have posture and legendary resistances, their intro films play, and they count as great foes for the world tiers. Struck while boxed in, they break the blocks round them (mob griefing on).
+- Not yet: their drops (the Draugr, the Lord Soul and Essence of Eventide), their music disc, the Old Moon Altar that summons the Champion again, and the Bleed and Posture Break the Champion puts on players come with Soulslike's weapons and effects in Powers; until then they drop experience only. The moonlight blades hit for a set amount rather than by their speed.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/OldChampion`, `OldChampionGoal`, `FrenziedShade`, `FrenziedShadeGoal`, `Moonlight`; files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.

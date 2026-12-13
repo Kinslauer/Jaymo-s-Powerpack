@@ -5,5 +5,7 @@
 	"message.jaymospowers.guard_stance.high": "▲ High guard",
 	"message.jaymospowers.guard_stance.middle": "◆ Middle guard",
 	"message.jaymospowers.guard_stance.low": "▼ Low guard",
+	"message.jaymospowers.guard_stance.long": "► Long guard",
+	"message.jaymospowers.guard_stance.hanging": "⤓ Hanging guard",
 	"message.jaymospowers.guard_stance.boxing": "%s · %s"
 }

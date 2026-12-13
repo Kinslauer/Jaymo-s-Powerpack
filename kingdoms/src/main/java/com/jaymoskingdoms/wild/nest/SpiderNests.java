@@ -105,6 +105,7 @@ public final class SpiderNests {
 		SILK_GLAND = Registry.register(BuiltInRegistries.ITEM, gland, new Item(new Item.Properties().setId(gland)));
 		BROOD_QUEEN = Beasts.type("brood_queen", EntityType.Builder.of(BroodQueen::new, MobCategory.MONSTER).sized(2.6F, 1.4F).clientTrackingRange(10),
 			BroodQueen.createAttributes());
+		com.jaymoskingdoms.Struggles.add(BroodQueen::heave);
 
 		FlammableBlockRegistry flames = FlammableBlockRegistry.getDefaultInstance();
 		flames.add(NEST_SILK, 30, 60);

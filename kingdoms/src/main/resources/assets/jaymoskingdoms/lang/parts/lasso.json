@@ -1,7 +1,7 @@
 {
   "message.jaymoskingdoms.lasso.grabbed": "You have %s on a short rope.",
   "message.jaymoskingdoms.lasso.hogtied": "%s is hogtied.",
-  "message.jaymoskingdoms.lasso.you_hogtied": "You're hogtied. Mash sneak to work the knots loose.",
+  "message.jaymoskingdoms.lasso.you_hogtied": "You're hogtied. Mash jump, sneak or walk to work the knots loose.",
   "message.jaymoskingdoms.lasso.stalled": "The blow knocks the fight out of you.",
   "message.jaymoskingdoms.lasso.free": "You work free of the rope.",
   "message.jaymoskingdoms.lasso.cant_hold": "The loop can't hold %s.",

@@ -384,6 +384,7 @@ public final class Unstick {
 		hold(h, "meal", Meals.eating(v));
 		hold(h, "cook", Meals.cook(v));
 		hold(h, "festival", Festivals.going(v));
+		hold(h, "service", Services.attending(v));
 		hold(h, "visitor", Visitors.is(v));
 		hold(h, "attention", Attention.held(v));
 		hold(h, "neighbours", Neighbours.meeting(v));

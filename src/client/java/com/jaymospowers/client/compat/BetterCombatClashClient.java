@@ -24,8 +24,8 @@ public final class BetterCombatClashClient {
 			if (context.player() instanceof PlayerAttackAnimatable animatable) {
 				// (the bayonet musket's string draws its own first-person clip: com.jaymospowers.client.armory.BayonetClient)
 				if (!com.jaymospowers.client.armory.BayonetClient.firstPersonClip(context.player())) {
-					animatable.playAttackAnimation(payload.animation(), payload.twoHanded() ? AnimatedHand.TWO_HANDED : AnimatedHand.MAIN_HAND,
-						payload.length(), payload.upswing());
+					animatable.playAttackAnimation(payload.animation(), payload.twoHanded() ? AnimatedHand.TWO_HANDED
+						: payload.offHand() ? AnimatedHand.OFF_HAND : AnimatedHand.MAIN_HAND, payload.length(), payload.upswing());
 				}
 				com.jaymospowers.client.combat.HeavyHoldClient.onSwingStart(context.player());
 			}

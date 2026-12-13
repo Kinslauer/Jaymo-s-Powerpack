@@ -51,6 +51,11 @@ public final class Table {
 	int verdictDish = -1;
 	int verdictQuality = -1;
 	int lastSync;
+	/** What went in the dish now cooking (drawn in the pot or pan), and the dish once it is judged. */
+	final List<ItemStack> inPot = new ArrayList<>();
+	ItemStack judged = ItemStack.EMPTY;
+	/** The drinks a keg or a kettle holds once they're made, poured one at a time into an empty bottle ({@link #pour}). */
+	ItemStack tap = ItemStack.EMPTY;
 
 	Table(ServerLevel level, BlockPos pos, int now) {
 		this.level = level;
@@ -158,6 +163,8 @@ public final class Table {
 	void award(Run run, Quality quality) {
 		Dish dish = run.dish;
 		this.run = null;
+		inPot.clear();
+		judged = dish == null ? ItemStack.EMPTY : new ItemStack(ModItems.dish(dish));
 		ServerPlayer cook = recipient(run);
 		if (dish != null) {
 			if (cook != null) {
@@ -174,6 +181,8 @@ public final class Table {
 	/** Something made by hand (dough, a joint...) is done: {@code result} is shown. */
 	void concluded(Run run, int result) {
 		this.run = null;
+		inPot.clear();
+		judged = ItemStack.EMPTY;
 		verdict(run, result);
 	}
 
@@ -205,7 +214,51 @@ public final class Table {
 	}
 
 	boolean empty() {
-		return placed.isEmpty() && run == null && verdictUntil == 0;
+		return placed.isEmpty() && run == null && verdictUntil == 0 && tap.isEmpty();
+	}
+
+	// --- the drinks a keg or a kettle holds ---
+
+	/** A keg's or a kettle's drinks are made: they stay in it until poured. */
+	void fillTap(ItemStack drinks) {
+		if (!tap.isEmpty() && !ItemStack.isSameItemSameComponents(tap, drinks)) {
+			spillTap();
+		}
+		if (tap.isEmpty()) {
+			tap = drinks.copy();
+		} else {
+			tap.grow(drinks.getCount());
+		}
+		changed();
+	}
+
+	/**
+	 * One drink poured from the keg's tap (or the kettle tipped by its handle) into the empty bottle in {@code held}. False if
+	 * there's nothing to pour or nothing to pour it into.
+	 */
+	boolean pour(ServerPlayer player, ItemStack held) {
+		if (tap.isEmpty() || !held.is(net.minecraft.world.item.Items.GLASS_BOTTLE)) {
+			return false;
+		}
+		if (!player.hasInfiniteMaterials()) {
+			held.shrink(1);
+		}
+		Kitchen.give(player, tap.split(1));
+		boolean kettle = level.getBlockState(pos).is(HandsBlocks.KETTLE);
+		net.minecraft.world.phys.Vec3 top = Geometry.topCenter(level, pos);
+		level.sendParticles(kettle ? net.minecraft.core.particles.ParticleTypes.FALLING_WATER : net.minecraft.core.particles.ParticleTypes.FALLING_HONEY,
+			top.x, top.y - 0.15, top.z, 4, 0.05, 0.02, 0.05, 0.0);
+		playBlock(kettle ? SoundEvents.BOTTLE_FILL : SoundEvents.BREWING_STAND_BREW, 0.7F, kettle ? 1.2F : 1.0F);
+		changed();
+		return true;
+	}
+
+	/** The drinks go on the floor (the keg or kettle is gone, or the server is stopping): nothing poured is lost. */
+	void spillTap() {
+		if (!tap.isEmpty()) {
+			Block.popResource(level, pos.above(), tap);
+			tap = ItemStack.EMPTY;
+		}
 	}
 
 	// --- telling the clients ---
@@ -238,11 +291,14 @@ public final class Table {
 			kind = verdictKind;
 			dish = verdictDish;
 			quality = verdictQuality;
-		} else if (placed.isEmpty()) {
+		} else if (placed.isEmpty() && tap.isEmpty()) {
 			phase = HandsSync.PHASE_GONE;
 		}
+		// what is drawn on the station: what lies there, what went in the dish (or the dish itself), the dish once judged
+		List<ItemStack> shown = phase == HandsSync.PHASE_RUNNING ? (inPot.isEmpty() && run.dish != null ? List.of(new ItemStack(ModItems.dish(run.dish)))
+			: List.copyOf(inPot)) : phase == HandsSync.PHASE_JUDGED && !judged.isEmpty() ? List.of(judged) : List.copyOf(placed);
 		HandsSync packet = new HandsSync(pos, phase, kind, dish, picks.isEmpty() ? 0 : Math.min(pickIndex, picks.size() - 1), picks.size(),
-			quality, cooks, List.copyOf(placed), ints.stream().mapToInt(Integer::intValue).toArray(), toArray(floats));
+			quality, cooks, List.copyOf(placed), ints.stream().mapToInt(Integer::intValue).toArray(), toArray(floats), shown, tap.copy());
 		for (ServerPlayer player : level.players()) {
 			if (player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= WATCH_RANGE_SQ) {
 				ServerPlayNetworking.send(player, packet);
@@ -291,16 +347,20 @@ public final class Table {
 		if (pick.takesAll()) {
 			// the whole stack is the sandwich (or the stir-fry)
 			taken = new ArrayList<>(placed);
+			inPot.clear();
+			inPot.addAll(placed);
 			placed.clear();
 			changed();
 			return;
 		}
 		boolean[] used = cover(placed, pick.ingredients());
 		List<ItemStack> keep = new ArrayList<>();
+		inPot.clear();
 		for (int i = 0; i < placed.size(); i++) {
 			if (used == null || !used[i]) {
 				keep.add(placed.get(i));
 			} else {
+				inPot.add(placed.get(i).copy());
 				leaveRemainder(pick, placed.get(i), starter);
 			}
 		}
@@ -335,6 +395,7 @@ public final class Table {
 	void consumeBaskets(Pick first, ServerPlayer starter, int count) {
 		List<ItemStack> left = new ArrayList<>(placed);
 		List<Dish> filled = new ArrayList<>();
+		inPot.clear();
 		List<Pick> order = new ArrayList<>();
 		order.add(first);
 		for (Pick other : picks) {
@@ -356,6 +417,7 @@ public final class Table {
 				List<ItemStack> keep = new ArrayList<>();
 				for (int i = 0; i < left.size(); i++) {
 					if (used[i]) {
+						inPot.add(left.get(i).copy());
 						leaveRemainder(pick, left.get(i), starter);
 					} else {
 						keep.add(left.get(i));

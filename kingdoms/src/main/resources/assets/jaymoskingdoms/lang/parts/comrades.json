@@ -166,7 +166,7 @@
 	"comrades.jaymoskingdoms.spoils.grab.0": "Mine now!",
 	"comrades.jaymoskingdoms.spoils.grab.1": "Ooh, a %s!",
 	"comrades.jaymoskingdoms.spoils.grab.2": "Finders keepers!",
-	"message.jaymoskingdoms.pinned": "%s has hold of you: hit them, or jump to break free",
+	"message.jaymoskingdoms.pinned": "%s has hold of you: hit them, or struggle (jump, sneak, walk or swing) to break free",
 	"comrades.jaymoskingdoms.know.star.bold.0": "Ha! I've got the measure of %s now!",
 	"comrades.jaymoskingdoms.know.star.bold.1": "Another %s down. I know their tricks.",
 	"comrades.jaymoskingdoms.know.star.warm.0": "I think I understand %s now.",

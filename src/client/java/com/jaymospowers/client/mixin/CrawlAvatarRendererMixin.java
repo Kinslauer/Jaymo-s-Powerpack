@@ -25,6 +25,8 @@ abstract class CrawlAvatarRendererMixin {
 		com.jaymospowers.client.freerun.RunPose.extractAvatar(entity, state, partialTicks);
 		// and the elbows a Better Combat animation folds (see SwingElbows)
 		com.jaymospowers.client.combat.SwingElbows.extract(entity, state);
+		// and which foot leads the swing (see LeadFoot)
+		com.jaymospowers.client.combat.LeadFoot.extract(entity, state);
 	}
 
 	@Inject(

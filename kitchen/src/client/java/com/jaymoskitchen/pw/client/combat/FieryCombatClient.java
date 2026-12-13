@@ -94,6 +94,13 @@ public final class FieryCombatClient {
 		poseStack.rotate(Axis.YP.rotationDegrees(yaw));
 	}
 
+	/**
+	 * On a player's render state while a clip of ours plays on their model ({@link #overrides}, set by
+	 * {@code ParryPose#extract}): the stance, a guard on its line, a swing, a parry, a roll. Entity Model Features is paused
+	 * for them then, as for our own poses ({@code PoseTakeover#posed}, {@code EmfHold}).
+	 */
+	public static final RenderStateDataKey<Boolean> SHOWN = RenderStateDataKey.create(() -> "jaymoskitchen:fiery_shown");
+
 	/** Whether the old Java guard/stance should leave this player's model to the ported clip this frame. */
 	public static boolean overrides(Player player) {
 		return PAL && shownClip(player) != null;
@@ -129,6 +136,11 @@ public final class FieryCombatClient {
 		if (!entity.isAlive() || entity.isPassenger() || entity.isSwimming() || entity.isFallFlying()) {
 			return null;
 		}
+		if (com.jaymoskitchen.pw.core.finisher.Finishers.busy(entity)) {
+			// an execution is posed by FinisherPose: a stance clip left playing under it kept the weapon where the clip held
+			// it (low by the hip) while the arm drawn swung empty overhead (Andy, Vanilla+ clip 2026-12-11 23-28-18)
+			return null;
+		}
 		if (entity instanceof Player player) {
 			Dodge.Rolling rolling = EvadePose.currentRoll(player);
 			if (rolling != null && !Boolean.TRUE.equals(player.getAttached(Dodge.STRETCHY))) {
@@ -145,7 +157,11 @@ public final class FieryCombatClient {
 			String action = pose.action();
 			if (weapon != null && (action.equals("parry") || action.equals("perfect_parry"))) {
 				int variant = parry(entity, pose);
-				return new Clip("jaymoskitchen:fiery_" + weapon + "_parry_" + variant, "parry", pose.at(), 2.5F, 4,
+				// (2026-12-12) the eleven stances of our own parry their own way (tools/gen_weapon_stances.py, Andy's pick: "an axe
+				// hooks the blow aside and a spear turns it with the haft"); Fiery's four keep theirs
+				String held = stance(entity, weapon);
+				String parried = StanceMotion.OURS.contains(held) ? held : weapon;
+				return new Clip("jaymoskitchen:fiery_" + parried + "_parry_" + variant, "parry", pose.at(), 2.5F, 4,
 					entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
 			}
 			if (action.equals("posture_broken")) {
@@ -153,28 +169,67 @@ public final class FieryCombatClient {
 				// visibly in that mode")
 				return new Clip("jaymoskitchen:posture_broken", action, pose.at(), 1.0F, 2, false);
 			}
+			if (action.equals("rebound")) {
+				// (2026-12-12) a blow turned by a guard: the weapon bounces off wide, a twist and a step back, then back to guard
+				// (Bind; Andy's Kingdom Come: Deliverance clip)
+				return new Clip("jaymoskitchen:fiery_rebound", action, pose.at(), 1.0F, 2,
+					entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
+			}
 			if (action.equals("stunned") || action.equals("recoil") || action.equals("clash_draw")) {
 				return new Clip("jaymoskitchen:fiery_stunned", action, pose.at(), action.equals("stunned") ? 1.0F : 1.5F, 2, false);
 			}
 		}
 		if (entity instanceof Player player) {
 			Clip swing = swing(player);
+			boolean swinging = swing != null || CombatAnimCompat.attack(player) != null || player.isSwinging();
+			// (2026-12-12) when a blow starts and ends, for the stance's windup and recovery (StanceMotion)
+			StanceMotion.attacking(player, swinging, weapon != null && CombatStance.fighting(player) ? stance(player, weapon) : null);
 			if (swing != null) {
 				return swing;
 			}
-			if (CombatAnimCompat.attack(player) != null || player.isSwinging()
-				|| com.jaymoskitchen.pw.client.freerun.CoreMotionClient.active(player) || com.jaymoskitchen.pw.combat.Seize.grappling(player)) {
+			if (swinging || com.jaymoskitchen.pw.client.freerun.CoreMotionClient.active(player) || com.jaymoskitchen.pw.combat.Seize.grappling(player)) {
 				return null;
 			}
 		}
-		if (weapon == null || !CombatStance.fighting(entity) || entity.isUsingItem() && !guarding(entity)) {
+		String shield = weapon == null ? null : shield(entity, stance(entity, weapon));
+		boolean raised = shield != null && entity.isUsingItem()
+			&& entity.getUsedItemHand() == net.minecraft.world.InteractionHand.OFF_HAND;
+		if (weapon == null || !CombatStance.fighting(entity) || entity.isUsingItem() && !guarding(entity) && !raised) {
 			return null;
 		}
-		boolean guard = guarding(entity);
+		boolean guard = guarding(entity) || raised;
 		boolean moving = entity.getDeltaMovement().horizontalDistanceSqr() > 0.0004;
-		String name = "fiery_" + weapon + "_" + (moving ? "move" : "base") + (guard ? "_guard" : "_pose");
-		return new Clip("jaymoskitchen:" + name, guard ? "guard" : "stance", 0L, 1.0F, 0,
-			entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
+		boolean left = entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT;
+		String stance = stance(entity, weapon);
+		if (shield != null) {
+			// (2026-12-12) a shield on the off arm: the weapon's shield stance, raised to block (tools/gen_weapon_stances.py)
+			StanceMotion.moved(entity);
+			String held = "fiery_" + shield + "_" + (moving ? "move" : "base") + (guard ? "_guard" + line(entity) : "_pose");
+			return new Clip("jaymoskitchen:" + held, guard ? "guard" : "stance", 0L, 1.0F, 0, left);
+		}
+		if (!guard && StanceMotion.recovering(entity, stance) != null) {
+			// (2026-12-12) out of the blow: from its follow-through back into the stance (StanceMotion)
+			StanceMotion.moved(entity);
+			return new Clip("jaymoskitchen:fiery_" + stance + "_recover", "recover", StanceMotion.ended(entity), 1.0F, 0, left);
+		}
+		String name = "fiery_" + stance + "_" + (moving ? "move" : "base") + (guard ? "_guard" + line(entity) : "_pose");
+		if (!moving && !guard) {
+			// standing at rest, once stepped in: the stance's breathing loop
+			name = StanceMotion.settled(entity, stance, name);
+		} else {
+			StanceMotion.moved(entity);
+		}
+		return new Clip("jaymoskitchen:" + name, guard ? "guard" : "stance", 0L, 1.0F, 0, left);
+	}
+
+	/**
+	 * (2026-12-12) The windup drawn over the first blow of a string, on its own layer above the swing's ({@link
+	 * FieryAnimations}), or null.
+	 */
+	static @Nullable Clip windup(Player player) {
+		String id = StanceMotion.windup(player);
+		return id == null ? null : new Clip("jaymoskitchen:" + id, "windup", StanceMotion.windupAt(player), 1.0F, 0,
+			player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT);
 	}
 
 	/** After its blow, a swing's clip stays this long (ticks of its motion) before the stance takes over again. */
@@ -194,7 +249,8 @@ public final class FieryCombatClient {
 		if (age < 0.0F || age > shown.impact() + SWING_AFTER) {
 			return null;
 		}
-		boolean left = player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT;
+		// (an off-hand blow of a pair is the same swing from the other side: DualWield)
+		boolean left = (player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT) != shown.off();
 		if (shown.kind().slam(shown.index()) && age >= shown.impact()) {
 			// the overhead slam: the raise is done and its blow has come; the crash and the haul back up follow at its own pace
 			long crash = shown.start() + shown.impact() + Math.round(HeavyHold.delay(player, shown.start(), 0.0F));
@@ -227,6 +283,31 @@ public final class FieryCombatClient {
 		return variant;
 	}
 
+	/**
+	 * (2026-12-12) The guard held on its line (GuardStances; Andy: "The blocks should all look different in high low and
+	 * middle guard"): {@code _high} or {@code _low} after the guard clip's name, nothing for the middle.
+	 */
+	static String line(LivingEntity entity) {
+		int line = com.jaymoskitchen.pw.combat.GuardStances.stance(entity);
+		return line == com.jaymoskitchen.pw.combat.GuardStances.HIGH ? "_high" : line == com.jaymoskitchen.pw.combat.GuardStances.LOW ? "_low" : "";
+	}
+
+	/** One-handed stances with a shield stance of their own (tools/gen_weapon_stances.py SHIELDS). */
+	private static final java.util.Set<String> SHIELDED = java.util.Set.of("dagger", "sword", "axe", "mace", "pole_one");
+
+	/**
+	 * (2026-12-12) {@code <stance>_shield} when {@code entity} holds a shield (a blocking item that isn't a weapon) in the
+	 * off hand with a one-handed weapon that has a shield stance, else null.
+	 */
+	static @Nullable String shield(LivingEntity entity, String stance) {
+		net.minecraft.world.item.ItemStack off = entity.getOffhandItem();
+		if (!SHIELDED.contains(stance) || off.isEmpty() || !off.has(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS)
+			|| off.has(net.minecraft.core.component.DataComponents.WEAPON)) {
+			return null;
+		}
+		return stance + "_shield";
+	}
+
 	/** Fiery's four animation sets, from our weapon classification. Null means no weapon stance. */
 	public static @Nullable String weapon(LivingEntity entity) {
 		if (entity instanceof Player player && WeaponKind.of(player.getMainHandItem()) != null) {
@@ -248,6 +329,38 @@ public final class FieryCombatClient {
 			case GREATSWORD, POLEARM, POLEHAMMER, SPEAR, STAFF -> "greatsword";
 			case FIST, CLAW -> "gauntlet";
 			default -> "sword";
+		};
+	}
+
+	/**
+	 * (2026-12-12) The stance clips for what {@code entity} holds and how ({@code tools/gen_weapon_stances.py}), on top of
+	 * Fiery's four families ({@code weapon}, which the parries and swings still go by): each kind of weapon its own guard
+	 * from the manuals, two hands on an axe or a mace the half-hafted grip, one hand on a polearm the couched grip, and a
+	 * pair the sword-and-dagger guard. Fists keep the gauntlet's, a sword and a rapier their own family's.
+	 */
+	static String stance(LivingEntity entity, String weapon) {
+		net.minecraft.world.item.ItemStack main = entity.getMainHandItem();
+		WeaponKind kind = WeaponKind.of(main);
+		if (kind == null || kind == WeaponKind.FIST) {
+			return weapon;
+		}
+		if (com.jaymoskitchen.pw.combat.DualWield.pair(entity) && kind != WeaponKind.CLAW) {
+			return "dual";
+		}
+		com.jaymoskitchen.pw.combat.Armed.Kind grip = entity instanceof Player player ? Grip.kind(player) : com.jaymoskitchen.pw.combat.Armed.kind(main);
+		boolean both = grip == com.jaymoskitchen.pw.combat.Armed.Kind.TWO_HAND || grip == com.jaymoskitchen.pw.combat.Armed.Kind.POLE;
+		return switch (kind) {
+			case DAGGER -> both ? weapon : "dagger";
+			case CLAW -> "claw";
+			case AXE -> both ? "haft" : "axe";
+			case MACE, HAMMER -> both ? "haft" : "mace";
+			case SWORD, GREATSWORD -> both ? "greatsword" : "sword";
+			case RAPIER -> weapon;
+			case STAFF -> both ? "staff" : "pole_one";
+			case POLEARM -> both ? "halberd" : "pole_one";
+			case POLEHAMMER -> both ? "poleaxe" : "pole_one";
+			case SPEAR -> both ? "spear" : "pole_one";
+			case FIST -> weapon;
 		};
 	}
 

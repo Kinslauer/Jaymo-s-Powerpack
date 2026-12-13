@@ -1,0 +1,14 @@
+{
+	"screen.jaymospowers.guide.camera": "Take a picture for this page: the guide closes, you use the power, and the picture is taken %s seconds later",
+	"screen.jaymospowers.guide.camera.count": "Picture in %s...",
+	"screen.jaymospowers.guide.camera.saved": "Picture saved to the guide",
+	"screen.jaymospowers.guide.fate.ascended": "Ascended",
+	"screen.jaymospowers.guide.fate.both": "Both",
+	"screen.jaymospowers.guide.fate.corrupted": "Corrupted",
+	"screen.jaymospowers.guide.fate.mortal": "Mortal",
+	"screen.jaymospowers.guide.fate.tip": "Read it as %s",
+	"screen.jaymospowers.guide.fate.yours": "%s: your fate",
+	"screen.jaymospowers.guide.locked": "Not learned yet. The page writes itself in once you have it.",
+	"screen.jaymospowers.guide.no_picture": "No picture yet",
+	"screen.jaymospowers.guide.none": "No power to read about yet"
+}

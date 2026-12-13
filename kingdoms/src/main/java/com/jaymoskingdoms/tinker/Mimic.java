@@ -64,6 +64,22 @@ public enum Mimic {
 	 */
 	REACTOR("reactor_implant", List.of(), List.of(), cost(Items.IRON_INGOT, 6, Items.PISTON, 2, Items.COPPER_INGOT, 4, Items.REDSTONE_BLOCK, 1),
 		null, 0, 0, 1, "jaymospowers:reactor_implant"),
+	// ---- the brass implants ----
+	/*
+	 * Dege's implant picks (2026-12-13, "get: both"): Jaymo's Powers' five brass implants are sold in the steam towns and
+	 * built at a Tinkerer's bench. Studied by seeing one worn (on anyone, or in your own body: {@link #ofImplant}). Only
+	 * with Powers. A fitter puts them in.
+	 */
+	IMPLANT_BLADES("spring_blades", List.of(), List.of(), cost(Items.IRON_INGOT, 4, Items.PISTON, 1, Items.COPPER_INGOT, 2),
+		null, 0, 0, 1, "jaymospowers:spring_blades"),
+	IMPLANT_EYEPIECE("brass_eyepiece", List.of(), List.of(), cost(Items.SPYGLASS, 1, Items.GOLD_INGOT, 1, Items.COPPER_INGOT, 2, Items.GLASS_PANE, 1),
+		null, 0, 0, 1, "jaymospowers:brass_eyepiece"),
+	IMPLANT_MORTAR("wrist_mortar", List.of(), List.of(), cost(Items.IRON_INGOT, 4, Items.DISPENSER, 1, Items.COPPER_INGOT, 2, Items.GUNPOWDER, 2),
+		null, 0, 0, 1, "jaymospowers:wrist_mortar"),
+	IMPLANT_ESCAPEMENT("escapement", List.of(), List.of(), cost(Items.GOLD_INGOT, 4, Items.CLOCK, 2, Items.REDSTONE, 4, Items.COPPER_INGOT, 2),
+		null, 0, 0, 1, "jaymospowers:escapement"),
+	IMPLANT_KEY("tuning_key", List.of(), List.of(), cost(Items.IRON_INGOT, 2, Items.COPPER_INGOT, 3, Items.REDSTONE, 2, Items.TRIPWIRE_HOOK, 1),
+		null, 0, 0, 1, "jaymospowers:tuning_key"),
 	// ---- the nanites ----
 	/*
 	 * Andy's nanite picks (H13, 2026-12-09): Seed Nanites and every nanite gadget (Jaymo's Powers' nanite body, ported from Adam's
@@ -151,6 +167,11 @@ public enum Mimic {
 			return values();
 		}
 		return java.util.Arrays.stream(values()).filter(m -> !m.foreign()).toArray(Mimic[]::new);
+	}
+
+	/** The notebook entry for a Jaymo's Powers implant kind ({@code Implants.kinds}' keys: "blades", "eyepiece"...), or null. */
+	public static @Nullable Mimic ofImplant(String kind) {
+		return byKey("implant_" + kind);
 	}
 
 	/** Its save key. */

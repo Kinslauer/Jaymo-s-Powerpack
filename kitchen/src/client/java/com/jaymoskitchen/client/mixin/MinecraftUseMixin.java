@@ -65,6 +65,19 @@ abstract class MinecraftUseMixin {
 		}
 		// (0.5.31) a corpse is lifted with a held right-click now: that same hold mustn't drop it again at once
 		int now = player.tickCount;
+		// (Vanilla+) a quick second tap on the body the first tap just took hold of: its loot screen (LootGesture)
+		if (com.jaymoskitchen.client.corpse.LootGesture.secondTap()) {
+			jaymoskitchen$lastUse = now;
+			jaymoskitchen$swallow = true;
+			ci.cancel();
+			return;
+		}
+		// (Vanilla+) a sneak + right-click on a body you hold being timed as a tap or a hold, or already done: SneakPressClient
+		if (com.jaymoskitchen.client.corpse.SneakPressClient.swallowing()) {
+			jaymoskitchen$lastUse = now;
+			ci.cancel();
+			return;
+		}
 		boolean sameHold = now - jaymoskitchen$lastUse <= SAME_HOLD;
 		jaymoskitchen$lastUse = now;
 		if (sameHold && jaymoskitchen$swallow) {
@@ -113,7 +126,13 @@ abstract class MinecraftUseMixin {
 			// Andy (2026-12-04): "right click heaves them a bit infront of you, scaling with weight, shift right click is the
 			// transition into the arms" (a left click lets go: DragLetGoClient). Sneaking, one click into the arms and the rest
 			// of that press does nothing; standing, the hold charges the heave and it goes when let go (HeaveHoldClient)
-			if (toss) {
+			// Vanilla+ (Andy, 2026-12-12): "shift right click should set it down where you are looking, telling you if it is to
+			// heavy to do so" (the server says so); at the air it's laid down where it lies. A hold of right-click on it
+			// once it's lying lifts it into the arms (CorpseEntity#takeHoldTick)
+			// (Andy, 2026-12-12, "Tap opens, hold places") a sneak tap searches it instead, so the press is timed first
+			if (toss && !CorpseEntity.menuPresent) {
+				com.jaymoskitchen.client.corpse.SneakPressClient.start(CorpseEntity.draggedBy(player), false);
+			} else if (toss) {
 				ClientPlayNetworking.send(new Payloads.DropCarried(true));
 				player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
 				jaymoskitchen$swallow = true;
@@ -139,6 +158,12 @@ abstract class MinecraftUseMixin {
 		// sneaking, held and let go, throws it a little way ahead (onto the ground, or into a cart), harder the longer it
 		// was held (Andy, 2026-12-01: one throw input everywhere); a click on a block sets it down on that spot ("dropping
 		// them where your cursor is"); a click at the air drops it from the arms
+		// (Vanilla+, Andy 2026-12-12) a sneak tap lets go of it and searches it, a sneak hold throws: timed first
+		if (toss && !CorpseEntity.menuPresent) {
+			com.jaymoskitchen.client.corpse.SneakPressClient.start(CorpseEntity.carriedBy(player), true);
+			ci.cancel();
+			return;
+		}
 		if (toss) {
 			ClientPlayNetworking.send(new Payloads.TossHold(true));
 			com.jaymoskitchen.client.corpse.TossHoldClient.start();

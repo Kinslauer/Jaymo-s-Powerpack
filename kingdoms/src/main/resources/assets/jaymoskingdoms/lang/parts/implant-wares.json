@@ -1,0 +1,17 @@
+{
+  "mimic.jaymoskingdoms.implant_blades": "Spring Blades",
+  "mimic.jaymoskingdoms.implant_blades.seen": "Spring blades worn",
+  "tooltip.jaymoskingdoms.mimic.implant_blades": "Blades that spring from a forearm bracer: a weapon of their own with an empty hand. A fitter puts it on an arm.",
+  "mimic.jaymoskingdoms.implant_eyepiece": "Brass Eyepiece",
+  "mimic.jaymoskingdoms.implant_eyepiece.seen": "Brass eyepieces worn",
+  "tooltip.jaymoskingdoms.mimic.implant_eyepiece": "A lens over the eye: zoom, foes marked, a villager's mood read. A fitter puts it in.",
+  "mimic.jaymoskingdoms.implant_mortar": "Wrist Mortar",
+  "mimic.jaymoskingdoms.implant_mortar.seen": "Wrist mortars worn",
+  "tooltip.jaymoskingdoms.mimic.implant_mortar": "A forearm tube that fires the powder bombs you carry. A fitter puts it on an arm.",
+  "mimic.jaymoskingdoms.implant_escapement": "Escapement",
+  "mimic.jaymoskingdoms.implant_escapement.seen": "Escapements worn",
+  "tooltip.jaymoskingdoms.mimic.implant_escapement": "A clockwork column down the spine that slows time for a few seconds, then needs long rewinding. A fitter puts it in.",
+  "mimic.jaymoskingdoms.implant_key": "Tuning Key",
+  "mimic.jaymoskingdoms.implant_key.seen": "Tuning keys worn",
+  "tooltip.jaymoskingdoms.mimic.implant_key": "A forearm key that jams a clockwork golem, a gun or an airship engine you look at. A fitter puts it on an arm."
+}

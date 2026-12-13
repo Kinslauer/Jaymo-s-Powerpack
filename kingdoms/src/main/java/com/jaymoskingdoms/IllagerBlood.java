@@ -51,12 +51,16 @@ import org.jspecify.annotations.Nullable;
  * ({@link BodySizes}), so the body is the illager's and no slider's.</li>
  * <li><b>Gifts:</b> the illager tongue is native to them ({@link IllagerTongue#points}), and axes and crossbows strike
  * {@link #STEEL} harder ({@link #dealt}).</li>
+ * <li><b>Tongue:</b> raised on the illager tongue, they grew up with only half the land's ({@link Languages#homeStart}), so
+ * townsfolk can't talk with them, beyond trade and gestures, until they learn the rest; a village's librarians and clerics
+ * speak the illager tongue with them ({@link Languages#learned}).</li>
  * <li><b>Flaws:</b> iron golems go for them on sight ({@link #golemGoal}), and so do a realm's guards unless the realm
  * vouches for them ({@link #hunted}: standing of {@link #VOUCHED_STANDING} or more with it, which MCA's hearts from its
  * people count towards, or sworn to it), and a full mask hides it ({@link Prejudice#masked}). Townsfolk mind them as hard as
  * a half-orc ({@link #PREJUDICE}).</li>
  * <li><b>Folk:</b> the living illagers (camps, patrols, raids, a Ravager and an evoker's vexes) leave them be unless struck
- * ({@link #spares}); the reaped, the dead illagers, still fight them.</li>
+ * ({@link #spares}); the reaped, the dead illagers, still fight them. They talk with them as one of their own ({@link #kin}):
+ * at peace and trusting from the first word, with no parley.</li>
  * <li><b>Voice:</b> their hurt and death cries are an illager's ({@link #hurtSound}, {@code PlayerIllagerVoiceMixin}).</li>
  * <li><b>Fold arms:</b> a gesture on the ] wheel (Jaymo's Powers shares its slot, {@code fold_arms_*} in the object share):
  * the arms crossed the way an idle illager stands, with an illager's mutter now and then, until they move or act.</li>
@@ -215,6 +219,16 @@ public final class IllagerBlood {
 		}
 		Long until = GRUDGES.get(attacker.getUUID());
 		return until == null || until <= attacker.level().getGameTime();
+	}
+
+	/**
+	 * (Dege, 2026-12-12: "they should also instantly treat me as one of theirs") {@code illager}, a living illager who
+	 * speaks, takes {@code player} for one of its own: they're illager-born and it holds no blow of theirs against them
+	 * ({@link #spares}). Its talk card opens at peace and trusting ({@link IllagerTalk#regard}), and a hail it would
+	 * have parleyed is answered as kin's ({@link Hails}).
+	 */
+	public static boolean kin(LivingEntity illager, Player player) {
+		return IllagerTongue.speaker(illager) && spares(illager, player);
 	}
 
 	/** An illager-born player struck {@code victim}: it, and the illagers by it, hold it against them for a while. */

@@ -19,6 +19,7 @@ abstract class SwingNoteMixin {
 	private void jaymospowers$noteSwing(InteractionHand hand, SwingAnimation animation, boolean sendToSwingingEntity, CallbackInfoReturnable<Boolean> cir) {
 		if (cir.getReturnValueZ()) {
 			Feints.swung((LivingEntity) (Object) this);
+			com.jaymospowers.combat.Kiai.swung((LivingEntity) (Object) this);
 			if ((Object) this instanceof net.minecraft.server.level.ServerPlayer player && hand == InteractionHand.MAIN_HAND) {
 				com.jaymospowers.combat.KatanaForms.swung(player);
 				// (a master's lesson: a strike as the ring meets; a style's form followed; a child scared off for a dark master)

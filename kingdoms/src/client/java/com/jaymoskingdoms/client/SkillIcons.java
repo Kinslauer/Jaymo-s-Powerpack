@@ -155,6 +155,7 @@ final class SkillIcons {
 		put(Skills.Perk.SILENT_SNAP, Items.STRING);
 		put(Skills.Perk.BIGGER_GAME, Items.BONE);
 		put(Skills.Perk.INTO_THE_DARK, Items.INK_SAC);
+		put(Skills.Perk.TOOLS_OF_THE_TRADE, Items.IRON_SWORD);
 		put(Skills.Perk.DEVOTION, Items.CANDLE);
 		put(Skills.Perk.AMBUSHER, Items.SPIDER_EYE);
 		put(Skills.Perk.CUTTHROAT, Items.FLINT);

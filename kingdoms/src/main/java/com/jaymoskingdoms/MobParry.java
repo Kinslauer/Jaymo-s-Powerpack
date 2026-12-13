@@ -78,7 +78,7 @@ public final class MobParry {
 		}
 		long raised = MobShields.raisedFor(mob);
 		boolean parry = raised >= 0 && raised <= GUARD_WINDOW
-			|| raised < 0 && mob.getRandom().nextFloat() < (WeaponForms.experienced(mob) ? VETERAN_CHANCE : CHANCE);
+			|| raised < 0 && mob.getRandom().nextFloat() < chance(mob);
 		if (!parry) {
 			return true;
 		}
@@ -126,5 +126,13 @@ public final class MobParry {
 		MobBlocks.parried(mob);
 		MobShields.drop(mob);
 		MobCombat.hasten(mob);
+	}
+
+	/** (FightSkill) a person's chance grows with its step; anyone else's is {@link #CHANCE}, {@link #VETERAN_CHANCE} if experienced. */
+	private static float chance(Mob mob) {
+		if (FightStances.person(mob)) {
+			return FightSkill.parryChance(mob);
+		}
+		return WeaponForms.experienced(mob) ? VETERAN_CHANCE : CHANCE;
 	}
 }

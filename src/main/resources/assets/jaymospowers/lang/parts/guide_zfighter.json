@@ -1,0 +1,11 @@
+{
+	"power.jaymospowers.zfighter.key.ability_1.guide": "Hold %1$s to {charge ki}: your aura flares and ki pours in while you slow to a crawl. It's hungry work.",
+	"power.jaymospowers.zfighter.key.ability_2.guide": "%2$s fires {your quick technique}: a Ki Blast, a Ki Disc that cuts through blocks, a Homing Volley, a Solar Flash or a Ki Barrier. Choose which on the {training screen}.",
+	"power.jaymospowers.zfighter.key.ability_3.guide": "Tap %3$s for a {Ki Blast}; hold it and {both hands fire a barrage}. %11$s + hold %3$s and let go for {your charged technique}: your lineage's wave, a beam through everything in its line, or a Ki Bomb.",
+	"power.jaymospowers.zfighter.key.ability_4.guide": "%4$s is a {Flash Step}: you're gone in a blink, up to ten blocks the way you look, or {behind a creature} you aim at.",
+	"power.jaymospowers.zfighter.key.mode.guide": "Hold %5$s and scroll up to {take off on your ki} and fly. Keep scrolling to change how you hold your arms; scroll down or tap %5$s to land. You can {charge ki in the air}.",
+	"power.jaymospowers.zfighter.key.special.guide": "%7$s opens {Training}, where you spend Training Points on stats, forms and Limit Break. %11$s + %7$s pushes {Limit Break} up a tier: faster and stronger, but {your health burns}.",
+	"power.jaymospowers.zfighter.key.starter.guide": "Your ki is weak yet. Hold %1$s and {it slowly gathers} while you stand your ground. Your {bare fists hit hard} already.",
+	"power.jaymospowers.zfighter.key.ultimate.corrupted.guide": "Transform as ever with %6$s. In base form, %11$s + %6$s enters {Corrupted mode}: Super's strength with no ki drain, but you {bleed half a heart a second} and heal from every hit.",
+	"power.jaymospowers.zfighter.key.ultimate.guide": "%6$s {transforms you up a form}, as far as you've learned; %11$s + %6$s steps you down one. Hold %6$s for the {form menu}. Once learned, the {Spirit Bomb} is on it too."
+}

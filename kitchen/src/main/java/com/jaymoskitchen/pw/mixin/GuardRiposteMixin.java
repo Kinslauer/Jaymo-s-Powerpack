@@ -27,6 +27,6 @@ abstract class GuardRiposteMixin {
 	@ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
 	private float jaymoskitchen$riposte(float damage, @Local(argsOnly = true) DamageSource source) {
 		return com.jaymoskitchen.pw.combat.Vulnerable.damage((LivingEntity) (Object) this, source,
-			Guard.riposte((LivingEntity) (Object) this, source, damage));
+			Guard.riposte((LivingEntity) (Object) this, source, com.jaymoskitchen.pw.combat.CombatMode.share((LivingEntity) (Object) this, source, damage)));
 	}
 }

@@ -408,7 +408,7 @@ public final class Handshakes {
 		villager.getNavigation().stop();
 		send(player, villager.getId(), Hand.OFFERED);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 0.4F, 1.3F);
-		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.handshake.offered", villager.getType().getDescription())
+		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.handshake.offered", Introductions.what(villager))
 			.withStyle(ChatFormatting.GRAY), true);
 	}
 
@@ -887,7 +887,7 @@ public final class Handshakes {
 		villager.getLookControl().setLookAt(player);
 		send(player, villager.getId(), Hand.OFFERED);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 0.4F, 1.3F);
-		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.handshake.offered", villager.getType().getDescription())
+		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.handshake.offered", Introductions.what(villager))
 			.withStyle(ChatFormatting.GRAY), true);
 		return true;
 	}

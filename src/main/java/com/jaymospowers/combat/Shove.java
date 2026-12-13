@@ -119,6 +119,13 @@ public final class Shove {
 		if (!(user.level() instanceof ServerLevel level)) {
 			return false;
 		}
+		// (Hellish Quart picks, Andy 2026-12-12: "The shove up close checks their sword hand instead") armed, and an armed
+		// foe inside arm's length: the off hand pushes their sword hand aside (Beat#handCheck)
+		LivingEntity hand = Beat.handFor(user);
+		if (hand != null) {
+			Beat.handCheck(level, user, hand);
+			return true;
+		}
 		boolean pommel = pommel(user), push = !pommel && push(user);
 		Bash.pose(user, push ? Bash.SHOVE_HANDS : Bash.SHOVE);
 		user.swing(pommel || push ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);

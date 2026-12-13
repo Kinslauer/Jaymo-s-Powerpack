@@ -291,7 +291,15 @@ public final class Prosthetics {
 	/** Fits a prosthetic of this kind to the first limb of its kind that is missing and bare. True if it went on. */
 	public static boolean fit(ServerPlayer player, Kind kind, boolean arm, String frame) {
 		int part = arm ? free(player, ARMS, Dismember.RIGHT_ARM, Dismember.LEFT_ARM) : free(player, LEGS, Dismember.RIGHT_LEG, Dismember.LEFT_LEG);
-		if (part == 0) {
+		return fitTo(player, part, kind, frame);
+	}
+
+	/**
+	 * Fits a prosthetic of this kind to {@code part} (one {@link Dismember} arm or leg bit), if that limb is missing and bare
+	 * and of the prosthetic's sort. True if it went on. The fitting chair's menu picks the limb ({@code implant.Fitting}).
+	 */
+	public static boolean fitTo(ServerPlayer player, int part, Kind kind, String frame) {
+		if (part == 0 || Integer.bitCount(part) != 1 || (part & ALL) == 0 || (Dismember.missing(player) & part) == 0 || (fitted(player) & part) != 0) {
 			return false;
 		}
 		int mask = fittedRaw(player) | part | (kind == Kind.IRON ? part << IRON_SHIFT : 0) | (kind == Kind.RIG ? part << RIG_SHIFT : 0);
@@ -364,6 +372,51 @@ public final class Prosthetics {
 			entity.setAttached(FITTED, mask);
 		}
 		apply(entity);
+	}
+
+	/**
+	 * Takes the prosthetic off {@code part} (one {@link Dismember} arm or leg bit) and gives it back as an item, with its frame;
+	 * empty if none is fitted there. The stump is bare again. (The fitting chair's menu.)
+	 */
+	public static ItemStack takeOff(LivingEntity entity, int part) {
+		ItemStack shown = worn(entity, part);
+		if (shown.isEmpty()) {
+			return shown;
+		}
+		int mask = fittedRaw(entity) & ~(part | part << IRON_SHIFT | part << RIG_SHIFT | 3 << FRAME_SHIFT + 2 * (Integer.numberOfTrailingZeros(part) - 1));
+		if ((mask & ALL) == 0) {
+			entity.removeAttached(FITTED);
+		} else {
+			entity.setAttached(FITTED, mask);
+		}
+		apply(entity);
+		return shown;
+	}
+
+	/** The prosthetic fitted on {@code part} as the item it was (with its frame), or empty. */
+	public static ItemStack worn(net.minecraft.world.entity.Entity entity, int part) {
+		if (Integer.bitCount(part) != 1 || (fitted(entity) & part & ALL) == 0) {
+			return ItemStack.EMPTY;
+		}
+		boolean arm = (part & ARMS) != 0;
+		boolean iron = iron(entity, part);
+		boolean rig = rig(entity, part);
+		ItemStack stack = new ItemStack(rig ? (arm ? RIG_ARM_ITEM : RIG_LEG_ITEM) : arm ? (iron ? IRON_ARM_ITEM : WOODEN_ARM) : (iron ? IRON_LEG_ITEM : WOODEN_LEG));
+		String frame = rig ? rigFrame(entity, part) : "";
+		if (!frame.isEmpty()) {
+			stack.set(com.jaymospowers.rig.Rig.FRAME, frame);
+		}
+		return stack;
+	}
+
+	/** What a prosthetic item is made of, or null if {@code stack} is no prosthetic. */
+	public static @Nullable Kind kindOf(ItemStack stack) {
+		return stack.getItem() instanceof ProstheticItem item ? item.kind : null;
+	}
+
+	/** Whether a prosthetic item is an arm (false for a leg, or for anything else). */
+	public static boolean isArm(ItemStack stack) {
+		return stack.getItem() instanceof ProstheticItem item && item.arm;
 	}
 
 	private static boolean hasModifiers(LivingEntity entity) {

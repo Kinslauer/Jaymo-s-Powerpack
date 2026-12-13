@@ -38,17 +38,25 @@ public final class GuardLineScroll {
 		}
 		int step = wheel > 0.0 ? 1 : -1;
 		wheel = 0.0;
-		int from = GuardStances.stance(player);
-		int to = Math.clamp(from + step, GuardStances.LOW, GuardStances.HIGH);
+		// (Hellish Quart picks) past the low line the long guard, past the high line the hanging guard, if the weapon holds them
+		int from = GuardStances.form(player);
+		int to = GuardStances.stepped(player, from, step);
 		if (to != from) {
 			// told the server, and set here at once so the guard and the swings follow without waiting for the sync
 			ClientPlayNetworking.send(new GuardStances.Step(to));
 			GuardStances.set(player, to);
-			player.playSound(SoundEvents.ARMOR_EQUIP_GENERIC.value(), 0.4F, to == GuardStances.HIGH ? 1.4F : to == GuardStances.LOW ? 0.8F : 1.1F);
+			player.playSound(SoundEvents.ARMOR_EQUIP_GENERIC.value(), 0.4F, to == GuardStances.HANGING ? 1.6F : to == GuardStances.HIGH ? 1.4F
+				: to == GuardStances.LONG ? 0.65F : to == GuardStances.LOW ? 0.8F : 1.1F);
 		}
-		String name = to == GuardStances.HIGH ? "high" : to == GuardStances.LOW ? "low" : "middle";
+		String name = switch (to) {
+			case GuardStances.HANGING -> "hanging";
+			case GuardStances.HIGH -> "high";
+			case GuardStances.LONG -> "long";
+			case GuardStances.LOW -> "low";
+			default -> "middle";
+		};
 		Component shown = Component.translatable("message.jaymospowers.guard_stance." + name);
-		com.jaymospowers.boxing.Boxing.Style style = GuardStances.boxingStyle(to);
+		com.jaymospowers.boxing.Boxing.Style style = GuardStances.boxingStyle(GuardStances.lineOf(to));
 		if (com.jaymospowers.boxing.Boxing.boxing(player) && com.jaymospowers.boxing.Boxing.level(player, style) > 0) {
 			// a boxer's line is a style too, when they know it
 			shown = Component.translatable("message.jaymospowers.guard_stance.boxing", shown,

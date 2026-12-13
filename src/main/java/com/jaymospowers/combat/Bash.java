@@ -118,10 +118,13 @@ public final class Bash {
 	public static final int NPC_SCAN = 4;
 	// ================================================================================================================
 
-	/** What a body is doing, for its pose ({@code client/combat/BashPose}). */
-	public static final int CHARGE = 0, CHARGE_FISTS = 1, BASH = 2, PUSH = 3, SHOVE = 4, SHOVE_HANDS = 5, KICK = 6;
-	/** How long a strike's pose lasts (ticks), and a kick's. */
-	public static final int STRIKE_TICKS = 7, KICK_TICKS = 10;
+	/**
+	 * What a body is doing, for its pose ({@code client/combat/BashPose}). {@link #PROP} is the Arsenal's Close stance blade
+	 * spin that F + right click throws in place of the kick ({@code ArsenalClose}).
+	 */
+	public static final int CHARGE = 0, CHARGE_FISTS = 1, BASH = 2, PUSH = 3, SHOVE = 4, SHOVE_HANDS = 5, KICK = 6, PROP = 7;
+	/** How long a strike's pose lasts (ticks), a kick's, and the blade spin's. */
+	public static final int STRIKE_TICKS = 7, KICK_TICKS = 10, PROP_TICKS = 30;
 
 	/** How far into someone's attack a blow caught them: not at all, in the swing, in its wind-up (their startup). */
 	public static final int NONE = 0, SWING = 1, STARTUP = 2;
@@ -138,7 +141,7 @@ public final class Bash {
 
 		/** How long it lasts (ticks; a charge lasts till it's let go). */
 		public int ticks() {
-			return kind == KICK ? KICK_TICKS : charging() ? CHARGE_MOST : STRIKE_TICKS;
+			return kind == KICK ? KICK_TICKS : kind == PROP ? PROP_TICKS : charging() ? CHARGE_MOST : STRIKE_TICKS;
 		}
 	}
 
@@ -212,11 +215,19 @@ public final class Bash {
 			ServerPlayer player = context.player();
 			// (a tap is the shove, or the grab on a foe who is down or getting up: Seize.grabDown; held and let go is the
 			// grab: Seize.Ready)
-			// (Andy, 2026-12-09) with a live fish in hand the tap knocks it dead; at a live fish, it grabs it by the tail
-			if (com.jaymospowers.fishing.LiveFish.whack(player) || !CHARGING.containsKey(player) && com.jaymospowers.core.Carry.grabFish(player)) {
+			// (Andy, 2026-12-09) at a live fish the tap grabs it by the tail; (Andy, 2026-12-13) at a small wild animal it takes
+			// that by the tail too. With either hanging from your hand attack is TailHold's (a click shakes it, a hold kills it)
+			if (com.jaymospowers.core.TailHold.hanging(player) != null) {
 				return;
 			}
-			if (!CHARGING.containsKey(player) && !Seize.grabDown(player)) {
+			if (!CHARGING.containsKey(player) && (com.jaymospowers.core.Carry.grabFish(player) || com.jaymospowers.core.Carry.grabByTail(player))) {
+				return;
+			}
+			// (Hellish Quart picks) further out than a shove reaches, an armed tap at an armed foe beats their blade aside
+			// (Andy, 2026-12-12) in the Arsenal's Close stance the tap throws the weapon in hand, or calls a relic or the pinned
+			// weapon home; with nothing to throw or call it's the shove as anywhere
+			if (!CHARGING.containsKey(player) && !Seize.grabDown(player) && !com.jaymospowers.power.arsenal.ArsenalClose.tap(player)
+				&& !Beat.tap(player)) {
 				Shove.shove(player);
 			}
 		});
@@ -324,7 +335,14 @@ public final class Bash {
 	private static void playerKick(ServerPlayer player) {
 		long now = player.level().getGameTime();
 		Long next = NEXT_KICK.get(player);
-		if (player.isSpectator() || CHARGING.containsKey(player) || next != null && now < next - 2 || !Feathers.spend(player, KICK_FEATHERS)) {
+		if (player.isSpectator() || CHARGING.containsKey(player)) {
+			return;
+		}
+		// (Andy, 2026-12-12) in the Arsenal's Close stance it's the blade spin with a blade, a relic's art with a relic
+		if (com.jaymospowers.power.arsenal.ArsenalClose.kick(player)) {
+			return;
+		}
+		if (next != null && now < next - 2 || !Feathers.spend(player, KICK_FEATHERS)) {
 			return;
 		}
 		if (Guard.raised(player)) {
@@ -569,11 +587,12 @@ public final class Bash {
 		POSED.put(body, Boolean.TRUE);
 		if (body instanceof net.minecraft.server.level.ServerPlayer player) {
 			// a kick, shove or bash is a swing: no wind comes back in a fight while it's thrown (a held charge, while held)
-			com.jaymospowers.stamina.Feathers.act(player, kind == KICK ? KICK_TICKS : STRIKE_TICKS);
+			com.jaymospowers.stamina.Feathers.act(player, kind == KICK ? KICK_TICKS : kind == PROP ? PROP_TICKS : STRIKE_TICKS);
 		}
 	}
 
-	private static void unpose(LivingEntity body) {
+	/** {@code body}'s move's pose comes off (a move cut short). */
+	public static void unpose(LivingEntity body) {
 		if (body.getAttached(MOVE) != null) {
 			body.removeAttached(MOVE);
 		}

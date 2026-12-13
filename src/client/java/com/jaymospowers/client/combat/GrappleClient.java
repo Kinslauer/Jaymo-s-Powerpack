@@ -41,7 +41,8 @@ public final class GrappleClient {
 
 	/**
 	 * Held in a player's grapple (Seize): no key answers (GrappledInputMixin stops the walk), the clicks are dropped,
-	 * and each press of Sneak is a heave against the hold, sent to the server, which counts them.
+	 * and each fresh press of jump, Sneak, a walk key or a swing at nothing ({@link com.jaymospowers.client.StruggleKeys}) is a
+	 * heave against the hold, sent to the server, which counts them.
 	 */
 	private static void held(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
@@ -56,12 +57,13 @@ public final class GrappleClient {
 			// dropped
 		}
 		minecraft.options.keyUse.setDown(false);
-		boolean heave = false;
+		boolean heave = com.jaymospowers.client.StruggleKeys.pressed();
 		while (minecraft.options.keyShift.consumeClick()) {
 			heave = true;
 		}
 		if (heave && minecraft.gui.screen() == null) {
 			ClientPlayNetworking.send(new Seize.Struggle());
+			com.jaymospowers.client.FirstPersonArms.heaved();
 			// the limp body hanging from their hands thrashes, arms and legs (Andy: "their legs and arms should flail")
 			com.jaymospowers.power.web.KitchenCompat.flailLimp(1.0F);
 		}

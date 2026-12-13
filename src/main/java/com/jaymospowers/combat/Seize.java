@@ -112,6 +112,10 @@ public final class Seize {
 	static final int JAB_GAP = 6;
 	/** Damage: a jab, a punch from least to full wind-up, a slam from least to full. */
 	static final float JAB_DAMAGE = 2.0F, PUNCH_MIN = 3.0F, PUNCH_MAX = 8.0F, SLAM_MIN = 4.0F, SLAM_MAX = 10.0F;
+	/** A weapon's finish from the hold: a run-through's times the edge (least to full wind-up), an axe's pull in, a pommel's daze (ticks). */
+	static final float RUN_THROUGH_MIN = 1.2F, RUN_THROUGH_MAX = 2.0F;
+	static final double HOOK_PULL = 0.25;
+	static final int POMMEL_DAZE = 30;
 	/** Your own blow's damage over a bare fist adds this share on. */
 	static final float WEAPON_SHARE = 0.5F;
 	/** A punch's knock (blocks a tick, least to full) and its lift. */
@@ -155,6 +159,39 @@ public final class Seize {
 
 	public static final AttachmentType<Grab> GRAB = AttachmentRegistry.create(JaymosPowers.id("grapple"),
 		builder -> builder.syncWith(Grab.CODEC, AttachmentSyncPredicate.all()));
+
+	/**
+	 * The blows thrown from a hold, for their animations (Andy, Vanilla+ 2026-12-11: "no animation for attacks while
+	 * grabbed"; brought to Reason 2026-12-12).
+	 */
+	public static final int BLOW_JAB = 0, BLOW_PUNCH = 1, BLOW_SLAM = 2;
+	/** How long each blow's motion plays (ticks): the jab's snap, the punch's drive and follow-through, the slam's drive down. */
+	public static final int[] BLOW_TICKS = {6, 9, 9};
+
+	/**
+	 * On the grappler (synced to everyone): the last blow thrown from the hold ({@link #BLOW_JAB}, {@link #BLOW_PUNCH},
+	 * {@link #BLOW_SLAM}) and when (game time). Kept after the hold ends, so a punch or slam that lets go still plays out;
+	 * the client's GrapplePose and first-person hands (FirstPersonArms) play it for {@link #BLOW_TICKS}.
+	 */
+	public record Blow(int kind, long at) {
+		public static final StreamCodec<ByteBuf, Blow> CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Blow::kind, ByteBufCodecs.VAR_LONG, Blow::at,
+			Blow::new);
+
+		/** How far through its motion the blow is at {@code now} (0 to 1), or -1 once it's over. */
+		public float progress(float now) {
+			int ticks = BLOW_TICKS[Math.floorMod(this.kind, BLOW_TICKS.length)];
+			float t = (now - this.at) / ticks;
+			return t < 0.0F || t >= 1.0F ? -1.0F : t;
+		}
+	}
+
+	public static final AttachmentType<Blow> BLOW = AttachmentRegistry.create(JaymosPowers.id("grapple_blow"),
+		builder -> builder.syncWith(Blow.CODEC, AttachmentSyncPredicate.all()));
+
+	/** The blow {@code holder} throws now, for its animation. */
+	private static void blow(ServerPlayer holder, int kind) {
+		holder.setAttached(BLOW, new Blow(kind, holder.level().getGameTime()));
+	}
 
 	/** Client to server, while holding: attack ({@code button} 0) or use (1) went down or came up. */
 	public record Press(int button, boolean down) implements CustomPacketPayload {
@@ -504,6 +541,9 @@ public final class Seize {
 			boolean fine = holder != null && foe != null && holder.isAlive() && foe.isAlive() && foe.level() == holder.level() && !holder.isSpectator()
 				&& !Downed.isDowned(holder) && !Downed.isDowned(foe) && !Carry.isCarried(holder) && !Carry.isCarrying(holder);
 			if (!fine) {
+				if (state.phase != CHARGE) {
+					GrabLog.LOG.info("[grab] powers: hold ends, {}", notFine(holder, foe));
+				}
 				it.remove();
 				end(entry.getKey(), state, holder, foe, LOCKED_TICKS);
 				continue;
@@ -516,6 +556,9 @@ public final class Seize {
 				}
 				if (!landing(holder, foe) || HELD_FOES.contains(foe.getUUID()) || Carry.isCarried(foe) || foe.isPassenger()) {
 					// it got away: the hands close on air
+					GrabLog.LOG.info("[grab] powers: {} misses {} at {}: in reach {}, already held {}, carried {}, riding {}",
+						holder.getName().getString(), GrabLog.who(foe), GrabLog.at(foe.position()), landing(holder, foe),
+						HELD_FOES.contains(foe.getUUID()), Carry.isCarried(foe), foe.isPassenger());
 					it.remove();
 					end(entry.getKey(), state, holder, null, MISS_LOCK);
 					miss(holder, state.both);
@@ -538,6 +581,8 @@ public final class Seize {
 				// (Andy, 2026-12-08: "no more progress bars": the struggle shows in the flailing body, no bar)
 			} else if (state.phase == HOLD && now - state.since >= HOLD_TICKS) {
 				// it wriggles free
+				GrabLog.LOG.info("[grab] powers: {} wriggles free after {} ticks at {}", GrabLog.who(foe), now - state.since,
+					GrabLog.at(foe.position()));
 				it.remove();
 				end(entry.getKey(), state, holder, foe, LOCKED_TICKS);
 				continue;
@@ -553,6 +598,8 @@ public final class Seize {
 			}
 			if (!hang(holder, foe, state, 0.0F)) {
 				// dragged out of the hands
+				GrabLog.LOG.info("[grab] powers: {} out of the hands at {}, {} blocks from the holder, held {}", GrabLog.who(foe),
+					GrabLog.at(foe.position()), GrabLog.blocks(holder.distanceTo(foe)), state.limp ? "limp" : "upright");
 				it.remove();
 				end(entry.getKey(), state, holder, foe, LOCKED_TICKS);
 				continue;
@@ -669,7 +716,25 @@ public final class Seize {
 	}
 
 	/** The grab lands: it's in your hands, limp if it can be. */
+	/** Why a hold can't go on this tick (for the log): who is gone, dead, downed or elsewhere. */
+	private static String notFine(@Nullable ServerPlayer holder, @Nullable LivingEntity foe) {
+		if (holder == null) {
+			return "the holder left";
+		}
+		if (foe == null) {
+			return "the held mob isn't in the holder's level any more (removed or unloaded)";
+		}
+		return GrabLog.who(foe) + " at " + GrabLog.at(foe.position()) + ": holder alive " + holder.isAlive() + ", held alive "
+			+ foe.isAlive() + ", same level " + (foe.level() == holder.level()) + ", spectator " + holder.isSpectator()
+			+ ", holder downed " + Downed.isDowned(holder) + ", held downed " + Downed.isDowned(foe) + ", holder carried "
+			+ Carry.isCarried(holder) + ", holder carrying " + Carry.isCarrying(holder);
+	}
+
 	private static void take(ServerPlayer holder, LivingEntity foe, State state, long now) {
+		GrabLog.LOG.info("[grab] powers: {} grabs {}: holder at {}, held at {}, {} blocks apart, both hands {}, limp already {}",
+			holder.getName().getString(), GrabLog.who(foe), GrabLog.at(holder.position()), GrabLog.at(foe.position()),
+			GrabLog.blocks(holder.distanceTo(foe)), state.both, KitchenCompat.limp(foe));
+		Vec3 was = foe.position();
 		state.phase = HOLD;
 		state.since = now;
 		HELD_FOES.add(foe.getUUID());
@@ -680,7 +745,10 @@ public final class Seize {
 		foe.setYBodyRot(yaw);
 		foe.setYHeadRot(yaw);
 		calm(foe);
-		hang(holder, foe, state, 0.0F);
+		boolean kept = hang(holder, foe, state, 0.0F);
+		GrabLog.LOG.info("[grab] powers: {} is held {} after the grab, now at {} ({} blocks from where it was), in the hands {}",
+			GrabLog.who(foe), state.limp ? "limp" : "upright", GrabLog.at(foe.position()), GrabLog.blocks(was.distanceTo(foe.position())),
+			kept);
 		sync(holder, foe, state);
 		// (Andy, 2026-12-08) the grip's thud and a grunt; no swing of the hand: both arms are on it
 		holder.level().playSound(null, foe.getX(), foe.getY(0.6), foe.getZ(), THUD, SoundSource.PLAYERS, 0.9F, 0.9F);
@@ -728,10 +796,17 @@ public final class Seize {
 				mob.setTarget(null);
 				Vec3 mid = hands[0].add(hands[1]).scale(0.5);
 				// give a freshly grabbed ragdoll a few ticks to lift off the ground into the hands before slip checks
-				return holder.level().getGameTime() - state.since < 5 || foe.getBoundingBox().distanceToSqr(mid) <= SLIP * SLIP;
+				boolean kept = holder.level().getGameTime() - state.since < 5 || foe.getBoundingBox().distanceToSqr(mid) <= SLIP * SLIP;
+				if (!kept) {
+					GrabLog.LOG.info("[grab] powers: limp {} slips out of the hands: it's at {}, {} blocks from the hands at {}",
+						GrabLog.who(foe), GrabLog.at(foe.position()), GrabLog.blocks(Math.sqrt(foe.getBoundingBox().distanceToSqr(mid))),
+						GrabLog.at(mid));
+				}
+				return kept;
 			}
 			if (state.limp) {
 				// stopped being limp under the hands (into water, downed): the hold ends
+				GrabLog.LOG.info("[grab] powers: {} stopped being limp in the hands at {}", GrabLog.who(foe), GrabLog.at(foe.position()));
 				return false;
 			}
 		}
@@ -758,6 +833,11 @@ public final class Seize {
 			return holder.distanceTo(foe) < DISTANCE + SLIP;
 		}
 		if (holder.level().noCollision(foe, foe.getBoundingBox().move(at.subtract(foe.position())))) {
+			double jump = foe.position().distanceTo(at);
+			if (jump > GrabLog.JUMP) {
+				GrabLog.LOG.info("[grab] powers: upright {} put {} blocks in a tick, {} to {} in front of the holder", GrabLog.who(foe),
+					GrabLog.blocks(jump), GrabLog.at(foe.position()), GrabLog.at(at));
+			}
 			foe.snapTo(at.x, at.y, at.z, yaw, 0.0F);
 		} else {
 			foe.setYRot(yaw);
@@ -826,7 +906,63 @@ public final class Seize {
 			return;
 		}
 		HOLDS.remove(holder.getUUID());
+		// (Hellish Quart picks) a weapon in hand finishes the hold its own way
+		if (weaponFinish(holder, foe, state, power)) {
+			return;
+		}
 		punch(holder, foe, state, power);
+	}
+
+	/**
+	 * (Hellish Quart picks, Andy, 2026-12-12) the charged blow from the hold, with a weapon in hand, is the weapon's own:
+	 * a rapier or a dagger runs the foe through ({@link #RUN_THROUGH_MIN} to {@link #RUN_THROUGH_MAX} times its edge), an
+	 * axe hooks the neck and drags it down at your feet, stunned as a slam leaves it, and a sword strikes with the pommel,
+	 * rocking it back dazed ({@link #POMMEL_DAZE}). False for anything else, which punches.
+	 */
+	private static boolean weaponFinish(ServerPlayer holder, LivingEntity foe, State state, float power) {
+		WeaponKind kind = WeaponKind.of(holder.getMainHandItem());
+		if (kind == null) {
+			return false;
+		}
+		ServerLevel level = holder.level();
+		Vec3 ahead = Vec3.directionFromRotation(0.0F, holder.getYRot());
+		switch (kind) {
+			case RAPIER, DAGGER -> {
+				// run through: the whole edge and more, and the foe slides off the blade where it stands
+				blow(holder, BLOW_PUNCH);
+				holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+				release(holder, foe, state, ahead.x * 0.05, 0.0, ahead.z * 0.05);
+				float edge = (float) Math.max(1.0, holder.getAttributeValue(Attributes.ATTACK_DAMAGE));
+				foe.hurtServer(level, holder.damageSources().playerAttack(holder), edge * Mth.lerp(power, RUN_THROUGH_MIN, RUN_THROUGH_MAX));
+				level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1.1F, 0.7F);
+			}
+			case AXE -> {
+				// the beard hooked round the neck: dragged in and down at your feet, and left stunned there
+				blow(holder, BLOW_SLAM);
+				holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+				release(holder, foe, state, -ahead.x * HOOK_PULL, -SLAM_DOWN * 0.6, -ahead.z * HOOK_PULL);
+				foe.hurtServer(level, holder.damageSources().playerAttack(holder), fist(holder, Mth.lerp(power, SLAM_MIN, SLAM_MAX)));
+				if (foe instanceof Mob mob) {
+					Wrestle.stun(mob, Wrestle.STUN_TICKS);
+				}
+				level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 1.1F, 0.6F);
+			}
+			case SWORD, GREATSWORD -> {
+				// the pommel in the face: rocked back and dazed
+				blow(holder, BLOW_PUNCH);
+				holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+				double speed = Mth.lerp(power, PUNCH_SPEED_MIN, PUNCH_SPEED_MAX) * 0.6;
+				release(holder, foe, state, ahead.x * speed, PUNCH_LIFT * 0.5, ahead.z * speed);
+				foe.hurtServer(level, holder.damageSources().playerAttack(holder), fist(holder, Mth.lerp(power, PUNCH_MIN, PUNCH_MAX)));
+				Tempo.daze(foe, POMMEL_DAZE);
+				level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.0F, 0.6F);
+			}
+			default -> {
+				return false;
+			}
+		}
+		end(holder.getUUID(), state, holder, foe, LOCKED_TICKS);
+		return true;
 	}
 
 	/** How hard {@code holder} hits bare-handed, with what's in hand counting for {@link #WEAPON_SHARE} of its edge. */
@@ -841,6 +977,7 @@ public final class Seize {
 		}
 		state.jabReady = now + JAB_GAP;
 		ServerLevel level = holder.level();
+		blow(holder, BLOW_JAB);
 		holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		foe.hurtServer(level, holder.damageSources().playerAttack(holder), fist(holder, JAB_DAMAGE));
 		level.playSound(null, foe.getX(), foe.getY(), foe.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.9F, 1.1F);
@@ -848,6 +985,7 @@ public final class Seize {
 
 	private static void punch(ServerPlayer holder, LivingEntity foe, State state, float power) {
 		ServerLevel level = holder.level();
+		blow(holder, BLOW_PUNCH);
 		holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		Vec3 ahead = Vec3.directionFromRotation(0.0F, holder.getYRot());
 		double speed = Mth.lerp(power, PUNCH_SPEED_MIN, PUNCH_SPEED_MAX);
@@ -860,6 +998,7 @@ public final class Seize {
 	/** The slam comes down: driven into the ground, hurt, and left stunned where it lies. */
 	private static void slamDown(ServerPlayer holder, LivingEntity foe, State state) {
 		ServerLevel level = holder.level();
+		blow(holder, BLOW_SLAM);
 		holder.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		Vec3 ahead = Vec3.directionFromRotation(0.0F, holder.getYRot());
 		release(holder, foe, state, ahead.x * 0.15, -SLAM_DOWN, ahead.z * 0.15);
@@ -914,6 +1053,10 @@ public final class Seize {
 
 	/** The grapple is over (or missed): hands free, the window before the next. */
 	private static void end(UUID holderId, State state, @Nullable ServerPlayer holder, @Nullable LivingEntity foe, int lock) {
+		if (state.phase != CHARGE && foe != null) {
+			GrabLog.LOG.info("[grab] powers: {} let go at {}, alive {}, held {}", GrabLog.who(foe), GrabLog.at(foe.position()),
+				foe.isAlive(), state.limp ? "limp" : "upright");
+		}
 		HELD_FOES.remove(state.foe);
 		if (holder != null) {
 			LOCKED.put(holderId, holder.level().getGameTime() + lock);

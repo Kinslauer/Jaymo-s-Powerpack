@@ -34,14 +34,14 @@ public final class FinisherPose {
 	// ===== the knobs ================================================================================================
 	/** Watch your own finisher from behind (first person is put back after it). */
 	static final boolean CINEMATIC = true;
-	/** How far ahead the moves reach (blocks): someone lying further off is stepped in toward, up to {@link #STEP_MAX}. */
-	static final float REACH = 1.3F, STEP_MAX = 1.4F;
-	/** A stealth kill's reach: close behind the one taken. */
-	static final float STEALTH_REACH = 0.6F;
-	/** (2026-12-09) A standing finisher's reach: one on a knee in front, broken (Finishers.finishBroken). */
-	static final float STANDING_REACH = 1.05F;
-	/** A drop attack's reach (on top of them), and how far off their middle it may land before it turns to face them (blocks). */
-	static final float DROP_REACH = 0.0F, DROP_TURN = 0.6F;
+	/**
+	 * How far the step in may go (blocks), if they're further off than the move reaches ({@link Finishers#reach}). The
+	 * server walks you to that reach before the move begins ({@link Finishers#standSpot}), so this only covers a
+	 * spot it couldn't fit you.
+	 */
+	static final float STEP_MAX = 1.4F;
+	/** How far off their middle a drop attack may land before it turns to face them (blocks). */
+	static final float DROP_TURN = 0.6F;
 	/** The hips over the feet (blocks): the bend and the turn are about them. */
 	static final float HIP = 0.75F;
 	/** How quick the move eases in and out (the weight's spring, times its usual), and how stiff the limbs follow it. */
@@ -65,6 +65,11 @@ public final class FinisherPose {
 
 	/** Every move's keys (ticks match {@link Finishers.Kind}'s length and beats). */
 	static final Map<Finishers.Kind, Key[]> KEYS = new EnumMap<>(Finishers.Kind.class);
+	/**
+	 * The choke hold's keys for what's in hand, by the questioning hold that hand would make ({@link Finishers#holdFor}): a
+	 * blade, a club, a gun or bow. Bare-handed (or a whip) it's {@link #KEYS}' own {@code Q_CHOKE}.
+	 */
+	static final Map<Finishers.Kind, Key[]> CHOKE_HOLDS = new EnumMap<>(Finishers.Kind.class);
 
 	static {
 		// Run Through: both hands up high with the point turned down, driven in on one knee, twisted, wrenched free
@@ -298,6 +303,7 @@ public final class FinisherPose {
 		powers();
 		drops();
 		standing();
+		stealthArms();
 		// (2026-11-23) Cut Down, a blade's on a small body: drawn back to the right, one quick slice down and across it, and up
 		KEYS.put(Finishers.Kind.SLICE, new Key[] {
 			rest(0, 0),
@@ -456,9 +462,21 @@ public final class FinisherPose {
 		// A fist in the collar: on a knee, the head pulled up by the collar, the other fist drawn back
 		Key collar = k(0, 0.45F, 32, 6, -1.4F, 0.2F, 0.3F, -0.6F, 0.1F, 0.1F, -1.15F, 1.35F, 0.65F, 0);
 		KEYS.put(Finishers.Kind.Q_GRIP, new Key[] {rest(0, 0), at(collar, 8), turned(collar, q * 0.5F, 2), at(collar, q - 8), rest(q, 0)});
-		// (Quiet Word) The choke hold: stood close behind them, the right arm hooked round the throat, the left at their ribs
-		Key choke = k(0, 0.05F, 6, 0, -1.55F, 0.75F, 0.2F, -1.0F, -0.2F, -0.1F, -0.1F, 0.1F, 0.25F, 0);
+		// (Quiet Word) The choke hold, pressed against their back (2026-12-13: "holding them from behind, hand around mouth or
+		// blade on throat to keep them quiet. even gun pressed against the head"), by what's in hand (CHOKE_HOLDS):
+		// bare-handed, the right arm hooked round the throat and the left hand clamped over the mouth
+		Key choke = k(0, 0.05F, 6, 0, -1.75F, 0.8F, 0.0F, -1.95F, -0.5F, 0.0F, -0.1F, 0.1F, 0.2F, 0);
 		KEYS.put(Finishers.Kind.Q_CHOKE, new Key[] {rest(0, 0), at(choke, 6), turned(choke, q * 0.5F, 3), at(choke, q - 8), rest(q, 0)});
+		// a blade: the left hand over the mouth, the right arm across the front with the edge laid along the throat
+		Key edge = k(0, 0.05F, 6, 0, -1.65F, 0.6F, 0.0F, -1.95F, -0.55F, 0.0F, -0.1F, 0.1F, 0.2F, 90);
+		CHOKE_HOLDS.put(Finishers.Kind.Q_BLADE, new Key[] {rest(0, 0), at(edge, 6), turned(edge, q * 0.5F, 3), at(edge, q - 8), rest(q, 0)});
+		// a club or the like: barred across the throat from behind, held there by the right hand
+		Key bar = k(0, 0.05F, 8, 0, -1.7F, 0.85F, 0.0F, -1.6F, -0.35F, 0.0F, -0.1F, 0.1F, 0.2F, 90);
+		CHOKE_HOLDS.put(Finishers.Kind.Q_BLUNT, new Key[] {rest(0, 0), at(bar, 6), turned(bar, q * 0.5F, 3), at(bar, q - 8), rest(q, 0)});
+		// a gun or a bow: the left arm hooked round the neck, the right hand pressing the muzzle (or the nocked point) to the
+		// side of the head
+		Key muzzle = k(0, 0.05F, 4, 0, -1.9F, 0.2F, 0.0F, -1.75F, -0.8F, 0.0F, -0.1F, 0.1F, 0.15F, 0);
+		CHOKE_HOLDS.put(Finishers.Kind.Q_AIM, new Key[] {rest(0, 0), at(muzzle, 6), turned(muzzle, q * 0.5F, 2), at(muzzle, q - 8), rest(q, 0)});
 		// Stealth kills: stood close behind someone on their feet, then down on a knee as they're let down
 		// Silent Blade: the off hand over their mouth, the blade drawn back low and driven in under the skull
 		Key mouth = k(0, 0.05F, 8, -6, -0.5F, 0.0F, 0.35F, -1.9F, -0.55F, 0.0F, -0.15F, 0.15F, 0.2F, 90);
@@ -484,6 +502,171 @@ public final class FinisherPose {
 			k(12, 0.05F, 6, -10, -1.8F, 0.6F, 0.1F, -1.7F, -0.25F, -0.1F, -0.1F, 0.1F, 0.25F, 0),
 			at(snapped, 14), at(snapped, 17),
 			k(22, 0.3F, 28, 0, -0.9F, 0.2F, 0.05F, -0.9F, -0.2F, 0.0F, -0.6F, 0.5F, 0.5F, 0), rest(26, 0)});
+		// Stealth kills on someone asleep: stood at their head, leant down over the bed (or the bedroll), looking down at them
+		// Across the Throat: the off hand pressed over the mouth, the blade brought round and drawn across the throat
+		Key overMouth = k(0, 0.12F, 40, 0, -0.95F, 0.65F, 0.2F, -0.75F, -0.3F, 0.0F, -0.35F, 0.3F, 0.6F, 60);
+		Key across = k(0, 0.14F, 42, -10, -0.8F, -0.45F, 0.0F, -0.75F, -0.3F, 0.0F, -0.35F, 0.3F, 0.65F, 60);
+		KEYS.put(Finishers.Kind.SL_BLADE, new Key[] {
+			rest(0, 0), at(overMouth, 6),
+			k(12, 0.12F, 40, 8, -1.05F, 0.85F, 0.25F, -0.75F, -0.3F, 0.0F, -0.35F, 0.3F, 0.6F, 60),
+			at(across, 16), at(across, 20),
+			k(24, 0.08F, 18, 0, -0.6F, 0.1F, 0.05F, -0.5F, -0.1F, 0.0F, -0.2F, 0.15F, 0.5F, 30), rest(30, 0)});
+		// Never Woke: the off hand on their shoulder, the weapon raised over the bed, and one blow down on the head
+		Key raisedOver = k(0, 0.0F, 10, -6, -3.0F, -0.1F, 0.3F, -1.0F, -0.25F, 0.0F, -0.2F, 0.15F, 0.45F, -10);
+		Key broughtDown = k(0, 0.15F, 42, 4, -0.85F, 0.0F, 0.05F, -0.9F, -0.25F, 0.0F, -0.4F, 0.35F, 0.65F, 40);
+		KEYS.put(Finishers.Kind.SL_BLUNT, new Key[] {
+			rest(0, 0),
+			k(5, 0.08F, 28, 0, -0.5F, 0.0F, 0.05F, -0.9F, -0.25F, 0.0F, -0.3F, 0.25F, 0.6F, 0),
+			at(raisedOver, 11), at(broughtDown, 15), at(broughtDown, 18),
+			k(22, 0.08F, 20, 0, -0.7F, 0.0F, 0.05F, -0.6F, -0.1F, 0.0F, -0.2F, 0.15F, 0.5F, 20), rest(28, 0)});
+		// Hand Over the Mouth (Silent Snap): one hand pressed over the mouth, the other on the brow, held, and one sharp twist
+		Key held = k(0, 0.12F, 40, 0, -0.75F, 0.25F, 0.1F, -0.75F, -0.3F, 0.0F, -0.35F, 0.3F, 0.6F, 0);
+		Key twisted = k(0, 0.12F, 42, 14, -0.7F, -0.2F, 0.1F, -0.8F, -0.5F, 0.0F, -0.35F, 0.3F, 0.65F, 0);
+		KEYS.put(Finishers.Kind.SL_SNAP, new Key[] {
+			rest(0, 0), at(held, 6), turned(held, 13, 4), turned(held, 15, -6),
+			at(twisted, 17), at(twisted, 21),
+			k(25, 0.08F, 18, 0, -0.6F, 0.1F, 0.05F, -0.6F, -0.1F, 0.0F, -0.2F, 0.15F, 0.5F, 0), rest(30, 0)});
+	}
+
+	/**
+	 * Each weapon's own stealth kill (Kingdoms' Tools of the Trade): stood close behind someone on their feet, as the stealth
+	 * kills above. Picks page "Stealth kills for every weapon".
+	 */
+	private static void stealthArms() {
+		// the off hand clamped over the mouth, the blade low (as Silent Blade's)
+		Key mouth = k(0, 0.05F, 8, -6, -0.5F, 0.0F, 0.35F, -1.9F, -0.55F, 0.0F, -0.15F, 0.15F, 0.2F, 90);
+		// lowered: down on a knee with them as they go
+		Key lowered = k(0, 0.3F, 30, 0, -0.9F, 0.2F, 0.05F, -1.1F, -0.3F, 0.0F, -0.6F, 0.5F, 0.5F, 90);
+		// a hand on their shoulder, the weapon raised behind the head
+		Key shoulder = k(0, 0.0F, -4, -8, -2.8F, -0.1F, 0.25F, -1.3F, -0.35F, 0.0F, -0.1F, 0.1F, 0.2F, 0);
+		// Cut Throat: the blade brought up under the right side of the jaw, then drawn hard across to the left
+		Key throatSet = k(0, 0.05F, 8, -10, -1.6F, -0.55F, 0.2F, -1.9F, -0.55F, 0.0F, -0.15F, 0.15F, 0.2F, 100);
+		Key throatDrawn = k(0, 0.05F, 10, 12, -1.55F, 0.75F, 0.1F, -1.9F, -0.5F, 0.0F, -0.2F, 0.2F, 0.25F, 100);
+		KEYS.put(Finishers.Kind.S_THROAT, new Key[] {
+			rest(0, 0), at(mouth, 6), at(throatSet, 13), turned(throatSet, 19, -14), at(throatDrawn, 22), at(throatDrawn, 26),
+			at(lowered, 31), rest(36, 0)});
+		// Behind the Ear: the blade drawn back beside their head and jabbed in under the ear, three times
+		Key earBack = k(0, 0.05F, 6, -10, -1.2F, -0.3F, 0.35F, -1.9F, -0.55F, 0.0F, -0.15F, 0.15F, 0.2F, 90);
+		Key earIn = k(0, 0.06F, 9, 4, -1.75F, 0.25F, 0.1F, -1.9F, -0.55F, 0.0F, -0.2F, 0.2F, 0.25F, 90);
+		KEYS.put(Finishers.Kind.S_EAR, new Key[] {
+			rest(0, 0), at(mouth, 5), at(earBack, 10), at(earIn, 14), at(earBack, 17), at(earIn, 20), at(earBack, 23), at(earIn, 25),
+			turned(earIn, 28, 8), at(lowered, 32), rest(36, 0)});
+		// Run Through: the off hand on the shoulder, the blade drawn back at the hip, driven in level through the back, held,
+		// and them eased down off it
+		Key runBack = k(0, 0.02F, 4, -14, -0.55F, 0.1F, 0.35F, -1.3F, -0.35F, 0.0F, -0.1F, 0.1F, 0.2F, 90);
+		Key runIn = k(0, 0.12F, 14, 8, -1.3F, 0.2F, 0.05F, -1.25F, -0.35F, 0.0F, -0.35F, 0.3F, 0.3F, 90);
+		KEYS.put(Finishers.Kind.S_RUN_THROUGH, new Key[] {
+			rest(0, 0), at(runBack, 6), at(runBack, 11), at(runIn, 15), turned(runIn, 19, 12),
+			k(24, 0.25F, 24, 0, -0.85F, 0.15F, 0.1F, -1.0F, -0.3F, 0.0F, -0.55F, 0.45F, 0.45F, 90), rest(30, 0)});
+		// Headsman's Turn: turned away with the greatsword back over the right shoulder, then one level two-handed swing
+		// through the neck from right to left
+		Key headWind = k(0, 0.0F, -4, -40, -2.2F, -0.9F, 0.3F, -2.0F, 0.2F, 0.0F, -0.15F, 0.15F, 0.25F, 40);
+		Key headCut = k(0, 0.1F, 8, 35, -1.45F, 0.8F, 0.0F, -1.45F, 1.1F, 0.0F, -0.4F, 0.3F, 0.3F, 90);
+		KEYS.put(Finishers.Kind.S_HEADSMAN, new Key[] {
+			rest(0, 0), at(headWind, 6), turned(headWind, 11, -48),
+			k(13, 0.05F, 4, 0, -1.5F, -0.1F, 0.05F, -1.5F, 0.3F, 0.0F, -0.3F, 0.25F, 0.25F, 90),
+			at(headCut, 15), at(headCut, 18),
+			k(21, 0.05F, 10, 15, -0.7F, 0.3F, 0.05F, -0.7F, 0.4F, 0.0F, -0.2F, 0.15F, 0.35F, 60), rest(24, 0)});
+		// Hatchet to the Skull: a hand on the shoulder, the hatchet up, one chop into the back of the head, and let down
+		Key chopped = k(0, 0.1F, 22, 6, -1.05F, 0.0F, 0.05F, -1.25F, -0.3F, 0.0F, -0.4F, 0.35F, 0.45F, 70);
+		KEYS.put(Finishers.Kind.S_HATCHET, new Key[] {
+			rest(0, 0), at(shoulder, 6),
+			k(11, -0.02F, -8, -10, -3.05F, -0.1F, 0.3F, -1.3F, -0.35F, 0.0F, -0.1F, 0.1F, 0.15F, -10),
+			at(chopped, 14), at(chopped, 18),
+			k(23, 0.25F, 28, 0, -0.7F, 0.0F, 0.05F, -0.9F, -0.3F, 0.0F, -0.6F, 0.5F, 0.5F, 40), rest(28, 0)});
+		// Hooked: the hatchet reached round in front of their throat, the beard hooked under the jaw, then yanked back and
+		// drawn across, leaning back with it
+		Key hookOn = k(0, 0.05F, 8, 10, -1.75F, 0.75F, 0.15F, -1.3F, -0.35F, 0.0F, -0.15F, 0.15F, 0.2F, 150);
+		Key hookBack = k(0, 0.0F, -6, -16, -1.15F, -0.45F, 0.3F, -1.2F, -0.3F, 0.0F, -0.1F, 0.25F, 0.15F, 150);
+		KEYS.put(Finishers.Kind.S_HOOKED, new Key[] {
+			rest(0, 0), k(6, 0.02F, 6, 6, -2.2F, 0.5F, 0.2F, -1.3F, -0.35F, 0.0F, -0.1F, 0.1F, 0.2F, 120),
+			at(hookOn, 11), turned(hookOn, 15, 14), at(hookBack, 18), at(hookBack, 21),
+			k(25, 0.25F, 26, 0, -0.8F, 0.1F, 0.05F, -0.9F, -0.3F, 0.0F, -0.55F, 0.45F, 0.45F, 90), rest(30, 0)});
+		// Felled: the great axe swung back over the right shoulder, then round and in at the neck, two-handed
+		Key fellWind = k(0, 0.0F, -6, -30, -2.6F, -0.6F, 0.3F, -2.4F, 0.4F, 0.0F, -0.2F, 0.2F, 0.25F, 0);
+		Key fellIn = k(0, 0.12F, 12, 25, -1.4F, 0.5F, 0.0F, -1.4F, 0.8F, 0.0F, -0.45F, 0.35F, 0.35F, 60);
+		KEYS.put(Finishers.Kind.S_FELLED, new Key[] {
+			rest(0, 0), at(fellWind, 6), turned(fellWind, 11, -38), at(fellIn, 14), at(fellIn, 18),
+			k(21, 0.05F, 8, 10, -0.8F, 0.2F, 0.05F, -0.8F, 0.4F, 0.0F, -0.25F, 0.2F, 0.35F, 40), rest(24, 0)});
+		// Split: the great axe heaved straight up in both hands, and down between the shoulders
+		Key splitUp = k(0, -0.03F, -10, 0, -3.1F, 0.0F, 0.3F, -3.1F, 0.0F, -0.3F, -0.3F, 0.3F, 0.3F, -15);
+		Key splitDown = k(0, 0.18F, 24, 0, -1.0F, -0.3F, 0.0F, -1.0F, 0.3F, 0.0F, -0.6F, 0.5F, 0.5F, 70);
+		KEYS.put(Finishers.Kind.S_SPLIT, new Key[] {
+			rest(0, 0), k(5, 0.0F, -4, 0, -2.5F, -0.2F, 0.25F, -2.5F, 0.2F, -0.25F, -0.2F, 0.2F, 0.35F, 0), at(splitUp, 10),
+			at(splitDown, 13), at(splitDown, 17), rest(22, 0)});
+		// Pole-axed: the hammer heaved high overhead in both hands, and down on the crown with the whole body
+		Key hammerUp = k(0, -0.04F, -12, 0, -3.1F, 0.0F, 0.3F, -3.1F, 0.0F, -0.3F, -0.3F, 0.3F, 0.25F, -20);
+		Key hammerDown = k(0, 0.25F, 32, 0, -0.75F, -0.3F, 0.0F, -0.75F, 0.3F, 0.0F, -0.75F, 0.6F, 0.55F, 65);
+		KEYS.put(Finishers.Kind.S_POLEAXED, new Key[] {
+			rest(0, 0), k(5, 0.0F, -4, 0, -2.4F, -0.2F, 0.25F, -2.4F, 0.2F, -0.25F, -0.2F, 0.2F, 0.35F, 0), at(hammerUp, 10),
+			at(hammerDown, 13), at(hammerDown, 17), rest(22, 0)});
+		// Skewered: the off hand over the mouth, the spear low at the hip, driven in level through the back, and them lowered
+		// off the point
+		Key skewerBack = k(0, 0.02F, 4, -12, -0.6F, 0.15F, 0.35F, -1.9F, -0.55F, 0.0F, -0.1F, 0.1F, 0.2F, 90);
+		Key skewerIn = k(0, 0.1F, 12, 8, -1.35F, 0.25F, 0.05F, -1.9F, -0.55F, 0.0F, -0.3F, 0.3F, 0.25F, 90);
+		KEYS.put(Finishers.Kind.S_SKEWERED, new Key[] {
+			rest(0, 0), at(skewerBack, 6), at(skewerBack, 11), at(skewerIn, 15), turned(skewerIn, 19, 10),
+			k(25, 0.28F, 30, 0, -0.75F, 0.2F, 0.05F, -1.0F, -0.3F, 0.0F, -0.6F, 0.5F, 0.5F, 90), rest(30, 0)});
+		// Reaped: the polearm reached up over their shoulder, the blade hooked round the front of the throat, then both hands
+		// haul it back hard, leaning back with it
+		Key reapOn = k(0, 0.02F, 6, 6, -2.0F, 0.3F, 0.1F, -1.85F, 0.5F, 0.0F, -0.15F, 0.15F, 0.2F, 150);
+		Key reapDrawn = k(0, 0.0F, -8, -14, -1.15F, -0.2F, 0.25F, -1.1F, 0.4F, 0.0F, -0.1F, 0.3F, 0.1F, 150);
+		KEYS.put(Finishers.Kind.S_REAPED, new Key[] {
+			rest(0, 0), k(6, 0.0F, 0, 0, -2.5F, 0.1F, 0.2F, -2.3F, 0.4F, 0.0F, -0.1F, 0.1F, 0.25F, 90),
+			at(reapOn, 11), at(reapDrawn, 17), at(reapDrawn, 21),
+			k(26, 0.25F, 26, 0, -0.8F, 0.1F, 0.05F, -0.8F, 0.3F, 0.0F, -0.55F, 0.45F, 0.45F, 90), rest(30, 0)});
+		// Barred: the staff brought over their head and across the throat in both hands, hauled back and held while they
+		// struggle, until they go limp
+		Key barOn = k(0, 0.02F, 6, 0, -1.85F, -0.5F, 0.2F, -1.85F, 0.5F, -0.2F, -0.15F, 0.15F, 0.2F, 90);
+		Key barHauled = k(0, 0.0F, -8, 0, -1.3F, -0.45F, 0.3F, -1.3F, 0.45F, -0.3F, -0.05F, 0.3F, 0.1F, 90);
+		KEYS.put(Finishers.Kind.S_BARRED, new Key[] {
+			rest(0, 0), at(barOn, 6), at(barHauled, 10), turned(barHauled, 13, 6), turned(barHauled, 16, -6), turned(barHauled, 19, 4),
+			turned(barHauled, 22, 0), k(26, 0.25F, 26, 0, -0.9F, -0.3F, 0.1F, -0.9F, 0.3F, -0.1F, -0.55F, 0.45F, 0.45F, 90), rest(30, 0)});
+		// A rock's: a hand on the shoulder, the rock raised, and down on the back of the head, twice
+		Key rockUp = k(0, 0.0F, -4, -8, -2.9F, -0.1F, 0.25F, -1.3F, -0.35F, 0.0F, -0.1F, 0.1F, 0.2F, 0);
+		Key rockDown = k(0, 0.12F, 24, 6, -1.0F, 0.0F, 0.05F, -1.25F, -0.3F, 0.0F, -0.45F, 0.35F, 0.5F, 0);
+		KEYS.put(Finishers.Kind.S_ROCK, new Key[] {
+			rest(0, 0), at(rockUp, 6), at(rockDown, 12), at(rockUp, 16), at(rockDown, 19), at(rockDown, 22),
+			k(25, 0.25F, 28, 0, -0.7F, 0.0F, 0.05F, -0.9F, -0.3F, 0.0F, -0.6F, 0.5F, 0.5F, 0), rest(28, 0)});
+		// held while they struggle, then down on a knee with them
+		Key strangledDown = k(0, 0.25F, 26, 0, -0.9F, -0.2F, 0.1F, -0.9F, 0.2F, -0.1F, -0.55F, 0.45F, 0.45F, 0);
+		// Bowstring: the bow raised in both hands over their head, brought down in front of the throat, and pulled back
+		Key overHead = k(0, 0.0F, 0, 0, -2.7F, -0.3F, 0.2F, -2.7F, 0.3F, -0.2F, -0.1F, 0.1F, 0.25F, 0);
+		Key stringOn = k(0, 0.02F, 6, 0, -1.8F, -0.35F, 0.15F, -1.8F, 0.35F, -0.15F, -0.15F, 0.15F, 0.2F, 0);
+		Key stringPulled = k(0, 0.0F, -8, 0, -1.2F, -0.3F, 0.3F, -1.2F, 0.3F, -0.3F, -0.05F, 0.3F, 0.1F, 0);
+		KEYS.put(Finishers.Kind.S_BOWSTRING, new Key[] {
+			rest(0, 0), at(overHead, 7), at(stringOn, 11), at(stringPulled, 15), turned(stringPulled, 18, 6), turned(stringPulled, 21, -6),
+			turned(stringPulled, 24, 4), turned(stringPulled, 26, 0), at(strangledDown, 31), rest(36, 0)});
+		// Bolt Behind the Ear: the crossbow raised level in both hands, its head to the back of the skull, loosed, and lowered
+		Key boltAim = k(0, 0.02F, 4, 0, -1.55F, 0.05F, 0.0F, -1.45F, 0.55F, 0.0F, -0.1F, 0.1F, 0.15F, 0);
+		Key boltKick = k(0, 0.0F, 0, 0, -1.85F, 0.0F, 0.05F, -1.6F, 0.5F, 0.0F, -0.1F, 0.15F, 0.1F, 0);
+		KEYS.put(Finishers.Kind.S_BOLT, new Key[] {
+			rest(0, 0), at(boltAim, 7), at(boltAim, 14), at(boltKick, 16), at(boltAim, 19),
+			k(23, 0.2F, 20, 0, -0.8F, 0.0F, 0.05F, -0.8F, 0.4F, 0.0F, -0.5F, 0.4F, 0.45F, 0), rest(28, 0)});
+		// Butt Stroke: the gun turned about in both hands, raised, and the stock brought down on the back of the head
+		Key buttUp = k(0, 0.0F, -4, -6, -2.6F, -0.1F, 0.2F, -2.2F, 0.4F, -0.1F, -0.1F, 0.1F, 0.2F, 160);
+		Key buttDown = k(0, 0.12F, 22, 4, -1.1F, 0.0F, 0.05F, -1.05F, 0.35F, 0.0F, -0.45F, 0.35F, 0.45F, 160);
+		KEYS.put(Finishers.Kind.S_BUTT, new Key[] {
+			rest(0, 0), at(buttUp, 7), at(buttDown, 13), at(buttDown, 16),
+			k(21, 0.2F, 22, 0, -0.8F, 0.0F, 0.05F, -0.8F, 0.3F, 0.0F, -0.5F, 0.4F, 0.45F, 0), rest(26, 0)});
+		// Garrotte: the chain or the lash over their head and round the throat, the hands crossed behind the neck, hauled tight
+		Key lashOn = k(0, 0.02F, 6, 0, -1.8F, -0.3F, 0.15F, -1.8F, 0.3F, -0.15F, -0.15F, 0.15F, 0.2F, 0);
+		Key lashTight = k(0, 0.0F, -8, 0, -1.3F, 0.45F, 0.3F, -1.3F, -0.45F, -0.3F, -0.05F, 0.3F, 0.1F, 0);
+		KEYS.put(Finishers.Kind.S_GARROTTE, new Key[] {
+			rest(0, 0), at(overHead, 6), at(lashOn, 10), at(lashTight, 13), turned(lashTight, 16, 6), turned(lashTight, 19, -6),
+			turned(lashTight, 22, 0), at(strangledDown, 26), rest(30, 0)});
+		// Claws: the off hand on the shoulder, the claws reached round the right of the neck and drawn across the throat
+		Key clawSet = k(0, 0.05F, 8, -10, -1.65F, -0.6F, 0.2F, -1.3F, -0.35F, 0.0F, -0.15F, 0.15F, 0.2F, 0);
+		Key clawDrawn = k(0, 0.05F, 10, 14, -1.55F, 0.8F, 0.1F, -1.3F, -0.35F, 0.0F, -0.2F, 0.2F, 0.25F, 0);
+		KEYS.put(Finishers.Kind.S_CLAWS, new Key[] {
+			rest(0, 0), at(clawSet, 8), turned(clawSet, 13, -14), at(clawDrawn, 15), at(clawDrawn, 19),
+			k(23, 0.25F, 26, 0, -0.8F, 0.1F, 0.05F, -0.9F, -0.3F, 0.0F, -0.55F, 0.45F, 0.45F, 0), rest(28, 0)});
+		// Knuckles: the off hand on the shoulder, the fist drawn back high, and one hammer blow behind the ear
+		Key knuckleBack = k(0, 0.0F, -2, -12, -2.4F, -0.4F, 0.4F, -1.3F, -0.35F, 0.0F, -0.1F, 0.1F, 0.2F, 0);
+		Key knuckleIn = k(0, 0.08F, 16, 8, -1.3F, 0.25F, 0.05F, -1.25F, -0.3F, 0.0F, -0.35F, 0.3F, 0.4F, 0);
+		KEYS.put(Finishers.Kind.S_KNUCKLES, new Key[] {
+			rest(0, 0), at(knuckleBack, 7), at(knuckleIn, 13), at(knuckleIn, 16),
+			k(21, 0.25F, 26, 0, -0.8F, 0.1F, 0.05F, -0.9F, -0.3F, 0.0F, -0.55F, 0.45F, 0.45F, 0), rest(26, 0)});
 	}
 
 	/**
@@ -695,6 +878,9 @@ public final class FinisherPose {
 		Finishers.Kind kind = finish.type();
 		float t = finish.at(entity.level().getGameTime(), partialTicks);
 		Key[] keys = KEYS.get(kind);
+		if (kind == Finishers.Kind.Q_CHOKE) {
+			keys = CHOKE_HOLDS.getOrDefault(Finishers.holdFor(entity.getMainHandItem()), keys);
+		}
 		if (keys == null || t < 0.0F || t >= kind.length) {
 			state.setData(KEY, null);
 			return;
@@ -704,11 +890,8 @@ public final class FinisherPose {
 		if (body != null) {
 			// (0.15.146) the neck snap kneels to the head, not the middle; (0.17.181) so does the rock
 			// (0.20.100) and a future gun's shots stand over it
-			net.minecraft.world.phys.Vec3 at = (kind == Finishers.Kind.FIST || kind == Finishers.Kind.ROCK || kind == Finishers.Kind.Q_BLADE
-				|| kind == Finishers.Kind.STOMP || kind == Finishers.Kind.HEAD_SMASH
-				|| kind == Finishers.Kind.Q_GRIP || kind == Finishers.Kind.FUTURE_SHOT || kind == Finishers.Kind.FUTURE_BURST
-				|| kind == Finishers.Kind.FUTURE_AUTO || kind == Finishers.Kind.FUTURE_WILD) && body instanceof net.minecraft.world.entity.LivingEntity living
-				? Finishers.headAt(living) : body.position();
+			net.minecraft.world.phys.Vec3 at = body instanceof net.minecraft.world.entity.LivingEntity living
+				? Finishers.aimedAt(living, kind) : body.position();
 			double dx = at.x - entity.getX(), dz = at.z - entity.getZ();
 			// (a drop attack is astride them, on top: it keeps the way it came down facing, unless it landed off to one side)
 			if (!kind.drop() || dx * dx + dz * dz > DROP_TURN * DROP_TURN) {
@@ -719,8 +902,8 @@ public final class FinisherPose {
 			}
 			// (a step in, over the first few ticks, if they lie further off than the move reaches)
 			float in = Mth.clamp(t / 5.0F, 0.0F, 1.0F);
-			// (a stealth kill is done close behind them, a drop attack on top of them)
-			float reach = kind.drop() ? DROP_REACH : kind.stealth() ? STEALTH_REACH : kind.standing() ? STANDING_REACH : REACH;
+			// (a stealth kill is done close behind them, or at the head of one asleep; a drop attack on top of them)
+			float reach = Finishers.reach(kind);
 			step = Mth.clamp((float) Math.sqrt(dx * dx + dz * dz) - reach, 0.0F, STEP_MAX) * in * in * (3.0F - 2.0F * in);
 		}
 		state.walkAnimationSpeed = 0.0F;

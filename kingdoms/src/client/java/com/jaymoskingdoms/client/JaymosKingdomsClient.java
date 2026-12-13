@@ -170,6 +170,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.monsters.CorpseEatersClient.register();
 		com.jaymoskingdoms.client.monsters.BurrowImpsClient.register();
 		com.jaymoskingdoms.client.monsters.FrostGiantsClient.register();
+		com.jaymoskingdoms.client.soulslike.SoulsClient.register();
 		// (0.7.145) the Aether's Giants
 		com.jaymoskingdoms.client.remnants.GiantRenderer.register();
 		com.jaymoskingdoms.client.nightfall.NightfallClient.register();
@@ -216,6 +217,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		DialogueCinematic.register();
 		TalkBreak.register();
 		SpeechBubbles.register();
+		Earshot.register();
 		// (0.7.454) which Interact-page actions a villager offers
 		InteractActionsClient.register();
 		// 0.5.29: quest givers' screens, marks and the tracker
@@ -241,6 +243,9 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		SkillScreen.register();
 		// 0.7.220: players' job titles (over their heads and in the tab list)
 		JobTitles.register();
+		// Esc on character creation opens the pause menu, and the screen comes back after it (first, so the screen that
+		// was up comes back before the screens' own ticks open them anew)
+		CreationPause.register();
 		// 0.6.0: the class screen (on first joining, and after a Writ of Rebirth)
 		ClassScreen.register();
 		HeritageScreen.register();

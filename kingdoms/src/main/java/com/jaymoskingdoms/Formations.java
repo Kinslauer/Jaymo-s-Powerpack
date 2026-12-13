@@ -697,7 +697,7 @@ public final class Formations {
 	 * Where to stand for {@code place}: ground near its own height ({@link #HEIGHTS}; never up onto a roof), else
 	 * the nearest such spot along its rank ({@link #SHIFTS}), else {@code fallback}.
 	 */
-	private static Vec3 ground(ServerLevel level, Place place, Vec3 fallback) {
+	static Vec3 ground(ServerLevel level, Place place, Vec3 fallback) {
 		Vec3 along = new Vec3(-place.face().z, 0.0, place.face().x);
 		for (double s : SHIFTS) {
 			Vec3 p = place.at().add(along.scale(s));

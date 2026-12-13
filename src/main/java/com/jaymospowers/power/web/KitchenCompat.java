@@ -1002,6 +1002,8 @@ public final class KitchenCompat {
 
 	private static java.lang.reflect.@Nullable Method mobGrip, mobLetGo;
 	private static boolean gripLooked;
+	/** Whether the log already said Kitchen's grip is missing (once is enough). */
+	private static boolean gripMissingSaid;
 
 	private static void lookGrip() {
 		if (gripLooked) {
@@ -1032,11 +1034,18 @@ public final class KitchenCompat {
 		}
 		lookGrip();
 		if (mobGrip == null) {
+			if (!gripMissingSaid) {
+				gripMissingSaid = true;
+				com.jaymospowers.combat.GrabLog.LOG.info("[grab] powers: Kitchen's MobRagdolls.grip wasn't found, so grabbed mobs are held upright");
+			}
 			return false;
 		}
 		try {
 			return Boolean.TRUE.equals(mobGrip.invoke(null, mob, both, right.x, right.y, right.z, left.x, left.y, left.z));
 		} catch (ReflectiveOperationException | RuntimeException e) {
+			Throwable cause = e instanceof java.lang.reflect.InvocationTargetException ite && ite.getCause() != null ? ite.getCause() : e;
+			com.jaymospowers.combat.GrabLog.LOG.warn("[grab] powers: Kitchen's grip failed for {}, so it's held upright",
+				com.jaymospowers.combat.GrabLog.who(mob), cause);
 			return false;
 		}
 	}
@@ -1084,6 +1093,36 @@ public final class KitchenCompat {
 			return Boolean.TRUE.equals(mobKnockedBack.invoke(null, mob, vx, vy, vz));
 		} catch (ReflectiveOperationException | RuntimeException e) {
 			return false;
+		}
+	}
+
+	private static java.lang.reflect.@Nullable Method mobHeavyBlow;
+	private static boolean heavyBlowLooked;
+
+	/**
+	 * A player's heavy blow is about to land on {@code mob} (Kitchen's {@code MobRagdolls.heavyBlow}): Kitchen's big-hit floor
+	 * leaves it alone, and the heavy decides itself whether it goes limp ({@code combat.HeavyBlows}). Nothing with a Kitchen
+	 * too old to have it.
+	 */
+	public static void heavyBlow(net.minecraft.world.entity.Mob mob) {
+		if (!LOADED) {
+			return;
+		}
+		if (!heavyBlowLooked) {
+			heavyBlowLooked = true;
+			try {
+				mobHeavyBlow = Class.forName("com.jaymoskitchen.ragdoll.MobRagdolls").getMethod("heavyBlow", net.minecraft.world.entity.Mob.class);
+			} catch (ReflectiveOperationException | LinkageError e) {
+				mobHeavyBlow = null;
+			}
+		}
+		if (mobHeavyBlow == null) {
+			return;
+		}
+		try {
+			mobHeavyBlow.invoke(null, mob);
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			mobHeavyBlow = null;
 		}
 	}
 

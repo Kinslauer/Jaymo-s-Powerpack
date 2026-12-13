@@ -54,9 +54,15 @@ final class JournalScreen extends Screen {
 	static final int DEFAULT_ZOOM = 2;
 	static final int COLOR_TEXT = Ui.TEXT, COLOR_DIM = Ui.DIM, COLOR_ROYAL = 0xFFFF6A50, COLOR_GOLD = Ui.GOLD, COLOR_DONE = 0xFF66EE66,
 		COLOR_PARCHMENT = Ui.PAPER, COLOR_HATED = 0xFFE04040;
-	static final int QUESTS = 0, MAP = 1, REPUTATION = 2, STORIES = 3, PAST = 4, CASEBOOK = 5, PEOPLE = 6, PLACES = 7, SECRETS = 8, BESTIARY = 9;
-	/** The pages' tabs, in order; the first three have their icons in {@link #TAB_ICONS}, the rest show an item. */
-	private static final String[] TABS = {"quests", "map", "reputation", "stories", "past", "casebook", "people", "places", "secrets", "bestiary"};
+	static final int QUESTS = 0, MAP = 1, REPUTATION = 2, STORIES = 3, PAST = 4, CASEBOOK = 5, PEOPLE = 6, PLACES = 7, SECRETS = 8, BESTIARY = 9,
+		POWERS = 10;
+	/**
+	 * The pages' tabs, in order; the first three have their icons in {@link #TAB_ICONS}, the rest show an item. (Andy's power
+	 * guide picks) With Jaymo's Powers, a last page: the power guide ({@link PowersGuide}).
+	 */
+	private static final String[] TABS = PowersGuide.PRESENT
+		? new String[] {"quests", "map", "reputation", "stories", "past", "casebook", "people", "places", "secrets", "bestiary", "powers"}
+		: new String[] {"quests", "map", "reputation", "stories", "past", "casebook", "people", "places", "secrets", "bestiary"};
 	/** A tab shown by its icon alone (when the names don't all fit, every tab but the open one): its width (px). */
 	static final int TAB_ICON_W = 24;
 	/** A tab's width beside its name (icon and edges), the gap between two tabs, and the size of a quest's pin (px). */
@@ -280,6 +286,9 @@ final class JournalScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+		if (page == POWERS) {
+			return PowersGuide.scroll((int)x, (int)y, scrollY);
+		}
 		if (page == MAP) {
 			if (scrollY != 0 && xaeroWidth() <= 0) {
 				zoom(scrollY > 0 ? -1 : 1);
@@ -345,6 +354,9 @@ final class JournalScreen extends Screen {
 				return true;
 			}
 		}
+		if (page == POWERS && PowersGuide.click(mouseX, mouseY)) {
+			return true;
+		}
 		if (page == CASEBOOK && casebookClick(mouseX, mouseY)) {
 			click();
 			return true;
@@ -385,6 +397,7 @@ final class JournalScreen extends Screen {
 				yield Component.translatable("journal.jaymoskingdoms.sub.stories", open, book.stories().size() - open);
 			}
 			case PAST -> Component.translatable("journal.jaymoskingdoms.sub.past", book.past().size());
+			case POWERS -> Component.translatable("journal.jaymoskingdoms.sub.powers");
 			case CASEBOOK -> Component.translatable("journal.jaymoskingdoms.sub.casebook", JournalClient.casebook.clues().size(), JournalClient.casebook.faces().size());
 			case PEOPLE, PLACES, SECRETS, BESTIARY -> Component.translatable("journal.jaymoskingdoms.sub." + TABS[page], notes().size());
 			default -> Component.translatable("journal.jaymoskingdoms.sub.quests", book.entries().size());
@@ -400,6 +413,7 @@ final class JournalScreen extends Screen {
 			case PAST -> past(graphics, x, bodyTop, mouseX, mouseY);
 			case CASEBOOK -> casebook(graphics, x, bodyTop, mouseX, mouseY);
 			case PEOPLE, PLACES, SECRETS, BESTIARY -> crumbs(graphics, x, bodyTop, mouseX, mouseY);
+			case POWERS -> PowersGuide.draw(graphics, x + 6, bodyTop - 1, w - 12, panelH() - FOOTER - BODY_Y - 2, mouseX, mouseY);
 			default -> quests(graphics, x, bodyTop, mouseX, mouseY);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
@@ -437,6 +451,7 @@ final class JournalScreen extends Screen {
 			case PLACES -> Items.COMPASS;
 			case SECRETS -> Items.PAPER;
 			case BESTIARY -> Items.FISHING_ROD;
+			case POWERS -> Items.NETHER_STAR;
 			default -> Items.CLOCK;
 		});
 	}

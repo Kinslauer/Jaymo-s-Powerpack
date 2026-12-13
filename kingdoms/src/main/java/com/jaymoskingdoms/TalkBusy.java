@@ -197,8 +197,11 @@ public final class TalkBusy {
 		return Component.literal((kind.matches("^[aeiou].*") ? "an " : "a ") + kind);
 	}
 
-	/** What one of the people is, in a word: "guard", "soldier", their trade, else what they are ("villager", "orc"). */
+	/** What one of the people is, in a word: "cultist" (the Cordon), "guard", "soldier", their trade, else what they are ("villager", "orc"). */
 	private static String role(net.minecraft.world.entity.Mob m) {
+		if (CordonMen.rank(m) != null) {
+			return "cultist";
+		}
 		if (Downed.isGuard(m) || m instanceof PathfinderMob pm && McaCompat.isGuard(pm)) {
 			return "guard";
 		}
@@ -231,8 +234,23 @@ public final class TalkBusy {
 
 	/** Whether {@code mob} is busy with something that can't wait (as {@link #why} has it, with anyone at all). */
 	static boolean occupied(PathfinderMob mob) {
+		return McaCompat.busy(mob) || busyElse(mob);
+	}
+
+	/**
+	 * Whether {@code mob} is busy with something that can't wait, for {@code player}: {@link #occupied}, less an MCA talk with
+	 * {@code player} themselves. Andy (2026-12-12): Antagonize and Mock on the talk wheel did nothing to the villager he was
+	 * talking to, as their talk with him counted as keeping them busy (and {@link #why} has no reason for that, so not even
+	 * the busy line came).
+	 */
+	static boolean occupied(PathfinderMob mob, ServerPlayer player) {
+		return McaCompat.busy(mob) && !McaCompat.interactingWith(mob, player) || busyElse(mob);
+	}
+
+	/** {@link #occupied} but for an MCA talk. */
+	private static boolean busyElse(PathfinderMob mob) {
 		return fighting(mob) || Duels.busy(mob.getUUID()) || GuardDrills.busy(mob.getUUID()) || SpiritBarrage.busy(mob)
-			|| McaCompat.busy(mob) || FieldMedics.busy(mob) || Downed.helping(mob) || Bearers.busy(mob) || Undertakers.busy(mob) || Gravediggers.busy(mob)
+			|| FieldMedics.busy(mob) || Downed.helping(mob) || Bearers.busy(mob) || Undertakers.busy(mob) || Gravediggers.busy(mob)
 			|| RoyalRemains.busy(mob) || Arrests.busy(mob) || Unmasking.busy(mob) || Grapples.busy(mob) || Looters.busy(mob)
 			|| Scavengers.busy(mob);
 	}

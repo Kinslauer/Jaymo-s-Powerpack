@@ -253,6 +253,28 @@ public final class Meditate {
 		return true;
 	}
 
+	/**
+	 * (Katana, Kinslauer's pick 2026-12-12) Whether {@code player} sits in seiza: meditating on the ground (not on a seat)
+	 * with a katana in hand ({@code KatanaForms.isKatana}); a swing from it is the front kneeling form.
+	 */
+	public static boolean seiza(Player player) {
+		State state = of(player);
+		return state != null && state.kind() == MEDITATING && !state.seated()
+			&& com.jaymospowers.combat.KatanaForms.isKatana(player.getMainHandItem());
+	}
+
+	/** Breaks off {@code player}'s meditation as a hit would (a draw from seiza): up, and {@link #HURT_BREAK} before settling again. */
+	public static void breakOff(ServerPlayer player) {
+		UUID id = player.getUUID();
+		LOOKING_DOWN.remove(id);
+		if (HELD.contains(id) || SITTING.remove(id)) {
+			BROKEN_UNTIL.put(id, player.level().getGameTime() + HURT_BREAK);
+			SEATED.remove(id);
+			SNEAKING.remove(id);
+			stop(player);
+		}
+	}
+
 	/** Stands {@code player} up, if they sit (off the Tinkerer's table). */
 	public static void standUp(ServerPlayer player) {
 		if (sitting(player)) {

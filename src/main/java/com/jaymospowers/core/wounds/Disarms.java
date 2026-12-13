@@ -68,6 +68,14 @@ public final class Disarms {
 		}
 	}
 
+	/**
+	 * A blow to the hand (a Kendo kote): as a blow to the arm that holds {@code victim}'s main weapon, whatever part the
+	 * blow itself landed on, so it can knock that weapon loose. Its cooldown is the same as any disarm's.
+	 */
+	public static void handBlow(LivingEntity victim, DamageSource source, float loss) {
+		onHit(victim, source, victim.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT ? BodyPart.LEFT_ARM : BodyPart.RIGHT_ARM, loss);
+	}
+
 	/** The chance a blow of {@code loss} on {@code arm} of {@code victim} loosens what its hand holds. */
 	public static float chance(LivingEntity victim, BodyPart arm, float loss) {
 		float chance = Math.min(MOST, BASE + (loss - MIN_DAMAGE) * PER_DAMAGE);

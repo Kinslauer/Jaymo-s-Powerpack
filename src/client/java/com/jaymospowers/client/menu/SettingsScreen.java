@@ -177,7 +177,8 @@ public class SettingsScreen extends Screen {
 		if ((left || right) && my >= listTop() && my < listTop() + listHeight()) {
 			int y = listTop() - this.scroll;
 			for (Line l : lines()) {
-				if (l.setting() != null && my >= y && my < y + ROW_H && mx >= left() + 8 && mx < left() + pageW() - 10) {
+				// only the setting's own button changes it, so a stray click on its row (as on Low-end, 2026-12-11) does nothing
+				if (l.setting() != null && UiStyle.over(mx, my, valueX(), y + 1, VALUE_W, ROW_H - 3)) {
 					press(l.setting(), right ? -1 : 1);
 					return true;
 				}

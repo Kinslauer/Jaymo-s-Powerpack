@@ -148,7 +148,7 @@ public final class GuardKeyClient {
 			return true;
 		}
 		if (com.jaymospowers.power.arsenal.ArsenalLeaning.ownsGuardKey(player)) {
-			// the Arsenal's one stance button: the relic's art, the charged shot, the rift step, the rift arms
+			// the Arsenal's one stance button: the charged shot, the rift step, the rift arms (never in Close, where F guards)
 			return true;
 		}
 		return DarktidePower.has(player) && DarktideWeapons.canGuard(player);
@@ -192,11 +192,9 @@ public final class GuardKeyClient {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.guard_retry", key.getTranslatedKeyMessage()));
 			retryHintShown = true;
 		}
-		// the Arsenal's Close stance (its F is the relic's art): right click raises what's in hand instead (Andy, 2026-12-03)
-		boolean closeGuard = minecraft.options.keyUse.isDown() && com.jaymospowers.power.arsenal.ArsenalLeaning.close(player) && GuardKey.guards(player);
 		// (Kingdoms' spirit-stands b6) with a mana spirit out F is its guard, in combat mode too
 		boolean held = (down() && !waitRelease && (!ComboClashClient.active() || GuardKey.guards(player) || com.jaymospowers.compat.KingdomsCompat.spiritOut(player))
-			&& !powerOwns(player) || closeGuard)
+			&& !powerOwns(player))
 			&& minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()
 			// (a bash charging lets the guard down for its wind-up, and a kick for its recovery: BashClient)
 			&& !BashClient.guardDown();

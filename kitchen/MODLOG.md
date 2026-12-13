@@ -4250,3 +4250,329 @@ For players who prefer vanilla combat (Andy's picks, 2026-12-11). Each player go
 - **Feints**: a veteran turns the blade only while the motes are still gathering; the old shape's motes scatter and the new one gathers. A solid shape is always the real line.
 - Classes: `pw/combat/AttackTells` (`Shape` particle, timings, feints), client `pw/client/combat/TellShapeParticle` (new), `TellGlintParticle` (registers it, clears it on a called-off blow). Texture `particle/tell/tell_mote.png`.
 - Built in CI only; not played. Vanilla+ needs the 26.4 jar and a pack bump after this merges.
+
+## 0.8.72 (2026-12-12): Corpse controls in Vanilla+: tap drags, hold lifts, sneak + right-click sets it down (#3237)
+
+- Andy (Vanilla+, 2026-12-12): "a single tap right click should drag whatever corpse, holding right click from there charges up the heave, and shift right click should set it down where you are looking, telling you if it is to heavy to do so, then a right click hold lifts into the hands and the same throw/ drop mechanics".
+- Only without Jaymo's Powers' body menu (Vanilla+). In the Powers pack a tap still opens the body menu and a hold still drags.
+- A lying body, empty hand: a right-click let go before it's a hold (under 0.8s) takes hold of it the moment it's let go (timed on the client, `TapBody`): dragged, a small one taken up by the neck. A hold of 0.8s lifts it into the arms; one too big for you is dragged instead and you're told. A grown small bird you could eat raw is still eaten on the tap. Sneak + a tap still opens the loot screen. A quick second tap on the body you just took lets it go and opens its loot screen (not a carcass).
+- Dragging: right-click held still charges the heave; sneak + right-click on a block sets it down there (swung over onto it), or tells you it's too heavy and keeps it in your hand; at the air it's laid down where it lies. Left-click still lets go. Carrying: unchanged (right-click sets down or drops, sneak + hold throws).
+- Before, a tap looted (arrows first) and the tap on a carcass started raw eating or gave a hint; arrows now come out from the loot screen.
+- `corpse.CorpseEntity` (`tapTake`, `doubleTapped`, `takeUp`, `setDownFromDrag`, `takeHoldTick`, `tickPress`), `net.Payloads.TapBody`, client `LootGesture`, `MinecraftUseMixin`. New lang part `drag_tap.json`.
+- Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.8.73 (2026-12-12): Executions show your weapon in your hand (#3236)
+
+- Andy (Vanilla+, clip 2026-12-11 23-28-18): an execution "didn't show the weapon in my hand". His arm swung up empty while the axe stayed low by his hip, and it came back to his hand only at the end.
+- The combat-mode stance clip kept playing under the execution. The weapon followed the stance's arm while the arm you see followed the execution, so the two split apart.
+- Now no stance or swing clip plays during an execution, so the weapon moves with the arm.
+
+## 0.8.74 (2026-12-12): Grab a wall in midair with Space or right-click, from a longer fall, and out of the water (#3243)
+
+- Andy (2026-12-12): "can you make the wall climb activate while pressing or holding space in midair on the wall, or also right click so its consistent with climbing? i cant get onto the boat reliably after falling or jumping off". His picks:
+- **Space**: in the air, pressing or holding Jump at a tall wall you face grabs it, with or without forward (it took forward + Jump). Holding Jump from the jump grabs as soon as you're close enough. With Freerunner 2, the kick off the wall ahead now takes Back, A or D held with Jump; a wall beside you still kicks with Jump alone. Jump also catches a ledge you face as forward does (not with A or D held alone).
+- **Right-click** (empty hands, everyone in Vanilla+): grabs the wall rising or falling (it grabbed only while rising; falling it was always the wall slide). Falling too fast to grab, it slides you down the wall first and grabs once you're slow enough. Sneak + right-click only slides, as does right-click at glass, ice or leaves, or once the grip is spent.
+- **Falls**: a wall can be grabbed from a fall of about 6 blocks (it was about 3), `Freerun#CLING_CATCH_FALL` 0.6 to 0.9. The pole grab uses the same limit.
+- **From the water**: treading water at the foot of a wall that rises over your head, Space or right-click held pulls you up out of the water against it, and you grab it once clear (three ticks out of the water, so the server sees you dry). Lower edges are still the ledge grab's.
+- `pw.client.freerun.FreerunClient#tryStart`, `#waterClimb`, `Freerun#canClimbFromWater`, `LedgeClient#tryGrab`.
+- Vanilla+ only: Kitchen's freerunning, which runs only without Jaymo's Powers (Powers has the same change for Reason).
+- Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.8.75 (2026-12-12): The crosshair cue's dots form the blow's arrow (Vanilla+) (#3252)
+
+- **Crosshair cue**: Andy (2026-12-12): "I also need the arrow to form from the existing indicator particles near the crosshair". The five dots that close on the crosshair for an incoming blow now gather into the same shape as the motes beside the mob's star: an up arrow for a high blow, a down arrow for a low one, a straight line across for the middle. They gather as the motes do and set with them, upright, on the side the blow comes from, a little further out than the arc so they clear the crosshair. Colours, gold window, pulse and ring are unchanged. A feint re-forms them into the new line's shape. A blow with no shape (a player's swing) keeps the arc.
+- Classes: client `pw/client/combat/IncomingBlowsClient` (shapes), `TellShapeParticle` (`line`, `formed`).
+- Built in CI only; not played. Vanilla+ needs the 26.4 jar and a pack bump after this merges.
+
+## 0.8.76 (2026-12-12): Vanilla+ carry action card; sneak + tap right-click searches a body you hold (#3253)
+
+- Andy (Vanilla+, 2026-12-12): "when carrying anything, the possible actions should show like they do in reason, and a shift right click while dragging or lifting should open the inventory too"; his pick for the shared input: "Tap opens, hold places".
+- Only without Jaymo's Powers' body menu (Vanilla+). The Powers pack keeps its own hint card and inputs.
+- Dragging or carrying a body shows a card in the top right (client `corpse.CarryCard`, drawn like Powers' TipCard): a gold title, then the actions one to a line, wrapped. It comes up when you take hold (or switch from dragging to carrying), stays 9s and fades. The long "Dragging it..." action-bar line is no longer sent there.
+- Sneak + right-click on a body you drag or carry is timed (client `corpse.SneakPressClient`): let go within 0.4s, it lets go of the body and opens its inventory (`TapBody` second tap, `CorpseEntity#doubleTapped`); held 0.4s, a dragged one is set down where you look (as before) and a carried one's throw winds up (as before, from 0.4s in). A hand-sized body held by the neck, or a carcass, isn't let go by the tap.
+- `MinecraftUseMixin`, `CorpseEntity` (`drag`, `doubleTapped`), new lang part `carry_card.json`; `drag_tap.json` loses `dragging_tap`.
+- Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.8.77 (2026-12-12): Vanilla+ guard: every raise starts in the middle, and the middle stops everything for wind (#3254)
+
+- **Every raise starts in the middle.** Pressing F always brings the guard up on the middle line, whatever line it was on last time, so you never have to scroll back to it: let go and press F again for a middle block. F + scroll still steps it high or low while it's up.
+- **The middle guard stops every blow from the front whole**, high, middle or low, and arrows too. Each blow it stops costs wind (the sprint bar): half a point of wind per point of damage, at least half a point, with Iron Guard 0.35 a point (a full bar is 20; a zombie's 3 costs 1.5). A shield still costs no wind.
+- **Out of wind, the guard drops.** The blow that empties your wind is still stopped, then the guard breaks (the old guard-break stagger) and stays down while you're winded, until the wind is back to a quarter. Sprinting yourself winded holds a weapon's guard down the same way.
+- **Raised bare fists** are a middle guard now: they stop the blow whole for wind instead of letting half through, and stay down while you're winded.
+- **High and low keep their bonuses**: the covered line is stopped whole with a longer parry window, a shield's matching block repels, and the open line still gets through.
+- **Every parry plays the clash's burst** (Andy's clip at 23 s, a clash won bare-handed): the black-and-white frame with the orange ring round the crosshair, and the clash's bigger sparks and ring. Before, only a perfect parry, a clash won or a finisher got the frame. Fists caught on the raise show it too.
+- Classes: pw/combat/GuardStances (`MIDDLE_SHARE`, `blocked`), Guard (`BLOCK_WIND_PER_DAMAGE`, `IRON_GUARD_WIND`, `BLOCK_WIND_MIN`, `windLocked`, out-of-wind break at tick end), GuardKey (fresh press resets the stance, no raise while wind-locked), BareGuard, climate/Stamina (`guard`), client GuardKeyClient, FieryFeedback (parry cue).
+- Not compiled here (the cloud can't reach Fabric's maven); not played.
+
+## 0.8.78 (2026-12-12): Vanilla+ guard: blows at the edge of the guard cost wind too (#3259)
+
+- **Edge blows pay wind.** The guard stops blows from up to 90 degrees either side of where you face, but only charged wind for blows within 75 degrees, so a blow from the side of the guard was stopped for free. Every blow the guard stops now costs wind. Blows past 75 degrees still can't be parried (as before), only blocked.
+- Classes: pw/combat/Guard (`met`: wind checked out to `GUARD_ANGLE`, parry only inside `PARRY_ANGLE`).
+- Built by the PR checks; not played.
+
+## 0.8.79 (2026-12-12): Executions: Shift + attack, the scene only for the last foe (#3271)
+
+- **Shift + M1**: executions are combat mode's in Vanilla+, so each one now wants Sneak held with the press of attack, and begins on the press (the short hold that told a tap from an execution is gone). A click at someone down without Sneak is the string's blow, held a heavy, as at anyone (FinisherClient, CombatModeClient).
+- **The scene for the last foe only**: the execution camera (cuts, black bars, cleared HUD) plays only when no other foe is left in the fight: no other living mob within 24 blocks that is after a player, traded blows with you in the last 5 s, or is a hostile within 10 blocks (foes still downed count). Others play in the usual view (Finishers#lastInFight, Finish#film).
+- Not built here (Fabric's maven unreachable from the session); the PR checks build it. Not played.
+
+## 0.8.80 (2026-12-12): red blows can be parried with tight timing; gunshots go through guards (#3269)
+
+- **Red blows parry with precise timing** (Vanilla+, as in Powers): a red-glint blow is no longer block-only. Raise the
+  weapon guard or shield just as it lands (no more than 2 ticks before untrained, up to 4 at Keen Timing 3, no lock-on
+  bonus) and it's a perfect parry; raised earlier it's blocked as before. Gun shots and the auto parry still never parry
+  it (`pw.combat.Guard.RED_PARRY_TICKS`, `Guard.timing`).
+- **Gunshots are unblockable**: a gun's ball or bullet (and a gunman's hitscan shot) now goes through a raised weapon
+  guard or shield whole, on players and mobs, and costs nothing to hold. The guard isn't knocked aside: it stays up for
+  the next blow (`Guard.shot(DamageSource)`, `Guard.knockAside`). Power guards are unchanged.
+- Built; not played.
+
+## 0.8.81 (2026-12-12): Tie hair gesture on the ] wheel (Vanilla+) (#3270)
+
+- **Tie hair**: the same new gesture as Jaymo's Powers' on Vanilla+'s ] wheel (Gestures slice, between Stomp and Expressions; Vanilla+'s wheel has no Utility slice, so it stays there): both hands up behind the head, the hair gathered, a tie looped round it and pulled snug, the head dipped for it. About 2.8 seconds, a soft rustle, seen by everyone, repeated by a tap of ].
+- Classes: `pw.core.Emotes` (`TIE_HAIR`, `LAST`; the emote end times now run to `LAST`), `pw.client.EmotePose#tieHair`, `pw.client.ActionWheelScreen` (slot `tie_hair`), `pw.client.EmoteFirstPerson` (doc only); lang `wheel.json`.
+- Built by the PR checks only; not played.
+
+## 0.8.82 (2026-12-12): getup options for players - dodge to your feet, guard, rising kicks (#3272)
+
+- **Getting up your way**: Andy, "our tekken getup option work should extend to players too ... it should actually let me roll straight to my feet, and the other options as well". Knocked down, once you've about stopped tumbling (or early in the rise), a player now picks how they get up, the same ground options downed NPCs have:
+  - **Dodge to your feet**: the Dodge key (Alt). Andy, "the alt dodge should be what plays so it doesnt overlap": it stands you up at once, with no rise, and the pack's own dodge plays from your feet (Kitchen's in Vanilla+, Jaymo's Powers' in Reason). Works part way up too.
+  - **Up behind the guard**: the Guard key (F; Andy, "our guard is F in reason"). A quicker rise turning to face where you look, arms up; blows from the front are turned aside while you rise.
+  - **Rising middle kick**: Use (right click; Andy, "move middle kicks to right click now"). Up onto one knee, stood, then a front kick: a shove back, and into a raised shield it knocks the shield aside.
+  - **Rising low kick**: Shift + Attack. From one knee, a sweep at the shins that can take a foe's legs out (as often as any sweep floors them), else slows them.
+  - **Spring kick**: Jump. A kip up off your back kicking out, the strongest blow, but into a raised shield it leaves you slowed and open.
+  - **Stay down**: hold Back (S) to keep lying there (until the longest limp). Back + Attack is a toe kick from the floor that can sweep whoever is over you; into a shield it leaves you open a moment.
+  - Shift alone still hurries the plain rise. A press while still tumbling is kept and used once you've stopped.
+- Drawn the same in first and third person and for everyone else (the rise is synced as before, with the option and its way added).
+- Classes: `GetUp` (Rise option and way, `choose`, `STAND`, kicks landing from the tick), new `RiseMoves` (the blows, the guard, the floor kick, receivers), `RagdollNet` (`Choose`, `FloorKick`), client `LimpController` (the keys, the stand for the dodge), `RisePose` (`chooseLocal`, `standLocal`), new `OptionPose` (the poses).
+- Not built locally (the Fabric maven was out of reach), so the PR checks are the compile test. Not played.
+
+## 0.8.83 (2026-12-12): grab debug logging - [grab] log lines for a mob that vanishes from your hands (#3276)
+
+- **Nothing changes in play.** A grabbed mob that went missing in the hands (Dec 11 clip) left nothing in the log, so the
+  grab now writes `[grab]` lines (logger `jaymoskitchen-grab`) to find where it goes next time.
+- **Server**: `Seize.take` logs who grabs what, both positions and the distance; `MobRagdolls.grip` logs where the limp
+  body starts against your hands; `MobRagdolls.write` logs a held mob moving more than 1.5 blocks in one tick;
+  `MobRagdolls.tick` and `Seize` log why a hold or limp ends (slipped out, downed, water, lava, riding, body broke,
+  holder or mob gone); an unload of a limp mob logs its removal reason.
+- **Client**: `ClientRagdolls.put` logs the first pose it gets for a mob's ragdoll (and where its middle is against the
+  mob), a pose dropped for a rig size mismatch, and once per ragdoll a body drawn more than 3 blocks from its mob; an
+  unload of a limp mob logs on the client too.
+- New `GrabDebug` holds the logger and the formatting.
+- Built; not played.
+
+## 0.8.84 (2026-12-12): Wound hit sounds play in Kitchen; no parried packet warnings in the client log (#3275)
+
+- **Wound sounds**: a blow that hits bone, metal, slime or flesh, a limb breaking and a disarm now play their sounds in
+  Kitchen (Vanilla+), with subtitles. Kitchen named these sounds but its `sounds.json` never listed them, so the client
+  logged "Unable to play unknown or empty soundEvent: jaymoskitchen:wound.hit.bone" and played nothing. They point at the
+  same vanilla sounds as Powers' copies.
+- **Parried packet**: a parry no longer sends the old cue packet that no client handles, so the client log stops
+  showing "Unknown custom packet payload: jaymoskitchen:parried" on every parry. Parry effects are unchanged; the
+  `Guard.PARRIED` event still fires.
+- Classes: `pw/combat/Guard` (`cue`), `sounds.json`, lang part `wound_sounds.json`.
+- Not built locally (CI builds it); not played.
+
+## 0.8.85 (2026-12-12): weapon stances from the manuals, dual wielding, blocks that bounce off into a bind (#3274)
+
+- **Stances**: daggers, claws, axes, maces, staves, polearms and spears get their own guard and ready pose from the fighting manuals (Fiore, Liechtenauer, Meyer, Silver, Le Jeu de la Hache, Hurstwic), as do two hands on an axe or mace, one hand on a polearm, and a pair. Swords, rapiers and fists keep Fiery's.
+- **Dual wielding**: any two one-handed weapons pair. The Grip switch on a dagger, claw or fists with the off hand empty takes a partner from the inventory; switching again puts it back. In the string, a pair's off hand throws every other blow but the last (the swing mirrored), landing for 0.8 of the main hand's scaled by the two weapons' damage.
+- **Blocked blows**: a blow turned by a guard bounces off wide, the attacker twisting back to guard (first person: flung out, and the blocker's guard jolted). The next string blow soon after comes out of the bind as a technique (Zwerchhau, Krumphau, Schielhau, Mordhau, axe hook, crown blow, butt strike, dagger over the arm, off-hand cut), 1.15 times as hard.
+- **Saved stances** (Andy, 2026-12-12): a Stances slot on the ] wheel beside Strings opens a small wheel of four stances. Click an empty one to save your strings into it, a saved one to fight in its strings (mid fight too), Shift+click to save over one. With Stances picked last, a tap of ] goes to the next saved stance. Stances outlast a death, and the one worn last comes back with you.
+- **Stance idles and transitions** (Andy, 2026-12-12): the eleven weapon stances breathe at rest, draw a 0.15 s windup over the first blow of a string (the blow lands when it always did), and recover from the follow-through over 0.4 s after each blow. Classes: client/combat/StanceMotion, FieryCombatClient, FieryAnimations. Not seen in game.
+- Classes: combat/StringStances, client/combat/StanceWheelScreen, ActionWheelScreen, combat/DualWield, combat/Bind, Grip, Armed, CombatMode (Shown carries the off hand), StringMoves (the techniques, never offered as picks), FieryCombat, GuardRiposteMixin; client FieryCombatClient, BlockJolt, FirstPersonCombatStance, FieryFeedback.
+- Built by the PR checks only; not played.
+
+## 0.8.86 (2026-12-12): Executions keep the weapon in the hand that swings it (#3277)
+
+- **Executions (Vanilla+)**: the weapon now stays in your hand through an execution. Before, the arm went up for the
+  wind-up and came down empty while the weapon stayed down by your hip, where the plain standing arm holds it (Andy's
+  clip: an iron axe on a downed zombie, under the execution camera).
+- Cause: the held item is placed by a render layer from the arm as the renderer animates it just before the layers, and
+  Kitchen laid its combat poses only later, when the body is drawn. Reason (Powers) has laid them at both points since
+  `PoseLayersLivingEntityRendererMixin`; the Vanilla+ port of executions (#3111) didn't bring that pass.
+- New `CombatPoses` (grapple, finisher, guard line, armed stance, attention, flinch over a stance) laid at both points:
+  `ArmedModelFeatureRendererMixin` (as before) and the new `PoseLayersLivingEntityRendererMixin`. So a weapon held in a
+  fighting stance, a guard or a grapple blow follows the arm too, for players and armed mobs.
+- Built in CI; not played.
+
+## 0.8.87 (2026-12-12): A mob knocked onto a step gets up on the step, with its hitbox on its body (#3279)
+
+- Seen in a Vanilla+ clip (2026-12-12): a husk knocked up and back onto a one-block step lay on top of it while its hitbox stayed on the ground below, then stood up at the foot of the step with its body drawn half inside the step's side.
+- The cause: while a mob lies limp it is put under its body's middle but at the height of its lowest point, and gets up from there. Draped over a step's edge, the torso lies on top and the legs hang down the side, so the lowest point is the foot of the step, and the get-up's lift (at most 0.6) couldn't reach the step's top a block up.
+- Now the mob is put, limp and getting up, on top of what its torso lies on: the floor is looked for from its lowest point up to 0.6 over its torso's underside (`RagdollBody.torsoBottom`). A wall it only lies beside is still out of reach, so it isn't lifted onto one.
+- `ragdoll.MobRagdolls` (`write`, `getUp`, `standY`), `ragdoll.RagdollBody` (`torsoBottom`). Server side; players weren't affected. New check in `tools/ragdoll_sim/RagdollSimCheck` ("Thrown onto a step").
+- The other thing in the clip, a husk drawn under flat grass for about a second while its hitbox stood on top, isn't changed here: the server code doesn't explain it, and the clip was recorded minutes before the earlier floor fix (#3233) was merged, so it may be gone already.
+- Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.8.88 (2026-12-12): own parries for the newer stances (#3281)
+
+- **Parries**: dagger, claw, axe, mace, hammer, staff, halberd, poleaxe, spear, one-handed polearm and pairs each have two parries of their own instead of borrowing the sword's, and a parry plays from the stance you hold. `FieryCombatClient`.
+- **Shield stances**: with a shield in the off hand and a dagger, sword, axe, mace or hammer, or a polearm in one hand, you take a shield stance, raised to the eyes when you block, instead of vanilla's blocking arm. `FieryCombatClient.shield`.
+- **Guard lines**: a raised guard looks different on the high, middle and low line, for every stance and shield stance. `FieryCombatClient.line`.
+- Built by the PR checks only; not played.
+
+## 0.8.89 (2026-12-12): every key struggles out of a grapple or an execution (#3288)
+
+- **Held in a grapple or being executed**: jump, sneak, any walk key and a swing at nothing now all count as a heave, not just Sneak. A swing that lands on someone is still a blow. The hold still counts heaves at its own pace.
+- Classes: client `StruggleKeys` (new), `GrappleClient`, `FinisherClient`, `KitchenCombatClient`.
+- Built; not played.
+
+## 0.8.90 (2026-12-12): Hellish Quart picks: the beat, the hand check, the leg slip, the leap-back thrust, afterblows (#3291)
+
+- **The beat** (combat mode): armed, hold F and tap attack at an armed foe just past shove reach (about 2.4 to 4 blocks): you knock their blade aside. Their guard opens for a second, and a blow they had started is knocked off its line. 2 feathers, a second between beats. Closer than that, the tap is still the shove. Veteran NPCs beat your blade now and then and follow with a blow. `Beat`, `Bash`.
+- **The hand check**: armed, a shove at an armed foe inside about 1.7 blocks now pushes their sword hand aside instead of a pommel strike. Their guard opens for a little over a second, and an NPC can't strike while you hold the hand (up to 24 ticks). A dodge back breaks free; a veteran steps out of it now and then. NPC shoves do it to you too. Further out, and unarmed, the shove is as before. `Beat`, `Shove`.
+- **The leg slip** (combat mode): start a blow with back held, and a blow at your legs coming in during the next 8 ticks misses as you draw the leg back. Your next blow at that foe lands 25% harder. Veteran NPCs slip your low blows about a third of the time and answer at once. `Footwork`, `Blows`.
+- **The leap-back thrust** (combat mode): attack within 8 ticks of a dodge back, weapon in hand and on the ground: the lunge comes out as a thrust whatever the weapon, carried 2 blocks further than the forward lunge. `Footwork`, `DashAttack`, `CombatMode`.
+- **Afterblows**: a blow in its last 6 ticks before landing still lands if its thrower is killed or goes down, for players and for mobs' wound-up blows. `Afterblow`, `AttackTells`, `CombatMode`.
+- Built by the PR checks only; not played.
+
+## 0.8.91 (2026-12-12): Hellish Quart picks: the long guard, the hanging guard, the thrust parry (#3294)
+
+- **The long guard** (combat mode): with F held, a notch of the wheel below the low line puts the point out at the foe's face (any weapon but fists and claws). Raised, it stops a thrust whole and has a longer parry window against one, but a cut or a blunt blow gets more of its damage through (about a third stopped) and is harder to parry. A mob coming at you onto the point is stopped and pushed back. In it, a thrusting weapon (dagger, rapier, spear, polearm) reaches 0.75 blocks further. It counts as the middle line for everything else; a fresh raise still starts in the middle. `GuardForms`, `GuardStances`.
+- **The hanging guard**: a notch above the high line, for swords, rapiers and greatswords: the hand high and the point hanging down over the head. It guards as the high line does, with a longer parry window still against blows at the head. The guard and the first-person weapon show both forms. `GuardForms`, `GuardStances`, `ParryPose`, `FirstPersonCombatStance`, `GuardLineScroll`.
+- **The thrust parry**: a thrust (a dagger, rapier or spear blow, or a polearm's lunge) parried on a weapon guard is turned with a small circle of the blade (a ring of sparks and a scrape), and its thrower is staggered half again as long. `Guard`.
+- The hanging cut as a string blow is still to come, with the step blows. Built by the PR checks only; not played.
+
+## 0.8.92 (2026-12-12): Hellish Quart picks: weapon finishes from the grapple (#3297)
+
+- Holding a foe in the grapple, the charged blow (hold attack and let go, not looking down) is now the weapon's own when one is in hand. A rapier or a dagger runs the foe through for 1.2 to 2 times its edge, by wind-up, and it slides off the blade where it stands. An axe hooks the neck and drags the foe down at your feet, stunned as a slam leaves it. A sword or greatsword strikes with the pommel, rocking the foe back dazed for 1.5 seconds. Bare hands and every other weapon punch as before; the jab, the slam and the throw are unchanged. `Seize` (Vanilla+ copy).
+- Built by the PR checks only; not played. No new clips: the arm swings as it does for the punch.
+
+## 0.8.93 (2026-12-12): Lead foot switching (Hellish Quart pick) (#3299)
+
+Every weapon's swings, combat mode's and Better Combat's, now come in a left-foot and a right-foot version. Swing while
+stepping forward (walking or running, on the ground) and that swing is a passing cut: your back foot comes through, and
+that cut and the swings after it lead with the other foot. Stop swinging for a few seconds and the swing's own foot leads
+again. Other players see the same thing on you.
+
+It's only how the legs are drawn: the lead doesn't change a swing's reach, timing or damage.
+
+Classes: `pw/client/combat/LeadFoot` (new), `pw/client/mixin/FreerunAvatarRendererMixin`, `pw/client/mixin/FreerunModelMixin`.
+
+Not tested in game: how the swapped legs look on each clip, and how fast a step has to be to count as a passing cut
+(0.09 blocks a tick, a first guess).
+
+## 0.8.94 (2026-12-12): Hellish Quart picks: step blows, the feint step, close blows (#3295)
+
+- **Step blows**: in combat mode, the first blow of a string thrown with a walking key held steps that way: W in, S out, A or D off the line, about a block. The picked first blow is still the one thrown. `StepBlows`, `CombatMode`.
+- **The feint step**: feint a side-stepping first blow (F mid wind-up), then attack within 16 ticks: you step in on the other side and the real cut lands on poise as a heavy blow. Veteran NPCs' line feints step aside and in again the same way. `StepBlows`, `Poise`, `AttackTells`.
+- **Close blows**: with the foe inside arm's length and a weapon in hand, the string's blows are a knee, an elbow and a pommel strike in turn (70%, 75%, 85% of the blow; the knee is a body shot). The knee dazes, the elbow turns the foe aside, the pommel rocks it back and dazes. The last blow of the string and lunges stay the weapon's. New swings `KNEE_STRIKE` and `ELBOW_STRIKE` at the end of `StringMoves` (never picked), clips from tools/kitchen_string_clips.py. `CloseBlows`, `CombatMode`, `StringMoves`.
+- Built by the PR checks only; not played.
+
+## 0.8.95 (2026-12-12): Hellish Quart picks: the wrist cut, the hanging blow, fighting manners (#3296)
+
+- **Wrist cut** and **hanging blow**: two new picks for sword and rapier strings (StringMoves `WRIST_CUT`, `HANGING_CUT`, appended last so saved picks keep their numbers). The wrist cut is a quick flick at the hand at 70%; the hanging blow steps aside to the left and cuts down at 115%. Here the wrist cut knocks nothing loose (that is Reason's). `QuartCuts`, `CombatMode`.
+- **Fighting manners**: a Manner button under each string on the strings screen, kept with the string so a saved stance keeps it, with combat mode on: Italian school and Destreza for rapiers, Ginga for fists, claws, daggers and rapiers, Drunken sway for any weapon, as in Reason. `Manners`, `StringsScreen`.
+- New clips `string_wrist_cut` and `string_hanging_cut` (tools/kitchen_string_clips.py).
+- Built on the step blows pull request. Built by the PR checks only; not played.
+
+## 0.8.96 (2026-12-12): No string_swing warnings in the client log when a player dies mid-swing (#3280)
+
+- Seen in a Reason client log (2026-12-11 23:40:11, two seconds after a player was slain by a husk): "Received attachment change for unknown target! Attachment identifier: jaymoskitchen:string_swing".
+- The likely cause: a player who died during or just after a combat swing kept that swing shown to everyone until it timed out, about 1.5 s on. By then the other clients had already taken the dead body away, so the swing's removal reached them for an entity they no longer had. Fabric drops such a change, so nothing broke; it only left the warning.
+- Now a player's death cuts a swing under way and takes the shown swing and the heavy hold off at once, while every client still has the body.
+- `pw.combat.CombatMode` (`died`, on `ServerLivingEntityEvents.AFTER_DEATH`). Server side.
+- Not built locally (no JDK 25 here); built in CI. Not played: the cause is read from the code and the log's timing, not reproduced.
+
+## 0.8.97 (2026-12-12): Bodies in a heap settle instead of shoving and flinging each other (#3255)
+
+- Andy (Vanilla+, 2026-12-12): husk bodies "glitching and flying around" while lying still; his hitbox clip showed a heap of husk bodies reshuffling while he stood still.
+- Two bodies lying through each other at about the same height swapped which one lay under almost every tick (it was worked out afresh from their middles, within 0.08 blocks), so each in turn was solid to the other and shoved it out. Now each pair keeps its order, shared by both bodies, until the one under rises 0.2 blocks above the other (`LevelRagdollWorld#under`; forgotten after 100 ticks without being asked).
+- In the point solver (a body keeling over, held, dragged or pinned), a point pushed out of another body kept the whole push as speed, so a body that fell or was dragged deep into a heap was flung off it. It now keeps about 0.15 blocks a tick of each push as speed, like the rigid solver's cap (`RagdollBody#collide`, `Boxes#addBody`). Pushes out of blocks, and out of someone downed (Jaymo's Powers), are unchanged.
+- Log: `[ragdoll] bodies swapped which lies under (...)` with both bodies, where they are and their middles, at most once a second, so a heap still moving on its own shows in the log.
+- All of Kitchen, so Reason and Vanilla+ alike. Built, not played.
+
+## 0.8.98 (2026-12-12): a body sat against a wall stays sat while you loot it (#3306)
+
+- Andy (2026-12-12, clip): "looting seated corpses like this shouldnt make the body jump like it did, they should stay on the wall and only move slightly as you first inspect."
+- **Why it jumped**: opening a body's loot screen, and every thing taken off it, gave it a light jolt (`CorpseEntity.jolt(false)`), and a jolt takes a body off the wall it sits against (`CorpseRagdoll.jolt` unprops it) and knocks a random part up, so with gravity back it hopped and slid down or toppled over. Sat bodies only became lootable on Dec 11 (a tap loots any corpse), which is when this started showing. Pulling an arrow out did the same: its twitch was harder than what counts as being kicked over.
+- **Fix**: looting a body (its screen opened, something taken off it, its pockets emptied, a Kingdoms looter robbing it, an arrow pulled out) goes through `CorpseEntity.rummaged()` / `CorpseRagdoll.rummagedSitting()`. A body sat against a wall stays propped: the first time it's gone through, its torso, head and arms slump over a little further toward the side it already leans to (`WallSlump.Stir`: about 0.1 rad about its hips, its head moving some 5 to 6 cm on a man; its hips, legs and hands on the floor stay put), then it rests again. Nothing after that moves it. A body still sliding down the wall goes on sliding. Bodies lying on the ground jolt as before.
+- Checked in tools/ragdoll_sim (new "looted" checks on the WallSlump bodies: still sits up, back to the wall, hips put, nothing in a block, asleep again after 400 ticks). The same check with the old jolt left the body toppled (torso up from about 0.9 to between 0.16 and 0.6). Built by the PR checks; not played.
+
+## 0.8.99 (2026-12-12): heavies stagger and push back by Might, and ragdoll only on an interrupt or a get-up (#3312)
+
+- **Combat mode heavies** (a held blow, not the launcher): Andy: "the ragdoll should only happen if you interrupt an enemy heavy attack or hit them during their get up animation. otherwise it should be a stronger stagger if landed, that pushes them back up to 3 blocks scaling on might."
+  - A heavy that lands on a mob winding up a red blow of its own (a red tell, or a Kingdoms fighter's red swing), or on anyone getting up off the ground, throws it back as its ragdoll, half as far as heavies used to throw (Andy: "make them half as far"; `HEAVY_LIMP` 0.6 to 0.3), even if it was thrown in the last 5 s.
+  - Any other heavy staggers the foe with the longest reel (`pw/combat/Stagger#heavy`, 24 ticks) and pushes it back on its feet: 1 block at no Might up to 3 at Might 100 (`pw/combat/HeavyBlows`). With Kingdoms its Might is read; without, each point of brawn (Strength's level, size) counts as 25. Something that can't go limp is staggered and pushed too.
+- **Big hits** (`ragdoll/MobRagdolls`): the 8+ damage and big-blade floor leaves a player's heavy alone (`MobRagdolls#heavyBlow`, also called by Jaymo's Powers), so a heavy floors only in the two cases above.
+- Built by CI only; not played.
+
+## 0.9.0 (2026-12-12): Incoming-blow arrows round the lock mark, warnings at the screen's edges (#3311)
+
+- **Your lock's blow** (Andy, after The Blood of Dawnwalker and God of War Ragnarok, ideas only): the five cue dots close on the lock mark instead of the crosshair, and its chevron forms just outside it: a high blow's over the mark, a low blow's under it, a middle blow's line on the side the foe's weapon comes from. Colours, the gold perfect-parry window and the pulse for a second blow are as before.
+- **Every other blow** (anyone you aren't locked onto, or your lock while the mark is off screen): a soft glow at the screen's edge in the cue's colour (Andy's picks: "a more subtle vignette" in place of the dots), faint as the blow starts and stronger as it comes, with the blow's chevron showing in it once its line is known. A foe on screen glows on the edge it's toward from the middle; one off screen (or right in the middle) by the compass: ahead at the top, behind at the bottom. A blow from behind or off the screen can now be seen.
+- A hook (`IncomingBlowsClient.sense`) lets Powers give Web and Chrono a white flash and lightning at the edge instead; alone, nobody has it.
+- **Chevrons, not arrows** (Andy: "instead of a full arrow it should just be a chevron like dawnwalker"): a high blow's cue forms an up chevron, a low blow's a down chevron; the middle stays a line across. The in-world shape beside a foe's star is a chevron too (Andy: "Make it a chevron").
+- `pw/client/combat/IncomingBlowsClient` (aroundMark, way, atEdge, vignette, bolts, weaponSide, sense), `TellShapeParticle` (the chevron), `pw/client/LockOnClient` (markX, markY).
+- Built in CI only; not played. Same change as Powers' (Vanilla+).
+
+## 0.9.1 (2026-12-13): hands-on cooking - Andy's picks from Hands-On Delight (#3317)
+
+- **Food on stations**: what is in a pot, pan, oven, board or steamer is drawn on the station for everyone, spinning while it's stirred or tossed, flipping when it's turned; the finished dish sits there until it's taken.
+- **Recipe book**: sneak while looking at a station to see what you can make there with what you carry (and what's on it), what you're one thing short of, and, for a dish you picked, its ingredients and tool.
+- **Drinks on tap**: the brewing keg's and tea kettle's drinks no longer pop out all at once; they wait in the station and are poured one at a time into an empty glass bottle (honey drips from the keg's tap, water from the tipped kettle). A new brew waits until the last is poured; what's left spills on the floor if the station is broken.
+- **Frying pan toss**: at a pan, click with an empty hand to toss the food and flip it (the tongs still work).
+- **Cutting board**: takes up to 16 of the same item; one cut does them all, and the pieces go into your inventory.
+- **Sushi**: after the roll comes a timed knife cut, like the sandwich's; a clean cut keeps the roll's grade.
+- **Close-up camera**: while you're working a station you clicked, the camera moves above it, slides along a row of stations as you move between them, and your look shows as a dot on the station; it goes back when you stop or step away.
+- Classes: cooking/hands/Table, HandsOn, Runs, PourRuns, GrillRun, SequenceRun; delight/CuttingBoardBlock; net/Payloads (HandsSync shown, tap); client/hands/StationFood, RecipeBook, CookCam, HandsHud, Readouts, HandsClient; client/mixin/CookCamMixin; client/delight/CuttingBoardRenderer; lang part handson_picks.
+- Built; not played. Not tested: none of this was compiled or run here; the camera, the food drawn on stations and the recipe book page haven't been seen in game. Drinks left in a keg or kettle are lost on a restart (dropped as items when the server stops).
+
+## 0.9.2 (2026-12-13): no more eating corpses raw (#3337)
+
+- **Corpse eating is gone** (Dege's clip of 2026-12-12: going to pick up a dead chicken started "Eating Chicken Corpse"
+  instead). An empty-handed tap on a small bird's body now takes hold of it and drags it like any other small body, and
+  Jaymo's Powers' body menu no longer has an "Eat ... raw" row. Birds still keep their meat, to butcher as before.
+- Removed `RawEating`, its menu row and tap paths in `CorpseEntity`/`CorpseMenu`, the player's on-one-knee eating pose
+  (`Gnawing`'s kneel flag, `GnawPose`'s kneel), `RawFood.sicken`, and their lang lines. Scavengers and Powers' eaters
+  of the downed gnaw as before (`Gnawing.feed` keeps its signature).
+- Built; not played.
+
+## 0.9.3 (2026-12-13): third-person guards: the high, middle and low blocks show again (#3339)
+
+- **The bug** (Dege's clip, 2026-12-12 22-30-20: "the third person block animations dont seem to work. each weapon should have one for high middle and low"): in F5, and to other players, a raised guard showed only the game's plain held-item block, the same on the high, middle and low lines, and the weapon stance didn't show either. Every weapon already has its own high, middle and low guard clips (standing and moving, and with a shield for the one-handed ones); they were being covered.
+- **Fix**: Entity Model Features animates the player again as it is drawn (Fresh Animations: Player Extension), after our poses and the guard clips are laid on, so its arms came back over them. Kitchen never paused it; Powers does. Now a player under one of our poses or clips (a guard on its line, the stance, a swing, a parry, a roll, or any pose the stances give way to) has Entity Model Features paused by its per-player pause, the one Powers uses because Touch'n Motion lifts EMF's other pauses (`EmfHold`, by reflection, since Kitchen doesn't build against EMF; `PoseTakeover#posed`, `#beginDraw`; `FieryCombatClient#SHOWN`).
+- Every stance's guard has all three lines: dagger, claw, axe, both hands on a haft, mace, sword, greatsword, rapier, staff, a polearm in one hand, halberd, poleaxe, spear, a pair, fists, and the shield stances (checked: each has `base`/`move` `_guard`, `_guard_high` and `_guard_low`, and the three differ).
+- Not played: not seen in game, in F5 or by another player. The cause is worked out from the clip (the body held the game's own block pose and no stance) and the code; Entity Model Features' pause is reached by reflection and hasn't been tried against its jar here.
+
+## 0.9.4 (2026-12-13): Tie hair reads Untie hair once your hair is tied (#3357)
+
+- **Untie hair** (Andy: "While your hair is tied, the option should say untie, and vice versa"): once you've tied your hair with the ] wheel's gesture, its slot reads Untie hair (the tie's motion run back and quicker, 2 seconds), and Tie hair again after. A gesture cut short leaves it as it was. Vanilla+ has no hair of its own to change, so this only remembers which way you left it.
+- Classes: `pw.core.Emotes` (`UNTIE_HAIR`, `HAIR_UP`, `hairTied`), `pw.client.EmotePose`, `pw.client.ActionWheelScreen`; lang `wheel.json`.
+- Built by the PR checks only; not played.
+
+## 0.9.5 (2026-12-13): Vanilla+: hang small animals by the tail: click to shake, hold to kill (#3363)
+
+- Without Powers, the same as Powers' tail grab: sneak + right-click, or F + a tap of attack, at a small wild animal with an empty main hand hangs it upside down by the tail from the right hand; a click of attack shakes out what it holds, holding attack kills it (2 seconds, 0.7 with a weapon or a tool in the off hand). Right-click sets it down, sneak + right-click throws it.
+- Live fish held by the tail: a click now shakes it and holding attack kills it.
+- `pw.core.TailHold` (new), `pw.core.Carry.grabByTail` (an animal held stays still at your feet and is never put in water), `pw.combat.Bash` tap, `pw.client.TailHoldClient` (new), `FishCarryPose` (the animal hangs upside down, struggling), `HeldInputMixin`, `BashClient`; `FishingRealClient`'s old tap-to-kill removed. Its legs don't flop as in Powers.
+- Built in PR checks; not played.
+
+## 0.9.6 (2026-12-13): smoother frames with MCA - pose check no longer throws every frame (#3324)
+
+- Kitchen's copy of `pw/client/PosedCopy` had the same miss: with MCA installed, every humanoid model drawn had its
+  class searched for MCA's flag again each frame, throwing a `NoSuchFieldException` per superclass. Misses are now
+  kept, so each model class is searched once.
+- Built by PR checks; not played.
+
+## 0.9.7 (2026-12-13): Gib chunks of arms, legs and trunk have their bone sticking out (#3351)
+
+- A chunk of a humanoid blown apart that is an arm, a leg or a slab of trunk now has a bone through it in the skeleton mob's skin, half the box's thickness (at most 2 px), sticking 1 px out of both torn ends (`GibRenderer#bone`). Heads stay shut; skeletons' chunks get no extra bone.
+- Built by the PR checks; not played.
+- **Charred skeletons** (`CharredBones`): when a burned-out person's ashes are kicked or blown away, the ash piles are left and so is their whole skeleton, charred black and as tall as they were. Charred bones never rise or burn again; each right click picks out charcoal (40%), a bone (35%) or ash (25%), and after 4 picks (more for big bodies) the last of them crumbles. A body vaporized all through (Jaymo's Powers) leaves the same charred skeleton instead of a corpse.
+
+## 0.9.8 (2026-12-13): grab logging - a mob picked up already limp, or one that can't go limp in the hands (#3370)
+
+- **Nothing changes in play.** `MobRagdolls.grip` now logs a `[grab]` line when the grapple picks up a mob that was
+  already ragdolling on the ground, and once per mob when it can't go limp in the hands (so it's held upright), with why.
+- Built by the PR checks; not played.
+
+## 0.9.9 (2026-12-13): interact key - X shows and does what you can use, tap drags bodies (#3371)
+
+- **Interact key** (X by default, rebindable in Controls, under Interact): as you walk up, the nearest thing in front of you within reach that the key can use gets a gold outline; with the crosshair on something usable, that one is the key's instead. The prompt ("X: Open") is the first line of the list right of the crosshair. Vanilla+ gets that list new: the key's line, and on a body what right-click does.
+- **What it does**: opens doors, gates, trapdoors, chests and every station's screen (furnace "Bake", anvil "Repair", stove "Cook" and so on), pulls levers, presses buttons, sleeps in beds, rings bells, rides a tame horse or an empty boat, trades with a villager, picks up items on the ground and lanterns. A loot chest nobody opened says "Search". On a body it searches it, pulls an arrow, takes a bone, pats out flames or picks up a hand-sized one.
+- **Candles**: the key lights and snuffs candles, campfires and any lit-state candle block. Lighting needs flint and steel (a little wear), a fire charge or a torch in the pack, unless Jaymo's Powers says you conjure fire.
+- **Bodies, both packs**: a tap of right-click on a dead body drags it; searching it is the key's. Hold of right-click lifts in Vanilla+ as before.
+- Classes: `interact/Interact` (server, payloads, words), `client/interact/InteractKey` (target, outline, Vanilla+ list), `CorpseEntity.keyLabel/keyUse`, `LootGesture`. Other mods add words and acts through the object share (`jaymospowers:interact`, `jaymoskingdoms:interact`, `jaymospowers:conjures_fire`).
+- Built by CI only; not played, and no runServer boot.

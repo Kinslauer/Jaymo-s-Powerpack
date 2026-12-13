@@ -22,12 +22,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Andy: "a context box for blocks like these, with use (and the specific in parentheses, for example a furnace would say
- * "Use(bake)") lift, or whatever other function the block has". Sneak + right-click, empty hands, on any block Carry On
- * could lift ({@link CarryOnCompat#couldLift}) opens a small box on the client ({@code client/BlockChoiceScreen}) instead
- * of lifting it: Use (what the sneak-click did before, such as Kitchen's cooking screen or a chest opening), Open door
- * on a Cooking for Blockheads oven, and Lift (Carry On, with everything in it). The box sends the pick here; the server
- * checks it again before doing it.
+ * Andy: "a context box for blocks like these, with use ... lift, or whatever other function the block has". (Andy's picks,
+ * 2026-12-13) The box is gone: sneak + a hold of right-click on a block Carry On could lift, or on a lantern, fills a short
+ * bar on the client ({@code client/BlockLiftHold}) and sends Lift; let go sooner and it sends Use (what the sneak-click did
+ * before, such as Kitchen's cooking screen or a chest opening). Open door on a Cooking for Blockheads oven is the interact
+ * key's, with sneak ({@link #openOvenDoor}). The server checks each pick again before doing it.
  */
 public final class BlockChoice {
 	/** How far past the player's own block reach the box's block may be (as vanilla's use-on packet allows). */
@@ -84,11 +83,6 @@ public final class BlockChoice {
 		ServerPlayNetworking.registerGlobalReceiver(Choose.TYPE, (payload, context) -> choose(context.player(), payload));
 	}
 
-	/** The choices for this block, in the box's order (both sides). */
-	public static Option[] options(BlockState state) {
-		return state.is(OVENS) ? new Option[] {Option.USE, Option.DOOR, Option.LIFT} : new Option[] {Option.USE, Option.LIFT};
-	}
-
 	private static void choose(ServerPlayer player, Choose choose) {
 		ServerLevel level = player.level();
 		BlockPos pos = choose.pos();
@@ -96,26 +90,43 @@ public final class BlockChoice {
 		Vec3 off = hit.getLocation().subtract(Vec3.atCenterOf(pos));
 		if (!player.isAlive() || player.isSpectator() || !level.isLoaded(pos) || !player.isWithinBlockInteractionRange(pos, REACH_SLACK)
 			|| Math.abs(off.x()) >= HIT_SLACK || Math.abs(off.y()) >= HIT_SLACK || Math.abs(off.z()) >= HIT_SLACK
-			|| level.getServer().isUnderSpawnProtection(level, pos, player) || !player.getMainHandItem().isEmpty()) {
+			|| level.getServer().isUnderSpawnProtection(level, pos, player)) {
 			return;
 		}
 		BlockState state = level.getBlockState(pos);
+		boolean lantern = com.jaymospowers.bits.LanternPickup.lantern(state);
+		if (!lantern && !player.getMainHandItem().isEmpty()) {
+			return;
+		}
 		switch (choose.option()) {
 			// the sneak-click as it would have gone: every use hook (Kitchen's cooking screen, plots, ...) and the block's own use
 			case USE -> sneaking(player, choose.sneaking(), () -> player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit));
 			case LIFT -> {
-				if (!CarryOnCompat.couldLift(player, level, pos, state) || !CarryOnCompat.liftChosen(player, pos)) {
+				if (lantern) {
+					// (a lantern comes straight into the pack, whatever is in hand: LanternPickup)
+					if (choose.sneaking() && com.jaymospowers.bits.LanternPickup.take(player, level, pos, state)) {
+						player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+					}
+				} else if (!CarryOnCompat.couldLift(player, level, pos, state) || !CarryOnCompat.liftChosen(player, pos)) {
 					player.sendOverlayMessage(Component.translatable("message.jaymospowers.block_choice.cant_lift"));
 				}
 			}
-			case DOOR -> {
-				// the oven's own sneak-click on its front (its door), past Kitchen's sneak-click (which opens the cooking screen)
-				if (state.is(OVENS) && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
-					BlockHitResult front = new BlockHitResult(hit.getLocation(), state.getValue(BlockStateProperties.HORIZONTAL_FACING), pos, hit.isInside());
-					sneaking(player, true, () -> state.useWithoutItem(level, player, front));
-				}
-			}
+			case DOOR -> openOvenDoor(player, level, pos, hit);
 		}
+	}
+
+	/**
+	 * A Cooking for Blockheads oven's door: the oven's own sneak-click on its front, past Kitchen's sneak-click (which opens
+	 * the cooking screen). True if it's an oven. The interact key's, with sneak ({@code InteractShare}).
+	 */
+	public static boolean openOvenDoor(ServerPlayer player, ServerLevel level, BlockPos pos, BlockHitResult hit) {
+		BlockState state = level.getBlockState(pos);
+		if (!state.is(OVENS) || !state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+			return false;
+		}
+		BlockHitResult front = new BlockHitResult(hit.getLocation(), state.getValue(BlockStateProperties.HORIZONTAL_FACING), pos, hit.isInside());
+		sneaking(player, true, () -> state.useWithoutItem(level, player, front));
+		return true;
 	}
 
 	/** Runs {@code use} with the player counted as sneaking or not (the box's screen let go of every key). */

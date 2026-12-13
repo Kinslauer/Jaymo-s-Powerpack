@@ -5,6 +5,8 @@
 	"screen.jaymospowers.toolbelt.hands": "Bare hands",
 	"screen.jaymospowers.toolbelt.empty": "Empty slot",
 	"screen.jaymospowers.toolbelt.hint": "Point at a slot and let go",
+	"screen.jaymospowers.toolbelt.hint.click": "Click a slot (right click: back to the ] wheel)",
+	"screen.jaymospowers.toolbelt.hint.arsenal": "Point at a slot and let go (Tab alone for stances)",
 	"screen.jaymospowers.toolbelt.hands_free": "Your hands are free",
 	"screen.jaymospowers.toolbelt.put_away": "Put away what you hold, and fight bare-handed",
 	"screen.jaymospowers.toolbelt.stow": "Hang your %s here",
@@ -24,6 +26,6 @@
 	"screen.jaymospowers.toolbelt.darktide.hint": "Point at a form and let go (Sneak+Tab for belt)",
 	"screen.jaymospowers.toolbelt.darktide.pick": "Shape your Tide Weapon into this form",
 	"screen.jaymospowers.toolbelt.arsenal": "Arsenal Stances",
-	"screen.jaymospowers.toolbelt.arsenal.hint": "Up Footwork · Right Close · Down Guard · Left Far",
+	"screen.jaymospowers.toolbelt.arsenal.hint": "Up Footwork · Right Close · Down Guard · Left Far (tap Tab: last stance, Sneak+Tab: belt)",
 	"screen.jaymospowers.toolbelt.arsenal.pick": "Enter this stance"
 }

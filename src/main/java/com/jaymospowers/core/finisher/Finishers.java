@@ -195,6 +195,12 @@ public final class Finishers {
 	public static final int QUESTION_TICKS = 20 * 60;
 	static final int QUESTION_OPEN = 10;
 	/**
+	 * (2026-12-13: "npc's will notice a bow isnt a threat that close and turn on you during the interrogation") A bow drawn
+	 * in the choke hold can't be loosed at the head it's pressed to: this many ticks into the questioning they see it,
+	 * throw you off and go for you. A crossbow or a gun is a threat at any range, and holds them.
+	 */
+	static final int BOW_NO_THREAT = 50;
+	/**
 	 * (0.18.97) Kingdoms' perks that let you question the downed (any one): Strength's Rough Questions, Stealth's Quiet Word,
 	 * Will's Interrogation. Andy: "it should be early on the tree, and available in stealth and strength as well".
 	 */
@@ -203,7 +209,8 @@ public final class Finishers {
 	static final float BEHIND_DEGREES = 110.0F;
 	/**
 	 * The stealth kill, everyone's ({@link #stealthKind}): sneak + hold attack from behind ({@link #BEHIND_DEGREES}) on one
-	 * on their feet who hasn't noticed you, a weapon in hand, and they die where they stand, quietly. How long the hold is
+	 * on their feet who hasn't noticed you, a weapon in hand, and they die where they stand, quietly. Someone asleep
+	 * ({@link #asleep}) is taken the same way from any side, where they lie ({@link Kind#sleeper}), and never throws you off. How long the hold is
 	 * at each rank of Kingdoms' Quick Work (ticks: none, one, two), and the biggest one it takes at each rank of Bigger Game:
 	 * most health, tallest and widest (blocks). Bare hands do it only with Silent Snap; Into the Dark is Kingdoms' own.
 	 * There's no hold to shorten now: Quick Work cuts the mark's chance to throw you off instead
@@ -215,6 +222,8 @@ public final class Finishers {
 	static final String QUICK_WORK = "quick_work", BIGGER_GAME = "bigger_game", SILENT_SNAP = "silent_snap";
 	/** Put on the player for each stealth kill, for Kingdoms (its Stealth experience and Into the Dark); taken off as it's read. */
 	public static final String STEALTH_KILL_TAG = "jaymospowers_stealth_kill";
+	/** Put beside {@link #STEALTH_KILL_TAG} for a loud stealth kill ({@link StealthArms.Loudness#LOUD}): Kingdoms gives no Into the Dark after it. */
+	public static final String STEALTH_KILL_LOUD_TAG = "jaymospowers_stealth_kill_loud";
 	/** A small body, finished with a blade, is sliced ({@link Kind#SLICE}): at most this tall and this wide standing (blocks, at its scale). */
 	static final float SMALL_HEIGHT = 1.2F, SMALL_WIDTH = 1.0F;
 
@@ -393,7 +402,57 @@ public final class Finishers {
 		 */
 		SLICE(18, new int[] {8}, Strike.CUT),
 		/** (Andy, 2026-11-23: the single smash) Smashed, a club's or a staff's on a small body: one blow straight down on it. */
-		SMASH(16, new int[] {7}, Strike.CRUSH);
+		SMASH(16, new int[] {7}, Strike.CRUSH),
+		// ---- stealth kills on someone asleep ({@link Finishers#asleep}), from any side. Andy, 2026-12-12 (picks page "Stealth
+		// kills on sleepers"): any side of the bed, bed and camp sleepers, new moves over the bed, the same size limits, and a
+		// sleeper never throws you off. Kept last so no other kind's number moves -------------------------------------------
+		/** Across the Throat, a blade's: leant over them, the off hand pressed over the mouth, the blade drawn across the throat. */
+		SL_BLADE(30, new int[] {16}, Strike.SILENT),
+		/** Never Woke, anything else that kills: leant over them, the weapon raised over the bed and brought down once on the head. */
+		SL_BLUNT(28, new int[] {15}, Strike.SILENT),
+		/** (Silent Snap) Hand Over the Mouth: one hand pressed over the mouth, the other on the brow, held, and one sharp twist. */
+		SL_SNAP(30, new int[] {17}, Strike.SILENT),
+		// ---- each weapon's own stealth kill ({@link StealthMoves}, with Kingdoms' Tools of the Trade). Dege, 2026-12-12 (picks
+		// page "Stealth kills for every weapon"): some quieter than others, the silent ones slowest and the loud ones quickest;
+		// daggers, swords and axes get two each. Kept last so no other kind's number moves ----------------------------------
+		/** Cut Throat, a dagger's: the off hand over the mouth from behind, the blade drawn across the throat, and them lowered. */
+		S_THROAT(36, new int[] {22}, Strike.SILENT),
+		/** Behind the Ear, a dagger's: the off hand over the mouth, a quick stab under the ear and two more into the neck. */
+		S_EAR(36, new int[] {14, 20, 25}, Strike.SILENT),
+		/** Run Through, a sword's: the off hand on the shoulder, the blade through the back and out of the chest, and them eased off it. */
+		S_RUN_THROUGH(30, new int[] {15}, Strike.SILENT),
+		/** Headsman's Turn, a greatsword's: one full two-handed swing from behind, and the head comes off. */
+		S_HEADSMAN(24, new int[] {14}, Strike.SILENT),
+		/** Hatchet to the Skull: a hand on the shoulder, one chop into the back of the head, and them let down. */
+		S_HATCHET(28, new int[] {14}, Strike.SILENT),
+		/** Hooked, a hatchet's: the beard hooked round the throat from behind, yanked back and drawn across. */
+		S_HOOKED(30, new int[] {18}, Strike.SILENT),
+		/** Felled, a great axe's: swung from behind into the neck, and the head comes off. */
+		S_FELLED(24, new int[] {14}, Strike.SILENT),
+		/** Split, a great axe's: heaved up and brought down two-handed between the shoulders. */
+		S_SPLIT(22, new int[] {13}, Strike.SILENT),
+		/** Pole-axed, a heavy hammer's: heaved overhead in both hands and brought down on the crown, and they drop flat. */
+		S_POLEAXED(22, new int[] {13}, Strike.SILENT),
+		/** Skewered, a spear's: the off hand over the mouth, the spear driven through the back, and them lowered off the point. */
+		S_SKEWERED(30, new int[] {15}, Strike.SILENT),
+		/** Reaped, a polearm's: the blade hooked round the front of the throat from behind, and drawn back hard. */
+		S_REAPED(30, new int[] {17}, Strike.SILENT),
+		/** Barred, a staff's: the staff across the throat from behind, hauled back until they go limp. */
+		S_BARRED(30, new int[] {22}, Strike.SILENT),
+		/** A rock's: a hand on the shoulder, and the rock brought down twice on the back of the head. */
+		S_ROCK(28, new int[] {12, 19}, Strike.SILENT),
+		/** Bowstring, a bow's: the bow brought down over the head, the string across the throat, and pulled back until it's over. */
+		S_BOWSTRING(36, new int[] {26}, Strike.SILENT),
+		/** Bolt Behind the Ear, a crossbow's (a loaded one, or one with bolts to load): its head to the back of the skull, and loosed. */
+		S_BOLT(28, new int[] {15}, Strike.SILENT),
+		/** Butt Stroke, a gun's: turned about and the stock brought down on the back of the head; no shot. */
+		S_BUTT(26, new int[] {13}, Strike.SILENT),
+		/** Garrotte, a flail's or a whip's: the chain or the lash round the throat from behind, crossed and hauled tight. */
+		S_GARROTTE(30, new int[] {22}, Strike.SILENT),
+		/** Claws drawn across the throat from behind. */
+		S_CLAWS(28, new int[] {15}, Strike.SILENT),
+		/** Knuckles or a gauntlet: a hand on the shoulder, and one hammer blow behind the ear. */
+		S_KNUCKLES(26, new int[] {13}, Strike.SILENT);
 
 		/** (0.15.148) The tick the whip's crack lands round the neck. */
 		public static final int WHIP_CRACK = 8;
@@ -420,14 +479,46 @@ public final class Finishers {
 			return this.beats.length == 0 ? this.length : this.beats[this.beats.length - 1];
 		}
 
+		/**
+		 * Ticks the death waits after the last blow (Dege's picks): a stealth kill taken on their feet slumps back against
+		 * you first, and one asleep jerks once under it. Zero for the rest, which die on the blow.
+		 */
+		public int settle() {
+			return switch (this) {
+				case S_BLADE, S_BLUNT, S_SNAP -> SLUMP_TICKS;
+				case SL_BLADE, SL_BLUNT, SL_SNAP -> JERK_TICKS;
+				default -> 0;
+			};
+		}
+
+		/** The tick they die: on the last blow, or {@link #settle} after it. */
+		public int dies() {
+			return kill() + settle();
+		}
+
 		/** (0.18.97) One of the questioning holds: nobody dies of it. */
 		public boolean questioning() {
 			return this.strike == Strike.HOLD;
 		}
 
-		/** One of the stealth kills: taken standing, from behind. */
+		/** One of the stealth kills: taken from behind on their feet, or ({@link #sleeper}) asleep from any side. */
 		public boolean stealth() {
 			return this.strike == Strike.SILENT;
+		}
+
+		/** One of the stealth kills on someone asleep ({@link Finishers#asleep}): played leant over them where they lie. */
+		public boolean sleeper() {
+			return this.name().startsWith("SL_");
+		}
+
+		/** The stealth kill on someone asleep that this standing one becomes (itself if it isn't one of the three). */
+		public Kind asleep() {
+			return switch (this) {
+				case S_BLADE -> SL_BLADE;
+				case S_BLUNT -> SL_BLUNT;
+				case S_SNAP -> SL_SNAP;
+				default -> this;
+			};
 		}
 
 		/** (2026-12-09) One of the standing finishers: played on one whose posture is broken, on a knee in front of you. */
@@ -465,12 +556,13 @@ public final class Finishers {
 
 	/**
 	 * The finisher being played: which, since when (game time), and on whom (entity id); how long (ticks) prompts have held
-	 * it still in all ({@link Prompts#HOLD}), and whether one holds it now. Synced to everyone, not saved.
+	 * it still in all ({@link Prompts#HOLD}), and whether one holds it now; and whether the execution camera films it (the
+	 * last foe of a fight: {@link #lastInFight}). Synced to everyone, not saved.
 	 */
-	public record Finish(int kind, long start, int target, int held, boolean holding) {
+	public record Finish(int kind, long start, int target, int held, boolean holding, boolean film) {
 		public static final StreamCodec<ByteBuf, Finish> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.VAR_INT, Finish::kind,
 			ByteBufCodecs.VAR_LONG, Finish::start, ByteBufCodecs.VAR_INT, Finish::target, ByteBufCodecs.VAR_INT, Finish::held,
-			ByteBufCodecs.BOOL, Finish::holding, Finish::new);
+			ByteBufCodecs.BOOL, Finish::holding, ByteBufCodecs.BOOL, Finish::film, Finish::new);
 
 		public Kind type() {
 			return Kind.of(this.kind);
@@ -485,6 +577,40 @@ public final class Finishers {
 	public static final AttachmentType<Finish> FINISHING = AttachmentRegistry.create(JaymosPowers.id("finishing"),
 		builder -> builder.syncWith(Finish.STREAM_CODEC, AttachmentSyncPredicate.all()));
 
+	// ---- the last foe (the execution camera's film) ----------------------------------------------------------------------
+
+	/** Blocks round the executor in which another foe still in the fight keeps the execution off film. */
+	public static final double FIGHT_RANGE = 24.0;
+	/** A hostile this close (blocks), busy or not, is still in the fight. */
+	public static final double FIGHT_NEAR = 10.0;
+	/** A mob and a player count as fighting if either hit the other within this many ticks. */
+	public static final int FIGHT_TICKS = 100;
+
+	/**
+	 * Whether {@code body} is the last foe of the fight, so the execution gets the camera's scene and black bars (Andy,
+	 * 2026-12-12: "executions during combat shouldnt get a scene or letterboxing until its the last enemy in the fight").
+	 * The kill moment's rule ({@code KillMoment}), wider: no other living mob within {@link #FIGHT_RANGE} blocks that is
+	 * after a player, has traded blows with the executor within {@link #FIGHT_TICKS}, or is a hostile within
+	 * {@link #FIGHT_NEAR} blocks. One still downed but in the fight counts, so with three down only the third is filmed.
+	 * Out of a fight there are none, and every execution is filmed as before.
+	 */
+	public static boolean lastInFight(ServerPlayer player, LivingEntity body) {
+		for (Mob other : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(FIGHT_RANGE),
+			m -> m != body && m.isAlive() && !m.isSpectator())) {
+			if (other instanceof TamableAnimal tame && tame.isTame()) {
+				continue;
+			}
+			boolean hostile = other instanceof net.minecraft.world.entity.monster.Enemy;
+			boolean after = other.getTarget() instanceof Player;
+			boolean traded = other.getLastHurtByMob() == player && other.tickCount - other.getLastHurtByMobTimestamp() < FIGHT_TICKS
+				|| player.getLastHurtByMob() == other && player.tickCount - player.getLastHurtByMobTimestamp() < FIGHT_TICKS;
+			if (after || traded || hostile && other.distanceToSqr(player) < FIGHT_NEAR * FIGHT_NEAR) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	/** Rooted while it plays: walking and jumping gone (the finisher, and a downed player being finished). */
 	static final Identifier ROOT_ID = JaymosPowers.id("finisher_root"), JUMP_ID = JaymosPowers.id("finisher_jump");
 
@@ -498,6 +624,8 @@ public final class Finishers {
 		long start;
 		/** (0.18.97) When the choice (question or kill) was put to them, or -1 while the hold still fills. */
 		long choosing = -1L;
+		/** The choice was put on one on their feet, taken from behind with a weapon in hand: the choke hold, or the stealth kill. */
+		boolean fromBehind;
 
 		Hold(LivingEntity body, long start) {
 			this.body = body;
@@ -668,12 +796,14 @@ public final class Finishers {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			holds(server);
 			sweeps(server);
+			walks(server);
 			plays(server);
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
 			SWEEPS.clear();
 			HOLDING.clear();
 			PLAYING.clear();
+			WALKING.clear();
 			TARGETED.clear();
 			SILENCED.clear();
 		});
@@ -688,7 +818,7 @@ public final class Finishers {
 
 	/** Whether {@code player} is in the middle of a finisher (rooted, hands busy). */
 	public static boolean busy(Entity player) {
-		return player.hasAttached(FINISHING) || com.jaymospowers.power.web.WebExecutions.busy(player);
+		return player.hasAttached(FINISHING) || player.hasAttached(APPROACH) || com.jaymospowers.power.web.WebExecutions.busy(player);
 	}
 
 	/** Server side: whether someone is finishing {@code body} just now (it lies still for it: {@code Downed.step}). */
@@ -870,6 +1000,204 @@ public final class Finishers {
 		}
 		int wear = improvised(stack) ? Math.max(IMPROVISED_WEAR_MIN, Math.round(stack.getMaxDamage() * IMPROVISED_WEAR)) : WEAPON_WEAR;
 		stack.hurtAndBreak(wear, player, EquipmentSlot.MAINHAND);
+	}
+
+	/** A stealth kill on their feet: how long they slump back against you before they die (ticks); and a sleeper's one jerk. */
+	public static final int SLUMP_TICKS = 6, JERK_TICKS = 4;
+	/** How fast they're sagging back into you as they die (blocks a tick): their body falls that way, at your feet. */
+	static final double SLUMP_FALL = 0.05;
+
+	/** How far ahead a move reaches (blocks): the executioner is stood this far from what it aims at ({@link #aimedAt}). */
+	public static final float REACH = 1.3F;
+	/** A stealth kill's reach: close behind the one taken. */
+	public static final float STEALTH_REACH = 0.6F;
+	/** A stealth kill on someone asleep: how far from their head it's done, leant over them where they lie (blocks). */
+	public static final float SLEEPER_REACH = 0.75F;
+	/** (2026-12-09) A standing finisher's reach: one on a knee in front, broken (finishBroken). */
+	public static final float STANDING_REACH = 1.05F;
+	/** A drop attack's reach: on top of them. */
+	public static final float DROP_REACH = 0.0F;
+
+	/** How far {@code kind} reaches from what it aims at (blocks): where its executioner stands. */
+	public static float reach(Kind kind) {
+		// (the choke hold is close behind them, as a stealth kill is)
+		return kind.drop() ? DROP_REACH : kind.sleeper() ? SLEEPER_REACH : kind.stealth() || kind == Kind.Q_CHOKE ? STEALTH_REACH
+			: kind.standing() ? STANDING_REACH : REACH;
+	}
+
+	/** What {@code kind} is done to on {@code body}: the head for the moves at the head (a neck snap, a rock, a stomp...), else their middle. */
+	public static Vec3 aimedAt(LivingEntity body, Kind kind) {
+		boolean head = kind == Kind.FIST || kind == Kind.ROCK || kind == Kind.Q_BLADE || kind == Kind.STOMP || kind == Kind.HEAD_SMASH
+			|| kind == Kind.Q_GRIP || kind == Kind.FUTURE_SHOT || kind == Kind.FUTURE_BURST || kind == Kind.FUTURE_AUTO
+			|| kind == Kind.FUTURE_WILD || kind.sleeper();
+		return head ? headAt(body) : body.position();
+	}
+
+	/** How far off the move's reach the executioner may be before it walks in (blocks), and the turns tried around them (degrees). */
+	static final double STAND_SLACK = 0.15;
+	static final int[] STAND_TURNS = {0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180};
+	/**
+	 * Dege's pick: the walk in to that spot before the move begins, at a walk (blocks a tick), and the most it may take
+	 * (ticks) before the executioner is put there instead (a step too high, something in the way).
+	 */
+	public static final double WALK_SPEED = 0.2;
+	static final int WALK_MAX = 20, WALK_SPARE = 4;
+
+	/** Server → client: walk to this spot, facing {@code target} (an entity id), before the finisher begins. */
+	public record Approach(double x, double y, double z, int target) {
+		public static final StreamCodec<ByteBuf, Approach> STREAM_CODEC = StreamCodec.composite(ByteBufCodecs.DOUBLE, Approach::x,
+			ByteBufCodecs.DOUBLE, Approach::y, ByteBufCodecs.DOUBLE, Approach::z, ByteBufCodecs.VAR_INT, Approach::target, Approach::new);
+	}
+
+	/** Walking in to a finisher just now (synced to that player: their own client walks them there, {@code FinisherApproach}). */
+	public static final AttachmentType<Approach> APPROACH = AttachmentRegistry.create(JaymosPowers.id("finisher_approach"),
+		builder -> builder.syncWith(Approach.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
+
+	/** A walk in under way: who, to whom, the move it's for, where to, whether they lay downed, and the tick it gives up. */
+	private record Walking(ServerPlayer player, LivingEntity body, Kind kind, Vec3 spot, boolean downed, long until) {
+	}
+
+	private static final Map<UUID, Walking> WALKING = new HashMap<>();
+
+	/**
+	 * Where the executioner stands for the move: at its reach from what it aims at, on the side they came from, or the
+	 * nearest way round it that has room and a floor. Null for a drop attack (on top of them), a power's or a Z Fighter's
+	 * own scene, anyone riding, or nowhere free to stand (the client's step in covers that).
+	 */
+	static @Nullable Vec3 standSpot(ServerLevel level, ServerPlayer player, LivingEntity body, Kind kind) {
+		if (kind.drop() || kind.strike == Strike.POWER || kind.strike == Strike.KI || player.isPassenger()) {
+			return null;
+		}
+		Vec3 at = aimedAt(body, kind);
+		double reach = reach(kind);
+		Vec3 from = new Vec3(player.getX() - at.x, 0.0, player.getZ() - at.z);
+		double off = from.length();
+		if (Math.abs(off - reach) <= STAND_SLACK) {
+			return player.position();
+		}
+		if (off < 1.0E-3) {
+			from = Vec3.directionFromRotation(0.0F, player.getYRot()).reverse();
+		}
+		if (kind == Kind.Q_CHOKE) {
+			// (2026-12-13) the choke hold is taken from straight behind them, pressed against their back (the side you came
+			// from could leave you stood off at their shoulder, a step away)
+			from = Vec3.directionFromRotation(0.0F, body.yBodyRot).reverse();
+		}
+		from = new Vec3(from.x, 0.0, from.z).normalize();
+		double[] floors = {player.getY(), body.getY()};
+		for (int turn : STAND_TURNS) {
+			Vec3 way = from.yRot((float) Math.toRadians(turn)).scale(reach);
+			for (double y : floors) {
+				Vec3 spot = new Vec3(at.x + way.x, y, at.z + way.z);
+				if (standable(level, player, spot)) {
+					return spot;
+				}
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Dege: "the executor always moves to the proper position before the scene plays so everything is always visible".
+	 * Off that spot by more than a little: the walk in starts, and the move begins once they're there; else it begins now.
+	 */
+	private static void begin(ServerLevel level, ServerPlayer player, LivingEntity body, Kind kind) {
+		Vec3 spot = standSpot(level, player, body, kind);
+		if (spot != null) {
+			double dx = spot.x - player.getX(), dz = spot.z - player.getZ();
+			double off = Math.sqrt(dx * dx + dz * dz);
+			if (off > STAND_SLACK) {
+				int ticks = Math.min(WALK_MAX, Mth.ceil(off / WALK_SPEED)) + WALK_SPARE;
+				WALKING.put(player.getUUID(), new Walking(player, body, kind, spot, Downed.isDowned(body), level.getGameTime() + ticks));
+				TARGETED.put(body.getUUID(), player.getUUID());
+				player.setAttached(APPROACH, new Approach(spot.x, spot.y, spot.z, body.getId()));
+				player.stopUsingItem();
+				player.setSprinting(false);
+				// (rooted, so the keys don't fight the walk: their client moves them, FinisherApproach)
+				root(player, true);
+				return;
+			}
+			face(player, aimedAt(body, kind));
+		}
+		play(level, player, body, kind);
+	}
+
+	/** Each tick: the walks in. There: the move begins. Out of time: put on the spot if it's free, and begun. Gone: called off. */
+	private static void walks(MinecraftServer server) {
+		if (WALKING.isEmpty()) {
+			return;
+		}
+		for (Iterator<Map.Entry<UUID, Walking>> it = WALKING.entrySet().iterator(); it.hasNext();) {
+			var e = it.next();
+			Walking w = e.getValue();
+			ServerPlayer player = w.player();
+			LivingEntity body = w.body();
+			boolean online = server.getPlayerList().getPlayer(e.getKey()) == player;
+			if (!online || !(player.level() instanceof ServerLevel level) || !player.isAlive() || Downed.isDowned(player) || !body.isAlive()
+				|| body.isRemoved() || body.level() != level || Carry.isCarried(body) || player.distanceTo(body) > MAX_DISTANCE
+				|| w.downed() && !Downed.isDowned(body) || w.kind().sleeper() && !asleep(body)) {
+				it.remove();
+				walked(player, body);
+				root(player, false);
+				continue;
+			}
+			if (!w.downed() && body instanceof Mob mob) {
+				// (held where they are while you close in, as through the move)
+				mob.getNavigation().stop();
+				mob.setTarget(null);
+				mob.setDeltaMovement(0.0, Math.min(0.0, mob.getDeltaMovement().y), 0.0);
+			}
+			Vec3 spot = w.spot();
+			double dx = spot.x - player.getX(), dz = spot.z - player.getZ();
+			boolean there = dx * dx + dz * dz <= STAND_SLACK * STAND_SLACK && Math.abs(spot.y - player.getY()) < 0.6;
+			if (!there && level.getGameTime() < w.until()) {
+				continue;
+			}
+			it.remove();
+			walked(player, body);
+			if (!there && standable(level, player, spot)) {
+				player.teleportTo(level, spot.x, spot.y, spot.z, java.util.Set.of(), player.getYRot(), player.getXRot(), false);
+			}
+			face(player, aimedAt(body, w.kind()));
+			play(level, player, body, w.kind());
+		}
+	}
+
+	/** The walk in is over (begun or called off). */
+	private static void walked(ServerPlayer player, LivingEntity body) {
+		player.removeAttached(APPROACH);
+		TARGETED.remove(body.getUUID(), player.getUUID());
+	}
+
+	/** Whether {@code player} fits at {@code spot} with a floor under its feet. */
+	private static boolean standable(ServerLevel level, ServerPlayer player, Vec3 spot) {
+		net.minecraft.world.phys.AABB box = player.getBoundingBox().move(spot.subtract(player.position()));
+		if (!level.noCollision(player, box)) {
+			return false;
+		}
+		net.minecraft.world.phys.AABB under = new net.minecraft.world.phys.AABB(box.minX, box.minY - 0.1, box.minZ, box.maxX, box.minY, box.maxZ);
+		return !level.noCollision(player, under);
+	}
+
+	/** Turns {@code body} to face straight away from {@code from}, head and all (one held from behind). */
+	static void faceAway(LivingEntity body, Entity from) {
+		double dx = body.getX() - from.getX(), dz = body.getZ() - from.getZ();
+		if (dx * dx + dz * dz < 1.0E-6) {
+			return;
+		}
+		float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
+		body.setYRot(yaw);
+		body.yBodyRot = yaw;
+		body.setYHeadRot(yaw);
+		body.setXRot(0.0F);
+	}
+
+	/** Turns {@code player} where it stands to face {@code at}. */
+	private static void face(ServerPlayer player, Vec3 at) {
+		float yaw = (float) (Mth.atan2(at.z - player.getZ(), at.x - player.getX()) * Mth.RAD_TO_DEG) - 90.0F;
+		player.teleportTo((ServerLevel) player.level(), player.getX(), player.getY(), player.getZ(), java.util.Set.of(), yaw, player.getXRot(), false);
+		player.setYHeadRot(yaw);
+		player.yBodyRot = yaw;
 	}
 
 	/**
@@ -1059,9 +1387,31 @@ public final class Finishers {
 			}
 			if (stealth) {
 				Kind kind = stealthKind(player);
+				if (kind != null && asleep(hold.body)) {
+					// asleep: the same kill, played leant over them where they lie
+					kind = kind.asleep();
+				}
+				if (held >= COMMIT_TICKS && kind != null && !kind.sleeper() && hold.choosing < 0L && canChoke(player, hold.body)) {
+					// (2026-12-13) Quiet Word with a weapon in hand: question them in the choke hold (the blade at the throat,
+					// the gun to the head) or kill them, the same turn left or right as over someone down
+					hold.choosing = now;
+					hold.fromBehind = true;
+					ServerPlayNetworking.send(player, new Choose(hold.body.getId()));
+					continue;
+				}
+				if (hold.choosing >= 0L) {
+					if (now - hold.choosing > CHOOSE_TICKS) {
+						// (you thought better of it)
+						it.remove();
+						ServerPlayNetworking.send(player, new Choose(-1));
+					}
+					continue;
+				}
 				if (held >= COMMIT_TICKS && kind != null) {
 					it.remove();
-					begin(level, player, hold.body, kind);
+					// (one on their feet: the weapon's own, with Tools of the Trade)
+					Kind own = kind.sleeper() ? null : StealthMoves.move(player, level.getRandom());
+					begin(level, player, hold.body, own != null ? own : kind);
 				}
 				continue;
 			}
@@ -1344,12 +1694,18 @@ public final class Finishers {
 	 * them. (Also asked on the client, so the hold doesn't swing at them.)
 	 */
 	public static boolean chokeable(Player player, Entity entity) {
+		// (a weapon in hand, or Silent Snap's bare hands, makes it the choice: the choke hold or the stealth kill, below)
+		return canChoke(player, entity) && stealthKind(player) == null;
+	}
+
+	/**
+	 * (2026-12-13) Quiet Word's choke hold could be put on {@code entity}, whatever is in hand: one who talks, on their feet,
+	 * and {@code player} has Quiet Word and stands behind them. With a weapon (or Silent Snap) the hold asks first: question
+	 * them in it, or the stealth kill ({@code Hold#fromBehind}).
+	 */
+	public static boolean canChoke(Player player, Entity entity) {
 		if (!(entity instanceof LivingEntity body) || body instanceof Player || !body.isAlive() || helpless(body) || targeted(body) || Carry.isCarried(body)
-			|| !KingdomsQuestioning.questionable(body) || !questionPerk(player, QUIET_PERK)) {
-			return false;
-		}
-		// (a weapon in hand makes it the stealth kill: the choke hold is the empty hand's, Silent Snap's too)
-		if (!player.getMainHandItem().isEmpty() && stealthKind(player) != null) {
+			|| asleep(body) || !KingdomsQuestioning.questionable(body) || !questionPerk(player, QUIET_PERK)) {
 			return false;
 		}
 		return behind(player, body);
@@ -1369,7 +1725,8 @@ public final class Finishers {
 	public static @Nullable Kind stealthKind(Player player) {
 		ItemStack stack = player.getMainHandItem();
 		if (stack.isEmpty()) {
-			return questionPerk(player, SILENT_SNAP) ? Kind.S_SNAP : null;
+			// (spring blades out of the arm kill as a blade does)
+			return com.jaymospowers.implant.SpringBlades.out(player) ? Kind.S_BLADE : questionPerk(player, SILENT_SNAP) ? Kind.S_SNAP : null;
 		}
 		Kind kind = kind(stack);
 		if (kind == Kind.FIST && !stack.isDamageableItem()) {
@@ -1389,7 +1746,7 @@ public final class Finishers {
 	public static Kind dropKind(Player player) {
 		ItemStack stack = player.getMainHandItem();
 		if (stack.isEmpty()) {
-			return Kind.D_FIST;
+			return com.jaymospowers.implant.SpringBlades.out(player) ? Kind.D_BLADE : Kind.D_FIST;
 		}
 		return switch (kind(stack)) {
 			case SWORD, GREATSWORD, DAGGER -> Kind.D_BLADE;
@@ -1428,12 +1785,13 @@ public final class Finishers {
 
 	/**
 	 * Whether {@code player} could take {@code entity} with a stealth kill from where they stand (sneaking aside, which the
-	 * hold asks for): a monster or a person (not a player, an animal, a boss or someone's pet), on their feet, awake and not
-	 * riding, small enough for Bigger Game's rank, with {@code player} behind them and something in hand that kills
-	 * ({@link #stealthKind}). Also asked on the client, so the hold doesn't swing at them; the server asks {@link #unaware} too.
+	 * hold asks for): a monster or a person (not a player, an animal, a boss or someone's pet), not riding, small enough for
+	 * Bigger Game's rank, with something in hand that kills ({@link #stealthKind}), and either on their feet with
+	 * {@code player} behind them or asleep ({@link #asleep}), when any side will do. Also asked on the client, so the hold
+	 * doesn't swing at them and the prompt shows; the server asks {@link #unaware} too.
 	 */
 	public static boolean stealthKillable(Player player, Entity entity) {
-		if (!(entity instanceof Mob body) || !body.isAlive() || helpless(body) || targeted(body) || Carry.isCarried(body) || body.isSleeping()
+		if (!(entity instanceof Mob body) || !body.isAlive() || helpless(body) || targeted(body) || Carry.isCarried(body)
 			|| body.isPassenger() || com.jaymospowers.core.wounds.Mortality.boss(body) || body instanceof TamableAnimal tame && tame.isTame()
 			|| !(body instanceof net.minecraft.world.entity.monster.Enemy || Carry.isVillager(body) || DarktideStatus.humanoid(body))
 			|| stealthKind(player) == null || swornFaceToFace(player)) {
@@ -1444,7 +1802,23 @@ public final class Finishers {
 			|| body.getBbWidth() > STEALTH_WIDTH[rank])) {
 			return false;
 		}
-		return behind(player, body);
+		return asleep(body) || behind(player, body);
+	}
+
+	/** Kingdoms' camp sleepers, through Fabric Loader's object share: a {@code Predicate<Entity>}, true while one lies or dozes asleep. */
+	public static final String CAMP_ASLEEP_SHARE = "jaymoskingdoms:camp_asleep";
+
+	/**
+	 * Whether {@code body} is asleep: in a bed, or (Kingdoms) lying or dozing at a camp's night. Both sides (the camp's mark
+	 * is synced).
+	 */
+	@SuppressWarnings("unchecked")
+	public static boolean asleep(LivingEntity body) {
+		if (body.isSleeping()) {
+			return true;
+		}
+		Object camp = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().get(CAMP_ASLEEP_SHARE);
+		return camp instanceof java.util.function.Predicate<?> p && ((java.util.function.Predicate<Entity>) p).test(body);
 	}
 
 	/**
@@ -1473,7 +1847,25 @@ public final class Finishers {
 	private static void picked(ServerPlayer player, int target, boolean question) {
 		Hold hold = HOLDING.get(player.getUUID());
 		if (hold == null || hold.choosing < 0L || hold.body.getId() != target || !(player.level() instanceof ServerLevel level)
-			|| !hold.body.isAlive() || !finishable(player, hold.body)) {
+			|| !hold.body.isAlive()) {
+			return;
+		}
+		if (hold.fromBehind) {
+			// (on their feet, from behind: still unaware of you, and still behind them)
+			HOLDING.remove(player.getUUID());
+			Kind kind = stealthKind(player);
+			if (!canChoke(player, hold.body) || !unaware(player, hold.body) || kind == null) {
+				return;
+			}
+			if (question) {
+				begin(level, player, hold.body, Kind.Q_CHOKE);
+			} else {
+				Kind own = StealthMoves.move(player, level.getRandom());
+				begin(level, player, hold.body, own != null ? own : kind);
+			}
+			return;
+		}
+		if (!finishable(player, hold.body)) {
 			return;
 		}
 		HOLDING.remove(player.getUUID());
@@ -1486,7 +1878,15 @@ public final class Finishers {
 
 	/** (0.18.97) How {@code player} holds someone for questioning, by what's in hand. */
 	static Kind questioner(Player player) {
-		ItemStack stack = player.getMainHandItem();
+		return holdFor(player.getMainHandItem());
+	}
+
+	/**
+	 * How {@code stack} holds someone for questioning: {@link Kind#Q_GRIP} bare-handed (or a whip), {@link Kind#Q_AIM} a bow
+	 * or gun, {@link Kind#Q_BLADE} a blade, else {@link Kind#Q_BLUNT}. (Also asked by the client, which draws the choke hold
+	 * from behind with what's in hand: a hand over the mouth, a blade at the throat, a gun to the head.)
+	 */
+	public static Kind holdFor(ItemStack stack) {
 		if (stack.isEmpty() || com.jaymospowers.armory.Lash.isWhip(stack)) {
 			return Kind.Q_GRIP;
 		}
@@ -1522,12 +1922,15 @@ public final class Finishers {
 
 	// ---- playing it out ---------------------------------------------------------------------------------------------------
 
-	private static void begin(ServerLevel level, ServerPlayer player, LivingEntity body, Kind kind) {
-		player.setAttached(FINISHING, new Finish(kind.ordinal(), level.getGameTime(), body.getId(), 0, false));
+	/** The move itself, from where the executioner now stands ({@link #begin} walks them there first). */
+	private static void play(ServerLevel level, ServerPlayer player, LivingEntity body, Kind kind) {
+		// (filmed only when it ends the fight, judged as the move starts, once they're in place: lastInFight)
+		player.setAttached(FINISHING, new Finish(kind.ordinal(), level.getGameTime(), body.getId(), 0, false, lastInFight(player, body)));
 		PLAYING.put(player.getUUID(), new Playing(player, body, Downed.isDowned(body)));
 		TARGETED.put(body.getUUID(), player.getUUID());
 		// both held in till the killing blow: moved off your spot, or thrown off by them, and they're spared
-		ExecutionLock.lock(player, body, kind.questioning() ? 0.0F : kind.stealth() ? stealthHeave(player) : 1.0F);
+		// (a sleeper never wakes in time to throw you off)
+		ExecutionLock.lock(player, body, kind.questioning() || kind.sleeper() ? 0.0F : kind.stealth() ? stealthHeave(player) : 1.0F);
 		Prompts.begin(player, body, kind);
 		player.stopUsingItem();
 		player.setSprinting(false);
@@ -1625,7 +2028,7 @@ public final class Finishers {
 			// the finisher still till its key is pressed, for at most Prompts#HOLD: the blows wait and its clock doesn't count
 			boolean hold = present && Prompts.holds(player, kind, t);
 			if (hold || finish.holding()) {
-				player.setAttached(FINISHING, new Finish(finish.kind(), finish.start(), finish.target(), finish.held() + (hold ? 1 : 0), hold));
+				player.setAttached(FINISHING, new Finish(finish.kind(), finish.start(), finish.target(), finish.held() + (hold ? 1 : 0), hold, finish.film()));
 			}
 			if (hold) {
 				continue;
@@ -1657,6 +2060,23 @@ public final class Finishers {
 				mob.setTarget(null);
 				mob.getNavigation().stop();
 			}
+			if (kind == Kind.Q_CHOKE && present && t >= BOW_NO_THREAT && Kind.BOW == kind(player.getMainHandItem())) {
+				// (a bow's no threat that close: they throw you off and turn on you, the questioning over)
+				it.remove();
+				end(player, body);
+				questionEnded(player, body, true);
+				ExecutionLock.throwOff(level, player, body);
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.finisher.bow_no_threat", body.getDisplayName())
+					.withStyle(ChatFormatting.RED));
+				if (body instanceof Mob mob) {
+					mob.setTarget(player);
+				}
+				continue;
+			}
+			if (kind == Kind.Q_CHOKE && present) {
+				// (2026-12-13) held from behind, they face the way you do: nobody turns round in a choke hold to look at you
+				faceAway(body, player);
+			}
 			if (kind.questioning() && t >= kind.length - 1 && present) {
 				// (held as long as you may: you let them go)
 				it.remove();
@@ -1664,10 +2084,15 @@ public final class Finishers {
 				questionEnded(player, body, true);
 				continue;
 			}
+			boolean spared = DROP_SPARED.contains(player.getUUID());
 			for (int beat : kind.beats) {
 				if (t == beat && present) {
-					blow(level, player, body, kind, beat == kind.kill() && !DROP_SPARED.contains(player.getUUID()));
+					// (a death that waits, kind#settle: the blow lands now, and they die once they've slumped or jerked)
+					blow(level, player, body, kind, beat == kind.kill() && !spared && kind.settle() == 0);
 				}
+			}
+			if (kind.settle() > 0 && t == kind.dies() && present && !spared) {
+				dies(level, player, body, kind);
 			}
 			for (int i = 0; i < kind.after.length; i++) {
 				if (t == kind.after[i]) {
@@ -1765,11 +2190,13 @@ public final class Finishers {
 			case KI -> com.jaymospowers.power.zfighter.ZFighterExecutions.blow(level, player, body, kind, kill);
 			case POWER -> PowerFinishers.blow(level, player, body, kind, kill);
 			case SILENT -> {
-				// a stealth kill: heard only close by
-				if (kind == Kind.S_BLADE) {
+				// a stealth kill: heard only close by (a weapon's own: StealthMoves)
+				if (StealthMoves.blow(level, player, body, kind, kill, x, y, z, pitch)) {
+					// (its own sound and blood)
+				} else if (kind == Kind.S_BLADE || kind == Kind.SL_BLADE) {
 					level.playSound(null, x, y, z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 0.3F, pitch * 0.8F);
 					BladeBlood.splash(body, 5.0F);
-				} else if (kind == Kind.S_BLUNT) {
+				} else if (kind == Kind.S_BLUNT || kind == Kind.SL_BLUNT) {
 					level.playSound(null, x, y, z, SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.PLAYERS, 0.35F, pitch * 0.7F);
 					BladeBlood.blunt(body, 4.0F);
 				} else {
@@ -1805,12 +2232,29 @@ public final class Finishers {
 		}
 		// (the body jolts with it; no damage: the last blow is the death outright)
 		level.broadcastDamageEvent(body, level.damageSources().playerAttack(player));
-		Shakes.send(player, kill ? KILL_SHAKE : BEAT_SHAKE, body.position());
-		if (body instanceof ServerPlayer victim) {
-			Shakes.send(victim, kill ? KILL_SHAKE : BEAT_SHAKE, player.position());
-		}
 		if (!kill) {
+			Shakes.send(player, BEAT_SHAKE, body.position());
+			if (body instanceof ServerPlayer victim) {
+				Shakes.send(victim, BEAT_SHAKE, player.position());
+			}
 			return;
+		}
+		dies(level, player, body, kind);
+	}
+
+	/** The death itself: on the killing blow, or a little after it for a move that lets them slump or jerk first ({@link Kind#settle}). */
+	private static void dies(ServerLevel level, ServerPlayer player, LivingEntity body, Kind kind) {
+		Shakes.send(player, KILL_SHAKE, body.position());
+		if (body instanceof ServerPlayer victim) {
+			Shakes.send(victim, KILL_SHAKE, player.position());
+		}
+		if (kind.stealth() && !kind.sleeper()) {
+			// (Dege's pick: slumped back against you, they go down at your feet: their body falls the way they're sagging)
+			Vec3 back = new Vec3(player.getX() - body.getX(), 0.0, player.getZ() - body.getZ());
+			if (back.lengthSqr() > 1.0E-6) {
+				back = back.normalize().scale(SLUMP_FALL);
+				body.setDeltaMovement(back.x, body.getDeltaMovement().y, back.z);
+			}
 		}
 		// the last blow pushes your view in a touch (HitWeight); Fiery's impact frame belongs to this blow
 		com.jaymospowers.combat.FieryCombat.event(player, "finisher", 3);
@@ -1824,7 +2268,7 @@ public final class Finishers {
 		if (bossBlow(level, player, body)) {
 			return;
 		}
-		if (kind == Kind.AXE && Dismember.canLoseParts(body)) {
+		if ((kind == Kind.AXE || StealthMoves.beheads(kind)) && Dismember.canLoseParts(body)) {
 			// the head comes off first (Kitchen's corpse goes without it)
 			Dismember.sever(body, Dismember.HEAD, player);
 		}
@@ -1833,9 +2277,19 @@ public final class Finishers {
 			// (Kingdoms' Stealth experience, and Into the Dark; the hidden blade's drop kill is an assassination too)
 			player.addTag(STEALTH_KILL_TAG);
 		}
+		if (kind.stealth()) {
+			// each weapon's stealth kill is as loud as the weapon (StealthArms): heard by Kingdoms' listeners, and a loud one
+			// is no Into the Dark
+			StealthArms.Family family = StealthArms.family(player);
+			StealthArms.noise(player, family);
+			if (family.loudness == StealthArms.Loudness.LOUD) {
+				player.addTag(STEALTH_KILL_LOUD_TAG);
+			}
+		}
 		// (0.18.118) now and then the blade stays in them (less, the more you've done this)
 		com.jaymospowers.armory.Lodged.killingStroke(level, player, body, kind);
-		if (kind.strike == Strike.CRUSH || kind == Kind.GREATSWORD || com.jaymospowers.power.zfighter.ZFighterExecutions.crushes(kind)) {
+		if (kind.strike == Strike.CRUSH || kind == Kind.GREATSWORD || kind == Kind.S_POLEAXED
+			|| com.jaymospowers.power.zfighter.ZFighterExecutions.crushes(kind)) {
 			// (0.15.117) a spider under it is crushed flat: legs, no body (Kitchen); a greatsword is heavy enough too (Andy)
 			com.jaymospowers.core.Crushing.mark(body);
 		}
@@ -1921,7 +2375,9 @@ public final class Finishers {
 		return switch (kind) {
 			case BOW -> SoundEvents.ARROW_SHOOT;
 			case CROSSBOW -> SoundEvents.CROSSBOW_LOADING_END.value();
-			case FIST, S_SNAP -> SoundEvents.ARMOR_EQUIP_LEATHER.value();
+			case FIST, S_SNAP, SL_SNAP, S_CLAWS, S_KNUCKLES, S_BARRED -> SoundEvents.ARMOR_EQUIP_LEATHER.value();
+			case S_GARROTTE -> SoundEvents.ARMOR_EQUIP_CHAIN.value();
+			case S_BOLT -> SoundEvents.CROSSBOW_LOADING_END.value();
 			case BLUNT, STAFF, SLAM, FLAIL, SMASH -> SoundEvents.ARMOR_EQUIP_CHAIN.value();
 			case ROCK -> SoundEvents.STONE_HIT;
 			case STOMP, HEAD_SMASH -> SoundEvents.ZOMBIE_AMBIENT;

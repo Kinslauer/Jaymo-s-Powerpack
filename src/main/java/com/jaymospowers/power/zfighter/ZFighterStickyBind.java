@@ -164,17 +164,21 @@ public final class ZFighterStickyBind {
 		}
 	}
 
-	/** Called when the target presses jump or sneak (mashing to escape). Detects key presses (edges), not holds. */
+	/** Called when the target presses jump, sneak, a walk key or swings (mashing to escape). Detects key presses (edges), not holds. */
 	public static void mash(ServerPlayer target) {
 		Integer stuck = target.getAttached(STUCK);
 		if (stuck == null || stuck <= 0) {
 			return;
 		}
-		// Detect key presses: sneak (bit 0) and jump (bit 1)
+		// Detect key presses: sneak (bit 0), jump (bit 1), the walk keys (bit 2), a swing (bit 3)
 		int prev = target.getAttachedOrElse(MASH_STATE, 0);
 		int curr = 0;
 		if (target.isShiftKeyDown()) curr |= 1;
-		if (target.getLastClientInput() != null && target.getLastClientInput().jump()) curr |= 2;
+		net.minecraft.world.entity.player.Input keys = target.getLastClientInput();
+		if (keys != null && keys.jump()) curr |= 2;
+		if (keys != null && (keys.forward() || keys.backward() || keys.left() || keys.right())) curr |= 4;
+		// a swing (the arm swinging; a new swing counts once the last one has finished)
+		if (target.isSwinging()) curr |= 8;
 		int pressed = curr & ~prev; // edges: newly pressed this tick
 		target.setAttached(MASH_STATE, curr);
 		if (pressed != 0) {

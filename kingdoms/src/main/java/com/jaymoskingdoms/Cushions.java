@@ -15,6 +15,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * (0.5.27) Seats you can sit on: every stool in a finished building (a bottom wooden slab beside a table, a fence with a
@@ -47,7 +48,7 @@ final class Cushions {
 	}
 
 	/** The way to the table a stool at {@code pos} stands beside, or null if it isn't a stool. */
-	private static Direction stool(ServerLevel level, BlockPos pos) {
+	static @Nullable Direction stool(ServerLevel level, BlockPos pos) {
 		BlockState state = level.getBlockState(pos);
 		if (!(state.getBlock() instanceof SlabBlock) || !state.is(BlockTags.WOODEN_SLABS)
 			|| state.getValue(BlockStateProperties.SLAB_TYPE) != SlabType.BOTTOM) {

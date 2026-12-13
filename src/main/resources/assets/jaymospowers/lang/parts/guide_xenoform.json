@@ -1,0 +1,10 @@
+{
+	"power.jaymospowers.xenoform.key.ability_1.guide": "Each alien has its own moves; %1$s is {the dialled alien's first}. Read the alien's own page for what it does.",
+	"power.jaymospowers.xenoform.key.ability_2.guide": "%2$s is {the dialled alien's second move}.",
+	"power.jaymospowers.xenoform.key.ability_3.guide": "%3$s is {the dialled alien's third move}.",
+	"power.jaymospowers.xenoform.key.ability_4.guide": "%4$s is {the dialled alien's fourth move}.",
+	"power.jaymospowers.xenoform.key.mode.guide": "Hold %5$s and scroll to {turn the dial}. Let go to {slam the band} and become the dialled alien. As an alien, hold %5$s to {turn back}.",
+	"power.jaymospowers.xenoform.key.special.guide": "Hold %7$s as yourself and point at a creature for three seconds. If it {carries an alien's DNA}, the band {learns that alien}.",
+	"power.jaymospowers.xenoform.key.starter.guide": "{The band} is your power. Hold %5$s and scroll to {turn the dial}, then let go to {slam it} and become the alien it shows. Hold %5$s again as an alien to turn back. When a form's health runs out, {you're knocked back into your own body}.",
+	"power.jaymospowers.xenoform.key.ultimate.guide": "On a reforged band, %6$s turns an alien into {its Ultimate}, an evolved body with {a health bar of its own}. As the Ultimate, tap %6$s for {its big move}; hold %6$s to drop back."
+}

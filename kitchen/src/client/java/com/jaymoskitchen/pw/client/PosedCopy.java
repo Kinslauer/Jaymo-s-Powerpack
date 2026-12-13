@@ -31,7 +31,7 @@ public final class PosedCopy {
 	private static final String MCA_FIELD = "receivesDeferredAnimationPose";
 	/** (0.20.6) MCA's armour model on its bodies: it copies the body's captured pose, flag or not (null without MCA). */
 	private static final Class<?> MCA_ARMOUR = MCA ? armourClass() : null;
-	/** Per model class, MCA's flag (null: the class has none). */
+	/** Per model class, MCA's flag (null: the class has none; misses are kept too, so each class is searched once). */
 	private static final Map<Class<?>, Field> FIELDS = new HashMap<>();
 	private static boolean broken;
 
@@ -51,7 +51,15 @@ public final class PosedCopy {
 		}
 		try {
 			Class<?> type = model.getClass();
-			Field field = FIELDS.computeIfAbsent(type, PosedCopy::find);
+			// computeIfAbsent keeps no null, so a class without the flag would be searched again every frame, throwing
+			// NoSuchFieldException once per superclass for every vanilla and modded model drawn
+			Field field;
+			if (FIELDS.containsKey(type)) {
+				field = FIELDS.get(type);
+			} else {
+				field = find(type);
+				FIELDS.put(type, field);
+			}
 			return field != null && field.getBoolean(model);
 		} catch (Throwable e) {
 			broken = true;

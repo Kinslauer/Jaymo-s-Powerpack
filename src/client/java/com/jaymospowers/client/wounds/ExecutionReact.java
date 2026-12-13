@@ -97,7 +97,7 @@ final class ExecutionReact {
 		return null;
 	}
 
-	private static React react(Blow blow, int[] beats, float t, boolean hoisted) {
+	static React react(Blow blow, int[] beats, float t, boolean hoisted) {
 		float since = -1.0F, until = -1.0F;
 		boolean hard = false;
 		for (int i = 0; i < beats.length; i++) {

@@ -438,6 +438,9 @@ public final class ZFighterAndroid {
 		ZFighterNpcs.Option implant = ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.implant", true, () -> ZFighterNpcs.ask(player, scientist,
 			Component.translatable(com.jaymospowers.rig.RigImplant.madTinkererImplant(player, scientist), com.jaymospowers.rig.RigImplant.fee(player)),
 			java.util.List.of(ZFighterNpcs.Option.of("talk.jaymospowers.zfighter.back", true, back))));
+		// (Dege's implant picks, 2026-12-13) he fits, swaps, takes out and refinishes brass parts, for his fee (the fitting menu)
+		ZFighterNpcs.Option fit = ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.fit_parts", true,
+			() -> com.jaymospowers.implant.Fitting.openBy(player, scientist));
 		// (Andy's nanite picks A3, B1) Tock, his nanite AI: a copy for a Tinkerer, a kind no to anyone else
 		ZFighterNpcs.Option tock = ZFighterNpcs.Option.of("talk.jaymospowers.tinkerer.tock", true, () -> ZFighterNpcs.ask(player, scientist,
 			Component.translatable(com.jaymospowers.power.nanite.TockGift.ask(player)),
@@ -485,6 +488,7 @@ public final class ZFighterAndroid {
 			road.add(tock);
 			road.add(octo);
 			road.add(implant);
+			road.add(fit);
 			if (owl != null) {
 				road.add(owl);
 			}
@@ -519,6 +523,7 @@ public final class ZFighterAndroid {
 			bare.add(tock);
 			bare.add(octo);
 			bare.add(implant);
+			bare.add(fit);
 			if (owl != null) {
 				bare.add(owl);
 			}
@@ -560,6 +565,7 @@ public final class ZFighterAndroid {
 		options.add(tock);
 		options.add(octo);
 		options.add(implant);
+		options.add(fit);
 		if (owl != null) {
 			options.add(owl);
 		}

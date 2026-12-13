@@ -3,7 +3,8 @@
 	"package": "com.jaymospowers.mixin.holddroptothrow",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
-		"HoldDropThrowMixin"
+		"HoldDropThrowMixin",
+		"HoldDropSoftHitMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

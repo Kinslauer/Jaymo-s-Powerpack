@@ -1,7 +1,6 @@
 package com.jaymospowers.bits;
 
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -10,8 +9,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Prediction;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -25,7 +22,8 @@ import net.minecraft.world.level.gameevent.GameEvent;
  * instantly, so they no longer need to be broken". Sneak and use any lantern, standing or hanging (vanilla's, the copper
  * ones, any mod's lantern block or block whose item is a lantern), and it comes straight into your pack (dropped at your feet
  * if the pack is full), whatever you hold. Water it sat in stays. It counts as breaking the block for anything that guards
- * blocks (a lock, a claim), so it can't take what breaking couldn't.
+ * blocks (a lock, a claim), so it can't take what breaking couldn't. (Andy's picks, 2026-12-13) Taken now with sneak + a
+ * short hold of right-click ({@code client/BlockLiftHold}, {@link com.jaymospowers.core.BlockChoice}), or the interact key.
  */
 public final class LanternPickup {
 	/** Vanilla's lantern items (lanterns, soul lanterns, the copper ones). */
@@ -34,30 +32,13 @@ public final class LanternPickup {
 	private LanternPickup() {
 	}
 
-	public static void register() {
-		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-			if (hand != InteractionHand.MAIN_HAND || !player.isSecondaryUseActive() || player.isSpectator()
-				|| com.jaymospowers.power.zfighter.ZFighterOpenings.playing(player)) {
-				return InteractionResult.PASS;
-			}
-			BlockPos pos = hit.getBlockPos();
-			BlockState state = level.getBlockState(pos);
-			if (!lantern(state)) {
-				return InteractionResult.PASS;
-			}
-			if (level.isClientSide()) {
-				return InteractionResult.SUCCESS;
-			}
-			return take((ServerPlayer)player, (ServerLevel)level, pos, state) ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
-		});
-	}
-
 	/** Whether {@code state} is a lantern of any kind. */
 	public static boolean lantern(BlockState state) {
 		return state.getBlock() instanceof LanternBlock || state.getBlock().asItem().getDefaultInstance().is(LANTERNS);
 	}
 
-	private static boolean take(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
+	/** Takes the lantern into {@code player}'s pack (at their feet if it's full). True if it was taken. */
+	public static boolean take(ServerPlayer player, ServerLevel level, BlockPos pos, BlockState state) {
 		if (!player.mayBuild() || !level.mayInteract(player, pos) || player.blockActionRestricted(level, pos, player.gameMode())) {
 			return false;
 		}

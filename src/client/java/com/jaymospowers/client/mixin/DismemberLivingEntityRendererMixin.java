@@ -23,6 +23,8 @@ abstract class DismemberLivingEntityRendererMixin {
 		com.jaymospowers.client.armory.LodgedLayer.extract(entity, state);
 		// (0.18.82) and a wooden or iron limb standing in for a lost one
 		com.jaymospowers.client.wounds.ProstheticLayer.extract(entity, state);
+		// and the brass implants fitted to it
+		com.jaymospowers.client.implant.ImplantLayer.extract(entity, state);
 		// (0.15.151) and a Flame Avatar's burning body
 		com.jaymospowers.client.power.ember.FlameAvatarClient.extract(entity, state);
 		// (0.20.12) and a bottled fairy worn on the chest

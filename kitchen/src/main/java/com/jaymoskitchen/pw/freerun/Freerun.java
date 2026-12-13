@@ -63,8 +63,9 @@ import org.jspecify.annotations.Nullable;
  * without Kingdoms nobody has them). Open to everyone whatever their power; a web slinger keeps their own web parkour
  * ({@code WebParkour}, {@code WebWallRun}) and these stand aside while one of those moves is on.
  * <ul>
- * <li><b>Climbing</b> (everyone since 0.17.76; Climber's 3 ranks lengthen the grip, 2 and 3 also climb faster): jump
- * at a tall wall holding forward (any solid wall but ice, glass and leaves) and you cling to it; hold forward to climb ({@link #CLIMB_SPEED}), strafe to shimmy, Sneak lets go. The grip lasts
+ * <li><b>Climbing</b> (everyone since 0.17.76; Climber's 3 ranks lengthen the grip, 2 and 3 also climb faster): in the
+ * air at a tall wall you face (any solid wall but ice, glass and leaves), press or hold Jump or hold right-click and you
+ * cling to it, from a fall of up to about 6 blocks ({@link #CLING_CATCH_FALL}), or up out of the water at its foot; hold forward to climb ({@link #CLIMB_SPEED}), strafe to shimmy, Sneak lets go. The grip lasts
  * {@link #GRIP_TICKS}, then you slip down it. At the top the ledge grab ({@link Ledge}) takes over and you pull up and
  * over.</li>
  * <li><b>Freerunner</b> (2 ranks): rank 1, a sprinting jump at something waist-high (at most 1.5 blocks: a fence, a
@@ -80,7 +81,8 @@ import org.jspecify.annotations.Nullable;
  * lets go forward ({@link #RELEASE_FORWARD}, {@link #RELEASE_UP}), Sneak drops. (ParCool track A) The movement keys move
  * you hand over hand along a run of bars ({@link #BAR_MOVE}, {@link #BAR_MOVE_SPEED}).</li>
  * <li>(ParCool track A) <b>Wall slide</b> (everyone): falling by a wall, hold right-click with an empty hand to press
- * against it and slow the fall ({@link WallSlide}).</li>
+ * against it and slow the fall ({@link WallSlide}): on a wall you can't climb, with Sneak held, once the grip is spent,
+ * or till you're slow enough to grab a wall you can.</li>
  * <li><b>Wall Runner</b> (2 ranks): a sprinting jump alongside a wall runs you along it for {@link #RUN_TICKS}, light
  * on gravity; then you drop, or kick off it with Freerunner 2.</li>
  * </ul>
@@ -107,8 +109,14 @@ public final class Freerun {
 	public static final int SLIP_TICKS = 60;
 	/** Climber: the wall must still be there this high over your eyes (blocks) to cling; lower ones are the ledge grab's. */
 	public static final double CLING_WALL_ABOVE_EYES = 1.2;
-	/** Climber: falling no faster than this (blocks/tick) to catch a wall. */
-	public static final double CLING_CATCH_FALL = 0.6;
+	/**
+	 * Climber: falling no faster than this (blocks/tick) to catch a wall: about a 6-block fall (Andy's picks, "About 6
+	 * blocks": enough to jump off a deck and grab her side on the way down). Faster than that, a right-click held at the
+	 * wall slides you down it ({@link WallSlide}) till you're slow enough, then grabs.
+	 */
+	public static final double CLING_CATCH_FALL = 0.9;
+	/** Treading water at the foot of a wall that rises over your head: Space or right-click held pulls you up out of it this fast (blocks/tick). */
+	public static final double WATER_PULL = 0.22;
 	/** Climber: letting go pushes you this fast off the wall (blocks/tick). */
 	public static final double LET_GO_PUSH = 0.08;
 	/** Blocks no one climbs (with ice, glass and leaves, which are checked anyway). */
@@ -368,6 +376,15 @@ public final class Freerun {
 	 */
 	public static boolean canMove(Player player) {
 		return Ledge.canHang(player) && !Ledge.onLedge(player) && Breaks.legsUsable(player) && Breaks.armsUsable(player);
+	}
+
+	/**
+	 * {@link #canMove} for the pull up out of the water onto a wall (Andy's picks, "From the water"): the water allowed,
+	 * and a sound grip, as the cling it leads to needs.
+	 */
+	public static boolean canClimbFromWater(Player player) {
+		return Ledge.canHang(player, true) && !Ledge.onLedge(player) && Breaks.legsUsable(player) && Breaks.armsUsable(player)
+			&& Breaks.gripUsable(player) && !player.isSwimming() && !player.isInLava();
 	}
 
 	/**

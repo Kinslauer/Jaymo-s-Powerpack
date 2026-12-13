@@ -1,0 +1,13 @@
+{
+	"message.jaymoskitchen.hands.tap_full": "Pour out the %s %s still in it first. An empty bottle takes one.",
+	"hud.jaymoskitchen.hands.tap": "%s %s to pour: right-click with an empty bottle",
+	"hud.jaymoskitchen.hands.sushi.cut": "Cut it with the knife as the mark passes",
+	"hud.jaymoskitchen.book.title": "Recipe book: %s",
+	"hud.jaymoskitchen.book.ready": "You can make:",
+	"hud.jaymoskitchen.book.none": "Nothing yet",
+	"hud.jaymoskitchen.book.more": "and %s more",
+	"hud.jaymoskitchen.book.short": "One thing short:",
+	"hud.jaymoskitchen.book.needs": "%s: needs %s",
+	"hud.jaymoskitchen.book.picked": "Picked: %s",
+	"hud.jaymoskitchen.book.tool": "Cooked with %s"
+}

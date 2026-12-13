@@ -47,7 +47,7 @@ final class PalAccess {
 		}
 	}
 
-	/** The elbows' folds (right, left) of the attack playing, or else of the held pose; null for none or a mirrored one. */
+	/** The elbows' folds (right, left) of the attack playing, or else of the held pose; null for none. */
 	@SuppressWarnings("removal")
 	static float @Nullable [] elbows(Entity entity) {
 		if (!(entity instanceof Avatar avatar)) {
@@ -59,11 +59,7 @@ final class PalAccess {
 				if (!(layer instanceof AnimationController controller) || !controller.isActive()) {
 					continue;
 				}
-				for (AbstractModifier modifier : controller.getModifiers()) {
-					if (modifier instanceof MirrorModifier mirror && mirror.enabled) {
-						return null;
-					}
-				}
+				// get3DTransform runs MirrorModifier, including its swap of the arm bones.
 				PlayerAnimBone right = new PlayerAnimBone("right_arm");
 				PlayerAnimBone left = new PlayerAnimBone("left_arm");
 				controller.get3DTransform(right);

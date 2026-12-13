@@ -31,7 +31,8 @@ import net.minecraft.world.item.ItemStack;
  * ({@link Toolbelt#tapSlot}). <b>Held</b>, the menu opens: a ring of bare hands and every belt slot, clockwise from the top:
  * everyone's two base slots, then a worn belt's. Point at one and let go (or click): a slot's thing comes to hand (a shield
  * to the off hand) and what's held goes in its place; an empty slot takes what's held; bare hands put what's held away.
- * Let go in the middle and nothing changes; Escape shuts it too. It doesn't pause.
+ * Let go in the middle and nothing changes; Escape shuts it too. It doesn't pause. Darktide's forms and an Arsenal's
+ * stances share the key ({@link #modeFor}).
  * <p>It no longer touches Combo Clash's combat mode (Andy, 2026-12-07: on Tab it "constantly switches and the input gets
  * lost"); that is the ] wheel's and its own key's now ({@link ComboClashClient#toggle}). The key was Caps Lock (tapped),
  * which Kingdoms' slow pace holds; Tab was the game's player list, which comes off it once per install
@@ -75,6 +76,8 @@ public final class ToolbeltScreen extends Screen {
 	private final Mode mode;
 	private int selected = -1;
 	private boolean chosen;
+	/** The ] wheel slot that opened this ({@link com.jaymospowers.client.WheelMenu}): it then picks on a click. Null when Tab did. */
+	private final @org.jspecify.annotations.Nullable String fromWheel = com.jaymospowers.client.WheelMenu.claim();
 
 	private ToolbeltScreen(Mode mode) {
 		super(Component.translatable(switch (mode) {
@@ -85,8 +88,18 @@ public final class ToolbeltScreen extends Screen {
 		this.mode = mode;
 	}
 
+	/**
+	 * Which wheel Tab gives this player. A Darktide user with a form out gets the forms and Sneak + Tab the belt. An Arsenal
+	 * gets the stance wheel on Tab and the belt on Sneak + Tab (Andy, 2026-12-12: "sneak tab should be toolbelt, and tab should
+	 * be stances. it should be quick to swap in combat"); the stances are on the arrow keys too.
+	 */
 	private static Mode modeFor(LocalPlayer player) {
-		if (player.isShiftKeyDown()) {
+		boolean sneak = player.isShiftKeyDown();
+		if (com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.arsenal.ArsenalPower.INSTANCE)
+			&& !com.jaymospowers.power.darktide.DarktidePower.has(player)) {
+			return sneak ? Mode.BELT : Mode.ARSENAL;
+		}
+		if (sneak) {
 			return Mode.BELT;
 		}
 		if (com.jaymospowers.power.darktide.DarktidePower.has(player)) {
@@ -99,16 +112,51 @@ public final class ToolbeltScreen extends Screen {
 				return Mode.DARKTIDE;
 			}
 		}
-		if (com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.arsenal.ArsenalPower.INSTANCE)) {
-			return Mode.ARSENAL;
-		}
 		return Mode.BELT;
+	}
+
+	/** The ] wheel's Utility ring offers the stance wheel to an Arsenal. */
+	public static boolean stancesAvailable(LocalPlayer player) {
+		return com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.arsenal.ArsenalPower.INSTANCE);
+	}
+
+	/** The ] wheel's Utility ring offers the forms wheel to a Darktide user. */
+	public static boolean formsAvailable(LocalPlayer player) {
+		return com.jaymospowers.power.darktide.DarktidePower.has(player);
+	}
+
+	/** Opened from the ] wheel's Utility ring: the belt. It waits for a click; a right click steps back to the ] wheel. */
+	public static void openBelt() {
+		openFromWheel(Mode.BELT);
+	}
+
+	/** Opened from the ] wheel's Utility ring: an Arsenal's stance wheel. */
+	public static void openStances() {
+		openFromWheel(Mode.ARSENAL);
+	}
+
+	/** Opened from the ] wheel's Utility ring: Darktide's forms. */
+	public static void openForms() {
+		openFromWheel(Mode.DARKTIDE);
+	}
+
+	private static void openFromWheel(Mode mode) {
+		net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+		LocalPlayer player = minecraft.player;
+		if (minecraft.gui.screen() != null || player == null || player.isSpectator()
+			|| mode == Mode.ARSENAL && !stancesAvailable(player) || mode == Mode.DARKTIDE && !formsAvailable(player)) {
+			return;
+		}
+		minecraft.gui.setScreen(new ToolbeltScreen(mode));
 	}
 
 	/** Called once from {@code JaymosPowersClient}: the toolbelt key, Tab. */
 	public static void register() {
 		key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.toolbelt", InputConstants.KEY_TAB, JaymosPowersClient.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
+			if (minecraft.player != null) {
+				watchStance(minecraft.player);
+			}
 			if (spent) {
 				spent = minecraft.gui.screen() == null && held(minecraft);
 				while (key.consumeClick()) {
@@ -143,7 +191,31 @@ public final class ToolbeltScreen extends Screen {
 		});
 	}
 
-	/** The quick swap: Darktide swaps forms, Arsenal enters/flashes current stance, others swap the last belt slot. */
+	/**
+	 * An Arsenal's stance before the one it's in now, however it changed (Tab, the arrow keys, the ] wheel), and the one seen
+	 * last: a tap of Tab swaps back to it, so two stances trade at a tap mid fight. -1 until there's been a change.
+	 */
+	private static int previousStance = -1, seenStance = -1;
+
+	/** Each tick: notes an Arsenal's stance changing, for the tap's swap back. */
+	private static void watchStance(LocalPlayer player) {
+		if (!com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.arsenal.ArsenalPower.INSTANCE)) {
+			previousStance = seenStance = -1;
+			return;
+		}
+		int now = com.jaymospowers.power.arsenal.ArsenalLeaning.of(player);
+		if (now != seenStance) {
+			if (seenStance >= 0) {
+				previousStance = seenStance;
+			}
+			seenStance = now;
+		}
+	}
+
+	/**
+	 * The quick swap: Darktide swaps forms, an Arsenal swaps back to the stance it was in before (or flashes the current one
+	 * when there's none yet), the rest swap the last belt slot.
+	 */
 	private static void tap(LocalPlayer player) {
 		Mode m = modeFor(player);
 		if (m == Mode.DARKTIDE) {
@@ -154,8 +226,9 @@ public final class ToolbeltScreen extends Screen {
 		}
 		if (m == Mode.ARSENAL) {
 			if (ClientPlayNetworking.canSend(com.jaymospowers.power.arsenal.ArsenalLeaning.Pick.TYPE)) {
+				int now = com.jaymospowers.power.arsenal.ArsenalLeaning.of(player);
 				ClientPlayNetworking.send(new com.jaymospowers.power.arsenal.ArsenalLeaning.Pick(
-					com.jaymospowers.power.arsenal.ArsenalLeaning.of(player)));
+					previousStance >= 0 && previousStance != now ? previousStance : now));
 			}
 			return;
 		}
@@ -234,8 +307,9 @@ public final class ToolbeltScreen extends Screen {
 			onClose();
 			return;
 		}
-		// polled too, in case the key was let go where this screen didn't hear it (another window, say)
-		if (!held(minecraft)) {
+		// polled too, in case the key was let go where this screen didn't hear it (another window, say); opened from the
+		// ] wheel, Tab isn't down: a click picks
+		if (fromWheel == null && !held(minecraft)) {
 			choose();
 		}
 	}
@@ -255,7 +329,7 @@ public final class ToolbeltScreen extends Screen {
 
 	@Override
 	public boolean mouseReleased(final MouseButtonEvent event) {
-		if (key.matchesMouse(event)) {
+		if (fromWheel == null && key.matchesMouse(event)) {
 			choose();
 			return true;
 		}
@@ -273,7 +347,7 @@ public final class ToolbeltScreen extends Screen {
 
 	@Override
 	public boolean keyReleased(final KeyEvent event) {
-		if (key.matches(event)) {
+		if (fromWheel == null && key.matches(event)) {
 			choose();
 			return true;
 		}
@@ -291,6 +365,12 @@ public final class ToolbeltScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+		if (com.jaymospowers.client.WheelMenu.back(fromWheel, event)) {
+			// back out to the ] wheel, picking nothing
+			chosen = true;
+			onClose();
+			return true;
+		}
 		choose();
 		return true;
 	}
@@ -428,6 +508,10 @@ public final class ToolbeltScreen extends Screen {
 	}
 
 	private Component status(LocalPlayer player) {
+		if (fromWheel != null && selected < 0) {
+			// (opened from the ] wheel: no key to let go of)
+			return Component.translatable("screen.jaymospowers.toolbelt.hint.click");
+		}
 		if (mode == Mode.DARKTIDE) {
 			return Component.translatable(selected < 0 ? "screen.jaymospowers.toolbelt.darktide.hint"
 				: "screen.jaymospowers.toolbelt.darktide.pick");
@@ -437,7 +521,9 @@ public final class ToolbeltScreen extends Screen {
 				: "screen.jaymospowers.toolbelt.arsenal.pick");
 		}
 		if (selected < 0) {
-			return Component.translatable("screen.jaymospowers.toolbelt.hint");
+			boolean arsenal = com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.arsenal.ArsenalPower.INSTANCE)
+				&& !com.jaymospowers.power.darktide.DarktidePower.has(player);
+			return Component.translatable(arsenal ? "screen.jaymospowers.toolbelt.hint.arsenal" : "screen.jaymospowers.toolbelt.hint");
 		}
 		if (selected == 0) {
 			boolean free = player.getMainHandItem().isEmpty() && BodyWeapons.kind(player.getOffhandItem()) == null;

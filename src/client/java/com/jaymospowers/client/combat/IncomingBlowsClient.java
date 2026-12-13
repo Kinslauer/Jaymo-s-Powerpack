@@ -3,15 +3,19 @@ package com.jaymospowers.client.combat;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Random;
+import java.util.function.Predicate;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.LockOnClient;
 import com.jaymospowers.combat.AttackTells;
 import com.jaymospowers.combat.Guard;
+import com.jaymospowers.combat.GuardStances;
 import com.jaymospowers.combat.IncomingBlows;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -24,13 +28,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3fc;
 
 /**
  * The incoming-blow cue on this side (see {@link IncomingBlows}): for a player's swing, the star at their weapon hand and
- * the warning bell (only you get them); for every blow coming at you, an arc of dots round the crosshair on the side it
- * comes from (top: in front of you, bottom: behind), closing on the crosshair as it comes in. White: parry it. Yellow: can't be blocked, parry it or dodge. Red: too
- * heavy, block or dodge. Gold in its last {@link Guard#PERFECT_TICKS} (more while locked on to the one swinging): raise
+ * the warning bell (only you get them); for every blow coming at you, five dots that close in as it comes. White: parry
+ * it. Yellow: can't be blocked, parry it or dodge. Red: too heavy, block or dodge. Gold in its last {@link Guard#PERFECT_TICKS} (more while locked on to the one swinging): raise
  * the guard while it's gold for a perfect parry; any time before that is still a parry. The close is brought forward by
  * your own ping (up to {@link #MAX_PING_TICKS}), since your guard reaches the server that much later.
  * <p>
@@ -38,13 +43,56 @@ import net.minecraft.world.phys.Vec3;
  * prompts"): a blow landing within {@link #CLOSE_TICKS} after another's pulses, its dots swelling and a ring round its middle
  * dot, so you know a second answer is wanted right after the first. No letters. A blow called off
  * ({@link AttackTells.Called}) takes its cue with it.
+ * <p>
+ * Andy (2026-12-12): "I also need the arrow to form from the existing indicator particles near the crosshair". A mob's
+ * blow shows its line beside its star as a shape ({@link TellShapeParticle}: an up arrow for high, a down arrow for low,
+ * a straight line across for the middle); the cue's dots gather into the same shape as that one does, upright, and set
+ * with it. A blow with no shape (a player's swing) keeps its dots.
+ * <p>
+ * Andy (2026-12-12, after The Blood of Dawnwalker and God of War Ragnarok, ideas only): "our arrows should form around the
+ * lock crosshair, and the current particles can form around the edges of the screen to tip players to incoming attacks".
+ * Where the cue is drawn:
+ * <ul>
+ * <li>The blow of the one you're locked onto, while its mark is on the screen ({@link LockOnClient#markX}): an arc round
+ * the mark, closing from {@link #LOCK_START} to {@link #LOCK_END}, and its arrow forms just outside it: a high blow's
+ * over the mark, a low blow's under it, and a middle blow's line (or a player's swing, which has none) on the side their
+ * weapon comes from as you see it ({@link #weaponSide}).</li>
+ * <li>Every other blow (anyone else's, or your lock's while the mark is off the screen): at the screen's edge. A foe on
+ * the screen shows on the edge it's toward from the middle; one off the screen (or right in the middle) shows round it
+ * like a compass, as the crosshair's dots were (top: in front of you, bottom: behind, the sides: left and right).</li>
+ * </ul>
+ * Andy's picks (2026-12-12, on the pick page): "instead of the particles gathering on the edges it should be a more subtle
+ * vignette. web users and chronos should get a white flash, and a lightning vignette for their sense indicators that is
+ * much more apparent." So the edge cue is a soft glow ({@link #vignette}) in the cue's colour, faint as the blow starts
+ * and stronger as it comes, with the blow's arrow showing in it once its line is known (no dots sliding in). For one with
+ * a danger sense ({@link #sense}: Powers sets it for Web and Chrono), it opens with a white flash and lightning crackles
+ * in from that edge ({@link #bolts}), much stronger.
+ * </ul>
  */
 public final class IncomingBlowsClient {
-	/** The arc's radius as the cue starts and as the blow lands (pixels). */
-	static final float START_RADIUS = 34.0F, END_RADIUS = 11.0F;
-	/** Its dots: how many, how far apart (degrees), and their size (pixels). */
+	/** The arc's radius round the lock mark as the cue starts and as the blow lands (pixels; clear of Powers' bracket). */
+	static final float LOCK_START = 30.0F, LOCK_END = 16.0F;
+	/** Its dots: how many, how far apart round the mark (degrees), and their size (pixels). */
 	static final int DOTS = 5, DOT_SIZE = 3;
-	static final float DOT_STEP = 11.0F;
+	static final float DOT_STEP = 15.0F;
+	/** How far in from the edge the middle of the blow's arrow sits in the edge glow (pixels). */
+	static final float EDGE_SHAPE_IN = 14.0F;
+	/** A foe on the screen this near its middle shows by the compass instead (pixels). */
+	static final float ON_SCREEN_MIDDLE = 12.0F;
+	/**
+	 * The edge glow: its strongest alpha (0-255), the share of that as the cue starts, how deep it reaches in (share of the
+	 * screen's smaller side), how far along the edge either way it spreads (share of that edge), and its soft steps.
+	 */
+	static final int VIGNETTE_ALPHA = 80;
+	static final float VIGNETTE_START = 0.35F, VIGNETTE_DEPTH = 0.12F, VIGNETTE_LENGTH = 0.22F;
+	static final int VIGNETTE_STEPS = 10, VIGNETTE_CELLS = 6;
+	/** With a danger sense: the glow's alpha and depth, the white flash's alpha and length (ticks). */
+	static final int SENSE_ALPHA = 150, FLASH_ALPHA = 210;
+	static final float SENSE_DEPTH = 0.2F, FLASH_TICKS = 4.0F;
+	/** The lightning: how many bolts, their kinks, how far they reach in (share of the glow's depth), how far each kink swings
+	 * (pixels), their alpha, and how often they crackle into a new shape (ticks). */
+	static final int BOLTS = 3, BOLT_KINKS = 5, BOLT_ALPHA = 235;
+	static final float BOLT_REACH = 0.9F, BOLT_JAG = 7.0F, BOLT_FLICKER = 2.0F;
 	/** How long the arc lingers after the blow, flashing (ticks). */
 	static final int LINGER = 3;
 	/** At most this many cues at once (the oldest go). */
@@ -54,12 +102,27 @@ public final class IncomingBlowsClient {
 	static final int WHITE = 0xFFFFFF, RED = 0xE02020, GOLD = 0xFFC940, YELLOW = AttackTells.YELLOW_TELL_COLOR, SHADOW = 0x000000;
 	/** A blow landing this soon (ticks) after another's pulses; the pulse's period (ticks) and the ring's size (pixels). */
 	static final int CLOSE_TICKS = 6, PULSE_PERIOD = 4, RING = 4;
+	/** The shape's dot spacing, and how much further out than the arc round the lock mark it sits, clear of the mark (pixels). */
+	static final float SHAPE_GAP = 5.0F, SHAPE_CLEAR = 8.0F;
+	/**
+	 * Where each of the arc's dots goes in the line's shape (across, down; in {@link #SHAPE_GAP}s), its middle dot the tip:
+	 * a chevron pointing up (Andy, 2026-12-12: "instead of a full arrow it should just be a chevron like dawnwalker"), one
+	 * pointing down, a line across.
+	 */
+	private static final float[][] UP = {{-2.0F, 1.0F}, {-1.0F, 0.0F}, {0.0F, -1.0F}, {1.0F, 0.0F}, {2.0F, 1.0F}};
+	private static final float[][] DOWN = {{-2.0F, -1.0F}, {-1.0F, 0.0F}, {0.0F, 1.0F}, {1.0F, 0.0F}, {2.0F, -1.0F}};
+	private static final float[][] ACROSS = {{-2.0F, 0.0F}, {-1.0F, 0.0F}, {0.0F, 0.0F}, {1.0F, 0.0F}, {2.0F, 0.0F}};
 
 	private record Cue(int attacker, long start, int ticks, boolean heavy, boolean yellow) {
 	}
 
 	private static final List<Cue> CUES = new ArrayList<>();
 	private static long now;
+	/**
+	 * Whether a player has a danger sense, so their edge cue is the white flash and lightning ({@link #bolts}). Powers
+	 * sets it (Web and Chrono); alone, no one has one.
+	 */
+	public static Predicate<Player> sense = player -> false;
 
 	private IncomingBlowsClient() {
 	}
@@ -160,21 +223,21 @@ public final class IncomingBlowsClient {
 			return;
 		}
 		float partial = delta.getGameTimeDeltaPartialTick(false);
-		float cx = graphics.guiWidth() / 2.0F, cy = graphics.guiHeight() / 2.0F;
+		int w = graphics.guiWidth(), h = graphics.guiHeight();
 		float yaw = player.getViewYRot(partial);
 		Vec3 eye = player.getEyePosition(partial);
 		LivingEntity locked = LockOnClient.locked();
+		// the lock's mark this frame (drawn before the crosshair, so before this), or none
+		boolean marked = locked != null && LockOnClient.markX >= 0;
+		boolean sense = IncomingBlowsClient.sense.test(player);
+		float[] xs = new float[DOTS], ys = new float[DOTS];
 		for (Cue cue : CUES) {
 			Entity attacker = minecraft.level.getEntity(cue.attacker());
 			if (attacker == null) {
 				continue;
 			}
-			Vec3 to = attacker.getEyePosition(partial).subtract(eye);
-			// 0: straight ahead (drawn above the crosshair), clockwise round to behind (below)
-			float bearing = (float) Math.toDegrees(Mth.atan2(to.z, to.x)) - 90.0F - yaw;
 			float elapsed = now - cue.start() + partial;
 			float share = Mth.clamp(elapsed / cue.ticks(), 0.0F, 1.0F);
-			float radius = Mth.lerp(share, START_RADIUS, END_RADIUS);
 			Guard.Shown shown = player.getAttached(Guard.SHOWN);
 			int keen = shown != null ? shown.keen() : 0;
 			int perfect = Guard.PERFECT_TICKS[keen] + (locked != null && locked.getId() == cue.attacker() ? Guard.LOCK_PERFECT_BONUS[keen] : 0);
@@ -193,16 +256,214 @@ public final class IncomingBlowsClient {
 			int alpha = landed ? (((int) elapsed & 1) == 0 ? 255 : 90) : Math.round(Mth.lerp(share, 220.0F, 255.0F));
 			// a second blow close behind another pulses: a dot bigger every other beat, and a ring round the middle one
 			boolean pulse = !landed && second(cue) && ((int)(elapsed / (PULSE_PERIOD / 2.0F)) & 1) == 0;
-			int swell = pulse ? 1 : 0;
+			// the blow's line shape, as far as it has gathered beside the star (none: the dots stay as they are)
+			float form = TellShapeParticle.formed(cue.attacker(), partial);
+			int line = TellShapeParticle.line(cue.attacker());
+			float[][] shape = form < 0.0F ? null : line == GuardStances.HIGH ? UP : line == GuardStances.LOW ? DOWN : ACROSS;
+			if (marked && locked.getId() == cue.attacker()) {
+				aroundMark(xs, ys, shape, line, attacker, share, form, partial);
+				dots(graphics, xs, ys, rgb, alpha, pulse);
+			} else {
+				float[] way = way(attacker, eye, yaw, partial, w, h);
+				long seed = cue.attacker() * 31L + cue.start() + (long)(elapsed / BOLT_FLICKER);
+				atEdge(graphics, xs, ys, shape, way[0], way[1], w, h, share, form, rgb, alpha, pulse, elapsed, sense ? seed : -1L);
+			}
+		}
+	}
+
+	/**
+	 * The cue round the lock mark: an arc on the line's side of the mark ({@link #weaponSide} for a middle blow or none),
+	 * closing on it, gathering into its arrow just outside the arc.
+	 */
+	private static void aroundMark(float[] xs, float[] ys, float[][] shape, int line, Entity attacker, float share, float form, float partial) {
+		float mx = LockOnClient.markX, my = LockOnClient.markY;
+		float facing = shape != null && line == GuardStances.HIGH ? 0.0F : shape != null && line == GuardStances.LOW ? 180.0F
+			: 90.0F * weaponSide(attacker, partial);
+		float radius = Mth.lerp(share, LOCK_START, LOCK_END);
+		float side = (float) Math.toRadians(facing);
+		float sx = mx + Mth.sin(side) * (radius + SHAPE_CLEAR), sy = my - Mth.cos(side) * (radius + SHAPE_CLEAR);
+		for (int i = 0; i < DOTS; i++) {
+			float angle = (float) Math.toRadians(facing + (i - (DOTS - 1) / 2.0F) * DOT_STEP);
+			xs[i] = mx + Mth.sin(angle) * radius;
+			ys[i] = my - Mth.cos(angle) * radius;
+			if (shape != null && form > 0.0F) {
+				xs[i] = Mth.lerp(form, xs[i], sx + shape[i][0] * SHAPE_GAP);
+				ys[i] = Mth.lerp(form, ys[i], sy + shape[i][1] * SHAPE_GAP);
+			}
+		}
+	}
+
+	/**
+	 * The side of the screen the attacker's weapon hand is on as you see it: 1 your right, -1 your left (their main arm,
+	 * from the way their head faces, against the camera's left).
+	 */
+	static int weaponSide(Entity attacker, float partial) {
+		float headYaw = attacker instanceof LivingEntity living ? living.getYHeadRot() : attacker.getYRot();
+		Vec3 facing = Vec3.directionFromRotation(0.0F, headYaw);
+		boolean right = !(attacker instanceof LivingEntity body) || body.getMainArm() == HumanoidArm.RIGHT;
+		// a body's right hand lies toward (facing.z, -facing.x)
+		Vec3 hand = new Vec3(facing.z, 0.0, -facing.x).scale(right ? 1.0 : -1.0);
+		Vector3fc left = Minecraft.getInstance().gameRenderer.mainCamera().leftVector();
+		return hand.x * left.x() + hand.z * left.z() > 0.0 ? -1 : 1;
+	}
+
+	/**
+	 * The way from the screen's middle to the edge {@code attacker}'s cue shows on ({@code {dx, dy}}, y down): toward
+	 * where they stand on the screen, or by the compass (0 the top, clockwise; behind you the bottom) when they're off it
+	 * or right in its middle.
+	 */
+	static float[] way(Entity attacker, Vec3 eye, float yaw, float partial, int w, int h) {
+		Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
+		Vec3 d = attacker.getBoundingBox().getCenter().add(attacker.getPosition(partial).subtract(attacker.position())).subtract(camera.position());
+		Vector3fc forward = camera.forwardVector(), left = camera.leftVector(), up = camera.upVector();
+		double z = d.x * forward.x() + d.y * forward.y() + d.z * forward.z();
+		if (z > 0.1) {
+			double tan = Math.tan(Math.toRadians(camera.getFov()) / 2.0);
+			double ox = -(d.x * left.x() + d.y * left.y() + d.z * left.z()) / z / (tan * w / h) * w / 2.0;
+			double oy = -(d.x * up.x() + d.y * up.y() + d.z * up.z()) / z / tan * h / 2.0;
+			double length = Math.sqrt(ox * ox + oy * oy);
+			if (Math.abs(ox) <= w / 2.0 && Math.abs(oy) <= h / 2.0 && length > ON_SCREEN_MIDDLE) {
+				return new float[] {(float)(ox / length), (float)(oy / length)};
+			}
+		}
+		Vec3 to = attacker.getEyePosition(partial).subtract(eye);
+		float bearing = (float) Math.toRadians(Math.toDegrees(Mth.atan2(to.z, to.x)) - 90.0 - yaw);
+		return new float[] {Mth.sin(bearing), -Mth.cos(bearing)};
+	}
+
+	/**
+	 * The cue at the screen's edge the way ({@code dx}, {@code dy}) meets: a soft glow in {@code rgb}, faint as it starts
+	 * and full as the blow lands (stronger while it pulses), and the blow's arrow (upright) {@link #EDGE_SHAPE_IN} in from
+	 * the edge as its line is known. {@code seed} 0 or more: a danger sense's cue, stronger, with the white flash as it
+	 * starts and the lightning ({@code seed} picks its shape).
+	 */
+	private static void atEdge(GuiGraphicsExtractor graphics, float[] xs, float[] ys, float[][] shape, float dx, float dy, int w, int h,
+		float share, float form, int rgb, int alpha, boolean pulse, float elapsed, long seed) {
+		boolean sense = seed >= 0L;
+		float t = edge(dx, dy, w, h, 0.0F);
+		float px = w / 2.0F + dx * t, py = h / 2.0F + dy * t;
+		// a side edge, or the top or bottom
+		boolean side = Math.abs(dx) * (h / 2.0F) > Math.abs(dy) * (w / 2.0F);
+		float strength = alpha / 255.0F * Mth.lerp(share, VIGNETTE_START, 1.0F) * (pulse ? 1.4F : 1.0F);
+		float depth = sense ? SENSE_DEPTH : VIGNETTE_DEPTH;
+		vignette(graphics, px, py, side, dx, dy, w, h, rgb, Math.round((sense ? SENSE_ALPHA : VIGNETTE_ALPHA) * strength), depth);
+		if (sense) {
+			if (elapsed < FLASH_TICKS) {
+				vignette(graphics, px, py, side, dx, dy, w, h, WHITE, Math.round(FLASH_ALPHA * (1.0F - elapsed / FLASH_TICKS)), depth);
+			}
+			bolts(graphics, px, py, side, dx, dy, w, h, rgb, Math.round(BOLT_ALPHA * Math.min(1.0F, strength + 0.3F)), depth, seed);
+		}
+		if (shape != null && form > 0.0F) {
+			float ts = edge(dx, dy, w, h, EDGE_SHAPE_IN);
+			float sx = w / 2.0F + dx * ts, sy = h / 2.0F + dy * ts;
 			for (int i = 0; i < DOTS; i++) {
-				float angle = (float) Math.toRadians(bearing + (i - (DOTS - 1) / 2.0F) * DOT_STEP);
-				int x = Math.round(cx + Mth.sin(angle) * radius), y = Math.round(cy - Mth.cos(angle) * radius);
-				int middle = (i == DOTS / 2 ? 1 : 0) + swell;
-				graphics.fill(x - 1 - middle, y - 1 - middle, x + DOT_SIZE + 1 + middle, y + DOT_SIZE + 1 + middle, alpha << 24 | SHADOW);
-				graphics.fill(x - middle, y - middle, x + DOT_SIZE + middle, y + DOT_SIZE + middle, alpha << 24 | rgb);
-				if (pulse && i == DOTS / 2) {
-					ring(graphics, x + DOT_SIZE / 2, y + DOT_SIZE / 2, DOT_SIZE / 2 + middle + RING, alpha << 24 | rgb);
+				xs[i] = sx + shape[i][0] * SHAPE_GAP;
+				ys[i] = sy + shape[i][1] * SHAPE_GAP;
+			}
+			dots(graphics, xs, ys, rgb, Math.round(alpha * form), pulse);
+		}
+	}
+
+	/**
+	 * A soft glow at the screen's edge round ({@code px}, {@code py}) on it: strongest at the edge, fading in toward the
+	 * middle over {@code depth} (share of the smaller side) and along the edge either way over {@link #VIGNETTE_LENGTH},
+	 * an oval's half. {@code side}: a side edge (the right one if {@code dx} is above 0), else the bottom if {@code dy} is.
+	 */
+	static void vignette(GuiGraphicsExtractor graphics, float px, float py, boolean side, float dx, float dy, int w, int h, int rgb, int alpha,
+		float depth) {
+		if (alpha <= 2) {
+			return;
+		}
+		int step = Math.max(1, Math.round(Math.min(w, h) * depth) / VIGNETTE_STEPS);
+		float half = (side ? h : w) * VIGNETTE_LENGTH, along = side ? py : px;
+		int limit = side ? h : w;
+		for (int i = 0; i < VIGNETTE_STEPS; i++) {
+			float in = (float) i / VIGNETTE_STEPS, k = 1.0F - in;
+			int a = Math.round(Math.min(255, alpha) * k * k);
+			if (a <= 1) {
+				break;
+			}
+			float reach = half * Mth.sqrt(1.0F - in * in);
+			int o = side ? (dx > 0.0F ? w - (i + 1) * step : i * step) : (dy > 0.0F ? h - (i + 1) * step : i * step);
+			for (int c = -VIGNETTE_CELLS; c < VIGNETTE_CELLS; c++) {
+				float mid = (c + 0.5F) / VIGNETTE_CELLS;
+				int cell = Math.round(a * (1.0F - mid * mid));
+				int lo = Mth.clamp(Math.round(along + reach * c / VIGNETTE_CELLS), 0, limit);
+				int hi = Mth.clamp(Math.round(along + reach * (c + 1) / VIGNETTE_CELLS), 0, limit);
+				if (cell <= 1 || hi <= lo) {
+					continue;
 				}
+				if (side) {
+					graphics.fill(o, lo, o + step, hi, cell << 24 | rgb);
+				} else {
+					graphics.fill(lo, o, hi, o + step, cell << 24 | rgb);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Lightning crackling in from the screen's edge at ({@code px}, {@code py}): {@link #BOLTS} jagged bolts spread along
+	 * the glow, each a white core on a {@code rgb} edge, reaching in most of its {@code depth}; {@code seed} their shape.
+	 */
+	static void bolts(GuiGraphicsExtractor graphics, float px, float py, boolean side, float dx, float dy, int w, int h, int rgb, int alpha,
+		float depth, long seed) {
+		Random random = new Random(seed);
+		float reach = Math.min(w, h) * depth * BOLT_REACH, half = (side ? h : w) * VIGNETTE_LENGTH, along = side ? py : px;
+		int outer = Math.min(255, alpha) << 24 | rgb, core = Math.min(255, alpha) << 24 | WHITE;
+		for (int b = 0; b < BOLTS; b++) {
+			float start = along + (b - (BOLTS - 1) / 2.0F) * half * 0.55F + (random.nextFloat() - 0.5F) * half * 0.2F;
+			float length = reach * (0.6F + 0.4F * random.nextFloat());
+			float a0 = start, i0 = 0.0F;
+			for (int k = 1; k <= BOLT_KINKS; k++) {
+				float i1 = length * k / BOLT_KINKS;
+				float a1 = a0 + (random.nextFloat() - 0.5F) * 2.0F * BOLT_JAG;
+				int x0 = boltX(side, dx, w, a0, i0), y0 = boltY(side, dy, h, a0, i0);
+				int x1 = boltX(side, dx, w, a1, i1), y1 = boltY(side, dy, h, a1, i1);
+				line(graphics, x0, y0, x1, y1, 2, outer);
+				line(graphics, x0, y0, x1, y1, 1, core);
+				a0 = a1;
+				i0 = i1;
+			}
+		}
+	}
+
+	/** A bolt's point {@code along} the edge, {@code in} from it, on the screen. */
+	private static int boltX(boolean side, float dx, int w, float along, float in) {
+		return Math.round(side ? (dx > 0.0F ? w - 1 - in : in) : along);
+	}
+
+	private static int boltY(boolean side, float dy, int h, float along, float in) {
+		return Math.round(side ? along : (dy > 0.0F ? h - 1 - in : in));
+	}
+
+	/** A line of {@code size}-pixel squares from ({@code x0}, {@code y0}) to ({@code x1}, {@code y1}). */
+	private static void line(GuiGraphicsExtractor graphics, int x0, int y0, int x1, int y1, int size, int argb) {
+		int n = Math.max(1, Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)));
+		int off = size / 2;
+		for (int j = 0; j <= n; j++) {
+			int x = x0 + (x1 - x0) * j / n - off, y = y0 + (y1 - y0) * j / n - off;
+			graphics.fill(x, y, x + size, y + size, argb);
+		}
+	}
+
+	/** How far from the middle of a {@code w} by {@code h} screen the way ({@code dx}, {@code dy}) meets its edge {@code inset} in. */
+	private static float edge(float dx, float dy, int w, int h, float inset) {
+		float tx = Math.abs(dx) > 1.0E-4F ? (w / 2.0F - inset) / Math.abs(dx) : Float.MAX_VALUE;
+		float ty = Math.abs(dy) > 1.0E-4F ? (h / 2.0F - inset) / Math.abs(dy) : Float.MAX_VALUE;
+		return Math.min(tx, ty);
+	}
+
+	/** The cue's five dots, the middle one bigger, each on a dark edge; with {@code pulse}, a beat bigger and a ring round the middle. */
+	private static void dots(GuiGraphicsExtractor graphics, float[] xs, float[] ys, int rgb, int alpha, boolean pulse) {
+		int swell = pulse ? 1 : 0;
+		for (int i = 0; i < DOTS; i++) {
+			int x = Math.round(xs[i]) - DOT_SIZE / 2, y = Math.round(ys[i]) - DOT_SIZE / 2;
+			int middle = (i == DOTS / 2 ? 1 : 0) + swell;
+			graphics.fill(x - 1 - middle, y - 1 - middle, x + DOT_SIZE + 1 + middle, y + DOT_SIZE + 1 + middle, alpha << 24 | SHADOW);
+			graphics.fill(x - middle, y - middle, x + DOT_SIZE + middle, y + DOT_SIZE + middle, alpha << 24 | rgb);
+			if (pulse && i == DOTS / 2) {
+				ring(graphics, x + DOT_SIZE / 2, y + DOT_SIZE / 2, DOT_SIZE / 2 + middle + RING, alpha << 24 | rgb);
 			}
 		}
 	}

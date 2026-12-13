@@ -24,6 +24,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(value = FirstPersonHandsAndItemsRenderer.class, priority = 1100)
 abstract class CombatStanceFirstPersonMixin {
+	@Inject(method = "submitHandsWithItems", at = @At("HEAD"), cancellable = true)
+	private void jaymospowers$meleeHands(float partialTicks, PoseStack poseStack, SubmitNodeCollector collector,
+		PlayerRenderState player, FirstPersonHandsAndItemsRenderState hands, CallbackInfo ci) {
+		LocalPlayer self = Minecraft.getInstance().player;
+		if (self != null && player.avatarRenderState != null && !hands.isScoping && FirstPersonCombatStance.bodyMelee(self)) {
+			ci.cancel();
+		}
+	}
+
 	@Inject(method = "submitArmWithItem", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V"))
 	private void jaymospowers$combatHeldStance(CallbackInfo ci, @Local(argsOnly = true) InteractionHand hand,

@@ -18,8 +18,9 @@ import net.minecraft.world.phys.Vec3;
  * (2026-12-11): "The markers should form into a straight line for middle, up arrow for high, and down arrow for low. the
  * particles should form together solid at the last .8s so you can still react." The nine motes of a shape start loose
  * round its place, dim and small, and drift together; for the last {@link AttackTells.Shape#solid} ticks of the wind-up
- * they stand solid and full bright: a straight line across, or an arrow pointing up or down. The shape always faces the
- * camera (it turns about the upright, so an arrow still points up or down), and rides the body like the star, going with
+ * they stand solid and full bright: a straight line across, or a chevron pointing up or down (2026-12-12: "just be a
+ * chevron like dawnwalker"). The shape always faces the
+ * camera (it turns about the upright, so a chevron still points up or down), and rides the body like the star, going with
  * it, or at once when the blow is called off ({@link #calledOff}). When a feint turns the blade, the motes of the old
  * shape scatter as the new one gathers.
  */
@@ -47,6 +48,8 @@ public final class TellShapeParticle extends SingleQuadParticle {
 	/** Where it starts, from its place (blocks; the across part along the camera's right), and where it is in its shape. */
 	private final Vec3 loose;
 	private final double across, up;
+	/** The line it shows ({@link GuardStances}): the crosshair cue forms the same shape ({@link #line}). */
+	private final int line;
 	/** Ticks of the gather before it sets solid. */
 	private final int gather;
 	private Vec3 anchor;
@@ -72,6 +75,7 @@ public final class TellShapeParticle extends SingleQuadParticle {
 			}
 			riding.add(this);
 		}
+		this.line = shape.line();
 		double[][] places = shape.line() == GuardStances.HIGH ? HIGH : shape.line() == GuardStances.LOW ? LOW : MIDDLE;
 		double[] place = places[Mth.clamp(shape.index(), 0, places.length - 1)];
 		this.across = place[0] * AttackTells.SHAPE_SIZE;
@@ -113,6 +117,31 @@ public final class TellShapeParticle extends SingleQuadParticle {
 		}
 	}
 
+	/** The shape now gathering or set on {@code owner}'s blow (not one scattering after a feint), or null. */
+	private static TellShapeParticle current(int owner) {
+		java.util.List<TellShapeParticle> motes = RIDING.get(owner);
+		if (motes != null) {
+			for (TellShapeParticle mote : motes) {
+				if (mote.scattered < 0 && mote.isAlive()) {
+					return mote;
+				}
+			}
+		}
+		return null;
+	}
+
+	/** The line ({@link GuardStances}) of the shape on {@code owner}'s blow, or {@link GuardStances#MID} with none. */
+	public static int line(int owner) {
+		TellShapeParticle mote = current(owner);
+		return mote == null ? GuardStances.MID : mote.line;
+	}
+
+	/** How far {@code owner}'s shape has gathered (0 loose, 1 set), or -1 when its blow shows none (a player's swing). */
+	public static float formed(int owner, float partial) {
+		TellShapeParticle mote = current(owner);
+		return mote == null ? -1.0F : mote.settled(partial);
+	}
+
 	/** A straight line across, the middle of it at the star. */
 	private static double[][] row() {
 		double[][] places = new double[AttackTells.SHAPE_MOTES][];
@@ -122,11 +151,19 @@ public final class TellShapeParticle extends SingleQuadParticle {
 		return places;
 	}
 
-	/** An arrow pointing up ({@code way} 1) or down (-1): a shaft of five and a head of two each side, the star at its middle. */
+	/**
+	 * A chevron pointing up ({@code way} 1) or down (-1), its tip and four motes down each wing, the star at the middle of
+	 * its height. Andy (2026-12-12): "instead of a full arrow it should just be a chevron like dawnwalker".
+	 */
 	private static double[][] arrow(double way) {
-		return new double[][] {
-			{0.0, 0.5 * way}, {0.0, 0.25 * way}, {0.0, 0.0}, {0.0, -0.25 * way}, {0.0, -0.5 * way},
-			{-0.125, 0.375 * way}, {0.125, 0.375 * way}, {-0.25, 0.25 * way}, {0.25, 0.25 * way}};
+		double[][] places = new double[AttackTells.SHAPE_MOTES][];
+		places[0] = new double[] {0.0, 0.25 * way};
+		for (int i = 1; i < places.length; i++) {
+			int out = (i + 1) / 2;
+			double side = (i & 1) == 1 ? -1.0 : 1.0;
+			places[i] = new double[] {side * 0.125 * out, (0.25 - 0.125 * out) * way};
+		}
+		return places;
 	}
 
 	/** Which way a body faces (degrees): a living one's body, anything else its look. */

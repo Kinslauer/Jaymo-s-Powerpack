@@ -551,10 +551,12 @@ public final class Payloads {
 	 * Server to client: what is on the station at {@code pos}, and how its dish is going. {@code phase} is one of the PHASE_
 	 * constants; {@code kind} a {@code Pick.Kind} ordinal; {@code pick} of {@code picks} the dish chosen from those the
 	 * placed things make ({@code dish} its ordinal, -1 for none); {@code quality} a Quality ordinal once it is judged
-	 * (else -1). {@code ints} and {@code floats} are the readout of the running kind (see each Run's fill).
+	 * (else -1). {@code ints} and {@code floats} are the readout of the running kind (see each Run's fill). {@code shown} is
+	 * what is drawn lying on or in the station (what's been put there, what went in the dish, the dish once judged), and
+	 * {@code tap} the drinks a keg or kettle holds until they are poured (empty if none).
 	 */
 	public record HandsSync(BlockPos pos, int phase, int kind, int dish, int pick, int picks, int quality, int cooks,
-		java.util.List<ItemStack> placed, int[] ints, float[] floats) implements CustomPacketPayload {
+		java.util.List<ItemStack> placed, int[] ints, float[] floats, java.util.List<ItemStack> shown, ItemStack tap) implements CustomPacketPayload {
 		public static final int PHASE_GONE = 0, PHASE_STAGING = 1, PHASE_RUNNING = 2, PHASE_JUDGED = 3;
 
 		public static final Type<HandsSync> TYPE = new Type<>(JaymosKitchen.id("hands_sync"));
@@ -580,6 +582,11 @@ public final class Payloads {
 				for (float value : p.floats) {
 					buf.writeFloat(value);
 				}
+				buf.writeVarInt(p.shown.size());
+				for (ItemStack stack : p.shown) {
+					ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, stack);
+				}
+				ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, p.tap);
 			},
 			buf -> {
 				BlockPos pos = buf.readBlockPos();
@@ -602,7 +609,12 @@ public final class Payloads {
 				for (int i = 0; i < floats.length; i++) {
 					floats[i] = buf.readFloat();
 				}
-				return new HandsSync(pos, phase, kind, dish, pick, picks, quality, cooks, placed, ints, floats);
+				java.util.List<ItemStack> shown = new java.util.ArrayList<>();
+				for (int i = buf.readVarInt(); i > 0; i--) {
+					shown.add(ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
+				}
+				ItemStack tap = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
+				return new HandsSync(pos, phase, kind, dish, pick, picks, quality, cooks, placed, ints, floats, shown, tap);
 			});
 
 		@Override
@@ -674,8 +686,28 @@ public final class Payloads {
 		}
 	}
 
+	/**
+	 * Client -> server (Vanilla+, without Jaymo's Powers' body menu; Andy, 2026-12-12): a right-click on a body let go before
+	 * it became a hold, timed on the client so it answers the moment it's let go. {@code second}: the second tap of a double
+	 * tap on the body the first took hold of.
+	 */
+	public record TapBody(int entity, boolean second) implements CustomPacketPayload {
+		public static final Type<TapBody> TYPE = new Type<>(JaymosKitchen.id("tap_body"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, TapBody> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> {
+				buf.writeVarInt(p.entity);
+				buf.writeBoolean(p.second);
+			}, buf -> new TapBody(buf.readVarInt(), buf.readBoolean()));
+
+		@Override
+		public Type<TapBody> type() {
+			return TYPE;
+		}
+	}
+
 	public static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(LootBody.TYPE, LootBody.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(TapBody.TYPE, TapBody.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(HandsSync.TYPE, HandsSync.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(HandsInput.TYPE, HandsInput.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(HandsPick.TYPE, HandsPick.CODEC);

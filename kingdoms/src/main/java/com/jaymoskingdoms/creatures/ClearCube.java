@@ -1,6 +1,9 @@
 package com.jaymoskingdoms.creatures;
 
 import com.jaymoskingdoms.Saves;
+import com.jaymoskingdoms.Struggles;
+import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -53,6 +56,8 @@ public class ClearCube extends Beast {
 	static final int ACID_EVERY = 20, WEAR = 3;
 	/** A Might save to tear free every this often (ticks); it spits out the swallowed after this long (ticks). */
 	static final int SAVE_EVERY = 40, DIGEST_TICKS = 20 * 15;
+	/** A swallowed player fights out with this many heaves ({@link Struggles}), fewer with more Might, down to the second. */
+	static final int HEAVES_MOST = 20, HEAVES_LEAST = 10;
 	/** After spitting out, it will not swallow again for this long (ticks). */
 	static final int REST_TICKS = 20 * 6;
 	/** How many things it can carry in view. */
@@ -72,6 +77,10 @@ public class ClearCube extends Beast {
 	}
 
 	private @Nullable UUID held;
+	/** The player struggling inside, and how far they have fought out. */
+	private final Struggles.Tear tear = new Struggles.Tear();
+	/** Which cube has swallowed each player. */
+	private static final Map<Player, ClearCube> INSIDE = new WeakHashMap<>();
 	private int sinceSwallow, restUntil;
 
 	public ClearCube(EntityType<? extends ClearCube> type, Level level) {
@@ -187,6 +196,10 @@ public class ClearCube extends Beast {
 			level.sendParticles(ParticleTypes.ITEM_SLIME, in.getX(), in.getY(0.6), in.getZ(), 6, 0.3, 0.4, 0.3, 0.02);
 			level.playSound(null, in.getX(), in.getY(), in.getZ(), SoundEvents.LAVA_EXTINGUISH, SoundSource.HOSTILE, 0.4F, 1.6F);
 		}
+		if (in instanceof Player p) {
+			this.tear.slip(level.getGameTime());
+			Struggles.show(p, Struggles.Kind.SWALLOWED, this.tear.heaves, needed(p));
+		}
 		boolean escaped = this.sinceSwallow % SAVE_EVERY == 0 && Saves.resist(in, Saves.Kind.GRAB);
 		if (escaped || this.sinceSwallow > DIGEST_TICKS) {
 			this.release(level, in);
@@ -196,6 +209,11 @@ public class ClearCube extends Beast {
 	private void swallow(ServerLevel level, LivingEntity e) {
 		this.held = e.getUUID();
 		this.sinceSwallow = 0;
+		this.tear.heaves = 0;
+		if (e instanceof Player p) {
+			INSIDE.put(p, this);
+			Struggles.show(p, Struggles.Kind.SWALLOWED, 0, needed(p));
+		}
 		this.setTarget(null);
 		level.playSound(null, e.getX(), e.getY(), e.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, 1.0F, 0.5F);
 	}
@@ -203,12 +221,57 @@ public class ClearCube extends Beast {
 	private void release(ServerLevel level, @Nullable LivingEntity in) {
 		this.held = null;
 		this.restUntil = this.tickCount + REST_TICKS;
+		INSIDE.values().removeIf(cube -> cube == this);
+		if (in instanceof Player p) {
+			Struggles.hide(p, Struggles.Kind.SWALLOWED);
+		}
 		if (in != null) {
 			Vec3 out = in.position().subtract(this.position()).normalize().scale(0.7);
 			in.setDeltaMovement(out.x, 0.35, out.z);
 			in.syncVelocity = true;
 			level.playSound(null, in.getX(), in.getY(), in.getZ(), SoundEvents.SLIME_SQUISH, SoundSource.HOSTILE, 1.0F, 1.3F);
 		}
+	}
+
+	/** Heaves for {@code player} to fight out of a cube. */
+	static int needed(Player player) {
+		return Struggles.needed(player, Saves.Kind.GRAB, HEAVES_MOST, HEAVES_LEAST);
+	}
+
+	/** {@code player} heaves inside the cube that swallowed them; false if none holds them. */
+	static boolean heave(ServerPlayer player, long now) {
+		ClearCube cube = INSIDE.get(player);
+		if (cube == null || cube.isRemoved() || !cube.isAlive() || !player.getUUID().equals(cube.held)
+			|| !(cube.level() instanceof ServerLevel level)) {
+			if (cube != null) {
+				INSIDE.remove(player);
+				Struggles.hide(player, Struggles.Kind.SWALLOWED);
+			}
+			return false;
+		}
+		cube.tear.heave(now);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SLIME_SQUISH_SMALL, SoundSource.HOSTILE, 0.5F,
+			0.7F + player.getRandom().nextFloat() * 0.3F);
+		level.sendParticles(ParticleTypes.ITEM_SLIME, player.getX(), player.getY(0.5), player.getZ(), 3, 0.3, 0.4, 0.3, 0.03);
+		if (cube.tear.heaves >= needed(player)) {
+			cube.release(level, player);
+		} else {
+			Struggles.show(player, Struggles.Kind.SWALLOWED, cube.tear.heaves, needed(player));
+		}
+		return true;
+	}
+
+	@Override
+	public void remove(RemovalReason reason) {
+		// (killed or unloaded with someone inside: their struggle bar goes with it)
+		INSIDE.entrySet().removeIf(e -> {
+			if (e.getValue() != this) {
+				return false;
+			}
+			Struggles.hide(e.getKey(), Struggles.Kind.SWALLOWED);
+			return true;
+		});
+		super.remove(reason);
 	}
 
 	@Override

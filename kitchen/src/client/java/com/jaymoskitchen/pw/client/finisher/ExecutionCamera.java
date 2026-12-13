@@ -23,7 +23,8 @@ import org.jspecify.annotations.Nullable;
  * cuts, made on the move's beats: a wide shot from the side for the grab and wind-up, a close one on each blow (pushed in
  * a little as it lands, no slow motion), and a low one from behind the one taken, looking up at you, for what comes after;
  * the HUD cleared and black bars in; a shot that would sit inside a wall is skipped (the other side tried, else the view
- * over your shoulder); every execution; on, switched in the ] wheel's Skills slice ({@link ViewToggles#execCamera}).
+ * over your shoulder); every execution that ends a fight (one with other foes still about plays in the usual view:
+ * {@link Finishers.Finish#film}); on, switched in the ] wheel's Skills slice ({@link ViewToggles#execCamera}).
  *
  * <p>The camera is only drawn from somewhere else ({@code ExecutionCameraMixin}); your aim and keys are untouched.
  */
@@ -102,7 +103,9 @@ public final class ExecutionCamera {
 		}
 		Finishers.Kind now = finish == null ? null : finish.type();
 		float t = finish == null ? -1.0F : finish.at(level.getGameTime(), 0.0F);
-		boolean on = now != null && t >= 0.0F && t < now.length && level.getEntity(finish.target()) != null;
+		// (Andy, 2026-12-12: "executions during combat shouldnt get a scene or letterboxing until its the last enemy in the
+		// fight") one with other foes still about plays in the usual view, HUD and all: Finishers#lastInFight
+		boolean on = now != null && finish.film() && t >= 0.0F && t < now.length && level.getEntity(finish.target()) != null;
 		if (!on) {
 			if (running) {
 				stop(minecraft);

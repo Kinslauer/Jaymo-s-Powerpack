@@ -23,6 +23,8 @@ abstract class DismemberGeoEntityRendererMixin {
 	private void jaymospowers$lostParts(Entity entity, EntityRenderState state, float partialTicks, CallbackInfo ci) {
 		if (entity instanceof LivingEntity living) {
 			Dismembered.extract(living, state);
+			// (and the chunks and crushes in it: only a crushed skull is drawn on a GeckoLib mob, SkullCrushGeo)
+			com.jaymospowers.client.Gouges.extract(living, state);
 			// (and the web it's wrapped in, WebbedGeoLayer)
 			com.jaymospowers.client.power.web.WebbedLook.extract(living, state);
 		}
@@ -31,5 +33,6 @@ abstract class DismemberGeoEntityRendererMixin {
 	@Inject(method = "adjustRenderPose(Lcom/geckolib/renderer/base/RenderPassInfo;)V", at = @At("TAIL"))
 	private void jaymospowers$hideLost(RenderPassInfo<?> info, CallbackInfo ci) {
 		Dismembered.hideGeo(info);
+		com.jaymospowers.client.SkullCrushGeo.inside(info);
 	}
 }

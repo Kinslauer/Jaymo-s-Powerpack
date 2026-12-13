@@ -29,11 +29,15 @@ import net.minecraft.world.item.ItemStack;
  * Better Combat is "Better Combat" by ZsoltMolnarrr; nothing of it is copied, only its API called. Only ever loaded with it.
  */
 public final class BetterCombatClash {
-	/** Server to the swinger: play this Better Combat attack animation on yourself ({@code length} ticks, peaking at {@code upswing}). */
-	public record Swing(String animation, boolean twoHanded, float length, float upswing) implements CustomPacketPayload {
+	/**
+	 * Server to the swinger: play this Better Combat attack animation on yourself ({@code length} ticks, peaking at
+	 * {@code upswing}), in both hands, or with the off hand of a pair ({@code offHand}).
+	 */
+	public record Swing(String animation, boolean twoHanded, float length, float upswing, boolean offHand) implements CustomPacketPayload {
 		public static final Type<Swing> TYPE = new Type<>(JaymosPowers.id("combo_clash_bc_swing"));
 		public static final StreamCodec<ByteBuf, Swing> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Swing::animation,
-			ByteBufCodecs.BOOL, Swing::twoHanded, ByteBufCodecs.FLOAT, Swing::length, ByteBufCodecs.FLOAT, Swing::upswing, Swing::new);
+			ByteBufCodecs.BOOL, Swing::twoHanded, ByteBufCodecs.FLOAT, Swing::length, ByteBufCodecs.FLOAT, Swing::upswing,
+			ByteBufCodecs.BOOL, Swing::offHand, Swing::new);
 
 		@Override
 		public Type<Swing> type() {
@@ -58,7 +62,8 @@ public final class BetterCombatClash {
 				SHARE.remove(player.getUUID());
 				return ComboClashCompat.NOT_OURS;
 			}
-			SHARE.put(player.getUUID(), share);
+			// (Hellish Quart picks) the manner fought in lands harder or lighter (combat.Manners)
+			SHARE.put(player.getUUID(), share * com.jaymospowers.combat.Manners.damage(player));
 			return blow.outOfDash() && player.onGround() ? ComboClashCompat.LUNGE : ComboClashCompat.THROWN;
 		}
 
@@ -89,6 +94,15 @@ public final class BetterCombatClash {
 	private static final java.util.List<Fiery> FIERY_GAUNTLET = java.util.List.of(new Fiery("fiery_gauntlet_attack_1", 4, 24.17F),
 		new Fiery("fiery_gauntlet_attack_2", 3, 24.17F), new Fiery("fiery_gauntlet_attack_3", 3, 24.17F), new Fiery("fiery_gauntlet_attack_4", 3, 24.17F));
 
+	/**
+	 * (Hellish Quart picks, 2026-12-12) the wrist cut and the hanging blow, our own clips, offered after Fiery's to swords
+	 * and rapiers (combat.QuartCuts): last, so no saved pick's number moves.
+	 */
+	private static final java.util.List<Fiery> QUART = java.util.List.of(new Fiery(com.jaymospowers.combat.QuartCuts.WRIST, 4, 12.0F),
+		new Fiery(com.jaymospowers.combat.QuartCuts.HANGING, 10, 22.0F));
+	private static final java.util.List<Fiery> FIERY_SWORD_QUART = java.util.stream.Stream.concat(FIERY_SWORD.stream(), QUART.stream()).toList();
+	private static final java.util.List<Fiery> FIERY_RAPIER_QUART = java.util.stream.Stream.concat(FIERY_RAPIER.stream(), QUART.stream()).toList();
+
 	/** The Fiery swings offered for {@code stack}'s kind of weapon, by the family Vanilla+ gives it ({@code CombatMode#family}). */
 	static java.util.List<Fiery> fiery(ItemStack stack) {
 		com.jaymospowers.combat.WeaponKind kind = com.jaymospowers.combat.WeaponKind.of(stack);
@@ -96,9 +110,10 @@ public final class BetterCombatClash {
 			return java.util.List.of();
 		}
 		return switch (kind) {
-			case SWORD -> FIERY_SWORD;
+			case SWORD -> FIERY_SWORD_QUART;
 			case GREATSWORD, AXE, MACE, HAMMER, STAFF, POLEARM, POLEHAMMER -> FIERY_GREATSWORD;
-			case RAPIER, SPEAR, DAGGER -> FIERY_RAPIER;
+			case RAPIER -> FIERY_RAPIER_QUART;
+			case SPEAR, DAGGER -> FIERY_RAPIER;
 			case FIST, CLAW -> FIERY_GAUNTLET;
 		};
 	}
@@ -167,6 +182,52 @@ public final class BetterCombatClash {
 			if (attacks == null || attacks.length == 0) {
 				return null;
 			}
+			// (2026-12-12) a blow thrown out of a bind, after a guard turned the last one: the manuals' answer for the weapon
+			// (com.jaymospowers.combat.Bind), drawn whole-body, landing a little harder
+			String technique = com.jaymospowers.combat.Bind.take(player);
+			if (technique != null) {
+				int impact = Math.max(1, blow.impact());
+				float upswing = net.minecraft.util.Mth.clamp(TECHNIQUE_PEAK, 0.1F, 0.9F);
+				send(player, JaymosPowers.MOD_ID + ":" + technique, true, false, impact / upswing, upswing, impact,
+					BetterCombatWeapons.reach(player, held));
+				float share = com.jaymospowers.combat.Bind.BONUS;
+				return (double) (technique.equals("fiery_offhand_cut") ? share * com.jaymospowers.combat.DualWield.offShare(player) : share);
+			}
+			// (Hellish Quart picks) the foe inside arm's length: a knee, an elbow, a pommel strike in turn (com.jaymospowers.combat.CloseBlows)
+			com.jaymospowers.combat.CloseBlows.Move close = com.jaymospowers.combat.CloseBlows.take(player, ComboClashCompat.blowNumber(player),
+				blow.fourth(), blow.outOfDash());
+			if (close != null) {
+				int impact = Math.max(1, blow.impact());
+				float upswing = com.jaymospowers.combat.CloseBlows.PEAK;
+				send(player, JaymosPowers.MOD_ID + ":" + close.clip, false, false, impact / upswing, upswing, impact, com.jaymospowers.combat.CloseBlows.REACH);
+				return (double) close.share;
+			}
+			// (2026-12-12) a pair swings hand about: every other light blow is the off hand's, with its own attacks if Better
+			// Combat knows it (com.jaymospowers.combat.DualWield)
+			boolean pair = com.jaymospowers.combat.DualWield.pair(player);
+			boolean off = pair && !blow.fourth() && Math.floorMod(OFF_TURN.merge(player.getUUID(), 1, Integer::sum), 2) == 0;
+			if (!pair) {
+				OFF_TURN.remove(player.getUUID());
+			}
+			if (off) {
+				ItemStack second = player.getOffhandItem();
+				net.bettercombat.api.WeaponAttributes offAttributes;
+				try {
+					offAttributes = net.bettercombat.logic.WeaponRegistry.getAttributes(second);
+				} catch (RuntimeException e) {
+					offAttributes = null;
+				}
+				net.bettercombat.api.WeaponAttributes.Attack[] offAttacks = offAttributes == null ? null : offAttributes.attacks();
+				net.bettercombat.api.WeaponAttributes.Attack[] from = offAttacks == null || offAttacks.length == 0 ? attacks : offAttacks;
+				net.bettercombat.api.WeaponAttributes.Attack attack = from[Math.floorMod(OFF_TURN.get(player.getUUID()) / 2, Math.max(1, from.length - 1))];
+				String animation = attack.animation();
+				if (animation != null && !animation.isEmpty()) {
+					int impact = Math.max(1, blow.impact());
+					float upswing = (float)net.minecraft.util.Mth.clamp(attack.upswing(), 1.0 / MAX_LENGTH_SHARE, 1.0 / MIN_LENGTH_SHARE);
+					send(player, animation, false, true, impact / upswing, upswing, impact, BetterCombatWeapons.reach(player, second));
+					return attack.damageMultiplier() * com.jaymospowers.combat.DualWield.offShare(player);
+				}
+			}
 			int light = Math.max(1, attacks.length - 1);
 			int finisher = finisher(attacks);
 			net.bettercombat.api.WeaponAttributes.Attack attack;
@@ -179,9 +240,11 @@ public final class BetterCombatClash {
 				Fiery extra = extras.get(picked - attacks.length);
 				int impact = Math.max(1, blow.impact());
 				float upswing = net.minecraft.util.Mth.clamp(extra.peak() / extra.length(), 0.1F, 0.9F);
-				send(player, JaymosPowers.MOD_ID + ":" + extra.clip(), attributes.isTwoHanded(), impact / upswing, upswing, impact,
+				send(player, JaymosPowers.MOD_ID + ":" + extra.clip(), attributes.isTwoHanded(), false, impact / upswing, upswing, impact,
 					BetterCombatWeapons.reach(player, held));
-				return 1.0;
+				// (Hellish Quart picks) the wrist cut and the hanging blow (combat.QuartCuts)
+				com.jaymospowers.combat.QuartCuts.thrown(player, extra.clip());
+				return (double) com.jaymospowers.combat.QuartCuts.share(extra.clip());
 			}
 			if (picked != null) {
 				attack = attacks[picked];
@@ -189,7 +252,8 @@ public final class BetterCombatClash {
 				attack = attacks[finisher];
 			} else {
 				int step = STEP.merge(player.getUUID(), 1, Integer::sum) - 1;
-				int at = Math.floorMod(step, light);
+				// (Hellish Quart picks) the drunken sway's own swings come in no order (combat.Manners)
+				int at = com.jaymospowers.combat.Manners.drunk(player) ? player.getRandom().nextInt(light) : Math.floorMod(step, light);
 				// (the light blows are every attack but the finisher, wherever it stands)
 				attack = attacks[attacks.length == 1 || at < finisher ? at : at + 1];
 			}
@@ -200,15 +264,20 @@ public final class BetterCombatClash {
 			int impact = Math.max(1, blow.impact());
 			float upswing = (float)net.minecraft.util.Mth.clamp(attack.upswing(), 1.0 / MAX_LENGTH_SHARE, 1.0 / MIN_LENGTH_SHARE);
 			float length = impact / upswing;
-			send(player, animation, attributes.isTwoHanded(), length, upswing, impact, BetterCombatWeapons.reach(player, held));
+			send(player, animation, attributes.isTwoHanded(), false, length, upswing, impact, BetterCombatWeapons.reach(player, held));
 			return attack.damageMultiplier();
 		}
 
-		/** Draws {@code animation} as {@code player}'s swing for everyone watching and for the swinger, its blow {@code impact} ticks in. */
-		private static void send(ServerPlayer player, String animation, boolean twoHanded, float length, float upswing, int impact, double range) {
+		/**
+		 * Draws {@code animation} as {@code player}'s swing for everyone watching and for the swinger, its blow {@code impact}
+		 * ticks in: in both hands, the main hand, or the off hand of a pair.
+		 */
+		private static void send(ServerPlayer player, String animation, boolean twoHanded, boolean offHand, float length, float upswing, int impact,
+			double range) {
 			com.jaymospowers.combat.IncomingBlows.swing(player, impact, range);
 			net.bettercombat.network.Packets.AttackAnimation packet = new net.bettercombat.network.Packets.AttackAnimation(player.getId(),
-				twoHanded ? net.bettercombat.logic.AnimatedHand.TWO_HANDED : net.bettercombat.logic.AnimatedHand.MAIN_HAND, animation,
+				twoHanded ? net.bettercombat.logic.AnimatedHand.TWO_HANDED
+					: offHand ? net.bettercombat.logic.AnimatedHand.OFF_HAND : net.bettercombat.logic.AnimatedHand.MAIN_HAND, animation,
 				length, upswing, (float)range, impact, net.bettercombat.network.Packets.SwingParticles.EMPTY);
 			for (ServerPlayer viewer : net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(player)) {
 				if (viewer != player && net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(viewer, net.bettercombat.network.Packets.AttackAnimation.PACKET_ID)) {
@@ -216,7 +285,7 @@ public final class BetterCombatClash {
 				}
 			}
 			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, Swing.TYPE)) {
-				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, twoHanded, length, upswing));
+				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, twoHanded, length, upswing, offHand));
 			}
 		}
 
@@ -233,12 +302,16 @@ public final class BetterCombatClash {
 				}
 			}
 			if (net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.canSend(player, Swing.TYPE)) {
-				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, true, length, upswing));
+				net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(player, new Swing(animation, true, length, upswing, false));
 			}
 		}
 
 		/** Where each player's light blows stand in their weapon's attacks. */
 		private static final Map<UUID, Integer> STEP = new HashMap<>();
+		/** Each player's blows with a pair in hand: every other one is the off hand's. */
+		private static final Map<UUID, Integer> OFF_TURN = new HashMap<>();
+		/** Where a technique from the bind peaks in its clip ({@code tools/gen_weapon_stances.py}: about 0.4 s of 1 s). */
+		static final float TECHNIQUE_PEAK = 0.4F;
 
 		/**
 		 * Our combos ({@code tools/combat_animations.py}) whose attacks added for string picks come after the finisher: a saved

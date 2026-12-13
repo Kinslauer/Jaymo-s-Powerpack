@@ -196,9 +196,23 @@ public final class Ledge {
 	 * climb ends, null when there's no room to lie there either). (0.20.63) {@code vault}: over a fence or wall from the
 	 * ground, {@code onTop} being on the far side, over the ground the body drops to.
 	 */
-	public record Spot(BlockPos pos, Direction face, double top, Vec3 hang, Vec3 onTop, boolean stand, @Nullable Vec3 onBelly, boolean vault) {
+	public record Spot(BlockPos pos, Direction face, double top, Vec3 hang, Vec3 onTop, boolean stand, @Nullable Vec3 onBelly, boolean vault,
+		boolean moving) {
+		public Spot(BlockPos pos, Direction face, double top, Vec3 hang, Vec3 onTop, boolean stand, @Nullable Vec3 onBelly, boolean vault) {
+			this(pos, face, top, hang, onTop, stand, onBelly, vault, false);
+		}
+
 		public Spot(BlockPos pos, Direction face, double top, Vec3 hang, Vec3 onTop, boolean stand, @Nullable Vec3 onBelly) {
 			this(pos, face, top, hang, onTop, stand, onBelly, false);
+		}
+
+		/**
+		 * (Andy, 2026-12-12) This spot on something that moves, not on blocks in the world: a ship's rail under sail
+		 * ({@code FreerunWalls#elsewhere}). Its points are where they were when it was found; the hold carries them with
+		 * her ({@code FreerunWalls#carrier}). {@code pos} is only near it.
+		 */
+		public Spot asMoving() {
+			return new Spot(this.pos, this.face, this.top, this.hang, this.onTop, this.stand, this.onBelly, this.vault, true);
 		}
 	}
 
@@ -206,10 +220,15 @@ public final class Ledge {
 	 * Client → server: caught the edge of the block at {@code pos}, on the wall at side {@code face} (2D value);
 	 * (0.20.63) {@code vault}: to go over it (a fence or wall, {@link #vaultable}), not hang from it.
 	 */
-	public record Grab(BlockPos pos, int face, boolean vault) implements CustomPacketPayload {
+	public record Grab(BlockPos pos, int face, boolean vault, boolean moving) implements CustomPacketPayload {
 		public static final Type<Grab> TYPE = new Type<>(JaymosPowers.id("ledge_grab"));
 		public static final StreamCodec<ByteBuf, Grab> CODEC = StreamCodec.composite(
-			BlockPos.STREAM_CODEC, Grab::pos, ByteBufCodecs.VAR_INT, Grab::face, ByteBufCodecs.BOOL, Grab::vault, Grab::new);
+			BlockPos.STREAM_CODEC, Grab::pos, ByteBufCodecs.VAR_INT, Grab::face, ByteBufCodecs.BOOL, Grab::vault, ByteBufCodecs.BOOL, Grab::moving,
+			Grab::new);
+
+		public Grab(BlockPos pos, int face, boolean vault) {
+			this(pos, face, vault, false);
+		}
 
 		public Grab(BlockPos pos, int face) {
 			this(pos, face, false);
@@ -258,6 +277,8 @@ public final class Ledge {
 	private static final Map<UUID, Long> GRACE = new HashMap<>();
 	/** (0.20.63) Server: who's vaulting over a fence or wall (it's held by {@link #vaultable}, not {@link #holdable}). */
 	private static final java.util.Set<UUID> VAULTING = new java.util.HashSet<>();
+	/** (Andy, 2026-12-12) Server: who hangs from a ship's rail under sail ({@link Spot#moving}): held while she's there, not a block. */
+	private static final java.util.Set<UUID> MOVING = new java.util.HashSet<>();
 
 	/** Client only: the local player's hold, ahead of the server's copy, so their own pose shows at once. */
 	public static volatile @Nullable Hold localHold;
@@ -288,6 +309,7 @@ public final class Ledge {
 		HOLDING.clear();
 		GRACE.clear();
 		VAULTING.clear();
+		MOVING.clear();
 	}
 
 	// ---- queries (both sides)
@@ -402,7 +424,53 @@ public final class Ledge {
 			}
 			return spot(player, level, pos, shape, face, top);
 		}
-		return null;
+		// (Andy, 2026-12-12: "can you make this possible?", the ledge hang on a ship's rail under sail) no block in reach:
+		// the edge may be a ship's side, which isn't blocks in the world while she sails
+		return afloat(player, level, face, aheadX, aheadZ, eyes, feet, toY, fromY);
+	}
+
+	/**
+	 * (Andy, 2026-12-12) {@link #find} on a ship's side under sail ({@code FreerunWalls#elsewhere}): the highest box of
+	 * hers in the column ahead, its top the edge, under the same rules as a block's (but any of her blocks holds, a rail
+	 * included: each is a whole cell of her). A {@link Spot#moving} spot, or null.
+	 */
+	private static @Nullable Spot afloat(Player player, Level level, Direction face, double aheadX, double aheadZ, double eyes, double feet, int toY,
+		int fromY) {
+		AABB column = new AABB(aheadX - 0.01, toY, aheadZ - 0.01, aheadX + 0.01, fromY + 1.0, aheadZ + 0.01);
+		AABB best = null;
+		for (VoxelShape shape : com.jaymospowers.freerun.FreerunWalls.elsewhere.apply(player, column)) {
+			for (AABB box : shape.toAabbs()) {
+				if (box.intersects(column) && (best == null || box.maxY > best.maxY)) {
+					best = box;
+				}
+			}
+		}
+		if (best == null) {
+			return null;
+		}
+		double top = best.maxY;
+		if (top > eyes + EDGE_ABOVE_EYES || top < feet + EDGE_ABOVE_FEET) {
+			return null;
+		}
+		int sign = face.getAxisDirection().getStep();
+		double wall = face.getAxis() == Direction.Axis.X ? (sign > 0 ? best.minX : best.maxX) : (sign > 0 ? best.minZ : best.maxZ);
+		double along = face.getAxis() == Direction.Axis.X ? player.getX() : player.getZ();
+		double gap = (wall - along) * sign - player.getBbWidth() * 0.5;
+		if (gap < -0.05 || gap > REACH) {
+			return null;
+		}
+		Spot spot = finish(player, level, BlockPos.containing(best.getCenter()), face, top, wall, sign, lateral(player, face));
+		return spot == null ? null : spot.asMoving();
+	}
+
+	/** (Andy, 2026-12-12) A ship's side (under sail) still within the hands' reach of a player on her rail. */
+	public static boolean heldAfloat(Player player) {
+		for (VoxelShape shape : com.jaymospowers.freerun.FreerunWalls.elsewhere.apply(player, player.getBoundingBox().inflate(0.8))) {
+			if (!shape.isEmpty()) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static @Nullable Spot spot(Player player, Level level, BlockPos pos, VoxelShape shape, Direction face, double top) {
@@ -599,28 +667,28 @@ public final class Ledge {
 			: new Vec3(lateral, top - HANG_FEET_BELOW_EDGE, hangAlong);
 		// short of a full hang over low ground: as low as the body fits, never lower than the ground
 		AABB box = player.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(hang).deflate(1.0E-7);
-		for (int i = 0; i < 12 && !level.noCollision(player, box); i++) {
+		for (int i = 0; i < 12 && !com.jaymospowers.freerun.FreerunWalls.free(level, player, box); i++) {
 			hang = hang.add(0.0, 0.05, 0.0);
 			box = box.move(0.0, 0.05, 0.0);
 		}
-		if (!level.noCollision(player, box) || hang.y > player.getY() + 0.6) {
+		if (!com.jaymospowers.freerun.FreerunWalls.free(level, player, box) || hang.y > player.getY() + 0.6) {
 			return null;
 		}
 		Vec3 onTop = along(face, hang, onAlong, top + CLIMB_LIFT);
 		// straight up from the hang to standing height over the edge, then across onto the top
 		AABB rise = box.expandTowards(0.0, top + CLIMB_LIFT - hang.y, 0.0);
 		AABB across = box.move(0.0, top + CLIMB_LIFT - hang.y, 0.0).expandTowards(onTop.x - hang.x, 0.0, onTop.z - hang.z);
-		boolean stand = level.noCollision(player, rise) && level.noCollision(player, across) && solidUnder(level, onTop, top);
+		boolean stand = com.jaymospowers.freerun.FreerunWalls.free(level, player, rise) && com.jaymospowers.freerun.FreerunWalls.free(level, player, across) && solidUnder(player, level, onTop, top);
 		// (0.15.108) lying flat: up from where the prone body starts (eyes kept level) to the top, then in on the belly
 		Vec3 onBelly = null;
 		AABB flat = player.getDimensions(net.minecraft.world.entity.Pose.SWIMMING).makeBoundingBox(hang).deflate(1.0E-7);
 		double from = Math.min(hang.y + PRONE_EYE_KEEP, top + CLIMB_LIFT);
 		AABB flatRise = flat.move(0.0, from - hang.y, 0.0).expandTowards(0.0, top + CLIMB_LIFT - from, 0.0);
-		if (level.noCollision(player, flatRise)) {
+		if (com.jaymospowers.freerun.FreerunWalls.free(level, player, flatRise)) {
 			for (double in : new double[] {PRONE_IN, CLIMB_IN}) {
 				Vec3 belly = along(face, hang, wall + sign * in, top + CLIMB_LIFT);
 				AABB flatAcross = flat.move(0.0, top + CLIMB_LIFT - hang.y, 0.0).expandTowards(belly.x - hang.x, 0.0, belly.z - hang.z);
-				if (level.noCollision(player, flatAcross) && solidUnder(level, belly, top)) {
+				if (com.jaymospowers.freerun.FreerunWalls.free(level, player, flatAcross) && solidUnder(player, level, belly, top)) {
 					onBelly = belly;
 					break;
 				}
@@ -635,6 +703,11 @@ public final class Ledge {
 	/** {@code hang} moved to {@code at} along the wall's axis, at height {@code y}. */
 	private static Vec3 along(Direction face, Vec3 hang, double at, double y) {
 		return face.getAxis() == Direction.Axis.X ? new Vec3(at, y, hang.z) : new Vec3(hang.x, y, at);
+	}
+
+	/** {@link #solidUnder}, or a ship's deck or rail under sail (Andy, 2026-12-12). */
+	private static boolean solidUnder(Player player, Level level, Vec3 at, double top) {
+		return solidUnder(level, at, top) || com.jaymospowers.freerun.FreerunWalls.solidElsewhere(player, new Vec3(at.x, top - 0.05, at.z));
 	}
 
 	/** The top really holds you up at {@code at} (not a sliver of a block under the middle). */
@@ -678,11 +751,17 @@ public final class Ledge {
 		ServerLevel level = player.level();
 		BlockPos pos = grab.pos();
 		if (grab.face() < 0 || grab.face() > 3 || !canHang(player, true) || powerMoving(player)
-			|| player.position().distanceToSqr(Vec3.atCenterOf(pos)) > 9.0 || !(grab.vault() ? vaultable(level, pos) : holdable(level, pos))) {
+			|| player.position().distanceToSqr(Vec3.atCenterOf(pos)) > 9.0
+			|| !(grab.moving() ? !grab.vault() && heldAfloat(player) : grab.vault() ? vaultable(level, pos) : holdable(level, pos))) {
 			end(player);
 			return;
 		}
 		HOLDING.put(player.getUUID(), pos.immutable());
+		if (grab.moving()) {
+			MOVING.add(player.getUUID());
+		} else {
+			MOVING.remove(player.getUUID());
+		}
 		if (grab.vault()) {
 			VAULTING.add(player.getUUID());
 		} else {
@@ -732,6 +811,9 @@ public final class Ledge {
 			return;
 		}
 		ServerLevel level = player.level();
+		if (!shimmy.castaway() && MOVING.contains(player.getUUID())) {
+			return;
+		}
 		if (shimmy.castaway()) {
 			player.causeFoodExhaustion(CASTAWAY_EXHAUSTION);
 			sound(level, player, pos, 0.8F, 1.1F);
@@ -758,6 +840,7 @@ public final class Ledge {
 
 	private static void end(ServerPlayer player) {
 		VAULTING.remove(player.getUUID());
+		MOVING.remove(player.getUUID());
 		if (HOLDING.remove(player.getUUID()) != null || player.hasAttached(HOLD)) {
 			GRACE.put(player.getUUID(), player.level().getGameTime() + RELEASE_GRACE_TICKS);
 		}
@@ -772,16 +855,18 @@ public final class Ledge {
 			Hold hold = player == null ? null : player.getAttached(HOLD);
 			if (player == null || hold == null) {
 				VAULTING.remove(entry.getKey());
+				MOVING.remove(entry.getKey());
 				it.remove();
 				continue;
 			}
 			ServerLevel level = player.level();
 			long age = level.getGameTime() - hold.start();
 			boolean over = hold.climbing() ? age > hold.climbTicks() + CLIMB_SLACK_TICKS : age > HANG_MAX_TICKS + CONFIRM_TICKS;
-			boolean held = Loaded.made(level, entry.getValue())
+			boolean held = MOVING.contains(entry.getKey()) ? heldAfloat(player) : Loaded.made(level, entry.getValue())
 				&& (VAULTING.contains(entry.getKey()) ? vaultable(level, entry.getValue()) : holdable(level, entry.getValue()));
 			if (over || !canHang(player, true) || !hold.climbing() && !held) {
 				VAULTING.remove(entry.getKey());
+				MOVING.remove(entry.getKey());
 				it.remove();
 				GRACE.put(player.getUUID(), level.getGameTime() + RELEASE_GRACE_TICKS);
 				player.removeAttached(HOLD);
@@ -801,7 +886,8 @@ public final class Ledge {
 
 	/** The held block's own sound, as the hands take it or the knee goes on. */
 	private static void sound(ServerLevel level, ServerPlayer player, BlockPos pos, float volume, float pitch) {
-		SoundType sound = level.getBlockState(pos).getSoundType();
+		// (a ship's rail under sail isn't a block in the world: her planks' sound)
+		SoundType sound = MOVING.contains(player.getUUID()) ? SoundType.WOOD : level.getBlockState(pos).getSoundType();
 		level.playSound(null, player.getX(), player.getY() + 1.6, player.getZ(), sound.getHitSound(), SoundSource.PLAYERS,
 			sound.getVolume() * volume, sound.getPitch() * pitch);
 	}

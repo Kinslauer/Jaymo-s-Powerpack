@@ -51,6 +51,7 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.fishing.KitchenFishing.init();
 		// (with Jaymo's Powers) a tap on a dead body opens the body menu, with the rows the dead have
 		com.jaymoskitchen.corpse.CorpseMenu.register();
+		com.jaymoskitchen.interact.Interact.register();
 		com.jaymoskitchen.cooking.PlacedSlabs.register();
 		com.jaymoskitchen.cooking.hands.HandsOn.register();
 		com.jaymoskitchen.ragdoll.RagdollNet.register();
@@ -60,6 +61,8 @@ public class JaymosKitchen implements ModInitializer {
 		// mobs knocked limp by heavy blows and big blades (its LIMP attachment is class-loaded here, on both sides)
 		com.jaymoskitchen.ragdoll.MobRagdolls.register();
 		com.jaymoskitchen.ragdoll.GetUp.register();
+		// a player down picks how they get up: the roll, the guard, the rising kicks, the toe kick from the floor
+		com.jaymoskitchen.ragdoll.RiseMoves.register();
 		// dead bodies block the living's way (walk over one slowly, jump or vault a heap), and mobs' paths go round them
 		com.jaymoskitchen.ragdoll.BodyBlocks.register();
 		// Ragdollified plays a dying body's fall (the corpse lies down where it lands)
@@ -293,6 +296,15 @@ public class JaymosKitchen implements ModInitializer {
 				}
 			}
 		});
+		ServerPlayNetworking.registerGlobalReceiver(Payloads.TapBody.TYPE, (payload, ctx) -> {
+			if (ctx.player().level().getEntity(payload.entity()) instanceof CorpseEntity corpse) {
+				if (payload.second()) {
+					corpse.doubleTapped(ctx.player());
+				} else {
+					corpse.tapTake(ctx.player());
+				}
+			}
+		});
 		ServerPlayNetworking.registerGlobalReceiver(Payloads.TossHold.TYPE, (payload, ctx) -> {
 			CorpseEntity carried = CorpseEntity.carriedBy(ctx.player());
 			if (carried != null) {
@@ -327,8 +339,9 @@ public class JaymosKitchen implements ModInitializer {
 					// someone downed (thrown from there; or "Throw" on the body menu, tapping the body being dragged)
 					dragged.liftFromDrag(player);
 				} else if (at != null) {
-					// "or at least dropping them where your cursor is": swung over onto the block pointed at
-					dragged.swingTo(player, at);
+					// "or at least dropping them where your cursor is": swung over onto the block pointed at (Vanilla+: sneak +
+					// right-click, Andy 2026-12-12, "telling you if it is too heavy to do so")
+					dragged.setDownFromDrag(player, at);
 				} else {
 					// (0.5.31) let go of a carcass being dragged
 					dragged.stopDrag();
@@ -396,6 +409,5 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.corpse.RodFall.register();
 		ServerTickEvents.END_SERVER_TICK.register(Quivers::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Grill::tick);
-		ServerTickEvents.END_SERVER_TICK.register(com.jaymoskitchen.corpse.RawEating::tick);
 	}
 }

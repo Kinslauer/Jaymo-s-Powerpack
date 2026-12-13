@@ -45,10 +45,15 @@ final class ActionWheelScreen extends Screen {
 	/** The slots, by the number kept for a tap. */
 	private static final int SIT = 0, WAVE = 1, TAUNT = 2, CLAP = 3, WHISTLE = 4, SNAP = 5, SHUSH = 6, CHEER = 7, BOW = 8, LAUGH = 9,
 		BIRD_CALL = 10, STOMP = 11, EXPRESSIONS = 12, COMBAT = 13, GRIP = 14, WEAPON_STRING = 15, LIE_DOWN = 16,
-		SHADOWBOX = 17, STANCE_VIEW = 18, CLIMB_VIEW = 19, RUN_FOV = 20, EXEC_VIEW = 21, GORE_VIEW = 22;
+		SHADOWBOX = 17, STANCE_VIEW = 18, CLIMB_VIEW = 19, RUN_FOV = 20, EXEC_VIEW = 21, GORE_VIEW = 22,
+		// (Andy, 2026-12-12: "there should be a gesture to tie your hair up like this villager did")
+		TIE_HAIR = 23,
+		// (Andy, 2026-12-12: "a new stance skill on the wheel that you save strings to... in the ] menu allows for it to swap
+		// mid fight") saved strings, worn and swapped from a small wheel of their own (client.combat.StanceWheelScreen)
+		STANCES = 24;
 	private static final String[] IDS = {"sit", "wave", "taunt", "clap", "whistle", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "combat", "grip", "weapon_string", "lie_down", "shadowbox", "stance_view",
-		"climb_view", "run_fov", "exec_camera", "gore"};
+		"climb_view", "run_fov", "exec_camera", "gore", "tie_hair", "stances"};
 
 	/** The two slices, clockwise from the top. */
 	private static final int SKILLS = 0, GESTURES = 1;
@@ -64,8 +69,8 @@ final class ActionWheelScreen extends Screen {
 	private static final int POINTER = NIGHT ? 0xFFE0E0E0 : 0xFF404040;
 	/** Every slot of a slice, clockwise from the top, before what the player can't use is left out. */
 	private static final int[][] SECTION_SLOTS = {
-		{COMBAT, GRIP, WEAPON_STRING, STANCE_VIEW, CLIMB_VIEW, RUN_FOV, EXEC_VIEW, GORE_VIEW},
-		{SIT, LIE_DOWN, SHADOWBOX, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS}};
+		{COMBAT, GRIP, WEAPON_STRING, STANCES, STANCE_VIEW, CLIMB_VIEW, RUN_FOV, EXEC_VIEW, GORE_VIEW},
+		{SIT, LIE_DOWN, SHADOWBOX, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, TIE_HAIR, EXPRESSIONS}};
 
 	/** The first ring's radius; a ring of slots' radius for many slots and for few ({@link #FEW} or less). */
 	private static final int MAIN_RADIUS = 80, RADIUS = 86, SMALL_RADIUS = 62, FEW = 8;
@@ -118,7 +123,7 @@ final class ActionWheelScreen extends Screen {
 	/** Whether the player can use this slot now (Andy, 2026-12-08: what can't be used is hidden, not greyed out). */
 	private static boolean usable(Player player, int slot) {
 		return switch (slot) {
-			case WEAPON_STRING -> StringPicks.canPick(player);
+			case WEAPON_STRING, STANCES -> StringPicks.canPick(player);
 			default -> true;
 		};
 	}
@@ -146,7 +151,8 @@ final class ActionWheelScreen extends Screen {
 	}
 
 	private Component slotName(Player player, int slot) {
-		return Component.translatable("screen.jaymoskitchen.action_wheel." + IDS[slot]);
+		// (Andy, 2026-12-13: "While your hair is tied, the option should say untie, and vice versa")
+		return Component.translatable("screen.jaymoskitchen.action_wheel." + (slot == TIE_HAIR && Emotes.hairTied(player) ? "untie_hair" : IDS[slot]));
 	}
 
 	private Component slotText(Player player, int slot) {
@@ -156,7 +162,8 @@ final class ActionWheelScreen extends Screen {
 			: slot == CLIMB_VIEW && !ViewToggles.climb() ? "climb_view.off"
 			: slot == RUN_FOV && ViewToggles.runFov() ? "run_fov.on"
 			: slot == EXEC_VIEW && !ViewToggles.execCamera() ? "exec_camera.off"
-			: slot == GORE_VIEW && !ViewToggles.gore() ? "gore.off" : IDS[slot] + ".desc";
+			: slot == GORE_VIEW && !ViewToggles.gore() ? "gore.off"
+			: slot == TIE_HAIR && Emotes.hairTied(player) ? "untie_hair.desc" : IDS[slot] + ".desc";
 		return Component.translatable("screen.jaymoskitchen.action_wheel." + desc);
 	}
 
@@ -165,6 +172,7 @@ final class ActionWheelScreen extends Screen {
 			case COMBAT -> Items.IRON_SWORD;
 			case GRIP -> Items.IRON_AXE;
 			case WEAPON_STRING -> Items.WRITABLE_BOOK;
+			case STANCES -> Items.ARMOR_STAND;
 			case SIT -> Items.OAK_STAIRS;
 			case LIE_DOWN -> Items.CAMPFIRE;
 			case SHADOWBOX -> Items.TARGET;
@@ -183,6 +191,7 @@ final class ActionWheelScreen extends Screen {
 			case LAUGH -> Items.SLIME_BALL;
 			case BIRD_CALL -> Items.EGG;
 			case STOMP -> Items.LEATHER_BOOTS;
+			case TIE_HAIR -> Items.LEAD;
 			case EXPRESSIONS -> Items.CARVED_PUMPKIN;
 			default -> Items.OAK_STAIRS;
 		};
@@ -332,6 +341,13 @@ final class ActionWheelScreen extends Screen {
 			ExpressionBuild.start(player, ExpressionWheelScreen.last(), false);
 			return;
 		}
+		if (last() == STANCES) {
+			// (mid fight) the next saved stance, without the wheel
+			if (StringPicks.canPick(player)) {
+				com.jaymoskitchen.pw.client.combat.StanceWheelScreen.next(player);
+			}
+			return;
+		}
 		use(player, last());
 	}
 
@@ -377,8 +393,14 @@ final class ActionWheelScreen extends Screen {
 			case LAUGH -> ClientPlayNetworking.send(new Emotes.Play(Emotes.LAUGH));
 			case BIRD_CALL -> ClientPlayNetworking.send(new Emotes.Play(Emotes.BIRD_CALL));
 			case STOMP -> ClientPlayNetworking.send(new Emotes.Play(Emotes.STOMP));
+			case TIE_HAIR -> ClientPlayNetworking.send(new Emotes.Play(Emotes.hairTied(player) ? Emotes.UNTIE_HAIR : Emotes.TIE_HAIR));
 			// (on the next tick: this screen is still closing)
 			case EXPRESSIONS -> Minecraft.getInstance().schedule(ExpressionWheelScreen::open);
+			case STANCES -> {
+				if (StringPicks.canPick(player)) {
+					Minecraft.getInstance().schedule(com.jaymoskitchen.pw.client.combat.StanceWheelScreen::open);
+				}
+			}
 			default -> ClientPlayNetworking.send(new Sitting.Key());
 		}
 	}

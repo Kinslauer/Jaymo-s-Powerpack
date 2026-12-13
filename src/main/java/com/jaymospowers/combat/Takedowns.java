@@ -26,6 +26,9 @@ import net.minecraft.world.entity.player.Player;
  * while you have an empty hand and are locked on." The same moves sit on the RPG skill bar ({@link #moves}, read by
  * Jaymo's Kingdoms' skill bar source): in Time Flow always, the takedown and the blink; with an empty hand and locked on,
  * whatever takedown your power has. Cast from the bar ({@link #cast}) they go at your lock-on foe, else the one in your sights.
+ * <p>
+ * The bar is their only way now (the launcher picks, 2026-12-13: "Takedowns come only from the skill bar now; Shift +
+ * attack is always the launcher", {@code ComboClashClient}): no client sends {@link Ask} any more.
  */
 public final class Takedowns {
 	/** How far a takedown may be asked for (the blink reaches furthest), with slack. */
@@ -74,6 +77,18 @@ public final class Takedowns {
 	 * anything in hand.
 	 */
 	public static java.util.List<String> moves(Player player) {
+		java.util.List<String> base = baseMoves(player);
+		// (the implants that aren't an arm's, with anything in hand: implant.ImplantMoves)
+		java.util.List<String> implants = com.jaymospowers.implant.ImplantMoves.moves(player);
+		if (implants.isEmpty()) {
+			return base;
+		}
+		java.util.List<String> out = new java.util.ArrayList<>(base);
+		out.addAll(implants);
+		return out;
+	}
+
+	private static java.util.List<String> baseMoves(Player player) {
 		if (!player.getMainHandItem().isEmpty() || player.isSpectator()) {
 			return java.util.List.of();
 		}
@@ -91,6 +106,9 @@ public final class Takedowns {
 	public static boolean cast(ServerPlayer player, String move) {
 		if (!moves(player).contains(move)) {
 			return false;
+		}
+		if (com.jaymospowers.implant.ImplantMoves.owns(move)) {
+			return com.jaymospowers.implant.ImplantMoves.cast(player, move, com.jaymospowers.core.LockOn.target(player));
 		}
 		LivingEntity target = com.jaymospowers.core.LockOn.target(player);
 		if (target == null) {

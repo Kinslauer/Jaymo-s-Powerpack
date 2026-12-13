@@ -47,7 +47,8 @@ import org.jspecify.annotations.Nullable;
  * stays on, fitted to the illager's longer head and deeper robe, and what's held sits in the same hands.</li>
  * <li>Arms hang and swing as the player's do; folded arms (the Fold arms gesture, {@link IllagerBlood.FoldArms}) show the
  * illager's crossed arms in their place.</li>
- * <li>In first person the hand is the illager's own ({@link #firstPerson}).</li>
+ * <li>In first person the hand is the illager's own ({@link #firstPerson}); with First-person Model, the body's arms hide
+ * while it shows that hand instead, as the player's own would ({@link FirstPersonModel}).</li>
  * <li>The life story's figure of you and MCA's editor figure show it too ({@link EditorFigure}); a villager of the blood
  * keeps its MCA body.</li>
  * </ul>
@@ -156,10 +157,14 @@ public final class IllagerPlayerBody {
 		Look look = state instanceof LivingEntityRenderState living ? living.getData(KEY) : null;
 		if (model == body) {
 			if (look != null) {
+				// (Andy 2026-12-12: "my vanilla hands are drawn over my illager skin") First-person Model hides your body's arms
+				// while it shows the first-person hands instead (something held, a map); its flags hid the illager body's arms
+				// too, but they were shown again here, so both pairs drew
+				boolean right = !FirstPersonModel.hides(state, true), left = !FirstPersonModel.hides(state, false);
 				ModelPart arms = m.body.getChild("arms");
-				arms.visible = look.folded();
-				m.rightArm.visible = !look.folded();
-				m.leftArm.visible = !look.folded();
+				arms.visible = look.folded() && right && left;
+				m.rightArm.visible = !look.folded() && right;
+				m.leftArm.visible = !look.folded() && left;
 			}
 			return;
 		}
@@ -265,6 +270,46 @@ public final class IllagerPlayerBody {
 		collector.submitModelPart(arm, poseStack, RenderTypes.entityTranslucent(texture(IllagerBlood.pillager(minecraft.player.getUUID()))), light,
 			OverlayTexture.NO_OVERLAY, null);
 		return true;
+	}
+
+	/**
+	 * First-person Model (tr7zw), if it's there: whether it hides an arm of {@code state}'s body, as it does on your own body in
+	 * first person while the first-person hands show instead. Its {@code LivingEntityRenderStateAccess}, by reflection.
+	 */
+	static final class FirstPersonModel {
+		private static final boolean LOADED = FabricLoader.getInstance().isModLoaded("firstperson");
+		private static @Nullable Class<?> access;
+		private static java.lang.invoke.@Nullable MethodHandle right, left;
+		private static boolean looked;
+
+		private FirstPersonModel() {
+		}
+
+		static boolean hides(Object state, boolean rightArm) {
+			if (!LOADED) {
+				return false;
+			}
+			if (!looked) {
+				looked = true;
+				try {
+					access = Class.forName("dev.tr7zw.firstperson.access.LivingEntityRenderStateAccess");
+					java.lang.invoke.MethodType type = java.lang.invoke.MethodType.methodType(boolean.class);
+					right = java.lang.invoke.MethodHandles.publicLookup().findVirtual(access, "hideRightArm", type);
+					left = java.lang.invoke.MethodHandles.publicLookup().findVirtual(access, "hideLeftArm", type);
+				} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+					access = null;
+				}
+			}
+			if (access == null || !access.isInstance(state)) {
+				return false;
+			}
+			try {
+				return (boolean)(rightArm ? right : left).invoke(state);
+			} catch (Throwable e) {
+				access = null;
+				return false;
+			}
+		}
 	}
 
 	static final class Layer<S extends HumanoidRenderState> extends RenderLayer<S, HumanoidModel<S>> {

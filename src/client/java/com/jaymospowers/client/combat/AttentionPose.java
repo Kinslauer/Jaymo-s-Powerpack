@@ -85,7 +85,7 @@ public final class AttentionPose {
 		}
 		boolean on = on(state);
 		PoseBlend.Track track = BLEND.track(id, on, 0.0F, SPEED);
-		if (track == null) {
+		if (track == null || ArmedPose.running(state)) {
 			return;
 		}
 		if (!on) {

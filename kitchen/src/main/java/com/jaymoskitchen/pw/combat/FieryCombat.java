@@ -64,6 +64,7 @@ public final class FieryCombat {
 		Clash.init();
 		BeastMoments.init();
 		Poise.init();
+		Bind.init();
 		Guard.PARRIED.register(FieryCombat::parried);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
 			// (Vanilla+) a vanilla fight has none of Fiery's feedback or posture; a player's vanilla blow on a mob keeps its looks
@@ -76,6 +77,10 @@ public final class FieryCombat {
 				feedback(victim, "hurt", taken);
 			}
 			if (source.getEntity() instanceof LivingEntity by && by != victim && source.getDirectEntity() == by) {
+				if (blocked) {
+					// (2026-12-12) turned by the guard: the blow bounces off and the attacker is left in the bind (Bind)
+					Bind.met(by, victim);
+				}
 				if ((taken > 0.0F || blocked) && !Poise.handledNow(victim, by)) {
 					Poise.hit(victim, by, false);
 				}

@@ -106,7 +106,8 @@ public final class WebWallRun {
 		double dx = face.getStepX() * reach, dz = face.getStepZ() * reach;
 		AABB low = new AABB(box.minX, box.minY + 0.3, box.minZ, box.maxX, box.minY + 0.9, box.maxZ).move(dx, 0.0, dz);
 		AABB high = new AABB(box.minX, box.minY + 1.0, box.minZ, box.maxX, box.maxY - 0.15, box.maxZ).move(dx, 0.0, dz);
-		return !level.noCollision(player, low) && !level.noCollision(player, high);
+		// (a ship's hull under sail counts as a wall too)
+		return !com.jaymospowers.freerun.FreerunWalls.free(level, player, low) && !com.jaymospowers.freerun.FreerunWalls.free(level, player, high);
 	}
 
 	static void register() {

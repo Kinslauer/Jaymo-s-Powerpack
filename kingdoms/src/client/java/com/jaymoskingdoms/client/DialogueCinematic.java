@@ -120,6 +120,8 @@ public final class DialogueCinematic {
 	static final int OPEN_WAIT = 10;
 	/** The box: its left margin, its width at most and its text's wrap width, its padding, and its gap above the bottom bar (GUI pixels). */
 	public static final int BOX_MARGIN = 10, BOX_WIDTH = 220, BOX_PAD = 6, BOX_GAP = 8;
+	/** How far up from the bottom the action bar's line is drawn (vanilla's), and the room kept between it and the box (GUI pixels). */
+	static final int OVERLAY_Y = 68, OVERLAY_GAP = 3;
 	/** The speaker's name colour on our dark look (the box itself comes from TalkLook). */
 	public static final int NAME_COLOR = 0xFFFFD27A;
 
@@ -199,6 +201,19 @@ public final class DialogueCinematic {
 				}
 			});
 		}
+		// (Andy 2026-12-12 clip: "They step back from you..." sat partly behind the talk box) the action bar's line goes up
+		// over the box while the box is up, so a word on the bar during a talk can be read
+		HudElementRegistry.replaceElement(VanillaHudElements.OVERLAY_MESSAGE, old -> (graphics, delta) -> {
+			int lift = overlayLift(graphics.guiHeight(), delta.getGameTimeDeltaPartialTick(false));
+			if (lift <= 0) {
+				old.extractRenderState(graphics, delta);
+				return;
+			}
+			graphics.pose().pushMatrix();
+			graphics.pose().translate(0.0F, (float) -lift);
+			old.extractRenderState(graphics, delta);
+			graphics.pose().popMatrix();
+		});
 		HudElementRegistry.addLast(JaymosKingdoms.id("dialogue_cinematic"), (HudElement) DialogueCinematic::render);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> stop(client, false));
 	}
@@ -406,6 +421,10 @@ public final class DialogueCinematic {
 		if (paragraphs.size() <= 1) {
 			return java.util.List.of(text);
 		}
+		java.util.List<Component> styled = styled(text, paragraphs);
+		if (styled != null) {
+			return styled;
+		}
 		java.util.List<Component> out = new java.util.ArrayList<>(paragraphs.size());
 		net.minecraft.network.chat.Style style = text.getStyle();
 		if (style.isEmpty() && !text.getSiblings().isEmpty()) {
@@ -413,6 +432,63 @@ public final class DialogueCinematic {
 		}
 		for (String p : paragraphs) {
 			out.add(Component.literal(p).withStyle(style));
+		}
+		return out;
+	}
+
+	/**
+	 * {@code paragraphs} of {@code text}, each letter keeping the style it had there (Dege, 2026-12-12: a long illager line
+	 * came out in plain letters, the words not yet known out of their glyphs, {@code IllagerWords}); null if the paragraphs
+	 * can't be matched back to the line letter for letter (then the line's own style is used, as ever).
+	 */
+	static java.util.@Nullable List<Component> styled(Component text, java.util.List<String> paragraphs) {
+		StringBuilder letters = new StringBuilder();
+		java.util.List<net.minecraft.network.chat.Style> styles = new java.util.ArrayList<>();
+		text.visit((style, piece) -> {
+			for (int i = 0; i < piece.length(); i++) {
+				letters.append(piece.charAt(i));
+				styles.add(style);
+			}
+			return java.util.Optional.empty();
+		}, net.minecraft.network.chat.Style.EMPTY);
+		java.util.List<Component> out = new java.util.ArrayList<>(paragraphs.size());
+		int at = 0;
+		for (String p : paragraphs) {
+			while (at < letters.length() && Character.isWhitespace(letters.charAt(at))) {
+				at++;
+			}
+			net.minecraft.network.chat.MutableComponent part = Component.empty();
+			StringBuilder run = new StringBuilder();
+			net.minecraft.network.chat.Style runStyle = null;
+			for (int i = 0; i < p.length(); i++) {
+				char c = p.charAt(i);
+				if (at >= letters.length()) {
+					return null;
+				}
+				net.minecraft.network.chat.Style style = styles.get(at);
+				if (Character.isWhitespace(c)) {
+					if (!Character.isWhitespace(letters.charAt(at))) {
+						return null;
+					}
+					while (at < letters.length() && Character.isWhitespace(letters.charAt(at))) {
+						at++;
+					}
+				} else if (letters.charAt(at) == c) {
+					at++;
+				} else {
+					return null;
+				}
+				if (runStyle != null && !style.equals(runStyle)) {
+					part.append(Component.literal(run.toString()).withStyle(runStyle));
+					run.setLength(0);
+				}
+				runStyle = style;
+				run.append(c);
+			}
+			if (runStyle != null) {
+				part.append(Component.literal(run.toString()).withStyle(runStyle));
+			}
+			out.add(part);
 		}
 		return out;
 	}
@@ -936,6 +1012,23 @@ public final class DialogueCinematic {
 		if (cutUp()) {
 			cutWheel(graphics);
 		}
+	}
+
+	/**
+	 * How far up the action bar's line goes so it clears the talk box (GUI pixels; 0 with no box up). The bar's line is drawn
+	 * {@link #OVERLAY_Y} up from the bottom, as vanilla has it; the box's height is {@link TypedLine#draw}'s, with the name's
+	 * row and the prompt's.
+	 */
+	private static int overlayLift(int height, float partial) {
+		if (!running || LINE.text() == null) {
+			return 0;
+		}
+		int bar = Math.round(height * BAR_SHARE * Mth.lerp(partial, barsO, bars));
+		net.minecraft.client.gui.Font font = Minecraft.getInstance().font;
+		int rowHeight = font.lineHeight + 1;
+		int boxTop = height - bar - BOX_GAP - (TypedLine.PAD * 2 + LINE.rows().size() * rowHeight + (rowHeight + 2) * 2);
+		int lineBottom = height - OVERLAY_Y - 4 + font.lineHeight;
+		return Math.max(0, lineBottom - (boxTop - OVERLAY_GAP));
 	}
 
 	/** The speaker's name and words, typed out, in a box low on the left with its foot {@link #BOX_GAP} over {@code floor}. */

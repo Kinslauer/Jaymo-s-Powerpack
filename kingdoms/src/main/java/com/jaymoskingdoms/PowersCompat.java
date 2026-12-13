@@ -34,6 +34,56 @@ public final class PowersCompat {
 	private PowersCompat() {
 	}
 
+	/** How much wider a ship's hull is looked for on the server, which has her a little ahead of where your game sees her. */
+	static final double SHIP_WALL_SLACK = 1.0;
+
+	/**
+	 * (Andy, 2026-12-12: climb a ship's side while she's under sail) Tells Powers' freerunning about ships' hulls
+	 * ({@code FreerunWalls.elsewhere}): a ship under sail isn't blocks in the world, so without this a cling or wall
+	 * slide never sees her side. Nothing without Powers.
+	 */
+	public static void shipWalls() {
+		try {
+			java.lang.reflect.Field field = Class.forName("com.jaymospowers.freerun.FreerunWalls").getField("elsewhere");
+			java.util.function.BiFunction<net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB,
+				java.util.List<net.minecraft.world.phys.shapes.VoxelShape>> walls = (entity, area) -> com.jaymoskingdoms.sailing.Ships.collisions(entity,
+					entity.level().isClientSide() ? area : area.inflate(SHIP_WALL_SLACK, 0.0, SHIP_WALL_SLACK), java.util.List.of());
+			field.set(null, walls);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			// (no Powers, or an older one without it)
+		}
+		try {
+			// (Andy, 2026-12-12: "can you make this possible?", the ledge hang on a ship's rail under sail) carries the
+			// hang and the climb along with her: points on her when it's taken, to where they are as she sails on
+			java.lang.reflect.Field field = Class.forName("com.jaymospowers.freerun.FreerunWalls").getField("carrier");
+			java.util.function.BiFunction<net.minecraft.world.entity.Entity, net.minecraft.world.phys.Vec3,
+				java.util.function.UnaryOperator<net.minecraft.world.phys.Vec3>> carrier = PowersCompat::carrierAt;
+			field.set(null, carrier);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			// (no Powers, or an older one without it)
+		}
+	}
+
+	/** The ship whose side is at {@code at} (as she lies now), as a mover of points on her to where she's since taken them; or null. */
+	private static java.util.function.@Nullable UnaryOperator<net.minecraft.world.phys.Vec3> carrierAt(net.minecraft.world.entity.Entity entity,
+		net.minecraft.world.phys.Vec3 at) {
+		for (com.jaymoskingdoms.sailing.Ship ship : com.jaymoskingdoms.sailing.Ships.in(entity.level())) {
+			if (ship.hull() == null || ship.isRemoved() || !ship.getBoundingBox().inflate(1.5).contains(at)) {
+				continue;
+			}
+			net.minecraft.world.phys.Vec3 from = ship.position();
+			float yaw = ship.getYRot();
+			return point -> {
+				if (ship.isRemoved()) {
+					return point;
+				}
+				net.minecraft.world.phys.Vec3 local = com.jaymoskingdoms.sailing.Ship.toLocal(point.x, point.y, point.z, from, yaw);
+				return com.jaymoskingdoms.sailing.Ship.toWorld(local.x, local.y, local.z, ship.position(), ship.getYRot());
+			};
+		}
+		return null;
+	}
+
 	/** Powers' {@code SeedServer.curtain(ServerLevel, BlockPos, BlockState, boolean)}, looked up once (null without Powers). */
 	private static java.lang.invoke.@Nullable MethodHandle curtain;
 	private static boolean lookedForCurtain;
@@ -250,6 +300,85 @@ public final class PowersCompat {
 			combatFighting = lookup.findStatic(Class.forName("com.jaymospowers.combat.CombatStance"), "fighting", sig);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no CombatStance.fighting", e);
+		}
+	}
+
+	// ---- the bind and the grip (FightSkill: NPCs who know their weapon) ----
+	private static boolean lookedForBind;
+	private static java.lang.invoke.@Nullable MethodHandle bindTake;
+	private static float bindBonus = 1.0F;
+	private static @Nullable AttachmentType<Boolean> gripSwapped;
+
+	@SuppressWarnings("unchecked")
+	private static void bind() {
+		if (lookedForBind) {
+			return;
+		}
+		lookedForBind = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> bind = Class.forName("com.jaymospowers.combat.Bind");
+			bindTake = java.lang.invoke.MethodHandles.publicLookup().findStatic(bind, "take",
+				java.lang.invoke.MethodType.methodType(String.class, LivingEntity.class));
+			bindBonus = bind.getField("BONUS").getFloat(null);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			bindTake = null;
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no Bind.take", e);
+		}
+		try {
+			gripSwapped = (AttachmentType<Boolean>) Class.forName("com.jaymospowers.combat.Grip").getField("SWAPPED").get(null);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			gripSwapped = null;
+			JaymosKingdoms.LOGGER.debug("Jaymo's Powers has no Grip.SWAPPED", e);
+		}
+	}
+
+	/**
+	 * (Powers' {@code Bind#take}) The technique {@code attacker}'s blow thrown now comes out of a bind as (a clip's name, no
+	 * namespace), ending the bind; null for none, or without Powers.
+	 */
+	public static @Nullable String bindTechnique(LivingEntity attacker) {
+		bind();
+		if (bindTake == null) {
+			return null;
+		}
+		try {
+			return (String) bindTake.invokeExact(attacker);
+		} catch (Throwable e) {
+			return null;
+		}
+	}
+
+	/** How much harder a blow out of a bind lands (Powers' {@code Bind#BONUS}; 1 without it). */
+	public static float bindBonus() {
+		bind();
+		return bindBonus;
+	}
+
+	/** Whether Powers' grip switch is here to read ({@code Grip#SWAPPED}). */
+	public static boolean gripAvailable() {
+		bind();
+		return gripSwapped != null;
+	}
+
+	/** Whether {@code body} holds its weapon in the other grip (Powers' {@code Grip#SWAPPED}); false without Powers. */
+	public static boolean gripSwapped(LivingEntity body) {
+		bind();
+		return gripSwapped != null && Boolean.TRUE.equals(body.getAttached(gripSwapped));
+	}
+
+	/** Sets or clears {@code body}'s other grip (synced to everyone by Powers). */
+	public static void gripSwapped(LivingEntity body, boolean swapped) {
+		bind();
+		if (gripSwapped == null || gripSwapped(body) == swapped) {
+			return;
+		}
+		if (swapped) {
+			body.setAttached(gripSwapped, true);
+		} else {
+			body.removeAttached(gripSwapped);
 		}
 	}
 

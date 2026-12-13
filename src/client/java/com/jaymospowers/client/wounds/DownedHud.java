@@ -94,6 +94,27 @@ public final class DownedHud {
 	/** (0.18.84) How black the screen is (0-1), last tick and this one. */
 	private static float black, blackBefore;
 
+	/**
+	 * Choosing to reincarnate (the death screen's Reincarnate, or the character menu's): the screen is black from that very
+	 * frame, and held so for up to this many ticks (counted while alive) until the server's {@code Mortality.REBORNING}
+	 * arrives and keeps it so. Andy's clip had a quick look at his body in the last spot before the black came.
+	 */
+	static final int CHOSEN_WAIT = 40;
+	private static int chosen;
+	/** Set while the death screen's Limbo button respawns them: that is no reincarnation. */
+	private static boolean intoLimbo;
+	/**
+	 * Andy: "the screen should stay black, slowing fading white to simulate "going into the light" then back to the Who are
+	 * you screen". While a life is over and its new one not yet begun (REBORNING with FINAL still on them), the black turns
+	 * to white ({@code Mortality.LIGHT_HOLD_TICKS} only black, then over {@code LIGHT_FADE_TICKS}); the story's screen opens
+	 * on it. How white (0-1) last tick and now, and how long the light has been coming (ticks).
+	 */
+	private static float white, whiteBefore;
+	private static int lightTicks;
+	/** How fast the white goes (per tick) once the new life is being made: its screen is up over it by then. */
+	static final float WHITE_OUT = 0.1F;
+	static final int WHITE = 0xFFFFFF;
+
 	private DownedHud() {
 	}
 
@@ -108,6 +129,34 @@ public final class DownedHud {
 				old.extractRenderState(graphics, delta);
 			}
 		});
+	}
+
+	/** The player chose to reincarnate (their own click): black at once, as the server will keep it ({@link #CHOSEN_WAIT}). */
+	public static void reincarnating() {
+		chosen = CHOSEN_WAIT;
+		black = 1.0F;
+		blackBefore = 1.0F;
+		line = "message.jaymospowers.mortality.ended";
+	}
+
+	/**
+	 * The local player is respawning ({@code LocalPlayer.respawn}): from the death screen of a death that ends the character,
+	 * that's Reincarnate, unless it's the Limbo button's ({@link #intoLimbo}).
+	 */
+	public static void respawning(LocalPlayer player) {
+		if (!intoLimbo && player.hasAttached(com.jaymospowers.core.wounds.Mortality.FINAL)) {
+			reincarnating();
+		}
+	}
+
+	/** Runs the death screen's Limbo respawn, which is not a reincarnation ({@link #respawning}). */
+	public static void intoLimbo(Runnable respawn) {
+		intoLimbo = true;
+		try {
+			respawn.run();
+		} finally {
+			intoLimbo = false;
+		}
 	}
 
 	/** Whether a line is on the black (a death turned away, a turning, a wake) and the screen dark enough to read it alone. */
@@ -151,10 +200,22 @@ public final class DownedHud {
 		holdSeen = spent;
 		// ((0.20.94) and black while a life that ended waits for the new character: Mortality.REBORNING)
 		boolean reborning = player != null && player.isAlive() && player.hasAttached(com.jaymospowers.core.wounds.Mortality.REBORNING);
+		// (chosen to reincarnate: black until the server's word keeps it so, or it never comes)
+		if (reborning) {
+			chosen = 0;
+		} else if (chosen > 0 && player != null && player.isAlive()) {
+			chosen--;
+		}
 		// (out of their body, the black lifts: they look out of their ghost, OutOfBodyClient)
-		boolean knocked = player != null && (player.hasAttached(Downed.KNOCKED) && !OutOfBodyClient.drifting() || reborning);
-		String said = player == null ? null : reborning ? "message.jaymospowers.mortality.ended"
+		boolean knocked = player != null && (player.hasAttached(Downed.KNOCKED) && !OutOfBodyClient.drifting() || reborning) || chosen > 0;
+		String said = player == null ? null : reborning || chosen > 0 ? "message.jaymospowers.mortality.ended"
 			: player.getAttached(com.jaymospowers.core.wounds.Mortality.WAKE_LINE);
+		// (going into the light: the life over, the new one not yet begun)
+		boolean lighting = reborning && player.hasAttached(com.jaymospowers.core.wounds.Mortality.FINAL);
+		lightTicks = lighting ? lightTicks + 1 : 0;
+		whiteBefore = white;
+		white = lighting ? Math.clamp((lightTicks - com.jaymospowers.core.wounds.Mortality.LIGHT_HOLD_TICKS)
+			/ (float) com.jaymospowers.core.wounds.Mortality.LIGHT_FADE_TICKS, 0.0F, 1.0F) : Math.max(0.0F, white - WHITE_OUT);
 		if (said != null) {
 			line = said;
 		}
@@ -339,8 +400,13 @@ public final class DownedHud {
 			float breath = 0.5F + 0.5F * net.minecraft.util.Mth.sin(t * net.minecraft.util.Mth.TWO_PI);
 			ring(graphics, TURN_STRENGTH, breath, dark * TURN_GLOW, tint);
 		}
-		// (0.20.94) what happened, large in the middle of it, to be read before the world comes back
-		int alpha = Math.round(dark * 255.0F);
+		// going into the light: the white over the black
+		float light = whiteBefore + (white - whiteBefore) * delta.getGameTimeDeltaPartialTick(false);
+		if (light > 0.0F) {
+			graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), Math.round(light * 255.0F) << 24 | WHITE);
+		}
+		// (0.20.94) what happened, large in the middle of it, to be read before the world comes back (and gone into the white)
+		int alpha = Math.round(dark * (1.0F - light) * 255.0F);
 		if (line != null && alpha > 8) {
 			net.minecraft.client.gui.Font font = Minecraft.getInstance().font;
 			int width = Math.round(graphics.guiWidth() * LINE_WIDTH / LINE_SCALE);

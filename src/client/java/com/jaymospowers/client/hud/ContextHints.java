@@ -40,8 +40,8 @@ import net.minecraft.world.phys.EntityHitResult;
  * <p>
  * Powers' own lines: someone downed, tied or out cold (revive, drag, the body menu: {@link #body}), the stealth kill
  * (sneaking, behind one {@link Finishers#stealthKillable} who isn't after you) and a body lying loose (Jaymo's
- * Kitchen's {@link CorpseEntity}, an empty hand): loot it with a tap, drag or pick it up with a hold, lift it into your
- * arms with sneak and a hold, or pat out its flames. Jaymo's Kingdoms adds its own (talking, trading, busy, picking a
+ * Kitchen's {@link CorpseEntity}, an empty hand): drag it with a tap, lift it into your arms with sneak and a hold.
+ * (Andy's picks, 2026-12-13) The interact key's prompt comes first ({@link #prompt}), on blocks too: search, pat out, open. Jaymo's Kingdoms adds its own (talking, trading, busy, picking a
  * pocket) through {@link #SHARE} in Fabric Loader's object share, as it does for the body menu: an
  * {@code Object[]} of {id, {@code BiFunction<Player, Entity, List<String[]>>}}, each line a {@link #line} array.
  */
@@ -104,8 +104,21 @@ public final class ContextHints {
 	private static void tick(Minecraft minecraft) {
 		lastFade = fade;
 		LocalPlayer player = minecraft.player;
-		List<String[]> now = player == null || !TipCard.enabled() || minecraft.gui.screen() != null || !player.isAlive() || player.isSpectator()
-			|| Finishers.busy(player) || !(minecraft.hitResult instanceof EntityHitResult hit) ? List.of() : lines(player, hit.getEntity());
+		List<String[]> now;
+		if (player == null || !TipCard.enabled() || minecraft.gui.screen() != null || !player.isAlive() || player.isSpectator() || Finishers.busy(player)) {
+			now = List.of();
+		} else {
+			// (Andy's picks, 2026-12-13) the interact key's prompt comes first, for whatever it's on, block or body
+			String prompt = prompt();
+			List<String[]> lines = minecraft.hitResult instanceof EntityHitResult hit ? lines(player, hit.getEntity()) : List.of();
+			if (prompt == null) {
+				now = lines;
+			} else {
+				now = new ArrayList<>();
+				now.add(line(TAP, prompt, INTERACT_KEY));
+				now.addAll(lines.size() >= MAX_LINES ? lines.subList(0, MAX_LINES - 1) : lines);
+			}
+		}
 		StringBuilder sig = new StringBuilder();
 		for (String[] line : now) {
 			sig.append(String.join(",", line)).append(';');
@@ -120,6 +133,23 @@ public final class ContextHints {
 		if (fade <= 0.0F) {
 			shown = List.of();
 		}
+	}
+
+	/** Kitchen's interact key ({@code com.jaymoskitchen.client.interact.InteractKey}). */
+	static final String INTERACT_KEY = "key.jaymoskitchen.interact", PROMPT = "jaymoskitchen:interact_prompt";
+
+	/** What the interact key does now (a lang key or text), as Kitchen shares it; an older Kitchen: nothing. */
+	@SuppressWarnings("unchecked")
+	private static @org.jspecify.annotations.Nullable String prompt() {
+		try {
+			if (FabricLoader.getInstance().getObjectShare().get(PROMPT) instanceof java.util.function.Supplier<?> f
+				&& ((java.util.function.Supplier<Object[]>) f).get() instanceof Object[] o && o.length > 0 && o[0] instanceof String label) {
+				return label;
+			}
+		} catch (RuntimeException e) {
+			// (Kitchen's prompt failed: none this tick)
+		}
+		return null;
 	}
 
 	/** Everything the keys do to {@code target} now (at most {@link #MAX_LINES}). */
@@ -143,6 +173,10 @@ public final class ContextHints {
 			if (Finishers.chokeable(player, body)) {
 				list.add(line(HOLD + TONE + TAKEDOWN, "jaymospowers.context.stealth_takedown", "key.sneak", "key.attack"));
 			} else if (Finishers.stealthKillable(player, body)) {
+				if (Finishers.canChoke(player, body)) {
+					// (2026-12-13) with Quiet Word and a weapon in hand the hold asks: the choke hold (turn left) or the kill
+					list.add(line(HOLD + TONE + TAKEDOWN, "jaymospowers.context.stealth_takedown", "key.sneak", "key.attack"));
+				}
 				list.add(line(HOLD + TONE + KILL, "jaymospowers.context.stealth_kill", "key.sneak", "key.attack"));
 			}
 		}
@@ -170,7 +204,7 @@ public final class ContextHints {
 			return;
 		}
 		if (corpse.isOnFire() && corpse.burns()) {
-			list.add(line(TAP, "jaymospowers.context.pat_out", "key.use"));
+			// (patted out with the interact key: its prompt says so)
 			return;
 		}
 		// Andy (2026-11-25): a body that can't be opened or has nothing left shows no search line, so nobody taps on and
@@ -195,13 +229,11 @@ public final class ContextHints {
 		} else if (!animal && tap == CORPSE_LOOT) {
 			list.add(line(TAP, "jaymospowers.context.loot_always", "key.sneak", "key.use"));
 		}
-		if (!animal && !arrows && tap == CORPSE_LOOT) {
-			list.add(line(TAP, "jaymospowers.context.loot", "key.use"));
-		}
+		// (Andy's picks, 2026-12-13) searching it is the interact key's now (its prompt), and a tap of right-click drags it
 		if (corpse.isHeavy()) {
 			return;
 		}
-		list.add(line(HOLD, corpse.oneHanded() && !corpse.isPlayerCorpse() ? "jaymospowers.context.pick_up" : "jaymospowers.context.drag", "key.use"));
+		list.add(line(TAP, corpse.oneHanded() && !corpse.isPlayerCorpse() ? "jaymospowers.context.pick_up" : "jaymospowers.context.drag", "key.use"));
 		if (!corpse.tooBigToLift()) {
 			list.add(line(HOLD, "jaymospowers.context.lift", "key.sneak", "key.use"));
 		}
@@ -210,8 +242,8 @@ public final class ContextHints {
 	/**
 	 * Andy (2026-11-26): "a similar box should appear when interacting with npcs, like corpses, that tells you all the
 	 * controls, such as ... revive". Someone alive and down, tied up or out cold, as {@code Downed}'s and {@link BodyMenu}'s
-	 * clicks answer: a tap opens the body menu (revive, untie, pockets, weapons...), and, downed, a hold drags them and sneak
-	 * and a hold brings them round.
+	 * clicks answer: (Andy's picks, 2026-12-13) the interact key opens the body menu (revive, untie, pockets, weapons...),
+	 * and, downed, a tap of right-click drags them and sneak and a hold brings them round.
 	 */
 	private static void body(LocalPlayer player, LivingEntity body, List<String[]> list) {
 		if (Downed.isDowned(player) || Carry.isCarried(player) || Carry.isCarried(body)) {
@@ -219,10 +251,10 @@ public final class ContextHints {
 		}
 		if (Downed.isDowned(body)) {
 			list.add(line(HOLD, "jaymospowers.context.revive", "key.sneak", "key.use"));
-			list.add(line(HOLD, "jaymospowers.context.drag", "key.use"));
+			// (Andy's picks, 2026-12-13: "a tap of right-click drags a body"; the body menu is the interact key's, its prompt)
+			list.add(line(TAP, "jaymospowers.context.drag", "key.use"));
 		}
 		list.add(line(TAP, "jaymospowers.context.loot_always", "key.sneak", "key.use"));
-		list.add(line(TAP, "jaymospowers.context.body_menu", "key.use"));
 	}
 
 	/** Whether Kitchen picks this body up like an item ({@code Corpses.SHARE_HAND_SIZED}); an older Kitchen: never. */

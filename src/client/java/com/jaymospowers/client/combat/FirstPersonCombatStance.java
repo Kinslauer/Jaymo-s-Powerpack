@@ -28,6 +28,26 @@ import net.minecraft.world.item.ItemStack;
  * the body's own swing is held back instead ({@code HeavyHoldClient}).
  */
 public final class FirstPersonCombatStance {
+	/** The Close stance's blade spin in first person: the blade drawn in toward the middle (blocks: across, up, ahead) as it whirls. */
+	static final float PROP_IN = 0.26F, PROP_UP = 0.1F, PROP_AHEAD = 0.08F;
+
+	/**
+	 * The Arsenal's Close stance blade spin ({@code ArsenalClose}, {@link BashPose#propTurn}): the weapon in the main hand is
+	 * drawn in front of you and turned round and round the line of sight, as the body's arm turns it for everyone else.
+	 * True while it spins (the stance framing waits).
+	 */
+	private static boolean propSpin(LocalPlayer player, PoseStack pose, float partialTicks) {
+		float turn = BashPose.propTurn(player, partialTicks);
+		if (Float.isNaN(turn)) {
+			return false;
+		}
+		float weight = BashPose.propWeight(player, partialTicks);
+		float side = player.getMainArm() == HumanoidArm.RIGHT ? 1.0F : -1.0F;
+		pose.translate(-side * PROP_IN * weight, PROP_UP * weight, -PROP_AHEAD * weight);
+		pose.rotate(Axis.ZP.rotation(-side * turn));
+		return true;
+	}
+
 	/** Exponential smoothing rate (per second) for weapon stance transitions so switching weapons or lines glides smoothly. */
 	private static final float SMOOTH = 14.0F;
 
@@ -42,6 +62,19 @@ public final class FirstPersonCombatStance {
 	private static float windShown;
 	private static float curX, curY, curZ, curPitch, curYaw, curRoll;
 
+	/** Use the same decision for the camera body's arms and the separate vanilla hands pass. */
+	public static boolean bodyMelee(LocalPlayer player) {
+		if (!FirstPersonCompat.bodyShown() || player.isUsingItem() && !player.isBlocking() || LedgeClient.active()
+			|| TaczFirstPerson.holdingGun(player) || com.jaymospowers.client.armory.BayonetClient.firstPersonClip(player)) {
+			return false;
+		}
+		if (com.jaymospowers.client.power.wind.CombatAnimCompat.attack(player) != null) {
+			return true;
+		}
+		return CombatStance.on(player) && FieryCombatClient.weapon(player) != null
+			&& !(player.getMainHandItem().getItem() instanceof ThrowingWeaponItem);
+	}
+
 	private FirstPersonCombatStance() {
 	}
 
@@ -50,6 +83,9 @@ public final class FirstPersonCombatStance {
 	 * in first person (called right before {@code ItemStackRenderState#submit}).
 	 */
 	public static void poseHeld(LocalPlayer player, InteractionHand hand, ItemStack stack, PoseStack pose, float partialTicks) {
+		if (!stack.isEmpty() && hand == InteractionHand.MAIN_HAND && propSpin(player, pose, partialTicks)) {
+			return;
+		}
 		if (stack.isEmpty() || !CombatStance.on(player) || player.isUsingItem() && player.getUsedItemHand() == hand) {
 			return;
 		}
@@ -100,8 +136,18 @@ public final class FirstPersonCombatStance {
 
 		// Subtle High / Mid / Low guard-stance preview on the main weapon
 		if (hand == InteractionHand.MAIN_HAND) {
-			int stance = GuardStances.stance(player);
-			if (stance == GuardStances.HIGH) {
+			int stance = GuardStances.form(player);
+			if (stance == GuardStances.HANGING) {
+				// (Hellish Quart picks) the hanging guard: the hand high, the point dropped across
+				ty += 0.1F;
+				tx -= 0.04F;
+				tPitch += 28.0F;
+				tRoll += 22.0F;
+			} else if (stance == GuardStances.LONG) {
+				// the long guard: the point out ahead
+				tz -= 0.08F;
+				tPitch -= 18.0F;
+			} else if (stance == GuardStances.HIGH) {
 				ty += 0.07F;
 				tx -= 0.02F;
 				tPitch -= 12.0F;
@@ -140,6 +186,14 @@ public final class FirstPersonCombatStance {
 			tRoll = curRoll;
 		}
 
+		// a blow on your guard, or yours turned by one (BlockJolt)
+		float[] jolt = BlockJolt.offsets(partialTicks);
+		tx += jolt[0];
+		ty += jolt[1];
+		tz += jolt[2];
+		tPitch += jolt[3];
+		tYaw += jolt[4];
+		tRoll += jolt[5];
 		pose.translate(side * tx, ty, tz);
 		pose.rotateDegrees(Axis.YP, side * tYaw);
 		pose.rotateDegrees(Axis.XP, tPitch);

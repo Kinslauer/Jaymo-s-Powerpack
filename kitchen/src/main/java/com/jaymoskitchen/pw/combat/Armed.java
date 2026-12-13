@@ -109,9 +109,9 @@ public final class Armed {
 	private Armed() {
 	}
 
-	/** Whether {@code body} has a one-handed blade in each hand (the same answer on both sides). */
+	/** Whether {@code body} has a one-handed weapon in each hand, neither a flail (the same answer on both sides; {@link DualWield}). */
 	public static boolean dual(LivingEntity body) {
-		return kind(body.getMainHandItem()) == Kind.ONE_HAND && kind(body.getOffhandItem()) == Kind.ONE_HAND;
+		return DualWield.pair(body);
 	}
 
 	/** How {@code stack} is carried as a weapon, or null if it isn't one. The same answer on both sides. */

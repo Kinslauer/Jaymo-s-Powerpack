@@ -39,7 +39,9 @@ public final class ArsenalPlacesScreen extends Screen {
 	private static final int TAB_GAP = 12;
 
 	/** 0: Marks, 1: Recent. */
-	private int tab;
+	private int tab = lastTab;
+	/** The page last shown: the menu opens on it again (Andy, 2026-12-12: reopening "should take you to the deepest menu you were at"). */
+	private static int lastTab;
 	private int selected = -1;
 	private boolean chosen;
 
@@ -189,6 +191,7 @@ public final class ArsenalPlacesScreen extends Screen {
 
 	private void flip(int next) {
 		tab = next;
+		lastTab = next;
 		selected = -1;
 		LocalPlayer player = minecraft.player;
 		if (player != null) {

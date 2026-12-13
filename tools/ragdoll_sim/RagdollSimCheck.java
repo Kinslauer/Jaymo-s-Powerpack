@@ -31,6 +31,10 @@ public final class RagdollSimCheck {
 		return cy / Math.max(1.0E-6, Math.sqrt(cx * cx + cy * cy + cz * cz));
 	}
 
+	static double sq(double v) {
+		return v * v;
+	}
+
 	static final class World implements RagdollWorld {
 		final List<Box> boxes = new ArrayList<>();
 		/** Each box's grip and bounce (absent: an ordinary block's). */
@@ -741,6 +745,36 @@ public final class RagdollSimCheck {
 				// (its feet catch on the floor for the first ticks of the turn, tugging at it: the drawn model never stretches)
 				check(name + " " + seed + ": bones keep length sliding", worst < 0.12, "stretch " + f(worst));
 				check(name + " " + seed + ": at rest", b.asleep(), "");
+				// gone through where it sits (looted): it stirs a little and stays sat (WallSlump.Stir, as CorpseRagdoll runs it)
+				double[] sx = b.x.clone(), sy = b.y.clone(), sz = b.z.clone();
+				WallSlump.Stir stir = new WallSlump.Stir(b, -1, 0);
+				int stirTicks = 0;
+				while (stir.steer(b)) {
+					b.step(w, 0.0F);
+					stirTicks++;
+				}
+				b.settle();
+				for (int t = 0; t < 400; t++) {
+					b.step(w, 0.0F);
+				}
+				double most = 0, headMoved = Math.sqrt(sq(b.x[RagdollRig.HEAD] - sx[RagdollRig.HEAD]) + sq(b.y[RagdollRig.HEAD] - sy[RagdollRig.HEAD])
+					+ sq(b.z[RagdollRig.HEAD] - sz[RagdollRig.HEAD]));
+				for (int i = 0; i < rig.count; i++) {
+					most = Math.max(most, Math.sqrt(sq(b.x[i] - sx[i]) + sq(b.y[i] - sy[i]) + sq(b.z[i] - sz[i])));
+				}
+				double hipsMoved = Math.max(Math.abs(b.y[RagdollRig.R_HIP] - sy[RagdollRig.R_HIP]), Math.abs(b.x[RagdollRig.R_HIP] - sx[RagdollRig.R_HIP]));
+				float[] fs = b.frame();
+				furthest = -99;
+				for (int i = 0; i < rig.count; i++) {
+					furthest = Math.max(furthest, b.x[i] + rig.radius[i]);
+				}
+				check(name + " " + seed + ": looted, stirs where it sits", headMoved > 0.02 && stirTicks > 0, "head moved " + f(headMoved));
+				check(name + " " + seed + ": looted, only a little", most < 0.15 * Math.sqrt(rig.height / 1.8), "most moved " + f(most));
+				check(name + " " + seed + ": looted, hips stay put", hipsMoved < 0.03 * Math.sqrt(rig.height / 1.8), "hips moved " + f(hipsMoved));
+				check(name + " " + seed + ": looted, still sits up", fs[4] > 0.7, "up y " + f(fs[4]));
+				check(name + " " + seed + ": looted, back still to the wall", face - furthest < 0.1 && furthest <= face + 0.01, "gap " + f(face - furthest));
+				check(name + " " + seed + ": looted, nothing in a block", worstDepth(b, w) < 0.04, "depth " + f(worstDepth(b, w)));
+				check(name + " " + seed + ": looted, at rest again", b.asleep(), "");
 			}
 		}
 
@@ -1153,6 +1187,35 @@ public final class RagdollSimCheck {
 			}
 			check("a blast at its feet throws a body far (Ragdoll Deaths: about 35 blocks)", went[0] > 28 && went[0] < 45, "went " + f(went[0]));
 			check("one at the blast's radius goes 10 to 15", went[1] > 7 && went[1] < 18, "went " + f(went[1]));
+		}
+
+		System.out.println("Thrown onto a step: a knocked-down mob stands where its torso lies (MobRagdolls#write, getUp)");
+		{
+			// a husk knocked up and back at a one-block step: wherever it lands, the ground under its middle is within
+			// a lift (MobRagdolls.STAND_LIFT, 0.6) over its torso's underside, where MobRagdolls#standY looks for the
+			// floor it stands on, even when its legs hang down the step's side (from them the step's top is out of reach)
+			RagdollRig husk = RagdollRig.of(RagdollRig.Shape.HUMANOID, 0.6F, 1.95F);
+			double worstTorso = 0, worstWhole = 0;
+			int landings = 0;
+			for (double sx = 0.6; sx <= 3.6; sx += 0.15) {
+				for (float yaw : new float[] {-90, 90}) {
+					World w = ground().add(sx, 64, -50, 60, 65, 50);
+					RagdollBody b = RagdollBody.standing(husk, 0, 64, 0, yaw);
+					b.setSpeed(0.25, 0.35, 0);
+					for (int t = 0; t < 140 && b.sane(); t++) {
+						b.step(w);
+						if (t >= 30 && b.asleep()) {
+							break;
+						}
+					}
+					double under = b.middle()[0] >= sx ? 65 : 64;
+					worstTorso = Math.max(worstTorso, under - b.torsoBottom());
+					worstWhole = Math.max(worstWhole, under - b.bottom());
+					landings++;
+				}
+			}
+			check("torso's underside within a lift of the ground under it", worstTorso < 0.6,
+				"worst " + f(worstTorso) + " over " + landings + " landings; lowest limb's worst " + f(worstWhole));
 		}
 
 		System.out.println(failures == 0 ? "All good." : failures + " failed.");

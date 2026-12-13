@@ -68,6 +68,18 @@ public final class CarryPose {
 	static final float FISH_HAND_RIGHT = 0.36F, FISH_HAND_UP = 1.02F, FISH_HAND_AHEAD = 0.5F, FISH_GRIP = 0.06F;
 	static final float FISH_FLOP = 28.0F, FISH_TWIST = 14.0F, FISH_KICK = 18.0F, FISH_REST = 0.2F;
 
+	/**
+	 * (Andy, 2026-12-13) A small animal hung upside down by its tail from the right hand ({@code TailHold}): {@code shake}
+	 * 0 to 1 through a shake, {@code wring} 0 to 1 through a held kill. Swung from the hand as a fish is; the grip is this far
+	 * past its rump (its tail, blocks); it twists and kicks this much (degrees) when still, this much more as it's killed,
+	 * and a shake jerks it this far.
+	 */
+	public record Tail(float shake, float wring) {
+	}
+
+	static final RenderStateDataKey<Tail> TAIL_KEY = RenderStateDataKey.create(() -> "jaymospowers:carry_tail");
+	static final float TAIL_REACH = 0.15F, TAIL_SWING = 10.0F, TAIL_STRUGGLE = 25.0F, TAIL_SHAKE = 32.0F;
+
 	/** {@code width}: of what's held (blocks), so the arms spread round a wide one overhead. */
 	public record Holding(int hold, boolean animal, float time, float width) {
 	}
@@ -163,6 +175,7 @@ public final class CarryPose {
 		} else {
 			state.setData(FISH_KEY, null);
 		}
+		state.setData(TAIL_KEY, com.jaymospowers.core.TailHold.hung(entity) ? tailOf(entity, partialTicks) : null);
 		if (state instanceof HumanoidRenderState humanoid) {
 			humanoid.isCrouching = false;
 			humanoid.swimAmount = 0.0F;
@@ -189,8 +202,11 @@ public final class CarryPose {
 				// cruising, the carrier lies along the flight: so does whatever they hold
 				WindPose.tiltLike(carrier, held.partialTicks(), poseStack);
 			}
+			Tail tail = state.getData(TAIL_KEY);
 			if (state.getData(FISH_KEY) != null) {
 				fishHold(poseStack, held);
+			} else if (tail != null) {
+				tailHold(poseStack, held, tail);
 			} else {
 				hold(poseStack, held);
 			}
@@ -222,6 +238,37 @@ public final class CarryPose {
 		// its body kicks against the grip
 		poseStack.rotateDegrees(Axis.YP, Mth.sin(t * 2.1F) * FISH_KICK * burst);
 		poseStack.translate(0.0F, -held.height() * 0.5F, -(held.width() * 0.5F - FISH_GRIP));
+	}
+
+	/** How far through a shake and a held kill a hung animal is ({@link Tail}). */
+	private static Tail tailOf(Entity entity, float partialTicks) {
+		float now = entity.level().getGameTime() + partialTicks;
+		Long shaken = entity.getAttached(com.jaymospowers.core.TailHold.SHAKEN);
+		float since = shaken == null ? Float.MAX_VALUE : now - shaken;
+		float shake = since >= 0.0F && since < com.jaymospowers.core.TailHold.SHAKE_TICKS ? since / com.jaymospowers.core.TailHold.SHAKE_TICKS : 0.0F;
+		Long until = entity.getAttached(com.jaymospowers.core.TailHold.WRING);
+		float wring = until == null ? 0.0F
+			: Mth.clamp(1.0F - (until - now) / com.jaymospowers.core.TailHold.KILL_TICKS, 0.0F, 1.0F);
+		return new Tail(shake, wring);
+	}
+
+	/**
+	 * A small animal from its carrier's feet to hanging upside down by the tail from the right hand: the hand, the swing from
+	 * the grip (its struggle, harder as it's killed, a shake's jerks, the carrier's sway), then turned tail up with its belly
+	 * to the carrier, and lowered so the grip is just past its rump.
+	 */
+	private static void tailHold(PoseStack poseStack, Held held, Tail tail) {
+		float t = held.time();
+		float struggle = TAIL_SWING + TAIL_STRUGGLE * tail.wring();
+		float jerk = tail.shake() > 0.0F ? Mth.sin(tail.shake() * Mth.PI * 3.0F) * (1.0F - tail.shake()) * TAIL_SHAKE : 0.0F;
+		poseStack.translate(FISH_HAND_RIGHT, FISH_HAND_UP, -FISH_HAND_AHEAD);
+		poseStack.rotateDegrees(Axis.ZP, Mth.sin(t * (0.6F + tail.wring() * 1.2F)) * struggle + jerk - held.left() * BODY_SWAY);
+		poseStack.rotateDegrees(Axis.XP, Mth.cos(t * 0.45F) * struggle * 0.5F + jerk * 0.4F + held.back() * BODY_SWAY);
+		// twisting round on the grip
+		poseStack.rotateDegrees(Axis.YP, Mth.sin(t * 0.23F) * struggle * 1.5F);
+		// tail (its +Z) up, belly to the carrier
+		poseStack.rotateDegrees(Axis.XP, -90.0F);
+		poseStack.translate(0.0F, -held.height() * 0.6F, -(held.width() * 0.5F + TAIL_REACH));
 	}
 
 	/** Moves a body from its carrier's feet into the hold. */
