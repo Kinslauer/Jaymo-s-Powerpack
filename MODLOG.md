@@ -14849,3 +14849,9 @@ Not tested in game: how each finish looks with its blow.
 - **NPCs and mobs**: downed mobs pour their blood as before (now 70% over the bleed-out time); at 30% they stop crawling and fighting and lie still until they're tended or their clock runs out.
 - `BleedOut` (DRAIN_SHARE, OUT_SHARE, STILL_SHARE, synced DOWN_SHARE, the meter), `Downed` (`drained`, `strength` by the meter, pass-out, wake guard, mob lie still), lang `bar.jaymospowers.bleeding_out`.
 - Built by CI; not played.
+
+## 0.33.99 (2026-12-13): wounds: villagers see a player through the bleed-out coma (#3321)
+
+- **Coma care**: Kingdoms' villagers (and field medics) who come to tend a player lying in the coma after Bled dry now feed them, give them water and settle them where they lie, standing in for a friend's food, drink and bed. The player is told, and wakes when they choose with a hold of sneak. On the brink they already count as the revive and bind the cuts, so villagers now bring a bled-dry player all the way back.
+- `BleedComa` (`CARED` bit, `tended`), `Downed` (the revive tag on one in the coma), lang.
+- Built by CI; not played.
