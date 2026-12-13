@@ -1,6 +1,6 @@
 {
 	"power.jaymospowers.arsenal": "Pocket Arsenal",
-	"power.jaymospowers.arsenal.desc": "Reach into other dimensions and pull out whatever weapon answers. Summoned weapons return to their dimension after a while. Your stances are on the arrow keys (Up Footwork, Right Close, Down Guard, Left Far) and on the Sneak + Tab wheel; Tab is your toolbelt, the same as everyone's.",
+	"power.jaymospowers.arsenal.desc": "Reach into other dimensions and pull out whatever weapon answers. Summoned weapons return to their dimension after a while. Hold Tab for your stance wheel, or tap it to swap back to the stance you were in before; the arrow keys pick them too (Up Footwork, Right Close, Down Guard, Left Far). Sneak + Tab is your toolbelt.",
 	"power.jaymospowers.arsenal.key.ability_1": "Reach Through (pull a random weapon)",
 	"power.jaymospowers.arsenal.key.ability_1.name": "Reach Through",
 	"power.jaymospowers.arsenal.key.ability_2": "Return held weapon (refunds Reach)",
