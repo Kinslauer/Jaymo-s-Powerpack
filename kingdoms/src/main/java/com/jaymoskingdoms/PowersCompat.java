@@ -5935,6 +5935,24 @@ public final class PowersCompat {
 	}
 
 	/**
+	 * (Andy, 2026-12-13: "dragging netted or hogtied standing enemy mobs and players") Adds {@code check} to Powers'
+	 * {@code Carry.NETTED_CHECKS}: a body it says is caught in a net just now is dragged with a tap of use, standing or not.
+	 * Nothing happens without Powers (or an older one).
+	 */
+	@SuppressWarnings("unchecked")
+	public static void nettedCheck(java.util.function.Predicate<net.minecraft.world.entity.Entity> check) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Object list = Class.forName("com.jaymospowers.core.Carry").getField("NETTED_CHECKS").get(null);
+			((java.util.List<java.util.function.Predicate<net.minecraft.world.entity.Entity>>)list).add(check);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Carry.NETTED_CHECKS (older Powers?)", e);
+		}
+	}
+
+	/**
 	 * Adds {@code use} to Powers' {@code Carry.HELD_USES}: each beat of right-click held while carrying someone in the arms is
 	 * offered to it first, and when it says true the hold is its own (not a setting down). Nothing happens without Powers (or
 	 * an older one).

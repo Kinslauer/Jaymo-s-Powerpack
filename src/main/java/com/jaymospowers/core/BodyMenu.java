@@ -307,6 +307,13 @@ public final class BodyMenu {
 	/** A use on an entity nobody else took. On a body, standing, it's swallowed and noted: a tap of it opens the menu. */
 	private static InteractionResult onUse(Player player, net.minecraft.world.level.Level level, InteractionHand hand, Entity entity,
 		net.minecraft.world.phys.@Nullable EntityHitResult hit) {
+		if (!level.isClientSide() && hand == InteractionHand.MAIN_HAND && !player.isShiftKeyDown() && player.getMainHandItem().isEmpty()
+			&& entity != player && !body(entity) && player instanceof ServerPlayer server && entity instanceof LivingEntity living
+			&& Carry.heldFast(living) && Carry.dragHeldFast(server, living)) {
+			// (Andy, 2026-12-13: "dragging netted or hogtied standing enemy mobs and players") someone netted on their feet is
+			// taken by the shoulder with a click of an empty hand (the server alone knows every net, so it's done here)
+			return InteractionResult.SUCCESS;
+		}
 		boolean thing = !body(entity) && thing(entity) && player.getMainHandItem().isEmpty() && !Carry.isCarrying(player);
 		if (hand != InteractionHand.MAIN_HAND || player.isShiftKeyDown() || player.isSpectator() || entity == player || !body(entity) && !thing
 			|| Downed.isDowned(player) || Carry.isCarried(player)) {
@@ -356,7 +363,8 @@ public final class BodyMenu {
 
 	/**
 	 * A tap, if the click that came with it was one nobody else took. (Andy's picks, 2026-12-13: "a tap of right-click drags a
-	 * body") On someone downed it takes them by the shoulder and drags them; on a dead body being dragged it opens the menu.
+	 * body") On someone downed, or hogtied on their feet, it takes them by the shoulder and drags them; on a dead body being
+	 * dragged it opens the menu.
 	 * The menu itself is the interact key's ({@link #openMenu}).
 	 */
 	private static void tapped(ServerPlayer player, int entityId) {

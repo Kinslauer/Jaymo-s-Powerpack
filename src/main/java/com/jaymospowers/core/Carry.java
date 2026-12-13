@@ -37,7 +37,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -448,6 +451,47 @@ public final class Carry {
 	 */
 	public static final List<java.util.function.BiPredicate<ServerPlayer, Entity>> HELD_USES = new ArrayList<>();
 
+	/**
+	 * Andy (2026-12-13): "Can you add dragging netted or hogtied standing enemy mobs and players?" Asked of every body:
+	 * whether it's caught in a net just now (Jaymo's Kingdoms adds its own nets, by reflection; Rogues' spell net,
+	 * {@code rogues:net_trap}, is looked for here). Someone netted on their feet is dragged with a tap of use, as someone
+	 * hogtied is ({@link #heldFast}).
+	 */
+	public static final List<java.util.function.Predicate<Entity>> NETTED_CHECKS = new ArrayList<>();
+	/** Rogues' spell net (Warlord and Ranger's Throw Net). */
+	private static final Identifier NET_TRAP = Identifier.fromNamespaceAndPath("rogues", "net_trap");
+	private static @Nullable Holder<MobEffect> netTrap;
+	private static boolean lookedForNetTrap;
+
+	/** Whether {@code entity} is caught in a net just now ({@link #NETTED_CHECKS}, or Rogues' spell net). */
+	public static boolean netted(Entity entity) {
+		if (!(entity instanceof LivingEntity living)) {
+			return false;
+		}
+		if (!lookedForNetTrap) {
+			lookedForNetTrap = true;
+			netTrap = BuiltInRegistries.MOB_EFFECT.get(NET_TRAP).map(h -> (Holder<MobEffect>) h).orElse(null);
+		}
+		if (netTrap != null && living.hasEffect(netTrap)) {
+			return true;
+		}
+		for (java.util.function.Predicate<Entity> check : NETTED_CHECKS) {
+			if (check.test(entity)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Andy (2026-12-13): "dragging netted or hogtied standing enemy mobs and players". Held fast on their feet: hogtied
+	 * ({@link #bound}) or netted ({@link #netted}), and not downed. A tap of use takes them by the shoulder and drags them
+	 * ({@link #dragHeldFast}), and the drag lets go once they're free.
+	 */
+	public static boolean heldFast(Entity entity) {
+		return entity instanceof LivingEntity && !Downed.isDowned(entity) && (bound(entity) || netted(entity));
+	}
+
 	/** Whether {@code entity} is tied hand and foot ({@link #BOUND_CHECKS}). */
 	public static boolean bound(Entity entity) {
 		for (java.util.function.Predicate<Entity> check : BOUND_CHECKS) {
@@ -598,8 +642,12 @@ public final class Carry {
 	 * any humanoid), not an animal, and no bigger than a person.
 	 */
 	public static boolean draggable(Entity entity) {
-		return entity instanceof LivingEntity && !(entity instanceof SeveredPart) && !(entity instanceof Animal) && Downed.isDowned(entity)
-			&& !tooBig(entity);
+		return dragShaped(entity) && Downed.isDowned(entity);
+	}
+
+	/** A body that can be taken by the shoulder at all: alive (not a part), not an animal, and no bigger than a person. */
+	private static boolean dragShaped(Entity entity) {
+		return entity instanceof LivingEntity && !(entity instanceof SeveredPart) && !(entity instanceof Animal) && !tooBig(entity);
 	}
 
 	/**
@@ -1032,6 +1080,10 @@ public final class Carry {
 	 * True if they were taken.
 	 */
 	public static boolean liftDowned(ServerPlayer player, LivingEntity body) {
+		if (heldFast(body)) {
+			// (Andy, 2026-12-13) hogtied or netted on their feet: dragged as well, never lifted from here
+			return dragHeldFast(player, body);
+		}
 		if (player.isSpectator()
 			|| liftGap(player, body) > LIFT_GAP + LIFT_SLACK && !(body.isInWater() && player.isWithinEntityInteractionRange(body, 0.0))) {
 			return false;
@@ -1043,9 +1095,31 @@ public final class Carry {
 		return lift(player, body);
 	}
 
-	/** Whether the body menu offers {@code player} to drag {@code body} ({@link BodyMenu}): someone downed, by the shoulder. */
+	/**
+	 * Whether the body menu offers {@code player} to drag {@code body} ({@link BodyMenu}): someone downed, or held fast on
+	 * their feet (hogtied or netted, {@link #heldFast}), by the shoulder.
+	 */
 	public static boolean offersDrag(ServerPlayer player, LivingEntity body) {
-		return Downed.isDowned(body) && draggable(body) && armsFree(player, body) && !GravityWeight.lightens(player) && !flying(player);
+		return (draggable(body) || heldFast(body) && dragShaped(body)) && armsFree(player, body) && !GravityWeight.lightens(player)
+			&& !flying(player);
+	}
+
+	/**
+	 * (Andy, 2026-12-13) A tap of use on someone held fast on their feet (hogtied or netted, {@link #heldFast}): taken by the
+	 * shoulder and dragged, as someone downed is. No skill is asked: lifting someone hogtied is Haul the Bound's, dragging
+	 * isn't. True if they were taken.
+	 */
+	public static boolean dragHeldFast(ServerPlayer player, LivingEntity body) {
+		if (player.isSpectator() || Downed.isDowned(player) || !heldFast(body) || !offersDrag(player, body)
+			|| liftGap(player, body) > LIFT_GAP + LIFT_SLACK) {
+			return false;
+		}
+		Long ready = REGRAB.get(body.getUUID());
+		if (ready != null && player.level().getGameTime() < ready) {
+			return false;
+		}
+		drag(player, body);
+		return true;
 	}
 
 	/** Whether the body menu offers {@code player} to lift {@code body} up into their arms: someone downed, hogtied or out cold. */
@@ -1226,7 +1300,7 @@ public final class Carry {
 		return best == null ? InteractionResult.PASS : onUseEntity(player, level, hand, best, null);
 	}
 
-	/** (0.19.55) Takes {@code target} (someone downed) by the shoulder, to drag along the ground behind {@code carrier}. */
+	/** (0.19.55) Takes {@code target} (someone downed, or held fast) by the shoulder, to drag along the ground behind {@code carrier}. */
 	static void drag(ServerPlayer carrier, Entity target) {
 		Entry entry = new Entry(carrier.getUUID(), target, DRAG, false, carrier.position(), false, false);
 		entry.since = carrier.level().getGameTime();
@@ -2064,8 +2138,8 @@ public final class Carry {
 					mob.getNavigation().stop();
 				}
 			}
-			if (!Downed.isDowned(carried)) {
-				// they're up again: let go
+			if (!Downed.isDowned(carried) && !heldFast(carried)) {
+				// they're up again, or (Andy, 2026-12-13) out of the ropes or the net: let go
 				end(carrier, entry, Let.SET_DOWN);
 			} else if (flying(carrier)) {
 				// (Andy, 2026-11-27) taken off into the air: up into your arms with you, not left behind (too heavy in their

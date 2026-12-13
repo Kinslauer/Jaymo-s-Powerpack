@@ -1,0 +1,5 @@
+# drag held fast - a tap drags someone hogtied or netted who is still on their feet
+- **Drag the netted and the hogtied** (Andy, 2026-12-13: "Can you add dragging netted or hogtied standing enemy mobs and players?"): a tap of right-click with an empty hand takes anyone hogtied or caught in a net by the shoulder and drags them, mobs and players alike, as someone downed is (`Carry.heldFast`, `Carry.dragHeldFast`). No skill is asked for the drag; lifting someone hogtied still needs Haul the Bound. The drag lets go once they work free (`Carry` drag tick).
+- Netted means Rogues' spell net (`rogues:net_trap`, looked for here) or any net another mod adds to `Carry.NETTED_CHECKS` (Jaymo's Kingdoms' rope net and webs and roots). Someone netted isn't a body for the body menu, so the server takes them on the click itself (`BodyMenu.onUse`); someone hogtied goes through the tap as before, and the body menu offers Drag on them.
+- The prompt shows Tap Use to drag on anyone netted or hogtied (`ContextHints`).
+- Not built or played here: the PR checks compile it.

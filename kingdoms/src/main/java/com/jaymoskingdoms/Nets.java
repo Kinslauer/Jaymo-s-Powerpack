@@ -122,6 +122,10 @@ public final class Nets {
 			TRAPPED.clear();
 		});
 		Struggles.add(Nets::heave);
+		// (Andy, 2026-12-13) someone netted, standing or not, is dragged with a tap of use (Powers' Carry); a client knows a
+		// rope net by its synced mark
+		PowersCompat.nettedCheck(entity -> entity instanceof LivingEntity who
+			&& (who.level().isClientSide() ? who.hasAttached(NETTED_AT) : netted(who)));
 		// bad footing for the netted, the upper hand against them
 		UpperHand.add((attacker, target) -> netted(target) ? 1 : netted(attacker) ? -1 : 0);
 		// a blade used in the air frees yourself; used on someone netted frees them

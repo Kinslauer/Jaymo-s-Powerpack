@@ -185,6 +185,11 @@ public final class ContextHints {
 		if (!player.getMainHandItem().isEmpty()) {
 			return list;
 		}
+		if (target instanceof LivingEntity held && !(target instanceof CorpseEntity) && Carry.netted(held) && !Carry.isCarried(held)
+			&& !Downed.isDowned(player) && !Carry.isCarried(player)) {
+			// (Andy, 2026-12-13: "dragging netted or hogtied standing enemy mobs and players") netted: a click drags them
+			list.add(line(TAP, "jaymospowers.context.drag", "key.use"));
+		}
 		for (BiFunction<Player, Entity, List<String[]>> source : SOURCES) {
 			try {
 				List<String[]> more = source.apply(player, target);
@@ -243,7 +248,7 @@ public final class ContextHints {
 	 * Andy (2026-11-26): "a similar box should appear when interacting with npcs, like corpses, that tells you all the
 	 * controls, such as ... revive". Someone alive and down, tied up or out cold, as {@code Downed}'s and {@link BodyMenu}'s
 	 * clicks answer: (Andy's picks, 2026-12-13) the interact key opens the body menu (revive, untie, pockets, weapons...),
-	 * and, downed, a tap of right-click drags them and sneak and a hold brings them round.
+	 * and, downed or hogtied, a tap of right-click drags them; downed, sneak and a hold brings them round.
 	 */
 	private static void body(LocalPlayer player, LivingEntity body, List<String[]> list) {
 		if (Downed.isDowned(player) || Carry.isCarried(player) || Carry.isCarried(body)) {
@@ -252,6 +257,9 @@ public final class ContextHints {
 		if (Downed.isDowned(body)) {
 			list.add(line(HOLD, "jaymospowers.context.revive", "key.sneak", "key.use"));
 			// (Andy's picks, 2026-12-13: "a tap of right-click drags a body"; the body menu is the interact key's, its prompt)
+			list.add(line(TAP, "jaymospowers.context.drag", "key.use"));
+		} else if (Carry.bound(body)) {
+			// (Andy, 2026-12-13) hogtied on their feet: a tap drags them too
 			list.add(line(TAP, "jaymospowers.context.drag", "key.use"));
 		}
 		list.add(line(TAP, "jaymospowers.context.loot_always", "key.sneak", "key.use"));
