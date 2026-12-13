@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-13 05:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-13 05:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3347 Spots: places kept in buildings for cooks, butchers, barkeeps, bards and anyone sitting down indoors (Kingdoms, 2026-12-13)
 - [ ] #3343 Townsfolk stop gathering on roofs: chimney fires and strolls keep to the ground (Kingdoms, 2026-12-13)
 - [ ] #3341 skull crush - blunt blows cave skulls in, splintered and cracked (Powers, 2026-12-13)
 - [ ] #3340 future gunners fight by distance and sense - bands, strafing, aim, friends downrange, flanking, hearing, squads (Powers, Kingdoms, 2026-12-13)
@@ -28,6 +29,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3336 Q throws: only solid things hurt, soft things fly short (Powers, 2026-12-13)
 - [ ] #3335 choke hold: held from behind, with what's in hand (Powers, Kingdoms, 2026-12-13)
 - [ ] #3334 Overheard words show as dots till you make them out (Kingdoms, 2026-12-13)
+- [ ] #3332 Far worlds show their real land from deep space (Powers, 2026-12-13)
 - [ ] #3331 Home's real land in the Pale Moon's sky and on the star map (Powers, 2026-12-13)
 - [ ] #3330 Sunset band on home from deep space (Powers, 2026-12-13)
 - [ ] #3329 clouds over home from deep space (Powers, 2026-12-13)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3278 Talk wheel: Mean, Funny and Friendly picks answered; Gift and Trade on every page; action-bar line clear of the talk box (Kingdoms, 2026-12-12)
 - [ ] #3277 Executions keep the weapon in the hand that swings it (Kitchen, 2026-12-12)
 - [ ] #3276 grab debug logging - [grab] log lines for a mob that vanishes from your hands (Kitchen, 2026-12-12)
-- [ ] #3275 Wound hit sounds play in Kitchen; no parried packet warnings in the client log (Kitchen, 2026-12-12)
-- [ ] #3274 weapon stances from the manuals, dual wielding, blocks that bounce off into a bind (Powers, Kingdoms, Kitchen, 2026-12-12)
-- …and 1426 older ones.
+- …and 1428 older ones.
 
 ## Health
 
