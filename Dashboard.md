@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 16:24). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 19:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -14,13 +14,31 @@ Nothing stuck.
 
 ## On the board
 
-7 waiting for a bot, 0 being built, 1 in review: see [[Kanban]].
+7 waiting for a bot, 0 being built, 0 in review: see [[Kanban]].
 
 ## Merged, not played yet
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3321 wounds: villagers see a player through the bleed-out coma (Powers, 2026-12-13)
+- [ ] #3319 downed: Bleeding out meter, pass out at 30% blood (Powers, 2026-12-13)
+- [ ] #3318 Arsenal Close stance - F always guards, blade spin, F + left click throws (Powers, 2026-12-13)
+- [ ] #3317 cooks at Kitchen's stations - board, sushi mat, frying pan, keg and kettle (Kingdoms, Kitchen, 2026-12-13)
+- [ ] #3316 Arsenal: Tab is the stance wheel again, Sneak + Tab the toolbelt; a tap swaps back to the last stance (Powers, 2026-12-13)
+- [ ] #3315 Villages Unbound joins the pack (Powers, 2026-12-13)
+- [ ] #3314 Arsenal Footwork: back step on S + F, and a lost foe under you (Powers, 2026-12-13)
+- [ ] #3313 power guide - a picture and a handwritten page for every ability (Powers, Kingdoms, 2026-12-12)
+- [ ] #3312 heavies stagger and push back by Might, and ragdoll only on an interrupt or a get-up (Powers, Kingdoms, Kitchen, 2026-12-12)
+- [ ] #3311 Incoming-blow arrows round the lock mark, warnings at the screen's edges (Powers, Kitchen, 2026-12-12)
+- [ ] #3310 The Cordon go by "Cultist" until you're introduced (Kingdoms, 2026-12-12)
+- [ ] #3309 Arsenal: Tab is the toolbelt again; the toolbelt and every power's wheels on the ] wheel's Utility ring (Powers, 2026-12-12)
+- [ ] #3308 settler's gear drawn closer to the body (Kingdoms, 2026-12-12)
+- [ ] #3307 Esc opens the pause menu during character creation (Kingdoms, 2026-12-12)
+- [ ] #3306 a body sat against a wall stays sat while you loot it (Kitchen, 2026-12-12)
+- [ ] #3305 patron books found on the faithful and in chests, commandments taught aloud, and guarded services (Kingdoms, 2026-12-12)
+- [ ] #3304 Villagers act their lines (Kingdoms, 2026-12-12)
 - [ ] #3303 Grapple blows animate; held players strain against the hold (Powers, 2026-12-12)
+- [ ] #3302 The dead of Los Perrito (Powers, Kingdoms, 2026-12-12)
 - [ ] #3299 Lead foot switching (Hellish Quart pick) (Powers, Kitchen, 2026-12-12)
 - [ ] #3298 Hellish Quart picks: skilled duellists circle on the way in (Kingdoms, 2026-12-12)
 - [ ] #3297 Hellish Quart picks: weapon finishes from the grapple (Powers, Kitchen, 2026-12-12)
@@ -40,6 +58,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3283 Stealth kills make their weapon's noise; Tools of the Trade perk (Kingdoms, 2026-12-12)
 - [ ] #3282 executions: the victim reacts (Powers, 2026-12-12)
 - [ ] #3281 own parries for the newer stances; NPC grip and skilled downed fighters (Powers, Kingdoms, Kitchen, 2026-12-12)
+- [ ] #3280 No string_swing warnings in the client log when a player dies mid-swing (Kitchen, 2026-12-12)
 - [ ] #3279 A mob knocked onto a step gets up on the step, with its hitbox on its body (Kitchen, 2026-12-12)
 - [ ] #3278 Talk wheel: Mean, Funny and Friendly picks answered; Gift and Trade on every page; action-bar line clear of the talk box (Kingdoms, 2026-12-12)
 - [ ] #3277 Executions keep the weapon in the hand that swings it (Kitchen, 2026-12-12)
@@ -56,35 +75,16 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3266 Illager lines read properly in the talk box (Kingdoms, 2026-12-12)
 - [ ] #3264 Illagers greet an illager-born as one of their own (Kingdoms, 2026-12-12)
 - [ ] #3263 fewer blood runs down walls (Powers, 2026-12-12)
+- [ ] #3262 Grabs take man-sized mobs again (Powers, 2026-12-12)
 - [ ] #3261 stealth kills on sleepers - any side, bed and camp (Powers, Kingdoms, 2026-12-12)
 - [ ] #3260 The crosshair cue's dots form the blow's arrow (Powers, 2026-12-12)
 - [ ] #3259 Vanilla+ guard: blows at the edge of the guard cost wind too (Kitchen, 2026-12-12)
 - [ ] #3258 blood no longer drips through solid floors (Powers, 2026-12-12)
-- [ ] #3257 blood puddles cheaper to draw (Powers, 2026-12-12)
-- [ ] #3256 corpse cut faces no longer re-read the corpse every frame (Powers, 2026-12-12)
-- [ ] #3254 Vanilla+ guard: every raise starts in the middle, and the middle stops everything for wind (Kitchen, 2026-12-12)
-- [ ] #3253 Vanilla+ carry action card; sneak + tap right-click searches a body you hold (Kitchen, 2026-12-12)
-- [ ] #3252 The crosshair cue's dots form the blow's arrow (Vanilla+) (Kitchen, 2026-12-12)
-- [ ] #3251 Hang from a ship's rail under sail (with Powers) (Kingdoms, 2026-12-12)
-- [ ] #3250 Hang from a ship's rail while she's under sail, and pull yourself up onto her deck (Powers, 2026-12-12)
-- [ ] #3249 Lock-on lets go when you look away; executions show the weapon in your hand (Powers, 2026-12-12)
-- [ ] #3248 Server log says why a hail went unsaid (Kingdoms, 2026-12-12)
-- [ ] #3247 Settings page: a setting changes only when its own button is clicked (Powers, 2026-12-12)
-- [ ] #3246 Orcs and the Hornkin speak tongues of their own (Kingdoms, 2026-12-12)
-- [ ] #3245 Climb a ship's side while she's under sail (with Powers) (Kingdoms, 2026-12-12)
-- [ ] #3244 Climb a ship's side while she's under sail (Powers, 2026-12-12)
-- [ ] #3243 Grab a wall in midair with Space or right-click, from a longer fall, and out of the water (Kitchen, 2026-12-12)
-- [ ] #3242 Grab a wall in midair with Space or right-click, from a longer fall, and out of the water (Powers, 2026-12-12)
-- [ ] #3241 Folk say they don't understand you in their own way; hails need a shared tongue (Kingdoms, 2026-12-12)
-- [ ] #3240 Illager-born: one pair of hands in first person (Kingdoms, 2026-12-12)
-- [ ] #3239 Illager-born speak only half the land's tongue; librarians and clerics speak the illager tongue (Kingdoms, 2026-12-12)
-- [ ] #3237 Corpse controls in Vanilla+: tap drags, hold lifts, sneak + right-click sets it down (Kitchen, 2026-12-12)
-- [ ] #3235 Attack tells show their line as a shape: a straight line, an up arrow or a down arrow (Vanilla+) (Kitchen, 2026-12-12)
-- …and 1407 older ones.
+- …and 1428 older ones.
 
 ## Health
 
-8 problems in the notes: [[Health]].
+7 problems in the notes: [[Health]].
 
 ## Last week
 

@@ -4,7 +4,7 @@ kanban-plugin: board
 
 ---
 
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 16:27). Don't edit. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 18:27). Don't edit. -->
 
 ## Waiting for a bot
 
@@ -23,7 +23,6 @@ kanban-plugin: board
 
 ## In review
 
-- [ ] [[Inbox/old-dead-repaint|old-dead-repaint]] · codex · #3302 · in-review
 - [ ] [[Agents/spear-held-model-mob-aggro|spear-held-model-mob-aggro]] · 💻 Odysseus · #2890 · in-review
 
 
@@ -35,14 +34,14 @@ kanban-plugin: board
 ## Done
 
 **Complete**
+- [x] [[Inbox/Done/old-dead-repaint|old-dead-repaint]]
+- [x] [[Inbox/Done/sawpit-art|sawpit-art]]
 - [x] [[Inbox/Done/solar-day-8|solar-day-8]]
 - [x] [[Inbox/Done/solar-day-7|solar-day-7]]
-- [x] [[Inbox/Done/solar-day-6|solar-day-6]]
 - [x] [[Inbox/Done/scythe-mowing|scythe-mowing]]
-- [x] [[Inbox/Done/sawpit-art|sawpit-art]]
-- [x] [[Inbox/Done/power-parity-3-cryo|power-parity-3-cryo]]
-- [x] [[Inbox/Done/mythos-p4|mythos-p4]]
-- [x] [[Inbox/Done/mythos-p3|mythos-p3]]
+- [x] [[Inbox/Done/build-island-boats-galleys|build-island-boats-galleys]]
+- [x] [[Inbox/Done/check-five-mods-picks|check-five-mods-picks]]
+- [x] [[Inbox/Done/flintlocks-on-tacz|flintlocks-on-tacz]]
 
 
 %% kanban:settings
