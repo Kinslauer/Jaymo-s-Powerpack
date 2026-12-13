@@ -1,0 +1,15 @@
+{
+  "values": [
+    "minecraft:slime_block",
+    "minecraft:honey_block",
+    "#minecraft:wool",
+    "#minecraft:wool_carpets",
+    "#minecraft:beds",
+    "minecraft:sponge",
+    "minecraft:wet_sponge",
+    "minecraft:hay_block",
+    "minecraft:cake",
+    "minecraft:moss_block",
+    "minecraft:mud"
+  ]
+}
