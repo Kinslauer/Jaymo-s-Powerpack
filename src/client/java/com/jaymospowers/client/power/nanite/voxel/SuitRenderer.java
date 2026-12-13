@@ -121,19 +121,26 @@ public final class SuitRenderer {
 			this.perBlock = size > 1.0E-4F ? 0.9375F / size : 1.0F;
 		}
 
-		/** How far this cube (camera space) has changed: 0 not yet, 1 done. */
+		/** The skin's hat and trouser layers (the hat follows the helmet, the trousers the legs; the rest the chest). */
+		@Nullable ModelPart hat;
+		Set<ModelPart> pants = Set.of();
+		/** The suit piece (SuitRules.bit) of the part being drawn, set as its role is worked out (0: the suit as a whole). */
+		private int bit;
+
+		/** How far this cube (camera space) has changed: 0 not yet, 1 done (by its own piece, when pieces are called one by one). */
 		float progress(final float wx, final float wy, final float wz) {
+			final SuitLook.Pose pose = this.pose.piece(this.bit);
 			float done;
 			if (this.uniform) {
-				done = smooth(this.pose.seconds() / ARM_TIME);
+				done = smooth(pose.seconds() / ARM_TIME);
 			} else {
 				final float dx = wx - this.chestX;
 				final float dy = wy - this.chestY;
 				final float dz = wz - this.chestZ;
 				final float arrive = (float) Math.sqrt(dx * dx + dy * dy + dz * dz) * this.perBlock / RIPPLE_SPEED;
-				done = smooth((this.pose.seconds() - arrive) / FLIP_TIME);
+				done = smooth((pose.seconds() - arrive) / FLIP_TIME);
 			}
-			return this.pose.on() ? done : 1.0F - done;
+			return pose.on() ? done : 1.0F - done;
 		}
 
 		/** Which of the suit's pieces a part of a nanite armor piece's model is part of (a bit from SuitRules.bit; 0: none). */
@@ -155,21 +162,31 @@ public final class SuitRenderer {
 			return 0;
 		}
 
-		/** What this part does when suiting up. */
+		/** What this part does when suiting up (and which piece's call it follows). */
 		int role(final ModelPart part) {
 			if (this.armor) {
+				this.bit = this.piece(part);
 				return ARMOR;
 			}
 			if (this.overlays.contains(part)) {
+				this.bit = this.overlayPiece(part);
 				return OVERLAY;
 			}
 			if (this.uniform) {
+				this.bit = com.jaymospowers.power.nanite.form.NanoAttachments.SUIT_GLOVES; // your own arm in first person: the glove's gauntlet
 				return WHOLE;
 			}
 			if (part == this.head) {
+				this.bit = 1;
 				return MASK;
 			}
-			return this.arms.contains(part) ? GAUNTLET : UNTOUCHED;
+			this.bit = this.arms.contains(part) ? com.jaymospowers.power.nanite.form.NanoAttachments.SUIT_GLOVES : 0;
+			return this.bit != 0 ? GAUNTLET : UNTOUCHED;
+		}
+
+		/** The skin's folding layers: the hat goes with the helmet, the jacket and sleeves with the chest, the trousers with the legs. */
+		private int overlayPiece(final ModelPart part) {
+			return part == this.hat ? 1 : this.pants.contains(part) ? 4 : 2;
 		}
 	}
 
@@ -202,6 +219,8 @@ public final class SuitRenderer {
 		}
 		final Frame skin = new Frame(pose, Set.of(player.hat, player.jacket, player.leftSleeve, player.rightSleeve, player.leftPants, player.rightPants),
 			player.head, Set.of(player.rightArm, player.leftArm), false, false, texture);
+		skin.hat = player.hat;
+		skin.pants = Set.of(player.leftPants, player.rightPants);
 		skin.colors = colors(data);
 		return skin;
 	}

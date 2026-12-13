@@ -360,7 +360,7 @@ public final class SuitEnchants {
 			return null;
 		}
 		final ItemEnchantments all = player.getAttached(NanoAttachments.SUIT_ENCHANTS);
-		if (all == null || all.isEmpty() || !on(player) || SuitRules.covered(player, slot)) {
+		if (all == null || all.isEmpty() || !on(player) || (SuitRules.built(player) & SuitRules.bit(slot)) == 0) {
 			return null;
 		}
 		final ItemEnchantments enchantments = forPiece(active(all, off(player), Part.ARMOR), slot);

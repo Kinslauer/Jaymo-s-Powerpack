@@ -154,7 +154,7 @@ public final class KeyGuide {
 	 * {@code rig.jaymospowers.key.<line>} (and {@code .name}), with the same key arguments plus the Rig key (%8$s).
 	 * A line only shows once the Mind's level has reached it (Andy: nothing shows until you find it).
 	 */
-	private static void rig(List<Line> lines, Player player) {
+	static void rig(List<Line> lines, Player player) {
 		if (!com.jaymospowers.rig.Rig.wearsAny(player) && !com.jaymospowers.rig.RigCall.parked(player)) {
 			return;
 		}

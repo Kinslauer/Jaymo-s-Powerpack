@@ -215,4 +215,14 @@ public abstract class LivingEntityMixin {
 		final double x, final double y, final double z, final int count, final double dx, final double dy, final double dz, final double speed) {
 		return !((Object) this instanceof ServerPlayer player && NanoAttachments.get(player).absorbed());
 	}
+
+	/**
+	 * Flying on the limb thrusters (ThrustRules), your whole body is out in the open on streams of cubes: hits land harder
+	 * ({@link ThrustRules#LIMBS_HURT} times). A big one also drops you (NanoServer, after the damage).
+	 */
+	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "hurtServer", at = @At("HEAD"), argsOnly = true)
+	private float nanotech$limbThrustersHurt(final float damage) {
+		return (Object) this instanceof ServerPlayer player && ThrustRules.flying(player) && ThrustRules.limbs(NanoAttachments.get(player))
+			? damage * ThrustRules.LIMBS_HURT : damage;
+	}
 }

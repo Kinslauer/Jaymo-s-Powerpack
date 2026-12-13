@@ -45,6 +45,12 @@ public final class DivineWard {
 	private static final List<Ward> WARDS = new ArrayList<>();
 	private static final Map<UUID, Long> READY = new HashMap<>();
 
+	/** (Andy 2026-12-13) For Kingdoms' heritage wheel: ticks till {@code player} may ward again, 0 when ready (out of {@link #COOLDOWN}). */
+	public static int readyIn(ServerPlayer player) {
+		long left = READY.getOrDefault(player.getUUID(), 0L) - player.level().getGameTime();
+		return left <= 0L || left > COOLDOWN ? 0 : (int)left;
+	}
+
 	private DivineWard() {
 	}
 

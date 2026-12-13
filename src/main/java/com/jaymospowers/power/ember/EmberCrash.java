@@ -58,6 +58,12 @@ public final class EmberCrash {
 
 	private static final Map<UUID, Run> RUNS = new HashMap<>();
 	private static final Map<UUID, Long> READY = new HashMap<>();
+
+	/** (Andy 2026-12-13) For Kingdoms' heritage wheel: ticks till {@code player} may rise and crash again, 0 when ready (out of {@link #COOLDOWN}). */
+	public static int readyIn(ServerPlayer player) {
+		long left = READY.getOrDefault(player.getUUID(), 0L) - player.level().getGameTime();
+		return left <= 0L || left > COOLDOWN ? 0 : (int)left;
+	}
 	/** Who landed from a crash, and until when fall damage is still absorbed. */
 	private static final Map<UUID, Long> ABSORB = new HashMap<>();
 
@@ -87,6 +93,11 @@ public final class EmberCrash {
 			}
 			return true;
 		});
+	}
+
+	/** (Andy 2026-12-13) For Kingdoms' heritage wheel: 1 when {@code player} can rise and crash (a fire user), else 0. */
+	public static int able(ServerPlayer player) {
+		return RunningHot.user(player) ? 1 : 0;
 	}
 
 	/** Sprint + the heritage key: rise and crash. False if {@code player} is not a fire user (Kingdoms then does its own move). */

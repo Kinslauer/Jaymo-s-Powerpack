@@ -256,6 +256,10 @@ public final class RigActives {
 	RigCall.use(player);
 	return;
 		}
+		if (RigNet.isPiece(action)) {
+	RigCall.piece(player, Rig.Piece.values()[action - RigNet.PIECE_HELM]);
+	return;
+		}
 		if (action == RigNet.SENTRY) {
 	RigSentry.use(player);
 	return;
