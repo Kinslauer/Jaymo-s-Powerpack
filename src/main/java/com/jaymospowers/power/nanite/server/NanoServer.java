@@ -27,6 +27,7 @@ import com.jaymospowers.power.nanite.form.GrappleRules;
 import com.jaymospowers.power.nanite.form.FormRules;
 import com.jaymospowers.power.nanite.form.ChameleonRules;
 import com.jaymospowers.power.nanite.form.EnergyRules;
+import com.jaymospowers.power.nanite.form.ThrustRules;
 import com.jaymospowers.power.nanite.form.SizeRules;
 import com.jaymospowers.power.nanite.form.KineticRules;
 import com.jaymospowers.power.nanite.form.LandingRules;
@@ -392,7 +393,8 @@ public final class NanoServer {
 			case NanoPayloads.Action.THRUST -> {
 				// jump twice in the air (or jump while gliding): the jets light and you fly
 				final NanoForm form = state.form();
-				if ((form == NanoForm.HUMAN || form == NanoForm.GLIDER) && state.feature(NanoFeatures.THRUST) && !player.onGround()
+				// (the limb thrusters: a new host's scout swarm lights them too, until the real ones open; see ThrustRules)
+				if ((form == NanoForm.HUMAN || form == NanoForm.GLIDER) && ThrustRules.usable(player, state) && !player.onGround()
 					&& !player.isPassenger() && !player.isSpectator() && !player.getAbilities().flying && !player.isInWater()
 					&& !FormRules.hasRealGlider(player)) {
 					if (!affords(player, EnergyRules.THRUST_START)) {
@@ -1049,7 +1051,7 @@ public final class NanoServer {
 			counters.thrustTicks++;
 			player.resetFallDistance();
 			counters.thrustGround = player.onGround() && counters.thrustTicks > 5 && !input.jump() ? counters.thrustGround + 1 : 0;
-			if (!state.feature(NanoFeatures.THRUST) || player.isPassenger() || player.getAbilities().flying || counters.thrustGround > 1) {
+			if (!ThrustRules.allowed(state) || player.isPassenger() || player.getAbilities().flying || counters.thrustGround > 1) {
 				if (counters.thrustGround > 1) {
 					flightLanding(player, state, counters);
 				}
@@ -1057,8 +1059,9 @@ public final class NanoServer {
 				return state.withForm(NanoForm.HUMAN);
 			}
 			counters.flightY[counters.flightCount++ % counters.flightY.length] = player.getY();
-			if (counters.thrustTicks % 2 == 0) {
-				// (Andy's nanite pick D6) the Rig Thrusters' flames under the soles and palms, the nanite spray on top
+			if (counters.thrustTicks % 2 == 0 && !ThrustRules.limbs(state)) {
+				// (Andy's nanite pick D6) the Rig Thrusters' flames under the soles and palms, the nanite spray on top (the limb
+				// thrusters burn nothing: their hands and feet are streams of cubes, drawn in each game)
 				com.jaymospowers.rig.RigActives.naniteJets(player, player.getDeltaMovement().horizontalDistanceSqr() > 0.04);
 			}
 			return state;
@@ -1988,13 +1991,22 @@ public final class NanoServer {
 			case WALL -> play(player, NanoSounds.WALL_UP, 0.85F, 0.95F + player.getRandom().nextFloat() * 0.1F);
 			case BRIDGE -> play(player, NanoSounds.WALL_UP, 0.8F, 0.8F + player.getRandom().nextFloat() * 0.08F);
 			case SAY -> play(player, NanoSounds.SCATTER, 0.8F, 1.25F + player.getRandom().nextFloat() * 0.1F);
-			case THRUST -> play(player, NanoSounds.THRUST_START, 0.9F, 0.95F + player.getRandom().nextFloat() * 0.1F);
+			case THRUST -> {
+				if (ThrustRules.limbs(NanoAttachments.get(player))) {
+					// the limb thrusters: hands and feet come apart into streams of cubes, no jets lighting
+					play(player, NanoSounds.SCATTER, 0.6F, 1.2F + player.getRandom().nextFloat() * 0.1F);
+				} else {
+					play(player, NanoSounds.THRUST_START, 0.9F, 0.95F + player.getRandom().nextFloat() * 0.1F);
+				}
+			}
 			case GRAPPLE -> {
 				// (the arm shooting out has its own sound, played when it fires)
 			}
 			case HUMAN -> {
 				if (from == NanoForm.GRAPPLE) {
 					play(player, NanoSounds.GRAPPLE_RELEASE, 0.75F, 0.95F + player.getRandom().nextFloat() * 0.1F);
+				} else if (from == NanoForm.THRUST && !NanoAttachments.get(player).feature(NanoFeatures.THRUST)) {
+					play(player, NanoSounds.GATHER, 0.6F, 1.2F + player.getRandom().nextFloat() * 0.1F); // the limb thrusters pour back
 				} else if (from == NanoForm.THRUST) {
 					play(player, NanoSounds.THRUST_STOP, 0.8F, 0.95F + player.getRandom().nextFloat() * 0.1F);
 				} else if (from == NanoForm.SWARM || from == NanoForm.WALL || from == NanoForm.BRIDGE || from == NanoForm.SAY) {
@@ -2030,6 +2042,12 @@ public final class NanoServer {
 				if (NanoAttachments.get(player).form() == NanoForm.SAY) {
 					// a hit knocks the letters apart: back into your body
 					setForm(player, NanoAttachments.get(player).withForm(NanoForm.HUMAN));
+				}
+				if (ThrustRules.limbs(NanoAttachments.get(player)) && damageTaken >= ThrustRules.LIMBS_KNOCKOUT) {
+					// a big hit scatters the limb thrusters' streams: they pour back into your hands and feet and you drop
+					setForm(player, NanoAttachments.get(player).withForm(NanoForm.HUMAN));
+					player.sendOverlayMessage(Txt.t("nano_server.limbs_scattered", "The hit scattered your limb thrusters"));
+					NaniteBody.event("[nanotech] {} knocked off the limb thrusters by {} damage", player.getName().getString(), damageTaken);
 				}
 			}
 		});

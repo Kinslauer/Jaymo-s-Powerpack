@@ -104,7 +104,7 @@ public final class ControlHints {
 			case GLIDER -> {
 				title.append(Txt.s("hint.title.glider", "Glider"));
 				lines.add(new Line(Txt.s("hint.keys.look_down_up", "Look down / up"), Txt.s("hint.does.dive_float", "dive / float")));
-				if (state.feature(NanoFeatures.THRUST)) {
+				if (com.jaymospowers.power.nanite.form.ThrustRules.usable(player, state)) {
 					final String start = starter(com.jaymospowers.power.nanite.form.Gestures.THRUST, jump, NanoInput.THRUST_KEY);
 					if (start != null) {
 						lines.add(new Line(start, com.jaymospowers.power.nanite.form.EnergyRules.affords(player, com.jaymospowers.power.nanite.form.EnergyRules.THRUST_START)
@@ -119,7 +119,8 @@ public final class ControlHints {
 				}
 			}
 			case THRUST -> {
-				title.append(Txt.s("hint.title.thrusters", "Thrusters"));
+				title.append(com.jaymospowers.power.nanite.form.ThrustRules.limbs(state) ? Txt.s("hint.title.limb_thrusters", "Limb thrusters")
+					: Txt.s("hint.title.thrusters", "Thrusters"));
 				lines.add(new Line(jump + " / " + crouch, Txt.s("hint.does.up_down", "up / down")));
 				lines.add(new Line(key(keys.keySprint), Txt.s("hint.does.boost", "boost")));
 				lines.add(new Line(Txt.s("hint.keys.twice", "%s twice", jump), Txt.s("hint.does.thrusters_off", "thrusters off")));

@@ -59,6 +59,45 @@ public final class VoxelRenderer {
 	 */
 	static java.util.@Nullable Set<ModelPart> nozzles;
 
+	/**
+	 * The limb thrusters (ThrustRules): while this model is drawn, how far the {@link #nozzles} limbs have come apart (0: not
+	 * at all, 1: fully) and how hard they push (0 hovering, 1 cruising, 2 boosting). The hand and forearm, the foot and shin,
+	 * fray into a churning stream of the limb's own cubes pouring out past its end: what pushes you along (Andy 2026-12-13,
+	 * "make just their feet and arms into propulsion").
+	 */
+	static float loose;
+	static float loosePower;
+	/** Where down the limb (0 the shoulder or hip, 1 the palm or sole) its cubes start coming loose. */
+	private static final float LOOSE_FROM = 0.45F;
+	/** How far past the end of the limb the stream reaches (model pixels): hovering, and more for each step of power. */
+	private static final float LOOSE_TRAIL = 7.0F, LOOSE_TRAIL_POWER = 5.0F;
+	/** How fast a loose cube runs down the stream and round again (times a second). */
+	private static final float LOOSE_FLOW = 1.6F;
+
+	/**
+	 * A loose cube of a limb thruster, moved out along its stream (into {@code out}: x, y, z in model pixels, then its size
+	 * scale); false if this cube stays where it is.
+	 */
+	private static boolean loosen(final float[] box, final float x, final float y, final float z, final int n, final float time, final float[] out) {
+		final float along = (y - (box[1] - box[4])) / Math.max(2.0F * box[4], 1.0E-3F);
+		if (along <= LOOSE_FROM) {
+			return false;
+		}
+		final float k = Mth.clamp((along - LOOSE_FROM) / (1.0F - LOOSE_FROM), 0.0F, 1.0F) * loose;
+		final float r1 = splitAt(n), r2 = splitAt(n * 7 + 3), r3 = splitAt(n * 13 + 11);
+		final float seconds = time / 20.0F;
+		// each cube runs out down the stream on its own clock and pops back in at the limb
+		final float u = (r1 + seconds * LOOSE_FLOW * (0.7F + 0.6F * r2)) % 1.0F;
+		final float trail = (LOOSE_TRAIL + LOOSE_TRAIL_POWER * Mth.clamp(loosePower, 0.0F, 2.0F)) * k;
+		final float spread = 1.0F + 1.6F * u * k;
+		final float wobble = 0.9F * k;
+		out[0] = box[0] + (x - box[0]) * spread + wobble * Mth.sin(seconds * 9.0F + r3 * 40.0F);
+		out[1] = y + u * trail;
+		out[2] = box[2] + (z - box[2]) * spread + wobble * Mth.cos(seconds * 8.0F + r2 * 40.0F);
+		out[3] = 1.0F - 0.6F * u * k;
+		return true;
+	}
+
 	/** Is this cube (model pixels) in the middle of its box's far end, where a palm or sole opens up into a nozzle? */
 	private static boolean inNozzle(final float[] box, final float x, final float y, final float z) {
 		return y > box[1] + box[4] - 1.0F && Math.abs(x - box[0]) < box[3] - 1.0F && Math.abs(z - box[2]) < box[5] - 1.0F;
@@ -398,6 +437,7 @@ public final class VoxelRenderer {
 		final boolean shimmer = NanoSettings.shimmer;
 		final float[] data = voxels.data;
 		final float[] corners = new float[24];
+		final float[] looseAt = new float[4];
 		final int alpha = color >>> 24;
 		final int red = (color >> 16) & 0xFF;
 		final int green = (color >> 8) & 0xFF;
@@ -411,7 +451,16 @@ public final class VoxelRenderer {
 			float cx = data[o];
 			float cy = data[o + 1];
 			float cz = data[o + 2];
-			if (nozzle && inNozzle(voxels.box, cx, cy, cz)) {
+			float looseScale = 1.0F;
+			if (nozzle && loose > 0.0F) {
+				// the limb thrusters: no nozzle, the end of the limb streams out instead
+				if (loosen(voxels.box, cx, cy, cz, n, time, looseAt)) {
+					cx = looseAt[0];
+					cy = looseAt[1];
+					cz = looseAt[2];
+					looseScale = looseAt[3];
+				}
+			} else if (nozzle && inNozzle(voxels.box, cx, cy, cz)) {
 				continue; // stepped aside: the palm or sole is a nozzle right now
 			}
 			float stretchX = 1.0F;
@@ -449,7 +498,7 @@ public final class VoxelRenderer {
 			if (MimicSweep.active != null && !MimicSweep.active.shows(wx, wy, wz)) {
 				continue; // a body changing skin: this cube is on the other pass's side of the line
 			}
-			float scale = fill;
+			float scale = fill * looseScale;
 			if (SlipView.active != null) {
 				scale *= SlipView.active.squeeze(wx, wy, wz); // streaming through bars: small right in them
 			}
@@ -501,8 +550,16 @@ public final class VoxelRenderer {
 
 		final float[] core = voxels.core;
 		if (core != null && sizeMultiplier == 1.0F && reach == null && splitOff <= 0.0F && SlipView.active == null) {
-			final float cx = core[0], cy = core[1], cz = core[2];
-			final float hx = core[3], hy = core[4], hz = core[5];
+			float cy = core[1], hy = core[4];
+			if (nozzle && loose > 0.0F) {
+				// the limb thrusters: the dark inside stops where the limb comes loose
+				final float top = core[1] - core[4];
+				final float bottom = Mth.lerp(loose, core[1] + core[4], top + 2.0F * core[4] * LOOSE_FROM);
+				cy = (top + bottom) * 0.5F;
+				hy = (bottom - top) * 0.5F;
+			}
+			final float cx = core[0], cz = core[2];
+			final float hx = core[3], hz = core[5];
 			final float wx = xx * cx + yx * cy + zx * cz + tx;
 			final float wy = xy * cx + yy * cy + zy * cz + ty;
 			final float wz = xz * cx + yz * cy + zz * cz + tz;

@@ -73,9 +73,12 @@ public final class LoopSounds {
 		return new float[] {0.0F, 1.0F};
 	}
 
-	/** Which loop this player should have: the swarm's, the thrusters', the grapple's, or none. */
+	/** Which loop this player should have: the swarm's (the limb thrusters' too), the thrusters', the grapple's, or none. */
 	private static @Nullable NanoForm loopFor(final Player player) {
 		final NanoForm form = NanoAttachments.get(player).form();
+		if (form == NanoForm.THRUST && com.jaymospowers.power.nanite.form.ThrustRules.limbs(NanoAttachments.get(player)) && !player.isSpectator()) {
+			return NanoForm.SWARM; // the limb thrusters: no jets roaring, the swarm's buzz from the streams of cubes
+		}
 		return !player.isSpectator() && (form == NanoForm.SWARM || form == NanoForm.THRUST || form == NanoForm.GRAPPLE) ? form : null;
 	}
 
