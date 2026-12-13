@@ -40,10 +40,13 @@ import org.jspecify.annotations.Nullable;
  * Mode slot ({@link #toggle}) turn it on and off (Andy's Vanilla+ pick, 2026-12-11: hits, hostiles in sight and locks no
  * longer do). Off, you fight as in vanilla ({@code combat.Fights}). Anyone who can't fight just now is out of it until they can.</li>
  * <li>While it's on, a click is the string's next blow ({@link CombatMode.Blow}, at the lock-on or what's under the
- * crosshair), and the key held makes it a heavy; Jump held with it is the launcher (its jump is left out, {@link
- * #launcherHold}). Holding the key never throws another blow.</li>
+ * crosshair), and the key held makes it a heavy. Holding the key never throws another blow.</li>
+ * <li>On the ground, Shift and a click within {@link #LAUNCHER_WINDOW} of each other, in either order, are the launcher
+ * ({@link CombatMode.Launch}; Andy, 2026-12-12: "change the launcher to a buffered crouch (shift) + attack, like
+ * deepwoken does it"). Jump is only ever a jump.</li>
  * <li>The click is still vanilla's (and our other moves') where the string has nothing to do ({@link #yieldsAttack}): in
- * the air, digging a block with no fight about (a weapon only one it's the tool for), sneaking, a flail or whip, a couched spear, an item
+ * the air, digging a block with no fight about (a weapon only one it's the tool for, or anything with Shift held), an
+ * execution (Shift at someone helpless), a flail or whip, a couched spear, an item
  * in use or a guard up, on a ledge, in a grapple, or a bash held. Our own attack callbacks run first ({@link
  * #BEFORE_CLASH}).</li>
  * </ul>
@@ -72,8 +75,18 @@ public final class CombatModeClient {
 	/** {@link #yieldsAttack}, worked out once a tick. */
 	private static long yieldTick = Long.MIN_VALUE;
 	private static boolean yieldCached, helplessCached;
-	/** What the server was last told: the attack key held, Jump with it, and combat mode on. */
-	private static boolean heldSent, heldJumpSent, stanceSent;
+	/** What the server was last told: the attack key held, and combat mode on. */
+	private static boolean heldSent, stanceSent;
+	/**
+	 * The launcher's buffer (Andy's picks, 2026-12-13): in combat mode, on the ground, Shift and a click within this many
+	 * ticks of each other (0.3 s), in either order, throw the launcher. Shift held down counts the whole time it's held.
+	 */
+	public static final int LAUNCHER_WINDOW = 6;
+	/** Shift as it was last tick, and when it last went down (game time). */
+	private static boolean shiftWas;
+	private static long shiftPressedAt = Long.MIN_VALUE;
+	/** When a click last went to the string on the ground (game time), and when the launcher was last asked for. */
+	private static long clickedAt = Long.MIN_VALUE, launchAskedAt = Long.MIN_VALUE;
 	/**
 	 * The body that was told combat mode is on. A respawn gives you a new one on both sides, and the server's new one starts
 	 * out of combat mode, so it's told again ({@link #tick}).
@@ -93,6 +106,7 @@ public final class CombatModeClient {
 					toggle();
 				}
 			}
+			shiftTick(minecraft);
 			syncHeld(minecraft);
 		});
 		ClientPreAttackCallback.EVENT.register(BEFORE_CLASH, (minecraft, player, clicks) -> {
@@ -101,6 +115,8 @@ public final class CombatModeClient {
 			if (clicks > 0) {
 				// a swing raises a lowered guard: combat mode is back on for the lock
 				LockOnClient.guardDown = -1;
+				// (asked for before the blow is sent, so the server knows the blow is the launcher)
+				launcherClick(minecraft, player);
 			}
 			return false;
 		});
@@ -111,8 +127,9 @@ public final class CombatModeClient {
 			// (Vanilla+) as you last left it: off the first time
 			playerOn = com.jaymoskitchen.pw.client.ViewToggles.combatMode();
 			heldSent = false;
-			heldJumpSent = false;
 			stanceSent = false;
+			shiftWas = false;
+			shiftPressedAt = clickedAt = launchAskedAt = Long.MIN_VALUE;
 			toldFor = null;
 		});
 	}
@@ -186,7 +203,7 @@ public final class CombatModeClient {
 	 * still a blow (Andy, Vanilla+ 2026-12-11: "COMBAT MODE IS still broken, after a swing or two the animations no longer
 	 * show": a foe knocked down under a third of its health, or with its posture broken, took every click for an
 	 * execution, and a tap there drew nothing). Only Sneak with the press executes (Andy, 2026-12-12: "shift m1 in combat"),
-	 * and a click while sneaking is vanilla's already ({@code yields}).
+	 * and that click is vanilla's ({@code yields}); any other click with Shift is the launcher's.
 	 */
 	public static boolean yieldsClick() {
 		Minecraft minecraft = Minecraft.getInstance();
@@ -205,7 +222,7 @@ public final class CombatModeClient {
 
 	private static boolean yields(Minecraft minecraft, LocalPlayer player) {
 		ItemStack main = player.getMainHandItem();
-		return player.isShiftKeyDown() || airTicks >= AIR_TICKS || player.getAbilities().flying || digging(minecraft, player, main)
+		return FinisherClient.aimingAtHelpless(minecraft) || airTicks >= AIR_TICKS || player.getAbilities().flying || digging(minecraft, player, main)
 			|| Lash.isFlail(main.getItem()) || Lash.isWhip(main) || SpearCouch.spear(main)
 			|| player.isUsingItem() || Guard.raised(player) || Ledge.onLedge(player) || com.jaymoskitchen.pw.combat.Seize.grappling(player)
 			|| BashClient.holdsAttack(minecraft) || ShieldBangClient.holdsAttack(minecraft);
@@ -215,7 +232,8 @@ public final class CombatModeClient {
 	 * At a block: a pick, shovel or hoe always digs it; anything else does when there's no fight about, but a weapon only
 	 * at a block it's the tool for (an axe at a log). Swung at the ground or the grass it's the string's blow (Andy,
 	 * Vanilla+ 2026-12-11: "the combat animations stopped showing after the first few strikes": the axe swung at the
-	 * grass with no foe near was taken for a dig, and the dig drew nothing). Sneaking still digs anything.
+	 * grass with no foe near was taken for a dig, and the dig drew nothing). Sneaking still digs anything with no fight about;
+	 * in one, Shift and a click are the launcher.
 	 */
 	private static boolean digging(Minecraft minecraft, LocalPlayer player, ItemStack main) {
 		if (!(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
@@ -231,7 +249,7 @@ public final class CombatModeClient {
 			mob -> mob.isAlive() && (mob instanceof Enemy || mob.isAggressive())).isEmpty()) {
 			return false;
 		}
-		if (com.jaymoskitchen.pw.combat.Armed.kind(main) == null) {
+		if (player.isShiftKeyDown() || com.jaymoskitchen.pw.combat.Armed.kind(main) == null) {
 			return true;
 		}
 		BlockState block = player.level().getBlockState(hit.getBlockPos());
@@ -270,14 +288,12 @@ public final class CombatModeClient {
 		if (minecraft.player == null) {
 			return;
 		}
-		// the attack key held in combat mode makes a blow a held one, and Jump held with it the launcher (once it's held it
-		// stays so till let go: looking at a block, say, doesn't let a heavy fly)
+		// the attack key held in combat mode makes a blow a held one (once it's held it stays so till let go: looking at a
+		// block, say, doesn't let a heavy fly)
 		boolean down = on && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && (heldSent || !yieldsAttack());
-		boolean jump = down && minecraft.options.keyJump.isDown();
-		if ((down != heldSent || jump != heldJumpSent) && ClientPlayNetworking.canSend(CombatMode.Held.TYPE)) {
+		if (down != heldSent && ClientPlayNetworking.canSend(CombatMode.Held.TYPE)) {
 			heldSent = down;
-			heldJumpSent = jump;
-			ClientPlayNetworking.send(new CombatMode.Held(down, jump));
+			ClientPlayNetworking.send(new CombatMode.Held(down));
 		}
 	}
 
@@ -305,12 +321,50 @@ public final class CombatModeClient {
 	}
 
 	/**
-	 * Whether Jump held now is the launcher's: in combat mode, on the ground, with the attack key held for the string. The
-	 * jump itself is left out then ({@code CombatLauncherInputMixin}), so holding both doesn't hop you out of the string.
+	 * Whether Shift is the launcher's just now: in combat mode, on the ground (not hopping), nothing else in front, and Shift
+	 * held or pressed within {@link #LAUNCHER_WINDOW}. An execution on the one in the crosshair comes first (it's in
+	 * {@link #yields}: "a foe who is helpless still gets the finisher").
 	 */
-	public static boolean launcherHold(LocalPlayer player) {
-		Minecraft minecraft = Minecraft.getInstance();
-		return on && player.onGround() && minecraft.gui.screen() == null && minecraft.options.keyAttack.isDown()
-			&& minecraft.options.keyJump.isDown() && !yieldsAttack();
+	private static boolean launcherShift(Minecraft minecraft, LocalPlayer player, long now) {
+		return on && minecraft.gui.screen() == null && airTicks == 0 && player.onGround() && !player.isPassenger()
+			&& (minecraft.options.keyShift.isDown() || now - shiftPressedAt <= LAUNCHER_WINDOW) && !yieldsAttack();
+	}
+
+	/** A click (before the string's): with Shift the launcher's, it's asked for; otherwise it's kept for a Shift just after. */
+	private static void launcherClick(Minecraft minecraft, LocalPlayer player) {
+		if (minecraft.level == null || !on) {
+			return;
+		}
+		long now = minecraft.level.getGameTime();
+		if (launcherShift(minecraft, player, now)) {
+			askLauncher(now);
+		} else if (player.onGround() && !yieldsAttack()) {
+			clickedAt = now;
+		}
+	}
+
+	/** Every tick: Shift going down just after a click on the ground turns that blow into the launcher, if it hasn't landed yet. */
+	private static void shiftTick(Minecraft minecraft) {
+		LocalPlayer player = minecraft.player;
+		if (player == null || minecraft.level == null) {
+			return;
+		}
+		boolean shift = minecraft.options.keyShift.isDown() && minecraft.gui.screen() == null;
+		long now = minecraft.level.getGameTime();
+		if (shift && !shiftWas) {
+			shiftPressedAt = now;
+			if (now - clickedAt <= LAUNCHER_WINDOW && clickedAt > launchAskedAt && launcherShift(minecraft, player, now)) {
+				askLauncher(now);
+			}
+		}
+		shiftWas = shift;
+	}
+
+	private static void askLauncher(long now) {
+		launchAskedAt = now;
+		clickedAt = Long.MIN_VALUE;
+		if (ClientPlayNetworking.canSend(CombatMode.Launch.TYPE)) {
+			ClientPlayNetworking.send(new CombatMode.Launch());
+		}
 	}
 }
