@@ -25075,3 +25075,13 @@ Guns, cannons and airships can be jammed by Jaymo's Powers' tuning key implant. 
 
 - The Air Combo perk's description says how to launch now: in combat mode, Shift and attack together on the ground (it said hold Jump and hold the attack).
 - Lang `air-combo.json`. Not played.
+
+## 0.20.28 (2026-12-13): Chromed folk: townsfolk, guards, raiders and sky pirates wear brass parts (#3355)
+
+- With Jaymo's Powers, some steam town villagers (1 in 4) and their guards (1 in 2) wear one or two brass implants, and now and then a guard elsewhere does.
+- Half the Cloud Sea's illager raiders and half the sky pirates wear them too, in their own finishes (blackened iron; copper, gilt, brass).
+- Some are over-fitted, past what a body takes (townsfolk and guards 15%, raiders and pirates 35%). They twitch: the head jerks, the gears tick, sparks spit, they stumble. A raider's or pirate's arm lashes out at whoever stands within a couple of blocks.
+- A smith or the Mad Tinkerer near you who sees one twitching, or sees you over-fitted, says something about it overhead (not in chat).
+- Each one is looked at once, as they first load; parts can be cut from their bodies like a player's.
+
+Built in CI; not played.

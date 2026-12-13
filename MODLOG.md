@@ -15119,3 +15119,11 @@ The tuning key works: in combat mode with that hand empty, its arm's click turns
 - **Takedowns** (Chrono, Web) come only from the skill bar now; Shift + attack no longer asks for one.
 - Classes: `compat.ComboClashCompat` (`Launch`, `launchAsked`, `launch`, `restartString`, `Held` loses its jump), `client.compat.ComboClashClient` (`LAUNCHER_WINDOW`, `launcherClick`, `shiftTick`; Shift no longer makes the click step aside), `mortal.AirCombo` (`launcherReady`, `SLAM_WINDOW`, `shifts`, `slam`), `combat.Takedowns`; removed `ClashLauncherInputMixin`, `client.combat.TakedownClient`.
 - Built by the PR checks only (no local build: JDK 25 can't be downloaded in this session); not played.
+
+## 0.34.31 (2026-12-13): Implants show on townsfolk after a reload (#3355)
+
+- A townsperson's, guard's or raider's brass parts are shown again when they load, so they don't vanish from their body after the world is reopened.
+- Kingdoms reads the parts an NPC wears from what they have in, not only from what's shown.
+- Implants are drawn on any humanlike body (villagers, Kingdoms folk, illagers), not only players.
+
+Built in CI; not played.
