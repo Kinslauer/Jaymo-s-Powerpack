@@ -14869,3 +14869,7 @@ Not tested in game: how each finish looks with its blow.
 - The way of reading the world and the map's colours are borrowed from Cubism (MIT, Coolpick); credit in `licenses/cubism`.
 - Classes: `HomeMap` (new: sampling, keeping, sending), `HomeMapClient` (new: the texture), `HighSkyClient` (draws it on the ball), `SpaceFlight`, `SpaceFlightClient` (hook it up).
 - Built by the PR checks; not played. Unchecked: how long the map takes on a slow machine, whether the colours look right, and the land's line-up with where you fly out.
+
+## 0.34.2 (2026-12-13): Inspect tooltips with T (#3333)
+
+Hover over an item or a menu hint and press T to pin its details. Descriptions wrap into paragraphs and long entries scroll with the wheel or arrow keys. Press T or Esc to return to the same screen. Inventory item details include the information previously shown by holding Shift.
