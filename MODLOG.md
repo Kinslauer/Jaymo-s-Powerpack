@@ -14905,3 +14905,8 @@ Hover over an item or a menu hint and press T to pin its details. Descriptions w
   thrown item is found through the game's item carriers or a getter on KKP's entity; a throw whose item can't be found
   still hurts as before.
 - Not built in the cloud (no Fabric maven there; the PR build checks it); not played.
+
+## 0.34.6 (2026-12-13): third-person guards: Entity Model Features paused under the stance and guard clips (#3339)
+
+- Kitchen's fix for Dege's clip (2026-12-12 22-30-20: the third-person guard showed the game's plain block on every line) also here: while a stance, guard, parry or roll clip plays on a player (`FieryCombatClient#SHOWN`, set by `ParryPose#extract`), Entity Model Features is paused for them by our own per-player pause (`PoseTakeover#posed`), as it already was under the Java guard and stance. EMF's own pauses can be lifted by Touch'n Motion (EmfCompat#hold), and Fresh Animations would then lay its arms back over the clip. Touch'n Motion's armour copy steps aside under the clips too (TnmFollow).
+- Not played: not seen in game.
