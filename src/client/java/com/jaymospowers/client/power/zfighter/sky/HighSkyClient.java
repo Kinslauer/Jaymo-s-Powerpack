@@ -307,9 +307,9 @@ public final class HighSkyClient {
 			for (int world : FarMap.WORLDS) {
 				if (FarMapClient.ready(world)) {
 					Vec3 centre = SpaceFlight.planet(world);
-					double radius = SpaceFlight.radius(world), turn = spin(world, centre, clock, partial);
+					double radius = SpaceFlight.radius(world), turned = spin(world, centre, clock, partial);
 					context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(FarMapClient.id(world)),
-						(pose, buffer) -> farLand(buffer, pose, camera, centre, radius, turn, alpha));
+						(pose, buffer) -> farLand(buffer, pose, camera, centre, radius, turned, alpha));
 				}
 			}
 		}
