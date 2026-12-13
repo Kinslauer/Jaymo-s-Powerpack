@@ -61,6 +61,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		ReachCheck.register();
 		HearthFurniture.register();
 		HearthWork.register();
+		Spots.register();
+		SpotLife.register();
 		HearthDays.register();
 		StructuresModSites.register();
 		McaCompat.register();

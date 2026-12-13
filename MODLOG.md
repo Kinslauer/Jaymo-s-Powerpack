@@ -14967,3 +14967,21 @@ Not tested in game: how wide and strong the band looks (SUNSET_WIDE and SUNSET_M
 - The cubes, layers and crater shape are ported from Player: voxel damage (MIT, licenses/LICENSE_player_voxel_damage).
   `core.wounds.WoundMarks` (CRUSHES, CORPSE_CRUSHES), `client.SkullCrush`, `client.SkullCrushGeo` (`SkullCrushGeoBoneMixin`), `client.Gouges`.
 - Not built locally (this cloud can't reach the Fabric maven) and not played.
+
+## 0.34.12 (2026-12-13): Home's real land in the Pale Moon's sky and on the star map (#3331)
+
+Once a world's home map has come, the flat pictures of home show its real land too: home hanging in the Pale Moon's sky and home on the star map now take their colours from the same map as the ball in deep space (seen from above, north up), still in the blocky pixel style and still lit on the sun's side. Before the map comes, or on a server without one, they show the old painted home. The pod crossing already flies through deep space, so it shows the real ball from the first PR.
+
+Classes: HomeMapClient (`look`), ZFighterSpaceArt (`world`).
+
+Not tested in game: how readable the land is at the star map's small size, and on the moon.
+
+## 0.34.13 (2026-12-13): Far worlds show their real land from deep space (#3332)
+
+From deep space, the Pale Moon, Rustfall, Glacia and the Verdant World now show their real ground instead of their painted pictures: each world's land round its middle, read from its own generator when the server starts (no chunks made), coloured by its biomes, seas and heights with hill shading, and lit from deep space's sun. A world's map is a disc laid over its ball from the north pole down, so worlds that turn (Rustfall, Glacia) turn their real land with them, the Pale Moon keeps one face to home and the Verdant World one face to its giant. The maps are kept in the world's folder and sent on joining; the painted ball shows until then.
+
+Cinder and the Maw keep their painted look: Cinder is roofed like the Nether, so a view from above would show only its bedrock roof, and the Maw is a void of wrecks with no ground to map.
+
+Classes: FarMap (new, server), FarMapClient (new, client), HomeMap (its map making now serves both), HighSkyClient (`farLand`, `spin`), Solar (`spin`, split out of `turned`), HomeMapClient (colours shared).
+
+Not tested in game: the colours on each far world, the smear at each far world's south pole where the map's rim meets, and how long the four maps take to make on first start.
