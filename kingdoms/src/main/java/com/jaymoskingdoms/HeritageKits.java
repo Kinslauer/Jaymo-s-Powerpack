@@ -345,7 +345,11 @@ public final class HeritageKits {
 			return name().toLowerCase(Locale.ROOT);
 		}
 
-		/** Held on left mouse in Jaymo's Powers (or the heritage key's own engulfing), not cast on the heritage key here. */
+		/**
+		 * Held on left mouse in Jaymo's Powers (or the heritage key's own engulfing), not cast on the heritage key here.
+		 * (Andy 2026-12-13) Frostbind, Thunderclap and Sunflare are no longer held: {@link #press} sends them on to the ice
+		 * prison and to Powers' {@code HeritageMoves#cast}. Villagers still don't cast these ({@link #castNpc}).
+		 */
 		public boolean existing() {
 			return this == FROSTBIND || this == THUNDERCLAP || this == SUNFLARE || this == STRETCH || this == ENGULF;
 		}
@@ -679,7 +683,7 @@ public final class HeritageKits {
 			return out;
 		}
 		if (kit.move != Move.NONE) {
-			String how = kit.move == Move.ENGULF ? "engulf" : kit.move == Move.WAR_CRY ? "sneak" : kit.move.existing() ? "hold" : "key";
+			String how = kit.move == Move.ENGULF ? "engulf" : kit.move == Move.WAR_CRY ? "sneak" : kit.move == Move.STRETCH ? "hold" : "key";
 			out.add(Component.translatable("kit.jaymoskingdoms.card.move." + how, Component.translatable("kit.jaymoskingdoms.move." + kit.move.key()),
 				Component.translatable("kit.jaymoskingdoms.move." + kit.move.key() + ".desc")));
 		}
@@ -1233,6 +1237,16 @@ public final class HeritageKits {
 			return;
 		}
 		Move move = kit.move;
+		// (Andy 2026-12-13, "Frostbind laser should no longer be on left click hold, only bindable and otherwise. Same with
+		// thunderclap and sunflare") these three are this key's (and the heritage wheel's) now, not left-mouse holds in Powers
+		if (move == Move.FROSTBIND) {
+			FrostPrison.cast(player);
+			return;
+		}
+		if (move == Move.THUNDERCLAP || move == Move.SUNFLARE) {
+			PowersCompat.sprintMove("com.jaymospowers.power.heritage.HeritageMoves", "cast", player);
+			return;
+		}
 		if (move.existing()) {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.kit.held", Component.translatable("kit.jaymoskingdoms.move." + move.key()))
 				.withStyle(ChatFormatting.GRAY), true);
@@ -1274,6 +1288,42 @@ public final class HeritageKits {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.kit.cast", Component.translatable("kit.jaymoskingdoms.move." + move.key()))
 				.withStyle(ChatFormatting.GOLD), true);
 		}
+	}
+
+	/**
+	 * (Andy 2026-12-13) For the heritage wheel's tile: {@code {ticks left, ticks the wait runs}} on {@code player}'s kit
+	 * move, {@code {0, 0}} when it's ready or has no wait here.
+	 */
+	static int[] wait(ServerPlayer player) {
+		Kit kit = kit(player);
+		if (kit == null || kit.move == Move.NONE || !(player.level() instanceof ServerLevel level)) {
+			return new int[] {0, 0};
+		}
+		long now = level.getGameTime();
+		if (kit.move == Move.FROSTBIND) {
+			Long last = player.getAttached(FrostPrison.LAST);
+			long total = TreeLocks.awakened(player) ? Math.round(FrostPrison.COOLDOWN_TICKS * TreeLocks.AWAKENED_WAIT) : FrostPrison.COOLDOWN_TICKS;
+			long left = last == null || now < last ? 0L : total - (now - last);
+			return left <= 0L ? new int[] {0, 0} : new int[] {(int)left, (int)total};
+		}
+		if (kit.move == Move.THUNDERCLAP || kit.move == Move.SUNFLARE) {
+			int left = PowersCompat.intMove("com.jaymospowers.power.heritage.HeritageMoves", "readyIn", player);
+			return left <= 0 ? new int[] {0, 0}
+				: new int[] {left, Math.max(left, PowersCompat.intMove("com.jaymospowers.power.heritage.HeritageMoves", "readyTotal", player))};
+		}
+		if (kit.move.existing()) {
+			return new int[] {0, 0};
+		}
+		Long ready = READY.get(player.getUUID());
+		boolean awakened = TreeLocks.awakened(player);
+		long total = awakened ? Math.round(kit.move.cooldown * 20L * TreeLocks.AWAKENED_WAIT) : kit.move.cooldown * 20L;
+		if (awakened && kit.move == Move.MESSENGERS_DASH) {
+			total = Math.max(20L, Math.round(total * DASH_AWAKENED_CDR));
+		}
+		if (ready == null || now >= ready || ready - now > kit.move.cooldown * 20L) {
+			return new int[] {0, 0};
+		}
+		return new int[] {(int)(ready - now), (int)Math.max(total, ready - now)};
 	}
 
 	/**

@@ -30,8 +30,8 @@ import net.minecraft.world.phys.Vec3;
  * (0.11.101) The races' own left-mouse holds, for anyone of that blood (Z Fighter or not), bare-handed and not at a
  * block: a Verdant's <b>stretch punch</b>, the arm shooting out up to {@link #STRETCH_RANGE} blocks to strike what it
  * meets, snatch an item back or take hold of a ledge and pull him up onto it ({@link LedgePull}, Andy 2026-12-10; a
- * Rubber-folk's hold does that last too); a Frost-born's <b>ice prison</b> (Jaymo's Kingdoms' FrostPrison, asked for through the
- * {@link #FROST_TAG} tag). A Frost-born's beam ({@link FrostBeam}) and an Emberborn's Kindle ({@code power.ember.EmberKindle},
+ * Rubber-folk's hold does that last too). A Frost-born's <b>ice prison</b> was held here too, asked for through the
+ * {@link #FROST_TAG} tag; (Andy 2026-12-13) it is the heritage key's and the heritage wheel's now (Kingdoms). A Frost-born's beam ({@link FrostBeam}) and an Emberborn's Kindle ({@code power.ember.EmberKindle},
  * started here) are blows of Combo Clash's string instead ({@code compat.BloodClash}). A Z Fighter's hold combo keeps anything within plain reach; a Verdant Z Fighter's whole hold
  * is his combo, which stretches ({@link ZFighterStretchCombo}).
  */
@@ -86,7 +86,8 @@ public final class RaceMoves {
 			return;
 		}
 		// (Andy's nanite pick p7) with the nanites in, their long punch takes over the stretch (a Verdant's, a Rubber-folk's):
-		// one move on one button, the longer reach wins. A Frost-born's ice prison stays theirs.
+		// one move on one button, the longer reach wins. (Andy 2026-12-13) A Frost-born's ice prison is the heritage key's now
+		// (Kingdoms), not a hold.
 		boolean punchTakes = com.jaymospowers.power.nanite.form.PunchRules.canPunch(player);
 		int lineage = ZFighterLineage.of(player);
 		if (lineage == ZFighterLineage.VERDANT) {
@@ -100,9 +101,6 @@ public final class RaceMoves {
 				// (his hold combo strikes; with no foe about, his arm still takes hold of a ledge)
 				ledge(player);
 			}
-		} else if (lineage == ZFighterLineage.FROST) {
-			// the ice prison, once a day
-			FrostBeam.hold(player);
 		} else if (!punchTakes && com.jaymospowers.power.nanite.form.RubberRules.rubber(player)) {
 			// (Andy 2026-12-10, "verdant and rubber should also get the ledge grab") a Rubber-folk's arm stretches up to a ledge
 			ledge(player);

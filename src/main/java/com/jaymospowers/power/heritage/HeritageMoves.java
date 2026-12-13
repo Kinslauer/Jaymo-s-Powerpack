@@ -69,6 +69,9 @@ import net.minecraft.world.phys.Vec3;
  * The client asks through {@code RaceHoldClient} like Kindle (sneak + left hold beside another power): it sends
  * {@link Charge}{@code (true)} when the charge starts and every few ticks while held, and {@code (false)} when let go;
  * without word for {@link #TIMEOUT} ticks it stops without going off.
+ * <p>
+ * (Andy 2026-12-13) Thunderclap and Sunflare are no longer left holds: the heritage key and the heritage wheel (Kingdoms)
+ * call {@link #cast}, and the charge builds and goes off by itself. Only the wood path is still held.
  */
 public final class HeritageMoves {
 	// ---- tuning ----
@@ -125,6 +128,9 @@ public final class HeritageMoves {
 	/** One player's charge on the server. */
 	private static final class Live {
 		boolean on;
+		/** (Andy 2026-12-13) Called from the heritage key or the heritage wheel ({@link #cast}): it charges by itself, needs no
+		 * click held, and goes off at full charge. */
+		boolean auto;
 		long since, heard;
 		float sent = -1.0F;
 	}
@@ -132,6 +138,8 @@ public final class HeritageMoves {
 	private static final Map<UUID, Live> LIVE = new HashMap<>();
 	/** When each player may next use theirs (game time). */
 	private static final Map<UUID, Long> READY = new HashMap<>();
+	/** How long each player's last wait was (ticks), for the heritage wheel's tile. */
+	private static final Map<UUID, Integer> WAITED = new HashMap<>();
 	/** Until when (game time) each Sylvan's wood path lets them through. */
 	private static final Map<UUID, Long> WALKING = new HashMap<>();
 	/** A Sylvan villager on a wood path ({@link #npcWoodPath}): who, until when, and where it is going. */
@@ -150,6 +158,7 @@ public final class HeritageMoves {
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			LIVE.clear();
 			READY.clear();
+			WAITED.clear();
 			WALKING.clear();
 			NPC_WALKING.clear();
 		});
@@ -171,7 +180,7 @@ public final class HeritageMoves {
 		Live live = LIVE.computeIfAbsent(player.getUUID(), k -> new Live());
 		long now = player.level().getGameTime();
 		if (!on) {
-			if (live.on) {
+			if (live.on && !live.auto) {
 				boolean full = now - live.since >= CHARGE_TICKS;
 				stop(player, live);
 				if (full && usable(player)) {
@@ -181,7 +190,7 @@ public final class HeritageMoves {
 			return;
 		}
 		live.heard = now;
-		if (live.on || !usable(player)) {
+		if (live.on || !usable(player) || blood(player) != SYLVAN) {
 			return;
 		}
 		long ready = READY.getOrDefault(player.getUUID(), 0L);
@@ -200,6 +209,55 @@ public final class HeritageMoves {
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
 			blood(player) == STORM ? SoundEvents.TRIDENT_THUNDER.value() : blood(player) == SYLVAN ? SoundEvents.AZALEA_LEAVES_BREAK : SoundEvents.BEACON_ACTIVATE,
 			SoundSource.PLAYERS, 0.4F, 1.6F);
+	}
+
+	/**
+	 * (Andy 2026-12-13, "Frostbind laser should no longer be on left click hold, only bindable and otherwise. Same with
+	 * thunderclap and sunflare") A Stormborn's Thunderclap or a Dawnborn's Sunflare from the heritage key or the heritage wheel
+	 * (Kingdoms calls this by name): the charge builds by itself, the hand raised as it always was, and goes off when full.
+	 * No bare hand needed, as nothing is clicked. True if it took the key (it started, or it said why not).
+	 */
+	public static boolean cast(ServerPlayer player) {
+		int blood = blood(player);
+		if (blood != STORM && blood != DAWN || !player.isAlive() || player.isSpectator()) {
+			return false;
+		}
+		Live live = LIVE.computeIfAbsent(player.getUUID(), k -> new Live());
+		long now = player.level().getGameTime();
+		if (live.on) {
+			return true;
+		}
+		if (!com.jaymospowers.core.wounds.LimbUse.usable(player, com.jaymospowers.core.wounds.LimbUse.MAIN_ARM)) {
+			return true;
+		}
+		long ready = READY.getOrDefault(player.getUUID(), 0L);
+		if (now < ready && !player.getAbilities().instabuild) {
+			say(player, Component.translatable("message.jaymospowers.heritage." + key(player) + ".cooldown", (ready - now + 19) / 20));
+			return true;
+		}
+		String why = blocked(player);
+		if (why != null) {
+			say(player, Component.translatable(why));
+			return true;
+		}
+		live.on = true;
+		live.auto = true;
+		live.heard = now;
+		live.since = now - com.jaymospowers.combat.Tempo.skip(player, CHARGE_TICKS);
+		player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+			blood == STORM ? SoundEvents.TRIDENT_THUNDER.value() : SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.4F, 1.6F);
+		return true;
+	}
+
+	/** Ticks till {@code player}'s Thunderclap, Sunflare or wood path is ready again (0 when it is), for the heritage wheel. */
+	public static int readyIn(ServerPlayer player) {
+		long left = READY.getOrDefault(player.getUUID(), 0L) - player.level().getGameTime();
+		return left <= 0L ? 0 : (int)Math.min(Integer.MAX_VALUE, left);
+	}
+
+	/** How long the last wait was (ticks), so the heritage wheel's tile can sweep; 0 with none. */
+	public static int readyTotal(ServerPlayer player) {
+		return WAITED.getOrDefault(player.getUUID(), 0);
 	}
 
 	private static String key(ServerPlayer player) {
@@ -223,6 +281,15 @@ public final class HeritageMoves {
 
 	/** Of either blood, alive, bare-handed. */
 	private static boolean usable(ServerPlayer player) {
+		return usable(player, false);
+	}
+
+	/** {@code auto}: called from the key ({@link #cast}), so the hand needn't be bare. */
+	private static boolean usable(ServerPlayer player, boolean auto) {
+		if (auto) {
+			return blood(player) != NONE && player.isAlive() && !player.isSpectator()
+				&& com.jaymospowers.core.wounds.LimbUse.usable(player, com.jaymospowers.core.wounds.LimbUse.MAIN_ARM);
+		}
 		// (0.15.136) raised in the main hand, as Kindle is: not with that arm gone
 		return blood(player) != NONE && player.isAlive() && !player.isSpectator() && player.getMainHandItem().isEmpty()
 			&& com.jaymospowers.core.wounds.LimbUse.usable(player, com.jaymospowers.core.wounds.LimbUse.MAIN_ARM);
@@ -230,6 +297,7 @@ public final class HeritageMoves {
 
 	private static void stop(ServerPlayer player, Live live) {
 		live.on = false;
+		live.auto = false;
 		live.sent = -1.0F;
 		player.removeAttached(CHARGE);
 	}
@@ -266,11 +334,16 @@ public final class HeritageMoves {
 	private static void tick(ServerPlayer player, Live live) {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
-		if (!usable(player) || now - live.heard > TIMEOUT || now < live.heard) {
+		if (!usable(player, live.auto) || !live.auto && (now - live.heard > TIMEOUT || now < live.heard)) {
 			stop(player, live);
 			return;
 		}
 		float charge = Math.min(1.0F, (now - live.since) / (float)CHARGE_TICKS);
+		if (live.auto && charge >= 1.0F) {
+			stop(player, live);
+			fire(player);
+			return;
+		}
 		// the charge gathering at the raised hand (Thunderclap) or between the cupped hands (Sunflare)
 		Vec3 at = blood(player) == STORM ? player.position().add(0.0, player.getBbHeight() + 0.5, 0.0)
 			: blood(player) == SYLVAN ? player.position().add(0.0, player.getBbHeight() * 0.5, 0.0)
@@ -300,7 +373,9 @@ public final class HeritageMoves {
 			int cooldown = blood(player) == STORM ? level.isThundering() || com.jaymospowers.eden.EdenBrainstorm.in(player) ? CLAP_STORM_COOLDOWN : CLAP_COOLDOWN
 				: blood(player) == SYLVAN ? PATH_COOLDOWN : FLARE_COOLDOWN;
 			// (Blood Awakening) awakened, it comes back in half the time
-			READY.put(player.getUUID(), level.getGameTime() + com.jaymospowers.core.TreeLocks.wait(player, cooldown));
+			int wait = com.jaymospowers.core.TreeLocks.wait(player, cooldown);
+			READY.put(player.getUUID(), level.getGameTime() + wait);
+			WAITED.put(player.getUUID(), wait);
 		}
 	}
 
