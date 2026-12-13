@@ -336,11 +336,12 @@ public final class FutureSurvivors {
 			}
 			return;
 		}
-		man.getLookControl().setLookAt(target, 30.0F, 30.0F);
 		if (FutureGuns.held(man) != null && !FutureGuns.dry(man)) {
 			// FutureGuns keeps a gunner at its range and fires (FutureFerals#shoot ticks every gunner near a player)
+			// (and turns it to its foe only once it has noticed them, FutureSenses)
 			return;
 		}
+		man.getLookControl().setLookAt(target, 30.0F, 30.0F);
 		double distance = man.distanceTo(target);
 		man.getNavigation().moveTo(target, FIGHT_SPEED);
 		long now = level.getGameTime();
