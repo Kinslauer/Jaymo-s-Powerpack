@@ -32,6 +32,8 @@
   "tooltip.jaymospowers.implant.finish": "Finish: %s",
   "tooltip.jaymospowers.implant.fit": "Fitted in a fitting chair, a bed, or by a Tinkerer's hand.",
 
+  "message.jaymospowers.implant.escapement_rewinding": "The escapement is still rewinding: %s s.",
+  "message.jaymospowers.implant.escapement_held": "The clock is held by something else just now.",
   "message.jaymospowers.implant.wrong_slot": "That doesn't go there.",
   "message.jaymospowers.implant.slot_full": "There's a part in that slot already.",
   "message.jaymospowers.implant.already": "One of those is fitted already.",

@@ -127,6 +127,7 @@ public final class Implants {
 		com.jaymospowers.core.BodyMenu.addThing("jaymospowers:cut_part_body", 86, (cutter, body) -> body.hasAttached(IN_BODY), Implants::cutStep);
 		hookCorpses();
 		ImplantMoves.init();
+		Escapement.init();
 		Fitting.init();
 		FittingChair.init();
 	}
