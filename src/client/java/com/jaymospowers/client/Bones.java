@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelPart;
@@ -46,10 +47,19 @@ import org.jspecify.annotations.Nullable;
  * left out of a crushed head. Bodies with no flesh to hide bones in (skeletons, golems, Stoneborn, spirits, slimes) have
  * none, and nothing is drawn with blood off or streamer safe on. A body is only given its skeleton while it has one of these
  * openings; a whole body draws nothing extra.
+ * <p>
+ * Dege (2026-12-13), of vaporizing: "it should singe off the flesh where hit ... the area affected, is bare singed bone". A
+ * person vaporized ({@code Vaporize#SINGED}, {@link #SINGED} on its render state, a corpse's from its look) has the flesh of
+ * the parts it was hit on left undrawn ({@code Dismembered#singe}) and those parts' bones drawn bare and charred
+ * ({@link #CHARRED}); the rest of the body stays as it was.
  */
 public final class Bones {
 	/** The skeleton mob's skin (64 x 32). */
 	static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/entity/skeleton/skeleton.png");
+	/** On a body's render state: the parts singed down to the bone (Dismember's part bits, and {@code Vaporize#SINGED_TRUNK}). */
+	public static final RenderStateDataKey<Integer> SINGED = RenderStateDataKey.create(() -> "jaymospowers:singed_parts");
+	/** Singed bone's colour over the skeleton's skin: charred brown-black. */
+	static final int CHARRED = 0xFF5A4A3E;
 	/** How far inside the flesh a bone sits (pixels), at most a quarter of the part's thickness. */
 	static final float INSET = 1.0F, INSET_SHARE = 0.25F;
 	/** An arm or leg bone's thickness: this share of the limb's, at least {@link #THIN}. */
@@ -60,6 +70,7 @@ public final class Bones {
 	static final float NECK = 2.0F, NECK_IN = 2.0F;
 
 	private static final Map<Model<?>, Rig> RIGS = Collections.synchronizedMap(new WeakHashMap<>());
+	private static final Map<Model<?>, Rig> CHARRED_RIGS = Collections.synchronizedMap(new WeakHashMap<>());
 	private static final Map<Model<?>, Boolean> RIG_MODELS = Collections.synchronizedMap(new WeakHashMap<>());
 
 	/** The parts a bone is in, by index: the trunk, the head, the arms and the legs. */
@@ -89,6 +100,17 @@ public final class Bones {
 		return BloodSettings.off() || BloodSettings.streamerSafe();
 	}
 
+	/** The parts of {@code state}'s body singed down to the bone, or 0 (none, or blood off: drawn whole). */
+	static int singed(EntityRenderState state) {
+		Integer singed = state.getData(SINGED);
+		return singed == null || hidden() || state.getData(Dismembered.ONLY) != null ? 0 : singed;
+	}
+
+	/** The bit in {@link #SINGED} for bone {@code i}. */
+	static int singedBit(int i) {
+		return i == TRUNK ? com.jaymospowers.core.Vaporize.SINGED_TRUNK : LIMBS[i];
+	}
+
 	/** Whether {@code state}'s body is opened anywhere its bones would show (see the class notes). */
 	static boolean opened(EntityRenderState state) {
 		Integer only = state.getData(Dismembered.ONLY);
@@ -109,10 +131,20 @@ public final class Bones {
 
 	/** Draws the bones of {@code state}'s body, posed as {@code target} (the model it's really drawn with) is. */
 	static void submit(Model<?> target, EntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, int light, int overlay, int outline) {
-		if (hidden() || RIG_MODELS.containsKey(target) || Gouges.rig(target) || !opened(state)) {
+		if (hidden() || RIG_MODELS.containsKey(target) || Gouges.rig(target)) {
 			return;
 		}
-		Rig rig = RIGS.computeIfAbsent(target, Rig::build);
+		if (singed(state) != 0) {
+			Rig charred = CHARRED_RIGS.computeIfAbsent(target, parent -> Rig.build(parent, true));
+			if (charred.model != null) {
+				collector.order(2).submitModel(charred.model, state, poseStack, RenderTypes.entityCutout(TEXTURE), light, overlay, CHARRED, null,
+					outline);
+			}
+		}
+		if (!opened(state)) {
+			return;
+		}
+		Rig rig = RIGS.computeIfAbsent(target, parent -> Rig.build(parent, false));
 		if (rig.model == null) {
 			return;
 		}
@@ -138,7 +170,7 @@ public final class Bones {
 
 		@Override
 		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S state, float yRot, float xRot) {
-			if (state.isInvisible || hidden() || !opened(state)) {
+			if (state.isInvisible || hidden() || !opened(state) && singed(state) == 0) {
 				return;
 			}
 			Model<?> target = Dismembered.McaRef.activeModel(this.renderer, state, this.getParentModel());
@@ -202,9 +234,15 @@ public final class Bones {
 		final ModelPart[] mains = new ModelPart[LIMBS.length];
 		/** The spine's stub sticking up out of a headless trunk, and down out of a severed head. */
 		@Nullable Bone trunkNeck, headNeck;
+		/** Draws only the bones of parts singed bare ({@link #SINGED}), charred; the other draws every other bone. */
+		final boolean charred;
 
-		static Rig build(Model<?> parent) {
-			Rig rig = new Rig();
+		Rig(boolean charred) {
+			this.charred = charred;
+		}
+
+		static Rig build(Model<?> parent, boolean charred) {
+			Rig rig = new Rig(charred);
 			ModelPart root = parent.root();
 			Gouges.Target[] targets = new Gouges.Target[LIMBS.length];
 			for (int i = 0; i < LIMBS.length; i++) {
@@ -379,9 +417,12 @@ public final class Bones {
 			}
 			Integer only = state.getData(Dismembered.ONLY);
 			if (only != null) {
-				severed(only);
+				if (!this.charred) {
+					severed(only);
+				}
 				return;
 			}
+			int singed = singed(state);
 			Integer missing = state.getData(Dismembered.MISSING), stubs = state.getData(Dismembered.STUBS), split = state.getData(Dismembered.SPLIT);
 			Dismembered.CutState cuts = state.getData(Dismembered.CUTS);
 			Gouges.Gouged gouged = state.getData(Gouges.KEY);
@@ -398,6 +439,17 @@ public final class Bones {
 					continue;
 				}
 				int limb = LIMBS[i];
+				// singed bones are the charred rig's, drawn bare and whole; the rest are this one's
+				boolean bare = (singed & singedBit(i)) != 0;
+				if (bare != this.charred) {
+					continue;
+				}
+				if (this.charred) {
+					if (limb == 0 || (lost & limb) == 0) {
+						bone.lay(bone.minY, bone.maxY);
+					}
+					continue;
+				}
 				if (i == HEAD) {
 					if ((lost & Dismember.HEAD) == 0 && (gouged == null || gouged.crushes().isEmpty())) {
 						bone.lay(bone.minY, bone.maxY);
@@ -418,7 +470,7 @@ public final class Bones {
 				bone.lay(bone.minY, end);
 			}
 			// the spine's stub out of the neck of a body that's lost its head (while the cut's raw)
-			if (this.trunkNeck != null && cuts != null && (cuts.openMissing() & Dismember.HEAD) != 0) {
+			if (!this.charred && this.trunkNeck != null && cuts != null && (cuts.openMissing() & Dismember.HEAD) != 0) {
 				this.trunkNeck.lay(this.trunkNeck.boxMinY - POKE, this.trunkNeck.boxMinY + NECK_IN);
 			}
 		}

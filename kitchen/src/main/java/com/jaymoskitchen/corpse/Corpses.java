@@ -470,6 +470,16 @@ public final class Corpses {
 		if (!(mob.level() instanceof ServerLevel level)) {
 			return;
 		}
+		if (mob.entityTags().contains(CharredBones.VAPORIZED_TAG)) {
+			// vaporized all through (Jaymo's Powers): its flesh is gone, its charred skeleton falls where it stood, what it had beside it
+			for (ItemStack stack : loot) {
+				if (!stack.isEmpty()) {
+					level.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(level, mob.getX(), mob.getY() + 0.3, mob.getZ(), stack));
+				}
+			}
+			CharredBones.lay(level, mob.getX(), mob.getY(), mob.getZ(), mob.yBodyRot, mob.getDimensions(Pose.STANDING).height());
+			return;
+		}
 		CorpseEntity corpse = new CorpseEntity(CORPSE, level);
 		corpse.snapTo(mob.getX(), mob.getY(), mob.getZ(), mob.yBodyRot, 0.0F);
 		CorpseKind kind = CorpseKind.of(mob);
