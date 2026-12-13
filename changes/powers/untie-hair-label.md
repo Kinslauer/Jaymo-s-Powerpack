@@ -1,0 +1,6 @@
+# Tie hair reads Untie hair while your hair is tied
+- **Untie hair** (Andy: "While your hair is tied, the option should say untie, and vice versa"): the ] wheel's Tie hair slot in Utility now reads Untie hair, with its own line, while your hair is tied, and Tie hair while it's down. A tap of ] does whichever it reads now.
+- Untie hair is the tie's motion run back and quicker (2 seconds): the hands go up, the tie is worked loose and the loops unwound, and the hands spread to let the hair down.
+- With Kingdoms keeping your hair, the gesture now really does it: the hair is tied once the tie is pulled snug, with a hair tie from your pack (a bun if you sneak; none needed in creative; told so if you have none or the hair is too short), and untied once the tie comes out, the tie given back. A gesture cut short (another gesture, downed) leaves the hair as it was. The slot follows your hair however it was tied or untied (a hair tie, a comb, a tailor). Without Kingdoms' hair it remembers which way you left it.
+- Classes: `core.Emotes` (`UNTIE_HAIR`, gesture index 11, `HAIR_UP`, `HAIR_AT`, `hairTied`), `compat.KingdomsCompat` (`hairTied`, `tieHair`, `untieHair`), `client.EmotePose` (untie), `client.ActionWheelScreen`; lang `action_wheel.json`.
+- Built by the PR checks only (no local build: Fabric's maven is blocked in this session); not played.
