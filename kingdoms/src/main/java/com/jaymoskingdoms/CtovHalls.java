@@ -200,6 +200,7 @@ final class CtovHalls {
 			return null;
 		}
 		List<Blueprint.Placement> raw = new ArrayList<>();
+		List<Blueprint.Spot> marks = new ArrayList<>();
 		String front = null;
 		int entranceY = 0;
 		int minY = Integer.MAX_VALUE;
@@ -222,7 +223,15 @@ final class CtovHalls {
 				}
 				state = finalState(nbt.getStringOr("final_state", "minecraft:air"));
 			}
-			if (state.isAir() || state.is(Blocks.STRUCTURE_VOID) || state.is(Blocks.STRUCTURE_BLOCK) || state.is(Blocks.JIGSAW)) {
+			if (state.is(Blocks.STRUCTURE_BLOCK)) {
+				// (a spot marked in the file: Spots)
+				Blueprint.Spot spot = Spots.mark(at, b.getCompoundOrEmpty("nbt"));
+				if (spot != null) {
+					marks.add(spot);
+				}
+				continue;
+			}
+			if (state.isAir() || state.is(Blocks.STRUCTURE_VOID) || state.is(Blocks.JIGSAW)) {
 				continue;
 			}
 			raw.add(new Blueprint.Placement(at, state));
@@ -256,7 +265,14 @@ final class CtovHalls {
 		if (width > maxSide || depth > maxSide || height > maxHeight || trimmed.size() > maxBlocks) {
 			return null;
 		}
-		return new Blueprint(entry, width, depth, height, List.copyOf(trimmed));
+		List<Blueprint.Spot> spots = new ArrayList<>();
+		for (Blueprint.Spot m : marks) {
+			BlockPos o = turn(m.offset(), w, d, turn).offset(-minX, -minY, -minZ);
+			if (o.getX() >= 0 && o.getX() < width && o.getZ() >= 0 && o.getZ() < depth && o.getY() >= 0 && o.getY() <= height) {
+				spots.add(new Blueprint.Spot(o, m.role(), m.facing() == null ? null : turn.rotate(m.facing())));
+			}
+		}
+		return new Blueprint(entry, width, depth, height, List.copyOf(trimmed), List.copyOf(spots));
 	}
 
 	/** {@code p} in a {@code w} x {@code d} footprint, turned about it (clockwise looking down: north goes east). */

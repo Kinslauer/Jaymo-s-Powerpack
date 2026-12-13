@@ -1155,7 +1155,9 @@ public final class Meals {
 		double reach = WorkScenes.working(v) ? AT_KITCHEN + 2.0 : AT_KITCHEN;
 		if (v.distanceToSqr(at) > reach * reach) {
 			if (v.getNavigation().isDone()) {
-				walk(v, Construction.standable(level, e.counter(), 2));
+				// (to a cook's spot by the stove, where the eatery marks one: Spots)
+				BlockPos spot = kitchenSpot(level, f, v, e);
+				walk(v, spot != null ? spot : Construction.standable(level, e.counter(), 2));
 			}
 			return;
 		}
@@ -1169,6 +1171,22 @@ public final class Meals {
 				level.playSound(null, e.counter(), SoundEvents.WOOL_HIT, SoundSource.BLOCKS, 0.3F, 1.4F);
 			}
 		}
+	}
+
+	/** A free cook's spot marked in eatery {@code e}, near enough its counter to work there, now held for {@code v}; else null. */
+	private static @Nullable BlockPos kitchenSpot(ServerLevel level, Faction f, Villager v, Eatery e) {
+		List<Spots.Placed> marked = Spots.marked(level, f, e.built());
+		if (marked == null) {
+			return null;
+		}
+		List<Spots.Placed> near = new ArrayList<>();
+		for (Spots.Placed s : marked) {
+			if (s.pos().closerToCenterThan(Vec3.atCenterOf(e.counter()), AT_KITCHEN - 0.5)) {
+				near.add(s);
+			}
+		}
+		Spots.Placed spot = Spots.take(level, v.getUUID(), v.blockPosition(), near, "cook"::equals);
+		return spot == null ? null : spot.pos();
 	}
 
 	/** A cook's batch of dishes from the storehouse's raw food, starting from a different dish each time (true if they made any). */
