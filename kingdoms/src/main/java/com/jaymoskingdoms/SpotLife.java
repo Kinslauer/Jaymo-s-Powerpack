@@ -82,7 +82,8 @@ public final class SpotLife {
 	}
 
 	private static void begin(ServerLevel level, Villager v, long t, long now) {
-		if (v.isBaby() || t >= Routines.NIGHT || !Routines.freeOf(v, t) || Routines.busy(v) || Festivals.going(v) || v.getTradingPlayer() != null) {
+		if (v.isBaby() || t >= Routines.NIGHT || !Routines.freeOf(v, t) || Routines.busy(v) || Festivals.going(v) || v.getTradingPlayer() != null
+			|| CourtLife.courtier(v)) {
 			return;
 		}
 		boolean wet = DayPlans.wet(level, v.blockPosition());
