@@ -1,5 +1,0 @@
-# Reincarnate goes black, then into the light
-- **No look at the world after Reincarnate**: choosing Reincarnate (on the death screen of a death that ends the character, or on the character menu) turns the screen black from that click. Before, the black only came once the server's word arrived (up to a second after respawning, then a short fade), so you saw your body at the last spot first. The server now also starts the new life's black on respawning and on choosing, not at its next once-a-second check (`Mortality.rebirthOwed`).
-- **Going into the light**: the black holds for 2 seconds, then slowly fades to white over 5 seconds; the "life is over" line fades into the white, and the story (Who are you) opens on the white a second later (`Mortality.LIGHT_HOLD_TICKS`, `LIGHT_FADE_TICKS`; `REBIRTH_DELAY` now 160 ticks, was 40). Drawn by `DownedHud`; `ReincarnateRespawnMixin` (LocalPlayer.respawn) marks the death screen's click, and the Limbo button's respawn is left out.
-- Reason only (Powers); Vanilla+ has no reincarnation.
-- Not built locally (Fabric's maven unreachable here); PR checks compile it. Not played.
