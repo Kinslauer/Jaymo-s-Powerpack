@@ -4,12 +4,17 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.BladeBlood;
 import com.jaymospowers.core.wounds.Downed;
 import com.mojang.serialization.Codec;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,6 +25,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -28,7 +34,7 @@ import org.jspecify.annotations.Nullable;
  * bigger, less for the small), in stain size, the same measure blood magic draws in ({@link BloodTrail#draw}).
  * <ul>
  * <li>The <b>downed</b> bleed it into a pool under them ({@link BloodTrail#pour}), a little every second, so that by the
- * time they bleed out ({@link Downed#BLEED_OUT_TICKS}) {@link #DOWNED_SHARE} of it is on the ground. It's their own blood,
+ * time they bleed out ({@link Downed#BLEED_OUT_TICKS}) {@link #DRAIN_SHARE} of it is on the ground. It's their own blood,
  * so hunters can track it to them. Back on their feet, they make it back over {@link #REFILL_TICKS}.</li>
  * <li>A <b>corpse</b> (Jaymo's Kitchen's) of anything that died bleeding (downed, cut, or bloodied) takes over whatever
  * blood the body still had and pours it out over {@link #CORPSE_TICKS}, the pool spreading wider as it goes, until it's
@@ -45,8 +51,22 @@ public final class BleedOut {
 	/** How often bodies bleed (ticks), and how near a player they must be (blocks: the stains go no further). */
 	static final int EVERY = 20;
 	static final double RANGE = 64.0;
-	/** How much of their blood the downed have bled by the time they bleed out. */
-	static final float DOWNED_SHARE = 0.6F;
+	/**
+	 * How much of their whole blood the downed bleed over {@link Downed#BLEED_OUT_TICKS}. Dege (2026-12-12): "When players
+	 * are downed a meter should start draining titled bleeding out if they are bleeding, that way the bled dry tag comes at
+	 * the end of their meter, and they should pass out and not be able to crawl at 30%": from a full body, 2 minutes to
+	 * {@link #OUT_SHARE}, then on down to Bled dry.
+	 */
+	static final float DRAIN_SHARE = 0.7F;
+	/** The share of their blood at which the downed pass out and crawl no more ({@link Downed#drained}). */
+	public static final float OUT_SHARE = 0.3F;
+	/**
+	 * Dege (2026-12-12): "by not moving you can slow the bleeding". A downed body that hasn't moved since the last second
+	 * bleeds this share of what it would (and pools that much less).
+	 */
+	static final float STILL_SHARE = 0.5F;
+	/** How far a body may shift in a second and still be lying still (squared, blocks). */
+	static final double STILL_DISTANCE_SQR = 0.01;
 	/** How long a corpse takes to pour out all a man's blood (ticks); and someone back up takes to make it all back. */
 	static final int CORPSE_TICKS = 1800, REFILL_TICKS = 20 * 60 * 10;
 	/** How far from the body's middle a pool can spread, at most (blocks, plus half its width). */
@@ -58,7 +78,7 @@ public final class BleedOut {
 	 * ({@link #spill}, {@link #seep}): a blow's spray on one still on their feet, and what seeps from them on their feet or
 	 * down (a cut's drip, a crawl's smear, the drops let fall while carried), is mostly splash, not their store. Only blows
 	 * on a downed player pay in full (Andy, of a body hacked on the ground: no more blood than fits in one body), and the
-	 * downed pour ({@link #DOWNED_SHARE}) is the real bleeding out. Mobs pay in full, so a corpse holds what it always did.
+	 * downed pour ({@link #DRAIN_SHARE}) is the real bleeding out. Mobs pay in full, so a corpse holds what it always did.
 	 */
 	static final float SPLASH_SHARE = 0.25F;
 	/**
@@ -82,6 +102,17 @@ public final class BleedOut {
 	 */
 	public static final AttachmentType<Integer> CORPSE_OWN = AttachmentRegistry.create(JaymosPowers.id("corpse_own_blood"),
 		builder -> builder.persistent(Codec.INT));
+	/**
+	 * While a body with blood is downed: the share of its whole blood it has left (1 down to 0), synced to all, so the crawl
+	 * and the red edge of the screen fade by it ({@link Downed#strength}). Not saved: it's set again within a second.
+	 */
+	public static final AttachmentType<Float> DOWN_SHARE = AttachmentRegistry.create(JaymosPowers.id("blood_down_share"),
+		builder -> builder.syncWith(ByteBufCodecs.FLOAT, AttachmentSyncPredicate.all()));
+
+	/** Where each downed body lay a second ago (lying still bleeds slower, {@link #STILL_SHARE}). */
+	private static final Map<UUID, Vec3> LAY = new HashMap<>();
+	/** Downed players who've bled since going down: their Bleeding out meter stays up until they're up or Bled dry. */
+	private static final Set<UUID> METERED = new HashSet<>();
 
 	private BleedOut() {
 	}
@@ -183,6 +214,21 @@ public final class BleedOut {
 		return took / share;
 	}
 
+	/** The share of its whole blood a downed body has left (1 when it has no blood to lose, or isn't down). */
+	public static float downShare(Entity body) {
+		Float share = body.getAttached(DOWN_SHARE);
+		return share != null ? share : 1.0F;
+	}
+
+	/** Not downed any more (up, dead, respawned): its meter and where it lay forgotten. */
+	public static void upAgain(LivingEntity body) {
+		if (body.hasAttached(DOWN_SHARE)) {
+			body.removeAttached(DOWN_SHARE);
+		}
+		LAY.remove(body.getUUID());
+		METERED.remove(body.getUUID());
+	}
+
 	/** Whether living {@code body} has bled itself dry: no more blood to spray or drip. */
 	public static boolean dry(LivingEntity body) {
 		return left(body) <= 0.01F;
@@ -263,6 +309,7 @@ public final class BleedOut {
 		float full = full(living);
 		float left = left(living);
 		if (!Downed.isDowned(living)) {
+			upAgain(living);
 			// back up: the blood comes back
 			left += full * EVERY / REFILL_TICKS;
 			if (left >= full) {
@@ -275,7 +322,23 @@ public final class BleedOut {
 		if (!BladeBlood.bleeds(living) || living instanceof Player p && (p.isCreative() || p.isSpectator())) {
 			return;
 		}
-		float each = full * DOWNED_SHARE * EVERY / Downed.BLEED_OUT_TICKS;
+		Vec3 was = LAY.put(living.getUUID(), living.position());
+		boolean still = was != null && was.distanceToSqr(living.position()) < STILL_DISTANCE_SQR
+			&& !com.jaymospowers.core.Carry.isCarried(living);
+		share(living, left, full);
+		// (Dege's pick: a player only bleeds out with an open cut or a stump; bind them all and the meter stops where it is.
+		// A downed mob pours as it always has.)
+		boolean bleeding = !(living instanceof Player) || com.jaymospowers.core.wounds.Bleeding.bleeding(living) != 0;
+		if (living instanceof ServerPlayer player) {
+			meter(player, bleeding);
+		}
+		if (!bleeding) {
+			return;
+		}
+		float each = full * DRAIN_SHARE * EVERY / Downed.BLEED_OUT_TICKS;
+		if (still) {
+			each *= STILL_SHARE;
+		}
 		// (0.21.49) resting in a bed only the cuts they aren't holding shut bleed, each at the downed rate of their own blood
 		int cuts = living instanceof ServerPlayer resting ? com.jaymospowers.core.wounds.DownedStruggle.bleedingCuts(resting) : -1;
 		if (cuts >= 0) {
@@ -289,6 +352,32 @@ public final class BleedOut {
 		}
 		left -= bleed(level, living, living.getUUID(), BladeBlood.color(living), Math.min(each, left), full - left, full);
 		living.setAttached(LEFT, Math.max(0.0F, left));
+		share(living, left, full);
+	}
+
+	/** Keeps the synced share of {@code body}'s blood left (resent only when it moves on). */
+	private static void share(LivingEntity body, float left, float full) {
+		float share = Mth.clamp(left / Math.max(full, 0.01F), 0.0F, 1.0F);
+		Float was = body.getAttached(DOWN_SHARE);
+		if (was == null || Math.abs(was - share) >= 0.002F) {
+			body.setAttached(DOWN_SHARE, share);
+		}
+	}
+
+	/**
+	 * The Bleeding out meter over the hotbar (Dege's pick: a dark red gauge, no number): up from the first second they bleed
+	 * downed until they're up again or Bled dry takes over ({@code BleedComa}'s own bar). It stays, stopped, once every cut
+	 * is bound.
+	 */
+	private static void meter(ServerPlayer player, boolean bleeding) {
+		if (bleeding) {
+			METERED.add(player.getUUID());
+		}
+		if (!METERED.contains(player.getUUID()) || com.jaymospowers.core.wounds.BleedComa.holds(player) || dry(player)) {
+			return;
+		}
+		com.jaymospowers.core.HudBar.gauge(player, "bleeding_out", downShare(player), com.jaymospowers.core.HudBar.DARK_RED,
+			Component.translatable("bar.jaymospowers.bleeding_out"), null);
 	}
 
 	/**
