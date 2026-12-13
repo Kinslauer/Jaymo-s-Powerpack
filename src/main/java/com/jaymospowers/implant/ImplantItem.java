@@ -49,7 +49,7 @@ public class ImplantItem extends Item {
 	public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, java.util.function.Consumer<Component> builder,
 		TooltipFlag flag) {
 		builder.accept(Component.translatable("tooltip.jaymospowers.implant." + this.kind.key()).withStyle(ChatFormatting.GRAY));
-		if (this.kind == ImplantKind.MORTAR) {
+		if (this.kind == ImplantKind.MORTAR || this.kind == ImplantKind.KEY) {
 			builder.accept(Component.translatable("tooltip.jaymospowers.implant.arm_click").withStyle(ChatFormatting.GRAY));
 		}
 		builder.accept(Component.translatable("tooltip.jaymospowers.implant.slot", Component.translatable("implant.jaymospowers.place." + this.kind.place.name()
