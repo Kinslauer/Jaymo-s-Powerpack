@@ -31,6 +31,8 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li>Wrist mortar: fires one of the powder bombs you carry (Jaymo's Kingdoms' {@code powder.Explosives#armFire}) from the
  * forearm where you look, every {@link #MORTAR_WAIT} ticks. With none carried it clicks empty.</li>
+ * <li>Tuning key: jams the machine, gun, cannon or airship you look at ({@link TuningKey}), every {@link #KEY_WAIT}
+ * ticks.</li>
  * <li>Spring blades in the off hand's arm: a backhand cut at whoever is in front within {@link #CUT_REACH}. (In the main
  * hand's arm they are Combo Clash's string instead, {@link SpringBlades}.)</li>
  * </ul>
@@ -38,6 +40,8 @@ import org.jspecify.annotations.Nullable;
 public final class ArmTools {
 	/** Ticks between a wrist mortar's shots. */
 	static final int MORTAR_WAIT = 30;
+	/** Ticks between turns of a tuning key ({@link TuningKey}), and after one that found nothing to jam. */
+	static final int KEY_WAIT = 200, KEY_MISS_WAIT = 20;
 	/** Ticks between the off arm's blade cuts, and how far and how hard they cut. */
 	static final int CUT_WAIT = 10;
 	static final double CUT_REACH = 3.0;
@@ -71,7 +75,7 @@ public final class ArmTools {
 			return null;
 		}
 		ImplantKind kind = Implants.shownKind(player, arm(player, off));
-		if (kind == ImplantKind.MORTAR || off && kind == ImplantKind.BLADES) {
+		if (kind == ImplantKind.MORTAR || kind == ImplantKind.KEY || off && kind == ImplantKind.BLADES) {
 			return kind;
 		}
 		return null;
@@ -101,6 +105,10 @@ public final class ArmTools {
 					level.playSound(null, from.x, from.y, from.z, SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.6F, 1.4F);
 					player.sendOverlayMessage(Component.translatable("message.jaymospowers.implant.mortar_empty"));
 				}
+			}
+			case KEY -> {
+				player.swing(hand, SwingAnimation.DEFAULT, true);
+				ready[which] = now + (TuningKey.turn(player, slot, level) ? KEY_WAIT : KEY_MISS_WAIT);
 			}
 			case BLADES -> {
 				ready[which] = now + CUT_WAIT;

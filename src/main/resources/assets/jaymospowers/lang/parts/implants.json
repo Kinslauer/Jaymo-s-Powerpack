@@ -34,6 +34,11 @@
   "tooltip.jaymospowers.implant.fit": "Fitted in a fitting chair, a bed, or by a Tinkerer's hand.",
 
   "message.jaymospowers.implant.mortar_empty": "No powder bombs to load.",
+  "message.jaymospowers.implant.key_jammed": "Jammed: %s.",
+  "message.jaymospowers.implant.key_gun": "%s's gun",
+  "message.jaymospowers.implant.key_engine": "the airship's engine",
+  "message.jaymospowers.implant.key_cannon": "the cannon",
+  "message.jaymospowers.implant.key_nothing": "Nothing there for the key to jam.",
   "message.jaymospowers.implant.wrong_slot": "That doesn't go there.",
   "message.jaymospowers.implant.slot_full": "There's a part in that slot already.",
   "message.jaymospowers.implant.already": "One of those is fitted already.",
