@@ -25123,3 +25123,9 @@ Built in CI; not played.
 - The server tells each player's game whether they have magic and Counterspell, once a second when that changes (`MagicMenu.Known`).
 - `MagicMenu` (Known, `key(player, wheel)`, the "counter" pick), `MagicKeys` (the shares, the ring's open), `MagicScreen` (`fromWheel`, the Counterspell kind), `MenuCompat`; lang `magic-screen.json`.
 - Not built locally (the PR checks build it); not played.
+
+## 0.20.33 (2026-12-13): heritage wheel - the heritage key's moves as tiles; Frostbind, Thunderclap and Sunflare on the key (#3380)
+
+- **Heritage wheel** (Andy's picks, 2026-12-13): Jaymo's Powers' ] wheel has a Heritage slice, and the tiles come from here (`HeritageWheel`, `client.HeritageWheelClient`). Each player sees only their own: the blood's or look's kit ability, Earth Search (Stoneborn), the vines (Sylvan), the stretching grab (Verdant, Rubber-folk), regrowing a lost limb (an awakened Verdant missing one), rise and crash (Emberborn fire users), Healing Ward and Alight (Divine-born, and those who stayed at the Judge), the tail (Warrior-born), Absorb and Bud copies (Bio-built, budding in the last form) and Swallow (Rubber-folk). A tile does what the key does, without Sneak or Sprint. The server sends the tiles and their waits when the wheel opens, after a tile is used, and when they change.
+- **Frostbind, Thunderclap and Sunflare** are the heritage key's now, not left-mouse holds (Andy: "Frostbind laser should no longer be on left click hold, only bindable and otherwise. Same with thunderclap and sunflare"): `HeritageKits.press` sends Frostbind to the ice prison and the other two to Powers. The kit card says "heritage key" for them, and their words say so.
+- Not built or played here: the PR checks compile it.
