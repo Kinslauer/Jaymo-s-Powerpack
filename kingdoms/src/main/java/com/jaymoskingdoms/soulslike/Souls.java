@@ -138,8 +138,7 @@ public final class Souls {
 		SOULFIRE_LAMP = block("soulfire_lamp", SoulLampBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(0.3F)
 			.sound(SoundType.GLASS).lightLevel(state -> state.getValue(SoulLampBlock.LIT) ? 15 : 0));
 		SOULFIRE_STAIN = block("soulfire_stain", MagmaBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(0.5F)
-			.lightLevel(state -> 3).randomTicks().requiresCorrectToolForDrops().isValidSpawn((state, level, pos, type) -> type.fireImmune())
-			.hasPostProcess((state, level, pos) -> true).emissiveRendering((state, level, pos) -> true));
+			.lightLevel(state -> 3).randomTicks().requiresCorrectToolForDrops().isValidSpawn((state, level, pos, type) -> type.fireImmune()));
 		// (its verglas, a Powers weapon metal, comes with Soulslike's weapons; till then it drops itself and gives no experience)
 		DEEPSLATE_VERGLAS_ORE = block("deepslate_verglas_ore", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F)
 			.sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops());
