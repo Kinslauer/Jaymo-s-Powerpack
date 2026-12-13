@@ -32,6 +32,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.item.component.SwingAnimation;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -246,7 +247,7 @@ public final class ChromedFolk {
 			// a leg gives a jolt
 			double a = random.nextDouble() * Math.PI * 2.0;
 			living.push(Math.cos(a) * STUMBLE, 0.1, Math.sin(a) * STUMBLE);
-			living.hurtMarked = true;
+			living.needsSync = true;
 			if (living instanceof Mob mob) {
 				mob.getNavigation().stop();
 			}
@@ -264,7 +265,7 @@ public final class ChromedFolk {
 				}
 			}
 			if (near != null) {
-				living.swing(InteractionHand.MAIN_HAND, true);
+				living.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
 				near.hurtServer(level, level.damageSources().mobAttack(living), LASH);
 			}
 		}
