@@ -19,16 +19,22 @@ Code, rewritten for Minecraft 26.3 (Mojang names, GeckoLib 5):
 - entity/mobs/NightShade (the Frenzied Shade) -> com.jaymoskingdoms.soulslike.FrenziedShade
 - entity/ai/goal/NightShadeGoal -> com.jaymoskingdoms.soulslike.FrenziedShadeGoal
 - entity/projectile/MoonlightProjectile (the Shade's two kinds) -> com.jaymoskingdoms.soulslike.Moonlight
+- entity/mobs/ReturningKnight -> com.jaymoskingdoms.soulslike.ReturningKnight
+- entity/ai/goal/ReturningKnightGoal (with entity/util/RandomSummonPos) -> com.jaymoskingdoms.soulslike.ReturningKnightGoal
+- entity/mobs/Remnant -> com.jaymoskingdoms.soulslike.Remnant
+- entity/mobs/DarkSorcerer -> com.jaymoskingdoms.soulslike.DarkSorcerer
 
 Models, animations and textures (assets/jaymoskingdoms/geckolib/, textures/entity/, textures/block/):
 - accursed_lord -> decaying_king; withered_demon; cannonball model and shadow_orb texture -> shadow_orb
 - draugr_boss -> old_champion; night_shade -> frenzied_shade; moonlight_projectile_big -> moonlight;
   vertical_moonlight_projectile -> moonlight_wave (both with the moonlight_projectile_big texture)
+- returning_knight; the skins remnant_merged -> remnant, dark_sorcerer_merged -> dark_sorcerer
 - infused_blackstone, cracked_infused_blackstone, crimson_obsidian
 
 Sounds (assets/jaymoskingdoms/sounds/soulslike/): decaying_king_idle, decaying_king_hurt, decaying_king_death,
 dawnbreaker_sound -> dawnbreaker, demon_idle/walk/damage/death -> withered_demon_idle/walk/hurt/death, sword_hit_shield,
-posture_break, spawn_undead -> nightfall_spawn, moonlight_big, night_shade_idle/damage/death -> frenzied_shade_idle/hurt/death.
+posture_break, spawn_undead -> nightfall_spawn, moonlight_big, night_shade_idle/damage/death -> frenzied_shade_idle/hurt/death,
+death_screams/knight_hit/knight_death/knight_swipe/shield -> returning_knight_idle/hurt/death/swipe/unbreakable, nightfall_bonk.
 
 Structures: data/soulsweapons/structure/decaying_kingdom_altarnate.nbt -> data/jaymoskingdoms/structure/decaying_kingdom/hall.nbt,
 champions_graves_main.nbt -> data/jaymoskingdoms/structure/champions_graves/main.nbt (names moved into jaymoskingdoms:,

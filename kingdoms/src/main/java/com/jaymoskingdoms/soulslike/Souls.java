@@ -38,6 +38,8 @@ import net.minecraft.world.level.material.MapColor;
  * <li>The Champion's Graves ({@code worldgen/structure/champions_graves}), sunk in the taiga, where the Old Champion's Remains
  * ({@link OldChampion}) waits; when he falls, the Frenzied Shade ({@link FrenziedShade}) rises from him, hurling
  * {@link Moonlight}.</li>
+ * <li>The Returning Knight ({@link ReturningKnight}), with the Remnants ({@link Remnant}) and Dark Sorcerers
+ * ({@link DarkSorcerer}) he calls up.</li>
  * <li>The kingdom's stone: infused blackstone, its cracked kind, and crimson obsidian ({@link CrimsonObsidianBlock}).</li>
  * </ul>
  */
@@ -51,9 +53,13 @@ public final class Souls {
 	public static EntityType<OldChampion> OLD_CHAMPION;
 	public static EntityType<FrenziedShade> FRENZIED_SHADE;
 	public static EntityType<Moonlight> MOONLIGHT, MOONLIGHT_WAVE;
+	public static EntityType<ReturningKnight> RETURNING_KNIGHT;
+	public static EntityType<Remnant> REMNANT;
+	public static EntityType<DarkSorcerer> DARK_SORCERER;
 	public static Block INFUSED_BLACKSTONE, CRACKED_INFUSED_BLACKSTONE, CRIMSON_OBSIDIAN;
 	public static SoundEvent KING_IDLE, KING_HURT, KING_DEATH, DAWNBREAKER, DEMON_IDLE, DEMON_WALK, DEMON_HURT, DEMON_DEATH;
 	public static SoundEvent SWORD_HIT_SHIELD, POSTURE_BREAK, NIGHTFALL_SPAWN, MOONLIGHT_BIG, SHADE_IDLE, SHADE_HURT, SHADE_DEATH;
+	public static SoundEvent DEATH_SCREAMS, KNIGHT_HIT, KNIGHT_DEATH, KNIGHT_SWIPE, KNIGHT_SHIELD, NIGHTFALL_BONK;
 
 	private Souls() {
 	}
@@ -74,6 +80,12 @@ public final class Souls {
 		SHADE_IDLE = sound("frenzied_shade_idle");
 		SHADE_HURT = sound("frenzied_shade_hurt");
 		SHADE_DEATH = sound("frenzied_shade_death");
+		DEATH_SCREAMS = sound("returning_knight_idle");
+		KNIGHT_HIT = sound("returning_knight_hurt");
+		KNIGHT_DEATH = sound("returning_knight_death");
+		KNIGHT_SWIPE = sound("returning_knight_swipe");
+		KNIGHT_SHIELD = sound("returning_knight_unbreakable");
+		NIGHTFALL_BONK = sound("nightfall_bonk");
 
 		DECAYING_KING = Beasts.type("decaying_king", EntityType.Builder.of(DecayingKing::new, MobCategory.MONSTER).sized(3.0F, 6.0F).fireImmune()
 			.clientTrackingRange(10), DecayingKing.createAttributes());
@@ -89,6 +101,12 @@ public final class Souls {
 			.updateInterval(2));
 		MOONLIGHT_WAVE = type("moonlight_wave", EntityType.Builder.<Moonlight>of(Moonlight::new, MobCategory.MISC).sized(1.0F, 3.0F).clientTrackingRange(4)
 			.updateInterval(2));
+		RETURNING_KNIGHT = Beasts.type("returning_knight", EntityType.Builder.of(ReturningKnight::new, MobCategory.MONSTER).sized(3.0F, 8.0F).fireImmune()
+			.clientTrackingRange(10), ReturningKnight.createAttributes());
+		REMNANT = Beasts.type("remnant", EntityType.Builder.of(Remnant::new, MobCategory.MONSTER).sized(0.7F, 1.95F).clientTrackingRange(8),
+			Remnant.createAttributes());
+		DARK_SORCERER = Beasts.type("dark_sorcerer", EntityType.Builder.of(DarkSorcerer::new, MobCategory.MONSTER).sized(0.7F, 1.95F)
+			.clientTrackingRange(8), DarkSorcerer.createAttributes());
 
 		SpawnPlacements.register(WITHERED_DEMON, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WitheredDemon::canSpawn);
 		BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.CRIMSON_FOREST), MobCategory.MONSTER, WITHERED_DEMON, DEMON_WEIGHT, DEMON_MIN,

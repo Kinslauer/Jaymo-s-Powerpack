@@ -2,8 +2,8 @@
 
 Marium's Soulslike Weaponry by MariumBacchus is CC0 (see kingdoms/src/main/resources/licenses/soulslike-weaponry/NOTICE).
 From a checkout of its source (github.com/mariumbacchus/Soulslike-Weaponry, the 1.21.1 Fabric branch) this copies the
-Decaying King's, the Withered Demon's, the Old Champion's, the Frenzied Shade's, the shadow orb's and the moonlight
-blades' models, animations, skins and sounds, the kingdom's three blocks' textures, and the Decaying Kingdom's and the
+Decaying King's, the Withered Demon's, the Old Champion's, the Frenzied Shade's, the Returning Knight's, the shadow orb's and
+the moonlight blades' models, the Remnant's and the Dark Sorcerer's skins, animations, skins and sounds, the kingdom's three blocks' textures, and the Decaying Kingdom's and the
 Champion's Graves' structures (their blocks and bosses renamed into jaymoskingdoms:, each boss's saved data cut to what a
 placed mob needs). Then it writes the blockstates, models, item definitions, spawn eggs
 (vanilla_egg.py), sound entries, structure json, tags and loot tables. Rerunning gives the same files.
@@ -31,7 +31,9 @@ OLD = "soulsweapons"
 BLOCKS = ("infused_blackstone", "cracked_infused_blackstone", "crimson_obsidian")
 # (theirs, ours)
 MOBS = (("accursed_lord", "decaying_king"), ("withered_demon", "withered_demon"), ("draugr_boss", "old_champion"),
-        ("night_shade", "frenzied_shade"))
+        ("night_shade", "frenzied_shade"), ("returning_knight", "returning_knight"))
+# men's bodies in the old mod's biped skins (their armour drawn in): (their skin, ours)
+SKINS = (("remnant_merged", "remnant"), ("dark_sorcerer_merged", "dark_sorcerer"))
 # the moonlight blades' models (both wear the big blade's skin, and have no animations)
 MOONLIGHT = (("moonlight_projectile_big", "moonlight"), ("vertical_moonlight_projectile", "moonlight_wave"))
 # their structures: (their file, ours, their boss ids -> ours)
@@ -41,10 +43,13 @@ SOUNDS = (("decaying_king_idle", "decaying_king_idle"), ("decaying_king_hurt", "
           ("demon_walk", "withered_demon_walk"), ("demon_damage", "withered_demon_hurt"), ("demon_death", "withered_demon_death"),
           ("sword_hit_shield", "sword_hit_shield"), ("posture_break", "posture_break"), ("spawn_undead", "nightfall_spawn"),
           ("moonlight_big", "moonlight_big"), ("night_shade_idle", "frenzied_shade_idle"), ("night_shade_damage", "frenzied_shade_hurt"),
-          ("night_shade_death", "frenzied_shade_death"))
+          ("night_shade_death", "frenzied_shade_death"), ("death_screams", "returning_knight_idle"), ("knight_hit", "returning_knight_hurt"),
+          ("knight_death", "returning_knight_death"), ("knight_swipe", "returning_knight_swipe"), ("shield", "returning_knight_unbreakable"),
+          ("nightfall_bonk", "nightfall_bonk"))
 # spawn eggs: (body, spots)
 EGGS = {"decaying_king": ((58, 40, 40), (232, 96, 32)), "withered_demon": ((44, 30, 30), (176, 40, 36)),
-        "old_champion": ((156, 156, 156), (117, 103, 63)), "frenzied_shade": ((6, 21, 46), (252, 239, 63))}
+        "old_champion": ((156, 156, 156), (117, 103, 63)), "frenzied_shade": ((6, 21, 46), (252, 239, 63)),
+        "returning_knight": ((34, 89, 88), (100, 5, 102)), "remnant": ((98, 99, 99), (0, 255, 234)), "dark_sorcerer": ((0, 0, 0), (39, 64, 55))}
 # the king's saved data kept in the structure (the rest is the old mod's and the game's defaults)
 KEEP = ("id", "Pos", "Rotation", "Motion", "PersistenceRequired")
 
@@ -67,6 +72,8 @@ def art(theirs):
         copy(os.path.join(a, "geo", "entity", old + ".geo.json"), os.path.join(ASSETS, "geckolib", "models", "entity", new + ".geo.json"))
         copy(os.path.join(a, "animations", "entity", old + ".animation.json"),
              os.path.join(ASSETS, "geckolib", "animations", "entity", new + ".animation.json"))
+        copy(os.path.join(a, "textures", "entity", old + ".png"), os.path.join(ASSETS, "textures", "entity", new + ".png"))
+    for old, new in SKINS:
         copy(os.path.join(a, "textures", "entity", old + ".png"), os.path.join(ASSETS, "textures", "entity", new + ".png"))
     copy(os.path.join(a, "geo", "cannonball.geo.json"), os.path.join(ASSETS, "geckolib", "models", "entity", "shadow_orb.geo.json"))
     copy(os.path.join(a, "textures", "entity", "shadow_orb.png"), os.path.join(ASSETS, "textures", "entity", "shadow_orb.png"))
@@ -198,11 +205,12 @@ def structure(theirs):
 
 
 def tags():
-    bosses = ["%s:%s" % (NS, b) for b in ("decaying_king", "old_champion", "frenzied_shade")]
+    bosses = ["%s:%s" % (NS, b) for b in ("decaying_king", "old_champion", "frenzied_shade", "returning_knight")]
     tag(os.path.join(DATA, "c", "tags", "entity_type", "bosses.json"), bosses)
     tag(os.path.join(DATA, NS, "tags", "entity_type", "boss_intro.json"), bosses)
     tag(os.path.join(DATA, "minecraft", "tags", "entity_type", "inverted_healing_and_harm.json"),
-        ["%s:%s" % (NS, m) for m in ("decaying_king", "withered_demon", "old_champion", "frenzied_shade")])
+        ["%s:%s" % (NS, m) for m in ("decaying_king", "withered_demon", "old_champion", "frenzied_shade", "returning_knight", "remnant",
+                                     "dark_sorcerer")])
 
 
 def main(argv):

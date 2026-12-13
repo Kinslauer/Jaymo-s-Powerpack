@@ -27,5 +27,17 @@
   "subtitles.jaymoskingdoms.moonlight_big": "Moonlight flares",
   "subtitles.jaymoskingdoms.frenzied_shade_idle": "Frenzied Shade wheezes",
   "subtitles.jaymoskingdoms.frenzied_shade_hurt": "Frenzied Shade is hurt",
-  "subtitles.jaymoskingdoms.frenzied_shade_death": "Frenzied Shade dies"
+  "subtitles.jaymoskingdoms.frenzied_shade_death": "Frenzied Shade dies",
+  "entity.jaymoskingdoms.returning_knight": "Returning Knight",
+  "entity.jaymoskingdoms.remnant": "Remnant",
+  "entity.jaymoskingdoms.dark_sorcerer": "Dark Sorcerer",
+  "item.jaymoskingdoms.returning_knight_spawn_egg": "Returning Knight Spawn Egg",
+  "item.jaymoskingdoms.remnant_spawn_egg": "Remnant Spawn Egg",
+  "item.jaymoskingdoms.dark_sorcerer_spawn_egg": "Dark Sorcerer Spawn Egg",
+  "subtitles.jaymoskingdoms.returning_knight_idle": "Screams echo",
+  "subtitles.jaymoskingdoms.returning_knight_hurt": "Armour rings",
+  "subtitles.jaymoskingdoms.returning_knight_death": "Returning Knight dies",
+  "subtitles.jaymoskingdoms.returning_knight_swipe": "Mace sweeps",
+  "subtitles.jaymoskingdoms.returning_knight_unbreakable": "Iron stands",
+  "subtitles.jaymoskingdoms.nightfall_bonk": "Mace strikes the ground"
 }
