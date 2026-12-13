@@ -14985,3 +14985,38 @@ Cinder and the Maw keep their painted look: Cinder is roofed like the Nether, so
 Classes: FarMap (new, server), FarMapClient (new, client), HomeMap (its map making now serves both), HighSkyClient (`farLand`, `spin`), Solar (`spin`, split out of `turned`), HomeMapClient (colours shared).
 
 Not tested in game: the colours on each far world, the smear at each far world's south pole where the map's rim meets, and how long the four maps take to make on first start.
+
+## 0.34.14 (2026-12-13): Brass implants: six body slots, fitting chair and fitting menu (#3342)
+
+- **Six slots**: eyes, right arm, left arm, legs, chest (the Reactor) and spine. Arm and leg slots take an implant, or a prosthetic where the limb is gone.
+- **Five implants** as items (spring blades, brass eyepiece, wrist mortar, escapement, tuning key), each with its own slot and strain. They show on the body: an eye lens, forearm bracers, a spine column. Their powers come in later PRs.
+- **Finishes**: brass, copper (greens over a few days), blackened iron, gilt. Re-finishing costs coin, or the metal when a Tinkerer does it.
+- **Fitting menu**: shows the body, what's fitted, what can go in, come out or be re-finished, and the strain bar. Opens from the Fitting Chair (craftable, sit in it), sleeping in a bed near a fitter, talking to the Mad Tinkerer, using an implant item on yourself or on another player who is downed, crawling, sitting, sleeping or crouching, and from the body menu on a downed player.
+- **Who fits**: a Tinkerer with the Implant perk fits for free; others pay the Mad Tinkerer (emeralds until the Kingdoms smith fitting lands). Prosthetics can be swapped by anyone. Fitting while awake and standing hurts; in the chair, a bed or downed it doesn't.
+- **Kept like the Reactor**: implants stay through death; cut out of a downed or dead body they're gone from the owner for good. An arm implant falls out if the arm is lost.
+- Classes: `implant.Implants`, `ImplantSlot`, `ImplantKind`, `Finish`, `Fitting`, `FittingChair`, `ImplantItem`; client `ImplantLayer`, `FittingScreen`.
+- Built in CI; not played.
+
+## 0.34.15 (2026-12-13): Gear fever: too many implants (#3344)
+
+- Past your strain limit (6, more with the Tinkerer tree), the body starts to fight its parts. A little over: a clock ticks in your ears now and then. Further over: your aim wavers. Far over: an arm implant lashes out now and then at whoever stands nearest, or at you when no one does.
+- Taking a part out lowers the strain. Nothing is said in chat; the fitting menu shows strain against the limit. Creative and spectator players don't get it.
+- Classes: `implant.GearFever`, client `implant.GearFeverClient`.
+- Built in CI; not played.
+
+## 0.34.16 (2026-12-13): Spring blades: an arm implant you fight with (#3345)
+
+- With spring blades fitted in your main hand's arm and that hand empty, combat mode springs three steel blades out past the fist (seen by everyone, and on your own first-person hand).
+- Combat mode's 4-hit string becomes the blades' own: a cut, a backhand cut, a cross cut, and a thrust through for the finisher that opens a bleeding wound and throws the foe back. Held blows hit harder, as with any weapon.
+- A stealth kill with the blades out is a blade's, and silent like a dagger's (with Tools of the Trade, the dagger's own kills). A drop attack with them is a blade's.
+- Blades in the other arm also spring out when that hand is empty, but the string is the main hand's.
+- Classes: `implant.SpringBlades`; client `ImplantLayer` (blades out, first-person hand), `mixin.ImplantHandAvatarRendererMixin`; `StealthArms.family(Player)`.
+- Built in CI; not played.
+
+## 0.34.17 (2026-12-13): Brass eyepiece: lens on the skill bar (#3346)
+
+- With a brass eyepiece fitted, the skill bar has Brass Eyepiece: lower the lens, or raise it again (whatever is in hand).
+- Lens down: Shift + Alt zooms seven times instead of four; monsters within 32 blocks show outlined red on your screen alone, and anyone else who is fighting amber; looking at an MCA villager reads their mood over the hotbar (miserable, unhappy, getting by, content, cheerful).
+- The lens comes up by itself if the eyepiece is taken out. Implant moves join the bar through `combat.Takedowns#moves`.
+- Classes: `implant.ImplantMoves`; client `implant.EyepieceClient`, `mixin.EyepieceOutlineMixin`; `SneakZoom`, `DarkSightGlowMixin`.
+- Built in CI; not played.

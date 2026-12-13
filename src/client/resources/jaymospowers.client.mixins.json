@@ -19,6 +19,7 @@
 		"StagedVertexBufferAccessor",
 		"SharedBufferLeakMixin",
 		"DarkSightGlowMixin",
+		"EyepieceOutlineMixin",
 		"SpectacleRenderMixin",
 		"FastLeavesMixin",
 		"LivingRendererScaleInvoker",

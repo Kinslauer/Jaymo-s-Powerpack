@@ -8,6 +8,7 @@ public final class ImplantClient {
 	public static void register() {
 		FittingScreen.register();
 		ImplantLayer.register();
+		GearFeverClient.register();
 		ArmToolsClient.register();
 	}
 }
