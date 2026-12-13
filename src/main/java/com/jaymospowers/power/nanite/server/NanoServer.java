@@ -125,6 +125,8 @@ public final class NanoServer {
 		int bridgeBusy;
 		boolean bridgeShared;
 		int sayTicks;
+		/** How long this swarm has been out (ticks; it mends the body after SwarmMend.AFTER). */
+		int swarmTicks;
 		/** How long this flight on thrusters has lasted, and how many ticks in a row it's been touching the ground. */
 		int thrustTicks;
 		int thrustGround;
@@ -330,6 +332,7 @@ public final class NanoServer {
 						return; // no room for it
 					}
 					spend(player, EnergyRules.SWARM_START);
+					counters(player).swarmTicks = 0;
 					// a cloud of tiny cubes: whatever was after you loses track of you
 					for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(32.0), mob -> mob.getTarget() == player)) {
 						mob.setTarget(null);
@@ -1184,6 +1187,11 @@ public final class NanoServer {
 		// The scout swarm: comes apart with crouch + jump (see the SWARM request), and back the same way.
 		if (form == NanoForm.SWARM) {
 			player.resetFallDistance(); // sinking slowly to the ground isn't a fall
+			// come apart, the body is whole again: the swarm rebuilds any limb it had lost as it pulls back together
+			if (++counters.swarmTicks >= com.jaymospowers.power.nanite.form.SwarmMend.AFTER) {
+				counters.swarmTicks = com.jaymospowers.power.nanite.form.SwarmMend.AFTER;
+				com.jaymospowers.power.nanite.form.SwarmMend.rebuild(player);
+			}
 			if (!state.feature(NanoFeatures.SWARM) && FormRules.roomToStand(player)) {
 				return state.withForm(NanoForm.HUMAN);
 			}

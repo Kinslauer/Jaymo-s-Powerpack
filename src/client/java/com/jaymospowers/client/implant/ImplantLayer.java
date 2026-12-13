@@ -23,12 +23,14 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Brass implants drawn on the player ({@link Implants#SHOWN}): an eyepiece over the right eye, a bracer on the forearm for
+ * Brass implants drawn on the player, and on townsfolk, guards and raiders that wear them ({@link Implants#SHOWN}): an eyepiece over the right eye, a bracer on the forearm for
  * an arm part (blades, mortar or key, each its own look), and a geared column down the back for the escapement. Each is
  * drawn in its finish's colour ({@link com.jaymospowers.implant.Finish}) over a pale texture ({@code tools/gen_implants.py}),
  * worn the way {@code ProstheticLayer}'s limbs are, so it takes the body's pose.
@@ -53,7 +55,9 @@ public final class ImplantLayer {
 
 	public static void register() {
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {
-			if (renderer.getModel() instanceof PlayerModel) {
+			// players, and anyone drawn on a body with a head and a trunk: townsfolk, guards, pirates, illagers
+			ModelPart root = renderer.getModel().root();
+			if (renderer.getModel() instanceof PlayerModel || root.hasChild("head") && root.hasChild("body")) {
 				helper.register(layer(renderer));
 			}
 		});
@@ -203,6 +207,43 @@ public final class ImplantLayer {
 		return data == null || living.isInvisible ? 0L : data;
 	}
 
+	/** Each drawn slot's piece alone, at its bone's pivot, for bodies that aren't a player's ({@link #onBones}). */
+	private static final ModelPart[] BARE = new ModelPart[DRAWN.length];
+	/** The bone each drawn slot's piece hangs from. */
+	private static final String[] BONES = {"head", "right_arm", "left_arm", "body"};
+
+	private static ModelPart bare(int drawn) {
+		if (BARE[drawn] == null) {
+			ModelPart worn = piece(drawn, false).bakeRoot().getChild(BONES[drawn]).getChild(PIECE);
+			BARE[drawn] = worn;
+		}
+		return BARE[drawn];
+	}
+
+	/**
+	 * (Dege's "folk: many") The parts on a body that isn't a player's (townsfolk, guards, pirates, illagers): each piece drawn
+	 * on its bone of the body's own model as it stands now, a bone that isn't drawn (an illager's folded arms) left bare.
+	 */
+	static void onBones(PoseStack poseStack, SubmitNodeCollector collector, int light, long shown, ModelPart root) {
+		for (int d = 0; d < DRAWN.length; d++) {
+			int bits = (int)(shown >> 8 * DRAWN[d].ordinal() & 0xFF);
+			ImplantKind kind = ImplantKind.byIndex((bits & 0xF) - 1);
+			if (kind == null || !root.hasChild(BONES[d])) {
+				continue;
+			}
+			ModelPart bone = root.getChild(BONES[d]);
+			if (!bone.visible) {
+				continue;
+			}
+			int colour = 0xFF000000 | com.jaymospowers.implant.Finish.byIndex(bits >> 4 & 0xF).colour;
+			poseStack.pushPose();
+			root.translateAndRotate(poseStack);
+			bone.translateAndRotate(poseStack);
+			collector.submitModelPart(bare(d), poseStack, RenderTypes.entityCutout(texture(kind)), light, OverlayTexture.NO_OVERLAY, null, colour);
+			poseStack.popPose();
+		}
+	}
+
 	static final class Layer<S extends LivingEntityRenderState> extends RenderLayer<S, EntityModel<S>> {
 		private @Nullable Worn worn;
 
@@ -213,7 +254,11 @@ public final class ImplantLayer {
 		@Override
 		public void submit(PoseStack poseStack, SubmitNodeCollector collector, int lightCoords, S living, float yRot, float xRot) {
 			long shown = shown(living);
-			if (shown == 0L || !(living instanceof AvatarRenderState state) || !(this.getParentModel() instanceof PlayerModel parent)) {
+			if (shown == 0L) {
+				return;
+			}
+			if (!(living instanceof AvatarRenderState state) || !(this.getParentModel() instanceof PlayerModel parent)) {
+				onBones(poseStack, collector, lightCoords, shown, this.getParentModel().root());
 				return;
 			}
 			if (this.worn == null) {

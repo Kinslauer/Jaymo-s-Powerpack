@@ -319,7 +319,7 @@ public final class Rituals {
 		}
 		Spellcraft.Charge charge = Spellcraft.charge(stack);
 		if (charge != null) {
-			lines.add(Component.translatable("magic.jaymoskingdoms.identify.imbued", Component.translatable("class.jaymoskingdoms.option." + charge.element()))
+			lines.add(Component.translatable("magic.jaymoskingdoms.identify.imbued", Component.translatable(Classes.elementKey(charge.element())))
 				.withStyle(ChatFormatting.LIGHT_PURPLE));
 		}
 		if (stack.getItem() instanceof Arcana.Scroll scroll) {

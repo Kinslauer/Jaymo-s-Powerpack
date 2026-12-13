@@ -98,7 +98,8 @@ public final class BashClient {
 
 	/** Before anyone reads the keys: F's presses of attack and use are ours. */
 	private static void take(Minecraft minecraft) {
-		if (minecraft.player == null) {
+		if (minecraft.player == null || com.jaymospowers.client.TailHoldClient.active(minecraft) && !holding) {
+			// (with an animal or a fish hung by the tail, attack is TailHoldClient's)
 			return;
 		}
 		boolean ours = owns(minecraft);
@@ -225,7 +226,8 @@ public final class BashClient {
 		ClientPlayNetworking.send(Bash.Tap.INSTANCE);
 		wait = Shove.COOLDOWN;
 		Minecraft minecraft = Minecraft.getInstance();
-		boolean fish = com.jaymospowers.fishing.LiveFish.isFish(minecraft.crosshairPickEntity) || com.jaymospowers.core.Carry.isCarrying(player);
+		boolean fish = com.jaymospowers.fishing.LiveFish.isFish(minecraft.crosshairPickEntity) || com.jaymospowers.core.TailHold.takes(minecraft.crosshairPickEntity)
+			|| com.jaymospowers.core.Carry.isCarrying(player);
 		if (player.onGround() && !player.isPassenger() && !fish && !com.jaymospowers.power.arsenal.ArsenalClose.throwsOnTap(player)) {
 			// (a tap that grabs a fish, or knocks one dead in your hand, doesn't step you into the water; a Close stance throw
 			// doesn't step you in either)

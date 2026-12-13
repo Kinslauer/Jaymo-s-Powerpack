@@ -173,6 +173,11 @@ public final class Musketoon {
 
 	/** Out of {@code shooter}'s hands: the ball, the kick, the noise, and (with Jaymo's Powers) the blast at its muzzle. */
 	private static void fire(ServerLevel level, LivingEntity shooter, ItemStack gun, Vec3 dir) {
+		// a tuning key's jam (Jaymo's Powers): a click, nothing fired
+		if (GunJams.jammed(shooter)) {
+			GunJams.misfire(level, shooter);
+			return;
+		}
 		Vec3 muzzle = shooter.getEyePosition().add(dir.scale(1.0)).add(0.0, -0.15, 0.0);
 		Cannonball.shot(level, shooter, muzzle, dir, DAMAGE, PIT);
 		if (!PowersCompat.gunFired(shooter, gun)) {

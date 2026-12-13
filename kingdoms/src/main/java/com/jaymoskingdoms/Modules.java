@@ -47,7 +47,17 @@ final class Modules {
 		/** A ladder in the corner by the outer wall, up through the floor above. */
 		STAIR,
 		/** A store room: barrels and a chest. */
-		STORE
+		STORE,
+		/** The high table across the cell, the court's stools behind it, toward the hall (a great hall's dais). */
+		HIGH_TABLE,
+		/** Where the courtiers stand along the hall, against its outer wall. */
+		COURT,
+		/** The jester's floor: a runner down the middle of the hall, front to back. */
+		FOOL,
+		/** Two beds side by side against the outer wall, a chest between their heads (a guardroom's bunks). */
+		BUNKS,
+		/** Weapons racked on the outer wall, a chest under them. */
+		ARMS
 	}
 
 	/** A building on the grid: each cell's space and room, by storey ({@code null}: no cell). */
@@ -57,6 +67,8 @@ final class Modules {
 		private final Room[][][] room;
 		/** The front door's cell (on the front row, the ground storey). */
 		int door;
+		/** Floor to floor (blocks): {@link #STOREY}, or more for a hall. */
+		int height = STOREY;
 
 		Plan(int cw, int cd, int storeys) {
 			this.cw = cw;
@@ -75,6 +87,12 @@ final class Modules {
 
 		Plan door(int cx) {
 			this.door = cx;
+			return this;
+		}
+
+		/** Taller storeys: {@code h} blocks floor to floor (windows two blocks tall, or more). */
+		Plan tall(int h) {
+			this.height = h;
 			return this;
 		}
 
@@ -107,7 +125,7 @@ final class Modules {
 	/** Draws {@code plan} as building {@code id} in kit {@code k}'s materials, its door facing north. */
 	static Blueprint draw(String id, Buildings.Kit k, Plan plan) {
 		int w = plan.cw * STEP + 1, d = plan.cd * STEP + 1;
-		Buildings.Sketch s = new Buildings.Sketch(id, w, d, plan.storeys * STOREY + Math.max(w, d) / 2 + 4);
+		Buildings.Sketch s = new Buildings.Sketch(id, w, d, plan.storeys * plan.height + Math.max(w, d) / 2 + 4);
 		Palette p = k.p;
 		// the floors, every storey's
 		for (int st = 0; st < plan.storeys; st++) {
@@ -118,20 +136,20 @@ final class Modules {
 					}
 					for (int x = cx * STEP; x <= cx * STEP + STEP; x++) {
 						for (int z = cz * STEP; z <= cz * STEP + STEP; z++) {
-							s.set(x, st * STOREY, z, st == 0 ? p.floor() : p.planks());
+							s.set(x, st * plan.height, z, st == 0 ? p.floor() : p.planks());
 						}
 					}
 				}
 			}
 		}
 		for (int st = 0; st < plan.storeys; st++) {
-			int y0 = st * STOREY;
+			int y0 = st * plan.height;
 			BlockState outer = st == 0 ? p.wall() : k.infill;
 			// the outline first: a post wherever two spaces meet or the outside does
 			for (int gx = 0; gx <= plan.cw; gx++) {
 				for (int gz = 0; gz <= plan.cd; gz++) {
 					if (post(plan, st, gx, gz)) {
-						for (int y = y0 + 1; y <= y0 + STOREY - 1; y++) {
+						for (int y = y0 + 1; y <= y0 + plan.height - 1; y++) {
 							s.set(gx * STEP, y, gz * STEP, p.log());
 						}
 					}
@@ -151,7 +169,7 @@ final class Modules {
 							continue;
 						}
 						boolean door = st == 0 && side == Direction.NORTH && cz == 0 && cx == plan.door;
-						edge(s, k, cx, cz, side, y0, outside ? outer : p.planks(), outside, door);
+						edge(s, k, cx, cz, side, y0, plan.height, outside ? outer : p.planks(), outside, door);
 					}
 				}
 			}
@@ -193,23 +211,23 @@ final class Modules {
 	}
 
 	/** The wall on side {@code side} of cell {@code cx, cz}, storey floor {@code y0}: three blocks between its posts. */
-	private static void edge(Buildings.Sketch s, Buildings.Kit k, int cx, int cz, Direction side, int y0, BlockState wall, boolean outside, boolean door) {
+	private static void edge(Buildings.Sketch s, Buildings.Kit k, int cx, int cz, Direction side, int y0, int h, BlockState wall, boolean outside, boolean door) {
 		int mx = cx * STEP + 2, mz = cz * STEP + 2;
 		int ex = mx + side.getStepX() * 2, ez = mz + side.getStepZ() * 2;
 		Direction along = side.getClockWise();
 		for (int i = -1; i <= 1; i++) {
 			int x = ex + along.getStepX() * i, z = ez + along.getStepZ() * i;
-			for (int y = y0 + 1; y <= y0 + STOREY - 1; y++) {
+			for (int y = y0 + 1; y <= y0 + h - 1; y++) {
 				boolean middle = i == 0;
 				if (middle && (door || !outside) && y <= y0 + 2) {
 					// (a doorway: the front door goes in last; between rooms, an open way through)
 					continue;
 				}
-				s.set(x, y, z, middle && outside && y == y0 + 2 ? k.pane : wall);
+				s.set(x, y, z, middle && outside && y >= y0 + 2 && y <= Math.max(y0 + 2, y0 + h - 2) ? k.pane : wall);
 			}
 			if (outside) {
 				// (the beam along the top of the outline)
-				s.set(x, y0 + STOREY, z, Buildings.Sketch.lying(k.p.log(), along.getAxis()));
+				s.set(x, y0 + h, z, Buildings.Sketch.lying(k.p.log(), along.getAxis()));
 			}
 		}
 	}
@@ -227,7 +245,7 @@ final class Modules {
 				}
 			}
 		}
-		int y = (top + 1) * STOREY;
+		int y = (top + 1) * plan.height;
 		if (x1 >= 0) {
 			if (x1 - x0 >= z1 - z0) {
 				s.gableX(x0, x1, z0, z1, y, k.roofStairs, k.roofSlab, k.infill);
@@ -242,7 +260,7 @@ final class Modules {
 				if (st < 0 || st == top) {
 					continue;
 				}
-				int yr = (st + 1) * STOREY;
+				int yr = (st + 1) * plan.height;
 				for (int x = cx * STEP; x <= cx * STEP + STEP; x++) {
 					for (int z = cz * STEP; z <= cz * STEP + STEP; z++) {
 						boolean rim = x == cx * STEP || x == cx * STEP + STEP || z == cz * STEP || z == cz * STEP + STEP;
@@ -280,13 +298,13 @@ final class Modules {
 	}
 
 	private static void furnish(Buildings.Sketch s, Buildings.Kit k, Plan plan, int st, int cx, int cz, Room r) {
-		int y0 = st * STOREY, y = y0 + 1, mx = cx * STEP + 2, mz = cz * STEP + 2;
+		int y0 = st * plan.height, y = y0 + 1, mx = cx * STEP + 2, mz = cz * STEP + 2;
 		boolean topStorey = plan.top(cx, cz) == st && st == plan.storeys - 1;
 		boolean wing = plan.top(cx, cz) == st && st < plan.storeys - 1;
 		if (topStorey) {
 			// (under the gable there's no ceiling: a tie beam across to hang the lamp and the hooks from)
 			for (int x = mx - 1; x <= mx + 1; x++) {
-				s.set(x, y0 + STOREY, mz, Buildings.Sketch.lying(k.p.log(), Direction.Axis.X));
+				s.set(x, y0 + plan.height, mz, Buildings.Sketch.lying(k.p.log(), Direction.Axis.X));
 			}
 		}
 		Direction back = backWall(plan, st, cx, cz);
@@ -339,8 +357,8 @@ final class Modules {
 				s.set(bx + ax, y, bz + az, Buildings.Sketch.facing(Blocks.SMOKER, back.getOpposite()));
 				s.set(bx - ax, y, bz - az, Blocks.BARREL.defaultBlockState());
 				if (topStorey || !wing) {
-					s.set(mx + ax, y0 + STOREY - 1, mz + az, JobHalls.hook());
-					s.set(mx - ax, y0 + STOREY - 1, mz - az, JobHalls.hook());
+					s.set(mx + ax, y0 + plan.height - 1, mz + az, JobHalls.hook());
+					s.set(mx - ax, y0 + plan.height - 1, mz - az, JobHalls.hook());
 				}
 				s.spot(mx, y, mz, "butcher", back);
 			}
@@ -364,7 +382,7 @@ final class Modules {
 			case STAIR -> {
 				if (plan.has(st + 1, cx, cz)) {
 					int lx = bx + ax, lz = bz + az;
-					for (int yy = y; yy <= y0 + STOREY; yy++) {
+					for (int yy = y; yy <= y0 + plan.height; yy++) {
 						s.set(lx, yy, lz, Buildings.Sketch.facing(Blocks.LADDER, back.getOpposite()));
 					}
 				}
@@ -375,12 +393,46 @@ final class Modules {
 				}
 				s.set(bx + ax, y + 1, bz + az, Blocks.BARREL.defaultBlockState());
 			}
+			case HIGH_TABLE -> {
+				// (the table across the middle row, its stools on the row behind it, facing the hall)
+				for (int i = -1; i <= 1; i++) {
+					s.set(mx + ax * i, y, mz + az * i, k.p.fence());
+					s.set(mx + ax * i, y + 1, mz + az * i, k.plate());
+					s.set(bx + ax * i, y, bz + az * i, k.p.woodSlab());
+					s.spot(bx + ax * i, y, bz + az * i, "courtier", back.getOpposite());
+				}
+			}
+			case COURT -> {
+				s.spot(bx + ax, y, bz + az, "courtier", back.getOpposite());
+				s.spot(bx - ax, y, bz - az, "courtier", back.getOpposite());
+			}
+			case FOOL -> {
+				// (down the hall from the door toward the high table)
+				for (int i = -1; i <= 1; i++) {
+					s.set(mx, y, mz + i, k.carpet);
+				}
+				s.spot(mx, y, mz, "jester", Direction.SOUTH);
+			}
+			case BUNKS -> {
+				s.bed(mx + ax, y, mz + az, back, k.bed);
+				s.bed(mx - ax, y, mz - az, back, k.bed);
+				s.set(bx, y, bz, Buildings.Sketch.facing(Blocks.CHEST, back.getOpposite()));
+			}
+			case ARMS -> {
+				BlockState rack = Displays.rack(back.getOpposite());
+				if (rack != null) {
+					s.set(bx + ax, y + 1, bz + az, rack);
+					s.set(bx - ax, y + 1, bz - az, rack);
+				}
+				s.set(bx, y, bz, Buildings.Sketch.facing(Blocks.CHEST, back.getOpposite()));
+				s.set(bx + ax, y, bz + az, Blocks.BARREL.defaultBlockState());
+			}
 			case OPEN -> {
 			}
 		}
 		// a lamp in every room, hung from the ceiling (or the tie beam)
 		if (r != Room.STAIR) {
-			s.set(mx, y0 + STOREY - 1, mz, Buildings.Sketch.hanging(Blocks.LANTERN));
+			s.set(mx, y0 + plan.height - 1, mz, Buildings.Sketch.hanging(Blocks.LANTERN));
 		}
 	}
 
@@ -433,14 +485,70 @@ final class Modules {
 		return draw("butcher", k, plan);
 	}
 
+	/** The great hall's catalogue entry: a wealthy kingdom's ({@link Planner#eligible}), where its court feasts of an evening ({@link CourtLife}). */
+	static final String GREAT_HALL = "great_hall";
+
+	/**
+	 * A great hall by the 5x5 method (13 x 17, one tall storey under a steep gable, windows two blocks high): tables either
+	 * side of the door, the courtiers' places along both walls, the jester's runner down the middle, the hearth and the
+	 * bard's floor, and across the back the high table with the court's stools behind it, the kitchen off one corner and
+	 * the bar in the other.
+	 */
+	static Blueprint greatHall(Buildings.Kit k) {
+		Plan plan = new Plan(3, 4, 1).door(1).tall(6);
+		// space 1 the hall, 2 the kitchen
+		plan.cell(0, 0, 0, 1, Room.TABLES).cell(0, 1, 0, 1, Room.OPEN).cell(0, 2, 0, 1, Room.TABLES);
+		plan.cell(0, 0, 1, 1, Room.COURT).cell(0, 1, 1, 1, Room.FOOL).cell(0, 2, 1, 1, Room.COURT);
+		plan.cell(0, 0, 2, 1, Room.HEARTH).cell(0, 1, 2, 1, Room.STAGE).cell(0, 2, 2, 1, Room.TABLES);
+		plan.cell(0, 0, 3, 2, Room.KITCHEN).cell(0, 1, 3, 1, Room.HIGH_TABLE).cell(0, 2, 3, 1, Room.BAR);
+		return draw(GREAT_HALL, k, plan);
+	}
+
+	/**
+	 * A townhouse by the 5x5 method (9 x 9, two or three storeys): the living room on the ground (a table, the hearth, the
+	 * ladder), bedrooms above, a store. Sometimes a store-room wing on the east side, under its own roof.
+	 */
+	static Blueprint townhouse(Buildings.Kit k) {
+		boolean wing = k.chance(0.4), tall = k.chance(0.5);
+		Plan plan = new Plan(wing ? 3 : 2, 2, tall ? 3 : 2).door(1);
+		// the ground storey: one room (the table, the door, the hearth, the ladder)
+		plan.cell(0, 0, 0, 1, Room.TABLES).cell(0, 1, 0, 1, Room.OPEN);
+		plan.cell(0, 0, 1, 1, Room.HEARTH).cell(0, 1, 1, 1, Room.STAIR);
+		// the first floor: two bedrooms and a store, the landing (and the ladder on up, if there's a floor above)
+		plan.cell(1, 0, 0, 10, Room.BEDROOM).cell(1, 1, 0, 11, Room.BEDROOM);
+		plan.cell(1, 0, 1, 12, Room.STORE).cell(1, 1, 1, 13, tall ? Room.STAIR : Room.OPEN);
+		if (tall) {
+			plan.cell(2, 0, 0, 20, Room.BEDROOM).cell(2, 1, 0, 21, Room.BEDROOM);
+			plan.cell(2, 0, 1, 22, Room.BEDROOM).cell(2, 1, 1, 23, Room.OPEN);
+		}
+		if (wing) {
+			plan.cell(0, 2, 1, 3, Room.STORE);
+		}
+		return draw("house", k, plan);
+	}
+
+	/**
+	 * A guardhouse by the 5x5 method (13 x 9, two storeys): the guardroom on the ground (the weapons racked, a table to eat
+	 * at, the hearth, the ladder), the bunk room above (six beds), a store and a table.
+	 */
+	static Blueprint guardhouse(Buildings.Kit k) {
+		Plan plan = new Plan(3, 2, 2).door(1);
+		plan.cell(0, 0, 0, 1, Room.ARMS).cell(0, 1, 0, 1, Room.OPEN).cell(0, 2, 0, 1, Room.TABLES);
+		plan.cell(0, 0, 1, 1, Room.HEARTH).cell(0, 1, 1, 1, Room.TABLES).cell(0, 2, 1, 1, Room.STAIR);
+		plan.cell(1, 0, 0, 10, Room.BUNKS).cell(1, 1, 0, 10, Room.BUNKS).cell(1, 2, 0, 10, Room.BUNKS);
+		plan.cell(1, 0, 1, 10, Room.STORE).cell(1, 1, 1, 10, Room.TABLES).cell(1, 2, 1, 10, Room.OPEN);
+		return draw("barracks", k, plan);
+	}
+
 	// ---- in the catalogue -------------------------------------------------------------------------------------------------
 
 	/** A variant marked for a 5x5 building (its top bits, like {@link CtovHalls#MARK}). */
 	static final long MARK = 0x5A5AL << 48;
-	/** One try in this many of an entry here is drawn by the 5x5 method (the rest stay as they were). */
-	static final int SHARE = 2;
+	/** One try in this many of an entry here is drawn by the 5x5 method (the rest stay as they were); a house one in {@link #HOUSE_SHARE}. */
+	static final int SHARE = 2, HOUSE_SHARE = 3;
 	/** The catalogue entries the 5x5 method draws (alongside the older designs, Dege: "mix both"). */
-	static final Map<String, Buildings.Design> DESIGNS = Map.of("tavern", Modules::tavern, "butcher", Modules::butcher);
+	static final Map<String, Buildings.Design> DESIGNS = Map.of("tavern", Modules::tavern, "butcher", Modules::butcher, "house", Modules::townhouse,
+		"barracks", Modules::guardhouse);
 
 	/** {@code variant} marked for the 5x5 method one try in {@link #SHARE}, if {@code entry} is one it draws and nobody else marked it. */
 	static long tag(String entry, long variant, int attempt) {
@@ -448,7 +556,7 @@ final class Modules {
 			return variant;
 		}
 		long mix = variant ^ variant >>> 27 ^ (long)attempt * 0xD6E8FEB86659FD93L;
-		return Math.floorMod(mix ^ mix >>> 31, SHARE) == 0 ? variant & ~CtovHalls.MARK_BITS | MARK : variant;
+		return Math.floorMod(mix ^ mix >>> 31, entry.equals("house") ? HOUSE_SHARE : SHARE) == 0 ? variant & ~CtovHalls.MARK_BITS | MARK : variant;
 	}
 
 	static boolean marked(long variant) {
