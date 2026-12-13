@@ -173,7 +173,7 @@ public final class BubbleTalk {
 	private static void replyLine(ServerPlayer player, ReplyLine reply) {
 		ServerLevel level = player.level();
 		if (!(level.getEntity(reply.entityId()) instanceof Mob who) || !who.isAlive() || player.isSpectator()
-			|| who.distanceTo(player) > Hails.RANGE + Hails.SLACK || !player.hasLineOfSight(who)) {
+			|| CaptorTalk.holds(player, who) || who.distanceTo(player) > Hails.RANGE + Hails.SLACK || !player.hasLineOfSight(who)) {
 			return;
 		}
 		long now = level.getGameTime();
