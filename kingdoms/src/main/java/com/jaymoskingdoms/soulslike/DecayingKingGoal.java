@@ -260,7 +260,7 @@ class DecayingKingGoal extends Goal {
 				this.strike(level, e, 30.0F);
 				Vec3 v = e.getDeltaMovement();
 				e.setDeltaMovement(v.x, 0.3, v.z);
-				e.hurtMarked = true;
+				e.needsSync = true;
 			}
 			level.playSound(null, at, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.0F, 1.0F);
 		}

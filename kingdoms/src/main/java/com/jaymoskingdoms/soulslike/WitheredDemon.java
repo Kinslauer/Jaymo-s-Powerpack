@@ -108,7 +108,7 @@ public class WitheredDemon extends Monster implements GeoEntity {
 		if (hit) {
 			double firm = target instanceof LivingEntity living ? living.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) : 0.0;
 			target.setDeltaMovement(target.getDeltaMovement().add(0.0, THROW_UP * Math.max(0.0, 1.0 - firm), 0.0));
-			target.hurtMarked = true;
+			target.needsSync = true;
 		}
 		return hit;
 	}
@@ -228,7 +228,7 @@ public class WitheredDemon extends Monster implements GeoEntity {
 			if (this.demon.swinging()) {
 				this.status++;
 				if (this.status == SWING_HIT && dist <= this.reach(target) && this.demon.level() instanceof ServerLevel level) {
-					this.demon.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+					this.demon.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 					this.demon.doHurtTarget(level, target);
 				}
 				if (this.status >= SWING_TICKS) {
