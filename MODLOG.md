@@ -14819,3 +14819,14 @@ Not tested in game: how each finish looks with its blow.
 
 - **Arsenal's Tab (`ToolbeltScreen`)**: Andy's pick, 2026-12-12: "sneak tab should be toolbelt, and tab should be stances. it should be quick to swap in combat". Holding Tab opens the stance wheel and Sneak + Tab the toolbelt. A tap of Tab now swaps back to the stance you were in before (however it changed: Tab, the arrow keys or the ] wheel), so two stances trade at a tap mid fight; with no earlier stance yet it flashes the current one. The wheels' hints, the Pocket Arsenal's description and the ] wheel's Toolbelt and Arsenal stances lines say so. Darktide users are unchanged.
 - Built; not played.
+
+## 0.33.96 (2026-12-13): Villages Unbound joins the pack (#3315)
+
+- **New in the pack**: Villages Unbound 1.0.1+mod, by HardWater and ATi (the team behind Epic Structures: Villages).
+  It adds villages to biomes that vanilla leaves empty, each built in its biome's style from vanilla blocks: jungle,
+  Nether, frozen ocean, mushroom island and old growth taiga so far. All rights reserved with modpack use invited, so it
+  is linked unchanged from Modrinth, like the Epic mods. It only adds to chunks nobody has visited yet.
+- Its villages should join Jaymo's Kingdoms' shared village pool, so they take turns at village spots with every other
+  mod's villages, and their bells found Kingdoms villages. The Nether villages are the pack's first Nether villages.
+- Not checked: the jar's contents (the cloud can't reach Modrinth's download server), so its structure ids, whether
+  they reach the shared pool and how often the Nether ones appear are unknown. Not played.
