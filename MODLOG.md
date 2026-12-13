@@ -14926,3 +14926,11 @@ Hover over an item or a menu hint and press T to pin its details. Descriptions w
 - **Home from deep space**: once the real land shows, a layer of soft clouds drifts slowly round home's ball, over the land and the ocean underneath, changing shape as it goes. It thickens when it's raining at home and most in a storm (home's weather is sent to players out in space). Clouds take the same day and night light as the land.
 - Classes: `HomeMapWeather` (new), `HomeMap`, `HomeMapClient`, `HighSkyClient`.
 - Built by the PR checks; not played. Unchecked: how much cover looks right in fair weather and in rain, and the drift speed.
+
+## 0.34.9 (2026-12-13): Sunset band on home from deep space (#3330)
+
+From deep space, a warm orange band now runs along home's line between day and night. It tints the land, the clouds over it and the blue air glow round its edge where that line crosses the rim. The old blue glow is kept everywhere else.
+
+Classes: HighSkyClient (`sunset`, used by the land, clouds and halo).
+
+Not tested in game: how wide and strong the band looks (SUNSET_WIDE and SUNSET_MOST are guesses), and that the band sits on the same line as the day/night shading.
