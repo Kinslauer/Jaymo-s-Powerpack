@@ -445,6 +445,8 @@ final class Routines {
 			|| Directions.guiding(v)
 			// (at a Hearthstead work spot or seat, or one of its village's moments)
 			|| HearthWork.busy(v) || HearthDays.busy(v)
+			// (sat indoors of an evening, or out of the rain: SpotLife)
+			|| SpotLife.busy(v)
 			// (carrying water, a dew cloth, snowmelt: WaterChores)
 			|| WaterChores.busy(v)
 			// (a tanner going the round of their yard: TannerWork)
