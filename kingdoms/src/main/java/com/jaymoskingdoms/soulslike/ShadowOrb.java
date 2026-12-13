@@ -19,8 +19,8 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A ball of shadow the Decaying King sprays (Soulslike Weaponry's {@code ShadowOrb}): it strikes for a little and leaves its
- * mark, withering by default. It can't hit the one who threw it.
+ * A ball of shadow the Decaying King and the Frenzied Shade spray (Soulslike Weaponry's {@code ShadowOrb}): it strikes for a
+ * little and leaves its mark, withering by default (none for the Shade's). It can't hit the one who threw it.
  */
 public class ShadowOrb extends AbstractHurtingProjectile implements GeoEntity {
 	static final float DAMAGE = 5.0F;
@@ -33,6 +33,7 @@ public class ShadowOrb extends AbstractHurtingProjectile implements GeoEntity {
 		super(type, level);
 	}
 
+	/** An orb from {@code owner}; a {@code null} mark leaves none. */
 	public ShadowOrb(Level level, LivingEntity owner, Vec3 dir, MobEffectInstance mark) {
 		super(Souls.SHADOW_ORB, owner, dir, level);
 		this.mark = mark;
@@ -78,7 +79,9 @@ public class ShadowOrb extends AbstractHurtingProjectile implements GeoEntity {
 	protected void onHitEntity(EntityHitResult hit) {
 		if (this.level() instanceof ServerLevel level && hit.getEntity() instanceof LivingEntity target && this.getOwner() instanceof LivingEntity) {
 			target.hurtServer(level, this.damageSources().indirectMagic(this, this.getOwner()), DAMAGE);
-			target.addEffect(new MobEffectInstance(this.mark), this.getOwner());
+			if (this.mark != null) {
+				target.addEffect(new MobEffectInstance(this.mark), this.getOwner());
+			}
 		}
 		super.onHitEntity(hit);
 	}

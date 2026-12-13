@@ -35,6 +35,9 @@ import net.minecraft.world.level.material.MapColor;
  * <li>The Decaying Kingdom ({@code worldgen/structure/decaying_kingdom}), a ruined hall of infused blackstone in the
  * Nether, and its lord the Decaying King ({@link DecayingKing}), asleep on his throne until a foe comes.</li>
  * <li>The Withered Demon ({@link WitheredDemon}), on the crimson forest's nylium.</li>
+ * <li>The Champion's Graves ({@code worldgen/structure/champions_graves}), sunk in the taiga, where the Old Champion's Remains
+ * ({@link OldChampion}) waits; when he falls, the Frenzied Shade ({@link FrenziedShade}) rises from him, hurling
+ * {@link Moonlight}.</li>
  * <li>The kingdom's stone: infused blackstone, its cracked kind, and crimson obsidian ({@link CrimsonObsidianBlock}).</li>
  * </ul>
  */
@@ -45,8 +48,12 @@ public final class Souls {
 	public static EntityType<DecayingKing> DECAYING_KING;
 	public static EntityType<WitheredDemon> WITHERED_DEMON;
 	public static EntityType<ShadowOrb> SHADOW_ORB;
+	public static EntityType<OldChampion> OLD_CHAMPION;
+	public static EntityType<FrenziedShade> FRENZIED_SHADE;
+	public static EntityType<Moonlight> MOONLIGHT, MOONLIGHT_WAVE;
 	public static Block INFUSED_BLACKSTONE, CRACKED_INFUSED_BLACKSTONE, CRIMSON_OBSIDIAN;
 	public static SoundEvent KING_IDLE, KING_HURT, KING_DEATH, DAWNBREAKER, DEMON_IDLE, DEMON_WALK, DEMON_HURT, DEMON_DEATH;
+	public static SoundEvent SWORD_HIT_SHIELD, POSTURE_BREAK, NIGHTFALL_SPAWN, MOONLIGHT_BIG, SHADE_IDLE, SHADE_HURT, SHADE_DEATH;
 
 	private Souls() {
 	}
@@ -60,12 +67,27 @@ public final class Souls {
 		DEMON_WALK = sound("withered_demon_walk");
 		DEMON_HURT = sound("withered_demon_hurt");
 		DEMON_DEATH = sound("withered_demon_death");
+		SWORD_HIT_SHIELD = sound("sword_hit_shield");
+		POSTURE_BREAK = sound("posture_break");
+		NIGHTFALL_SPAWN = sound("nightfall_spawn");
+		MOONLIGHT_BIG = sound("moonlight_big");
+		SHADE_IDLE = sound("frenzied_shade_idle");
+		SHADE_HURT = sound("frenzied_shade_hurt");
+		SHADE_DEATH = sound("frenzied_shade_death");
 
 		DECAYING_KING = Beasts.type("decaying_king", EntityType.Builder.of(DecayingKing::new, MobCategory.MONSTER).sized(3.0F, 6.0F).fireImmune()
 			.clientTrackingRange(10), DecayingKing.createAttributes());
 		WITHERED_DEMON = Beasts.type("withered_demon", EntityType.Builder.of(WitheredDemon::new, MobCategory.MONSTER).sized(0.9F, 2.0F).fireImmune()
 			.clientTrackingRange(8), WitheredDemon.createAttributes());
 		SHADOW_ORB = type("shadow_orb", EntityType.Builder.<ShadowOrb>of(ShadowOrb::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(4)
+			.updateInterval(2));
+		OLD_CHAMPION = Beasts.type("old_champion", EntityType.Builder.of(OldChampion::new, MobCategory.MONSTER).sized(1.5F, 3.0F)
+			.clientTrackingRange(10), OldChampion.createAttributes());
+		FRENZIED_SHADE = Beasts.type("frenzied_shade", EntityType.Builder.of(FrenziedShade::new, MobCategory.MONSTER).sized(1.5F, 3.5F).fireImmune()
+			.clientTrackingRange(10), FrenziedShade.createAttributes());
+		MOONLIGHT = type("moonlight", EntityType.Builder.<Moonlight>of(Moonlight::new, MobCategory.MISC).sized(2.0F, 1.0F).clientTrackingRange(4)
+			.updateInterval(2));
+		MOONLIGHT_WAVE = type("moonlight_wave", EntityType.Builder.<Moonlight>of(Moonlight::new, MobCategory.MISC).sized(1.0F, 3.0F).clientTrackingRange(4)
 			.updateInterval(2));
 
 		SpawnPlacements.register(WITHERED_DEMON, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WitheredDemon::canSpawn);
