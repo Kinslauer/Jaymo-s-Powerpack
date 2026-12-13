@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
  * attacks for each stance"; from the previews he picked a windup before the first blow of a string only, a breathing
  * idle, and the eleven stances of our own (Fiery's sword, rapier, greatsword and gauntlet keep theirs).
  *
- * <p>The blow itself stays Better Combat's: the windup is drawn over the first few ticks of a string's first swing
+ * <p>Better Combat keeps its own windup. Other strings use the first few ticks of their first swing
  * ({@link FieryAnimations}'s top layer), when it begins, so the hit lands when it always did; the recovery plays on the
  * stance's own layer once the swing is over, from the follow-through back into the stance; and once the stance has
  * stepped in and stands still, its breathing loop takes over.

@@ -26,8 +26,7 @@ final class FieryAnimations {
 	private static final Identifier LAYER = JaymosPowers.id("fiery_combat");
 	private static final int PRIORITY = 1150;
 	/**
-	 * (2026-12-12) The windup before a string's first blow ({@link StanceMotion}): drawn above Better Combat's attack layer
-	 * for its few ticks, then the swing under it shows through.
+	 * The windup before a string's first blow. Better Combat already keys its own opening frames.
 	 */
 	private static final Identifier WINDUP = JaymosPowers.id("fiery_windup");
 	private static final int WINDUP_PRIORITY = 3000;
@@ -73,6 +72,7 @@ final class FieryAnimations {
 				continue;
 			}
 			FieryCombatClient.Clip clip = player == minecraft.player && minecraft.options.getCameraType().isFirstPerson()
+				&& !FirstPersonCombatStance.bodyMelee(minecraft.player)
 				? null : FieryCombatClient.clip(player);
 			if (Objects.equals(layer.shown, clip)) {
 				continue;
@@ -112,6 +112,7 @@ final class FieryAnimations {
 	/** The windup's own layer: started when a string's first blow begins (after {@link #tick} has seen it), stopped after. */
 	private static void windup(Minecraft minecraft, AbstractClientPlayer player, Layer layer) {
 		FieryCombatClient.Clip clip = player == minecraft.player && minecraft.options.getCameraType().isFirstPerson()
+				|| com.jaymospowers.client.power.wind.CombatAnimCompat.attack(player) != null
 			? null : FieryCombatClient.windup(player);
 		if (Objects.equals(layer.shown, clip)) {
 			return;

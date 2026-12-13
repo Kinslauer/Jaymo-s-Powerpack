@@ -94,7 +94,9 @@ public final class FieryCombatClient {
 
 	/** Whether the old Java guard/stance should leave this player's model to the ported clip this frame. */
 	public static boolean overrides(Player player) {
-		return PAL && !(player == Minecraft.getInstance().player && Minecraft.getInstance().options.getCameraType().isFirstPerson())
+		Minecraft minecraft = Minecraft.getInstance();
+		return PAL && (player != minecraft.player || !minecraft.options.getCameraType().isFirstPerson()
+			|| FirstPersonCombatStance.bodyMelee(minecraft.player))
 			&& clip(player) != null;
 	}
 
@@ -178,6 +180,10 @@ public final class FieryCombatClient {
 			return null;
 		}
 		boolean guard = guarding(entity) || raised;
+		if (!guard && (ArmedPose.running(entity) || entity instanceof Player p && com.jaymospowers.core.Stance.low(p) && p.isCrouching())) {
+			StanceMotion.moved(entity);
+			return null;
+		}
 		boolean moving = entity.getDeltaMovement().horizontalDistanceSqr() > 0.0004;
 		boolean left = entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT;
 		String stance = stance(entity, weapon);

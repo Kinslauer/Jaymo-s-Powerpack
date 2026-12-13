@@ -62,6 +62,19 @@ public final class FirstPersonCombatStance {
 	private static float windShown;
 	private static float curX, curY, curZ, curPitch, curYaw, curRoll;
 
+	/** Use the same decision for the camera body's arms and the separate vanilla hands pass. */
+	public static boolean bodyMelee(LocalPlayer player) {
+		if (!FirstPersonCompat.bodyShown() || player.isUsingItem() && !player.isBlocking() || LedgeClient.active()
+			|| TaczFirstPerson.holdingGun(player) || com.jaymospowers.client.armory.BayonetClient.firstPersonClip(player)) {
+			return false;
+		}
+		if (com.jaymospowers.client.power.wind.CombatAnimCompat.attack(player) != null) {
+			return true;
+		}
+		return CombatStance.on(player) && FieryCombatClient.weapon(player) != null
+			&& !(player.getMainHandItem().getItem() instanceof ThrowingWeaponItem);
+	}
+
 	private FirstPersonCombatStance() {
 	}
 

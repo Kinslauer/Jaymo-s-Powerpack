@@ -19,6 +19,7 @@ import net.minecraft.world.entity.HumanoidArm;
  */
 public final class SwingElbows {
 	/** The folds (right, left; + brings the forearm forward), or null. */
+	private static final RenderStateDataKey<Boolean> ATTACK = RenderStateDataKey.create(() -> "jaymospowers:melee_attack");
 	private static final RenderStateDataKey<float[]> KEY = RenderStateDataKey.create(() -> "jaymospowers:swing_elbows");
 	/** Where an arm folds: this many pixels down it from the shoulder's pivot (tools/combat_trial/body.py: ELBOW). */
 	static final float ELBOW = 4.0F;
@@ -27,7 +28,13 @@ public final class SwingElbows {
 	}
 
 	public static void extract(Avatar entity, AvatarRenderState state) {
-		state.setData(KEY, CombatAnimCompat.elbows(entity));
+		boolean attacking = CombatAnimCompat.attack(entity) != null;
+		state.setData(ATTACK, attacking ? Boolean.TRUE : null);
+		state.setData(KEY, !attacking && (ArmedPose.running(entity) || entity.isCrouching()) ? null : CombatAnimCompat.elbows(entity));
+	}
+
+	public static boolean attacking(Object state) {
+		return state instanceof AvatarRenderState avatar && Boolean.TRUE.equals(avatar.getData(ATTACK));
 	}
 
 	/** Last thing before the model is drawn: the arms folded (put back straight by {@code KneeBend.restore}). */

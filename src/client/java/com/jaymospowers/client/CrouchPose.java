@@ -1,5 +1,6 @@
 package com.jaymospowers.client;
 
+import com.jaymospowers.client.combat.SwingElbows;
 import com.jaymospowers.core.Carry;
 import com.jaymospowers.core.Kneel;
 import com.jaymospowers.core.Stance;
@@ -63,7 +64,7 @@ public final class CrouchPose {
 	/** Arms out, and down onto the knee or back up (ticks). */
 	static final float READY_IN = 8.0F, KNEEL_IN = 7.0F, GET_UP = 5.0F;
 	/** Moving: how much lower than vanilla's crouch (blocks). On the knee: how far below vanilla's crouch the body sits. */
-	static final float LOW = 0.08F, SINK = 6.47F / 16.0F - 0.125F, HIP = 0.75F;
+	static final float LOW = 0.08F, SINK = 6.0F / 16.0F - 0.125F, HIP = 0.75F;
 	/** The arms out from the sides (radians), and a little forward. */
 	static final float ARMS_OUT = 0.55F, ARMS_FORWARD = -0.35F;
 	/** The sway with the stride: the body's twist and roll (radians at full walking speed), and how fast it goes against the stride. */
@@ -74,15 +75,17 @@ public final class CrouchPose {
 	 * On the knee: the front (right) thigh out level from the hip, the knee bent so the shin stands on the ground
 	 * (radians), and the back (left) leg trailing to the knee on the ground. Drawn while aiming and firing too.
 	 */
-	static final float FRONT_THIGH = -1.65F, FRONT_KNEE = 1.65F, BACK_LEG = 0.40F, BACK_KNEE = 1.09F;
+	static final float FRONT_THIGH = -Mth.HALF_PI, FRONT_KNEE = Mth.HALF_PI;
+	// Six pixels from hip to floor. Leave two for the thickness of the trailing shin below its centreline.
+	static final float BACK_LEG = 0.84107F, BACK_KNEE = Mth.HALF_PI - BACK_LEG;
 	/** (0.21.38) The legs turned a little out (radians): the front one, the back one. */
-	static final float FRONT_OUT = 0.12F, BACK_OUT = -0.08F;
+	static final float FRONT_OUT = 0.16F, BACK_OUT = 0.12F;
 	/**
 	 * (0.21.38) The arms on the knee for each {@link Style} (radians, xRot / yRot / zRot, the main hand's then the other's,
 	 * for a right-handed body; mirrored for a left-handed one), and how far the weapon is turned in the main hand (degrees,
 	 * + toward the ground). Solved on the model's preview so the blade stands straight with its point on the ground.
 	 */
-	static final float[] EMPTY_MAIN = {-0.25F, 0.0F, 0.12F}, EMPTY_OFF = {-0.75F, 0.25F, -0.05F};
+	static final float[] EMPTY_MAIN = {-0.64F, -0.24F, 0.08F}, EMPTY_OFF = {-0.16F, 0.0F, -0.16F};
 	static final float[] PLANT_MAIN = {-1.13F, -0.53F, -0.01F}, PLANT_OFF = {-1.85F, 0.55F, 0.0F};
 	static final float[] UPRIGHT_MAIN = {-0.55F, 0.0F, 0.18F};
 	static final float[] BOW_MAIN = {-0.75F, -0.15F, 0.05F}, BOW_OFF = {-0.95F, 0.55F, 0.0F};
@@ -227,11 +230,6 @@ public final class CrouchPose {
 			state.setData(KEY, null);
 			return;
 		}
-		if (kneel && com.jaymospowers.client.compat.TakeASeatPoses.kneeling(entity)) {
-			// Take a Seat's kneel has the whole body (Andy: "change the kneel animation to theirs")
-			state.setData(KEY, null);
-			return;
-		}
 		// (0.21.38) the hands' pose on the knee, by what's held (only looked up while kneeling)
 		Style style = track.kneel > 0.0F ? Style.of(entity.getMainHandItem()) : Style.EMPTY;
 		state.setData(KEY, new Crouch(smooth(track.ready), smooth(track.kneel), state.walkAnimationPos, state.walkAnimationSpeed,
@@ -274,12 +272,10 @@ public final class CrouchPose {
 			}
 			return;
 		}
-		if (!state.isCrouching) {
-			poseStack.translate(0.0F, -drop * c.bend(), 0.0F);
-			return;
-		}
-		poseStack.translate(0.0F, drop * (1.0F - c.bend()), 0.0F);
-		poseStack.translate(0.0F, -(LOW * c.ready() + LOW_DROP * c.low()) * (1.0F - c.kneel()) - SINK * c.kneel(), 0.0F);
+		// Keep the hip and leg blends together even after vanilla has already switched back to standing.
+		float low = drop * c.bend() + LOW * c.ready() + LOW_DROP * c.low();
+		float sink = Mth.lerp(c.kneel(), low, drop + SINK);
+		poseStack.translate(0.0F, (state.isCrouching ? drop : 0.0F) - sink, 0.0F);
 		if (c.kneel() > 0.0F) {
 			poseStack.translate(0.0F, HIP, 0.0F);
 			poseStack.rotate(Axis.XP.rotationDegrees(-KNEEL_LEAN * c.kneel()));
@@ -296,7 +292,7 @@ public final class CrouchPose {
 		}
 		AvatarRenderState state = (AvatarRenderState) renderState;
 		HumanoidModel<?> h = (HumanoidModel<?>) model;
-		boolean armsFree = !state.isUsingItem && state.swingAnimation <= 0.0F && free(state.rightArmPose) && free(state.leftArmPose);
+		boolean armsFree = !SwingElbows.attacking(state) && !state.isUsingItem && state.swingAnimation <= 0.0F && free(state.rightArmPose) && free(state.leftArmPose);
 		float walk = (1.0F - c.kneel()) * c.ready();
 		if (walk > 0.0F) {
 			// the sway: the shoulders roll and twist against the stride
@@ -312,7 +308,8 @@ public final class CrouchPose {
 			}
 		}
 		float k = c.kneel();
-		float low = c.low() * (1.0F - k);
+		// Start each knee transition from the full low stride. kneelLimbs blends these angles once.
+		float low = c.low();
 		if (low > 0.0F) {
 			// the low crouch: thighs forward, stepping through a full slow stride (0.18.85: a Skyrim sneak; it was half
 			// vanilla's, too small at a sneak's pace to see), knees bent at bendKnee
@@ -320,8 +317,9 @@ public final class CrouchPose {
 			h.rightLeg.xRot = Mth.lerp(low, h.rightLeg.xRot, -LOW_THIGH + swing);
 			h.leftLeg.xRot = Mth.lerp(low, h.leftLeg.xRot, -LOW_THIGH - swing);
 			// (0.19.30) leaning forward over the knees, eyes still ahead
-			PoseBlend.bend(h, LOW_LEAN * low, 0.0F, 0.0F, 0.0F, 0.0F);
-			h.head.xRot -= LOW_LEAN * low;
+			float lean = LOW_LEAN * low * (1.0F - k);
+			PoseBlend.bend(h, lean, 0.0F, 0.0F, 0.0F, 0.0F);
+			h.head.xRot -= lean;
 		}
 		if (k <= 0.0F) {
 			return;
@@ -335,7 +333,7 @@ public final class CrouchPose {
 	 * ({@link MeditatePose}), which blends on from here.
 	 */
 	static void kneelLimbs(HumanoidModel<?> h, AvatarRenderState state, Style style, boolean offFree, float k) {
-		boolean armsFree = !state.isUsingItem && state.swingAnimation <= 0.0F && free(state.rightArmPose) && free(state.leftArmPose);
+		boolean armsFree = !SwingElbows.attacking(state) && !state.isUsingItem && state.swingAnimation <= 0.0F && free(state.rightArmPose) && free(state.leftArmPose);
 		// up out of vanilla's crouch: the body upright, the parts back where they stand
 		float pitch = KNEEL_LEAN * Mth.DEG_TO_RAD;
 		h.body.xRot = Mth.lerp(k, h.body.xRot, 0.0F);
@@ -347,7 +345,7 @@ public final class CrouchPose {
 		h.leftLeg.y = Mth.lerp(k, h.leftLeg.y, 12.0F);
 		h.rightLeg.z = Mth.lerp(k, h.rightLeg.z, 0.0F);
 		h.leftLeg.z = Mth.lerp(k, h.leftLeg.z, 0.0F);
-		// right thigh out ahead (a touch above level), bent at the knee (KneeBend) down to the planted foot; the left knee
+		// right thigh level, bent at the knee (KneeBend) down to the planted foot; the left knee
 		// down behind the hip, its shin flat along the ground (0.21.38)
 		blend(h.rightLeg, FRONT_THIGH - pitch, FRONT_OUT, 0.0F, k);
 		blend(h.leftLeg, BACK_LEG - pitch, BACK_OUT, 0.0F, k);
@@ -373,10 +371,11 @@ public final class CrouchPose {
 			float lean = style == Style.EMPTY ? 0.0F : pitch;
 			blend(main, mainPose[0] - lean, mainPose[1] * side, mainPose[2] * side, k);
 			blend(off, offPose[0] - lean, offPose[1] * side, offPose[2] * side, k);
-		} else {
+		} else if (!SwingElbows.attacking(state)) {
 			// (aiming or swinging from the knee: the arms are vanilla's, only no longer crouched)
-			h.rightArm.xRot -= 0.4F * k;
-			h.leftArm.xRot -= 0.4F * k;
+			float undo = V_ARMS * k * bendShown(state.id);
+			h.rightArm.xRot -= undo;
+			h.leftArm.xRot -= undo;
 		}
 	}
 
@@ -423,9 +422,11 @@ public final class CrouchPose {
 		// (0.18.85) and more as the leg comes through, lifting the foot off the ground
 		float lift = Mth.sin(c.pos() * STRIDE_BEAT) * LOW_LIFT * stride(c) * low;
 		// (0.19.30) each foot on the ground wherever its thigh is (or lifted, coming through)
-		float right = Mth.lerp(c.kneel(), groundKnee(-h.rightLeg.xRot) * c.low() + Math.max(0.0F, lift), FRONT_KNEE);
+		// Use the starting stride, not the thigh already swinging back across vertical to kneel.
+		float swing = Mth.cos(c.pos() * STRIDE_BEAT) * LOW_STRIDE * stride(c);
+		float right = groundKnee(LOW_THIGH - swing) * low + Math.max(0.0F, lift) + FRONT_KNEE * c.kneel();
 		// (0.21.28) and on the knee, the left shin laid flat behind (KneelLegs)
-		float left = groundKnee(-h.leftLeg.xRot) * low + Math.max(0.0F, -lift) + BACK_KNEE * c.kneel();
+		float left = groundKnee(LOW_THIGH + swing) * low + Math.max(0.0F, -lift) + BACK_KNEE * c.kneel();
 		if (right > 0.0F) {
 			KneeBend.bend(h.rightLeg, right);
 		}
@@ -440,7 +441,7 @@ public final class CrouchPose {
 	 * Not while the arms are busy (aiming, drawing, swinging), when they're vanilla's.
 	 */
 	public static void grip(Object renderState, net.minecraft.world.entity.HumanoidArm arm, PoseStack poseStack) {
-		if (!(renderState instanceof AvatarRenderState state) || arm != state.mainArm || state.deathTime > 0.0F) {
+		if (!(renderState instanceof AvatarRenderState state) || arm != state.mainArm || state.deathTime > 0.0F || SwingElbows.attacking(state)) {
 			return;
 		}
 		MeditatePose.State sit = state.getData(MeditatePose.KEY);
@@ -451,9 +452,6 @@ public final class CrouchPose {
 				&& free(state.leftArmPose)) {
 				poseStack.rotateDegrees(Axis.XP, -gripDegrees(sit.style()) * k);
 			}
-			return;
-		}
-		if (!state.isCrouching) {
 			return;
 		}
 		Crouch c = state.getData(KEY);
@@ -478,7 +476,7 @@ public final class CrouchPose {
 
 	/** The crouch to lay over this model, or null when it isn't a crouching body or another full-body pose has it. */
 	private static Crouch posed(Model<?> model, Object renderState) {
-		if (!(renderState instanceof AvatarRenderState state) || !(model instanceof HumanoidModel<?>) || state.deathTime > 0.0F || !state.isCrouching) {
+		if (!(renderState instanceof AvatarRenderState state) || !(model instanceof HumanoidModel<?>) || state.deathTime > 0.0F) {
 			return null;
 		}
 		Crouch c = state.getData(KEY);
