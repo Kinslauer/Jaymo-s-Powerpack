@@ -341,7 +341,9 @@ final class WorkScenes {
 			// (dawdling in working hours: off to work, unless they've somewhere to be already)
 			if (s == null && !Routines.busy(v) && !TownWork.nothingToDo(v) && v.position().distanceToSqr(Vec3.atCenterOf(site)) < TO_WORK * TO_WORK
 				&& !v.getBrain().hasMemoryValue(MemoryModuleType.WALK_TARGET)) {
-				BehaviorUtils.setWalkAndLookTargetMemories(v, site, (float) WALK, 1);
+				// (to the spot kept for their trade by the job site, if the building marks one: Spots)
+				BlockPos spot = Spots.workSpot(level, v, site, START_AT);
+				BehaviorUtils.setWalkAndLookTargetMemories(v, spot != null ? spot : site, (float) WALK, spot != null ? 0 : 1);
 			}
 			return;
 		}

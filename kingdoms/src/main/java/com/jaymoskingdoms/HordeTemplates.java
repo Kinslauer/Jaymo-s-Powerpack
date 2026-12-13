@@ -95,6 +95,10 @@ final class HordeTemplates {
 		for (Blueprint.Placement pl : blueprint.blocks()) {
 			lowered.add(new Blueprint.Placement(pl.offset().offset(0, -1, 0), pl.state()));
 		}
-		return new Blueprint(blueprint.id(), blueprint.width(), blueprint.depth(), blueprint.height(), List.copyOf(lowered));
+		List<Blueprint.Spot> spots = new ArrayList<>();
+		for (Blueprint.Spot spot : blueprint.spots()) {
+			spots.add(new Blueprint.Spot(spot.offset().offset(0, -1, 0), spot.role(), spot.facing()));
+		}
+		return new Blueprint(blueprint.id(), blueprint.width(), blueprint.depth(), blueprint.height(), List.copyOf(lowered), List.copyOf(spots));
 	}
 }
