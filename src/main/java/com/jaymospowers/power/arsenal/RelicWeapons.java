@@ -65,8 +65,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Echo Cleaver</b> (ancient cities): right click lets out a warden's sonic boom along your sight.</li>
  * <li><b>Tidebreaker</b> (shipwrecks, buried treasure, ocean ruins): cuts harder in water or rain; right click hurls you
  * forward in a spinning riptide.</li>
- * <li><b>Sunfang</b> (desert and jungle temples): sets what it cuts alight; right click blasts a cone of scouring sand;
- * sneak + right click throws it spinning: it hangs on the first foe it strikes, cutting every few ticks for
+ * <li><b>Sunfang</b> (desert and jungle temples): sets what it cuts alight; its art blasts a cone of scouring sand;
+ * thrown (F + left click in the Close stance) it goes spinning: it hangs on the first foe it strikes, cutting every few ticks for
  * {@link #SPIN_GRIND} ticks (longer while you keep Sneak held), then comes back to the hand through a rift
  * ({@link #spin}; stylish combat, Andy's pick for the spinning throw).</li>
  * <li><b>The Long Vigil</b> (nowhere but in the fortress knight's hand; Kingdoms' {@code nether.FortressKnight}): a
@@ -80,7 +80,8 @@ import org.jspecify.annotations.Nullable;
  * <b>Their arts</b> (Andy, 2026-12-02: "all weapon abilities should only be accessible through sword master", the melee
  * one of the Arsenal's four stances): every relic's art, and the Grand Shield's throwback, answer only an Arsenal in the
  * Close stance ({@link ArsenalLeaning}); their gifts on a hit (life drawn, fire, wither, chill) are anyone's. The arts
- * come on the guard key (F, the one stance button, {@link #art}); in Close, right click raises the guard instead.
+ * come on F + right click ({@link #art}, from {@link ArsenalClose}, where a blade that isn't a relic spins instead); F
+ * itself is the guard in Close (Andy, 2026-12-12), and right click alone raises it too.
  */
 public final class RelicWeapons {
 	/** Sunfang's spinning throw: how fast it leaves the hand, what it deals, how long it grinds, and its cooldown (ticks). */
@@ -92,7 +93,7 @@ public final class RelicWeapons {
 		return ArsenalLeaning.close(player);
 	}
 
-	/** The hand holding a relic with an art for F (not the Grand Shield, raised on F like any shield), main hand first. */
+	/** The hand holding a relic with an art (not the Grand Shield, raised on F like any shield), main hand first. */
 	static @Nullable InteractionHand artHand(Player player) {
 		for (InteractionHand hand : InteractionHand.values()) {
 			if (player.getItemInHand(hand).getItem() instanceof Relic) {
@@ -102,13 +103,27 @@ public final class RelicWeapons {
 		return null;
 	}
 
-	/** The guard key in the Close stance ({@link ArsenalLeaning#guardPressed}): the held relic's art; Sneak + F throws Sunfang. */
-	static void art(ServerPlayer player) {
+	/** F + right click in the Close stance ({@link ArsenalClose#kick}): the held relic's art. False with no relic that has one in hand. */
+	static boolean art(ServerPlayer player) {
 		InteractionHand hand = artHand(player);
 		if (hand == null || !arts(player) || !(player.getItemInHand(hand).getItem() instanceof Relic relic)) {
-			return;
+			return false;
 		}
 		relic.art(player.level(), player, hand);
+		return true;
+	}
+
+	/** Whether {@code stack} is Sunfang, thrown spinning in the Close stance ({@link #throwSunfang}). */
+	static boolean sunfang(ItemStack stack) {
+		return stack.getItem() instanceof Relic relic && relic.kind == Kind.SUNFANG;
+	}
+
+	/** F + left click in the Close stance with Sunfang in the main hand ({@link ArsenalClose#tap}): thrown spinning, unless it's cooling. */
+	static void throwSunfang(ServerPlayer player) {
+		if (!arts(player) || !sunfang(player.getMainHandItem()) || player.getCooldowns().isOnCooldown(player.getMainHandItem())) {
+			return;
+		}
+		Relic.spin(player.level(), player, InteractionHand.MAIN_HAND);
 	}
 
 	public enum Kind { SOUL_SABER, GRAND_SHIELD, VOIDREAVER, ECHO_CLEAVER, TIDEBREAKER, SUNFANG, LONG_VIGIL, RIMECLAW }
@@ -356,7 +371,7 @@ public final class RelicWeapons {
 
 		@Override
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
-			// the art is on the guard key (the one stance button), and in the Close stance right click raises the guard
+			// the art is on F + right click in the Close stance (ArsenalClose), and right click alone raises the guard there
 			// (GuardKeyClient); anyone else is told where the art is
 			if (player instanceof ServerPlayer serverPlayer && !arts(serverPlayer) && !player.getCooldowns().isOnCooldown(player.getItemInHand(hand))) {
 				serverPlayer.sendOverlayMessage(Component.translatable("message.jaymospowers.relic.no_arts", Component.keybind("key.jaymospowers.guard"))
@@ -369,10 +384,6 @@ public final class RelicWeapons {
 		void art(ServerLevel server, ServerPlayer player, InteractionHand hand) {
 			ItemStack stack = player.getItemInHand(hand);
 			if (player.getCooldowns().isOnCooldown(stack)) {
-				return;
-			}
-			if (this.kind == Kind.SUNFANG && player.isShiftKeyDown()) {
-				spin(server, player, hand);
 				return;
 			}
 			int cooldown = switch (this.kind) {
@@ -485,7 +496,7 @@ public final class RelicWeapons {
 		}
 
 		/** Sunfang thrown spinning: out of the hand, it hangs on the first foe it strikes and comes back through a rift. */
-		private static boolean spin(ServerLevel level, ServerPlayer player, InteractionHand hand) {
+		static boolean spin(ServerLevel level, ServerPlayer player, InteractionHand hand) {
 			ItemStack blade = player.getItemInHand(hand);
 			ItemStack thrownStack = blade.copyWithCount(1);
 			player.getCooldowns().addCooldown(blade, SPIN_COOLDOWN);
