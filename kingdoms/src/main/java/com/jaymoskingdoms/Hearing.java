@@ -622,7 +622,10 @@ public final class Hearing {
 		Vec3 from = shot.position();
 		UUID who = owner instanceof ServerPlayer ? owner.getUUID() : null;
 		SHOTS.put(shot, new Shot(from, who));
-		noise(level, from, owner instanceof LivingEntity shooter && suppressed(shooter.getMainHandItem()) ? SUPPRESSED : SHOT, who, Kind.SHOT);
+		boolean quiet = owner instanceof LivingEntity shooter && suppressed(shooter.getMainHandItem());
+		noise(level, from, quiet ? SUPPRESSED : SHOT, who, Kind.SHOT);
+		// (Uproar) villagers who hear it run, guards come
+		Uproar.shot(level, from, quiet, owner);
 	}
 
 	/** {@code shot} struck at {@code at}: if far enough from the muzzle, a noise there (next tick). */

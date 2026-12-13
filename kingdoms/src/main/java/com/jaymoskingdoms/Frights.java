@@ -644,10 +644,15 @@ public final class Frights {
 	 * stands its ground ({@link BlastFright#standsGround}).
 	 */
 	static void blast(ServerLevel level, Vec3 at) {
+		blast(level, at, BlastFright.HEAR);
+	}
+
+	/** The same for a loud noise heard {@code hear} blocks ({@link Uproar}: a gunshot, a monster's roar, a crash). */
+	static void blast(ServerLevel level, Vec3 at, double hear) {
 		long now = level.getGameTime();
-		double most = BlastFright.HEAR * 1.5;
+		double most = hear * 1.5;
 		for (Villager v : level.getEntitiesOfClass(Villager.class, new AABB(at, at).inflate(most), Villager::isAlive)) {
-			double range = Temperaments.frightRange(v, BlastFright.HEAR);
+			double range = Temperaments.frightRange(v, hear);
 			if (v.distanceToSqr(at) > range * range || BlastFright.standsGround(v)) {
 				continue;
 			}
