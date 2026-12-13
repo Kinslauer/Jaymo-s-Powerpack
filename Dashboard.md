@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-13 08:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-13 09:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,6 +21,7 @@ Nothing stuck.
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #3367 ] wheel: picked abilities keep their holds and Sneak (Powers, Kingdoms, 2026-12-13)
+- [ ] #3365 The launcher is Shift + attack, buffered (Powers, Kingdoms, 2026-12-13)
 - [ ] #3363 hang small animals by the tail: click to shake, hold to kill (Powers, Kitchen, 2026-12-13)
 - [ ] #3362 nanite swarm mends lost limbs, the cubes building them back (Powers, 2026-12-13)
 - [ ] #3360 Reincarnate goes black, then into the light (Powers, 2026-12-13)
@@ -28,9 +29,12 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3358 A great hall where a wealthy court feasts with its jester, and townhouses and guardhouses by the 5x5 method (Kingdoms, 2026-12-13)
 - [ ] #3357 Tie hair reads Untie hair while your hair is tied (Powers, Kingdoms, Kitchen, 2026-12-13)
 - [ ] #3356 Gas lamps in the steam towns (Kingdoms, 2026-12-13)
+- [ ] #3354 Steam tinkers sell brass implants; the Tinkerer's notebook builds them (Kingdoms, 2026-12-13)
 - [ ] #3353 Smiths fit brass implants for coin; Steady Nerves perk (Kingdoms, 2026-12-13)
 - [ ] #3352 Buildings by the 5x5 method: a tavern with a back kitchen and a butcher's house with real rooms (Kingdoms, 2026-12-13)
+- [ ] #3351 Skeletons inside humanoid bodies, shown through flesh chunks, stumps and severed parts (Powers, Kingdoms, Kitchen, 2026-12-13)
 - [ ] #3350 Escapement: the world runs slow round you (Powers, Kingdoms, 2026-12-13)
+- [ ] #3349 Tuning key: jams golems, guns and airships (Powers, Kingdoms, 2026-12-13)
 - [ ] #3348 Spring blades: an arm implant you fight with (Powers, Kingdoms, 2026-12-13)
 - [ ] #3347 Spots: places kept in buildings for cooks, butchers, barkeeps, bards and anyone sitting down indoors (Kingdoms, 2026-12-13)
 - [ ] #3346 Brass eyepiece: lens on the skill bar (Powers, Kingdoms, 2026-12-13)
@@ -50,6 +54,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3330 Sunset band on home from deep space (Powers, 2026-12-13)
 - [ ] #3329 clouds over home from deep space (Powers, 2026-12-13)
 - [ ] #3328 home's lights stand on real towns (Powers, 2026-12-13)
+- [ ] #3324 smoother frames with MCA - pose check no longer throws every frame (Powers, Kitchen, 2026-12-13)
 - [ ] #3323 home's map shows explored land (Powers, 2026-12-13)
 - [ ] #3322 home's real land from deep space (Powers, 2026-12-13)
 - [ ] #3321 wounds: villagers see a player through the bleed-out coma (Powers, 2026-12-13)
@@ -75,12 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3299 Lead foot switching (Hellish Quart pick) (Powers, Kitchen, 2026-12-12)
 - [ ] #3298 Hellish Quart picks: skilled duellists circle on the way in (Kingdoms, 2026-12-12)
 - [ ] #3297 Hellish Quart picks: weapon finishes from the grapple (Powers, Kitchen, 2026-12-12)
-- [ ] #3296 Hellish Quart picks: the wrist cut, the hanging blow, fighting manners (Powers, Kitchen, 2026-12-12)
-- [ ] #3295 Hellish Quart picks: step blows, the feint step, close blows (Powers, Kingdoms, Kitchen, 2026-12-12)
-- [ ] #3294 Hellish Quart picks: the long guard, the hanging guard, the thrust parry (Powers, Kitchen, 2026-12-12)
-- [ ] #3293 Katana stances: Iai draws and Kendo (Powers, Kingdoms, 2026-12-12)
-- [ ] #3292 Stealth kills for bows, crossbows, guns, flails, whips, claws and knuckles (Tools of the Trade) (Powers, 2026-12-12)
-- …and 1444 older ones.
+- …and 1449 older ones.
 
 ## Health
 
