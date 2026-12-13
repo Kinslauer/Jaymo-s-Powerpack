@@ -92,6 +92,8 @@ public final class MobRagdolls {
 	}
 
 	private static final Map<Mob, Limp> LIMPS = new WeakHashMap<>();
+	/** Mobs already logged as unable to go limp in someone's hands ({@link GrabDebug}): once each, not every tick of the hold. */
+	private static final Map<Mob, Boolean> REFUSED_SAID = new WeakHashMap<>();
 	/** The game tick each mob that got up may be knocked limp again from. */
 	private static final Map<Mob, Long> READY_AT = new WeakHashMap<>();
 	/** Whether the ragdolls here run at all (not with Ragdollified Reactions, which does its own). */
@@ -332,6 +334,12 @@ public final class MobRagdolls {
 			// allow grabbing even right after getting up (during getup cooldown)
 			READY_AT.remove(mob);
 			if (isLimp(mob) || !may(mob)) {
+				if (!REFUSED_SAID.containsKey(mob)) {
+					REFUSED_SAID.put(mob, Boolean.TRUE);
+					GrabDebug.LOG.info("[grab] server: {} can't go limp in the hands at {}: marked limp but no body {}, may go limp {}, "
+						+ "water {}, downed {}", GrabDebug.who(mob), GrabDebug.at(mob.position()), isLimp(mob), may(mob), mob.isInWater(),
+						mob.entityTags().contains(DOWNED_TAG));
+				}
 				return false;
 			}
 			if (mob.isPassenger()) {
@@ -354,6 +362,9 @@ public final class MobRagdolls {
 				GrabDebug.at(lx, ly, lz), GrabDebug.blocks(mob.position().distanceTo(new Vec3(hx, hy, hz))), rig.shape, both);
 		} else if (!limp.gripped) {
 			// already ragdolling on the ground: wake and pull cleanly into the hands instead of fighting residual slide
+			GrabDebug.LOG.info("[grab] server: {} picked up already limp at {}, {} blocks from the hands", GrabDebug.who(mob),
+				GrabDebug.at(mob.position()), GrabDebug.blocks(mob.position().distanceTo(new Vec3(both ? (rx + lx) * 0.5 : rx,
+				both ? (ry + ly) * 0.5 : ry, both ? (rz + lz) * 0.5 : rz))));
 			limp.body.wake();
 			limp.body.setSpeed(0.0, 0.0, 0.0);
 			double[] mid = limp.body.middle();
