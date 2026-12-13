@@ -347,7 +347,6 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// boxing: held punches, shadowboxing, the blur and the style's HUD (lost in a merge, put back)
 		com.jaymospowers.client.boxing.BoxingClient.init();
 		com.jaymospowers.client.divine.DivineSenseClient.init();
-		com.jaymospowers.client.combat.TakedownClient.init();
 		SneakZoom.init();
 		com.jaymospowers.client.stamina.FeathersHud.init();
 		com.jaymospowers.client.combat.BlowTooltips.init();
