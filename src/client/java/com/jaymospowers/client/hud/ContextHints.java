@@ -143,6 +143,10 @@ public final class ContextHints {
 			if (Finishers.chokeable(player, body)) {
 				list.add(line(HOLD + TONE + TAKEDOWN, "jaymospowers.context.stealth_takedown", "key.sneak", "key.attack"));
 			} else if (Finishers.stealthKillable(player, body)) {
+				if (Finishers.canChoke(player, body)) {
+					// (2026-12-13) with Quiet Word and a weapon in hand the hold asks: the choke hold (turn left) or the kill
+					list.add(line(HOLD + TONE + TAKEDOWN, "jaymospowers.context.stealth_takedown", "key.sneak", "key.attack"));
+				}
 				list.add(line(HOLD + TONE + KILL, "jaymospowers.context.stealth_kill", "key.sneak", "key.attack"));
 			}
 		}

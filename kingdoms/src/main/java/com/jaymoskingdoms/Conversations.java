@@ -769,6 +769,13 @@ public final class Conversations {
 		if (mob.getBrain().checkMemory(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED)) {
 			mob.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
 		}
+		if (Questioning.heldFromBehind(player, mob)) {
+			// (2026-12-13) held in a choke hold from behind: they can't turn to look at you (Powers keeps them facing away)
+			if (mob.getBrain().checkMemory(MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED)) {
+				mob.getBrain().eraseMemory(MemoryModuleType.LOOK_TARGET);
+			}
+			return;
+		}
 		if (mob.getBrain().checkMemory(MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED)) {
 			mob.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(player, true));
 		}

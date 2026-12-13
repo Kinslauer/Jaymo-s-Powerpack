@@ -195,6 +195,12 @@ public final class Finishers {
 	public static final int QUESTION_TICKS = 20 * 60;
 	static final int QUESTION_OPEN = 10;
 	/**
+	 * (2026-12-13: "npc's will notice a bow isnt a threat that close and turn on you during the interrogation") A bow drawn
+	 * in the choke hold can't be loosed at the head it's pressed to: this many ticks into the questioning they see it,
+	 * throw you off and go for you. A crossbow or a gun is a threat at any range, and holds them.
+	 */
+	static final int BOW_NO_THREAT = 50;
+	/**
 	 * (0.18.97) Kingdoms' perks that let you question the downed (any one): Strength's Rough Questions, Stealth's Quiet Word,
 	 * Will's Interrogation. Andy: "it should be early on the tree, and available in stealth and strength as well".
 	 */
@@ -618,6 +624,8 @@ public final class Finishers {
 		long start;
 		/** (0.18.97) When the choice (question or kill) was put to them, or -1 while the hold still fills. */
 		long choosing = -1L;
+		/** The choice was put on one on their feet, taken from behind with a weapon in hand: the choke hold, or the stealth kill. */
+		boolean fromBehind;
 
 		Hold(LivingEntity body, long start) {
 			this.body = body;
@@ -1012,7 +1020,9 @@ public final class Finishers {
 
 	/** How far {@code kind} reaches from what it aims at (blocks): where its executioner stands. */
 	public static float reach(Kind kind) {
-		return kind.drop() ? DROP_REACH : kind.sleeper() ? SLEEPER_REACH : kind.stealth() ? STEALTH_REACH : kind.standing() ? STANDING_REACH : REACH;
+		// (the choke hold is close behind them, as a stealth kill is)
+		return kind.drop() ? DROP_REACH : kind.sleeper() ? SLEEPER_REACH : kind.stealth() || kind == Kind.Q_CHOKE ? STEALTH_REACH
+			: kind.standing() ? STANDING_REACH : REACH;
 	}
 
 	/** What {@code kind} is done to on {@code body}: the head for the moves at the head (a neck snap, a rock, a stomp...), else their middle. */
@@ -1067,6 +1077,11 @@ public final class Finishers {
 		}
 		if (off < 1.0E-3) {
 			from = Vec3.directionFromRotation(0.0F, player.getYRot()).reverse();
+		}
+		if (kind == Kind.Q_CHOKE) {
+			// (2026-12-13) the choke hold is taken from straight behind them, pressed against their back (the side you came
+			// from could leave you stood off at their shoulder, a step away)
+			from = Vec3.directionFromRotation(0.0F, body.yBodyRot).reverse();
 		}
 		from = new Vec3(from.x, 0.0, from.z).normalize();
 		double[] floors = {player.getY(), body.getY()};
@@ -1162,6 +1177,19 @@ public final class Finishers {
 		}
 		net.minecraft.world.phys.AABB under = new net.minecraft.world.phys.AABB(box.minX, box.minY - 0.1, box.minZ, box.maxX, box.minY, box.maxZ);
 		return !level.noCollision(player, under);
+	}
+
+	/** Turns {@code body} to face straight away from {@code from}, head and all (one held from behind). */
+	static void faceAway(LivingEntity body, Entity from) {
+		double dx = body.getX() - from.getX(), dz = body.getZ() - from.getZ();
+		if (dx * dx + dz * dz < 1.0E-6) {
+			return;
+		}
+		float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
+		body.setYRot(yaw);
+		body.yBodyRot = yaw;
+		body.setYHeadRot(yaw);
+		body.setXRot(0.0F);
 	}
 
 	/** Turns {@code player} where it stands to face {@code at}. */
@@ -1362,6 +1390,22 @@ public final class Finishers {
 				if (kind != null && asleep(hold.body)) {
 					// asleep: the same kill, played leant over them where they lie
 					kind = kind.asleep();
+				}
+				if (held >= COMMIT_TICKS && kind != null && !kind.sleeper() && hold.choosing < 0L && canChoke(player, hold.body)) {
+					// (2026-12-13) Quiet Word with a weapon in hand: question them in the choke hold (the blade at the throat,
+					// the gun to the head) or kill them, the same turn left or right as over someone down
+					hold.choosing = now;
+					hold.fromBehind = true;
+					ServerPlayNetworking.send(player, new Choose(hold.body.getId()));
+					continue;
+				}
+				if (hold.choosing >= 0L) {
+					if (now - hold.choosing > CHOOSE_TICKS) {
+						// (you thought better of it)
+						it.remove();
+						ServerPlayNetworking.send(player, new Choose(-1));
+					}
+					continue;
 				}
 				if (held >= COMMIT_TICKS && kind != null) {
 					it.remove();
@@ -1650,12 +1694,18 @@ public final class Finishers {
 	 * them. (Also asked on the client, so the hold doesn't swing at them.)
 	 */
 	public static boolean chokeable(Player player, Entity entity) {
+		// (a weapon in hand, or Silent Snap's bare hands, makes it the choice: the choke hold or the stealth kill, below)
+		return canChoke(player, entity) && stealthKind(player) == null;
+	}
+
+	/**
+	 * (2026-12-13) Quiet Word's choke hold could be put on {@code entity}, whatever is in hand: one who talks, on their feet,
+	 * and {@code player} has Quiet Word and stands behind them. With a weapon (or Silent Snap) the hold asks first: question
+	 * them in it, or the stealth kill ({@code Hold#fromBehind}).
+	 */
+	public static boolean canChoke(Player player, Entity entity) {
 		if (!(entity instanceof LivingEntity body) || body instanceof Player || !body.isAlive() || helpless(body) || targeted(body) || Carry.isCarried(body)
 			|| asleep(body) || !KingdomsQuestioning.questionable(body) || !questionPerk(player, QUIET_PERK)) {
-			return false;
-		}
-		// (a weapon in hand makes it the stealth kill: the choke hold is the empty hand's, Silent Snap's too)
-		if (!player.getMainHandItem().isEmpty() && stealthKind(player) != null) {
 			return false;
 		}
 		return behind(player, body);
@@ -1796,7 +1846,25 @@ public final class Finishers {
 	private static void picked(ServerPlayer player, int target, boolean question) {
 		Hold hold = HOLDING.get(player.getUUID());
 		if (hold == null || hold.choosing < 0L || hold.body.getId() != target || !(player.level() instanceof ServerLevel level)
-			|| !hold.body.isAlive() || !finishable(player, hold.body)) {
+			|| !hold.body.isAlive()) {
+			return;
+		}
+		if (hold.fromBehind) {
+			// (on their feet, from behind: still unaware of you, and still behind them)
+			HOLDING.remove(player.getUUID());
+			Kind kind = stealthKind(player);
+			if (!canChoke(player, hold.body) || !unaware(player, hold.body) || kind == null) {
+				return;
+			}
+			if (question) {
+				begin(level, player, hold.body, Kind.Q_CHOKE);
+			} else {
+				Kind own = StealthMoves.move(player, level.getRandom());
+				begin(level, player, hold.body, own != null ? own : kind);
+			}
+			return;
+		}
+		if (!finishable(player, hold.body)) {
 			return;
 		}
 		HOLDING.remove(player.getUUID());
@@ -1809,7 +1877,15 @@ public final class Finishers {
 
 	/** (0.18.97) How {@code player} holds someone for questioning, by what's in hand. */
 	static Kind questioner(Player player) {
-		ItemStack stack = player.getMainHandItem();
+		return holdFor(player.getMainHandItem());
+	}
+
+	/**
+	 * How {@code stack} holds someone for questioning: {@link Kind#Q_GRIP} bare-handed (or a whip), {@link Kind#Q_AIM} a bow
+	 * or gun, {@link Kind#Q_BLADE} a blade, else {@link Kind#Q_BLUNT}. (Also asked by the client, which draws the choke hold
+	 * from behind with what's in hand: a hand over the mouth, a blade at the throat, a gun to the head.)
+	 */
+	public static Kind holdFor(ItemStack stack) {
 		if (stack.isEmpty() || com.jaymospowers.armory.Lash.isWhip(stack)) {
 			return Kind.Q_GRIP;
 		}
@@ -1982,6 +2058,23 @@ public final class Finishers {
 				// (held: they stop what they were about)
 				mob.setTarget(null);
 				mob.getNavigation().stop();
+			}
+			if (kind == Kind.Q_CHOKE && present && t >= BOW_NO_THREAT && Kind.BOW == kind(player.getMainHandItem())) {
+				// (a bow's no threat that close: they throw you off and turn on you, the questioning over)
+				it.remove();
+				end(player, body);
+				questionEnded(player, body, true);
+				ExecutionLock.throwOff(level, player, body);
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.finisher.bow_no_threat", body.getDisplayName())
+					.withStyle(ChatFormatting.RED));
+				if (body instanceof Mob mob) {
+					mob.setTarget(player);
+				}
+				continue;
+			}
+			if (kind == Kind.Q_CHOKE && present) {
+				// (2026-12-13) held from behind, they face the way you do: nobody turns round in a choke hold to look at you
+				faceAway(body, player);
 			}
 			if (kind.questioning() && t >= kind.length - 1 && present) {
 				// (held as long as you may: you let them go)
