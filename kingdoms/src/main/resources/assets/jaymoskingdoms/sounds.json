@@ -7793,5 +7793,53 @@
 			"jaymoskingdoms:camp_alarm/goblin_3",
 			"jaymoskingdoms:camp_alarm/goblin_4"
 		]
+	},
+	"decaying_king_idle": {
+		"subtitle": "subtitles.jaymoskingdoms.decaying_king_idle",
+		"sounds": [
+			"jaymoskingdoms:soulslike/decaying_king_idle"
+		]
+	},
+	"decaying_king_hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.decaying_king_hurt",
+		"sounds": [
+			"jaymoskingdoms:soulslike/decaying_king_hurt"
+		]
+	},
+	"decaying_king_death": {
+		"subtitle": "subtitles.jaymoskingdoms.decaying_king_death",
+		"sounds": [
+			"jaymoskingdoms:soulslike/decaying_king_death"
+		]
+	},
+	"dawnbreaker": {
+		"subtitle": "subtitles.jaymoskingdoms.dawnbreaker",
+		"sounds": [
+			"jaymoskingdoms:soulslike/dawnbreaker"
+		]
+	},
+	"withered_demon_idle": {
+		"subtitle": "subtitles.jaymoskingdoms.withered_demon_idle",
+		"sounds": [
+			"jaymoskingdoms:soulslike/withered_demon_idle"
+		]
+	},
+	"withered_demon_walk": {
+		"subtitle": "subtitles.jaymoskingdoms.withered_demon_walk",
+		"sounds": [
+			"jaymoskingdoms:soulslike/withered_demon_walk"
+		]
+	},
+	"withered_demon_hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.withered_demon_hurt",
+		"sounds": [
+			"jaymoskingdoms:soulslike/withered_demon_hurt"
+		]
+	},
+	"withered_demon_death": {
+		"subtitle": "subtitles.jaymoskingdoms.withered_demon_death",
+		"sounds": [
+			"jaymoskingdoms:soulslike/withered_demon_death"
+		]
 	}
 }

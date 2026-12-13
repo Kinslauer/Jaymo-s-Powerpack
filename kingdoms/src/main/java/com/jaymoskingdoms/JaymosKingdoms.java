@@ -1395,6 +1395,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.beasts.Beasts.register();
 		// Kingdoms' GeckoLib mobs: the barrow beetle (the example to copy) and the Stormborn Tomb's draugr
 		com.jaymoskingdoms.inhabitants.Inhabitants.register();
+		// Soulslike Weaponry's Decaying Kingdom in the Nether: its king, the Withered Demon and the kingdom's stone
+		com.jaymoskingdoms.soulslike.Souls.register();
 		// the Elemental Titans (ported from Celestial Ascent): storm, frost, tide and magma, their sigils, shrine altars, drops, shrine maps and constellations
 		com.jaymoskingdoms.titans.Titans.register();
 		// the trade cities (ported from Celestial Ascent): their bank, market stalls, order boards, relic dealer and Titansmith

@@ -1,0 +1,108 @@
+package com.jaymoskingdoms.soulslike;
+
+import com.jaymoskingdoms.JaymosKingdoms;
+import com.jaymoskingdoms.beasts.Beasts;
+import java.util.function.Function;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.MapColor;
+
+/**
+ * What we take from Marium's Soulslike Weaponry by MariumBacchus (CC0; see {@code licenses/soulslike-weaponry/NOTICE}),
+ * rewritten on 26.3. Its places, bosses and monsters live here in Kingdoms; its weapons, armour, effects and enchantments
+ * go to Powers. So far:
+ * <ul>
+ * <li>The Decaying Kingdom ({@code worldgen/structure/decaying_kingdom}), a ruined hall of infused blackstone in the
+ * Nether, and its lord the Decaying King ({@link DecayingKing}), asleep on his throne until a foe comes.</li>
+ * <li>The Withered Demon ({@link WitheredDemon}), on the crimson forest's nylium.</li>
+ * <li>The kingdom's stone: infused blackstone, its cracked kind, and crimson obsidian ({@link CrimsonObsidianBlock}).</li>
+ * </ul>
+ */
+public final class Souls {
+	/** How often the Withered Demon spawns among the crimson forest's monsters, and how many come. */
+	static final int DEMON_WEIGHT = 5, DEMON_MIN = 1, DEMON_MAX = 1;
+
+	public static EntityType<DecayingKing> DECAYING_KING;
+	public static EntityType<WitheredDemon> WITHERED_DEMON;
+	public static EntityType<ShadowOrb> SHADOW_ORB;
+	public static Block INFUSED_BLACKSTONE, CRACKED_INFUSED_BLACKSTONE, CRIMSON_OBSIDIAN;
+	public static SoundEvent KING_IDLE, KING_HURT, KING_DEATH, DAWNBREAKER, DEMON_IDLE, DEMON_WALK, DEMON_HURT, DEMON_DEATH;
+
+	private Souls() {
+	}
+
+	public static void register() {
+		KING_IDLE = sound("decaying_king_idle");
+		KING_HURT = sound("decaying_king_hurt");
+		KING_DEATH = sound("decaying_king_death");
+		DAWNBREAKER = sound("dawnbreaker");
+		DEMON_IDLE = sound("withered_demon_idle");
+		DEMON_WALK = sound("withered_demon_walk");
+		DEMON_HURT = sound("withered_demon_hurt");
+		DEMON_DEATH = sound("withered_demon_death");
+
+		DECAYING_KING = Beasts.type("decaying_king", EntityType.Builder.of(DecayingKing::new, MobCategory.MONSTER).sized(3.0F, 6.0F).fireImmune()
+			.clientTrackingRange(10), DecayingKing.createAttributes());
+		WITHERED_DEMON = Beasts.type("withered_demon", EntityType.Builder.of(WitheredDemon::new, MobCategory.MONSTER).sized(0.9F, 2.0F).fireImmune()
+			.clientTrackingRange(8), WitheredDemon.createAttributes());
+		SHADOW_ORB = type("shadow_orb", EntityType.Builder.<ShadowOrb>of(ShadowOrb::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(4)
+			.updateInterval(2));
+
+		SpawnPlacements.register(WITHERED_DEMON, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WitheredDemon::canSpawn);
+		BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.CRIMSON_FOREST), MobCategory.MONSTER, WITHERED_DEMON, DEMON_WEIGHT, DEMON_MIN,
+			DEMON_MAX);
+
+		INFUSED_BLACKSTONE = block("infused_blackstone", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
+			.strength(1.8F, 7.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+		CRACKED_INFUSED_BLACKSTONE = block("cracked_infused_blackstone", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
+			.strength(1.8F, 7.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+		CRIMSON_OBSIDIAN = block("crimson_obsidian", CrimsonObsidianBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+			.strength(50.0F, 1200.0F).sound(SoundType.STONE).lightLevel(state -> 10).requiresCorrectToolForDrops());
+		Item infused = item(INFUSED_BLACKSTONE), cracked = item(CRACKED_INFUSED_BLACKSTONE), obsidian = item(CRIMSON_OBSIDIAN);
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(output -> {
+			output.accept(infused);
+			output.accept(cracked);
+			output.accept(obsidian);
+		});
+	}
+
+	private static SoundEvent sound(String name) {
+		Identifier id = JaymosKingdoms.id(name);
+		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
+	}
+
+	private static <T extends Entity> EntityType<T> type(String name, EntityType.Builder<T> builder) {
+		ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, JaymosKingdoms.id(name));
+		return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.build(key));
+	}
+
+	private static <B extends Block> B block(String name, Function<BlockBehaviour.Properties, B> make, BlockBehaviour.Properties properties) {
+		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, JaymosKingdoms.id(name));
+		return Registry.register(BuiltInRegistries.BLOCK, key, make.apply(properties.setId(key)));
+	}
+
+	private static Item item(Block block) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, BuiltInRegistries.BLOCK.getKey(block));
+		return Registry.register(BuiltInRegistries.ITEM, key, new BlockItem(block, new Item.Properties().setId(key).useBlockDescriptionPrefix()));
+	}
+}
