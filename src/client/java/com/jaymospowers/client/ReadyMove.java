@@ -43,6 +43,8 @@ final class ReadyMove {
 	private static int tapSlot = -1, tapLeft;
 	/** Ticks a tap of ] holds the move's key down: one tick down, then let go, as a quick press of the key itself. */
 	static final int TAP_TICKS = 2;
+	/** The slot ] itself works ({@link #drive}) while it's held down, or -1. */
+	private static int driveSlot = -1;
 
 	private ReadyMove() {
 	}
@@ -124,6 +126,15 @@ final class ReadyMove {
 		}
 	}
 
+	/**
+	 * (Andy, 2026-12-13: "a way to use abilities with their shift and hold modifiers with the ] wheel") ] itself held down as
+	 * power key slot {@code slot}'s own key, picked last on the Powers ring ({@link MeditateClient}): while {@code down}, that
+	 * key counts as held, so a hold, a charge and Sneak work as on the key. Called again with false when ] is let go.
+	 */
+	static void drive(int slot, boolean down) {
+		driveSlot = down && slot >= 0 && slot < SLOTS.length ? slot : -1;
+	}
+
 	private static void tick(Minecraft minecraft) {
 		if (key == null) {
 			return;
@@ -132,9 +143,10 @@ final class ReadyMove {
 		if (tapping) {
 			tapLeft--;
 		}
-		// a tap of ] works the slot it picked; else this key works the readied one
-		int slot = tapping ? tapSlot : readied();
-		boolean pressed = tapping || key.isDown();
+		// a tap of ] works the slot it picked, ] held works its pick; else this key works the readied one
+		boolean driving = !tapping && driveSlot >= 0;
+		int slot = tapping ? tapSlot : driving ? driveSlot : readied();
+		boolean pressed = tapping || driving || key.isDown();
 		// a Flame Avatar's move: this key is it, pressed and let go
 		int avatar = slot >= AVATAR && slot < CINDERFALL ? slot - AVATAR : -1;
 		// an Emberborn's Cinderfall: one call on each press (the server checks the heat and the wait)
