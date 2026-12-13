@@ -289,7 +289,8 @@ public final class HighSkyClient {
 				(pose, buffer) -> land(buffer, pose, camera, alpha));
 			context.submitNodeCollector().order(2).submitCustomGeometry(poseStack, type, (pose, buffer) -> {
 				far(buffer, pose, SpaceFlight.HOME_CENTRE, SpaceFlight.HOME_RADIUS, null, camera, alpha, true, true, Double.NaN);
-				cities(buffer, pose, SpaceFlight.HOME_CENTRE.subtract(camera), SpaceFlight.HOME_RADIUS, spin, alpha);
+				// (Dege's picks) the lights stand on the real towns, lit when it's night at home
+				towns(buffer, pose, SpaceFlight.HOME_CENTRE.subtract(camera), SpaceFlight.HOME_RADIUS, alpha, Mth.clamp((0.1F - sunY) / 0.3F, 0.0F, 1.0F));
 			});
 		}
 		poseStack.popPose();
@@ -552,6 +553,34 @@ public final class HighSkyClient {
 	 * Home's city lights: warm points on its night side, on the face toward the camera, turning with home ({@code spin}, radians)
 	 * under the still sun. Too small to draw while home is far.
 	 */
+	/**
+	 * The real towns' lights on home's ball ({@link HomeMapClient#towns}): bigger and brighter the bigger the town, shining
+	 * when it's {@code night} at home (0 to 1), fainter on the part of the ball the sun lights.
+	 */
+	private static void towns(VertexConsumer buffer, PoseStack.Pose pose, Vec3 to, double radius, int alpha, float night) {
+		double distance = to.length();
+		if (distance <= radius || night <= 0.0F) {
+			return;
+		}
+		float at = FAR_NEAR + (BODY_R - 0.5F - FAR_NEAR) * (float) Math.min(1.0, distance / FAR_DEPTH) - 0.6F;
+		for (float[] town : HomeMapClient.towns()) {
+			Vec3 face = new Vec3(town[0], town[1], town[2]);
+			Vec3 place = to.add(face.scale(radius));
+			double placeDistance = place.length();
+			if (face.dot(place) >= 0.0) {
+				continue;
+			}
+			float size = (float) (radius * CITY_SIZE / placeDistance * at * (0.4 + 0.2 * town[3]));
+			if (size < 0.02F) {
+				continue;
+			}
+			float glare = 1.0F - 0.7F * litFacing(face);
+			Vec3 dir = place.scale(at / placeDistance);
+			int light = Math.round(alpha * night * glare * (0.4F + 0.15F * town[3]));
+			billboard(buffer, pose, (float) dir.x, (float) dir.y, (float) dir.z, size, light << 24 | CITY_RGB, WHITE_U, WHITE_V, WHITE_U, WHITE_V);
+		}
+	}
+
 	private static void cities(VertexConsumer buffer, PoseStack.Pose pose, Vec3 to, double radius, double spin, int alpha) {
 		double distance = to.length();
 		if (distance <= radius) {

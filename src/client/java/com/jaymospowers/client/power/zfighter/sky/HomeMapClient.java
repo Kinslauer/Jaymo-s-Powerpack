@@ -3,6 +3,7 @@ package com.jaymospowers.client.power.zfighter.sky;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.HomeMap;
 import com.jaymospowers.power.zfighter.HomeMapSeen;
+import com.jaymospowers.power.zfighter.HomeMapTowns;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -53,6 +54,8 @@ public final class HomeMapClient {
 	private static @Nullable DynamicTexture texture;
 	/** The real colour of each explored texel (0xFF and rgb), 0 where unexplored ({@link HomeMapSeen}). */
 	private static final int[] SEEN = new int[HomeMap.SIZE * HomeMap.SIZE];
+	/** The real towns' lights ({@link HomeMapTowns}): each one's way out from home's middle (x, y, z) and its size (1 to 4). */
+	private static float[][] towns = new float[0][];
 
 	private HomeMapClient() {
 	}
@@ -60,6 +63,7 @@ public final class HomeMapClient {
 	static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(HomeMap.Picture.TYPE, (payload, ctx) -> paint(payload));
 		ClientPlayNetworking.registerGlobalReceiver(HomeMapSeen.Seen.TYPE, (payload, ctx) -> seen(payload));
+		ClientPlayNetworking.registerGlobalReceiver(HomeMapTowns.Towns.TYPE, (payload, ctx) -> towns(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(HomeMapClient::forget));
 	}
 
@@ -68,7 +72,24 @@ public final class HomeMapClient {
 		return ready;
 	}
 
+	/** The real towns' lights, as last sent. */
+	static float[][] towns() {
+		return towns;
+	}
+
+	private static void towns(HomeMapTowns.Towns message) {
+		java.util.List<float[]> lights = new java.util.ArrayList<>();
+		for (int k = 0; k < message.x().length; k++) {
+			Vec3 facing = HomeMap.facing(message.x()[k], message.z()[k]);
+			if (facing != null) {
+				lights.add(new float[] {(float) facing.x, (float) facing.y, (float) facing.z, Mth.clamp(message.size()[k], 1, 4)});
+			}
+		}
+		towns = lights.toArray(new float[0][]);
+	}
+
 	private static void forget() {
+		towns = new float[0][];
 		java.util.Arrays.fill(SEEN, 0);
 		picture = null;
 		texture = null;

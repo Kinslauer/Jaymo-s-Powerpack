@@ -128,9 +128,16 @@ public final class HomeMap {
 		return new double[] {nx / ny * SpaceFlight.HOME_SPREAD, nz / ny * SpaceFlight.HOME_SPREAD};
 	}
 
+	/** Which way out from home's middle the land at (x, z) lies on its ball, or null past the mapped top (the way in agrees). */
+	public static net.minecraft.world.phys.@Nullable Vec3 facing(double x, double z) {
+		net.minecraft.world.phys.Vec3 facing = SpaceFlight.homeFacing(x, z);
+		return facing.y < SpaceFlight.MOST_LEAN ? null : facing;
+	}
+
 	static void init() {
 		PayloadTypeRegistry.clientboundPlay().register(Picture.TYPE, Picture.CODEC);
 		HomeMapSeen.init();
+		HomeMapTowns.init();
 		ServerLifecycleEvents.SERVER_STARTED.register(HomeMap::start);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			Build making = build;
