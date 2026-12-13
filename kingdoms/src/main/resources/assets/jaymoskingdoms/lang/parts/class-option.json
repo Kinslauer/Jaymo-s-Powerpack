@@ -1,6 +1,8 @@
 {
   "class.jaymoskingdoms.option.fire": "Fire Bolt",
   "class.jaymoskingdoms.option.fire.desc": "Three bolts of fire in a fan.",
+  "class.jaymoskingdoms.option.element.fire": "Fire",
+  "class.jaymoskingdoms.option.element.fire.desc": "Sets alight what it hits, and the flames leap to who stands near. Hold J looking at fire (flames, a campfire, a candle, the burning, a blaze, lava) to draw it out of a cone in front of you into your reserve, putting it out; hold J empty-handed for three seconds (or double tap and hold) to throw it as a barrage of fire blasts.",
   "class.jaymoskingdoms.option.arcane": "Arcane Bolt",
   "class.jaymoskingdoms.option.arcane.desc": "A lance of light at what you're looking at, twice as hard on the undead.",
   "class.jaymoskingdoms.option.warding": "Warding",

@@ -432,6 +432,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy, 2026-12-04) ...and sprint when it counts, on stamina they have to manage
 		NpcStamina.register();
 		StrongBodies.register();
+		SkeletonBodies.register();
 		FightStances.register();
 		Pondering.register();
 		DayPlans.register();
@@ -637,6 +638,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		TreePerks.register();
 		// (RPG Series patch 1) Wizards', Archers' and Rogues & Warriors' spells only for their classes
 		RpgSeriesGate.init();
+		// (Andy's picks, 2026-12-13) talking is Kitchen's interact key too
+		ContextLines.registerInteract();
 		// (0.7.550) Weapon Forms on the RPG Series skill bar
 		com.jaymoskingdoms.forms.FormSkills.init();
 		// the Mage's storm (Stormcaller's spells, wands and staves, the shock), and the shock without Spell Engine too
@@ -974,6 +977,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// the guns before the musket (handgonne, arquebus) and the realms' gunners, by their purse
 		GunBall.register();
 		EarlyGuns.register();
+		// guns and airships a tuning key jams (Jaymo's Powers' implants)
+		GunJams.register();
 		// worn old armour under the ruins' sand, and the old battlefields
 		WornRelics.register();
 		// the siege engines a war party brings (SiegeTrain): the mangonel and its stone
@@ -1192,6 +1197,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Masterless.register();
 		Menace.register();
 		TwinbladeSmiths.register();
+		ChromedFolk.register();
 		IronVeins.register();
 		Mourning.register();
 		com.jaymoskingdoms.forms.Rivals.register();
@@ -1391,6 +1397,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.beasts.Beasts.register();
 		// Kingdoms' GeckoLib mobs: the barrow beetle (the example to copy) and the Stormborn Tomb's draugr
 		com.jaymoskingdoms.inhabitants.Inhabitants.register();
+		// Soulslike Weaponry's Decaying Kingdom in the Nether: its king, the Withered Demon and the kingdom's stone
+		com.jaymoskingdoms.soulslike.Souls.register();
 		// the Elemental Titans (ported from Celestial Ascent): storm, frost, tide and magma, their sigils, shrine altars, drops, shrine maps and constellations
 		com.jaymoskingdoms.titans.Titans.register();
 		// the trade cities (ported from Celestial Ascent): their bank, market stalls, order boards, relic dealer and Titansmith

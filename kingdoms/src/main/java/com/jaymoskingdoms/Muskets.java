@@ -156,6 +156,11 @@ final class Muskets {
 
 	/** One shot at {@code foe} (a folk musketeer's; a realm's MCA musketeer's, from {@link EarlyGuns}). */
 	static void fire(ServerLevel level, PathfinderMob folk, LivingEntity foe) {
+		// a tuning key's jam (Jaymo's Powers): a click, nothing fired
+		if (GunJams.jammed(folk)) {
+			GunJams.misfire(level, folk);
+			return;
+		}
 		// a ball from his pouch: none left, no shot till he restocks (MobAmmo)
 		if (!MobAmmo.spend(folk, MobAmmo.Kind.SHOT)) {
 			return;

@@ -44,6 +44,9 @@ import org.jspecify.annotations.Nullable;
  * <li>any energy attack ({@link #ENERGY}: ki, fire and sun magic, Darktide's Dawn, lightning) that overkills: its blow past
  * the health the body had left by {@link #OVERKILL_SHARE} of its whole health, at least {@link #OVERKILL_LEAST}.</li>
  * </ul>
+ * A person (anything built like one with flesh on its bones, {@link #singes}) isn't unmade any more: the parts the blow hit
+ * are singed down to bare, charred bone ({@link #SINGED}) and the rest stays flesh; its body falls and is left as any other
+ * (one singed all through leaves Jaymo's Kitchen's charred skeleton). Beasts still crumble away as below.
  * It's a gib: the body is dead and never downed. Never Stoneborn; bosses only with {@code gore_bosses=true}
  * ({@link Dismember#gibsBoss}); anyone and any mob, animals too (one not built
  * like a person has its legs, then whatever its body is made of, crumble). A realm's ruler leaves their ashes in an urn where they fell (Andy: "Ash in an urn"), which
@@ -61,6 +64,22 @@ public final class Vaporize {
 		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
 	/** On a body being unmade, for Jaymo's Kitchen: no corpse is left ({@code Corpses#addNoCorpseZone}). */
 	public static final String TAG = "jaymospowers_vaporized";
+	/**
+	 * Dege (2026-12-13): vaporizing a person "should singe off the flesh where hit, if per say, the waist up is all that is
+	 * hit, the bottom half stays flesh and the area affected, is bare singed bone". On a person a killing blow vaporized: the
+	 * parts it singed down to the bone ({@link Dismember}'s part bits, and {@link #SINGED_TRUNK}), synced to everyone for
+	 * the client's {@code Bones}.
+	 */
+	public static final AttachmentType<Integer> SINGED = AttachmentRegistry.create(JaymosPowers.id("singed_parts"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all()));
+	/** The trunk's bit in {@link #SINGED}. */
+	public static final int SINGED_TRUNK = 32;
+	/**
+	 * The same, as a tag on the body ({@code jaymospowers_singed_<parts>}), so Jaymo's Kitchen's corpse keeps it in its look;
+	 * a body singed all through carries {@link #SINGED_ALL_TAG} too, and Kitchen leaves its charred skeleton
+	 * ({@code CharredBones}) in place of a corpse.
+	 */
+	public static final String SINGED_TAG = "jaymospowers_singed_", SINGED_ALL_TAG = "jaymospowers_singed_all";
 
 	/** One of the four attacks is dealing its damage: who struck (nested strikes keep the outer one). */
 	private static @Nullable LivingEntity striking;
@@ -82,6 +101,7 @@ public final class Vaporize {
 		net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
 			newPlayer.removeTag(TAG);
 			newPlayer.removeAttached(VAPOR);
+			unsinge(newPlayer);
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			HEALTH.clear();
@@ -139,7 +159,7 @@ public final class Vaporize {
 	/** An energy blast or a bolt of lightning nobody said the size of burns this far (blocks). */
 	static final double BLAST_REACH = 2.0, BOLT_REACH = 1.0;
 	/** The trunk's bit in what a blow burns ({@link #touched}), beside {@link Dismember}'s parts. */
-	private static final int TRUNK = 32;
+	private static final int TRUNK = SINGED_TRUNK;
 	private static @Nullable Zone zone;
 	/** What each body marked had lost before, in case it lives. */
 	private static final Map<LivingEntity, Integer> BEFORE = new WeakHashMap<>();
@@ -192,6 +212,24 @@ public final class Vaporize {
 				ash(level, box);
 			}
 		}
+		if (singes(target)) {
+			// a person: the parts it hit are singed down to the bone, the rest left as they were, and the body falls
+			int had = 0;
+			for (LimbBoxes.Box box : boxes) {
+				had |= bit(box);
+			}
+			target.setAttached(SINGED, hit);
+			target.addTag(SINGED_TAG + hit);
+			if ((had & ~hit) == 0) {
+				target.addTag(SINGED_ALL_TAG);
+			}
+			if ((hit & TRUNK) != 0) {
+				rulerAshes(target);
+			}
+			level.playSound(null, target.getX(), target.getY(0.5), target.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.0F, 0.6F);
+			level.playSound(null, target.getX(), target.getY(0.5), target.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.HOSTILE, 1.0F, 0.7F);
+			return true;
+		}
 		if ((hit & TRUNK) != 0) {
 			// the trunk is gone, so there's no body: what the blast missed of it falls
 			target.setAttached(VAPOR, level.getGameTime());
@@ -209,6 +247,25 @@ public final class Vaporize {
 		level.playSound(null, target.getX(), target.getY(0.5), target.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.HOSTILE, 1.0F, 0.6F);
 		level.playSound(null, target.getX(), target.getY(0.5), target.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.HOSTILE, 1.0F, 0.7F);
 		return true;
+	}
+
+	/**
+	 * Who is singed to the bone rather than unmade: people and anything built like them with flesh on their bones (not a
+	 * skeleton, which is bone already). Beasts still crumble away where they're hit.
+	 */
+	static boolean singes(LivingEntity target) {
+		return Dismember.canLoseParts(target) && !LimbBoxes.of(target).isEmpty()
+			&& !(target instanceof net.minecraft.world.entity.monster.skeleton.AbstractSkeleton);
+	}
+
+	/** {@code body} isn't singed any more (it lived, or it's a new life). */
+	static void unsinge(LivingEntity body) {
+		body.removeAttached(SINGED);
+		for (String tag : List.copyOf(body.entityTags())) {
+			if (tag.startsWith(SINGED_TAG)) {
+				body.removeTag(tag);
+			}
+		}
 	}
 
 	private static int bit(LimbBoxes.Box box) {
@@ -355,6 +412,7 @@ public final class Vaporize {
 			if (body.isAlive()) {
 				body.removeAttached(VAPOR);
 				body.removeTag(TAG);
+				unsinge(body);
 				Dismember.unburn(body, BEFORE.getOrDefault(body, 0));
 			}
 			BEFORE.remove(body);

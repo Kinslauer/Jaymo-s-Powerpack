@@ -399,6 +399,9 @@ public final class Dismembered {
 		state.setData(GAIT, left <= 0.0F && right <= 0.0F ? null : new float[] {left, right, walking ? 1.0F : 0.0F});
 		// (gore 6) a body being vaporized, unmade where it stands
 		Vaporized.extract(entity, state);
+		// a person vaporized: the parts singed down to the bone (Bones)
+		Integer singed = entity.getAttached(com.jaymospowers.core.Vaporize.SINGED);
+		state.setData(Bones.SINGED, singed == null || singed == 0 ? null : singed);
 	}
 
 	/** Which lost limbs in {@code stubs} have been bound in linen or a rag. */
@@ -445,7 +448,7 @@ public final class Dismembered {
 			return;
 		}
 		// the pits of chunks taken out are posed from the model they sit in
-		if (Gouges.rig(model)) {
+		if (Gouges.rig(model) || Bones.rig(model)) {
 			return;
 		}
 		ModelPart root = model.root();
@@ -504,6 +507,8 @@ public final class Dismembered {
 		// chunks taken out of the body: holes in its boxes for this draw (blood off and streamer safe leave none on the state)
 		if (!com.jaymospowers.client.wounds.ProstheticLayer.owns(model)) {
 			Gouges.punch(model, renderState);
+			// a person vaporized: the flesh singed off where it was hit (its bones are drawn by Bones)
+			singe(root, Bones.singed(renderState));
 		}
 		Integer missing = renderState.getData(MISSING);
 		// streamer safe: living bodies are drawn whole
@@ -957,6 +962,78 @@ public final class Dismembered {
 	}
 
 	/** Shows {@code part} for this draw if its model had it hidden (put back by {@link #restore}). */
+	/**
+	 * The flesh of the parts in {@code singed} ({@link Bones#SINGED}) left undrawn for this draw: the head and what's over
+	 * it, an arm or leg and its sleeve, the trunk and its jacket (not the parts hanging from it).
+	 */
+	private static void singe(ModelPart root, int singed) {
+		if (singed == 0) {
+			return;
+		}
+		for (int part : Dismember.PARTS) {
+			if ((singed & part) == 0) {
+				continue;
+			}
+			for (String name : names(part)) {
+				ModelPart found = find(root, name);
+				if (found != null) {
+					for (ModelPart under : found.getAllParts()) {
+						skipPart(under);
+					}
+				}
+			}
+		}
+		if ((singed & com.jaymospowers.core.Vaporize.SINGED_TRUNK) != 0) {
+			ModelPart torso = findTorso(root);
+			if (torso != null) {
+				// what hangs from the trunk that is a limb or the head stays (singed or not, as its own bit says)
+				Set<ModelPart> others = Collections.newSetFromMap(new IdentityHashMap<>());
+				for (int part : Dismember.PARTS) {
+					for (String name : names(part)) {
+						ModelPart found = find(root, name);
+						if (found != null) {
+							others.addAll(found.getAllParts());
+						}
+					}
+				}
+				for (ModelPart under : torso.getAllParts()) {
+					if (!others.contains(under)) {
+						skipPart(under);
+					}
+				}
+			}
+		}
+	}
+
+	private static void skipPart(ModelPart part) {
+		if (!part.skipDraw) {
+			part.skipDraw = true;
+			SKIPPED.add(part);
+		}
+	}
+
+	/** The parts a corpse's body was singed to the bone ({@code jaymospowers_singed_<parts>} in its look), or 0. */
+	static int corpseSinged(Entity corpse) {
+		try {
+			if (corpseLook != null && corpseLook.invoke(corpse) instanceof String look) {
+				int at = look.indexOf(com.jaymospowers.core.Vaporize.SINGED_TAG);
+				while (at >= 0) {
+					int from = at + com.jaymospowers.core.Vaporize.SINGED_TAG.length(), to = from;
+					while (to < look.length() && Character.isDigit(look.charAt(to))) {
+						to++;
+					}
+					if (to > from) {
+						return Integer.parseInt(look.substring(from, to));
+					}
+					at = look.indexOf(com.jaymospowers.core.Vaporize.SINGED_TAG, to);
+				}
+			}
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			return 0;
+		}
+		return 0;
+	}
+
 	static void showPart(@Nullable ModelPart part) {
 		if (part != null && !part.visible) {
 			part.visible = true;
@@ -1078,6 +1155,7 @@ public final class Dismembered {
 	private static void registerCutFaces() {
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> helper.register((RenderLayer) new CutLayer(renderer)));
 		Gouges.register();
+		Bones.register();
 		hookCorpses();
 	}
 
@@ -1097,6 +1175,7 @@ public final class Dismembered {
 		if (BloodSettings.off() || BloodSettings.streamerSafe()) {
 			return;
 		}
+		Bones.submitSeveredPlayer(kind, model, avatar, poseStack, collector, light);
 		CutRig rig = CUT_RIGS.computeIfAbsent(model, CutRig::build);
 		if (rig.hasAny) {
 			collector.order(2).submitModel(rig.limbModel, avatar, poseStack, RenderTypes.entityCutout(kind.limb), light,
@@ -1219,6 +1298,8 @@ public final class Dismembered {
 	private static void corpseBody(Entity corpse, EntityRenderState state) {
 		state.setData(SEVERED_CUT, null);
 		int missing = corpseMissingBits(corpse, state);
+		int singed = corpseSinged(corpse);
+		state.setData(Bones.SINGED, singed == 0 ? null : singed);
 		Gouges.corpse(corpse, state, missing);
 		// a body split head to toe lies as the half it kept (Halves; Kitchen hides that side's arm and leg)
 		int split = missing & Dismember.CLEAVES;
@@ -1256,6 +1337,10 @@ public final class Dismembered {
 		if (gouged != null && args.length >= 4 && args[0] instanceof PlayerModel gougedBody && args[1] instanceof PoseStack gougedPose
 			&& args[2] instanceof SubmitNodeCollector gougedCollector && args[3] instanceof Integer gougedLight) {
 			Gouges.submit(gougedBody, gouged, avatar, gougedPose, gougedCollector, gougedLight, OverlayTexture.NO_OVERLAY, avatar.outlineColor);
+		}
+		if (args.length >= 4 && args[0] instanceof PlayerModel boneBody && args[1] instanceof PoseStack bonePose
+			&& args[2] instanceof SubmitNodeCollector boneCollector && args[3] instanceof Integer boneLight) {
+			Bones.submit(boneBody, avatar, bonePose, boneCollector, boneLight, OverlayTexture.NO_OVERLAY, avatar.outlineColor);
 		}
 		CutState cuts = avatar.getData(CUTS);
 		if (cuts == null || args.length < 4 || !(args[0] instanceof PlayerModel body) || !(args[1] instanceof PoseStack poseStack)

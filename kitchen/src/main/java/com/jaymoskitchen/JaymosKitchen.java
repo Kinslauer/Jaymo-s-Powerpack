@@ -51,6 +51,7 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.fishing.KitchenFishing.init();
 		// (with Jaymo's Powers) a tap on a dead body opens the body menu, with the rows the dead have
 		com.jaymoskitchen.corpse.CorpseMenu.register();
+		com.jaymoskitchen.interact.Interact.register();
 		com.jaymoskitchen.cooking.PlacedSlabs.register();
 		com.jaymoskitchen.cooking.hands.HandsOn.register();
 		com.jaymoskitchen.ragdoll.RagdollNet.register();

@@ -515,6 +515,9 @@ public final class Carry {
 		}
 	}
 
+	/** (Andy's picks, 2026-12-13) The bar a lift fills. */
+	static final String LIFT_BAR = "jaymospowers:lift";
+
 	/** Player → the lift they're holding. Not saved. */
 	private static final Map<UUID, Lift> LIFTING = new HashMap<>();
 
@@ -848,11 +851,10 @@ public final class Carry {
 				// small stay free to carry)
 				return InteractionResult.FAIL;
 			}
-			if (target instanceof SeveredPart || snatches(player, target)
-				|| target instanceof Animal && liftGap(carrier, target) <= reachOf(target) + LIFT_SLACK) {
-				// a head or a limb is light, and a Wind user or a web slinger snatches someone up on the fly; (Andy,
-				// 2026-12-08: "make lifting animals instant, i will never catch a scared duck or rabbit if i have to wait for a
-				// bar to load") an animal is scooped up at once
+			if (target instanceof SeveredPart && !player.isShiftKeyDown() || snatches(player, target)) {
+				// a head or a limb taken with a plain right-click is light, and a Wind user or a web slinger snatches someone up
+				// on the fly; (Andy's picks, 2026-12-13: "Shift + hold right-click lifts anything liftable with a short bar")
+				// everything else, animals, parts and the tail grab included, is the hold below
 				pickUp(carrier, target);
 			} else {
 				// (0.17.7) everyone and everything else is lifted with a hold (see lifts)
@@ -886,7 +888,8 @@ public final class Carry {
 				continue;
 			}
 			long now = player.level().getGameTime();
-			if (now - lift.last > LIFT_GRACE || !player.isShiftKeyDown() || liftGap(player, target) > reachOf(target) + LIFT_SLACK) {
+			if (now - lift.last > LIFT_GRACE || !player.isShiftKeyDown()
+				|| !(target instanceof SeveredPart) && liftGap(player, target) > reachOf(target) + LIFT_SLACK) {
 				// let go too soon, stood up, or they slipped away: (0.21.39) the bar stays where it got to, for the next hold
 				it.remove();
 				HoldProgress.set(player.getUUID(), liftJob(target), (int) Math.min(liftTicks(target) - 1, lift.last - lift.start));
@@ -899,7 +902,8 @@ public final class Carry {
 				lift(player, target);
 				continue;
 			}
-			// (Andy, 2026-12-08: "no more progress bars": the body shows it, no bar)
+			// (Andy's picks, 2026-12-13) a short bar fills while the lift is held (people keep their longer hold)
+			HudBar.hold(player, LIFT_BAR, held / (float) liftTicks(target), HudBar.GOLD, null, true);
 		}
 	}
 
@@ -949,6 +953,31 @@ public final class Carry {
 		return true;
 	}
 
+	/**
+	 * (Andy, 2026-12-13: "You should be able to grab foxes racoons or any animal carrying something by the tail or hang them
+	 * upside down") F + a tap of attack at a small wild animal ({@link TailHold#takes}) with a bare hand and free arms: the one
+	 * aimed at, or the nearest in front within a grab, is taken by the tail and hung upside down from the right hand. False
+	 * if there's none to take, so the tap shoves instead.
+	 */
+	public static boolean grabByTail(ServerPlayer player) {
+		if (!player.getMainHandItem().isEmpty() || !armsFree(player)) {
+			return false;
+		}
+		Entity animal = TailHold.inReach(player);
+		if (animal == null || !canBeCarriedBy(player, animal) || isCarried(animal) || isCarrying(animal) || animal.isPassenger()
+			|| animal.isVehicle() || liftGap(player, animal) > TailHold.GRAB_GAP) {
+			return false;
+		}
+		Long ready = REGRAB.get(animal.getUUID());
+		if (ready != null && player.level().getGameTime() < ready) {
+			return false;
+		}
+		pickUp(player, animal, true);
+		TailHold.hang(animal);
+		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		return true;
+	}
+
 	/** {@code player} takes up {@code target}, which is theirs to take (a fish held up out of the pack), if their arms are free. */
 	public static void takeUp(ServerPlayer player, Entity target) {
 		if (armsFree(player)) {
@@ -985,6 +1014,10 @@ public final class Carry {
 			drag(player, target);
 		} else if (overloaded(player, target) > 0) {
 			shed(player, (LivingEntity) target);
+		} else if (!(target instanceof SeveredPart) && TailHold.takes(target)) {
+			// (Andy, 2026-12-13) a small wild animal is taken up by the tail, as F + a tap does (grabByTail)
+			pickUp(player, target, true);
+			TailHold.hang(target);
 		} else {
 			pickUp(player, target);
 		}
@@ -1387,6 +1420,14 @@ public final class Carry {
 	}
 
 	static void pickUp(ServerPlayer carrier, Entity target) {
+		pickUp(carrier, target, false);
+	}
+
+	/**
+	 * {@code byTail}: (Andy, 2026-12-13) a small animal taken by the tail (or the hind legs), hung upside down from the right
+	 * hand as a fish is ({@link #PART}'s hand, {@link TailHold}).
+	 */
+	static void pickUp(ServerPlayer carrier, Entity target, boolean byTail) {
 		boolean flying = flying(carrier);
 		boolean light = GravityWeight.lightens(carrier);
 		boolean block = CarryBlock.is(target);
@@ -1395,7 +1436,7 @@ public final class Carry {
 		// a web slinger holds whoever it is at its side the whole way, swinging or not (see webHold)
 		// (Andy, 2026-12-09: "it was floating instead of sitting in my hand flopping from the tail") a fish hangs by its tail
 		// from the right hand, as a head or a limb does
-		int hold = part ? PART : block ? BLOCK : com.jaymospowers.fishing.LiveFish.isFish(target) ? PART : overhead ? OVERHEAD : Powers.of(carrier) == WebPower.INSTANCE ? SHOULDER
+		int hold = part || byTail ? PART : block ? BLOCK : com.jaymospowers.fishing.LiveFish.isFish(target) ? PART : overhead ? OVERHEAD : Powers.of(carrier) == WebPower.INSTANCE ? SHOULDER
 			: carrier.getRandom().nextInt(flying ? FLIGHT_HOLDS : FOOT_HOLDS);
 		boolean outside = !block && !canBeCarried(target) && !willing(carrier, target);
 		Entry entry = new Entry(carrier.getUUID(), target, hold, flying, carrier.position(), outside && !windCarries(carrier, target) && !webCarries(carrier, target),
@@ -1417,7 +1458,7 @@ public final class Carry {
 			mob.setTarget(null);
 		}
 		carrier.sendOverlayMessage(Component.translatable(part ? "message.jaymospowers.carry.part" : block ? (CarryBlock.holdsContents(target) ? "message.jaymospowers.carry.container" : "message.jaymospowers.carry.block")
-			: overhead ? "message.jaymospowers.carry.lifting" : keptSafe(target) ? "message.jaymospowers.carry.carrying_person"
+			: byTail ? "message.jaymospowers.carry.by_tail" : overhead ? "message.jaymospowers.carry.lifting" : keptSafe(target) ? "message.jaymospowers.carry.carrying_person"
 			: com.jaymospowers.fishing.LiveFish.isFish(target) ? "message.jaymospowers.carry.carrying_fish" : "message.jaymospowers.carry.carrying")
 			.withStyle(ChatFormatting.GRAY));
 		AttributeInstance speed = carrier.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -2041,7 +2082,8 @@ public final class Carry {
 			return;
 		}
 		// (0.21.7) a wild animal that won't stand being held bites, scratches or squirms its way free
-		if (CarryTemper.tick(carrier, carried)) {
+		// (hung by the tail it can't reach you to bite or scratch: TailHold)
+		if (!TailHold.hung(carried) && CarryTemper.tick(carrier, carried)) {
 			end(carrier, entry, Let.DROP);
 			return;
 		}

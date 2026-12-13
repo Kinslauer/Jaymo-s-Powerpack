@@ -2313,6 +2313,8 @@ public class CorpseEntity extends Entity {
 			return;
 		}
 		leaveAshPile(level, movement);
+		// a person's charred skeleton stays where the ashes were (Dege, 2026-12-13)
+		CharredBones.leave(level, this);
 		level.sendParticles(ParticleTypes.ASH, getX(), getY() + 0.2, getZ(), 24, 0.5, 0.15, 0.5, 0.03);
 		level.sendParticles(ParticleTypes.WHITE_ASH, getX(), getY() + 0.2, getZ(), 18, 0.5, 0.15, 0.5, 0.025);
 		play(level, SoundEvents.SAND_BREAK, 1.3F);
@@ -2566,7 +2568,7 @@ public class CorpseEntity extends Entity {
 	 */
 	public boolean rises() {
 		// (a skeleton that has come apart stays down: Andy's pick, 2026-12-12)
-		return !ashen() && (kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON && !collapsed);
+		return !ashen() && !CharredBones.is(this) && (kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON && !collapsed);
 	}
 
 	/**
@@ -2628,15 +2630,18 @@ public class CorpseEntity extends Entity {
 			}
 			return InteractionResult.SUCCESS;
 		}
+		if (CharredBones.is(this)) {
+			// charred bones: a piece of charcoal, a bone or a pinch of ash picked out of them
+			if (level() instanceof ServerLevel level) {
+				CharredBones.pick(level, this, player);
+			}
+			return InteractionResult.SUCCESS;
+		}
 		if (isOnFire() && burns()) {
 			// Andy: "a right click should put the fire out": patted out, and given a while before the sun can catch it
 			// again, time enough to drag it into the shade. Put out like a dunked one: its burn starts over if it catches
 			if (level() instanceof ServerLevel level) {
-				clearFire();
-				burnTicks = 0;
-				patGrace = PAT_GRACE;
-				play(level, SoundEvents.FIRE_EXTINGUISH, 0.6F);
-				level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 0.3, getZ(), 12, 0.3, 0.1, 0.3, 0.02);
+				patOut(level);
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -2867,13 +2872,69 @@ public class CorpseEntity extends Entity {
 		carry(level, player);
 	}
 
+	/** Its flames patted out, and a while before the sun can catch it again. */
+	private void patOut(ServerLevel level) {
+		clearFire();
+		burnTicks = 0;
+		patGrace = PAT_GRACE;
+		play(level, SoundEvents.FIRE_EXTINGUISH, 0.6F);
+		level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 0.3, getZ(), 12, 0.3, 0.1, 0.3, 0.02);
+	}
+
+	/**
+	 * Andy (2026-12-13, his interact key pick: "the key searches a corpse"): what the interact key ({@code interact.Interact})
+	 * does to it now, as the word in its prompt ({@code interact.jaymoskitchen.<word>}), or null for nothing. Both sides.
+	 */
+	public @Nullable String keyLabel(Player player) {
+		if (isRemoved() || ashen() || Wear.fading(wear()) || carrier() != null || dragger() != null || hook() != null) {
+			return null;
+		}
+		if (isOnFire() && burns()) {
+			return "pat_out";
+		}
+		if (handSized()) {
+			return isHeavy() ? null : "pick_up";
+		}
+		if (com.jaymoskitchen.archery.StuckArrows.total(arrows()) > 0) {
+			return "pull_arrow";
+		}
+		if (isFish()) {
+			return "search";
+		}
+		return switch (tapDoes()) {
+			case TAP_LOOT -> "search";
+			case TAP_BONE -> "take_bone";
+			default -> null;
+		};
+	}
+
+	/** Server: the interact key pressed on it ({@link #keyLabel} says what it does). */
+	public void keyUse(Player player) {
+		if (!(level() instanceof ServerLevel level) || keyLabel(player) == null || !player.isAlive() || player.isSpectator()
+			|| !player.isWithinEntityInteractionRange(this, 1.0)) {
+			return;
+		}
+		if (player.getUUID().equals(pressBy)) {
+			pressBy = null;
+		}
+		if (isOnFire() && burns()) {
+			patOut(level);
+			return;
+		}
+		if (handSized()) {
+			pickUp(level, player);
+			return;
+		}
+		tapped(level, player);
+	}
+
 	/**
 	 * Vanilla+ (no body menu; Andy, 2026-12-12: "a single tap right click should drag whatever corpse"). A right-click of an
 	 * empty hand on it let go before it became a hold (from the client's {@code LootGesture}, the moment it's let go, or
 	 * {@link #tickPress} after): it's taken hold of at once, dragged (a small one up by the neck). The press is spent.
 	 */
 	public void tapTake(Player player) {
-		if (!(level() instanceof ServerLevel level) || menuPresent || isRemoved() || !player.isAlive() || player.isSpectator()) {
+		if (!(level() instanceof ServerLevel level) || isRemoved() || !player.isAlive() || player.isSpectator()) {
 			return;
 		}
 		if (player.getUUID().equals(pressBy)) {
@@ -2909,7 +2970,7 @@ public class CorpseEntity extends Entity {
 	 */
 	public void doubleTapped(Player player) {
 		// (a hand-sized one, a bird or fish held by the neck, has nothing to search: it stays in hand)
-		if (!(level() instanceof ServerLevel) || menuPresent || kind == CorpseKind.ANIMAL || handSized()) {
+		if (!(level() instanceof ServerLevel) || kind == CorpseKind.ANIMAL || handSized()) {
 			return;
 		}
 		if (draggedBy(player) == this) {
@@ -2955,26 +3016,17 @@ public class CorpseEntity extends Entity {
 			return;
 		}
 		java.util.UUID by = pressBy;
-		boolean tap = pressLast - pressStart < TAP_TICKS;
-		// (Vanilla+: any press let go before it was a hold takes hold of it, if the client's word didn't already: tapTake)
-		boolean take = !menuPresent && !pressOver;
+		// any press let go before it was a hold takes hold of it, if the client's word didn't already (tapTake). Andy
+		// (2026-12-13, his interact key pick): "right click tap was a drag" with Jaymo's Powers too; the search went to the
+		// interact key (keyUse), and the body menu opens on a tap of the body you're dragging
+		boolean take = !pressOver;
 		pressBy = null;
-		Player player = tap || take ? level.getPlayerByUUID(by) : null;
+		Player player = take ? level.getPlayerByUUID(by) : null;
 		if (player == null || !player.isAlive() || player.isSpectator() || !player.getMainHandItem().isEmpty() || carrier() != null || dragger() != null
 			|| hook() != null || !player.isWithinEntityInteractionRange(this, 1.0)) {
 			return;
 		}
-		if (!menuPresent) {
-			if (take) {
-				tapTake(player);
-			}
-			return;
-		}
-		if (tapMenu.test(player)) {
-			// (Jaymo's Powers' body menu opens on the tap instead, with this among its rows: menuTap)
-			return;
-		}
-		tapped(level, player);
+		tapTake(player);
 	}
 
 	/**
@@ -5005,7 +5057,7 @@ public class CorpseEntity extends Entity {
 
 	/** Whether fire takes it: everything but a machine (an iron golem, a robot) or a body already burned out. */
 	public boolean burns() {
-		return kind.burns() && !isMachine() && !Wear.frozen(wear()) && !ashen();
+		return kind.burns() && !isMachine() && !Wear.frozen(wear()) && !ashen() && !CharredBones.is(this);
 	}
 
 	/** Client: how far it has fallen apart, 0 (whole) to 1 (gone). */

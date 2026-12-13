@@ -139,6 +139,8 @@ final class Buildings {
 		Mills.registerCatalogue();
 		// a storm cellar, dug only where a town in tornado country has none ({@link StormCellars})
 		StormCellars.registerCatalogue();
+		// a wealthy kingdom's great hall, where its court feasts of an evening ({@link Modules#greatHall}, {@link CourtLife}, {@link Planner#eligible})
+		realm(FactionType.KINGDOM, Modules.GREAT_HALL, Modules::greatHall, 1, 30);
 		// the song stone, where a capital's firsts are cut ({@link Firsts})
 		realm(FactionType.KINGDOM, "song_stone", Buildings::songStone, 1, 18);
 		// (0.7.518) the Truth's great temple, only the capital of a Faith-creed realm ({@link Planner#eligible})
@@ -189,10 +191,15 @@ final class Buildings {
 		Blueprint draw(Kit k);
 	}
 
-	/** A building whose materials and details are its own (the well D&T's own when marked, {@link DntBuildings}). */
+	/**
+	 * A building whose materials and details are its own (the well D&T's own when marked, {@link DntBuildings}; a house or
+	 * the barracks by the 5x5 method when marked for it, {@link Modules}).
+	 */
 	static void realm(FactionType type, String id, Design design, int max, int minSize) {
-		Blueprint.register(type, new Blueprint.Entry(id, (level, faction, variant) -> DntBuildings.draw(level, faction, variant, id,
-			() -> design.draw(Kit.of(level, faction, variant, variant))), max, minSize));
+		Blueprint.register(type, new Blueprint.Entry(id, (level, faction, variant) -> DntBuildings.draw(level, faction, variant, id, () -> {
+			Blueprint modular = Modules.draw(level, faction, variant, id);
+			return modular != null ? modular : design.draw(Kit.of(level, faction, variant, variant));
+		}), max, minSize));
 	}
 
 	/** (0.7.629) A building only Dungeons and Taverns draws ({@link DntBuildings}); a fire pit if it can't be read. */

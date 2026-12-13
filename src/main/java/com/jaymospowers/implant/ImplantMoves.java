@@ -33,10 +33,11 @@ import org.jspecify.annotations.Nullable;
  * <li>{@link #EYEPIECE}: the brass eyepiece's lens down, or up again. While it's down the Shift + Alt zoom is the
  * eyepiece's, foes show outlined on your screen ({@code client.implant.EyepieceClient}), and an MCA villager you look
  * at has their mood read over the hotbar.</li>
+ * <li>{@link #ESCAPEMENT}: the world's clock runs slow round you for a few seconds ({@link Escapement}).</li>
  * </ul>
  */
 public final class ImplantMoves {
-	public static final String EYEPIECE = "eyepiece";
+	public static final String EYEPIECE = "eyepiece", ESCAPEMENT = "escapement";
 	/** How far the lens reads a villager's mood (blocks). */
 	static final double MOOD_REACH = 24.0;
 	/** How often (ticks) the lens reads the one looked at. */
@@ -57,7 +58,7 @@ public final class ImplantMoves {
 
 	/** Every implant move a bar move name can be. */
 	public static boolean owns(String move) {
-		return EYEPIECE.equals(move);
+		return EYEPIECE.equals(move) || ESCAPEMENT.equals(move);
 	}
 
 	/** {@code player}'s implant moves for the bar just now, either side. */
@@ -65,9 +66,12 @@ public final class ImplantMoves {
 		if (player.isSpectator()) {
 			return List.of();
 		}
-		List<String> out = new ArrayList<>(1);
+		List<String> out = new ArrayList<>(2);
 		if (Implants.shownKind(player, ImplantSlot.EYES) == ImplantKind.EYEPIECE) {
 			out.add(EYEPIECE);
+		}
+		if (Implants.shownKind(player, ImplantSlot.SPINE) == ImplantKind.ESCAPEMENT) {
+			out.add(ESCAPEMENT);
 		}
 		return out;
 	}
@@ -87,6 +91,9 @@ public final class ImplantMoves {
 			player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.SPYGLASS_USE, SoundSource.PLAYERS,
 				0.6F, down ? 1.3F : 1.0F);
 			return true;
+		}
+		if (ESCAPEMENT.equals(move)) {
+			return Escapement.start(player);
 		}
 		return false;
 	}

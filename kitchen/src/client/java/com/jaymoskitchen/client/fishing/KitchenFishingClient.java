@@ -12,5 +12,7 @@ public final class KitchenFishingClient {
 			return;
 		}
 		com.jaymoskitchen.pw.client.fishing.FishingRealClient.init();
+		// (Andy, 2026-12-13) attack with a fish or a small animal hung by the tail: a click shakes it, a hold kills it
+		com.jaymoskitchen.pw.client.TailHoldClient.init();
 	}
 }

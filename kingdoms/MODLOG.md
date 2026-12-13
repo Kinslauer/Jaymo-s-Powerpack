@@ -25017,3 +25017,98 @@ Built in CI; not played.
 - Powers' ] wheel now reads Untie hair while your hair is tied (Andy: "While your hair is tied, the option should say untie, and vice versa"). Kingdoms keeps whether a player's hair is tied beside the hair itself (`HairGrowth.TIED`, saved, synced to that player) each time it is shown, and the wheel's gesture ties it with a hair tie from your pack (`HairGrowth#tieByGesture`: a ponytail, a bun if sneaking) or takes the ties out (`HairGrowth#untie`, the comb's).
 - New line: "You need a hair tie to tie your hair back." (`hair-salon.json`).
 - Built by the PR checks only; not played.
+
+## 0.20.18 (2026-12-13): Powder bombs fired from a wrist mortar (#3348)
+
+A powder bomb can now be fired from Jaymo's Powers' wrist mortar implant: it leaves the forearm faster and flatter than a throw and uses up a carried bomb (not in creative). Built in CI; not played.
+
+## 0.20.19 (2026-12-13): Escapement on the skill bar (#3350)
+
+The escapement implant from Jaymo's Powers has its own skill bar spell with an icon. Built in CI; not played.
+
+## 0.20.20 (2026-12-13): Brass eyepiece on the skill bar (#3350)
+
+- The skill bar's Brass Eyepiece spell (`move_eyepiece`) for Powers' brass eyepiece implant: lowers or raises the lens. Its icon and lines.
+- Built in CI; not played.
+
+## 0.20.21 (2026-12-13): A Fire Sorcerer's element reads Fire, not Fire Bolt (#3359)
+
+- **Sorcerer picker**: the fire element is named **Fire** (it was **Fire Bolt**, the Mage's spell), in the class screen, the character creator's chips and story page, and the respec message. Its description now says what the element does, as the other elements' do: it sets alight and the flames leap to who's near; hold J at fire to draw it from a cone into your reserve; hold J empty-handed to throw a barrage of fire blasts.
+- **Imbued blade**: the tooltip and the identify line read "Fire" too.
+- A Mage's first spell is still **Fire Bolt** ("Three bolts of fire in a fan"), and so is the spell everywhere spells are named (scrolls, tomes, medallions, the Magic wheel, spoken spells). The shaman's and wizard's fire bolts are unchanged.
+- Classes: `Classes` (`PlayerClass.optionKey`, `elementKey`), `Rituals`, client `ClassScreen`, `LifeStoryScreen`, `ClassKeys`.
+- Built in CI; not played.
+
+## 0.20.22 (2026-12-13): Class ability on the ] wheel keeps its holds and Sneak (#3367)
+
+- With the Class ability picked last on Jaymo's Powers' ] wheel, ] now works as the class key (J) itself: a Sorcerer's hold and Sneak + J, a Druid's held wheel of shapes, a Hunter's held senses and a Monk's Hundred Fists all work from ] (Powers' Sneak + double ] brings the wheel back).
+- `ClassKeys#holdAbility`, shared to Powers as `jaymoskingdoms:class_wheel_hold`.
+- Not built locally (the PR checks build it); not played.
+
+## 0.20.23 (2026-12-13): A great hall where a wealthy court feasts with its jester, and townhouses and guardhouses by the 5x5 method (#3358)
+
+- **Great hall** (new building, 13 x 17, one tall storey under a steep gable with windows two blocks high). Only a wealthy kingdom builds one (Dege on jesters: "wealth only. they gotta flaunt it somehow"). It has tables either side of the door, places for the courtiers along both walls, and a runner down the middle for the jester. Further in are the hearth and the bard's floor. Across the back are the high table with the court's stools behind it, a kitchen with its cook in one corner and a bar with its barkeep in the other. It never holds up the town wall.
+- **The court feasts there of an evening.** When court has risen, from evening until night, the realm's courtiers come to the great hall and sit at the high table and along the walls. The jester (wealthy realms only, as before) plays on the runner, juggling, tumbling and jesting at any player watching, and the courtiers laugh. By day the court still sits at the throne as before. A courtier at the feast isn't taken off to sit elsewhere.
+- **Townhouse** (9 x 9, two or three storeys, sometimes a store-room wing). The ground floor is one room with a table, a hearth to sit by and a ladder. Bedrooms and a store are above. About one new house in three is drawn this way, mixed in with the old houses.
+- **Guardhouse** (13 x 9, two storeys). Weapons are racked in the guardroom, which also has a table, the hearth and a ladder. The bunk room above has six beds. About half of the new barracks are drawn this way.
+- The 5x5 method now takes taller storeys (the great hall's), and new rooms: the high table, the courtiers' places, the jester's floor, bunks and an arms wall.
+- `Modules` (`greatHall`, `townhouse`, `guardhouse`, new rooms), `Buildings` (the great hall in a kingdom's catalogue; houses and barracks draw by the 5x5 method when marked), `Planner` (great hall only when wealthy, not counted before the wall), `CourtLife` (the feast), `SpotLife` (leaves courtiers be), lang (the great hall's name).
+- Built by the PR checks only; not played.
+
+## 0.20.24 (2026-12-13): Steam tinkers sell brass implants; the Tinkerer's notebook builds them (#3354)
+
+- **Steam town tinkers** sell Jaymo's Powers' five brass implants (eyepiece 12, tuning key 14, spring blades 18, wrist mortar 20, escapement 30 emeralds' worth, in the coin of the place). Stalls that were already stocked get them at their next daily restock.
+- **Tinkerer's notebook**: the five implants are new entries, studied by seeing one worn (by a player, a townsman or a raider, or in your own body) and built at a bench. The Mad Tinkerer's gadget trade lists them too.
+- Classes: `SteamTrades`, `tinker.Mimic` (IMPLANT_ entries, `ofImplant`), `tinker.MimicStudy` (reads Powers' `Implants.kinds`).
+- Built in CI; not played.
+
+## 0.20.25 (2026-12-13): Jammed guns and airship engines (#3349)
+
+Guns, cannons and airships can be jammed by Jaymo's Powers' tuning key implant. A jammed gun (early guns, muskets, musketoons, pirates' pistols, a player's too) clicks and puffs smoke instead of firing; a jammed cannon does the same; a jammed airship can't be steered, drifts on the wind, lets down and her guns misfire till it wears off. Built in CI; not played.
+
+## 0.20.26 (2026-12-13): Skeletons come in the heritage pool's sizes (#3351)
+
+- Every skeleton (stray, bogged and the rest, not the wither skeleton) is given the frame of someone born where it stands the first time it loads: a heritage rolled as a villager's is, and a height in that heritage's range (`BodySizes`), so skeletons run from about 0.75x to 1.25x. Height only for now (scaled whole). Kept on the skeleton; it isn't rerolled (`SkeletonBodies`). The size doesn't count as a form for strong bodies (`StrongBodies#inForm`).
+- Built by the PR checks; not played.
+
+## 0.20.27 (2026-12-13): Air Combo perk text: the launcher is Shift + attack (#3365)
+
+- The Air Combo perk's description says how to launch now: in combat mode, Shift and attack together on the ground (it said hold Jump and hold the attack).
+- Lang `air-combo.json`. Not played.
+
+## 0.20.28 (2026-12-13): Chromed folk: townsfolk, guards, raiders and sky pirates wear brass parts (#3355)
+
+- With Jaymo's Powers, some steam town villagers (1 in 4) and their guards (1 in 2) wear one or two brass implants, and now and then a guard elsewhere does.
+- Half the Cloud Sea's illager raiders and half the sky pirates wear them too, in their own finishes (blackened iron; copper, gilt, brass).
+- Some are over-fitted, past what a body takes (townsfolk and guards 15%, raiders and pirates 35%). They twitch: the head jerks, the gears tick, sparks spit, they stumble. A raider's or pirate's arm lashes out at whoever stands within a couple of blocks.
+- A smith or the Mad Tinkerer near you who sees one twitching, or sees you over-fitted, says something about it overhead (not in chat).
+- Each one is looked at once, as they first load; parts can be cut from their bodies like a player's.
+
+Built in CI; not played.
+
+## 0.20.29 (2026-12-13): The Decaying Kingdom: its king, the Withered Demon and the kingdom's stone (from Soulslike Weaponry) (#3361)
+
+- **The Decaying Kingdom**: a ruined hall of soul infused blackstone and crimson obsidian now stands here and there in the Nether. On its throne sleeps **the Decaying King** (600 health, armour 10, fire can't touch him, healing harms him). He wakes when a foe comes within 12 blocks or strikes him: he rises in fire, and the blast as he stands throws back and burns all round him (50 damage within 5 blocks).
+- **His moves**: a sword slam where his foe stood when he raised it, a spinning cut, a wave of heat, a pull that drags a far foe in, sprays of fireballs or withering shadow orbs, and a hand slam that rings the floor round him with lava three times, a step wider each time (the lava goes again after a moment). Each blow that lands heals him a little, more for each foe on him. The more who fight him, the shorter his rests. Struck while boxed in, he breaks the blocks round him (mob griefing on).
+- He's a boss to the pack: his bar shows to those fighting him, he has posture and legendary resistances, his intro film plays, and he counts as a great foe for the world tiers.
+- **The Withered Demon**: a burnt, horned brute of the crimson forests (80 health), spawning on crimson nylium. It hunts players and wither skeletons, swings a heavy blow that throws its foe upward and breaks shields, and calls its kind when struck.
+- **The kingdom's stone**: Soul Infused Blackstone Bricks and their cracked kind (mined like blackstone), and Crimson Obsidian (hard as obsidian, glows, drips fire from beneath and burns whatever walks on it a little; skeletons are spared).
+- Not yet: the king's drops (the Lord Soul, the Darkin Blade, the Withered Demon Heart) and the Decay effect his orbs add come with Soulslike's weapons in Powers; until then he drops experience only and his orbs only wither.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/Souls`, `SoulsBoss`, `DecayingKing`, `DecayingKingGoal`, `WitheredDemon`, `ShadowOrb`, `CrimsonObsidianBlock`, client `soulslike/SoulsClient`; files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.30 (2026-12-13): interact key - talking to MCA villagers (#3371)
+
+- **Interact key** (Kitchen's X): on an MCA villager the prompt is the talk line that was in the list (greet, bow, talk, or busy) and the key talks to them. Right-click still talks too; the line left the list, since the key's prompt says it.
+- Classes: `ContextLines.registerInteract/talk`, from the common initializer.
+- Built by CI only; not played.
+
+## 0.20.31 (2026-12-13): The Champion's Graves: Old Champion's Remains and the Frenzied Shade (from Soulslike Weaponry) (#3364)
+
+- **The Champion's Graves**: a sunken graveyard of deepslate and dark oak now lies here and there in the taiga. **Old Champion's Remains** stands guard in it (300 health, armour 10, healing harms him).
+- **His fight**: he rises with two clangs that slow and weaken all within 10 blocks. Behind his shield he counters, shield-bashes, vaults, slams the ground, parries and leaps; with his sword alone he swipes, backsteps, lands a heavy blow, gives a battle cry and runs in with a thrust. A foe who stops to eat or drink gets leapt on. Struck again and again with the same weapon he hardens to it (each hit after the third does a seventh less), so switch weapons. After three shots with no blow between, he turns arrows back at the shooter. Under the open sky he is slowed and weakened; below half health he grows quick and strong.
+- **The Frenzied Shade** rises from him when he falls (150 health, healing harms it): a floating shadow that passes through walls. It cuts with great swipes, charges through its foe, plunges from above, throws an upright blade of moonlight, and sprays shadow orbs with a great moonlight wave after. At half health it splits off four weaker copies of itself, which die with it.
+- Both are bosses to the pack: their bars show to those fighting them, they have posture and legendary resistances, their intro films play, and they count as great foes for the world tiers. Struck while boxed in, they break the blocks round them (mob griefing on).
+- Not yet: their drops (the Draugr, the Lord Soul and Essence of Eventide), their music disc, the Old Moon Altar that summons the Champion again, and the Bleed and Posture Break the Champion puts on players come with Soulslike's weapons and effects in Powers; until then they drop experience only. The moonlight blades hit for a set amount rather than by their speed.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/OldChampion`, `OldChampionGoal`, `FrenziedShade`, `FrenziedShadeGoal`, `Moonlight`; files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.

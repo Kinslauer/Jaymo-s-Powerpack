@@ -104,7 +104,8 @@ public final class Gouges {
 
 	/** From every living renderer's extractRenderState: the chunks taken out of {@code entity}. */
 	public static void extract(LivingEntity entity, EntityRenderState state) {
-		List<WoundMarks.Mark> gouges = WoundMarks.gouges(entity), crushes = WoundMarks.crushes(entity);
+		Integer singed = entity.getAttached(com.jaymospowers.core.Vaporize.SINGED);
+		List<WoundMarks.Mark> gouges = unsinged(WoundMarks.gouges(entity), singed == null ? 0 : singed), crushes = WoundMarks.crushes(entity);
 		Integer lost = state.getData(Dismembered.MISSING);
 		state.setData(KEY, gouges.isEmpty() && crushes.isEmpty() || hidden() ? null
 			: new Gouged(gouges, crushes, Dismembered.resolveEntity(entity), lost == null ? 0 : lost));
@@ -112,12 +113,28 @@ public final class Gouges {
 
 	/** A corpse's chunks, on the render state of the body it's drawn as (Kitchen's corpse hook). */
 	public static void corpse(Entity corpse, EntityRenderState state, int lost) {
-		List<WoundMarks.Mark> gouges = WoundMarks.corpseGouges(corpse), crushes = WoundMarks.corpseCrushes(corpse);
+		List<WoundMarks.Mark> gouges = unsinged(WoundMarks.corpseGouges(corpse), Dismembered.corpseSinged(corpse)),
+			crushes = WoundMarks.corpseCrushes(corpse);
 		state.setData(KEY, gouges.isEmpty() && crushes.isEmpty() || hidden() ? null : new Gouged(gouges, crushes, Dismembered.resolveCorpse(corpse), lost));
 	}
 
 	private static boolean hidden() {
 		return BloodSettings.off() || BloodSettings.streamerSafe();
+	}
+
+	/** {@code gouges} but those on parts singed to the bone ({@link Bones#SINGED}): no flesh is left there to hole. */
+	private static List<WoundMarks.Mark> unsinged(List<WoundMarks.Mark> gouges, int singed) {
+		if (singed == 0 || gouges.isEmpty() || hidden()) {
+			return gouges;
+		}
+		List<WoundMarks.Mark> kept = new ArrayList<>(gouges.size());
+		for (WoundMarks.Mark gouge : gouges) {
+			int limb = limb(gouge);
+			if ((singed & (limb == 0 ? com.jaymospowers.core.Vaporize.SINGED_TRUNK : limb)) == 0) {
+				kept.add(gouge);
+			}
+		}
+		return kept;
 	}
 
 	// ---- the holes -------------------------------------------------------------------------------------------------------

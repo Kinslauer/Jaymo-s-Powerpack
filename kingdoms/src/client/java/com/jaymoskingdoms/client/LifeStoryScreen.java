@@ -1451,7 +1451,7 @@ final class LifeStoryScreen extends Screen {
 						icons.add(stack);
 					}
 				}
-				paths.add(new PickerLayout.Path(icons, Component.translatable("class.jaymoskingdoms.option." + option), -1));
+				paths.add(new PickerLayout.Path(icons, Component.translatable(cls.optionKey(option)), -1));
 			}
 			note = Component.translatable("gui.jaymoskingdoms.picker.paths_options", Component.translatable("class.jaymoskingdoms." + cls.key()));
 		}
@@ -2605,7 +2605,7 @@ final class LifeStoryScreen extends Screen {
 				if (chosen) {
 					graphics.fill(chip[0], cy + 12, chip[0] + chip[2], cy + 14, ACCENT);
 				}
-				graphics.centeredText(this.font, Component.translatable("class.jaymoskingdoms.option." + cls.options.get(c)), chip[0] + chip[2] / 2, cy + 3,
+				graphics.centeredText(this.font, Component.translatable(cls.optionKey(cls.options.get(c))), chip[0] + chip[2] / 2, cy + 3,
 					chosen ? ACCENT : patronChip() >= 0 ? Ui.DIM : Ui.TEXT);
 				y = Math.max(y, cy + 18);
 			}
@@ -2674,7 +2674,7 @@ final class LifeStoryScreen extends Screen {
 			case CHILDHOOD -> answerName(Question.CHILDHOOD);
 			case CLASS -> cls == null ? Component.empty() : Component.translatable("class.jaymoskingdoms." + cls.key());
 			case OPTION -> cls == null || draft.option < 0 || draft.option >= cls.options.size() ? Component.translatable("gui.jaymoskingdoms.creator.pick")
-				: Component.translatable("class.jaymoskingdoms.option." + cls.options.get(draft.option));
+				: Component.translatable(cls.optionKey(cls.options.get(draft.option)));
 			case AFFINITY -> answerName(Question.TURN);
 		};
 	}
@@ -2758,7 +2758,7 @@ final class LifeStoryScreen extends Screen {
 			}
 			case OPTION -> {
 				if (cls != null && draft.option >= 0 && draft.option < cls.options.size()) {
-					say(out, "class.jaymoskingdoms.option." + cls.options.get(draft.option) + ".desc", plain);
+					say(out, cls.optionKey(cls.options.get(draft.option)) + ".desc", plain);
 				}
 			}
 		}
@@ -3280,7 +3280,7 @@ final class LifeStoryScreen extends Screen {
 		List<int[]> out = new ArrayList<>();
 		int x0 = paneX() + 10, x = x0, y = top, right = paneX() + paneW() - 10;
 		for (String option : cls.options) {
-			int w = this.font.width(Component.translatable("class.jaymoskingdoms.option." + option)) + 12;
+			int w = this.font.width(Component.translatable(cls.optionKey(option))) + 12;
 			if (x + w > right && x > x0) {
 				x = x0;
 				y += 17;

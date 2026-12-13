@@ -75,6 +75,8 @@ public final class ActionWheelScreen extends Screen {
 	static final String DOG_KNOWN = "jaymoskingdoms:dog_wheel_known", DOG_OPEN = "jaymoskingdoms:dog_wheel_open";
 	/** Kingdoms' share: whether the player has a class (a {@code Predicate<Player>}), and a tap of its ability key, J (a {@code Runnable}). */
 	static final String CLASS_HAS = "jaymoskingdoms:class_wheel_has", CLASS_USE = "jaymoskingdoms:class_wheel_use";
+	/** Kingdoms' share: the class key (J) held down or let go by ] (a {@code Consumer<Boolean>}), for its holds and Sneak. */
+	static final String CLASS_HOLD = "jaymoskingdoms:class_wheel_hold";
 	/** Kingdoms' share: lying down on the floor where you stand (a {@code Runnable}): asleep at night, resting by day. */
 	static final String LIE_DOWN_USE = "jaymoskingdoms:floor_wheel_lie";
 	/** Kingdoms' share: whether the player is illager-born (a {@code Predicate<Player>}) and the arms-folded gesture (a {@code Runnable}). */
@@ -548,7 +550,8 @@ public final class ActionWheelScreen extends Screen {
 			KeyGuide.Line line = keyLine(player, slot);
 			Component what = line == null ? Component.empty() : line.text();
 			String say = ReadyMove.unbound() ? "key.unbound" : ReadyMove.readied() == slot - KEY_BASE ? "key.readied" : "key.desc";
-			return Component.translatable("screen.jaymospowers.action_wheel." + say, ReadyMove.keyName(), what);
+			return Component.translatable("screen.jaymospowers.action_wheel." + say, ReadyMove.keyName(), what,
+				MeditateClient.sitKey().getTranslatedKeyMessage());
 		}
 		String desc = slot == COMBAT && ComboClashClient.active() ? "combat.on"
 			: slot == GRIP && com.jaymospowers.combat.Grip.swapped(player) ? "grip.on"
@@ -790,9 +793,12 @@ public final class ActionWheelScreen extends Screen {
 			// (Andy, 2026-12-08: "ready it for a key") the Use readied move key works as this key from now on
 			ReadyMove.ready(slot - KEY_BASE);
 			Component name = slotName(player, slot);
+			Component bracket = MeditateClient.sitKey().getTranslatedKeyMessage();
+			// (Andy, 2026-12-13) ] works it now, holds and Sneak too ({@link MeditateClient}); Sneak + double ] for the wheel
 			player.sendOverlayMessage(ReadyMove.unbound()
-				? Component.translatable("message.jaymospowers.ready_move.unbound", name)
-				: Component.translatable("message.jaymospowers.ready_move.readied", name, ReadyMove.keyName()));
+				? Component.translatable("message.jaymospowers.ready_move.unbound", name, bracket)
+				: Component.translatable("message.jaymospowers.ready_move.readied", name, ReadyMove.keyName(), bracket));
+			MeditateClient.picked();
 			// (Andy, 2026-12-10: a tap "should always get you the last action") a tap of ] uses this move too
 			if (slot != last()) {
 				last = slot;
@@ -809,6 +815,12 @@ public final class ActionWheelScreen extends Screen {
 		// a menu: ] opens it again next time, till a right click in it steps back out
 		setLastMenu(MENUS.contains(slot) ? slot : -1);
 		use(player, slot);
+		if (slot == CLASS_ABILITY && armed(player) == ARMED_CLASS) {
+			// (Andy, 2026-12-13: "have the game tell you to double tap to go back") how ] works now, and the way back
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.ready_move.unbound", slotName(player, slot),
+				MeditateClient.sitKey().getTranslatedKeyMessage()));
+			MeditateClient.picked();
+		}
 	}
 
 	@Override
@@ -819,6 +831,38 @@ public final class ActionWheelScreen extends Screen {
 			write(viewFile(), kept);
 		}
 		super.removed();
+	}
+
+	/** {@link #armed}: ] works nothing of its own (it taps the last pick, and held opens the wheel), or the class key (J). */
+	static final int ARMED_NONE = -1, ARMED_CLASS = -2;
+
+	/**
+	 * (Andy, 2026-12-13: "i need a way to use abilities with their shift and hold modifiers with the ] wheel") What ] works as
+	 * its own key while it's the wheel's last pick: a power key picked on the Powers ring (its {@link ReadyMove#SLOTS} slot)
+	 * the power still has, or the Class ability ({@link #ARMED_CLASS}), with a Jaymo's Kingdoms that takes the hold; else
+	 * {@link #ARMED_NONE}. {@link MeditateClient} then holds that key down while ] is held.
+	 */
+	static int armed(Player player) {
+		int slot = last();
+		if (keySlot(slot) && keyLine(player, slot) != null) {
+			return slot - KEY_BASE;
+		}
+		if (slot == CLASS_ABILITY && hasClass(player) && FabricLoader.getInstance().getObjectShare().get(CLASS_HOLD) instanceof java.util.function.Consumer<?>) {
+			return ARMED_CLASS;
+		}
+		return ARMED_NONE;
+	}
+
+	/** The key {@link #armed} gave, held down by ] or let go. */
+	@SuppressWarnings("unchecked")
+	static void drive(int armed, boolean down) {
+		if (armed == ARMED_CLASS) {
+			if (FabricLoader.getInstance().getObjectShare().get(CLASS_HOLD) instanceof java.util.function.Consumer<?> hold) {
+				((java.util.function.Consumer<Boolean>)hold).accept(down);
+			}
+		} else if (armed >= 0) {
+			ReadyMove.drive(armed, down);
+		}
 	}
 
 	/**

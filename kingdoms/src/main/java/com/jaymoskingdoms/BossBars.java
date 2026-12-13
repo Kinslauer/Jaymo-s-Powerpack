@@ -71,6 +71,8 @@ public final class BossBars {
 			|| entity instanceof com.jaymoskingdoms.monsters.corpse.GraveBrute
 			// the frost giant of the ice caves over the frozen passes
 			|| entity instanceof com.jaymoskingdoms.monsters.frost.FrostGiant
+			// Soulslike Weaponry's bosses (the Decaying King)
+			|| entity instanceof com.jaymoskingdoms.soulslike.SoulsBoss
 			// the great necromancer
 			|| entity instanceof GreatNecromancer
 			// (medieval picks) an old age's ruler, once woken

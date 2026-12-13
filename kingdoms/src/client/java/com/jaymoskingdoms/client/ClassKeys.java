@@ -29,6 +29,31 @@ final class ClassKeys {
 		pressed = true;
 	}
 
+	/** The class key held down by Powers' ] (its Class ability picked last on the wheel), not by J itself. */
+	private static boolean wheelHeld;
+
+	/**
+	 * (Andy, 2026-12-13: "i need a way to use abilities with their shift and hold modifiers with the ] wheel") Powers' ]
+	 * held down as the class key, or let go: pressed, it's a press of J, and while it's held J counts as held, so a Sorcerer's
+	 * hold, Sneak and a hold, a Druid's wheel, a Hunter's senses and a Monk's Hundred Fists all work from ] as from J.
+	 */
+	static void holdAbility(boolean down) {
+		if (down) {
+			if (!wheelHeld) {
+				wheelHeld = true;
+				pressed = true;
+			}
+			imbue.setDown(true);
+		} else if (wheelHeld) {
+			wheelHeld = false;
+			InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(imbue);
+			boolean own = bound.getType() == InputConstants.Type.KEYBOARD && bound.getValue() > 0 && InputConstants.isKeyDown(bound.getValue());
+			if (!own) {
+				imbue.setDown(false);
+			}
+		}
+	}
+
 	private static boolean takePressed() {
 		boolean was = pressed;
 		pressed = false;
@@ -82,6 +107,7 @@ final class ClassKeys {
 		var share = net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare();
 		share.put("jaymoskingdoms:class_wheel_has", (java.util.function.Predicate<net.minecraft.world.entity.player.Player>)p -> Classes.classOf(p) != null);
 		share.put("jaymoskingdoms:class_wheel_use", (Runnable)ClassKeys::pressAbility);
+		share.put("jaymoskingdoms:class_wheel_hold", (java.util.function.Consumer<Boolean>)ClassKeys::holdAbility);
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			while (second.consumeClick()) {
 				// (a key held down clicks again and again: not while its sneak-hold is being told from a tap)
@@ -166,7 +192,7 @@ final class ClassKeys {
 				return;
 			}
 			lines.add(Math.min(1, lines.size()), Component.translatable("tooltip.jaymoskingdoms.imbued",
-				Component.translatable("class.jaymoskingdoms.option." + charge.element()), charge.name(), left / 20)
+				Component.translatable(Classes.elementKey(charge.element())), charge.name(), left / 20)
 				.withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
 		});
 	}

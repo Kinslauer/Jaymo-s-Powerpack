@@ -459,6 +459,8 @@ final class SkyFleets {
 			mob.discard();
 			return null;
 		}
+		// some of the Cloud Sea's raiders wear brass parts
+		ChromedFolk.raider(mob);
 		return mob;
 	}
 

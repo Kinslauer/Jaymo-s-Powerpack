@@ -347,7 +347,7 @@ public final class EarlyGuns {
 			}
 			double d = guard.distanceTo(foe);
 			if (d < (rung == null ? Muskets.NEAREST : rung.nearest) || d > (rung == null ? Muskets.FURTHEST : rung.furthest)
-				|| rung != null && wet(guard) || !sight || ShotSense.friendInLine(level, guard, foe) || !MobCombat.aimed(level, guard, foe)) {
+				|| rung != null && (wet(guard) || GunJams.jammed(guard)) || !sight || ShotSense.friendInLine(level, guard, foe) || !MobCombat.aimed(level, guard, foe)) {
 				continue;
 			}
 			if (rung == null) {
@@ -473,6 +473,12 @@ public final class EarlyGuns {
 				player.startUsingItem(hand);
 				return InteractionResult.CONSUME;
 			}
+			if (GunJams.jammed(player)) {
+				if (level instanceof ServerLevel server) {
+					GunJams.misfire(server, player);
+				}
+				return InteractionResult.FAIL;
+			}
 			if (wet(player)) {
 				if (level instanceof ServerLevel server) {
 					fizzle(server, player);
@@ -534,6 +540,12 @@ public final class EarlyGuns {
 				// (Andy: "it should release the shot as you release right click") the shot goes as the click is let go,
 				// the handgonne's once its match is down (let go sooner and the match is lifted away unfired)
 				if (this.getUseDuration(stack, user) - remaining < this.touch(user)) {
+					return false;
+				}
+				if (GunJams.jammed(shooter)) {
+					if (level instanceof ServerLevel server) {
+						GunJams.misfire(server, shooter);
+					}
 					return false;
 				}
 				if (wet(shooter)) {
