@@ -92,6 +92,18 @@ public final class WoundMarks {
 	 */
 	static final float GOUGE_FILLS_AT = 0.5F;
 	static final int GOUGE_LIFE = 6000;
+	/**
+	 * Dege (2026-12-13): skulls should "crush and splinter and crack from impact". A blunt blow to the head ({@link Kind#BRUISE})
+	 * caves the skull in where it landed ({@link #CRUSHES}): from {@link #CRUSH_FROM} health points with a blunt weapon or a
+	 * mace, or {@link #CRUSH_HEAVY_FROM} from anything blunt (a fist, a fall, an anvil). A helmet keeps most of them off, as
+	 * it keeps blades from severing ({@code Dismember.armourGuard}). How deep it goes ({@link Mark#depth()}, 1 to 3) is
+	 * {@link #crushStrength}. The living carry {@link #CRUSHES_LIVING} at most, a corpse {@link #CRUSHES_CORPSE}. The blow
+	 * that kills by crushing the head outright ({@code Dismember.crushSkull}) is left as it was: that head is gone.
+	 */
+	public static final float CRUSH_FROM = 4.0F, CRUSH_HEAVY_FROM = 8.0F;
+	public static final int CRUSHES_LIVING = 3, CRUSHES_CORPSE = 6;
+	/** A corpse's head caves in to a heavy blunt blow one time in this many (where a corpse is struck isn't routed to a part). */
+	static final int CORPSE_CRUSH_ONE_IN = 4;
 
 	/**
 	 * One mark. {@code shape} packs, from the bottom: the part (its {@link BodyPart#ordinal()}, 4 bits), the kind (3), the
@@ -203,6 +215,10 @@ public final class WoundMarks {
 	/** {@code dead}'s marks go with its new body {@code corpse}, held as they were at the death (see {@link #CORPSE_MARKS}). */
 	public static void toCorpse(Entity dead, Entity corpse) {
 		gougesToCorpse(dead, corpse);
+		List<Mark> crushes = crushes(dead);
+		if (!crushes.isEmpty()) {
+			corpse.setAttached(CORPSE_CRUSHES, List.copyOf(crushes));
+		}
 		List<Mark> marks = marks(dead);
 		if (marks.isEmpty()) {
 			return;
@@ -227,6 +243,51 @@ public final class WoundMarks {
 	public static List<Mark> gouges(Entity body) {
 		List<Mark> gouges = body.getAttached(GOUGES);
 		return gouges == null ? List.of() : gouges;
+	}
+
+	/** Where a living body's skull is caved in ({@link #CRUSHES}); empty if none. */
+	public static List<Mark> crushes(Entity body) {
+		List<Mark> crushes = body.getAttached(CRUSHES);
+		return crushes == null ? List.of() : crushes;
+	}
+
+	/** Where a corpse's skull is caved in ({@link #CORPSE_CRUSHES}); empty if none. */
+	public static List<Mark> corpseCrushes(Entity corpse) {
+		List<Mark> crushes = corpse.getAttached(CORPSE_CRUSHES);
+		return crushes == null ? List.of() : crushes;
+	}
+
+	/** Whether a blunt hit from {@code source} for {@code loss} is hard enough to cave a skull in ({@link #CRUSH_FROM}). */
+	static boolean crushes(DamageSource source, float loss) {
+		ItemStack weapon = source.getWeaponItem();
+		boolean blunt = weapon != null && !weapon.isEmpty() && (Fractures.blunt(weapon) || !Dismember.blade(weapon));
+		return loss >= CRUSH_HEAVY_FROM || blunt && loss >= CRUSH_FROM;
+	}
+
+	/** How deep a crush from {@code loss} goes: 1 a dent, 2 a cave-in, 3 a skull stoved in. */
+	static int crushStrength(float loss) {
+		return loss < 7.0F ? 1 : loss < 11.0F ? 2 : 3;
+	}
+
+	/**
+	 * The skull of {@code body} caved in where {@code mark} lies: kept on it ({@code most} at most, the oldest first to go),
+	 * with a crack of bone and splinters of it thrown off.
+	 */
+	private static void crush(Entity body, Mark mark, AttachmentType<List<Mark>> type, int most) {
+		List<Mark> held = body.getAttached(type);
+		List<Mark> crushes = held == null ? new ArrayList<>() : new ArrayList<>(held);
+		crushes.add(mark);
+		while (crushes.size() > most) {
+			crushes.remove(0);
+		}
+		body.setAttached(type, List.copyOf(crushes));
+		if (body.level() instanceof ServerLevel level) {
+			Vec3 at = body.position().add(0.0, body.getBbHeight() * partHeight(BodyPart.HEAD), 0.0);
+			level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(net.minecraft.core.particles.ParticleTypes.BLOCK,
+				net.minecraft.world.level.block.Blocks.BONE_BLOCK.defaultBlockState()), at.x, at.y, at.z, 4 + 4 * mark.depth(), 0.12, 0.12, 0.12, 0.2);
+			level.playSound(null, at.x, at.y, at.z, net.minecraft.sounds.SoundEvents.SKELETON_HURT, net.minecraft.sounds.SoundSource.HOSTILE,
+				0.6F + 0.2F * mark.depth(), 0.5F);
+		}
 	}
 
 	/** The chunks taken out of a corpse ({@link #CORPSE_GOUGES}); empty if none. */
@@ -288,6 +349,14 @@ public final class WoundMarks {
 			return;
 		}
 		Kind kind = kind(source);
+		if (kind == Kind.BRUISE && crushes(source, damage) && level.getRandom().nextInt(CORPSE_CRUSH_ONE_IN) == 0) {
+			RandomSource random = level.getRandom();
+			int side = corpse instanceof LivingEntity body ? side(body, source.getSourcePosition(), random) : random.nextInt(4);
+			Mark mark = Mark.of(BodyPart.HEAD, kind, side, 60 + random.nextInt(136), 40 + random.nextInt(140), random.nextInt(256),
+				random.nextInt(65536), 0L).with(crushStrength(damage), false, 1.0F);
+			crush(corpse, mark, CORPSE_CRUSHES, CRUSHES_CORPSE);
+			return;
+		}
 		if (kind == null || kind == Kind.BLAST || !gouges(kind, source, damage)) {
 			return;
 		}
@@ -321,6 +390,18 @@ public final class WoundMarks {
 
 	/** The chunks a corpse lies with: the ones it died with and any hacked out of it since. The dead don't heal: saved and synced. */
 	public static final AttachmentType<List<Mark>> CORPSE_GOUGES = AttachmentRegistry.create(JaymosPowers.id("corpse_wound_gouges"),
+		builder -> builder.persistent(CODEC.listOf()).syncWith(Mark.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all()));
+
+	/**
+	 * Where a living body's skull is caved in ({@link #CRUSH_FROM}): each a {@link Mark} on the head saying which side, where
+	 * on it, and how deep ({@link Mark#depth()}), drawn by the client as the head broken into small cubes with the struck ones
+	 * knocked in and out to the bone ({@code client.SkullCrush}). Synced, not saved, like the marks.
+	 */
+	public static final AttachmentType<List<Mark>> CRUSHES = AttachmentRegistry.create(JaymosPowers.id("skull_crushes"),
+		builder -> builder.syncWith(Mark.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all()));
+
+	/** The caved-in skull a corpse lies with. The dead don't heal: saved and synced. */
+	public static final AttachmentType<List<Mark>> CORPSE_CRUSHES = AttachmentRegistry.create(JaymosPowers.id("corpse_skull_crushes"),
 		builder -> builder.persistent(CODEC.listOf()).syncWith(Mark.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.all()));
 
 	/** The bodies carrying marks (to tidy). */
@@ -393,6 +474,10 @@ public final class WoundMarks {
 			marks.add(entry);
 			if (gouges(kind, source, loss)) {
 				gouge(victim, entry, source.getSourcePosition(), GOUGES, GOUGES_LIVING);
+			}
+			if (part == BodyPart.HEAD && kind == Kind.BRUISE && crushes(source, loss)
+				&& random.nextFloat() < Dismember.armourGuard(victim, Dismember.HEAD)) {
+				crush(victim, entry.with(crushStrength(loss), false, entry.hurt()), CRUSHES, CRUSHES_LIVING);
 			}
 			if (kind == Kind.HOLE) {
 				// the bullet's way out: the far side of the same part, a little off the entry
@@ -493,7 +578,14 @@ public final class WoundMarks {
 	 * painted mark the same hit made.
 	 */
 	private static void fillGouges(LivingEntity body, long now) {
-		List<Mark> gouges = gouges(body);
+		fill(body, now, GOUGES);
+		fill(body, now, CRUSHES);
+	}
+
+	/** {@link #fillGouges} for one of the living's kinds of real damage to the model ({@link #GOUGES}, {@link #CRUSHES}). */
+	private static void fill(LivingEntity body, long now, AttachmentType<List<Mark>> type) {
+		List<Mark> held = body.getAttached(type);
+		List<Mark> gouges = held == null ? List.of() : held;
 		if (gouges.isEmpty() || !body.isAlive()) {
 			return;
 		}
@@ -513,9 +605,9 @@ public final class WoundMarks {
 		}
 		if (kept.size() != gouges.size()) {
 			if (kept.isEmpty()) {
-				body.removeAttached(GOUGES);
+				body.removeAttached(type);
 			} else {
-				body.setAttached(GOUGES, List.copyOf(kept));
+				body.setAttached(type, List.copyOf(kept));
 			}
 		}
 	}
@@ -540,7 +632,7 @@ public final class WoundMarks {
 			}
 			List<Mark> marks = marks(body);
 			if (marks.isEmpty()) {
-				if (gouges(body).isEmpty()) {
+				if (gouges(body).isEmpty() && crushes(body).isEmpty()) {
 					MARKED.remove(body);
 				}
 				continue;
@@ -567,7 +659,9 @@ public final class WoundMarks {
 				if (kept.size() != marks.size() || moved) {
 					if (kept.isEmpty()) {
 						body.removeAttached(MARKS);
-						MARKED.remove(body);
+						if (gouges(body).isEmpty() && crushes(body).isEmpty()) {
+							MARKED.remove(body);
+						}
 						continue;
 					}
 					body.setAttached(MARKS, List.copyOf(kept));
