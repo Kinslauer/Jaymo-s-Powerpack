@@ -180,3 +180,11 @@ column). **Recommend** the video's grid as is, with rooms made of joined cells.
 5. Add priests and bards: "some of the named companions are priests and bards so they definetly need to be working"
    (roles `priest` at a pulpit or altar, `bard` on a tavern or hall stage).
 6. Mix both.
+
+## Status
+
+- PR 3343 (merged): step 1, the roof fix (`Grounded`).
+- PR 3347 (merged): steps 2 and 3, spots (`Spots`, `SpotLife`, `Blueprint.Spot`, `Sketch.spot`).
+- Next PR: steps 4 and 5a, the 5x5 generator (`Modules`) with the tavern and the butcher's house.
+- After that: the great hall (with `CourtLife` using courtier and jester spots), the townhouse and the guardhouse, and a
+  planner step that adds a wing to a standing 5x5 building.

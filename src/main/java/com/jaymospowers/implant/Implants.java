@@ -129,6 +129,7 @@ public final class Implants {
 		ImplantMoves.init();
 		Fitting.init();
 		FittingChair.init();
+		SpringBlades.init();
 	}
 
 	// ---- items ------------------------------------------------------------------------------------------------------
@@ -547,6 +548,7 @@ public final class Implants {
 		}
 		List<UUID> gone = server.overworld().getAttached(GONE);
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			GearFever.check(player);
 			Map<ImplantSlot, ItemStack> parts = parts(player);
 			if (parts.isEmpty()) {
 				if (player.hasAttached(SHOWN)) {
