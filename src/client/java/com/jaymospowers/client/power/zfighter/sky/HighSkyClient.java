@@ -121,6 +121,13 @@ public final class HighSkyClient {
 	static final double CITY_CAP = 0.35;
 	/** Home's real land ({@link HomeMapClient}) is laid on its ball in this many rings out from the middle of its disc, of this many pieces round. */
 	static final int LAND_RINGS = 24, LAND_SEGMENTS = 64;
+	/**
+	 * Home's clouds from deep space (Dege's picks): how fast the layer drifts round home's north-south line (radians a tick:
+	 * once round in two home days), how fast its shapes change, how big they are (the noise's scale on the ball), and how
+	 * soft their edges.
+	 */
+	static final double CLOUD_DRIFT = Math.PI * 2.0 / 48000.0, CLOUD_CHANGE = 0.00025, CLOUD_SCALE = 3.2;
+	static final float CLOUD_EDGE = 0.09F;
 
 	static final Identifier ATLAS = JaymosPowers.id("textures/environment/high_sky.png");
 	/** The atlas's plain white cell (u, v of its middle). */
@@ -287,7 +294,9 @@ public final class HighSkyClient {
 			// (Dege's picks) home's real land: the map laid on the ball the way flying up and coming down go, then its air and lights
 			context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(HomeMapClient.ID),
 				(pose, buffer) -> land(buffer, pose, camera, alpha));
+			double drift = level.getGameTime() + partial;
 			context.submitNodeCollector().order(2).submitCustomGeometry(poseStack, type, (pose, buffer) -> {
+				clouds(buffer, pose, camera, alpha, drift);
 				far(buffer, pose, SpaceFlight.HOME_CENTRE, SpaceFlight.HOME_RADIUS, null, camera, alpha, true, true, Double.NaN);
 				// (Dege's picks) the lights stand on the real towns, lit when it's night at home
 				towns(buffer, pose, SpaceFlight.HOME_CENTRE.subtract(camera), SpaceFlight.HOME_RADIUS, alpha, Mth.clamp((0.1F - sunY) / 0.3F, 0.0F, 1.0F));
@@ -579,6 +588,90 @@ public final class HighSkyClient {
 			int light = Math.round(alpha * night * glare * (0.4F + 0.15F * town[3]));
 			billboard(buffer, pose, (float) dir.x, (float) dir.y, (float) dir.z, size, light << 24 | CITY_RGB, WHITE_U, WHITE_V, WHITE_U, WHITE_V);
 		}
+	}
+
+	/**
+	 * Home's clouds (Dege's picks): a drifting layer over the land and the underside's ocean, thicker the more it rains or
+	 * storms at home ({@link HomeMapClient#cloudCover}). Laid on the same rings as the land, a little nearer, each point as
+	 * cloudy as the noise over the part of the ball under it, and lit the same.
+	 */
+	private static void clouds(VertexConsumer buffer, PoseStack.Pose pose, Vec3 camera, int alpha, double time) {
+		double radius = SpaceFlight.HOME_RADIUS;
+		Disc disc = disc(SpaceFlight.HOME_CENTRE, radius, camera);
+		if (disc.to().length() <= radius) {
+			return;
+		}
+		double reach = Math.tan(disc.half());
+		float cover = HomeMapClient.cloudCover(), from = 1.0F - cover - CLOUD_EDGE, to = 1.0F - cover + CLOUD_EDGE;
+		double turn = time * CLOUD_DRIFT, c = Math.cos(turn), s = Math.sin(turn), change = time * CLOUD_CHANGE;
+		float[][][] at = new float[LAND_RINGS + 1][LAND_SEGMENTS + 1][];
+		int[][] colour = new int[LAND_RINGS + 1][LAND_SEGMENTS + 1];
+		for (int r = 0; r <= LAND_RINGS; r++) {
+			double out = reach * Math.sin(Math.PI / 2.0 * r / LAND_RINGS);
+			for (int g = 0; g <= LAND_SEGMENTS; g++) {
+				double round = Math.PI * 2.0 * g / LAND_SEGMENTS;
+				double a = out * Math.cos(round), b = out * Math.sin(round);
+				Vec3 look = disc.n().add(disc.side().scale(a)).add(disc.up().scale(b)).normalize();
+				Vec3 normal = surface(look, disc.to(), radius);
+				double length = normal.length();
+				Vec3 facing = length < 1.0E-6 ? disc.n().scale(-1.0) : normal.scale(1.0 / length);
+				// the layer turned back by its drift, so the clouds move on over the land
+				double x = facing.x * c + facing.z * s, z = facing.z * c - facing.x * s;
+				float n = cloudNoise(x * CLOUD_SCALE, facing.y * CLOUD_SCALE + change, z * CLOUD_SCALE);
+				float thick = Mth.clamp((n - from) / Math.max(to - from, 1.0E-3F), 0.0F, 1.0F);
+				thick = thick * thick * (3.0F - 2.0F * thick);
+				at[r][g] = onPlane(disc.n(), disc.side(), disc.up(), a, b, disc.at() - 0.25F);
+				colour[r][g] = Math.round(alpha * 0.9F * thick) << 24 | mix(NIGHT_SIDE, 0xFFFFFF, litFacing(facing));
+			}
+		}
+		for (int r = 0; r < LAND_RINGS; r++) {
+			for (int g = 0; g < LAND_SEGMENTS; g++) {
+				if ((colour[r][g] | colour[r][g + 1] | colour[r + 1][g] | colour[r + 1][g + 1]) >>> 24 == 0) {
+					continue;
+				}
+				quad(buffer, pose,
+					at[r][g], colour[r][g], WHITE_U, WHITE_V,
+					at[r][g + 1], colour[r][g + 1], WHITE_U, WHITE_V,
+					at[r + 1][g + 1], colour[r + 1][g + 1], WHITE_U, WHITE_V,
+					at[r + 1][g], colour[r + 1][g], WHITE_U, WHITE_V);
+			}
+		}
+	}
+
+	/** Smooth noise in three dimensions, about 0 to 1: three layers of value noise, each finer and fainter. */
+	private static float cloudNoise(double x, double y, double z) {
+		float sum = 0.0F, weight = 0.0F, size = 1.0F;
+		for (int layer = 0; layer < 3; layer++) {
+			sum += size * valueNoise(x, y, z, layer);
+			weight += size;
+			x *= 2.03;
+			y *= 2.03;
+			z *= 2.03;
+			size *= 0.5F;
+		}
+		// (layers averaged bunch round the middle: spread back out, so a share of cover is about that share of the ball)
+		return Mth.clamp((sum / weight - 0.5F) * 2.4F + 0.5F, 0.0F, 1.0F);
+	}
+
+	private static float valueNoise(double x, double y, double z, int seed) {
+		int x0 = Mth.floor(x), y0 = Mth.floor(y), z0 = Mth.floor(z);
+		float fx = (float) (x - x0), fy = (float) (y - y0), fz = (float) (z - z0);
+		fx = fx * fx * (3.0F - 2.0F * fx);
+		fy = fy * fy * (3.0F - 2.0F * fy);
+		fz = fz * fz * (3.0F - 2.0F * fz);
+		float c00 = Mth.lerp(fx, lattice(x0, y0, z0, seed), lattice(x0 + 1, y0, z0, seed));
+		float c10 = Mth.lerp(fx, lattice(x0, y0 + 1, z0, seed), lattice(x0 + 1, y0 + 1, z0, seed));
+		float c01 = Mth.lerp(fx, lattice(x0, y0, z0 + 1, seed), lattice(x0 + 1, y0, z0 + 1, seed));
+		float c11 = Mth.lerp(fx, lattice(x0, y0 + 1, z0 + 1, seed), lattice(x0 + 1, y0 + 1, z0 + 1, seed));
+		return Mth.lerp(fz, Mth.lerp(fy, c00, c10), Mth.lerp(fy, c01, c11));
+	}
+
+	/** A steady random 0 to 1 for a lattice point. */
+	private static float lattice(int x, int y, int z, int seed) {
+		int h = x * 374761393 + y * 668265263 + z * 1274126177 + seed * 1442695041;
+		h = (h ^ h >>> 13) * 1274126177;
+		h ^= h >>> 16;
+		return (h & 0xFFFF) / 65535.0F;
 	}
 
 	private static void cities(VertexConsumer buffer, PoseStack.Pose pose, Vec3 to, double radius, double spin, int alpha) {
