@@ -33,8 +33,9 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.core.TailHold.init();
 		// grab and take down (or throw) a standing mob by hand: sneak + hold use, empty hands
 		com.jaymospowers.core.Wrestle.init();
-		// (Andy, 2026-11-20) a tap of use on a body opens what can be done to it
+		// (Andy, 2026-11-20) the body menu: what can be done to someone downed or tied (Andy's picks, 2026-12-13: the interact key opens it)
 		com.jaymospowers.core.BodyMenu.init();
+		com.jaymospowers.core.InteractShare.init();
 		com.jaymospowers.core.Perch.init();
 		// (Visceral track 8) the ops-only reader of how mobs and weapons are read, and its overrides file
 		com.jaymospowers.core.reader.GoreReader.init();
@@ -434,7 +435,6 @@ public class JaymosPowers implements ModInitializer {
 		// Ctrl + right-click pulls wool, cobblestone, leather... apart into their parts
 		com.jaymospowers.bits.PullApart.register();
 		// sneak + use picks a lantern straight up (bits.LanternPickup)
-		com.jaymospowers.bits.LanternPickup.register();
 		// ground that powers tear out comes back (terrain return)
 		com.jaymospowers.core.TerrainReturn.init();
 		// a meteor's crater keeps burning on smouldering ground (BurningGround)

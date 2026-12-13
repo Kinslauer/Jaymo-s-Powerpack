@@ -316,7 +316,9 @@ public final class BodyMenu {
 			if (clientPress != null) {
 				clientPress.accept(entity);
 			}
-		} else {
+		} else if (!thing || com.jaymospowers.power.web.KitchenCompat.draggedCorpse(player) == entity) {
+			// (Andy's picks, 2026-12-13) a tap on a dead body drags it (Kitchen's own); only one already being dragged opens
+			// the menu from a tap
 			REACHED.put(player.getUUID(), new Reached(entity.getId(), level.getGameTime()));
 		}
 		// (a dead body's click goes on to the body itself: held, it's the drag)
@@ -352,14 +354,38 @@ public final class BodyMenu {
 		return body;
 	}
 
-	/** A tap: if the click that came with it was one nobody else took, the menu opens on what can be done. */
+	/**
+	 * A tap, if the click that came with it was one nobody else took. (Andy's picks, 2026-12-13: "a tap of right-click drags a
+	 * body") On someone downed it takes them by the shoulder and drags them; on a dead body being dragged it opens the menu.
+	 * The menu itself is the interact key's ({@link #openMenu}).
+	 */
 	private static void tapped(ServerPlayer player, int entityId) {
 		Reached reached = REACHED.remove(player.getUUID());
 		Entity body = withinAny(player, entityId);
 		if (body == null || reached == null || reached.entity() != entityId || player.level().getGameTime() - reached.at() > REACHED_TICKS) {
 			return;
 		}
-		show(player, body);
+		if (!(body instanceof LivingEntity living)) {
+			show(player, body);
+			return;
+		}
+		if (Carry.offersDrag(player, living) && !Carry.liftDowned(player, living)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.downed.cant_take_hold", body.getDisplayName())
+				.withStyle(net.minecraft.ChatFormatting.GRAY));
+		}
+	}
+
+	/** (Andy's picks, 2026-12-13) The interact key on a body: the menu on what can be done. True if it was one. */
+	public static boolean openMenu(ServerPlayer player, Entity entity) {
+		if (!body(entity) || player.isSpectator() || Downed.isDowned(player) || Carry.isCarried(player)) {
+			return false;
+		}
+		Entity body = withinAny(player, entity.getId());
+		if (body != null) {
+			REACHED.remove(player.getUUID());
+			show(player, body);
+		}
+		return true;
 	}
 
 	/** The loot gesture: straight to going through what they carry, or, where that isn't on offer, the menu. */
