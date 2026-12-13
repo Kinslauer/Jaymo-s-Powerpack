@@ -15217,3 +15217,19 @@ Built in CI; not played.
 - The hints say where Tab goes when there's magic.
 - `ActionWheelScreen` (the `MAGIC` slot, `swapPowers`, `openMagic`, `magicCast`), `WheelRepeat`; lang `action_wheel.json`.
 - Not built locally (the PR checks build it); not played.
+
+## 0.34.41 (2026-12-13): heritage wheel - a Heritage slice on the ] wheel; Thunderclap and Sunflare off the left hold (#3380)
+
+- **Heritage slice** (Andy's picks, 2026-12-13): the ] wheel's first ring gets a fourth slice, Heritage, in amber, after Utility. It holds a tile for each thing the heritage key does for your blood and look, with no Sneak or Sprint to hold (the tiles come from Jaymo's Kingdoms), then Darkvision (moved here off Utility), Fold arms (Illager-born; it stays on Gestures too) and the nanite wheel (the Swarm; it stays on Utility too). The Skills slice keeps its one Heritage ability tile. A tile still waiting is dimmed from the top by the share of the wait left, with the seconds (or minutes) in its corner, and its box says when it's ready. A tap of ] repeats a heritage tile like any other pick (`ActionWheelScreen`).
+- **Thunderclap and Sunflare** are no longer held on left mouse (Andy: "only bindable and otherwise"): Kingdoms' heritage key and the wheel's tile call `HeritageMoves.cast`, and the charge builds by itself, the hand raised as before, and goes off when full. No bare hand needed. A Sylvan's wood path is still held. The Frost-born's ice prison is no longer a left hold either (`RaceHoldClient`, `RaceMoves`, `FrostBeam`); the frost beam is still a blow of the combo string.
+- For Kingdoms: `HeritageMoves.readyIn`/`readyTotal`, `DivineWard.readyIn`, `EmberCrash.readyIn`/`able`, `ZFighterLineage.missingLimbs`.
+- Not built or played here: the PR checks compile it.
+
+## 0.34.42 (2026-12-13): The Reactor Implant goes in through the fitting menu (#3384)
+
+- The Mad Tinkerer's talk no longer has its own "put a Reactor Implant in" choice: his "Fit parts" menu does it, in the chest slot, for his usual Reactor fee (15 silver in the coin of the place, 12 emeralds without Kingdoms). He can take one out there too, for the usual fee to take a part out.
+- Using a Reactor Implant opens your fitting menu, like a brass part: a Tinkerer with the Implant perk fits it on themselves, or on another player who holds still (downed, asleep, crawling, sneaking or sat). The old hold-to-implant is gone.
+- Smiths fit brass parts but leave the Reactor alone, as before; trying it in their menu says so.
+- Cutting a Reactor out of a downed player or a body, and tearing one out with Might, are unchanged.
+- Classes: `implant.Fitting` (Reactor fee and who may work one), `rig.RigImplant` (item opens the menu; `payFee`), `power.zfighter.ZFighterAndroid` (talk); client `implant.FittingScreen` (Reactor price).
+- Built in CI; not played.

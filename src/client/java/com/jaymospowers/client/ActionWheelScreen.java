@@ -69,6 +69,16 @@ import org.jspecify.annotations.Nullable;
 public final class ActionWheelScreen extends Screen {
 	/** Jaymo's Kingdoms' share: the player's heritage ability's name (null: no heritage), and what pressing it does. */
 	static final String HERITAGE_NAME = "jaymoskingdoms:heritage_wheel_name", HERITAGE_CAST = "jaymoskingdoms:heritage_wheel_cast";
+	/**
+	 * (Andy 2026-12-13) The Heritage slice's tiles, from Jaymo's Kingdoms (its HeritageWheelClient): every tile id there can
+	 * be ({@code List<String>}, fixed order), the player's now ({@code Supplier<List<String>>}), a tile's name, words and icon
+	 * ({@code Function<String, ...>}), using one ({@code Consumer<String>}), its wait ({@code Function<String, float[]>}:
+	 * seconds left, share left) and a fresh look from the server ({@code Runnable}).
+	 */
+	static final String HW_IDS = "jaymoskingdoms:heritage_wheel_ids", HW_TILES = "jaymoskingdoms:heritage_wheel_tiles",
+		HW_NAME = "jaymoskingdoms:heritage_wheel_tile_name", HW_DESC = "jaymoskingdoms:heritage_wheel_tile_desc",
+		HW_ICON = "jaymoskingdoms:heritage_wheel_tile_icon", HW_USE = "jaymoskingdoms:heritage_wheel_tile_use",
+		HW_WAIT = "jaymoskingdoms:heritage_wheel_tile_wait", HW_ASK = "jaymoskingdoms:heritage_wheel_ask";
 	/** Kingdoms' share: whether the player has a horse that knows them (a {@code Predicate<Player>}), and opening its wheel (a {@code Runnable}). */
 	static final String HORSE_KNOWN = "jaymoskingdoms:horse_wheel_known", HORSE_OPEN = "jaymoskingdoms:horse_wheel_open";
 	/** Kingdoms' share: whether the player has a dog of theirs near (a {@code Predicate<Player>}), and opening its whistle wheel (a {@code Runnable}). */
@@ -140,12 +150,19 @@ public final class ActionWheelScreen extends Screen {
 	private static final String[] KEY_SLOTS = ReadyMove.SLOTS;
 
 	/** The three slices, clockwise from the top (Andy, 2026-12-08), each with its colour: gold, green, sky blue. */
-	private static final int SKILLS = 0, GESTURES = 1, UTILITY = 2, DRAUGHTS = 3, POWERS = 4;
-	private static final String[] SECTION_IDS = {"skills", "gestures", "utility", "draughts", "powers"};
-	/** The slices' colours: gold, green, sky blue, the draughts' copper red, and the Powers ring's violet. */
-	private static final int[] ACCENT = {0xFFD8A040, 0xFF7CC46A, 0xFF6CB8E8, 0xFFD86A4A, 0xFFB38CFF};
+	private static final int SKILLS = 0, GESTURES = 1, UTILITY = 2, DRAUGHTS = 3, POWERS = 4, HERITAGE_RING = 5;
+	private static final String[] SECTION_IDS = {"skills", "gestures", "utility", "draughts", "powers", "heritage"};
+	/** The slices' colours: gold, green, sky blue, the draughts' copper red, the Powers ring's violet and the Heritage slice's amber. */
+	private static final int[] ACCENT = {0xFFD8A040, 0xFF7CC46A, 0xFF6CB8E8, 0xFFD86A4A, 0xFFB38CFF, 0xFFE8873A};
 	/** The Draughts ring's slots: this plus the brew's {@link Draught#ordinal}. */
 	private static final int DRAUGHT_BASE = 200;
+	/** The Heritage slice's own tiles: this plus the tile's place in Kingdoms' list of them ({@link #HW_IDS}). */
+	private static final int HERITAGE_BASE = 300, HERITAGE_MAX = 32;
+	/**
+	 * The Heritage slice's tiles from Powers' own slots, after the heritage's own: (Andy's pick) Darkvision moves here off
+	 * Utility, and Fold arms (Illager-born) and the nanite wheel (the Swarm) get a second way in.
+	 */
+	private static final int[] HERITAGE_SLOTS = {DARKVISION, FOLD_ARMS, NANITES};
 	/** A brew the pick would take past the harm line: the red its tile and box are tinted. */
 	private static final int HARM_RED = 0xFFE04848;
 	/** The pointer's dots without the light effects: vanilla's label grey on the light grey, near-white on the dark UI. */
@@ -156,7 +173,8 @@ public final class ActionWheelScreen extends Screen {
 		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP, STANCES, EXEC_VIEW, HOLD_WOUND},
 		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		// (Andy, 2026-12-12, of Tie hair: "put it in the utility section")
-		{HORSE, DOG, SCOUTER, DARKVISION, PULL_OUT, TIE_HAIR, TOOLBELT, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
+		// (Andy's heritage wheel pick, 2026-12-13: Darkvision moves to the Heritage slice)
+		{HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, TOOLBELT, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
 			TIDE_FORMS, SOUL_MENU, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, NANITES}};
 	/** The Powers ring's menus (after its keys). */
 	private static final int[] POWER_MENUS = {NANITES, ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD};
@@ -215,6 +233,10 @@ public final class ActionWheelScreen extends Screen {
 		super(Component.translatable("screen.jaymospowers.action_wheel"));
 		this.key = key;
 		Player player = Minecraft.getInstance().player;
+		// (the Heritage slice: a fresh look at its tiles and their waits)
+		if (FabricLoader.getInstance().getObjectShare().get(HW_ASK) instanceof Runnable ask) {
+			ask.run();
+		}
 		// back on the ring you were last in, if there's still anything on it
 		int ring = lastView();
 		view = ring != MAIN && player != null && !slots(player, ring).isEmpty() ? ring : MAIN;
@@ -271,6 +293,20 @@ public final class ActionWheelScreen extends Screen {
 			for (int at : SECTION_SLOTS[was]) {
 				if (at == slot) {
 					ring = was;
+				}
+			}
+		} else if (was == HERITAGE_RING) {
+			for (int at : HERITAGE_SLOTS) {
+				if (at == slot) {
+					ring = HERITAGE_RING;
+				}
+			}
+		}
+		if (ring == MAIN) {
+			// (a menu only on the Heritage slice)
+			for (int at : HERITAGE_SLOTS) {
+				if (at == slot) {
+					ring = HERITAGE_RING;
 				}
 			}
 		}
@@ -451,6 +487,9 @@ public final class ActionWheelScreen extends Screen {
 		if (ring == DRAUGHTS) {
 			return draughtSlots(player);
 		}
+		if (ring == HERITAGE_RING) {
+			return heritageSlots(player);
+		}
 		List<Integer> list = new ArrayList<>();
 		for (int slot : SECTION_SLOTS[ring]) {
 			if (usable(player, slot)) {
@@ -468,6 +507,9 @@ public final class ActionWheelScreen extends Screen {
 				list.add(s);
 			}
 		}
+		if (!heritageSlots(player).isEmpty()) {
+			list.add(HERITAGE_RING);
+		}
 		if (!draughtSlots(player).isEmpty()) {
 			list.add(DRAUGHTS);
 		}
@@ -476,6 +518,56 @@ public final class ActionWheelScreen extends Screen {
 
 	private static boolean keySlot(int slot) {
 		return slot >= KEY_BASE && slot < DRAUGHT_BASE;
+	}
+
+	// ---- (Andy 2026-12-13) the Heritage slice --------------------------------------------------------------------------
+
+	/** The heritage tile a Heritage slot stands for (its id in Kingdoms' list), or null if it isn't one. */
+	@SuppressWarnings("unchecked")
+	private static @Nullable String heritageOf(int slot) {
+		int i = slot - HERITAGE_BASE;
+		if (i < 0 || i >= HERITAGE_MAX || !(FabricLoader.getInstance().getObjectShare().get(HW_IDS) instanceof List<?> ids) || i >= ids.size()) {
+			return null;
+		}
+		return ids.get(i) instanceof String id ? id : null;
+	}
+
+	/** The player's heritage tiles now (Kingdoms), as slots. */
+	@SuppressWarnings("unchecked")
+	private static List<Integer> heritageTiles() {
+		List<Integer> list = new ArrayList<>();
+		var share = FabricLoader.getInstance().getObjectShare();
+		if (share.get(HW_IDS) instanceof List<?> ids && share.get(HW_TILES) instanceof java.util.function.Supplier<?> tiles) {
+			for (Object id : ((java.util.function.Supplier<List<?>>)tiles).get()) {
+				int i = ids.indexOf(id);
+				if (i >= 0 && i < HERITAGE_MAX) {
+					list.add(HERITAGE_BASE + i);
+				}
+			}
+		}
+		return list;
+	}
+
+	/** The Heritage ring: the blood's own tiles, then Darkvision, Fold arms and the nanite wheel for those who have them. */
+	private static List<Integer> heritageSlots(Player player) {
+		List<Integer> list = heritageTiles();
+		for (int slot : HERITAGE_SLOTS) {
+			if (usable(player, slot)) {
+				list.add(slot);
+			}
+		}
+		return list;
+	}
+
+	@SuppressWarnings("unchecked")
+	private static <T> T heritageAsk(String share, String id, T fallback) {
+		return FabricLoader.getInstance().getObjectShare().get(share) instanceof Function<?, ?> f ? ((Function<String, T>)f).apply(id) : fallback;
+	}
+
+	/** A heritage tile's wait: {@code {seconds left, share left}}, {@code {0, 0}} when ready. */
+	private static float[] heritageWait(String id) {
+		float[] wait = heritageAsk(HW_WAIT, id, null);
+		return wait == null || wait.length < 2 ? new float[] {0.0F, 0.0F} : wait;
 	}
 
 	// ---- the Draughts slice -----------------------------------------------------------------------------------------
@@ -540,6 +632,10 @@ public final class ActionWheelScreen extends Screen {
 	}
 
 	private Component slotName(Player player, int slot) {
+		String tile = heritageOf(slot);
+		if (tile != null) {
+			return heritageAsk(HW_NAME, tile, Component.empty());
+		}
 		Draught draught = draughtOf(slot);
 		if (draught != null) {
 			return draught.item.getName(new ItemStack(draught.item));
@@ -556,6 +652,12 @@ public final class ActionWheelScreen extends Screen {
 	}
 
 	private Component slotText(Player player, int slot) {
+		String tile = heritageOf(slot);
+		if (tile != null) {
+			Component text = heritageAsk(HW_DESC, tile, Component.empty());
+			float[] wait = heritageWait(tile);
+			return wait[0] > 0.0F ? text.copy().append(" ").append(Component.translatable("screen.jaymospowers.action_wheel.heritage.wait", (int)wait[0])) : text;
+		}
 		Draught draught = draughtOf(slot);
 		if (draught != null) {
 			return draughtText(player, draught);
@@ -634,6 +736,10 @@ public final class ActionWheelScreen extends Screen {
 
 	/** What a slot shows: an item for most, the power's own icon for its keys. */
 	private static ItemStack stack(Player player, int slot) {
+		String tile = heritageOf(slot);
+		if (tile != null) {
+			return heritageAsk(HW_ICON, tile, new ItemStack(Items.BLAZE_POWDER));
+		}
 		Draught draught = draughtOf(slot);
 		if (draught != null) {
 			return new ItemStack(draught.item);
@@ -953,7 +1059,16 @@ public final class ActionWheelScreen extends Screen {
 		use(player, last());
 	}
 
+	@SuppressWarnings("unchecked")
 	private static void use(Player player, int slot) {
+		String tile = heritageOf(slot);
+		if (tile != null) {
+			// (a tap of ] after the blood changed: only a tile the player still has)
+			if (heritageTiles().contains(slot) && FabricLoader.getInstance().getObjectShare().get(HW_USE) instanceof java.util.function.Consumer<?> use) {
+				((java.util.function.Consumer<String>)use).accept(tile);
+			}
+			return;
+		}
 		Draught draught = draughtOf(slot);
 		if (draught != null) {
 			// drink it now: the server takes a flask's sip first, else the best bottle (QuickDraughts.drink)
@@ -1120,7 +1235,8 @@ public final class ActionWheelScreen extends Screen {
 				java.nio.file.Path file = file();
 				if (java.nio.file.Files.exists(file)) {
 					int read = Integer.parseInt(java.nio.file.Files.readString(file).trim());
-					if (read >= 0 && read < IDS.length || draughtOf(read) != null || read >= KEY_BASE && read < KEY_BASE + KEY_SLOTS.length) {
+					if (read >= 0 && read < IDS.length || draughtOf(read) != null || read >= KEY_BASE && read < KEY_BASE + KEY_SLOTS.length
+						|| read >= HERITAGE_BASE && read < HERITAGE_BASE + HERITAGE_MAX) {
 						last = read;
 					}
 				}
@@ -1167,7 +1283,7 @@ public final class ActionWheelScreen extends Screen {
 				java.nio.file.Path file = viewFile();
 				if (java.nio.file.Files.exists(file)) {
 					int read = Integer.parseInt(java.nio.file.Files.readString(file).trim());
-					if (read >= MAIN && read <= POWERS) {
+					if (read >= MAIN && read < SECTION_IDS.length) {
 						lastView = read;
 					}
 				}
@@ -1406,6 +1522,15 @@ public final class ActionWheelScreen extends Screen {
 					String c = Integer.toString(count);
 					graphics.text(font, c, x + TILE - 2 - font.width(c), y + TILE - 9, 0xFFFFFFFF, true);
 				}
+			}
+			String tile = heritageOf(slot);
+			float[] wait = tile == null ? null : heritageWait(tile);
+			if (wait != null && wait[0] > 0.0F) {
+				// (Andy's pick) still waiting: dimmed from the top by the share left, and the seconds in the corner
+				int dim = Math.round((TILE - 2) * Math.max(0.0F, Math.min(1.0F, wait[1])));
+				graphics.fill(x + 1, y + 1, x + TILE - 1, y + 1 + dim, 0xA0202020);
+				String sec = wait[0] >= 60.0F ? ((int)wait[0] + 59) / 60 + "m" : Integer.toString((int)wait[0]);
+				graphics.text(font, sec, x + TILE - 2 - font.width(sec), y + TILE - 9, 0xFFFFFFFF, true);
 			}
 			if (keySlot(slot)) {
 				// the key it stands for, in the corner

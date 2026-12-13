@@ -2361,6 +2361,35 @@ public final class PowersCompat {
 		}
 	}
 
+	private static final java.util.Map<String, java.lang.invoke.MethodHandle> INT_MOVES = new java.util.HashMap<>();
+	private static final java.util.Set<String> INT_LOOKED = new java.util.HashSet<>();
+
+	/**
+	 * (Andy 2026-12-13, the heritage wheel) A number from Jaymo's Powers about {@code player}, such as how many ticks a move
+	 * still waits: {@code className.method(ServerPlayer)} returning an int. 0 without Powers or if it isn't there.
+	 */
+	public static int intMove(String className, String method, net.minecraft.server.level.ServerPlayer player) {
+		String name = className + "#" + method;
+		if (INT_LOOKED.add(name) && FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			try {
+				INT_MOVES.put(name, java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName(className), method,
+					java.lang.invoke.MethodType.methodType(int.class, net.minecraft.server.level.ServerPlayer.class)));
+			} catch (ReflectiveOperationException | LinkageError e) {
+				JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' " + name + " (older Powers?)", e);
+			}
+		}
+		java.lang.invoke.MethodHandle handle = INT_MOVES.get(name);
+		if (handle == null) {
+			return 0;
+		}
+		try {
+			return (int) handle.invokeExact(player);
+		} catch (Throwable e) {
+			INT_MOVES.remove(name);
+			return 0;
+		}
+	}
+
 	/** Powers' {@code BaublesQuickEquip.shiftClick(Player, Slot)}. */
 	private static java.lang.invoke.@Nullable MethodHandle baubleShiftClick;
 	private static boolean lookedForBaubleShiftClick;
