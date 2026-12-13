@@ -1,0 +1,5 @@
+# Townsfolk stop gathering on roofs: chimney fires and strolls keep to the ground
+- **Chimney fires** (Dege, 2026-12-13: "too often i see groups on the roof of a building"): a house's or a hall's chimney is topped with a lit campfire, and the evening's fire and dance routines and the town's campfire gatherings took it for the town fire, so groups climbed onto roofs or stood under them. A fire now counts only when it stands on the town's ground: at least 3 of the 8 places round it are solid ground one can stand on (level with it, or a step up for a sunk fire pit), with no room underneath. Fire pits, camp fires on the green and the like still draw people; chimneys and fires on flat roofs don't.
+- **Strolls** aimed at the top block of a random point round the bell, which on a building was its roof. They now take open ground under the sky, trying up to 4 points, and skip the stroll if none is ground.
+- `Grounded` (new), `Routines`, `TownFiresides`.
+- Built by the PR checks only; not played.
