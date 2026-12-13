@@ -138,6 +138,7 @@ public final class HomeMap {
 		PayloadTypeRegistry.clientboundPlay().register(Picture.TYPE, Picture.CODEC);
 		HomeMapSeen.init();
 		HomeMapTowns.init();
+		HomeMapWeather.init();
 		ServerLifecycleEvents.SERVER_STARTED.register(HomeMap::start);
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			Build making = build;

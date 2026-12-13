@@ -4,6 +4,7 @@ import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.HomeMap;
 import com.jaymospowers.power.zfighter.HomeMapSeen;
 import com.jaymospowers.power.zfighter.HomeMapTowns;
+import com.jaymospowers.power.zfighter.HomeMapWeather;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -46,6 +47,8 @@ public final class HomeMapClient {
 		"minecraft:mushroom_fields", 0x8C7A8C);
 	/** How much a slope (blocks up per block across, lit from the north-west) brightens or darkens the land, and the most. */
 	private static final float SHADE = 1.5F, MOST_SHADE = 0.3F;
+	/** The share of the ball under cloud in fair weather, and how much rain and a storm add. */
+	private static final float CLOUD_COVER = 0.35F, CLOUD_RAIN = 0.25F, CLOUD_STORM = 0.15F;
 
 	private static boolean ready;
 	/** The map as it came, its biomes, and the texture it's painted in (while {@link #ready}). */
@@ -56,6 +59,8 @@ public final class HomeMapClient {
 	private static final int[] SEEN = new int[HomeMap.SIZE * HomeMap.SIZE];
 	/** The real towns' lights ({@link HomeMapTowns}): each one's way out from home's middle (x, y, z) and its size (1 to 4). */
 	private static float[][] towns = new float[0][];
+	/** Home's rain and storm (0 to 1), as last sent ({@link HomeMapWeather}). */
+	private static float rain, storm;
 
 	private HomeMapClient() {
 	}
@@ -64,6 +69,10 @@ public final class HomeMapClient {
 		ClientPlayNetworking.registerGlobalReceiver(HomeMap.Picture.TYPE, (payload, ctx) -> paint(payload));
 		ClientPlayNetworking.registerGlobalReceiver(HomeMapSeen.Seen.TYPE, (payload, ctx) -> seen(payload));
 		ClientPlayNetworking.registerGlobalReceiver(HomeMapTowns.Towns.TYPE, (payload, ctx) -> towns(payload));
+		ClientPlayNetworking.registerGlobalReceiver(HomeMapWeather.Weather.TYPE, (payload, ctx) -> {
+			rain = Mth.clamp(payload.rain(), 0.0F, 1.0F);
+			storm = Mth.clamp(payload.storm(), 0.0F, 1.0F);
+		});
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(HomeMapClient::forget));
 	}
 
@@ -88,8 +97,15 @@ public final class HomeMapClient {
 		towns = lights.toArray(new float[0][]);
 	}
 
+	/** How much of home's ball the clouds cover (0 to 1): more in rain, most in a storm. */
+	static float cloudCover() {
+		return CLOUD_COVER + CLOUD_RAIN * rain + CLOUD_STORM * storm;
+	}
+
 	private static void forget() {
 		towns = new float[0][];
+		rain = 0.0F;
+		storm = 0.0F;
 		java.util.Arrays.fill(SEEN, 0);
 		picture = null;
 		texture = null;
