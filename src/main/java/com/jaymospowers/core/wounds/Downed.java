@@ -1600,9 +1600,14 @@ public final class Downed {
 				getUp(level, player);
 				return;
 			}
-			// (bled dry: Kingdoms' villagers tending them count as the revive; the coma isn't theirs to end)
+			// (bled dry: Kingdoms' villagers tending them count as the revive; in the coma, (Dege, 2026-12-12) as its food,
+			// drink and bed, so they can wake when they choose)
 			player.removeTag(REVIVE_TAG);
-			BleedComa.revive(level, null, player);
+			if (BleedComa.inComa(player)) {
+				BleedComa.tended(level, player);
+			} else {
+				BleedComa.revive(level, null, player);
+			}
 		}
 		// (0.14.4) a knock-out over: up, or still down if they were before it
 		if (comeRound(level, player) && !isDowned(player)) {
