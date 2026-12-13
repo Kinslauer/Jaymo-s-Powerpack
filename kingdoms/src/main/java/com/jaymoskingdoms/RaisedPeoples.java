@@ -305,7 +305,7 @@ public final class RaisedPeoples {
 	}
 
 	/** (From {@link Hails#within}) beyond the humanoids, the peoples a hail reaches: a Hornkin of the wastes, a sellsword. */
-	static boolean hailable(Mob mob) {
+	public static boolean hailable(Mob mob) {
 		return mob instanceof Hornkin h && !h.zombified() || mob instanceof ScalebaneArcher;
 	}
 
