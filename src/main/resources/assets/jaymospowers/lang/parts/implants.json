@@ -53,6 +53,7 @@
   "message.jaymospowers.implant.taken_from_body": "Your %s was cut from the body you left behind.",
   "message.jaymospowers.implant.hold_still": "%s has to hold still: lying down, crouched or sat.",
   "message.jaymospowers.implant.unskilled": "Only a Tinkerer with the Implant perk, or a smith, can fit that.",
+  "message.jaymospowers.implant.reactor_tinkerer": "A smith won't touch a reactor. The Mad Tinkerer will, or a Tinkerer with the Implant perk.",
   "message.jaymospowers.implant.fitted": "The %s is fitted to your %s.",
   "message.jaymospowers.implant.no_metal": "You need %s to refinish it.",
   "message.jaymospowers.implant.poor": "That costs %s.",
