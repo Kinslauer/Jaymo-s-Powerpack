@@ -853,7 +853,14 @@ public final class Carry {
 				// a head or a limb is light, and a Wind user or a web slinger snatches someone up on the fly; (Andy,
 				// 2026-12-08: "make lifting animals instant, i will never catch a scared duck or rabbit if i have to wait for a
 				// bar to load") an animal is scooped up at once
-				pickUp(carrier, target);
+				if (!(target instanceof SeveredPart) && !snatches(player, target) && TailHold.takes(target)) {
+					// (Andy, 2026-12-13: "right click should still set it down and pick them up, the same way grabbing works
+					// now") a small wild animal is taken up by the tail, as F + a tap does (grabByTail)
+					pickUp(carrier, target, true);
+					TailHold.hang(target);
+				} else {
+					pickUp(carrier, target);
+				}
 			} else {
 				// (0.17.7) everyone and everything else is lifted with a hold (see lifts)
 				long now = server.getGameTime();

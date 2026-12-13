@@ -99,7 +99,28 @@ public final class Carry {
 		// right-click with a fish in hand lets it go (sneaking, throws it); nothing else is used meanwhile
 		UseItemCallback.EVENT.register((player, level, hand) -> used(player, hand));
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> used(player, hand));
-		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> used(player, hand));
+		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> isCarrying(player) ? used(player, hand) : takeByTail(player, hand, entity));
+	}
+
+	/**
+	 * (Andy, 2026-12-13: "right click should still set it down and pick them up, the same way grabbing works now") sneak +
+	 * right-click on a small wild animal with a bare hand takes it up by the tail, as F + a tap does ({@link #grabByTail}).
+	 */
+	private static InteractionResult takeByTail(Player player, InteractionHand hand, Entity target) {
+		if (hand != InteractionHand.MAIN_HAND || !player.isShiftKeyDown() || player.isSpectator() || !TailHold.takes(target)
+			|| isCarried(target) || isCarrying(target) || target.isPassenger() || target.isVehicle()) {
+			return InteractionResult.PASS;
+		}
+		if (player instanceof ServerPlayer sp) {
+			if (!armsFree(sp) || sp.distanceTo(target) > TailHold.GRAB_GAP + target.getBbWidth()) {
+				return InteractionResult.PASS;
+			}
+			pickUp(sp, target);
+			TailHold.hang(target);
+		} else if (!player.getMainHandItem().isEmpty()) {
+			return InteractionResult.PASS;
+		}
+		return InteractionResult.SUCCESS;
 	}
 
 	private static InteractionResult used(Player player, InteractionHand hand) {
