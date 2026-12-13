@@ -216,6 +216,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		DialogueCinematic.register();
 		TalkBreak.register();
 		SpeechBubbles.register();
+		Earshot.register();
 		// (0.7.454) which Interact-page actions a villager offers
 		InteractActionsClient.register();
 		// 0.5.29: quest givers' screens, marks and the tracker
