@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-12 19:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-12 19:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3321 wounds: villagers see a player through the bleed-out coma (Powers, 2026-12-13)
+- [ ] #3319 downed: Bleeding out meter, pass out at 30% blood (Powers, 2026-12-13)
+- [ ] #3318 Arsenal Close stance - F always guards, blade spin, F + left click throws (Powers, 2026-12-13)
 - [ ] #3317 cooks at Kitchen's stations - board, sushi mat, frying pan, keg and kettle (Kingdoms, Kitchen, 2026-12-13)
 - [ ] #3316 Arsenal: Tab is the stance wheel again, Sneak + Tab the toolbelt; a tap swaps back to the last stance (Powers, 2026-12-13)
 - [ ] #3315 Villages Unbound joins the pack (Powers, 2026-12-13)
@@ -77,10 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3260 The crosshair cue's dots form the blow's arrow (Powers, 2026-12-12)
 - [ ] #3259 Vanilla+ guard: blows at the edge of the guard cost wind too (Kitchen, 2026-12-12)
 - [ ] #3258 blood no longer drips through solid floors (Powers, 2026-12-12)
-- [ ] #3257 blood puddles cheaper to draw (Powers, 2026-12-12)
-- [ ] #3256 corpse cut faces no longer re-read the corpse every frame (Powers, 2026-12-12)
-- [ ] #3255 Bodies in a heap settle instead of shoving and flinging each other (Kitchen, 2026-12-12)
-- …and 1425 older ones.
+- …and 1428 older ones.
 
 ## Health
 
