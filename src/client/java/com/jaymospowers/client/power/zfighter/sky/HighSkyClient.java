@@ -3,6 +3,7 @@ package com.jaymospowers.client.power.zfighter.sky;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.Stacked;
 import com.jaymospowers.core.Solar;
+import com.jaymospowers.power.zfighter.FarMap;
 import com.jaymospowers.power.zfighter.SpaceFlight;
 import com.jaymospowers.power.zfighter.ZFighterHighSky;
 import com.jaymospowers.power.zfighter.ZFighterSpace;
@@ -264,6 +265,10 @@ public final class HighSkyClient {
 				stars(buffer, pose, 1.0F, 0.0F, fade);
 				sun(buffer, pose, DEEP_SUN, DEEP_SUN_SCALE, alpha);
 				for (int world = 0; world < FAR_CELLS.length; world++) {
+					if (FarMapClient.ready(world)) {
+						// (Dege's picks) its real land is drawn after the rest (below)
+						continue;
+					}
 					Vec3 centre = SpaceFlight.planet(world);
 					far(buffer, pose, centre, SpaceFlight.radius(world), FAR_CELLS[world], camera, alpha, false, true, slide(world, centre, camera, clock, partial));
 				}
@@ -297,6 +302,17 @@ public final class HighSkyClient {
 			planet(buffer, pose, slideX, slideZ, sunY, alpha);
 			haze(buffer, pose, sunY, fade);
 		});
+		if (deep) {
+			// (Dege's picks) the far worlds' real land, each on its own map, turning as its painted picture did
+			for (int world : FarMap.WORLDS) {
+				if (FarMapClient.ready(world)) {
+					Vec3 centre = SpaceFlight.planet(world);
+					double radius = SpaceFlight.radius(world), turn = spin(world, centre, clock, partial);
+					context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(FarMapClient.id(world)),
+						(pose, buffer) -> farLand(buffer, pose, camera, centre, radius, turn, alpha));
+				}
+			}
+		}
 		if (deep && HomeMapClient.ready()) {
 			// (Dege's picks) home's real land: the map laid on the ball the way flying up and coming down go, then its air and lights
 			context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(HomeMapClient.ID),
@@ -568,6 +584,53 @@ public final class HighSkyClient {
 					at[r][g + 1], colour[r][g + 1], t1[0], t1[1],
 					at[r + 1][g + 1], colour[r + 1][g + 1], t2[0], t2[1],
 					at[r + 1][g], colour[r + 1][g], t3[0], t3[1]);
+			}
+		}
+	}
+
+	/** How far far world {@code world} at {@code centre} has turned (radians, {@link Solar#spin}): 0 for one that doesn't. */
+	private static double spin(int world, Vec3 centre, long clock, float partial) {
+		Vec3 facing = world == ZFighterSpace.MOON ? SpaceFlight.HOME_CENTRE : world == ZFighterSpace.VERDANT ? SpaceFlight.centre(ZFighterSpace.GIANT) : null;
+		Vec3 towards = facing == null ? Vec3.ZERO : facing.subtract(centre);
+		double turn = Solar.spin(world, towards.x, towards.z, clock, partial);
+		return Double.isNaN(turn) ? 0.0 : turn;
+	}
+
+	/**
+	 * A far world's real land ({@link FarMapClient}): laid on the same rings as home's, each point placed on its map by the
+	 * part of the ball under it, turned back by how far the world has turned ({@code turn}), and lit from deep space's sun.
+	 */
+	private static void farLand(VertexConsumer buffer, PoseStack.Pose pose, Vec3 camera, Vec3 centre, double radius, double turn, int alpha) {
+		Disc disc = disc(centre, radius, camera);
+		if (disc.to().length() <= radius) {
+			return;
+		}
+		double reach = Math.tan(disc.half()), c = Math.cos(turn), s = Math.sin(turn);
+		float[][][] at = new float[LAND_RINGS + 1][LAND_SEGMENTS + 1][];
+		int[][] colour = new int[LAND_RINGS + 1][LAND_SEGMENTS + 1];
+		float[][][] uv = new float[LAND_RINGS + 1][LAND_SEGMENTS + 1][];
+		for (int r = 0; r <= LAND_RINGS; r++) {
+			double out = reach * Math.sin(Math.PI / 2.0 * r / LAND_RINGS);
+			for (int g = 0; g <= LAND_SEGMENTS; g++) {
+				double round = Math.PI * 2.0 * g / LAND_SEGMENTS;
+				double a = out * Math.cos(round), b = out * Math.sin(round);
+				Vec3 look = disc.n().add(disc.side().scale(a)).add(disc.up().scale(b)).normalize();
+				Vec3 normal = surface(look, disc.to(), radius);
+				double length = normal.length();
+				Vec3 facing = length < 1.0E-6 ? disc.n().scale(-1.0) : normal.scale(1.0 / length);
+				at[r][g] = onPlane(disc.n(), disc.side(), disc.up(), a, b, disc.at());
+				colour[r][g] = alpha << 24 | mix(NIGHT_SIDE, 0xFFFFFF, litFacing(facing));
+				// the ball's own way round: turned back by its turn
+				uv[r][g] = FarMapClient.uv(new Vec3(facing.x * c - facing.z * s, facing.y, facing.z * c + facing.x * s));
+			}
+		}
+		for (int r = 0; r < LAND_RINGS; r++) {
+			for (int g = 0; g < LAND_SEGMENTS; g++) {
+				quad(buffer, pose,
+					at[r][g], colour[r][g], uv[r][g][0], uv[r][g][1],
+					at[r][g + 1], colour[r][g + 1], uv[r][g + 1][0], uv[r][g + 1][1],
+					at[r + 1][g + 1], colour[r + 1][g + 1], uv[r + 1][g + 1][0], uv[r + 1][g + 1][1],
+					at[r + 1][g], colour[r + 1][g], uv[r + 1][g][0], uv[r + 1][g][1]);
 			}
 		}
 	}
