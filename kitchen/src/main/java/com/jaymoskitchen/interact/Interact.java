@@ -112,8 +112,12 @@ public final class Interact {
 		Map.entry("jaymoskitchen:still", "distill"), Map.entry("jaymoskitchen:tea_kettle", "brew_tea"), Map.entry("jaymoskitchen:sushi_mat", "roll"));
 	static final TagKey<Block> CFB_OVENS = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("cookingforblockheads", "ovens"));
 
-	/** Client to server: the key was pressed on entity {@code entity} (else -1), or on the block at {@code pos}, face {@code face}. */
-	public record Use(int entity, BlockPos pos, Direction face, Vec3 at, boolean sneaking) implements CustomPacketPayload {
+	/**
+	 * Client to server: the key was pressed on entity {@code entity} (else -1), or on the block at {@code pos}, face {@code face}.
+	 * {@code expect}: the prompt the client showed, or empty; when given, nothing is done unless it's still the prompt (the
+	 * key on right-click: the click's own use has gone first, and a door it opened isn't shut again).
+	 */
+	public record Use(int entity, BlockPos pos, Direction face, Vec3 at, boolean sneaking, String expect) implements CustomPacketPayload {
 		public static final Type<Use> TYPE = new Type<>(JaymosKitchen.id("interact"));
 		public static final StreamCodec<FriendlyByteBuf, Use> CODEC = StreamCodec.of(Use::write, Use::read);
 
@@ -125,11 +129,12 @@ public final class Interact {
 			buf.writeDouble(use.at.y());
 			buf.writeDouble(use.at.z());
 			buf.writeBoolean(use.sneaking);
+			buf.writeUtf(use.expect, 256);
 		}
 
 		private static Use read(FriendlyByteBuf buf) {
 			return new Use(buf.readVarInt(), buf.readBlockPos(), buf.readEnum(Direction.class),
-				new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()), buf.readBoolean());
+				new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()), buf.readBoolean(), buf.readUtf(256));
 		}
 
 		@Override
@@ -315,7 +320,8 @@ public final class Interact {
 		ServerLevel level = player.level();
 		if (use.entity() >= 0) {
 			Entity target = level.getEntity(use.entity());
-			if (target == null || !player.isWithinEntityInteractionRange(target, REACH_SLACK) || label(player, target) == null) {
+			String label = target == null ? null : label(player, target);
+			if (label == null || !player.isWithinEntityInteractionRange(target, REACH_SLACK) || !use.expect().isEmpty() && !use.expect().equals(label)) {
 				return;
 			}
 			for (Object[] provider : providers()) {
@@ -339,7 +345,8 @@ public final class Interact {
 			return;
 		}
 		BlockState state = level.getBlockState(pos);
-		if (label(player, level, pos, state, sealed(level.getBlockEntity(pos))) == null) {
+		String label = label(player, level, pos, state, sealed(level.getBlockEntity(pos)));
+		if (label == null || !use.expect().isEmpty() && !use.expect().equals(label)) {
 			return;
 		}
 		for (Object[] provider : providers()) {
