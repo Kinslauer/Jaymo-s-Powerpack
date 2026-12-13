@@ -36,11 +36,17 @@ Models, animations and textures (assets/jaymoskingdoms/geckolib/, textures/entit
 - infused_blackstone, cracked_infused_blackstone, crimson_obsidian
 - moonstone_block; soulfire_stain; verglas_ore_deepslate -> deepslate_verglas_ore; soul_lamp(_on) -> soulfire_lamp(_on);
   altar_texture and the altar_block model -> old_moon_altar; the lost_soul item texture
+- day_stalker; warmth_entity -> warmth; holy_moonlight_pillar (model and animations) with the flame_pillar texture -> flame_pillar;
+  molten_metal; growing_fireball -> sun_fireball; moonlight_projectile with sunlight_projectile_small -> sunlight,
+  moonlight_projectile_big with sunlight_projectile_big -> sunlight_big, vertical_moonlight_projectile with
+  sunlight_projectile_big -> sunlight_wave
 
 Sounds (assets/jaymoskingdoms/sounds/soulslike/): decaying_king_idle, decaying_king_hurt, decaying_king_death,
 dawnbreaker_sound -> dawnbreaker, demon_idle/walk/damage/death -> withered_demon_idle/walk/hurt/death, sword_hit_shield,
 posture_break, spawn_undead -> nightfall_spawn, moonlight_big, night_shade_idle/damage/death -> frenzied_shade_idle/hurt/death,
-death_screams/knight_hit/knight_death/knight_swipe/shield -> returning_knight_idle/hurt/death/swipe/unbreakable, nightfall_bonk.
+death_screams/knight_hit/knight_death/knight_swipe/shield -> returning_knight_idle/hurt/death/swipe/unbreakable, nightfall_bonk,
+day_stalker_chaos_storm/decimate/pull/radiance/windup/spin_empowered, day_stalker_spin_normal -> day_stalker_spin,
+hard_boss_death_long/short, hard_boss_spawn, night_prowler_scream, overheat_charge, warmth_buff, warmth_die.
 
 Structures: data/soulsweapons/structure/decaying_kingdom_altarnate.nbt -> data/jaymoskingdoms/structure/decaying_kingdom/hall.nbt,
 champions_graves_main.nbt -> data/jaymoskingdoms/structure/champions_graves/main.nbt,

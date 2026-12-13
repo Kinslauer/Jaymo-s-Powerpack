@@ -7919,5 +7919,89 @@
 		"sounds": [
 			"jaymoskingdoms:soulslike/nightfall_bonk"
 		]
+	},
+	"day_stalker_chaos_storm": {
+		"subtitle": "subtitles.jaymoskingdoms.day_stalker_chaos_storm",
+		"sounds": [
+			"jaymoskingdoms:soulslike/day_stalker_chaos_storm"
+		]
+	},
+	"day_stalker_decimate": {
+		"subtitle": "subtitles.jaymoskingdoms.day_stalker_decimate",
+		"sounds": [
+			"jaymoskingdoms:soulslike/day_stalker_decimate"
+		]
+	},
+	"day_stalker_pull": {
+		"subtitle": "subtitles.jaymoskingdoms.day_stalker_pull",
+		"sounds": [
+			"jaymoskingdoms:soulslike/day_stalker_pull"
+		]
+	},
+	"day_stalker_radiance": {
+		"subtitle": "subtitles.jaymoskingdoms.day_stalker_radiance",
+		"sounds": [
+			"jaymoskingdoms:soulslike/day_stalker_radiance"
+		]
+	},
+	"day_stalker_spin": {
+		"subtitle": "subtitles.jaymoskingdoms.day_stalker_spin",
+		"sounds": [
+			"jaymoskingdoms:soulslike/day_stalker_spin"
+		]
+	},
+	"day_stalker_spin_empowered": {
+		"subtitle": "subtitles.jaymoskingdoms.day_stalker_spin_empowered",
+		"sounds": [
+			"jaymoskingdoms:soulslike/day_stalker_spin_empowered"
+		]
+	},
+	"day_stalker_windup": {
+		"subtitle": "subtitles.jaymoskingdoms.day_stalker_windup",
+		"sounds": [
+			"jaymoskingdoms:soulslike/day_stalker_windup"
+		]
+	},
+	"hard_boss_death_long": {
+		"subtitle": "subtitles.jaymoskingdoms.hard_boss_death_long",
+		"sounds": [
+			"jaymoskingdoms:soulslike/hard_boss_death_long"
+		]
+	},
+	"hard_boss_death_short": {
+		"subtitle": "subtitles.jaymoskingdoms.hard_boss_death_short",
+		"sounds": [
+			"jaymoskingdoms:soulslike/hard_boss_death_short"
+		]
+	},
+	"hard_boss_spawn": {
+		"subtitle": "subtitles.jaymoskingdoms.hard_boss_spawn",
+		"sounds": [
+			"jaymoskingdoms:soulslike/hard_boss_spawn"
+		]
+	},
+	"night_prowler_scream": {
+		"subtitle": "subtitles.jaymoskingdoms.night_prowler_scream",
+		"sounds": [
+			"jaymoskingdoms:soulslike/night_prowler_scream"
+		]
+	},
+	"overheat_charge": {
+		"subtitle": "subtitles.jaymoskingdoms.overheat_charge",
+		"sounds": [
+			"jaymoskingdoms:soulslike/overheat_charge"
+		]
+	},
+	"warmth_buff": {
+		"subtitle": "subtitles.jaymoskingdoms.warmth_buff",
+		"sounds": [
+			"jaymoskingdoms:soulslike/warmth_buff"
+		]
+	},
+	"warmth_die": {
+		"subtitle": "subtitles.jaymoskingdoms.warmth_die",
+		"sounds": [
+			"jaymoskingdoms:soulslike/warmth_die"
+		]
 	}
 }

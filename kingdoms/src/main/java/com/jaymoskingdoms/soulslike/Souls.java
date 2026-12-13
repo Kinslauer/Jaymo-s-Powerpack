@@ -50,6 +50,9 @@ import net.minecraft.world.level.material.MapColor;
  * ({@link DarkSorcerer}) he calls up, and the Cathedral of Resurrection ({@code worldgen/structure/cathedral_of_resurrection}) on the
  * hills where he's called: its Old Moon Altar ({@link OldMoonAltarBlock}), Soulfire Lamps that hold Lost Souls
  * ({@link SoulLampBlock}), and its moonstone, soulfire stain and deepslate verglas ore.</li>
+ * <li>The Day Stalker ({@link DayStalker}), with his fire: flame pillars ({@link FlamePillar}), air combustion
+ * ({@link AirCombustion}), molten metal ({@link MoltenMetal}), his fireballs and swelling sun ({@link SunFireball}), the Warmths
+ * he calls ({@link Warmth}) and his sunlight blades (three more kinds of {@link Moonlight}).</li>
  * <li>The kingdom's stone: infused blackstone, its cracked kind, and crimson obsidian ({@link CrimsonObsidianBlock}).</li>
  * </ul>
  */
@@ -66,12 +69,22 @@ public final class Souls {
 	public static EntityType<ReturningKnight> RETURNING_KNIGHT;
 	public static EntityType<Remnant> REMNANT;
 	public static EntityType<DarkSorcerer> DARK_SORCERER;
+	public static EntityType<DayStalker> DAY_STALKER;
+	public static EntityType<Warmth> WARMTH;
+	public static EntityType<FlamePillar> FLAME_PILLAR;
+	public static EntityType<AirCombustion> AIR_COMBUSTION;
+	public static EntityType<MoltenMetal> MOLTEN_METAL;
+	public static EntityType<SunFireball> SUN_FIREBALL;
+	public static EntityType<Moonlight> SUNLIGHT, SUNLIGHT_BIG, SUNLIGHT_WAVE;
 	public static Block INFUSED_BLACKSTONE, CRACKED_INFUSED_BLACKSTONE, CRIMSON_OBSIDIAN;
 	public static Block MOONSTONE_BLOCK, OLD_MOON_ALTAR, SOULFIRE_LAMP, SOULFIRE_STAIN, DEEPSLATE_VERGLAS_ORE;
 	public static Item LOST_SOUL;
 	public static SoundEvent KING_IDLE, KING_HURT, KING_DEATH, DAWNBREAKER, DEMON_IDLE, DEMON_WALK, DEMON_HURT, DEMON_DEATH;
 	public static SoundEvent SWORD_HIT_SHIELD, POSTURE_BREAK, NIGHTFALL_SPAWN, MOONLIGHT_BIG, SHADE_IDLE, SHADE_HURT, SHADE_DEATH;
 	public static SoundEvent DEATH_SCREAMS, KNIGHT_HIT, KNIGHT_DEATH, KNIGHT_SWIPE, KNIGHT_SHIELD, NIGHTFALL_BONK;
+	public static SoundEvent CHAOS_STORM, DAY_STALKER_DECIMATE, DAY_STALKER_PULL, DAY_STALKER_RADIANCE, DAY_STALKER_SPIN, DAY_STALKER_SPIN_EMPOWERED;
+	public static SoundEvent DAY_STALKER_WINDUP, HARD_BOSS_DEATH_LONG, HARD_BOSS_DEATH_SHORT, HARD_BOSS_SPAWN, NIGHT_PROWLER_SCREAM, OVERHEAT_CHARGE;
+	public static SoundEvent WARMTH_BUFF, WARMTH_DIE;
 
 	private Souls() {
 	}
@@ -98,6 +111,20 @@ public final class Souls {
 		KNIGHT_SWIPE = sound("returning_knight_swipe");
 		KNIGHT_SHIELD = sound("returning_knight_unbreakable");
 		NIGHTFALL_BONK = sound("nightfall_bonk");
+		CHAOS_STORM = sound("day_stalker_chaos_storm");
+		DAY_STALKER_DECIMATE = sound("day_stalker_decimate");
+		DAY_STALKER_PULL = sound("day_stalker_pull");
+		DAY_STALKER_RADIANCE = sound("day_stalker_radiance");
+		DAY_STALKER_SPIN = sound("day_stalker_spin");
+		DAY_STALKER_SPIN_EMPOWERED = sound("day_stalker_spin_empowered");
+		DAY_STALKER_WINDUP = sound("day_stalker_windup");
+		HARD_BOSS_DEATH_LONG = sound("hard_boss_death_long");
+		HARD_BOSS_DEATH_SHORT = sound("hard_boss_death_short");
+		HARD_BOSS_SPAWN = sound("hard_boss_spawn");
+		NIGHT_PROWLER_SCREAM = sound("night_prowler_scream");
+		OVERHEAT_CHARGE = sound("overheat_charge");
+		WARMTH_BUFF = sound("warmth_buff");
+		WARMTH_DIE = sound("warmth_die");
 
 		DECAYING_KING = Beasts.type("decaying_king", EntityType.Builder.of(DecayingKing::new, MobCategory.MONSTER).sized(3.0F, 6.0F).fireImmune()
 			.clientTrackingRange(10), DecayingKing.createAttributes());
@@ -119,6 +146,24 @@ public final class Souls {
 			Remnant.createAttributes());
 		DARK_SORCERER = Beasts.type("dark_sorcerer", EntityType.Builder.of(DarkSorcerer::new, MobCategory.MONSTER).sized(0.7F, 1.95F)
 			.clientTrackingRange(8), DarkSorcerer.createAttributes());
+		DAY_STALKER = Beasts.type("day_stalker", EntityType.Builder.of(DayStalker::new, MobCategory.MONSTER).sized(3.5F, 5.5F).fireImmune()
+			.clientTrackingRange(10), DayStalker.createAttributes());
+		WARMTH = Beasts.type("warmth", EntityType.Builder.of(Warmth::new, MobCategory.MONSTER).sized(1.0F, 1.0F).fireImmune().clientTrackingRange(8),
+			Warmth.createAttributes());
+		FLAME_PILLAR = type("flame_pillar", EntityType.Builder.<FlamePillar>of(FlamePillar::new, MobCategory.MISC).sized(1.5F, 1.5F).fireImmune()
+			.clientTrackingRange(4).updateInterval(Integer.MAX_VALUE));
+		AIR_COMBUSTION = type("air_combustion", EntityType.Builder.<AirCombustion>of(AirCombustion::new, MobCategory.MISC).sized(1.0F, 1.0F).fireImmune()
+			.clientTrackingRange(16).updateInterval(20));
+		MOLTEN_METAL = type("molten_metal", EntityType.Builder.<MoltenMetal>of(MoltenMetal::new, MobCategory.MISC).sized(1.0F, 0.3F).fireImmune()
+			.clientTrackingRange(16).updateInterval(20));
+		SUN_FIREBALL = type("sun_fireball", EntityType.Builder.<SunFireball>of(SunFireball::new, MobCategory.MISC).sized(0.5F, 0.5F).fireImmune()
+			.clientTrackingRange(10).updateInterval(2));
+		SUNLIGHT = type("sunlight", EntityType.Builder.<Moonlight>of(Moonlight::new, MobCategory.MISC).sized(1.0F, 1.0F).clientTrackingRange(4)
+			.updateInterval(2));
+		SUNLIGHT_BIG = type("sunlight_big", EntityType.Builder.<Moonlight>of(Moonlight::new, MobCategory.MISC).sized(2.0F, 1.0F).clientTrackingRange(4)
+			.updateInterval(2));
+		SUNLIGHT_WAVE = type("sunlight_wave", EntityType.Builder.<Moonlight>of(Moonlight::new, MobCategory.MISC).sized(1.0F, 3.0F).clientTrackingRange(4)
+			.updateInterval(2));
 
 		SpawnPlacements.register(WITHERED_DEMON, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WitheredDemon::canSpawn);
 		SpawnPlacements.register(DARK_SORCERER, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, DarkSorcerer::canSpawn);

@@ -2,8 +2,8 @@
 
 Marium's Soulslike Weaponry by MariumBacchus is CC0 (see kingdoms/src/main/resources/licenses/soulslike-weaponry/NOTICE).
 From a checkout of its source (github.com/mariumbacchus/Soulslike-Weaponry, the 1.21.1 Fabric branch) this copies the
-Decaying King's, the Withered Demon's, the Old Champion's, the Frenzied Shade's, the Returning Knight's, the shadow orb's and
-the moonlight blades' models, the Remnant's and the Dark Sorcerer's skins, animations, skins and sounds, the kingdom's three
+Decaying King's, the Withered Demon's, the Old Champion's, the Frenzied Shade's, the Returning Knight's, the Day Stalker's and
+his Warmth's, the shadow orb's, the moonlight and sunlight blades' and the Day Stalker's fire's models, the Remnant's and the Dark Sorcerer's skins, animations, skins and sounds, the kingdom's three
 blocks' textures, the cathedral's blocks' (the Old Moon Altar's model too) and the Lost Soul's, and the Decaying Kingdom's,
 the Champion's Graves' and the Cathedral of Resurrection's structures (their blocks, bosses and chest tables renamed into
 jaymoskingdoms:, each boss's saved data cut to what a placed mob needs). Then it writes the blockstates, models, item
@@ -33,11 +33,17 @@ OLD = "soulsweapons"
 BLOCKS = ("infused_blackstone", "cracked_infused_blackstone", "crimson_obsidian")
 # (theirs, ours)
 MOBS = (("accursed_lord", "decaying_king"), ("withered_demon", "withered_demon"), ("draugr_boss", "old_champion"),
-        ("night_shade", "frenzied_shade"), ("returning_knight", "returning_knight"))
+        ("night_shade", "frenzied_shade"), ("returning_knight", "returning_knight"), ("day_stalker", "day_stalker"), ("warmth_entity", "warmth"))
+# the Day Stalker's fire: (their model and animations, their skin, ours); no animations where there's none
+FIRE = (("holy_moonlight_pillar", "flame_pillar", "flame_pillar"), ("molten_metal", "molten_metal", "molten_metal"),
+        ("growing_fireball", "growing_fireball", "sun_fireball"))
 # men's bodies in the old mod's biped skins (their armour drawn in): (their skin, ours)
 SKINS = (("remnant_merged", "remnant"), ("dark_sorcerer_merged", "dark_sorcerer"))
 # the moonlight blades' models (both wear the big blade's skin, and have no animations)
 MOONLIGHT = (("moonlight_projectile_big", "moonlight"), ("vertical_moonlight_projectile", "moonlight_wave"))
+# the sunlight blades: (their model, their skin, ours)
+SUNLIGHT = (("moonlight_projectile", "sunlight_projectile_small", "sunlight"), ("moonlight_projectile_big", "sunlight_projectile_big", "sunlight_big"),
+            ("vertical_moonlight_projectile", "sunlight_projectile_big", "sunlight_wave"))
 # the cathedral's blocks: (theirs, ours, their texture)
 CATHEDRAL = (("moonstone_block", "moonstone_block"), ("soulfire_stain", "soulfire_stain"), ("verglas_ore_deepslate", "deepslate_verglas_ore"))
 # their structures' names for things that are ours under other names (their bosses, the cathedral's blocks)
@@ -50,11 +56,17 @@ SOUNDS = (("decaying_king_idle", "decaying_king_idle"), ("decaying_king_hurt", "
           ("moonlight_big", "moonlight_big"), ("night_shade_idle", "frenzied_shade_idle"), ("night_shade_damage", "frenzied_shade_hurt"),
           ("night_shade_death", "frenzied_shade_death"), ("death_screams", "returning_knight_idle"), ("knight_hit", "returning_knight_hurt"),
           ("knight_death", "returning_knight_death"), ("knight_swipe", "returning_knight_swipe"), ("shield", "returning_knight_unbreakable"),
-          ("nightfall_bonk", "nightfall_bonk"))
+          ("nightfall_bonk", "nightfall_bonk"), ("day_stalker_chaos_storm", "day_stalker_chaos_storm"),
+          ("day_stalker_decimate", "day_stalker_decimate"), ("day_stalker_pull", "day_stalker_pull"), ("day_stalker_radiance", "day_stalker_radiance"),
+          ("day_stalker_spin_normal", "day_stalker_spin"), ("day_stalker_spin_empowered", "day_stalker_spin_empowered"),
+          ("day_stalker_windup", "day_stalker_windup"), ("hard_boss_death_long", "hard_boss_death_long"),
+          ("hard_boss_death_short", "hard_boss_death_short"), ("hard_boss_spawn", "hard_boss_spawn"), ("night_prowler_scream", "night_prowler_scream"),
+          ("overheat_charge", "overheat_charge"), ("warmth_buff", "warmth_buff"), ("warmth_die", "warmth_die"))
 # spawn eggs: (body, spots)
 EGGS = {"decaying_king": ((58, 40, 40), (232, 96, 32)), "withered_demon": ((44, 30, 30), (176, 40, 36)),
         "old_champion": ((156, 156, 156), (117, 103, 63)), "frenzied_shade": ((6, 21, 46), (252, 239, 63)),
-        "returning_knight": ((34, 89, 88), (100, 5, 102)), "remnant": ((98, 99, 99), (0, 255, 234)), "dark_sorcerer": ((0, 0, 0), (39, 64, 55))}
+        "returning_knight": ((34, 89, 88), (100, 5, 102)), "remnant": ((98, 99, 99), (0, 255, 234)), "dark_sorcerer": ((0, 0, 0), (39, 64, 55)),
+        "day_stalker": ((33, 33, 33), (255, 128, 0)), "warmth": ((219, 135, 0), (255, 247, 235))}
 # the king's saved data kept in the structure (the rest is the old mod's and the game's defaults)
 KEEP = ("id", "Pos", "Rotation", "Motion", "PersistenceRequired")
 
@@ -87,6 +99,20 @@ def art(theirs):
         copy(os.path.join(a, "geo", old + ".geo.json"), os.path.join(ASSETS, "geckolib", "models", "entity", new + ".geo.json"))
         copy(os.path.join(a, "textures", "entity", "moonlight_projectile_big.png"), os.path.join(ASSETS, "textures", "entity", new + ".png"))
         write(os.path.join(ASSETS, "geckolib", "animations", "entity", new + ".animation.json"), {"format_version": "1.8.0", "animations": {}})
+    for old, skin, new in SUNLIGHT:
+        copy(os.path.join(a, "geo", old + ".geo.json"), os.path.join(ASSETS, "geckolib", "models", "entity", new + ".geo.json"))
+        copy(os.path.join(a, "textures", "entity", skin + ".png"), os.path.join(ASSETS, "textures", "entity", new + ".png"))
+        write(os.path.join(ASSETS, "geckolib", "animations", "entity", new + ".animation.json"), {"format_version": "1.8.0", "animations": {}})
+    for old, skin, new in FIRE:
+        copy(os.path.join(a, "geo", "entity", old + ".geo.json"), os.path.join(ASSETS, "geckolib", "models", "entity", new + ".geo.json"))
+        anim = os.path.join(a, "animations", "entity", old + ".animation.json")
+        if os.path.exists(anim):
+            copy(anim, os.path.join(ASSETS, "geckolib", "animations", "entity", new + ".animation.json"))
+        else:
+            write(os.path.join(ASSETS, "geckolib", "animations", "entity", new + ".animation.json"), {"format_version": "1.8.0", "animations": {}})
+        for ext in (".png", ".png.mcmeta"):
+            if os.path.exists(os.path.join(a, "textures", "entity", skin + ext)):
+                copy(os.path.join(a, "textures", "entity", skin + ext), os.path.join(ASSETS, "textures", "entity", new + ext))
     for old, new in SOUNDS:
         copy(os.path.join(a, "sounds", old + ".ogg"), os.path.join(ASSETS, "sounds", "soulslike", new + ".ogg"))
     for b in BLOCKS:
@@ -309,7 +335,7 @@ def structure(theirs):
 
 
 def tags():
-    bosses = ["%s:%s" % (NS, b) for b in ("decaying_king", "old_champion", "frenzied_shade", "returning_knight")]
+    bosses = ["%s:%s" % (NS, b) for b in ("decaying_king", "old_champion", "frenzied_shade", "returning_knight", "day_stalker")]
     tag(os.path.join(DATA, "c", "tags", "entity_type", "bosses.json"), bosses)
     tag(os.path.join(DATA, NS, "tags", "entity_type", "boss_intro.json"), bosses)
     tag(os.path.join(DATA, "minecraft", "tags", "entity_type", "inverted_healing_and_harm.json"),
