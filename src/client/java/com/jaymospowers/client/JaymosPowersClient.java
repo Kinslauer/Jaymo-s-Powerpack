@@ -335,6 +335,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.sound.ImmersiveSounds.init();
 		LeafRustle.init();
 		CarryClient.init();
+		// (Andy, 2026-12-13) attack with an animal or a fish hung by the tail: a click shakes it, a hold kills it
+		TailHoldClient.init();
 		BlockChoiceScreen.register();
 		SlingPose.init();
 		PerchClient.init();

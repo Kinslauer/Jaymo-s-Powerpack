@@ -949,6 +949,31 @@ public final class Carry {
 		return true;
 	}
 
+	/**
+	 * (Andy, 2026-12-13: "You should be able to grab foxes racoons or any animal carrying something by the tail or hang them
+	 * upside down") F + a tap of attack at a small wild animal ({@link TailHold#takes}) with a bare hand and free arms: the one
+	 * aimed at, or the nearest in front within a grab, is taken by the tail and hung upside down from the right hand. False
+	 * if there's none to take, so the tap shoves instead.
+	 */
+	public static boolean grabByTail(ServerPlayer player) {
+		if (!player.getMainHandItem().isEmpty() || !armsFree(player)) {
+			return false;
+		}
+		Entity animal = TailHold.inReach(player);
+		if (animal == null || !canBeCarriedBy(player, animal) || isCarried(animal) || isCarrying(animal) || animal.isPassenger()
+			|| animal.isVehicle() || liftGap(player, animal) > TailHold.GRAB_GAP) {
+			return false;
+		}
+		Long ready = REGRAB.get(animal.getUUID());
+		if (ready != null && player.level().getGameTime() < ready) {
+			return false;
+		}
+		pickUp(player, animal, true);
+		TailHold.hang(animal);
+		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		return true;
+	}
+
 	/** {@code player} takes up {@code target}, which is theirs to take (a fish held up out of the pack), if their arms are free. */
 	public static void takeUp(ServerPlayer player, Entity target) {
 		if (armsFree(player)) {
@@ -1387,6 +1412,14 @@ public final class Carry {
 	}
 
 	static void pickUp(ServerPlayer carrier, Entity target) {
+		pickUp(carrier, target, false);
+	}
+
+	/**
+	 * {@code byTail}: (Andy, 2026-12-13) a small animal taken by the tail (or the hind legs), hung upside down from the right
+	 * hand as a fish is ({@link #PART}'s hand, {@link TailHold}).
+	 */
+	static void pickUp(ServerPlayer carrier, Entity target, boolean byTail) {
 		boolean flying = flying(carrier);
 		boolean light = GravityWeight.lightens(carrier);
 		boolean block = CarryBlock.is(target);
@@ -1395,7 +1428,7 @@ public final class Carry {
 		// a web slinger holds whoever it is at its side the whole way, swinging or not (see webHold)
 		// (Andy, 2026-12-09: "it was floating instead of sitting in my hand flopping from the tail") a fish hangs by its tail
 		// from the right hand, as a head or a limb does
-		int hold = part ? PART : block ? BLOCK : com.jaymospowers.fishing.LiveFish.isFish(target) ? PART : overhead ? OVERHEAD : Powers.of(carrier) == WebPower.INSTANCE ? SHOULDER
+		int hold = part || byTail ? PART : block ? BLOCK : com.jaymospowers.fishing.LiveFish.isFish(target) ? PART : overhead ? OVERHEAD : Powers.of(carrier) == WebPower.INSTANCE ? SHOULDER
 			: carrier.getRandom().nextInt(flying ? FLIGHT_HOLDS : FOOT_HOLDS);
 		boolean outside = !block && !canBeCarried(target) && !willing(carrier, target);
 		Entry entry = new Entry(carrier.getUUID(), target, hold, flying, carrier.position(), outside && !windCarries(carrier, target) && !webCarries(carrier, target),
@@ -1417,7 +1450,7 @@ public final class Carry {
 			mob.setTarget(null);
 		}
 		carrier.sendOverlayMessage(Component.translatable(part ? "message.jaymospowers.carry.part" : block ? (CarryBlock.holdsContents(target) ? "message.jaymospowers.carry.container" : "message.jaymospowers.carry.block")
-			: overhead ? "message.jaymospowers.carry.lifting" : keptSafe(target) ? "message.jaymospowers.carry.carrying_person"
+			: byTail ? "message.jaymospowers.carry.by_tail" : overhead ? "message.jaymospowers.carry.lifting" : keptSafe(target) ? "message.jaymospowers.carry.carrying_person"
 			: com.jaymospowers.fishing.LiveFish.isFish(target) ? "message.jaymospowers.carry.carrying_fish" : "message.jaymospowers.carry.carrying")
 			.withStyle(ChatFormatting.GRAY));
 		AttributeInstance speed = carrier.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -2041,7 +2074,8 @@ public final class Carry {
 			return;
 		}
 		// (0.21.7) a wild animal that won't stand being held bites, scratches or squirms its way free
-		if (CarryTemper.tick(carrier, carried)) {
+		// (hung by the tail it can't reach you to bite or scratch: TailHold)
+		if (!TailHold.hung(carried) && CarryTemper.tick(carrier, carried)) {
 			end(carrier, entry, Let.DROP);
 			return;
 		}

@@ -37,6 +37,9 @@ import org.jspecify.annotations.Nullable;
  * in the right hand ({@link #grabFish}, from Bash's tap); a tap of attack with it held knocks it dead
  * ({@link com.jaymoskitchen.pw.fishing.LiveFish#whack}); right-click lets it go (into the water looked at, or a landed
  * one back in the pack), sneak and right-click throws it. Drawn hanging from the hand by {@code FishCarryPose}.
+ * <p>
+ * (Andy, 2026-12-13) And a small wild animal taken by the tail ({@link #grabByTail}, {@link TailHold}), hung upside down
+ * from the same hand. With either hung there, a click of attack shakes it and holding attack kills it.
  */
 public final class Carry {
 	/** Game time the body was knocked off a wall (synced): no grabbing for a moment after. */
@@ -129,6 +132,26 @@ public final class Carry {
 		return true;
 	}
 
+	/**
+	 * (Andy, 2026-12-13: "You should be able to grab foxes racoons or any animal carrying something by the tail or hang them
+	 * upside down") F + a tap of attack at a small wild animal ({@link TailHold#takes}) with a bare hand: the one aimed at,
+	 * or the nearest in front within a grab, is hung upside down by the tail from the right hand. False if there's none.
+	 */
+	public static boolean grabByTail(ServerPlayer player) {
+		if (!armsFree(player)) {
+			return false;
+		}
+		Entity animal = TailHold.inReach(player);
+		if (animal == null || isCarried(animal) || isCarrying(animal) || animal.isPassenger() || animal.isVehicle()
+			|| player.distanceTo(animal) > TailHold.GRAB_GAP + animal.getBbWidth()) {
+			return false;
+		}
+		pickUp(player, animal);
+		TailHold.hang(animal);
+		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		return true;
+	}
+
 	/** {@code player} takes up {@code target} (a fish held up out of the pack), if their hand is free. */
 	public static void takeUp(ServerPlayer player, Entity target) {
 		if (armsFree(player)) {
@@ -163,15 +186,27 @@ public final class Carry {
 		}
 		place(carrier, fish);
 		carrier.level().playSound(null, carrier.getX(), carrier.getY(), carrier.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.5F, 0.6F);
-		carrier.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.jaymoskitchen.carry.carrying_fish")
+		if (fish instanceof Mob mob) {
+			mob.setTarget(null);
+		}
+		boolean isFish = com.jaymoskitchen.pw.fishing.LiveFish.isFish(fish);
+		carrier.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(isFish ? "message.jaymoskitchen.carry.carrying_fish" : "message.jaymoskitchen.carry.by_tail")
 			.withStyle(net.minecraft.ChatFormatting.GRAY));
 	}
 
-	/** The held fish stands at its holder's feet (it's drawn up in the hand), still. */
+	/** The held fish (or animal) stands at its holder's feet (it's drawn up in the hand), still. */
 	private static void place(ServerPlayer carrier, Entity fish) {
 		fish.setPos(carrier.getX(), carrier.getY(), carrier.getZ());
 		fish.setDeltaMovement(Vec3.ZERO);
 		fish.resetFallDistance();
+		if (fish instanceof Mob mob) {
+			// hung by the tail it goes nowhere and goes for no one
+			mob.getNavigation().stop();
+			mob.setTarget(null);
+			mob.setZza(0.0F);
+			mob.setXxa(0.0F);
+			mob.setJumping(false);
+		}
 	}
 
 	private enum Let { SET_DOWN, DROP, THROW }
@@ -194,7 +229,9 @@ public final class Carry {
 			carrier.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		}
 		fish.needsSync = true;
-		com.jaymoskitchen.pw.fishing.LiveFish.letGo(carrier, fish, how == Let.THROW, how == Let.DROP);
+		if (com.jaymoskitchen.pw.fishing.LiveFish.isFish(fish)) {
+			com.jaymoskitchen.pw.fishing.LiveFish.letGo(carrier, fish, how == Let.THROW, how == Let.DROP);
+		}
 	}
 
 	private static void tick(MinecraftServer server) {
@@ -216,7 +253,7 @@ public final class Carry {
 				end(carrier, Let.SET_DOWN);
 				continue;
 			}
-			if (com.jaymoskitchen.pw.fishing.LiveFish.held(carrier, fish)) {
+			if (com.jaymoskitchen.pw.fishing.LiveFish.isFish(fish) && com.jaymoskitchen.pw.fishing.LiveFish.held(carrier, fish)) {
 				end(carrier, Let.SET_DOWN);
 				continue;
 			}
