@@ -280,10 +280,16 @@ public final class ControlHints {
 		for (Line line : lines) {
 			width = Math.max(width, font.width(line.keys() + "  " + line.does()));
 		}
-		final int x = 6;
-		// (below the suit's visor corner when you're suited up)
-		final int y = state.suited() ? 30 : 6;
 		final int height = 11 + lines.size() * 10;
+		// (on the top-left rail, under the power badge and the power's own controls, so the three stack instead of
+		// overlapping; below the suit's visor corner when you're suited up)
+		final int[] at = com.jaymospowers.client.hud.HudZones.place(com.jaymospowers.client.hud.HudZones.RAIL, "jaymosnanites:control_hints", 13,
+			width + 6, height + 3);
+		if (at == null) {
+			return;
+		}
+		final int x = at[0] + 3;
+		final int y = state.suited() ? Math.max(30, at[1] + 3) : at[1] + 3;
 		graphics.fill(x - 3, y - 3, x + width + 3, y + height, 0x70000000);
 		graphics.text(font, title.toString(), x, y, TITLE, true);
 		int row = y + 12;
