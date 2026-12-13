@@ -128,11 +128,6 @@
     {
       "id": "jaymospowers:verdant_rock",
       "required": false
-    },
-    "minecraft:lead",
-    {
-      "id": "jaymoskingdoms:lasso",
-      "required": false
     }
   ]
 }
