@@ -297,6 +297,7 @@
 	"message.jaymospowers.bleed_coma.needs_food": "Out cold. You need food, and a bed.",
 	"message.jaymospowers.bleed_coma.needs_drink": "Out cold. You need a drink, and a bed.",
 	"message.jaymospowers.bleed_coma.needs_bed": "Out cold. Fed and watered: someone has to put you to bed.",
+	"message.jaymospowers.bleed_coma.tended": "Villagers fed you, gave you water and settled you. Hold sneak to wake when you're ready.",
 	"message.jaymospowers.bleed_coma.ready": "Fed, watered and abed. Hold sneak to wake when you're ready.",
 	"message.jaymospowers.bleed_coma.wake_stopped": "You sink back under.",
 	"message.jaymospowers.bleed_coma.woke": "You come to, weak, but alive.",
