@@ -25096,3 +25096,9 @@ Built in CI; not played.
 - Not yet: the king's drops (the Lord Soul, the Darkin Blade, the Withered Demon Heart) and the Decay effect his orbs add come with Soulslike's weapons in Powers; until then he drops experience only and his orbs only wither.
 - Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/Souls`, `SoulsBoss`, `DecayingKing`, `DecayingKingGoal`, `WitheredDemon`, `ShadowOrb`, `CrimsonObsidianBlock`, client `soulslike/SoulsClient`; files written by `kingdoms/tools/gen_soulslike.py`.
 - Built by the PR checks only; not played.
+
+## 0.20.30 (2026-12-13): interact key - talking to MCA villagers (#3371)
+
+- **Interact key** (Kitchen's X): on an MCA villager the prompt is the talk line that was in the list (greet, bow, talk, or busy) and the key talks to them. Right-click still talks too; the line left the list, since the key's prompt says it.
+- Classes: `ContextLines.registerInteract/talk`, from the common initializer.
+- Built by CI only; not played.
