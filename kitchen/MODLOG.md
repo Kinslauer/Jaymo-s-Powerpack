@@ -4541,3 +4541,10 @@ Not tested in game: how the swapped legs look on each clip, and how fast a step 
 - **Untie hair** (Andy: "While your hair is tied, the option should say untie, and vice versa"): once you've tied your hair with the ] wheel's gesture, its slot reads Untie hair (the tie's motion run back and quicker, 2 seconds), and Tie hair again after. A gesture cut short leaves it as it was. Vanilla+ has no hair of its own to change, so this only remembers which way you left it.
 - Classes: `pw.core.Emotes` (`UNTIE_HAIR`, `HAIR_UP`, `hairTied`), `pw.client.EmotePose`, `pw.client.ActionWheelScreen`; lang `wheel.json`.
 - Built by the PR checks only; not played.
+
+## 0.9.5 (2026-12-13): Vanilla+: hang small animals by the tail: click to shake, hold to kill (#3363)
+
+- Without Powers, the same as Powers' tail grab: sneak + right-click, or F + a tap of attack, at a small wild animal with an empty main hand hangs it upside down by the tail from the right hand; a click of attack shakes out what it holds, holding attack kills it (2 seconds, 0.7 with a weapon or a tool in the off hand). Right-click sets it down, sneak + right-click throws it.
+- Live fish held by the tail: a click now shakes it and holding attack kills it.
+- `pw.core.TailHold` (new), `pw.core.Carry.grabByTail` (an animal held stays still at your feet and is never put in water), `pw.combat.Bash` tap, `pw.client.TailHoldClient` (new), `FishCarryPose` (the animal hangs upside down, struggling), `HeldInputMixin`, `BashClient`; `FishingRealClient`'s old tap-to-kill removed. Its legs don't flop as in Powers.
+- Built in PR checks; not played.
