@@ -39,7 +39,7 @@ public final class GasLamps {
 	static void register() {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, JaymosKingdoms.id("gas_lamp"));
 		LAMP = Registry.register(BuiltInRegistries.BLOCK, key, new GasLampBlock(BlockBehaviour.Properties.of().setId(key)
-			.mapColor(MapColor.METAL).strength(3.0F).sound(SoundType.LANTERN).noOcclusion().pushReaction(PushReaction.DESTROY)
+			.mapColor(MapColor.METAL).strength(3.0F).sound(SoundType.LANTERN).noOcclusion().pushReaction(PushReaction.POPPED)
 			.lightLevel(state -> state.getValue(GasLampBlock.LIT) ? GasLampBlock.LIGHT : 0)));
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("gas_lamp"));
 		LAMP_ITEM = Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(LAMP, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix()));
