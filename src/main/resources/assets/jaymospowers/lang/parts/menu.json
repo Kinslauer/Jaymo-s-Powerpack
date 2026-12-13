@@ -1,4 +1,6 @@
 {
+	"tooltip.jaymospowers.inspect": "T to inspect",
+	"tooltip.jaymospowers.inspect.close": "T or Esc to close",
 	"tooltip.jaymospowers.more": "Hold Shift for more",
 	"menu.jaymospowers.tab.notices": "Notices",
 	"menu.jaymospowers.notices.title": "Notices",
