@@ -133,8 +133,6 @@ public final class FutureGuns {
 	static final double SCAVENGE_RANGE = 16.0, PICKUP_RANGE = 1.6;
 	static final int SCAVENGE_EVERY = 20;
 	static final int SPARE_STACKS = 6;
-	/** Gunners don't rush in: they hang back about this far (a share of the gun's range, within these bounds), backing off if you close. */
-	static final double KEEP_SHARE = 0.45, KEEP_MIN = 6.0, KEEP_MAX = 18.0, BACK_OFF = 0.6;
 	/** How far TaCZ's report of a mob's shot carries. */
 	static final int SOUND_RANGE = 96;
 
@@ -304,16 +302,19 @@ public final class FutureGuns {
 		if (gun == null) {
 			// its gun is gone (snatched, disarmed): its melee comes back
 			FutureCover.release(mob);
+			FutureTactics.forget(mob);
 			letGo(mob);
 			return;
 		}
 		if (!fighting) {
 			BURST.remove(mob);
 			FutureCover.release(mob);
+			FutureTactics.forget(mob);
 			return;
 		}
 		if (dry(mob)) {
 			FutureCover.release(mob);
+			FutureTactics.forget(mob);
 			letGo(mob);
 			return;
 		}
@@ -325,7 +326,7 @@ public final class FutureGuns {
 		Kind kind = gun.kind;
 		double d = mob.distanceTo(foe);
 		boolean sight = mob.hasLineOfSight(foe);
-		keepDistance(mob, foe, kind, d, sight);
+		FutureTactics.move(level, mob, foe, kind, d, sight);
 		if (TaczGuns.ammo(mob.getMainHandItem()) <= 0) {
 			reload(level, mob, gun);
 			return;
@@ -445,6 +446,11 @@ public final class FutureGuns {
 			return false;
 		}
 		if (!BURST.containsKey(mob)) {
+			// a gunner (not a machine's cannon) holds a new burst while a friend stands downrange
+			if (mob.entityTags().contains(TAG) && FutureTactics.friendInLine(level, mob, foe)) {
+				AIMING.remove(mob);
+				return false;
+			}
 			Long fireAt = AIMING.get(mob);
 			if (fireAt == null) {
 				AIMING.put(mob, now + AIM_TICKS);
@@ -471,30 +477,14 @@ public final class FutureGuns {
 		return true;
 	}
 
-	/** Close in until it has a shot, then hold there; back off from anyone who comes too near. */
-	private static void keepDistance(Mob mob, LivingEntity foe, Kind kind, double d, boolean sight) {
-		double keep = Math.clamp(kind.range * KEEP_SHARE, KEEP_MIN, KEEP_MAX);
-		mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);
-		if (!sight || d > Math.min(kind.range, keep * 1.6)) {
-			if (mob.getNavigation().isDone() || every(mob, 10)) {
-				mob.getNavigation().moveTo(foe, 1.0);
-			}
-		} else if (d < keep * BACK_OFF) {
-			Vec3 away = mob.position().subtract(foe.position()).multiply(1.0, 0.0, 1.0).normalize().scale(6.0);
-			Vec3 to = mob.position().add(away);
-			mob.getNavigation().moveTo(to.x, to.y, to.z, 1.0);
-		} else {
-			mob.getNavigation().stop();
-		}
-	}
-
 	static void fire(ServerLevel level, Mob mob, LivingEntity foe, Gun gun) {
 		RandomSource random = level.getRandom();
 		Kind kind = gun.kind;
 		mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);
 		Vec3 eye = mob.getEyePosition();
 		Vec3 aim = foe.getBoundingBox().getCenter().subtract(eye).normalize();
-		float spread = mob instanceof net.minecraft.world.entity.monster.zombie.Zombie ? kind.spread * ZOMBIE_STRAY_SCALE + ZOMBIE_STRAY_ADD : kind.spread;
+		float own = mob.entityTags().contains(TAG) ? FutureTactics.spread(mob, foe, kind, kind.spread) : kind.spread;
+		float spread = mob instanceof net.minecraft.world.entity.monster.zombie.Zombie ? own * ZOMBIE_STRAY_SCALE + ZOMBIE_STRAY_ADD : own;
 		Vec3 first = null;
 		for (int i = 0; i < kind.balls; i++) {
 			Vec3 dir = stray(aim, spread, random);
