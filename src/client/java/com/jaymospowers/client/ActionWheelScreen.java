@@ -116,13 +116,15 @@ public final class ActionWheelScreen extends Screen {
 		TOOLBELT = 39, ARSENAL_STANCES = 40, TIDE_FORMS = 41, ARSENAL_TRAVEL = 42, ARSENAL_WING = 43, GRAVITY_ROCKS = 44,
 		WEB_MOVES = 45, SYMBIOTE = 46, ZFIGHTER_FORMS = 47, ZFIGHTER_TECHNIQUES = 48,
 		// (Andy, 2026-12-12: "put the soul menu in utility too") Darktide's soul menu, which the server opens
-		SOUL_MENU = 49;
+		SOUL_MENU = 49,
+		// (Dege, 2026-12-12: "you can also hold the wound at anytime with ]") press on your cuts, or let go (core.wounds.WoundHold)
+		HOLD_WOUND = 50;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
 		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog", "pull_out", "stranger_gift", "spirit_command", "spirit_guard", "spirit_ready",
 		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair", "stances",
 		"toolbelt", "arsenal_stances", "tide_forms", "arsenal_travel", "arsenal_wing", "gravity_rocks", "web_moves", "symbiote",
-		"zfighter_forms", "zfighter_techniques", "soul_menu"};
+		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -144,7 +146,7 @@ public final class ActionWheelScreen extends Screen {
 	/** Every slot of a slice, clockwise from the top, before what the player can't use is left out. */
 	private static final int[][] SECTION_SLOTS = {
 		// (Andy, 2026-12-10: strings and styles "only as a tab in the H character menu", so the String slot is gone)
-		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP, STANCES, EXEC_VIEW},
+		{HERITAGE, CLASS_ABILITY, STRANGER_GIFT, COMBAT, GRIP, STANCES, EXEC_VIEW, HOLD_WOUND},
 		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		// (Andy, 2026-12-12, of Tie hair: "put it in the utility section")
 		{HORSE, DOG, SCOUTER, DARKVISION, PULL_OUT, TIE_HAIR, TOOLBELT, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
@@ -345,6 +347,7 @@ public final class ActionWheelScreen extends Screen {
 			case ARSENAL_STANCES -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.armory.ToolbeltScreen.stancesAvailable(local);
 			case TIDE_FORMS -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.armory.ToolbeltScreen.formsAvailable(local);
 			case SOUL_MENU -> com.jaymospowers.power.darktide.DarktidePower.has(player) && com.jaymospowers.power.darktide.DarktidePower.corrupted(player);
+			case HOLD_WOUND -> com.jaymospowers.core.wounds.Bleeding.bleeding(player) != 0 || com.jaymospowers.core.wounds.WoundHold.holding(player);
 			case ARSENAL_TRAVEL -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.power.arsenal.ArsenalTravelScreen.available(local);
 			case ARSENAL_WING -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.power.arsenal.ArsenalWingScreen.available(local);
 			case GRAVITY_ROCKS -> player instanceof net.minecraft.client.player.LocalPlayer local && com.jaymospowers.client.power.gravity.GravityRocksScreen.available(local);
@@ -547,7 +550,8 @@ public final class ActionWheelScreen extends Screen {
 		}
 		String desc = slot == COMBAT && ComboClashClient.active() ? "combat.on"
 			: slot == GRIP && com.jaymospowers.combat.Grip.swapped(player) ? "grip.on"
-			: slot == EXEC_VIEW && !com.jaymospowers.client.finisher.ExecutionCamera.enabled() ? "exec_camera.off" : IDS[slot] + ".desc";
+			: slot == EXEC_VIEW && !com.jaymospowers.client.finisher.ExecutionCamera.enabled() ? "exec_camera.off"
+			: slot == HOLD_WOUND && com.jaymospowers.core.wounds.WoundHold.holding(player) ? "hold_wound.on" : IDS[slot] + ".desc";
 		return Component.translatable("screen.jaymospowers.action_wheel." + desc);
 	}
 
@@ -562,6 +566,7 @@ public final class ActionWheelScreen extends Screen {
 			case ARSENAL_STANCES -> Items.IRON_SWORD;
 			case TIDE_FORMS -> Items.NETHERITE_SWORD;
 			case SOUL_MENU -> Items.SOUL_LANTERN;
+			case HOLD_WOUND -> Items.PAPER;
 			case ARSENAL_TRAVEL -> Items.ENDER_PEARL;
 			case ARSENAL_WING -> Items.ELYTRA;
 			case GRAVITY_ROCKS -> Items.COBBLESTONE;
@@ -869,6 +874,8 @@ public final class ActionWheelScreen extends Screen {
 			case COMBAT -> ComboClashClient.toggle();
 			// (Andy, 2026-12-08) the other grip: two hands on a one-hander, one on a great weapon (combat.Grip)
 			case GRIP -> ClientPlayNetworking.send(new com.jaymospowers.combat.Grip.Switch());
+			// (Dege) hold your cuts shut, or let go: you bleed half as much while you hold them
+			case HOLD_WOUND -> ClientPlayNetworking.send(new com.jaymospowers.core.wounds.WoundHold.Toggle());
 			// (a String slot remembered from before it left the wheel) the character menu's Strings and Styles tab
 			case WEAPON_STRING -> Minecraft.getInstance().schedule(() -> com.jaymospowers.client.menu.MenuTabs.open("strings"));
 			// (Andy, 2026-12-08) pull what's stuck in you out: then hold use to draw it, tap to snap an arrow (PullOutClient)

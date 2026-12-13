@@ -339,6 +339,8 @@ public final class BleedOut {
 		if (still) {
 			each *= STILL_SHARE;
 		}
+		// (Dege: "you can also hold the wound at anytime with ] so you lose less blood while moving")
+		each *= com.jaymospowers.core.wounds.WoundHold.share(living);
 		// (0.21.49) resting in a bed only the cuts they aren't holding shut bleed, each at the downed rate of their own blood
 		int cuts = living instanceof ServerPlayer resting ? com.jaymospowers.core.wounds.DownedStruggle.bleedingCuts(resting) : -1;
 		if (cuts >= 0) {
