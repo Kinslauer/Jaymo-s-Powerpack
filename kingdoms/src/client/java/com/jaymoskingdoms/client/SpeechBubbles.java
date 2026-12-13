@@ -113,10 +113,54 @@ public final class SpeechBubbles {
 	static final float DEBUG_SIDE = 0.42F;
 	static final boolean XAERO_MINIMAP = FabricLoader.getInstance().isModLoaded("xaerominimap");
 
-	private record Line(String said, List<FormattedCharSequence> rows, int color, long shownAt, long until, boolean toYou, int tint) {
+	/**
+	 * A line over someone's head. {@code heard}: you've made it out (said to you, or overheard near enough at some moment
+	 * it showed, {@link Earshot}); till then an overheard line shows as {@link #MUFFLED}.
+	 */
+	private static final class Line {
+		final String said;
+		final Component text;
+		final List<FormattedCharSequence> rows;
+		final int color;
+		final long shownAt, until;
+		final boolean toYou;
+		final int tint;
+		boolean heard;
+
+		Line(String said, Component text, List<FormattedCharSequence> rows, int color, long shownAt, long until, boolean toYou, int tint, boolean heard) {
+			this.said = said;
+			this.text = text;
+			this.rows = rows;
+			this.color = color;
+			this.shownAt = shownAt;
+			this.until = until;
+			this.toYou = toYou;
+			this.tint = tint;
+			this.heard = heard || toYou;
+		}
+
 		int panel() {
 			return this.toYou ? TO_YOU_PANEL : this.tint >= 0 ? this.tint : NO_PANEL;
 		}
+	}
+
+	/** (Dege, 2026-12-13) What overheard words look like till you make them out ({@link Earshot}): dots, one row a speaker. */
+	static final Component MUFFLED = Component.literal("\u2022 \u2022 \u2022");
+	private static final FormattedCharSequence MUFFLED_ROW = MUFFLED.getVisualOrderText();
+	/**
+	 * Entity id → the last line of theirs you saw only as dots, and its colour, for {@link #PARDON_MS}: the hail wheel's
+	 * Beg pardon asks them to say it again ({@link #pardon}).
+	 */
+	private static final Map<Integer, Missed> MISSED = new HashMap<>();
+	/** How long a missed line can be asked after (ms), and how long after you ask they say it again (ms). */
+	static final long PARDON_MS = 30_000L, REPEAT_AFTER_MS = 700L;
+	/** Lines to be said again, to you, once their time comes ({@link #pardon}). */
+	private static final List<Repeat> REPEATS = new ArrayList<>();
+
+	private record Missed(Component text, int color, long at) {
+	}
+
+	private record Repeat(int entityId, Component text, int color, long at) {
 	}
 
 	/** What a speaker shows this frame, taken off the entity for the renderer; each row's panel ({@link Line#panel}). */
@@ -167,6 +211,8 @@ public final class SpeechBubbles {
 		ClientTickEvents.END_CLIENT_TICK.register(client -> prune());
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			SAID.clear();
+			MISSED.clear();
+			REPEATS.clear();
 			EXCLAIMED.clear();
 			LAST_HEARD.clear();
 			TO_YOU.clear();
@@ -183,8 +229,13 @@ public final class SpeechBubbles {
 			return false;
 		}
 		add(entity.getId(), text, Speech.WHITE);
-		// (MCA's villagers' lines come to you alone: Reply answers them, Andy's pick b1)
+		// (MCA's villagers' lines come to you alone: Reply answers them, Andy's pick b1; and they're made out wherever you
+		// stand, as words to you are)
 		toYou(entity.getId(), text);
+		Deque<Line> lines = SAID.get(entity.getId());
+		if (lines != null && !lines.isEmpty()) {
+			lines.getLast().heard = true;
+		}
 		return true;
 	}
 
@@ -251,12 +302,42 @@ public final class SpeechBubbles {
 	/** A talk with {@code entityId} opened (on their last line to you, as like as not, Andy's pick b3): it's taken up there. */
 	static void talkOpened(int entityId) {
 		TO_YOU.remove(entityId);
+		heardOut(entityId);
 	}
 
 	/** You replied to {@code entityId}'s line: it's answered, and their answer back isn't one to reply to again. */
 	static void replied(int entityId) {
 		TO_YOU.remove(entityId);
+		heardOut(entityId);
 		QUIET.put(entityId, Util.getMillis() + QUIET_MS);
+	}
+
+	/** You've dealt with {@code entityId}: their words are followed a while ({@link Earshot#know}), and nothing of theirs is missed. */
+	private static void heardOut(int entityId) {
+		Earshot.know(entityId);
+		MISSED.remove(entityId);
+	}
+
+	/** (Dege, 2026-12-13) The last line of {@code entityId}'s you saw only as dots, within {@link #PARDON_MS}; or null. */
+	static @Nullable Component missed(int entityId) {
+		Missed m = MISSED.get(entityId);
+		return m == null || Util.getMillis() - m.at() > PARDON_MS ? null : m.text();
+	}
+
+	/**
+	 * (Dege, 2026-12-13) You beg {@code entityId}'s pardon: "Beg pardon?" over your own head, and a moment later they say
+	 * their missed line again, to you, plainly; their words are followed a while after ({@link Earshot#know}).
+	 */
+	static void pardon(int entityId) {
+		Minecraft mc = Minecraft.getInstance();
+		Missed m = MISSED.remove(entityId);
+		Earshot.know(entityId);
+		if (mc.player != null) {
+			put(mc.player.getId(), Component.translatable("hail.jaymoskingdoms.pardon"), Speech.WHITE, false, BASE_MS, Speech.NO_TINT);
+		}
+		if (m != null) {
+			REPEATS.add(new Repeat(entityId, m.text(), m.color(), Util.getMillis() + REPEAT_AFTER_MS));
+		}
 	}
 
 	/** The last words heard from {@code entityId} within {@link #LAST_HEARD_MS}, or null. */
@@ -302,7 +383,7 @@ public final class SpeechBubbles {
 		long by = Util.getMillis() + SETTLE_MS;
 		List<Line> kept = new ArrayList<>();
 		for (Line line : lines) {
-			kept.add(line.toYou && line.until > by ? new Line(line.said, line.rows, line.color, line.shownAt, by, true, line.tint) : line);
+			kept.add(line.toYou && line.until > by ? new Line(line.said, line.text, line.rows, line.color, line.shownAt, by, true, line.tint, true) : line);
 		}
 		lines.clear();
 		lines.addAll(kept);
@@ -322,11 +403,11 @@ public final class SpeechBubbles {
 					return;
 				}
 				it.remove();
-				lines.addLast(new Line(said, old.rows, color, old.shownAt, Math.max(old.until, now + lasts), old.toYou || toYou, tint >= 0 ? tint : old.tint));
+				lines.addLast(new Line(said, old.text, old.rows, color, old.shownAt, Math.max(old.until, now + lasts), old.toYou || toYou, tint >= 0 ? tint : old.tint, old.heard));
 				return;
 			}
 		}
-		lines.addLast(new Line(said, font.split(text, WRAP_WIDTH), color, now, now + lasts, toYou, tint));
+		lines.addLast(new Line(said, text, font.split(text, WRAP_WIDTH), color, now, now + lasts, toYou, tint, false));
 		while (lines.size() > MAX_LINES) {
 			lines.removeFirst();
 		}
@@ -381,6 +462,19 @@ public final class SpeechBubbles {
 			return lines.isEmpty();
 		});
 		HUD_FADE.keySet().removeIf(id -> !SAID.containsKey(id) && !EXCLAIMED.containsKey(id));
+		if (!MISSED.isEmpty()) {
+			MISSED.values().removeIf(m -> now - m.at() > PARDON_MS);
+		}
+		if (!REPEATS.isEmpty()) {
+			// (a begged pardon answered: the missed line again, to you)
+			for (java.util.Iterator<Repeat> it = REPEATS.iterator(); it.hasNext(); ) {
+				Repeat r = it.next();
+				if (r.at() <= now) {
+					it.remove();
+					add(r.entityId(), r.text(), r.color(), true);
+				}
+			}
+		}
 	}
 
 	/** Render-state extraction: the entity's lines this frame, with their fade. */
@@ -399,11 +493,38 @@ public final class SpeechBubbles {
 		List<FormattedCharSequence> rows = new ArrayList<>();
 		List<Integer> colors = new ArrayList<>();
 		List<Integer> panels = new ArrayList<>();
+		// (Dege, 2026-12-13) a speaker's overheard lines you can't make out show as one row of dots
+		boolean lastMuffled = false;
 		for (Line line : lines) {
 			float alpha = Math.clamp((line.until - now) / (float)FADE_MS, 0.0F, 1.0F) * Math.clamp((now - line.shownAt) / 150.0F, 0.0F, 1.0F);
 			if (alpha <= 0.02F) {
 				continue;
 			}
+			if (!line.heard && Earshot.makesOut(entity, line.said)) {
+				line.heard = true;
+				MISSED.remove(entity.getId());
+			}
+			if (!line.heard) {
+				int panel = line.panel();
+				int color = ARGB.color(alpha, line.color);
+				if (lastMuffled && panels.getLast() == panel) {
+					// (one row of dots for a run of lines: the brightest of them)
+					if (ARGB.alpha(color) > ARGB.alpha(colors.getLast())) {
+						colors.set(colors.size() - 1, color);
+					}
+				} else {
+					rows.add(MUFFLED_ROW);
+					colors.add(color);
+					panels.add(panel);
+				}
+				lastMuffled = true;
+				Missed m = MISSED.get(entity.getId());
+				if (m == null || m.at() < line.shownAt) {
+					MISSED.put(entity.getId(), new Missed(line.text, line.color, line.shownAt));
+				}
+				continue;
+			}
+			lastMuffled = false;
 			for (FormattedCharSequence row : line.rows) {
 				rows.add(row);
 				colors.add(ARGB.color(alpha, line.color));
