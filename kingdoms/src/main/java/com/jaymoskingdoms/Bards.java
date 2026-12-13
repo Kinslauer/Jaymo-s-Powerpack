@@ -196,11 +196,29 @@ public final class Bards {
 					bard = new Bard(villager.getUUID(), faction.id() * 31L ^ built.min().asLong() ^ Production.day(server));
 					BARDS.put(key, bard);
 				}
+				stage(level, faction, built, villager, now);
 				if (now >= bard.free) {
 					play(level, villager, bard, now);
 				}
 				boolean playingNow = now < bard.songEnd;
 				updateEnsemble(level, villager, bard, box, playingNow, now);
+			}
+		}
+	}
+
+	/** The bard to the tavern's floor, where the building marks one ({@link Spots}); else they play where they stand. */
+	private static void stage(ServerLevel level, Faction faction, Works.Built built, Villager bard, long now) {
+		List<Spots.Placed> marked = Spots.marked(level, faction, built);
+		if (marked == null || bard.isPassenger() || dancing(bard)) {
+			return;
+		}
+		for (Spots.Placed s : marked) {
+			if (s.role().equals("bard") && Spots.free(s.pos(), bard.getUUID(), now)) {
+				Spots.hold(s.pos(), bard.getUUID(), now);
+				if (bard.position().distanceToSqr(Vec3.atBottomCenterOf(s.pos())) > 1.5 && bard.getNavigation().isDone()) {
+					BehaviorUtils.setWalkAndLookTargetMemories(bard, s.pos(), 0.5F, 0);
+				}
+				return;
 			}
 		}
 	}
