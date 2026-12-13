@@ -15208,3 +15208,12 @@ Built in CI; not played.
 - The fighting styles (Great Ape, Boxing, katana forms, Sword Technique, bayonet musket) keep their own blow for now; their launchers come next. Something that isn't a weapon kind launches with the string's own blow.
 - Classes: `combat.Launchers` (new), `compat.ComboClashCompat` (`ownSwing`, `launchAsked`), `compat.BetterCombatClash` (`launcher`), `power.zfighter.ZFighterSwordTechnique` (`clashes`); 13 clips `player_animations/launcher_*.json` from the new `tools/launcher_clips.py`.
 - Built by the PR checks only (no local build: JDK 25 can't be downloaded in this session); not played.
+
+## 0.34.40 (2026-12-13): ] wheel: Tab goes on to a Magic ring (#3372)
+
+- (Andy, 2026-12-13: the H menu's magic "should go to the wheel as well, under a new tab called Magic") With Jaymo's Kingdoms and any magic (the everyday spells, a blood gift or rituals), Tab on the ] wheel now goes Powers, then **Magic**, then back to the first ring; a ring with nothing on it is passed over. The Magic ring is Kingdoms' Magic screen, opened in the wheel's place.
+- Like a menu opened from the wheel, holding ] opens the Magic ring again until Tab or a right click in it steps back out.
+- A spell cast on the Magic ring becomes the last pick: a quick tap of ] casts it again. Only opening the ring doesn't change the last pick.
+- The hints say where Tab goes when there's magic.
+- `ActionWheelScreen` (the `MAGIC` slot, `swapPowers`, `openMagic`, `magicCast`), `WheelRepeat`; lang `action_wheel.json`.
+- Not built locally (the PR checks build it); not played.
