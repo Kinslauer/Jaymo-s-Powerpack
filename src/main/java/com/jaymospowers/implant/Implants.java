@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
@@ -118,6 +119,12 @@ public final class Implants {
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Implants::tick);
+		// a townsperson's or raider's parts are shown again when they load (players' are, every tick)
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity.hasAttached(PARTS) && !(entity instanceof Player)) {
+				refresh(entity);
+			}
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> CUTTING.clear());
 		// cut out of a downed body (the living: player or not) with a blade in hand
 		com.jaymospowers.core.BodyMenu.add("jaymospowers:cut_part", 86,
@@ -383,8 +390,10 @@ public final class Implants {
 	/** (Jaymo's Kingdoms, by reflection) The kinds of part {@code entity} has in, by key (for gear fever and talk). */
 	public static List<String> kinds(LivingEntity entity) {
 		List<String> out = new ArrayList<>();
+		Map<ImplantSlot, ItemStack> saved = parts(entity);
 		for (ImplantSlot slot : ImplantSlot.values()) {
-			ImplantKind kind = shownKind(entity, slot);
+			// the saved parts on the server (what's shown isn't kept through a reload), what's shown on the client
+			ImplantKind kind = saved.isEmpty() ? shownKind(entity, slot) : kindOf(saved.getOrDefault(slot, ItemStack.EMPTY));
 			if (kind != null) {
 				out.add(kind.key());
 			}
