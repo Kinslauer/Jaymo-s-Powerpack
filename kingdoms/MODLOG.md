@@ -25017,3 +25017,7 @@ Built in CI; not played.
 - Powers' ] wheel now reads Untie hair while your hair is tied (Andy: "While your hair is tied, the option should say untie, and vice versa"). Kingdoms keeps whether a player's hair is tied beside the hair itself (`HairGrowth.TIED`, saved, synced to that player) each time it is shown, and the wheel's gesture ties it with a hair tie from your pack (`HairGrowth#tieByGesture`: a ponytail, a bun if sneaking) or takes the ties out (`HairGrowth#untie`, the comb's).
 - New line: "You need a hair tie to tie your hair back." (`hair-salon.json`).
 - Built by the PR checks only; not played.
+
+## 0.20.18 (2026-12-13): Powder bombs fired from a wrist mortar (#3348)
+
+A powder bomb can now be fired from Jaymo's Powers' wrist mortar implant: it leaves the forearm faster and flatter than a throw and uses up a carried bomb (not in creative). Built in CI; not played.

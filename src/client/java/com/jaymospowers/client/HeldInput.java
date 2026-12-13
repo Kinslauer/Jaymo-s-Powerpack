@@ -85,6 +85,7 @@ public final class HeldInput {
 	public static boolean locksAttack(Minecraft minecraft) {
 		return locked || FinisherClient.holdsAttack(minecraft) || ShieldBangClient.holdsAttack(minecraft)
 			|| com.jaymospowers.client.combat.BashClient.holdsAttack(minecraft) || DragLetGoClient.holdsAttack(minecraft)
+			|| com.jaymospowers.client.implant.ArmToolsClient.holdsAttack(minecraft)
 			|| TailHoldClient.active(minecraft);
 	}
 

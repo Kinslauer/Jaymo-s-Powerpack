@@ -200,6 +200,41 @@ public final class Explosives {
 		return Registry.register(BuiltInRegistries.ITEM, key, make.apply(new Item.Properties().setId(key).stacksTo(stack)));
 	}
 
+	/** How fast a wrist mortar's bomb leaves the arm (a thrown one leaves at 1.1). */
+	static final float ARM_SPEED = 1.7F;
+
+	/**
+	 * Powers' wrist mortar (its steam town implants): fires one of the powder bombs {@code player} carries from {@code from}
+	 * (their forearm) where they look, a little faster and flatter than a throw. A creative player's bomb isn't used up.
+	 * Answers whether one was fired (none carried, none fired).
+	 */
+	public static boolean armFire(ServerPlayer player, Vec3 from) {
+		if (BOMB == null || !(player.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		ItemStack carried = ItemStack.EMPTY;
+		for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+			ItemStack stack = player.getInventory().getItem(i);
+			if (stack.is(BOMB)) {
+				carried = stack;
+				break;
+			}
+		}
+		if (carried.isEmpty()) {
+			return false;
+		}
+		PowderBomb bomb = new PowderBomb(player, level, carried.copyWithCount(1));
+		bomb.setPos(from.x, from.y, from.z);
+		bomb.shootFromRotation(player, player.getXRot() - 2.0F, player.getYRot(), 0.0F, ARM_SPEED, 0.6F);
+		level.addFreshEntity(bomb);
+		level.playSound(null, from.x, from.y, from.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 0.8F, 0.7F);
+		level.sendParticles(ParticleTypes.SMOKE, from.x, from.y, from.z, 6, 0.08, 0.08, 0.08, 0.02);
+		if (!player.getAbilities().instabuild) {
+			carried.shrink(1);
+		}
+		return true;
+	}
+
 	/** {@code stack}'s spell (an element), or null. */
 	public static @Nullable String spellOf(ItemStack stack) {
 		return stack.get(SPELL);
