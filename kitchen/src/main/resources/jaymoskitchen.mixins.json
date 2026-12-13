@@ -28,6 +28,7 @@
     "EntityBodyBlockMixin",
     "EntityMixin",
     "FireDryMixin",
+    "ItemEntityFireMixin",
     "FishingHookMixin",
     "FreshBarMixin",
     "GranularFoodDataMixin",
