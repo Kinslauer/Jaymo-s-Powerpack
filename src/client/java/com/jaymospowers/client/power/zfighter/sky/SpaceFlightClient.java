@@ -57,6 +57,7 @@ public final class SpaceFlightClient {
 	}
 
 	public static void init() {
+		HomeMapClient.init();
 		ClientPlayNetworking.registerGlobalReceiver(SpaceFlight.Seamless.TYPE, (payload, ctx) -> {
 			seamlessUntil = clock + SEAMLESS_WAIT;
 			crossedAt = clock;

@@ -1,0 +1,149 @@
+package com.jaymospowers.client.power.zfighter.sky;
+
+import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.power.zfighter.HomeMap;
+import com.mojang.blaze3d.platform.NativeImage;
+import java.util.Map;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Home's real land on its ball in deep space ({@link HomeMap}): the server's heights and biomes painted into a texture the
+ * size of the map, with the game's own grass and water colours and a little hill shading, then laid on the ball by
+ * {@link HighSkyClient}. Till the map arrives (and in a world whose server has none) the painted ball shows instead.
+ * <p>
+ * The colours follow Cubism's planet map (MIT, Coolpick; see {@code licenses/cubism}): water by its biome's colour, darker
+ * the deeper; snow on cold biomes and high ground; bare ground for the few biomes whose top isn't grass; grass elsewhere.
+ */
+public final class HomeMapClient {
+	static final Identifier ID = JaymosPowers.id("dynamic/home_map");
+	/** The open sea past the mapped top, and the ball's underside (Dege: "deep ocean"). */
+	static final int DEEP_RGB = 0x1A3570;
+	/** Ground higher than this over the sea is snow, as in Cubism. */
+	private static final int SNOW_ABOVE = 110;
+	/** The temperature at and under which a biome is snow. */
+	private static final float COLD = 0.15F;
+	private static final int SNOW_RGB = 0xF2F6F8, ICE_RGB = 0xA8C8E8, GRASS_RGB = 0x79A85A, WATER_RGB = 0x3F76E4;
+	/** The ground of the biomes whose top isn't grass (Cubism's). */
+	private static final Map<String, Integer> GROUND = Map.of(
+		"minecraft:stony_shore", 0x8A8A8A, "minecraft:stony_peaks", 0x8A8A8A, "minecraft:windswept_gravelly_hills", 0x8A8A8A,
+		"minecraft:desert", 0xD8C690, "minecraft:beach", 0xD8C690,
+		"minecraft:badlands", 0xB0623A, "minecraft:eroded_badlands", 0xB0623A, "minecraft:wooded_badlands", 0xA07850,
+		"minecraft:mushroom_fields", 0x8C7A8C);
+	/** How much a slope (blocks up per block across, lit from the north-west) brightens or darkens the land, and the most. */
+	private static final float SHADE = 1.5F, MOST_SHADE = 0.3F;
+
+	private static boolean ready;
+
+	private HomeMapClient() {
+	}
+
+	static void init() {
+		ClientPlayNetworking.registerGlobalReceiver(HomeMap.Picture.TYPE, (payload, ctx) -> paint(payload));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(HomeMapClient::forget));
+	}
+
+	/** Whether home's real land is ready to draw. */
+	static boolean ready() {
+		return ready;
+	}
+
+	private static void forget() {
+		if (ready) {
+			ready = false;
+			Minecraft.getInstance().getTextureManager().release(ID);
+		}
+	}
+
+	private static void paint(HomeMap.Picture picture) {
+		ClientLevel level = Minecraft.getInstance().level;
+		if (level == null || picture.cells().length < HomeMap.SIZE * HomeMap.SIZE * HomeMap.CELL) {
+			return;
+		}
+		var registry = level.registryAccess().lookupOrThrow(Registries.BIOME);
+		Biome[] biomes = new Biome[picture.biomes().size()];
+		for (int b = 0; b < biomes.length; b++) {
+			Identifier id = Identifier.tryParse(picture.biomes().get(b));
+			Holder<Biome> holder = id == null ? null : registry.get(ResourceKey.create(Registries.BIOME, id)).orElse(null);
+			biomes[b] = holder == null ? null : holder.value();
+		}
+		int size = HomeMap.SIZE;
+		NativeImage image = new NativeImage(size, size, true);
+		for (int j = 0; j < size; j++) {
+			for (int i = 0; i < size; i++) {
+				image.setPixel(i, j, 0xFF000000 | colour(picture, biomes, i, j));
+			}
+		}
+		Minecraft.getInstance().getTextureManager().register(ID, new DynamicTexture(ID::toString, image));
+		ready = true;
+	}
+
+	private static int colour(HomeMap.Picture picture, @Nullable Biome[] biomes, int i, int j) {
+		int at = j * HomeMap.SIZE + i;
+		int index = picture.biome(at);
+		double[] spot = HomeMap.spot(i, j);
+		if (index == HomeMap.DEEP || spot == null) {
+			return DEEP_RGB;
+		}
+		Biome biome = index < biomes.length ? biomes[index] : null;
+		String name = index < picture.biomes().size() ? picture.biomes().get(index) : "";
+		float temperature = biome == null ? 0.8F : biome.getBaseTemperature();
+		int depth = picture.depth(at);
+		if (depth > 0) {
+			float shade = Mth.clamp(1.0F - depth / 60.0F, 0.35F, 1.0F);
+			return scale(temperature <= 0.0F && depth < 4 ? ICE_RGB : biome == null ? WATER_RGB : biome.getWaterColor() & 0xFFFFFF, shade);
+		}
+		int top = picture.top(at);
+		int rgb;
+		if (top - picture.sea() > SNOW_ABOVE || temperature <= COLD) {
+			rgb = SNOW_RGB;
+		} else {
+			Integer ground = GROUND.get(name);
+			rgb = ground != null ? ground : biome == null ? GRASS_RGB : biome.getGrassColor(spot[0], spot[1]) & 0xFFFFFF;
+		}
+		return scale(rgb, 1.0F + slope(picture, i, j, top, spot));
+	}
+
+	/** Hill shading: brighter where the land faces the north-west, darker where it faces away. */
+	private static float slope(HomeMap.Picture picture, int i, int j, int top, double[] spot) {
+		if (i == 0 || j == 0) {
+			return 0.0F;
+		}
+		int behind = (j - 1) * HomeMap.SIZE + i - 1;
+		double[] back = HomeMap.spot(i - 1, j - 1);
+		if (back == null || picture.biome(behind) == HomeMap.DEEP) {
+			return 0.0F;
+		}
+		double across = Math.max(1.0, Math.hypot(spot[0] - back[0], spot[1] - back[1]));
+		return Mth.clamp((float) ((picture.top(behind) - top) / across) * -SHADE, -MOST_SHADE, MOST_SHADE);
+	}
+
+	private static int scale(int rgb, float factor) {
+		int r = Mth.clamp((int) ((rgb >> 16 & 0xFF) * factor), 0, 255);
+		int g = Mth.clamp((int) ((rgb >> 8 & 0xFF) * factor), 0, 255);
+		int b = Mth.clamp((int) ((rgb & 0xFF) * factor), 0, 255);
+		return r << 16 | g << 8 | b;
+	}
+
+	/** A spot on the map past the ball's disc, so deep ocean: the whole of a piece of the ball's underside is laid on it. */
+	static final float DEEP_U = 0.002F, DEEP_V = 0.002F;
+
+	/**
+	 * Where on the map the ball's surface facing {@code normal} (a unit vector from home's middle, its top half) lies, as
+	 * texture (u, v): the top seen from straight above.
+	 */
+	static float[] uv(Vec3 normal) {
+		return new float[] {(float) (0.5 + 0.5 * normal.x), (float) (0.5 + 0.5 * normal.z)};
+	}
+}

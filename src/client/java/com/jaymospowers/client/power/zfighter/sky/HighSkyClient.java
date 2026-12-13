@@ -19,6 +19,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * (0.20.36, Andy: "see space almost, and planets ... fighting above the planet, still technically within its atmosphere, but
@@ -118,6 +119,8 @@ public final class HighSkyClient {
 	static final int CITY_LIGHTS = 220, CITY_RGB = 0xFFC46A;
 	static final float CITY_SIZE = 0.018F;
 	static final double CITY_CAP = 0.35;
+	/** Home's real land ({@link HomeMapClient}) is laid on its ball in this many rings out from the middle of its disc, of this many pieces round. */
+	static final int LAND_RINGS = 24, LAND_SEGMENTS = 64;
 
 	static final Identifier ATLAS = JaymosPowers.id("textures/environment/high_sky.png");
 	/** The atlas's plain white cell (u, v of its middle). */
@@ -258,9 +261,12 @@ public final class HighSkyClient {
 							slide(POD_WORLDS[i], centre, camera, clock, partial));
 					}
 				}
-				// home's picture holds still (Andy: "only its city lights turn"), so flying up still comes out over where you left
-				far(buffer, pose, SpaceFlight.HOME_CENTRE, SpaceFlight.HOME_RADIUS, HOME_CELL, camera, alpha, true, true, Double.NaN);
-				cities(buffer, pose, SpaceFlight.HOME_CENTRE.subtract(camera), SpaceFlight.HOME_RADIUS, spin, alpha);
+				// home's picture holds still (Andy: "only its city lights turn"), so flying up still comes out over where you left;
+				// once its real land has come it's drawn after the rest (below), its air and lights over it
+				if (!HomeMapClient.ready()) {
+					far(buffer, pose, SpaceFlight.HOME_CENTRE, SpaceFlight.HOME_RADIUS, HOME_CELL, camera, alpha, true, true, Double.NaN);
+					cities(buffer, pose, SpaceFlight.HOME_CENTRE.subtract(camera), SpaceFlight.HOME_RADIUS, spin, alpha);
+				}
 				return;
 			}
 			stars(buffer, pose, c, s, fade);
@@ -277,6 +283,15 @@ public final class HighSkyClient {
 			planet(buffer, pose, slideX, slideZ, sunY, alpha);
 			haze(buffer, pose, sunY, fade);
 		});
+		if (deep && HomeMapClient.ready()) {
+			// (Dege's picks) home's real land: the map laid on the ball the way flying up and coming down go, then its air and lights
+			context.submitNodeCollector().order(1).submitCustomGeometry(poseStack, RenderTypes.entityTranslucent(HomeMapClient.ID),
+				(pose, buffer) -> land(buffer, pose, camera, alpha));
+			context.submitNodeCollector().order(2).submitCustomGeometry(poseStack, type, (pose, buffer) -> {
+				far(buffer, pose, SpaceFlight.HOME_CENTRE, SpaceFlight.HOME_RADIUS, null, camera, alpha, true, true, Double.NaN);
+				cities(buffer, pose, SpaceFlight.HOME_CENTRE.subtract(camera), SpaceFlight.HOME_RADIUS, spin, alpha);
+			});
+		}
 		poseStack.popPose();
 	}
 
@@ -388,20 +403,18 @@ public final class HighSkyClient {
 	 * With {@code slide} (a share of the picture's width, not NaN) the picture is slid round the ball that far, coming in
 	 * again on the other side: the grid gets one more column edge where it wraps, so no square straddles the seam.
 	 */
-	private static void far(VertexConsumer buffer, PoseStack.Pose pose, Vec3 centre, double radius, int[] cell, Vec3 camera, int alpha, boolean air,
-		boolean lit, double slide) {
-		Vec3 to = centre.subtract(camera);
-		double distance = Math.max(to.length(), 1.0E-3);
-		double half = Math.min(Math.asin(Math.min(0.999, radius / Math.max(distance, radius))), Math.toRadians(FAR_MOST_DEGREES));
-		// at least a speck, however far
-		half = Math.max(half, Math.atan(0.3 / BODY_R));
-		Vec3 n = to.scale(1.0 / distance);
-		Vec3 side = Math.abs(n.y) > 0.95 ? new Vec3(1.0, 0.0, 0.0) : n.cross(new Vec3(0.0, 1.0, 0.0)).normalize();
-		Vec3 up = side.cross(n).normalize();
-		double reach = Math.tan(half);
-		float at = FAR_NEAR + (BODY_R - 0.5F - FAR_NEAR) * (float) Math.min(1.0, distance / FAR_DEPTH);
+	private static void far(VertexConsumer buffer, PoseStack.Pose pose, Vec3 centre, double radius, int @Nullable [] cell, Vec3 camera, int alpha,
+		boolean air, boolean lit, double slide) {
+		Disc disc = disc(centre, radius, camera);
+		Vec3 to = disc.to(), n = disc.n(), side = disc.side(), up = disc.up();
+		double half = disc.half(), reach = Math.tan(half);
+		float at = disc.at();
 		if (air) {
 			halo(buffer, pose, n, side, up, half, at - 0.5F, alpha);
+		}
+		if (cell == null) {
+			// (the air alone: the world itself is drawn elsewhere)
+			return;
 		}
 		float u0 = cell[0] * 16.0F / 64.0F, v0 = cell[1] * 16.0F / 64.0F, cellUv = 0.25F / FAR_GRID;
 		// the column edges across the picture (-1 to 1), with the seam where a slid picture wraps
@@ -448,16 +461,91 @@ public final class HighSkyClient {
 	 * {@code look} (unit) falls on: where the look meets its face, or past its edge, the edge nearest the look.
 	 */
 	static float lit(Vec3 look, Vec3 to, double radius) {
-		double along = look.dot(to);
-		Vec3 nearest = look.scale(along).subtract(to);
-		double miss = nearest.lengthSqr();
-		Vec3 normal = miss < radius * radius && along > 0.0 ? look.scale(along - Math.sqrt(radius * radius - miss)).subtract(to) : nearest;
+		Vec3 normal = surface(look, to, radius);
 		double length = normal.length();
 		if (length < 1.0E-6) {
 			return 1.0F;
 		}
-		double sun = normal.dot(DEEP_SUN) / length;
-		return (float) Mth.clamp((sun + TWILIGHT) / (2.0 * TWILIGHT), 0.0, 1.0);
+		return litFacing(normal.scale(1.0 / length));
+	}
+
+	/** The light on the part of a world in deep space that faces {@code facing} (a unit vector out from its middle). */
+	private static float litFacing(Vec3 facing) {
+		return (float) Mth.clamp((facing.dot(DEEP_SUN) + TWILIGHT) / (2.0 * TWILIGHT), 0.0, 1.0);
+	}
+
+	/**
+	 * Out from the middle of a world {@code to} away (radius {@code radius}), the way to the part of it seen along {@code look}
+	 * (not of length one): where the look meets it, or, past its edge, the part of its edge nearest the look.
+	 */
+	private static Vec3 surface(Vec3 look, Vec3 to, double radius) {
+		double along = look.dot(to);
+		Vec3 nearest = look.scale(along).subtract(to);
+		double miss = nearest.lengthSqr();
+		return miss < radius * radius && along > 0.0 ? look.scale(along - Math.sqrt(radius * radius - miss)).subtract(to) : nearest;
+	}
+
+	/** A world in deep space as seen from the camera: the way to it, how wide it looks, the plane square to the view, and how far out it's laid. */
+	private record Disc(Vec3 to, double half, Vec3 n, Vec3 side, Vec3 up, float at) {
+	}
+
+	private static Disc disc(Vec3 centre, double radius, Vec3 camera) {
+		Vec3 to = centre.subtract(camera);
+		double distance = Math.max(to.length(), 1.0E-3);
+		double half = Math.min(Math.asin(Math.min(0.999, radius / Math.max(distance, radius))), Math.toRadians(FAR_MOST_DEGREES));
+		// at least a speck, however far
+		half = Math.max(half, Math.atan(0.3 / BODY_R));
+		Vec3 n = to.scale(1.0 / distance);
+		Vec3 side = Math.abs(n.y) > 0.95 ? new Vec3(1.0, 0.0, 0.0) : n.cross(new Vec3(0.0, 1.0, 0.0)).normalize();
+		Vec3 up = side.cross(n).normalize();
+		float at = FAR_NEAR + (BODY_R - 0.5F - FAR_NEAR) * (float) Math.min(1.0, distance / FAR_DEPTH);
+		return new Disc(to, half, n, side, up, at);
+	}
+
+	/**
+	 * Home's real land ({@link HomeMapClient}): its disc as seen, in rings out from the middle (closer together toward the edge,
+	 * where the ball curves away), each point placed on the map and lit by the part of the ball under it. The map is the ball's
+	 * top seen from above, so the land lies the way flying up and coming down go; a piece of the underside is all deep ocean.
+	 */
+	private static void land(VertexConsumer buffer, PoseStack.Pose pose, Vec3 camera, int alpha) {
+		double radius = SpaceFlight.HOME_RADIUS;
+		Disc disc = disc(SpaceFlight.HOME_CENTRE, radius, camera);
+		if (disc.to().length() <= radius) {
+			return;
+		}
+		double reach = Math.tan(disc.half());
+		float[][][] at = new float[LAND_RINGS + 1][LAND_SEGMENTS + 1][];
+		int[][] colour = new int[LAND_RINGS + 1][LAND_SEGMENTS + 1];
+		float[][][] uv = new float[LAND_RINGS + 1][LAND_SEGMENTS + 1][];
+		boolean[][] under = new boolean[LAND_RINGS + 1][LAND_SEGMENTS + 1];
+		for (int r = 0; r <= LAND_RINGS; r++) {
+			double out = reach * Math.sin(Math.PI / 2.0 * r / LAND_RINGS);
+			for (int g = 0; g <= LAND_SEGMENTS; g++) {
+				double turn = Math.PI * 2.0 * g / LAND_SEGMENTS;
+				double a = out * Math.cos(turn), b = out * Math.sin(turn);
+				Vec3 look = disc.n().add(disc.side().scale(a)).add(disc.up().scale(b)).normalize();
+				Vec3 normal = surface(look, disc.to(), radius);
+				double length = normal.length();
+				Vec3 facing = length < 1.0E-6 ? disc.n().scale(-1.0) : normal.scale(1.0 / length);
+				at[r][g] = onPlane(disc.n(), disc.side(), disc.up(), a, b, disc.at());
+				colour[r][g] = alpha << 24 | mix(NIGHT_SIDE, 0xFFFFFF, litFacing(facing));
+				uv[r][g] = HomeMapClient.uv(facing);
+				under[r][g] = facing.y < 0.0;
+			}
+		}
+		float[] deep = {HomeMapClient.DEEP_U, HomeMapClient.DEEP_V};
+		for (int r = 0; r < LAND_RINGS; r++) {
+			for (int g = 0; g < LAND_SEGMENTS; g++) {
+				// a piece that reaches under the ball is all deep ocean, so its corners don't stretch across the map
+				boolean sea = under[r][g] || under[r][g + 1] || under[r + 1][g] || under[r + 1][g + 1];
+				float[] t0 = sea ? deep : uv[r][g], t1 = sea ? deep : uv[r][g + 1], t2 = sea ? deep : uv[r + 1][g + 1], t3 = sea ? deep : uv[r + 1][g];
+				quad(buffer, pose,
+					at[r][g], colour[r][g], t0[0], t0[1],
+					at[r][g + 1], colour[r][g + 1], t1[0], t1[1],
+					at[r + 1][g + 1], colour[r + 1][g + 1], t2[0], t2[1],
+					at[r + 1][g], colour[r + 1][g], t3[0], t3[1]);
+			}
+		}
 	}
 
 	/**
