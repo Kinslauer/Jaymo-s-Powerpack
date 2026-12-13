@@ -57,7 +57,9 @@ abstract class DeathScreenLimboMixin extends net.minecraft.client.gui.screens.Sc
 			ClientPlayNetworking.send(new Limbo.Enter());
 			Minecraft minecraft = Minecraft.getInstance();
 			if (minecraft.player != null) {
-				minecraft.player.respawn();
+				LocalPlayer self = minecraft.player;
+				// (into Limbo, not a reincarnation: no black of a new life, DownedHud)
+				com.jaymospowers.client.wounds.DownedHud.intoLimbo(self::respawn);
 			}
 			minecraft.gui.setScreen(null);
 		}).bounds(first.getX(), lowest + 24, first.getWidth(), first.getHeight()).build();

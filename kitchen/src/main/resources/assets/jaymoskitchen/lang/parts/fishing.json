@@ -49,6 +49,7 @@
 	"tooltip.jaymoskitchen.rod.ledger_rod": "Bait on the bottom: draws fish from farther off",
 	"tooltip.jaymoskitchen.lure": "Lure: stays on the line (spinning or sea rod)",
 	"tooltip.jaymoskitchen.bait": "Bait: use a bare rod with this in your other hand or pack",
-	"message.jaymoskitchen.carry.carrying_fish": "Left-click to kill it, right-click water to let it go, sneak + right-click to throw",
+	"message.jaymoskitchen.carry.carrying_fish": "Click to shake it, hold left-click to kill it, right-click water to let it go, sneak + right-click to throw",
+	"message.jaymoskitchen.carry.by_tail": "Held by the tail: click to shake out what it holds, hold left-click to kill it, right-click to set it down, sneak + right-click to throw",
 	"item.jaymoskitchen.netherite_fishing_rod": "Netherite Fishing Rod"
 }

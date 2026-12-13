@@ -25017,3 +25017,40 @@ Built in CI; not played.
 - Powers' ] wheel now reads Untie hair while your hair is tied (Andy: "While your hair is tied, the option should say untie, and vice versa"). Kingdoms keeps whether a player's hair is tied beside the hair itself (`HairGrowth.TIED`, saved, synced to that player) each time it is shown, and the wheel's gesture ties it with a hair tie from your pack (`HairGrowth#tieByGesture`: a ponytail, a bun if sneaking) or takes the ties out (`HairGrowth#untie`, the comb's).
 - New line: "You need a hair tie to tie your hair back." (`hair-salon.json`).
 - Built by the PR checks only; not played.
+
+## 0.20.18 (2026-12-13): Powder bombs fired from a wrist mortar (#3348)
+
+A powder bomb can now be fired from Jaymo's Powers' wrist mortar implant: it leaves the forearm faster and flatter than a throw and uses up a carried bomb (not in creative). Built in CI; not played.
+
+## 0.20.19 (2026-12-13): Escapement on the skill bar (#3350)
+
+The escapement implant from Jaymo's Powers has its own skill bar spell with an icon. Built in CI; not played.
+
+## 0.20.20 (2026-12-13): Brass eyepiece on the skill bar (#3350)
+
+- The skill bar's Brass Eyepiece spell (`move_eyepiece`) for Powers' brass eyepiece implant: lowers or raises the lens. Its icon and lines.
+- Built in CI; not played.
+
+## 0.20.21 (2026-12-13): A Fire Sorcerer's element reads Fire, not Fire Bolt (#3359)
+
+- **Sorcerer picker**: the fire element is named **Fire** (it was **Fire Bolt**, the Mage's spell), in the class screen, the character creator's chips and story page, and the respec message. Its description now says what the element does, as the other elements' do: it sets alight and the flames leap to who's near; hold J at fire to draw it from a cone into your reserve; hold J empty-handed to throw a barrage of fire blasts.
+- **Imbued blade**: the tooltip and the identify line read "Fire" too.
+- A Mage's first spell is still **Fire Bolt** ("Three bolts of fire in a fan"), and so is the spell everywhere spells are named (scrolls, tomes, medallions, the Magic wheel, spoken spells). The shaman's and wizard's fire bolts are unchanged.
+- Classes: `Classes` (`PlayerClass.optionKey`, `elementKey`), `Rituals`, client `ClassScreen`, `LifeStoryScreen`, `ClassKeys`.
+- Built in CI; not played.
+
+## 0.20.22 (2026-12-13): Class ability on the ] wheel keeps its holds and Sneak (#3367)
+
+- With the Class ability picked last on Jaymo's Powers' ] wheel, ] now works as the class key (J) itself: a Sorcerer's hold and Sneak + J, a Druid's held wheel of shapes, a Hunter's held senses and a Monk's Hundred Fists all work from ] (Powers' Sneak + double ] brings the wheel back).
+- `ClassKeys#holdAbility`, shared to Powers as `jaymoskingdoms:class_wheel_hold`.
+- Not built locally (the PR checks build it); not played.
+
+## 0.20.23 (2026-12-13): A great hall where a wealthy court feasts with its jester, and townhouses and guardhouses by the 5x5 method (#3358)
+
+- **Great hall** (new building, 13 x 17, one tall storey under a steep gable with windows two blocks high). Only a wealthy kingdom builds one (Dege on jesters: "wealth only. they gotta flaunt it somehow"). It has tables either side of the door, places for the courtiers along both walls, and a runner down the middle for the jester. Further in are the hearth and the bard's floor. Across the back are the high table with the court's stools behind it, a kitchen with its cook in one corner and a bar with its barkeep in the other. It never holds up the town wall.
+- **The court feasts there of an evening.** When court has risen, from evening until night, the realm's courtiers come to the great hall and sit at the high table and along the walls. The jester (wealthy realms only, as before) plays on the runner, juggling, tumbling and jesting at any player watching, and the courtiers laugh. By day the court still sits at the throne as before. A courtier at the feast isn't taken off to sit elsewhere.
+- **Townhouse** (9 x 9, two or three storeys, sometimes a store-room wing). The ground floor is one room with a table, a hearth to sit by and a ladder. Bedrooms and a store are above. About one new house in three is drawn this way, mixed in with the old houses.
+- **Guardhouse** (13 x 9, two storeys). Weapons are racked in the guardroom, which also has a table, the hearth and a ladder. The bunk room above has six beds. About half of the new barracks are drawn this way.
+- The 5x5 method now takes taller storeys (the great hall's), and new rooms: the high table, the courtiers' places, the jester's floor, bunks and an arms wall.
+- `Modules` (`greatHall`, `townhouse`, `guardhouse`, new rooms), `Buildings` (the great hall in a kingdom's catalogue; houses and barracks draw by the 5x5 method when marked), `Planner` (great hall only when wealthy, not counted before the wall), `CourtLife` (the feast), `SpotLife` (leaves courtiers be), lang (the great hall's name).
+- Built by the PR checks only; not played.

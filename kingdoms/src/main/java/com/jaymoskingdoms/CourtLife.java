@@ -49,6 +49,10 @@ import org.jspecify.annotations.Nullable;
  * now and then they let a watcher in on a rumour ({@link RumourChains}). A ruler of bad temper (a tyrant or a paranoid
  * one) may lose patience at being mocked and throw them out: they put off the motley and go, and the court keeps no fool
  * for {@link #BANNED_DAYS} days. A realm that grows poor lets its jester go.
+ * <p>
+ * Once court has risen, a realm with a great hall ({@link Modules#greatHall}, built only by a wealthy kingdom) feasts there of
+ * an evening: courtiers come and sit at the high table and along the walls (its marked {@code courtier} places,
+ * {@link Spots}), and the fool plays on the runner down the middle (its {@code jester} place), jesting at whoever watches.
  */
 final class CourtLife {
 	/** How often court is gone over (ticks); how often a jester is looked for (ticks). */
@@ -139,15 +143,62 @@ final class CourtLife {
 				jester = staff(level, f, keep, jester);
 			}
 			LivingEntity ruler = sitting(level, f, keep);
-			if (ruler == null) {
+			if (ruler != null) {
+				BlockPos stand = keep.throne();
+				courtiers(level, f, stand, spots(level, keep), ruler, now);
+				if (jester != null) {
+					caper(level, f, stand, aisle(level, stand), ruler, jester, now);
+				}
+				continue;
+			}
+			// (court has risen: of an evening, a great hall's court feasts there, its fool at play: Modules#greatHall)
+			Feast feast = feast(level, f);
+			if (feast == null) {
 				dismiss(level, f.id());
 				continue;
 			}
-			courtiers(level, f, keep, ruler, now);
-			if (jester != null) {
-				caper(level, f, keep, ruler, jester, now);
+			courtiers(level, f, feast.centre(), feast.courtiers(), null, now);
+			if (jester != null && feast.fool() != null) {
+				caper(level, f, feast.centre(), feast.fool(), null, jester, now);
 			}
 		}
+	}
+
+	// ---- the feast ------------------------------------------------------------------------------------------------------
+
+	/** A great hall's places at a feast: its middle, the court's stools and places along the walls, the fool's floor. */
+	private record Feast(BlockPos centre, List<BlockPos> courtiers, @Nullable BlockPos fool) {
+	}
+
+	/** {@code f}'s great hall, if it has one finished and it's evening (before the night); else null. */
+	private static @Nullable Feast feast(ServerLevel level, Faction f) {
+		long t = Royals.timeOfDay(level);
+		if (t < Routines.EVENING || t >= Routines.NIGHT) {
+			return null;
+		}
+		for (Works.Built b : Works.of(level.getServer(), f.id()).built()) {
+			if (!b.entry().equals(Modules.GREAT_HALL) || b.ruined() != 0L || !Loaded.made(level, b.min(), b.max())) {
+				continue;
+			}
+			List<Spots.Placed> marked = Spots.marked(level, f, b);
+			if (marked == null) {
+				// (not read yet: next time)
+				return null;
+			}
+			List<BlockPos> places = new ArrayList<>();
+			BlockPos fool = null;
+			for (Spots.Placed p : marked) {
+				if (p.role().equals("courtier")) {
+					places.add(p.pos());
+				} else if (p.role().equals("jester") && fool == null) {
+					fool = p.pos();
+				}
+			}
+			if (!places.isEmpty()) {
+				return new Feast(BlockPos.containing(Vec3.atCenterOf(b.min()).add(Vec3.atCenterOf(b.max())).scale(0.5)), places, fool);
+			}
+		}
+		return null;
 	}
 
 	// ---- courtiers ------------------------------------------------------------------------------------------------------
@@ -176,8 +227,11 @@ final class CourtLife {
 			&& level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP);
 	}
 
-	private static void courtiers(ServerLevel level, Faction f, Castle.Keep keep, LivingEntity ruler, long now) {
-		List<BlockPos> spots = spots(level, keep);
+	/**
+	 * Courtiers to {@code spots} round {@code centre}: at court, standing by and watching the ruler and whoever asks; at a
+	 * feast ({@code ruler} null), sat at their places, watching the fool.
+	 */
+	private static void courtiers(ServerLevel level, Faction f, BlockPos centre, List<BlockPos> spots, @Nullable LivingEntity ruler, long now) {
 		int want = Math.min(spots.size(), COURTIERS[Wealth.of(level.getServer(), f).ordinal()]);
 		List<BlockPos> taken = new ArrayList<>();
 		for (Iterator<Map.Entry<UUID, Courtier>> it = STANDING.entrySet().iterator(); it.hasNext();) {
@@ -187,9 +241,10 @@ final class CourtLife {
 				continue;
 			}
 			if (!(level.getEntity(e.getKey()) instanceof Villager v) || !v.isAlive() || now > c.until || v.getTarget() != null || Pleas.pleading(v)
-				|| McaCompat.busy(v)) {
+				|| McaCompat.busy(v) || !spots.contains(c.spot())) {
+				// (gone, or done, or called away; or the court has moved, from the throne to the feast or back)
 				if (level.getEntity(e.getKey()) instanceof Villager v) {
-					v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+					leave(v);
 				}
 				it.remove();
 				continue;
@@ -203,8 +258,17 @@ final class CourtLife {
 			}
 			v.getNavigation().stop();
 			v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
-			LivingEntity asking = asking(level, f, ruler);
-			v.getLookControl().setLookAt(asking != null && v.getRandom().nextBoolean() ? asking : ruler, 30.0F, 30.0F);
+			if (ruler == null) {
+				// (at the feast: sat, watching the fool if they're about, else the hall)
+				Villager fool = jesterOf(level, f);
+				Vec3 at = fool != null && fool.distanceToSqr(v) < WATCHER * WATCHER ? fool.position() : Vec3.atBottomCenterOf(centre);
+				if (!GroundSeats.sitDown(v, at)) {
+					v.getLookControl().setLookAt(at.x, at.y + 1.0, at.z);
+				}
+			} else {
+				LivingEntity asking = asking(level, f, ruler);
+				v.getLookControl().setLookAt(asking != null && v.getRandom().nextBoolean() ? asking : ruler, 30.0F, 30.0F);
+			}
 			if (v.getRandom().nextInt(60) == 0) {
 				Chats.say(level, v, Component.translatable("court.jaymoskingdoms.courtier." + v.getRandom().nextInt(LINES)), Chats.colour(v.getRandom()),
 					Chats.Emote.GESTURE);
@@ -220,7 +284,7 @@ final class CourtLife {
 			if (taken.contains(spot)) {
 				continue;
 			}
-			Villager v = pick(level, f, keep);
+			Villager v = pick(level, f, centre);
 			if (v == null) {
 				return;
 			}
@@ -230,9 +294,9 @@ final class CourtLife {
 		}
 	}
 
-	/** One of the realm's grown villagers near the hall with nothing to do: off to stand at court. */
-	private static @Nullable Villager pick(ServerLevel level, Faction f, Castle.Keep keep) {
-		Vec3 throne = Vec3.atBottomCenterOf(keep.throne());
+	/** One of the realm's grown villagers near the hall ({@code centre}) with nothing to do: off to court, or the feast. */
+	private static @Nullable Villager pick(ServerLevel level, Faction f, BlockPos centre) {
+		Vec3 throne = Vec3.atBottomCenterOf(centre);
 		List<Villager> free = new ArrayList<>();
 		for (Villager v : Villages.people(level, f)) {
 			if (!v.isBaby() && v.distanceToSqr(throne) <= GATHER * GATHER && Routines.idle(v) && !Routines.busy(v) && !McaCompat.busy(v)
@@ -250,17 +314,23 @@ final class CourtLife {
 			Map.Entry<UUID, Courtier> e = it.next();
 			if (e.getValue().realm() == realm) {
 				if (level.getEntity(e.getKey()) instanceof Villager v) {
-					v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+					leave(v);
 				}
 				it.remove();
 			}
 		}
 	}
 
+	/** A courtier goes back to their day: up from their place (at a feast), no more walking to it. */
+	private static void leave(Villager v) {
+		GroundSeats.standUp(v);
+		v.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+	}
+
 	/** Whoever stands before the throne asking: the sovereign's petitioner, or one pleading to the ruler. */
-	private static @Nullable LivingEntity asking(ServerLevel level, Faction f, LivingEntity ruler) {
+	private static @Nullable LivingEntity asking(ServerLevel level, Faction f, @Nullable LivingEntity ruler) {
 		LivingEntity heard = Courts.petitioner(level, f.id());
-		return heard != null ? heard : Pleas.asking(level, ruler);
+		return heard != null || ruler == null ? heard : Pleas.asking(level, ruler);
 	}
 
 	// ---- the jester -----------------------------------------------------------------------------------------------------
@@ -330,16 +400,20 @@ final class CourtLife {
 		level.sendParticles(ParticleTypes.POOF, v.getX(), v.getY() + 1.0, v.getZ(), 6, 0.3, 0.4, 0.3, 0.02);
 	}
 
-	/** At court, the fool takes the aisle and, when their turn comes, does a bit. */
-	private static void caper(ServerLevel level, Faction f, Castle.Keep keep, LivingEntity ruler, Villager jester, long now) {
-		if (jester.getTarget() != null || McaCompat.busy(jester) || jester.distanceToSqr(Vec3.atBottomCenterOf(keep.throne())) > 96.0 * 96.0) {
-			return;
-		}
-		BlockPos stand = keep.throne();
+	/** The fool's place at court: in the aisle, three before the throne at {@code stand}. */
+	private static BlockPos aisle(ServerLevel level, BlockPos stand) {
 		Direction in = Courts.into(level, stand);
 		BlockPos spot = stand.relative(in, 3).relative(in.getClockWise(), -1);
-		if (!standable(level, spot)) {
-			spot = stand.relative(in, 3);
+		return standable(level, spot) ? spot : stand.relative(in, 3);
+	}
+
+	/**
+	 * At court (or a feast: {@code ruler} null), the fool takes their floor ({@code spot}, near {@code centre}) and, when their
+	 * turn comes, does a bit.
+	 */
+	private static void caper(ServerLevel level, Faction f, BlockPos centre, BlockPos spot, @Nullable LivingEntity ruler, Villager jester, long now) {
+		if (jester.getTarget() != null || McaCompat.busy(jester) || jester.distanceToSqr(Vec3.atBottomCenterOf(centre)) > 96.0 * 96.0) {
+			return;
 		}
 		if (jester.distanceToSqr(Vec3.atBottomCenterOf(spot)) > 4.0) {
 			if (now % (STEP * 2L) == 0) {
@@ -368,7 +442,7 @@ final class CourtLife {
 				}
 			}
 			jest(level, jester, watcher, "you", watcher.getDisplayName());
-		} else if (roll < 8) {
+		} else if (roll < 8 && ruler != null) {
 			jest(level, jester, ruler, "ruler", Component.literal(ruler.getName().getString()));
 			Tempers.Temper temper = ruler instanceof ServerPlayer ? null : Tempers.of(f);
 			if ((temper == Tempers.Temper.TYRANT || temper == Tempers.Temper.PARANOID) && random.nextInt(OUT_ODDS) == 0) {
@@ -382,7 +456,7 @@ final class CourtLife {
 	}
 
 	/** A player watching the court (not the one holding it), the nearest. */
-	private static @Nullable ServerPlayer watcher(ServerLevel level, Villager jester, LivingEntity ruler) {
+	private static @Nullable ServerPlayer watcher(ServerLevel level, Villager jester, @Nullable LivingEntity ruler) {
 		ServerPlayer best = null;
 		double near = WATCHER * WATCHER;
 		for (ServerPlayer p : level.players()) {
