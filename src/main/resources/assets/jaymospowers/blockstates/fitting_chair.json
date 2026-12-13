@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "jaymospowers:block/fitting_chair"
+    },
+    "facing=east": {
+      "model": "jaymospowers:block/fitting_chair",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "jaymospowers:block/fitting_chair",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "jaymospowers:block/fitting_chair",
+      "y": 270
+    }
+  }
+}
