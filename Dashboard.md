@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-13 12:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-13 12:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3379 nanite suit and Rig - call each piece on by itself, standing, moving or falling (Powers, 2026-12-13)
 - [ ] #3378 power controls readout, top left, for every power (Powers, 2026-12-13)
 - [ ] #3376 limb thrusters - a new host's scout swarm can fly on its hands and feet (Powers, 2026-12-13)
 - [ ] #3371 interact key and the lift hold - body menu on the key, Shift + hold lifts everything (Powers, Kingdoms, Kitchen, 2026-12-13)
@@ -27,6 +28,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3369 lighter plants - Interactive Foliage on Low, off in low-end mode (Powers, 2026-12-13)
 - [ ] #3368 ] wheel: the game tells you how to get the wheel back (Powers, 2026-12-13)
 - [ ] #3367 ] wheel: picked abilities keep their holds and Sneak (Powers, Kingdoms, 2026-12-13)
+- [ ] #3366 A launcher motion for every kind of weapon (Powers, 2026-12-13)
 - [ ] #3365 The launcher is Shift + attack, buffered (Powers, Kingdoms, 2026-12-13)
 - [ ] #3364 The Champion's Graves: Old Champion's Remains and the Frenzied Shade (from Soulslike Weaponry) (Kingdoms, 2026-12-13)
 - [ ] #3363 hang small animals by the tail: click to shake, hold to kill (Powers, Kitchen, 2026-12-13)
@@ -74,13 +76,11 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3316 Arsenal: Tab is the stance wheel again, Sneak + Tab the toolbelt; a tap swaps back to the last stance (Powers, 2026-12-13)
 - [ ] #3315 Villages Unbound joins the pack (Powers, 2026-12-13)
 - [ ] #3314 Arsenal Footwork: back step on S + F, and a lost foe under you (Powers, 2026-12-13)
+- [ ] #3238 Knocked-down mobs never start or stand up inside a block (Kitchen, 2026-12-13)
 - [ ] #3313 power guide - a picture and a handwritten page for every ability (Powers, Kingdoms, 2026-12-12)
 - [ ] #3312 heavies stagger and push back by Might, and ragdoll only on an interrupt or a get-up (Powers, Kingdoms, Kitchen, 2026-12-12)
 - [ ] #3311 Incoming-blow arrows round the lock mark, warnings at the screen's edges (Powers, Kitchen, 2026-12-12)
-- [ ] #3310 The Cordon go by "Cultist" until you're introduced (Kingdoms, 2026-12-12)
-- [ ] #3309 Arsenal: Tab is the toolbelt again; the toolbelt and every power's wheels on the ] wheel's Utility ring (Powers, 2026-12-12)
-- [ ] #3308 settler's gear drawn closer to the body (Kingdoms, 2026-12-12)
-- …and 1458 older ones.
+- …and 1461 older ones.
 
 ## Health
 
