@@ -36,6 +36,7 @@
 	"message.jaymospowers.finisher.q_aim": "%s at your mercy",
 	"message.jaymospowers.finisher.q_grip": "By the collar: %s",
 	"message.jaymospowers.finisher.q_choke": "Choke hold: %s",
+	"message.jaymospowers.finisher.bow_no_threat": "%s sees a bow is no threat this close, and throws you off!",
 	"message.jaymospowers.finisher.s_blade": "Silent blade: %s",
 	"message.jaymospowers.finisher.s_blunt": "Lights out: %s",
 	"message.jaymospowers.finisher.s_snap": "Silent snap: %s",

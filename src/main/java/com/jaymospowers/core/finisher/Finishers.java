@@ -195,6 +195,12 @@ public final class Finishers {
 	public static final int QUESTION_TICKS = 20 * 60;
 	static final int QUESTION_OPEN = 10;
 	/**
+	 * (2026-12-13: "npc's will notice a bow isnt a threat that close and turn on you during the interrogation") A bow drawn
+	 * in the choke hold can't be loosed at the head it's pressed to: this many ticks into the questioning they see it,
+	 * throw you off and go for you. A crossbow or a gun is a threat at any range, and holds them.
+	 */
+	static final int BOW_NO_THREAT = 50;
+	/**
 	 * (0.18.97) Kingdoms' perks that let you question the downed (any one): Strength's Rough Questions, Stealth's Quiet Word,
 	 * Will's Interrogation. Andy: "it should be early on the tree, and available in stealth and strength as well".
 	 */
@@ -2052,6 +2058,19 @@ public final class Finishers {
 				// (held: they stop what they were about)
 				mob.setTarget(null);
 				mob.getNavigation().stop();
+			}
+			if (kind == Kind.Q_CHOKE && present && t >= BOW_NO_THREAT && Kind.BOW == kind(player.getMainHandItem())) {
+				// (a bow's no threat that close: they throw you off and turn on you, the questioning over)
+				it.remove();
+				end(player, body);
+				questionEnded(player, body, true);
+				ExecutionLock.throwOff(level, player, body);
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.finisher.bow_no_threat", body.getDisplayName())
+					.withStyle(ChatFormatting.RED));
+				if (body instanceof Mob mob) {
+					mob.setTarget(player);
+				}
+				continue;
 			}
 			if (kind == Kind.Q_CHOKE && present) {
 				// (2026-12-13) held from behind, they face the way you do: nobody turns round in a choke hold to look at you
