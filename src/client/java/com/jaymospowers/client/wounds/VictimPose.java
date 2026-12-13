@@ -23,6 +23,7 @@ import org.jspecify.annotations.Nullable;
  * the mouth has them struggle in the hold, pulled back into it (ExecutionReact's timings, the same as someone downed).</li>
  * <li>A stealth kill on their feet: after the blow they slump back against you, sagging as their knees go, and their
  * body falls back at your feet as they die ({@code Finishers#dies}).</li>
+ * <li>Held from behind for questioning (the choke hold): pulled back into it and fighting it, all the while.</li>
  * <li>Asleep: one jerk under the blow, then still.</li>
  * </ul>
  * Worked on the whole body about its feet, so any mob shows it; anything with a head and arms moves them too.
@@ -90,6 +91,10 @@ public final class VictimPose {
 
 	/** How a move's blows land on one on their feet; null for the moves with their own scene, or none to show. */
 	private static ExecutionReact.@Nullable Blow blow(Finishers.Kind kind) {
+		if (kind == Finishers.Kind.Q_CHOKE) {
+			// (2026-12-13) held from behind for questioning: pulled back into the hold, hands up at it, the whole talk long
+			return ExecutionReact.Blow.CHOKE;
+		}
 		if (kind.drop() || kind.questioning()) {
 			return null;
 		}

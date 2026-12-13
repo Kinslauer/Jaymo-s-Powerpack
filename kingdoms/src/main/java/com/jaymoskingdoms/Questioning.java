@@ -201,6 +201,12 @@ public final class Questioning {
 		return session != null && session.target.equals(body.getUUID());
 	}
 
+	/** {@code player} holds {@code body} from behind for questioning (Quiet Word's choke hold): they face away from you. */
+	public static boolean heldFromBehind(ServerPlayer player, LivingEntity body) {
+		Session session = SESSIONS.get(player.getUUID());
+		return session != null && session.unseen && session.target.equals(body.getUUID());
+	}
+
 	/** {@code answer} is one of the questions, and {@code player} may still ask it of {@code body}. */
 	public static boolean offers(ServerPlayer player, LivingEntity body, String answer) {
 		Session session = SESSIONS.get(player.getUUID());
