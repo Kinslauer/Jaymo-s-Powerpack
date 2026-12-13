@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Heave a downed friend onto a horse. Carrying someone downed or hogtied ({@link Carry}, not dragged), right-click a horse, donkey,
+ * Heave a downed friend onto a horse. Carrying or dragging someone downed, hogtied or netted ({@link Carry}), right-click a horse, donkey,
  * mule, camel or llama (any grown {@link AbstractHorse}): they're heaved up and lie slung across its back, face down,
  * head to one side and legs to the other, and ride along wherever it goes (ridden, led, or on a rope). One body to a
  * horse, as Kitchen's slung corpses.
@@ -57,6 +57,11 @@ import org.jspecify.annotations.Nullable;
  * Someone standing by the horse with free hands lifts the body off again: sneak + right-click the horse. It goes into their
  * arms (as a lift from the ground does), or is set down beside the horse if it's too heavy in its armour for them (or is
  * hogtied and they haven't learned to haul the bound).
+ * <p>
+ * (Andy, 2026-12-13: "let them interact with the horse to haul them up, horses also need a menu, so you can Check their
+ * saddlebags or haul") The interact key on a horse opens a menu ({@link BodyMenu}): Haul up who you hold, carried or dragged
+ * (no Haul the Bound asked: that's for lifting someone hogtied off the ground), Take down whoever is slung over it, Check
+ * saddlebags (its own screen, Kitchen's saddlebags included), and Ride.
  * <p>
  * Never saved: a relog or a restart ends it, the body staying down where the horse was.
  */
@@ -122,8 +127,32 @@ public final class Sling {
 	 * that drags, or holds a block or a severed part, is none.
 	 */
 	public static boolean heavable(@Nullable Entity body, int hold) {
-		return body instanceof LivingEntity && (Downed.isDowned(body) || Carry.bound(body)) && hold != Carry.DRAG && hold != Carry.BLOCK
+		// (Andy, 2026-12-13: "let them interact with the horse to haul them up") someone dragged goes up too, and someone
+		// netted on their feet as well as someone hogtied ({@link Carry#heldFast})
+		return body instanceof LivingEntity && (Downed.isDowned(body) || Carry.bound(body) || Carry.heldFast(body)) && hold != Carry.BLOCK
 			&& hold != Carry.PART;
+	}
+
+	/** Both sides: whether {@code player} holds someone (carried or dragged) who could be heaved up onto a horse now. */
+	public static boolean holdsHeavable(Player player) {
+		Carry.Carrying carrying = player.getAttached(Carry.CARRYING);
+		return carrying != null && heavable(player.level().getEntity(carrying.target()), carrying.hold());
+	}
+
+	/** (Andy, 2026-12-13) The horse menu's Haul up: whether {@code player} can heave who they hold onto {@code horse} now. */
+	static boolean offersHaulUp(ServerPlayer player, Entity horse) {
+		return slingable(horse) && holdsHeavable(player) && slungOn(horse) == null;
+	}
+
+	/** (Andy, 2026-12-13) The horse menu's Take down: someone is slung over {@code horse} and {@code player}'s hands are free. */
+	static boolean offersTakeDown(ServerPlayer player, Entity horse) {
+		return slungOn(horse) != null && player.getAttached(Carry.CARRYING) == null && !Carry.isCarried(player) && !Downed.isDowned(player)
+			&& !KitchenCompat.isCarryingCorpse(player);
+	}
+
+	/** (Andy, 2026-12-13) Both sides: whether the interact key's horse menu has anything for {@code player} on {@code horse}. */
+	public static boolean menuFor(Player player, Entity horse) {
+		return slingable(horse) && (holdsHeavable(player) || hasSlung(player.level(), horse) || ((AbstractHorse) horse).isTamed());
 	}
 
 	/** Server: the body slung over this horse, if any. */
@@ -171,7 +200,7 @@ public final class Sling {
 	}
 
 	/** The carrier heaves who they carry up over {@code horse}'s back. */
-	private static void heave(ServerPlayer carrier, Entity horse) {
+	static void heave(ServerPlayer carrier, Entity horse) {
 		Entity held = Carry.held(carrier);
 		if (!(held instanceof LivingEntity body) || !(carrier.level() instanceof ServerLevel level) || body.level() != level) {
 			return;
@@ -204,7 +233,7 @@ public final class Sling {
 	}
 
 	/** Takes the body off the horse into {@code taker}'s arms, or sets it down beside the horse if it's too heavy in its armour for them. */
-	private static void liftOff(ServerPlayer taker, @Nullable LivingEntity body) {
+	static void liftOff(ServerPlayer taker, @Nullable LivingEntity body) {
 		if (body == null) {
 			return;
 		}
@@ -235,7 +264,7 @@ public final class Sling {
 				continue;
 			}
 			if (horse.isRemoved() || !horse.isAlive() || horse.level() != body.level() || body.isPassenger()
-				|| !Downed.isDowned(body) && !Carry.bound(body) || body instanceof Player player && (player.isSleeping() || player.isSpectator())) {
+				|| !Downed.isDowned(body) && !Carry.bound(body) && !Carry.heldFast(body) || body instanceof Player player && (player.isSleeping() || player.isSpectator())) {
 				// came to (and not tied), worked free of the knots, or the horse is gone: down beside it
 				setDown(entry);
 				continue;
