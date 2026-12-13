@@ -203,7 +203,7 @@ public final class FinisherClient {
 		return fightCached;
 	}
 
-	/** Whether the crosshair is on someone down for an execution as they are (a takedown stands aside for it: {@code TakedownClient}). */
+	/** Whether the crosshair is on someone down for an execution as they are. */
 	public static boolean aimingAtDown(Minecraft minecraft) {
 		return minecraft.hitResult instanceof EntityHitResult hit && hit.getEntity() instanceof LivingEntity body && down(body);
 	}
