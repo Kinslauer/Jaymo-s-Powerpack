@@ -77,6 +77,12 @@ public final class ZFighterSwordTechnique {
 		CLASH_KI.clear();
 	}
 
+	/** Whether Sword Technique throws {@code player}'s string just now (its own {@code CLASH_SET}'s test). */
+	public static boolean clashes(ServerPlayer player) {
+		return com.jaymospowers.core.Powers.has(player, ZFighterPower.INSTANCE) && !com.jaymospowers.core.Powers.silenced(player)
+			&& hasBlade(player) && ZFighterTraining.owns(player, ZFighterTraining.SWORD_TECHNIQUE);
+	}
+
 	/** Whether the player is holding a blade (sword or spear). */
 	static boolean hasBlade(ServerPlayer player) {
 		ItemStack main = player.getMainHandItem();
@@ -167,8 +173,7 @@ public final class ZFighterSwordTechnique {
 	public static final com.jaymospowers.compat.ClashMoveSet CLASH_SET = new com.jaymospowers.compat.ClashMoveSet() {
 		@Override
 		public int swing(ServerPlayer player, Blow blow) {
-			if (!com.jaymospowers.core.Powers.has(player, ZFighterPower.INSTANCE) || com.jaymospowers.core.Powers.silenced(player)
-				|| !hasBlade(player) || !ZFighterTraining.owns(player, ZFighterTraining.SWORD_TECHNIQUE)) {
+			if (!clashes(player)) {
 				return com.jaymospowers.compat.ComboClashCompat.NOT_OURS;
 			}
 			UUID id = player.getUUID();
