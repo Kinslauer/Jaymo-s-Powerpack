@@ -1,3 +1,0 @@
-# Wrist mortar and arm implants' clicks
-
-The wrist mortar works: in combat mode with that hand empty, the click of the hand whose arm holds it fires one of the powder bombs you carry (Jaymo's Kingdoms), from the forearm where you look, once every 1.5 seconds. With none carried it clicks empty and says so above the hotbar. The main hand's arm takes the attack click; the off hand's arm takes the use click (not when you're looking at a block in reach, so doors and chests still open). Spring blades fitted in the off hand's arm now cut on its use click too. The guard key's shove and kick, sneaking and finishers keep their clicks. Built in CI; not played.

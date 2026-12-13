@@ -15028,3 +15028,16 @@ Not tested in game: the colours on each far world, the smear at each far world's
 - With Kingdoms keeping your hair, the gesture now really does it: the hair is tied once the tie is pulled snug, with a hair tie from your pack (a bun if you sneak; none needed in creative; told so if you have none or the hair is too short), and untied once the tie comes out, the tie given back. A gesture cut short (another gesture, downed) leaves the hair as it was. The slot follows your hair however it was tied or untied (a hair tie, a comb, a tailor). Without Kingdoms' hair it remembers which way you left it.
 - Classes: `core.Emotes` (`UNTIE_HAIR`, gesture index 11, `HAIR_UP`, `HAIR_AT`, `hairTied`), `compat.KingdomsCompat` (`hairTied`, `tieHair`, `untieHair`), `client.EmotePose` (untie), `client.ActionWheelScreen`; lang `action_wheel.json`.
 - Built by the PR checks only (no local build: Fabric's maven is blocked in this session); not played.
+
+## 0.34.19 (2026-12-13): Spring blades: an arm implant you fight with (#3348)
+
+- With spring blades fitted in your main hand's arm and that hand empty, combat mode springs three steel blades out past the fist (seen by everyone, and on your own first-person hand).
+- Combat mode's 4-hit string becomes the blades' own: a cut, a backhand cut, a cross cut, and a thrust through for the finisher that opens a bleeding wound and throws the foe back. Held blows hit harder, as with any weapon.
+- A stealth kill with the blades out is a blade's, and silent like a dagger's (with Tools of the Trade, the dagger's own kills). A drop attack with them is a blade's.
+- Blades in the other arm also spring out when that hand is empty, but the string is the main hand's.
+- Classes: `implant.SpringBlades`; client `ImplantLayer` (blades out, first-person hand), `mixin.ImplantHandAvatarRendererMixin`; `StealthArms.family(Player)`.
+- Built in CI; not played.
+
+## 0.34.20 (2026-12-13): Wrist mortar and arm implants' clicks (#3348)
+
+The wrist mortar works: in combat mode with that hand empty, the click of the hand whose arm holds it fires one of the powder bombs you carry (Jaymo's Kingdoms), from the forearm where you look, once every 1.5 seconds. With none carried it clicks empty and says so above the hotbar. The main hand's arm takes the attack click; the off hand's arm takes the use click (not when you're looking at a block in reach, so doors and chests still open). Spring blades fitted in the off hand's arm now cut on its use click too. The guard key's shove and kick, sneaking and finishers keep their clicks. Built in CI; not played.
