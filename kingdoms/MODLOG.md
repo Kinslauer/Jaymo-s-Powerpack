@@ -24945,3 +24945,10 @@ Changed Raids and Formations, with RaidFormation and RaidFormationMixin coordina
 - Beg pardon is client side: others near don't see your "Beg pardon?" and the server doesn't know you asked.
 - Classes: `Earshot` (new), `SpeechBubbles`, `HailsClient`, `JaymosKingdomsClient`; lang part `earshot.json`.
 - Not built locally (this cloud session can't reach maven.fabricmc.net; the PR checks build it). Not played.
+
+## 0.20.9 (2026-12-13): questioning: the questions for a held stranger, and the hold ends with the talk (#3335)
+
+- **Questions for strangers**: holding someone you haven't been introduced to for questioning (Quiet Word's choke hold on a camp guard, say) opened their stranger page, Friendly / Introduce / Confront, instead of the questions. The questions now come up with the screen (`McaBridge#openQuestioning`), whoever they are, and their opening line is kept so the screen asking again shows the same words (`Questioning#opening`).
+- **Only the questions while held**: any other answer picked on their menu while you hold them is refused and the questions are put back up (`McaDialogueMixin`).
+- **No more stuck in the hold**: once the questioning's talk is shut for a second (Esc, Leave, or broken off), the hold ends and they're let go, as use does (`Questioning#tick`). Before, leaving the talk kept you rooted under the execution camera's bars for up to a minute.
+- Not built here (the cloud session can't reach maven.fabricmc.net; the PR checks build it); not played.
