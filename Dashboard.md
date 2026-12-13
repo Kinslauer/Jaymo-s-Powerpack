@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-13 09:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-13 09:17). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3369 lighter plants - Interactive Foliage on Low, off in low-end mode (Powers, 2026-12-13)
 - [ ] #3367 ] wheel: picked abilities keep their holds and Sneak (Powers, Kingdoms, 2026-12-13)
 - [ ] #3365 The launcher is Shift + attack, buffered (Powers, Kingdoms, 2026-12-13)
 - [ ] #3363 hang small animals by the tail: click to shake, hold to kill (Powers, Kitchen, 2026-12-13)
@@ -29,6 +30,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3358 A great hall where a wealthy court feasts with its jester, and townhouses and guardhouses by the 5x5 method (Kingdoms, 2026-12-13)
 - [ ] #3357 Tie hair reads Untie hair while your hair is tied (Powers, Kingdoms, Kitchen, 2026-12-13)
 - [ ] #3356 Gas lamps in the steam towns (Kingdoms, 2026-12-13)
+- [ ] #3355 Implants show on townsfolk after a reload (Powers, Kingdoms, 2026-12-13)
 - [ ] #3354 Steam tinkers sell brass implants; the Tinkerer's notebook builds them (Kingdoms, 2026-12-13)
 - [ ] #3353 Smiths fit brass implants for coin; Steady Nerves perk (Kingdoms, 2026-12-13)
 - [ ] #3352 Buildings by the 5x5 method: a tavern with a back kitchen and a butcher's house with real rooms (Kingdoms, 2026-12-13)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3303 Grapple blows animate; held players strain against the hold (Powers, 2026-12-12)
 - [ ] #3302 The dead of Los Perrito (Powers, Kingdoms, 2026-12-12)
 - [ ] #3299 Lead foot switching (Hellish Quart pick) (Powers, Kitchen, 2026-12-12)
-- [ ] #3298 Hellish Quart picks: skilled duellists circle on the way in (Kingdoms, 2026-12-12)
-- [ ] #3297 Hellish Quart picks: weapon finishes from the grapple (Powers, Kitchen, 2026-12-12)
-- …and 1449 older ones.
+- …and 1451 older ones.
 
 ## Health
 
