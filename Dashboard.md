@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-13 14:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-13 18:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,7 +20,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3385 guard stances: every stance is a line, side chevrons and block feedback on the incoming-blow cues (Powers, Kitchen, 2026-12-13)
 - [ ] #3384 The Reactor Implant goes in through the fitting menu (Powers, 2026-12-13)
+- [ ] #3381 interact key on right-click - a guard so one click doesn't do two things (Kitchen, 2026-12-13)
 - [ ] #3380 heritage wheel - a Heritage slice on the ] wheel; Thunderclap and Sunflare off the left hold (Powers, Kingdoms, 2026-12-13)
 - [ ] #3379 nanite suit and Rig - call each piece on by itself, standing, moving or falling (Powers, 2026-12-13)
 - [ ] #3378 power controls readout, top left, for every power (Powers, 2026-12-13)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3317 cooks at Kitchen's stations - board, sushi mat, frying pan, keg and kettle (Kingdoms, Kitchen, 2026-12-13)
 - [ ] #3316 Arsenal: Tab is the stance wheel again, Sneak + Tab the toolbelt; a tap swaps back to the last stance (Powers, 2026-12-13)
 - [ ] #3315 Villages Unbound joins the pack (Powers, 2026-12-13)
-- [ ] #3314 Arsenal Footwork: back step on S + F, and a lost foe under you (Powers, 2026-12-13)
-- [ ] #3238 Knocked-down mobs never start or stand up inside a block (Kitchen, 2026-12-13)
-- …and 1464 older ones.
+- …and 1466 older ones.
 
 ## Health
 
