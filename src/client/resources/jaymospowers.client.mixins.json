@@ -208,6 +208,7 @@
 		"GuiFigureMixin",
 		"ArmedModelFeatureRendererMixin",
 		"FangGauntletsAvatarRendererMixin",
+		"ImplantHandAvatarRendererMixin",
 		"FangGauntletsFirstPersonMixin",
 		"FangGauntletsItemInHandLayerMixin",
 		"FangGauntletsModelFeatureRendererMixin",

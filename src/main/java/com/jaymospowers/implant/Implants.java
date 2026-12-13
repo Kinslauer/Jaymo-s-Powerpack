@@ -128,6 +128,7 @@ public final class Implants {
 		hookCorpses();
 		Fitting.init();
 		FittingChair.init();
+		SpringBlades.init();
 	}
 
 	// ---- items ------------------------------------------------------------------------------------------------------
