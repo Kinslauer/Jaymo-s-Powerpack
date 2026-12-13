@@ -50,8 +50,8 @@ public final class SkullCrush {
 
 	/** The boxes being drawn crushed this draw, with their craters. */
 	private static final Map<ModelPart.Cube, List<Crater>> CRUSHED = new IdentityHashMap<>();
-	/** Each box's broken-up cubes for the craters it last had (rebuilt only when they change). */
-	private static final Map<ModelPart.Cube, Cached> CARVES = new WeakHashMap<>();
+	/** Each box's broken-up cubes for the craters it last had (rebuilt only when they change); a box is a model's or a GeckoLib cube. */
+	private static final Map<Object, Cached> CARVES = new WeakHashMap<>();
 
 	/**
 	 * One crush on the head's box: where on it (a share of the box each way, from its low corner), which side (the axis, 0 x 1
@@ -68,6 +68,13 @@ public final class SkullCrush {
 	}
 
 	private record Cached(List<Crater> craters, @Nullable Carve carve) {
+	}
+
+	/**
+	 * A box as it's drawn: its sides (corners in pixels), where it is (min x, y, z, max x, y, z, pixels, grown or not) and
+	 * how big it was made (pixels, not grown): a model's box ({@link #shape(ModelPart.Cube)}) or a GeckoLib one ({@code SkullCrushGeo}).
+	 */
+	record Shape(ModelPart.Polygon[] polygons, float[] box, float[] size) {
 	}
 
 	private SkullCrush() {
@@ -145,13 +152,18 @@ public final class SkullCrush {
 		if (craters == null) {
 			return false;
 		}
-		Carve carve = carve(cube, craters);
-		if (carve != null) {
-			outside(carve, cube, pose, buffer, light, overlay, color);
-		} else {
-			caveIn(cube, craters, pose, buffer, light, overlay, color);
-		}
+		draw(cube, shape(cube), craters, pose, buffer, light, overlay, color);
 		return true;
+	}
+
+	/** Draws the box {@code shape} (cached as {@code key}) crushed by {@code craters}: cubes if it breaks into them, bent in if not. */
+	static void draw(Object key, Shape shape, List<Crater> craters, PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color) {
+		Carve carve = carve(key, shape, craters);
+		if (carve != null) {
+			outside(carve, shape, pose, buffer, light, overlay, color);
+		} else {
+			caveIn(shape, craters, pose, buffer, light, overlay, color);
+		}
 	}
 
 	/**
@@ -177,19 +189,24 @@ public final class SkullCrush {
 
 	/** The head's box broken into cubes and carved by {@code craters}; null if the box can't be broken up (not whole pixels). */
 	static @Nullable Carve carve(ModelPart.Cube cube, List<Crater> craters) {
-		Cached cached = CARVES.get(cube);
+		return carve(cube, shape(cube), craters);
+	}
+
+	/** As {@link #carve(ModelPart.Cube, List)}, for any box, cached as {@code key}. */
+	static @Nullable Carve carve(Object key, Shape shape, List<Crater> craters) {
+		Cached cached = CARVES.get(key);
 		if (cached != null && cached.craters().equals(craters)) {
 			return cached.carve();
 		}
-		int[] n = cells(cube);
+		int[] n = cells(shape);
 		Carve carve = n == null ? null : carve(n[0], n[1], n[2], craters);
-		CARVES.put(cube, new Cached(craters, carve));
+		CARVES.put(key, new Cached(craters, carve));
 		return carve;
 	}
 
-	/** How many cubes {@code cube} breaks into each way, or null if it can't be broken up. */
-	private static int @Nullable [] cells(ModelPart.Cube cube) {
-		float[] sizes = {cube.maxX - cube.minX, cube.maxY - cube.minY, cube.maxZ - cube.minZ};
+	/** How many cubes {@code shape} breaks into each way, or null if it can't be broken up. */
+	private static int @Nullable [] cells(Shape shape) {
+		float[] sizes = shape.size();
 		int[] n = new int[3];
 		for (int i = 0; i < 3; i++) {
 			n[i] = Math.round(sizes[i]);
@@ -197,10 +214,10 @@ public final class SkullCrush {
 				return null;
 			}
 		}
-		if (n[0] * n[1] * n[2] > MOST_CUBES || cube.polygons.length == 0) {
+		if (n[0] * n[1] * n[2] > MOST_CUBES || shape.polygons().length == 0) {
 			return null;
 		}
-		for (ModelPart.Polygon polygon : cube.polygons) {
+		for (ModelPart.Polygon polygon : shape.polygons()) {
 			if (polygon.vertices().length != 4) {
 				return null;
 			}
@@ -499,10 +516,10 @@ public final class SkullCrush {
 	 * Draws the skin left on {@code cube}: each side the crater or a crack touches is laid out cube by cube (runs of whole
 	 * cubes along a row as one piece), the cubes knocked out left open and the cracked ones darker; the other sides as they are.
 	 */
-	private static void outside(Carve carve, ModelPart.Cube cube, PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color) {
-		float[] box = box(cube);
+	private static void outside(Carve carve, Shape shape, PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color) {
+		float[] box = shape.box();
 		int[] n = carve.n;
-		for (ModelPart.Polygon polygon : cube.polygons) {
+		for (ModelPart.Polygon polygon : shape.polygons()) {
 			int axis = axis(polygon.normal().x(), polygon.normal().y(), polygon.normal().z());
 			float along = axis == 0 ? polygon.normal().x() : axis == 1 ? polygon.normal().y() : polygon.normal().z();
 			int sign = along > 0.0F ? 1 : -1;
@@ -549,10 +566,10 @@ public final class SkullCrush {
 	 * The fallback for a head that can't be broken into cubes: the side each blow landed on is laid out in a fine grid and
 	 * pushed in, deepest where it struck and none at the side's edges, darker the deeper it goes, cracks darker still.
 	 */
-	private static void caveIn(ModelPart.Cube cube, List<Crater> craters, PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay,
+	private static void caveIn(Shape shape, List<Crater> craters, PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay,
 		int color) {
-		float[] box = box(cube);
-		for (ModelPart.Polygon polygon : cube.polygons) {
+		float[] box = shape.box();
+		for (ModelPart.Polygon polygon : shape.polygons()) {
 			int axis = axis(polygon.normal().x(), polygon.normal().y(), polygon.normal().z());
 			float along = axis == 0 ? polygon.normal().x() : axis == 1 ? polygon.normal().y() : polygon.normal().z();
 			int sign = along > 0.0F ? 1 : -1;
@@ -710,6 +727,11 @@ public final class SkullCrush {
 		return axis == 0 ? vertex.x() : axis == 1 ? vertex.y() : vertex.z();
 	}
 
+	/** A model's box as a {@link Shape}. */
+	static Shape shape(ModelPart.Cube cube) {
+		return new Shape(cube.polygons, box(cube), new float[] {cube.maxX - cube.minX, cube.maxY - cube.minY, cube.maxZ - cube.minZ});
+	}
+
 	/** The box {@code cube} is drawn as, grown or not (min x, y, z, max x, y, z, pixels), from its corners. */
 	static float[] box(ModelPart.Cube cube) {
 		float[] box = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
@@ -772,25 +794,28 @@ public final class SkullCrush {
 		}
 
 		void draw(PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color) {
-			Carve carve = this.carve;
-			if (carve == null) {
-				return;
+			if (this.carve != null) {
+				inside(this.carve, this.box, pose, buffer, light, overlay, color);
 			}
-			float[] faces = carve.inside(this.box);
-			Matrix4f matrix = pose.pose();
-			Vector3f scratch = new Vector3f();
-			Vector3f normal = new Vector3f();
-			for (int f = 0; f + 20 <= faces.length; f += 20) {
-				int tint = shade(color, faces[f + 19]);
-				float u0 = faces[f + 12], v0 = faces[f + 13], u1 = faces[f + 14], v1 = faces[f + 15];
-				float[] us = {u0, u1, u1, u0}, vs = {v0, v0, v1, v1};
-				for (int side = 1; side >= -1; side -= 2) {
-					pose.transformNormal(faces[f + 16] * side, faces[f + 17] * side, faces[f + 18] * side, normal);
-					for (int k = 0; k < 4; k++) {
-						int c = side > 0 ? k : 3 - k;
-						Vector3f p = matrix.transformPosition(faces[f + c * 3] / 16.0F, faces[f + c * 3 + 1] / 16.0F, faces[f + c * 3 + 2] / 16.0F, scratch);
-						buffer.addVertex(p.x(), p.y(), p.z(), tint, us[c], vs[c], overlay, light, normal.x(), normal.y(), normal.z());
-					}
+		}
+	}
+
+	/** Draws the crater's inside of {@code carve}, laid out in {@code box}, both ways round (for the pit model and GeckoLib's head). */
+	static void inside(Carve carve, float[] box, PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color) {
+		float[] faces = carve.inside(box);
+		Matrix4f matrix = pose.pose();
+		Vector3f scratch = new Vector3f();
+		Vector3f normal = new Vector3f();
+		for (int f = 0; f + 20 <= faces.length; f += 20) {
+			int tint = shade(color, faces[f + 19]);
+			float u0 = faces[f + 12], v0 = faces[f + 13], u1 = faces[f + 14], v1 = faces[f + 15];
+			float[] us = {u0, u1, u1, u0}, vs = {v0, v0, v1, v1};
+			for (int side = 1; side >= -1; side -= 2) {
+				pose.transformNormal(faces[f + 16] * side, faces[f + 17] * side, faces[f + 18] * side, normal);
+				for (int k = 0; k < 4; k++) {
+					int c = side > 0 ? k : 3 - k;
+					Vector3f p = matrix.transformPosition(faces[f + c * 3] / 16.0F, faces[f + c * 3 + 1] / 16.0F, faces[f + c * 3 + 2] / 16.0F, scratch);
+					buffer.addVertex(p.x(), p.y(), p.z(), tint, us[c], vs[c], overlay, light, normal.x(), normal.y(), normal.z());
 				}
 			}
 		}
