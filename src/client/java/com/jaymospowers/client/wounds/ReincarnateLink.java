@@ -36,6 +36,8 @@ public final class ReincarnateLink {
 		ConfirmScreen sure = new ConfirmScreen(yes -> {
 			if (yes) {
 				ClientPlayNetworking.send(Reincarnate.Ask.INSTANCE);
+				// (black from this frame: the world is not seen while the server's word comes back)
+				DownedHud.reincarnating();
 				minecraft.gui.setScreen(null);
 			} else {
 				minecraft.gui.setScreen(back);

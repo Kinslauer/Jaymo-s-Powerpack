@@ -76,6 +76,7 @@
 		"DeathScreenReincarnateMixin",
 		"DeathScreenLimboMixin",
 		"DeathScreenBlackMixin",
+		"ReincarnateRespawnMixin",
 		"GuardFirstPersonMixin",
 		"CombatStanceFirstPersonMixin",
 		"SpearCouchFirstPersonMixin",
