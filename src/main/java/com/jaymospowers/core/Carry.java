@@ -515,6 +515,9 @@ public final class Carry {
 		}
 	}
 
+	/** (Andy's picks, 2026-12-13) The bar a lift fills. */
+	static final String LIFT_BAR = "jaymospowers:lift";
+
 	/** Player → the lift they're holding. Not saved. */
 	private static final Map<UUID, Lift> LIFTING = new HashMap<>();
 
@@ -848,19 +851,11 @@ public final class Carry {
 				// small stay free to carry)
 				return InteractionResult.FAIL;
 			}
-			if (target instanceof SeveredPart || snatches(player, target)
-				|| target instanceof Animal && liftGap(carrier, target) <= reachOf(target) + LIFT_SLACK) {
-				// a head or a limb is light, and a Wind user or a web slinger snatches someone up on the fly; (Andy,
-				// 2026-12-08: "make lifting animals instant, i will never catch a scared duck or rabbit if i have to wait for a
-				// bar to load") an animal is scooped up at once
-				if (!(target instanceof SeveredPart) && !snatches(player, target) && TailHold.takes(target)) {
-					// (Andy, 2026-12-13: "right click should still set it down and pick them up, the same way grabbing works
-					// now") a small wild animal is taken up by the tail, as F + a tap does (grabByTail)
-					pickUp(carrier, target, true);
-					TailHold.hang(target);
-				} else {
-					pickUp(carrier, target);
-				}
+			if (target instanceof SeveredPart && !player.isShiftKeyDown() || snatches(player, target)) {
+				// a head or a limb taken with a plain right-click is light, and a Wind user or a web slinger snatches someone up
+				// on the fly; (Andy's picks, 2026-12-13: "Shift + hold right-click lifts anything liftable with a short bar")
+				// everything else, animals, parts and the tail grab included, is the hold below
+				pickUp(carrier, target);
 			} else {
 				// (0.17.7) everyone and everything else is lifted with a hold (see lifts)
 				long now = server.getGameTime();
@@ -893,7 +888,8 @@ public final class Carry {
 				continue;
 			}
 			long now = player.level().getGameTime();
-			if (now - lift.last > LIFT_GRACE || !player.isShiftKeyDown() || liftGap(player, target) > reachOf(target) + LIFT_SLACK) {
+			if (now - lift.last > LIFT_GRACE || !player.isShiftKeyDown()
+				|| !(target instanceof SeveredPart) && liftGap(player, target) > reachOf(target) + LIFT_SLACK) {
 				// let go too soon, stood up, or they slipped away: (0.21.39) the bar stays where it got to, for the next hold
 				it.remove();
 				HoldProgress.set(player.getUUID(), liftJob(target), (int) Math.min(liftTicks(target) - 1, lift.last - lift.start));
@@ -906,7 +902,8 @@ public final class Carry {
 				lift(player, target);
 				continue;
 			}
-			// (Andy, 2026-12-08: "no more progress bars": the body shows it, no bar)
+			// (Andy's picks, 2026-12-13) a short bar fills while the lift is held (people keep their longer hold)
+			HudBar.hold(player, LIFT_BAR, held / (float) liftTicks(target), HudBar.GOLD, null, true);
 		}
 	}
 
@@ -1017,6 +1014,10 @@ public final class Carry {
 			drag(player, target);
 		} else if (overloaded(player, target) > 0) {
 			shed(player, (LivingEntity) target);
+		} else if (!(target instanceof SeveredPart) && TailHold.takes(target)) {
+			// (Andy, 2026-12-13) a small wild animal is taken up by the tail, as F + a tap does (grabByTail)
+			pickUp(player, target, true);
+			TailHold.hang(target);
 		} else {
 			pickUp(player, target);
 		}

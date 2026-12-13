@@ -637,6 +637,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		TreePerks.register();
 		// (RPG Series patch 1) Wizards', Archers' and Rogues & Warriors' spells only for their classes
 		RpgSeriesGate.init();
+		// (Andy's picks, 2026-12-13) talking is Kitchen's interact key too
+		ContextLines.registerInteract();
 		// (0.7.550) Weapon Forms on the RPG Series skill bar
 		com.jaymoskingdoms.forms.FormSkills.init();
 		// the Mage's storm (Stormcaller's spells, wands and staves, the shock), and the shock without Spell Engine too

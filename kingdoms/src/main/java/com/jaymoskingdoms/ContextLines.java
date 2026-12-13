@@ -36,6 +36,38 @@ public final class ContextLines {
 	}
 
 	/**
+	 * (Andy's picks, 2026-12-13: "the key talks (greet, bow, talk or busy)") Talking to an MCA villager is Kitchen's interact
+	 * key now, its prompt the line that was here ({@link #talk}): an {@code Object[]} of {entity label, null, null, null}
+	 * under Kitchen's key for Kingdoms ({@code Interact.PROVIDERS}). No act of its own: Kitchen gives them the right-click of
+	 * an empty hand, which MCA answers. From the common initializer, so the server knows the key does something to them.
+	 */
+	public static void registerInteract() {
+		BiFunction<Player, Entity, String> label = ContextLines::talk;
+		FabricLoader.getInstance().getObjectShare().put("jaymoskingdoms:interact", new Object[] {label, null, null, null});
+	}
+
+	/**
+	 * What the interact key says to {@code target}: talk, greet, bow, or busy; null if it isn't someone to talk to. On the
+	 * server, where who's known and who's busy aren't kept, any MCA adult awake is "talk".
+	 */
+	static @org.jspecify.annotations.Nullable String talk(Player player, Entity target) {
+		if (!(target instanceof LivingEntity person) || !person.isAlive() || person.isBaby() || !(person instanceof Villager || person instanceof Folk)
+			|| !McaCompat.isMca(person) || person.isSleeping() || person.getPose() == Pose.SLEEPING) {
+			return null;
+		}
+		if (!player.level().isClientSide()) {
+			return "jaymoskingdoms.context.talk";
+		}
+		String busy = ContextBusy.why(person.getId());
+		if (busy != null) {
+			return busyLine(person.getId(), busy);
+		}
+		boolean known = Introductions.knownHere(person);
+		String action = Rulers.is(person) ? known ? "talk" : "bow" : known || Outlaws.is(person) ? "talk" : "greet";
+		return "jaymoskingdoms.context." + action;
+	}
+
+	/**
 	 * (busy-fighting picks s1, s2) The busy line for the one with entity id {@code id}: a fight names the foe, "busy
 	 * (fighting a zombie)", "busy (fighting you)". Powers shows a line's text through its lang key, and text that is no key
 	 * shows as written, so the named line is put together here.
@@ -63,19 +95,8 @@ public final class ContextLines {
 			list.add(new String[] {"tap", "jaymoskingdoms.context.shake_awake", "key.sneak", "key.use"});
 			return list;
 		}
-		boolean mca = McaCompat.isMca(person);
-		// Andy (2026-11-26): "the talk option should change with context. saying "busy" when they are". Right click talks
-		// (greets, bows), or, while they're in the middle of something that can't wait, gets told they're busy (TalkBusy)
-		if (mca && !person.isSleeping()) {
-			String busy = ContextBusy.why(person.getId());
-			if (busy != null) {
-				list.add(new String[] {"tap", busyLine(person.getId(), busy), "key.use"});
-			} else {
-				boolean known = Introductions.knownHere(person);
-				String action = Rulers.is(person) ? known ? "talk" : "bow" : known || Outlaws.is(person) ? "talk" : "greet";
-				list.add(new String[] {"tap", "jaymoskingdoms.context." + action, "key.use"});
-			}
-		}
+		// Andy (2026-11-26): "the talk option should change with context. saying "busy" when they are". (Andy's picks,
+		// 2026-12-13) That line is the interact key's prompt now ({@link #talk}); right-click still talks too
 		// sneaking up behind them (or at their bedside) empty handed, the hand goes in their pocket (Pickpocket), which takes
 		// the sneak click
 		boolean pocket = Pickpocket.markable(person) && player.getMainHandItem().isEmpty() && player.distanceTo(person) <= Pickpocket.ATTACH_RANGE

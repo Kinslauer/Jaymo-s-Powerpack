@@ -340,7 +340,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		CarryClient.init();
 		// (Andy, 2026-12-13) attack with an animal or a fish hung by the tail: a click shakes it, a hold kills it
 		TailHoldClient.init();
-		BlockChoiceScreen.register();
+		BlockLiftHold.register();
 		SlingPose.init();
 		PerchClient.init();
 		com.jaymospowers.client.stamina.DodgeClient.init();
