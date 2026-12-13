@@ -81,6 +81,20 @@ public final class HomeMapClient {
 		return ready;
 	}
 
+	/**
+	 * Home's real colour seen from straight above at ({@code x}, {@code z}) across its ball (each -1 to 1, north up), as opaque
+	 * ARGB, for the flat pictures of home (the Pale Moon's sky, the star map); 0 till the map has come.
+	 */
+	public static int look(float x, float z) {
+		DynamicTexture painted = texture;
+		if (!ready || painted == null || painted.getPixels() == null) {
+			return 0;
+		}
+		int i = Mth.clamp((int) ((x * 0.5F + 0.5F) * HomeMap.SIZE), 0, HomeMap.SIZE - 1);
+		int j = Mth.clamp((int) ((z * 0.5F + 0.5F) * HomeMap.SIZE), 0, HomeMap.SIZE - 1);
+		return 0xFF000000 | painted.getPixels().getPixel(i, j);
+	}
+
 	/** The real towns' lights, as last sent. */
 	static float[][] towns() {
 		return towns;
