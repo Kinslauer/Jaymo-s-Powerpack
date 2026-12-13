@@ -192,12 +192,9 @@ public final class GuardKeyClient {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.guard_retry", key.getTranslatedKeyMessage()));
 			retryHintShown = true;
 		}
-		// the Arsenal's Close stance: right click raises what's in hand too (Andy, 2026-12-03, when F was the relic's art; F is
-		// the guard there again since 2026-12-12)
-		boolean closeGuard = minecraft.options.keyUse.isDown() && com.jaymospowers.power.arsenal.ArsenalLeaning.close(player) && GuardKey.guards(player);
 		// (Kingdoms' spirit-stands b6) with a mana spirit out F is its guard, in combat mode too
 		boolean held = (down() && !waitRelease && (!ComboClashClient.active() || GuardKey.guards(player) || com.jaymospowers.compat.KingdomsCompat.spiritOut(player))
-			&& !powerOwns(player) || closeGuard)
+			&& !powerOwns(player))
 			&& minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()
 			// (a bash charging lets the guard down for its wind-up, and a kick for its recovery: BashClient)
 			&& !BashClient.guardDown();
