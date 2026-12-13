@@ -166,7 +166,7 @@ final class ClassKeys {
 				return;
 			}
 			lines.add(Math.min(1, lines.size()), Component.translatable("tooltip.jaymoskingdoms.imbued",
-				Component.translatable("class.jaymoskingdoms.option." + charge.element()), charge.name(), left / 20)
+				Component.translatable(Classes.elementKey(charge.element())), charge.name(), left / 20)
 				.withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
 		});
 	}
