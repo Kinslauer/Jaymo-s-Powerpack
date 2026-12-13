@@ -14920,3 +14920,9 @@ Hover over an item or a menu hint and press T to pin its details. Descriptions w
 - **A weapon in hand from behind**: with Quiet Word, sneak and hold attack from behind now asks, as over someone down: turn left to question them in the choke hold, right for the stealth kill (`Finishers#canChoke`, `Hold#fromBehind`). Silent Snap's bare hands ask the same. The hint shows both.
 - Kitchen's own copy of the finishers is unchanged.
 - Not built here (the cloud session can't reach maven.fabricmc.net; the PR checks build it); not played, so the arm angles are untested.
+
+## 0.34.8 (2026-12-13): clouds over home from deep space (#3329)
+
+- **Home from deep space**: once the real land shows, a layer of soft clouds drifts slowly round home's ball, over the land and the ocean underneath, changing shape as it goes. It thickens when it's raining at home and most in a storm (home's weather is sent to players out in space). Clouds take the same day and night light as the land.
+- Classes: `HomeMapWeather` (new), `HomeMap`, `HomeMapClient`, `HighSkyClient`.
+- Built by the PR checks; not played. Unchecked: how much cover looks right in fair weather and in rain, and the drift speed.
