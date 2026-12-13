@@ -1,0 +1,18 @@
+{
+  "entity.jaymoskingdoms.decaying_king": "The Decaying King",
+  "entity.jaymoskingdoms.withered_demon": "Withered Demon",
+  "entity.jaymoskingdoms.shadow_orb": "Shadow Orb",
+  "item.jaymoskingdoms.decaying_king_spawn_egg": "The Decaying King Spawn Egg",
+  "item.jaymoskingdoms.withered_demon_spawn_egg": "Withered Demon Spawn Egg",
+  "block.jaymoskingdoms.infused_blackstone": "Soul Infused Blackstone Bricks",
+  "block.jaymoskingdoms.cracked_infused_blackstone": "Cracked Soul Infused Blackstone Bricks",
+  "block.jaymoskingdoms.crimson_obsidian": "Crimson Obsidian",
+  "subtitles.jaymoskingdoms.decaying_king_idle": "The Decaying King gasps for air",
+  "subtitles.jaymoskingdoms.decaying_king_hurt": "The Decaying King is in pain",
+  "subtitles.jaymoskingdoms.decaying_king_death": "The Decaying King dies",
+  "subtitles.jaymoskingdoms.dawnbreaker": "Fire bursts",
+  "subtitles.jaymoskingdoms.withered_demon_idle": "Withered Demon snarls",
+  "subtitles.jaymoskingdoms.withered_demon_walk": "Withered Demon slithers",
+  "subtitles.jaymoskingdoms.withered_demon_hurt": "Withered Demon is in pain",
+  "subtitles.jaymoskingdoms.withered_demon_death": "Withered Demon dies"
+}
