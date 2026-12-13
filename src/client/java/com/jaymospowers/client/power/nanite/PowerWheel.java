@@ -771,6 +771,18 @@ public final class PowerWheel extends Screen {
 					icon(Items.AMETHYST_CLUSTER), () -> act(NanoPayloads.Action.LEGS)).quick(press(NanoInput.LEGS_KEY)));
 			}
 		}
+		if ((form == NanoForm.HUMAN || form == NanoForm.GLIDER) && !state.feature(NanoFeatures.THRUST)
+			&& com.jaymospowers.power.nanite.form.ThrustRules.usable(player, state)) {
+			// (Andy 2026-12-13) the limb thrusters: a new host's hands and feet as streams of cubes, until the real thrusters open
+			slots.add(priced(player, new Slot(Txt.s("wheel.limb_thrusters", "Limb thrusters"), Txt.s("wheel.limb_thrusters.does",
+				"Your hands and feet pour into streams of cubes and push you along, as fast as the swarm. Easier to hit than the swarm: hits land harder and a big one drops you."),
+				busy != null ? busy : FormRules.hasRealGlider(player) ? Txt.s("wheel.busy.elytra", "Not while wearing an elytra") : null,
+				icon(Items.AMETHYST_SHARD), () -> NanoInput.thrustKey(player, NanoAttachments.get(player)))
+				.quick(quick(Gestures.THRUST, Txt.s("wheel.thrusters.gesture", "%s twice in the air, holding the second", jump), NanoInput.THRUST_KEY)),
+				Txt.s("wheel.thrusters.cost", "Costs %s (%s on the boosters).",
+					PowerGuide.energy(com.jaymospowers.power.nanite.form.EnergyRules.THRUST_START, com.jaymospowers.power.nanite.form.EnergyRules.LIMBS * 20.0F),
+					amount(com.jaymospowers.power.nanite.form.EnergyRules.LIMBS_BOOST * 20.0F)), com.jaymospowers.power.nanite.form.EnergyRules.THRUST_START));
+		}
 		if ((form == NanoForm.HUMAN || form == NanoForm.GLIDER) && state.feature(NanoFeatures.THRUST)) {
 			slots.add(priced(player, new Slot(Txt.s("wheel.thrusters", "Thrusters"), Txt.s("wheel.thrusters.does", "Fly where you look (from the ground you hop up first)."),
 				busy != null ? busy : FormRules.hasRealGlider(player) ? Txt.s("wheel.busy.elytra", "Not while wearing an elytra") : null,

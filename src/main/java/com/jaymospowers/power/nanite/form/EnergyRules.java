@@ -33,6 +33,9 @@ public final class EnergyRules {
 	public static final float THRUST_START = 1.0F;
 	public static final float THRUST = 1.0F / 20.0F;
 	public static final float THRUST_BOOST = 2.5F / 20.0F;
+	/** The limb thrusters (ThrustRules): cruder, so dearer to stay up on than the real ones (about a minute on a full pool). */
+	public static final float LIMBS = 1.5F / 20.0F;
+	public static final float LIMBS_BOOST = 3.0F / 20.0F;
 	public static final float SWARM_START = 1.0F;
 	public static final float SWARM = 0.5F / 20.0F;
 	public static final float WALL_START = 1.0F;
@@ -73,7 +76,7 @@ public final class EnergyRules {
 	/** What staying in this form (and size) costs per tick right now (0: nothing, and the pool refills). */
 	public static float upkeep(final NanoState state, final int size, final boolean boosting) {
 		float upkeep = switch (state.form()) {
-			case THRUST -> boosting ? THRUST_BOOST : THRUST;
+			case THRUST -> ThrustRules.limbs(state) ? boosting ? LIMBS_BOOST : LIMBS : boosting ? THRUST_BOOST : THRUST;
 			case SWARM -> SWARM;
 			case WALL -> WALL;
 			case MOB -> MOB;

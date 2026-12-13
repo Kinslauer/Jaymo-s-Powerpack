@@ -522,7 +522,8 @@ public final class NanoInput {
 		final boolean quick = tick - lastJumpTap <= DOUBLE_TAP;
 		final boolean quickAir = tick - lastJumpTap <= THRUST_TAP;
 		lastJumpTap = tick;
-		if (!state.feature(NanoFeatures.THRUST)) {
+		// (the limb thrusters too: a new host's scout swarm, until the real thrusters open)
+		if (state.form() != NanoForm.THRUST && !com.jaymospowers.power.nanite.form.ThrustRules.usable(player, state)) {
 			return;
 		}
 		if (state.form() == NanoForm.THRUST) {
@@ -676,7 +677,7 @@ public final class NanoInput {
 	static void thrustKey(final LocalPlayer player, final NanoState state) {
 		if (state.form() == NanoForm.THRUST) {
 			send(new NanoPayloads.Action(NanoPayloads.Action.UNTHRUST));
-		} else if ((state.form() == NanoForm.HUMAN || state.form() == NanoForm.GLIDER) && state.feature(NanoFeatures.THRUST)) {
+		} else if ((state.form() == NanoForm.HUMAN || state.form() == NanoForm.GLIDER) && com.jaymospowers.power.nanite.form.ThrustRules.usable(player, state)) {
 			if (player.onGround()) {
 				player.jumpFromGround(); // a hop first: thrusters light in the air
 				thrustAfterHop = tick + 2;

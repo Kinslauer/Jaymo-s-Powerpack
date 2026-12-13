@@ -85,12 +85,19 @@ public final class VoxelSubmit {
 		final VoxelRenderer.Tool tool = tool(model, state);
 		final SuitRenderer.Frame suit = vanillaType.isOutline() ? null : SuitRenderer.frame(model, state, detail.texture(), cores);
 		final java.util.Set<net.minecraft.client.model.geom.ModelPart> nozzles = nozzles(model, state);
+		// the limb thrusters: those limbs stream out as cubes instead of opening into nozzles
+		final com.jaymospowers.client.power.nanite.look.ThrustLook.Pose thrust = nozzles != null && state instanceof FabricRenderState thrustData
+			? thrustData.getData(CloudRegistry.THRUST) : null;
+		final float loose = thrust != null && thrust.limbs() ? thrust.lit() : 0.0F;
+		final float loosePower = thrust != null ? thrust.power() : 0.0F;
 		if (!vanillaType.isOutline()) {
 			collector.submitCustomGeometry(poseStack, drawType, (pose, buffer) -> {
 				model.setupAnim(state);
 				VoxelStretch.begin(model, state);
 				SuitRenderer.begin(suit, pose);
 				VoxelRenderer.nozzles = nozzles;
+				VoxelRenderer.loose = loose;
+				VoxelRenderer.loosePower = loosePower;
 				if (sweep != null) {
 					sweep.place(pose);
 				}
@@ -100,6 +107,7 @@ public final class VoxelSubmit {
 				SlipView.active = null;
 				MimicSweep.active = null;
 				VoxelRenderer.nozzles = null;
+				VoxelRenderer.loose = 0.0F;
 				SuitRenderer.end();
 				VoxelStretch.end();
 			});
