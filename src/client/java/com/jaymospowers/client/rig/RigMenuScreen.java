@@ -388,6 +388,10 @@ final class RigMenuScreen extends Screen {
 				if (Rig.wears(player, piece) && piece != Rig.Piece.CORE && !core) {
 					return Component.translatable("gui.jaymospowers.rig_menu.no_core");
 				}
+				if (!Rig.wears(player, piece) && piece != Rig.Piece.CORE && !core && !com.jaymospowers.rig.RigCall.hasParkedPiece(player, Rig.Piece.CORE)) {
+					// the Mind has to be on you, or parked to come first
+					return Component.translatable("gui.jaymospowers.rig_menu.no_core");
+				}
 				if (Rig.wears(player, piece) && level < Rig.CALL_LEVEL) {
 					return Component.translatable("gui.jaymospowers.rig_menu.level", Rig.CALL_LEVEL);
 				}

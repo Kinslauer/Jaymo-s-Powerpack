@@ -184,6 +184,7 @@
  "message.jaymospowers.rig.calling": "Suit inbound...",
  "message.jaymospowers.rig.piece_parked": "%s parked",
  "message.jaymospowers.rig.piece_none": "No %s parked",
+ "message.jaymospowers.rig.piece_needs_core": "The Core's Mind has to come first, and it isn't parked",
  "message.jaymospowers.rig.piece.helm": "Helm",
  "message.jaymospowers.rig.piece.core": "Core",
  "message.jaymospowers.rig.piece.arms": "Arms",

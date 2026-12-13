@@ -99,6 +99,10 @@ public final class RigCall {
 	private static final Map<UUID, int[]> PIECE_FLYING = new HashMap<>();
 	/** A fall at least this long (blocks) is caught when a lone piece completes the suit in the air. */
 	static final float PIECE_CATCH_FALL = 2.0F;
+	/** A piece waiting on the Core called in ahead of it: {piece ordinal, ticks left}. */
+	private static final Map<UUID, int[]> PIECE_NEXT = new HashMap<>();
+	/** How long after the Core a piece called with it follows (ticks). */
+	static final int PIECE_AFTER_CORE = 8;
 
 	private RigCall() {
 	}
@@ -232,11 +236,13 @@ public final class RigCall {
 	/**
 	 * One piece on its own (Andy: "split the rig into calls too"): a worn piece blasts off and parks by itself, a parked one
 	 * flies in and locks on by itself, standing, moving or falling. Parking needs what any park needs (the Core worn, the
-	 * Mind's call level); the Core parks the whole suit, since the Mind flies in it. A lone piece that makes the suit whole
-	 * in mid-air catches you: the suit takes flight as a falling call does.
+	 * Mind's call level); the Core parks the whole suit, since the Mind flies in it. The Mind (the Core, or a Reactor
+	 * Implant) has to be on you for any other piece to come (Andy: "the other rigs have to be parked, or chest first when
+	 * called"): without it, the parked Core is called in first and the piece follows it; with no Core to call, nothing
+	 * comes. A lone piece that makes the suit whole in mid-air catches you: the suit takes flight as a falling call does.
 	 */
 	static void piece(ServerPlayer player, Rig.Piece piece) {
-		if (CALLING.containsKey(player.getUUID()) || PARKING.containsKey(player.getUUID())) {
+		if (CALLING.containsKey(player.getUUID()) || PARKING.containsKey(player.getUUID()) || PIECE_NEXT.containsKey(player.getUUID())) {
 			return;
 		}
 		if (Rig.wears(player, piece)) {
@@ -262,6 +268,24 @@ public final class RigCall {
 		}
 		if (!hasParked(player, piece)) {
 			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig.piece_none", name(piece)));
+			return;
+		}
+		if (piece != Rig.Piece.CORE && Rig.core(player).isEmpty()) {
+			if (!hasParked(player, Rig.Piece.CORE)) {
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig.piece_needs_core"));
+				return;
+			}
+			// the Mind first: the Core comes in, and the piece follows it
+			flyIn(player, Rig.Piece.CORE);
+			PIECE_NEXT.put(player.getUUID(), new int[] {piece.ordinal(), PIECE_AFTER_CORE});
+			return;
+		}
+		flyIn(player, piece);
+	}
+
+	/** A parked piece flies in and locks on by itself. */
+	private static void flyIn(ServerPlayer player, Rig.Piece piece) {
+		if (!hasParked(player, piece)) {
 			return;
 		}
 		boolean airborne = !player.onGround() && !player.isInWater() && !player.isPassenger();
@@ -441,6 +465,11 @@ public final class RigCall {
 		player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig.calling"));
 	}
 
+	/** Whether this piece is parked (for the Rig menu). */
+	public static boolean hasParkedPiece(Player player, Rig.Piece piece) {
+		return hasParked(player, piece);
+	}
+
 	/** Whether this player has pieces parked in this slot. */
 	static boolean hasParked(Player player, Rig.Piece piece) {
 		List<ItemStack> parked = player.getAttached(PARKED);
@@ -452,6 +481,13 @@ public final class RigCall {
 		int[] parking = PARKING.get(player.getUUID());
 		if (parking != null) {
 			tickDown(player, parking);
+		}
+		int[] next = PIECE_NEXT.get(player.getUUID());
+		if (next != null && --next[1] <= 0) {
+			PIECE_NEXT.remove(player.getUUID());
+			if (player.isAlive() && !player.isSpectator() && !Rig.core(player).isEmpty()) {
+				flyIn(player, Rig.Piece.values()[next[0]]);
+			}
 		}
 		int[] lone = PIECE_FLYING.get(player.getUUID());
 		if (lone != null && --lone[0] <= 0) {
