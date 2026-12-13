@@ -1,7 +1,7 @@
 {
   "item.jaymospowers.reactor_implant": "Reactor Implant",
   "tooltip.jaymospowers.reactor_implant.what": "An Octo Core made to sit in the chest: four thin bands run round to the back, and the arms unfold from there.",
-  "tooltip.jaymospowers.reactor_implant.use": "A Tinkerer with the Implant perk: hold use to put it in your own chest, or use it on someone holding still (sneaking) or downed.",
+  "tooltip.jaymospowers.reactor_implant.use": "Use it to open the fitting menu: it goes in the chest slot. The Mad Tinkerer fits it for his fee, and a Tinkerer with the Implant perk can fit it on you or on someone holding still.",
   "tooltip.jaymospowers.reactor_implant.out": "In, it works as a worn Octo Core and refuses a second Core. It stays through death, but a blade can cut it out of a body.",
   "message.jaymospowers.reactor_implant.in": "The reactor settles into your chest. The bands lock round to your back.",
   "message.jaymospowers.reactor_implant.put_in": "The reactor is in %s's chest.",
@@ -9,8 +9,6 @@
   "message.jaymospowers.reactor_implant.already_other": "There's already a reactor in %s's chest.",
   "message.jaymospowers.reactor_implant.dead": "Not into a dead chest.",
   "message.jaymospowers.reactor_implant.dead_other": "%s is beyond an implant.",
-  "message.jaymospowers.reactor_implant.unskilled": "You don't know how to set it in a chest. A Tinkerer with the Implant perk does, and so does the Mad Tinkerer.",
-  "message.jaymospowers.reactor_implant.hold_still": "%s has to hold still for it (sneaking), or be down.",
   "message.jaymospowers.reactor_implant.second": "The reactor in your chest won't take a second Core: it came off.",
   "message.jaymospowers.reactor_implant.absorb_low": "Your reactor is already grade %s. Only a higher grade Octo Core is absorbed.",
   "message.jaymospowers.reactor_implant.absorbed": "The Core folds into your reactor. It is grade %s now.",
@@ -24,10 +22,5 @@
   "message.jaymospowers.reactor_implant.ripped_from": "Your reactor has been torn out!",
   "bar.jaymospowers.cut_reactor": "Cutting the reactor out of %s",
   "body_menu.jaymospowers.cut_reactor": "Cut out the reactor",
-  "talk.jaymospowers.tinkerer.implant": "Ask him to put a Reactor Implant in",
-  "talk.jaymospowers.tinkerer.implant.none": "\"Bring me the implant first. I'm a surgeon today, not a shop.\" (His fee: %s.)",
-  "talk.jaymospowers.tinkerer.implant.already": "\"You've a reactor in you already. Two would cook you from the inside.\"",
-  "talk.jaymospowers.tinkerer.implant.poor": "\"Steady hands cost money.\" (His fee: %s.)",
-  "talk.jaymospowers.tinkerer.implant.done": "\"Breathe out... and in. There. Try not to scratch at the bands.\" (Paid: %s.)",
   "talk.jaymospowers.tinkerer.implant.fee_emeralds": "%s emeralds"
 }
