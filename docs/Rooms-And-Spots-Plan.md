@@ -185,6 +185,9 @@ column). **Recommend** the video's grid as is, with rooms made of joined cells.
 
 - PR 3343 (merged): step 1, the roof fix (`Grounded`).
 - PR 3347 (merged): steps 2 and 3, spots (`Spots`, `SpotLife`, `Blueprint.Spot`, `Sketch.spot`).
-- Next PR: steps 4 and 5a, the 5x5 generator (`Modules`) with the tavern and the butcher's house.
-- After that: the great hall (with `CourtLife` using courtier and jester spots), the townhouse and the guardhouse, and a
-  planner step that adds a wing to a standing 5x5 building.
+- PR 3352 (merged): steps 4 and 5a, the 5x5 generator (`Modules`) with the tavern and the butcher's house.
+- This PR: the great hall (a wealthy kingdom's; `CourtLife` holds an evening feast there on its marked courtier and jester
+  spots), the townhouse (one house in three) and the guardhouse (half the barracks).
+- Choice made: the great hall does not move the realm's keep or throne. The throne is used in about 60 places (sieges,
+  ruins, guard posts, the panic room), so day court stays at the throne and the hall is for the evening feast.
+- Left for later: a planner step that adds a wing to a standing 5x5 building.
