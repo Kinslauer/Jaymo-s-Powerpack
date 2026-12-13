@@ -25065,3 +25065,8 @@ The escapement implant from Jaymo's Powers has its own skill bar spell with an i
 ## 0.20.25 (2026-12-13): Jammed guns and airship engines (#3349)
 
 Guns, cannons and airships can be jammed by Jaymo's Powers' tuning key implant. A jammed gun (early guns, muskets, musketoons, pirates' pistols, a player's too) clicks and puffs smoke instead of firing; a jammed cannon does the same; a jammed airship can't be steered, drifts on the wind, lets down and her guns misfire till it wears off. Built in CI; not played.
+
+## 0.20.26 (2026-12-13): Skeletons come in the heritage pool's sizes (#3351)
+
+- Every skeleton (stray, bogged and the rest, not the wither skeleton) is given the frame of someone born where it stands the first time it loads: a heritage rolled as a villager's is, and a height in that heritage's range (`BodySizes`), so skeletons run from about 0.75x to 1.25x. Height only for now (scaled whole). Kept on the skeleton; it isn't rerolled (`SkeletonBodies`). The size doesn't count as a form for strong bodies (`StrongBodies#inForm`).
+- Built by the PR checks; not played.
