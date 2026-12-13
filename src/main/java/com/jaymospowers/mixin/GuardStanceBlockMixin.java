@@ -3,6 +3,7 @@ package com.jaymospowers.mixin;
 import com.jaymospowers.combat.ClashFx;
 import com.jaymospowers.combat.Guard;
 import com.jaymospowers.combat.GuardStances;
+import com.jaymospowers.combat.IncomingBlows;
 import com.jaymospowers.combat.ShieldCraft;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -21,7 +22,7 @@ import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** A raised guard on a line of its own stops all of a blow on that line and little of one on the line it leaves open ({@link GuardStances#blocked}). */
+/** A raised guard, a shield's too, stops all of a blow on its stance's line and little of one on any other ({@link GuardStances#blocked}); the incoming-blow cue is told how it went. */
 @Mixin(LivingEntity.class)
 abstract class GuardStanceBlockMixin {
 	@Shadow
@@ -37,7 +38,9 @@ abstract class GuardStanceBlockMixin {
 		if (blocks == null || !ShieldCraft.isShield(shield) || !Guard.shieldFaces(player, source)
 			// what no shield stops (the Warden's sonic boom, ...) and piercing arrows go through, as in vanilla
 			|| blocks.bypassedBy().map(set -> set.contains(source.typeHolder())).orElse(false)
-			|| source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getPierceLevel() > 0) {
+			|| source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getPierceLevel() > 0
+			// a shield stops a blow whole only on its stance's line; on another it's a guard like any (guardLine below)
+			|| GuardStances.line(player, source) != GuardStances.stance(player)) {
 			return original.call(level, source, damage);
 		}
 		// Save the shield for impact effects even if this hit breaks it.
@@ -48,11 +51,15 @@ abstract class GuardStanceBlockMixin {
 			Guard.repelShieldBlow(player, attacker, source);
 		}
 		ClashFx.blocked(player, level, source, struck, damage);
+		IncomingBlows.blocked(player, source, damage, damage);
 		return damage;
 	}
 
 	@ModifyReturnValue(method = "applyItemBlocking", at = @At("RETURN"))
 	private float jaymospowers$guardLine(float blocked, @Local(argsOnly = true) DamageSource source, @Local(argsOnly = true) float damage) {
-		return GuardStances.blocked((LivingEntity) (Object) this, source, damage, blocked);
+		float stopped = GuardStances.blocked((LivingEntity) (Object) this, source, damage, blocked);
+		// how the blow met the guard, for the incoming-blow cue
+		IncomingBlows.blocked((LivingEntity) (Object) this, source, damage, stopped);
+		return stopped;
 	}
 }
