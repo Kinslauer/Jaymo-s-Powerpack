@@ -6,6 +6,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -21,9 +22,27 @@ import org.jspecify.annotations.Nullable;
  * materials), like {@link Castle}. The construction code places a blueprint block by block from real items in storage;
  * each faction type's growth order is the list registered here.
  */
-public record Blueprint(String id, int width, int depth, int height, List<Placement> blocks) {
+public record Blueprint(String id, int width, int depth, int height, List<Placement> blocks, List<Spot> spots) {
 	/** One block of the building: where (relative to the plot's corner) and what. */
 	public record Placement(BlockPos offset, BlockState state) {
+	}
+
+	/**
+	 * A place in the building kept for someone ({@link Spots}): where they stand (relative to the plot's corner, the block their
+	 * feet are in), who it's for ({@link Spots#ROLES}: a cook at the stove, a courtier in the hall, a seat by the hearth), and
+	 * which way they face (null: any).
+	 */
+	public record Spot(BlockPos offset, String role, @Nullable Direction facing) {
+	}
+
+	/** A building with no spots marked (the people in it find their places from what's inside, {@link Spots}). */
+	public Blueprint(String id, int width, int depth, int height, List<Placement> blocks) {
+		this(id, width, depth, height, blocks, List.of());
+	}
+
+	/** This building's blocks swapped for {@code blocks}, its spots kept. */
+	public Blueprint withBlocks(List<Placement> blocks) {
+		return new Blueprint(this.id, this.width, this.depth, this.height, blocks, this.spots);
 	}
 
 	/** Makes a blueprint for a faction at a site (its level, for materials or the lie of the land). */
@@ -74,6 +93,7 @@ public record Blueprint(String id, int width, int depth, int height, List<Placem
 			states.add(NbtUtils.readBlockState(BuiltInRegistries.BLOCK, palette.getCompoundOrEmpty(i)));
 		}
 		List<Placement> raw = new ArrayList<>();
+		List<Spot> marks = new ArrayList<>();
 		int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE,
 			maxZ = Integer.MIN_VALUE;
 		ListTag blocks = tag.getListOrEmpty("blocks");
@@ -84,11 +104,19 @@ public record Blueprint(String id, int width, int depth, int height, List<Placem
 				continue;
 			}
 			BlockState state = states.get(s);
-			if (state.isAir() || state.is(Blocks.STRUCTURE_VOID) || state.is(Blocks.JIGSAW) || state.is(Blocks.STRUCTURE_BLOCK)) {
-				continue;
-			}
 			ListTag pos = b.getListOrEmpty("pos");
 			BlockPos at = new BlockPos(pos.getIntOr(0, 0), pos.getIntOr(1, 0), pos.getIntOr(2, 0));
+			if (state.is(Blocks.STRUCTURE_BLOCK)) {
+				// (a DATA structure block marked "spot:<role>" or "spot:<role>:<facing>" is a spot: Spots)
+				Spot spot = Spots.mark(at, b.getCompoundOrEmpty("nbt"));
+				if (spot != null) {
+					marks.add(spot);
+				}
+				continue;
+			}
+			if (state.isAir() || state.is(Blocks.STRUCTURE_VOID) || state.is(Blocks.JIGSAW)) {
+				continue;
+			}
 			raw.add(new Placement(at, state));
 			minX = Math.min(minX, at.getX());
 			minY = Math.min(minY, at.getY());
@@ -104,6 +132,14 @@ public record Blueprint(String id, int width, int depth, int height, List<Placem
 		for (Placement pl : raw) {
 			placed.add(new Placement(pl.offset().offset(-minX, -minY, -minZ), pl.state()));
 		}
-		return new Blueprint(id, maxX - minX + 1, maxZ - minZ + 1, maxY - minY + 1, List.copyOf(placed));
+		int w = maxX - minX + 1, d = maxZ - minZ + 1, h = maxY - minY + 1;
+		List<Spot> spots = new ArrayList<>();
+		for (Spot m : marks) {
+			BlockPos o = m.offset().offset(-minX, -minY, -minZ);
+			if (o.getX() >= 0 && o.getX() < w && o.getZ() >= 0 && o.getZ() < d && o.getY() >= 0 && o.getY() <= h) {
+				spots.add(new Spot(o, m.role(), m.facing()));
+			}
+		}
+		return new Blueprint(id, w, d, h, List.copyOf(placed), List.copyOf(spots));
 	}
 }
