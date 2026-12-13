@@ -126,6 +126,7 @@ public final class Implants {
 		// and out of a dead one (Jaymo's Kitchen's), where its owner left it
 		com.jaymospowers.core.BodyMenu.addThing("jaymospowers:cut_part_body", 86, (cutter, body) -> body.hasAttached(IN_BODY), Implants::cutStep);
 		hookCorpses();
+		ImplantMoves.init();
 		Fitting.init();
 		FittingChair.init();
 		SpringBlades.init();
