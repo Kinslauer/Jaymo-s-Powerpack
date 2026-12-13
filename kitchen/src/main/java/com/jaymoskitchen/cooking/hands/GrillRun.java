@@ -24,6 +24,8 @@ final class GrillRun extends Run {
 	private int flippedAt;
 	private int nextSurge;
 	private int flipAnim = -1;
+	/** The last turn was a toss of the pan (the food thrown up and caught), not the tongs. */
+	private boolean tossed;
 
 	GrillRun(Table table, Pick pick, int now) {
 		super(table, pick, now);
@@ -53,7 +55,9 @@ final class GrillRun extends Run {
 			}
 			return false;
 		}
-		if (!CookTools.Tool.TONGS.holds(held)) {
+		// in a pan, an empty hand tosses it: the food goes up, turns over and lands, the same flip as the tongs'
+		boolean toss = held.isEmpty() && !sneaking && inPan();
+		if (!toss && !CookTools.Tool.TONGS.holds(held)) {
 			return false;
 		}
 		if (sneaking) {
@@ -62,11 +66,24 @@ final class GrillRun extends Run {
 			flippedAt = now;
 			down ^= 1;
 			flipAnim = 0;
+			tossed = toss;
 			// the coals shift: the new side gets a different heat
 			heat = rollHeat();
 			table.playBlock(SoundEvents.FIRE_EXTINGUISH, 0.25F, 1.8F);
+			if (toss) {
+				table.playBlock(SoundEvents.ARMOR_EQUIP_IRON.value(), 0.5F, 1.4F);
+				table.level.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, table.pos.getX() + 0.5, table.pos.getY() + 1.1,
+					table.pos.getZ() + 0.5, 4, 0.1, 0.05, 0.1, 0.02);
+			}
 		}
 		return true;
+	}
+
+	/** Whether this is cooking in a frying pan (on a hearth, or on an oven's hob), which can be tossed. */
+	private boolean inPan() {
+		com.jaymoskitchen.cooking.Station here = table.station();
+		return here == com.jaymoskitchen.cooking.Station.HEARTH_PAN || here == com.jaymoskitchen.cooking.Station.STOVE_PAN
+			|| here == com.jaymoskitchen.cooking.Station.STOVE_FULL;
 	}
 
 	@Override
@@ -99,12 +116,13 @@ final class GrillRun extends Run {
 		serve();
 	}
 
-	/** ints: the side down, ticks into the flip (-1 none), oven (1 or 0); floats: the heat per tick, the heat, then each side's doneness. */
+	/** ints: the side down, ticks into the flip (-1 none), oven (1 or 0), the flip a toss (1 or 0); floats: the heat per tick, the heat, then each side's doneness. */
 	@Override
 	void fill(List<Integer> ints, List<Float> floats) {
 		ints.add(down);
 		ints.add(flipAnim);
 		ints.add(oven ? 1 : 0);
+		ints.add(tossed ? 1 : 0);
 		floats.add(perTick());
 		floats.add(heat);
 		floats.add(done[0]);

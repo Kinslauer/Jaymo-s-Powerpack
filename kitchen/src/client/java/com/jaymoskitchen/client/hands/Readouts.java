@@ -53,7 +53,7 @@ final class Readouts {
 			case JOINT -> JOINT;
 			case KEG -> KEG;
 			case TEA -> TEA;
-			case SUSHI -> SUSHI;
+			case SUSHI -> SUSHI_ROLL;
 			case SEQUENCE -> SEQUENCE;
 			case SANDWICH -> SANDWICH;
 			case ROAST -> ROAST;
@@ -176,6 +176,34 @@ final class Readouts {
 	// --- dough ---
 
 	private static final HandsHud.Drawer DOUGH = pour("dough", true), KEG = pour("keg", false), TEA = pour("tea", false), SUSHI = pour("sushi", true);
+
+	/** The sushi mat: the pours and the roll, then (step 3) the knife's cut, drawn as the sandwich's from the numbers after the step. */
+	private static final HandsHud.Drawer SUSHI_ROLL = new HandsHud.Drawer() {
+		private boolean cutting(HandsSync sync) {
+			return get(sync.ints(), 0) == 3;
+		}
+
+		private HandsSync cut(HandsSync sync) {
+			int[] i = sync.ints();
+			return new HandsSync(sync.pos(), sync.phase(), sync.kind(), sync.dish(), sync.pick(), sync.picks(), sync.quality(), sync.cooks(),
+				sync.placed(), java.util.Arrays.copyOfRange(i, 1, i.length), sync.floats(), sync.shown(), sync.tap());
+		}
+
+		@Override
+		public int height(HandsSync sync) {
+			return cutting(sync) ? HandsHud.LINE + 2 + SANDWICH.height(sync) : SUSHI.height(sync);
+		}
+
+		@Override
+		public void draw(GuiGraphicsExtractor graphics, Font font, HandsSync sync, int x, int y, float age) {
+			if (!cutting(sync)) {
+				SUSHI.draw(graphics, font, sync, x, y, age);
+				return;
+			}
+			HudStyle.text(graphics, font, Component.translatable("hud.jaymoskitchen.hands.sushi.cut"), x, y, HudStyle.TEXT);
+			SANDWICH.draw(graphics, font, cut(sync), x, y + HandsHud.LINE + 2, age);
+		}
+	};
 
 	/** The pour-and-band readout of dough, and of the keg, the kettle and the sushi mat (which only differ in what they say). */
 	private static HandsHud.Drawer pour(String name, boolean kneads) {
