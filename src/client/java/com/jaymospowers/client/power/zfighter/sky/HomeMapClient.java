@@ -2,6 +2,7 @@ package com.jaymospowers.client.power.zfighter.sky;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.power.zfighter.HomeMap;
+import com.jaymospowers.power.zfighter.HomeMapSeen;
 import com.mojang.blaze3d.platform.NativeImage;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -25,6 +26,7 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * The colours follow Cubism's planet map (MIT, Coolpick; see {@code licenses/cubism}): water by its biome's colour, darker
  * the deeper; snow on cold biomes and high ground; bare ground for the few biomes whose top isn't grass; grass elsewhere.
+ * Explored land shows its real top blocks' map colours instead ({@link HomeMapSeen}), shaded the same.
  */
 public final class HomeMapClient {
 	static final Identifier ID = JaymosPowers.id("dynamic/home_map");
@@ -45,12 +47,19 @@ public final class HomeMapClient {
 	private static final float SHADE = 1.5F, MOST_SHADE = 0.3F;
 
 	private static boolean ready;
+	/** The map as it came, its biomes, and the texture it's painted in (while {@link #ready}). */
+	private static HomeMap.@Nullable Picture picture;
+	private static @Nullable Biome[] biomes = new Biome[0];
+	private static @Nullable DynamicTexture texture;
+	/** The real colour of each explored texel (0xFF and rgb), 0 where unexplored ({@link HomeMapSeen}). */
+	private static final int[] SEEN = new int[HomeMap.SIZE * HomeMap.SIZE];
 
 	private HomeMapClient() {
 	}
 
 	static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(HomeMap.Picture.TYPE, (payload, ctx) -> paint(payload));
+		ClientPlayNetworking.registerGlobalReceiver(HomeMapSeen.Seen.TYPE, (payload, ctx) -> seen(payload));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(HomeMapClient::forget));
 	}
 
@@ -60,9 +69,32 @@ public final class HomeMapClient {
 	}
 
 	private static void forget() {
+		java.util.Arrays.fill(SEEN, 0);
+		picture = null;
+		texture = null;
 		if (ready) {
 			ready = false;
 			Minecraft.getInstance().getTextureManager().release(ID);
+		}
+	}
+
+	/** Explored texels' real colours: kept, and painted in at once if the map is up. */
+	private static void seen(HomeMapSeen.Seen message) {
+		HomeMap.Picture map = picture;
+		DynamicTexture painted = texture;
+		for (int k = 0; k < message.at().length; k++) {
+			int at = message.at()[k];
+			if (at < 0 || at >= SEEN.length) {
+				continue;
+			}
+			SEEN[at] = message.rgb()[k];
+			if (map != null && painted != null && painted.getPixels() != null) {
+				int i = at % HomeMap.SIZE, j = at / HomeMap.SIZE;
+				painted.getPixels().setPixel(i, j, 0xFF000000 | colour(map, biomes, i, j));
+			}
+		}
+		if (painted != null) {
+			painted.upload();
 		}
 	}
 
@@ -72,20 +104,24 @@ public final class HomeMapClient {
 			return;
 		}
 		var registry = level.registryAccess().lookupOrThrow(Registries.BIOME);
-		Biome[] biomes = new Biome[picture.biomes().size()];
-		for (int b = 0; b < biomes.length; b++) {
+		Biome[] known = new Biome[picture.biomes().size()];
+		for (int b = 0; b < known.length; b++) {
 			Identifier id = Identifier.tryParse(picture.biomes().get(b));
 			Holder<Biome> holder = id == null ? null : registry.get(ResourceKey.create(Registries.BIOME, id)).orElse(null);
-			biomes[b] = holder == null ? null : holder.value();
+			known[b] = holder == null ? null : holder.value();
 		}
+		biomes = known;
 		int size = HomeMap.SIZE;
 		NativeImage image = new NativeImage(size, size, true);
 		for (int j = 0; j < size; j++) {
 			for (int i = 0; i < size; i++) {
-				image.setPixel(i, j, 0xFF000000 | colour(picture, biomes, i, j));
+				image.setPixel(i, j, 0xFF000000 | colour(picture, known, i, j));
 			}
 		}
-		Minecraft.getInstance().getTextureManager().register(ID, new DynamicTexture(ID::toString, image));
+		DynamicTexture made = new DynamicTexture(ID::toString, image);
+		Minecraft.getInstance().getTextureManager().register(ID, made);
+		HomeMapClient.picture = picture;
+		texture = made;
 		ready = true;
 	}
 
@@ -96,7 +132,7 @@ public final class HomeMapClient {
 		if (index == HomeMap.DEEP || spot == null) {
 			return DEEP_RGB;
 		}
-		Biome biome = index < biomes.length ? biomes[index] : null;
+		Biome biome = biomes != null && index < biomes.length ? biomes[index] : null;
 		String name = index < picture.biomes().size() ? picture.biomes().get(index) : "";
 		float temperature = biome == null ? 0.8F : biome.getBaseTemperature();
 		int depth = picture.depth(at);
@@ -106,7 +142,10 @@ public final class HomeMapClient {
 		}
 		int top = picture.top(at);
 		int rgb;
-		if (top - picture.sea() > SNOW_ABOVE || temperature <= COLD) {
+		if (SEEN[at] != 0) {
+			// explored: the land as it really is
+			rgb = SEEN[at] & 0xFFFFFF;
+		} else if (top - picture.sea() > SNOW_ABOVE || temperature <= COLD) {
 			rgb = SNOW_RGB;
 		} else {
 			Integer ground = GROUND.get(name);
