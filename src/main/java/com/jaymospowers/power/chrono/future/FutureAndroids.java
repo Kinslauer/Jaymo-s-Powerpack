@@ -280,11 +280,12 @@ public final class FutureAndroids {
 			FutureFolk.wander(level, man, WANDER_CHANCE, WANDER_RANGE, WANDER_SPEED);
 			return;
 		}
-		man.getLookControl().setLookAt(target, 30.0F, 30.0F);
 		if (FutureGuns.held(man) != null && !FutureGuns.dry(man)) {
 			// FutureGuns keeps a gunner at its range and fires
+			// (and turns it to its foe only once it has noticed them, FutureSenses)
 			return;
 		}
+		man.getLookControl().setLookAt(target, 30.0F, 30.0F);
 		man.getNavigation().moveTo(target, FIGHT_SPEED);
 		long now = level.getGameTime();
 		if (man.distanceTo(target) <= REACH && now >= NEXT_BLOW.getOrDefault(man.getUUID(), 0L)) {

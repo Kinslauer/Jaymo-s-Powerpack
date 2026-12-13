@@ -408,6 +408,5 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.corpse.RodFall.register();
 		ServerTickEvents.END_SERVER_TICK.register(Quivers::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Grill::tick);
-		ServerTickEvents.END_SERVER_TICK.register(com.jaymoskitchen.corpse.RawEating::tick);
 	}
 }

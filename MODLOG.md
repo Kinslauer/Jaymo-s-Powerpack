@@ -14855,3 +14855,176 @@ Not tested in game: how each finish looks with its blow.
 - **Coma care**: Kingdoms' villagers (and field medics) who come to tend a player lying in the coma after Bled dry now feed them, give them water and settle them where they lie, standing in for a friend's food, drink and bed. The player is told, and wakes when they choose with a hold of sneak. On the brink they already count as the revive and bind the cuts, so villagers now bring a bled-dry player all the way back.
 - `BleedComa` (`CARED` bit, `tended`), `Downed` (the revive tag on one in the coma), lang.
 - Built by CI; not played.
+
+## 0.34.0 (2026-12-13): wounds: Hold wound on the ] wheel (#3320)
+
+- **Hold wound**: a new slot on the ] wheel's Skills slice, shown while you have an open cut or a stump. Pick it (or tap ] after) and you press on your wounds until you pick it again or every cut has closed. Held, you bleed half as much: downed, the Bleeding out meter drains half as fast and the pool under you grows half as fast (and lying still halves it again); on your feet, a cut drips half as often and its bleeding hurts half as much. A line over the hotbar says when you start and stop.
+- `WoundHold` (new: synced HOLDING, the wheel's Toggle), hooks in `BleedOut` and `Bleeding`, `ActionWheelScreen` slot 50, lang.
+- Built by CI; not played. Holding costs nothing yet (your hands still work).
+
+## 0.34.1 (2026-12-13): home's real land from deep space (#3322)
+
+- **Home from deep space**: home's ball now shows your world's real land and seas instead of the painted picture. The world's middle is the top of the ball and the land lies the same way flying up and coming back down go, so the land you left is right under you. Hills are lightly shaded, seas get darker the deeper they are, cold and high ground is snowy, and the rest of the ball (past where the way down reaches, and its underside) is deep ocean. Its air glow, day and night side and city lights stay as they were.
+- The map is 256 across, made once per world in the background when the world loads (no chunks are made for it) and kept in the world's folder (`jaymospowers/home_map.bin`); each player gets it on joining. The painted ball shows until it arrives.
+- The way of reading the world and the map's colours are borrowed from Cubism (MIT, Coolpick); credit in `licenses/cubism`.
+- Classes: `HomeMap` (new: sampling, keeping, sending), `HomeMapClient` (new: the texture), `HighSkyClient` (draws it on the ball), `SpaceFlight`, `SpaceFlightClient` (hook it up).
+- Built by the PR checks; not played. Unchecked: how long the map takes on a slow machine, whether the colours look right, and the land's line-up with where you fly out.
+
+## 0.34.2 (2026-12-13): Inspect tooltips with T (#3333)
+
+Hover over an item or a menu hint and press T to pin its details. Descriptions wrap into paragraphs and long entries scroll with the wheel or arrow keys. Press T or Esc to return to the same screen. Inventory item details include the information previously shown by holding Shift.
+
+## 0.34.3 (2026-12-13): home's map shows explored land (#3323)
+
+- **Home from deep space**: where you've explored, home's ball shows the land as it really is: each spot takes the map colour of its real top block (what's been built, cut down or flooded) whenever its chunk loads or unloads, and the change reaches everyone a few seconds later. Seas keep the map's own colour so explored and unexplored water match. Unexplored land still shows the generator's picture.
+- Kept in the world's folder beside the map (`jaymospowers/home_map_seen.bin`).
+- Classes: `HomeMapSeen` (new), `HomeMap`, `HomeMapClient`.
+- Built by the PR checks; not played. Unchecked: how explored land looks beside the generated colours (map colours are flatter), and that stacked worlds read the Overworld's ground, not a sky island's.
+
+## 0.34.4 (2026-12-13): home's lights stand on real towns (#3328)
+
+- **Home from deep space**: once the real land shows, the night lights on home's ball stand on your real Kingdoms towns and villages instead of random spots: a kingdom's seat shines biggest and brightest, then fiefdoms, villages and camps. They light up when it's night at home and are fainter on the sunlit side of the ball. New and fallen towns show within a minute. Without Kingdoms there are no lights; the painted ball (before the map arrives) keeps its old lights.
+- Classes: `HomeMapTowns` (new), `HomeMap`, `HomeMapClient`, `HighSkyClient`.
+- Built by the PR checks; not played. Unchecked: whether the lights' sizes read well from deep space, and the night timing.
+
+## 0.34.5 (2026-12-13): Q throws: only solid things hurt, soft things fly short (#3336)
+
+- Dege (a clip, 2026-12-12): a slimeball thrown with a held Q (Hold Drop to Throw KKP) hit a camp member and aggroed
+  the whole camp; "weapons, arrows, sticks bones, solid throwable items should be accessed by q ... soft blocks should
+  still throw, but they shouldnt deal damage only place at the location ... i wouldnt be able to throw a feather far,
+  but a brick will hurt."
+- Everything still throws with a held Q, but only solid things hurt what they hit: weapons (Thrower skill rules
+  unchanged), arrows and bolts, belt throwables, sticks and wooden rods, blaze and breeze rods, bones and dragon bones,
+  tools, loose rocks, caltrops, flint, bricks, ingots, and solid blocks. Soft things (slimeballs, feathers, food,
+  plants, string, and soft blocks: slime, honey, wool, carpets, beds, sponges, hay, cake, moss, mud) land no blow, so
+  they neither hurt nor anger anyone, and fly only 40% as far (`WeaponThrowGate.SOFT_RANGE`). Blocks are still set
+  down where they land. Leads and the Kingdoms lasso keep their full reach.
+- New item tags `jaymospowers:q_throw_hurts` and `jaymospowers:q_soft_blocks`; `WeaponThrowGate.hurts`, `power`,
+  `thrownItem`; new `HoldDropSoftHitMixin`; `HoldDropThrowMixin` shortens soft throws.
+- Guesses: tools, ingots, bricks and solid blocks hurt; hay and moss don't. KKP's jar wasn't readable here, so the
+  thrown item is found through the game's item carriers or a getter on KKP's entity; a throw whose item can't be found
+  still hurts as before.
+- Not built in the cloud (no Fabric maven there; the PR build checks it); not played.
+
+## 0.34.6 (2026-12-13): third-person guards: Entity Model Features paused under the stance and guard clips (#3339)
+
+- Kitchen's fix for Dege's clip (2026-12-12 22-30-20: the third-person guard showed the game's plain block on every line) also here: while a stance, guard, parry or roll clip plays on a player (`FieryCombatClient#SHOWN`, set by `ParryPose#extract`), Entity Model Features is paused for them by our own per-player pause (`PoseTakeover#posed`), as it already was under the Java guard and stance. EMF's own pauses can be lifted by Touch'n Motion (EmfCompat#hold), and Fresh Animations would then lay its arms back over the clip. Touch'n Motion's armour copy steps aside under the clips too (TnmFollow).
+- Not played: not seen in game.
+
+## 0.34.7 (2026-12-13): choke hold: held from behind, with what's in hand (#3335)
+
+- **Taken from behind**: the choke hold (Quiet Word) puts you close against their back (`Finishers#reach`, `#standSpot`), not a step off at their shoulder, and they're kept facing away from you all through the questioning (`Finishers#faceAway`).
+- **What's in hand shows**: bare-handed, an arm round the throat and a hand over the mouth; a blade laid along the throat with the other hand over the mouth; a club barred across the throat; a gun (or a bow) pressed to the side of the head with the other arm round the neck (`FinisherPose#CHOKE_HOLDS`, `Finishers#holdFor`).
+- **A bow is no threat that close**: held with a bow, about two seconds into the questioning they see it, throw you off and go for you (`Finishers#BOW_NO_THREAT`). A crossbow or gun holds them.
+- **They fight it**: the one held is pulled back into the hold, hands up at it, the whole time (`VictimPose`).
+- **A weapon in hand from behind**: with Quiet Word, sneak and hold attack from behind now asks, as over someone down: turn left to question them in the choke hold, right for the stealth kill (`Finishers#canChoke`, `Hold#fromBehind`). Silent Snap's bare hands ask the same. The hint shows both.
+- Kitchen's own copy of the finishers is unchanged.
+- Not built here (the cloud session can't reach maven.fabricmc.net; the PR checks build it); not played, so the arm angles are untested.
+
+## 0.34.8 (2026-12-13): clouds over home from deep space (#3329)
+
+- **Home from deep space**: once the real land shows, a layer of soft clouds drifts slowly round home's ball, over the land and the ocean underneath, changing shape as it goes. It thickens when it's raining at home and most in a storm (home's weather is sent to players out in space). Clouds take the same day and night light as the land.
+- Classes: `HomeMapWeather` (new), `HomeMap`, `HomeMapClient`, `HighSkyClient`.
+- Built by the PR checks; not played. Unchecked: how much cover looks right in fair weather and in rain, and the drift speed.
+
+## 0.34.9 (2026-12-13): Sunset band on home from deep space (#3330)
+
+From deep space, a warm orange band now runs along home's line between day and night. It tints the land, the clouds over it and the blue air glow round its edge where that line crosses the rim. The old blue glow is kept everywhere else.
+
+Classes: HighSkyClient (`sunset`, used by the land, clouds and halo).
+
+Not tested in game: how wide and strong the band looks (SUNSET_WIDE and SUNSET_MOST are guesses), and that the band sits on the same line as the day/night shading.
+
+## 0.34.10 (2026-12-13): future gunners fight by distance and sense - bands, strafing, aim, friends downrange, flanking, hearing, squads (#3340)
+
+- **A range for each gun** (Dege, 2026-12-13, after TaCZ Hostiles and TaCZ Simple Enemy: ideas only, our own code): the future's gunners (the armed dead, echoes, survivors, androids) fight from the distance their gun suits: shotgun 3 to 10 blocks, pistol 5 to 16, SMG 6 to 18, rifle 10 to 30, machine gun 14 to 34, sniper 24 to 56. Too far or too close, they walk to a spot in that band with a clear shot, only along a path that exists (before: one distance for every gun, 6 to 18 blocks, and a straight-line back-off into walls).
+- **Strafing**: in their band they sidestep while they aim, changing sides every 1 to 2 seconds. Snipers and machine gunners stay planted.
+- **Aim**: a shot strays more far off and less up close, tightens the longer a gunner has held you in sight, and strays more while it walks or just after it's hurt. The dead still aim badly.
+- **Friends downrange**: before a burst a gunner looks down its line and holds fire, stepping aside, while a friend (its own kind, its team, or one fighting the same foe) stands in it. Friendly fire is still possible: a friend who steps in mid-burst, or a stray, is hit.
+- **Losing sight**: a gunner holds a moment, then goes round one side of where it last saw you, and only then comes straight on (before: straight at you at once).
+- **Hearing gunshots**: a gunner with nobody to fight hears a shot (a player's TaCZ gun, or another gunner's) within 48 blocks, 16 with a suppressor, and goes to look where it came from.
+- **A sight cone**: a gunner only takes up a foe in front of it (180 degrees), unless they're within 4 blocks, hurt it, were heard, or a squadmate is already on them. Once it has them it keeps them all round.
+- **Squads**: a gunner that can see its foe calls its own kind within 16 blocks, and they come to where it saw them.
+- **Near misses**: a bullet passing within 1.5 blocks of a gunner in a fight sends it to cover and spoils its next burst, as a hit does.
+- **Reloads and sidearms**: a gunner with no shot and a magazine under a third full reloads then (topping the magazine up). Two in five with a long gun carry a pistol at the belt, drawn with one magazine when the long gun runs dry, before they fall back on their fists.
+- `FutureTactics`, `FutureSenses` (new), `FutureGuns`, `FutureCover`, `MuzzleFlash`, `FutureSurvivors` and `FutureAndroids` (they turn to a foe only once they've noticed it). The mechs' and Omens' cannons move and aim as before.
+- Built by the PR checks only (the cloud blocks Fabric's maven); not played.
+
+## 0.34.11 (2026-12-13): skull crush - blunt blows cave skulls in, splintered and cracked (#3341)
+
+- **Crushed skulls** (Dege): a hard blunt blow to the head (a mace, a club or any blunt weapon from 4 health points,
+  anything blunt from 8: a fist, a fall, an anvil) caves the skull in where it landed, with bone chips and a crack. The
+  head is broken into cubes one skin pixel each: a ragged patch of skin is knocked out, a ring of bare, cracked bone
+  shows round a smaller hole in the skull, and the inside shows through it, deeper the harder the blow. Cracks run out
+  across the skin. A hat layer over the head is broken the same way. A helmet keeps most crushes off. Up to 3 on the
+  living (they mend as the head heals), 6 on a corpse; corpses keep the ones they died with and a heavy blunt blow on
+  one can cave its head in too.
+- GeckoLib mobs (a Kingdoms Imp) crush too: the head bone's biggest cube, and a hat cube the same size over it, are
+  drawn crushed in place of GeckoLib's own drawing, and the crater's inside is drawn on the head bone after. Their sides
+  are the model's own (front minus z), not turned by a rest pose. Their other painted marks are unchanged.
+- A head whose box isn't whole pixels is bent in instead, darker where it's deepest, with darker cracks. Nothing shows
+  with blood off or streamer safe on. The killing blow that crushes a head off outright is unchanged.
+- The cubes, layers and crater shape are ported from Player: voxel damage (MIT, licenses/LICENSE_player_voxel_damage).
+  `core.wounds.WoundMarks` (CRUSHES, CORPSE_CRUSHES), `client.SkullCrush`, `client.SkullCrushGeo` (`SkullCrushGeoBoneMixin`), `client.Gouges`.
+- Not built locally (this cloud can't reach the Fabric maven) and not played.
+
+## 0.34.12 (2026-12-13): Home's real land in the Pale Moon's sky and on the star map (#3331)
+
+Once a world's home map has come, the flat pictures of home show its real land too: home hanging in the Pale Moon's sky and home on the star map now take their colours from the same map as the ball in deep space (seen from above, north up), still in the blocky pixel style and still lit on the sun's side. Before the map comes, or on a server without one, they show the old painted home. The pod crossing already flies through deep space, so it shows the real ball from the first PR.
+
+Classes: HomeMapClient (`look`), ZFighterSpaceArt (`world`).
+
+Not tested in game: how readable the land is at the star map's small size, and on the moon.
+
+## 0.34.13 (2026-12-13): Far worlds show their real land from deep space (#3332)
+
+From deep space, the Pale Moon, Rustfall, Glacia and the Verdant World now show their real ground instead of their painted pictures: each world's land round its middle, read from its own generator when the server starts (no chunks made), coloured by its biomes, seas and heights with hill shading, and lit from deep space's sun. A world's map is a disc laid over its ball from the north pole down, so worlds that turn (Rustfall, Glacia) turn their real land with them, the Pale Moon keeps one face to home and the Verdant World one face to its giant. The maps are kept in the world's folder and sent on joining; the painted ball shows until then.
+
+Cinder and the Maw keep their painted look: Cinder is roofed like the Nether, so a view from above would show only its bedrock roof, and the Maw is a void of wrecks with no ground to map.
+
+Classes: FarMap (new, server), FarMapClient (new, client), HomeMap (its map making now serves both), HighSkyClient (`farLand`, `spin`), Solar (`spin`, split out of `turned`), HomeMapClient (colours shared).
+
+Not tested in game: the colours on each far world, the smear at each far world's south pole where the map's rim meets, and how long the four maps take to make on first start.
+
+## 0.34.14 (2026-12-13): Brass implants: six body slots, fitting chair and fitting menu (#3342)
+
+- **Six slots**: eyes, right arm, left arm, legs, chest (the Reactor) and spine. Arm and leg slots take an implant, or a prosthetic where the limb is gone.
+- **Five implants** as items (spring blades, brass eyepiece, wrist mortar, escapement, tuning key), each with its own slot and strain. They show on the body: an eye lens, forearm bracers, a spine column. Their powers come in later PRs.
+- **Finishes**: brass, copper (greens over a few days), blackened iron, gilt. Re-finishing costs coin, or the metal when a Tinkerer does it.
+- **Fitting menu**: shows the body, what's fitted, what can go in, come out or be re-finished, and the strain bar. Opens from the Fitting Chair (craftable, sit in it), sleeping in a bed near a fitter, talking to the Mad Tinkerer, using an implant item on yourself or on another player who is downed, crawling, sitting, sleeping or crouching, and from the body menu on a downed player.
+- **Who fits**: a Tinkerer with the Implant perk fits for free; others pay the Mad Tinkerer (emeralds until the Kingdoms smith fitting lands). Prosthetics can be swapped by anyone. Fitting while awake and standing hurts; in the chair, a bed or downed it doesn't.
+- **Kept like the Reactor**: implants stay through death; cut out of a downed or dead body they're gone from the owner for good. An arm implant falls out if the arm is lost.
+- Classes: `implant.Implants`, `ImplantSlot`, `ImplantKind`, `Finish`, `Fitting`, `FittingChair`, `ImplantItem`; client `ImplantLayer`, `FittingScreen`.
+- Built in CI; not played.
+
+## 0.34.15 (2026-12-13): Gear fever: too many implants (#3344)
+
+- Past your strain limit (6, more with the Tinkerer tree), the body starts to fight its parts. A little over: a clock ticks in your ears now and then. Further over: your aim wavers. Far over: an arm implant lashes out now and then at whoever stands nearest, or at you when no one does.
+- Taking a part out lowers the strain. Nothing is said in chat; the fitting menu shows strain against the limit. Creative and spectator players don't get it.
+- Classes: `implant.GearFever`, client `implant.GearFeverClient`.
+- Built in CI; not played.
+
+## 0.34.16 (2026-12-13): Spring blades: an arm implant you fight with (#3345)
+
+- With spring blades fitted in your main hand's arm and that hand empty, combat mode springs three steel blades out past the fist (seen by everyone, and on your own first-person hand).
+- Combat mode's 4-hit string becomes the blades' own: a cut, a backhand cut, a cross cut, and a thrust through for the finisher that opens a bleeding wound and throws the foe back. Held blows hit harder, as with any weapon.
+- A stealth kill with the blades out is a blade's, and silent like a dagger's (with Tools of the Trade, the dagger's own kills). A drop attack with them is a blade's.
+- Blades in the other arm also spring out when that hand is empty, but the string is the main hand's.
+- Classes: `implant.SpringBlades`; client `ImplantLayer` (blades out, first-person hand), `mixin.ImplantHandAvatarRendererMixin`; `StealthArms.family(Player)`.
+- Built in CI; not played.
+
+## 0.34.17 (2026-12-13): Brass eyepiece: lens on the skill bar (#3346)
+
+- With a brass eyepiece fitted, the skill bar has Brass Eyepiece: lower the lens, or raise it again (whatever is in hand).
+- Lens down: Shift + Alt zooms seven times instead of four; monsters within 32 blocks show outlined red on your screen alone, and anyone else who is fighting amber; looking at an MCA villager reads their mood over the hotbar (miserable, unhappy, getting by, content, cheerful).
+- The lens comes up by itself if the eyepiece is taken out. Implant moves join the bar through `combat.Takedowns#moves`.
+- Classes: `implant.ImplantMoves`; client `implant.EyepieceClient`, `mixin.EyepieceOutlineMixin`; `SneakZoom`, `DarkSightGlowMixin`.
+- Built in CI; not played.
+
+## 0.34.18 (2026-12-13): Tie hair reads Untie hair while your hair is tied (#3357)
+
+- **Untie hair** (Andy: "While your hair is tied, the option should say untie, and vice versa"): the ] wheel's Tie hair slot in Utility now reads Untie hair, with its own line, while your hair is tied, and Tie hair while it's down. A tap of ] does whichever it reads now.
+- Untie hair is the tie's motion run back and quicker (2 seconds): the hands go up, the tie is worked loose and the loops unwound, and the hands spread to let the hair down.
+- With Kingdoms keeping your hair, the gesture now really does it: the hair is tied once the tie is pulled snug, with a hair tie from your pack (a bun if you sneak; none needed in creative; told so if you have none or the hair is too short), and untied once the tie comes out, the tie given back. A gesture cut short (another gesture, downed) leaves the hair as it was. The slot follows your hair however it was tied or untied (a hair tie, a comb, a tailor). Without Kingdoms' hair it remembers which way you left it.
+- Classes: `core.Emotes` (`UNTIE_HAIR`, gesture index 11, `HAIR_UP`, `HAIR_AT`, `hairTied`), `compat.KingdomsCompat` (`hairTied`, `tieHair`, `untieHair`), `client.EmotePose` (untie), `client.ActionWheelScreen`; lang `action_wheel.json`.
+- Built by the PR checks only (no local build: Fabric's maven is blocked in this session); not played.

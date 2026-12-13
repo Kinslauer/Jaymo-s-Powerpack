@@ -4518,3 +4518,26 @@ Not tested in game: how the swapped legs look on each clip, and how fast a step 
 - **Close-up camera**: while you're working a station you clicked, the camera moves above it, slides along a row of stations as you move between them, and your look shows as a dot on the station; it goes back when you stop or step away.
 - Classes: cooking/hands/Table, HandsOn, Runs, PourRuns, GrillRun, SequenceRun; delight/CuttingBoardBlock; net/Payloads (HandsSync shown, tap); client/hands/StationFood, RecipeBook, CookCam, HandsHud, Readouts, HandsClient; client/mixin/CookCamMixin; client/delight/CuttingBoardRenderer; lang part handson_picks.
 - Built; not played. Not tested: none of this was compiled or run here; the camera, the food drawn on stations and the recipe book page haven't been seen in game. Drinks left in a keg or kettle are lost on a restart (dropped as items when the server stops).
+
+## 0.9.2 (2026-12-13): no more eating corpses raw (#3337)
+
+- **Corpse eating is gone** (Dege's clip of 2026-12-12: going to pick up a dead chicken started "Eating Chicken Corpse"
+  instead). An empty-handed tap on a small bird's body now takes hold of it and drags it like any other small body, and
+  Jaymo's Powers' body menu no longer has an "Eat ... raw" row. Birds still keep their meat, to butcher as before.
+- Removed `RawEating`, its menu row and tap paths in `CorpseEntity`/`CorpseMenu`, the player's on-one-knee eating pose
+  (`Gnawing`'s kneel flag, `GnawPose`'s kneel), `RawFood.sicken`, and their lang lines. Scavengers and Powers' eaters
+  of the downed gnaw as before (`Gnawing.feed` keeps its signature).
+- Built; not played.
+
+## 0.9.3 (2026-12-13): third-person guards: the high, middle and low blocks show again (#3339)
+
+- **The bug** (Dege's clip, 2026-12-12 22-30-20: "the third person block animations dont seem to work. each weapon should have one for high middle and low"): in F5, and to other players, a raised guard showed only the game's plain held-item block, the same on the high, middle and low lines, and the weapon stance didn't show either. Every weapon already has its own high, middle and low guard clips (standing and moving, and with a shield for the one-handed ones); they were being covered.
+- **Fix**: Entity Model Features animates the player again as it is drawn (Fresh Animations: Player Extension), after our poses and the guard clips are laid on, so its arms came back over them. Kitchen never paused it; Powers does. Now a player under one of our poses or clips (a guard on its line, the stance, a swing, a parry, a roll, or any pose the stances give way to) has Entity Model Features paused by its per-player pause, the one Powers uses because Touch'n Motion lifts EMF's other pauses (`EmfHold`, by reflection, since Kitchen doesn't build against EMF; `PoseTakeover#posed`, `#beginDraw`; `FieryCombatClient#SHOWN`).
+- Every stance's guard has all three lines: dagger, claw, axe, both hands on a haft, mace, sword, greatsword, rapier, staff, a polearm in one hand, halberd, poleaxe, spear, a pair, fists, and the shield stances (checked: each has `base`/`move` `_guard`, `_guard_high` and `_guard_low`, and the three differ).
+- Not played: not seen in game, in F5 or by another player. The cause is worked out from the clip (the body held the game's own block pose and no stance) and the code; Entity Model Features' pause is reached by reflection and hasn't been tried against its jar here.
+
+## 0.9.4 (2026-12-13): Tie hair reads Untie hair once your hair is tied (#3357)
+
+- **Untie hair** (Andy: "While your hair is tied, the option should say untie, and vice versa"): once you've tied your hair with the ] wheel's gesture, its slot reads Untie hair (the tie's motion run back and quicker, 2 seconds), and Tie hair again after. A gesture cut short leaves it as it was. Vanilla+ has no hair of its own to change, so this only remembers which way you left it.
+- Classes: `pw.core.Emotes` (`UNTIE_HAIR`, `HAIR_UP`, `hairTied`), `pw.client.EmotePose`, `pw.client.ActionWheelScreen`; lang `wheel.json`.
+- Built by the PR checks only; not played.

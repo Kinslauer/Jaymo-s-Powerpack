@@ -7,6 +7,7 @@ import com.jaymoskingdoms.Hails.Act;
 import com.jaymoskingdoms.Hails.Topic;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.PowersCompat;
+import com.jaymoskingdoms.RaisedPeoples;
 import com.jaymoskingdoms.Temperaments;
 import com.jaymoskingdoms.client.hud.HudStyle;
 import java.util.ArrayList;
@@ -32,6 +33,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -85,6 +87,8 @@ public final class HailsClient {
 	static final int TALK = -1, BACK = -2, TOPIC = 100;
 	/** (Andy's pick b1) Reply to the last thing they said to you in a bubble. */
 	static final int REPLY_LINE = -3;
+	/** (Dege, 2026-12-13) Beg pardon: ask them to say again what you only saw as dots ({@link SpeechBubbles#missed}). */
+	static final int PARDON = -4;
 	/** An answer to a question they're waiting on you for ({@link AskHails}): this plus the answer's place in it. */
 	static final int ANSWER = 1000;
 	/** A tree's spoke: this plus its {@link Tree} ordinal. */
@@ -224,7 +228,7 @@ public final class HailsClient {
 
 	/** A lock on {@code e} may stay the social one: people, humanoids (raiders too), and anything not a monster. */
 	static boolean social(LivingEntity e) {
-		return e instanceof Player || Temperaments.humanoid(e) || !(e instanceof Enemy);
+		return e instanceof Player || Temperaments.humanoid(e) || !(e instanceof Enemy) || e instanceof Mob mob && RaisedPeoples.hailable(mob);
 	}
 
 	/** The dot's colour on {@code e}: white, amber once they're tense with you, red once they square up. */
@@ -262,13 +266,23 @@ public final class HailsClient {
 		// (someone waiting on your answer to a question has the wheel for it, hails or no; and whoever you just chose something
 		// for keeps it while what you chose shows)
 		return offer.id() == id && (offer.acts() != 0 || offer.more() != 0) || AskHails.answerable(living) || replyable(living)
+			|| pardonable(living)
 			|| id == sentTo && hushed() ? living : null;
 	}
 
-	/** (Andy's pick b1) {@code who} said something to you lately that Reply can answer: not a player, not an animal. */
+	private static boolean captor(LivingEntity who) {
+		return offer.id() == who.getId() && offer.captor();
+	}
+
+	/** A captor's words have their own answers, even when the captive can't speak. */
 	private static boolean replyable(LivingEntity who) {
 		// (a question waiting on your answer has its own answers there, AskHails)
-		return !(who instanceof Player) && !AnimalHails.animal(who) && !AskHails.answerable(who) && SpeechBubbles.toYou(who.getId()) != null;
+		return !captor(who) && !(who instanceof Player) && !AnimalHails.animal(who) && !AskHails.answerable(who) && SpeechBubbles.toYou(who.getId()) != null;
+	}
+
+	/** (Dege, 2026-12-13) {@code who} said something you only saw as dots, lately: you can beg their pardon. */
+	private static boolean pardonable(LivingEntity who) {
+		return !(who instanceof Player) && !AnimalHails.animal(who) && SpeechBubbles.missed(who.getId()) != null;
 	}
 
 	/** You're down (awake or out cold), by Jaymo's Powers' synced marks. */
@@ -341,7 +355,7 @@ public final class HailsClient {
 				list.add(TREE + t.ordinal());
 			}
 		}
-		if (Hails.talk(who) != null && inReach(who) && !selfDowned()) {
+		if (!captor(who) && Hails.talk(who) != null && inReach(who) && !selfDowned()) {
 			list.add(TALK);
 		}
 		return list;
@@ -362,6 +376,10 @@ public final class HailsClient {
 			if (replyable(who)) {
 				// (Andy's pick b1) the last thing they said to you
 				out.add(REPLY_LINE);
+			}
+			if (pardonable(who)) {
+				// (Dege, 2026-12-13) say again what you couldn't make out
+				out.add(PARDON);
 			}
 			if (offer.id() == who.getId()) {
 				// (Andy's picks b2, f4) thanks for a favour; downed, the answers from the ground: straight on Reply's ring
@@ -397,7 +415,7 @@ public final class HailsClient {
 
 	/** The tree a spoke belongs to (its colour), or null for the plain right click. */
 	private static @Nullable Tree treeOf(int spoke) {
-		if (spoke >= ANSWER || spoke == REPLY_LINE) {
+		if (spoke >= ANSWER || spoke == REPLY_LINE || spoke == PARDON) {
 			return Tree.REPLY;
 		}
 		if (spoke >= TREE) {
@@ -544,6 +562,13 @@ public final class HailsClient {
 			pressed(who, list, spoke, false);
 			ClientPlayNetworking.send(new com.jaymoskingdoms.BubbleTalk.ReplyLine(who.getId(), replyTopic(who)));
 			SpeechBubbles.replied(who.getId());
+			open = null;
+			tree = null;
+			lit = 0;
+		} else if (spoke == PARDON) {
+			// (Dege, 2026-12-13) they say it again, to you (client side: SpeechBubbles#pardon)
+			pressed(who, list, spoke, false);
+			SpeechBubbles.pardon(who.getId());
 			open = null;
 			tree = null;
 			lit = 0;
@@ -756,6 +781,9 @@ public final class HailsClient {
 		}
 		if (spoke == BACK) {
 			return Component.translatable("gui.jaymoskingdoms.talk.back");
+		}
+		if (spoke == PARDON) {
+			return Component.translatable("hail.jaymoskingdoms.pardon");
 		}
 		if (spoke == REPLY_LINE) {
 			return Component.translatable("dialogue.main." + com.jaymoskingdoms.Replies.answer(replyTopic(who)));

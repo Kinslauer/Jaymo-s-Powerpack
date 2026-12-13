@@ -28,5 +28,7 @@
   "spell.jaymoskingdoms.move_nightstep.name": "Nightstep",
   "spell.jaymoskingdoms.move_nightstep.description": "Symbiote, black strain, suited. In the dark, step from shadow to shadow a few blocks off; further at night.",
   "spell.jaymoskingdoms.move_onslaught.name": "Crowned Onslaught",
-  "spell.jaymoskingdoms.move_onslaught.description": "Symbiote, whole bond, big suit. Tendrils rise round the head and strike in volleys of two for several seconds; spends fury."
+  "spell.jaymoskingdoms.move_onslaught.description": "Symbiote, whole bond, big suit. Tendrils rise round the head and strike in volleys of two for several seconds; spends fury.",
+  "spell.jaymoskingdoms.move_eyepiece.name": "Brass Eyepiece",
+  "spell.jaymoskingdoms.move_eyepiece.description": "Implant. Lower the lens, or raise it again. With it down, Shift + Alt zooms further, foes near you show outlined, and you read the mood of whoever you look at."
 }

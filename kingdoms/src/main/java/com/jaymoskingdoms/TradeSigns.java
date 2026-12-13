@@ -72,7 +72,7 @@ public final class TradeSigns {
 					// (a door faces outward in the plans, toward the street)
 					blocks.set(i, new Blueprint.Placement(over, SIGN.defaultBlockState().setValue(TradeSignBlock.FACING, state.getValue(BlockStateProperties.HORIZONTAL_FACING))
 						.setValue(TradeSignBlock.MARK, mark)));
-					return new Blueprint(plan.id(), plan.width(), plan.depth(), plan.height(), List.copyOf(blocks));
+					return plan.withBlocks(List.copyOf(blocks));
 				}
 			}
 			return plan;

@@ -99,7 +99,8 @@ final class TownFiresides {
 			if (!Loaded.made(level, pos)) {
 				continue;
 			}
-			if (isLitFire(level, pos)) {
+			// (on the town's ground: a chimney's fire on a roof isn't one to gather round, Grounded)
+			if (isLitFire(level, pos) && Grounded.groundFire(level, pos)) {
 				double d = pos.distSqr(seat);
 				if (d < bestDist) {
 					bestDist = d;

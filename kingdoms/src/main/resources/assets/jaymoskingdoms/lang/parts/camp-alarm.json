@@ -15,5 +15,8 @@
   "talk.jaymoskingdoms.camp_alarm.calm.1": "They're gone. Keep an eye out.",
   "talk.jaymoskingdoms.camp_alarm.calm.2": "Nothing left out there. Stand down.",
   "talk.jaymoskingdoms.camp_alarm.calm.3": "That's the end of them. Back to work.",
-  "talk.jaymoskingdoms.camp_alarm.calm.4": "Ring's clear. Rest your arms."
+  "talk.jaymoskingdoms.camp_alarm.calm.4": "Ring's clear. Rest your arms.",
+  "subtitles.jaymoskingdoms.camp_alarm.barbarian": "Barbarian horn blows",
+  "subtitles.jaymoskingdoms.camp_alarm.orc": "Orc war drums sound",
+  "subtitles.jaymoskingdoms.camp_alarm.goblin": "Goblin alarm sounds"
 }

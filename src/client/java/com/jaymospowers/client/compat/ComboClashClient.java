@@ -269,8 +269,16 @@ public final class ComboClashClient {
 
 	/** Whether one of Combo Clash's motions is playing on the player drawn as {@code state}. */
 	public static boolean moving(AvatarRenderState state) {
+		return moving(state, false);
+	}
+
+	public static boolean moving(AvatarRenderState state, boolean allowRun) {
 		Minecraft minecraft = Minecraft.getInstance();
-		return minecraft.level != null && minecraft.level.getEntity(state.id) instanceof AbstractClientPlayer player && motion(player) != null;
+		if (minecraft.level == null || !(minecraft.level.getEntity(state.id) instanceof AbstractClientPlayer player)) {
+			return false;
+		}
+		String clip = motion(player);
+		return clip != null && !(allowRun && clip.equals("run"));
 	}
 
 	/** The Combo Clash motion playing on {@code player} ("dash_front", "m1_2" and so on), or null for none. */

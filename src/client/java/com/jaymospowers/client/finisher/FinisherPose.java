@@ -65,6 +65,11 @@ public final class FinisherPose {
 
 	/** Every move's keys (ticks match {@link Finishers.Kind}'s length and beats). */
 	static final Map<Finishers.Kind, Key[]> KEYS = new EnumMap<>(Finishers.Kind.class);
+	/**
+	 * The choke hold's keys for what's in hand, by the questioning hold that hand would make ({@link Finishers#holdFor}): a
+	 * blade, a club, a gun or bow. Bare-handed (or a whip) it's {@link #KEYS}' own {@code Q_CHOKE}.
+	 */
+	static final Map<Finishers.Kind, Key[]> CHOKE_HOLDS = new EnumMap<>(Finishers.Kind.class);
 
 	static {
 		// Run Through: both hands up high with the point turned down, driven in on one knee, twisted, wrenched free
@@ -457,9 +462,21 @@ public final class FinisherPose {
 		// A fist in the collar: on a knee, the head pulled up by the collar, the other fist drawn back
 		Key collar = k(0, 0.45F, 32, 6, -1.4F, 0.2F, 0.3F, -0.6F, 0.1F, 0.1F, -1.15F, 1.35F, 0.65F, 0);
 		KEYS.put(Finishers.Kind.Q_GRIP, new Key[] {rest(0, 0), at(collar, 8), turned(collar, q * 0.5F, 2), at(collar, q - 8), rest(q, 0)});
-		// (Quiet Word) The choke hold: stood close behind them, the right arm hooked round the throat, the left at their ribs
-		Key choke = k(0, 0.05F, 6, 0, -1.55F, 0.75F, 0.2F, -1.0F, -0.2F, -0.1F, -0.1F, 0.1F, 0.25F, 0);
+		// (Quiet Word) The choke hold, pressed against their back (2026-12-13: "holding them from behind, hand around mouth or
+		// blade on throat to keep them quiet. even gun pressed against the head"), by what's in hand (CHOKE_HOLDS):
+		// bare-handed, the right arm hooked round the throat and the left hand clamped over the mouth
+		Key choke = k(0, 0.05F, 6, 0, -1.75F, 0.8F, 0.0F, -1.95F, -0.5F, 0.0F, -0.1F, 0.1F, 0.2F, 0);
 		KEYS.put(Finishers.Kind.Q_CHOKE, new Key[] {rest(0, 0), at(choke, 6), turned(choke, q * 0.5F, 3), at(choke, q - 8), rest(q, 0)});
+		// a blade: the left hand over the mouth, the right arm across the front with the edge laid along the throat
+		Key edge = k(0, 0.05F, 6, 0, -1.65F, 0.6F, 0.0F, -1.95F, -0.55F, 0.0F, -0.1F, 0.1F, 0.2F, 90);
+		CHOKE_HOLDS.put(Finishers.Kind.Q_BLADE, new Key[] {rest(0, 0), at(edge, 6), turned(edge, q * 0.5F, 3), at(edge, q - 8), rest(q, 0)});
+		// a club or the like: barred across the throat from behind, held there by the right hand
+		Key bar = k(0, 0.05F, 8, 0, -1.7F, 0.85F, 0.0F, -1.6F, -0.35F, 0.0F, -0.1F, 0.1F, 0.2F, 90);
+		CHOKE_HOLDS.put(Finishers.Kind.Q_BLUNT, new Key[] {rest(0, 0), at(bar, 6), turned(bar, q * 0.5F, 3), at(bar, q - 8), rest(q, 0)});
+		// a gun or a bow: the left arm hooked round the neck, the right hand pressing the muzzle (or the nocked point) to the
+		// side of the head
+		Key muzzle = k(0, 0.05F, 4, 0, -1.9F, 0.2F, 0.0F, -1.75F, -0.8F, 0.0F, -0.1F, 0.1F, 0.15F, 0);
+		CHOKE_HOLDS.put(Finishers.Kind.Q_AIM, new Key[] {rest(0, 0), at(muzzle, 6), turned(muzzle, q * 0.5F, 2), at(muzzle, q - 8), rest(q, 0)});
 		// Stealth kills: stood close behind someone on their feet, then down on a knee as they're let down
 		// Silent Blade: the off hand over their mouth, the blade drawn back low and driven in under the skull
 		Key mouth = k(0, 0.05F, 8, -6, -0.5F, 0.0F, 0.35F, -1.9F, -0.55F, 0.0F, -0.15F, 0.15F, 0.2F, 90);
@@ -861,6 +878,9 @@ public final class FinisherPose {
 		Finishers.Kind kind = finish.type();
 		float t = finish.at(entity.level().getGameTime(), partialTicks);
 		Key[] keys = KEYS.get(kind);
+		if (kind == Finishers.Kind.Q_CHOKE) {
+			keys = CHOKE_HOLDS.getOrDefault(Finishers.holdFor(entity.getMainHandItem()), keys);
+		}
 		if (keys == null || t < 0.0F || t >= kind.length) {
 			state.setData(KEY, null);
 			return;

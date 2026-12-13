@@ -7766,5 +7766,32 @@
 			"jaymoskingdoms:ship/storm_4",
 			"jaymoskingdoms:ship/storm_5"
 		]
+	},
+	"camp_alarm.barbarian": {
+		"subtitle": "subtitles.jaymoskingdoms.camp_alarm.barbarian",
+		"sounds": [
+			"jaymoskingdoms:camp_alarm/barbarian_1",
+			"jaymoskingdoms:camp_alarm/barbarian_2",
+			"jaymoskingdoms:camp_alarm/barbarian_3",
+			"jaymoskingdoms:camp_alarm/barbarian_4"
+		]
+	},
+	"camp_alarm.orc": {
+		"subtitle": "subtitles.jaymoskingdoms.camp_alarm.orc",
+		"sounds": [
+			"jaymoskingdoms:camp_alarm/orc_1",
+			"jaymoskingdoms:camp_alarm/orc_2",
+			"jaymoskingdoms:camp_alarm/orc_3",
+			"jaymoskingdoms:camp_alarm/orc_4"
+		]
+	},
+	"camp_alarm.goblin": {
+		"subtitle": "subtitles.jaymoskingdoms.camp_alarm.goblin",
+		"sounds": [
+			"jaymoskingdoms:camp_alarm/goblin_1",
+			"jaymoskingdoms:camp_alarm/goblin_2",
+			"jaymoskingdoms:camp_alarm/goblin_3",
+			"jaymoskingdoms:camp_alarm/goblin_4"
+		]
 	}
 }

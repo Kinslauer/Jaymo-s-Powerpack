@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "jaymospowers:item/implant/escapement",
+    "layer1": "jaymospowers:item/implant/escapement_detail"
+  }
+}

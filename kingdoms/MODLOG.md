@@ -24919,3 +24919,101 @@ Built in CI; not played.
 - With Kitchen, a town cook cuts the food on a cutting board near the kitchen (the food lies on it), rolls sushi and rice balls on a sushi mat and finishes them with a knife cut, and fries in a frying pan, tossing it now and then with the food in sight; now and then after a dish they pour a drink at a keg (ale) or kettle (tea) and set it out on the counter too.
 - Classes: WorkScenes (cook, prepAt, panWork, top; new POUR step).
 - Built; not played. Not tested: not compiled here; the heights of the food on low stations (board, mat, pan) haven't been seen.
+
+## 0.20.6 (2026-12-13): Talking to captors and Scalebane sellswords (#3326)
+
+Shackled players can ask their guards about camp rules and confiscated gear, beg for food or water, bargain or shout for help. CaptorTalk and Hails replace ordinary villager social options while in chains. HailsClient lets you hail Scalebane archers, and those hired by your camp have their own replies. Built and checked dialogue keys. In-game testing is still pending.
+
+## 0.20.7 (2026-12-13): Raiders march and attack together (#3327)
+
+Camp raiders and vanilla illager waves march two abreast and form a line near the settlement. Against a single foe, the outer files spread out before the rush. A scout reaching town alone no longer starts the whole camp band looting. Blocked bands try alternate routes and hidden ambushes keep their own timing.
+
+Changed Raids and Formations, with RaidFormation and RaidFormationMixin coordinating the bands. Built and checked simulated movements. Live raids and terrain pathfinding still need playtesting.
+
+## 0.20.8 (2026-12-13): Overheard words show as dots till you make them out (#3334)
+
+- **Overheard lines are muffled** (Dege's clip, 2026-12-12: a captives' camp where half a dozen speech bubbles filled
+  the screen). Words not said to you show over the speaker's head as "• • •" in the same bubble and colour, so you still
+  see who is talking to whom. A speaker's run of muffled lines is one row of dots.
+- **Ways to make them out** (`Earshot`, numbers are first guesses): walk within 4 blocks; sneak and stand still for a
+  second to hear to 8; sit on a cushion or any seat that isn't a mount to hear to 12. Shouts (lines ending in "!")
+  carry to 16. A line once made out stays readable.
+- **Beg pardon**: the hail wheel's Reply ring offers "Beg pardon?" on someone whose line you only saw as dots in the last
+  30 seconds. They say it again to you, plainly. After a talk, a Reply or a Beg pardon, that person's words are readable
+  at any distance for 2 minutes.
+- Words to you, MCA villagers' lines (sent to you alone), other players' words and the talk box are never muffled.
+- Beg pardon is client side: others near don't see your "Beg pardon?" and the server doesn't know you asked.
+- Classes: `Earshot` (new), `SpeechBubbles`, `HailsClient`, `JaymosKingdomsClient`; lang part `earshot.json`.
+- Not built locally (this cloud session can't reach maven.fabricmc.net; the PR checks build it). Not played.
+
+## 0.20.9 (2026-12-13): questioning: the questions for a held stranger, and the hold ends with the talk (#3335)
+
+- **Questions for strangers**: holding someone you haven't been introduced to for questioning (Quiet Word's choke hold on a camp guard, say) opened their stranger page, Friendly / Introduce / Confront, instead of the questions. The questions now come up with the screen (`McaBridge#openQuestioning`), whoever they are, and their opening line is kept so the screen asking again shows the same words (`Questioning#opening`).
+- **Only the questions while held**: any other answer picked on their menu while you hold them is refused and the questions are put back up (`McaDialogueMixin`).
+- **No more stuck in the hold**: once the questioning's talk is shut for a second (Esc, Leave, or broken off), the hold ends and they're let go, as use does (`Questioning#tick`). Before, leaving the talk kept you rooted under the execution camera's bars for up to a minute.
+- Not built here (the cloud session can't reach maven.fabricmc.net; the PR checks build it); not played.
+
+## 0.20.10 (2026-12-13): NPCs see wider, call more friends, duck near misses, react to uproar; gunmen aim by distance and hold fire for friends (#3340)
+
+- **Aim** (Dege, 2026-12-13, after TaCZ Simple Enemy: ideas only, our own code): a guard's handgonne, arquebus or musket ball, and a folk musketeer's, strays less up close and more at the far end of the gun's reach, less the longer he has held his foe in sight (through his reload too), more while he walks and just after he's hurt. The Marksman's Steady Aim still applies on top. Bows and crossbows keep their own aim.
+- **Friends downrange**: a gunman won't fire while one his shot would spare (his own side, the villagers and golems he keeps, a creative player) stands between him and his foe; he waits for a clear line.
+- **Wider sight** (Dege: "illagers suffer with tactics too and cant see enemies very well"): every humanoid (illagers, the folk, MCA's villagers and guards, zombies and skeletons) now sees in a 180 degree cone, everything in front of it, up from 120. Outside it they still only hear, per Andy's cone ruling of 2026-11-23. Light, sneaking and the rest are unchanged. A guard's glimpse and a villager noticing a menace use the same cone.
+- **Squads**: a fighter that sees its foe now tells up to 5 of its side within 16 blocks (was 3 within 12).
+- **Near misses**: any shot (an arrow, a bolt, a ball, a bullet) that passes within 1.5 blocks of a shooter (folk, pillagers, skeletons, Hornkin, guards and camp villagers) without hitting it counts as being shot at, so they may go to cover.
+- **Uproar** (Dege: "firing a musket in a city for example should alert guards and scare villagers, same with loud monster noises or crashing block noises"): a gunshot (anyone's, a player's or an NPC's; 32 blocks, 8 for a suppressed TaCZ gun), a monster's roar (a sound at twice the usual volume, or any from a ravager, warden, ghast, wither, dragon, elder guardian, hoglin or zoglin, tag `jaymoskingdoms:loud_monsters`; 24 blocks) or a crash (a block a monster breaks, or a player tearing down 8 blocks within 2 seconds; 20 blocks) sends the villagers who hear it running to hide, as a blast does, and brings the realm's guards and MCA's village guards over to see. Guards, soldiers and anyone fighting stand their ground, and an enderman's quiet lift or a farmer at his crops is no crash.
+- `ShotSense`, `Uproar` (new), `EarlyGuns`, `Muskets`, `Senses`, `NpcEyes`, `RangedTactics`, `Hearing`, `Awareness`, `Frights`, `EntityVoiceMixin`. TaCZ gunshots already reach `Hearing` (suppressed ones less far), so nothing changed there.
+- Built by the PR checks only; not played.
+
+## 0.20.11 (2026-12-13): Townsfolk stop gathering on roofs: chimney fires and strolls keep to the ground (#3343)
+
+- **Chimney fires** (Dege, 2026-12-13: "too often i see groups on the roof of a building"): a house's or a hall's chimney is topped with a lit campfire, and the evening's fire and dance routines and the town's campfire gatherings took it for the town fire, so groups climbed onto roofs or stood under them. A fire now counts only when it stands on the town's ground: at least 3 of the 8 places round it are solid ground one can stand on (level with it, or a step up for a sunk fire pit), with no room underneath. Fire pits, camp fires on the green and the like still draw people; chimneys and fires on flat roofs don't.
+- **Strolls** aimed at the top block of a random point round the bell, which on a building was its roof. They now take open ground under the sky, trying up to 4 points, and skip the stroll if none is ground.
+- `Grounded` (new), `Routines`, `TownFiresides`.
+- Built by the PR checks only; not played.
+
+## 0.20.12 (2026-12-13): Spots: places kept in buildings for cooks, butchers, barkeeps, bards and anyone sitting down indoors (#3347)
+
+- **Spots** (Dege, 2026-12-13: "can i designate spots for this in each asset?"): a building can keep places for people. Each spot is one person's: where they stand or sit, what for (cook, barkeep, butcher, baker, smith, scribe, priest, bard, courtier, jester, seat, hearth) and which way they face. One person to a spot, so folk spread through a town's rooms instead of all heading for one block.
+- **Marking them**: in any building file (a pattern book, a library building, a structure-block save), put a structure block in DATA mode with the metadata `spot:<role>` or `spot:<role>:<facing>` (for example `spot:cook:north`) where the person's feet go. It's read with the file and never placed. Our own drawn buildings mark theirs in code: every table's two stools are seats; the cookhouse has two cooks at its smokers and one at the counter; each tavern has a barkeep behind the bar, a cook at the smoker and a bard's floor; each butcher's (shop, stall, shed, smokehouse) has the butcher at the chopping block; the smokehouse has a place by its fire.
+- **Found spots**: a building with none marked (a generated village's houses, another mod's) has its stools by tables and the places beside an indoor fire found and used as seats and hearths.
+- **Indoors of an evening** (Dege: "they could be filling the entire city's various interiors"): a grown villager who is free of an evening, or caught in the rain or snow in their free hours, now and then goes in and sits on a free seat or by an indoor fire within 24 blocks for a minute or two. They get up when something needs them, and before bed.
+- **Work**: a butcher, cleric (or another mod's priest), smith, librarian or cartographer, or baker walking to work goes to their trade's spot by their job site where the building marks one. A cook at an eatery goes to the cook's spot by the stove. A tavern's bard walks to the bard's floor before playing.
+- `Spots`, `SpotLife` (new), `Blueprint` (spots, read from DATA marks), `Buildings` (`Sketch.spot`, table seats, cookhouse and taverns), `JobHalls` (butchers), `CtovHalls`, `HordeTemplates`, `DntBuildings`, `TradeSigns` (spots kept), `WorkScenes`, `Meals`, `Bards`, `Routines`, `Cushions`.
+- Courtier and jester spots are read but not used yet: the great hall that marks them comes in the next patch.
+- Built by the PR checks only; not played.
+
+## 0.20.13 (2026-12-13): Buildings by the 5x5 method: a tavern with a back kitchen and a butcher's house with real rooms (#3352)
+
+- **The 5x5 method** (Dege, 2026-12-13, from a building video: "divide your building's footprint into sections of 5x5 blocks", outline with pillars first, stack and join the cubes, "easily add extensions"): a new way of drawing town buildings on a grid, a post every 4 blocks and a storey every 4. A building is cells, each a room or part of one. It goes up in the video's order: floors, posts and beams, walls between the posts (a window in each outside bay, a doorway between rooms), a gable over the top storey, a flat roof over a one-storey wing, then each room's furnishings and the spots its people use.
+- **Tavern** (13 x 13, two storeys, sometimes a store-room wing to 17 x 13): a taproom with tables, a hearth to sit by, and the bard's floor. Behind it are a bar with its barkeep, a kitchen with its cook at the smoker, and a ladder. Upstairs is a hall with a table and the stores, with five bedrooms off it.
+- **Butcher's house** (9 x 9, two storeys, sometimes a smoke-room wing to 13 x 9): a shop with the butcher behind the counter, a butchery with the block, the smoker and hooks, and a ladder up to the butcher's bedroom and store.
+- Mixed in with the old designs (Dege: "mix both"): from now on about half of a town's new taverns and butcher's shops are drawn this way, unless Dungeons and Taverns, CTOV or a pattern book already took that try. Standing buildings and ones under way keep their look. The tavern stays a tea house among the cherry trees.
+- `Modules` (new), `Buildings` (tavern and trade halls draw it when marked), `Planner` (marks the variant), `JobHalls` (`hook` shared).
+- Built by the PR checks only; not played.
+
+## 0.20.14 (2026-12-13): Gas lamps in the steam towns (#3356)
+
+- New block: the Gas Lamp, a blackened iron post with a glass lamp on top. It lights itself at dusk and goes out at dawn, each lamp on its own, so a street comes alight over a minute or two. It needs no fuel.
+- New steam towns line their streets with gas lamps, down both sides in turn, wherever the buildings leave room.
+- Craft one from a lantern over an iron ingot over polished blackstone.
+
+Built in CI; not played.
+
+## 0.20.15 (2026-12-13): Smiths fit brass implants for coin; Steady Nerves perk (#3353)
+
+- **Smiths fit parts**: an armourer, toolsmith or weaponsmith within 6 blocks fits, takes out and refinishes Jaymo's Powers' brass implants for coin, in the coin of the place (silver: 10 to fit, 4 to take out, 3 to refinish). Their Interact page has **Fit Parts**, which opens the fitting menu; sitting in a fitting chair or lying in a bed with a smith near opens it too.
+- **Steady Nerves** (Tinkerer tree, level 16, after Implant, 2 ranks): 2 more strain a rank before gear fever.
+- **Implant** perk text now says it also fits brass parts for free.
+- Classes: `tinker.ImplantFitting` (Powers calls `fitter`, `price`, `fee`, `nerves`), `InteractActions` (Fit Parts), `trees.TinkererTree`.
+- Built in CI; not played.
+
+## 0.20.16 (2026-12-13): Brass eyepiece on the skill bar (#3346)
+
+- The skill bar's Brass Eyepiece spell (`move_eyepiece`) for Powers' brass eyepiece implant: lowers or raises the lens. Its icon and lines.
+- Built in CI; not played.
+
+## 0.20.17 (2026-12-13): Whether your hair is tied, for the ] wheel's Tie hair and Untie hair (#3357)
+
+- Powers' ] wheel now reads Untie hair while your hair is tied (Andy: "While your hair is tied, the option should say untie, and vice versa"). Kingdoms keeps whether a player's hair is tied beside the hair itself (`HairGrowth.TIED`, saved, synced to that player) each time it is shown, and the wheel's gesture ties it with a hair tie from your pack (`HairGrowth#tieByGesture`: a ponytail, a bun if sneaking) or takes the ties out (`HairGrowth#untie`, the comb's).
+- New line: "You need a hair tie to tie your hair back." (`hair-salon.json`).
+- Built by the PR checks only; not played.

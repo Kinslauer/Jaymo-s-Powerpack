@@ -12,7 +12,7 @@ import java.util.Set;
 /**
  * The Workshop's right (the Tinkerer's column; the bench in the middle is in {@link MarksmanTree}): Spare Hands, Contraption
  * (rank 2 is Educated Guess), Dismantle, the Iron Pup and what it grows into at 18 (Iron Defender or Iron Hound), Imitation at
- * the top. The craftsman's eye (the world tiers opened by level) costs no points ({@link TinkerPerks#eye}).
+ * the top; Implant, and Steady Nerves after it. The craftsman's eye (the world tiers opened by level) costs no points ({@link TinkerPerks#eye}).
  */
 final class TinkererTree {
 	private TinkererTree() {
@@ -29,6 +29,8 @@ final class TinkererTree {
 		ClassTrees.add(TinkerPerks.IMITATION, tinkerer, 1, 3, 22, 5, 4, List.of(), List.of());
 		// (Andy, 2026-12-07) the Reactor Implant: put one in, your own or another's
 		ClassTrees.add(TinkerPerks.IMPLANT, tinkerer, 1, 3, 15, 3, 4, List.of(), List.of());
+		// (Dege's implant picks, 2026-12-13) Steady Nerves: more brass parts before gear fever
+		ClassTrees.add(com.jaymoskingdoms.tinker.ImplantFitting.NERVES, tinkerer, 2, 2, 16, 5, 3, List.of(TinkerPerks.IMPLANT), List.of());
 		// patch 8: the extras
 		ClassTrees.add(WarExtras.CLOCK, tinkerer, 1, 2, 8, 1, 3, List.of(), List.of(WarExtras.SCRAP));
 		ClassTrees.add(WarExtras.SCRAP, tinkerer, 1, 2, 8, 2, 3, List.of(), List.of(WarExtras.CLOCK));

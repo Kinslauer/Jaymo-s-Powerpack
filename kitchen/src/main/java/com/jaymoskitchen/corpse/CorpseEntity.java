@@ -2870,8 +2870,7 @@ public class CorpseEntity extends Entity {
 	/**
 	 * Vanilla+ (no body menu; Andy, 2026-12-12: "a single tap right click should drag whatever corpse"). A right-click of an
 	 * empty hand on it let go before it became a hold (from the client's {@code LootGesture}, the moment it's let go, or
-	 * {@link #tickPress} after): it's taken hold of at once, dragged (a small one up by the neck). A grown small bird they
-	 * could eat raw is eaten instead ({@link RawEating}), as the tap did before. The press is spent.
+	 * {@link #tickPress} after): it's taken hold of at once, dragged (a small one up by the neck). The press is spent.
 	 */
 	public void tapTake(Player player) {
 		if (!(level() instanceof ServerLevel level) || menuPresent || isRemoved() || !player.isAlive() || player.isSpectator()) {
@@ -2883,10 +2882,6 @@ public class CorpseEntity extends Entity {
 		if (grabCooldown > 0 || !player.getMainHandItem().isEmpty() || carrier() != null || dragger() != null || hook() != null
 			|| isPassenger() || carriedBy(player) != null || draggedBy(player) != null || Wear.fading(wear()) || ashen()
 			|| isOnFire() && burns() || !player.isWithinEntityInteractionRange(this, 1.0)) {
-			return;
-		}
-		if (player instanceof net.minecraft.server.level.ServerPlayer eater && RawEating.offered(eater, this)) {
-			RawEating.tapStart(eater, this);
 			return;
 		}
 		if (isHeavy()) {
@@ -3364,9 +3359,7 @@ public class CorpseEntity extends Entity {
 		}
 		switch (kind) {
 			case ANIMAL -> {
-				// (Andy, 2026-12-11) without Jaymo's Powers' menu, a tap on a carcass you could eat starts eating it raw
-				if (Hanging.use(this, level, player, ItemStack.EMPTY) == null
-					&& !(!menuPresent && player instanceof net.minecraft.server.level.ServerPlayer eater && RawEating.tapStart(eater, this))) {
+				if (Hanging.use(this, level, player, ItemStack.EMPTY) == null) {
 					player.sendOverlayMessage(Component.translatable(tooBigToLift() ? "message.jaymoskitchen.corpse.too_big" : "message.jaymoskitchen.corpse.lift_hint"));
 				}
 			}
@@ -4741,11 +4734,6 @@ public class CorpseEntity extends Entity {
 		return bites;
 	}
 
-	/** The bites start over (a player eating it raw has finished a piece off its trunk, with no part torn off: {@link RawEating}). */
-	void resetBites() {
-		bites = 0;
-	}
-
 	void eatPart(ServerLevel level, int part) {
 		if (part == GUTS) {
 			// (the guts it didn't finish fall out first, while there's anything soft left to throw)
@@ -4766,15 +4754,10 @@ public class CorpseEntity extends Entity {
 	 * body is gone. Returns the dropped meat.
 	 */
 	List<net.minecraft.world.entity.item.ItemEntity> tearApart(ServerLevel level) {
-		return tearApart(level, true);
-	}
-
-	/** {@link #tearApart}; {@code flesh}: with a little rotten flesh left of a body with no meat in it (not once a player's eaten it all). */
-	List<net.minecraft.world.entity.item.ItemEntity> tearApart(ServerLevel level, boolean flesh) {
 		List<net.minecraft.world.entity.item.ItemEntity> meat = new ArrayList<>();
 		List<ItemStack> spill = new ArrayList<>(loot);
 		loot.clear();
-		if (flesh && spill.stream().noneMatch(stack -> stack.has(DataComponents.FOOD))) {
+		if (spill.stream().noneMatch(stack -> stack.has(DataComponents.FOOD))) {
 			// nothing that was meat to a person: the flesh itself, then
 			spill.add(new ItemStack(Items.ROTTEN_FLESH, 1 + random.nextInt(2)));
 		}

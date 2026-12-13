@@ -94,8 +94,10 @@ public final class ParryPose {
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
 		if (entity instanceof net.minecraft.world.entity.player.Player player && FieryCombatClient.overrides(player)) {
 			state.setData(KEY, null);
+			state.setData(FieryCombatClient.SHOWN, Boolean.TRUE);
 			return;
 		}
+		state.setData(FieryCombatClient.SHOWN, null);
 		state.setData(KEY, parry(entity, partialTicks));
 	}
 
@@ -132,7 +134,7 @@ public final class ParryPose {
 			return;
 		}
 		PoseBlend.Track track = BLEND.track(id, on, 0.0F, SPEED);
-		if (track == null) {
+		if (track == null || SwingElbows.attacking(state)) {
 			return;
 		}
 		if (!on) {

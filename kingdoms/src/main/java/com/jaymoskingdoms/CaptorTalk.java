@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -22,6 +23,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -128,6 +130,39 @@ final class CaptorTalk {
 
 	static void register() {
 		ServerTickEvents.END_SERVER_TICK.register(CaptorTalk::tick);
+		// Take the click before a camp guard can open MCA's introductions, gifts and trade.
+		UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+			if (!(player instanceof ServerPlayer sp) || sp.isSpectator() || !(entity instanceof Mob mob)) {
+				return InteractionResult.PASS;
+			}
+			boolean held = holds(sp, mob);
+			if (held && !Temperaments.humanoid(mob) && !RaisedPeoples.hailable(mob)) {
+				return InteractionResult.PASS;
+			}
+			if (!held && (!(mob instanceof ScalebaneArcher) || !sp.getMainHandItem().isEmpty() || Captives.bound(mob))) {
+				return InteractionResult.PASS;
+			}
+			if (hand == InteractionHand.MAIN_HAND && !TalkBusy.armed(sp) && !Engaged.with(mob, sp) && !Downed.isDowned(sp)) {
+				List<Menus.Choice> choices = new ArrayList<>();
+				long[] can = Hails.sayable(sp, mob);
+				if (can != null) {
+					for (Hails.Act act : Hails.Act.values()) {
+						if (act.in(can[0], can[1]) && (held || act == Hails.Act.GREET || act == Hails.Act.DEFUSE)) {
+							choices.add(Menus.Choice.of(Component.translatable("hail.jaymoskingdoms.act." + act.key()),
+								p -> {
+									if (held == holds(p, mob) && !Engaged.with(mob, p)) {
+										Hails.fromMenu(p, mob, act);
+									}
+								}));
+						}
+					}
+				}
+				if (!choices.isEmpty()) {
+					Menus.ask(sp, mob, words(sp.level(), mob, held ? "guard" : "sellsword"), choices);
+				}
+			}
+			return InteractionResult.SUCCESS;
+		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			BEGGED.clear();
 			LOOKING.clear();
@@ -138,10 +173,24 @@ final class CaptorTalk {
 
 	// ---- what can be said -------------------------------------------------------------------------------------------
 
+	/** A hired bow answers for the camp paying them, never for another camp or after going rogue. */
+	static boolean holds(ServerPlayer player, Mob mob) {
+		if (!StoryHard.shackled(player) || Captives.bound(mob)) {
+			return false;
+		}
+		int camp = StoryHard.shackleCamp(player);
+		return mob instanceof ScalebaneArcher bow ? camp >= 0 && bow.camp() == camp : CaptiveConduct.captor(mob, camp);
+	}
+
+	static long[] options(ServerPlayer player, Mob mob) {
+		long requests = acts(player, mob);
+		long questions = requests == 0 ? 0 : Hails.Act.ASK_RULES.hiBit() | Hails.Act.ASK_GEAR.hiBit();
+		return new long[] { requests | (Gags.gagged(player) ? 0 : Hails.Act.HELP.bit()), questions };
+	}
+
 	/** What a captive {@code player} can say to {@code mob} as one of those holding them ({@link Hails.Act#bit}s); 0 if not. */
 	static long acts(ServerPlayer player, Mob mob) {
-		if (!StoryHard.shackled(player) || Gags.gagged(player) || Captives.bound(mob) || mob.isBaby()
-			|| !CaptiveConduct.captor(mob, StoryHard.shackleCamp(player)) || CaptiveConduct.doomed(player)) {
+		if (!holds(player, mob) || Gags.gagged(player) || mob.isBaby() || CaptiveConduct.doomed(player)) {
 			return 0;
 		}
 		return Hails.Act.BEG_WATER.bit() | Hails.Act.BEG_FOOD.bit() | Hails.Act.BRIBE.bit();
@@ -157,6 +206,8 @@ final class CaptorTalk {
 			case BEG_WATER -> beg(level, player, captor, false);
 			case BEG_FOOD -> beg(level, player, captor, true);
 			case BRIBE -> bargain(level, player, captor);
+			case ASK_RULES, ASK_GEAR -> say(level, captor, player,
+				(captor instanceof ScalebaneArcher ? "bow." : "") + act.key(), Speech.WHITE);
 			default -> {
 			}
 		}

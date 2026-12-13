@@ -112,8 +112,11 @@ final class Buildings {
 		// (0.5.27) only a wealthy kingdom with room to spare builds a tavern ({@link Planner#eligible})
 		Blueprint.register(FactionType.KINGDOM, new Blueprint.Entry("tavern",
 			// (0.7.629) Dungeons and Taverns' own tavern house when it's installed and the variant's marked ({@link DntBuildings})
-			(level, faction, variant) -> DntBuildings.draw(level, faction, variant, "tavern",
-				() -> tavern(Kit.of(level, faction, variant, variant), Planner.size(faction))), 1, 26));
+			(level, faction, variant) -> DntBuildings.draw(level, faction, variant, "tavern", () -> {
+				// (or one by the 5x5 method, when the variant's marked for it: Modules)
+				Blueprint modular = Modules.draw(level, faction, variant, "tavern");
+				return modular != null ? modular : tavern(Kit.of(level, faction, variant, variant), Planner.size(faction));
+			}), 1, 26));
 		if (DntBuildings.loaded()) {
 			// (0.7.629) buildings only Dungeons and Taverns draws
 			for (FactionType type : new FactionType[] {FactionType.KINGDOM, FactionType.FIEFDOM}) {
@@ -203,8 +206,11 @@ final class Buildings {
 	 * ({@link CtovHalls}), else ours.
 	 */
 	static void hall(FactionType type, String id, Design design, int max, int minSize) {
-		Blueprint.register(type, new Blueprint.Entry(id, (level, faction, variant) -> DntBuildings.draw(level, faction, variant, id,
-			() -> CtovHalls.draw(level, faction, variant, id, design)), max, minSize));
+		Blueprint.register(type, new Blueprint.Entry(id, (level, faction, variant) -> DntBuildings.draw(level, faction, variant, id, () -> {
+			// (or one by the 5x5 method, when the variant's marked for it: Modules)
+			Blueprint modular = Modules.draw(level, faction, variant, id);
+			return modular != null ? modular : CtovHalls.draw(level, faction, variant, id, design);
+		}), max, minSize));
 	}
 
 	/** A piece of the town's defences: one look for the whole settlement (so they join up), its own details. */
@@ -1036,6 +1042,9 @@ final class Buildings {
 		s.set(x, y + 1, z, k.plate());
 		for (int side : new int[] {-1, 1}) {
 			s.set(ew ? x + side : x, y, ew ? z : z + side, k.p.woodSlab());
+			// (each stool a seat, facing the table: Spots)
+			Direction toTable = ew ? side < 0 ? Direction.EAST : Direction.WEST : side < 0 ? Direction.SOUTH : Direction.NORTH;
+			s.spot(ew ? x + side : x, y, ew ? z : z + side, "seat", toTable);
 		}
 	}
 
@@ -1090,6 +1099,10 @@ final class Buildings {
 		s.set(4, 3, 4, Sketch.hanging(Blocks.LANTERN));
 		table(s, k, 2, 1, 1, true);
 		table(s, k, 6, 1, 1, true);
+		// (Spots) the cooks at the smokers, one at the counter to serve
+		s.spot(2, 1, 4, "cook", Direction.SOUTH);
+		s.spot(6, 1, 4, "cook", Direction.SOUTH);
+		s.spot(4, 1, 4, "barkeep", Direction.NORTH);
 		return s.done();
 	}
 
@@ -1135,6 +1148,10 @@ final class Buildings {
 		table(s, k, 7, 1, 5, true);
 		s.set(9, 1, 7, Sketch.facing(Blocks.SMOKER, Direction.WEST));
 		chimney(s, k, 9, 7, 2, 12);
+		// (Spots) the barkeep behind the bar, the cook at the smoker, the bard's floor
+		s.spot(2, 1, 6, "barkeep", Direction.NORTH);
+		s.spot(8, 1, 7, "cook", Direction.EAST);
+		s.spot(5, 1, 4, "bard", Direction.NORTH);
 		for (int y = 1; y <= 5; y++) {
 			s.set(1, y, 1, Sketch.facing(Blocks.LADDER, Direction.EAST));
 		}
@@ -1205,6 +1222,10 @@ final class Buildings {
 		s.set(1, 1, 8, p.wall());
 		s.set(1, 1, 7, Sketch.facing(Blocks.SMOKER, Direction.EAST));
 		chimney(s, k, 1, 7, 2, 8);
+		// (Spots) the barkeep behind the bar, the cook at the smoker, the bard's floor
+		s.spot(10, 1, 6, "barkeep", Direction.WEST);
+		s.spot(2, 1, 7, "cook", Direction.WEST);
+		s.spot(7, 1, 8, "bard", Direction.NORTH);
 		table(s, k, 4, 1, 5, true);
 		table(s, k, 4, 1, 8, true);
 		table(s, k, 7, 1, 5, false);
@@ -1262,6 +1283,10 @@ final class Buildings {
 		table(s, k, 6, 1, 3, false);
 		s.set(1, 1, 5, Sketch.facing(Blocks.SMOKER, Direction.EAST));
 		chimney(s, k, 1, 5, 2, 11);
+		// (Spots) the barkeep behind the bar, the cook at the smoker, the bard's floor
+		s.spot(2, 1, 8, "barkeep", Direction.NORTH);
+		s.spot(2, 1, 5, "cook", Direction.WEST);
+		s.spot(5, 1, 6, "bard", Direction.NORTH);
 		for (int y = 1; y <= 5; y++) {
 			s.set(7, y, 9, Sketch.facing(Blocks.LADDER, Direction.WEST));
 		}
@@ -1846,6 +1871,7 @@ final class Buildings {
 		private final String id;
 		private final int w, d, h;
 		private final Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
+		private final Map<BlockPos, Blueprint.Spot> spots = new LinkedHashMap<>();
 
 		/** {@code h} is how high it may reach; the blueprint's height is what it really reaches. */
 		Sketch(String id, int w, int d, int h) {
@@ -1862,6 +1888,18 @@ final class Buildings {
 			BlockPos at = new BlockPos(x, y, z);
 			this.blocks.remove(at);
 			this.blocks.put(at, state);
+		}
+
+		/**
+		 * A spot kept for someone ({@link Spots}): {@code role} one of {@link Spots#ROLES}, standing with their feet at x, y, z,
+		 * facing {@code facing} (null: any). A later spot at the same place replaces it.
+		 */
+		void spot(int x, int y, int z, String role, @Nullable Direction facing) {
+			if (x < 0 || x >= this.w || z < 0 || z >= this.d || y < 0 || y >= this.h || !Spots.ROLES.contains(role)) {
+				return;
+			}
+			BlockPos at = new BlockPos(x, y, z);
+			this.spots.put(at, new Blueprint.Spot(at, role, facing));
 		}
 
 		void door(int x, int y, int z, Direction facing, Block door) {
@@ -2015,7 +2053,7 @@ final class Buildings {
 				high = Math.max(high, e.getKey().getY() + 1);
 			}
 			out.sort(Comparator.comparingInt(pl -> pl.offset().getY()));
-			return new Blueprint(this.id, this.w, this.d, high, List.copyOf(out));
+			return new Blueprint(this.id, this.w, this.d, high, List.copyOf(out), List.copyOf(this.spots.values()));
 		}
 	}
 }

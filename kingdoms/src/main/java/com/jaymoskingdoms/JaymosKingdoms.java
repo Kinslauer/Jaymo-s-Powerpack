@@ -61,6 +61,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		ReachCheck.register();
 		HearthFurniture.register();
 		HearthWork.register();
+		Spots.register();
+		SpotLife.register();
 		HearthDays.register();
 		StructuresModSites.register();
 		McaCompat.register();
@@ -451,6 +453,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy 2026-12-09) an NPC's open topic with you: the talk follows it
 		OpenTopics.register();
 		IntroTones.register();
+		// a questioning whose talk was shut lets them go (the hold ends with the talk)
+		Questioning.register();
 		// (Andy, 2026-12-07) asking where to sleep, and a host's leave to sleep under their roof
 		Lodging.register();
 		// (Andy's Fable picks, wave 2: social life) what people like, the crowd at an expression, admirers, a hand held,
@@ -1366,6 +1370,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		SkyFerries.register();
 		// the steam towns, their stalls and their airships (after SkyFerries: the airships chain its sky helm)
 		SteamTowns.register();
+		// the steam towns' gas lamps, lit at dusk
+		GasLamps.register();
 		SteamTrades.register();
 		SteamHarnesses.register();
 		SteamAirships.register();

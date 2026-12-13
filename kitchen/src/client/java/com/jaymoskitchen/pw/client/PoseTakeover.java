@@ -11,8 +11,8 @@ import net.minecraft.world.entity.Entity;
  * Which of our poses is on a body, in Kitchen's port of Powers' PoseTakeover: the combat's stances (the armed hold, the
  * guard, the attention stance) give way to every other pose Kitchen draws (the freerun's, the ledge, a mount climb, a
  * stagger or bash, Kitchen's ragdolls and corpse carries), and a mob's id rides on its render state so the stances can
- * find the mob behind it. Powers' version also pauses Entity Model Features for posed bodies; Kitchen doesn't build
- * against it, so that part stays in Powers.
+ * find the mob behind it. A player under one of them has Entity Model Features paused, as in Powers' version (by
+ * reflection here: {@link EmfHold}), so Fresh Animations doesn't lay its own arms back over ours.
  */
 public final class PoseTakeover {
 	/** A mob's entity id on its render state (set for every non-player as it's extracted). */
@@ -68,6 +68,24 @@ public final class PoseTakeover {
 	private static boolean aims(HumanoidModel.ArmPose pose) {
 		return pose == HumanoidModel.ArmPose.BOW_AND_ARROW || pose == HumanoidModel.ArmPose.CROSSBOW_CHARGE
 			|| pose == HumanoidModel.ArmPose.CROSSBOW_HOLD || pose == HumanoidModel.ArmPose.THROW_TRIDENT;
+	}
+
+	/**
+	 * One of our poses or clips is on a player, the fighting stances and guard included: a weapon's guard (ParryPose), the
+	 * armed stance (ArmedPose), standing to attention, a stance, guard, swing, parry or roll clip playing on the body
+	 * (FieryCombatClient#SHOWN), or any pose the stances give way to ({@link #posedOtherwise}).
+	 */
+	public static boolean posed(AvatarRenderState s) {
+		return posedOtherwise(s) || s.getData(com.jaymoskitchen.pw.client.combat.ParryPose.KEY) != null
+			|| com.jaymoskitchen.pw.client.combat.ArmedPose.on(s) || com.jaymoskitchen.pw.client.combat.AttentionPose.on(s)
+			|| Boolean.TRUE.equals(s.getData(com.jaymoskitchen.pw.client.combat.FieryCombatClient.SHOWN));
+	}
+
+	/** From LivingEntityRenderer.submit, before the player is animated and drawn: Entity Model Features paused while {@link #posed}. */
+	public static void beginDraw(LivingEntityRenderState state) {
+		if (state instanceof AvatarRenderState avatar) {
+			EmfHold.hold(avatar.id, posed(avatar));
+		}
 	}
 
 	/** One of our poses other than the fighting stances is on a player: the stances give way to it. */

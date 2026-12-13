@@ -101,6 +101,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		AfkCinematicFishing.init();
 		com.jaymospowers.client.bits.Mentions.init();
 		com.jaymospowers.client.bits.ItemShareClient.init();
+		com.jaymospowers.client.bits.TooltipInspect.init();
 		com.jaymospowers.client.bits.PullApartClient.init();
 		com.jaymospowers.client.bits.BurningBodies.init();
 		// the Verdant World's sky: the blue giant and its ring
@@ -157,6 +158,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.wounds.DressingsLayer.register();
 		com.jaymospowers.client.armory.LodgedLayer.register();
 		com.jaymospowers.client.wounds.ProstheticLayer.register();
+		// brass implants: the fitting menu, and the parts drawn on the body
+		com.jaymospowers.client.implant.ImplantClient.register();
 		// (0.18.71) a bolas' cord on a tripped body's legs
 		com.jaymospowers.client.wounds.TrippedPose.register();
 		com.jaymospowers.client.finisher.FinisherPose.register();

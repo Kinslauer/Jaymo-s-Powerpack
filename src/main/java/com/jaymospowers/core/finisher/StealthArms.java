@@ -74,6 +74,11 @@ public final class StealthArms {
 	private StealthArms() {
 	}
 
+	/** The family of what {@code player} kills with: spring blades out of an empty hand's arm are a dagger's ({@code implant.SpringBlades}). */
+	public static Family family(net.minecraft.world.entity.player.Player player) {
+		return com.jaymospowers.implant.SpringBlades.out(player) ? Family.DAGGER : family(player.getMainHandItem());
+	}
+
 	/** The family {@code stack} belongs to (an empty hand's are the hands). */
 	public static Family family(ItemStack stack) {
 		if (stack.isEmpty()) {
