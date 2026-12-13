@@ -128,6 +128,13 @@ public final class HighSkyClient {
 	 */
 	static final double CLOUD_DRIFT = Math.PI * 2.0 / 48000.0, CLOUD_CHANGE = 0.00025, CLOUD_SCALE = 3.2;
 	static final float CLOUD_EDGE = 0.09F;
+	/**
+	 * Home's sunset band from deep space (Dege's picks): along the line from day to night the land, its clouds and its air
+	 * glow take this colour, this strongly at most, across this wide a band (the sun's height there, either side).
+	 */
+	static final int SUNSET_RGB = 0xFF8A4A;
+	static final float SUNSET_MOST = 0.55F;
+	static final double SUNSET_WIDE = 0.16;
 
 	static final Identifier ATLAS = JaymosPowers.id("textures/environment/high_sky.png");
 	/** The atlas's plain white cell (u, v of its middle). */
@@ -479,6 +486,13 @@ public final class HighSkyClient {
 		return litFacing(normal.scale(1.0 / length));
 	}
 
+	/** {@code rgb} on the part of home facing {@code facing}, warmed by the sunset where the day meets the night. */
+	private static int sunset(int rgb, Vec3 facing) {
+		double sun = facing.dot(DEEP_SUN);
+		float band = (float) Mth.clamp(1.0 - Math.abs(sun + SUNSET_WIDE * 0.25) / SUNSET_WIDE, 0.0, 1.0);
+		return band <= 0.0F ? rgb : mix(rgb, SUNSET_RGB, band * band * SUNSET_MOST);
+	}
+
 	/** The light on the part of a world in deep space that faces {@code facing} (a unit vector out from its middle). */
 	private static float litFacing(Vec3 facing) {
 		return (float) Mth.clamp((facing.dot(DEEP_SUN) + TWILIGHT) / (2.0 * TWILIGHT), 0.0, 1.0);
@@ -538,7 +552,7 @@ public final class HighSkyClient {
 				double length = normal.length();
 				Vec3 facing = length < 1.0E-6 ? disc.n().scale(-1.0) : normal.scale(1.0 / length);
 				at[r][g] = onPlane(disc.n(), disc.side(), disc.up(), a, b, disc.at());
-				colour[r][g] = alpha << 24 | mix(NIGHT_SIDE, 0xFFFFFF, litFacing(facing));
+				colour[r][g] = alpha << 24 | sunset(mix(NIGHT_SIDE, 0xFFFFFF, litFacing(facing)), facing);
 				uv[r][g] = HomeMapClient.uv(facing);
 				under[r][g] = facing.y < 0.0;
 			}
@@ -621,7 +635,7 @@ public final class HighSkyClient {
 				float thick = Mth.clamp((n - from) / Math.max(to - from, 1.0E-3F), 0.0F, 1.0F);
 				thick = thick * thick * (3.0F - 2.0F * thick);
 				at[r][g] = onPlane(disc.n(), disc.side(), disc.up(), a, b, disc.at() - 0.25F);
-				colour[r][g] = Math.round(alpha * 0.9F * thick) << 24 | mix(NIGHT_SIDE, 0xFFFFFF, litFacing(facing));
+				colour[r][g] = Math.round(alpha * 0.9F * thick) << 24 | sunset(mix(NIGHT_SIDE, 0xFFFFFF, litFacing(facing)), facing);
 			}
 		}
 		for (int r = 0; r < LAND_RINGS; r++) {
@@ -705,16 +719,17 @@ public final class HighSkyClient {
 	private static void halo(VertexConsumer buffer, PoseStack.Pose pose, Vec3 n, Vec3 side, Vec3 up, double half, float at, int alpha) {
 		int segments = 48;
 		double in = Math.tan(half * 0.97), out = Math.tan(Math.min(half * (1.0 + HOME_AIR * 2.0), Math.toRadians(88.0)));
-		int inner = (alpha * 3 / 4) << 24 | HAZE, outer = HAZE;
-		// a little nearer than the world itself, so its inner edge lies over the rim
+		int glow = (alpha * 3 / 4) << 24;
+		// a little nearer than the world itself, so its inner edge lies over the rim; warmed where the rim crosses home's sunset
 		for (int g = 0; g < segments; g++) {
 			double t0 = Math.PI * 2.0 * g / segments, t1 = Math.PI * 2.0 * (g + 1) / segments;
 			double c0 = Math.cos(t0), s0 = Math.sin(t0), c1 = Math.cos(t1), s1 = Math.sin(t1);
+			int rim0 = sunset(HAZE, side.scale(c0).add(up.scale(s0))), rim1 = sunset(HAZE, side.scale(c1).add(up.scale(s1)));
 			quad(buffer, pose,
-				onPlane(n, side, up, c0 * in, s0 * in, at), inner, WHITE_U, WHITE_V,
-				onPlane(n, side, up, c1 * in, s1 * in, at), inner, WHITE_U, WHITE_V,
-				onPlane(n, side, up, c1 * out, s1 * out, at), outer, WHITE_U, WHITE_V,
-				onPlane(n, side, up, c0 * out, s0 * out, at), outer, WHITE_U, WHITE_V);
+				onPlane(n, side, up, c0 * in, s0 * in, at), glow | rim0, WHITE_U, WHITE_V,
+				onPlane(n, side, up, c1 * in, s1 * in, at), glow | rim1, WHITE_U, WHITE_V,
+				onPlane(n, side, up, c1 * out, s1 * out, at), rim1, WHITE_U, WHITE_V,
+				onPlane(n, side, up, c0 * out, s0 * out, at), rim0, WHITE_U, WHITE_V);
 		}
 	}
 
