@@ -3,6 +3,7 @@ package com.jaymoskitchen.pw.mixin;
 import com.jaymoskitchen.pw.combat.ClashFx;
 import com.jaymoskitchen.pw.combat.Guard;
 import com.jaymoskitchen.pw.combat.GuardStances;
+import com.jaymoskitchen.pw.combat.IncomingBlows;
 import com.jaymoskitchen.pw.combat.ShieldCraft;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -21,7 +22,7 @@ import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** A raised guard on a line of its own stops all of a blow on that line and little of one on the line it leaves open ({@link GuardStances#blocked}). */
+/** A raised guard on a line of its own stops all of a blow on that line and little of one on the line it leaves open ({@link GuardStances#blocked}); the incoming-blow cue is told how it went. */
 @Mixin(LivingEntity.class)
 abstract class GuardStanceBlockMixin {
 	@Shadow
@@ -48,11 +49,15 @@ abstract class GuardStanceBlockMixin {
 			Guard.repelShieldBlow(player, attacker, source);
 		}
 		ClashFx.blocked(player, level, source, struck, damage);
+		IncomingBlows.blocked(player, source, damage, damage);
 		return damage;
 	}
 
 	@ModifyReturnValue(method = "applyItemBlocking", at = @At("RETURN"))
 	private float jaymoskitchen$guardLine(float blocked, @Local(argsOnly = true) DamageSource source, @Local(argsOnly = true) float damage) {
-		return GuardStances.blocked((LivingEntity) (Object) this, source, damage, blocked);
+		float stopped = GuardStances.blocked((LivingEntity) (Object) this, source, damage, blocked);
+		// how the blow met the guard, for the incoming-blow cue
+		IncomingBlows.blocked((LivingEntity) (Object) this, source, damage, stopped);
+		return stopped;
 	}
 }

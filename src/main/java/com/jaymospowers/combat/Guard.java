@@ -151,6 +151,8 @@ public final class Guard {
 	public static final int PARRY_STUN = 12, PARRY_RIPOSTE_TICKS = 25;
 	/** (defence disciplines) A plain parry's feathers back. */
 	public static final int PARRY_REFUND = 2;
+	/** Feathers (halves) a shield block on its stance's line gives back ({@link #shieldMatched}). */
+	public static final int SHIELD_MATCH_REFUND = 2;
 	public static final double PARRY_SHOVE = 0.45;
 	public static final float PARRY_RIPOSTE = 1.25F;
 	/**
@@ -744,6 +746,8 @@ public final class Guard {
 			}
 			victim.stopUsingItem();
 			level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getEyeY() - 0.3, victim.getZ(), 6, 0.3, 0.2, 0.3, 0.15);
+			// the incoming-blow cue shows it got past
+			IncomingBlows.met(victim, source.getEntity(), IncomingBlows.PAST);
 		}
 		return true;
 	}
@@ -754,6 +758,19 @@ public final class Guard {
 		return from != null && source.getDirectEntity() != player
 			&& (source.getDirectEntity() != null || source.getEntity() != null || source.is(DamageTypeTags.IS_EXPLOSION))
 			&& inFront(player, from, 90.0);
+	}
+
+	/**
+	 * A shield met {@code source}'s blow from the front. Andy (2026-12-13): "Shields should block all lines and restore lost
+	 * resources for matching". It stops every line whole; on the line {@code player}'s stance covers it is true, and the
+	 * block takes no wear off the shield and gives back {@link #SHIELD_MATCH_REFUND} feathers (halves).
+	 */
+	public static boolean shieldMatched(ServerPlayer player, DamageSource source) {
+		if (GuardStances.stance(player) != GuardStances.line(player, source)) {
+			return false;
+		}
+		Feathers.refund(player, SHIELD_MATCH_REFUND);
+		return true;
 	}
 
 	public static void repelShieldBlow(ServerPlayer player, LivingEntity attacker, DamageSource source) {
@@ -864,6 +881,8 @@ public final class Guard {
 			raise.parried = true;
 		}
 		ServerPlayNetworking.send(player, new Parried(perfect));
+		// the incoming-blow cue shows the parry
+		IncomingBlows.met(player, attacker, perfect ? IncomingBlows.PERFECT : IncomingBlows.PARRIED);
 		PARRIED.invoker().parried(player, attacker, perfect);
 	}
 
