@@ -1370,6 +1370,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		SkyFerries.register();
 		// the steam towns, their stalls and their airships (after SkyFerries: the airships chain its sky helm)
 		SteamTowns.register();
+		// the steam towns' gas lamps, lit at dusk
+		GasLamps.register();
 		SteamTrades.register();
 		SteamHarnesses.register();
 		SteamAirships.register();
