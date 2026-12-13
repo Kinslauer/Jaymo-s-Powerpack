@@ -1190,6 +1190,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Masterless.register();
 		Menace.register();
 		TwinbladeSmiths.register();
+		ChromedFolk.register();
 		IronVeins.register();
 		Mourning.register();
 		com.jaymoskingdoms.forms.Rivals.register();
