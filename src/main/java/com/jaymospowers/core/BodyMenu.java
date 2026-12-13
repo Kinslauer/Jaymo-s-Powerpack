@@ -33,6 +33,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -159,6 +160,8 @@ public final class BodyMenu {
 
 	private static final List<Option> OPTIONS = new ArrayList<>();
 	private static final List<ThingOption> THING_OPTIONS = new ArrayList<>();
+	/** (Andy, 2026-12-13: "horses also need a menu, so you can Check their saddlebags or haul") A horse's rows ({@link Sling}). */
+	private static final List<ThingOption> HORSE_OPTIONS = new ArrayList<>();
 	/** What counts as a body that isn't living (said by Kitchen for its dead). */
 	private static final List<java.util.function.Predicate<Entity>> KINDS = new java.util.concurrent.CopyOnWriteArrayList<>();
 	/** Player → what they're doing from the menu. */
@@ -214,6 +217,27 @@ public final class BodyMenu {
 			REACHED.clear();
 		});
 		FabricLoaderShare.put();
+		// (Andy, 2026-12-13: "let them interact with the horse to haul them up, horses also need a menu, so you can Check
+		// their saddlebags or haul") a horse's own rows, the interact key's
+		addHorse("jaymospowers:haul_up", 10, Sling::offersHaulUp, (player, horse) -> {
+			Sling.heave(player, horse);
+			return false;
+		});
+		addHorse("jaymospowers:take_down", 20, Sling::offersTakeDown, (player, horse) -> {
+			Sling.liftOff(player, Sling.slungOn(horse));
+			return false;
+		});
+		addHorse("jaymospowers:saddlebags", 30, (player, horse) -> horse instanceof AbstractHorse h && h.isTamed()
+			&& (!h.isVehicle() || h.hasPassenger(player)), (player, horse) -> {
+				// (its own screen: Kitchen's saddlebags, a donkey's chest, the saddle and armour)
+				((AbstractHorse) horse).openCustomInventoryScreen(player);
+				return false;
+			});
+		addHorse("jaymospowers:ride", 40, (player, horse) -> horse instanceof AbstractHorse h && h.isTamed() && !h.isVehicle()
+			&& player.getAttached(Carry.CARRYING) == null && !player.isPassenger() && !Carry.isCarried(player), (player, horse) -> {
+				player.startRiding(horse);
+				return false;
+			});
 		// Powers' own: bring them round, roll them over, drag them, lift them, shake a faint awake, pull out a blade stuck in them
 		add("jaymospowers:revive", 10, (player, body) -> Downed.isDowned(body), Downed::reviveChosen);
 		// (Andy, 2026-12-09, his downed-rescue pick: "anyone can feed you") food or drink you carry, for a downed player
@@ -272,6 +296,17 @@ public final class BodyMenu {
 		THING_OPTIONS.sort(Comparator.comparingInt(ThingOption::order));
 	}
 
+	/** Adds a row to a horse's menu (any grown horse, donkey, mule, camel or llama: {@link Sling#slingable}). */
+	static void addHorse(String id, int order, BiPredicate<ServerPlayer, Entity> offered, BiPredicate<ServerPlayer, Entity> step) {
+		HORSE_OPTIONS.add(new ThingOption(id, order, offered, step));
+		HORSE_OPTIONS.sort(Comparator.comparingInt(ThingOption::order));
+	}
+
+	/** (Andy, 2026-12-13) A horse the menu is for, both sides: a grown one alive ({@link Sling#slingable}). */
+	public static boolean horse(Entity entity) {
+		return !entity.isRemoved() && Sling.slingable(entity);
+	}
+
 	/** (kept apart so the object share's raw types stay out of the rest) */
 	private static final class FabricLoaderShare {
 		@SuppressWarnings("unchecked")
@@ -307,6 +342,13 @@ public final class BodyMenu {
 	/** A use on an entity nobody else took. On a body, standing, it's swallowed and noted: a tap of it opens the menu. */
 	private static InteractionResult onUse(Player player, net.minecraft.world.level.Level level, InteractionHand hand, Entity entity,
 		net.minecraft.world.phys.@Nullable EntityHitResult hit) {
+		if (!level.isClientSide() && hand == InteractionHand.MAIN_HAND && !player.isShiftKeyDown() && player.getMainHandItem().isEmpty()
+			&& entity != player && !body(entity) && player instanceof ServerPlayer server && entity instanceof LivingEntity living
+			&& Carry.heldFast(living) && Carry.dragHeldFast(server, living)) {
+			// (Andy, 2026-12-13: "dragging netted or hogtied standing enemy mobs and players") someone netted on their feet is
+			// taken by the shoulder with a click of an empty hand (the server alone knows every net, so it's done here)
+			return InteractionResult.SUCCESS;
+		}
 		boolean thing = !body(entity) && thing(entity) && player.getMainHandItem().isEmpty() && !Carry.isCarrying(player);
 		if (hand != InteractionHand.MAIN_HAND || player.isShiftKeyDown() || player.isSpectator() || entity == player || !body(entity) && !thing
 			|| Downed.isDowned(player) || Carry.isCarried(player)) {
@@ -347,7 +389,7 @@ public final class BodyMenu {
 	/** The body {@code entityId} if {@code player} can reach it: a living one the menu is for, or a dead one ({@link #thing}). */
 	private static @Nullable Entity withinAny(ServerPlayer player, int entityId) {
 		Entity body = player.level().getEntity(entityId);
-		if (body == null || !(body instanceof LivingEntity living ? body(living) : thing(body)) || !player.isAlive() || Downed.isDowned(player)
+		if (body == null || !(body instanceof LivingEntity living ? body(living) || horse(living) : thing(body)) || !player.isAlive() || Downed.isDowned(player)
 			|| !player.isWithinEntityInteractionRange(body, REACH_SLACK)) {
 			return null;
 		}
@@ -356,7 +398,8 @@ public final class BodyMenu {
 
 	/**
 	 * A tap, if the click that came with it was one nobody else took. (Andy's picks, 2026-12-13: "a tap of right-click drags a
-	 * body") On someone downed it takes them by the shoulder and drags them; on a dead body being dragged it opens the menu.
+	 * body") On someone downed, or hogtied on their feet, it takes them by the shoulder and drags them; on a dead body being
+	 * dragged it opens the menu.
 	 * The menu itself is the interact key's ({@link #openMenu}).
 	 */
 	private static void tapped(ServerPlayer player, int entityId) {
@@ -377,7 +420,7 @@ public final class BodyMenu {
 
 	/** (Andy's picks, 2026-12-13) The interact key on a body: the menu on what can be done. True if it was one. */
 	public static boolean openMenu(ServerPlayer player, Entity entity) {
-		if (!body(entity) || player.isSpectator() || Downed.isDowned(player) || Carry.isCarried(player)) {
+		if (!body(entity) && !horse(entity) || player.isSpectator() || Downed.isDowned(player) || Carry.isCarried(player)) {
 			return false;
 		}
 		Entity body = withinAny(player, entity.getId());
@@ -421,7 +464,17 @@ public final class BodyMenu {
 	/** Every row on offer for {@code body} now, as tasks to begin: their ids and one tick of each. */
 	private static List<Task> rows(ServerPlayer player, Entity body) {
 		List<Task> list = new ArrayList<>();
-		if (body instanceof LivingEntity living) {
+		if (horse(body) && !body(body)) {
+			for (ThingOption option : HORSE_OPTIONS) {
+				try {
+					if (option.offered().test(player, body)) {
+						list.add(new Task(body, option.id(), option.step(), player.position()));
+					}
+				} catch (RuntimeException e) {
+					JaymosPowers.LOGGER.warn("Horse menu option {} failed to say if it's offered", option.id(), e);
+				}
+			}
+		} else if (body instanceof LivingEntity living) {
 			for (Option option : offered(player, living)) {
 				list.add(new Task(body, option.id(), (p, e) -> option.step().test(p, (LivingEntity) e), player.position()));
 			}
