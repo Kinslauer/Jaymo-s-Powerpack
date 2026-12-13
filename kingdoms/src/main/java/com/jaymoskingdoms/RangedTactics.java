@@ -30,6 +30,7 @@ import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -117,6 +118,31 @@ public final class RangedTactics {
 	static final int DUCK_COOLDOWN = 40, COVER_KEPT = 200;
 	static final double COVER_MOVED = 6.0;
 
+	/**
+	 * (Dege, 2026-12-13, after TaCZ Simple Enemy: its ideas, our own code) A near miss: a shot (anyone's: an arrow, a bolt, a
+	 * ball, a bullet) that passes within this many blocks of a shooter without hitting it counts as being shot at
+	 * ({@link #underFire}). At most {@link #FLYING_MAX} shots are followed at once.
+	 */
+	static final double NEAR_MISS = 1.5;
+	static final int FLYING_MAX = 256;
+
+	/** A shot in the air, followed for near misses: where it was last tick, and who it has gone past already. */
+	private static final class Flying {
+		final Projectile projectile;
+		final LivingEntity owner;
+		Vec3 last;
+		int age;
+		final Set<Mob> passed = new java.util.HashSet<>();
+
+		Flying(Projectile projectile, LivingEntity owner) {
+			this.projectile = projectile;
+			this.owner = owner;
+			this.last = projectile.position();
+		}
+	}
+
+	private static final List<Flying> FLYING = new ArrayList<>();
+
 	/** What a shooter does about failing. */
 	enum Plan {
 		NONE, STRAFE, SEEK_SIGHT, CLOSE_IN, BACK_OFF, FLANK, COVER, TAKE_COVER,
@@ -200,6 +226,9 @@ public final class RangedTactics {
 	}
 
 	private static void loaded(Entity entity) {
+		if (entity instanceof Projectile flying && !flying.level().isClientSide() && flying.getOwner() instanceof LivingEntity owner && FLYING.size() < FLYING_MAX) {
+			FLYING.add(new Flying(flying, owner));
+		}
 		if (entity instanceof Projectile projectile && !projectile.level().isClientSide() && projectile.getOwner() instanceof Mob shooter && reacts(shooter)) {
 			LivingEntity target = shooter.getTarget();
 			if (target != null && target != shooter) {
@@ -222,6 +251,32 @@ public final class RangedTactics {
 				((MobAccessor)entity).jaymoskingdoms$goals().addGoal(0, new WeaponSense.SenseGoal((Mob)entity));
 				// (its backup weapon, fought with as a vindicator fights: Sidearms)
 				((MobAccessor)entity).jaymoskingdoms$goals().addGoal(3, new Sidearms.BackupMelee((Pillager)entity));
+			}
+		}
+	}
+
+	/** Every shot in the air: a shooter it has just gone close by, and not hit, ducks as if hit ({@link #NEAR_MISS}). */
+	private static void nearMisses() {
+		for (int i = FLYING.size() - 1; i >= 0; i--) {
+			Flying f = FLYING.get(i);
+			Projectile p = f.projectile;
+			f.age++;
+			if (p.isRemoved() || f.age > SHOT_TIMEOUT || f.age > 3 && p.getDeltaMovement().lengthSqr() < SHOT_STOPPED || !(p.level() instanceof ServerLevel level)) {
+				FLYING.remove(i);
+				continue;
+			}
+			Vec3 from = f.last, to = p.position();
+			f.last = to;
+			if (from.distanceToSqr(to) < 0.01) {
+				continue;
+			}
+			for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(from, to).inflate(NEAR_MISS),
+				m -> m != f.owner && m.isAlive() && m.hurtTime == 0 && !f.passed.contains(m) && reacts(m))) {
+				AABB body = mob.getBoundingBox();
+				if (body.inflate(NEAR_MISS).clip(from, to).isPresent() && body.clip(from, to).isEmpty()) {
+					f.passed.add(mob);
+					underFire(mob, f.owner);
+				}
 			}
 		}
 	}
@@ -321,6 +376,7 @@ public final class RangedTactics {
 
 	private static void tick(MinecraftServer server) {
 		Boomerangs.tick();
+		nearMisses();
 		if (SHOTS.isEmpty()) {
 			return;
 		}
