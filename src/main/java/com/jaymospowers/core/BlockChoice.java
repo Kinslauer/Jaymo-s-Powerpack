@@ -105,7 +105,7 @@ public final class BlockChoice {
 				if (lantern) {
 					// (a lantern comes straight into the pack, whatever is in hand: LanternPickup)
 					if (choose.sneaking() && com.jaymospowers.bits.LanternPickup.take(player, level, pos, state)) {
-						player.swing(InteractionHand.MAIN_HAND, true);
+						player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 					}
 				} else if (!CarryOnCompat.couldLift(player, level, pos, state) || !CarryOnCompat.liftChosen(player, pos)) {
 					player.sendOverlayMessage(Component.translatable("message.jaymospowers.block_choice.cant_lift"));

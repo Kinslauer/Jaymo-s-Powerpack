@@ -360,7 +360,7 @@ public final class Interact {
 			takeLantern(player, level, pos, state);
 		} else {
 			emptyHanded(player, () -> player.gameMode.useItemOn(player, level, ItemStack.EMPTY, InteractionHand.MAIN_HAND, hit));
-			player.swing(InteractionHand.MAIN_HAND, true);
+			player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		}
 	}
 
@@ -384,7 +384,7 @@ public final class Interact {
 			}
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.2F,
 				(player.getRandom().nextFloat() - player.getRandom().nextFloat()) * 1.4F + 2.0F);
-			player.swing(InteractionHand.MAIN_HAND, true);
+			player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 			return;
 		}
 		emptyHanded(player, () -> {
@@ -393,7 +393,7 @@ public final class Interact {
 				player.interactOn(target, InteractionHand.MAIN_HAND, target.position().add(0.0, target.getBbHeight() * 0.5, 0.0));
 			}
 		});
-		player.swing(InteractionHand.MAIN_HAND, true);
+		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 	}
 
 	/**
@@ -424,7 +424,7 @@ public final class Interact {
 			level.playSound(null, pos, state.getBlock() instanceof CampfireBlock ? SoundEvents.GENERIC_EXTINGUISH_FIRE : SoundEvents.CANDLE_EXTINGUISH,
 				SoundSource.BLOCKS, 1.0F, 1.0F);
 			level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
-			player.swing(InteractionHand.MAIN_HAND, true);
+			player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 			return;
 		}
 		if (state.hasProperty(BlockStateProperties.WATERLOGGED) && state.getValue(BlockStateProperties.WATERLOGGED)) {
@@ -445,7 +445,7 @@ public final class Interact {
 		level.setBlock(pos, state.setValue(BlockStateProperties.LIT, true), Block.UPDATE_ALL);
 		level.playSound(null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.4F + 0.8F);
 		level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
-		player.swing(InteractionHand.MAIN_HAND, true);
+		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 	}
 
 	/** Whether {@code player} makes fire without a flame (Jaymo's Powers says who: {@link #CONJURES_FIRE}). */
@@ -495,7 +495,7 @@ public final class Interact {
 		if (!player.hasInfiniteMaterials() && !stack.isEmpty()) {
 			player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
 		}
-		player.swing(InteractionHand.MAIN_HAND, true);
+		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		return true;
 	}
 }
