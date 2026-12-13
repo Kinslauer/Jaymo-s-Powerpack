@@ -4548,3 +4548,10 @@ Not tested in game: how the swapped legs look on each clip, and how fast a step 
 - Live fish held by the tail: a click now shakes it and holding attack kills it.
 - `pw.core.TailHold` (new), `pw.core.Carry.grabByTail` (an animal held stays still at your feet and is never put in water), `pw.combat.Bash` tap, `pw.client.TailHoldClient` (new), `FishCarryPose` (the animal hangs upside down, struggling), `HeldInputMixin`, `BashClient`; `FishingRealClient`'s old tap-to-kill removed. Its legs don't flop as in Powers.
 - Built in PR checks; not played.
+
+## 0.9.6 (2026-12-13): smoother frames with MCA - pose check no longer throws every frame (#3324)
+
+- Kitchen's copy of `pw/client/PosedCopy` had the same miss: with MCA installed, every humanoid model drawn had its
+  class searched for MCA's flag again each frame, throwing a `NoSuchFieldException` per superclass. Misses are now
+  kept, so each model class is searched once.
+- Built by PR checks; not played.

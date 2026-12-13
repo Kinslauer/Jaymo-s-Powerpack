@@ -15088,3 +15088,11 @@ The escapement works from the skill bar: the world's clock runs at a third of it
 - **Live fish**: the same now; a click shakes a fish held by the tail and holding attack kills it (a tap used to kill it).
 - `core.TailHold` (new, attachments `tail_wring`, `tail_shaken`, payload `tail_press`), `Carry.grabByTail`, `Carry.pickUp(.., byTail)`, `combat.Bash` tap, client `TailHoldClient` (new), `CarryPose.tailHold`, `HeldInput`, `ComboClashClient`, `BashClient`; `FishingRealClient`'s old tap-to-kill removed. Game test `TailHoldTests`.
 - Built in PR checks; not played.
+
+## 0.34.27 (2026-12-13): smoother frames with MCA - pose check no longer throws every frame (#3324)
+
+- With MCA installed, every humanoid model drawn (players, zombies, villagers, armour) had `PosedCopy.of` search its
+  class for MCA's `receivesDeferredAnimationPose` flag again each frame, because `computeIfAbsent` never stores a
+  null. Each search threw a `NoSuchFieldException` per superclass. A spark profile from Andy's world showed it among
+  the top exception sources on the render thread. Misses are now kept, so each model class is searched once.
+- Built by PR checks; not played.
