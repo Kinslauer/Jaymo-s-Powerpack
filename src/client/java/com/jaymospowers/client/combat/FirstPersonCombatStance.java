@@ -44,7 +44,7 @@ public final class FirstPersonCombatStance {
 		float weight = BashPose.propWeight(player, partialTicks);
 		float side = player.getMainArm() == HumanoidArm.RIGHT ? 1.0F : -1.0F;
 		pose.translate(-side * PROP_IN * weight, PROP_UP * weight, -PROP_AHEAD * weight);
-		pose.mulPose(Axis.ZP.rotation(-side * turn));
+		pose.rotate(Axis.ZP.rotation(-side * turn));
 		return true;
 	}
 
