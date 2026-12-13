@@ -122,6 +122,24 @@ public final class KingdomsCompat {
 	}
 
 	/**
+	 * Whether {@code player}'s hair is tied, as Kingdoms keeps it ({@code HairGrowth#tiedNow}, synced to them, so it answers on
+	 * the client for yourself too); null without Kingdoms or while it keeps no hair for them.
+	 */
+	public static @Nullable Boolean hairTied(Player player) {
+		return call("HairGrowth", "tiedNow", new Class<?>[] {Player.class}, null, player) instanceof Boolean b ? b : null;
+	}
+
+	/** {@code player} ties their hair back with a hair tie from their pack ({@code HairGrowth#tieByGesture}); false while Kingdoms keeps no hair for them. */
+	public static boolean tieHair(net.minecraft.server.level.ServerPlayer player) {
+		return Boolean.TRUE.equals(call("HairGrowth", "tieByGesture", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class}, false, player));
+	}
+
+	/** {@code player}'s hair ties come out and back to them ({@code HairGrowth#untie}); false if none did. */
+	public static boolean untieHair(net.minecraft.server.level.ServerPlayer player) {
+		return Boolean.TRUE.equals(call("HairGrowth", "untie", new Class<?>[] {net.minecraft.server.level.ServerPlayer.class}, false, player));
+	}
+
+	/**
 	 * {@code player} made expression {@code name} (of {@code topic}), {@code how} it went ({@code core.Expressions#WEAK},
 	 * {@code STRONG}, {@code BACKFIRE}): Kingdoms' crowd takes it as its people like ({@code Crowd#expressed}).
 	 */

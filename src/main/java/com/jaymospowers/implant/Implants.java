@@ -131,6 +131,7 @@ public final class Implants {
 		Fitting.init();
 		FittingChair.init();
 		SpringBlades.init();
+		ArmTools.init();
 	}
 
 	// ---- items ------------------------------------------------------------------------------------------------------
