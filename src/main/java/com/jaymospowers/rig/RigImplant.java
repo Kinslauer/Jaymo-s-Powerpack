@@ -176,7 +176,7 @@ public final class RigImplant {
 	}
 
 	/** Why {@code patient} can't take one now (a message key), or null if they can. */
-	static @Nullable String refusal(ServerPlayer patient) {
+	public static @Nullable String refusal(ServerPlayer patient) {
 		if (in(patient)) {
 			return "message.jaymospowers.reactor_implant.already";
 		}
@@ -286,7 +286,7 @@ public final class RigImplant {
 	}
 
 	/** Takes the implant out of the living {@code patient}; what came out (empty if none was in). Its serial is gone everywhere. */
-	static ItemStack takeOut(ServerPlayer patient) {
+	public static ItemStack takeOut(ServerPlayer patient) {
 		ItemStack core = patient.getAttached(CORE);
 		if (core == null || core.isEmpty()) {
 			return ItemStack.EMPTY;
