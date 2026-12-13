@@ -25054,3 +25054,14 @@ The escapement implant from Jaymo's Powers has its own skill bar spell with an i
 - The 5x5 method now takes taller storeys (the great hall's), and new rooms: the high table, the courtiers' places, the jester's floor, bunks and an arms wall.
 - `Modules` (`greatHall`, `townhouse`, `guardhouse`, new rooms), `Buildings` (the great hall in a kingdom's catalogue; houses and barracks draw by the 5x5 method when marked), `Planner` (great hall only when wealthy, not counted before the wall), `CourtLife` (the feast), `SpotLife` (leaves courtiers be), lang (the great hall's name).
 - Built by the PR checks only; not played.
+
+## 0.20.24 (2026-12-13): Steam tinkers sell brass implants; the Tinkerer's notebook builds them (#3354)
+
+- **Steam town tinkers** sell Jaymo's Powers' five brass implants (eyepiece 12, tuning key 14, spring blades 18, wrist mortar 20, escapement 30 emeralds' worth, in the coin of the place). Stalls that were already stocked get them at their next daily restock.
+- **Tinkerer's notebook**: the five implants are new entries, studied by seeing one worn (by a player, a townsman or a raider, or in your own body) and built at a bench. The Mad Tinkerer's gadget trade lists them too.
+- Classes: `SteamTrades`, `tinker.Mimic` (IMPLANT_ entries, `ofImplant`), `tinker.MimicStudy` (reads Powers' `Implants.kinds`).
+- Built in CI; not played.
+
+## 0.20.25 (2026-12-13): Jammed guns and airship engines (#3349)
+
+Guns, cannons and airships can be jammed by Jaymo's Powers' tuning key implant. A jammed gun (early guns, muskets, musketoons, pirates' pistols, a player's too) clicks and puffs smoke instead of firing; a jammed cannon does the same; a jammed airship can't be steered, drifts on the wind, lets down and her guns misfire till it wears off. Built in CI; not played.
