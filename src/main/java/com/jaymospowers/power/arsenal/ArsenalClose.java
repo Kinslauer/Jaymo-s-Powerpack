@@ -145,7 +145,7 @@ public final class ArsenalClose {
 	static int callHome(ServerPlayer player) {
 		ServerLevel level = player.level();
 		List<ThrownWeapon> out = level.getEntitiesOfClass(ThrownWeapon.class, player.getBoundingBox().inflate(CALL_RANGE),
-			w -> w.isAlive() && w.ownedBy(player) && comesHome(player, w.getPickupItemStackOrigin()));
+			w -> w.isAlive() && w.getOwner() == player && comesHome(player, w.getPickupItemStackOrigin()));
 		for (ThrownWeapon weapon : out) {
 			weapon.summonHome(player);
 		}
