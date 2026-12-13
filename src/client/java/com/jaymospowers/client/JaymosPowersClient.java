@@ -314,6 +314,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		// the affinity choice waits until no other screen is open
 		ClientPlayNetworking.registerGlobalReceiver(PowerPayloads.OpenAffinity.TYPE, (payload, context) -> affinityPending = true);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosPowers.id("power_hud"), PowerHud::render);
+		// (Andy 2026-12-13) every power's controls, top left, the way the nanites show theirs
+		PowerControls.register();
 
 		ScreenShake.init();
 		BlindedHud.init();
