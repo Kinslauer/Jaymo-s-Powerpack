@@ -1,3 +1,0 @@
-# Arsenal: Tab is the stance wheel again, Sneak + Tab the toolbelt; a tap swaps back to the last stance
-- **Arsenal's Tab (`ToolbeltScreen`)**: Andy's pick, 2026-12-12: "sneak tab should be toolbelt, and tab should be stances. it should be quick to swap in combat". Holding Tab opens the stance wheel and Sneak + Tab the toolbelt. A tap of Tab now swaps back to the stance you were in before (however it changed: Tab, the arrow keys or the ] wheel), so two stances trade at a tap mid fight; with no earlier stance yet it flashes the current one. The wheels' hints, the Pocket Arsenal's description and the ] wheel's Toolbelt and Arsenal stances lines say so. Darktide users are unchanged.
-- Built; not played.
