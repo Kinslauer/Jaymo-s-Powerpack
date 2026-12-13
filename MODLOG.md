@@ -15041,3 +15041,15 @@ Not tested in game: the colours on each far world, the smear at each far world's
 ## 0.34.20 (2026-12-13): Wrist mortar and arm implants' clicks (#3348)
 
 The wrist mortar works: in combat mode with that hand empty, the click of the hand whose arm holds it fires one of the powder bombs you carry (Jaymo's Kingdoms), from the forearm where you look, once every 1.5 seconds. With none carried it clicks empty and says so above the hotbar. The main hand's arm takes the attack click; the off hand's arm takes the use click (not when you're looking at a block in reach, so doors and chests still open). Spring blades fitted in the off hand's arm now cut on its use click too. The guard key's shove and kick, sneaking and finishers keep their clicks. Built in CI; not played.
+
+## 0.34.21 (2026-12-13): Escapement: the world runs slow round you (#3350)
+
+The escapement works from the skill bar: the world's clock runs at a third of its pace round you for five seconds while you move at your own, with a slowing tick of its beat and the same old-gold look as Chrono's slow time. Other players near are slowed too. It takes a minute and a half to rewind (said above the hotbar if you try sooner), it won't start while a Chrono's slow or stop or a tick freeze holds the clock, and it ends early if you die, leave or lose the part. Built in CI; not played.
+
+## 0.34.22 (2026-12-13): Brass eyepiece: lens on the skill bar (#3350)
+
+- With a brass eyepiece fitted, the skill bar has Brass Eyepiece: lower the lens, or raise it again (whatever is in hand).
+- Lens down: Shift + Alt zooms seven times instead of four; monsters within 32 blocks show outlined red on your screen alone, and anyone else who is fighting amber; looking at an MCA villager reads their mood over the hotbar (miserable, unhappy, getting by, content, cheerful).
+- The lens comes up by itself if the eyepiece is taken out. Implant moves join the bar through `combat.Takedowns#moves`.
+- Classes: `implant.ImplantMoves`; client `implant.EyepieceClient`, `mixin.EyepieceOutlineMixin`; `SneakZoom`, `DarkSightGlowMixin`.
+- Built in CI; not played.
