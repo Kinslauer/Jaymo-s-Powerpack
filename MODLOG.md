@@ -14830,3 +14830,12 @@ Not tested in game: how each finish looks with its blow.
   mod's villages, and their bells found Kingdoms villages. The Nether villages are the pack's first Nether villages.
 - Not checked: the jar's contents (the cloud can't reach Modrinth's download server), so its structure ids, whether
   they reach the shared pool and how often the Nether ones appear are unknown. Not played.
+
+## 0.33.97 (2026-12-13): Arsenal Close stance - F always guards, blade spin, F + left click throws (#3318)
+
+- **F is always guard in Close.** Holding F raises your normal guard whatever you hold; the relic arts and the Sunfang throw moved onto the F clicks below. Right click no longer raises a guard in Close.
+- **F + right click (the kick)**: with a relic in your main hand, or in your offhand when the main hand has no art, it uses that relic's art. With any other blade in the main hand it spins the blade in front of you like a propeller: about one and a half seconds, cutting everything in front every few ticks, pulling light targets in and holding them up, then flinging them on the last turn. You move slower while it spins. With nothing to spin it's the normal kick.
+- **F + left click (the shove tap)**: with Sunfang it's the spinning Sunfang throw (was Sneak + F). With any other throwable weapon it throws it at half charge; relics, the pinned Armory weapon and shields come back to your hand through a rift. With nothing throwable, it calls every relic or pinned weapon you've thrown (within 128 blocks) back through a rift. Otherwise it's the normal shove. Held grab and the Sneak charged bash don't change.
+- Relic tooltips now say F + right click for their arts.
+- Classes: ArsenalClose (new), ArsenalLeaning, RelicWeapons, ArsenalPower, Bash, WeaponThrow, ThrownWeapon, BashClient, BashPose, FirstPersonCombatStance, GuardKeyClient.
+- Built by the PR checks only; not played.
