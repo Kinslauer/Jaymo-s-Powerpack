@@ -31,13 +31,16 @@ import java.util.UUID;
  * The Arsenal's four stances (stylish combat, pick {@code ar-leanings}; Andy, 2026-12-02): one is always held, picked
  * with the arrow keys, right Close, left Far, up Footwork, down Guard (the client's {@code ArsenalStanceKeys}). Close is
  * the sword master's: only in it do weapons show their own arts (Andy: "all weapon abilities should only be accessible
- * through sword master"), which are the relics' right clicks, the Grand Shield's throwback and Sunfang's spinning throw
+ * through sword master"), which are the relics' arts, the Grand Shield's throwback and Sunfang's spinning throw
  * ({@link RelicWeapons#arts}).
  * <p>
  * <b>One stance button</b> (Andy, 2026-12-03: "a single button to activate the stance abilities ... make it F"): the
  * guard key (F) is each stance's move while there is one to make ({@link #ownsGuardKey}), and the plain guard otherwise.
- * Close: the held relic's art (Sneak + F throws Sunfang spinning; the Grand Shield is still raised on F like any shield,
- * and turns shots back), and right click raises the guard of whatever in hand blocks ({@code GuardKeyClient}). Far: held, it draws the ranged weapon in hand and charges the shot; let go, it looses
+ * Close: always the plain guard (Andy, 2026-12-12: "change close so that F is always guard"); its moves are on F's
+ * clicks instead ({@link ArsenalClose}): F + left click throws the weapon in hand (Sunfang spinning) or calls a relic or
+ * the pinned weapon home, F + right click is the blade spin with a blade and the relic's art with a relic. The Grand
+ * Shield is raised on F like any shield and turns shots back, and right click still raises the guard of whatever in hand
+ * blocks ({@code GuardKeyClient}). Far: held, it draws the ranged weapon in hand and charges the shot; let go, it looses
  * ({@link ArsenalFar}). Footwork: the rift step ({@link ArsenalFootwork}). Guard: the rift arms ({@link ArsenalGuard}).
  */
 public final class ArsenalLeaning {
@@ -111,29 +114,27 @@ public final class ArsenalLeaning {
 	}
 
 	/**
-	 * Whether the guard key (F) is {@code player}'s stance move just now instead of the plain guard: Close with a relic
-	 * that has an art in hand (not the Grand Shield, which F raises), Far with a weapon that is held to shoot, Footwork and
-	 * Guard always.
+	 * Whether the guard key (F) is {@code player}'s stance move just now instead of the plain guard: never in Close (its
+	 * moves are on F's clicks, {@link ArsenalClose}), Far with a weapon that is held to shoot, Footwork and Guard always.
 	 */
 	public static boolean ownsGuardKey(Player player) {
 		if (!Powers.has(player, ArsenalPower.INSTANCE) || !player.isAlive() || player.isSpectator()) {
 			return false;
 		}
 		return switch (of(player)) {
-			case CLOSE -> RelicWeapons.artHand(player) != null;
+			case CLOSE -> false;
 			case FAR -> ArsenalFar.heldShot(player.getMainHandItem()) || ArsenalFar.heldShot(player.getOffhandItem())
 				|| ArsenalWing.unlocked(player) && (player.isShiftKeyDown() || player.getAttached(ArsenalWing.WING) != null);
 			default -> true;
 		};
 	}
 
-	/** The guard key went down for {@code player} (told by the client, {@link ArsenalGuard.Hold}): Close, Far and Footwork's moves. */
+	/** The guard key went down for {@code player} (told by the client, {@link ArsenalGuard.Hold}): Far and Footwork's moves. */
 	static void guardPressed(ServerPlayer player) {
 		if (!ownsGuardKey(player)) {
 			return;
 		}
 		switch (of(player)) {
-			case CLOSE -> RelicWeapons.art(player);
 			case FAR -> ArsenalWing.farGuardKey(player, true);
 			case FOOTWORK -> ArsenalFootwork.step(player);
 			default -> {

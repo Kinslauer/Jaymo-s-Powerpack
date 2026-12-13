@@ -28,6 +28,26 @@ import net.minecraft.world.item.ItemStack;
  * the body's own swing is held back instead ({@code HeavyHoldClient}).
  */
 public final class FirstPersonCombatStance {
+	/** The Close stance's blade spin in first person: the blade drawn in toward the middle (blocks: across, up, ahead) as it whirls. */
+	static final float PROP_IN = 0.26F, PROP_UP = 0.1F, PROP_AHEAD = 0.08F;
+
+	/**
+	 * The Arsenal's Close stance blade spin ({@code ArsenalClose}, {@link BashPose#propTurn}): the weapon in the main hand is
+	 * drawn in front of you and turned round and round the line of sight, as the body's arm turns it for everyone else.
+	 * True while it spins (the stance framing waits).
+	 */
+	private static boolean propSpin(LocalPlayer player, PoseStack pose, float partialTicks) {
+		float turn = BashPose.propTurn(player, partialTicks);
+		if (Float.isNaN(turn)) {
+			return false;
+		}
+		float weight = BashPose.propWeight(player, partialTicks);
+		float side = player.getMainArm() == HumanoidArm.RIGHT ? 1.0F : -1.0F;
+		pose.translate(-side * PROP_IN * weight, PROP_UP * weight, -PROP_AHEAD * weight);
+		pose.mulPose(Axis.ZP.rotation(-side * turn));
+		return true;
+	}
+
 	/** Exponential smoothing rate (per second) for weapon stance transitions so switching weapons or lines glides smoothly. */
 	private static final float SMOOTH = 14.0F;
 
@@ -50,6 +70,9 @@ public final class FirstPersonCombatStance {
 	 * in first person (called right before {@code ItemStackRenderState#submit}).
 	 */
 	public static void poseHeld(LocalPlayer player, InteractionHand hand, ItemStack stack, PoseStack pose, float partialTicks) {
+		if (!stack.isEmpty() && hand == InteractionHand.MAIN_HAND && propSpin(player, pose, partialTicks)) {
+			return;
+		}
 		if (stack.isEmpty() || !CombatStance.on(player) || player.isUsingItem() && player.getUsedItemHand() == hand) {
 			return;
 		}

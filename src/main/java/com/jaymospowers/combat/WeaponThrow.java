@@ -66,7 +66,11 @@ public final class WeaponThrow {
 
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Throw.TYPE, Throw.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Throw.TYPE, (payload, ctx) -> hurl(ctx.player(), payload.charge()));
+		ServerPlayNetworking.registerGlobalReceiver(Throw.TYPE, (payload, ctx) -> {
+			if (!ctx.player().isUsingItem()) {
+				hurl(ctx.player(), payload.charge());
+			}
+		});
 	}
 
 	/** Whether {@code stack} is a melee weapon that can be hurled mid-fight with Q. */
@@ -74,13 +78,18 @@ public final class WeaponThrow {
 		return !stack.isEmpty() && Armed.kind(stack) != null;
 	}
 
-	private static void hurl(ServerPlayer player, float rawCharge) {
-		if (player.isSpectator() || ComboClashCompat.cantFight(player) || !CombatStance.on(player) || player.isUsingItem()) {
-			return;
+	/**
+	 * {@code player} hurls the melee weapon in their main hand, wound up {@code rawCharge} (0..1): the Q throw, and the
+	 * Arsenal's Close stance F + left click ({@code ArsenalClose}). The thrown weapon, or null if none went (not in combat
+	 * mode, nothing throwable in hand). Whoever calls it says whether it may come back.
+	 */
+	public static @org.jspecify.annotations.Nullable ThrownWeapon hurl(ServerPlayer player, float rawCharge) {
+		if (player.isSpectator() || ComboClashCompat.cantFight(player) || !CombatStance.on(player)) {
+			return null;
 		}
 		ItemStack main = player.getMainHandItem();
 		if (!throwable(main) || !(player.level() instanceof ServerLevel level)) {
-			return;
+			return null;
 		}
 		float charge = Mth.clamp(rawCharge, 0.0F, 1.0F);
 		boolean skilled = TreeLocks.has(player, TreeLocks.THROWER);
@@ -111,7 +120,7 @@ public final class WeaponThrow {
 		}
 		ItemStack weapon = player.hasInfiniteMaterials() ? main.copyWithCount(1) : main.consumeAndReturn(1, player);
 		if (weapon.isEmpty()) {
-			return;
+			return null;
 		}
 
 		ThrownWeapon thrown = Projectile.spawnProjectileFromRotation((l, owner, stack) -> new ThrownWeapon(l, owner, stack),
@@ -124,5 +133,6 @@ public final class WeaponThrow {
 		player.awardStat(Stats.ITEM_USED.get(weapon.getItem()));
 		level.playSound(null, thrown, SoundEvents.TRIDENT_THROW.value(), SoundSource.PLAYERS, 0.9F, heavy ? 0.78F : 1.0F);
 		BladeSounds.swing(level, player.getEyePosition(), heavy ? BladeSounds.HEAVY : BladeSounds.MEDIUM, 0.85F, heavy ? 0.9F : 1.15F);
+		return thrown;
 	}
 }
