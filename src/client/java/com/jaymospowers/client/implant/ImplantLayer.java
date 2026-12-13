@@ -36,6 +36,14 @@ import org.jspecify.annotations.Nullable;
 public final class ImplantLayer {
 	/** On a living body's render state: what's fitted, as {@link Implants#shown} packs it. */
 	public static final RenderStateDataKey<Long> KEY = RenderStateDataKey.create(() -> "jaymospowers:implants");
+	/** On a living body's render state: which arms have spring blades out (1 the right, 2 the left), or null. */
+	public static final RenderStateDataKey<Integer> BLADES_OUT = RenderStateDataKey.create(() -> "jaymospowers:implant_blades_out");
+	/** The steel of the spring blades themselves (their bracer takes the finish). */
+	private static final int STEEL = 0xFFD3D9DE;
+	/** Worn models past {@link #DRAWN}: the right arm's blades out, then the left's. */
+	private static final int RIGHT_BLADES = 4, LEFT_BLADES = 5, MODELS = 6;
+	/** First person: the worn models for your own hands, built on the avatar renderer's model. */
+	private static @Nullable Worn hands;
 	private static final String PIECE = "implant";
 	/** The slots drawn, in the order of {@link Worn}'s models. */
 	private static final ImplantSlot[] DRAWN = {ImplantSlot.EYES, ImplantSlot.RIGHT_ARM, ImplantSlot.LEFT_ARM, ImplantSlot.SPINE};
@@ -60,17 +68,51 @@ public final class ImplantLayer {
 	public static void extract(LivingEntity entity, EntityRenderState state) {
 		long shown = Implants.shown(entity);
 		state.setData(KEY, shown == 0L ? null : shown);
+		int out = shown == 0L ? 0 : bladesOut(entity);
+		state.setData(BLADES_OUT, out == 0 ? null : out);
+	}
+
+	/**
+	 * Which of {@code entity}'s arms have their spring blades out (1 the right, 2 the left): blades fitted there, that
+	 * arm's hand empty, and its owner in combat mode (or a mob fighting).
+	 */
+	static int bladesOut(LivingEntity entity) {
+		if (!Boolean.TRUE.equals(entity.getAttached(com.jaymospowers.combat.CombatStance.MODE))) {
+			return 0;
+		}
+		boolean rightMain = entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+		int out = 0;
+		if (Implants.shownKind(entity, ImplantSlot.RIGHT_ARM) == ImplantKind.BLADES
+			&& (rightMain ? entity.getMainHandItem() : entity.getOffhandItem()).isEmpty()) {
+			out |= 1;
+		}
+		if (Implants.shownKind(entity, ImplantSlot.LEFT_ARM) == ImplantKind.BLADES
+			&& (rightMain ? entity.getOffhandItem() : entity.getMainHandItem()).isEmpty()) {
+			out |= 2;
+		}
+		return out;
 	}
 
 	private static Identifier texture(ImplantKind kind) {
 		return JaymosPowers.id("textures/entity/implant/" + kind.id + ".png");
 	}
 
-	/** The model for one drawn slot ({@link #DRAWN}): only that piece. */
+	/** The model for one drawn slot ({@link #DRAWN}), or an arm's blades out ({@link #RIGHT_BLADES}): only that piece. */
 	private static LayerDefinition piece(int drawn, boolean slimArms) {
 		MeshDefinition mesh = CostumeModels.bareBones(slimArms);
 		PartDefinition root = mesh.getRoot();
 		float arm = slimArms ? 3.0F : 4.0F;
+		if (drawn >= DRAWN.length) {
+			// three thin blades out past the fist, on the back of the forearm (the arm's middle: the right's at 1 - arm/2, the left's at arm/2 - 1)
+			boolean right = drawn == RIGHT_BLADES;
+			float mid = right ? 1.0F - arm / 2.0F : arm / 2.0F - 1.0F;
+			CubeListBuilder blades = CubeListBuilder.create();
+			for (int b = -1; b <= 1; b++) {
+				blades.texOffs(0, 0).addBox(mid - 0.15F, 7.0F, b * 1.3F - 0.45F, 0.3F, b == 0 ? 10.0F : 9.0F, 0.9F);
+			}
+			root.getChild(right ? "right_arm" : "left_arm").addOrReplaceChild(PIECE, blades, PartPose.ZERO);
+			return LayerDefinition.create(mesh, 32, 32);
+		}
 		switch (DRAWN[drawn]) {
 			// a round lens over the right eye, and its strap round the head
 			case EYES -> root.getChild("head").addOrReplaceChild(PIECE, CubeListBuilder.create()
@@ -90,7 +132,7 @@ public final class ImplantLayer {
 
 	/** One renderer's worn models, one a drawn slot, for wide arms and slim. */
 	private static final class Worn {
-		private final PlayerModel[] wide = new PlayerModel[DRAWN.length], slim = new PlayerModel[DRAWN.length];
+		private final PlayerModel[] wide = new PlayerModel[MODELS], slim = new PlayerModel[MODELS];
 		private final java.util.function.Supplier<PlayerModel> wearer;
 
 		Worn(java.util.function.Supplier<PlayerModel> wearer) {
@@ -114,6 +156,46 @@ public final class ImplantLayer {
 				bone.visible = true;
 			}
 		}
+	}
+
+	/**
+	 * First person, after the game draws your arm (the avatar renderer's renderHand): that arm's bracer, and its blades
+	 * if they're out.
+	 */
+	public static void firstPersonHand(PoseStack poseStack, SubmitNodeCollector collector, int light, ModelPart arm, PlayerModel source) {
+		net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
+		if (player == null || player.isInvisible()) {
+			return;
+		}
+		boolean right = arm == source.rightArm;
+		ImplantSlot slot = right ? ImplantSlot.RIGHT_ARM : ImplantSlot.LEFT_ARM;
+		ImplantKind kind = Implants.shownKind(player, slot);
+		if (kind == null) {
+			return;
+		}
+		if (hands == null) {
+			hands = new Worn(() -> source);
+		}
+		boolean slimArms = player.getSkin().model() == net.minecraft.world.entity.player.PlayerModelType.SLIM;
+		int colour = 0xFF000000 | Implants.shownFinish(player, slot).colour;
+		handPiece(hands.get(right ? 1 : 2, slimArms), right, arm, poseStack, collector, light, texture(kind), colour);
+		if ((bladesOut(player) & (right ? 1 : 2)) != 0) {
+			handPiece(hands.get(right ? RIGHT_BLADES : LEFT_BLADES, slimArms), right, arm, poseStack, collector, light, texture(ImplantKind.BLADES), STEEL);
+		}
+	}
+
+	/** Draws {@code model}'s arm piece posed as {@code arm} is. */
+	private static void handPiece(PlayerModel model, boolean right, ModelPart arm, PoseStack poseStack, SubmitNodeCollector collector, int light,
+		Identifier texture, int colour) {
+		ModelPart bone = right ? model.rightArm : model.leftArm;
+		if (!bone.hasChild(PIECE)) {
+			return;
+		}
+		bone.loadPose(arm.storePose());
+		bone.visible = true;
+		bone.getChild(PIECE).visible = true;
+		collector.submitModelPart(bone, poseStack, net.minecraft.client.renderer.rendertype.RenderTypes.entityCutout(texture), light,
+			net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, null, colour);
 	}
 
 	private static long shown(LivingEntityRenderState living) {
@@ -147,6 +229,16 @@ public final class ImplantLayer {
 				}
 				int colour = 0xFF000000 | com.jaymospowers.implant.Finish.byIndex(bits >> 4 & 0xF).colour;
 				renderColoredCutoutModel(this.worn.get(d, slimArms), texture(kind), poseStack, collector, lightCoords, state, colour, 1);
+			}
+			Integer out = state.getData(BLADES_OUT);
+			if (out != null) {
+				Identifier blades = texture(ImplantKind.BLADES);
+				if ((out & 1) != 0) {
+					renderColoredCutoutModel(this.worn.get(RIGHT_BLADES, slimArms), blades, poseStack, collector, lightCoords, state, STEEL, 1);
+				}
+				if ((out & 2) != 0) {
+					renderColoredCutoutModel(this.worn.get(LEFT_BLADES, slimArms), blades, poseStack, collector, lightCoords, state, STEEL, 1);
+				}
 			}
 		}
 	}
