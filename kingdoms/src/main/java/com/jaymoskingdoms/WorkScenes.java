@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -68,7 +69,10 @@ import org.jspecify.annotations.Nullable;
  * their tongs hand goes to the anvil and is hammered (the anvil rings, sparks fly), quenched in a water cauldron if there is
  * one (a hiss and steam), and set aside, and again;</li>
  * <li><b>the cook at the stove</b> ({@link #cook}, from {@link Meals#cookAt}): the raw food cut up at the counter, cooked at
- * the lit smoker (or furnace or fire), then set out on the counter as a dish you can see lying there a while.</li>
+ * the lit smoker (or furnace or fire), then set out on the counter as a dish you can see lying there a while; with
+ * Kitchen, cut on its cutting board, rolled and cut on its sushi mat, tossed in its frying pan, and now and then a drink
+ * poured at its keg or kettle and set out too (Andy's picks from Hands-On Delight: "npcs need to be visible doing these
+ * too").</li>
  * </ul>
  * It is only shown while there is work: each batch is real goods out of the town's stores and back into them ({@link
  * TownWork}; the cook's are {@link Meals}'), so nothing comes from nowhere. A furnace is lit only while it is empty (nobody's smelting in it) and put out again after; the tools are only
@@ -97,6 +101,12 @@ final class WorkScenes {
 	static final int TOSS_MIN = 14, TOSS_MORE = 10, LID_TICKS = 20;
 	/** The food thrown up by a toss, and the steam puffed out from under the lid. */
 	static final int TOSS_BITS = 6, PUFF = 14;
+	/**
+	 * (Kitchen, Andy's picks from Hands-On Delight) The knife cut that ends a sushi roll, this long before the rolling is
+	 * done; a drink poured at the keg or kettle after a dish one time in so many; the pour starting this long after they get
+	 * there, and done this long after.
+	 */
+	static final int SUSHI_CUT = 20, POUR_ONE_IN = 3, POUR_START = 10, POUR_TICKS = 40;
 	/** The cook's stove and counter this near where the meals are handed over (inside {@link Meals#AT_KITCHEN}, so they stay at work). */
 	static final int KITCHEN_REACH = 3;
 	/** Dishes set out on one counter at most, and how long one lies there (ticks). */
@@ -114,7 +124,7 @@ final class WorkScenes {
 	static final int SPARKS = 5;
 	static final float SPARK_SCALE = 0.45F;
 
-	private static final int TRADE = 0, HEAT = 1, HAMMER = 2, QUENCH = 3, REST = 4, PREP = 5, COOK = 6, SERVE = 7, COOK_RESTING = 8;
+	private static final int TRADE = 0, HEAT = 1, HAMMER = 2, QUENCH = 3, REST = 4, PREP = 5, COOK = 6, SERVE = 7, COOK_RESTING = 8, POUR = 9;
 	private static final String PLATE_TAG = "jaymoskingdoms.work_plate";
 	/** Marks what the work put in a villager's hand, so it is taken back even after a restart broke the scene off. */
 	private static final String MARK = "jaymoskingdoms_work";
@@ -140,6 +150,13 @@ final class WorkScenes {
 		/** (Wok & Bowl) The kitchen's wok and bamboo steamer, and whether this dish is tossed in the one or steamed in the other. */
 		@Nullable BlockPos wok, steamer;
 		boolean wokking, steaming;
+		/**
+		 * (Kitchen) The kitchen's cutting board, sushi mat, frying pan, and brewing keg or tea kettle; whether this dish is
+		 * rolled on the mat or tossed in the pan; whether a drink was poured this round; what is carried to the counter now.
+		 */
+		@Nullable BlockPos board, mat, pan, tap;
+		boolean sushi, tossing, poured;
+		Item serving = Items.COOKED_BEEF;
 
 		Scene(int phase, BlockPos at, BlockPos stand, long now) {
 			this.phase = phase;
@@ -533,8 +550,15 @@ final class WorkScenes {
 			s.counter = counter;
 			s.wok = nearest(level, kitchen, KITCHEN_REACH, WorkScenes::isWok);
 			s.steamer = nearest(level, kitchen, KITCHEN_REACH, WorkScenes::isSteamer);
+			s.board = nearest(level, kitchen, KITCHEN_REACH, st -> is(st, "cutting_board"));
+			s.mat = nearest(level, kitchen, KITCHEN_REACH, st -> is(st, "sushi_mat"));
+			s.pan = nearest(level, kitchen, KITCHEN_REACH, st -> is(st, "frying_pan"));
+			s.tap = nearest(level, kitchen, KITCHEN_REACH, st -> is(st, "brewing_keg") || is(st, "tea_kettle"));
 			SCENES.put(v.getUUID(), s);
 			pickDish(v, s);
+			BlockPos cut = prepAt(s, kitchen);
+			s.at = cut;
+			s.stand = stand(level, cut, v);
 			hold(v, s, EquipmentSlot.MAINHAND, tool(trade));
 			hold(v, s, EquipmentSlot.OFFHAND, s.raw);
 		}
@@ -548,22 +572,38 @@ final class WorkScenes {
 					return true;
 				}
 				look(v, s.at, 1.0);
-				if (s.counter != null && now == s.arrived) {
-					// (the raw food lies on the board while it's cut)
-					plate(level, s.stove != null ? s.stove : kitchen, s.counter, s.raw, now - PLATE_TICKS + PREP_TICKS);
+				if (now == s.arrived && (s.at.equals(s.counter) || s.at.equals(s.board) || s.at.equals(s.mat))) {
+					// (the raw food lies on the board, or the mat, while it's cut or rolled)
+					plate(level, s.at, s.at, s.raw, now - PLATE_TICKS + PREP_TICKS);
 				}
-				if (now >= s.next) {
+				if (s.sushi && now - s.arrived == PREP_TICKS - SUSHI_CUT) {
+					// ((Andy's pick) the roll ends with a cut of the knife)
+					v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+					level.playSound(null, s.at, SoundEvents.AXE_STRIP.value(), SoundSource.BLOCKS, 0.6F, 1.5F);
+					level.sendParticles(new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM, new net.minecraft.world.item.ItemStackTemplate(s.cooked)),
+						s.at.getX() + 0.5, top(level, s.at) + 0.1, s.at.getZ() + 0.5, 8, 0.12, 0.05, 0.12, 0.05);
+					s.next = now + SUSHI_CUT;
+				} else if (now >= s.next) {
 					s.next = now + 12 + random.nextInt(8);
 					level.sendParticles(new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM, new net.minecraft.world.item.ItemStackTemplate(s.raw)),
-						s.at.getX() + 0.5, s.at.getY() + 1.1, s.at.getZ() + 0.5, 5, 0.12, 0.05, 0.12, 0.04);
+						s.at.getX() + 0.5, top(level, s.at) + 0.1, s.at.getZ() + 0.5, 5, 0.12, 0.05, 0.12, 0.04);
 					if (butcher) {
 						level.playSound(null, s.at, SoundEvents.AXE_STRIP.value(), SoundSource.BLOCKS, 0.5F, 0.7F + random.nextFloat() * 0.2F);
 					}
-					v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-					level.playSound(null, s.at, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.4F, 1.3F + random.nextFloat() * 0.3F);
+					// (the mat rolled with both hands; the knife at anything else)
+					v.swing(s.sushi ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+					level.playSound(null, s.at, s.sushi ? SoundEvents.BAMBOO_WOOD_HIT : SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.4F, 1.3F + random.nextFloat() * 0.3F);
 				}
-				if (now - s.arrived >= PREP_TICKS) {
-					BlockPos heat = s.steaming ? s.steamer : s.wokking ? s.wok : s.stove;
+				if (now - s.arrived >= PREP_TICKS && s.sushi) {
+					// (sushi isn't cooked: the cut roll goes straight to the counter)
+					s.serving = s.cooked;
+					hold(v, s, EquipmentSlot.OFFHAND, s.cooked);
+					BlockPos to = s.counter != null ? s.counter : s.at;
+					s.at = to;
+					s.stand = stand(level, to, v);
+					next(level, v, s, SERVE, now);
+				} else if (now - s.arrived >= PREP_TICKS) {
+					BlockPos heat = s.steaming ? s.steamer : s.wokking ? s.wok : s.tossing ? s.pan : s.stove;
 					if (heat != null) {
 						s.at = heat;
 						s.stand = stand(level, heat, v);
@@ -580,8 +620,14 @@ final class WorkScenes {
 					return true;
 				}
 				look(v, s.at, 0.6);
+				if (s.tossing && now == s.arrived) {
+					// ((Andy's pick) the food you can see in the pan while it fries)
+					plate(level, s.at, s.at, s.raw, now - PLATE_TICKS + COOK_TICKS);
+				}
 				if (s.wokking || s.steaming) {
 					wokWork(level, v, s, now, random);
+				} else if (s.tossing) {
+					panWork(level, v, s, now, random);
 				} else if (s.stove != null) {
 					light(level, s, s.stove);
 					// ((Andy's pick c3) smoke out of the roof while it cooks)
@@ -603,6 +649,7 @@ final class WorkScenes {
 					if (s.wokking) {
 						hold(v, s, EquipmentSlot.MAINHAND, tool(trade));
 					}
+					s.serving = s.cooked;
 					hold(v, s, EquipmentSlot.OFFHAND, s.cooked);
 					if (s.counter != null) {
 						s.at = s.counter;
@@ -619,12 +666,46 @@ final class WorkScenes {
 				if (now == s.arrived) {
 					v.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);
 					if (s.counter != null) {
-						plate(level, s.stove != null ? s.stove : kitchen, s.counter, s.cooked, now);
+						plate(level, s.stove != null ? s.stove : kitchen, s.counter, s.serving, now);
 					}
 					hold(v, s, EquipmentSlot.OFFHAND, null);
 				}
 				if (now - s.arrived >= SERVE_TICKS) {
-					next(level, v, s, COOK_RESTING, now);
+					if (s.tap != null && !s.poured && random.nextInt(POUR_ONE_IN) == 0) {
+						// ((Andy's pick) now and then a drink poured to go with it)
+						s.poured = true;
+						s.at = s.tap;
+						s.stand = stand(level, s.tap, v);
+						hold(v, s, EquipmentSlot.OFFHAND, Items.GLASS_BOTTLE);
+						next(level, v, s, POUR, now);
+					} else {
+						next(level, v, s, COOK_RESTING, now);
+					}
+				}
+			}
+			case POUR -> {
+				if (!arrive(v, s, now)) {
+					return true;
+				}
+				look(v, s.at, 0.8);
+				long in = now - s.arrived;
+				boolean kettle = is(level.getBlockState(s.at), "tea_kettle");
+				if (in == POUR_START) {
+					v.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, true);
+					level.playSound(null, s.at, kettle ? SoundEvents.BOTTLE_FILL : SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.7F, kettle ? 1.2F : 1.0F);
+				}
+				if (in >= POUR_START && in < POUR_TICKS && now >= s.next) {
+					s.next = now + 4;
+					level.sendParticles(kettle ? ParticleTypes.FALLING_WATER : ParticleTypes.FALLING_HONEY,
+						s.at.getX() + 0.5, s.at.getY() + 0.6, s.at.getZ() + 0.5, 2, 0.06, 0.02, 0.06, 0.0);
+				}
+				if (in >= POUR_TICKS) {
+					s.serving = kettle ? item("jaymoskitchen:tea", Items.POTION) : item("jaymoskitchen:ale", Items.HONEY_BOTTLE);
+					hold(v, s, EquipmentSlot.OFFHAND, s.serving);
+					BlockPos to = s.counter != null ? s.counter : s.at;
+					s.at = to;
+					s.stand = stand(level, to, v);
+					next(level, v, s, SERVE, now);
 				}
 			}
 			default -> {
@@ -633,8 +714,9 @@ final class WorkScenes {
 				}
 				if (now - s.arrived >= COOK_REST) {
 					pickDish(v, s);
+					s.poured = false;
 					hold(v, s, EquipmentSlot.OFFHAND, s.raw);
-					BlockPos first = s.counter != null ? s.counter : s.stove != null ? s.stove : kitchen;
+					BlockPos first = prepAt(s, kitchen);
 					s.at = first;
 					s.stand = stand(level, first, v);
 					next(level, v, s, PREP, now);
@@ -672,6 +754,53 @@ final class WorkScenes {
 		boolean wokDish = WokKitchens.wokDish(s.cooked);
 		s.steaming = wokDish && WokKitchens.steamed(s.cooked) && s.steamer != null;
 		s.wokking = wokDish && !s.steaming && s.wok != null;
+		// (Kitchen) its rolls and rice balls rolled on the mat; anything else that isn't the wok's tossed in a frying pan
+		Identifier id = BuiltInRegistries.ITEM.getKey(s.cooked);
+		s.sushi = !wokDish && s.mat != null && id.getNamespace().equals(KitchenCompat.MOD)
+			&& (id.getPath().endsWith("_roll") || id.getPath().equals("rice_ball"));
+		s.tossing = !wokDish && !s.sushi && s.pan != null;
+	}
+
+	/** Where the food is made ready: the sushi mat for a roll, else the cutting board, else the counter (or the stove). */
+	private static BlockPos prepAt(Scene s, BlockPos kitchen) {
+		if (s.sushi && s.mat != null) {
+			return s.mat;
+		}
+		if (s.board != null) {
+			return s.board;
+		}
+		return s.counter != null ? s.counter : s.stove != null ? s.stove : kitchen;
+	}
+
+	/**
+	 * (Kitchen, Andy's pick) The cook at the frying pan: tossed every so often, the food thrown up out of it and caught,
+	 * with the clank of the pan and a sizzle.
+	 */
+	private static void panWork(ServerLevel level, Villager v, Scene s, long now, RandomSource random) {
+		BlockPos at = s.at;
+		double x = at.getX() + 0.5, y = top(level, at), z = at.getZ() + 0.5;
+		if (random.nextInt(5) == 0) {
+			level.sendParticles(ParticleTypes.SMOKE, x, y + 0.1, z, 1, 0.12, 0.02, 0.12, 0.01);
+		}
+		if (now < s.next) {
+			return;
+		}
+		s.next = now + TOSS_MIN + random.nextInt(TOSS_MORE);
+		v.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+		net.minecraft.core.particles.ItemParticleOption bits = new net.minecraft.core.particles.ItemParticleOption(ParticleTypes.ITEM,
+			new net.minecraft.world.item.ItemStackTemplate(s.raw));
+		for (int i = 0; i < TOSS_BITS / 2; i++) {
+			level.sendParticles(bits, x, y + 0.05, z, 0, (random.nextDouble() - 0.5) * 0.08, 0.22 + random.nextDouble() * 0.1,
+				(random.nextDouble() - 0.5) * 0.08, 1.0);
+		}
+		level.playSound(null, at, SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.BLOCKS, 0.5F, 1.4F);
+		level.playSound(null, at, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 0.6F, 1.3F);
+	}
+
+	/** The height of the top of the block at {@code pos} (a board or a pan is low), just above it. */
+	private static double top(ServerLevel level, BlockPos pos) {
+		net.minecraft.world.phys.shapes.VoxelShape shape = level.getBlockState(pos).getShape(level, pos);
+		return pos.getY() + (shape.isEmpty() ? 1.0 : shape.max(Direction.Axis.Y)) + 0.02;
 	}
 
 	/**
@@ -767,7 +896,7 @@ final class WorkScenes {
 		RandomSource random = level.getRandom();
 		double x = counter.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.5;
 		double z = counter.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.5;
-		display.snapTo(x, counter.getY() + 1.02, z, random.nextFloat() * 360.0F, 0.0F);
+		display.snapTo(x, top(level, counter), z, random.nextFloat() * 360.0F, 0.0F);
 		if (!level.addFreshEntity(display)) {
 			return;
 		}

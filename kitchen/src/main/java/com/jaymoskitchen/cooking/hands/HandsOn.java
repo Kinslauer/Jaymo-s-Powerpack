@@ -123,6 +123,7 @@ public final class HandsOn {
 					table.run.leave();
 				}
 				table.clear(null);
+				table.spillTap();
 			}
 			TABLES.clear();
 			MODE_SENT.clear();
@@ -196,6 +197,10 @@ public final class HandsOn {
 		}
 		if (!worktop(server, pos, hit.getDirection())) {
 			return InteractionResult.PASS;
+		}
+		// a keg's or a kettle's drinks wait in it: an empty bottle takes one
+		if (table != null && table.pour(cook, held)) {
+			return InteractionResult.SUCCESS_SERVER;
 		}
 		if (sneaking && !held.isEmpty()) {
 			Table here = tableFor(server, pos);
@@ -475,17 +480,23 @@ public final class HandsOn {
 				table.verdictUntil = 0;
 				table.changed();
 			}
-			if (table.run == null && !table.placed.isEmpty() && now % 20 == 0) {
+			if (!table.tap.isEmpty() && now % 20 == 0 && !HandsBlocks.isStation(table.level.getBlockState(table.pos))) {
+				// the keg or kettle was broken: its drinks fall out
+				table.spillTap();
+				table.changed();
+			}
+			if (table.run == null && (!table.placed.isEmpty() || !table.tap.isEmpty()) && now % 20 == 0) {
 				boolean near = false;
 				for (ServerPlayer player : table.level.players()) {
 					near |= table.inReach(player);
 				}
 				if (near) {
 					table.lastNear = now;
-					table.sync(now, false);
-				} else if (now - table.lastNear > IDLE_TICKS) {
+				} else if (!table.placed.isEmpty() && now - table.lastNear > IDLE_TICKS) {
 					table.clear(null);
 				}
+				// (the drinks in a keg stay until poured, and anyone in sight is told)
+				table.sync(now, true);
 			}
 			if (table.empty()) {
 				table.sync(now, true);

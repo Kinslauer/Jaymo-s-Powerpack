@@ -42,6 +42,11 @@ final class Runs {
 			cook.sendOverlayMessage(Component.translatable("message.jaymoskitchen.hands.need_spit"));
 			return false;
 		}
+		if ((pick.kind() == Pick.Kind.KEG || pick.kind() == Pick.Kind.TEA) && !table.tap.isEmpty()) {
+			// the last batch is still in it, waiting to be poured
+			cook.sendOverlayMessage(Component.translatable("message.jaymoskitchen.hands.tap_full", table.tap.getCount(), table.tap.getHoverName()));
+			return false;
+		}
 		if (pick.kind() == Pick.Kind.TEA && !heated(table)) {
 			cook.sendOverlayMessage(Component.translatable("message.jaymoskitchen.hands.need_heat"));
 			return false;
