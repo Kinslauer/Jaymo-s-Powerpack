@@ -4561,3 +4561,9 @@ Not tested in game: how the swapped legs look on each clip, and how fast a step 
 - A chunk of a humanoid blown apart that is an arm, a leg or a slab of trunk now has a bone through it in the skeleton mob's skin, half the box's thickness (at most 2 px), sticking 1 px out of both torn ends (`GibRenderer#bone`). Heads stay shut; skeletons' chunks get no extra bone.
 - Built by the PR checks; not played.
 - **Charred skeletons** (`CharredBones`): when a burned-out person's ashes are kicked or blown away, the ash piles are left and so is their whole skeleton, charred black and as tall as they were. Charred bones never rise or burn again; each right click picks out charcoal (40%), a bone (35%) or ash (25%), and after 4 picks (more for big bodies) the last of them crumbles. A body vaporized all through (Jaymo's Powers) leaves the same charred skeleton instead of a corpse.
+
+## 0.9.8 (2026-12-13): grab logging - a mob picked up already limp, or one that can't go limp in the hands (#3370)
+
+- **Nothing changes in play.** `MobRagdolls.grip` now logs a `[grab]` line when the grapple picks up a mob that was
+  already ragdolling on the ground, and once per mob when it can't go limp in the hands (so it's held upright), with why.
+- Built by the PR checks; not played.
