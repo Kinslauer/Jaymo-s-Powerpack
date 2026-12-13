@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
  * <p>(Andy, 2026-12-08, with a sketch: "the wheel split three ways, down the middle like pictured, with sections, skills
  * gestures, utility, then they open into their specific options from there. the powers tab should still be accessed with
  * tab, and also contain all the power's moves once unlocked") The first ring is three slices: Skills (heritage, class
- * ability, combat mode, grip, string), Gestures (sit, the emotes, expressions) and Utility (horse, scouter, Darkvision, tie hair).
+ * ability, combat mode, grip, string), Gestures (sit, the emotes, expressions) and Utility (horse, scouter, Darkvision, tie hair, or untie hair while it's tied).
  * Clicking a slice opens its own ring in its place (Andy, 2026-12-09: "should require a click on the initial page, instead
  * of the push and activate. and remove the icons on that page": a click or letting go of ] opens one, pointing alone doesn't,
  * and the first ring shows names only); right click or Backspace goes back. Tab or the mouse wheel goes to the Powers ring: a slot for each of
@@ -534,6 +534,8 @@ public final class ActionWheelScreen extends Screen {
 		}
 		Component heritage = slot == HERITAGE ? heritage(player) : null;
 		return heritage != null ? heritage : slot == DARKVISION ? darkvisionLabel()
+			// (Andy, 2026-12-13: "While your hair is tied, the option should say untie, and vice versa")
+			: slot == TIE_HAIR && Emotes.hairTied(player) ? Component.translatable("screen.jaymospowers.action_wheel.untie_hair")
 			: Component.translatable("screen.jaymospowers.action_wheel." + IDS[slot]);
 	}
 
@@ -551,7 +553,8 @@ public final class ActionWheelScreen extends Screen {
 		String desc = slot == COMBAT && ComboClashClient.active() ? "combat.on"
 			: slot == GRIP && com.jaymospowers.combat.Grip.swapped(player) ? "grip.on"
 			: slot == EXEC_VIEW && !com.jaymospowers.client.finisher.ExecutionCamera.enabled() ? "exec_camera.off"
-			: slot == HOLD_WOUND && com.jaymospowers.core.wounds.WoundHold.holding(player) ? "hold_wound.on" : IDS[slot] + ".desc";
+			: slot == HOLD_WOUND && com.jaymospowers.core.wounds.WoundHold.holding(player) ? "hold_wound.on"
+			: slot == TIE_HAIR && Emotes.hairTied(player) ? "untie_hair.desc" : IDS[slot] + ".desc";
 		return Component.translatable("screen.jaymospowers.action_wheel." + desc);
 	}
 
@@ -946,7 +949,7 @@ public final class ActionWheelScreen extends Screen {
 			case LAUGH -> ClientPlayNetworking.send(new Emotes.Play(Emotes.LAUGH));
 			case BIRD_CALL -> ClientPlayNetworking.send(new Emotes.Play(Emotes.BIRD_CALL));
 			case STOMP -> ClientPlayNetworking.send(new Emotes.Play(Emotes.STOMP));
-			case TIE_HAIR -> ClientPlayNetworking.send(new Emotes.Play(Emotes.TIE_HAIR));
+			case TIE_HAIR -> ClientPlayNetworking.send(new Emotes.Play(Emotes.hairTied(player) ? Emotes.UNTIE_HAIR : Emotes.TIE_HAIR));
 			// (on the next tick: this screen is still closing)
 			case EXPRESSIONS -> Minecraft.getInstance().schedule(ExpressionWheelScreen::open);
 			case STANCES -> Minecraft.getInstance().schedule(com.jaymospowers.client.combat.StanceWheelScreen::open);

@@ -402,7 +402,7 @@ public final class EmotePose {
 	 * The gestures: snap (main hand out at chest height, the fingers flicking at the snap); shush (a finger to the lips,
 	 * head bowed a touch); cheer (both arms flung up, pumping); bow (a bend at the waist, head down, arms hanging); laugh
 	 * (head thrown back and shaking, hands at the belly); bird call (both hands cupped at the mouth); stomp (a knee raised
-	 * and stamped down); the hair tie ({@link #tieHair}).
+	 * and stamped down); the hair tie ({@link #tieHair}), and the untie (the tie run back).
 	 */
 	private static void gesture(HumanoidModel<?> h, AvatarRenderState state, int kind, float t) {
 		float length = Emotes.TICKS[kind - Emotes.SNAP];
@@ -486,6 +486,11 @@ public final class EmotePose {
 				main.zRot = Mth.lerp(lift, main.zRot, out * 0.2F);
 			}
 			case Emotes.TIE_HAIR -> tieHair(h, t, length, main, off, out);
+			// (the untie: the tie run back, quicker; the pull loosens it, the loops unwind and the hands spread to let it fall)
+			case Emotes.UNTIE_HAIR -> {
+				float tie = Emotes.TICKS[Emotes.TIE_HAIR - Emotes.SNAP];
+				tieHair(h, tie * (1.0F - t / length), tie, main, off, out);
+			}
 			default -> {
 			}
 		}
