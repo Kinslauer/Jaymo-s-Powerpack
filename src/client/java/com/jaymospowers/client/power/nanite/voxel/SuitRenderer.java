@@ -173,14 +173,14 @@ public final class SuitRenderer {
 				return OVERLAY;
 			}
 			if (this.uniform) {
-				this.bit = 2; // your own arm in first person: the chest piece's gauntlet
+				this.bit = com.jaymospowers.power.nanite.form.NanoAttachments.SUIT_GLOVES; // your own arm in first person: the glove's gauntlet
 				return WHOLE;
 			}
 			if (part == this.head) {
 				this.bit = 1;
 				return MASK;
 			}
-			this.bit = this.arms.contains(part) ? 2 : 0;
+			this.bit = this.arms.contains(part) ? com.jaymospowers.power.nanite.form.NanoAttachments.SUIT_GLOVES : 0;
 			return this.bit != 0 ? GAUNTLET : UNTOUCHED;
 		}
 

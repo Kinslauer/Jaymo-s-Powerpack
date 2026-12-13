@@ -383,7 +383,7 @@ public final class NanoServer {
 			// the whole suit (or the rest of it, when only some pieces are on), and each piece by itself (SuitCall)
 			case NanoPayloads.Action.SUIT -> SuitCall.whole(player, state);
 			case NanoPayloads.Action.SUIT_HELMET, NanoPayloads.Action.SUIT_CHEST, NanoPayloads.Action.SUIT_LEGS,
-				NanoPayloads.Action.SUIT_BOOTS -> SuitCall.piece(player, state, SuitCall.bitFor(action));
+				NanoPayloads.Action.SUIT_BOOTS, NanoPayloads.Action.SUIT_GLOVES, NanoPayloads.Action.SUIT_FLIGHT -> SuitCall.piece(player, state, SuitCall.bitFor(action));
 			case NanoPayloads.Action.THRUST -> {
 				// jump twice in the air (or jump while gliding): the jets light and you fly
 				final NanoForm form = state.form();

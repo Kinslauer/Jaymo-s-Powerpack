@@ -74,7 +74,7 @@ public final class SuitRules {
 
 	/**
 	 * Which pieces the nanites build for this player (bits from {@link #bit}): the slots real armor leaves empty, out of
-	 * the pieces called on (see {@link NanoAttachments#suitPieces}, all four unless called on one by one).
+	 * the pieces called on (see {@link NanoAttachments#suitPieces}, every piece unless called on one by one).
 	 */
 	public static int built(final LivingEntity entity) {
 		final int called = NanoAttachments.suitPieces(entity);

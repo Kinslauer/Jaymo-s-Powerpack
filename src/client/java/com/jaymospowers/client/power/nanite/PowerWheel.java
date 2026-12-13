@@ -653,17 +653,20 @@ public final class PowerWheel extends Screen {
 			return slots;
 		}
 		final int on = state.suited() ? NanoAttachments.suitPieces(player) : 0;
-		final Item[] icons = {Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS};
+		final Item[] icons = {Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS, Items.LEATHER, Items.FIREWORK_ROCKET};
+		final int[] bits = {1, 2, 4, 8, NanoAttachments.SUIT_GLOVES, NanoAttachments.SUIT_FLIGHT};
 		final String[] does = {
 			Txt.s("wheel.suit_helmet.does", "The helmet by itself: its display, night vision and air."),
 			Txt.s("wheel.suit_chest.does", "The chest plates by themselves, poured out from your chest."),
 			Txt.s("wheel.suit_legs.does", "The leg plates by themselves."),
-			Txt.s("wheel.suit_boots.does", "The boots by themselves. Called in a fall, their jets catch you.")};
-		for (int i = 0; i < 4; i++) {
-			final int bit = 1 << i;
+			Txt.s("wheel.suit_boots.does", "The boots by themselves. Called in a fall, their jets catch you."),
+			Txt.s("wheel.suit_gloves.does", "The gloves by themselves, over the hands and forearms."),
+			Txt.s("wheel.suit_flight.does", "Just the boots and gloves, for flying and thrusting. Called in the air, the jets light at once.")};
+		for (int i = 0; i < bits.length; i++) {
+			final int bit = bits[i];
 			final int action = NanoPayloads.Action.SUIT_HELMET + i;
 			final String name = com.jaymospowers.power.nanite.server.SuitCall.name(bit).getString();
-			final boolean worn = (on & bit) != 0;
+			final boolean worn = (on & bit) == bit;
 			slots.add(new Slot(worn ? Txt.s("wheel.piece_off", "%s off", name) : Txt.s("wheel.piece_on", "%s on", name), does[i], null,
 				icon(icons[i]), () -> act(action), null, worn, null).quick(press(NanoInput.PIECE_KEYS[i])));
 		}

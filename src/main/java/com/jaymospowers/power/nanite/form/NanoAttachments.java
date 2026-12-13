@@ -107,8 +107,15 @@ public final class NanoAttachments {
 			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
 	);
 
+	/**
+	 * The gloves (the gauntlets over the hands and forearms): a piece of their own, with no armor slot, above the four
+	 * slot bits (SuitRules.bit).
+	 */
+	public static final int SUIT_GLOVES = 16;
+	/** The flight set: just the boots and the gloves, for flying and thrusting. */
+	public static final int SUIT_FLIGHT = 8 | SUIT_GLOVES;
 	/** Every suit piece. */
-	public static final int SUIT_ALL = 15;
+	public static final int SUIT_ALL = 31;
 
 	/**
 	 * Which suit pieces are called on (SuitRules.bit: helmet 1, chest 2, legs 4, boots 8): all four when the suit goes on

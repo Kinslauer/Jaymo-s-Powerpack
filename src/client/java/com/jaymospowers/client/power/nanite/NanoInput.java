@@ -102,7 +102,11 @@ public final class NanoInput {
 	public static final KeyMapping LEGS_PIECE_KEY = new KeyMapping("key.jaymosnanites.suit_legs", InputConstants.UNKNOWN.getValue(), KEYS);
 	public static final KeyMapping BOOTS_KEY = new KeyMapping("key.jaymosnanites.suit_boots", InputConstants.UNKNOWN.getValue(), KEYS);
 	/** The four piece keys, helmet first, for registering. */
-	public static final KeyMapping[] PIECE_KEYS = {HELMET_KEY, CHEST_KEY, LEGS_PIECE_KEY, BOOTS_KEY};
+	public static final KeyMapping GLOVES_KEY = new KeyMapping("key.jaymosnanites.suit_gloves", InputConstants.UNKNOWN.getValue(), KEYS);
+	/** Just the boots and gloves, for flying and thrusting. */
+	public static final KeyMapping FLIGHT_SET_KEY = new KeyMapping("key.jaymosnanites.suit_flight", InputConstants.UNKNOWN.getValue(), KEYS);
+	/** In action order: SUIT_HELMET onwards (helmet, chest, legs, boots, gloves, the flight set). */
+	public static final KeyMapping[] PIECE_KEYS = {HELMET_KEY, CHEST_KEY, LEGS_PIECE_KEY, BOOTS_KEY, GLOVES_KEY, FLIGHT_SET_KEY};
 	/** The decoy key: send a decoy out, or call it back. */
 	public static final KeyMapping DECOY_KEY = new KeyMapping("key.jaymosnanites.decoy", InputConstants.UNKNOWN.getValue(), KEYS);
 	/** The menu key: the Nanotech Body screen (every power with an on/off switch, and the look settings). */
@@ -133,7 +137,7 @@ public final class NanoInput {
 	public static final KeyMapping[] GESTURE_KEYS = {COPY_KEY, RISE_KEY, SWARM_KEY, THRUST_KEY, GLIDE_KEY, BLAST_KEY, BRIDGE_KEY, LEGS_KEY};
 	/** Every Nanotech Body key (for spotting keys shared with other mods: see KeyClash). */
 	public static final KeyMapping[] ALL_KEYS = {WALL_KEY, EMOTE_KEY, SCAN_KEY, SUIT_KEY, DECOY_KEY, MENU_KEY, WHEEL_KEY, SIZE_KEY,
-		COPY_KEY, RISE_KEY, SWARM_KEY, THRUST_KEY, GLIDE_KEY, BLAST_KEY, BRIDGE_KEY, LEGS_KEY, HELMET_KEY, CHEST_KEY, LEGS_PIECE_KEY, BOOTS_KEY};
+		COPY_KEY, RISE_KEY, SWARM_KEY, THRUST_KEY, GLIDE_KEY, BLAST_KEY, BRIDGE_KEY, LEGS_KEY, HELMET_KEY, CHEST_KEY, LEGS_PIECE_KEY, BOOTS_KEY, GLOVES_KEY, FLIGHT_SET_KEY};
 	/** Thrusters asked for from the ground: sent once the hop has you in the air (a tick number, or -1). */
 	private static int thrustAfterHop = -1;
 	/** Your size last tick (a change shows a label). */
@@ -339,7 +343,7 @@ public final class NanoInput {
 		lastPieces = pieces;
 		if (state.suited() != lastSuited) {
 			lastSuited = state.suited();
-			if (NanoSettings.labels && Integer.bitCount(changed) != 1) {
+			if (NanoSettings.labels && Integer.bitCount(changed) != 1 && changed != com.jaymospowers.power.nanite.form.NanoAttachments.SUIT_FLIGHT) {
 				shownLabel = (lastSuited ? Txt.t("label.suited_up", "Suited up") : Txt.t("label.suit_off", "Suit off")).withColor(0xD27FFF);
 				minecraft.gui.hud.setOverlayMessage(shownLabel, false);
 			}
@@ -350,8 +354,8 @@ public final class NanoInput {
 			shownLabel = Txt.t("label.suited_up", "Suited up").withColor(0xD27FFF);
 			minecraft.gui.hud.setOverlayMessage(shownLabel, false);
 		}
-		if (NanoSettings.labels && Integer.bitCount(changed) == 1) {
-			// one piece called on or off by itself
+		if (NanoSettings.labels && (Integer.bitCount(changed) == 1 || changed == com.jaymospowers.power.nanite.form.NanoAttachments.SUIT_FLIGHT)) {
+			// one piece (or the flight set) called on or off by itself
 			final net.minecraft.network.chat.Component name = com.jaymospowers.power.nanite.server.SuitCall.name(changed);
 			shownLabel = ((pieces & changed) != 0 ? Txt.t("label.piece_on", "%s on", name) : Txt.t("label.piece_off", "%s off", name)).withColor(0xD27FFF);
 			minecraft.gui.hud.setOverlayMessage(shownLabel, false);

@@ -95,6 +95,10 @@ public final class RigCall {
 
 	/** The order the pieces lock on: (0.11.104) the Core's big spine unit first, the Helm last. */
 	private static final Rig.Piece[] ORDER = {Rig.Piece.CORE, Rig.Piece.ARMS, Rig.Piece.THRUSTERS, Rig.Piece.HELM};
+	/** A piece called by itself: how long its plates are drawn flying in (ticks left). */
+	private static final Map<UUID, int[]> PIECE_FLYING = new HashMap<>();
+	/** A fall at least this long (blocks) is caught when a lone piece completes the suit in the air. */
+	static final float PIECE_CATCH_FALL = 2.0F;
 
 	private RigCall() {
 	}
@@ -225,6 +229,75 @@ public final class RigCall {
 		}
 	}
 
+	/**
+	 * One piece on its own (Andy: "split the rig into calls too"): a worn piece blasts off and parks by itself, a parked one
+	 * flies in and locks on by itself, standing, moving or falling. Parking needs what any park needs (the Core worn, the
+	 * Mind's call level); the Core parks the whole suit, since the Mind flies in it. A lone piece that makes the suit whole
+	 * in mid-air catches you: the suit takes flight as a falling call does.
+	 */
+	static void piece(ServerPlayer player, Rig.Piece piece) {
+		if (CALLING.containsKey(player.getUUID()) || PARKING.containsKey(player.getUUID())) {
+			return;
+		}
+		if (Rig.wears(player, piece)) {
+			if (piece == Rig.Piece.CORE) {
+				park(player);
+				return;
+			}
+			if (Rig.core(player).isEmpty()) {
+				player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig.park_needs_core"));
+				return;
+			}
+			if (!RigActives.needs(player, Rig.CALL_LEVEL)) {
+				return;
+			}
+			takeOff(player, piece, -1);
+			ServerLevel level = player.level();
+			double y = player.getY() + height(piece);
+			level.sendParticles(ParticleTypes.FLAME, player.getX(), y, player.getZ(), 8, 0.2, 0.1, 0.2, 0.05);
+			level.sendParticles(ParticleTypes.END_ROD, player.getX(), y, player.getZ(), 0, 0.0, 1.0, 0.0, 1.0);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.PLAYERS, 0.7F, 0.9F);
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig.piece_parked", name(piece)));
+			return;
+		}
+		if (!hasParked(player, piece)) {
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.rig.piece_none", name(piece)));
+			return;
+		}
+		boolean airborne = !player.onGround() && !player.isInWater() && !player.isPassenger();
+		double yaw = Math.toRadians(player.getYRot());
+		Vec3 source = player.position().add(new Vec3(Math.sin(yaw), 0.0, -Math.cos(yaw)).scale(FROM_BACK)).add(0.0, FROM_UP, 0.0);
+		// (the new plates are drawn flying in for a moment, as a whole call's are)
+		player.setAttached(FLYING_IN, true);
+		PIECE_FLYING.put(player.getUUID(), new int[] {FLY_TICKS + 6});
+		int index = 0;
+		for (int i = 0; i < ORDER.length; i++) {
+			if (ORDER[i] == piece) {
+				index = i;
+			}
+		}
+		land(player, index, RigSuitUp.FLIGHT, source);
+		if (!parked(player)) {
+			player.removeAttached(PARKED);
+		}
+		if (airborne && player.fallDistance >= PIECE_CATCH_FALL && Rig.fullSet(player)) {
+			RigActives.takeFlight(player);
+		}
+	}
+
+	private static double height(Rig.Piece piece) {
+		return switch (piece) {
+			case HELM -> 1.7;
+			case CORE -> 1.2;
+			case ARMS -> 0.7;
+			case THRUSTERS -> 0.15;
+		};
+	}
+
+	private static Component name(Rig.Piece piece) {
+		return Component.translatable("message.jaymospowers.rig.piece." + piece.name().toLowerCase(java.util.Locale.ROOT));
+	}
+
 	/** The suit-down begins (the same needs as parking): the arms go out, and {@link #tick} takes the pieces off one by one. */
 	static boolean suitDown(ServerPlayer player) {
 		if (Rig.core(player).isEmpty()) {
@@ -235,11 +308,8 @@ public final class RigCall {
 			return false;
 		}
 		RigMind.sayAlways(player, "park", 1.0F);
-		List<ItemStack> parked = new ArrayList<>();
-		for (int i = 0; i < Rig.Piece.values().length; i++) {
-			parked.add(ItemStack.EMPTY);
-		}
-		player.setAttached(PARKED, parked);
+		// (a piece already parked by itself stays parked)
+		player.setAttached(PARKED, parkedList(player));
 		PARKING.put(player.getUUID(), new int[] {0});
 		RigSuitUp.beginDown(player);
 		return true;
@@ -309,19 +379,27 @@ public final class RigCall {
 		}
 		// the Mind says goodbye while it still has a voice
 		RigMind.sayAlways(player, "park", 1.0F);
-		List<ItemStack> parked = new ArrayList<>();
+		// (a piece already parked by itself stays parked)
+		List<ItemStack> parked = parkedList(player);
 		for (Rig.Piece piece : Rig.Piece.values()) {
 			ItemStack worn = player.getItemBySlot(piece.slot);
 			if (piece.item() != null && worn.is(piece.item())) {
-				parked.add(worn.copy());
+				parked.set(piece.ordinal(), worn.copy());
 				player.setItemSlot(piece.slot, ItemStack.EMPTY);
-			} else {
-				parked.add(ItemStack.EMPTY);
 			}
 		}
 		player.setAttached(PARKED, parked);
 		parkFx(player);
 		return true;
+	}
+
+	/** The parked pieces, one place per {@link Rig.Piece} (a copy to change). */
+	private static List<ItemStack> parkedList(Player player) {
+		List<ItemStack> parked = new ArrayList<>(player.getAttachedOrElse(PARKED, List.of()));
+		while (parked.size() < Rig.Piece.values().length) {
+			parked.add(ItemStack.EMPTY);
+		}
+		return parked;
 	}
 
 	/** The pieces blast off to wherever the Mind keeps them. */
@@ -374,6 +452,13 @@ public final class RigCall {
 		int[] parking = PARKING.get(player.getUUID());
 		if (parking != null) {
 			tickDown(player, parking);
+		}
+		int[] lone = PIECE_FLYING.get(player.getUUID());
+		if (lone != null && --lone[0] <= 0) {
+			PIECE_FLYING.remove(player.getUUID());
+			if (!CALLING.containsKey(player.getUUID())) {
+				player.removeAttached(FLYING_IN);
+			}
 		}
 		int[] calling = CALLING.get(player.getUUID());
 		if (calling == null) {
@@ -486,12 +571,7 @@ public final class RigCall {
 		player.setItemSlot(piece.slot, stack);
 		parked.set(piece.ordinal(), ItemStack.EMPTY);
 		player.setAttached(PARKED, parked);
-		double y = player.getY() + switch (piece) {
-			case HELM -> 1.7;
-			case CORE -> 1.2;
-			case ARMS -> 0.7;
-			case THRUSTERS -> 0.15;
-		};
+		double y = player.getY() + height(piece);
 		level.sendParticles(ParticleTypes.ELECTRIC_SPARK, player.getX(), y, player.getZ(), 14, 0.3, 0.1, 0.3, 0.15);
 		level.sendParticles(ParticleTypes.END_ROD, player.getX(), y, player.getZ(), 4, 0.2, 0.05, 0.2, 0.03);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_NETHERITE.value(), SoundSource.PLAYERS, 1.0F,

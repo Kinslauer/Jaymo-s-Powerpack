@@ -23,8 +23,11 @@ import net.minecraft.world.phys.Vec3;
  * fall fire the jets and catch you (with flight, you fly; without it, the boots brake the fall once and you drop on
  * softly).
  *
+ * The gloves are a piece too, and the flight set (Andy: "a seperate boots and gloves that you can call on for just flight
+ * and thrusting") calls just the boots and gloves together: called in the air, their jets light at once.
+ *
  * The pieces are kept in {@link NanoAttachments#SUIT_PIECES}; the suit is on ({@code suited}) while any piece is. The
- * whole-suit key puts all four on (or the missing ones, when only some are), and takes them all off.
+ * whole-suit key puts every piece on (or the missing ones, when only some are), and takes them all off.
  */
 public final class SuitCall {
 	private SuitCall() {
@@ -45,6 +48,8 @@ public final class SuitCall {
 			case NanoPayloads.Action.SUIT_CHEST -> SuitRules.bit(EquipmentSlot.CHEST);
 			case NanoPayloads.Action.SUIT_LEGS -> SuitRules.bit(EquipmentSlot.LEGS);
 			case NanoPayloads.Action.SUIT_BOOTS -> SuitRules.bit(EquipmentSlot.FEET);
+			case NanoPayloads.Action.SUIT_GLOVES -> NanoAttachments.SUIT_GLOVES;
+			case NanoPayloads.Action.SUIT_FLIGHT -> NanoAttachments.SUIT_FLIGHT;
 			default -> 0;
 		};
 	}
@@ -71,13 +76,16 @@ public final class SuitCall {
 		}
 	}
 
-	/** One piece's key: on if it's off, off if it's on. */
+	/**
+	 * One piece's key (or the flight set's, {@code bit} then holding both its pieces): on if it's off, off if it's on (a set
+	 * goes off only when all of it is on, else the rest of it comes on).
+	 */
 	static void piece(final ServerPlayer player, final NanoState state, final int bit) {
 		if (bit == 0) {
 			return;
 		}
 		final int pieces = state.suited() ? NanoAttachments.suitPieces(player) : 0;
-		if ((pieces & bit) != 0) {
+		if ((pieces & bit) == bit) {
 			final int left = pieces & ~bit;
 			if (left == 0) {
 				// the last piece off: the suit is off (the suit key brings it back whole, a piece key just that piece)
@@ -98,14 +106,28 @@ public final class SuitCall {
 		}
 		play(player, NanoSounds.SUIT_UP, 0.65F, pitch(bit));
 		called(player, bit);
-		if (bit == SuitRules.bit(EquipmentSlot.FEET)) {
+		if (bit == NanoAttachments.SUIT_FLIGHT) {
+			lightJets(player);
+		} else if ((bit & SuitRules.bit(EquipmentSlot.FEET)) != 0) {
 			catchFall(player);
 		}
 	}
 
+	/** The flight set called in the air: the jets light straight away (any fall it catches is forgiven). */
+	private static void lightJets(final ServerPlayer player) {
+		if (!player.onGround() && NanoAttachments.get(player).feature(NanoFeatures.THRUST)) {
+			NanoServer.act(player, NanoPayloads.Action.THRUST);
+			if (NanoAttachments.get(player).form() == com.jaymospowers.power.nanite.form.NanoForm.THRUST) {
+				player.resetFallDistance();
+				return;
+			}
+		}
+		catchFall(player);
+	}
+
 	/** Marks the call for everyone's view of the body's reaction, and gives the wearer a small jolt as it locks. */
 	private static void called(final ServerPlayer player, final int bit) {
-		player.setAttached(NanoAttachments.SUIT_CALL, player.level().getGameTime() * 16L + bit);
+		player.setAttached(NanoAttachments.SUIT_CALL, player.level().getGameTime() * 64L + bit);
 		Shakes.send(player, bit == 0 ? 0.6F : 0.3F);
 	}
 
@@ -145,6 +167,8 @@ public final class SuitCall {
 			case 1 -> Txt.t("power.suit_helmet", "Helmet");
 			case 2 -> Txt.t("power.suit_chest", "Chest");
 			case 4 -> Txt.t("power.suit_legs", "Legs");
+			case NanoAttachments.SUIT_GLOVES -> Txt.t("power.suit_gloves", "Gloves");
+			case NanoAttachments.SUIT_FLIGHT -> Txt.t("power.suit_flight", "Flight set");
 			default -> Txt.t("power.suit_boots", "Boots");
 		};
 	}
@@ -155,6 +179,8 @@ public final class SuitCall {
 			case 1 -> 1.3F;
 			case 2 -> 1.0F;
 			case 4 -> 0.9F;
+			case NanoAttachments.SUIT_GLOVES -> 1.15F;
+			case NanoAttachments.SUIT_FLIGHT -> 0.85F;
 			default -> 0.8F;
 		};
 	}

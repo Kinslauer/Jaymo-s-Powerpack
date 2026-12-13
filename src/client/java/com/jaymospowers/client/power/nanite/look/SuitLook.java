@@ -18,16 +18,18 @@ public final class SuitLook {
 
 	/** How long (seconds) the ripple takes to run from the chest to the toes and fingertips, and then settle. */
 	public static final float CHANGE_TIME = 1.0F;
+	/** The pieces: helmet, chest, legs, boots and gloves (bits 1 to 16). */
+	static final int PIECES = 5;
 
 	/**
 	 * Suited ({@code on}), and seconds since that last changed; {@code pieces} the pieces called on (SuitRules.bit, 0 with
-	 * the suit off), and seconds since each piece last changed (helmet, chest, legs, boots).
+	 * the suit off), and seconds since each piece last changed (helmet, chest, legs, boots, gloves).
 	 */
 	public record Pose(boolean on, float seconds, int pieces, float[] since) {
 		public static final Pose OFF = new Pose(false, 1000.0F);
 
 		public Pose(final boolean on, final float seconds) {
-			this(on, seconds, on ? NanoAttachments.SUIT_ALL : 0, new float[] {seconds, seconds, seconds, seconds});
+			this(on, seconds, on ? NanoAttachments.SUIT_ALL : 0, new float[] {seconds, seconds, seconds, seconds, seconds});
 		}
 
 		/** Anything to draw: suited, or the suit (or a piece of it) still coming off. */
@@ -46,7 +48,7 @@ public final class SuitLook {
 		/** The pieces called off a moment ago, still letting go (bits from SuitRules.bit). */
 		public int fading() {
 			int bits = 0;
-			for (int i = 0; i < 4; i++) {
+			for (int i = 0; i < PIECES; i++) {
 				if ((this.pieces & 1 << i) == 0 && this.since[i] < CHANGE_TIME) {
 					bits |= 1 << i;
 				}
@@ -57,7 +59,7 @@ public final class SuitLook {
 		/** One piece's own change (a bit from SuitRules.bit): on while it's called on, and seconds since that changed. */
 		public Pose piece(final int bit) {
 			final int index = Integer.numberOfTrailingZeros(bit);
-			if (bit == 0 || index > 3) {
+			if (bit == 0 || index >= PIECES) {
 				return this;
 			}
 			return new Pose((this.pieces & bit) != 0, this.since[index], this.pieces, this.since);
@@ -69,7 +71,7 @@ public final class SuitLook {
 		long changedNanos;
 		long seenNanos;
 		int pieces;
-		final long[] pieceNanos = new long[4];
+		final long[] pieceNanos = new long[PIECES];
 	}
 
 	/**
@@ -112,8 +114,8 @@ public final class SuitLook {
 			state.on = suited;
 			state.changedNanos = now;
 		}
-		final float[] since = new float[4];
-		for (int i = 0; i < 4; i++) {
+		final float[] since = new float[PIECES];
+		for (int i = 0; i < PIECES; i++) {
 			if (((state.pieces ^ pieces) & 1 << i) != 0) {
 				state.pieceNanos[i] = now;
 			}
