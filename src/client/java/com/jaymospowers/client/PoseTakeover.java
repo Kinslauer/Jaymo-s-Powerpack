@@ -314,6 +314,8 @@ public final class PoseTakeover {
 			// is drawn on the arms as our poses leave them, so Fresh Animations may not move the arms out from under it
 			|| com.jaymospowers.client.armory.FangGauntletsClient.worn(s)
 			|| s.getData(com.jaymospowers.client.combat.ParryPose.KEY) != null || com.jaymospowers.client.combat.ArmedPose.on(s)
+			// a stance, guard or parry clip playing on the body (FieryCombatClient#SHOWN)
+			|| Boolean.TRUE.equals(s.getData(com.jaymospowers.client.combat.FieryCombatClient.SHOWN))
 			|| spearHeldOut(s);
 	}
 

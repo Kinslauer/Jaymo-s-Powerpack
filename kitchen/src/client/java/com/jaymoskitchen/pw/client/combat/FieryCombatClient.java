@@ -94,6 +94,13 @@ public final class FieryCombatClient {
 		poseStack.rotate(Axis.YP.rotationDegrees(yaw));
 	}
 
+	/**
+	 * On a player's render state while a clip of ours plays on their model ({@link #overrides}, set by
+	 * {@code ParryPose#extract}): the stance, a guard on its line, a swing, a parry, a roll. Entity Model Features is paused
+	 * for them then, as for our own poses ({@code PoseTakeover#posed}, {@code EmfHold}).
+	 */
+	public static final RenderStateDataKey<Boolean> SHOWN = RenderStateDataKey.create(() -> "jaymoskitchen:fiery_shown");
+
 	/** Whether the old Java guard/stance should leave this player's model to the ported clip this frame. */
 	public static boolean overrides(Player player) {
 		return PAL && shownClip(player) != null;
