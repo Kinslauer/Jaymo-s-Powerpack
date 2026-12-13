@@ -14996,3 +14996,10 @@ Not tested in game: the colours on each far world, the smear at each far world's
 - **Kept like the Reactor**: implants stay through death; cut out of a downed or dead body they're gone from the owner for good. An arm implant falls out if the arm is lost.
 - Classes: `implant.Implants`, `ImplantSlot`, `ImplantKind`, `Finish`, `Fitting`, `FittingChair`, `ImplantItem`; client `ImplantLayer`, `FittingScreen`.
 - Built in CI; not played.
+
+## 0.34.15 (2026-12-13): Gear fever: too many implants (#3344)
+
+- Past your strain limit (6, more with the Tinkerer tree), the body starts to fight its parts. A little over: a clock ticks in your ears now and then. Further over: your aim wavers. Far over: an arm implant lashes out now and then at whoever stands nearest, or at you when no one does.
+- Taking a part out lowers the strain. Nothing is said in chat; the fitting menu shows strain against the limit. Creative and spectator players don't get it.
+- Classes: `implant.GearFever`, client `implant.GearFeverClient`.
+- Built in CI; not played.
