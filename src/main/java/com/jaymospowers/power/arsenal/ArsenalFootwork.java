@@ -27,7 +27,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
@@ -212,7 +212,7 @@ public final class ArsenalFootwork {
 	/** Whether {@code mob} can't be fooled by the step over its head: fooled once already, a boss, or a teleporter itself. */
 	static boolean knowsTheTrick(Mob mob) {
 		return Boolean.TRUE.equals(mob.getAttached(FOOLED)) || Mortality.boss(mob)
-			|| mob.getType() == EntityType.ENDERMAN || mob.getType() == EntityType.SHULKER;
+			|| mob.getType() == EntityTypes.ENDERMAN || mob.getType() == EntityTypes.SHULKER;
 	}
 
 	/** {@code mob} has lost the one who stepped over its head: it stands stunned, looking round for them. */
