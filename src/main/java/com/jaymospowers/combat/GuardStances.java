@@ -37,7 +37,8 @@ import org.jspecify.annotations.Nullable;
  * </ul>
  * Andy (2026-12-13): "They are all still blocked from middle stance". The middle guard used to stop every line at the
  * weapon's share, so only high and low stances ever mattered. Now every stance is a line of its own: a raised guard
- * stops a blow on its line whole, and only {@link #OPEN_SHARE} of one on any other line, the middle included; its parry
+ * stops a blow on its line whole, and only {@link #OPEN_SHARE} of one on any other line, the middle included (a shield
+ * stops every line, and on its own takes no wear and gives back feathers, {@code Guard.shieldMatched}); its parry
  * window is longer on its line ({@link #COVERED_PARRY}) and shorter off it ({@link #OPEN_PARRY}). The powers' own guards
  * ({@link #powerShare}, {@link #powerWindow}) keep the middle as it was.
  * Every blow comes on a line ({@link #line}): a player's where they aim, an arrow's where it flies, a mob's as it chose
@@ -285,7 +286,9 @@ public final class GuardStances {
 			// the long guard: a thrust is turned off the point whole, a cut or a blow gets round it more easily
 			return GuardForms.thrust(source) ? Math.max(blocked, damage * COVERED_SHARE) : Math.min(blocked, damage * GuardForms.LONG_CUT_SHARE);
 		}
-		if (blocked <= 0.0F || damage <= 0.0F || !onLine(victim)) {
+		if (blocked <= 0.0F || damage <= 0.0F || !onLine(victim)
+			// a shield stops every line (Andy, 2026-12-13: "Shields should block all lines"; Guard.shieldMatched)
+			|| ShieldCraft.isShield(victim.getUseItem())) {
 			return blocked;
 		}
 		if (line(victim, source) == stance(victim)) {
