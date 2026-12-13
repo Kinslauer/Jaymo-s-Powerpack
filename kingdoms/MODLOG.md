@@ -24919,3 +24919,7 @@ Built in CI; not played.
 - With Kitchen, a town cook cuts the food on a cutting board near the kitchen (the food lies on it), rolls sushi and rice balls on a sushi mat and finishes them with a knife cut, and fries in a frying pan, tossing it now and then with the food in sight; now and then after a dish they pour a drink at a keg (ale) or kettle (tea) and set it out on the counter too.
 - Classes: WorkScenes (cook, prepAt, panWork, top; new POUR step).
 - Built; not played. Not tested: not compiled here; the heights of the food on low stations (board, mat, pan) haven't been seen.
+
+## 0.20.6 (2026-12-13): Talking to captors and Scalebane sellswords (#3326)
+
+Shackled players can ask their guards about camp rules and confiscated gear, beg for food or water, bargain or shout for help. CaptorTalk and Hails replace ordinary villager social options while in chains. HailsClient lets you hail Scalebane archers, and those hired by your camp have their own replies. Built and checked dialogue keys. In-game testing is still pending.
