@@ -19,7 +19,6 @@ kanban-plugin: board
 
 ## Being built
 
-- [ ] [[Agents/captor-conversations|captor-conversations]] · 💻 Odysseus · running
 
 
 ## In review
