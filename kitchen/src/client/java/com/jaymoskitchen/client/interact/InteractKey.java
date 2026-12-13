@@ -92,7 +92,7 @@ public final class InteractKey {
 	}
 
 	public static void register() {
-		key = KeyMappingHelper.registerKeyMapping(new KeyMapping(KEY_NAME, InputConstants.Type.KEYSYM, InputConstants.KEY_X, CATEGORY));
+		key = KeyMappingHelper.registerKeyMapping(new KeyMapping(KEY_NAME, InputConstants.KEY_X, CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(InteractKey::tick);
 		ClientPlayNetworking.registerGlobalReceiver(Interact.Sealed.TYPE, (payload, context) -> Interact.SEALED.put(payload.pos(), payload.sealed()));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
