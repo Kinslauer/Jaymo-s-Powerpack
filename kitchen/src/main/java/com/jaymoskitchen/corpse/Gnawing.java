@@ -8,7 +8,6 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import org.jspecify.annotations.Nullable;
 
@@ -25,13 +24,12 @@ public final class Gnawing {
 
 	/**
 	 * Down over {@code body} (its entity id) since game time {@code since}; its last bite began at {@code bite} (-1: none yet);
-	 * chewing; {@code kneel}: a player eating it raw ({@link RawEating}), down on one knee with the meat brought up to the
-	 * mouth, not bent double over it.
+	 * chewing.
 	 */
-	public record Gnaw(int body, long since, long bite, boolean chewing, boolean kneel) {
+	public record Gnaw(int body, long since, long bite, boolean chewing) {
 		public static final StreamCodec<RegistryFriendlyByteBuf, Gnaw> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, Gnaw::body, ByteBufCodecs.VAR_LONG, Gnaw::since, ByteBufCodecs.VAR_LONG, Gnaw::bite,
-			ByteBufCodecs.BOOL, Gnaw::chewing, ByteBufCodecs.BOOL, Gnaw::kneel, Gnaw::new);
+			ByteBufCodecs.BOOL, Gnaw::chewing, Gnaw::new);
 	}
 
 	public static final AttachmentType<Gnaw> GNAWING = AttachmentRegistry.create(JaymosKitchen.id("gnawing"),
@@ -49,33 +47,24 @@ public final class Gnawing {
 	 * {@link #CHEW}. Sent on only when it changes. Public for Jaymo's Powers (by name).
 	 */
 	public static void feed(Mob mob, @Nullable Entity body, int what) {
-		set(mob, body, what, false);
-	}
-
-	/** {@link #feed} for a player eating {@code body} raw ({@link RawEating}): drawn down on one knee at it. */
-	static void kneel(LivingEntity eater, @Nullable Entity body, int what) {
-		set(eater, body, what, true);
-	}
-
-	private static void set(LivingEntity eater, @Nullable Entity body, int what, boolean kneel) {
-		Gnaw now = eater.getAttached(GNAWING);
+		Gnaw now = mob.getAttached(GNAWING);
 		if (what == UP || body == null) {
 			if (now != null) {
-				eater.removeAttached(GNAWING);
+				mob.removeAttached(GNAWING);
 			}
 			return;
 		}
-		long time = eater.level().getGameTime();
+		long time = mob.level().getGameTime();
 		boolean same = now != null && now.body() == body.getId();
 		long since = same ? now.since() : time;
 		long bite = same ? now.bite() : -1L;
 		Gnaw next = switch (what) {
-			case BITE -> new Gnaw(body.getId(), since, time, false, kneel);
-			case CHEW -> new Gnaw(body.getId(), since, bite, true, kneel);
-			default -> new Gnaw(body.getId(), since, bite, false, kneel);
+			case BITE -> new Gnaw(body.getId(), since, time, false);
+			case CHEW -> new Gnaw(body.getId(), since, bite, true);
+			default -> new Gnaw(body.getId(), since, bite, false);
 		};
 		if (!next.equals(now)) {
-			eater.setAttached(GNAWING, next);
+			mob.setAttached(GNAWING, next);
 		}
 	}
 }
