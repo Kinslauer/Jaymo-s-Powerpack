@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-13 08:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-13 08:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3362 nanite swarm mends lost limbs, the cubes building them back (Powers, 2026-12-13)
+- [ ] #3359 A Fire Sorcerer's element reads Fire, not Fire Bolt (Kingdoms, 2026-12-13)
 - [ ] #3357 Tie hair reads Untie hair while your hair is tied (Powers, Kingdoms, Kitchen, 2026-12-13)
 - [ ] #3356 Gas lamps in the steam towns (Kingdoms, 2026-12-13)
 - [ ] #3353 Smiths fit brass implants for coin; Steady Nerves perk (Kingdoms, 2026-12-13)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3290 Stealth kills for hammers, spears, polearms, staffs and rocks (Tools of the Trade) (Powers, 2026-12-12)
 - [ ] #3289 every key struggles out of pins, ropes and fangs (Kingdoms, 2026-12-12)
 - [ ] #3288 every key struggles out of a grapple or an execution (Kitchen, 2026-12-12)
-- [ ] #3287 Stealth kills for blades and axes (Tools of the Trade) (Powers, 2026-12-12)
-- [ ] #3286 every key struggles out of holds (Powers, 2026-12-12)
-- …and 1438 older ones.
+- …and 1440 older ones.
 
 ## Health
 
