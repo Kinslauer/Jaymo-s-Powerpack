@@ -445,7 +445,7 @@ public final class Dismembered {
 			return;
 		}
 		// the pits of chunks taken out are posed from the model they sit in
-		if (Gouges.rig(model)) {
+		if (Gouges.rig(model) || Bones.rig(model)) {
 			return;
 		}
 		ModelPart root = model.root();
@@ -1078,6 +1078,7 @@ public final class Dismembered {
 	private static void registerCutFaces() {
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> helper.register((RenderLayer) new CutLayer(renderer)));
 		Gouges.register();
+		Bones.register();
 		hookCorpses();
 	}
 
@@ -1097,6 +1098,7 @@ public final class Dismembered {
 		if (BloodSettings.off() || BloodSettings.streamerSafe()) {
 			return;
 		}
+		Bones.submitSeveredPlayer(kind, model, avatar, poseStack, collector, light);
 		CutRig rig = CUT_RIGS.computeIfAbsent(model, CutRig::build);
 		if (rig.hasAny) {
 			collector.order(2).submitModel(rig.limbModel, avatar, poseStack, RenderTypes.entityCutout(kind.limb), light,
@@ -1256,6 +1258,10 @@ public final class Dismembered {
 		if (gouged != null && args.length >= 4 && args[0] instanceof PlayerModel gougedBody && args[1] instanceof PoseStack gougedPose
 			&& args[2] instanceof SubmitNodeCollector gougedCollector && args[3] instanceof Integer gougedLight) {
 			Gouges.submit(gougedBody, gouged, avatar, gougedPose, gougedCollector, gougedLight, OverlayTexture.NO_OVERLAY, avatar.outlineColor);
+		}
+		if (args.length >= 4 && args[0] instanceof PlayerModel boneBody && args[1] instanceof PoseStack bonePose
+			&& args[2] instanceof SubmitNodeCollector boneCollector && args[3] instanceof Integer boneLight) {
+			Bones.submit(boneBody, avatar, bonePose, boneCollector, boneLight, OverlayTexture.NO_OVERLAY, avatar.outlineColor);
 		}
 		CutState cuts = avatar.getData(CUTS);
 		if (cuts == null || args.length < 4 || !(args[0] instanceof PlayerModel body) || !(args[1] instanceof PoseStack poseStack)
