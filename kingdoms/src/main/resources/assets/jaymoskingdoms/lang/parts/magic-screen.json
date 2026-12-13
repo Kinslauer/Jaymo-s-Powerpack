@@ -21,5 +21,11 @@
   "gui.jaymoskingdoms.magic.back": "Back",
   "gui.jaymoskingdoms.magic.hint.kinds": "Point at a kind of magic and click to see its spells.",
   "gui.jaymoskingdoms.magic.hint.open": "Click to open.",
-  "gui.jaymoskingdoms.magic.hint.spells": "Point at a spell to read it, click to cast. Right click or the middle goes back."
+  "gui.jaymoskingdoms.magic.hint.spells": "Point at a spell to read it, click to cast. Right click or the middle goes back.",
+  "gui.jaymoskingdoms.magic.tab.counter": "Counterspell",
+  "gui.jaymoskingdoms.magic.sub.counter": "Answers a spell being cast in sight",
+  "gui.jaymoskingdoms.magic.counter_desc": "%s Click to answer the cast in sight.",
+  "gui.jaymoskingdoms.magic.wheel_back": "Tab: wheel",
+  "gui.jaymoskingdoms.magic.hint.kinds_wheel": "Point at a kind of magic and click to see its spells. Tab, right click or the middle goes back to the wheel.",
+  "message.jaymoskingdoms.magic.nothing_to_counter": "Nothing is being cast in sight to answer."
 }

@@ -130,7 +130,8 @@ public final class MenuCompat {
 				(Predicate<Screen>)s -> s instanceof BoonScreen, (Function<Screen, int[]>)s -> new int[] {0, 0},
 				(BooleanSupplier)() -> Minecraft.getInstance().player != null && Patrons.of(Minecraft.getInstance().player) != null);
 			tab(register, "magic", ORDER_MAGIC, () -> new ItemStack(Items.ENCHANTED_BOOK), "menu.jaymoskingdoms.tab.magic", MenuCompat::openMagic,
-				s -> s instanceof MagicScreen || s instanceof MagicPageScreen, s -> new int[] {0, 0});
+				// (the ] wheel's Magic ring is the same screen, without the menu over it)
+				s -> s instanceof MagicScreen m && !m.fromWheel() || s instanceof MagicPageScreen, s -> new int[] {0, 0});
 			tab(register, "followers", ORDER_FOLLOWERS, () -> new ItemStack(Items.LEAD), "menu.jaymoskingdoms.tab.followers",
 				FollowersScreen::openAll, s -> s instanceof FollowersScreen, s -> new int[] {0, 0});
 			// the daily task (World), the titles you wear (You) and the rewards held for you (Notices)

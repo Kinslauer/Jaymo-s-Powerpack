@@ -30,6 +30,11 @@ public final class WheelRepeat {
 	public static void remember(String slot, Runnable pick) {
 		owner = slot;
 		action = pick;
+		if (slot.equals(ActionWheelScreen.MAGIC_ID)) {
+			// (the Magic ring, reached by Tab and not picked as a slot: a cast there is the last pick from now on; Kingdoms
+			// remembers it only for a cast made on the ring)
+			ActionWheelScreen.magicCast();
+		}
 	}
 
 	/** The pick made inside slot {@code slot}'s menu this session, or null (none yet: the tap opens the menu). */
