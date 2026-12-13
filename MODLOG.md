@@ -15169,3 +15169,58 @@ Built in CI; not played.
 - The list by the crosshair: corpse "tap loot" and "pat out" and the body "more options" lines left out (the key's prompt covers them); "drag" is a tap.
 - Classes: `core/InteractShare`, `BodyMenu.tapped/openMenu`, `Carry.onUseEntity/lifts/lift`, `BlockChoice`, `client/BlockLiftHold`, `ContextHints`.
 - Built by CI only; not played.
+
+## 0.34.36 (2026-12-13): power controls readout, top left, for every power (#3378)
+
+- **Every power shows its controls at the top left**, the way the nanites (swarm) show theirs: a dark box under the power badge, one line per press, the key on the left and what it does on the right. It follows your power's state, fate and mastery (a locked key isn't listed) and names your keys as they're bound now, rebinds included.
+- **Modified presses are listed too**: Sneak, Sprint, hold and the other versions of each key (Web's hold Z to reel in, Gravity's Sneak + G small planet, Cryo's Sprint + V Ice Javelin and so on), for all twelve powers and every Xenoform alien's moves. Keys a power has of its own beyond R G V B Z C X show while they work: Web's suit and brute keys, the Speedster keys while overclocked, the Storm keys, the Arsenal stances, the Z Fighter wheel, Ki Sense and scouter. A press whose key isn't bound is left out.
+- **Rig**: with no power, wearing or parking a Rig shows the Rig's lines.
+- **Setting**: Settings > HUD > Power controls: Full (default: every press), Keys (one line per key) or Off. The box can be moved on the HUD arrange screen like the other top-left pieces.
+- **Swarm's own hints now sit on the top-left rail too**, under the power's box, so the badge, the power's controls and the nanites' hints stack instead of drawing over each other.
+- Classes: `PowerControls` (new, client), `KeyGuide` (the Rig's lines readable from it), `ControlHints` (on the rail), `SettingsCatalog`, `JaymosPowersClient`; lang part `power_controls.json` (the `.hud` lines).
+- Built by the PR checks only; not played. The control lines were written from each key's own guide line; the Xenoform aliens' lines are short names with the sneak and sprint versions, so a few aliens' rarer presses only show in the H screen.
+
+## 0.34.37 (2026-12-13): limb thrusters - a new host's scout swarm can fly on its hands and feet (#3376)
+
+- **Limb thrusters**: until the real Thrusters open, a host who has the scout swarm (a new nanite host, or a Swarm-heritage player born with it) can fly anyway. Double-jump in the air (or pick Limb thrusters on the power wheel) and the forearms, hands, shins and feet come apart into streams of nanite cubes that push you along. No jets of light; the swarm's buzz plays instead.
+- **Speeds**: the same as flying as a swarm: cruise about 6.5 blocks a second, boost about 10, climb like the swarm. Let go of everything and you sink slowly (0.04 blocks a tick) instead of hovering.
+- **More vulnerable**: you take 1.5x damage while flying on your limbs, mobs can still target you (unlike the swarm), and any single hit of 2 hearts or more (after armor) scatters the streams and drops you.
+- **Energy**: 1 to start, 1.5 a second cruising, 3 a second boosting.
+- Once the Thrusters open (tenth), the real jets take over and Limb thrusters leaves the wheel.
+- Classes: `ThrustRules` (limbs, usable, allowed, limb speeds), `EnergyRules`, `NanoServer` (gate, hit scatter, sounds), nanite `LivingEntityMixin` (1.5x damage), `NanoInput`, `PowerWheel`, `ControlHints`, `ThrustLook`, `ThrustJets`, `LoopSounds`, `VoxelRenderer`/`VoxelSubmit` (the loose limb cubes), `PowerGuide`, lang `nanite.json`.
+- Not built locally (no Gradle download here) and not played: the look of the cube streams and their speed are untested.
+
+## 0.34.38 (2026-12-13): nanite suit and Rig - call each piece on by itself, standing, moving or falling (#3379)
+
+- **Piece by piece**: the nanite suit's helmet, chest, legs and boots each have a key (Controls, Nanotech Body: Suit helmet, chest, legs, boots on / off, unbound like every nanite key) and a new Suit page on the power wheel. Each piece pours on from the chest or lets go by itself, the way the whole suit does, with its own pitch of the suit sound and a small jolt as it locks. The suit key still does the whole suit, and with only some pieces on it fills in the rest.
+- **The body reacts**: the hand comes up to the head as the helmet seals, the chest pushes out and the arms open for the chest plates, the legs brace for the leg plates, one foot stamps into its boot. Short enough to play walking, running or falling.
+- **Catch yourself**: calling the boots (or the whole suit) in a real fall fires their jets. With thrusters you fly, the way a double jump does; without them the boots brake the fall once a second and you drift down unhurt.
+- **What each piece gives**: the helmet's display, night vision and air come with the helmet only; armor, enchantments and the Rig plates follow the pieces that are on.
+- **Gloves and the flight set**: the gloves (the gauntlets over the hands and forearms) are a piece of their own now, and the flight set calls just the boots and gloves together, for flying and thrusting. Called in the air, the flight set lights the jets at once (with thrusters; without them it brakes the fall like the boots). Keys: Suit gloves on / off and Flight set on / off, unbound; both are on the wheel's Suit page too. The hands come up for the gloves; for the flight set the arms sweep down and back, palms to the ground. The Rig-plate look has no glove plates, so gloves show only in the cube look.
+- **The Rig, piece by piece**: the Rig's Helm, Core, Arms and Thrusters each have a call of their own (Controls: Rig: Call / Park Helm, Core, Arms, Thrusters, unbound; and four new entries in the Rig menu's Suit group). A worn piece blasts off and parks by itself (the Core worn and Mind level 3 needed, as for any park; parking the Core parks the whole suit); a parked piece flies in and locks on by itself, standing, moving or falling. Only the Mind moves the other pieces, so the Core or a Reactor Implant has to be on you: call another piece without either and the parked Core flies in first, with the piece a moment after it; with no Core parked, nothing comes. A lone piece that makes the suit whole in a fall catches you: hover lights, and flight too at the Mind's flight level. A piece parked by itself stays parked through a later whole-suit park or suit-down.
+- Classes: RigCall, RigNet, RigActives, RigClient, RigMenuScreen (Rig); SuitCall (new), SuitCallPose (new), NanoAttachments (SUIT_PIECES, SUIT_CALL), SuitRules, NanoServer, NanoPayloads, NanoInput, NaniteBodyClient, PowerWheel, SuitLook, SuitRenderer, SuitHud, SuitEnchants, AvatarRendererMixin (nanite), ModelPoses.
+- Built by PR checks only; not played.
+
+## 0.34.39 (2026-12-13): A launcher motion for every kind of weapon (#3366)
+
+- **Launcher clips** (Andy: "an animated unique launcher attack per weapon or power"): Shift + attack now plays a launcher of its own for what's in hand, in place of the string's next blow. Dagger: reverse grip, driven up under the chin. Claws: both raked up from low and wide. Fists (and an empty hand): a rising uppercut off the legs. Sword: a step in and a cut rising from behind the foot. Rapier: a low lunge, then the point flicked straight up. Greatsword: dragged low behind and heaved up in one arc. Axe: the beard hooked under the foe and pulled up. Mace: an underhand scoop. Hammer: from a squat, swung up underhand like ringing a bell. Staff: planted low, the near end twirled up. Polearm: swept into the legs, then levered up. Polehammer: a low thrust, then heaved up from the hips. Spear: driven in low and lifted on the point.
+- A Shift just after a click turns that blow into the launcher, and its motion switches to the launcher's.
+- The fighting styles (Great Ape, Boxing, katana forms, Sword Technique, bayonet musket) keep their own blow for now; their launchers come next. Something that isn't a weapon kind launches with the string's own blow.
+- Classes: `combat.Launchers` (new), `compat.ComboClashCompat` (`ownSwing`, `launchAsked`), `compat.BetterCombatClash` (`launcher`), `power.zfighter.ZFighterSwordTechnique` (`clashes`); 13 clips `player_animations/launcher_*.json` from the new `tools/launcher_clips.py`.
+- Built by the PR checks only (no local build: JDK 25 can't be downloaded in this session); not played.
+
+## 0.34.40 (2026-12-13): ] wheel: Tab goes on to a Magic ring (#3372)
+
+- (Andy, 2026-12-13: the H menu's magic "should go to the wheel as well, under a new tab called Magic") With Jaymo's Kingdoms and any magic (the everyday spells, a blood gift or rituals), Tab on the ] wheel now goes Powers, then **Magic**, then back to the first ring; a ring with nothing on it is passed over. The Magic ring is Kingdoms' Magic screen, opened in the wheel's place.
+- Like a menu opened from the wheel, holding ] opens the Magic ring again until Tab or a right click in it steps back out.
+- A spell cast on the Magic ring becomes the last pick: a quick tap of ] casts it again. Only opening the ring doesn't change the last pick.
+- The hints say where Tab goes when there's magic.
+- `ActionWheelScreen` (the `MAGIC` slot, `swapPowers`, `openMagic`, `magicCast`), `WheelRepeat`; lang `action_wheel.json`.
+- Not built locally (the PR checks build it); not played.
+
+## 0.34.41 (2026-12-13): heritage wheel - a Heritage slice on the ] wheel; Thunderclap and Sunflare off the left hold (#3380)
+
+- **Heritage slice** (Andy's picks, 2026-12-13): the ] wheel's first ring gets a fourth slice, Heritage, in amber, after Utility. It holds a tile for each thing the heritage key does for your blood and look, with no Sneak or Sprint to hold (the tiles come from Jaymo's Kingdoms), then Darkvision (moved here off Utility), Fold arms (Illager-born; it stays on Gestures too) and the nanite wheel (the Swarm; it stays on Utility too). The Skills slice keeps its one Heritage ability tile. A tile still waiting is dimmed from the top by the share of the wait left, with the seconds (or minutes) in its corner, and its box says when it's ready. A tap of ] repeats a heritage tile like any other pick (`ActionWheelScreen`).
+- **Thunderclap and Sunflare** are no longer held on left mouse (Andy: "only bindable and otherwise"): Kingdoms' heritage key and the wheel's tile call `HeritageMoves.cast`, and the charge builds by itself, the hand raised as before, and goes off when full. No bare hand needed. A Sylvan's wood path is still held. The Frost-born's ice prison is no longer a left hold either (`RaceHoldClient`, `RaceMoves`, `FrostBeam`); the frost beam is still a blow of the combo string.
+- For Kingdoms: `HeritageMoves.readyIn`/`readyTotal`, `DivineWard.readyIn`, `EmberCrash.readyIn`/`able`, `ZFighterLineage.missingLimbs`.
+- Not built or played here: the PR checks compile it.

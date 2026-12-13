@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -112,7 +111,6 @@ public final class FrostBeam {
 		com.jaymospowers.JaymosPowers.id("frost_beaming"), builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.BOOL,
 			net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
 
-	private static final boolean KINGDOMS = FabricLoader.getInstance().isModLoaded("jaymoskingdoms");
 	/** When each player last hurt something with it (game time). Not saved: a restart only clears a few seconds. */
 	private static final Map<UUID, Long> LAST = new HashMap<>();
 	/** Who has the beam out, and until when (game time). */
@@ -134,13 +132,6 @@ public final class FrostBeam {
 
 	static void init() {
 		ServerTickEvents.END_SERVER_TICK.register(FrostBeam::tick);
-	}
-
-	/** A Frost-born's hold: Kingdoms' ice prison, once a day (without Kingdoms there is none). */
-	static void hold(ServerPlayer player) {
-		if (KINGDOMS) {
-			player.addTag(RaceMoves.FROST_TAG);
-		}
 	}
 
 	/** Whether {@code player}'s blow can be the beam: a Frost-born who has unlocked it, with a bare, working main hand. */

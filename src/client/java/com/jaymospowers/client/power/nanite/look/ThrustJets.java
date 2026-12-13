@@ -66,6 +66,9 @@ public final class ThrustJets extends RenderLayer<AvatarRenderState, PlayerModel
 			poseStack.popPose();
 		}
 		spray(state.id, poses, ends, thrust);
+		if (thrust.limbs()) {
+			return; // the limb thrusters: no light, the limbs themselves stream out as cubes (VoxelRenderer), shedding a few lit ones
+		}
 		collector.submitCustomGeometry(poseStack, RenderTypes.lightning(), (pose, buffer) -> {
 			for (int i = 0; i < limbs.length; i++) {
 				if (poses[i] != null) {
@@ -88,7 +91,7 @@ public final class ThrustJets extends RenderLayer<AvatarRenderState, PlayerModel
 		}
 		final net.minecraft.world.phys.Vec3 camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.mainCamera().position();
 		final float power = thrust.power();
-		final float rate = (35.0F + 70.0F * Math.min(power, 1.0F) + 140.0F * Math.max(power - 1.0F, 0.0F)) * thrust.lit();
+		final float rate = (35.0F + 70.0F * Math.min(power, 1.0F) + 140.0F * Math.max(power - 1.0F, 0.0F)) * thrust.lit() * (thrust.limbs() ? 0.4F : 1.0F);
 		final Vector3f nozzle = new Vector3f();
 		final Vector3f out = new Vector3f();
 		for (int i = 0; i < poses.length; i++) {

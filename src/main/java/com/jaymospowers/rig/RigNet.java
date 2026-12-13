@@ -25,6 +25,12 @@ public final class RigNet {
 	public static final int FACEPLATE = 8, NIGHT = 9;
 	/** The sentry post: stand the worn suit where you are, or call it if it stands. */
 	public static final int SENTRY = 10;
+	/** One piece on its own: a worn one parks by itself, a parked one flies in by itself ({@link RigCall#piece}), in {@link Rig.Piece} order. */
+	public static final int PIECE_HELM = 120, PIECE_CORE = 121, PIECE_ARMS = 122, PIECE_THRUSTERS = 123;
+
+	public static boolean isPiece(int action) {
+		return action >= PIECE_HELM && action <= PIECE_THRUSTERS;
+	}
 	/** The Rig prosthetics: the arm's repulsor shot and the leg's thruster kick (no suit needed, just the fitted limb). */
 	public static final int LIMB_SHOT = 11, LIMB_KICK = 12;
 	/** The most targets one missile volley marks. */

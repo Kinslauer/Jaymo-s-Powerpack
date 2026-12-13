@@ -3,6 +3,8 @@
 - Andy's words for things, and their names in the code, are in `docs/vault/Context/Glossary.md`.
 - Find code through `docs/codemap/<powers|kingdoms|kitchen>.md` (one line per class, rebuilt at every release) before grepping.
 - Not Claude Code? Before editing, open every `.claude/rules/*.md` whose `paths:` match the files you'll touch.
+- Planning or building something players see, walk through, feel or hear, or that runs every frame or tick? Read
+  `docs/Craft-Guide.md` first (lighting, materials, places, feel, sound, performance, for this pack).
 - Build to check your work. Don't start dev client or server runs unless Andy asks.
 - No version numbers in code comments (`(0.21.62)`): say what the code does. Leave the old ones as they are.
 

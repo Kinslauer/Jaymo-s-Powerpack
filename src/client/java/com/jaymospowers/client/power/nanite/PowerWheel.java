@@ -630,6 +630,10 @@ public final class PowerWheel extends Screen {
 		if (!powers.isEmpty()) {
 			tabs.add(new Tab(Txt.s("wheel.tab.powers", "Powers"), powers, null));
 		}
+		final List<Slot> pieces = pieceSlots(player);
+		if (!pieces.isEmpty()) {
+			tabs.add(new Tab(Txt.s("wheel.tab.suit", "Suit"), pieces, null));
+		}
 		if (NanoAttachments.get(player).absorbed()) {
 			for (SuitEnchants.Part part : SuitEnchants.Part.values()) {
 				final List<Slot> enchantments = enchantSlots(player, part);
@@ -639,6 +643,34 @@ public final class PowerWheel extends Screen {
 			}
 		}
 		return tabs;
+	}
+
+	/** The suit page: each piece called on or off by itself (SuitCall), standing, moving or falling. */
+	static List<Slot> pieceSlots(final LocalPlayer player) {
+		final List<Slot> slots = new ArrayList<>();
+		final com.jaymospowers.power.nanite.form.NanoState state = NanoAttachments.get(player);
+		if (!state.suited() && !state.feature(NanoFeatures.SUIT)) {
+			return slots;
+		}
+		final int on = state.suited() ? NanoAttachments.suitPieces(player) : 0;
+		final Item[] icons = {Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS, Items.LEATHER, Items.FIREWORK_ROCKET};
+		final int[] bits = {1, 2, 4, 8, NanoAttachments.SUIT_GLOVES, NanoAttachments.SUIT_FLIGHT};
+		final String[] does = {
+			Txt.s("wheel.suit_helmet.does", "The helmet by itself: its display, night vision and air."),
+			Txt.s("wheel.suit_chest.does", "The chest plates by themselves, poured out from your chest."),
+			Txt.s("wheel.suit_legs.does", "The leg plates by themselves."),
+			Txt.s("wheel.suit_boots.does", "The boots by themselves. Called in a fall, their jets catch you."),
+			Txt.s("wheel.suit_gloves.does", "The gloves by themselves, over the hands and forearms."),
+			Txt.s("wheel.suit_flight.does", "Just the boots and gloves, for flying and thrusting. Called in the air, the jets light at once.")};
+		for (int i = 0; i < bits.length; i++) {
+			final int bit = bits[i];
+			final int action = NanoPayloads.Action.SUIT_HELMET + i;
+			final String name = com.jaymospowers.power.nanite.server.SuitCall.name(bit).getString();
+			final boolean worn = (on & bit) == bit;
+			slots.add(new Slot(worn ? Txt.s("wheel.piece_off", "%s off", name) : Txt.s("wheel.piece_on", "%s on", name), does[i], null,
+				icon(icons[i]), () -> act(action), null, worn, null).quick(press(NanoInput.PIECE_KEYS[i])));
+		}
+		return slots;
 	}
 
 	/** The suit's enchantments that work on this part of you, in the game's order (ones that clash sit side by side). */
@@ -770,6 +802,18 @@ public final class PowerWheel extends Screen {
 					"Your lower half pours into nanites: quiet steps and no fall damage. From there, rise up onto six legs."), riding ? busy : null,
 					icon(Items.AMETHYST_CLUSTER), () -> act(NanoPayloads.Action.LEGS)).quick(press(NanoInput.LEGS_KEY)));
 			}
+		}
+		if ((form == NanoForm.HUMAN || form == NanoForm.GLIDER) && !state.feature(NanoFeatures.THRUST)
+			&& com.jaymospowers.power.nanite.form.ThrustRules.usable(player, state)) {
+			// (Andy 2026-12-13) the limb thrusters: a new host's hands and feet as streams of cubes, until the real thrusters open
+			slots.add(priced(player, new Slot(Txt.s("wheel.limb_thrusters", "Limb thrusters"), Txt.s("wheel.limb_thrusters.does",
+				"Your hands and feet pour into streams of cubes and push you along, as fast as the swarm. Easier to hit than the swarm: hits land harder and a big one drops you."),
+				busy != null ? busy : FormRules.hasRealGlider(player) ? Txt.s("wheel.busy.elytra", "Not while wearing an elytra") : null,
+				icon(Items.AMETHYST_SHARD), () -> NanoInput.thrustKey(player, NanoAttachments.get(player)))
+				.quick(quick(Gestures.THRUST, Txt.s("wheel.thrusters.gesture", "%s twice in the air, holding the second", jump), NanoInput.THRUST_KEY)),
+				Txt.s("wheel.thrusters.cost", "Costs %s (%s on the boosters).",
+					PowerGuide.energy(com.jaymospowers.power.nanite.form.EnergyRules.THRUST_START, com.jaymospowers.power.nanite.form.EnergyRules.LIMBS * 20.0F),
+					amount(com.jaymospowers.power.nanite.form.EnergyRules.LIMBS_BOOST * 20.0F)), com.jaymospowers.power.nanite.form.EnergyRules.THRUST_START));
 		}
 		if ((form == NanoForm.HUMAN || form == NanoForm.GLIDER) && state.feature(NanoFeatures.THRUST)) {
 			slots.add(priced(player, new Slot(Txt.s("wheel.thrusters", "Thrusters"), Txt.s("wheel.thrusters.does", "Fly where you look (from the ground you hop up first)."),

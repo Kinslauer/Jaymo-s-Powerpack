@@ -28,9 +28,10 @@ public final class ThrustLook {
 	 * @param lit how brightly the jets burn: 0 out, 1 full (they flare up when lit and gutter out when cut)
 	 * @param seconds how long this flight has lasted (game time)
 	 * @param time a steady clock in seconds (game time), for the flicker
+	 * @param limbs on the limb thrusters (ThrustRules): the hands and feet are streams of cubes, not jets of light
 	 */
-	public record Pose(boolean on, float power, float tilt, float lit, float seconds, float time) {
-		public static final Pose OFF = new Pose(false, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+	public record Pose(boolean on, float power, float tilt, float lit, float seconds, float time, boolean limbs) {
+		public static final Pose OFF = new Pose(false, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, false);
 
 		/** Any jets to draw. */
 		public boolean any() {
@@ -70,7 +71,9 @@ public final class ThrustLook {
 				}
 			}
 		}
-		final boolean on = NanoAttachments.get(player).form() == NanoForm.THRUST && !player.isSpectator();
+		final com.jaymospowers.power.nanite.form.NanoState nano = NanoAttachments.get(player);
+		final boolean on = nano.form() == NanoForm.THRUST && !player.isSpectator();
+		final boolean limbs = !nano.feature(com.jaymospowers.power.nanite.form.NanoFeatures.THRUST);
 		State state = STATES.get(player.getId());
 		if (state == null) {
 			state = new State();
@@ -94,7 +97,7 @@ public final class ThrustLook {
 		final float tilt = Mth.lerp(partialTicks, state.tiltO, state.tilt);
 		final float lit = Mth.lerp(partialTicks, state.litO, state.lit);
 		final float power = Mth.lerp(partialTicks, state.powerO, state.power);
-		return new Pose(state.on, power, tilt, lit, (state.flightTicks + partialTicks) / 20.0F, (player.tickCount + partialTicks) / 20.0F);
+		return new Pose(state.on, power, tilt, lit, (state.flightTicks + partialTicks) / 20.0F, (player.tickCount + partialTicks) / 20.0F, limbs);
 	}
 
 	/** One game tick: follow how the player is really moving. */
@@ -115,9 +118,9 @@ public final class ThrustLook {
 		final float yaw = player.getYRot() * Mth.DEG_TO_RAD;
 		final float pitch = player.getXRot() * Mth.DEG_TO_RAD;
 		final double along = vx * -Mth.sin(yaw) * Mth.cos(pitch) + vy * -Mth.sin(pitch) + vz * Mth.cos(yaw) * Mth.cos(pitch);
-		final float wantTilt = on ? (float) Mth.clamp(along / ThrustRules.CRUISE, 0.0, 1.0) * 0.92F : 0.0F;
+		final float wantTilt = on ? (float) Mth.clamp(along / ThrustRules.cruise(NanoAttachments.get(player)), 0.0, 1.0) * 0.92F : 0.0F;
 		state.tilt += (wantTilt - state.tilt) * 0.16F;
-		final float wantPower = on ? ThrustRules.power(speed) : 0.0F;
+		final float wantPower = on ? ThrustRules.power(player, speed) : 0.0F;
 		state.power += (wantPower - state.power) * 0.3F;
 		if (on) {
 			state.lit += (1.0F - state.lit) * 0.4F;

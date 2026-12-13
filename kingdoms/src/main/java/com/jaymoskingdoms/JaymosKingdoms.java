@@ -732,6 +732,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		GreenskinLife.register();
 		RaisedPeoples.register();
 		FrostPrison.register();
+		HeritageWheel.register();
 		SorcererJump.register();
 		FrostTech.register();
 		LOGGER.debug("heritage attachments: {} {} {}", Heritage.HERITAGE, FrostPrison.LAST, FrostTech.FITTED);

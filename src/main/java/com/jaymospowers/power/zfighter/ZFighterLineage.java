@@ -497,6 +497,11 @@ public final class ZFighterLineage {
 	/** When each Verdant last grew a limb back on the key (game time). */
 	private static final java.util.Map<java.util.UUID, Long> REGROWN_BY_KEY = new java.util.HashMap<>();
 
+	/** (Andy 2026-12-13) For Kingdoms' heritage wheel: how many limbs {@code player} has lost, so the regrow tile shows only then. */
+	public static int missingLimbs(ServerPlayer player) {
+		return com.jaymospowers.core.Dismember.missing(player);
+	}
+
 	/**
 	 * (Blood Awakening; Jaymo's Kingdoms calls this by name from the heritage key, once the Verdant has learned it) one lost
 	 * limb grows back now, with the passive regrowth's fleshy crunch, for {@link #REGROW_KEY_FOOD} food every
