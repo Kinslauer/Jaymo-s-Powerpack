@@ -127,7 +127,12 @@ public final class InteractKey {
 			return;
 		}
 		Target aimed = aimed(minecraft, player);
-		if (aimed == null && ticks % LOOK_EVERY == 0) {
+		// (Andy, 2026-12-13: "Yes add a guard there") the key bound to right-click, as Use is: only what's aimed at, never the
+		// walk-up pick, and only what right-click doesn't already do ({@link #ON_USE})
+		boolean onUse = key.same(minecraft.options.keyUse);
+		if (onUse) {
+			near = null;
+		} else if (aimed == null && ticks % LOOK_EVERY == 0) {
 			near = nearest(minecraft.level, player);
 		} else if (aimed != null) {
 			near = null;
@@ -136,10 +141,21 @@ public final class InteractKey {
 		steady = now != null && now.same(target) ? steady + 1 : 0;
 		target = now;
 		shown = steady >= SETTLE_TICKS ? target : null;
-		if (pressed && target != null && ClientPlayNetworking.canSend(Interact.Use.TYPE)) {
+		if (pressed && target != null && (!onUse || onUseDoes(target)) && ClientPlayNetworking.canSend(Interact.Use.TYPE)) {
 			ClientPlayNetworking.send(new Interact.Use(target.entity == null ? -1 : target.entity.getId(), target.pos, target.face, target.at,
-				player.isShiftKeyDown()));
+				player.isShiftKeyDown(), onUse ? target.label : ""));
 		}
+	}
+
+	/**
+	 * With the key on right-click, what it still does: lighting and snuffing, and picking up an item or a lantern; right-click
+	 * itself opens, uses, rides and trades, and on a body its tap is the drag, so the key leaves those alone. The server
+	 * also checks the prompt is still the one shown, so a candle right-click snuffed isn't lit again.
+	 */
+	static final java.util.Set<String> ON_USE = java.util.Set.of(Interact.PREFIX + "light", Interact.PREFIX + "snuff", Interact.PREFIX + "pick_up");
+
+	private static boolean onUseDoes(Target target) {
+		return ON_USE.contains(target.label) && (target.entity == null || target.entity instanceof net.minecraft.world.entity.item.ItemEntity);
 	}
 
 	/** The crosshair's own target, if the key does something to it. */

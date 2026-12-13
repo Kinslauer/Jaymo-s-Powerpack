@@ -4584,3 +4584,16 @@ Not tested in game: how the swapped legs look on each clip, and how fast a step 
 - Now a knockdown starts the ragdoll from where the mob would stand clear of blocks, and getting up stands it clear: first where it already stood (lifted out of the floor, and on getting up onto what its torso lies on, as the get-up-on-a-step fix does), else onto the top of the block it's in (up to 1.25 blocks over the body's lowest point), else slid up to 0.7 blocks along the ground to the nearest clear spot.
 - `ragdoll.MobRagdolls` (`clear`, `free`, used by `knock` and `getUp`). Server side.
 - Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.9.11 (2026-12-13): incoming-blow cues: side chevrons and block feedback (#3385)
+
+- **Side chevrons**: a middle blow, the one from the side, shows a chevron pointing to the side it comes from (the side
+  the attacker's weapon is on as you see it), on the crosshair or screen-edge cue and in the shape beside the blow's
+  star in the world, where it was a flat line. A player's swing forms the chevron of the line it's aimed at as it comes.
+  (`IncomingBlowsClient`, `TellShapeParticle`)
+- **Block feedback**: when a blow meets your guard its cue shows how for half a second: blocked, the chevron flashes
+  steel blue with a ring bursting out; parried, gold; a perfect parry white with a second gold ring; past your guard,
+  red as the chevron breaks apart. The edge glow flashes the same colour. (`IncomingBlows.Met`, `Guard`,
+  `GuardStanceBlockMixin`)
+- The middle guard still stops every blow for wind here, as Andy ruled for Vanilla+ on 2026-12-12.
+- Built by the PR checks; not played.

@@ -737,6 +737,8 @@ public final class Guard {
 			}
 			victim.stopUsingItem();
 			level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getEyeY() - 0.3, victim.getZ(), 6, 0.3, 0.2, 0.3, 0.15);
+			// the incoming-blow cue shows it got past
+			IncomingBlows.met(victim, source.getEntity(), IncomingBlows.PAST);
 		}
 		return true;
 	}
@@ -838,6 +840,8 @@ public final class Guard {
 		if (raise != null) {
 			raise.parried = true;
 		}
+		// the incoming-blow cue shows the parry
+		IncomingBlows.met(player, attacker, perfect ? IncomingBlows.PERFECT : IncomingBlows.PARRIED);
 		PARRIED.invoker().parried(player, attacker, perfect);
 	}
 
