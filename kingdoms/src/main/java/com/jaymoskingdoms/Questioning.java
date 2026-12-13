@@ -7,8 +7,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -88,6 +91,11 @@ public final class Questioning {
 		boolean broken, stared;
 		int threats;
 		final Set<String> asked = new HashSet<>();
+		/** Their opening line, once said: asked for again (the client's own ask for the talk), it's the same words. */
+		@Nullable Component opening;
+		/** Their talk menu has been open for you, and the game time it was last seen open. */
+		boolean menuSeen;
+		long menuAt;
 
 		Session(UUID target, boolean talks, boolean unseen) {
 			this.target = target;
@@ -98,7 +106,47 @@ public final class Questioning {
 
 	private static final Map<UUID, Session> SESSIONS = new HashMap<>();
 
+	/**
+	 * How long (ticks) the talk menu may stay shut before the hold is let go. (2026-12-12 clip) the talk was left
+	 * while held in the choke hold, and the hold went on with no talk to end it, leaving you rooted under the execution
+	 * camera's bars for up to a minute. Shutting the talk (Esc, Leave, broken off) now lets them go, as use does.
+	 */
+	static final int MENU_GONE = 20;
+
 	private Questioning() {
+	}
+
+	static void register() {
+		ServerTickEvents.END_SERVER_TICK.register(Questioning::tick);
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> SESSIONS.clear());
+	}
+
+	/** A questioning whose talk menu was open and has shut: the hold is over, and they're let go. */
+	private static void tick(MinecraftServer server) {
+		if (SESSIONS.isEmpty() || !McaCompat.LOADED) {
+			return;
+		}
+		List<ServerPlayer> done = new java.util.ArrayList<>();
+		for (Map.Entry<UUID, Session> e : SESSIONS.entrySet()) {
+			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
+			if (player == null) {
+				continue;
+			}
+			Session session = e.getValue();
+			Entity body = player.level().getEntity(session.target);
+			long now = player.level().getGameTime();
+			if (body != null && McaCompat.interactingWith(body, player)) {
+				session.menuSeen = true;
+				session.menuAt = now;
+			} else if (session.menuSeen && now - session.menuAt > MENU_GONE) {
+				done.add(player);
+			}
+		}
+		for (ServerPlayer player : done) {
+			// (Powers ends the hold, and calls #ended, which takes the session off)
+			PowersCompat.questionDone(player, false);
+			SESSIONS.remove(player.getUUID());
+		}
 	}
 
 	/** {@code body} can be questioned (Powers asks; a player can too, but Powers handles that itself): one of MCA's grown villagers. */
@@ -189,8 +237,16 @@ public final class Questioning {
 	/** The opening line of the one held down: they beg, glare or spit, as their temperament has it. */
 	public static Component opening(ServerPlayer player, LivingEntity body) {
 		Session session = SESSIONS.get(player.getUUID());
+		if (session != null && session.target.equals(body.getUUID()) && session.opening != null) {
+			// (the same words: the talk box leaves a line said again as it is)
+			return session.opening;
+		}
 		String mood = session != null && session.talks ? "afraid" : "defiant";
-		return line("opening." + mood, body, player);
+		Component line = line("opening." + mood, body, player);
+		if (session != null && session.target.equals(body.getUUID())) {
+			session.opening = line;
+		}
+		return line;
 	}
 
 	/**

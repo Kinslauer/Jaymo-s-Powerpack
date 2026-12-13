@@ -2057,6 +2057,12 @@ final class McaBridge {
 	static void openQuestioning(ServerPlayer player, LivingEntity body) {
 		if (body instanceof VillagerEntityMCA villager) {
 			villager.getInteractions().interactAt(player, villager.position(), net.minecraft.world.InteractionHand.MAIN_HAND);
+			if (interactingWith(villager, player) && Questioning.active(player, villager)) {
+				// (2026-12-12 clip) the questions go with it: the client never asks for the talk of one you haven't been
+				// introduced to (they get the stranger's page), so held down they showed Friendly / Introduce / Confront instead.
+				// One you know asks for it as well, and gets the same opening line (Questioning#opening), which the box shows once.
+				questioningSay(player, villager, Questioning.opening(player, villager));
+			}
 		}
 	}
 
