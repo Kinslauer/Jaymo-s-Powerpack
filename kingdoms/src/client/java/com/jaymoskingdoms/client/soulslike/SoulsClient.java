@@ -7,17 +7,26 @@ import com.geckolib.renderer.base.RenderPassInfo;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.client.inhabitants.InhabitantRenderer;
 import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.animatable.GeoEntity;
 import com.jaymoskingdoms.soulslike.DarkSorcerer;
+import com.jaymoskingdoms.soulslike.BlackflameExplosion;
+import com.jaymoskingdoms.soulslike.ChaosOrb;
 import com.jaymoskingdoms.soulslike.DayStalker;
+import com.jaymoskingdoms.soulslike.Eruption;
 import com.jaymoskingdoms.soulslike.DecayingKing;
 import com.jaymoskingdoms.soulslike.FlamePillar;
+import com.jaymoskingdoms.soulslike.Forlorn;
 import com.jaymoskingdoms.soulslike.MoltenMetal;
 import com.jaymoskingdoms.soulslike.FrenziedShade;
 import com.jaymoskingdoms.soulslike.Moonlight;
+import com.jaymoskingdoms.soulslike.NightProwler;
+import com.jaymoskingdoms.soulslike.NightSkull;
+import com.jaymoskingdoms.soulslike.NightsEdge;
 import com.jaymoskingdoms.soulslike.OldChampion;
 import com.jaymoskingdoms.soulslike.Remnant;
 import com.jaymoskingdoms.soulslike.ReturningKnight;
 import com.jaymoskingdoms.soulslike.ShadowOrb;
+import com.jaymoskingdoms.soulslike.SoulReaperGhost;
 import com.jaymoskingdoms.soulslike.Souls;
 import com.jaymoskingdoms.soulslike.SunFireball;
 import com.jaymoskingdoms.soulslike.Warmth;
@@ -40,6 +49,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import org.jspecify.annotations.Nullable;
 
@@ -48,7 +58,10 @@ import org.jspecify.annotations.Nullable;
  * Withered Demon, the Old Champion's Remains, the see-through Frenzied Shade, the shadow orb and the moonlight blades (the last
  * laid along their flight), and the Returning Knight; his Remnants (see-through) and Dark Sorcerers are men's bodies in their
  * old skins. The Day Stalker and his Warmths are see-through; his flame pillars, molten metal and swelling sun glow and
- * grow with their size, and his sunlight blades are moonlight's, turned about their flight as he threw them.
+ * grow with their size, and his sunlight blades are moonlight's, turned about their flight as he threw them. The Night Prowler is
+ * see-through too; her Familiar Ghosts are see-through bodies and her Forlorn plain ones; her blackflame bursts glow as wide as
+ * they burn, her edges stand three times their model's size, and her skulls and the Chaos Orb are their own small models. Her
+ * waves, fog, snakes and spirals are only particles, so nothing draws them.
  */
 public final class SoulsClient {
 	private SoulsClient() {
@@ -75,6 +88,97 @@ public final class SoulsClient {
 		EntityRenderers.register(Souls.SUNLIGHT, ctx -> new MoonlightRenderer(ctx, "sunlight"));
 		EntityRenderers.register(Souls.SUNLIGHT_BIG, ctx -> new MoonlightRenderer(ctx, "sunlight_big"));
 		EntityRenderers.register(Souls.SUNLIGHT_WAVE, ctx -> new MoonlightRenderer(ctx, "sunlight_wave"));
+		EntityRenderers.register(Souls.NIGHT_PROWLER, ProwlerRenderer::new);
+		EntityRenderers.register(Souls.SOUL_REAPER_GHOST, ctx -> new BodyRenderer<SoulReaperGhost>(ctx, "soul_reaper_ghost", true));
+		EntityRenderers.register(Souls.FORLORN, ctx -> new BodyRenderer<Forlorn>(ctx, "forlorn", false));
+		EntityRenderers.register(Souls.BLACKFLAME_EXPLOSION, ctx -> new BurstRenderer<BlackflameExplosion>(ctx, "blackflame_explosion"));
+		EntityRenderers.register(Souls.NIGHTS_EDGE, EdgeRenderer::new);
+		EntityRenderers.register(Souls.NIGHT_SKULL, ctx -> new PlainRenderer<NightSkull>(ctx, "night_skull", false));
+		EntityRenderers.register(Souls.CHAOS_ORB, ctx -> new PlainRenderer<ChaosOrb>(ctx, "chaos_orb", true));
+		EntityRenderers.register(Souls.NIGHT_WAVE, NoopRenderer::new);
+		EntityRenderers.register(Souls.FOG, NoopRenderer::new);
+		EntityRenderers.register(Souls.BLACKFLAME_SNAKE, NoopRenderer::new);
+		EntityRenderers.register(Souls.DEATH_SPIRAL, NoopRenderer::new);
+	}
+
+	/** The Night Prowler: see-through, falling by her own death animation. */
+	static final class ProwlerRenderer extends InhabitantRenderer<NightProwler> {
+		ProwlerRenderer(EntityRendererProvider.Context context) {
+			super(context, "night_prowler", 1.0F, 1.0F, null);
+		}
+
+		@Override
+		public RenderType getRenderType(LivingEntityRenderState state, Identifier texture) {
+			return RenderTypes.entityTranslucent(texture);
+		}
+
+		@Override
+		protected float getDeathMaxRotation(GeoRenderState state) {
+			return 0.0F;
+		}
+	}
+
+	/** A burst that rises from the ground: glowing, see-through, as wide as it burns (its model made for a radius of 1.85). */
+	static final class BurstRenderer<T extends Eruption & GeoEntity> extends GeoEntityRenderer<T, EntityRenderState> {
+		BurstRenderer(EntityRendererProvider.Context context, String name) {
+			super(context, new DefaultedEntityGeoModel<T>(JaymosKingdoms.id(name)));
+		}
+
+		@Override
+		public void addRenderData(T burst, Void related, EntityRenderState state, float partialTick) {
+			super.addRenderData(burst, related, state, partialTick);
+			state.addGeckolibData(SIZE, burst.radius() / PillarRenderer.MODEL_RADIUS);
+		}
+
+		@Override
+		public void adjustRenderPose(RenderPassInfo<EntityRenderState> info) {
+			super.adjustRenderPose(info);
+			float s = info.getOrDefaultGeckolibData(SIZE, 1.0F);
+			info.poseStack().scale(s, s, s);
+		}
+
+		@Override
+		public RenderType getRenderType(EntityRenderState state, Identifier texture) {
+			return RenderTypes.entityTranslucent(texture);
+		}
+
+		@Override
+		protected int getBlockLightLevel(T burst, BlockPos pos) {
+			return 15;
+		}
+	}
+
+	/** The Night Prowler's edges, three times their model's size, as the old mod drew them. */
+	static final class EdgeRenderer extends GeoEntityRenderer<NightsEdge, EntityRenderState> {
+		EdgeRenderer(EntityRendererProvider.Context context) {
+			super(context, new DefaultedEntityGeoModel<NightsEdge>(JaymosKingdoms.id("nights_edge")));
+		}
+
+		@Override
+		public void adjustRenderPose(RenderPassInfo<EntityRenderState> info) {
+			super.adjustRenderPose(info);
+			info.poseStack().scale(3.0F, 3.0F, 3.0F);
+		}
+	}
+
+	/** A small model drawn as it is, maybe see-through and glowing. */
+	static final class PlainRenderer<T extends Entity & GeoEntity> extends GeoEntityRenderer<T, EntityRenderState> {
+		private final boolean glows;
+
+		PlainRenderer(EntityRendererProvider.Context context, String name, boolean glows) {
+			super(context, new DefaultedEntityGeoModel<T>(JaymosKingdoms.id(name)));
+			this.glows = glows;
+		}
+
+		@Override
+		public RenderType getRenderType(EntityRenderState state, Identifier texture) {
+			return this.glows ? RenderTypes.entityTranslucent(texture) : super.getRenderType(state, texture);
+		}
+
+		@Override
+		protected int getBlockLightLevel(T entity, BlockPos pos) {
+			return this.glows ? 15 : super.getBlockLightLevel(entity, pos);
+		}
 	}
 
 	/** The Day Stalker: see-through, falling by his own death animation. */

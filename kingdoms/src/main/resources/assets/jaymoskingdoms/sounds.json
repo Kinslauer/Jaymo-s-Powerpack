@@ -8003,5 +8003,42 @@
 		"sounds": [
 			"jaymoskingdoms:soulslike/warmth_die"
 		]
+	},
+	"scythe_swipe": {
+		"subtitle": "subtitles.jaymoskingdoms.scythe_swipe",
+		"sounds": [
+			"jaymoskingdoms:soulslike/scythe_swipe"
+		]
+	},
+	"night_skull_die": {
+		"subtitle": "subtitles.jaymoskingdoms.night_skull_die",
+		"sounds": [
+			"jaymoskingdoms:soulslike/night_skull_die",
+			"jaymoskingdoms:soulslike/night_skull_die_2"
+		]
+	},
+	"partner_dies": {
+		"subtitle": "subtitles.jaymoskingdoms.partner_dies",
+		"sounds": [
+			"jaymoskingdoms:soulslike/partner_dies"
+		]
+	},
+	"darkness_rise": {
+		"subtitle": "subtitles.jaymoskingdoms.darkness_rise",
+		"sounds": [
+			"jaymoskingdoms:soulslike/darkness_rise"
+		]
+	},
+	"trinity": {
+		"subtitle": "subtitles.jaymoskingdoms.trinity",
+		"sounds": [
+			"jaymoskingdoms:soulslike/trinity"
+		]
+	},
+	"engulf": {
+		"subtitle": "subtitles.jaymoskingdoms.engulf",
+		"sounds": [
+			"jaymoskingdoms:soulslike/engulf"
+		]
 	}
 }

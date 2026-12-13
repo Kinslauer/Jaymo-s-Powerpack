@@ -3,7 +3,6 @@ package com.jaymoskingdoms.soulslike;
 import com.jaymoskingdoms.soulslike.DayStalker.Move;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -19,10 +18,8 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -735,52 +732,13 @@ class DayStalkerGoal extends Goal {
 		level.playSound(null, BlockPos.containing(pos), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.0F, 1.0F);
 	}
 
-	/** What's done at each spot of a line or ring: its place on the ground, its delay (ticks) and its facing. */
-	interface Spot {
-		void at(Vec3 pos, int warmup, float yaw);
-	}
-
 	/** Does `spot` at `amount` points along a line out from `start` at `yaw`, `spacing` apart, each on the ground there. */
-	private void line(ServerLevel level, float yaw, Vec3 start, double maxY, int amount, float spacing, Spot spot) {
-		float f = (float) Math.toRadians(yaw);
-		for (int i = 0; i < amount; i++) {
-			double h = spacing * (i + 1.0);
-			this.ground(level, start.x + Mth.cos(f) * h, start.z + Mth.sin(f) * h, start.y - maxY, start.y + maxY, -6 + i * 2, yaw, spot);
-		}
+	private void line(ServerLevel level, float yaw, Vec3 start, double maxY, int amount, float spacing, Spots.Spot spot) {
+		Spots.line(level, yaw, start, maxY, amount, spacing, spot);
 	}
 
 	/** Pillars in `ripples` rings round `start`, each ring wider (and more crowded) than the last and rising after it. */
 	private void ring(ServerLevel level, float yaw, Vec3 start, double maxY, int ripples, float radius, float grow) {
-		float rad = (float) Math.toRadians(yaw);
-		for (int wave = 0; wave < ripples; wave++) {
-			double dist = radius + wave * grow;
-			int step = Mth.floor(80.0F / (wave + 1.0F));
-			for (int deg = 0; deg < 360; deg += step) {
-				float angle = rad + deg * Mth.DEG_TO_RAD;
-				this.ground(level, start.x + dist * Math.cos(angle), start.z + dist * Math.sin(angle), start.y - maxY, start.y + maxY, 3 * (wave + 1),
-					yaw + deg, (pos, warmup, y) -> this.pillar(level, pos, warmup - 6, y));
-			}
-		}
-	}
-
-	/** Does `spot` on the ground at x, z, looking down from `maxY` to `minY`; nothing if there's none. */
-	private void ground(ServerLevel level, double x, double z, double minY, double maxY, int warmup, float yaw, Spot spot) {
-		BlockPos pos = BlockPos.containing(x, maxY, z);
-		do {
-			BlockPos below = pos.below();
-			BlockState under = level.getBlockState(below);
-			if (under.isFaceSturdy(level, below, Direction.UP)) {
-				double lift = 0.0;
-				if (!level.getBlockState(pos).isAir()) {
-					VoxelShape shape = level.getBlockState(pos).getCollisionShape(level, pos);
-					if (!shape.isEmpty()) {
-						lift = shape.max(Direction.Axis.Y);
-					}
-				}
-				spot.at(new Vec3(x, pos.getY() + lift, z), warmup, yaw);
-				return;
-			}
-			pos = below;
-		} while (pos.getY() >= Mth.floor(minY) - 1);
+		Spots.circle(level, yaw, start, maxY, ripples, radius, grow, (pos, warmup, y) -> this.pillar(level, pos, warmup - 6, y));
 	}
 }

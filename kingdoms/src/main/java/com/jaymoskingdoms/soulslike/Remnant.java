@@ -52,14 +52,24 @@ public class Remnant extends Monster {
 		this.goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 1.0));
 		this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, Player.class, 8.0F));
 		this.goalSelector.addGoal(10, new RandomLookAroundGoal(this));
-		this.targetSelector.addGoal(1, new HurtByTargetGoal(this, ReturningKnight.class, Remnant.class, DarkSorcerer.class).setAlertOthers());
+		this.targetSelector.addGoal(1, new HurtByTargetGoal(this, this.allies()).setAlertOthers());
 		this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, true));
+	}
+
+	/** Those whose blows it takes without turning on them: whoever calls it up, and its own kind. */
+	protected Class<?>[] allies() {
+		return new Class<?>[] {ReturningKnight.class, Remnant.class, DarkSorcerer.class};
+	}
+
+	/** Whether it may come with a shield. */
+	protected boolean mayCarryShield() {
+		return true;
 	}
 
 	@Override
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData data) {
 		SpawnGroupData out = super.finalizeSpawn(level, difficulty, reason, data);
-		if (this.random.nextInt(10) < SHIELD_IN_TEN) {
+		if (this.mayCarryShield() && this.random.nextInt(10) < SHIELD_IN_TEN) {
 			this.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
 		}
 		return out;

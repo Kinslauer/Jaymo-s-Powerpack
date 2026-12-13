@@ -53,6 +53,10 @@ import net.minecraft.world.level.material.MapColor;
  * <li>The Day Stalker ({@link DayStalker}), with his fire: flame pillars ({@link FlamePillar}), air combustion
  * ({@link AirCombustion}), molten metal ({@link MoltenMetal}), his fireballs and swelling sun ({@link SunFireball}), the Warmths
  * he calls ({@link Warmth}) and his sunlight blades (three more kinds of {@link Moonlight}).</li>
+ * <li>The Night Prowler ({@link NightProwler}), his twin, with her darkness: edges of night ({@link NightsEdge}), blackflame
+ * ({@link BlackflameExplosion}, {@link BlackflameSnake}), waves of night ({@link NightWave}), engulfing fog ({@link Fog}), night
+ * skulls ({@link NightSkull}), death spirals ({@link DeathSpiral}), and the Familiar Ghosts ({@link SoulReaperGhost}) and Forlorn
+ * ({@link Forlorn}) she calls up. The Chaos Orb ({@link ChaosOrb}), thrown, calls the twins down together.</li>
  * <li>The kingdom's stone: infused blackstone, its cracked kind, and crimson obsidian ({@link CrimsonObsidianBlock}).</li>
  * </ul>
  */
@@ -76,15 +80,27 @@ public final class Souls {
 	public static EntityType<MoltenMetal> MOLTEN_METAL;
 	public static EntityType<SunFireball> SUN_FIREBALL;
 	public static EntityType<Moonlight> SUNLIGHT, SUNLIGHT_BIG, SUNLIGHT_WAVE;
+	public static EntityType<NightProwler> NIGHT_PROWLER;
+	public static EntityType<SoulReaperGhost> SOUL_REAPER_GHOST;
+	public static EntityType<Forlorn> FORLORN;
+	public static EntityType<NightsEdge> NIGHTS_EDGE;
+	public static EntityType<BlackflameExplosion> BLACKFLAME_EXPLOSION;
+	public static EntityType<NightWave> NIGHT_WAVE;
+	public static EntityType<Fog> FOG;
+	public static EntityType<BlackflameSnake> BLACKFLAME_SNAKE;
+	public static EntityType<NightSkull> NIGHT_SKULL;
+	public static EntityType<DeathSpiral> DEATH_SPIRAL;
+	public static EntityType<ChaosOrb> CHAOS_ORB;
 	public static Block INFUSED_BLACKSTONE, CRACKED_INFUSED_BLACKSTONE, CRIMSON_OBSIDIAN;
 	public static Block MOONSTONE_BLOCK, OLD_MOON_ALTAR, SOULFIRE_LAMP, SOULFIRE_STAIN, DEEPSLATE_VERGLAS_ORE;
-	public static Item LOST_SOUL;
+	public static Item LOST_SOUL, CHAOS_ORB_ITEM;
 	public static SoundEvent KING_IDLE, KING_HURT, KING_DEATH, DAWNBREAKER, DEMON_IDLE, DEMON_WALK, DEMON_HURT, DEMON_DEATH;
 	public static SoundEvent SWORD_HIT_SHIELD, POSTURE_BREAK, NIGHTFALL_SPAWN, MOONLIGHT_BIG, SHADE_IDLE, SHADE_HURT, SHADE_DEATH;
 	public static SoundEvent DEATH_SCREAMS, KNIGHT_HIT, KNIGHT_DEATH, KNIGHT_SWIPE, KNIGHT_SHIELD, NIGHTFALL_BONK;
 	public static SoundEvent CHAOS_STORM, DAY_STALKER_DECIMATE, DAY_STALKER_PULL, DAY_STALKER_RADIANCE, DAY_STALKER_SPIN, DAY_STALKER_SPIN_EMPOWERED;
 	public static SoundEvent DAY_STALKER_WINDUP, HARD_BOSS_DEATH_LONG, HARD_BOSS_DEATH_SHORT, HARD_BOSS_SPAWN, NIGHT_PROWLER_SCREAM, OVERHEAT_CHARGE;
 	public static SoundEvent WARMTH_BUFF, WARMTH_DIE;
+	public static SoundEvent SCYTHE_SWIPE, NIGHT_SKULL_DIE, PARTNER_DIES, DARKNESS_RISE, TRINITY, ENGULF;
 
 	private Souls() {
 	}
@@ -125,6 +141,12 @@ public final class Souls {
 		OVERHEAT_CHARGE = sound("overheat_charge");
 		WARMTH_BUFF = sound("warmth_buff");
 		WARMTH_DIE = sound("warmth_die");
+		SCYTHE_SWIPE = sound("scythe_swipe");
+		NIGHT_SKULL_DIE = sound("night_skull_die");
+		PARTNER_DIES = sound("partner_dies");
+		DARKNESS_RISE = sound("darkness_rise");
+		TRINITY = sound("trinity");
+		ENGULF = sound("engulf");
 
 		DECAYING_KING = Beasts.type("decaying_king", EntityType.Builder.of(DecayingKing::new, MobCategory.MONSTER).sized(3.0F, 6.0F).fireImmune()
 			.clientTrackingRange(10), DecayingKing.createAttributes());
@@ -164,6 +186,28 @@ public final class Souls {
 			.updateInterval(2));
 		SUNLIGHT_WAVE = type("sunlight_wave", EntityType.Builder.<Moonlight>of(Moonlight::new, MobCategory.MISC).sized(1.0F, 3.0F).clientTrackingRange(4)
 			.updateInterval(2));
+		NIGHT_PROWLER = Beasts.type("night_prowler", EntityType.Builder.of(NightProwler::new, MobCategory.MONSTER).sized(3.5F, 5.5F).fireImmune()
+			.clientTrackingRange(10), NightProwler.createAttributes());
+		SOUL_REAPER_GHOST = Beasts.type("soul_reaper_ghost", EntityType.Builder.of(SoulReaperGhost::new, MobCategory.MONSTER).sized(0.7F, 1.95F)
+			.clientTrackingRange(8), SoulReaperGhost.createGhostAttributes());
+		FORLORN = Beasts.type("forlorn", EntityType.Builder.of(Forlorn::new, MobCategory.MONSTER).sized(0.7F, 1.95F).clientTrackingRange(8),
+			Forlorn.createForlornAttributes());
+		NIGHTS_EDGE = type("nights_edge", EntityType.Builder.<NightsEdge>of(NightsEdge::new, MobCategory.MISC).sized(0.75F, 0.75F).fireImmune()
+			.clientTrackingRange(6).updateInterval(Integer.MAX_VALUE));
+		BLACKFLAME_EXPLOSION = type("blackflame_explosion", EntityType.Builder.<BlackflameExplosion>of(BlackflameExplosion::new, MobCategory.MISC)
+			.sized(1.0F, 1.0F).fireImmune().clientTrackingRange(6).updateInterval(Integer.MAX_VALUE));
+		NIGHT_WAVE = type("night_wave", EntityType.Builder.<NightWave>of(NightWave::new, MobCategory.MISC).sized(3.5F, 1.0F).fireImmune()
+			.clientTrackingRange(6).updateInterval(4));
+		FOG = type("fog", EntityType.Builder.<Fog>of(Fog::new, MobCategory.MISC).sized(8.0F, 3.0F).fireImmune().clientTrackingRange(6)
+			.updateInterval(4));
+		BLACKFLAME_SNAKE = type("blackflame_snake", EntityType.Builder.<BlackflameSnake>of(BlackflameSnake::new, MobCategory.MISC).sized(2.0F, 2.0F)
+			.fireImmune().clientTrackingRange(6).updateInterval(2));
+		NIGHT_SKULL = type("night_skull", EntityType.Builder.<NightSkull>of(NightSkull::new, MobCategory.MISC).sized(0.5F, 0.75F).fireImmune()
+			.clientTrackingRange(8).updateInterval(2));
+		DEATH_SPIRAL = type("death_spiral", EntityType.Builder.<DeathSpiral>of(DeathSpiral::new, MobCategory.MISC).sized(0.5F, 0.5F).fireImmune()
+			.clientTrackingRange(8).updateInterval(Integer.MAX_VALUE));
+		CHAOS_ORB = type("chaos_orb", EntityType.Builder.<ChaosOrb>of(ChaosOrb::new, MobCategory.MISC).sized(0.5F, 0.5F).fireImmune()
+			.clientTrackingRange(10).updateInterval(4));
 
 		SpawnPlacements.register(WITHERED_DEMON, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WitheredDemon::canSpawn);
 		SpawnPlacements.register(DARK_SORCERER, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, DarkSorcerer::canSpawn);
@@ -205,6 +249,10 @@ public final class Souls {
 		ResourceKey<Item> soul = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("lost_soul"));
 		LOST_SOUL = Registry.register(BuiltInRegistries.ITEM, soul, new LostSoul(new Item.Properties().setId(soul).rarity(Rarity.RARE)));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(LOST_SOUL));
+		ResourceKey<Item> orb = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("chaos_orb"));
+		CHAOS_ORB_ITEM = Registry.register(BuiltInRegistries.ITEM, orb, new ChaosOrb.Thrown(new Item.Properties().setId(orb).rarity(Rarity.EPIC)
+			.stacksTo(16)));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> output.accept(CHAOS_ORB_ITEM));
 	}
 
 	/** A Lost Soul, taken from a lit Soulfire Lamp: the Old Moon Altar's call for the Returning Knight. */
