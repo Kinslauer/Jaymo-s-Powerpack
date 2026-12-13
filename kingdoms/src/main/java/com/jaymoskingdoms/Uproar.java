@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -87,7 +88,7 @@ public final class Uproar {
 
 	/** A block was broken at {@code at} by {@code source} (or by nobody we know of). */
 	static void broken(ServerLevel level, Vec3 at, @Nullable Entity source) {
-		if (source instanceof Enemy && source.getType() != EntityType.ENDERMAN) {
+		if (source instanceof Enemy && !"minecraft:enderman".equals(BuiltInRegistries.ENTITY_TYPE.getKey(source.getType()).toString())) {
 			loud(level, at, CRASH, source);
 			return;
 		}
