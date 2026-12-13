@@ -566,7 +566,7 @@ public final class ActionWheelScreen extends Screen {
 			case ARSENAL_STANCES -> Items.IRON_SWORD;
 			case TIDE_FORMS -> Items.NETHERITE_SWORD;
 			case SOUL_MENU -> Items.SOUL_LANTERN;
-			case HOLD_WOUND -> Items.RED_DYE;
+			case HOLD_WOUND -> Items.PAPER;
 			case ARSENAL_TRAVEL -> Items.ENDER_PEARL;
 			case ARSENAL_WING -> Items.ELYTRA;
 			case GRAVITY_ROCKS -> Items.COBBLESTONE;
