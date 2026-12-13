@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-13 08:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-13 08:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,9 +20,12 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3367 ] wheel: picked abilities keep their holds and Sneak (Powers, Kingdoms, 2026-12-13)
+- [ ] #3363 hang small animals by the tail: click to shake, hold to kill (Powers, Kitchen, 2026-12-13)
 - [ ] #3362 nanite swarm mends lost limbs, the cubes building them back (Powers, 2026-12-13)
 - [ ] #3360 Reincarnate goes black, then into the light (Powers, 2026-12-13)
 - [ ] #3359 A Fire Sorcerer's element reads Fire, not Fire Bolt (Kingdoms, 2026-12-13)
+- [ ] #3358 A great hall where a wealthy court feasts with its jester, and townhouses and guardhouses by the 5x5 method (Kingdoms, 2026-12-13)
 - [ ] #3357 Tie hair reads Untie hair while your hair is tied (Powers, Kingdoms, Kitchen, 2026-12-13)
 - [ ] #3356 Gas lamps in the steam towns (Kingdoms, 2026-12-13)
 - [ ] #3353 Smiths fit brass implants for coin; Steady Nerves perk (Kingdoms, 2026-12-13)
@@ -77,10 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3294 Hellish Quart picks: the long guard, the hanging guard, the thrust parry (Powers, Kitchen, 2026-12-12)
 - [ ] #3293 Katana stances: Iai draws and Kendo (Powers, Kingdoms, 2026-12-12)
 - [ ] #3292 Stealth kills for bows, crossbows, guns, flails, whips, claws and knuckles (Tools of the Trade) (Powers, 2026-12-12)
-- [ ] #3291 Hellish Quart picks: the beat, the hand check, the leg slip, the leap-back thrust, afterblows (Powers, Kingdoms, Kitchen, 2026-12-12)
-- [ ] #3290 Stealth kills for hammers, spears, polearms, staffs and rocks (Tools of the Trade) (Powers, 2026-12-12)
-- [ ] #3289 every key struggles out of pins, ropes and fangs (Kingdoms, 2026-12-12)
-- …and 1441 older ones.
+- …and 1444 older ones.
 
 ## Health
 
