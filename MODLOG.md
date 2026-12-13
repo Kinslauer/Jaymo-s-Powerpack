@@ -15012,3 +15012,11 @@ Not tested in game: the colours on each far world, the smear at each far world's
 - Blades in the other arm also spring out when that hand is empty, but the string is the main hand's.
 - Classes: `implant.SpringBlades`; client `ImplantLayer` (blades out, first-person hand), `mixin.ImplantHandAvatarRendererMixin`; `StealthArms.family(Player)`.
 - Built in CI; not played.
+
+## 0.34.17 (2026-12-13): Brass eyepiece: lens on the skill bar (#3346)
+
+- With a brass eyepiece fitted, the skill bar has Brass Eyepiece: lower the lens, or raise it again (whatever is in hand).
+- Lens down: Shift + Alt zooms seven times instead of four; monsters within 32 blocks show outlined red on your screen alone, and anyone else who is fighting amber; looking at an MCA villager reads their mood over the hotbar (miserable, unhappy, getting by, content, cheerful).
+- The lens comes up by itself if the eyepiece is taken out. Implant moves join the bar through `combat.Takedowns#moves`.
+- Classes: `implant.ImplantMoves`; client `implant.EyepieceClient`, `mixin.EyepieceOutlineMixin`; `SneakZoom`, `DarkSightGlowMixin`.
+- Built in CI; not played.
