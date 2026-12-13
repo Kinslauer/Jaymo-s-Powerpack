@@ -56,14 +56,15 @@ import org.jspecify.annotations.Nullable;
 /**
  * Launcher, juggle and slam. All three ride on a melee blow:
  * <ul>
- * <li><b>Launcher:</b> everyone's, the held launcher below ({@link #launcher}): it throws the foe {@link #LAUNCH} up
+ * <li><b>Launcher:</b> everyone's, Shift + attack in combat mode ({@link #launcher}): it throws the foe {@link #LAUNCH} up
  * ({@link #LAUNCH_WAIT} ticks between launches). Nothing too big ({@link #BIGGEST} blocks tall) or that cannot be
  * shoved. (Andy, 2026-11-29: "make the flyers use the same launcher logic": the powers that fly, Web, Darktide, Gravity
  * and anyone a symbiote rides ({@link #can}) used to launch with a sneaking blow and be flung up after it; they launch
  * as everyone does now, and follow with Jump.) The juggle and slam only follow a launch (or a pull-up, below).</li>
  * <li><b>Juggle:</b> each further blow on it before it lands bumps it back up, up to {@link #JUGGLES} times, and holds
  * you up with it.</li>
- * <li><b>Slam:</b> a sneaking blow on it in the air drives it down; where it lands it takes {@link #SLAM_DAMAGE} and
+ * <li><b>Slam:</b> a sneaking blow on it in the air drives it down (Shift and the blow within {@link #SLAM_WINDOW} ticks of
+ * each other, either order, as the launcher's buffer); where it lands it takes {@link #SLAM_DAMAGE} and
  * {@link #SLAM_PER_JUGGLE} more for each juggle, and whatever else stands within {@link #SLAM_WIDE} takes
  * {@link #SLAM_SPLASH}, except your friends and the villagers ({@link #spared}).</li>
  * </ul>
@@ -183,6 +184,19 @@ public final class AirCombo {
 	private static final Map<LivingEntity, Up> UP = new HashMap<>();
 	private static final Map<LivingEntity, Down> DOWN = new HashMap<>();
 	private static final Map<UUID, Long> READY = new HashMap<>();
+	/**
+	 * The slam's buffer (the launcher picks, 2026-12-13: "the air slam stays on Shift + attack in the air, with the same
+	 * buffer"): Shift and the blow within this many ticks (0.3 s), in either order.
+	 */
+	public static final int SLAM_WINDOW = 6;
+	/** When each player was last seen with Shift down (game time), and whether it was down last tick. */
+	private static final Map<UUID, Long> SHIFTED = new HashMap<>();
+	private static final java.util.Set<UUID> SHIFT_DOWN = new java.util.HashSet<>();
+	/** Each player's last juggle blow, for a Shift just after it to turn into the slam. */
+	private record Juggled(LivingEntity foe, long at) {
+	}
+
+	private static final Map<UUID, Juggled> JUGGLED = new HashMap<>();
 	/** The heavy steps under way, by rider: the foe pinned underfoot and when it began. */
 	private record Grab(LivingEntity foe, long since) {
 	}
@@ -252,6 +266,9 @@ public final class AirCombo {
 			UP.clear();
 			DOWN.clear();
 			READY.clear();
+			SHIFTED.clear();
+			SHIFT_DOWN.clear();
+			JUGGLED.clear();
 			GRABS.clear();
 			HEAD_STEPS.clear();
 		});
@@ -297,6 +314,45 @@ public final class AirCombo {
 			&& target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) < 1.0;
 	}
 
+	/** The slam: {@code target}, up in {@code player}'s combo, is driven down; where it lands it takes the slam's harm. */
+	private static void slam(ServerLevel level, ServerPlayer player, LivingEntity target, Up up, long now) {
+		UP.remove(target);
+		JUGGLED.remove(player.getUUID());
+		target.removeAttached(STEPPABLE);
+		Vec3 look = player.getLookAngle();
+		throwBody(target, look.x * 0.4, DRIVE, look.z * 0.4);
+		DOWN.put(target, new Down(player.getUUID(), now + SLAM_TICKS, SLAM_DAMAGE + SLAM_PER_JUGGLE * up.juggles()));
+		level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.3F, 0.5F);
+	}
+
+	/**
+	 * Every tick: who has Shift down, for the slam's buffer ({@link #SLAM_WINDOW}). Shift going down just after a juggle blow
+	 * turns that blow into the slam, if the foe is still up in the air in your combo.
+	 */
+	private static void shifts(MinecraftServer server) {
+		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+			UUID id = player.getUUID();
+			if (!player.isShiftKeyDown()) {
+				SHIFT_DOWN.remove(id);
+				continue;
+			}
+			long now = player.level().getGameTime();
+			SHIFTED.put(id, now);
+			if (!SHIFT_DOWN.add(id)) {
+				continue;
+			}
+			Juggled last = JUGGLED.remove(id);
+			if (last == null || now - last.at() > SLAM_WINDOW || player.onGround() || !(player.level() instanceof ServerLevel level)) {
+				continue;
+			}
+			LivingEntity foe = last.foe();
+			Up up = UP.get(foe);
+			if (up != null && up.by().equals(id) && foe.isAlive() && !foe.onGround() && foe.level() == level) {
+				slam(level, player, foe, up, now);
+			}
+		}
+	}
+
 	private static void blow(ServerLevel level, ServerPlayer player, LivingEntity target) {
 		long now = level.getGameTime();
 		Up up = UP.get(target);
@@ -309,15 +365,10 @@ public final class AirCombo {
 		if (up != null && up.by().equals(player.getUUID()) && !target.onGround()) {
 			// hit out of a tendril's grip: it's let go into the blow
 			WebTendrils.letGoOf(player, target);
-			if (player.isShiftKeyDown()) {
-				// the slam
-				UP.remove(target);
-				target.removeAttached(STEPPABLE);
-				Vec3 look = player.getLookAngle();
-				throwBody(target, look.x * 0.4, DRIVE, look.z * 0.4);
-				DOWN.put(target, new Down(player.getUUID(), now + SLAM_TICKS, SLAM_DAMAGE + SLAM_PER_JUGGLE * up.juggles()));
-				level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1.3F, 0.5F);
+			if (player.isShiftKeyDown() || now - SHIFTED.getOrDefault(player.getUUID(), Long.MIN_VALUE / 2) <= SLAM_WINDOW) {
+				slam(level, player, target, up, now);
 			} else if (up.juggles() < (wind ? WIND_JUGGLES : JUGGLES)) {
+				JUGGLED.put(player.getUUID(), new Juggled(target, now));
 				UP.put(target, new Up(up.by(), up.since(), now + AIRBORNE, up.juggles() + 1));
 				target.setAttached(STEPPABLE, true);
 				// a web slinger's blow uses the webs where there is something to stick to, and throws it higher
@@ -334,13 +385,18 @@ public final class AirCombo {
 			}
 			return;
 		}
-		// (Andy, 2026-11-29: "make the flyers use the same launcher logic": a sneaking blow no longer launches; everyone's
-		// launcher is the held blow with Jump held, #launcher)
+		// (Andy, 2026-11-29: "make the flyers use the same launcher logic": a sneaking blow in the air no longer launches;
+		// everyone's launcher is the one on the ground, #launcher)
+	}
+
+	/** Whether {@code player}'s launcher has waited out {@link #LAUNCH_WAIT} since their last launch (server). */
+	public static boolean launcherReady(ServerPlayer player) {
+		return player.level().getGameTime() >= READY.getOrDefault(player.getUUID(), 0L);
 	}
 
 	/**
-	 * The held launcher (Andy, 2026-11-29: "everyone should get access to the launcher, by holding jump and the click
-	 * hold"), from {@code ComboClashCompat} as a held blow with Jump held lands on {@code target}: for anyone, off the
+	 * The launcher (Andy, 2026-11-29: "everyone should get access to the launcher"; since 2026-12-12 on Shift + attack, "like
+	 * deepwoken does it"), from {@code ComboClashCompat} as the launcher's blow lands on {@code target}: for anyone, off the
 	 * ground, with {@link #LAUNCH_WAIT} ticks between launches. {@code target} is thrown up and the juggle, slam and enemy
 	 * step follow; {@code player} stays down, and is told so a press of Jump can spring them after it ({@link Launched}).
 	 * The throw it's given (for Combo Clash's held knock to match), or null when it isn't launched (too big, already up,
@@ -724,6 +780,7 @@ public final class AirCombo {
 	}
 
 	private static void tick(MinecraftServer server) {
+		shifts(server);
 		if (!GRABS.isEmpty()) {
 			tickGrabs(server);
 		}

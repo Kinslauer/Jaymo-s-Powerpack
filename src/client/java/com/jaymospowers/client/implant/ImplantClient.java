@@ -9,5 +9,6 @@ public final class ImplantClient {
 		FittingScreen.register();
 		ImplantLayer.register();
 		GearFeverClient.register();
+		ArmToolsClient.register();
 	}
 }

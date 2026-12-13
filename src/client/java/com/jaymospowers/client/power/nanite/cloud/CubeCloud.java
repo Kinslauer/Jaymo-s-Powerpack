@@ -102,6 +102,15 @@ public final class CubeCloud {
 	private final float[] coreBox;   // center x, y, z then three half-axes (local space), per core
 	private final float[] coreUv;
 	private final int[] coreLayer;
+	/** Each core shows only from this (cloud time): a rebuilt limb's insides wait until its cubes are back (see rebuild). */
+	private final float[] coreAt;
+	/** Which of the cubes (first one, how many) and which core (or -1) each box of the model became, per layer. */
+	private final List<java.util.IdentityHashMap<ModelPart.Cube, int[]>> boxes = new java.util.ArrayList<>();
+	/** Set by backTogether for the change back to the body: the cubes and cores of the limbs the swarm mended. */
+	private boolean @Nullable [] rebuilt;
+	private boolean @Nullable [] rebuiltCores;
+	/** How long a mended limb takes to build out from its stump, from the first cube to the last (seconds). */
+	private static final float REBUILD_TIME = 1.5F;
 	/** How much of the cores shows (they're inside the body: only there in normal shape). */
 	private float coreShow;
 	/** Cores light up only after this (cloud time): absorbed nanites have to arrive first. */
@@ -285,6 +294,8 @@ public final class CubeCloud {
 		this.coreBox = new float[cores * 12];
 		this.coreUv = new float[cores * 2];
 		this.coreLayer = new int[cores];
+		this.coreAt = new float[cores];
+		Arrays.fill(this.coreAt, -100.0F);
 		this.pos = new float[n * 3];
 		this.vel = new float[n * 3];
 		this.rot = new float[n * 4];
@@ -354,6 +365,178 @@ public final class CubeCloud {
 	}
 
 	/**
+	 * Going back to the body with more of it than went into the form: the swarm mended a lost limb (SwarmMend; Andy
+	 * 2026-12-13: "the cubes taking the time to recoalesce into the form"). The cubes that were out come back together as
+	 * usual, carried over from {@code old} as they are, and the mended limb's cubes build it out from the stump one after
+	 * another once the rest has arrived ({@link #rebuild}). Null when there's nothing to rebuild (go on with {@code old}).
+	 */
+	public static @Nullable CubeCloud backTogether(final PlayerFrame frame, final CubeCloud old) {
+		if (!old.started || old.dying || frame.dying || old.form == NanoForm.HUMAN || !frame.nano.form().bodyShaped()
+			|| old.boxes.isEmpty() || new Walk(frame, null, false).count <= old.n) {
+			return null;
+		}
+		final CubeCloud cloud = capture(frame);
+		if (cloud == null) {
+			return null;
+		}
+		final boolean[] fresh = new boolean[cloud.n];
+		Arrays.fill(fresh, true);
+		final boolean[] freshCores = new boolean[cloud.coreN];
+		Arrays.fill(freshCores, true);
+		int kept = 0;
+		for (int layer = 0; layer < Math.min(cloud.boxes.size(), old.boxes.size()); layer++) {
+			final java.util.IdentityHashMap<ModelPart.Cube, int[]> was = old.boxes.get(layer);
+			for (Map.Entry<ModelPart.Cube, int[]> box : cloud.boxes.get(layer).entrySet()) {
+				final int[] now = box.getValue();
+				final int[] then = was.get(box.getKey());
+				if (then == null || then[1] != now[1]) {
+					continue;
+				}
+				for (int v = 0; v < now[1]; v++) {
+					carry(old, then[0] + v, cloud, now[0] + v);
+					fresh[now[0] + v] = false;
+					kept++;
+				}
+				if (now[2] >= 0 && then[2] >= 0) {
+					freshCores[now[2]] = false;
+				}
+			}
+		}
+		if (kept == 0) {
+			return null;
+		}
+		cloud.time = old.time;
+		cloud.started = true;
+		cloud.form = old.form;
+		cloud.block = old.block;
+		cloud.copy = old.copy;
+		cloud.latestRelease = old.latestRelease;
+		cloud.coreShow = old.coreShow;
+		cloud.coreFrom = old.coreFrom;
+		cloud.coreFlare = old.coreFlare;
+		cloud.dim = old.dim;
+		cloud.shrink = old.shrink;
+		cloud.blend = old.blend;
+		cloud.thin = old.thin;
+		cloud.hideBelow = old.hideBelow;
+		cloud.hideAbove = old.hideAbove;
+		cloud.refillAt = old.refillAt;
+		cloud.refilled = old.refilled;
+		cloud.worldUntil = old.worldUntil;
+		cloud.keepWorldUntil = old.keepWorldUntil;
+		cloud.droppedAt = old.droppedAt;
+		cloud.reach = old.reach;
+		cloud.groundY = old.groundY;
+		cloud.bodyVX = old.bodyVX;
+		cloud.bodyVY = old.bodyVY;
+		cloud.bodyVZ = old.bodyVZ;
+		cloud.nextScan = old.nextScan;
+		cloud.energyLight = old.energyLight;
+		cloud.rebuilt = fresh;
+		cloud.rebuiltCores = freshCores;
+		return cloud;
+	}
+
+	/** One cube carried over from another cloud as it is right now (where, how it's moving, how big, how lit). */
+	private static void carry(final CubeCloud from, final int i, final CubeCloud to, final int j) {
+		System.arraycopy(from.pos, i * 3, to.pos, j * 3, 3);
+		System.arraycopy(from.vel, i * 3, to.vel, j * 3, 3);
+		System.arraycopy(from.size, i * 3, to.size, j * 3, 3);
+		System.arraycopy(from.rot, i * 4, to.rot, j * 4, 4);
+		System.arraycopy(from.spin, i * 3, to.spin, j * 3, 3);
+		System.arraycopy(from.motion, i * 3, to.motion, j * 3, 3);
+		System.arraycopy(from.lastTarget, i * 3, to.lastTarget, j * 3, 3);
+		System.arraycopy(from.off, i * 3, to.off, j * 3, 3);
+		System.arraycopy(from.formColor, i * 6, to.formColor, j * 6, 6);
+		to.usesFormColor[j] = from.usesFormColor[i];
+		to.flow[j] = from.flow[i];
+		to.flowRate[j] = from.flowRate[i];
+		to.heat[j] = from.heat[i];
+		to.releaseAt[j] = from.releaseAt[i];
+		to.switchAt[j] = from.switchAt[i];
+		to.falls[j] = from.falls[i];
+		to.fallGravity[j] = from.fallGravity[i];
+		to.fallDrag[j] = from.fallDrag[i];
+		to.held[j] = from.held[i];
+		to.launchAt[j] = from.launchAt[i];
+	}
+
+	/**
+	 * The mended limb builds out from its stump: each new cube waits, too small to see, at the nearest cube of the body
+	 * that came back, and once the rest of the body has arrived they set off one after another (the ones nearest the
+	 * stump first), growing to full size on the way to their spots. A core of the new limb lights up once its cubes are in.
+	 */
+	private void rebuild(final boolean[] fresh, final boolean[] freshCores) {
+		final int[] from = new int[this.n];
+		final float[] away = new float[this.n];
+		float farthest = 1.0E-3F;
+		boolean anyKept = false;
+		for (int i = 0; i < this.n; i++) {
+			if (!fresh[i]) {
+				anyKept = true;
+				continue;
+			}
+			final int p = i * 3;
+			int best = -1;
+			float bestSq = Float.MAX_VALUE;
+			for (int j = 0; j < this.n; j++) {
+				if (fresh[j]) {
+					continue;
+				}
+				final float dx = this.targetPos[j * 3] - this.targetPos[p];
+				final float dy = this.targetPos[j * 3 + 1] - this.targetPos[p + 1];
+				final float dz = this.targetPos[j * 3 + 2] - this.targetPos[p + 2];
+				final float sq = dx * dx + dy * dy + dz * dz;
+				if (sq < bestSq) {
+					bestSq = sq;
+					best = j;
+				}
+			}
+			from[i] = best;
+			away[i] = (float) Math.sqrt(bestSq);
+			farthest = Math.max(farthest, away[i]);
+		}
+		if (!anyKept) {
+			return;
+		}
+		final float start = this.latestRelease + LOCK_START + LOCK_LENGTH;
+		float last = this.latestRelease;
+		for (int i = 0; i < this.n; i++) {
+			if (!fresh[i]) {
+				continue;
+			}
+			final int p = i * 3;
+			final int q = from[i] * 3;
+			System.arraycopy(this.targetPos, q, this.pos, p, 3);
+			System.arraycopy(this.targetRot, i * 4, this.rot, i * 4, 4);
+			Arrays.fill(this.vel, p, p + 3, 0.0F);
+			Arrays.fill(this.size, p, p + 3, 0.0F);
+			Arrays.fill(this.off, p, p + 3, 0.0F);
+			this.flow[i] = false;
+			this.falls[i] = false;
+			this.heat[i] = 0.0F;
+			this.releaseAt[i] = start + REBUILD_TIME * away[i] / farthest + (float) this.random.nextDouble() * 0.08F;
+			this.launchAt[i] = this.releaseAt[i];
+			this.held[i] = true;
+			this.switchAt[i] = this.releaseAt[i];
+			last = Math.max(last, this.releaseAt[i]);
+		}
+		this.latestRelease = last;
+		for (java.util.IdentityHashMap<ModelPart.Cube, int[]> layer : this.boxes) {
+			for (int[] box : layer.values()) {
+				if (box[2] < 0 || !freshCores[box[2]]) {
+					continue;
+				}
+				float in = start;
+				for (int v = 0; v < box[1]; v++) {
+					in = Math.max(in, this.releaseAt[box[0] + v]);
+				}
+				this.coreAt[box[2]] = in + LOCK_START;
+			}
+		}
+	}
+
+	/**
 	 * Walks every layer of the player (skin, armor; not trims) the same way the direct renderer
 	 * does, and writes where each cube sits on the body into the cloud's targets.
 	 * With no cloud it only counts the cubes.
@@ -370,6 +553,8 @@ public final class CubeCloud {
 		private final Quaternionf turn = new Quaternionf();
 		private TextureAlpha.Sampler alpha = TextureAlpha.UNKNOWN;
 		private int coreIndex;
+		/** The lost limbs' parts hidden for this layer's walk (shown again after it). */
+		private final java.util.ArrayList<ModelPart> hidden = new java.util.ArrayList<>();
 
 		/** A giant's cubes spread out instead of growing (see NanoLook.spread). */
 		private final float spread;
@@ -388,7 +573,45 @@ public final class CubeCloud {
 				poseStack.last().pose().set(rootInverse).mul(layer.pose.pose());
 				layer.model.setupAnim(layer.state);
 				this.alpha = firstFill ? TextureAlpha.of(layer.texture) : TextureAlpha.UNKNOWN;
-				this.walk(layer.model.root(), poseStack, layerIndex);
+				if (!com.jaymospowers.client.wounds.ProstheticLayer.owns(layer.model)) {
+					this.hideLost(layer.model.root(), layer.state);
+				}
+				try {
+					this.walk(layer.model.root(), poseStack, layerIndex);
+				} finally {
+					for (ModelPart part : this.hidden) {
+						part.visible = true;
+					}
+					this.hidden.clear();
+				}
+			}
+		}
+
+		/**
+		 * The limbs this body has lost aren't there to come apart (Dismembered hides them when the body is drawn the usual
+		 * way; the cubes are walked from the model on their own, so they hide them here too). Nothing is hidden when living
+		 * bodies are drawn whole (streamer safe).
+		 */
+		private void hideLost(final ModelPart root, final Object state) {
+			if (!(state instanceof net.minecraft.client.renderer.entity.state.EntityRenderState drawn)
+				|| com.jaymospowers.client.blood.BloodSettings.streamerSafe()) {
+				return;
+			}
+			final Integer lost = drawn.getData(com.jaymospowers.client.Dismembered.MISSING);
+			if (lost == null || lost == 0) {
+				return;
+			}
+			for (int limb : com.jaymospowers.core.Dismember.PARTS) {
+				if ((lost & limb) == 0) {
+					continue;
+				}
+				for (String name : com.jaymospowers.client.Dismembered.names(limb)) {
+					final ModelPart part = com.jaymospowers.client.Dismembered.find(root, name);
+					if (part != null && part.visible) {
+						part.visible = false;
+						this.hidden.add(part);
+					}
+				}
 			}
 		}
 
@@ -406,7 +629,7 @@ public final class CubeCloud {
 			part.translateAndRotate(poseStack);
 			if (!part.skipDraw) {
 				for (ModelPart.Cube cube : cubes) {
-					this.cube(VoxelCube.of(cube), poseStack.last().pose(), layerIndex);
+					this.cube(cube, VoxelCube.of(cube), poseStack.last().pose(), layerIndex);
 				}
 			}
 			for (ModelPart child : children.values()) {
@@ -431,7 +654,7 @@ public final class CubeCloud {
 			return 0;
 		}
 
-		private void cube(final VoxelCube voxels, final Matrix4f m, final int layerIndex) {
+		private void cube(final ModelPart.Cube box, final VoxelCube voxels, final Matrix4f m, final int layerIndex) {
 			final CubeCloud c = this.cloud;
 			if (c == null) {
 				this.count += voxels.count;
@@ -439,6 +662,14 @@ public final class CubeCloud {
 					this.cores++;
 				}
 				return;
+			}
+			if (this.firstFill) {
+				// which of the cloud's cubes (and which core) this box of the model is, for a cloud built again later (backTogether)
+				while (c.boxes.size() <= layerIndex) {
+					c.boxes.add(new java.util.IdentityHashMap<>());
+				}
+				c.boxes.get(layerIndex).put(box, new int[] {this.count, Math.min(voxels.count, c.n - this.count),
+					voxels.core != null && this.coreIndex < c.coreN ? this.coreIndex : -1});
 			}
 			// The box's turn: the pose's axes, straightened out. Its stretch: how long each axis is.
 			this.ax.set(m.m00(), m.m01(), m.m02());
@@ -1412,6 +1643,13 @@ public final class CubeCloud {
 		}
 		// back to normal: the insides light up once the cubes are nearly home, not while they're still flying in
 		this.coreFrom = this.latestRelease + LOCK_START;
+		final boolean[] fresh = this.rebuilt;
+		final boolean[] freshCores = this.rebuiltCores;
+		this.rebuilt = null;
+		this.rebuiltCores = null;
+		if (newForm == NanoForm.HUMAN && fresh != null && freshCores != null) {
+			this.rebuild(fresh, freshCores);
+		}
 	}
 
 	private void startScan(final float at, final float seconds, final float power, final float low, final float high) {
@@ -2605,7 +2843,7 @@ public final class CubeCloud {
 			| ((int) (((color >> 8) & 0xFF) * CORE_SHADE) << 8)
 			| (int) ((color & 0xFF) * CORE_SHADE);
 		for (int k = 0; k < this.coreN; k++) {
-			if (this.coreLayer[k] != layerIndex) {
+			if (this.coreLayer[k] != layerIndex || this.time < this.coreAt[k]) {
 				continue;
 			}
 			final int b = k * 12;
@@ -2736,7 +2974,7 @@ public final class CubeCloud {
 			final int color = Glow.color(strength * this.energyLight * this.coreShow, Math.max(Math.min(1.0F, this.coreFlare) * 0.4F, Math.min(1.0F, flash) * 0.8F), violet);
 			for (int k = 0; k < this.coreN; k++) {
 				final int b = k * 12;
-				if (this.coreBox[b + 1] < blendHeight) {
+				if (this.coreBox[b + 1] < blendHeight || this.time < this.coreAt[k]) {
 					continue;
 				}
 				m.transformPosition(this.coreBox[b], this.coreBox[b + 1], this.coreBox[b + 2], c);

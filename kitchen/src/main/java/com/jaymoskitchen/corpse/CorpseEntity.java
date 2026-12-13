@@ -2313,6 +2313,8 @@ public class CorpseEntity extends Entity {
 			return;
 		}
 		leaveAshPile(level, movement);
+		// a person's charred skeleton stays where the ashes were (Dege, 2026-12-13)
+		CharredBones.leave(level, this);
 		level.sendParticles(ParticleTypes.ASH, getX(), getY() + 0.2, getZ(), 24, 0.5, 0.15, 0.5, 0.03);
 		level.sendParticles(ParticleTypes.WHITE_ASH, getX(), getY() + 0.2, getZ(), 18, 0.5, 0.15, 0.5, 0.025);
 		play(level, SoundEvents.SAND_BREAK, 1.3F);
@@ -2566,7 +2568,7 @@ public class CorpseEntity extends Entity {
 	 */
 	public boolean rises() {
 		// (a skeleton that has come apart stays down: Andy's pick, 2026-12-12)
-		return !ashen() && (kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON && !collapsed);
+		return !ashen() && !CharredBones.is(this) && (kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON && !collapsed);
 	}
 
 	/**
@@ -2625,6 +2627,13 @@ public class CorpseEntity extends Entity {
 		if (ashen()) {
 			if (level() instanceof ServerLevel level) {
 				scatterAshes(level, player.getKnownMovement());
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (CharredBones.is(this)) {
+			// charred bones: a piece of charcoal, a bone or a pinch of ash picked out of them
+			if (level() instanceof ServerLevel level) {
+				CharredBones.pick(level, this, player);
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -5005,7 +5014,7 @@ public class CorpseEntity extends Entity {
 
 	/** Whether fire takes it: everything but a machine (an iron golem, a robot) or a body already burned out. */
 	public boolean burns() {
-		return kind.burns() && !isMachine() && !Wear.frozen(wear()) && !ashen();
+		return kind.burns() && !isMachine() && !Wear.frozen(wear()) && !ashen() && !CharredBones.is(this);
 	}
 
 	/** Client: how far it has fallen apart, 0 (whole) to 1 (gone). */

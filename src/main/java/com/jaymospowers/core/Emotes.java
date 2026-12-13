@@ -64,8 +64,11 @@ import net.minecraft.world.entity.player.Player;
  * <p>
  * <b>Tie hair</b> (Andy, 2026-12-12: "there should be a gesture to tie your hair up like this villager did"): both hands
  * up behind the head, the hair gathered, a tie looped round it and pulled tight, the head dipped for it. On the ] wheel,
- * shown as the gestures above with a rustle, and nothing hears it. It only acts the motion out: the hair itself is tied
- * with a hair tie (Kingdoms' {@code HairGrowth}).
+ * shown as the gestures above with a rustle, and nothing hears it. Its slot follows the hair (Andy, 2026-12-13: "While your
+ * hair is tied, the option should say untie, and vice versa"; {@link #hairTied}): <b>Untie hair</b> while it's tied, the
+ * same motion run back and quicker, the tie worked loose and pulled out. With Kingdoms keeping your hair ({@code HairGrowth})
+ * the gesture really does it once the tie is pulled snug or out ({@link #HAIR_AT}): a hair tie from your pack is used (a bun
+ * if you sneak), and an untie gives it back. Otherwise it only remembers which way you left it ({@link #HAIR_UP}).
  */
 public final class Emotes {
 	/** The emotes, as sent from the wheel. */
@@ -75,15 +78,17 @@ public final class Emotes {
 	public static final int RUDE = 11, SPIT = 12, WAVE_OFF = 13;
 	/** The ] wheel's hair tie: the hands up behind the head, tying the hair back. */
 	public static final int TIE_HAIR = 14;
-	/** The last of the gestures (snap to tie hair). */
-	public static final int LAST = TIE_HAIR;
+	/** The ] wheel's hair tie taken out again, while the hair is tied ({@link #hairTied}). */
+	public static final int UNTIE_HAIR = 15;
+	/** The last of the gestures (snap to untie hair). */
+	public static final int LAST = UNTIE_HAIR;
 	/** Snap to tie hair, by {@code kind - SNAP}: their names (sounds {@code emote.<name>} for snap to stomp, Kingdoms' {@code Hearing#emote}). */
-	public static final String[] NAMES = {"snap", "shush", "cheer", "bow", "laugh", "bird_call", "stomp", "rude", "spit", "wave_off", "tie_hair"};
+	public static final String[] NAMES = {"snap", "shush", "cheer", "bow", "laugh", "bird_call", "stomp", "rude", "spit", "wave_off", "tie_hair", "untie_hair"};
 	/** Snap to tie hair: how long each shows (ticks), and the least time between two of it (ticks). */
-	public static final int[] TICKS = {12, 30, 30, 34, 32, 32, 12, 34, 20, 24, 56};
-	static final int[] GAPS = {8, 40, 60, 40, 40, 60, 8, 20, 20, 20, 40};
+	public static final int[] TICKS = {12, 30, 30, 34, 32, 32, 12, 34, 20, 24, 56, 40};
+	static final int[] GAPS = {8, 40, 60, 40, 40, 60, 8, 20, 20, 20, 40, 40};
 	/** Snap to tie hair: how loud (16 blocks a unit over 1). The bow, the slights and the hair tie are only a rustle of clothes (a spit its own sound). */
-	static final float[] VOLUMES = {0.6F, 0.5F, 1.6F, 0.4F, 1.1F, 1.8F, 1.0F, 0.4F, 0.6F, 0.4F, 0.35F};
+	static final float[] VOLUMES = {0.6F, 0.5F, 1.6F, 0.4F, 1.1F, 1.8F, 1.0F, 0.4F, 0.6F, 0.4F, 0.35F, 0.35F};
 	/** Flourish meter for a cheer (you and each ally within {@link #CHEER_RANGE}) and a laugh at a downed foe (within {@link #LAUGH_RANGE}), at most every {@link #METER_GAP} ticks. */
 	static final int CHEER_METER = 15, LAUGH_METER = 20, METER_GAP = 200;
 	static final double CHEER_RANGE = 16.0, LAUGH_RANGE = 10.0;
@@ -129,6 +134,17 @@ public final class Emotes {
 	public static final AttachmentType<Long> WAVING = AttachmentRegistry.create(JaymosPowers.id("waving"),
 		builder -> builder.syncWith(ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all()));
 
+	/**
+	 * Whether this player left their hair tied up by the ] wheel's gesture, while Kingdoms keeps no hair for them (without it,
+	 * or no MCA look): what the slot goes by then ({@link #hairTied}). Saved, and synced to that player alone.
+	 */
+	public static final AttachmentType<Boolean> HAIR_UP = AttachmentRegistry.create(JaymosPowers.id("hair_up"),
+		builder -> builder.persistent(com.mojang.serialization.Codec.BOOL).copyOnDeath()
+			.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
+
+	/** How far into the tie (ticks) it is pulled snug, and into the untie the tie comes out: when the hair changes. */
+	static final int TIED_AT = 46, UNTIED_AT = 27;
+
 	/** Client → server: play emote {@code kind}. */
 	public record Play(int kind) implements CustomPacketPayload {
 		public static final Type<Play> TYPE = new Type<>(JaymosPowers.id("emote"));
@@ -157,6 +173,11 @@ public final class Emotes {
 
 	/** Who has an emote showing, and when each kind ends (game time, by {@link #WAVE} .. {@link #LAST}; 0: none). */
 	private static final Map<UUID, long[]> ENDS = new HashMap<>();
+	/**
+	 * Who is tying or untying their hair: {@code {kind, when the hair changes (game time), the gesture as packed}}. A gesture
+	 * cut short (another one, downed, dead) leaves the hair as it was.
+	 */
+	private static final Map<UUID, long[]> HAIR_AT = new HashMap<>();
 
 	private Emotes() {
 	}
@@ -167,8 +188,14 @@ public final class Emotes {
 		ServerPlayNetworking.registerGlobalReceiver(Play.TYPE, (payload, ctx) -> play(ctx.player(), payload.kind()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> LAST_METER.clear());
 		ServerTickEvents.END_SERVER_TICK.register(Emotes::tick);
-		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> ENDS.remove(handler.player.getUUID()));
-		ServerLifecycleEvents.SERVER_STOPPED.register(server -> ENDS.clear());
+		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+			ENDS.remove(handler.player.getUUID());
+			HAIR_AT.remove(handler.player.getUUID());
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+			ENDS.clear();
+			HAIR_AT.clear();
+		});
 	}
 
 	/**
@@ -229,7 +256,7 @@ public final class Emotes {
 			}
 			return;
 		}
-		if (kind < WAVE || kind > STOMP && kind != TIE_HAIR || !player.isAlive() || player.isSpectator() || com.jaymospowers.core.wounds.Downed.isDowned(player)) {
+		if (kind < WAVE || kind > STOMP && kind != TIE_HAIR && kind != UNTIE_HAIR || !player.isAlive() || player.isSpectator() || com.jaymospowers.core.wounds.Downed.isDowned(player)) {
 			return;
 		}
 		switch (kind) {
@@ -280,15 +307,18 @@ public final class Emotes {
 		return true;
 	}
 
-	/** Snap to stomp and the hair tie: the pose (one at a time), the sound, and what it does. */
+	/** Snap to stomp and the hair tie (and untie): the pose (one at a time), the sound, and what it does. */
 	private static void gesture(ServerPlayer player, int kind, long now) {
 		int i = kind - SNAP;
 		if (!pose(player, kind, now)) {
 			return;
 		}
-		if (kind == BOW || kind == TIE_HAIR) {
+		if (kind == BOW || kind == TIE_HAIR || kind == UNTIE_HAIR) {
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_LEATHER.value(),
-				SoundSource.PLAYERS, VOLUMES[i], kind == BOW ? 0.9F : 1.3F);
+				SoundSource.PLAYERS, VOLUMES[i], kind == BOW ? 0.9F : kind == TIE_HAIR ? 1.3F : 1.1F);
+			if (kind != BOW) {
+				HAIR_AT.put(player.getUUID(), new long[] {kind, now + (kind == TIE_HAIR ? TIED_AT : UNTIED_AT), now << 4 | i});
+			}
 		} else {
 			sound(player, SOUNDS[i], VOLUMES[i], 1.0F);
 		}
@@ -348,7 +378,41 @@ public final class Emotes {
 		};
 	}
 
+	/**
+	 * Whether {@code player}'s hair is tied, for the ] wheel's slot (Tie hair or Untie hair): as Kingdoms keeps it when it
+	 * keeps their hair ({@code HairGrowth#tiedNow}, synced to them), otherwise as the gesture last left it ({@link #HAIR_UP}).
+	 */
+	public static boolean hairTied(Player player) {
+		Boolean kept = com.jaymospowers.compat.KingdomsCompat.hairTied(player);
+		return kept != null ? kept : Boolean.TRUE.equals(player.getAttached(HAIR_UP));
+	}
+
+	/** The tie pulled snug or the tie out ({@link #HAIR_AT}): Kingdoms' hair changed, or (none kept) {@link #HAIR_UP}. */
+	private static void hairDone(ServerPlayer player, int kind) {
+		if (kind == TIE_HAIR) {
+			if (!com.jaymospowers.compat.KingdomsCompat.tieHair(player)) {
+				player.setAttached(HAIR_UP, true);
+			}
+		} else if (com.jaymospowers.compat.KingdomsCompat.hairTied(player) != null) {
+			com.jaymospowers.compat.KingdomsCompat.untieHair(player);
+		} else {
+			player.removeAttached(HAIR_UP);
+		}
+	}
+
 	private static void tick(MinecraftServer server) {
+		for (Iterator<Map.Entry<UUID, long[]>> it = HAIR_AT.entrySet().iterator(); it.hasNext(); ) {
+			Map.Entry<UUID, long[]> e = it.next();
+			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());
+			long[] h = e.getValue();
+			if (player == null || !Long.valueOf(h[2]).equals(player.getAttached(GESTURE)) || !player.isAlive()
+				|| com.jaymospowers.core.wounds.Downed.isDowned(player)) {
+				it.remove();
+			} else if (player.level().getGameTime() >= h[1]) {
+				it.remove();
+				hairDone(player, (int)h[0]);
+			}
+		}
 		for (Iterator<Map.Entry<UUID, long[]>> it = ENDS.entrySet().iterator(); it.hasNext(); ) {
 			Map.Entry<UUID, long[]> e = it.next();
 			ServerPlayer player = server.getPlayerList().getPlayer(e.getKey());

@@ -27,6 +27,8 @@ public final class KitchenFishing {
 		com.jaymoskitchen.pw.fishing.FishRun.init();
 		// live fish held by the tail (the one thing Kitchen's players carry)
 		com.jaymoskitchen.pw.core.Carry.init();
+		// (Andy, 2026-12-13) small wild animals hung by the tail too; with either hung, a click shakes it, a hold kills it
+		com.jaymoskitchen.pw.core.TailHold.init();
 		for (String holder : HOLDERS) {
 			try {
 				Class.forName("com.jaymoskitchen.pw." + holder, true, KitchenFishing.class.getClassLoader());

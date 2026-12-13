@@ -26,6 +26,9 @@ import net.minecraft.world.entity.player.Player;
  * while you have an empty hand and are locked on." The same moves sit on the RPG skill bar ({@link #moves}, read by
  * Jaymo's Kingdoms' skill bar source): in Time Flow always, the takedown and the blink; with an empty hand and locked on,
  * whatever takedown your power has. Cast from the bar ({@link #cast}) they go at your lock-on foe, else the one in your sights.
+ * <p>
+ * The bar is their only way now (the launcher picks, 2026-12-13: "Takedowns come only from the skill bar now; Shift +
+ * attack is always the launcher", {@code ComboClashClient}): no client sends {@link Ask} any more.
  */
 public final class Takedowns {
 	/** How far a takedown may be asked for (the blink reaches furthest), with slack. */

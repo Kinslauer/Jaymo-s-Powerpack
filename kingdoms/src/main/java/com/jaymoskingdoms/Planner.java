@@ -242,6 +242,10 @@ public final class Planner {
 				// a painter's studio only in the wealthiest third of the realms
 				continue;
 			}
+			if (e.id().equals(Modules.GREAT_HALL) && !Wealth.atLeast(server, f, Wealth.Tier.WEALTHY)) {
+				// a great hall only for a wealthy kingdom (Dege: "they gotta flaunt it somehow")
+				continue;
+			}
 			if (e.id().equals(Banks.ID) && !Banks.mayBuild(server, f)) {
 				// a bank only where there's the trade for it: a market, and wealth or the Coin creed
 				continue;
@@ -270,7 +274,7 @@ public final class Planner {
 		Works.Site works = Works.of(server, f.id());
 		Map<String, Integer> most = new HashMap<>();
 		for (Blueprint.Entry e : Blueprint.catalogue(f.type())) {
-			if (!e.id().equals("house") && !e.id().equals(TAVERN) && !e.id().equals(Banks.ID) && !Enclosure.piece(e.id()) && !HavenGrowth.isWork(e.id()) && e.minPopulation() < Integer.MAX_VALUE
+			if (!e.id().equals("house") && !e.id().equals(TAVERN) && !e.id().equals(Banks.ID) && !e.id().equals(Modules.GREAT_HALL) && !Enclosure.piece(e.id()) && !HavenGrowth.isWork(e.id()) && e.minPopulation() < Integer.MAX_VALUE
 				&& !(e.id().equals(HavenBuildings.RING) && !HavenBuildings.ringFor(server, f))
 				&& !(e.id().equals(Temples.GREAT_TEMPLE) && !Temples.greatTempleFor(server, f)) && !Library.unavailable(server, f, e.id())
 				&& !VpBuildings.isJob(e.id())) {
