@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 
 /**
  * The Meditate key (I by default; shown as Shadowbox since Motion patch 0): held, it tells the server; let go (or a screen
@@ -45,6 +46,11 @@ final class MeditateClient {
 	private static int lateTap, lateRelease;
 	/** Ticks left that Sneak is held for a late Sneak tap, which held it because it was let go meanwhile (0: not held). */
 	private static int sneakLeft;
+	/**
+	 * (Andy, 2026-12-13: "have the game tell you to double tap to go back") Whether the way back to the wheel has been told
+	 * since the ability was picked: the first time ] is held as long as it once took to open the wheel, it's said again.
+	 */
+	private static boolean toldWayBack;
 
 	private MeditateClient() {
 	}
@@ -58,6 +64,11 @@ final class MeditateClient {
 		key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.meditate", InputConstants.KEY_I, JaymosPowersClient.CATEGORY));
 		sit = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.sit", InputConstants.KEY_RBRACKET, JaymosPowersClient.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(MeditateClient::tick);
+	}
+
+	/** An ability was just picked on the wheel (and its message has said the way back): the reminder is due again. */
+	static void picked() {
+		toldWayBack = false;
 	}
 
 	/** A press of ]: with an ability picked it works the ability ({@link #drive}); else held a moment it opens the wheel. */
@@ -95,6 +106,11 @@ final class MeditateClient {
 				// (held at least as long as a tap of ] holds a move's key, however quick the press: it's read a tick on)
 				if (++ticks > ReadyMove.TAP_TICKS && !sit.isDown()) {
 					phase = IDLE;
+				} else if (ticks >= WHEEL_HOLD && !toldWayBack && sit.isDown()) {
+					// held as if for the wheel: say once how to get it back
+					toldWayBack = true;
+					minecraft.player.sendOverlayMessage(Component.translatable("message.jaymospowers.action_wheel.way_back",
+						sit.getTranslatedKeyMessage()));
 				}
 				ActionWheelScreen.drive(armed, phase == DRIVE);
 			}

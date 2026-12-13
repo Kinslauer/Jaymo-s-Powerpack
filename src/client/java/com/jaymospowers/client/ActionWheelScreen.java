@@ -798,6 +798,7 @@ public final class ActionWheelScreen extends Screen {
 			player.sendOverlayMessage(ReadyMove.unbound()
 				? Component.translatable("message.jaymospowers.ready_move.unbound", name, bracket)
 				: Component.translatable("message.jaymospowers.ready_move.readied", name, ReadyMove.keyName(), bracket));
+			MeditateClient.picked();
 			// (Andy, 2026-12-10: a tap "should always get you the last action") a tap of ] uses this move too
 			if (slot != last()) {
 				last = slot;
@@ -814,6 +815,12 @@ public final class ActionWheelScreen extends Screen {
 		// a menu: ] opens it again next time, till a right click in it steps back out
 		setLastMenu(MENUS.contains(slot) ? slot : -1);
 		use(player, slot);
+		if (slot == CLASS_ABILITY && armed(player) == ARMED_CLASS) {
+			// (Andy, 2026-12-13: "have the game tell you to double tap to go back") how ] works now, and the way back
+			player.sendOverlayMessage(Component.translatable("message.jaymospowers.ready_move.unbound", slotName(player, slot),
+				MeditateClient.sitKey().getTranslatedKeyMessage()));
+			MeditateClient.picked();
+		}
 	}
 
 	@Override
