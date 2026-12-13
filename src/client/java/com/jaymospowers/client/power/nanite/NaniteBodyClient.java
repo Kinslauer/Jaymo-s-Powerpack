@@ -133,6 +133,9 @@ public class NaniteBodyClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(NanoInput.EMOTE_KEY);
 		net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(NanoInput.SCAN_KEY);
 		net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(NanoInput.SUIT_KEY);
+		for (net.minecraft.client.KeyMapping key : NanoInput.PIECE_KEYS) {
+			net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(key);
+		}
 		net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(NanoInput.DECOY_KEY);
 		net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(NanoInput.SIZE_KEY);
 		net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(NanoInput.MENU_KEY);

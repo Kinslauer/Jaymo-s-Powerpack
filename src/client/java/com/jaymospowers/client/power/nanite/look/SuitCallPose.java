@@ -1,0 +1,96 @@
+package com.jaymospowers.client.power.nanite.look;
+
+import com.jaymospowers.power.nanite.form.NanoAttachments;
+import net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.player.PlayerModel;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.player.Player;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The body's reaction as a suit piece is called on (SuitCall), short enough to play mid-stride or mid-fall: the hand
+ * comes up to the head as the helmet seals, the chest pushes out and the arms open as the chest plates pour on, the
+ * legs brace apart for the leg plates, and one foot stamps down into the boots. Set from the call's progress, so
+ * applying it twice changes nothing.
+ */
+public final class SuitCallPose {
+	private SuitCallPose() {
+	}
+
+	/** The call's progress (0-1) and which piece (SuitRules.bit; 0 the whole suit). */
+	public record Call(float p, int piece) {
+	}
+
+	public static final RenderStateDataKey<Call> KEY = RenderStateDataKey.create(() -> "jaymosnanites suit_call");
+
+	/** How long the reaction takes (ticks). */
+	private static final float TICKS = 12.0F;
+
+	public static void extract(final Player player, final Object state, final float partialTicks) {
+		if (!(state instanceof FabricRenderState data)) {
+			return;
+		}
+		final Long call = player.getAttached(NanoAttachments.SUIT_CALL);
+		if (call == null || !NanoAttachments.get(player).suited()) {
+			data.setData(KEY, null);
+			return;
+		}
+		final float p = (player.level().getGameTime() - (call >> 4) + partialTicks) / TICKS;
+		data.setData(KEY, p >= 0.0F && p < 1.0F ? new Call(p, (int) (call & 15L)) : null);
+	}
+
+	/** Up fast, held a moment, eased back. */
+	private static float weight(final float p) {
+		final float e = p < 0.25F ? p / 0.25F : p < 0.55F ? 1.0F : 1.0F - (p - 0.55F) / 0.45F;
+		return e * e * (3.0F - 2.0F * e);
+	}
+
+	/** After the model animates. */
+	public static void applyModel(final Model<?> model, final Object state) {
+		if (!(model instanceof PlayerModel player) || !(state instanceof AvatarRenderState living)) {
+			return;
+		}
+		final @Nullable Call call = living.getData(KEY);
+		if (call == null || living.deathTime > 0.0F) {
+			return;
+		}
+		final float e = weight(call.p());
+		final boolean right = living.mainArm == HumanoidArm.RIGHT;
+		final float side = right ? 1.0F : -1.0F;
+		switch (call.piece()) {
+			case 1 -> {
+				// the hand up to the side of the head, as if catching the helmet, and the chin dips into it
+				final var arm = right ? player.rightArm : player.leftArm;
+				arm.xRot += (-2.5F - arm.xRot) * e;
+				arm.zRot += (side * 0.45F - arm.zRot) * e;
+				arm.yRot += (-side * 0.3F - arm.yRot) * e;
+				player.head.xRot += 0.25F * e;
+			}
+			case 4 -> {
+				// the legs brace apart as the leg plates lock
+				player.rightLeg.zRot += 0.16F * e;
+				player.leftLeg.zRot -= 0.16F * e;
+				player.rightArm.zRot += 0.15F * e;
+				player.leftArm.zRot -= 0.15F * e;
+			}
+			case 8 -> {
+				// one foot lifts and stamps down into its boot
+				final var leg = right ? player.rightLeg : player.leftLeg;
+				final float lift = call.p() < 0.4F ? call.p() / 0.4F : Math.max(0.0F, 1.0F - (call.p() - 0.4F) / 0.15F);
+				leg.xRot -= 0.7F * lift * lift * (3.0F - 2.0F * lift);
+				player.head.xRot += 0.2F * e;
+			}
+			default -> {
+				// the chest plates pour out from the chest: it pushes out, the arms open, the chin comes up
+				player.rightArm.zRot += 0.5F * e;
+				player.leftArm.zRot -= 0.5F * e;
+				player.rightArm.xRot += 0.25F * e;
+				player.leftArm.xRot += 0.25F * e;
+				player.head.xRot -= 0.2F * e;
+			}
+		}
+	}
+}

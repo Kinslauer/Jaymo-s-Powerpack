@@ -1,0 +1,7 @@
+# nanite suit - call each piece on by itself, standing, moving or falling
+- **Piece by piece**: the nanite suit's helmet, chest, legs and boots each have a key (Controls, Nanotech Body: Suit helmet, chest, legs, boots on / off, unbound like every nanite key) and a new Suit page on the power wheel. Each piece pours on from the chest or lets go by itself, the way the whole suit does, with its own pitch of the suit sound and a small jolt as it locks. The suit key still does the whole suit, and with only some pieces on it fills in the rest.
+- **The body reacts**: the hand comes up to the head as the helmet seals, the chest pushes out and the arms open for the chest plates, the legs brace for the leg plates, one foot stamps into its boot. Short enough to play walking, running or falling.
+- **Catch yourself**: calling the boots (or the whole suit) in a real fall fires their jets. With thrusters you fly, the way a double jump does; without them the boots brake the fall once a second and you drift down unhurt.
+- **What each piece gives**: the helmet's display, night vision and air come with the helmet only; armor, enchantments and the Rig plates follow the pieces that are on.
+- Classes: SuitCall (new), SuitCallPose (new), NanoAttachments (SUIT_PIECES, SUIT_CALL), SuitRules, NanoServer, NanoPayloads, NanoInput, NaniteBodyClient, PowerWheel, SuitLook, SuitRenderer, SuitHud, SuitEnchants, AvatarRendererMixin (nanite), ModelPoses.
+- Built by PR checks only; not played.

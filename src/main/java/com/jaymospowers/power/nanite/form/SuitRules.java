@@ -72,8 +72,23 @@ public final class SuitRules {
 		return armor[0] > 0.0;
 	}
 
-	/** Which pieces the nanites build for this player (bits from {@link #bit}). */
+	/**
+	 * Which pieces the nanites build for this player (bits from {@link #bit}): the slots real armor leaves empty, out of
+	 * the pieces called on (see {@link NanoAttachments#suitPieces}, all four unless called on one by one).
+	 */
 	public static int built(final LivingEntity entity) {
+		final int called = NanoAttachments.suitPieces(entity);
+		int bits = 0;
+		for (EquipmentSlot slot : SLOTS) {
+			if ((called & bit(slot)) != 0 && !covered(entity, slot)) {
+				bits |= bit(slot);
+			}
+		}
+		return bits;
+	}
+
+	/** The slots real armor leaves empty (bits from {@link #bit}), whichever pieces are called on. */
+	public static int uncovered(final LivingEntity entity) {
 		int bits = 0;
 		for (EquipmentSlot slot : SLOTS) {
 			if (!covered(entity, slot)) {
@@ -89,9 +104,10 @@ public final class SuitRules {
 	}
 
 	public static double armor(final LivingEntity entity, final boolean fair) {
+		final int called = NanoAttachments.suitPieces(entity);
 		double total = 0.0;
 		for (EquipmentSlot slot : SLOTS) {
-			if (!covered(entity, slot)) {
+			if ((called & bit(slot)) != 0 && !covered(entity, slot)) {
 				total += pieceArmor(slot, fair);
 			}
 		}

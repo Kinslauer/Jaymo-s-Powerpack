@@ -107,6 +107,43 @@ public final class NanoAttachments {
 			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
 	);
 
+	/** Every suit piece. */
+	public static final int SUIT_ALL = 15;
+
+	/**
+	 * Which suit pieces are called on (SuitRules.bit: helmet 1, chest 2, legs 4, boots 8): all four when the suit goes on
+	 * whole, or one at a time with the piece keys (SuitCall). Kept with your nanites, and synced so everyone sees which
+	 * plates pour on.
+	 */
+	public static final AttachmentType<Integer> SUIT_PIECES = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "suit_pieces"),
+		builder -> builder
+			.initializer(() -> SUIT_ALL)
+			.persistent(com.mojang.serialization.Codec.INT)
+			.copyOnDeath()
+			.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.all())
+	);
+
+	/**
+	 * The last piece call, for the body's reaction (the hand up to catch the helmet, the boots' stamp): the game time
+	 * times 16 plus the piece's bit (0 for the whole suit). Synced, not kept.
+	 */
+	public static final AttachmentType<Long> SUIT_CALL = AttachmentRegistry.create(
+		Identifier.fromNamespaceAndPath(NaniteBody.MOD_ID, "suit_call"),
+		builder -> builder.syncWith(net.minecraft.network.codec.ByteBufCodecs.VAR_LONG, AttachmentSyncPredicate.all())
+	);
+
+	public static int suitPieces(final net.minecraft.world.entity.Entity entity) {
+		final Integer pieces = entity.getAttached(SUIT_PIECES);
+		return pieces != null ? pieces & SUIT_ALL : SUIT_ALL;
+	}
+
+	public static void setSuitPieces(final net.minecraft.world.entity.Entity entity, final int pieces) {
+		if (suitPieces(entity) != (pieces & SUIT_ALL) || entity.getAttached(SUIT_PIECES) == null) {
+			entity.setAttached(SUIT_PIECES, pieces & SUIT_ALL);
+		}
+	}
+
 	public static int charge(final Player player) {
 		final Integer charge = player.getAttached(CHARGE);
 		return charge != null ? charge : 0;

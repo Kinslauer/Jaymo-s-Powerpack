@@ -96,6 +96,13 @@ public final class NanoInput {
 	public static final KeyMapping SCAN_KEY = new KeyMapping("key.jaymosnanites.scan", InputConstants.UNKNOWN.getValue(), KEYS);
 	/** The suit key: suit up, or take the suit off. */
 	public static final KeyMapping SUIT_KEY = new KeyMapping("key.jaymosnanites.suit", InputConstants.UNKNOWN.getValue(), KEYS);
+	/** The piece keys: call the suit's helmet, chest, legs or boots on or off by itself (SuitCall), standing, moving or falling. */
+	public static final KeyMapping HELMET_KEY = new KeyMapping("key.jaymosnanites.suit_helmet", InputConstants.UNKNOWN.getValue(), KEYS);
+	public static final KeyMapping CHEST_KEY = new KeyMapping("key.jaymosnanites.suit_chest", InputConstants.UNKNOWN.getValue(), KEYS);
+	public static final KeyMapping LEGS_PIECE_KEY = new KeyMapping("key.jaymosnanites.suit_legs", InputConstants.UNKNOWN.getValue(), KEYS);
+	public static final KeyMapping BOOTS_KEY = new KeyMapping("key.jaymosnanites.suit_boots", InputConstants.UNKNOWN.getValue(), KEYS);
+	/** The four piece keys, helmet first, for registering. */
+	public static final KeyMapping[] PIECE_KEYS = {HELMET_KEY, CHEST_KEY, LEGS_PIECE_KEY, BOOTS_KEY};
 	/** The decoy key: send a decoy out, or call it back. */
 	public static final KeyMapping DECOY_KEY = new KeyMapping("key.jaymosnanites.decoy", InputConstants.UNKNOWN.getValue(), KEYS);
 	/** The menu key: the Nanotech Body screen (every power with an on/off switch, and the look settings). */
@@ -126,7 +133,7 @@ public final class NanoInput {
 	public static final KeyMapping[] GESTURE_KEYS = {COPY_KEY, RISE_KEY, SWARM_KEY, THRUST_KEY, GLIDE_KEY, BLAST_KEY, BRIDGE_KEY, LEGS_KEY};
 	/** Every Nanotech Body key (for spotting keys shared with other mods: see KeyClash). */
 	public static final KeyMapping[] ALL_KEYS = {WALL_KEY, EMOTE_KEY, SCAN_KEY, SUIT_KEY, DECOY_KEY, MENU_KEY, WHEEL_KEY, SIZE_KEY,
-		COPY_KEY, RISE_KEY, SWARM_KEY, THRUST_KEY, GLIDE_KEY, BLAST_KEY, BRIDGE_KEY, LEGS_KEY};
+		COPY_KEY, RISE_KEY, SWARM_KEY, THRUST_KEY, GLIDE_KEY, BLAST_KEY, BRIDGE_KEY, LEGS_KEY, HELMET_KEY, CHEST_KEY, LEGS_PIECE_KEY, BOOTS_KEY};
 	/** Thrusters asked for from the ground: sent once the hop has you in the air (a tick number, or -1). */
 	private static int thrustAfterHop = -1;
 	/** Your size last tick (a change shows a label). */
@@ -137,6 +144,8 @@ public final class NanoInput {
 	private static java.util.Optional<net.minecraft.world.item.component.ResolvableProfile> lastMimic = java.util.Optional.empty();
 	/** Suited last tick (a change shows "Suited up" or "Suit off" for a moment). */
 	private static boolean lastSuited;
+	/** The suit pieces on last tick (0 with the suit off): one piece changing shows "Helmet on" or "Boots off". */
+	private static int lastPieces = -1;
 	/** What the emote key says (your last /nano say or /nano emote; a heart until then). */
 	private static String lastSaid = "*heart";
 	/** Your form last tick (a change shows the new form's name for a moment). */
@@ -309,6 +318,13 @@ public final class NanoInput {
 				send(new NanoPayloads.Action(NanoPayloads.Action.SUIT));
 			}
 		}
+		for (int i = 0; i < PIECE_KEYS.length; i++) {
+			while (PIECE_KEYS[i].consumeClick()) {
+				if (state.suited() || state.feature(NanoFeatures.SUIT)) {
+					send(new NanoPayloads.Action(NanoPayloads.Action.SUIT_HELMET + i));
+				}
+			}
+		}
 		if (!state.mimic().equals(lastMimic)) {
 			lastMimic = state.mimic();
 			if (NanoSettings.labels) {
@@ -318,12 +334,27 @@ public final class NanoInput {
 				minecraft.gui.hud.setOverlayMessage(shownLabel, false);
 			}
 		}
+		final int pieces = state.suited() ? com.jaymospowers.power.nanite.form.NanoAttachments.suitPieces(player) : 0;
+		final int changed = lastPieces < 0 ? 0 : pieces ^ lastPieces;
+		lastPieces = pieces;
 		if (state.suited() != lastSuited) {
 			lastSuited = state.suited();
-			if (NanoSettings.labels) {
+			if (NanoSettings.labels && Integer.bitCount(changed) != 1) {
 				shownLabel = (lastSuited ? Txt.t("label.suited_up", "Suited up") : Txt.t("label.suit_off", "Suit off")).withColor(0xD27FFF);
 				minecraft.gui.hud.setOverlayMessage(shownLabel, false);
 			}
+		}
+		if (NanoSettings.labels && state.suited() && lastSuited && Integer.bitCount(changed) > 1
+			&& pieces == com.jaymospowers.power.nanite.form.NanoAttachments.SUIT_ALL) {
+			// the suit key filled in the rest of the pieces
+			shownLabel = Txt.t("label.suited_up", "Suited up").withColor(0xD27FFF);
+			minecraft.gui.hud.setOverlayMessage(shownLabel, false);
+		}
+		if (NanoSettings.labels && Integer.bitCount(changed) == 1) {
+			// one piece called on or off by itself
+			final net.minecraft.network.chat.Component name = com.jaymospowers.power.nanite.server.SuitCall.name(changed);
+			shownLabel = ((pieces & changed) != 0 ? Txt.t("label.piece_on", "%s on", name) : Txt.t("label.piece_off", "%s off", name)).withColor(0xD27FFF);
+			minecraft.gui.hud.setOverlayMessage(shownLabel, false);
 		}
 		grappleTick(player);
 		final boolean decoyOut = com.jaymospowers.power.nanite.form.DecoyRules.out(player);
