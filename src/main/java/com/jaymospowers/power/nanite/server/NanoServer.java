@@ -381,15 +381,10 @@ public final class NanoServer {
 					play(player, NanoSounds.ABSORB, 0.6F, 1.4F);
 				}
 			}
-			case NanoPayloads.Action.SUIT -> {
-				if (state.suited()) {
-					setForm(player, state.withSuited(false));
-					play(player, NanoSounds.SUIT_DOWN, 0.8F, 1.0F);
-				} else if (state.feature(NanoFeatures.SUIT) && !player.isSpectator()) {
-					setForm(player, state.withSuited(true));
-					play(player, NanoSounds.SUIT_UP, 0.9F, 1.0F);
-				}
-			}
+			// the whole suit (or the rest of it, when only some pieces are on), and each piece by itself (SuitCall)
+			case NanoPayloads.Action.SUIT -> SuitCall.whole(player, state);
+			case NanoPayloads.Action.SUIT_HELMET, NanoPayloads.Action.SUIT_CHEST, NanoPayloads.Action.SUIT_LEGS,
+				NanoPayloads.Action.SUIT_BOOTS, NanoPayloads.Action.SUIT_GLOVES, NanoPayloads.Action.SUIT_FLIGHT -> SuitCall.piece(player, state, SuitCall.bitFor(action));
 			case NanoPayloads.Action.THRUST -> {
 				// jump twice in the air (or jump while gliding): the jets light and you fly
 				final NanoForm form = state.form();
@@ -1857,7 +1852,9 @@ public final class NanoServer {
 		modifier(player, Attributes.ARMOR, SUIT_ARMOR, suit ? com.jaymospowers.power.nanite.form.SuitRules.armor(player, fair) : 0.0, AttributeModifier.Operation.ADD_VALUE);
 		modifier(player, Attributes.ARMOR_TOUGHNESS, SUIT_TOUGHNESS, 0.0, AttributeModifier.Operation.ADD_VALUE);
 		final MobEffectInstance sight = player.getEffect(MobEffects.NIGHT_VISION);
-		if (suit) {
+		// the sealed air and the night vision are the helmet's: only while the helmet is called on
+		final boolean helm = suit && (NanoAttachments.suitPieces(player) & com.jaymospowers.power.nanite.form.SuitRules.bit(net.minecraft.world.entity.EquipmentSlot.HEAD)) != 0;
+		if (helm) {
 			if (!fair) {
 				player.setAirSupply(player.getMaxAirSupply());
 			} else if (player.isEyeInFluid(FluidTags.WATER) && (player.tickCount & 1) == 0 && player.getAirSupply() > 0

@@ -54,7 +54,8 @@ public final class SuitHud {
 			return;
 		}
 		final NanoState state = NanoAttachments.get(player);
-		final SuitLook.Pose pose = SuitLook.update(player);
+		// the helmet's display: only while the helmet is called on (and from when it was)
+		final SuitLook.Pose pose = SuitLook.update(player).piece(com.jaymospowers.power.nanite.form.SuitRules.bit(net.minecraft.world.entity.EquipmentSlot.HEAD));
 		if (!state.suited() || !pose.on()) {
 			return;
 		}

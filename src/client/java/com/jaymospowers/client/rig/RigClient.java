@@ -67,6 +67,8 @@ public final class RigClient {
 	static final int SLOW_BEAT = -3;
 
 	private static KeyMapping rigKey;
+	/** One Rig piece at a time, in {@link Rig.Piece} order (unbound to start: every nearby key is taken). */
+	private static final KeyMapping[] PIECE_KEYS = new KeyMapping[4];
 	private static final boolean[] powerKeysDown = new boolean[PowerKey.values().length];
 	/** The active J uses (one of {@link RigNet#CYCLE}). */
 	static int selected = RigNet.PALM;
@@ -100,6 +102,11 @@ public final class RigClient {
 		// the heavy frame from the cold, on the android mech's model (RigHeavy)
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.rig.RigHeavy.TYPE, com.jaymospowers.client.power.chrono.FutureMechRenderer::frame);
 		rigKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.rig", InputConstants.KEY_J, JaymosPowersClient.CATEGORY));
+		String[] pieces = {"helm", "core", "arms", "thrusters"};
+		for (int i = 0; i < PIECE_KEYS.length; i++) {
+			PIECE_KEYS[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.rig_piece_" + pieces[i], InputConstants.UNKNOWN.getValue(),
+				JaymosPowersClient.CATEGORY));
+		}
 		ClientPlayNetworking.registerGlobalReceiver(RigNet.Status.TYPE, (payload, context) -> status = payload);
 		ClientPlayNetworking.registerGlobalReceiver(RigNet.ForgeOpen.TYPE, (payload, context) -> context.client().gui.setScreen(new RigForgeScreen(payload.pos(), payload.octo())));
 		ClientPlayNetworking.registerGlobalReceiver(RigNet.Scan.TYPE, (payload, context) -> RigScanClient.accept(payload));
@@ -191,7 +198,7 @@ public final class RigClient {
 			RigImpact.toggleSlowBeat();
 			return;
 		}
-		if (action != RigNet.FACEPLATE && action != RigNet.NIGHT && action != RigNet.SENTRY && action != com.jaymospowers.rig.RigPicks.TABLE
+		if (action != RigNet.FACEPLATE && action != RigNet.NIGHT && action != RigNet.SENTRY && !RigNet.isPiece(action) && action != com.jaymospowers.rig.RigPicks.TABLE
 			&& action != com.jaymospowers.rig.RigPicks.FAILSAFE) {
 			selected = action;
 		}
@@ -299,6 +306,13 @@ public final class RigClient {
 		}
 		powerlessCWas = otherC;
 		rigKeyTick(player, screenFree, wearing, level);
+		for (int i = 0; i < PIECE_KEYS.length; i++) {
+			while (PIECE_KEYS[i].consumeClick()) {
+				if (screenFree) {
+					send(RigNet.PIECE_HELM + i);
+				}
+			}
+		}
 		jumpTick(minecraft, player, level);
 		if (!wearing) {
 			status = RigNet.Status.NONE;

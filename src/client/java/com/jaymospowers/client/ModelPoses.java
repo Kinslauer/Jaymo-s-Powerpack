@@ -88,6 +88,7 @@ public final class ModelPoses {
 		ZFighterPowerClient.applyModel(model, state);
 		com.jaymospowers.client.power.smoke.SmokeMovePose.applyModel(model, state);
 		com.jaymospowers.client.power.cryo.CryoPose.applyModel(model, state);
+		com.jaymospowers.client.power.nanite.look.SuitCallPose.applyModel(model, state);
 		com.jaymospowers.client.rig.RigPose.applyModel(model, state);
 		// only when none of the above has the body: a weapon's guard on its line, else the armed stance
 		com.jaymospowers.client.combat.ParryPose.applyModel(model, state);

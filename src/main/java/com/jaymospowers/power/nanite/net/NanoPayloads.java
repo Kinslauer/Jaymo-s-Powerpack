@@ -94,6 +94,14 @@ public final class NanoPayloads {
 		public static final int BARRAGE = 33;
 		/** Let go: the barrage stops. */
 		public static final int UNBARRAGE = 34;
+		/** Call the suit's helmet on or off by itself (SuitCall); chest, legs and boots follow. */
+		public static final int SUIT_HELMET = 70;
+		public static final int SUIT_CHEST = 71;
+		public static final int SUIT_LEGS = 72;
+		public static final int SUIT_BOOTS = 73;
+		/** The gloves by themselves, and the flight set (just the boots and gloves, for flying and thrusting). */
+		public static final int SUIT_GLOVES = 74;
+		public static final int SUIT_FLIGHT = 75;
 
 		public static final Type<Action> TYPE = new Type<>(id("action"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Action> CODEC =
