@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-13 05:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-13 07:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -21,7 +21,9 @@ Nothing stuck.
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
 - [ ] #3347 Spots: places kept in buildings for cooks, butchers, barkeeps, bards and anyone sitting down indoors (Kingdoms, 2026-12-13)
+- [ ] #3344 Gear fever: too many implants (Powers, 2026-12-13)
 - [ ] #3343 Townsfolk stop gathering on roofs: chimney fires and strolls keep to the ground (Kingdoms, 2026-12-13)
+- [ ] #3342 Brass implants: six body slots, fitting chair and fitting menu (Powers, 2026-12-13)
 - [ ] #3341 skull crush - blunt blows cave skulls in, splintered and cracked (Powers, 2026-12-13)
 - [ ] #3340 future gunners fight by distance and sense - bands, strafing, aim, friends downrange, flanking, hearing, squads (Powers, Kingdoms, 2026-12-13)
 - [ ] #3339 third-person guards: Entity Model Features paused under the stance and guard clips (Powers, Kitchen, 2026-12-13)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3280 No string_swing warnings in the client log when a player dies mid-swing (Kitchen, 2026-12-12)
 - [ ] #3279 A mob knocked onto a step gets up on the step, with its hitbox on its body (Kitchen, 2026-12-12)
 - [ ] #3278 Talk wheel: Mean, Funny and Friendly picks answered; Gift and Trade on every page; action-bar line clear of the talk box (Kingdoms, 2026-12-12)
-- [ ] #3277 Executions keep the weapon in the hand that swings it (Kitchen, 2026-12-12)
-- [ ] #3276 grab debug logging - [grab] log lines for a mob that vanishes from your hands (Kitchen, 2026-12-12)
-- …and 1428 older ones.
+- …and 1430 older ones.
 
 ## Health
 
