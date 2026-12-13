@@ -25044,3 +25044,13 @@ The escapement implant from Jaymo's Powers has its own skill bar spell with an i
 - With the Class ability picked last on Jaymo's Powers' ] wheel, ] now works as the class key (J) itself: a Sorcerer's hold and Sneak + J, a Druid's held wheel of shapes, a Hunter's held senses and a Monk's Hundred Fists all work from ] (Powers' Sneak + double ] brings the wheel back).
 - `ClassKeys#holdAbility`, shared to Powers as `jaymoskingdoms:class_wheel_hold`.
 - Not built locally (the PR checks build it); not played.
+
+## 0.20.23 (2026-12-13): A great hall where a wealthy court feasts with its jester, and townhouses and guardhouses by the 5x5 method (#3358)
+
+- **Great hall** (new building, 13 x 17, one tall storey under a steep gable with windows two blocks high). Only a wealthy kingdom builds one (Dege on jesters: "wealth only. they gotta flaunt it somehow"). It has tables either side of the door, places for the courtiers along both walls, and a runner down the middle for the jester. Further in are the hearth and the bard's floor. Across the back are the high table with the court's stools behind it, a kitchen with its cook in one corner and a bar with its barkeep in the other. It never holds up the town wall.
+- **The court feasts there of an evening.** When court has risen, from evening until night, the realm's courtiers come to the great hall and sit at the high table and along the walls. The jester (wealthy realms only, as before) plays on the runner, juggling, tumbling and jesting at any player watching, and the courtiers laugh. By day the court still sits at the throne as before. A courtier at the feast isn't taken off to sit elsewhere.
+- **Townhouse** (9 x 9, two or three storeys, sometimes a store-room wing). The ground floor is one room with a table, a hearth to sit by and a ladder. Bedrooms and a store are above. About one new house in three is drawn this way, mixed in with the old houses.
+- **Guardhouse** (13 x 9, two storeys). Weapons are racked in the guardroom, which also has a table, the hearth and a ladder. The bunk room above has six beds. About half of the new barracks are drawn this way.
+- The 5x5 method now takes taller storeys (the great hall's), and new rooms: the high table, the courtiers' places, the jester's floor, bunks and an arms wall.
+- `Modules` (`greatHall`, `townhouse`, `guardhouse`, new rooms), `Buildings` (the great hall in a kingdom's catalogue; houses and barracks draw by the 5x5 method when marked), `Planner` (great hall only when wealthy, not counted before the wall), `CourtLife` (the feast), `SpotLife` (leaves courtiers be), lang (the great hall's name).
+- Built by the PR checks only; not played.
