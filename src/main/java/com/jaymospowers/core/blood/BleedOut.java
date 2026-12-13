@@ -61,8 +61,8 @@ public final class BleedOut {
 	/** The share of their blood at which the downed pass out and crawl no more ({@link Downed#drained}). */
 	public static final float OUT_SHARE = 0.3F;
 	/**
-	 * Dege (2026-12-12): "by not moving you can slow the bleeding". A downed body that hasn't moved since the last second
-	 * bleeds this share of what it would (and pools that much less).
+	 * Dege (2026-12-12): "by not moving you can slow the bleeding". A downed player who hasn't moved since the last second
+	 * bleeds this share of what they would (and pools that much less).
 	 */
 	static final float STILL_SHARE = 0.5F;
 	/** How far a body may shift in a second and still be lying still (squared, blocks). */
@@ -323,7 +323,7 @@ public final class BleedOut {
 			return;
 		}
 		Vec3 was = LAY.put(living.getUUID(), living.position());
-		boolean still = was != null && was.distanceToSqr(living.position()) < STILL_DISTANCE_SQR
+		boolean still = living instanceof Player && was != null && was.distanceToSqr(living.position()) < STILL_DISTANCE_SQR
 			&& !com.jaymospowers.core.Carry.isCarried(living);
 		share(living, left, full);
 		// (Dege's pick: a player only bleeds out with an open cut or a stump; bind them all and the meter stops where it is.
