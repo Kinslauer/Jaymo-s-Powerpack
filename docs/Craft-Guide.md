@@ -70,8 +70,8 @@ shaders off first; a shader pack only adds to it.
   do through `CloudDecks.lowEnd()`).
 - **Aerial perspective in builds:** big landmarks meant to be seen from afar are tall, simple and light against the sky
   or dark against it, so they still read through fog.
-- **Weather is already layered:** Particle Rain, Cool Rain, Windy, Visuality, Living Horizons (with some of its
-  effects switched off, `client/LivingHorizonsPreset`) and the season clock (`ServerLevelWeatherMixin`). A new weather
+- **Weather is already layered:** Particle Rain, Cool Rain, Windy, Visuality, Weather Glass (rain, frost and breath on
+  windows), Living Horizons (with some of its effects switched off, `client/LivingHorizonsPreset`) and the season clock (`ServerLevelWeatherMixin`). A new weather
   effect checks what these already draw first, so two mods don't draw the same thing.
 - **Water flows and runs dry** (Flowing Fluids on server and clients; Dynamic Waters carves rivers). A fountain, moat
   or channel in a build needs a source that keeps it full, or it drains. Water looks come from Complementary and
