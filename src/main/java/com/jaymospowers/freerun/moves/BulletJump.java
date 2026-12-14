@@ -42,13 +42,28 @@ import org.jspecify.annotations.Nullable;
 public final class BulletJump {
 	// ===== the knobs ================================================================================================
 	/** Feathers a bullet jump costs (a long jump's). */
-	public static final int COST = 3;
+	public static final int COST = 2;
 	/** Agility points that give it with no air jump to spend (Kingdoms' Agility; a standing backflip needs 20). */
-	public static final int AGILITY = 40;
+	public static final int AGILITY = 60;
 	/** The launch along the look (blocks a tick, times Agility's factor), and the lift kept between these (a jump is 0.42). */
 	public static final double SPEED = 0.9, UP_BIAS = 0.22, MIN_UP = 0.18, MAX_UP = 0.62;
 	/** Out of a slide it goes a little faster. */
 	public static final double SLIDE_BOOST = 1.1;
+	/**
+	 * Steep launch (Andy's pick, 2026-12-14): looking up past this much of straight up (the look's height, 0 to 1), the
+	 * lift's cap rises toward {@link #STEEP_UP} (blocks a tick) at straight up, for rooftops and ledges.
+	 */
+	public static final double STEEP_FROM = 0.75, STEEP_UP = 0.95;
+	/**
+	 * Charged launch (Andy's pick): Jump held in a slide winds it up, full after {@link #CHARGE_TICKS}; let go and it goes
+	 * this much further ({@link #CHARGE_SPEED}) and higher ({@link #CHARGE_UP}) at full, and costs up to
+	 * {@link #CHARGED_COST} feathers. A hold shorter than {@link #CHARGE_MIN} ticks is a plain one.
+	 */
+	public static final int CHARGE_TICKS = 12, CHARGE_MIN = 3, CHARGED_COST = 4;
+	public static final double CHARGE_SPEED = 0.45, CHARGE_UP = 0.3;
+	/** While it winds up the slide keeps this share of its speed each tick (a slide's own is 0.93) and its clock stops; held this long (ticks) it goes anyway. */
+	public static final double CHARGE_FRICTION = 0.97;
+	public static final int CHARGE_HOLD_MAX = 30;
 	/** How long the body shows the dart (ticks). */
 	public static final int POSE_TICKS = 12;
 	/** Server: at most one this often (ticks). */
@@ -97,6 +112,12 @@ public final class BulletJump {
 		LAST.clear();
 	}
 
+	/** Whether {@code player} bullet jumped within the last {@code ticks} (a landing slide out of one counts as a run). */
+	public static boolean recent(Player player, int ticks) {
+		Long last = LAST.get(player.getUUID());
+		return last != null && player.level().getGameTime() - last <= ticks;
+	}
+
 	/** Whether {@code player}'s last bullet jump spent their {@code source} air jump and they haven't touched down since. */
 	public static boolean used(Player player, int source) {
 		Spent spent = USED.get(player.getUUID());
@@ -126,14 +147,37 @@ public final class BulletJump {
 		return Agility.points(player) >= AGILITY ? AGILE : -1;
 	}
 
-	/** The launch for {@code player} along {@code look} (either side): fast and low, never into the ground. */
-	public static Vec3 launch(Player player, Vec3 look, boolean fromSlide) {
-		double speed = SPEED * Agility.factor(player) * (fromSlide ? SLIDE_BOOST : 1.0);
-		double up = Math.clamp(look.y * speed + UP_BIAS, MIN_UP, MAX_UP);
+	/**
+	 * The launch for {@code player} along {@code look} (either side): fast and low, never into the ground. Looking nearly
+	 * straight up lifts the cap on the climb (steep launch); {@code charge} ticks of a slide's wind-up push it further.
+	 */
+	public static Vec3 launch(Player player, Vec3 look, boolean fromSlide, int charge) {
+		double share = chargeShare(charge);
+		double speed = SPEED * Agility.factor(player) * (fromSlide ? SLIDE_BOOST : 1.0) * (1.0 + CHARGE_SPEED * share);
+		double steep = Math.clamp((look.y - STEEP_FROM) / (1.0 - STEEP_FROM), 0.0, 1.0);
+		double cap = (MAX_UP + (STEEP_UP - MAX_UP) * steep) * (1.0 + CHARGE_UP * share);
+		double up = Math.clamp(look.y * speed + UP_BIAS, MIN_UP, cap);
 		return new Vec3(look.x * speed, up, look.z * speed);
 	}
 
-	static void launched(ServerPlayer player, int asked) {
+	/** How much of a full charge {@code charge} ticks are (0 under {@link #CHARGE_MIN}). */
+	public static double chargeShare(int charge) {
+		return charge < CHARGE_MIN ? 0.0 : Math.min(1.0, charge / (double)CHARGE_TICKS);
+	}
+
+	/** Feathers a launch with {@code charge} ticks of wind-up costs: {@link #COST}, up to {@link #CHARGED_COST} at full. */
+	public static int cost(int charge) {
+		return COST + (int)Math.round((CHARGED_COST - COST) * chargeShare(charge));
+	}
+
+	/** The {@link RunMoves.Ask} arg: the air jump spent ({@link #source}, -1 for none) and the wind-up's ticks. */
+	public static long arg(int source, int charge) {
+		return (source + 1 & 15) | (long)Math.clamp(charge, 0, CHARGE_TICKS) << 4;
+	}
+
+	static void launched(ServerPlayer player, long arg) {
+		int asked = (int)(arg & 15) - 1;
+		int charge = (int)Math.clamp(arg >>> 4, 0L, CHARGE_TICKS);
 		long now = player.level().getGameTime();
 		Long last = LAST.get(player.getUUID());
 		int source = source(player);
@@ -141,7 +185,7 @@ public final class BulletJump {
 			|| player.getAbilities().flying || !Freerun.canMove(player) || !(player.level() instanceof ServerLevel level)) {
 			return;
 		}
-		if (!Feathers.spend(player, COST)) {
+		if (!Feathers.spend(player, cost(charge))) {
 			return;
 		}
 		LAST.put(player.getUUID(), now);

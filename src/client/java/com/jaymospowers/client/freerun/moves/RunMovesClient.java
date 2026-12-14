@@ -50,7 +50,8 @@ import net.minecraft.world.phys.Vec3;
  * <li>Breach: a fresh Jump while sprint-swimming at the surface throws you out of the water along your look ({@link Breach}); you
  * come down into a slide on the ground, or skip off the water if you land on it shallow and fast.</li>
  * <li>Leap into prone: the Crawl key, or Sneak + a scroll down, in the air within {@link Leap#WINDOW_TICKS} of a sprint jump ({@code CrawlTaps} and {@code StanceScroll} ask {@link #leap} first).</li>
- * <li>Air roll: a fresh Sprint press within {@link AirRoll#WINDOW_TICKS} of a sprint jump, with the Air Roll perk.</li>
+ * <li>Air roll: a fresh Sprint press within {@link AirRoll#WINDOW_TICKS} of a sprint jump, with the Air Roll perk; after a
+ * bullet jump, any time in the flight, keeping its speed (the momentum roll).</li>
  * </ul>
  */
 public final class RunMovesClient {
@@ -158,7 +159,11 @@ public final class RunMovesClient {
 				leapt = airRolled = false;
 				tickJumped(player, now);
 			}
-			if (sprintPressed && !onGround && !airRolled && now - sprintJumpAt <= AirRoll.WINDOW_TICKS) {
+			if (onGround) {
+				airRolled = false;
+			}
+			// (Andy's movement picks) after a bullet jump the roll comes any time in the flight: the momentum roll
+			if (sprintPressed && !onGround && !airRolled && (now - sprintJumpAt <= AirRoll.WINDOW_TICKS || com.jaymospowers.client.jump.BulletJumpClient.launchedThisAir())) {
 				airRoll(player);
 			}
 			if (!onGround && !longJumped && sneakPressed && now - jumpedAt <= LongJump.TAP_AFTER) {
@@ -229,6 +234,11 @@ public final class RunMovesClient {
 		Vec3 v = player.getDeltaMovement();
 		float yaw = player.getYRot() * Mth.DEG_TO_RAD;
 		double speed = Mth.clamp(v.horizontalDistance() * AirRoll.BOOST + AirRoll.ADD, AirRoll.MIN_SPEED, AirRoll.MAX_SPEED);
+		if (com.jaymospowers.client.jump.BulletJumpClient.launchedThisAir()) {
+			// (Andy's movement picks) the momentum roll: out of a bullet jump it keeps all the speed you had, and ends a glide
+			speed = Math.max(speed, v.horizontalDistance());
+			AimGlideClient.stop();
+		}
 		player.setDeltaMovement(-Mth.sin(yaw) * speed, v.y + AirRoll.LIFT, Mth.cos(yaw) * speed);
 		airRolled = true;
 		keepSprint = 10;
