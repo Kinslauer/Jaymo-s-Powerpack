@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-14 00:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-14 05:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,10 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3416 Bosses of Mass Destruction groundwork: the shared boss body, timed moves and sounds (Kingdoms, 2026-12-14)
+- [ ] #3415 Eternal Starlight, part 1: the Starlight dimension and its portal (Kingdoms, 2026-12-14)
+- [ ] #3412 The Returning Knight, his Remnants and Dark Sorcerers (from Soulslike Weaponry) (Kingdoms, 2026-12-14)
+- [ ] #3405 The Graveyard folded into Kingdoms (Kingdoms, 2026-12-14)
 - [ ] #3403 dash and roll: the looks Andy picked back (Powers, Kitchen, 2026-12-14)
 - [ ] #3402 Hearthstead ruins sit in the ground, not on a raised slab (Kingdoms, 2026-12-14)
 - [ ] #3401 Guard: quicker, blocks everyone in front, shields stop piercing arrows, big shields held in front (Powers, Kitchen, 2026-12-14)
@@ -76,11 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3339 third-person guards: Entity Model Features paused under the stance and guard clips (Powers, Kitchen, 2026-12-13)
 - [ ] #3337 no more eating corpses raw (Kitchen, 2026-12-13)
 - [ ] #3336 Q throws: only solid things hurt, soft things fly short (Powers, 2026-12-13)
-- [ ] #3335 choke hold: held from behind, with what's in hand (Powers, Kingdoms, 2026-12-13)
-- [ ] #3334 Overheard words show as dots till you make them out (Kingdoms, 2026-12-13)
-- [ ] #3332 Far worlds show their real land from deep space (Powers, 2026-12-13)
-- [ ] #3331 Home's real land in the Pale Moon's sky and on the star map (Powers, 2026-12-13)
-- …and 1455 older ones.
+- …and 1459 older ones.
 
 ## Health
 
