@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "jaymoskingdoms:block/soulfire_lamp"
+    },
+    "lit=true": {
+      "model": "jaymoskingdoms:block/soulfire_lamp_on"
+    }
+  }
+}

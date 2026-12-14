@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "CEC",
+    "CHC"
+  ],
+  "key": {
+    "C": "minecraft:obsidian",
+    "E": "jaymoskingdoms:blazing_eye",
+    "H": "jaymoskingdoms:obsidian_heart"
+  },
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:monolith_block"
+  }
+}
