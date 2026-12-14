@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
  * limb when locked on):
  * <ul>
  * <li><b>High</b> covers the head and shoulders: a blow there is stopped whole and its parry window is longer
- * ({@link #COVERED_PARRY}); a blow at the legs gets past it almost whole ({@link #OPEN_SHARE}).</li>
+ * ({@link #COVERED_PARRY}); a blow at the legs meets only the weapon's own share of it.</li>
  * <li><b>Low</b> covers the legs and hips, and is as weak against the head.</li>
  * <li><b>Middle</b> stops every blow whole, on any line, for wind ({@link Guard#BLOCK_WIND_PER_DAMAGE}), with the
  * usual parry window. Andy (Vanilla+ 2026-12-12): "blocking should always start in the middle, that way you dont have be
@@ -57,7 +57,7 @@ public final class GuardStances {
 	public static final int LONG = 2, HANGING = 3;
 	/** The wheel's order, notch by notch: the long guard below the low line, the hanging guard above the high one. */
 	private static final int[] WHEEL = {LONG, LOW, MID, HIGH, HANGING};
-	/** Share of a blow on the covered line a guard stops, and on the open line (as against {@link Guard#GUARD_SHARE}). */
+	/** Share of a blow on the covered line a guard stops, and (a power's own guard only, {@link #powerShare}) on the open line. */
 	static final float COVERED_SHARE = 1.0F, OPEN_SHARE = 0.1F;
 	/** Share of any blow the middle guard stops (it pays wind for it: {@link Guard#BLOCK_WIND_PER_DAMAGE}). */
 	static final float MIDDLE_SHARE = 1.0F;
@@ -291,9 +291,8 @@ public final class GuardStances {
 		if (line == stance) {
 			return Math.max(blocked, damage * COVERED_SHARE);
 		}
-		if (line == -stance) {
-			return Math.min(blocked, damage * OPEN_SHARE);
-		}
+		// the line it leaves open: the weapon's own share, as from anyone in front (Andy, 2026-12-14: "it should now block
+		// damage from everyone in front of you"; a sliver let mobs that aimed at the open line hit through it)
 		return blocked;
 	}
 

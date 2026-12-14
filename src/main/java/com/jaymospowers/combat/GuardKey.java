@@ -69,6 +69,10 @@ public final class GuardKey {
 					player.stopUsingItem();
 				} else if (HELD.contains(player.getUUID())) {
 					raiseWorn(player);
+					if (Tempo.guardLocked(player)) {
+						// (held through a swing or a flinch, the guard comes up the moment it's free, but can't parry)
+						Guard.rush(player, 2);
+					}
 				}
 			}
 		});
