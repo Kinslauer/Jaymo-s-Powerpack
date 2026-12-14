@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-13 20:06
+updated: 2026-12-13 20:10
 ---
 # Open PRs
 
-8 open, as of 2026-12-13 20:06. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+8 open, as of 2026-12-13 20:10. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#3373](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3373) Launchers for every power and fighting style
@@ -43,5 +43,5 @@ Andy merges only on "merge", one at a time.
 
 ## [#3395](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3395) Kingdoms: withered ground round the Monarch of Chaos
 - **Branch:** `soulslike-withered-ground` · **Updated:** 2026-12-14 (today)
-- **Checks:** ⏳ 4 of 4 running
+- **Checks:** ⏳ 1 of 4 running
 - **Agent:** no agent note
