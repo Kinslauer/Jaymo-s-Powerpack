@@ -173,7 +173,7 @@ public final class CrawlPose {
 	 * {@code held}: (0.21.49) resting in a bed, the cuts their hands hold shut ({@link DownedStruggle#HOLDING}).
 	 */
 	public record State(@Nullable Float roll, float stride, float speed, float downed, boolean out, int broken, float age, int id,
-		boolean sneak, float rise, float back, float fwd, float vigour, int held) {
+		boolean sneak, float rise, float back, float fwd, float vigour, int held, @Nullable GroundRise ground) {
 		/** (0.19.55) The strength left, 0 to 1 (adrenaline counts as full). */
 		float strength() {
 			return Mth.clamp(this.vigour, 0.0F, 1.0F);
@@ -300,7 +300,7 @@ public final class CrawlPose {
 		state.setData(KEY, new State(roll, state.walkAnimationPos, state.walkAnimationSpeed, since, downed && Downed.passedOut(player),
 			Wounds.brokenLimbs(player), player.tickCount + partialTicks, player.getId(), downed && player.isShiftKeyDown(), rise,
 			turned(player, time + partialTicks), along < -1.0E-4 ? -1.0F : 1.0F, vigour(player, since),
-			downed ? player.getAttachedOrElse(DownedStruggle.HOLDING, 0) : 0));
+			downed ? player.getAttachedOrElse(DownedStruggle.HOLDING, 0) : 0, rise >= 0.0F && GETUP != null ? groundRise(rise) : null));
 		// (0.15.86) lying flat, Sneak isn't a crouch: vanilla's would bend the upper body down into the ground
 		state.isCrouching = false;
 	}
@@ -390,7 +390,7 @@ public final class CrawlPose {
 
 	/**
 	 * Where the eyes are {@code t} through the rise, from the feet in the body's own frame (-Z ahead): up the body to the
-	 * neck and out from it as the head is pitched, through vanilla's crawl tilt and the turn up about the feet
+	 * neck and out from it as the head is pitched, through vanilla's crawl tilt and the turn up about the hips
 	 * ({@link #rotate}).
 	 */
 	private static Vector3f risingEye(float t) {
@@ -398,9 +398,13 @@ public final class CrawlPose {
 		float pitch = GETUP != null ? GETUP.partX("head", t) : HEAD_LOOK * (1.0F - degrees / 90.0F);
 		float s = Mth.sin(pitch), c = Mth.cos(pitch);
 		Vector3f eye = new Vector3f(0.0F, NECK + EYE_FROM_NECK * (c - s), -EYE_FROM_NECK * (s + c));
-		float up = degrees / 90.0F;
-		Matrix4f m = new Matrix4f().rotateX(-Mth.HALF_PI).translate(0.0F, -1.0F, 0.3F)
-			.translate(0.0F, up, -0.3F * up).rotateX(degrees * Mth.DEG_TO_RAD);
+		Matrix4f m = new Matrix4f().rotateX(-Mth.HALF_PI).translate(0.0F, -1.0F, 0.3F);
+		if (GETUP != null) {
+			m.mul(groundBody(t, degrees));
+		} else {
+			float up = degrees / 90.0F;
+			m.translate(0.0F, up, -0.3F * up).rotateX(degrees * Mth.DEG_TO_RAD);
+		}
 		return m.transformPosition(eye);
 	}
 
@@ -485,6 +489,10 @@ public final class CrawlPose {
 			return;
 		}
 		if (crawl.rise() >= 0.0F) {
+			if (crawl.ground() != null) {
+				poseStack.mulPose(crawl.ground().body());
+				return;
+			}
 			// (0.18.5) turned up off the ground about the feet; stood, vanilla's tilt and shift are undone outright
 			float up = riseDegrees(crawl.rise()) / 90.0F;
 			poseStack.translate(0.0F, up, -0.3F * up);
@@ -1004,6 +1012,22 @@ public final class CrawlPose {
 			return;
 		}
 		State crawl = state.getData(KEY);
+		if (crawl != null && crawl.ground() != null && !crawl.out() && crawl.roll() == null) {
+			GroundRise g = crawl.ground();
+			if ((crawl.broken() & Dismember.RIGHT_LEG) == 0) {
+				KneeBend.bend(h.rightLeg, g.right().fold());
+			}
+			if ((crawl.broken() & Dismember.LEFT_LEG) == 0) {
+				KneeBend.bend(h.leftLeg, g.left().fold());
+			}
+			if ((crawl.broken() & Dismember.RIGHT_ARM) == 0) {
+				KneeBend.bend(h.rightArm, g.rightArm().fold(), ELBOW, false);
+			}
+			if ((crawl.broken() & Dismember.LEFT_ARM) == 0) {
+				KneeBend.bend(h.leftArm, g.leftArm().fold(), ELBOW, false);
+			}
+			return;
+		}
 		if (crawl == null || crawl.roll() != null || crawl.out() || crawl.rise() >= 0.0F
 			|| state.getData(ProneTransition.KEY) != null && crawl.downed() < 0.0F) {
 			bendArms(h, state, 0.0F, 0.0F);
@@ -1056,11 +1080,8 @@ public final class CrawlPose {
 		KneeBend.bend(h.rightArm, right + com.jaymospowers.client.wounds.WallSit.elbow(state, true), ELBOW, true);
 		KneeBend.bend(h.leftArm, left + com.jaymospowers.client.wounds.WallSit.elbow(state, false), ELBOW, true);
 		// (rising up a wall: the knees, the feet kept on the floor)
-		float knee = com.jaymospowers.client.wounds.WallSit.kneeFold(state);
-		if (knee > 0.0F) {
-			KneeBend.bend(h.rightLeg, knee);
-			KneeBend.bend(h.leftLeg, knee);
-		}
+		KneeBend.bend(h.rightLeg, com.jaymospowers.client.wounds.WallSit.kneeFold(state, true));
+		KneeBend.bend(h.leftLeg, com.jaymospowers.client.wounds.WallSit.kneeFold(state, false));
 	}
 
 	/**
@@ -1095,12 +1116,73 @@ public final class CrawlPose {
 		return sink[0] * (1.0F - k * k);
 	}
 
-	/** (0.18.5) How far the body is turned up off the ground {@code t} through the rise (degrees; 90 stands). */
+	/** A support limb in the body's pitch plane. Positive fold brings the shin back. */
+	public record Support(float pitch, float fold) {
+		public static Support leg(float height, float ahead, float lean) {
+			float reach = Math.min(1.0F, Mth.sqrt(height * height + ahead * ahead) / 12.0F);
+			float half = (float) Math.acos(reach);
+			return new Support(lean - (float) Math.atan2(ahead, height) - half, 2.0F * half);
+		}
+	}
+
+	public record GroundRise(Matrix4f body, Support right, Support left, Support rightArm, Support leftArm) {}
+
+	private static final float RISE_PIXEL = 0.9375F / 16.0F, RISE_HIP = 12.0F * RISE_PIXEL;
+
+	// Model pixels. The chest can sag while the pelvis stays low, then the hips follow the lead foot.
+	private static float hipHeight(float t) {
+		float kneel = Mth.lerp(PoseBlend.seg(t, 0.34F, 0.56F), 0.3F / RISE_PIXEL, 6.32F);
+		return Mth.lerp(PoseBlend.seg(t, 0.80F, 0.98F), kneel, 12.0F)
+			- 0.55F * PoseBlend.bump(t, 0.69F, 0.79F, 0.80F, 0.91F);
+	}
+
+	private static float hipBack(float t) {
+		return (1.0F - RISE_HIP) * (1.0F - PoseBlend.seg(t, 0.71F, 0.94F));
+	}
+
+	private static Matrix4f groundBody(float t, float degrees) {
+		return new Matrix4f().translate(0.0F, 1.0F - hipBack(t), hipHeight(t) * RISE_PIXEL - 0.3F)
+			.rotateX(degrees * Mth.DEG_TO_RAD).translate(0.0F, -RISE_HIP, 0.0F);
+	}
+
+	private static GroundRise groundRise(float t) {
+		float degrees = riseDegrees(t), lean = (degrees - 90.0F) * Mth.DEG_TO_RAD;
+		float h = hipHeight(t);
+		// The trailing knee comes under first. The other foot sweeps through and stays under the standing centre.
+		float down = h * PoseBlend.seg(t, 0.09F, 0.43F);
+		float trailing = -Mth.sqrt(Math.max(0.0F, 144.0F - down * down));
+		float rear = Mth.lerp(PoseBlend.seg(t, 0.31F, 0.53F), trailing, -6.0F)
+			* (1.0F - PoseBlend.seg(t, 0.78F, 0.96F));
+		float step = PoseBlend.seg(t, 0.46F, 0.66F);
+		Support left = Support.leg(down, rear, lean);
+		Support right = Support.leg(down, Mth.lerp(step, rear, hipBack(t) / RISE_PIXEL), lean);
+		float shoulder = h + 10.0F * Mth.cos(lean);
+		return new GroundRise(groundBody(t, degrees), right, left,
+			pressArm(shoulder, lean, t, true), pressArm(shoulder, lean, t, false));
+	}
+
+	// The forearms unfold as the shoulders lift. Release one hand first to balance over the lead knee.
+	private static Support pressArm(float shoulder, float lean, float t, boolean right) {
+		float plant = 1.0F - PoseBlend.seg(t, right ? 0.36F : 0.42F, right ? 0.49F : 0.56F);
+		float reach = (right ? 5.0F : 6.0F) * (1.0F - PoseBlend.seg(t, 0.01F, 0.18F));
+		// Ease through full extension so the elbow does not snap straight as the hand leaves the floor.
+		float length = FOREARM + UPPER_ARM;
+		float d = Mth.sqrt(shoulder * shoulder + reach * reach);
+		if (d > length - 1.0F) {
+			float gap = Math.max(0.0F, length + 1.0F - d);
+			d = length - 0.25F * gap * gap;
+		}
+		float upper = (float) Math.acos((d * d + UPPER_ARM * UPPER_ARM - FOREARM * FOREARM) / (2 * d * UPPER_ARM));
+		float lower = (float) Math.acos((d * d + FOREARM * FOREARM - UPPER_ARM * UPPER_ARM) / (2 * d * FOREARM));
+		float free = GETUP.partX(right ? "right_arm" : "left_arm", t);
+		return new Support(Mth.lerp(plant, free, lean + upper - (float) Math.atan2(reach, shoulder)), -plant * (upper + lower));
+	}
+
 	/**
 	 * Andy (2026-11-12): "can we also revisit the getup animation with gecko lib?" The rise is keyframed in
 	 * {@code geckolib/animations/entity/player_getup.animation.json} (the {@code getup} animation; {@link KeyframeClip}):
-	 * its {@code root} bone's x is how far the body is turned up off the ground (90 stands), and the head, arms and legs
-	 * are posed from their bones. Without the file the hand-written curves below are used. Andy (2026-12-02): "these enemies
+	 * its {@code root} bone's x is how far the body is turned up off the ground (90 stands), and the head, free arms and limb splay
+	 * come from their bones. Ground contacts determine the supporting limbs' pitch and fold. Without the file the hand-written curves below are used. Andy (2026-12-02): "these enemies
 	 * have real weight to their animation": the clip was rekeyed to push up, sag under its own weight and heave again, drag
 	 * the knees under, come up onto one knee and hang its head, lean over the knee and heave up, rocking back past upright.
 	 */
@@ -1129,19 +1211,20 @@ public final class CrawlPose {
 	 */
 	private static void rise(PoseBlend.Frame f, State crawl, boolean rightArm, boolean leftArm) {
 		float t = crawl.rise();
-		if (GETUP != null) {
+		if (GETUP != null && crawl.ground() != null) {
+			GroundRise g = crawl.ground();
 			// (the keyframed rise, with the strain's shake on the arms until they stand)
-			float shake = Mth.sin(crawl.age() * 2.3F) * 0.05F * (1.0F - Mth.clamp((t - KNEEL_SHARE) / (1.0F - KNEEL_SHARE), 0.0F, 1.0F));
+			float shake = Mth.sin(crawl.age() * 2.3F) * 0.018F * PoseBlend.bump(t, 0.08F, 0.2F, 0.42F, 0.65F);
 			if (rightArm) {
-				f.set(PoseBlend.RIGHT_ARM, GETUP.partX("right_arm", t), GETUP.partY("right_arm", t), GETUP.partZ("right_arm", t));
+				f.set(PoseBlend.RIGHT_ARM, g.rightArm().pitch(), GETUP.partY("right_arm", t), GETUP.partZ("right_arm", t));
 				f.shake(PoseBlend.RIGHT_ARM, shake);
 			}
 			if (leftArm) {
-				f.set(PoseBlend.LEFT_ARM, GETUP.partX("left_arm", t), GETUP.partY("left_arm", t), GETUP.partZ("left_arm", t));
+				f.set(PoseBlend.LEFT_ARM, g.leftArm().pitch(), GETUP.partY("left_arm", t), GETUP.partZ("left_arm", t));
 				f.shake(PoseBlend.LEFT_ARM, -shake);
 			}
-			f.set(PoseBlend.RIGHT_LEG, GETUP.partX("right_leg", t), GETUP.partY("right_leg", t), GETUP.partZ("right_leg", t));
-			f.set(PoseBlend.LEFT_LEG, GETUP.partX("left_leg", t), GETUP.partY("left_leg", t), GETUP.partZ("left_leg", t));
+			f.set(PoseBlend.RIGHT_LEG, g.right().pitch(), GETUP.partY("right_leg", t), GETUP.partZ("right_leg", t));
+			f.set(PoseBlend.LEFT_LEG, g.left().pitch(), GETUP.partY("left_leg", t), GETUP.partZ("left_leg", t));
 			f.set(PoseBlend.BODY + 1, 0.0F);
 			f.set(PoseBlend.HIP_YAW, 0.0F);
 			f.set(PoseBlend.HEAD, GETUP.partX("head", t), GETUP.partY("head", t), GETUP.partZ("head", t));
