@@ -302,7 +302,7 @@ public final class NetherGauntlet extends BomdBoss {
 		this.play("punch");
 		Vec3 at = this.getEyePosition().add(target.position().subtract(this.getEyePosition()).scale(1.2));
 		BlockPos ahead = BlockPos.containing(this.position().add(this.getLookAngle()));
-		this.tear(level, new AABB(ahead.offset(-1, -1, -1).getCenter(), ahead.offset(1, 2, 1).getCenter()).inflate(0.5));
+		this.tear(level, new AABB(Vec3.atCenterOf(ahead.offset(-1, -1, -1)), Vec3.atCenterOf(ahead.offset(1, 2, 1))).inflate(0.5));
 		this.setDeltaMovement(this.getDeltaMovement().add(0.0, 0.7, 0.0));
 		this.events.add(12, () -> this.sound(level, BomdSounds.GAUNTLET_CLINK, 2.0F, BomdMath.pitch(this.random) * 0.8F), this::gone);
 		double[] push = {0.6};

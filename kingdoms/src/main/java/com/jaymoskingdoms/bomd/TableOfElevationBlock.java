@@ -56,7 +56,7 @@ public final class TableOfElevationBlock extends Block {
 				continue;
 			}
 			boolean within = !player.isSpectator() && inColumn(level, player);
-			boolean had = player.getTags().contains(FLIGHT_TAG);
+			boolean had = player.entityTags().contains(FLIGHT_TAG);
 			if (within && !had) {
 				player.addTag(FLIGHT_TAG);
 				if (!player.getAbilities().mayfly) {
