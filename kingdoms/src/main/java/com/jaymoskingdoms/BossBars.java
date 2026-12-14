@@ -73,6 +73,8 @@ public final class BossBars {
 			|| entity instanceof com.jaymoskingdoms.monsters.frost.FrostGiant
 			// Soulslike Weaponry's bosses (the Decaying King)
 			|| entity instanceof com.jaymoskingdoms.soulslike.SoulsBoss
+			// The Graveyard's Corrupted Champion (folded in), once risen from its altar
+			|| entity instanceof com.jaymoskingdoms.graveyard.entities.LichEntity
 			// the great necromancer
 			|| entity instanceof GreatNecromancer
 			// (medieval picks) an old age's ruler, once woken

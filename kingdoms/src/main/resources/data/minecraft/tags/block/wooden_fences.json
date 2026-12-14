@@ -3,6 +3,8 @@
   "values": [
     "jaymoskingdoms:glowcap_fence",
     "jaymoskingdoms:bouncecap_fence",
-    "jaymoskingdoms:inkcap_fence"
+    "jaymoskingdoms:inkcap_fence",
+    "graveyard:charred_fence",
+    "graveyard:scorched_fence"
   ]
 }

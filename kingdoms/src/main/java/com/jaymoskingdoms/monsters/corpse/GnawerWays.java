@@ -31,7 +31,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * How the grave-gnawers and The Graveyard's ghouls find a way (Find a Way, {@link FindAWay}): the kinds are the entity type tags
- * {@code finds_a_way/leap}, {@code climb} and {@code burrow}, so the ghoul (reached by id only, never compiled against) is in
+ * {@code finds_a_way/leap}, {@code climb} and {@code burrow}, so the ghoul (The Graveyard's, folded in; named by id) is in
  * them as the gnawers are.
  * <ul>
  * <li><b>Leap</b>: a jump across a gap toward its target, as far as {@link GapJumps#reach} lets a gnawer (5 blocks).

@@ -54,11 +54,11 @@ import org.jspecify.annotations.Nullable;
  * The catacombs: under about one in {@link #ONE_IN} of The Graveyard's graveyards and old chapels, one level of bone-lined
  * passages cut a few blocks under the ground, about 60 by 60 blocks, and a stair to it hidden near the graveyard.
  * <p>
- * <b>Which places.</b> The Graveyard (mod id {@value #GRAVEYARD}, shipped unchanged) is reached by structure id only: its
+ * <b>Which places.</b> The Graveyard (ids {@value #GRAVEYARD}:*, folded into Kingdoms under {@code graveyard/}) is reached by structure id only: its
  * graveyards and chapels are the structures of that mod whose id has {@code graveyard} or {@code chapel} in it ({@link #places}),
  * and the pack's own old chapel, Jaymo's Powers' Darkened Chapel ({@code jaymospowers:darkened_chapel}). The ids of The Graveyard's
  * structures are not read from its files here, so the match is by those words; a structure it ships with neither word in
- * its id is not seen. Without the mod there is only the Darkened Chapel. Which of them have catacombs is decided by where the
+ * its id is not seen. Which of them have catacombs is decided by where the
  * structure starts and the world's seed ({@link #chosen}), so it is the same after a restart.
  * <p>
  * <b>When.</b> As land is loaded round a player, each such start in it that is one of the chosen is dug, once, when all the land
@@ -75,8 +75,8 @@ import org.jspecify.annotations.Nullable;
  * <b>The way in.</b> A stair in the first cell winds down {@link #DROP} blocks round a pillar, from a hatch (a trapdoor, or a mossy
  * slab like a broken grave slab) in the ground a few blocks outside the structure, with a ladder up the last part of it.
  * <p>
- * <b>Who haunts it.</b> A few grave-gnawers with their leader, and The Graveyard's ghouls ({@code graveyard:ghoul}, only if that
- * mod is loaded), are put in when it is dug; and while a player is in it a few more come now and then ({@link #haunt}).
+ * <b>Who haunts it.</b> A few grave-gnawers with their leader, and The Graveyard's ghouls ({@code graveyard:ghoul}), are put in
+ * when it is dug; and while a player is in it a few more come now and then ({@link #haunt}).
  * Their finds are {@code chests/catacomb_niche}, {@code catacomb_vault} and {@code catacomb_ossuary}, with an old weapon or a
  * bauble from Jaymo's Powers (when it is loaded) added to the last two ({@link #register}).
  */

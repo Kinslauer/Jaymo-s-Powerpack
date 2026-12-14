@@ -3,6 +3,8 @@
   "values": [
     "jaymoskingdoms:glowcap_trapdoor",
     "jaymoskingdoms:bouncecap_trapdoor",
-    "jaymoskingdoms:inkcap_trapdoor"
+    "jaymoskingdoms:inkcap_trapdoor",
+    "graveyard:charred_trapdoor",
+    "graveyard:scorched_trapdoor"
   ]
 }

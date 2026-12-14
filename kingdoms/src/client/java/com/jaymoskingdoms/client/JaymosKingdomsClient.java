@@ -171,6 +171,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.monsters.BurrowImpsClient.register();
 		com.jaymoskingdoms.client.monsters.FrostGiantsClient.register();
 		com.jaymoskingdoms.client.soulslike.SoulsClient.register();
+		// The Graveyard, folded in: its renderers, screens, particles and the chronicle
+		new com.jaymoskingdoms.graveyard.fabric.GraveyardClientFabric().onInitializeClient();
 		// (0.7.145) the Aether's Giants
 		com.jaymoskingdoms.client.remnants.GiantRenderer.register();
 		com.jaymoskingdoms.client.nightfall.NightfallClient.register();

@@ -3,6 +3,8 @@
   "values": [
     "jaymoskingdoms:glowcap_stairs",
     "jaymoskingdoms:bouncecap_stairs",
-    "jaymoskingdoms:inkcap_stairs"
+    "jaymoskingdoms:inkcap_stairs",
+    "graveyard:charred_stairs",
+    "graveyard:scorched_stairs"
   ]
 }

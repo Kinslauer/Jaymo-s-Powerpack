@@ -1,0 +1,37 @@
+{
+  "parent": "graveyard:graveyard/lich_prison",
+  "criteria": {
+    "summoned": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "graveyard:lich"
+          }
+        }
+      },
+      "trigger": "minecraft:summoned_entity"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.graveyard.summon_lich.description"
+    },
+    "frame": "task",
+    "hidden": false,
+    "icon": {
+      "id": "minecraft:spawner"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.graveyard.summon_lich.title"
+    }
+  },
+  "requirements": [
+    [
+      "summoned"
+    ]
+  ]
+}

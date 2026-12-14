@@ -11,6 +11,12 @@
     "jaymoskingdoms:black_sand",
     "jaymoskingdoms:salt_crust",
     "jaymoskingdoms:corpse_nest",
-    "jaymoskingdoms:termite_mound"
+    "jaymoskingdoms:termite_mound",
+    "graveyard:tg_dirt",
+    "graveyard:tg_moss_block",
+    "graveyard:tg_coarse_dirt",
+    "graveyard:tg_podzol",
+    "graveyard:tg_rooted_dirt",
+    "graveyard:tg_grass_block"
   ]
 }
