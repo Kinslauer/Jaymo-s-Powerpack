@@ -25352,3 +25352,20 @@ Built in CI; not played.
 - **Wings**: a town's builders now sometimes add a room or two onto a 5x5 building that already stands instead of putting up a new one: a bedroom or a store on a townhouse, a back kitchen or a store on a tavern or a butcher's, more bunks or an arms room on a guardhouse. The wing goes against a side or the back (never the front), in the host's own materials under a flat roof, and when it's finished the builders knock a doorway through the host's wall into it. It's tried when a town has nothing new to build or nowhere left to put it, and one fresh plan in three that would put up a new house (or another 5x5 kind) first. At most two wings a building. The great hall gets none. Operators: `/... project start wing`.
 - Classes: `Wings` (new), `Planner` (entry, plan), `Construction` (finish: the doorway; a wing's racks stocked as its host's), `BuildCommands` (wing in the project start suggestions); lang part `wings.json`; `docs/Rooms-And-Spots-Plan.md` status.
 - Built by the PR checks; not played.
+
+## 0.20.59 (2026-12-14): NPCs keep a scene's mood; the demon master is a Flame Avatar (#3418)
+
+- **A scene's mood holds** (Andy: "when NPCs speak to you they should have a theme or mood to the conversation and stick
+  to it until given reason to do otherwise"): after the demon master said goodbye to the one he raised, he called out
+  "Lovely day for it, stranger!" like anyone in a town. Now anyone who has just said a line of a story scene (all of
+  Jaymo's Powers' lines, through the new `Speech.scene`) keeps that mood for 3 minutes (`SceneMood`). During that time,
+  passing greetings, neighbours' meetings and routine pastimes leave them alone. If you talk to them or hail them
+  yourself, they answer as usual.
+- **Powers' characters speak in their own voice**: the demon masters, the Judge, the Keeper, a demon village's people
+  and the rest of `ZFighterFolk` no longer greet, stare, follow or step in with a temperament's everyday lines
+  (`TemperamentWays`).
+- **The demon master is a Flame Avatar** (Andy: "The master should also be a flame avatar or dragon born like the other
+  npcs there"): every demon master is of Emberborn blood and burns like the avatar camps' people: charred skin, glowing
+  lava veins, embers and flame. He is not a member of any camp. Masters already standing in a world change the next time
+  they are near a player (`ZFighterFolk.step`, `flameAvatar`, `VillagerLooks`).
+- Built; not played.
