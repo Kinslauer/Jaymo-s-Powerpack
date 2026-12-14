@@ -31,10 +31,24 @@ import net.minecraft.world.item.Items;
  * Two rings (Andy: "the shift J menu is way too cluttered"; it had grown to 43 tiles on one ring, 52 with the Octo
  * Core). The inner ring holds the groups ({@link #GROUPS}): Flight, Blasts, Guns, Arm Forms, Back Rig, Helm, Suit and
  * Drones, and the Octo Arms while an Octo Core is worn. Point at a group and its entries fan out on the outer ring
- * around it; carry on out to one and let go. Every entry is still there, each in one group. A group's tile has a lit rim
+ * around it; carry on out to one and let go. Only available entries and nonempty groups appear. A group's tile has a lit rim
  * when it holds what J uses now, and a lit strip when one of its switches is on.
  */
-final class RigMenuScreen extends Screen {
+public final class RigMenuScreen extends Screen {
+	private final @org.jspecify.annotations.Nullable String fromWheel = com.jaymospowers.client.WheelMenu.claim();
+	private final int[][] entriesByGroup = new int[GROUPS.length][];
+
+	public static boolean available(net.minecraft.world.entity.player.Player player) {
+		return Rig.wearsAny(player) && Rig.level(player) > 0;
+	}
+
+	public static void openFromWheel() {
+		var minecraft = net.minecraft.client.Minecraft.getInstance();
+		if (minecraft.player != null && available(minecraft.player)) {
+			minecraft.gui.setScreen(new RigMenuScreen());
+		}
+	}
+
 	/** Ring radius, tile size, and the dead zone in the middle (no pick). */
 	private static final int RADIUS = 96;
 	/** The ring and tile sizes in use: the full ones, shrunk when the screen is too short to hold them. */
@@ -164,8 +178,13 @@ final class RigMenuScreen extends Screen {
 		int[] list = new int[GROUPS.length];
 		int n = 0;
 		for (int g = 0; g < GROUPS.length; g++) {
-			if ((octo || !GROUPS[g].key().startsWith("octo")) && (frame || !"frame".equals(GROUPS[g].key()))) {
-				list[n++] = g;
+			if (player != null && (octo || !GROUPS[g].key().startsWith("octo")) && (frame || !"frame".equals(GROUPS[g].key()))) {
+				// Hit testing and drawing use the same compact list for the life of this menu.
+				entriesByGroup[g] = java.util.Arrays.stream(GROUPS[g].entries())
+					.filter(i -> blocker(player, i) == null).toArray();
+				if (entriesByGroup[g].length > 0) {
+					list[n++] = g;
+				}
 			}
 		}
 		this.shown = java.util.Arrays.copyOf(list, n);
@@ -307,8 +326,8 @@ final class RigMenuScreen extends Screen {
 	@Override
 	public void tick() {
 		// let go of the key: use what's picked (polled, in case the release went elsewhere)
-		InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(RigClient.rigKey());
-		if (key.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(key.getValue())) {
+		InputConstants.Key key = fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(RigClient.rigKey());
+		if (key != null && key.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(key.getValue())) {
 			choose();
 		}
 		LocalPlayer player = minecraft.player;
@@ -319,7 +338,7 @@ final class RigMenuScreen extends Screen {
 
 	@Override
 	public boolean keyReleased(final KeyEvent event) {
-		if (RigClient.rigKey().matches(event)) {
+		if (fromWheel == null && RigClient.rigKey().matches(event)) {
 			choose();
 			return true;
 		}
@@ -328,6 +347,11 @@ final class RigMenuScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+		if (com.jaymospowers.client.WheelMenu.back(fromWheel, event)) {
+			chosen = true;
+			onClose();
+			return true;
+		}
 		if (selected < 0 && group >= 0) {
 			// a click on a group just keeps it open: its entries are already fanned out
 			return true;
@@ -385,6 +409,9 @@ final class RigMenuScreen extends Screen {
 			}
 			if (RigNet.isPiece(action)) {
 				Rig.Piece piece = Rig.Piece.values()[action - RigNet.PIECE_HELM];
+				if (!Rig.wears(player, piece) && !com.jaymospowers.rig.RigCall.hasParkedPiece(player, piece)) {
+					return Component.translatable("message.jaymospowers.rig.piece_none", Component.translatable("gui.jaymospowers.rig_menu." + NAMES[i]));
+				}
 				if (Rig.wears(player, piece) && piece != Rig.Piece.CORE && !core) {
 					return Component.translatable("gui.jaymospowers.rig_menu.no_core");
 				}
@@ -400,7 +427,8 @@ final class RigMenuScreen extends Screen {
 			if ((action == RigNet.CALL || action == RigNet.SENTRY || action == RigPicks.DRONES || action == RigPicks.DECOY || action == RigPicks.FIELD) && !core) {
 				return Component.translatable("gui.jaymospowers.rig_menu.no_core");
 			}
-			if ((action == RigNet.HOVER || action == RigNet.PALM || action == RigNet.LAUNCHER || action == RigNet.UNIBEAM || action == RigPicks.DASH
+			if ((RigForms.is(action) || (action >= RigNet.PALM_CHARGE && action <= RigNet.SIEGE)
+				|| action == RigClient.JET_START || action == RigClient.SLOW_BEAT || action == RigNet.HOVER || action == RigNet.PALM || action == RigNet.LAUNCHER || action == RigNet.UNIBEAM || action == RigPicks.DASH
 				|| action == RigPicks.BARRAGE || com.jaymospowers.rig.RigBack.is(action) || action == RigPicks.PULLUP || action == RigPicks.HYPER || action == RigPicks.BANK_TURN
 				|| action == RigPicks.METEOR || action == RigPicks.SMOOTH) && !Rig.fullSet(player)) {
 				return Component.translatable("gui.jaymospowers.rig_menu.incomplete");
@@ -484,7 +512,7 @@ final class RigMenuScreen extends Screen {
 		} else {
 			// out past it: the group stays, unless the pointer has swung well clear of its fan (or came straight out)
 			if (group >= 0) {
-				int n = GROUPS[group].entries().length;
+				int n = entriesByGroup[group].length;
 				if (apart(angle, groupAngle(group)) > (n / 2.0 + 1.0) * step()) {
 					group = groupAt(angle);
 				}
@@ -493,7 +521,7 @@ final class RigMenuScreen extends Screen {
 			}
 			selected = -1;
 			if (group >= 0) {
-				int[] entries = GROUPS[group].entries();
+				int[] entries = entriesByGroup[group];
 				double best = Double.MAX_VALUE;
 				for (int k = 0; k < entries.length; k++) {
 					double d = apart(angle, entryAngle(group, k, entries.length));
@@ -527,7 +555,7 @@ final class RigMenuScreen extends Screen {
 			int y = cy + (int)Math.round(Math.sin(t) * inner) - tile / 2;
 			boolean open = g == group;
 			boolean holdsJ = false, anyOn = false, anyReady = false;
-			for (int i : GROUPS[g].entries()) {
+			for (int i : entriesByGroup[g]) {
 				holdsJ |= ACTIONS[i] == RigClient.selected;
 				anyOn |= on(player, i);
 				anyReady |= blocker(player, i) == null;
@@ -544,7 +572,7 @@ final class RigMenuScreen extends Screen {
 
 		// the open group's entries, fanned out on the outer ring around it
 		if (group >= 0) {
-			int[] entries = GROUPS[group].entries();
+			int[] entries = entriesByGroup[group];
 			for (int k = 0; k < entries.length; k++) {
 				int i = entries[k];
 				double t = entryAngle(group, k, entries.length);
@@ -568,7 +596,7 @@ final class RigMenuScreen extends Screen {
 		UiStyle.line(graphics, font, status(player), ix + 8, iy + 17, INFO_W - 16, name != null ? UiStyle.DIM : UiStyle.HINT);
 	}
 
-	/** One entry's tile: its icon, cooldown shading, the Mind level it waits for, and a lit strip when it's on. */
+	/** One entry's tile: its icon, cooldown shading and a lit strip when it's on. */
 	private void entryTile(GuiGraphicsExtractor graphics, LocalPlayer player, int i, int k, int x, int y) {
 		int left = left(i);
 		boolean blocked = blocker(player, i) != null;
@@ -582,12 +610,7 @@ final class RigMenuScreen extends Screen {
 			String seconds = left >= 200 ? Integer.toString((left + 19) / 20) : String.format(Locale.ROOT, "%.1f", left / 20.0);
 			graphics.text(font, seconds, x + tile / 2 - font.width(seconds) / 2, y + tile / 2 - 4, 0xFFFFFFFF);
 		}
-		if (Rig.level(player) < LEVEL[i] && blocked) {
-			// not yet: nearly black, with the Mind level it waits for
-			graphics.fill(x + 1, y + 1, x + tile - 1, y + tile - 1, 0xD8000000);
-			String need = "Lv" + LEVEL[i];
-			graphics.text(font, need, x + tile / 2 - font.width(need) / 2, y + tile / 2 - 4, 0xFF70A0B0);
-		} else if (blocked) {
+		if (blocked) {
 			graphics.fill(x + 1, y + 1, x + tile - 1, y + tile - 1, 0x90000000);
 		}
 		if (on(player, i)) {
@@ -597,7 +620,8 @@ final class RigMenuScreen extends Screen {
 
 	private Component status(LocalPlayer player) {
 			if (selected < 0) {
-				return Component.translatable(group >= 0 ? "gui.jaymospowers.rig_menu.group_hint" : "gui.jaymospowers.rig_menu.hint");
+				return Component.translatable(group >= 0 ? "gui.jaymospowers.rig_menu.group_hint"
+					: fromWheel != null ? "screen.jaymospowers.action_wheel.rig_menu.desc" : "gui.jaymospowers.rig_menu.hint");
 			}
 			Component blocker = blocker(player, selected);
 			if (blocker != null) {
