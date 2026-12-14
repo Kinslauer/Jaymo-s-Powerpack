@@ -120,39 +120,43 @@ public final class Ambience {
 		slice = (slice + 1) % FALLS_SLICES;
 		BlockPos center = player.blockPosition();
 		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		int index = 0;
-		for (int dx = -FALLS_RADIUS; dx <= FALLS_RADIUS; dx++) {
-			for (int dz = -FALLS_RADIUS; dz <= FALLS_RADIUS; dz++) {
-				if (index++ % FALLS_SLICES != slice) {
+		// this tick's slice, the columns whose index (dx-major over the square) falls on it; each column's chunk is looked up
+		// once, not once a block (2026-12-14, from Andy's spark profile: the same columns, a lighter walk)
+		int side = FALLS_RADIUS * 2 + 1;
+		for (int index = slice; index < side * side; index += FALLS_SLICES) {
+			int dx = index / side - FALLS_RADIUS, dz = index % side - FALLS_RADIUS;
+			int x = center.getX() + dx, z = center.getZ() + dz;
+			long key = BlockPos.asLong(x, 0, z);
+			FALLS.remove(key);
+			net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunk(x >> 4, z >> 4);
+			for (int y = center.getY() + FALLS_HEIGHT; y >= center.getY() - FALLS_HEIGHT; y--) {
+				pos.set(x, y, z);
+				if (!falling(fluid(level, chunk, pos))) {
 					continue;
 				}
-				int x = center.getX() + dx, z = center.getZ() + dz;
-				long key = BlockPos.asLong(x, 0, z);
-				FALLS.remove(key);
-				for (int y = center.getY() + FALLS_HEIGHT; y >= center.getY() - FALLS_HEIGHT; y--) {
-					pos.set(x, y, z);
-					if (!falling(level.getFluidState(pos))) {
-						continue;
-					}
-					FluidState below = level.getFluidState(pos.below());
-					if (!below.isSourceOfType(Fluids.WATER)) {
-						continue;
-					}
-					BlockPos base = pos.immutable();
-					int height = 1;
-					while (height < FALLS_MAX_HEIGHT && falling(level.getFluidState(base.above(height)))) {
-						height++;
-					}
-					if (height >= 2) {
-						FALLS.put(key, new Fall(base, height));
-					}
-					break;
+				FluidState below = fluid(level, chunk, pos.below());
+				if (!below.isSourceOfType(Fluids.WATER)) {
+					continue;
 				}
+				BlockPos base = pos.immutable();
+				int height = 1;
+				while (height < FALLS_MAX_HEIGHT && falling(fluid(level, chunk, base.above(height)))) {
+					height++;
+				}
+				if (height >= 2) {
+					FALLS.put(key, new Fall(base, height));
+				}
+				break;
 			}
 		}
 		// falls left behind as you walk off
 		double far = (FALLS_RADIUS + 4.0) * (FALLS_RADIUS + 4.0);
 		FALLS.values().removeIf(f -> f.base.distToCenterSqr(player.position()) > far);
+	}
+
+	/** {@code level.getFluidState(pos)}, read from the column's own {@code chunk} (outside the world's height: none). */
+	private static FluidState fluid(ClientLevel level, net.minecraft.world.level.chunk.LevelChunk chunk, BlockPos pos) {
+		return level.isOutsideBuildHeight(pos) ? Fluids.EMPTY.defaultFluidState() : chunk.getFluidState(pos);
 	}
 
 	private static boolean falling(FluidState fluid) {

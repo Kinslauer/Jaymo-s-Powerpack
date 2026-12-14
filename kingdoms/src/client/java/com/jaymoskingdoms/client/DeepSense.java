@@ -25,10 +25,31 @@ public final class DeepSense {
 			|| player.isSpectator()) {
 			return false;
 		}
-		if (player.isShiftKeyDown() && Heritage.is(player, Heritage.Kind.DEEPBORN) && entity.distanceToSqr(player) < RANGE * RANGE) {
+		gates(player);
+		if (deepGate && entity.distanceToSqr(player) < RANGE * RANGE) {
 			return true;
 		}
-		return bloodScent(player, living);
+		return scentGate && bloodScent(player, living);
+	}
+
+	/**
+	 * Whether the player's own side of each sense is open (sneaking as a Deepborn; an awakened Blood elf with Bloodscent),
+	 * worked out once a tick rather than once for every creature on every frame: the game asks this of every entity it
+	 * draws. (2026-12-14, from Andy's spark profile.)
+	 */
+	private static boolean deepGate, scentGate;
+	private static LocalPlayer gatePlayer;
+	private static int gateTick = Integer.MIN_VALUE;
+
+	private static void gates(LocalPlayer player) {
+		if (player == gatePlayer && player.tickCount == gateTick) {
+			return;
+		}
+		gatePlayer = player;
+		gateTick = player.tickCount;
+		deepGate = player.isShiftKeyDown() && Heritage.is(player, Heritage.Kind.DEEPBORN);
+		com.jaymoskingdoms.HeritageKits.Kit kit = com.jaymoskingdoms.HeritageKits.kit(player);
+		scentGate = kit != null && kit.gift() == com.jaymoskingdoms.HeritageKits.Perk.BLOODSCENT && com.jaymoskingdoms.TreeLocks.awakened(player);
 	}
 
 	/** How far an awakened Blood elf smells the wounded (blocks). */
@@ -39,10 +60,7 @@ public final class DeepSense {
 	 * {@link #SCENT_RANGE} shows outlined through walls on their screen alone.
 	 */
 	private static boolean bloodScent(LocalPlayer player, LivingEntity living) {
-		if (living.getHealth() >= living.getMaxHealth() * 0.5F || living.distanceToSqr(player) >= SCENT_RANGE * SCENT_RANGE) {
-			return false;
-		}
-		com.jaymoskingdoms.HeritageKits.Kit kit = com.jaymoskingdoms.HeritageKits.kit(player);
-		return kit != null && kit.gift() == com.jaymoskingdoms.HeritageKits.Perk.BLOODSCENT && com.jaymoskingdoms.TreeLocks.awakened(player);
+		// (the player's side of it, Bloodscent awakened, is checked once a tick: gates)
+		return living.distanceToSqr(player) < SCENT_RANGE * SCENT_RANGE && living.getHealth() < living.getMaxHealth() * 0.5F;
 	}
 }
