@@ -335,31 +335,69 @@ def leg_sheet(paint, rows=12):
 
 
 def weave(x, y, k=1.0):
-	return shade(CLOTH, k * (0.94 if (x + y) % 2 else 1.0))
+	"""Cloth: a fine diagonal twill and a little unevenness in the thread, lit from the top left (the leg's front brightest, its
+	outer side a step down, the inner side and the back further), so even a pale dye reads as woven cloth and not a flat box."""
+	row = y - 20
+	t = 0.93 if (x + row) % 3 == 0 else 1.0
+	t *= (1.0, 0.98, 1.0, 0.96, 0.99)[(x * 7 + y * 3) % 5]
+	if y >= 20:
+		t *= (0.92, 1.0, 0.84, 0.88)[min(x // 4, 3)]
+	else:
+		t *= 0.8
+	return shade(CLOTH, k * t)
 
 
 def front_leg(x, y):
 	return 4 <= x < 8 and y >= 20
 
 
+def seams(x, y, row):
+	"""How much darker the seams and folds of a fitted leg make (x, y): the seam up the back, the creases across the front of the knee
+	and behind it, the gathering at the waist and the cloth bunching over the foot."""
+	if y < 20:
+		return 0.72 if 8 <= x < 12 else 1.0
+	k = 1.0
+	if x == 14:
+		k *= 0.8
+	if row == 0:
+		k *= 0.84
+	elif row == 1 and x % 2 == 0:
+		k *= 0.92
+	if row in (5, 6):
+		if front_leg(x, y) and (row == 5 and x in (5, 6) or row == 6 and x in (4, 7)):
+			k *= 0.86
+		if x >= 12 and (x + row) % 2 == 0:
+			k *= 0.84
+	return k
+
+
+def ankles(x, y, row):
+	"""The cloth bunched at the ankle and the foot's darker cuff."""
+	if row == 10:
+		return 0.88 if (x + 1) % 3 == 0 else 1.0
+	if row == 11:
+		return 0.8
+	return 1.0
+
+
 def shorts_paint(x, y, row):
-	k = 0.8 if row == 3 else 1.0
+	k = seams(x, y, row) if row < 3 else 0.8
 	return weave(x, y, k)
 
 
 def breeches_paint(x, y, row):
-	k = 0.78 if row in (6, 5) and row == 6 else 1.0
-	if row == 0:
-		k *= 0.85
+	"""Breeches to the knee: closed with a band under it."""
+	k = seams(x, y, row)
+	if row == 6:
+		k = 0.76 if x % 4 != 1 else 0.7
 	return weave(x, y, k)
 
 
 def hose_paint(x, y, row):
-	k = 1.0
-	if row == 0:
-		k *= 0.85
-	if row == 11:
-		k *= 0.82
+	"""Hose to the foot, tied under the knee with a garter."""
+	k = seams(x, y, row) * ankles(x, y, row)
+	if row == 7:
+		k *= 0.74 if not (front_leg(x, y) and x == 5) else 0.66
 	return weave(x, y, k)
 
 
@@ -367,15 +405,13 @@ def riding_paint(x, y, row):
 	k = 0.88 if row in (5, 6, 7) or row >= 10 else 1.0
 	if front_leg(x, y) and row in (6, 7) and x in (5, 6):
 		k *= 0.8
-	if row == 0:
-		k *= 0.85
-	return weave(x, y, k)
+	return weave(x, y, k * seams(x, y, row) * ankles(x, y, row))
 
 
 def landsknecht_paint(x, y, row):
 	if row <= 5 and (x + 2 * (row // 2)) % 4 in (1, 2) and row % 2 == 0 and x % 4 != 0:
 		return None
-	return weave(x, y, 0.9 if row == 0 else 1.0)
+	return weave(x, y, seams(x, y, row) * ankles(x, y, row))
 
 
 def landsknecht_fill(x, y, row):
