@@ -295,7 +295,10 @@ public final class LassoRope {
 			Vec3[] line = entry.getValue().frame(hand(minecraft, holder, partialTick), fastened, partialTick);
 			Vec3 tip = line[POINTS - 1];
 			int light = LightCoordsUtil.getLightCoords(level, BlockPos.containing(tip));
+			// (after Connectible Chains) each point lit by where it is, so a rope from a lit room out into the dark darkens along it
+			int[] lights = new int[POINTS];
 			for (int i = 0; i < POINTS; i++) {
+				lights[i] = i == POINTS - 1 ? light : LightCoordsUtil.getLightCoords(level, BlockPos.containing(line[i]));
 				line[i] = line[i].subtract(camera);
 			}
 			PoseStack poseStack = context.poseStack();
@@ -305,7 +308,7 @@ public final class LassoRope {
 			Vec3 ring = middle == null ? null : middle.subtract(camera);
 			double ringRound = middle == null ? 0.0 : LassoPose.radius(whirl);
 			context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.entityCutout(ShackleTether.ROPE), (pose, buffer) -> {
-				ShackleTether.rope(buffer, pose, line, light);
+				ShackleTether.rope(buffer, pose, line, lights);
 				if (noose) {
 					ShackleTether.collar(buffer, pose, neck, round, NOOSE_THICK, light);
 				}

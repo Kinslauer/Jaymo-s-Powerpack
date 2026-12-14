@@ -33,6 +33,9 @@ public final class ShackleTether {
 	static final double TAUT = 0.15;
 	/** Sides round the rope and collar, pieces round the collar, pieces along the rope. */
 	static final int SIDES = 6, RING = 16, PIECES = 12;
+	/** Pieces the rope is smoothed into between each two of its points; one run of its twist's texture is this long (blocks). */
+	static final int ROPE_SMOOTH = 3;
+	static final double ROPE_TILE = 0.3;
 
 	private ShackleTether() {
 	}
@@ -117,28 +120,35 @@ public final class ShackleTether {
 	}
 
 	/**
-	 * Where the line hangs {@code s} of the way from {@code from} to {@code to}: slack and sagging close in, drawn nearly
-	 * taut as it runs out to the chain's reach ({@code StoryHard.CHAIN_REACH}), like a lead.
+	 * The line from {@code from} to {@code to} as {@code points} points: slack and sagging close in, drawn nearly taut as
+	 * it runs out to the chain's reach ({@code StoryHard.CHAIN_REACH}), like a lead, and hung as a real chain hangs
+	 * ({@link Catenary}), so from a neck down to a stake it falls away from the neck and comes in low to the stake.
 	 */
-	public static Vec3 along(Vec3 from, Vec3 to, double s) {
+	static Vec3[] hang(Vec3 from, Vec3 to, int points) {
 		double length = to.subtract(from).length();
 		double slack = Math.max(TAUT, 1.0 - length / com.jaymoskingdoms.StoryHard.CHAIN_REACH);
-		return from.add(to.subtract(from).scale(s)).add(0.0, -Math.sin(s * Math.PI) * length * SAG * slack, 0.0);
+		return Catenary.hang(from, to, Catenary.lengthForSag(length, SAG * slack), points);
 	}
 
-	/** Links of chain, each two crossed quads, every other one turned a quarter. */
+	/**
+	 * Links of chain along the hanging line, each two crossed quads, every other one turned a quarter. The links are
+	 * spaced evenly along the chain, and each one's turn is carried on from the last (Connectible Chains' way) so none
+	 * flips as the chain bends.
+	 */
 	private static void chain(VertexConsumer buffer, PoseStack.Pose pose, Vec3 from, Vec3 to, int light) {
-		double length = to.subtract(from).length();
-		int links = Math.max(2, (int)Math.ceil(length * (1.0 + SAG) / LINK));
+		double straight = to.subtract(from).length();
+		int links = Math.max(2, (int)Math.ceil(straight * (1.0 + SAG) / LINK));
+		Vec3[] at = hang(from, to, links + 1);
+		Vec3 side = null;
 		for (int i = 0; i < links; i++) {
-			Vec3 a = along(from, to, i / (double)links), b = along(from, to, (i + 1) / (double)links);
+			Vec3 a = at[i], b = at[i + 1];
 			Vec3 dir = b.subtract(a);
 			if (dir.lengthSqr() < 1.0E-8) {
 				continue;
 			}
 			dir = dir.normalize();
-			Vec3 u = Math.abs(dir.y) < 0.95 ? dir.cross(new Vec3(0.0, 1.0, 0.0)).normalize() : dir.cross(new Vec3(1.0, 0.0, 0.0)).normalize();
-			Vec3 v = dir.cross(u).normalize();
+			side = carried(side, dir);
+			Vec3 u = side, v = dir.cross(u).normalize();
 			if ((i & 1) == 1) {
 				Vec3 t = u;
 				u = v;
@@ -156,6 +166,20 @@ public final class ShackleTether {
 		}
 	}
 
+	/**
+	 * A side square to {@code dir}, carried on from the last one ({@code side}, null at the start): the last one with its
+	 * part along the new direction dropped, so it turns with the line and never flips over.
+	 */
+	static Vec3 carried(Vec3 side, Vec3 dir) {
+		if (side != null) {
+			side = side.subtract(dir.scale(side.dot(dir)));
+			if (side.lengthSqr() > 1.0E-10) {
+				return side.normalize();
+			}
+		}
+		return (Math.abs(dir.y) < 0.95 ? dir.cross(new Vec3(0.0, 1.0, 0.0)) : dir.cross(new Vec3(1.0, 0.0, 0.0))).normalize();
+	}
+
 	private static void quad(VertexConsumer buffer, PoseStack.Pose pose, Vec3 a, Vec3 b, Vec3 c, Vec3 d, Vec3 n, int light) {
 		vertex(buffer, pose, a, n, 0.0F, 0.0F, light);
 		vertex(buffer, pose, b, n, 0.0F, 1.0F, light);
@@ -163,26 +187,130 @@ public final class ShackleTether {
 		vertex(buffer, pose, d, n, 1.0F, 0.0F, light);
 	}
 
-	/** A twisted rope, a tube sagging between the two. */
+	/** A twisted rope, a tube hanging between the two. */
 	public static void rope(VertexConsumer buffer, PoseStack.Pose pose, Vec3 from, Vec3 to, int light) {
-		Vec3[] centre = new Vec3[PIECES + 1];
-		for (int i = 0; i <= PIECES; i++) {
-			centre[i] = along(from, to, i / (double)PIECES);
-		}
-		rope(buffer, pose, centre, light);
+		Vec3[] centre = hang(from, to, PIECES * 2 + 1);
+		int[] lights = new int[centre.length];
+		java.util.Arrays.fill(lights, light);
+		// already a smooth curve: no smoothing between its points
+		rope(buffer, pose, centre, lights, 1);
 	}
 
-	/** A twisted rope through {@code centre}'s points. */
+	/** A twisted rope through {@code centre}'s points, all in one light. */
 	public static void rope(VertexConsumer buffer, PoseStack.Pose pose, Vec3[] centre, int light) {
-		for (int i = 0; i < centre.length - 1; i++) {
-			Vec3 dir = centre[i + 1].subtract(centre[i]);
-			if (dir.lengthSqr() < 1.0E-8) {
+		int[] lights = new int[centre.length];
+		java.util.Arrays.fill(lights, light);
+		rope(buffer, pose, centre, lights);
+	}
+
+	/**
+	 * A twisted rope through {@code centre}'s points, {@code light} at each (Andy, 2026-12-14, after Connectible Chains):
+	 * smoothed through the points (a Catmull-Rom curve, #ROPE_SMOOTH pieces between each two), its rings carried on from
+	 * one to the next so the rope is one unbroken tube with no seams or twists where it bends, and its twist painted at
+	 * one length all along (#ROPE_TILE) instead of stretched over each piece.
+	 */
+	public static void rope(VertexConsumer buffer, PoseStack.Pose pose, Vec3[] centre, int[] light) {
+		rope(buffer, pose, centre, light, ROPE_SMOOTH);
+	}
+
+	private static void rope(VertexConsumer buffer, PoseStack.Pose pose, Vec3[] centre, int[] light, int pieces) {
+		int n = centre.length;
+		if (n < 2) {
+			return;
+		}
+		int smooth = n > 2 ? pieces : 1;
+		int count = (n - 1) * smooth + 1;
+		Vec3[] line = new Vec3[count];
+		int[] lights = new int[count];
+		for (int i = 0; i < n - 1; i++) {
+			Vec3 p0 = centre[Math.max(0, i - 1)], p1 = centre[i], p2 = centre[i + 1], p3 = centre[Math.min(n - 1, i + 2)];
+			for (int k = 0; k < smooth; k++) {
+				double t = k / (double)smooth;
+				line[i * smooth + k] = smooth == 1 ? p1 : catmullRom(p0, p1, p2, p3, t);
+				lights[i * smooth + k] = lerpLight(light[i], light[i + 1], t);
+			}
+		}
+		line[count - 1] = centre[n - 1];
+		lights[count - 1] = light[n - 1];
+		// each point's ring: a side carried along, and the other side square to it and the line
+		Vec3[] us = new Vec3[count], vs = new Vec3[count];
+		Vec3 side = null;
+		for (int i = 0; i < count; i++) {
+			Vec3 dir = line[Math.min(count - 1, i + 1)].subtract(line[Math.max(0, i - 1)]);
+			if (dir.lengthSqr() < 1.0E-12) {
+				if (i > 0) {
+					us[i] = us[i - 1];
+					vs[i] = vs[i - 1];
+				}
 				continue;
 			}
 			dir = dir.normalize();
-			Vec3 u = Math.abs(dir.y) < 0.95 ? dir.cross(new Vec3(0.0, 1.0, 0.0)).normalize() : dir.cross(new Vec3(1.0, 0.0, 0.0)).normalize();
-			Vec3 v = dir.cross(u).normalize();
-			tube(buffer, pose, centre[i], centre[i + 1], u, v, ROPE_RADIUS, light);
+			side = carried(side, dir);
+			us[i] = side;
+			vs[i] = dir.cross(side).normalize();
+			for (int j = i - 1; j >= 0 && us[j] == null; j--) {
+				us[j] = us[i];
+				vs[j] = vs[i];
+			}
+		}
+		if (side == null) {
+			return;
+		}
+		double run = 0.0;
+		Vec3 at = line[0], u = us[0], v = vs[0];
+		int lightAt = lights[0];
+		for (int i = 1; i < count; i++) {
+			double length = line[i].distanceTo(line[i - 1]);
+			double done = 0.0;
+			while (length - done > 1.0E-6) {
+				double step = Math.min(length - done, ROPE_TILE - run);
+				done += step;
+				double t = done / length;
+				Vec3 to = line[i - 1].lerp(line[i], t), toU = us[i - 1].lerp(us[i], t).normalize(), toV = vs[i - 1].lerp(vs[i], t).normalize();
+				int toLight = lerpLight(lights[i - 1], lights[i], t);
+				ring(buffer, pose, at, u, v, to, toU, toV, (float)(run / ROPE_TILE), (float)((run + step) / ROPE_TILE), lightAt, toLight);
+				run += step;
+				if (run >= ROPE_TILE - 1.0E-6) {
+					run = 0.0;
+				}
+				at = to;
+				u = toU;
+				v = toV;
+				lightAt = toLight;
+			}
+		}
+	}
+
+	/** The point {@code t} of the way from {@code p1} to {@code p2} on the smooth curve through all four. */
+	private static Vec3 catmullRom(Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, double t) {
+		double t2 = t * t, t3 = t2 * t;
+		return p1.scale(2.0).add(p2.subtract(p0).scale(t)).add(p0.scale(2.0).subtract(p1.scale(5.0)).add(p2.scale(4.0)).subtract(p3).scale(t2))
+			.add(p1.scale(3.0).subtract(p0).subtract(p2.scale(3.0)).add(p3).scale(t3)).scale(0.5);
+	}
+
+	/** Block and sky light each taken {@code t} of the way from {@code a} to {@code b}. */
+	static int lerpLight(int a, int b, double t) {
+		if (a == b) {
+			return a;
+		}
+		int block = (int)Math.round(net.minecraft.util.LightCoordsUtil.block(a) + (net.minecraft.util.LightCoordsUtil.block(b) - net.minecraft.util.LightCoordsUtil.block(a)) * t);
+		int sky = (int)Math.round(net.minecraft.util.LightCoordsUtil.sky(a) + (net.minecraft.util.LightCoordsUtil.sky(b) - net.minecraft.util.LightCoordsUtil.sky(a)) * t);
+		return net.minecraft.util.LightCoordsUtil.pack(block, sky);
+	}
+
+	/** One piece of the rope's tube, from ring ({@code a}, {@code ua}, {@code va}) to ring ({@code b}, {@code ub}, {@code vb}). */
+	private static void ring(VertexConsumer buffer, PoseStack.Pose pose, Vec3 a, Vec3 ua, Vec3 va, Vec3 b, Vec3 ub, Vec3 vb, float v0, float v1,
+		int la, int lb) {
+		for (int k = 0; k < SIDES; k++) {
+			double a0 = k * Math.PI * 2.0 / SIDES, a1 = (k + 1) * Math.PI * 2.0 / SIDES;
+			double c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+			Vec3 na0 = ua.scale(c0).add(va.scale(s0)), na1 = ua.scale(c1).add(va.scale(s1));
+			Vec3 nb0 = ub.scale(c0).add(vb.scale(s0)), nb1 = ub.scale(c1).add(vb.scale(s1));
+			float u0 = k / (float)SIDES, u1 = (k + 1) / (float)SIDES;
+			vertex(buffer, pose, a.add(na0.scale(ROPE_RADIUS)), na0, u0, v0, la);
+			vertex(buffer, pose, b.add(nb0.scale(ROPE_RADIUS)), nb0, u0, v1, lb);
+			vertex(buffer, pose, b.add(nb1.scale(ROPE_RADIUS)), nb1, u1, v1, lb);
+			vertex(buffer, pose, a.add(na1.scale(ROPE_RADIUS)), na1, u1, v0, la);
 		}
 	}
 
