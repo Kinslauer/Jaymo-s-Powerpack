@@ -1230,6 +1230,8 @@ An unsigned page found on drowned men, called "A Wet Page", says the tide brough
 
 **Sky pirates** (Andy approved, 2026-11-15; medieval picks). When the steam towns first put balloon ships in the air, some were taken, and their takers stayed up there. Sky pirates keep a cove on a high peak, circle what they have marked, and come down on caravans, ships and towns with broadsides and powder kegs. A ship whose helmsman falls drifts on the wind and sinks. Rich realms keep a patrol airship of their own, lent by the steam towns, which fires a signal over a war band and blows a horn. The orc and barbarian bands beat war drums as they come.
 
+**Brass parts** (new) (Claude's placement for Andy's steam town implant picks, 2026-12-13, PRs #3342 to #3356; Andy approved 2026-12-13). The craftsmen who built for the Mad Tinkerer learned to set clockwork into a living body: blades that spring from the forearm, an eyepiece in the socket, a mortar at the wrist, an escapement along the spine. Any smith with steady hands will fit one for coin. Folk call it brass, never Frostborn work, and both peoples care about the difference. A body takes only so much. Past that the brass gives its wearer gear fever: a ticking in the ears, a hand that shakes, an arm that swings on its own. Steam town folk wear a part or two without fuss. The Cloud Sea's raiders and sky pirates wear too many, and smiths talk about the twitchers the way they talk about drunks.
+
 **Figureheads** (Andy approved, 2026-11-19; medieval music and deco thread). Every realm carves its own figurehead for its ships' prows, in the realm's own wood, so a sailor knows whose ship it is before he can see her flag. Pirates carve whatever they like.
 
 ## The wild
