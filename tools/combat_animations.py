@@ -718,7 +718,8 @@ COMBOS = {
     # vanilla swords: cut, twirl and cut back, thrust, spin (the finisher), pommel
     "sword": {"range_bonus": 0, "category": "sword", "attacks": [
         attack(H, 1.0, "one_handed_slash_horizontal_right", "sword_slash", 120),
-        attack(H, 1.0, NS + ":sword_twirl_slash", "sword_slash", 120, 0.55),
+        # the twirl re-keyed in Blockbench (tools/blockbench/player_swings.py), from sword_twirl_slash below
+        attack(H, 1.0, NS + ":sword_twirl_slash_bb", "sword_slash", 120, 0.55),
         attack(F, 1.0, "one_handed_stab", "sword_slash", 0),
         attack(H, 1.1, NS + ":sword_whirl", "sword_slash", 360),
         attack(F, 1.0, NS + ":pommel_strike", "mace_slash", 0),
