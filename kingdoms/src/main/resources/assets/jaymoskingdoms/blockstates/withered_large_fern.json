@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "jaymoskingdoms:block/withered_large_fern_bottom"
+    },
+    "half=upper": {
+      "model": "jaymoskingdoms:block/withered_large_fern_top"
+    }
+  }
+}
