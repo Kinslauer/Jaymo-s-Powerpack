@@ -25396,3 +25396,11 @@ Built in CI; not played.
 - Tailed villagers fight with their tails (Powers' tail moves), and the modeled tails and the Bio-built's swing with each move.
 - Classes: `Cogtails`, `TailKinds`, `HeritageVariants`, `HeritageKits`, `Heritage`, `ChromedFolk`, `TinkerPerks`, `tinker.ImplantFitting`, `SteamTrades`; client `BeastParts`, `BioForms`, `VariantLooks`, `TailStrikeLook`.
 - Built in PR checks; not played.
+
+## 0.20.64 (2026-12-14): debug log of what is drawn on the creator figure (#3428)
+
+- **Grey leg box hunt**: while MCA's character creator is open, every model drawn on its figure goes into the log once,
+  with its tint and whether it draws on the right leg, the left leg or neither (and the widest box there). Lines start
+  `[jaymoskingdoms/figure]`, after "Creator opened". For finding the grey box on the bare right leg; to come out once found.
+- FigureDrawLog, McaFigureDrawLogMixin (ModelFeatureRenderer.prepareModel), McaPartCubesAccessor.
+- Built; not played. Draws made outside prepareModel (single parts, custom geometry) are not logged.
