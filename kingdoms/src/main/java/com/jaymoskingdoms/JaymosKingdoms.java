@@ -1060,6 +1060,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Fallen.register();
 		// (Z Fighter beat sheet V1) a demon village's people and those who left it: ashen
 		DemonFolk.register();
+		// (Andy 2026-12-13) one who has just spoken in a story scene keeps its mood: no everyday line breaks it
+		SceneMood.register();
 		NpcKits.register();
 		// (0.7.509) every villager and townsperson holds a faith (patron gods, patch 11a)
 		LOGGER.debug("faith attachment: {}", Faiths.FAITH);

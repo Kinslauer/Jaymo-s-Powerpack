@@ -82,6 +82,13 @@ public final class ZFighterDemonHome {
 	static final double VILLAGE_WALK = 10.0, ON = 2.5;
 	/** In the castle: the longest straight walk looked for, and the least worth walking. */
 	static final int HALL_LONGEST = 13, HALL_LEAST = 6;
+	/**
+	 * Where they look when the film lets go: the clearest view (the longest sightline, out to this far, blocks), looked for
+	 * all the way round in this many steps a side of the way they walked (a little in favour of that way: this much less a
+	 * step turned), and the eye's height (blocks). A way out of a village is scored by its best view within this many steps.
+	 */
+	static final double VIEW = 48.0, VIEW_TURN_COST = 0.6, EYE = 1.62;
+	static final int VIEW_STEPS = 12, LANE_VIEW_STEPS = 4;
 	/** How long the master stands at the edge after, before he's back at his post (ticks), unless they're further than this (blocks). */
 	static final int STAYS = 400;
 	static final double STAYS_NEAR = 16.0;
@@ -247,7 +254,9 @@ public final class ZFighterDemonHome {
 		}
 		player.setAttached(STORY, new Story(s.village(), s.castle(), master.getName().getString(), s.lean(), s.stage(), s.left(), s.summons(),
 			s.deadline(), s.lost(), s.portal()));
-		Lane lane = s.castle() ? hallLane(level, player.blockPosition()) : villageLane(s.village());
+		// the one he raised knows his name (Kingdoms' introductions: he is never a stranger to them)
+		KingdomsCompat.call("Introductions", "learn", new Class<?>[] {ServerPlayer.class, Entity.class}, null, player, master);
+		Lane lane = s.castle() ? hallLane(level, player.blockPosition()) : villageLane(level, s.village());
 		Component line = Component.translatable(L + "farewell." + s.lean() + "." + player.getRandom().nextInt(FAREWELLS));
 		if (lane == null) {
 			here(player, master, line, s);
@@ -266,11 +275,64 @@ public final class ZFighterDemonHome {
 		}
 	}
 
-	/** In a village: from beside his post, west past the fire (the player one row south of it, he one row north), to the yard's edge. */
-	private static Lane villageLane(BlockPos village) {
+	/**
+	 * In a village: past the fire (the player one row to its left, he one row to its right) to the yard's edge, out the way
+	 * that looks furthest into the Nether from there (west, from beside his post, when none is clearer). Andy (2026-12-13):
+	 * the walk out "ended with a view of netherrack in my face instead of the nether proper".
+	 */
+	private static Lane villageLane(ServerLevel level, BlockPos village) {
 		Vec3 centre = Vec3.atBottomCenterOf(village);
-		Vec3 along = new Vec3(-1.0, 0.0, 0.0), across = new Vec3(0.0, 0.0, 1.0);
-		return new Lane(centre.add(along.scale(-2.5)).add(across), along, across, -2.0, VILLAGE_WALK + 2.5 - ON);
+		Lane best = null;
+		double bestView = -1.0;
+		for (Direction dir : new Direction[] {Direction.WEST, Direction.NORTH, Direction.SOUTH, Direction.EAST}) {
+			Direction left = dir.getCounterClockWise();
+			Vec3 along = new Vec3(dir.getStepX(), 0.0, dir.getStepZ()), across = new Vec3(left.getStepX(), 0.0, left.getStepZ());
+			Lane lane = new Lane(centre.add(along.scale(-2.5)).add(across), along, across, -2.0, VILLAGE_WALK + 2.5 - ON);
+			double view = view(level, lane.at(lane.walk() + ON, 0.0, EYE), ZFighterOpenings.yaw(Vec3.ZERO, along), LANE_VIEW_STEPS).score();
+			// (a clearer way only if it's clearly so: the walk past his post stays, as it was)
+			if (view > bestView + 2.0) {
+				best = lane;
+				bestView = view;
+			}
+		}
+		return best;
+	}
+
+	/** A way to look, and how good a view it is. */
+	private record View(float yaw, double score) {
+	}
+
+	/**
+	 * The yaw from {@code eye}, within {@code steps} steps (of the {@link #VIEW_STEPS} to a half turn) either side of
+	 * {@code yaw}, with the clearest view: the longest sightline, a little in favour of the way they were already facing.
+	 */
+	private static View view(ServerLevel level, Vec3 eye, float yaw, int steps) {
+		View best = new View(yaw, sight(level, eye, yaw));
+		for (int i = -steps; i <= steps; i++) {
+			if (i == 0) {
+				continue;
+			}
+			float turned = yaw + 180.0F * i / VIEW_STEPS;
+			double score = sight(level, eye, turned) - Math.abs(i) * VIEW_TURN_COST;
+			if (score > best.score()) {
+				best = new View(turned, score);
+			}
+		}
+		return best;
+	}
+
+	/** Where to look from {@code eye} when the film lets go: the clearest view all the way round, favouring {@code yaw}. */
+	private static float openView(ServerLevel level, Vec3 eye, float yaw) {
+		return Mth.wrapDegrees(view(level, eye, yaw, VIEW_STEPS).yaw());
+	}
+
+	/** How far {@code eye} sees level along {@code yaw} before a block is in the way (blocks, at most {@link #VIEW}). */
+	private static double sight(ServerLevel level, Vec3 eye, float yaw) {
+		Vec3 to = eye.add(Vec3.directionFromRotation(0.0F, yaw).scale(VIEW));
+		net.minecraft.world.phys.BlockHitResult hit = level.clip(new net.minecraft.world.level.ClipContext(eye, to,
+			net.minecraft.world.level.ClipContext.Block.VISUAL, net.minecraft.world.level.ClipContext.Fluid.NONE,
+			net.minecraft.world.phys.shapes.CollisionContext.empty()));
+		return hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? VIEW : hit.getLocation().distanceTo(eye);
 	}
 
 	/** In the castle's hall: the longest clear straight way from where they stand (with a lane beside it for him); null if none is long enough. */
@@ -318,7 +380,8 @@ public final class ZFighterDemonHome {
 			ZFighterOpenings.follow(lane.at(w - 1.6, -out * 1.2, 1.8), lane.at(w - 1.3, -out * 1.0, 1.75), master, himStop.add(head), LINE_TICKS),
 			// they walk on; the camera stays on him, standing there
 			ZFighterOpenings.follow(lane.at(w - 3.0, ms + out * 1.1, 1.9), lane.at(w - 2.8, ms + out * 1.0, 1.85), master, himStop.add(head), ON_TICKS));
-		float yawOut = ZFighterOpenings.yaw(youStart, youEnd);
+		// where they look once it lets go: out over the Nether, not into the rock at the yard's edge
+		float yawOut = openView((ServerLevel)player.level(), youEnd.add(0.0, EYE, 0.0), ZFighterOpenings.yaw(youStart, youEnd));
 		int total = ZFighterOpenings.play(player, cuts, BACK_TICKS, yawOut, 0.0F);
 		if (total == 0) {
 			speak(player, master, line, s);

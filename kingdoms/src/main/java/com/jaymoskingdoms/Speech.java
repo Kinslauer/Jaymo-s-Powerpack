@@ -196,6 +196,15 @@ public final class Speech {
 		return read;
 	}
 
+	/**
+	 * {@code speaker} says {@code words} aloud as a line of a story scene (Jaymo's Powers' scenes): as {@link #say}, and they
+	 * keep that scene's mood a while ({@link SceneMood}), so no everyday line of theirs breaks it.
+	 */
+	public static void scene(ServerLevel level, Entity speaker, Component words, int color, double range) {
+		SceneMood.hold(speaker);
+		say(level, speaker, words, color, range);
+	}
+
 	/** {@code speaker} says {@code words} aloud: every player within {@code range} sees it over their head. */
 	public static void say(ServerLevel level, Entity speaker, Component words, int color, double range) {
 		say(level, speaker, words, color, range, NO_TINT);

@@ -97,6 +97,8 @@ public final class ZFighterFolk {
 	 * client's {@code VillagerLooks}), names and faces of MCA's own. Powers walks them round their yard.
 	 */
 	public static final String DEMON_TAG = "jaymospowers_demon_folk", DEMON_KIND = "demon_folk";
+	/** A demon master's part ({@link #KINDS}): the three layers' masters, and the Gloam's in the Forbidden Castle. */
+	static final String DEMON_MASTER_KIND = "demon_master";
 	/** The share of the future's androids born Bio-built (Andy: "some bio built, but mostly android earthlings"). */
 	static final float ANDROID_BIOBUILT = 0.25F;
 
@@ -108,7 +110,7 @@ public final class ZFighterFolk {
 		Map.entry("jaymospowers_judge", "judge"),
 		Map.entry("jaymospowers_afterlife_master", "road_master"),
 		Map.entry("jaymospowers_fortune_teller", "teller"),
-		Map.entry("jaymospowers_demon_master", "demon_master"),
+		Map.entry("jaymospowers_demon_master", DEMON_MASTER_KIND),
 		// (0.7.348) Andy: an Omen's pilot, out of its mech in Powers' future, a curious villager (Powers moves and talks for them)
 		Map.entry(PILOT_TAG, PILOT_KIND),
 		Map.entry(PATROL_TAG, "patrolman"),
@@ -157,6 +159,16 @@ public final class ZFighterFolk {
 	static void register() {
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> MENUS.remove(handler.player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> MENUS.clear());
+	}
+
+	/**
+	 * Andy (2026-12-13, the demon master who raised a new Emberborn looked like a plain villager): "The master should also be
+	 * a flame avatar or dragon born like the other npcs there". A demon master burns as the avatar camps' people do (the
+	 * client's {@code VillagerLooks}: char, lava veins, embers), of Emberborn blood ({@link #step}), without being one of a
+	 * camp. Read on both sides ({@link #PART} is synced).
+	 */
+	public static boolean flameAvatar(Entity e) {
+		return DEMON_MASTER_KIND.equals(e.getAttached(PART));
 	}
 
 	/** {@code e} is one of Powers' Z Fighter characters (as an MCA villager). */
@@ -311,6 +323,10 @@ public final class ZFighterFolk {
 		String kind = kind(mob);
 		if (kind != null && !kind.equals(mob.getAttached(PART))) {
 			mob.setAttached(PART, kind);
+		}
+		if (DEMON_MASTER_KIND.equals(kind) && VillagerHeritage.of(mob) != Heritage.Kind.EMBERBORN) {
+			// (Andy 2026-12-13) a demon master is one of the Nether's own: Emberborn the fire took, a Flame Avatar ({@link #flameAvatar})
+			VillagerHeritage.born(mob, Heritage.Kind.EMBERBORN, null);
 		}
 		if (kind != null && OCELLAN.contains(kind)) {
 			net.minecraft.world.entity.ai.attributes.AttributeInstance scale = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);

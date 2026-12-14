@@ -442,7 +442,7 @@ final class Neighbours {
 	/** Still able to carry on: alive, awake, unafraid, not set on by anything, not talking to a player. */
 	private static boolean still(Villager v) {
 		return v.isAlive() && !v.isSleeping() && !v.isPassenger() && v.getTarget() == null && !Frights.afraid(v.getUUID()) && !Theft.rioting(v)
-			&& !Approaches.talking(v) && !Quests.listening(v) && !McaCompat.busy(v) && !McaCompat.panicking(v);
+			&& !Approaches.talking(v) && !SceneMood.held(v) && !Quests.listening(v) && !McaCompat.busy(v) && !McaCompat.panicking(v);
 	}
 
 	/** {@code v} stands where they are, facing {@code other}. */
