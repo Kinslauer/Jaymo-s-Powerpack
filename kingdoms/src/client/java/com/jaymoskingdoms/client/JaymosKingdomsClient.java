@@ -174,6 +174,8 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		// Bosses of Mass Destruction (LGPL-3.0, miyo6032)
 		com.jaymoskingdoms.client.bomd.BomdClient.register();
 		com.jaymoskingdoms.client.starlight.StarlightClient.register();
+		// The Graveyard, folded in: its renderers, screens, particles and the chronicle
+		new com.jaymoskingdoms.graveyard.fabric.GraveyardClientFabric().onInitializeClient();
 		// (0.7.145) the Aether's Giants
 		com.jaymoskingdoms.client.remnants.GiantRenderer.register();
 		com.jaymoskingdoms.client.nightfall.NightfallClient.register();

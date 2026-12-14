@@ -1,7 +1,30 @@
 {
-	"required": false,
-	"package": "com.jaymoskingdoms.mixin.graveyard",
+	"required": true,
+	"package": "com.jaymoskingdoms.graveyard.mixin",
 	"compatibilityLevel": "JAVA_25",
-	"mixins": ["NightmareHauntMixin", "NightmareShotMixin"],
-	"injectors": { "defaultRequire": 0 }
+	"minVersion": "0.8",
+	"mixins": [
+		"CreeperEntityMixin",
+		"LevelStorageMixin",
+		"ServerPlayNetworkHandlerMixin",
+		"TreeFeatureMixin",
+		"MobEntityAccessor",
+		"BellBlockEntityMixin",
+		"SinglePoolElementMixin",
+		"MobEntitySpawnMixin",
+		"InventoryChangedCriterionMixin",
+		"PotionEntityMixin",
+		"CraftingScreenHandlerMixin",
+		"CraftingResultSlotMixin",
+		"CrafterBlockMixin",
+		"BlockEntityTypeMixin",
+		"EntityChunkUpgradeMixin"
+	],
+	"client": [
+		"ClientPlayNetworkHandlerMixin",
+		"client.HandledScreenAccessor",
+		"client.RangeSelectPropertiesAccessor",
+		"client.SoundEngineMixin"
+	],
+	"injectors": { "defaultRequire": 1 }
 }

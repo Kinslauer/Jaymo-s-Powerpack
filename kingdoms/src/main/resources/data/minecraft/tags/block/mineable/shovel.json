@@ -19,6 +19,12 @@
     "jaymoskingdoms:twilight_sand",
     "jaymoskingdoms:dusted_gravel",
     "jaymoskingdoms:mossy_dusted_gravel",
-    "jaymoskingdoms:glowing_mossy_dusted_gravel"
+    "jaymoskingdoms:glowing_mossy_dusted_gravel",
+    "graveyard:tg_dirt",
+    "graveyard:tg_moss_block",
+    "graveyard:tg_coarse_dirt",
+    "graveyard:tg_podzol",
+    "graveyard:tg_rooted_dirt",
+    "graveyard:tg_grass_block"
   ]
 }

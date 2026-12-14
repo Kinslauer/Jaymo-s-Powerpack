@@ -1,5 +1,11 @@
 {
+  "replace": false,
   "values": [
-    "jaymoskingdoms:nightfall_grass_block"
+    "jaymoskingdoms:nightfall_grass_block",
+    "graveyard:tg_grass_block",
+    "graveyard:tg_podzol",
+    "minecraft:grass_block",
+    "minecraft:podzol",
+    "minecraft:mycelium"
   ]
 }

@@ -538,10 +538,9 @@ def packMods = [
 	// Critter Armory (all rights reserved; linked, never edited): armour for wolves, cats and other pets. 0.6.5.
 	[dep: "maven.modrinth:critter-armory:Qcu5lZ5g", cf: [1198794, 8914440]],
 	// (Kaffee's Dual Ride left: Icy's Better Horses, below in packModsNoCf, takes a second rider behind the owner itself.)
-	// The Graveyard (GPL-3.0, by finallion; github.com/finallion/The_Graveyard; shipped unchanged): graveyards, crypts,
-	// a haunted house, overrun villages, its own undead and the Corrupted Champion. Client and server. 4.0.0 for 26.3.
-	// Needs GeckoLib (above) and VillagersTradingPlus (GPL-3.0, same author; a JSON villager-trade library). 1.1.0.
-	[dep: "maven.modrinth:the-graveyard-fabric:yeFv1Dnk", cf: [514468, 9346789]],
+	// (The Graveyard, by finallion, is folded into Jaymo's Kingdoms now: com.jaymoskingdoms.graveyard, its ids still graveyard:*.)
+	// VillagersTradingPlus (GPL-3.0, by finallion; a JSON villager-trade library): Jaymo's Kingdoms needs it for The
+	// Graveyard's Nameless Hanged and his trades. 1.1.0.
 	[dep: "maven.modrinth:villagerstradingplus:uut3GStm", cf: [1635301, 9346754]],
 	// Re:Animal (all rights reserved, by SSKirillSS and the Re:Animal Team; its page: "feel free to include it" in
 	// modpacks, no reposting; linked, never edited): more wild animals with their own behaviour, taming and breeding.

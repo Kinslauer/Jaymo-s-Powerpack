@@ -1,0 +1,12 @@
+The Graveyard
+Copyright finallion (LithiumPlus) and its contributors.
+Source: https://github.com/finallion/The_Graveyard (26.3 Fabric branch, commit cfb1cc2)
+Licence: GNU General Public License v3.0 only (LICENSE, beside this file)
+
+Jaymo's Kingdoms (GPL-3.0) includes The Graveyard whole, modified: its Java is moved under
+com.jaymoskingdoms.graveyard and made to run as part of Kingdoms (Architectury's platform calls replaced
+by their Fabric versions, its client code split into Kingdoms' client sources), its Nightmare hunts as
+Kingdoms' Nightmare does, its Corrupted Champion carries Kingdoms' boss bar and entrance, its horde warning
+shows over the hotbar and its advancements show as toasts only. Its art, sounds, models, structures and
+data are its own, under its own ids (graveyard:*). Every changed file says so at its top.
+The files copied from it are made by kingdoms/tools/gen_graveyard.py.
