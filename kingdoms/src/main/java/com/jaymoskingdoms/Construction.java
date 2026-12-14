@@ -1050,8 +1050,18 @@ public final class Construction {
 		Homes.built(level, f, p.entry(), l.min(), l.max());
 		RainBarrels.built(level, f, p.entry(), l.min(), l.max());
 		StormCellars.built(level, f, p.entry(), l.min(), l.max());
-		Displays.built(level, f, p.entry(), l.min(), l.max().above(Math.max(0, l.height() - 1)));
+		if (Wings.ID.equals(p.entry())) {
+			// a wing: the way through into the building it's on
+			Wings.finished(level, f, l, p.rotation());
+		}
+		// (a wing's racks are stocked as its host's are)
+		Displays.built(level, f, Wings.ID.equals(p.entry()) ? Wings.hostEntry(p.variant()) : p.entry(), l.min(), l.max().above(Math.max(0, l.height() - 1)));
 		Watermills.built(level, f, p.entry(), l, p.rotation());
+	}
+
+	/** Breaks the block at {@code at} for a building's work (a wing's doorway through its host's wall): what it drops goes to storage. */
+	static void knockOut(ServerLevel level, Faction f, BlockPos at) {
+		remove(level, f, at, level.getBlockState(at), true, false);
 	}
 
 	/** Drops a project (half-built as it stands); its stakes are pulled and what was on site goes back to storage. */
