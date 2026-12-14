@@ -24,10 +24,10 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:purpur_block",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_count",
-              "count": 64
+              "count": 64,
+              "type": "minecraft:set_count"
             }
           ]
         }
@@ -39,10 +39,10 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:obsidian",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_count",
-              "count": 64
+              "count": 64,
+              "type": "minecraft:set_count"
             }
           ]
         }

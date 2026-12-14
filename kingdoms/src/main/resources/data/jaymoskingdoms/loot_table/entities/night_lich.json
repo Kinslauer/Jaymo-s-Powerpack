@@ -6,10 +6,10 @@
         {
           "type": "minecraft:item",
           "name": "jaymoskingdoms:ancient_anima",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_count",
-              "count": 2
+              "count": 2,
+              "type": "minecraft:set_count"
             }
           ]
         }
@@ -21,13 +21,14 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:bone",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_count",
               "count": {
+                "type": "minecraft:uniform",
                 "min": 3,
                 "max": 6
-              }
+              },
+              "type": "minecraft:set_count"
             }
           ]
         }
@@ -39,13 +40,14 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:diamond",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:set_count",
               "count": {
+                "type": "minecraft:uniform",
                 "min": 5,
                 "max": 7
-              }
+              },
+              "type": "minecraft:set_count"
             }
           ]
         }
@@ -57,10 +59,10 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:book",
-          "functions": [
+          "modifier": [
             {
-              "function": "minecraft:enchant_with_levels",
-              "levels": 30
+              "levels": 30,
+              "type": "minecraft:enchant_with_levels"
             }
           ]
         }

@@ -6,23 +6,19 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "conditions": [
-            {
-              "condition": "minecraft:block_state_property",
-              "block": "jaymoskingdoms:mob_ward",
-              "properties": {
-                "triple_part": "bottom"
-              }
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "jaymoskingdoms:mob_ward",
+            "state": {
+              "triple_part": "bottom"
             }
-          ],
+          },
           "name": "jaymoskingdoms:mob_ward"
         }
       ],
-      "conditions": [
-        {
-          "condition": "minecraft:survives_explosion"
-        }
-      ]
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
     }
   ]
 }

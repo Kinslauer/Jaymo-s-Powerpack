@@ -247,6 +247,44 @@ def boss_tags(name):
     tag(os.path.join(DATA, NS, "tags", "entity_type", "boss_intro.json"), ["%s:%s" % (NS, name)])
 
 
+def modern_condition(c):
+    c = dict(c)
+    c["type"] = c.pop("condition")
+    if c["type"] == "minecraft:block_state_property":
+        c = {"type": "minecraft:match_block", "blocks": c["block"], "state": c.get("properties", {})}
+    return c
+
+
+def modern_loot(data):
+    """Their loot table in 26.3's shape: modifier for functions, a single condition (all_of for more), match_block for
+    block_state_property, and a type on every number range."""
+    if isinstance(data, list):
+        return [modern_loot(v) for v in data]
+    if not isinstance(data, dict):
+        return data
+    out = {}
+    for k, v in data.items():
+        if k == "functions":
+            fns = []
+            for f in v:
+                f = modern_loot(f)
+                f["type"] = f.pop("function")
+                fns.append(f)
+            out["modifier"] = fns
+        elif k == "conditions":
+            terms = [modern_loot(modern_condition(c)) for c in v]
+            out["condition"] = terms[0] if len(terms) == 1 else {"type": "minecraft:all_of", "terms": terms}
+        else:
+            out[k] = modern_loot(v)
+    if "min" in out and "max" in out and "type" not in out:
+        out = {"type": "minecraft:uniform", **out}
+    return out
+
+
+def loot(path, data):
+    write(os.path.join(DATA, NS, "loot_table", path + ".json"), modern_loot(renamed(data)))
+
+
 def recipe(their, name=None):
     """One of their recipes, its ids made ours (26.3 takes a bare item id for an ingredient)."""
     def ingredient(i):
@@ -303,15 +341,17 @@ def night_lich(lang):
     cold = list(dict.fromkeys(their_json("data", OLD, "tags", "worldgen", "biome", "collections", "cold.json")["values"]))
     jigsaw("lich_tower", cold, 1230784, 100, 50, 2, {"absolute": -8}, ["start_pool", "top_pool"])
     write(os.path.join(DATA, NS, "tags", "worldgen", "structure", "soul_star_target.json"), {"values": ["%s:lich_tower" % NS]})
-    write(os.path.join(DATA, NS, "loot_table", "chests", "lich_tower.json"), renamed(their_json("data", OLD, "loot_table", "chests", "lich_tower.json")))
-    loot = renamed(their_json("data", OLD, "loot_table", "entities", "lich.json"))
-    loot["type"] = "minecraft:entity"
-    for pool in loot["pools"]:
+    chest = their_json("data", OLD, "loot_table", "chests", "lich_tower.json")
+    chest["type"] = "minecraft:chest"
+    loot("chests/lich_tower", chest)
+    drops = their_json("data", OLD, "loot_table", "entities", "lich.json")
+    drops["type"] = "minecraft:entity"
+    for pool in drops["pools"]:
         for entry in pool["entries"]:
             for fn in entry.get("functions", []):
                 if fn["function"] == "minecraft:enchant_with_levels":
                     fn.pop("treasure", None)  # (26.3 has no treasure flag: what can roll is the enchanting table's own)
-    write(os.path.join(DATA, NS, "loot_table", "entities", "night_lich.json"), loot)
+    loot("entities/night_lich", drops)
     boss_tags("night_lich")
     lang.update(defeat("night_lich", "adventure.night_lich_defeat", NS + ":soul_star", "minecraft:adventure/kill_a_mob", "night_lich"))
     for their, ours_name in (("entity.%s.lich", "entity.%s.night_lich"), ("entity.%s.comet", "entity.%s.comet"),
@@ -343,10 +383,10 @@ def obsidilith(lang):
     structure("obsidilith_arena/base")
     end = [b for b in their_json("data", OLD, "tags", "worldgen", "biome", "collections", "in_end.json")["values"] if isinstance(b, str)]
     jigsaw("obsidilith_arena", end, 499672, 64, 32, 1, {"absolute": 90}, ["start_pool"])
-    loot = renamed(their_json("data", OLD, "loot_table", "chests", "obsidilith.json"))
-    loot["type"] = "minecraft:chest"
-    write(os.path.join(DATA, NS, "loot_table", "chests", "obsidilith.json"), loot)
-    write(os.path.join(DATA, NS, "loot_table", "blocks", "mob_ward.json"), renamed(their_json("data", OLD, "loot_table", "blocks", "mob_ward.json")))
+    chest = their_json("data", OLD, "loot_table", "chests", "obsidilith.json")
+    chest["type"] = "minecraft:chest"
+    loot("chests/obsidilith", chest)
+    loot("blocks/mob_ward", their_json("data", OLD, "loot_table", "blocks", "mob_ward.json"))
     recipe("mob_ward")
     block_tags(pickaxe=["obsidilith_rune", "mob_ward"], diamond=["obsidilith_rune", "mob_ward"])
     boss_tags("obsidilith")
