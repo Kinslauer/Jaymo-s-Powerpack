@@ -154,10 +154,12 @@ public final class RunMovesClient {
 			boolean jumped = wasOnGround && !onGround && jump && player.getDeltaMovement().y > 0.2;
 			if (jumped) {
 				jumpedAt = now;
-				longJumped = false;
+				longJumped = com.jaymospowers.client.jump.BulletJumpClient.launchedNow(player);
 				sprintJumpAt = player.isSprinting() || FastRun.active(player) ? now : Long.MIN_VALUE / 2;
 				leapt = airRolled = false;
-				tickJumped(player, now);
+				if (!longJumped) {
+					tickJumped(player, now);
+				}
 			}
 			if (onGround) {
 				airRolled = false;
@@ -301,7 +303,8 @@ public final class RunMovesClient {
 		Input input = player.input.keyPresses;
 		armed = onGround && sneak && !doubleTap && sneakHeld > ChargeJump.START_TICKS && !input.forward() && !input.backward()
 			&& !input.left() && !input.right() && player.getDeltaMovement().horizontalDistance() < ChargeJump.MOVE_CANCEL
-			&& !player.isInWater() && ChargeJump.allowed(player);
+			&& !player.isInWater() && ChargeJump.allowed(player)
+			&& !com.jaymospowers.client.jump.BulletJumpClient.chordReady(player);
 		if (!armed) {
 			charge = 0;
 			return;

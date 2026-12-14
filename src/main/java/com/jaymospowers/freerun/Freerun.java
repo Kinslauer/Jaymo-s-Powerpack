@@ -775,7 +775,8 @@ public final class Freerun {
 					&& (climbable(level, player, side, SERVER_REACH) || player.hasAttached(com.jaymospowers.core.Ledge.HOLD)
 						&& climbsDownFrom(level, player, side, SERVER_REACH));
 			case WALL_JUMP:
-				return side != null && rank(player, Perk.FREERUNNER) >= 2 && WebWallRun.wallAt(level, player, side, SERVER_REACH)
+				return side != null && (current != null && current.kind == CLING || rank(player, Perk.FREERUNNER) >= 2)
+					&& WebWallRun.wallAt(level, player, side, SERVER_REACH)
 					&& (current != null && (current.kind == CLING || current.kind == WALL_RUN) || (KICKED.getOrDefault(player.getUUID(), 0) & 1 << side.get3DDataValue()) == 0);
 			case WALL_RUN:
 				return side != null && rank(player, Perk.WALL_RUNNER) >= 1 && WebWallRun.wallAt(level, player, side, SERVER_REACH)

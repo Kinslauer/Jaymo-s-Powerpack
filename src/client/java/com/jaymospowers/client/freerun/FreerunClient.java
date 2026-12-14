@@ -114,8 +114,8 @@ public final class FreerunClient {
 	private static @Nullable Direction cornerFace;
 	/** (0.15.12) A wall hop: ticks left and the wall it is flying at. */
 	private static int hopLeft;
-	/** The client tick of the last Jump pressed on a wall (a run, a cling or a wall slide): a second soon after launches ({@code BulletJumpClient}). */
-	private static int wallPressTick = -100;
+	/** A grip taken with Use ends when the button is released. */
+	private static boolean grabbed;
 	/** The last wall run or cling's wall, and the tick it was left: a bow drawn just after still hangs on it. */
 	private static @Nullable Direction lastWall;
 	private static int offWallTick = -100;
@@ -150,17 +150,15 @@ public final class FreerunClient {
 			|| kind == Freerun.SLIDE;
 	}
 
-	/**
-	 * Right-click held with an empty hand, once Climber is learned: at a wall it does what forward and Jump do, the jump
-	 * onto it, the cling and the climb up (Andy: "the keybind for climbing should also be a right click hold with empty
-	 * hand when you unlock it ... right click will do the same thing reliably"). Not with the crosshair on something a
-	 * click is for (LedgeClient#clickTaken).
-	 */
 	private static boolean useClimb(LocalPlayer player) {
+		return Freerun.perk(player, Freerun.Perk.CLIMBER) >= 1 && useGrip(player);
+	}
+
+	private static boolean useGrip(LocalPlayer player) {
 		Minecraft minecraft = Minecraft.getInstance();
 		// (both hands empty and nothing in use: a shield raised or food eaten from the off hand isn't a climb)
 		return minecraft.options.keyUse.isDown() && player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty()
-			&& !player.isUsingItem() && minecraft.gui.screen() == null && Freerun.perk(player, Freerun.Perk.CLIMBER) >= 1 && !LedgeClient.clickTaken(minecraft, player);
+			&& !player.isUsingItem() && minecraft.gui.screen() == null && !LedgeClient.clickTaken(minecraft, player);
 	}
 
 	/** Clinging to a wall, hanging from a bar or from a pole (Sneak lets go: no zoom from it, see SneakZoom). */
@@ -247,7 +245,7 @@ public final class FreerunClient {
 			kind = Freerun.NONE;
 			return;
 		}
-		if (jumpPressed && BulletJumpClient.launchedNow(player) && kind != Freerun.SLIDE) {
+		if (BulletJumpClient.launchedNow(player) && kind != Freerun.SLIDE) {
 			// (Andy's movement picks) this press was a bullet jump's, off the ground or off the wall: not a kick, a grab or a run too
 			if (active()) {
 				end(player);
@@ -255,9 +253,6 @@ public final class FreerunClient {
 			hangLeft = 0;
 			switchLeft = 0;
 			return;
-		}
-		if (jumpPressed && (kind == Freerun.WALL_RUN || kind == Freerun.CLING || hangLeft > 0 || WallSlideClient.sliding())) {
-			wallPressTick = player.tickCount;
 		}
 		if (tickHang(player, input, jumpPressed)) {
 			return;
@@ -285,6 +280,13 @@ public final class FreerunClient {
 			return;
 		}
 		if (cooldown > 0) {
+			return;
+		}
+		// Catch before a sprint can turn into a wall run, even with Sneak still down from launch.
+		if (!player.onGround() && dry >= DRY_TICKS && useGrip(player)
+			&& (player.getDirection() != lastWall || player.tickCount - offWallTick >= LET_GO_COOLDOWN)
+			&& Freerun.canMove(player, Freerun.CLING) && tryCling(player)) {
+			grabbed = true;
 			return;
 		}
 		if (trySlide(player, input) || tryEdge(player, input)) {
@@ -324,11 +326,9 @@ public final class FreerunClient {
 		}
 		// Andy's picks (2026-12-12, "i cant get onto the boat reliably after falling or jumping off"): Space pressed or held
 		// at the wall you face grabs it, forward or not, unless Back or a side is held without forward (that Jump is the
-		// kick off it, below); right-click held grabs it rising or falling. Falling too fast to grab, the right-click
-		// slides you down it first (WallSlideClient, which ticks after this) and you grab once slow enough; Sneak with
-		// the right-click only slides.
+		// kick off it, below).
 		boolean kickKeys = !input.forward() && (input.backward() || input.left() || input.right());
-		if ((input.jump() && !kickKeys || useClimb(player)) && !input.shift() && dry >= DRY_TICKS
+		if (input.jump() && !kickKeys && !input.shift() && dry >= DRY_TICKS
 			&& Freerun.canMove(player, Freerun.CLING) && tryCling(player)) {
 			return;
 		}
@@ -392,6 +392,7 @@ public final class FreerunClient {
 		player.setDeltaMovement(Vec3.ZERO);
 		player.resetFallDistance();
 		start(player, Freerun.CLING, facing, BlockPos.ZERO);
+		grabbed = false;
 		clingBase = gripped;
 		return true;
 	}
@@ -401,7 +402,8 @@ public final class FreerunClient {
 		ticks++;
 		gripped = clingBase + ticks;
 		Integer move = player.getAttached(Freerun.MOVE);
-		if (face == null || !confirm(move != null && WebParkour.kind(move) == Freerun.CLING) || player.onGround() || input.shift()) {
+		if (face == null || !confirm(move != null && WebParkour.kind(move) == Freerun.CLING) || player.onGround()
+			|| (grabbed ? !jumpPressed && !Minecraft.getInstance().options.keyUse.isDown() : input.shift())) {
 			letGo(player);
 			return;
 		}
@@ -419,7 +421,7 @@ public final class FreerunClient {
 			if (!input.forward() && (input.backward() || input.left() || input.right()) && tryHop(player, face, input)) {
 				return;
 			}
-			if (Freerun.perk(player, Freerun.Perk.FREERUNNER) >= 2) {
+			if (grabbed || Freerun.perk(player, Freerun.Perk.FREERUNNER) >= 2) {
 				tryKick(player, face);
 				return;
 			}
@@ -501,6 +503,7 @@ public final class FreerunClient {
 		player.setDeltaMovement(Vec3.ZERO);
 		player.resetFallDistance();
 		start(player, Freerun.CLING, face, BlockPos.ZERO);
+		grabbed = false;
 		clingBase = gripped;
 		return true;
 	}
@@ -675,9 +678,18 @@ public final class FreerunClient {
 		return hangLeft > 0;
 	}
 
-	/** The client tick of the last Jump pressed on a wall ({@code BulletJumpClient}: a second press soon after launches off it). */
-	public static int wallPressTick() {
-		return wallPressTick;
+	/** Keep the aimed height and sideways motion, bouncing any push into the gripped wall back out. */
+	public static Vec3 launchLook(LocalPlayer player) {
+		Vec3 look = player.getLookAngle();
+		if (!clinging() || wall == null) {
+			return look;
+		}
+		Vec3 normal = new Vec3(wall.getStepX(), 0.0, wall.getStepZ());
+		return look.subtract(normal.scale(2.0 * Math.max(0.0, look.dot(normal))));
+	}
+
+	public static boolean onLaunchWall() {
+		return kind == Freerun.WALL_RUN || kind == Freerun.CLING || hangLeft > 0 || WallSlideClient.sliding();
 	}
 
 	/**
@@ -1345,7 +1357,7 @@ cornerLeft = 0;
 		switchLeft = 0;
 		airSneak = 0;
 		landed = false;
-		wallPressTick = -100;
+		grabbed = false;
 		offWallTick = -100;
 		wall = null;
 		bar = null;
