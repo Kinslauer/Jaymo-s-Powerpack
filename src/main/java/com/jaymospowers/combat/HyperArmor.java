@@ -34,11 +34,12 @@ public final class HyperArmor {
 
 	/** After a blow: armour carries the swing only if that blow did not break its poise. */
 	public static boolean absorbs(ServerPlayer player, long swingStart) {
-		return hits(player) > 0 && !Poise.brokeNow(player);
+		// (the Killing Cleave is armoured whatever is worn)
+		return com.jaymospowers.core.finisher.KillingCleave.armoured(player) || hits(player) > 0 && !Poise.brokeNow(player);
 	}
 
 	/** Before Combo Clash's flinch: whether this blow's impact leaves enough poise for armour to carry the swing. */
 	public static boolean absorbs(ServerPlayer player, LivingEntity attacker, long swingStart) {
-		return hits(player) > 0 && Poise.wouldAbsorb(player, attacker);
+		return com.jaymospowers.core.finisher.KillingCleave.armoured(player) || hits(player) > 0 && Poise.wouldAbsorb(player, attacker);
 	}
 }
