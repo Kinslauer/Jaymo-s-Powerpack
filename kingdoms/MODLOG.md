@@ -25163,3 +25163,107 @@ Built in CI; not played.
   towns and hamlets were already flush (their houses hang off streets) and are untouched. No Hearthstead file is changed.
 - Only ruins in land not made yet change; ones already in the world stay as they are.
 - Built; not played.
+
+## 0.20.39 (2026-12-14): The Returning Knight, his Remnants and Dark Sorcerers (from Soulslike Weaponry) (#3412)
+
+- **The Returning Knight**: an eight-block knight in armour with a great mace (500 health, armour 15, fire can't hurt him, healing harms him). Brought out of his egg, he climbs from the ground in soul smoke.
+- **His fight**: Mace of Spades sweeps where his foe stood (20) and then crushes where they stand now (25, throws them up); Obliterate brings the mace down on his foe for 60, and whoever dies under it rises as a Remnant (two below half his health); Blinding Reflection flashes in a close foe's eyes (10, blinds and slows them); Rupture rings twice on the ground and then bursts under everyone within 18 blocks (30, throws them high). He opens with a summons and calls up 2 to 4 Remnants and 1 or 2 Dark Sorcerers round him, slowing his foe, whenever none of his sorcerers still lives. Below half his health he stands unbreakable once, then moves quicker and takes much less from each blow (more so with three or more foes on him). Shots can't hurt him, and arrows that come near him turn back.
+- **Remnants**: see-through ghost warriors (20 health, healing harms them) that fight for him; one in ten carries a shield.
+- **Dark Sorcerers**: robed healers (10 health) who beam their life into the knight from up to 12 blocks, half a heart a tick and more for each foe on him, so kill them first. With no knight near, they beam their foe instead.
+- He is a boss to the pack: his bar shows to those fighting him, he has posture and legendary resistances, his intro film plays, and he counts as a great foe for the world tiers. Struck while boxed in, he breaks the blocks round him (mob griefing on).
+- Not yet: the Cathedral of Resurrection where he and the sorcerers live and the Old Moon Altar that calls him (next), his drops (Nightfall and the Lord Soul), and the Remnants' soul ingot armour and see-through weapons, which come with Soulslike's weapons in Powers. Until then he comes only from his egg and drops experience only. His Obliterate counts as an ordinary blow in the death message.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/ReturningKnight`, `ReturningKnightGoal`, `Remnant`, `DarkSorcerer`; files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.40 (2026-12-14): The Cathedral of Resurrection and the Old Moon Altar (from Soulslike Weaponry) (#3412)
+
+- **The Cathedral of Resurrection**: a great ruined deepslate cathedral that now stands on windswept hills. Dark Sorcerers haunt the whole of it, one to four at a time, on any difficulty but peaceful. Its eight chests hold the old mod's loot: gold, iron, chainmail, golden apples (a rare enchanted one), enchanted books, a Stal disc, name tags and Lost Souls. Its lectern still holds the scholars' notes.
+- **The Old Moon Altar** at its heart: use a Lost Soul on it and the Returning Knight climbs out of it in soul smoke, facing you; the altar is spent in the calling. Soul fire burns in a ring and a pentagram round it, and candle flames on its corners.
+- **Soulfire Lamps**: lit lamps light the halls (light 15). Use a lit lamp to take its Lost Soul out (it goes dark); use a Lost Soul on a dark one to light it again.
+- **Lost Soul**: a rare soul with the old mod's lore lines. It calls the knight; later it will be a weapon metal in Powers.
+- **Its stone**: Block of Moonstone (amethyst-like), Soulfire Stain Block (a cyan, flickering magma that burns like magma and lets only fire-proof mobs spawn on it) and Deepslate Verglas Ore (needs an iron pickaxe; drops itself and no experience until Powers brings verglas).
+- Not yet: the Old Champion's call at the altar (the Draugr greatsword, with Powers' weapons), and the knight's drops.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/OldMoonAltarBlock`, `SoulLampBlock`, the new blocks and the Lost Soul in `Souls`; the structure, its chest tables and the files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.41 (2026-12-14): The Day Stalker (from Soulslike Weaponry) (#3412)
+
+- **The Day Stalker**: a burning knight boss (600 health, yellow bar) with his own moves from the old mod. By day, and in his second phase, he's empowered: quicker, tougher, and his blows and blades set you alight. Shots harm him less while he's empowered on the ground, and below half health a shot makes the air round the shooter burst into flame.
+- **His moves**: Air Combustion, Decimate, Dawnbreaker, Chaos Storm (a field of flame pillars), Flamethrower, Sunfire Rush (sunlight blades), Conflagration (a volley of fireballs), Blaze Barrage, Flames Edge (a ring of flame that bursts) and Flames Reach (a pull and a slam).
+- **His second phase**: when his twin falls, or straight away while he has none, he stands, heals to full and bursts with light, then fights in chains with five more moves: Radiance, Warmth (calls four Warmths that shoot fireballs and strengthen nearby monsters), Overheat (nine lines of pillars), Inferno (a leap and two blasts) and Sky High (up into the sky and down in rings of pillars). In this phase Chaos Storm's pillars leave molten metal that burns and wears down a raised shield, and Conflagration is one sun that swells over him and then falls on you.
+- **Warmth**: a floating ember monster with its own spawn egg; it burns out after a minute and hates water.
+- Spawn eggs for the Day Stalker and the Warmth. He counts as a boss for posture, legendary resistances, rematches and intro films, and his death takes longer in his second phase.
+- Not yet: his twin the Night Prowler and their shared summons (the next PR; till then a lone Day Stalker goes straight into his second phase), and his drops (with Powers' weapons). The soulfire stain from the cathedral PR keeps its light but lost its glowing face, which 26.3 has no hook for.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/DayStalker`, `DayStalkerGoal`, `Warmth`, `FlamePillar`, `AirCombustion`, `MoltenMetal`, `SunFireball`, `Eruption`, `Twin`, the sunlight blades in `Moonlight`, and the files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.42 (2026-12-14): The Night Prowler (from Soulslike Weaponry) (#3412)
+
+- **The Night Prowler**: the Day Stalker's twin, a winged reaper boss (500 health, purple bar) with her own moves from the old mod. By night, and in her second phase, she's empowered: her blows slow you, she heals by what she slays, she sometimes slips away from a blow with a blink, and below half health shots heal her instead of hurting her.
+- **Her moves**: Trinity (up into the sky, handing the ground to her twin), Reaping Slash, Night's Embrace (calls Familiar Ghosts, or Forlorn in her second phase), Ripple Fang (rings of fangs), Blade's Reach (a line of edges from the ground), Soul Reaper (skulls and moonlight blades), Diminishing Light, Darkness Rise (blackflame bursts round her), Engulf (a blinding fog), Blackflame Snake (homing flames that carry you up and explode) and Deathbringer's Grasp.
+- **Her second phase**: when her twin falls, or straight away while she has none, she rises, heals and bursts, then adds Eclipse (a storm of night skulls; each foe that dies to it heals her) and Lunar Displacement (a blink behind you).
+- **The twins together**: they take turns in the air and on the ground and spare each other's blows. When one dies the other mourns and goes into its second phase.
+- **Familiar Ghost and Forlorn**: see-through and plain reaper men with their own spawn eggs, fighting on her side.
+- **Chaos Orb**: throw it into the sky and after five seconds it calls both twins, flying. For now it's in the creative spawn-egg tab only.
+- Spawn eggs for the Night Prowler, the Familiar Ghost and the Forlorn. She counts as a boss for posture, legendary resistances, rematches and intro films. Her explosions follow the mob griefing rule.
+- Not yet: the Chaos Orb's recipe and the twins' drops (they wait on Powers' weapons and their new names), the Decay effect her moves gave in the old mod (it belongs to Powers), and the eclipse's portal, which is particles here.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/NightProwler`, `NightProwlerGoal`, `SoulReaperGhost`, `Forlorn`, `NightsEdge`, `BlackflameExplosion`, `NightWave`, `Fog`, `BlackflameSnake`, `NightSkull`, `DeathSpiral`, `ChaosOrb`, `Spots`, and the files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.43 (2026-12-14): The Monarch of Chaos (from Soulslike Weaponry) (#3412)
+
+- **The Monarch of Chaos**: a staff-wielding sorcerer boss (450 health, purple bar) with his own moves from the old mod. Lightning and wither damage don't touch him, and his rests between moves shorten as he weakens and as more foes crowd him. He hunts the Decaying King too.
+- **His moves**: a blink up to 32 blocks away in a swirl of portal light (with nowhere to land, a blast that throws back everyone round him), a four-blow staff chain where you stood (two sweeps, a thrust and a crushing blow), three widening rings of lightning, a stream of chaos skulls, and a barrage of shots, either all of one kind aimed at you (shulker bullets, bottles o' enchanting, fireballs, snowballs or spectral arrows) or a mix of anything (arrows, tridents, dragon and ghast fireballs, wither skulls, llama spit, eggs, shadow orbs, moonlight blades). Arrows and tridents from it can't be picked up.
+- **Chaos skulls**: wither skulls that hit for anywhere from 1 to 30, sometimes give you a random effect for a few seconds, and where they land call one to five random things: wither skeletons in netherite (that drops nothing), lightning, a random hostile or passive mob, or an explosion (it follows the mob griefing rule).
+- **Calling him**: the Wither now drops a Shard of Uncertainty. Use it on a Blackstone Pedestal (two moonstone blocks over ender pearls and obsidian, on polished blackstone bricks) and he rises above it. The pedestal stays, so each shard calls him again.
+- A spawn egg for him. He counts as a boss for posture, legendary resistances, rematches and intro films.
+- Not yet: the withering ground his steps leave and the Decay effect (their own PR, and Decay belongs to Powers), his drops (the weapon waits on Powers and its new name), the Decaying King's call at the pedestal (the demon heart comes with Powers; its tag is there and empty), and the Big Chungus outcome of the skulls, which was left out as picked.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/ChaosMonarch`, `ChaosMonarchGoal`, `ChaosSkull`, `BlackstonePedestalBlock`, and the files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.44 (2026-12-14): Withered ground round the Monarch of Chaos (from Soulslike Weaponry) (#3412)
+
+- **Withered ground**: the grass and dirt round the Monarch of Chaos wither as he walks, and so do the plants on them: grass, ferns and berry bushes wither, small flowers become hydrangeas and tall flowers become oleanders. It only happens with mob griefing on.
+- **It heals**: in the light, withered ground ages through four looks and turns back into grass or dirt, healing from its edges in, and its plants turn back with it (a hydrangea or oleander into a random vanilla flower). While he stands near, it stays fresh.
+- **It wears your armour**: standing on withered ground or in a hydrangea or oleander wears down your worn armour, as the old mod's Decay did (the effect itself comes with Powers).
+- All nine withered blocks have items in the Natural Blocks tab. Withered dirt and grass are dirt for planting and dig with a shovel; withered grass drops withered dirt without silk touch.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/Withering`, `WitheredGroundBlock`, `WitheredSmallPlantBlock`, `WitheredTallPlantBlock`, and the files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.45 (2026-12-14): The Fallen Icon (from Soulslike Weaponry) (#3412)
+
+- **The Fallen Icon**: an eight-block knight with a mace and a moonlit heart (550 health, armour 20, fire and poison can't hurt him). The Old Moon Altar calls him with Essence of Eventide; brought out of his egg, he climbs from the ground in soul smoke. He is the last and hardest of the Soulslike bosses.
+- **His first phase**: Mace of Spades sweeps where his foe stood (20) and then crushes where they stand (25, throws them up); Obliterate brings the mace down for 50; Rupture rings twice on the ground and then bursts under everyone within 12 blocks (35); he raises 3 to 5 Remnants in netherite round him and slows his foe; Blinding Light flashes round him (20, blinds and slows); and now and then he stands Unbreakable, slowing, weakening and sickening everyone within 20 blocks. Shots never hurt him: he swallows each, three times over, and whoever dies undead under his smashes rises a Remnant.
+- **The Harbinger of Moonlight**: struck down, he rises again whole as the Harbinger, with a greatsword of moonlight and no rest between moves. Sword of Light sends four waves of moonlight, smashes and sends a line of holy moonlight pillars; Moonfall smashes and sends seven lines; Moonveil leaps and blasts everyone round him twice (50, hurls them away); Thrust stabs (40, slows and saps), smashes, swipes and flashes; the Core Beam pours from his heart onto where his foe stood, blasting the ground and climbing (20 and fire each blast); a scatter of pillars bursts all round him; a heavy swing sends one wave eight blocks wide (40); Blinding Light also throws a ring of moonlight blades; and Unbreakable throws the shots he swallowed back down on his foe from above.
+- He is a boss to the pack: his bar shows to those fighting him (blue once he is the Harbinger), he has posture and legendary resistances, his intro film plays, and he counts as a great foe for the world tiers.
+- Not yet: Essence of Eventide itself and his drops (the Moonlight Greatsword, the white Lord Soul, Essence of Luminescence and Moonstone) come with Soulslike's items in Powers; until then he comes only from his egg and drops experience only. His boss music, his dying light and the Thrust's healing block are left out, and his beam and smashes count as ordinary blows in the death message.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/FallenIcon`, `FallenIconGoal`, `Moonveil`, `MoonlightPillar`, `AbsorbedShots`, the altar's call in `OldMoonAltarBlock`, and the files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.46 (2026-12-14): The Rime Giant and the Rime Spectre (from Soulslike Weaponry) (#3412)
+
+- **The Rime Giant** (Soulslike's Frost Giant, renamed beside Kingdoms' own frost giant): a see-through giant of ice (50 health, armour 8). It lumbers at you and brings both fists down on the ground, striking everyone round it (14) and chilling whoever it hits. Fire hurts it twice over and frost not at all; when it dies it stands a moment, then shatters in a burst of ice that hurts and chills those beside it. Drops 1 to 4 ice.
+- **The Rime Spectre**: a see-through ghost of frost (10 health) that drifts through walls and the ground and chills everyone within six blocks of it. Now and then it hangs still and breathes a beam of frost at you that chills hard and nicks all along it, then drifts about near you till it can breathe again. Only magic hurts it in full; any other blow does a tenth. Drops 1 to 4 blue ice.
+- Their chill is frost creeping over you as in powder snow, slowing you while it lasts.
+- Not yet: the old mod has them come only from Frostmourne, a Powers weapon, as the wielder's tame allies; here they are hostile and come from their eggs until Powers calls them up. The Rime Giant's soul ingots and the old mod's Freezing effect come with Powers too.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/RimeGiant`, `RimeSpectre`, `Frost`, and the files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.47 (2026-12-14): The Invading Forlorn and the Soulmass (from Soulslike Weaponry) (#3412)
+
+- **The Invading Forlorn**: a lone Forlorn (30 health, a netherite hoe or an iron sword) that walks the Nether, now and then one at a time, between heights 40 and 100 (never on the forests' wart and stems, shroomlights or basalt). It glows red through walls and hunts players from as far as 250 blocks off. Fire can't hurt it, but lava eats at it all the same.
+- **The Soulmass**: a hulking cage of bone and claws (75 health, armour 10) that stands its ground and works on you from where it is. It claps up rings of fangs round it when you're close and a line of fangs out to you when you're not; now and then it drinks your life down a beam of souls, healing as it hits; and when none of its last are left, it smashes the ground and raises four Familiar Ghosts round it. Dying, it gives itself up: a few seconds later it bursts, and the monsters within 16 blocks of it are slowed, weakened and hurt.
+- The Soulmass drops 2 to 5 Lost Souls (one more a level of Looting) when a player kills it.
+- Not yet: the old mod has the Soulmass come from the Soul Reaper, a Powers weapon, as the wielder's tame ally (sitting, following, healed with Lost Souls); here it is hostile and comes from its egg until Powers calls it up.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/EvilForlorn`, `Soulmass`, and the files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.48 (2026-12-14): The Corrupt Altar and the moonstone and verglas ores (from Soulslike Weaponry) (#3412)
+
+- **The Corrupt Altar**: a ruined court of quartz, diorite and calcite with deepslate tiles and cracked infused blackstone, candles burning and four skulls watching, round an Old Moon Altar, on the plains and savannas. Use a Lost Soul on its altar to call the Returning Knight, as at the cathedral.
+- **Moonstone Ore** and **Deepslate Moonstone Ore**: glowing, shimmering veins deep under the Overworld (up to height 16), four veins a chunk.
+- **Verglas Ore**: small veins all through the Overworld's stone, as the old mod has them (its deepslate kind was already here from the cathedral).
+- All three need an iron pickaxe. Not yet: moonstone and verglas are Powers weapon metals, so till they come the ores drop themselves and give no experience.
+- The old mod built the Corrupt Altar but never placed it in the world; here it has a structure set of its own.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): the ores in `soulslike/Souls`, and the structure, ore features and files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.

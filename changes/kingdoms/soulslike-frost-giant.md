@@ -1,7 +1,0 @@
-# The Rime Giant and the Rime Spectre (from Soulslike Weaponry)
-- **The Rime Giant** (Soulslike's Frost Giant, renamed beside Kingdoms' own frost giant): a see-through giant of ice (50 health, armour 8). It lumbers at you and brings both fists down on the ground, striking everyone round it (14) and chilling whoever it hits. Fire hurts it twice over and frost not at all; when it dies it stands a moment, then shatters in a burst of ice that hurts and chills those beside it. Drops 1 to 4 ice.
-- **The Rime Spectre**: a see-through ghost of frost (10 health) that drifts through walls and the ground and chills everyone within six blocks of it. Now and then it hangs still and breathes a beam of frost at you that chills hard and nicks all along it, then drifts about near you till it can breathe again. Only magic hurts it in full; any other blow does a tenth. Drops 1 to 4 blue ice.
-- Their chill is frost creeping over you as in powder snow, slowing you while it lasts.
-- Not yet: the old mod has them come only from Frostmourne, a Powers weapon, as the wielder's tame allies; here they are hostile and come from their eggs until Powers calls them up. The Rime Giant's soul ingots and the old mod's Freezing effect come with Powers too.
-- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/RimeGiant`, `RimeSpectre`, `Frost`, and the files written by `kingdoms/tools/gen_soulslike.py`.
-- Built by the PR checks only; not played.
