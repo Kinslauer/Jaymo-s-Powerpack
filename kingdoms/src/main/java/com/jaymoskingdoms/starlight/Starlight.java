@@ -6,7 +6,17 @@ import java.util.List;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
-import net.fabricmc.fabric.api.registry.StrippableBlockRegistry;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -85,7 +95,7 @@ public final class Starlight {
 		LUNAR_PLANKS = block("lunar_planks", Block::new, wood(MapColor.COLOR_PURPLE).strength(2.0F, 3.0F), BUILDING);
 		LUNAR_LEAVES = block("lunar_leaves", p -> new TintedParticleLeavesBlock(LEAF_PARTICLES, p), BlockBehaviour.Properties.of()
 			.mapColor(MapColor.COLOR_PURPLE).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion()
-			.isValidSpawn(Blocks::never).isSuffocating(Blocks::never).isViewBlocking(Blocks::never).isRedstoneConductor(Blocks::never), NATURE);
+			.isValidSpawn(Blocks::never).isSuffocating(Blocks::never).isRedstoneConductor(Blocks::never), NATURE);
 		LUNAR_SAPLING = block("lunar_sapling", p -> new StarlightSaplingBlock(LUNAR_TREE, p), BlockBehaviour.Properties.of()
 			.mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.POPPED), NATURE);
 
@@ -96,8 +106,23 @@ public final class Starlight {
 		BLUE_STARLIGHT_CRYSTAL_SHARD = item("blue_starlight_crystal_shard", Item::new, BUILDING);
 		ORB_OF_PROPHECY = item("orb_of_prophecy", p -> new OrbOfProphecyItem(p.stacksTo(1).rarity(Rarity.UNCOMMON)), null);
 
-		StrippableBlockRegistry.register(LUNAR_LOG, STRIPPED_LUNAR_LOG);
-		StrippableBlockRegistry.register(LUNAR_WOOD, STRIPPED_LUNAR_WOOD);
+		Map<Block, Block> stripped = Map.of(LUNAR_LOG, STRIPPED_LUNAR_LOG, LUNAR_WOOD, STRIPPED_LUNAR_WOOD);
+		// an axe strips a lunar log or wood (vanilla's stripping only knows vanilla logs)
+		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+			BlockPos pos = hit.getBlockPos();
+			BlockState state = level.getBlockState(pos);
+			Block to = stripped.get(state.getBlock());
+			ItemStack held = player.getItemInHand(hand);
+			if (to == null || player.isShiftKeyDown() || !held.is(ItemTags.AXES)) {
+				return InteractionResult.PASS;
+			}
+			if (level instanceof ServerLevel server && player instanceof ServerPlayer sp) {
+				server.setBlockAndUpdate(pos, to.defaultBlockState().setValue(RotatedPillarBlock.AXIS, state.getValue(RotatedPillarBlock.AXIS)));
+				server.playSound(null, pos, SoundEvents.AXE_STRIP.value(), SoundSource.BLOCKS, 1.0F, 1.0F);
+				held.hurtAndBreak(1, sp, hand);
+			}
+			return InteractionResult.SUCCESS;
+		});
 		FlammableBlockRegistry flames = FlammableBlockRegistry.getDefaultInstance();
 		for (Block log : List.of(LUNAR_LOG, LUNAR_WOOD, STRIPPED_LUNAR_LOG, STRIPPED_LUNAR_WOOD)) {
 			flames.add(log, LOG_BURN, LOG_SPREAD);

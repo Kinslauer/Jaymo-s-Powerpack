@@ -49,7 +49,7 @@ public class NightfallGrassBlock extends Block {
 
 	@Override
 	protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction,
-		BlockPos neighbourPos, BlockState neighbour) {
+		BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
 		return direction == Direction.UP ? state.setValue(SNOWY, snowy(neighbour)) : state;
 	}
 

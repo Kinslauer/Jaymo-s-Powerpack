@@ -78,7 +78,7 @@ public class StarlightPortalBlock extends Block implements Portal {
 
 	@Override
 	protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction,
-		BlockPos neighbourPos, BlockState neighbour) {
+		BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
 		Direction.Axis axis = state.getValue(AXIS);
 		Direction[] sides = sides(axis);
 		for (Direction d : new Direction[] {sides[0], sides[1], Direction.UP, Direction.DOWN}) {
