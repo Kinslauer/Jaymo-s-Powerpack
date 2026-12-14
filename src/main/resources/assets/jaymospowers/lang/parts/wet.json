@@ -15,5 +15,8 @@
   "item.jaymospowers.armour_oil": "Armour Oil",
   "message.jaymospowers.armour_oil.oiled": "You oil %s pieces of armour. They'll stay bright for three days.",
   "message.jaymospowers.armour_oil.nothing": "You're wearing nothing that rusts.",
-  "jei.jaymospowers.straw_wisp": "Stand in water (or at a water cauldron), sneak and use it to scrub blood and dirt off yourself and your armour, rotten blood too. Hold something in your other hand to scrub that instead. A handful of sand does the same, used up each scrub. Nothing takes rust off."
+  "jei.jaymospowers.straw_wisp": "Stand in water (or at a water cauldron), sneak and use it to scrub blood and dirt off yourself and your armour, rotten blood too. Hold something in your other hand to scrub that instead. A handful of sand does the same, used up each scrub. Nothing takes rust off.",
+  "message.jaymospowers.armour_wash.sneak_to_wear": "Sneak and use it to put it on, or use it at water to wash it",
+  "message.jaymospowers.armour_wash.clean": "It's clean. Sneak and use it to put it on",
+  "message.jaymospowers.armour_wash.washed": "%s is washed clean"
 }

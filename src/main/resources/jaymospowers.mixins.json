@@ -100,6 +100,8 @@
 		"BlastGoreMixin",
 		"WillPushMixin",
 		"CauldronBrewItemMixin",
+		"ArmourWashEquipMixin",
+		"ArmourWashItemMixin",
 		"CarryLivingEntityMixin",
 		"CarryPacketListenerMixin",
 		"CarryPlayerMixin",

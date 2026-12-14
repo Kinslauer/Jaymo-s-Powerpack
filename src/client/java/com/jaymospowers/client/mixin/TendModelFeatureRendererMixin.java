@@ -16,6 +16,7 @@ abstract class TendModelFeatureRendererMixin {
 		// a swing with the other foot leading: its legs swapped, before anything poses over them (see LeadFoot)
 		com.jaymospowers.client.combat.LeadFoot.applyModel(submit.model(), submit.state());
 		TendPose.applyModel(submit.model(), submit.state());
+		com.jaymospowers.client.wet.WashPose.applyModel(submit.model(), submit.state());
 		com.jaymospowers.client.CrouchPose.applyModel(submit.model(), submit.state());
 		com.jaymospowers.client.wounds.WoundNursePose.applyModel(submit.model(), submit.state());
 		com.jaymospowers.client.costume.MaskPose.applyModel(submit.model(), submit.state());
