@@ -1,7 +1,6 @@
 package com.jaymoskingdoms.bomd;
 
 import com.jaymoskingdoms.Fx;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -34,7 +33,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * gone and the Obsidilith stands in its place.
  */
 public final class ObsidilithFrameBlock extends Block {
-	public static final MapCodec<ObsidilithFrameBlock> CODEC = simpleCodec(ObsidilithFrameBlock::new);
 	public static final BooleanProperty EYE = BlockStateProperties.EYE;
 	static final VoxelShape FRAME = Block.box(0, 0, 0, 16, 13, 16);
 	static final VoxelShape WITH_EYE = Shapes.or(FRAME, Block.box(4, 13, 4, 12, 16, 12));
@@ -44,11 +42,6 @@ public final class ObsidilithFrameBlock extends Block {
 	public ObsidilithFrameBlock(BlockBehaviour.Properties properties) {
 		super(properties);
 		this.registerDefaultState(this.stateDefinition.any().setValue(EYE, false));
-	}
-
-	@Override
-	protected MapCodec<? extends Block> codec() {
-		return CODEC;
 	}
 
 	@Override

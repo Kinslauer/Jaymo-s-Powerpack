@@ -1,6 +1,5 @@
 package com.jaymoskingdoms.bomd;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -16,16 +15,10 @@ import net.minecraft.world.phys.AABB;
  * which can't be hurt while it stands.
  */
 public final class ObsidilithRuneBlock extends Block {
-	public static final MapCodec<ObsidilithRuneBlock> CODEC = simpleCodec(ObsidilithRuneBlock::new);
 	static final int LINK_DELAY = 10;
 
 	public ObsidilithRuneBlock(BlockBehaviour.Properties properties) {
 		super(properties);
-	}
-
-	@Override
-	protected MapCodec<? extends Block> codec() {
-		return CODEC;
 	}
 
 	@Override

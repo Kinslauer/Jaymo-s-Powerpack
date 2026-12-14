@@ -1,6 +1,5 @@
 package com.jaymoskingdoms.bomd;
 
-import com.mojang.serialization.MapCodec;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,7 +32,6 @@ import org.jspecify.annotations.Nullable;
  * spawns of itself within 64 blocks of it ({@link EndArena#wardTurnsAway}). It drops itself from its foot.
  */
 public class MobWardBlock extends Block {
-	public static final MapCodec<MobWardBlock> CODEC = simpleCodec(MobWardBlock::new);
 	public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
 	public static final EnumProperty<Part> PART = EnumProperty.create("triple_part", Part.class);
 	static final VoxelShape TOP_SHAPE = Block.box(5, 0, 5, 11, 16, 11);
@@ -51,11 +49,6 @@ public class MobWardBlock extends Block {
 	public MobWardBlock(BlockBehaviour.Properties properties) {
 		super(properties);
 		this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(PART, Part.BOTTOM));
-	}
-
-	@Override
-	protected MapCodec<? extends Block> codec() {
-		return CODEC;
 	}
 
 	@Override

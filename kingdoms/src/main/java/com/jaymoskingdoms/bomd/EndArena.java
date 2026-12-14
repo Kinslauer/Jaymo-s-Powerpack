@@ -53,7 +53,7 @@ public final class EndArena {
 		FRAME = Bomd.block("obsidilith_end_frame", ObsidilithFrameBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN)
 			.sound(SoundType.GLASS).lightLevel(state -> 1).strength(-1.0F, 3600000.0F).noLootTable());
 		MOB_WARD = Bomd.block("mob_ward", MobWardBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
-			.requiresCorrectToolForDrops().noOcclusion().lightLevel(state -> 15).strength(10.0F, 1200.0F).pushReaction(PushReaction.BLOCK));
+			.requiresCorrectToolForDrops().noOcclusion().lightLevel(state -> 15).strength(10.0F, 1200.0F).pushReaction(PushReaction.IMMOVEABLE));
 		Item rune = Bomd.blockItem(RUNE);
 		Item frame = Bomd.blockItem(FRAME);
 		Item ward = Bomd.blockItem(MOB_WARD, new Item.Properties().rarity(Rarity.RARE), "block.jaymoskingdoms.mob_ward.tooltip");
