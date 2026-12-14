@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-13 21:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-13 22:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,11 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3403 dash and roll: the looks Andy picked back (Powers, Kitchen, 2026-12-14)
+- [ ] #3402 Hearthstead ruins sit in the ground, not on a raised slab (Kingdoms, 2026-12-14)
+- [ ] #3401 Guard: quicker, blocks everyone in front, shields stop piercing arrows, big shields held in front (Powers, Kitchen, 2026-12-14)
+- [ ] #3400 armour washes in water like rags; sneak + use to put it on (Powers, 2026-12-14)
+- [ ] #3399 a lighter waterfall scan, from Andy's spark profile (Powers, Kingdoms, 2026-12-14)
 - [ ] #3398 one pair of hands on your MCA body while you swing in combat mode (Powers, 2026-12-14)
 - [ ] #3397 sword twirl re-keyed in Blockbench (Powers, 2026-12-14)
 - [ ] #3396 Bones stay inside the body; raised shields held square before the face (Powers, Kingdoms, Kitchen, 2026-12-14)
@@ -75,12 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3334 Overheard words show as dots till you make them out (Kingdoms, 2026-12-13)
 - [ ] #3332 Far worlds show their real land from deep space (Powers, 2026-12-13)
 - [ ] #3331 Home's real land in the Pale Moon's sky and on the star map (Powers, 2026-12-13)
-- [ ] #3330 Sunset band on home from deep space (Powers, 2026-12-13)
-- [ ] #3329 clouds over home from deep space (Powers, 2026-12-13)
-- [ ] #3328 home's lights stand on real towns (Powers, 2026-12-13)
-- [ ] #3324 smoother frames with MCA - pose check no longer throws every frame (Powers, Kitchen, 2026-12-13)
-- [ ] #3323 home's map shows explored land (Powers, 2026-12-13)
-- …and 1474 older ones.
+- …and 1479 older ones.
 
 ## Health
 
