@@ -1706,6 +1706,27 @@ public final class ComboClashCompat {
 		}
 	}
 
+	/**
+	 * {@code player}'s forward dash on the ground in combat mode (our own dodge, {@code Dodge#LOOK_CLASH}) shows Combo
+	 * Clash's own forward dash motion (Andy, 2026-12-13, picking it back), for everyone: its own clip, not ours
+	 * ({@link #dashMotion} is only for the dash it works out itself). False if it couldn't be played.
+	 */
+	public static boolean clashDash(ServerPlayer player) {
+		if (anim == null || clashDashLost) {
+			return false;
+		}
+		try {
+			anim.invoke(null, player, "dash_front");
+			return true;
+		} catch (ReflectiveOperationException | RuntimeException e) {
+			JaymosPowers.LOGGER.warn("Couldn't play Combo Clash's dash motion; dashes are drawn as our own", e);
+			clashDashLost = true;
+			return false;
+		}
+	}
+
+	private static boolean clashDashLost;
+
 	/** Combo Clash's way to play a motion on someone, for everyone. */
 	private static Method anim;
 	/** Combo Clash's own "stop the motion" clip name (its clients end whatever is playing on it). */

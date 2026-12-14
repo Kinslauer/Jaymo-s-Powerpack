@@ -1,7 +1,6 @@
 package com.jaymospowers.client.combat;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.stamina.Dodge;
 import com.zigythebird.playeranim.animation.PlayerAnimResources;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.api.PlayerAnimationAccess;
@@ -83,8 +82,7 @@ final class FieryAnimations {
 			if (clip != null && animation == null) {
 				continue;
 			}
-			layer.speed.speed = clip == null ? 1.0F : clip.group().equals("roll")
-				? animation.length() / Math.max(1, Dodge.drawn(Dodge.ROLL)) : clip.speed();
+			layer.speed.speed = clip == null ? 1.0F : clip.speed();
 			layer.mirror.enabled = clip != null && clip.mirror();
 			layer.forceAnimationReset();
 			if (previous != null && previous.fade() > 0 && animation != null) {

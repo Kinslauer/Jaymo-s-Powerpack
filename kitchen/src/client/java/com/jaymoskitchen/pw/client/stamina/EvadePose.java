@@ -39,6 +39,13 @@ import org.jspecify.annotations.Nullable;
  * dodge has the body, {@code PlayerPoserMixin}) and the dash's limbs and turn are all there at once. A blow thrown out of a
  * dodge takes the body back the same frame its own motion starts, with no fade either way ({@link #cutIn}).</li>
  * </ul>
+ * Picked back by Andy (2026-12-13) from every version we'd had, the look only (today's distances and timing stay):
+ * <ul>
+ * <li><b>A dash to the side or back is the upright lunge</b> of Nov 23 to 30 ({@link #lunge(float, float, float, float[])}): planted on its feet the
+ * way it goes, hips dropped, the body leaning in, the guard up and the head level on what it dodged. A dash ahead is the
+ * low skid.</li>
+ * <li><b>Some dashes aren't ours to draw</b> ({@link Dodge#look}): the Legends Core evades for the acrobatic ({@code CoreMotionPal}). The body is left to them ({@link #handedOff}).</li>
+ * </ul>
  * The flip in the air ({@link Dodge#FLIP}) and the stretch of Rubber-folk and Verdants are drawn here too, as they were.
  * Your own dodge draws at once from {@link DodgeClient}; everyone else's from the synced {@link Dodge#ROLLING}.
  */
@@ -69,13 +76,29 @@ public final class EvadePose {
 	static final float FLIP_CENTRE = 0.72F;
 	/** The stretch of Rubber-folk and Verdants: the lean, longer, thinner, and the arms thrown up along it. */
 	static final float STRETCH_LEAN = 0.95F, STRETCH_LONGER = 0.7F, STRETCH_THINNER = 0.18F, STRETCH_ARMS = -2.9F;
+	/** A dash further round than this from ahead is the upright lunge (radians). */
+	static final float UPRIGHT = Mth.PI / 3.0F;
+	/**
+	 * The upright lunge (DodgeRollPose's dash, Nov 23 to 30): the upper body's lean, the legs' spread from under it, both arms
+	 * up and a little out (radians); in over this share of it and out over this; the walk's legs give way
+	 * this many times as fast.
+	 */
+	static final float LUNGE_LEAN = 0.3F, LUNGE_STANCE = 0.45F, LUNGE_ARM_UP = -0.9F, LUNGE_ARM_OUT = 0.25F, LUNGE_IN = 0.2F, LUNGE_OUT = 0.55F,
+		LUNGE_LEGS_IN = 2.5F;
+	/** A leg's length (pixels). */
+	static final float LEG = 12.0F;
 	private static final float ELBOW = EvadeKeys.ELBOW;
 
 	/**
 	 * A dodge as drawn this frame. {@code t}: ticks into it; {@code share}: how far through (0 to 1); {@code (x, z)}: its
-	 * way; {@code frame}: the keyed body ({@link EvadeKeys}); {@code body}: how much of it shows; {@code limbs}: the limbs'.
+	 * way; {@code frame}: the keyed body ({@link EvadeKeys}); {@code body}: how much of it shows; {@code limbs}: the limbs';
+	 * {@code lunge}: the upright lunge's own, or null for a keyed one.
 	 */
-	public record Evade(int kind, float t, float share, float x, float z, float[] frame, float body, float limbs, boolean stretch) {
+	public record Evade(int kind, float t, float share, float x, float z, float[] frame, float body, float limbs, boolean stretch, @Nullable Lunge lunge) {
+	}
+
+	/** The upright lunge's: how far into its stance ({@code e}, 0 to 1), each leg's spread out to its side, and the body's tip to it (radians). */
+	public record Lunge(float e, float sideR, float sideL, float tip) {
 	}
 
 	public static final RenderStateDataKey<Evade> KEY = RenderStateDataKey.create(() -> "jaymoskitchen:evade");
@@ -99,6 +122,9 @@ public final class EvadePose {
 		float cut = Float.NaN;
 		/** It cancelled a swing: its limbs and turn are all there from its first frame. */
 		boolean cancelled;
+		/** It's the upright lunge; it came straight out of one whose body was left to another ({@link #handedOff}), and when that last was. */
+		boolean upright, straight;
+		float handedAt = Float.NEGATIVE_INFINITY;
 	}
 
 	private static final Map<Integer, Track> TRACKS = new HashMap<>();
@@ -108,31 +134,49 @@ public final class EvadePose {
 
 	// ---- what's going on ---------------------------------------------------------------------------------------------
 
-	private record Now(int kind, long start, float x, float z) {
+	private record Now(int kind, long start, float x, float z, int look) {
 	}
 
 	private static @Nullable Now now(Player player) {
 		if (player.isPassenger() || player.isSwimming() || player.isFallFlying()) {
 			return null;
 		}
-		Now own = player == Minecraft.getInstance().player ? own() : null;
+		Now own = player == Minecraft.getInstance().player ? own(player) : null;
 		if (own == null) {
 			Dodge.Rolling rolling = player.getAttached(Dodge.ROLLING);
 			// (our own dodge, over here already, isn't drawn again from the server's later copy of it)
-			own = rolling == null || player == Minecraft.getInstance().player && rolling.start() <= DodgeClient.ended ? null : new Now(rolling.kind(), rolling.start(), rolling.x(), rolling.z());
+			own = rolling == null || player == Minecraft.getInstance().player && rolling.start() <= DodgeClient.ended ? null : new Now(rolling.kind(), rolling.start(), rolling.x(), rolling.z(), rolling.look());
 		}
 		long elapsed = own == null ? 0 : player.level().getGameTime() - own.start();
 		return own == null || elapsed < 0 || elapsed >= Dodge.drawn(own.kind()) ? null : own;
 	}
 
-	private static @Nullable Now own() {
-		return DodgeClient.start == Long.MIN_VALUE ? null : new Now(DodgeClient.kind, DodgeClient.start, DodgeClient.wayX, DodgeClient.wayZ);
+	private static @Nullable Now own(Player player) {
+		return DodgeClient.start == Long.MIN_VALUE ? null : new Now(DodgeClient.kind, DodgeClient.start, DodgeClient.wayX, DodgeClient.wayZ, DodgeClient.look(player));
 	}
 
-	/** The roll Fiery Combat's PAL layer may draw, including the local client's copy before the server echo arrives. */
-	public static Dodge.@Nullable Rolling currentRoll(Player player) {
+	/**
+	 * The dash of {@code player}'s that the Legends Core's evades are to draw ({@code CoreMotionPal}), including the local
+	 * client's copy before the server's comes back; null for none, or once a blow has been thrown out of it.
+	 */
+	public static Dodge.@Nullable Rolling legends(Player player) {
 		Now now = now(player);
-		return now == null || now.kind() != Dodge.ROLL ? null : new Dodge.Rolling(now.start(), now.x(), now.z(), now.kind());
+		if (now == null || now.kind() != Dodge.DASH || now.look() != Dodge.LOOK_LEGENDS || Boolean.TRUE.equals(player.getAttached(Dodge.STRETCHY))) {
+			return null;
+		}
+		Track track = TRACKS.get(player.getId());
+		return track != null && track.start == now.start() && !Float.isNaN(track.cut) ? null : new Dodge.Rolling(now.start(), now.x(), now.z(), now.kind(), now.look());
+	}
+
+	/**
+	 * Whether {@code player}'s dodge {@code now} isn't ours to draw ({@link Dodge#look}): the
+	 * Legends Core's evade is played where PAL draws it (not your own body seen from your eyes, which stays ours).
+	 */
+	private static boolean handedOff(Player player, Now now) {
+		if (now.kind() != Dodge.DASH) {
+			return false;
+		}
+		return now.look() == Dodge.LOOK_LEGENDS && com.jaymoskitchen.pw.client.freerun.CoreMotionClient.drawsDodge(player);
 	}
 
 	/** Whether a dodge has this player's body now, no blow thrown out of it: a swing still being drawn lets go. */
@@ -170,11 +214,6 @@ public final class EvadePose {
 	/** From the avatar renderer's extractRenderState. */
 	public static void extract(Entity entity, AvatarRenderState state, float partialTicks) {
 		state.setData(KEY, null);
-		if (entity instanceof Player player && com.jaymoskitchen.pw.client.combat.FieryCombatClient.rollPlaying(player)) {
-			// (as in Powers) Fiery Combat's roll clip has the body: our keyed roll laid over it as well rolled the body
-			// twice and sank it into the ground (Andy, Vanilla+ 2026-12-10)
-			return;
-		}
 		Now now = entity instanceof Player player ? now(player) : null;
 		if (now == null) {
 			if (TRACKS.size() > 256) {
@@ -192,7 +231,7 @@ public final class EvadePose {
 		boolean stretch = now.kind() != Dodge.FLIP && Boolean.TRUE.equals(player.getAttached(Dodge.STRETCHY));
 		float[] frame = new float[EvadeKeys.SLOTS];
 		if (now.kind() == Dodge.FLIP || stretch) {
-			state.setData(KEY, new Evade(now.kind(), t, t / length, now.x(), now.z(), frame, 1.0F, 1.0F, stretch));
+			state.setData(KEY, new Evade(now.kind(), t, t / length, now.x(), now.z(), frame, 1.0F, 1.0F, stretch, null));
 			return;
 		}
 		Track track = TRACKS.computeIfAbsent(player.getId(), id -> new Track());
@@ -212,8 +251,11 @@ public final class EvadePose {
 				track.busyBefore = striking;
 				track.cancelled = striking;
 				track.cut = Float.NaN;
+				// (straight out of a dash another drew, as a held one goes on into the roll: no easing in from the stand)
+				track.straight = time - track.handedAt < 2.0F;
 			}
 		}
+		boolean handed = handedOff(player, now);
 		if (track.cancelled && t < SWING_TICKS) {
 			// (the game's own arm swing the dodge cancelled runs out under it: not a blow thrown out of it)
 			striking = striking(player, state, false);
@@ -223,6 +265,12 @@ public final class EvadePose {
 		} else if (!track.busyBefore && striking && Float.isNaN(track.cut) && t > 0.5F) {
 			track.cut = time;
 		}
+		if (handed) {
+			// the Legends Core's evade has the body; a blow thrown out of it stops it ({@code legends})
+			track.handedAt = time;
+			track.at = Float.NEGATIVE_INFINITY;
+			return;
+		}
 		// which way it goes from where the body faces: 0 ahead, + to the right
 		float yaw = state.bodyRot * Mth.DEG_TO_RAD;
 		float ahead = -now.x() * Mth.sin(yaw) + now.z() * Mth.cos(yaw), right = -now.x() * Mth.cos(yaw) - now.z() * Mth.sin(yaw);
@@ -230,23 +278,33 @@ public final class EvadePose {
 		boolean roll = now.kind() == Dodge.ROLL;
 		if (Float.isNaN(track.way)) {
 			track.back = !roll && Math.abs(way) > BACKWARD;
+			track.upright = !roll && Math.abs(way) > UPRIGHT;
 		} else {
 			way = track.way + wrap(way - track.way);
 		}
 		track.way = way;
 		boolean back = track.back && !roll;
+		boolean upright = track.upright && !roll;
 		float turn;
 		if (roll) {
 			turn = way;
+		} else if (upright) {
+			// the lunge goes the way it goes, the body facing on as it was
+			turn = 0.0F;
 		} else if (back) {
 			turn = (way - Math.signum(way) * Mth.PI) * DASH_TURN;
 		} else {
 			turn = way * DASH_TURN;
 		}
 		// (out of another dodge, or a hard cancel out of a swing: no easing in)
-		boolean straightIn = track.carried || track.cancelled;
+		boolean straightIn = track.carried || track.cancelled || track.straight;
 		turn *= smooth(Math.min(1.0F, Math.min(straightIn ? 1.0F : t / TURN_IN, (length - t) / TURN_OUT)));
-		EvadeKeys.at(roll ? EvadeKeys.ROLL : back ? EvadeKeys.BACK : EvadeKeys.DASH, t, frame);
+		Lunge lunge = null;
+		if (upright) {
+			lunge = lunge(Mth.cos(way), Mth.sin(way), lunge(t / length), frame);
+		} else {
+			EvadeKeys.at(roll ? EvadeKeys.ROLL : back ? EvadeKeys.BACK : EvadeKeys.DASH, t, frame);
+		}
 		if (track.carried && t < BLEND_TICKS) {
 			float k = smooth(t / BLEND_TICKS);
 			for (int i = EvadeKeys.SPIN; i < EvadeKeys.SLOTS; i++) {
@@ -256,7 +314,8 @@ public final class EvadePose {
 		}
 		// a blow thrown out of it takes the body back at once: a hard cut, not a fade
 		float body = Float.isNaN(track.cut) ? 1.0F : 0.0F;
-		float limbs = body * smooth(Mth.clamp(Math.min(straightIn ? 1.0F : t / LIMBS_IN, (length - t) / LIMBS_OUT), 0.0F, 1.0F));
+		float limbs = body * (lunge != null ? Math.min(1.0F, lunge.e() * LUNGE_LEGS_IN)
+			: smooth(Mth.clamp(Math.min(straightIn ? 1.0F : t / LIMBS_IN, (length - t) / LIMBS_OUT), 0.0F, 1.0F)));
 		System.arraycopy(frame, 0, track.shown, 0, EvadeKeys.SLOTS);
 		track.turn = turn;
 		track.at = time;
@@ -280,7 +339,48 @@ public final class EvadePose {
 			// the eyes stay on what they were on, as far as a neck turns; in a roll they go with it
 			state.yRot = roll ? state.yRot * (1.0F - limbs) : Mth.clamp(Mth.wrapDegrees(state.yRot - degrees), -75.0F, 75.0F);
 		}
-		state.setData(KEY, new Evade(now.kind(), t, t / length, now.x(), now.z(), frame, body, limbs, false));
+		state.setData(KEY, new Evade(now.kind(), t, t / length, now.x(), now.z(), frame, body, limbs, false, lunge));
+	}
+
+	/** How far into its stance the upright lunge is {@code share} of the way through (0 to 1): in fast, out slower. */
+	private static float lunge(float share) {
+		return smooth(Math.min(1.0F, Math.min(share / LUNGE_IN, (1.0F - share) / LUNGE_OUT)));
+	}
+
+	/**
+	 * The upright lunge at {@code e} of its fullest, going {@code forward}, {@code right} in the body's frame (a unit
+	 * vector), set into {@code frame}'s slots (so the next dodge runs on from it) and its own sideways parts returned.
+	 * The leg on the side it goes leads (the right one straight ahead or behind), out along the way, the other back
+	 * against it, both {@link #LUNGE_STANCE} from under the body; a leg whose foot goes ahead bends at the knee by its own
+	 * forward swing (the shin stays upright) and swings further, enough to reach the ground as low as a straight leg does:
+	 * {@code 6 cos a + 6 = 12 cos s}. The upper body leans into the way about the hips, the head turned back against it
+	 * so it stays level, eyes on what was dodged.
+	 */
+	static Lunge lunge(float forward, float right, float e, float[] frame) {
+		float s = LUNGE_STANCE * e;
+		float bent = (float)Math.acos(Math.max(-1.0F, 2.0F * Mth.cos(s) - 1.0F));
+		float lead = right >= -0.01F ? 1.0F : -1.0F;
+		float[] side = new float[2];
+		for (int leg = 0; leg < 2; leg++) {
+			float sign = leg == 0 ? lead : -lead;
+			float f = forward * sign, r = right * sign;
+			float ahead = Math.max(0.0F, f);
+			float a = s + (bent - s) * ahead;
+			frame[leg == 0 ? EvadeKeys.THIGH_R : EvadeKeys.THIGH_L] = -a * f;
+			frame[leg == 0 ? EvadeKeys.KNEE_R : EvadeKeys.KNEE_L] = a * ahead;
+			side[leg] = a * r;
+		}
+		float pitch = LUNGE_LEAN * forward * e;
+		frame[EvadeKeys.SPIN] = 0.0F;
+		frame[EvadeKeys.HOP] = 0.0F;
+		frame[EvadeKeys.LEAN] = pitch;
+		frame[EvadeKeys.HEAD] = -pitch;
+		frame[EvadeKeys.ARM_R] = LUNGE_ARM_UP * e;
+		frame[EvadeKeys.ARM_L] = LUNGE_ARM_UP * e;
+		frame[EvadeKeys.OUT] = LUNGE_ARM_OUT * e;
+		frame[EvadeKeys.ELBOW_R] = 0.0F;
+		frame[EvadeKeys.ELBOW_L] = 0.0F;
+		return new Lunge(e, side[0], side[1], LUNGE_LEAN * right * e);
 	}
 
 	private static float smooth(float k) {
@@ -336,7 +436,9 @@ public final class EvadePose {
 		float[] f = evade.frame();
 		float spin = f[EvadeKeys.SPIN] * evade.body();
 		float over = 0.5F - 0.5F * Mth.cos(spin);
-		float lift = EvadeKeys.lowest(f, evade.body(), evade.limbs()) - 24.0F + Math.max(0.0F, f[EvadeKeys.HOP]) * evade.body() + ARMOUR * over;
+		// (the lunge stands on its feet: the hips come down as far as its spread legs do)
+		float lift = evade.lunge() != null ? -LEG * (1.0F - Mth.cos(LUNGE_STANCE * evade.lunge().e()))
+			: EvadeKeys.lowest(f, evade.body(), evade.limbs()) - 24.0F + Math.max(0.0F, f[EvadeKeys.HOP]) * evade.body() + ARMOUR * over;
 		poseStack.translate(0.0F, lift / 16.0F * DRAWN, 0.0F);
 		// the top tips toward where the body faces, about the hips
 		poseStack.rotateAround(new Quaternionf().rotateAxis(spin, -1.0F, 0.0F, 0.0F), 0.0F, HIPS, 0.0F);
@@ -373,6 +475,22 @@ public final class EvadePose {
 		}
 		float[] f = evade.frame();
 		float limbs = evade.limbs();
+		Lunge lunge = evade.lunge();
+		if (lunge != null) {
+			set(h.rightLeg, f[EvadeKeys.THIGH_R], lunge.sideR(), limbs);
+			set(h.leftLeg, f[EvadeKeys.THIGH_L], lunge.sideL(), limbs);
+			hips(h.rightLeg, limbs);
+			hips(h.leftLeg, limbs);
+			// (the arms' slots are already its share of the guard: they go from where they hang)
+			set(h.rightArm, f[EvadeKeys.ARM_R], f[EvadeKeys.OUT], limbs);
+			set(h.leftArm, f[EvadeKeys.ARM_L], -f[EvadeKeys.OUT], limbs);
+			h.head.xRot += f[EvadeKeys.HEAD] * evade.body();
+			h.head.zRot -= lunge.tip() * evade.body();
+			h.body.xRot = Mth.lerp(limbs, h.body.xRot, 0.0F);
+			h.body.yRot = Mth.lerp(limbs, h.body.yRot, 0.0F);
+			PoseBlend.bend(h, f[EvadeKeys.LEAN] * evade.body(), 0.0F, lunge.tip() * evade.body(), 0.0F, 0.0F);
+			return;
+		}
 		leg(h.rightLeg, f[EvadeKeys.THIGH_R], 1.0F, limbs);
 		leg(h.leftLeg, f[EvadeKeys.THIGH_L], -1.0F, limbs);
 		set(h.rightArm, f[EvadeKeys.ARM_R], f[EvadeKeys.OUT], limbs);
@@ -387,7 +505,11 @@ public final class EvadePose {
 
 	private static void leg(ModelPart leg, float thigh, float side, float limbs) {
 		set(leg, thigh, side * EvadeKeys.SPLAY * Mth.clamp(-thigh, 0.0F, 1.0F), limbs);
-		// (on the hips, whatever a walk or a crouch did with them)
+		hips(leg, limbs);
+	}
+
+	/** A leg back on the hips, whatever a walk or a crouch did with it. */
+	private static void hips(ModelPart leg, float limbs) {
 		leg.y = Mth.lerp(limbs, leg.y, 12.0F);
 		leg.z = Mth.lerp(limbs, leg.z, 0.0F);
 	}
