@@ -12,31 +12,19 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.particles.ParticleTypes;
 
 /**
- * The bullet jump's client side ({@link BulletJump}): Jump, then Jump again while still rising off the ground (within
- * {@link #WINDOW} ticks, before any air jump takes a press), or Jump out of a slide ({@code FreerunClient} asks
- * {@link #startCharge}), throws the body the way you look and spends the air jump you would have had.
+ * Sneak + a fresh Jump launches from the ground or a wall. In a slide the same chord winds up until release.
+ * A wall grip allows another paid launch without restoring the air jump spent on the way there.
  * <p>
  * The other air jumps ask {@link #holds} before they take a press: the press that makes a bullet jump is its own, and
  * the air jump it spent stays spent till the feet touch down (a power's, a Sorcerer's through Kingdoms'
  * {@code SorcererJumpClient}, a core power's step, gravitite's or a cloud in a bottle's). A Wind user with more than
  * one hop keeps the rest.
- * <p>
- * Andy's movement picks (2026-12-14): on a wall run, a cling or a wall slide, Jump twice quickly (within
- * {@link #WALL_TAP} ticks: the first is the kick off or the grab, as ever) launches you off the wall; in a slide, Jump
- * held winds it up ({@link BulletJump#CHARGE_TICKS}) and letting go launches, further at a full wind-up.
  */
 public final class BulletJumpClient {
-	/** Ticks after leaving the ground in a jump that a second press of Jump makes it a bullet jump (air jumps wait 5). */
-	static final int WINDOW = 4;
-	/** A hop off the ground rises at least this fast (blocks a tick): a jump, not a step off an edge. */
-	static final double HOP_UP = 0.2;
-	/** On a wall, a second press of Jump this soon (ticks) after the first launches off it. */
-	static final int WALL_TAP = 7;
-
-	private static boolean wasJump, wasGround = true, hopped;
+	private static boolean wasJump, wasGround;
 	/** The air jump the last bullet jump spent ({@link BulletJump#POWER} and the rest), -1 if none since the last landing. */
 	private static int used = -1;
-	private static int leftTick = -100, launchTick = -100;
+	private static int launchTick = -100;
 	/** Ticks of a slide's wind-up so far, or -1 if none is under way. */
 	private static int charge = -1;
 	/** Ticks Jump has been held in this wind-up (past full too). */
@@ -51,7 +39,7 @@ public final class BulletJumpClient {
 
 	/** Whether {@code player}'s air jump {@code source} can't take this press: a bullet jump takes it, or spent that jump. */
 	public static boolean holds(LocalPlayer player, int source) {
-		return used == source || launchTick == player.tickCount || takes(player);
+		return FreerunClient.clinging() || used == source || launchTick == player.tickCount || takes(player);
 	}
 
 	/** Whether the last bullet jump spent {@code player}'s air jump {@code source} (till the feet touch down). */
@@ -64,16 +52,17 @@ public final class BulletJumpClient {
 		return holds(player, BulletJump.SORCERER);
 	}
 
-	/** Whether a press of Jump now, in the air, makes a bullet jump (asked on a fresh press): off a hop, or off a wall. */
+	/** Vanilla may already have taken the player off the ground by the end of this tick. */
 	public static boolean takes(LocalPlayer player) {
-		if (used >= 0 || grounded(player) || EnemyStepClient.takes(player) || CoyoteTimeClient.justTook(player)) {
+		if (!Minecraft.getInstance().options.keyShift.isDown() || player.isInWater() || player.isInLava()
+			|| player.getAbilities().flying || player.isPassenger() || player.onClimbable()
+			|| EnemyStepClient.takes(player) || CoyoteTimeClient.justTook(player)) {
 			return false;
 		}
-		if (hopped && player.tickCount - leftTick <= WINDOW && player.getDeltaMovement().y > 0.0 && ready(player, false)) {
-			return true;
+		if (FreerunClient.onLaunchWall()) {
+			return (used < 0 || FreerunClient.clinging()) && ready(player, true);
 		}
-		int sinceWall = player.tickCount - FreerunClient.wallPressTick();
-		return sinceWall >= 1 && sinceWall <= WALL_TAP && ready(player, true);
+		return used < 0 && (player.onGround() || wasGround && player.getDeltaMovement().y > 0.0) && ready(player, false);
 	}
 
 	/** Whether a bullet jump went off this tick ({@code FreerunClient} leaves that press alone). */
@@ -88,7 +77,12 @@ public final class BulletJumpClient {
 
 	/** Whether Jump in a slide winds up a bullet jump (the plain jump out of the slide doesn't come: {@code ChargeJumpMixin}). */
 	public static boolean slideReady(LocalPlayer player) {
-		return charge >= 0 || used < 0 && ready(player, true);
+		return charge >= 0 || chordReady(player);
+	}
+
+	/** The ground charge jump yields to Sneak + Jump when a bullet launch is available. */
+	public static boolean chordReady(LocalPlayer player) {
+		return Minecraft.getInstance().options.keyShift.isDown() && used < 0 && ready(player, true);
 	}
 
 	/** A slide's wind-up is under way. */
@@ -161,8 +155,8 @@ public final class BulletJumpClient {
 		LocalPlayer player = minecraft.player;
 		if (player == null) {
 			wasJump = false;
-			wasGround = true;
-			hopped = false;
+			wasGround = false;
+			launchTick = -100;
 			used = -1;
 			charge = -1;
 			return;
@@ -174,22 +168,13 @@ public final class BulletJumpClient {
 		boolean jump = minecraft.options.keyJump.isDown() && minecraft.gui.screen() == null;
 		boolean pressed = jump && !wasJump;
 		wasJump = jump;
-		if (grounded(player)) {
-			wasGround = true;
-			hopped = false;
-			if (player.tickCount - launchTick > 2) {
-				used = -1;
-			}
-			return;
-		}
-		if (wasGround) {
-			wasGround = false;
-			leftTick = player.tickCount;
-			hopped = player.getDeltaMovement().y > HOP_UP;
+		if (grounded(player) && player.tickCount - launchTick > 2) {
+			used = -1;
 		}
 		if (pressed && takes(player)) {
 			launch(player, false, 0);
 		}
+		wasGround = player.onGround();
 	}
 
 	private static boolean launch(LocalPlayer player, boolean fromSlide, int ticks) {
@@ -197,11 +182,10 @@ public final class BulletJumpClient {
 		if (source < 0) {
 			return false;
 		}
-		player.setDeltaMovement(BulletJump.launch(player, player.getLookAngle(), fromSlide, ticks));
+		player.setDeltaMovement(BulletJump.launch(player, FreerunClient.launchLook(player), fromSlide, ticks));
 		player.resetFallDistance();
 		used = source;
 		launchTick = player.tickCount;
-		hopped = false;
 		ClientPlayNetworking.send(new RunMoves.Ask(RunMoves.BULLET_JUMP, BulletJump.arg(source, ticks)));
 		return true;
 	}

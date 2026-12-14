@@ -135,7 +135,8 @@ public final class PowerJumpClient {
 		if (kind == PowerJump.NONE || made >= (kind == PowerJump.MORTAL ? 1 : PowerJump.hops(player))) {
 			return;
 		}
-		if (air < AIR_TICKS || busy(player) || EnemyStepClient.takes(player) || ArtifactBaublesClient.cloudJump(player)
+		if (air < AIR_TICKS || BulletJumpClient.takes(player) || com.jaymospowers.client.freerun.FreerunClient.clinging()
+			|| busy(player) || EnemyStepClient.takes(player) || ArtifactBaublesClient.cloudJump(player)
 			|| com.jaymospowers.client.freerun.moves.CoyoteTimeClient.justTook(player)) {
 			return;
 		}

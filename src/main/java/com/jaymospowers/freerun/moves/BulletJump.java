@@ -28,8 +28,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The bullet jump (Andy, 2026-12-14: "players with a double jump should be able to consume the mid air jump to bullet
  * jump off of the ground for a quicker but shorter distance ... high agility characters with no double jump should get
- * this too"). Jump, and press Jump again while still rising off the ground (within {@code BulletJumpClient.WINDOW}
- * ticks, before any air jump takes a press), or Jump out of a slide: the body shoots off the way you look, up, level or
+ * this too"). Hold Sneak and press Jump on the ground, against a wall or in a slide: the body shoots off the way you look, up, level or
  * down at a slant, fast and low, and lands sooner than a jump and a double jump would. It spends the air jump you would
  * have had ({@link #source}): a power's (or the Draught of Mettle's), a Sorcerer's, a core power's step, the gravitite
  * set's or a cloud in a bottle's, in that order, so that one is gone till you touch down; with none of those, Agility
@@ -66,7 +65,7 @@ public final class BulletJump {
 	public static final int CHARGE_HOLD_MAX = 30;
 	/** How long the body shows the dart (ticks). */
 	public static final int POSE_TICKS = 12;
-	/** Server: at most one this often (ticks). */
+	/** Minimum ticks between launches unless the server has confirmed a wall grip. */
 	static final int GAP_TICKS = 8;
 	/** Server: the spent air jump outlives standing for this long after the launch (the launch is made from the ground). */
 	static final int GRACE_TICKS = 6;
@@ -181,7 +180,9 @@ public final class BulletJump {
 		long now = player.level().getGameTime();
 		Long last = LAST.get(player.getUUID());
 		int source = source(player);
-		if (last != null && now - last < GAP_TICKS || source < 0 || asked != source || player.isSpectator() || player.isInWater()
+		Integer move = player.getAttached(Freerun.MOVE);
+		boolean gripping = move != null && move / 8 == Freerun.CLING;
+		if (last != null && now - last < GAP_TICKS && !gripping || source < 0 || asked != source || player.isSpectator() || player.isInWater()
 			|| player.getAbilities().flying || !Freerun.canMove(player) || !(player.level() instanceof ServerLevel level)) {
 			return;
 		}
