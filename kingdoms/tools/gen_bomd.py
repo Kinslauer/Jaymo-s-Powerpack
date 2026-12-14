@@ -397,6 +397,71 @@ def obsidilith(lang):
     lang["item.%s.obsidilith_spawn_egg" % NS] = "Obsidilith Spawn Egg"
 
 
+# ---- the Nether Gauntlet ----------------------------------------------------------------------------------------------
+
+def table_of_elevation_model():
+    """Their table's block model with the crystal and its cage that floated over it (a GeckoLib block entity of theirs,
+    turning; here fixed in place, tilted on its corner), from their levitation_block geo."""
+    model = renamed(their_json("assets", OLD, "models", "block", "levitation_block.json"))
+    model.pop("groups", None)
+    geo_bones = their_json("assets", OLD, "geo", "levitation_block.geo.json")["minecraft:geometry"][0]["bones"]
+    for bone in geo_bones:
+        for cube in bone.get("cubes", []):
+            ox, oy, oz = cube["origin"]
+            sx, sy, sz = cube["size"]
+            faces = {}
+            for face, f in cube["uv"].items():
+                u, v = f["uv"]
+                w, h = f["uv_size"]
+                faces[face] = {"uv": [u / 4, v / 4, (u + w) / 4, (v + h) / 4], "texture": "#1"}
+            model["elements"].append({
+                "name": bone["name"],
+                "from": [ox + 8, oy, oz + 8],
+                "to": [ox + 8 + sx, oy + sy, oz + 8 + sz],
+                "rotation": {"angle": 45 if bone["name"] == "crystalCage" else -45 + 22.5, "axis": "y", "origin": [8, 18, 8]},
+                "faces": faces,
+            })
+    write(os.path.join(ASSETS, "models", "block", "levitation_block.json"), model)
+
+
+def nether_gauntlet(lang):
+    geo("gauntlet", "nether_gauntlet")
+    spawn_egg("nether_gauntlet", (0x24, 0x1E, 0x22), (0xFF, 0x3A, 0x1A))
+    texture("item", "blazing_eye")
+    flat_item("blazing_eye")
+    texture("item", "monolith")
+    flat_item("monolith_block", "monolith")
+    for name in ("gauntlet_blackstone", "monolith", "levitation_block"):
+        texture("block", name)
+    their_models(["gauntlet_blackstone", "monolith_bottom", "monolith_top"])
+    table_of_elevation_model()
+    for name in ("gauntlet_blackstone", "monolith_block", "levitation_block"):
+        their_blockstate(name)
+    write(os.path.join(ASSETS, "blockstates", "sealed_blackstone.json"), {"variants": {"": {"model": "minecraft:block/polished_blackstone_bricks"}}})
+    block_item("gauntlet_blackstone")
+    block_item("levitation_block")
+    write(os.path.join(ASSETS, "items", "sealed_blackstone.json"), {"model": {"type": "minecraft:model", "model": "minecraft:block/polished_blackstone_bricks"}})
+    structure("gauntlet_arena/base")
+    nether = their_json("data", OLD, "tags", "worldgen", "biome", "collections", "in_nether.json")["values"]
+    jigsaw("gauntlet_arena", nether, 1418372, 32, 16, 1, {"absolute": 15}, ["start_pool"])
+    chest = their_json("data", OLD, "loot_table", "chests", "gauntlet.json")
+    chest["type"] = "minecraft:chest"
+    loot("chests/nether_gauntlet", chest)
+    loot("blocks/monolith_block", their_json("data", OLD, "loot_table", "blocks", "monolith_block.json"))
+    loot("blocks/levitation_block", their_json("data", OLD, "loot_table", "blocks", "levitation_block.json"))
+    recipe("blast_amplifier", "monolith_block")
+    recipe("levitation_block")
+    block_tags(pickaxe=["gauntlet_blackstone", "monolith_block", "levitation_block"], diamond=["gauntlet_blackstone", "monolith_block", "levitation_block"])
+    boss_tags("nether_gauntlet")
+    lang.update(defeat("nether_gauntlet", "nether.gauntlet_defeat", NS + ":gauntlet_blackstone", "minecraft:nether/root", "nether_gauntlet"))
+    lang_from(lang, [("entity.%s.gauntlet", "entity.%s.nether_gauntlet"), ("block.%s.gauntlet_blackstone", "block.%s.gauntlet_blackstone"),
+                     ("block.%s.sealed_blackstone", "block.%s.sealed_blackstone"), ("item.%s.blazing_eye", "item.%s.blazing_eye"),
+                     ("block.%s.monolith_block", "block.%s.monolith_block"), ("block.%s.levitation_block", "block.%s.levitation_block"),
+                     ("item.%s.levitation_block.tooltip", "block.%s.levitation_block.tooltip")])
+    lang["block.%s.monolith_block.tooltip" % NS] = "%s %s" % (THEIR_LANG["item.%s.monolith_block.tooltip_0" % OLD], THEIR_LANG["item.%s.monolith_block.tooltip_1" % OLD])
+    lang["item.%s.nether_gauntlet_spawn_egg" % NS] = "Nether Gauntlet Spawn Egg"
+
+
 THEIR_LANG = {}
 
 
@@ -411,6 +476,7 @@ def main():
     damage(lang)
     night_lich(lang)
     obsidilith(lang)
+    nether_gauntlet(lang)
     write(os.path.join(ASSETS, "lang", "parts", "bomd.json"), dict(sorted(lang.items())))
 
 

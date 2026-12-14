@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "jaymoskingdoms:gauntlet_arena",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "salt": 1418372,
+    "spacing": 32,
+    "separation": 16,
+    "type": "minecraft:random_spread"
+  }
+}

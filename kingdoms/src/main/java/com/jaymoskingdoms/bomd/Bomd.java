@@ -43,6 +43,7 @@ public final class Bomd {
 		MoveHistory.register();
 		Lich.register();
 		EndArena.register();
+		NetherArena.register();
 	}
 
 	/** A blow from {@code by} that a shield doesn't stop. */

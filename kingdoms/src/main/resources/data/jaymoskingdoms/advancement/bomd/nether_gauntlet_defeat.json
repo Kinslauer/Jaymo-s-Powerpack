@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:nether/root",
+  "display": {
+    "icon": {
+      "id": "jaymoskingdoms:gauntlet_blackstone"
+    },
+    "title": {
+      "translate": "advancements.jaymoskingdoms.bomd.nether_gauntlet_defeat.title"
+    },
+    "description": {
+      "translate": "advancements.jaymoskingdoms.bomd.nether_gauntlet_defeat.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "jaymoskingdoms:nether_gauntlet"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ]
+}

@@ -40,6 +40,21 @@ The Obsidilith:
   shades), obsidilith_end_frame and mob_ward block art and models; obsidilith_arena structure, pool, structure, set and
   biome tag; obsidilith chest loot, mob_ward block loot and recipe; obsidilith_defeat advancement (toast only)
 
+The Nether Gauntlet:
+- mob/mobs/gauntlet (GauntletEntity, GauntletAttacks, GauntletMoveLogic, GauntletGoalHandler, GauntletMovement, the
+  punch, swirl punch, laser and blindness actions, ServerGauntletDeathHandler, the hitbox damage rule of GauntletHitboxes,
+  GauntletCodeAnimations, the energy shield, laser and blindness particles) -> com.jaymoskingdoms.bomd.NetherGauntlet
+  (and client.bomd.BomdClient for its look)
+- block/GauntletBlackstoneBlock -> bomd.GauntletBlackstoneBlock; block/MonolithBlock and mixin/ExplosionMixin
+  -> bomd.BlastAmplifierBlock, bomd.NetherArena.amplified and mixin.bomd.BlastAmplifierMixin; block/LevitationBlock,
+  LevitationBlockEntity and mixin/ServerPlayerEntityMixin -> bomd.TableOfElevationBlock (the chunk block cache is a point
+  of interest here; the table's turning crystal is fixed in its block model)
+- assets: gauntlet geo/animations/texture (as nether_gauntlet); blazing_eye and monolith item art; gauntlet_blackstone,
+  monolith and levitation_block block art and models (the levitation_block geo's crystal and cage folded into the block
+  model); gauntlet_arena structure, pool, structure, set and biome tag; gauntlet chest loot (as nether_gauntlet),
+  monolith_block and levitation_block block loot, blast_amplifier and levitation_block recipes; gauntlet_defeat
+  advancement (as nether_gauntlet_defeat, toast only)
+
 Sounds (assets/jaymoskingdoms/sounds/bomd/, events jaymoskingdoms:bomd.<name>): every sound of the mod but the
 Earthdive Spear's.
 

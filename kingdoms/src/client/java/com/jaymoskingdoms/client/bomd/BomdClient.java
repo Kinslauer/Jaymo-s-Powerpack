@@ -3,11 +3,14 @@ package com.jaymoskingdoms.client.bomd;
 import com.geckolib.model.DefaultedEntityGeoModel;
 import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.BoneSnapshots;
+import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.bomd.Comet;
 import com.jaymoskingdoms.bomd.EndArena;
 import com.jaymoskingdoms.bomd.Lich;
+import com.jaymoskingdoms.bomd.NetherArena;
+import com.jaymoskingdoms.bomd.NetherGauntlet;
 import com.jaymoskingdoms.bomd.NightLich;
 import com.jaymoskingdoms.bomd.Obsidilith;
 import com.jaymoskingdoms.client.inhabitants.InhabitantRenderer;
@@ -32,6 +35,7 @@ public final class BomdClient {
 		EntityRenderers.register(Lich.COMET, CometRenderer::new);
 		EntityRenderers.register(Lich.SOUL_STAR_EYE, ctx -> new ThrownItemRenderer<>(ctx, 1.0F, true));
 		EntityRenderers.register(EndArena.OBSIDILITH, ctx -> new InhabitantRenderer<Obsidilith>(ctx, "obsidilith", 1.0F, 1.2F, null));
+		EntityRenderers.register(NetherArena.NETHER_GAUNTLET, GauntletRenderer::new);
 	}
 
 	/** The Night Lich, leaning forward thirty degrees as it flies (the old mod's pose). */
@@ -46,6 +50,25 @@ public final class BomdClient {
 		public void adjustModelBonesForRender(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots snapshots) {
 			super.adjustModelBonesForRender(info, snapshots);
 			snapshots.ifPresent("code_root", bone -> bone.setRotX(bone.getRotX() - LEAN));
+		}
+	}
+
+	/** The Nether Gauntlet, its hand pitched up and down to look at its foe (the old mod's code animation), falling by its own death animation. */
+	static final class GauntletRenderer extends InhabitantRenderer<NetherGauntlet> {
+		GauntletRenderer(EntityRendererProvider.Context context) {
+			super(context, "nether_gauntlet", 1.0F, 1.5F, null);
+		}
+
+		@Override
+		public void adjustModelBonesForRender(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots snapshots) {
+			super.adjustModelBonesForRender(info, snapshots);
+			float pitch = (float) Math.toRadians(info.renderState().xRot);
+			snapshots.ifPresent("codeRoot", bone -> bone.setRotX(bone.getRotX() - pitch));
+		}
+
+		@Override
+		protected float getDeathMaxRotation(GeoRenderState state) {
+			return 0.0F;
 		}
 	}
 
