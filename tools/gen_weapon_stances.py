@@ -92,6 +92,28 @@ def _item_angles(arm_rot, d):
     return [_deg(math.asin(max(-1.0, min(1.0, loc[1])))), _deg(math.atan2(-loc[0], -loc[2])), 0.0]
 
 
+# The hand's own turn into the held item's frame (vanilla's ItemInHandLayer: -90 about X, then 180 about Y), and
+# vanilla's blocking left arm (HumanoidModel's BLOCK pose: 54 degrees up, 30 in) with that turn: the way vanilla holds a
+# raised shield, which its blocking model's display was made for.
+_TO_ITEM = CONVERT.mul(CONVERT.rot_zyx(-1.5707963, 0.0, 0.0), CONVERT.rot_zyx(0.0, 3.1415927, 0.0))
+_VANILLA_BLOCK = CONVERT.mul(CONVERT.rot_zyx(-0.9424779, 0.5235988, 0.0), _TO_ITEM)
+
+
+def _shield_angles(chain, arm_rot, tilt):
+    """
+    The left item's rotation that holds a raised shield the way vanilla's block does, facing where the body faces, turned
+    face-up by {@code tilt} degrees, whatever the arm. Andy (2026-12-13): "the shield in the various guard positions was
+    modeled wrong and clipping through my head". The blocking model's display is set for vanilla's blocking arm; with no
+    turn of its own the shield took every turn of the raised arm, so it lay sideways along the head. Player Animation
+    Library turns the item in the item's own frame, Z by -y, then Y by -z, then X by -x (ItemInHandLayer263PlusMixin).
+    """
+    import math
+    held = CONVERT.mul(CONVERT.mul(chain, CONVERT.rot_zyx(*(math.radians(a) for a in arm_rot))), _TO_ITEM)
+    want = CONVERT.mul(CONVERT.rot_zyx(math.radians(-tilt), 0.0, 0.0), _VANILLA_BLOCK)
+    x, y, z = CONVERT.euler(CONVERT.mul([[held[j][i] for j in range(3)] for i in range(3)], want), [0.0, 0.0, 0.0])
+    return [-_deg(x), -_deg(z), -_deg(y)]
+
+
 def _hand(bone, rot, pos=(0.0, 0.0, 0.0)):
     import math
     r = CONVERT.rot_zyx(*(math.radians(a) for a in rot))
@@ -130,11 +152,13 @@ class Arms(dict):
         return aim(feet if feet is not None else self.feet, **args)
 
 
-def aim(feet, right, item=None, left=None, along=None, left_item=None):
+def aim(feet, right, item=None, left=None, along=None, left_item=None, shield=None, left_pos=None):
     """
     Arms that point the right arm along {@code right} and its item along {@code item}; the left arm along {@code left},
     or, with {@code along} (pixels), reaching onto the right hand's item that far up it (both hands on one haft); with
-    {@code left_item}, a second weapon in the left hand pointed that way.
+    {@code left_item}, a second weapon in the left hand pointed that way; with {@code shield} (degrees face-up), a raised
+    shield in the left hand held square to the front ({@link _shield_angles}); {@code left_pos} moves the left shoulder
+    (pixels, Bedrock's y up).
     """
     chain = _chain(feet)
     back = [[chain[j][i] for j in range(3)] for i in range(3)]
@@ -159,10 +183,13 @@ def aim(feet, right, item=None, left=None, along=None, left_item=None):
         out["leftArm"] = {"rotation": l_rot, "position": [miss[0], -miss[1], miss[2]]}
     elif left is not None:
         l_rot = _arm_angles(left)
-        out["leftArm"] = {"rotation": l_rot, "position": [0.0, 0.0, 0.0]}
+        out["leftArm"] = {"rotation": l_rot, "position": list(left_pos) if left_pos is not None else [0.0, 0.0, 0.0]}
         if left_item is not None:
             out["leftItem"] = {"rotation": _item_angles(l_rot, left_item)}
-    return Arms(out, feet, {"right": right_in, "item": item_in, "left": left_in, "along": along, "left_item": left_item_in})
+        elif shield is not None:
+            out["leftItem"] = {"rotation": _shield_angles(chain, l_rot, shield)}
+    return Arms(out, feet, {"right": right_in, "item": item_in, "left": left_in, "along": along, "left_item": left_item_in,
+                            "shield": shield, "left_pos": left_pos})
 
 
 # stance -> (feet, rest arms, guard arms, source)
@@ -437,7 +464,8 @@ PARRIES = {
 # A shield on the left arm with a one-handed weapon (Andy's pick: a shield stance for each one-handed weapon). Hurstwic's
 # Viking shield and the spear-and-shield grip: the boss forward at the chest, the weapon ready over or beside it; walking,
 # the shield comes in a little; raised, the rim up to the eyes and the hips turned behind it, the weapon cocked to answer.
-# stance -> (standing arms, moving arms, raised arms); the left arm holds the shield, so it is aimed with no left item.
+# stance -> (standing arms, moving arms, raised arms); the left arm holds the shield, so it is aimed with no left item,
+# but for the raised shield's own arm and turn (SHIELD_GUARD, SHIELD_HIGH), which take the place of the raised left arm.
 SHIELDS = {
     "dagger": (dict(right=(-0.2, 0.45, -0.85), item=(0.05, -0.2, -1.0), left=(-0.05, -0.15, -1.0)),
                dict(right=(-0.2, 0.6, -0.7), item=(0.05, -0.1, -1.0), left=(0.0, 0.1, -1.0)),
@@ -456,11 +484,20 @@ SHIELDS = {
                  dict(right=(-0.45, -0.9, 0.0), item=(0.05, 0.35, -1.0), left=(-0.2, -0.75, -0.65))),
 }
 SHIELD_RAISED = dict(yaw=-8.0, lean=2.0)  # the hips turned behind the raised shield
+# The raised shield, held square to the front before the face (Andy, 2026-12-13: it clipped through the head on every
+# line). Middle: the arm across before the chest, the shield tipped back a little, its rim just under the eyes. High: the
+# shoulder up and forward, the arm raised, the shield tipped well back before the brow, its top rim at the crown. Each
+# clears the head by about 2 pixels, the head turned with the chest or kept to the camera, and doesn't reach into the
+# chest (checked against vanilla's hand and blocking-model transforms, Player Animation Library's item turn and the
+# round shields' boxes).
+SHIELD_GUARD = dict(left=(-0.6, -0.2, -0.7), shield=20.0)
+SHIELD_HIGH = dict(left=(-0.4, -0.6, -1.0), shield=45.0, left_pos=(0.0, 2.0, -1.0))
 
 
 def shield_clips(name):
     """base_pose (standing), move_pose (walking), base_guard and move_guard (the shield raised)."""
     standing, moving, raised = SHIELDS[name]
+    raised = dict(raised, **SHIELD_GUARD)
     behind = turned(NARROW, **SHIELD_RAISED)
     base_pose, _ = stance_clips(NARROW, aim(NARROW, **standing))
     _, move_pose = stance_clips(NARROW, aim(NARROW, **moving))
@@ -516,8 +553,8 @@ GUARD_LINES = {
                           left_item=(-0.9, -0.1, -0.4)),
              dict(right=(-0.15, 0.6, -0.8), item=(0.7, 0.5, -0.5), left=(0.15, 0.6, -0.8), left_item=(-0.7, 0.5, -0.5))),
 }
-# the shield: over the head, rim to the sky; low, dropped before the shins. The weapon stays as in the middle guard.
-SHIELD_HIGH_ARM = (-0.05, -1.0, -0.1)
+# the shield: high, tipped back over the brow (SHIELD_HIGH); low, dropped before the shins. The weapon stays as in the
+# middle guard.
 SHIELD_LOW_ARM = (0.0, 0.75, -0.65)
 
 
@@ -539,7 +576,7 @@ def guard_line_jobs():
     for name in SHIELDS:
         raised = dict(SHIELDS[name][2])
         behind = turned(NARROW, **SHIELD_RAISED)
-        high = dict(raised, left=SHIELD_HIGH_ARM)
+        high = dict(raised, **SHIELD_HIGH)
         low = dict(SHIELDS[name][0], left=SHIELD_LOW_ARM)
         for clip, bones in line_clips(behind, high, low).items():
             out.append(("fiery_%s_shield_%s" % (name, clip), clip, bones))
