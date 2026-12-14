@@ -4617,3 +4617,11 @@ Not tested in game: how the swapped legs look on each clip, and how fast a step 
 ## 0.9.14 (2026-12-14): Raised shields held square before the face (#3396)
 
 - **Shield guards** (Andy, 2026-12-13: the shield clipped through the head in the guard positions): the shield stances' middle and high raised-shield clips (`fiery_<weapon>_shield_{base,move}_guard` and `_guard_high`) are made again from `tools/gen_weapon_stances.py`, the shield turned to face the front as vanilla's block holds it, clear of the head (Powers' note "Bones stay inside the body; raised shields held square before the face" has the details). Not played.
+
+## 0.9.15 (2026-12-14): Guard: quicker, blocks everyone in front, shields stop piercing arrows, big shields held in front (#3401)
+
+- **Quicker guard**: F pressed just after a blow lands raises the guard at once as a plain block (no parry window) instead of the shaky block that held it down; F held through a swing or a flinch raises it the moment it's free, also with no parry window, instead of waiting for F to be pressed again (`pw.combat.Guard.rush`, `Tempo`, `GuardKey`, `GuardKeyClient`).
+- **Open-line blows**: in high or low guard a weapon guard stops its own share of a blow on the line it leaves open (as from anyone in front) instead of a tenth; the middle guard still stops every line whole (`GuardStances.blocked`).
+- **Shields and arrows**: a raised shield facing the shot now stops piercing arrows and bolts too (`GuardStanceBlockMixin`).
+- **Big shields held in front**: the vanilla shield and other big shields stay held up in front in high and low guard instead of moving with the stance; round shields and bucklers still move (`FieryCombatClient.heldInFront`).
+- Built by the PR checks; not played.

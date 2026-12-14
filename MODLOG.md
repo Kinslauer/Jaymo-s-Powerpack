@@ -15309,3 +15309,11 @@ Built in CI; not played.
 - **No plain-skin hands over your MCA look in combat mode** (Andy: "the vanilla hands are still drawn atop the MCA skin", "only in combat mode", swinging bare fists). With First-person Model showing your body, a first-person arm was still drawn over it during combat mode's swings. MCA never puts its look on first-person hands beside First-person Model, so that arm was always your plain skin. Now no first-person arm is drawn while the body is shown and you're in a melee or one of Combo Clash's motions is playing; the body's own arms carry the swing. A gun, the musket, a spear and riding keep their first-person hands as before.
 - Classes: mixin/BodyFirstPersonHandMixin (new, on AvatarRenderer.renderHand), power/web/FirstPersonCompat (vanillaHandsShown).
 - Built by the PR checks only; not played. Combo Clash's own code couldn't be read, so that its arm comes through renderHand is inferred from the plain skin.
+
+## 0.34.52 (2026-12-14): Guard: quicker, blocks everyone in front, shields stop piercing arrows, big shields held in front (#3401)
+
+- **Quicker guard**: F pressed just after a blow lands raises the guard at once as a plain block (no parry window) instead of the shaky block that held it down; F held through a swing or a flinch raises it the moment it's free, also with no parry window, instead of waiting for F to be pressed again (`Guard.rush`, `Tempo`, `GuardKey`, `GuardKeyClient`).
+- **Off-line blows**: a weapon guard stops its own share of a blow off its stance's line (as from anyone in front) instead of a tenth; on its line it still stops all of it (`GuardStances.blocked`).
+- **Shields and arrows**: a raised shield facing the shot now stops piercing arrows and bolts too (`GuardStanceBlockMixin`).
+- **Big shields held in front**: the vanilla shield, the netherite and tall shields and other big shields stay held up in front in high and low guard instead of moving with the stance; round shields and bucklers still move (`FieryCombatClient.heldInFront`).
+- Built by the PR checks; not played.
