@@ -75,6 +75,26 @@ BLOCKS = {
     "dusted_brick_stairs": ("self", "pickaxe", ["block/stairs", "item/stairs"]),
     "dusted_brick_wall": ("self", "pickaxe", ["block/walls", "item/walls"]),
 }
+# The Starlight's woods: wood -> its sapling. Each has the full set below (lunar's logs, planks, leaves and sapling are above).
+WOODS = {"lunar": "lunar_sapling", "northland": "northland_sapling", "scarlet": "scarlet_sapling"}
+LOGS = ["block/logs", "block/logs_that_burn", "item/logs", "item/logs_that_burn"]
+for _w in WOODS:
+    BLOCKS.setdefault(_w + "_log", ("self", "axe", list(LOGS)))
+    BLOCKS.setdefault(_w + "_wood", ("self", "axe", list(LOGS)))
+    BLOCKS.setdefault("stripped_%s_log" % _w, ("self", "axe", list(LOGS)))
+    BLOCKS.setdefault("stripped_%s_wood" % _w, ("self", "axe", list(LOGS)))
+    BLOCKS.setdefault(_w + "_planks", ("self", "axe", ["block/planks", "item/planks"]))
+    BLOCKS.setdefault(_w + "_leaves", (("leaves", WOODS[_w]), "hoe", ["block/leaves", "item/leaves"]))
+    BLOCKS.setdefault(WOODS[_w], ("self", None, ["block/saplings", "item/saplings"]))
+    BLOCKS[_w + "_stairs"] = ("self", "axe", ["block/wooden_stairs", "item/wooden_stairs"])
+    BLOCKS[_w + "_slab"] = ("slab", "axe", ["block/wooden_slabs", "item/wooden_slabs"])
+    BLOCKS[_w + "_fence"] = ("self", "axe", ["block/wooden_fences", "item/wooden_fences"])
+    BLOCKS[_w + "_fence_gate"] = ("self", "axe", ["block/fence_gates", "item/fence_gates"])
+    BLOCKS[_w + "_door"] = ("door", "axe", ["block/wooden_doors", "item/wooden_doors"])
+    BLOCKS[_w + "_trapdoor"] = ("self", "axe", ["block/wooden_trapdoors", "item/wooden_trapdoors"])
+    BLOCKS[_w + "_button"] = ("self", "axe", ["block/wooden_buttons", "item/wooden_buttons"])
+    BLOCKS[_w + "_pressure_plate"] = ("self", "axe", ["block/wooden_pressure_plates", "item/wooden_pressure_plates"])
+
 # blocks with no item of their own
 NO_ITEM = {"starlight_portal"}
 # our own tags: name -> members
@@ -84,6 +104,9 @@ OWN_TAGS = {
     "item/starlight/lunar_logs": ["lunar_log", "lunar_wood", "stripped_lunar_log", "stripped_lunar_wood"],
     "block/starlight/base_stone": ["grimstone", "voidstone"],
 }
+for _w in ("northland", "scarlet"):
+    for _kind in ("block", "item"):
+        OWN_TAGS["%s/starlight/%s_logs" % (_kind, _w)] = [_w + "_log", _w + "_wood", "stripped_%s_log" % _w, "stripped_%s_wood" % _w]
 # the grass block's inventory colour (upstream's default grass colour, 0x4F4893, as an opaque ARGB int)
 GRASS_COLOUR = 0x4F4893
 TINTED = {"nightfall_grass_block"}
@@ -98,6 +121,9 @@ HAND_AND_ICON = {"orb_of_prophecy": "orb_of_prophecy_inventory"}
 RECIPES = ["orb_of_prophecy", "lunar_planks", "lunar_wood", "stripped_lunar_wood"]
 # and every upstream recipe whose id starts with one of these (the sandstone and dusted brick sets, stonecutting included)
 RECIPE_PREFIXES = ("twilight_sandstone", "cut_twilight_sandstone", "chiseled_twilight_sandstone", "dusted_brick")
+# and each wood's set (not its signs, boats, bird aviaries or lunar mosaic and mats, which aren't ported yet)
+RECIPE_PREFIXES += tuple(w + "_" for w in WOODS) + tuple("stripped_%s_" % w for w in WOODS)
+RECIPE_SKIP = ("sign", "boat", "aviary", "mosaic", "lunar_mat")
 
 
 def up(*parts):
@@ -276,6 +302,9 @@ def loot(name, kind):
                           "modifier": [{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "max": 2, "min": 1}},
                                        {"type": "minecraft:explosion_decay"}],
                           "name": "minecraft:stick"}], "rolls": 1}]
+    elif kind == "door":
+        pools = [{"condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "condition": {
+            "type": "minecraft:match_block", "blocks": me, "state": {"half": "lower"}}, "name": me}], "rolls": 1}]
     elif kind == "slab":
         pools = [{"entries": [{"type": "minecraft:item", "modifier": [
             {"type": "minecraft:set_count", "condition": {"type": "minecraft:match_block", "blocks": me, "state": {"type": "double"}}, "count": 2},
@@ -357,7 +386,9 @@ def rename_id(ident, tag=False):
 
 def recipes():
     folder = up("generated", "resources", "data", OLD, "recipe")
-    every = RECIPES + sorted(f[:-5] for f in os.listdir(folder) if f.startswith(RECIPE_PREFIXES) and f.endswith(".json"))
+    every = RECIPES + sorted(f[:-5] for f in os.listdir(folder) if f.startswith(RECIPE_PREFIXES) and f.endswith(".json")
+                             and not any(x in f for x in RECIPE_SKIP))
+    every = list(dict.fromkeys(every))
     for r in every:
         src = up("generated", "resources", "data", OLD, "recipe", r + ".json")
         d = read(src)
@@ -403,11 +434,13 @@ PORTED = {
     "starlit_sea": [],
     "grim_shore": [],
     "warm_shore": [],
+    "scarlet_forest": ["starlight/scarlet_forest_trees"],
+    "starlight_taiga": ["starlight/taiga_forest_trees"],
 }
 # Until a biome is ported, its place on the climate map is held by the ported biome most like it (its ground height is
 # already its own: the heights below come from every upstream biome).
 STAND_IN = {
-    "starlight_taiga": "starlight_forest", "scarlet_forest": "starlight_forest", "starlight_permafrost_forest": "starlight_forest",
+    "starlight_permafrost_forest": "starlight_taiga",
     "permafrost_peaks": "grim_shore", "glimmer_scrubland": "umbral_plains", "dark_swamp": "umbral_plains",
     "crystallized_desert": "warm_shore", "lucent_mycelium_isle": "umbral_plains", "torreya_forest": "starlight_forest",
     "icy_sea": "starlit_sea", "spiral_kelp_forest": "starlit_sea", "lush_shallow_sea": "starlit_sea", "the_abyss": "starlit_sea",
@@ -749,6 +782,26 @@ def trees():
     write(os.path.join(wg, "feature", "starlight", "dense_forest_trees.json"),
           pick("starlight/lunar", ("starlight/lunar_cyan", 0.4), ("starlight/lunar_purple", 0.5)))
 
+    def tree(name, trunk, foliage, leaves_id, log_id):
+        write(os.path.join(wg, "feature", "starlight", name + ".json"), {
+            "type": "minecraft:tree", "below_trunk_provider": soil, "decorators": [], "foliage_placer": foliage,
+            "foliage_provider": dict(leaves, id=k(leaves_id)), "ignore_vines": True, "minimum_size": {"type": "minecraft:two_layers_feature_size"},
+            "trunk_placer": trunk, "trunk_provider": dict(log, id=k(log_id))})
+    # upstream's northland trees are vanilla shapes: a giant pine, a tall one and a thin one
+    pine = lambda lo, hi, offset: {"type": "minecraft:mega_pine_foliage_placer", "crown_height": {"type": "minecraft:uniform",
+                                   "max_inclusive": hi, "min_inclusive": lo}, "offset": offset, "radius": 0}
+    straight = lambda base, a, b: {"type": "minecraft:straight_trunk_placer", "base_height": base, "height_rand_a": a, "height_rand_b": b}
+    tree("northland", {"type": "minecraft:giant_trunk_placer", "base_height": 10, "height_rand_a": 2, "height_rand_b": 10}, pine(13, 17, 0),
+         "northland_leaves", "northland_log")
+    tree("northland_tall", straight(18, 2, 5), pine(9, 12, 1), "northland_leaves", "northland_log")
+    tree("northland_thin", straight(6, 2, 5), pine(5, 8, 1), "northland_leaves", "northland_log")
+    # upstream's scarlet tree has its own crown; here a round one on its tall trunk
+    tree("scarlet", straight(10, 2, 10), {"type": "minecraft:blob_foliage_placer", "height": 4, "offset": 0, "radius": 3},
+         "scarlet_leaves", "scarlet_log")
+    write(os.path.join(wg, "feature", "starlight", "taiga_forest_trees.json"),
+          pick("starlight/northland", ("starlight/northland_thin", 0.25), ("starlight/northland_tall", 0.25)))
+    write(os.path.join(wg, "feature", "starlight", "scarlet_forest_trees.json"), pick("starlight/scarlet"))
+
     def count(*weights):
         return {"type": "minecraft:count", "count": {"type": "minecraft:weighted_list", "distribution": [
             {"data": d, "weight": w} for d, w in weights]}}
@@ -757,6 +810,8 @@ def trees():
     placed = {
         "starlight_forest_trees": ("starlight/starlight_forest_trees", [count((8, 9), (9, 1))] + on_ground),
         "dense_forest_trees": ("starlight/dense_forest_trees", [count((9, 9), (11, 1))] + on_ground),
+        "scarlet_forest_trees": ("starlight/scarlet_forest_trees", [count((6, 9), (8, 1))] + on_ground),
+        "taiga_forest_trees": ("starlight/taiga_forest_trees", [count((6, 4), (8, 1))] + on_ground),
         "sparse_forest_trees": ("starlight/starlight_forest_trees", [{"type": "minecraft:rarity_filter", "chance": 6}, count((1, 9), (3, 1))]
                                 + on_ground),
     }

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "jaymoskingdoms:block/starlight/scarlet_log_top",
+    "side": "jaymoskingdoms:block/starlight/scarlet_log"
+  }
+}

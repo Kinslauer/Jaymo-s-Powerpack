@@ -7,6 +7,7 @@ import java.util.function.Function;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -22,7 +23,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
+import java.util.function.BiFunction;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -30,7 +33,15 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.util.ColorRGBA;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.PressurePlateBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.block.SandBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
@@ -51,8 +62,10 @@ import net.minecraft.world.level.material.PushReaction;
  * <ul>
  * <li>The dimension ({@code dimension/starlight}): grimstone ground over voidstone, nightfall grass, and the Starlight Forest
  * of lunar trees, under a night that never ends.</li>
- * <li>Its biomes so far: the Starlight Forest, the Dense Forest of coloured lunar trees, the Umbral Plains, the Starlit Sea
- * and the grim and warm shores, laid out on upstream's climate map, each at its own height.</li>
+ * <li>Its biomes so far: the Starlight Forest, the Dense Forest of coloured lunar trees, the Umbral Plains, the Starlit Sea,
+ * the grim and warm shores, the Starlight Taiga of northland pines and the Scarlet Forest, laid out on upstream's climate
+ * map, each at its own height.</li>
+ * <li>Its woods: lunar, northland and scarlet, each with the full set of wooden blocks.</li>
  * <li>The way in: the Starlight Portal ({@link StarlightPortalBlock}) and the Orb of Prophecy that lights it
  * ({@link OrbOfProphecyItem}).</li>
  * </ul>
@@ -70,12 +83,17 @@ public final class Starlight {
 	/** What a Starlight Portal's diamond frame is made of. */
 	public static final TagKey<Block> PORTAL_FRAME = TagKey.create(Registries.BLOCK, JaymosKingdoms.id("starlight/portal_frame_blocks"));
 	/** The lunar tree a sapling grows (written by the gen script). */
-	public static final ResourceKey<Feature> LUNAR_TREE = ResourceKey.create(Registries.FEATURE, JaymosKingdoms.id("starlight/lunar"));
+	public static final ResourceKey<Feature> LUNAR_TREE = tree("lunar"), NORTHLAND_TREE = tree("northland"), SCARLET_TREE = tree("scarlet");
+	/** Ticks a wooden button stays pressed, and how hard doors and trapdoors are, as vanilla's oak. */
+	static final int BUTTON_TICKS = 30;
+	static final float DOOR_HARDNESS = 3.0F;
 
 	public static Block GRIMSTONE, COBBLED_GRIMSTONE, VOIDSTONE, COBBLED_VOIDSTONE, CHISELED_VOIDSTONE;
 	public static Block NIGHTFALL_DIRT, NIGHTFALL_GRASS_BLOCK;
 	public static Block LUNAR_LOG, LUNAR_WOOD, STRIPPED_LUNAR_LOG, STRIPPED_LUNAR_WOOD, LUNAR_PLANKS, LUNAR_LEAVES, LUNAR_SAPLING;
 	public static Block CYAN_LUNAR_LEAVES, PURPLE_LUNAR_LEAVES;
+	public static Block NORTHLAND_LOG, NORTHLAND_PLANKS, NORTHLAND_LEAVES, NORTHLAND_SAPLING;
+	public static Block SCARLET_LOG, SCARLET_PLANKS, SCARLET_LEAVES, SCARLET_SAPLING;
 	public static Block TWILIGHT_SAND, TWILIGHT_SANDSTONE, CUT_TWILIGHT_SANDSTONE, CHISELED_TWILIGHT_SANDSTONE;
 	public static Block DUSTED_GRAVEL, MOSSY_DUSTED_GRAVEL, GLOWING_MOSSY_DUSTED_GRAVEL, DUSTED_BRICKS;
 	public static Block STARLIGHT_PORTAL;
@@ -86,6 +104,9 @@ public final class Starlight {
 	static final int GLOWING_MOSS_LIGHT = 15;
 
 	private static final List<Item> BUILDING = new ArrayList<>(), NATURE = new ArrayList<>();
+	/** What an axe strips each log and wood to. */
+	private static final Map<Block, Block> STRIPPED = new HashMap<>();
+	private static final List<Block> LOGS = new ArrayList<>(), PLANKS = new ArrayList<>(), LEAVES = new ArrayList<>();
 
 	private Starlight() {
 	}
@@ -102,16 +123,25 @@ public final class Starlight {
 		NIGHTFALL_GRASS_BLOCK = block("nightfall_grass_block", NightfallGrassBlock::new, BlockBehaviour.Properties.of()
 			.mapColor(MapColor.COLOR_PURPLE).strength(0.6F).sound(SoundType.GRASS).randomTicks(), NATURE);
 
-		LUNAR_LOG = block("lunar_log", RotatedPillarBlock::new, wood(MapColor.COLOR_PURPLE), BUILDING);
-		LUNAR_WOOD = block("lunar_wood", RotatedPillarBlock::new, wood(MapColor.COLOR_PURPLE), BUILDING);
-		STRIPPED_LUNAR_LOG = block("stripped_lunar_log", RotatedPillarBlock::new, wood(MapColor.COLOR_PURPLE), BUILDING);
-		STRIPPED_LUNAR_WOOD = block("stripped_lunar_wood", RotatedPillarBlock::new, wood(MapColor.COLOR_PURPLE), BUILDING);
-		LUNAR_PLANKS = block("lunar_planks", Block::new, wood(MapColor.COLOR_PURPLE).strength(2.0F, 3.0F), BUILDING);
-		LUNAR_LEAVES = block("lunar_leaves", p -> new TintedParticleLeavesBlock(LEAF_PARTICLES, p), leaves(MapColor.COLOR_PURPLE), NATURE);
-		CYAN_LUNAR_LEAVES = block("cyan_lunar_leaves", p -> new TintedParticleLeavesBlock(LEAF_PARTICLES, p), leaves(MapColor.COLOR_CYAN), NATURE);
-		PURPLE_LUNAR_LEAVES = block("purple_lunar_leaves", p -> new TintedParticleLeavesBlock(LEAF_PARTICLES, p), leaves(MapColor.COLOR_PURPLE), NATURE);
-		LUNAR_SAPLING = block("lunar_sapling", p -> new StarlightSaplingBlock(LUNAR_TREE, p), BlockBehaviour.Properties.of()
-			.mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.POPPED), NATURE);
+		LUNAR_LOG = woodSet("lunar", MapColor.COLOR_PURPLE, MapColor.COLOR_PURPLE);
+		LUNAR_WOOD = BuiltInRegistries.BLOCK.getValue(JaymosKingdoms.id("lunar_wood"));
+		STRIPPED_LUNAR_LOG = STRIPPED.get(LUNAR_LOG);
+		STRIPPED_LUNAR_WOOD = STRIPPED.get(LUNAR_WOOD);
+		LUNAR_PLANKS = planks("lunar", MapColor.COLOR_PURPLE);
+		LUNAR_LEAVES = leaves("lunar_leaves", p -> new TintedParticleLeavesBlock(LEAF_PARTICLES, p), MapColor.COLOR_PURPLE);
+		CYAN_LUNAR_LEAVES = leaves("cyan_lunar_leaves", p -> new TintedParticleLeavesBlock(LEAF_PARTICLES, p), MapColor.COLOR_CYAN);
+		PURPLE_LUNAR_LEAVES = leaves("purple_lunar_leaves", p -> new TintedParticleLeavesBlock(LEAF_PARTICLES, p), MapColor.COLOR_PURPLE);
+		LUNAR_SAPLING = sapling("lunar_sapling", LUNAR_TREE, null, MapColor.PLANT);
+
+		// the taiga's northland pines (a big one grows from four saplings in a square, as upstream) and the scarlet forest's trees
+		NORTHLAND_LOG = woodSet("northland", MapColor.COLOR_BROWN, MapColor.COLOR_BROWN);
+		NORTHLAND_PLANKS = planks("northland", MapColor.COLOR_BROWN);
+		NORTHLAND_LEAVES = leaves("northland_leaves", p -> new SnowyLeavesBlock(LEAF_PARTICLES, p), MapColor.COLOR_LIGHT_BLUE);
+		NORTHLAND_SAPLING = sapling("northland_sapling", null, NORTHLAND_TREE, MapColor.COLOR_LIGHT_BLUE);
+		SCARLET_LOG = woodSet("scarlet", MapColor.COLOR_RED, MapColor.COLOR_RED);
+		SCARLET_PLANKS = planks("scarlet", MapColor.COLOR_RED);
+		SCARLET_LEAVES = leaves("scarlet_leaves", p -> new TintedParticleLeavesBlock(LEAF_PARTICLES, p), MapColor.COLOR_RED);
+		SCARLET_SAPLING = sapling("scarlet_sapling", SCARLET_TREE, null, MapColor.COLOR_RED);
 
 		// the shores' sand and its sandstone, the seas' gravel and its bricks
 		TWILIGHT_SAND = block("twilight_sand", p -> new SandBlock(new ColorRGBA(TWILIGHT_SAND_DUST), p), copy(Blocks.SAND, MapColor.COLOR_PURPLE), NATURE);
@@ -132,12 +162,11 @@ public final class Starlight {
 		BLUE_STARLIGHT_CRYSTAL_SHARD = item("blue_starlight_crystal_shard", Item::new, BUILDING);
 		ORB_OF_PROPHECY = item("orb_of_prophecy", p -> new OrbOfProphecyItem(p.stacksTo(1).rarity(Rarity.UNCOMMON)), null);
 
-		Map<Block, Block> stripped = Map.of(LUNAR_LOG, STRIPPED_LUNAR_LOG, LUNAR_WOOD, STRIPPED_LUNAR_WOOD);
-		// an axe strips a lunar log or wood (vanilla's stripping only knows vanilla logs)
+		// an axe strips a Starlight log or wood (vanilla's stripping only knows vanilla logs)
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
 			BlockPos pos = hit.getBlockPos();
 			BlockState state = level.getBlockState(pos);
-			Block to = stripped.get(state.getBlock());
+			Block to = STRIPPED.get(state.getBlock());
 			ItemStack held = player.getItemInHand(hand);
 			if (to == null || player.isShiftKeyDown() || !held.is(ItemTags.AXES)) {
 				return InteractionResult.PASS;
@@ -150,17 +179,63 @@ public final class Starlight {
 			return InteractionResult.SUCCESS;
 		});
 		FlammableBlockRegistry flames = FlammableBlockRegistry.getDefaultInstance();
-		for (Block log : List.of(LUNAR_LOG, LUNAR_WOOD, STRIPPED_LUNAR_LOG, STRIPPED_LUNAR_WOOD)) {
-			flames.add(log, LOG_BURN, LOG_SPREAD);
-		}
-		flames.add(LUNAR_PLANKS, PLANK_BURN, PLANK_SPREAD);
-		for (Block leaves : List.of(LUNAR_LEAVES, CYAN_LUNAR_LEAVES, PURPLE_LUNAR_LEAVES)) {
-			flames.add(leaves, LEAF_BURN, LEAF_SPREAD);
-		}
+		LOGS.forEach(log -> flames.add(log, LOG_BURN, LOG_SPREAD));
+		PLANKS.forEach(planks -> flames.add(planks, PLANK_BURN, PLANK_SPREAD));
+		LEAVES.forEach(leaves -> flames.add(leaves, LEAF_BURN, LEAF_SPREAD));
 
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(output -> BUILDING.forEach(output::accept));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output -> NATURE.forEach(output::accept));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> output.accept(ORB_OF_PROPHECY));
+	}
+
+	private static ResourceKey<Feature> tree(String name) {
+		return ResourceKey.create(Registries.FEATURE, JaymosKingdoms.id("starlight/" + name));
+	}
+
+	/** A wood's log, wood and their stripped kinds; returns the log. */
+	private static Block woodSet(String name, MapColor bark, MapColor stripped) {
+		Block log = block(name + "_log", RotatedPillarBlock::new, wood(bark), BUILDING);
+		Block wood = block(name + "_wood", RotatedPillarBlock::new, wood(bark), BUILDING);
+		Block strippedLog = block("stripped_" + name + "_log", RotatedPillarBlock::new, wood(stripped), BUILDING);
+		Block strippedWood = block("stripped_" + name + "_wood", RotatedPillarBlock::new, wood(stripped), BUILDING);
+		STRIPPED.put(log, strippedLog);
+		STRIPPED.put(wood, strippedWood);
+		LOGS.addAll(List.of(log, wood, strippedLog, strippedWood));
+		return log;
+	}
+
+	/** A wood's planks and everything made of them: stairs, slab, fence, gate, door, trapdoor, button and pressure plate. */
+	private static Block planks(String name, MapColor color) {
+		Block planks = block(name + "_planks", Block::new, planks(color), BUILDING);
+		PLANKS.add(planks);
+		PLANKS.add(block(name + "_stairs", p -> new StairBlock(planks.defaultBlockState(), p), planks(color), BUILDING));
+		PLANKS.add(block(name + "_slab", SlabBlock::new, planks(color), BUILDING));
+		PLANKS.add(block(name + "_fence", FenceBlock::new, planks(color), BUILDING));
+		PLANKS.add(block(name + "_fence_gate", p -> new FenceGateBlock(WoodType.OAK, p), planks(color).forceSolidOn(), BUILDING));
+		block(name + "_door", p -> new DoorBlock(BlockSetType.OAK, p), BlockBehaviour.Properties.of().mapColor(color).strength(DOOR_HARDNESS)
+			.sound(SoundType.WOOD).noOcclusion().pushReaction(PushReaction.POPPED), BUILDING, DoubleHighBlockItem::new);
+		block(name + "_trapdoor", p -> new TrapDoorBlock(BlockSetType.OAK, p), BlockBehaviour.Properties.of().mapColor(color)
+			.strength(DOOR_HARDNESS).sound(SoundType.WOOD).noOcclusion().isValidSpawn(Blocks::never), BUILDING);
+		block(name + "_button", p -> new ButtonBlock(BlockSetType.OAK, BUTTON_TICKS, p), BlockBehaviour.Properties.of().noCollision()
+			.strength(0.5F).sound(SoundType.WOOD).pushReaction(PushReaction.POPPED), BUILDING);
+		block(name + "_pressure_plate", p -> new PressurePlateBlock(BlockSetType.OAK, p), BlockBehaviour.Properties.of().mapColor(color)
+			.forceSolidOn().noCollision().strength(0.5F).sound(SoundType.WOOD).pushReaction(PushReaction.POPPED), BUILDING);
+		return planks;
+	}
+
+	private static BlockBehaviour.Properties planks(MapColor color) {
+		return wood(color).strength(2.0F, 3.0F);
+	}
+
+	private static Block leaves(String name, Function<BlockBehaviour.Properties, Block> make, MapColor color) {
+		Block leaves = block(name, make, leaves(color), NATURE);
+		LEAVES.add(leaves);
+		return leaves;
+	}
+
+	private static Block sapling(String name, ResourceKey<Feature> tree, ResourceKey<Feature> bigTree, MapColor color) {
+		return block(name, p -> new StarlightSaplingBlock(tree, bigTree, p), BlockBehaviour.Properties.of().mapColor(color).noCollision()
+			.randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.POPPED), NATURE);
 	}
 
 	private static ResourceKey<Block> key(String name) {
@@ -200,9 +275,14 @@ public final class Starlight {
 
 	private static <B extends Block> B block(String name, Function<BlockBehaviour.Properties, B> make, BlockBehaviour.Properties properties,
 		List<Item> tab) {
+		return block(name, make, properties, tab, BlockItem::new);
+	}
+
+	private static <B extends Block> B block(String name, Function<BlockBehaviour.Properties, B> make, BlockBehaviour.Properties properties,
+		List<Item> tab, BiFunction<Block, Item.Properties, Item> item) {
 		B block = Registry.register(BuiltInRegistries.BLOCK, key(name), make.apply(properties.setId(key(name))));
 		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id(name));
-		tab.add(Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(block, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix())));
+		tab.add(Registry.register(BuiltInRegistries.ITEM, itemKey, item.apply(block, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix())));
 		return block;
 	}
 
