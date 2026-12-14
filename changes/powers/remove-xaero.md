@@ -1,0 +1,6 @@
+# Xaero's Minimap and World Map leave the pack
+- **Maps**: Xaero's Minimap and Xaero's World Map are out of the pack (Andy: "remove xaeros, we will use our map for now and no in game minimap till antique atlas or embers"). There's no minimap on screen. The map is the character menu's Map page (Powers' MapScreen) and the journal's map page (Kingdoms' own map, its fallback without Xaero). The "Full map" and "World map" buttons that opened Xaero's World Map no longer show.
+- **Profiles**: the next build moves both Xaero jars out of your CurseForge profile (removedIdsFromProfile), so an old install doesn't keep them. The Deck server's mod list loses Xaero's World Map too.
+- **Left in place**: the Xaero hooks in Powers (the Aether band mixins) and Kingdoms (realms on the minimap, journal minimap, Cast Out empty map, character names on tracked players) are all optional and stay dormant; they only run if someone installs Xaero's themselves.
+- **Lost for now**: who holds which realm is no longer shown on any map (only Xaero's Minimap drew it); the Cast Out road's empty map only blanked Xaero's maps, so our own maps still show the land during it; player-made Xaero waypoints and its saved world map are no longer used.
+- Build not run here (Fabric's server is out of reach); the PR checks compile it. Not played.
