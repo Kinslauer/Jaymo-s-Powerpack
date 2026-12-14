@@ -102,6 +102,7 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.combat.tail.TailClash.init();
 		com.jaymospowers.combat.tail.TailPassives.init();
 		com.jaymospowers.combat.StringStances.init();
+		com.jaymospowers.combat.strings.Footings.init();
 		com.jaymospowers.combat.Vent.init();
 		com.jaymospowers.combat.HyperArmor.init();
 		com.jaymospowers.combat.WallBang.init();

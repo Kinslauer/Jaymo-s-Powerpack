@@ -243,20 +243,27 @@ public final class StringPicks {
 	}
 
 	private static void set(ServerPlayer player, String kind, int place, int attack) {
-		com.jaymospowers.combat.tail.TailMove tail = com.jaymospowers.combat.tail.TailMove.ofPick(attack);
-		if (tail != null) {
-			// a tail move: any of the strings a tailed fighter keeps, from those they know their tail can throw
-			if (place >= 0 && place < BLOWS && (kind.equals(TAIL) || kind.equals(ZFIGHTER) || kind.startsWith(FISTS)
-				|| player.getAttachedOrElse(HELD, Map.of()).containsKey(kind) || kind.equals(kind(player.getMainHandItem())))
-				&& com.jaymospowers.combat.tail.TailMoves.pickable(player).contains(tail)) {
-				put(player, kind, place, attack);
-			}
-			return;
-		}
-		if (place < 0 || place >= BLOWS || attack < DEFAULT || !allowed(player, kind, attack)) {
+		if (place < 0 || place >= BLOWS || !mayPick(player, kind, attack)) {
 			return;
 		}
 		put(player, kind, place, attack);
+	}
+
+	/**
+	 * Whether {@code player} may put {@code attack} in the string kept as {@code kind} ({@link #DEFAULT} where the string
+	 * is theirs to pick): a tail move in any string a tailed fighter keeps, once they know their tail can throw it; else
+	 * an attack, punch or move of that string they've learnt. Also checks the Footings stance's moves
+	 * ({@code combat.strings.Footings}).
+	 */
+	public static boolean mayPick(ServerPlayer player, String kind, int attack) {
+		com.jaymospowers.combat.tail.TailMove tail = com.jaymospowers.combat.tail.TailMove.ofPick(attack);
+		if (tail != null) {
+			// a tail move: any of the strings a tailed fighter keeps, from those they know their tail can throw
+			return (kind.equals(TAIL) || kind.equals(ZFIGHTER) || kind.startsWith(FISTS)
+				|| player.getAttachedOrElse(HELD, Map.of()).containsKey(kind) || kind.equals(kind(player.getMainHandItem())))
+				&& com.jaymospowers.combat.tail.TailMoves.pickable(player).contains(tail);
+		}
+		return attack >= DEFAULT && allowed(player, kind, attack);
 	}
 
 	private static void put(ServerPlayer player, String kind, int place, int attack) {
