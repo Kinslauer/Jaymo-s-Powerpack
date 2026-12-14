@@ -15369,3 +15369,54 @@ Built in CI; not played.
   from the start (Kingdoms' introductions), so he is never shown or greeted as a stranger to them.
 - Built; not played. Not checked: how far a real castle search reaches on the Deck world, or how long it takes there.
   The log lines `Demon master start: castle search ...` give the time of each try.
+
+## 0.34.58 (2026-12-14): bullet jump - spend the air jump to shoot off the ground (#3424)
+
+- **Bullet jump** (Andy: "players with a double jump should be able to consume the mid air jump to bullet jump off of
+  the ground for a quicker but shorter distance ... high agility characters with no double jump should get this too"):
+  jump, then press Jump again while still rising (the first 4 ticks off the ground, before any air jump takes a press),
+  or press Jump in a slide. The body shoots off the way you look, up, level or slanting down (never into the ground):
+  0.9 blocks a tick times Agility's factor (1.1x out of a slide), lift kept between 0.18 and 0.62, so it lands sooner
+  and shorter than a jump and a double jump. Costs 2 feathers (`BulletJump`, `BulletJumpClient`).
+- **It spends the air jump you would have had**, in this order: a power's (or the Draught of Mettle's), a Kingdoms
+  Sorcerer's, a core power's step, the gravitite set's, a cloud in a bottle's. That one stays spent till you touch down;
+  Wind keeps its other hops. With none of those, 60 Agility or more gives it for nothing (`BulletJump.source`).
+  `PowerJump`, `CoreMotion` (server) and `PowerJumpClient`, `CoreMotionClient`, `ArtifactBaublesClient`,
+  `AetherGearClient` (client) count it.
+- **The look**: a dart tipped along the launch with a quarter turn about its length, arms swept back, legs trailing,
+  knees tucking for the landing (`RunMovesPose`, move 17). The power's own air-jump burst goes off under the feet
+  (`PowerJump.burst`), else a small puff of air; a sweep and a breeze hop sound.
+- Built by PR checks only; not played. Not checked: how it feels next to the slide jump, the long jump and the air
+  combo's enemy step in play.
+
+## 0.34.59 (2026-12-14): movement picks - eight moves to go with the bullet jump (#3424)
+
+Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agility without an air jump and costs 2 feathers.
+- **Charged launch**: in a slide, hold Jump to charge (the slide stops slowing while you hold); let go to launch. A full
+  charge (12 ticks) goes 45% faster and 30% higher and costs 4 feathers instead of 2; a short tap is the plain launch.
+  Sparks while charging, a burst at full. Fixes the slide launch, which never fired before (`BulletJump`, `BulletJumpClient`,
+  `FreerunClient`, `ChargeJumpMixin`).
+- **Steep launch**: looking well up (past about 50 degrees), the launch's lift cap rises from 0.62 toward 0.95, so a
+  bullet jump can go nearly straight up (`BulletJump.launch`).
+- **Launch off a wall**: Jump on a wall (the kick off a wall run, or grabbing from a wall slide), then Jump again within
+  7 ticks to bullet jump off it, spending the air jump as usual (`BulletJumpClient.takes`).
+- **Wall-to-wall kick**: kicking off a wall toward a facing wall within 4 blocks turns you to it, and you can run the far
+  wall even if you ran it already this air, up to 8 switches, each within a second of the kick (`Freerun.switchRun`,
+  `FreerunClient.tryRunAcross`).
+- **Wall hang**: on a wall run or cling, or just off one, draw a bow, crossbow, spear or trident to stop and hang on the
+  wall for up to 3 seconds to aim, sinking slowly. 1 feather; once per wall face each time you're off the ground. Jump
+  kicks off as usual (`WallHang`, `FreerunClient.tickHang`).
+- **Aimed glide**: falling with a bow, crossbow, spear or trident drawn, you float down slowly for up to 1.5 seconds per
+  time in the air, keeping most of your speed. 1 feather every half second. Only for those who can bullet jump (an air
+  jump or 60 Agility) (`AimGlide`, `AimGlideClient`).
+- **Momentum roll**: after a bullet jump, the air roll (Sprint, with the Air Roll perk) works any time in the flight and
+  keeps all your speed instead of capping it; it ends a glide (`RunMovesClient.airRoll`).
+- **Landing slide**: hold Sneak as you come down from a jump at speed and you land straight into a slide; within 4
+  seconds of a bullet jump the server takes it without a run-up (`Slide.valid`, `FreerunClient.tryLandingSlide`).
+- Reason only, not in Vanilla+. Built by PR checks only; not played.
+
+## 0.34.60 (2026-12-14): spiders hide in bushes and leaves by day (#3427)
+
+- **Leaf spiders by day**: a spider out under the open sky in daylight now soon looks for cover and stays in it until dusk (or until a storm darkens the sky), instead of wandering about in the open. Before, a spider only went to hide on a rare roll at any hour and grew bored after a minute or two. At night it lurks and moves on as before, and hidden by day it still only fights back (`LeafSpiders`).
+- **Bushes count**: cover is now a canopy, a one-block leaf bush on the ground (small spiders fit in one), or a bush, firefly bush, fern, large fern, tall grass or dead bush, which a spider walks into. Spots are looked for a column at a time from the ground up, so a bush near by is found.
+- Built by the PR checks only; not played.

@@ -25374,3 +25374,16 @@ Built in CI; not played.
 
 - The Night Lich, Obsidilith and Nether Gauntlet defeat advancements now name their boss the way this game version reads it. Written the old way, they stopped the Deck's server loading its datapacks ("Unknown registry key ... loot_condition_type: jaymoskingdoms:obsidilith").
 - Written like The Graveyard's kill advancement, which loaded on the Deck. Built; no server was started here.
+
+## 0.20.61 (2026-12-14): bullet jump - a Sorcerer's jump can be spent on it (#3424)
+
+- A Sorcerer's air jump waits when Jaymo's Powers' bullet jump takes the press, and stays spent after a bullet jump
+  spent it, till the feet touch down (`SorcererJumpClient`, looked up by name).
+- Built by PR checks only; not played.
+
+## 0.20.62 (2026-12-14): spiders live in cobwebbed places (#3427)
+
+- **Web dwellers**: spiders now live where the webs are. Round each player, every 10 seconds or so, a dark spot with at least two cobwebs in it (a webbed storeroom, a mineshaft, a ruin's cellar) may bring out a spider in one of its webs, at least 10 blocks off and out of every player's sight. It keeps the game's spawn rules (dark enough for a monster, not on peaceful, not with mob spawning off) and its own caps: two spiders a nest, six round a player. They come and go as ordinary spiders do (`wild/WebDwellers`).
+- **At home in the web**: an idle spider with cobwebs within 8 blocks goes to one, walking in or climbing up into it from the floor under it, and clings there for one to two minutes before wandering off and coming back. A spider isn't caught in webs, so the web holds it up. In the dark it drops on a player who comes within 5 blocks; in daylight it only fights back, as before.
+- Webs are found through each chunk section's palette, so places without cobwebs cost nothing to check; one section is read a pass.
+- Built by the PR checks only; not played. Spawning, clinging and the climb into high webs alongside Stormie's Spiders climbing are untested in game.
