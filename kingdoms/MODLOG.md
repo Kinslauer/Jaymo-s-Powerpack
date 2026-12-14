@@ -25404,3 +25404,16 @@ Built in CI; not played.
   `[jaymoskingdoms/figure]`, after "Creator opened". For finding the grey box on the bare right leg; to come out once found.
 - FigureDrawLog, McaFigureDrawLogMixin (ModelFeatureRenderer.prepareModel), McaPartCubesAccessor.
 - Built; not played. Draws made outside prepareModel (single parts, custom geometry) are not logged.
+
+## 0.20.65 (2026-12-14): the Within - monks and boxing teachers teach it, others call it nonsense (#3429)
+
+- **Ask about the Within**: a new hail for monks, priors, recluses and boxing teachers. They teach you about the Within, which unlocks Go within on the meditation wheel. Other villagers asked about it call it nonsense.
+- **Muttering**: when you go within, a nearby villager who doesn't know of it may mutter that it's nonsense (once a day each).
+- Lore and tale text that named the Time Chamber now names the Within.
+- Classes: WithinTalk (new), Hails (ASK_WITHIN), JaymosKingdoms.
+- Built by the PR checks; not played.
+
+## 0.20.66 (2026-12-14): the Killing Cleave perk (#3430)
+
+- **Killing Cleave** (Strength, Combat Arts page): 1 rank, 2 points, level 24, under Charge (beside Bladestorm), so Executioner is on its path. Your held heavies don't flinch, break guards and posture, cut through blocks and knock foes flat; held to the end of the wind-up, or while you rage as a Brute, they hit twice; and a kill with one carries straight on into an execution for your weapon. The move itself is Powers' (`core.finisher.KillingCleave`).
+- Built; not played.
