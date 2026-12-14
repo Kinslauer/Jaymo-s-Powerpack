@@ -15480,3 +15480,9 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - **On screen**: no names. A small ring at the right edge of the screen (new HUD zone `edge`, movable on the HUD arrange screen) fades in when a move gets a point, fills to its share, with a faint figure inside posed as the move's blow lands (read from the move's own clip; a plain stance for moves with no readable clip), then fades out. Gold when learnt. Up to 3 at once.
 - Kingdoms' Watching (forms and boxing styles learnt by watching) now counts in this same ledger when Powers is here.
 - Built by the PR checks; not played.
+
+## 0.34.67 (2026-12-14): Getting back up when wounded (#3435)
+
+- On the ground, you push up on your forearms, draw your knees under you and plant one foot to stand. Your first-person view follows the rise (`CrawlPose`).
+- Against a wall, you pull your heels in one at a time, slip a little and brace a hand on the wall for the final push (`WallSit`, `WallSitArms`). Recovery takes the same amount of time.
+- Built locally and checked the joint angles. In-game visuals and performance remain untested.
