@@ -133,6 +133,16 @@ public final class BetterCombatClash {
 	}
 
 	/**
+	 * How many of {@link #attacks} are the weapon's own Better Combat attacks, the ones its default string throws (the rest
+	 * are Fiery's swings and the Hellish Quart cuts, offered after them as picks, and learnt first: {@code combat.Learning}).
+	 * Either side.
+	 */
+	public static int own(ItemStack stack) {
+		int all = attacks(stack).size();
+		return all == 0 ? 0 : Math.max(0, all - fiery(stack).size());
+	}
+
+	/**
 	 * Plays Better Combat's {@code animation} (two-handed) on {@code player} as a blow landing in {@code impact} ticks, for
 	 * everyone watching and for the swinger themselves (whose client may leave it out where its own first-person draw
 	 * stands in: {@code client.compat.BetterCombatClashClient}). For our own sets whose weapon Better Combat doesn't know,
@@ -197,6 +207,9 @@ public final class BetterCombatClash {
 			if (attacks == null || attacks.length == 0) {
 				return null;
 			}
+			// (the Within) the blow under way, for those learning moves by seeing and stopping them (com.jaymospowers.combat.Learning):
+			// one of the weapon's own unless it's one of the picked swings below
+			com.jaymospowers.combat.Learning.swung(player, null, blow.fourth(), blow.impact(), 0);
 			// (2026-12-12) a blow thrown out of a bind, after a guard turned the last one: the manuals' answer for the weapon
 			// (com.jaymospowers.combat.Bind), drawn whole-body, landing a little harder
 			String technique = com.jaymospowers.combat.Bind.take(player);
@@ -254,6 +267,7 @@ public final class BetterCombatClash {
 				// one of Fiery's swings, at its own pace: its blow comes through as Combo Clash's lands
 				Fiery extra = extras.get(picked - attacks.length);
 				int impact = Math.max(1, blow.impact());
+				com.jaymospowers.combat.Learning.swung(player, JaymosPowers.MOD_ID + ":" + extra.clip(), blow.fourth(), impact, extra.peak());
 				float upswing = net.minecraft.util.Mth.clamp(extra.peak() / extra.length(), 0.1F, 0.9F);
 				send(player, JaymosPowers.MOD_ID + ":" + extra.clip(), attributes.isTwoHanded(), false, impact / upswing, upswing, impact,
 					BetterCombatWeapons.reach(player, held));

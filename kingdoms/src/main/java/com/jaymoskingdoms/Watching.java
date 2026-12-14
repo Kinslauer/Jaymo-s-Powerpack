@@ -30,6 +30,13 @@ import org.jspecify.annotations.Nullable;
  * on. Each move's count is kept (saved, kept through death) until it's learned. A boxing style that can't be learned yet
  * (Powers teaches one style at a time: the one you box in has to be mastered first) waits at the full count, and comes with
  * the next one seen once it can. Nothing is said before then; the lesson itself is told as a teacher's is.
+ * <p>
+ * (The Within, Andy's picks of 2026-12-14: "tie all Reason combat learning into one") With Jaymo's Powers here, these
+ * moves are learnt in Powers' one ledger for every move ({@code combat.Learning}), on its points: seeing one land counts,
+ * and so does blocking it, and stopping it (a parry, a dodge) counts double, about six to learn it. A form's move is told
+ * to it as it starts ({@link #throwing}) so a stop of it counts, and as it lands ({@link #sawForm}); this class teaches
+ * what's learnt there ({@link #register}). Its ring and silhouette show at the edge of the screen, with no name. Without
+ * Powers, the old count of sightings here still teaches.
  */
 public final class Watching {
 	/** Sightings that teach a move; how near (blocks) the one watching must be. */
@@ -43,6 +50,31 @@ public final class Watching {
 		builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, Codec.INT)).copyOnDeath());
 
 	private Watching() {
+	}
+
+	/**
+	 * With Powers: hands its move learning the teachers of forms and boxing styles, and which weapons are of a school a
+	 * player joined (for learning a school's moves by using its weapons).
+	 */
+	public static void register() {
+		PowersCompat.learningTeachers(
+			(player, id) -> learn(player, true, id), (player, id) -> Forms.knows(player, id),
+			(player, id) -> learn(player, false, id), PowersCompat::boxingKnown,
+			(player, stack) -> {
+				for (com.jaymoskingdoms.forms.Schools.School school : com.jaymoskingdoms.forms.Schools.joined(player)) {
+					if (school.family().holds(stack)) {
+						return true;
+					}
+				}
+				return false;
+			});
+	}
+
+	/** {@code doer} starts a move of the form {@code formId}: with Powers, a block, parry or dodge of its blow counts toward it. */
+	public static void throwing(LivingEntity doer, String formId) {
+		if (Forms.get(formId) != null) {
+			PowersCompat.learnThrown(doer, "form:" + formId, 0);
+		}
 	}
 
 	/** A form landed by {@code doer} (on {@code on}, if one): everyone watching counts it. */
@@ -93,6 +125,11 @@ public final class Watching {
 	}
 
 	private static void saw(ServerLevel level, LivingEntity doer, @Nullable LivingEntity on, String move) {
+		if (PowersCompat.learning()) {
+			// (the Within) counted with every other move, in Powers' one ledger
+			PowersCompat.learnLanded(doer, on, move);
+			return;
+		}
 		for (ServerPlayer player : level.players()) {
 			if (player != doer && sees(player, doer, on)) {
 				count(player, move);

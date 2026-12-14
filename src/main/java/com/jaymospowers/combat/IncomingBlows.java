@@ -108,7 +108,12 @@ public final class IncomingBlows {
 	 */
 	public static void blocked(LivingEntity victim, DamageSource source, float damage, float blocked) {
 		if (damage > 0.0F && blocked > 0.0F) {
-			met(victim, source.getEntity(), blocked <= damage * PAST_SHARE ? PAST : BLOCKED);
+			boolean past = blocked <= damage * PAST_SHARE;
+			met(victim, source.getEntity(), past ? PAST : BLOCKED);
+			if (!past) {
+				// (the Within) a blocked blow is a step toward learning it
+				Learning.guarded(victim, source.getEntity());
+			}
 		}
 	}
 

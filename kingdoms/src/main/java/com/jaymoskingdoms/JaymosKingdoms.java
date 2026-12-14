@@ -506,6 +506,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("two strangers attachment: {}", TwoStrangers.PACT);
 		LOGGER.debug("moments seen attachment: {}", Moments.SEEN);
 		LOGGER.debug("moves watched attachment: {}", Watching.SEEN);
+		// (the Within) with Powers, moves seen are learnt in its one ledger; this hands it the teachers of forms and boxing
+		Watching.register();
 		LOGGER.debug("named gear attachment: {}", NamedGear.KNOWN);
 		HeartPops.register();
 		Customs.register();
