@@ -1,0 +1,493 @@
+{
+ "title": "Ability: Z Fighter (ki)",
+ "kind": "ability",
+ "power": "zfighter",
+ "moves": [
+  {
+   "name": "Bare-hand string (17 martial moves)",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "launch",
+    "floor",
+    "drive",
+    "trip",
+    "hook"
+   ],
+   "id": "clash_set_moves",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
+   "own": [
+    "trip",
+    "hook",
+    "launch",
+    "floor"
+   ],
+   "place": "slot"
+  },
+  {
+   "name": "Dash kick",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "flying_double_kick_dash",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
+   "place": "slot"
+  },
+  {
+   "name": "Ki blast",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "ki_blast",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Ki barrage",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ki_barrage",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Ki disc",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger",
+    "execute"
+   ],
+   "id": "ki_disc",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterDisc.java",
+   "place": "landed"
+  },
+  {
+   "name": "Homing volley",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "homing_volley",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Solar flash",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "solar_flash",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Ring of orbs",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "ring_of_orbs",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterArts.java",
+   "place": "landed"
+  },
+  {
+   "name": "Rising dome",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "launch"
+   ],
+   "id": "rising_dome",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterArts.java",
+   "own": [
+    "launch"
+   ],
+   "place": "landed"
+  },
+  {
+   "name": "Ki rain",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "ki_rain",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterArts.java",
+   "place": "landed"
+  },
+  {
+   "name": "Rage scream",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "rage_scream",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterArts.java",
+   "place": "landed"
+  },
+  {
+   "name": "Ki thunderclap",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "ducking"
+   ],
+   "hits": [],
+   "id": "thunderclap_ki",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterArts.java",
+   "place": "landed"
+  },
+  {
+   "name": "Aerial charge",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [
+    "armoured",
+    "hopping"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "aerial_charge",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterArts.java",
+   "place": "landed"
+  },
+  {
+   "name": "Dragon rush",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "dragon_rush",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterRush.java",
+   "place": "landed"
+  },
+  {
+   "name": "Pack fang",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "bleed"
+   ],
+   "id": "pack_fang",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterRush.java",
+   "place": "landed"
+  },
+  {
+   "name": "Hammerlock",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "hook"
+   ],
+   "id": "hammerlock",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterRush.java",
+   "place": "landed"
+  },
+  {
+   "name": "Skyward chase",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "launch"
+   ],
+   "id": "skyward_chase",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterRush.java",
+   "own": [
+    "launch"
+   ],
+   "place": "landed"
+  },
+  {
+   "name": "Rift fist",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "rift_fist",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Sticky bind",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "sticky_bind",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Ki weapon",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "ki_weapon",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Sword technique",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "sword_technique",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterSwordTechnique.java",
+   "place": "slot"
+  },
+  {
+   "name": "Ki wave (charged beam)",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [
+    "armoured"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "ki_wave",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterWaveBeam.java",
+   "place": "landed"
+  },
+  {
+   "name": "Ki bomb",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture"
+   ],
+   "id": "ki_bomb",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Drill beam",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "drill_beam",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Triangle cannon",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "triangle_cannon",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Nova sphere",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "nova_sphere",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Eye beams",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "eye_beams",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Great breath",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "great_breath",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Twin discs",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "twin_discs",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterTwinDiscs.java",
+   "place": "landed"
+  },
+  {
+   "name": "Ring beam",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "ring_beam",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Purging beam",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "purging_beam",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Self-destruct",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "self_destruct",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Flash step",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "launch",
+    "daze"
+   ],
+   "id": "flash_step",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterPower.java",
+   "own": [
+    "launch"
+   ],
+   "place": "landed"
+  },
+  {
+   "name": "Stretch grab",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "spoil",
+    "hook"
+   ],
+   "id": "stretch_grab",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterReel.java",
+   "own": [
+    "spoil"
+   ],
+   "place": "landed"
+  },
+  {
+   "name": "Spirit bomb",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture"
+   ],
+   "id": "spirit_bomb",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterPower.java",
+   "place": "none"
+  },
+  {
+   "name": "Legendary heart moves (Cone Burst, Blast Dash, Recoil, Shell Beam, Charged Throw, Ground Crack, Drill)",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [
+    "armoured"
+   ],
+   "hits": [
+    "drive",
+    "floor"
+   ],
+   "id": "legend_moves",
+   "source": [
+    "src/main/java/com/jaymospowers/power/zfighter/ZFighterLegendHeart.java",
+    "src/main/java/com/jaymospowers/power/zfighter/ZFighterLegendMoves.java"
+   ],
+   "place": "landed"
+  },
+  {
+   "name": "Great Ape moves (roar, boulder, stomp, mouth beam, leap smash)",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [
+    "hopping"
+   ],
+   "hits": [
+    "posture",
+    "guard"
+   ],
+   "id": "great_ape_moves",
+   "source": [
+    "src/main/java/com/jaymospowers/power/zfighter/ApeMoves.java",
+    "src/main/java/com/jaymospowers/power/zfighter/ApeClash.java"
+   ],
+   "place": "landed"
+  }
+ ]
+}

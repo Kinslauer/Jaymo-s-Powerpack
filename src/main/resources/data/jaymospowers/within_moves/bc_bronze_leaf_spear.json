@@ -1,0 +1,51 @@
+{
+ "title": "Spear (Better Combat attacks)",
+ "kind": "melee",
+ "about": "Better Combat category 'spear' (one-handed, reach bonus 1.0). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 3. After these, picks go on to the extras group 'fiery_rapier'. Items: bronze_leaf_spear, leaf_spear. Picks are saved per category, and other groups share 'spear' with a different attack list, so a saved pick number means a different attack on them.",
+ "animations": [
+  "bettercombat:one_handed_stab",
+  "bettercombat:one_handed_stab",
+  "bettercombat:one_handed_stab"
+ ],
+ "moves": [
+  {
+   "name": "Thrust",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "bleed"
+   ],
+   "id": "bettercombat:one_handed_stab#1",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/bronze_leaf_spear.json"
+  },
+  {
+   "name": "Thrust",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "bleed"
+   ],
+   "id": "bettercombat:one_handed_stab#2",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/bronze_leaf_spear.json"
+  },
+  {
+   "name": "Thrust",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "bleed"
+   ],
+   "id": "bettercombat:one_handed_stab#3",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/bronze_leaf_spear.json"
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "title": "Ability: Xenoform: Croaker",
+ "kind": "ability",
+ "power": "xenoform:croaker",
+ "moves": [
+  {
+   "name": "Tongue",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard"
+   ],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Croaker.java",
+   "place": "landed"
+  },
+  {
+   "name": "Croak",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Croaker.java",
+   "place": "landed"
+  },
+  {
+   "name": "Bog King",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Croaker.java",
+   "place": "none"
+  }
+ ]
+}

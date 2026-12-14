@@ -183,6 +183,7 @@ public final class ZFighterSwordTechnique {
 			} else {
 				CLASH_BURST.remove(id);
 			}
+			com.jaymospowers.combat.moves.MoveData.thrown(player, "power_strings", blow.fourth() ? 16 : 15);
 			ServerLevel level = player.level();
 			ZFighterPower.Live live = ZFighterPower.live(player);
 			Vec3 look = LockOn.aim(player);

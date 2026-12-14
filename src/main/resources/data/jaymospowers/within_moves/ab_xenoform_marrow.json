@@ -1,0 +1,59 @@
+{
+ "title": "Ability: Xenoform: Marrow",
+ "kind": "ability",
+ "power": "xenoform:marrow",
+ "moves": [
+  {
+   "name": "Bone Spikes",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive",
+    "bleed"
+   ],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Marrow.java",
+   "place": "landed"
+  },
+  {
+   "name": "Rib Throw",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "sidestep"
+   ],
+   "hits": [
+    "opening"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Marrow.java",
+   "place": "landed"
+  },
+  {
+   "name": "Bone Shield",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Marrow.java",
+   "place": "landed"
+  },
+  {
+   "name": "Ossuary",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard"
+   ],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Marrow.java",
+   "place": "none"
+  }
+ ]
+}

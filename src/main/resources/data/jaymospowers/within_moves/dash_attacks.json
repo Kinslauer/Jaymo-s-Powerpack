@@ -1,0 +1,110 @@
+{
+ "title": "Dash attacks (blow out of a forward dash)",
+ "kind": "melee",
+ "about": "A blow thrown just after an Alt forward dash on the ground carries you into the foe, by weapon kind. In the string it is Combo Clash's lunge.",
+ "moves": [
+  {
+   "name": "Dash thrust",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [],
+   "id": "DashAttack thrust",
+   "source": "src/main/java/com/jaymospowers/combat/DashAttack.java"
+  },
+  {
+   "name": "Dash cut",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "DashAttack cut",
+   "source": "src/main/java/com/jaymospowers/combat/DashAttack.java"
+  },
+  {
+   "name": "Dash spin",
+   "speed": "medium",
+   "footing": "turn",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "DashAttack spin",
+   "source": "src/main/java/com/jaymospowers/combat/DashAttack.java"
+  },
+  {
+   "name": "Shoulder charge",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "armoured"
+   ],
+   "hits": [
+    "stagger",
+    "drive"
+   ],
+   "id": "DashAttack shoulder",
+   "source": "src/main/java/com/jaymospowers/combat/DashAttack.java",
+   "own": [
+    "drive",
+    "stagger"
+   ]
+  },
+  {
+   "name": "Gravity shoulder",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "armoured"
+   ],
+   "hits": [
+    "floor",
+    "drive"
+   ],
+   "id": "GravityShoulder",
+   "source": "src/main/java/com/jaymospowers/power/gravity/GravityShoulder.java",
+   "own": [
+    "floor"
+   ]
+  },
+  {
+   "name": "Ebb thrust",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [],
+   "id": "DashAttack ebb thrust",
+   "source": "src/main/java/com/jaymospowers/combat/DashAttack.java"
+  },
+  {
+   "name": "Rift lunge",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [],
+   "id": "DashAttack rift lunge",
+   "source": "src/main/java/com/jaymospowers/combat/DashAttack.java"
+  },
+  {
+   "name": "Afterimage dash flurry",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ChronoDashFlurry",
+   "source": "src/main/java/com/jaymospowers/power/chrono/ChronoDashFlurry.java"
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "title": "War scythe (Better Combat attacks)",
+ "kind": "melee",
+ "about": "Better Combat category 'scythe' (two-handed, reach bonus 0.5). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 3. After these, picks go on to the extras group 'fiery_greatsword'. Items: combo_war_scythe, diamond_war_scythe, golden_war_scythe, gravelight, hornscythe, iron_war_scythe, netherite_war_scythe, stone_war_scythe, tinker_scythe, wooden_war_scythe.",
+ "animations": [
+  "bettercombat:two_handed_slash_horizontal_right",
+  "bettercombat:two_handed_slash_horizontal_left",
+  "jaymospowers:polearm_whirl",
+  "jaymospowers:overhead_chop"
+ ],
+ "moves": [
+  {
+   "name": "Wide two-hand sweep from the right",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "trip",
+    "bleed"
+   ],
+   "id": "bettercombat:two_handed_slash_horizontal_right#1",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_war_scythe.json"
+  },
+  {
+   "name": "Wide two-hand sweep from the left",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "trip",
+    "bleed"
+   ],
+   "id": "bettercombat:two_handed_slash_horizontal_left#2",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_war_scythe.json"
+  },
+  {
+   "name": "Pole whirl",
+   "speed": "heavy",
+   "footing": "turn",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "drive",
+    "bleed"
+   ],
+   "id": "jaymospowers:polearm_whirl#3",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_war_scythe.json"
+  },
+  {
+   "name": "Overhead chop",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "stagger"
+   ],
+   "id": "jaymospowers:overhead_chop#4",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_war_scythe.json"
+  }
+ ]
+}

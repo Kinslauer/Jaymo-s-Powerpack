@@ -1,0 +1,59 @@
+{
+ "title": "Ability: Xenoform: Asterion",
+ "kind": "ability",
+ "power": "xenoform:asterion",
+ "moves": [
+  {
+   "name": "Charge",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "drive"
+   ],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Asterion.java",
+   "place": "landed"
+  },
+  {
+   "name": "Roar",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive",
+    "daze"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Asterion.java",
+   "place": "landed"
+  },
+  {
+   "name": "Slam",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Asterion.java",
+   "place": "landed"
+  },
+  {
+   "name": "Labyrinth",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Asterion.java",
+   "place": "none"
+  }
+ ]
+}

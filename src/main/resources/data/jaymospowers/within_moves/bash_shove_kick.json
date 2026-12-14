@@ -1,0 +1,136 @@
+{
+ "title": "Bash, shove, kick, beat and grab",
+ "kind": "melee",
+ "about": "Guard-key (F) moves for everyone. Any of shove/bash/kick landing mid-attack stuns 20 ticks; a charged bash/push in the foe's wind-up knocks down 40 ticks.",
+ "moves": [
+  {
+   "name": "Pommel shove",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "daze",
+    "guard",
+    "spoil"
+   ],
+   "id": "Shove pommel",
+   "source": "src/main/java/com/jaymospowers/combat/Shove.java",
+   "own": [
+    "guard",
+    "spoil"
+   ]
+  },
+  {
+   "name": "Two-hand push",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "daze",
+    "guard",
+    "spoil"
+   ],
+   "id": "Shove push",
+   "source": "src/main/java/com/jaymospowers/combat/Shove.java",
+   "own": [
+    "guard",
+    "spoil"
+   ]
+  },
+  {
+   "name": "Shoulder shove",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "daze",
+    "guard",
+    "spoil"
+   ],
+   "id": "Shove shoulder",
+   "source": "src/main/java/com/jaymospowers/combat/Shove.java",
+   "own": [
+    "guard",
+    "spoil"
+   ]
+  },
+  {
+   "name": "Charged bash / push",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "floor",
+    "guard"
+   ],
+   "id": "Bash charged",
+   "source": "src/main/java/com/jaymospowers/combat/Bash.java",
+   "own": [
+    "guard",
+    "stagger",
+    "floor"
+   ]
+  },
+  {
+   "name": "Front kick",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "daze",
+    "spoil",
+    "drive"
+   ],
+   "id": "Bash kick",
+   "source": "src/main/java/com/jaymospowers/combat/Bash.java",
+   "own": [
+    "spoil"
+   ]
+  },
+  {
+   "name": "Beat the blade aside",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "Beat",
+   "source": "src/main/java/com/jaymospowers/combat/Beat.java"
+  },
+  {
+   "name": "Hand check",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "Beat hand check",
+   "source": "src/main/java/com/jaymospowers/combat/Beat.java"
+  },
+  {
+   "name": "Grab (grapple)",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "hook"
+   ],
+   "id": "Seize",
+   "source": "src/main/java/com/jaymospowers/combat/Seize.java"
+  },
+  {
+   "name": "Shield bash",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "ShieldBang bash",
+   "source": "src/main/java/com/jaymospowers/combat/ShieldBang.java"
+  }
+ ]
+}

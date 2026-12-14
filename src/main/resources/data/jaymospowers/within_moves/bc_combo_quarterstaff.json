@@ -1,0 +1,82 @@
+{
+ "title": "Quarterstaff (Better Combat attacks)",
+ "kind": "melee",
+ "about": "Better Combat category 'battlestaff' (two-handed, reach bonus 0.5). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 5. After these, picks go on to the extras group 'fiery_greatsword'. Items: combo_quarterstaff, iron_quarterstaff, telescoping_staff, twinblade, wooden_quarterstaff.",
+ "animations": [
+  "jaymospowers:staff_twirl_front",
+  "bettercombat:two_handed_slash_horizontal_left",
+  "jaymospowers:staff_whirlwind",
+  "bettercombat:two_handed_stab_right",
+  "jaymospowers:staff_twirl_overhead"
+ ],
+ "moves": [
+  {
+   "name": "Front twirl",
+   "speed": "quick",
+   "footing": "turn",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "drive",
+    "bleed"
+   ],
+   "id": "jaymospowers:staff_twirl_front#1",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_quarterstaff.json"
+  },
+  {
+   "name": "Wide two-hand sweep from the left",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "trip",
+    "bleed"
+   ],
+   "id": "bettercombat:two_handed_slash_horizontal_left#2",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_quarterstaff.json"
+  },
+  {
+   "name": "Staff whirlwind",
+   "speed": "medium",
+   "footing": "turn",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "drive",
+    "bleed"
+   ],
+   "id": "jaymospowers:staff_whirlwind#3",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_quarterstaff.json"
+  },
+  {
+   "name": "Two-hand thrust (right)",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "bleed"
+   ],
+   "id": "bettercombat:two_handed_stab_right#4",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_quarterstaff.json"
+  },
+  {
+   "name": "Overhead twirl strike",
+   "speed": "heavy",
+   "footing": "turn",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "drive"
+   ],
+   "id": "jaymospowers:staff_twirl_overhead#5",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_quarterstaff.json"
+  }
+ ]
+}

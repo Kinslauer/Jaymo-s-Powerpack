@@ -1,0 +1,57 @@
+{
+ "title": "Ability: Xenoform: Wisp",
+ "kind": "ability",
+ "power": "xenoform:wisp",
+ "moves": [
+  {
+   "name": "Phase",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "hopping"
+   ],
+   "hits": [],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Wisp.java",
+   "place": "landed"
+  },
+  {
+   "name": "Shroud",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "sidestep"
+   ],
+   "hits": [
+    "opening"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Wisp.java",
+   "place": "landed"
+  },
+  {
+   "name": "Dread Wail",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Wisp.java",
+   "place": "landed"
+  },
+  {
+   "name": "Float",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "hopping"
+   ],
+   "hits": [],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Wisp.java",
+   "place": "landed"
+  }
+ ]
+}

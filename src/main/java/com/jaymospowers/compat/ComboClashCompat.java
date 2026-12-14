@@ -1190,6 +1190,8 @@ public final class ComboClashCompat {
 	/** Combo Clash's damage for {@code player}'s blow {@code variant} on {@code target}, as our move sets change it. */
 	private static float damage(ServerPlayer player, LivingEntity target, int variant, float damage) {
 		ClashMoveSet owner = owner(player);
+		// (the Within: what the foe was doing as the blow came, for a stopping move's, combat.moves.MoveEffects)
+		com.jaymospowers.combat.moves.MoveEffects.aimed(player, target);
 		return owner == null ? damage : owner.damage(player, target, variant, damage, held(player));
 	}
 
@@ -1367,6 +1369,8 @@ public final class ComboClashCompat {
 		startingLaunch = asked != null && player.level().getGameTime() - asked <= LAUNCH_ASK_WAIT && mayLaunch(player);
 		SWINGS.remove(id);
 		OWNERS.remove(id);
+		// (the Within: whichever set throws this blow says which move it is, combat.moves.MoveData)
+		com.jaymospowers.combat.moves.MoveData.clear(player);
 		player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
 		Long jumped = JUMP_FINISHER.get(id);
 		boolean fourth = startingVariant >= FOURTH;
@@ -1868,13 +1872,15 @@ public final class ComboClashCompat {
 		ClashMoveSet owner = owner(player);
 		// a set's own lift (a held dragon fist's, a knee's) carries a staggered foe up still (Andy: "it should still do that")
 		double setLift = -1.0;
+		double liftBefore = knockSoFar(target).y;
 		if (owner != null) {
-			double before = knockSoFar(target).y;
 			owner.landed(player, target, variant, damage);
-			double after = knockSoFar(target).y;
-			if (after > before + 1.0E-4 && after > 0.0) {
-				setLift = after;
-			}
+		}
+		// (the Within: the effects built into the move that landed, combat.moves.MoveEffects; a launch lifts as a set's does)
+		com.jaymospowers.combat.moves.MoveEffects.landed(player, target, damage);
+		double liftAfter = knockSoFar(target).y;
+		if (liftAfter > liftBefore + 1.0E-4 && liftAfter > 0.0) {
+			setLift = liftAfter;
 		}
 		JUMP_FINISHER.remove(player.getUUID());
 		if (launching(player) && target != player) {

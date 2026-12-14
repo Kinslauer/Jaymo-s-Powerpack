@@ -1,0 +1,73 @@
+{
+ "title": "Ability: Nanite body",
+ "kind": "ability",
+ "power": "nanite",
+ "moves": [
+  {
+   "name": "Long punch",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "long_punch",
+   "source": [
+    "src/main/java/com/jaymospowers/power/nanite/form/PunchRules.java",
+    "src/main/java/com/jaymospowers/power/nanite/server/NanoPunch.java"
+   ],
+   "own": [
+    "drive"
+   ],
+   "place": "none"
+  },
+  {
+   "name": "Nanite barrage",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "nano_barrage",
+   "source": [
+    "src/main/java/com/jaymospowers/power/nanite/form/PunchRules.java",
+    "src/main/java/com/jaymospowers/power/nanite/server/NanoPunch.java"
+   ],
+   "place": "none"
+  },
+  {
+   "name": "Kinetic blast",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "kinetic_blast",
+   "source": [
+    "src/main/java/com/jaymospowers/power/nanite/form/KineticRules.java",
+    "src/main/java/com/jaymospowers/power/nanite/server/NanoServer.java"
+   ],
+   "place": "none"
+  },
+  {
+   "name": "Superhero landing",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "launch",
+    "drive",
+    "floor"
+   ],
+   "id": "hero_landing",
+   "source": "src/main/java/com/jaymospowers/power/nanite/form/LandingRules.java",
+   "own": [
+    "drive",
+    "launch"
+   ],
+   "place": "none"
+  }
+ ]
+}

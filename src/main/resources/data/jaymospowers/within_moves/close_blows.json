@@ -1,0 +1,53 @@
+{
+ "title": "Close blows (foe inside arm's length)",
+ "kind": "melee",
+ "about": "Any weapon string (not fists or claws), blows 1-3 only, foe within 0.8 of you: replaces the swing. Knee on blow 1, elbow on 2, pommel on 3. Reach 2.",
+ "moves": [
+  {
+   "name": "Knee",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "daze",
+    "launch"
+   ],
+   "id": "CloseBlows.KNEE knee_strike",
+   "source": "src/main/java/com/jaymospowers/combat/CloseBlows.java",
+   "own": [
+    "daze"
+   ]
+  },
+  {
+   "name": "Elbow",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "drive",
+    "daze"
+   ],
+   "id": "CloseBlows.ELBOW elbow_strike",
+   "source": "src/main/java/com/jaymospowers/combat/CloseBlows.java",
+   "own": [
+    "drive"
+   ]
+  },
+  {
+   "name": "Pommel strike",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "daze",
+    "drive"
+   ],
+   "id": "CloseBlows.POMMEL pommel_strike",
+   "source": "src/main/java/com/jaymospowers/combat/CloseBlows.java",
+   "own": [
+    "drive",
+    "daze"
+   ]
+  }
+ ]
+}

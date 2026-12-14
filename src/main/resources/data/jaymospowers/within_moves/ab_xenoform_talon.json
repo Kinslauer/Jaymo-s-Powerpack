@@ -1,0 +1,44 @@
+{
+ "title": "Ability: Xenoform: Talon",
+ "kind": "ability",
+ "power": "xenoform:talon",
+ "moves": [
+  {
+   "name": "Stoop",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "hopping"
+   ],
+   "hits": [],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Talon.java",
+   "place": "landed"
+  },
+  {
+   "name": "Drop",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Talon.java",
+   "place": "landed"
+  },
+  {
+   "name": "Sky Tyrant",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Talon.java",
+   "place": "none"
+  }
+ ]
+}

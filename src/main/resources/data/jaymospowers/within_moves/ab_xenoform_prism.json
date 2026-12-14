@@ -1,0 +1,32 @@
+{
+ "title": "Ability: Xenoform: Prism",
+ "kind": "ability",
+ "power": "xenoform:prism",
+ "moves": [
+  {
+   "name": "Reflect",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Prism.java",
+   "place": "landed"
+  },
+  {
+   "name": "Spike Field",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive",
+    "bleed"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Prism.java",
+   "place": "landed"
+  }
+ ]
+}

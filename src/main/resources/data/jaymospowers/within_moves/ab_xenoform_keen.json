@@ -1,0 +1,44 @@
+{
+ "title": "Ability: Xenoform: Keen",
+ "kind": "ability",
+ "power": "xenoform:keen",
+ "moves": [
+  {
+   "name": "Screech",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Keen.java",
+   "place": "landed"
+  },
+  {
+   "name": "Drain",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "bleed",
+    "wind"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Keen.java",
+   "place": "landed"
+  },
+  {
+   "name": "Nightwing",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Keen.java",
+   "place": "none"
+  }
+ ]
+}

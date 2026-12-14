@@ -1,0 +1,31 @@
+{
+ "title": "Ability: Xenoform: Rivet",
+ "kind": "ability",
+ "power": "xenoform:rivet",
+ "moves": [
+  {
+   "name": "Lash",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "hook"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Rivet.java",
+   "place": "landed"
+  },
+  {
+   "name": "Ride",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Rivet.java",
+   "place": "landed"
+  }
+ ]
+}

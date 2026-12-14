@@ -1,0 +1,49 @@
+{
+ "title": "Ability: Xenoform: Bulwark",
+ "kind": "ability",
+ "power": "xenoform:bulwark",
+ "moves": [
+  {
+   "name": "Ground Clap",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive",
+    "floor"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Bulwark.java",
+   "place": "landed"
+  },
+  {
+   "name": "Grab",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "hook"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Bulwark.java",
+   "place": "landed"
+  },
+  {
+   "name": "Leap Slam",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "hopping"
+   ],
+   "hits": [
+    "posture",
+    "guard"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Bulwark.java",
+   "place": "landed"
+  }
+ ]
+}

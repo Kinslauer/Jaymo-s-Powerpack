@@ -1,0 +1,108 @@
+{
+ "title": "Held heavy, launcher and air combo",
+ "kind": "melee",
+ "about": "Combo Clash's held (red) blow and our air game, on top of whatever blow the string throws.",
+ "moves": [
+  {
+   "name": "Heavy (held) blow",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "floor",
+    "spoil"
+   ],
+   "id": "Combo Clash held blow",
+   "source": "src/main/java/com/jaymospowers/compat/ComboClashCompat.java",
+   "own": [
+    "stagger",
+    "spoil"
+   ]
+  },
+  {
+   "name": "Launcher",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "launch",
+    "floor"
+   ],
+   "id": "launcher_<kind>",
+   "source": "src/main/java/com/jaymospowers/combat/Launchers.java",
+   "own": [
+    "launch"
+   ]
+  },
+  {
+   "name": "Juggle",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "launch"
+   ],
+   "id": "AirCombo juggle",
+   "source": "src/main/java/com/jaymospowers/mortal/AirCombo.java",
+   "own": [
+    "launch"
+   ]
+  },
+  {
+   "name": "Air slam",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "floor",
+    "posture",
+    "guard"
+   ],
+   "id": "AirCombo slam",
+   "source": "src/main/java/com/jaymospowers/mortal/AirCombo.java",
+   "own": [
+    "floor"
+   ]
+  },
+  {
+   "name": "Enemy step",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "AirCombo enemy step",
+   "source": "src/main/java/com/jaymospowers/mortal/AirCombo.java",
+   "own": [
+    "stagger"
+   ]
+  },
+  {
+   "name": "Step off a head",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "AirCombo ground step",
+   "source": "src/main/java/com/jaymospowers/mortal/AirCombo.java"
+  },
+  {
+   "name": "Heavy ride-down",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "floor"
+   ],
+   "id": "AirCombo heavy step",
+   "source": "src/main/java/com/jaymospowers/mortal/AirCombo.java",
+   "own": [
+    "floor"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "title": "Ability: Heritage blood moves",
+ "kind": "ability",
+ "power": "heritage",
+ "moves": [
+  {
+   "name": "Frost beam",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive",
+    "stagger",
+    "spoil"
+   ],
+   "id": "frost_beam",
+   "source": [
+    "src/main/java/com/jaymospowers/power/zfighter/FrostBeam.java",
+    "src/main/java/com/jaymospowers/compat/BloodClash.java"
+   ],
+   "place": "slot"
+  },
+  {
+   "name": "Thunderclap",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "ducking"
+   ],
+   "hits": [],
+   "id": "thunderclap",
+   "source": "src/main/java/com/jaymospowers/power/heritage/HeritageMoves.java",
+   "place": "none"
+  },
+  {
+   "name": "Sunflare",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "sunflare",
+   "source": "src/main/java/com/jaymospowers/power/heritage/HeritageMoves.java",
+   "place": "none"
+  },
+  {
+   "name": "Stretch punch",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "stretch_punch",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/RaceMoves.java",
+   "place": "none"
+  }
+ ]
+}

@@ -1,0 +1,55 @@
+{
+ "title": "Ability: Xenoform: Billow",
+ "kind": "ability",
+ "power": "xenoform:billow",
+ "moves": [
+  {
+   "name": "Downpour",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture"
+   ],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Billow.java",
+   "place": "landed"
+  },
+  {
+   "name": "Thunderhead",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "ducking"
+   ],
+   "hits": [],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Billow.java",
+   "place": "landed"
+  },
+  {
+   "name": "Fog",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Billow.java",
+   "place": "landed"
+  },
+  {
+   "name": "Stormfront",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Billow.java",
+   "place": "none"
+  }
+ ]
+}
