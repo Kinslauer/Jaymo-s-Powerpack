@@ -187,6 +187,10 @@ public final class Gouges {
 	 * leave it to them.
 	 */
 	public static boolean emit(ModelPart.Cube cube, PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color) {
+		if (cube instanceof Bones.BoneCube bone && !bone.windows.isEmpty()) {
+			masked(cube, pose, buffer, light, overlay, color, bone.windows, true);
+			return true;
+		}
 		if (PITS.contains(cube)) {
 			for (ModelPart.Polygon polygon : cube.polygons) {
 				put(pose, buffer, polygon, light, overlay, color);
@@ -204,6 +208,13 @@ public final class Gouges {
 		if (holes == null) {
 			return false;
 		}
+		masked(cube, pose, buffer, light, overlay, color, holes, false);
+		return true;
+	}
+
+	/** Skin draws outside each opening. A bone draws only the matching face inside it. */
+	static void masked(ModelPart.Cube cube, PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color,
+		List<Hole> holes, boolean inside) {
 		for (ModelPart.Polygon polygon : cube.polygons) {
 			List<Hole> on = null;
 			for (Hole hole : holes) {
@@ -214,11 +225,11 @@ public final class Gouges {
 					on.add(hole);
 				}
 			}
-			if (on == null || !holed(pose, buffer, polygon, on, light, overlay, color)) {
+			boolean cut = on != null && holed(pose, buffer, polygon, on, light, overlay, color, inside);
+			if (!inside && !cut) {
 				put(pose, buffer, polygon, light, overlay, color);
 			}
 		}
-		return true;
 	}
 
 	static void put(PoseStack.Pose pose, VertexConsumer buffer, ModelPart.Polygon polygon, int light, int overlay, int color) {
@@ -238,7 +249,7 @@ public final class Gouges {
 	 * there). False if the side can't be cut (not a rectangle, or no hole on it after all).
 	 */
 	private static boolean holed(PoseStack.Pose pose, VertexConsumer buffer, ModelPart.Polygon polygon, List<Hole> holes, int light,
-		int overlay, int color) {
+		int overlay, int color, boolean inside) {
 		ModelPart.Vertex[] corners = polygon.vertices();
 		if (corners.length != 4) {
 			return false;
@@ -307,7 +318,7 @@ public final class Gouges {
 			}
 			for (int j = 0; j + 1 < cutsB.size(); j++) {
 				float b0 = cutsB.get(j), b1 = cutsB.get(j + 1);
-				if (b1 - b0 < 1.0E-4F || inGap(gaps, (a0 + a1) * 0.5F, (b0 + b1) * 0.5F)) {
+				if (b1 - b0 < 1.0E-4F || inGap(gaps, (a0 + a1) * 0.5F, (b0 + b1) * 0.5F) != inside) {
 					continue;
 				}
 				// the cell's corners in the same turn as the side's own, so it faces the same way
