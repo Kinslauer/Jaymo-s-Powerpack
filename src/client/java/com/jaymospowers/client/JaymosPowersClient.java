@@ -68,6 +68,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		Runnable stallBeat = com.jaymospowers.core.StallWatch.client();
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> stallBeat.run());
 		DreamView.init();
+		// how a downed body lies, for the interact key's outline (Kitchen)
+		com.jaymospowers.client.wounds.LyingBox.register();
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.core.SpiritPanther.TYPE, SpiritPantherRenderer::new);
 		// Powers' training on the experience meter (Kingdoms' SkillMeter)
 		com.jaymospowers.client.hud.MeterFeed.init();
