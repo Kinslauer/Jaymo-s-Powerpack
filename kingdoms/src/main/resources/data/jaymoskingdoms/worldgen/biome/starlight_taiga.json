@@ -42,7 +42,8 @@
     [],
     [],
     [
-      "jaymoskingdoms:starlight/taiga_forest_trees"
+      "jaymoskingdoms:starlight/taiga_forest_trees",
+      "jaymoskingdoms:starlight/permafrost_forest_vegetation"
     ],
     [
       "minecraft:freeze_top_layer"

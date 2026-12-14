@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "jaymoskingdoms:block/starlight/tall_glowing_crescent_grass_bottom"
+    },
+    "half=upper": {
+      "model": "jaymoskingdoms:block/starlight/tall_glowing_crescent_grass_top"
+    }
+  }
+}

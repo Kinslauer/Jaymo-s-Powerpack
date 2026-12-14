@@ -42,7 +42,8 @@
     [],
     [],
     [
-      "jaymoskingdoms:starlight/sparse_forest_trees"
+      "jaymoskingdoms:starlight/sparse_forest_trees",
+      "jaymoskingdoms:starlight/plains_vegetation"
     ],
     [
       "minecraft:freeze_top_layer"

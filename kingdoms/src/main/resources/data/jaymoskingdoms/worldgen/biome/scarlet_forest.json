@@ -42,6 +42,8 @@
     [],
     [],
     [
+      "minecraft:patch_pumpkin",
+      "jaymoskingdoms:starlight/scarlet_forest_vegetation",
       "jaymoskingdoms:starlight/scarlet_forest_trees"
     ],
     [

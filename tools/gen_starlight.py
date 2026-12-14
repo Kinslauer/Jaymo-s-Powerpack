@@ -97,6 +97,28 @@ for _w in WOODS:
 
 # blocks with no item of their own
 NO_ITEM = {"starlight_portal"}
+# the ground plants of the forests, plains, taiga and scarlet forest. Grasses drop only to shears, as upstream; flowers
+# drop themselves; tall plants drop once, from either half, to shears.
+_GRASS = ["block/replaceable", "block/replaceable_by_trees", "block/sword_efficient"]
+_FLOWER = ["block/small_flowers", "item/small_flowers"]
+for _p in ("night_sprouts", "small_night_sprouts", "glowing_night_sprouts", "small_glowing_night_sprouts", "lunar_grass",
+           "glowing_lunar_grass", "crescent_grass", "glowing_crescent_grass", "parasol_grass", "glowing_parasol_grass", "lunar_bush",
+           "glowing_lunar_bush", "vividstalk", "moonlight_bush", "orange_scarlet_bud", "purple_scarlet_bud", "red_scarlet_bud",
+           "scarlet_grass", "mauve_fern"):
+    BLOCKS[_p] = ("shears", None, list(_GRASS))
+for _p in ("tall_crescent_grass", "tall_glowing_crescent_grass", "tall_gladespike", "glintgrass", "pink_rose_bush"):
+    BLOCKS[_p] = ("tall_shears", None, list(_GRASS))
+for _p in ("gladespike", "whisperbloom"):
+    BLOCKS[_p] = ("self", None, ["block/sword_efficient"])
+for _p in ("pink_rose", "starlight_torchflower", "starlight_flower", "conebloom", "withered_starlight_flower", "aureate_flower"):
+    BLOCKS[_p] = ("self", None, list(_FLOWER))
+# the plants that go in a flower pot, as upstream
+POTTED = ["crescent_grass", "glowing_crescent_grass", "parasol_grass", "glowing_parasol_grass", "gladespike", "vividstalk", "pink_rose",
+          "starlight_torchflower", "whisperbloom", "starlight_flower", "conebloom", "withered_starlight_flower", "aureate_flower",
+          "lunar_sapling", "northland_sapling", "scarlet_sapling"]
+for _p in POTTED:
+    BLOCKS["potted_" + _p] = (("pot", _p), None, ["block/flower_pots"])
+    NO_ITEM.add("potted_" + _p)
 # our own tags: name -> members
 OWN_TAGS = {
     "block/starlight/portal_frame_blocks": ["chiseled_voidstone"],
@@ -113,7 +135,7 @@ TINTED = {"nightfall_grass_block"}
 
 # ---- the items ---------------------------------------------------------------------------------------------------
 # plain items (not blocks): id -> their item model is upstream's models/item/<id>.json
-ITEMS = ["blue_starlight_crystal_shard", "orb_of_prophecy", "dusted_shard"]
+ITEMS = ["blue_starlight_crystal_shard", "orb_of_prophecy", "dusted_shard", "lunar_berries"]
 # items drawn one way in the hand and another in the inventory: id -> inventory model
 HAND_AND_ICON = {"orb_of_prophecy": "orb_of_prophecy_inventory"}
 
@@ -309,6 +331,19 @@ def loot(name, kind):
         pools = [{"entries": [{"type": "minecraft:item", "modifier": [
             {"type": "minecraft:set_count", "condition": {"type": "minecraft:match_block", "blocks": me, "state": {"type": "double"}}, "count": 2},
             {"type": "minecraft:explosion_decay"}], "name": me}], "rolls": 1}]
+    elif kind == "shears":
+        pools = [{"condition": "minecraft:tool/can_shear", "entries": [{"type": "minecraft:item", "name": me}], "rolls": 1}]
+    elif kind == "tall_shears":
+        # as vanilla's large fern: one drop, from whichever half is broken while the other stands
+        def half(this, other, dy):
+            return {"condition": {"type": "minecraft:all_of", "terms": [
+                {"type": "minecraft:match_block", "blocks": me, "state": {"half": this}},
+                {"type": "minecraft:location_check", "offsetY": dy, "predicate": {"block": {"blocks": me, "state": {"half": other}}}}]},
+                "entries": [{"type": "minecraft:item", "condition": "minecraft:tool/can_shear", "name": me}], "rolls": 1}
+        pools = [half("lower", "upper", 1), half("upper", "lower", -1)]
+    elif kind[0] == "pot":
+        pools = [{"condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": item}], "rolls": 1}
+                 for item in ("minecraft:flower_pot", "%s:%s" % (NS, kind[1]))]
     elif kind[0] == "gravel":
         # as vanilla gravel: itself with silk touch, else now and then a dusted shard (always with Fortune III)
         pools = [{"entries": [{"type": "minecraft:alternatives", "children": [
@@ -428,14 +463,14 @@ def lang():
 # ---- the dimension -----------------------------------------------------------------------------------------------
 # The biomes ported so far, with what grows in each: name -> placed features (vegetal decoration step).
 PORTED = {
-    "starlight_forest": ["starlight/starlight_forest_trees"],
-    "starlight_dense_forest": ["starlight/dense_forest_trees"],
-    "umbral_plains": ["starlight/sparse_forest_trees"],
+    "starlight_forest": ["starlight/starlight_forest_trees", "starlight/forest_vegetation"],
+    "starlight_dense_forest": ["starlight/dense_forest_trees", "starlight/forest_vegetation"],
+    "umbral_plains": ["starlight/sparse_forest_trees", "starlight/plains_vegetation"],
     "starlit_sea": [],
     "grim_shore": [],
     "warm_shore": [],
-    "scarlet_forest": ["starlight/scarlet_forest_trees"],
-    "starlight_taiga": ["starlight/taiga_forest_trees"],
+    "scarlet_forest": ["minecraft:patch_pumpkin", "starlight/scarlet_forest_vegetation", "starlight/scarlet_forest_trees"],
+    "starlight_taiga": ["starlight/taiga_forest_trees", "starlight/permafrost_forest_vegetation"],
 }
 # Until a biome is ported, its place on the climate map is held by the ported biome most like it (its ground height is
 # already its own: the heights below come from every upstream biome).
@@ -817,6 +852,48 @@ def trees():
     }
     for name, (feature, placement) in placed.items():
         write(os.path.join(wg, "placed_feature", "starlight", name + ".json"), {"feature": k(feature), "placement": placement})
+    vegetation(wg)
+
+
+# upstream's ground-plant patches: plant -> weight, as upstream's (one patch of 48 tries a chunk)
+_LUSH = [("night_sprouts", 2), ("small_night_sprouts", 2), ("glowing_night_sprouts", 2), ("small_glowing_night_sprouts", 2),
+         ("lunar_grass", 2), ("glowing_lunar_grass", 2), ("crescent_grass", 2), ("glowing_crescent_grass", 2), ("parasol_grass", 2),
+         ("glowing_parasol_grass", 2), ("lunar_bush", 2), ("glowing_lunar_bush", 2), ("tall_crescent_grass", 1),
+         ("tall_glowing_crescent_grass", 1)]
+PATCHES = {
+    "forest_vegetation": _LUSH + [("gladespike", 2), ("vividstalk", 1), ("tall_gladespike", 1), ("moonlight_bush", 1),
+                                  ("moonlight_bush[berries=true]", 1), ("glintgrass", 1), ("pink_rose", 2), ("pink_rose_bush", 1),
+                                  ("starlight_torchflower", 2), ("whisperbloom", 2), ("starlight_flower", 2)],
+    "plains_vegetation": _LUSH + [("gladespike", 2), ("vividstalk", 1), ("tall_gladespike", 1), ("moonlight_bush", 1),
+                                  ("moonlight_bush[berries=true]", 1), ("glintgrass", 5), ("pink_rose", 2), ("pink_rose_bush", 1),
+                                  ("starlight_torchflower", 2), ("whisperbloom", 2), ("starlight_flower", 2)],
+    "permafrost_forest_vegetation": _LUSH + [("conebloom", 2), ("vividstalk", 1), ("whisperbloom", 2), ("starlight_flower", 2)],
+    "scarlet_forest_vegetation": [("orange_scarlet_bud", 1), ("purple_scarlet_bud", 1), ("red_scarlet_bud", 1), ("scarlet_grass", 1),
+                                  ("mauve_fern", 1), ("whisperbloom", 1), ("withered_starlight_flower", 1), ("aureate_flower", 1)],
+}
+PATCH_TRIES = 48
+
+
+def plant_state(entry):
+    """`name` or `name[key=value]` -> a block state as 26.3 writes it (a bare id, or id and properties); tall plants stand on
+    their lower half."""
+    name, _, props = entry.partition("[")
+    properties = dict(kv.split("=") for kv in props.rstrip("]").split(",")) if props else {}
+    if BLOCKS[name][0] == "tall_shears":
+        properties["half"] = "lower"
+    return {"id": k(name), "properties": properties} if properties else k(name)
+
+
+def vegetation(wg):
+    for name, plants in PATCHES.items():
+        write(os.path.join(wg, "feature", "starlight", name + ".json"), {"type": "minecraft:simple_block", "to_place": {
+            "type": "minecraft:weighted", "entries": [{"data": plant_state(p), "weight": w} for p, w in plants]}})
+        spread = {"type": "minecraft:trapezoid", "max": 7, "min": -7, "plateau": 0}
+        write(os.path.join(wg, "placed_feature", "starlight", name + ".json"), {"feature": k("starlight/" + name), "placement": [
+            {"type": "minecraft:in_square"}, {"type": "minecraft:heightmap", "heightmap": "WORLD_SURFACE_WG"}, {"type": "minecraft:biome"},
+            {"type": "minecraft:count", "count": PATCH_TRIES},
+            {"type": "minecraft:offset", "x": spread, "y": {"type": "minecraft:trapezoid", "max": 3, "min": -3, "plateau": 0}, "z": spread},
+            {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:matching_block_tag", "tag": "minecraft:air"}}]})
 
 
 def biomes():
@@ -836,7 +913,7 @@ def biomes():
             if kept:
                 spawns[cat] = kept
         features = [[] for _ in range(11)]
-        features[9] = [k(f) for f in vegetation]
+        features[9] = [f if ":" in f else k(f) for f in vegetation]
         features[10] = ["minecraft:freeze_top_layer"]
         write(os.path.join(wg, "biome", name + ".json"), {
             "attributes": {

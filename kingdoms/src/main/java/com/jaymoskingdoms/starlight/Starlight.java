@@ -33,7 +33,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.util.ColorRGBA;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.core.Holder;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.FlowerBlock;
+import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
@@ -66,6 +73,7 @@ import net.minecraft.world.level.material.PushReaction;
  * the grim and warm shores, the Starlight Taiga of northland pines and the Scarlet Forest, laid out on upstream's climate
  * map, each at its own height.</li>
  * <li>Its woods: lunar, northland and scarlet, each with the full set of wooden blocks.</li>
+ * <li>Its ground plants: grasses, bushes and flowers, many of them glowing, and the moonlight bush that bears lunar berries.</li>
  * <li>The way in: the Starlight Portal ({@link StarlightPortalBlock}) and the Orb of Prophecy that lights it
  * ({@link OrbOfProphecyItem}).</li>
  * </ul>
@@ -82,6 +90,8 @@ public final class Starlight {
 	public static final ResourceKey<Level> RETURN = Level.OVERWORLD;
 	/** What a Starlight Portal's diamond frame is made of. */
 	public static final TagKey<Block> PORTAL_FRAME = TagKey.create(Registries.BLOCK, JaymosKingdoms.id("starlight/portal_frame_blocks"));
+	/** Grimstone and voidstone, the ground some hardy plants take. */
+	public static final TagKey<Block> BASE_STONE = TagKey.create(Registries.BLOCK, JaymosKingdoms.id("starlight/base_stone"));
 	/** The lunar tree a sapling grows (written by the gen script). */
 	public static final ResourceKey<Feature> LUNAR_TREE = tree("lunar"), NORTHLAND_TREE = tree("northland"), SCARLET_TREE = tree("scarlet");
 	/** Ticks a wooden button stays pressed, and how hard doors and trapdoors are, as vanilla's oak. */
@@ -97,11 +107,20 @@ public final class Starlight {
 	public static Block TWILIGHT_SAND, TWILIGHT_SANDSTONE, CUT_TWILIGHT_SANDSTONE, CHISELED_TWILIGHT_SANDSTONE;
 	public static Block DUSTED_GRAVEL, MOSSY_DUSTED_GRAVEL, GLOWING_MOSSY_DUSTED_GRAVEL, DUSTED_BRICKS;
 	public static Block STARLIGHT_PORTAL;
-	public static Item ORB_OF_PROPHECY, BLUE_STARLIGHT_CRYSTAL_SHARD, DUSTED_SHARD;
+	public static Block MOONLIGHT_BUSH;
+	public static Item ORB_OF_PROPHECY, BLUE_STARLIGHT_CRYSTAL_SHARD, DUSTED_SHARD, LUNAR_BERRIES;
 	/** The falling dust's colour of twilight sand and dusted gravel (upstream's). */
 	static final int TWILIGHT_SAND_DUST = 0x907E9B, DUSTED_GRAVEL_DUST = 0x53415E;
 	/** Glowing mossy dusted gravel's light. */
 	static final int GLOWING_MOSS_LIGHT = 15;
+	/** Light of the glowing plants and of glintgrass, as upstream. */
+	static final int GLOW = 15, GLINTGRASS_LIGHT = 10;
+	/** Seconds of effect in suspicious stew made with a Starlight flower, and the lunar berry's food, as upstream. */
+	static final float STEW_SECONDS = 10.0F;
+	static final int BERRY_NUTRITION = 3;
+	static final float BERRY_SATURATION = 0.8F;
+	/** Outline height of the taller bushes and grasses, in pixels, as upstream. */
+	static final int BUSH_HEIGHT = 13;
 
 	private static final List<Item> BUILDING = new ArrayList<>(), NATURE = new ArrayList<>();
 	/** What an axe strips each log and wood to. */
@@ -155,6 +174,51 @@ public final class Starlight {
 		DUSTED_BRICKS = stoneSet("dusted_bricks", "dusted_brick", copy(Blocks.SMOOTH_SANDSTONE, MapColor.COLOR_PURPLE));
 		DUSTED_SHARD = item("dusted_shard", Item::new, BUILDING);
 
+		// the ground plants: sprouts, grasses and bushes (the glowing ones light up), tall grasses, flowers and buds
+		plant("night_sprouts", StarlightPlantBlock.LOW, Blocks.NETHER_SPROUTS, MapColor.COLOR_BLUE, 0);
+		plant("small_night_sprouts", StarlightPlantBlock.LOW, Blocks.NETHER_SPROUTS, MapColor.COLOR_BLUE, 0);
+		plant("glowing_night_sprouts", StarlightPlantBlock.LOW, Blocks.NETHER_SPROUTS, MapColor.COLOR_BLUE, GLOW);
+		plant("small_glowing_night_sprouts", StarlightPlantBlock.LOW, Blocks.NETHER_SPROUTS, MapColor.COLOR_BLUE, GLOW);
+		plant("lunar_grass", StarlightPlantBlock.LOW, Blocks.FERN, MapColor.COLOR_BLUE, 0);
+		plant("glowing_lunar_grass", StarlightPlantBlock.LOW, Blocks.FERN, MapColor.COLOR_BLUE, GLOW);
+		for (String glow : List.of("", "glowing_")) {
+			int light = glow.isEmpty() ? 0 : GLOW;
+			plant(glow + "crescent_grass", BUSH_HEIGHT, Blocks.FERN, MapColor.COLOR_BLUE, light);
+			plant(glow + "parasol_grass", BUSH_HEIGHT, Blocks.FERN, MapColor.COLOR_BLUE, light);
+			plant(glow + "lunar_bush", BUSH_HEIGHT, Blocks.FERN, MapColor.COLOR_BLUE, light);
+			tall("tall_" + glow + "crescent_grass", MapColor.COLOR_BLUE, light);
+		}
+		plant("gladespike", BUSH_HEIGHT, Blocks.FERN, MapColor.COLOR_YELLOW, 0);
+		tall("tall_gladespike", MapColor.COLOR_YELLOW, 0);
+		plant("vividstalk", BUSH_HEIGHT, Blocks.FERN, MapColor.COLOR_RED, 0);
+		tall("glintgrass", MapColor.COLOR_LIGHT_BLUE, GLINTGRASS_LIGHT);
+		tall("pink_rose_bush", MapColor.COLOR_PINK, 0);
+		plant("whisperbloom", StarlightPlantBlock.LOW, Blocks.FERN, MapColor.COLOR_PINK, 0);
+		MOONLIGHT_BUSH = block("moonlight_bush", MoonlightBushBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.FERN).mapColor(MapColor.COLOR_BLUE)
+			.randomTicks().lightLevel(state -> state.getValue(MoonlightBushBlock.BERRIES) ? MoonlightBushBlock.LIGHT : 0), NATURE);
+		flower("pink_rose", MobEffects.HASTE, MapColor.COLOR_PINK, 0);
+		flower("starlight_torchflower", MobEffects.GLOWING, MapColor.COLOR_PINK, GLOW);
+		flower("starlight_flower", MobEffects.RESISTANCE, MapColor.COLOR_BLUE, GLOW);
+		flower("conebloom", MobEffects.SLOW_FALLING, MapColor.COLOR_BROWN, 0);
+		flower("withered_starlight_flower", MobEffects.WITHER, MapColor.COLOR_ORANGE, 0);
+		flower("aureate_flower", MobEffects.ABSORPTION, MapColor.COLOR_YELLOW, 0);
+		plant("orange_scarlet_bud", StarlightPlantBlock.LOW, Blocks.NETHER_SPROUTS, MapColor.COLOR_ORANGE, 0);
+		plant("purple_scarlet_bud", StarlightPlantBlock.LOW, Blocks.NETHER_SPROUTS, MapColor.COLOR_PURPLE, 0);
+		plant("red_scarlet_bud", StarlightPlantBlock.LOW, Blocks.NETHER_SPROUTS, MapColor.COLOR_RED, 0);
+		plant("scarlet_grass", BUSH_HEIGHT, Blocks.FERN, MapColor.COLOR_RED, 0);
+		block("mauve_fern", p -> new StarlightPlantBlock(BUSH_HEIGHT, true, p), BlockBehaviour.Properties.ofFullCopy(Blocks.FERN)
+			.mapColor(MapColor.COLOR_PURPLE), NATURE);
+		// (upstream's lunar berries also plant its berry vines, which come with the caves)
+		LUNAR_BERRIES = item("lunar_berries", p -> new Item(p.food(new FoodProperties.Builder().nutrition(BERRY_NUTRITION)
+			.saturationModifier(BERRY_SATURATION).build())), NATURE);
+		for (String potted : List.of("crescent_grass", "glowing_crescent_grass", "parasol_grass", "glowing_parasol_grass", "gladespike",
+			"vividstalk", "pink_rose", "starlight_torchflower", "whisperbloom", "starlight_flower", "conebloom", "withered_starlight_flower",
+			"aureate_flower", "lunar_sapling", "northland_sapling", "scarlet_sapling")) {
+			Block plant = BuiltInRegistries.BLOCK.getValue(JaymosKingdoms.id(potted));
+			Registry.register(BuiltInRegistries.BLOCK, key("potted_" + potted), new FlowerPotBlock(plant,
+				BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY).setId(key("potted_" + potted))));
+		}
+
 		// the portal has no item: it is lit, not placed
 		STARLIGHT_PORTAL = Registry.register(BuiltInRegistries.BLOCK, key("starlight_portal"), new StarlightPortalBlock(props("starlight_portal")
 			.noCollision().strength(-1.0F, 3600000.0F).noLootTable().sound(SoundType.GLASS).lightLevel(state -> StarlightPortalBlock.LIGHT)));
@@ -186,6 +250,21 @@ public final class Starlight {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(output -> BUILDING.forEach(output::accept));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output -> NATURE.forEach(output::accept));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> output.accept(ORB_OF_PROPHECY));
+	}
+
+	private static Block plant(String name, int height, Block like, MapColor color, int light) {
+		return block(name, p -> new StarlightPlantBlock(height, false, p), BlockBehaviour.Properties.ofFullCopy(like).mapColor(color)
+			.lightLevel(state -> light), NATURE);
+	}
+
+	private static Block tall(String name, MapColor color, int light) {
+		return block(name, DoublePlantBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.LARGE_FERN).mapColor(color).lightLevel(state -> light),
+			NATURE, DoubleHighBlockItem::new);
+	}
+
+	private static Block flower(String name, Holder<MobEffect> stew, MapColor color, int light) {
+		return block(name, p -> new FlowerBlock(stew, STEW_SECONDS, p), BlockBehaviour.Properties.ofFullCopy(Blocks.POPPY).mapColor(color)
+			.lightLevel(state -> light), NATURE);
 	}
 
 	private static ResourceKey<Feature> tree(String name) {
