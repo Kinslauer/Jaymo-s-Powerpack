@@ -2,10 +2,10 @@
   "type": "minecraft:cache",
   "input": {
     "type": "minecraft:add",
-    "left": 70.0,
+    "left": "jaymoskingdoms:starlight/base_height",
     "right": {
       "type": "minecraft:mul",
-      "left": 20.0,
+      "left": "jaymoskingdoms:starlight/height_variance",
       "right": "jaymoskingdoms:starlight/height_noise"
     }
   }

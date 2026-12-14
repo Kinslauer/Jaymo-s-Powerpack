@@ -39,7 +39,7 @@
   "noise_router": {
     "chunk_surface_level": "jaymoskingdoms:starlight/chunk_surface_level",
     "continents": "minecraft:overworld/continents",
-    "depth": "minecraft:overworld/depth",
+    "depth": "jaymoskingdoms:starlight/depth",
     "erosion": "minecraft:overworld/erosion",
     "final_density": "jaymoskingdoms:starlight/final_density",
     "ridges": "minecraft:overworld/ridges",

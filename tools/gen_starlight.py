@@ -53,6 +53,27 @@ BLOCKS = {
     "lunar_leaves": (("leaves", "lunar_sapling"), "hoe", ["block/leaves", "item/leaves"]),
     "lunar_sapling": ("self", None, ["block/saplings", "item/saplings"]),
     "starlight_portal": ("none", None, []),
+    # the coloured lunar leaves of the dense forest
+    "cyan_lunar_leaves": (("leaves", "lunar_sapling"), "hoe", ["block/leaves", "item/leaves"]),
+    "purple_lunar_leaves": (("leaves", "lunar_sapling"), "hoe", ["block/leaves", "item/leaves"]),
+    # the shores' and the desert's sand, and the seas' gravel
+    "twilight_sand": ("self", "shovel", ["block/sand", "item/sand"]),
+    "twilight_sandstone": ("self", "pickaxe", []),
+    "twilight_sandstone_slab": ("slab", "pickaxe", ["block/slabs", "item/slabs"]),
+    "twilight_sandstone_stairs": ("self", "pickaxe", ["block/stairs", "item/stairs"]),
+    "twilight_sandstone_wall": ("self", "pickaxe", ["block/walls", "item/walls"]),
+    "cut_twilight_sandstone": ("self", "pickaxe", []),
+    "cut_twilight_sandstone_slab": ("slab", "pickaxe", ["block/slabs", "item/slabs"]),
+    "cut_twilight_sandstone_stairs": ("self", "pickaxe", ["block/stairs", "item/stairs"]),
+    "cut_twilight_sandstone_wall": ("self", "pickaxe", ["block/walls", "item/walls"]),
+    "chiseled_twilight_sandstone": ("self", "pickaxe", []),
+    "dusted_gravel": (("gravel", "dusted_gravel"), "shovel", []),
+    "mossy_dusted_gravel": (("gravel", "dusted_gravel"), "shovel", []),
+    "glowing_mossy_dusted_gravel": (("gravel", "dusted_gravel"), "shovel", []),
+    "dusted_bricks": ("self", "pickaxe", []),
+    "dusted_brick_slab": ("slab", "pickaxe", ["block/slabs", "item/slabs"]),
+    "dusted_brick_stairs": ("self", "pickaxe", ["block/stairs", "item/stairs"]),
+    "dusted_brick_wall": ("self", "pickaxe", ["block/walls", "item/walls"]),
 }
 # blocks with no item of their own
 NO_ITEM = {"starlight_portal"}
@@ -69,21 +90,28 @@ TINTED = {"nightfall_grass_block"}
 
 # ---- the items ---------------------------------------------------------------------------------------------------
 # plain items (not blocks): id -> their item model is upstream's models/item/<id>.json
-ITEMS = ["blue_starlight_crystal_shard", "orb_of_prophecy"]
+ITEMS = ["blue_starlight_crystal_shard", "orb_of_prophecy", "dusted_shard"]
 # items drawn one way in the hand and another in the inventory: id -> inventory model
 HAND_AND_ICON = {"orb_of_prophecy": "orb_of_prophecy_inventory"}
 
 # upstream recipes we take (their ids); every ingredient and result must be ours or vanilla
 RECIPES = ["orb_of_prophecy", "lunar_planks", "lunar_wood", "stripped_lunar_wood"]
+# and every upstream recipe whose id starts with one of these (the sandstone and dusted brick sets, stonecutting included)
+RECIPE_PREFIXES = ("twilight_sandstone", "cut_twilight_sandstone", "chiseled_twilight_sandstone", "dusted_brick")
 
 
 def up(*parts):
     return os.path.join(THEIRS, "common", "src", *parts)
 
 
-def write(path, data):
+def write(path, data, compact=False):
+    """Writes JSON, two-space indented (or, for the big generated climate files, one line per entry)."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
+        if compact:
+            f.write(json.dumps(data, separators=(",", ":")).replace("},{", "},\n{"))
+            f.write("\n")
+            return
         json.dump(data, f, indent=2)
         f.write("\n")
 
@@ -248,6 +276,19 @@ def loot(name, kind):
                           "modifier": [{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "max": 2, "min": 1}},
                                        {"type": "minecraft:explosion_decay"}],
                           "name": "minecraft:stick"}], "rolls": 1}]
+    elif kind == "slab":
+        pools = [{"entries": [{"type": "minecraft:item", "modifier": [
+            {"type": "minecraft:set_count", "condition": {"type": "minecraft:match_block", "blocks": me, "state": {"type": "double"}}, "count": 2},
+            {"type": "minecraft:explosion_decay"}], "name": me}], "rolls": 1}]
+    elif kind[0] == "gravel":
+        # as vanilla gravel: itself with silk touch, else now and then a dusted shard (always with Fortune III)
+        pools = [{"entries": [{"type": "minecraft:alternatives", "children": [
+            {"type": "minecraft:item", "condition": "minecraft:tool/can_silk_touch", "name": me},
+            {"type": "minecraft:alternatives", "children": [
+                {"type": "minecraft:item", "condition": {"type": "minecraft:table_bonus", "chances": [0.1, 0.14285715, 0.25, 1.0],
+                                                         "enchantment": "minecraft:fortune"}, "name": k("dusted_shard")},
+                {"type": "minecraft:item", "name": "%s:%s" % (NS, kind[1])}], "condition": {"type": "minecraft:survives_explosion"}}]}],
+            "rolls": 1}]
     else:
         raise SystemExit("unknown loot " + repr(kind))
     write(path, {"type": "minecraft:block", "pools": pools, "random_sequence": seq})
@@ -315,7 +356,9 @@ def rename_id(ident, tag=False):
 
 
 def recipes():
-    for r in RECIPES:
+    folder = up("generated", "resources", "data", OLD, "recipe")
+    every = RECIPES + sorted(f[:-5] for f in os.listdir(folder) if f.startswith(RECIPE_PREFIXES) and f.endswith(".json"))
+    for r in every:
         src = up("generated", "resources", "data", OLD, "recipe", r + ".json")
         d = read(src)
         out = {"type": d["type"], "category": d.get("category", "misc")}
@@ -345,16 +388,155 @@ def lang():
         out["block.%s.%s" % (NS, name)] = theirs_lang["block.%s.%s" % (OLD, name)]
     for name in ITEMS:
         out["item.%s.%s" % (NS, name)] = theirs_lang["item.%s.%s" % (OLD, name)]
-    for b in BIOMES:
+    for b in PORTED:
         out["biome.%s.%s" % (NS, b)] = theirs_lang["biome.%s.%s" % (OLD, b)]
     out["dimension.%s.starlight" % NS] = theirs_lang["dimension.%s.starlight" % OLD]
     write(os.path.join(ASSETS, "lang", "parts", "starlight.json"), dict(sorted(out.items())))
 
 
 # ---- the dimension -----------------------------------------------------------------------------------------------
-# upstream's biome data: each biome's ground height and how far the height noise moves it
-BIOMES = {"starlight_forest": {"height": 70, "variance": 20}}
-FIRST_BIOME = "starlight_forest"
+# The biomes ported so far, with what grows in each: name -> placed features (vegetal decoration step).
+PORTED = {
+    "starlight_forest": ["starlight/starlight_forest_trees"],
+    "starlight_dense_forest": ["starlight/dense_forest_trees"],
+    "umbral_plains": ["starlight/sparse_forest_trees"],
+    "starlit_sea": [],
+    "grim_shore": [],
+    "warm_shore": [],
+}
+# Until a biome is ported, its place on the climate map is held by the ported biome most like it (its ground height is
+# already its own: the heights below come from every upstream biome).
+STAND_IN = {
+    "starlight_taiga": "starlight_forest", "scarlet_forest": "starlight_forest", "starlight_permafrost_forest": "starlight_forest",
+    "permafrost_peaks": "grim_shore", "glimmer_scrubland": "umbral_plains", "dark_swamp": "umbral_plains",
+    "crystallized_desert": "warm_shore", "lucent_mycelium_isle": "umbral_plains", "torreya_forest": "starlight_forest",
+    "icy_sea": "starlit_sea", "spiral_kelp_forest": "starlit_sea", "lush_shallow_sea": "starlit_sea", "the_abyss": "starlit_sea",
+    "solaris_isles": "starlit_sea", "starlit_sky": "starlit_sea",
+}
+CLIMATE_KEYS = ("temperature", "humidity", "continentalness", "erosion", "weirdness", "depth")
+# The climate map's bands (upstream's, as vanilla's overworld): the height splines step at their edges.
+C_BANDS = [-1.2, -1.05, -0.455, -0.19, -0.11, 0.03, 0.3, 1.0]
+E_BANDS = [-1.0, -0.7799, -0.375, -0.2225, 0.05, 0.45, 0.55, 1.0]
+T_BANDS = [-1.0, -0.45, -0.15, 0.2, 0.55, 1.0]
+H_BANDS = [-1.0, -0.35, -0.1, 0.1, 0.3, 1.0]
+# A spline whose values all lie within this many blocks is one number (their mean).
+SPLINE_TOLERANCE = 2.0
+W_SAMPLES = [-0.95, -0.8, -0.6, -0.45, -0.3, -0.15, 0.0, 0.15, 0.3, 0.45, 0.6, 0.8, 0.95]
+CLIMATE = []  # upstream's climate map: (biome, ranges, offset), read in main
+BIOME_DATA = {}  # upstream's biome data: biome -> (height, variance), read in main
+
+
+def read_climate():
+    root = up("generated", "resources", "data", OLD, OLD)
+    for f in sorted(os.listdir(os.path.join(root, "biome_data"))):
+        d = read(os.path.join(root, "biome_data", f))
+        BIOME_DATA[f[:-5]] = (d["height"], d["variance"])
+    for e in read(os.path.join(root, "biome_climate", "starlight.json")):
+        p = e["parameters"]
+        ranges = [tuple(p[c]) if isinstance(p[c], list) else (p[c], p[c]) for c in CLIMATE_KEYS]
+        CLIMATE.append((e["biome_data"].split(":")[1], ranges, p["offset"]))
+
+
+LOOKED_UP = {}
+
+
+def nearest(point):
+    """The upstream biome the climate map gives at a point (as vanilla's multi-noise lookup: the nearest box)."""
+    if point in LOOKED_UP:
+        return LOOKED_UP[point]
+    if not RAW_JOINED:
+        RAW_JOINED.extend(join([(b, list(r), o) for b, r, o in CLIMATE]))
+    best = None
+    for name, ranges, offset in RAW_JOINED:
+        d = offset * offset
+        for v, (lo, hi) in zip(point, ranges):
+            d += (lo - v) ** 2 if v < lo else ((v - hi) ** 2 if v > hi else 0.0)
+        if best is None or d < best[0]:
+            best = (d, name)
+    LOOKED_UP[point] = best[1]
+    return best[1]
+
+
+RAW_JOINED = []
+
+
+def merged_climate():
+    """The climate map with each upstream biome put to its stand-in, and boxes that touch along one axis joined (the same
+    lookup, in far fewer entries)."""
+    entries = join([(PORTED_OR_STAND_IN(b), list(r), o) for b, r, o in CLIMATE])
+    entries.sort(key=lambda e: (e[0], e[1]))
+    return [{"biome": k(b), "parameters": dict({c: (list(r) if r[0] != r[1] else r[0]) for c, r in zip(CLIMATE_KEYS, rs)}, offset=o)}
+            for b, rs, o in entries]
+
+
+def join(entries):
+    """Joins boxes of the same biome that touch along one axis (the same nearest-box lookup, in far fewer entries)."""
+    changed = True
+    while changed:
+        changed = False
+        for ax in range(len(CLIMATE_KEYS)):
+            groups = {}
+            for b, rs, o in entries:
+                groups.setdefault((b, o) + tuple(r for i, r in enumerate(rs) if i != ax), []).append(rs[ax])
+            out = []
+            for key, spans in groups.items():
+                spans = sorted(set(spans))
+                joined = []
+                for lo, hi in spans:
+                    if joined and lo <= joined[-1][1] and joined[-1][0] != joined[-1][1] and lo != hi:
+                        joined[-1] = (joined[-1][0], max(hi, joined[-1][1]))
+                    else:
+                        joined.append((lo, hi))
+                changed |= len(joined) < len(spans)
+                rest = list(key[2:])
+                out += [(key[0], rest[:ax] + [j] + rest[ax:], key[1]) for j in joined]
+            entries = out
+    return entries
+
+
+def PORTED_OR_STAND_IN(b):
+    b = STAND_IN.get(b, b)
+    if b not in PORTED:
+        raise SystemExit("no stand-in for upstream biome " + b)
+    return b
+
+
+def band_points(bands):
+    """Where a spline over these bands steps: just inside each band's ends (the band's middle is the value used)."""
+    pts = []
+    for lo, hi in zip(bands, bands[1:]):
+        eps = min(0.02, (hi - lo) / 4)
+        pts.append(((lo + hi) / 2, [lo if lo == bands[0] else lo + eps, hi if hi == bands[-1] else hi - eps]))
+    return pts
+
+
+def climate_spline(which):
+    """Upstream's ground height (which=0) or its variance (which=1) as vanilla splines over continents, erosion, temperature
+    and humidity: in each band, the average over weirdness of the biome the climate map puts there."""
+    coords = ["minecraft:overworld/continents", "minecraft:overworld/erosion", "minecraft:overworld/temperature",
+              "minecraft:overworld/vegetation"]
+    bands = [C_BANDS, E_BANDS, T_BANDS, H_BANDS]
+
+    def build(level, fixed):
+        if level == len(bands):
+            c, e, t, h = fixed
+            vals = [BIOME_DATA[nearest((t, h, c, e, w, 0.0))][which] for w in W_SAMPLES]
+            return sum(vals) / len(vals)
+        points = []
+        for mid, locs in band_points(bands[level]):
+            v = build(level + 1, fixed + [mid])
+            # continents step sharply at the coast (sea, shore, land); the rest blend across their bands
+            points += [(loc, v) for loc in (locs if level == 0 else [mid])]
+        if all(json.dumps(v) == json.dumps(points[0][1]) for _, v in points):
+            return points[0][1]
+        flat = [v for _, v in points if not isinstance(v, dict)]
+        if len(flat) == len(points) and max(flat) - min(flat) <= SPLINE_TOLERANCE:
+            return round(sum(flat) / len(flat), 1)
+        return {"coordinate": coords[level], "points": [{"derivative": 0.0, "location": round(loc, 4),
+                                                         "value": v if isinstance(v, dict) else round(v, 1)} for loc, v in points]}
+
+    top = build(0, [])
+    return float(top) if not isinstance(top, dict) else {"type": "minecraft:spline", "spline": top}
 
 
 def k(name):
@@ -387,11 +569,15 @@ def dimension():
         return {"type": "minecraft:noise", "noise": k("starlight/biome_height"), "xz_scale": scale, "y_scale": 0.0}
     write(os.path.join(wg, "density_function", "starlight", "height_noise.json"),
           {"type": "minecraft:cache", "input": add(mul(0.4, n(2.6)), add(mul(0.35, n(1.2)), mul(0.25, n(0.35))))})
-    # the ground's height: the biome's height plus its variance times the noise (one biome so far: upstream's
-    # per-biome blend and rivers come with the other biomes)
-    b = BIOMES[FIRST_BIOME]
+    # the ground's height: the biome's height plus its variance times the noise, as upstream; here both follow the climate
+    # map through splines (upstream looks the biome up and blends its neighbours' heights over 12 blocks)
+    write(os.path.join(wg, "density_function", "starlight", "base_height.json"), {"type": "minecraft:cache", "input": climate_spline(0)}, True)
+    write(os.path.join(wg, "density_function", "starlight", "height_variance.json"), {"type": "minecraft:cache", "input": climate_spline(1)}, True)
     write(os.path.join(wg, "density_function", "starlight", "biome_height.json"),
-          {"type": "minecraft:cache", "input": add(float(b["height"]), mul(float(b["variance"]), k("starlight/height_noise")))})
+          {"type": "minecraft:cache", "input": add(k("starlight/base_height"), mul(k("starlight/height_variance"), k("starlight/height_noise")))})
+    # how far below the ground a point is, as the climate map's depth (upstream: (height - y) / 128)
+    write(os.path.join(wg, "density_function", "starlight", "depth.json"),
+          mul(0.0078125, add(k("starlight/biome_height"), mul(-1.0, gradient_y(-64, 320, -64.0, 320.0)))))
     write(os.path.join(wg, "density_function", "starlight", "cavern_noise.json"),
           {"type": "minecraft:old_blended_noise", "smear_scale_multiplier": 8.0, "xz_factor": 80.0, "xz_scale": 0.25, "y_factor": 160.0,
            "y_scale": 0.125})
@@ -408,20 +594,38 @@ def dimension():
           {"type": "minecraft:interpolated", "cell_size_xz": 16, "cell_size_y": 1, "input": k("starlight/biome_height")})
 
     stone = k("grimstone")
-    write(os.path.join(wg, "material_rule", "starlight.json"), {"type": "minecraft:sequence", "sequence": [
+
+    def block(name):
+        return {"type": "minecraft:block", "result_state": k(name)}
+
+    def biome_is(*names):
+        return {"type": "minecraft:biome", "biome_is": [k(n) for n in names if n in PORTED]}
+
+    def when(cond, then):
+        return {"type": "minecraft:condition", "if_true": cond, "then_run": then}
+
+    def seq(*rules):
+        return {"type": "minecraft:sequence", "sequence": list(rules)}
+    seas, sandy = ("starlit_sea",), ("warm_shore",)
+    # upstream's surface rule, for the biomes ported so far: grass on dirt, sand on the warm shore, gravel under the seas,
+    # bare grimstone on the grim shore, voidstone at the bottom
+    write(os.path.join(wg, "material_rule", "starlight.json"), seq(
         "minecraft:bedrock_floor",
-        {"type": "minecraft:condition", "if_true": {"type": "minecraft:above_preliminary_surface"}, "then_run": {
-            "type": "minecraft:sequence", "sequence": [
-                {"type": "minecraft:condition", "if_true": "minecraft:on_floor", "then_run": {"type": "minecraft:sequence", "sequence": [
-                    {"type": "minecraft:condition", "if_true": "minecraft:not_underwater",
-                     "then_run": {"type": "minecraft:block", "result_state": k("nightfall_grass_block")}},
-                    {"type": "minecraft:block", "result_state": k("nightfall_dirt")}]}},
-                {"type": "minecraft:condition", "if_true": "minecraft:under_floor",
-                 "then_run": {"type": "minecraft:block", "result_state": k("nightfall_dirt")}}]}},
+        when({"type": "minecraft:not", "invert": biome_is("grim_shore")}, when({"type": "minecraft:above_preliminary_surface"}, seq(
+            when("minecraft:on_floor", seq(
+                when(biome_is(*seas), block("dusted_gravel")),
+                when("minecraft:not_underwater", seq(
+                    when(biome_is(*sandy), block("twilight_sand")),
+                    block("nightfall_grass_block"))),
+                when(biome_is(*sandy), block("twilight_sand")),
+                block("nightfall_dirt"))),
+            when("minecraft:under_floor", seq(
+                when(biome_is(*sandy), block("twilight_sand")),
+                when(biome_is(*seas), block("dusted_gravel")),
+                block("nightfall_dirt")))))),
         # voidstone below y 0, blended over 8 blocks as upstream
-        {"type": "minecraft:condition", "if_true": {"type": "minecraft:vertical_gradient", "random_name": "minecraft:stone",
-                                                    "true_at_and_below": {"absolute": 0}, "false_at_and_above": {"absolute": 8}},
-         "then_run": {"type": "minecraft:block", "result_state": k("voidstone")}}]})
+        when({"type": "minecraft:vertical_gradient", "random_name": "minecraft:stone", "true_at_and_below": {"absolute": 0},
+              "false_at_and_above": {"absolute": 8}}, block("voidstone"))))
 
     aquifers = {
         "barrier": {"type": "minecraft:noise", "noise": "minecraft:aquifer_barrier", "xz_scale": 1.0, "y_scale": 0.5},
@@ -439,7 +643,7 @@ def dimension():
         "material_rule": k("starlight"),
         "noise": {"height": 384, "min_y": -64},
         "noise_router": {"chunk_surface_level": k("starlight/chunk_surface_level"), "continents": "minecraft:overworld/continents",
-                         "depth": "minecraft:overworld/depth", "erosion": "minecraft:overworld/erosion",
+                         "depth": k("starlight/depth"), "erosion": "minecraft:overworld/erosion",
                          "final_density": k("starlight/final_density"), "ridges": "minecraft:overworld/ridges",
                          "temperature": "minecraft:overworld/temperature", "vegetation": "minecraft:overworld/vegetation"},
         "sea_level": 48,
@@ -450,7 +654,7 @@ def dimension():
                           "minecraft:overworld/vegetation": [-1.0, 1.0]}]})
 
     write(os.path.join(DATA, NS, "dimension", "starlight.json"), {"type": k("starlight"), "generator": {
-        "type": "minecraft:noise", "settings": k("starlight"), "biome_source": {"type": "minecraft:fixed", "biome": k(FIRST_BIOME)}}})
+        "type": "minecraft:noise", "settings": k("starlight"), "biome_source": {"type": "minecraft:multi_noise", "biomes": merged_climate()}}}, True)
     write(os.path.join(DATA, NS, "dimension_type", "starlight.json"), {
         "ambient_light": 0.0,
         "attributes": {
@@ -527,37 +731,73 @@ def trees():
         "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 0, "min_clipped_height": 4, "upper_size": 0},
         "trunk_placer": {"type": "minecraft:fancy_trunk_placer", "base_height": 10, "height_rand_a": 6, "height_rand_b": 0},
         "trunk_provider": log})
+    for colour in ("cyan", "purple"):
+        write(os.path.join(wg, "feature", "starlight", "lunar_%s.json" % colour), {
+            "type": "minecraft:tree", "below_trunk_provider": soil, "decorators": [],
+            "foliage_placer": {"type": "minecraft:blob_foliage_placer", "height": 3, "offset": 0, "radius": 2},
+            "foliage_provider": dict(leaves, id=k(colour + "_lunar_leaves")), "ignore_vines": True,
+            "minimum_size": {"type": "minecraft:two_layers_feature_size"},
+            "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 6, "height_rand_a": 3, "height_rand_b": 0},
+            "trunk_provider": log})
     sapling = {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:would_survive", "state": k("lunar_sapling")}}
-    write(os.path.join(wg, "feature", "starlight", "starlight_forest_trees.json"), {
-        "type": "minecraft:random_selector",
-        "default": {"feature": k("starlight/lunar"), "placement": [sapling]},
-        "features": [{"chance": 0.85, "feature": {"feature": k("starlight/lunar_huge"), "placement": [sapling]}}]})
-    write(os.path.join(wg, "placed_feature", "starlight", "starlight_forest_trees.json"), {
-        "feature": k("starlight/starlight_forest_trees"),
-        "placement": [{"type": "minecraft:count", "count": {"type": "minecraft:weighted_list", "distribution": [
-            {"data": 8, "weight": 9}, {"data": 9, "weight": 1}]}},
-            {"type": "minecraft:in_square"}, {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
-            {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]})
+
+    def pick(default, *chances):
+        return {"type": "minecraft:random_selector", "default": {"feature": k(default), "placement": [sapling]},
+                "features": [{"chance": c, "feature": {"feature": k(f), "placement": [sapling]}} for f, c in chances]}
+    write(os.path.join(wg, "feature", "starlight", "starlight_forest_trees.json"), pick("starlight/lunar", ("starlight/lunar_huge", 0.85)))
+    # the dense forest's trees wear coloured leaves (upstream mixes in huge glowing mushrooms, which come with the mushrooms)
+    write(os.path.join(wg, "feature", "starlight", "dense_forest_trees.json"),
+          pick("starlight/lunar", ("starlight/lunar_cyan", 0.4), ("starlight/lunar_purple", 0.5)))
+
+    def count(*weights):
+        return {"type": "minecraft:count", "count": {"type": "minecraft:weighted_list", "distribution": [
+            {"data": d, "weight": w} for d, w in weights]}}
+    on_ground = [{"type": "minecraft:in_square"}, {"type": "minecraft:surface_water_depth_filter", "max_water_depth": 0},
+                 {"type": "minecraft:heightmap", "heightmap": "OCEAN_FLOOR"}, {"type": "minecraft:biome"}]
+    placed = {
+        "starlight_forest_trees": ("starlight/starlight_forest_trees", [count((8, 9), (9, 1))] + on_ground),
+        "dense_forest_trees": ("starlight/dense_forest_trees", [count((9, 9), (11, 1))] + on_ground),
+        "sparse_forest_trees": ("starlight/starlight_forest_trees", [{"type": "minecraft:rarity_filter", "chance": 6}, count((1, 9), (3, 1))]
+                                + on_ground),
+    }
+    for name, (feature, placement) in placed.items():
+        write(os.path.join(wg, "placed_feature", "starlight", name + ".json"), {"feature": k(feature), "placement": placement})
 
 
 def biomes():
+    """The ported biomes, from upstream's: the same colours, weather and bats; upstream's own creatures come with their own
+    parts, and its decorations with the blocks they are made of."""
     wg = os.path.join(DATA, NS, "worldgen")
-    # bats for now: the Starlight's own creatures come with their own parts
-    spawns = {"ambient": [{"type": "minecraft:bat", "count": {"type": "minecraft:uniform", "max_inclusive": 2, "min_inclusive": 1}, "weight": 2}]}
-    write(os.path.join(wg, "biome", "starlight_forest.json"), {
-        "attributes": {
-            "minecraft:gameplay/creature_world_gen_spawn_probability": 0.2,
-            "minecraft:gameplay/natural_mob_spawns": {"argument": {"spawn_costs": {}, "spawns_by_category": spawns}, "modifier": "overlay"},
-            "minecraft:visual/fog_color": "#4f4893",
-            "minecraft:visual/sky_color": "#565889",
-            "minecraft:visual/water_fog_color": "#121223"},
-        "carvers": [],
-        "downfall": 0.5,
-        "effects": {"water_color": "#5e6998", "grass_color": "#4f4893", "foliage_color": "#4f4893"},
-        "features": [[], [], [], [], [], [], [], [], [], [k("starlight/starlight_forest_trees")], ["minecraft:freeze_top_layer"]],
-        "has_precipitation": True,
-        "temperature": 0.5})
-    write(os.path.join(DATA, NS, "tags", "worldgen", "biome", "starlight", "in_starlight.json"), {"values": [k(b) for b in BIOMES]})
+    for name, vegetation in PORTED.items():
+        theirs_biome = read(up("generated", "resources", "data", OLD, "worldgen", "biome", name + ".json"))
+        fx = theirs_biome["effects"]
+
+        def hexc(v):
+            return "#%06x" % v
+        spawns = {}
+        for cat, entries in theirs_biome["spawners"].items():
+            kept = [{"type": e["type"], "count": {"type": "minecraft:uniform", "max_inclusive": e["maxCount"], "min_inclusive": e["minCount"]}
+                     if e["maxCount"] != e["minCount"] else e["minCount"], "weight": e["weight"]} for e in entries if e["type"].startswith("minecraft:")]
+            if kept:
+                spawns[cat] = kept
+        features = [[] for _ in range(11)]
+        features[9] = [k(f) for f in vegetation]
+        features[10] = ["minecraft:freeze_top_layer"]
+        write(os.path.join(wg, "biome", name + ".json"), {
+            "attributes": {
+                "minecraft:gameplay/creature_world_gen_spawn_probability": theirs_biome["creature_spawn_probability"],
+                "minecraft:gameplay/natural_mob_spawns": {"argument": {"spawn_costs": {}, "spawns_by_category": spawns}, "modifier": "overlay"},
+                "minecraft:visual/fog_color": hexc(fx["fog_color"]),
+                "minecraft:visual/sky_color": hexc(fx["sky_color"]),
+                "minecraft:visual/water_fog_color": hexc(fx["water_fog_color"])},
+            "carvers": [],
+            "downfall": theirs_biome["downfall"],
+            "effects": dict({"water_color": hexc(fx["water_color"])},
+                            **{c: hexc(fx[c]) for c in ("grass_color", "foliage_color") if c in fx}),
+            "features": features,
+            "has_precipitation": theirs_biome["has_precipitation"],
+            "temperature": theirs_biome["temperature"]})
+    write(os.path.join(DATA, NS, "tags", "worldgen", "biome", "starlight", "in_starlight.json"), {"values": [k(b) for b in PORTED]})
 
 
 def licence():
@@ -572,6 +812,7 @@ def main(argv):
         print(__doc__)
         return 2
     THEIRS = argv[0]
+    read_climate()
     for name in BLOCKS:
         blockstate(name)
         if name not in NO_ITEM:
