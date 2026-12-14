@@ -15486,3 +15486,10 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - On the ground, you push up on your forearms, draw your knees under you and plant one foot to stand. Your first-person view follows the rise (`CrawlPose`).
 - Against a wall, you pull your heels in one at a time, slip a little and brace a hand on the wall for the final push (`WallSit`, `WallSitArms`). Recovery takes the same amount of time.
 - Built locally and checked the joint angles. In-game visuals and performance remain untested.
+
+## 0.34.68 (2026-12-14): Rig and Within shortcuts on the ] wheel (#3437)
+
+- Utility now opens the Rig menu with a Core equipped. Once taught, you can choose Go within to sit and enter, or Come back while inside (ActionWheelScreen, Within).
+- RigMenuScreen hides unavailable abilities and empty groups. KeyGuide hides controls that need missing equipment.
+- Shift + grave hides or restores the top-left controls (PowerControls). Ctrl + grave takes off the backpack on the default binding.
+- Built locally and checked shortcut handling with simulated input. In-game testing remains outstanding.
