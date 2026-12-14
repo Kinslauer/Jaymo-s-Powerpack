@@ -15297,3 +15297,9 @@ Built in CI; not played.
   - **Low** is unchanged.
   - For the dagger, sword, axe, mace and one-handed polearm shield stances, standing and walking. `tools/gen_weapon_stances.py` (`SHIELD_GUARD`, `SHIELD_HIGH`, `_shield_angles`; `aim` takes `shield` and `left_pos`), clips `fiery_<weapon>_shield_{base,move}_guard` and `_guard_high`.
 - Checked by working the shipped clip files through vanilla's hand and blocking-model transforms and Player Animation Library's item turn (its `ItemInHandLayer263PlusMixin`) with the round shields' boxes. The shield clears the head by 2.4 px (middle), 1.9 px (high) and 4.6 px (low) on every round shield, and on the tall shield by 1.5, 0.6 and 4.3 px, with the head turned with the chest or kept to the camera. Not checked: the bronze round shield and the netherite shield, which draw their own models. Not built here and not played.
+
+## 0.34.50 (2026-12-14): sword twirl re-keyed in Blockbench (#3397)
+
+- **Swords' second hit** (`combo_sword`: every vanilla sword, and Armory weapons built on it) now plays `sword_twirl_slash_bb`, the twirl re-keyed in Blockbench: the wind-up into the coil eases out, so it settles for an instant before the cut instead of sliding into it at one speed. Same moves and hit timing otherwise.
+- **Blockbench player swings**: `tools/blockbench/player_swings.py` (seed a swing from its Emotecraft file through PAL's own loader, export it back with the beginTick/endTick block Blockbench drops, `--check`), `tools/blockbench/pal_item_preview.js` (a Blockbench plugin that turns the held item as PAL does), the rig in `art/player_swings/player_swings.bbmodel`.
+- Built and checked against PAL's loader; not seen in game.
