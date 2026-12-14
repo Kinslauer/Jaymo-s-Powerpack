@@ -26,6 +26,8 @@ public final class FirstPersonCompat {
 	private static boolean lookedArms;
 	private static MethodHandle cameraEntity;
 	private static boolean lookedCamera;
+	private static MethodHandle vanillaHands;
+	private static boolean lookedHands;
 
 	private FirstPersonCompat() {
 	}
@@ -122,6 +124,39 @@ public final class FirstPersonCompat {
 		try {
 			return (boolean)enabled.invokeExact();
 		} catch (Throwable e) {
+			return true;
+		}
+	}
+
+	/**
+	 * Whether First-person Model draws the vanilla first-person hands over your body right now (its
+	 * {@code LogicHandler.showVanillaHands()}: its vanilla-hands setting, the items on its list such as TaCZ's gun and the
+	 * musket, and our riding and spear answers). While it doesn't, it cancels every vanilla hand it is asked to draw, so
+	 * any first-person hand still drawn came by another route. True when it isn't there or its API moved (nothing hidden).
+	 */
+	public static boolean vanillaHandsShown() {
+		if (!LOADED) {
+			return true;
+		}
+		if (!lookedHands) {
+			lookedHands = true;
+			try {
+				Class<?> core = Class.forName("dev.tr7zw.firstperson.FirstPersonModelCore");
+				Object instance = core.getField("instance").get(null);
+				Object logic = core.getMethod("getLogicHandler").invoke(instance);
+				vanillaHands = MethodHandles.publicLookup().findVirtual(logic.getClass(), "showVanillaHands", MethodType.methodType(boolean.class))
+					.bindTo(logic);
+			} catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+				vanillaHands = null;
+			}
+		}
+		if (vanillaHands == null) {
+			return true;
+		}
+		try {
+			return (boolean)vanillaHands.invokeExact();
+		} catch (Throwable e) {
+			vanillaHands = null;
 			return true;
 		}
 	}
