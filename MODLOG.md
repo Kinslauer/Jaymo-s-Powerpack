@@ -15344,3 +15344,9 @@ Built in CI; not played.
 - Distances, timing, stamina and evasion are as they were.
 - `Dodge.look`, `Dodge.Rolling.look`, `Dodge.Start.clash`, `EvadePose.lunge`, `CoreMotionPal`, `ComboClashCompat.clashDash`.
 - Built by the PR checks only; not played. Combo Clash's clip name ("dash_front") is from our own remap of it, not from its jar.
+
+## 0.34.56 (2026-12-14): interact outline over a downed body - fits the body lying down (#3417)
+
+- **Downed mobs** keep their standing hitbox, so Kitchen's interact outline stood a body's height above one lying in the grass. Powers now tells Kitchen how each downed body lies as it's drawn: long along the way it faces on its front or back, across it curled or on its side, and as high as it's thick; one sat slumped, sprawled or squashed keeps its footprint and sinks. The box rises with a body getting up onto a knee.
+- Classes: `client/wounds/LyingBox` (new), `client/wounds/DownedPose` (`extract` records the pose), `client/wounds/DownedBodies.sink`.
+- Built by CI only; not played.

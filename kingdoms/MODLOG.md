@@ -25346,3 +25346,9 @@ Built in CI; not played.
 - **Quieter**: The Graveyard's advancements show as toasts only, never in chat; "a horde has appeared" shows over the hotbar.
 - Classes: `com.jaymoskingdoms.graveyard.*` (main and client), `kingdoms/tools/gen_graveyard.py`; `BossBars`.
 - Built by CI; not played.
+
+## 0.20.58 (2026-12-14): wings on standing 5x5 buildings (#3419)
+
+- **Wings**: a town's builders now sometimes add a room or two onto a 5x5 building that already stands instead of putting up a new one: a bedroom or a store on a townhouse, a back kitchen or a store on a tavern or a butcher's, more bunks or an arms room on a guardhouse. The wing goes against a side or the back (never the front), in the host's own materials under a flat roof, and when it's finished the builders knock a doorway through the host's wall into it. It's tried when a town has nothing new to build or nowhere left to put it, and one fresh plan in three that would put up a new house (or another 5x5 kind) first. At most two wings a building. The great hall gets none. Operators: `/... project start wing`.
+- Classes: `Wings` (new), `Planner` (entry, plan), `Construction` (finish: the doorway; a wing's racks stocked as its host's), `BuildCommands` (wing in the project start suggestions); lang part `wings.json`; `docs/Rooms-And-Spots-Plan.md` status.
+- Built by the PR checks; not played.
