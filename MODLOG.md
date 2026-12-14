@@ -15274,3 +15274,8 @@ Built in CI; not played.
 - With Particle Rain it keeps Particle Rain's streaks off the glass it draws on and leans its drops with the wind; its page lists Sodium, Iris and Continuity as working, and with shaders on the drops take the shader pack's glass look.
 - Reason only: Vanilla+ has no mod list of its own in this repo.
 - Not played and not profiled. Its jar couldn't be opened here, so low-end mode doesn't switch it off yet (its config keys aren't known). Its page lists a known glitch on glass panes in groups of four.
+
+## 0.34.47 (2026-12-14): Gravity: Lift's controls now mention the mouse wheel (#3389)
+
+- **Lift**: the key's description, the controls readout and the guide now say that the mouse wheel brings a held target nearer or pushes it farther. The wheel already did this (1 block a notch, from about 1 block plus half the target's width out to 16; not while sneaking, choking or throwing, and not for dropped items); only the text was missing.
+- Text only (lang parts gravity, power_controls, guide_gravity). Built by CI; not played.
