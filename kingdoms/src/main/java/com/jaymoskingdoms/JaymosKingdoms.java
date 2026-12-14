@@ -936,6 +936,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.wild.SpiderMinds.register();
 		// small spiders squashed underfoot, bigger ones by a landing jump, and any of them dead to one blow
 		com.jaymoskingdoms.wild.SpiderSquash.register();
+		// spiders live where the webs are: they come out in dark cobwebbed places and cling in the webs
+		com.jaymoskingdoms.wild.WebDwellers.register();
 		com.jaymoskingdoms.wild.SnailSlime.register();
 		// medieval picks: one a spider killed (or who died among spiders underground) wakes webbed up in their lair
 		com.jaymoskingdoms.wild.SpiderLairs.register();
