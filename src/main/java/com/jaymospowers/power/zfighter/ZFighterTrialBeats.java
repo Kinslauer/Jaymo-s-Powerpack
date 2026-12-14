@@ -438,8 +438,10 @@ public final class ZFighterTrialBeats {
 		}
 		int width = TALLY_HALF * 2 + 1;
 		BlockPos newest = null;
+		// (the Within) in the realm they came into
+		BlockPos realm = com.jaymospowers.core.within.Within.centreOf(player.blockPosition());
 		for (int i = 0; i < width * TALLY_ROWS; i++) {
-			BlockPos at = new BlockPos(-TALLY_HALF + i % width, ZFighterSites.CHAMBER_FLOOR + i / width, TALLY_Z);
+			BlockPos at = realm.offset(-TALLY_HALF + i % width, i / width, TALLY_Z);
 			BlockState want = i < won ? ZFighterChamberWorn.TALLY_WALL.defaultBlockState() : Blocks.QUARTZ_BRICKS.defaultBlockState();
 			if (!chamber.getBlockState(at).is(want.getBlock())) {
 				chamber.setBlock(at, want, Block.UPDATE_ALL);
@@ -481,10 +483,16 @@ public final class ZFighterTrialBeats {
 		if (ZFighterLookoutBoss.on() && server.overworld().getGameTime() % HEARD_EVERY == 0) {
 			ServerLevel chamber = server.getLevel(ZFighterSites.TIME_CHAMBER);
 			if (chamber != null && !chamber.players().isEmpty()) {
-				// the fight, faint behind the Chamber's door
+				// the fight, faint behind the door (the Within: behind each realm's door that someone is in)
 				SoundEvent[] fight = {SoundEvents.PLAYER_ATTACK_STRONG, SoundEvents.GENERIC_EXPLODE.value(), SoundEvents.MACE_SMASH_GROUND, SoundEvents.PLAYER_ATTACK_KNOCKBACK};
 				SoundEvent sound = fight[chamber.getRandom().nextInt(fight.length)];
-				chamber.playSound(null, 0.5, ZFighterSites.CHAMBER_FLOOR + 1.0, 0.5, sound, SoundSource.AMBIENT, 0.25F, 0.6F);
+				java.util.Set<BlockPos> doors = new java.util.HashSet<>();
+				for (ServerPlayer inside : chamber.players()) {
+					doors.add(com.jaymospowers.core.within.Within.centreOf(inside.blockPosition()));
+				}
+				for (BlockPos door : doors) {
+					chamber.playSound(null, door.getX() + 0.5, door.getY() + 1.0, door.getZ() + 0.5, sound, SoundSource.AMBIENT, 0.25F, 0.6F);
+				}
 			}
 		}
 	}

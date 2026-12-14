@@ -1,0 +1,20 @@
+{
+  "message.jaymospowers.within.taught": "You know the way within now. Sit, meditate, and look for Go within on the ] wheel.",
+  "message.jaymospowers.within.enter": "The Within: white and still, and yours alone.",
+  "message.jaymospowers.within.join": "You go within beside %s.",
+  "message.jaymospowers.within.back": "You open your eyes where you sat.",
+  "message.jaymospowers.within.struck": "Something struck your body. You're pulled back into it.",
+  "message.jaymospowers.within.body_open": "Your body sits where you left it, and it can be hit. A blow on it pulls you straight back out.",
+  "entity.jaymospowers.within_body": "%s, within",
+  "screen.jaymospowers.action_wheel.section.meditation": "Meditation",
+  "screen.jaymospowers.action_wheel.section.meditation.desc": "What you can do while you sit in meditation.",
+  "screen.jaymospowers.action_wheel.meditation.close": "Right click: close",
+  "screen.jaymospowers.action_wheel.go_within": "Go within",
+  "screen.jaymospowers.action_wheel.go_within.desc": "Leave your body sitting here and go into the Within, your own white place to train. Sat near someone who's within, you go in beside them.",
+  "screen.jaymospowers.action_wheel.come_back": "Come back",
+  "screen.jaymospowers.action_wheel.come_back.desc": "Leave the Within and wake where you sat.",
+  "screen.jaymospowers.action_wheel.sit_pose": "Change how you sit",
+  "screen.jaymospowers.action_wheel.sit_pose.desc": "Sit another way. A tap of ] does this too while you sit.",
+  "screen.jaymospowers.action_wheel.stand_up": "Stand up",
+  "screen.jaymospowers.action_wheel.stand_up.desc": "Stop meditating and get up."
+}

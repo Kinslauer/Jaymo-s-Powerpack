@@ -17,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Avatar;
-import net.minecraft.world.entity.player.Player;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -171,7 +170,8 @@ public final class MeditatePose {
 	}
 
 	public static void extract(Avatar entity, AvatarRenderState state, float partialTicks) {
-		Meditate.State meditating = entity instanceof Player player ? Meditate.of(player) : null;
+		// (the Within) a stand-in left sitting where its owner went within carries the same state, so it sits as they sat
+		Meditate.State meditating = entity.getAttached(Meditate.STATE);
 		if (meditating == null) {
 			STARTS.remove(entity.getId());
 			state.setData(KEY, null);
