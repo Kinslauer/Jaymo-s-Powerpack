@@ -15259,3 +15259,18 @@ Built in CI; not played.
 - The prompt shows Tap Use to drag on anyone netted or hogtied (`ContextHints`).
 - Not built or played here: the PR checks compile it.
 - **A horse's menu** (Andy, 2026-12-13: "let them interact with the horse to haul them up, horses also need a menu, so you can Check their saddlebags or haul"): the interact key on a grown horse, donkey, mule, camel or llama hauls whoever you hold, carried or dragged, up over its back ("Haul them up"). Otherwise it opens the horse's menu ("See to the horse", `BodyMenu.addHorse`): Haul up, Take down whoever is slung over it, Check saddlebags (its own screen, Kitchen's saddlebags included) and Ride. Someone dragged can now be heaved onto a horse with right-click too (`Sling.heavable`), so a hogtied captive goes on horseback without Haul the Bound. Taking a hogtied body down into your arms still needs it; without it they're set down beside the horse.
+
+## 0.34.45 (2026-12-14): chains hang and read like Connectible Chains (#3391)
+
+- **Flail, chain axe and hellfire chains**: the iron chain's two strips now cross at 45 degrees either side of the chain (Andy's pick of Connectible Chains, LGPLv3, its idea only, our own code), so the chain reads from the side and from above instead of going flat and edge-on. The strips are carried along the chain without flipping where it bends and are joined end to end, so a bent chain has no gaps or crossed corners, and both strips take the same light instead of one going dark as it turns. The light now fades along the chain between points instead of stepping (`ChainStrips`, `LashRenderer#chain`).
+- **Dropped chain axe**: the chain from a dropped haft to its buried head hangs as a real chain does (a catenary, `ChainStrips#hang`): its low point sits toward the lower end and it comes in steep at the high one, instead of dipping evenly in the middle.
+- **Rift Chains (Arsenal)**: drawn as one glowing iron-chain mesh per chain, the same crossed strips, instead of an item sprite every third of a block (about three item draws per block of chain before; one piece of geometry now) (`ArsenalChainsRenderer`).
+- Built by the PR checks only; not played. Not profiled with spark: the flail chain draws the same number of quads as before, Rift Chains far fewer draws.
+
+## 0.34.46 (2026-12-14): Weather Glass in the pack - rain, frost and breath on windows (#3390)
+
+- **Weather Glass** (duffopuffo, PolyForm Shield 1.0.0, which allows packs; 0.6.2 for 26.3 Fabric, downloaded by its CurseForge ids) joins Reason (Andy, 2026-12-14: "lets ship weather glass too"). Rain runs down windows, glass frosts in cold biomes and fogs where you breathe on it, and sand sticks to glass in dust storms. Client-only: kept off the server (`notOnServer`).
+- Left on its own defaults, which start new installs at its cheapest Detail (Vanilla, 16x): about 0.2 ms a tick while it rains by its author's own, untested numbers, nothing when dry. Its settings are in Mod Menu or `config/weatherglass.properties`.
+- With Particle Rain it keeps Particle Rain's streaks off the glass it draws on and leans its drops with the wind; its page lists Sodium, Iris and Continuity as working, and with shaders on the drops take the shader pack's glass look.
+- Reason only: Vanilla+ has no mod list of its own in this repo.
+- Not played and not profiled. Its jar couldn't be opened here, so low-end mode doesn't switch it off yet (its config keys aren't known). Its page lists a known glitch on glass panes in groups of four.

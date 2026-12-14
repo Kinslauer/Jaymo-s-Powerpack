@@ -25133,3 +25133,9 @@ Built in CI; not played.
 ## 0.20.34 (2026-12-13): drag netted - someone caught in a net can be dragged (#3383)
 
 - (Andy, 2026-12-13) Anyone in a rope net, or held by webs or roots, standing or not, can be dragged with a tap of right-click and an empty hand (Powers' `Carry.NETTED_CHECKS`, added by `Nets` through `PowersCompat.nettedCheck`). A client knows a rope net by its synced mark.
+
+## 0.20.35 (2026-12-14): lasso rope and captive chains hang like Connectible Chains (#3391)
+
+- **Lasso rope** (and every rope drawn with it: captives led on a rope, ropes tied off on a post): one unbroken tube, smoothed through the rope's physics points, its rings carried along so there are no seams or twists where it bends, and its twist painted at one length all along instead of stretched over each piece. Each point is lit by where it is, so a rope running from a lit room into the dark darkens along it (it used to take the light at its tip for the whole rope) (Andy's pick of Connectible Chains, LGPLv3, its idea only, our own code; `ShackleTether#rope`, `LassoRope`).
+- **Captive chains and tether ropes**: hang as a real chain does (a catenary, `Catenary`), falling away from the neck and coming in low to the stake, with the same slack as before (slack close in, near taut at the chain's reach). The chain's links are now spaced evenly along it (they stretched where it sagged) and each link's turn is carried on from the last, so none flips over as the chain bends (`ShackleTether#chain`).
+- Built by the PR checks only; not played. Costs: the lasso rope draws three times the pieces it did (16 points smoothed to 46, six sides each) and looks up light at 16 points a frame per lasso in view.
