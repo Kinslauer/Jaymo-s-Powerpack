@@ -15420,3 +15420,12 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - **Leaf spiders by day**: a spider out under the open sky in daylight now soon looks for cover and stays in it until dusk (or until a storm darkens the sky), instead of wandering about in the open. Before, a spider only went to hide on a rare roll at any hour and grew bored after a minute or two. At night it lurks and moves on as before, and hidden by day it still only fights back (`LeafSpiders`).
 - **Bushes count**: cover is now a canopy, a one-block leaf bush on the ground (small spiders fit in one), or a bush, firefly bush, fern, large fern, tall grass or dead bush, which a spider walks into. Spots are looked for a column at a time from the ground up, so a bush near by is found.
 - Built by the PR checks only; not played.
+
+## 0.34.61 (2026-12-14): tail fighting - nine tail moves for every tailed fighter, the tail graft (#3426)
+
+- **Tail moves**: sweep (trips the ring round you), lash (long reach, drives them back), brace kick (launches), stab (a finisher on a floored foe; bleeds with a blade tip or stinger), ankle coil (pulls and trips) and throw (long tails only) are blows placed in strings in Strings and Styles: any weapon's or fists' string, or the new Tail page for bare hands. Guard (while guarding, the tail catches a blow from the side or behind and leaves the striker open), balance (harder to trip or knock down) and spring (up sooner when floored) are always on.
+- **Tails**: light (Warrior-born with the tail out, Beastfolk, Canine, Feline, Kitsune, Prowl, Howl, Slipfin) are quicker with less reach; heavy (Cogtail, Serpen, Scalebound, Bio-built, Gnasher, Great Ape) hit harder. A Kitsune's extra tails add to sweep and lash; the Great Ape's tail breaks soft blocks it hits. Avian has none.
+- **Learning**: sweep, lash, guard, balance and spring come with a tail; brace, stab, coil and throw are learnt by watching another tailed fighter land them 5 times within 16 blocks. Tailed NPCs follow up a landed blow with a tail move now and then, after a short tell.
+- **Tail Graft**: a new spine implant (2 strain) with a spring blade in the tip; anyone with one in has a heavy, long tail.
+- Classes: `combat.tail` (`TailMove`, `TailFighters`, `TailMoves`, `TailStrike`, `TailClash`, `TailPassives`, `Cogtail`), `mixin.TailGuardLivingMixin`; `StringPicks`, `Tripped`, `ApeBreak`, `RigImplant`, `ZFighterTail`, `StringsStylesScreen`. Six new body clips from `tools/combat_animations.py`.
+- Built in PR checks; not played.
