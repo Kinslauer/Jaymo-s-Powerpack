@@ -190,11 +190,11 @@ class ChaosMonarchGoal extends Goal {
 		double y = this.boss.getY() + (this.boss.getRandom().nextInt((int) TELEPORT_REACH) - 16);
 		double z = this.boss.getZ() + (this.boss.getRandom().nextDouble() - 0.5) * TELEPORT_REACH;
 		BlockPos.MutableBlockPos pos = BlockPos.containing(x, y, z).mutable();
-		while (pos.getY() > level.getMinY() && !level.getBlockState(pos).blocksMotion()) {
+		while (pos.getY() > level.getMinY() && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
 			pos.move(0, -1, 0);
 		}
 		BlockState ground = level.getBlockState(pos);
-		if (!ground.blocksMotion() || ground.getFluidState().is(FluidTags.WATER)) {
+		if (ground.getCollisionShape(level, pos).isEmpty() || ground.getFluidState().is(FluidTags.WATER)) {
 			return false;
 		}
 		double ox = this.boss.getX(), oy = this.boss.getY(), oz = this.boss.getZ();
