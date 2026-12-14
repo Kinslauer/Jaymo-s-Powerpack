@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -48,6 +49,8 @@ public final class DodgeClient {
 	static int kind = Dodge.DASH;
 	static long start = Long.MIN_VALUE;
 	static float wayX, wayZ;
+	/** How our own dodge is drawn ({@link Dodge#look}), as we work it out; the server's word for it once its copy is back ({@link #look(Player)}). */
+	static int look = Dodge.LOOK_OURS;
 	/** Client game time our own last dodge was over: the server's copy of it, a little behind ours, isn't drawn after. */
 	static long ended = Long.MIN_VALUE;
 	/** The roll under way is a vampire's cloud of bats (Kingdoms' {@code BatCloud}), as the server will have it. */
@@ -61,6 +64,13 @@ public final class DodgeClient {
 	private static boolean jumpWasDown;
 	/** The Dodge key was down last tick: a press is the key going down, once, however long it's held. */
 	private static boolean keyWasDown;
+
+	/** How our own dodge under way is drawn: the server's word once its copy of it is back, ours till then. */
+	static int look(Player player) {
+		Dodge.Rolling rolling = player.getAttached(Dodge.ROLLING);
+		return rolling != null && rolling.kind() == kind && rolling.start() >= start && rolling.start() - start <= SERVER_BEHIND ? rolling.look() : look;
+	}
+
 	/** Forgets our last own roll, so the next roll drawn for us is the server's copy (a leap off a mount ends in one the server throws). */
 	public static void forgetRoll() {
 		start = Long.MIN_VALUE;
@@ -356,6 +366,7 @@ public final class DodgeClient {
 			rolled = true;
 			pulled = true;
 			start = now;
+			look = Dodge.LOOK_OURS;
 			sendExtend();
 			t = 0;
 		} else if (kind == Dodge.DASH && holding && t >= Dodge.ROLL_HOLD_TICKS && !rolled && player.onGround() && Feathers.canSpend(player, Dodge.quick(player, Dodge.COST - Dodge.DASH_COST))) {
@@ -389,6 +400,7 @@ public final class DodgeClient {
 		pulled = false;
 		cloud = false;
 		start = now;
+		look = Dodge.LOOK_OURS;
 		cooldown = what == Dodge.DASH ? Dodge.nextGap(player, RUN, now) : Dodge.COOLDOWN;
 		if (what == Dodge.ROLL) {
 			rolled = true;
@@ -560,8 +572,10 @@ public final class DodgeClient {
 		Vec3 facing = Vec3.directionFromRotation(0.0F, player.getYRot());
 		// a backward dash: Jump soon after it throws the backflip (tickBackflip)
 		backDashAt = !landing && dir.x * facing.x + dir.z * facing.z < Dodge.BACKWARD_COS ? now : Long.MIN_VALUE;
+		boolean clash = com.jaymospowers.client.compat.ComboClashClient.active();
+		look = Dodge.look(player, !landing, clash, dir.x * facing.x + dir.z * facing.z);
 		if (ClientPlayNetworking.canSend(Dodge.Start.TYPE)) {
-			ClientPlayNetworking.send(new Dodge.Start((float)dir.x, (float)dir.z, !landing));
+			ClientPlayNetworking.send(new Dodge.Start((float)dir.x, (float)dir.z, !landing, clash));
 		}
 	}
 }

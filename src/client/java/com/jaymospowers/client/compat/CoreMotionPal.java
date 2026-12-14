@@ -1,10 +1,12 @@
 package com.jaymospowers.client.compat;
 
 import com.jaymospowers.JaymosPowers;
+import com.jaymospowers.client.stamina.EvadePose;
 import com.jaymospowers.freerun.CoreMotion;
 import com.jaymospowers.freerun.Slide;
 import com.jaymospowers.power.web.WebPose;
 import com.jaymospowers.power.web.WebPower;
+import com.jaymospowers.stamina.Dodge;
 import com.zigythebird.playeranim.animation.PlayerAnimResources;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.api.PlayerAnimationAccess;
@@ -20,12 +22,15 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** PAL playback for shared moves and katana forms. Existing movement state drives the clips on every client. */
 public final class CoreMotionPal {
 	private static final Identifier LAYER = JaymosPowers.id("core_motion");
 	private static final int PRIORITY = 1050;
+	/** One of the Legends Core's evades, there if all of them are. */
+	private static final Identifier DODGE_CLIP = JaymosPowers.id("animation.player.evade_one");
 
 	private record Move(Identifier id, String group, long start, int duration, boolean mirror) {
 	}
@@ -50,6 +55,16 @@ public final class CoreMotionPal {
 	public static void init() {
 		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, PRIORITY, Layer::new);
 		ClientTickEvents.END_CLIENT_TICK.register(CoreMotionPal::tick);
+	}
+
+	/**
+	 * Whether the Legends Core's evades can be played on {@code player} now ({@code EvadePose} leaves the body to them): the
+	 * clips are there, and it isn't our own body seen from our eyes (no clip plays there).
+	 */
+	public static boolean drawsDodge(Player player) {
+		Minecraft minecraft = Minecraft.getInstance();
+		return player instanceof AbstractClientPlayer && !(player == minecraft.player && minecraft.options.getCameraType().isFirstPerson())
+			&& PlayerAnimResources.hasAnimation(DODGE_CLIP);
 	}
 
 	public static boolean playing(Player player, String group) {
@@ -134,6 +149,19 @@ public final class CoreMotionPal {
 				return core(flip, "flip", pose.start(), pose.ticks(), false);
 			}
 		}
+		// the acrobatic's dash (Dodge#LOOK_LEGENDS): the Legends Core's evade the way it goes, over the dash as it's drawn
+		Dodge.Rolling dodge = EvadePose.legends(player);
+		if (dodge != null) {
+			if (layer.shown != null && layer.shown.group().equals("dodge") && layer.shown.start() == dodge.start()) {
+				// (picked as it started: turning mid-dash doesn't start it over)
+				return layer.shown;
+			}
+			Vec3 forward = Vec3.directionFromRotation(0.0F, player.getYRot());
+			double along = forward.x * dodge.x() + forward.z * dodge.z();
+			double side = forward.z * dodge.x() - forward.x * dodge.z();
+			String evade = along > LEGENDS_AHEAD ? "evade_one" : along < -LEGENDS_AHEAD ? "evade_two" : "evade_three";
+			return core(evade, "dodge", dodge.start(), Dodge.drawn(Dodge.DASH), side > 0.0);
+		}
 		// One clip per slide; a long slide (downhill, water skips) hands back to RunPose's own slide pose after it.
 		if (layer.slideSince >= 0 && now - layer.slideSince < Slide.TICKS) {
 			return core("sprintslide", "slide", layer.slideSince, Slide.TICKS, false);
@@ -146,6 +174,9 @@ public final class CoreMotionPal {
 		}
 		return null;
 	}
+
+	/** A dash this near straight ahead or behind (cosine off where they face) is the forward or back evade, else the side one. */
+	private static final double LEGENDS_AHEAD = 0.7;
 
 	private static Move core(String clip, String group, long start, int ticks, boolean mirror) {
 		return new Move(JaymosPowers.id("animation.player." + clip), group, start, ticks, mirror);

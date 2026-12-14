@@ -1,14 +1,10 @@
 package com.jaymospowers.client.combat;
 
 import com.jaymospowers.client.power.wind.CombatAnimCompat;
-import com.jaymospowers.client.stamina.EvadePose;
 import com.jaymospowers.combat.CombatStance;
 import com.jaymospowers.combat.Guard;
 import com.jaymospowers.combat.Grip;
 import com.jaymospowers.combat.WeaponKind;
-import com.jaymospowers.stamina.Dodge;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.HashMap;
@@ -17,9 +13,6 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Avatar;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
@@ -27,7 +20,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The client side of Fiery Combat's synced state. The pose attachment is looked up by name so Kingdoms can share this
  * chooser without a Powers dependency. {@link FieryFeedback} consumes the separate ordered event packets; a hit sound or
- * red flash never replaces a pose. Weapon stances, guards, alternating parries, stun and rolls use fieryabyss's clips
+ * red flash never replaces a pose. Weapon stances, guards, alternating parries and stun use fieryabyss's clips
  * (see licenses/fiery-combat).
  */
 public final class FieryCombatClient {
@@ -40,12 +33,6 @@ public final class FieryCombatClient {
 	/** Mirror of FieryCombat.State for the reflective shared clip chooser. */
 	public record Pose(long at, int ticks, String action) {
 	}
-
-	/** The roll's travel direction, carried to the renderer for Fiery's one dynamic root-yaw expression. */
-	private record Roll(float x, float z, boolean backward) {
-	}
-
-	private static final RenderStateDataKey<Roll> ROLL = RenderStateDataKey.create(() -> "jaymospowers:fiery_roll");
 
 	private record Parry(long at, String action, int variant) {
 	}
@@ -66,35 +53,9 @@ public final class FieryCombatClient {
 		}
 	}
 
-	/** Carries the local-or-synced roll onto the avatar's render state. */
-	public static void extractRoll(Avatar avatar, AvatarRenderState state) {
-		Roll roll = null;
-		if (PAL && avatar instanceof Player player) {
-			Dodge.Rolling rolling = EvadePose.currentRoll(player);
-			if (rolling != null && !Boolean.TRUE.equals(player.getAttached(Dodge.STRETCHY))) {
-				double ahead = -rolling.x() * Mth.sin(state.bodyRot * Mth.DEG_TO_RAD)
-					+ rolling.z() * Mth.cos(state.bodyRot * Mth.DEG_TO_RAD);
-				roll = new Roll(rolling.x(), rolling.z(), ahead < Dodge.BACKWARD_COS);
-			}
-		}
-		state.setData(ROLL, roll);
-	}
-
-	/** Fiery's roll root yaw is the travel direction relative to the body; its backward clip needs no such turn. */
-	public static void rotateRoll(AvatarRenderState state, PoseStack poseStack, float bodyRot) {
-		Roll roll = state.getData(ROLL);
-		Minecraft minecraft = Minecraft.getInstance();
-		if (roll == null || roll.backward() || minecraft.player != null && state.id == minecraft.player.getId()
-			&& minecraft.options.getCameraType().isFirstPerson()) {
-			return;
-		}
-		float yaw = -bodyRot + (float) Math.toDegrees(Mth.atan2(roll.x(), -roll.z())) - 180.0F;
-		poseStack.rotate(Axis.YP.rotationDegrees(yaw));
-	}
-
 	/**
 	 * On a player's render state while a clip of ours plays on their model ({@link #overrides}, set by
-	 * {@code ParryPose#extract}): the stance, a guard on its line, a parry, a roll. Entity Model Features is paused for them
+	 * {@code ParryPose#extract}): the stance, a guard on its line, a parry. Entity Model Features is paused for them
 	 * then ({@code PoseTakeover#posed}), with the per-player pause nothing lifts, as for our own poses: EMF's own pauses (its
 	 * one for Player Animation Library among them) Touch'n Motion can lift (see EmfCompat#hold). In Kitchen's copy a raised
 	 * guard in F5 showed only the game's plain held-item block, the same on every line (Dege's clip 2026-12-12 22-30-20).
@@ -109,12 +70,6 @@ public final class FieryCombatClient {
 			&& clip(player) != null;
 	}
 
-	/** Fiery's roll playing on this player: used to keep our previous keyed roll from being applied over it. */
-	public static boolean rollPlaying(Player player) {
-		Clip clip = PAL ? clip(player) : null;
-		return clip != null && clip.group().equals("roll");
-	}
-
 	/** The current clip for a player or humanoid NPC, or null to leave vanilla and our other motions alone. */
 	public static @Nullable Clip clip(LivingEntity entity) {
 		if (!entity.isAlive() || entity.isPassenger() || entity.isSwimming() || entity.isFallFlying()) {
@@ -124,16 +79,6 @@ public final class FieryCombatClient {
 			// an execution is posed by FinisherPose: a stance clip left playing under it kept the weapon where the clip held
 			// it (low by the hip) while the arm drawn swung empty overhead (Andy's Vanilla+ clip 2026-12-11; same code here)
 			return null;
-		}
-		if (entity instanceof Player player) {
-			Dodge.Rolling rolling = EvadePose.currentRoll(player);
-			if (rolling != null && !Boolean.TRUE.equals(player.getAttached(Dodge.STRETCHY))) {
-				double ahead = -rolling.x() * Mth.sin(player.getYRot() * Mth.DEG_TO_RAD)
-					+ rolling.z() * Mth.cos(player.getYRot() * Mth.DEG_TO_RAD);
-				String name = ahead < Dodge.BACKWARD_COS ? "fiery_roll_backward" : "fiery_roll";
-				float speed = (float) (20.0 / Dodge.drawn(Dodge.ROLL));
-				return new Clip("jaymospowers:" + name, "roll", rolling.start(), speed, 0, false);
-			}
 		}
 		String weapon = weapon(entity);
 		Pose pose = pose(entity);
@@ -369,7 +314,6 @@ public final class FieryCombatClient {
 			return null;
 		}
 	}
-
 
 	@SuppressWarnings("unchecked")
 	private static void lookup() {
