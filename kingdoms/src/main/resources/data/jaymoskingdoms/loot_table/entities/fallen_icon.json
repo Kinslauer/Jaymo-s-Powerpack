@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:tag",
-          "name": "jaymoskingdoms:boss_drops/fallen_icon",
+          "items": "#jaymoskingdoms:boss_drops/fallen_icon",
           "expand": false
         }
       ]

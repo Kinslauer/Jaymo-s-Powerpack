@@ -261,7 +261,7 @@ def drops():
         write(os.path.join(DATA, NS, "tags", "item", "boss_drops", boss + ".json"), {"values": []})
         write(os.path.join(DATA, NS, "loot_table", "entities", boss + ".json"), {
             "type": "minecraft:entity",
-            "pools": [{"rolls": 1, "entries": [{"type": "minecraft:tag", "name": "%s:boss_drops/%s" % (NS, boss), "expand": False}]}],
+            "pools": [{"rolls": 1, "entries": [{"type": "minecraft:tag", "items": "#%s:boss_drops/%s" % (NS, boss), "expand": False}]}],
             "random_sequence": "%s:entities/%s" % (NS, boss)})
 
 
