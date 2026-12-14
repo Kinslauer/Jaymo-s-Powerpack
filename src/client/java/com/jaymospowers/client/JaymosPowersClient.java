@@ -378,6 +378,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.moving.LateJumps.init();
 		com.jaymospowers.client.moving.BodyWeight.init();
 		com.jaymospowers.client.jump.PowerJumpClient.init();
+		com.jaymospowers.client.jump.BulletJumpClient.init();
 		com.jaymospowers.client.jump.EnemyStepClient.init();
 		com.jaymospowers.client.moving.AutoWalk.init();
 		StanceScroll.init();
@@ -458,6 +459,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.freerun.CoreMotionClient.init();
 		com.jaymospowers.client.combat.KatanaFormsClient.init();
 		com.jaymospowers.client.freerun.moves.RunMovesClient.init();
+		com.jaymospowers.client.freerun.moves.AimGlideClient.init();
 		com.jaymospowers.client.freerun.CameraFollow.init();
 		// (0.19.24) campfire embers and hot spring steam
 		com.jaymospowers.client.wounds.RestClient.init();

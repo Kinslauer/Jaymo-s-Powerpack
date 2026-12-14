@@ -64,7 +64,8 @@ public final class CoreMotionClient {
 			return;
 		}
 		air++;
-		if (!pressed || spent || air < AIR_TICKS || PowerJumpClient.busy(player) || CoyoteTimeClient.justTook(player) || otherJump(player)) {
+		if (!pressed || spent || air < AIR_TICKS
+			|| com.jaymospowers.client.jump.BulletJumpClient.holds(player, com.jaymospowers.freerun.moves.BulletJump.STEP) || PowerJumpClient.busy(player) || CoyoteTimeClient.justTook(player) || otherJump(player)) {
 			return;
 		}
 		if (step(minecraft)) {

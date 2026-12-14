@@ -36,6 +36,8 @@ import org.jspecify.annotations.Nullable;
  * <li>{@link AirRoll}: just after a sprint jump, a fresh Sprint press rolls you forward through the air (a Freerun perk).</li>
  * <li>Water skip ({@link Slide#waterSkip}): a slide that reaches water bounces off it.</li>
  * <li>{@link Acrobatics}: the dodge key's standing backflip (Back held, a perk) and its mid-air tricks.</li>
+ * <li>{@link BulletJump}: the air jump spent to shoot off the ground, a slide or a wall; {@link AimGlide} and
+ * {@link WallHang}, a bow drawn in the air or on a wall.</li>
  * </ul>
  * Like the other freerun moves they are the client's ({@code client/freerun/moves/RunMovesClient} moves the body), and it
  * tells the server each one ({@link Ask}), which checks it, charges the feathers and shows it to everyone
@@ -47,7 +49,11 @@ public final class RunMoves {
 		/** The swim burst, the breach leap and a skip off the water after it; the leap into prone, the air roll, a slide's water skip. */
 		SWIM_BURST = 9, BREACH = 10, BREACH_SKIP = 11, LEAP = 12, AIR_ROLL = 13, WATER_SKIP = 14,
 		/** Acrobatics: a mid-air trick (the arg packs it, {@link Acrobatics#arg}) and the standing backflip. */
-		AIR_TRICK = 15, BACKFLIP = 16;
+		AIR_TRICK = 15, BACKFLIP = 16,
+		/** The bullet jump off the ground (the arg: which air jump it spent, {@link BulletJump#source}). */
+		BULLET_JUMP = 17,
+		/** Andy's movement picks (2026-12-14): a glide's feather while a bow is drawn in the air ({@link AimGlide}), a hang on a wall with one ({@link WallHang}: the arg, the wall's side). */
+		AIM_GLIDE = 18, WALL_HANG = 19;
 
 	/**
 	 * A short whole-body move everyone draws ({@code RunMovesPose}): the kind ({@link #LONG_JUMP}, {@link #SAFETY_TAP},
@@ -79,6 +85,7 @@ public final class RunMoves {
 		FastSwim.init();
 		Hiding.init();
 		Acrobatics.init();
+		BulletJump.init();
 		// (the moves' last-used times are game times: cleared at a stop, or a second world opened in the same game would wait for the first one's clock)
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			LongJump.forget();
@@ -86,6 +93,9 @@ public final class RunMoves {
 			AirRoll.forget();
 			SwimBurst.forget();
 			Leap.forget();
+			BulletJump.forget();
+			AimGlide.forget();
+			WallHang.forget();
 		});
 	}
 
@@ -107,6 +117,9 @@ public final class RunMoves {
 			case WATER_SKIP -> Slide.waterSkip(player);
 			case AIR_TRICK -> Acrobatics.trick(player, ask.arg());
 			case BACKFLIP -> Acrobatics.backflip(player);
+			case BULLET_JUMP -> BulletJump.launched(player, ask.arg());
+			case AIM_GLIDE -> AimGlide.glided(player);
+			case WALL_HANG -> WallHang.hung(player, (int)ask.arg());
 			default -> {
 			}
 		}

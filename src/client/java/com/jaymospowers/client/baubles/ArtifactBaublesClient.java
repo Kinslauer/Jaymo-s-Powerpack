@@ -38,7 +38,8 @@ public final class ArtifactBaublesClient {
 	 * one each and never go off together.
 	 */
 	public static boolean cloudJump(LocalPlayer player) {
-		return cloudTick == player.tickCount || !spent && ArtifactEffects.wears(player, ArtifactBaubles.CLOUD_IN_A_BOTTLE);
+		return cloudTick == player.tickCount || !spent && ArtifactEffects.wears(player, ArtifactBaubles.CLOUD_IN_A_BOTTLE)
+			&& !com.jaymospowers.client.jump.BulletJumpClient.holds(player, com.jaymospowers.freerun.moves.BulletJump.CLOUD);
 	}
 
 	public static void init() {
@@ -63,6 +64,8 @@ public final class ArtifactBaublesClient {
 			floating = false;
 			air = Math.min(FLOAT_TICKS, air + (float) FLOAT_TICKS / FLOAT_REFILL);
 		} else if (free && pressed && !spent && ArtifactEffects.wears(player, ArtifactBaubles.CLOUD_IN_A_BOTTLE)
+			// (a bullet jump takes this press, or spent the cloud: BulletJumpClient)
+			&& !com.jaymospowers.client.jump.BulletJumpClient.holds(player, com.jaymospowers.freerun.moves.BulletJump.CLOUD)
 			&& !com.jaymospowers.client.freerun.moves.CoyoteTimeClient.justTook(player)) {
 			// (a late jump off an edge, CoyoteTime, was this press's: the cloud waits for the next)
 			spent = true;
