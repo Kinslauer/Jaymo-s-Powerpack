@@ -15309,3 +15309,25 @@ Built in CI; not played.
 - **No plain-skin hands over your MCA look in combat mode** (Andy: "the vanilla hands are still drawn atop the MCA skin", "only in combat mode", swinging bare fists). With First-person Model showing your body, a first-person arm was still drawn over it during combat mode's swings. MCA never puts its look on first-person hands beside First-person Model, so that arm was always your plain skin. Now no first-person arm is drawn while the body is shown and you're in a melee or one of Combo Clash's motions is playing; the body's own arms carry the swing. A gun, the musket, a spear and riding keep their first-person hands as before.
 - Classes: mixin/BodyFirstPersonHandMixin (new, on AvatarRenderer.renderHand), power/web/FirstPersonCompat (vanillaHandsShown).
 - Built by the PR checks only; not played. Combo Clash's own code couldn't be read, so that its arm comes through renderHand is inferred from the plain skin.
+
+## 0.34.52 (2026-12-14): Guard: quicker, blocks everyone in front, shields stop piercing arrows, big shields held in front (#3401)
+
+- **Quicker guard**: F pressed just after a blow lands raises the guard at once as a plain block (no parry window) instead of the shaky block that held it down; F held through a swing or a flinch raises it the moment it's free, also with no parry window, instead of waiting for F to be pressed again (`Guard.rush`, `Tempo`, `GuardKey`, `GuardKeyClient`).
+- **Off-line blows**: a weapon guard stops its own share of a blow off its stance's line (as from anyone in front) instead of a tenth; on its line it still stops all of it (`GuardStances.blocked`).
+- **Shields and arrows**: a raised shield facing the shot now stops piercing arrows and bolts too (`GuardStanceBlockMixin`).
+- **Big shields held in front**: the vanilla shield, the netherite and tall shields and other big shields stay held up in front in high and low guard instead of moving with the stance; round shields and bucklers still move (`FieryCombatClient.heldInFront`).
+- Built by the PR checks; not played.
+
+## 0.34.53 (2026-12-14): a lighter waterfall scan, from Andy's spark profile (#3399)
+
+- **Waterfall ambience costs less** (Andy's spark profile of 2026-12-14). The scan for where falling water lands walked the whole square of columns round you every tick to pick out its one slice in twenty, and looked the chunk up again for every block it read. Now it walks only its slice and looks each column's chunk up once. The same falls are found, the same sounds and spray play.
+- Classes: Ambience (scanFalls, fluid).
+- Built by the PR checks only; not played.
+
+## 0.34.54 (2026-12-14): armour washes in water like rags; sneak + use to put it on (#3400)
+
+- **Putting armour on**: using a piece of armour (helmet, chestplate, leggings, boots, and anything else worn on the head, body, legs or feet that goes on with a right click, elytra and our own head and chest gear included) only puts it on while you sneak. A plain use away from water says how. The inventory's armour slots and dispensers work as before.
+- **Washing it in water**: holding a dirty or bloody piece, stand in water or face it (the same reach rags wash at) and hold use. It's dipped into the water once a second, a splash each time (muddy water off a muddy piece, drips as it comes back out), and each dip takes a fifth of the worst grime and blood off; the "Washing armour" bar shows how clean it is, and it stops with a word once it's clean. Sneak, step away or let go and it stops; the piece keeps what was washed off. A clean piece isn't washed. Using a dirty piece on a water cauldron still rinses it clean at once.
+- **How it looks** for everyone (`WashPose`): with the water at your feet or below them (a puddle, a riverbank) you go down on one knee and lean in, further the lower the water is; wading shin to thigh deep you stand and bend over from the hips, less the deeper it is; chest deep you stay upright. Both hands dip the piece in and lift it out ahead on the same beat as the splashes, scrubbing it while it's under. In first person the piece dips down out of view and back up.
+- Classes: `core/wet/ArmourWashing` (new), `mixin/ArmourWashEquipMixin`, `mixin/ArmourWashItemMixin`, `client/wet/WashPose` (new), `client/mixin/WashFirstPersonMixin`, hooked in `TendAvatarRendererMixin` and `TendModelFeatureRendererMixin`.
+- Built by CI only; not played. The poses' angles are untested in game.
