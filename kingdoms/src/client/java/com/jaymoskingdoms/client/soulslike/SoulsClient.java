@@ -18,6 +18,7 @@ import com.jaymoskingdoms.soulslike.FallenIcon;
 import com.jaymoskingdoms.soulslike.MoonlightPillar;
 import com.jaymoskingdoms.soulslike.Moonveil;
 import com.jaymoskingdoms.soulslike.DecayingKing;
+import com.jaymoskingdoms.soulslike.EvilForlorn;
 import com.jaymoskingdoms.soulslike.FlamePillar;
 import com.jaymoskingdoms.soulslike.Forlorn;
 import com.jaymoskingdoms.soulslike.MoltenMetal;
@@ -30,6 +31,7 @@ import com.jaymoskingdoms.soulslike.OldChampion;
 import com.jaymoskingdoms.soulslike.Remnant;
 import com.jaymoskingdoms.soulslike.RimeGiant;
 import com.jaymoskingdoms.soulslike.RimeSpectre;
+import com.jaymoskingdoms.soulslike.Soulmass;
 import com.jaymoskingdoms.soulslike.ReturningKnight;
 import com.jaymoskingdoms.soulslike.ShadowOrb;
 import com.jaymoskingdoms.soulslike.SoulReaperGhost;
@@ -116,6 +118,8 @@ public final class SoulsClient {
 		EntityRenderers.register(Souls.ABSORBED_SHOTS, NoopRenderer::new);
 		EntityRenderers.register(Souls.RIME_GIANT, ctx -> new IceRenderer<RimeGiant>(ctx, "rime_giant"));
 		EntityRenderers.register(Souls.RIME_SPECTRE, ctx -> new IceRenderer<RimeSpectre>(ctx, "rime_spectre"));
+		EntityRenderers.register(Souls.EVIL_FORLORN, ctx -> new BodyRenderer<EvilForlorn>(ctx, "forlorn", false));
+		EntityRenderers.register(Souls.SOULMASS, SoulmassRenderer::new);
 		FallenIconBeam.register();
 	}
 
@@ -212,6 +216,18 @@ public final class SoulsClient {
 	static final class MonarchRenderer extends InhabitantRenderer<ChaosMonarch> {
 		MonarchRenderer(EntityRendererProvider.Context context) {
 			super(context, "chaos_monarch", 1.0F, 0.7F, null);
+		}
+
+		@Override
+		protected float getDeathMaxRotation(GeoRenderState state) {
+			return 0.0F;
+		}
+	}
+
+	/** The Soulmass, giving itself up by its own death animation. */
+	static final class SoulmassRenderer extends InhabitantRenderer<Soulmass> {
+		SoulmassRenderer(EntityRendererProvider.Context context) {
+			super(context, "soulmass", 1.0F, 0.7F, "head");
 		}
 
 		@Override

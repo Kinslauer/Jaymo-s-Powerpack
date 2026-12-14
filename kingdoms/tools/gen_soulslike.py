@@ -3,7 +3,7 @@
 Marium's Soulslike Weaponry by MariumBacchus is CC0 (see kingdoms/src/main/resources/licenses/soulslike-weaponry/NOTICE).
 From a checkout of its source (github.com/mariumbacchus/Soulslike-Weaponry, the 1.21.1 Fabric branch) this copies the
 Decaying King's, the Withered Demon's, the Old Champion's, the Frenzied Shade's, the Returning Knight's, the Fallen Icon's (both his
-skins, and the holy moonlight pillars and the Core Beam's light), the Rime Giant's (their Frost Giant), the Rime Spectre's, the Day Stalker's and
+skins, and the holy moonlight pillars and the Core Beam's light), the Rime Giant's (their Frost Giant), the Rime Spectre's, the Soulmass's, the Day Stalker's and
 his Warmth's, the Night Prowler's and her darkness's, the Monarch of Chaos's, the Chaos Orb's, the shadow orb's, the moonlight and sunlight blades' and the Day Stalker's fire's models, the Remnant's, the Dark Sorcerer's, the Familiar Ghost's and the Forlorn's skins, animations, skins and sounds, the kingdom's three
 blocks' textures, the cathedral's blocks' (the Old Moon Altar's model too), the Blackstone Pedestal's (its model too), the Lost Soul's, the Shard of Uncertainty's and the withered ground's and its plants', and the Decaying Kingdom's,
 the Champion's Graves' and the Cathedral of Resurrection's structures (their blocks, bosses and chest tables renamed into
@@ -35,7 +35,8 @@ BLOCKS = ("infused_blackstone", "cracked_infused_blackstone", "crimson_obsidian"
 # (theirs, ours)
 MOBS = (("accursed_lord", "decaying_king"), ("withered_demon", "withered_demon"), ("draugr_boss", "old_champion"),
         ("night_shade", "frenzied_shade"), ("returning_knight", "returning_knight"), ("day_stalker", "day_stalker"), ("warmth_entity", "warmth"),
-        ("night_prowler", "night_prowler"), ("chaos_monarch", "chaos_monarch"), ("frost_giant", "rime_giant"), ("rime_spectre", "rime_spectre"))
+        ("night_prowler", "night_prowler"), ("chaos_monarch", "chaos_monarch"), ("frost_giant", "rime_giant"), ("rime_spectre", "rime_spectre"),
+        ("soulmass", "soulmass"))
 # the Day Stalker's fire: (their model and animations, their skin, ours); no animations where there's none
 FIRE = (("holy_moonlight_pillar", "flame_pillar", "flame_pillar"), ("molten_metal", "molten_metal", "molten_metal"),
         ("growing_fireball", "growing_fireball", "sun_fireball"), ("holy_moonlight_pillar", "blackflame_explosion_entity", "blackflame_explosion"),
@@ -72,7 +73,7 @@ SOUNDS = (("decaying_king_idle", "decaying_king_idle"), ("decaying_king_hurt", "
           ("partner_dies", "partner_dies"), ("darkness_rise", "darkness_rise"), ("trinity", "trinity"), ("engulf", "engulf"),
           ("crit_hit", "crit_hit"), ("knight_death_laugh", "knight_death_laugh"), ("blinding_light_explosion", "blinding_light_explosion"),
           ("knight_core_beam", "knight_core_beam"), ("knight_thrust_sword", "knight_thrust_sword"), ("knight_sword_smash", "knight_sword_smash"),
-          ("knight_charge_sword", "knight_charge_sword"), ("moonveil_horizontal", "moonveil_horizontal"))
+          ("knight_charge_sword", "knight_charge_sword"), ("moonveil_horizontal", "moonveil_horizontal"), ("soulmass_idle", "soulmass_idle"))
 # sounds that are another's second take, played at random with it: (the second, the first)
 TAKES = {"night_skull_die_2": "night_skull_die"}
 # spawn eggs: (body, spots)
@@ -83,7 +84,8 @@ EGGS = {"decaying_king": ((58, 40, 40), (232, 96, 32)), "withered_demon": ((44, 
         "night_prowler": ((0x34, 0x53, 0x85), (0xff, 0x17, 0x7c)), "soul_reaper_ghost": ((0xcd, 0xb0, 0xd6), (0xc9, 0x6c, 0xe6)),
         "forlorn": ((0x4a, 0x27, 0x44), (0x57, 0x01, 0x08)), "chaos_monarch": ((0x42, 0x00, 0x5c), (0, 0, 0)),
         "fallen_icon": ((0xcb, 0xd1, 0xd0), (0x05, 0xf5, 0xb9)), "rime_giant": ((0x02, 0x52, 0x3f), (0x46, 0xdf, 0xfa)),
-        "rime_spectre": ((0x6a, 0xe6, 0xfc), (0x06, 0x48, 0x54))}
+        "rime_spectre": ((0x6a, 0xe6, 0xfc), (0x06, 0x48, 0x54)), "evil_forlorn": ((0x57, 0x01, 0x08), (0x4a, 0x27, 0x44)),
+        "soulmass": ((0x44, 0x93, 0xba), (0x93, 0x60, 0x88))}
 # the king's saved data kept in the structure (the rest is the old mod's and the game's defaults)
 KEEP = ("id", "Pos", "Rotation", "Motion", "PersistenceRequired")
 
@@ -277,6 +279,15 @@ def drops():
             "pools": powers + [{"rolls": {"type": "minecraft:uniform", "min": least, "max": most}, "bonus_rolls": 0,
                                 "entries": [{"type": "minecraft:item", "name": item}]} for item, least, most in pools],
             "random_sequence": "%s:entities/%s" % (NS, mob)})
+    # the Soulmass: two to five Lost Souls (and one more a level of looting) when a player kills it
+    write(os.path.join(DATA, NS, "loot_table", "entities", "soulmass.json"), {
+        "type": "minecraft:entity",
+        "pools": [{"rolls": 1, "bonus_rolls": 0, "condition": {"type": "minecraft:killed_by_player"},
+                   "entries": [{"type": "minecraft:item", "name": "%s:lost_soul" % NS, "modifier": [
+                       {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 2, "max": 5}},
+                       {"type": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting",
+                        "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}]}]}],
+        "random_sequence": "%s:entities/soulmass" % NS})
 
 
 # monsters' own drops (item, least, most rolls), and the monsters with Powers' drops too (the Rime Giant's 1 to 3 soul ingots)
@@ -433,7 +444,8 @@ def tags():
     tag(os.path.join(DATA, NS, "tags", "entity_type", "boss_intro.json"), bosses)
     tag(os.path.join(DATA, "minecraft", "tags", "entity_type", "inverted_healing_and_harm.json"),
         ["%s:%s" % (NS, m) for m in ("decaying_king", "withered_demon", "old_champion", "frenzied_shade", "returning_knight", "remnant",
-                                     "dark_sorcerer", "soul_reaper_ghost", "forlorn", "rime_giant")])
+                                     "dark_sorcerer", "soul_reaper_ghost", "forlorn", "rime_giant", "evil_forlorn",
+                                     "soulmass")])
     tag(os.path.join(DATA, "minecraft", "tags", "entity_type", "freeze_immune_entity_types.json"),
         ["%s:%s" % (NS, m) for m in ("rime_giant", "rime_spectre")])
 

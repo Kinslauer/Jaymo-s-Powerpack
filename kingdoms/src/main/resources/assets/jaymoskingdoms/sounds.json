@@ -8088,5 +8088,11 @@
 		"sounds": [
 			"jaymoskingdoms:soulslike/moonveil_horizontal"
 		]
+	},
+	"soulmass_idle": {
+		"subtitle": "subtitles.jaymoskingdoms.soulmass_idle",
+		"sounds": [
+			"jaymoskingdoms:soulslike/soulmass_idle"
+		]
 	}
 }

@@ -1,0 +1,7 @@
+# The Invading Forlorn and the Soulmass (from Soulslike Weaponry)
+- **The Invading Forlorn**: a lone Forlorn (30 health, a netherite hoe or an iron sword) that walks the Nether, now and then one at a time, between heights 40 and 100 (never on the forests' wart and stems, shroomlights or basalt). It glows red through walls and hunts players from as far as 250 blocks off. Fire can't hurt it, but lava eats at it all the same.
+- **The Soulmass**: a hulking cage of bone and claws (75 health, armour 10) that stands its ground and works on you from where it is. It claps up rings of fangs round it when you're close and a line of fangs out to you when you're not; now and then it drinks your life down a beam of souls, healing as it hits; and when none of its last are left, it smashes the ground and raises four Familiar Ghosts round it. Dying, it gives itself up: a few seconds later it bursts, and the monsters within 16 blocks of it are slowed, weakened and hurt.
+- The Soulmass drops 2 to 5 Lost Souls (one more a level of Looting) when a player kills it.
+- Not yet: the old mod has the Soulmass come from the Soul Reaper, a Powers weapon, as the wielder's tame ally (sitting, following, healed with Lost Souls); here it is hostile and comes from its egg until Powers calls it up.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/EvilForlorn`, `Soulmass`, and the files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.

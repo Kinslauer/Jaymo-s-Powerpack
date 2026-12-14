@@ -69,6 +69,8 @@ import net.minecraft.world.level.material.PushReaction;
  * swallows and throws back ({@link AbsorbedShots}), and the Remnants he raises.</li>
  * <li>The Rime Giant ({@link RimeGiant}, their Frost Giant) and the Rime Spectre ({@link RimeSpectre}), that Frostmourne calls
  * up, with their frost ({@link Frost}).</li>
+ * <li>The Invading Forlorn ({@link EvilForlorn}), glowing red as it hunts players through the Nether, and the Soulmass
+ * ({@link Soulmass}), that the Soul Reaper calls up.</li>
  * <li>The withered ground the Monarch of Chaos leaves ({@link Withering}): withered dirt and grass, grass, ferns, berry
  * bushes, hydrangeas and oleanders, turning back in the light.</li>
  * <li>The kingdom's stone: infused blackstone, its cracked kind, and crimson obsidian ({@link CrimsonObsidianBlock}).</li>
@@ -112,6 +114,8 @@ public final class Souls {
 	public static EntityType<AbsorbedShots> ABSORBED_SHOTS;
 	public static EntityType<RimeGiant> RIME_GIANT;
 	public static EntityType<RimeSpectre> RIME_SPECTRE;
+	public static EntityType<EvilForlorn> EVIL_FORLORN;
+	public static EntityType<Soulmass> SOULMASS;
 	public static Block INFUSED_BLACKSTONE, CRACKED_INFUSED_BLACKSTONE, CRIMSON_OBSIDIAN;
 	public static Block MOONSTONE_BLOCK, OLD_MOON_ALTAR, SOULFIRE_LAMP, SOULFIRE_STAIN, DEEPSLATE_VERGLAS_ORE, BLACKSTONE_PEDESTAL;
 	public static Block WITHERED_DIRT, WITHERED_GRASS_BLOCK, WITHERED_GRASS, WITHERED_FERN, WITHERED_BERRY_BUSH, HYDRANGEA, WITHERED_TALL_GRASS,
@@ -125,7 +129,7 @@ public final class Souls {
 	public static SoundEvent WARMTH_BUFF, WARMTH_DIE;
 	public static SoundEvent SCYTHE_SWIPE, NIGHT_SKULL_DIE, PARTNER_DIES, DARKNESS_RISE, TRINITY, ENGULF, CRIT_HIT;
 	public static SoundEvent KNIGHT_DEATH_LAUGH, BLINDING_LIGHT_EXPLOSION, KNIGHT_CORE_BEAM, KNIGHT_THRUST_SWORD, KNIGHT_SWORD_SMASH,
-		KNIGHT_CHARGE_SWORD, MOONVEIL_HORIZONTAL;
+		KNIGHT_CHARGE_SWORD, MOONVEIL_HORIZONTAL, SOULMASS_IDLE;
 
 	private Souls() {
 	}
@@ -178,6 +182,7 @@ public final class Souls {
 		KNIGHT_CORE_BEAM = sound("knight_core_beam");
 		KNIGHT_THRUST_SWORD = sound("knight_thrust_sword");
 		KNIGHT_SWORD_SMASH = sound("knight_sword_smash");
+		SOULMASS_IDLE = sound("soulmass_idle");
 		KNIGHT_CHARGE_SWORD = sound("knight_charge_sword");
 		MOONVEIL_HORIZONTAL = sound("moonveil_horizontal");
 
@@ -255,9 +260,16 @@ public final class Souls {
 			RimeGiant.createAttributes());
 		RIME_SPECTRE = Beasts.type("rime_spectre", EntityType.Builder.of(RimeSpectre::new, MobCategory.MONSTER).sized(1.0F, 2.0F).fireImmune()
 			.clientTrackingRange(8), RimeSpectre.createAttributes());
+		EVIL_FORLORN = Beasts.type("evil_forlorn", EntityType.Builder.of(EvilForlorn::new, MobCategory.MONSTER).sized(0.7F, 1.95F).fireImmune()
+			.clientTrackingRange(8), EvilForlorn.createEvilForlornAttributes());
+		SOULMASS = Beasts.type("soulmass", EntityType.Builder.of(Soulmass::new, MobCategory.MONSTER).sized(2.7F, 3.5F).clientTrackingRange(10),
+			Soulmass.createSoulmassAttributes());
 
 		SpawnPlacements.register(WITHERED_DEMON, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WitheredDemon::canSpawn);
 		SpawnPlacements.register(DARK_SORCERER, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, DarkSorcerer::canSpawn);
+		SpawnPlacements.register(EVIL_FORLORN, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, EvilForlorn::canSpawn);
+		BiomeModifications.addSpawn(BiomeSelectors.foundInTheNether(), MobCategory.MONSTER, EVIL_FORLORN, EvilForlorn.WEIGHT, EvilForlorn.MIN,
+			EvilForlorn.MAX);
 		BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.CRIMSON_FOREST), MobCategory.MONSTER, WITHERED_DEMON, DEMON_WEIGHT, DEMON_MIN,
 			DEMON_MAX);
 

@@ -131,5 +131,10 @@
   "entity.jaymoskingdoms.rime_giant": "Rime Giant",
   "item.jaymoskingdoms.rime_giant_spawn_egg": "Rime Giant Spawn Egg",
   "entity.jaymoskingdoms.rime_spectre": "Rime Spectre",
-  "item.jaymoskingdoms.rime_spectre_spawn_egg": "Rime Spectre Spawn Egg"
+  "item.jaymoskingdoms.rime_spectre_spawn_egg": "Rime Spectre Spawn Egg",
+  "entity.jaymoskingdoms.evil_forlorn": "Invading Forlorn",
+  "item.jaymoskingdoms.evil_forlorn_spawn_egg": "Invading Forlorn Spawn Egg",
+  "entity.jaymoskingdoms.soulmass": "Soulmass",
+  "item.jaymoskingdoms.soulmass_spawn_egg": "Soulmass Spawn Egg",
+  "subtitles.jaymoskingdoms.soulmass_idle": "Distant screams"
 }
