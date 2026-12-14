@@ -32,6 +32,10 @@ public final class TooltipInspect {
 	private static Entry hovered, pinned;
 	private static List<ClientTooltipComponent> page = List.of();
 	private static int pageWidth;
+	/** Where the mouse was when the box was pinned: the screen under it is drawn as if it never moved. */
+	private static int frozenX, frozenY, lastX, lastY;
+	/** The screen behind a pinned box goes this dark, so it reads as paused. */
+	private static final int DIM = 0xA0000000;
 
 	private TooltipInspect() {}
 
@@ -47,6 +51,8 @@ public final class TooltipInspect {
 					if (!toggleDown) {
 						pinned = pinned == null ? hovered : null;
 						pageWidth = scroll = 0;
+						frozenX = lastX;
+						frozenY = lastY;
 						toggleDown = true;
 					}
 					return false;
@@ -75,6 +81,19 @@ public final class TooltipInspect {
 		pinned = hovered = null;
 		page = List.of();
 		toggleDown = false;
+	}
+
+	/** The mouse position the screen should draw with: where it was when the box was pinned, while one is. */
+	public static int mouseX(Screen screen, int x) {
+		if (owner == screen && pinned != null) return frozenX;
+		lastX = x;
+		return x;
+	}
+
+	public static int mouseY(Screen screen, int y) {
+		if (owner == screen && pinned != null) return frozenY;
+		lastY = y;
+		return y;
 	}
 
 	public static void beginFrame(Screen screen) {
@@ -133,6 +152,7 @@ public final class TooltipInspect {
 		maxScroll = Math.max(0, content - view);
 		move(0);
 		graphics.nextStratum();
+		graphics.fill(0, 0, owner.width, owner.height, DIM);
 		UiStyle.panel(graphics, x, y, width, height, UiStyle.FRAME, 0xFF201F23);
 		int top = y + 9;
 		graphics.enableScissor(x + 8, top, x + width - 7, top + view);
