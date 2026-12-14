@@ -188,9 +188,19 @@ public final class Bones {
 		final float midX, midZ, minY, maxY;
 		/** The box it's fitted in: its part's biggest box, top and bottom (pixels). */
 		final float boxMinY, boxMaxY;
+		/**
+		 * Its width and depth as fitted. Andy (2026-12-13): "the skeleton within the mob here was clipping through the body".
+		 * The rig's {@code resetPose} each draw loads every part's rest pose, scale included, so the fitted width and depth
+		 * set on the bone when it was built were lost and every bone drew at the skeleton mob's own size: the ribcage as wide
+		 * and deep as the trunk and the skull as big as the head, their faces on the flesh's own and showing through it.
+		 * {@link #lay} puts them back each draw.
+		 */
+		final float xScale, zScale;
 
 		Bone(ModelPart part, float unit, float midX, float midZ, float minY, float maxY, float boxMinY, float boxMaxY) {
 			this.part = part;
+			this.xScale = part.xScale;
+			this.zScale = part.zScale;
 			this.unit = unit;
 			this.midX = midX;
 			this.midZ = midZ;
@@ -203,6 +213,8 @@ public final class Bones {
 		/** Lays the bone from {@code top} to {@code bottom} (pixels down its part), shown. */
 		void lay(float top, float bottom) {
 			this.part.setPos(this.midX, top, this.midZ);
+			this.part.xScale = this.xScale;
+			this.part.zScale = this.zScale;
 			this.part.yScale = Math.max(bottom - top, 0.05F) / this.unit;
 			this.part.visible = true;
 		}
