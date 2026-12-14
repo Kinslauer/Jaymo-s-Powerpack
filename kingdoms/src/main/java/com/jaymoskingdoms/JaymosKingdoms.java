@@ -1400,6 +1400,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.inhabitants.Inhabitants.register();
 		// Soulslike Weaponry's Decaying Kingdom in the Nether: its king, the Withered Demon and the kingdom's stone
 		com.jaymoskingdoms.soulslike.Souls.register();
+		// Eternal Starlight's dimension: its stone, soil and lunar wood, the Starlight Forest, and the portal and orb that lead there
+		com.jaymoskingdoms.starlight.Starlight.register();
 		// the Elemental Titans (ported from Celestial Ascent): storm, frost, tide and magma, their sigils, shrine altars, drops, shrine maps and constellations
 		com.jaymoskingdoms.titans.Titans.register();
 		// the trade cities (ported from Celestial Ascent): their bank, market stalls, order boards, relic dealer and Titansmith

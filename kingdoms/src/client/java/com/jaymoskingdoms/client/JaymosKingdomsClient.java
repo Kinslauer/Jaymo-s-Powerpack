@@ -171,6 +171,7 @@ public final class JaymosKingdomsClient implements ClientModInitializer {
 		com.jaymoskingdoms.client.monsters.BurrowImpsClient.register();
 		com.jaymoskingdoms.client.monsters.FrostGiantsClient.register();
 		com.jaymoskingdoms.client.soulslike.SoulsClient.register();
+		com.jaymoskingdoms.client.starlight.StarlightClient.register();
 		// (0.7.145) the Aether's Giants
 		com.jaymoskingdoms.client.remnants.GiantRenderer.register();
 		com.jaymoskingdoms.client.nightfall.NightfallClient.register();

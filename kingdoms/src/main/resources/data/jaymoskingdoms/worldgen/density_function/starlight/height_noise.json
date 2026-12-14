@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:add",
+    "left": {
+      "type": "minecraft:mul",
+      "left": 0.4,
+      "right": {
+        "type": "minecraft:noise",
+        "noise": "jaymoskingdoms:starlight/biome_height",
+        "xz_scale": 2.6,
+        "y_scale": 0.0
+      }
+    },
+    "right": {
+      "type": "minecraft:add",
+      "left": {
+        "type": "minecraft:mul",
+        "left": 0.35,
+        "right": {
+          "type": "minecraft:noise",
+          "noise": "jaymoskingdoms:starlight/biome_height",
+          "xz_scale": 1.2,
+          "y_scale": 0.0
+        }
+      },
+      "right": {
+        "type": "minecraft:mul",
+        "left": 0.25,
+        "right": {
+          "type": "minecraft:noise",
+          "noise": "jaymoskingdoms:starlight/biome_height",
+          "xz_scale": 0.35,
+          "y_scale": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "jaymoskingdoms:block/starlight/nightfall_dirt",
+    "side": "jaymoskingdoms:block/starlight/nightfall_grass_block_snow",
+    "top": "jaymoskingdoms:block/starlight/nightfall_grass_block_top"
+  }
+}

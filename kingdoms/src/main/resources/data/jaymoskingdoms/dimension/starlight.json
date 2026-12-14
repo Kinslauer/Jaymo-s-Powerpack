@@ -1,0 +1,11 @@
+{
+  "type": "jaymoskingdoms:starlight",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "jaymoskingdoms:starlight",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "jaymoskingdoms:starlight_forest"
+    }
+  }
+}

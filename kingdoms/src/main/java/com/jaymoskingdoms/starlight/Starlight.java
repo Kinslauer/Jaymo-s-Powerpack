@@ -1,0 +1,146 @@
+package com.jaymoskingdoms.starlight;
+
+import com.jaymoskingdoms.JaymosKingdoms;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.registry.FlammableBlockRegistry;
+import net.fabricmc.fabric.api.registry.StrippableBlockRegistry;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TintedParticleLeavesBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+
+/**
+ * Eternal Starlight by LeoMinecraftModding (MIT; see {@code licenses/eternal-starlight/LICENSE}), rewritten on 26.3: a
+ * dimension of endless starry night, reached through a diamond of chiseled voidstone lit with the Orb of Prophecy. Its
+ * places, blocks, creatures and bosses live here in Kingdoms; its weapons, armour, effects and enchantments go to Powers.
+ * The files that aren't code (models, textures, loot, tags, recipes, names, and the dimension's own worldgen) come from
+ * {@code tools/gen_starlight.py}. So far:
+ * <ul>
+ * <li>The dimension ({@code dimension/starlight}): grimstone ground over voidstone, nightfall grass, and the Starlight Forest
+ * of lunar trees, under a night that never ends.</li>
+ * <li>The way in: the Starlight Portal ({@link StarlightPortalBlock}) and the Orb of Prophecy that lights it
+ * ({@link OrbOfProphecyItem}).</li>
+ * </ul>
+ */
+public final class Starlight {
+	/** Burn and spread odds, as vanilla wood, planks and leaves. */
+	static final int LOG_BURN = 5, LOG_SPREAD = 5, PLANK_BURN = 5, PLANK_SPREAD = 20, LEAF_BURN = 30, LEAF_SPREAD = 60;
+	/** How often a lunar leaf drops a falling-leaf particle (vanilla oak's odds). */
+	static final float LEAF_PARTICLES = 0.01F;
+
+	/** The dimension. */
+	public static final ResourceKey<Level> STARLIGHT = ResourceKey.create(Registries.DIMENSION, JaymosKingdoms.id("starlight"));
+	/** Where the Orb of Prophecy may light a portal from: the overworld, as upstream's default. */
+	public static final ResourceKey<Level> RETURN = Level.OVERWORLD;
+	/** What a Starlight Portal's diamond frame is made of. */
+	public static final TagKey<Block> PORTAL_FRAME = TagKey.create(Registries.BLOCK, JaymosKingdoms.id("starlight/portal_frame_blocks"));
+	/** The lunar tree a sapling grows (written by the gen script). */
+	public static final ResourceKey<Feature> LUNAR_TREE = ResourceKey.create(Registries.FEATURE, JaymosKingdoms.id("starlight/lunar"));
+
+	public static Block GRIMSTONE, COBBLED_GRIMSTONE, VOIDSTONE, COBBLED_VOIDSTONE, CHISELED_VOIDSTONE;
+	public static Block NIGHTFALL_DIRT, NIGHTFALL_GRASS_BLOCK;
+	public static Block LUNAR_LOG, LUNAR_WOOD, STRIPPED_LUNAR_LOG, STRIPPED_LUNAR_WOOD, LUNAR_PLANKS, LUNAR_LEAVES, LUNAR_SAPLING;
+	public static Block STARLIGHT_PORTAL;
+	public static Item ORB_OF_PROPHECY, BLUE_STARLIGHT_CRYSTAL_SHARD;
+
+	private static final List<Item> BUILDING = new ArrayList<>(), NATURE = new ArrayList<>();
+
+	private Starlight() {
+	}
+
+	public static void register() {
+		GRIMSTONE = block("grimstone", Block::new, stone(MapColor.COLOR_GRAY, 1.5F, 6.0F), NATURE);
+		COBBLED_GRIMSTONE = block("cobbled_grimstone", Block::new, stone(MapColor.COLOR_GRAY, 2.0F, 6.0F), BUILDING);
+		VOIDSTONE = block("voidstone", Block::new, stone(MapColor.COLOR_BLACK, 3.0F, 6.0F).sound(SoundType.DEEPSLATE), NATURE);
+		COBBLED_VOIDSTONE = block("cobbled_voidstone", Block::new, stone(MapColor.COLOR_BLACK, 3.5F, 6.0F).sound(SoundType.DEEPSLATE), BUILDING);
+		CHISELED_VOIDSTONE = block("chiseled_voidstone", Block::new, stone(MapColor.COLOR_BLACK, 3.5F, 6.0F).sound(SoundType.DEEPSLATE), BUILDING);
+
+		NIGHTFALL_DIRT = block("nightfall_dirt", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(0.5F)
+			.sound(SoundType.GRAVEL), NATURE);
+		NIGHTFALL_GRASS_BLOCK = block("nightfall_grass_block", NightfallGrassBlock::new, BlockBehaviour.Properties.of()
+			.mapColor(MapColor.COLOR_PURPLE).strength(0.6F).sound(SoundType.GRASS).randomTicks(), NATURE);
+
+		LUNAR_LOG = block("lunar_log", RotatedPillarBlock::new, wood(MapColor.COLOR_PURPLE), BUILDING);
+		LUNAR_WOOD = block("lunar_wood", RotatedPillarBlock::new, wood(MapColor.COLOR_PURPLE), BUILDING);
+		STRIPPED_LUNAR_LOG = block("stripped_lunar_log", RotatedPillarBlock::new, wood(MapColor.COLOR_PURPLE), BUILDING);
+		STRIPPED_LUNAR_WOOD = block("stripped_lunar_wood", RotatedPillarBlock::new, wood(MapColor.COLOR_PURPLE), BUILDING);
+		LUNAR_PLANKS = block("lunar_planks", Block::new, wood(MapColor.COLOR_PURPLE).strength(2.0F, 3.0F), BUILDING);
+		LUNAR_LEAVES = block("lunar_leaves", p -> new TintedParticleLeavesBlock(LEAF_PARTICLES, p), BlockBehaviour.Properties.of()
+			.mapColor(MapColor.COLOR_PURPLE).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion()
+			.isValidSpawn(Blocks::never).isSuffocating(Blocks::never).isViewBlocking(Blocks::never).isRedstoneConductor(Blocks::never), NATURE);
+		LUNAR_SAPLING = block("lunar_sapling", p -> new StarlightSaplingBlock(LUNAR_TREE, p), BlockBehaviour.Properties.of()
+			.mapColor(MapColor.PLANT).noCollision().randomTicks().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.POPPED), NATURE);
+
+		// the portal has no item: it is lit, not placed
+		STARLIGHT_PORTAL = Registry.register(BuiltInRegistries.BLOCK, key("starlight_portal"), new StarlightPortalBlock(props("starlight_portal")
+			.noCollision().strength(-1.0F, 3600000.0F).noLootTable().sound(SoundType.GLASS).lightLevel(state -> StarlightPortalBlock.LIGHT)));
+
+		BLUE_STARLIGHT_CRYSTAL_SHARD = item("blue_starlight_crystal_shard", Item::new, BUILDING);
+		ORB_OF_PROPHECY = item("orb_of_prophecy", p -> new OrbOfProphecyItem(p.stacksTo(1).rarity(Rarity.UNCOMMON)), null);
+
+		StrippableBlockRegistry.register(LUNAR_LOG, STRIPPED_LUNAR_LOG);
+		StrippableBlockRegistry.register(LUNAR_WOOD, STRIPPED_LUNAR_WOOD);
+		FlammableBlockRegistry flames = FlammableBlockRegistry.getDefaultInstance();
+		for (Block log : List.of(LUNAR_LOG, LUNAR_WOOD, STRIPPED_LUNAR_LOG, STRIPPED_LUNAR_WOOD)) {
+			flames.add(log, LOG_BURN, LOG_SPREAD);
+		}
+		flames.add(LUNAR_PLANKS, PLANK_BURN, PLANK_SPREAD);
+		flames.add(LUNAR_LEAVES, LEAF_BURN, LEAF_SPREAD);
+
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(output -> BUILDING.forEach(output::accept));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output -> NATURE.forEach(output::accept));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> output.accept(ORB_OF_PROPHECY));
+	}
+
+	private static ResourceKey<Block> key(String name) {
+		return ResourceKey.create(Registries.BLOCK, JaymosKingdoms.id(name));
+	}
+
+	private static BlockBehaviour.Properties props(String name) {
+		return BlockBehaviour.Properties.of().setId(key(name));
+	}
+
+	/** A fresh set of properties each time (they are changed in place). */
+	private static BlockBehaviour.Properties stone(MapColor color, float hardness, float blast) {
+		return BlockBehaviour.Properties.of().mapColor(color).strength(hardness, blast).requiresCorrectToolForDrops().sound(SoundType.STONE);
+	}
+
+	private static BlockBehaviour.Properties wood(MapColor color) {
+		return BlockBehaviour.Properties.of().mapColor(color).strength(2.0F).sound(SoundType.WOOD);
+	}
+
+	private static <B extends Block> B block(String name, Function<BlockBehaviour.Properties, B> make, BlockBehaviour.Properties properties,
+		List<Item> tab) {
+		B block = Registry.register(BuiltInRegistries.BLOCK, key(name), make.apply(properties.setId(key(name))));
+		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id(name));
+		tab.add(Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(block, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix())));
+		return block;
+	}
+
+	private static Item item(String name, Function<Item.Properties, Item> make, List<Item> tab) {
+		ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id(name));
+		Item item = Registry.register(BuiltInRegistries.ITEM, itemKey, make.apply(new Item.Properties().setId(itemKey)));
+		if (tab != null) {
+			tab.add(item);
+		}
+		return item;
+	}
+}
