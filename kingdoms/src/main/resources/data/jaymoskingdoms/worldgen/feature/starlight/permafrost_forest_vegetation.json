@@ -1,0 +1,90 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "jaymoskingdoms:night_sprouts",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:small_night_sprouts",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:glowing_night_sprouts",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:small_glowing_night_sprouts",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:lunar_grass",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:glowing_lunar_grass",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:crescent_grass",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:glowing_crescent_grass",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:parasol_grass",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:glowing_parasol_grass",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:lunar_bush",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:glowing_lunar_bush",
+        "weight": 2
+      },
+      {
+        "data": {
+          "id": "jaymoskingdoms:tall_crescent_grass",
+          "properties": {
+            "half": "lower"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": {
+          "id": "jaymoskingdoms:tall_glowing_crescent_grass",
+          "properties": {
+            "half": "lower"
+          }
+        },
+        "weight": 1
+      },
+      {
+        "data": "jaymoskingdoms:conebloom",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:vividstalk",
+        "weight": 1
+      },
+      {
+        "data": "jaymoskingdoms:whisperbloom",
+        "weight": 2
+      },
+      {
+        "data": "jaymoskingdoms:starlight_flower",
+        "weight": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "jaymoskingdoms:block/starlight/glowing_mossy_dusted_gravel"
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/glowing_mossy_dusted_gravel",
+        "y": 270
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/glowing_mossy_dusted_gravel",
+        "y": 180
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/glowing_mossy_dusted_gravel",
+        "y": 90
+      }
+    ]
+  }
+}

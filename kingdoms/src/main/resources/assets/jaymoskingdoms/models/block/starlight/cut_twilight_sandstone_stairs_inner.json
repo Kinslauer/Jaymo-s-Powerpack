@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "jaymoskingdoms:block/starlight/twilight_sandstone_top",
+    "side": "jaymoskingdoms:block/starlight/cut_twilight_sandstone",
+    "top": "jaymoskingdoms:block/starlight/twilight_sandstone_top"
+  }
+}

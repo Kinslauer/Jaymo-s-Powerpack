@@ -1400,6 +1400,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.inhabitants.Inhabitants.register();
 		// Soulslike Weaponry's Decaying Kingdom in the Nether: its king, the Withered Demon and the kingdom's stone
 		com.jaymoskingdoms.soulslike.Souls.register();
+		com.jaymoskingdoms.bomd.Bomd.register();
+		// Eternal Starlight's dimension: its stone, soil and lunar wood, the Starlight Forest, and the portal and orb that lead there
+		com.jaymoskingdoms.starlight.Starlight.register();
 		// The Graveyard (GPL-3.0, by finallion), folded in: its graveyards, crypts and haunted places, its undead and the
 		// Corrupted Champion (com.jaymoskingdoms.graveyard; ids stay graveyard:*)
 		new com.jaymoskingdoms.graveyard.fabric.GraveyardFabric().onInitialize();

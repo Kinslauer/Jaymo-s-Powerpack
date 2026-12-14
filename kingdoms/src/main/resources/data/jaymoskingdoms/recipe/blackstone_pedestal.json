@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "M M",
+    "EOE",
+    "BBB"
+  ],
+  "key": {
+    "M": "jaymoskingdoms:moonstone_block",
+    "E": "minecraft:ender_pearl",
+    "O": "minecraft:obsidian",
+    "B": "minecraft:polished_blackstone_bricks"
+  },
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:blackstone_pedestal"
+  }
+}

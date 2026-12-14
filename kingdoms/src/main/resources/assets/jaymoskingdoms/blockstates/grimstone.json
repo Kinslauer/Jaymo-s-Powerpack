@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "jaymoskingdoms:block/starlight/grimstone"
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/grimstone_mirrored"
+      }
+    ]
+  }
+}
