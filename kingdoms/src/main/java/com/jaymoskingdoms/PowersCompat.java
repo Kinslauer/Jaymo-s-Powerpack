@@ -6977,6 +6977,17 @@ public final class PowersCompat {
 	 * be learned yet (the style they box in isn't mastered) or without Powers.
 	 */
 	public static int boxingWatched(net.minecraft.server.level.ServerPlayer player, String style) {
+		if (boxingKnown(player, style)) {
+			return 0;
+		}
+		if (boxingLevel == null || boxingStyleById == null) {
+			return -1;
+		}
+		return boxingTeach(player, style) ? 1 : -1;
+	}
+
+	/** Whether {@code player} has learnt the boxing style {@code style} (a style's id): Powers' {@code Boxing.level} above 0. False without Powers. */
+	public static boolean boxingKnown(net.minecraft.world.entity.player.Player player, String style) {
 		lookForFists();
 		if (!lookedForBoxingLevel) {
 			lookedForBoxingLevel = true;
@@ -6991,20 +7002,14 @@ public final class PowersCompat {
 			}
 		}
 		if (boxingLevel == null || boxingStyleById == null) {
-			return -1;
+			return false;
 		}
 		try {
 			Object which = boxingStyleById.invoke(style);
-			if (which == null) {
-				return -1;
-			}
-			if ((int)boxingLevel.invoke(player, which) > 0) {
-				return 0;
-			}
+			return which != null && (int)boxingLevel.invoke(player, which) > 0;
 		} catch (Throwable e) {
-			return -1;
+			return false;
 		}
-		return boxingTeach(player, style) ? 1 : -1;
 	}
 
 	private static java.lang.invoke.@Nullable MethodHandle executeByPlayer;
@@ -8477,5 +8482,86 @@ public final class PowersCompat {
 			}
 		}
 		return java.util.List.of();
+	}
+
+	// ---- (the Within) learning moves by seeing and stopping them: Powers' combat.Learning ------------------------------------
+
+	private static java.lang.invoke.@Nullable MethodHandle learnLanded, learnThrown;
+	private static boolean lookedForLearning;
+
+	private static void lookForLearning() {
+		if (lookedForLearning) {
+			return;
+		}
+		lookedForLearning = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+			Class<?> learning = Class.forName("com.jaymospowers.combat.Learning");
+			learnLanded = lookup.findStatic(learning, "landed", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, LivingEntity.class,
+				String.class));
+			learnThrown = lookup.findStatic(learning, "thrown", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class, String.class,
+				int.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' move learning (older Powers?)", e);
+			learnLanded = learnThrown = null;
+		}
+	}
+
+	/** Whether Powers' move learning is here: then moves seen are counted there ({@code Watching}). */
+	public static boolean learning() {
+		lookForLearning();
+		return learnLanded != null && learnThrown != null;
+	}
+
+	/** Powers' {@code Learning.landed}: {@code doer}'s move {@code key} landed (on {@code on}, if one), and everyone who saw it counts it. */
+	public static void learnLanded(LivingEntity doer, @Nullable LivingEntity on, String key) {
+		if (!learning()) {
+			return;
+		}
+		try {
+			learnLanded.invoke(doer, on, key);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.debug("Powers' Learning.landed failed: {}", e.toString());
+		}
+	}
+
+	/** Powers' {@code Learning.thrown}: {@code by} starts the move {@code key}, due in {@code ticks}, so a block, parry or dodge of it counts. */
+	public static void learnThrown(LivingEntity by, String key, int ticks) {
+		if (!learning()) {
+			return;
+		}
+		try {
+			learnThrown.invoke(by, key, ticks);
+		} catch (Throwable e) {
+			JaymosKingdoms.LOGGER.debug("Powers' Learning.thrown failed: {}", e.toString());
+		}
+	}
+
+	/**
+	 * Tells Powers' move learning who teaches the weapon forms ({@code Learning.FORM} keys) and the boxing styles
+	 * ({@code Learning.BOX}), each with its test of who knows it already ({@code Learning.teacher}), and which weapons are of
+	 * a school a player joined ({@code Learning.ownSchool}). Nothing without Powers.
+	 */
+	public static void learningTeachers(java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, String> teachForm,
+		java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, String> knowsForm,
+		java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, String> teachBox,
+		java.util.function.BiPredicate<net.minecraft.server.level.ServerPlayer, String> knowsBox,
+		java.util.function.BiPredicate<Player, net.minecraft.world.item.ItemStack> ownSchool) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> learning = Class.forName("com.jaymospowers.combat.Learning");
+			java.lang.reflect.Method teacher = learning.getMethod("teacher", String.class, java.util.function.BiPredicate.class,
+				java.util.function.BiPredicate.class);
+			teacher.invoke(null, "form:", teachForm, knowsForm);
+			teacher.invoke(null, "box:", teachBox, knowsBox);
+			learning.getField("ownSchool").set(null, ownSchool);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't hand Jaymo's Powers' move learning its teachers (older Powers?)", e);
+		}
 	}
 }

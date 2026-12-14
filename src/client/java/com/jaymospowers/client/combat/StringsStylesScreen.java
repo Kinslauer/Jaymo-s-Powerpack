@@ -308,6 +308,10 @@ public final class StringsStylesScreen extends Screen {
 				}
 				List<String> attacks = BetterCombatClash.attacks(sample);
 				for (int i = 0; i < attacks.size(); i++) {
+					// (the Within) only the weapon's own swings and those learnt by seeing and stopping them
+					if (!com.jaymospowers.combat.Learning.knowsAttack(player, sample, i)) {
+						continue;
+					}
 					pool.add(i);
 					names.add(attackName(attacks.get(i), i));
 				}

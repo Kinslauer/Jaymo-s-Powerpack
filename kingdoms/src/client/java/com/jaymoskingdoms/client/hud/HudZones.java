@@ -26,6 +26,8 @@ import org.jspecify.annotations.Nullable;
  * <li>{@link #INSPECT}: right of the crosshair, past the bars, stacked down (combo count, lens, scouter).</li>
  * <li>{@link #TOP}: centred at the top, under the boss bars and the experience meter, stacked down (the awareness eye).</li>
  * <li>{@link #RAIL}: top-left, under Xaero's minimap, stacked down (power badge, kin sense, party).</li>
+ * <li>{@link #EDGE}: the right edge, a little above the middle, stacked down, right-aligned to the edge (the rings of moves
+ * being learnt, kept away from the foe in the middle of the screen).</li>
  * </ul>
  * A piece calls {@link #place} each frame it draws, with its row (lower rows sit nearer the zone's anchor) and size, and
  * gets back its top-left corner; pieces in the same row sit side by side. Positions come from every piece seen in the last
@@ -41,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class HudZones {
 	public static final String DOCK_RIGHT = "dock_right", DOCK_LEFT = "dock_left", FOCUS = "focus", ABOVE = "above", BELOW = "below",
-		INSPECT = "inspect", RAIL = "rail", TOP = "top";
+		INSPECT = "inspect", RAIL = "rail", TOP = "top", EDGE = "edge";
 	/** Gap between rows, and between pieces in a row (gui pixels). */
 	public static final int GAP = 2;
 	/** The right dock starts this far right of the screen's middle: past the hotbar (91) and the off-hand slot / hotbar attack indicator. */
@@ -62,6 +64,8 @@ public final class HudZones {
 	public static final int INSPECT_X = 48, INSPECT_TOP = -4;
 	/** The top-left rail's left edge, and its top: under Xaero's minimap (and its coordinates line) when that's loaded. */
 	public static final int RAIL_X = 4, RAIL_TOP = 4, RAIL_TOP_UNDER_MINIMAP = 112;
+	/** The right edge zone: its margin from the edge, and how far above the middle its first row's top is. */
+	public static final int EDGE_X = 6, EDGE_TOP = 24;
 	/** The top zone's first row, while nothing has taken the room above it ({@link #reserveTop}). */
 	public static final int TOP_Y = 6;
 	/** A {@link #rest resting} piece counts as last seen this long ago (ns): not showing, but the arrange screen still lists it. */
@@ -334,6 +338,12 @@ public final class HudZones {
 				anchorY = railTop();
 				stack = 1;
 				run = 1;
+			}
+			case EDGE -> {
+				anchorX = w - EDGE_X;
+				anchorY = cy - EDGE_TOP;
+				stack = 1;
+				run = -1;
 			}
 			default -> {
 				return null;

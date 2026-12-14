@@ -164,7 +164,8 @@ public final class StringPicks {
 
 	/**
 	 * The attack {@code player} picked for the {@code blow}th blow of their string with {@code stack} (counting from 1),
-	 * or null for the default string's: no Weapon Forms, nothing picked there, or a pick past the weapon's attacks.
+	 * or null for the default string's: no Weapon Forms, nothing picked there, a pick past the weapon's attacks, or a swing
+	 * not learnt yet ({@link Learning}: the weapon's own are known from the start).
 	 */
 	public static @Nullable Integer picked(Player player, ItemStack stack, int blow, boolean finisher, int attacks) {
 		if (!KingdomsCompat.knowsForms(player)) {
@@ -172,7 +173,8 @@ public final class StringPicks {
 		}
 		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
 		int pick = picks(player, stack).get(place);
-		return pick >= 0 && pick < attacks ? pick : null;
+		// (the Within) a swing that isn't the weapon's own is thrown only once it's learnt (Learning)
+		return pick >= 0 && pick < attacks && Learning.knowsAttack(player, stack, pick) ? pick : null;
 	}
 
 	/**
@@ -301,6 +303,6 @@ public final class StringPicks {
 		ItemStack main = player.getMainHandItem();
 		ItemStack sample = !main.isEmpty() && kind(main).equals(kind) ? main : sample(player, kind);
 		int attacks = sample.isEmpty() ? 0 : BetterCombatClash.attacks(sample).size();
-		return attacks > 0 && attack < attacks;
+		return attacks > 0 && attack < attacks && Learning.knowsAttack(player, sample, attack);
 	}
 }
