@@ -177,6 +177,7 @@ public final class DownedPose {
 			// (Andy: legless mobs crawl) still up, but with no legs: it hauls itself along on its arms, as a downed crawler does
 			state.setData(KEY, new Down(1.0F, true, true, Wounds.brokenLimbs(entity), LEGLESS_DOWN, entity.getId(), false, Kind.PERSON,
 				Style.CRAWL, null, null, 0.0F, false));
+			LyingBox.drawn(entity, state.getData(KEY));
 			return;
 		}
 		float down = entity.level().getGameTime() + partialTicks - Downed.since(entity);
@@ -220,6 +221,7 @@ public final class DownedPose {
 		Down pose = new Down(fall, crawls, person, Wounds.brokenLimbs(entity), Math.max(0.0F, down), entity.getId(),
 			Downed.passedOut(entity), kind, style, ExecutionReact.of(entity, partialTicks), wall, spin, false);
 		state.setData(KEY, pose);
+		LyingBox.drawn(entity, pose);
 		if (pose.react() != null && !person) {
 			// being finished: an animal, a bug, a bird kicks with its own legs under the blows, however it lies
 			float thrash = ExecutionReact.thrash(pose.react());

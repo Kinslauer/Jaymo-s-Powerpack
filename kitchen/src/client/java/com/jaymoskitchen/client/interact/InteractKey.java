@@ -62,9 +62,16 @@ public final class InteractKey {
 	static final int LOOK_EVERY = 2;
 	/** Ticks the same target must hold before its prompt shows (a glance past it shows nothing). */
 	static final int SETTLE_TICKS = 3;
-	/** The outline's gold (ARGB) and how much wider than vanilla's block outline it is drawn. */
-	static final int OUTLINE = 0xFFFFC83A;
+	/** The outline's gold (RGB) and how much wider than vanilla's block outline it is drawn. */
+	static final int OUTLINE = 0xFFC83A;
 	static final float OUTLINE_WIDTH = 1.6F;
+	/**
+	 * (Andy, 2026-12-14: "the yellow interact indicator should only appear for a second instead of staying stark like it
+	 * does. it should fade in and out to be more subtle but still useful") The outline fades in over {@link #FADE_IN} ticks
+	 * as a new thing becomes the key's, holds at {@link #OUTLINE_ALPHA} until {@link #FADE_FROM}, and is gone by
+	 * {@link #FADE_GONE}; the prompt beside the crosshair stays. Looking away and back, or a new thing, shows it again.
+	 */
+	static final float FADE_IN = 4.0F, FADE_FROM = 16.0F, FADE_GONE = 26.0F, OUTLINE_ALPHA = 0.75F;
 	/** The list's line height, padding and gap right of the crosshair (Vanilla+ only). */
 	static final int LINE = 10, PAD = 3, OFFSET = 14;
 	// ================================================================================================================
@@ -72,6 +79,11 @@ public final class InteractKey {
 	public static final String KEY_NAME = "key.jaymoskitchen.interact";
 	/** Where Jaymo's Powers reads the prompt: a {@code Supplier<Object[]>} of {label, entity or null, aimed}, or null. */
 	public static final String PROMPT = "jaymoskitchen:interact_prompt";
+	/**
+	 * Where Jaymo's Powers puts how a downed body lies ({@code LyingBox}): a {@code Function<Entity, double[]>} of {along the
+	 * way it faces, across it, height} about where it stands, or null when it isn't lying down.
+	 */
+	static final String LYING = "jaymospowers:lying_box";
 	private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(JaymosKitchen.id("interact"));
 	private static final double CONE_COS = Math.cos(Math.toRadians(CONE_DEGREES));
 
@@ -85,6 +97,8 @@ public final class InteractKey {
 	private static KeyMapping key;
 	private static @Nullable Target target, near, shown;
 	private static int ticks, steady;
+	/** The tick the thing outlined now was first shown, for the outline's fade. */
+	private static int shownAt;
 	/** Containers already asked about. */
 	private static final Set<BlockPos> PEEKED = new HashSet<>();
 
@@ -140,7 +154,11 @@ public final class InteractKey {
 		Target now = aimed != null ? aimed : near;
 		steady = now != null && now.same(target) ? steady + 1 : 0;
 		target = now;
+		Target was = shown;
 		shown = steady >= SETTLE_TICKS ? target : null;
+		if (shown != null && !shown.same(was)) {
+			shownAt = ticks;
+		}
 		if (pressed && target != null && (!onUse || onUseDoes(target)) && ClientPlayNetworking.canSend(Interact.Use.TYPE)) {
 			ClientPlayNetworking.send(new Interact.Use(target.entity == null ? -1 : target.entity.getId(), target.pos, target.face, target.at,
 				player.isShiftKeyDown(), onUse ? target.label : ""));
@@ -264,37 +282,108 @@ public final class InteractKey {
 		if (now == null || now.aimed || minecraft.level == null) {
 			return;
 		}
-		AABB box;
-		if (now.entity != null) {
-			float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-			Vec3 moved = now.entity.getPosition(partial).subtract(now.entity.position());
-			box = now.entity.getBoundingBox().move(moved).inflate(0.05);
-		} else {
+		float partial = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+		float alpha = fade(ticks - shownAt + partial);
+		if (alpha <= 0.01F) {
+			return;
+		}
+		int colour = Math.round(alpha * OUTLINE_ALPHA * 255.0F) << 24 | OUTLINE;
+		Vec3[] corners = now.entity != null ? corners(now.entity, partial) : null;
+		if (corners == null) {
 			VoxelShape shape = minecraft.level.getBlockState(now.pos).getShape(minecraft.level, now.pos);
-			box = (shape.isEmpty() ? new AABB(0, 0, 0, 1, 1, 1) : shape.bounds()).move(now.pos).inflate(0.004);
+			corners = corners((shape.isEmpty() ? new AABB(0, 0, 0, 1, 1, 1) : shape.bounds()).move(now.pos).inflate(0.004));
 		}
 		Vec3 camera = context.levelState().cameraRenderState.pos;
-		AABB rel = box.move(camera.scale(-1.0));
+		for (int i = 0; i < corners.length; i++) {
+			corners[i] = corners[i].subtract(camera);
+		}
+		Vec3[] c = corners;
 		float width = minecraft.gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth * OUTLINE_WIDTH;
 		PoseStack poseStack = context.poseStack();
 		context.submitNodeCollector().submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, buffer) -> {
-			double x0 = rel.minX, y0 = rel.minY, z0 = rel.minZ, x1 = rel.maxX, y1 = rel.maxY, z1 = rel.maxZ;
-			edge(buffer, pose, x0, y0, z0, x1, y0, z0, width);
-			edge(buffer, pose, x0, y0, z1, x1, y0, z1, width);
-			edge(buffer, pose, x0, y1, z0, x1, y1, z0, width);
-			edge(buffer, pose, x0, y1, z1, x1, y1, z1, width);
-			edge(buffer, pose, x0, y0, z0, x0, y1, z0, width);
-			edge(buffer, pose, x1, y0, z0, x1, y1, z0, width);
-			edge(buffer, pose, x0, y0, z1, x0, y1, z1, width);
-			edge(buffer, pose, x1, y0, z1, x1, y1, z1, width);
-			edge(buffer, pose, x0, y0, z0, x0, y0, z1, width);
-			edge(buffer, pose, x1, y0, z0, x1, y0, z1, width);
-			edge(buffer, pose, x0, y1, z0, x0, y1, z1, width);
-			edge(buffer, pose, x1, y1, z0, x1, y1, z1, width);
+			// corners: bit 1 the far end along, bit 2 the far side across, bit 4 the top
+			for (int i = 0; i < 8; i++) {
+				for (int bit = 1; bit < 8; bit <<= 1) {
+					if ((i & bit) == 0) {
+						edge(buffer, pose, c[i], c[i | bit], width, colour);
+					}
+				}
+			}
 		});
 	}
 
-	private static void edge(VertexConsumer buffer, PoseStack.Pose pose, double ax, double ay, double az, double bx, double by, double bz, float width) {
+	/** How strong the outline is (0-1), {@code age} ticks after its thing was first shown: eased in, held, eased out. */
+	static float fade(float age) {
+		float in = Mth.clamp(age / FADE_IN, 0.0F, 1.0F);
+		float out = Mth.clamp((age - FADE_FROM) / (FADE_GONE - FADE_FROM), 0.0F, 1.0F);
+		return smooth(in) * (1.0F - smooth(out));
+	}
+
+	private static float smooth(float t) {
+		return t * t * (3.0F - 2.0F * t);
+	}
+
+	/**
+	 * An entity's eight corners, about the body as it's drawn: a limp ragdoll or a corpse by its bones, someone downed by
+	 * how Jaymo's Powers lays them ({@link #LYING}: not their standing hitbox, a body's height above the grass), else
+	 * the hitbox.
+	 */
+	@SuppressWarnings("unchecked")
+	private static Vec3[] corners(Entity entity, float partial) {
+		Vec3 moved = entity.getPosition(partial).subtract(entity.position());
+		if (entity instanceof CorpseEntity || com.jaymoskitchen.ragdoll.MobRagdolls.isLimp(entity)) {
+			com.jaymoskitchen.client.ragdoll.ClientRagdolls.Track track = com.jaymoskitchen.client.ragdoll.ClientRagdolls.get(entity.getId());
+			if (track != null) {
+				double[] b = track.bounds();
+				AABB bones = new AABB(b[0], b[1], b[2], b[3], b[4], b[5]);
+				// (the bones are where the server last sent them; one far off isn't this body's)
+				if (b[0] <= b[3] && bones.getCenter().distanceToSqr(entity.getBoundingBox().getCenter()) < 16.0) {
+					return corners(bones.move(moved));
+				}
+			}
+		}
+		if (entity instanceof net.minecraft.world.entity.LivingEntity living
+			&& FabricLoader.getInstance().getObjectShare().get(LYING) instanceof java.util.function.Function<?, ?> lying
+			&& ((java.util.function.Function<Entity, double[]>) lying).apply(entity) instanceof double[] size && size.length >= 3) {
+			Vec3 at = entity.getPosition(partial);
+			float yaw = Mth.rotLerp(partial, living.yBodyRotO, living.yBodyRot) * Mth.DEG_TO_RAD;
+			Vec3 along = new Vec3(-Mth.sin(yaw), 0.0, Mth.cos(yaw)).scale(size[0] * 0.5 + 0.05);
+			Vec3 across = new Vec3(Mth.cos(yaw), 0.0, Mth.sin(yaw)).scale(size[1] * 0.5 + 0.05);
+			Vec3 up = new Vec3(0.0, size[2] + 0.05, 0.0);
+			Vec3 base = at.subtract(along).subtract(across);
+			Vec3[] out = new Vec3[8];
+			for (int i = 0; i < 8; i++) {
+				Vec3 p = base;
+				if ((i & 1) != 0) {
+					p = p.add(along.scale(2.0));
+				}
+				if ((i & 2) != 0) {
+					p = p.add(across.scale(2.0));
+				}
+				if ((i & 4) != 0) {
+					p = p.add(up);
+				}
+				out[i] = p;
+			}
+			return out;
+		}
+		return corners(entity.getBoundingBox().move(moved).inflate(0.05));
+	}
+
+	private static Vec3[] corners(AABB box) {
+		Vec3[] out = new Vec3[8];
+		for (int i = 0; i < 8; i++) {
+			out[i] = new Vec3((i & 1) != 0 ? box.maxX : box.minX, (i & 4) != 0 ? box.maxY : box.minY, (i & 2) != 0 ? box.maxZ : box.minZ);
+		}
+		return out;
+	}
+
+	private static void edge(VertexConsumer buffer, PoseStack.Pose pose, Vec3 a, Vec3 b, float width, int colour) {
+		edge(buffer, pose, a.x, a.y, a.z, b.x, b.y, b.z, width, colour);
+	}
+
+	private static void edge(VertexConsumer buffer, PoseStack.Pose pose, double ax, double ay, double az, double bx, double by, double bz, float width,
+		int colour) {
 		float nx = (float) (bx - ax), ny = (float) (by - ay), nz = (float) (bz - az);
 		float length = Mth.sqrt(nx * nx + ny * ny + nz * nz);
 		if (length < 1.0E-5F) {
@@ -303,8 +392,8 @@ public final class InteractKey {
 		nx /= length;
 		ny /= length;
 		nz /= length;
-		buffer.addVertex(pose, (float) ax, (float) ay, (float) az).setColor(OUTLINE).setNormal(pose, nx, ny, nz).setLineWidth(width);
-		buffer.addVertex(pose, (float) bx, (float) by, (float) bz).setColor(OUTLINE).setNormal(pose, nx, ny, nz).setLineWidth(width);
+		buffer.addVertex(pose, (float) ax, (float) ay, (float) az).setColor(colour).setNormal(pose, nx, ny, nz).setLineWidth(width);
+		buffer.addVertex(pose, (float) bx, (float) by, (float) bz).setColor(colour).setNormal(pose, nx, ny, nz).setLineWidth(width);
 	}
 
 	// ---- the list (Vanilla+) -----------------------------------------------------------------------------------------
