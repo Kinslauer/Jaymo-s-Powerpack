@@ -15462,3 +15462,12 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - **The shove kept its own Shove key** (backslash by default), and the beat of an armed foe's blade further out went with it.
 - `StanceAbility` (new; the attachment, the API the Within calls, the `MET` event), `Bash`, `Shove`, `Beat`, `Stances`, `Tempo`, `BashClient`, `BashPose`.
 - Built by the PR checks; not played. NPCs don't use stance abilities yet.
+
+## 0.34.65 (2026-12-14): the Within: move data and on-hit effects for string blows (#3432)
+
+- **Move data**: every move and ability Andy set on the move page (speed, footing, properties, on-hit effects) is now in the pack, one file per group in `data/jaymospowers/within_moves/`, written by `tools/within_moves.py`.
+- **On-hit effects**: a blow of the 4-hit string now lands its move's effects: stagger, daze, posture damage, launch, knock down, guard break, spoiling a wind-up, drive back, hook in, trip, disarm, bleed, a hurt limb, a dented chest piece and a knocked-off helmet, wind drain, an opening, and cutting through a raised guard. Weapons' Better Combat attacks, Fiery extras, bind techniques, close blows, boxing punches, the Z Fighter's bare hands, katana forms, the bayonet and the power strings (Great Ape, Chrono, Webbed Fists, Spring Blades, Sword Technique, the blood beam) all report the move they throw. Effects a move's own code already lands are not doubled, and each effect has a short per-foe cooldown.
+- **Properties**: an armoured move carries its swing through a blow taken, as heavy armour does; a stopping move cuts short a foe's attack it meets; a double move lands a second, lighter hit just after. Ducking, hopping and sidestep wait for the string engine.
+- Abilities' settings are stored and can be looked up, but aren't wired into strings yet. `docs/Within-Strings-Plan.md` plans moving the strings off Combo Clash and the Footings stance.
+- Classes: `combat.moves.MoveData`, `combat.moves.MoveEffects`; `ComboClashCompat`, `BetterCombatClash`, `HyperArmor`, `Stagger`, `Boxing`, `ZFighterCombo`, `KatanaForms`, `ApeClash`, `BloodClash`, `ChronoClash`, `WebClash`, `SpringBlades`, `ZFighterSwordTechnique`, `BayonetClash`.
+- Built by the PR checks; not played.
