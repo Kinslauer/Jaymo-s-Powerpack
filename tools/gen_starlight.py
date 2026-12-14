@@ -415,7 +415,7 @@ def dimension():
             "type": "minecraft:sequence", "sequence": [
                 {"type": "minecraft:condition", "if_true": "minecraft:on_floor", "then_run": {"type": "minecraft:sequence", "sequence": [
                     {"type": "minecraft:condition", "if_true": "minecraft:not_underwater",
-                     "then_run": {"type": "minecraft:block", "result_state": {"id": k("nightfall_grass_block"), "properties": {"snowy": "false"}}}},
+                     "then_run": {"type": "minecraft:block", "result_state": k("nightfall_grass_block")}},
                     {"type": "minecraft:block", "result_state": k("nightfall_dirt")}]}},
                 {"type": "minecraft:condition", "if_true": "minecraft:under_floor",
                  "then_run": {"type": "minecraft:block", "result_state": k("nightfall_dirt")}}]}},
@@ -444,7 +444,11 @@ def dimension():
                          "final_density": k("starlight/final_density"), "ridges": "minecraft:overworld/ridges",
                          "temperature": "minecraft:overworld/temperature", "vegetation": "minecraft:overworld/vegetation"},
         "sea_level": 48,
-        "spawn_target": []})
+        "debug_functions": [{"function": k("starlight/final_density"), "label": "N"}, {"function": k("starlight/biome_height"), "label": "H"}],
+        # (only the overworld looks for a spawn point; this just has to be a fair one)
+        "spawn_target": [{"minecraft:overworld/continents": [-1.0, 1.0], "minecraft:overworld/erosion": [-1.0, 1.0],
+                          "minecraft:overworld/ridges": [-1.0, 1.0], "minecraft:overworld/temperature": [-1.0, 1.0],
+                          "minecraft:overworld/vegetation": [-1.0, 1.0]}]})
 
     write(os.path.join(DATA, NS, "dimension", "starlight.json"), {"type": k("starlight"), "generator": {
         "type": "minecraft:noise", "settings": k("starlight"), "biome_source": {"type": "minecraft:fixed", "biome": k(FIRST_BIOME)}}})
@@ -508,17 +512,20 @@ def trees():
     wg = os.path.join(DATA, NS, "worldgen")
     leaves = {"id": k("lunar_leaves"), "properties": {"distance": "7", "persistent": "false", "waterlogged": "false"}}
     log = {"id": k("lunar_log"), "properties": {"axis": "y"}}
+    # as vanilla's soil_beneath_tree, with nightfall dirt for dirt
+    soil = {"type": "minecraft:rule_based", "rules": [{"if_true": {"type": "minecraft:not", "predicate": {
+        "type": "minecraft:matching_block_tag", "tag": "minecraft:cannot_replace_below_tree_trunk"}}, "then": {"id": k("nightfall_dirt")}}]}
     write(os.path.join(wg, "feature", "starlight", "lunar.json"), {
-        "type": "minecraft:tree", "below_trunk_provider": {"type": "minecraft:simple", "state": {"id": k("nightfall_dirt")}}, "decorators": [],
+        "type": "minecraft:tree", "below_trunk_provider": soil, "decorators": [],
         "foliage_placer": {"type": "minecraft:blob_foliage_placer", "height": 3, "offset": 0, "radius": 2},
         "foliage_provider": leaves, "ignore_vines": True, "minimum_size": {"type": "minecraft:two_layers_feature_size"},
         "trunk_placer": {"type": "minecraft:straight_trunk_placer", "base_height": 6, "height_rand_a": 3, "height_rand_b": 0},
         "trunk_provider": log})
     write(os.path.join(wg, "feature", "starlight", "lunar_huge.json"), {
-        "type": "minecraft:tree", "below_trunk_provider": {"type": "minecraft:simple", "state": {"id": k("nightfall_dirt")}}, "decorators": [],
+        "type": "minecraft:tree", "below_trunk_provider": soil, "decorators": [],
         "foliage_placer": {"type": "minecraft:fancy_foliage_placer", "height": 4, "offset": 4, "radius": 2},
         "foliage_provider": leaves, "ignore_vines": True,
-        "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 0, "lower_size": 0, "min_clipped_height": 4, "upper_size": 0},
+        "minimum_size": {"type": "minecraft:two_layers_feature_size", "limit": 0, "min_clipped_height": 4, "upper_size": 0},
         "trunk_placer": {"type": "minecraft:fancy_trunk_placer", "base_height": 10, "height_rand_a": 6, "height_rand_b": 0},
         "trunk_provider": log})
     sapling = {"type": "minecraft:block_predicate_filter", "predicate": {"type": "minecraft:would_survive", "state": k("lunar_sapling")}}
@@ -536,10 +543,8 @@ def trees():
 
 def biomes():
     wg = os.path.join(DATA, NS, "worldgen")
-    empty = {"ambient": [], "axolotls": [], "creature": [], "misc": [], "monster": [], "underground_water_creature": [],
-             "water_ambient": [], "water_creature": []}
-    spawns = dict(empty, ambient=[{"type": "minecraft:bat", "count": {"type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2},
-                                   "weight": 2}])
+    # bats for now: the Starlight's own creatures come with their own parts
+    spawns = {"ambient": [{"type": "minecraft:bat", "count": {"type": "minecraft:uniform", "max_inclusive": 2, "min_inclusive": 1}, "weight": 2}]}
     write(os.path.join(wg, "biome", "starlight_forest.json"), {
         "attributes": {
             "minecraft:gameplay/creature_world_gen_spawn_probability": 0.2,

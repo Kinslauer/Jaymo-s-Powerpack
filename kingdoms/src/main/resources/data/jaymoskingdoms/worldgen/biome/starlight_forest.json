@@ -10,19 +10,12 @@
               "type": "minecraft:bat",
               "count": {
                 "type": "minecraft:uniform",
-                "min_inclusive": 1,
-                "max_inclusive": 2
+                "max_inclusive": 2,
+                "min_inclusive": 1
               },
               "weight": 2
             }
-          ],
-          "axolotls": [],
-          "creature": [],
-          "misc": [],
-          "monster": [],
-          "underground_water_creature": [],
-          "water_ambient": [],
-          "water_creature": []
+          ]
         }
       },
       "modifier": "overlay"

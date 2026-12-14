@@ -21,12 +21,7 @@
                   "if_true": "minecraft:not_underwater",
                   "then_run": {
                     "type": "minecraft:block",
-                    "result_state": {
-                      "id": "jaymoskingdoms:nightfall_grass_block",
-                      "properties": {
-                        "snowy": "false"
-                      }
-                    }
+                    "result_state": "jaymoskingdoms:nightfall_grass_block"
                   }
                 },
                 {

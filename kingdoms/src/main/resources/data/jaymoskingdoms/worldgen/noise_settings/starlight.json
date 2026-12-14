@@ -47,5 +47,38 @@
     "vegetation": "minecraft:overworld/vegetation"
   },
   "sea_level": 48,
-  "spawn_target": []
+  "debug_functions": [
+    {
+      "function": "jaymoskingdoms:starlight/final_density",
+      "label": "N"
+    },
+    {
+      "function": "jaymoskingdoms:starlight/biome_height",
+      "label": "H"
+    }
+  ],
+  "spawn_target": [
+    {
+      "minecraft:overworld/continents": [
+        -1.0,
+        1.0
+      ],
+      "minecraft:overworld/erosion": [
+        -1.0,
+        1.0
+      ],
+      "minecraft:overworld/ridges": [
+        -1.0,
+        1.0
+      ],
+      "minecraft:overworld/temperature": [
+        -1.0,
+        1.0
+      ],
+      "minecraft:overworld/vegetation": [
+        -1.0,
+        1.0
+      ]
+    }
+  ]
 }
