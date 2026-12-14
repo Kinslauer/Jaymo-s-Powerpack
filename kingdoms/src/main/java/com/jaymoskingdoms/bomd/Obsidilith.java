@@ -34,7 +34,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.RandomizableContainer;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -227,7 +227,7 @@ public final class Obsidilith extends BomdBoss {
 		for (Vec3 p : BomdMath.blockCircle(7.0)) {
 			this.rift(level, this.position().add(p), ORANGE, BURST_DELAY, e -> {
 				e.setDeltaMovement(e.getDeltaMovement().x, 1.3, e.getDeltaMovement().z);
-				e.hurtMarked = true;
+				e.needsSync = true;
 				e.hurtServer(level, Bomd.piercing(level, this), this.attack());
 			});
 		}
@@ -249,7 +249,7 @@ public final class Obsidilith extends BomdBoss {
 				for (Vec3 p : BomdMath.blockCircle(4.0)) {
 					this.rift(level, at.add(p), RED, WAVE_DELAY, e -> {
 						e.setDeltaMovement(e.getDeltaMovement().x, 0.8, e.getDeltaMovement().z);
-						e.hurtMarked = true;
+						e.needsSync = true;
 						e.igniteForSeconds(5.0F);
 						e.hurtServer(level, Bomd.piercing(level, this), this.attack());
 					});
@@ -449,7 +449,9 @@ public final class Obsidilith extends BomdBoss {
 		events.add(DEATH_PILLAR * DEATH_LAYER_TICKS, () -> {
 			BlockPos box = base.above(DEATH_PILLAR + 1);
 			level.setBlock(box, Blocks.SHULKER_BOX.defaultBlockState(), 2);
-			RandomizableContainer.setBlockEntityLootTable(level, level.getRandom(), box, EndArena.LOOT);
+			if (level.getBlockEntity(box) instanceof RandomizableContainerBlockEntity chest) {
+				chest.setLootTable(EndArena.LOOT, level.getRandom().nextLong());
+			}
 		});
 		Vec3 top = Vec3.atBottomCenterOf(base).add(0, DEATH_PILLAR, 0);
 		BomdMath.dripXp(level, events, XP, DEATH_PILLAR * DEATH_LAYER_TICKS, XP_TICKS,
