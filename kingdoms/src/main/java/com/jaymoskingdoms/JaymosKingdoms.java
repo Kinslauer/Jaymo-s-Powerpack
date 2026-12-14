@@ -1201,6 +1201,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Menace.register();
 		TwinbladeSmiths.register();
 		ChromedFolk.register();
+		// (Cogtail picks) the Frostborn who built themselves a tail
+		Cogtails.register();
 		IronVeins.register();
 		Mourning.register();
 		com.jaymoskingdoms.forms.Rivals.register();

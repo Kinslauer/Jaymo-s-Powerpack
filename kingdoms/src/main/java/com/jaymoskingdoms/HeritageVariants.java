@@ -165,6 +165,14 @@ public final class HeritageVariants {
 		RIMEGLASS(Heritage.Kind.FROSTBORN, 0xCCE4F4, 0.35F, Land.COLD, Element.ARCTIC, null, Trait.add(Attributes.ARMOR, 2.0),
 			Trait.share(Attributes.MOVEMENT_SPEED, -0.02)),
 		AURORA(Heritage.Kind.FROSTBORN, 0, 0.0F, Land.NONE, Element.ARCTIC, null, Trait.share(Attributes.MOVEMENT_SPEED, 0.03)),
+		// (Andy's Cogtail picks, 2026-12-14) "a fighter who used cybernetics to try to achieve warriorborn genes": a grafted steel
+		// tail and plates, at three levels (light touch, half machine, mostly machine). Rare at birth, likelier in a steam town,
+		// and any Frostborn who keeps parts fitted slowly becomes one (Cogtails)
+		COGTAIL_LIGHT(Heritage.Kind.FROSTBORN, 0x9AA6B2, 0.08F, Land.COLD, null, null, Trait.add(Attributes.ARMOR, 1.0)),
+		COGTAIL(Heritage.Kind.FROSTBORN, 0x9AA6B2, 0.16F, Land.COLD, null, null, Trait.add(Attributes.ARMOR, 2.0),
+			Trait.add(Attributes.KNOCKBACK_RESISTANCE, 0.1)),
+		COGTAIL_FULL(Heritage.Kind.FROSTBORN, 0x9AA6B2, 0.26F, Land.COLD, null, null, Trait.add(Attributes.ARMOR, 3.0),
+			Trait.add(Attributes.KNOCKBACK_RESISTANCE, 0.2), Trait.share(Attributes.MOVEMENT_SPEED, -0.02)),
 		// ---- Nightborn
 		MOONPALE(Heritage.Kind.NIGHTBORN, 0xDCE0EC, 0.4F, Land.HIGH, null, null, Trait.add(Attributes.MAX_HEALTH, 2.0)),
 		UMBRAL(Heritage.Kind.NIGHTBORN, 0x483E5E, 0.35F, Land.DARK, null, Heritage.Kind.ENDBORN, Trait.share(Attributes.SNEAKING_SPEED, 0.15)),
@@ -348,6 +356,8 @@ public final class HeritageVariants {
 		traits(entity);
 		// (0.7.490) and the look's own kit attributes (the heritage's were put on before the look was)
 		HeritageKits.attributes(entity);
+		// (Cogtail picks) a Cogtail is fitted with their tail and the parts they started with, once
+		Cogtails.fitOnce(entity, v);
 	}
 
 	/** The look name of {@code kind}'s first. */
@@ -411,11 +421,13 @@ public final class HeritageVariants {
 		}
 		List<Variant> all = of(kind);
 		float[] weights = new float[all.size()];
-		float base = W_BASE * Math.max(1.0F, all.size() / (float) BASE_SHARE_VARIANTS);
+		// (Cogtail picks) the Cogtails are rare at birth: they don't count toward the first look's share either
+		long common = all.stream().filter(v -> !Cogtails.is(v)).count();
+		float base = W_BASE * Math.max(1.0F, common / (float) BASE_SHARE_VARIANTS);
 		float total = base;
 		for (int i = 0; i < all.size(); i++) {
 			Variant v = all.get(i);
-			float w = W_VARIANT;
+			float w = Cogtails.is(v) ? Cogtails.birthWeight(level, pos, v) : W_VARIANT;
 			if (fits(level, pos, v.land)) {
 				w *= LEAN;
 			}

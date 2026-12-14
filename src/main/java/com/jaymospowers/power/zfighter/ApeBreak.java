@@ -19,13 +19,36 @@ import net.minecraft.world.phys.Vec3;
  * Blocks that hold something (chests, beds, signs) are left whole and nothing drops. Called with the stomp, every
  * {@link ZFighterLineage#APE_STOMP_EVERY} ticks.
  */
-final class ApeBreak {
+public final class ApeBreak {
 	static final TagKey<Block> SMASHES = TagKey.create(Registries.BLOCK, JaymosPowers.id("ape_breaks"));
 	/** How far ahead of its box it smashes (blocks), and the most blocks one smash breaks. */
 	static final double AHEAD = 1.5;
 	static final int MAX = 48;
 
 	private ApeBreak() {
+	}
+
+	/**
+	 * (Andy's tail fighting picks, 2026-12-14: the Great Ape's tail "breaks blocks it connects with as well") The soft blocks
+	 * round {@code struck}'s box as a Great Ape's tail blow lands on it, with mobGriefing on.
+	 */
+	public static void tailHit(LivingEntity ape, LivingEntity struck, ServerLevel level) {
+		if (!level.getGameRules().get(GameRules.MOB_GRIEFING)) {
+			return;
+		}
+		AABB box = struck.getBoundingBox().inflate(0.75, 0.0, 0.75);
+		int broken = 0;
+		for (BlockPos pos : BlockPos.betweenClosed(Mth.floor(box.minX), Mth.floor(box.minY + 0.01), Mth.floor(box.minZ),
+			Mth.floor(box.maxX), Mth.floor(box.maxY), Mth.floor(box.maxZ))) {
+			BlockState state = level.getBlockState(pos);
+			if (state.isAir() || !state.is(SMASHES) || state.hasBlockEntity() || state.getDestroySpeed(level, pos) < 0.0F) {
+				continue;
+			}
+			level.destroyBlock(pos, false, ape);
+			if (++broken >= MAX) {
+				return;
+			}
+		}
 	}
 
 	static void smash(LivingEntity ape, ServerLevel level) {

@@ -1,0 +1,21 @@
+{
+  "variant.jaymoskingdoms.cogtail_light": "Cogtail",
+  "variant.jaymoskingdoms.cogtail_light.desc": "A Frostborn fighter who wanted what the Warrior-born are born with and built it instead. A grafted steel tail, a brass eyepiece and a Reactor in the chest, and only a few plates on the skin so far.",
+  "variant.jaymoskingdoms.cogtail_light.trait": "Trait: +1 armour",
+  "variant.jaymoskingdoms.cogtail": "Cogtail, Half Machine",
+  "variant.jaymoskingdoms.cogtail.desc": "Further down the road: steel plates and brass seams over half the body, and a tail that fights like a living one. The one thing the steam workers never matched the Frostborn at.",
+  "variant.jaymoskingdoms.cogtail.trait": "Trait: +2 armour, 10% knockback resistance",
+  "variant.jaymoskingdoms.cogtail_full": "Cogtail, Mostly Machine",
+  "variant.jaymoskingdoms.cogtail_full.desc": "Little of the body left that isn't steel. Nobody is born like this; a Frostborn who keeps fitting parts becomes it.",
+  "variant.jaymoskingdoms.cogtail_full.trait": "Trait: +3 armour, 20% knockback resistance, 2% slower",
+  "kit.jaymoskingdoms.move.overclock": "Overclock",
+  "kit.jaymoskingdoms.move.overclock.desc": "run your parts past their limit: 6 seconds of Haste II and Speed, then 4 seconds running hot, slow and weak; sneak and press the key to fold your tail up your back or let it down (45 s)",
+  "kit.jaymoskingdoms.perk.tinker_hands": "fits parts like a skilled Tinkerer and takes 2 more strain",
+  "kit.jaymoskingdoms.perk.conductive": "lightning does you half again more harm, twice when wet, and rain makes your plates spark",
+  "message.jaymoskingdoms.cogtail.no_tail": "There's no tail to fold. A tinker can fit you a new graft.",
+  "message.jaymoskingdoms.cogtail.folded": "Your tail folds up flat along your back.",
+  "message.jaymoskingdoms.cogtail.down": "Your tail unfolds behind you.",
+  "message.jaymoskingdoms.cogtail.drift.1": "All the parts you carry have changed you. You've become a Cogtail, and a tail graft goes in if your spine has room for it.",
+  "message.jaymoskingdoms.cogtail.drift.2": "More of you is steel now than not. You're half machine.",
+  "message.jaymoskingdoms.cogtail.drift.3": "There's little of you left that isn't steel and brass. You're mostly machine."
+}

@@ -585,6 +585,92 @@ def shove_thrust():
 
 # --- combos -------------------------------------------------------------------------------------------------------
 
+# --- tail moves (Andy's tail fighting picks, 2026-12-14) -------------------------------------------------------------
+# The body's part of a tail blow (combat.tail.TailClash): the tail itself is drawn by the tail's own renderer, swung by
+# combat.tail.TailStrike. Every one lands at tick 6 and is back in the guard by 15, like the close blows.
+GUARD_BACK = {"rightArm": {"pitch": -1.0, "yaw": 0.3, "roll": 0.0, "x": -5, "y": 2, "z": 0},
+              "leftArm": {"pitch": -1.0, "yaw": -0.3, "roll": 0.0, "x": 5, "y": 2, "z": 0},
+              "torso": {"pitch": 0.0, "yaw": 0.0, "roll": 0.0, "y": 0}, "head": {"pitch": 0.0, "yaw": 0.0},
+              "rightLeg": {"pitch": 0.0, "yaw": 0.0, "roll": 0.0, "z": 0, "y": 12},
+              "leftLeg": {"pitch": 0.0, "yaw": 0.0, "roll": 0.0, "z": 0, "y": 12}}
+
+
+def tail_sweep():
+    """Low tail sweep: drop into a crouch on the hands and turn the whole body round once, the tail sweeping the ring."""
+    low = {"torso": {"pitch": 0.55, "y": 3.0}, "head": {"pitch": -0.4},
+           "rightArm": {"pitch": -0.25, "roll": 0.5}, "leftArm": {"pitch": -0.25, "roll": -0.5},
+           "rightLeg": {"pitch": -1.1, "z": -1.5}, "leftLeg": {"pitch": 0.6, "yaw": 0.3}}
+    frames = [(2, "EASEOUTQUAD", low)]
+    frames += spin(2, 9, TURN, 4, "torso", "yaw")
+    frames += [snap(9, {"torso": {"yaw": 0}}), (15, "EASEINOUTQUAD", GUARD_BACK)]
+    animation("tail_sweep", "Low tail sweep: crouched on the hands, one turn of the body, the tail round the ring", 6, 15, 20, frames)
+
+
+def tail_lash():
+    """Tail lash: lean in and drop the near shoulder so the tail can come over it at long reach."""
+    cock = {"torso": {"pitch": -0.15, "yaw": 0.35}, "head": {"yaw": -0.2},
+            "rightArm": {"pitch": -0.9, "yaw": 0.4}, "leftArm": {"pitch": -1.2, "yaw": -0.1},
+            "rightLeg": {"pitch": 0.25}, "leftLeg": {"pitch": -0.2}}
+    lash = {"torso": {"pitch": 0.45, "yaw": -0.2, "roll": 0.15}, "head": {"pitch": -0.35, "yaw": 0.1},
+            "rightArm": {"pitch": -0.4, "yaw": 0.2, "roll": 0.3}, "leftArm": {"pitch": -0.5, "roll": -0.3},
+            "rightLeg": {"pitch": -0.35, "z": -1.0}, "leftLeg": {"pitch": 0.35}}
+    frames = [(3, "EASEOUTQUAD", cock), (6, "EASEINQUAD", lash), (9, "EASEOUTQUAD", hold("torso", "head")),
+              (15, "EASEINOUTQUAD", GUARD_BACK)]
+    animation("tail_lash", "Tail lash: the body leans in under the tail coming over the shoulder", 6, 15, 20, frames)
+
+
+def tail_brace():
+    """Tail-braced kick: sit back on the tail, both feet come up off the ground together and drive forward."""
+    sit = {"torso": {"pitch": -0.35, "y": 4.0}, "head": {"pitch": 0.25},
+           "rightArm": {"pitch": -0.5, "roll": 0.45}, "leftArm": {"pitch": -0.5, "roll": -0.45},
+           "rightLeg": {"pitch": -0.9, "z": -1.0}, "leftLeg": {"pitch": -0.9, "z": -1.0}}
+    kick = {"torso": {"pitch": -0.75, "y": 3.0}, "head": {"pitch": 0.45},
+            "rightArm": {"pitch": 0.3, "roll": 0.7}, "leftArm": {"pitch": 0.3, "roll": -0.7},
+            "rightLeg": {"pitch": -1.65, "z": -2.4, "x": -1.2}, "leftLeg": {"pitch": -1.65, "z": -2.4, "x": 1.2}}
+    frames = [(3, "EASEOUTQUAD", sit), (6, "EASEINQUAD", kick), (9, "EASEOUTQUAD", hold("rightLeg", "leftLeg", "torso")),
+              (15, "EASEINOUTQUAD", GUARD_BACK)]
+    animation("tail_brace", "Tail-braced kick: sat back on the tail, both feet driven forward", 6, 15, 20, frames)
+
+
+def tail_stab():
+    """Scorpion stab: hunch over a foe on the ground, the tail arched over the head drives down into them."""
+    arch = {"torso": {"pitch": -0.2}, "head": {"pitch": 0.2},
+            "rightArm": {"pitch": -0.7, "roll": 0.35}, "leftArm": {"pitch": -0.7, "roll": -0.35},
+            "rightLeg": {"pitch": 0.2}, "leftLeg": {"pitch": -0.3, "z": -0.8}}
+    stab = {"torso": {"pitch": 0.5}, "head": {"pitch": 0.55},
+            "rightArm": {"pitch": -0.2, "roll": 0.5}, "leftArm": {"pitch": -0.2, "roll": -0.5},
+            "rightLeg": {"pitch": 0.35}, "leftLeg": {"pitch": -0.55, "z": -1.4}}
+    frames = [(3, "EASEOUTQUAD", arch), (6, "EASEINQUAD", stab), (9, "EASEOUTQUAD", hold("torso", "head")),
+              (15, "EASEINOUTQUAD", GUARD_BACK)]
+    animation("tail_stab", "Scorpion stab: hunched over the foe, the arched tail driven down", 6, 15, 20, frames)
+
+
+def tail_coil():
+    """Tail coil grab: turn the hips out so the tail reaches round low for an ankle, then twist back to pull."""
+    reach = {"torso": {"yaw": -0.7, "pitch": 0.2}, "head": {"yaw": 0.5},
+             "rightArm": {"pitch": -0.8, "yaw": 0.3}, "leftArm": {"pitch": -1.1},
+             "rightLeg": {"yaw": -0.5, "pitch": 0.2}, "leftLeg": {"yaw": -0.5, "pitch": -0.25}}
+    pull = {"torso": {"yaw": 0.45, "pitch": -0.1}, "head": {"yaw": -0.1},
+            "rightArm": {"pitch": -1.2, "yaw": -0.2}, "leftArm": {"pitch": -0.8, "yaw": 0.4},
+            "rightLeg": {"yaw": 0.3, "pitch": -0.2}, "leftLeg": {"yaw": 0.3, "pitch": 0.3}}
+    frames = [(3, "EASEOUTQUAD", reach), (6, "EASEINQUAD", pull), (9, "EASEOUTQUAD", hold("torso")),
+              (15, "EASEINOUTQUAD", GUARD_BACK)]
+    animation("tail_coil", "Tail coil grab: the hips turned out for the ankle, then twisted back to pull", 6, 15, 20, frames)
+
+
+def tail_throw():
+    """Tail throw: crouch as the tail coils the foe, then rise and turn hard to fling them over."""
+    load = {"torso": {"pitch": 0.35, "yaw": 0.6, "y": 2.0}, "head": {"yaw": -0.4},
+            "rightArm": {"pitch": -0.6, "roll": 0.4}, "leftArm": {"pitch": -0.6, "roll": -0.4},
+            "rightLeg": {"pitch": -0.6, "z": -1.0}, "leftLeg": {"pitch": 0.4}}
+    fling = {"torso": {"pitch": -0.3, "yaw": -0.9, "y": 0.0}, "head": {"yaw": 0.4, "pitch": -0.2},
+             "rightArm": {"pitch": -1.6, "yaw": -0.4, "roll": -0.3}, "leftArm": {"pitch": -1.3, "yaw": 0.5},
+             "rightLeg": {"pitch": 0.3}, "leftLeg": {"pitch": -0.4, "yaw": -0.3}}
+    frames = [(3, "EASEOUTQUAD", load), (6, "EASEINQUAD", fling), (9, "EASEOUTQUAD", hold("torso", "rightArm")),
+              (15, "EASEINOUTQUAD", GUARD_BACK)]
+    animation("tail_throw", "Tail throw: crouched while the tail coils, then risen and turned to fling", 6, 15, 20, frames)
+
+
 def attack(hitbox, damage, animation, sound, angle=None, upswing=0.5, **extra):
     a = {"hitbox": hitbox, "damage_multiplier": damage}
     if angle is not None:
@@ -749,7 +835,8 @@ def main():
     for make in (staff_twirl_front, staff_whirlwind, staff_twirl_overhead, polearm_whirl, dagger_flip,
                  sword_twirl_slash, sword_whirl, axe_flip_chop,
                  pommel_strike, backhand_cut, spinning_cut, rising_cut, overhead_chop, shove_thrust,
-                 knee_strike, elbow_strike, wrist_cut, hanging_cut):
+                 knee_strike, elbow_strike, wrist_cut, hanging_cut,
+                 tail_sweep, tail_lash, tail_brace, tail_stab, tail_coil, tail_throw):
         make()
     for name, attributes in COMBOS.items():
         write(os.path.join(ATTRS, "combo_" + name + ".json"), {"attributes": attributes})

@@ -1426,6 +1426,8 @@ public final class ComboClashCompat {
 
 	/** Our move sets, in the order they're asked ({@link #SETS}). */
 	private static void addSets() {
+		// (Andy's tail fighting picks) a tail move placed in a string is thrown whatever the hands hold
+		addSet(com.jaymospowers.combat.tail.TailClash.SET);
 		addSet(com.jaymospowers.power.zfighter.ApeClash.SET);
 		// (a blood's own move is one blow of any bare-handed string, whatever power the rest of it comes from)
 		addSet(BloodClash.SET);

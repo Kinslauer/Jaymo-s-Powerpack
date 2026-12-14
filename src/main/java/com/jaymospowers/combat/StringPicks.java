@@ -51,6 +51,11 @@ public final class StringPicks {
 	public static final int DEFAULT = -1;
 	/** The picks key of a Z Fighter's bare-handed string (picks are his moves' ids). */
 	public static final String ZFIGHTER = "#zfighter";
+	/**
+	 * (Andy's tail fighting picks, 2026-12-14) The picks key of a tailed fighter's bare-handed string when they neither box
+	 * nor fight as a Z Fighter. Every string can hold tail moves too ({@code combat.tail.TailMove#pick}, below 0).
+	 */
+	public static final String TAIL = "#tail";
 	/** The picks key of a boxing style's string, before the style's id (picks are {@code Boxing.Punch} places). */
 	static final String FISTS = "#fists/";
 	/** How often each player's main hand is looked at for a kind of weapon not held before this life (ticks). */
@@ -202,10 +207,57 @@ public final class StringPicks {
 		return null;
 	}
 
+	/**
+	 * The string {@code player} fights just now: a weapon's kind, the boxing style they box in, a Z Fighter's bare hands,
+	 * else {@link #TAIL}. Either side.
+	 */
+	public static String activeKind(Player player) {
+		ItemStack main = player.getMainHandItem();
+		if (!main.isEmpty()) {
+			return kind(main);
+		}
+		com.jaymospowers.boxing.Boxing.Style style = com.jaymospowers.boxing.Boxing.style(player);
+		if (style != null && com.jaymospowers.boxing.Boxing.boxing(player)) {
+			return fistKind(style);
+		}
+		if (com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.zfighter.ZFighterPower.INSTANCE)) {
+			return ZFIGHTER;
+		}
+		return TAIL;
+	}
+
+	/**
+	 * The tail move {@code player} put at the {@code blow}th blow (from 1) of the string they fight just now, or null: none
+	 * there, or one they don't know or their tail can't throw just now (tail folded, cut, gone). Blows past the fourth's
+	 * place throw the third place's pick, as weapons' do.
+	 */
+	public static com.jaymospowers.combat.tail.@Nullable TailMove tailPicked(Player player, int blow, boolean finisher) {
+		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
+		com.jaymospowers.combat.tail.TailMove move = com.jaymospowers.combat.tail.TailMove.ofPick(picks(player, activeKind(player)).get(place));
+		if (move == null || !move.blow() || !com.jaymospowers.combat.tail.TailMoves.knows(player, move)) {
+			return null;
+		}
+		return com.jaymospowers.combat.tail.TailFighters.can(com.jaymospowers.combat.tail.TailFighters.tail(player), move) ? move : null;
+	}
+
 	private static void set(ServerPlayer player, String kind, int place, int attack) {
+		com.jaymospowers.combat.tail.TailMove tail = com.jaymospowers.combat.tail.TailMove.ofPick(attack);
+		if (tail != null) {
+			// a tail move: any of the strings a tailed fighter keeps, from those they know their tail can throw
+			if (place >= 0 && place < BLOWS && (kind.equals(TAIL) || kind.equals(ZFIGHTER) || kind.startsWith(FISTS)
+				|| player.getAttachedOrElse(HELD, Map.of()).containsKey(kind) || kind.equals(kind(player.getMainHandItem())))
+				&& com.jaymospowers.combat.tail.TailMoves.pickable(player).contains(tail)) {
+				put(player, kind, place, attack);
+			}
+			return;
+		}
 		if (place < 0 || place >= BLOWS || attack < DEFAULT || !allowed(player, kind, attack)) {
 			return;
 		}
+		put(player, kind, place, attack);
+	}
+
+	private static void put(ServerPlayer player, String kind, int place, int attack) {
 		Map<String, List<Integer>> all = new HashMap<>(player.getAttachedOrElse(PICKS, Map.of()));
 		List<Integer> mine = picks(player, kind);
 		mine.set(place, attack);
@@ -219,6 +271,10 @@ public final class StringPicks {
 
 	/** Whether {@code player} may put {@code attack} in the string kept as {@code kind} (a {@link #DEFAULT} always, where the string is theirs to pick). */
 	private static boolean allowed(ServerPlayer player, String kind, int attack) {
+		if (kind.equals(TAIL)) {
+			// (only tail moves go in it, and putting a place back to default)
+			return attack == DEFAULT;
+		}
 		if (kind.equals(ZFIGHTER)) {
 			if (!com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.zfighter.ZFighterPower.INSTANCE)) {
 				return false;

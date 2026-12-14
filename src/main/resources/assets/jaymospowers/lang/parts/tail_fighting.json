@@ -1,0 +1,16 @@
+{
+ "tail.jaymospowers.move.sweep": "Tail Sweep",
+ "tail.jaymospowers.move.lash": "Tail Lash",
+ "tail.jaymospowers.move.guard": "Tail Guard",
+ "tail.jaymospowers.move.brace": "Tail Brace Kick",
+ "tail.jaymospowers.move.stab": "Tail Stab",
+ "tail.jaymospowers.move.coil": "Ankle Coil",
+ "tail.jaymospowers.move.balance": "Tail Balance",
+ "tail.jaymospowers.move.spring": "Tail Spring",
+ "tail.jaymospowers.move.throw": "Coil Throw",
+ "message.jaymospowers.tail.watching": "You watch how that %s was thrown.",
+ "message.jaymospowers.tail.learnt": "You've watched it enough to throw a %s yourself. It's in your strings now.",
+ "screen.jaymospowers.strings.tail": "Tail",
+ "screen.jaymospowers.strings.tail_move": "Tail: %s",
+ "screen.jaymospowers.strings.hint.tail": "Your tail's blows go in any string, this one or a weapon's or fists'. Sweep and lash come with a tail; brace, stab, coil and throw you learn by watching another tailed fighter land them. Guard, balance and spring are always on."
+}

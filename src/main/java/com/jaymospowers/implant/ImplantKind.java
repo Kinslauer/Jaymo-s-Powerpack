@@ -18,7 +18,13 @@ public enum ImplantKind {
 	/** A few seconds where the world slows round you (the mod's Sandevistan). */
 	ESCAPEMENT("escapement", Place.SPINE, 3),
 	/** Jams a clockwork golem, a gun or an airship engine you look at (the mod's quickhacks, kept to machines). */
-	KEY("tuning_key", Place.ARM, 1);
+	KEY("tuning_key", Place.ARM, 1),
+	/**
+	 * (Andy's tail fighting picks, 2026-12-14) A steel tail grafted to the base of the spine, with a spring blade in its
+	 * tip: the Cogtail's own (Kingdoms' {@code Cogtails}), and how anyone else gets a tail to fight with
+	 * ({@code combat.tail.TailFighters}). Cut out, it's gone: it never grows back, it's fitted again.
+	 */
+	TAIL_GRAFT("tail_graft", Place.SPINE, 2);
 
 	/** Where a kind can go. */
 	public enum Place {
