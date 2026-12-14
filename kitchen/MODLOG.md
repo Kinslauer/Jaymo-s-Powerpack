@@ -4645,3 +4645,8 @@ Not tested in game: how the swapped legs look on each clip, and how fast a step 
 - **On a body lying down** the outline fits the body, not the standing hitbox: a limp ragdoll or a corpse by its bones, and someone downed (with Jaymo's Powers) by how they lie, read through the object share key `jaymospowers:lying_box`.
 - Classes: `client/interact/InteractKey` (`fade`, `corners`, `FADE_IN`, `FADE_FROM`, `FADE_GONE`, `OUTLINE_ALPHA`, `LYING`).
 - Built by CI only; not played.
+
+## 0.9.18 (2026-12-14): HUD zones: the screen edge zone (#3433)
+
+- New `edge` HUD zone (right edge of the screen, middle), kept the same as Powers' and Kingdoms' copies, for the move-learning rings.
+- Built by the PR checks; not played.
