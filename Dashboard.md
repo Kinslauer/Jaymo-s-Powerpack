@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-14 05:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-14 05:31). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,8 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3419 wings on standing 5x5 buildings (Kingdoms, 2026-12-14)
+- [ ] #3417 interact outline over a downed body - fits the body lying down (Powers, Kitchen, 2026-12-14)
 - [ ] #3416 Bosses of Mass Destruction groundwork: the shared boss body, timed moves and sounds (Kingdoms, 2026-12-14)
 - [ ] #3415 Eternal Starlight, part 1: the Starlight dimension and its portal (Kingdoms, 2026-12-14)
 - [ ] #3412 The Returning Knight, his Remnants and Dark Sorcerers (from Soulslike Weaponry) (Kingdoms, 2026-12-14)
@@ -78,9 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3341 skull crush - blunt blows cave skulls in, splintered and cracked (Powers, 2026-12-13)
 - [ ] #3340 future gunners fight by distance and sense - bands, strafing, aim, friends downrange, flanking, hearing, squads (Powers, Kingdoms, 2026-12-13)
 - [ ] #3339 third-person guards: Entity Model Features paused under the stance and guard clips (Powers, Kitchen, 2026-12-13)
-- [ ] #3337 no more eating corpses raw (Kitchen, 2026-12-13)
-- [ ] #3336 Q throws: only solid things hurt, soft things fly short (Powers, 2026-12-13)
-- …and 1459 older ones.
+- …and 1461 older ones.
 
 ## Health
 
