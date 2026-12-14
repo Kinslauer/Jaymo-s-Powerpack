@@ -281,7 +281,7 @@ public final class StanceAbility {
 							set(player, ability);
 							c.getSource().sendSuccess(() -> Component.literal("Stance ability: " + of(player).id()), false);
 							return 1;
-						}))))));
+						})))));
 	}
 
 	// ---- the pick (the Within's editor calls these) ------------------------------------------------------------------
