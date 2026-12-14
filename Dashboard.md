@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-14 05:39). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-14 08:48). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3427 spiders hide in bushes and leaves by day (Powers, Kingdoms, 2026-12-14)
+- [ ] #3426 tail fighting - nine tail moves for every tailed fighter, the tail graft (Powers, Kingdoms, 2026-12-14)
+- [ ] #3424 bullet jump - spend the air jump to shoot off the ground (Powers, Kingdoms, 2026-12-14)
 - [ ] #3419 wings on standing 5x5 buildings (Kingdoms, 2026-12-14)
 - [ ] #3418 Raised by a demon master: the castle start found, a view of the Nether at the end, scene lines keep their mood (Powers, Kingdoms, 2026-12-14)
 - [ ] #3417 interact outline over a downed body - fits the body lying down (Powers, Kitchen, 2026-12-14)
@@ -77,10 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3345 Spring blades: an arm implant you fight with (Powers, 2026-12-13)
 - [ ] #3344 Gear fever: too many implants (Powers, 2026-12-13)
 - [ ] #3343 Townsfolk stop gathering on roofs: chimney fires and strolls keep to the ground (Kingdoms, 2026-12-13)
-- [ ] #3342 Brass implants: six body slots, fitting chair and fitting menu (Powers, 2026-12-13)
-- [ ] #3341 skull crush - blunt blows cave skulls in, splintered and cracked (Powers, 2026-12-13)
-- [ ] #3340 future gunners fight by distance and sense - bands, strafing, aim, friends downrange, flanking, hearing, squads (Powers, Kingdoms, 2026-12-13)
-- …and 1462 older ones.
+- …and 1465 older ones.
 
 ## Health
 
