@@ -214,8 +214,18 @@ public class Gib extends SpiderLeg {
 		net.minecraft.core.particles.ParticleOptions fleck = com.jaymoskitchen.KitchenBlood.fleck(tint(), 0.6F);
 		if (fleck != null) {
 			level().addParticle(fleck, getX(), getY() + this.half.y, getZ(), dx, dy, dz);
+		} else if (noFleck != null) {
+			noFleck.drop(tint(), getX(), getY() + this.half.y, getZ(), dx, dy, dz);
 		}
 	}
+
+	/** Client: a drop of {@code color} blood off a gib at {@code x, y, z}, moving so. */
+	public interface Drop {
+		void drop(int color, double x, double y, double z, double dx, double dy, double dz);
+	}
+
+	/** Client: where a gib's blood goes without Powers' flecks (Kitchen's own landing drops, set by the client), or null. */
+	public static @org.jspecify.annotations.Nullable Drop noFleck;
 
 	/** Client: how it's turned at {@code partialTicks}, into {@code into}. */
 	public Quaternionf turn(float partialTicks, Quaternionf into) {

@@ -741,5 +741,6 @@ public final class Payloads {
 		PayloadTypeRegistry.serverboundPlay().register(StartCooking.TYPE, StartCooking.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(PressStep.TYPE, PressStep.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Abandon.TYPE, Abandon.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(com.jaymoskitchen.blood.Splat.TYPE, com.jaymoskitchen.blood.Splat.CODEC);
 	}
 }
