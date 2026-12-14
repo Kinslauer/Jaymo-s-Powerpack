@@ -54,7 +54,7 @@ public final class MinimapHud {
 	private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LocalPlayer player = minecraft.player;
-		if (player == null || !(player.level() instanceof ClientLevel level) || minecraft.options.hideGui || !shown(player)
+		if (player == null || !(player.level() instanceof ClientLevel level) || !shown(player)
 			|| MenuTabs.mapBlank() != null) {
 			cells = null;
 			return;
