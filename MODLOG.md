@@ -15303,3 +15303,9 @@ Built in CI; not played.
 - **Swords' second hit** (`combo_sword`: every vanilla sword, and Armory weapons built on it) now plays `sword_twirl_slash_bb`, the twirl re-keyed in Blockbench: the wind-up into the coil eases out, so it settles for an instant before the cut instead of sliding into it at one speed. Same moves and hit timing otherwise.
 - **Blockbench player swings**: `tools/blockbench/player_swings.py` (seed a swing from its Emotecraft file through PAL's own loader, export it back with the beginTick/endTick block Blockbench drops, `--check`), `tools/blockbench/pal_item_preview.js` (a Blockbench plugin that turns the held item as PAL does), the rig in `art/player_swings/player_swings.bbmodel`.
 - Built and checked against PAL's loader; not seen in game.
+
+## 0.34.51 (2026-12-14): one pair of hands on your MCA body while you swing in combat mode (#3398)
+
+- **No plain-skin hands over your MCA look in combat mode** (Andy: "the vanilla hands are still drawn atop the MCA skin", "only in combat mode", swinging bare fists). With First-person Model showing your body, a first-person arm was still drawn over it during combat mode's swings. MCA never puts its look on first-person hands beside First-person Model, so that arm was always your plain skin. Now no first-person arm is drawn while the body is shown and you're in a melee or one of Combo Clash's motions is playing; the body's own arms carry the swing. A gun, the musket, a spear and riding keep their first-person hands as before.
+- Classes: mixin/BodyFirstPersonHandMixin (new, on AvatarRenderer.renderHand), power/web/FirstPersonCompat (vanillaHandsShown).
+- Built by the PR checks only; not played. Combo Clash's own code couldn't be read, so that its arm comes through renderHand is inferred from the plain skin.
