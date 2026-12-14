@@ -1,0 +1,108 @@
+{
+ "title": "Ability: Arsenal",
+ "kind": "ability",
+ "power": "arsenal",
+ "moves": [
+  {
+   "name": "Reach through",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "reach_through",
+   "source": "src/main/java/com/jaymospowers/power/arsenal/ArsenalPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Barrage / blade storm",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "barrage",
+   "source": "src/main/java/com/jaymospowers/power/arsenal/ArsenalPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Rift chains",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "hook"
+   ],
+   "id": "rift_chains",
+   "source": "src/main/java/com/jaymospowers/power/arsenal/ArsenalPower.java",
+   "own": [
+    "hook"
+   ],
+   "place": "landed"
+  },
+  {
+   "name": "Sword of Damocles",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "damocles",
+   "source": "src/main/java/com/jaymospowers/power/arsenal/ArsenalPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Cannon battery",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "cannon_battery",
+   "source": "src/main/java/com/jaymospowers/power/arsenal/ArsenalPower.java",
+   "place": "none"
+  },
+  {
+   "name": "Hundred blades",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "hundred_blades",
+   "source": "src/main/java/com/jaymospowers/power/arsenal/ArsenalPower.java",
+   "place": "none"
+  },
+  {
+   "name": "Rack swap",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "rack_swap",
+   "source": "src/main/java/com/jaymospowers/power/arsenal/ArsenalRack.java",
+   "place": "slot"
+  },
+  {
+   "name": "Stance moves (close spin, blink strike, sky drop ...)",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "drive"
+   ],
+   "id": "stances",
+   "source": "src/main/java/com/jaymospowers/power/arsenal/ArsenalPower.java",
+   "place": "landed"
+  }
+ ]
+}

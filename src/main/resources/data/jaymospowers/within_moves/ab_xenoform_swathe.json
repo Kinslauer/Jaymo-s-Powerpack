@@ -1,0 +1,55 @@
+{
+ "title": "Ability: Xenoform: Swathe",
+ "kind": "ability",
+ "power": "xenoform:swathe",
+ "moves": [
+  {
+   "name": "Lash Bind",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Swathe.java",
+   "place": "landed"
+  },
+  {
+   "name": "Lash Pull",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "hook"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Swathe.java",
+   "place": "landed"
+  },
+  {
+   "name": "Sandstorm",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Swathe.java",
+   "place": "landed"
+  },
+  {
+   "name": "Unbound",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Swathe.java",
+   "place": "none"
+  }
+ ]
+}

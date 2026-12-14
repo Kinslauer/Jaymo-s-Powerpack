@@ -164,7 +164,8 @@ public final class Tempo {
 				// a melee blow landed: a guard tried in the next moment is a shaky one
 				player.setAttached(STRUCK, player.level().getGameTime());
 			}
-			if (!blocked && entity instanceof ServerPlayer player && source.getEntity() instanceof Mob mob && source.getDirectEntity() == mob) {
+			if (!blocked && entity instanceof ServerPlayer player && source.getEntity() instanceof Mob mob && source.getDirectEntity() == mob
+				&& !StanceAbility.unshaken(player)) {
 				// a mob's blow landed on a player (not a shot): it flinches them, and spoils a swing they were winding up
 				com.jaymospowers.compat.ComboClashCompat.struck(player);
 			}

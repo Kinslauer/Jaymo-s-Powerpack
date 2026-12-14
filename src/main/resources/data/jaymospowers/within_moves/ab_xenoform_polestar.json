@@ -1,0 +1,44 @@
+{
+ "title": "Ability: Xenoform: Polestar",
+ "kind": "ability",
+ "power": "xenoform:polestar",
+ "moves": [
+  {
+   "name": "Repel",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Polestar.java",
+   "place": "landed"
+  },
+  {
+   "name": "Lift",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Polestar.java",
+   "place": "landed"
+  },
+  {
+   "name": "Field",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Polestar.java",
+   "place": "landed"
+  }
+ ]
+}

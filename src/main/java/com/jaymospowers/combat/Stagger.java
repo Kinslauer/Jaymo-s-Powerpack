@@ -200,7 +200,7 @@ public final class Stagger {
 	}
 
 	/** Whether {@code body} can be staggered at all. */
-	static boolean staggerable(LivingEntity body) {
+	public static boolean staggerable(LivingEntity body) {
 		if (!body.isAlive() || Downed.isDowned(body) || body.isPassenger() || Stances.immovable(body)
 			|| body.getType().builtInRegistryHolder().is(BodyPlan.BOSSES) || KingdomsCompat.boss(body)) {
 			return false;

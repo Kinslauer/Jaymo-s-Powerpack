@@ -31,12 +31,12 @@ import org.jspecify.annotations.Nullable;
  * Working the foe's blade and hand, from Hellish Quart (Andy's picks, 2026-12-12; the game's ideas only):
  * <ul>
  * <li><b>The beat</b> (Kalkstein's schiavona knocking a blade aside; two long guards swiping each other's points away):
- * with the guard key (F) held, a tap of attack with a weapon in hand, at an armed foe in front past the shove's reach
+ * the Shove key with a weapon in hand (it was F and a tap, till the stance ability took that), at an armed foe in front past the shove's reach
  * ({@link Shove#REACH}) and inside {@link #REACH}, knocks their blade aside: their guard is open for {@link #OPEN}
- * seconds, and a blow they had started is knocked off its line ({@link Bash#interrupt}). Nearer, the tap is still the
+ * seconds, and a blow they had started is knocked off its line ({@link Bash#interrupt}). Nearer, the key is still the
  * shove. A veteran ({@link GuardStances#veteran}) beats your blade too, now and then, and follows it with a blow
  * ({@link Tempo#answer}).</li>
- * <li><b>The hand check</b> (the hand push up close): a shove ({@link Shove#strike}, the Shove key, F and a tap, an NPC's
+ * <li><b>The hand check</b> (the hand push up close): a shove ({@link Shove#strike}, the Shove key, an NPC's
  * shove) by someone armed at an armed foe inside {@link #HAND_RANGE} takes the foe's sword hand instead of pushing the
  * body: their guard is open {@link #HAND_OPEN} seconds, and an NPC is held, unable to strike, for up to
  * {@link #HAND_HOLD} ticks. A dodge back breaks free at once ({@link #brokeFree}); a held veteran steps back out of it
@@ -89,7 +89,7 @@ public final class Beat {
 	}
 
 	/**
-	 * The guard key's tap of attack ({@link Bash}): a beat if {@code player} is armed and the nearest armed foe in front is
+	 * The Shove key ({@link Shove}): a beat if {@code player} is armed and the nearest armed foe in front is
 	 * past the shove's reach and inside {@link #REACH}. False when it's no beat (the shove goes instead).
 	 */
 	public static boolean tap(ServerPlayer player) {

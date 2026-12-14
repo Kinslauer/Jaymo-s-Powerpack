@@ -1,0 +1,206 @@
+{
+ "title": "Ability: Rig suit",
+ "kind": "ability",
+ "power": "rig",
+ "moves": [
+  {
+   "name": "Palm blast",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive",
+    "daze"
+   ],
+   "id": "palm_blast",
+   "source": "src/main/java/com/jaymospowers/rig/RigActives.java",
+   "own": [
+    "drive"
+   ],
+   "place": "none"
+  },
+  {
+   "name": "Shoulder missiles",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "armoured"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "launcher",
+   "source": "src/main/java/com/jaymospowers/rig/RigActives.java",
+   "place": "none"
+  },
+  {
+   "name": "Unibeam",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "unibeam",
+   "source": "src/main/java/com/jaymospowers/rig/RigUnibeam.java",
+   "place": "none"
+  },
+  {
+   "name": "Charged palm",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [
+    "armoured"
+   ],
+   "hits": [
+    "drive",
+    "daze"
+   ],
+   "id": "palm_charge",
+   "source": "src/main/java/com/jaymospowers/rig/RigGuns.java",
+   "place": "none"
+  },
+  {
+   "name": "Gatling",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "gatling",
+   "source": "src/main/java/com/jaymospowers/rig/RigGuns.java",
+   "place": "none"
+  },
+  {
+   "name": "Railgun",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "railgun",
+   "source": "src/main/java/com/jaymospowers/rig/RigGuns.java",
+   "place": "none"
+  },
+  {
+   "name": "Sonic cannon",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive",
+    "daze"
+   ],
+   "id": "sonic",
+   "source": "src/main/java/com/jaymospowers/rig/RigGuns.java",
+   "place": "none"
+  },
+  {
+   "name": "Twin blasters",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "twin",
+   "source": "src/main/java/com/jaymospowers/rig/RigGuns.java",
+   "place": "none"
+  },
+  {
+   "name": "Thruster dash",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "thruster_dash",
+   "source": "src/main/java/com/jaymospowers/rig/RigStrikes.java",
+   "own": [
+    "drive"
+   ],
+   "place": "none"
+  },
+  {
+   "name": "Artillery barrage",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "artillery",
+   "source": "src/main/java/com/jaymospowers/rig/RigStrikes.java",
+   "place": "none"
+  },
+  {
+   "name": "Meteor dive",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "hopping"
+   ],
+   "hits": [
+    "floor"
+   ],
+   "id": "meteor_dive",
+   "source": "src/main/java/com/jaymospowers/rig/RigDive.java",
+   "place": "none"
+  },
+  {
+   "name": "Nova",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "nova",
+   "source": "src/main/java/com/jaymospowers/rig/RigNova.java",
+   "place": "none"
+  },
+  {
+   "name": "Arm forms (blade, mace, pile, drill, lance, lash)",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "hook"
+   ],
+   "id": "arm_forms",
+   "source": "src/main/java/com/jaymospowers/rig/RigForms.java",
+   "place": "none"
+  },
+  {
+   "name": "Cloak ambush",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "cloak_ambush",
+   "source": "src/main/java/com/jaymospowers/rig/RigCloak.java",
+   "place": "none"
+  },
+  {
+   "name": "Powered punches",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "powered_punch",
+   "source": "src/main/java/com/jaymospowers/rig/RigStrikes.java",
+   "place": "slot"
+  }
+ ]
+}

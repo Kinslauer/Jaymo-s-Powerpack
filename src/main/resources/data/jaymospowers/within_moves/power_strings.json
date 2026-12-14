@@ -1,0 +1,228 @@
+{
+ "title": "Power move sets in the string",
+ "kind": "melee",
+ "about": "Each takes the string ahead of weapons when its condition holds (ComboClashCompat.addSets order: Ape, Blood, Chrono, Web, Spring blades, Boxing, Z Fighter, Katana, Sword Technique, Bayonet, Better Combat). Not pickable on the Strings page today.",
+ "moves": [
+  {
+   "name": "Great Ape arm swipe (left/right in turn)",
+   "speed": "medium",
+   "footing": "turn",
+   "props": [],
+   "hits": [
+    "drive",
+    "stagger"
+   ],
+   "id": "ApeClash swipe (blows 1-3)",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ApeClash.java",
+   "own": [
+    "drive"
+   ]
+  },
+  {
+   "name": "Great Ape two-hand overhead slam",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard"
+   ],
+   "id": "ApeClash slam (blow 4)",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ApeClash.java"
+  },
+  {
+   "name": "Frost-born beam blow",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "drive",
+    "stagger",
+    "spoil"
+   ],
+   "id": "BloodClash frost beam",
+   "source": "src/main/java/com/jaymospowers/compat/BloodClash.java"
+  },
+  {
+   "name": "Emberborn kindle blow",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture"
+   ],
+   "id": "BloodClash kindle",
+   "source": "src/main/java/com/jaymospowers/compat/BloodClash.java"
+  },
+  {
+   "name": "Overclocked jab (blows 1-3, alternating fists)",
+   "speed": "quick",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "disarm",
+    "spoil"
+   ],
+   "id": "ChronoClash jab",
+   "source": "src/main/java/com/jaymospowers/power/chrono/ChronoClash.java",
+   "own": [
+    "disarm"
+   ]
+  },
+  {
+   "name": "Overclocked uppercut (blow 4)",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "floor",
+    "launch",
+    "stagger"
+   ],
+   "id": "ChronoClash uppercut",
+   "source": "src/main/java/com/jaymospowers/power/chrono/ChronoClash.java"
+  },
+  {
+   "name": "Webbed jab",
+   "speed": "quick",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "spoil"
+   ],
+   "id": "WebFistCombo jab",
+   "source": "src/main/java/com/jaymospowers/power/web/WebFistCombo.java"
+  },
+  {
+   "name": "Webbed kick",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "WebFistCombo kick",
+   "source": "src/main/java/com/jaymospowers/power/web/WebFistCombo.java"
+  },
+  {
+   "name": "Webbed uppercut",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "launch",
+    "stagger"
+   ],
+   "id": "WebFistCombo uppercut",
+   "source": "src/main/java/com/jaymospowers/power/web/WebFistCombo.java"
+  },
+  {
+   "name": "Webbed twist",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "WebFistCombo twist",
+   "source": "src/main/java/com/jaymospowers/power/web/WebFistCombo.java"
+  },
+  {
+   "name": "Webbed crush (blow 4)",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "floor",
+    "guard"
+   ],
+   "id": "WebFistCombo crush",
+   "source": "src/main/java/com/jaymospowers/power/web/WebFistCombo.java",
+   "own": [
+    "stagger"
+   ]
+  },
+  {
+   "name": "Spring-blade cut",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "SpringBlades cut",
+   "source": "src/main/java/com/jaymospowers/implant/SpringBlades.java"
+  },
+  {
+   "name": "Spring-blade backhand cut",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "SpringBlades backhand",
+   "source": "src/main/java/com/jaymospowers/implant/SpringBlades.java"
+  },
+  {
+   "name": "Spring-blade cross cut",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "stagger",
+    "bleed"
+   ],
+   "id": "SpringBlades cross",
+   "source": "src/main/java/com/jaymospowers/implant/SpringBlades.java"
+  },
+  {
+   "name": "Spring-blade thrust through (blow 4)",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "drive",
+    "bleed"
+   ],
+   "id": "SpringBlades thrust",
+   "source": "src/main/java/com/jaymospowers/implant/SpringBlades.java",
+   "own": [
+    "bleed",
+    "drive"
+   ]
+  },
+  {
+   "name": "Sword Technique ki cut (blows 1-3)",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "ZFighterSwordTechnique blow",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterSwordTechnique.java"
+  },
+  {
+   "name": "Sword Technique ki burst (blow 4)",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "ZFighterSwordTechnique burst",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterSwordTechnique.java",
+   "own": [
+    "drive"
+   ]
+  }
+ ]
+}

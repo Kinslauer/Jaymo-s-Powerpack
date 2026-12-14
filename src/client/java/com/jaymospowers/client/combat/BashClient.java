@@ -7,19 +7,20 @@ import com.jaymospowers.combat.Bash;
 import com.jaymospowers.combat.Seize;
 import com.jaymospowers.combat.ShieldBang;
 import com.jaymospowers.combat.Shove;
+import com.jaymospowers.combat.StanceAbility;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * The bash and the kick on this side ({@link Bash}). With the guard key (F) held:
  * <ul>
- * <li>attack tapped is the shove (the server's {@link Shove}). Held past {@link Seize#HOLD_TO_GRAB} ticks the hands draw
+ * <li>attack tapped is the character's stance ability (the server's {@link StanceAbility}; the shove has its own key,
+ * {@link ShoveClient}), and the guard stays down while its window holds ({@link #guardDown}). Held past {@link Seize#HOLD_TO_GRAB} ticks the hands draw
  * back and letting go is the grab ({@link Seize.Ready}; Andy, 2026-12-08: "it should be the shove unless you hold for more
- * than .5s you can hold as long as you want and it fires on release"). Sneaking at the press, held past
+ * than .5s you can hold as long as you want and it fires on release"; the stance ability took the shove's place). Sneaking at the press, held past
  * {@link Bash#CHARGE_MIN} ticks it's the charged bash instead, and letting go bashes. Either way the guard comes down
  * ({@link #charging}: {@code GuardKeyClient} lets the raise go, Combo Clash's block stands aside). Once a press starts
  * it's the bash's till the key is let go, F or no F.</li>
@@ -41,8 +42,8 @@ public final class BashClient {
 	/** A press is the bash's (till the key is let go), how long it's been held, and whether the server was told it charges. */
 	private static boolean holding, sentCharge, sentReady, bashing;
 	private static int held;
-	/** Ticks till the next shove or bash, and kick (the server's waits, kept here so the step in isn't free); ticks the guard stays down after a kick. */
-	private static int wait, kickWait, kickDown;
+	/** Ticks till the next stance ability or bash, and kick (the server's waits); ticks the guard stays down after a kick, and in a stance ability. */
+	private static int wait, kickWait, kickDown, stanceDown;
 
 	private BashClient() {
 	}
@@ -86,7 +87,7 @@ public final class BashClient {
 
 	/** Whether the guard is let down just now: a bash charging, just after a kick ({@link Bash#KICK_RECOVERY}), or the Close stance's blade spin. */
 	public static boolean guardDown() {
-		return charging() || kickDown > 0 || spinning();
+		return charging() || kickDown > 0 || stanceDown > 0 || spinning();
 	}
 
 	/** Whether this player's blade is spinning (the Arsenal's Close stance, {@link Bash#PROP}). */
@@ -124,6 +125,9 @@ public final class BashClient {
 		}
 		if (kickDown > 0) {
 			kickDown--;
+		}
+		if (stanceDown > 0) {
+			stanceDown--;
 		}
 		LocalPlayer player = minecraft.player;
 		int pressed = clicks, kicked = kicks;
@@ -198,7 +202,7 @@ public final class BashClient {
 		}
 	}
 
-	/** The press held without sneaking: a tap shoves, held past {@link Seize#HOLD_TO_GRAB} it readies the grab, let go it fires. */
+	/** The press held without sneaking: a tap is the stance ability, held past {@link Seize#HOLD_TO_GRAB} it readies the grab, let go it fires. */
 	private static void grab(LocalPlayer player, boolean down) {
 		if (down) {
 			held++;
@@ -226,13 +230,12 @@ public final class BashClient {
 		ClientPlayNetworking.send(Bash.Tap.INSTANCE);
 		wait = Shove.COOLDOWN;
 		Minecraft minecraft = Minecraft.getInstance();
-		boolean fish = com.jaymospowers.fishing.LiveFish.isFish(minecraft.crosshairPickEntity) || com.jaymospowers.core.TailHold.takes(minecraft.crosshairPickEntity)
-			|| com.jaymospowers.core.Carry.isCarrying(player);
-		if (player.onGround() && !player.isPassenger() && !fish && !com.jaymospowers.power.arsenal.ArsenalClose.throwsOnTap(player)) {
-			// (a tap that grabs a fish, or knocks one dead in your hand, doesn't step you into the water; a Close stance throw
-			// doesn't step you in either)
-			Vec3 look = Vec3.directionFromRotation(0.0F, player.getYRot());
-			player.setDeltaMovement(look.x * Shove.LUNGE, player.getDeltaMovement().y, look.z * Shove.LUNGE);
+		boolean other = com.jaymospowers.fishing.LiveFish.isFish(minecraft.crosshairPickEntity) || com.jaymospowers.core.TailHold.takes(minecraft.crosshairPickEntity)
+			|| com.jaymospowers.core.Carry.isCarrying(player) || com.jaymospowers.power.arsenal.ArsenalClose.throwsOnTap(player);
+		if (!other && StanceAbility.ready(player)) {
+			// (the stance ability: the server moves the body, if it moves; the guard stays down while its window holds)
+			wait = StanceAbility.of(player).cooldown();
+			stanceDown = StanceAbility.window(player);
 		}
 	}
 

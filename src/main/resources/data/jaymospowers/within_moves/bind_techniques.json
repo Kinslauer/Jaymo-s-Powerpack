@@ -1,0 +1,111 @@
+{
+ "title": "Out-of-the-bind techniques",
+ "kind": "melee",
+ "about": "The next blow within 24 ticks after yours was blocked comes out as the manuals' answer for the weapon, 1.15x damage. Fists and claws have none.",
+ "moves": [
+  {
+   "name": "Zwerchhau (cross cut over a high bind)",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "stagger"
+   ],
+   "id": "fiery_zwerchhau",
+   "source": "src/main/java/com/jaymospowers/combat/Bind.java"
+  },
+  {
+   "name": "Schielhau (squinting cut, low bind)",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "daze",
+    "stagger"
+   ],
+   "id": "fiery_schielhau",
+   "source": "src/main/java/com/jaymospowers/combat/Bind.java"
+  },
+  {
+   "name": "Mordhau (murder stroke with the hilt)",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "fiery_mordhau",
+   "source": "src/main/java/com/jaymospowers/combat/Bind.java"
+  },
+  {
+   "name": "Krumphau (crooked cut, low bind)",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "fiery_krumphau",
+   "source": "src/main/java/com/jaymospowers/combat/Bind.java"
+  },
+  {
+   "name": "Beard hook on the guard",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "fiery_axe_hook",
+   "source": "src/main/java/com/jaymospowers/combat/Bind.java"
+  },
+  {
+   "name": "Crown blow straight down",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture"
+   ],
+   "id": "fiery_crown",
+   "source": "src/main/java/com/jaymospowers/combat/Bind.java"
+  },
+  {
+   "name": "Butt-end strike",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "fiery_butt_strike",
+   "source": "src/main/java/com/jaymospowers/combat/Bind.java"
+  },
+  {
+   "name": "Over-the-arm dagger stab",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "bleed"
+   ],
+   "id": "fiery_dagger_over",
+   "source": "src/main/java/com/jaymospowers/combat/Bind.java"
+  },
+  {
+   "name": "Off-hand cut while the main blade binds",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "fiery_offhand_cut",
+   "source": "src/main/java/com/jaymospowers/combat/Bind.java"
+  }
+ ]
+}

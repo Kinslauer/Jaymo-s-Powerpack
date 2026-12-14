@@ -1,0 +1,31 @@
+{
+ "title": "Ability: Xenoform: Gremlin",
+ "kind": "ability",
+ "power": "xenoform:gremlin",
+ "moves": [
+  {
+   "name": "Sabotage",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Gremlin.java",
+   "place": "landed"
+  },
+  {
+   "name": "Bite",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "bleed"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Gremlin.java",
+   "place": "landed"
+  }
+ ]
+}

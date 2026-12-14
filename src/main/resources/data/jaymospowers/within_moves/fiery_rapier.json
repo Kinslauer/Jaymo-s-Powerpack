@@ -1,0 +1,55 @@
+{
+ "title": "Extra picks: thrusting set (Fiery rapier swings)",
+ "kind": "melee",
+ "about": "Appended after the weapon's Better Combat attacks for: Daggers and spears. Chosen by WeaponKind (combat/WeaponKind.java), so an op's gore override can change which set a weapon gets.",
+ "moves": [
+  {
+   "name": "Fiery rapier swing 1",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "jaymospowers:fiery_rapier_attack_1",
+   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java"
+  },
+  {
+   "name": "Fiery rapier swing 2",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "jaymospowers:fiery_rapier_attack_2",
+   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java"
+  },
+  {
+   "name": "Fiery rapier swing 3",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "jaymospowers:fiery_rapier_attack_3",
+   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java"
+  },
+  {
+   "name": "Fiery rapier swing 4",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "jaymospowers:fiery_rapier_attack_4",
+   "source": "src/main/java/com/jaymospowers/compat/BetterCombatClash.java"
+  }
+ ]
+}

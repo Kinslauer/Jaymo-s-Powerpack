@@ -1,0 +1,43 @@
+{
+ "title": "Ability: Xenoform: Velox",
+ "kind": "ability",
+ "power": "xenoform:blur",
+ "moves": [
+  {
+   "name": "Velocity",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture"
+   ],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Velox.java",
+   "place": "landed"
+  },
+  {
+   "name": "Rapid Punches",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Velox.java",
+   "place": "landed"
+  },
+  {
+   "name": "Chain Strike",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Velox.java",
+   "place": "landed"
+  }
+ ]
+}

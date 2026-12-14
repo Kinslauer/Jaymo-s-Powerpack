@@ -391,6 +391,12 @@ public final class ComboClashCompat {
 		return swing != null && swing.held;
 	}
 
+	/** Whether {@code player} has a heavy under way: wound up and held, or let go and not yet landed (not the launcher). */
+	public static boolean heavyUnderWay(ServerPlayer player) {
+		Swing swing = SWINGS.get(player.getUUID());
+		return swing != null && (swing.charging || swing.held) && !swing.launch;
+	}
+
 	/** Whether {@code player}'s blow under way is the launcher ({@link Launch}). */
 	public static boolean launching(ServerPlayer player) {
 		Swing swing = SWINGS.get(player.getUUID());
@@ -1055,6 +1061,8 @@ public final class ComboClashCompat {
 			} else {
 				FLOORS.remove(target);
 			}
+			// the Killing Cleave (Kingdoms' perk): if this blow kills, it carries straight on into an execution
+			com.jaymospowers.core.finisher.KillingCleave.striking(player, target);
 		}
 	}
 
@@ -1190,6 +1198,8 @@ public final class ComboClashCompat {
 	/** Combo Clash's damage for {@code player}'s blow {@code variant} on {@code target}, as our move sets change it. */
 	private static float damage(ServerPlayer player, LivingEntity target, int variant, float damage) {
 		ClashMoveSet owner = owner(player);
+		// (the Within: what the foe was doing as the blow came, for a stopping move's, combat.moves.MoveEffects)
+		com.jaymospowers.combat.moves.MoveEffects.aimed(player, target);
 		return owner == null ? damage : owner.damage(player, target, variant, damage, held(player));
 	}
 
@@ -1367,6 +1377,8 @@ public final class ComboClashCompat {
 		startingLaunch = asked != null && player.level().getGameTime() - asked <= LAUNCH_ASK_WAIT && mayLaunch(player);
 		SWINGS.remove(id);
 		OWNERS.remove(id);
+		// (the Within: whichever set throws this blow says which move it is, combat.moves.MoveData)
+		com.jaymospowers.combat.moves.MoveData.clear(player);
 		player.removeAttached(com.jaymospowers.combat.HeavyHold.HOLD);
 		Long jumped = JUMP_FINISHER.get(id);
 		boolean fourth = startingVariant >= FOURTH;
@@ -1868,13 +1880,15 @@ public final class ComboClashCompat {
 		ClashMoveSet owner = owner(player);
 		// a set's own lift (a held dragon fist's, a knee's) carries a staggered foe up still (Andy: "it should still do that")
 		double setLift = -1.0;
+		double liftBefore = knockSoFar(target).y;
 		if (owner != null) {
-			double before = knockSoFar(target).y;
 			owner.landed(player, target, variant, damage);
-			double after = knockSoFar(target).y;
-			if (after > before + 1.0E-4 && after > 0.0) {
-				setLift = after;
-			}
+		}
+		// (the Within: the effects built into the move that landed, combat.moves.MoveEffects; a launch lifts as a set's does)
+		com.jaymospowers.combat.moves.MoveEffects.landed(player, target, damage);
+		double liftAfter = knockSoFar(target).y;
+		if (liftAfter > liftBefore + 1.0E-4 && liftAfter > 0.0) {
+			setLift = liftAfter;
 		}
 		JUMP_FINISHER.remove(player.getUUID());
 		if (launching(player) && target != player) {
@@ -1891,8 +1905,24 @@ public final class ComboClashCompat {
 			return;
 		}
 		boolean heavy = held(player) && target != player;
+		// the Killing Cleave (Kingdoms' perk): it floors whatever it hits; held to the end of its wind-up (or raging) it's
+		// two blows, and the first only holds them; a kill has already gone on into its execution
+		int cleave = heavy ? com.jaymospowers.core.finisher.KillingCleave.landed(player, target, damage)
+			: com.jaymospowers.core.finisher.KillingCleave.PLAIN;
+		if (cleave == com.jaymospowers.core.finisher.KillingCleave.EXECUTED) {
+			// (laid out where it falls: nothing of Combo Clash's throw holds it up)
+			dropKnock(target);
+			return;
+		}
+		if (cleave == com.jaymospowers.core.finisher.KillingCleave.AGAIN) {
+			hold(target);
+			if (target.level() instanceof net.minecraft.server.level.ServerLevel level) {
+				com.jaymospowers.combat.Stagger.heavy(level, target, player, 0);
+			}
+			return;
+		}
 		// (a heavy that interrupts the foe's own heavy, or catches it getting up, floors it even if it was thrown lately)
-		boolean floors = heavy && floors(target);
+		boolean floors = heavy && (floors(target) | cleave == com.jaymospowers.core.finisher.KillingCleave.FLOOR);
 		boolean steady = target != player && steady(target) && !floors;
 		if (steady) {
 			hold(target);

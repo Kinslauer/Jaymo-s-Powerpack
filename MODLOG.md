@@ -15429,3 +15429,36 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - **Tail Graft**: a new spine implant (2 strain) with a spring blade in the tip; anyone with one in has a heavy, long tail.
 - Classes: `combat.tail` (`TailMove`, `TailFighters`, `TailMoves`, `TailStrike`, `TailClash`, `TailPassives`, `Cogtail`), `mixin.TailGuardLivingMixin`; `StringPicks`, `Tripped`, `ApeBreak`, `RigImplant`, `ZFighterTail`, `StringsStylesScreen`. Six new body clips from `tools/combat_animations.py`.
 - Built in PR checks; not played.
+
+## 0.34.62 (2026-12-14): the Within - the Time Chamber becomes a private realm you reach by meditating (#3429)
+
+- **The Within**: the Time Chamber is now called the Within everywhere players see it (the dimension id stays, so worlds keep working). White floor and sky, fixed light, as before.
+- **Go within**: sit and meditate, then open the ] wheel. While you meditate it shows only meditation options: Go within, Come back, change sit pose, stand up. Go within needs you to have been taught about the Within (see Kingdoms); without Kingdoms everyone counts as taught.
+- **Your own realm**: each player gets a private spot in the Within, 512 blocks from the next. Come back returns you exactly where you sat, still meditating.
+- **Your stand-in**: a copy of your character stays where you sat, sitting cross-legged in a light aura. If you are attuned it cannot be hurt. If not, monsters nearby are drawn to it, and a hit on it pulls you back out and you take the blow, so meditate somewhere safe. A blow that would kill you inside the Within instead pulls you back at 1 health.
+- **Sparring**: meditate within 8 blocks of someone who is already within, and Go within sends you to their realm.
+- **Rack**: a dark oak weapon rack stands in each realm (placeholder), with room left for three training dummies later.
+- **Lookout door**: the door to the Within now leads to your own realm. The door inside takes you back to your seat if you came by meditating, otherwise to the Lookout. The Z Fighter tally wall and marks are built in your current realm.
+- Progress (taught, realm, return spot) is kept on the player and cleared on reincarnation.
+- Classes: core/within/Within (new), ZFighterSites, ZFighterTrialBeats, ZFighterChamberWorn, ActionWheelScreen, MeditatePose.
+- Built by the PR checks; not played.
+
+## 0.34.63 (2026-12-14): the Killing Cleave - a heavy that executes what it kills (#3430)
+
+- **Killing Cleave** (Kingdoms' Combat Arts perk; read by key in `core.finisher.KillingCleave`): any held heavy of a player who has it is the cleave. Nothing flinches you or spoils it while it's wound up and swung (`combat.HyperArmor`). It still cuts through every guard, block and parry as a held heavy does, knocks aside the guard it meets (a shield or a weapon's guard for 2 seconds, Combo Clash's block knocked down), takes a heavy blow's posture again on top of the blow's own, and floors what it hits (thrown down limp, or a player on their back). Stance is untouched.
+- **Twice**: held to the very end of its wind-up (`HeavyHold#fullyWound`), or swung while a Brute's rage is on (Kingdoms' `BruteRage`), it hits twice: the first blow holds them where they stand, the second lands 7 ticks later and floors them.
+- **Execute on kill**: a blow of the cleave that kills lays the foe out where it falls, and an execution for the weapon's family plays on it straight away (`Finishers#cleave`); no one can hurt you or the body till it's over. A player it puts down is executed the same tick. Bosses, anything too big to lay out and anything holding a totem are left to die (or go down) as from any other blow. The switch is its own (`KillingCleave#executesOnKill` / `#executeOnKill`), so a move can be given it later.
+- **Four new executions** (`Finishers.Kind` K_BLADE, K_HEAVY, K_BLUNT, K_FIST; poses in `client.finisher.FinisherPose#cleaves`), each picking up from the heavy's follow-through: Cleaved Through (a blade: raised high point down, driven in, ripped out sideways), Felled (an axe or great weapon: carried over the shoulder, one chop through the neck, the head comes off), Hammered Flat (anything blunt: down on the chest, then harder on the head) and Beaten Down (bare hands or fist gear: on a knee, right fist, left fist, both together).
+- Built; not played.
+
+## 0.34.64 (2026-12-14): stance abilities on guard + attack (#3431)
+
+- **F + attack is now your stance ability**, one per character, picked in the Within (until the Within's editor is in, an op sets it with `/powerdebug stance <ability>`; `default` puts it back). Every one answers a blow from the front in a short window, costs feathers, lets the guard down while it runs and has its own wait:
+  - **Side slip** (4 feathers, 5 ticks): slip sideways, and blows and shots miss; hold back to duck (2, 8 ticks: a high blow misses) or forward to hop (2, 8 ticks: a low sweep misses). A miss leaves the thrower open; a right duck or hop readies a riposte.
+  - **Take it** (3, 12 ticks): blows from the front land at half (three quarters for a red one), no flinch, no knockback, no stagger; your posture pays, and a blow that would break it lands whole and ends the brace.
+  - **Turn aside** (2, 6 ticks): a parry that throws the attacker across your front, turns them away and leaves them open. Not red blows. The default.
+  - **Shoulder through** (3, 8 ticks): step in; the first foe in front winding up or swinging has it broken, a heavy posture hit and a push back. A blow that lands is jammed to about a third. Into nothing, you're open a moment.
+  - **Wait and answer** (2, 14 ticks, barely moving): a blow from the front misses and you answer at once, harder than a plain blow, with a stagger and 2 feathers back. Not red blows. An empty wait leaves you open a moment.
+- **The shove kept its own Shove key** (backslash by default), and the beat of an armed foe's blade further out went with it.
+- `StanceAbility` (new; the attachment, the API the Within calls, the `MET` event), `Bash`, `Shove`, `Beat`, `Stances`, `Tempo`, `BashClient`, `BashPose`.
+- Built by the PR checks; not played. NPCs don't use stance abilities yet.

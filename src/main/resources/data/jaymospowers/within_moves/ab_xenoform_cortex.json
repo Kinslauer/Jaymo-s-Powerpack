@@ -1,0 +1,59 @@
+{
+ "title": "Ability: Xenoform: Cortex",
+ "kind": "ability",
+ "power": "xenoform:cortex",
+ "moves": [
+  {
+   "name": "Arc",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "hopping"
+   ],
+   "hits": [],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Cortex.java",
+   "place": "landed"
+  },
+  {
+   "name": "Bubble",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "armoured"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Cortex.java",
+   "place": "landed"
+  },
+  {
+   "name": "Spine Snap",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Cortex.java",
+   "place": "landed"
+  },
+  {
+   "name": "Overmind",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Cortex.java",
+   "place": "none"
+  }
+ ]
+}

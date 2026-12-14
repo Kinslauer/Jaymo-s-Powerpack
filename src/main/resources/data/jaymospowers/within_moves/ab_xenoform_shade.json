@@ -1,0 +1,31 @@
+{
+ "title": "Ability: Xenoform: Shade",
+ "kind": "ability",
+ "power": "xenoform:shade",
+ "moves": [
+  {
+   "name": "Steal",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "hook"
+   ],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Shade.java",
+   "place": "landed"
+  },
+  {
+   "name": "Endshade",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Shade.java",
+   "place": "none"
+  }
+ ]
+}

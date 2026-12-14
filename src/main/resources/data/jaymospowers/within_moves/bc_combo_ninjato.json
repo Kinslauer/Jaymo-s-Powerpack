@@ -1,0 +1,66 @@
+{
+ "title": "Ninjato (katana) (Better Combat attacks)",
+ "kind": "melee",
+ "about": "Better Combat category 'katana' (two-handed, reach bonus 0). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 4. After these, picks go on to the extras group 'fiery_sword_quart'. Items: combo_ninjato, diamond_ninjato, golden_ninjato, iron_ninjato, netherite_ninjato, stone_ninjato, wooden_ninjato. With Weapon Forms known, KatanaForms takes a katana-category weapon first, so these attacks only swing without Weapon Forms.",
+ "animations": [
+  "bettercombat:two_handed_slash_horizontal_right",
+  "bettercombat:two_handed_slash_vertical_left",
+  "bettercombat:two_handed_stab_right",
+  "bettercombat:two_handed_slash_vertical_right"
+ ],
+ "moves": [
+  {
+   "name": "Wide two-hand sweep from the right",
+   "speed": "quick",
+   "footing": "switch",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "trip",
+    "bleed"
+   ],
+   "id": "bettercombat:two_handed_slash_horizontal_right#1",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_ninjato.json"
+  },
+  {
+   "name": "Two-hand downward cut (left)",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "stagger"
+   ],
+   "id": "bettercombat:two_handed_slash_vertical_left#2",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_ninjato.json"
+  },
+  {
+   "name": "Two-hand thrust (right)",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "bleed"
+   ],
+   "id": "bettercombat:two_handed_stab_right#3",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_ninjato.json"
+  },
+  {
+   "name": "Two-hand downward cut (right)",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "stagger"
+   ],
+   "id": "bettercombat:two_handed_slash_vertical_right#4",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_ninjato.json"
+  }
+ ]
+}

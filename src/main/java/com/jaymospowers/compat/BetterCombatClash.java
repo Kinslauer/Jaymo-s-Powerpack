@@ -118,6 +118,13 @@ public final class BetterCombatClash {
 		};
 	}
 
+	/** The Within's move group for a weapon's Fiery swings ({@link #fiery}), in the same order. */
+	static String fieryGroup(java.util.List<Fiery> extras) {
+		return extras == FIERY_SWORD_QUART ? "fiery_sword_quart" : extras == FIERY_RAPIER_QUART ? "fiery_rapier_quart"
+			: extras == FIERY_GREATSWORD ? "fiery_greatsword" : extras == FIERY_RAPIER ? "fiery_rapier"
+			: extras == FIERY_GAUNTLET ? "fiery_gauntlet" : "";
+	}
+
 	/** Only with Better Combat loaded ({@code ComboClashCompat}). */
 	static void init() {
 		PayloadTypeRegistry.clientboundPlay().register(Swing.TYPE, Swing.CODEC);
@@ -218,6 +225,7 @@ public final class BetterCombatClash {
 				float upswing = net.minecraft.util.Mth.clamp(TECHNIQUE_PEAK, 0.1F, 0.9F);
 				send(player, JaymosPowers.MOD_ID + ":" + technique, true, false, impact / upswing, upswing, impact,
 					BetterCombatWeapons.reach(player, held));
+				com.jaymospowers.combat.moves.MoveData.thrownId(player, "bind_techniques", technique);
 				float share = com.jaymospowers.combat.Bind.BONUS;
 				return (double) (technique.equals("fiery_offhand_cut") ? share * com.jaymospowers.combat.DualWield.offShare(player) : share);
 			}
@@ -228,6 +236,7 @@ public final class BetterCombatClash {
 				int impact = Math.max(1, blow.impact());
 				float upswing = com.jaymospowers.combat.CloseBlows.PEAK;
 				send(player, JaymosPowers.MOD_ID + ":" + close.clip, false, false, impact / upswing, upswing, impact, com.jaymospowers.combat.CloseBlows.REACH);
+				com.jaymospowers.combat.moves.MoveData.thrown(player, "close_blows", close.ordinal());
 				return (double) close.share;
 			}
 			// (2026-12-12) a pair swings hand about: every other light blow is the off hand's, with its own attacks if Better
@@ -247,12 +256,14 @@ public final class BetterCombatClash {
 				}
 				net.bettercombat.api.WeaponAttributes.Attack[] offAttacks = offAttributes == null ? null : offAttributes.attacks();
 				net.bettercombat.api.WeaponAttributes.Attack[] from = offAttacks == null || offAttacks.length == 0 ? attacks : offAttacks;
-				net.bettercombat.api.WeaponAttributes.Attack attack = from[Math.floorMod(OFF_TURN.get(player.getUUID()) / 2, Math.max(1, from.length - 1))];
+				int offAt = Math.floorMod(OFF_TURN.get(player.getUUID()) / 2, Math.max(1, from.length - 1));
+				net.bettercombat.api.WeaponAttributes.Attack attack = from[offAt];
 				String animation = attack.animation();
 				if (animation != null && !animation.isEmpty()) {
 					int impact = Math.max(1, blow.impact());
 					float upswing = (float)net.minecraft.util.Mth.clamp(attack.upswing(), 1.0 / MAX_LENGTH_SHARE, 1.0 / MIN_LENGTH_SHARE);
 					send(player, animation, false, true, impact / upswing, upswing, impact, BetterCombatWeapons.reach(player, second));
+					com.jaymospowers.combat.moves.MoveData.thrownBetterCombat(player, names(from), offAt);
 					return attack.damageMultiplier() * com.jaymospowers.combat.DualWield.offShare(player);
 				}
 			}
@@ -271,21 +282,24 @@ public final class BetterCombatClash {
 				float upswing = net.minecraft.util.Mth.clamp(extra.peak() / extra.length(), 0.1F, 0.9F);
 				send(player, JaymosPowers.MOD_ID + ":" + extra.clip(), attributes.isTwoHanded(), false, impact / upswing, upswing, impact,
 					BetterCombatWeapons.reach(player, held));
+				com.jaymospowers.combat.moves.MoveData.thrown(player, fieryGroup(extras), picked - attacks.length);
 				// (Hellish Quart picks) the wrist cut and the hanging blow (combat.QuartCuts)
 				com.jaymospowers.combat.QuartCuts.thrown(player, extra.clip());
 				return (double) com.jaymospowers.combat.QuartCuts.share(extra.clip());
 			}
+			int index;
 			if (picked != null) {
-				attack = attacks[picked];
+				index = picked;
 			} else if (blow.fourth()) {
-				attack = attacks[finisher];
+				index = finisher;
 			} else {
 				int step = STEP.merge(player.getUUID(), 1, Integer::sum) - 1;
 				// (Hellish Quart picks) the drunken sway's own swings come in no order (combat.Manners)
 				int at = com.jaymospowers.combat.Manners.drunk(player) ? player.getRandom().nextInt(light) : Math.floorMod(step, light);
 				// (the light blows are every attack but the finisher, wherever it stands)
-				attack = attacks[attacks.length == 1 || at < finisher ? at : at + 1];
+				index = attacks.length == 1 || at < finisher ? at : at + 1;
 			}
+			attack = attacks[index];
 			String animation = attack.animation();
 			if (animation == null || animation.isEmpty()) {
 				return null;
@@ -294,7 +308,18 @@ public final class BetterCombatClash {
 			float upswing = (float)net.minecraft.util.Mth.clamp(attack.upswing(), 1.0 / MAX_LENGTH_SHARE, 1.0 / MIN_LENGTH_SHARE);
 			float length = impact / upswing;
 			send(player, animation, attributes.isTwoHanded(), false, length, upswing, impact, BetterCombatWeapons.reach(player, held));
+			// (the Within: the weapon's attack by its place among them, if Andy's settings know this weapon's attacks)
+			com.jaymospowers.combat.moves.MoveData.thrownBetterCombat(player, names(attacks), index);
 			return attack.damageMultiplier();
+		}
+
+		/** The animation of each of {@code attacks}, in order (a Within move group's fingerprint, {@code MoveData#betterCombat}). */
+		private static java.util.List<String> names(net.bettercombat.api.WeaponAttributes.Attack[] attacks) {
+			java.util.List<String> out = new java.util.ArrayList<>(attacks.length);
+			for (net.bettercombat.api.WeaponAttributes.Attack attack : attacks) {
+				out.add(attack.animation() == null ? "" : attack.animation());
+			}
+			return out;
 		}
 
 		/**

@@ -1,0 +1,67 @@
+{
+ "title": "Bayonet musket (empty, locked on)",
+ "kind": "melee",
+ "about": "Our bayonet muskets with TaCZ, unloaded, combat mode, lock-on. Damage is the blade metal's knife damage (wood 4 to iron 6...) times the share; held 1.4x. Reach 3.5.",
+ "moves": [
+  {
+   "name": "Bayonet thrust",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "bleed"
+   ],
+   "id": "BayonetClash.0",
+   "source": "src/main/java/com/jaymospowers/armory/BayonetClash.java"
+  },
+  {
+   "name": "Butt-stroke to the head",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "daze",
+    "drive"
+   ],
+   "id": "BayonetClash.1",
+   "source": "src/main/java/com/jaymospowers/armory/BayonetClash.java",
+   "own": [
+    "daze",
+    "drive"
+   ]
+  },
+  {
+   "name": "Second thrust",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "bleed"
+   ],
+   "id": "BayonetClash.2",
+   "source": "src/main/java/com/jaymospowers/armory/BayonetClash.java"
+  },
+  {
+   "name": "Run-through lunge (blow 4)",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "drive",
+    "bleed"
+   ],
+   "id": "BayonetClash.3",
+   "source": "src/main/java/com/jaymospowers/armory/BayonetClash.java",
+   "own": [
+    "bleed",
+    "drive"
+   ]
+  }
+ ]
+}

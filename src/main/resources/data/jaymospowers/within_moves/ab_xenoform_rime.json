@@ -1,0 +1,49 @@
+{
+ "title": "Ability: Xenoform: Rime",
+ "kind": "ability",
+ "power": "xenoform:rime",
+ "moves": [
+  {
+   "name": "Frost Breath",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger",
+    "spoil"
+   ],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Rime.java",
+   "place": "landed"
+  },
+  {
+   "name": "Flash Freeze",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger",
+    "spoil",
+    "daze"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Rime.java",
+   "place": "landed"
+  },
+  {
+   "name": "Hoarfrost",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "stagger",
+    "spoil"
+   ],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Rime.java",
+   "place": "none"
+  }
+ ]
+}

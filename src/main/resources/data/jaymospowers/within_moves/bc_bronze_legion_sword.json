@@ -1,0 +1,50 @@
+{
+ "title": "Sword (Better Combat attacks)",
+ "kind": "melee",
+ "about": "Better Combat category 'sword' (one-handed, reach bonus -0.25). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 3. After these, picks go on to the extras group 'fiery_sword_quart'. Items: bronze_legion_sword, legion_sword. Picks are saved per category, and other groups share 'sword' with a different attack list, so a saved pick number means a different attack on them.",
+ "animations": [
+  "bettercombat:one_handed_stab",
+  "bettercombat:one_handed_stab",
+  "bettercombat:one_handed_slash_horizontal_right"
+ ],
+ "moves": [
+  {
+   "name": "Thrust",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "bleed"
+   ],
+   "id": "bettercombat:one_handed_stab#1",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/bronze_legion_sword.json"
+  },
+  {
+   "name": "Thrust",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "bleed"
+   ],
+   "id": "bettercombat:one_handed_stab#2",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/bronze_legion_sword.json"
+  },
+  {
+   "name": "Flat slash from the right",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "bettercombat:one_handed_slash_horizontal_right#3",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/bronze_legion_sword.json"
+  }
+ ]
+}

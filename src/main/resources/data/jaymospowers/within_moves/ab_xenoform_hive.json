@@ -1,0 +1,43 @@
+{
+ "title": "Ability: Xenoform: Hive",
+ "kind": "ability",
+ "power": "xenoform:hive",
+ "moves": [
+  {
+   "name": "Sting",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Hive.java",
+   "place": "landed"
+  },
+  {
+   "name": "Swarm",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Hive.java",
+   "place": "landed"
+  },
+  {
+   "name": "Queen of the Hive",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Hive.java",
+   "place": "none"
+  }
+ ]
+}
