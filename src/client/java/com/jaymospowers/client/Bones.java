@@ -3,6 +3,8 @@ package com.jaymospowers.client;
 import com.jaymospowers.client.blood.BloodSettings;
 import com.jaymospowers.core.Dismember;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import org.joml.Vector3f;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -43,7 +45,7 @@ import org.jspecify.annotations.Nullable;
  * <li>a severed limb or head lying on the ground ({@link Dismembered#ONLY}): its bone sticks out of the cut end (a head the
  * top of its spine), and a body that lost its head shows the spine's stub at the neck.</li>
  * </ul>
- * A healed (capped) stump keeps its bone inside. A crushed skull ({@link SkullCrush}) draws its own bone, so the skull is
+ * A healed (capped) stump draws no bone. A crushed skull ({@link SkullCrush}) draws its own bone, so the skull is
  * left out of a crushed head. Bodies with no flesh to hide bones in (skeletons, golems, Stoneborn, spirits, slimes) have
  * none, and nothing is drawn with blood off or streamer safe on. A body is only given its skeleton while it has one of these
  * openings; a whole body draws nothing extra.
@@ -180,7 +182,24 @@ public final class Bones {
 
 	// ---- the skeleton -------------------------------------------------------------------------------------------------
 
-	/** A bone fitted in its part: the bone's part, and where it lies in its part's space at rest (pixels). */
+	/** A bone face is clipped to the actual opening even if the skin and skeleton animate differently. */
+	static final class BoneCube extends ModelPart.Cube {
+		final List<Gouges.Hole> windows = new ArrayList<>(2);
+
+		BoneCube(int u, int v, float width, float height, float depth, boolean mirror) {
+			super(u, v, -width / 2, 0, -depth / 2, width, height, depth, 0, 0, 0, mirror, 64, 32, EnumSet.allOf(Direction.class));
+		}
+
+		@Override
+		public void compile(PoseStack.Pose pose, VertexConsumer buffer, int light, int overlay, int color) {
+			if (windows.isEmpty()) {
+				super.compile(pose, buffer, light, overlay, color);
+			} else {
+				Gouges.masked(this, pose, buffer, light, overlay, color, windows, true);
+			}
+		}
+	}
+
 	static final class Bone {
 		final ModelPart part;
 		/** The bone's own length along y in its cube (12 for a limb or the ribcage, 8 for the skull). */
@@ -196,9 +215,11 @@ public final class Bones {
 		 * {@link #lay} puts them back each draw.
 		 */
 		final float xScale, zScale;
+		final BoneCube cube;
 
 		Bone(ModelPart part, float unit, float midX, float midZ, float minY, float maxY, float boxMinY, float boxMaxY) {
 			this.part = part;
+			this.cube = (BoneCube) Gouges.cubes(part).getFirst();
 			this.xScale = part.xScale;
 			this.zScale = part.zScale;
 			this.unit = unit;
@@ -208,6 +229,16 @@ public final class Bones {
 			this.maxY = maxY;
 			this.boxMinY = boxMinY;
 			this.boxMaxY = boxMaxY;
+		}
+
+		/** Convert the skin's opening to the inset bone's local pixels, retaining the original texture coordinates. */
+		void expose(Gouges.Hole hole) {
+			Vector3f scale = new Vector3f(xScale, (maxY - minY) / unit, zScale);
+			Vector3f centre = new Vector3f(hole.centre()).sub(midX, minY, midZ).div(scale);
+			float across = new Vector3f(hole.across()).div(scale).length();
+			float down = new Vector3f(hole.down()).div(scale).length();
+			cube.windows.add(new Gouges.Hole(centre, hole.normal(), hole.across(), hole.down(),
+				hole.halfAcross() * across, hole.halfDown() * down, hole.depth()));
 		}
 
 		/** Lays the bone from {@code top} to {@code bottom} (pixels down its part), shown. */
@@ -240,6 +271,7 @@ public final class Bones {
 	static final class Rig {
 		@Nullable Model<EntityRenderState> model;
 		final Bone[] bones = new Bone[LIMBS.length];
+		final Gouges.Target[] openings = new Gouges.Target[LIMBS.length];
 		/** The parts a bone is in (the copies), by index. */
 		final ModelPart[] copies = new ModelPart[LIMBS.length];
 		/** The parts a bone is in (the model's own), by index. */
@@ -334,6 +366,7 @@ public final class Bones {
 				Gouges.Target target = targets[i];
 				Bone bone = fit(i, target.cube());
 				rig.bones[i] = bone;
+				rig.openings[i] = target;
 				children.put("jaymospowers_bone", bone.part);
 				ModelPart.Cube box = target.cube();
 				float depth = box.maxZ - box.minZ;
@@ -374,8 +407,7 @@ public final class Bones {
 				unit = i == HEAD ? 8.0F : 12.0F;
 				// the skeleton's skull (its head box, 8 x 8 x 8 at 0, 0) and ribcage (its body box, 8 x 12 x 4 at 16, 16)
 				ModelPart.Cube cube = i == HEAD
-					? new ModelPart.Cube(0, 0, -4.0F, 0.0F, -4.0F, 8.0F, 8.0F, 8.0F, 0.0F, 0.0F, 0.0F, false, 64.0F, 32.0F, EnumSet.allOf(Direction.class))
-					: new ModelPart.Cube(16, 16, -4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, 0.0F, 0.0F, 0.0F, false, 64.0F, 32.0F, EnumSet.allOf(Direction.class));
+					? new BoneCube(0, 0, 8, 8, 8, false) : new BoneCube(16, 16, 8, 12, 4, false);
 				part = new ModelPart(List.of(cube), Map.of());
 				part.xScale = bw / 8.0F;
 				part.zScale = bd / (i == HEAD ? 8.0F : 4.0F);
@@ -401,8 +433,7 @@ public final class Bones {
 		 * ({@link Bone#lay}).
 		 */
 		private static ModelPart limbBone(boolean left, float width, float depth, boolean arm) {
-			ModelPart.Cube cube = new ModelPart.Cube(arm ? 40 : 0, 16, -1.0F, 0.0F, -1.0F, 2.0F, 12.0F, 2.0F, 0.0F, 0.0F, 0.0F, left, 64.0F, 32.0F,
-				EnumSet.allOf(Direction.class));
+			ModelPart.Cube cube = new BoneCube(arm ? 40 : 0, 16, 2, 12, 2, left);
 			ModelPart part = new ModelPart(List.of(cube), Map.of());
 			part.xScale = width / 2.0F;
 			part.zScale = depth / 2.0F;
@@ -419,6 +450,7 @@ public final class Bones {
 			for (Bone bone : this.bones) {
 				if (bone != null) {
 					bone.part.visible = false;
+					bone.cube.windows.clear();
 				}
 			}
 			if (this.trunkNeck != null) {
@@ -462,24 +494,28 @@ public final class Bones {
 					}
 					continue;
 				}
-				if (i == HEAD) {
-					if ((lost & Dismember.HEAD) == 0 && (gouged == null || gouged.crushes().isEmpty())) {
+				if (limb == 0 || (lost & limb) == 0) {
+					if (gouged == null || i == HEAD && !gouged.crushes().isEmpty()) {
+						continue;
+					}
+					for (var mark : gouged.gouges()) {
+						if (Gouges.limb(mark) == limb && bone.cube.windows.size() < Gouges.SLOTS) {
+							bone.expose(Gouges.hole(openings[i], mark));
+						}
+					}
+					if (!bone.cube.windows.isEmpty()) {
 						bone.lay(bone.minY, bone.maxY);
 					}
 					continue;
 				}
-				if (limb == 0 || (lost & limb) == 0) {
-					bone.lay(bone.minY, bone.maxY);
-					continue;
-				}
-				if ((stubbed & limb) == 0) {
+				if ((stubbed & open & limb) == 0) {
 					continue;
 				}
 				// a stump: the copy shortened as the body's limb is, the bone to its end (and, while the cut's raw, past it)
 				ModelPart copy = this.copies[i];
 				copy.yScale *= Dismembered.STUB;
-				float end = (open & limb) != 0 ? bone.boxMaxY + POKE / copy.yScale : bone.maxY;
-				bone.lay(bone.minY, end);
+				float end = bone.boxMaxY + POKE / copy.yScale;
+				bone.lay(Math.max(bone.minY, bone.boxMaxY - NECK_IN), end);
 			}
 			// the spine's stub out of the neck of a body that's lost its head (while the cut's raw)
 			if (!this.charred && this.trunkNeck != null && cuts != null && (cuts.openMissing() & Dismember.HEAD) != 0) {
@@ -502,7 +538,6 @@ public final class Bones {
 				copy.yRot = 0.0F;
 				copy.zRot = 0.0F;
 				if (i == HEAD) {
-					bone.lay(bone.minY, bone.maxY);
 					if (this.headNeck != null) {
 						this.headNeck.lay(this.headNeck.boxMaxY - NECK_IN, this.headNeck.boxMaxY + POKE);
 					}
@@ -510,9 +545,9 @@ public final class Bones {
 				}
 				// cut at the end it hangs from (the shoulder or hip: its pivot)
 				if (Math.abs(bone.boxMinY) <= Math.abs(bone.boxMaxY)) {
-					bone.lay(bone.boxMinY - POKE, bone.maxY);
+					bone.lay(bone.boxMinY - POKE, bone.boxMinY + NECK_IN);
 				} else {
-					bone.lay(bone.minY, bone.boxMaxY + POKE);
+					bone.lay(bone.boxMaxY - NECK_IN, bone.boxMaxY + POKE);
 				}
 				return;
 			}

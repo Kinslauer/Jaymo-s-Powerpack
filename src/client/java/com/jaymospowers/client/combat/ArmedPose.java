@@ -329,6 +329,9 @@ public final class ArmedPose {
 		if (!(m instanceof HumanoidModel<?> h) || !(s instanceof HumanoidRenderState state)) {
 			return;
 		}
+		if (state instanceof AvatarRenderState player) {
+			FirstPersonCombatStance.strike(h, player);
+		}
 		Held held = state.getData(KEY);
 		Integer mob = state.getData(PoseTakeover.MOB_ID);
 		int id = held != null ? held.id() : state instanceof AvatarRenderState avatar ? avatar.id : mob != null ? mob : -1;
