@@ -25267,3 +25267,40 @@ Built in CI; not played.
 - The old mod built the Corrupt Altar but never placed it in the world; here it has a structure set of its own.
 - Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): the ores in `soulslike/Souls`, and the structure, ore features and files written by `kingdoms/tools/gen_soulslike.py`.
 - Built by the PR checks only; not played.
+
+## 0.20.49 (2026-12-14): Bosses of Mass Destruction groundwork: the shared boss body, timed moves and sounds (#3416)
+
+- Groundwork for porting Bosses of Mass Destruction's four bosses (the Night Lich, the Obsidilith, the Nether Gauntlet and the Void Blossom). Nothing new shows in game yet: the bosses come in the next changes.
+- Their sounds are in (each with a subtitle), and a new kind of blow that goes through a raised shield.
+- Each of these bosses will be a boss to the pack: its bar shows to those fighting it, with posture, rematches and boss intros like the rest.
+- Ported from Bosses of Mass Destruction by miyo6032 (LGPL-3.0; licenses/bosses-of-mass-destruction/LICENSE and NOTICE): `bomd/Bomd`, `BomdBoss`, `Events`, `BomdMath`, `MoveHistory`, `BomdSounds`; files written by `kingdoms/tools/gen_bomd.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.50 (2026-12-14): The Night Lich: a flying boss atop a frozen tower in the cold lands (#3416)
+
+- In the snowy lands a stone tower now and then stands among the ice: skeleton spawners on its floors, chests of old loot, and four chiseled stone altars on its top floor.
+- Slaying undead (zombies, skeletons, phantoms, strays and their kin) now and then drops a Soul Star: one in every fifty you've slain. Thrown, it flies toward the nearest tower like an eye of ender.
+- Set a soul star on each of the four altars and the Night Lich comes: a flying boss that keeps its distance, throws comets that burst where they land, volleys of slowing frost missiles, and phantoms called up out of runes, and teleports away when you get close. At three quarters, half and a quarter of its health it rages.
+- While it lives, the night doesn't end. Its phantoms die with it, and it drops Ancient Anima, diamonds, bones and enchanted books. Slaying it gives the "Night Vanquisher" advancement.
+- Ported from Bosses of Mass Destruction by miyo6032 (LGPL-3.0; licenses/bosses-of-mass-destruction): `bomd/NightLich`, `Lich`, `Flight`, `LichMissile`, `Comet`, `SoulStarEye`, `SoulStarItem`, `LichAltarBlock`, `client/bomd/BomdClient`; files written by `kingdoms/tools/gen_bomd.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.51 (2026-12-14): The Obsidilith: a living obelisk in an arena on the End's islands (#3416)
+
+- Out on the End's islands an arena of purpur and obsidian now and then floats, with an Obsidian Altar at its heart. Set an eye of ender in the altar and five seconds later the Obsidilith stands in its place.
+- It never moves but to fall. It bursts the ground all round itself, sends rings of fire running out toward you, raises frost spikes where you're running to, and leaps high over you to drop like an anvil. Its blows go through shields.
+- At three quarters, half and a quarter of its health it raises four obsidian pillars crowned with runes: while any rune stands within 64 blocks nothing hurts it, so break them (a diamond pickaxe will do).
+- Dying, it builds a pillar of obsidian with a shulker box of loot on top: an Obsidian Heart, End City treasure, purpur and obsidian. Slaying it gives the "Obsidian Obliterator" advancement.
+- New: the Staff of Suppression (Ancient Anima over an Obsidian Heart over obsidian), three blocks tall: no mob spawns of itself within 64 blocks of it.
+- Ported from Bosses of Mass Destruction by miyo6032 (LGPL-3.0; licenses/bosses-of-mass-destruction): `bomd/Obsidilith`, `EndArena`, `ObsidilithRuneBlock`, `ObsidilithFrameBlock`, `MobWardBlock`; the spawn check in `mixin/NaturalSpawnerMixin`; files written by `kingdoms/tools/gen_bomd.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.52 (2026-12-14): The Nether Gauntlet: a giant iron hand sealed in a blackstone shrine under the Nether (#3416)
+
+- Deep in the Nether, now and then, a great arena of blackstone lies buried, with a sealed shrine at its heart crowned by a cross of Ancient Carved Blackstone. Break one of the outer four stones and the Nether Gauntlet rises out of the middle as the shrine crumbles.
+- It hangs still until something strikes it, then flies at you. It punches (a fist flung at you that bursts on whatever it slams into), burns a laser out of the eye in its palm that cuts through blocks, swirls into a charged punch that blasts and sets fires, and below half its health casts a darkness that blinds every player near.
+- Its iron turns blows aside: only the eye in its palm takes harm, so face it, or blast it from the front. With its fist closed the eye is shut away.
+- Dying, it bursts, leaving veins of netherrack ending in ancient debris and a chest with a Blazing Eye. Slaying it gives the "Through the Gauntlet" advancement.
+- New: the Blast Amplifier (obsidian round a Blazing Eye over an Obsidian Heart), two blocks tall, makes every blast within 64 blocks 30% stronger; the Table of Elevation (Ancient Anima, gold and a Blazing Eye over obsidian) lets players fly as in creative in a seven-block-wide column over and under it.
+- Ported from Bosses of Mass Destruction by miyo6032 (LGPL-3.0; licenses/bosses-of-mass-destruction): `bomd/NetherGauntlet`, `NetherArena`, `GauntletBlackstoneBlock`, `BlastAmplifierBlock`, `TableOfElevationBlock`, `mixin/bomd/BlastAmplifierMixin`; files written by `kingdoms/tools/gen_bomd.py`.
+- Built by the PR checks only; not played.
