@@ -108,6 +108,8 @@ shaders off first; a shader pack only adds to it.
 
 - Mob animation is GeckoLib keyframes; player poses use Player Animation Library (Better Combat swings, Kingdoms mob
   swings) and our own pose code (`EvadePose`, Kitchen's ragdolls).
+- A player swing keyed in Blockbench goes through `tools/blockbench/player_swings.py` (PAL's rig, the held-item preview
+  plugin, and the way in and out, with what Blockbench's export loses).
 - Ragdolls are Kitchen's own physics (`ragdoll/physics/PhysicsWorld`), capped by `RagdollBudget` (game rule
   `GoreRules#RAGDOLL_CAP_RULE`). Anything new that simulates bodies or debris gets a cap like it, and settles and
   freezes its oldest pieces first.
