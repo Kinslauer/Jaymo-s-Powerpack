@@ -247,6 +247,43 @@ def boss_tags(name):
     tag(os.path.join(DATA, NS, "tags", "entity_type", "boss_intro.json"), ["%s:%s" % (NS, name)])
 
 
+def recipe(their, name=None):
+    """One of their recipes, its ids made ours (26.3 takes a bare item id for an ingredient)."""
+    def ingredient(i):
+        return ours(i["item"]) if isinstance(i, dict) and "item" in i else ours(i)
+    r = their_json("data", OLD, "recipe", their + ".json")
+    out = {"type": r["type"], "category": "misc"}
+    if "pattern" in r:
+        out["pattern"] = r["pattern"]
+        out["key"] = {k: ingredient(v) for k, v in r["key"].items()}
+    else:
+        out["ingredients"] = [ingredient(i) for i in r["ingredients"]]
+    out["result"] = {"count": 1, "id": ours(r["result"]["id"])}
+    write(os.path.join(DATA, NS, "recipe", (name or their) + ".json"), out)
+
+
+def quantized(path, colours):
+    """Brings a texture down to {colours} shades (the art audit's limit), every animation frame together."""
+    from PIL import Image
+    img = Image.open(path).convert("RGBA")
+    img = img.quantize(colours, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).convert("RGBA")
+    img.save(path)
+
+
+def block_tags(pickaxe=(), diamond=()):
+    tags = os.path.join(DATA, "minecraft", "tags", "block")
+    if pickaxe:
+        tag(os.path.join(tags, "mineable", "pickaxe.json"), ["%s:%s" % (NS, b) for b in pickaxe])
+    if diamond:
+        tag(os.path.join(tags, "needs_diamond_tool.json"), ["%s:%s" % (NS, b) for b in diamond])
+
+
+def lang_from(lang, pairs):
+    """Their lang lines under our keys: (their key, our key), each with %s for the namespace."""
+    for their, our in pairs:
+        lang[our % NS] = THEIR_LANG[their % OLD]
+
+
 # ---- the Night Lich ---------------------------------------------------------------------------------------------------
 
 def night_lich(lang):
@@ -286,6 +323,40 @@ def night_lich(lang):
     lang["item.%s.night_lich_spawn_egg" % NS] = "Night Lich Spawn Egg"
 
 
+# ---- the Obsidilith ---------------------------------------------------------------------------------------------------
+
+def obsidilith(lang):
+    geo("obsidilith", "obsidilith")
+    spawn_egg("obsidilith", (0x1A, 0x10, 0x24), (0xB0, 0x70, 0xFF))
+    texture("item", "obsidian_heart")
+    flat_item("obsidian_heart")
+    texture("item", "mob_ward")
+    flat_item("mob_ward")
+    for name in ("obsidilith_rune", "obsidilith_end_frame", "obsidilith_end_frame_side", "mob_ward"):
+        texture("block", name)
+    quantized(os.path.join(ASSETS, "textures", "block", "obsidilith_rune.png"), 64)
+    their_models(["obsidilith_rune", "obsidilith_end_frame", "obsidilith_end_frame_filled", "mob_ward_bottom", "mob_ward_middle", "mob_ward_top"])
+    for name in ("obsidilith_rune", "obsidilith_end_frame", "mob_ward"):
+        their_blockstate(name)
+    block_item("obsidilith_rune")
+    block_item("obsidilith_end_frame")
+    structure("obsidilith_arena/base")
+    end = [b for b in their_json("data", OLD, "tags", "worldgen", "biome", "collections", "in_end.json")["values"] if isinstance(b, str)]
+    jigsaw("obsidilith_arena", end, 499672, 64, 32, 1, {"absolute": 90}, ["start_pool"])
+    loot = renamed(their_json("data", OLD, "loot_table", "chests", "obsidilith.json"))
+    loot["type"] = "minecraft:chest"
+    write(os.path.join(DATA, NS, "loot_table", "chests", "obsidilith.json"), loot)
+    write(os.path.join(DATA, NS, "loot_table", "blocks", "mob_ward.json"), renamed(their_json("data", OLD, "loot_table", "blocks", "mob_ward.json")))
+    recipe("mob_ward")
+    block_tags(pickaxe=["obsidilith_rune", "mob_ward"], diamond=["obsidilith_rune", "mob_ward"])
+    boss_tags("obsidilith")
+    lang.update(defeat("obsidilith", "end.obsidilith_defeat", NS + ":obsidian_heart", "minecraft:end/kill_dragon", "obsidilith"))
+    lang_from(lang, [("entity.%s.obsidilith", "entity.%s.obsidilith"), ("block.%s.obsidilith_end_frame", "block.%s.obsidilith_end_frame"),
+                     ("block.%s.obsidilith_rune", "block.%s.obsidilith_rune"), ("item.%s.obsidian_heart", "item.%s.obsidian_heart"),
+                     ("block.%s.mob_ward", "block.%s.mob_ward"), ("item.%s.mob_ward.tooltip", "block.%s.mob_ward.tooltip")])
+    lang["item.%s.obsidilith_spawn_egg" % NS] = "Obsidilith Spawn Egg"
+
+
 THEIR_LANG = {}
 
 
@@ -299,6 +370,7 @@ def main():
     sounds(lang)
     damage(lang)
     night_lich(lang)
+    obsidilith(lang)
     write(os.path.join(ASSETS, "lang", "parts", "bomd.json"), dict(sorted(lang.items())))
 
 

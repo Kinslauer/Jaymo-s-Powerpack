@@ -6,8 +6,10 @@ import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.bomd.Comet;
+import com.jaymoskingdoms.bomd.EndArena;
 import com.jaymoskingdoms.bomd.Lich;
 import com.jaymoskingdoms.bomd.NightLich;
+import com.jaymoskingdoms.bomd.Obsidilith;
 import com.jaymoskingdoms.client.inhabitants.InhabitantRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -29,6 +31,7 @@ public final class BomdClient {
 		EntityRenderers.register(Lich.MISSILE, NoopRenderer::new);
 		EntityRenderers.register(Lich.COMET, CometRenderer::new);
 		EntityRenderers.register(Lich.SOUL_STAR_EYE, ctx -> new ThrownItemRenderer<>(ctx, 1.0F, true));
+		EntityRenderers.register(EndArena.OBSIDILITH, ctx -> new InhabitantRenderer<Obsidilith>(ctx, "obsidilith", 1.0F, 1.2F, null));
 	}
 
 	/** The Night Lich, leaning forward thirty degrees as it flies (the old mod's pose). */

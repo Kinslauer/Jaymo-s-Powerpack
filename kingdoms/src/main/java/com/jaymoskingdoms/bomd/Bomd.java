@@ -1,7 +1,10 @@
 package com.jaymoskingdoms.bomd;
 
 import com.jaymoskingdoms.JaymosKingdoms;
+import java.util.function.Consumer;
 import java.util.function.Function;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -13,6 +16,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.jspecify.annotations.Nullable;
@@ -36,6 +42,7 @@ public final class Bomd {
 		Events.register();
 		MoveHistory.register();
 		Lich.register();
+		EndArena.register();
 	}
 
 	/** A blow from {@code by} that a shield doesn't stop. */
@@ -60,6 +67,26 @@ public final class Bomd {
 	static Item blockItem(Block block, Item.Properties properties) {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, BuiltInRegistries.BLOCK.getKey(block));
 		return Registry.register(BuiltInRegistries.ITEM, key, new BlockItem(block, properties.setId(key).useBlockDescriptionPrefix()));
+	}
+
+	/** A block's item with a grey line under its name ({@code tip}, a lang key). */
+	static Item blockItem(Block block, Item.Properties properties, String tip) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, BuiltInRegistries.BLOCK.getKey(block));
+		return Registry.register(BuiltInRegistries.ITEM, key, new TipBlockItem(block, properties.setId(key).useBlockDescriptionPrefix(), tip));
+	}
+
+	static final class TipBlockItem extends BlockItem {
+		private final String tip;
+
+		TipBlockItem(Block block, Item.Properties properties, String tip) {
+			super(block, properties);
+			this.tip = tip;
+		}
+
+		@Override
+		public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> builder, TooltipFlag flag) {
+			builder.accept(Component.translatable(this.tip).withStyle(ChatFormatting.DARK_GRAY));
+		}
 	}
 
 	static <I extends Item> I item(String name, Function<Item.Properties, I> make, Item.Properties properties) {

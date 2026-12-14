@@ -30,6 +30,16 @@ The Night Lich:
   chiseled_stone_altar block art and models; lich_tower structures (bottom, top), pools, structure, set, biome tag,
   soul_star_target tag, chest and lich (as night_lich) loot tables, night_lich_defeat advancement (toast only)
 
+The Obsidilith:
+- mob/mobs/obsidilith (ObsidilithEntity, ObsidilithMoveLogic, Burst, Wave, Spike, Anvil and Pillar actions, RiftBurst,
+  ShieldDamageHandler, ObsidilithUtils.onDeath, ObsidilithEffectHandler) -> com.jaymoskingdoms.bomd.Obsidilith
+- block/ObsidilithRuneBlock -> bomd.ObsidilithRuneBlock; block/ObsidilithSummonBlock (and its ender eye hook)
+  -> bomd.ObsidilithFrameBlock; block/MobWardBlock, TripleBlockPart and the spawn check -> bomd.MobWardBlock and
+  bomd.EndArena (the mod's chunk block cache is a point of interest here)
+- assets: obsidilith geo/animations/texture; obsidian_heart, mob_ward item art; obsidilith_rune (brought down to 64
+  shades), obsidilith_end_frame and mob_ward block art and models; obsidilith_arena structure, pool, structure, set and
+  biome tag; obsidilith chest loot, mob_ward block loot and recipe; obsidilith_defeat advancement (toast only)
+
 Sounds (assets/jaymoskingdoms/sounds/bomd/, events jaymoskingdoms:bomd.<name>): every sound of the mod but the
 Earthdive Spear's.
 
