@@ -245,9 +245,8 @@ def loot(name, kind):
              "entries": [{"type": "minecraft:item", "condition": {"type": "minecraft:table_bonus",
                                                                   "chances": [0.02, 0.022222223, 0.025, 0.033333335, 0.1],
                                                                   "enchantment": "minecraft:fortune"},
-                          "functions": [{"function": "minecraft:set_count", "add": False,
-                                         "count": {"type": "minecraft:uniform", "max": 2.0, "min": 1.0}},
-                                        {"function": "minecraft:explosion_decay"}],
+                          "modifier": [{"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "max": 2, "min": 1}},
+                                       {"type": "minecraft:explosion_decay"}],
                           "name": "minecraft:stick"}], "rolls": 1}]
     else:
         raise SystemExit("unknown loot " + repr(kind))
