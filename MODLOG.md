@@ -15331,3 +15331,16 @@ Built in CI; not played.
 - **How it looks** for everyone (`WashPose`): with the water at your feet or below them (a puddle, a riverbank) you go down on one knee and lean in, further the lower the water is; wading shin to thigh deep you stand and bend over from the hips, less the deeper it is; chest deep you stay upright. Both hands dip the piece in and lift it out ahead on the same beat as the splashes, scrubbing it while it's under. In first person the piece dips down out of view and back up.
 - Classes: `core/wet/ArmourWashing` (new), `mixin/ArmourWashEquipMixin`, `mixin/ArmourWashItemMixin`, `client/wet/WashPose` (new), `client/mixin/WashFirstPersonMixin`, hooked in `TendAvatarRendererMixin` and `TendModelFeatureRendererMixin`.
 - Built by CI only; not played. The poses' angles are untested in game.
+
+## 0.34.55 (2026-12-14): dash and roll: the looks Andy picked back (#3403)
+
+- **Roll**: the held roll is the rebuild's keyed roll again; Fiery Combat's roll clip no longer plays over it.
+- **Back and side dashes**: the upright lunge of Nov 23 to 30: planted on the feet the way you go, hips dropped, leaning
+  in, guard up, head level, no turn. A dash ahead is still the low skid.
+- **Combo Clash's combat mode**: a forward dash on the ground shows Combo Clash's own dash motion, for everyone.
+- **Acrobatic dashes**: Web and Wind holders and anyone with 20 Agility (the backflip's) dash as the Legends Core's
+  evades: forward, back and side clips, played over the dash's 14 ticks. Not in your own first person. Their roll is the
+  keyed one. Over Combo Clash's dash.
+- Distances, timing, stamina and evasion are as they were.
+- `Dodge.look`, `Dodge.Rolling.look`, `Dodge.Start.clash`, `EvadePose.lunge`, `CoreMotionPal`, `ComboClashCompat.clashDash`.
+- Built by the PR checks only; not played. Combo Clash's clip name ("dash_front") is from our own remap of it, not from its jar.
