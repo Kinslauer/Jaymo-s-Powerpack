@@ -1,22 +1,20 @@
 package com.jaymospowers.client.bits.mixin;
 
 import com.jaymospowers.client.bits.TooltipInspect;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Screen.class)
 abstract class InspectScreenMixin {
-	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At("HEAD"))
-	private void jaymospowers$begin(GuiGraphicsExtractor graphics, int x, int y, float delta, CallbackInfo ci) {
-		TooltipInspect.beginFrame((Screen)(Object)this);
-	}
-
-	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At("RETURN"))
-	private void jaymospowers$end(GuiGraphicsExtractor graphics, int x, int y, float delta, CallbackInfo ci) {
+	// While a box is pinned the screen is drawn with the mouse where it was at the pin, so hovers and highlights hold still.
+	@WrapMethod(method = "extractRenderStateWithTooltipAndSubtitles")
+	private void jaymospowers$inspect(GuiGraphicsExtractor graphics, int x, int y, float delta, Operation<Void> original) {
+		Screen screen = (Screen)(Object)this;
+		TooltipInspect.beginFrame(screen);
+		original.call(graphics, TooltipInspect.mouseX(screen, x), TooltipInspect.mouseY(screen, y), delta);
 		TooltipInspect.endFrame(graphics);
 	}
 }

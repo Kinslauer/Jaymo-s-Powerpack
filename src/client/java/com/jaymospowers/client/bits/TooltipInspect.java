@@ -15,6 +15,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
@@ -24,7 +25,9 @@ import static com.jaymospowers.client.bits.ItemShareClient.KEY_T;
 
 /** The screen keeps its container and keyboard focus while an inspected tooltip is pinned. */
 public final class TooltipInspect {
-	private record Entry(Font font, List<ClientTooltipComponent> lines, boolean titled, boolean item) {}
+	/** A hover box: its lines, and where it was asked for and how it places itself, so a pinned box opens where it was. */
+	private record Entry(Font font, List<ClientTooltipComponent> lines, boolean titled, boolean item, int x, int y,
+		ClientTooltipPositioner positioner) {}
 	private static final Component HINT = Component.translatable("tooltip.jaymospowers.inspect").withStyle(ChatFormatting.GRAY);
 	private static Screen owner;
 	private static boolean frame, toggleDown;
@@ -32,6 +35,10 @@ public final class TooltipInspect {
 	private static Entry hovered, pinned;
 	private static List<ClientTooltipComponent> page = List.of();
 	private static int pageWidth;
+	/** Where the mouse was when the box was pinned: the screen under it is drawn as if it never moved. */
+	private static int frozenX, frozenY, lastX, lastY;
+	/** The screen behind a pinned box goes this dark, so it reads as paused. */
+	private static final int DIM = 0xA0000000;
 
 	private TooltipInspect() {}
 
@@ -47,6 +54,8 @@ public final class TooltipInspect {
 					if (!toggleDown) {
 						pinned = pinned == null ? hovered : null;
 						pageWidth = scroll = 0;
+						frozenX = lastX;
+						frozenY = lastY;
 						toggleDown = true;
 					}
 					return false;
@@ -77,6 +86,19 @@ public final class TooltipInspect {
 		toggleDown = false;
 	}
 
+	/** The mouse position the screen should draw with: where it was when the box was pinned, while one is. */
+	public static int mouseX(Screen screen, int x) {
+		if (owner == screen && pinned != null) return frozenX;
+		lastX = x;
+		return x;
+	}
+
+	public static int mouseY(Screen screen, int y) {
+		if (owner == screen && pinned != null) return frozenY;
+		lastY = y;
+		return y;
+	}
+
 	public static void beginFrame(Screen screen) {
 		if (owner != screen) reset(screen);
 		hovered = null;
@@ -94,14 +116,15 @@ public final class TooltipInspect {
 	public static void endItem() { itemDepth--; }
 	public static boolean collectingItem() { return itemDepth > 0 && Minecraft.getInstance().isSameThread(); }
 
-	public static List<ClientTooltipComponent> preview(Font font, List<ClientTooltipComponent> lines, Identifier style, boolean item) {
+	public static List<ClientTooltipComponent> preview(Font font, List<ClientTooltipComponent> lines, Identifier style, boolean item,
+			int x, int y, ClientTooltipPositioner positioner) {
 		if (!frame || lines.isEmpty()) return lines;
 		if (pinned != null) return List.of();
 		boolean packHint = style != null && style.getPath().equals("hover") && style.getNamespace().startsWith("jaymos");
 		if (lines.size() == 1 && (item || !(lines.getFirst() instanceof TooltipTextAccessor)
 				|| !packHint && lines.getFirst().getWidth(font) <= 150)) return lines;
 		boolean titled = item || packHint && boldStart(lines.getFirst());
-		hovered = new Entry(font, lines, titled, item);
+		hovered = new Entry(font, lines, titled, item, x, y, positioner);
 		var hint = ClientTooltipComponent.create(HINT.getVisualOrderText());
 		return titled ? List.of(lines.getFirst(), hint) : List.of(hint);
 	}
@@ -128,11 +151,15 @@ public final class TooltipInspect {
 		}
 		int content = page.stream().mapToInt(row -> row.getHeight(font)).sum();
 		int height = Math.min(content + 34, owner.height - 16);
-		int x = (owner.width - width) / 2, y = (owner.height - height) / 2;
+		// Baldur's Gate 3's lock: the box opens on the spot the hover box stood, grown to fit, kept on screen
+		var at = pinned.positioner.positionTooltip(owner.width, owner.height, pinned.x, pinned.y, width, height);
+		int x = Math.clamp(at.x(), 4, Math.max(4, owner.width - width - 4));
+		int y = Math.clamp(at.y(), 4, Math.max(4, owner.height - height - 4));
 		int view = height - 34;
 		maxScroll = Math.max(0, content - view);
 		move(0);
 		graphics.nextStratum();
+		graphics.fill(0, 0, owner.width, owner.height, DIM);
 		UiStyle.panel(graphics, x, y, width, height, UiStyle.FRAME, 0xFF201F23);
 		int top = y + 9;
 		graphics.enableScissor(x + 8, top, x + width - 7, top + view);

@@ -18,7 +18,7 @@ abstract class InspectTooltipMixin {
 	private void jaymospowers$inspect(Font font, List<ClientTooltipComponent> lines, int x, int y,
 			ClientTooltipPositioner positioner, Identifier style,
 			boolean item, Operation<Void> original) {
-		var preview = TooltipInspect.preview(font, lines, style, item);
+		var preview = TooltipInspect.preview(font, lines, style, item, x, y, positioner);
 		if (!preview.isEmpty()) {
 			original.call(font, preview, x, y, positioner, style, item);
 		}
