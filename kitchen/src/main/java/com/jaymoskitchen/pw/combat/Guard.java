@@ -254,6 +254,8 @@ public final class Guard {
 	private static final class Raise {
 		long start = Long.MIN_VALUE / 2;
 		boolean up, parried, eager;
+		/** A raise starting up to this game time is rushed ({@link #rush}): it blocks, but has no parry window. */
+		long rushedUntil = Long.MIN_VALUE / 2;
 	}
 
 	/** A riposte owed: on whom, until when, how much harder. */
@@ -491,10 +493,21 @@ public final class Guard {
 		return hand != null ? weaponGuard(player.getItemInHand(hand)) : BareGuard.can(player);
 	}
 
+	/**
+	 * Andy (2026-12-14): "defense needs to be more responsive". A guard rushed up, pressed in the moment after a blow
+	 * landed ({@code Tempo}'s panic) or held through a swing or a flinch ({@code GuardKey}), still comes up and blocks
+	 * as soon as it can, but it can't parry: a raise by {@code player} starting within {@code ticks} from now is too eager.
+	 */
+	public static void rush(ServerPlayer player, int ticks) {
+		Raise raise = RAISES.computeIfAbsent(player.getUUID(), id -> new Raise());
+		raise.rushedUntil = Math.max(raise.rushedUntil, player.level().getGameTime() + ticks);
+	}
+
 	private static Raise raise(ServerPlayer player) {
 		Raise raise = RAISES.computeIfAbsent(player.getUUID(), id -> new Raise());
 		long now = player.level().getGameTime();
-		raise.eager = now - raise.start < EAGER_TICKS / CombatAttrs.of(player, CombatAttrs.PARRY_RECHARGE) && !raise.parried;
+		raise.eager = now - raise.start < EAGER_TICKS / CombatAttrs.of(player, CombatAttrs.PARRY_RECHARGE) && !raise.parried
+			|| now <= raise.rushedUntil;
 		raise.start = now;
 		raise.parried = false;
 		raise.up = true;

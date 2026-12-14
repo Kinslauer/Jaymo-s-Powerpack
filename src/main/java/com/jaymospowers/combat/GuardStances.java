@@ -31,13 +31,13 @@ import org.jspecify.annotations.Nullable;
  * limb when locked on):
  * <ul>
  * <li><b>High</b> covers the head and shoulders: a blow there is stopped whole and its parry window is longer
- * ({@link #COVERED_PARRY}); a blow at the legs gets past it almost whole ({@link #OPEN_SHARE}).</li>
+ * ({@link #COVERED_PARRY}); a blow at the legs meets only the weapon's own share of it.</li>
  * <li><b>Low</b> covers the legs and hips, and is as weak against the head.</li>
  * <li><b>Middle</b> covers the trunk and arms, the blows that come from the side.</li>
  * </ul>
  * Andy (2026-12-13): "They are all still blocked from middle stance". The middle guard used to stop every line at the
  * weapon's share, so only high and low stances ever mattered. Now every stance is a line of its own: a raised guard
- * stops a blow on its line whole, and only {@link #OPEN_SHARE} of one on any other line, the middle included (a shield
+ * stops a blow on its line whole, and only the weapon's own share of one on any other line, the middle included (a shield
  * stops every line, and on its own takes no wear and gives back feathers, {@code Guard.shieldMatched}); its parry
  * window is longer on its line ({@link #COVERED_PARRY}) and shorter off it ({@link #OPEN_PARRY}). The powers' own guards
  * ({@link #powerShare}, {@link #powerWindow}) keep the middle as it was.
@@ -58,7 +58,7 @@ public final class GuardStances {
 	public static final int LONG = 2, HANGING = 3;
 	/** The wheel's order, notch by notch: the long guard below the low line, the hanging guard above the high one. */
 	private static final int[] WHEEL = {LONG, LOW, MID, HIGH, HANGING};
-	/** Share of a blow on the covered line a guard stops, and on any other line (as against {@link Guard#GUARD_SHARE}). */
+	/** Share of a blow on the covered line a guard stops, and (a power's own guard only, {@link #powerShare}) on the open line. */
 	static final float COVERED_SHARE = 1.0F, OPEN_SHARE = 0.1F;
 	/** Ticks the parry windows grow by against a blow on the covered line, and shrink by against one on any other line. */
 	static final int COVERED_PARRY = 2, OPEN_PARRY = 2;
@@ -294,8 +294,9 @@ public final class GuardStances {
 		if (line(victim, source) == stance(victim)) {
 			return Math.max(blocked, damage * COVERED_SHARE);
 		}
-		// off the stance's line, the middle's too: it gets past the guard almost whole
-		return Math.min(blocked, damage * OPEN_SHARE);
+		// off the stance's line, the middle's too: the weapon's own share, as from anyone in front (Andy, 2026-12-14: "it
+		// should now block damage from everyone in front of you"; a sliver let mobs that aimed off the line hit through it)
+		return blocked;
 	}
 
 	/**

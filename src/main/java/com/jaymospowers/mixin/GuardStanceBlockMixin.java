@@ -11,7 +11,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BlocksAttacks;
 import org.spongepowered.asm.mixin.Shadow;
@@ -22,7 +21,7 @@ import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/** A raised weapon guard stops all of a blow on its stance's line and little of one on any other ({@link GuardStances#blocked}); a shield stops every line from the front, and on its stance's line takes no wear and gives back feathers ({@link Guard#shieldMatched}); the incoming-blow cue is told how it went. */
+/** A raised weapon guard stops all of a blow on its stance's line and the weapon's own share of one on any other ({@link GuardStances#blocked}); a shield stops every line from the front, piercing arrows too, and on its stance's line takes no wear and gives back feathers ({@link Guard#shieldMatched}); the incoming-blow cue is told how it went. */
 @Mixin(LivingEntity.class)
 abstract class GuardStanceBlockMixin {
 	@Shadow
@@ -36,9 +35,9 @@ abstract class GuardStanceBlockMixin {
 		ItemStack shield = player.getItemBlockingWith();
 		BlocksAttacks blocks = shield == null ? null : shield.get(DataComponents.BLOCKS_ATTACKS);
 		if (blocks == null || !ShieldCraft.isShield(shield) || !Guard.shieldFaces(player, source)
-			// what no shield stops (the Warden's sonic boom, ...) and piercing arrows go through, as in vanilla
-			|| blocks.bypassedBy().map(set -> set.contains(source.typeHolder())).orElse(false)
-			|| source.getDirectEntity() instanceof AbstractArrow arrow && arrow.getPierceLevel() > 0) {
+			// what no shield stops (the Warden's sonic boom, ...) goes through, as in vanilla; a piercing arrow or bolt
+			// doesn't (Andy, 2026-12-14: "shields should block arrows"; vanilla lets those through any shield)
+			|| blocks.bypassedBy().map(set -> set.contains(source.typeHolder())).orElse(false)) {
 			return original.call(level, source, damage);
 		}
 		// Save the shield for impact effects even if this hit breaks it.

@@ -204,7 +204,7 @@ public final class FieryCombatClient {
 		if (shield != null) {
 			// (2026-12-12) a shield on the off arm: the weapon's shield stance, raised to block (tools/gen_weapon_stances.py)
 			StanceMotion.moved(entity);
-			String held = "fiery_" + shield + "_" + (moving ? "move" : "base") + (guard ? "_guard" + line(entity) : "_pose");
+			String held = "fiery_" + shield + "_" + (moving ? "move" : "base") + (guard ? "_guard" + (heldInFront(entity.getOffhandItem()) ? "" : line(entity)) : "_pose");
 			return new Clip("jaymoskitchen:" + held, guard ? "guard" : "stance", 0L, 1.0F, 0, left);
 		}
 		if (!guard && StanceMotion.recovering(entity, stance) != null) {
@@ -290,6 +290,16 @@ public final class FieryCombatClient {
 	static String line(LivingEntity entity) {
 		int line = com.jaymoskitchen.pw.combat.GuardStances.stance(entity);
 		return line == com.jaymoskitchen.pw.combat.GuardStances.HIGH ? "_high" : line == com.jaymoskitchen.pw.combat.GuardStances.LOW ? "_low" : "";
+	}
+
+	/**
+	 * Andy (2026-12-14): "the default vanilla, and any other tower shields should just be held in front, they still clip
+	 * when moved to high or low guard". Whether {@code shield} is a big one, held up in front on every line: any shield but
+	 * a round one or a buckler, which still move with the stance.
+	 */
+	static boolean heldInFront(net.minecraft.world.item.ItemStack shield) {
+		String path = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(shield.getItem()).getPath();
+		return !path.contains("round") && !path.contains("buckler");
 	}
 
 	/** One-handed stances with a shield stance of their own (tools/gen_weapon_stances.py SHIELDS). */
