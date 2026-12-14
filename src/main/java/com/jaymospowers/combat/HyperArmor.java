@@ -37,11 +37,11 @@ public final class HyperArmor {
 	 * Within's ({@code combat.moves.MoveData#armoured}), whatever is worn.
 	 */
 	public static boolean absorbs(ServerPlayer player, long swingStart) {
-		return (hits(player) > 0 || com.jaymospowers.combat.moves.MoveData.armoured(player)) && !Poise.brokeNow(player);
+		return com.jaymospowers.core.finisher.KillingCleave.armoured(player) || (hits(player) > 0 || com.jaymospowers.combat.moves.MoveData.armoured(player)) && !Poise.brokeNow(player);
 	}
 
 	/** Before Combo Clash's flinch: whether this blow's impact leaves enough poise for armour to carry the swing. */
 	public static boolean absorbs(ServerPlayer player, LivingEntity attacker, long swingStart) {
-		return (hits(player) > 0 || com.jaymospowers.combat.moves.MoveData.armoured(player)) && Poise.wouldAbsorb(player, attacker);
+		return com.jaymospowers.core.finisher.KillingCleave.armoured(player) || (hits(player) > 0 || com.jaymospowers.combat.moves.MoveData.armoured(player)) && Poise.wouldAbsorb(player, attacker);
 	}
 }

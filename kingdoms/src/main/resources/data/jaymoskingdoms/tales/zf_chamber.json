@@ -16,7 +16,7 @@
     },
     "marks": {
       "do": "zfighter", "op": "cw_marks",
-      "goal": "Walk deep into the Time Chamber, away from its door",
+      "goal": "Walk deep into the Within, away from its door",
       "journal": "Far out in the white I found a wall of tally marks no one ever cleared, and a pupil's training band at its foot, frayed to threads.",
       "then": "ask"
     },

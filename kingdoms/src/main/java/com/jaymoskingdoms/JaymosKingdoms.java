@@ -1130,6 +1130,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.forms.Schools.register();
 		// who teaches Jaymo's Powers' boxing styles, and the kills their tasks ask for
 		com.jaymoskingdoms.BoxingTeachers.register();
+		// (Andy's Within picks) monks and fist teachers teach the Within; others mutter about it
+		com.jaymoskingdoms.WithinTalk.register();
 		com.jaymoskingdoms.forms.WizardTrials.register();
 		SchoolHalls.register();
 		// 0.7.385: schooled guards, honour duels, rival schools, festival bouts (Weapon Forms, patch 5; and the duel days' attachment)
