@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:tag",
+          "name": "jaymoskingdoms:boss_drops/fallen_icon",
+          "expand": false
+        }
+      ]
+    }
+  ],
+  "random_sequence": "jaymoskingdoms:entities/fallen_icon"
+}

@@ -58,7 +58,7 @@ public class Remnant extends Monster {
 
 	/** Those whose blows it takes without turning on them: whoever calls it up, and its own kind. */
 	protected Class<?>[] allies() {
-		return new Class<?>[] {ReturningKnight.class, Remnant.class, DarkSorcerer.class};
+		return new Class<?>[] {ReturningKnight.class, FallenIcon.class, Remnant.class, DarkSorcerer.class};
 	}
 
 	/** Whether it may come with a shield. */

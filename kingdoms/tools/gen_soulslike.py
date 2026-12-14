@@ -2,7 +2,8 @@
 
 Marium's Soulslike Weaponry by MariumBacchus is CC0 (see kingdoms/src/main/resources/licenses/soulslike-weaponry/NOTICE).
 From a checkout of its source (github.com/mariumbacchus/Soulslike-Weaponry, the 1.21.1 Fabric branch) this copies the
-Decaying King's, the Withered Demon's, the Old Champion's, the Frenzied Shade's, the Returning Knight's, the Day Stalker's and
+Decaying King's, the Withered Demon's, the Old Champion's, the Frenzied Shade's, the Returning Knight's, the Fallen Icon's (both his
+skins, and the holy moonlight pillars and the Core Beam's light), the Day Stalker's and
 his Warmth's, the Night Prowler's and her darkness's, the Monarch of Chaos's, the Chaos Orb's, the shadow orb's, the moonlight and sunlight blades' and the Day Stalker's fire's models, the Remnant's, the Dark Sorcerer's, the Familiar Ghost's and the Forlorn's skins, animations, skins and sounds, the kingdom's three
 blocks' textures, the cathedral's blocks' (the Old Moon Altar's model too), the Blackstone Pedestal's (its model too), the Lost Soul's, the Shard of Uncertainty's and the withered ground's and its plants', and the Decaying Kingdom's,
 the Champion's Graves' and the Cathedral of Resurrection's structures (their blocks, bosses and chest tables renamed into
@@ -38,7 +39,8 @@ MOBS = (("accursed_lord", "decaying_king"), ("withered_demon", "withered_demon")
 # the Day Stalker's fire: (their model and animations, their skin, ours); no animations where there's none
 FIRE = (("holy_moonlight_pillar", "flame_pillar", "flame_pillar"), ("molten_metal", "molten_metal", "molten_metal"),
         ("growing_fireball", "growing_fireball", "sun_fireball"), ("holy_moonlight_pillar", "blackflame_explosion_entity", "blackflame_explosion"),
-        ("night_skull", "night_skull", "night_skull"), ("nights_edge", "nights_edge", "nights_edge"), ("chaos_orb", "chaos_orb_0", "chaos_orb"))
+        ("night_skull", "night_skull", "night_skull"), ("nights_edge", "nights_edge", "nights_edge"), ("chaos_orb", "chaos_orb_0", "chaos_orb"),
+        ("holy_moonlight_pillar", "holy_moonlight_pillar", "moonlight_pillar"))
 # men's bodies in the old mod's biped skins (their armour drawn in): (their skin, ours)
 SKINS = (("remnant_merged", "remnant"), ("dark_sorcerer_merged", "dark_sorcerer"), ("soul_reaper_ghost", "soul_reaper_ghost"))
 # skins laid over one another into one (the old mod drew its armour layers over the body): (their skins, bottom first; ours)
@@ -68,7 +70,9 @@ SOUNDS = (("decaying_king_idle", "decaying_king_idle"), ("decaying_king_hurt", "
           ("overheat_charge", "overheat_charge"), ("warmth_buff", "warmth_buff"), ("warmth_die", "warmth_die"),
           ("scythe_swipe", "scythe_swipe"), ("night_skull_die1", "night_skull_die"), ("night_skull_die2", "night_skull_die_2"),
           ("partner_dies", "partner_dies"), ("darkness_rise", "darkness_rise"), ("trinity", "trinity"), ("engulf", "engulf"),
-          ("crit_hit", "crit_hit"))
+          ("crit_hit", "crit_hit"), ("knight_death_laugh", "knight_death_laugh"), ("blinding_light_explosion", "blinding_light_explosion"),
+          ("knight_core_beam", "knight_core_beam"), ("knight_thrust_sword", "knight_thrust_sword"), ("knight_sword_smash", "knight_sword_smash"),
+          ("knight_charge_sword", "knight_charge_sword"), ("moonveil_horizontal", "moonveil_horizontal"))
 # sounds that are another's second take, played at random with it: (the second, the first)
 TAKES = {"night_skull_die_2": "night_skull_die"}
 # spawn eggs: (body, spots)
@@ -77,7 +81,8 @@ EGGS = {"decaying_king": ((58, 40, 40), (232, 96, 32)), "withered_demon": ((44, 
         "returning_knight": ((34, 89, 88), (100, 5, 102)), "remnant": ((98, 99, 99), (0, 255, 234)), "dark_sorcerer": ((0, 0, 0), (39, 64, 55)),
         "day_stalker": ((33, 33, 33), (255, 128, 0)), "warmth": ((219, 135, 0), (255, 247, 235)),
         "night_prowler": ((0x34, 0x53, 0x85), (0xff, 0x17, 0x7c)), "soul_reaper_ghost": ((0xcd, 0xb0, 0xd6), (0xc9, 0x6c, 0xe6)),
-        "forlorn": ((0x4a, 0x27, 0x44), (0x57, 0x01, 0x08)), "chaos_monarch": ((0x42, 0x00, 0x5c), (0, 0, 0))}
+        "forlorn": ((0x4a, 0x27, 0x44), (0x57, 0x01, 0x08)), "chaos_monarch": ((0x42, 0x00, 0x5c), (0, 0, 0)),
+        "fallen_icon": ((0xcb, 0xd1, 0xd0), (0x05, 0xf5, 0xb9))}
 # the king's saved data kept in the structure (the rest is the old mod's and the game's defaults)
 KEEP = ("id", "Pos", "Rotation", "Motion", "PersistenceRequired")
 
@@ -101,6 +106,13 @@ def art(theirs):
         copy(os.path.join(a, "animations", "entity", old + ".animation.json"),
              os.path.join(ASSETS, "geckolib", "animations", "entity", new + ".animation.json"))
         copy(os.path.join(a, "textures", "entity", old + ".png"), os.path.join(ASSETS, "textures", "entity", new + ".png"))
+    # the Fallen Icon (their Moonknight) wears one skin, then the Harbinger of Moonlight's; his Core Beam has its own light
+    copy(os.path.join(a, "geo", "entity", "moonknight.geo.json"), os.path.join(ASSETS, "geckolib", "models", "entity", "fallen_icon.geo.json"))
+    copy(os.path.join(a, "animations", "entity", "moonknight.animation.json"),
+         os.path.join(ASSETS, "geckolib", "animations", "entity", "fallen_icon.animation.json"))
+    for phase, new in (("1", "fallen_icon"), ("2", "fallen_icon_phase_2")):
+        copy(os.path.join(a, "textures", "entity", "moonknight", "moonknight_phase_%s.png" % phase), os.path.join(ASSETS, "textures", "entity", new + ".png"))
+    copy(os.path.join(a, "textures", "entity", "core_beam.png"), os.path.join(ASSETS, "textures", "entity", "core_beam.png"))
     for old, new in SKINS:
         copy(os.path.join(a, "textures", "entity", old + ".png"), os.path.join(ASSETS, "textures", "entity", new + ".png"))
     from PIL import Image
@@ -233,7 +245,24 @@ def blocks():
     # comes with Powers
     write(os.path.join(DATA, NS, "tags", "item", "summons", "chaos_monarch.json"), {"values": ["%s:shard_of_uncertainty" % NS]})
     write(os.path.join(DATA, NS, "tags", "item", "summons", "decaying_king.json"), {"values": []})
+    # the altar's call for the Fallen Icon (the old mod's Essence of Eventide) comes with Powers too
+    write(os.path.join(DATA, NS, "tags", "item", "summons", "fallen_icon.json"), {"values": []})
     loot()
+    drops()
+
+
+# bosses whose drops are all Powers' (weapons, Lord Souls, essences): each drops what's in #jaymoskingdoms:boss_drops/<boss>, empty
+# until Powers fills it (the Fallen Icon's: the Moonlight Greatsword, the white Lord Soul, Essence of Luminescence, two Moonstone)
+DROPS = ("fallen_icon",)
+
+
+def drops():
+    for boss in DROPS:
+        write(os.path.join(DATA, NS, "tags", "item", "boss_drops", boss + ".json"), {"values": []})
+        write(os.path.join(DATA, NS, "loot_table", "entities", boss + ".json"), {
+            "type": "minecraft:entity",
+            "pools": [{"rolls": 1, "entries": [{"type": "minecraft:tag", "name": "%s:boss_drops/%s" % (NS, boss), "expand": False}]}],
+            "random_sequence": "%s:entities/%s" % (NS, boss)})
 
 
 def entry(name, weight, least=None, most=None, enchant=False):
@@ -380,7 +409,7 @@ def structure(theirs):
 
 def tags():
     bosses = ["%s:%s" % (NS, b) for b in ("decaying_king", "old_champion", "frenzied_shade", "returning_knight", "day_stalker",
-                                              "night_prowler", "chaos_monarch")]
+                                              "night_prowler", "chaos_monarch", "fallen_icon")]
     tag(os.path.join(DATA, "c", "tags", "entity_type", "bosses.json"), bosses)
     tag(os.path.join(DATA, NS, "tags", "entity_type", "boss_intro.json"), bosses)
     tag(os.path.join(DATA, "minecraft", "tags", "entity_type", "inverted_healing_and_harm.json"),

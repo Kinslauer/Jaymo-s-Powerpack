@@ -64,6 +64,9 @@ import net.minecraft.world.level.material.PushReaction;
  * ({@link Forlorn}) she calls up. The Chaos Orb ({@link ChaosOrb}), thrown, calls the twins down together.</li>
  * <li>The Monarch of Chaos ({@link ChaosMonarch}), called at a Blackstone Pedestal ({@link BlackstonePedestalBlock}) with the
  * Shard of Uncertainty the Wither leaves, with his chaos skulls ({@link ChaosSkull}).</li>
+ * <li>The Fallen Icon ({@link FallenIcon}), called at the Old Moon Altar with Essence of Eventide, who rises again as the
+ * Harbinger of Moonlight: his moonlight waves ({@link Moonveil}), holy moonlight pillars ({@link MoonlightPillar}), the shots he
+ * swallows and throws back ({@link AbsorbedShots}), and the Remnants he raises.</li>
  * <li>The withered ground the Monarch of Chaos leaves ({@link Withering}): withered dirt and grass, grass, ferns, berry
  * bushes, hydrangeas and oleanders, turning back in the light.</li>
  * <li>The kingdom's stone: infused blackstone, its cracked kind, and crimson obsidian ({@link CrimsonObsidianBlock}).</li>
@@ -101,6 +104,10 @@ public final class Souls {
 	public static EntityType<DeathSpiral> DEATH_SPIRAL;
 	public static EntityType<ChaosOrb> CHAOS_ORB;
 	public static EntityType<ChaosMonarch> CHAOS_MONARCH;
+	public static EntityType<FallenIcon> FALLEN_ICON;
+	public static EntityType<Moonveil> MOONVEIL;
+	public static EntityType<MoonlightPillar> MOONLIGHT_PILLAR;
+	public static EntityType<AbsorbedShots> ABSORBED_SHOTS;
 	public static Block INFUSED_BLACKSTONE, CRACKED_INFUSED_BLACKSTONE, CRIMSON_OBSIDIAN;
 	public static Block MOONSTONE_BLOCK, OLD_MOON_ALTAR, SOULFIRE_LAMP, SOULFIRE_STAIN, DEEPSLATE_VERGLAS_ORE, BLACKSTONE_PEDESTAL;
 	public static Block WITHERED_DIRT, WITHERED_GRASS_BLOCK, WITHERED_GRASS, WITHERED_FERN, WITHERED_BERRY_BUSH, HYDRANGEA, WITHERED_TALL_GRASS,
@@ -113,6 +120,8 @@ public final class Souls {
 	public static SoundEvent DAY_STALKER_WINDUP, HARD_BOSS_DEATH_LONG, HARD_BOSS_DEATH_SHORT, HARD_BOSS_SPAWN, NIGHT_PROWLER_SCREAM, OVERHEAT_CHARGE;
 	public static SoundEvent WARMTH_BUFF, WARMTH_DIE;
 	public static SoundEvent SCYTHE_SWIPE, NIGHT_SKULL_DIE, PARTNER_DIES, DARKNESS_RISE, TRINITY, ENGULF, CRIT_HIT;
+	public static SoundEvent KNIGHT_DEATH_LAUGH, BLINDING_LIGHT_EXPLOSION, KNIGHT_CORE_BEAM, KNIGHT_THRUST_SWORD, KNIGHT_SWORD_SMASH,
+		KNIGHT_CHARGE_SWORD, MOONVEIL_HORIZONTAL;
 
 	private Souls() {
 	}
@@ -160,6 +169,13 @@ public final class Souls {
 		TRINITY = sound("trinity");
 		ENGULF = sound("engulf");
 		CRIT_HIT = sound("crit_hit");
+		KNIGHT_DEATH_LAUGH = sound("knight_death_laugh");
+		BLINDING_LIGHT_EXPLOSION = sound("blinding_light_explosion");
+		KNIGHT_CORE_BEAM = sound("knight_core_beam");
+		KNIGHT_THRUST_SWORD = sound("knight_thrust_sword");
+		KNIGHT_SWORD_SMASH = sound("knight_sword_smash");
+		KNIGHT_CHARGE_SWORD = sound("knight_charge_sword");
+		MOONVEIL_HORIZONTAL = sound("moonveil_horizontal");
 
 		DECAYING_KING = Beasts.type("decaying_king", EntityType.Builder.of(DecayingKing::new, MobCategory.MONSTER).sized(3.0F, 6.0F).fireImmune()
 			.clientTrackingRange(10), DecayingKing.createAttributes());
@@ -223,6 +239,14 @@ public final class Souls {
 			.clientTrackingRange(10).updateInterval(4));
 		CHAOS_MONARCH = Beasts.type("chaos_monarch", EntityType.Builder.of(ChaosMonarch::new, MobCategory.MONSTER).sized(2.5F, 6.0F).fireImmune()
 			.clientTrackingRange(10), ChaosMonarch.createAttributes());
+		FALLEN_ICON = Beasts.type("fallen_icon", EntityType.Builder.of(FallenIcon::new, MobCategory.MONSTER).sized(3.0F, 8.0F).fireImmune()
+			.clientTrackingRange(10), FallenIcon.createAttributes());
+		MOONVEIL = type("moonveil", EntityType.Builder.<Moonveil>of(Moonveil::new, MobCategory.MISC).sized(Moonveil.WIDTH, Moonveil.HEIGHT).fireImmune()
+			.clientTrackingRange(6).updateInterval(2));
+		MOONLIGHT_PILLAR = type("moonlight_pillar", EntityType.Builder.<MoonlightPillar>of(MoonlightPillar::new, MobCategory.MISC).sized(1.85F, 1.85F)
+			.fireImmune().clientTrackingRange(6).updateInterval(Integer.MAX_VALUE));
+		ABSORBED_SHOTS = type("absorbed_shots", EntityType.Builder.<AbsorbedShots>of(AbsorbedShots::new, MobCategory.MISC).sized(1.0F, 1.0F)
+			.fireImmune().clientTrackingRange(8).updateInterval(4));
 
 		SpawnPlacements.register(WITHERED_DEMON, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WitheredDemon::canSpawn);
 		SpawnPlacements.register(DARK_SORCERER, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, DarkSorcerer::canSpawn);

@@ -114,5 +114,18 @@
   "block.jaymoskingdoms.hydrangea": "Hydrangea",
   "block.jaymoskingdoms.withered_tall_grass": "Withered Tall Grass",
   "block.jaymoskingdoms.withered_large_fern": "Withered Large Fern",
-  "block.jaymoskingdoms.oleander": "Oleander"
+  "block.jaymoskingdoms.oleander": "Oleander",
+  "entity.jaymoskingdoms.fallen_icon": "Fallen Icon",
+  "entity.jaymoskingdoms.fallen_icon.phase_2": "Harbinger of Moonlight",
+  "item.jaymoskingdoms.fallen_icon_spawn_egg": "Fallen Icon Spawn Egg",
+  "entity.jaymoskingdoms.moonveil": "Moonveil",
+  "entity.jaymoskingdoms.moonlight_pillar": "Holy Moonlight Pillar",
+  "entity.jaymoskingdoms.absorbed_shots": "Orb of Absorbed Projectiles",
+  "subtitles.jaymoskingdoms.knight_death_laugh": "Fallen Icon laughs",
+  "subtitles.jaymoskingdoms.blinding_light_explosion": "Blinding light bursts",
+  "subtitles.jaymoskingdoms.knight_core_beam": "Core Beam erupts",
+  "subtitles.jaymoskingdoms.knight_thrust_sword": "Greatsword thrusts",
+  "subtitles.jaymoskingdoms.knight_sword_smash": "Moonfall",
+  "subtitles.jaymoskingdoms.knight_charge_sword": "Moonlight gathers on a blade",
+  "subtitles.jaymoskingdoms.moonveil_horizontal": "A wave of moonlight sweeps"
 }

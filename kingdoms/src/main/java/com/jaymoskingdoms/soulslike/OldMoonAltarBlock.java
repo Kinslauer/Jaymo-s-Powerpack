@@ -32,12 +32,14 @@ import org.jspecify.annotations.Nullable;
  * The Old Moon Altar at the heart of the Cathedral of Resurrection: Soulslike Weaponry's {@code AltarBlock}, rewritten. Use
  * a Lost Soul on it (anything in {@code #jaymoskingdoms:summons/returning_knight}) and the Returning Knight rises from it;
  * anything in {@code #jaymoskingdoms:summons/old_champion} (the old mod's Draugr greatsword, once Powers has it) raises Old
- * Champion's Remains. The altar is spent in the calling. A ring and a pentagram of soul fire burn round it.
+ * Champion's Remains; and anything in {@code #jaymoskingdoms:summons/fallen_icon} (the old mod's Essence of Eventide, once Powers
+ * has it) raises the Fallen Icon. The altar is spent in the calling. A ring and a pentagram of soul fire burn round it.
  */
 public class OldMoonAltarBlock extends Block {
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final TagKey<Item> SUMMONS_KNIGHT = TagKey.create(Registries.ITEM, JaymosKingdoms.id("summons/returning_knight"));
 	public static final TagKey<Item> SUMMONS_CHAMPION = TagKey.create(Registries.ITEM, JaymosKingdoms.id("summons/old_champion"));
+	public static final TagKey<Item> SUMMONS_ICON = TagKey.create(Registries.ITEM, JaymosKingdoms.id("summons/fallen_icon"));
 	/** How wide the ring and pentagram of soul fire round it are (blocks). */
 	static final float RING = 4.0F;
 
@@ -48,15 +50,16 @@ public class OldMoonAltarBlock extends Block {
 
 	@Override
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-		boolean knight = stack.is(SUMMONS_KNIGHT), champion = stack.is(SUMMONS_CHAMPION);
-		if (!knight && !champion) {
+		boolean knight = stack.is(SUMMONS_KNIGHT), champion = stack.is(SUMMONS_CHAMPION), icon = stack.is(SUMMONS_ICON);
+		if (!knight && !champion && !icon) {
 			return InteractionResult.TRY_WITH_EMPTY_HAND;
 		}
 		if (!(level instanceof ServerLevel server)) {
 			return InteractionResult.SUCCESS;
 		}
 		SoulsBoss boss = knight ? Souls.RETURNING_KNIGHT.create(server, EntitySpawnReason.MOB_SUMMONED)
-			: Souls.OLD_CHAMPION.create(server, EntitySpawnReason.MOB_SUMMONED);
+			: champion ? Souls.OLD_CHAMPION.create(server, EntitySpawnReason.MOB_SUMMONED)
+			: Souls.FALLEN_ICON.create(server, EntitySpawnReason.MOB_SUMMONED);
 		if (boss == null) {
 			return InteractionResult.FAIL;
 		}
@@ -65,6 +68,8 @@ public class OldMoonAltarBlock extends Block {
 			k.rise();
 		} else if (boss instanceof OldChampion c) {
 			c.rise();
+		} else if (boss instanceof FallenIcon i) {
+			i.rise();
 		}
 		server.removeBlock(pos, false);
 		server.playSound(null, pos, Souls.NIGHTFALL_SPAWN, SoundSource.HOSTILE, 1.0F, 1.0F);

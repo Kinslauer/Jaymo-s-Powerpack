@@ -8046,5 +8046,47 @@
 		"sounds": [
 			"jaymoskingdoms:soulslike/crit_hit"
 		]
+	},
+	"knight_death_laugh": {
+		"subtitle": "subtitles.jaymoskingdoms.knight_death_laugh",
+		"sounds": [
+			"jaymoskingdoms:soulslike/knight_death_laugh"
+		]
+	},
+	"blinding_light_explosion": {
+		"subtitle": "subtitles.jaymoskingdoms.blinding_light_explosion",
+		"sounds": [
+			"jaymoskingdoms:soulslike/blinding_light_explosion"
+		]
+	},
+	"knight_core_beam": {
+		"subtitle": "subtitles.jaymoskingdoms.knight_core_beam",
+		"sounds": [
+			"jaymoskingdoms:soulslike/knight_core_beam"
+		]
+	},
+	"knight_thrust_sword": {
+		"subtitle": "subtitles.jaymoskingdoms.knight_thrust_sword",
+		"sounds": [
+			"jaymoskingdoms:soulslike/knight_thrust_sword"
+		]
+	},
+	"knight_sword_smash": {
+		"subtitle": "subtitles.jaymoskingdoms.knight_sword_smash",
+		"sounds": [
+			"jaymoskingdoms:soulslike/knight_sword_smash"
+		]
+	},
+	"knight_charge_sword": {
+		"subtitle": "subtitles.jaymoskingdoms.knight_charge_sword",
+		"sounds": [
+			"jaymoskingdoms:soulslike/knight_charge_sword"
+		]
+	},
+	"moonveil_horizontal": {
+		"subtitle": "subtitles.jaymoskingdoms.moonveil_horizontal",
+		"sounds": [
+			"jaymoskingdoms:soulslike/moonveil_horizontal"
+		]
 	}
 }

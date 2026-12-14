@@ -14,6 +14,9 @@ import com.jaymoskingdoms.soulslike.ChaosMonarch;
 import com.jaymoskingdoms.soulslike.ChaosOrb;
 import com.jaymoskingdoms.soulslike.DayStalker;
 import com.jaymoskingdoms.soulslike.Eruption;
+import com.jaymoskingdoms.soulslike.FallenIcon;
+import com.jaymoskingdoms.soulslike.MoonlightPillar;
+import com.jaymoskingdoms.soulslike.Moonveil;
 import com.jaymoskingdoms.soulslike.DecayingKing;
 import com.jaymoskingdoms.soulslike.FlamePillar;
 import com.jaymoskingdoms.soulslike.Forlorn;
@@ -63,6 +66,9 @@ import org.jspecify.annotations.Nullable;
  * see-through too; her Familiar Ghosts are see-through bodies and her Forlorn plain ones; her blackflame bursts glow as wide as
  * they burn, her edges stand three times their model's size, and her skulls and the Chaos Orb are their own small models. Her
  * waves, fog, snakes and spirals are only particles, so nothing draws them. The Monarch of Chaos is his own model; his skulls are the Wither's.
+ * The Fallen Icon wears his first skin until he rises again as the Harbinger of Moonlight; his moonlight waves are great
+ * moonlight blades stretched as wide as they fly, his holy pillars glow, and his Core Beam is drawn apart ({@link FallenIconBeam}).
+ * The orb of shots he throws back is only particles.
  */
 public final class SoulsClient {
 	private SoulsClient() {
@@ -101,6 +107,83 @@ public final class SoulsClient {
 		EntityRenderers.register(Souls.BLACKFLAME_SNAKE, NoopRenderer::new);
 		EntityRenderers.register(Souls.DEATH_SPIRAL, NoopRenderer::new);
 		EntityRenderers.register(Souls.CHAOS_MONARCH, MonarchRenderer::new);
+		EntityRenderers.register(Souls.FALLEN_ICON, IconRenderer::new);
+		EntityRenderers.register(Souls.MOONVEIL, MoonveilRenderer::new);
+		EntityRenderers.register(Souls.MOONLIGHT_PILLAR, ctx -> new BurstRenderer<MoonlightPillar>(ctx, "moonlight_pillar"));
+		EntityRenderers.register(Souls.ABSORBED_SHOTS, NoopRenderer::new);
+		FallenIconBeam.register();
+	}
+
+	static final DataTicket<Boolean> MOONLIT = DataTicket.create("jaymoskingdoms_fallen_icon_moonlit", Boolean.class);
+
+	/** The Fallen Icon: his first skin, then the Harbinger's once he's rising into it; he falls by his own death animation. */
+	static final class IconRenderer extends InhabitantRenderer<FallenIcon> {
+		IconRenderer(EntityRendererProvider.Context context) {
+			super(context, new IconModel(), 1.0F, 2.5F, "head");
+		}
+
+		@Override
+		public void addRenderData(FallenIcon icon, Void related, LivingEntityRenderState state, float partialTick) {
+			super.addRenderData(icon, related, state, partialTick);
+			state.addGeckolibData(MOONLIT, icon.moonlit());
+		}
+
+		@Override
+		protected float getDeathMaxRotation(GeoRenderState state) {
+			return 0.0F;
+		}
+	}
+
+	static final class IconModel extends DefaultedEntityGeoModel<FallenIcon> {
+		private final Identifier first, second;
+
+		IconModel() {
+			super(JaymosKingdoms.id("fallen_icon"));
+			this.first = this.buildFormattedTexturePath(JaymosKingdoms.id("fallen_icon"));
+			this.second = this.buildFormattedTexturePath(JaymosKingdoms.id("fallen_icon_phase_2"));
+		}
+
+		@Override
+		public Identifier getTextureResource(GeoRenderState state) {
+			return state.getOrDefaultGeckolibData(MOONLIT, false) ? this.second : this.first;
+		}
+	}
+
+	/** A wave of moonlight: a great moonlight blade laid along its flight, turned about it, stretched as wide as it flies, glowing. */
+	static final class MoonveilRenderer extends GeoEntityRenderer<Moonveil, EntityRenderState> {
+		MoonveilRenderer(EntityRendererProvider.Context context) {
+			super(context, new DefaultedEntityGeoModel<Moonveil>(JaymosKingdoms.id("moonlight")));
+		}
+
+		@Override
+		public void addRenderData(Moonveil wave, Void related, EntityRenderState state, float partialTick) {
+			super.addRenderData(wave, related, state, partialTick);
+			state.addGeckolibData(MoonlightRenderer.YAW, Mth.lerp(partialTick, wave.yRotO, wave.getYRot()));
+			state.addGeckolibData(MoonlightRenderer.PITCH, Mth.lerp(partialTick, wave.xRotO, wave.getXRot()));
+			state.addGeckolibData(MoonlightRenderer.ROLL, wave.roll());
+			state.addGeckolibData(SIZE, Math.max(wave.width() * 0.65F, 1.0F));
+		}
+
+		@Override
+		public void adjustRenderPose(RenderPassInfo<EntityRenderState> info) {
+			super.adjustRenderPose(info);
+			PoseStack poseStack = info.poseStack();
+			poseStack.mulPose(new org.joml.Matrix4f().rotation(Axis.YP.rotationDegrees(info.getOrDefaultGeckolibData(MoonlightRenderer.YAW, 0.0F) + 90.0F)));
+			poseStack.mulPose(new org.joml.Matrix4f().rotation(Axis.ZP.rotationDegrees(info.getOrDefaultGeckolibData(MoonlightRenderer.PITCH, 0.0F))));
+			poseStack.mulPose(new org.joml.Matrix4f().rotation(Axis.XP.rotationDegrees(info.getOrDefaultGeckolibData(MoonlightRenderer.ROLL, 0.0F))));
+			float w = info.getOrDefaultGeckolibData(SIZE, 1.0F);
+			poseStack.scale(w, 1.5F, w);
+		}
+
+		@Override
+		public RenderType getRenderType(EntityRenderState state, Identifier texture) {
+			return RenderTypes.entityTranslucent(texture);
+		}
+
+		@Override
+		protected int getBlockLightLevel(Moonveil wave, BlockPos pos) {
+			return 15;
+		}
 	}
 
 	/** The Monarch of Chaos, falling by his own death animation. */
