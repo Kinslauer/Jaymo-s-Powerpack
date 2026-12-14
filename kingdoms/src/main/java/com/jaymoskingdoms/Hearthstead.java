@@ -61,6 +61,21 @@ public final class Hearthstead {
 		return name.equals(name(state));
 	}
 
+	/** How far up from its bottom layer one of its ruins' ground is: the first air above the grass (or sand, podzol...). */
+	static final int RUIN_GROUND = 4;
+
+	/**
+	 * How far up its piece {@code template} has its ground, or 0 to leave the game's own (1: the bottom layer).
+	 * Its ruins ({@code hearthstead:<style>/ruins/<house>}, all 57, standing alone with no street) stand on three layers of
+	 * foundation under their yard's ground layer, so with the game's own 1 they were set with the foundation on the
+	 * ground and the yard a slab two or three blocks up (Andy, 2026-12-13: "this platform is raised above the ground,
+	 * it should be embedded"). With 4 the foundation is in the earth, the yard is the ground, and the land round it is
+	 * smoothed to the yard.
+	 */
+	public static int groundLevelDelta(Identifier template) {
+		return template.getNamespace().equals(MOD) && template.getPath().contains("/ruins/") ? RUIN_GROUND : 0;
+	}
+
 	/** Its block called {@code name}, if it's here. */
 	static Optional<Block> block(String name) {
 		return LOADED ? BuiltInRegistries.BLOCK.getOptional(Identifier.fromNamespaceAndPath(MOD, name)) : Optional.empty();
