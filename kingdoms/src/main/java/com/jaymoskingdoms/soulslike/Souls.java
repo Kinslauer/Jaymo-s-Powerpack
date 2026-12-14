@@ -351,7 +351,7 @@ public final class Souls {
 	/** A withered plant's properties: no collision, broken at a touch, set off its block's middle as given. */
 	private static BlockBehaviour.Properties plant(BlockBehaviour.OffsetType offset) {
 		return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).noCollision().instabreak().sound(SoundType.GRASS).offsetType(offset)
-			.pushReaction(PushReaction.DESTROY);
+			.pushReaction(PushReaction.POPPED);
 	}
 
 	private static Item item(Block block) {
