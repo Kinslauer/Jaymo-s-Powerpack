@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "com.jaymoskingdoms.mixin.bomd",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": ["BlastAmplifierMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

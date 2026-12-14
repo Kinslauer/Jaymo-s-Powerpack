@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "eye=false": {
+      "model": "jaymoskingdoms:block/obsidilith_end_frame"
+    },
+    "eye=true": {
+      "model": "jaymoskingdoms:block/obsidilith_end_frame_filled"
+    }
+  }
+}

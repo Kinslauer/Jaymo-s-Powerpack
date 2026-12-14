@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "GHG",
+    "CCC"
+  ],
+  "key": {
+    "C": "minecraft:obsidian",
+    "A": "jaymoskingdoms:ancient_anima",
+    "H": "jaymoskingdoms:blazing_eye",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:levitation_block"
+  }
+}

@@ -73,6 +73,8 @@ public final class BossBars {
 			|| entity instanceof com.jaymoskingdoms.monsters.frost.FrostGiant
 			// Soulslike Weaponry's bosses (the Decaying King)
 			|| entity instanceof com.jaymoskingdoms.soulslike.SoulsBoss
+			// Bosses of Mass Destruction's (the Night Lich, the Obsidilith, the Nether Gauntlet, the Void Blossom)
+			|| entity instanceof com.jaymoskingdoms.bomd.BomdBoss
 			// the great necromancer
 			|| entity instanceof GreatNecromancer
 			// (medieval picks) an old age's ruler, once woken
