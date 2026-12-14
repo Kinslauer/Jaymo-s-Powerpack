@@ -47,7 +47,9 @@ public final class RunMoves {
 		/** The swim burst, the breach leap and a skip off the water after it; the leap into prone, the air roll, a slide's water skip. */
 		SWIM_BURST = 9, BREACH = 10, BREACH_SKIP = 11, LEAP = 12, AIR_ROLL = 13, WATER_SKIP = 14,
 		/** Acrobatics: a mid-air trick (the arg packs it, {@link Acrobatics#arg}) and the standing backflip. */
-		AIR_TRICK = 15, BACKFLIP = 16;
+		AIR_TRICK = 15, BACKFLIP = 16,
+		/** The bullet jump off the ground (the arg: which air jump it spent, {@link BulletJump#source}). */
+		BULLET_JUMP = 17;
 
 	/**
 	 * A short whole-body move everyone draws ({@code RunMovesPose}): the kind ({@link #LONG_JUMP}, {@link #SAFETY_TAP},
@@ -79,6 +81,7 @@ public final class RunMoves {
 		FastSwim.init();
 		Hiding.init();
 		Acrobatics.init();
+		BulletJump.init();
 		// (the moves' last-used times are game times: cleared at a stop, or a second world opened in the same game would wait for the first one's clock)
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			LongJump.forget();
@@ -86,6 +89,7 @@ public final class RunMoves {
 			AirRoll.forget();
 			SwimBurst.forget();
 			Leap.forget();
+			BulletJump.forget();
 		});
 	}
 
@@ -107,6 +111,7 @@ public final class RunMoves {
 			case WATER_SKIP -> Slide.waterSkip(player);
 			case AIR_TRICK -> Acrobatics.trick(player, ask.arg());
 			case BACKFLIP -> Acrobatics.backflip(player);
+			case BULLET_JUMP -> BulletJump.launched(player, (int)Math.max(-1L, Math.min(BulletJump.CLOUD, ask.arg())));
 			default -> {
 			}
 		}

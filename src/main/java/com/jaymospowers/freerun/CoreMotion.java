@@ -82,7 +82,9 @@ public final class CoreMotion {
 	}
 
 	private static void jump(ServerPlayer player) {
-		if (player.hasAttached(JUMPED) || !canJump(player) || !Feathers.spend(player, JUMP_COST)) {
+		// (a bullet jump off the ground spent the step: BulletJump)
+		if (player.hasAttached(JUMPED) || com.jaymospowers.freerun.moves.BulletJump.used(player, com.jaymospowers.freerun.moves.BulletJump.STEP)
+			|| !canJump(player) || !Feathers.spend(player, JUMP_COST)) {
 			return;
 		}
 		player.setAttached(JUMPED, true);

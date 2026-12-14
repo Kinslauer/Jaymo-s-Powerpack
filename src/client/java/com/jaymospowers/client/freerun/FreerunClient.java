@@ -702,6 +702,11 @@ public final class FreerunClient {
 			}
 		}
 		if (jumpPressed) {
+			// with an air jump to spend (or the Agility for it), a bullet jump the way you look (BulletJumpClient)
+			if (com.jaymospowers.client.jump.BulletJumpClient.fromSlide(player)) {
+				endSlide(player);
+				return;
+			}
 			// a jump out of it keeps the speed
 			double out = Math.min(Slide.MAX_SPEED + 0.2, slideSpeed * Slide.JUMP_KEEP + 0.1);
 			player.setDeltaMovement(slideDir.x * out, Slide.JUMP_UP, slideDir.z * out);
