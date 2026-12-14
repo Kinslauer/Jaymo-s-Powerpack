@@ -1,0 +1,238 @@
+{
+ "title": "Z Fighter: bare-hand martial arts",
+ "kind": "melee",
+ "about": "Bare-handed Z Fighter (not the Great Ape). Tier strings: t0 jab, reverse punch, elbow, chi palm; t1 jab, reverse, front kick, roundhouse, double palm; t2 jab, reverse, rising knee, leg sweep, axe kick, spin back kick; t3 adds elbow, crescent, roundhouse, flying knee, tornado, chi palm, spin hook; t4 eleven blows ending in dragon fist. Pickable: every move his tier has brought in. Any move as the 4th blow: slam into wall/ground (0.6x fists), screen shake, chase opens. Both arms broken: kicks only (KICK_STRINGS). In a form, extra blows past the 3rd stay his own. Steps: each blow steps in (STEP_IN) in his hold combo; in Combo Clash's string not verified.",
+ "moves": [
+  {
+   "name": "Lead jab",
+   "speed": "quick",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "spoil"
+   ],
+   "id": "ZFighterCombo.JAB (0)",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java"
+  },
+  {
+   "name": "Reverse punch",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture"
+   ],
+   "id": "ZFighterCombo.REVERSE_PUNCH (1)",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java"
+  },
+  {
+   "name": "Rear elbow",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "ZFighterCombo.ELBOW (2)",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java"
+  },
+  {
+   "name": "Chi palm",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "ZFighterCombo.CHI_PALM (3)",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java"
+  },
+  {
+   "name": "Rising knee",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "launch"
+   ],
+   "id": "ZFighterCombo.RISING_KNEE (4)",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
+   "own": [
+    "launch"
+   ]
+  },
+  {
+   "name": "Front snap kick",
+   "speed": "quick",
+   "footing": "switch",
+   "props": [
+    "armoured"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "ZFighterCombo.FRONT_KICK (5)",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java"
+  },
+  {
+   "name": "Roundhouse",
+   "speed": "medium",
+   "footing": "turn",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "ZFighterCombo.ROUNDHOUSE (6)",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java"
+  },
+  {
+   "name": "Leg sweep",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "trip"
+   ],
+   "id": "ZFighterCombo.LEG_SWEEP (7)",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
+   "own": [
+    "trip"
+   ]
+  },
+  {
+   "name": "Crescent kick",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "hook",
+    "stagger"
+   ],
+   "id": "ZFighterCombo.CRESCENT_KICK (8)",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
+   "own": [
+    "hook"
+   ]
+  },
+  {
+   "name": "Axe kick",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard"
+   ],
+   "id": "ZFighterCombo.AXE_KICK (9)",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java"
+  },
+  {
+   "name": "Spinning back kick",
+   "speed": "medium",
+   "footing": "turn",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "ZFighterCombo.SPIN_BACK_KICK (10)",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java"
+  },
+  {
+   "name": "Spinning hook kick",
+   "speed": "medium",
+   "footing": "turn",
+   "props": [],
+   "hits": [
+    "hook",
+    "stagger",
+    "drive"
+   ],
+   "id": "ZFighterCombo.SPIN_HOOK_KICK (11)",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
+   "own": [
+    "hook"
+   ]
+  },
+  {
+   "name": "Double palm",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [
+    "launch",
+    "drive"
+   ],
+   "id": "ZFighterCombo.DOUBLE_PALM (12)",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
+   "own": [
+    "drive",
+    "launch"
+   ]
+  },
+  {
+   "name": "Flying knee",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "hopping"
+   ],
+   "hits": [
+    "launch"
+   ],
+   "id": "ZFighterCombo.FLYING_KNEE (13)",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
+   "own": [
+    "launch"
+   ]
+  },
+  {
+   "name": "Flying double kick",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double",
+    "hopping"
+   ],
+   "hits": [],
+   "id": "ZFighterCombo.FLYING_DOUBLE_KICK (14)",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java"
+  },
+  {
+   "name": "Rising dragon fist",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "launch"
+   ],
+   "id": "ZFighterCombo.DRAGON_FIST (15)",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
+   "own": [
+    "launch"
+   ]
+  },
+  {
+   "name": "Tornado kick",
+   "speed": "medium",
+   "footing": "turn",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "hook",
+    "drive"
+   ],
+   "id": "ZFighterCombo.TORNADO_KICK (16)",
+   "source": "src/main/java/com/jaymospowers/power/zfighter/ZFighterCombo.java",
+   "own": [
+    "hook"
+   ]
+  }
+ ]
+}

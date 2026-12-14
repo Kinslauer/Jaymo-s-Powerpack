@@ -1,0 +1,196 @@
+{
+ "title": "Ability: Web / Symbiote",
+ "kind": "ability",
+ "power": "web",
+ "moves": [
+  {
+   "name": "Webbed fists (5-blow string)",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "webbed_fists",
+   "source": [
+    "src/main/java/com/jaymospowers/power/web/WebFistCombo.java",
+    "src/main/java/com/jaymospowers/power/web/WebClash.java"
+   ],
+   "own": [
+    "stagger"
+   ],
+   "place": "slot"
+  },
+  {
+   "name": "V wheel shots (Snatch, Snare, Dressing, Webline, Pellets, Web Blast, Web Bomb, Black Mass)",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "v_wheel_moves",
+   "source": "src/main/java/com/jaymospowers/power/web/WebWheel.java",
+   "place": "landed"
+  },
+  {
+   "name": "Yank",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "hook"
+   ],
+   "id": "yank",
+   "source": "src/main/java/com/jaymospowers/power/web/WebPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Rising drop kick",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "launch",
+    "posture",
+    "guard"
+   ],
+   "id": "rising_drop_kick",
+   "source": "src/main/java/com/jaymospowers/power/web/WebRisingKick.java",
+   "own": [
+    "launch"
+   ],
+   "place": "landed"
+  },
+  {
+   "name": "Zip strike",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "launch",
+    "hook"
+   ],
+   "id": "zip_strike",
+   "source": "src/main/java/com/jaymospowers/power/web/WebZipStrike.java",
+   "own": [
+    "launch"
+   ],
+   "place": "slot"
+  },
+  {
+   "name": "Air strikes (rising blow, spin strike, dive kick)",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "launch",
+    "drive"
+   ],
+   "id": "air_strikes",
+   "source": "src/main/java/com/jaymospowers/power/web/WebAirStrikes.java",
+   "own": [
+    "launch"
+   ],
+   "place": "none"
+  },
+  {
+   "name": "Spider-sense counter",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "launch"
+   ],
+   "id": "counter",
+   "source": "src/main/java/com/jaymospowers/power/web/WebCounter.java",
+   "place": "none"
+  },
+  {
+   "name": "Wrap-and-slam takedown",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard"
+   ],
+   "id": "takedown",
+   "source": [
+    "src/main/java/com/jaymospowers/power/web/WebTakedowns.java",
+    "src/main/java/com/jaymospowers/combat/Takedowns.java"
+   ],
+   "place": "landed"
+  },
+  {
+   "name": "Tendril combos (clap, crush, shatter, thrash, barrage)",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [
+    "floor",
+    "guard"
+   ],
+   "id": "tendril_combos",
+   "source": "src/main/java/com/jaymospowers/power/web/WebTendrilCombos.java",
+   "place": "none"
+  },
+  {
+   "name": "Lash (sweep)",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "trip"
+   ],
+   "id": "web_lash",
+   "source": "src/main/java/com/jaymospowers/power/web/WebLash.java",
+   "place": "landed"
+  },
+  {
+   "name": "Weapon arm swap",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "hook"
+   ],
+   "id": "weapon_arm_swap",
+   "source": "src/main/java/com/jaymospowers/power/web/WebMorph.java",
+   "place": "slot"
+  },
+  {
+   "name": "Web strike",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "web_strike",
+   "source": "src/main/java/com/jaymospowers/power/web/WebPower.java",
+   "place": "none"
+  },
+  {
+   "name": "Big-body slam",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard"
+   ],
+   "id": "big_slam",
+   "source": "src/main/java/com/jaymospowers/power/web/WebSlam.java",
+   "place": "none"
+  }
+ ]
+}

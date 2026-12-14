@@ -1,0 +1,140 @@
+{
+ "title": "Ability: Gravity",
+ "kind": "ability",
+ "power": "gravity",
+ "moves": [
+  {
+   "name": "Lift",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "launch",
+    "drive"
+   ],
+   "id": "lift",
+   "source": "src/main/java/com/jaymospowers/power/gravity/GravityPower.java",
+   "own": [
+    "drive",
+    "launch"
+   ],
+   "place": "landed"
+  },
+  {
+   "name": "Juggle slam",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard"
+   ],
+   "id": "juggle_slam",
+   "source": "src/main/java/com/jaymospowers/power/gravity/GravityJuggle.java",
+   "place": "landed"
+  },
+  {
+   "name": "Inversion gut punch",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "bleed",
+    "wind"
+   ],
+   "id": "inversion",
+   "source": "src/main/java/com/jaymospowers/power/gravity/GravityGutPunch.java",
+   "own": [
+    "bleed"
+   ],
+   "place": "landed"
+  },
+  {
+   "name": "Gravity well",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "hook",
+    "floor",
+    "guard"
+   ],
+   "id": "gravity_well",
+   "source": "src/main/java/com/jaymospowers/power/gravity/GravityPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Crush",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "launch",
+    "floor",
+    "guard"
+   ],
+   "id": "crush",
+   "source": "src/main/java/com/jaymospowers/power/gravity/GravityPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Fall kick",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "floor"
+   ],
+   "id": "fall_kick",
+   "source": "src/main/java/com/jaymospowers/power/gravity/GravityFallKick.java",
+   "own": [
+    "floor"
+   ],
+   "place": "slot"
+  },
+  {
+   "name": "Comet ram",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "drive"
+   ],
+   "id": "comet_ram",
+   "source": [
+    "src/main/java/com/jaymospowers/power/gravity/GravityCometRam.java",
+    "src/main/java/com/jaymospowers/power/gravity/GravityPower.java"
+   ],
+   "place": "landed"
+  },
+  {
+   "name": "Meteor",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "floor"
+   ],
+   "id": "meteor",
+   "source": "src/main/java/com/jaymospowers/power/gravity/GravityPower.java",
+   "place": "none"
+  },
+  {
+   "name": "Shoulder dash",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "armoured"
+   ],
+   "hits": [
+    "launch",
+    "drive"
+   ],
+   "id": "shoulder",
+   "source": "src/main/java/com/jaymospowers/power/gravity/GravityShoulder.java",
+   "place": "landed"
+  }
+ ]
+}

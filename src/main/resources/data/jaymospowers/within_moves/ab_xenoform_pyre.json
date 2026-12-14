@@ -1,0 +1,60 @@
+{
+ "title": "Ability: Xenoform: Pyre",
+ "kind": "ability",
+ "power": "xenoform:pyre",
+ "moves": [
+  {
+   "name": "Fire Bolt",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive",
+    "posture"
+   ],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Pyre.java",
+   "place": "landed"
+  },
+  {
+   "name": "Flame Jet",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "hopping"
+   ],
+   "hits": [
+    "posture"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Pyre.java",
+   "place": "landed"
+  },
+  {
+   "name": "Fire Nova",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Pyre.java",
+   "place": "landed"
+  },
+  {
+   "name": "Fire Dive",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "hopping"
+   ],
+   "hits": [
+    "posture"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Pyre.java",
+   "place": "landed"
+  }
+ ]
+}

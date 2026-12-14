@@ -108,6 +108,8 @@ public class JaymosPowers implements ModInitializer {
 		com.jaymospowers.combat.StepBlows.init();
 		com.jaymospowers.combat.CloseBlows.init();
 		com.jaymospowers.combat.QuartCuts.init();
+		com.jaymospowers.combat.moves.MoveData.init();
+		com.jaymospowers.combat.moves.MoveEffects.init();
 		com.jaymospowers.combat.Manners.init();
 		com.jaymospowers.combat.WeaponThrow.init();
 		com.jaymospowers.combat.GuardKey.init();

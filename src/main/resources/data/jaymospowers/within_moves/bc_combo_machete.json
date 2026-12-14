@@ -1,0 +1,64 @@
+{
+ "title": "Machete (Better Combat attacks)",
+ "kind": "melee",
+ "about": "Better Combat category 'cutlass' (one-handed, reach bonus -0.25). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 4. After these, picks go on to the extras group 'fiery_sword_quart'. Items: combo_machete, diamond_machete, golden_machete, iron_machete, netherite_machete, stone_machete, wooden_machete. Picks are saved per category, and other groups share 'cutlass' with a different attack list, so a saved pick number means a different attack on them.",
+ "animations": [
+  "bettercombat:one_handed_slash_horizontal_right",
+  "bettercombat:one_handed_slam_instant",
+  "bettercombat:one_handed_slash_horizontal_left",
+  "jaymospowers:spinning_cut"
+ ],
+ "moves": [
+  {
+   "name": "Flat slash from the right",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "bettercombat:one_handed_slash_horizontal_right#1",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_machete.json"
+  },
+  {
+   "name": "Quick overhead chop",
+   "speed": "quick",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "stagger"
+   ],
+   "id": "bettercombat:one_handed_slam_instant#2",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_machete.json"
+  },
+  {
+   "name": "Flat slash from the left",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "bettercombat:one_handed_slash_horizontal_left#3",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_machete.json"
+  },
+  {
+   "name": "Spinning cut",
+   "speed": "medium",
+   "footing": "turn",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "drive",
+    "stagger"
+   ],
+   "id": "jaymospowers:spinning_cut#4",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_machete.json"
+  }
+ ]
+}

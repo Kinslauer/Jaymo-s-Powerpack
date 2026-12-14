@@ -1,0 +1,174 @@
+{
+ "title": "Ability: Wind",
+ "kind": "ability",
+ "power": "wind",
+ "moves": [
+  {
+   "name": "Gust blast",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "gust_blast",
+   "source": "src/main/java/com/jaymospowers/power/wind/WindPower.java",
+   "own": [
+    "drive"
+   ],
+   "place": "landed"
+  },
+  {
+   "name": "Bolt rush",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "bolt_rush",
+   "source": "src/main/java/com/jaymospowers/power/wind/WindBolts.java",
+   "place": "landed"
+  },
+  {
+   "name": "Bolt clap",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "bolt_clap",
+   "source": "src/main/java/com/jaymospowers/power/wind/WindBolts.java",
+   "place": "landed"
+  },
+  {
+   "name": "Bolt slam",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze",
+    "posture",
+    "guard"
+   ],
+   "id": "bolt_slam",
+   "source": "src/main/java/com/jaymospowers/power/wind/WindBolts.java",
+   "place": "landed"
+  },
+  {
+   "name": "Air artillery",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "air_artillery",
+   "source": "src/main/java/com/jaymospowers/power/wind/WindArtillery.java",
+   "place": "landed"
+  },
+  {
+   "name": "Gust step",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "gust_step",
+   "source": "src/main/java/com/jaymospowers/power/wind/WindGustStep.java",
+   "place": "slot"
+  },
+  {
+   "name": "Tempest kick",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "tempest_kick",
+   "source": "src/main/java/com/jaymospowers/power/wind/WindKick.java",
+   "place": "none"
+  },
+  {
+   "name": "Spiral dive",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "hopping"
+   ],
+   "hits": [],
+   "id": "spiral_dive",
+   "source": "src/main/java/com/jaymospowers/power/wind/WindPower.java",
+   "place": "none"
+  },
+  {
+   "name": "Cyclone",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "cyclone",
+   "source": "src/main/java/com/jaymospowers/power/wind/WindCyclone.java",
+   "place": "none"
+  },
+  {
+   "name": "Wind whistle",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "wind_whistle",
+   "source": "src/main/java/com/jaymospowers/power/wind/WindJet.java",
+   "place": "none"
+  },
+  {
+   "name": "Cyclone lance",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "daze",
+    "drive"
+   ],
+   "id": "cyclone_lance",
+   "source": "src/main/java/com/jaymospowers/power/wind/WindTempest.java",
+   "place": "none"
+  },
+  {
+   "name": "Thunder dive",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "hopping",
+    "ducking"
+   ],
+   "hits": [],
+   "id": "thunder_dive",
+   "source": "src/main/java/com/jaymospowers/power/wind/WindPower.java",
+   "place": "none"
+  },
+  {
+   "name": "Call lightning",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "call_lightning",
+   "source": "src/main/java/com/jaymospowers/power/wind/WindPower.java",
+   "place": "landed"
+  }
+ ]
+}

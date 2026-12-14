@@ -1,0 +1,77 @@
+{
+ "title": "Dagger (Better Combat attacks)",
+ "kind": "melee",
+ "about": "Better Combat category 'dagger' (one-handed, reach bonus -0.5). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 4. After these, picks go on to the extras group 'fiery_rapier'. Items: ashfang, bone_knife, combo_dagger, cryo_ice_dagger, diamond_dagger, fang_gauntlets, golden_dagger, injecting_scalpel, iron_dagger, kunai, netherite_dagger, primitive_knife, rimeclaw, soras_dagger, soras_dagger_diamond, soras_dagger_gold, soras_dagger_tempest, stone_dagger, tinker_dagger, war_dart, wooden_dagger.",
+ "animations": [
+  "bettercombat:one_handed_slash_horizontal_right",
+  "jaymospowers:dagger_flip",
+  "bettercombat:one_handed_slash_horizontal_left",
+  "bettercombat:dual_handed_stab",
+  "bettercombat:one_handed_slash_switch_blade_right"
+ ],
+ "moves": [
+  {
+   "name": "Flat slash from the right",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "bettercombat:one_handed_slash_horizontal_right#1",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_dagger.json"
+  },
+  {
+   "name": "Dagger flip stab",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "bleed"
+   ],
+   "id": "jaymospowers:dagger_flip#2",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_dagger.json"
+  },
+  {
+   "name": "Flat slash from the left",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "bettercombat:one_handed_slash_horizontal_left#3",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_dagger.json"
+  },
+  {
+   "name": "Double stab",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [
+    "double",
+    "stopping"
+   ],
+   "hits": [
+    "bleed"
+   ],
+   "id": "bettercombat:dual_handed_stab#4",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_dagger.json"
+  },
+  {
+   "name": "Blade-flip slash",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "bettercombat:one_handed_slash_switch_blade_right#5",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_dagger.json"
+  }
+ ]
+}

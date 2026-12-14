@@ -1,0 +1,70 @@
+{
+ "title": "Ability: Resonance",
+ "kind": "ability",
+ "power": "resonance",
+ "moves": [
+  {
+   "name": "Pulse",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "pulse",
+   "source": "src/main/java/com/jaymospowers/power/resonance/ResonancePower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Shriek",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "gauge_shriek",
+   "source": "src/main/java/com/jaymospowers/power/resonance/ResonancePower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Shatter",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "shatter",
+   "source": [
+    "src/main/java/com/jaymospowers/power/resonance/ResonancePower.java",
+    "src/main/java/com/jaymospowers/power/resonance/ResonanceShatter.java"
+   ],
+   "place": "landed"
+  },
+  {
+   "name": "Barrier punch",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "barrier_punch",
+   "source": "src/main/java/com/jaymospowers/power/resonance/ResonancePower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Sonic boom",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "sonic_boom",
+   "source": "src/main/java/com/jaymospowers/power/resonance/ResonancePower.java",
+   "place": "none"
+  }
+ ]
+}

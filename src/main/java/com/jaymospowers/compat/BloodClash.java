@@ -32,6 +32,7 @@ public final class BloodClash {
 				return ComboClashCompat.NOT_OURS;
 			}
 			player.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
+			com.jaymospowers.combat.moves.MoveData.thrown(player, "power_strings", EmberKindle.usable(player) ? 3 : 2);
 			return ComboClashCompat.THROWN;
 		}
 

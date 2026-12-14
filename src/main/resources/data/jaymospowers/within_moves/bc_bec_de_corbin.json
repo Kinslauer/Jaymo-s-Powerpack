@@ -1,0 +1,49 @@
+{
+ "title": "Bec de corbin (polehammer) (Better Combat attacks)",
+ "kind": "melee",
+ "about": "Better Combat category 'hammer' (two-handed, reach bonus 0.5). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 3. After these, picks go on to the extras group 'fiery_greatsword'. Items: bec_de_corbin.",
+ "animations": [
+  "bettercombat:two_handed_slam_heavy",
+  "bettercombat:two_handed_stab_right",
+  "bettercombat:two_handed_slam_heavy"
+ ],
+ "moves": [
+  {
+   "name": "Heavy two-hand overhead slam",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "dent"
+   ],
+   "id": "bettercombat:two_handed_slam_heavy#1",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/bec_de_corbin.json"
+  },
+  {
+   "name": "Two-hand thrust (right)",
+   "speed": "quick",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [],
+   "id": "bettercombat:two_handed_stab_right#2",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/bec_de_corbin.json"
+  },
+  {
+   "name": "Heavy two-hand overhead slam",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "dent"
+   ],
+   "id": "bettercombat:two_handed_slam_heavy#3",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/bec_de_corbin.json"
+  }
+ ]
+}

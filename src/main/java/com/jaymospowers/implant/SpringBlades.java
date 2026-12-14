@@ -49,6 +49,7 @@ public final class SpringBlades {
 			}
 			int move = blow.fourth() ? 3 : Math.floorMod(ComboClashCompat.blowNumber(player) - 1, 3);
 			MOVE.put(player.getUUID(), move);
+			com.jaymospowers.combat.moves.MoveData.thrown(player, "power_strings", 11 + move);
 			boolean right = player.getMainArm() == HumanoidArm.RIGHT;
 			String animation = switch (move) {
 				case 1 -> right ? "bettercombat:one_handed_slash_horizontal_left" : "bettercombat:one_handed_slash_horizontal_right";

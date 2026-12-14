@@ -1,0 +1,19 @@
+{
+ "title": "Ability: Xenoform: Thornwild",
+ "kind": "ability",
+ "power": "xenoform:thornwild",
+ "moves": [
+  {
+   "name": "Elder Grove",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Thornwild.java",
+   "place": "none"
+  }
+ ]
+}

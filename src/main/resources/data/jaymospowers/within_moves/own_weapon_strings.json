@@ -1,0 +1,151 @@
+{
+ "title": "Weapons with their own swings (outside Better Combat)",
+ "kind": "melee",
+ "about": "These are not thrown through the picks system.",
+ "moves": [
+  {
+   "name": "Baton jab",
+   "speed": "quick",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "spoil"
+   ],
+   "id": "TwinBatons jab",
+   "source": "src/main/java/com/jaymospowers/armory/TwinBatons.java"
+  },
+  {
+   "name": "Baton hook under the ribs",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "wind",
+    "stagger"
+   ],
+   "id": "TwinBatons hook",
+   "source": "src/main/java/com/jaymospowers/armory/TwinBatons.java",
+   "own": [
+    "wind"
+   ]
+  },
+  {
+   "name": "Spinning jump kick",
+   "speed": "medium",
+   "footing": "turn",
+   "props": [
+    "ducking",
+    "hopping"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "TwinBatons spin kick",
+   "source": "src/main/java/com/jaymospowers/armory/TwinBatons.java"
+  },
+  {
+   "name": "Cable trip and vault",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "ducking",
+    "hopping"
+   ],
+   "hits": [
+    "trip"
+   ],
+   "id": "TwinBatons vault",
+   "source": "src/main/java/com/jaymospowers/armory/TwinBatons.java",
+   "own": [
+    "trip"
+   ]
+  },
+  {
+   "name": "Cable wheel",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "trip",
+    "drive"
+   ],
+   "id": "TwinBatons wheel",
+   "source": "src/main/java/com/jaymospowers/armory/TwinBatons.java",
+   "own": [
+    "trip"
+   ]
+  },
+  {
+   "name": "Flail/whip swipe",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "hook",
+    "stagger"
+   ],
+   "id": "Lash swipe",
+   "source": "src/main/java/com/jaymospowers/armory/Lash.java"
+  },
+  {
+   "name": "Flail whirl and slam",
+   "speed": "heavy",
+   "footing": "turn",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "drive"
+   ],
+   "id": "Lash whirl and slam",
+   "source": "src/main/java/com/jaymospowers/armory/Lash.java"
+  },
+  {
+   "name": "Whip crack, wrap and haul",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "floor",
+    "hook",
+    "limb"
+   ],
+   "id": "Lash crack",
+   "source": "src/main/java/com/jaymospowers/armory/Lash.java",
+   "own": [
+    "floor"
+   ]
+  },
+  {
+   "name": "Warhammer overhead smash",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "drive",
+    "posture",
+    "guard"
+   ],
+   "id": "HammerSlam",
+   "source": "src/main/java/com/jaymospowers/armory/HammerSlam.java",
+   "own": [
+    "drive"
+   ]
+  },
+  {
+   "name": "Couched lance",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "LanceCouch",
+   "source": "src/main/java/com/jaymospowers/armory/LanceCouch.java"
+  }
+ ]
+}

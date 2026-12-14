@@ -1,0 +1,66 @@
+{
+ "title": "Spear (Better Combat attacks)",
+ "kind": "melee",
+ "about": "Better Combat category 'spear' (two-handed, reach bonus 1). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 4. After these, picks go on to the extras group 'fiery_rapier'. Items: combo_spear, diamond_skewer, golden_skewer, huntsmans_spear, iron_skewer, netherite_skewer, pitchfork, primitive_spear, stone_skewer, wooden_skewer. Picks are saved per category, and other groups share 'spear' with a different attack list, so a saved pick number means a different attack on them.",
+ "animations": [
+  "bettercombat:two_handed_stab_right",
+  "bettercombat:two_handed_stab_left",
+  "bettercombat:two_handed_slash_horizontal_right",
+  "jaymospowers:shove_thrust"
+ ],
+ "moves": [
+  {
+   "name": "Two-hand thrust (right)",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "bleed"
+   ],
+   "id": "bettercombat:two_handed_stab_right#1",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_spear.json"
+  },
+  {
+   "name": "Two-hand thrust (left)",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "bleed"
+   ],
+   "id": "bettercombat:two_handed_stab_left#2",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_spear.json"
+  },
+  {
+   "name": "Wide two-hand sweep from the right",
+   "speed": "quick",
+   "footing": "switch",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "trip",
+    "bleed"
+   ],
+   "id": "bettercombat:two_handed_slash_horizontal_right#3",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_spear.json"
+  },
+  {
+   "name": "Shoving thrust",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "bleed"
+   ],
+   "id": "jaymospowers:shove_thrust#4",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_spear.json"
+  }
+ ]
+}

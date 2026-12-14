@@ -1,0 +1,57 @@
+{
+ "title": "Ability: Xenoform: Fuse",
+ "kind": "ability",
+ "power": "xenoform:fuse",
+ "moves": [
+  {
+   "name": "Blast Pod",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Fuse.java",
+   "place": "landed"
+  },
+  {
+   "name": "Self-Destruct",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "armoured"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Fuse.java",
+   "place": "landed"
+  },
+  {
+   "name": "Defuse",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Fuse.java",
+   "place": "landed"
+  },
+  {
+   "name": "Chain Reaction",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Fuse.java",
+   "place": "none"
+  }
+ ]
+}

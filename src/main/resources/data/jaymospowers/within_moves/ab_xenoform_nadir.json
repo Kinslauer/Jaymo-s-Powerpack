@@ -1,0 +1,44 @@
+{
+ "title": "Ability: Xenoform: Nadir",
+ "kind": "ability",
+ "power": "xenoform:nadir",
+ "moves": [
+  {
+   "name": "Rift",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Nadir.java",
+   "place": "landed"
+  },
+  {
+   "name": "Graviton",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Nadir.java",
+   "place": "landed"
+  },
+  {
+   "name": "Three Worlds Film",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "hook"
+   ],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Nadir.java",
+   "place": "none"
+  }
+ ]
+}

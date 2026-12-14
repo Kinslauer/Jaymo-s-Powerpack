@@ -1,0 +1,43 @@
+{
+ "title": "Ability: Xenoform: Wyrm",
+ "kind": "ability",
+ "power": "xenoform:wyrm",
+ "moves": [
+  {
+   "name": "Dragon's Breath",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture"
+   ],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Wyrm.java",
+   "place": "landed"
+  },
+  {
+   "name": "Wing Gust",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Wyrm.java",
+   "place": "landed"
+  },
+  {
+   "name": "Rift",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Wyrm.java",
+   "place": "landed"
+  }
+ ]
+}

@@ -858,6 +858,7 @@ public final class KatanaForms {
 					name = blow.fourth() ? TSUKI : aimed(player, step);
 				}
 				play(player, name, blow.drawTicks());
+				com.jaymospowers.combat.moves.MoveData.thrownId(player, "katana_kendo", "katana_form." + name);
 				stride(player, name.equals(TSUKI) ? PASS : STAMP);
 				return com.jaymospowers.compat.ComboClashCompat.THROWN;
 			}
@@ -887,6 +888,8 @@ public final class KatanaForms {
 				stance.late = stance.homeNow && lateCutter(player);
 			}
 			play(player, name, blow.drawTicks());
+			// (the Within: the cut by its form, combat.moves.MoveData)
+			com.jaymospowers.combat.moves.MoveData.thrownId(player, "katana_iai", "katana_form." + name);
 			return lunge ? com.jaymospowers.compat.ComboClashCompat.LUNGE : com.jaymospowers.compat.ComboClashCompat.THROWN;
 		}
 

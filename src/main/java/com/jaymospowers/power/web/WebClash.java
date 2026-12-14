@@ -48,6 +48,8 @@ public final class WebClash {
 			}
 			state.blow = blow.fourth() ? CRUSH : Math.floorMod(state.light++, LIGHT_BLOWS) + 1;
 			state.hit.clear();
+			// (the Within: jab, kick, uppercut, twist, crush, combat.moves.MoveData)
+			com.jaymospowers.combat.moves.MoveData.thrown(player, "power_strings", 5 + state.blow);
 			WebFistCombo.pose(player, state.blow);
 			return blow.outOfDash() && player.onGround() ? ComboClashCompat.LUNGE : ComboClashCompat.THROWN;
 		}

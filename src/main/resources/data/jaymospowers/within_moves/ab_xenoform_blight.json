@@ -1,0 +1,31 @@
+{
+ "title": "Ability: Xenoform: Blight",
+ "kind": "ability",
+ "power": "xenoform:blight",
+ "moves": [
+  {
+   "name": "Dark Pulse",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Blight.java",
+   "place": "landed"
+  },
+  {
+   "name": "Withering",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Blight.java",
+   "place": "none"
+  }
+ ]
+}

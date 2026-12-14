@@ -1,0 +1,46 @@
+{
+ "title": "Ability: Xenoform: Lumen",
+ "kind": "ability",
+ "power": "xenoform:lumen",
+ "moves": [
+  {
+   "name": "Flare",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Lumen.java",
+   "place": "landed"
+  },
+  {
+   "name": "Light",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "armoured"
+   ],
+   "hits": [
+    "drive",
+    "daze"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Lumen.java",
+   "place": "landed"
+  },
+  {
+   "name": "Radiance",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Lumen.java",
+   "place": "none"
+  }
+ ]
+}
