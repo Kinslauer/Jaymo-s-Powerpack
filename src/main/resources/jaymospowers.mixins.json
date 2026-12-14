@@ -54,6 +54,7 @@
 		"ArmourWearLivingMixin",
 		"BlowsLivingMixin",
 		"EdgeLivingMixin",
+		"TailGuardLivingMixin",
 		"SilverSearMixin",
 		"BlowsPlayerMixin",
 		"LockedSwingMixin",

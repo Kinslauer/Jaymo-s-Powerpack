@@ -1007,6 +1007,9 @@ public final class Heritage {
 			} else {
 				player.addTag(TAIL_TOGGLE_TAG);
 			}
+		} else if (kind == Kind.FROSTBORN && player.isShiftKeyDown() && Cogtails.is(HeritageVariants.of(player))) {
+			// (Cogtail picks) sneaking, a Cogtail's key folds the tail flat up the back, or lets it down
+			Cogtails.fold(player);
 		} else if (kind == Kind.BIOBUILT) {
 			// (0.7.288) on a downed foe it starts (or stops) absorbing it; else, in the last form, it buds copies
 			BioBuilt.press(player);

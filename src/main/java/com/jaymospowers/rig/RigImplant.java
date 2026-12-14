@@ -214,6 +214,25 @@ public final class RigImplant {
 		}
 	}
 
+	/**
+	 * (Andy's Cogtail picks, 2026-12-14) A Reactor Implant a Cogtail comes into the world with ({@code combat.tail.Cogtail}):
+	 * a new core put in with no item used and no hurt, quietly. False if one is in already or there's no Rig Core item.
+	 */
+	public static boolean bornWith(ServerPlayer patient) {
+		if (Rig.CORE == null || patient.getAttached(CORE) != null) {
+			return false;
+		}
+		ItemStack core = new ItemStack(Rig.CORE);
+		RigOcto.make(core);
+		core.set(DataComponents.ITEM_NAME, Component.translatable("item.jaymospowers.reactor_implant"));
+		core.set(SERIAL, UUID.randomUUID());
+		patient.setAttached(CORE, core);
+		patient.setAttached(SHOWN, core.copy());
+		TOLD.remove(patient.getUUID());
+		refuseSecond(patient);
+		return true;
+	}
+
 	/** Where the reactor sits on {@code entity}: the middle of the chest, a little in front. */
 	static Vec3 chest(LivingEntity entity) {
 		Vec3 look = Vec3.directionFromRotation(0.0F, entity.yBodyRot);

@@ -189,6 +189,18 @@ public final class ChromedFolk {
 		}
 	}
 
+	/** (Cogtail picks) Fits {@code part} in {@code finish} to {@code living} (no player), as their kind's parts go in. False without Powers. */
+	static boolean fitPart(LivingEntity living, String part, String finish) {
+		if (!lookUp()) {
+			return false;
+		}
+		try {
+			return (boolean)fitNpc.invoke(living, part, finish);
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
 	/** The parts {@code living} wears (Powers' kind keys), none without Powers. */
 	@SuppressWarnings("unchecked")
 	static List<String> wears(LivingEntity living) {

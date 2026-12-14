@@ -68,7 +68,8 @@ public final class ImplantFitting {
 
 	/** (Jaymo's Powers, by reflection) The strain Steady Nerves lets {@code player} carry on top of the usual. */
 	public static int nerves(ServerPlayer player) {
-		return ClassTrees.has(player, NERVES) * NERVES_PER_RANK;
+		// (Cogtail picks) a Cogtail's body takes more before gear fever: their kit's gift
+		return ClassTrees.has(player, NERVES) * NERVES_PER_RANK + (com.jaymoskingdoms.Cogtails.tinkerHands(player) ? com.jaymoskingdoms.Cogtails.MORE_STRAIN : 0);
 	}
 
 	/** A grown armourer, toolsmith or weaponsmith, awake and about. */

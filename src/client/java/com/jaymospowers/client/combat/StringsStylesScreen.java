@@ -67,7 +67,7 @@ public final class StringsStylesScreen extends Screen {
 	record Entry(Kind kind, String key, Component name, ItemStack icon, @Nullable Component locked) {
 	}
 
-	enum Kind { FISTS, ZFIGHTER, WEAPON, FIGHTING, BOXING, STANCES }
+	enum Kind { FISTS, ZFIGHTER, TAIL, WEAPON, FIGHTING, BOXING, STANCES }
 
 	/** A button drawn and clicked this frame: where, and what a left (or right) click does. */
 	private record Hit(int x, int y, int w, int h, Runnable left, @Nullable Runnable right) {
@@ -130,6 +130,10 @@ public final class StringsStylesScreen extends Screen {
 			out.add(new Entry(Kind.ZFIGHTER, StringPicks.ZFIGHTER, Component.translatable("screen.jaymospowers.strings.zfighter"),
 				new ItemStack(Items.BLAZE_POWDER), null));
 		}
+		// (Andy's tail fighting picks, 2026-12-14) a tailed fighter's bare hands, when no style or Z Fighter's art has them
+		if (com.jaymospowers.combat.tail.TailFighters.has(player)) {
+			out.add(new Entry(Kind.TAIL, StringPicks.TAIL, Component.translatable("screen.jaymospowers.strings.tail"), new ItemStack(Items.LEAD), null));
+		}
 		List<Entry> weapons = new ArrayList<>();
 		Component formsLocked = KingdomsCompat.knowsForms(player) ? null : Component.translatable("screen.jaymospowers.strings.locked.forms");
 		for (String kind : player.getAttachedOrElse(StringPicks.HELD, Map.of()).keySet()) {
@@ -166,7 +170,8 @@ public final class StringsStylesScreen extends Screen {
 		for (Entry entry : entries) {
 			boolean fits = entry.kind() == Kind.WEAPON && !main.isEmpty() && entry.key().equals(StringPicks.kind(main))
 				|| main.isEmpty() && entry.kind() == Kind.ZFIGHTER
-				|| main.isEmpty() && boxing != null && entry.kind() == Kind.FISTS && entry.key().equals(StringPicks.fistKind(boxing));
+				|| main.isEmpty() && boxing != null && entry.kind() == Kind.FISTS && entry.key().equals(StringPicks.fistKind(boxing))
+				|| main.isEmpty() && entry.kind() == Kind.TAIL && StringPicks.TAIL.equals(StringPicks.activeKind(player));
 			if (fits) {
 				pick = entry;
 				break;
@@ -255,7 +260,7 @@ public final class StringsStylesScreen extends Screen {
 		pw -= 12;
 		py += 6;
 		switch (open.kind()) {
-			case FISTS, ZFIGHTER, WEAPON -> string(graphics, player, open, px, py, pw, mouseX, mouseY);
+			case FISTS, ZFIGHTER, TAIL, WEAPON -> string(graphics, player, open, px, py, pw, mouseX, mouseY);
 			case FIGHTING -> fighting(graphics, player, px, py, pw, mouseX, mouseY);
 			case BOXING -> boxing(graphics, player, px, py, pw, mouseX, mouseY);
 			case STANCES -> stances(graphics, player, px, py, pw, mouseX, mouseY);
@@ -295,6 +300,7 @@ public final class StringsStylesScreen extends Screen {
 				}
 				hint = Component.translatable("screen.jaymospowers.strings.hint.zfighter");
 			}
+			case TAIL -> hint = Component.translatable("screen.jaymospowers.strings.hint.tail");
 			default -> {
 				ItemStack sample = StringPicks.sample(player, entry.key());
 				if (sample.isEmpty()) {
@@ -308,7 +314,15 @@ public final class StringsStylesScreen extends Screen {
 				hint = Component.translatable("screen.jaymospowers.string_pick.hint");
 			}
 		}
+		// (Andy's tail fighting picks, 2026-12-14) the tail moves a tailed fighter knows go in any of their strings too
+		for (com.jaymospowers.combat.tail.TailMove move : com.jaymospowers.combat.tail.TailMoves.pickable(player)) {
+			pool.add(move.pick());
+			names.add(Component.translatable("screen.jaymospowers.strings.tail_move", Component.translatable("tail.jaymospowers.move." + move.key())));
+		}
 		if (pool.isEmpty()) {
+			if (entry.kind() == Kind.TAIL) {
+				UiStyle.wrapped(graphics, this.font, hint, x, y, w, 5, UiStyle.LINE, PowerScreen.COLOR_DIM, false);
+			}
 			return;
 		}
 		List<Integer> picks = StringPicks.picks(player, entry.key());
