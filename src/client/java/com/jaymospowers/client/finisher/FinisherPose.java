@@ -304,6 +304,7 @@ public final class FinisherPose {
 		drops();
 		standing();
 		stealthArms();
+		cleaves();
 		// (2026-11-23) Cut Down, a blade's on a small body: drawn back to the right, one quick slice down and across it, and up
 		KEYS.put(Finishers.Kind.SLICE, new Key[] {
 			rest(0, 0),
@@ -775,6 +776,73 @@ public final class FinisherPose {
 		KEYS.put(Finishers.Kind.D_FIST, new Key[] {
 			at(knee, 0), at(knee, 3), at(gripped, 10), at(hoisted, 16), at(slammed, 20), at(slammed, 24),
 			k(30, 0.3F, 18, 0, -0.6F, -0.1F, 0.1F, -0.6F, 0.1F, -0.1F, -0.7F, 0.8F, 0.45F, 0),
+			rest(38, 0)});
+	}
+
+	/**
+	 * The Killing Cleave's kills ({@code core.finisher.KillingCleave}), one for each family of weapon. Each picks up from the
+	 * heavy's follow-through (low, leant in, weapon across), with no stand-up to rest between: the cleave flows straight
+	 * on into it. Each blow has its wind-up and a held beat at the top before it falls, lands deep and stays down a beat,
+	 * and the move settles back up through a slower recovery.
+	 */
+	private static void cleaves() {
+		// the heavy's follow-through, leant on into the kill
+		Key follow = k(0, 0.12F, 26, 12, -0.6F, -0.35F, 0.05F, -0.55F, 0.3F, -0.05F, -0.4F, 0.35F, 0.55F, 60);
+		// Cleaved Through (a blade): drawn up from the follow-through into a high two-handed grip, point down, a held beat,
+		// driven down through them onto one knee, leant on, then ripped out sideways
+		Key pointUp = k(0, -0.03F, -12, 0, -2.95F, 0, 0.3F, -2.95F, 0, -0.3F, -0.2F, 0.25F, 0.38F, 165);
+		Key through = k(0, 0.52F, 40, 0, -0.4F, -0.4F, 0, -0.4F, 0.4F, 0, -1.05F, 1.35F, 0.68F, 90);
+		KEYS.put(Finishers.Kind.K_BLADE, new Key[] {
+			at(follow, 0),
+			k(5, 0.04F, 4, -8, -1.7F, -0.3F, 0.1F, -1.5F, 0.35F, -0.1F, -0.3F, 0.3F, 0.45F, 125),
+			at(pointUp, 9), k(11, -0.05F, -14, 0, -3.0F, 0, 0.3F, -3.0F, 0, -0.3F, -0.22F, 0.27F, 0.36F, 168),
+			at(through, 13), k(16, 0.56F, 44, 0, -0.36F, -0.4F, 0, -0.36F, 0.4F, 0, -1.1F, 1.35F, 0.72F, 90),
+			turned(through, 19, 10),
+			k(22, 0.36F, 24, -32, -1.25F, -0.9F, 0.25F, -0.6F, 0.3F, 0, -0.85F, 1.1F, 0.5F, 60),
+			k(25, 0.26F, 14, -38, -0.95F, -1.1F, 0.3F, -0.4F, 0.2F, 0, -0.6F, 0.8F, 0.45F, 45),
+			k(30, 0.08F, 6, -10, -0.5F, -0.2F, 0.05F, -0.35F, 0, -0.05F, -0.2F, 0.25F, 0.4F, 20),
+			rest(34, 0)});
+		// Felled (an axe or a great weapon): the swing carried on round and up over the right shoulder, high behind the
+		// head with a lean back and a held beat, and one chop straight down through the neck that sinks with it
+		Key behind = k(0, -0.05F, -15, -6, -3.1F, 0, 0.3F, -3.1F, 0, -0.3F, -0.35F, 0.3F, 0.3F, -20);
+		Key chopped = k(0, 0.32F, 42, 4, -0.42F, -0.35F, 0, -0.42F, 0.35F, 0, -0.8F, 0.7F, 0.62F, 65);
+		KEYS.put(Finishers.Kind.K_HEAVY, new Key[] {
+			k(0, 0.12F, 28, 25, -0.5F, -0.5F, 0, -0.5F, 0.2F, 0, -0.4F, 0.35F, 0.55F, 60),
+			k(6, 0.0F, -3, -22, -2.4F, -0.4F, 0.1F, -2.2F, 0.6F, 0, -0.15F, 0.15F, 0.35F, 0),
+			at(behind, 12), k(15, -0.06F, -17, -6, -3.15F, 0, 0.32F, -3.15F, 0, -0.32F, -0.37F, 0.32F, 0.28F, -24),
+			at(chopped, 18), k(20, 0.37F, 46, 4, -0.38F, -0.35F, 0, -0.38F, 0.35F, 0, -0.85F, 0.75F, 0.66F, 65),
+			at(chopped, 26),
+			k(30, 0.1F, 12, 0, -0.6F, -0.2F, 0.05F, -0.5F, 0.2F, -0.05F, -0.2F, 0.2F, 0.45F, 30),
+			rest(34, 0)});
+		// Hammered Flat (a club or anything blunt): heaved up overhead and brought down two-handed on the chest, a bounce,
+		// heaved up higher with a lean back, and down on the head, harder
+		Key heaved = k(0, -0.02F, -12, 0, -3.05F, -0.3F, 0, -3.05F, 0.3F, 0, -0.3F, 0.3F, 0.3F, 0);
+		Key flat = k(0, 0.45F, 42, 0, -0.45F, -0.35F, 0, -0.45F, 0.35F, 0, -1.0F, 1.0F, 0.68F, 65);
+		KEYS.put(Finishers.Kind.K_BLUNT, new Key[] {
+			at(follow, 0),
+			k(6, 0.0F, 0, 0, -2.0F, -0.3F, 0, -2.0F, 0.3F, 0, -0.2F, 0.2F, 0.4F, 0),
+			at(heaved, 10), at(flat, 12), k(15, 0.4F, 36, 0, -0.55F, -0.35F, 0, -0.55F, 0.35F, 0, -0.95F, 0.95F, 0.64F, 60),
+			k(19, 0.08F, 4, 0, -2.4F, -0.3F, 0, -2.4F, 0.3F, 0, -0.3F, 0.3F, 0.4F, 0),
+			k(23, -0.05F, -18, 0, -3.15F, -0.3F, 0, -3.15F, 0.3F, 0, -0.35F, 0.35F, 0.26F, 0),
+			k(25, 0.52F, 48, 0, -0.38F, -0.35F, 0, -0.38F, 0.35F, 0, -1.1F, 1.2F, 0.74F, 65),
+			k(29, 0.5F, 46, 0, -0.4F, -0.35F, 0, -0.4F, 0.35F, 0, -1.1F, 1.2F, 0.72F, 65),
+			k(33, 0.15F, 15, 0, -0.85F, -0.25F, 0, -0.8F, 0.25F, 0, -0.4F, 0.45F, 0.45F, 25),
+			rest(38, 0)});
+		// Beaten Down (bare hands): dropped to a knee over them, the right fist hammered down, then the left, then both
+		// raised together with the back arched, a held beat, and brought down as one
+		Key bothUp = k(0, 0.47F, -10, 0, -3.0F, 0, 0.3F, -3.0F, 0, -0.3F, -1.15F, 1.35F, 0.38F, 0);
+		Key bothDown = k(0, 0.62F, 52, 0, -0.3F, -0.35F, 0, -0.3F, 0.35F, 0, -1.15F, 1.35F, 0.8F, 0);
+		KEYS.put(Finishers.Kind.K_FIST, new Key[] {
+			k(0, 0.1F, 22, 10, -0.6F, -0.2F, 0.1F, -0.4F, 0.2F, -0.1F, -0.4F, 0.35F, 0.5F, 0),
+			k(4, 0.55F, 20, -6, -2.6F, -0.1F, 0.3F, -0.5F, 0.3F, -0.2F, -1.15F, 1.35F, 0.58F, 0),
+			k(7, 0.53F, 14, -10, -2.85F, -0.1F, 0.35F, -0.5F, 0.3F, -0.2F, -1.15F, 1.35F, 0.55F, 0),
+			k(9, 0.6F, 45, 6, -0.3F, -0.2F, 0, -0.5F, 0.3F, -0.2F, -1.15F, 1.35F, 0.75F, 0),
+			k(12, 0.55F, 18, 10, -0.5F, -0.2F, 0.1F, -2.8F, 0.1F, -0.35F, -1.15F, 1.35F, 0.58F, 0),
+			k(15, 0.6F, 45, -6, -0.5F, -0.2F, 0.1F, -0.3F, 0.2F, 0, -1.15F, 1.35F, 0.75F, 0),
+			k(19, 0.5F, -4, 0, -2.6F, 0, 0.25F, -2.6F, 0, -0.25F, -1.15F, 1.35F, 0.42F, 0),
+			at(bothUp, 22), k(24, 0.46F, -13, 0, -3.1F, 0, 0.32F, -3.1F, 0, -0.32F, -1.15F, 1.35F, 0.36F, 0),
+			at(bothDown, 26), at(bothDown, 29),
+			k(34, 0.25F, 15, 0, -0.5F, 0, 0.1F, -0.5F, 0, -0.1F, -0.6F, 0.7F, 0.45F, 0),
 			rest(38, 0)});
 	}
 

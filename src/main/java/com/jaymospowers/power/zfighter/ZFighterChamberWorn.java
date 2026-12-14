@@ -220,7 +220,8 @@ public final class ZFighterChamberWorn {
 		if (level.dimension() != ZFighterSites.TIME_CHAMBER) {
 			return null;
 		}
-		BlockPos foot = new BlockPos(0, ZFighterSites.CHAMBER_FLOOR, -WALL_Z);
+		// (the Within) out in the white of the realm they're in
+		BlockPos foot = com.jaymospowers.core.within.Within.centreOf(player.blockPosition()).offset(0, 0, -WALL_Z);
 		if (!level.getBlockState(foot).is(TALLY_WALL)) {
 			wall(level, foot);
 		}
