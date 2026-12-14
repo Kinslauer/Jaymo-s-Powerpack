@@ -1,0 +1,11 @@
+# The Night Prowler (from Soulslike Weaponry)
+- **The Night Prowler**: the Day Stalker's twin, a winged reaper boss (500 health, purple bar) with her own moves from the old mod. By night, and in her second phase, she's empowered: her blows slow you, she heals by what she slays, she sometimes slips away from a blow with a blink, and below half health shots heal her instead of hurting her.
+- **Her moves**: Trinity (up into the sky, handing the ground to her twin), Reaping Slash, Night's Embrace (calls Familiar Ghosts, or Forlorn in her second phase), Ripple Fang (rings of fangs), Blade's Reach (a line of edges from the ground), Soul Reaper (skulls and moonlight blades), Diminishing Light, Darkness Rise (blackflame bursts round her), Engulf (a blinding fog), Blackflame Snake (homing flames that carry you up and explode) and Deathbringer's Grasp.
+- **Her second phase**: when her twin falls, or straight away while she has none, she rises, heals and bursts, then adds Eclipse (a storm of night skulls; each foe that dies to it heals her) and Lunar Displacement (a blink behind you).
+- **The twins together**: they take turns in the air and on the ground and spare each other's blows. When one dies the other mourns and goes into its second phase.
+- **Familiar Ghost and Forlorn**: see-through and plain reaper men with their own spawn eggs, fighting on her side.
+- **Chaos Orb**: throw it into the sky and after five seconds it calls both twins, flying. For now it's in the creative spawn-egg tab only.
+- Spawn eggs for the Night Prowler, the Familiar Ghost and the Forlorn. She counts as a boss for posture, legendary resistances, rematches and intro films. Her explosions follow the mob griefing rule.
+- Not yet: the Chaos Orb's recipe and the twins' drops (they wait on Powers' weapons and their new names), the Decay effect her moves gave in the old mod (it belongs to Powers), and the eclipse's portal, which is particles here.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/NightProwler`, `NightProwlerGoal`, `SoulReaperGhost`, `Forlorn`, `NightsEdge`, `BlackflameExplosion`, `NightWave`, `Fog`, `BlackflameSnake`, `NightSkull`, `DeathSpiral`, `ChaosOrb`, `Spots`, and the files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.

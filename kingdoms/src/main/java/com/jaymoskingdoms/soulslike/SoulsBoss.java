@@ -59,6 +59,11 @@ public abstract class SoulsBoss extends Monster {
 		return true;
 	}
 
+	/** Turns its bar another colour (for a new phase, say). */
+	protected void barColor(BossEvent.BossBarColor color) {
+		this.bar.setColor(color);
+	}
+
 	/** Its last tick of dying: before it's removed. */
 	protected void died(ServerLevel level) {
 	}
