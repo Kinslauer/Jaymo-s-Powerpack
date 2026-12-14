@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:random_selector",
+  "default": {
+    "feature": "jaymoskingdoms:starlight/lunar",
+    "placement": [
+      {
+        "type": "minecraft:block_predicate_filter",
+        "predicate": {
+          "type": "minecraft:would_survive",
+          "state": "jaymoskingdoms:lunar_sapling"
+        }
+      }
+    ]
+  },
+  "features": [
+    {
+      "chance": 0.85,
+      "feature": {
+        "feature": "jaymoskingdoms:starlight/lunar_huge",
+        "placement": [
+          {
+            "type": "minecraft:block_predicate_filter",
+            "predicate": {
+              "type": "minecraft:would_survive",
+              "state": "jaymoskingdoms:lunar_sapling"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

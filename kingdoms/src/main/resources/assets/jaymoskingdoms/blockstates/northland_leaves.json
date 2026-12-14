@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "snowy=false": {
+      "model": "jaymoskingdoms:block/starlight/northland_leaves"
+    },
+    "snowy=true": {
+      "model": "jaymoskingdoms:block/starlight/northland_leaves_snowy"
+    }
+  }
+}

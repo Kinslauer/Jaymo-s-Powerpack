@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "jaymoskingdoms:block/starlight/twilight_sand"
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/twilight_sand",
+        "y": 270
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/twilight_sand",
+        "y": 180
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/twilight_sand",
+        "y": 90
+      }
+    ]
+  }
+}

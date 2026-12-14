@@ -1,0 +1,55 @@
+{
+  "type": "minecraft:tree",
+  "below_trunk_provider": {
+    "type": "minecraft:rule_based",
+    "rules": [
+      {
+        "if_true": {
+          "type": "minecraft:not",
+          "predicate": {
+            "type": "minecraft:matching_block_tag",
+            "tag": "minecraft:cannot_replace_below_tree_trunk"
+          }
+        },
+        "then": {
+          "id": "jaymoskingdoms:nightfall_dirt"
+        }
+      }
+    ]
+  },
+  "decorators": [],
+  "foliage_placer": {
+    "type": "minecraft:mega_pine_foliage_placer",
+    "crown_height": {
+      "type": "minecraft:uniform",
+      "max_inclusive": 8,
+      "min_inclusive": 5
+    },
+    "offset": 1,
+    "radius": 0
+  },
+  "foliage_provider": {
+    "id": "jaymoskingdoms:northland_leaves",
+    "properties": {
+      "distance": "7",
+      "persistent": "false",
+      "waterlogged": "false"
+    }
+  },
+  "ignore_vines": true,
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size"
+  },
+  "trunk_placer": {
+    "type": "minecraft:straight_trunk_placer",
+    "base_height": 6,
+    "height_rand_a": 2,
+    "height_rand_b": 5
+  },
+  "trunk_provider": {
+    "id": "jaymoskingdoms:northland_log",
+    "properties": {
+      "axis": "y"
+    }
+  }
+}
