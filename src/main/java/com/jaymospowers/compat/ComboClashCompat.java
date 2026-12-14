@@ -555,6 +555,13 @@ public final class ComboClashCompat {
 			return;
 		}
 		swing.swung = true;
+		if (!swing.held) {
+			// One breath when the arm actually moves. A heavy already grunts with its red tell.
+			var stamina = com.jaymospowers.stamina.Feathers.view(player);
+			boolean tired = stamina.exhausted() || stamina.shortOfBreath() || stamina.strain() > 0;
+			player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_BREATH,
+				net.minecraft.sounds.SoundSource.PLAYERS, tired ? 0.48F : 0.24F, tired ? 0.78F : 1.55F);
+		}
 		if (swing.whoosh != null) {
 			player.level().playSound(null, player.getX(), player.getY(), player.getZ(), swing.whoosh, net.minecraft.sounds.SoundSource.PLAYERS,
 				swing.whooshVolume, swing.whooshPitch);

@@ -5,7 +5,10 @@ import com.jaymoskitchen.pw.client.ScreenShake;
 import com.jaymoskitchen.pw.client.sound.MusicFilter;
 import com.jaymoskitchen.pw.combat.HeavyHold;
 import com.jaymoskitchen.pw.combat.HitWeight;
+import com.jaymoskitchen.pw.client.MotionSettings;
+import com.jaymoskitchen.pw.combat.CombatMode;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -175,6 +178,7 @@ public final class HitWeightClient {
 
 	/** With the hurt bob: the finishing push moves the view in a touch. */
 	public static void applyCamera(PoseStack poseStack, float partialTicks) {
+		heavyCamera(poseStack, partialTicks);
 		if (pushTicks <= 0) {
 			return;
 		}
@@ -186,5 +190,47 @@ public final class HitWeightClient {
 		if (depth > 0.0F) {
 			poseStack.translate(0.0F, 0.0F, depth);
 		}
+	}
+
+	/** Tilt back as the arm loads, pass through level on release and settle after contact. */
+	private static void heavyCamera(PoseStack pose, float partialTicks) {
+		Minecraft game = Minecraft.getInstance();
+		LocalPlayer player = game.player;
+		if (player == null || !game.options.getCameraType().isFirstPerson() || game.getCameraEntity() != player
+			|| ScreenShake.intensity() <= 0.0F || !player.isAlive() || player.isUsingItem()) {
+			return;
+		}
+		HeavyHold.Hold hold = player.getAttached(HeavyHold.HOLD);
+		if (hold == null) {
+			return;
+		}
+		float age = player.level().getGameTime() - hold.start() + partialTicks;
+		float release = hold.released() < 0L ? age : hold.released() - hold.start();
+		float tilt = swingTilt(age, release, hold.left());
+		if (tilt != 0.0F) {
+			float strength = Math.min(1.0F, ScreenShake.intensity()) * (MotionSettings.reduced() ? MotionSettings.REDUCED_SHARE : 1.0F);
+			float side = player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 1.0F : -1.0F;
+			pose.rotateDegrees(Axis.XP, tilt * strength);
+			pose.rotateDegrees(Axis.ZP, side * 0.55F * tilt * strength);
+		}
+	}
+
+	static float swingTilt(float age, float release, int left) {
+		float load = ease((Math.min(age, release) - CombatMode.HOLD_TICKS) / 8.0F);
+		float since = age - release;
+		if (since <= 0.0F) {
+			return -0.65F * load;
+		}
+		if (load <= 0.0F || left <= 0 || since >= left + 5.0F) {
+			return 0.0F;
+		}
+		float peak = 0.55F + 0.65F * load;
+		return since < left ? Mth.lerp(ease(since / left), -0.65F * load, peak)
+			: peak * (1.0F - ease((since - left) / 5.0F));
+	}
+
+	private static float ease(float t) {
+		t = Mth.clamp(t, 0.0F, 1.0F);
+		return t * t * (3.0F - 2.0F * t);
 	}
 }

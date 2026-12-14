@@ -22,7 +22,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -34,7 +33,7 @@ import org.joml.Vector3fc;
 
 /**
  * The incoming-blow cue on this side (see {@link IncomingBlows}): for a player's swing, the star at their weapon hand and
- * the warning bell (only you get them); for every blow coming at you, five dots that close in as it comes. White: parry
+ * the warning sound (only you get them); for every blow coming at you, five dots that close in as it comes. White: parry
  * it. Yellow: can't be blocked, parry it or dodge. Red: too heavy, block or dodge. Gold in its last {@link Guard#PERFECT_TICKS} (more while locked on to the one swinging): raise
  * the guard while it's gold for a perfect parry; any time before that is still a parry. The close is brought forward by
  * your own ping (up to {@link #MAX_PING_TICKS}), since your guard reaches the server that much later.
@@ -232,7 +231,7 @@ public final class IncomingBlowsClient {
 		return info == null ? 0 : Mth.clamp(info.getLatency() / 50, 0, MAX_PING_TICKS);
 	}
 
-	/** A player's swing at you: the star at their weapon hand and the bell, as a monster's wind-up shows everyone. */
+	/** A player's swing at you: the star at their weapon hand and the warning sound, as a monster's wind-up shows everyone. */
 	private static void tell(ClientLevel level, LivingEntity attacker, boolean heavy) {
 		Vec3 facing = Vec3.directionFromRotation(0.0F, attacker.getYHeadRot());
 		Vec3 side = new Vec3(-facing.z, 0.0, facing.x).scale(attacker.getMainArm() == HumanoidArm.RIGHT ? -0.35 : 0.35);
@@ -241,8 +240,8 @@ public final class IncomingBlowsClient {
 		float size = heavy ? AttackTells.HEAVY_GLINT_SIZE : AttackTells.GLINT_SIZE;
 		level.addAlwaysVisibleParticle(new AttackTells.Glint(color, size, false), true, at.x, at.y, at.z, 0.0, 0.0, 0.0);
 		level.addAlwaysVisibleParticle(new AttackTells.Glint(0xFFFFFF, size * AttackTells.CORE_SHARE, true), true, at.x, at.y, at.z, 0.0, 0.0, 0.0);
-		level.playLocalSound(at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, AttackTells.PING_VOLUME,
-			heavy ? AttackTells.HEAVY_PING_PITCH : AttackTells.PING_PITCH, false);
+		level.playLocalSound(at.x, at.y, at.z, AttackTells.warningSound(heavy), SoundSource.PLAYERS, AttackTells.PING_VOLUME,
+			AttackTells.warningPitch(heavy), false);
 	}
 
 	private static void tick(Minecraft minecraft) {

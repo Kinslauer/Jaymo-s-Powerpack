@@ -64,10 +64,13 @@ public final class FieryCombatClient {
 
 	/** Whether the old Java guard/stance should leave this player's model to the ported clip this frame. */
 	public static boolean overrides(Player player) {
+		return overrideClip(player) != null;
+	}
+
+	static @Nullable Clip overrideClip(Player player) {
 		Minecraft minecraft = Minecraft.getInstance();
 		return PAL && (player != minecraft.player || !minecraft.options.getCameraType().isFirstPerson()
-			|| FirstPersonCombatStance.bodyMelee(minecraft.player))
-			&& clip(player) != null;
+			|| FirstPersonCombatStance.bodyMelee(minecraft.player)) ? clip(player) : null;
 	}
 
 	/** The current clip for a player or humanoid NPC, or null to leave vanilla and our other motions alone. */

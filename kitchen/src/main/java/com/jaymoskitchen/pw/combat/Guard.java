@@ -269,6 +269,18 @@ public final class Guard {
 	private static final List<Echo> ECHOES = new java.util.ArrayList<>();
 	private static final Map<UUID, Raise> RAISES = new HashMap<>();
 	private static final Map<UUID, Riposte> RIPOSTES = new HashMap<>();
+
+	private static final int DODGE_COUNTER_TICKS = 12;
+	private static final float DODGE_COUNTER_FACTOR = 1.15F;
+
+	/** One melee counter against the attacker. A dodge cannot displace a stronger parry reward. */
+	public static void dodgeCounter(ServerPlayer player, LivingEntity foe) {
+		long now = player.level().getGameTime();
+		Riposte prior = RIPOSTES.get(player.getUUID());
+		if (prior == null || prior.until() < now || prior.factor() <= DODGE_COUNTER_FACTOR) {
+			RIPOSTES.put(player.getUUID(), new Riposte(foe.getUUID(), now + DODGE_COUNTER_TICKS, DODGE_COUNTER_FACTOR));
+		}
+	}
 	/** Until when (game time) each player parries everything that reaches them ({@link #AUTO_PARRY_TICKS}). */
 	private static final Map<UUID, Long> AUTO_PARRY = new HashMap<>();
 	/** Whose guard a blow just ran out of wind: stopped all the same, the guard breaks at the end of the tick. */
