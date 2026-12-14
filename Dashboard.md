@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-13 19:58). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-13 20:49). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3396 Bones stay inside the body; raised shields held square before the face (Powers, Kingdoms, Kitchen, 2026-12-14)
 - [ ] #3392 blood that lands, for Kitchen without Powers (Vanilla+) (Kitchen, 2026-12-14)
 - [ ] #3391 chains hang and read like Connectible Chains (Powers, Kingdoms, 2026-12-14)
 - [ ] #3390 Weather Glass in the pack - rain, frost and breath on windows (Powers, 2026-12-14)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3323 home's map shows explored land (Powers, 2026-12-13)
 - [ ] #3322 home's real land from deep space (Powers, 2026-12-13)
 - [ ] #3321 wounds: villagers see a player through the bleed-out coma (Powers, 2026-12-13)
-- [ ] #3320 wounds: Hold wound on the ] wheel (Powers, 2026-12-13)
-- …and 1471 older ones.
+- …and 1472 older ones.
 
 ## Health
 
