@@ -4,6 +4,7 @@ import com.jaymospowers.core.fx.MagicFx;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.core.KingdomsMoney;
 import com.jaymospowers.core.Powers;
+import com.jaymospowers.core.within.Within;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
@@ -66,8 +67,9 @@ import net.minecraft.world.phys.Vec3;
  * <li><b>The Tower</b>: a white spire some 500-800 blocks out, climbed by the ladder inside. At the top lives the Hermit
  * (a trader who never leaves: Hermit Beans and their seeds).</li>
  * <li><b>The Lookout</b>: a floating temple above the Tower, reached up the pole from the Tower's roof (or by flight).
- * Its Keeper blesses visitors once a day, and its two doors lead to the <b>Time Chamber</b> (a white void where training
- * pays double and hunger bites twice as hard) and the <b>Verdant World</b> (green skies, Verdant villages).</li>
+ * Its Keeper blesses visitors once a day, and its two doors lead to <b>the Within</b> (a white void where training
+ * pays double and hunger bites twice as hard; each visitor comes into a realm of their own, {@link Within}) and the
+ * <b>Verdant World</b> (green skies, Verdant villages).</li>
  * </ul>
  * Where everything is lives on the overworld ({@link #DATA}).
  */
@@ -89,14 +91,14 @@ public final class ZFighterSites {
 	static final int LOOKOUT_Y = 236;
 	/** (0.17.60) The platform's radius: the bigger Lookout ({@link ZFighterLookout}); it was 13. */
 	static final int LOOKOUT_RADIUS = ZFighterLookout.RADIUS;
-	// ---- the Time Chamber ----
+	// ---- the Within (once the Time Chamber: the id stays, so saved worlds still find it) ----
 	public static final ResourceKey<Level> TIME_CHAMBER = ResourceKey.create(Registries.DIMENSION, JaymosPowers.id("time_chamber"));
 	public static final ResourceKey<Level> VERDANT_WORLD = ResourceKey.create(Registries.DIMENSION, JaymosPowers.id("verdant_world"));
-	/** Training pays this many times over in the Time Chamber, and hunger bites this much harder. */
+	/** Training pays this many times over in the Within, and hunger bites this much harder. */
 	public static final float CHAMBER_TRAINING = 2.0F;
 	static final float CHAMBER_EXHAUSTION = 0.02F;
-	/** The chamber's floor (the flat world's top layer is at y 3). */
-	static final int CHAMBER_FLOOR = 4;
+	/** The Within's floor (the flat world's top layer is at y 3). */
+	static final int CHAMBER_FLOOR = Within.FLOOR;
 	// ---- the Keeper ----
 	static final int BLESSING_TICKS = 6000;
 	static final int BLESSING_TP = 75;
@@ -581,12 +583,18 @@ public final class ZFighterSites {
 		}
 	}
 
-	/** Through a door: from the overworld to {@code far}; from {@code far}, back to the Lookout. */
-	static void pass(ServerPlayer player, ResourceKey<Level> far) {
+	/**
+	 * Through a door: from the overworld to {@code far}; from {@code far}, back to the Lookout. (The Within) the Lookout's
+	 * door leads into your own realm there, and its twin in the Within takes one who came in by meditating back to their body.
+	 */
+	public static void pass(ServerPlayer player, ResourceKey<Level> far) {
 		MinecraftServer server = player.level().getServer();
 		ServerLevel to;
 		Vec3 at;
 		if (player.level().dimension() == far) {
+			if (far == TIME_CHAMBER && Within.comeBack(player)) {
+				return;
+			}
 			to = server.overworld();
 			BlockPos tower = data(server).tower().orElseThrow();
 			// (0.17.198) one who was raised in the Verdant World may come through before anyone has walked up to the Tower
@@ -597,7 +605,7 @@ public final class ZFighterSites {
 			if (to == null) {
 				return;
 			}
-			at = far == TIME_CHAMBER ? arriveChamber(to) : arriveVerdant(to, player);
+			at = far == TIME_CHAMBER ? Within.arrive(player, to, Within.realm(player), false) : arriveVerdant(to, player);
 			if (far == TIME_CHAMBER) {
 				// (counted: The Chamber-Worn's Years waits on a fighter's second trip in)
 				ZFighterMemory.bump(player, ZFighterChamberWorn.VISITS);
@@ -612,24 +620,6 @@ public final class ZFighterSites {
 		player.sendOverlayMessage(Component.translatable(to.dimension() == TIME_CHAMBER ? "message.jaymospowers.zfighter_chamber"
 			: to.dimension() == VERDANT_WORLD ? "message.jaymospowers.zfighter_verdant" : "message.jaymospowers.zfighter_lookout")
 			.withStyle(ChatFormatting.AQUA));
-	}
-
-	/** The Time Chamber's one building: a white floor with the door home, and a bed. */
-	private static Vec3 arriveChamber(ServerLevel chamber) {
-		BlockPos door = new BlockPos(0, CHAMBER_FLOOR, 0);
-		if (!chamber.getBlockState(door).is(CHAMBER_DOOR)) {
-			for (int dx = -4; dx <= 4; dx++) {
-				for (int dz = -4; dz <= 4; dz++) {
-					set(chamber, new BlockPos(dx, CHAMBER_FLOOR - 1, dz), Blocks.QUARTZ_BRICKS.defaultBlockState());
-				}
-			}
-			for (int up = 0; up < 2; up++) {
-				set(chamber, door.above(up), CHAMBER_DOOR.defaultBlockState());
-			}
-			set(chamber, new BlockPos(-3, CHAMBER_FLOOR, -3), Blocks.LANTERN.defaultBlockState());
-			set(chamber, new BlockPos(3, CHAMBER_FLOOR, -3), Blocks.WATER_CAULDRON.defaultBlockState());
-		}
-		return new Vec3(0.5, CHAMBER_FLOOR, 2.5);
 	}
 
 	/** (0.17.198) The Tower and its Lookout, built now if no one has come near them yet (the way back from the Verdant World lands on it). */
