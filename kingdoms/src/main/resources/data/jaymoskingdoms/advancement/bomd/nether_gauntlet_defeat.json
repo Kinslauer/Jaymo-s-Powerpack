@@ -20,7 +20,11 @@
       "trigger": "minecraft:player_killed_entity",
       "conditions": {
         "entity": {
-          "type": "jaymoskingdoms:nether_gauntlet"
+          "type": "minecraft:entity_properties",
+          "predicate": {
+            "minecraft:entity_type": "jaymoskingdoms:nether_gauntlet"
+          },
+          "entity": "this"
         }
       }
     }
