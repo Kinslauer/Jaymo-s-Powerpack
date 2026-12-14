@@ -59,7 +59,7 @@ final class Wings {
 	};
 
 	/** The works' entry ({@link Planner#entry}); never in a catalogue, so never chosen as a building of its own. */
-	static final Blueprint.Entry ENTRY = new Blueprint.Entry(ID, Wings::draw, Integer.MAX_VALUE, Integer.MAX_VALUE);
+	static final Blueprint.Entry ENTRY = new Blueprint.Entry(ID, (Blueprint.Varied)Wings::draw, Integer.MAX_VALUE, Integer.MAX_VALUE);
 
 	private Wings() {
 	}
