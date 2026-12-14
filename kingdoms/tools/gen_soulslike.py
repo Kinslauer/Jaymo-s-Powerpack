@@ -4,7 +4,7 @@ Marium's Soulslike Weaponry by MariumBacchus is CC0 (see kingdoms/src/main/resou
 From a checkout of its source (github.com/mariumbacchus/Soulslike-Weaponry, the 1.21.1 Fabric branch) this copies the
 Decaying King's, the Withered Demon's, the Old Champion's, the Frenzied Shade's, the Returning Knight's, the Day Stalker's and
 his Warmth's, the Night Prowler's and her darkness's, the Monarch of Chaos's, the Chaos Orb's, the shadow orb's, the moonlight and sunlight blades' and the Day Stalker's fire's models, the Remnant's, the Dark Sorcerer's, the Familiar Ghost's and the Forlorn's skins, animations, skins and sounds, the kingdom's three
-blocks' textures, the cathedral's blocks' (the Old Moon Altar's model too), the Blackstone Pedestal's (its model too), the Lost Soul's and the Shard of Uncertainty's, and the Decaying Kingdom's,
+blocks' textures, the cathedral's blocks' (the Old Moon Altar's model too), the Blackstone Pedestal's (its model too), the Lost Soul's, the Shard of Uncertainty's and the withered ground's and its plants', and the Decaying Kingdom's,
 the Champion's Graves' and the Cathedral of Resurrection's structures (their blocks, bosses and chest tables renamed into
 jaymoskingdoms:, each boss's saved data cut to what a placed mob needs). Then it writes the blockstates, models, item
 definitions, spawn eggs (vanilla_egg.py), sound entries, structure json, tags and loot tables (the cathedral's chests as the
@@ -388,6 +388,70 @@ def tags():
                                      "dark_sorcerer", "soul_reaper_ghost", "forlorn")])
 
 
+# the withered ground the Monarch of Chaos leaves: its ages' (0 and 1 look the same) textures, plants (theirs is ours) and tall plants
+WITHERED_GROUND = ("withered_dirt", "withered_grass_block")
+WITHERED_PLANTS = ("withered_grass", "withered_fern", "withered_berry_bush", "hydrangea")
+WITHERED_TALL = ("withered_tall_grass", "withered_large_fern", "oleander")
+# their age textures' endings, by age
+AGES = ("", "", "_1", "_2")
+
+
+def withered(theirs):
+    a = os.path.join(theirs, "src", "main", "resources", "assets", OLD, "textures", "block")
+    pics = ["withered_dirt" + e for e in ("", "_1", "_2", "_3")] + ["withered_grass_block" + e for e in ("", "_1", "_2", "_3")]
+    pics += ["withered_grass_block_side" + e for e in ("", "_1", "_2", "_3")] + list(WITHERED_PLANTS)
+    pics += [t + h for t in WITHERED_TALL for h in ("_bottom", "_top")]
+    for pic in pics:
+        out = os.path.join(ASSETS, "textures", "block", pic + ".png")
+        copy(os.path.join(a, pic + ".png"), out)
+        few(out, BLOCK_SHADES)
+    block = "%s:block/" % NS
+    for age in range(3):
+        end = AGES[age + 1] if age else ""
+        write(os.path.join(ASSETS, "models", "block", "withered_dirt_%d.json" % age),
+              {"parent": "minecraft:block/cube_all", "textures": {"all": block + "withered_dirt" + end}})
+        write(os.path.join(ASSETS, "models", "block", "withered_grass_block_%d.json" % age),
+              {"parent": "minecraft:block/cube_bottom_top", "textures": {"top": block + "withered_grass_block" + end,
+                                                                         "bottom": block + "withered_dirt" + end,
+                                                                         "side": block + "withered_grass_block_side" + end}})
+    for g in WITHERED_GROUND:
+        write(os.path.join(ASSETS, "blockstates", g + ".json"),
+              {"variants": {"age=%d" % age: {"model": block + "%s_%d" % (g, max(0, age - 1))} for age in range(4)}})
+        write(os.path.join(ASSETS, "items", g + ".json"), {"model": {"type": "minecraft:model", "model": block + g + "_0"}})
+    for p in WITHERED_PLANTS:
+        write(os.path.join(ASSETS, "models", "block", p + ".json"), {"parent": "minecraft:block/cross", "textures": {"cross": block + p}})
+        write(os.path.join(ASSETS, "blockstates", p + ".json"), {"variants": {"": {"model": block + p}}})
+        write(os.path.join(ASSETS, "models", "item", p + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": block + p}})
+        write(os.path.join(ASSETS, "items", p + ".json"), {"model": {"type": "minecraft:model", "model": "%s:item/%s" % (NS, p)}})
+    for t in WITHERED_TALL:
+        for h in ("bottom", "top"):
+            write(os.path.join(ASSETS, "models", "block", "%s_%s.json" % (t, h)),
+                  {"parent": "minecraft:block/cross", "textures": {"cross": block + "%s_%s" % (t, h)}})
+        write(os.path.join(ASSETS, "blockstates", t + ".json"), {"variants": {
+            "half=lower": {"model": block + t + "_bottom"}, "half=upper": {"model": block + t + "_top"}}})
+        write(os.path.join(ASSETS, "models", "item", t + ".json"),
+              {"parent": "minecraft:item/generated", "textures": {"layer0": block + t + "_top"}})
+        write(os.path.join(ASSETS, "items", t + ".json"), {"model": {"type": "minecraft:model", "model": "%s:item/%s" % (NS, t)}})
+    # what they drop (as the old mod's datagen had it): the dirt itself, the grass its dirt (itself with silk touch), the hydrangea
+    # itself, the oleander itself from its lower half; the withered grasses and ferns nothing
+    def table(name, pool):
+        write(os.path.join(DATA, NS, "loot_table", "blocks", name + ".json"),
+              {"type": "minecraft:block", "pools": [pool], "random_sequence": "%s:blocks/%s" % (NS, name)})
+    for name in ("withered_dirt", "hydrangea"):
+        table(name, {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "%s:%s" % (NS, name)}],
+                     "conditions": [{"condition": "minecraft:survives_explosion"}]})
+    table("withered_grass_block", {"rolls": 1, "entries": [{"type": "minecraft:alternatives", "children": [
+        {"type": "minecraft:item", "name": "%s:withered_grass_block" % NS, "condition": "minecraft:tool/can_silk_touch"},
+        {"type": "minecraft:item", "name": "%s:withered_dirt" % NS}]}],
+                                   "conditions": [{"condition": "minecraft:survives_explosion"}]})
+    table("oleander", {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "%s:oleander" % NS}],
+                       "condition": {"type": "minecraft:all_of", "terms": [
+                           {"type": "minecraft:match_block", "blocks": "%s:oleander" % NS, "state": {"half": "lower"}},
+                           {"type": "minecraft:survives_explosion"}]}})
+    tag(os.path.join(DATA, "minecraft", "tags", "block", "mineable", "shovel.json"), ["%s:%s" % (NS, g) for g in WITHERED_GROUND])
+    tag(os.path.join(DATA, "minecraft", "tags", "block", "dirt.json"), ["%s:%s" % (NS, g) for g in WITHERED_GROUND])
+
+
 def main(argv):
     if len(argv) != 1:
         print(__doc__)
@@ -398,6 +462,7 @@ def main(argv):
     sounds()
     structure(argv[0])
     tags()
+    withered(argv[0])
     print("wrote the Decaying Kingdom's, the Champion's Graves' and the Cathedral of Resurrection's files")
     return 0
 

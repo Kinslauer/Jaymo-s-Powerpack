@@ -105,5 +105,14 @@
   "block.jaymoskingdoms.blackstone_pedestal": "Blackstone Pedestal",
   "item.jaymoskingdoms.shard_of_uncertainty": "Shard of Uncertainty",
   "tooltip.jaymoskingdoms.shard_of_uncertainty": "It seems to perfectly fit in a certain pedestal...",
-  "subtitles.jaymoskingdoms.crit_hit": "Chaos strikes hard"
+  "subtitles.jaymoskingdoms.crit_hit": "Chaos strikes hard",
+  "block.jaymoskingdoms.withered_dirt": "Withered Dirt",
+  "block.jaymoskingdoms.withered_grass_block": "Withered Grass Block",
+  "block.jaymoskingdoms.withered_grass": "Withered Grass",
+  "block.jaymoskingdoms.withered_fern": "Withered Fern",
+  "block.jaymoskingdoms.withered_berry_bush": "Withered Berry Bush",
+  "block.jaymoskingdoms.hydrangea": "Hydrangea",
+  "block.jaymoskingdoms.withered_tall_grass": "Withered Tall Grass",
+  "block.jaymoskingdoms.withered_large_fern": "Withered Large Fern",
+  "block.jaymoskingdoms.oleander": "Oleander"
 }

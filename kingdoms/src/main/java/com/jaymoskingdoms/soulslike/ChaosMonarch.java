@@ -27,6 +27,7 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
@@ -36,7 +37,7 @@ import net.minecraft.world.level.storage.ValueOutput;
  * swirl of portal light; his moves ({@link ChaosMonarchGoal}) are a blink away (or, with nowhere to land, a blast that throws
  * back all round him), a four-blow staff chain, three rings of lightning, a stream of chaos skulls ({@link ChaosSkull}) and a
  * barrage of every kind of shot. The weaker he gets the quicker he moves. He hates the Decaying King on sight. Fire, lightning
- * and wither can't touch him; healing harms him and harm heals.
+ * and wither can't touch him; healing harms him and harm heals. The grass and dirt round him wither ({@link Withering}).
  */
 public class ChaosMonarch extends SoulsBoss implements GeoEntity {
 	static final double HEALTH = 450.0, ARMOR = 4.0, DAMAGE = 20.0, SPEED = 0.15, FOLLOW = 60.0;
@@ -133,6 +134,10 @@ public class ChaosMonarch extends SoulsBoss implements GeoEntity {
 			if (this.riseTicks >= RISE_TICKS) {
 				this.setMove(Move.IDLE);
 			}
+		}
+		// the ground withers round him (mob griefing on)
+		if (this.isAlive() && this.tickCount % Withering.EVERY == 0 && level.getGameRules().get(GameRules.MOB_GRIEFING)) {
+			Withering.spread(this, level, Withering.RANGE);
 		}
 	}
 

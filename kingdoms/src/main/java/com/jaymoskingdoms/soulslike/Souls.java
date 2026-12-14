@@ -32,11 +32,13 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.MagmaBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 
 /**
  * What we take from Marium's Soulslike Weaponry by MariumBacchus (CC0; see {@code licenses/soulslike-weaponry/NOTICE}),
@@ -62,6 +64,8 @@ import net.minecraft.world.level.material.MapColor;
  * ({@link Forlorn}) she calls up. The Chaos Orb ({@link ChaosOrb}), thrown, calls the twins down together.</li>
  * <li>The Monarch of Chaos ({@link ChaosMonarch}), called at a Blackstone Pedestal ({@link BlackstonePedestalBlock}) with the
  * Shard of Uncertainty the Wither leaves, with his chaos skulls ({@link ChaosSkull}).</li>
+ * <li>The withered ground the Monarch of Chaos leaves ({@link Withering}): withered dirt and grass, grass, ferns, berry
+ * bushes, hydrangeas and oleanders, turning back in the light.</li>
  * <li>The kingdom's stone: infused blackstone, its cracked kind, and crimson obsidian ({@link CrimsonObsidianBlock}).</li>
  * </ul>
  */
@@ -99,6 +103,8 @@ public final class Souls {
 	public static EntityType<ChaosMonarch> CHAOS_MONARCH;
 	public static Block INFUSED_BLACKSTONE, CRACKED_INFUSED_BLACKSTONE, CRIMSON_OBSIDIAN;
 	public static Block MOONSTONE_BLOCK, OLD_MOON_ALTAR, SOULFIRE_LAMP, SOULFIRE_STAIN, DEEPSLATE_VERGLAS_ORE, BLACKSTONE_PEDESTAL;
+	public static Block WITHERED_DIRT, WITHERED_GRASS_BLOCK, WITHERED_GRASS, WITHERED_FERN, WITHERED_BERRY_BUSH, HYDRANGEA, WITHERED_TALL_GRASS,
+		WITHERED_LARGE_FERN, OLEANDER;
 	public static Item LOST_SOUL, CHAOS_ORB_ITEM, SHARD_OF_UNCERTAINTY;
 	public static SoundEvent KING_IDLE, KING_HURT, KING_DEATH, DAWNBREAKER, DEMON_IDLE, DEMON_WALK, DEMON_HURT, DEMON_DEATH;
 	public static SoundEvent SWORD_HIT_SHIELD, POSTURE_BREAK, NIGHTFALL_SPAWN, MOONLIGHT_BIG, SHADE_IDLE, SHADE_HURT, SHADE_DEATH;
@@ -242,6 +248,24 @@ public final class Souls {
 			.sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops());
 		BLACKSTONE_PEDESTAL = block("blackstone_pedestal", BlackstonePedestalBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
 			.strength(20.0F, 400.0F).sound(SoundType.STONE).noOcclusion().requiresCorrectToolForDrops());
+		WITHERED_DIRT = block("withered_dirt", p -> new WitheredGroundBlock(p, Blocks.DIRT), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
+			.strength(0.3F).sound(SoundType.GRAVEL).randomTicks());
+		WITHERED_GRASS_BLOCK = block("withered_grass_block", p -> new WitheredGroundBlock(p, Blocks.GRASS_BLOCK), BlockBehaviour.Properties.of()
+			.mapColor(MapColor.COLOR_BLACK).strength(0.5F).sound(SoundType.GRAVEL).randomTicks());
+		WITHERED_GRASS = block("withered_grass", p -> new WitheredSmallPlantBlock(p, Blocks.SHORT_GRASS), plant(BlockBehaviour.OffsetType.XYZ));
+		WITHERED_FERN = block("withered_fern", p -> new WitheredSmallPlantBlock(p, Blocks.FERN), plant(BlockBehaviour.OffsetType.XYZ));
+		WITHERED_BERRY_BUSH = block("withered_berry_bush", p -> new WitheredSmallPlantBlock(p, Blocks.SWEET_BERRY_BUSH), plant(BlockBehaviour.OffsetType.NONE));
+		HYDRANGEA = block("hydrangea", p -> new WitheredSmallPlantBlock(p, null), plant(BlockBehaviour.OffsetType.XZ));
+		WITHERED_TALL_GRASS = block("withered_tall_grass", p -> new WitheredTallPlantBlock(p, Blocks.TALL_GRASS), plant(BlockBehaviour.OffsetType.XZ));
+		WITHERED_LARGE_FERN = block("withered_large_fern", p -> new WitheredTallPlantBlock(p, Blocks.LARGE_FERN), plant(BlockBehaviour.OffsetType.XZ));
+		OLEANDER = block("oleander", p -> new WitheredTallPlantBlock(p, null), plant(BlockBehaviour.OffsetType.XZ));
+		Item[] withered = {item(WITHERED_DIRT), item(WITHERED_GRASS_BLOCK), item(WITHERED_GRASS), item(WITHERED_FERN), item(WITHERED_BERRY_BUSH),
+			item(HYDRANGEA), item(WITHERED_TALL_GRASS), item(WITHERED_LARGE_FERN), item(OLEANDER)};
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output -> {
+			for (Item i : withered) {
+				output.accept(i);
+			}
+		});
 		Item infused = item(INFUSED_BLACKSTONE), cracked = item(CRACKED_INFUSED_BLACKSTONE), obsidian = item(CRIMSON_OBSIDIAN);
 		Item moonstone = item(MOONSTONE_BLOCK), altar = item(OLD_MOON_ALTAR), lamp = item(SOULFIRE_LAMP), stain = item(SOULFIRE_STAIN),
 			verglas = item(DEEPSLATE_VERGLAS_ORE), pedestal = item(BLACKSTONE_PEDESTAL);
@@ -322,6 +346,12 @@ public final class Souls {
 	private static <B extends Block> B block(String name, Function<BlockBehaviour.Properties, B> make, BlockBehaviour.Properties properties) {
 		ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, JaymosKingdoms.id(name));
 		return Registry.register(BuiltInRegistries.BLOCK, key, make.apply(properties.setId(key)));
+	}
+
+	/** A withered plant's properties: no collision, broken at a touch, set off its block's middle as given. */
+	private static BlockBehaviour.Properties plant(BlockBehaviour.OffsetType offset) {
+		return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).noCollision().instabreak().sound(SoundType.GRASS).offsetType(offset)
+			.pushReaction(PushReaction.DESTROY);
 	}
 
 	private static Item item(Block block) {

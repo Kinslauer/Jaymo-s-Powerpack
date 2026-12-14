@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "jaymoskingdoms:block/oleander_bottom"
+    },
+    "half=upper": {
+      "model": "jaymoskingdoms:block/oleander_top"
+    }
+  }
+}

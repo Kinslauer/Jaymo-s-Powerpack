@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "jaymoskingdoms:block/withered_grass_block",
+    "bottom": "jaymoskingdoms:block/withered_dirt",
+    "side": "jaymoskingdoms:block/withered_grass_block_side"
+  }
+}
