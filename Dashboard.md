@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-13 22:18). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-14 00:08). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -80,7 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3334 Overheard words show as dots till you make them out (Kingdoms, 2026-12-13)
 - [ ] #3332 Far worlds show their real land from deep space (Powers, 2026-12-13)
 - [ ] #3331 Home's real land in the Pale Moon's sky and on the star map (Powers, 2026-12-13)
-- …and 1479 older ones.
+- …and 1455 older ones.
 
 ## Health
 
@@ -88,4 +88,4 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 
 ## Last week
 
-[[Weekly/2026-W49|2026-W49]]
+[[Weekly/2026-W50|2026-W50]]
