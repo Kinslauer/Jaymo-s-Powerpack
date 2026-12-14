@@ -452,7 +452,18 @@ public final class Finishers {
 		/** Claws drawn across the throat from behind. */
 		S_CLAWS(28, new int[] {15}, Strike.SILENT),
 		/** Knuckles or a gauntlet: a hand on the shoulder, and one hammer blow behind the ear. */
-		S_KNUCKLES(26, new int[] {13}, Strike.SILENT);
+		S_KNUCKLES(26, new int[] {13}, Strike.SILENT),
+		// ---- the Killing Cleave's kills ({@link KillingCleave}, Kingdoms' Combat Arts perk): the heavy that killed carries
+		// straight on into one of these on the foe it has just laid out, one for each family of weapon. Kept last so no
+		// other kind's number moves -------------------------------------------------------------------------------------
+		/** Cleaved Through, a blade's: the follow-through turned into a high two-handed grip, point down, driven in, and ripped out sideways. */
+		K_BLADE(34, new int[] {13, 22}, Strike.STAB),
+		/** Felled, an axe's or a great weapon's: carried round over the shoulder from the swing, and one chop down through the neck. */
+		K_HEAVY(34, new int[] {18}, Strike.CUT),
+		/** Hammered Flat, a club's or anything blunt: brought down on the chest, heaved up again, and down on the head. */
+		K_BLUNT(38, new int[] {12, 25}, Strike.CRUSH),
+		/** Beaten Down, bare hands: dropped to a knee over them, two hammer fists, and both fists together on the last. */
+		K_FIST(38, new int[] {9, 15, 26}, Strike.CRUSH);
 
 		/** (0.15.148) The tick the whip's crack lands round the neck. */
 		public static final int WHIP_CRACK = 8;
@@ -529,6 +540,11 @@ public final class Finishers {
 		/** One of the drop attacks ({@link DropAttacks}): played astride one just landed on. */
 		public boolean drop() {
 			return this.name().startsWith("D_");
+		}
+
+		/** One of the Killing Cleave's kills ({@link KillingCleave}): played on the foe the cleave has just laid out. */
+		public boolean cleave() {
+			return this.name().startsWith("K_");
 		}
 
 		public static Kind of(int ordinal) {
@@ -752,6 +768,8 @@ public final class Finishers {
 		Prompts.register();
 		// landing on a foe from a height
 		DropAttacks.register();
+		// the Killing Cleave (Kingdoms' Combat Arts): a kill with it carries straight on into an execution
+		KillingCleave.register();
 		// (0.17.7) the hold is attack's: the client says when it's held on someone and when it's let go
 		PayloadTypeRegistry.serverboundPlay().register(Execute.TYPE, Execute.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Execute.TYPE, (payload, ctx) -> {
@@ -1766,6 +1784,34 @@ public final class Finishers {
 		}
 	}
 
+	/**
+	 * The Killing Cleave's kill ({@link KillingCleave}): {@code player}'s main hand's family's move ({@link #cleaveKind}) plays
+	 * at once on {@code body}, already laid out by the blow; its last beat is their death.
+	 */
+	static void cleave(ServerLevel level, ServerPlayer player, LivingEntity body) {
+		begin(level, player, body, cleaveKind(player));
+	}
+
+	/**
+	 * Which of the Killing Cleave's kills {@code player}'s main hand makes: bare hands (or fist gear) {@link Kind#K_FIST},
+	 * an axe or a greatsword {@link Kind#K_HEAVY}, any other blade {@link Kind#K_BLADE}, and anything else (a club, a staff,
+	 * a flail, a tool) {@link Kind#K_BLUNT}.
+	 */
+	public static Kind cleaveKind(Player player) {
+		ItemStack stack = player.getMainHandItem();
+		if (stack.isEmpty()) {
+			return com.jaymospowers.implant.SpringBlades.out(player) ? Kind.K_BLADE : Kind.K_FIST;
+		}
+		if (com.jaymospowers.boxing.BoxingGear.isGear(stack)) {
+			return Kind.K_FIST;
+		}
+		return switch (kind(stack)) {
+			case AXE, GREATSWORD -> Kind.K_HEAVY;
+			case SWORD, DAGGER, SPEAR, POLEARM -> Kind.K_BLADE;
+			default -> stack.is(ItemTags.AXES) ? Kind.K_HEAVY : sword(stack) ? Kind.K_BLADE : Kind.K_BLUNT;
+		};
+	}
+
 	/** {@code player}'s rank of a Kingdoms perk by key (0 without Kingdoms). */
 	static int perkRank(Player player, String key) {
 		if (KINGDOMS_RANK == null) {
@@ -2268,7 +2314,7 @@ public final class Finishers {
 		if (bossBlow(level, player, body)) {
 			return;
 		}
-		if ((kind == Kind.AXE || StealthMoves.beheads(kind)) && Dismember.canLoseParts(body)) {
+		if ((kind == Kind.AXE || kind == Kind.K_HEAVY || StealthMoves.beheads(kind)) && Dismember.canLoseParts(body)) {
 			// the head comes off first (Kitchen's corpse goes without it)
 			Dismember.sever(body, Dismember.HEAD, player);
 		}
@@ -2378,7 +2424,8 @@ public final class Finishers {
 			case FIST, S_SNAP, SL_SNAP, S_CLAWS, S_KNUCKLES, S_BARRED -> SoundEvents.ARMOR_EQUIP_LEATHER.value();
 			case S_GARROTTE -> SoundEvents.ARMOR_EQUIP_CHAIN.value();
 			case S_BOLT -> SoundEvents.CROSSBOW_LOADING_END.value();
-			case BLUNT, STAFF, SLAM, FLAIL, SMASH -> SoundEvents.ARMOR_EQUIP_CHAIN.value();
+			case BLUNT, STAFF, SLAM, FLAIL, SMASH, K_BLUNT -> SoundEvents.ARMOR_EQUIP_CHAIN.value();
+			case K_FIST -> SoundEvents.ARMOR_EQUIP_LEATHER.value();
 			case ROCK -> SoundEvents.STONE_HIT;
 			case STOMP, HEAD_SMASH -> SoundEvents.ZOMBIE_AMBIENT;
 			case WHIP -> SoundEvents.FISHING_BOBBER_THROW;

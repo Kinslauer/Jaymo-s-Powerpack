@@ -56,6 +56,9 @@ import net.minecraft.world.phys.Vec3;
  * {@code Y} alone if it's the only one you know: foes round you are cowed, you and your friends emboldened).
  * <li>Bladestorm: every {@link #BLADESTORM_LINK}th link, you whirl and strike every foe round you.
  * <li>(0.7.3) Shield Throw on {@code Y} with a shield in hand ({@link ShieldThrow}).
+ * <li>Killing Cleave (under Charge): every charged heavy is the cleave, and its kill goes straight into an execution. It's
+ * all Jaymo's Powers' ({@code core.finisher.KillingCleave} reads the rank by key); Kingdoms only says who is raging for
+ * its second blow ({@link BruteRage#raging}).
  * </ul>
  *
  * <p>Area blows (Cleave, Earthsplitter, Bladestorm, War Cry, Charge) only ever touch foes: monsters, and whatever is

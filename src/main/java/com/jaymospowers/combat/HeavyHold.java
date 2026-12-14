@@ -86,6 +86,12 @@ public final class HeavyHold {
 		return Math.max(SLOWEST, hold.at(age + 1.0F) - hold.at(age));
 	}
 
+	/** Whether {@code who}'s heavy was held to the very end of its wind-up ({@link #CREEP}) before it was let go. */
+	public static boolean fullyWound(Entity who) {
+		Hold hold = who.getAttached(HOLD);
+		return hold != null && hold.released >= 0L && hold.released - hold.start >= CATCH + CREEP;
+	}
+
 	/** How far into its motion {@code who}'s held swing is (ticks of that motion), or null with none. */
 	public static @Nullable Float at(Entity who) {
 		Hold hold = who.getAttached(HOLD);
