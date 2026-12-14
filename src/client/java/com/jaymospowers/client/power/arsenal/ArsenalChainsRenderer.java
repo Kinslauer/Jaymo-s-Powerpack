@@ -1,33 +1,25 @@
 package com.jaymospowers.client.power.arsenal;
 
+import com.jaymospowers.client.armory.ChainStrips;
 import com.jaymospowers.power.arsenal.ArsenalChains;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
 
 /**
  * Draws Rift Chains for everyone in view: three small rifts around the bound creature with chains shooting out of them
  * onto it; once it's yanked, the rifts close and one chain runs from the caster's hand to it.
  */
 final class ArsenalChainsRenderer {
-	private static final ItemStackRenderState ITEM = new ItemStackRenderState();
-	/** Built on first draw: an ItemStack made while the class loads can crash 26.3 before item components are bound. */
-	private static ItemStack chain;
-	/** One link every this many blocks, drawn at this scale (an item sprite is half a block across, fixed). */
-	private static final double LINK = 0.33;
-	private static final float LINK_SCALE = 0.66F;
+	private static final Identifier CHAIN_TEXTURE = Identifier.withDefaultNamespace("textures/block/iron_chain.png");
+	/** One run of the iron chain texture over this length (its strips 3 px of 16 of that wide): links a little bigger than a chain block's. */
+	private static final double TILE = 1.1;
 	private static final double RIFT_RADIUS = 0.42;
 	private static final float RIFT_OPEN = 3.0F, RIFT_CLOSE = 5.0F;
 
@@ -50,7 +42,7 @@ final class ArsenalChainsRenderer {
 					Vec3 hand = ArsenalArmPose.handPos(owner, partialTick);
 					float t = level.getGameTime() - anchor.start() + partialTick;
 					float open = Mth.clamp(t / RIFT_OPEN, 0.0F, 1.0F);
-					chain(context, minecraft, hand, to, camera, 0.0F);
+					chain(context, hand, to, camera);
 					Vec3 normal = hand.subtract(to);
 					if (normal.lengthSqr() > 1.0E-4) {
 						normal = normal.normalize();
@@ -74,13 +66,13 @@ final class ArsenalChainsRenderer {
 				float reach = Mth.clamp(t / ArsenalChains.SHOOT, 0.0F, 1.0F);
 				for (int i = 0; i < 3; i++) {
 					Vec3 rift = chained.rift(i, entity.getBbHeight());
-					chain(context, minecraft, rift, rift.lerp(body, reach), camera, i * 7.0F);
+					chain(context, rift, rift.lerp(body, reach), camera);
 				}
 			} else {
 				float since = level.getGameTime() - chained.yank() + partialTick;
 				open = 1.0F - Mth.clamp(since / RIFT_CLOSE, 0.0F, 1.0F);
 				if (level.getEntity(chained.owner()) instanceof Player owner) {
-					chain(context, minecraft, ArsenalArmPose.handPos(owner, partialTick), body, camera, 0.0F);
+					chain(context, ArsenalArmPose.handPos(owner, partialTick), body, camera);
 				}
 			}
 			if (open > 0.01F) {
@@ -97,27 +89,18 @@ final class ArsenalChainsRenderer {
 		}
 	}
 
-	/** A chain of links from {@code from} to {@code to}, each turned a quarter from the last, like real links. */
-	private static void chain(LevelRenderContext context, Minecraft minecraft, Vec3 from, Vec3 to, Vec3 camera, float twist) {
-		Vec3 span = to.subtract(from);
-		double length = span.length();
-		if (length < 0.05) {
+	/**
+	 * A chain from {@code from} to {@code to}, drawn taut (the rifts shoot it, the yank pulls it) as two crossed strips of
+	 * the iron chain ({@link ChainStrips}, after Connectible Chains), glowing: one piece of geometry for the whole chain
+	 * instead of an item sprite every third of a block.
+	 */
+	private static void chain(LevelRenderContext context, Vec3 from, Vec3 to, Vec3 camera) {
+		if (to.distanceToSqr(from) < 0.05 * 0.05) {
 			return;
 		}
-		Vec3 dir = span.scale(1.0 / length);
-		Quaternionf along = new Quaternionf().rotationTo(0.0F, 1.0F, 0.0F, (float) dir.x, (float) dir.y, (float) dir.z);
-		minecraft.getItemModelResolver().updateForTopItem(ITEM, chain == null ? (chain = new ItemStack(Items.IRON_CHAIN)) : chain, ItemDisplayContext.FIXED, minecraft.level, null, 0);
-		PoseStack poseStack = context.poseStack();
-		int links = Math.max(1, (int) Math.ceil(length / LINK));
-		for (int i = 0; i < links; i++) {
-			Vec3 at = from.add(dir.scale(Math.min(length, (i + 0.5) * LINK))).subtract(camera);
-			poseStack.pushPose();
-			poseStack.translate(at.x, at.y, at.z);
-			poseStack.rotate(along);
-			poseStack.rotateDegrees(Axis.YP, twist + (i % 2 == 0 ? 0.0F : 90.0F));
-			poseStack.scale(LINK_SCALE, LINK_SCALE, LINK_SCALE);
-			ITEM.submit(poseStack, context.submitNodeCollector(), RiftPortals.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
-			poseStack.popPose();
-		}
+		Vec3[] line = {from.subtract(camera), to.subtract(camera)};
+		int[] light = {RiftPortals.FULL_BRIGHT, RiftPortals.FULL_BRIGHT};
+		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.entityCutout(CHAIN_TEXTURE),
+			(pose, buffer) -> ChainStrips.draw(buffer, pose, line, light, TILE));
 	}
 }
