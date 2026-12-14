@@ -57,6 +57,12 @@ public final class KitchenBlood {
 				bodyBlood = null;
 			}
 		}
+		if (com.jaymoskitchen.blood.Splatter.ON) {
+			// no Powers: Kitchen's own drops, which land and stain
+			com.jaymoskitchen.blood.Splatter.send(level, body instanceof com.jaymoskitchen.corpse.CorpseEntity corpse && corpse.sourceType() != null
+				? kind(corpse.sourceType()) : kind(body.getType()), x, y, z, count, dx, dy, dz, speed);
+			return;
+		}
 		send(level, x, y, z, count, dx, dy, dz, speed);
 	}
 
@@ -120,7 +126,7 @@ public final class KitchenBlood {
 	 * What a kind of body bleeds without Jaymo's Powers to say, matching Powers' {@code BladeBlood.color}: a creeper's
 	 * green, an enderman's purple, a slime's green, a magma cube's orange, nothing from bones and golems; red otherwise.
 	 */
-	private static int kind(net.minecraft.world.entity.EntityType<?> type) {
+	public static int kind(net.minecraft.world.entity.EntityType<?> type) {
 		return switch (BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath()) {
 			case "creeper" -> 0x4FA13A;
 			case "enderman" -> 0x800D80;
@@ -131,8 +137,12 @@ public final class KitchenBlood {
 		};
 	}
 
-	/** Sends {@code count} of it at {@code x, y, z} as {@code sendParticles} would (nothing without Powers). */
+	/** Sends {@code count} of it at {@code x, y, z} as {@code sendParticles} would (Kitchen's own drops without Powers). */
 	public static void send(ServerLevel level, double x, double y, double z, int count, double dx, double dy, double dz, double speed) {
+		if (com.jaymoskitchen.blood.Splatter.ON) {
+			com.jaymoskitchen.blood.Splatter.send(level, RED, x, y, z, count, dx, dy, dz, speed);
+			return;
+		}
 		ParticleOptions blood = red();
 		if (blood != null) {
 			level.sendParticles(blood, x, y, z, count, dx, dy, dz, speed);
