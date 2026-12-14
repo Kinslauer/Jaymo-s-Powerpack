@@ -36,6 +36,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.MagmaBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -71,6 +73,8 @@ import net.minecraft.world.level.material.PushReaction;
  * up, with their frost ({@link Frost}).</li>
  * <li>The Invading Forlorn ({@link EvilForlorn}), glowing red as it hunts players through the Nether, and the Soulmass
  * ({@link Soulmass}), that the Soul Reaper calls up.</li>
+ * <li>The Corrupt Altar ({@code worldgen/structure/corrupt_altar}), a ruined quartz court on the plains and savannas round an
+ * Old Moon Altar, and the moonstone and verglas ores in the Overworld's stone.</li>
  * <li>The withered ground the Monarch of Chaos leaves ({@link Withering}): withered dirt and grass, grass, ferns, berry
  * bushes, hydrangeas and oleanders, turning back in the light.</li>
  * <li>The kingdom's stone: infused blackstone, its cracked kind, and crimson obsidian ({@link CrimsonObsidianBlock}).</li>
@@ -118,6 +122,7 @@ public final class Souls {
 	public static EntityType<Soulmass> SOULMASS;
 	public static Block INFUSED_BLACKSTONE, CRACKED_INFUSED_BLACKSTONE, CRIMSON_OBSIDIAN;
 	public static Block MOONSTONE_BLOCK, OLD_MOON_ALTAR, SOULFIRE_LAMP, SOULFIRE_STAIN, DEEPSLATE_VERGLAS_ORE, BLACKSTONE_PEDESTAL;
+	public static Block MOONSTONE_ORE, DEEPSLATE_MOONSTONE_ORE, VERGLAS_ORE;
 	public static Block WITHERED_DIRT, WITHERED_GRASS_BLOCK, WITHERED_GRASS, WITHERED_FERN, WITHERED_BERRY_BUSH, HYDRANGEA, WITHERED_TALL_GRASS,
 		WITHERED_LARGE_FERN, OLEANDER;
 	public static Item LOST_SOUL, CHAOS_ORB_ITEM, SHARD_OF_UNCERTAINTY;
@@ -290,6 +295,13 @@ public final class Souls {
 		// (its verglas, a Powers weapon metal, comes with Soulslike's weapons; till then it drops itself and gives no experience)
 		DEEPSLATE_VERGLAS_ORE = block("deepslate_verglas_ore", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F)
 			.sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops());
+		// (the same for its moonstone and the stone's verglas: they drop themselves till Powers brings the metals; moonstone glows)
+		MOONSTONE_ORE = block("moonstone_ore", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM)
+			.strength(3.0F, 3.0F).sound(SoundType.STONE).lightLevel(state -> 9).requiresCorrectToolForDrops());
+		DEEPSLATE_MOONSTONE_ORE = block("deepslate_moonstone_ore", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE)
+			.instrument(NoteBlockInstrument.BASEDRUM).strength(4.5F, 3.0F).sound(SoundType.DEEPSLATE).lightLevel(state -> 9).requiresCorrectToolForDrops());
+		VERGLAS_ORE = block("verglas_ore", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM)
+			.strength(3.0F, 3.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
 		BLACKSTONE_PEDESTAL = block("blackstone_pedestal", BlackstonePedestalBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
 			.strength(20.0F, 400.0F).sound(SoundType.STONE).noOcclusion().requiresCorrectToolForDrops());
 		WITHERED_DIRT = block("withered_dirt", p -> new WitheredGroundBlock(p, Blocks.DIRT), BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
@@ -313,6 +325,17 @@ public final class Souls {
 		Item infused = item(INFUSED_BLACKSTONE), cracked = item(CRACKED_INFUSED_BLACKSTONE), obsidian = item(CRIMSON_OBSIDIAN);
 		Item moonstone = item(MOONSTONE_BLOCK), altar = item(OLD_MOON_ALTAR), lamp = item(SOULFIRE_LAMP), stain = item(SOULFIRE_STAIN),
 			verglas = item(DEEPSLATE_VERGLAS_ORE), pedestal = item(BLACKSTONE_PEDESTAL);
+		Item[] ores = {item(MOONSTONE_ORE), item(DEEPSLATE_MOONSTONE_ORE), item(VERGLAS_ORE)};
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output -> {
+			for (Item i : ores) {
+				output.accept(i);
+			}
+		});
+		// their veins through the Overworld's stone and deepslate (worldgen/placed_feature/moonstone_ore and verglas_ore)
+		for (String ore : new String[] {"moonstone_ore", "verglas_ore"}) {
+			BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), GenerationStep.Decoration.UNDERGROUND_ORES,
+				ResourceKey.create(Registries.PLACED_FEATURE, JaymosKingdoms.id(ore)));
+		}
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(output -> {
 			output.accept(infused);
 			output.accept(cracked);

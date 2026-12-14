@@ -136,5 +136,8 @@
   "item.jaymoskingdoms.evil_forlorn_spawn_egg": "Invading Forlorn Spawn Egg",
   "entity.jaymoskingdoms.soulmass": "Soulmass",
   "item.jaymoskingdoms.soulmass_spawn_egg": "Soulmass Spawn Egg",
-  "subtitles.jaymoskingdoms.soulmass_idle": "Distant screams"
+  "subtitles.jaymoskingdoms.soulmass_idle": "Distant screams",
+  "block.jaymoskingdoms.moonstone_ore": "Moonstone Ore",
+  "block.jaymoskingdoms.deepslate_moonstone_ore": "Deepslate Moonstone Ore",
+  "block.jaymoskingdoms.verglas_ore": "Verglas Ore"
 }
