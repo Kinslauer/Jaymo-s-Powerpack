@@ -62,6 +62,10 @@ final class FieryAnimations {
 		});
 	}
 
+	private static boolean readyPose(FieryCombatClient.@Nullable Clip clip) {
+		return clip != null && (clip.group().equals("stance") || clip.group().equals("guard") || clip.group().equals("recover"));
+	}
+
 	private static void tick(Minecraft minecraft) {
 		if (minecraft.level == null) {
 			return;
@@ -85,12 +89,17 @@ final class FieryAnimations {
 			layer.speed.speed = clip == null ? 1.0F : clip.speed();
 			layer.mirror.enabled = clip != null && clip.mirror();
 			layer.forceAnimationReset();
-			if (previous != null && previous.fade() > 0 && animation != null) {
+			int fade = previous == null ? 0 : previous.fade();
+			if (fade == 0 && readyPose(previous) && readyPose(clip)) {
+				// Raise a guard promptly. Give walking, idle and recovery a longer blend.
+				fade = clip.group().equals("guard") ? 2 : 3;
+			}
+			if (fade > 0 && animation != null) {
 				// Fiery's 0.2 s blend out belongs to the finishing parry, not to the stance replacing it.
 				// (a fade in from where the last clip left the body, which the library drops once it's done. A fade out was
 				// never dropped: it stayed on the layer and, once it ran past the new clip's length, hid that clip and every
 				// one after it, so the stance and swings stopped showing after a swing or two)
-				layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(previous.fade(), EasingType.LINEAR), animation);
+				layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(fade, EasingType.EASE_IN_OUT_SINE), animation);
 			} else {
 				layer.stopTriggeredAnimation();
 				layer.stop();

@@ -5,6 +5,7 @@
 	"client": [
 		"AnimStateMixin", "ClientCombatMixin", "CombatHudMixin",
 		"CombatAnimMixin",
+		"FirstPersonArmsMixin",
 		"HitFeelMixin",
 		"HitFxMixin",
 		"PlayerPoserMixin"
