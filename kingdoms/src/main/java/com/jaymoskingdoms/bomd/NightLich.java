@@ -167,7 +167,7 @@ public final class NightLich extends BomdBoss {
 	}
 
 	@Override
-	public boolean canBeCollidedWith(@org.jspecify.annotations.Nullable net.minecraft.world.entity.Entity other) {
+	public boolean canBeCollidedWith(net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity other) {
 		return this.collides && super.canBeCollidedWith(other);
 	}
 

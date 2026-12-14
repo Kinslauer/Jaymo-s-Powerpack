@@ -1,7 +1,6 @@
 package com.jaymoskingdoms.bomd;
 
 import com.jaymoskingdoms.Fx;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -20,17 +19,11 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
  * fourth is lit, the altars crumble and the Night Lich comes. Unbreakable; gives a comparator full strength when lit.
  */
 public final class LichAltarBlock extends Block {
-	public static final MapCodec<LichAltarBlock> CODEC = simpleCodec(LichAltarBlock::new);
 	public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
 	public LichAltarBlock(BlockBehaviour.Properties properties) {
 		super(properties);
 		this.registerDefaultState(this.stateDefinition.any().setValue(LIT, false));
-	}
-
-	@Override
-	protected MapCodec<? extends Block> codec() {
-		return CODEC;
 	}
 
 	@Override

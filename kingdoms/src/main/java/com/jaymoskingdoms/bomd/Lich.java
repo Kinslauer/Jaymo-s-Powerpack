@@ -63,7 +63,7 @@ public final class Lich {
 		SOUL_STAR = Bomd.item("soul_star", SoulStarItem::new, new Item.Properties());
 		ANCIENT_ANIMA = Bomd.item("ancient_anima", Item::new, new Item.Properties().rarity(Rarity.RARE));
 		ALTAR = Bomd.block("chiseled_stone_altar", LichAltarBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
-			.strength(-1.0F, 3600000.0F).noLootTable().sound(SoundType.STONE).pushReaction(PushReaction.BLOCK)
+			.strength(-1.0F, 3600000.0F).noLootTable().sound(SoundType.STONE).pushReaction(PushReaction.IMMOVEABLE)
 			.lightLevel(state -> state.getValue(LichAltarBlock.LIT) ? 11 : 0));
 		Item altar = Bomd.blockItem(ALTAR);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> {
