@@ -4650,3 +4650,10 @@ Not tested in game: how the swapped legs look on each clip, and how fast a step 
 
 - New `edge` HUD zone (right edge of the screen, middle), kept the same as Powers' and Kingdoms' copies, for the move-learning rings.
 - Built by the PR checks; not played.
+
+## 0.9.19 (2026-12-14): Heavy swings and perfect dodges in Vanilla+ (#3436)
+
+- Heavy attacks grunt on release and the first-person view follows the swing. Light swings have a short breath cue (AttackTells, CombatMode, HitWeightClient).
+- Evade a hit in the first two ticks of a dodge to hear a rush of air. Strike that attacker within 12 ticks for a 15% damage bonus on one melee hit (Dodge, Guard).
+- Fighters slump as their posture weakens and move more smoothly between walking, guarding and recovery (StaggerPose, FieryAnimations).
+- Built locally. Camera movement, audio balance and timing still need in-game testing.

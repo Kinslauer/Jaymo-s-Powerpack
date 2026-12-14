@@ -15493,3 +15493,11 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - RigMenuScreen hides unavailable abilities and empty groups. KeyGuide hides controls that need missing equipment.
 - Shift + grave hides or restores the top-left controls (PowerControls). Ctrl + grave takes off the backpack on the default binding.
 - Built locally and checked shortcut handling with simulated input. In-game testing remains outstanding.
+
+## 0.34.69 (2026-12-14): Heavy swings, clearer first-person guards and perfect dodges (#3436)
+
+- Heavy attacks grunt as you release them. The view follows the swing and settles after contact. Light swings sound breathier when you're tired (AttackTells, ComboClashCompat, HitWeightClient).
+- Your bare fists sit lower and farther apart. Combo Clash skips its extra skin layer when First-person Model shows your arms (ParryPose, FirstPersonArmsMixin).
+- Evade a hit in the first two ticks of a dodge to hear a rush of air. Strike that attacker within 12 ticks for a 15% damage bonus on one melee hit (Dodge, Guard).
+- Fighters slump as their posture weakens and move more smoothly between walking, guarding and recovery (StaggerPose, FieryAnimations).
+- Built locally. Camera framing, audio balance and timing still need in-game testing.
