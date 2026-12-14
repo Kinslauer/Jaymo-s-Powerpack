@@ -10,6 +10,7 @@ import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.animatable.GeoEntity;
 import com.jaymoskingdoms.soulslike.DarkSorcerer;
 import com.jaymoskingdoms.soulslike.BlackflameExplosion;
+import com.jaymoskingdoms.soulslike.ChaosMonarch;
 import com.jaymoskingdoms.soulslike.ChaosOrb;
 import com.jaymoskingdoms.soulslike.DayStalker;
 import com.jaymoskingdoms.soulslike.Eruption;
@@ -61,7 +62,7 @@ import org.jspecify.annotations.Nullable;
  * grow with their size, and his sunlight blades are moonlight's, turned about their flight as he threw them. The Night Prowler is
  * see-through too; her Familiar Ghosts are see-through bodies and her Forlorn plain ones; her blackflame bursts glow as wide as
  * they burn, her edges stand three times their model's size, and her skulls and the Chaos Orb are their own small models. Her
- * waves, fog, snakes and spirals are only particles, so nothing draws them.
+ * waves, fog, snakes and spirals are only particles, so nothing draws them. The Monarch of Chaos is his own model; his skulls are the Wither's.
  */
 public final class SoulsClient {
 	private SoulsClient() {
@@ -99,6 +100,19 @@ public final class SoulsClient {
 		EntityRenderers.register(Souls.FOG, NoopRenderer::new);
 		EntityRenderers.register(Souls.BLACKFLAME_SNAKE, NoopRenderer::new);
 		EntityRenderers.register(Souls.DEATH_SPIRAL, NoopRenderer::new);
+		EntityRenderers.register(Souls.CHAOS_MONARCH, MonarchRenderer::new);
+	}
+
+	/** The Monarch of Chaos, falling by his own death animation. */
+	static final class MonarchRenderer extends InhabitantRenderer<ChaosMonarch> {
+		MonarchRenderer(EntityRendererProvider.Context context) {
+			super(context, "chaos_monarch", 1.0F, 0.7F, null);
+		}
+
+		@Override
+		protected float getDeathMaxRotation(GeoRenderState state) {
+			return 0.0F;
+		}
 	}
 
 	/** The Night Prowler: see-through, falling by her own death animation. */

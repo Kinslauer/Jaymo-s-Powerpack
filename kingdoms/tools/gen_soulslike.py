@@ -3,8 +3,8 @@
 Marium's Soulslike Weaponry by MariumBacchus is CC0 (see kingdoms/src/main/resources/licenses/soulslike-weaponry/NOTICE).
 From a checkout of its source (github.com/mariumbacchus/Soulslike-Weaponry, the 1.21.1 Fabric branch) this copies the
 Decaying King's, the Withered Demon's, the Old Champion's, the Frenzied Shade's, the Returning Knight's, the Day Stalker's and
-his Warmth's, the Night Prowler's and her darkness's, the Chaos Orb's, the shadow orb's, the moonlight and sunlight blades' and the Day Stalker's fire's models, the Remnant's, the Dark Sorcerer's, the Familiar Ghost's and the Forlorn's skins, animations, skins and sounds, the kingdom's three
-blocks' textures, the cathedral's blocks' (the Old Moon Altar's model too) and the Lost Soul's, and the Decaying Kingdom's,
+his Warmth's, the Night Prowler's and her darkness's, the Monarch of Chaos's, the Chaos Orb's, the shadow orb's, the moonlight and sunlight blades' and the Day Stalker's fire's models, the Remnant's, the Dark Sorcerer's, the Familiar Ghost's and the Forlorn's skins, animations, skins and sounds, the kingdom's three
+blocks' textures, the cathedral's blocks' (the Old Moon Altar's model too), the Blackstone Pedestal's (its model too), the Lost Soul's and the Shard of Uncertainty's, and the Decaying Kingdom's,
 the Champion's Graves' and the Cathedral of Resurrection's structures (their blocks, bosses and chest tables renamed into
 jaymoskingdoms:, each boss's saved data cut to what a placed mob needs). Then it writes the blockstates, models, item
 definitions, spawn eggs (vanilla_egg.py), sound entries, structure json, tags and loot tables (the cathedral's chests as the
@@ -34,7 +34,7 @@ BLOCKS = ("infused_blackstone", "cracked_infused_blackstone", "crimson_obsidian"
 # (theirs, ours)
 MOBS = (("accursed_lord", "decaying_king"), ("withered_demon", "withered_demon"), ("draugr_boss", "old_champion"),
         ("night_shade", "frenzied_shade"), ("returning_knight", "returning_knight"), ("day_stalker", "day_stalker"), ("warmth_entity", "warmth"),
-        ("night_prowler", "night_prowler"))
+        ("night_prowler", "night_prowler"), ("chaos_monarch", "chaos_monarch"))
 # the Day Stalker's fire: (their model and animations, their skin, ours); no animations where there's none
 FIRE = (("holy_moonlight_pillar", "flame_pillar", "flame_pillar"), ("molten_metal", "molten_metal", "molten_metal"),
         ("growing_fireball", "growing_fireball", "sun_fireball"), ("holy_moonlight_pillar", "blackflame_explosion_entity", "blackflame_explosion"),
@@ -67,7 +67,8 @@ SOUNDS = (("decaying_king_idle", "decaying_king_idle"), ("decaying_king_hurt", "
           ("hard_boss_death_short", "hard_boss_death_short"), ("hard_boss_spawn", "hard_boss_spawn"), ("night_prowler_scream", "night_prowler_scream"),
           ("overheat_charge", "overheat_charge"), ("warmth_buff", "warmth_buff"), ("warmth_die", "warmth_die"),
           ("scythe_swipe", "scythe_swipe"), ("night_skull_die1", "night_skull_die"), ("night_skull_die2", "night_skull_die_2"),
-          ("partner_dies", "partner_dies"), ("darkness_rise", "darkness_rise"), ("trinity", "trinity"), ("engulf", "engulf"))
+          ("partner_dies", "partner_dies"), ("darkness_rise", "darkness_rise"), ("trinity", "trinity"), ("engulf", "engulf"),
+          ("crit_hit", "crit_hit"))
 # sounds that are another's second take, played at random with it: (the second, the first)
 TAKES = {"night_skull_die_2": "night_skull_die"}
 # spawn eggs: (body, spots)
@@ -76,7 +77,7 @@ EGGS = {"decaying_king": ((58, 40, 40), (232, 96, 32)), "withered_demon": ((44, 
         "returning_knight": ((34, 89, 88), (100, 5, 102)), "remnant": ((98, 99, 99), (0, 255, 234)), "dark_sorcerer": ((0, 0, 0), (39, 64, 55)),
         "day_stalker": ((33, 33, 33), (255, 128, 0)), "warmth": ((219, 135, 0), (255, 247, 235)),
         "night_prowler": ((0x34, 0x53, 0x85), (0xff, 0x17, 0x7c)), "soul_reaper_ghost": ((0xcd, 0xb0, 0xd6), (0xc9, 0x6c, 0xe6)),
-        "forlorn": ((0x4a, 0x27, 0x44), (0x57, 0x01, 0x08))}
+        "forlorn": ((0x4a, 0x27, 0x44), (0x57, 0x01, 0x08)), "chaos_monarch": ((0x42, 0x00, 0x5c), (0, 0, 0))}
 # the king's saved data kept in the structure (the rest is the old mod's and the game's defaults)
 KEEP = ("id", "Pos", "Rotation", "Motion", "PersistenceRequired")
 
@@ -136,17 +137,20 @@ def art(theirs):
     for b in BLOCKS:
         for ext in (".png", ".png.mcmeta"):
             copy(os.path.join(a, "textures", "block", b + ext), os.path.join(ASSETS, "textures", "block", b + ext))
-    for old, new in CATHEDRAL + (("soul_lamp", "soulfire_lamp"), ("soul_lamp_on", "soulfire_lamp_on"), ("altar_texture", "old_moon_altar")):
+    for old, new in CATHEDRAL + (("soul_lamp", "soulfire_lamp"), ("soul_lamp_on", "soulfire_lamp_on"), ("altar_texture", "old_moon_altar"),
+                     ("blackstone_pedestal", "blackstone_pedestal")):
         for ext in (".png", ".png.mcmeta"):
             if os.path.exists(os.path.join(a, "textures", "block", old + ext)):
                 copy(os.path.join(a, "textures", "block", old + ext), os.path.join(ASSETS, "textures", "block", new + ext))
-    for icon in ("lost_soul", "chaos_orb"):
+    for icon in ICONS:
         for ext in (".png", ".png.mcmeta"):
             copy(os.path.join(a, "textures", "item", icon + ext), os.path.join(ASSETS, "textures", "item", icon + ext))
     # the two with more shades than the Reason look allows (docs/Vanilla-Style.md), cut down to it
     for path, shades in ((os.path.join(ASSETS, "textures", "block", "moonstone_block.png"), BLOCK_SHADES),
                          (os.path.join(ASSETS, "textures", "item", "lost_soul.png"), ICON_SHADES),
-                         (os.path.join(ASSETS, "textures", "item", "chaos_orb.png"), ICON_SHADES)):
+                         (os.path.join(ASSETS, "textures", "item", "chaos_orb.png"), ICON_SHADES),
+                         (os.path.join(ASSETS, "textures", "item", "shard_of_uncertainty.png"), ICON_SHADES),
+                         (os.path.join(ASSETS, "textures", "block", "blackstone_pedestal.png"), BLOCK_SHADES)):
         few(path, shades)
     # the altar's model, its texture ours (Blockbench's own notes left out)
     with open(os.path.join(a, "models", "block", "altar_block.json"), encoding="utf-8") as f:
@@ -157,8 +161,19 @@ def art(theirs):
         e.pop("color", None)
     altar["textures"] = {"0": "%s:block/old_moon_altar" % NS, "particle": "%s:block/old_moon_altar" % NS}
     write(os.path.join(ASSETS, "models", "block", "old_moon_altar.json"), altar)
+    # the Blackstone Pedestal's model the same way
+    with open(os.path.join(a, "models", "block", "blackstone_pedestal.json"), encoding="utf-8") as f:
+        pedestal = json.load(f)
+    pedestal.pop("credit", None)
+    pedestal.pop("groups", None)
+    for e in pedestal["elements"]:
+        e.pop("color", None)
+    pedestal["textures"] = {"0": "%s:block/blackstone_pedestal" % NS, "particle": "%s:block/blackstone_pedestal" % NS}
+    write(os.path.join(ASSETS, "models", "block", "blackstone_pedestal.json"), pedestal)
 
 
+# the items drawn from their own icons
+ICONS = ("lost_soul", "chaos_orb", "shard_of_uncertainty")
 # the most shades a block face and an item icon keep (vanilla stays under 80 and 36)
 BLOCK_SHADES = 64
 ICON_SHADES = 32
@@ -196,23 +211,28 @@ def blocks():
         "lit=false": {"model": "%s:block/soulfire_lamp" % NS}, "lit=true": {"model": "%s:block/soulfire_lamp_on" % NS}}})
     for m in ("soulfire_lamp", "soulfire_lamp_on"):
         write(os.path.join(ASSETS, "models", "block", m + ".json"), {"parent": "minecraft:block/cube_all", "textures": {"all": "%s:block/%s" % (NS, m)}})
-    for b in cube + ["old_moon_altar", "soulfire_lamp"]:
+    write(os.path.join(ASSETS, "blockstates", "blackstone_pedestal.json"), {"variants": {"": {"model": "%s:block/blackstone_pedestal" % NS}}})
+    for b in cube + ["old_moon_altar", "soulfire_lamp", "blackstone_pedestal"]:
         write(os.path.join(ASSETS, "items", b + ".json"), {"model": {"type": "minecraft:model", "model": "%s:block/%s" % (NS, b)}})
         write(os.path.join(DATA, NS, "loot_table", "blocks", b + ".json"), {
             "type": "minecraft:block",
             "pools": [{"rolls": 1, "entries": [{"type": "minecraft:item", "name": "%s:%s" % (NS, b)}],
                        "conditions": [{"condition": "minecraft:survives_explosion"}]}],
             "random_sequence": "%s:blocks/%s" % (NS, b)})
-    for icon in ("lost_soul", "chaos_orb"):
+    for icon in ICONS:
         write(os.path.join(ASSETS, "items", icon + ".json"), {"model": {"type": "minecraft:model", "model": "%s:item/%s" % (NS, icon)}})
         write(os.path.join(ASSETS, "models", "item", icon + ".json"), {"parent": "minecraft:item/generated", "textures": {"layer0": "%s:item/%s" % (NS, icon)}})
-    mined = list(BLOCKS) + ["old_moon_altar", "moonstone_block", "soulfire_stain", "deepslate_verglas_ore"]
-    for name, values in (("mineable/pickaxe", mined), ("needs_diamond_tool", ["crimson_obsidian", "old_moon_altar"]),
+    mined = list(BLOCKS) + ["old_moon_altar", "moonstone_block", "soulfire_stain", "deepslate_verglas_ore", "blackstone_pedestal"]
+    for name, values in (("mineable/pickaxe", mined), ("needs_diamond_tool", ["crimson_obsidian", "old_moon_altar", "blackstone_pedestal"]),
                          ("needs_iron_tool", ["deepslate_verglas_ore"])):
         tag(os.path.join(DATA, "minecraft", "tags", "block", name + ".json"), ["%s:%s" % (NS, v) for v in values])
     # what the altar takes: a Lost Soul calls the Returning Knight; the Old Champion's call (the Draugr) comes with Powers
     write(os.path.join(DATA, NS, "tags", "item", "summons", "returning_knight.json"), {"values": ["%s:lost_soul" % NS]})
     write(os.path.join(DATA, NS, "tags", "item", "summons", "old_champion.json"), {"values": []})
+    # what the pedestal takes: the Wither's Shard of Uncertainty calls the Monarch of Chaos; the Decaying King's (the demon heart)
+    # comes with Powers
+    write(os.path.join(DATA, NS, "tags", "item", "summons", "chaos_monarch.json"), {"values": ["%s:shard_of_uncertainty" % NS]})
+    write(os.path.join(DATA, NS, "tags", "item", "summons", "decaying_king.json"), {"values": []})
     loot()
 
 
@@ -360,7 +380,7 @@ def structure(theirs):
 
 def tags():
     bosses = ["%s:%s" % (NS, b) for b in ("decaying_king", "old_champion", "frenzied_shade", "returning_knight", "day_stalker",
-                                              "night_prowler")]
+                                              "night_prowler", "chaos_monarch")]
     tag(os.path.join(DATA, "c", "tags", "entity_type", "bosses.json"), bosses)
     tag(os.path.join(DATA, NS, "tags", "entity_type", "boss_intro.json"), bosses)
     tag(os.path.join(DATA, "minecraft", "tags", "entity_type", "inverted_healing_and_harm.json"),

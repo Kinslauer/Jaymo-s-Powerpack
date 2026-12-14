@@ -7,6 +7,7 @@ import java.util.function.Function;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,9 +15,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -57,6 +60,8 @@ import net.minecraft.world.level.material.MapColor;
  * ({@link BlackflameExplosion}, {@link BlackflameSnake}), waves of night ({@link NightWave}), engulfing fog ({@link Fog}), night
  * skulls ({@link NightSkull}), death spirals ({@link DeathSpiral}), and the Familiar Ghosts ({@link SoulReaperGhost}) and Forlorn
  * ({@link Forlorn}) she calls up. The Chaos Orb ({@link ChaosOrb}), thrown, calls the twins down together.</li>
+ * <li>The Monarch of Chaos ({@link ChaosMonarch}), called at a Blackstone Pedestal ({@link BlackstonePedestalBlock}) with the
+ * Shard of Uncertainty the Wither leaves, with his chaos skulls ({@link ChaosSkull}).</li>
  * <li>The kingdom's stone: infused blackstone, its cracked kind, and crimson obsidian ({@link CrimsonObsidianBlock}).</li>
  * </ul>
  */
@@ -91,16 +96,17 @@ public final class Souls {
 	public static EntityType<NightSkull> NIGHT_SKULL;
 	public static EntityType<DeathSpiral> DEATH_SPIRAL;
 	public static EntityType<ChaosOrb> CHAOS_ORB;
+	public static EntityType<ChaosMonarch> CHAOS_MONARCH;
 	public static Block INFUSED_BLACKSTONE, CRACKED_INFUSED_BLACKSTONE, CRIMSON_OBSIDIAN;
-	public static Block MOONSTONE_BLOCK, OLD_MOON_ALTAR, SOULFIRE_LAMP, SOULFIRE_STAIN, DEEPSLATE_VERGLAS_ORE;
-	public static Item LOST_SOUL, CHAOS_ORB_ITEM;
+	public static Block MOONSTONE_BLOCK, OLD_MOON_ALTAR, SOULFIRE_LAMP, SOULFIRE_STAIN, DEEPSLATE_VERGLAS_ORE, BLACKSTONE_PEDESTAL;
+	public static Item LOST_SOUL, CHAOS_ORB_ITEM, SHARD_OF_UNCERTAINTY;
 	public static SoundEvent KING_IDLE, KING_HURT, KING_DEATH, DAWNBREAKER, DEMON_IDLE, DEMON_WALK, DEMON_HURT, DEMON_DEATH;
 	public static SoundEvent SWORD_HIT_SHIELD, POSTURE_BREAK, NIGHTFALL_SPAWN, MOONLIGHT_BIG, SHADE_IDLE, SHADE_HURT, SHADE_DEATH;
 	public static SoundEvent DEATH_SCREAMS, KNIGHT_HIT, KNIGHT_DEATH, KNIGHT_SWIPE, KNIGHT_SHIELD, NIGHTFALL_BONK;
 	public static SoundEvent CHAOS_STORM, DAY_STALKER_DECIMATE, DAY_STALKER_PULL, DAY_STALKER_RADIANCE, DAY_STALKER_SPIN, DAY_STALKER_SPIN_EMPOWERED;
 	public static SoundEvent DAY_STALKER_WINDUP, HARD_BOSS_DEATH_LONG, HARD_BOSS_DEATH_SHORT, HARD_BOSS_SPAWN, NIGHT_PROWLER_SCREAM, OVERHEAT_CHARGE;
 	public static SoundEvent WARMTH_BUFF, WARMTH_DIE;
-	public static SoundEvent SCYTHE_SWIPE, NIGHT_SKULL_DIE, PARTNER_DIES, DARKNESS_RISE, TRINITY, ENGULF;
+	public static SoundEvent SCYTHE_SWIPE, NIGHT_SKULL_DIE, PARTNER_DIES, DARKNESS_RISE, TRINITY, ENGULF, CRIT_HIT;
 
 	private Souls() {
 	}
@@ -147,6 +153,7 @@ public final class Souls {
 		DARKNESS_RISE = sound("darkness_rise");
 		TRINITY = sound("trinity");
 		ENGULF = sound("engulf");
+		CRIT_HIT = sound("crit_hit");
 
 		DECAYING_KING = Beasts.type("decaying_king", EntityType.Builder.of(DecayingKing::new, MobCategory.MONSTER).sized(3.0F, 6.0F).fireImmune()
 			.clientTrackingRange(10), DecayingKing.createAttributes());
@@ -208,6 +215,8 @@ public final class Souls {
 			.clientTrackingRange(8).updateInterval(Integer.MAX_VALUE));
 		CHAOS_ORB = type("chaos_orb", EntityType.Builder.<ChaosOrb>of(ChaosOrb::new, MobCategory.MISC).sized(0.5F, 0.5F).fireImmune()
 			.clientTrackingRange(10).updateInterval(4));
+		CHAOS_MONARCH = Beasts.type("chaos_monarch", EntityType.Builder.of(ChaosMonarch::new, MobCategory.MONSTER).sized(2.5F, 6.0F).fireImmune()
+			.clientTrackingRange(10), ChaosMonarch.createAttributes());
 
 		SpawnPlacements.register(WITHERED_DEMON, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, WitheredDemon::canSpawn);
 		SpawnPlacements.register(DARK_SORCERER, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, DarkSorcerer::canSpawn);
@@ -231,9 +240,11 @@ public final class Souls {
 		// (its verglas, a Powers weapon metal, comes with Soulslike's weapons; till then it drops itself and gives no experience)
 		DEEPSLATE_VERGLAS_ORE = block("deepslate_verglas_ore", Block::new, BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(4.5F, 3.0F)
 			.sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops());
+		BLACKSTONE_PEDESTAL = block("blackstone_pedestal", BlackstonePedestalBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK)
+			.strength(20.0F, 400.0F).sound(SoundType.STONE).noOcclusion().requiresCorrectToolForDrops());
 		Item infused = item(INFUSED_BLACKSTONE), cracked = item(CRACKED_INFUSED_BLACKSTONE), obsidian = item(CRIMSON_OBSIDIAN);
 		Item moonstone = item(MOONSTONE_BLOCK), altar = item(OLD_MOON_ALTAR), lamp = item(SOULFIRE_LAMP), stain = item(SOULFIRE_STAIN),
-			verglas = item(DEEPSLATE_VERGLAS_ORE);
+			verglas = item(DEEPSLATE_VERGLAS_ORE), pedestal = item(BLACKSTONE_PEDESTAL);
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS).register(output -> {
 			output.accept(infused);
 			output.accept(cracked);
@@ -245,6 +256,7 @@ public final class Souls {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
 			output.accept(altar);
 			output.accept(lamp);
+			output.accept(pedestal);
 		});
 		ResourceKey<Item> soul = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("lost_soul"));
 		LOST_SOUL = Registry.register(BuiltInRegistries.ITEM, soul, new LostSoul(new Item.Properties().setId(soul).rarity(Rarity.RARE)));
@@ -253,6 +265,31 @@ public final class Souls {
 		CHAOS_ORB_ITEM = Registry.register(BuiltInRegistries.ITEM, orb, new ChaosOrb.Thrown(new Item.Properties().setId(orb).rarity(Rarity.EPIC)
 			.stacksTo(16)));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS).register(output -> output.accept(CHAOS_ORB_ITEM));
+		ResourceKey<Item> shard = ResourceKey.create(Registries.ITEM, JaymosKingdoms.id("shard_of_uncertainty"));
+		SHARD_OF_UNCERTAINTY = Registry.register(BuiltInRegistries.ITEM, shard, new Hinted(new Item.Properties().setId(shard).rarity(Rarity.RARE)
+			.fireResistant(), "shard_of_uncertainty"));
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS).register(output -> output.accept(SHARD_OF_UNCERTAINTY));
+		// the Wither leaves a Shard of Uncertainty, the Blackstone Pedestal's call for the Monarch of Chaos
+		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+			if (entity.getType() == EntityTypes.WITHER && entity.level() instanceof ServerLevel level) {
+				entity.spawnAtLocation(level, new ItemStack(SHARD_OF_UNCERTAINTY));
+			}
+		});
+	}
+
+	/** An item with one grey tooltip line ({@code tooltip.jaymoskingdoms.<name>}). */
+	static final class Hinted extends Item {
+		private final String name;
+
+		Hinted(Item.Properties properties, String name) {
+			super(properties);
+			this.name = name;
+		}
+
+		@Override
+		public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+			tooltip.accept(Component.translatable("tooltip.jaymoskingdoms." + this.name).withStyle(ChatFormatting.GRAY));
+		}
 	}
 
 	/** A Lost Soul, taken from a lit Soulfire Lamp: the Old Moon Altar's call for the Returning Knight. */

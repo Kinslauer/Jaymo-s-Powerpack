@@ -99,5 +99,11 @@
   "subtitles.jaymoskingdoms.partner_dies": "A twin mourns",
   "subtitles.jaymoskingdoms.darkness_rise": "Darkness rises",
   "subtitles.jaymoskingdoms.trinity": "Night gathers above",
-  "subtitles.jaymoskingdoms.engulf": "Fog swallows the light"
+  "subtitles.jaymoskingdoms.engulf": "Fog swallows the light",
+  "entity.jaymoskingdoms.chaos_monarch": "Monarch of Chaos",
+  "item.jaymoskingdoms.chaos_monarch_spawn_egg": "Monarch of Chaos Spawn Egg",
+  "block.jaymoskingdoms.blackstone_pedestal": "Blackstone Pedestal",
+  "item.jaymoskingdoms.shard_of_uncertainty": "Shard of Uncertainty",
+  "tooltip.jaymoskingdoms.shard_of_uncertainty": "It seems to perfectly fit in a certain pedestal...",
+  "subtitles.jaymoskingdoms.crit_hit": "Chaos strikes hard"
 }

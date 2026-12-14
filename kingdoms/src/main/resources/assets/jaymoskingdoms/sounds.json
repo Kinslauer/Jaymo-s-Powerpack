@@ -8040,5 +8040,11 @@
 		"sounds": [
 			"jaymoskingdoms:soulslike/engulf"
 		]
+	},
+	"crit_hit": {
+		"subtitle": "subtitles.jaymoskingdoms.crit_hit",
+		"sounds": [
+			"jaymoskingdoms:soulslike/crit_hit"
+		]
 	}
 }
