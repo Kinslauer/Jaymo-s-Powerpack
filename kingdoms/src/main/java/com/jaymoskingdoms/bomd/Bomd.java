@@ -35,6 +35,7 @@ public final class Bomd {
 		BomdSounds.register();
 		Events.register();
 		MoveHistory.register();
+		Lich.register();
 	}
 
 	/** A blow from {@code by} that a shield doesn't stop. */

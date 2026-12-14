@@ -19,6 +19,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.join(HERE, "..", "..")
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "tools"))
+import vanilla_egg  # noqa: E402
+from library_import import read_nbt, write_nbt, Tag  # noqa: E402
 
 RES = os.path.join(HERE, "..", "src", "main", "resources")
 ASSETS = os.path.join(RES, "assets", "jaymoskingdoms")
@@ -105,6 +107,185 @@ def damage(lang):
     tag(os.path.join(DATA, "minecraft", "tags", "damage_type", "bypasses_shield.json"), ["%s:shield_piercing" % NS])
 
 
+# ---- shared writers --------------------------------------------------------------------------------------------------
+
+# their names that ours don't keep
+RENAMED = {"lich": "night_lich", "gauntlet": "nether_gauntlet", "blue_fireball": "lich_missile"}
+
+
+def ours(ident):
+    """One of their ids as ours (bosses_of_mass_destruction:lich -> jaymoskingdoms:night_lich); others as they are."""
+    hashed = ident.startswith("#")
+    bare = ident[1:] if hashed else ident
+    if not bare.startswith(OLD + ":"):
+        return ident
+    path = bare[len(OLD) + 1:]
+    path = RENAMED.get(path, path)
+    return ("#" if hashed else "") + NS + ":" + path
+
+
+def renamed(data):
+    """A JSON value with every one of their ids made ours."""
+    if isinstance(data, dict):
+        return {k: renamed(v) for k, v in data.items()}
+    if isinstance(data, list):
+        return [renamed(v) for v in data]
+    if isinstance(data, str):
+        return ours(data)
+    return data
+
+
+def their_json(*path):
+    with open(theirs(*path), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def nbt_renamed(tag):
+    if tag.kind == 8:
+        return Tag(8, ours(tag.value))
+    if tag.kind == 10:
+        return Tag(10, {k: nbt_renamed(v) for k, v in tag.value.items()})
+    if tag.kind == 9:
+        return Tag(9, (tag.value[0], [nbt_renamed(v) for v in tag.value[1]]))
+    return tag
+
+
+def structure(name):
+    """One of their structure files, its ids made ours."""
+    with open(theirs("data", OLD, "structure", name + ".nbt"), "rb") as f:
+        root = read_nbt(f.read())
+    out = os.path.join(DATA, NS, "structure", name + ".nbt")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "wb") as f:
+        f.write(write_nbt(nbt_renamed(root)))
+
+
+def geo(their, name):
+    """A boss's GeckoLib model, animations and skin, under our name."""
+    a = os.path.join(ASSETS, "geckolib")
+    copy(theirs("assets", OLD, "geo", their + ".geo.json"), os.path.join(a, "models", "entity", name + ".geo.json"))
+    copy(theirs("assets", OLD, "animations", their + ".animation.json"), os.path.join(a, "animations", "entity", name + ".animation.json"))
+    copy(theirs("assets", OLD, "textures", "entity", their + ".png"), os.path.join(ASSETS, "textures", "entity", name + ".png"))
+
+
+def texture(kind, their, name=None):
+    """One of their block or item textures (with its animation, if it has one)."""
+    name = name or their
+    src = theirs("assets", OLD, "textures", kind, their + ".png")
+    copy(src, os.path.join(ASSETS, "textures", kind, name + ".png"))
+    if os.path.exists(src + ".mcmeta"):
+        copy(src + ".mcmeta", os.path.join(ASSETS, "textures", kind, name + ".png.mcmeta"))
+
+
+def flat_item(name, texture_name=None):
+    """An item drawn flat from its own texture."""
+    write(os.path.join(ASSETS, "models", "item", name + ".json"),
+          {"parent": "minecraft:item/generated", "textures": {"layer0": "%s:item/%s" % (NS, texture_name or name)}})
+    write(os.path.join(ASSETS, "items", name + ".json"), {"model": {"type": "minecraft:model", "model": "%s:item/%s" % (NS, name)}})
+
+
+def block_item(name, model=None):
+    write(os.path.join(ASSETS, "items", name + ".json"),
+          {"model": {"type": "minecraft:model", "model": "%s:block/%s" % (NS, model or name)}})
+
+
+def their_models(names):
+    """Their block models, their ids made ours."""
+    for name in names:
+        write(os.path.join(ASSETS, "models", "block", name + ".json"), renamed(their_json("assets", OLD, "models", "block", name + ".json")))
+
+
+def their_blockstate(their, name=None):
+    write(os.path.join(ASSETS, "blockstates", (name or their) + ".json"), renamed(their_json("assets", OLD, "blockstates", their + ".json")))
+
+
+def spawn_egg(name, base, spot):
+    vanilla_egg.save(os.path.join(ASSETS, "textures", "item", name + "_spawn_egg.png"), base, spot)
+    flat_item(name + "_spawn_egg")
+
+
+def defeat(name, title_key, icon, parent, kind):
+    """A boss's defeat advancement: a toast, never chat."""
+    t = THEIR_LANG["advancements.%s.title" % title_key]
+    d = THEIR_LANG["advancements.%s.description" % title_key]
+    key = "advancements.%s.bomd.%s_defeat" % (NS, name)
+    write(os.path.join(DATA, NS, "advancement", "bomd", name + "_defeat.json"), {
+        "parent": parent,
+        "display": {
+            "icon": {"id": icon},
+            "title": {"translate": key + ".title"},
+            "description": {"translate": key + ".description"},
+            "frame": "challenge",
+            "show_toast": True,
+            "announce_to_chat": False,
+            "hidden": False,
+        },
+        "criteria": {"killed": {"trigger": "minecraft:player_killed_entity", "conditions": {"entity": {"type": "%s:%s" % (NS, kind)}}}},
+        "requirements": [["killed"]],
+    })
+    return {key + ".title": t, key + ".description": d}
+
+
+def jigsaw(name, biome_values, salt, spacing, separation, size, height, pools):
+    """A jigsaw arena from their structure, set, pools and biome tag."""
+    s = renamed(their_json("data", OLD, "worldgen", "structure", name + ".json"))
+    s["biomes"] = "#%s:has_structure/%s" % (NS, name)
+    s["size"] = size
+    s["start_height"] = height
+    write(os.path.join(DATA, NS, "worldgen", "structure", name + ".json"), s)
+    ss = renamed(their_json("data", OLD, "worldgen", "structure_set", name + ".json"))
+    ss["placement"].update({"salt": salt, "spacing": spacing, "separation": separation})
+    write(os.path.join(DATA, NS, "worldgen", "structure_set", name + ".json"), ss)
+    for pool in pools:
+        write(os.path.join(DATA, NS, "worldgen", "template_pool", name, pool + ".json"),
+              renamed(their_json("data", OLD, "worldgen", "template_pool", name, pool + ".json")))
+    write(os.path.join(DATA, NS, "tags", "worldgen", "biome", "has_structure", name + ".json"), {"values": biome_values})
+
+
+def boss_tags(name):
+    tag(os.path.join(DATA, "c", "tags", "entity_type", "bosses.json"), ["%s:%s" % (NS, name)])
+    tag(os.path.join(DATA, NS, "tags", "entity_type", "boss_intro.json"), ["%s:%s" % (NS, name)])
+
+
+# ---- the Night Lich ---------------------------------------------------------------------------------------------------
+
+def night_lich(lang):
+    geo("lich", "night_lich")
+    geo("comet", "comet")
+    spawn_egg("night_lich", (0x1C, 0x2A, 0x4A), (0x8F, 0xC8, 0xFF))
+    for name in ("soul_star", "ancient_anima"):
+        texture("item", name)
+        flat_item(name)
+    for name in ("chiseled_stone_altar", "chiseled_stone_altar_lit", "dark_chiseled_stone_bricks"):
+        texture("block", name)
+    their_models(["chiseled_stone_altar", "chiseled_stone_altar_lit"])
+    their_blockstate("chiseled_stone_altar")
+    block_item("chiseled_stone_altar")
+    for part in ("bottom", "top"):
+        structure("lich_tower/" + part)
+    cold = list(dict.fromkeys(their_json("data", OLD, "tags", "worldgen", "biome", "collections", "cold.json")["values"]))
+    jigsaw("lich_tower", cold, 1230784, 100, 50, 2, {"absolute": -8}, ["start_pool", "top_pool"])
+    write(os.path.join(DATA, NS, "tags", "worldgen", "structure", "soul_star_target.json"), {"values": ["%s:lich_tower" % NS]})
+    write(os.path.join(DATA, NS, "loot_table", "chests", "lich_tower.json"), renamed(their_json("data", OLD, "loot_table", "chests", "lich_tower.json")))
+    loot = renamed(their_json("data", OLD, "loot_table", "entities", "lich.json"))
+    loot["type"] = "minecraft:entity"
+    for pool in loot["pools"]:
+        for entry in pool["entries"]:
+            for fn in entry.get("functions", []):
+                if fn["function"] == "minecraft:enchant_with_levels":
+                    fn.pop("treasure", None)  # (26.3 has no treasure flag: what can roll is the enchanting table's own)
+    write(os.path.join(DATA, NS, "loot_table", "entities", "night_lich.json"), loot)
+    boss_tags("night_lich")
+    lang.update(defeat("night_lich", "adventure.night_lich_defeat", NS + ":soul_star", "minecraft:adventure/kill_a_mob", "night_lich"))
+    for their, ours_name in (("entity.%s.lich", "entity.%s.night_lich"), ("entity.%s.comet", "entity.%s.comet"),
+                             ("entity.%s.soul_star", "entity.%s.soul_star"), ("item.%s.soul_star", "item.%s.soul_star"),
+                             ("item.%s.soul_star.tooltip", "item.%s.soul_star.tooltip"), ("item.%s.ancient_anima", "item.%s.ancient_anima"),
+                             ("block.%s.chiseled_stone_altar", "block.%s.chiseled_stone_altar")):
+        lang[ours_name % NS] = THEIR_LANG[their % OLD]
+    lang["entity.%s.lich_missile" % NS] = "Frost Missile"
+    lang["item.%s.night_lich_spawn_egg" % NS] = "Night Lich Spawn Egg"
+
+
 THEIR_LANG = {}
 
 
@@ -117,6 +298,7 @@ def main():
     lang = {}
     sounds(lang)
     damage(lang)
+    night_lich(lang)
     write(os.path.join(ASSETS, "lang", "parts", "bomd.json"), dict(sorted(lang.items())))
 
 

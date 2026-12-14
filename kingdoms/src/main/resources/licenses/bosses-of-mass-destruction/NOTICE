@@ -18,6 +18,18 @@ Code, rewritten for Minecraft 26.3:
 - Mod sounds (ModSounds) -> com.jaymoskingdoms.bomd.BomdSounds
 - damage_type/shield_piercing -> data/jaymoskingdoms/damage_type/shield_piercing.json
 
+The Night Lich:
+- mob/mobs/lich (LichEntity, LichActions, the comet, volley, minion and teleport actions, LichMovement, LichCodeAnimations)
+  -> com.jaymoskingdoms.bomd.NightLich (and client.bomd.BomdClient for its look)
+- maelstrom general/ai (ValidatedTargetSelector, VelocitySteering, InDesiredRange, CanMoveThrough) and
+  utils/VanillaCopies.travel -> com.jaymoskingdoms.bomd.Flight
+- projectile/MagicMissileProjectile -> bomd.LichMissile; projectile/comet/CometProjectile -> bomd.Comet;
+  projectile/SoulStarEntity -> bomd.SoulStarEye; item/SoulStarItem -> bomd.SoulStarItem;
+  block/ChiseledStoneAltarBlock -> bomd.LichAltarBlock; LichKillCounter and the registrations -> bomd.Lich
+- assets: geo/animations/textures of lich (as night_lich) and comet; soul_star, ancient_anima item art;
+  chiseled_stone_altar block art and models; lich_tower structures (bottom, top), pools, structure, set, biome tag,
+  soul_star_target tag, chest and lich (as night_lich) loot tables, night_lich_defeat advancement (toast only)
+
 Sounds (assets/jaymoskingdoms/sounds/bomd/, events jaymoskingdoms:bomd.<name>): every sound of the mod but the
 Earthdive Spear's.
 
