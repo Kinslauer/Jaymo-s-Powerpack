@@ -139,13 +139,13 @@ public final class ActionWheelScreen extends Screen {
 		// (Andy's Within picks, 2026-12-14: "while meditating, the ] wheel shows ONLY the meditation options") the
 		// Meditation ring, the only one while you sit: Go within (once taught), Come back (in the Within), change how you
 		// sit, stand up (core.within.Within)
-		GO_WITHIN = 52, COME_BACK = 53, SIT_POSE = 54, STAND_UP = 55;
+		GO_WITHIN = 52, COME_BACK = 53, SIT_POSE = 54, STAND_UP = 55, RIG_MENU = 56;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
 		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog", "pull_out", "stranger_gift", "spirit_command", "spirit_guard", "spirit_ready",
 		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair", "stances",
 		"toolbelt", "arsenal_stances", "tide_forms", "arsenal_travel", "arsenal_wing", "gravity_rocks", "web_moves", "symbiote",
-		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound", "magic", "go_within", "come_back", "sit_pose", "stand_up"};
+		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound", "magic", "go_within", "come_back", "sit_pose", "stand_up", "rig_menu"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -183,7 +183,7 @@ public final class ActionWheelScreen extends Screen {
 		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		// (Andy, 2026-12-12, of Tie hair: "put it in the utility section")
 		// (Andy's heritage wheel pick, 2026-12-13: Darkvision moves to the Heritage slice)
-		{HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, TOOLBELT, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
+		{HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, TOOLBELT, RIG_MENU, GO_WITHIN, COME_BACK, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
 			TIDE_FORMS, SOUL_MENU, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, NANITES}};
 	/** The Powers ring's menus (after its keys). */
 	private static final int[] POWER_MENUS = {NANITES, ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD};
@@ -217,7 +217,7 @@ public final class ActionWheelScreen extends Screen {
 	private static int lastMenu = -2;
 	/** The slots that open a menu of their own. */
 	private static final java.util.Set<Integer> MENUS = java.util.Set.of(NANITES, EXPRESSIONS, SCOUTER, ARSENAL_PLACES, HORSE, DOG, STANCES,
-		TOOLBELT, ARSENAL_STANCES, TIDE_FORMS, ARSENAL_TRAVEL, ARSENAL_WING, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, SOUL_MENU, MAGIC);
+		TOOLBELT, ARSENAL_STANCES, TIDE_FORMS, ARSENAL_TRAVEL, ARSENAL_WING, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, SOUL_MENU, MAGIC, RIG_MENU);
 
 	private final KeyMapping key;
 	/** {@link #MAIN}, a slice, or {@link #POWERS}. */
@@ -418,8 +418,9 @@ public final class ActionWheelScreen extends Screen {
 			case HORSE -> horse(player);
 			case DOG -> dog(player);
 			case MAGIC -> magic(player);
-			case GO_WITHIN -> meditating(player) && com.jaymospowers.core.within.Within.taught(player) && !com.jaymospowers.core.within.Within.inside(player);
-			case COME_BACK -> meditating(player) && com.jaymospowers.core.within.Within.inside(player);
+			case RIG_MENU -> com.jaymospowers.client.rig.RigMenuScreen.available(player);
+			case GO_WITHIN -> com.jaymospowers.core.within.Within.taught(player) && !com.jaymospowers.core.within.Within.inside(player);
+			case COME_BACK -> com.jaymospowers.core.within.Within.inside(player);
 			case SIT_POSE, STAND_UP -> meditating(player);
 			case STRANGER_GIFT -> com.jaymospowers.core.StrangerGift.has(player);
 			case SCOUTER -> ZFighterScouter.wearing(player);
@@ -737,6 +738,7 @@ public final class ActionWheelScreen extends Screen {
 			case ZFIGHTER_TECHNIQUES -> Items.BLAZE_ROD;
 			case PULL_OUT -> Items.ARROW;
 			case SIT, SIT_POSE -> Items.OAK_STAIRS;
+			case RIG_MENU -> Items.IRON_CHESTPLATE;
 			case GO_WITHIN -> Items.QUARTZ;
 			case COME_BACK -> Items.OAK_DOOR;
 			case STAND_UP -> Items.LEATHER_BOOTS;
@@ -1215,7 +1217,7 @@ public final class ActionWheelScreen extends Screen {
 					Minecraft.getInstance().schedule(open);
 				}
 			}
-			// (the Within) the server checks again that you sit in meditation, were taught, or are inside
+			// (the Within) the server checks the lesson and seats you if needed, or checks that you are inside
 			case GO_WITHIN -> ClientPlayNetworking.send(new com.jaymospowers.core.within.Within.Ask(com.jaymospowers.core.within.Within.GO));
 			case COME_BACK -> ClientPlayNetworking.send(new com.jaymospowers.core.within.Within.Ask(com.jaymospowers.core.within.Within.OUT));
 			case STAND_UP -> ClientPlayNetworking.send(new com.jaymospowers.core.within.Within.Ask(com.jaymospowers.core.within.Within.STAND));
@@ -1231,6 +1233,7 @@ public final class ActionWheelScreen extends Screen {
 			// (on the next tick: this screen is still closing)
 			case EXPRESSIONS -> Minecraft.getInstance().schedule(ExpressionWheelScreen::open);
 			case STANCES -> Minecraft.getInstance().schedule(com.jaymospowers.client.combat.StanceWheelScreen::open);
+			case RIG_MENU -> menu(slot, com.jaymospowers.client.rig.RigMenuScreen::openFromWheel);
 			case TOOLBELT -> menu(slot, com.jaymospowers.client.armory.ToolbeltScreen::openBelt);
 			case ARSENAL_STANCES -> menu(slot, com.jaymospowers.client.armory.ToolbeltScreen::openStances);
 			case TIDE_FORMS -> menu(slot, com.jaymospowers.client.armory.ToolbeltScreen::openForms);

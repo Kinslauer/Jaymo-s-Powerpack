@@ -70,8 +70,8 @@ import org.jspecify.annotations.Nullable;
  * white floor at {@link #FLOOR} (the Proving Grounds' and the Pocket's pattern). The number is kept on the player
  * ({@link #REALM}); the first one handed out is realm 0, the old shared hall at the world's middle, so whatever stood there
  * still stands in someone's realm.</li>
- * <li><b>Going within</b>: sit and meditate, then pick Go within on the ] wheel (while you sit the wheel shows only the
- * meditation picks). It shows only once someone has taught you about the Within ({@link #TAUGHT}): monks and fist teachers do,
+ * <li><b>Going within</b>: pick Go within from Utility to sit down and enter, or use the ] wheel while seated (only the
+ * meditation picks appear then). It shows only once someone has taught you about the Within ({@link #TAUGHT}): monks and fist teachers do,
  * in Jaymo's Kingdoms (its WithinTalk). Without Kingdoms there is no one to teach it, so everyone knows it.</li>
  * <li><b>Your body stays behind</b>: a stand-in of you, solid with ki and a faint light about it, sits where you sat
  * ({@link Body}). If you are attuned to ki ({@link #attuned}) nothing can hurt it. If you aren't, it can be struck, and
@@ -275,7 +275,7 @@ public final class Within {
 		return player.level().dimension() == LEVEL;
 	}
 
-	/** Whether {@code player} sits in meditation (not shadowboxing): the only time the ] wheel offers the Within. */
+	/** Whether {@code player} sits in meditation (not shadowboxing): the ] wheel then shows only meditation picks. */
 	public static boolean meditating(Player player) {
 		Meditate.State state = Meditate.of(player);
 		return state != null && state.kind() == Meditate.MEDITATING;
@@ -389,15 +389,16 @@ public final class Within {
 
 	// ---------------------------------------------------------------- going within
 
-	/** Go within (the ] wheel, while meditating): a stand-in sits down where you were, and you are in a realm. */
+	/** Go within from the ] wheel: a stand-in sits down where you were, and you are in a realm. */
 	static void goWithin(ServerPlayer player) {
-		if (!player.isAlive() || player.isSpectator() || inside(player) || !meditating(player) || !taught(player)
+		if (!player.isAlive() || player.isSpectator() || inside(player) || !taught(player)
 			|| BODIES.containsKey(player.getUUID())) {
 			return;
 		}
 		MinecraftServer server = player.level().getServer();
 		ServerLevel within = server.getLevel(LEVEL);
-		if (within == null) {
+		// Utility can start a ground sit. Keep the same safety checks as sitting by hand.
+		if (within == null || !meditating(player) && !Meditate.sitHere(player)) {
 			return;
 		}
 		ServerLevel from = player.level();

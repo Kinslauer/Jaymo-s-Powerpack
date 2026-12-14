@@ -340,7 +340,7 @@ public final class RigClient {
 			rigHeld = 0;
 			rigShift = player.isShiftKeyDown();
 			rigHeldDone = false;
-			if (rigShift && wearing) {
+			if (rigShift && RigMenuScreen.available(player)) {
 				// (0.11.110) Sneak + J: the Rig's radial menu (it picks on letting go); no tap after it
 				rigHeldDone = true;
 				Minecraft.getInstance().gui.setScreen(new RigMenuScreen());
