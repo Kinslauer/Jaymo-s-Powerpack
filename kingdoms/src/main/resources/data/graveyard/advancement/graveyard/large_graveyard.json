@@ -1,0 +1,39 @@
+{
+  "parent": "graveyard:graveyard/medium_graveyard",
+  "display": {
+    "icon": {
+      "id": "graveyard:deepslate_gravestone"
+    },
+    "title": {
+      "translate": "advancements.graveyard.large_graveyard.title"
+    },
+    "description": {
+      "translate": "advancements.graveyard.large_graveyard.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "large_graveyard": {
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "graveyard:large_graveyard"
+            }
+          }
+        }
+      },
+      "trigger": "minecraft:location"
+    }
+  },
+  "requirements": [
+    [
+      "large_graveyard"
+    ]
+  ]
+}

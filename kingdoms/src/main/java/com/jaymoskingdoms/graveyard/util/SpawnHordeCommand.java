@@ -1,0 +1,93 @@
+// From The Graveyard by finallion (GPL-3.0; github.com/finallion/The_Graveyard, commit cfb1cc2), folded into Jaymo's
+// Kingdoms (GPL-3.0). Licence: kingdoms/src/main/resources/licenses/the-graveyard/.
+package com.jaymoskingdoms.graveyard.util;
+
+import com.jaymoskingdoms.graveyard.Graveyard;
+import com.jaymoskingdoms.graveyard.entities.HordeGraveyardEntity;
+import com.jaymoskingdoms.graveyard.init.TGEntities;
+import com.mojang.brigadier.CommandDispatcher;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+public class SpawnHordeCommand {
+
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+        commandDispatcher.register(Commands.literal("horde").requires(Commands.hasPermission(Commands.LEVEL_ADMINS)).then(Commands.literal("trigger").executes((context) -> executeSpawn(context.getSource()))));
+    }
+
+    public static int executeSpawn(CommandSourceStack source) {
+        source.sendSuccess(() -> Component.literal("Spawned a graveyard horde."), false);
+        int o = Graveyard.getConfig().getHorde(Graveyard.id("horde_spawn")).mobSpawnAttempts;
+        BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos(source.getPosition().x(), source.getPosition().y(), source.getPosition().z());
+        ServerLevel world = source.getLevel();
+        RandomSource random = source.getLevel().getRandom();
+        boolean illagerSpawn = random.nextBoolean();
+
+        for (int p = 0; p < o; ++p) {
+            mutable.setY(world.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, mutable).getY());
+
+            if (p == 0) {
+                if (!spawnHordeEntity(world, mutable, random, true, illagerSpawn)) {
+                    break;
+                }
+            } else {
+                spawnHordeEntity(world, mutable, random, false, illagerSpawn);
+            }
+
+            mutable.setX(mutable.getX() + random.nextInt(5) - random.nextInt(5));
+            mutable.setZ(mutable.getZ() + random.nextInt(5) - random.nextInt(5));
+        }
+
+        return 1;
+    }
+
+    private static boolean spawnHordeEntity(
+            ServerLevel world,
+            BlockPos pos,
+            RandomSource random,
+            boolean captain,
+            boolean illagerSpawn
+    ) {
+        HordeGraveyardEntity hordeEntity;
+
+        if (!illagerSpawn) {
+            if (random.nextBoolean()) {
+                hordeEntity = TGEntities.GHOUL.get().create(world, EntitySpawnReason.PATROL);
+            } else {
+                hordeEntity = TGEntities.REVENANT.get().create(world, EntitySpawnReason.PATROL);
+            }
+        } else {
+            int rand = random.nextInt(5);
+            switch (rand) {
+                case 0, 1 -> hordeEntity = TGEntities.CORRUPTED_PILLAGER.get().create(world, EntitySpawnReason.PATROL);
+                case 2, 3 -> hordeEntity = TGEntities.CORRUPTED_VINDICATOR.get().create(world, EntitySpawnReason.PATROL);
+                default -> hordeEntity = TGEntities.ACOLYTE.get().create(world, EntitySpawnReason.PATROL);
+            }
+        }
+
+        if (hordeEntity != null) {
+            if (captain) {
+                hordeEntity.setPatrolLeader(true);
+                hordeEntity.setHordeCaptain(true);
+                hordeEntity.setRandomPatrolTarget();
+            }
+
+            hordeEntity.setPos((double) pos.getX(), (double) pos.getY(), (double) pos.getZ());
+            hordeEntity.finalizeSpawn(world, world.getCurrentDifficultyAt(pos), EntitySpawnReason.PATROL, (SpawnGroupData) null);
+            hordeEntity.getNavigation().stop();
+            world.addFreshEntityWithPassengers(hordeEntity);
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+}

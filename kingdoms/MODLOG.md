@@ -25267,3 +25267,82 @@ Built in CI; not played.
 - The old mod built the Corrupt Altar but never placed it in the world; here it has a structure set of its own.
 - Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): the ores in `soulslike/Souls`, and the structure, ore features and files written by `kingdoms/tools/gen_soulslike.py`.
 - Built by the PR checks only; not played.
+
+## 0.20.49 (2026-12-14): Bosses of Mass Destruction groundwork: the shared boss body, timed moves and sounds (#3416)
+
+- Groundwork for porting Bosses of Mass Destruction's four bosses (the Night Lich, the Obsidilith, the Nether Gauntlet and the Void Blossom). Nothing new shows in game yet: the bosses come in the next changes.
+- Their sounds are in (each with a subtitle), and a new kind of blow that goes through a raised shield.
+- Each of these bosses will be a boss to the pack: its bar shows to those fighting it, with posture, rematches and boss intros like the rest.
+- Ported from Bosses of Mass Destruction by miyo6032 (LGPL-3.0; licenses/bosses-of-mass-destruction/LICENSE and NOTICE): `bomd/Bomd`, `BomdBoss`, `Events`, `BomdMath`, `MoveHistory`, `BomdSounds`; files written by `kingdoms/tools/gen_bomd.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.50 (2026-12-14): The Night Lich: a flying boss atop a frozen tower in the cold lands (#3416)
+
+- In the snowy lands a stone tower now and then stands among the ice: skeleton spawners on its floors, chests of old loot, and four chiseled stone altars on its top floor.
+- Slaying undead (zombies, skeletons, phantoms, strays and their kin) now and then drops a Soul Star: one in every fifty you've slain. Thrown, it flies toward the nearest tower like an eye of ender.
+- Set a soul star on each of the four altars and the Night Lich comes: a flying boss that keeps its distance, throws comets that burst where they land, volleys of slowing frost missiles, and phantoms called up out of runes, and teleports away when you get close. At three quarters, half and a quarter of its health it rages.
+- While it lives, the night doesn't end. Its phantoms die with it, and it drops Ancient Anima, diamonds, bones and enchanted books. Slaying it gives the "Night Vanquisher" advancement.
+- Ported from Bosses of Mass Destruction by miyo6032 (LGPL-3.0; licenses/bosses-of-mass-destruction): `bomd/NightLich`, `Lich`, `Flight`, `LichMissile`, `Comet`, `SoulStarEye`, `SoulStarItem`, `LichAltarBlock`, `client/bomd/BomdClient`; files written by `kingdoms/tools/gen_bomd.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.51 (2026-12-14): The Obsidilith: a living obelisk in an arena on the End's islands (#3416)
+
+- Out on the End's islands an arena of purpur and obsidian now and then floats, with an Obsidian Altar at its heart. Set an eye of ender in the altar and five seconds later the Obsidilith stands in its place.
+- It never moves but to fall. It bursts the ground all round itself, sends rings of fire running out toward you, raises frost spikes where you're running to, and leaps high over you to drop like an anvil. Its blows go through shields.
+- At three quarters, half and a quarter of its health it raises four obsidian pillars crowned with runes: while any rune stands within 64 blocks nothing hurts it, so break them (a diamond pickaxe will do).
+- Dying, it builds a pillar of obsidian with a shulker box of loot on top: an Obsidian Heart, End City treasure, purpur and obsidian. Slaying it gives the "Obsidian Obliterator" advancement.
+- New: the Staff of Suppression (Ancient Anima over an Obsidian Heart over obsidian), three blocks tall: no mob spawns of itself within 64 blocks of it.
+- Ported from Bosses of Mass Destruction by miyo6032 (LGPL-3.0; licenses/bosses-of-mass-destruction): `bomd/Obsidilith`, `EndArena`, `ObsidilithRuneBlock`, `ObsidilithFrameBlock`, `MobWardBlock`; the spawn check in `mixin/NaturalSpawnerMixin`; files written by `kingdoms/tools/gen_bomd.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.52 (2026-12-14): The Nether Gauntlet: a giant iron hand sealed in a blackstone shrine under the Nether (#3416)
+
+- Deep in the Nether, now and then, a great arena of blackstone lies buried, with a sealed shrine at its heart crowned by a cross of Ancient Carved Blackstone. Break one of the outer four stones and the Nether Gauntlet rises out of the middle as the shrine crumbles.
+- It hangs still until something strikes it, then flies at you. It punches (a fist flung at you that bursts on whatever it slams into), burns a laser out of the eye in its palm that cuts through blocks, swirls into a charged punch that blasts and sets fires, and below half its health casts a darkness that blinds every player near.
+- Its iron turns blows aside: only the eye in its palm takes harm, so face it, or blast it from the front. With its fist closed the eye is shut away.
+- Dying, it bursts, leaving veins of netherrack ending in ancient debris and a chest with a Blazing Eye. Slaying it gives the "Through the Gauntlet" advancement.
+- New: the Blast Amplifier (obsidian round a Blazing Eye over an Obsidian Heart), two blocks tall, makes every blast within 64 blocks 30% stronger; the Table of Elevation (Ancient Anima, gold and a Blazing Eye over obsidian) lets players fly as in creative in a seven-block-wide column over and under it.
+- Ported from Bosses of Mass Destruction by miyo6032 (LGPL-3.0; licenses/bosses-of-mass-destruction): `bomd/NetherGauntlet`, `NetherArena`, `GauntletBlackstoneBlock`, `BlastAmplifierBlock`, `TableOfElevationBlock`, `mixin/bomd/BlastAmplifierMixin`; files written by `kingdoms/tools/gen_bomd.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.53 (2026-12-14): Eternal Starlight, part 1: the Starlight dimension and its portal (#3415)
+
+- **The Starlight**: a new dimension under a night that never ends. Grimstone hills over voidstone, nightfall grass and dirt, and the Starlight Forest of purple lunar trees.
+- **The way in**: build an upright diamond of Chiseled Voidstone (2 to 10 blocks from the middle to each tip, inside empty) and use the **Orb of Prophecy** on it to light a Starlight Portal. Stand in it for four seconds. Coming back, you step out of the nearest portal, or a new small one is built near the ground. The orb is crafted from glass and Blue Starlight Crystal Shards (the shards' own sources come in a later part).
+- **Blocks**: grimstone and cobbled grimstone, voidstone, cobbled and chiseled voidstone, nightfall dirt and grass, lunar logs, wood, stripped logs and wood, planks, leaves and saplings. Lunar logs strip with an axe; lunar wood burns.
+- Ported from Eternal Starlight by LeoMinecraftModding (MIT, licence in `licenses/eternal-starlight/`): `starlight.Starlight`, `StarlightPortalBlock`, `StarlightGate`, `OrbOfProphecyItem`, `NightfallGrassBlock`, `StarlightSaplingBlock`, `client.starlight.StarlightClient`; art, models, loot, recipes, names and the dimension's worldgen from `tools/gen_starlight.py`. Upstream's own terrain generator, river biomes, branching tree shapes and starfield sky and portal shaders aren't ported yet: the terrain uses upstream's heights and noise in vanilla's generator, the lunar trees are vanilla tree shapes, and the portal is a plain glowing pane.
+- Built by the PR checks only; not played.
+
+## 0.20.54 (2026-12-14): Eternal Starlight, part 2: the Starlight's biomes, shores and seas (#3415)
+
+- **Biomes**: the Starlight now has upstream's climate map. Besides the Starlight Forest there are the **Dense Forest** (lunar trees with cyan and purple leaves), the **Umbral Plains** (open grass, a lone tree here and there), the **Starlit Sea** (dusted gravel floor), the **Warm Shore** (twilight sand) and the **Grim Shore** (bare grimstone). The land rises and falls with the climate, as upstream: low seas, shores at the waterline, and hills where the colder and wetter biomes will be.
+- Biomes not ported yet hold their place with the nearest ported one (taiga, scarlet and permafrost forests show as Starlight Forest, swamp and scrubland as Umbral Plains, the desert as Warm Shore, the other seas as Starlit Sea), already at their own heights.
+- **Blocks**: twilight sand (falls), twilight sandstone, cut and chiseled twilight sandstone, with slabs, stairs and walls; dusted gravel (falls; drops a Dusted Shard now and then), mossy and glowing mossy dusted gravel; dusted bricks from nine shards, with slab, stairs and wall; cyan and purple lunar leaves.
+- From Eternal Starlight by LeoMinecraftModding (MIT): `starlight.Starlight`; climate map, heights, surface rule, biomes and trees from `tools/gen_starlight.py`. Upstream's rivers (shimmer river, ether river, the abyss), its sky islands and its suspicious dusted gravel aren't ported yet.
+- Built by the PR checks only; not played.
+
+## 0.20.55 (2026-12-14): Eternal Starlight, part 3: the Starlight's woods, the taiga and the scarlet forest (#3415)
+
+- **Biomes**: the **Starlight Taiga** (snow-dusted northland pines, a giant pine now and then) and the **Scarlet Forest** (tall red-leaved scarlet trees) take their places on the climate map; the permafrost forest now shows as taiga until it is ported.
+- **Woods**: northland and scarlet logs, wood, stripped logs and wood, planks, leaves and saplings. Northland leaves show snow on their sides when snow lies on them. A northland sapling grows only from four in a square (a giant pine), as upstream; a scarlet sapling grows on its own.
+- **Wood sets**: lunar, northland and scarlet stairs, slabs, fences, fence gates, doors, trapdoors, buttons and pressure plates, with upstream's recipes. An axe strips all three woods.
+- From Eternal Starlight by LeoMinecraftModding (MIT): `starlight.Starlight`, `SnowyLeavesBlock`; trees, biomes and assets from `tools/gen_starlight.py`. The scarlet tree has a round crown here (upstream's own crown shape and falling-leaf particles aren't ported yet), and signs, hanging signs and boats come later.
+- Built by the PR checks only; not played.
+
+## 0.20.56 (2026-12-14): Eternal Starlight, part 4: the Starlight's ground plants (#3415)
+
+- **Plants**: night sprouts, lunar, crescent and parasol grass, lunar bushes (most with a glowing kind that lights the night), tall crescent grass, gladespike and tall gladespike, vividstalk, glintgrass, whisperbloom, pink roses and pink rose bushes, the scarlet forest's buds, scarlet grass and mauve fern, and six flowers: pink rose, starlight torchflower, starlight flower, conebloom, withered starlight flower and aureate flower (each makes its own suspicious stew, as upstream).
+- **Moonlight bush**: bears **lunar berries** in light (glowing while it does); bone meal makes it bear at once; use it to pick them. Lunar berries are food.
+- **Where they grow**: the forests, the umbral plains, the taiga and the scarlet forest each have upstream's own mix of plants; the scarlet forest also has pumpkins. Grasses drop only to shears, as upstream; flowers drop themselves.
+- **Flower pots** take the flowers, the potable grasses and the three saplings.
+- From Eternal Starlight by LeoMinecraftModding (MIT): `starlight.StarlightPlantBlock`, `MoonlightBushBlock`; plants, patches and assets from `tools/gen_starlight.py`. Upstream's berry vines (the other use of lunar berries) and its stardust motes aren't ported yet.
+- Built by the PR checks only; not played.
+
+## 0.20.57 (2026-12-14): The Graveyard folded into Kingdoms (#3405)
+
+- **The Graveyard is part of Jaymo's Kingdoms now** (finallion's mod, GPL-3.0, credited in the code and in `licenses/the-graveyard/`): the pack no longer ships it as its own jar. Every graveyard, crypt, haunted house, overrun village, mob, block, the Chronicle and the Corrupted Champion are still there, under the same `graveyard:` ids, so Kitchen's tags and the catacombs, ghoul and gravestone hooks keep working. It still needs VillagersTradingPlus, which the pack still ships.
+- **The Corrupted Champion is a Kingdoms boss**: it shows the Kingdoms boss bar (to whoever it is fighting, as other great foes do), gets a first-sight entrance, and is in `c:bosses`. `LichEntity.spawn(level, pos, facing)` raises one for a later boss rush.
+- **The Nightmare** hunts the way it did with our old patches, now written into the mob itself.
+- **Quieter**: The Graveyard's advancements show as toasts only, never in chat; "a horde has appeared" shows over the hotbar.
+- Classes: `com.jaymoskingdoms.graveyard.*` (main and client), `kingdoms/tools/gen_graveyard.py`; `BossBars`.
+- Built by CI; not played.

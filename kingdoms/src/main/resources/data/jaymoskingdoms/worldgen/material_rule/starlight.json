@@ -1,0 +1,150 @@
+{
+  "type": "minecraft:sequence",
+  "sequence": [
+    "minecraft:bedrock_floor",
+    {
+      "type": "minecraft:condition",
+      "if_true": {
+        "type": "minecraft:not",
+        "invert": {
+          "type": "minecraft:biome",
+          "biome_is": [
+            "jaymoskingdoms:grim_shore"
+          ]
+        }
+      },
+      "then_run": {
+        "type": "minecraft:condition",
+        "if_true": {
+          "type": "minecraft:above_preliminary_surface"
+        },
+        "then_run": {
+          "type": "minecraft:sequence",
+          "sequence": [
+            {
+              "type": "minecraft:condition",
+              "if_true": "minecraft:on_floor",
+              "then_run": {
+                "type": "minecraft:sequence",
+                "sequence": [
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:biome",
+                      "biome_is": [
+                        "jaymoskingdoms:starlit_sea"
+                      ]
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": "jaymoskingdoms:dusted_gravel"
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": "minecraft:not_underwater",
+                    "then_run": {
+                      "type": "minecraft:sequence",
+                      "sequence": [
+                        {
+                          "type": "minecraft:condition",
+                          "if_true": {
+                            "type": "minecraft:biome",
+                            "biome_is": [
+                              "jaymoskingdoms:warm_shore"
+                            ]
+                          },
+                          "then_run": {
+                            "type": "minecraft:block",
+                            "result_state": "jaymoskingdoms:twilight_sand"
+                          }
+                        },
+                        {
+                          "type": "minecraft:block",
+                          "result_state": "jaymoskingdoms:nightfall_grass_block"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:biome",
+                      "biome_is": [
+                        "jaymoskingdoms:warm_shore"
+                      ]
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": "jaymoskingdoms:twilight_sand"
+                    }
+                  },
+                  {
+                    "type": "minecraft:block",
+                    "result_state": "jaymoskingdoms:nightfall_dirt"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "if_true": "minecraft:under_floor",
+              "then_run": {
+                "type": "minecraft:sequence",
+                "sequence": [
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:biome",
+                      "biome_is": [
+                        "jaymoskingdoms:warm_shore"
+                      ]
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": "jaymoskingdoms:twilight_sand"
+                    }
+                  },
+                  {
+                    "type": "minecraft:condition",
+                    "if_true": {
+                      "type": "minecraft:biome",
+                      "biome_is": [
+                        "jaymoskingdoms:starlit_sea"
+                      ]
+                    },
+                    "then_run": {
+                      "type": "minecraft:block",
+                      "result_state": "jaymoskingdoms:dusted_gravel"
+                    }
+                  },
+                  {
+                    "type": "minecraft:block",
+                    "result_state": "jaymoskingdoms:nightfall_dirt"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "minecraft:condition",
+      "if_true": {
+        "type": "minecraft:vertical_gradient",
+        "random_name": "minecraft:stone",
+        "true_at_and_below": {
+          "absolute": 0
+        },
+        "false_at_and_above": {
+          "absolute": 8
+        }
+      },
+      "then_run": {
+        "type": "minecraft:block",
+        "result_state": "jaymoskingdoms:voidstone"
+      }
+    }
+  ]
+}

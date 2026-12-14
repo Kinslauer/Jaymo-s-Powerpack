@@ -1,6 +1,12 @@
 {
   "replace": false,
   "values": [
-    "jaymoskingdoms:red_spider_lily"
+    "jaymoskingdoms:red_spider_lily",
+    "jaymoskingdoms:pink_rose",
+    "jaymoskingdoms:starlight_torchflower",
+    "jaymoskingdoms:starlight_flower",
+    "jaymoskingdoms:conebloom",
+    "jaymoskingdoms:withered_starlight_flower",
+    "jaymoskingdoms:aureate_flower"
   ]
 }

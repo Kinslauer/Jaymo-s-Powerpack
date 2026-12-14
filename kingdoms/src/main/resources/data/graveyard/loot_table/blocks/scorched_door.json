@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "blocks": "graveyard:scorched_door",
+            "type": "minecraft:match_block",
+            "state": {
+              "half": "lower"
+            }
+          },
+          "name": "graveyard:scorched_door"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "minecraft:blocks/oak_door"
+}

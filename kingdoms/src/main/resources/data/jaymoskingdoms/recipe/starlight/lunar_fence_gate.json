@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "#": "jaymoskingdoms:lunar_planks",
+    "S": "#c:rods/wooden"
+  },
+  "pattern": [
+    "S#S",
+    "S#S"
+  ],
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:lunar_fence_gate"
+  }
+}

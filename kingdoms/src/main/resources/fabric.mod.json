@@ -6,7 +6,8 @@
 	"description": "Kingdoms rise at the villages of the world, each under a king who is a boss to be reckoned with. Pledge yourself to one, climb its ranks, fill its treasury, and mind your reputation: every kingdom remembers what you've done.",
 	"authors": [],
 	"contributors": [
-		"Leon Saint (Saint's Dragons: the Stegonaut, Atroxiia, Varasuchus, Ignivorus and Raevyx models, animations, textures and sounds, used with his permission)"
+		"Leon Saint (Saint's Dragons: the Stegonaut, Atroxiia, Varasuchus, Ignivorus and Raevyx models, animations, textures and sounds, used with his permission)",
+		"finallion / LithiumPlus (The Graveyard, GPL-3.0: its code, places, mobs, blocks, art and sounds, folded in under graveyard:)"
 	],
 	"license": ["GPL-3.0-only", "LicenseRef-All-Rights-Reserved"],
 	"environment": "*",
@@ -49,6 +50,7 @@
 		"jaymoskingdoms.locks.mixins.json",
 		"jaymoskingdoms.spookydoors.mixins.json",
 		"jaymoskingdoms.graveyard.mixins.json",
+		"jaymoskingdoms.graveyard.moonrise.mixins.json",
 		"jaymoskingdoms.spellengine.mixins.json",
 		"jaymoskingdoms.alexscaves.mixins.json",
 		"jaymoskingdoms.cubeanimals.mixins.json",
@@ -103,7 +105,8 @@
 		"minecraft": "~26.3",
 		"java": ">=25",
 		"fabric-api": "*",
-		"geckolib": ">=5.5.7"
+		"geckolib": ">=5.5.7",
+		"villagertradingplus": ">=1.1.0 <2"
 	},
 	"suggests": {
 		"bettercombat": "*",

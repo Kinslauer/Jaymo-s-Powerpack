@@ -1,8 +1,0 @@
-# The Nether Gauntlet: a giant iron hand sealed in a blackstone shrine under the Nether
-- Deep in the Nether, now and then, a great arena of blackstone lies buried, with a sealed shrine at its heart crowned by a cross of Ancient Carved Blackstone. Break one of the outer four stones and the Nether Gauntlet rises out of the middle as the shrine crumbles.
-- It hangs still until something strikes it, then flies at you. It punches (a fist flung at you that bursts on whatever it slams into), burns a laser out of the eye in its palm that cuts through blocks, swirls into a charged punch that blasts and sets fires, and below half its health casts a darkness that blinds every player near.
-- Its iron turns blows aside: only the eye in its palm takes harm, so face it, or blast it from the front. With its fist closed the eye is shut away.
-- Dying, it bursts, leaving veins of netherrack ending in ancient debris and a chest with a Blazing Eye. Slaying it gives the "Through the Gauntlet" advancement.
-- New: the Blast Amplifier (obsidian round a Blazing Eye over an Obsidian Heart), two blocks tall, makes every blast within 64 blocks 30% stronger; the Table of Elevation (Ancient Anima, gold and a Blazing Eye over obsidian) lets players fly as in creative in a seven-block-wide column over and under it.
-- Ported from Bosses of Mass Destruction by miyo6032 (LGPL-3.0; licenses/bosses-of-mass-destruction): `bomd/NetherGauntlet`, `NetherArena`, `GauntletBlackstoneBlock`, `BlastAmplifierBlock`, `TableOfElevationBlock`, `mixin/bomd/BlastAmplifierMixin`; files written by `kingdoms/tools/gen_bomd.py`.
-- Built by the PR checks only; not played.

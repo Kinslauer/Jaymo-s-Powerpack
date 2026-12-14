@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "jaymoskingdoms:block/starlight/dusted_gravel",
+    "side": "jaymoskingdoms:block/starlight/mossy_dusted_gravel_side",
+    "top": "jaymoskingdoms:block/starlight/mossy_dusted_gravel_top"
+  }
+}
