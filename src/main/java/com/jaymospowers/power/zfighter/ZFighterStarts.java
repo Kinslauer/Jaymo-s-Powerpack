@@ -127,10 +127,11 @@ public final class ZFighterStarts {
 	static final int PORTAL_TRIES = 16;
 	/**
 	 * The Forbidden Castle (Incendium): how many rings of its spacing round the Gloam are looked at (a prediction, no chunk
-	 * made), the Nether height its biome is read at (its fixed start height), and how far round the throne hall's middle a
-	 * floor is looked for (blocks).
+	 * made; its spacing is 30 chunks, shared with the sanctum and the reactor), how many castles are tried in turn, the
+	 * Nether height its biome is read at (its fixed start height), and how far round the throne hall's middle a floor is
+	 * looked for (blocks).
 	 */
-	static final int CASTLE_RINGS = 2, CASTLE_Y = 33, HALL_REACH = 6;
+	static final int CASTLE_RINGS = 4, CASTLE_TRIES = 6, CASTLE_Y = 33, HALL_REACH = 6;
 	static final ResourceKey<net.minecraft.world.level.levelgen.structure.Structure> FORBIDDEN_CASTLE = ResourceKey.create(Registries.STRUCTURE,
 		net.minecraft.resources.Identifier.fromNamespaceAndPath("incendium", "forbidden_castle"));
 	/**
@@ -678,7 +679,9 @@ public final class ZFighterStarts {
 		// Andy (2026-11-19): "place our demon king in one of its new structures and make us spawn there with that start". With
 		// Incendium, the Master of the Gloam keeps his court in the Forbidden Castle (its castles rise in the Gloam too):
 		// you start in its throne hall, beside him. Without one near, the demon hall as before.
-		BlockPos hall = gloam == null ? null : throneHall(nether, gloam, free);
+		// (Andy 2026-12-13, a new Emberborn woke in a demon village: "this start also needs to be in the specified structure")
+		// looked for from the Gloam, or from under spawn without one, and every castle in reach tried before the village
+		BlockPos hall = throneHall(nether, near, free);
 		if (hall != null) {
 			JaymosPowers.LOGGER.info("Demon master start for {}: the Forbidden Castle's throne hall at {}", player.getGameProfile().name(), hall);
 			ZFighterDemonRealm.keepPost(nether, hall);
@@ -694,6 +697,8 @@ public final class ZFighterStarts {
 			give(player, potion);
 			return true;
 		}
+		JaymosPowers.LOGGER.warn("Demon master start for {}: no Forbidden Castle throne hall to start in near {}; a demon village instead",
+			player.getGameProfile().name(), near);
 		// (Tiv) a hall nobody else was raised in: one someone else's is passed over for the next, or a new one raised
 		BlockPos village = gloam == null ? null : ZFighterDemonRealm.raiseHome(nether, near, DEMON_CELLS, false, free);
 		if (village == null) {
@@ -728,29 +733,47 @@ public final class ZFighterStarts {
 	}
 
 	/**
-	 * The throne hall of the Forbidden Castle nearest {@code gloam} that stands in the Gloam and is nobody else's start: a
-	 * floor in the hall with another two blocks east of it (where his master stands, {@code ZFighterDemonRealm.masterSpot}).
-	 * Null without Incendium, without a castle in {@link #CASTLE_RINGS} rings, or without a floor in its hall. The castle is
-	 * found by prediction ({@code Scout}); only its own chunks are made.
+	 * The throne hall of the Forbidden Castle nearest {@code from} (in the Gloam or the ash barrens round it, where Incendium
+	 * raises them) that is nobody else's start: a floor in the hall with another two blocks east of it (where his master
+	 * stands, {@code ZFighterDemonRealm.masterSpot}). A castle without a hall to stand in is passed over for the next, up to
+	 * {@link #CASTLE_TRIES}. Null without Incendium or without such a castle in {@link #CASTLE_RINGS} rings. Castles are found
+	 * by prediction ({@code Scout}); only the chunks of those tried are made.
 	 */
-	private static @Nullable BlockPos throneHall(ServerLevel nether, BlockPos gloam, java.util.function.BiPredicate<ServerLevel, BlockPos> free) {
+	private static @Nullable BlockPos throneHall(ServerLevel nether, BlockPos from, java.util.function.BiPredicate<ServerLevel, BlockPos> free) {
 		Optional<net.minecraft.core.Holder.Reference<net.minecraft.world.level.levelgen.structure.Structure>> castle =
 			nether.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(FORBIDDEN_CASTLE);
 		if (castle.isEmpty()) {
+			JaymosPowers.LOGGER.warn("Demon master start: no Forbidden Castle (Incendium) in this world");
 			return null;
 		}
-		long started = System.nanoTime();
-		com.mojang.datafixers.util.Pair<BlockPos, net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure>> found =
-			com.jaymospowers.core.Scout.find(nether, Level.NETHER, net.minecraft.core.HolderSet.direct(castle.get()), gloam, CASTLE_RINGS, CASTLE_Y);
-		JaymosPowers.LOGGER.info("Demon master start: castle search from {} took {} ms, found {}", gloam, (System.nanoTime() - started) / 1_000_000L,
-			found == null ? "nothing" : found.getFirst());
-		if (found == null) {
-			return null;
+		java.util.Set<BlockPos> tried = new java.util.HashSet<>();
+		for (int i = 0; i < CASTLE_TRIES; i++) {
+			long started = System.nanoTime();
+			com.mojang.datafixers.util.Pair<BlockPos, net.minecraft.core.Holder<net.minecraft.world.level.levelgen.structure.Structure>> found =
+				com.jaymospowers.core.Scout.find(nether, Level.NETHER, net.minecraft.core.HolderSet.direct(castle.get()), from, CASTLE_RINGS, CASTLE_Y,
+					at -> !tried.contains(at) && free.test(nether, at));
+			JaymosPowers.LOGGER.info("Demon master start: castle search from {} took {} ms, found {}", from, (System.nanoTime() - started) / 1_000_000L,
+				found == null ? "nothing" : found.getFirst());
+			if (found == null) {
+				return null;
+			}
+			tried.add(found.getFirst());
+			BlockPos hall = throneHallOf(nether, castle.get().value(), found.getFirst(), free);
+			if (hall != null) {
+				return hall;
+			}
 		}
-		net.minecraft.world.level.ChunkPos chunk = net.minecraft.world.level.ChunkPos.containing(found.getFirst());
+		return null;
+	}
+
+	/** In the castle that starts at {@code castleAt}: where to stand in its throne hall, as {@link #throneHall}; null if nowhere. */
+	private static @Nullable BlockPos throneHallOf(ServerLevel nether, net.minecraft.world.level.levelgen.structure.Structure castle, BlockPos castleAt,
+		java.util.function.BiPredicate<ServerLevel, BlockPos> free) {
+		net.minecraft.world.level.ChunkPos chunk = net.minecraft.world.level.ChunkPos.containing(castleAt);
 		net.minecraft.world.level.levelgen.structure.StructureStart start = nether.getChunk(chunk.x(), chunk.z(),
-			net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS, true).getStartForStructure(castle.get().value());
+			net.minecraft.world.level.chunk.status.ChunkStatus.STRUCTURE_STARTS, true).getStartForStructure(castle);
 		if (start == null || !start.isValid()) {
+			JaymosPowers.LOGGER.info("Demon master start: no castle made at {} after all", castleAt);
 			return null;
 		}
 		for (net.minecraft.world.level.levelgen.structure.StructurePiece piece : start.getPieces()) {
@@ -761,7 +784,8 @@ public final class ZFighterStarts {
 			}
 			net.minecraft.world.level.levelgen.structure.BoundingBox box = piece.getBoundingBox();
 			BlockPos middle = box.getCenter();
-			if (ZFighterDemonRealm.layerAt(nether, middle) != 0 || !free.test(nether, middle)) {
+			if (!free.test(nether, middle)) {
+				JaymosPowers.LOGGER.info("Demon master start: the castle at {} is someone else's start", castleAt);
 				return null;
 			}
 			// the hall's chunks made in full, so the castle's blocks are there to stand on
@@ -785,8 +809,10 @@ public final class ZFighterStarts {
 					}
 				}
 			}
+			JaymosPowers.LOGGER.info("Demon master start: no floor in the throne hall of the castle at {}", castleAt);
 			return null;
 		}
+		JaymosPowers.LOGGER.info("Demon master start: the castle at {} has no throne hall", castleAt);
 		return null;
 	}
 
