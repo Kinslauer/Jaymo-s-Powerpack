@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-14 09:57). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-14 10:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3433 the Within: learning moves by seeing and stopping them (Powers, Kingdoms, Kitchen, 2026-12-14)
 - [ ] #3432 the Within: move data and on-hit effects for string blows (Powers, 2026-12-14)
 - [ ] #3431 stance abilities on guard + attack (Powers, 2026-12-14)
 - [ ] #3430 the Killing Cleave - a heavy that executes what it kills (Powers, Kingdoms, 2026-12-14)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3351 Skeletons inside humanoid bodies, shown through flesh chunks, stumps and severed parts (Powers, Kingdoms, Kitchen, 2026-12-13)
 - [ ] #3350 Escapement: the world runs slow round you (Powers, Kingdoms, 2026-12-13)
 - [ ] #3349 Tuning key: jams golems, guns and airships (Powers, Kingdoms, 2026-12-13)
-- [ ] #3348 Spring blades: an arm implant you fight with (Powers, Kingdoms, 2026-12-13)
-- …and 1470 older ones.
+- …and 1471 older ones.
 
 ## Health
 
