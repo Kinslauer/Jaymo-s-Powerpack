@@ -3,7 +3,7 @@
 Marium's Soulslike Weaponry by MariumBacchus is CC0 (see kingdoms/src/main/resources/licenses/soulslike-weaponry/NOTICE).
 From a checkout of its source (github.com/mariumbacchus/Soulslike-Weaponry, the 1.21.1 Fabric branch) this copies the
 Decaying King's, the Withered Demon's, the Old Champion's, the Frenzied Shade's, the Returning Knight's, the Fallen Icon's (both his
-skins, and the holy moonlight pillars and the Core Beam's light), the Day Stalker's and
+skins, and the holy moonlight pillars and the Core Beam's light), the Rime Giant's (their Frost Giant), the Rime Spectre's, the Day Stalker's and
 his Warmth's, the Night Prowler's and her darkness's, the Monarch of Chaos's, the Chaos Orb's, the shadow orb's, the moonlight and sunlight blades' and the Day Stalker's fire's models, the Remnant's, the Dark Sorcerer's, the Familiar Ghost's and the Forlorn's skins, animations, skins and sounds, the kingdom's three
 blocks' textures, the cathedral's blocks' (the Old Moon Altar's model too), the Blackstone Pedestal's (its model too), the Lost Soul's, the Shard of Uncertainty's and the withered ground's and its plants', and the Decaying Kingdom's,
 the Champion's Graves' and the Cathedral of Resurrection's structures (their blocks, bosses and chest tables renamed into
@@ -35,7 +35,7 @@ BLOCKS = ("infused_blackstone", "cracked_infused_blackstone", "crimson_obsidian"
 # (theirs, ours)
 MOBS = (("accursed_lord", "decaying_king"), ("withered_demon", "withered_demon"), ("draugr_boss", "old_champion"),
         ("night_shade", "frenzied_shade"), ("returning_knight", "returning_knight"), ("day_stalker", "day_stalker"), ("warmth_entity", "warmth"),
-        ("night_prowler", "night_prowler"), ("chaos_monarch", "chaos_monarch"))
+        ("night_prowler", "night_prowler"), ("chaos_monarch", "chaos_monarch"), ("frost_giant", "rime_giant"), ("rime_spectre", "rime_spectre"))
 # the Day Stalker's fire: (their model and animations, their skin, ours); no animations where there's none
 FIRE = (("holy_moonlight_pillar", "flame_pillar", "flame_pillar"), ("molten_metal", "molten_metal", "molten_metal"),
         ("growing_fireball", "growing_fireball", "sun_fireball"), ("holy_moonlight_pillar", "blackflame_explosion_entity", "blackflame_explosion"),
@@ -82,7 +82,8 @@ EGGS = {"decaying_king": ((58, 40, 40), (232, 96, 32)), "withered_demon": ((44, 
         "day_stalker": ((33, 33, 33), (255, 128, 0)), "warmth": ((219, 135, 0), (255, 247, 235)),
         "night_prowler": ((0x34, 0x53, 0x85), (0xff, 0x17, 0x7c)), "soul_reaper_ghost": ((0xcd, 0xb0, 0xd6), (0xc9, 0x6c, 0xe6)),
         "forlorn": ((0x4a, 0x27, 0x44), (0x57, 0x01, 0x08)), "chaos_monarch": ((0x42, 0x00, 0x5c), (0, 0, 0)),
-        "fallen_icon": ((0xcb, 0xd1, 0xd0), (0x05, 0xf5, 0xb9))}
+        "fallen_icon": ((0xcb, 0xd1, 0xd0), (0x05, 0xf5, 0xb9)), "rime_giant": ((0x02, 0x52, 0x3f), (0x46, 0xdf, 0xfa)),
+        "rime_spectre": ((0x6a, 0xe6, 0xfc), (0x06, 0x48, 0x54))}
 # the king's saved data kept in the structure (the rest is the old mod's and the game's defaults)
 KEEP = ("id", "Pos", "Rotation", "Motion", "PersistenceRequired")
 
@@ -263,6 +264,24 @@ def drops():
             "type": "minecraft:entity",
             "pools": [{"rolls": 1, "entries": [{"type": "minecraft:tag", "items": "#%s:boss_drops/%s" % (NS, boss), "expand": False}]}],
             "random_sequence": "%s:entities/%s" % (NS, boss)})
+    # monsters' drops as the old mod's datagen made them, what's Powers' (the Rime Giant's soul ingots) in
+    # #jaymoskingdoms:mob_drops/<monster>, empty until Powers fills it
+    for mob, pools in MOB_LOOT.items():
+        powers = []
+        if mob in MOB_POWERS:
+            write(os.path.join(DATA, NS, "tags", "item", "mob_drops", mob + ".json"), {"values": []})
+            powers = [{"rolls": {"type": "minecraft:uniform", "min": 1, "max": 3}, "bonus_rolls": 0,
+                       "entries": [{"type": "minecraft:tag", "items": "#%s:mob_drops/%s" % (NS, mob), "expand": False}]}]
+        write(os.path.join(DATA, NS, "loot_table", "entities", mob + ".json"), {
+            "type": "minecraft:entity",
+            "pools": powers + [{"rolls": {"type": "minecraft:uniform", "min": least, "max": most}, "bonus_rolls": 0,
+                                "entries": [{"type": "minecraft:item", "name": item}]} for item, least, most in pools],
+            "random_sequence": "%s:entities/%s" % (NS, mob)})
+
+
+# monsters' own drops (item, least, most rolls), and the monsters with Powers' drops too (the Rime Giant's 1 to 3 soul ingots)
+MOB_LOOT = {"rime_giant": [("minecraft:ice", 1, 4)], "rime_spectre": [("minecraft:blue_ice", 1, 4)]}
+MOB_POWERS = ("rime_giant",)
 
 
 def entry(name, weight, least=None, most=None, enchant=False):
@@ -414,7 +433,9 @@ def tags():
     tag(os.path.join(DATA, NS, "tags", "entity_type", "boss_intro.json"), bosses)
     tag(os.path.join(DATA, "minecraft", "tags", "entity_type", "inverted_healing_and_harm.json"),
         ["%s:%s" % (NS, m) for m in ("decaying_king", "withered_demon", "old_champion", "frenzied_shade", "returning_knight", "remnant",
-                                     "dark_sorcerer", "soul_reaper_ghost", "forlorn")])
+                                     "dark_sorcerer", "soul_reaper_ghost", "forlorn", "rime_giant")])
+    tag(os.path.join(DATA, "minecraft", "tags", "entity_type", "freeze_immune_entity_types.json"),
+        ["%s:%s" % (NS, m) for m in ("rime_giant", "rime_spectre")])
 
 
 # the withered ground the Monarch of Chaos leaves: its ages' (0 and 1 look the same) textures, plants (theirs is ours) and tall plants

@@ -127,5 +127,9 @@
   "subtitles.jaymoskingdoms.knight_thrust_sword": "Greatsword thrusts",
   "subtitles.jaymoskingdoms.knight_sword_smash": "Moonfall",
   "subtitles.jaymoskingdoms.knight_charge_sword": "Moonlight gathers on a blade",
-  "subtitles.jaymoskingdoms.moonveil_horizontal": "A wave of moonlight sweeps"
+  "subtitles.jaymoskingdoms.moonveil_horizontal": "A wave of moonlight sweeps",
+  "entity.jaymoskingdoms.rime_giant": "Rime Giant",
+  "item.jaymoskingdoms.rime_giant_spawn_egg": "Rime Giant Spawn Egg",
+  "entity.jaymoskingdoms.rime_spectre": "Rime Spectre",
+  "item.jaymoskingdoms.rime_spectre_spawn_egg": "Rime Spectre Spawn Egg"
 }

@@ -28,6 +28,8 @@ import com.jaymoskingdoms.soulslike.NightSkull;
 import com.jaymoskingdoms.soulslike.NightsEdge;
 import com.jaymoskingdoms.soulslike.OldChampion;
 import com.jaymoskingdoms.soulslike.Remnant;
+import com.jaymoskingdoms.soulslike.RimeGiant;
+import com.jaymoskingdoms.soulslike.RimeSpectre;
 import com.jaymoskingdoms.soulslike.ReturningKnight;
 import com.jaymoskingdoms.soulslike.ShadowOrb;
 import com.jaymoskingdoms.soulslike.SoulReaperGhost;
@@ -68,7 +70,8 @@ import org.jspecify.annotations.Nullable;
  * waves, fog, snakes and spirals are only particles, so nothing draws them. The Monarch of Chaos is his own model; his skulls are the Wither's.
  * The Fallen Icon wears his first skin until he rises again as the Harbinger of Moonlight; his moonlight waves are great
  * moonlight blades stretched as wide as they fly, his holy pillars glow, and his Core Beam is drawn apart ({@link FallenIconBeam}).
- * The orb of shots he throws back is only particles.
+ * The orb of shots he throws back is only particles. The Rime Giant and the Rime Spectre are see-through ice and stand through
+ * their own death animations.
  */
 public final class SoulsClient {
 	private SoulsClient() {
@@ -111,7 +114,26 @@ public final class SoulsClient {
 		EntityRenderers.register(Souls.MOONVEIL, MoonveilRenderer::new);
 		EntityRenderers.register(Souls.MOONLIGHT_PILLAR, ctx -> new BurstRenderer<MoonlightPillar>(ctx, "moonlight_pillar"));
 		EntityRenderers.register(Souls.ABSORBED_SHOTS, NoopRenderer::new);
+		EntityRenderers.register(Souls.RIME_GIANT, ctx -> new IceRenderer<RimeGiant>(ctx, "rime_giant"));
+		EntityRenderers.register(Souls.RIME_SPECTRE, ctx -> new IceRenderer<RimeSpectre>(ctx, "rime_spectre"));
 		FallenIconBeam.register();
+	}
+
+	/** A see-through body of ice, falling by its own death animation. */
+	static final class IceRenderer<T extends net.minecraft.world.entity.LivingEntity & GeoEntity> extends InhabitantRenderer<T> {
+		IceRenderer(EntityRendererProvider.Context context, String name) {
+			super(context, name, 1.0F, 0.7F, null);
+		}
+
+		@Override
+		public RenderType getRenderType(LivingEntityRenderState state, Identifier texture) {
+			return RenderTypes.entityTranslucent(texture);
+		}
+
+		@Override
+		protected float getDeathMaxRotation(GeoRenderState state) {
+			return 0.0F;
+		}
 	}
 
 	static final DataTicket<Boolean> MOONLIT = DataTicket.create("jaymoskingdoms_fallen_icon_moonlit", Boolean.class);
