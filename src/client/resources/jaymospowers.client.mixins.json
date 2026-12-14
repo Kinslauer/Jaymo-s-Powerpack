@@ -119,6 +119,7 @@
 		"LedgeAvatarRendererMixin",
 		"LedgeFirstPersonMixin",
 		"EmoteFirstPersonMixin",
+		"BodyFirstPersonHandMixin",
 		"EmoteBodyArmsMixin",
 		"LedgeModelFeatureRendererMixin",
 		"NpcClimbRendererMixin",
