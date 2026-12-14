@@ -513,6 +513,15 @@ def packMods = [
 	// Biome Blends (MIT): smoother colour blending between biomes. 1.5.1.
 	[dep: "maven.modrinth:particle-rain:ddleyxF8", cf: [421897, 9430146]],
 	[dep: "maven.modrinth:biome-blends:JMV9cA1C", cf: [1285135, 8940768]],
+	// Weather Glass (PolyForm Shield 1.0.0, by duffopuffo; it allows shipping it in a pack; downloaded by id from
+	// CurseForge, never copied or edited): rain runs down windows, glass frosts in the cold and fogs with your breath, sand
+	// sticks in dust storms. Client-only by its page (kept off the server too: notOnServer). Andy, 2026-12-14: "lets ship
+	// weather glass too". 0.6.2 for 26.3 Fabric. Left on its own defaults: new installs start at its cheapest Detail
+	// (Vanilla, 16x), about 0.2 ms a tick in rain by its author's untested numbers, nothing when dry. It works with
+	// Particle Rain (keeps Particle Rain's streaks off the glass it draws on, drops lean with its wind), Sodium, Iris and
+	// Continuity by its page; with shaders on the drops take the shader pack's glass look. Settings: Mod Menu, or
+	// config/weatherglass.properties.
+	[dep: "curse.maven:weather-glass-1757481:9613436", cf: [1757481, 9613436]],
 	// Crops Love Rain (MIT, ThePoultryMan): crops grow faster while it rains. Server-side. 3.2.2.
 	[dep: "maven.modrinth:crops-love-rain:2wR3dP9w", cf: [580294, 9211709]],
 	// Building blocks: Macaw's Doors (MIT), Diagonal Windows (MPL-2.0, Fuzs), Beautify: Refabricated (MIT; rope lights,
@@ -1482,7 +1491,8 @@ tasks.register("curseforgePack", Zip) {
 // server starting (2026-11-19 7:36 AM), and Interactive Foliage needs SWAY and only draws on the client. Distant
 // Horizons runs fine on a server, but its server side hung a new world on the Deck beside Chunky (0.8.118), so the pack
 // keeps it client-only.
-def notOnServer = ["sway-*.jar", "mc2-interactive-foliage-*.jar", "DistantHorizons-*.jar", "distanthorizons-*.jar"]
+// Weather Glass says it's client-only, but its jar couldn't be opened when it joined, so it's kept off the server here too.
+def notOnServer = ["sway-*.jar", "mc2-interactive-foliage-*.jar", "DistantHorizons-*.jar", "distanthorizons-*.jar", "weather-glass-*.jar"]
 // gradlew packwizList: every file of the testers' packwiz pack (docs/Tester-Pack.md), written to
 // build/packwiz-list.json for tools/packwiz_pack.py, which .github/workflows/tester-pack.yml runs after each release.
 // Each mod's side comes from its fabric.mod.json "environment", so client-only mods stay off a packwiz server install.
