@@ -25143,3 +25143,10 @@ Built in CI; not played.
 ## 0.20.36 (2026-12-14): Raised shields held square before the face (#3396)
 
 - **Shield guards** (Andy, 2026-12-13: the shield clipped through the head in the guard positions): the shield stances' middle and high raised-shield clips (`fiery_<weapon>_shield_{base,move}_guard` and `_guard_high`) are made again from `tools/gen_weapon_stances.py`, the shield turned to face the front as vanilla's block holds it, clear of the head (Powers' note "Bones stay inside the body; raised shields held square before the face" has the details). Not played.
+
+## 0.20.37 (2026-12-14): a lighter night sky and glow check, from Andy's spark profile (#3399)
+
+- **The night sky costs less to draw** (Andy's spark profile of 2026-12-14: its render was the heaviest of the pack's own code). It worked out every star's place from scratch each frame, all 8,870 of them, then again for each constellation line. Now the sidereal time is worked out once a frame, each star's declination sine and cosine once for the catalog, and the lines reuse the stars' places. The same stars in the same places, to the last bit.
+- **Deepsense and Bloodscent cost less** with many creatures about. The game asks every creature it draws whether it glows, and each time we looked up your heritage, kit and skills. Now your side of it is worked out once a tick; what glows is the same.
+- Classes: astronomy/SkyMath (directions, direction by index), astronomy/SkyClient, DeepSense (gates).
+- Built by the PR checks only; not played.

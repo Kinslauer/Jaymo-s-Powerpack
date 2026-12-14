@@ -15317,3 +15317,9 @@ Built in CI; not played.
 - **Shields and arrows**: a raised shield facing the shot now stops piercing arrows and bolts too (`GuardStanceBlockMixin`).
 - **Big shields held in front**: the vanilla shield, the netherite and tall shields and other big shields stay held up in front in high and low guard instead of moving with the stance; round shields and bucklers still move (`FieryCombatClient.heldInFront`).
 - Built by the PR checks; not played.
+
+## 0.34.53 (2026-12-14): a lighter waterfall scan, from Andy's spark profile (#3399)
+
+- **Waterfall ambience costs less** (Andy's spark profile of 2026-12-14). The scan for where falling water lands walked the whole square of columns round you every tick to pick out its one slice in twenty, and looked the chunk up again for every block it read. Now it walks only its slice and looks each column's chunk up once. The same falls are found, the same sounds and spray play.
+- Classes: Ambience (scanFalls, fluid).
+- Built by the PR checks only; not played.
