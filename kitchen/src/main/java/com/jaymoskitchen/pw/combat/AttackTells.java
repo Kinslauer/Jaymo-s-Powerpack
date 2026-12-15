@@ -307,12 +307,12 @@ public final class AttackTells {
 		// parry when every blow is turned (Guard.countering): it circles for an opening, or answers the held guard with a red
 		// blow, which no held guard turns
 		boolean trapRed = false;
-		if (veteran && living instanceof net.minecraft.server.level.ServerPlayer target) {
-			boolean trap = GuardForms.facing(target, mob);
+		if (veteran && living instanceof net.minecraft.server.level.ServerPlayer defender) {
+			boolean trap = GuardForms.facing(defender, mob);
 			if (trap) {
 				trapRed = mob.getRandom().nextFloat() < GuardForms.TRAP_RED;
 			}
-			if (Guard.countering(target) || trap && !trapRed) {
+			if (Guard.countering(defender) || trap && !trapRed) {
 				mob.getMoveControl().strafe(-GuardForms.TRAP_BACK, (mob.getId() & 1) == 0 ? GuardForms.TRAP_CIRCLE : -GuardForms.TRAP_CIRCLE);
 				return false;
 			}
