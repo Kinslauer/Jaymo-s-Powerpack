@@ -1,47 +1,82 @@
 ---
-updated: 2026-12-13 20:10
+updated: 2026-12-15 12:31
 ---
 # Open PRs
 
-8 open, as of 2026-12-13 20:10. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+15 open, as of 2026-12-15 12:31. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
-## [#3373](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3373) Launchers for every power and fighting style
-- **Branch:** `claude/launcher-power-clips` · **Updated:** 2026-12-13 (today)
+## [#3446](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3446) Kingdoms: Eternal Starlight part 5, stone families, ice, ores and the permafrost
+- **Branch:** `starlight-stones` · **Updated:** 2026-12-15 (today)
 - **Checks:** ✅ 6 passed
 - **Agent:** no agent note
 
-## [#3374](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3374) Kingdoms: Returning Knight, Remnants and Dark Sorcerers (Soulslike port 3)
-- **Branch:** `soulslike-returning-knight` · **Updated:** 2026-12-13 (today)
+## [#3447](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3447) Kingdoms: the demon master's trial chambers, dug under his hall
+- **Branch:** `kingdoms-demon-trial-chambers` · **Updated:** 2026-12-15 (today)
 - **Checks:** ✅ 6 passed
 - **Agent:** no agent note
 
-## [#3375](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3375) Vanilla+: Shift + attack launcher with a launcher swing per weapon
-- **Branch:** `claude/vanilla-shift-launcher` · **Updated:** 2026-12-13 (today)
+## [#3448](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3448) Kingdoms: the Void Blossom, its cavern at the bottom of the world, its healing blossoms and bramble walls (Bosses of Mass Destruction)
+- **Branch:** `claude/bomd-void-blossom` · **Updated:** 2026-12-15 (today)
 - **Checks:** ✅ 6 passed
 - **Agent:** no agent note
 
-## [#3377](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3377) Kingdoms: the Cathedral of Resurrection and the Old Moon Altar (Soulslike Weaponry)
-- **Branch:** `soulslike-cathedral` · **Updated:** 2026-12-13 (today)
+## [#3449](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3449) Kingdoms: the demon master's start in the Decaying Kingdom's hall, with gear and a weapon to pick
+- **Branch:** `kingdoms-demon-master-decaying-hall` · **Updated:** 2026-12-15 (today)
 - **Checks:** ✅ 6 passed
 - **Agent:** no agent note
 
-## [#3386](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3386) Kingdoms: the Day Stalker from Soulslike Weaponry
-- **Branch:** `soulslike-day-stalker` · **Updated:** 2026-12-13 (today)
+## [#3450](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3450) Kingdoms: Eternal Starlight part 6, the Crystallized Desert and the Glimmer Scrubland
+- **Branch:** `starlight-desert` · **Updated:** 2026-12-15 (today)
 - **Checks:** ✅ 6 passed
 - **Agent:** no agent note
 
-## [#3387](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3387) Kingdoms: port the Night Prowler from Soulslike Weaponry
-- **Branch:** `soulslike-night-prowler` · **Updated:** 2026-12-13 (today)
+## [#3451](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3451) Kingdoms: the demon master's ladder of champions, won, fallen and his lessons
+- **Branch:** `kingdoms-demon-trials-ladder` · **Updated:** 2026-12-15 (today)
 - **Checks:** ✅ 6 passed
 - **Agent:** no agent note
 
-## [#3394](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3394) Kingdoms: the Monarch of Chaos from Soulslike Weaponry
-- **Branch:** `soulslike-chaos-monarch` · **Updated:** 2026-12-14 (today)
+## [#3452](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3452) Kingdoms: Eternal Starlight part 7, the Torreya Forest
+- **Branch:** `starlight-torreya` · **Updated:** 2026-12-15 (today)
 - **Checks:** ✅ 6 passed
 - **Agent:** no agent note
 
-## [#3395](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3395) Kingdoms: withered ground round the Monarch of Chaos
-- **Branch:** `soulslike-withered-ground` · **Updated:** 2026-12-14 (today)
-- **Checks:** ⏳ 1 of 4 running
+## [#3453](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3453) Kingdoms: Eternal Starlight part 8, the Dark Swamp
+- **Branch:** `starlight-swamp` · **Updated:** 2026-12-15 (today)
+- **Checks:** ✅ 6 passed
+- **Agent:** no agent note
+
+## [#3454](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3454) Kingdoms: Eternal Starlight part 9, the Lucent Mycelium Isle
+- **Branch:** `starlight-mushrooms` · **Updated:** 2026-12-15 (today)
+- **Checks:** ✅ 6 passed
+- **Agent:** no agent note
+
+## [#3455](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3455) Kingdoms: Eternal Starlight part 10, cave moss, vines and reeds
+- **Branch:** `starlight-caves` · **Updated:** 2026-12-15 (today)
+- **Checks:** ✅ 6 passed
+- **Agent:** no agent note
+
+## [#3456](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3456) Kingdoms: Eternal Starlight part 11, bouldershrooms and hot springs
+- **Branch:** `starlight-springs` · **Updated:** 2026-12-15 (today)
+- **Checks:** ✅ 6 passed
+- **Agent:** no agent note
+
+## [#3457](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3457) Kingdoms: Eternal Starlight part 12, stellagmite and fallen logs
+- **Branch:** `starlight-stellagmite` · **Updated:** 2026-12-15 (today)
+- **Checks:** ❌ failing: Nanite game tests
+- **Agent:** no agent note
+
+## [#3458](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3458) Powers: window to rebind or unbind when a new move shares a key
+- **Branch:** `claude/key-clash-window` · **Updated:** 2026-12-15 (today)
+- **Checks:** ❌ failing: Change notes, libs jars, item models
+- **Agent:** no agent note
+
+## [#3459](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3459) Kingdoms: tell the rebind window which keys work for you
+- **Branch:** `claude/kingdoms-key-live` · **Updated:** 2026-12-15 (today)
+- **Checks:** ✅ 6 passed
+- **Agent:** no agent note
+
+## [#3460](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3460) Vanilla+: window to rebind or unbind keys that clash
+- **Branch:** `claude/vanillaplus-key-clash-window` · **Updated:** 2026-12-15 (today)
+- **Checks:** ❌ failing: Build Kitchen, Build Powers, Change notes, libs jars, item models
 - **Agent:** no agent note
