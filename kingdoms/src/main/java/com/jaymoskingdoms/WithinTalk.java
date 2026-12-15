@@ -24,8 +24,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Teachers</b>: those who have gone within themselves. The monastery's monks, its prior and the recluses
  * ({@link IllagerSites}), and the fist teachers ({@link BoxingTeachers}: the Fist school's master, the elders and veteran
  * guards of the boxing peoples, and a pit fighter just after his bout). To one of them a hail offers "What is the Within?"
- * ({@link Hails.Act#ASK_WITHIN}) until you know it; asked, they tell you how, and from then on Go within shows on the ]
- * wheel while you meditate.</li>
+ * ({@link Hails.Act#ASK_WITHIN}) until you know it; asked, they tell you how. (Since 2026-12-15 Powers counts everyone as
+ * knowing it, so Go within shows on the ] wheel for anyone who meditates and the hail no longer comes up.)</li>
  * <li><b>Everyone else</b> doesn't hold with it. Someone nearby who sees you sit down and go still for it mutters that
  * it's nonsense ({@link #mutter}), at most once a day each.</li>
  * </ul>

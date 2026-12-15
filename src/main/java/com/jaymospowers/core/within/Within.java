@@ -26,7 +26,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -69,8 +68,8 @@ import org.jspecify.annotations.Nullable;
  * ({@link #REALM}); the first one handed out is realm 0, the old shared hall at the world's middle, so whatever stood there
  * still stands in someone's realm.</li>
  * <li><b>Going within</b>: pick Go within from Utility to sit down and enter, or use the ] wheel while seated (only the
- * meditation picks appear then). It shows only once someone has taught you about the Within ({@link #TAUGHT}): monks and fist teachers do,
- * in Jaymo's Kingdoms (its WithinTalk). Without Kingdoms there is no one to teach it, so everyone knows it.</li>
+ * meditation picks appear then). Anyone who can meditate may go: no one has to teach it first (Andy, 2026-12-15, who
+ * dropped the monk or fist teacher's lesson). {@link #TAUGHT} is still kept, for Jaymo's Kingdoms' WithinTalk.</li>
  * <li><b>Your body stays behind</b>: a stand-in of you, solid with ki and a faint light about it, sits where you sat
  * ({@link Body}). If you are attuned to ki ({@link #attuned}) nothing can hurt it. If you aren't, it can be struck, and
  * monsters nearby will go for it, so sit somewhere safe: <b>a blow on it pulls you straight back out</b>, into your body,
@@ -246,9 +245,12 @@ public final class Within {
 
 	// ---------------------------------------------------------------- who may go
 
-	/** Whether {@code player} was taught about the Within (everyone is, without Jaymo's Kingdoms: there's no one to teach it). */
+	/**
+	 * Whether {@code player} knows the Within: everyone does now (Andy, 2026-12-15: no monk or fist teacher needs to tell you
+	 * first). Meditating still needs the Meditation perk; that check is Meditate's.
+	 */
 	public static boolean taught(Player player) {
-		return !FabricLoader.getInstance().isModLoaded("jaymoskingdoms") || Boolean.TRUE.equals(player.getAttached(TAUGHT));
+		return true;
 	}
 
 	/**
