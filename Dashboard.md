@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-14 20:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-15 00:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -80,7 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3354 Steam tinkers sell brass implants; the Tinkerer's notebook builds them (Kingdoms, 2026-12-13)
 - [ ] #3353 Smiths fit brass implants for coin; Steady Nerves perk (Kingdoms, 2026-12-13)
 - [ ] #3352 Buildings by the 5x5 method: a tavern with a back kitchen and a butcher's house with real rooms (Kingdoms, 2026-12-13)
-- …and 1474 older ones.
+- …and 1415 older ones.
 
 ## Health
 
