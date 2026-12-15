@@ -580,6 +580,17 @@ def guard_line_jobs():
         low = dict(SHIELDS[name][0], left=SHIELD_LOW_ARM)
         for clip, bones in line_clips(behind, high, low).items():
             out.append(("fiery_%s_shield_%s" % (name, clip), clip, bones))
+    for name, (feet, long, hanging) in GUARD_FORMS.items():
+        for clip, bones in form_clips(feet, long, hanging).items():
+            out.append(("fiery_%s_%s" % (name, clip), clip, bones))
+    for name in SHIELDS:
+        # the shield raised as on the middle line, the weapon's point out past it (or hanging over it)
+        raised = dict(SHIELDS[name][2], **SHIELD_GUARD)
+        behind = turned(NARROW, **SHIELD_RAISED)
+        _feet, long, hanging = GUARD_FORMS[name]
+        weapon = lambda arms: None if arms is None else dict(raised, right=arms["right"], item=arms["item"])
+        for clip, bones in form_clips(behind, weapon(long), weapon(hanging)).items():
+            out.append(("fiery_%s_shield_%s" % (name, clip), clip, bones))
     return out
 
 
@@ -674,6 +685,56 @@ GUARD_LINES["iai"] = (IAI, dict(right=(0.15, -0.9, -0.4), item=(1.0, -0.1, -0.2)
 for _k in KAMAE:
     GUARD_LINES["kendo_" + _k] = (KENDO, dict(right=(-0.15, -0.9, -0.45), item=(1.0, -0.1, -0.2), along=-3),
                                   dict(right=(-0.1, 0.85, -0.5), item=(0.6, 0.6, -0.5), along=-3))
+
+
+# The long guard and the hanging guard (GuardForms; the guard wheel's notch past the low line and past the high one), with
+# the point out at the foe (Andy, 2026-12-15: "THE HANGING AND LONG GUARD ARE NOT ANIMATED CORRECTLY the point should be
+# extended toward the opponent"). Before these the stance clips had no form of their own and both stood in the middle
+# guard, the blade across or down. Directions are the player's (forward -z, up -y, the left +x), so the point is on the
+# foe whatever the stance's turn.
+# Long (Liechtenauer's Langort, Meyer's Langenort): the arms out straight before the face, the point at the foe's face.
+# Hanging (Meyer's Hengen, the Ochs; Capo Ferro's prima): the hand high by the right temple, the point hanging down and
+# forward at the foe's face.
+LINE_LONG = dict(lean=-4.0)  # the chest a little forward behind the point
+LINE_HANGING = dict(lean=3.0)  # up under the raised hand
+LONG_ONE = dict(right=(-0.05, 0.05, -1.0), item=(0.03, 0.0, -1.0), left=(0.3, 0.8, 0.35))
+HANGING_ONE = dict(right=(-0.3, -0.85, -0.45), item=(0.2, 0.4, -0.9), left=(0.3, 0.35, -0.9))
+IAI_LEFT = (-0.05, 0.95, -0.3)  # (Iai keeps the left hand on the scabbard's mouth)
+LONG_POLE = dict(right=(-0.3, 0.85, -0.45), item=(0.1, -0.2, -1.0), along=12)  # back hand at the hip, the point at the face
+# stance -> (feet, long arms, hanging arms or None: only swords hang)
+GUARD_FORMS = {
+    "sword": (NARROW, LONG_ONE, HANGING_ONE),
+    "rapier": (NARROW, LONG_ONE, dict(right=(-0.2, -0.9, -0.4), item=(0.15, 0.4, -0.9), left=(0.35, -0.2, -0.9))),
+    "greatsword": (WIDE, dict(right=(-0.02, 0.3, -1.0), item=(0.0, 0.05, -1.0), along=3),
+                   dict(right=(-0.35, -0.75, -0.55), item=(0.2, 0.35, -0.9), along=3)),
+    "dagger": (NARROW, LONG_ONE, None),
+    "axe": (NARROW, LONG_ONE, None),
+    "mace": (NARROW, LONG_ONE, None),
+    "haft": (WIDE, dict(right=(-0.1, 0.4, -1.0), item=(0.05, -0.1, -1.0), along=8), None),
+    "staff": (WIDE, LONG_POLE, None),
+    "halberd": (WIDE, LONG_POLE, None),
+    "poleaxe": (WIDE, dict(LONG_POLE, along=10), None),
+    "spear": (NARROW, LONG_POLE, None),
+    "pole_one": (NARROW, dict(right=(-0.2, 0.4, -1.0), item=(0.05, -0.05, -1.0), left=(0.3, 0.8, 0.35)), None),
+    "dual": (NARROW, dict(LONG_ONE, left=(0.15, 0.5, -0.85), left_item=(-0.2, -0.8, -0.55)),
+             dict(HANGING_ONE, left=(0.15, 0.6, -0.8), left_item=(-0.5, 0.4, -0.75))),
+    "iai": (IAI, dict(LONG_ONE, left=IAI_LEFT), dict(HANGING_ONE, left=IAI_LEFT)),
+}
+for _k in KAMAE:
+    GUARD_FORMS["kendo_" + _k] = (KENDO, dict(right=(-0.02, 0.3, -1.0), item=(0.0, 0.05, -1.0), along=-3),
+                                  dict(right=(-0.3, -0.8, -0.5), item=(0.2, 0.35, -0.9), along=-3))
+
+
+def form_clips(feet, long, hanging):
+    """{base,move}_guard_long, and {base,move}_guard_hanging where the stance hangs, for one stance."""
+    out = {}
+    for form, arms_at, hips in (("long", long, LINE_LONG), ("hanging", hanging, LINE_HANGING)):
+        if arms_at is None:
+            continue
+        held = turned(feet, **hips)
+        base, move = stance_clips(held, aim(held, **arms_at))
+        out["base_guard_" + form], out["move_guard_" + form] = base, move
+    return out
 
 
 # ---- writing -----------------------------------------------------------------------------------------------------------
@@ -794,6 +855,9 @@ def main():
         for out in OUT_DIRS:
             if out == OUT_DIRS[1] and any(name.startswith("fiery_%s_" % k) for k in KATANA):
                 # (Vanilla+ has no katanas)
+                continue
+            if out == OUT_DIRS[2] and (name.endswith("_guard_long") or name.endswith("_guard_hanging")):
+                # (the long and hanging guards are the player's guard wheel; Kingdoms' fighters stand on the three lines)
                 continue
             CONVERT.write(os.path.join(out, name + ".json"), name, converted)
             count += 1
