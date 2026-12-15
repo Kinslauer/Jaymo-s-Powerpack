@@ -15510,3 +15510,11 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - **Profiles**: the next build moves both Xaero jars out of your CurseForge profile (removedIdsFromProfile), so an old install doesn't keep them. The Deck server's mod list loses Xaero's World Map too.
 - **Left in place**: the Xaero hooks in Powers (the Aether band mixins) and Kingdoms are all optional and stay dormant; they only run if someone installs Xaero's themselves. Xaero waypoints players made and its saved world map are no longer used.
 - Build not run here (Fabric's server is out of reach); the PR checks compile it. Not played: the minimap's look and size, the realm pins and the Cast Out blank are all unseen.
+
+## 0.34.71 (2026-12-15): Clear first-person views, combat swings and shallow water (#3444)
+
+- The brass eyepiece and head accessories stay out of your own first-person view (ImplantLayer, WornLooks).
+- Combat mode prevents block hits and stops mining already in progress (ComboClashClient, HeldInputMixin, CombatStance).
+- Shallow water can run over small flowers, flower beds and loose stone piles (Waterlogging, LooseStonesBlock).
+- Right-click loose flint or use Interact (X by default) to collect one piece (InteractShare, LooseStonesBlock).
+- Built locally. In-game behavior remains untested.

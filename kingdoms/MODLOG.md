@@ -25446,3 +25446,10 @@ Built in CI; not played.
 
 - Cordon, realm and caravan guards, rival parties, bandits and hostile former companions now try to swing at a player they already target within reach, even if MCA skips its melee task. Workers and McaBridge share the usual swing cooldown and check sight, guard and stun state.
 - Built Kingdoms. These encounters haven't been tested in game.
+
+## 0.20.71 (2026-12-15): Ghoul burrowing, melee swings and dismemberment (#3443)
+
+- Ghouls can lose limbs in combat and their bodies can come apart after death.
+- Ghouls dig claws first and play the end of their emergence animation when they surface (GnawerWays, GhoulEntity, GhoulRenderer).
+- Each melee swing starts its own animation and can finish when the ghoul reaches the end of its path (GhoulMeleeAttackGoal).
+- Kingdoms built and the packaged tags and animations were checked. Not tested in game.

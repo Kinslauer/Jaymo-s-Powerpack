@@ -2,6 +2,7 @@ package com.jaymospowers.client.implant;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.client.costume.CostumeModels;
+import com.jaymospowers.client.power.web.FirstPersonCompat;
 import com.jaymospowers.implant.ImplantKind;
 import com.jaymospowers.implant.ImplantSlot;
 import com.jaymospowers.implant.Implants;
@@ -269,7 +270,7 @@ public final class ImplantLayer {
 			for (int d = 0; d < DRAWN.length; d++) {
 				int bits = (int)(shown >> 8 * DRAWN[d].ordinal() & 0xFF);
 				ImplantKind kind = ImplantKind.byIndex((bits & 0xF) - 1);
-				if (kind == null) {
+				if (kind == null || DRAWN[d] == ImplantSlot.EYES && (!parent.head.visible || FirstPersonCompat.isCameraBody(state))) {
 					continue;
 				}
 				int colour = 0xFF000000 | com.jaymospowers.implant.Finish.byIndex(bits >> 4 & 0xF).colour;

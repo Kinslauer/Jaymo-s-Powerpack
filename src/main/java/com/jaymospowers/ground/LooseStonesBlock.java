@@ -1,5 +1,6 @@
 package com.jaymospowers.ground;
 
+import com.jaymospowers.buildblocks.Waterlogging;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -103,7 +104,8 @@ public abstract class LooseStonesBlock extends Block implements SimpleWaterlogge
 
 		@Override
 		protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-			level.setBlock(pos, GroundRocks.SALT_CRYSTALS.defaultBlockState().setValue(ROCKS, state.getValue(ROCKS)).setValue(WATERLOGGED, true),
+			level.setBlock(pos, Waterlogging.groundWater(GroundRocks.SALT_CRYSTALS.defaultBlockState()
+				.setValue(ROCKS, state.getValue(ROCKS)), state.getFluidState()),
 				Block.UPDATE_CLIENTS);
 		}
 	}
@@ -141,7 +143,8 @@ public abstract class LooseStonesBlock extends Block implements SimpleWaterlogge
 
 	@Override
 	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		builder.add(this.countProperty(), WATERLOGGED);
+		builder.add(this.countProperty());
+		Waterlogging.groundCover(builder);
 	}
 
 	@Override
@@ -153,7 +156,7 @@ public abstract class LooseStonesBlock extends Block implements SimpleWaterlogge
 	protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
 		BlockHitResult hit) {
 		// the same rock in hand goes on the pile (the item's own placing does it, through canBeReplaced)
-		if (stack.is(this.asItem()) && state.getValue(this.count) < this.maxCount()) {
+		if (!stack.isEmpty() && stack.is(this.asItem()) && state.getValue(this.count) < this.maxCount()) {
 			return InteractionResult.PASS;
 		}
 		return InteractionResult.TRY_WITH_EMPTY_HAND;
@@ -166,8 +169,7 @@ public abstract class LooseStonesBlock extends Block implements SimpleWaterlogge
 			if (left > 0) {
 				level.setBlock(pos, state.setValue(this.count, left), Block.UPDATE_ALL);
 			} else {
-				level.setBlock(pos, state.getValue(WATERLOGGED) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState(),
-					Block.UPDATE_ALL);
+				level.setBlock(pos, state.getFluidState().createLegacyBlock(), Block.UPDATE_ALL);
 			}
 			if (!player.getAbilities().instabuild) {
 				player.getInventory().placeItemBackInInventory(new ItemStack(this.stone.get()), Prediction.SERVER_ONLY);
@@ -190,8 +192,7 @@ public abstract class LooseStonesBlock extends Block implements SimpleWaterlogge
 		if (there.is(this)) {
 			return there.setValue(this.count, Math.min(this.maxCount(), there.getValue(this.count) + 1));
 		}
-		boolean water = context.getLevel().getFluidState(context.getClickedPos()).is(Fluids.WATER);
-		return this.defaultBlockState().setValue(WATERLOGGED, water);
+		return Waterlogging.groundWater(this.defaultBlockState(), context.getLevel().getFluidState(context.getClickedPos()));
 	}
 
 	@Override
