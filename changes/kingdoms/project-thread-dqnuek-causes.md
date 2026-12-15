@@ -1,6 +1,0 @@
-# folk faint from their own causes; what got them down becomes a quest
-- **Swoons** (`Swoons`): now and then (at most every ~18 minutes near a player) someone in a town, in your sight, goes down from a reason of their own: overwork in working hours, hunger or thirst (their needs), the midday sun in a hot land, sickness (more often in a plague town), or drink at a tavern or festival after dark. They say so as they drop and lie out 2-4 minutes; for the first 40 seconds the townsfolk leave them to you.
-- **Cause errands** (`CauseErrands`): when they tell you why they went down, a new answer offers help. Overworked: finish today's work (the goods of their own trade, e.g. 12 wheat for a farmer, coal for a smith); hungry: bread; thirsty or sunstruck: clean water; sick: leeches from the cleric. These are real quests in your log (`cause.*` GATHER), handed in to them for copper, hearts and the town's good name; the hungry eat and the thirsty drink what you bring.
-- **Road robbers**: a traveller jumped away from town can send you after the two robbers (a blade and a crossbow), close by with the coin they took. Down them and it drops where they lie; the traveller waits for you, thanks you and lets you keep it.
-- `TalkThreads.Thread.await`: a conversation can wait on something done in the world before it's brought up again.
-- Built; not played.
