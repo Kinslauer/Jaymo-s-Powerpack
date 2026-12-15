@@ -4701,3 +4701,12 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
 - **Combat mode** (Andy's pick): while it's on, nothing living gets the gold outline; doors, chests, items on the ground and the like still flash. Kitchen's own combat mode (Vanilla+) counts as well as Powers'.
 - **Flashes once per thing** for 30 s now (was 10 s): a thing flashes again only after 30 s out of the key's pick.
 - Built; not played.
+
+## 0.9.27 (2026-12-15): held long and hanging guard (Vanilla+) (#3489)
+
+- **Held form**: let the guard (F) down in the long or hanging guard and the body keeps the pose. It parries the first melee blow or arrow from the front that would land (the attacker staggers as from any parry), then you drop to the normal stance. A red blow, a yellow one or a gunshot still gets through.
+- It ends on sprinting, a dodge or roll, raising the guard again, stepping off the form, putting the weapon away, leaving combat mode or throwing a blow. Walking keeps it. The long guard's point stop works while it's held.
+- **Attacking from it**: the string's first blow starts from the held pose instead of the stance's windup; after the string you settle into the normal stance.
+- **Veteran mobs** won't swing into a held form facing them, or into the moment after a parry when every blow is turned: they circle for an opening, or answer the held form with a red blow.
+- Classes: GuardForms (HELD attachment, lowered, release, facing), Guard (heldParried, countering), AttackTells, IncomingBlows, client FieryCombatClient, StanceMotion, ParryPose.
+- Built; not played.
