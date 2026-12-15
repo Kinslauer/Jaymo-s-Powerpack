@@ -49,12 +49,20 @@ public final class BbModel {
 
 	/** Loads {@code assets/<namespace>/bbmodels/<name>.json}; its texture is {@code textures/entity/bb/<name>.png}. */
 	public static BbModel load(String namespace, String name) {
+		return load(namespace, name, null);
+	}
+
+	/** Adjust geometry once, before baking both the mesh and its bounds. */
+	public static BbModel load(String namespace, String name, java.util.function.@Nullable Consumer<JsonArray> adjust) {
 		String path = "/assets/" + namespace + "/bbmodels/" + name + ".json";
 		try (InputStream in = BbModel.class.getResourceAsStream(path)) {
 			if (in == null) {
 				throw new IllegalStateException("no Blockbench model " + path);
 			}
 			JsonObject json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+			if (adjust != null) {
+				adjust.accept(json.getAsJsonArray("bones"));
+			}
 			return build(json, Identifier.fromNamespaceAndPath(namespace, "textures/entity/bb/" + name + ".png"));
 		} catch (java.io.IOException e) {
 			throw new IllegalStateException("couldn't read " + path, e);
