@@ -7,10 +7,13 @@ import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.AABB;
+import com.jaymoskingdoms.soulslike.DecayingKing;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -71,9 +74,24 @@ public final class NetherTrials {
 
 	/** Two halls this near are the same hall. */
 	static final double SAME_HALL = 16.0;
+	/** The Decaying Kingdom's own king sleeps in the hall he now holds: within this of it, he's gone (blocks). */
+	static final double KING_REACH = 48.0;
+	/** On every champion his trials raise. */
+	public static final String TRIAL_TAG = "jaymoskingdoms.demon_trial";
 
 	public static void register() {
 		// (the attachments register themselves when this class loads)
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			// the kingdom's king, loaded with the hall's chunks after he took it: the hall is the master's now
+			if (entity instanceof DecayingKing && !entity.entityTags().contains(TRIAL_TAG)) {
+				for (Chain c : chains(level)) {
+					if (entity.blockPosition().distSqr(c.hall()) <= KING_REACH * KING_REACH) {
+						entity.discard();
+						return;
+					}
+				}
+			}
+		});
 	}
 
 	/**
@@ -85,6 +103,7 @@ public final class NetherTrials {
 		if (!(player.level() instanceof ServerLevel level)) {
 			return null;
 		}
+		unseat(level, hall);
 		Chain chain = chain(level, hall);
 		if (chain == null) {
 			chain = TrialHalls.plan(level, hall);
@@ -99,6 +118,15 @@ public final class NetherTrials {
 			player.setAttached(TRIALS, new Trials(chain.hall(), 0, 0L, 0L));
 		}
 		return chain.entrance();
+	}
+
+	/** The Decaying Kingdom's sleeping king, if he's in the hall at {@code hall}: gone (the master holds it; his king is a trial). */
+	private static void unseat(ServerLevel level, BlockPos hall) {
+		for (DecayingKing king : level.getEntitiesOfClass(DecayingKing.class, new AABB(hall).inflate(KING_REACH))) {
+			if (!king.entityTags().contains(TRIAL_TAG)) {
+				king.discard();
+			}
+		}
 	}
 
 	/** Dig the next unit of {@code chain}, if the ladder has more rungs, and open the way to it. */
