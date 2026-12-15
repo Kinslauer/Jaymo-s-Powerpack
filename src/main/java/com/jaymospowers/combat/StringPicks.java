@@ -3,7 +3,6 @@ package com.jaymospowers.combat;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.compat.BetterCombatClash;
 import com.jaymospowers.compat.BetterCombatWeapons;
-import com.jaymospowers.compat.KingdomsCompat;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
@@ -29,12 +28,12 @@ import org.jspecify.annotations.Nullable;
  * something like the five arts belt. before unlocking, you do the default 4 hit string"). Combo Clash's 4-hit string
  * with a weapon Better Combat knows throws that weapon's own attacks ({@code compat.BetterCombatClash}): by default the
  * first three blows step through them and the fourth is the finisher, the heaviest. A pick is an attack's place in the
- * weapon's list, so attacks added to a weapon go on the end of it. Once Kingdoms' Weapon Forms is learnt
- * ({@link KingdomsCompat#knowsForms}), each of the {@link #BLOWS} places can be set to any of the weapon's attacks, from
- * the Within's string editor ({@code core.within.WithinEditor}; the character menu's Strings and Styles tab only shows
- * them, Andy's picks for the Within, 2026-12-14). Picks are kept per kind of
+ * weapon's list, so attacks added to a weapon go on the end of it. Each of the {@link #BLOWS} places can be set to any
+ * of the weapon's attacks, from the Within's string editor ({@code core.within.WithinEditor}; the character menu's
+ * Strings and Styles tab only shows them, Andy's picks for the Within, 2026-12-14), with nothing to learn first (Andy,
+ * 2026-12-15: "you should always be able to edit if you are in the within"). Picks are kept per kind of
  * weapon (Better Combat's category: every sword shares one string, every axe another), and a place left on "default"
- * throws what it did before. Without Weapon Forms the picks are kept but not used. Blows past the fourth's place (a Z
+ * throws what it did before. Blows past the fourth's place (a Z
  * Fighter's longer string) throw the third place's pick.
  * <p>
  * (Andy, 2026-12-10: "there doesnt seem to be a way to acess fist strigns or styles") Every kind of weapon held this life
@@ -142,9 +141,9 @@ public final class StringPicks {
 		return FISTS + style.id;
 	}
 
-	/** Whether {@code player} may pick their string just now: Weapon Forms learnt, and a weapon in hand with Better Combat attacks. */
+	/** Whether {@code player} may pick their string just now: a weapon in hand with Better Combat attacks. */
 	public static boolean canPick(Player player) {
-		return KingdomsCompat.knowsForms(player) && !BetterCombatClash.attacks(player.getMainHandItem()).isEmpty();
+		return !BetterCombatClash.attacks(player.getMainHandItem()).isEmpty();
 	}
 
 	/** The kind of weapon picks are kept for: Better Combat's category, else the item's id. */
@@ -170,17 +169,13 @@ public final class StringPicks {
 
 	/**
 	 * The attack {@code player} picked for the {@code blow}th blow of their string with {@code stack} (counting from 1),
-	 * or null for the default string's: no Weapon Forms, nothing picked there, a pick past the weapon's attacks, or a swing
-	 * not learnt yet ({@link Learning}: the weapon's own are known from the start).
+	 * or null for the default string's: nothing picked there, or a pick past the weapon's attacks. (Andy, 2026-12-15: whatever
+	 * was set in the Within is thrown, with no Weapon Forms or learnt swing needed first.)
 	 */
 	public static @Nullable Integer picked(Player player, ItemStack stack, int blow, boolean finisher, int attacks) {
-		if (!KingdomsCompat.knowsForms(player)) {
-			return null;
-		}
 		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
 		int pick = pickAt(player, kind(stack), place);
-		// (the Within) a swing that isn't the weapon's own is thrown only once it's learnt (Learning)
-		return pick >= 0 && pick < attacks && Learning.knowsAttack(player, stack, pick) ? pick : null;
+		return pick >= 0 && pick < attacks ? pick : null;
 	}
 
 	/**
@@ -320,12 +315,11 @@ public final class StringPicks {
 			return style != null && com.jaymospowers.boxing.Boxing.level(player, style) > 0
 				&& (attack == DEFAULT || attack < punches.length && com.jaymospowers.boxing.Boxing.pickable(player, style).contains(punches[attack]));
 		}
-		if (!KingdomsCompat.knowsForms(player)) {
-			return false;
-		}
+		// (Andy, 2026-12-15: "you should always be able to edit if you are in the within, no more requirement of having
+		// learned before") any of a weapon's attacks, Weapon Forms or not, learnt or not
 		ItemStack main = player.getMainHandItem();
 		ItemStack sample = !main.isEmpty() && kind(main).equals(kind) ? main : sample(player, kind);
 		int attacks = sample.isEmpty() ? 0 : BetterCombatClash.attacks(sample).size();
-		return attacks > 0 && attack < attacks && Learning.knowsAttack(player, sample, attack);
+		return attacks > 0 && attack < attacks;
 	}
 }

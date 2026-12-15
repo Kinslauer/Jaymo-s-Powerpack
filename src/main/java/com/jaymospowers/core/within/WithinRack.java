@@ -3,7 +3,6 @@ package com.jaymospowers.core.within;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.combat.StringPicks;
 import com.jaymospowers.compat.BetterCombatClash;
-import com.jaymospowers.compat.KingdomsCompat;
 import com.mojang.math.Transformation;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -174,28 +173,26 @@ public final class WithinRack {
 
 	/**
 	 * The strings {@code player} can set on the rack, a slot each, at most {@link #SLOTS}: their bare hands ({@link #HANDS})
-	 * first if they have a bare-handed string, then every kind of weapon held this life whose blows they may pick
-	 * (Weapon Forms learnt), by name.
+	 * first if they have a bare-handed string, then every kind of weapon held this life, and the one in hand, by name
+	 * (Andy, 2026-12-15: no Weapon Forms needed to edit in the Within).
 	 */
 	public static List<String> kinds(Player player) {
 		List<String> out = new ArrayList<>();
 		if (!handKinds(player).isEmpty()) {
 			out.add(HANDS);
 		}
-		if (KingdomsCompat.knowsForms(player)) {
-			List<String> weapons = new ArrayList<>();
-			for (String kind : player.getAttachedOrElse(StringPicks.HELD, Map.of()).keySet()) {
-				if (!BetterCombatClash.attacks(sample(player, kind)).isEmpty()) {
-					weapons.add(kind);
-				}
+		List<String> weapons = new ArrayList<>();
+		for (String kind : player.getAttachedOrElse(StringPicks.HELD, Map.of()).keySet()) {
+			if (!BetterCombatClash.attacks(sample(player, kind)).isEmpty()) {
+				weapons.add(kind);
 			}
-			ItemStack main = player.getMainHandItem();
-			if (!main.isEmpty() && !BetterCombatClash.attacks(main).isEmpty() && !weapons.contains(StringPicks.kind(main))) {
-				weapons.add(StringPicks.kind(main));
-			}
-			weapons.sort(Comparator.comparing(kind -> sample(player, kind).getHoverName().getString().toLowerCase(Locale.ROOT)));
-			out.addAll(weapons);
 		}
+		ItemStack main = player.getMainHandItem();
+		if (!main.isEmpty() && !BetterCombatClash.attacks(main).isEmpty() && !weapons.contains(StringPicks.kind(main))) {
+			weapons.add(StringPicks.kind(main));
+		}
+		weapons.sort(Comparator.comparing(kind -> sample(player, kind).getHoverName().getString().toLowerCase(Locale.ROOT)));
+		out.addAll(weapons);
 		return out.size() > SLOTS ? List.copyOf(out.subList(0, SLOTS)) : out;
 	}
 
