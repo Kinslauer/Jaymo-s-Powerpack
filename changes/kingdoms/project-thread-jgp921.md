@@ -1,6 +1,0 @@
-# friendly spars stay friendly, readable guard blows
-- **Friends stay out of spars and duels** (Andy 2026-12-15: "all his friends jumped in when it was supposed to be a friendly spar"): in a training spar, a guard drill, a duel or a Valor spar, MCA no longer calls the guards within 32 blocks onto you. It also sets no bounty, takes no hearts and says no "I'm hit" line (`FriendlyBouts`, `McaSparHushMixin`). Guards don't mutter at your drawn blade, and the partner uses no blood gifts (a Frost-born guard's ice prison and beam froze him mid-spar).
-- **Readable guard blows**: a Kingdoms fighter picks each blow's line as the swing starts and shows it (star and shape), in every fight. Before, the line was rolled when the blow landed. A blow at a player winds up at least 0.8 s, so its shape stands solid, and keeps its own recovery (`MobCombat.LINE_SOLID`).
-- **Spars put combat mode on** for the session (`TrainingPartners`, through Powers' `CombatStance.spar`). Every spar level fights like a real fight; only the rest and the damage change.
-- Frost-born ice prisons can be broken out of (`FrostPrison.iceOf/breakOut`, for Powers' Emberborn burst). The hail dot's tension now tints its outline only (`HailsClient.edge`).
-- Built; not played.

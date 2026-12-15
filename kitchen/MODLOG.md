@@ -4694,3 +4694,10 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
 - **The flash**: the gold outline round what the interact key will work on fades in and out once for each thing. The same thing can only flash again after it's been out of the key's pick for 10 seconds (`InteractKey.AWAY_TICKS`). Your crosshair sliding off and back on it, or its prompt changing (talk to busy), doesn't set it off again. (Andy, 2026-12-15, sparring a guard: "the yellow interact highlight kept appearing".) The cause: when the crosshair left someone, the key had no pick for a tick until its next look, and getting them back started a new fade. It now looks again at once, and keeps each thing's flash (`Flash`, by entity id or block position) instead of one start tick for whatever is shown.
 - **Fights**: no outline round someone you're fighting (`InteractKey.fighting`): anyone you hit, or who hit you, in the last 10 seconds (the attack callback, and `InteractBlowsMixin` on the client's damage event, so combat mode's strings and kicks count), plus what other mods report under `FIGHTING`: Powers' fight lock-on and everything living while its combat mode is on, Kingdoms' "busy (fighting you)", and Kitchen's own combat mode and lock-on in Vanilla+ (`KitchenCombatClient`). Their X prompt still shows.
 - Built; not played.
+
+## 0.9.26 (2026-12-15): interact key leaves fights alone (#3477)
+
+- **Someone you're fighting** (Andy's pick, 2026-12-15): while the fight is on (your fight's lock-on, a blow between you in the last 10 s, or Kingdoms says they're busy fighting you), they're never the interact key's: no gold outline and no X prompt. With the crosshair on them the key offers nothing, not even what's behind them.
+- **Combat mode** (Andy's pick): while it's on, nothing living gets the gold outline; doors, chests, items on the ground and the like still flash. Kitchen's own combat mode (Vanilla+) counts as well as Powers'.
+- **Flashes once per thing** for 30 s now (was 10 s): a thing flashes again only after 30 s out of the key's pick.
+- Built; not played.

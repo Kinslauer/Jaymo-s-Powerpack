@@ -15641,3 +15641,22 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - Leaving creative puts it back: only learnt styles are open, punches go back to the style's own pool until it's mastered, and a style you were boxing in that you never learnt is dropped. Nothing learnt, no level and no pick is wiped; picks set in creative wait until that style is learnt.
 - Boxing.known (new), Boxing.style/pickable/use/boxing, StringPicks.fistPicked/allowed, WithinRack.handKinds, WithinEditorScreen, StringsStylesScreen, BoxingClient, GuardLineScroll.
 - Built in CI only (no local Gradle); not played.
+
+## 0.34.88 (2026-12-15): readable fights - blow lines everywhere, spar combat mode, Emberborn ice burst, lock dot by mode (#3479)
+
+- **Blow lines in every fight** (Andy 2026-12-15, "everyone fighting period, it should all be one combat system. with directional readable attacks"): a monster's blow now shows its line (star height, up arrow, down arrow or straight line) at anyone, not only at a player, so a fight you watch reads like one you're in. Feints and the longer wind-ups stay for blows at a player. `AttackTells.lineFor` lets Kingdoms' fighters pick a blow's line as the swing starts and show it (`tellLine`).
+- **Spar combat mode**: while a training partner spars with you, combat mode stays on (`CombatStance.SPAR`, set by Kingdoms), and a lock on your partner is a fight's.
+- **Emberborn burst out of ice**: double-tap sneak while held in a Frost-born's ice prison, a Flash Freeze shell or the Freezing chill. It works at any heat, then needs 20 s before the next. The ice is blown apart as a blast's debris (with its shake, but no flash or ringing ears), the chill goes, and the vent's ring of fire follows, scaled by the heat spent. Over 30 heat it hits harder, twice as hard at a full gauge. With no heat it only throws the ice off (`RunningHot.breakOut`, `CryoFlashFreeze.iceOf/breakOut`, `BlastFx` shatter).
+- **Lock dot**: in combat mode the lock is a red dot with no bracket. Out of combat mode it's a white dot, with Kingdoms' tension tint on its outline only (`LockOnClient.dotEdge`).
+- Built; not played.
+
+## 0.34.89 (2026-12-15): ] wheel: a "Press Tab" sign atop the wheel (#3478)
+
+- **Tab sign** (Andy: magic stays "behind the tab menu, but there should be a signifier atop the wheel saying press tab"): above the ] wheel's first ring and each slice's ring, a line reads "Press [Tab] for your power's moves, then your magic" (or just one of them, whichever the character has), with a key cap in the colour of the ring Tab leads to. On the Powers ring it reads "Press [Tab] for your magic" when there's magic behind it. No sign when Tab leads nowhere new, or while sat in meditation.
+- `ActionWheelScreen` (`tabNext`, `tabSign`), lang `action_wheel.json` (`tab_sign.*`; `back_powers_magic` gone).
+- Built; not played.
+
+## 0.34.90 (2026-12-15): interact key leaves fights alone (#3477)
+
+- Powers now tells Kitchen's interact key apart your fight's lock-on (never the key's: no outline, no prompt) and combat mode being on (nothing living outlined; doors, chests and items on the ground still flash). Andy's picks, 2026-12-15.
+- Built; not played.

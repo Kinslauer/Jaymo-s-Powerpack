@@ -25505,3 +25505,26 @@ Built in CI; not played.
 
 - **Fights**: Kitchen's interact key never outlines someone whose prompt reads "busy (fighting you)" (`ContextLines.register` puts `jaymoskingdoms:interact_fighting` in Fabric's object share, from `ContextBusy`). (Andy, 2026-12-15, sparring a guard: "the yellow interact highlight kept appearing".)
 - Built; not played.
+
+## 0.20.79 (2026-12-15): friendly spars stay friendly, readable guard blows (#3479)
+
+- **Friends stay out of spars and duels** (Andy 2026-12-15: "all his friends jumped in when it was supposed to be a friendly spar"): in a training spar, a guard drill, a duel or a Valor spar, MCA no longer calls the guards within 32 blocks onto you. It also sets no bounty, takes no hearts and says no "I'm hit" line (`FriendlyBouts`, `McaSparHushMixin`). Guards don't mutter at your drawn blade, and the partner uses no blood gifts (a Frost-born guard's ice prison and beam froze him mid-spar).
+- **Readable guard blows**: a Kingdoms fighter picks each blow's line as the swing starts and shows it (star and shape), in every fight. Before, the line was rolled when the blow landed. A blow at a player winds up at least 0.8 s, so its shape stands solid, and keeps its own recovery (`MobCombat.LINE_SOLID`).
+- **Spars put combat mode on** for the session (`TrainingPartners`, through Powers' `CombatStance.spar`). Every spar level fights like a real fight; only the rest and the damage change.
+- Frost-born ice prisons can be broken out of (`FrostPrison.iceOf/breakOut`, for Powers' Emberborn burst). The hail dot's tension now tints its outline only (`HailsClient.edge`).
+- Built; not played.
+
+## 0.20.80 (2026-12-15): H menu: the Magic page only for characters with magic (#3478)
+
+- **Magic page hidden without magic** (Andy: "if the character doesnt have it, the menu shouldnt show"): the H menu lists its Magic page only while the server says the character has magic (everyday spells, Ritual Caster, or a blood gift; `MagicMenu.Known`), the same test the ] wheel's Magic ring uses. Before, it was listed for everyone and opened nothing for those without magic.
+- `MenuCompat` (magic tab's shown check), `MagicKeys.known()`.
+- Built; not played.
+
+## 0.20.81 (2026-12-15): only words said or muttered toward you show over heads, bold or faint, each in its own box (#3477)
+
+- **Who sees what** (Andy, 2026-12-15: "if they are saying or muttering something toward you, that is when you should see it, either bold or faint respectively, but always outlined or colored specifically"): every line a player gets now says who it's for (`Speech.Said.manner`: `ALOUD`, `TO_YOU`, `MUTTER`, `OVERHEARD`, `CHAT`). Over a character's head the client (`SpeechBubbles.shows`) draws only words said to you, words muttered at you, talks between people (their tinted boxes, as before) and shouts called to whoever hears ("Help!", "Thief!", `Earshot.shout`, drawn as words to you). Lines said aloud to no one in particular, and words said to another player, only ever show as a row of dots over the speaker, near or far, so the hail wheel's Beg pardon can still ask what they said; dots never push out words still showing over the same head. Another player's words always show.
+- **Said aloud, but to you** (`Speech.towardYou`): a line said with `Speech.say` counts as said to you when it names you, when the speaker is fighting you, or when they face you (within 35°) from 8 blocks or nearer with no other player nearer in front of them. Lines through `sayTo`, `tell`, `privately`, `sayPlainly`, MCA villagers' own lines, hails and talks were already to you. A fight's call-outs (`Callouts`) are to you when they're aimed at your side.
+- **Muttered** (`Speech.mutter`, new): folk staring at your blood (`Prejudice`), a wary villager or child backing off from your drawn blade (`Menace`), a goblin growing suspicious of your disguise (`Disguise`), folk and children shrinking from a hunter (`HunterDread`). Others near see these as lines said to no one: dots. A wary mutter is no longer a line Reply answers.
+- **How they look**: words to you are bold, in the solid dark box with its tail, the rim in the line's own colour (a warning's yellow, anger's red; plain white talk keeps the warm brown). Muttered words are italic at about half strength, in a see-through box with a grey rim and no tail. One line over a head at a time: a new one takes the last one's place, which fades out in a quarter second (`REPLACED_FADE_MS`).
+- **The interact key and fights** (Andy's picks): someone busy fighting you is never the interact key's now, so neither the gold outline nor the "busy (fighting you)" prompt shows for them while the fight is on.
+- Built; not played.
