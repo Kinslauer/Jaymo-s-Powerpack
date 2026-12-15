@@ -4671,3 +4671,7 @@ Not tested in game: how the swapped legs look on each clip, and how fast a step 
 - Shift at someone helpless is still the execution. Combat mode no longer mines at all (#3444), so the old Shift + click dig with no fight about is gone.
 - Classes: `pw.combat.CombatMode` (`Launch`, `launchAsked`, `mayLaunch`, `launcherSwing`; `Held` lost its Jump), `pw.combat.StringMoves` (`LAUNCHER_*`, `launcher`), `pw.mortal.AirCombo` (the slam buffer, `launcherReady`), client `pw.client.combat.CombatModeClient` (the buffer); `CombatLauncherInputMixin` removed. 13 clips `player_animations/launcher_*.json` from `tools/launcher_clips.py`, the same as Reason's.
 - Built by the PR checks only (no local build: JDK 25 can't be downloaded in this session); not played.
+
+## 0.9.22 (2026-12-15): Grabbed mobs stay drawn in your hands (#3462)
+
+A grabbed mob no longer disappears from view while you hold it. A limp mob is drawn where its ragdoll hangs, but the game hid it whenever its own hitbox left the screen, even with the body right in front of you (seen in first person, Vanilla+ clip 2026-12-12 01-31-20). It's now hidden only when both its hitbox and its body are off screen.
