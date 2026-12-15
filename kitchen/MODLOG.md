@@ -4657,3 +4657,8 @@ Not tested in game: how the swapped legs look on each clip, and how fast a step 
 - Evade a hit in the first two ticks of a dodge to hear a rush of air. Strike that attacker within 12 ticks for a 15% damage bonus on one melee hit (Dodge, Guard).
 - Fighters slump as their posture weakens and move more smoothly between walking, guarding and recovery (StaggerPose, FieryAnimations).
 - Built locally. Camera movement, audio balance and timing still need in-game testing.
+
+## 0.9.20 (2026-12-15): Combat swings leave blocks intact (#3444)
+
+- Entering combat mode stops mining. Clicking or holding attack in combat no longer hits or breaks blocks (CombatModeClient, HeldInputMixin, CombatStance).
+- Built locally. In-game behavior remains untested.
