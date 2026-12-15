@@ -220,15 +220,19 @@ public final class TaczFlintlocks {
 		for (int i = 0; i < inventory.getContainerSize(); i++) {
 			ItemStack stack = inventory.getItem(i);
 			int size = TaczGuns.flintlockAmmoStack(TaczGuns.flintlockAmmoName(stack));
-			if (size <= 0 && isBullet(stack)) {
+			// (a bullet's size is its item's own, so it gets none of its own)
+			boolean ours = size > 0;
+			if (!ours && isBullet(stack)) {
 				size = BULLET_STACK;
 			}
 			if (size <= 0 || stack.getCount() <= size) {
 				continue;
 			}
 			ItemStack rest = stack.split(stack.getCount() - size);
-			stack.set(DataComponents.MAX_STACK_SIZE, size);
-			rest.set(DataComponents.MAX_STACK_SIZE, size);
+			if (ours) {
+				stack.set(DataComponents.MAX_STACK_SIZE, size);
+				rest.set(DataComponents.MAX_STACK_SIZE, size);
+			}
 			inventory.setItem(i, stack);
 			while (!rest.isEmpty()) {
 				inventory.placeItemBackInInventory(rest.split(size), net.minecraft.util.Prediction.SERVER_ONLY);
