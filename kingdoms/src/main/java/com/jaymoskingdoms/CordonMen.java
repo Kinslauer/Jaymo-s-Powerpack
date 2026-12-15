@@ -27,6 +27,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -37,6 +38,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -277,6 +279,9 @@ public final class CordonMen {
 					target = heretic;
 				}
 			}
+			if (target instanceof ServerPlayer player) {
+				fight(level, m, player);
+			}
 			Long court = m.getAttached(COURT);
 			if (court == null) {
 				// a patrol: gone once there's no one near to hunt
@@ -294,7 +299,31 @@ public final class CordonMen {
 		}
 	}
 
-	/** The nearest heretic {@code m} can see, within {@link #HUNT_RANGE}; null for none. */
+	/** MCA can drop a guard's target before its melee task runs. Try the same swing when the hunt picks it up again. */
+	private static void fight(ServerLevel level, Mob m, ServerPlayer player) {
+		if (player.level() != level || player.isCreative() || player.isSpectator() || Downed.isDowned(player)
+			|| m.isNoAi() || m.isSleeping() || staggered(m) || FighterPosture.reeling(m)
+			|| MobCombat.swinging(m) || m.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_COOLING_DOWN)
+			|| !MobShields.strikes(m, player) || !m.getSensing().hasLineOfSight(player)
+			|| Comrades.busy(m) || HeldFast.locked(m) || Nets.netted(m) || Charm.charmed(m)
+			|| PowersCompat.stunned(m) || PowersCompat.poiseBroken(m) || MobShields.guard(m, player)) {
+			return;
+		}
+		m.getLookControl().setLookAt(player, 30.0F, 30.0F);
+		if (MobCombat.ENABLED) {
+			// Share the swing and recovery with McaMeleeSwingMixin, even when both try on the same tick.
+			if (MobCombat.handles(m)) {
+				MobCombat.attackTick(m, player);
+			} else {
+				MobCombat.plainBlow(m, player);
+			}
+		} else if (!Blows.holds(m, player)) {
+			m.getBrain().setMemoryWithExpiry(MemoryModuleType.ATTACK_COOLING_DOWN, true, Blows.fullCharge(m));
+			m.swingForAttack(InteractionHand.MAIN_HAND);
+			m.doHurtTarget(level, player);
+		}
+	}
+
 	/** (from {@link Retaliation#struck}) {@code player} struck {@code m}, one of the Cordon: it sets on them with its weapon. */
 	static void struck(ServerPlayer player, Mob m) {
 		PROVOKED.put(m, new Provoked(player.getUUID(), m.level().getGameTime() + PROVOKED_TICKS));
@@ -316,6 +345,7 @@ public final class CordonMen {
 		return player;
 	}
 
+	/** The nearest heretic {@code m} can see, within {@link #HUNT_RANGE}; null for none. */
 	private static @Nullable ServerPlayer heretic(ServerLevel level, Mob m) {
 		ServerPlayer best = null;
 		double bestD = HUNT_RANGE * HUNT_RANGE;
