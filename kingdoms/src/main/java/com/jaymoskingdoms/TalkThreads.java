@@ -117,6 +117,8 @@ public final class TalkThreads {
 		int broughtUp;
 		/** Run when it's over (a moment's traveller walks on). */
 		@Nullable Runnable after;
+		/** Set while it waits on something out in the world (robbers to be dealt with): it isn't put to you till this is true. */
+		java.util.function.@Nullable BooleanSupplier until;
 		boolean over;
 
 		Thread(String kind, LivingEntity who, UUID player, int weight) {
@@ -149,6 +151,20 @@ public final class TalkThreads {
 		public void go(String step, Component line) {
 			this.data.put("lead", line);
 			go(step);
+		}
+
+		/**
+		 * {@code line} said (if any), and on to {@code step} once {@code until} is true (what they asked of you, done out in the
+		 * world): brought up when you're next near.
+		 */
+		public void await(String step, @Nullable Component line, java.util.function.BooleanSupplier until) {
+			ServerPlayer p = player();
+			if (line != null && p != null) {
+				say(this.who, p, line);
+			}
+			this.step = step;
+			this.asked = false;
+			this.until = until;
 		}
 
 		/** It's over, with {@code last} said (if any). */
@@ -464,6 +480,12 @@ public final class TalkThreads {
 					}
 				}
 				continue;
+			}
+			if (t.until != null) {
+				if (!t.until.getAsBoolean()) {
+					continue;
+				}
+				t.until = null;
 			}
 			if (Downed.isDowned(t.who) || Conversations.busy(t.who) && !Conversations.talking(player, t.who)) {
 				continue;

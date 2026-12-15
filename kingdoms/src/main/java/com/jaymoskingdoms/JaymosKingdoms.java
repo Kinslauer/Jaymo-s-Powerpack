@@ -1237,6 +1237,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy 2026-12-15) conversations on their mind, and why the downed went down
 		DownCauses.register();
 		TalkThreads.register();
+		CauseErrands.register();
+		Swoons.register();
 		// (0.7.594) villagers come to a player passed out from hunger or thirst
 		FaintWakers.register();
 		// 0.7.186: every humanoid's own temperament (and its attachment)

@@ -269,6 +269,8 @@ public final class RescueTalk {
 					TalkThreads.Answer.of(KEY + "a.take_after_all", RescueTalk::take));
 				case "cause" -> causeStep(t, player);
 				case "next" -> nextStep(t, player);
+				case "help" -> helpStep(t, player);
+				case "robbed" -> robbedStep(t, player);
 				default -> null;
 			};
 		}
@@ -374,14 +376,65 @@ public final class RescueTalk {
 		}
 		DownCauses.told(t.who);
 		String told = KEY + "cause." + cause.key() + "." + tone + "." + t.who.getRandom().nextInt(LINES);
-		return TalkThreads.Step.of(Component.translatable(told, Recollections.nameTo(player, t.who)),
-			TalkThreads.Answer.of(KEY + "a.care", x -> {
-				Bearings.move(x.who, player, 0, 0, 2);
-				remember(x, player);
-				x.end(line("care." + tone, x, player));
-			}),
-			TalkThreads.Answer.of(KEY + "a.what_now", x -> x.go("next")));
+		List<TalkThreads.Answer> answers = new ArrayList<>();
+		// (picks r7 and r10) what got them down is something you can do something about
+		String errand = CauseErrands.of(t.who, cause, t.is("traveller"));
+		if (errand != null) {
+			t.data.put("errand", errand);
+			answers.add(TalkThreads.Answer.of(KEY + "a.help." + errand, x -> x.go("help")));
+		}
+		answers.add(TalkThreads.Answer.of(KEY + "a.care", x -> {
+			Bearings.move(x.who, player, 0, 0, 2);
+			remember(x, player);
+			x.end(line("care." + tone, x, player));
+		}));
+		answers.add(TalkThreads.Answer.of(KEY + "a.what_now", x -> x.go("next")));
+		return new TalkThreads.Step(Component.translatable(told, Recollections.nameTo(player, t.who)), List.of(), answers);
 	}
+
+	/** (r7, r10) What they'd have you do about it: their work finished, food, water, a remedy, the robbers seen to. */
+	private static TalkThreads.@Nullable Step helpStep(TalkThreads.Thread t, ServerPlayer player) {
+		String errand = t.get("errand");
+		if (errand == null) {
+			return nextStep(t, player);
+		}
+		String tone = tone(t.who);
+		return TalkThreads.Step.of(line("help." + errand + "." + tone, t, player, CauseErrands.named(CauseErrands.spec(t.who, errand))),
+			TalkThreads.Answer.of(KEY + "a.agree", x -> {
+				if (!CauseErrands.take(player, x, errand)) {
+					x.go("next");
+					return;
+				}
+				Bearings.move(x.who, player, 1, 1, 1);
+				if (errand.equals(CauseErrands.ROBBERS)) {
+					// (they wait here for you)
+					x.await("robbed", line("help.robbers.go." + tone, x, player), () -> CauseErrands.robbersDealt(x));
+					return;
+				}
+				remember(x, player);
+				x.end(line("help.agreed." + tone, x, player));
+			}),
+			TalkThreads.Answer.of(KEY + "a.decline", x -> x.go("next", line("help.declined." + tone, x, player))));
+	}
+
+	/** (r8) The robbers seen to: the traveller was waiting, and is glad of it. */
+	private static TalkThreads.Step robbedStep(TalkThreads.Thread t, ServerPlayer player) {
+		String tone = tone(t.who);
+		return TalkThreads.Step.of(line("robbed." + tone, t, player),
+			TalkThreads.Answer.of(KEY + "a.keep_safe", x -> {
+				Bearings.move(x.who, player, 2, 2, 2);
+				McaCompat.hearts(x.who, player, CauseErrands.HEARTS);
+				remember(x, player);
+				x.end(line("robbed.bye." + tone, x, player));
+			}),
+			TalkThreads.Answer.of(KEY + "a.glad", x -> {
+				Bearings.move(x.who, player, 2, 2, 2);
+				McaCompat.hearts(x.who, player, CauseErrands.HEARTS);
+				remember(x, player);
+				x.end(line("robbed.bye." + tone, x, player));
+			}));
+	}
+
 
 	/** (r9) What now: back to their work, or, with none to go back to, what's going on in town that could use you. */
 	private static TalkThreads.@Nullable Step nextStep(TalkThreads.Thread t, ServerPlayer player) {
