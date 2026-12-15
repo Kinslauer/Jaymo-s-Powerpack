@@ -34,7 +34,7 @@ public final class BossStages {
 
 		/** A {@link StagedBoss}'s: three gems, its own notches. */
 		public Stage(UUID bar, String boss, int stage, int color, boolean announce) {
-			this(bar, boss, stage, color, announce, shape(3, 0));
+			this(bar, boss, stage, color, announce, BossStages.shape(3, 0));
 		}
 
 		@Override
