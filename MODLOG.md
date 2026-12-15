@@ -15557,3 +15557,8 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - **Style launchers**: Boxing: a bob under the guard and a left uppercut. Katana forms: an iai draw cutting up from the left hip. Sword Technique: the point dropped, then a straight rising cut and a hop. Bayonet musket: driven in under the ribs and heaved up from the hip. The Great Ape: squats with both arms hung back, then swings them up together through the foe.
 - Classes: `combat.Launchers` (powers, styles, the elements, `ready`, `landed`), `compat.ComboClashCompat` (`launchAsked` takes the blow off its set before the launcher plays, `landed` calls `Launchers.landed`), `power.zfighter.ApeMoves` (`LAUNCH`, `launch`), client `power.zfighter.ZFighterApe` (the launcher pose); 16 clips `player_animations/launcher_*.json` from `tools/launcher_clips.py`.
 - Built by the PR checks only (no local build: JDK 25 can't be downloaded in this session); not played.
+
+## 0.34.76 (2026-12-15): The Within: no teacher needed (#3461)
+
+- **Go within** now shows on the ] wheel for anyone who meditates; a monk or fist teacher no longer has to tell you about the Within first. Sitting to meditate still needs the Meditation perk (Survival tree). (`core.within.Within.taught`)
+- Built; not played.

@@ -25476,3 +25476,8 @@ Built in CI; not played.
 
 - **3D hair**: the hidden model the 3D hair is posed on now has no boxes of its own, so it can't draw a plain grey box over a body part. It was a full copy of MCA's body, drawn with the hair's grey sheet and no tint, and kept out of sight only by each part's hidden flag; anything that showed a part again, or cut it into new parts (Kitchen's ragdoll halves), drew it. Likely the grey box Andy saw over the right leg of NPCs and players, even on MCA's character creator with nothing worn (2026-12-14). The same for the hair made of cubes on a nanite host (`IhgHair.bones`).
 - Built in PR checks; not played, so not yet seen to remove the box.
+
+## 0.20.75 (2026-12-15): The Within: no teacher needed (#3461)
+
+- Monks, priors, recluses and fist teachers still answer "What is the Within?" in a hail, now every time you hail them: the first time they tell you how, after that that you already know. Nobody has to ask first any more, since Powers lets anyone who meditates go within. Bystanders still mutter when they see you go within. (`WithinTalk.offered`)
+- Built; not played.
