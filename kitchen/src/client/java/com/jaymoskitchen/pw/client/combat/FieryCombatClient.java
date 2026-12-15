@@ -126,7 +126,9 @@ public final class FieryCombatClient {
 			Clip swing = swing(player);
 			boolean swinging = swing != null || CombatAnimCompat.attack(player) != null || player.isSwinging();
 			// (2026-12-12) when a blow starts and ends, for the stance's windup and recovery (StanceMotion)
-			StanceMotion.attacking(player, swinging, weapon != null && CombatStance.fighting(player) ? stance(player, weapon) : null);
+			String inStance = weapon != null && CombatStance.fighting(player) ? stance(player, weapon) : null;
+			// (2026-12-15) a blow thrown from a long or hanging guard held lowered starts from the pose (Andy's pick)
+			StanceMotion.attacking(player, swinging, inStance, inStance != null && com.jaymoskitchen.pw.combat.GuardForms.held(player) ? heldForm(player, inStance) : null);
 			if (swing != null) {
 				return swing;
 			}
@@ -140,7 +142,8 @@ public final class FieryCombatClient {
 		if (weapon == null || !CombatStance.fighting(entity) || entity.isUsingItem() && !guarding(entity) && !raised) {
 			return null;
 		}
-		boolean guard = guarding(entity) || raised;
+		// (2026-12-15) a long or hanging guard held after the guard came down keeps its pose (GuardForms.HELD)
+		boolean guard = guarding(entity) || raised || com.jaymoskitchen.pw.combat.GuardForms.held(entity);
 		boolean moving = entity.getDeltaMovement().horizontalDistanceSqr() > 0.0004;
 		boolean left = entity.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT;
 		String stance = stance(entity, weapon);
@@ -250,6 +253,12 @@ public final class FieryCombatClient {
 			return "_hanging";
 		}
 		return line(entity);
+	}
+
+	/** The held form's standing guard clip for {@code stance} ({@code fiery_<stance>_base_guard_long} or {@code _hanging}), or null without one. */
+	static @Nullable String heldForm(LivingEntity entity, String stance) {
+		String form = line(entity, stance);
+		return form.equals("_long") || form.equals("_hanging") ? "fiery_" + stance + "_base_guard" + form : null;
 	}
 
 	/** The stances with {@code _guard_long} and {@code _guard_hanging} clips (tools/gen_weapon_stances.py GUARD_FORMS; no katanas here). */

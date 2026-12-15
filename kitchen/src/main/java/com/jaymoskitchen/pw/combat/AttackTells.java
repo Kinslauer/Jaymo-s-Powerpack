@@ -302,8 +302,23 @@ public final class AttackTells {
 			mob.getMoveControl().strafe(-BACK_OFF_PACE, 0.0F);
 			return false;
 		}
+		// (2026-12-15) Andy: "Experienced mobs stop attacking into your traps and counters". A veteran won't swing into a long or
+		// hanging guard held lowered and facing it (GuardForms.HELD: it parries the first blow), nor into the moment after a
+		// parry when every blow is turned (Guard.countering): it circles for an opening, or answers the held guard with a red
+		// blow, which no held guard turns
+		boolean trapRed = false;
+		if (veteran && living instanceof net.minecraft.server.level.ServerPlayer defender) {
+			boolean trap = GuardForms.facing(defender, mob);
+			if (trap) {
+				trapRed = mob.getRandom().nextFloat() < GuardForms.TRAP_RED;
+			}
+			if (Guard.countering(defender) || trap && !trapRed) {
+				mob.getMoveControl().strafe(-GuardForms.TRAP_BACK, (mob.getId() & 1) == 0 ? GuardForms.TRAP_CIRCLE : -GuardForms.TRAP_CIRCLE);
+				return false;
+			}
+		}
 		boolean press = veteran && Poise.fill(living) >= PRESS_AT;
-		boolean heavy = quick <= 0 && (red(mob) || press && mob.getRandom().nextFloat() < PRESS_RED);
+		boolean heavy = quick <= 0 && (red(mob) || trapRed || press && mob.getRandom().nextFloat() < PRESS_RED);
 		long now = level.getGameTime();
 		// a red blow is charged: a rolled wind-up, its star (and line) only shown its lead before it lands, in the tick. At a
 		// player every blow gives its shape the full SHAPE_SOLID ticks solid: a plain one gathers first, the rest come solid
