@@ -66,7 +66,8 @@ public final class WithinEditorScreen extends Screen {
 	/** A footing's box on the Footings page. */
 	static final int FOOT_W = 98, FOOT_H = 58;
 	/** The figure's size, and how often (ticks) its move is played again. */
-	static final int FIGURE = 30, PREVIEW_EVERY = 26;
+	/** The figure's size, and its demo swing's rest after the blow (ticks) and ease into the next (ticks). */
+	static final int FIGURE = 30, PREVIEW_REST = 4, PREVIEW_FADE = 4;
 	/** How a previewed swing is played: its length (ticks) and where its peak sits in it. */
 	static final float PREVIEW_LENGTH = 14.0F, PREVIEW_UPSWING = 0.45F;
 
@@ -94,10 +95,11 @@ public final class WithinEditorScreen extends Screen {
 	private int slot;
 	private int footing = FootingsLink.START;
 	private int scroll;
-	/** What the figure acts out: its clip, mirrored or not, and ticks till it's played again. */
+	/** What the figure acts out: its clip, mirrored or not, ticks till it's played again, and whether it could be played. */
 	private @Nullable String preview;
 	private boolean previewMirrored;
 	private int previewIn;
+	private boolean previewPlayed;
 	/** What the figure should act out this frame (the blow picked, unless the mouse is over a move). */
 	private @Nullable String wantClip;
 	private boolean wantMirrored;
@@ -128,7 +130,9 @@ public final class WithinEditorScreen extends Screen {
 			onClose();
 			return;
 		}
-		if (this.preview != null && --this.previewIn <= 0) {
+		// again once the blow is through and the arms are coming back (eased in from there, never a jump to a standing
+		// figure), or as soon as a short clip is already over
+		if (this.preview != null && (--this.previewIn <= 0 || this.previewPlayed && !BetterCombatClashClient.previewing(player))) {
 			play(player);
 		}
 	}
@@ -272,10 +276,9 @@ public final class WithinEditorScreen extends Screen {
 	}
 
 	private void play(LocalPlayer player) {
-		this.previewIn = PREVIEW_EVERY;
-		if (this.preview != null) {
-			BetterCombatClashClient.preview(player, this.preview, this.previewMirrored, PREVIEW_LENGTH, PREVIEW_UPSWING);
-		}
+		this.previewIn = (int) PREVIEW_LENGTH + PREVIEW_REST;
+		this.previewPlayed = this.preview != null
+			&& BetterCombatClashClient.preview(player, this.preview, this.previewMirrored, PREVIEW_LENGTH, PREVIEW_UPSWING, PREVIEW_FADE);
 	}
 
 	// ---- sending -----------------------------------------------------------------------------------------------------------
@@ -405,7 +408,14 @@ public final class WithinEditorScreen extends Screen {
 		UiStyle.recess(graphics, x, y, w, h);
 		boolean over = UiStyle.over(mouseX, mouseY, x, y, w, h);
 		float lookX = over ? mouseX : x + w / 2.0F - 60.0F, lookY = over ? mouseY : y + h / 3.0F;
-		InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, x + 1, y + 1, x + w - 1, y + h - 1, FIGURE, 0.0625F, lookX, lookY, player);
+		// the weapon whose string this is, in the hand the swing swings (a mirrored move is the other hand's)
+		WithinFigure.begin(player, sample(player), this.previewMirrored ? player.getMainArm().getOpposite() : player.getMainArm());
+		try {
+			InventoryScreen.extractEntityInInventoryFollowsMouse(graphics, x + 1, y + 1, x + w - 1, y + h - 1, FIGURE, 0.0625F, lookX, lookY, player);
+		} finally {
+			WithinFigure.end();
+		}
+		BetterCombatClashClient.figureDrawn(player);
 	}
 
 	// ---- the String page ---------------------------------------------------------------------------------------------------
