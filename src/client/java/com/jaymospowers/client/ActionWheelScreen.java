@@ -155,12 +155,18 @@ public final class ActionWheelScreen extends Screen {
 
 	/** The three slices, clockwise from the top (Andy, 2026-12-08), each with its colour: gold, green, sky blue. */
 	private static final int SKILLS = 0, GESTURES = 1, UTILITY = 2, DRAUGHTS = 3, POWERS = 4, HERITAGE_RING = 5, MEDITATION = 6;
-	private static final String[] SECTION_IDS = {"skills", "gestures", "utility", "draughts", "powers", "heritage", "meditation"};
+	/**
+	 * (Andy, 2026-12-15: "The magic tab in the H menu should be available in the ] wheel as well") The Magic slice on the first
+	 * ring, for anyone with magic: clicked, Kingdoms' Magic screen opens in the wheel's place, as Tab's Magic ring does
+	 * ({@link #openMagic}). It has no ring of its own here, so the wheel never stays on it.
+	 */
+	private static final int MAGIC_RING = 7;
+	private static final String[] SECTION_IDS = {"skills", "gestures", "utility", "draughts", "powers", "heritage", "meditation", "magic"};
 	/**
 	 * The slices' colours: gold, green, sky blue, the draughts' copper red, the Powers ring's violet, the Heritage slice's
-	 * amber and the Meditation ring's pale white-blue.
+	 * amber, the Meditation ring's pale white-blue and the Magic slice's enchanted rose.
 	 */
-	private static final int[] ACCENT = {0xFFD8A040, 0xFF7CC46A, 0xFF6CB8E8, 0xFFD86A4A, 0xFFB38CFF, 0xFFE8873A, 0xFFC8E4F4};
+	private static final int[] ACCENT = {0xFFD8A040, 0xFF7CC46A, 0xFF6CB8E8, 0xFFD86A4A, 0xFFB38CFF, 0xFFE8873A, 0xFFC8E4F4, 0xFFE07AC8};
 	/** The Meditation ring's slots, clockwise from the top: all there is on the wheel while you sit in meditation. */
 	private static final int[] MEDITATION_SLOTS = {GO_WITHIN, COME_BACK, SIT_POSE, STAND_UP};
 	/** The Draughts ring's slots: this plus the brew's {@link Draught#ordinal}. */
@@ -503,6 +509,10 @@ public final class ActionWheelScreen extends Screen {
 		if (ring == HERITAGE_RING) {
 			return heritageSlots(player);
 		}
+		if (ring == MAGIC_RING) {
+			// (Kingdoms' Magic screen stands in for this ring)
+			return List.of();
+		}
 		List<Integer> list = new ArrayList<>();
 		if (ring == MEDITATION) {
 			for (int slot : MEDITATION_SLOTS) {
@@ -537,6 +547,9 @@ public final class ActionWheelScreen extends Screen {
 		}
 		if (!draughtSlots(player).isEmpty()) {
 			list.add(DRAUGHTS);
+		}
+		if (usable(player, MAGIC)) {
+			list.add(MAGIC_RING);
 		}
 		return list;
 	}
@@ -846,7 +859,7 @@ public final class ActionWheelScreen extends Screen {
 		released = true;
 		// (Andy, 2026-12-09: letting go of ] over a slice still opens it, like a click)
 		if (view == MAIN && selected >= 0) {
-			enter(selected);
+			openSlice(selected);
 		} else if (view != MAIN && selected >= 0) {
 			pick(selected);
 		} else if (picked < 0) {
@@ -890,7 +903,7 @@ public final class ActionWheelScreen extends Screen {
 		if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
 			back();
 		} else if (view == MAIN && selected >= 0) {
-			enter(selected);
+			openSlice(selected);
 		} else if (view != MAIN && selected >= 0) {
 			pick(selected);
 		}
@@ -955,6 +968,18 @@ public final class ActionWheelScreen extends Screen {
 		} else {
 			enter(MAIN);
 		}
+	}
+
+	/** A slice of the first ring clicked (or ] let go on it): its ring, or for the Magic slice, the Magic screen. */
+	private void openSlice(int slice) {
+		LocalPlayer player = minecraft.player;
+		if (slice == MAGIC_RING) {
+			if (player != null && picked < 0 && !done && usable(player, MAGIC)) {
+				openMagic(player);
+			}
+			return;
+		}
+		enter(slice);
 	}
 
 	/** Opens a ring (a slice's, the Powers ring, or the first ring again), springing in. */
@@ -1350,7 +1375,7 @@ public final class ActionWheelScreen extends Screen {
 				java.nio.file.Path file = viewFile();
 				if (java.nio.file.Files.exists(file)) {
 					int read = Integer.parseInt(java.nio.file.Files.readString(file).trim());
-					if (read >= MAIN && read < SECTION_IDS.length) {
+					if (read >= MAIN && read < SECTION_IDS.length && read != MAGIC_RING) {
 						lastView = read;
 					}
 				}

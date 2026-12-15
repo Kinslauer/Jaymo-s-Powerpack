@@ -22,6 +22,8 @@
  "screen.jaymospowers.action_wheel.heritage.wait": "(Ready again in %s s.)",
  "screen.jaymospowers.action_wheel.section.draughts": "Draughts",
  "screen.jaymospowers.action_wheel.section.draughts.desc": "The hunter's brews you have crafted. Pick one to drink it at once: a sip from your flask first, else your best bottle.",
+ "screen.jaymospowers.action_wheel.section.magic": "Magic",
+ "screen.jaymospowers.action_wheel.section.magic.desc": "Your spells, the same as the Magic page of the H menu (Tab gets there too). A tap of ] casts the last one you cast there again.",
  "screen.jaymospowers.action_wheel.draught.carried": "You carry %s, the best grade %s of 3.",
  "screen.jaymospowers.action_wheel.draught.carried_heavy": "You carry %s.",
  "screen.jaymospowers.action_wheel.draught.sips": "Your flask holds %s sips.",
