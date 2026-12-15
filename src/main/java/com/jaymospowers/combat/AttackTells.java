@@ -316,7 +316,7 @@ public final class AttackTells {
 			// (guard stances) the blow comes on a line, shown by the glint and its shape; a veteran may show one and switch
 			// while the shape still gathers (a red one doesn't feint: its line shows only as it comes out)
 			int line = GuardStances.pick(mob, living);
-			boolean feint = quick <= 0 && !heavy && windup - SHAPE_SOLID >= 2 * FEINT_LEAD && GuardStances.veteran(mob)
+			boolean feint = quick <= 0 && !heavy && windup - SHAPE_SOLID >= 2 * FEINT_LEAD && GuardStances.veteran(mob) && !GuardStances.held(mob)
 				&& mob.getRandom().nextFloat() < GuardStances.FEINT_CHANCE;
 			if (!heavy) {
 				glint(level, lineAt(mob, line), false, windup, mob);
@@ -434,6 +434,18 @@ public final class AttackTells {
 	/** {@link #tell(ServerLevel, LivingEntity, boolean)}, the star held through a {@code windup} of this many ticks (0: {@link #WINDUP}). */
 	public static void tell(ServerLevel level, LivingEntity mob, boolean heavy, int windup) {
 		glint(level, tellAt(mob), heavy, windup, mob);
+	}
+
+	/**
+	 * A blow's tell on {@code line} from {@code body} at {@code target}, landing in {@code windup} ticks: the glint where the
+	 * line is, its shape, and the cue on {@code target}'s crosshair. For a body that isn't a mob (a Within training dummy),
+	 * which has no wind-up of its own; the caller lands the blow and says its line ({@link GuardStances#aim}).
+	 */
+	public static void tellLine(ServerLevel level, LivingEntity body, LivingEntity target, int line, boolean heavy, int windup) {
+		Vec3 at = lineAt(body, line);
+		glint(level, at, heavy, windup, body);
+		shape(level, at, line, heavy ? HEAVY_TELL_COLOR : TELL_COLOR, windup, body);
+		IncomingBlows.aimed(body, target, windup, heavy);
 	}
 
 	/** A yellow tell (a blow that can't be blocked) at {@code mob}, the star held through {@code windup} ticks (0: {@link #WINDUP}). */
