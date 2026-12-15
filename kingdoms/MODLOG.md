@@ -25441,3 +25441,8 @@ Built in CI; not played.
 - **Realms**: with Xaero's Minimap out of the pack (Andy: "add both"), the journal's map page draws each realm's border in its holder's colour and a mark at its seat (hover: the realm and who holds it), with a "Realm" line in its legend; the character menu's Map page lists each seat with its holder (MenuCompat pins). Overworld only, from the realms the server already sends (XaeroRealms, RealmMap).
 - **Cast Out road**: the empty map now empties our own maps too (CastOutMap): the journal's map page is bare parchment with no marks and no you, and the character menu's Map page and the new minimap (Powers' MenuTabs.blankMap) go blank the same way.
 - Build not run here (Fabric's server is out of reach); the PR checks compile it. Not played: how the borders look at each zoom is unseen.
+
+## 0.20.70 (2026-12-15): Melee guards follow through at close range (#3441)
+
+- Cordon, realm and caravan guards, rival parties, bandits and hostile former companions now try to swing at a player they already target within reach, even if MCA skips its melee task. Workers and McaBridge share the usual swing cooldown and check sight, guard and stun state.
+- Built Kingdoms. These encounters haven't been tested in game.
