@@ -31,7 +31,8 @@ import org.jspecify.annotations.Nullable;
  * first three blows step through them and the fourth is the finisher, the heaviest. A pick is an attack's place in the
  * weapon's list, so attacks added to a weapon go on the end of it. Once Kingdoms' Weapon Forms is learnt
  * ({@link KingdomsCompat#knowsForms}), each of the {@link #BLOWS} places can be set to any of the weapon's attacks, from
- * the character menu's Strings and Styles tab ({@code client.combat.StringsStylesScreen}). Picks are kept per kind of
+ * the Within's string editor ({@code core.within.WithinEditor}; the character menu's Strings and Styles tab only shows
+ * them, Andy's picks for the Within, 2026-12-14). Picks are kept per kind of
  * weapon (Better Combat's category: every sword shares one string, every axe another), and a place left on "default"
  * throws what it did before. Without Weapon Forms the picks are kept but not used. Blows past the fourth's place (a Z
  * Fighter's longer string) throw the third place's pick.
@@ -96,7 +97,12 @@ public final class StringPicks {
 
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Pick.TYPE, Pick.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Pick.TYPE, (payload, ctx) -> set(ctx.player(), payload.kind(), payload.place(), payload.attack()));
+		// (the Within) strings are set only in the Within, at its rack (core.within.WithinEditor)
+		ServerPlayNetworking.registerGlobalReceiver(Pick.TYPE, (payload, ctx) -> {
+			if (com.jaymospowers.core.within.Within.inside(ctx.player())) {
+				set(ctx.player(), payload.kind(), payload.place(), payload.attack());
+			}
+		});
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTickCount() % HELD_EVERY == 0) {
 				for (ServerPlayer player : server.getPlayerList().getPlayers()) {

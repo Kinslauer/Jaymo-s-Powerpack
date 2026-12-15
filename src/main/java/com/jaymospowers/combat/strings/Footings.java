@@ -2,6 +2,7 @@ package com.jaymospowers.combat.strings;
 
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.combat.StringPicks;
+import com.jaymospowers.core.within.FootingsLink;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
@@ -157,6 +158,8 @@ public final class Footings {
 	}
 
 	public static void init() {
+		// the Within's editor reads and sets the stance through its link (both sides, so its Footings page shows on the client)
+		FootingsLink.connect(new Link());
 		PayloadTypeRegistry.serverboundPlay().register(UseStance.TYPE, UseStance.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SetMoves.TYPE, SetMoves.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Step.TYPE, Step.CODEC);
@@ -274,6 +277,44 @@ public final class Footings {
 			player.removeAttached(CURRENT);
 		} else {
 			player.setAttached(CURRENT, footing.ordinal());
+		}
+	}
+
+	/** The stance as the Within's editor sees it: footings as numbers in {@link Footing}'s order (FootingsLink's own). */
+	private static final class Link implements FootingsLink {
+		@Override
+		public boolean uses(Player player) {
+			return Footings.uses(player);
+		}
+
+		@Override
+		public List<Integer> moves(Player player, String kind, int footing) {
+			return Footings.moves(player, kind, Footing.byOrdinal(footing));
+		}
+
+		@Override
+		public int current(Player player) {
+			return Footings.current(player).ordinal();
+		}
+
+		@Override
+		public int maxMoves() {
+			return MAX_MOVES;
+		}
+
+		@Override
+		public void setUses(ServerPlayer player, boolean on) {
+			Footings.setUses(player, on);
+		}
+
+		@Override
+		public void setMoves(ServerPlayer player, String kind, int footing, List<Integer> moves) {
+			Footings.setMoves(player, kind, Footing.byOrdinal(footing), moves);
+		}
+
+		@Override
+		public boolean step(ServerPlayer player, int footing) {
+			return Footings.step(player, Footing.byOrdinal(footing));
 		}
 	}
 }

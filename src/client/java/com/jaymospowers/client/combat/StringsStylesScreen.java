@@ -52,7 +52,8 @@ import org.jspecify.annotations.Nullable;
  * <li>Stances ({@link StringStances}, Andy 2026-12-12): every string as it is, saved to one of four places, worn again in
  * place of what's picked; the ] wheel's Stances slot swaps between them in a fight ({@link StanceWheelScreen}).</li>
  * </ul>
- * Left click steps a blow on, right click back. The server keeps every pick; this shows them as it last said.
+ * The strings are shown only: they are changed in the Within, at its weapon rack ({@code core.within.WithinEditor}, Andy's
+ * picks, 2026-12-14). The server keeps every pick; this shows them as it last said.
  */
 public final class StringsStylesScreen extends Screen {
 	static final int W = 388, H = 220, PAD = 6, TOP = 24, LIST_W = 120, ENTRY_H = 18;
@@ -331,7 +332,7 @@ public final class StringsStylesScreen extends Screen {
 		}
 		List<Integer> picks = StringPicks.picks(player, entry.key());
 		for (int place = 0; place < StringPicks.BLOWS; place++) {
-			int at = place, ry = y + place * ROW;
+			int ry = y + place * ROW;
 			String key = place == StringPicks.FINISHER ? "screen.jaymospowers.string_pick.finisher" : "screen.jaymospowers.string_pick.blow";
 			graphics.text(this.font, Component.translatable(key, place + 1), x, ry + 4, PowerScreen.COLOR_TEXT);
 			int pick = picks.get(place), index = pool.indexOf(pick);
@@ -342,11 +343,10 @@ public final class StringsStylesScreen extends Screen {
 			} else {
 				label = names.get(index);
 			}
+			// (the Within) shown only: strings are changed at the realm's weapon rack (core.within.WithinEditor)
 			int bx = x + LABEL, bw = w - LABEL;
-			UiStyle.button(graphics, this.font, bx, ry, bw, BUTTON_H, label, UiStyle.ACCENT, UiStyle.over(mouseX, mouseY, bx, ry, bw, BUTTON_H), true);
-			int count = pool.size();
-			this.hits.add(new Hit(bx, ry, bw, BUTTON_H, () -> step(player, entry.key(), at, index + 1 >= count ? StringPicks.DEFAULT : pool.get(index + 1)),
-				() -> step(player, entry.key(), at, index < 0 ? pool.get(count - 1) : index == 0 ? StringPicks.DEFAULT : pool.get(index - 1))));
+			graphics.fill(bx, ry, bx + bw, ry + BUTTON_H, UiStyle.ROW);
+			UiStyle.lineCentred(graphics, this.font, label, bx + bw / 2, ry + (BUTTON_H - 8) / 2, bw - 6, UiStyle.TEXT);
 		}
 		int below = y + StringPicks.BLOWS * ROW;
 		// (Hellish Quart picks) the manner the string is fought in, kept with it (combat.Manners)
@@ -367,7 +367,8 @@ public final class StringsStylesScreen extends Screen {
 				() -> manner(player, chosenKind, manners.get(Math.floorMod(at - 1, count)))));
 			below += ROW;
 		}
-		UiStyle.wrapped(graphics, this.font, hint, x, below + 4, w, 5, UiStyle.LINE, PowerScreen.COLOR_DIM, false);
+		UiStyle.wrapped(graphics, this.font, Component.translatable("screen.jaymospowers.strings.view_only"), x, below + 4, w, 5, UiStyle.LINE,
+			PowerScreen.COLOR_DIM, false);
 	}
 
 	/** The kind a weapon string's manner is kept for ({@code Manners#kindKey}), from a weapon of its kind held this life. */
@@ -389,19 +390,6 @@ public final class StringsStylesScreen extends Screen {
 		} else {
 			all.put(Manners.KEY + kind, List.of(manner.ordinal()));
 		}
-		player.setAttached(StringPicks.PICKS, Map.copyOf(all));
-	}
-
-	/** Puts {@code attack} at {@code place} of the string kept as {@code kind}: shown at once, the server's word follows. */
-	private static void step(LocalPlayer player, String kind, int place, int attack) {
-		if (!ClientPlayNetworking.canSend(StringPicks.Pick.TYPE)) {
-			return;
-		}
-		ClientPlayNetworking.send(new StringPicks.Pick(kind, place, attack));
-		java.util.Map<String, List<Integer>> all = new java.util.HashMap<>(player.getAttachedOrElse(StringPicks.PICKS, Map.of()));
-		List<Integer> mine = new ArrayList<>(StringPicks.picks(player, kind));
-		mine.set(place, attack);
-		all.put(kind, List.copyOf(mine));
 		player.setAttached(StringPicks.PICKS, Map.copyOf(all));
 	}
 

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "end=false,facing=north": {
+      "model": "jaymospowers:block/within_rack"
+    },
+    "end=true,facing=north": {
+      "model": "jaymospowers:block/within_rack_end"
+    },
+    "end=false,facing=east": {
+      "model": "jaymospowers:block/within_rack",
+      "y": 90
+    },
+    "end=true,facing=east": {
+      "model": "jaymospowers:block/within_rack_end",
+      "y": 90
+    },
+    "end=false,facing=south": {
+      "model": "jaymospowers:block/within_rack",
+      "y": 180
+    },
+    "end=true,facing=south": {
+      "model": "jaymospowers:block/within_rack_end",
+      "y": 180
+    },
+    "end=false,facing=west": {
+      "model": "jaymospowers:block/within_rack",
+      "y": 270
+    },
+    "end=true,facing=west": {
+      "model": "jaymospowers:block/within_rack_end",
+      "y": 270
+    }
+  }
+}
