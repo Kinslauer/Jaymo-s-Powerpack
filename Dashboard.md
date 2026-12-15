@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-15 11:27). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-15 11:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,7 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3463 Musket balls stack to 16 and load from anywhere on you (Powers, 2026-12-15)
 - [ ] #3461 The Within: no teacher needed (Powers, Kingdoms, 2026-12-15)
 - [ ] #3445 the Within: Reason's own string engine, and the Footings stance (Powers, 2026-12-15)
 - [ ] #3443 Ghoul burrowing, melee swings and dismemberment (Kingdoms, 2026-12-15)
@@ -79,8 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3363 hang small animals by the tail: click to shake, hold to kill (Powers, Kitchen, 2026-12-13)
 - [ ] #3362 nanite swarm mends lost limbs, the cubes building them back (Powers, 2026-12-13)
 - [ ] #3361 The Decaying Kingdom: its king, the Withered Demon and the kingdom's stone (from Soulslike Weaponry) (Kingdoms, 2026-12-13)
-- [ ] #3360 Reincarnate goes black, then into the light (Powers, 2026-12-13)
-- …and 1423 older ones.
+- …and 1424 older ones.
 
 ## Health
 
