@@ -244,6 +244,8 @@ public final class Learning {
 
 	/** {@code attacker}'s blow met {@code defender}'s raised guard or shield and was blocked. */
 	public static void guarded(LivingEntity defender, @Nullable Entity attacker) {
+		SeenFighting.stopped(defender, attacker);
+		com.jaymospowers.core.within.StopTiming.blocked(defender, attacker);
 		credit(defender, attacker, GUARDED);
 	}
 
@@ -252,6 +254,7 @@ public final class Learning {
 	 * stance abilities on F + M1 to call as one stops a blow).
 	 */
 	public static void stopped(LivingEntity defender, @Nullable Entity attacker) {
+		SeenFighting.stopped(defender, attacker);
 		credit(defender, attacker, STOPPED);
 	}
 

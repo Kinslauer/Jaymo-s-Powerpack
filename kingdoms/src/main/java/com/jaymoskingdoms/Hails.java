@@ -143,7 +143,9 @@ public final class Hails {
 		/** (Andy's pick b2) thanks for a favour, on the wheel's Reply once you're up ({@link BubbleTalk}). */
 		WORDS,
 		/** (Andy's picks b2, f4) what a downed player can say from the ground ({@link BubbleTalk}). */
-		DOWNED;
+		DOWNED,
+		/** (Andy's Within picks, 2026-12-14) a guard or a monk training with you ({@link TrainingPartners}). */
+		TRAIN;
 
 		public String key() {
 			return this.name().toLowerCase(java.util.Locale.ROOT);
@@ -226,7 +228,13 @@ public final class Hails {
 		HOUSE_ORDER(Topic.KNOW),
 		ASK_RULES(Topic.KNOW), ASK_GEAR(Topic.KNOW),
 		/** (Andy's Within picks, 2026-12-14) asking a monk or a fist teacher about the Within, Powers' place gone into from meditation ({@link WithinTalk}). Last again. */
-		ASK_WITHIN(Topic.KNOW);
+		ASK_WITHIN(Topic.KNOW),
+		/**
+		 * (Andy's Within picks, 2026-12-14) a guard or a monk training with you: spar, harder or easier, repeat one attack, just
+		 * block, and enough ({@link TrainingPartners}). Last again.
+		 */
+		TRAIN_SPAR(Topic.TRAIN), TRAIN_HARDER(Topic.TRAIN), TRAIN_LIGHTER(Topic.TRAIN), TRAIN_REPEAT(Topic.TRAIN), TRAIN_BLOCK(Topic.TRAIN),
+		TRAIN_STOP(Topic.TRAIN);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
@@ -508,6 +516,8 @@ public final class Hails {
 			| (HouseOrders.offered(player, who) ? Act.HOUSE_ORDER.hiBit() : 0L)
 			// (a monk or a fist teacher can tell you of the Within: WithinTalk)
 			| (WithinTalk.offered(player, who) ? Act.ASK_WITHIN.hiBit() : 0L)
+			// (a guard or a monk trains with you, and mid-session hears how: TrainingPartners)
+			| TrainingPartners.offered(player, who)
 			// (what you overheard of them, and a shove to answer: Overhearing)
 			| Overhearing.more(player, who);
 		// (your spouse, of an evening: come to bed, SharedBeds)
@@ -994,6 +1004,10 @@ public final class Hails {
 			return;
 		}
 		if (!hears(player, mob)) {
+			return;
+		}
+		if (TrainingPartners.hailed(level, player, mob, act)) {
+			// (Andy's Within picks: training, answered mid-spar too, before blows traded end the talk)
 			return;
 		}
 		if (act == Act.MOMENT_HELP || act == Act.MOMENT_TAKE) {

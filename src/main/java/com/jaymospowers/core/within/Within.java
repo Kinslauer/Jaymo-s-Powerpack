@@ -86,7 +86,8 @@ import org.jspecify.annotations.Nullable;
  * <li><b>The door</b> on the Lookout still works: it leads into your own realm, and its twin in your realm leads back to the
  * Lookout (or to your body, if you came by meditating).</li>
  * <li>In each realm stands a <b>weapon rack</b> ({@link #rack}, a plain placeholder for the editor to come) and there is room
- * left for up to three training dummies ({@link #dummySpot}); none are built yet.</li>
+ * three pale pads for training dummies ({@link #dummySpot}): use one empty-handed and a dummy stands up on it
+ * ({@link WithinDummies}).</li>
  * </ul>
  * Everything kept on the player is in the pack's namespace, so reincarnation (Mortality.wipe) clears it.
  */
@@ -179,6 +180,8 @@ public final class Within {
 	}
 
 	public static void init() {
+		// first, so a dummy's blow stops you short before being struck down here wakes you in your body
+		WithinDummies.init();
 		PayloadTypeRegistry.serverboundPlay().register(Ask.TYPE, Ask.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Ask.TYPE, (payload, ctx) -> ask(ctx.player(), payload.what()));
 		ServerTickEvents.END_SERVER_TICK.register(Within::tick);
@@ -330,7 +333,7 @@ public final class Within {
 		return centre(realm).offset(RACK_X, 0, 0);
 	}
 
-	/** Where training dummy {@code i} (0 to 2) will stand in realm {@code realm}; nothing is built there yet. */
+	/** Where training dummy {@code i} (0 to 2) stands in realm {@code realm}; its pad is the block below ({@link WithinDummies}). */
 	public static BlockPos dummySpot(int realm, int i) {
 		int[] at = DUMMY_SPOTS[Math.floorMod(i, DUMMY_SPOTS.length)];
 		return centre(realm).offset(at[0], 0, at[1]);
@@ -338,7 +341,7 @@ public final class Within {
 
 	/**
 	 * Builds what's missing of realm {@code realm}: the pale floor with the door and its lantern and basin (as the old hall
-	 * was), and the weapon rack. Each part is looked for first, so an old hall keeps what it has.
+	 * was), the weapon rack and the dummies' pads. Each part is looked for first, so an old hall keeps what it has.
 	 */
 	public static void build(ServerLevel within, int realm) {
 		BlockPos c = centre(realm);
@@ -366,6 +369,7 @@ public final class Within {
 				set(within, foot.above(2), Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
 			}
 		}
+		WithinDummies.build(within, realm);
 	}
 
 	private static void set(ServerLevel level, BlockPos pos, BlockState state) {
