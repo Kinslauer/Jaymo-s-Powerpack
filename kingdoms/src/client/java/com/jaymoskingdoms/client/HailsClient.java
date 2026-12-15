@@ -90,6 +90,8 @@ public final class HailsClient {
 	static final int REPLY_LINE = -3;
 	/** (Dege, 2026-12-13) Beg pardon: ask them to say again what you only saw as dots ({@link SpeechBubbles#missed}). */
 	static final int PARDON = -4;
+	/** (Andy's pick b1, 2026-12-15) Take up a conversation of theirs left unfinished ({@link TalkThreadsClient}): a slice of its own. */
+	static final int MATTER = -5;
 	/** An answer to a question they're waiting on you for ({@link AskHails}): this plus the answer's place in it. */
 	static final int ANSWER = 1000;
 	/** A tree's spoke: this plus its {@link Tree} ordinal. */
@@ -356,6 +358,9 @@ public final class HailsClient {
 				list.add(TREE + t.ordinal());
 			}
 		}
+		if (TalkThreadsClient.pending(who.getId()) && inReach(who)) {
+			list.add(MATTER);
+		}
 		if (!captor(who) && Hails.talk(who) != null && inReach(who) && !selfDowned()) {
 			list.add(TALK);
 		}
@@ -566,6 +571,13 @@ public final class HailsClient {
 			open = null;
 			tree = null;
 			lit = 0;
+		} else if (spoke == MATTER) {
+			// (Andy's pick b1) back to what was left unfinished: they put it to you again, its answers on Reply
+			pressed(who, list, spoke, false);
+			TalkThreadsClient.resume(who.getId());
+			open = null;
+			tree = null;
+			lit = 0;
 		} else if (spoke == PARDON) {
 			// (Dege, 2026-12-13) they say it again, to you (client side: SpeechBubbles#pardon)
 			pressed(who, list, spoke, false);
@@ -766,6 +778,9 @@ public final class HailsClient {
 			String talk = Hails.talk(who);
 			return Component.translatable("gui.jaymoskingdoms.talk.word." + talk);
 		}
+		if (spoke == MATTER) {
+			return Component.translatable("gui.jaymoskingdoms.talk.word.matter");
+		}
 		Tree t = treeOf(spoke);
 		return t == null ? label(who, spoke) : Component.translatable("gui.jaymoskingdoms.talk.tree." + t.key());
 	}
@@ -785,6 +800,9 @@ public final class HailsClient {
 		}
 		if (spoke == PARDON) {
 			return Component.translatable("hail.jaymoskingdoms.pardon");
+		}
+		if (spoke == MATTER) {
+			return Component.translatable("gui.jaymoskingdoms.talk.matter");
 		}
 		if (spoke == REPLY_LINE) {
 			return Component.translatable("dialogue.main." + com.jaymoskingdoms.Replies.answer(replyTopic(who)));
@@ -948,7 +966,7 @@ public final class HailsClient {
 			for (int i = 0; i < list.size(); i++) {
 				names.add(word(who, list.get(i)));
 				Tree t = treeOf(list.get(i));
-				accents[i] = t == null ? TreeWheel.PLAIN : t.accent();
+				accents[i] = list.get(i) == MATTER ? TreeWheel.MATTER : t == null ? TreeWheel.PLAIN : t.accent();
 				buttons[i] = button(who, list.get(i)) ? Ui.cut(font, label(who, list.get(i)).getString(), SLICE_BUTTON_MAX) : null;
 				anyButton |= buttons[i] != null;
 			}

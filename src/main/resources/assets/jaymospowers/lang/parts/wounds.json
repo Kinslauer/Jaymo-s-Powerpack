@@ -43,6 +43,7 @@
 	"message.jaymospowers.downed.held_down": "%s won't get up while someone's Will holds them down.",
 	"message.jaymospowers.downed.revived": "%s is back on their feet (your %s went to them).",
 	"message.jaymospowers.downed.rider_hands": "Rider's know-how",
+	"message.jaymospowers.downed.unfed": "steady hands and patience",
 	"message.jaymospowers.wounds.broken": "%s's broken! It won't heal right till I set it (a splint, or sleep in a bed)",
 	"message.jaymospowers.wounds.armless": "Both my arms are broken! Can't hit, can't dig... I need to splint one.",
 	"message.jaymospowers.wounds.sprained": "%s's sprained... it'll mend as I heal",

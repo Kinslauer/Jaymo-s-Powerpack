@@ -4948,6 +4948,20 @@ public final class PowersCompat {
 		}
 	}
 
+	/** (Andy's pick f1) Adds {@code refuses} to Powers' {@code Downed.REFUSES_FOOD}: what a downed one won't be fed to get them up. */
+	@SuppressWarnings("unchecked")
+	static void refusesFood(java.util.function.BiPredicate<net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack> refuses) {
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Object list = Class.forName("com.jaymospowers.core.wounds.Downed").getField("REFUSES_FOOD").get(null);
+			((java.util.List<java.util.function.BiPredicate<net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack>>)list).add(refuses);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' Downed.REFUSES_FOOD (older Powers?)", e);
+		}
+	}
+
 	/**
 	 * (0.7.509) Adds {@code bonus} to Powers' {@code Forging.ZONE_BONUS}: how much wider the Smithing Anvil's perfect zone is for
 	 * this smith (the Anvil-Father's True Strike). Nothing happens without Powers (or an older one).

@@ -913,6 +913,21 @@ public final class McaCompat {
 		return LOADED && McaBridge.cutOpening(villager, player);
 	}
 
+	/** (Andy's pick f1) {@code e} is one of MCA's vegetarians (false without MCA). */
+	static boolean vegetarian(net.minecraft.world.entity.Entity e) {
+		return LOADED && McaBridge.vegetarian(e);
+	}
+
+	/** (Andy 2026-12-15) Its menu opening on {@code villager} with something on their mind with you ({@link TalkThreads}); true if so. */
+	public static boolean threadOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		return LOADED && McaBridge.threadOpening(villager, player);
+	}
+
+	/** (Andy's pick f5) Its menu opening on {@code villager} with nothing else to say: small talk now and then; true if so. */
+	public static boolean smallTalkOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
+		return LOADED && McaBridge.smallTalkOpening(villager, player);
+	}
+
 	/** (Andy 2026-12-09, from MCA's dialogue) Its menu opening on {@code villager} with a topic open between you ({@link OpenTopics}): that, again; true if so. */
 	public static boolean topicOpening(net.minecraft.world.entity.LivingEntity villager, net.minecraft.server.level.ServerPlayer player) {
 		return LOADED && McaBridge.topicOpening(villager, player);
