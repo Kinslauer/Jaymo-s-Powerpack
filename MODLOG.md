@@ -15615,3 +15615,8 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - **Guard forms**: with F held, a notch of the wheel down from the low line only takes you into the long guard once you've held the low line for a second, and a notch up from the high line only into the hanging guard once you've held the high line for a second. Notches sooner are dropped, so a fast scroll stops on the low or high line, as a fast scroll down stops on the knee before prone. (Andy, 2026-12-15: "there should be a buffer like the prone drop, so players arent always entering long and hanging guard".)
 - How: `GuardLineScroll.FORM_AFTER_TICKS` (20 ticks) from the moment the wheel put you on that line; a line you were already on (from before, or set another way) counts as held long enough.
 - Built; not played.
+
+## 0.34.85 (2026-12-15): the interact key's gold outline leaves your fight alone (#3475)
+
+- **Fights**: Kitchen's interact key never outlines your fight's lock-on target, nor anything living while combat mode is on (`LockOnClient` puts `jaymospowers:interact_fighting` in Fabric's object share for Kitchen's `InteractKey`). (Andy, 2026-12-15, sparring a guard: "the yellow interact highlight kept appearing".)
+- Built; not played.

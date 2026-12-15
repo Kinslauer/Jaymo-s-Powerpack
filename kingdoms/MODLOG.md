@@ -25500,3 +25500,8 @@ Built in CI; not played.
 - **Beds** (new HomelessNights): free beds are handed out to homeless villagers, and the log gets a daily `[homes]` line per town. Towns build another house while they have more people than beds (Planner). At night, anyone still without a bed sits in the tavern, by a fire, or under a roof until morning.
 - **Trade work** (WorkScenes): tradespeople move between their trade's spots. When there's nothing to work on, they tidy quietly instead of wandering.
 - Built; not played.
+
+## 0.20.78 (2026-12-15): the interact key's gold outline leaves someone busy fighting you alone (#3475)
+
+- **Fights**: Kitchen's interact key never outlines someone whose prompt reads "busy (fighting you)" (`ContextLines.register` puts `jaymoskingdoms:interact_fighting` in Fabric's object share, from `ContextBusy`). (Andy, 2026-12-15, sparring a guard: "the yellow interact highlight kept appearing".)
+- Built; not played.
