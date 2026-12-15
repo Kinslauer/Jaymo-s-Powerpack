@@ -54,6 +54,9 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Executions</b>: for this weapon's kind, the finisher when a guard breaks and the Killing Cleave's kill
  * ({@link ExecutionPicks}), where there's more than one to choose from.</li>
  * </ul>
+ * Arrows beside the title step to the next string on the rack (bare hands and each weapon), the server opening it afresh
+ * ({@link WithinEditor#SWITCH}; Andy's picks, 2026-12-15), and the wraps open even with no bare-handed way of fighting
+ * learnt: a boxing style not learnt yet shows its punches and default string, only to look at, until it's learnt.
  * Shadowbox plays the string (or the footings' path) in the realm ({@link WithinEditor#SHADOWBOX}). The server keeps every
  * pick and refuses them outside the Within; this shows them as it last said, and closes if you leave.
  */
@@ -101,6 +104,8 @@ public final class WithinEditorScreen extends Screen {
 	/** What the figure should act out this frame (the blow picked, unless the mouse is over a move). */
 	private @Nullable String wantClip;
 	private boolean wantMirrored;
+	/** Whether this string is only to look at this frame: a boxing style not learnt yet. */
+	private boolean locked;
 
 	WithinEditorScreen(String kind, Map<Integer, String> footings) {
 		super(Component.translatable("screen.jaymospowers.within.editor"));
@@ -160,6 +165,12 @@ public final class WithinEditorScreen extends Screen {
 		}
 		ItemStack sample = sample(player);
 		return sample.isEmpty() ? Component.literal(this.kind) : sample.getHoverName();
+	}
+
+	/** Whether the string open is a boxing style {@code player} hasn't learnt: shown, not set (Andy's picks, 2026-12-15). */
+	private boolean locked(LocalPlayer player) {
+		Boxing.Style style = style();
+		return style != null && Boxing.level(player, style) <= 0;
 	}
 
 	private Boxing.@Nullable Style style() {
@@ -349,8 +360,12 @@ public final class WithinEditorScreen extends Screen {
 		if (player == null) {
 			return;
 		}
-		UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.within.editor_of", kindName(player)), x + 8, y + 8, W - 120,
-			PowerScreen.COLOR_GOLD);
+		this.locked = locked(player);
+		Component title = Component.translatable("screen.jaymospowers.within.editor_of", kindName(player));
+		int tw = Math.min(this.font.width(title), W - 160);
+		switchButton(graphics, player, x + 6, y + 5, -1, mouseX, mouseY);
+		UiStyle.line(graphics, this.font, title, x + 22, y + 8, tw + 2, PowerScreen.COLOR_GOLD);
+		switchButton(graphics, player, x + 22 + tw + 5, y + 5, 1, mouseX, mouseY);
 		handsButton(graphics, player, x + W - 112, y + 5, 104, mouseX, mouseY);
 		UiStyle.rule(graphics, x + PAD, x + W - PAD, y + 20);
 		tabs(graphics, x + PAD, y + TOP, mouseX, mouseY);
@@ -365,9 +380,27 @@ public final class WithinEditorScreen extends Screen {
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}
 
-	/** With more than one bare-handed string, a button that steps between them (no trip to the rack for each). */
+	/**
+	 * An arrow that steps {@code step} along the rack to the next string (bare hands, then each weapon, round again): the
+	 * server opens it afresh, with what the client can't read itself (Andy's picks, 2026-12-15: "a switch in the editor's header").
+	 */
+	private void switchButton(GuiGraphicsExtractor graphics, LocalPlayer player, int x, int y, int step, int mouseX, int mouseY) {
+		List<String> rack = WithinRack.kinds(player);
+		if (rack.size() < 2) {
+			return;
+		}
+		boolean over = UiStyle.over(mouseX, mouseY, x, y, 12, 12);
+		UiStyle.button(graphics, this.font, x, y, 12, 12, Component.literal(step < 0 ? "<" : ">"), UiStyle.ACCENT, over, true);
+		this.hits.add(new Hit(x, y, 12, 12, () -> {
+			int at = WithinRack.viewHands(player).contains(this.kind) ? rack.indexOf(WithinRack.HANDS) : rack.indexOf(this.kind);
+			String next = rack.get(Math.floorMod((at < 0 && step < 0 ? 0 : at) + step, rack.size()));
+			send(WithinEditor.SWITCH, WithinRack.HANDS.equals(next) ? WithinRack.hands(player) : next, 0, 0, List.of());
+		}, null));
+	}
+
+	/** A button that steps between the bare-handed strings, the boxing styles not learnt yet among them (no trip to the rack for each). */
 	private void handsButton(GuiGraphicsExtractor graphics, LocalPlayer player, int x, int y, int w, int mouseX, int mouseY) {
-		List<String> hands = WithinRack.handKinds(player);
+		List<String> hands = WithinRack.viewHands(player);
 		int at = hands.indexOf(this.kind);
 		if (at < 0 || hands.size() < 2) {
 			return;
@@ -436,9 +469,17 @@ public final class WithinEditorScreen extends Screen {
 		}
 		// the moves list
 		list(graphics, player, options, x + cw + PAD, y, W - 2 * PAD - cw - PAD, ch, mouseX, mouseY,
-			pick -> pick(player, this.slot, pick), sides.get(this.slot) == WithinEditor.LEFT);
-		// shadowbox, and the hint
+			pick -> {
+				if (!this.locked) {
+					pick(player, this.slot, pick);
+				}
+			}, sides.get(this.slot) == WithinEditor.LEFT);
+		// shadowbox, and the hint (a style not learnt yet: only the line saying so)
 		int sy = y + ch + 4;
+		if (this.locked) {
+			lockedLine(graphics, x, sy, W - 2 * PAD);
+			return;
+		}
 		int sw = 92;
 		boolean over = UiStyle.over(mouseX, mouseY, x, sy, sw, 14);
 		UiStyle.button(graphics, this.font, x, sy, sw, 14, Component.translatable("screen.jaymospowers.within.shadowbox"), UiStyle.GOOD, over, true);
@@ -472,7 +513,7 @@ public final class WithinEditorScreen extends Screen {
 		Component how = Component.translatable("screen.jaymospowers.within.footing." + (change.isEmpty() ? "unknown" : change));
 		UiStyle.line(graphics, this.font, how, x + 3, y + 22, SLOT_W - 6, PowerScreen.COLOR_DIM);
 		int at = place;
-		this.hits.add(new Hit(x, y, SLOT_W - SIDE_W - 2, SLOT_H, () -> this.slot = at, () -> pick(player, at, StringPicks.DEFAULT)));
+		this.hits.add(new Hit(x, y, SLOT_W - SIDE_W - 2, SLOT_H, () -> this.slot = at, this.locked ? null : () -> pick(player, at, StringPicks.DEFAULT)));
 		if (over) {
 			want(clipAt(player, options, place), sides.get(place) == WithinEditor.LEFT);
 		}
@@ -480,7 +521,10 @@ public final class WithinEditorScreen extends Screen {
 		int sx = x + SLOT_W - SIDE_W - 2, sy = y + 2;
 		boolean left = sides.get(place) == WithinEditor.LEFT, overSide = UiStyle.over(mouseX, mouseY, sx, sy, SIDE_W, 10);
 		UiStyle.button(graphics, this.font, sx, sy, SIDE_W, 10, Component.translatable(left ? "screen.jaymospowers.within.left" : "screen.jaymospowers.within.right"),
-			UiStyle.ACCENT, overSide, true);
+			UiStyle.ACCENT, overSide && !this.locked, !this.locked);
+		if (this.locked) {
+			return;
+		}
 		this.hits.add(new Hit(sx, sy, SIDE_W, 10, () -> {
 			side(player, at, left ? WithinEditor.RIGHT : WithinEditor.LEFT);
 			this.slot = at;
@@ -488,6 +532,14 @@ public final class WithinEditorScreen extends Screen {
 		if (overSide) {
 			UiStyle.tip(graphics, this.font, Component.translatable("screen.jaymospowers.within.side.tip"), mouseX, mouseY);
 		}
+	}
+
+	/** The line under a boxing style not learnt yet: it's only to look at until it's learnt. */
+	private void lockedLine(GuiGraphicsExtractor graphics, int x, int y, int w) {
+		Boxing.Style style = style();
+		Component name = style == null ? Component.empty() : Component.translatable("boxing.jaymospowers.style." + style.id);
+		UiStyle.wrapped(graphics, this.font, Component.translatable("screen.jaymospowers.within.locked", name), x + 2, y, w - 4, 2, UiStyle.LINE,
+			PowerScreen.COLOR_DIM, false);
 	}
 
 	/** A link's mark: clean, a reset of the feet, or not known. */
@@ -542,6 +594,10 @@ public final class WithinEditorScreen extends Screen {
 		if (link == null || this.kind.isEmpty()) {
 			UiStyle.wrapped(graphics, this.font, Component.translatable(link == null ? "screen.jaymospowers.within.footings_coming"
 				: "screen.jaymospowers.within.nothing_hung"), x + 4, y + 4, W - 2 * PAD - 8, 6, UiStyle.LINE, PowerScreen.COLOR_DIM, false);
+			return;
+		}
+		if (this.locked) {
+			lockedLine(graphics, x, y + 4, W - 2 * PAD);
 			return;
 		}
 		List<Option> options = options(player);

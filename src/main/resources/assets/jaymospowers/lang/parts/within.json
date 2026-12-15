@@ -145,5 +145,6 @@
   "message.jaymospowers.within.timing.word.open": "Open",
   "within.jaymospowers.fighter.guard": "a guard",
   "within.jaymospowers.fighter.monk": "a monk",
-  "within.jaymospowers.fighter.barbarian": "a barbarian"
+  "within.jaymospowers.fighter.barbarian": "a barbarian",
+  "screen.jaymospowers.within.locked": "You haven't learnt %s yet, so this string is only to look at. Learn the style to set it."
 }
