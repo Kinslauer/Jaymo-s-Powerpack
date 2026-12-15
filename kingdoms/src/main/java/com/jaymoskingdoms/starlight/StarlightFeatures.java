@@ -227,7 +227,7 @@ public final class StarlightFeatures {
 
 		/** The first block with a collision shape on the line from {@code from} to {@code to}, or null. */
 		private static BlockPos firstSolid(WorldGenLevel level, BlockPos from, BlockPos to) {
-			Vec3 a = from.getCenter(), b = to.getCenter();
+			Vec3 a = Vec3.atCenterOf(from), b = Vec3.atCenterOf(to);
 			double length = a.distanceTo(b);
 			for (double d = STEP; d <= length; d += STEP) {
 				BlockPos at = BlockPos.containing(a.lerp(b, d / length));
