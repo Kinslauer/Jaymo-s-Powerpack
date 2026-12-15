@@ -15690,3 +15690,8 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - You no longer shadowbox under the open editor: the figures are copies of you drawn only in the screen, so your own arms stay still in first person.
 - Classes: `client/combat/WithinFigures` (new), `WithinEditorScreen`, `client/compat/BetterCombatClashClient`.
 - Built by CI; not played.
+
+## 0.34.94 (2026-12-15): revives never feed a person raw meat (#3486)
+
+- Getting someone up by feeding them skips raw meat and fish, rotten flesh and the like for people (players, villagers, NPCs), and anything another mod says they won't eat (`Downed.REFUSES_FOOD`: Kingdoms adds MCA vegetarians). With nothing they'd eat on you, a person is got up unfed ("steady hands and patience").
+- Built; not played.

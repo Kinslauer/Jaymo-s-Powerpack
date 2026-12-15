@@ -25557,3 +25557,13 @@ Built in CI; not played.
 - A log-out or crash in a room puts you home when you're back. Items dropped there follow you home.
 - `colossus/PocketRooms`, `data/jaymoskingdoms/dimension/pocket.json`, `dimension_type/pocket.json`.
 - Built; not played.
+
+## 0.20.86 (2026-12-15): branching talk on the reply wheel - rescue thanks, coin and cause; small talk (#3486)
+
+- **Conversations of their own** (`TalkThreads`): an NPC with something on their mind hails you with it, or asks it in the talk's Reply ring; 2-4 answers a step, each moving trust/respect/warmth and hearts. Walk off and they bring it up once more later (colder for some); an unfinished one reopens from the first ring's new **What You Were Saying** slice (also on the hail wheel).
+- **Rescue thanks** (`RescueTalk`): no instant pay. Got up, they thank you once and hold out coin (working folk), food from their pack, or a trinket, in their hand: Take / Refuse / Ask for something else. They insist once by temper (the greedy pocket it gladly); refused twice they keep it and think better of you (+1 heart). Walk off and they call "Wait!" and follow once; keep going and they owe you and bring it next time. Then why they went down, in their temper; the proud and ashamed brush it off until pressed. Folk without work point you at the town's festival, trouble or board. Next day on, they remember you got them up.
+- **Down causes** (`DownCauses`): every downed person keeps a real cause (fall, hunger, a beast, a fight, overwork, drink, heat...). A hurt traveller is "jumped" only outside towns; in town they fell for their own reasons, and their cries for help say so.
+- **Small talk** (`SmallTalk`): weather, festival, hunger, thirst, boredom or work, when nothing else is on their mind (half the time, once a day); share a bite with a hungry one.
+- **Ending talks**: six goodbye lines per tone; NPCs excuse themselves their own way (hungry, thirsty, rain, late, work, want to be alone, an errand) and more often as a talk runs on; your own leave line has 8 ways of being said.
+- Fixes from Andy's clip: one thanks only; no name before introductions ("Friend"/"Stranger"); looks remarks (blood, smell) wait till what matters is said; heart-change pops no longer drawn in the world; MCA vegetarians are never revived with meat or fish.
+- Built; not played.
