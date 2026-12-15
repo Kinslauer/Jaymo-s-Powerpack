@@ -73,6 +73,11 @@ public final class MagicKeys {
 		});
 	}
 
+	/** Whether the player has any magic the Magic screen would show, as the server last said: the H menu lists its Magic page only then. */
+	static boolean known() {
+		return known;
+	}
+
 	/** Whether the player knows Counterspell (the Magic ring's slot for it), as the server last said. */
 	static boolean counter() {
 		return counter;
