@@ -45,10 +45,17 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  * <li><b>Who</b> ({@link #runner}): every humanoid NPC that has the slow pace ({@link NpcPace#humanoid}), and the humanoid monsters
  * (grown zombies of every kind, skeletons of every kind, piglins), who keep their own pace and only gain the sprint.</li>
- * <li><b>When</b> ({@link #wantsToRun}): running for their life (scared, panicking, a flee or keep-away goal), hurrying to or from a
- * fire or with a child ({@link Emergencies#hurry}), chasing a foe more than {@link #CHASE_FROM} away (in reach they drop back to
- * their fighting walk), and a villager late for work or home ({@link #late}: on its way while still more than {@link #LATE_FROM}
- * off). Never riding, swimming, asleep, down, bound, using an item or holding a bow or crossbow.</li>
+ * <li><b>When</b> ({@link #wantsToRun}): only when it's urgent. Andy (2026-12-15): "they should walk unless it is urgent", and his
+ * picks on what is (s3): running for their life (scared, panicking, a flee or keep-away goal, on fire), hurrying to or from a
+ * fire or with a child in danger ({@link Emergencies#hurry}), fetching help or a guard, or a guard on its way to who called
+ * ({@link RunForHelp}, {@link CrimeWord}), chasing a foe more than {@link #CHASE_FROM} away (in reach they drop back to their
+ * fighting walk, and a guard answering a cry has a foe), and (s2) a grown villager very late for work or home ({@link #late}:
+ * on its way while still more than {@link #VERY_LATE} off; nearer than that it walks, and says it's late if asked:
+ * {@link TalkBusy}). Never riding, swimming, asleep, down, bound, using an item or holding a bow or crossbow. Nothing else:
+ * not a stroll, not an errand, not the weather (that sprint, from the day plans' "door to door in the rain", had a whole town
+ * sprinting through a snowstorm in his clip).</li>
+ * <li><b>A brisk walk</b> ({@link #brisk}, s1): a grown villager out in the rain (not snow) on its way in under a roof walks a
+ * little quicker ({@link #BRISK}), no sprint and no stamina spent.</li>
  * <li><b>Fleet fighters</b>: "some guards can be just as fast as you, making you forced to stay and fight, unless you arent wearing
  * as much armor or you have more stamina". A fighting NPC (guards, archers, rulers, the Cordon, MCA's guards) with
  * {@link #FLEET_FROM} Endurance or more sprints {@link #FLEET_SHARE} faster: a chasing guard about as fast as a sprinting player.
@@ -100,8 +107,10 @@ public final class NpcStamina {
 	static final int STOOP_ONE_IN = 3, STOOP_TICKS = 40;
 	/** It sprints to a foe further off than this (blocks), and walks the rest. */
 	static final double CHASE_FROM = 6.0;
-	/** A villager this far (blocks) from its work or its bed when it should be there hurries. */
-	static final double LATE_FROM = 16.0;
+	/** A villager this far (blocks) from its work or its bed when it should be there is late; this far, it sprints (s2). */
+	static final double LATE_FROM = 16.0, VERY_LATE = 48.0;
+	/** (s1) A brisk walk in the rain: this much on its speed (multiplies the total; the ground pace goes with its square, about a sixth quicker). */
+	static final double BRISK = 0.08;
 	/** Hit or hurt within this long (ticks): in a fight (a player's rule in Jaymo's Powers). */
 	static final int FIGHT_TICKS = 200;
 	/** Looked at every this many ticks. */
@@ -114,6 +123,7 @@ public final class NpcStamina {
 	// ================================================================================================================
 
 	private static final Identifier TOP_UP_ID = JaymosKingdoms.id("npc_sprint");
+	private static final Identifier BRISK_ID = JaymosKingdoms.id("npc_brisk");
 
 	private static final class State {
 		float left, max;
@@ -262,6 +272,7 @@ public final class NpcStamina {
 		}
 		State s = STATES.get(mob);
 		boolean wants = wantsToRun(mob);
+		brisk(mob, !wants && brisk(mob));
 		if (s == null && !wants) {
 			// (rested and walking: nothing to keep)
 			if (mob.isSprinting()) {
@@ -367,13 +378,14 @@ public final class NpcStamina {
 			|| mob.getNavigation().isDone() || Downed.isDowned(mob) || Captives.bound(mob) || mob.isUsingItem()) {
 			return false;
 		}
-		if (Emergencies.hurrying(mob) || Frights.scared(mob.getUUID()) || mob instanceof Villager v && McaCompat.panicking(v) || fleeing(mob)) {
+		if (Emergencies.hurrying(mob) || Frights.scared(mob.getUUID()) || mob instanceof Villager v && McaCompat.panicking(v) || fleeing(mob)
+			|| mob.isOnFire() || RunForHelp.running(mob) || CrimeWord.running(mob)) {
 			return true;
 		}
 		LivingEntity foe = target(mob);
 		if (foe == null) {
-			// ((r3) and out in the rain or snow, from door to door: DayPlans)
-			return mob instanceof Villager v && (late(v) || !v.isBaby() && mob.level() instanceof ServerLevel level && DayPlans.wet(level, v.blockPosition()));
+			// ((s2) very late for work or bed; nothing else out of a fight: Andy, 2026-12-15, "walk unless it is urgent")
+			return mob instanceof Villager v && late(v, VERY_LATE);
 		}
 		if (mob.isHolding(stack -> stack.getItem() instanceof ProjectileWeaponItem) || FightStances.breathing(mob)) {
 			return false;
@@ -392,8 +404,19 @@ public final class NpcStamina {
 		return false;
 	}
 
-	/** A villager whose day says work (or bed) while its job site (or home) is still more than {@link #LATE_FROM} away. */
+	/**
+	 * A grown villager whose day says work (or bed) while its job site (or home) is still more than {@link #LATE_FROM} away, and
+	 * on its way there (s2: it says so if asked, and keeps moving, {@link TalkBusy}). Children aren't late: they walk (s4).
+	 */
 	static boolean late(Villager v) {
+		return !v.getNavigation().isDone() && late(v, LATE_FROM);
+	}
+
+	/** {@link #late}, more than {@code from} away. */
+	static boolean late(Villager v, double from) {
+		if (v.isBaby()) {
+			return false;
+		}
 		Brain<?> brain = v.getBrain();
 		MemoryModuleType<GlobalPos> where = brain.isActive(Activity.WORK) ? MemoryModuleType.JOB_SITE
 			: brain.isActive(Activity.REST) ? MemoryModuleType.HOME : null;
@@ -402,7 +425,33 @@ public final class NpcStamina {
 		}
 		Optional<GlobalPos> at = brain.getMemory(where);
 		return at.isPresent() && at.get().dimension() == v.level().dimension()
-			&& at.get().pos().distToCenterSqr(v.position()) > LATE_FROM * LATE_FROM;
+			&& at.get().pos().distToCenterSqr(v.position()) > from * from;
+	}
+
+	/**
+	 * (s1) A grown villager out in the rain (not snow: {@code isRainingAt} is rain only, under the open sky) on its way in under
+	 * a roof (where its walk ends is roofed): a brisk walk, not a sprint.
+	 */
+	static boolean brisk(Mob mob) {
+		if (!(mob instanceof Villager v) || v.isBaby() || !(mob.level() instanceof ServerLevel level) || !level.isRaining()
+			|| mob.getNavigation().isDone() || !level.isRainingAt(mob.blockPosition().above())) {
+			return false;
+		}
+		net.minecraft.core.BlockPos to = mob.getNavigation().getTargetPos();
+		return to != null && level.isLoaded(to) && !level.canSeeSky(to.above());
+	}
+
+	/** Puts the brisk walk on or takes it off. */
+	private static void brisk(Mob mob, boolean on) {
+		AttributeInstance speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
+		if (speed == null) {
+			return;
+		}
+		if (on) {
+			speed.addOrUpdateTransientModifier(new AttributeModifier(BRISK_ID, BRISK, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		} else if (speed.hasModifier(BRISK_ID)) {
+			speed.removeModifier(BRISK_ID);
+		}
 	}
 
 	/** Starts or stops the sprint: the game's (its speed, its dust), topped up for a fleet fighter. */

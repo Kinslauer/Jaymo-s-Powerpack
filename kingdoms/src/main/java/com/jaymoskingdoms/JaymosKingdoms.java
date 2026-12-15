@@ -1300,6 +1300,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		Tag.register();
 		Families.register();
 		Routines.register();
+		BellTime.register();
+		GuardBeats.register();
+		HomelessNights.register();
 		// (Andy's Homesteads picks, 2026-12-10) farmstead households get a day of their own, and go to market
 		Steadings.register();
 		SteadingTrips.register();

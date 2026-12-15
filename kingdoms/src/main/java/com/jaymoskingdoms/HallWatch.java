@@ -114,6 +114,14 @@ final class HallWatch {
 		Player near = level.getNearestPlayer(guard, LOOK_RANGE);
 		if (near != null && !near.isSpectator()) {
 			guard.getLookControl().setLookAt(near, 30.0F, 30.0F);
+		} else if (!hall && Factions.keep(level.getServer(), w.factionId()) instanceof Castle.Keep keep) {
+			// ((w3) Andy's pace picks, 2026-12-15: "anyone standing guard does it at a real post (a gate, a door), facing out":
+			// at the gate, away from the keep)
+			Vec3 out = at.subtract(Vec3.atCenterOf(keep.hall())).multiply(1, 0, 1);
+			if (out.lengthSqr() > 0.01) {
+				Vec3 look = at.add(out.normalize().scale(8.0));
+				guard.getLookControl().setLookAt(look.x, guard.getEyeY(), look.z, 10.0F, 30.0F);
+			}
 		}
 		return true;
 	}
