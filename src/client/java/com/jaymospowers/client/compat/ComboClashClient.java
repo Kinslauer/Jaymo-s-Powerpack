@@ -150,6 +150,9 @@ public final class ComboClashClient {
 			}
 			// send Held(true) before Combo Clash's own pre-attack sends C2SAction(M1), so the server knows LMB is held on tick 0
 			syncHeld(minecraft, active());
+			if (clickCountArg > 0) {
+				stringBlow(minecraft);
+			}
 			// (busy-fighting picks) a swing raises a lowered guard: combat mode is back on for the lock
 			LockOnClient.guardDown = -1;
 			return false;
@@ -474,6 +477,22 @@ public final class ComboClashClient {
 			heldSent = down;
 			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new ComboClashCompat.Held(down));
 		}
+	}
+
+	/**
+	 * A click that is the string's: the next blow, for Reason's own string engine ({@code combat.strings.StringEngine}),
+	 * which throws the strings in place of Combo Clash (its own click still goes, and the server turns it down). At what's
+	 * aimed at, with Jump held or not. Sent after the launcher's ask, so the blow it starts can be the launcher.
+	 */
+	private static void stringBlow(Minecraft minecraft) {
+		if (minecraft.player == null || combatMode == null || !active() || minecraft.gui.screen() != null || yieldsAttack()
+			|| !net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(com.jaymospowers.combat.strings.StringEngine.Blow.TYPE)) {
+			return;
+		}
+		int target = minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit ? hit.getEntity().getId()
+			: com.jaymospowers.combat.strings.StringEngine.NO_TARGET;
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+			new com.jaymospowers.combat.strings.StringEngine.Blow(target, minecraft.options.keyJump.isDown()));
 	}
 
 	/** Whether this client is currently holding LMB in combat mode for a charged heavy. */

@@ -34,13 +34,14 @@ import org.jspecify.annotations.Nullable;
  * checked as StringPicks checks one ({@link StringPicks#mayPick}).
  *
  * <p>This is the API the string editor reads and writes. Reading works on either side; writing on the server, or from
- * the client by sending {@link UseStance}, {@link SetMoves} or {@link Step}. The choices are saved and kept through an
+ * the client by sending {@link UseStance}, {@link SetMoves} or {@link Step}, which the server takes only from a player
+ * inside the Within ({@code core.within.Within#inside}), where strings are set. The choices are saved and kept through an
  * ordinary death; Reincarnate wipes them with the rest of the character (they are the pack's own attachments).
  */
 public final class Footings {
 	/** The most moves one footing's list holds. */
 	public static final int MAX_MOVES = 4;
-	/** The footing a fighter starts in, and goes back to when their string resets. */
+	/** The footing a fighter starts in, and stands in again on taking up or leaving the stance (a pause in the string keeps the footing). */
 	public static final Footing START = Footing.RIGHT_SQUARE;
 	/** How long a step from one footing to another takes (ticks): no blow starts until it's done. */
 	public static final int STEP_TICKS = 5;
@@ -159,10 +160,22 @@ public final class Footings {
 		PayloadTypeRegistry.serverboundPlay().register(UseStance.TYPE, UseStance.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(SetMoves.TYPE, SetMoves.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Step.TYPE, Step.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(UseStance.TYPE, (payload, ctx) -> setUses(ctx.player(), payload.on()));
-		ServerPlayNetworking.registerGlobalReceiver(SetMoves.TYPE,
-			(payload, ctx) -> setMoves(ctx.player(), payload.kind(), Footing.byOrdinal(payload.footing()), payload.moves()));
-		ServerPlayNetworking.registerGlobalReceiver(Step.TYPE, (payload, ctx) -> step(ctx.player(), Footing.byOrdinal(payload.footing())));
+		// (strings are set only in the Within: a client's ask from anywhere else is turned down)
+		ServerPlayNetworking.registerGlobalReceiver(UseStance.TYPE, (payload, ctx) -> {
+			if (com.jaymospowers.core.within.Within.inside(ctx.player())) {
+				setUses(ctx.player(), payload.on());
+			}
+		});
+		ServerPlayNetworking.registerGlobalReceiver(SetMoves.TYPE, (payload, ctx) -> {
+			if (com.jaymospowers.core.within.Within.inside(ctx.player())) {
+				setMoves(ctx.player(), payload.kind(), Footing.byOrdinal(payload.footing()), payload.moves());
+			}
+		});
+		ServerPlayNetworking.registerGlobalReceiver(Step.TYPE, (payload, ctx) -> {
+			if (com.jaymospowers.core.within.Within.inside(ctx.player())) {
+				step(ctx.player(), Footing.byOrdinal(payload.footing()));
+			}
+		});
 	}
 
 	// ---- the stance ---------------------------------------------------------------------------------------------------
