@@ -71,7 +71,7 @@ final class HarnessDrape {
 	 * skirts below the hips as children of their own, the rest as it was, with the bone's own children (a cloak's cape).
 	 * Null when nothing of it needs cutting.
 	 */
-	static @Nullable Cut cut(BbModel model, String body) {
+	static @Nullable Cut cut(BbModel model, String body, int chestCut) {
 		ModelPart made = model.find(body);
 		if (made == null) {
 			return null;
@@ -106,7 +106,16 @@ final class HarnessDrape {
 					// below the hips: the front swings with the forward leg, the back with the leg behind
 					float[][] hip = split(q, 1, HIP);
 					if (hip[0] != null) {
-						keep.add(hip[0]);
+						if (chestCut == 0) {
+							keep.add(hip[0]);
+						} else {
+							// Split long panels so their chest can stand out while the hem returns to the hip.
+							for (float[] face : split(hip[0], 1, 7.0F)) {
+								if (face != null) {
+									keep.add(taper(face, chestCut));
+								}
+							}
+						}
 					}
 					if (hip[1] != null) {
 						float[][] fb = split(hip[1], 2, 0.0F);
@@ -120,7 +129,7 @@ final class HarnessDrape {
 				}
 			}
 		}
-		if (right.isEmpty() && left.isEmpty() && front.isEmpty() && back.isEmpty()) {
+		if (chestCut == 0 && right.isEmpty() && left.isEmpty() && front.isEmpty() && back.isEmpty()) {
 			return null;
 		}
 		Map<String, ModelPart> children = model.children(body);
@@ -134,6 +143,18 @@ final class HarnessDrape {
 		cut.setInitialPose(made.getInitialPose());
 		cut.loadPose(made.getInitialPose());
 		return new Cut(cut, new Parts(r, l, f, b, slack(front, -1.0F), slack(back, 1.0F)));
+	}
+
+	/** Never mutate the shared source quads. At the hip both halves meet at their original Z. */
+	private static float[] taper(float[] face, int cut) {
+		float[] fitted = face.clone();
+		for (int i = 0; i < 20; i += 5) {
+			float fraction = Mth.clamp((HIP - face[i + 1]) / (HIP - 7.0F), 0.0F, 1.0F);
+			if (face[i + 2] < 0.0F) {
+				fitted[i + 2] += (face[i + 2] - 2.0F) * (cut * 0.1F) * fraction;
+			}
+		}
+		return fitted;
 	}
 
 	/** A body bone cut up ({@link #cut}): the part drawn in its place, and the parts that move. */

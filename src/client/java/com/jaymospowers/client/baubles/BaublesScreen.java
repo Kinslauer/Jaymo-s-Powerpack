@@ -92,6 +92,9 @@ public class BaublesScreen extends AbstractContainerScreen<BaublesMenu> implemen
 		int first = this.menu.first(this.menu.tab);
 		for (int i = 0; i < this.menu.size(this.menu.tab); i++) {
 			Slot slot = this.menu.getSlot(first + i);
+			if (!slot.isActive()) {
+				continue;
+			}
 			int ex = this.leftPos + eyeX(slot), ey = this.topPos + eyeY(slot);
 			if (x >= ex && x < ex + EYE && y >= ey && y < ey + EYE) {
 				return first + i;
@@ -100,13 +103,13 @@ public class BaublesScreen extends AbstractContainerScreen<BaublesMenu> implemen
 		return -1;
 	}
 
-	/** Where a slot's square sits, over its top right corner (from the inventory's corner). */
+	/** Keep the toggle inside its own 18-pixel well so it cannot take a neighbouring slot's click. */
 	private static int eyeX(Slot slot) {
-		return slot.x + 14;
+		return slot.x + 17 - EYE;
 	}
 
 	private static int eyeY(Slot slot) {
-		return slot.y - 3;
+		return slot.y - 1;
 	}
 
 	private boolean hidden(int index) {
@@ -199,6 +202,9 @@ public class BaublesScreen extends AbstractContainerScreen<BaublesMenu> implemen
 		int first = this.menu.first(this.menu.tab);
 		for (int i = 0; i < this.menu.size(this.menu.tab); i++) {
 			Slot slot = this.menu.getSlot(first + i);
+			if (!slot.isActive()) {
+				continue;
+			}
 			int sx = x + slot.x, sy = y + slot.y;
 			graphics.fill(sx - 1, sy - 1, sx + 17, sy + 17, light);
 			graphics.fill(sx - 1, sy - 1, sx + 16, sy + 16, wellDark);
@@ -244,6 +250,9 @@ public class BaublesScreen extends AbstractContainerScreen<BaublesMenu> implemen
 		int first = this.menu.first(this.menu.tab);
 		for (int i = 0; i < this.menu.size(this.menu.tab); i++) {
 			Slot slot = this.menu.getSlot(first + i);
+			if (!slot.isActive()) {
+				continue;
+			}
 			int ex = eyeX(slot), ey = eyeY(slot);
 			graphics.fill(ex, ey, ex + EYE, ey + EYE, eyeEdge);
 			graphics.fill(ex + 1, ey + 1, ex + EYE - 1, ey + EYE - 1, hidden(first + i) ? HIDDEN : eyeShown);
