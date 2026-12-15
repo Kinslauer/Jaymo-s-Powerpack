@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-15 12:53). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-15 13:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3469 the long and hanging guards point at the foe (Kitchen, 2026-12-15)
+- [ ] #3468 the long and hanging guards point at the foe (Powers, 2026-12-15)
+- [ ] #3467 the Within: the editor's figure swings smoothly, weapon in hand (Powers, 2026-12-15)
 - [ ] #3466 The Within: switch strings in the editor, and bare hands always on the rack (Powers, 2026-12-15)
 - [ ] #3465 combat mode blows land again (Powers, 2026-12-15)
 - [ ] #3464 the Within: edit any string, nothing to learn first (Powers, 2026-12-15)
@@ -77,10 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3369 lighter plants - Interactive Foliage on Low, off in low-end mode (Powers, 2026-12-13)
 - [ ] #3368 ] wheel: the game tells you how to get the wheel back (Powers, 2026-12-13)
 - [ ] #3367 ] wheel: picked abilities keep their holds and Sneak (Powers, Kingdoms, 2026-12-13)
-- [ ] #3366 A launcher motion for every kind of weapon (Powers, 2026-12-13)
-- [ ] #3365 The launcher is Shift + attack, buffered (Powers, Kingdoms, 2026-12-13)
-- [ ] #3364 The Champion's Graves: Old Champion's Remains and the Frenzied Shade (from Soulslike Weaponry) (Kingdoms, 2026-12-13)
-- …and 1427 older ones.
+- …and 1430 older ones.
 
 ## Health
 
