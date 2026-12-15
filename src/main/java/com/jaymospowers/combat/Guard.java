@@ -328,6 +328,8 @@ public final class Guard {
 				} else if (!up && raise != null && raise.up) {
 					raise.up = false;
 					player.removeAttached(SHOWN);
+					// (let down in the long or hanging guard, the form is held: GuardForms.HELD)
+					GuardForms.lowered(player);
 				}
 			}
 		});
@@ -599,7 +601,7 @@ public final class Guard {
 
 	/** Damage on its way to {@code player}: true when the guard met it whole (a parry), so none of it lands. */
 	private static boolean met(ServerPlayer player, DamageSource source, float amount) {
-		if (deflected(player, source, amount) || autoParried(player, source, amount)) {
+		if (deflected(player, source, amount) || autoParried(player, source, amount) || heldParried(player, source, amount)) {
 			return true;
 		}
 		if (!raised(player) || amount <= 0.0F || source.is(DamageTypeTags.BYPASSES_SHIELD) || source.is(DamageTypeTags.IS_EXPLOSION)) {
@@ -710,6 +712,40 @@ public final class Guard {
 		BlockFlash.blocked(player, source);
 		com.jaymospowers.compat.SpellEngineCompat.shieldBlock(player, source, amount);
 		return true;
+	}
+
+	/**
+	 * (2026-12-15, Andy's held guard picks) A long or hanging guard held lowered ({@link GuardForms#HELD}) parries the first
+	 * blow from the front that would land, a melee blow or an arrow, and is spent by it. A red blow, a yellow one, a gunshot
+	 * and anything that passes shields land as ever, and leave the form held.
+	 */
+	private static boolean heldParried(ServerPlayer player, DamageSource source, float amount) {
+		if (!GuardForms.held(player) || raised(player) || amount <= 0.0F || source.is(DamageTypeTags.BYPASSES_SHIELD)
+			|| source.is(DamageTypeTags.IS_EXPLOSION) || unblockable(source) || shot(source)) {
+			return false;
+		}
+		Entity direct = source.getDirectEntity();
+		boolean projectile = direct instanceof Projectile || source.is(DamageTypeTags.IS_PROJECTILE);
+		LivingEntity attacker = source.getEntity() instanceof LivingEntity living && living != player ? living : null;
+		boolean melee = !projectile && direct instanceof LivingEntity && direct == attacker;
+		if (!projectile && !melee || attacker != null && attacker.entityTags().contains(UNPARRYABLE_TAG)) {
+			return false;
+		}
+		Vec3 from = source.getSourcePosition();
+		if (from == null || !GuardForms.ahead(player, from)) {
+			return false;
+		}
+		GuardForms.release(player);
+		parried(player, melee ? attacker : null, from, false);
+		BlockFlash.blocked(player, source);
+		com.jaymospowers.compat.SpellEngineCompat.shieldBlock(player, source, amount);
+		return true;
+	}
+
+	/** Whether {@code player} is in the moment after a parry when every blow is turned for them ({@link #AUTO_PARRY_TICKS}). */
+	public static boolean countering(ServerPlayer player) {
+		Long until = AUTO_PARRY.get(player.getUUID());
+		return until != null && player.level().getGameTime() <= until;
 	}
 
 	/**
