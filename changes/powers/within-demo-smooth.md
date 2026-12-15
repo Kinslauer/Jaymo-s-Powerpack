@@ -1,4 +1,0 @@
-# the Within: the editor's figure swings smoothly, weapon in hand
-- **Smooth demo swing**: the figure in the Within's string editor moved in tick steps (the inventory figure is drawn a whole tick ahead, which set Player Animation Library's clock to whole ticks) and jumped back to the clip's first frame on every replay and every new move. It now runs on the frame's real clock, eases into each swing from wherever the last one left the arms, and replays once the blow is through instead of on a fixed 1.3 s timer. (Andy, 2026-12-15: "the character swing demo is glitching and not smooth".)
-- **Weapon in hand**: the figure holds the weapon whose string you're editing, in the hand the move swings (a left-side move's other hand). Only that drawing of you holds it; your real hands and the stance clips are untouched. Fist strings stay bare-handed. (Andy, 2026-12-15: "the demo should also show you with the weapon".)
-- Built; not played.
