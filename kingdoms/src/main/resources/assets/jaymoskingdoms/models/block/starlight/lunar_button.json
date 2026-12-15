@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/button",
+  "textures": {
+    "texture": "jaymoskingdoms:block/starlight/lunar_planks"
+  }
+}

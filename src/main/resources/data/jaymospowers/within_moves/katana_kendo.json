@@ -1,0 +1,82 @@
+{
+ "title": "Katana: Kendo stance (two hands)",
+ "kind": "melee",
+ "about": "Two-handed grip. Locked on the blow goes where you aim (men head, kote arms, do body); unaimed the string runs kote, men, do; 4th is tsuki. Every blow slides you in (stamp 0.32/tick); tsuki carries past (0.85).",
+ "moves": [
+  {
+   "name": "Kote (wrist cut)",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "disarm",
+    "stagger",
+    "bleed"
+   ],
+   "id": "katana_form.kendo_kote",
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
+   "own": [
+    "disarm"
+   ]
+  },
+  {
+   "name": "Men (head cut)",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "katana_form.kendo_men",
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+  },
+  {
+   "name": "Do (body cut)",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "katana_form.kendo_do",
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+  },
+  {
+   "name": "Tsuki (thrust, blow 4)",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "bleed"
+   ],
+   "id": "katana_form.kendo_tsuki",
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+  },
+  {
+   "name": "Kaeshi-do (after perfect parry, moving sideways)",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "bleed"
+   ],
+   "id": "katana_form.kendo_kaeshi_do",
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+  },
+  {
+   "name": "Suriage-men (after perfect parry)",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "bleed"
+   ],
+   "id": "katana_form.kendo_suriage_men",
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+  }
+ ]
+}

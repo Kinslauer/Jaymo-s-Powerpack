@@ -137,17 +137,26 @@ public final class PowerJump {
 			|| (kind == MORTAL ? !com.jaymospowers.alchemy.picks.MettleDraught.active(player) : kindOf(player) != kind)) {
 			return;
 		}
-		int made = SPENT.getOrDefault(player.getUUID(), 0);
+		// a bullet jump off the ground spent one of them (BulletJump)
+		int made = SPENT.getOrDefault(player.getUUID(), 0)
+			+ (com.jaymospowers.freerun.moves.BulletJump.used(player, com.jaymospowers.freerun.moves.BulletJump.POWER) ? 1 : 0);
 		if (made >= (kind == MORTAL ? 1 : hops(player))) {
 			return;
 		}
-		SPENT.put(player.getUUID(), made + 1);
+		SPENT.put(player.getUUID(), SPENT.getOrDefault(player.getUUID(), 0) + 1);
 		player.resetFallDistance();
 		if (!player.isCreative()) {
 			player.causeFoodExhaustion(EXHAUSTION);
 		}
 		com.jaymospowers.freerun.CoreMotion.play(player, "animation.player.double_jump", 11);
 		show(level, player.position(), player.getBbHeight(), kind, made);
+	}
+
+	/** {@code kind}'s air jump going off under {@code player}'s feet, as the first in the air (a bullet jump's, {@code BulletJump}). */
+	public static void burst(ServerPlayer player, byte kind) {
+		if (kind > NONE && kind <= MORTAL && player.level() instanceof ServerLevel level) {
+			show(level, player.position(), player.getBbHeight(), kind, 0);
+		}
 	}
 
 	// ---- the look and sound of each ---------------------------------------------------------------------------------

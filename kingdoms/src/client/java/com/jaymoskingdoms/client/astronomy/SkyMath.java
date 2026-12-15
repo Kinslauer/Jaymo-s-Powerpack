@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.client.astronomy;
 
 import com.jaymoskingdoms.astronomy.Celestial;
+import java.util.List;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -48,5 +49,60 @@ public final class SkyMath {
         double sinDec = Math.sin(dec), cosDec = Math.cos(dec), cosHa = Math.cos(ha);
         return new Vec3(-cosDec * Math.sin(ha), sinDec * SIN_LAT + cosDec * COS_LAT * cosHa,
             cosDec * cosHa * SIN_LAT - sinDec * COS_LAT);
+    }
+
+    /** The catalog the tables below were worked out for, and each of its stars' declination sine and cosine, by index. */
+    private static List<Star> tabled;
+    private static double[] sinDecs = new double[0], cosDecs = new double[0];
+
+    /**
+     * {@link #direction} for every star of {@code stars} at once, into {@code into} (x, y, z for each, by catalog index),
+     * which is grown as needed and returned. The same numbers to the last bit, at a third of the trigonometry: the sidereal
+     * time is worked out once rather than once a star, and each star's declination sine and cosine once for the catalog.
+     * (2026-12-14: Andy's spark profile had the night sky's render as our heaviest own cost; it runs for all 8,870 stars a
+     * frame.)
+     */
+    public static double[] directions(List<Star> stars, long time, float partial, double lonDeg, int days, double[] into) {
+        int n = stars.size();
+        table(stars);
+        double[] out = into != null && into.length >= n * 3 ? into : new double[n * 3];
+        double lst = Celestial.lstDeg(time, partial, lonDeg, days);
+        double[] sinD = sinDecs, cosD = cosDecs;
+        for (int i = 0; i < n; i++) {
+            double ha = Math.toRadians(lst - stars.get(i).ra());
+            double sinDec = sinD[i], cosDec = cosD[i], cosHa = Math.cos(ha);
+            out[i * 3] = -cosDec * Math.sin(ha);
+            out[i * 3 + 1] = sinDec * SIN_LAT + cosDec * COS_LAT * cosHa;
+            out[i * 3 + 2] = cosDec * cosHa * SIN_LAT - sinDec * COS_LAT;
+        }
+        return out;
+    }
+
+    /**
+     * Star {@code index} of {@code stars}' direction at sidereal time {@code lstDeg} ({@link Celestial#lstDeg}): the same as
+     * {@link #direction}, for a loop that works the sidereal time out once and looks at only some of the stars.
+     */
+    public static Vec3 direction(List<Star> stars, int index, double lstDeg) {
+        table(stars);
+        double ha = Math.toRadians(lstDeg - stars.get(index).ra());
+        double sinDec = sinDecs[index], cosDec = cosDecs[index], cosHa = Math.cos(ha);
+        return new Vec3(-cosDec * Math.sin(ha), sinDec * SIN_LAT + cosDec * COS_LAT * cosHa,
+            cosDec * cosHa * SIN_LAT - sinDec * COS_LAT);
+    }
+
+    private static void table(List<Star> stars) {
+        int n = stars.size();
+        if (stars == tabled && sinDecs.length == n) {
+            return;
+        }
+        double[] sin = new double[n], cos = new double[n];
+        for (int i = 0; i < n; i++) {
+            double dec = Math.toRadians(stars.get(i).dec());
+            sin[i] = Math.sin(dec);
+            cos[i] = Math.cos(dec);
+        }
+        sinDecs = sin;
+        cosDecs = cos;
+        tabled = stars;
     }
 }

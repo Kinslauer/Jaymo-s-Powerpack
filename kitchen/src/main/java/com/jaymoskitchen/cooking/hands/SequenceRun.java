@@ -92,6 +92,8 @@ final class SequenceRun extends Run {
 			if (goesIn) {
 				lastIn = wanted;
 				lastInTick = now;
+				// it's drawn in the pot from now on
+				table.inPot.add(held.copyWithCount(1));
 			}
 			if (goesIn && !player.hasInfiniteMaterials()) {
 				held.shrink(1);

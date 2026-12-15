@@ -1,0 +1,43 @@
+{
+ "title": "Ability: Xenoform: Mirage",
+ "kind": "ability",
+ "power": "xenoform:mirage",
+ "moves": [
+  {
+   "name": "Blind",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Mirage.java",
+   "place": "landed"
+  },
+  {
+   "name": "Unseen",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Mirage.java",
+   "place": "landed"
+  },
+  {
+   "name": "Hall of Mirrors",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Mirage.java",
+   "place": "none"
+  }
+ ]
+}

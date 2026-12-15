@@ -113,5 +113,6 @@
 	"message.jaymospowers.darktide.drown_flourish": "Drown demands at least 70% Flourish.",
 	"message.jaymospowers.darktide.maelstrom_flourish": "The Maelstrom demands over 90% Flourish.",
 	"message.jaymospowers.darktide.maelstrom": "The deep comes up.",
-	"item.jaymospowers.tide_blade": "Blade of Dark Water"
+	"item.jaymospowers.tide_blade": "Blade of Dark Water",
+	"message.jaymospowers.darktide.no_soul_menu": "No souls to show yet: raise a shadow first, and don't aim at a corpse."
 }

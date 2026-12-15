@@ -1,0 +1,403 @@
+{
+  "credit": "Made with Blockbench",
+  "texture_size": [
+    64,
+    64
+  ],
+  "textures": {
+    "1": "jaymoskingdoms:block/levitation_block",
+    "particle": "jaymoskingdoms:block/levitation_block"
+  },
+  "elements": [
+    {
+      "name": "bone",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            9,
+            12,
+            9.5
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            8,
+            9.5,
+            12,
+            10
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            10,
+            0,
+            14,
+            0.5
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            10,
+            0.5,
+            14,
+            1
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            0,
+            0
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            4,
+            4,
+            0,
+            8
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "bone",
+      "from": [
+        2,
+        2,
+        2
+      ],
+      "to": [
+        14,
+        14,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            0,
+            7,
+            3
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            4,
+            3,
+            7,
+            6
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            4,
+            6,
+            7,
+            9
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            7,
+            0,
+            10,
+            3
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            10,
+            6,
+            7,
+            3
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            10,
+            6,
+            7,
+            9
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "crystalCage",
+      "from": [
+        6.5,
+        16.5,
+        6.5
+      ],
+      "to": [
+        9.5,
+        19.5,
+        9.5
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8,
+          18,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            8.0,
+            10.75,
+            8.75
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            10.5,
+            4.5,
+            11.25,
+            5.25
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            10.5,
+            5.25,
+            11.25,
+            6.0
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            10.5,
+            6.0,
+            11.25,
+            6.75
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            10.5,
+            6.75,
+            11.25,
+            7.5
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            10.5,
+            10.75,
+            11.25,
+            10.0
+          ],
+          "texture": "#1"
+        }
+      }
+    },
+    {
+      "name": "crystal",
+      "from": [
+        7,
+        17,
+        7
+      ],
+      "to": [
+        9,
+        19,
+        9
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "y",
+        "origin": [
+          8,
+          18,
+          8
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            11.0,
+            10.75,
+            11.5,
+            11.25
+          ],
+          "texture": "#1"
+        },
+        "east": {
+          "uv": [
+            11.25,
+            4.5,
+            11.75,
+            5.0
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            11.25,
+            5.0,
+            11.75,
+            5.5
+          ],
+          "texture": "#1"
+        },
+        "west": {
+          "uv": [
+            11.25,
+            5.5,
+            11.75,
+            6.0
+          ],
+          "texture": "#1"
+        },
+        "up": {
+          "uv": [
+            11.25,
+            6.0,
+            11.75,
+            6.5
+          ],
+          "texture": "#1"
+        },
+        "down": {
+          "uv": [
+            11.25,
+            7.0,
+            11.75,
+            6.5
+          ],
+          "texture": "#1"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ],
+      "translation": [
+        0,
+        2,
+        0
+      ]
+    },
+    "gui": {
+      "rotation": [
+        25,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        0.5,
+        0
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

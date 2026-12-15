@@ -42,6 +42,9 @@ public final class ParryPose {
 	static final float[] HIGH = {-2.35F, 0.55F, 0.45F, -0.2F, 0.0F, 0.3F};
 	static final float[] LOW = {-0.6F, 0.8F, -0.25F, 0.3F, 0.0F, 0.35F};
 	static final float[] HANGING = {-1.85F, -0.55F, 0.85F, -0.6F, 0.3F, 0.0F};
+	/** (Hellish Quart picks) The long guard: the weapon arm straight out at the foe's face, the point ahead; the other hand back. */
+	static final float[] LONG = {-1.5F, 0.15F, 0.05F, 0.25F, 0.0F, 0.25F};
+	static final float[] LONG_HIPS = {0.08F, 0.35F, 0.0F, 0.6F};
 	/** The hips with each: bent forward, the weapon shoulder turned forward, tipped (radians), and lowered (pixels). */
 	static final float[] GUARD_HIPS = {0.05F, 0.2F, 0.0F, 0.3F};
 	/**
@@ -92,8 +95,10 @@ public final class ParryPose {
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
 		if (entity instanceof net.minecraft.world.entity.player.Player player && FieryCombatClient.overrides(player)) {
 			state.setData(KEY, null);
+			state.setData(FieryCombatClient.SHOWN, Boolean.TRUE);
 			return;
 		}
+		state.setData(FieryCombatClient.SHOWN, null);
 		state.setData(KEY, parry(entity, partialTicks));
 	}
 
@@ -113,7 +118,7 @@ public final class ParryPose {
 			right = !right;
 		}
 		return new Parry(entity.getId(), right, lately ? met.line() : -1, lately ? since : -1.0F, lately && met.parried(), Armed.dual(entity),
-			false, GuardStances.stance(entity));
+			false, GuardStances.form(entity));
 	}
 
 	/** Right after a model is animated (for the layers, and as each model is drawn). */
@@ -154,7 +159,12 @@ public final class ParryPose {
 			default -> {
 				arms = parry.claw() ? CLAW : GUARD;
 				hips = parry.claw() ? CLAW_HIPS : GUARD_HIPS;
-				if (!parry.claw() && parry.stance() != GuardStances.MID) {
+				if (!parry.claw() && (parry.stance() == GuardStances.LONG || parry.stance() == GuardStances.HANGING)) {
+					// (Hellish Quart picks) the guard forms are held as they are: the point out, or hanging over the head
+					boolean hanging = parry.stance() == GuardStances.HANGING;
+					arms = hanging ? HANGING : LONG;
+					hips = hanging ? HANGING_HIPS : LONG_HIPS;
+				} else if (!parry.claw() && parry.stance() != GuardStances.MID) {
 					// (guard stances) held on its line, the look only tips it a little further along it
 					boolean high = parry.stance() == GuardStances.HIGH;
 					float look = KMth.clamp(state.xRot / LOOK_FULL, -1.0F, 1.0F) * (high ? -1.0F : 1.0F);

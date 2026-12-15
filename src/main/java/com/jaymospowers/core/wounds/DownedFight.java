@@ -120,7 +120,7 @@ public final class DownedFight {
 
 	/** What anyone else (not a ranger) chose to do on first seeing a foe: its ground option. */
 	enum Option {
-		UNDECIDED, STAY, GUARD, ROLL, LOW, MID, SPRING
+		UNDECIDED, STAY, GUARD, ROLL, LOW, MID, SPRING, CRAWL
 	}
 
 	/** A rising attack on its way: at whom, which, and when it lands (game time). */
@@ -335,12 +335,33 @@ public final class DownedFight {
 
 	// ---- everyone else: the ground options -------------------------------------------------------------------------------
 
+	/**
+	 * (2026-12-12) Andy's pick for NPC skill (Kingdoms' {@code FightSkill}): "A green fighter mostly crawls, and a master rolls
+	 * away or strikes from the ground." A green one crawls off {@link #GREEN_CRAWL} of the time; the roll and the rising
+	 * attacks are taken {@link #SKILLED} times as often at each step (the rest stays down and kicks). Without Kingdoms, as before.
+	 */
+	static final float GREEN_CRAWL = 0.6F;
+	static final float[] SKILLED = {0.5F, 1.0F, 1.3F, 1.7F};
+
 	private static Option choose(Mob mob) {
 		float r = mob.getRandom().nextFloat();
-		if (!couldRise(mob)) {
-			return r < BLEEDING_ROLL_SHARE ? Option.ROLL : Option.STAY;
+		int skill = skill(mob);
+		if (skill == 0 && r < GREEN_CRAWL) {
+			return Option.CRAWL;
 		}
-		float[] shares = {GUARD_SHARE, ROLL_SHARE, LOW_SHARE, MID_SHARE, SPRING_SHARE};
+		r = mob.getRandom().nextFloat();
+		float skilled = skill < 0 ? 1.0F : SKILLED[Math.min(skill, SKILLED.length - 1)];
+		if (!couldRise(mob)) {
+			return r < Math.min(1.0F, BLEEDING_ROLL_SHARE * skilled) ? Option.ROLL : Option.STAY;
+		}
+		float[] shares = {GUARD_SHARE, ROLL_SHARE * skilled, LOW_SHARE * skilled, MID_SHARE * skilled, SPRING_SHARE * skilled};
+		float sum = 0.0F;
+		for (float share : shares) {
+			sum += share;
+		}
+		if (sum > 1.0F) {
+			r *= sum;
+		}
 		Option[] picks = {Option.GUARD, Option.ROLL, Option.LOW, Option.MID, Option.SPRING};
 		for (int i = 0; i < shares.length; i++) {
 			if (r < shares[i]) {
@@ -349,6 +370,12 @@ public final class DownedFight {
 			r -= shares[i];
 		}
 		return Option.STAY;
+	}
+
+	/** Kingdoms' fight skill step for {@code mob} (0 green to 3 master), or -1 without Kingdoms or for one it never judged. */
+	private static int skill(Mob mob) {
+		Object step = com.jaymospowers.compat.KingdomsCompat.call("FightSkill", "step", new Class<?>[] {net.minecraft.world.entity.Entity.class}, -1, mob);
+		return step instanceof Integer i ? i : -1;
 	}
 
 	private static boolean brawler(ServerLevel level, Mob mob, LivingEntity foe, State s, long now) {
@@ -388,6 +415,10 @@ public final class DownedFight {
 			}
 			case ROLL -> {
 				return rollAside(level, mob, foe, s, now);
+			}
+			case CRAWL -> {
+				// (a green one) it crawls off as one not fighting does
+				return false;
 			}
 			default -> {
 				return stayDown(level, mob, foe, s, now, dist);

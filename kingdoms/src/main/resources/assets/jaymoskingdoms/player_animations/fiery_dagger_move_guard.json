@@ -1,0 +1,49 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "fiery_dagger_move_guard": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "torso": {
+     "rotation": [
+      0.0,
+      17.0,
+      0.0
+     ]
+    },
+    "right_arm": {
+     "rotation": [
+      -19.6286,
+      -16.8385,
+      171.8622
+     ],
+     "position": [
+      0.2185,
+      -0.0,
+      1.4619
+     ]
+    },
+    "left_arm": {
+     "rotation": [
+      -76.856,
+      -4.9686,
+      -106.5204
+     ],
+     "position": [
+      -0.2185,
+      -0.0,
+      -1.4619
+     ]
+    },
+    "right_item": {
+     "rotation": [
+      -26.3059,
+      13.1344,
+      0.0
+     ]
+    }
+   }
+  }
+ }
+}

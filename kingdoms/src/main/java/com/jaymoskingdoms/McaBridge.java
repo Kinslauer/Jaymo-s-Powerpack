@@ -46,6 +46,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.phys.AABB;
@@ -2057,6 +2058,12 @@ final class McaBridge {
 	static void openQuestioning(ServerPlayer player, LivingEntity body) {
 		if (body instanceof VillagerEntityMCA villager) {
 			villager.getInteractions().interactAt(player, villager.position(), net.minecraft.world.InteractionHand.MAIN_HAND);
+			if (interactingWith(villager, player) && Questioning.active(player, villager)) {
+				// (2026-12-12 clip) the questions go with it: the client never asks for the talk of one you haven't been
+				// introduced to (they get the stranger's page), so held down they showed Friendly / Introduce / Confront instead.
+				// One you know asks for it as well, and gets the same opening line (Questioning#opening), which the box shows once.
+				questioningSay(player, villager, Questioning.opening(player, villager));
+			}
 		}
 	}
 
@@ -2892,6 +2899,42 @@ final class McaBridge {
 
 	static boolean isGuard(PathfinderMob mob) {
 		return mob instanceof VillagerEntityMCA v && v.isGuard();
+	}
+
+	/** Start an assigned player's melee fight even if MCA never schedules ExtendedMeleeAttackTask. */
+	static void tryMelee(ServerLevel level, PathfinderMob mob, ServerPlayer player) {
+		if (!(mob instanceof VillagerEntityMCA v) || !v.isAlive() || v.isBaby() || v.isNoAi() || v.isSleeping()
+			|| player.level() != level || player.isCreative() || player.isSpectator() || Downed.isDowned(player)
+			|| MobCombat.swinging(v) || v.getBrain().hasMemoryValue(MemoryModuleType.ATTACK_COOLING_DOWN)) {
+			return;
+		}
+		// MCA's isGuard includes archers. A former companion can turn on its master without changing trade.
+		VillagerProfession job = v.getProfession();
+		if (job == ProfessionsMCA.ARCHER || job != ProfessionsMCA.GUARD && job != ProfessionsMCA.MERCENARY
+			&& !(Masterless.lost(v) && (Possession.held(v) || Masterless.side(v) != null))) {
+			return;
+		}
+		if (RoadTraders.is(v) || Crewmen.tagged(v) || EarlyGuns.gunner(v) || busy(v) || Downed.isDowned(v)
+			|| CordonMen.staggered(v) || FighterPosture.reeling(v) || !MobShields.strikes(v, player)
+			|| !v.getSensing().hasLineOfSight(player) || Comrades.busy(v) || HeldFast.locked(v) || Nets.netted(v)
+			|| Charm.charmed(v) || PowersCompat.stunned(v) || PowersCompat.poiseBroken(v)
+			|| Turns.waiting(v) || v.entityTags().contains(MobCombat.WAITING_TAG) || FightStances.breathing(v)
+			|| MobShields.guard(v, player)) {
+			return;
+		}
+		v.getLookControl().setLookAt(player, 30.0F, 30.0F);
+		// Share the swing and recovery with McaMeleeSwingMixin, even when both try on the same tick.
+		if (MobCombat.ENABLED) {
+			if (MobCombat.handles(v)) {
+				MobCombat.attackTick(v, player);
+			} else {
+				MobCombat.plainBlow(v, player);
+			}
+		} else if (!Blows.holds(v, player)) {
+			v.getBrain().setMemoryWithExpiry(MemoryModuleType.ATTACK_COOLING_DOWN, true, Blows.fullCharge(v));
+			v.swingForAttack(v.getDominantHand());
+			v.doHurtTarget(level, player);
+		}
 	}
 
 	static boolean busy(PathfinderMob mob) {

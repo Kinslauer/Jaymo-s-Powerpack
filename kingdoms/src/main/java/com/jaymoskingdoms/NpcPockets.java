@@ -35,7 +35,7 @@ import com.mojang.serialization.Codec;
  * camp's raider bones, flint and a little gold, a pirate gold and kelp, an illager spare bolts and plunder. A realm's villager with a door to lock carries their
  * house key ({@code NightLocks#houseKeyOf}), given once: one taken isn't made again. What they spend or lose is gone; each
  * new day ({@link #RESTOCK_TICKS}) their pockets are rolled again, the key (and a steel realm smith's blueprint,
- * {@link SteelRealms#BLUEPRINT}) aside.</li>
+ * {@link SteelRealms#BLUEPRINT}, and a follower's patron book, {@link PatronBooks}) aside.</li>
  * <li><b>Searching them</b> ({@link #open}, the body menu's "Search them" on anyone downed or hogtied): a screen of their belt
  * ({@link Sidearms#BELT}: the sidearm, or the bow or gun slung there) and their pockets, and your inventory below. Its slots
  * read and write the body's own belt and pockets, so two people looking see the same and nothing is taken twice. Where a
@@ -298,6 +298,8 @@ public final class NpcPockets {
 				mob.addTag(KEY_TAG);
 			}
 		}
+		// (Andy, 2026-12-12) a follower of a patron may carry its book, decided once and kept through every roll (PatronBooks)
+		PatronBooks.carried(mob, out, countKept(out), random);
 		while (out.size() > SLOTS) {
 			out.removeLast();
 		}
@@ -307,9 +309,9 @@ public final class NpcPockets {
 		return Collections.unmodifiableList(out);
 	}
 
-	/** What stays in a pocket through a new roll: a house key, a realm's steel blueprint. */
+	/** What stays in a pocket through a new roll: a house key, a realm's steel blueprint, a patron's book ({@link PatronBooks}). */
 	static boolean keeps(ItemStack stack) {
-		return !stack.isEmpty() && (stack.is(Locks.KEY) || SteelRealms.BLUEPRINT != null && stack.is(SteelRealms.BLUEPRINT));
+		return !stack.isEmpty() && (stack.is(Locks.KEY) || SteelRealms.BLUEPRINT != null && stack.is(SteelRealms.BLUEPRINT) || PatronBooks.keeps(stack));
 	}
 
 	private static int countKept(List<ItemStack> out) {

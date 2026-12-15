@@ -27,6 +27,7 @@ import com.jaymospowers.power.nanite.form.GrappleRules;
 import com.jaymospowers.power.nanite.form.FormRules;
 import com.jaymospowers.power.nanite.form.ChameleonRules;
 import com.jaymospowers.power.nanite.form.EnergyRules;
+import com.jaymospowers.power.nanite.form.ThrustRules;
 import com.jaymospowers.power.nanite.form.SizeRules;
 import com.jaymospowers.power.nanite.form.KineticRules;
 import com.jaymospowers.power.nanite.form.LandingRules;
@@ -125,6 +126,8 @@ public final class NanoServer {
 		int bridgeBusy;
 		boolean bridgeShared;
 		int sayTicks;
+		/** How long this swarm has been out (ticks; it mends the body after SwarmMend.AFTER). */
+		int swarmTicks;
 		/** How long this flight on thrusters has lasted, and how many ticks in a row it's been touching the ground. */
 		int thrustTicks;
 		int thrustGround;
@@ -330,6 +333,7 @@ public final class NanoServer {
 						return; // no room for it
 					}
 					spend(player, EnergyRules.SWARM_START);
+					counters(player).swarmTicks = 0;
 					// a cloud of tiny cubes: whatever was after you loses track of you
 					for (Mob mob : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(32.0), mob -> mob.getTarget() == player)) {
 						mob.setTarget(null);
@@ -377,19 +381,15 @@ public final class NanoServer {
 					play(player, NanoSounds.ABSORB, 0.6F, 1.4F);
 				}
 			}
-			case NanoPayloads.Action.SUIT -> {
-				if (state.suited()) {
-					setForm(player, state.withSuited(false));
-					play(player, NanoSounds.SUIT_DOWN, 0.8F, 1.0F);
-				} else if (state.feature(NanoFeatures.SUIT) && !player.isSpectator()) {
-					setForm(player, state.withSuited(true));
-					play(player, NanoSounds.SUIT_UP, 0.9F, 1.0F);
-				}
-			}
+			// the whole suit (or the rest of it, when only some pieces are on), and each piece by itself (SuitCall)
+			case NanoPayloads.Action.SUIT -> SuitCall.whole(player, state);
+			case NanoPayloads.Action.SUIT_HELMET, NanoPayloads.Action.SUIT_CHEST, NanoPayloads.Action.SUIT_LEGS,
+				NanoPayloads.Action.SUIT_BOOTS, NanoPayloads.Action.SUIT_GLOVES, NanoPayloads.Action.SUIT_FLIGHT -> SuitCall.piece(player, state, SuitCall.bitFor(action));
 			case NanoPayloads.Action.THRUST -> {
 				// jump twice in the air (or jump while gliding): the jets light and you fly
 				final NanoForm form = state.form();
-				if ((form == NanoForm.HUMAN || form == NanoForm.GLIDER) && state.feature(NanoFeatures.THRUST) && !player.onGround()
+				// (the limb thrusters: a new host's scout swarm lights them too, until the real ones open; see ThrustRules)
+				if ((form == NanoForm.HUMAN || form == NanoForm.GLIDER) && ThrustRules.usable(player, state) && !player.onGround()
 					&& !player.isPassenger() && !player.isSpectator() && !player.getAbilities().flying && !player.isInWater()
 					&& !FormRules.hasRealGlider(player)) {
 					if (!affords(player, EnergyRules.THRUST_START)) {
@@ -1046,7 +1046,7 @@ public final class NanoServer {
 			counters.thrustTicks++;
 			player.resetFallDistance();
 			counters.thrustGround = player.onGround() && counters.thrustTicks > 5 && !input.jump() ? counters.thrustGround + 1 : 0;
-			if (!state.feature(NanoFeatures.THRUST) || player.isPassenger() || player.getAbilities().flying || counters.thrustGround > 1) {
+			if (!ThrustRules.allowed(state) || player.isPassenger() || player.getAbilities().flying || counters.thrustGround > 1) {
 				if (counters.thrustGround > 1) {
 					flightLanding(player, state, counters);
 				}
@@ -1054,8 +1054,9 @@ public final class NanoServer {
 				return state.withForm(NanoForm.HUMAN);
 			}
 			counters.flightY[counters.flightCount++ % counters.flightY.length] = player.getY();
-			if (counters.thrustTicks % 2 == 0) {
-				// (Andy's nanite pick D6) the Rig Thrusters' flames under the soles and palms, the nanite spray on top
+			if (counters.thrustTicks % 2 == 0 && !ThrustRules.limbs(state)) {
+				// (Andy's nanite pick D6) the Rig Thrusters' flames under the soles and palms, the nanite spray on top (the limb
+				// thrusters burn nothing: their hands and feet are streams of cubes, drawn in each game)
 				com.jaymospowers.rig.RigActives.naniteJets(player, player.getDeltaMovement().horizontalDistanceSqr() > 0.04);
 			}
 			return state;
@@ -1184,6 +1185,11 @@ public final class NanoServer {
 		// The scout swarm: comes apart with crouch + jump (see the SWARM request), and back the same way.
 		if (form == NanoForm.SWARM) {
 			player.resetFallDistance(); // sinking slowly to the ground isn't a fall
+			// come apart, the body is whole again: the swarm rebuilds any limb it had lost as it pulls back together
+			if (++counters.swarmTicks >= com.jaymospowers.power.nanite.form.SwarmMend.AFTER) {
+				counters.swarmTicks = com.jaymospowers.power.nanite.form.SwarmMend.AFTER;
+				com.jaymospowers.power.nanite.form.SwarmMend.rebuild(player);
+			}
 			if (!state.feature(NanoFeatures.SWARM) && FormRules.roomToStand(player)) {
 				return state.withForm(NanoForm.HUMAN);
 			}
@@ -1846,7 +1852,9 @@ public final class NanoServer {
 		modifier(player, Attributes.ARMOR, SUIT_ARMOR, suit ? com.jaymospowers.power.nanite.form.SuitRules.armor(player, fair) : 0.0, AttributeModifier.Operation.ADD_VALUE);
 		modifier(player, Attributes.ARMOR_TOUGHNESS, SUIT_TOUGHNESS, 0.0, AttributeModifier.Operation.ADD_VALUE);
 		final MobEffectInstance sight = player.getEffect(MobEffects.NIGHT_VISION);
-		if (suit) {
+		// the sealed air and the night vision are the helmet's: only while the helmet is called on
+		final boolean helm = suit && (NanoAttachments.suitPieces(player) & com.jaymospowers.power.nanite.form.SuitRules.bit(net.minecraft.world.entity.EquipmentSlot.HEAD)) != 0;
+		if (helm) {
 			if (!fair) {
 				player.setAirSupply(player.getMaxAirSupply());
 			} else if (player.isEyeInFluid(FluidTags.WATER) && (player.tickCount & 1) == 0 && player.getAirSupply() > 0
@@ -1980,13 +1988,22 @@ public final class NanoServer {
 			case WALL -> play(player, NanoSounds.WALL_UP, 0.85F, 0.95F + player.getRandom().nextFloat() * 0.1F);
 			case BRIDGE -> play(player, NanoSounds.WALL_UP, 0.8F, 0.8F + player.getRandom().nextFloat() * 0.08F);
 			case SAY -> play(player, NanoSounds.SCATTER, 0.8F, 1.25F + player.getRandom().nextFloat() * 0.1F);
-			case THRUST -> play(player, NanoSounds.THRUST_START, 0.9F, 0.95F + player.getRandom().nextFloat() * 0.1F);
+			case THRUST -> {
+				if (ThrustRules.limbs(NanoAttachments.get(player))) {
+					// the limb thrusters: hands and feet come apart into streams of cubes, no jets lighting
+					play(player, NanoSounds.SCATTER, 0.6F, 1.2F + player.getRandom().nextFloat() * 0.1F);
+				} else {
+					play(player, NanoSounds.THRUST_START, 0.9F, 0.95F + player.getRandom().nextFloat() * 0.1F);
+				}
+			}
 			case GRAPPLE -> {
 				// (the arm shooting out has its own sound, played when it fires)
 			}
 			case HUMAN -> {
 				if (from == NanoForm.GRAPPLE) {
 					play(player, NanoSounds.GRAPPLE_RELEASE, 0.75F, 0.95F + player.getRandom().nextFloat() * 0.1F);
+				} else if (from == NanoForm.THRUST && !NanoAttachments.get(player).feature(NanoFeatures.THRUST)) {
+					play(player, NanoSounds.GATHER, 0.6F, 1.2F + player.getRandom().nextFloat() * 0.1F); // the limb thrusters pour back
 				} else if (from == NanoForm.THRUST) {
 					play(player, NanoSounds.THRUST_STOP, 0.8F, 0.95F + player.getRandom().nextFloat() * 0.1F);
 				} else if (from == NanoForm.SWARM || from == NanoForm.WALL || from == NanoForm.BRIDGE || from == NanoForm.SAY) {
@@ -2022,6 +2039,12 @@ public final class NanoServer {
 				if (NanoAttachments.get(player).form() == NanoForm.SAY) {
 					// a hit knocks the letters apart: back into your body
 					setForm(player, NanoAttachments.get(player).withForm(NanoForm.HUMAN));
+				}
+				if (ThrustRules.limbs(NanoAttachments.get(player)) && damageTaken >= ThrustRules.LIMBS_KNOCKOUT) {
+					// a big hit scatters the limb thrusters' streams: they pour back into your hands and feet and you drop
+					setForm(player, NanoAttachments.get(player).withForm(NanoForm.HUMAN));
+					player.sendOverlayMessage(Txt.t("nano_server.limbs_scattered", "The hit scattered your limb thrusters"));
+					NaniteBody.event("[nanotech] {} knocked off the limb thrusters by {} damage", player.getName().getString(), damageTaken);
 				}
 			}
 		});

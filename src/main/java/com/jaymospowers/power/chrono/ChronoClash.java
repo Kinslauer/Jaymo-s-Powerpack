@@ -59,6 +59,7 @@ public final class ChronoClash {
 			ServerLevel level = player.level();
 			state.fourth = blow.fourth();
 			state.jabsUntil = -1;
+			com.jaymospowers.combat.moves.MoveData.thrown(player, "power_strings", blow.fourth() ? 5 : 4);
 			if (blow.fourth()) {
 				player.setAttached(ChronoFlow.MOVE, new ChronoFlow.Move(ChronoFlow.UPPERCUT, level.getGameTime(), -1, 1));
 				player.swing(InteractionHand.MAIN_HAND, UPPERCUT, true);

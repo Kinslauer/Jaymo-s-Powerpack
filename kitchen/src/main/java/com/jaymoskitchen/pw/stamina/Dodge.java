@@ -157,20 +157,59 @@ public final class Dodge {
 		}
 	}
 
+	/**
+	 * Whether {@code player}'s dashes are the acrobatic ones (server; Kitchen has no powers, and its Agility, from freerun
+	 * practice, isn't synced): anyone with the Agility that gives the backflip.
+	 */
+	public static boolean acrobatic(Player player) {
+		return com.jaymoskitchen.pw.core.Agility.points(player) >= com.jaymoskitchen.pw.freerun.moves.Acrobatics.BACKFLIP_AGILITY;
+	}
+
+	/**
+	 * How a dodge {@code player} starts is drawn ({@link #LOOK_OURS} or {@link #LOOK_LEGENDS}; Kitchen has no Combo Clash):
+	 * {@code dash}, a dash and not a landing.
+	 */
+	public static int look(Player player, boolean dash) {
+		if (!dash || spiritCarries(player) || Boolean.TRUE.equals(player.getAttached(STRETCHY))) {
+			return LOOK_OURS;
+		}
+		return acrobatic(player) ? LOOK_LEGENDS : LOOK_OURS;
+	}
+
 	/** Whether {@code player}'s mana spirit carries their dodges now (Kingdoms; both sides). */
 	public static boolean spiritCarries(Player player) {
 		return KingdomsCompat.spiritOut(player);
 	}
 
-	/** A dodge: when it started, which way it goes (a unit vector on the ground), and its kind ({@link #DASH}, {@link #ROLL}, {@link #FLIP}). */
-	public record Rolling(long start, float x, float z, int kind) {
+	/**
+	 * A dodge: when it started, which way it goes (a unit vector on the ground), its kind ({@link #DASH}, {@link #ROLL},
+	 * {@link #FLIP}) and how it's drawn ({@link #look}).
+	 */
+	public record Rolling(long start, float x, float z, int kind, int look) {
 		public static final StreamCodec<ByteBuf, Rolling> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_LONG, Rolling::start,
 			ByteBufCodecs.FLOAT, Rolling::x,
 			ByteBufCodecs.FLOAT, Rolling::z,
 			ByteBufCodecs.VAR_INT, Rolling::kind,
+			ByteBufCodecs.VAR_INT, Rolling::look,
 			Rolling::new);
+
+		/** Drawn as our own ({@link #LOOK_OURS}). */
+		public Rolling(long start, float x, float z, int kind) {
+			this(start, x, z, kind, LOOK_OURS);
+		}
 	}
+
+	/**
+	 * How a dash is drawn (Andy, 2026-12-13, picking from every version we'd had: Combo Clash's own dash, and "web, wind and
+	 * high agility should get the legends dodges that are more acrobatic"): our own ({@code EvadePose}), Combo Clash's own
+	 * forward dash in its combat mode, or the Legends Mod Core's evades ({@code CoreMotionPal}). A roll and a flip are always our own.
+	 */
+	public static final int LOOK_OURS = 0, LOOK_CLASH = 1, LOOK_LEGENDS = 2;
+	/** Combo Clash's dash is its forward one: a dash this near straight ahead (cosine off where they face). */
+	public static final double CLASH_COS = 0.5;
+	/** The powers whose holders' dashes are the Legends evades. */
+	public static final java.util.Set<String> ACROBATIC_POWERS = java.util.Set.of("web", "wind");
 
 	/** How long a dodge of this kind is drawn, till the body is back as it was (ticks). */
 	public static int drawn(int kind) {
@@ -224,6 +263,9 @@ public final class Dodge {
 	private static final List<Listener> LISTENERS = new ArrayList<>();
 	/** Server: game time of each player's last dodge. */
 	private static final Map<UUID, Long> LAST = new HashMap<>();
+	/** Start tick of the dodge that already earned an opening, even if several attacks arrive together. */
+	private static final Map<UUID, Long> PERFECT = new HashMap<>();
+	private static final int PERFECT_TICKS = 2;
 	/** The wait owed after each player's last dodge (the usual {@link #COOLDOWN}, or quick feet's gap), and their quick run. */
 	private static final Map<UUID, Integer> GAP = new HashMap<>();
 	private static final Map<UUID, java.util.ArrayDeque<Long>> RUNS = new HashMap<>();
@@ -249,6 +291,7 @@ public final class Dodge {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && evades(player, source)));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			LAST.remove(handler.player.getUUID());
+			PERFECT.remove(handler.player.getUUID());
 			GAP.remove(handler.player.getUUID());
 			RUNS.remove(handler.player.getUUID());
 			EVADES_UNTIL.remove(handler.player.getUUID());
@@ -276,6 +319,7 @@ public final class Dodge {
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			LAST.clear();
+			PERFECT.clear();
 			GAP.clear();
 			RUNS.clear();
 			EVADES_UNTIL.clear();
@@ -421,7 +465,8 @@ public final class Dodge {
 		dir = dir.lengthSqr() < 1.0E-4 ? facing.reverse() : dir.normalize();
 		BACKWARD.put(player.getUUID(), dir.dot(facing) < BACKWARD_COS);
 		// (a landing roll with a spirit out is its pulled dash: upright)
-		player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, start.dash() || spiritCarries(player) ? DASH : ROLL));
+		player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, start.dash() || spiritCarries(player) ? DASH : ROLL,
+			look(player, start.dash())));
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.PLAYERS, 0.7F, 1.4F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), com.jaymoskitchen.BlockSfx.step(SoundEvents.WOOL), SoundSource.PLAYERS, 0.6F, 0.8F);
 		skid(level, player, dir);
@@ -569,7 +614,16 @@ public final class Dodge {
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), com.jaymoskitchen.BlockSfx.hit(SoundEvents.CHAIN), SoundSource.PLAYERS, 0.8F, 1.2F);
 		}
 		level.sendParticles(ParticleTypes.SWEEP_ATTACK, player.getX(), player.getY() + 1.0, player.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.6F, 1.6F);
+		long now = level.getGameTime();
+		Long start = LAST.get(player.getUUID());
+		if (start != null && now >= start && now - start < PERFECT_TICKS && !start.equals(PERFECT.get(player.getUUID()))
+			&& source.getEntity() instanceof LivingEntity foe && foe != player && foe.isAlive()) {
+			PERFECT.put(player.getUUID(), start);
+			com.jaymoskitchen.pw.combat.Guard.dodgeCounter(player, foe);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_SHOOT, SoundSource.PLAYERS, 0.65F, 1.65F);
+		} else {
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.6F, 1.6F);
+		}
 		for (EvadeListener listener : EVADE_LISTENERS) {
 			listener.evaded(player, source);
 		}

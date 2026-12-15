@@ -1,0 +1,67 @@
+{
+ "title": "War axe (Better Combat attacks)",
+ "kind": "melee",
+ "about": "Better Combat category 'heavy_axe' (two-handed, reach bonus 0). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 3. After these, picks go on to the extras group 'fiery_greatsword'. Items: bearded_axe, combo_war_axe, diamond_war_axe, golden_war_axe, grudge, iron_war_axe, netherite_war_axe, stone_war_axe, wooden_war_axe.",
+ "animations": [
+  "bettercombat:two_handed_slash_horizontal_right",
+  "bettercombat:two_handed_slam_heavy",
+  "bettercombat:two_handed_spin",
+  "jaymospowers:rising_cut"
+ ],
+ "moves": [
+  {
+   "name": "Wide two-hand sweep from the right",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "trip",
+    "bleed"
+   ],
+   "id": "bettercombat:two_handed_slash_horizontal_right#1",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_war_axe.json"
+  },
+  {
+   "name": "Heavy two-hand overhead slam",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "bleed"
+   ],
+   "id": "bettercombat:two_handed_slam_heavy#2",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_war_axe.json"
+  },
+  {
+   "name": "Two-hand spinning sweep",
+   "speed": "medium",
+   "footing": "turn",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "trip",
+    "drive"
+   ],
+   "id": "bettercombat:two_handed_spin#3",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_war_axe.json"
+  },
+  {
+   "name": "Rising cut",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "launch",
+    "stagger",
+    "bleed"
+   ],
+   "id": "jaymospowers:rising_cut#4",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_war_axe.json"
+  }
+ ]
+}

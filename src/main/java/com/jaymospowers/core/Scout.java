@@ -74,11 +74,17 @@ public final class Scout {
 	 */
 	public static @Nullable Pair<BlockPos, Holder<Structure>> find(ServerLevel level, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> realm,
 		HolderSet<Structure> wanted, BlockPos from, int rings, @Nullable Integer biomeY) {
-		return com.jaymospowers.compat.Stacked.searching(level, realm, () -> findHere(level, realm, wanted, from, rings, biomeY));
+		return find(level, realm, wanted, from, rings, biomeY, at -> true);
+	}
+
+	/** The same, the nearest that {@code accept} takes (by where it starts): one turned down is passed over for the next. */
+	public static @Nullable Pair<BlockPos, Holder<Structure>> find(ServerLevel level, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> realm,
+		HolderSet<Structure> wanted, BlockPos from, int rings, @Nullable Integer biomeY, java.util.function.Predicate<BlockPos> accept) {
+		return com.jaymospowers.compat.Stacked.searching(level, realm, () -> findHere(level, realm, wanted, from, rings, biomeY, accept));
 	}
 
 	private static @Nullable Pair<BlockPos, Holder<Structure>> findHere(ServerLevel level, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> realm,
-		HolderSet<Structure> wanted, BlockPos from, int rings, @Nullable Integer biomeY) {
+		HolderSet<Structure> wanted, BlockPos from, int rings, @Nullable Integer biomeY, java.util.function.Predicate<BlockPos> accept) {
 		StructureManager structures = level.structureManager();
 		if (!structures.shouldGenerateStructures()) {
 			return null;
@@ -128,7 +134,12 @@ public final class Scout {
 				StructureCheckResult result = structures.checkStructurePresence(spot.chunk(), structure.value(), spot.placement(), false);
 				// START_PRESENT: made already; CHUNK_LOAD_NEEDED: vanilla's check says one is made there (the chunk isn't made yet)
 				if (result != StructureCheckResult.START_NOT_PRESENT) {
-					return Pair.of(spot.placement().getLocatePos(spot.chunk()), structure);
+					BlockPos at = spot.placement().getLocatePos(spot.chunk());
+					if (accept.test(at)) {
+						return Pair.of(at, structure);
+					}
+					// one there, but not wanted: the next place
+					break;
 				}
 			}
 		}

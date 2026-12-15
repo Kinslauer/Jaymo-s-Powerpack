@@ -1,0 +1,63 @@
+{
+ "title": "Axe (Better Combat attacks)",
+ "kind": "melee",
+ "about": "Better Combat category 'axe' (one-handed, reach bonus -0.25). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 3. After these, picks go on to the extras group 'fiery_greatsword'. Items: arkenium_axe, chain_axe, combo_axe, gravitite_axe, holystone_axe, ichorium_axe, skyroot_axe, zanite_axe, copper_axe, diamond_axe, golden_axe, iron_axe, netherite_axe, stone_axe, wooden_axe. Picks are saved per category, and other groups share 'axe' with a different attack list, so a saved pick number means a different attack on them.",
+ "animations": [
+  "bettercombat:one_handed_slash_horizontal_right",
+  "bettercombat:one_handed_slash_horizontal_left",
+  "jaymospowers:axe_flip_chop",
+  "bettercombat:one_handed_uppercut_right"
+ ],
+ "moves": [
+  {
+   "name": "Flat slash from the right",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "bettercombat:one_handed_slash_horizontal_right#1",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_axe.json"
+  },
+  {
+   "name": "Flat slash from the left",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "bettercombat:one_handed_slash_horizontal_left#2",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_axe.json"
+  },
+  {
+   "name": "Axe flip and chop",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "stagger"
+   ],
+   "id": "jaymospowers:axe_flip_chop#3",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_axe.json"
+  },
+  {
+   "name": "Rising uppercut swing",
+   "speed": "heavy",
+   "footing": "turn",
+   "props": [],
+   "hits": [
+    "launch",
+    "stagger",
+    "bleed"
+   ],
+   "id": "bettercombat:one_handed_uppercut_right#4",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_axe.json"
+  }
+ ]
+}

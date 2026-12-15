@@ -17,7 +17,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Avatar;
-import net.minecraft.world.entity.player.Player;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
@@ -49,7 +48,12 @@ public final class MeditatePose {
 	/** (0.19.67) On a seat, how far the head may turn from the seat's way (degrees). */
 	static final float SEAT_LOOK = 80.0F;
 	/** (0.19.67) What's in the main hand while sitting. */
-	static final int EMPTY = 0, BOOK = 1, CUP = 2, BLADE = 3;
+	static final int EMPTY = 0, BOOK = 1, CUP = 2, BLADE = 3, KATANA = 4;
+	/**
+	 * Kinslauer (2026-12-12, second katana page): on the ground with a katana in hand, the sit is seiza: on the knees, sat
+	 * back on the heels, the shins flat under the thighs and the hands on them ({@code Meditate.seiza}), not as far down.
+	 */
+	static final float SEIZA_SINK = 0.38F, SEIZA_KNEE = 2.9F;
 	/** Shadowboxing: the heavy stance's sink. */
 	static final float HEAVY_SINK = 0.12F;
 
@@ -166,7 +170,8 @@ public final class MeditatePose {
 	}
 
 	public static void extract(Avatar entity, AvatarRenderState state, float partialTicks) {
-		Meditate.State meditating = entity instanceof Player player ? Meditate.of(player) : null;
+		// (the Within) a stand-in left sitting where its owner went within carries the same state, so it sits as they sat
+		Meditate.State meditating = entity.getAttached(Meditate.STATE);
 		if (meditating == null) {
 			STARTS.remove(entity.getId());
 			state.setData(KEY, null);
@@ -221,6 +226,9 @@ public final class MeditatePose {
 		if (stack.getUseAnimation() == ItemUseAnimation.DRINK) {
 			return CUP;
 		}
+		if (com.jaymospowers.combat.KatanaForms.isKatana(stack)) {
+			return KATANA;
+		}
 		return stack.is(ItemTags.SWORDS) ? BLADE : EMPTY;
 	}
 
@@ -268,7 +276,8 @@ public final class MeditatePose {
 			// leaves the height to this), its lean easing off
 			float knelt = kneelLeft(m);
 			float kneelSink = (CrouchPose.V_OFFSET * state.scale + CrouchPose.SINK) * knelt;
-			poseStack.translate(0.0F, -SIT_SINK * in - kneelSink + breath * in, 0.0F);
+			float sink = seiza(m) ? SEIZA_SINK : SIT_SINK;
+			poseStack.translate(0.0F, -sink * in - kneelSink + breath * in, 0.0F);
 			if (knelt > 0.0F) {
 				poseStack.translate(0.0F, CrouchPose.HIP, 0.0F);
 				poseStack.rotate(com.mojang.math.Axis.XP.rotationDegrees(-CrouchPose.KNEEL_LEAN * knelt));
@@ -312,6 +321,19 @@ public final class MeditatePose {
 		float lean = 0.0F;
 		float headX = 0.25F;
 		int pose = Math.floorMod(m.pose(), OWN_POSES);
+		if (seiza(m)) {
+			// seiza: thighs straight ahead and together, the shins folded back under (bendKnees), the hands on the thighs
+			blend(h.rightLeg, -1.5F, 0.05F, 0.0F, in);
+			blend(h.leftLeg, -1.5F, -0.05F, 0.0F, in);
+			ModelPart main = rightHanded ? h.rightArm : h.leftArm;
+			ModelPart other = rightHanded ? h.leftArm : h.rightArm;
+			arm(main, -0.6F, 0.2F, 0.0F, rightHanded, in);
+			arm(other, -0.6F, 0.2F, 0.0F, !rightHanded, in);
+			blend(h.body, 0.04F * breath, 0.0F, 0.0F, in);
+			h.head.xRot = Mth.lerp(in, h.head.xRot, 0.05F + 0.03F * breath);
+			h.head.yRot = Mth.lerp(in, h.head.yRot, 0.0F);
+			return;
+		}
 		if (!m.seated()) {
 			if (pose == 0) {
 				// thighs out to the sides along the ground; the shins fold back across in front (bendKnees)
@@ -405,9 +427,9 @@ public final class MeditatePose {
 		}
 		float in = settle(m.time());
 		int pose = Math.floorMod(m.pose(), OWN_POSES);
-		float[] knees = KNEES[m.seated() ? 1 : 0][pose];
+		float[] knees = seiza(m) ? new float[] {SEIZA_KNEE, SEIZA_KNEE} : KNEES[m.seated() ? 1 : 0][pose];
 		// cross-legged folds across (the right shin toward the left, the left toward the right); the rest at the knee
-		boolean sideways = !m.seated() && pose == 0;
+		boolean sideways = !m.seated() && pose == 0 && !seiza(m);
 		// begun on the knee: from the kneel's knees (the front one bent up, the back shin flat behind)
 		float right = m.kneel() * CrouchPose.FRONT_KNEE, left = m.kneel() * CrouchPose.BACK_KNEE;
 		if (!sideways) {
@@ -422,6 +444,11 @@ public final class MeditatePose {
 			KneeBend.bend(h.rightLeg, knees[0] * k, KneeBend.KNEE, true);
 			KneeBend.bend(h.leftLeg, knees[1] * k, KneeBend.KNEE, true);
 		}
+	}
+
+	/** Seiza: sat on the ground with a katana in hand. */
+	private static boolean seiza(State m) {
+		return m.kind() == Meditate.MEDITATING && !m.seated() && m.held() == KATANA;
 	}
 
 	/** An arm's pose with its turn toward the middle of the body ({@code inward}) and out to the side ({@code out}), either arm. */

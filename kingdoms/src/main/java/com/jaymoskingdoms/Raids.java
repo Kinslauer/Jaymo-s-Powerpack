@@ -77,7 +77,7 @@ final class Raids {
 	static final double MARCH_SPEED = 1.0, WAYPOINT = 16.0;
 	/** Raiders keep within this of the seat while they're on the attack. */
 	static final int RAID_HOME_RADIUS = 20;
-	/** It has arrived when a raider is this near the seat, or after this long (ticks). */
+	/** It has arrived when most raiders are this near the seat, or after this long (ticks). */
 	static final double ARRIVE_RANGE = 14.0;
 	static final long MARCH_TICKS = 20 * 90;
 	/** Plundering: how near the storage a raider must be, how much one carries away, and how long they keep at it. */
@@ -123,8 +123,9 @@ final class Raids {
 		@Nullable List<BlockPos> loose;
 		final long started;
 		long phaseAt;
-		/** Raiders past the way in their camp remembers into this town; whether this raid has noted its own way in. */
-		final Set<UUID> pastWay = new HashSet<>();
+		final RaidFormation formation = new RaidFormation();
+		/** Whether the band passed the remembered approach and whether it has noted its own way in. */
+		boolean pastWay;
 		boolean wayNoted;
 
 		Raid(int camp, int target, long now) {
@@ -514,12 +515,13 @@ final class Raids {
 				WarDrums.march(level, raid.camp, party, now);
 				// a camp that has got into this town before comes the same way in (docs/Pawn-Plan.md row B2)
 				BlockPos way = Wayfinding.wayIn(server, raid.camp, raid.target);
+				raid.pastWay |= way == null || RaidFormation.near(party, way, 6) || now - raid.phaseAt > MARCH_TICKS / 3;
+				BlockPos goal = raid.pastWay ? target.seat() : way;
+				arrived |= RaidFormation.near(party, target.seat(), ARRIVE_RANGE);
+				boolean ordered = raid.formation.drive(level, party, goal, !arrived, now);
 				for (Mob raider : party) {
-					if (way != null && !raid.pastWay.contains(raider.getUUID()) && raider.blockPosition().distSqr(way) < 6 * 6) {
-						raid.pastWay.add(raider.getUUID());
-					}
-					if (target(raider) == null) {
-						walk(level, raider, way != null && !raid.pastWay.contains(raider.getUUID()) ? way : target.seat());
+					if (!arrived && !ordered && RaidFormation.available(raider) && Comrades.target(raider) == null) {
+						walk(level, raider, goal);
 					}
 					if (!raid.wayNoted && raider.distanceToSqr(Vec3.atCenterOf(target.seat())) < Wayfinding.WAY_IN_NEAR * Wayfinding.WAY_IN_NEAR) {
 						raid.wayNoted = true;
@@ -528,7 +530,6 @@ final class Raids {
 							Callouts.say(raider, "raid.way", null, false);
 						}
 					}
-					arrived |= raider.distanceToSqr(Vec3.atCenterOf(target.seat())) < ARRIVE_RANGE * ARRIVE_RANGE;
 				}
 				if (arrived) {
 					raid.phase = Phase.PLUNDER;
@@ -547,6 +548,8 @@ final class Raids {
 				// (0.7.490) once the storehouse is bare they break into the chests and barrels standing about the land
 				boolean bare = !raid.loose.isEmpty() && Storage.contents(level, target).isEmpty();
 				boolean done = true;
+				List<Mob> free = party.stream().filter(m -> !carrying(m) && !raid.emptyHanded.contains(m.getUUID())).toList();
+				boolean fighting = raid.formation.drive(level, free, depot, false, now);
 				for (Mob raider : party) {
 					for (IronGolem golem : level.getEntitiesOfClass(IronGolem.class, raider.getBoundingBox().inflate(GOLEM_RANGE),
 						g -> g.isAlive() && g.getTarget() == null)) {
@@ -556,7 +559,7 @@ final class Raids {
 						continue;
 					}
 					done = false;
-					if (target(raider) != null) {
+					if (fighting || !RaidFormation.available(raider) || Comrades.target(raider) != null) {
 						continue;
 					}
 					// (gv_raid_beasts) a free raider may turn on the town's livestock first
@@ -590,7 +593,7 @@ final class Raids {
 						goHome(level, camp, raider);
 						raid.party.remove(raider.getUUID());
 						raid.home++;
-					} else if (target(raider) == null) {
+					} else if (RaidFormation.available(raider) && Comrades.target(raider) == null) {
 						walk(level, raider, camp.seat());
 					}
 				}
@@ -614,10 +617,6 @@ final class Raids {
 	}
 
 	/** (0.7.295) A raider's foe: a villager's is its brain's. */
-	private static @Nullable LivingEntity target(Mob raider) {
-		return raider instanceof net.minecraft.world.entity.PathfinderMob m ? Rulers.target(m) : raider.getTarget();
-	}
-
 	/**
 	 * (0.7.295) A raider who's an MCA villager ({@code Workers.step}): true while he marches, makes for the storehouse or
 	 * goes home as his raid sends him (in place of his brain); false for a fight (a foe on him or near).

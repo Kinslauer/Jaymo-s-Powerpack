@@ -242,6 +242,8 @@ final class AdventurerClasses {
 				if (d > 3.5) {
 					return;
 				}
+				// (the Within) told as it starts, so a block, parry or dodge of it counts toward learning it
+				Watching.throwing(v, "ground_stomp");
 				for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, foe.getBoundingBox().inflate(1.5), x -> x == foe || x instanceof Mob m && m.getTarget() == v)) {
 					strike(level, v, e, power);
 					Vec3 off = e.position().subtract(v.position()).multiply(1.0, 0.0, 1.0).normalize().scale(0.6);
@@ -256,6 +258,7 @@ final class AdventurerClasses {
 				if (d > 3.5) {
 					return;
 				}
+				Watching.throwing(v, "marked_quarry");
 				strike(level, v, foe, power * 0.6F);
 				effect(foe, MobEffects.POISON, 80, 0);
 				// (and a thief's stab: Marked Quarry)

@@ -1,0 +1,106 @@
+{
+ "title": "Boxing: Arrow Slit (inside pressure)",
+ "kind": "melee",
+ "about": "Bare fist in combat mode or fist gear, with the style learnt (Boxing.Style#pool). Damage, speed and wind-up come from Boxing (punch every 16 to 7 ticks by level, wind-up 15 to 7 ticks), timing from Combo Clash. Once the style is mastered (level 10) its string can use every punch of every style known. Applies to every punch: pressure points (sneak + punch numbs a limb) and loose joint (small chance to lock a limb) from PressurePoints.java. Picks key '#fists/arrow_slit'.",
+ "moves": [
+  {
+   "name": "Jab",
+   "speed": "quick",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "spoil"
+   ],
+   "id": "Boxing.Punch.JAB",
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java"
+  },
+  {
+   "name": "Lead hook",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "Boxing.Punch.LEAD_HOOK",
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java"
+  },
+  {
+   "name": "Cross",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture"
+   ],
+   "id": "Boxing.Punch.CROSS",
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java"
+  },
+  {
+   "name": "Uppercut",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "launch",
+    "stagger"
+   ],
+   "id": "Boxing.Punch.UPPERCUT",
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java"
+  },
+  {
+   "name": "Rear hook",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "Boxing.Punch.REAR_HOOK",
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java"
+  },
+  {
+   "name": "Lead hook to the body",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "wind",
+    "stagger"
+   ],
+   "id": "Boxing.Punch.LEAD_BODY_HOOK",
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java",
+   "own": [
+    "wind"
+   ]
+  },
+  {
+   "name": "Shovel hook",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "wind",
+    "stagger",
+    "drive"
+   ],
+   "id": "Boxing.Punch.SHOVEL_HOOK",
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java",
+   "own": [
+    "wind"
+   ]
+  },
+  {
+   "name": "Lead uppercut",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "launch",
+    "stagger"
+   ],
+   "id": "Boxing.Punch.LEAD_UPPERCUT",
+   "source": "src/main/java/com/jaymospowers/boxing/Boxing.java"
+  }
+ ]
+}

@@ -6,5 +6,7 @@
   "skill.jaymoskingdoms.perk.bigger_game": "Bigger Game",
   "skill.jaymoskingdoms.perk.bigger_game.desc": "The stealth kill takes bigger foes. Without it, nothing over 40 health or taller than a tall man. The first rank takes up to 80 health and 3.2 blocks tall, the second up to 150 health and 4.2 blocks. Bosses never.",
   "skill.jaymoskingdoms.perk.into_the_dark": "Into the Dark",
-  "skill.jaymoskingdoms.perk.into_the_dark.desc": "For 8 seconds after a stealth kill, monsters and folk see you at about a third of the distance they would, long enough to slip away or reach the next one."
+  "skill.jaymoskingdoms.perk.into_the_dark.desc": "For 8 seconds after a silent or quiet stealth kill, monsters and folk see you at about a third of the distance they would, long enough to slip away or reach the next one.",
+  "skill.jaymoskingdoms.perk.tools_of_the_trade": "Tools of the Trade",
+  "skill.jaymoskingdoms.perk.tools_of_the_trade.desc": "Every weapon gets its own stealth kill: a dagger cuts the throat, a greatsword takes the head off, a bow's string becomes a garrotte. Some are quieter than others. Without it, a blade stabs and anything else strikes the back of the head."
 }

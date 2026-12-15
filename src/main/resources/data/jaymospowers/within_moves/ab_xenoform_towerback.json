@@ -1,0 +1,59 @@
+{
+ "title": "Ability: Xenoform: Towerback",
+ "kind": "ability",
+ "power": "xenoform:towerback",
+ "moves": [
+  {
+   "name": "Grab",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "hook"
+   ],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Towerback.java",
+   "place": "landed"
+  },
+  {
+   "name": "Stomp",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [
+    "floor"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Towerback.java",
+   "place": "landed"
+  },
+  {
+   "name": "Roar",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Towerback.java",
+   "place": "landed"
+  },
+  {
+   "name": "Colossus",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Towerback.java",
+   "place": "none"
+  }
+ ]
+}

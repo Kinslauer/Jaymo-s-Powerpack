@@ -40,7 +40,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
@@ -53,7 +52,9 @@ import org.jspecify.annotations.Nullable;
  * Andy (2026-12-06): "like the rig core that the octaworms come out of. When you hide the chest piece, that single core
  * should be craftable and implanted through the chest". The Reactor Implant (docs/OctoImplant-Plan.md): an Octo Core set in
  * the chest itself. A Tinkerer studies it as a notebook gadget and builds it at a bench (Kingdoms' {@code Mimic.REACTOR}); it
- * goes in by being used on yourself ({@link Implant}, held), on another player, or by the Mad Tinkerer for his fee.
+ * goes in through the fitting menu's chest slot ({@code implant.Fitting}; Dege, 2026-12-13: "The rig implant should work
+ * through this system at the tinkerer"): by the Mad Tinkerer for his fee, or by a Tinkerer with the Implant perk on
+ * themselves or another player. The item, used, opens that menu ({@link Implant}).
  * <ul>
  * <li>In, it is an Octo Core no slot holds ({@link #CORE}, kept through death): {@link Rig#core} finds it first, it counts
  * as the suit's Core, and a second Core is refused while it's in ({@link #refuseSecond}).</li>
@@ -68,8 +69,6 @@ import org.jspecify.annotations.Nullable;
  */
 public final class RigImplant {
 	// ===== the knobs ================================================================================================
-	/** Held on yourself this long (ticks), it goes in. */
-	public static final int IMPLANT_TICKS = 40;
 	/** Cutting it out of a downed body takes this long (ticks). */
 	public static final int CUT_TICKS = 80;
 	/** What going in and being cut out of the living hurts (health). */
@@ -176,7 +175,7 @@ public final class RigImplant {
 	}
 
 	/** Why {@code patient} can't take one now (a message key), or null if they can. */
-	static @Nullable String refusal(ServerPlayer patient) {
+	public static @Nullable String refusal(ServerPlayer patient) {
 		if (in(patient)) {
 			return "message.jaymospowers.reactor_implant.already";
 		}
@@ -213,6 +212,25 @@ public final class RigImplant {
 		if (by != patient && by instanceof ServerPlayer surgeon) {
 			surgeon.sendOverlayMessage(Component.translatable("message.jaymospowers.reactor_implant.put_in", patient.getDisplayName()));
 		}
+	}
+
+	/**
+	 * (Andy's Cogtail picks, 2026-12-14) A Reactor Implant a Cogtail comes into the world with ({@code combat.tail.Cogtail}):
+	 * a new core put in with no item used and no hurt, quietly. False if one is in already or there's no Rig Core item.
+	 */
+	public static boolean bornWith(ServerPlayer patient) {
+		if (Rig.CORE == null || patient.getAttached(CORE) != null) {
+			return false;
+		}
+		ItemStack core = new ItemStack(Rig.CORE);
+		RigOcto.make(core);
+		core.set(DataComponents.ITEM_NAME, Component.translatable("item.jaymospowers.reactor_implant"));
+		core.set(SERIAL, UUID.randomUUID());
+		patient.setAttached(CORE, core);
+		patient.setAttached(SHOWN, core.copy());
+		TOLD.remove(patient.getUUID());
+		refuseSecond(patient);
+		return true;
 	}
 
 	/** Where the reactor sits on {@code entity}: the middle of the chest, a little in front. */
@@ -286,7 +304,7 @@ public final class RigImplant {
 	}
 
 	/** Takes the implant out of the living {@code patient}; what came out (empty if none was in). Its serial is gone everywhere. */
-	static ItemStack takeOut(ServerPlayer patient) {
+	public static ItemStack takeOut(ServerPlayer patient) {
 		ItemStack core = patient.getAttached(CORE);
 		if (core == null || core.isEmpty()) {
 			return ItemStack.EMPTY;
@@ -475,40 +493,17 @@ public final class RigImplant {
 
 	// ---- the Mad Tinkerer ---------------------------------------------------------------------------------------------
 
-	/**
-	 * The Mad Tinkerer puts one in for anyone who brings it, for his fee (Kingdoms' silver; emeralds without Kingdoms).
-	 * What he says back, as a lang key.
-	 */
-	public static String madTinkererImplant(ServerPlayer player, LivingEntity tinkerer) {
-		String refused = refusal(player);
-		if (refused != null) {
-			return "talk.jaymospowers.tinkerer.implant.already";
-		}
-		int slot = -1;
-		for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-			if (is(player.getInventory().getItem(i))) {
-				slot = i;
-				break;
-			}
-		}
-		if (slot < 0) {
-			return "talk.jaymospowers.tinkerer.implant.none";
-		}
-		if (!player.isCreative() && !pay(player)) {
-			return "talk.jaymospowers.tinkerer.implant.poor";
-		}
-		implant(tinkerer, player, player.getInventory().getItem(slot));
-		return "talk.jaymospowers.tinkerer.implant.done";
-	}
-
 	/** The Mad Tinkerer's fee, as {@code player} would pay it: Kingdoms' coin of the place, or emeralds without Kingdoms. */
 	public static Component fee(ServerPlayer player) {
 		Object price = com.jaymospowers.compat.KingdomsCompat.call("tinker.MimicBench", "implantPrice", new Class<?>[] {ServerPlayer.class}, null, player);
 		return price instanceof Component text ? text : Component.translatable("talk.jaymospowers.tinkerer.implant.fee_emeralds", FEE_EMERALDS);
 	}
 
-	/** Takes the Mad Tinkerer's fee: Kingdoms' silver ({@code MimicBench.implantFee}), or {@link #FEE_EMERALDS} emeralds without it. */
-	private static boolean pay(ServerPlayer player) {
+	/**
+	 * Takes the Mad Tinkerer's fee to put one in (the fitting menu): Kingdoms' silver ({@code MimicBench.implantFee}), or
+	 * {@link #FEE_EMERALDS} emeralds without it. False if they can't pay.
+	 */
+	public static boolean payFee(ServerPlayer player) {
 		Object paid = com.jaymospowers.compat.KingdomsCompat.call("tinker.MimicBench", "implantFee", new Class<?>[] {ServerPlayer.class}, null, player);
 		if (paid instanceof Boolean b) {
 			return b;
@@ -528,7 +523,11 @@ public final class RigImplant {
 		return true;
 	}
 
-	/** The item: held on yourself it goes in, used on another player it goes into them (a Tinkerer with the Implant perk). */
+	/**
+	 * The item. Used, it opens your fitting menu ({@code Fitting.openSelf}): a skilled hand puts it in their own chest, or
+	 * the Mad Tinkerer near you does for his fee. Used on another player who holds still (downed, asleep, crawling, sneaking
+	 * or sat), it opens theirs, with you fitting.
+	 */
 	public static final class Implant extends Item {
 		Implant(Item.Properties properties) {
 			super(properties);
@@ -536,70 +535,21 @@ public final class RigImplant {
 
 		@Override
 		public InteractionResult use(Level level, Player player, InteractionHand hand) {
-			if (!(player instanceof ServerPlayer server)) {
-				// (the client holds it too, so letting go early stops it; the server says whether it may go in)
-				player.startUsingItem(hand);
-				return InteractionResult.CONSUME;
+			if (player instanceof ServerPlayer server) {
+				com.jaymospowers.implant.Fitting.openSelf(server);
 			}
-			if (!mayImplant(server)) {
-				server.sendOverlayMessage(Component.translatable("message.jaymospowers.reactor_implant.unskilled"));
-				return InteractionResult.FAIL;
-			}
-			String refused = refusal(server);
-			if (refused != null) {
-				server.sendOverlayMessage(Component.translatable(refused));
-				return InteractionResult.FAIL;
-			}
-			player.startUsingItem(hand);
-			return InteractionResult.CONSUME;
-		}
-
-		@Override
-		public int getUseDuration(ItemStack stack, LivingEntity user) {
-			return IMPLANT_TICKS;
-		}
-
-		@Override
-		public ItemUseAnimation getUseAnimation(ItemStack stack) {
-			return ItemUseAnimation.BRUSH;
-		}
-
-		@Override
-		public void onUseTick(Level level, LivingEntity user, ItemStack stack, int ticksRemaining) {
-			if (level instanceof ServerLevel server && ticksRemaining % 8 == 0) {
-				MagicFx.ring(server, chest(user), user.getLookAngle(), 0.25F + 0.3F * (1.0F - ticksRemaining / (float)IMPLANT_TICKS), RigOcto.FX, 6);
-			}
-		}
-
-		@Override
-		public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity user) {
-			if (user instanceof ServerPlayer player && mayImplant(player) && refusal(player) == null) {
-				implant(player, player, stack);
-			}
-			return stack;
+			return InteractionResult.SUCCESS;
 		}
 
 		@Override
 		public InteractionResult interactLivingEntity(ItemStack stack, Player player, LivingEntity target, InteractionHand hand) {
-			if (!(target instanceof ServerPlayer patient) || !(player instanceof ServerPlayer surgeon)) {
-				return target instanceof Player ? InteractionResult.SUCCESS : InteractionResult.PASS;
+			if (!(target instanceof Player)) {
+				return InteractionResult.PASS;
 			}
-			if (!mayImplant(surgeon)) {
-				surgeon.sendOverlayMessage(Component.translatable("message.jaymospowers.reactor_implant.unskilled"));
-				return InteractionResult.FAIL;
+			if (player instanceof ServerPlayer surgeon && target instanceof ServerPlayer patient) {
+				return com.jaymospowers.implant.Fitting.openOn(surgeon, patient) ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
 			}
-			// they hold still for it (sneaking), or can't stop it (downed)
-			if (!patient.isShiftKeyDown() && !com.jaymospowers.core.wounds.Downed.isDowned(patient)) {
-				surgeon.sendOverlayMessage(Component.translatable("message.jaymospowers.reactor_implant.hold_still", patient.getDisplayName()));
-				return InteractionResult.FAIL;
-			}
-			String refused = refusal(patient);
-			if (refused != null) {
-				surgeon.sendOverlayMessage(Component.translatable(refused + "_other", patient.getDisplayName()));
-				return InteractionResult.FAIL;
-			}
-			implant(surgeon, patient, stack);
-			return InteractionResult.SUCCESS_SERVER;
+			return InteractionResult.SUCCESS;
 		}
 
 		@Override

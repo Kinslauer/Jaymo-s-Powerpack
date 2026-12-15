@@ -31,10 +31,16 @@ import org.jspecify.annotations.Nullable;
  * limb when locked on):
  * <ul>
  * <li><b>High</b> covers the head and shoulders: a blow there is stopped whole and its parry window is longer
- * ({@link #COVERED_PARRY}); a blow at the legs gets past it almost whole ({@link #OPEN_SHARE}).</li>
+ * ({@link #COVERED_PARRY}); a blow at the legs meets only the weapon's own share of it.</li>
  * <li><b>Low</b> covers the legs and hips, and is as weak against the head.</li>
- * <li><b>Middle</b> is the guard as it was: everything at {@link Guard#GUARD_SHARE}, the usual window.</li>
+ * <li><b>Middle</b> covers the trunk and arms, the blows that come from the side.</li>
  * </ul>
+ * Andy (2026-12-13): "They are all still blocked from middle stance". The middle guard used to stop every line at the
+ * weapon's share, so only high and low stances ever mattered. Now every stance is a line of its own: a raised guard
+ * stops a blow on its line whole, and only the weapon's own share of one on any other line, the middle included (a shield
+ * stops every line, and on its own takes no wear and gives back feathers, {@code Guard.shieldMatched}); its parry
+ * window is longer on its line ({@link #COVERED_PARRY}) and shorter off it ({@link #OPEN_PARRY}). The powers' own guards
+ * ({@link #powerShare}, {@link #powerWindow}) keep the middle as it was.
  * Every blow comes on a line ({@link #line}): a player's where they aim, an arrow's where it flies, a mob's as it chose
  * when it wound up ({@link #pick}; its glint shows it, {@code AttackTells}). Mobs aim at the line your stance leaves
  * open more often than not, and a veteran ({@link #veteran}) may show one line and strike on another. The stance also
@@ -44,9 +50,17 @@ import org.jspecify.annotations.Nullable;
 public final class GuardStances {
 	/** The lines, low to high (a stance is one of them too). */
 	public static final int LOW = -1, MID = 0, HIGH = 1;
-	/** Share of a blow on the covered line a guard stops, and on the open line (as against {@link Guard#GUARD_SHARE}). */
+	/**
+	 * Two guard forms past the lines (Andy's Hellish Quart picks, 2026-12-12; the game's ideas only, {@link GuardForms}):
+	 * the long guard, the point held out at the foe's face (the middle line otherwise), and the hanging guard, the hand high
+	 * and the point down (the high line otherwise). {@link #stance} gives the line they stand on, {@link #form} the form.
+	 */
+	public static final int LONG = 2, HANGING = 3;
+	/** The wheel's order, notch by notch: the long guard below the low line, the hanging guard above the high one. */
+	private static final int[] WHEEL = {LONG, LOW, MID, HIGH, HANGING};
+	/** Share of a blow on the covered line a guard stops, and (a power's own guard only, {@link #powerShare}) on the open line. */
 	static final float COVERED_SHARE = 1.0F, OPEN_SHARE = 0.1F;
-	/** Ticks the parry windows grow by against a blow on the covered line, and shrink by against one on the open line. */
+	/** Ticks the parry windows grow by against a blow on the covered line, and shrink by against one on any other line. */
 	static final int COVERED_PARRY = 2, OPEN_PARRY = 2;
 	/** A mob facing a stance aims at the open line this share of the time, at the covered line this share, else the middle. */
 	static final float OPEN_PICK = 0.55F, COVERED_PICK = 0.15F;
@@ -78,20 +92,26 @@ public final class GuardStances {
 	private record Aimed(int line, long until) {
 	}
 
-	/** The line each mob's coming blow is on, while it lasts. */
-	private static final Map<Mob, Aimed> AIMED = new WeakHashMap<>();
+	/** The line each mob's coming blow is on, while it lasts (a Within training dummy's too, which isn't a mob). */
+	private static final Map<LivingEntity, Aimed> AIMED = new WeakHashMap<>();
+	/** Mobs held to one line for every blow ({@link #hold}): a Kingdoms training partner repeating an attack. */
+	private static final Map<Mob, Integer> HELD = new WeakHashMap<>();
 
 	private GuardStances() {
 	}
 
 	static void init() {
+		GuardForms.init();
 		PayloadTypeRegistry.serverboundPlay().register(Step.TYPE, Step.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Step.TYPE, (payload, context) -> set(context.player(), payload.stance()));
 	}
 
-	/** Puts {@code player}'s guard on {@code stance} (clamped to the three). */
+	/** Puts {@code player}'s guard on {@code stance} (clamped to the three lines and the two forms, if the weapon holds them). */
 	public static void set(Player player, int stance) {
-		int to = Mth.clamp(stance, LOW, HIGH);
+		int to = Mth.clamp(stance, LOW, HANGING);
+		if (to > HIGH && !GuardForms.fits(player, to)) {
+			to = to == LONG ? MID : HIGH;
+		}
 		if (to == MID) {
 			player.removeAttached(STANCE);
 		} else {
@@ -100,8 +120,40 @@ public final class GuardStances {
 		if (player instanceof net.minecraft.server.level.ServerPlayer server && com.jaymospowers.boxing.Boxing.boxing(server)) {
 			// (Andy, 2026-12-01: "what if the scrolling changed your boxing stances instead? so the three stances align with
 			// the block stances") a boxer's line brings its style, if they know it; if not, their style guards that line
-			com.jaymospowers.boxing.Boxing.use(server, boxingStyle(to));
+			com.jaymospowers.boxing.Boxing.use(server, boxingStyle(lineOf(to)));
 		}
+	}
+
+	/** The next stance a notch of the wheel takes {@code player}'s guard to from {@code from} ({@code step} up or down), skipping forms the weapon doesn't hold. */
+	public static int stepped(Player player, int from, int step) {
+		int at = 2;
+		for (int i = 0; i < WHEEL.length; i++) {
+			if (WHEEL[i] == from) {
+				at = i;
+			}
+		}
+		for (int i = at + step; i >= 0 && i < WHEEL.length; i += step) {
+			if (WHEEL[i] <= HIGH || GuardForms.fits(player, WHEEL[i])) {
+				return WHEEL[i];
+			}
+		}
+		return from;
+	}
+
+	/** The line a stance or form stands on: the long guard the middle, the hanging guard the high. */
+	public static int lineOf(int stance) {
+		return stance == LONG ? MID : stance == HANGING ? HIGH : Mth.clamp(stance, LOW, HIGH);
+	}
+
+	/** {@code entity}'s guard as held, a form included if the weapon in hand holds it ({@link #LONG}, {@link #HANGING}): {@link #MID} for anyone without one. */
+	public static int form(@Nullable Entity entity) {
+		if (!(entity instanceof Player player)) {
+			return MID;
+		}
+		Integer stance = player.getAttached(STANCE);
+		int form = stance == null ? MID : Mth.clamp(stance, LOW, HANGING);
+		// (a form the weapon in hand doesn't hold stands on its line)
+		return form > HIGH && !GuardForms.fits(player, form) ? lineOf(form) : form;
 	}
 
 	/** The boxing style each line belongs to: the Arrow Slit's gloves at the face high, the Long Guard middle, the Bastion's low arm low. */
@@ -116,7 +168,7 @@ public final class GuardStances {
 			return MID;
 		}
 		Integer stance = player.getAttached(STANCE);
-		return stance == null ? MID : Mth.clamp(stance, LOW, HIGH);
+		return stance == null ? MID : lineOf(stance);
 	}
 
 	/** The line a body part is on: the head high, the legs low, the trunk and arms the middle. */
@@ -155,11 +207,22 @@ public final class GuardStances {
 			aim(mob, line, mob.level().getGameTime() + PICK_HOLD);
 			return line;
 		}
+		if (by instanceof LivingEntity body && direct == by) {
+			// (a body that isn't a mob, a Within training dummy: the line it showed for its blow)
+			Integer aimed = aimed(body);
+			if (aimed != null) {
+				return aimed;
+			}
+		}
 		return MID;
 	}
 
 	/** A line for {@code mob}'s next blow at {@code target}: the line its stance leaves open, most often. */
 	public static int pick(Mob mob, LivingEntity target) {
+		Integer held = HELD.get(mob);
+		if (held != null) {
+			return held;
+		}
 		if (mob.getMainHandItem().isEmpty() && BodyPlan.of(mob) == BodyPlan.QUADRUPED) {
 			return LOW;
 		}
@@ -189,18 +252,36 @@ public final class GuardStances {
 			|| mob.getAttributes().hasAttribute(Attributes.MAX_HEALTH) && mob.getMaxHealth() >= VETERAN_HEALTH);
 	}
 
+	/**
+	 * Every blow of {@code mob}'s comes on {@code line} till {@link #release}, and it doesn't feint: a training partner
+	 * repeating one attack for you to practise stopping. Public for Kingdoms ({@code TrainingPartners}, by reflection).
+	 */
+	public static void hold(Mob mob, int line) {
+		HELD.put(mob, Mth.clamp(line, LOW, HIGH));
+	}
+
+	/** {@code mob}'s blows pick their lines again ({@link #hold}). Public for Kingdoms. */
+	public static void release(Mob mob) {
+		HELD.remove(mob);
+	}
+
+	/** Whether {@code mob} is held to one line ({@link #hold}). */
+	public static boolean held(Mob mob) {
+		return HELD.containsKey(mob);
+	}
+
 	/** {@code mob}'s coming blow is on {@code line} until {@code until} (game time). */
-	public static void aim(Mob mob, int line, long until) {
+	public static void aim(LivingEntity mob, int line, long until) {
 		AIMED.put(mob, new Aimed(Mth.clamp(line, LOW, HIGH), until));
 	}
 
 	/** {@code mob}'s blow has landed (or gone): its line is forgotten. */
-	public static void landed(Mob mob) {
+	public static void landed(LivingEntity mob) {
 		AIMED.remove(mob);
 	}
 
 	/** The line {@code mob}'s blow is on just now, or null. */
-	public static @Nullable Integer aimed(Mob mob) {
+	public static @Nullable Integer aimed(LivingEntity mob) {
 		Aimed aimed = AIMED.get(mob);
 		if (aimed == null) {
 			return null;
@@ -220,28 +301,32 @@ public final class GuardStances {
 		return box.minY + box.getYsize() * at;
 	}
 
-	/** Whether {@code victim}'s guard is up on a line of its own (a weapon or shield guard, not the middle). */
+	/** Whether {@code victim}'s weapon or shield guard is up (on its stance's line, the middle one too). */
 	private static boolean onLine(LivingEntity victim) {
-		return victim instanceof Player player && stance(player) != MID && Guard.raised(player);
+		return victim instanceof Player player && Guard.raised(player);
 	}
 
 	/**
 	 * What {@code victim}'s raised guard stops of {@code damage} (vanilla had it stop {@code blocked}): all of it on the line
-	 * its stance covers, a sliver on the line it leaves open, as before in the middle (from
-	 * {@code LivingEntity.applyItemBlocking}, {@code GuardStanceBlockMixin}).
+	 * its stance covers, a sliver on any other line, whichever stance it is (from {@code LivingEntity.applyItemBlocking},
+	 * {@code GuardStanceBlockMixin}).
 	 */
 	public static float blocked(LivingEntity victim, DamageSource source, float damage, float blocked) {
-		if (blocked <= 0.0F || damage <= 0.0F || !onLine(victim)) {
+		if (blocked > 0.0F && damage > 0.0F && form(victim) == LONG && victim instanceof Player player && Guard.raised(player)
+			&& source.getDirectEntity() instanceof LivingEntity && source.getDirectEntity() == source.getEntity()) {
+			// the long guard: a thrust is turned off the point whole, a cut or a blow gets round it more easily
+			return GuardForms.thrust(source) ? Math.max(blocked, damage * COVERED_SHARE) : Math.min(blocked, damage * GuardForms.LONG_CUT_SHARE);
+		}
+		if (blocked <= 0.0F || damage <= 0.0F || !onLine(victim)
+			// a shield stops every line (Andy, 2026-12-13: "Shields should block all lines"; Guard.shieldMatched)
+			|| ShieldCraft.isShield(victim.getUseItem())) {
 			return blocked;
 		}
-		int stance = stance(victim);
-		int line = line(victim, source);
-		if (line == stance) {
+		if (line(victim, source) == stance(victim)) {
 			return Math.max(blocked, damage * COVERED_SHARE);
 		}
-		if (line == -stance) {
-			return Math.min(blocked, damage * OPEN_SHARE);
-		}
+		// off the stance's line, the middle's too: the weapon's own share, as from anyone in front (Andy, 2026-12-14: "it
+		// should now block damage from everyone in front of you"; a sliver let mobs that aimed off the line hit through it)
 		return blocked;
 	}
 
@@ -283,11 +368,16 @@ public final class GuardStances {
 
 	/** Ticks to take off how long the guard has been up when timing a parry: more on the covered line, fewer on the open. */
 	static int parryShift(LivingEntity victim, DamageSource source) {
+		int form = form(victim);
+		if (form == LONG && victim instanceof Player player && Guard.raised(player)) {
+			return GuardForms.thrust(source) ? COVERED_PARRY : -OPEN_PARRY;
+		}
+		if (form == HANGING && onLine(victim) && line(victim, source) == HIGH) {
+			return COVERED_PARRY + GuardForms.HANGING_PARRY;
+		}
 		if (!onLine(victim)) {
 			return 0;
 		}
-		int stance = stance(victim);
-		int line = line(victim, source);
-		return line == stance ? COVERED_PARRY : line == -stance ? -OPEN_PARRY : 0;
+		return line(victim, source) == stance(victim) ? COVERED_PARRY : -OPEN_PARRY;
 	}
 }

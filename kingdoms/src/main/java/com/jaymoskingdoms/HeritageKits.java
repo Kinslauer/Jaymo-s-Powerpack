@@ -333,7 +333,9 @@ public final class HeritageKits {
 		FERAL_SPRINT(30), WEB_SNARE(25), WIND_BURST(25), HOWL(60), POUNCE(15), FOXFIRE(40), SHED_SKIN(60),
 		GRAVE_CHILL(35), UNDYING_HUNGER(40), CONSCRIPT_THE_DEAD(60), SPECTRAL_PHASE(60), SOUL_HARVEST(30),
 		VERDANT_BLOOM(45), MIRROR_SHIFT(20), PHASE_SHIFT(30), SIRENS_CHARM(45), FAERIE_BARGAIN(45),
-		ARCANE_REFLEX(25), MOONLIT_VEIL(40), BLOOD_FRENZY(60), STORM_BREATH(30), ACID_BREATH(30), HORN_CHARGE(25);
+		ARCANE_REFLEX(25), MOONLIT_VEIL(40), BLOOD_FRENZY(60), STORM_BREATH(30), ACID_BREATH(30), HORN_CHARGE(25),
+		// (Cogtail picks) a Cogtail's parts run past their limit for a few seconds, then run hot (Cogtails)
+		OVERCLOCK(45);
 
 		public final int cooldown;
 
@@ -345,7 +347,11 @@ public final class HeritageKits {
 			return name().toLowerCase(Locale.ROOT);
 		}
 
-		/** Held on left mouse in Jaymo's Powers (or the heritage key's own engulfing), not cast on the heritage key here. */
+		/**
+		 * Held on left mouse in Jaymo's Powers (or the heritage key's own engulfing), not cast on the heritage key here.
+		 * (Andy 2026-12-13) Frostbind, Thunderclap and Sunflare are no longer held: {@link #press} sends them on to the ice
+		 * prison and to Powers' {@code HeritageMoves#cast}. Villagers still don't cast these ({@link #castNpc}).
+		 */
 		public boolean existing() {
 			return this == FROSTBIND || this == THUNDERCLAP || this == SUNFLARE || this == STRETCH || this == ENGULF;
 		}
@@ -367,7 +373,9 @@ public final class HeritageKits {
 		// (Andy's nanite picks B6, Q3) the Swarm's: an iron ingot pressed in mends them; no food or water, minerals for the swarm (Swarms)
 		IRON_MEND, MINERAL_DIET,
 		FIRE_FRAIL, TRIPLE_FIRE, COLD_IRON, SUN_WEAK, SUN_HOLY, SUN_DECAY, HATES_WATER, COLD_BLOODED, BOUND_TO_WATER, LANDBOUND, HEAVY_WATER,
-		WET_GROUNDED, HALF_HEALING, LESS_HEALING, RAVENOUS, HUNGRY, STORM_SCALES;
+		WET_GROUNDED, HALF_HEALING, LESS_HEALING, RAVENOUS, HUNGRY, STORM_SCALES,
+		// (Cogtail picks) fits parts like a skilled Tinkerer and takes more strain (Cogtails); steel that carries lightning
+		TINKER_HANDS, CONDUCTIVE;
 
 		public final Mod[] mods;
 
@@ -461,6 +469,10 @@ public final class HeritageKits {
 		look(HeritageVariants.Variant.SKELETON, Move.CONSCRIPT_THE_DEAD, Perk.ARCHER, Perk.BRITTLE);
 		look(HeritageVariants.Variant.WRAITH, Move.SPECTRAL_PHASE, Perk.GHOSTLY, Perk.SUN_HOLY);
 		look(HeritageVariants.Variant.REAPER, Move.SOUL_HARVEST, Perk.SOUL_TAKER, Perk.HALF_HEALING);
+		// (Cogtail picks) all three of the Frostborn's Cogtail looks: Overclock, a tinker's hands, conductive steel
+		look(HeritageVariants.Variant.COGTAIL_LIGHT, Move.OVERCLOCK, Perk.TINKER_HANDS, Perk.CONDUCTIVE);
+		look(HeritageVariants.Variant.COGTAIL, Move.OVERCLOCK, Perk.TINKER_HANDS, Perk.CONDUCTIVE);
+		look(HeritageVariants.Variant.COGTAIL_FULL, Move.OVERCLOCK, Perk.TINKER_HANDS, Perk.CONDUCTIVE);
 	}
 
 	/** Static attributes the kits touch (each gets a modifier per operation, set or taken off together). */
@@ -679,7 +691,7 @@ public final class HeritageKits {
 			return out;
 		}
 		if (kit.move != Move.NONE) {
-			String how = kit.move == Move.ENGULF ? "engulf" : kit.move == Move.WAR_CRY ? "sneak" : kit.move.existing() ? "hold" : "key";
+			String how = kit.move == Move.ENGULF ? "engulf" : kit.move == Move.WAR_CRY ? "sneak" : kit.move == Move.STRETCH ? "hold" : "key";
 			out.add(Component.translatable("kit.jaymoskingdoms.card.move." + how, Component.translatable("kit.jaymoskingdoms.move." + kit.move.key()),
 				Component.translatable("kit.jaymoskingdoms.move." + kit.move.key() + ".desc")));
 		}
@@ -848,6 +860,10 @@ public final class HeritageKits {
 		}
 		if (kit.has(Perk.ICE_SCALES) && entity.getTicksFrozen() > 0) {
 			entity.setTicksFrozen(0);
+		}
+		if (kit.has(Perk.CONDUCTIVE) && serverTick % Cogtails.SPARK_EVERY == 0 && entity.isInWaterOrRain()) {
+			// (Cogtail picks) rain on the plates spits sparks
+			Cogtails.spark(entity);
 		}
 		if (kit.has(Perk.POISON_PROOF) || kit.has(Perk.UNDEAD_STOMACH)) {
 			entity.removeEffect(MobEffects.POISON);
@@ -1061,6 +1077,10 @@ public final class HeritageKits {
 		if (kit.has(Perk.STORM_SCALES) && source.is(DamageTypeTags.IS_LIGHTNING)) {
 			amount *= STORM_SCALES_TAKEN;
 		}
+		if (kit.has(Perk.CONDUCTIVE) && source.is(DamageTypeTags.IS_LIGHTNING)) {
+			// (Cogtail picks) steel carries it, wet steel more so
+			amount *= target.isInWaterOrRain() ? Cogtails.WET_LIGHTNING_TAKEN : Cogtails.LIGHTNING_TAKEN;
+		}
 		boolean awake = awake(target);
 		if (kit.has(Perk.COLD_IRON) && ironBlow(source)) {
 			// (Patch 3) cold iron burns an awakened Faerie less
@@ -1233,6 +1253,16 @@ public final class HeritageKits {
 			return;
 		}
 		Move move = kit.move;
+		// (Andy 2026-12-13, "Frostbind laser should no longer be on left click hold, only bindable and otherwise. Same with
+		// thunderclap and sunflare") these three are this key's (and the heritage wheel's) now, not left-mouse holds in Powers
+		if (move == Move.FROSTBIND) {
+			FrostPrison.cast(player);
+			return;
+		}
+		if (move == Move.THUNDERCLAP || move == Move.SUNFLARE) {
+			PowersCompat.sprintMove("com.jaymospowers.power.heritage.HeritageMoves", "cast", player);
+			return;
+		}
 		if (move.existing()) {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.kit.held", Component.translatable("kit.jaymoskingdoms.move." + move.key()))
 				.withStyle(ChatFormatting.GRAY), true);
@@ -1274,6 +1304,42 @@ public final class HeritageKits {
 			player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.kit.cast", Component.translatable("kit.jaymoskingdoms.move." + move.key()))
 				.withStyle(ChatFormatting.GOLD), true);
 		}
+	}
+
+	/**
+	 * (Andy 2026-12-13) For the heritage wheel's tile: {@code {ticks left, ticks the wait runs}} on {@code player}'s kit
+	 * move, {@code {0, 0}} when it's ready or has no wait here.
+	 */
+	static int[] wait(ServerPlayer player) {
+		Kit kit = kit(player);
+		if (kit == null || kit.move == Move.NONE || !(player.level() instanceof ServerLevel level)) {
+			return new int[] {0, 0};
+		}
+		long now = level.getGameTime();
+		if (kit.move == Move.FROSTBIND) {
+			Long last = player.getAttached(FrostPrison.LAST);
+			long total = TreeLocks.awakened(player) ? Math.round(FrostPrison.COOLDOWN_TICKS * TreeLocks.AWAKENED_WAIT) : FrostPrison.COOLDOWN_TICKS;
+			long left = last == null || now < last ? 0L : total - (now - last);
+			return left <= 0L ? new int[] {0, 0} : new int[] {(int)left, (int)total};
+		}
+		if (kit.move == Move.THUNDERCLAP || kit.move == Move.SUNFLARE) {
+			int left = PowersCompat.intMove("com.jaymospowers.power.heritage.HeritageMoves", "readyIn", player);
+			return left <= 0 ? new int[] {0, 0}
+				: new int[] {left, Math.max(left, PowersCompat.intMove("com.jaymospowers.power.heritage.HeritageMoves", "readyTotal", player))};
+		}
+		if (kit.move.existing()) {
+			return new int[] {0, 0};
+		}
+		Long ready = READY.get(player.getUUID());
+		boolean awakened = TreeLocks.awakened(player);
+		long total = awakened ? Math.round(kit.move.cooldown * 20L * TreeLocks.AWAKENED_WAIT) : kit.move.cooldown * 20L;
+		if (awakened && kit.move == Move.MESSENGERS_DASH) {
+			total = Math.max(20L, Math.round(total * DASH_AWAKENED_CDR));
+		}
+		if (ready == null || now >= ready || ready - now > kit.move.cooldown * 20L) {
+			return new int[] {0, 0};
+		}
+		return new int[] {(int)(ready - now), (int)Math.max(total, ready - now)};
 	}
 
 	/**
@@ -1848,6 +1914,9 @@ public final class HeritageKits {
 			}
 			case HORN_CHARGE -> {
 				return HornkinBlood.charge(p, level, now, awakened);
+			}
+			case OVERCLOCK -> {
+				return Cogtails.overclock(p, level, now, longer);
 			}
 			default -> {
 				return false;

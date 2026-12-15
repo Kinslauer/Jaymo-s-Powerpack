@@ -12,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * A trade's stations come out of a crafting grid only for those who learned the trade, and a saw cuts only for a sawyer
  * ({@link TreeLocks#mayCraft}): the result stays in its slot, with a line on the action bar. Injected into
- * {@link Slot#mayPickup}, which always exists, and filtered to result slots: The Graveyard overrides {@code mayPickup} on
- * {@link ResultSlot} (calling the Slot one), and vanilla's ResultSlot declares none, so targeting ResultSlot would fail
- * without The Graveyard.
+ * {@link Slot#mayPickup}, which always exists, and filtered to result slots: The Graveyard's {@code CraftingResultSlotMixin}
+ * (graveyard/mixin) adds a {@code mayPickup} to {@link ResultSlot} (calling the Slot one), and vanilla's ResultSlot
+ * declares none.
  */
 @Mixin(Slot.class)
 abstract class TreeLockCraftMixin {

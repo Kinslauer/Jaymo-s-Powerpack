@@ -1,0 +1,49 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "fiery_kendo_hasso_move_pose": {
+   "loop": "hold_on_last_frame",
+   "animation_length": 1.0,
+   "bones": {
+    "torso": {
+     "rotation": [
+      0.0,
+      -5.0,
+      0.0
+     ]
+    },
+    "right_arm": {
+     "rotation": [
+      -74.9959,
+      1.4238,
+      106.5049
+     ],
+     "position": [
+      0.019,
+      -0.0,
+      -0.4358
+     ]
+    },
+    "left_arm": {
+     "rotation": [
+      -32.5931,
+      -0.3739,
+      85.7225
+     ],
+     "position": [
+      -6.262,
+      0.5022,
+      -4.714
+     ]
+    },
+    "right_item": {
+     "rotation": [
+      -9.391,
+      103.5942,
+      0.0
+     ]
+    }
+   }
+  }
+ }
+}

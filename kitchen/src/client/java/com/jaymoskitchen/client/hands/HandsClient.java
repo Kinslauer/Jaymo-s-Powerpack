@@ -24,7 +24,8 @@ import org.jspecify.annotations.Nullable;
  * tells us, see {@link Payloads.HandsSync}), the readout of the one you're at (and, in the world, the searing bar over
  * any pan near, see {@link SearBar}), and the inputs a click can't carry (the
  * angle you point round a pot, whether use is held), sent while you work a running dish. Sneak and scroll over a station
- * picks between the dishes it could make.
+ * picks between the dishes it could make. Also the food drawn on the stations ({@link StationFood}), the recipe book open
+ * beside the crosshair while you sneak at one ({@link RecipeBook}), and the close-up camera while you cook ({@link CookCam}).
  */
 public final class HandsClient {
 	/** A station not heard from for this many ticks is forgotten. */
@@ -68,6 +69,16 @@ public final class HandsClient {
 		ClientTickEvents.END_CLIENT_TICK.register(HandsClient::tick);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosKitchen.id("hands"), HandsHud::draw);
 		LevelRenderEvents.COLLECT_SUBMITS.register(SearBar::render);
+		// the food on every station near, and while the close-up is on, the dot where you aim
+		LevelRenderEvents.COLLECT_SUBMITS.register(StationFood::render);
+		LevelRenderEvents.COLLECT_SUBMITS.register(CookCam::render);
+		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosKitchen.id("recipe_book"), RecipeBook::draw);
+		// the close-up's dot is where you aim, so the crosshair (in the middle of a view that is no longer yours) goes
+		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, old -> (graphics, delta) -> {
+			if (!CookCam.showing()) {
+				old.extractRenderState(graphics, delta);
+			}
+		});
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -86,6 +97,7 @@ public final class HandsClient {
 			return;
 		}
 		HandsInputs.tick(minecraft, player);
+		CookCam.tick(minecraft, player);
 	}
 
 	/** The station block a crosshair at a block is on: a spit is the fire below it. */

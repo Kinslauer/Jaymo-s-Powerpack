@@ -272,6 +272,115 @@ public final class WallSlump {
 		body.settle();
 	}
 
+	/**
+	 * Andy (2026-12-12: "looting seated corpses like this shouldnt make the body jump like it did, they should stay on the
+	 * wall and only move slightly as you first inspect"): a body sat against a wall, gone through where it sits, stirs and
+	 * stays sat. Over {@link Stir#STIR_TICKS} its torso, head and arms slump over a little further ({@link Stir#ROLL})
+	 * toward the side they already lean to, turning about its hips; its hips, legs and hands on the floor stay put. Then
+	 * it rests again. Steered like the slide, so blocks still hold its points.
+	 */
+	public static final class Stir {
+		/** How far it slumps over (radians, about the line out of the wall through its hips). */
+		static final double ROLL = 0.1;
+		/**
+		 * Ticks it takes; then ticks it's left to ease into the turned pose with no speed of its own (only its joints and
+		 * bones at work), so it lies still once it rests again rather than stirring back by itself later.
+		 */
+		static final int STIR_TICKS = 6, EASE_TICKS = 4;
+
+		private final double[] sx, sy, sz, ox, oy, oz;
+		private int tick;
+
+		/** A stir for {@code body}, sat against the wall whose face points along {@code (nx, nz)} (level, length 1). */
+		public Stir(RagdollBody body, double nx, double nz) {
+			RagdollRig rig = body.rig;
+			int n = rig.count;
+			sx = body.x.clone();
+			sy = body.y.clone();
+			sz = body.z.clone();
+			ox = new double[n];
+			oy = new double[n];
+			oz = new double[n];
+			if (!fits(rig)) {
+				return;
+			}
+			double hipX = (body.x[RagdollRig.R_HIP] + body.x[RagdollRig.L_HIP]) * 0.5;
+			double hipY = (body.y[RagdollRig.R_HIP] + body.y[RagdollRig.L_HIP]) * 0.5;
+			double hipZ = (body.z[RagdollRig.R_HIP] + body.z[RagdollRig.L_HIP]) * 0.5;
+			// along the wall, the way its head already leans over (its right, if it sits bolt upright)
+			double tx = -nz, tz = nx;
+			double along = (body.x[RagdollRig.HEAD] - hipX) * tx + (body.z[RagdollRig.HEAD] - hipZ) * tz;
+			double angle = (along < 0.0 ? -1.0 : 1.0) * ROLL;
+			double c = Math.cos(angle), s = Math.sin(angle);
+			for (int i = 0; i < n; i++) {
+				if (i == RagdollRig.R_HAND || i == RagdollRig.L_HAND || body.lost(i) || body.y[i] <= hipY + rig.radius[RagdollRig.R_HIP]) {
+					// (its hips, its legs and its hands on the floor stay where they are)
+					continue;
+				}
+				// turned about the line (nx, 0, nz) through its hips: up toward (tx, 0, tz)
+				double rx = body.x[i] - hipX, ry = body.y[i] - hipY, rz = body.z[i] - hipZ;
+				double dot = rx * nx + rz * nz;
+				double cx = -nz * ry, cy = nz * rx - nx * rz, cz = nx * ry;
+				ox[i] = rx * c + cx * s + nx * dot * (1.0 - c) - rx;
+				oy[i] = ry * c + cy * s - ry;
+				oz[i] = rz * c + cz * s + nz * dot * (1.0 - c) - rz;
+			}
+		}
+
+		/** One tick of the stir: sets {@code body} moving to where it should be at the end of this tick. False once it's done. */
+		public boolean steer(RagdollBody body) {
+			if (tick >= STIR_TICKS + EASE_TICKS) {
+				return false;
+			}
+			tick++;
+			if (tick > STIR_TICKS) {
+				body.stop();
+				body.wake();
+				return true;
+			}
+			float u = (float) tick / STIR_TICKS;
+			float k = u * u * (3.0F - 2.0F * u);
+			RagdollRig rig = body.rig;
+			int n = rig.count;
+			double[] gx = new double[n], gy = new double[n], gz = new double[n];
+			for (int i = 0; i < n; i++) {
+				gx[i] = sx[i] + ox[i] * k;
+				gy[i] = sy[i] + oy[i] * k;
+				gz[i] = sz[i] + oz[i] * k;
+			}
+			// its bones keep their lengths as it turns (what stays put gives nothing)
+			for (int pass = 0; pass < LENGTH_PASSES; pass++) {
+				for (int s = 0; s < rig.stickA.length; s++) {
+					int a = rig.stickA[s], b = rig.stickB[s];
+					double dx = gx[b] - gx[a], dy = gy[b] - gy[a], dz = gz[b] - gz[a];
+					double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+					double wa = moves(a) ? 1.0 : 0.0, wb = moves(b) ? 1.0 : 0.0;
+					if (d > 1.0E-6 && wa + wb > 0.0) {
+						double f = (d - rig.stickLength[s]) / d / (wa + wb);
+						gx[a] += dx * f * wa;
+						gy[a] += dy * f * wa;
+						gz[a] += dz * f * wa;
+						gx[b] -= dx * f * wb;
+						gy[b] -= dy * f * wb;
+						gz[b] -= dz * f * wb;
+					}
+				}
+			}
+			for (int i = 0; i < n; i++) {
+				body.px[i] = body.x[i] - (gx[i] - body.x[i]);
+				body.py[i] = body.y[i] - (gy[i] - body.y[i]);
+				body.pz[i] = body.z[i] - (gz[i] - body.z[i]);
+			}
+			body.wake();
+			return true;
+		}
+
+		/** Whether point {@code i} turns with the stir (not one that stays put). */
+		private boolean moves(int i) {
+			return ox[i] != 0.0 || oy[i] != 0.0 || oz[i] != 0.0;
+		}
+	}
+
 	/** Still sliding down the wall. */
 	public boolean sliding() {
 		return tick < slide;

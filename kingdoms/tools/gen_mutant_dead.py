@@ -3,7 +3,7 @@ have in place of the default zombie blue and cyan").
 
 Mutant Monsters' mutant zombie (a jar we never change; its art is All Rights Reserved, so none of it is used here) wears
 the game's zombie colours, a cyan shirt and blue trousers, which the present's zombies no longer do: they wear our old
-dead skins (gen_old_dead.py, client/OldDeadSkins), villagers dead a very long time, in their land's robes gone to dun,
+dead skins (gen_old_dead.py, client/OldDeadSkins), villagers dead a very long time, in their land's weathered robes,
 torn, the hands and shins down to bone. This draws the mutant in one of those skins: each of its boxes is laid out from
 the matching part of an old dead skin (the head from the head, the chest and the waist from the upper and lower body,
 the upper and lower arms from the sleeve and the forearm, the thighs and shins from the leg), face by face, stretched

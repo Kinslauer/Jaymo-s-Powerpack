@@ -478,6 +478,8 @@ public final class ZFighterCombo {
 			}
 		}
 		int ticks = Math.max(MIN_STEP_TICKS, Math.round((fourth ? CLASH_FOURTH_TICKS : CLASH_BLOW_TICKS) / Math.max(0.1F, rate)));
+		// (the Within: his move by its number, combat.moves.MoveData)
+		com.jaymospowers.combat.moves.MoveData.thrown(player, "zfighter_bare", move);
 		clash.serial = clash.serial + 1 & 0x7FFF;
 		clash.move = move;
 		clash.fourth = fourth;

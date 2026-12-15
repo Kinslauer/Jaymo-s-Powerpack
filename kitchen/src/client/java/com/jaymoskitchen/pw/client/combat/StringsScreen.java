@@ -3,6 +3,7 @@ package com.jaymoskitchen.pw.client.combat;
 import com.jaymoskitchen.KMth;
 import com.jaymoskitchen.pw.client.UiStyle;
 import com.jaymoskitchen.pw.combat.CombatMode;
+import com.jaymoskitchen.pw.combat.Manners;
 import com.jaymoskitchen.pw.combat.StringPicks;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.ArrayList;
@@ -183,8 +184,40 @@ public final class StringsScreen extends Screen {
 			this.hits.add(new Hit(bx, ry, bw, BUTTON_H, () -> step(player, kind, at, now + 1 >= count ? StringPicks.DEFAULT : options.get(now + 1)),
 				() -> step(player, kind, at, now == -1 ? options.get(count - 1) : now == 0 ? StringPicks.DEFAULT : options.get(now - 1))));
 		}
-		UiStyle.wrapped(graphics, this.font, Component.translatable("screen.jaymoskitchen.strings.hint"), x, y + family.blows() * ROW + 4, w, 5,
+		int below = y + family.blows() * ROW;
+		// (Hellish Quart picks) the manner the string is fought in, kept with it (Manners)
+		List<Manners.Manner> manners = Manners.fitting(kind);
+		if (Manners.open(player, kind) && manners.size() > 1) {
+			Manners.Manner chosen = Manners.chosen(player, kind);
+			int at = Math.max(0, manners.indexOf(chosen)), count = manners.size();
+			graphics.text(this.font, Component.translatable("screen.jaymoskitchen.strings.manner"), x, below + 4, UiStyle.TEXT, false);
+			int bx = x + LABEL, bw = w - LABEL;
+			boolean over = UiStyle.over(mouseX, mouseY, bx, below, bw, BUTTON_H);
+			UiStyle.button(graphics, this.font, bx, below, bw, BUTTON_H, chosen.displayName(), UiStyle.ACCENT, over, true);
+			if (over) {
+				UiStyle.tip(graphics, this.font, Component.translatable("manner.jaymoskitchen." + chosen.key() + ".tip"), mouseX, mouseY);
+			}
+			this.hits.add(new Hit(bx, below, bw, BUTTON_H, () -> manner(player, kind, manners.get((at + 1) % count)),
+				() -> manner(player, kind, manners.get(Math.floorMod(at - 1, count)))));
+			below += ROW;
+		}
+		UiStyle.wrapped(graphics, this.font, Component.translatable("screen.jaymoskitchen.strings.hint"), x, below + 4, w, 5,
 			UiStyle.LINE, UiStyle.DIM, false);
+	}
+
+	/** Fights {@code kind}'s string in {@code manner}: shown at once, the server's word follows. */
+	private static void manner(LocalPlayer player, String kind, Manners.Manner manner) {
+		if (!ClientPlayNetworking.canSend(Manners.Pick.TYPE)) {
+			return;
+		}
+		ClientPlayNetworking.send(new Manners.Pick(kind, manner.ordinal()));
+		Map<String, List<Integer>> all = new HashMap<>(player.getAttachedOrElse(StringPicks.PICKS, Map.of()));
+		if (manner == Manners.Manner.PLAIN) {
+			all.remove(Manners.KEY + kind);
+		} else {
+			all.put(Manners.KEY + kind, List.of(manner.ordinal()));
+		}
+		player.setAttached(StringPicks.PICKS, Map.copyOf(all));
 	}
 
 	/** Puts {@code attack} at {@code place} of {@code kind}'s string: shown at once, the server's word follows. */

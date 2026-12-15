@@ -75,6 +75,9 @@ final class CorpseRagdoll {
 	/** Sliding down a wall it was flung into, then sitting against it: the slide, and the wall's face (null: not propped). */
 	private @org.jspecify.annotations.Nullable WallSlump slump;
 	private @org.jspecify.annotations.Nullable Direction propped;
+	/** Sat against a wall and gone through where it sits: the stir under way ({@link WallSlump.Stir}), and whether it's had its one. */
+	private WallSlump.@org.jspecify.annotations.Nullable Stir stir;
+	private boolean stirred;
 
 	CorpseRagdoll(CorpseEntity corpse, RagdollBody body) {
 		this(corpse, body, null);
@@ -147,6 +150,7 @@ final class CorpseRagdoll {
 		}
 		boolean keeling = keel != null && keel.steer(body);
 		boolean sliding = slump != null && slump.steer(body);
+		boolean stirring = stir != null && propped != null && stir.steer(body);
 		double[] before = body.speed();
 		// keeling over or sliding down a wall, it's steered where it goes (gravity is in the move), only held off the
 		// ground and out of walls; sat against a wall, it rests there (the friction holding it up isn't in the physics)
@@ -156,7 +160,13 @@ final class CorpseRagdoll {
 			// sat down: still from here (asleep at once: held off the floor by nothing, it never feels it under it)
 			slump = null;
 			body.settle();
-		} else if (propped != null && slump == null && !body.asleep() && fastest(body) > SLUMP_TIP) {
+		} else if (stir != null && !stirring) {
+			// stirred where it sits: still again
+			stir = null;
+			if (propped != null) {
+				body.settle();
+			}
+		} else if (propped != null && slump == null && stir == null && !body.asleep() && fastest(body) > SLUMP_TIP) {
 			// kicked over (someone walked into it)
 			unprop();
 		}
@@ -236,7 +246,7 @@ final class CorpseRagdoll {
 	/** Whether the budget may settle it: moving free, not held, pinned, keeling over or sliding down a wall. */
 	boolean settleable(net.minecraft.server.level.ServerLevel level) {
 		return !corpse.isRemoved() && corpse.level() == level && !body.asleep() && !body.gripped() && !body.pinned() && keel == null
-			&& slump == null;
+			&& slump == null && stir == null;
 	}
 
 	/** Over the budget: it stops where it is and sleeps until something moves it. */
@@ -267,7 +277,26 @@ final class CorpseRagdoll {
 	/** It falls free of the wall, from wherever it is now. */
 	private void unprop() {
 		slump = null;
+		stir = null;
 		propped = null;
+	}
+
+	/**
+	 * Gone through by someone (its loot screen opened, something taken off it, an arrow pulled out) while it sits against a
+	 * wall: it stays sat (Andy, 2026-12-12: "they should stay on the wall and only move slightly as you first inspect").
+	 * The first time it stirs a little where it sits ({@link WallSlump.Stir}); after that it isn't moved. Sliding down the
+	 * wall still, it goes on sliding. False if it isn't sat against a wall (then it's jolted or twitched as any body is).
+	 */
+	boolean rummagedSitting() {
+		if (propped == null) {
+			return false;
+		}
+		if (slump == null && !stirred) {
+			stirred = true;
+			stir = new WallSlump.Stir(body, propped.getStepX(), propped.getStepZ());
+			body.wake();
+		}
+		return true;
 	}
 
 	/** The fastest any of its points is moving (blocks a tick). */

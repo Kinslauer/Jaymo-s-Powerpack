@@ -68,6 +68,13 @@ public final class Slide {
 	public static final float EXHAUSTION = 0.3F;
 	/** (0.18.85) A plain sprint this recent (ticks) still counts for a slide (Sneak stops the sprint while it's held). */
 	public static final int SPRINT_GRACE_TICKS = 8;
+	/**
+	 * The landing slide (Andy's movement picks, 2026-12-14): Sneak held as you come down, moving fast enough, and you
+	 * land in a slide at your speed ({@code FreerunClient}). Held this many ticks in the air first; at least this fast
+	 * (blocks a tick); and the server takes it as a run this long (ticks) after a bullet jump.
+	 */
+	public static final int LANDING_HOLD_TICKS = 2, LANDING_WINDOW = 80;
+	public static final double LANDING_MIN_SPEED = 0.22;
 	/** Server: a slide not reported over ends this long past its length (ticks). */
 	static final int SLACK_TICKS = 10;
 	/** Slide tackle: the speed (blocks/tick) the slide must still have to knock anything over, how far ahead of the body a mob counts as hit (blocks), and how hard it is shoved. */
@@ -145,7 +152,9 @@ public final class Slide {
 		Long sprinted = SPRINTED.get(player.getUUID());
 		boolean running = FastRun.active(player) || player.isSprinting()
 			|| sprinted != null && player.level().getGameTime() - sprinted <= SPRINT_GRACE_TICKS
-			|| com.jaymospowers.freerun.moves.Breach.recent(player, com.jaymospowers.freerun.moves.Breach.SLIDE_WINDOW);
+			|| com.jaymospowers.freerun.moves.Breach.recent(player, com.jaymospowers.freerun.moves.Breach.SLIDE_WINDOW)
+			// (Andy's movement picks: the landing slide out of a bullet jump counts as a run)
+			|| com.jaymospowers.freerun.moves.BulletJump.recent(player, LANDING_WINDOW);
 		// (0.21.36) no Sneak check: the client keeps the Sneak bit off through the 1.5 s hold so the run goes on
 		return running && player.onGround() && Freerun.canMove(player) && !sliding(player)
 			&& !justEnded(player, COOLDOWN - 1);

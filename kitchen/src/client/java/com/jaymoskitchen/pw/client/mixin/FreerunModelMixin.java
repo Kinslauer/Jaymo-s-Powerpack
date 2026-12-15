@@ -15,6 +15,8 @@ abstract class FreerunModelMixin {
 	@Inject(method = "prepareModel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/Model;setupAnim(Ljava/lang/Object;)V",
 		shift = At.Shift.AFTER))
 	private void jaymoskitchen$freerunPoses(ModelFeatureRenderer.Submit<?> submit, CallbackInfo ci) {
+		// a swing with the other foot leading: its legs swapped, before anything poses over them (see LeadFoot)
+		com.jaymoskitchen.pw.client.combat.LeadFoot.applyModel(submit.model(), submit.state());
 		com.jaymoskitchen.pw.client.freerun.BalancePose.applyModel(submit.model(), submit.state());
 		com.jaymoskitchen.pw.client.freerun.RunPose.applyModel(submit.model(), submit.state());
 		com.jaymoskitchen.pw.client.freerun.UpRunPose.applyModel(submit.model(), submit.state());

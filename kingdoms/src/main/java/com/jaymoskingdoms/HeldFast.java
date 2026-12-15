@@ -35,7 +35,9 @@ import java.util.WeakHashMap;
  * rooted and its blows don't land. Players and everyone else alike.
  * <ul>
  * <li><b>Held</b>: a Hold spell, a ghoul-like claw, a spider's venom, a stiffening venom. Every melee blow on a held body
- * lands as a crit, and a Grit save ({@link Saves.Kind#HOLD}) every {@link #SAVE_EVERY} ticks may break it.</li>
+ * lands as a crit, and a Grit save ({@link Saves.Kind#HOLD}) every {@link #SAVE_EVERY} ticks may break it. A held player
+ * can also struggle ({@link Struggles}): {@link #HEAVES_MOST} heaves break it, fewer with more Grit, down to
+ * {@link #HEAVES_LEAST}.</li>
  * <li><b>Startled</b> ({@link Surprise}): a heartbeat of stillness. No crit, no save; it just passes.</li>
  * <li><b>Asleep</b> (a sleep draught, {@link Poisons}): out cold until it wears off or they are hurt. The first blow is a crit.</li>
  * </ul>
@@ -44,6 +46,8 @@ import java.util.WeakHashMap;
 public final class HeldFast {
 	/** A held body's save comes round this often (ticks). */
 	static final int SAVE_EVERY = 60;
+	/** Heaves that break a hold for a player with no Grit, and for one at the top. */
+	static final int HEAVES_MOST = 20, HEAVES_LEAST = 10;
 	/** A melee blow lands as a crit: this many times harder. */
 	static final float CRIT = 1.5F;
 	/** A claw (the paralysing claws tag) holds the one it rakes this often, for this long (ticks). */
@@ -66,6 +70,7 @@ public final class HeldFast {
 	private static final class Hold {
 		Kind kind;
 		long until, nextSave;
+		final Struggles.Tear tear = new Struggles.Tear();
 
 		Hold(Kind kind, long until, long nextSave) {
 			this.kind = kind;
@@ -98,6 +103,7 @@ public final class HeldFast {
 		UseItemCallback.EVENT.register((player, world, hand) -> locked(player) ? InteractionResult.FAIL : InteractionResult.PASS);
 		PlayerBlockBreakEvents.BEFORE.register((world, player, pos, state, be) -> !locked(player));
 		UpperHand.add((attacker, target) -> locked(target) ? 1 : 0);
+		Struggles.add(HeldFast::heave);
 		// a ghoul-like claw, a spider's venom: sometimes a bite or a rake holds the one it lands on
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> {
 			if (!(source.getEntity() instanceof Mob attacker) || source.getDirectEntity() != attacker || !victim.isAlive() || taken <= 0.0F || victim == attacker) {
@@ -173,12 +179,47 @@ public final class HeldFast {
 		}
 		HOLDS.put(who, new Hold(kind, now + ticks, now + SAVE_EVERY));
 		stand(who);
+		if (who instanceof Player player) {
+			if (kind == Kind.HELD) {
+				Struggles.show(player, Struggles.Kind.HELD, 0, needed(player));
+			} else {
+				Struggles.hide(player, Struggles.Kind.HELD);
+			}
+		}
 		return true;
 	}
 
 	/** Lets {@code who} go (a save, a cure, a blow that woke them). */
 	public static void release(LivingEntity who) {
 		HOLDS.remove(who);
+		if (who instanceof Player player) {
+			Struggles.hide(player, Struggles.Kind.HELD);
+		}
+	}
+
+	/** Heaves for {@code player} to break a hold. */
+	static int needed(Player player) {
+		return Struggles.needed(player, Saves.Kind.HOLD, HEAVES_MOST, HEAVES_LEAST);
+	}
+
+	/** {@code player} strains against a hold (not a startle or a sleep); false if nothing holds them. */
+	private static boolean heave(ServerPlayer player, long now) {
+		Hold h = HOLDS.get(player);
+		if (h == null || h.kind != Kind.HELD || now >= h.until || !(player.level() instanceof ServerLevel level)) {
+			return false;
+		}
+		h.tear.heave(now);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.4F,
+			0.8F + player.getRandom().nextFloat() * 0.3F);
+		if (h.tear.heaves >= needed(player)) {
+			HOLDS.remove(player);
+			Struggles.hide(player, Struggles.Kind.HELD);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 1.5F);
+			level.sendParticles(ParticleTypes.CLOUD, player.getX(), player.getY(0.5), player.getZ(), 6, 0.3, 0.4, 0.3, 0.02);
+		} else {
+			Struggles.show(player, Struggles.Kind.HELD, h.tear.heaves, needed(player));
+		}
+		return true;
 	}
 
 	/** A body rooted to its spot: no walking, no sprint, no path. */
@@ -204,17 +245,29 @@ public final class HeldFast {
 			Hold h = e.getValue();
 			if (who == null || !who.isAlive() || who.isRemoved() || !(who.level() instanceof ServerLevel level)) {
 				HOLDS.remove(who);
+				if (who instanceof Player player) {
+					Struggles.hide(player, Struggles.Kind.HELD);
+				}
 				continue;
 			}
 			long now = level.getGameTime();
 			if (now >= h.until) {
 				HOLDS.remove(who);
+				if (who instanceof Player player) {
+					Struggles.hide(player, Struggles.Kind.HELD);
+				}
 				continue;
+			}
+			if (h.kind == Kind.HELD && who instanceof Player player && h.tear.slip(now)) {
+				Struggles.show(player, Struggles.Kind.HELD, h.tear.heaves, needed(player));
 			}
 			if (h.kind == Kind.HELD && now >= h.nextSave) {
 				h.nextSave = now + SAVE_EVERY;
 				if (Saves.resist(who, Saves.Kind.HOLD)) {
 					HOLDS.remove(who);
+					if (who instanceof Player player) {
+						Struggles.hide(player, Struggles.Kind.HELD);
+					}
 					level.playSound(null, who.getX(), who.getY(), who.getZ(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 1.5F);
 					level.sendParticles(ParticleTypes.CLOUD, who.getX(), who.getY(0.5), who.getZ(), 6, 0.3, 0.4, 0.3, 0.02);
 					continue;

@@ -173,6 +173,10 @@ public final class MobCombat {
 	 * after a wasted one no parry window). No two feints within {@link #FEINT_GAP} ticks; never a red swing.
 	 */
 	static final float FEINT_CHANCE = 0.25F;
+	/** (FightSkill) The share of blows out of a bind a trained fighter or better throws as the bind's technique. */
+	static final float BIND_SHARE = 0.5F;
+	/** A technique's share of its swing before the blow (Powers' {@code BetterCombatClash} technique peak). */
+	static final float BIND_UPSWING = 0.4F;
 	static final int FEINT_LEAD = 3, FEINT_GAP = 80;
 	/** The animation name a {@link MobSwing} carries to stop the one playing (a feint drawn back). */
 	public static final String STOP_ANIMATION = "!stop";
@@ -217,6 +221,8 @@ public final class MobCombat {
 		boolean offHand;
 		/** A feint ({@link #FEINT_CHANCE}): at this game time the swing is drawn back unlanded (-1 none), and when the last was. */
 		long feintAt = -1, lastFeint = -1000;
+		/** (Hellish Quart picks) The side the last feint stepped to (1 left, -1 right, 0 none): the next swing steps in on the other. */
+		int feintStep;
 	}
 
 	private static final Map<Mob, Swing> SWINGS = new WeakHashMap<>();
@@ -342,7 +348,9 @@ public final class MobCombat {
 		if (now < swing.endsAt + RECOVERY_TICKS || swing.hitAt >= 0 || !Blows.charged(mob, now - swing.lastSwing)) {
 			return;
 		}
-		if (now - swing.endsAt > COMBO_RESET_TICKS) {
+		// (a training partner repeating one attack: the same move each time, TrainingPartners)
+		boolean repeating = TrainingPartners.repeating(mob);
+		if (now - swing.endsAt > COMBO_RESET_TICKS || repeating) {
 			swing.combo = 0;
 		}
 		Move move = pick(mob, moves, swing.combo);
@@ -350,7 +358,7 @@ public final class MobCombat {
 		if (gap(mob, target) > reach * START_REACH_SHARE || !mob.getSensing().hasLineOfSight(target)) {
 			return;
 		}
-		start(level, mob, target, moves, move, red(mob, moves, move), swing, now, offHand);
+		start(level, mob, target, moves, move, !repeating && red(mob, moves, move), swing, now, offHand);
 		// (ml-crit) a heavy weapon's blow may be timed to fall from a jump
 		Blows.plan(mob, target, swing.hitAt, now);
 	}
@@ -361,6 +369,32 @@ public final class MobCombat {
 	 */
 	private static void start(ServerLevel level, Mob mob, LivingEntity target, Moves moves, Move move, boolean red, Swing swing, long now, boolean offHand) {
 		int length = swingTicks(mob);
+		// (FightSkill) a fighter who knows its weapon answers a bind with the manuals' technique (Powers' Bind), drawn
+		// whole-body and landing a little harder: trained and up, half the time
+		String technique = !red && FightSkill.atLeast(mob, FightSkill.TRAINED) && mob.getRandom().nextFloat() < BIND_SHARE
+			? PowersCompat.bindTechnique(mob) : null;
+		if (technique != null) {
+			move = new Move(move.shape(), move.angle(), move.damage() * PowersCompat.bindBonus(), move.reachScale(), BIND_UPSWING,
+				move.movement(), JaymosKingdoms.MOD_ID + ":" + technique, move.sound(), move.volume(), move.pitch(), move.pitchSpread(),
+				move.needsShield(), move.needsEmptyOffhand());
+			offHand = false;
+		}
+		boolean both = NpcGrip.twoHanded(mob), one = !both && NpcGrip.oneHanded(mob);
+		if (!offHand && (both || one)) {
+			// (FightSkill) a master in the other grip: a one-hander in both hands swings slower and harder, a great weapon in one
+			// hand quicker and lighter, as a player's grip (Powers' Grip)
+			length = Math.max(MIN_SWING_TICKS, Math.round(length * (both ? NpcGrip.TWO_PACE : NpcGrip.ONE_PACE)));
+			move = new Move(move.shape(), move.angle(), move.damage() * (both ? NpcGrip.TWO_DAMAGE : NpcGrip.ONE_DAMAGE), move.reachScale(), move.upswing(),
+				move.movement(), move.animation(), move.sound(), move.volume(), move.pitch(), move.pitchSpread(), move.needsShield(),
+				move.needsEmptyOffhand());
+		}
+		if (swing.feintStep != 0) {
+			// (Hellish Quart picks) the feint step: after stepping aside with the feint, in on the other side with the real blow
+			if (now < swing.quickUntil) {
+				feintStep(mob, target, -swing.feintStep, true);
+			}
+			swing.feintStep = 0;
+		}
 		if (now < swing.quickUntil) {
 			// (Duellists) a punishing swing comes quicker
 			length = Math.max(MIN_SWING_TICKS, (int) Math.round(length * QUICK_SWING));
@@ -378,7 +412,7 @@ public final class MobCombat {
 		swing.hitAt = now + Math.min(upswing, length - 1);
 		swing.feintAt = -1;
 		if (!red && target instanceof Player && swing.hitAt - now > FEINT_LEAD + 1 && now - swing.lastFeint > FEINT_GAP
-			&& WeaponForms.experienced(mob) && mob.getRandom().nextFloat() < FEINT_CHANCE) {
+			&& mob.getRandom().nextFloat() < (FightStances.person(mob) ? FightSkill.feintChance(mob) : WeaponForms.experienced(mob) ? FEINT_CHANCE : 0.0F)) {
 			swing.feintAt = swing.hitAt - FEINT_LEAD;
 		}
 		redTell(level, mob, target, red, swing, now);
@@ -459,7 +493,9 @@ public final class MobCombat {
 		if (now < swing.endsAt + RECOVERY_TICKS || swing.hitAt >= 0 || !Blows.charged(mob, now - swing.lastSwing)) {
 			return;
 		}
-		if (now - swing.endsAt > COMBO_RESET_TICKS) {
+		// (a training partner repeating one attack: the same blow each time, never red, TrainingPartners)
+		boolean repeating = TrainingPartners.repeating(mob);
+		if (now - swing.endsAt > COMBO_RESET_TICKS || repeating) {
 			swing.combo = 0;
 		}
 		// (0.7.577) only at a foe in reach and sight, as a Better Combat swing starts (attackTick): MCA's melee task asks
@@ -468,7 +504,7 @@ public final class MobCombat {
 		if (gap(mob, target) > BASE_REACH * START_REACH_SHARE && !mob.isWithinMeleeAttackRange(target) || !mob.getSensing().hasLineOfSight(target)) {
 			return;
 		}
-		boolean red = (plainHeavy(mob) || FoeLore.reading(mob)) && mob.getRandom().nextFloat() < redChance(mob);
+		boolean red = !repeating && (plainHeavy(mob) || FoeLore.reading(mob)) && mob.getRandom().nextFloat() < redChance(mob);
 		int length = swingTicks(mob);
 		if (red && !small(target)) {
 			length = redLength(length, PLAIN_UPSWING, mob);
@@ -724,8 +760,14 @@ public final class MobCombat {
 		if (usable.isEmpty()) {
 			usable = moves.attacks();
 		}
-		// (0.7.30) only the experienced know the whole combo; the rest swing one or two plain blows
-		if (!WeaponForms.experienced(mob)) {
+		// (0.7.30) only the experienced know the whole combo; (FightSkill) a person's step sets how much of it: two blows green,
+		// three trained, the whole combo from veteran up
+		if (FightStances.person(mob)) {
+			int length = FightSkill.comboLength(mob);
+			if (length > 0) {
+				usable = WeaponForms.basic(usable, Move::animation, length);
+			}
+		} else if (!WeaponForms.experienced(mob)) {
 			usable = WeaponForms.basic(usable, Move::animation);
 		}
 		return usable;
@@ -779,6 +821,9 @@ public final class MobCombat {
 		return eye.distanceTo(new Vec3(x, y, z));
 	}
 
+	/** A swing this many ticks or fewer from landing as its fighter is killed still lands (an afterblow). */
+	static final int AFTERBLOW_TICKS = 6;
+
 	private static void tick(MinecraftServer server) {
 		if (SWINGS.isEmpty()) {
 			return;
@@ -792,6 +837,12 @@ public final class MobCombat {
 			long now = level.getGameTime();
 			if (!mob.isAlive() || mob.isRemoved()) {
 				SWINGS.remove(mob);
+				// (Andy's Hellish Quart pick, 2026-12-12: afterblows for everyone) killed with the blow already falling, it
+				// lands all the same, so both can fall
+				if (!mob.isRemoved() && swing.hitAt >= now && swing.hitAt - now <= AFTERBLOW_TICKS
+					&& swing.target != null && swing.target.isAlive()) {
+					plainStrike(level, mob, swing.target, swing.red, swing.offHand);
+				}
 				continue;
 			}
 			if (swing.tellAt >= 0 && now >= swing.tellAt) {
@@ -825,6 +876,28 @@ public final class MobCombat {
 		}
 	}
 
+	/** (Hellish Quart picks) How hard a feint steps aside, and the real blow after it steps in on the other side (blocks a tick). */
+	static final double FEINT_STEP_ASIDE = 0.32, FEINT_STEP_IN = 0.36;
+	/** (Hellish Quart picks) How much of the step in goes to the side (the rest toward the foe). */
+	static final double FEINT_STEP_ACROSS = 0.6;
+
+	/**
+	 * (Hellish Quart picks) {@code mob} steps off its feet, {@code side} 1 to its left and -1 to its right: only aside, or
+	 * ({@code in}) in toward {@code foe} as well.
+	 */
+	private static void feintStep(Mob mob, LivingEntity foe, int side, boolean in) {
+		if (!mob.onGround() || mob.isInWater() || mob.isPassenger()) {
+			return;
+		}
+		Vec3 to = new Vec3(foe.getX() - mob.getX(), 0.0, foe.getZ() - mob.getZ());
+		to = to.lengthSqr() < 1.0E-4 ? Vec3.directionFromRotation(0.0F, mob.getYRot()) : to.normalize();
+		Vec3 left = new Vec3(to.z, 0.0, -to.x);
+		Vec3 way = in ? to.scale(1.0 - FEINT_STEP_ACROSS).add(left.scale(side * FEINT_STEP_ACROSS)) : left.scale(side);
+		way = way.normalize().scale(in ? FEINT_STEP_IN : FEINT_STEP_ASIDE);
+		mob.push(way.x, 0.0, way.z);
+		mob.needsSync = true;
+	}
+
 	/** {@code mob}'s swing is drawn back unlanded ({@link #FEINT_CHANCE}), and the next comes at once, quicker. */
 	private static void feint(Mob mob, Swing swing, long now) {
 		PowersCompat.fieryGroundedEnd(mob);
@@ -835,6 +908,12 @@ public final class MobCombat {
 		// (charged at once: the feint spent none of the weapon's swing)
 		swing.lastSwing = now - Blows.fullCharge(mob);
 		swing.quickUntil = now + QUICK_WINDOW;
+		// (Hellish Quart picks) the feint step: it steps aside with the feint, and in on the other side with the real blow
+		LivingEntity foe = swing.target != null ? swing.target : mob.getTarget();
+		swing.feintStep = foe == null ? 0 : mob.getRandom().nextBoolean() ? 1 : -1;
+		if (foe != null) {
+			feintStep(mob, foe, swing.feintStep, false);
+		}
 		AttributeInstance speed = mob.getAttribute(Attributes.MOVEMENT_SPEED);
 		if (speed != null) {
 			speed.removeModifier(SWING_SLOW);
@@ -968,6 +1047,15 @@ public final class MobCombat {
 	public static boolean swinging(Mob mob) {
 		Swing swing = SWINGS.get(mob);
 		return swing != null && mob.level().getGameTime() < swing.endsAt;
+	}
+
+	/**
+	 * Whether this mob is winding up a red (heavy) swing that hasn't landed yet. A player's heavy blow that lands now
+	 * interrupts it, and that floors the mob as a ragdoll (Powers' ComboClashCompat, Kitchen's CombatMode).
+	 */
+	public static boolean redWindingUp(Mob mob) {
+		Swing swing = SWINGS.get(mob);
+		return swing != null && swing.red && swing.hitAt >= 0 && mob.level().getGameTime() < swing.hitAt;
 	}
 
 	/** (0.7.105) Whether this mob's blow is about to land: wound up, landing within {@code ticks} ({@link BladeClash}). */

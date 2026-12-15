@@ -71,6 +71,38 @@ public final class RagdollNet {
 		}
 	}
 
+	/**
+	 * Client → server: the sender, knocked down, picked how they get up ({@link GetUp#choose}): a ground option, and its way
+	 * (a Minecraft yaw: where a roll goes, where a kick or the guard faces).
+	 */
+	public record Choose(int option, float way) implements CustomPacketPayload {
+		public static final Type<Choose> TYPE = new Type<>(JaymosKitchen.id("rise_choice"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, Choose> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> {
+				buf.writeVarInt(p.option);
+				buf.writeFloat(p.way);
+			},
+			buf -> new Choose(buf.readVarInt(), buf.readFloat()));
+
+		@Override
+		public Type<Choose> type() {
+			return TYPE;
+		}
+	}
+
+	/** Client → server: the sender, staying down, kicked out from the floor the way {@code way} ({@link RiseMoves#floorKick}). */
+	public record FloorKick(float way) implements CustomPacketPayload {
+		public static final Type<FloorKick> TYPE = new Type<>(JaymosKitchen.id("floor_kick"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, FloorKick> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> buf.writeFloat(p.way),
+			buf -> new FloorKick(buf.readFloat()));
+
+		@Override
+		public Type<FloorKick> type() {
+			return TYPE;
+		}
+	}
+
 	/** Server → client: something knocked you limp, flinging you this fast (blocks a tick). */
 	public record Knock(float vx, float vy, float vz) implements CustomPacketPayload {
 		public static final Type<Knock> TYPE = new Type<>(JaymosKitchen.id("knock_limp"));
@@ -124,6 +156,8 @@ public final class RagdollNet {
 		PayloadTypeRegistry.serverboundPlay().register(LimpPose.TYPE, LimpPose.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Limp.TYPE, Limp.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Hurry.TYPE, Hurry.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(Choose.TYPE, Choose.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(FloorKick.TYPE, FloorKick.CODEC);
 		LearnedRigs.registerPayloads();
 	}
 

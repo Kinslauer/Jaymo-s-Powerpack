@@ -1,0 +1,46 @@
+{
+ "title": "Ability: Xenoform: Slipfin",
+ "kind": "ability",
+ "power": "xenoform:slipfin",
+ "moves": [
+  {
+   "name": "Bubble Jet",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Slipfin.java",
+   "place": "landed"
+  },
+  {
+   "name": "Slip",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "ducking",
+    "sidestep"
+   ],
+   "hits": [
+    "trip"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Slipfin.java",
+   "place": "landed"
+  },
+  {
+   "name": "Dart",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Slipfin.java",
+   "place": "landed"
+  }
+ ]
+}

@@ -133,6 +133,11 @@ public final class LockOnClient {
 	public static java.util.function.BooleanSupplier downedHails = () -> false, hailWheelUp = () -> false;
 	/** Where the social lock's dot was last drawn on the screen (gui pixels), or -1 when it wasn't (Kingdoms puts its words beside it). */
 	public static int dotX = -1, dotY = -1;
+	/**
+	 * Where the lock's mark was last drawn on the screen (gui pixels), whatever it looks like, or -1 when it wasn't (the one
+	 * locked behind the camera, or no lock): the incoming-blow cue forms its arrow round it ({@code IncomingBlowsClient}).
+	 */
+	public static int markX = -1, markY = -1;
 
 	private static KeyMapping key;
 	private static int locked = -1;
@@ -489,6 +494,8 @@ public final class LockOnClient {
 		LocalPlayer player = minecraft.player;
 		dotX = -1;
 		dotY = -1;
+		markX = -1;
+		markY = -1;
 		if (target == null || player == null) {
 			return;
 		}
@@ -509,6 +516,8 @@ public final class LockOnClient {
 		double tan = Math.tan(Math.toRadians(camera.getFov()) / 2.0);
 		int sx = (int)(w / 2.0 * (1.0 - x / z / (tan * w / h)));
 		int sy = (int)(h / 2.0 * (1.0 - y / z / tan));
+		markX = sx;
+		markY = sy;
 		// Andy (Vanilla+, 2026-12-10: "remove the torso label on the lockon? since theres no hails it can just use the dot"):
 		// every lock is the one small dot, on the region aimed at; no bracket and no region name
 		graphics.fill(sx - DOT - 1, sy - DOT - 1, sx + DOT + 2, sy + DOT + 2, DOT_EDGE);

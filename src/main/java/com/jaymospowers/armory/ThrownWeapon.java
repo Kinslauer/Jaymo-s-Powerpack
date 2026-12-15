@@ -47,6 +47,8 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 	/** A blade hurled by {@code BladeThrow}: what it deals (negative: this weapon's own thrown damage), whether it flies back to the hand, and how long it has flown. */
 	private float hurled = -1.0F;
 	private boolean comesBack;
+	/** It comes back through a rift rather than flying the whole way (an Arsenal's relic or pinned weapon, {@code ArsenalClose}), and whether it has. */
+	private boolean riftHome, rifted;
 	/** How hard it was thrown ({@link ThrowPower}): times its own thrown damage (a hurled blade's damage has it already). */
 	private float power = 1.0F;
 	private int flown;
@@ -118,6 +120,36 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 	public void hurled(float damage, boolean comesBack) {
 		this.hurled = damage;
 		this.comesBack = comesBack || returning(this.getItem());
+	}
+
+	/** It comes back to its thrower, and through a rift: once it has struck, stuck or flown its length it is at the hand at once. */
+	public void riftHome() {
+		this.comesBack = true;
+		this.riftHome = true;
+	}
+
+	/** Whether it comes back to its thrower's hand. */
+	public boolean comesBack() {
+		return this.comesBack;
+	}
+
+	/**
+	 * It is called home now, wherever it is (an Arsenal's relic or pinned weapon summoned back, {@code ArsenalClose}): a rift
+	 * opens where it is and one at {@code owner}'s hand, and it is in that hand (or their pack) at once.
+	 */
+	public void summonHome(Player owner) {
+		if (!(this.level() instanceof ServerLevel level) || owner.level() != level) {
+			return;
+		}
+		Vec3 hand = owner.getEyePosition().add(0.0, -0.3, 0.0);
+		com.jaymospowers.power.arsenal.ArsenalBlinks.rifts(level, owner, this.position(), hand, com.jaymospowers.power.arsenal.ArsenalVoid.isVoid(owner));
+		this.grinding = -1;
+		this.comesBack = true;
+		this.rifted = true;
+		this.dealtDamage = true;
+		this.setNoPhysics(true);
+		this.setPos(hand.x, hand.y, hand.z);
+		this.flyHome();
 	}
 
 	/**
@@ -197,6 +229,13 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 		}
 		this.dealtDamage = true;
 		this.setNoPhysics(true);
+		if (this.riftHome && !this.rifted && this.level() instanceof ServerLevel level) {
+			// home through a rift: one opens where it is, one at the hand
+			this.rifted = true;
+			Vec3 hand = owner.getEyePosition().add(0.0, -0.3, 0.0);
+			com.jaymospowers.power.arsenal.ArsenalBlinks.rifts(level, owner, this.position(), hand, com.jaymospowers.power.arsenal.ArsenalVoid.isVoid(owner));
+			this.setPos(hand.x, hand.y, hand.z);
+		}
 		Vec3 to = owner.getEyePosition().add(0.0, -0.3, 0.0).subtract(this.position());
 		if (to.length() < RETURN_CATCH) {
 			ItemStack blade = this.getPickupItemStackOrigin().copy();
@@ -433,6 +472,7 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 		this.dealtDamage = input.getBooleanOr("DealtDamage", false);
 		this.hurled = input.getFloatOr("Hurled", -1.0F);
 		this.comesBack = input.getBooleanOr("ComesBack", false);
+		this.riftHome = input.getBooleanOr("RiftHome", false);
 		this.power = input.getFloatOr("ThrowPower", 1.0F);
 		this.lasting = input.getBooleanOr("Lasting", false);
 		this.entityData.set(DATA_ITEM, this.getPickupItemStackOrigin().copyWithCount(1));
@@ -444,6 +484,7 @@ public class ThrownWeapon extends AbstractArrow implements ItemSupplier {
 		output.putBoolean("DealtDamage", this.dealtDamage);
 		output.putFloat("Hurled", this.hurled);
 		output.putBoolean("ComesBack", this.comesBack);
+		output.putBoolean("RiftHome", this.riftHome);
 		output.putFloat("ThrowPower", this.power);
 		output.putBoolean("Lasting", this.lasting);
 	}

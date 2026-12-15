@@ -61,6 +61,7 @@ final class SkillIcons {
 		put(Skills.Perk.CHARGE, Items.IRON_HORSE_ARMOR);
 		put(Skills.Perk.WAR_CRY, Items.GOAT_HORN);
 		put(Skills.Perk.BLADESTORM, Items.NETHERITE_SWORD);
+		put(Skills.Perk.KILLING_CLEAVE, Items.DIAMOND_AXE);
 		put(Skills.Perk.SHIELD_THROW, Items.HEAVY_CORE);
 		put(Skills.Perk.MEDITATION, Items.AMETHYST_SHARD);
 		put(Skills.Perk.WEAPON_FORMS, Items.NETHERITE_SWORD);
@@ -155,6 +156,7 @@ final class SkillIcons {
 		put(Skills.Perk.SILENT_SNAP, Items.STRING);
 		put(Skills.Perk.BIGGER_GAME, Items.BONE);
 		put(Skills.Perk.INTO_THE_DARK, Items.INK_SAC);
+		put(Skills.Perk.TOOLS_OF_THE_TRADE, Items.IRON_SWORD);
 		put(Skills.Perk.DEVOTION, Items.CANDLE);
 		put(Skills.Perk.AMBUSHER, Items.SPIDER_EYE);
 		put(Skills.Perk.CUTTHROAT, Items.FLINT);

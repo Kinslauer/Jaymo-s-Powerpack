@@ -603,7 +603,7 @@ public class CorpseEntity extends Entity {
 		if (!player.getInventory().add(stack)) {
 			spawnAtLocation(level, stack, 0.3F);
 		}
-		jolt(false);
+		rummaged();
 		play(level, SoundEvents.ARMOR_EQUIP_GENERIC.value(), 0.9F);
 		robbed(player);
 		return true;
@@ -687,7 +687,7 @@ public class CorpseEntity extends Entity {
 			taken.add(piece);
 		}
 		if (!taken.isEmpty()) {
-			jolt(false);
+			rummaged();
 			play(level, SoundEvents.BUNDLE_DROP_CONTENTS, 0.8F);
 		}
 		return taken;
@@ -968,10 +968,28 @@ public class CorpseEntity extends Entity {
 	 * place"): an arrow pulled out of it. It twitches where it lies, a limb jerking, never shoved along as a jolt would.
 	 */
 	public void twitch() {
+		if (ragdoll != null && !level().isClientSide() && ragdoll.rummagedSitting()) {
+			// sat against a wall: it stays sat (CorpseRagdoll#rummagedSitting)
+			return;
+		}
 		level().broadcastEntityEvent(this, JOLT_TWITCH);
 		if (ragdoll != null && !level().isClientSide()) {
 			ragdoll.twitch(random);
 		}
+	}
+
+	/**
+	 * Server: the body is gone through (its loot screen opened, something taken off it, its pockets emptied): a light
+	 * jolt, as {@link #jolt} gives, unless it sits against a wall. Andy (2026-12-12: "looting seated corpses like this
+	 * shouldnt make the body jump like it did, they should stay on the wall and only move slightly as you first inspect"):
+	 * that jolt knocked it off the wall, so a sat body stays sat, stirred a little the first time only
+	 * (CorpseRagdoll#rummagedSitting).
+	 */
+	void rummaged() {
+		if (ragdoll != null && !level().isClientSide() && ragdoll.rummagedSitting()) {
+			return;
+		}
+		jolt(false);
 	}
 
 	/**
@@ -2297,6 +2315,8 @@ public class CorpseEntity extends Entity {
 			return;
 		}
 		leaveAshPile(level, movement);
+		// a person's charred skeleton stays where the ashes were (Dege, 2026-12-13)
+		CharredBones.leave(level, this);
 		level.sendParticles(ParticleTypes.ASH, getX(), getY() + 0.2, getZ(), 24, 0.5, 0.15, 0.5, 0.03);
 		level.sendParticles(ParticleTypes.WHITE_ASH, getX(), getY() + 0.2, getZ(), 18, 0.5, 0.15, 0.5, 0.025);
 		play(level, BlockSfx.breakOf(SoundEvents.SAND), 1.3F);
@@ -2550,7 +2570,7 @@ public class CorpseEntity extends Entity {
 	 */
 	public boolean rises() {
 		// (a skeleton that has come apart stays down: Andy's pick, 2026-12-12)
-		return !ashen() && (kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON && !collapsed);
+		return !ashen() && !CharredBones.is(this) && (kind == CorpseKind.ZOMBIE || kind == CorpseKind.SKELETON && !collapsed);
 	}
 
 	/**
@@ -2612,15 +2632,18 @@ public class CorpseEntity extends Entity {
 			}
 			return InteractionResult.SUCCESS;
 		}
+		if (CharredBones.is(this)) {
+			// charred bones: a piece of charcoal, a bone or a pinch of ash picked out of them
+			if (level() instanceof ServerLevel level) {
+				CharredBones.pick(level, this, player);
+			}
+			return InteractionResult.SUCCESS;
+		}
 		if (isOnFire() && burns()) {
 			// Andy: "a right click should put the fire out": patted out, and given a while before the sun can catch it
 			// again, time enough to drag it into the shade. Put out like a dunked one: its burn starts over if it catches
 			if (level() instanceof ServerLevel level) {
-				clearFire();
-				burnTicks = 0;
-				patGrace = PAT_GRACE;
-				play(level, SoundEvents.FIRE_EXTINGUISH, 0.6F);
-				level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 0.3, getZ(), 12, 0.3, 0.1, 0.3, 0.02);
+				patOut(level);
 			}
 			return InteractionResult.SUCCESS;
 		}
@@ -2851,14 +2874,69 @@ public class CorpseEntity extends Entity {
 		carry(level, player);
 	}
 
+	/** Its flames patted out, and a while before the sun can catch it again. */
+	private void patOut(ServerLevel level) {
+		clearFire();
+		burnTicks = 0;
+		patGrace = PAT_GRACE;
+		play(level, SoundEvents.FIRE_EXTINGUISH, 0.6F);
+		level.sendParticles(ParticleTypes.SMOKE, getX(), getY() + 0.3, getZ(), 12, 0.3, 0.1, 0.3, 0.02);
+	}
+
+	/**
+	 * Andy (2026-12-13, his interact key pick: "the key searches a corpse"): what the interact key ({@code interact.Interact})
+	 * does to it now, as the word in its prompt ({@code interact.jaymoskitchen.<word>}), or null for nothing. Both sides.
+	 */
+	public @Nullable String keyLabel(Player player) {
+		if (isRemoved() || ashen() || Wear.fading(wear()) || carrier() != null || dragger() != null || hook() != null) {
+			return null;
+		}
+		if (isOnFire() && burns()) {
+			return "pat_out";
+		}
+		if (handSized()) {
+			return isHeavy() ? null : "pick_up";
+		}
+		if (com.jaymoskitchen.archery.StuckArrows.total(arrows()) > 0) {
+			return "pull_arrow";
+		}
+		if (isFish()) {
+			return "search";
+		}
+		return switch (tapDoes()) {
+			case TAP_LOOT -> "search";
+			case TAP_BONE -> "take_bone";
+			default -> null;
+		};
+	}
+
+	/** Server: the interact key pressed on it ({@link #keyLabel} says what it does). */
+	public void keyUse(Player player) {
+		if (!(level() instanceof ServerLevel level) || keyLabel(player) == null || !player.isAlive() || player.isSpectator()
+			|| !player.isWithinEntityInteractionRange(this, 1.0)) {
+			return;
+		}
+		if (player.getUUID().equals(pressBy)) {
+			pressBy = null;
+		}
+		if (isOnFire() && burns()) {
+			patOut(level);
+			return;
+		}
+		if (handSized()) {
+			pickUp(level, player);
+			return;
+		}
+		tapped(level, player);
+	}
+
 	/**
 	 * Vanilla+ (no body menu; Andy, 2026-12-12: "a single tap right click should drag whatever corpse"). A right-click of an
 	 * empty hand on it let go before it became a hold (from the client's {@code LootGesture}, the moment it's let go, or
-	 * {@link #tickPress} after): it's taken hold of at once, dragged (a small one up by the neck). A grown small bird they
-	 * could eat raw is eaten instead ({@link RawEating}), as the tap did before. The press is spent.
+	 * {@link #tickPress} after): it's taken hold of at once, dragged (a small one up by the neck). The press is spent.
 	 */
 	public void tapTake(Player player) {
-		if (!(level() instanceof ServerLevel level) || menuPresent || isRemoved() || !player.isAlive() || player.isSpectator()) {
+		if (!(level() instanceof ServerLevel level) || isRemoved() || !player.isAlive() || player.isSpectator()) {
 			return;
 		}
 		if (player.getUUID().equals(pressBy)) {
@@ -2867,10 +2945,6 @@ public class CorpseEntity extends Entity {
 		if (grabCooldown > 0 || !player.getMainHandItem().isEmpty() || carrier() != null || dragger() != null || hook() != null
 			|| isPassenger() || carriedBy(player) != null || draggedBy(player) != null || Wear.fading(wear()) || ashen()
 			|| isOnFire() && burns() || !player.isWithinEntityInteractionRange(this, 1.0)) {
-			return;
-		}
-		if (player instanceof net.minecraft.server.level.ServerPlayer eater && RawEating.offered(eater, this)) {
-			RawEating.tapStart(eater, this);
 			return;
 		}
 		if (isHeavy()) {
@@ -2898,7 +2972,7 @@ public class CorpseEntity extends Entity {
 	 */
 	public void doubleTapped(Player player) {
 		// (a hand-sized one, a bird or fish held by the neck, has nothing to search: it stays in hand)
-		if (!(level() instanceof ServerLevel) || menuPresent || kind == CorpseKind.ANIMAL || handSized()) {
+		if (!(level() instanceof ServerLevel) || kind == CorpseKind.ANIMAL || handSized()) {
 			return;
 		}
 		if (draggedBy(player) == this) {
@@ -2944,26 +3018,17 @@ public class CorpseEntity extends Entity {
 			return;
 		}
 		java.util.UUID by = pressBy;
-		boolean tap = pressLast - pressStart < TAP_TICKS;
-		// (Vanilla+: any press let go before it was a hold takes hold of it, if the client's word didn't already: tapTake)
-		boolean take = !menuPresent && !pressOver;
+		// any press let go before it was a hold takes hold of it, if the client's word didn't already (tapTake). Andy
+		// (2026-12-13, his interact key pick): "right click tap was a drag" with Jaymo's Powers too; the search went to the
+		// interact key (keyUse), and the body menu opens on a tap of the body you're dragging
+		boolean take = !pressOver;
 		pressBy = null;
-		Player player = tap || take ? level.getPlayerByUUID(by) : null;
+		Player player = take ? level.getPlayerByUUID(by) : null;
 		if (player == null || !player.isAlive() || player.isSpectator() || !player.getMainHandItem().isEmpty() || carrier() != null || dragger() != null
 			|| hook() != null || !player.isWithinEntityInteractionRange(this, 1.0)) {
 			return;
 		}
-		if (!menuPresent) {
-			if (take) {
-				tapTake(player);
-			}
-			return;
-		}
-		if (tapMenu.test(player)) {
-			// (Jaymo's Powers' body menu opens on the tap instead, with this among its rows: menuTap)
-			return;
-		}
-		tapped(level, player);
+		tapTake(player);
 	}
 
 	/**
@@ -3348,9 +3413,7 @@ public class CorpseEntity extends Entity {
 		}
 		switch (kind) {
 			case ANIMAL -> {
-				// (Andy, 2026-12-11) without Jaymo's Powers' menu, a tap on a carcass you could eat starts eating it raw
-				if (Hanging.use(this, level, player, ItemStack.EMPTY) == null
-					&& !(!menuPresent && player instanceof net.minecraft.server.level.ServerPlayer eater && RawEating.tapStart(eater, this))) {
+				if (Hanging.use(this, level, player, ItemStack.EMPTY) == null) {
 					player.sendOverlayMessage(Component.translatable(tooBigToLift() ? "message.jaymoskitchen.corpse.too_big" : "message.jaymoskitchen.corpse.lift_hint"));
 				}
 			}
@@ -3432,7 +3495,7 @@ public class CorpseEntity extends Entity {
 				return menu;
 			}
 		});
-		jolt(false);
+		rummaged();
 		play(level, SoundEvents.BUNDLE_DROP_CONTENTS, 1.0F);
 		return true;
 	}
@@ -3653,7 +3716,7 @@ public class CorpseEntity extends Entity {
 	/** A player took something off it in the loot screen. */
 	void lootTaken(Player player, boolean gear) {
 		if (level() instanceof ServerLevel level) {
-			jolt(false);
+			rummaged();
 			play(level, gear ? SoundEvents.ARMOR_EQUIP_GENERIC.value() : SoundEvents.BUNDLE_REMOVE_ONE, 0.9F);
 		}
 		if (!isPlayerCorpse()) {
@@ -4725,11 +4788,6 @@ public class CorpseEntity extends Entity {
 		return bites;
 	}
 
-	/** The bites start over (a player eating it raw has finished a piece off its trunk, with no part torn off: {@link RawEating}). */
-	void resetBites() {
-		bites = 0;
-	}
-
 	void eatPart(ServerLevel level, int part) {
 		if (part == GUTS) {
 			// (the guts it didn't finish fall out first, while there's anything soft left to throw)
@@ -4750,15 +4808,10 @@ public class CorpseEntity extends Entity {
 	 * body is gone. Returns the dropped meat.
 	 */
 	List<net.minecraft.world.entity.item.ItemEntity> tearApart(ServerLevel level) {
-		return tearApart(level, true);
-	}
-
-	/** {@link #tearApart}; {@code flesh}: with a little rotten flesh left of a body with no meat in it (not once a player's eaten it all). */
-	List<net.minecraft.world.entity.item.ItemEntity> tearApart(ServerLevel level, boolean flesh) {
 		List<net.minecraft.world.entity.item.ItemEntity> meat = new ArrayList<>();
 		List<ItemStack> spill = new ArrayList<>(loot);
 		loot.clear();
-		if (flesh && spill.stream().noneMatch(stack -> stack.has(DataComponents.FOOD))) {
+		if (spill.stream().noneMatch(stack -> stack.has(DataComponents.FOOD))) {
 			// nothing that was meat to a person: the flesh itself, then
 			spill.add(new ItemStack(Items.ROTTEN_FLESH, 1 + random.nextInt(2)));
 		}
@@ -4869,7 +4922,7 @@ public class CorpseEntity extends Entity {
 		}
 		dropLoot(level);
 		searched = true;
-		jolt(false);
+		rummaged();
 		play(level, SoundEvents.BUNDLE_DROP_CONTENTS, 1.0F);
 		robbed(player);
 		return InteractionResult.SUCCESS_SERVER;
@@ -5006,7 +5059,7 @@ public class CorpseEntity extends Entity {
 
 	/** Whether fire takes it: everything but a machine (an iron golem, a robot) or a body already burned out. */
 	public boolean burns() {
-		return kind.burns() && !isMachine() && !Wear.frozen(wear()) && !ashen();
+		return kind.burns() && !isMachine() && !Wear.frozen(wear()) && !ashen() && !CharredBones.is(this);
 	}
 
 	/** Client: how far it has fallen apart, 0 (whole) to 1 (gone). */

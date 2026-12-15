@@ -47,10 +47,12 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.freerun.KitchenFreerun.init();
 		// and its combat (lock-ons, guards, clashes, Kitchen's own combat mode and strings), likewise
 		com.jaymoskitchen.combat.KitchenCombat.init();
+		com.jaymoskitchen.blood.Splatter.init();
 		com.jaymoskitchen.rest.KitchenRest.init();
 		com.jaymoskitchen.fishing.KitchenFishing.init();
 		// (with Jaymo's Powers) a tap on a dead body opens the body menu, with the rows the dead have
 		com.jaymoskitchen.corpse.CorpseMenu.register();
+		com.jaymoskitchen.interact.Interact.register();
 		com.jaymoskitchen.cooking.PlacedSlabs.register();
 		com.jaymoskitchen.cooking.hands.HandsOn.register();
 		com.jaymoskitchen.ragdoll.RagdollNet.register();
@@ -60,6 +62,8 @@ public class JaymosKitchen implements ModInitializer {
 		// mobs knocked limp by heavy blows and big blades (its LIMP attachment is class-loaded here, on both sides)
 		com.jaymoskitchen.ragdoll.MobRagdolls.register();
 		com.jaymoskitchen.ragdoll.GetUp.register();
+		// a player down picks how they get up: the roll, the guard, the rising kicks, the toe kick from the floor
+		com.jaymoskitchen.ragdoll.RiseMoves.register();
 		// dead bodies block the living's way (walk over one slowly, jump or vault a heap), and mobs' paths go round them
 		com.jaymoskitchen.ragdoll.BodyBlocks.register();
 		// Ragdollified plays a dying body's fall (the corpse lies down where it lands)
@@ -406,6 +410,5 @@ public class JaymosKitchen implements ModInitializer {
 		com.jaymoskitchen.corpse.RodFall.register();
 		ServerTickEvents.END_SERVER_TICK.register(Quivers::tick);
 		ServerTickEvents.END_SERVER_TICK.register(Grill::tick);
-		ServerTickEvents.END_SERVER_TICK.register(com.jaymoskitchen.corpse.RawEating::tick);
 	}
 }

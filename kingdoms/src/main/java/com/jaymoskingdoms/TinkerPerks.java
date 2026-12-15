@@ -126,7 +126,8 @@ public final class TinkerPerks {
 	 * Implant in, theirs or another's: a Tinkerer with the Implant perk (Andy, 2026-12-07).
 	 */
 	public static boolean implanter(ServerPlayer player) {
-		return Classes.is(player, PlayerClass.TINKERER) && ClassTrees.has(player, IMPLANT) > 0;
+		// (Cogtail picks) a Cogtail fits parts like a skilled Tinkerer: their kit's gift
+		return Classes.is(player, PlayerClass.TINKERER) && ClassTrees.has(player, IMPLANT) > 0 || com.jaymoskingdoms.Cogtails.tinkerHands(player);
 	}
 
 	static void register() {

@@ -70,6 +70,7 @@ public final class FightStances {
 	}
 
 	static void register() {
+		FightSkill.register();
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> STATES.clear());
 	}
 
@@ -118,6 +119,7 @@ public final class FightStances {
 		if (!person(mob)) {
 			return;
 		}
+		FightSkill.aiStep(mob);
 		LivingEntity foe = Rulers.target(mob);
 		State s = STATES.get(mob);
 		if (foe == null || !foe.isAlive() || foe.level() != level || mob.isPassenger() || Downed.isDowned(mob) || Captives.bound(mob)
@@ -125,8 +127,10 @@ public final class FightStances {
 			if (s != null) {
 				clear(mob);
 			}
+			NpcGrip.aiStep(mob, false);
 			return;
 		}
+		NpcGrip.aiStep(mob, true);
 		if (s == null) {
 			s = new State();
 			STATES.put(mob, s);
@@ -142,7 +146,8 @@ public final class FightStances {
 			s.breatherUntil = now;
 			breathing = false;
 		}
-		if (!breathing && s.near && now >= s.nextBreather && NpcStamina.runner(mob)
+		// (FightSkill) the breather is a trained fighter's: a green one keeps swinging, winded or not
+		if (!breathing && s.near && now >= s.nextBreather && NpcStamina.runner(mob) && FightSkill.atLeast(mob, FightSkill.TRAINED)
 			&& (NpcStamina.winded(mob) || NpcStamina.share(mob) < BREATHER_SHARE) && !MobCombat.swinging(mob)) {
 			breathing = startBreather(level, mob, foe, s, now);
 		}

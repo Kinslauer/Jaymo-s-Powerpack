@@ -242,6 +242,10 @@ public final class Planner {
 				// a painter's studio only in the wealthiest third of the realms
 				continue;
 			}
+			if (e.id().equals(Modules.GREAT_HALL) && !Wealth.atLeast(server, f, Wealth.Tier.WEALTHY)) {
+				// a great hall only for a wealthy kingdom (Dege: "they gotta flaunt it somehow")
+				continue;
+			}
 			if (e.id().equals(Banks.ID) && !Banks.mayBuild(server, f)) {
 				// a bank only where there's the trade for it: a market, and wealth or the Coin creed
 				continue;
@@ -270,7 +274,7 @@ public final class Planner {
 		Works.Site works = Works.of(server, f.id());
 		Map<String, Integer> most = new HashMap<>();
 		for (Blueprint.Entry e : Blueprint.catalogue(f.type())) {
-			if (!e.id().equals("house") && !e.id().equals(TAVERN) && !e.id().equals(Banks.ID) && !Enclosure.piece(e.id()) && !HavenGrowth.isWork(e.id()) && e.minPopulation() < Integer.MAX_VALUE
+			if (!e.id().equals("house") && !e.id().equals(TAVERN) && !e.id().equals(Banks.ID) && !e.id().equals(Modules.GREAT_HALL) && !Enclosure.piece(e.id()) && !HavenGrowth.isWork(e.id()) && e.minPopulation() < Integer.MAX_VALUE
 				&& !(e.id().equals(HavenBuildings.RING) && !HavenBuildings.ringFor(server, f))
 				&& !(e.id().equals(Temples.GREAT_TEMPLE) && !Temples.greatTempleFor(server, f)) && !Library.unavailable(server, f, e.id())
 				&& !VpBuildings.isJob(e.id())) {
@@ -287,6 +291,10 @@ public final class Planner {
 
 	/** The catalogue entry {@code id} for this faction's type (or any type, if its own has none). */
 	static Blueprint.@Nullable Entry entry(Faction f, String id) {
+		if (Wings.ID.equals(id)) {
+			// a wing on a standing building (never in a catalogue)
+			return Wings.ENTRY;
+		}
 		if (Designs.isDesign(id)) {
 			// (0.7.116) a player's own design
 			return Designs.entry(id);
@@ -377,6 +385,10 @@ public final class Planner {
 				}
 			}
 		}
+		if (Wings.ID.equals(only)) {
+			// a wing on a standing building, or nothing
+			return wing(level, f, null);
+		}
 		List<Blueprint.Entry> choices = new ArrayList<>();
 		if (only == null) {
 			choices.addAll(eligible(server, f));
@@ -401,6 +413,14 @@ public final class Planner {
 		// (an unfinished search is let go only when the works change or it hasn't been gone on with for a while, never for
 		// its age: one too big to end in the keeping time would otherwise start over for ever)
 		if (deadline == Long.MAX_VALUE || s == null || s.stamp != stamp || now - s.touched >= SEARCH_KEEP_TICKS) {
+			// now and then a room or two onto a standing building of the kind it would put up, not a new one ({@link Wings})
+			if (only == null && !choices.isEmpty() && Wings.takes(choices.get(0).id())
+				&& Math.floorMod(f.id() * 31L + works.built().size(), Wings.SHARE) == 0) {
+				Result wing = wing(level, f, choices.get(0).id());
+				if (wing.project() != null) {
+					return wing;
+				}
+			}
 			s = new Search(stamp, List.copyOf(choices), now);
 			if (deadline != Long.MAX_VALUE) {
 				SEARCHES.put(key, s);
@@ -435,7 +455,14 @@ public final class Planner {
 		// it's looked through afresh once it has been ended for the keeping time)
 		s.ended = true;
 		s.touched = now;
-		return Result.NONE;
+		// nothing new to build, or nowhere left to put it: a wing on a standing building instead ({@link Wings})
+		return only == null ? wing(level, f, null) : Result.NONE;
+	}
+
+	/** A wing started on one of {@code f}'s standing buildings ({@code host}'s kind, if given), or nothing if none fits. */
+	private static Result wing(ServerLevel level, Faction f, @Nullable String host) {
+		Wings.Fit fit = Wings.find(level, f, host);
+		return fit == null ? Result.NONE : new Result(start(level, f, Wings.ID, fit.at(), -1, fit.variant()), false);
 	}
 
 	/**
@@ -477,7 +504,8 @@ public final class Planner {
 		// (0.7.521) a trade's building may be CTOV's (every second try), marked so older ones keep their look
 		// (0.7.629) or Dungeons and Taverns' ({@link DntBuildings})
 		// or a pattern book's ({@link Library})
-		return Library.tag(entry, DntBuildings.tag(entry, CtovHalls.tag(entry, v == 0L ? 1L : v, attempt), attempt), attempt);
+		// (or the 5x5 method's: Modules)
+		return Modules.tag(entry, Library.tag(entry, DntBuildings.tag(entry, CtovHalls.tag(entry, v == 0L ? 1L : v, attempt), attempt), attempt), attempt);
 	}
 
 	private static Works.Project start(ServerLevel level, Faction f, String entry, Placing at, int plot, long variant) {

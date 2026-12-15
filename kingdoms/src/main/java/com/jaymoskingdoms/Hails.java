@@ -143,7 +143,9 @@ public final class Hails {
 		/** (Andy's pick b2) thanks for a favour, on the wheel's Reply once you're up ({@link BubbleTalk}). */
 		WORDS,
 		/** (Andy's picks b2, f4) what a downed player can say from the ground ({@link BubbleTalk}). */
-		DOWNED;
+		DOWNED,
+		/** (Andy's Within picks, 2026-12-14) a guard or a monk training with you ({@link TrainingPartners}). */
+		TRAIN;
 
 		public String key() {
 			return this.name().toLowerCase(java.util.Locale.ROOT);
@@ -223,7 +225,16 @@ public final class Hails {
 		 */
 		THANK_HELP(Topic.WORDS), HELP_ME(Topic.DOWNED), MANAGE(Topic.DOWNED), WATCH_OUT(Topic.DOWNED), LEAVE_ME(Topic.DOWNED),
 		/** (Andy's house commission picks) a town's foreman at work: have its builders put up a house for you ({@link HouseOrders}). Last again. */
-		HOUSE_ORDER(Topic.KNOW);
+		HOUSE_ORDER(Topic.KNOW),
+		ASK_RULES(Topic.KNOW), ASK_GEAR(Topic.KNOW),
+		/** (Andy's Within picks, 2026-12-14) asking a monk or a fist teacher about the Within, Powers' place gone into from meditation ({@link WithinTalk}). Last again. */
+		ASK_WITHIN(Topic.KNOW),
+		/**
+		 * (Andy's Within picks, 2026-12-14) a guard or a monk training with you: spar, harder or easier, repeat one attack, just
+		 * block, and enough ({@link TrainingPartners}). Last again.
+		 */
+		TRAIN_SPAR(Topic.TRAIN), TRAIN_HARDER(Topic.TRAIN), TRAIN_LIGHTER(Topic.TRAIN), TRAIN_REPEAT(Topic.TRAIN), TRAIN_BLOCK(Topic.TRAIN),
+		TRAIN_STOP(Topic.TRAIN);
 		// (the 65th act and on ride in Offer#more: hiBit)
 
 		public final Topic topic;
@@ -292,7 +303,7 @@ public final class Hails {
 	 * and how tense they are with you (0 to {@link #MOST}); {@code id} -1: no one. {@code known}: what you've found out of
 	 * what they like ({@link Likes#packed}), for the wheel's middle. {@code more}: the acts past the 64th ({@link Act#hiBit}s).
 	 */
-	public record Offer(int id, int tension, long acts, long known, long more) implements CustomPacketPayload {
+	public record Offer(int id, int tension, long acts, long known, long more, boolean captor) implements CustomPacketPayload {
 		public static final Type<Offer> TYPE = new Type<>(JaymosKingdoms.id("hail_offer"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Offer> CODEC = CustomPacketPayload.codec(
 			(p, buf) -> {
@@ -301,10 +312,11 @@ public final class Hails {
 				buf.writeVarLong(p.acts);
 				buf.writeVarLong(p.known);
 				buf.writeVarLong(p.more);
+				buf.writeBoolean(p.captor);
 			},
-			buf -> new Offer(buf.readVarInt(), buf.readVarInt(), buf.readVarLong(), buf.readVarLong(), buf.readVarLong()));
+			buf -> new Offer(buf.readVarInt(), buf.readVarInt(), buf.readVarLong(), buf.readVarLong(), buf.readVarLong(), buf.readBoolean()));
 
-		public static final Offer NONE = new Offer(-1, 0, 0, 0L, 0L);
+		public static final Offer NONE = new Offer(-1, 0, 0, 0L, 0L, false);
 
 		/** Whether {@code act} is offered. */
 		public boolean has(Act act) {
@@ -358,7 +370,7 @@ public final class Hails {
 	static void register() {
 		PayloadTypeRegistry.serverboundPlay().register(Hail.TYPE, Hail.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Offer.TYPE, Offer.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Hail.TYPE, (payload, context) -> hail(context.player(), payload.id(), payload.act()));
+		ServerPlayNetworking.registerGlobalReceiver(Hail.TYPE, (payload, context) -> hail(context.player(), payload.id(), payload.act(), null));
 		ServerTickEvents.END_SERVER_TICK.register(Hails::tick);
 		shareSenses();
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
@@ -478,7 +490,19 @@ public final class Hails {
 		if (Downed.isDowned(player)) {
 			return BubbleTalk.hearsDowned(player, who) ? new long[] { 0L, BubbleTalk.downedMore(player, who) } : null;
 		}
-		return hears(player, who) ? new long[] { acts(player, who), more(player, who) } : null;
+		if (!hears(player, who)) {
+			return null;
+		}
+		if (who instanceof Mob mob && CaptorTalk.holds(player, mob)) {
+			if (Engaged.with(mob, player)) {
+				// A fight still allows surrender, but never opens up the social topics.
+				long exits = said(player, mob) & (FIGHT_WAY_OUT | Act.BRIBE.bit());
+				return new long[] { Gags.gagged(player) ? 0 : exits | Act.HELP.bit(), 0L };
+			}
+			// Keep the restriction even when a gag leaves the captive with nothing to say.
+			return CaptorTalk.options(player, mob);
+		}
+		return new long[] { acts(player, who), more(player, who) };
 	}
 
 	private static long wayfarers(ServerPlayer player, LivingEntity who) {
@@ -490,6 +514,10 @@ public final class Hails {
 		long moment = Moments.offered(player, who) | (Landlord.offered(player, who) ? Act.PROPERTY.hiBit() : 0L)
 			// (a town's foreman takes orders for houses: HouseOrders)
 			| (HouseOrders.offered(player, who) ? Act.HOUSE_ORDER.hiBit() : 0L)
+			// (a monk or a fist teacher can tell you of the Within: WithinTalk)
+			| (WithinTalk.offered(player, who) ? Act.ASK_WITHIN.hiBit() : 0L)
+			// (a guard or a monk trains with you, and mid-session hears how: TrainingPartners)
+			| TrainingPartners.offered(player, who)
 			// (what you overheard of them, and a shove to answer: Overhearing)
 			| Overhearing.more(player, who);
 		// (your spouse, of an evening: come to bed, SharedBeds)
@@ -540,8 +568,6 @@ public final class Hails {
 			// (in chains: what a captive can be told, PrisonTalk)
 			return PrisonTalk.acts(player, mob);
 		}
-		// (a captive to those holding them: begging and bribes, CaptorTalk)
-		long captive = CaptorTalk.acts(player, mob);
 		if (Engaged.with(mob, player) && mob.entityTags().contains(PowersCompat.WORDS_TAG)) {
 			// (a Z Fighter foe Jaymo's Powers has opened to words mid-fight, the Keeper's pupil spent in his trial: The
 			// Chamber-Worn's Years, a calm word is the one thing to say)
@@ -580,7 +606,7 @@ public final class Hails {
 		if (!foe) {
 			acts |= social(player, mob, true);
 		}
-		return acts | captive;
+		return acts;
 	}
 
 	/**
@@ -862,7 +888,12 @@ public final class Hails {
 
 	// ---- saying it --------------------------------------------------------------------------------------------------
 
-	private static void hail(ServerPlayer player, int id, int actIndex) {
+	/** A choice from a server-created menu. Check the offer again in case the player got loose. */
+	static void fromMenu(ServerPlayer player, Mob speaker, Act act) {
+		hail(player, speaker.getId(), act.ordinal(), speaker);
+	}
+
+	private static void hail(ServerPlayer player, int id, int actIndex, @Nullable Mob speaker) {
 		Act act = Act.of(actIndex);
 		ServerLevel level = player.level();
 		long now = level.getGameTime();
@@ -875,10 +906,9 @@ public final class Hails {
 			}
 			return;
 		}
-		// only to the one the social lock holds (a fight's lock is no one's here), or the one you're talking to (the talk
-		// wheel's topics carry these too)
-		LivingEntity who = PowersCompat.lockFocus(player);
-		boolean locked = who != null && who.getId() == id && PowersCompat.lockTarget(player) == null;
+		// Only a server-created menu supplies a speaker. Network hails need a social lock or an active conversation.
+		LivingEntity who = speaker != null ? speaker : PowersCompat.lockFocus(player);
+		boolean locked = speaker != null || who != null && who.getId() == id && PowersCompat.lockTarget(player) == null;
 		if (!locked && level.getEntity(id) instanceof LivingEntity talking && Conversations.talking(player, talking)) {
 			who = talking;
 			locked = true;
@@ -976,6 +1006,10 @@ public final class Hails {
 		if (!hears(player, mob)) {
 			return;
 		}
+		if (TrainingPartners.hailed(level, player, mob, act)) {
+			// (Andy's Within picks: training, answered mid-spar too, before blows traded end the talk)
+			return;
+		}
 		if (act == Act.MOMENT_HELP || act == Act.MOMENT_TAKE) {
 			// (Andy's pick D6: the choice made)
 			Moments.hailed(level, player, mob, act == Act.MOMENT_HELP);
@@ -1016,9 +1050,10 @@ public final class Hails {
 			AnimalHails.answer(level, player, mob, act);
 			return;
 		}
-		if (mob instanceof PathfinderMob pm && TalkBusy.occupied(pm) && !foe(mob, player)) {
+		if (mob instanceof PathfinderMob pm && TalkBusy.occupied(pm, player) && !foe(mob, player)) {
 			// in the middle of something that can't wait: (busy-fighting pick s3) they say so in the one line a right click
-			// gets, the foe named if it's a fight, and the hail goes no further
+			// gets, the foe named if it's a fight, and the hail goes no further (their talk with you is no such thing: the
+			// talk wheel's Friendly, Funny and Mean picks are said to them, TalkFirst)
 			TalkBusy.hailed(level, player, pm);
 			return;
 		}
@@ -1027,7 +1062,7 @@ public final class Hails {
 			PrisonTalk.answer(level, player, mob, act);
 			return;
 		}
-		if (act.topic == Topic.BEG || act.topic == Topic.BRIBE) {
+		if (act.topic == Topic.BEG || act.topic == Topic.BRIBE || act == Act.ASK_RULES || act == Act.ASK_GEAR) {
 			// (a captor answers his captive's begging or bribe, CaptorTalk)
 			CaptorTalk.answer(level, player, mob, act);
 			return;
@@ -1089,6 +1124,7 @@ public final class Hails {
 			case ASK_ROOM -> Lodging.ask(level, player, mob);
 			case PROPERTY -> Landlord.ask(level, player, mob);
 			case HOUSE_ORDER -> HouseOrders.ask(level, player, mob);
+			case ASK_WITHIN -> WithinTalk.ask(level, player, mob);
 			case ASK_OVERHEARD -> Overhearing.ask(level, player, mob);
 			case COME_TO_BED -> SharedBeds.callToBed(level, player, mob);
 			case SPARE_WATER -> WaterAsks.spare(level, player, mob);
@@ -1101,7 +1137,7 @@ public final class Hails {
 					PrivatePapers.blackmail(level, player, v);
 				}
 			}
-			case ASK_WATCH, ASK_WAY, STIR, TEACH, BEG_WATER, BEG_FOOD, BRIBE, GIVE, ASK_PASS, TOGETHER_SCENE, TOGETHER_RUN, NOW, HELP, SOOTHE, SHOO, OFFER_FOOD, PET, SIT,
+			case ASK_RULES, ASK_GEAR, ASK_WATCH, ASK_WAY, STIR, TEACH, BEG_WATER, BEG_FOOD, BRIBE, GIVE, ASK_PASS, TOGETHER_SCENE, TOGETHER_RUN, NOW, HELP, SOOTHE, SHOO, OFFER_FOOD, PET, SIT,
 				COME -> {
 				// (only ever offered to one in chains, or by one in chains to their captors, or to an animal: answered above; a shout
 				// for help never waits on an answer)
@@ -1126,7 +1162,7 @@ public final class Hails {
 		Act.CONFESS, Act.ASK_STAY, Act.WAYFARER_TREAT, Act.WAYFARER_EXPLORE, Act.WAYFARER_TEACH, Act.WAYFARER_RAISE, Act.WAYFARER_BREED,
 		Act.WAYFARER_TRAIN, Act.WAYFARER_MAKE_UP, Act.WAYFARER_MEND, Act.WAYFARER_TALE, Act.WAYFARER_HUNT, Act.ASK_DOING, Act.ASK_ROOM,
 		Act.PROPERTY, Act.HOUSE_ORDER, Act.ASK_OVERHEARD, Act.SPARE_WATER, Act.BUY_WATER, Act.TAN_HIDES, Act.BUY_HIDES, Act.SELL_HIDES,
-		Act.KNOW_ABOUT);
+		Act.KNOW_ABOUT, Act.ASK_WITHIN);
 	/** Words not understood still carry their tone: this share of what the words would have done to their tension. */
 	static final float TONE_SHARE = 0.25F;
 
@@ -1519,6 +1555,11 @@ public final class Hails {
 	/** A foe's parley: if it takes ({@link #parleying}, halved for one already set on you), they leave you be a while. */
 	private static void parley(ServerLevel level, ServerPlayer player, Mob mob, float weight) {
 		RandomSource random = level.getRandom();
+		if (IllagerBlood.kin(mob, player)) {
+			// (Dege, 2026-12-12) an illager hailed by one of its own blood greets them as kin: nothing to parley
+			Speech.sayTo(level, mob, player, IllagerTalk.kinGreeting(random), Speech.WHITE);
+			return;
+		}
 		boolean after = Comrades.target(mob) == player;
 		float chance = parleying(Temperaments.of(mob)) * weight * (after ? 0.5F : 1.0F);
 		if (random.nextFloat() < chance) {
@@ -1631,7 +1672,7 @@ public final class Hails {
 				int tension = (int)Math.max(0.0F, m == null ? KarmaMarks.lean(player, who) : level(m, who, player.level().getGameTime()));
 				// (an animal's middle of the wheel: whose it is, and how it feels about you)
 				long known = who instanceof Mob beast && AnimalHails.animal(beast) ? AnimalHails.packed(player, beast) : Likes.packed(player, who);
-				offer = new Offer(who.getId(), tension, can[0], known, can[1]);
+				offer = new Offer(who.getId(), tension, can[0], known, can[1], who instanceof Mob mob && CaptorTalk.holds(player, mob));
 			}
 			if (!offer.equals(OFFERED.get(player.getUUID())) && ServerPlayNetworking.canSend(player, Offer.TYPE)) {
 				OFFERED.put(player.getUUID(), offer);

@@ -207,6 +207,6 @@ final class DntBuildings {
 			}
 			out.add(new Blueprint.Placement(pl.offset(), s));
 		}
-		return new Blueprint(bp.id(), bp.width(), bp.depth(), bp.height(), List.copyOf(out));
+		return bp.withBlocks(List.copyOf(out));
 	}
 }

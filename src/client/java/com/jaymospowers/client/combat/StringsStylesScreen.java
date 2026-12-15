@@ -4,7 +4,9 @@ import com.jaymospowers.boxing.Boxing;
 import com.jaymospowers.client.PowerScreen;
 import com.jaymospowers.client.UiStyle;
 import com.jaymospowers.client.menu.MenuTabs;
+import com.jaymospowers.combat.Manners;
 import com.jaymospowers.combat.StringPicks;
+import com.jaymospowers.combat.StringStances;
 import com.jaymospowers.compat.BetterCombatClash;
 import com.jaymospowers.compat.KingdomsCompat;
 import com.jaymospowers.core.Powers;
@@ -47,8 +49,11 @@ import org.jspecify.annotations.Nullable;
  * haven't.</li>
  * <li>Boxing styles ({@link Boxing.Style}): your level in each, and the one you box in. F held and the wheel still step
  * between them in a fight.</li>
+ * <li>Stances ({@link StringStances}, Andy 2026-12-12): every string as it is, saved to one of four places, worn again in
+ * place of what's picked; the ] wheel's Stances slot swaps between them in a fight ({@link StanceWheelScreen}).</li>
  * </ul>
- * Left click steps a blow on, right click back. The server keeps every pick; this shows them as it last said.
+ * The strings are shown only: they are changed in the Within, at its weapon rack ({@code core.within.WithinEditor}, Andy's
+ * picks, 2026-12-14). The server keeps every pick; this shows them as it last said.
  */
 public final class StringsStylesScreen extends Screen {
 	static final int W = 388, H = 220, PAD = 6, TOP = 24, LIST_W = 120, ENTRY_H = 18;
@@ -63,7 +68,7 @@ public final class StringsStylesScreen extends Screen {
 	record Entry(Kind kind, String key, Component name, ItemStack icon, @Nullable Component locked) {
 	}
 
-	enum Kind { FISTS, ZFIGHTER, WEAPON, FIGHTING, BOXING }
+	enum Kind { FISTS, ZFIGHTER, TAIL, WEAPON, FIGHTING, BOXING, STANCES }
 
 	/** A button drawn and clicked this frame: where, and what a left (or right) click does. */
 	private record Hit(int x, int y, int w, int h, Runnable left, @Nullable Runnable right) {
@@ -126,6 +131,10 @@ public final class StringsStylesScreen extends Screen {
 			out.add(new Entry(Kind.ZFIGHTER, StringPicks.ZFIGHTER, Component.translatable("screen.jaymospowers.strings.zfighter"),
 				new ItemStack(Items.BLAZE_POWDER), null));
 		}
+		// (Andy's tail fighting picks, 2026-12-14) a tailed fighter's bare hands, when no style or Z Fighter's art has them
+		if (com.jaymospowers.combat.tail.TailFighters.has(player)) {
+			out.add(new Entry(Kind.TAIL, StringPicks.TAIL, Component.translatable("screen.jaymospowers.strings.tail"), new ItemStack(Items.LEAD), null));
+		}
 		List<Entry> weapons = new ArrayList<>();
 		Component formsLocked = KingdomsCompat.knowsForms(player) ? null : Component.translatable("screen.jaymospowers.strings.locked.forms");
 		for (String kind : player.getAttachedOrElse(StringPicks.HELD, Map.of()).keySet()) {
@@ -145,6 +154,7 @@ public final class StringsStylesScreen extends Screen {
 			out.add(new Entry(Kind.FIGHTING, "fighting", Component.translatable("screen.jaymospowers.strings.fighting"), new ItemStack(Items.IRON_SWORD), null));
 		}
 		out.add(new Entry(Kind.BOXING, "boxing", Component.translatable("screen.jaymospowers.strings.boxing"), new ItemStack(Items.LEATHER_CHESTPLATE), null));
+		out.add(new Entry(Kind.STANCES, "stances", Component.translatable("screen.jaymospowers.strings.stances"), new ItemStack(Items.ARMOR_STAND), null));
 		return out;
 	}
 
@@ -161,7 +171,8 @@ public final class StringsStylesScreen extends Screen {
 		for (Entry entry : entries) {
 			boolean fits = entry.kind() == Kind.WEAPON && !main.isEmpty() && entry.key().equals(StringPicks.kind(main))
 				|| main.isEmpty() && entry.kind() == Kind.ZFIGHTER
-				|| main.isEmpty() && boxing != null && entry.kind() == Kind.FISTS && entry.key().equals(StringPicks.fistKind(boxing));
+				|| main.isEmpty() && boxing != null && entry.kind() == Kind.FISTS && entry.key().equals(StringPicks.fistKind(boxing))
+				|| main.isEmpty() && entry.kind() == Kind.TAIL && StringPicks.TAIL.equals(StringPicks.activeKind(player));
 			if (fits) {
 				pick = entry;
 				break;
@@ -250,9 +261,10 @@ public final class StringsStylesScreen extends Screen {
 		pw -= 12;
 		py += 6;
 		switch (open.kind()) {
-			case FISTS, ZFIGHTER, WEAPON -> string(graphics, player, open, px, py, pw, mouseX, mouseY);
+			case FISTS, ZFIGHTER, TAIL, WEAPON -> string(graphics, player, open, px, py, pw, mouseX, mouseY);
 			case FIGHTING -> fighting(graphics, player, px, py, pw, mouseX, mouseY);
 			case BOXING -> boxing(graphics, player, px, py, pw, mouseX, mouseY);
+			case STANCES -> stances(graphics, player, px, py, pw, mouseX, mouseY);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
 	}
@@ -289,6 +301,7 @@ public final class StringsStylesScreen extends Screen {
 				}
 				hint = Component.translatable("screen.jaymospowers.strings.hint.zfighter");
 			}
+			case TAIL -> hint = Component.translatable("screen.jaymospowers.strings.hint.tail");
 			default -> {
 				ItemStack sample = StringPicks.sample(player, entry.key());
 				if (sample.isEmpty()) {
@@ -296,18 +309,30 @@ public final class StringsStylesScreen extends Screen {
 				}
 				List<String> attacks = BetterCombatClash.attacks(sample);
 				for (int i = 0; i < attacks.size(); i++) {
+					// (the Within) only the weapon's own swings and those learnt by seeing and stopping them
+					if (!com.jaymospowers.combat.Learning.knowsAttack(player, sample, i)) {
+						continue;
+					}
 					pool.add(i);
 					names.add(attackName(attacks.get(i), i));
 				}
 				hint = Component.translatable("screen.jaymospowers.string_pick.hint");
 			}
 		}
+		// (Andy's tail fighting picks, 2026-12-14) the tail moves a tailed fighter knows go in any of their strings too
+		for (com.jaymospowers.combat.tail.TailMove move : com.jaymospowers.combat.tail.TailMoves.pickable(player)) {
+			pool.add(move.pick());
+			names.add(Component.translatable("screen.jaymospowers.strings.tail_move", Component.translatable("tail.jaymospowers.move." + move.key())));
+		}
 		if (pool.isEmpty()) {
+			if (entry.kind() == Kind.TAIL) {
+				UiStyle.wrapped(graphics, this.font, hint, x, y, w, 5, UiStyle.LINE, PowerScreen.COLOR_DIM, false);
+			}
 			return;
 		}
 		List<Integer> picks = StringPicks.picks(player, entry.key());
 		for (int place = 0; place < StringPicks.BLOWS; place++) {
-			int at = place, ry = y + place * ROW;
+			int ry = y + place * ROW;
 			String key = place == StringPicks.FINISHER ? "screen.jaymospowers.string_pick.finisher" : "screen.jaymospowers.string_pick.blow";
 			graphics.text(this.font, Component.translatable(key, place + 1), x, ry + 4, PowerScreen.COLOR_TEXT);
 			int pick = picks.get(place), index = pool.indexOf(pick);
@@ -318,25 +343,53 @@ public final class StringsStylesScreen extends Screen {
 			} else {
 				label = names.get(index);
 			}
+			// (the Within) shown only: strings are changed at the realm's weapon rack (core.within.WithinEditor)
 			int bx = x + LABEL, bw = w - LABEL;
-			UiStyle.button(graphics, this.font, bx, ry, bw, BUTTON_H, label, UiStyle.ACCENT, UiStyle.over(mouseX, mouseY, bx, ry, bw, BUTTON_H), true);
-			int count = pool.size();
-			this.hits.add(new Hit(bx, ry, bw, BUTTON_H, () -> step(player, entry.key(), at, index + 1 >= count ? StringPicks.DEFAULT : pool.get(index + 1)),
-				() -> step(player, entry.key(), at, index < 0 ? pool.get(count - 1) : index == 0 ? StringPicks.DEFAULT : pool.get(index - 1))));
+			graphics.fill(bx, ry, bx + bw, ry + BUTTON_H, UiStyle.ROW);
+			UiStyle.lineCentred(graphics, this.font, label, bx + bw / 2, ry + (BUTTON_H - 8) / 2, bw - 6, UiStyle.TEXT);
 		}
-		UiStyle.wrapped(graphics, this.font, hint, x, y + StringPicks.BLOWS * ROW + 4, w, 5, UiStyle.LINE, PowerScreen.COLOR_DIM, false);
+		int below = y + StringPicks.BLOWS * ROW;
+		// (Hellish Quart picks) the manner the string is fought in, kept with it (combat.Manners)
+		String mannerKind = entry.kind() == Kind.FISTS ? "fist" : entry.kind() == Kind.WEAPON ? mannerKind(player, entry) : null;
+		if (mannerKind != null && Manners.open(player, mannerKind) && Manners.fitting(mannerKind).size() > 1) {
+			List<Manners.Manner> manners = Manners.fitting(mannerKind);
+			Manners.Manner now = Manners.chosen(player, mannerKind);
+			int at = Math.max(0, manners.indexOf(now)), count = manners.size();
+			graphics.text(this.font, Component.translatable("screen.jaymospowers.string_pick.manner"), x, below + 4, PowerScreen.COLOR_TEXT);
+			int bx = x + LABEL, bw = w - LABEL;
+			boolean over = UiStyle.over(mouseX, mouseY, bx, below, bw, BUTTON_H);
+			UiStyle.button(graphics, this.font, bx, below, bw, BUTTON_H, now.displayName(), now == Manners.Manner.PLAIN ? UiStyle.ACCENT : UiStyle.GOOD, over, true);
+			if (over) {
+				UiStyle.tip(graphics, this.font, Component.translatable("manner.jaymospowers." + now.key() + ".tip"), mouseX, mouseY);
+			}
+			String chosenKind = mannerKind;
+			this.hits.add(new Hit(bx, below, bw, BUTTON_H, () -> manner(player, chosenKind, manners.get((at + 1) % count)),
+				() -> manner(player, chosenKind, manners.get(Math.floorMod(at - 1, count)))));
+			below += ROW;
+		}
+		UiStyle.wrapped(graphics, this.font, Component.translatable("screen.jaymospowers.strings.view_only"), x, below + 4, w, 5, UiStyle.LINE,
+			PowerScreen.COLOR_DIM, false);
 	}
 
-	/** Puts {@code attack} at {@code place} of the string kept as {@code kind}: shown at once, the server's word follows. */
-	private static void step(LocalPlayer player, String kind, int place, int attack) {
-		if (!ClientPlayNetworking.canSend(StringPicks.Pick.TYPE)) {
+	/** The kind a weapon string's manner is kept for ({@code Manners#kindKey}), from a weapon of its kind held this life. */
+	private static @Nullable String mannerKind(LocalPlayer player, Entry entry) {
+		ItemStack sample = StringPicks.sample(player, entry.key());
+		String key = Manners.kindKey(sample.isEmpty() ? entry.icon() : sample);
+		return key == null || key.equals("fist") ? null : key;
+	}
+
+	/** Fights the string kept as {@code kind} in {@code manner}: shown at once, the server's word follows. */
+	private static void manner(LocalPlayer player, String kind, Manners.Manner manner) {
+		if (!ClientPlayNetworking.canSend(Manners.Pick.TYPE)) {
 			return;
 		}
-		ClientPlayNetworking.send(new StringPicks.Pick(kind, place, attack));
+		ClientPlayNetworking.send(new Manners.Pick(kind, manner.ordinal()));
 		java.util.Map<String, List<Integer>> all = new java.util.HashMap<>(player.getAttachedOrElse(StringPicks.PICKS, Map.of()));
-		List<Integer> mine = new ArrayList<>(StringPicks.picks(player, kind));
-		mine.set(place, attack);
-		all.put(kind, List.copyOf(mine));
+		if (manner == Manners.Manner.PLAIN) {
+			all.remove(Manners.KEY + kind);
+		} else {
+			all.put(Manners.KEY + kind, List.of(manner.ordinal()));
+		}
 		player.setAttached(StringPicks.PICKS, Map.copyOf(all));
 	}
 
@@ -455,6 +508,43 @@ public final class StringsStylesScreen extends Screen {
 
 	private static void pickFighting(String family, String style) {
 		KingdomsCompat.call("client.forms.StylesClient", "pick", new Class<?>[] {String.class, String.class}, null, family, style);
+	}
+
+	// ---- the stances ------------------------------------------------------------------------------------------------------
+
+	/** Each stance's row: its name and what it holds, then Save, Fight in it and Clear. */
+	private void stances(GuiGraphicsExtractor graphics, LocalPlayer player, int x, int y, int w, int mouseX, int mouseY) {
+		UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.strings.stances"), x, y, w, PowerScreen.COLOR_GOLD);
+		y += 14;
+		int worn = StringStances.worn(player);
+		int bw = (w - NAME_W - 8 - 2 * 4) / 3;
+		for (int place = 0; place < StringStances.MAX; place++) {
+			int at = place;
+			boolean saved = StringStances.stance(player, place) != null, in = place == worn;
+			UiStyle.line(graphics, this.font, Component.translatable("screen.jaymospowers.stance_wheel.slot", place + 1), x, y + 4, NAME_W,
+				in ? UiStyle.GOOD : PowerScreen.COLOR_TEXT);
+			String[] labels = {"save", in ? "worn" : "wear", "clear"};
+			int[] actions = {StringStances.SAVE, StringStances.WEAR, StringStances.CLEAR};
+			for (int b = 0; b < 3; b++) {
+				int bx = x + NAME_W + 8 + b * (bw + 4), action = actions[b];
+				boolean open = b == 0 || saved && !(b == 1 && in);
+				UiStyle.button(graphics, this.font, bx, y, bw, BUTTON_H, Component.translatable("screen.jaymospowers.strings.stances." + labels[b]),
+					b == 1 && in ? UiStyle.GOOD : UiStyle.ACCENT, open && UiStyle.over(mouseX, mouseY, bx, y, bw, BUTTON_H), open);
+				if (open) {
+					this.hits.add(new Hit(bx, y, bw, BUTTON_H, () -> {
+						if (ClientPlayNetworking.canSend(StringStances.Use.TYPE)) {
+							ClientPlayNetworking.send(new StringStances.Use(action, at));
+						}
+					}, null));
+				}
+			}
+			Component under = saved ? Component.translatable("screen.jaymospowers.strings.stances.holds", StringStances.strings(player, place))
+				: Component.translatable("screen.jaymospowers.strings.stances.empty");
+			UiStyle.line(graphics, this.font, under, x + 2, y + BUTTON_H + 2, w - 4, in ? UiStyle.GOOD : PowerScreen.COLOR_DIM);
+			y += STYLE_ROW;
+		}
+		UiStyle.wrapped(graphics, this.font, Component.translatable("screen.jaymospowers.strings.hint.stances"), x, y + 2, w, 4, UiStyle.LINE,
+			PowerScreen.COLOR_DIM, false);
 	}
 
 	// ---- the boxing styles ----------------------------------------------------------------------------------------------

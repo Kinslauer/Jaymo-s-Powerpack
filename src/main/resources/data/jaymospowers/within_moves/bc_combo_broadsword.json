@@ -1,0 +1,75 @@
+{
+ "title": "Broadsword (Better Combat attacks)",
+ "kind": "melee",
+ "about": "Better Combat category 'sword' (one-handed, reach bonus 0). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 4. After these, picks go on to the extras group 'fiery_sword_quart'. Items: combo_broadsword, diamond_broadsword, golden_broadsword, iron_broadsword, netherite_broadsword, plain_word, stone_broadsword, wooden_broadsword. Picks are saved per category, and other groups share 'sword' with a different attack list, so a saved pick number means a different attack on them.",
+ "animations": [
+  "bettercombat:one_handed_slash_horizontal_right",
+  "bettercombat:one_handed_uppercut_right",
+  "bettercombat:one_handed_slash_horizontal_left",
+  "bettercombat:one_handed_slam",
+  "jaymospowers:pommel_strike"
+ ],
+ "moves": [
+  {
+   "name": "Flat slash from the right",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "bettercombat:one_handed_slash_horizontal_right#1",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_broadsword.json"
+  },
+  {
+   "name": "Rising uppercut swing",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "launch",
+    "stagger",
+    "bleed"
+   ],
+   "id": "bettercombat:one_handed_uppercut_right#2",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_broadsword.json"
+  },
+  {
+   "name": "Flat slash from the left",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "bettercombat:one_handed_slash_horizontal_left#3",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_broadsword.json"
+  },
+  {
+   "name": "Overhead chop",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "stagger"
+   ],
+   "id": "bettercombat:one_handed_slam#4",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_broadsword.json"
+  },
+  {
+   "name": "Pommel strike",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "jaymospowers:pommel_strike#5",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_broadsword.json"
+  }
+ ]
+}

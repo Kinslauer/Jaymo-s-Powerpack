@@ -62,26 +62,31 @@ public final class WeaponForms {
 	 * animations, not our flourishes), topped up from the rest in order if it has fewer.
 	 */
 	public static <T> List<T> basic(List<T> attacks, Function<T, @Nullable String> animation) {
-		if (attacks.size() <= BASIC_ATTACKS) {
+		return basic(attacks, animation, BASIC_ATTACKS);
+	}
+
+	/** (FightSkill) as {@link #basic(List, Function)}, keeping {@code count} attacks. */
+	public static <T> List<T> basic(List<T> attacks, Function<T, @Nullable String> animation, int count) {
+		if (attacks.size() <= count) {
 			return attacks;
 		}
 		boolean[] keep = new boolean[attacks.size()];
 		int kept = 0;
-		for (int i = 0; i < attacks.size() && kept < BASIC_ATTACKS; i++) {
+		for (int i = 0; i < attacks.size() && kept < count; i++) {
 			String name = animation.apply(attacks.get(i));
 			if (name == null || !name.startsWith(FLOURISH_NAMESPACE)) {
 				keep[i] = true;
 				kept++;
 			}
 		}
-		for (int i = 0; i < attacks.size() && kept < BASIC_ATTACKS; i++) {
+		for (int i = 0; i < attacks.size() && kept < count; i++) {
 			if (!keep[i]) {
 				keep[i] = true;
 				kept++;
 			}
 		}
 		// in the weapon's own order
-		List<T> basic = new ArrayList<>(BASIC_ATTACKS);
+		List<T> basic = new ArrayList<>(count);
 		for (int i = 0; i < attacks.size(); i++) {
 			if (keep[i]) {
 				basic.add(attacks.get(i));

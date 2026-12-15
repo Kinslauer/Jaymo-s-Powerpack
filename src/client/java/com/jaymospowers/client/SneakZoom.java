@@ -177,7 +177,9 @@ public final class SneakZoom {
 		}
 		// smoothstep: slow at both ends
 		float eased = shown * shown * (3.0F - 2.0F * shown);
-		return 1.0F / Mth.lerp(eased, 1.0F, glass ? SPYGLASS_ZOOM : ZOOM);
+		// (a brass eyepiece with its lens down zooms further: client.implant.EyepieceClient)
+		return 1.0F / Mth.lerp(eased, 1.0F, glass ? SPYGLASS_ZOOM
+			: com.jaymospowers.client.implant.EyepieceClient.lensDown() ? com.jaymospowers.client.implant.EyepieceClient.ZOOM : ZOOM);
 	}
 
 	/**

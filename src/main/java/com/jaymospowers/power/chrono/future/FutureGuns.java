@@ -133,8 +133,17 @@ public final class FutureGuns {
 	static final double SCAVENGE_RANGE = 16.0, PICKUP_RANGE = 1.6;
 	static final int SCAVENGE_EVERY = 20;
 	static final int SPARE_STACKS = 6;
-	/** Gunners don't rush in: they hang back about this far (a share of the gun's range, within these bounds), backing off if you close. */
-	static final double KEEP_SHARE = 0.45, KEEP_MIN = 6.0, KEEP_MAX = 18.0, BACK_OFF = 0.6;
+	/**
+	 * (After TaCZ Simple Enemy, Dege 2026-12-13) A gunner whose magazine is under this share full, with spare rounds and no shot
+	 * to take, reloads then rather than wait to run dry; one with a long gun carries a pistol at its belt this often
+	 * ({@link #SIDEARM}), drawn (taking this long, ticks) when the long gun runs dry.
+	 */
+	static final float LOW_SHARE = 1.0F / 3.0F, SIDEARM_CHANCE = 0.4F;
+	static final int SIDEARM_DRAW = 15;
+	/** The TaCZ id of the pistol a gunner carries at its belt, until it draws it. */
+	public static final net.fabricmc.fabric.api.attachment.v1.AttachmentType<String> SIDEARM =
+		net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry.create(com.jaymospowers.JaymosPowers.id("gunner_sidearm"),
+			builder -> builder.persistent(com.mojang.serialization.Codec.STRING));
 	/** How far TaCZ's report of a mob's shot carries. */
 	static final int SOUND_RANGE = 96;
 
@@ -200,6 +209,10 @@ public final class FutureGuns {
 		}
 		mob.setItemSlot(EquipmentSlot.MAINHAND, gun);
 		mob.setAttached(SPARE, random.nextInt(Math.round(pick.magazine * SPARE_SHARE) + 1));
+		if (pick.kind != PISTOL && random.nextFloat() < SIDEARM_CHANCE) {
+			Gun[] pistols = java.util.Arrays.stream(MODERN).filter(g -> g.kind == PISTOL).toArray(Gun[]::new);
+			mob.setAttached(SIDEARM, pistols[random.nextInt(pistols.length)].id);
+		}
 		mob.setDropChance(EquipmentSlot.MAINHAND, DROP_CHANCE);
 		GunGear.dress(mob, random);
 		mob.addTag(TAG);
@@ -298,22 +311,35 @@ public final class FutureGuns {
 		Gun gun = held(mob);
 		LivingEntity foe = mob.getTarget();
 		boolean fighting = foe != null && foe.isAlive();
+		if (fighting && !FutureSenses.notices(level, mob, foe)) {
+			// behind it and unheard: it hasn't noticed them yet
+			mob.setTarget(null);
+			foe = null;
+			fighting = false;
+		}
 		if (gun != null && every(mob, SCAVENGE_EVERY)) {
 			scavenge(level, mob, gun, !fighting || dry(mob));
 		}
 		if (gun == null) {
 			// its gun is gone (snatched, disarmed): its melee comes back
 			FutureCover.release(mob);
+			FutureTactics.forget(mob);
 			letGo(mob);
 			return;
 		}
 		if (!fighting) {
 			BURST.remove(mob);
 			FutureCover.release(mob);
+			FutureTactics.forget(mob);
+			FutureSenses.idle(level, mob);
+			return;
+		}
+		if (dry(mob) && drawSidearm(level, mob)) {
 			return;
 		}
 		if (dry(mob)) {
 			FutureCover.release(mob);
+			FutureTactics.forget(mob);
 			letGo(mob);
 			return;
 		}
@@ -325,8 +351,13 @@ public final class FutureGuns {
 		Kind kind = gun.kind;
 		double d = mob.distanceTo(foe);
 		boolean sight = mob.hasLineOfSight(foe);
-		keepDistance(mob, foe, kind, d, sight);
-		if (TaczGuns.ammo(mob.getMainHandItem()) <= 0) {
+		FutureTactics.move(level, mob, foe, kind, d, sight);
+		if (sight) {
+			FutureSenses.spotted(level, mob, foe);
+		}
+		int loaded = TaczGuns.ammo(mob.getMainHandItem());
+		// empty, or running low with no shot to take: a fresh magazine (behind cover, FutureCover#reload)
+		if (loaded <= 0 || !sight && loaded < gun.magazine * LOW_SHARE && mob.getAttachedOrElse(SPARE, 0) > 0 && !BURST.containsKey(mob)) {
 			reload(level, mob, gun);
 			return;
 		}
@@ -410,6 +441,30 @@ public final class FutureGuns {
 		return data == null || !GunGear.looseRounds(stack) ? "" : data.copyTag().getStringOr("AmmoId", "");
 	}
 
+	/**
+	 * Its main gun is dry and spent: the pistol at its belt ({@link #SIDEARM}), with the one magazine in it, comes out in its place
+	 * and the main gun is slung. Returns false if it carries none.
+	 */
+	private static boolean drawSidearm(ServerLevel level, Mob mob) {
+		String id = mob.getAttached(SIDEARM);
+		Gun pistol = id == null ? null : BY_ID.get(id);
+		if (pistol == null) {
+			return false;
+		}
+		ItemStack drawn = TaczGuns.modernGun(pistol.id.substring("tacz:".length()), pistol.magazine);
+		mob.removeAttached(SIDEARM);
+		if (drawn.isEmpty()) {
+			return false;
+		}
+		mob.setItemSlot(EquipmentSlot.MAINHAND, drawn);
+		mob.setAttached(SPARE, 0);
+		ARMED.put(mob, pistol);
+		BURST.remove(mob);
+		AIMING.remove(mob);
+		NEXT.put(mob, level.getGameTime() + SIDEARM_DRAW);
+		return true;
+	}
+
 	/** Its gun is empty: a fresh magazine from its spare rounds, which takes a while ({@link #RELOAD_SCALE}). */
 	private static void reload(ServerLevel level, Mob mob, Gun gun) {
 		long now = level.getGameTime();
@@ -417,7 +472,10 @@ public final class FutureGuns {
 			return;
 		}
 		int spare = mob.getAttachedOrElse(SPARE, 0);
-		int rounds = Math.min(spare, Math.max(1, gun.magazine));
+		int rounds = Math.min(spare, Math.max(1, gun.magazine - TaczGuns.ammo(mob.getMainHandItem())));
+		if (rounds <= 0) {
+			return;
+		}
 		mob.setAttached(SPARE, spare - rounds);
 		TaczGuns.loadRounds(mob.getMainHandItem(), rounds);
 		BURST.remove(mob);
@@ -445,6 +503,11 @@ public final class FutureGuns {
 			return false;
 		}
 		if (!BURST.containsKey(mob)) {
+			// a gunner (not a machine's cannon) holds a new burst while a friend stands downrange
+			if (mob.entityTags().contains(TAG) && FutureTactics.friendInLine(level, mob, foe)) {
+				AIMING.remove(mob);
+				return false;
+			}
 			Long fireAt = AIMING.get(mob);
 			if (fireAt == null) {
 				AIMING.put(mob, now + AIM_TICKS);
@@ -471,30 +534,14 @@ public final class FutureGuns {
 		return true;
 	}
 
-	/** Close in until it has a shot, then hold there; back off from anyone who comes too near. */
-	private static void keepDistance(Mob mob, LivingEntity foe, Kind kind, double d, boolean sight) {
-		double keep = Math.clamp(kind.range * KEEP_SHARE, KEEP_MIN, KEEP_MAX);
-		mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);
-		if (!sight || d > Math.min(kind.range, keep * 1.6)) {
-			if (mob.getNavigation().isDone() || every(mob, 10)) {
-				mob.getNavigation().moveTo(foe, 1.0);
-			}
-		} else if (d < keep * BACK_OFF) {
-			Vec3 away = mob.position().subtract(foe.position()).multiply(1.0, 0.0, 1.0).normalize().scale(6.0);
-			Vec3 to = mob.position().add(away);
-			mob.getNavigation().moveTo(to.x, to.y, to.z, 1.0);
-		} else {
-			mob.getNavigation().stop();
-		}
-	}
-
 	static void fire(ServerLevel level, Mob mob, LivingEntity foe, Gun gun) {
 		RandomSource random = level.getRandom();
 		Kind kind = gun.kind;
 		mob.getLookControl().setLookAt(foe, 30.0F, 30.0F);
 		Vec3 eye = mob.getEyePosition();
 		Vec3 aim = foe.getBoundingBox().getCenter().subtract(eye).normalize();
-		float spread = mob instanceof net.minecraft.world.entity.monster.zombie.Zombie ? kind.spread * ZOMBIE_STRAY_SCALE + ZOMBIE_STRAY_ADD : kind.spread;
+		float own = mob.entityTags().contains(TAG) ? FutureTactics.spread(mob, foe, kind, kind.spread) : kind.spread;
+		float spread = mob instanceof net.minecraft.world.entity.monster.zombie.Zombie ? own * ZOMBIE_STRAY_SCALE + ZOMBIE_STRAY_ADD : own;
 		Vec3 first = null;
 		for (int i = 0; i < kind.balls; i++) {
 			Vec3 dir = stray(aim, spread, random);
@@ -526,6 +573,7 @@ public final class FutureGuns {
 			}
 			if (first == null) {
 				first = end;
+				FutureSenses.shot(level, mob, eye, end, MuzzleFlash.silenced(mob.getMainHandItem()));
 			}
 		}
 		// (0.17.135) a bright burst at the muzzle, not just a wisp of smoke

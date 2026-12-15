@@ -3,6 +3,7 @@ package com.jaymoskingdoms.client;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
@@ -74,11 +75,26 @@ public final class TalkLook {
 	}
 
 	public static void text(GuiGraphicsExtractor g, Font font, FormattedCharSequence s, int x, int y, int color) {
-		g.text(font, s, x, y, ink(color), shadow());
+		g.text(font, inked(s), x, y, ink(color), shadow());
 	}
 
 	public static void text(GuiGraphicsExtractor g, Font font, Component s, int x, int y, int color) {
-		g.text(font, s, x, y, ink(color), shadow());
+		g.text(font, inked(s.getVisualOrderText()), x, y, ink(color), shadow());
+	}
+
+	/**
+	 * {@code s} with the colours its own words carry put through {@link #ink} too, as the box's colour is. (Dege, 2026-12-12:
+	 * an illager's line showed only "Bring me" in the talk box: the words not yet known, in their pale grey glyphs
+	 * ({@code IllagerWords}), all but vanished on the light grey vanilla window.) Unchanged on the dark looks.
+	 */
+	static FormattedCharSequence inked(FormattedCharSequence s) {
+		if (!LIGHT) {
+			return s;
+		}
+		return sink -> s.accept((index, style, codePoint) -> {
+			TextColor own = style.getColor();
+			return sink.accept(index, own == null ? style : style.withColor(TextColor.fromRgb(ink(own.getValue()) & 0xFFFFFF)), codePoint);
+		});
 	}
 
 	/** A talk box from {@code x0, y0} to {@code x1, y1}: vanilla's window, or our dark panel with its gold stripe. */

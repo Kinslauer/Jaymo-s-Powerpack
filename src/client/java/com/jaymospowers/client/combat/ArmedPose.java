@@ -122,6 +122,8 @@ public final class ArmedPose {
 	}
 
 	public static final RenderStateDataKey<Held> KEY = RenderStateDataKey.create(() -> "jaymospowers:armed");
+	private record Run(boolean coupled, boolean right) {}
+	private static final RenderStateDataKey<Run> RUN = RenderStateDataKey.create(() -> "jaymospowers:run_arms");
 	private static final PoseBlend.Channel BLEND = PoseBlend.channel("armed");
 	/** The draw's ring of steel (its own event, so a recording of ours can replace the stand-in in sounds.json). */
 	private static final SoundEvent DRAW_SOUND = SoundEvent.createVariableRangeEvent(JaymosPowers.id("armed.draw"));
@@ -141,14 +143,35 @@ public final class ArmedPose {
 	private ArmedPose() {
 	}
 
+	/** NPC navigation can reach running pace without setting the sprint flag. */
+	static boolean running(LivingEntity entity) {
+		return entity.onGround() && !entity.isCrouching() && !entity.isPassenger() && !entity.isSwimming()
+			&& (entity.isSprinting() || entity instanceof Mob && entity.walkAnimation.speed() >= 0.95F)
+			&& entity.walkAnimation.speed() > 0.2F;
+	}
+
+	static boolean running(LivingEntityRenderState state) {
+		return state.getData(RUN) != null;
+	}
+
+	private static void extractRun(LivingEntity entity, LivingEntityRenderState state) {
+		boolean run = running(entity) && entity.isAlive() && !entity.isUsingItem() && !entity.isSwinging()
+			&& !FieryCombatClient.guarding(entity) && CombatAnimCompat.attack(entity) == null;
+		state.setData(RUN, run ? new Run(com.jaymospowers.combat.Grip.twoHanded(entity),
+			entity.getMainArm() == HumanoidArm.RIGHT) : null);
+	}
+
 	/** From the avatar renderer's extractRenderState. */
 	public static void extract(Avatar entity, AvatarRenderState state, float partialTicks) {
+		extractRun(entity, state);
 		if (entity instanceof net.minecraft.world.entity.player.Player player && FieryCombatClient.overrides(player)) {
+			state.setData(RUN, null);
 			state.setData(KEY, null);
 			return;
 		}
 		if (entity instanceof net.minecraft.world.entity.player.Player player
 			&& (com.jaymospowers.client.freerun.CoreMotionClient.active(player) || com.jaymospowers.combat.Seize.grappling(player))) {
+			state.setData(RUN, null);
 			state.setData(KEY, null);
 			return;
 		}
@@ -218,6 +241,7 @@ public final class ArmedPose {
 		if (entity instanceof Avatar) {
 			return;
 		}
+		extractRun(entity, state);
 		if (!(entity instanceof Mob mob) || mob instanceof Zombie || !mob.isAlive() || mob.isSleeping() || mob.isPassenger()
 			|| mob.isUsingItem() || com.jaymospowers.core.wounds.Downed.isDowned(mob)) {
 			state.setData(KEY, null);
@@ -270,7 +294,7 @@ public final class ArmedPose {
 	/** Whether the stance is on this state (for {@link PoseTakeover}: Entity Model Features pauses so it holds). */
 	public static boolean on(LivingEntityRenderState state) {
 		Held held = state.getData(KEY);
-		return held != null && !blocked(state, held);
+		return running(state) || held != null && !blocked(state, held);
 	}
 
 	private static boolean blocked(LivingEntityRenderState state, Held held) {
@@ -305,15 +329,30 @@ public final class ArmedPose {
 		if (!(m instanceof HumanoidModel<?> h) || !(s instanceof HumanoidRenderState state)) {
 			return;
 		}
+		if (state instanceof AvatarRenderState player) {
+			FirstPersonCombatStance.strike(h, player);
+		}
 		Held held = state.getData(KEY);
 		Integer mob = state.getData(PoseTakeover.MOB_ID);
 		int id = held != null ? held.id() : state instanceof AvatarRenderState avatar ? avatar.id : mob != null ? mob : -1;
 		if (id < 0) {
 			return;
 		}
-		boolean on = held != null && !blocked(state, held);
+		Run runPose = state.getData(RUN);
+		boolean sprint = runPose != null && (held == null || held.cut() < 0) && !state.isUsingItem && !state.isCrouching
+			&& state.getData(ParryPose.KEY) == null && !CombatAnimCompat.firstPersonPass(state)
+			&& (state instanceof AvatarRenderState avatar ? !PoseTakeover.posedOtherwise(avatar, true) : !PoseTakeover.mobPosedOtherwise(state));
+		boolean on = !sprint && held != null && !blocked(state, held);
 		PoseBlend.Track track = BLEND.track(id, on, 0.0F, SPEED);
-		if (track == null) {
+		if (sprint) {
+			runArms(h, state, runPose);
+			return;
+		}
+		// Never add a fading guard's offsets to a swing or to a kneeling body.
+		if (track == null || !on && (SwingElbows.attacking(state) || state.swingAnimation > 0.0F
+			|| state.getData(com.jaymospowers.client.CrouchPose.KEY) != null
+			|| state instanceof AvatarRenderState avatar && com.jaymospowers.client.compat.ComboClashClient.moving(avatar)
+			|| !(state instanceof AvatarRenderState) && PoseTakeover.mobPosedOtherwise(state))) {
 			return;
 		}
 		if (!on) {
@@ -508,6 +547,36 @@ public final class ArmedPose {
 		f.add(PoseBlend.RIGHT_LEG + 2, spread * set);
 		f.add(PoseBlend.LEFT_LEG + 2, -spread * set);
 		track.apply(h, f);
+	}
+
+	/** Drive the shoulders from the same stride as the legs. A long weapon moves in both hands as a unit. */
+	private static void runArms(HumanoidModel<?> h, HumanoidRenderState state, Run run) {
+		float phase = state.walkAnimationPos * 0.6662F;
+		float drive = Mth.cos(phase);
+		float strength = smooth(Mth.clamp((state.walkAnimationSpeed - 0.2F) / 0.7F, 0.0F, 1.0F));
+		float lift = Mth.sin(phase * 2.0F);
+		boolean coupled = run.coupled();
+		if (coupled) {
+			float pitch = 0.14F * lift;
+			float side = run.right() ? 1.0F : -1.0F;
+			runArm(run.right() ? h.rightArm : h.leftArm, TWO_RUN[0] + pitch, -side * TWO_RUN[1], 0.0F, strength);
+			runArm(run.right() ? h.leftArm : h.rightArm, TWO_RUN[3] + pitch, side * TWO_RUN[4], 0.0F, strength);
+		} else {
+			float arc = 0.88F + 0.08F * lift;
+			runArm(h.rightArm, -0.18F - drive * arc, -0.12F, 0.16F + 0.06F * drive, strength);
+			runArm(h.leftArm, -0.18F + drive * arc, 0.12F, -0.16F + 0.06F * drive, strength);
+		}
+		float twist = drive * strength * (coupled ? 0.09F : 0.18F);
+		float lean = 0.13F * strength;
+		PoseBlend.bend(h, lean, -twist, 0.0F, 0.0F, 0.0F);
+		h.head.xRot -= lean;
+		h.head.yRot += twist;
+	}
+
+	private static void runArm(net.minecraft.client.model.geom.ModelPart arm, float pitch, float yaw, float roll, float k) {
+		arm.xRot = Mth.lerp(k, arm.xRot, pitch);
+		arm.yRot = Mth.lerp(k, arm.yRot, yaw);
+		arm.zRot = Mth.lerp(k, arm.zRot, roll);
 	}
 
 	/** {@code main} and {@code other} moved from {@code a} (null: as they stand) toward {@code b} by {@code t}: six angles, weapon arm then other arm. */

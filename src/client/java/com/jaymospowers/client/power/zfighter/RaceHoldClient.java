@@ -27,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  * (0.11.101) The races' left-mouse holds ({@link RaceMoves}): bare-handed, not at a block. A Verdant's stretch punch goes
  * off after {@link #STRETCH_HOLD} ticks, asked for again every {@link RaceMoves#STRETCH_EVERY} while held (the server
  * lets one through per {@link RaceMoves#STRETCH_COOLDOWN}); a Frost-born's ice
- * prison once a hold, after {@link #FROST_HOLD}. A Frost-born (or Emberborn, Stormborn, Dawnborn) Z Fighter keeps his
+ * prison once a hold (till 2026-12-13, below). A Frost-born (or Emberborn, Stormborn, Dawnborn) Z Fighter keeps his
  * hold combo for any foe it would go after (0.18.47: in its reach and cone, not only under the crosshair), and for a
  * string already going: the race move only takes the hold when there's none. A Verdant Z Fighter's whole hold is his hold combo, which
  * stretches (0.13.30, {@code ZFighterStretchCombo}). Also the stretching arm itself, on everyone.
@@ -43,9 +43,13 @@ import org.jspecify.annotations.Nullable;
  * <p>
  * (0.15.72) A Stormborn's Thunderclap and a Dawnborn's Sunflare ({@link HeritageMovesClient}) are held here the same way;
  * once the charge runs it keeps the click at a block too (so looking down to call the bolt at your feet doesn't drop it).
+ * <p>
+ * (Andy 2026-12-13) "Frostbind laser should no longer be on left click hold, only bindable and otherwise. Same with
+ * thunderclap and sunflare": the ice prison, Thunderclap and Sunflare are the heritage key's and the heritage wheel's now
+ * (Kingdoms), so a Frost-born, Stormborn or Dawnborn has no left hold here. A Sylvan's wood path is still held.
  */
 public final class RaceHoldClient {
-	static final int STRETCH_HOLD = 4, FROST_HOLD = 12;
+	static final int STRETCH_HOLD = 4;
 	public static final RenderStateDataKey<Float> STRETCH = RenderStateDataKey.create(() -> "jaymospowers:verdant_stretch");
 	/** A Frost-born's beam is out: the right arm points along the look, where the beam leaves the hand. */
 	public static final RenderStateDataKey<Boolean> FROST_ARM = RenderStateDataKey.create(() -> "jaymospowers:frost_beam_arm");
@@ -55,7 +59,6 @@ public final class RaceHoldClient {
 	static final float FROST_ARM_IN = 0.1F;
 
 	private static int held;
-	private static boolean fired;
 	/** Other powers' left-click holds that a sneaking Verdant or Frost-born can take the click for instead. */
 	private static final java.util.List<java.util.function.Predicate<Player>> POWER_WANTS = new java.util.ArrayList<>();
 
@@ -66,32 +69,30 @@ public final class RaceHoldClient {
 		ClientTickEvents.END_CLIENT_TICK.register(RaceHoldClient::tick);
 	}
 
+	/** A blood whose move is still a left hold ({@link HeritageMoves}): only a Sylvan's wood path now. */
+	private static boolean bloodHold(Player player) {
+		return HeritageMoves.blood(player) == HeritageMoves.SYLVAN;
+	}
+
 	private static void tick(Minecraft minecraft) {
 		LocalPlayer player = minecraft.player;
 		int lineage = player == null ? ZFighterLineage.NONE : ZFighterLineage.of(player);
 		boolean ember = player != null && EmberKindle.ember(player);
-		boolean blood = player != null && HeritageMoves.blood(player) != HeritageMoves.NONE;
+		boolean blood = player != null && bloodHold(player);
 		boolean rubber = player != null && rubber(player);
 		boolean down = player != null && minecraft.options.keyAttack.isDown() && minecraft.gui.screen() == null && !player.isSpectator()
-			&& player.getMainHandItem().isEmpty() && (lineage == ZFighterLineage.VERDANT || lineage == ZFighterLineage.FROST || ember || blood || rubber)
+			&& player.getMainHandItem().isEmpty() && (lineage == ZFighterLineage.VERDANT || ember || blood || rubber)
 			&& !punchTakes(player, lineage, ember, blood, rubber)
-			&& (claims(minecraft, player) || ember && EmberKindleClient.kindling() || blood && HeritageMovesClient.charging()
-			|| lineage == ZFighterLineage.FROST && fired) && !yielded(player);
+			&& (claims(minecraft, player) || ember && EmberKindleClient.kindling() || blood && HeritageMovesClient.charging()) && !yielded(player);
 		// (0.14.0) Kindle times itself; (0.15.72) so do Thunderclap and Sunflare
 		EmberKindleClient.held(ember && down);
 		HeritageMovesClient.held(blood && down);
 		if (!down || ember || blood) {
 			held = 0;
-			fired = false;
 			return;
 		}
 		held++;
-		if (lineage == ZFighterLineage.VERDANT || rubber && lineage != ZFighterLineage.FROST) {
-			if (held >= STRETCH_HOLD && (held - STRETCH_HOLD) % RaceMoves.STRETCH_EVERY == 0) {
-				ClientPlayNetworking.send(new RaceMoves.Hold());
-			}
-		} else if (!fired && held >= FROST_HOLD) {
-			fired = true;
+		if (held >= STRETCH_HOLD && (held - STRETCH_HOLD) % RaceMoves.STRETCH_EVERY == 0) {
 			ClientPlayNetworking.send(new RaceMoves.Hold());
 		}
 	}
@@ -149,8 +150,7 @@ public final class RaceHoldClient {
 	 * prison is sneak + left hold too: their flame and beam are blows of the string ({@code compat.BloodClash}).
 	 */
 	public static boolean yielded(Player player) {
-		return !player.isShiftKeyDown() && (secondary(player) || EmberKindle.ember(player)
-			|| ZFighterLineage.of(player) == ZFighterLineage.FROST && com.jaymospowers.client.compat.ComboClashClient.active());
+		return !player.isShiftKeyDown() && (secondary(player) || EmberKindle.ember(player));
 	}
 
 	/**
@@ -164,27 +164,17 @@ public final class RaceHoldClient {
 		}
 		int lineage = ZFighterLineage.of(player);
 		boolean ember = EmberKindle.ember(player);
-		boolean blood = HeritageMoves.blood(player) != HeritageMoves.NONE;
+		boolean blood = bloodHold(player);
 		boolean rubber = rubber(player);
-		if (lineage != ZFighterLineage.VERDANT && lineage != ZFighterLineage.FROST && !ember && !blood && !rubber
+		if (lineage != ZFighterLineage.VERDANT && !ember && !blood && !rubber
 			|| punchTakes(player, lineage, ember, blood, rubber)) {
 			return false;
 		}
 		HitResult hit = minecraft.hitResult;
-		if (hit != null && hit.getType() == HitResult.Type.BLOCK && !(ember && EmberKindleClient.kindling()) && !HeritageMovesClient.charging()
-			&& !frostBeaming()) {
+		if (hit != null && hit.getType() == HitResult.Type.BLOCK && !(ember && EmberKindleClient.kindling()) && !HeritageMovesClient.charging()) {
 			return false;
 		}
 		return !yielded(player);
-	}
-
-	/**
-	 * A Frost-born's hold has gone off and is still held: it keeps the click, so sweeping onto a block (or the prison's own
-	 * ice) doesn't dig at it.
-	 */
-	public static boolean frostBeaming() {
-		Minecraft minecraft = Minecraft.getInstance();
-		return fired && minecraft.player != null && minecraft.options.keyAttack.isDown() && ZFighterLineage.of(minecraft.player) == ZFighterLineage.FROST;
 	}
 
 	/** Whether the local player's race hold is under way (the hold combo stands aside). */
@@ -194,14 +184,14 @@ public final class RaceHoldClient {
 		if (player == null || !minecraft.options.keyAttack.isDown() || !player.getMainHandItem().isEmpty()) {
 			return false;
 		}
-		if (EmberKindleClient.kindling() || HeritageMovesClient.charging() || frostBeaming()) {
+		if (EmberKindleClient.kindling() || HeritageMovesClient.charging()) {
 			return true;
 		}
 		int lineage = ZFighterLineage.of(player);
 		boolean ember = EmberKindle.ember(player);
-		boolean blood = HeritageMoves.blood(player) != HeritageMoves.NONE;
+		boolean blood = bloodHold(player);
 		boolean rubber = rubber(player);
-		return (lineage == ZFighterLineage.VERDANT || lineage == ZFighterLineage.FROST || ember || blood || rubber) && claims(minecraft, player)
+		return (lineage == ZFighterLineage.VERDANT || ember || blood || rubber) && claims(minecraft, player)
 			&& !yielded(player) && !punchTakes(player, lineage, ember, blood, rubber);
 	}
 
@@ -212,24 +202,22 @@ public final class RaceHoldClient {
 	 * aside for them ({@link #keeps}).
 	 */
 	static boolean punchTakes(Player player, int lineage, boolean ember, boolean blood, boolean rubber) {
-		return !ember && !blood && (lineage == ZFighterLineage.VERDANT || rubber && lineage != ZFighterLineage.FROST)
+		return !ember && !blood && (lineage == ZFighterLineage.VERDANT || rubber)
 			&& com.jaymospowers.power.nanite.form.PunchRules.canPunch(player);
 	}
 
 	/**
-	 * Whether a Frost-born's, Emberborn's, Stormborn's or Dawnborn's own hold has the left mouse now (it's held): the same test
+	 * Whether an Emberborn's or a Sylvan's own hold has the left mouse now (it's held): the same test
 	 * as this class's tick, for these races alone. The nanite long punch stands aside while it does ({@code PunchClient}); the
 	 * stretch is not one of these, as the long punch takes it over ({@link #punchTakes}).
 	 */
 	public static boolean keeps(Minecraft minecraft, Player player) {
-		int lineage = ZFighterLineage.of(player);
 		boolean ember = EmberKindle.ember(player);
-		boolean blood = HeritageMoves.blood(player) != HeritageMoves.NONE;
-		if (lineage != ZFighterLineage.FROST && !ember && !blood || player.isSpectator() || !player.getMainHandItem().isEmpty()) {
+		boolean blood = bloodHold(player);
+		if (!ember && !blood || player.isSpectator() || !player.getMainHandItem().isEmpty()) {
 			return false;
 		}
-		return (claims(minecraft, player) || ember && EmberKindleClient.kindling() || blood && HeritageMovesClient.charging()
-			|| lineage == ZFighterLineage.FROST && fired) && !yielded(player);
+		return (claims(minecraft, player) || ember && EmberKindleClient.kindling() || blood && HeritageMovesClient.charging()) && !yielded(player);
 	}
 
 	/**

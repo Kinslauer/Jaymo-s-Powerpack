@@ -1,0 +1,10 @@
+{
+	"power.jaymospowers.chrono.key.ability_1.guide": "%1$s {winds you back three seconds}: where you stood, how you were. If you're downed, press it within three seconds of falling and you're {back on your feet} with the health you had.",
+	"power.jaymospowers.chrono.key.ability_2.guide": "%2$s {stops time round you} for three seconds, players too, and {resets every other cooldown} you have. On the light road only those set on you freeze; on the dark road everyone near freezes and {withers} while it lasts.",
+	"power.jaymospowers.chrono.key.ability_3.guide": "%3$s makes you a {speedster} for six seconds while everyone near you crawls. %12$s to run up walls and across water and lava, hold %3$s at a wall to {phase through it}, and scroll to set your top gear. In gear five {arrows pass straight through you}.",
+	"power.jaymospowers.chrono.key.ability_4.guide": "%4$s lets time {bloom} round you: crops grow, food cooks, and {your wounds mend}, along with those of every creature near you. Downed, it brings you round and {halves the time} it takes to get up.",
+	"power.jaymospowers.chrono.key.mode.ascended.guide": "%5$s turns {Time Flow} on and off. In it you fight over the shoulder: attack toward a foe to {fly at it}, and %8$s {counters} a held blow, even mid-move. Keep %5$s held to {sweep the day forward}.",
+	"power.jaymospowers.chrono.key.starter.guide": "Your hold on time is faint for now. %1$s {slows whatever you look at}; %11$s as you press it and you {speed yourself up} instead.",
+	"power.jaymospowers.chrono.key.ultimate.ascended.guide": "%6$s is still {Chrono Punch}, but in Time Flow it {locks onto one foe} for a barrage only a counter can break, and the last punch {throws everything in front of you away}.",
+	"power.jaymospowers.chrono.key.ultimate.guide": "%6$s throws {ten punches in half a second} into everything in front of you. %11$s + %6$s is {Time Stop}: the whole world freezes for five seconds, and every blow you land {hits when time comes back}."
+}

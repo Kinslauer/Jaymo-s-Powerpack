@@ -51,8 +51,8 @@ import net.minecraft.world.phys.Vec3;
  * fists, F + M2 should throw a kick if that bind is free. if either of them interrupt an attack the enemy is stunned and if
  * you manage to get a charged push or bash off during their startup they get knocked down. kicks cant be charged."
  * <ul>
- * <li><b>Tap</b> attack with the guard key (F) held: the light shove ({@link Shove}: a pommel strike with a weapon, a
- * two-handed push bare-handed, a shoulder shove with anything else).</li>
+ * <li><b>Tap</b> attack with the guard key (F) held: the character's stance ability ({@link StanceAbility}, picked in the
+ * Within). It used to be the light shove, which has its own Shove key now ({@link Shove}).</li>
  * <li><b>Hold</b> it, not sneaking, and let go: the grab ({@link Seize}; Andy, 2026-12-08).</li>
  * <li><b>Sneak + hold</b> it past {@link #CHARGE_MIN} ticks: the guard comes down and the charge builds (full at {@link #CHARGE_FULL});
  * let go and you step in and bash (a push, bare-handed), harder and further the fuller it was. A charge is a wind-up like
@@ -118,10 +118,15 @@ public final class Bash {
 	public static final int NPC_SCAN = 4;
 	// ================================================================================================================
 
-	/** What a body is doing, for its pose ({@code client/combat/BashPose}). */
-	public static final int CHARGE = 0, CHARGE_FISTS = 1, BASH = 2, PUSH = 3, SHOVE = 4, SHOVE_HANDS = 5, KICK = 6;
-	/** How long a strike's pose lasts (ticks), and a kick's. */
-	public static final int STRIKE_TICKS = 7, KICK_TICKS = 10;
+	/**
+	 * What a body is doing, for its pose ({@code client/combat/BashPose}). {@link #PROP} is the Arsenal's Close stance blade
+	 * spin that F + right click throws in place of the kick ({@code ArsenalClose}).
+	 */
+	public static final int CHARGE = 0, CHARGE_FISTS = 1, BASH = 2, PUSH = 3, SHOVE = 4, SHOVE_HANDS = 5, KICK = 6, PROP = 7;
+	/** The stance abilities' poses ({@link StanceAbility}): a duck, a hop, a brace, a turn, a shoulder, a wait, an answer. */
+	public static final int DUCK = 8, HOP = 9, BRACE = 10, TURN = 11, SHOULDER = 12, WAIT = 13, ANSWER = 14;
+	/** How long a strike's pose lasts (ticks), a kick's, and the blade spin's. */
+	public static final int STRIKE_TICKS = 7, KICK_TICKS = 10, PROP_TICKS = 30;
 
 	/** How far into someone's attack a blow caught them: not at all, in the swing, in its wind-up (their startup). */
 	public static final int NONE = 0, SWING = 1, STARTUP = 2;
@@ -138,14 +143,19 @@ public final class Bash {
 
 		/** How long it lasts (ticks; a charge lasts till it's let go). */
 		public int ticks() {
-			return kind == KICK ? KICK_TICKS : charging() ? CHARGE_MOST : STRIKE_TICKS;
+			return kind == KICK ? KICK_TICKS : kind == PROP ? PROP_TICKS : stance() ? StanceAbility.poseTicks(kind) : charging() ? CHARGE_MOST : STRIKE_TICKS;
+		}
+
+		/** Whether this is one of the stance abilities' poses. */
+		public boolean stance() {
+			return kind >= DUCK && kind <= ANSWER;
 		}
 	}
 
 	public static final AttachmentType<Move> MOVE = AttachmentRegistry.create(JaymosPowers.id("bash_move"),
 		builder -> builder.syncWith(Move.STREAM_CODEC, AttachmentSyncPredicate.all()));
 
-	/** Client → server: a quick tap of attack with F held (the shove). */
+	/** Client → server: a quick tap of attack with F held (the stance ability, {@link StanceAbility}). */
 	public record Tap() implements CustomPacketPayload {
 		public static final Tap INSTANCE = new Tap();
 		public static final Type<Tap> TYPE = new Type<>(JaymosPowers.id("bash_tap"));
@@ -210,18 +220,26 @@ public final class Bash {
 		PayloadTypeRegistry.serverboundPlay().register(Kick.TYPE, Kick.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Tap.TYPE, (payload, context) -> {
 			ServerPlayer player = context.player();
-			// (a tap is the shove, or the grab on a foe who is down or getting up: Seize.grabDown; held and let go is the
-			// grab: Seize.Ready)
-			// (Andy, 2026-12-09) with a live fish in hand the tap knocks it dead; at a live fish, it grabs it by the tail
-			if (com.jaymospowers.fishing.LiveFish.whack(player) || !CHARGING.containsKey(player) && com.jaymospowers.core.Carry.grabFish(player)) {
+			// (a tap is the stance ability, or the grab on a foe who is down or getting up: Seize.grabDown; held and let go is
+			// the grab: Seize.Ready)
+			// (Andy, 2026-12-09) at a live fish the tap grabs it by the tail; (Andy, 2026-12-13) at a small wild animal it takes
+			// that by the tail too. With either hanging from your hand attack is TailHold's (a click shakes it, a hold kills it)
+			if (com.jaymospowers.core.TailHold.hanging(player) != null) {
 				return;
 			}
-			if (!CHARGING.containsKey(player) && !Seize.grabDown(player)) {
-				Shove.shove(player);
+			if (!CHARGING.containsKey(player) && (com.jaymospowers.core.Carry.grabFish(player) || com.jaymospowers.core.Carry.grabByTail(player))) {
+				return;
+			}
+			// (Andy, 2026-12-12) in the Arsenal's Close stance the tap throws the weapon in hand, or calls a relic or the pinned
+			// weapon home; with nothing to throw or call it's the stance ability as anywhere. (Andy, the Within) the stance
+			// ability took the tap from the shove; the shove, and the beat of a blade further out, went to the Shove key
+			if (!CHARGING.containsKey(player) && !Seize.grabDown(player) && !com.jaymospowers.power.arsenal.ArsenalClose.tap(player)) {
+				StanceAbility.use(player);
 			}
 		});
 		ServerPlayNetworking.registerGlobalReceiver(Charge.TYPE, (payload, context) -> charge(context.player(), payload.what()));
 		ServerPlayNetworking.registerGlobalReceiver(Kick.TYPE, (payload, context) -> playerKick(context.player()));
+		StanceAbility.init();
 		ServerTickEvents.END_SERVER_TICK.register(Bash::tick);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (!blocked && taken > 0.0F && source.getEntity() instanceof LivingEntity && CHARGING.containsKey(entity)) {
@@ -324,7 +342,14 @@ public final class Bash {
 	private static void playerKick(ServerPlayer player) {
 		long now = player.level().getGameTime();
 		Long next = NEXT_KICK.get(player);
-		if (player.isSpectator() || CHARGING.containsKey(player) || next != null && now < next - 2 || !Feathers.spend(player, KICK_FEATHERS)) {
+		if (player.isSpectator() || CHARGING.containsKey(player)) {
+			return;
+		}
+		// (Andy, 2026-12-12) in the Arsenal's Close stance it's the blade spin with a blade, a relic's art with a relic
+		if (com.jaymospowers.power.arsenal.ArsenalClose.kick(player)) {
+			return;
+		}
+		if (next != null && now < next - 2 || !Feathers.spend(player, KICK_FEATHERS)) {
 			return;
 		}
 		if (Guard.raised(player)) {
@@ -569,11 +594,13 @@ public final class Bash {
 		POSED.put(body, Boolean.TRUE);
 		if (body instanceof net.minecraft.server.level.ServerPlayer player) {
 			// a kick, shove or bash is a swing: no wind comes back in a fight while it's thrown (a held charge, while held)
-			com.jaymospowers.stamina.Feathers.act(player, kind == KICK ? KICK_TICKS : STRIKE_TICKS);
+			com.jaymospowers.stamina.Feathers.act(player, kind == KICK ? KICK_TICKS : kind == PROP ? PROP_TICKS
+				: kind >= DUCK && kind <= ANSWER ? StanceAbility.poseTicks(kind) : STRIKE_TICKS);
 		}
 	}
 
-	private static void unpose(LivingEntity body) {
+	/** {@code body}'s move's pose comes off (a move cut short). */
+	public static void unpose(LivingEntity body) {
 		if (body.getAttached(MOVE) != null) {
 			body.removeAttached(MOVE);
 		}

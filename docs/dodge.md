@@ -171,4 +171,26 @@ powers' dodges, the evasive and the landing roll stay); one roll until you're ba
   blows drop out at once (`ZFighterComboPose`), and the dash's limbs and turn are all there from frame one; a blow thrown
   out of a dodge takes the body the same frame, and Combo Clash starts its clip with no fade in (`CombatAnimMixin`,
   `EvadePose.cutIn`). A held heavy is still carried through a dodge, drawn under nothing, and back after.
-- The third-party dodge clips (`longroll`, `evade_one` to `three`) no longer play: they were drawn over ours.
+- The third-party dodge clips (`longroll`, `evade_one` to `three`) no longer play: they were drawn over ours. (Since
+  2026-12-13 the evades play again for the acrobatic, below.)
+
+## The looks picked back (2026-12-13)
+Andy: "i remember several iterations of dashes and rolls ... i think the front roll and dash animations were better". From
+a page of every version we'd had he picked, for both packs, the look only:
+today's distances and timing stay.
+
+- **Roll**: the rebuild's keyed roll above. Fiery Combat's roll clip (PR #2909) no longer plays over it, in either pack.
+- **Back and side dashes**: the upright lunge of Nov 23 to 30 (DodgeRollPose's dash, `EvadePose.lunge`): planted on the
+  feet the way it goes, hips dropped by the legs' spread, the upper body leaning in, the guard up, the head level, no turn.
+  A dash more than 60 degrees off ahead is one (`EvadePose.UPRIGHT`). A dash ahead is still the low skid.
+- **Forward dash in Combo Clash's combat mode** (Powers): its own forward dash motion, played by the server for everyone
+  (`ComboClashCompat.clashDash`), not ours. Out of combat mode, and in Vanilla+, it's the low skid.
+- **Acrobatic dashes**: Andy, "web, wind and high agility should get the legends dodges that are more acrobatic". Web and
+  Wind holders, and anyone with the backflip's 20 Agility (`Dodge.acrobatic`; in Vanilla+, its practice Agility), dash as
+  the Legends Core's evades: `evade_one` ahead, `evade_two` behind, `evade_three` to the side (mirrored to the left), played
+  over the 14 ticks the dash is drawn (`CoreMotionPal`). Not in your own first person, where ours is drawn. Their roll is
+  the keyed one with everyone's. This beats Combo Clash's dash.
+- How a dash is drawn is decided once as it starts (`Dodge.look`) and synced with it (`Dodge.Rolling.look`); your own
+  client works it out at once and takes the server's word when its copy comes back (`DodgeClient.look`).
+- Vanilla+ drew its dodge twice a frame (`FreerunAvatarRendererMixin` and `DodgeAvatarRendererMixin` both): the body turned
+  and rolled twice and sank. Only `DodgeAvatarRendererMixin` draws it now, as in Powers.

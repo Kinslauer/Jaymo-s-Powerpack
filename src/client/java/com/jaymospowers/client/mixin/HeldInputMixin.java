@@ -1,11 +1,13 @@
 package com.jaymospowers.client.mixin;
 
 import com.jaymospowers.client.HeldInput;
+import com.jaymospowers.client.compat.ComboClashClient;
 import com.llamalad7.mixinextras.injector.WrapWithCondition;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.component.SwingAnimation;
+import net.minecraft.world.phys.HitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,7 +24,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class HeldInputMixin {
 	@Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$heldClick(CallbackInfoReturnable<Boolean> cir) {
-		if (HeldInput.locksAttack((Minecraft)(Object)this)) {
+		Minecraft minecraft = (Minecraft)(Object)this;
+		if (HeldInput.locksAttack(minecraft) || ComboClashClient.active()
+			&& minecraft.hitResult != null && minecraft.hitResult.getType() == HitResult.Type.BLOCK) {
 			cir.setReturnValue(false);
 		}
 	}
@@ -30,12 +34,8 @@ abstract class HeldInputMixin {
 	@Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$heldAttack(boolean down, CallbackInfo ci) {
 		Minecraft minecraft = (Minecraft)(Object)this;
-		if (HeldInput.locksAttack(minecraft)) {
-			ci.cancel();
-		} else if (com.jaymospowers.client.compat.ComboClashClient.attackHeld()) {
-			// a heavy being held has the arm (Andy, 2026-12-11: "held heavy attacks still let blocks break and other
-			// interactions, it should be held as the arm is in use charging an attack"): the crosshair drifting onto a
-			// block mid-hold no longer digs it, and a dig the hold took over stops where it was
+		if (HeldInput.locksAttack(minecraft) || ComboClashClient.active()) {
+			// Entering combat also aborts a dig started before the switch.
 			if (minecraft.gameMode != null && minecraft.gameMode.isDestroying()) {
 				minecraft.gameMode.stopDestroyBlock();
 			}
@@ -46,12 +46,13 @@ abstract class HeldInputMixin {
 	/**
 	 * With the guard key held, right click is the kick's ({@code BashClient}): held, it uses nothing either. While a heavy
 	 * is held ({@code ComboClashClient#attackHeld}) the arm is the blow's: right click places, opens, eats and talks to
-	 * nothing till it's let go.
+	 * nothing till it's let go. An off arm implant's click ({@code ArmToolsClient}) uses nothing either.
 	 */
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$kickUse(CallbackInfo ci) {
 		if (com.jaymospowers.client.combat.BashClient.ownsUse((Minecraft)(Object)this)
-			|| com.jaymospowers.client.compat.ComboClashClient.attackHeld()) {
+			|| ComboClashClient.attackHeld()
+			|| com.jaymospowers.client.implant.ArmToolsClient.ownsUse((Minecraft)(Object)this)) {
 			ci.cancel();
 		}
 	}

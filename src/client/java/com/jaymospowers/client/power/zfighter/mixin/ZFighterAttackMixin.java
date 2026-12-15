@@ -20,7 +20,7 @@ abstract class ZFighterAttackMixin {
 	@Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
 	private void jaymospowers$zfighterCombo(boolean leftClick, CallbackInfo ci) {
 		if (ZFighterPowerClient.comboHeld() || ApeSmashClient.holdsAttack((Minecraft)(Object)this) || EmberKindleClient.kindling() || EmberKindleClient.pending()
-			|| com.jaymospowers.client.power.heritage.HeritageMovesClient.charging() || com.jaymospowers.client.power.zfighter.RaceHoldClient.frostBeaming()) {
+			|| com.jaymospowers.client.power.heritage.HeritageMovesClient.charging()) {
 			ci.cancel();
 		}
 	}

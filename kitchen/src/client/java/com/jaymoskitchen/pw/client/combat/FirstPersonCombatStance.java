@@ -105,8 +105,18 @@ public final class FirstPersonCombatStance {
 
 		// Subtle High / Mid / Low guard-stance preview on the main weapon
 		if (hand == InteractionHand.MAIN_HAND) {
-			int stance = GuardStances.stance(player);
-			if (stance == GuardStances.HIGH) {
+			int stance = GuardStances.form(player);
+			if (stance == GuardStances.HANGING) {
+				// (Hellish Quart picks) the hanging guard: the hand high, the point dropped across
+				ty += 0.1F;
+				tx -= 0.04F;
+				tPitch += 28.0F;
+				tRoll += 22.0F;
+			} else if (stance == GuardStances.LONG) {
+				// the long guard: the point out ahead
+				tz -= 0.08F;
+				tPitch -= 18.0F;
+			} else if (stance == GuardStances.HIGH) {
 				ty += 0.07F;
 				tx -= 0.02F;
 				tPitch -= 12.0F;
@@ -157,6 +167,14 @@ public final class FirstPersonCombatStance {
 			tRoll = curRoll;
 		}
 
+		// a blow on your guard, or yours turned by one (BlockJolt)
+		float[] jolt = BlockJolt.offsets(partialTicks);
+		tx += jolt[0];
+		ty += jolt[1];
+		tz += jolt[2];
+		tPitch += jolt[3];
+		tYaw += jolt[4];
+		tRoll += jolt[5];
 		pose.translate(side * tx, ty, tz);
 		pose.rotateDegrees(Axis.YP, side * tYaw);
 		pose.rotateDegrees(Axis.XP, tPitch);

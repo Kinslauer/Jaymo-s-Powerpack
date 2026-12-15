@@ -259,8 +259,9 @@ public final class Poise {
 		if (attacker instanceof Mob mob) {
 			return AttackTells.heavy(mob);
 		}
-		return attacker instanceof Player player && player.fallDistance > 0.0F && !player.onGround() && !player.onClimbable()
-			&& !player.isInWater();
+		// (Hellish Quart picks) or a feint step's real cut (StepBlows)
+		return attacker instanceof Player player && (player.fallDistance > 0.0F && !player.onGround() && !player.onClimbable()
+			&& !player.isInWater() || StepBlows.realCut(player));
 	}
 
 	private static void sync(LivingEntity body, Bar bar, float max, boolean force) {

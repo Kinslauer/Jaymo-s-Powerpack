@@ -30,6 +30,7 @@ public final class ApeClash {
 			LEFT.put(player.getUUID(), left);
 			int kind = blow.fourth() ? ApeMoves.GROUND_SLAM : left ? ApeMoves.SWIPE_LEFT : ApeMoves.SWIPE_RIGHT;
 			player.setAttached(ApeMoves.ACTION, new ApeMoves.Action(kind, now));
+			com.jaymospowers.combat.moves.MoveData.thrown(player, "power_strings", blow.fourth() ? 1 : 0);
 			return ComboClashCompat.THROWN;
 		}
 

@@ -1,0 +1,14 @@
+{
+	"power.jaymospowers.darktide.key.ability_1.guide": "%1$s lets you {sink into water, shadow or rain-wet ground} where you look and burst out of it there; it's free while you're wet. %11$s + %1$s is a {Geyser}: water erupts under your target, or under you to launch you up safely.",
+	"power.jaymospowers.darktide.key.ability_2.guide": "With a katana, %2$s is {Crescent}, a wide slash through up to five foes; with empty hands it draws {a blade of dark water}. With a knife it's {Ink Cross}. %12$s and hold %13$s to {surf} on a crest of dark water.",
+	"power.jaymospowers.darktide.key.ability_3.guide": "%3$s sends {a wave of dark water} rolling forward that sweeps foes along and {blinds them}. %11$s + %3$s is a {Strangling Lift} that chokes and silences one foe in mid-air.",
+	"power.jaymospowers.darktide.key.ability_4.guide": "With a katana, hold %4$s for {Gedan: Stillwater}: you parry every blow that comes, and on release you {strike every foe in the field}. With knives it's a {Riptide Dash}. %11$s + %4$s opens a {Devouring Pit}.",
+	"power.jaymospowers.darktide.key.mode.ascended.guide": "Tap %5$s for {Shadow Orders} and Guard Bond, hold it over a corpse for {Shadow Harvest}, and %11$s + %5$s for the {Soul Menu}.",
+	"power.jaymospowers.darktide.key.mode.guide": "Tap %5$s to give your shadows {orders} and bond them as guards. Hold %5$s over a corpse for {Shadow Harvest}. %11$s + %5$s opens the {Soul Menu}. Your nameplate {stays hidden} all the while.",
+	"power.jaymospowers.darktide.key.mode.night.guide": "Tap %5$s for {Shadow Orders} and Guard Bond, hold it over a corpse for {Shadow Harvest}, and %11$s + %5$s for the {Soul Menu}.",
+	"power.jaymospowers.darktide.key.special.guide": "With a katana, %7$s fires {Water Needles}: tap for a volley, hold for a ring. With empty hands, tap it to {draw a blade of dark water}; hold %14$s to swap forms on the wheel.",
+	"power.jaymospowers.darktide.key.starter.guide": "Before anything else, learn to fight. Hold %8$s to {guard} blows from the front, and raise it just as one lands to {parry}. Hold %9$s for your {strong attack}: Dark Strike with a katana, Pounce with knives, Water Beam with tide fists.",
+	"power.jaymospowers.darktide.key.ultimate.guide": "Hold %6$s to raise the {Maelstrom}, a dome of dark water: {you swim through it, everyone else drowns}. Hold again to bring it down.",
+	"power.jaymospowers.darktide.key.ultimate.night.guide": "By night %6$s is {Drown}: {a sphere of water} fills the air round your target.",
+	"power.jaymospowers.darktide.key.ultimate.night_ascended.guide": "Hold %6$s for the {Maelstrom}. Tap it for {Necromancy}: your shadows rise to fight for you. Each one up wears at your stamina, and {one that dies is gone for good}."
+}

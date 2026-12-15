@@ -1,0 +1,98 @@
+{
+ "title": "Kingdoms Combat Arts and Hunter's cuts",
+ "kind": "melee",
+ "about": "CombatArts.java (Strength tree) and forms/HunterCuts.java (Ranger skills, sword only).",
+ "moves": [
+  {
+   "name": "Charge (shoulder)",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "armoured"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "CombatArts charge",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/CombatArts.java"
+  },
+  {
+   "name": "Bladestorm",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "CombatArts bladestorm",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/CombatArts.java"
+  },
+  {
+   "name": "Earthsplitter (chain finisher)",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture"
+   ],
+   "id": "CombatArts earthsplitter",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/CombatArts.java"
+  },
+  {
+   "name": "Rend (chain finisher)",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "bleed"
+   ],
+   "id": "CombatArts rend",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/CombatArts.java",
+   "own": [
+    "bleed"
+   ]
+  },
+  {
+   "name": "Hunter's Lunge",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [],
+   "id": "hunt_lunge",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/HunterCuts.java"
+  },
+  {
+   "name": "Hunter's Overhead",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard"
+   ],
+   "id": "hunt_overhead",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/HunterCuts.java",
+   "own": [
+    "guard"
+   ]
+  },
+  {
+   "name": "Hunter's Spin",
+   "speed": "medium",
+   "footing": "turn",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "hunt_spin",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/HunterCuts.java",
+   "own": [
+    "drive"
+   ]
+  }
+ ]
+}

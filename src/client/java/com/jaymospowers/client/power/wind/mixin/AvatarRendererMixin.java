@@ -17,5 +17,6 @@ abstract class AvatarRendererMixin {
 		at = @At("TAIL"))
 	private void jaymospowers$windPose(Avatar entity, AvatarRenderState state, float partialTicks, CallbackInfo ci) {
 		WindPose.extract(entity, state, partialTicks);
+		com.jaymospowers.client.combat.FirstPersonCombatStance.extractStrike(state, partialTicks);
 	}
 }

@@ -71,6 +71,12 @@ public final class BossBars {
 			|| entity instanceof com.jaymoskingdoms.monsters.corpse.GraveBrute
 			// the frost giant of the ice caves over the frozen passes
 			|| entity instanceof com.jaymoskingdoms.monsters.frost.FrostGiant
+			// Soulslike Weaponry's bosses (the Decaying King)
+			|| entity instanceof com.jaymoskingdoms.soulslike.SoulsBoss
+			// Bosses of Mass Destruction's (the Night Lich, the Obsidilith, the Nether Gauntlet, the Void Blossom)
+			|| entity instanceof com.jaymoskingdoms.bomd.BomdBoss
+			// The Graveyard's Corrupted Champion (folded in), once risen from its altar
+			|| entity instanceof com.jaymoskingdoms.graveyard.entities.LichEntity
 			// the great necromancer
 			|| entity instanceof GreatNecromancer
 			// (medieval picks) an old age's ruler, once woken

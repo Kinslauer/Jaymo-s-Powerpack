@@ -58,6 +58,10 @@ FAMILIES = [
 	('cut_in.jaymoskingdoms.{0}.{1}.{2}', [['cut', 'left'], ['proud', 'hotheaded'], ['0', '1', '2']]),
 	('talk_open.jaymoskingdoms.matter.{0}', [['0', '1', '2', '3']]),
 	('hail.jaymoskingdoms.you.{0}.{1}', [['thank_help', 'help_me', 'manage', 'watch_out', 'leave_me'], ['0', '1', '2', '3']]),
+	# CaptorTalk: captive questions and the guards' and sellswords' replies.
+	('hail.jaymoskingdoms.act.{0}', [['ask_rules', 'ask_gear']]),
+	('hail.jaymoskingdoms.you.{0}.{1}', [['ask_rules', 'ask_gear'], ['0', '1', '2', '3']]),
+	('speech.jaymoskingdoms.captor.{0}.{1}', [['guard', 'sellsword', 'ask_rules', 'ask_gear', 'bow.ask_rules', 'bow.ask_gear'], ['0', '1', '2']]),
 	# CutTalks: back/later lines per voice (CutTalks.voice) and Cause, nextInt(2); asking after you; what it was
 	('cut_talk.jaymoskingdoms.{0}.{1}.{2}.{3}', [['back', 'later'], ['warm', 'cold', 'guard'],
 		enum_names('kingdoms/src/main/java/com/jaymoskingdoms/CutTalks.java', 'Cause'), ['0', '1']]),

@@ -1,6 +1,8 @@
 package com.jaymoskitchen.pw.client.mixin;
 
+import com.jaymoskitchen.pw.client.combat.CombatModeClient;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.HitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,7 +19,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class HeldInputMixin {
 	@Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
 	private void jaymoskitchen$heldClick(CallbackInfoReturnable<Boolean> cir) {
-		if (jaymoskitchen$locks((Minecraft)(Object)this)) {
+		Minecraft minecraft = (Minecraft)(Object)this;
+		if (jaymoskitchen$locks(minecraft) || CombatModeClient.active()
+			&& minecraft.hitResult != null && minecraft.hitResult.getType() == HitResult.Type.BLOCK) {
 			cir.setReturnValue(false);
 		}
 	}
@@ -25,7 +29,7 @@ abstract class HeldInputMixin {
 	@Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
 	private void jaymoskitchen$heldAttack(boolean down, CallbackInfo ci) {
 		Minecraft minecraft = (Minecraft)(Object)this;
-		if (jaymoskitchen$locks(minecraft) || com.jaymoskitchen.pw.client.combat.CombatModeClient.armCharging(minecraft)) {
+		if (jaymoskitchen$locks(minecraft) || CombatModeClient.active()) {
 			if (minecraft.gameMode != null && minecraft.gameMode.isDestroying()) {
 				// (a block begun before the hold was caught stops cracking)
 				minecraft.gameMode.stopDestroyBlock();
@@ -38,14 +42,17 @@ abstract class HeldInputMixin {
 	@Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
 	private void jaymoskitchen$kickUse(CallbackInfo ci) {
 		Minecraft minecraft = (Minecraft)(Object)this;
-		if (com.jaymoskitchen.pw.client.combat.BashClient.ownsUse(minecraft) || com.jaymoskitchen.pw.client.combat.CombatModeClient.armCharging(minecraft)) {
+		if (com.jaymoskitchen.pw.client.combat.BashClient.ownsUse(minecraft) || CombatModeClient.armCharging(minecraft)) {
 			ci.cancel();
 		}
 	}
 
-	/** A finisher, a bash or a shield bang held has the attack key (Powers' other holds aren't in Kitchen). */
+	/**
+	 * A finisher, a bash or a shield bang held has the attack key, and so does a fish or an animal hung by the tail (Powers'
+	 * other holds aren't in Kitchen).
+	 */
 	private static boolean jaymoskitchen$locks(Minecraft minecraft) {
 		return com.jaymoskitchen.pw.client.finisher.FinisherClient.holdsAttack(minecraft) || com.jaymoskitchen.pw.client.combat.ShieldBangClient.holdsAttack(minecraft)
-			|| com.jaymoskitchen.pw.client.combat.BashClient.holdsAttack(minecraft);
+			|| com.jaymoskitchen.pw.client.combat.BashClient.holdsAttack(minecraft) || com.jaymoskitchen.pw.client.TailHoldClient.active(minecraft);
 	}
 }

@@ -1,0 +1,58 @@
+{
+ "title": "Ability: Xenoform: Gorger",
+ "kind": "ability",
+ "power": "xenoform:gorger",
+ "moves": [
+  {
+   "name": "Gut Blast",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "wind",
+    "drive"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Gorger.java",
+   "place": "landed"
+  },
+  {
+   "name": "Horn Charge",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "drive"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Gorger.java",
+   "place": "landed"
+  },
+  {
+   "name": "Roll Up",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "launch"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Gorger.java",
+   "place": "landed"
+  },
+  {
+   "name": "Worldmaw",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "bleed"
+   ],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Gorger.java",
+   "place": "none"
+  }
+ ]
+}

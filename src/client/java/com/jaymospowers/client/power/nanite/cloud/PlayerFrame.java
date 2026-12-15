@@ -413,6 +413,12 @@ public final class PlayerFrame {
 			moveX = 0.0F;
 			moveY = 0.0F;
 			moveZ = 0.0F;
+		} else {
+			// back from the swarm with a limb it mended: the same cubes come back together and build the limb out
+			final CubeCloud whole = CubeCloud.backTogether(this, this.cloud);
+			if (whole != null) {
+				this.cloud = whole;
+			}
 		}
 		final CubeCloud current = this.cloud;
 		current.energyLight = this.energyLight;

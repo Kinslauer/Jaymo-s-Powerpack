@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:stonecutting",
+  "category": "misc",
+  "ingredient": "jaymoskingdoms:twilight_sandstone",
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:cut_twilight_sandstone"
+  }
+}

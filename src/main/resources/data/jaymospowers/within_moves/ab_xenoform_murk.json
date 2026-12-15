@@ -1,0 +1,43 @@
+{
+ "title": "Ability: Xenoform: Murk",
+ "kind": "ability",
+ "power": "xenoform:murk",
+ "moves": [
+  {
+   "name": "Ink",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Murk.java",
+   "place": "landed"
+  },
+  {
+   "name": "Tentacles",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Murk.java",
+   "place": "landed"
+  },
+  {
+   "name": "Kraken",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Murk.java",
+   "place": "none"
+  }
+ ]
+}

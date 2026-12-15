@@ -1,0 +1,156 @@
+{
+ "title": "Ability: Cryo",
+ "kind": "ability",
+ "power": "cryo",
+ "moves": [
+  {
+   "name": "Frost breath",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger",
+    "spoil"
+   ],
+   "id": "frost_breath",
+   "source": "src/main/java/com/jaymospowers/power/cryo/CryoPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Ice throw",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger",
+    "spoil"
+   ],
+   "id": "ice_throw",
+   "source": "src/main/java/com/jaymospowers/power/cryo/CryoPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Ice shards",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger",
+    "spoil"
+   ],
+   "id": "ice_shards",
+   "source": "src/main/java/com/jaymospowers/power/cryo/CryoPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Slide kick",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "floor"
+   ],
+   "id": "slide_kick",
+   "source": "src/main/java/com/jaymospowers/power/cryo/CryoSlideKick.java",
+   "own": [
+    "floor"
+   ],
+   "place": "slot"
+  },
+  {
+   "name": "Icicle volley",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "bleed"
+   ],
+   "id": "icicle_volley",
+   "source": "src/main/java/com/jaymospowers/power/cryo/CryoPower.java",
+   "own": [
+    "bleed"
+   ],
+   "place": "landed"
+  },
+  {
+   "name": "Ice javelin",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger",
+    "spoil"
+   ],
+   "id": "ice_javelin",
+   "source": "src/main/java/com/jaymospowers/power/cryo/CryoPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Flash freeze",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger",
+    "spoil",
+    "daze"
+   ],
+   "id": "flash_freeze",
+   "source": "src/main/java/com/jaymospowers/power/cryo/CryoPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Ice ball root",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive",
+    "stagger",
+    "spoil"
+   ],
+   "id": "ice_ball",
+   "source": "src/main/java/com/jaymospowers/power/cryo/CryoPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Big spike / spike line",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "bleed"
+   ],
+   "id": "big_spike",
+   "source": "src/main/java/com/jaymospowers/power/cryo/CryoPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Cold gaze",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger",
+    "spoil"
+   ],
+   "id": "cold_gaze",
+   "source": "src/main/java/com/jaymospowers/power/cryo/CryoPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Blizzard",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "blizzard",
+   "source": "src/main/java/com/jaymospowers/power/cryo/CryoPower.java",
+   "place": "none"
+  }
+ ]
+}

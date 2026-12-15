@@ -1,0 +1,422 @@
+{
+ "title": "Kingdoms Weapon Forms (skill-bar moves, not string blows today)",
+ "kind": "melee",
+ "about": "Kingdoms' forms (forms/Forms.java): on Spell Engine's skill bar with a family weapon in hand; ranks 1-3 add damage and reach. Not thrown by Combo Clash's string today.",
+ "moves": [
+  {
+   "name": "Sheath Draw",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture"
+   ],
+   "id": "form:sheath_draw",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Crescent Sweep",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "posture",
+    "trip"
+   ],
+   "id": "form:crescent_sweep",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "own": [
+    "trip",
+    "posture"
+   ]
+  },
+  {
+   "name": "Cross Slash",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "stagger"
+   ],
+   "id": "form:cross_slash",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Rain of Cuts",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "form:rain_of_cuts",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Wheel Cut",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "drive",
+    "stagger"
+   ],
+   "id": "form:wheel_cut",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Figure Eight",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "form:figure_eight",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Hurled Blade",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "form:hurled_blade",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Shield Hook",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "form:shield_hook",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Cleave",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "bleed",
+    "posture",
+    "guard"
+   ],
+   "id": "form:cleave",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "own": [
+    "bleed"
+   ]
+  },
+  {
+   "name": "Splitting Blow",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "bleed"
+   ],
+   "id": "form:splitting_blow",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "own": [
+    "bleed"
+   ]
+  },
+  {
+   "name": "Headsman's Chop",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "stagger"
+   ],
+   "id": "form:headsmans_chop",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Guardbreaker",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "limb"
+   ],
+   "id": "form:guardbreaker",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "own": [
+    "posture"
+   ]
+  },
+  {
+   "name": "Bell Ringer",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "form:bell_ringer",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "own": [
+    "daze"
+   ]
+  },
+  {
+   "name": "Kneecapper",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "launch"
+   ],
+   "id": "form:kneecapper",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Crown Crusher",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "floor",
+    "guard"
+   ],
+   "id": "form:crown_crusher",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Rending Claw",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "bleed"
+   ],
+   "id": "form:rending_claw",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "own": [
+    "bleed"
+   ]
+  },
+  {
+   "name": "Feral Pounce",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "bleed"
+   ],
+   "id": "form:feral_pounce",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "own": [
+    "bleed"
+   ]
+  },
+  {
+   "name": "Seven Facets",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "bleed"
+   ],
+   "id": "form:seven_facets",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "own": [
+    "bleed"
+   ]
+  },
+  {
+   "name": "Ground Stomp",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "floor"
+   ],
+   "id": "form:ground_stomp",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Falling Fist",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "form:falling_fist",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Spear Lunge",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [],
+   "id": "form:spear_lunge",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Couched Lance",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "form:couched_lance",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Pinning Throw",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "form:pinning_throw",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Mill Charge",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "armoured"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "form:mill_charge",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "own": [
+    "drive"
+   ]
+  },
+  {
+   "name": "Leg Reap",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "trip"
+   ],
+   "id": "form:leg_reap",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Mower's Walk",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "form:mowers_walk",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Neck Hook",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "hook"
+   ],
+   "id": "form:neck_hook",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "own": [
+    "hook"
+   ]
+  },
+  {
+   "name": "The Last Sheaf",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "form:last_sheaf",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Marked Quarry",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "form:marked_quarry",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Disarm Rush",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "disarm"
+   ],
+   "id": "form:disarm_rush",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/",
+   "own": [
+    "disarm"
+   ]
+  },
+  {
+   "name": "Tangle Cord",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "form:tangle_cord",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Cast-off Cloak",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "form:cast_off_cloak",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  },
+  {
+   "name": "Dry Remark",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "form:dry_remark",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/forms/"
+  }
+ ]
+}

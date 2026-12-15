@@ -112,17 +112,17 @@ PALETTES = {
 	},
 	# B5: bloated dead & spined variant (exact 1-to-1 palette swap on shared UV sheet)
 	"bloated_dead": {
-		"hide": MAT["stone"],
-		"bone": BLEACHED_BONE,
-		"filth": DARK_FILTH,
-		"sinew": RAW_SINEW,
+		"hide": _hexr("271e2c", "433444", "685065", "927484", "bc9b9a", "dbc1ae", "f3dcc1"),
+		"bone": _hexr("33222a", "594038", "84604b", "b48d62", "ddb887", "f5daa4", "fff2cd"),
+		"filth": _hexr("1b141e", "33212a", "51302b", "704533", "935e3c", "b9824a", "d9a662"),
+		"sinew": _hexr("310f21", "55152a", "802437", "a63a49", "ce5655", "ea826c", "ffb38a"),
 		"eyes": AMBER_EYES,
 	},
 	"bloated_dead_spined": {
-		"hide": MAT["netherite"],
-		"bone": BLEACHED_BONE,
-		"filth": DARK_FILTH,
-		"sinew": DARK_GORE,
+		"hide": _hexr("171422", "2a233c", "433857", "645574", "87758e", "b59aa3", "e1c4b7"),
+		"bone": _hexr("33222a", "594038", "84604b", "b48d62", "ddb887", "f5daa4", "fff2cd"),
+		"filth": _hexr("1b141e", "33212a", "51302b", "704533", "935e3c", "b9824a", "d9a662"),
+		"sinew": _hexr("230d20", "40112a", "651c39", "8a2842", "b34051", "dc655c", "f89875"),
 		"eyes": AMBER_EYES,
 	},
 	# B6: grave-brute (deep-cave miniboss)
@@ -150,10 +150,10 @@ PALETTES = {
 	},
 	# F1: nest of bones and filth
 	"corpse_nest": {
-		"hide": LIVID_DARK,
-		"bone": BLEACHED_BONE,
-		"filth": DARK_FILTH,
-		"sinew": DARK_GORE,
+		"hide": _hexr("251726", "402336", "633146", "864052", "a75b60", "c78070", "e5af87"),
+		"bone": _hexr("33222a", "594038", "84604b", "b48d62", "ddb887", "f5daa4", "fff2cd"),
+		"filth": _hexr("1b141e", "33212a", "51302b", "704533", "935e3c", "b9824a", "d9a662"),
+		"sinew": _hexr("230f18", "43121c", "711f29", "9b3333", "c45043", "e7785e", "ffaa72"),
 		"eyes": BRONZE_RUST,
 	},
 	# F2: old skeleton & fallen warrior
@@ -387,9 +387,12 @@ def paint_swollen_belly(sheet: IndexedSheet, rects):
 		# Clean diagonal/vertical vein lines (2px steps, no noise)
 		cx = w // 2
 		for ly in range(1, h - 1):
-			vx = cx + (1 if (ly // 2) % 2 == 0 else -1)
+			vx = cx + (0, 1, 1, 0, -1, -1, 0)[(ly - 1) % 7]
 			if 1 <= vx < w - 1:
 				sheet.put(x0 + vx, y0 + ly, "sinew", 1)
+				if ly == 3 and w >= 8:
+					for dx, dy in ((1, 0), (2, -1), (2, -2)):
+						sheet.put(x0 + vx + dx, y0 + ly + dy, "sinew", 2)
 		# Blister highlight cluster near upper-left of north/up face
 		if fn in ("north", "up") and w >= 6 and h >= 6:
 			for dx in range(2):
@@ -471,7 +474,7 @@ def paint_mound_filth(sheet: IndexedSheet, rects):
 					elif k in (1, 2):
 						sheet.put(x0 + lx, y0 + ly, "hide", 3)
 					else:
-						sheet.put(x0 + lx, y0 + ly, "filth", 4 if k < 5 else 3)
+						sheet.put(x0 + lx, y0 + ly, "filth", 5 if k < 5 else 4)
 				elif fn != "down":
 					if ly >= (h * 2) // 3:
 						sheet.put(x0 + lx, y0 + ly, "filth", 1 if ly == h - 1 else 2)

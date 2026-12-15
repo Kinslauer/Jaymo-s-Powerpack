@@ -21,7 +21,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import org.jspecify.annotations.Nullable;
 
@@ -47,16 +46,6 @@ public final class GuardKeyClient {
 	private static int presses;
 	/** What we last told the server. */
 	private static boolean sent;
-	/**
-	 * The key was down while the guard was held back ({@link Tempo#guardLocked}): nothing comes up till it's let go and
-	 * pressed again, so holding F through a swing or a flinch never raises a fresh parry by itself.
-	 */
-	private static boolean waitRelease;
-	private static boolean retryHintShown;
-	/** Ticks after a feint is asked for that the key held still raises the guard (the server's word takes a tick or two). */
-	private static final int FEINT_GRACE = 4;
-	/** When we last asked for a feint (client game time): the guard is let come up just after it. */
-	private static long feintAt = -100L;
 
 	private GuardKeyClient() {
 	}
@@ -148,7 +137,7 @@ public final class GuardKeyClient {
 			return true;
 		}
 		if (com.jaymospowers.power.arsenal.ArsenalLeaning.ownsGuardKey(player)) {
-			// the Arsenal's one stance button: the relic's art, the charged shot, the rift step, the rift arms
+			// the Arsenal's one stance button: the charged shot, the rift step, the rift arms (never in Close, where F guards)
 			return true;
 		}
 		return DarktidePower.has(player) && DarktideWeapons.canGuard(player);
@@ -161,42 +150,25 @@ public final class GuardKeyClient {
 			GuardKey.localHeld = false;
 			return;
 		}
-		long time = player.level().getGameTime();
 		boolean panic = pressed() && !powerOwns(player) && Tempo.panicking(player, Tempo.SHAKY_WINDOW);
 		if (pressed() && !panic && Tempo.guardLocked(player) && ComboClashClient.active() && !powerOwns(player)
 			&& ClientPlayNetworking.canSend(Tempo.Feint.TYPE)) {
 			// (mid wind-up, F is the feint: the swing is drawn back and the guard comes up; the server says whether it may)
 			ClientPlayNetworking.send(new Tempo.Feint());
-			feintAt = time;
 		}
 		if (panic && ClientPlayNetworking.canSend(Tempo.Shaky.TYPE)) {
-			// (a press just after a blow landed is a panic: the shaky block, combat.Tempo; the key must be let go after it)
+			// (a press just after a blow landed is a panic: the guard still comes up, but can't parry, combat.Tempo)
 			ClientPlayNetworking.send(new Tempo.Shaky());
-			waitRelease = true;
-			retryHintShown = true;
 		}
 		if (Tempo.shaky(player) && player.isUsingItem() && GuardKey.blocks(player.getUseItem())) {
 			// (the server let it down: so do we)
 			gameMode.releaseUsingItem(player);
 		}
-		if (!down()) {
-			retryHintShown = false;
-			waitRelease = false;
-		} else if (Tempo.guardLocked(player) && !player.isUsingItem() && time - feintAt > FEINT_GRACE) {
-			waitRelease = true;
-		} else if (time - feintAt <= FEINT_GRACE) {
-			waitRelease = false;
-		}
-		if (waitRelease && !retryHintShown && !Tempo.guardLocked(player) && GuardKey.guards(player)
-			&& !powerOwns(player) && key != null && minecraft.gui.screen() == null && player.isAlive() && !player.isSpectator()) {
-			player.sendOverlayMessage(Component.translatable("message.jaymospowers.guard_retry", key.getTranslatedKeyMessage()));
-			retryHintShown = true;
-		}
-		// the Arsenal's Close stance (its F is the relic's art): right click raises what's in hand instead (Andy, 2026-12-03)
-		boolean closeGuard = minecraft.options.keyUse.isDown() && com.jaymospowers.power.arsenal.ArsenalLeaning.close(player) && GuardKey.guards(player);
+		// (Andy, 2026-12-14: "defense needs to be more responsive") F held through a swing or a flinch raises the guard the
+		// moment it's free, with no parry window (combat.GuardKey); it used to wait for F to be let go and pressed again
 		// (Kingdoms' spirit-stands b6) with a mana spirit out F is its guard, in combat mode too
-		boolean held = (down() && !waitRelease && (!ComboClashClient.active() || GuardKey.guards(player) || com.jaymospowers.compat.KingdomsCompat.spiritOut(player))
-			&& !powerOwns(player) || closeGuard)
+		boolean held = (down() && (!ComboClashClient.active() || GuardKey.guards(player) || com.jaymospowers.compat.KingdomsCompat.spiritOut(player))
+			&& !powerOwns(player))
 			&& minecraft.gui.screen() == null && !player.isSpectator() && player.isAlive()
 			// (a bash charging lets the guard down for its wind-up, and a kick for its recovery: BashClient)
 			&& !BashClient.guardDown();

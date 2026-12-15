@@ -130,6 +130,13 @@ abstract class McaDialogueMixin {
 			ci.cancel();
 			return;
 		}
+		if ("main".equals(question) && com.jaymoskingdoms.Questioning.active(player, villager)) {
+			// held down for questioning, only the questions are answered: anything else on the menu (a stranger's Confront, in
+			// the 2026-12-12 clip) is no talk to have with someone in a choke hold; the questions are put back up
+			McaCompat.questioningOpening(villager, player);
+			ci.cancel();
+			return;
+		}
 		if ("main".equals(question) && com.jaymoskingdoms.OpenTopics.isAnswer(answer)) {
 			// (Andy 2026-12-09) an answer to what's open between you ("Who let you in?"): their reply, then back to the wheel
 			com.jaymoskingdoms.OpenTopics.answer(player, villager, answer);

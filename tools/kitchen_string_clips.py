@@ -27,7 +27,11 @@ spec.loader.exec_module(ca)
 
 # the main pack's six, written under Kitchen's names (StringMoves ids)
 RENAMED = {"pommel_strike": "pommel_strike", "backhand_cut": "backhand_cut", "spinning_cut": "spinning_chop",
-           "rising_cut": "rising_cut", "overhead_chop": "overhead_chop", "shove_thrust": "shove_thrust"}
+           "rising_cut": "rising_cut", "overhead_chop": "overhead_chop", "shove_thrust": "shove_thrust",
+           # (Hellish Quart picks) the close blows inside arm's length (CloseBlows), never picked into a string
+           "knee_strike": "knee_strike", "elbow_strike": "elbow_strike",
+           # (Hellish Quart picks) the sabre's wrist cut and the hanging blow, picked into sword and rapier strings
+           "wrist_cut": "wrist_cut", "hanging_cut": "hanging_cut"}
 _animation = ca.animation
 
 
@@ -226,6 +230,7 @@ def punches():
 def main():
     os.makedirs(KITCHEN_ANIMS, exist_ok=True)
     for make in (ca.pommel_strike, ca.backhand_cut, ca.spinning_cut, ca.rising_cut, ca.overhead_chop, ca.shove_thrust,
+                 ca.knee_strike, ca.elbow_strike, ca.wrist_cut, ca.hanging_cut,
                  quick_chop, rising_hack, switch_blade_cut, punches):
         make()
 

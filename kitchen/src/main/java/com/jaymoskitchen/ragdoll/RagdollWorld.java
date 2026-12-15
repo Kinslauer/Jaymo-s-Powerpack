@@ -53,6 +53,8 @@ public interface RagdollWorld {
 		double[] data = new double[9 * 16];
 		/** Each box's surface: how well it grips (stone about 0.8, ice about 0.05) and how much it gives back (slime 0.8). */
 		double[] grip = new double[16], bounce = new double[16];
+		/** Whether box {@code b} is a point of another body (see {@link #addBody}), not a block. */
+		boolean[] body = new boolean[16];
 		int size;
 
 		public void clear() {
@@ -76,6 +78,17 @@ public interface RagdollWorld {
 			this.bounce[size - 1] = bounce;
 		}
 
+		/** Whether box {@code b} is a point of another body, not a block. */
+		public boolean body(int b) {
+			return body[b];
+		}
+
+		/** A point of another body lying under this one, as a solid box. */
+		public void addBody(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+			add(minX, minY, minZ, maxX, maxY, maxZ, 0, 0, 0);
+			body[size - 1] = true;
+		}
+
 		public int size() {
 			return size;
 		}
@@ -92,9 +105,11 @@ public interface RagdollWorld {
 			if (size + 1 > grip.length) {
 				grip = java.util.Arrays.copyOf(grip, grip.length * 2);
 				bounce = java.util.Arrays.copyOf(bounce, bounce.length * 2);
+				body = java.util.Arrays.copyOf(body, body.length * 2);
 			}
 			grip[size] = PLAIN_GRIP;
 			bounce[size] = 0.0;
+			body[size] = false;
 			int o = size++ * 9;
 			data[o] = minX;
 			data[o + 1] = minY;

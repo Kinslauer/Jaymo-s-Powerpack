@@ -1,0 +1,83 @@
+{
+ "title": "Boxing: strong punches earned by evades",
+ "kind": "melee",
+ "about": "Not pickable: an evade (BoxingEvades) earns one, thrown as the next punch within 30 ticks; costs 2 half-feathers. PULL_COUNTER is in Boxing.Punch but no style's pool.",
+ "moves": [
+  {
+   "name": "Bob-and-uppercut",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "daze",
+    "launch",
+    "stagger"
+   ],
+   "id": "Boxing.Punch.UPPERCUT (bob)",
+   "source": "src/main/java/com/jaymospowers/boxing/BoxingEvades.java",
+   "own": [
+    "daze"
+   ]
+  },
+  {
+   "name": "Pull counter",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "daze",
+    "drive",
+    "hook"
+   ],
+   "id": "Boxing.Punch.PULL_COUNTER",
+   "source": "src/main/java/com/jaymospowers/boxing/BoxingEvades.java",
+   "own": [
+    "drive",
+    "daze"
+   ]
+  },
+  {
+   "name": "Roll-and-straight",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "daze",
+    "posture"
+   ],
+   "id": "Boxing.Punch.STRAIGHT (roll)",
+   "source": "src/main/java/com/jaymospowers/boxing/BoxingEvades.java",
+   "own": [
+    "daze"
+   ]
+  },
+  {
+   "name": "Slip-left hook",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "sidestep"
+   ],
+   "hits": [
+    "stagger",
+    "opening"
+   ],
+   "id": "Boxing.Punch.LEAD_HOOK (slip)",
+   "source": "src/main/java/com/jaymospowers/boxing/BoxingEvades.java"
+  },
+  {
+   "name": "Slip-right hook",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [
+    "sidestep"
+   ],
+   "hits": [
+    "stagger",
+    "opening"
+   ],
+   "id": "Boxing.Punch.REAR_HOOK (slip)",
+   "source": "src/main/java/com/jaymospowers/boxing/BoxingEvades.java"
+  }
+ ]
+}

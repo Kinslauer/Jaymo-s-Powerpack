@@ -1,0 +1,43 @@
+{
+ "title": "Ability: Xenoform: Gnasher",
+ "kind": "ability",
+ "power": "xenoform:gnasher",
+ "moves": [
+  {
+   "name": "Clamp",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "bleed"
+   ],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Gnasher.java",
+   "place": "landed"
+  },
+  {
+   "name": "Death Roll",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Gnasher.java",
+   "place": "landed"
+  },
+  {
+   "name": "Megalodon",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Gnasher.java",
+   "place": "none"
+  }
+ ]
+}

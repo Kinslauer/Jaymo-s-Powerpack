@@ -1,0 +1,62 @@
+{
+ "title": "Hatchet (Better Combat attacks)",
+ "kind": "melee",
+ "about": "Better Combat category 'axe' (one-handed, reach bonus -0.25). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 3. After these, picks go on to the extras group 'fiery_greatsword'. Items: combo_hatchet, diamond_hatchet, golden_hatchet, hand_axe, iron_hatchet, netherite_hatchet, stone_hatchet, tinker_throwing_axe, wooden_hatchet. Picks are saved per category, and other groups share 'axe' with a different attack list, so a saved pick number means a different attack on them.",
+ "animations": [
+  "bettercombat:one_handed_slash_horizontal_right",
+  "bettercombat:one_handed_slash_horizontal_left",
+  "bettercombat:one_handed_slam",
+  "jaymospowers:backhand_cut"
+ ],
+ "moves": [
+  {
+   "name": "Flat slash from the right",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "bettercombat:one_handed_slash_horizontal_right#1",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_hatchet.json"
+  },
+  {
+   "name": "Flat slash from the left",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "bettercombat:one_handed_slash_horizontal_left#2",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_hatchet.json"
+  },
+  {
+   "name": "Overhead chop",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "stagger"
+   ],
+   "id": "bettercombat:one_handed_slam#3",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_hatchet.json"
+  },
+  {
+   "name": "Backhand cut",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "jaymospowers:backhand_cut#4",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_hatchet.json"
+  }
+ ]
+}

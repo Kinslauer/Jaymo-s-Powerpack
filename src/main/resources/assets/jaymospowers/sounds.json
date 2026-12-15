@@ -4773,5 +4773,13 @@
 	"fiery.blunt_1": {"sounds": [{"name": "jaymospowers:fiery/hit/blunt_hit1"}]},
 	"fiery.blunt_2": {"sounds": [{"name": "jaymospowers:fiery/hit/blunt_hit2"}]},
 	"fiery.blunt_3": {"sounds": [{"name": "jaymospowers:fiery/hit/blunt_hit3"}]},
-	"fiery.blunt_4": {"sounds": [{"name": "jaymospowers:fiery/hit/blunt_hit_hard"}]}
+	"fiery.blunt_4": {"sounds": [{"name": "jaymospowers:fiery/hit/blunt_hit_hard"}]},
+	"kiai.breath": {
+		"subtitle": "subtitles.jaymospowers.kiai.breath",
+		"sounds": [
+			{
+				"name": "jaymospowers:kiai/breath"
+			}
+		]
+	}
 }

@@ -12,7 +12,9 @@ import net.fabricmc.loader.api.FabricLoader;
  * Who holds what, on Xaero's Minimap ({@link RealmMap}; medieval pick gb-castles): keeps the realms the server sends and,
  * only when Xaero's Minimap is loaded, hands them to {@link XaeroRealmsMap} (each seat a waypoint in its holder's colour,
  * the realms' borders drawn over the minimap). Without Xaero nothing here touches it. If Xaero's API ever throws, the
- * map is left alone for the rest of the session.
+ * map is left alone for the rest of the session. Our own maps read the realms from here too, with or without Xaero: the
+ * journal's map page draws each border and seat, and the character menu's Map page lists each seat with its holder
+ * ({@link JournalScreen}, {@link MenuCompat}).
  */
 public final class XaeroRealms {
 	/** How often the waypoints are checked against the realms and Xaero's current world (ticks). */

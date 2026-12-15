@@ -63,6 +63,8 @@ public final class SkyClient {
 	private static long clock;
 	private static int ticks;
 	private static float pollution;
+	/** Every star's direction this frame ({@link SkyMath#directions}), kept from frame to frame so nothing is allocated. */
+	private static double[] frameDirs;
 
 	private SkyClient() {
 	}
@@ -81,12 +83,22 @@ public final class SkyClient {
 
 	/** Above the skyline in its direction (and so drawn and discoverable)? {@code dir} is a unit vector, y up. */
 	static boolean clear(Vec3 dir) {
-		if (dir.y <= 0.0) {
+		return clear(dir.x, dir.y, dir.z);
+	}
+
+	/** {@link #clear(Vec3)} for a direction given as its parts. */
+	static boolean clear(double x, double y, double z) {
+		if (y <= 0.0) {
 			return false;
 		}
-		double az = Math.atan2(-dir.x, dir.z);
+		double az = Math.atan2(-x, z);
 		int bin = Math.floorMod((int) Math.round(az / (Math.PI * 2.0) * HORIZON_BINS), HORIZON_BINS);
-		return dir.y > HORIZON[bin];
+		return y > HORIZON[bin];
+	}
+
+	/** Star {@code index}'s direction out of a {@link SkyMath#directions} array. */
+	private static Vec3 dir(double[] xyz, int index) {
+		return new Vec3(xyz[index * 3], xyz[index * 3 + 1], xyz[index * 3 + 2]);
 	}
 
 	/**
@@ -145,14 +157,17 @@ public final class SkyClient {
 		List<String> lit = player.getAttachedOrElse(BossConstellations.LIT, List.of());
 		clock++;
 		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.entityTranslucent(WHITE), (pose, buffer) -> {
-			for (Star star : stars) {
-				Vec3 dir = SkyMath.direction(star, time, partial, lonDeg, days);
-				double depth = dir.dot(forward);
-				if (depth <= 0.05 || !clear(dir)) {
+			// every star's direction once, shared by the stars and the lines below
+			double[] xyz = frameDirs = SkyMath.directions(stars, time, partial, lonDeg, days, frameDirs);
+			for (int i = 0, n = stars.size(); i < n; i++) {
+				double x = xyz[i * 3], y = xyz[i * 3 + 1], z = xyz[i * 3 + 2];
+				double depth = x * forward.x + y * forward.y + z * forward.z;
+				if (depth <= 0.05 || !clear(x, y, z)) {
 					continue; // behind the camera, below the horizon or behind the land
 				}
-				double nx = -dir.dot(left) / depth / (fovTan * aspect);
-				double ny = dir.dot(up) / depth / fovTan;
+				Star star = stars.get(i);
+				double nx = -(x * left.x + y * left.y + z * left.z) / depth / (fovTan * aspect);
+				double ny = (x * up.x + y * up.y + z * up.z) / depth / fovTan;
 				if (Math.abs(nx) > 1.05 || Math.abs(ny) > 1.05) {
 					continue; // outside the field of view
 				}
@@ -161,7 +176,7 @@ public final class SkyClient {
 				if (alpha < 6) {
 					continue;
 				}
-				billboard(buffer, pose, (float) (dir.x * DOME), (float) (dir.y * DOME), (float) (dir.z * DOME), starSize(star.mag()),
+				billboard(buffer, pose, (float) (x * DOME), (float) (y * DOME), (float) (z * DOME), starSize(star.mag()),
 					alpha << 24 | 0xFFFFFF);
 			}
 			// the constellations lit by the bosses this player has killed, whole and in the boss's colour (BossConstellations)
@@ -176,8 +191,8 @@ public final class SkyClient {
 					int colour = litAlpha << 24 | (how.color() & 0xFFFFFF);
 					Set<Integer> points = new HashSet<>();
 					for (int[] segment : figure.segments()) {
-						Vec3 da = SkyMath.direction(stars.get(segment[0]), time, partial, lonDeg, days);
-						Vec3 db = SkyMath.direction(stars.get(segment[1]), time, partial, lonDeg, days);
+						Vec3 da = dir(xyz, segment[0]);
+						Vec3 db = dir(xyz, segment[1]);
 						if (!clear(da) || !clear(db) || da.dot(forward) <= 0.05 || db.dot(forward) <= 0.05) {
 							continue;
 						}
@@ -206,8 +221,8 @@ public final class SkyClient {
 					if (!discovery.isDiscovered(a.hip()) || !discovery.isDiscovered(b.hip())) {
 						continue;
 					}
-					Vec3 da = SkyMath.direction(a, time, partial, lonDeg, days);
-					Vec3 db = SkyMath.direction(b, time, partial, lonDeg, days);
+					Vec3 da = dir(xyz, segment[0]);
+					Vec3 db = dir(xyz, segment[1]);
 					if (!clear(da) || !clear(db) || da.dot(forward) <= 0.05 || db.dot(forward) <= 0.05) {
 						continue;
 					}
@@ -246,11 +261,14 @@ public final class SkyClient {
 		int days = (int) (level.getGameTime() / 24000L);
 		Vec3 forward = vec(minecraft.gameRenderer.mainCamera().forwardVector());
 		double lookCos = Math.cos(Math.toRadians(LOOK_DEG));
-		for (Star star : StarCatalog.stars()) {
+		List<Star> stars = StarCatalog.stars();
+		double lst = com.jaymoskingdoms.astronomy.Celestial.lstDeg(time, 0.0F, lonDeg, days);
+		for (int i = 0, n = stars.size(); i < n; i++) {
+			Star star = stars.get(i);
 			if (discovery.isDiscovered(star.hip())) {
 				continue;
 			}
-			Vec3 dir = SkyMath.direction(star, time, 0.0F, lonDeg, days);
+			Vec3 dir = SkyMath.direction(stars, i, lst);
 			if (dir.dot(forward) <= lookCos || !clear(dir)) {
 				discovery.stopLook(star.hip());
 				continue;

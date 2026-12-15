@@ -225,6 +225,8 @@ public abstract class AvatarRendererMixin {
 			((FabricRenderState) state).setData(CloudRegistry.ENERGY, 1.0F);
 			return;
 		}
+		// a suit piece just called on: the body's reaction (SuitCallPose)
+		com.jaymospowers.client.power.nanite.look.SuitCallPose.extract(player, state, partialTicks);
 		// your decoy is out: see-through (and your name goes with it, over its head)
 		final boolean thin = com.jaymospowers.power.nanite.form.DecoyRules.out(player);
 		((FabricRenderState) state).setData(CloudRegistry.DECOY, thin ? com.jaymospowers.client.power.nanite.cloud.PlayerFrame.DecoyLook.THIN
@@ -241,7 +243,7 @@ public abstract class AvatarRendererMixin {
 		((FabricRenderState) state).setData(CloudRegistry.SUIT, suitPose);
 		// suited up: a nanite piece in every armor slot left empty (also with the cube look off, as plain armor)
 		((FabricRenderState) state).setData(CloudRegistry.NANITE_ARMOR,
-			suitPose.any() || nano.suited() ? com.jaymospowers.power.nanite.form.SuitRules.built(player) : 0);
+			suitPose.any() || nano.suited() ? SuitLook.armor(player, suitPose) : 0);
 		// the pieces with suit enchantments on them shimmer, the way enchanted armor glints
 		int glint = 0;
 		if (suitPose.any() || nano.suited()) {
@@ -249,7 +251,7 @@ public abstract class AvatarRendererMixin {
 				: com.jaymospowers.power.nanite.form.SuitEnchants.active(player, com.jaymospowers.power.nanite.form.SuitEnchants.Part.ARMOR).keySet()) {
 				glint |= com.jaymospowers.power.nanite.form.SuitEnchants.pieces(enchantment);
 			}
-			glint &= com.jaymospowers.power.nanite.form.SuitRules.built(player);
+			glint &= SuitLook.armor(player, suitPose);
 		}
 		((FabricRenderState) state).setData(CloudRegistry.SUIT_GLINT, glint);
 		((FabricRenderState) state).setData(CloudRegistry.SUIT_FLASH, com.jaymospowers.client.power.nanite.look.SoakLook.flash(player, partialTicks));

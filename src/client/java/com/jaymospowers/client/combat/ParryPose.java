@@ -2,6 +2,7 @@ package com.jaymospowers.client.combat;
 
 import com.jaymospowers.client.PoseBlend;
 import com.jaymospowers.client.PoseTakeover;
+import com.jaymospowers.client.power.web.FirstPersonCompat;
 import com.jaymospowers.client.power.wind.CombatAnimCompat;
 import com.jaymospowers.combat.Armed;
 import com.jaymospowers.combat.Guard;
@@ -41,6 +42,9 @@ public final class ParryPose {
 	static final float[] HIGH = {-2.35F, 0.55F, 0.45F, -0.2F, 0.0F, 0.3F};
 	static final float[] LOW = {-0.6F, 0.8F, -0.25F, 0.3F, 0.0F, 0.35F};
 	static final float[] HANGING = {-1.85F, -0.55F, 0.85F, -0.6F, 0.3F, 0.0F};
+	/** (Hellish Quart picks) The long guard: the weapon arm straight out at the foe's face, the point ahead; the other hand back. */
+	static final float[] LONG = {-1.5F, 0.15F, 0.05F, 0.25F, 0.0F, 0.25F};
+	static final float[] LONG_HIPS = {0.08F, 0.35F, 0.0F, 0.6F};
 	/** The hips with each: bent forward, the weapon shoulder turned forward, tipped (radians), and lowered (pixels). */
 	static final float[] GUARD_HIPS = {0.05F, 0.2F, 0.0F, 0.3F};
 	/**
@@ -82,6 +86,7 @@ public final class ParryPose {
 	static final float CROSS_LOWER = 0.2F, CROSS_OVER = 0.25F;
 
 	public static final RenderStateDataKey<Parry> KEY = RenderStateDataKey.create(() -> "jaymospowers:parry_pose");
+	private static final RenderStateDataKey<Boolean> FISTS = RenderStateDataKey.create(() -> "jaymospowers:camera_fists");
 	private static final PoseBlend.Channel BLEND = PoseBlend.channel("parry");
 
 	private ParryPose() {
@@ -89,10 +94,19 @@ public final class ParryPose {
 
 	/** From the living renderer's extractRenderState (players and mobs alike). */
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
-		if (entity instanceof net.minecraft.world.entity.player.Player player && FieryCombatClient.overrides(player)) {
+		state.setData(FISTS, null);
+		FieryCombatClient.Clip clip = entity instanceof net.minecraft.world.entity.player.Player player
+			? FieryCombatClient.overrideClip(player) : null;
+		if (clip != null) {
+			if ((clip.group().equals("stance") || clip.group().equals("guard"))
+				&& entity.getMainHandItem().isEmpty() && entity.getOffhandItem().isEmpty()) {
+				state.setData(FISTS, Boolean.TRUE);
+			}
 			state.setData(KEY, null);
+			state.setData(FieryCombatClient.SHOWN, Boolean.TRUE);
 			return;
 		}
+		state.setData(FieryCombatClient.SHOWN, null);
 		state.setData(KEY, parry(entity, partialTicks));
 	}
 
@@ -112,13 +126,20 @@ public final class ParryPose {
 			right = !right;
 		}
 		return new Parry(entity.getId(), right, lately ? met.line() : -1, lately ? since : -1.0F, lately && met.parried(), Armed.dual(entity),
-			up && com.jaymospowers.power.arsenal.GlassGauntlet.clawed(entity.getUseItem()), GuardStances.stance(entity));
+			up && com.jaymospowers.power.arsenal.GlassGauntlet.clawed(entity.getUseItem()), GuardStances.form(entity));
 	}
 
 	/** Right after a model is animated (for the layers, and as each model is drawn). */
 	public static void applyModel(Model<?> m, Object s) {
 		if (!(m instanceof HumanoidModel<?> h) || !(s instanceof LivingEntityRenderState state)) {
 			return;
+		}
+		// Leave a sightline between the resting fists on the camera body, including its clothing layers.
+		if (Boolean.TRUE.equals(state.getData(FISTS)) && FirstPersonCompat.isCameraBody(state)) {
+			h.rightArm.x -= 1.25F;
+			h.leftArm.x += 1.25F;
+			h.rightArm.y += 1.5F;
+			h.leftArm.y += 1.5F;
 		}
 		Parry parry = state.getData(KEY);
 		boolean on = parry != null && state.deathTime <= 0.0F && !CombatAnimCompat.firstPersonPass(state)
@@ -129,7 +150,7 @@ public final class ParryPose {
 			return;
 		}
 		PoseBlend.Track track = BLEND.track(id, on, 0.0F, SPEED);
-		if (track == null) {
+		if (track == null || SwingElbows.attacking(state)) {
 			return;
 		}
 		if (!on) {
@@ -153,7 +174,12 @@ public final class ParryPose {
 			default -> {
 				arms = parry.claw() ? CLAW : GUARD;
 				hips = parry.claw() ? CLAW_HIPS : GUARD_HIPS;
-				if (!parry.claw() && parry.stance() != GuardStances.MID) {
+				if (!parry.claw() && (parry.stance() == GuardStances.LONG || parry.stance() == GuardStances.HANGING)) {
+					// (Hellish Quart picks) the guard forms are held as they are: the point out, or hanging over the head
+					boolean hanging = parry.stance() == GuardStances.HANGING;
+					arms = hanging ? HANGING : LONG;
+					hips = hanging ? HANGING_HIPS : LONG_HIPS;
+				} else if (!parry.claw() && parry.stance() != GuardStances.MID) {
 					// (guard stances) held on its line, the look only tips it a little further along it
 					boolean high = parry.stance() == GuardStances.HIGH;
 					float look = Mth.clamp(state.xRot / LOOK_FULL, -1.0F, 1.0F) * (high ? -1.0F : 1.0F);

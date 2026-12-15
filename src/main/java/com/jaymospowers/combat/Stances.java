@@ -87,7 +87,7 @@ public final class Stances {
 
 	/** Whether nothing can move or stun {@code entity}: it is planted. For the stun and the stagger. */
 	public static boolean immovable(LivingEntity entity) {
-		return entity instanceof ServerPlayer player && planted(player);
+		return entity instanceof ServerPlayer player && (planted(player) || StanceAbility.rooted(player));
 	}
 
 	/** Whether {@code player} has any guard up: a weapon's, a shield's, a fist's, or a power's own. */
@@ -156,7 +156,7 @@ public final class Stances {
 		if (victim instanceof ServerPlayer player && planted(player) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && !ShieldMoves.shieldUp(player)) {
 			damage *= 1.0F - PLANT_CUT;
 		}
-		return PressurePoints.exposed(victim, damage);
+		return PressurePoints.exposed(victim, StanceAbility.taken(victim, source, damage));
 	}
 
 	// ---- hand back ----

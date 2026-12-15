@@ -31,10 +31,24 @@ import net.minecraft.world.item.Items;
  * Two rings (Andy: "the shift J menu is way too cluttered"; it had grown to 43 tiles on one ring, 52 with the Octo
  * Core). The inner ring holds the groups ({@link #GROUPS}): Flight, Blasts, Guns, Arm Forms, Back Rig, Helm, Suit and
  * Drones, and the Octo Arms while an Octo Core is worn. Point at a group and its entries fan out on the outer ring
- * around it; carry on out to one and let go. Every entry is still there, each in one group. A group's tile has a lit rim
+ * around it; carry on out to one and let go. Only available entries and nonempty groups appear. A group's tile has a lit rim
  * when it holds what J uses now, and a lit strip when one of its switches is on.
  */
-final class RigMenuScreen extends Screen {
+public final class RigMenuScreen extends Screen {
+	private final @org.jspecify.annotations.Nullable String fromWheel = com.jaymospowers.client.WheelMenu.claim();
+	private final int[][] entriesByGroup = new int[GROUPS.length][];
+
+	public static boolean available(net.minecraft.world.entity.player.Player player) {
+		return Rig.wearsAny(player) && Rig.level(player) > 0;
+	}
+
+	public static void openFromWheel() {
+		var minecraft = net.minecraft.client.Minecraft.getInstance();
+		if (minecraft.player != null && available(minecraft.player)) {
+			minecraft.gui.setScreen(new RigMenuScreen());
+		}
+	}
+
 	/** Ring radius, tile size, and the dead zone in the middle (no pick). */
 	private static final int RADIUS = 96;
 	/** The ring and tile sizes in use: the full ones, shrunk when the screen is too short to hold them. */
@@ -70,13 +84,16 @@ final class RigMenuScreen extends Screen {
 		// Arm Build's shapes (RigOctoWork, RigOctoShapes)
 		RigOcto.PLANE_ENTRY, RigOcto.HOLLOW_PLANE_ENTRY, RigOcto.CIRCLE_ENTRY, RigOcto.RING_ENTRY, RigOcto.STAIRS_ENTRY,
 		// the cables' slingshot (RigOctoCable)
-		RigOcto.SLING};
+		RigOcto.SLING,
+		// one Rig piece at a time (RigCall.piece)
+		RigNet.PIECE_HELM, RigNet.PIECE_CORE, RigNet.PIECE_ARMS, RigNet.PIECE_THRUSTERS};
 	private static final String[] NAMES = {"hover", "palm", "launcher", "unibeam", "scan", "call", "sentry", "faceplate", "night", "drones", "mark", "table", "decoy", "field", "bank", "jet_start", "dash", "barrage",
 		"slow_beat", "failsafe", "blade", "mace", "pile", "drill", "lance", "lash", "mimic", "wingslash", "spears", "pincer", "grapple", "horns",
 		"palm_charge", "gatling", "railgun", "sonic", "twin", "siege", "pullup", "hyper", "bank_turn", "meteor", "smooth", "woven_release", "cloak", "blood_sense", "sonar", "hex",
 		"frame_cannon", "frame_minigun", "frame_incendiary", "frame_mortar", "frame_turret", "frame_emp", "frame_mend", "frame_eject", "frame_buster",
 		"octo_arms", "octo_grab", "octo_skewer", "octo_pinwheel", "octo_vault", "octo_anchor", "octo_watch", "octo_walk", "octo_combo", "octo_core_only", "octo_work", "octo_hold",
-		"octo_plane", "octo_hollow_plane", "octo_circle", "octo_ring", "octo_stairs", "octo_sling"};
+		"octo_plane", "octo_hollow_plane", "octo_circle", "octo_ring", "octo_stairs", "octo_sling",
+		"piece_helm", "piece_core", "piece_arms", "piece_thrusters"};
 	private static final int[] LEVEL = {1, 1, 1, Rig.UNIBEAM_LEVEL, Rig.SCAN_LEVEL, Rig.CALL_LEVEL, Rig.CALL_LEVEL, 1, 1, 1, 1, 1, 1, 1, 1, Rig.FLIGHT_LEVEL, 1, Rig.MAX_LEVEL, Rig.UNIBEAM_LEVEL, 1,
 		RigForms.BLADE_LEVEL, RigForms.MACE_LEVEL, RigForms.PILE_LEVEL, RigForms.DRILL_LEVEL, RigForms.LANCE_LEVEL, RigForms.LASH_LEVEL, RigForms.MIMIC_LEVEL,
 		3, 2, 3, 2, 4,
@@ -86,7 +103,8 @@ final class RigMenuScreen extends Screen {
 		1, 1, 1, 1, 1, 1, 1, 1, 1,
 		RigOcto.ARMS_LEVEL, RigOcto.GRAB_LEVEL, RigOcto.SKEWER_LEVEL, RigOcto.PINWHEEL_LEVEL, RigOcto.VAULT_LEVEL, RigOcto.ANCHOR_LEVEL, RigOcto.WATCH_LEVEL,
 		RigOcto.WALK_LEVEL, RigOcto.COMBO_LEVEL, 1, RigOcto.WORK_LEVEL, RigOcto.HOLD_LEVEL,
-		RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL, RigOcto.SLING_LEVEL};
+		RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL, RigOcto.BUILD_LEVEL, RigOcto.SLING_LEVEL,
+		1, 1, 1, 1};
 	/** Cooldowns' full lengths (ticks), for the shading; 0 for none. */
 	private static final int[] COOLDOWN = {0, RigHud.PALM_COOLDOWN, RigHud.LAUNCHER_COOLDOWN, RigHud.UNIBEAM_COOLDOWN, RigScan.SCAN_COOLDOWN, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 		RigForms.BLADE_COOLDOWN, RigForms.MACE_COOLDOWN, RigForms.PILE_COOLDOWN, RigForms.DRILL_COOLDOWN, RigForms.LANCE_COOLDOWN, RigForms.LASH_COOLDOWN, RigForms.MIMIC_COOLDOWN,
@@ -94,7 +112,8 @@ final class RigMenuScreen extends Screen {
 		0, 0, 0,
 		0, 0, 0, 0, 0, 0, 0, 0, 0,
 		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0};
+		0, 0, 0, 0, 0, 0,
+		0, 0, 0, 0};
 	/**
 	 * The groups on the inner ring, clockwise from the top: a lang key (gui.jaymospowers.rig_menu.group.*), the icon, and
 	 * its entries by {@link #NAMES}. Every entry is in exactly one group (checked when the class loads).
@@ -109,7 +128,7 @@ final class RigMenuScreen extends Screen {
 		groupOf("forms", Items.IRON_SWORD, "blade", "mace", "pile", "drill", "lance", "lash", "mimic"),
 		groupOf("back", Items.PHANTOM_MEMBRANE, "wingslash", "spears", "pincer", "grapple", "horns"),
 		groupOf("helm", Items.SPYGLASS, "faceplate", "night", "scan", "mark", "table", "bank", "blood_sense", "sonar"),
-		groupOf("suit", Items.ARMOR_STAND, "call", "sentry", "failsafe", "drones", "decoy", "field", "woven_release", "cloak", "hex"),
+		groupOf("suit", Items.ARMOR_STAND, "call", "piece_helm", "piece_core", "piece_arms", "piece_thrusters", "sentry", "failsafe", "drones", "decoy", "field", "woven_release", "cloak", "hex"),
 		groupOf("frame", Items.IRON_BLOCK, "frame_cannon", "frame_minigun", "frame_incendiary", "frame_mortar", "frame_turret", "frame_emp", "frame_mend", "frame_eject", "frame_buster"),
 		groupOf("octo", Items.PISTON, "octo_arms", "octo_grab", "octo_skewer", "octo_pinwheel", "octo_vault", "octo_anchor", "octo_watch", "octo_walk", "octo_combo", "octo_core_only", "octo_work", "octo_hold", "octo_sling"),
 		groupOf("octo_build", Items.BRICKS, "octo_plane", "octo_hollow_plane", "octo_circle", "octo_ring", "octo_stairs")};
@@ -159,8 +178,13 @@ final class RigMenuScreen extends Screen {
 		int[] list = new int[GROUPS.length];
 		int n = 0;
 		for (int g = 0; g < GROUPS.length; g++) {
-			if ((octo || !GROUPS[g].key().startsWith("octo")) && (frame || !"frame".equals(GROUPS[g].key()))) {
-				list[n++] = g;
+			if (player != null && (octo || !GROUPS[g].key().startsWith("octo")) && (frame || !"frame".equals(GROUPS[g].key()))) {
+				// Hit testing and drawing use the same compact list for the life of this menu.
+				entriesByGroup[g] = java.util.Arrays.stream(GROUPS[g].entries())
+					.filter(i -> blocker(player, i) == null).toArray();
+				if (entriesByGroup[g].length > 0) {
+					list[n++] = g;
+				}
 			}
 		}
 		this.shown = java.util.Arrays.copyOf(list, n);
@@ -221,6 +245,14 @@ final class RigMenuScreen extends Screen {
 				return Items.STONE_BRICK_STAIRS;
 			case RigOcto.SLING:
 				return Items.CROSSBOW;
+			case RigNet.PIECE_HELM:
+				return Rig.HELM != null ? Rig.HELM : Items.IRON_HELMET;
+			case RigNet.PIECE_CORE:
+				return Rig.CORE != null ? Rig.CORE : Items.IRON_CHESTPLATE;
+			case RigNet.PIECE_ARMS:
+				return Rig.ARMS != null ? Rig.ARMS : Items.IRON_LEGGINGS;
+			case RigNet.PIECE_THRUSTERS:
+				return Rig.THRUSTERS != null ? Rig.THRUSTERS : Items.IRON_BOOTS;
 			default:
 				break;
 		}
@@ -294,8 +326,8 @@ final class RigMenuScreen extends Screen {
 	@Override
 	public void tick() {
 		// let go of the key: use what's picked (polled, in case the release went elsewhere)
-		InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(RigClient.rigKey());
-		if (key.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(key.getValue())) {
+		InputConstants.Key key = fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(RigClient.rigKey());
+		if (key != null && key.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(key.getValue())) {
 			choose();
 		}
 		LocalPlayer player = minecraft.player;
@@ -306,7 +338,7 @@ final class RigMenuScreen extends Screen {
 
 	@Override
 	public boolean keyReleased(final KeyEvent event) {
-		if (RigClient.rigKey().matches(event)) {
+		if (fromWheel == null && RigClient.rigKey().matches(event)) {
 			choose();
 			return true;
 		}
@@ -315,6 +347,11 @@ final class RigMenuScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+		if (com.jaymospowers.client.WheelMenu.back(fromWheel, event)) {
+			chosen = true;
+			onClose();
+			return true;
+		}
 		if (selected < 0 && group >= 0) {
 			// a click on a group just keeps it open: its entries are already fanned out
 			return true;
@@ -370,10 +407,28 @@ final class RigMenuScreen extends Screen {
 			if ((action == RigNet.NIGHT || action == RigNet.SCAN || action == RigPicks.BLOOD_SENSE || action == RigPicks.SONAR) && (!helm || !core)) {
 				return Component.translatable("gui.jaymospowers.rig_menu.no_helm_core");
 			}
+			if (RigNet.isPiece(action)) {
+				Rig.Piece piece = Rig.Piece.values()[action - RigNet.PIECE_HELM];
+				if (!Rig.wears(player, piece) && !com.jaymospowers.rig.RigCall.hasParkedPiece(player, piece)) {
+					return Component.translatable("message.jaymospowers.rig.piece_none", Component.translatable("gui.jaymospowers.rig_menu." + NAMES[i]));
+				}
+				if (Rig.wears(player, piece) && piece != Rig.Piece.CORE && !core) {
+					return Component.translatable("gui.jaymospowers.rig_menu.no_core");
+				}
+				if (!Rig.wears(player, piece) && piece != Rig.Piece.CORE && !core && !com.jaymospowers.rig.RigCall.hasParkedPiece(player, Rig.Piece.CORE)) {
+					// the Mind has to be on you, or parked to come first
+					return Component.translatable("gui.jaymospowers.rig_menu.no_core");
+				}
+				if (Rig.wears(player, piece) && level < Rig.CALL_LEVEL) {
+					return Component.translatable("gui.jaymospowers.rig_menu.level", Rig.CALL_LEVEL);
+				}
+				return null;
+			}
 			if ((action == RigNet.CALL || action == RigNet.SENTRY || action == RigPicks.DRONES || action == RigPicks.DECOY || action == RigPicks.FIELD) && !core) {
 				return Component.translatable("gui.jaymospowers.rig_menu.no_core");
 			}
-			if ((action == RigNet.HOVER || action == RigNet.PALM || action == RigNet.LAUNCHER || action == RigNet.UNIBEAM || action == RigPicks.DASH
+			if ((RigForms.is(action) || (action >= RigNet.PALM_CHARGE && action <= RigNet.SIEGE)
+				|| action == RigClient.JET_START || action == RigClient.SLOW_BEAT || action == RigNet.HOVER || action == RigNet.PALM || action == RigNet.LAUNCHER || action == RigNet.UNIBEAM || action == RigPicks.DASH
 				|| action == RigPicks.BARRAGE || com.jaymospowers.rig.RigBack.is(action) || action == RigPicks.PULLUP || action == RigPicks.HYPER || action == RigPicks.BANK_TURN
 				|| action == RigPicks.METEOR || action == RigPicks.SMOOTH) && !Rig.fullSet(player)) {
 				return Component.translatable("gui.jaymospowers.rig_menu.incomplete");
@@ -418,6 +473,10 @@ final class RigMenuScreen extends Screen {
 				case RigOcto.WATCH -> RigOcto.watching(player);
 				case RigOcto.WALK -> RigOcto.walking(player);
 				case RigOcto.CORE_ONLY -> RigOcto.coreOnly(player);
+				case RigNet.PIECE_HELM -> Rig.wears(player, Rig.Piece.HELM);
+				case RigNet.PIECE_CORE -> Rig.wears(player, Rig.Piece.CORE);
+				case RigNet.PIECE_ARMS -> Rig.wears(player, Rig.Piece.ARMS);
+				case RigNet.PIECE_THRUSTERS -> Rig.wears(player, Rig.Piece.THRUSTERS);
 				case RigOcto.WORK -> com.jaymospowers.rig.RigOctoWork.working(player);
 				case RigOcto.PLANE_ENTRY, RigOcto.HOLLOW_PLANE_ENTRY, RigOcto.CIRCLE_ENTRY, RigOcto.RING_ENTRY, RigOcto.STAIRS_ENTRY ->
 					com.jaymospowers.rig.RigOctoWork.shape(player) == ACTIONS[i] - RigOcto.BUILD_BASE;
@@ -453,7 +512,7 @@ final class RigMenuScreen extends Screen {
 		} else {
 			// out past it: the group stays, unless the pointer has swung well clear of its fan (or came straight out)
 			if (group >= 0) {
-				int n = GROUPS[group].entries().length;
+				int n = entriesByGroup[group].length;
 				if (apart(angle, groupAngle(group)) > (n / 2.0 + 1.0) * step()) {
 					group = groupAt(angle);
 				}
@@ -462,7 +521,7 @@ final class RigMenuScreen extends Screen {
 			}
 			selected = -1;
 			if (group >= 0) {
-				int[] entries = GROUPS[group].entries();
+				int[] entries = entriesByGroup[group];
 				double best = Double.MAX_VALUE;
 				for (int k = 0; k < entries.length; k++) {
 					double d = apart(angle, entryAngle(group, k, entries.length));
@@ -496,7 +555,7 @@ final class RigMenuScreen extends Screen {
 			int y = cy + (int)Math.round(Math.sin(t) * inner) - tile / 2;
 			boolean open = g == group;
 			boolean holdsJ = false, anyOn = false, anyReady = false;
-			for (int i : GROUPS[g].entries()) {
+			for (int i : entriesByGroup[g]) {
 				holdsJ |= ACTIONS[i] == RigClient.selected;
 				anyOn |= on(player, i);
 				anyReady |= blocker(player, i) == null;
@@ -513,7 +572,7 @@ final class RigMenuScreen extends Screen {
 
 		// the open group's entries, fanned out on the outer ring around it
 		if (group >= 0) {
-			int[] entries = GROUPS[group].entries();
+			int[] entries = entriesByGroup[group];
 			for (int k = 0; k < entries.length; k++) {
 				int i = entries[k];
 				double t = entryAngle(group, k, entries.length);
@@ -537,7 +596,7 @@ final class RigMenuScreen extends Screen {
 		UiStyle.line(graphics, font, status(player), ix + 8, iy + 17, INFO_W - 16, name != null ? UiStyle.DIM : UiStyle.HINT);
 	}
 
-	/** One entry's tile: its icon, cooldown shading, the Mind level it waits for, and a lit strip when it's on. */
+	/** One entry's tile: its icon, cooldown shading and a lit strip when it's on. */
 	private void entryTile(GuiGraphicsExtractor graphics, LocalPlayer player, int i, int k, int x, int y) {
 		int left = left(i);
 		boolean blocked = blocker(player, i) != null;
@@ -551,12 +610,7 @@ final class RigMenuScreen extends Screen {
 			String seconds = left >= 200 ? Integer.toString((left + 19) / 20) : String.format(Locale.ROOT, "%.1f", left / 20.0);
 			graphics.text(font, seconds, x + tile / 2 - font.width(seconds) / 2, y + tile / 2 - 4, 0xFFFFFFFF);
 		}
-		if (Rig.level(player) < LEVEL[i] && blocked) {
-			// not yet: nearly black, with the Mind level it waits for
-			graphics.fill(x + 1, y + 1, x + tile - 1, y + tile - 1, 0xD8000000);
-			String need = "Lv" + LEVEL[i];
-			graphics.text(font, need, x + tile / 2 - font.width(need) / 2, y + tile / 2 - 4, 0xFF70A0B0);
-		} else if (blocked) {
+		if (blocked) {
 			graphics.fill(x + 1, y + 1, x + tile - 1, y + tile - 1, 0x90000000);
 		}
 		if (on(player, i)) {
@@ -566,7 +620,8 @@ final class RigMenuScreen extends Screen {
 
 	private Component status(LocalPlayer player) {
 			if (selected < 0) {
-				return Component.translatable(group >= 0 ? "gui.jaymospowers.rig_menu.group_hint" : "gui.jaymospowers.rig_menu.hint");
+				return Component.translatable(group >= 0 ? "gui.jaymospowers.rig_menu.group_hint"
+					: fromWheel != null ? "screen.jaymospowers.action_wheel.rig_menu.desc" : "gui.jaymospowers.rig_menu.hint");
 			}
 			Component blocker = blocker(player, selected);
 			if (blocker != null) {

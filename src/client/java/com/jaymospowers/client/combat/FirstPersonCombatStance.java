@@ -2,6 +2,19 @@ package com.jaymospowers.client.combat;
 
 import com.jaymospowers.armory.ThrowingWeaponItem;
 import com.jaymospowers.client.LedgeClient;
+import com.jaymospowers.client.LockOnClient;
+import com.jaymospowers.client.power.wind.WindFlightSwing;
+import com.jaymospowers.client.power.wind.WindPose;
+import com.jaymospowers.core.LockOnRegions;
+import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import com.jaymospowers.client.armory.TaczFirstPerson;
 import com.jaymospowers.client.power.web.FirstPersonCompat;
 import com.jaymospowers.combat.Armed;
@@ -28,6 +41,26 @@ import net.minecraft.world.item.ItemStack;
  * the body's own swing is held back instead ({@code HeavyHoldClient}).
  */
 public final class FirstPersonCombatStance {
+	/** The Close stance's blade spin in first person: the blade drawn in toward the middle (blocks: across, up, ahead) as it whirls. */
+	static final float PROP_IN = 0.26F, PROP_UP = 0.1F, PROP_AHEAD = 0.08F;
+
+	/**
+	 * The Arsenal's Close stance blade spin ({@code ArsenalClose}, {@link BashPose#propTurn}): the weapon in the main hand is
+	 * drawn in front of you and turned round and round the line of sight, as the body's arm turns it for everyone else.
+	 * True while it spins (the stance framing waits).
+	 */
+	private static boolean propSpin(LocalPlayer player, PoseStack pose, float partialTicks) {
+		float turn = BashPose.propTurn(player, partialTicks);
+		if (Float.isNaN(turn)) {
+			return false;
+		}
+		float weight = BashPose.propWeight(player, partialTicks);
+		float side = player.getMainArm() == HumanoidArm.RIGHT ? 1.0F : -1.0F;
+		pose.translate(-side * PROP_IN * weight, PROP_UP * weight, -PROP_AHEAD * weight);
+		pose.rotate(Axis.ZP.rotation(-side * turn));
+		return true;
+	}
+
 	/** Exponential smoothing rate (per second) for weapon stance transitions so switching weapons or lines glides smoothly. */
 	private static final float SMOOTH = 14.0F;
 
@@ -42,6 +75,97 @@ public final class FirstPersonCombatStance {
 	private static float windShown;
 	private static float curX, curY, curZ, curPitch, curYaw, curRoll;
 
+	/** Use the same decision for the camera body's arms and the separate vanilla hands pass. */
+	public static boolean bodyMelee(LocalPlayer player) {
+		if (!FirstPersonCompat.bodyShown() || player.isUsingItem() && !player.isBlocking() || LedgeClient.active()
+			|| TaczFirstPerson.holdingGun(player) || com.jaymospowers.client.armory.BayonetClient.firstPersonClip(player)) {
+			return false;
+		}
+		if (com.jaymospowers.client.power.wind.CombatAnimCompat.attack(player) != null) {
+			return true;
+		}
+		return CombatStance.on(player) && FieryCombatClient.weapon(player) != null
+			&& !(player.getMainHandItem().getItem() instanceof ThrowingWeaponItem);
+	}
+
+	private record Strike(boolean left, boolean both, float tilt, float turn, float reach, float weight) {}
+	private static final RenderStateDataKey<Strike> STRIKE = RenderStateDataKey.create(() -> "jaymospowers:first_person_strike");
+
+	/** Capture the same contact arc for the body, armour and held item while the target is available. */
+	public static void extractStrike(AvatarRenderState state, float partialTicks) {
+		state.setData(STRIKE, null);
+		WindFlightSwing.Swing swing = state.getData(WindFlightSwing.KEY);
+		if (swing == null || swing.style() == WindFlightSwing.Style.TWIRL || state.getData(WindPose.KEY) != null
+				|| state.isFallFlying || state.isVisuallySwimming || state.isUsingItem) {
+			return;
+		}
+		Minecraft game = Minecraft.getInstance();
+		LocalPlayer self = game.player;
+		if (self == null || state.id != self.getId() || !bodyMelee(self)) {
+			return;
+		}
+		float phase = (swing.progress() - 0.48F) / 0.32F;
+		HeavyHold.Hold hold = self.getAttached(HeavyHold.HOLD);
+		if (hold != null) {
+			float age = self.level().getGameTime() - hold.start() + partialTicks;
+			phase = (hold.at(age) - hold.impact()) / Math.max(1.0F, hold.impact() * 0.67F);
+		}
+		phase = Mth.clamp(phase, -1.0F, 1.0F);
+		float weight = 1.0F - phase * phase;
+		weight *= weight;
+		if (weight <= 0.001F) {
+			return;
+		}
+
+		// The lock bracket can lead the camera while it eases onto a different limb.
+		float pitch = state.xRot, yaw = state.yRot;
+		float reach = 3.0F;
+		var lock = LockOnClient.locked();
+		Vec3 eye = self.getEyePosition();
+		Vec3 hit = lock != null ? LockOnRegions.point(lock, LockOnClient.region(), eye)
+			: game.hitResult instanceof EntityHitResult pick ? pick.getLocation() : null;
+		if (hit != null) {
+			Vec3 d = hit.subtract(eye);
+			reach = Mth.clamp((float) d.length() * 3.5F, 1.0F, 5.0F);
+			double flat = Math.hypot(d.x, d.z);
+			if (flat > 0.01) {
+				float goal = (float) Math.toDegrees(Math.atan2(-d.x, d.z)) - state.bodyRot;
+				yaw += Mth.clamp(Mth.wrapDegrees(goal - yaw), -30.0F, 30.0F);
+				pitch += Mth.clamp((float) Math.toDegrees(Math.atan2(-d.y, flat)) - pitch, -30.0F, 30.0F);
+			}
+		}
+		float sweep = phase * swing.sweep();
+		boolean chop = swing.style() == WindFlightSwing.Style.CHOP;
+		boolean thrust = swing.style() == WindFlightSwing.Style.THRUST;
+		float turn = -yaw * Mth.DEG_TO_RAD - (chop || thrust ? 0.0F : sweep * 1.25F);
+		float tilt = pitch * Mth.DEG_TO_RAD + (chop ? sweep * 1.1F : thrust ? 0.0F : phase * 0.28F);
+		state.setData(STRIKE, new Strike(swing.leftArm(), swing.twoHanded() || swing.dual(), tilt, turn, reach, weight));
+	}
+
+	static void strike(HumanoidModel<?> model, AvatarRenderState state) {
+		Strike s = state.getData(STRIKE);
+		if (s == null) {
+			return;
+		}
+		drive(s.left ? model.leftArm : model.rightArm, s.left, s);
+		if (s.both) {
+			drive(s.left ? model.rightArm : model.leftArm, !s.left, s);
+		}
+	}
+
+	private static void drive(ModelPart arm, boolean left, Strike s) {
+		float tilt = s.tilt, turn = s.turn, reach = s.reach, weight = s.weight;
+		float side = left ? 1.0F : -1.0F;
+		// Move the shoulder forward and bring the grip in under the aim point. Blend across the shortest rotation.
+		arm.x = Mth.lerp(weight, arm.x, side * 4.0F);
+		arm.y = Mth.lerp(weight, arm.y, 1.0F + reach * Mth.sin(tilt));
+		arm.z = Mth.lerp(weight, arm.z, -reach * Mth.cos(tilt));
+		Quaternionf goal = new Quaternionf().rotationYXZ(turn + side * 0.32F, tilt - 1.12F, 0.0F);
+		Vector3f angles = new Quaternionf().rotationZYX(arm.zRot, arm.yRot, arm.xRot)
+			.slerp(goal, weight).getEulerAnglesZYX(new Vector3f());
+		arm.setRotation(angles.x, angles.y, angles.z);
+	}
+
 	private FirstPersonCombatStance() {
 	}
 
@@ -50,6 +174,9 @@ public final class FirstPersonCombatStance {
 	 * in first person (called right before {@code ItemStackRenderState#submit}).
 	 */
 	public static void poseHeld(LocalPlayer player, InteractionHand hand, ItemStack stack, PoseStack pose, float partialTicks) {
+		if (!stack.isEmpty() && hand == InteractionHand.MAIN_HAND && propSpin(player, pose, partialTicks)) {
+			return;
+		}
 		if (stack.isEmpty() || !CombatStance.on(player) || player.isUsingItem() && player.getUsedItemHand() == hand) {
 			return;
 		}
@@ -100,8 +227,18 @@ public final class FirstPersonCombatStance {
 
 		// Subtle High / Mid / Low guard-stance preview on the main weapon
 		if (hand == InteractionHand.MAIN_HAND) {
-			int stance = GuardStances.stance(player);
-			if (stance == GuardStances.HIGH) {
+			int stance = GuardStances.form(player);
+			if (stance == GuardStances.HANGING) {
+				// (Hellish Quart picks) the hanging guard: the hand high, the point dropped across
+				ty += 0.1F;
+				tx -= 0.04F;
+				tPitch += 28.0F;
+				tRoll += 22.0F;
+			} else if (stance == GuardStances.LONG) {
+				// the long guard: the point out ahead
+				tz -= 0.08F;
+				tPitch -= 18.0F;
+			} else if (stance == GuardStances.HIGH) {
 				ty += 0.07F;
 				tx -= 0.02F;
 				tPitch -= 12.0F;
@@ -140,6 +277,14 @@ public final class FirstPersonCombatStance {
 			tRoll = curRoll;
 		}
 
+		// a blow on your guard, or yours turned by one (BlockJolt)
+		float[] jolt = BlockJolt.offsets(partialTicks);
+		tx += jolt[0];
+		ty += jolt[1];
+		tz += jolt[2];
+		tPitch += jolt[3];
+		tYaw += jolt[4];
+		tRoll += jolt[5];
 		pose.translate(side * tx, ty, tz);
 		pose.rotateDegrees(Axis.YP, side * tYaw);
 		pose.rotateDegrees(Axis.XP, tPitch);

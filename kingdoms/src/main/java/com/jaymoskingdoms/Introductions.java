@@ -234,9 +234,13 @@ public final class Introductions {
 
 	/**
 	 * (0.7.474) What {@code e}, a villager whose name you haven't asked, goes by: a goblin or an orc as one (Andy: "they
-	 * shouldnt be referred to as villagers if they are orc or goblin"), anyone else what MCA calls them.
+	 * shouldnt be referred to as villagers if they are orc or goblin"), one of the Cordon a cultist (Andy, 2026-12-12: "should be a cultist in all references before introduction, not male
+	 * villager"), anyone else what MCA calls them.
 	 */
 	public static Component what(Entity e) {
+		if (CordonMen.rank(e) != null) {
+			return Component.translatable("identity.jaymoskingdoms.cultist");
+		}
 		Heritage.Kind brood = Greenskins.of(e);
 		if (brood == Heritage.Kind.ORC) {
 			return Component.translatable("identity.jaymoskingdoms.orc_name");

@@ -8,6 +8,7 @@ import com.jaymoskingdoms.Pace;
 import com.mojang.serialization.Codec;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -26,6 +27,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Guardian;
@@ -33,6 +35,7 @@ import net.minecraft.world.entity.monster.spider.Spider;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A Tinkerer's research, done the way a Druid studies a beast ({@code Druids}): an ability is learned once the Tinkerer has
@@ -145,6 +148,8 @@ public final class MimicStudy {
 			if (com.jaymoskingdoms.PowersCompat.nanitesAtWork(player)) {
 				seen.addAll(nanites());
 			}
+			// and the brass parts in your own body
+			seen.addAll(implants(player));
 			for (Entity e : level.getEntities(player, player.getBoundingBox().inflate(RANGE), x -> x.isAlive() && !x.isSpectator())) {
 				Set<Mimic> shown = showing(e, now);
 				if (!shown.isEmpty() && !seen.containsAll(shown) && player.hasLineOfSight(e)) {
@@ -161,6 +166,8 @@ public final class MimicStudy {
 	/** The abilities {@code e} is using right now. */
 	static Set<Mimic> showing(Entity e, long now) {
 		EnumSet<Mimic> out = EnumSet.noneOf(Mimic.class);
+		// (Dege's implant picks) brass parts worn by anyone: a player, a townsman, a raider
+		out.addAll(implants(e));
 		if (e instanceof Player p) {
 			// (Andy, 2026-12-07) the Reactor Implant: an Octo Core's arms seen at work
 			if (com.jaymoskingdoms.PowersCompat.octoArmsOut(p)) {
@@ -193,6 +200,40 @@ public final class MimicStudy {
 			if (blinked != null && now - blinked <= BLINK_SEEN) {
 				out.add(Mimic.BLINK);
 			}
+		}
+		return out;
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle implantKinds;
+	private static boolean lookedForImplants;
+
+	/** The brass implants {@code e} has in (Jaymo's Powers' {@code Implants.kinds}), as notebook entries; none without Powers. */
+	@SuppressWarnings("unchecked")
+	static Set<Mimic> implants(Entity e) {
+		if (!lookedForImplants) {
+			lookedForImplants = true;
+			if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+				try {
+					implantKinds = java.lang.invoke.MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.implant.Implants"), "kinds",
+						java.lang.invoke.MethodType.methodType(List.class, LivingEntity.class));
+				} catch (ReflectiveOperationException | LinkageError ex) {
+					implantKinds = null;
+				}
+			}
+		}
+		if (implantKinds == null || !(e instanceof LivingEntity living)) {
+			return Set.of();
+		}
+		EnumSet<Mimic> out = EnumSet.noneOf(Mimic.class);
+		try {
+			for (String kind : (List<String>)implantKinds.invoke(living)) {
+				Mimic m = Mimic.ofImplant(kind);
+				if (m != null) {
+					out.add(m);
+				}
+			}
+		} catch (Throwable ex) {
+			return Set.of();
 		}
 		return out;
 	}

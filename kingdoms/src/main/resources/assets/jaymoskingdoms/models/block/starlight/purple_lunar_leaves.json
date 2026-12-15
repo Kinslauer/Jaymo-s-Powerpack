@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/leaves",
+  "textures": {
+    "all": "jaymoskingdoms:block/starlight/purple_lunar_leaves"
+  }
+}

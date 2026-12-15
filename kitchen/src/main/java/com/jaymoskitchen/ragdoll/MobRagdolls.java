@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
 import net.minecraft.core.Direction;
@@ -91,6 +92,8 @@ public final class MobRagdolls {
 	}
 
 	private static final Map<Mob, Limp> LIMPS = new WeakHashMap<>();
+	/** Mobs already logged as unable to go limp in someone's hands ({@link GrabDebug}): once each, not every tick of the hold. */
+	private static final Map<Mob, Boolean> REFUSED_SAID = new WeakHashMap<>();
 	/** The game tick each mob that got up may be knocked limp again from. */
 	private static final Map<Mob, Long> READY_AT = new WeakHashMap<>();
 	/** Whether the ragdolls here run at all (not with Ragdollified Reactions, which does its own). */
@@ -114,8 +117,15 @@ public final class MobRagdolls {
 			}
 			if (hardLanding(mob, source, damageTaken)) {
 				knock(mob, source);
-			} else if (HeavyHits.heavy(mob, source, baseDamage, damageTaken) && npcFloored(mob, source)) {
+			} else if (!heavyBlowNow(mob) && HeavyHits.heavy(mob, source, baseDamage, damageTaken) && npcFloored(mob, source)) {
 				knock(mob, source);
+			}
+		});
+		ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+			if (entity instanceof Mob mob && LIMPS.get(mob) instanceof Limp limp) {
+				// a limp mob leaving the level: killed, discarded, its chunk unloaded or changed dimension
+				GrabDebug.LOG.info("[grab] server: limp {} unloaded, reason {}, at {}, held {}", GrabDebug.who(mob),
+					mob.getRemovalReason(), GrabDebug.at(mob.position()), limp.gripped);
 			}
 		});
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -141,6 +151,24 @@ public final class MobRagdolls {
 				}
 			}
 		});
+	}
+
+	/** Mobs a player's heavy blow is landing on this tick (game time): the blow decides itself whether they go limp. */
+	private static final Map<Mob, Long> HEAVY_BLOW = new WeakHashMap<>();
+
+	/**
+	 * A player's heavy blow (Kitchen's combat mode, Jaymo's Powers' Combo Clash heavies) is about to land on {@code mob}.
+	 * Andy (2026-12-12): "the ragdoll should only happen if you interrupt an enemy heavy attack or hit them during their get
+	 * up animation". So the big-hit floor ({@link HeavyHits}) leaves this blow alone: the heavy itself throws it limp in those
+	 * two cases ({@link #knockedBack}) and only staggers it otherwise.
+	 */
+	public static void heavyBlow(Mob mob) {
+		HEAVY_BLOW.put(mob, mob.level().getGameTime());
+	}
+
+	private static boolean heavyBlowNow(Mob mob) {
+		Long at = HEAVY_BLOW.get(mob);
+		return at != null && at == mob.level().getGameTime();
 	}
 
 	/**
@@ -306,6 +334,12 @@ public final class MobRagdolls {
 			// allow grabbing even right after getting up (during getup cooldown)
 			READY_AT.remove(mob);
 			if (isLimp(mob) || !may(mob)) {
+				if (!REFUSED_SAID.containsKey(mob)) {
+					REFUSED_SAID.put(mob, Boolean.TRUE);
+					GrabDebug.LOG.info("[grab] server: {} can't go limp in the hands at {}: marked limp but no body {}, may go limp {}, "
+						+ "water {}, downed {}", GrabDebug.who(mob), GrabDebug.at(mob.position()), isLimp(mob), may(mob), mob.isInWater(),
+						mob.entityTags().contains(DOWNED_TAG));
+				}
 				return false;
 			}
 			if (mob.isPassenger()) {
@@ -322,8 +356,15 @@ public final class MobRagdolls {
 			GetUp.clear(mob);
 			mob.setAttached(LIMP, true);
 			LIMPS.put(mob, limp);
+			double hx = both ? (rx + lx) * 0.5 : rx, hy = both ? (ry + ly) * 0.5 : ry, hz = both ? (rz + lz) * 0.5 : rz;
+			GrabDebug.LOG.info("[grab] server: {} goes limp in the hands at {}, hands {} and {}, hand middle {} blocks from its feet, "
+				+ "rig {}, both hands {}", GrabDebug.who(mob), GrabDebug.at(mob.position()), GrabDebug.at(rx, ry, rz),
+				GrabDebug.at(lx, ly, lz), GrabDebug.blocks(mob.position().distanceTo(new Vec3(hx, hy, hz))), rig.shape, both);
 		} else if (!limp.gripped) {
 			// already ragdolling on the ground: wake and pull cleanly into the hands instead of fighting residual slide
+			GrabDebug.LOG.info("[grab] server: {} picked up already limp at {}, {} blocks from the hands", GrabDebug.who(mob),
+				GrabDebug.at(mob.position()), GrabDebug.blocks(mob.position().distanceTo(new Vec3(both ? (rx + lx) * 0.5 : rx,
+				both ? (ry + ly) * 0.5 : ry, both ? (rz + lz) * 0.5 : rz))));
 			limp.body.wake();
 			limp.body.setSpeed(0.0, 0.0, 0.0);
 			double[] mid = limp.body.middle();
@@ -455,7 +496,10 @@ public final class MobRagdolls {
 		}
 		EntityDimensions size = mob.getDimensions(Pose.STANDING);
 		RagdollRig rig = RagdollShapes.rig(mob.getType(), size.width(), size.height());
-		RagdollBody body = RagdollBody.standing(rig, mob.getX(), mob.getY(), mob.getZ(), mob.yBodyRot);
+		// a mob already sunk into a block (stood up inside the floor before the get-up floor fix, or pushed into a step) is fallen from
+		// where it would stand clear: a body begun inside the ground sinks right under it (Andy's Dec 11 clip)
+		Vec3 start = clear(mob, mob.getX(), mob.getY(), mob.getZ(), standY(mob, mob.getX(), mob.getY(), mob.getZ()));
+		RagdollBody body = RagdollBody.standing(rig, start.x, start.y, start.z, mob.yBodyRot);
 		double dx = from == null ? 0.0 : mob.getX() - from.x, dz = from == null ? 0.0 : mob.getZ() - from.z;
 		double flat = Math.hypot(dx, dz);
 		double fx = 0.0, fz = 0.0;
@@ -498,6 +542,11 @@ public final class MobRagdolls {
 		if ((!knockedOut && mob.entityTags().contains(DOWNED_TAG)) || mob.entityTags().contains(FINISHING_TAG) || mob.isInWater()
 			|| mob.isInLava() || mob.isPassenger()) {
 			// downed (Powers draws it lying its own way unless knocked out), in water, or picked up: let go of the ragdoll
+			if (limp.gripped) {
+				GrabDebug.LOG.info("[grab] server: held {} lets go of its ragdoll at {}: downed {}, finishing {}, water {}, lava {}, "
+					+ "riding {}", GrabDebug.who(mob), GrabDebug.at(mob.position()), mob.entityTags().contains(DOWNED_TAG),
+					mob.entityTags().contains(FINISHING_TAG), mob.isInWater(), mob.isInLava(), mob.isPassenger());
+			}
 			return false;
 		}
 		RagdollBody body = limp.body;
@@ -516,6 +565,8 @@ public final class MobRagdolls {
 		}
 		body.step(limp.world, mob.isNoGravity() ? 0.0F : RagdollBody.GRAVITY);
 		if (!body.sane()) {
+			GrabDebug.LOG.info("[grab] server: {} ragdoll body broke (points not finite) at {}, held {}", GrabDebug.who(mob),
+				GrabDebug.at(mob.position()), limp.gripped);
 			return false;
 		}
 		limp.ticks++;
@@ -541,10 +592,20 @@ public final class MobRagdolls {
 			|| (limp.ticks < MAX_LIMP && !(limp.ticks >= MIN_LIMP && settled));
 	}
 
-	/** Puts the mob where the body lies, at rest (its own walking is held while it's limp: LimpMobMixin). */
+	/**
+	 * Puts the mob where the body lies, at rest (its own walking is held while it's limp: LimpMobMixin): under its middle,
+	 * on what its torso lies on ({@link #standY}).
+	 */
 	private static void write(Mob mob, Limp limp) {
 		double[] m = limp.body.middle();
-		mob.setPos(m[0], limp.body.bottom(), m[2]);
+		Vec3 before = mob.position();
+		mob.setPos(m[0], standY(mob, limp.body, m[0], m[2]), m[2]);
+		double jumped = before.distanceTo(mob.position());
+		if (limp.gripped && jumped > GrabDebug.JUMP) {
+			GrabDebug.LOG.info("[grab] server: held {} jumped {} blocks in a tick, {} to {} (body middle {}, bottom {}, asleep {})",
+				GrabDebug.who(mob), GrabDebug.blocks(jumped), GrabDebug.at(before), GrabDebug.at(mob.position()),
+				GrabDebug.at(m[0], m[1], m[2]), GrabDebug.blocks(limp.body.bottom()), limp.body.asleep());
+		}
 		double[] v = limp.body.speed();
 		mob.setDeltaMovement(v[0], v[1], v[2]);
 		mob.setOnGround(limp.body.grounded());
@@ -582,7 +643,8 @@ public final class MobRagdolls {
 		if (mob.isAlive()) {
 			double[] m = limp.body.middle();
 			float yaw = limp.body.yaw();
-			mob.snapTo(m[0], standY(mob, m[0], limp.body.bottom(), m[2]), m[2], yaw, mob.getXRot());
+			Vec3 stand = clear(mob, m[0], limp.body.bottom(), m[2], standY(mob, limp.body, m[0], m[2]));
+			mob.snapTo(stand.x, stand.y, stand.z, yaw, mob.getXRot());
 			mob.setYBodyRot(yaw);
 			mob.setYHeadRot(yaw);
 			mob.setDeltaMovement(Vec3.ZERO);
@@ -591,15 +653,89 @@ public final class MobRagdolls {
 		}
 	}
 
-	/** How far a body's feet may be lifted out of the ground it sank into as it gets up (blocks: about a step). */
+	/** How far over its torso's underside a body's feet may be lifted onto what it lies on (blocks: about a step). */
 	private static final double STAND_LIFT = 0.6;
 
 	/**
-	 * Where the feet go when a body gets up at {@code y} (its lowest point as it lay): on top of the ground it lies on.
+	 * Where the mob's feet go for a body lying at {@code x, z} (its middle): on top of the ground it lies on, found from
+	 * its lowest point up to a step over its torso's underside (RagdollBody#torsoBottom).
 	 * Andy (Vanilla+, 2026-12-11): "enemies clip through the floor on getup". The solid parts rest a hair into the floor
 	 * (the physics lets a contact sink a few thousandths), and a mob stood with its feet even a hair inside a block
 	 * falls straight through it once its own gravity is back: the game only stops a body falling onto a block top it's
-	 * above. So the feet are raised onto the top of any block its standing box sinks into, no more than a step.
+	 * above. So the feet are raised onto the top of any block its standing box sinks into.
+	 * Measured up from the torso, not the lowest limb: thrown onto a step, a body can lie on top with its legs hanging
+	 * down the side, and from its feet the step's top is more than a step up; the mob then stood (and got up) at the
+	 * foot of the step, its hitbox apart from the body lying on top and its rise drawn into the step's side. A wall it
+	 * merely lies beside is still left alone: its top is out of reach of a torso lying on the ground.
+	 */
+	static double standY(Mob mob, RagdollBody body, double x, double z) {
+		double half = mob.getDimensions(Pose.STANDING).width() / 2.0 - 1.0E-3;
+		double low = body.bottom(), reach = body.torsoBottom() + STAND_LIFT;
+		AABB feet = new AABB(x - half, low, z - half, x + half, reach, z + half);
+		double top = low;
+		for (VoxelShape shape : mob.level().getBlockCollisions(mob, feet)) {
+			if (!shape.isEmpty()) {
+				double max = shape.max(Direction.Axis.Y);
+				if (max <= reach) {
+					top = Math.max(top, max);
+				}
+			}
+		}
+		return top;
+	}
+
+	/** How far a body sunk deeper into a block is lifted onto its top (blocks: a step and a bit, e.g. a slab on a block). */
+	private static final double CLIMB_OUT = 1.25;
+	/** How far a body is slid along the ground to stand clear of a block it lies against (blocks), when lifting won't do. */
+	private static final double[] SLIDE = {0.35, 0.7};
+
+	/**
+	 * Where {@code mob} stands clear of every block, from {@code x, z} with its lowest point at {@code y}: at
+	 * {@code lifted}, the feet already lifted out of the floor ({@link #standY}); else, still inside a block, lifted onto
+	 * its top (no more than {@link #CLIMB_OUT} over {@code y}); else slid a little along the ground to the nearest clear
+	 * spot. Andy's Dec 11 clip also had a husk thrown half into a one-block step stand up half inside it. Where nothing
+	 * near is clear, {@code lifted}.
+	 */
+	static Vec3 clear(Mob mob, double x, double y, double z, double lifted) {
+		if (free(mob, x, lifted, z)) {
+			return new Vec3(x, lifted, z);
+		}
+		double half = mob.getDimensions(Pose.STANDING).width() / 2.0 - 1.0E-3;
+		AABB deep = new AABB(x - half, y, z - half, x + half, y + CLIMB_OUT, z + half);
+		double top = lifted;
+		for (VoxelShape shape : mob.level().getBlockCollisions(mob, deep)) {
+			if (!shape.isEmpty()) {
+				double max = shape.max(Direction.Axis.Y);
+				if (max <= y + CLIMB_OUT) {
+					top = Math.max(top, max);
+				}
+			}
+		}
+		if (top > lifted && free(mob, x, top, z)) {
+			return new Vec3(x, top, z);
+		}
+		for (double d : SLIDE) {
+			for (int i = 0; i < 8; i++) {
+				double a = i * Math.PI / 4.0;
+				double nx = x + Math.cos(a) * d, nz = z + Math.sin(a) * d;
+				double ny = standY(mob, nx, y, nz);
+				if (free(mob, nx, ny, nz)) {
+					return new Vec3(nx, ny, nz);
+				}
+			}
+		}
+		return new Vec3(x, lifted, z);
+	}
+
+	/** Whether {@code mob} standing with its feet at {@code x, y, z} is inside no block. */
+	private static boolean free(Mob mob, double x, double y, double z) {
+		return mob.level().noCollision(mob, mob.getDimensions(Pose.STANDING).makeBoundingBox(new Vec3(x, y, z)).deflate(1.0E-4));
+	}
+
+	/**
+	 * Where the feet go for a mob standing at {@code x, z} with its feet at {@code y}, where there's no body lying yet (the
+	 * start of a knockdown) or for a spot it's slid to ({@link #clear}): on top of any block its standing box sinks into,
+	 * no more than {@link #STAND_LIFT} up.
 	 */
 	static double standY(Mob mob, double x, double y, double z) {
 		double half = mob.getDimensions(Pose.STANDING).width() / 2.0 - 1.0E-3;

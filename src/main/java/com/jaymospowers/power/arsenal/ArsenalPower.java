@@ -163,6 +163,7 @@ public final class ArsenalPower implements Power {
 	public static void init() {
 		ArsenalRelics.init();
 		ArsenalLeaning.init();
+		ArsenalClose.init();
 		ArsenalFar.init();
 		ArsenalFootwork.init();
 		ArsenalRack.init();

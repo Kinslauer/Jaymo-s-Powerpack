@@ -41,6 +41,9 @@ import org.jspecify.annotations.Nullable;
  * <li><b>Roles.</b> The shield-bearer holds the front (no stepping back), and a leader with a band still about him
  * fights carefully and leaves the charging to them. When a chief or a raid captain falls to a player, the band's
  * nerve is tried by temperament ({@link #nerve}): the timid break and run ({@link Will#flee}), the brave never do.</li>
+ * <li><b>Circling in</b> (Hellish Quart picks, 2026-12-12). A skilled duellist ({@link #skilled}) doesn't walk straight
+ * at its foe: from {@link #SPIRAL_GAP} blocks in to striking range it comes round, one way and then the other
+ * ({@link #SPIRAL_PUSH}).</li>
  * </ul>
  * Zombies and their kin have no footwork: they only ever walk at you.
  */
@@ -52,6 +55,12 @@ public final class Duellists {
 	static final double CIRCLE_PUSH = 0.045;
 	static final int CIRCLE_MIN = 10, CIRCLE_MAX = 24;
 	static final double CIRCLE_GAP = 4.0;
+	/**
+	 * (Hellish Quart picks) A skilled duellist ({@link #skilled}) comes in round its foe, not straight at it: the sideways
+	 * push each tick, from how far it starts and how near it stops (blocks), and how long it keeps one way round (ticks).
+	 */
+	static final double SPIRAL_PUSH = 0.06, SPIRAL_GAP = 6.0, SPIRAL_IN = 1.8;
+	static final int SPIRAL_TURN_MIN = 40, SPIRAL_TURN_SPREAD = 40;
 	/** The step back: its speed out and up, the gap it is taken within, and the wait before another (ticks). */
 	static final double BACK_SPEED = 0.42, BACK_UP = 0.12, BACK_GAP = 3.5;
 	static final int BACK_COOLDOWN = 60;
@@ -76,7 +85,7 @@ public final class Duellists {
 
 	private static final class Duel {
 		@Nullable LivingEntity target;
-		long seen, circleUntil, nextBack, nextLunge, nextPunish;
+		long seen, circleUntil, nextBack, nextLunge, nextPunish, nextTurnAbout;
 		double side = 1.0;
 		boolean wasSwinging;
 	}
@@ -174,6 +183,26 @@ public final class Duellists {
 				}
 			}
 		}
+		// (Hellish Quart picks, Andy, 2026-12-12: "Every skilled duellist circles") on the way in, round the foe, now one way and
+		// now the other, as Marta does; inside striking range it comes at you as before
+		if (now >= duel.circleUntil && !shield && gap > SPIRAL_IN && gap <= SPIRAL_GAP && skilled(mob) && mob.getSensing().hasLineOfSight(target)) {
+			if (now >= duel.nextTurnAbout) {
+				duel.side = mob.getRandom().nextBoolean() ? 1.0 : -1.0;
+				duel.nextTurnAbout = now + SPIRAL_TURN_MIN + mob.getRandom().nextInt(SPIRAL_TURN_SPREAD + 1);
+			}
+			Vec3 to = flat(target.position().subtract(mob.position()));
+			if (to != null) {
+				Vec3 across = new Vec3(-to.z, 0.0, to.x).scale(duel.side);
+				if (!footing(level, mob, across, 1.0)) {
+					duel.side = -duel.side;
+					across = across.scale(-1.0);
+				}
+				if (footing(level, mob, across, 1.0)) {
+					mob.setDeltaMovement(mob.getDeltaMovement().add(across.scale(SPIRAL_PUSH)));
+					mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
+				}
+			}
+		}
 		boolean opening = target instanceof Player player && now >= duel.nextPunish && opening(mob, player);
 		if (opening && gap < LUNGE_MIN) {
 			// up close: the guard comes down and the next swing comes quicker
@@ -212,6 +241,11 @@ public final class Duellists {
 		Vec3 to = flat(mob.position().subtract(player.position()));
 		Vec3 look = flat(player.getLookAngle());
 		return to != null && look != null && look.dot(to) < BACK_TURNED;
+	}
+
+	/** (Hellish Quart picks) A skilled duellist, who circles on the way in: a person, veteran or better, and not reckless. */
+	static boolean skilled(Mob mob) {
+		return FightStances.person(mob) && FightSkill.atLeast(mob, FightSkill.VETERAN) && !reckless(mob);
 	}
 
 	/** Fighters who step back out of reach: the timid, the suspicious and the gloomy, and anyone who knows a weapon's whole form. */

@@ -1,6 +1,7 @@
 package com.jaymoskingdoms.client;
 
 import com.jaymoskingdoms.Heritage;
+import com.jaymoskingdoms.Cogtails;
 import com.jaymoskingdoms.HeritageVariants;
 import com.jaymoskingdoms.JaymosKingdoms;
 import com.jaymoskingdoms.McaCompat;
@@ -132,6 +133,10 @@ public final class BeastParts {
 		// the Scalebound: a lizard's tail, thick at the root and tapering short, held off the ground
 		SCALEBOUND("scalebound", null, new Tail(new float[] {-0.65F, -0.12F, 0.06F, 0.1F, 0.1F, 0.06F}, new float[] {4.2F, 3.6F, 3.0F, 2.4F, 1.8F, 1.2F}, 3.4F,
 			0.22F, true), Wings.NONE, false, false, false, false),
+		// (Andy's Cogtail picks, 2026-12-14) the Cogtail's grafted tail: long, thin, cold steel segments with brass collars and a
+		// spring blade at the tip, held out stiffer than a living tail
+		COGTAIL("cogtail", null, new Tail(new float[] {-0.6F, -0.1F, 0.0F, 0.05F, 0.1F, 0.15F, 0.2F, 0.25F},
+			new float[] {2.6F, 2.4F, 2.2F, 2.0F, 1.9F, 1.8F, 1.7F, 1.6F}, 3.4F, 0.12F, true), Wings.NONE, false, false, false, false),
 		SPRITE("sprite", null, null, Wings.GOSSAMER, false, false, true, false),
 		FAERIE("faerie", null, null, Wings.GOSSAMER, false, false, true, false),
 		DRYAD("dryad", null, null, Wings.NONE, false, true, false, false);
@@ -166,6 +171,7 @@ public final class BeastParts {
 				case ARACHNID -> ARACHNID;
 				case SERPEN -> SERPEN;
 				case SCALEBOUND -> SCALEBOUND;
+				case COGTAIL_LIGHT, COGTAIL, COGTAIL_FULL -> COGTAIL;
 				case SPRITE -> SPRITE;
 				case FAERIE -> FAERIE;
 				case DRYAD -> DRYAD;
@@ -174,9 +180,17 @@ public final class BeastParts {
 		}
 	}
 
-	/** On a render state: which design this one wears, and a number from its UUID (a Kitsune's tails, everyone's phase). */
-	record Parts(Design design, int seed, float sprint, float turn) {
+	/**
+	 * On a render state: which design this one wears, and a number from its UUID (a Kitsune's tails, everyone's phase).
+	 * (Andy's tail fighting picks, 2026-12-14) {@code tail}: {@link #TAIL_OUT}, {@link #TAIL_FOLDED} (a Cogtail's, up its back)
+	 * or {@link #TAIL_NONE} (a Cogtail with no graft in); {@code strike}: a tail move under way ({@link TailStrikeLook}), or null.
+	 */
+	record Parts(Design design, int seed, float sprint, float turn, int tail, float @Nullable [] strike) {
 	}
+
+	static final int TAIL_OUT = 0, TAIL_FOLDED = 1, TAIL_NONE = 2;
+	/** How long a folded Cogtail's segments are next to their full length: telescoped up into one another. */
+	private static final float FOLD_LENGTH = 0.4F;
 
 	/** Per entity, eased toward the live values each frame: sprint (0..1), turn (radians a tick), and when it was last eased. */
 	private static final java.util.Map<LivingEntity, float[]> EASED = new java.util.WeakHashMap<>();
@@ -226,7 +240,13 @@ public final class BeastParts {
 			sprint = eased[0];
 			turn = eased[1];
 		}
-		state.setData(KEY, new Parts(design, HeritageLooks.variant(entity.getUUID(), 997), sprint, turn));
+		int tail = TAIL_OUT;
+		if (design == Design.COGTAIL) {
+			// the graft is the tail: cut out, there's none till it's fitted again; folded, it lies up the back
+			tail = !Cogtails.grafted(entity) ? TAIL_NONE : Cogtails.folded(entity) ? TAIL_FOLDED : TAIL_OUT;
+		}
+		float[] strike = design.tail != null && tail == TAIL_OUT ? TailStrikeLook.of(entity, state.ageInTicks) : null;
+		state.setData(KEY, new Parts(design, HeritageLooks.variant(entity.getUUID(), 997), sprint, turn, tail, strike));
 	}
 
 	static final class Layer<S extends HumanoidRenderState> extends RenderLayer<S, HumanoidModel<S>> {
@@ -280,12 +300,13 @@ public final class BeastParts {
 			if (bodyCovered || !posed.body.visible) {
 				return;
 			}
-			if (design.tail != null) {
+			if (design.tail != null && parts.tail() != TAIL_NONE) {
 				int tails = design == Design.KITSUNE ? 1 + parts.seed() % 3 : 1;
 				for (int i = 0; i < tails; i++) {
 					// a fan of tails: spread apart, the outer ones lifted a little, each swaying on its own beat
 					float spread = tails == 1 ? 0.0F : (i - (tails - 1) * 0.5F) * 0.55F;
-					tail(ctx, posed, design.tail, armour, state.ageInTicks, state.walkAnimationPos, run, parts.sprint(), parts.turn(), spread, tails == 1 ? 0.0F : Math.abs(spread) * 0.3F, phase + i * 1.9F);
+					tail(ctx, posed, design.tail, armour, state.ageInTicks, state.walkAnimationPos, run, parts.sprint(), parts.turn(), spread, tails == 1 ? 0.0F : Math.abs(spread) * 0.3F, phase + i * 1.9F,
+						parts.tail() == TAIL_FOLDED, parts.strike());
 				}
 			}
 			if (design.wings == Wings.FOLDED) {
@@ -375,7 +396,7 @@ public final class BeastParts {
 	// ---- body: tails, wings, legs (body space: the box is -4..4 x, 0..12 y, -2..2 z; +z is behind)
 
 	private static void tail(Ctx ctx, HumanoidModel<?> model, Tail tail, boolean armour, float age, float walkPos, float run, float sprint, float turn,
-		float yawSpread, float lift, float phase) {
+		float yawSpread, float lift, float phase, boolean folded, float @Nullable [] strike) {
 		ModelPart segment = Geo.tail(), tip = Geo.tip();
 		boolean steers = tail.sprint != null;
 		// a sprint-posed tail is held still and level at speed, so only its own life fades; the walk calms the rest
@@ -407,15 +428,26 @@ public final class BeastParts {
 			float yaw = (i == 0 ? yawSpread : 0.0F) + tail.sway * calm * wander
 				+ SLAP * slap * Mth.sin(age * SLAP_RATE + phase - i * 0.5F) * (0.4F + 0.6F * along)
 				+ STRIDE_SWAY * run * Mth.sin(walkPos * 0.6662F - i * 0.5F);
+			float[] posed = {pitch, yaw};
+			TailStrikeLook.apply(strike, i, posed);
+			pitch = posed[0];
+			yaw = posed[1];
+			float length = tail.length;
+			if (folded) {
+				// (Andy's Cogtail picks) folded flat up the back, the segments telescoped into one another, still
+				pitch = i == 0 ? Mth.HALF_PI : 0.0F;
+				yaw = 0.0F;
+				length *= FOLD_LENGTH;
+			}
 			ctx.ps.rotate(Axis.XP, pitch);
 			ctx.ps.rotate(Axis.YP, yaw);
 			ctx.ps.pushPose();
 			// the box is 3 x 3 x 4: stretch it to this segment's thickness and length
 			float thick = tail.thick[i] / 3.0F;
-			ctx.ps.scale(thick, thick, tail.length / 4.0F);
+			ctx.ps.scale(thick, thick, length / 4.0F);
 			ctx.draw(tail.tip && i == n - 1 ? tip : segment);
 			ctx.ps.popPose();
-			ctx.ps.translate(0.0F, 0.0F, tail.length / 16.0F);
+			ctx.ps.translate(0.0F, 0.0F, length / 16.0F);
 		}
 		ctx.ps.popPose();
 	}

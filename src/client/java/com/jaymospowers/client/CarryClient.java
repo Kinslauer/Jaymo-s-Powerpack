@@ -69,7 +69,6 @@ public final class CarryClient {
 
 	/** This player, if they're being carried: by whom (entity id), as the server last said; -1 when free. */
 	private static int selfCarrier = -1;
-	private static boolean jumpWasDown;
 
 	/** Carried entity id → {back, left, backVel, leftVel, prevBack, prevLeft, lastVx, lastVz, lastYaw, trail, prevTrail}. */
 	private static final Map<Integer, float[]> SWAY = new HashMap<>();
@@ -179,12 +178,10 @@ public final class CarryClient {
 		}
 		SWAY.keySet().removeIf(id -> !(level.getEntity(id) instanceof Entity e) || !Carry.isCarried(e));
 		DRAGS.keySet().removeIf(id -> !(level.getEntity(id) instanceof Entity e) || !Carry.isDragged(e));
-		// one jump to get free
-		boolean jump = minecraft.options.keyJump.isDown();
-		if (jump && !jumpWasDown && localCarrier(minecraft) != null && minecraft.gui.screen() == null) {
+		// one struggle (jump, sneak, a walk key or a swing at nothing) to get free
+		if (StruggleKeys.pressed() && localCarrier(minecraft) != null && minecraft.gui.screen() == null) {
 			ClientPlayNetworking.send(new Carry.Struggle());
 		}
-		jumpWasDown = jump;
 	}
 
 	/** Puts the carried body at its carrier's feet, this tick and last (so it's drawn moving with them). */

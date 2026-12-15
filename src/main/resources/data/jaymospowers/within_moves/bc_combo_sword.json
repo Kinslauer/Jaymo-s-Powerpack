@@ -1,0 +1,81 @@
+{
+ "title": "Sword (Better Combat attacks)",
+ "kind": "melee",
+ "about": "Better Combat category 'sword' (one-handed, reach bonus 0). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 4. After these, picks go on to the extras group 'fiery_sword_quart'. Items: arkenium_shortsword, bane_blade, bleeding_blade, caladbolg, combo_sword, cryo_ice_blade, durandal, freezing_blade, gram, gravitite_shortsword, heros_blade, holystone_shortsword, hrunting, ichorium_sword, laevateinn, living_blade, skyroot_shortsword, sunfang, tide_blade, toxin_blade, voidreaver, zanite_shortsword, copper_sword, diamond_sword, golden_sword, iron_sword, netherite_sword, stone_sword, wooden_sword. Picks are saved per category, and other groups share 'sword' with a different attack list, so a saved pick number means a different attack on them.",
+ "animations": [
+  "bettercombat:one_handed_slash_horizontal_right",
+  "jaymospowers:sword_twirl_slash_bb",
+  "bettercombat:one_handed_stab",
+  "jaymospowers:sword_whirl",
+  "jaymospowers:pommel_strike"
+ ],
+ "moves": [
+  {
+   "name": "Flat slash from the right",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed",
+    "posture"
+   ],
+   "id": "bettercombat:one_handed_slash_horizontal_right#1",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_sword.json"
+  },
+  {
+   "name": "Twirl and slash",
+   "speed": "medium",
+   "footing": "turn",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "drive",
+    "stagger",
+    "posture"
+   ],
+   "id": "jaymospowers:sword_twirl_slash_bb#2",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_sword.json"
+  },
+  {
+   "name": "Thrust",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "bleed",
+    "dent"
+   ],
+   "id": "bettercombat:one_handed_stab#3",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_sword.json"
+  },
+  {
+   "name": "Whirling cut",
+   "speed": "medium",
+   "footing": "turn",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "drive",
+    "stagger"
+   ],
+   "id": "jaymospowers:sword_whirl#4",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_sword.json"
+  },
+  {
+   "name": "Pommel strike",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "jaymospowers:pommel_strike#5",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_sword.json"
+  }
+ ]
+}

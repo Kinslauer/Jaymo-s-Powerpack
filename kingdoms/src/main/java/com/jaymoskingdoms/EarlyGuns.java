@@ -215,9 +215,9 @@ public final class EarlyGuns {
 	}
 
 	/** Out of {@code shooter}'s hands: the ball, the noise, and (with Jaymo's Powers) the blast at its muzzle. */
-	private static void fire(ServerLevel level, LivingEntity shooter, ItemStack gun, Rung rung, Vec3 aim, float damage) {
-		// (class trees) a Marksman's Steady Aim: less stray
-		Vec3 dir = stray(aim, rung.spread * Workshop.spread(shooter), level.getRandom());
+	private static void fire(ServerLevel level, LivingEntity shooter, ItemStack gun, Rung rung, Vec3 aim, float damage, float aimShare) {
+		// (class trees) a Marksman's Steady Aim: less stray; a guard's own aim (ShotSense)
+		Vec3 dir = stray(aim, rung.spread * Workshop.spread(shooter) * aimShare, level.getRandom());
 		boolean muffled = Workshop.muffled(gun);
 		Vec3 eye = shooter.getEyePosition().add(0.0, -0.1, 0.0);
 		Vec3 muzzle = eye.add(dir);
@@ -337,12 +337,17 @@ public final class EarlyGuns {
 			}
 			long now = level.getGameTime();
 			LivingEntity foe = Rulers.target(guard);
+			boolean sight = foe != null && foe.isAlive() && guard.hasLineOfSight(foe);
+			if (sight) {
+				// (ShotSense) held in sight through the reload too, for a steadier shot
+				ShotSense.see(guard, foe, now);
+			}
 			if (now < e.getValue() || foe == null || !foe.isAlive()) {
 				continue;
 			}
 			double d = guard.distanceTo(foe);
 			if (d < (rung == null ? Muskets.NEAREST : rung.nearest) || d > (rung == null ? Muskets.FURTHEST : rung.furthest)
-				|| rung != null && wet(guard) || !guard.hasLineOfSight(foe) || !MobCombat.aimed(level, guard, foe)) {
+				|| rung != null && (wet(guard) || GunJams.jammed(guard)) || !sight || ShotSense.friendInLine(level, guard, foe) || !MobCombat.aimed(level, guard, foe)) {
 				continue;
 			}
 			if (rung == null) {
@@ -365,7 +370,7 @@ public final class EarlyGuns {
 			double flat = Math.sqrt((to.x - from.x) * (to.x - from.x) + (to.z - from.z) * (to.z - from.z));
 			double time = flat / rung.speed;
 			fire(level, guard, guard.getMainHandItem(), rung, to.add(0.0, 0.5 * GunBall.GRAVITY * time * time, 0.0).subtract(from).normalize(),
-				rung.guardDamage);
+				rung.guardDamage, ShotSense.spread(guard, foe, rung.furthest));
 		}
 	}
 
@@ -468,6 +473,12 @@ public final class EarlyGuns {
 				player.startUsingItem(hand);
 				return InteractionResult.CONSUME;
 			}
+			if (GunJams.jammed(player)) {
+				if (level instanceof ServerLevel server) {
+					GunJams.misfire(server, player);
+				}
+				return InteractionResult.FAIL;
+			}
 			if (wet(player)) {
 				if (level instanceof ServerLevel server) {
 					fizzle(server, player);
@@ -487,7 +498,7 @@ public final class EarlyGuns {
 		private void shoot(Level level, Player player, ItemStack gun, InteractionHand hand) {
 			if (level instanceof ServerLevel server) {
 				gun.set(DataComponents.CHARGED_PROJECTILES, ChargedProjectiles.EMPTY);
-				fire(server, player, gun, this.rung, player.getLookAngle(), this.rung.damage);
+				fire(server, player, gun, this.rung, player.getLookAngle(), this.rung.damage, 1.0F);
 				player.setXRot(player.getXRot() - this.rung.kick);
 				Vec3 back = player.getLookAngle().scale(-this.rung.recoil);
 				player.push(back.x, 0.05, back.z);
@@ -529,6 +540,12 @@ public final class EarlyGuns {
 				// (Andy: "it should release the shot as you release right click") the shot goes as the click is let go,
 				// the handgonne's once its match is down (let go sooner and the match is lifted away unfired)
 				if (this.getUseDuration(stack, user) - remaining < this.touch(user)) {
+					return false;
+				}
+				if (GunJams.jammed(shooter)) {
+					if (level instanceof ServerLevel server) {
+						GunJams.misfire(server, shooter);
+					}
 					return false;
 				}
 				if (wet(shooter)) {

@@ -1,0 +1,179 @@
+{
+ "title": "Katana: Iai stance (one hand)",
+ "kind": "melee",
+ "about": "Katana in hand (Better Combat 'katana' category or Darktide's katana) with Weapon Forms known; Grip one-handed. The first blow out of the scabbard is quicker and 0.2x harder; guard can't go up for 7 ticks after the blade goes home. Combo Clash's string: blows 1-2 cycle slash_1/slash_2, blow 4 is slash_4 (or the launcher cut with Jump).",
+ "moves": [
+  {
+   "name": "Draw cut across",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "stagger",
+    "bleed"
+   ],
+   "id": "katana_form.slash_1",
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+  },
+  {
+   "name": "Rising draw",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "launch",
+    "bleed"
+   ],
+   "id": "katana_form.slash_2",
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+  },
+  {
+   "name": "Straight up-and-down (launcher)",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "launch",
+    "posture",
+    "bleed"
+   ],
+   "id": "katana_form.slash_3_launcher",
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
+   "own": [
+    "launch"
+   ]
+  },
+  {
+   "name": "Two-hand finishing cut",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "drive",
+    "stagger",
+    "bleed"
+   ],
+   "id": "katana_form.slash_4_finisher",
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
+   "own": [
+    "drive"
+   ]
+  },
+  {
+   "name": "Air cut 1",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "katana_form.air_slash_1",
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+  },
+  {
+   "name": "Air cut 2",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "katana_form.air_slash_2",
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+  },
+  {
+   "name": "Air spike (sneak in air)",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "floor",
+    "bleed"
+   ],
+   "id": "katana_form.air_spike",
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java",
+   "own": [
+    "floor"
+   ]
+  },
+  {
+   "name": "Dash cut",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "katana_form.dash_slash",
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+  },
+  {
+   "name": "Charged draw slash",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [
+    "armoured"
+   ],
+   "hits": [
+    "drive",
+    "stagger"
+   ],
+   "id": "katana_form.draw_slash",
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+  },
+  {
+   "name": "Kneeling draw and rise",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "launch",
+    "bleed"
+   ],
+   "id": "katana_form.kneel_mae",
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+  },
+  {
+   "name": "Kneeling turn and cut behind",
+   "speed": "medium",
+   "footing": "turn",
+   "props": [],
+   "hits": [
+    "launch",
+    "stagger",
+    "bleed"
+   ],
+   "id": "katana_form.kneel_ushiro",
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+  },
+  {
+   "name": "Kneeling block-and-cut-back",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "launch",
+    "stagger",
+    "bleed"
+   ],
+   "id": "katana_form.kneel_uke",
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+  },
+  {
+   "name": "Parry draw cut",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger",
+    "bleed"
+   ],
+   "id": "KatanaForms counter",
+   "source": "src/main/java/com/jaymospowers/combat/KatanaForms.java"
+  }
+ ]
+}

@@ -81,8 +81,8 @@ public final class PowerGuide {
 		final String bridgeKey = key(NanoInput.BRIDGE_KEY);
 		return List.of(
 			power(NanoFeatures.SWARM, "swarm", "Scout swarm", Txt.s("power.swarm.how", "hold crouch and press jump"),
-				"Your body becomes a flying cloud of its cubes that fits through one-block holes; mobs can't target you. Jump rises,"
-					+ " crouch sinks. The same keys again pull you back together.",
+				Txt.s("power.swarm.more", "Your body becomes a flying cloud of its cubes that fits through one-block holes; mobs can't target you. Jump rises,"
+					+ " crouch sinks. The same keys again pull you back together.") + " " + limbThrusters(second), null,
 				Txt.s("guide.cost_line", "%s.", energy(com.jaymospowers.power.nanite.form.EnergyRules.SWARM_START, com.jaymospowers.power.nanite.form.EnergyRules.SWARM * second))),
 			power(NanoFeatures.GLIDER, "glider", "Glider", Txt.s("power.glider.how", "jump while falling"),
 				"A wing of cubes catches the air and you sail where you look. Look down to dive faster, up to float slower. Landing ends it."
@@ -220,6 +220,17 @@ public final class PowerGuide {
 	private static Power power(final int bit, final String id, final String name, final String how, final String more, final String unused,
 		final String cost) {
 		return new Power(bit, Txt.s("power." + id, name), how, more + (cost != null ? cost(cost) : ""));
+	}
+
+	/** The scout swarm's limb thrusters, until the real thrusters open (Andy 2026-12-13; ThrustRules). */
+	private static String limbThrusters(final float second) {
+		return Txt.s("power.swarm.limbs", "Until the thrusters open, the swarm can also fly you on just your hands and feet: jump twice quickly, as"
+			+ " for thrusters, and they pour into streams of cubes that push you along as fast as the swarm. Your whole body stays out in the"
+			+ " open: mobs can target you, hits land %s times as hard, one of %s hearts or more scatters the streams and drops you, and"
+			+ " letting go you sink slowly. Costs %s (%s on the boosters).",
+			amount(com.jaymospowers.power.nanite.form.ThrustRules.LIMBS_HURT), amount(com.jaymospowers.power.nanite.form.ThrustRules.LIMBS_KNOCKOUT / 2.0F),
+			energy(com.jaymospowers.power.nanite.form.EnergyRules.THRUST_START, com.jaymospowers.power.nanite.form.EnergyRules.LIMBS * second),
+			amount(com.jaymospowers.power.nanite.form.EnergyRules.LIMBS_BOOST * second));
 	}
 
 	/** "1 energy for every 4 blocks", or "2 energy a block". */

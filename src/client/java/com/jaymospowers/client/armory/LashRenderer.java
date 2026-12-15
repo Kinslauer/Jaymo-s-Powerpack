@@ -4,8 +4,6 @@ import com.jaymospowers.armory.Lash;
 import com.jaymospowers.core.finisher.Finishers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -73,8 +71,11 @@ public final class LashRenderer {
 	/** The chain axe's head: the item model drawn on the chain's end, and its size (1: a block a model's 16 px). */
 	private static final Identifier AXE_HEAD_MODEL = com.jaymospowers.JaymosPowers.id("chain_axe_swung");
 	private static final float AXE_HEAD_SCALE = 0.8F;
-	/** A dropped haft's chain: how far over the item's feet it leaves the haft, and its sag as a share of its length. */
-	private static final double DROPPED_HAFT_UP = 0.3, DROPPED_SAG = 0.12;
+	/**
+	 * A dropped haft's chain: how far over the item's feet it leaves the haft, and how much longer it is than the straight
+	 * line to the head (hung as a real chain, {@link ChainStrips#hang}: about the old twelfth-of-its-length sag on the level).
+	 */
+	private static final double DROPPED_HAFT_UP = 0.3, DROPPED_SLACK = 1.04;
 	/** (0.15.148) Garrotte: how wide the lash's turn round the neck is. */
 	private static final double NECK_LOOP = 0.13;
 	/** (0.16.2) Ball and Chain: the arm straight up (raise, out) while it whirls, and the ball's circle round that hand. */
@@ -544,14 +545,11 @@ public final class LashRenderer {
 				continue;
 			}
 			Vec3 from = haft.getPosition(partialTick).add(0.0, DROPPED_HAFT_UP, 0.0), to = Lash.buriedAt(target, from, partialTick);
-			double sag = from.distanceTo(to) * DROPPED_SAG;
-			Vec3[] line = new Vec3[CHAIN_POINTS];
+			Vec3[] line = ChainStrips.hang(from, to, from.distanceTo(to) * DROPPED_SLACK, CHAIN_POINTS);
 			int[] light = new int[CHAIN_POINTS];
 			for (int i = 0; i < CHAIN_POINTS; i++) {
-				double along = i / (double)(CHAIN_POINTS - 1);
-				Vec3 at = from.lerp(to, along).add(0.0, -Math.sin(along * Math.PI) * sag, 0.0);
-				light[i] = lightAt(level, at);
-				line[i] = at.subtract(camera);
+				light[i] = lightAt(level, line[i]);
+				line[i] = line[i].subtract(camera);
 			}
 			chain(context, line, light);
 			axeHead(context, level, line[CHAIN_POINTS - 1], to.subtract(from), light[CHAIN_POINTS - 1]);
@@ -563,64 +561,13 @@ public final class LashRenderer {
 		return LightCoordsUtil.pack(level.getBrightness(LightLayer.BLOCK, pos), level.getBrightness(LightLayer.SKY, pos));
 	}
 
-	/** (0.16.11) The chain: vanilla's iron chain, two crossed strips of it (as the chain block) following the line. */
+	/**
+	 * (0.16.11) The chain: vanilla's iron chain, two crossed strips of it (as the chain block) following the line, laid
+	 * the way Connectible Chains lays its chains ({@link ChainStrips}).
+	 */
 	private static void chain(LevelRenderContext context, Vec3[] line, int[] light) {
-		// cut the line into pieces no longer than one run of the texture, so each piece's v stays within it
-		List<Vec3> stops = new ArrayList<>();
-		List<Integer> lights = new ArrayList<>();
-		List<Double> runs = new ArrayList<>();
-		stops.add(line[0]);
-		lights.add(light[0]);
-		runs.add(0.0);
-		double run = 0.0;
-		for (int i = 1; i < line.length; i++) {
-			Vec3 a = line[i - 1], b = line[i];
-			double length = a.distanceTo(b);
-			double at = 0.0;
-			while (length - at > 1.0E-6) {
-				double step = Math.min(length - at, CHAIN_TILE - run);
-				at += step;
-				run += step;
-				stops.add(a.lerp(b, at / length));
-				lights.add(light[i]);
-				runs.add(run);
-				if (run >= CHAIN_TILE - 1.0E-6) {
-					run = 0.0;
-					stops.add(stops.get(stops.size() - 1));
-					lights.add(light[i]);
-					runs.add(0.0);
-				}
-			}
-		}
-		double half = 1.5 / 16.0 * CHAIN_TILE;
-		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.entityCutout(CHAIN_TEXTURE), (pose, buffer) -> {
-			for (int k = 0; k + 1 < stops.size(); k++) {
-				Vec3 a = stops.get(k), b = stops.get(k + 1);
-				Vec3 dir = b.subtract(a);
-				if (dir.lengthSqr() < 1.0E-10) {
-					continue;
-				}
-				dir = dir.normalize();
-				Vec3 u = Math.abs(dir.y) < 0.95 ? dir.cross(new Vec3(0.0, 1.0, 0.0)).normalize() : dir.cross(new Vec3(1.0, 0.0, 0.0)).normalize();
-				Vec3 v = dir.cross(u).normalize();
-				float v0 = (float)(runs.get(k) / CHAIN_TILE), v1 = (float)(runs.get(k + 1) / CHAIN_TILE);
-				if (v1 <= v0) {
-					continue;
-				}
-				int la = lights.get(k), lb = lights.get(k + 1);
-				strip(buffer, pose, a, b, u.scale(half), v, 0.0F, 3.0F / 16.0F, v0, v1, la, lb);
-				strip(buffer, pose, a, b, v.scale(half), u, 3.0F / 16.0F, 6.0F / 16.0F, v0, v1, la, lb);
-			}
-		});
-	}
-
-	/** One flat strip of chain from {@code a} to {@code b}, {@code side} either way, facing {@code normal}. */
-	private static void strip(VertexConsumer buffer, PoseStack.Pose pose, Vec3 a, Vec3 b, Vec3 side, Vec3 normal, float u0, float u1, float v0,
-		float v1, int la, int lb) {
-		vertex(buffer, pose, a.subtract(side), u0, v0, la, normal);
-		vertex(buffer, pose, a.add(side), u1, v0, la, normal);
-		vertex(buffer, pose, b.add(side), u1, v1, lb, normal);
-		vertex(buffer, pose, b.subtract(side), u0, v1, lb, normal);
+		context.submitNodeCollector().submitCustomGeometry(context.poseStack(), RenderTypes.entityCutout(CHAIN_TEXTURE),
+			(pose, buffer) -> ChainStrips.draw(buffer, pose, line, light, CHAIN_TILE));
 	}
 
 	private static void vertex(VertexConsumer buffer, PoseStack.Pose pose, Vec3 at, float u, float v, int light, Vec3 normal) {

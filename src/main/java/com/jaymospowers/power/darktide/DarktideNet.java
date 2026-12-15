@@ -224,6 +224,18 @@ public final class DarktideNet {
 		}
 	}
 
+	/** Client → server: open the soul menu, as Sneak + Z does (Andy, 2026-12-12: "put the soul menu in utility too", the ] wheel). */
+	public record OpenSouls() implements CustomPacketPayload {
+		public static final Type<OpenSouls> TYPE = new Type<>(JaymosPowers.id("darktide_open_souls"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, OpenSouls> CODEC = CustomPacketPayload.codec(
+			(p, buf) -> {}, buf -> new OpenSouls());
+
+		@Override
+		public Type<OpenSouls> type() {
+			return TYPE;
+		}
+	}
+
 	/** Client → server: Sprint + hold Space starts or ends Darktide Surf. */
 	public record Surf(boolean on) implements CustomPacketPayload {
 		public static final Type<Surf> TYPE = new Type<>(JaymosPowers.id("darktide_surf"));
@@ -246,6 +258,7 @@ public final class DarktideNet {
 		PayloadTypeRegistry.serverboundPlay().register(Strong.TYPE, Strong.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Detonate.TYPE, Detonate.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(Surf.TYPE, Surf.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(OpenSouls.TYPE, OpenSouls.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(Fx.TYPE, Fx.CODEC);
 	}
 

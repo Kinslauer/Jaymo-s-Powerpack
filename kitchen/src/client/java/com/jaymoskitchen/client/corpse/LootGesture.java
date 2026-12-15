@@ -46,10 +46,6 @@ public final class LootGesture {
 		body = corpse.getId();
 		at = ticks;
 		sneaking = minecraft.player.isShiftKeyDown();
-		if (tapped == body && at - tappedAt < CorpseEntity.HOLD_GRACE && !sneaking && CorpseEntity.menuPresent) {
-			again = body;
-			body = -1;
-		}
 		tapped = -1;
 	}
 
@@ -67,9 +63,9 @@ public final class LootGesture {
 		if (body < 0 || down) {
 			return;
 		}
-		if (!sneaking && !CorpseEntity.menuPresent) {
-			// Vanilla+ (Andy, 2026-12-12: "a single tap right click should drag whatever corpse"): let go before it's a hold
-			// (a hold lifts it, on the server), it's taken hold of now, not a beat later
+		if (!sneaking) {
+			// Vanilla+ (Andy, 2026-12-12: "a single tap right click should drag whatever corpse"), and with Jaymo's Powers too
+			// (Andy, 2026-12-13: "right click tap was a drag"): let go before it's a hold, it's taken hold of now, not a beat later
 			if (ticks - at < CorpseEntity.DRAG_HOLD_TICKS && ClientPlayNetworking.canSend(Payloads.TapBody.TYPE)) {
 				ClientPlayNetworking.send(new Payloads.TapBody(body, false));
 				minecraft.player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
@@ -91,13 +87,12 @@ public final class LootGesture {
 	}
 
 	/**
-	 * Vanilla+, from {@code MinecraftUseMixin} on a fresh press of use: the second tap of a double tap, coming within
+	 * From {@code MinecraftUseMixin} on a fresh press of use: the second tap of a double tap, coming within
 	 * {@link CorpseEntity#HOLD_GRACE} of the tap that took hold of a body (sent to the server, which lets it go and opens its
 	 * loot screen: {@code CorpseEntity#doubleTapped}). True if it was one, so the press does nothing else.
 	 */
 	public static boolean secondTap() {
-		if (down || took < 0 || ticks - tookAt >= CorpseEntity.HOLD_GRACE || CorpseEntity.menuPresent
-			|| !ClientPlayNetworking.canSend(Payloads.TapBody.TYPE)) {
+		if (down || took < 0 || ticks - tookAt >= CorpseEntity.HOLD_GRACE || !ClientPlayNetworking.canSend(Payloads.TapBody.TYPE)) {
 			took = -1;
 			return false;
 		}

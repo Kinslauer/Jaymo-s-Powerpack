@@ -7766,5 +7766,616 @@
 			"jaymoskingdoms:ship/storm_4",
 			"jaymoskingdoms:ship/storm_5"
 		]
+	},
+	"camp_alarm.barbarian": {
+		"subtitle": "subtitles.jaymoskingdoms.camp_alarm.barbarian",
+		"sounds": [
+			"jaymoskingdoms:camp_alarm/barbarian_1",
+			"jaymoskingdoms:camp_alarm/barbarian_2",
+			"jaymoskingdoms:camp_alarm/barbarian_3",
+			"jaymoskingdoms:camp_alarm/barbarian_4"
+		]
+	},
+	"camp_alarm.orc": {
+		"subtitle": "subtitles.jaymoskingdoms.camp_alarm.orc",
+		"sounds": [
+			"jaymoskingdoms:camp_alarm/orc_1",
+			"jaymoskingdoms:camp_alarm/orc_2",
+			"jaymoskingdoms:camp_alarm/orc_3",
+			"jaymoskingdoms:camp_alarm/orc_4"
+		]
+	},
+	"camp_alarm.goblin": {
+		"subtitle": "subtitles.jaymoskingdoms.camp_alarm.goblin",
+		"sounds": [
+			"jaymoskingdoms:camp_alarm/goblin_1",
+			"jaymoskingdoms:camp_alarm/goblin_2",
+			"jaymoskingdoms:camp_alarm/goblin_3",
+			"jaymoskingdoms:camp_alarm/goblin_4"
+		]
+	},
+	"decaying_king_idle": {
+		"subtitle": "subtitles.jaymoskingdoms.decaying_king_idle",
+		"sounds": [
+			"jaymoskingdoms:soulslike/decaying_king_idle"
+		]
+	},
+	"decaying_king_hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.decaying_king_hurt",
+		"sounds": [
+			"jaymoskingdoms:soulslike/decaying_king_hurt"
+		]
+	},
+	"decaying_king_death": {
+		"subtitle": "subtitles.jaymoskingdoms.decaying_king_death",
+		"sounds": [
+			"jaymoskingdoms:soulslike/decaying_king_death"
+		]
+	},
+	"dawnbreaker": {
+		"subtitle": "subtitles.jaymoskingdoms.dawnbreaker",
+		"sounds": [
+			"jaymoskingdoms:soulslike/dawnbreaker"
+		]
+	},
+	"withered_demon_idle": {
+		"subtitle": "subtitles.jaymoskingdoms.withered_demon_idle",
+		"sounds": [
+			"jaymoskingdoms:soulslike/withered_demon_idle"
+		]
+	},
+	"withered_demon_walk": {
+		"subtitle": "subtitles.jaymoskingdoms.withered_demon_walk",
+		"sounds": [
+			"jaymoskingdoms:soulslike/withered_demon_walk"
+		]
+	},
+	"withered_demon_hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.withered_demon_hurt",
+		"sounds": [
+			"jaymoskingdoms:soulslike/withered_demon_hurt"
+		]
+	},
+	"withered_demon_death": {
+		"subtitle": "subtitles.jaymoskingdoms.withered_demon_death",
+		"sounds": [
+			"jaymoskingdoms:soulslike/withered_demon_death"
+		]
+	},
+	"sword_hit_shield": {
+		"subtitle": "subtitles.jaymoskingdoms.sword_hit_shield",
+		"sounds": [
+			"jaymoskingdoms:soulslike/sword_hit_shield"
+		]
+	},
+	"posture_break": {
+		"subtitle": "subtitles.jaymoskingdoms.posture_break",
+		"sounds": [
+			"jaymoskingdoms:soulslike/posture_break"
+		]
+	},
+	"nightfall_spawn": {
+		"subtitle": "subtitles.jaymoskingdoms.nightfall_spawn",
+		"sounds": [
+			"jaymoskingdoms:soulslike/nightfall_spawn"
+		]
+	},
+	"moonlight_big": {
+		"subtitle": "subtitles.jaymoskingdoms.moonlight_big",
+		"sounds": [
+			"jaymoskingdoms:soulslike/moonlight_big"
+		]
+	},
+	"frenzied_shade_idle": {
+		"subtitle": "subtitles.jaymoskingdoms.frenzied_shade_idle",
+		"sounds": [
+			"jaymoskingdoms:soulslike/frenzied_shade_idle"
+		]
+	},
+	"frenzied_shade_hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.frenzied_shade_hurt",
+		"sounds": [
+			"jaymoskingdoms:soulslike/frenzied_shade_hurt"
+		]
+	},
+	"frenzied_shade_death": {
+		"subtitle": "subtitles.jaymoskingdoms.frenzied_shade_death",
+		"sounds": [
+			"jaymoskingdoms:soulslike/frenzied_shade_death"
+		]
+	},
+	"returning_knight_idle": {
+		"subtitle": "subtitles.jaymoskingdoms.returning_knight_idle",
+		"sounds": [
+			"jaymoskingdoms:soulslike/returning_knight_idle"
+		]
+	},
+	"returning_knight_hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.returning_knight_hurt",
+		"sounds": [
+			"jaymoskingdoms:soulslike/returning_knight_hurt"
+		]
+	},
+	"returning_knight_death": {
+		"subtitle": "subtitles.jaymoskingdoms.returning_knight_death",
+		"sounds": [
+			"jaymoskingdoms:soulslike/returning_knight_death"
+		]
+	},
+	"returning_knight_swipe": {
+		"subtitle": "subtitles.jaymoskingdoms.returning_knight_swipe",
+		"sounds": [
+			"jaymoskingdoms:soulslike/returning_knight_swipe"
+		]
+	},
+	"returning_knight_unbreakable": {
+		"subtitle": "subtitles.jaymoskingdoms.returning_knight_unbreakable",
+		"sounds": [
+			"jaymoskingdoms:soulslike/returning_knight_unbreakable"
+		]
+	},
+	"nightfall_bonk": {
+		"subtitle": "subtitles.jaymoskingdoms.nightfall_bonk",
+		"sounds": [
+			"jaymoskingdoms:soulslike/nightfall_bonk"
+		]
+	},
+	"day_stalker_chaos_storm": {
+		"subtitle": "subtitles.jaymoskingdoms.day_stalker_chaos_storm",
+		"sounds": [
+			"jaymoskingdoms:soulslike/day_stalker_chaos_storm"
+		]
+	},
+	"day_stalker_decimate": {
+		"subtitle": "subtitles.jaymoskingdoms.day_stalker_decimate",
+		"sounds": [
+			"jaymoskingdoms:soulslike/day_stalker_decimate"
+		]
+	},
+	"day_stalker_pull": {
+		"subtitle": "subtitles.jaymoskingdoms.day_stalker_pull",
+		"sounds": [
+			"jaymoskingdoms:soulslike/day_stalker_pull"
+		]
+	},
+	"day_stalker_radiance": {
+		"subtitle": "subtitles.jaymoskingdoms.day_stalker_radiance",
+		"sounds": [
+			"jaymoskingdoms:soulslike/day_stalker_radiance"
+		]
+	},
+	"day_stalker_spin": {
+		"subtitle": "subtitles.jaymoskingdoms.day_stalker_spin",
+		"sounds": [
+			"jaymoskingdoms:soulslike/day_stalker_spin"
+		]
+	},
+	"day_stalker_spin_empowered": {
+		"subtitle": "subtitles.jaymoskingdoms.day_stalker_spin_empowered",
+		"sounds": [
+			"jaymoskingdoms:soulslike/day_stalker_spin_empowered"
+		]
+	},
+	"day_stalker_windup": {
+		"subtitle": "subtitles.jaymoskingdoms.day_stalker_windup",
+		"sounds": [
+			"jaymoskingdoms:soulslike/day_stalker_windup"
+		]
+	},
+	"hard_boss_death_long": {
+		"subtitle": "subtitles.jaymoskingdoms.hard_boss_death_long",
+		"sounds": [
+			"jaymoskingdoms:soulslike/hard_boss_death_long"
+		]
+	},
+	"hard_boss_death_short": {
+		"subtitle": "subtitles.jaymoskingdoms.hard_boss_death_short",
+		"sounds": [
+			"jaymoskingdoms:soulslike/hard_boss_death_short"
+		]
+	},
+	"hard_boss_spawn": {
+		"subtitle": "subtitles.jaymoskingdoms.hard_boss_spawn",
+		"sounds": [
+			"jaymoskingdoms:soulslike/hard_boss_spawn"
+		]
+	},
+	"night_prowler_scream": {
+		"subtitle": "subtitles.jaymoskingdoms.night_prowler_scream",
+		"sounds": [
+			"jaymoskingdoms:soulslike/night_prowler_scream"
+		]
+	},
+	"overheat_charge": {
+		"subtitle": "subtitles.jaymoskingdoms.overheat_charge",
+		"sounds": [
+			"jaymoskingdoms:soulslike/overheat_charge"
+		]
+	},
+	"warmth_buff": {
+		"subtitle": "subtitles.jaymoskingdoms.warmth_buff",
+		"sounds": [
+			"jaymoskingdoms:soulslike/warmth_buff"
+		]
+	},
+	"warmth_die": {
+		"subtitle": "subtitles.jaymoskingdoms.warmth_die",
+		"sounds": [
+			"jaymoskingdoms:soulslike/warmth_die"
+		]
+	},
+	"scythe_swipe": {
+		"subtitle": "subtitles.jaymoskingdoms.scythe_swipe",
+		"sounds": [
+			"jaymoskingdoms:soulslike/scythe_swipe"
+		]
+	},
+	"night_skull_die": {
+		"subtitle": "subtitles.jaymoskingdoms.night_skull_die",
+		"sounds": [
+			"jaymoskingdoms:soulslike/night_skull_die",
+			"jaymoskingdoms:soulslike/night_skull_die_2"
+		]
+	},
+	"partner_dies": {
+		"subtitle": "subtitles.jaymoskingdoms.partner_dies",
+		"sounds": [
+			"jaymoskingdoms:soulslike/partner_dies"
+		]
+	},
+	"darkness_rise": {
+		"subtitle": "subtitles.jaymoskingdoms.darkness_rise",
+		"sounds": [
+			"jaymoskingdoms:soulslike/darkness_rise"
+		]
+	},
+	"trinity": {
+		"subtitle": "subtitles.jaymoskingdoms.trinity",
+		"sounds": [
+			"jaymoskingdoms:soulslike/trinity"
+		]
+	},
+	"engulf": {
+		"subtitle": "subtitles.jaymoskingdoms.engulf",
+		"sounds": [
+			"jaymoskingdoms:soulslike/engulf"
+		]
+	},
+	"crit_hit": {
+		"subtitle": "subtitles.jaymoskingdoms.crit_hit",
+		"sounds": [
+			"jaymoskingdoms:soulslike/crit_hit"
+		]
+	},
+	"knight_death_laugh": {
+		"subtitle": "subtitles.jaymoskingdoms.knight_death_laugh",
+		"sounds": [
+			"jaymoskingdoms:soulslike/knight_death_laugh"
+		]
+	},
+	"blinding_light_explosion": {
+		"subtitle": "subtitles.jaymoskingdoms.blinding_light_explosion",
+		"sounds": [
+			"jaymoskingdoms:soulslike/blinding_light_explosion"
+		]
+	},
+	"knight_core_beam": {
+		"subtitle": "subtitles.jaymoskingdoms.knight_core_beam",
+		"sounds": [
+			"jaymoskingdoms:soulslike/knight_core_beam"
+		]
+	},
+	"knight_thrust_sword": {
+		"subtitle": "subtitles.jaymoskingdoms.knight_thrust_sword",
+		"sounds": [
+			"jaymoskingdoms:soulslike/knight_thrust_sword"
+		]
+	},
+	"knight_sword_smash": {
+		"subtitle": "subtitles.jaymoskingdoms.knight_sword_smash",
+		"sounds": [
+			"jaymoskingdoms:soulslike/knight_sword_smash"
+		]
+	},
+	"knight_charge_sword": {
+		"subtitle": "subtitles.jaymoskingdoms.knight_charge_sword",
+		"sounds": [
+			"jaymoskingdoms:soulslike/knight_charge_sword"
+		]
+	},
+	"moonveil_horizontal": {
+		"subtitle": "subtitles.jaymoskingdoms.moonveil_horizontal",
+		"sounds": [
+			"jaymoskingdoms:soulslike/moonveil_horizontal"
+		]
+	},
+	"soulmass_idle": {
+		"subtitle": "subtitles.jaymoskingdoms.soulmass_idle",
+		"sounds": [
+			"jaymoskingdoms:soulslike/soulmass_idle"
+		]
+	},
+	"bomd.comet_shoot": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.comet_shoot",
+		"sounds": [
+			"jaymoskingdoms:bomd/comet_shoot"
+		]
+	},
+	"bomd.comet_prepare": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.comet_prepare",
+		"sounds": [
+			"jaymoskingdoms:bomd/comet_prepare"
+		]
+	},
+	"bomd.missile_shoot": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.missile_shoot",
+		"sounds": [
+			"jaymoskingdoms:bomd/missile_shoot"
+		]
+	},
+	"bomd.missile_prepare": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.missile_prepare",
+		"sounds": [
+			"jaymoskingdoms:bomd/missile_prepare"
+		]
+	},
+	"bomd.teleport_prepare": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.teleport_prepare",
+		"sounds": [
+			"jaymoskingdoms:bomd/teleport_prepare"
+		]
+	},
+	"bomd.minion_rune": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.minion_rune",
+		"sounds": [
+			"jaymoskingdoms:bomd/minion_rune"
+		]
+	},
+	"bomd.minion_summon": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.minion_summon",
+		"sounds": [
+			"jaymoskingdoms:bomd/minion_summon"
+		]
+	},
+	"bomd.rage_prepare": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.rage_prepare",
+		"sounds": [
+			"jaymoskingdoms:bomd/rage_prepare"
+		]
+	},
+	"bomd.obsidilith_burst": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.obsidilith_burst",
+		"sounds": [
+			"jaymoskingdoms:bomd/obsidilith_burst"
+		]
+	},
+	"bomd.wave_indicator": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.wave_indicator",
+		"sounds": [
+			"jaymoskingdoms:bomd/wave_indicator"
+		]
+	},
+	"bomd.spike_indicator": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.spike_indicator",
+		"sounds": [
+			"jaymoskingdoms:bomd/spike_indicator"
+		]
+	},
+	"bomd.spike": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.spike",
+		"sounds": [
+			"jaymoskingdoms:bomd/spike"
+		]
+	},
+	"bomd.obsidilith_prepare_attack": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.obsidilith_prepare_attack",
+		"sounds": [
+			"jaymoskingdoms:bomd/obsidilith_prepare_attack"
+		]
+	},
+	"bomd.energy_shield": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.energy_shield",
+		"sounds": [
+			"jaymoskingdoms:bomd/energy_shield"
+		]
+	},
+	"bomd.gauntlet_idle": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.gauntlet_idle",
+		"sounds": [
+			"jaymoskingdoms:bomd/gauntlet_idle"
+		]
+	},
+	"bomd.gauntlet_hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.gauntlet_hurt",
+		"sounds": [
+			"jaymoskingdoms:bomd/gauntlet_hurt"
+		]
+	},
+	"bomd.gauntlet_cast": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.gauntlet_cast",
+		"sounds": [
+			"jaymoskingdoms:bomd/gauntlet_cast"
+		]
+	},
+	"bomd.gauntlet_spin_punch": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.gauntlet_spin_punch",
+		"sounds": [
+			"jaymoskingdoms:bomd/gauntlet_spin_punch"
+		]
+	},
+	"bomd.gauntlet_laser_charge": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.gauntlet_laser_charge",
+		"sounds": [
+			"jaymoskingdoms:bomd/gauntlet_laser_charge"
+		]
+	},
+	"bomd.gauntlet_death": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.gauntlet_death",
+		"sounds": [
+			"jaymoskingdoms:bomd/gauntlet_death"
+		]
+	},
+	"bomd.gauntlet_clink": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.gauntlet_clink",
+		"sounds": [
+			"minecraft:mob/blaze/hit1",
+			"minecraft:mob/blaze/hit2",
+			"minecraft:mob/blaze/hit3",
+			"minecraft:mob/blaze/hit4"
+		]
+	},
+	"bomd.lich_death": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.lich_death",
+		"sounds": [
+			"minecraft:mob/wither_skeleton/death1",
+			"minecraft:mob/wither_skeleton/death2"
+		]
+	},
+	"bomd.lich_hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.lich_hurt",
+		"sounds": [
+			"minecraft:mob/wither_skeleton/hurt1",
+			"minecraft:mob/wither_skeleton/hurt2",
+			"minecraft:mob/wither_skeleton/hurt3",
+			"minecraft:mob/wither_skeleton/hurt4"
+		]
+	},
+	"bomd.lich_teleport": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.lich_teleport",
+		"sounds": [
+			"minecraft:mob/illusion_illager/mirror_move1",
+			"minecraft:mob/illusion_illager/mirror_move2"
+		]
+	},
+	"bomd.blue_fireball_land": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.blue_fireball_land",
+		"sounds": [
+			"minecraft:block/basalt/break1",
+			"minecraft:block/basalt/break2",
+			"minecraft:block/basalt/break3",
+			"minecraft:block/basalt/break4",
+			"minecraft:block/basalt/break5"
+		]
+	},
+	"bomd.obsidilith_teleport": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.obsidilith_teleport",
+		"sounds": [
+			"minecraft:mob/endermen/portal",
+			"minecraft:mob/endermen/portal2"
+		]
+	},
+	"bomd.obsidilith_death": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.obsidilith_death",
+		"sounds": [
+			"minecraft:block/basalt/step1",
+			"minecraft:block/basalt/step2",
+			"minecraft:block/basalt/step3",
+			"minecraft:block/basalt/step4",
+			"minecraft:block/basalt/step5",
+			"minecraft:block/basalt/step6"
+		]
+	},
+	"bomd.obsidilith_hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.obsidilith_hurt",
+		"sounds": [
+			"minecraft:block/basalt/step1",
+			"minecraft:block/basalt/step2",
+			"minecraft:block/basalt/step3",
+			"minecraft:block/basalt/step4",
+			"minecraft:block/basalt/step5",
+			"minecraft:block/basalt/step6"
+		]
+	},
+	"bomd.obsidilith_wave": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.obsidilith_wave",
+		"sounds": [
+			"minecraft:mob/ghast/fireball4"
+		]
+	},
+	"bomd.soul_star": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.soul_star",
+		"sounds": [
+			"jaymoskingdoms:bomd/soul_star"
+		]
+	},
+	"bomd.void_blossom_spike": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.void_blossom_spike",
+		"sounds": [
+			"jaymoskingdoms:bomd/void_blossom_spike"
+		]
+	},
+	"bomd.spore_impact": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.spore_impact",
+		"sounds": [
+			"jaymoskingdoms:bomd/spore_impact"
+		]
+	},
+	"bomd.petal_blade": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.petal_blade",
+		"sounds": [
+			"jaymoskingdoms:bomd/petal_blade"
+		]
+	},
+	"bomd.void_blossom_burrow": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.void_blossom_burrow",
+		"sounds": [
+			"jaymoskingdoms:bomd/void_blossom_burrow"
+		]
+	},
+	"bomd.spore_prepare": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.spore_prepare",
+		"sounds": [
+			"jaymoskingdoms:bomd/spore_prepare"
+		]
+	},
+	"bomd.spike_wave_indicator": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.spike_wave_indicator",
+		"sounds": [
+			"jaymoskingdoms:bomd/wave_indicator"
+		]
+	},
+	"bomd.spore_ball_land": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.spore_ball_land",
+		"sounds": [
+			"minecraft:mob/slime/big1",
+			"minecraft:mob/slime/big2",
+			"minecraft:mob/slime/big3",
+			"minecraft:mob/slime/big4"
+		]
+	},
+	"bomd.void_spike_indicator": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.void_spike_indicator",
+		"sounds": [
+			"jaymoskingdoms:bomd/spike_indicator"
+		]
+	},
+	"bomd.void_blossom_hurt": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.void_blossom_hurt",
+		"sounds": [
+			"minecraft:block/vine/climb1",
+			"minecraft:block/vine/climb2",
+			"minecraft:block/vine/climb3",
+			"minecraft:block/vine/climb4",
+			"minecraft:block/vine/climb5"
+		]
+	},
+	"bomd.void_blossom_fall": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.void_blossom_fall",
+		"sounds": [
+			"jaymoskingdoms:bomd/void_blossom_fall"
+		]
+	},
+	"bomd.charged_ender_pearl": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.charged_ender_pearl",
+		"sounds": [
+			"minecraft:mob/endermen/portal",
+			"minecraft:mob/endermen/portal2"
+		]
+	},
+	"bomd.brimstone": {
+		"subtitle": "subtitles.jaymoskingdoms.bomd.brimstone",
+		"sounds": [
+			"jaymoskingdoms:bomd/brimstone"
+		]
 	}
 }

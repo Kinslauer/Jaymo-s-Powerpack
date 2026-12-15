@@ -1,7 +1,6 @@
 package com.jaymospowers.client.combat;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.stamina.Dodge;
 import com.zigythebird.playeranim.animation.PlayerAnimResources;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.api.PlayerAnimationAccess;
@@ -25,6 +24,11 @@ import org.jspecify.annotations.Nullable;
 final class FieryAnimations {
 	private static final Identifier LAYER = JaymosPowers.id("fiery_combat");
 	private static final int PRIORITY = 1150;
+	/**
+	 * The windup before a string's first blow. Better Combat already keys its own opening frames.
+	 */
+	private static final Identifier WINDUP = JaymosPowers.id("fiery_windup");
+	private static final int WINDUP_PRIORITY = 3000;
 
 	private static final class Layer extends PlayerAnimationController {
 		final SpeedModifier speed = new SpeedModifier(1.0F);
@@ -43,16 +47,23 @@ final class FieryAnimations {
 
 	static void init() {
 		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(LAYER, PRIORITY, Layer::new);
+		PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(WINDUP, WINDUP_PRIORITY, Layer::new);
 		ClientTickEvents.END_CLIENT_TICK.register(FieryAnimations::tick);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			for (AbstractClientPlayer player : client.level == null ? java.util.List.<AbstractClientPlayer>of() : client.level.players()) {
-				if (PlayerAnimationAccess.getPlayerAnimationLayer(player, LAYER) instanceof Layer layer) {
-					layer.stopTriggeredAnimation();
-					layer.stop();
-					layer.shown = null;
+				for (Identifier id : new Identifier[] {LAYER, WINDUP}) {
+					if (PlayerAnimationAccess.getPlayerAnimationLayer(player, id) instanceof Layer layer) {
+						layer.stopTriggeredAnimation();
+						layer.stop();
+						layer.shown = null;
+					}
 				}
 			}
 		});
+	}
+
+	private static boolean readyPose(FieryCombatClient.@Nullable Clip clip) {
+		return clip != null && (clip.group().equals("stance") || clip.group().equals("guard") || clip.group().equals("recover"));
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -64,6 +75,7 @@ final class FieryAnimations {
 				continue;
 			}
 			FieryCombatClient.Clip clip = player == minecraft.player && minecraft.options.getCameraType().isFirstPerson()
+				&& !FirstPersonCombatStance.bodyMelee(minecraft.player)
 				? null : FieryCombatClient.clip(player);
 			if (Objects.equals(layer.shown, clip)) {
 				continue;
@@ -74,16 +86,20 @@ final class FieryAnimations {
 			if (clip != null && animation == null) {
 				continue;
 			}
-			layer.speed.speed = clip == null ? 1.0F : clip.group().equals("roll")
-				? animation.length() / Math.max(1, Dodge.drawn(Dodge.ROLL)) : clip.speed();
+			layer.speed.speed = clip == null ? 1.0F : clip.speed();
 			layer.mirror.enabled = clip != null && clip.mirror();
 			layer.forceAnimationReset();
-			if (previous != null && previous.fade() > 0 && animation != null) {
+			int fade = previous == null ? 0 : previous.fade();
+			if (fade == 0 && readyPose(previous) && readyPose(clip)) {
+				// Raise a guard promptly. Give walking, idle and recovery a longer blend.
+				fade = clip.group().equals("guard") ? 2 : 3;
+			}
+			if (fade > 0 && animation != null) {
 				// Fiery's 0.2 s blend out belongs to the finishing parry, not to the stance replacing it.
 				// (a fade in from where the last clip left the body, which the library drops once it's done. A fade out was
 				// never dropped: it stayed on the layer and, once it ran past the new clip's length, hid that clip and every
 				// one after it, so the stance and swings stopped showing after a swing or two)
-				layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(previous.fade(), EasingType.LINEAR), animation);
+				layer.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(fade, EasingType.EASE_IN_OUT_SINE), animation);
 			} else {
 				layer.stopTriggeredAnimation();
 				layer.stop();
@@ -93,5 +109,31 @@ final class FieryAnimations {
 			}
 			layer.shown = clip;
 		}
+		for (AbstractClientPlayer player : minecraft.level.players()) {
+			if (PlayerAnimationAccess.getPlayerAnimationLayer(player, WINDUP) instanceof Layer layer) {
+				windup(minecraft, player, layer);
+			}
+		}
+	}
+
+	/** The windup's own layer: started when a string's first blow begins (after {@link #tick} has seen it), stopped after. */
+	private static void windup(Minecraft minecraft, AbstractClientPlayer player, Layer layer) {
+		FieryCombatClient.Clip clip = player == minecraft.player && minecraft.options.getCameraType().isFirstPerson()
+				|| com.jaymospowers.client.power.wind.CombatAnimCompat.attack(player) != null
+			? null : FieryCombatClient.windup(player);
+		if (Objects.equals(layer.shown, clip)) {
+			return;
+		}
+		Identifier id = clip == null ? null : Identifier.tryParse(clip.id());
+		Animation animation = id == null || !PlayerAnimResources.hasAnimation(id) ? null : PlayerAnimResources.getAnimation(id);
+		layer.stopTriggeredAnimation();
+		layer.stop();
+		if (animation != null) {
+			layer.speed.speed = 1.0F;
+			layer.mirror.enabled = clip.mirror();
+			layer.forceAnimationReset();
+			layer.triggerAnimation(animation);
+		}
+		layer.shown = animation == null ? null : clip;
 	}
 }

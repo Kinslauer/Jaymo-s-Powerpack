@@ -26,7 +26,7 @@ import net.minecraft.world.item.Items;
  * Steer, Stone storm and Closing ring, and the earth orders (Pebble barrage, Spike line, Big spike, Scrap cable). Let go of the key over a slice (or click) and the order goes
  * ({@link GravityRockOrders.Pick}); the middle cancels. It doesn't pause.
  */
-final class GravityRocksScreen extends Screen {
+public final class GravityRocksScreen extends Screen {
 	private static final int RADIUS = 78;
 	private static final int TILE = 26;
 	private static final int DEAD_ZONE = 22;
@@ -39,10 +39,26 @@ final class GravityRocksScreen extends Screen {
 	private final KeyMapping key;
 	private int selected = -1;
 	private boolean chosen;
+	/** The ] wheel slot that opened this ({@link com.jaymospowers.client.WheelMenu}): it then picks on a click. Null when its own key did. */
+	private final @org.jspecify.annotations.Nullable String fromWheel = com.jaymospowers.client.WheelMenu.claim();
 
 	GravityRocksScreen(KeyMapping key) {
 		super(Component.translatable("screen.jaymospowers.gravity_rocks"));
 		this.key = key;
+	}
+
+	/** Whether the ] wheel's Utility ring offers this wheel: Gravity with the harnessed rocks out. */
+	public static boolean available(net.minecraft.client.player.LocalPlayer player) {
+		return Powers.has(player, GravityPower.INSTANCE) && player.getAttached(GravityRocks.ROCKS) != null;
+	}
+
+	/** Opened from the ] wheel ({@link com.jaymospowers.client.WheelMenu}): it waits for a click. */
+	public static void openFromWheel() {
+		net.minecraft.client.Minecraft minecraft = net.minecraft.client.Minecraft.getInstance();
+		net.minecraft.client.player.LocalPlayer player = minecraft.player;
+		if (minecraft.gui.screen() == null && player != null && available(player)) {
+			minecraft.gui.setScreen(new GravityRocksScreen(com.jaymospowers.client.JaymosPowersClient.keyMapping(com.jaymospowers.api.PowerKey.ABILITY_2)));
+		}
 	}
 
 	@Override
@@ -58,8 +74,8 @@ final class GravityRocksScreen extends Screen {
 	@Override
 	public void tick() {
 		// let go of the key: the picked order goes (polled, in case the release went elsewhere)
-		InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(key);
-		if (bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
+		InputConstants.Key bound = fromWheel != null ? null : KeyMappingHelper.getBoundKeyOf(key);
+		if (bound != null && bound.getType() == InputConstants.Type.KEYBOARD && !InputConstants.isKeyDown(bound.getValue())) {
 			choose();
 		}
 		LocalPlayer player = minecraft.player;
@@ -70,7 +86,7 @@ final class GravityRocksScreen extends Screen {
 
 	@Override
 	public boolean keyReleased(final KeyEvent event) {
-		if (key.matches(event)) {
+		if (fromWheel == null && key.matches(event)) {
 			choose();
 			return true;
 		}
@@ -79,6 +95,12 @@ final class GravityRocksScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(final MouseButtonEvent event, final boolean doubleClick) {
+		if (com.jaymospowers.client.WheelMenu.back(fromWheel, event)) {
+			// opened from the ] wheel: a right click steps back out to it
+			chosen = true;
+			onClose();
+			return true;
+		}
 		choose();
 		return true;
 	}

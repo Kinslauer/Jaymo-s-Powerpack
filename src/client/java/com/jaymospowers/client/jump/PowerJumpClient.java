@@ -130,10 +130,13 @@ public final class PowerJumpClient {
 		}
 		// all spent: a press does nothing more here (nor wakes a cloud in a bottle after the power's own jumps)
 		byte kind = kind(player);
-		if (kind == PowerJump.NONE || spent >= (kind == PowerJump.MORTAL ? 1 : PowerJump.hops(player))) {
+		// (a bullet jump off the ground spent one: BulletJumpClient)
+		int made = spent + (BulletJumpClient.spent(com.jaymospowers.freerun.moves.BulletJump.POWER) ? 1 : 0);
+		if (kind == PowerJump.NONE || made >= (kind == PowerJump.MORTAL ? 1 : PowerJump.hops(player))) {
 			return;
 		}
-		if (air < AIR_TICKS || busy(player) || EnemyStepClient.takes(player) || ArtifactBaublesClient.cloudJump(player)
+		if (air < AIR_TICKS || BulletJumpClient.takes(player) || com.jaymospowers.client.freerun.FreerunClient.clinging()
+			|| busy(player) || EnemyStepClient.takes(player) || ArtifactBaublesClient.cloudJump(player)
 			|| com.jaymospowers.client.freerun.moves.CoyoteTimeClient.justTook(player)) {
 			return;
 		}

@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:stonecutting",
+  "category": "misc",
+  "ingredient": "jaymoskingdoms:dusted_bricks",
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:dusted_brick_stairs"
+  }
+}

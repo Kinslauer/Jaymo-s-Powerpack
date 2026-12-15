@@ -34,10 +34,16 @@ public final class KitchenCombat {
 		com.jaymoskitchen.pw.combat.Guard.init();
 		com.jaymoskitchen.pw.combat.Grip.init();
 		com.jaymoskitchen.pw.combat.StringPicks.init();
+		com.jaymoskitchen.pw.combat.StringStances.init();
 		com.jaymoskitchen.pw.combat.Vent.init();
 		com.jaymoskitchen.pw.combat.HyperArmor.init();
 		com.jaymoskitchen.pw.combat.WallBang.init();
 		com.jaymoskitchen.pw.combat.Chamber.init();
+		// (Hellish Quart picks) the step blows, the feint step and the close blows inside arm's length
+		com.jaymoskitchen.pw.combat.StepBlows.init();
+		com.jaymoskitchen.pw.combat.CloseBlows.init();
+		com.jaymoskitchen.pw.combat.QuartCuts.init();
+		com.jaymoskitchen.pw.combat.Manners.init();
 		com.jaymoskitchen.pw.combat.GuardKey.init();
 		com.jaymoskitchen.pw.combat.BareGuard.init();
 		com.jaymoskitchen.pw.combat.CombatAttrs.init();
@@ -58,6 +64,10 @@ public final class KitchenCombat {
 		com.jaymoskitchen.pw.combat.Flourish.init();
 		com.jaymoskitchen.pw.combat.FieryCombat.init();
 		com.jaymoskitchen.pw.combat.DashAttack.init();
+		// (Hellish Quart picks) the beat, the hand check, the leg slip, the leap-back thrust and afterblows
+		com.jaymoskitchen.pw.combat.Footwork.init();
+		com.jaymoskitchen.pw.combat.Beat.init();
+		com.jaymoskitchen.pw.combat.Afterblow.init();
 		com.jaymoskitchen.pw.combat.ClashFx.init();
 		com.jaymoskitchen.pw.combat.MetalHits.init();
 		com.jaymoskitchen.pw.combat.HitSounds.init();

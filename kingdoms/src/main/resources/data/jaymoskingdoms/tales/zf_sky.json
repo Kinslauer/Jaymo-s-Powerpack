@@ -103,7 +103,7 @@
     "door": {
       "do": "zfighter", "op": "chamber_door",
       "goal": "Go with {giver}",
-      "journal": "{giver} walked me to the Chamber door and left me there. \"Come out when you are more.\"",
+      "journal": "{giver} walked me to the door to the Within and left me there. \"Come out when you are more.\"",
       "then": "form_done"
     },
     "form_done": {

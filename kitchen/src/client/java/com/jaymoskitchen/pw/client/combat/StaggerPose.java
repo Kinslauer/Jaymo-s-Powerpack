@@ -1,6 +1,9 @@
 package com.jaymoskitchen.pw.client.combat;
 
+import com.jaymoskitchen.pw.client.power.web.FirstPersonCompat;
+import com.jaymoskitchen.pw.combat.Poise;
 import com.jaymoskitchen.pw.combat.Stagger;
+import net.minecraft.client.model.HumanoidModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
@@ -27,10 +30,18 @@ public final class StaggerPose {
 	/** How far the head snaps back and tilts, and the arms fly up and out (radians). */
 	private static final float HEAD_SNAP = 0.6F, HEAD_TILT = 0.35F, ARM_LIFT = 0.8F, ARM_OUT = 0.9F;
 
+	private static final RenderStateDataKey<Poise.Posture> STRAIN = RenderStateDataKey.create(() -> "jaymoskitchen:posture_strain");
+
 	private StaggerPose() {
 	}
 
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
+		// Read the already synced posture once for all layers. The broken pose owns the collapse.
+		Poise.Posture posture = entity.getAttached(Poise.POSTURE);
+		float fill = posture == null ? 0.0F : posture.fill();
+		state.setData(STRAIN, fill > 0.25F && fill < 1.0F && !entity.isSleeping() && !entity.isPassenger()
+			&& !entity.isSwimming() && !entity.isFallFlying() && !entity.isSwinging() && !entity.isUsingItem()
+			? posture : null);
 		Stagger.Reel reel = entity.getAttached(Stagger.REEL);
 		if (reel == null || reel.ticks() <= 0) {
 			state.setData(KEY, null);
@@ -75,6 +86,16 @@ public final class StaggerPose {
 		}
 		Reeling reeling = living.getData(KEY);
 		if (reeling == null) {
+			Poise.Posture posture = living.getData(STRAIN);
+			if (posture != null && living.deathTime <= 0.0F && model instanceof HumanoidModel<?> h
+				&& !FirstPersonCompat.isCameraBody(living)) {
+				float strain = (posture.fill() - 0.25F) / 0.75F;
+				float weight = strain * strain * (3.0F - 2.0F * strain);
+				h.body.xRot += 0.16F * weight;
+				h.head.xRot += 0.12F * weight;
+				h.leftArm.y += 1.3F * weight;
+				h.rightArm.y += 1.3F * weight;
+			}
 			return;
 		}
 		ModelPart root = model.root();

@@ -97,6 +97,7 @@ public final class Creatures {
 		FabricDefaultAttributeRegistry.register(RUST_BEAST, RustBeast.createAttributes());
 		FabricDefaultAttributeRegistry.register(BASILISK, Basilisk.createAttributes());
 		FabricDefaultAttributeRegistry.register(CLEAR_CUBE, ClearCube.createAttributes());
+		com.jaymoskingdoms.Struggles.add(ClearCube::heave);
 		FabricDefaultAttributeRegistry.register(PIERCER, Piercer.createAttributes());
 		FabricDefaultAttributeRegistry.register(CLOAK_FLIER, CloakFlier.createAttributes());
 		FabricDefaultAttributeRegistry.register(BLOOD_BAT, BloodBat.createAttributes());

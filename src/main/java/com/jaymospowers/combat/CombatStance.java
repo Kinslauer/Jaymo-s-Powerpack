@@ -5,12 +5,15 @@ import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -49,6 +52,11 @@ public final class CombatStance {
 	}
 
 	public static void init() {
+		// Only the explicit mode counts here. Stance fallbacks must never disable ordinary mining.
+		AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) ->
+			!level.isClientSide() && Boolean.TRUE.equals(player.getAttached(MODE)) ? InteractionResult.FAIL : InteractionResult.PASS);
+		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !Boolean.TRUE.equals(player.getAttached(MODE)));
+
 		PayloadTypeRegistry.serverboundPlay().register(Mode.TYPE, Mode.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Mode.TYPE, (payload, context) -> {
 			if (payload.on()) {

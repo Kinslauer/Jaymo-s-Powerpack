@@ -76,11 +76,17 @@ final class HandsHud {
 	private static final Drawer STAGING = new Drawer() {
 		@Override
 		public int height(HandsSync sync) {
-			return LINE + 2 + SLOT;
+			return LINE + 2 + SLOT + (sync.tap().isEmpty() ? 0 : LINE + 2);
 		}
 
 		@Override
 		public void draw(GuiGraphicsExtractor graphics, Font font, HandsSync sync, int x, int y, float time) {
+			if (!sync.tap().isEmpty()) {
+				// a keg's or a kettle's drinks, waiting to be poured
+				HudStyle.text(graphics, font, Component.translatable("hud.jaymoskitchen.hands.tap", sync.tap().getCount(), sync.tap().getHoverName()), x, y,
+					HudStyle.GOLD);
+				y += LINE + 2;
+			}
 			Component line;
 			if (sync.picks() == 0) {
 				line = Component.translatable("hud.jaymoskitchen.hands.nothing_yet");

@@ -1,0 +1,45 @@
+{
+ "title": "Ability: Xenoform: Tusk",
+ "kind": "ability",
+ "power": "xenoform:tusk",
+ "moves": [
+  {
+   "name": "Charge",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [
+    "armoured"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Tusk.java",
+   "place": "landed"
+  },
+  {
+   "name": "Thick Hide",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Tusk.java",
+   "place": "landed"
+  },
+  {
+   "name": "Warhog",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Tusk.java",
+   "place": "none"
+  }
+ ]
+}

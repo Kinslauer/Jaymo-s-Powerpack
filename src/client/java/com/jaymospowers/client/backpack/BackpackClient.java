@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 /**
- * The backpack on the client: its key (` by default: open; sneak: take it off), the worn backpack drawn on every
+ * The backpack on the client: its key (` by default: open; Ctrl: take it off), the worn backpack drawn on every
  * player's back ({@link Layer}), and the set-down one ({@link BackpackRenderer}).
  * <p>
  * Worn, it is laid on the body part as the body model holds it when the layers are drawn, so it follows whatever moved
@@ -66,9 +66,14 @@ public final class BackpackClient {
 		key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.jaymospowers.backpack", InputConstants.KEY_GRAVE, JaymosPowersClient.CATEGORY));
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			while (key.consumeClick()) {
-				if (minecraft.player != null && minecraft.getConnection() != null && minecraft.gui.screen() == null) {
-					ClientPlayNetworking.send(new BackpackNet.Key(minecraft.player.isShiftKeyDown()));
+				if (minecraft.player == null || minecraft.getConnection() == null || minecraft.gui.screen() != null) {
+					continue;
 				}
+				InputConstants.Key bound = KeyMappingHelper.getBoundKeyOf(key);
+				boolean grave = bound.getType() == InputConstants.Type.KEYBOARD && bound.getValue() == InputConstants.KEY_GRAVE;
+				boolean ctrl = InputConstants.isKeyDown(InputConstants.KEY_LCONTROL)
+					|| InputConstants.isKeyDown(InputConstants.KEY_RCONTROL);
+				ClientPlayNetworking.send(new BackpackNet.Key(ctrl || !grave && minecraft.player.isShiftKeyDown()));
 			}
 		});
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, renderer, helper, context) -> {

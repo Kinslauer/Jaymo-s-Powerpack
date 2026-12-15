@@ -56,8 +56,11 @@ public final class BleedComa {
 	public static final int WAKE_TICKS = 60;
 	/** How often the brink's bar and the coma's line are sent (ticks). */
 	static final int HINT_TICKS = 10, COMA_HINT_TICKS = 40;
-	/** The coma's needs, as bits. */
-	static final int FED = 1, WATERED = 2;
+	/**
+	 * The coma's needs, as bits; and {@link #CARED}: Kingdoms' villagers (or field medics) saw to them where they lie, which
+	 * stands for the bed ({@link #tended}).
+	 */
+	static final int FED = 1, WATERED = 2, CARED = 4;
 
 	/** On a player on the brink: the game time they ran dry, shifted up one; the low bit set once they've been revived. Saved. */
 	public static final AttachmentType<Long> BRINK = AttachmentRegistry.create(JaymosPowers.id("bleed_brink"),
@@ -211,6 +214,21 @@ public final class BleedComa {
 		}
 	}
 
+	/**
+	 * Dege (2026-12-12): "Npcs should be able to get anyone affected by these conditions back in healthy condition".
+	 * Kingdoms' villagers (or field medics) finished tending one in the coma: fed, given a drink and settled where they lie,
+	 * as a friend's food, drink and bed would; they wake when they choose (a hold of sneak).
+	 */
+	static void tended(ServerLevel level, ServerPlayer player) {
+		Integer given = player.getAttached(COMA);
+		if (given == null) {
+			return;
+		}
+		player.setAttached(COMA, given | FED | WATERED | CARED);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.GENERIC_DRINK.value(), SoundSource.PLAYERS, 0.6F, 0.9F);
+		player.sendOverlayMessage(Component.translatable("message.jaymospowers.bleed_coma.tended").withStyle(ChatFormatting.GREEN));
+	}
+
 	private static void toComa(ServerLevel level, ServerPlayer player) {
 		player.removeAttached(BRINK);
 		player.setAttached(COMA, 0);
@@ -219,7 +237,7 @@ public final class BleedComa {
 	}
 
 	private static void comaTick(ServerLevel level, ServerPlayer player, long now, int given) {
-		boolean ready = (given & (FED | WATERED)) == (FED | WATERED) && inBed(level, player);
+		boolean ready = (given & (FED | WATERED)) == (FED | WATERED) && ((given & CARED) != 0 || inBed(level, player));
 		if (!ready || !player.isShiftKeyDown() || Carry.isCarried(player)) {
 			Integer was = WAKING.remove(player.getUUID());
 			if (was != null && was > 0) {

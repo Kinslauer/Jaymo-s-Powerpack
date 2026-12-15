@@ -80,12 +80,26 @@ public final class MobAnimations {
 			return;
 		}
 		Object animation = PalMobAnimator.extract(entity, partialTicks);
+		boolean ported = false;
+		if (com.jaymoskingdoms.FightStances.person(entity)) {
+			// (FightSkill) when a blow starts and ends, for the stance's windup and recovery (NpcStances)
+			FieryMobAnimations.Clip stance = FieryMobAnimations.clip(entity);
+			NpcStances.swinging(entity, animation != null, stance);
+			FieryMobAnimations.Clip windup = animation != null ? NpcStances.windup(entity) : null;
+			if (windup != null) {
+				// the windup takes the first ticks of a string's first blow; the blow still lands when it always did
+				Object drawn = PalMobAnimator.fiery(entity, windup, partialTicks);
+				if (drawn != null) {
+					animation = drawn;
+					ported = true;
+				}
+			}
+		}
 		String angling = animation == null ? com.jaymoskingdoms.Anglers.pose(entity) : null;
 		if (angling != null) {
 			// fishing: casting, waiting on a bite, fighting a fish, swinging it in (Anglers)
 			animation = PalMobAnimator.hold(entity, angling, partialTicks);
 		}
-		boolean ported = false;
 		if (animation == null) {
 			animation = PalMobAnimator.localRoll(entity, partialTicks);
 			ported = animation != null;

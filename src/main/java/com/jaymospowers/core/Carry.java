@@ -37,7 +37,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -448,6 +451,47 @@ public final class Carry {
 	 */
 	public static final List<java.util.function.BiPredicate<ServerPlayer, Entity>> HELD_USES = new ArrayList<>();
 
+	/**
+	 * Andy (2026-12-13): "Can you add dragging netted or hogtied standing enemy mobs and players?" Asked of every body:
+	 * whether it's caught in a net just now (Jaymo's Kingdoms adds its own nets, by reflection; Rogues' spell net,
+	 * {@code rogues:net_trap}, is looked for here). Someone netted on their feet is dragged with a tap of use, as someone
+	 * hogtied is ({@link #heldFast}).
+	 */
+	public static final List<java.util.function.Predicate<Entity>> NETTED_CHECKS = new ArrayList<>();
+	/** Rogues' spell net (Warlord and Ranger's Throw Net). */
+	private static final Identifier NET_TRAP = Identifier.fromNamespaceAndPath("rogues", "net_trap");
+	private static @Nullable Holder<MobEffect> netTrap;
+	private static boolean lookedForNetTrap;
+
+	/** Whether {@code entity} is caught in a net just now ({@link #NETTED_CHECKS}, or Rogues' spell net). */
+	public static boolean netted(Entity entity) {
+		if (!(entity instanceof LivingEntity living)) {
+			return false;
+		}
+		if (!lookedForNetTrap) {
+			lookedForNetTrap = true;
+			netTrap = BuiltInRegistries.MOB_EFFECT.get(NET_TRAP).map(h -> (Holder<MobEffect>) h).orElse(null);
+		}
+		if (netTrap != null && living.hasEffect(netTrap)) {
+			return true;
+		}
+		for (java.util.function.Predicate<Entity> check : NETTED_CHECKS) {
+			if (check.test(entity)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Andy (2026-12-13): "dragging netted or hogtied standing enemy mobs and players". Held fast on their feet: hogtied
+	 * ({@link #bound}) or netted ({@link #netted}), and not downed. A tap of use takes them by the shoulder and drags them
+	 * ({@link #dragHeldFast}), and the drag lets go once they're free.
+	 */
+	public static boolean heldFast(Entity entity) {
+		return entity instanceof LivingEntity && !Downed.isDowned(entity) && (bound(entity) || netted(entity));
+	}
+
 	/** Whether {@code entity} is tied hand and foot ({@link #BOUND_CHECKS}). */
 	public static boolean bound(Entity entity) {
 		for (java.util.function.Predicate<Entity> check : BOUND_CHECKS) {
@@ -514,6 +558,9 @@ public final class Carry {
 			this.last = start;
 		}
 	}
+
+	/** (Andy's picks, 2026-12-13) The bar a lift fills. */
+	static final String LIFT_BAR = "jaymospowers:lift";
 
 	/** Player → the lift they're holding. Not saved. */
 	private static final Map<UUID, Lift> LIFTING = new HashMap<>();
@@ -595,8 +642,12 @@ public final class Carry {
 	 * any humanoid), not an animal, and no bigger than a person.
 	 */
 	public static boolean draggable(Entity entity) {
-		return entity instanceof LivingEntity && !(entity instanceof SeveredPart) && !(entity instanceof Animal) && Downed.isDowned(entity)
-			&& !tooBig(entity);
+		return dragShaped(entity) && Downed.isDowned(entity);
+	}
+
+	/** A body that can be taken by the shoulder at all: alive (not a part), not an animal, and no bigger than a person. */
+	private static boolean dragShaped(Entity entity) {
+		return entity instanceof LivingEntity && !(entity instanceof SeveredPart) && !(entity instanceof Animal) && !tooBig(entity);
 	}
 
 	/**
@@ -848,11 +899,10 @@ public final class Carry {
 				// small stay free to carry)
 				return InteractionResult.FAIL;
 			}
-			if (target instanceof SeveredPart || snatches(player, target)
-				|| target instanceof Animal && liftGap(carrier, target) <= reachOf(target) + LIFT_SLACK) {
-				// a head or a limb is light, and a Wind user or a web slinger snatches someone up on the fly; (Andy,
-				// 2026-12-08: "make lifting animals instant, i will never catch a scared duck or rabbit if i have to wait for a
-				// bar to load") an animal is scooped up at once
+			if (target instanceof SeveredPart && !player.isShiftKeyDown() || snatches(player, target)) {
+				// a head or a limb taken with a plain right-click is light, and a Wind user or a web slinger snatches someone up
+				// on the fly; (Andy's picks, 2026-12-13: "Shift + hold right-click lifts anything liftable with a short bar")
+				// everything else, animals, parts and the tail grab included, is the hold below
 				pickUp(carrier, target);
 			} else {
 				// (0.17.7) everyone and everything else is lifted with a hold (see lifts)
@@ -886,7 +936,8 @@ public final class Carry {
 				continue;
 			}
 			long now = player.level().getGameTime();
-			if (now - lift.last > LIFT_GRACE || !player.isShiftKeyDown() || liftGap(player, target) > reachOf(target) + LIFT_SLACK) {
+			if (now - lift.last > LIFT_GRACE || !player.isShiftKeyDown()
+				|| !(target instanceof SeveredPart) && liftGap(player, target) > reachOf(target) + LIFT_SLACK) {
 				// let go too soon, stood up, or they slipped away: (0.21.39) the bar stays where it got to, for the next hold
 				it.remove();
 				HoldProgress.set(player.getUUID(), liftJob(target), (int) Math.min(liftTicks(target) - 1, lift.last - lift.start));
@@ -899,7 +950,8 @@ public final class Carry {
 				lift(player, target);
 				continue;
 			}
-			// (Andy, 2026-12-08: "no more progress bars": the body shows it, no bar)
+			// (Andy's picks, 2026-12-13) a short bar fills while the lift is held (people keep their longer hold)
+			HudBar.hold(player, LIFT_BAR, held / (float) liftTicks(target), HudBar.GOLD, null, true);
 		}
 	}
 
@@ -949,6 +1001,31 @@ public final class Carry {
 		return true;
 	}
 
+	/**
+	 * (Andy, 2026-12-13: "You should be able to grab foxes racoons or any animal carrying something by the tail or hang them
+	 * upside down") F + a tap of attack at a small wild animal ({@link TailHold#takes}) with a bare hand and free arms: the one
+	 * aimed at, or the nearest in front within a grab, is taken by the tail and hung upside down from the right hand. False
+	 * if there's none to take, so the tap shoves instead.
+	 */
+	public static boolean grabByTail(ServerPlayer player) {
+		if (!player.getMainHandItem().isEmpty() || !armsFree(player)) {
+			return false;
+		}
+		Entity animal = TailHold.inReach(player);
+		if (animal == null || !canBeCarriedBy(player, animal) || isCarried(animal) || isCarrying(animal) || animal.isPassenger()
+			|| animal.isVehicle() || liftGap(player, animal) > TailHold.GRAB_GAP) {
+			return false;
+		}
+		Long ready = REGRAB.get(animal.getUUID());
+		if (ready != null && player.level().getGameTime() < ready) {
+			return false;
+		}
+		pickUp(player, animal, true);
+		TailHold.hang(animal);
+		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+		return true;
+	}
+
 	/** {@code player} takes up {@code target}, which is theirs to take (a fish held up out of the pack), if their arms are free. */
 	public static void takeUp(ServerPlayer player, Entity target) {
 		if (armsFree(player)) {
@@ -985,6 +1062,10 @@ public final class Carry {
 			drag(player, target);
 		} else if (overloaded(player, target) > 0) {
 			shed(player, (LivingEntity) target);
+		} else if (!(target instanceof SeveredPart) && TailHold.takes(target)) {
+			// (Andy, 2026-12-13) a small wild animal is taken up by the tail, as F + a tap does (grabByTail)
+			pickUp(player, target, true);
+			TailHold.hang(target);
 		} else {
 			pickUp(player, target);
 		}
@@ -999,6 +1080,10 @@ public final class Carry {
 	 * True if they were taken.
 	 */
 	public static boolean liftDowned(ServerPlayer player, LivingEntity body) {
+		if (heldFast(body)) {
+			// (Andy, 2026-12-13) hogtied or netted on their feet: dragged as well, never lifted from here
+			return dragHeldFast(player, body);
+		}
 		if (player.isSpectator()
 			|| liftGap(player, body) > LIFT_GAP + LIFT_SLACK && !(body.isInWater() && player.isWithinEntityInteractionRange(body, 0.0))) {
 			return false;
@@ -1010,9 +1095,31 @@ public final class Carry {
 		return lift(player, body);
 	}
 
-	/** Whether the body menu offers {@code player} to drag {@code body} ({@link BodyMenu}): someone downed, by the shoulder. */
+	/**
+	 * Whether the body menu offers {@code player} to drag {@code body} ({@link BodyMenu}): someone downed, or held fast on
+	 * their feet (hogtied or netted, {@link #heldFast}), by the shoulder.
+	 */
 	public static boolean offersDrag(ServerPlayer player, LivingEntity body) {
-		return Downed.isDowned(body) && draggable(body) && armsFree(player, body) && !GravityWeight.lightens(player) && !flying(player);
+		return (draggable(body) || heldFast(body) && dragShaped(body)) && armsFree(player, body) && !GravityWeight.lightens(player)
+			&& !flying(player);
+	}
+
+	/**
+	 * (Andy, 2026-12-13) A tap of use on someone held fast on their feet (hogtied or netted, {@link #heldFast}): taken by the
+	 * shoulder and dragged, as someone downed is. No skill is asked: lifting someone hogtied is Haul the Bound's, dragging
+	 * isn't. True if they were taken.
+	 */
+	public static boolean dragHeldFast(ServerPlayer player, LivingEntity body) {
+		if (player.isSpectator() || Downed.isDowned(player) || !heldFast(body) || !offersDrag(player, body)
+			|| liftGap(player, body) > LIFT_GAP + LIFT_SLACK) {
+			return false;
+		}
+		Long ready = REGRAB.get(body.getUUID());
+		if (ready != null && player.level().getGameTime() < ready) {
+			return false;
+		}
+		drag(player, body);
+		return true;
 	}
 
 	/** Whether the body menu offers {@code player} to lift {@code body} up into their arms: someone downed, hogtied or out cold. */
@@ -1193,7 +1300,7 @@ public final class Carry {
 		return best == null ? InteractionResult.PASS : onUseEntity(player, level, hand, best, null);
 	}
 
-	/** (0.19.55) Takes {@code target} (someone downed) by the shoulder, to drag along the ground behind {@code carrier}. */
+	/** (0.19.55) Takes {@code target} (someone downed, or held fast) by the shoulder, to drag along the ground behind {@code carrier}. */
 	static void drag(ServerPlayer carrier, Entity target) {
 		Entry entry = new Entry(carrier.getUUID(), target, DRAG, false, carrier.position(), false, false);
 		entry.since = carrier.level().getGameTime();
@@ -1387,6 +1494,14 @@ public final class Carry {
 	}
 
 	static void pickUp(ServerPlayer carrier, Entity target) {
+		pickUp(carrier, target, false);
+	}
+
+	/**
+	 * {@code byTail}: (Andy, 2026-12-13) a small animal taken by the tail (or the hind legs), hung upside down from the right
+	 * hand as a fish is ({@link #PART}'s hand, {@link TailHold}).
+	 */
+	static void pickUp(ServerPlayer carrier, Entity target, boolean byTail) {
 		boolean flying = flying(carrier);
 		boolean light = GravityWeight.lightens(carrier);
 		boolean block = CarryBlock.is(target);
@@ -1395,7 +1510,7 @@ public final class Carry {
 		// a web slinger holds whoever it is at its side the whole way, swinging or not (see webHold)
 		// (Andy, 2026-12-09: "it was floating instead of sitting in my hand flopping from the tail") a fish hangs by its tail
 		// from the right hand, as a head or a limb does
-		int hold = part ? PART : block ? BLOCK : com.jaymospowers.fishing.LiveFish.isFish(target) ? PART : overhead ? OVERHEAD : Powers.of(carrier) == WebPower.INSTANCE ? SHOULDER
+		int hold = part || byTail ? PART : block ? BLOCK : com.jaymospowers.fishing.LiveFish.isFish(target) ? PART : overhead ? OVERHEAD : Powers.of(carrier) == WebPower.INSTANCE ? SHOULDER
 			: carrier.getRandom().nextInt(flying ? FLIGHT_HOLDS : FOOT_HOLDS);
 		boolean outside = !block && !canBeCarried(target) && !willing(carrier, target);
 		Entry entry = new Entry(carrier.getUUID(), target, hold, flying, carrier.position(), outside && !windCarries(carrier, target) && !webCarries(carrier, target),
@@ -1417,7 +1532,7 @@ public final class Carry {
 			mob.setTarget(null);
 		}
 		carrier.sendOverlayMessage(Component.translatable(part ? "message.jaymospowers.carry.part" : block ? (CarryBlock.holdsContents(target) ? "message.jaymospowers.carry.container" : "message.jaymospowers.carry.block")
-			: overhead ? "message.jaymospowers.carry.lifting" : keptSafe(target) ? "message.jaymospowers.carry.carrying_person"
+			: byTail ? "message.jaymospowers.carry.by_tail" : overhead ? "message.jaymospowers.carry.lifting" : keptSafe(target) ? "message.jaymospowers.carry.carrying_person"
 			: com.jaymospowers.fishing.LiveFish.isFish(target) ? "message.jaymospowers.carry.carrying_fish" : "message.jaymospowers.carry.carrying")
 			.withStyle(ChatFormatting.GRAY));
 		AttributeInstance speed = carrier.getAttribute(Attributes.MOVEMENT_SPEED);
@@ -2023,8 +2138,8 @@ public final class Carry {
 					mob.getNavigation().stop();
 				}
 			}
-			if (!Downed.isDowned(carried)) {
-				// they're up again: let go
+			if (!Downed.isDowned(carried) && !heldFast(carried)) {
+				// they're up again, or (Andy, 2026-12-13) out of the ropes or the net: let go
 				end(carrier, entry, Let.SET_DOWN);
 			} else if (flying(carrier)) {
 				// (Andy, 2026-11-27) taken off into the air: up into your arms with you, not left behind (too heavy in their
@@ -2041,7 +2156,8 @@ public final class Carry {
 			return;
 		}
 		// (0.21.7) a wild animal that won't stand being held bites, scratches or squirms its way free
-		if (CarryTemper.tick(carrier, carried)) {
+		// (hung by the tail it can't reach you to bite or scratch: TailHold)
+		if (!TailHold.hung(carried) && CarryTemper.tick(carrier, carried)) {
 			end(carrier, entry, Let.DROP);
 			return;
 		}

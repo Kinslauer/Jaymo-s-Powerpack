@@ -928,7 +928,10 @@ public final class Bleeding {
 				setHeavy(body, part, 0);
 				continue;
 			}
-			drip(level, body, part, stump || heavy);
+			if (!WoundHold.holding(body) || level.getRandom().nextFloat() < WoundHold.HOLD_SHARE) {
+				// (Dege: held shut, a cut drips half as often, {@link WoundHold})
+				drip(level, body, part, stump || heavy);
+			}
 		}
 		set(body, BLEEDING, mask);
 		if (body instanceof Player player && (player.isCreative() || player.isSpectator())) {
@@ -947,7 +950,7 @@ public final class Bleeding {
 			int layers = heavy(body, part);
 			float loss = Breaks.missing(body, part) || held(body, part) ? STUMP_BLEED
 				: layers > 0 ? HEAVY_BLEED + HEAVY_BLEED_PER_LAYER * layers : BLEED_DAMAGE;
-			Wounds.hurtPart(body, part, loss * harmed, opener(level, body, part), BLEEDING_DAMAGE);
+			Wounds.hurtPart(body, part, loss * harmed * WoundHold.share(body), opener(level, body, part), BLEEDING_DAMAGE);
 		}
 	}
 

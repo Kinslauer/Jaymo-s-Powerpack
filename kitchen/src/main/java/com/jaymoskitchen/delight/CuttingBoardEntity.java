@@ -15,7 +15,7 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-/** What's lying on a cutting board waiting for the knife (one item; everyone sees it, see CuttingBoardRenderer). */
+/** What's lying on a cutting board waiting for the knife (up to {@link CuttingBoardBlock#MOST} of one thing; everyone sees it, see CuttingBoardRenderer). */
 public class CuttingBoardEntity extends BlockEntity {
 	private ItemStack item = ItemStack.EMPTY;
 

@@ -489,7 +489,14 @@ public final class Skills {
 		// </weapon-upgrades>
 		// (Mythos k8, Andy's deconstruct picks) taking things apart in the inventory gives back more: 65%, 80%, 95% of
 		// what went in (Jaymo's Powers' PullApart, by rank(player, "salvager")); last, so no ordinal moves
-		SALVAGER(Pillar.SURVIVAL, 3, 1, 5, 2, 1);
+		SALVAGER(Pillar.SURVIVAL, 3, 1, 5, 2, 1),
+		// Tools of the Trade, the Rogue's Arts (Stealth's fourth page, between Quick Work and Silent Snap): every weapon's own
+		// stealth kill (Jaymo's Powers' Finishers asks by key; without it the blade's stab and the blunt blow). Dege, picks page
+		// "Stealth kills for every weapon": the new moves come with a perk. Last, so no ordinal moves
+		TOOLS_OF_THE_TRADE(Pillar.STEALTH, 1, 1, 5, 12, 1),
+		// The Killing Cleave, the Combat Arts (under Charge, beside Bladestorm): with it every charged heavy is the cleave, and
+		// a kill with it goes straight into an execution (Jaymo's Powers' KillingCleave asks by key). Last, so no ordinal moves
+		KILLING_CLEAVE(Pillar.STRENGTH, 1, 2, 24, 7, 0, CHARGE);
 
 		/** Tiers this deep and deeper are on a pillar's second page in the tree's screen. */
 		public static final int PAGE_TIERS = 4;
@@ -742,7 +749,10 @@ public final class Skills {
 				// stealth kills (Powers' Finishers tags the killer): an assassination's experience, and Into the Dark
 				if (player.entityTags().contains(StealthKills.TAG)) {
 					player.removeTag(StealthKills.TAG);
-					StealthKills.killed(player);
+					// (a loud one, a greatsword's or a hammer's, was heard: no Into the Dark after it)
+					boolean loud = player.entityTags().contains(StealthKills.LOUD_TAG);
+					player.removeTag(StealthKills.LOUD_TAG);
+					StealthKills.killed(player, loud);
 				}
 			}
 		});

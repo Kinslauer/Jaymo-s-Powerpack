@@ -98,6 +98,8 @@ final class JobHalls {
 		if (k.chance(0.5)) {
 			s.set(3, 2, 5, k.plate());
 		}
+		// (Spots) the butcher at the chopping block
+		s.spot(3, 1, 4, "butcher", Direction.SOUTH);
 		// a beam down the middle to hang the chains and the lamp from, under the roof
 		for (int x = 1; x <= 5; x++) {
 			s.set(x, 4, 3, Buildings.Sketch.lying(p.log(), Direction.Axis.X));
@@ -300,6 +302,9 @@ final class JobHalls {
 		s.set(mirrored ? 5 : 1, 1, 5, Blocks.BARREL.defaultBlockState());
 		s.set(mirrored ? 5 : 1, 1, 2, k.stripped);
 		s.set(mirrored ? 5 : 1, 2, 2, k.plate());
+		// (Spots) the butcher at the chopping block, and places to sit by the fire
+		s.spot(mirrored ? 4 : 2, 1, 2, "butcher", mirrored ? Direction.EAST : Direction.WEST);
+		s.spot(3, 1, 4, "hearth", Direction.SOUTH);
 		s.set(3, 1, 2, carpet("brown_carpet", k));
 		beam(s, k, 1, 5, 3);
 		s.set(2, 3, 3, hook());
@@ -337,6 +342,8 @@ final class JobHalls {
 		s.set(mirrored ? 1 : 5, 1, 5, Buildings.Sketch.facing(Blocks.SMOKER, Direction.NORTH));
 		s.set(mirrored ? 5 : 1, 1, 5, Blocks.BARREL.defaultBlockState());
 		s.set(3, 1, 5, k.stripped);
+		// (Spots) the butcher at the chopping block
+		s.spot(3, 1, 4, "butcher", Direction.SOUTH);
 		s.set(mirrored ? 2 : 4, 2, 1, Blocks.DECORATED_POT.defaultBlockState());
 		if (k.chance(0.6)) {
 			s.set(mirrored ? 4 : 2, 2, 1, Blocks.DECORATED_POT.defaultBlockState());
@@ -374,6 +381,8 @@ final class JobHalls {
 		s.set(mirrored ? 1 : 5, 1, 5, Buildings.Sketch.facing(Blocks.SMOKER, Direction.NORTH));
 		s.set(mirrored ? 5 : 1, 1, 5, Blocks.BARREL.defaultBlockState());
 		s.set(3, 1, 4, k.stripped);
+		// (Spots) the butcher at the chopping block
+		s.spot(3, 1, 3, "butcher", Direction.SOUTH);
 		beam(s, k, 1, 5, 3);
 		s.set(2, 3, 3, hook());
 		s.set(4, 3, 3, hook());
@@ -1064,7 +1073,7 @@ final class JobHalls {
 	}
 
 	/** (0.7.483) Jaymo's Kitchen's meat hook where Kitchen is loaded (carcasses hang on it to bleed), else a chain. */
-	private static BlockState hook() {
+	static BlockState hook() {
 		Block hook = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse("jaymoskitchen:meat_hook"));
 		return (hook == Blocks.AIR ? Blocks.IRON_CHAIN : hook).defaultBlockState();
 	}

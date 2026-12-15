@@ -58,7 +58,7 @@ final class BodyMenuScreen extends Screen {
 	public void tick() {
 		LocalPlayer player = minecraft.player;
 		Entity body = player == null ? null : player.level().getEntity(entity);
-		if (player == null || !player.isAlive() || body == null || !BodyMenu.body(body) && !BodyMenu.thing(body) || !player.isWithinEntityInteractionRange(body, CLOSE_SLACK)) {
+		if (player == null || !player.isAlive() || body == null || !BodyMenu.body(body) && !BodyMenu.thing(body) && !BodyMenu.horse(body) || !player.isWithinEntityInteractionRange(body, CLOSE_SLACK)) {
 			onClose();
 		}
 	}

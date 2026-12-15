@@ -62,6 +62,7 @@ final class WallSitArms {
 		{{-0.1F, 0.0F, 0.2F, FOLD}, {-0.1F, 0.0F, -0.2F, -FOLD}},
 		{{-0.1F, 0.0F, -0.1F, 0.0F}, {-0.1F, 0.0F, 0.1F, 0.0F}},
 		{{-0.15F, 0.0F, 2.519F, 1.717F}, {-0.15F, 0.0F, -2.519F, -1.717F}}};
+	private static final float[][] STANDING = {{0.0F, 0.0F, 0.1F, 0.0F}, {0.0F, 0.0F, -0.1F, 0.0F}};
 	private static final float[] NONE = new float[0];
 	/** Model pixels to the standing frame (blocks), as the player's model is drawn. */
 	private static final Matrix4f MODEL = new Matrix4f().scale(-1.0F, -1.0F, 1.0F).scale(0.9375F).translate(0.0F, -1.501F, 0.0F)
@@ -427,7 +428,7 @@ final class WallSitArms {
 		if (toKnee) {
 			// the top of its knee: the thigh as the hips' height has it
 			// (the thigh's turn in the world: on the body, plus the body's lean)
-			float forward = WallSit.riseLegs(u)[0] + WallSit.riseLean(u);
+			float forward = WallSit.riseLean(u) - WallSit.riseLegs(u, arm == RIGHT).pitch();
 			float thigh = 6.0F * WallSit.PX;
 			Vector3f knee = new Vector3f(now.hips()).add(new Vector3f(now.back()).mul(-Mth.sin(forward) * thigh))
 				.add(0.0F, -Mth.cos(forward) * thigh + 2.5F * WallSit.PX, 0.0F).add(new Vector3f(now.across()).mul(1.9F * WallSit.PX * side));
@@ -436,7 +437,9 @@ final class WallSitArms {
 			to = RISE_KNEE_AT;
 		} else {
 			// flat on the wall beside the shoulder
-			Vector3f wall = shoulder(m, arm).add(new Vector3f(now.across()).mul(RISE_WALL_OUT * side)).add(0.0F, -RISE_WALL_DOWN, 0.0F);
+			Matrix4f contact = room.body().at(1.0F - RISE_WALL_AT);
+			Vector3f wall = shoulder(contact, arm).add(new Vector3f(axes(contact).across()).mul(RISE_WALL_OUT * side))
+				.add(0.0F, -RISE_WALL_DOWN, 0.0F);
 			float gap = room.gap(wall) - 0.03F;
 			wall.sub(room.nx() * gap, 0.0F, room.nz() * gap);
 			held = reach(m, arm, keepOut(m, arm, wall), new Vector3f(now.across()).mul(side).add(0.0F, -0.5F, 0.0F));
@@ -445,7 +448,8 @@ final class WallSitArms {
 		}
 		float[] out = mix(rest, onFloor, PoseBlend.seg(u, 0.0F, RISE_PLANT));
 		out = mix(out, held, PoseBlend.seg(u, from, to));
-		return mix(out, rest, PoseBlend.seg(u, RISE_LET_GO, RISE_HANG));
+		float release = PoseBlend.seg(u, toKnee ? 0.74F : RISE_LET_GO, toKnee ? 0.9F : RISE_HANG);
+		return mix(out, STANDING[arm], release);
 	}
 
 	/** {@code a} turned toward {@code b} by {@code s}, each angle the short way round. */

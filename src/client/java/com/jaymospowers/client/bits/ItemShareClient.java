@@ -2,6 +2,7 @@ package com.jaymospowers.client.bits;
 
 import com.jaymospowers.bits.ItemShare;
 import com.jaymospowers.client.bits.mixin.HoveredSlotAccessor;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
@@ -17,8 +18,8 @@ import net.minecraft.world.inventory.Slot;
  * typing a capital T into a search or a rename still types it.
  */
 public final class ItemShareClient {
-	/** GLFW's code for the T key. */
-	static final int KEY_T = 84;
+	/** The T key. Minecraft 26.3 numbers keys its own way (T is 23, not GLFW's 84), so take it from {@link InputConstants}. */
+	static final int KEY_T = InputConstants.KEY_T;
 
 	private ItemShareClient() {
 	}

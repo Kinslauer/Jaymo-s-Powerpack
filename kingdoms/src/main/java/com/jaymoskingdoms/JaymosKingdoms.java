@@ -61,6 +61,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		ReachCheck.register();
 		HearthFurniture.register();
 		HearthWork.register();
+		Spots.register();
+		SpotLife.register();
 		HearthDays.register();
 		StructuresModSites.register();
 		McaCompat.register();
@@ -430,6 +432,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy, 2026-12-04) ...and sprint when it counts, on stamina they have to manage
 		NpcStamina.register();
 		StrongBodies.register();
+		SkeletonBodies.register();
 		FightStances.register();
 		Pondering.register();
 		DayPlans.register();
@@ -451,6 +454,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// (Andy 2026-12-09) an NPC's open topic with you: the talk follows it
 		OpenTopics.register();
 		IntroTones.register();
+		// a questioning whose talk was shut lets them go (the hold ends with the talk)
+		Questioning.register();
 		// (Andy, 2026-12-07) asking where to sleep, and a host's leave to sleep under their roof
 		Lodging.register();
 		// (Andy's Fable picks, wave 2: social life) what people like, the crowd at an expression, admirers, a hand held,
@@ -501,6 +506,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("two strangers attachment: {}", TwoStrangers.PACT);
 		LOGGER.debug("moments seen attachment: {}", Moments.SEEN);
 		LOGGER.debug("moves watched attachment: {}", Watching.SEEN);
+		// (the Within) with Powers, moves seen are learnt in its one ledger; this hands it the teachers of forms and boxing
+		Watching.register();
 		LOGGER.debug("named gear attachment: {}", NamedGear.KNOWN);
 		HeartPops.register();
 		Customs.register();
@@ -633,6 +640,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		TreePerks.register();
 		// (RPG Series patch 1) Wizards', Archers' and Rogues & Warriors' spells only for their classes
 		RpgSeriesGate.init();
+		// (Andy's picks, 2026-12-13) talking is Kitchen's interact key too
+		ContextLines.registerInteract();
 		// (0.7.550) Weapon Forms on the RPG Series skill bar
 		com.jaymoskingdoms.forms.FormSkills.init();
 		// the Mage's storm (Stormcaller's spells, wands and staves, the shock), and the shock without Spell Engine too
@@ -725,6 +734,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		GreenskinLife.register();
 		RaisedPeoples.register();
 		FrostPrison.register();
+		HeritageWheel.register();
 		SorcererJump.register();
 		FrostTech.register();
 		LOGGER.debug("heritage attachments: {} {} {}", Heritage.HERITAGE, FrostPrison.LAST, FrostTech.FITTED);
@@ -928,6 +938,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.wild.SpiderMinds.register();
 		// small spiders squashed underfoot, bigger ones by a landing jump, and any of them dead to one blow
 		com.jaymoskingdoms.wild.SpiderSquash.register();
+		// spiders live where the webs are: they come out in dark cobwebbed places and cling in the webs
+		com.jaymoskingdoms.wild.WebDwellers.register();
 		com.jaymoskingdoms.wild.SnailSlime.register();
 		// medieval picks: one a spider killed (or who died among spiders underground) wakes webbed up in their lair
 		com.jaymoskingdoms.wild.SpiderLairs.register();
@@ -970,6 +982,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		// the guns before the musket (handgonne, arquebus) and the realms' gunners, by their purse
 		GunBall.register();
 		EarlyGuns.register();
+		// guns and airships a tuning key jams (Jaymo's Powers' implants)
+		GunJams.register();
 		// worn old armour under the ruins' sand, and the old battlefields
 		WornRelics.register();
 		// the siege engines a war party brings (SiegeTrain): the mangonel and its stone
@@ -1050,6 +1064,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Fallen.register();
 		// (Z Fighter beat sheet V1) a demon village's people and those who left it: ashen
 		DemonFolk.register();
+		// (Andy 2026-12-13) one who has just spoken in a story scene keeps its mood: no everyday line breaks it
+		SceneMood.register();
 		NpcKits.register();
 		// (0.7.509) every villager and townsperson holds a faith (patron gods, patch 11a)
 		LOGGER.debug("faith attachment: {}", Faiths.FAITH);
@@ -1116,6 +1132,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.forms.Schools.register();
 		// who teaches Jaymo's Powers' boxing styles, and the kills their tasks ask for
 		com.jaymoskingdoms.BoxingTeachers.register();
+		// (Andy's Within picks) monks and fist teachers teach the Within; others mutter about it
+		com.jaymoskingdoms.WithinTalk.register();
+		// (Andy's Within picks) a guard or a monk trains with you, by hail
+		com.jaymoskingdoms.TrainingPartners.register();
 		com.jaymoskingdoms.forms.WizardTrials.register();
 		SchoolHalls.register();
 		// 0.7.385: schooled guards, honour duels, rival schools, festival bouts (Weapon Forms, patch 5; and the duel days' attachment)
@@ -1188,6 +1208,9 @@ public final class JaymosKingdoms implements ModInitializer {
 		Masterless.register();
 		Menace.register();
 		TwinbladeSmiths.register();
+		ChromedFolk.register();
+		// (Cogtail picks) the Frostborn who built themselves a tail
+		Cogtails.register();
 		IronVeins.register();
 		Mourning.register();
 		com.jaymoskingdoms.forms.Rivals.register();
@@ -1227,6 +1250,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Patrons.register();
 		// (0.7.535) every patron's ten commandments, and the Truth's folk keeping its own
 		Commandments.register();
+		// (Andy, 2026-12-12) the patrons' books: on their followers and in the world's chests
+		PatronBooks.register();
 		// the hidden karma meter under spirits, patrons and vampires
 		Karma.register();
 		// (Andy's picks A1, A2, E3, E13) Karma's marks on you, purity, and two more opinions of you
@@ -1238,6 +1263,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		CastOut.register();
 		Rites.register();
 		Sermons.register();
+		Services.register();
+		FaithMutters.register();
 		RealmFaiths.register();
 		RealmGifts.register();
 		Names.register();
@@ -1362,6 +1389,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		SkyFerries.register();
 		// the steam towns, their stalls and their airships (after SkyFerries: the airships chain its sky helm)
 		SteamTowns.register();
+		// the steam towns' gas lamps, lit at dusk
+		GasLamps.register();
 		SteamTrades.register();
 		SteamHarnesses.register();
 		SteamAirships.register();
@@ -1381,6 +1410,14 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.beasts.Beasts.register();
 		// Kingdoms' GeckoLib mobs: the barrow beetle (the example to copy) and the Stormborn Tomb's draugr
 		com.jaymoskingdoms.inhabitants.Inhabitants.register();
+		// Soulslike Weaponry's Decaying Kingdom in the Nether: its king, the Withered Demon and the kingdom's stone
+		com.jaymoskingdoms.soulslike.Souls.register();
+		com.jaymoskingdoms.bomd.Bomd.register();
+		// Eternal Starlight's dimension: its stone, soil and lunar wood, the Starlight Forest, and the portal and orb that lead there
+		com.jaymoskingdoms.starlight.Starlight.register();
+		// The Graveyard (GPL-3.0, by finallion), folded in: its graveyards, crypts and haunted places, its undead and the
+		// Corrupted Champion (com.jaymoskingdoms.graveyard; ids stay graveyard:*)
+		new com.jaymoskingdoms.graveyard.fabric.GraveyardFabric().onInitialize();
 		// the Elemental Titans (ported from Celestial Ascent): storm, frost, tide and magma, their sigils, shrine altars, drops, shrine maps and constellations
 		com.jaymoskingdoms.titans.Titans.register();
 		// the trade cities (ported from Celestial Ascent): their bank, market stalls, order boards, relic dealer and Titansmith
@@ -1666,6 +1703,7 @@ public final class JaymosKingdoms implements ModInitializer {
 		Overcome.register();
 		Charm.register();
 		Deafened.register();
+		Struggles.register();
 		Nets.register();
 		Poisons.register();
 		LeechKit.register();

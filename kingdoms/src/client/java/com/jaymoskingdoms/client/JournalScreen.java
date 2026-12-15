@@ -7,8 +7,11 @@ import com.jaymoskingdoms.Crumbs;
 import com.jaymoskingdoms.Journal;
 import com.jaymoskingdoms.QuestPast;
 import com.jaymoskingdoms.Tales;
+import com.jaymoskingdoms.RealmMap;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import com.jaymoskingdoms.client.ui.FlatButton;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
@@ -27,6 +30,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -54,9 +60,15 @@ final class JournalScreen extends Screen {
 	static final int DEFAULT_ZOOM = 2;
 	static final int COLOR_TEXT = Ui.TEXT, COLOR_DIM = Ui.DIM, COLOR_ROYAL = 0xFFFF6A50, COLOR_GOLD = Ui.GOLD, COLOR_DONE = 0xFF66EE66,
 		COLOR_PARCHMENT = Ui.PAPER, COLOR_HATED = 0xFFE04040;
-	static final int QUESTS = 0, MAP = 1, REPUTATION = 2, STORIES = 3, PAST = 4, CASEBOOK = 5, PEOPLE = 6, PLACES = 7, SECRETS = 8, BESTIARY = 9;
-	/** The pages' tabs, in order; the first three have their icons in {@link #TAB_ICONS}, the rest show an item. */
-	private static final String[] TABS = {"quests", "map", "reputation", "stories", "past", "casebook", "people", "places", "secrets", "bestiary"};
+	static final int QUESTS = 0, MAP = 1, REPUTATION = 2, STORIES = 3, PAST = 4, CASEBOOK = 5, PEOPLE = 6, PLACES = 7, SECRETS = 8, BESTIARY = 9,
+		POWERS = 10;
+	/**
+	 * The pages' tabs, in order; the first three have their icons in {@link #TAB_ICONS}, the rest show an item. (Andy's power
+	 * guide picks) With Jaymo's Powers, a last page: the power guide ({@link PowersGuide}).
+	 */
+	private static final String[] TABS = PowersGuide.PRESENT
+		? new String[] {"quests", "map", "reputation", "stories", "past", "casebook", "people", "places", "secrets", "bestiary", "powers"}
+		: new String[] {"quests", "map", "reputation", "stories", "past", "casebook", "people", "places", "secrets", "bestiary"};
 	/** A tab shown by its icon alone (when the names don't all fit, every tab but the open one): its width (px). */
 	static final int TAB_ICON_W = 24;
 	/** A tab's width beside its name (icon and edges), the gap between two tabs, and the size of a quest's pin (px). */
@@ -93,6 +105,10 @@ final class JournalScreen extends Screen {
 	/** The drawn map (ARGB per cell, row by row), its centre when drawn and the zoom and cell count it was drawn at. */
 	private int[] cells;
 	private int drawnX, drawnZ, drawnZoom = -1, drawnSize = -1;
+	/** The realms' borders over {@link #cells} (a holder's colour, or 0), the cells they were made for and the realms' version. */
+	private int[] borders;
+	private int[] bordersOf;
+	private int bordersFor = -1;
 
 	JournalScreen(Journal.Book book, KeyMapping key) {
 		super(Component.translatable("item.jaymoskingdoms.journal"));
@@ -280,6 +296,9 @@ final class JournalScreen extends Screen {
 
 	@Override
 	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+		if (page == POWERS) {
+			return PowersGuide.scroll((int)x, (int)y, scrollY);
+		}
 		if (page == MAP) {
 			if (scrollY != 0 && xaeroWidth() <= 0) {
 				zoom(scrollY > 0 ? -1 : 1);
@@ -345,6 +364,9 @@ final class JournalScreen extends Screen {
 				return true;
 			}
 		}
+		if (page == POWERS && PowersGuide.click(mouseX, mouseY)) {
+			return true;
+		}
 		if (page == CASEBOOK && casebookClick(mouseX, mouseY)) {
 			click();
 			return true;
@@ -385,6 +407,7 @@ final class JournalScreen extends Screen {
 				yield Component.translatable("journal.jaymoskingdoms.sub.stories", open, book.stories().size() - open);
 			}
 			case PAST -> Component.translatable("journal.jaymoskingdoms.sub.past", book.past().size());
+			case POWERS -> Component.translatable("journal.jaymoskingdoms.sub.powers");
 			case CASEBOOK -> Component.translatable("journal.jaymoskingdoms.sub.casebook", JournalClient.casebook.clues().size(), JournalClient.casebook.faces().size());
 			case PEOPLE, PLACES, SECRETS, BESTIARY -> Component.translatable("journal.jaymoskingdoms.sub." + TABS[page], notes().size());
 			default -> Component.translatable("journal.jaymoskingdoms.sub.quests", book.entries().size());
@@ -400,6 +423,7 @@ final class JournalScreen extends Screen {
 			case PAST -> past(graphics, x, bodyTop, mouseX, mouseY);
 			case CASEBOOK -> casebook(graphics, x, bodyTop, mouseX, mouseY);
 			case PEOPLE, PLACES, SECRETS, BESTIARY -> crumbs(graphics, x, bodyTop, mouseX, mouseY);
+			case POWERS -> PowersGuide.draw(graphics, x + 6, bodyTop - 1, w - 12, panelH() - FOOTER - BODY_Y - 2, mouseX, mouseY);
 			default -> quests(graphics, x, bodyTop, mouseX, mouseY);
 		}
 		super.extractRenderState(graphics, mouseX, mouseY, a);
@@ -437,6 +461,7 @@ final class JournalScreen extends Screen {
 			case PLACES -> Items.COMPASS;
 			case SECRETS -> Items.PAPER;
 			case BESTIARY -> Items.FISHING_ROD;
+			case POWERS -> Items.NETHER_STAR;
 			default -> Items.CLOCK;
 		});
 	}
@@ -870,6 +895,17 @@ final class JournalScreen extends Screen {
 		}
 		int size = mapSize();
 		int n = size / CELL;
+		if (CastOutMap.empty()) {
+			// (the Cast Out road: you don't know these lands yet, so the page is bare, with no marks and no you)
+			Ui.well(graphics, x - 1, y - 1, size + 2, size + 2);
+			graphics.fill(x, y, x + size, y + size, COLOR_PARCHMENT);
+			int lx = x + size + 12, ly = y + 24;
+			for (FormattedCharSequence line : this.font.split(Component.translatable("message.jaymoskingdoms.hard.cast.no_map"), left() + panelW() - 9 - lx)) {
+				graphics.text(this.font, line, lx, ly, COLOR_DIM);
+				ly += 10;
+			}
+			return;
+		}
 		int scale = ZOOMS[zoom];
 		if (cells == null || drawnZoom != zoom || drawnSize != size) {
 			cells = draw(level, MapBand.at(level, player.getY()), player.getBlockX(), player.getBlockZ(), scale, n);
@@ -892,6 +928,30 @@ final class JournalScreen extends Screen {
 		List<Component> hover = new ArrayList<>();
 		double half = size / 2.0;
 		double perPixel = scale / (double)CELL;
+		// the realms (Andy, 2026-12-14, with Xaero's gone: "add both"): each one's border in its holder's colour, and its seat
+		List<RealmMap.Realm> realms = level.dimension() == Level.OVERWORLD ? XaeroRealms.realms() : List.of();
+		if (!realms.isEmpty()) {
+			if (bordersOf != cells || bordersFor != XaeroRealms.version()) {
+				borders = borders(realms, drawnX, drawnZ, scale, n);
+				bordersOf = cells;
+				bordersFor = XaeroRealms.version();
+			}
+			for (int i = 0; i < n * n; i++) {
+				if (borders[i] != 0) {
+					int col = i % n, row = i / n;
+					graphics.fill(x + col * CELL, y + row * CELL, x + (col + 1) * CELL, y + (row + 1) * CELL, borders[i]);
+				}
+			}
+			for (RealmMap.Realm r : realms) {
+				int[] at = marker(x, y, BlockPos.of(r.seat()), perPixel, half);
+				graphics.fill(at[0] - 3, at[1] - 3, at[0] + 3, at[1] + 3, 0xFF000000);
+				graphics.fill(at[0] - 2, at[1] - 2, at[0] + 2, at[1] + 2, realmColor(r));
+				if (Math.abs(mouseX - at[0]) <= 3 && Math.abs(mouseY - at[1]) <= 3) {
+					hover.add(Component.literal(r.name()).withColor(realmColor(r)));
+					hover.add(Component.translatable("journal.jaymoskingdoms.realm_held", r.holder()).withColor(COLOR_DIM));
+				}
+			}
+		}
 		if (book.here()) {
 			for (Journal.Place p : book.places()) {
 				int color = 0xFF000000 | p.color();
@@ -945,6 +1005,9 @@ final class JournalScreen extends Screen {
 		legend(graphics, lx, ly += 12, COLOR_ROYAL, "decree");
 		legend(graphics, lx, ly += 12, COLOR_DONE, "ready");
 		legend(graphics, lx, ly += 12, 0xFF808080, "settlement");
+		if (!realms.isEmpty()) {
+			legend(graphics, lx, ly += 12, 0xFFB08A3C, "realm");
+		}
 		ly += 18;
 		graphics.text(this.font, Component.translatable("journal.jaymoskingdoms.at", player.getBlockX(), player.getBlockZ()), lx, ly, COLOR_DIM);
 		if (!book.here()) {
@@ -961,6 +1024,50 @@ final class JournalScreen extends Screen {
 		graphics.fill(x, y, x + 7, y + 7, 0xFF000000);
 		graphics.fill(x + 1, y + 1, x + 6, y + 6, color);
 		Ui.line(graphics, this.font, Component.translatable("journal.jaymoskingdoms.legend." + what), x + 11, y, left() + panelW() - 9 - x - 11, COLOR_TEXT);
+	}
+
+	/** A realm's colour on the map: its holder's dye. */
+	private static int realmColor(RealmMap.Realm r) {
+		return 0xFF000000 | DyeColor.byId(r.dye()).getTextureDiffuseColor();
+	}
+
+	/**
+	 * The realms' borders over a map drawn about ({@code cx}, {@code cz}): a cell on a realm's land with a neighbour off it
+	 * takes its holder's colour (a little see-through), every other cell 0.
+	 */
+	private static int[] borders(List<RealmMap.Realm> realms, int cx, int cz, int scale, int n) {
+		Map<Long, Integer> owner = new HashMap<>();
+		Map<Integer, Integer> colors = new HashMap<>();
+		for (RealmMap.Realm r : realms) {
+			colors.put(r.id(), (realmColor(r) & 0xFFFFFF) | 0xC0000000);
+			for (long claim : r.claims()) {
+				owner.put(claim, r.id());
+			}
+		}
+		int[] who = new int[n * n];
+		for (int row = 0; row < n; row++) {
+			int z = cz + (row - n / 2) * scale;
+			for (int col = 0; col < n; col++) {
+				int x = cx + (col - n / 2) * scale;
+				who[row * n + col] = owner.getOrDefault(ChunkPos.pack(x >> 4, z >> 4), -1);
+			}
+		}
+		int[] out = new int[n * n];
+		for (int row = 0; row < n; row++) {
+			for (int col = 0; col < n; col++) {
+				int id = who[row * n + col];
+				if (id < 0) {
+					continue;
+				}
+				// (the map's own edge isn't a border)
+				boolean edge = row > 0 && who[(row - 1) * n + col] != id || row < n - 1 && who[(row + 1) * n + col] != id
+					|| col > 0 && who[row * n + col - 1] != id || col < n - 1 && who[row * n + col + 1] != id;
+				if (edge) {
+					out[row * n + col] = colors.get(id);
+				}
+			}
+		}
+		return out;
 	}
 
 	/** Where {@code pos} goes on the map (screen px), held to its edge when it's off it. */

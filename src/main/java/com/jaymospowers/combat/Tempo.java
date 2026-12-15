@@ -79,7 +79,9 @@ public final class Tempo {
 	 * Shaky block (Andy, 2026-12-08, after Deepwoken's): the guard key pressed within {@link #SHAKY_WINDOW} ticks of a
 	 * blow landing on you is a panic, not a parry: the arms come up shaking over the head and no guard or block comes up
 	 * for {@link #SHAKY_TICKS} ticks ({@link #shake}), until the key is let go and pressed again after it. A weapon that
-	 * swings faster than a sword shortens it, by up to {@link #SHAKY_FAST_CUT} ({@link #shakyTicks}).
+	 * swings faster than a sword shortens it, by up to {@link #SHAKY_FAST_CUT} ({@link #shakyTicks}). Andy (2026-12-14):
+	 * "defense needs to be more responsive". In a crowd nearly every press came just after a blow, so the guard hardly
+	 * came up at all: now a panic press raises the guard at once, as a plain block with no parry window ({@code Guard#rush}).
 	 */
 	public static final int SHAKY_WINDOW = 8, SHAKY_TICKS = 14;
 	public static final float SHAKY_FAST_CUT = 0.2F;
@@ -150,7 +152,10 @@ public final class Tempo {
 			ServerPlayer player = ctx.player();
 			// (the server's own word on when the blow landed, with a couple of ticks' slack for the trip)
 			if (panicking(player, SHAKY_WINDOW + 2)) {
-				shake(player);
+				// (Andy, 2026-12-14: "defense needs to be more responsive") the panic no longer holds the guard back: it
+				// comes up and blocks, it just can't parry ({@link #shake} is the old shaky block, kept for its pose)
+				player.removeAttached(STRUCK);
+				Guard.rush(player, SHAKY_WINDOW);
 			}
 		});
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
@@ -159,7 +164,8 @@ public final class Tempo {
 				// a melee blow landed: a guard tried in the next moment is a shaky one
 				player.setAttached(STRUCK, player.level().getGameTime());
 			}
-			if (!blocked && entity instanceof ServerPlayer player && source.getEntity() instanceof Mob mob && source.getDirectEntity() == mob) {
+			if (!blocked && entity instanceof ServerPlayer player && source.getEntity() instanceof Mob mob && source.getDirectEntity() == mob
+				&& !StanceAbility.unshaken(player)) {
 				// a mob's blow landed on a player (not a shot): it flinches them, and spoils a swing they were winding up
 				com.jaymospowers.compat.ComboClashCompat.struck(player);
 			}

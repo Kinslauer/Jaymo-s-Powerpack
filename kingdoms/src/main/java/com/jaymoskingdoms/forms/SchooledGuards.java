@@ -271,6 +271,10 @@ public final class SchooledGuards {
 		float base = Math.min(MAX_DAMAGE, damageOf(mob)) * (p.duel ? DUEL_SCALE : 1.0F);
 		Vec3 facing = horizontal(target.position().subtract(mob.position()));
 		mob.getLookControl().setLookAt(target, 60.0F, 60.0F);
+		if (p.step == 0) {
+			// (the Within) told as it starts, so a block, parry or dodge of it counts toward learning its form
+			com.jaymoskingdoms.Watching.throwing(mob, com.jaymoskingdoms.Watching.formOf(p.family));
+		}
 		boolean landed = false;
 		switch (p.family) {
 			case BLADE, AXE, SCYTHE -> {

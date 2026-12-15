@@ -28,7 +28,6 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -82,7 +81,8 @@ import org.jspecify.annotations.Nullable;
  * <li>Up to {@link #PARRY_TICKS} it's a parry: nothing taken, a smaller shove and stun, a lighter riposte.</li>
  * <li>Locked on (middle mouse) to the one swinging, both windows are longer ({@link #LOCK_PERFECT_BONUS},
  * {@link #LOCK_PARRY_BONUS}): watch your foe and the timing is easier.</li>
- * <li>A heavy blow (a fighter's, warned of by a red glint as it winds up: see Kingdoms' MobCombat) can't be parried.</li>
+ * <li>A heavy blow (a fighter's, warned of by a red glint as it winds up: see Kingdoms' MobCombat) is parried only on a
+ * raise timed tight to it ({@link #RED_PARRY_TICKS}, a perfect parry); any later and the guard only blocks it.</li>
  * <li>A yellow blow ({@link #UNBLOCKABLE_TAG}: a zombie's lunge, a spider's pounce) can't be blocked, only parried (the
  * windows above) or dodged: a raised guard is knocked aside and the hit lands.</li>
  * <li>Mashing doesn't work: a raise within {@link #EAGER_TICKS} of the last one, when that one parried nothing, is only
@@ -116,6 +116,13 @@ public final class Guard {
 	public static final int[] PERFECT_TICKS = {2, 3, 4, 5}, PARRY_TICKS = {6, 8, 10, 12};
 	/** Extra ticks on both windows against the one you're locked onto, by Keen Timing's rank. */
 	public static final int[] LOCK_PERFECT_BONUS = {1, 1, 2, 2}, LOCK_PARRY_BONUS = {2, 2, 3, 4};
+	/**
+	 * Andy (2026-12-12): "can you make red attacks parryable with percise timing?" A red blow ({@link #UNPARRYABLE_TAG})
+	 * is parried only when it lands within this many ticks of the raise, by Keen Timing's rank: no more than the perfect
+	 * window, tighter for the trained, and no lock-on bonus. Caught there it's a perfect parry; any later the guard only
+	 * blocks it, as before. Gunshots are never parried or blocked ({@link #shot(DamageSource)}).
+	 */
+	public static final int[] RED_PARRY_TICKS = {2, 2, 3, 4};
 	/** A raise this soon after the last one's start, when that one parried nothing, has no parry window. */
 	public static final int EAGER_TICKS = 15;
 	/** Fallback share of a frontal blow a weapon guard takes; each weapon's own share comes from {@link #guardShare}. */
@@ -155,8 +162,8 @@ public final class Guard {
 	public static final float KNIFE_ECHO_SHARE = 0.6F;
 	public static final double POLE_SHOVE = 0.9;
 	/**
-	 * (0.17.67) An attacker carrying this tag while its blow lands can't be parried, only blocked or dodged (Kingdoms puts
-	 * it on a fighter's heavy blows, the ones its red glint warns of).
+	 * (0.17.67) An attacker carrying this tag while its blow lands is a red blow (Kingdoms puts it on a fighter's heavy
+	 * blows, the ones its red glint warns of): blocked or dodged, or parried only inside {@link #RED_PARRY_TICKS}.
 	 */
 	public static final String UNPARRYABLE_TAG = "jaymoskitchen.unparryable";
 	/**
@@ -228,7 +235,11 @@ public final class Guard {
 	public static final AttachmentType<Shown> SHOWN = AttachmentRegistry.create(JaymosPowers.id("guard_shown"),
 		builder -> builder.syncWith(Shown.CODEC, AttachmentSyncPredicate.targetOnly()));
 
-	/** Server → the one who parried: draw the cue ({@code perfect}: the bright one). */
+	/**
+	 * The old parry cue packet (server → the one who parried; {@code perfect}: the bright one). Not sent any more: Fiery
+	 * Combat draws no combat readout and no client handles it, so each parry logged "Unknown custom packet payload" on the
+	 * client. Parry feedback comes from {@code FieryFeedback}. The type stays registered so mixed builds still agree.
+	 */
 	public record Parried(boolean perfect) implements CustomPacketPayload {
 		public static final Type<Parried> TYPE = new Type<>(JaymosPowers.id("parried"));
 		public static final StreamCodec<ByteBuf, Parried> CODEC = ByteBufCodecs.BOOL.map(Parried::new, Parried::perfect);
@@ -243,6 +254,8 @@ public final class Guard {
 	private static final class Raise {
 		long start = Long.MIN_VALUE / 2;
 		boolean up, parried, eager;
+		/** A raise starting up to this game time is rushed ({@link #rush}): it blocks, but has no parry window. */
+		long rushedUntil = Long.MIN_VALUE / 2;
 	}
 
 	/** A riposte owed: on whom, until when, how much harder. */
@@ -256,6 +269,18 @@ public final class Guard {
 	private static final List<Echo> ECHOES = new java.util.ArrayList<>();
 	private static final Map<UUID, Raise> RAISES = new HashMap<>();
 	private static final Map<UUID, Riposte> RIPOSTES = new HashMap<>();
+
+	private static final int DODGE_COUNTER_TICKS = 12;
+	private static final float DODGE_COUNTER_FACTOR = 1.15F;
+
+	/** One melee counter against the attacker. A dodge cannot displace a stronger parry reward. */
+	public static void dodgeCounter(ServerPlayer player, LivingEntity foe) {
+		long now = player.level().getGameTime();
+		Riposte prior = RIPOSTES.get(player.getUUID());
+		if (prior == null || prior.until() < now || prior.factor() <= DODGE_COUNTER_FACTOR) {
+			RIPOSTES.put(player.getUUID(), new Riposte(foe.getUUID(), now + DODGE_COUNTER_TICKS, DODGE_COUNTER_FACTOR));
+		}
+	}
 	/** Until when (game time) each player parries everything that reaches them ({@link #AUTO_PARRY_TICKS}). */
 	private static final Map<UUID, Long> AUTO_PARRY = new HashMap<>();
 	/** Whose guard a blow just ran out of wind: stopped all the same, the guard breaks at the end of the tick. */
@@ -480,10 +505,21 @@ public final class Guard {
 		return hand != null ? weaponGuard(player.getItemInHand(hand)) : BareGuard.can(player);
 	}
 
+	/**
+	 * Andy (2026-12-14): "defense needs to be more responsive". A guard rushed up, pressed in the moment after a blow
+	 * landed ({@code Tempo}'s panic) or held through a swing or a flinch ({@code GuardKey}), still comes up and blocks
+	 * as soon as it can, but it can't parry: a raise by {@code player} starting within {@code ticks} from now is too eager.
+	 */
+	public static void rush(ServerPlayer player, int ticks) {
+		Raise raise = RAISES.computeIfAbsent(player.getUUID(), id -> new Raise());
+		raise.rushedUntil = Math.max(raise.rushedUntil, player.level().getGameTime() + ticks);
+	}
+
 	private static Raise raise(ServerPlayer player) {
 		Raise raise = RAISES.computeIfAbsent(player.getUUID(), id -> new Raise());
 		long now = player.level().getGameTime();
-		raise.eager = now - raise.start < EAGER_TICKS / CombatAttrs.of(player, CombatAttrs.PARRY_RECHARGE) && !raise.parried;
+		raise.eager = now - raise.start < EAGER_TICKS / CombatAttrs.of(player, CombatAttrs.PARRY_RECHARGE) && !raise.parried
+			|| now <= raise.rushedUntil;
 		raise.start = now;
 		raise.parried = false;
 		raise.up = true;
@@ -506,7 +542,8 @@ public final class Guard {
 
 	/**
 	 * (0.18.24) What a blow from {@code source} meets on {@code player}'s weapon or shield guard, up {@code held} ticks. A perfect parry in the first {@link #PERFECT_TICKS} (arrows too), a parry up to {@link #PARRY_TICKS}
-	 * (melee only), both longer against the one you're locked onto; never for a too-eager raise or an unparryable blow.
+	 * (melee only), both longer against the one you're locked onto; never for a too-eager raise or a gun's shot. A red
+	 * blow ({@link #UNPARRYABLE_TAG}) only meets a perfect parry, inside {@link #RED_PARRY_TICKS}, and only in melee.
 	 */
 	public static Timing timing(ServerPlayer player, DamageSource source, int held) {
 		Entity direct = source.getDirectEntity();
@@ -522,12 +559,16 @@ public final class Guard {
 		if (raise == null || !raise.up) {
 			raise = raise(player);
 		}
-		boolean heavy = attacker != null && attacker.entityTags().contains(UNPARRYABLE_TAG) || shot;
-		if (raise.eager || heavy) {
+		boolean red = attacker != null && attacker.entityTags().contains(UNPARRYABLE_TAG);
+		if (raise.eager || shot || red && projectile) {
 			return Timing.BLOCK;
 		}
-		boolean watching = attacker != null && LockOn.target(player) == attacker;
 		int keen = PassiveBlocks.keenTiming(player);
+		if (red) {
+			// a red blow: only a raise timed tight to it parries it, and then perfectly; otherwise it's blocked as ever
+			return held <= RED_PARRY_TICKS[keen] ? Timing.PERFECT : Timing.BLOCK;
+		}
+		boolean watching = attacker != null && LockOn.target(player) == attacker;
 		if (held <= PERFECT_TICKS[keen] + (watching ? LOCK_PERFECT_BONUS[keen] : 0)) {
 			return Timing.PERFECT;
 		}
@@ -543,10 +584,22 @@ public final class Guard {
 	 */
 	public static volatile java.util.function.Predicate<ServerPlayer> SPARK = p -> false;
 
-	/** (0.17.67) A gun's ball or bullet (tagged by whoever fired it, or any of TaCZ's): blocked, never parried. */
+	/** (0.17.67) A gun's ball or bullet (tagged by whoever fired it, or any of TaCZ's): never blocked or parried ({@link #shot(DamageSource)}). */
 	public static boolean shot(@Nullable Entity direct) {
 		return direct instanceof Projectile && (direct.entityTags().contains(UNPARRYABLE_TAG)
 			|| "tacz".equals(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(direct.getType()).getNamespace()));
+	}
+
+	/**
+	 * Andy (2026-12-12): "gunshots should be unblockable". Whether {@code source} is a gunshot: a gun's ball or bullet
+	 * ({@link #shot(Entity)}), or a gunman's hitscan shot (a projectile hit thrown by an attacker carrying
+	 * {@link #UNPARRYABLE_TAG}). It passes every weapon guard and shield whole, and the guard stays up
+	 * ({@link #knockAside}).
+	 */
+	public static boolean shot(DamageSource source) {
+		Entity direct = source.getDirectEntity();
+		return shot(direct) || !(direct instanceof Projectile) && source.is(DamageTypeTags.IS_PROJECTILE)
+			&& source.getEntity() != null && source.getEntity().entityTags().contains(UNPARRYABLE_TAG);
 	}
 
 	/** Damage on its way to {@code player}: true when the guard met it whole (a parry), so none of it lands. */
@@ -568,11 +621,16 @@ public final class Guard {
 			return false;
 		}
 		Vec3 from = source.getSourcePosition();
-		if (from == null || !inFront(player, from, PARRY_ANGLE)) {
+		// (the guard stops blows out to GUARD_ANGLE, so those pay wind too; only inside PARRY_ANGLE can one be parried)
+		if (from == null || !inFront(player, from, GUARD_ANGLE)) {
 			return false;
 		}
+		boolean parryable = inFront(player, from, PARRY_ANGLE);
 		Timing timing = timing(player, source, player.getTicksUsingItem());
-		if (timing == Timing.BLOCK && melee && !(source.getEntity() instanceof LivingEntity foe && foe.entityTags().contains(UNPARRYABLE_TAG)) && SPARK.test(player)) {
+		if (!parryable) {
+			timing = Timing.BLOCK;
+		}
+		if (timing == Timing.BLOCK && parryable && melee && !(source.getEntity() instanceof LivingEntity foe && foe.entityTags().contains(UNPARRYABLE_TAG)) && SPARK.test(player)) {
 			// a spark of Jaymo's Kingdoms (held for playing true) turns a missed parry into one
 			timing = Timing.PARRY;
 		}
@@ -591,8 +649,9 @@ public final class Guard {
 			return true;
 		}
 		ItemStack guard = player.getUseItem();
-		if (unblockable(source)) {
+		if (unblockable(source) || shot(source)) {
 			// a yellow blow passes the guard whole: it costs nothing to hold, and it is knocked aside as the blow lands
+			// (a gunshot passes it whole too, and the guard stays up: knockAside)
 			return false;
 		}
 		if (weaponGuard(guard) && player.isBlocking() && !Stamina.guard(player,
@@ -685,9 +744,13 @@ public final class Guard {
 	/**
 	 * An unblockable blow reached {@code victim}'s raised guard (from {@code LivingEntity.applyItemBlocking}, see
 	 * {@code UnblockableMixin}): the guard is knocked aside for {@link #KNOCK_ASIDE_SECONDS} and the blow lands whole.
-	 * True when {@code source} is such a blow.
+	 * True when {@code source} is such a blow. A gunshot ({@link #shot(DamageSource)}) lands whole too, but leaves the guard up.
 	 */
 	public static boolean knockAside(ServerLevel level, LivingEntity victim, DamageSource source) {
+		if (shot(source)) {
+			// a gunshot goes through the guard or shield whole, and the guard stays up for the next blow
+			return true;
+		}
 		if (!unblockable(source)) {
 			return false;
 		}
@@ -699,6 +762,8 @@ public final class Guard {
 			}
 			victim.stopUsingItem();
 			level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getEyeY() - 0.3, victim.getZ(), 6, 0.3, 0.2, 0.3, 0.15);
+			// the incoming-blow cue shows it got past
+			IncomingBlows.met(victim, source.getEntity(), IncomingBlows.PAST);
 		}
 		return true;
 	}
@@ -774,7 +839,14 @@ public final class Guard {
 			WallBang.knocked(attacker, player);
 		}
 		attacker.needsSync = true;
-		stagger(attacker, shieldMatch ? SHIELD_REPEL_TICKS : Math.round((perfect ? PERFECT_STUN : PARRY_STUN) * impact.stun));
+		// (Andy's Hellish Quart pick, 2026-12-12: "Thrusts get their own parry") a thrust met on a weapon guard is turned aside
+		// with a small circle of the blade, and leaves its thrower open longer (GuardForms)
+		boolean thrust = !shieldMatch && GuardForms.thrustParry(player, attacker);
+		if (thrust) {
+			circle(level, player, from);
+		}
+		stagger(attacker, shieldMatch ? SHIELD_REPEL_TICKS
+			: Math.round((perfect ? PERFECT_STUN : PARRY_STUN) * impact.stun * (thrust ? GuardForms.THRUST_PARRY_STUN : 1.0F)));
 		// (defence disciplines) a fist parry knocks the weapon out of the attacker's hand (Snatch: into yours)
 		PassiveBlocks.disarm(player, attacker, perfect);
 		PassiveBlocks.foeParried(attacker);
@@ -785,7 +857,7 @@ public final class Guard {
 			(perfect ? PERFECT_RIPOSTE : PARRY_RIPOSTE) * chain));
 	}
 
-	/** Only the cue of a parry and {@link #PARRIED}; the raise counts as having parried so the next raise isn't too eager.
+	/** Only {@link #PARRIED} for a parry; the raise counts as having parried so the next raise isn't too eager.
 	 * For a parry that answers in its own way (Darktide's Gedan).
 	 */
 	public static void cue(ServerPlayer player, @Nullable LivingEntity attacker, boolean perfect) {
@@ -793,8 +865,26 @@ public final class Guard {
 		if (raise != null) {
 			raise.parried = true;
 		}
-		ServerPlayNetworking.send(player, new Parried(perfect));
+		// the incoming-blow cue shows the parry
+		IncomingBlows.met(player, attacker, perfect ? IncomingBlows.PERFECT : IncomingBlows.PARRIED);
 		PARRIED.invoker().parried(player, attacker, perfect);
+	}
+
+	/** The thrust parry's small circle: sparks round where the point was turned, and the scrape of it. */
+	private static void circle(ServerLevel level, ServerPlayer player, Vec3 from) {
+		Vec3 eye = player.getEyePosition();
+		Vec3 toward = from.subtract(eye);
+		toward = toward.lengthSqr() > 1.0E-4 ? toward.normalize() : player.getLookAngle();
+		Vec3 at = eye.add(toward.scale(0.8)).add(0.0, -0.25, 0.0);
+		Vec3 side = toward.cross(new Vec3(0.0, 1.0, 0.0));
+		side = side.lengthSqr() > 1.0E-4 ? side.normalize() : new Vec3(1.0, 0.0, 0.0);
+		Vec3 up = side.cross(toward).normalize();
+		for (int i = 0; i < 8; i++) {
+			double a = i * Math.PI / 4.0;
+			Vec3 p = at.add(side.scale(Math.cos(a) * 0.18)).add(up.scale(Math.sin(a) * 0.18));
+			level.sendParticles(ParticleTypes.CRIT, p.x, p.y, p.z, 1, 0.0, 0.0, 0.0, 0.0);
+		}
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 0.5F, 1.7F);
 	}
 
 	private static void guardBreak(ServerPlayer player, ItemStack guard) {

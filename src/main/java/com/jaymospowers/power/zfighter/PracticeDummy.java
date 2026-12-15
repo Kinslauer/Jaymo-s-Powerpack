@@ -65,12 +65,13 @@ import net.minecraft.world.level.storage.TagValueInput;
  * while sneaking to take everything off. What it wears counts: the numbers are after its armour;</li>
  * <li>it flinches when struck, and gives back what it wears when it is taken up.</li>
  * </ul>
+ * Its numbers, dressing and undressing are public for the Within's training dummies ({@code core.within.WithinDummies}).
  */
-final class PracticeDummy {
+public final class PracticeDummy {
 	static final String TAG = "jaymospowers_practice_dummy";
 	// ---- tuning ----
 	/** Ticks without a blow that end a bout (the total and the damage a second start again). */
-	static final int BOUT_GAP = 60;
+	public static final int BOUT_GAP = 60;
 	/** A number's life in ticks, how far it rises (blocks), and how far from the dummy's middle it may start. */
 	static final int NUMBER_TICKS = 24;
 	static final double NUMBER_RISE = 0.9, NUMBER_SPREAD = 0.35;
@@ -163,8 +164,7 @@ final class PracticeDummy {
 
 	/** A blow of {@code amount} landed: it flinches, shows the number (after what it wears) and tells the striker the bout. */
 	private static void struck(ServerLevel level, Mannequin dummy, DamageSource source, float amount) {
-		amount += kindBonus(level, dummy, source, amount);
-		float dealt = CombatRules.getDamageAfterAbsorb(dummy, amount, source, dummy.getArmorValue(), (float)dummy.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
+		float dealt = dealt(level, dummy, source, amount);
 		level.broadcastDamageEvent(dummy, source);
 		long now = level.getGameTime();
 		Bout bout = BOUTS.computeIfAbsent(dummy.getUUID(), id -> new Bout());
@@ -179,6 +179,12 @@ final class PracticeDummy {
 			float seconds = Math.max(1.0F, (now - bout.start) / 20.0F);
 			striker.sendOverlayMessage(Component.translatable("message.jaymospowers.practice_dummy.bout", one(dealt), one(bout.total), one(bout.total / seconds)));
 		}
+	}
+
+	/** What a blow of {@code amount} would have done to {@code dummy}, after what it wears (and what that makes it). */
+	public static float dealt(ServerLevel level, Mannequin dummy, DamageSource source, float amount) {
+		amount += kindBonus(level, dummy, source, amount);
+		return CombatRules.getDamageAfterAbsorb(dummy, amount, source, dummy.getArmorValue(), (float)dummy.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
 	}
 
 	/** What kind of thing the dummy wears makes it: a skull undead, a turtle shell aquatic, an ominous banner an illager; null if none. */
@@ -215,7 +221,7 @@ final class PracticeDummy {
 	}
 
 	/** The colour a blow's number takes from what it was (crit, fire, lightning, magic, ki), or -1 for the size colours. */
-	private static int colour(DamageSource source) {
+	public static int colour(DamageSource source) {
 		if (source.is(ZFighterKi.KI)) {
 			return source.getEntity() instanceof ServerPlayer ki ? ZFighterPower.kiColor(ki) & 0xFFFFFF : KI_COLOR;
 		}
@@ -235,17 +241,28 @@ final class PracticeDummy {
 		return -1;
 	}
 
-	private static String one(float value) {
+	public static String one(float value) {
 		return String.format(Locale.ROOT, "%.1f", value);
 	}
 
 	/** The number of a blow, floating up off the dummy for a moment (a text display, moved once so the client glides it). */
 	private static void number(ServerLevel level, Mannequin dummy, float dealt, long now, int typed) {
+		show(level, dummy, numberText(dealt, typed));
+	}
+
+	/** A blow's number as it shows: in {@code typed} colour, or (-1) white, gold or red by its size. */
+	public static Component numberText(float dealt, int typed) {
+		return typed >= 0 ? Component.literal(one(dealt)).withStyle(Style.EMPTY.withColor(typed)) : Component.literal(one(dealt)).withStyle(dealt >= HUGE_BLOW ? ChatFormatting.RED : dealt >= BIG_BLOW ? ChatFormatting.GOLD : ChatFormatting.WHITE);
+	}
+
+	/** {@code text} floating up off {@code over} for a moment, as a blow's number does. */
+	public static void show(ServerLevel level, net.minecraft.world.entity.LivingEntity over, Component text) {
 		Display.TextDisplay display = EntityTypes.TEXT_DISPLAY.create(level, EntitySpawnReason.TRIGGERED);
 		if (display == null) {
 			return;
 		}
-		Component text = typed >= 0 ? Component.literal(one(dealt)).withStyle(Style.EMPTY.withColor(typed)) : Component.literal(one(dealt)).withStyle(dealt >= HUGE_BLOW ? ChatFormatting.RED : dealt >= BIG_BLOW ? ChatFormatting.GOLD : ChatFormatting.WHITE);
+		long now = level.getGameTime();
+		Entity dummy = over;
 		CompoundTag tag = new CompoundTag();
 		ComponentSerialization.CODEC.encodeStart(level.registryAccess().createSerializationContext(NbtOps.INSTANCE), text).result().ifPresent(encoded -> tag.put("text", encoded));
 		tag.putString("billboard", "center");
@@ -266,7 +283,7 @@ final class PracticeDummy {
 	}
 
 	/** {@code player} used a hand on the dummy: what they hold goes on it (what it wore there comes back), or, sneaking empty-handed, everything comes off. */
-	private static void dress(ServerLevel level, ServerPlayer player, Mannequin dummy) {
+	public static void dress(ServerLevel level, ServerPlayer player, Mannequin dummy) {
 		ItemStack held = player.getMainHandItem();
 		if (held.isEmpty()) {
 			if (player.isShiftKeyDown()) {
@@ -288,7 +305,7 @@ final class PracticeDummy {
 	}
 
 	/** Everything the dummy wears or holds goes back to {@code player}. */
-	private static void strip(ServerLevel level, ServerPlayer player, Mannequin dummy) {
+	public static void strip(ServerLevel level, ServerPlayer player, Mannequin dummy) {
 		for (EquipmentSlot slot : EquipmentSlot.VALUES) {
 			ItemStack worn = dummy.getItemBySlot(slot);
 			if (!worn.isEmpty()) {

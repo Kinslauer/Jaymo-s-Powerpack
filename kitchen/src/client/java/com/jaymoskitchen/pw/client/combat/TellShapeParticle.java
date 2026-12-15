@@ -19,10 +19,16 @@ import net.minecraft.world.phys.Vec3;
  * (2026-12-11): "The markers should form into a straight line for middle, up arrow for high, and down arrow for low. the
  * particles should form together solid at the last .8s so you can still react." The nine motes of a shape start loose
  * round its place, dim and small, and drift together; for the last {@link AttackTells.Shape#solid} ticks of the wind-up
- * they stand solid and full bright: a straight line across, or an arrow pointing up or down. The shape always faces the
- * camera (it turns about the upright, so an arrow still points up or down), and rides the body like the star, going with
+ * they stand solid and full bright: a straight line across, or a chevron pointing up or down (2026-12-12: "just be a
+ * chevron like dawnwalker"). The shape always faces the
+ * camera (it turns about the upright, so a chevron still points up or down), and rides the body like the star, going with
  * it, or at once when the blow is called off ({@link #calledOff}). When a feint turns the blade, the motes of the old
  * shape scatter as the new one gathers.
+ * <p>
+ * Andy (2026-12-13): "Attack indicators from the left or right should show a chevron in their respective direction". A
+ * middle blow comes from the side, so where it was a straight line it forms a chevron lying on its side, pointing to the
+ * side its weapon is on as you see it ({@link IncomingBlowsClient#weaponSide}), worked out each frame as you move round
+ * it; a shape on nothing's body keeps the straight line.
  */
 public final class TellShapeParticle extends SingleQuadParticle {
 	/** A mote's quad size (vanilla's quadSize is half the width), while gathering (share) and as it sets (pop). */
@@ -36,6 +42,8 @@ public final class TellShapeParticle extends SingleQuadParticle {
 
 	/** Each mote's place in its shape, in shape heights (across, up), for each line. */
 	private static final double[][] MIDDLE = row();
+	/** A middle blow's chevron pointing to your right (mirrored for your left). */
+	private static final double[][] SIDE = side();
 	private static final double[][] HIGH = arrow(1.0);
 	private static final double[][] LOW = arrow(-1.0);
 
@@ -48,6 +56,8 @@ public final class TellShapeParticle extends SingleQuadParticle {
 	/** Where it starts, from its place (blocks; the across part along the camera's right), and where it is in its shape. */
 	private final Vec3 loose;
 	private final double across, up;
+	/** Its place in the side chevron for a middle blow (pointing right, in shape heights), or null. */
+	private final double[] sideways;
 	/** The line it shows ({@link GuardStances}): the crosshair cue forms the same shape ({@link #line}). */
 	private final int line;
 	/** Ticks of the gather before it sets solid. */
@@ -80,6 +90,7 @@ public final class TellShapeParticle extends SingleQuadParticle {
 		double[] place = places[KMth.clamp(shape.index(), 0, places.length - 1)];
 		this.across = place[0] * AttackTells.SHAPE_SIZE;
 		this.up = place[1] * AttackTells.SHAPE_SIZE;
+		this.sideways = shape.line() == GuardStances.MID && this.follow >= 0 ? SIDE[KMth.clamp(shape.index(), 0, SIDE.length - 1)] : null;
 		RandomSource random = level.getRandom();
 		double reach = Mth.lerp(random.nextDouble(), SCATTER_LEAST, SCATTER_MOST);
 		this.loose = new Vec3(random.nextGaussian(), random.nextGaussian() * 0.7, random.nextGaussian()).normalize().scale(reach);
@@ -151,11 +162,34 @@ public final class TellShapeParticle extends SingleQuadParticle {
 		return places;
 	}
 
-	/** An arrow pointing up ({@code way} 1) or down (-1): a shaft of five and a head of two each side, the star at its middle. */
+	/**
+	 * A chevron pointing up ({@code way} 1) or down (-1), its tip and four motes down each wing, the star at the middle of
+	 * its height. Andy (2026-12-12): "instead of a full arrow it should just be a chevron like dawnwalker".
+	 */
 	private static double[][] arrow(double way) {
-		return new double[][] {
-			{0.0, 0.5 * way}, {0.0, 0.25 * way}, {0.0, 0.0}, {0.0, -0.25 * way}, {0.0, -0.5 * way},
-			{-0.125, 0.375 * way}, {0.125, 0.375 * way}, {-0.25, 0.25 * way}, {0.25, 0.25 * way}};
+		double[][] places = new double[AttackTells.SHAPE_MOTES][];
+		places[0] = new double[] {0.0, 0.25 * way};
+		for (int i = 1; i < places.length; i++) {
+			int out = (i + 1) / 2;
+			double side = (i & 1) == 1 ? -1.0 : 1.0;
+			places[i] = new double[] {side * 0.125 * out, (0.25 - 0.125 * out) * way};
+		}
+		return places;
+	}
+
+	/**
+	 * A chevron lying on its side, pointing to the right: its tip and four motes back along each wing, the star at the
+	 * middle of its width (the up and down chevrons of {@link #arrow}, turned).
+	 */
+	private static double[][] side() {
+		double[][] places = new double[AttackTells.SHAPE_MOTES][];
+		places[0] = new double[] {0.25, 0.0};
+		for (int i = 1; i < places.length; i++) {
+			int out = (i + 1) / 2;
+			double side = (i & 1) == 1 ? -1.0 : 1.0;
+			places[i] = new double[] {0.25 - 0.125 * out, side * 0.125 * out};
+		}
+		return places;
 	}
 
 	/** Which way a body faces (degrees): a living one's body, anything else its look. */
@@ -194,7 +228,14 @@ public final class TellShapeParticle extends SingleQuadParticle {
 				right = flat.normalize();
 			}
 		}
-		Vec3 place = this.anchor.add(right.scale(this.across)).add(0.0, this.up, 0.0);
+		double across = this.across, up = this.up;
+		Entity owner = this.sideways == null ? null : this.level.getEntity(this.follow);
+		if (owner != null) {
+			// a middle blow: the chevron points to the side its weapon is on as you see it
+			across = this.sideways[0] * IncomingBlowsClient.weaponSide(owner, partial) * AttackTells.SHAPE_SIZE;
+			up = this.sideways[1] * AttackTells.SHAPE_SIZE;
+		}
+		Vec3 place = this.anchor.add(right.scale(across)).add(0.0, up, 0.0);
 		return place.add(this.loose.scale(1.0F - this.settled(partial)));
 	}
 

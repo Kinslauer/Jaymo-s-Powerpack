@@ -138,6 +138,22 @@ public final class Classes {
 			// the Archer and the Survivalist are Rangers now
 			return LEGACY.contains(key) ? RANGER : null;
 		}
+
+		/**
+		 * The lang key of an option as this class has it. A Sorcerer's options are elements ({@link #elementKey}): their
+		 * "fire" is the element Fire, where a Mage's "fire" is the spell Fire Bolt.
+		 */
+		public String optionKey(String option) {
+			return this == SORCERER ? elementKey(option) : "class.jaymoskingdoms.option." + option;
+		}
+	}
+
+	/**
+	 * The lang key of a Sorcerer's element (and an imbued blade's). Andy: "change fire bolt for sorcerers to fire". Only
+	 * fire is shared with a Mage's spell, so only fire has a key of its own; the rest are their option keys.
+	 */
+	public static String elementKey(String element) {
+		return "fire".equals(element) ? "class.jaymoskingdoms.option.element.fire" : "class.jaymoskingdoms.option." + element;
 	}
 
 	/**
@@ -544,7 +560,7 @@ public final class Classes {
 		}
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5F, 1.2F);
 		player.sendSystemMessage(Component.translatable("message.jaymoskingdoms.class.respec.done", Component.translatable("class.jaymoskingdoms." + cls.key()),
-			Component.translatable("class.jaymoskingdoms.option." + option)).withStyle(ChatFormatting.GOLD));
+			Component.translatable(cls.optionKey(option))).withStyle(ChatFormatting.GOLD));
 	}
 
 	/**

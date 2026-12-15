@@ -64,6 +64,14 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 	static final float FLAT_WIDE = 1.5F, FLAT_THIN = 0.3F;
 	/** How deep it has sunk at the end (blocks, for a man's size). */
 	static final float SINK_DEPTH = 0.25F;
+	/**
+	 * Dege (2026-12-13): the skeleton inside a body shows "through the new chunks and gibs". A chunk that's an arm, a leg
+	 * or a slab of trunk off a body of flesh has its bone through it, in the skeleton mob's own skin ({@link #BONE_SKIN}):
+	 * this share of the box's thickness (at most {@link #BONE_THICK} pixels), sticking {@link #BONE_POKE} pixels out of both
+	 * torn ends. A head stays shut.
+	 */
+	static final Identifier BONE_SKIN = Identifier.withDefaultNamespace("textures/entity/skeleton/skeleton.png");
+	static final float BONE_SHARE = 0.5F, BONE_THICK = 2.0F, BONE_POKE = 1.0F;
 
 	/**
 	 * The insides' bones in the Blockbench model, by {@link Gib#piece} (none for a chunk): each piece's looks, one picked by
@@ -144,6 +152,8 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		final Vector3f half;
 		final float fit;
 		final @Nullable UvMapping uv;
+		/** The bone through it ({@link #BONE_SKIN}), or null. */
+		@Nullable ModelPart bone;
 		/** The body it came off, its look and model, to ask once what it's drawn with; null once asked (or for no body). */
 		@Nullable EntityRenderer<?, ?> bodyRenderer;
 		@Nullable EntityRenderState bodyState;
@@ -282,6 +292,7 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 						}
 					}
 					Piece piece = Piece.of(cube, texture);
+					piece.bone = bone(model, body, cube);
 					piece.asks(renderer, bodyState, model);
 					return piece;
 				}
@@ -289,6 +300,45 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		}
 		build();
 		return new Piece(meat, null, MEAT, new Vector3f(), new Vector3f(2.0F, 1.5F, 2.0F), 1.0F, null);
+	}
+
+	/**
+	 * The bone through {@code cube}, a box of {@code model} off {@code body}: along its length, out of both ends (see
+	 * {@link #BONE_SHARE}); null for a head, a box of no humanoid's arm, leg or trunk, or a body with no flesh round its bones.
+	 */
+	private static @Nullable ModelPart bone(Model<?> model, Entity body, ModelPart.Cube cube) {
+		if (!(model instanceof HumanoidModel<?> humanoid) || body instanceof net.minecraft.world.entity.monster.skeleton.AbstractSkeleton) {
+			return null;
+		}
+		ModelPart owner = null;
+		for (ModelPart part : List.of(humanoid.body, humanoid.rightArm, humanoid.leftArm, humanoid.rightLeg, humanoid.leftLeg)) {
+			if (cubes(part).contains(cube)) {
+				owner = part;
+				break;
+			}
+		}
+		float w = cube.maxX - cube.minX, h = cube.maxY - cube.minY, d = cube.maxZ - cube.minZ;
+		// (a box no thicker than a bone has no bone in it)
+		if (owner == null || Math.min(w, d) < 3.0F) {
+			return null;
+		}
+		boolean left = owner == humanoid.leftArm || owner == humanoid.leftLeg;
+		boolean leg = owner == humanoid.rightLeg || owner == humanoid.leftLeg;
+		// the skeleton's arm, leg or (for the trunk, its spine) arm bone: 2 x 12 x 2, a left one mirrored
+		ModelPart.Cube stick = new ModelPart.Cube(leg ? 0 : 40, 16, -1.0F, 0.0F, -1.0F, 2.0F, 12.0F, 2.0F, 0.0F, 0.0F, 0.0F, left, 64.0F, 32.0F,
+			java.util.EnumSet.allOf(net.minecraft.core.Direction.class));
+		ModelPart bone = new ModelPart(List.of(stick), Map.of());
+		bone.setPos((cube.minX + cube.maxX) / 2.0F, cube.minY - BONE_POKE, (cube.minZ + cube.maxZ) / 2.0F);
+		bone.xScale = Math.min(w * BONE_SHARE, BONE_THICK) / 2.0F;
+		bone.zScale = Math.min(d * BONE_SHARE, BONE_THICK) / 2.0F;
+		bone.yScale = (h + 2.0F * BONE_POKE) / 12.0F;
+		return bone;
+	}
+
+	private static List<ModelPart.Cube> cubes(ModelPart part) {
+		List<ModelPart.Cube> found = new java.util.ArrayList<>();
+		part.visit(new PoseStack(), (pose, path, index, cube) -> found.add(cube));
+		return found;
 	}
 
 	/** The boxes a chunk can be torn from: a humanoid's head, trunk and limbs (not its hat or sleeves); any other body's every part. */
@@ -331,6 +381,10 @@ public class GibRenderer extends EntityRenderer<Gib, GibRenderer.State> {
 		RenderType skin = drawn(piece, camera);
 		if (piece.part != null) {
 			collector.submitModelPart(piece.part, poseStack, skin, state.lightCoords, OverlayTexture.NO_OVERLAY, piece.uv, state.tint);
+		}
+		if (piece.bone != null) {
+			collector.submitModelPart(piece.bone, poseStack, RenderTypes.entityCutout(BONE_SKIN), state.lightCoords, OverlayTexture.NO_OVERLAY, null,
+				state.tint);
 		}
 		poseStack.popPose();
 		super.submit(state, poseStack, collector, camera);

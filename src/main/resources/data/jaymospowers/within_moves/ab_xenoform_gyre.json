@@ -1,0 +1,73 @@
+{
+ "title": "Ability: Xenoform: Gyre",
+ "kind": "ability",
+ "power": "xenoform:gyre",
+ "moves": [
+  {
+   "name": "Shell Spin",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Gyre.java",
+   "place": "landed"
+  },
+  {
+   "name": "Gust",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "armoured"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Gyre.java",
+   "place": "landed"
+  },
+  {
+   "name": "Whirlwind",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Gyre.java",
+   "place": "landed"
+  },
+  {
+   "name": "Shell",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "hook"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Gyre.java",
+   "place": "landed"
+  },
+  {
+   "name": "Tempest Shell",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Gyre.java",
+   "place": "none"
+  }
+ ]
+}

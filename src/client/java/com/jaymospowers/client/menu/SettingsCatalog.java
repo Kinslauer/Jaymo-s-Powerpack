@@ -6,6 +6,7 @@ import com.jaymospowers.client.GreatHelmView;
 import com.jaymospowers.client.LowEndMode;
 import com.jaymospowers.client.MotionSettings;
 import com.jaymospowers.client.PickupSettings;
+import com.jaymospowers.client.PowerControls;
 import com.jaymospowers.client.ScreenShake;
 import com.jaymospowers.client.TextureLook;
 import com.jaymospowers.client.UiLook;
@@ -173,6 +174,12 @@ final class SettingsCatalog {
 		toggle("hud", "party_markers", ZFighterClientConfig::getHudPartyMarkers, ZFighterClientConfig::setHudPartyMarkers);
 		toggle("hud", "ki_tally", ZFighterClientConfig::getKiSenseDamageTally, ZFighterClientConfig::setKiSenseDamageTally);
 		toggle("hud", "zip_marker", WebZipMarker::enabled, WebZipMarker::setEnabled);
+		String[] controls = new String[PowerControls.Mode.values().length];
+		for (PowerControls.Mode m : PowerControls.Mode.values()) {
+			controls[m.ordinal()] = m.id();
+		}
+		choice("hud", "power_controls", controls, () -> PowerControls.mode().ordinal(), i -> PowerControls.setMode(PowerControls.Mode.values()[i]), ALWAYS,
+			false);
 		link("hud", "arrange_hud", HudArrange::open, () -> player() != null);
 
 		// ---- moving ----

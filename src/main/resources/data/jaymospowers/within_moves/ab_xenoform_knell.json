@@ -1,0 +1,20 @@
+{
+ "title": "Ability: Xenoform: Knell",
+ "kind": "ability",
+ "power": "xenoform:knell",
+ "moves": [
+  {
+   "name": "Sonic Boom",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture",
+    "daze"
+   ],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Knell.java",
+   "place": "landed"
+  }
+ ]
+}

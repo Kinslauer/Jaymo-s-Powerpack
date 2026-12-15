@@ -65,7 +65,7 @@ public final class PoseTakeover {
 			|| s.getData(CarryPose.HELD_KEY) != null || s.getData(CarryPose.THROWN_KEY) != null
 			|| s.getData(WebRagdoll.KEY) != null || s.getData(com.jaymospowers.client.power.web.WebHeldGrabPose.KEY) != null
 			|| com.jaymospowers.client.pets.PetPoses.posed(s) || s.getData(MountClimbPose.KEY) != null || NpcClimbPose.active(s)
-			|| s.getData(com.jaymospowers.client.combat.StaggerPose.KEY) != null || s.getData(com.jaymospowers.client.combat.BashPose.KEY) != null
+			|| s.getData(com.jaymospowers.client.combat.StaggerPose.KEY) != null || s.getData(com.jaymospowers.client.wounds.VictimPose.KEY) != null || s.getData(com.jaymospowers.client.combat.BashPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.armory.NpcHolsterClient.KEY) != null
 			|| s.getData(com.jaymospowers.client.power.zfighter.ZFighterHandsPose.KEY) != null
 			|| kitchenPosed(s) || kingdomsPosed(s);
@@ -314,6 +314,8 @@ public final class PoseTakeover {
 			// is drawn on the arms as our poses leave them, so Fresh Animations may not move the arms out from under it
 			|| com.jaymospowers.client.armory.FangGauntletsClient.worn(s)
 			|| s.getData(com.jaymospowers.client.combat.ParryPose.KEY) != null || com.jaymospowers.client.combat.ArmedPose.on(s)
+			// a stance, guard or parry clip playing on the body (FieryCombatClient#SHOWN)
+			|| Boolean.TRUE.equals(s.getData(com.jaymospowers.client.combat.FieryCombatClient.SHOWN))
 			|| spearHeldOut(s);
 	}
 
@@ -332,6 +334,10 @@ public final class PoseTakeover {
 	 * motions is: ours give way to it.
 	 */
 	public static boolean posedOtherwise(AvatarRenderState s) {
+		return posedOtherwise(s, false);
+	}
+
+	public static boolean posedOtherwise(AvatarRenderState s, boolean allowRun) {
 		// (Kingdoms' shared beds lay a sleeping player beside another: CuddlePose)
 		return aiming(s) || ragdolled(s) || kitchenPosed(s) || cuddled(s) || carryingBlock(s) || s.getData(CrawlPose.KEY) != null || s.getData(LedgePose.KEY) != null
 			|| s.getData(com.jaymospowers.client.freerun.RunPose.SLIDE) != null || s.getData(com.jaymospowers.client.freerun.BalancePose.KEY) != null || s.getData(com.jaymospowers.client.water.SwimStrokePose.KEY) != null || s.getData(com.jaymospowers.client.freerun.UpRunPose.KEY) != null || s.getData(com.jaymospowers.client.freerun.BarHangPose.KEY) != null || s.getData(MeditatePose.KEY) != null || EmotePose.on(s) || s.getData(com.jaymospowers.client.wounds.TendPose.KEY) != null || s.getData(CrouchPose.KEY) != null || s.getData(FreefallPose.KEY) != null
@@ -359,7 +365,7 @@ public final class PoseTakeover {
 			|| com.jaymospowers.client.power.web.WebSuitGrowth.bigBody(s)
 			|| s.getData(com.jaymospowers.client.power.web.WebSuitGrowth.KEY) != null
 			|| s.getData(ChronoFlowPose.KEY) != null || s.getData(ChronoReelPose.KEY) != null
-			|| s.getData(com.jaymospowers.client.combat.StaggerPose.KEY) != null
+			|| s.getData(com.jaymospowers.client.combat.StaggerPose.KEY) != null || s.getData(com.jaymospowers.client.wounds.VictimPose.KEY) != null
 			|| s.getData(com.jaymospowers.client.combat.BashPose.KEY) != null
 			|| s.getData(XenoformFlightPose.KEY) != null || s.getData(XenoformSlap.KEY) != null
 			|| s.getData(ZFighterFlightPose.KEY) != null || s.getData(com.jaymospowers.client.power.smoke.SmokeFlightPose.KEY) != null || s.getData(ZFighterChargePose.KEY) != null
@@ -379,6 +385,6 @@ public final class PoseTakeover {
 			|| s.getData(ArsenalArmPose.DRAW_KEY) != null
 			|| s.getData(MountClimbPose.KEY) != null || s.getData(MountClimbPose.REACH) != null
 			// one of Combo Clash's motions (its strings, dashes, blocks and flinches) is on this player
-			|| com.jaymospowers.client.compat.ComboClashClient.moving(s);
+			|| com.jaymospowers.client.compat.ComboClashClient.moving(s, allowRun);
 	}
 }

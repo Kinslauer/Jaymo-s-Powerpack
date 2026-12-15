@@ -254,6 +254,8 @@ public final class TalkFirst {
 	private static final Deque<String> trail = new ArrayDeque<>();
 	/** The talk has been asked for (it starts once, when the screen first lays out for one you know). */
 	private static boolean talkAsked;
+	/** The main page's Trade, when this villager offers it: kept in the column on every page ({@link #laidOut}). */
+	private static @Nullable MCAButton trade;
 	/** What the villager last said in the talk box: the reply spoke answers it ({@link Replies}). */
 	private static @Nullable Component said;
 
@@ -276,6 +278,7 @@ public final class TalkFirst {
 			askExtras.clear();
 			trail.clear();
 			talkAsked = false;
+			trade = null;
 			openTopic = null;
 			openTree = null;
 			ringKey = "";
@@ -301,6 +304,10 @@ public final class TalkFirst {
 	 * MCA (and our page mixins) laid out {@code layout}: its buttons become spokes and leave the column, except Trade on
 	 * the main page; the main page gets Gift beside it ({@code add}, unless it's one of the special characters); and the
 	 * talk starts the first time the main page is laid out for one you know.
+	 *
+	 * <p>Andy (2026-12-12 clip: Gift and Trade went from the column while Ask of them... and Ask the Way were open) Gift and
+	 * Trade are the two buttons that stay, so every other page of the talk gets them too, where MCA's own column stood: Gift
+	 * as on the main page, and Trade as the main page had it (when this villager offers it).
 	 */
 	public static void laidOut(InteractScreen s, String layout, List<? extends GuiEventListener> children, java.util.function.Consumer<AbstractWidget> addGift) {
 		forScreen(s);
@@ -310,7 +317,7 @@ public final class TalkFirst {
 			askExtras.clear();
 			trail.clear();
 		}
-		AbstractWidget talk = null, trade = null;
+		AbstractWidget talk = null, trade = null, anchor = null;
 		for (GuiEventListener l : children) {
 			if (!(l instanceof McaButtonExAccessor ex) || !(l instanceof AbstractWidget w)) {
 				continue;
@@ -322,7 +329,12 @@ public final class TalkFirst {
 			}
 			if (main && id.equals(TRADE)) {
 				trade = w;
+				TalkFirst.trade = w.visible ? b : null;
 				continue;
+			}
+			if (!id.equals(BACK_ARROW) && (anchor == null || w.getY() < anchor.getY())) {
+				// (the column's top: where Gift goes on a page past the main one)
+				anchor = w;
 			}
 			if (w.visible && !id.equals(BACK_ARROW) && !id.equals(TALK) && !id.equals(GIFT)) {
 				if (main && TO_ASK.contains(id)) {
@@ -337,18 +349,34 @@ public final class TalkFirst {
 		}
 		Entity v = ((McaInteractScreenAccessor) s).jaymoskingdoms$villager().asEntity();
 		if (main && talk != null && !special(v)) {
-			AbstractWidget anchor = talk;
-			addGift.accept(net.minecraft.client.gui.components.Button.builder(Component.translatable(GIFT), b -> press(s,
-					new MCAButton(GIFT, "", 0, 0, 0, 0, anchor.getWidth(), anchor.getHeight(), false, false, "", false, false)))
-				.bounds(anchor.getX(), anchor.getY(), anchor.getWidth(), anchor.getHeight()).build());
+			gift(s, talk, addGift);
 			if (trade != null && trade.visible) {
-				trade.setY(anchor.getY() + anchor.getHeight() + 1);
+				trade.setY(talk.getY() + talk.getHeight() + 1);
+			}
+		} else if (!main && anchor != null) {
+			// (Andy 2026-12-12) the other pages keep Gift and Trade in the column too
+			int y = anchor.getY();
+			if (!special(v)) {
+				gift(s, anchor, addGift);
+				y += anchor.getHeight() + 1;
+			}
+			MCAButton tradeButton = TalkFirst.trade;
+			if (tradeButton != null) {
+				addGift.accept(net.minecraft.client.gui.components.Button.builder(Component.translatable(TRADE), b -> press(s, tradeButton))
+					.bounds(anchor.getX(), y, anchor.getWidth(), anchor.getHeight()).build());
 			}
 		}
 		if (main && !talkAsked && !stranger(v) && v instanceof VillagerEntityMCA) {
 			talkAsked = true;
 			Network.sendToServer(new InteractionDialogueInitMessage(v.getUUID()));
 		}
+	}
+
+	/** Our Gift button, where {@code anchor} (a button of MCA's column) stands: pressed as MCA's own Gift. */
+	private static void gift(InteractScreen s, AbstractWidget anchor, java.util.function.Consumer<AbstractWidget> add) {
+		add.accept(net.minecraft.client.gui.components.Button.builder(Component.translatable(GIFT), b -> press(s,
+				new MCAButton(GIFT, "", 0, 0, 0, 0, anchor.getWidth(), anchor.getHeight(), false, false, "", false, false)))
+			.bounds(anchor.getX(), anchor.getY(), anchor.getWidth(), anchor.getHeight()).build());
 	}
 
 	/**
