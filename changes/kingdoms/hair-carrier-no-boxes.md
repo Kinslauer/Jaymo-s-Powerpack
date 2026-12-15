@@ -1,3 +1,0 @@
-# No grey box on the right leg of anyone with 3D hair
-- **3D hair**: the hidden model the 3D hair is posed on now has no boxes of its own, so it can't draw a plain grey box over a body part. It was a full copy of MCA's body, drawn with the hair's grey sheet and no tint, and kept out of sight only by each part's hidden flag; anything that showed a part again, or cut it into new parts (Kitchen's ragdoll halves), drew it. Likely the grey box Andy saw over the right leg of NPCs and players, even on MCA's character creator with nothing worn (2026-12-14). The same for the hair made of cubes on a nanite host (`IhgHair.bones`).
-- Built in PR checks; not played, so not yet seen to remove the box.

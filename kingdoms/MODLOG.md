@@ -25464,3 +25464,15 @@ Built in CI; not played.
 - Nobody is taken under 30% of their health: the blow that would ends the session. Blows between you are no crime and keep them from other work (GuardDrills, LivingEntityHurtMixin).
 - With Jaymo's Powers, every blow they throw is told back to you as you met it, and the Within's training dummies can fight like them afterwards.
 - Built by the PR checks; not played.
+
+## 0.20.73 (2026-12-15): Hose read as cloth on the leg, not a white box (#3420)
+
+- **Hose**: every pair (linen hose, joined hose, riding hose, slashed hose, breeches, shorts) is repainted as woven cloth. It has a fine twill, the leg's sides shaded off the front, a seam up the back, creases at the knee, cloth bunched at the ankle and, on hose to the foot, a garter tied under the knee. Pale linen hose, which most villagers wear, no longer show as a flat white block on the legs (Andy, 2026-12-14).
+- **Fit**: hose sit closer to the leg (just past MCA's clothes), so a pair no longer stands out as a box round it (`UnderArmourLayer.HOSE_SIT`).
+- Textures from `kingdoms/tools/gen_heraldry_legs.py` (`weave`, `seams`, `ankles`, the hose painters). Item icons repainted with them.
+- Built in PR checks; not played.
+
+## 0.20.74 (2026-12-15): No grey box on the right leg of anyone with 3D hair (#3425)
+
+- **3D hair**: the hidden model the 3D hair is posed on now has no boxes of its own, so it can't draw a plain grey box over a body part. It was a full copy of MCA's body, drawn with the hair's grey sheet and no tint, and kept out of sight only by each part's hidden flag; anything that showed a part again, or cut it into new parts (Kitchen's ragdoll halves), drew it. Likely the grey box Andy saw over the right leg of NPCs and players, even on MCA's character creator with nothing worn (2026-12-14). The same for the hair made of cubes on a nanite host (`IhgHair.bones`).
+- Built in PR checks; not played, so not yet seen to remove the box.
