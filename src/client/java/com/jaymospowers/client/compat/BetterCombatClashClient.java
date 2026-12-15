@@ -11,7 +11,6 @@ import net.bettercombat.client.animation.PlayerAttackAnimatable;
 import net.bettercombat.logic.AnimatedHand;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.Minecraft;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -46,20 +45,25 @@ public final class BetterCombatClashClient {
 		return true;
 	}
 
-	/** (the Within's editor) Whether a swing {@link #preview} played is still going on {@code player}. */
-	public static boolean previewing(net.minecraft.world.entity.player.Player player) {
-		return ready && attack(player) instanceof AttackAnimationStack stack && stack.isActive();
-	}
-
 	/**
 	 * (the Within's editor) Right after {@code player} is drawn as a figure in a screen: the screen draws its figure a whole
 	 * tick on (vanilla passes 1 for the part of a tick), which set the library's clock to tick steps, so the swing moved in
-	 * twenty jumps a second. Puts back this frame's part of a tick, read when the figure is drawn.
+	 * twenty jumps a second. Puts back {@code partial}, this frame's part of a tick (0 for a figure held still), read when
+	 * the figure is drawn.
 	 */
-	public static void figureDrawn(net.minecraft.world.entity.player.Player player) {
+	public static void figureDrawn(net.minecraft.world.entity.player.Player player, float partial) {
 		if (ready) {
-			PlayerAnimationAccess.getPlayerAnimManager(player)
-				.setTickDelta(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
+			PlayerAnimationAccess.getPlayerAnimManager(player).setTickDelta(partial);
+		}
+	}
+
+	/**
+	 * (the Within's editor) One tick of the swing on a figure that's only drawn in a screen, never in the world (so the
+	 * library's own tick, at the end of the entity's, never comes).
+	 */
+	public static void tickFigure(net.minecraft.world.entity.player.Player figure) {
+		if (ready) {
+			PlayerAnimationAccess.getPlayerAnimManager(figure).handleAnimations(0.0F, true, false);
 		}
 	}
 
