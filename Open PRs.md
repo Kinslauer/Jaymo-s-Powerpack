@@ -1,9 +1,9 @@
 ---
-updated: 2026-12-15 15:35
+updated: 2026-12-15 18:56
 ---
 # Open PRs
 
-16 open, as of 2026-12-15 15:35. Made by `python3 tools/vault_prs.py`; run it again to refresh.
+15 open, as of 2026-12-15 18:56. Made by `python3 tools/vault_prs.py`; run it again to refresh.
 Andy merges only on "merge", one at a time.
 
 ## [#3446](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3446) Kingdoms: Eternal Starlight part 5, stone families, ice, ores and the permafrost
@@ -79,9 +79,4 @@ Andy merges only on "merge", one at a time.
 ## [#3460](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3460) Vanilla+: window to rebind or unbind keys that clash
 - **Branch:** `claude/vanillaplus-key-clash-window` · **Updated:** 2026-12-15 (today)
 - **Checks:** ❌ failing: Build Kitchen, Build Powers, Change notes, libs jars, item models
-- **Agent:** no agent note
-
-## [#3481](https://github.com/Kinslauer/Jaymo-s-Powerpack/pull/3481) Kingdoms: staged boss bars take any number of stages, and other mods' bosses can use them
-- **Branch:** `kingdoms/staged-bar-shape` · **Updated:** 2026-12-15 (today)
-- **Checks:** ✅ 6 passed
 - **Agent:** no agent note
