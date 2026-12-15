@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-15 14:47). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-15 15:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,8 +20,12 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3479 readable fights - blow lines everywhere, spar combat mode, Emberborn ice burst, lock dot by mode (Powers, Kingdoms, 2026-12-15)
+- [ ] #3478 ] wheel: a "Press Tab" sign atop the wheel (Powers, Kingdoms, 2026-12-15)
+- [ ] #3477 interact key leaves fights alone (Powers, Kingdoms, Kitchen, 2026-12-15)
 - [ ] #3476 wind bar: hunger holds back less, and the bar says what holds it back (Powers, 2026-12-15)
 - [ ] #3475 the interact key's gold outline leaves your fight alone (Powers, Kingdoms, Kitchen, 2026-12-15)
+- [ ] #3474 creative opens every boxing style in the Within (Powers, 2026-12-15)
 - [ ] #3473 NPCs walk unless urgent, bell time, more talks, guard beats, fight ring spots, beds (Kingdoms, 2026-12-15)
 - [ ] #3472 the long and hanging guards wait a second on their line (Kitchen, 2026-12-15)
 - [ ] #3471 the long and hanging guards wait a second on their line (Powers, 2026-12-15)
@@ -76,11 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3384 The Reactor Implant goes in through the fitting menu (Powers, 2026-12-13)
 - [ ] #3383 drag held fast - a tap drags someone hogtied or netted who is still on their feet (Powers, Kingdoms, 2026-12-13)
 - [ ] #3381 interact key on right-click - a guard so one click doesn't do two things (Kitchen, 2026-12-13)
-- [ ] #3380 heritage wheel - a Heritage slice on the ] wheel; Thunderclap and Sunflare off the left hold (Powers, Kingdoms, 2026-12-13)
-- [ ] #3379 nanite suit and Rig - call each piece on by itself, standing, moving or falling (Powers, 2026-12-13)
-- [ ] #3378 power controls readout, top left, for every power (Powers, 2026-12-13)
-- [ ] #3376 limb thrusters - a new host's scout swarm can fly on its hands and feet (Powers, 2026-12-13)
-- …and 1436 older ones.
+- …and 1440 older ones.
 
 ## Health
 
