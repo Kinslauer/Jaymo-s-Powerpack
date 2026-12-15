@@ -1215,3 +1215,34 @@ Short dated lines from every agent report, newest last. Written by a local model
 - 2026-12-09 solar-day-8: The item moved to the Inbox or Done status.
 - 2026-12-09 sawpit-art: PR #3038 was merged into master.
 - 2026-12-09 sawpit-art: The task moved to Inbox/Done status.
+- 2026-12-15 acted-tongues: PR #3304 replaced all 40 villager sound clips with recreated reference WAVs.
+- 2026-12-15 acted-tongues: Kingdoms built and verified all 40 sound mappings and jar entries.
+- 2026-12-15 acted-tongues: No spoken directions were detected by transcription despite the new clips.
+- 2026-12-15 Captor conversations: Kingdoms build passed with packaged dialogue and checked act IDs.
+- 2026-12-15 Captor conversations: Captors gained prisoner questions and requests on hail and right click.
+- 2026-12-15 Captor conversations: The archer can be hailed without any in-game test.
+- 2026-12-15 claude-patron-books: Lore placement added to Lore.md as "The patrons' books".
+- 2026-12-15 claude-patron-books: PR #3305 was merged into master after a brief stall.
+- 2026-12-15 claude-patron-books: The H menu page was initially removed in favor of FaithMutters lines.
+- 2026-12-15 Camp raid formations: Kingdoms build shared waypoints, a siege line, and timed flanks for raid formations.
+- 2026-12-15 Camp raid formations: Temporary simulated movement checks passed while no live run occurred yet.
+- 2026-12-15 old-dead-repaint: Six sets were repainted with clean contrast and worn harness gear.
+- 2026-12-15 old-dead-repaint: All 341 game PNGs matched the jars and a second generation.
+- 2026-12-15 old-dead-repaint: Andy merges the build after PR checks and art audit passed.
+- 2026-12-15 otherworld-12c-savage-more: PR #2827 was merged into master.
+- 2026-12-15 otherworld-12c-savage-more: The task was moved to Agents/Done.
+- 2026-12-15 Otherworld 8b, more Mage schools: PR #2828 was merged into master.
+- 2026-12-15 Otherworld 8b, more Mage schools: The task moved to the Agents/Done folder.
+- 2026-12-15 server-crash-2026-12-08-0825: Status changed from in-review to done.
+- 2026-12-15 server-crash-2026-12-08-0825: No other facts were added to the log.
+- 2026-12-15 start-deck-crash-watchdog-2026-12-08: Status changed from in-review to done.
+- 2026-12-15 start-deck-crash-watchdog-2026-12-08: No other facts were added to the note.
+- 2026-12-15 old-dead-repaint: Andy picked look A with clean contrast and all six sets on the pick page.
+- 2026-12-15 old-dead-repaint: The code fix targets gen_old_dead.py to replace speckle with clustered stains and top-lit ramps.
+- 2026-12-15 old-dead-repaint: PR #3302 merged into master with a change note and no version bump.
+- 2026-12-15 server-crash-2026-12-08-0825: The WallBang ConcurrentModificationException was fixed in PR #2952.
+- 2026-12-15 server-crash-2026-12-08-0825: Bangs now run after the walk in Powers and Kitchen's copy.
+- 2026-12-15 server-crash-2026-12-08-0825: Status is marked as done with nothing left to review.
+- 2026-12-15 start-deck-crash-watchdog-2026-12-08: Watchdog enabled and active after finishing the operational task.
+- 2026-12-15 start-deck-crash-watchdog-2026-12-08: No PR was required for the review.
+- 2026-12-15 start-deck-crash-watchdog-2026-12-08: Done line added at 8:28 AM with no GAVE UP.
