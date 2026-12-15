@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** A creature hit in the legs is drawn crawling (see CrawlPose); a corpse with its eyes shut (see ClosedEyes), skinned or gutted (see Dressed); a mob without the parts a blade took (see Severed). */
 @Mixin(LivingEntityRenderer.class)
@@ -51,6 +52,29 @@ abstract class LivingEntityRendererMixin {
 		com.jaymoskitchen.client.corpse.SnowMeltPose.squash(state, poseStack);
 		com.jaymoskitchen.client.corpse.ReanimatePose.rotate(state, poseStack);
 		com.jaymoskitchen.client.ragdoll.RisePose.rotate(state.getData(com.jaymoskitchen.client.ragdoll.RisePose.KEY), poseStack, bodyRot);
+	}
+
+	/**
+	 * A limp mob is drawn where its ragdoll is (LimpMobs), which can be a block or two from its own box, above all while
+	 * it hangs from a grab's hands. Culled by its box alone, it went from view whenever the box left the screen though
+	 * the body was in front of you (Andy, Vanilla+ clip 2026-12-12 01-31-20: a grabbed husk gone for a third of a second
+	 * in first person while its box sat off to the right). Culled by the box and the body together.
+	 */
+	@Inject(method = "getBoundingBoxForCulling(Lnet/minecraft/world/entity/LivingEntity;F)Lnet/minecraft/world/phys/AABB;",
+		at = @At("RETURN"), cancellable = true)
+	private void jaymoskitchen$limpCulling(LivingEntity entity, float partialTicks, CallbackInfoReturnable<net.minecraft.world.phys.AABB> cir) {
+		if (entity instanceof net.minecraft.world.entity.player.Player || !com.jaymoskitchen.ragdoll.MobRagdolls.isLimp(entity)) {
+			return;
+		}
+		com.jaymoskitchen.client.ragdoll.ClientRagdolls.Track track = com.jaymoskitchen.client.ragdoll.ClientRagdolls.get(entity.getId());
+		if (track == null) {
+			return;
+		}
+		double[] b = track.bounds();
+		if (!(b[0] <= b[3] && b[1] <= b[4] && b[2] <= b[5]) || !Double.isFinite(b[0] + b[1] + b[2] + b[3] + b[4] + b[5])) {
+			return;
+		}
+		cir.setReturnValue(cir.getReturnValue().minmax(new net.minecraft.world.phys.AABB(b[0], b[1], b[2], b[3], b[4], b[5])));
 	}
 
 	@ModifyVariable(method = "getRenderType", at = @At("STORE"), ordinal = 0)
