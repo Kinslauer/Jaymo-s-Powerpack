@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "jaymoskingdoms:block/starlight/dimslag"
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/dimslag",
+        "y": 270
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/dimslag",
+        "y": 180
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/dimslag",
+        "y": 90
+      }
+    ]
+  }
+}

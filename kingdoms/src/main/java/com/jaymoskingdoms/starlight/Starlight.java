@@ -65,6 +65,14 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.block.AmethystClusterBlock;
+import net.minecraft.world.level.block.CarpetBlock;
+import net.minecraft.world.level.block.CarvedPumpkinBlock;
+import net.minecraft.world.level.block.GlowLichenBlock;
+import net.minecraft.world.level.block.SlimeBlock;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 
 /**
  * Eternal Starlight by LeoMinecraftModding (MIT; see {@code licenses/eternal-starlight/LICENSE}), rewritten on 26.3: a
@@ -83,6 +91,9 @@ import net.minecraft.world.level.material.PushReaction;
  * <li>Its stone families (grimstone, voidstone, nebulaite, eternal and haze ice) and ores (starcore, deepsilver, malarite,
  * saltpeter, redstone, glacite), and the permafrost: the Permafrost Forest, the Permafrost Peaks and the Icy Sea, on eternal
  * ice, with ice spikes, glacite shafts and ashen snow in their caves ({@link StarlightFeatures}).</li>
+ * <li>The Crystallized Desert of twilight sand, with its dead lunar trees, red and blue starlight crystal spires, desert
+ * flowers and lunaris cacti, and its crystal caves; and the Glimmer Scrubland's groves of coloured lunar trees and its
+ * mossy monoliths.</li>
  * <li>The way in: the Starlight Portal ({@link StarlightPortalBlock}) and the Orb of Prophecy that lights it
  * ({@link OrbOfProphecyItem}).</li>
  * </ul>
@@ -117,10 +128,16 @@ public final class Starlight {
 	public static Block DUSTED_GRAVEL, MOSSY_DUSTED_GRAVEL, GLOWING_MOSSY_DUSTED_GRAVEL, DUSTED_BRICKS;
 	public static Block GLOWING_GRIMSTONE, GLOWING_VOIDSTONE, NEBULAITE, ETERNAL_ICE, THIN_ETERNAL_ICE, HAZE_ICE, ASHEN_SNOW, GLACITE;
 	public static Block STARCORE_BLOCK, BLAZING_STARCORE_BLOCK, STARCORE_LIGHT;
+	public static Block CRYSTALLIZED_SAND, DIMSLAG, DEAD_LUNAR_LOG, RED_CRYSTALLIZED_LUNAR_LOG, BLUE_CRYSTALLIZED_LUNAR_LOG;
+	public static Block RED_STARLIGHT_CRYSTAL_BLOCK, BLUE_STARLIGHT_CRYSTAL_BLOCK, RED_STARLIGHT_CRYSTAL_CLUSTER, BLUE_STARLIGHT_CRYSTAL_CLUSTER;
+	public static Block BLOOMING_RED_STARLIGHT_CRYSTAL_CLUSTER, BLOOMING_BLUE_STARLIGHT_CRYSTAL_CLUSTER, RED_CRYSTAL_MOSS_CARPET, BLUE_CRYSTAL_MOSS_CARPET;
+	public static Block RED_CRYSTALFLEUR, BLUE_CRYSTALFLEUR, RED_CRYSTALFLEUR_VINE, BLUE_CRYSTALFLEUR_VINE, LUNARIS_CACTUS, CARVED_LUNARIS_CACTUS_FRUIT;
 	public static Block STARLIGHT_PORTAL;
 	public static Block MOONLIGHT_BUSH;
 	public static Item ORB_OF_PROPHECY, BLUE_STARLIGHT_CRYSTAL_SHARD, DUSTED_SHARD, LUNAR_BERRIES;
 	/** The ores' yields: materials only (the tools and armour made of them belong to Powers). */
+	/** The desert's: the red crystal's shard, and the lunaris cactus's fruit and the gel cooked from it. */
+	public static Item RED_STARLIGHT_CRYSTAL_SHARD, LUNARIS_CACTUS_FRUIT, LUNARIS_CACTUS_GEL;
 	public static Item STARCORE, RAW_DEEPSILVER, DEEPSILVER_INGOT, DEEPSILVER_NUGGET, MALARITE, SALTPETER_POWDER, GLACITE_SHARD;
 	/** The falling dust's colour of twilight sand and dusted gravel (upstream's). */
 	static final int TWILIGHT_SAND_DUST = 0x907E9B, DUSTED_GRAVEL_DUST = 0x53415E;
@@ -140,6 +157,16 @@ public final class Starlight {
 	static final float MALARITE_HARDNESS = 2.0F;
 	/** Outline height of the taller bushes and grasses, in pixels, as upstream. */
 	static final int BUSH_HEIGHT = 13;
+	/** The desert's: dimslag's falling dust, how hard the dead lunar logs are, the crystals' light and how hard they are, the
+	 * crystal clusters' size (height and inset, in pixels), the glimmerfly bush's light and the cactus fruit and gel as food,
+	 * all as upstream. */
+	static final int DIMSLAG_DUST = 0x514C5D, DESERT_BUSH_HEIGHT = 10, CRYSTAL_GRASS_HEIGHT = 8;
+	static final float DEAD_LOG_HARDNESS = 4.0F, CRYSTAL_HARDNESS = 1.5F, CLUSTER_HEIGHT = 5.0F, CLUSTER_INSET = 3.0F, MOSS_HARDNESS = 0.1F;
+	static final int CRYSTAL_LIGHT = 10, LANTERN_LIGHT = 15, GLIMMERFLY_LIGHT = 10;
+	static final int FRUIT_NUTRITION = 4, GEL_NUTRITION = 3, FRUIT_GLOW_TICKS = 600, FRUIT_POISON_TICKS = 200;
+	static final float FRUIT_SATURATION = 0.1F, FRUIT_EFFECT_CHANCE = 0.8F;
+	/** How long a desert flower's suspicious stew lasts, in seconds (the crystalfleurs' and the amethysias'), as upstream. */
+	static final float CRYSTALFLEUR_STEW = 10.0F, AMETHYSIA_STEW = 4.0F;
 
 	private static final List<Item> BUILDING = new ArrayList<>(), NATURE = new ArrayList<>();
 	/** What an axe strips each log and wood to. */
@@ -196,6 +223,7 @@ public final class Starlight {
 
 		stones();
 		ores();
+		desert();
 
 		// the ground plants: sprouts, grasses and bushes (the glowing ones light up), tall grasses, flowers and buds
 		plant("night_sprouts", StarlightPlantBlock.LOW, Blocks.NETHER_SPROUTS, MapColor.COLOR_BLUE, 0);
@@ -236,7 +264,8 @@ public final class Starlight {
 			.saturationModifier(BERRY_SATURATION).build())), NATURE);
 		for (String potted : List.of("crescent_grass", "glowing_crescent_grass", "parasol_grass", "glowing_parasol_grass", "gladespike",
 			"vividstalk", "pink_rose", "starlight_torchflower", "whisperbloom", "starlight_flower", "conebloom", "withered_starlight_flower",
-			"aureate_flower", "lunar_sapling", "northland_sapling", "scarlet_sapling")) {
+			"aureate_flower", "lunar_sapling", "northland_sapling", "scarlet_sapling", "dead_lunar_bush", "desert_amethysia",
+			"withered_desert_amethysia", "sunset_thornbloom", "red_crystalfleur", "blue_crystalfleur")) {
 			Block plant = BuiltInRegistries.BLOCK.getValue(JaymosKingdoms.id(potted));
 			Registry.register(BuiltInRegistries.BLOCK, key("potted_" + potted), new FlowerPotBlock(plant,
 				BlockBehaviour.Properties.ofFullCopy(Blocks.POTTED_POPPY).setId(key("potted_" + potted))));
@@ -376,6 +405,98 @@ public final class Starlight {
 	}
 
 	/** An ore like {@code like} (its hardness and tool), with upstream's experience and light; ice ores sound of glass. */
+	/**
+	 * The Crystallized Desert's and the crystal caves' blocks: crystallized sand and dimslag, the dead lunar tree's logs, the red
+	 * and blue starlight crystals (blocks, clusters, lanterns), crystal moss and its carpets, the crystalfleurs and their
+	 * vines, the desert's plants, and the lunaris cactus with its fruit and gel.
+	 */
+	private static void desert() {
+		CRYSTALLIZED_SAND = block("crystallized_sand", Block::new, copy(Blocks.SAND, MapColor.COLOR_PURPLE), NATURE);
+		DIMSLAG = block("dimslag", p -> new SandBlock(new ColorRGBA(DIMSLAG_DUST), p), copy(Blocks.GRAVEL, MapColor.COLOR_GRAY), NATURE);
+		DEAD_LUNAR_LOG = block("dead_lunar_log", RotatedPillarBlock::new, copy(Blocks.OAK_LOG, MapColor.COLOR_BLACK).strength(DEAD_LOG_HARDNESS), NATURE);
+		RED_CRYSTALLIZED_LUNAR_LOG = block("red_crystallized_lunar_log", RotatedPillarBlock::new,
+			copy(Blocks.OAK_LOG, MapColor.COLOR_BLACK).strength(DEAD_LOG_HARDNESS), NATURE);
+		BLUE_CRYSTALLIZED_LUNAR_LOG = block("blue_crystallized_lunar_log", RotatedPillarBlock::new,
+			copy(Blocks.OAK_LOG, MapColor.COLOR_BLACK).strength(DEAD_LOG_HARDNESS), NATURE);
+		LOGS.addAll(List.of(DEAD_LUNAR_LOG, RED_CRYSTALLIZED_LUNAR_LOG, BLUE_CRYSTALLIZED_LUNAR_LOG));
+
+		RED_STARLIGHT_CRYSTAL_BLOCK = block("red_starlight_crystal_block", Block::new, crystal(MapColor.COLOR_RED, CRYSTAL_LIGHT), BUILDING);
+		BLUE_STARLIGHT_CRYSTAL_BLOCK = block("blue_starlight_crystal_block", Block::new, crystal(MapColor.COLOR_BLUE, CRYSTAL_LIGHT), BUILDING);
+		RED_STARLIGHT_CRYSTAL_CLUSTER = block("red_starlight_crystal_cluster", p -> new AmethystClusterBlock(CLUSTER_HEIGHT, CLUSTER_INSET, p),
+			crystal(MapColor.COLOR_RED, CRYSTAL_LIGHT).noOcclusion(), NATURE);
+		BLUE_STARLIGHT_CRYSTAL_CLUSTER = block("blue_starlight_crystal_cluster", p -> new AmethystClusterBlock(CLUSTER_HEIGHT, CLUSTER_INSET, p),
+			crystal(MapColor.COLOR_BLUE, CRYSTAL_LIGHT).noOcclusion(), NATURE);
+		BLOOMING_RED_STARLIGHT_CRYSTAL_CLUSTER = block("blooming_red_starlight_crystal_cluster",
+			p -> new AmethystClusterBlock(CLUSTER_HEIGHT, CLUSTER_INSET, p), crystal(MapColor.COLOR_RED, CRYSTAL_LIGHT).noOcclusion(), NATURE);
+		BLOOMING_BLUE_STARLIGHT_CRYSTAL_CLUSTER = block("blooming_blue_starlight_crystal_cluster",
+			p -> new AmethystClusterBlock(CLUSTER_HEIGHT, CLUSTER_INSET, p), crystal(MapColor.COLOR_BLUE, CRYSTAL_LIGHT).noOcclusion(), NATURE);
+		block("red_starlight_crystal_lantern", Block::new, crystal(MapColor.COLOR_RED, LANTERN_LIGHT), BUILDING);
+		block("blue_starlight_crystal_lantern", Block::new, crystal(MapColor.COLOR_BLUE, LANTERN_LIGHT), BUILDING);
+		RED_STARLIGHT_CRYSTAL_SHARD = item("red_starlight_crystal_shard", Item::new, BUILDING);
+
+		// (upstream's crystal moss spreads a patch of itself under bone meal and drips falling moss; here it is plain moss)
+		block("red_crystal_moss_block", Block::new, moss(MapColor.COLOR_RED, SoundType.MOSS, 0), NATURE);
+		block("blue_crystal_moss_block", Block::new, moss(MapColor.COLOR_BLUE, SoundType.MOSS, 0), NATURE);
+		RED_CRYSTAL_MOSS_CARPET = block("red_crystal_moss_carpet", CarpetBlock::new, moss(MapColor.COLOR_RED, SoundType.MOSS_CARPET, CRYSTAL_LIGHT), NATURE);
+		BLUE_CRYSTAL_MOSS_CARPET = block("blue_crystal_moss_carpet", CarpetBlock::new, moss(MapColor.COLOR_BLUE, SoundType.MOSS_CARPET, CRYSTAL_LIGHT),
+			NATURE);
+
+		// (the crystalfleurs' and amethysias' stew gives Crystal Infection upstream, an effect that is Powers'; here poison)
+		RED_CRYSTALFLEUR = block("red_crystalfleur", p -> new DesertFlowerBlock(MobEffects.POISON, CRYSTALFLEUR_STEW, p),
+			BlockBehaviour.Properties.ofFullCopy(Blocks.POPPY).mapColor(MapColor.COLOR_RED), NATURE);
+		BLUE_CRYSTALFLEUR = block("blue_crystalfleur", p -> new DesertFlowerBlock(MobEffects.POISON, CRYSTALFLEUR_STEW, p),
+			BlockBehaviour.Properties.ofFullCopy(Blocks.POPPY).mapColor(MapColor.COLOR_BLUE), NATURE);
+		RED_CRYSTALFLEUR_VINE = block("red_crystalfleur_vine", GlowLichenBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.GLOW_LICHEN)
+			.mapColor(MapColor.COLOR_RED).lightLevel(state -> 0), NATURE);
+		BLUE_CRYSTALFLEUR_VINE = block("blue_crystalfleur_vine", GlowLichenBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.GLOW_LICHEN)
+			.mapColor(MapColor.COLOR_BLUE).lightLevel(state -> 0), NATURE);
+		block("desert_amethysia", p -> new DesertFlowerBlock(MobEffects.POISON, AMETHYSIA_STEW, p),
+			BlockBehaviour.Properties.ofFullCopy(Blocks.POPPY).mapColor(MapColor.COLOR_PURPLE), NATURE);
+		block("withered_desert_amethysia", p -> new DesertFlowerBlock(MobEffects.POISON, AMETHYSIA_STEW, p),
+			BlockBehaviour.Properties.ofFullCopy(Blocks.POPPY).mapColor(MapColor.COLOR_PURPLE), NATURE);
+		block("dead_lunar_bush", p -> new StarlightPlantBlock(BUSH_HEIGHT, true, p), BlockBehaviour.Properties.ofFullCopy(Blocks.DEAD_BUSH), NATURE);
+		block("sunset_thornbloom", p -> new StarlightPlantBlock(DESERT_BUSH_HEIGHT, true, p), BlockBehaviour.Properties.ofFullCopy(Blocks.DEAD_BUSH)
+			.mapColor(MapColor.COLOR_ORANGE), NATURE);
+		block("amethysia_grass", p -> new StarlightPlantBlock(DESERT_BUSH_HEIGHT, true, p), BlockBehaviour.Properties.ofFullCopy(Blocks.FERN)
+			.mapColor(MapColor.COLOR_PURPLE), NATURE);
+		block("crystallized_lunar_grass", p -> new StarlightPlantBlock(CRYSTAL_GRASS_HEIGHT, true, p), BlockBehaviour.Properties.ofFullCopy(Blocks.SHORT_GRASS)
+			.mapColor(MapColor.COLOR_RED), NATURE);
+		block("red_crystal_roots", p -> new StarlightPlantBlock(StarlightPlantBlock.LOW, true, p), BlockBehaviour.Properties.ofFullCopy(Blocks.SHORT_GRASS)
+			.mapColor(MapColor.COLOR_RED), NATURE);
+		block("blue_crystal_roots", p -> new StarlightPlantBlock(StarlightPlantBlock.LOW, true, p), BlockBehaviour.Properties.ofFullCopy(Blocks.SHORT_GRASS)
+			.mapColor(MapColor.COLOR_BLUE), NATURE);
+		block("twilvewyrm_herb", StoneTallPlantBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.LARGE_FERN).mapColor(MapColor.COLOR_BLUE),
+			NATURE, DoubleHighBlockItem::new);
+		block("stellafly_bush", StoneTallPlantBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.LARGE_FERN).mapColor(MapColor.COLOR_BLUE),
+			NATURE, DoubleHighBlockItem::new);
+		block("glimmerfly_bush", StoneTallPlantBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.LARGE_FERN).mapColor(MapColor.COLOR_RED)
+			.lightLevel(state -> GLIMMERFLY_LIGHT), NATURE, DoubleHighBlockItem::new);
+
+		// the lunaris cactus; shears carve its fruit in place (a carved fruit and its lantern stand as carved pumpkins do)
+		LUNARIS_CACTUS = block("lunaris_cactus", LunarisCactusBlock::new, copy(Blocks.CACTUS, MapColor.COLOR_PURPLE), NATURE);
+		block("lunaris_cactus_gel_block", SlimeBlock::new, copy(Blocks.SLIME_BLOCK, MapColor.COLOR_PURPLE), BUILDING);
+		CARVED_LUNARIS_CACTUS_FRUIT = block("carved_lunaris_cactus_fruit", CarvedPumpkinBlock::new, copy(Blocks.CARVED_PUMPKIN, MapColor.COLOR_PURPLE),
+			NATURE);
+		block("lunaris_cactus_fruit_lantern", CarvedPumpkinBlock::new, copy(Blocks.JACK_O_LANTERN, MapColor.COLOR_PURPLE), BUILDING);
+		LUNARIS_CACTUS_FRUIT = item("lunaris_cactus_fruit", p -> new Item(p.food(new FoodProperties.Builder().nutrition(FRUIT_NUTRITION)
+			.saturationModifier(FRUIT_SATURATION).build(), Consumables.defaultFood()
+			.onConsume(new ApplyStatusEffectsConsumeEffect(List.of(new MobEffectInstance(MobEffects.GLOWING, FRUIT_GLOW_TICKS, 0)), FRUIT_EFFECT_CHANCE))
+			.onConsume(new ApplyStatusEffectsConsumeEffect(List.of(new MobEffectInstance(MobEffects.POISON, FRUIT_POISON_TICKS, 0)), FRUIT_EFFECT_CHANCE))
+			.build())), NATURE);
+		LUNARIS_CACTUS_GEL = item("lunaris_cactus_gel", p -> new Item(p.food(new FoodProperties.Builder().nutrition(GEL_NUTRITION)
+			.saturationModifier(FRUIT_SATURATION).alwaysEdible().build())), NATURE);
+	}
+
+	private static BlockBehaviour.Properties crystal(MapColor color, int light) {
+		return BlockBehaviour.Properties.of().mapColor(color).strength(CRYSTAL_HARDNESS).requiresCorrectToolForDrops().lightLevel(state -> light)
+			.sound(SoundType.AMETHYST);
+	}
+
+	private static BlockBehaviour.Properties moss(MapColor color, SoundType sound, int light) {
+		return BlockBehaviour.Properties.of().mapColor(color).strength(MOSS_HARDNESS).sound(sound).pushReaction(PushReaction.DESTROY)
+			.lightLevel(state -> light);
+	}
+
 	private static Block ore(String name, Block like, MapColor color, int xpMin, int xpMax, int light) {
 		BlockBehaviour.Properties p = copy(like, color).lightLevel(state -> light);
 		if (color == MapColor.ICE) {

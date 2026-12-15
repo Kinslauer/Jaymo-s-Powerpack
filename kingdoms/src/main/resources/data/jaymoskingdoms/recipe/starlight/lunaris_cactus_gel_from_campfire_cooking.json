@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": "jaymoskingdoms:lunaris_cactus_fruit",
+  "experience": 0.35,
+  "cookingtime": 600,
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:lunaris_cactus_gel"
+  }
+}

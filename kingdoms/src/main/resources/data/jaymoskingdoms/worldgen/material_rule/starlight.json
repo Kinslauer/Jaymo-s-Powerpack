@@ -52,7 +52,8 @@
                           "if_true": {
                             "type": "minecraft:biome",
                             "biome_is": [
-                              "jaymoskingdoms:warm_shore"
+                              "jaymoskingdoms:warm_shore",
+                              "jaymoskingdoms:crystallized_desert"
                             ]
                           },
                           "then_run": {
@@ -72,7 +73,8 @@
                     "if_true": {
                       "type": "minecraft:biome",
                       "biome_is": [
-                        "jaymoskingdoms:warm_shore"
+                        "jaymoskingdoms:warm_shore",
+                        "jaymoskingdoms:crystallized_desert"
                       ]
                     },
                     "then_run": {
@@ -98,7 +100,8 @@
                     "if_true": {
                       "type": "minecraft:biome",
                       "biome_is": [
-                        "jaymoskingdoms:warm_shore"
+                        "jaymoskingdoms:warm_shore",
+                        "jaymoskingdoms:crystallized_desert"
                       ]
                     },
                     "then_run": {
@@ -125,6 +128,23 @@
                     "result_state": "jaymoskingdoms:nightfall_dirt"
                   }
                 ]
+              }
+            },
+            {
+              "type": "minecraft:condition",
+              "if_true": "minecraft:very_deep_under_floor",
+              "then_run": {
+                "type": "minecraft:condition",
+                "if_true": {
+                  "type": "minecraft:biome",
+                  "biome_is": [
+                    "jaymoskingdoms:crystallized_desert"
+                  ]
+                },
+                "then_run": {
+                  "type": "minecraft:block",
+                  "result_state": "jaymoskingdoms:twilight_sandstone"
+                }
               }
             }
           ]

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "jaymoskingdoms:block/starlight/blue_crystal_moss_block"
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/blue_crystal_moss_block_mirrored"
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/blue_crystal_moss_block",
+        "y": 180
+      },
+      {
+        "model": "jaymoskingdoms:block/starlight/blue_crystal_moss_block_mirrored",
+        "y": 180
+      }
+    ]
+  }
+}

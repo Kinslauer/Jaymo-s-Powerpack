@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "jaymoskingdoms:block/starlight/lunaris_cactus_fruit_bottom",
+    "front": "jaymoskingdoms:block/starlight/carved_lunaris_cactus_fruit",
+    "side": "jaymoskingdoms:block/starlight/lunaris_cactus_fruit",
+    "top": "jaymoskingdoms:block/starlight/lunaris_cactus_fruit_top"
+  }
+}

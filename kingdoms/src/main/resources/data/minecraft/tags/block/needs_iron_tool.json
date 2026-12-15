@@ -18,6 +18,14 @@
     "jaymoskingdoms:eternal_ice_redstone_ore",
     "jaymoskingdoms:haze_ice_redstone_ore",
     "jaymoskingdoms:grimstone_malarite_ore",
-    "jaymoskingdoms:voidstone_malarite_ore"
+    "jaymoskingdoms:voidstone_malarite_ore",
+    "jaymoskingdoms:red_starlight_crystal_block",
+    "jaymoskingdoms:blue_starlight_crystal_block",
+    "jaymoskingdoms:red_starlight_crystal_lantern",
+    "jaymoskingdoms:blue_starlight_crystal_lantern",
+    "jaymoskingdoms:red_starlight_crystal_cluster",
+    "jaymoskingdoms:blooming_red_starlight_crystal_cluster",
+    "jaymoskingdoms:blue_starlight_crystal_cluster",
+    "jaymoskingdoms:blooming_blue_starlight_crystal_cluster"
   ]
 }
