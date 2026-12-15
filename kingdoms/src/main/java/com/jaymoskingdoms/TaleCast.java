@@ -1405,6 +1405,7 @@ final class TaleCast {
 	/** {@code who} stands and faces {@code player} while they talk. */
 	static void hold(LivingEntity who, ServerPlayer player) {
 		if (who instanceof Mob mob && player.level().getServer() != null) {
+			Trespass.receive(player, mob);
 			HELD.put(mob, new Hold(player, player.level().getServer().getTickCount() + HOLD_TICKS));
 		}
 	}
