@@ -203,13 +203,17 @@ public final class WildShapes {
 		if (form.equals(FOX)) {
 			modifier(player, Attributes.SCALE, SMALL_ID, FOX_SCALE, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		}
-		double size = (form.equals(TREANT) ? TREANT_SIZE : form.equals(ELEMENTAL) ? ELEMENTAL_SIZE : 0.0) + (has(player, PACK) ? PACK_SCALE : 0.0);
+		double size = sizeBonus(form, has(player, PACK));
 		if (size > 0.0) {
 			modifier(beast, Attributes.SCALE, LEADER_ID, size, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
 		}
 		if (has(player, MOON)) {
 			player.heal(MOON_HEAL);
 		}
+	}
+
+	public static double sizeBonus(String form, boolean leader) {
+		return (form.equals(TREANT) ? TREANT_SIZE : form.equals(ELEMENTAL) ? ELEMENTAL_SIZE : 0.0) + (leader ? PACK_SCALE : 0.0);
 	}
 
 	/** The shape is shed: the fox's size given back. */
@@ -230,7 +234,7 @@ public final class WildShapes {
 	}
 
 	/** The tree's own shapes' strengths, put on for a moment more (as {@link Druids}' are). */
-	static void buffs(ServerPlayer player, String form) {
+	static void buffs(LivingEntity player, String form) {
 		switch (form) {
 			case FOX -> {
 				player.addEffect(new MobEffectInstance(MobEffects.SPEED, 60, 0, true, false, false));
@@ -258,7 +262,7 @@ public final class WildShapes {
 	}
 
 	/** Open ground: the sky over them. */
-	private static boolean open(ServerPlayer player) {
+	private static boolean open(LivingEntity player) {
 		return player.level().canSeeSky(player.blockPosition().above());
 	}
 
@@ -289,17 +293,20 @@ public final class WildShapes {
 			return true;
 		}
 		BARKED.put(player.getUUID(), player.level().getGameTime() + BARK_TICKS);
-		modifier(player, Attributes.ARMOR, BARK_ARMOUR_ID, BARK_ARMOUR, AttributeModifier.Operation.ADD_VALUE);
-		modifier(player, Attributes.ARMOR_TOUGHNESS, BARK_TOUGH_ID, BARK_TOUGH, AttributeModifier.Operation.ADD_VALUE);
-		modifier(player, Attributes.MOVEMENT_SPEED, BARK_SLOW_ID, BARK_SLOW, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
-		ServerLevel level = player.level();
-		level.sendParticles(ParticleTypes.COMPOSTER, player.getX(), player.getY(0.5), player.getZ(), 20, 0.4, 0.6, 0.4, 0.02);
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 1.0F, 0.7F);
+		bark(player.level(), player);
 		player.sendOverlayMessage(Component.translatable("message.jaymoskingdoms.druid.bark"));
 		return true;
 	}
 
-	private static void unbark(ServerPlayer player) {
+	static void bark(ServerLevel level, LivingEntity player) {
+		modifier(player, Attributes.ARMOR, BARK_ARMOUR_ID, BARK_ARMOUR, AttributeModifier.Operation.ADD_VALUE);
+		modifier(player, Attributes.ARMOR_TOUGHNESS, BARK_TOUGH_ID, BARK_TOUGH, AttributeModifier.Operation.ADD_VALUE);
+		modifier(player, Attributes.MOVEMENT_SPEED, BARK_SLOW_ID, BARK_SLOW, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+		level.sendParticles(ParticleTypes.COMPOSTER, player.getX(), player.getY(0.5), player.getZ(), 20, 0.4, 0.6, 0.4, 0.02);
+		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOD_PLACE, SoundSource.PLAYERS, 1.0F, 0.7F);
+	}
+
+	static void unbark(LivingEntity player) {
 		for (var e : List.of(Map.entry(Attributes.ARMOR, BARK_ARMOUR_ID), Map.entry(Attributes.ARMOR_TOUGHNESS, BARK_TOUGH_ID),
 			Map.entry(Attributes.MOVEMENT_SPEED, BARK_SLOW_ID))) {
 			AttributeInstance a = player.getAttribute(e.getKey());
