@@ -53,9 +53,7 @@ import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -85,9 +83,9 @@ import org.jspecify.annotations.Nullable;
  * takes you into the realm they are in.</li>
  * <li><b>The door</b> on the Lookout still works: it leads into your own realm, and its twin in your realm leads back to the
  * Lookout (or to your body, if you came by meditating).</li>
- * <li>In each realm stands a <b>weapon rack</b> ({@link #rack}, a plain placeholder for the editor to come) and there is room
- * three pale pads for training dummies ({@link #dummySpot}): use one empty-handed and a dummy stands up on it
- * ({@link WithinDummies}).</li>
+ * <li>In each realm stands a <b>weapon rack</b> ({@link #rack}, {@link WithinRack}): use it to set your strings, stance
+ * ability and executions in the editor ({@link WithinEditor}), the only place they're set. Across the floor are three pale
+ * pads for training dummies ({@link #dummySpot}): use one empty-handed and a dummy stands up on it ({@link WithinDummies}).</li>
  * </ul>
  * Everything kept on the player is in the pack's namespace, so reincarnation (Mortality.wipe) clears it.
  */
@@ -182,6 +180,8 @@ public final class Within {
 	public static void init() {
 		// first, so a dummy's blow stops you short before being struck down here wakes you in your body
 		WithinDummies.init();
+		WithinRack.init();
+		WithinEditor.init();
 		PayloadTypeRegistry.serverboundPlay().register(Ask.TYPE, Ask.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Ask.TYPE, (payload, ctx) -> ask(ctx.player(), payload.what()));
 		ServerTickEvents.END_SERVER_TICK.register(Within::tick);
@@ -358,16 +358,9 @@ public final class Within {
 			set(within, c.offset(-3, 0, -3), Blocks.LANTERN.defaultBlockState());
 			set(within, c.offset(3, 0, -3), Blocks.WATER_CAULDRON.defaultBlockState());
 		}
-		BlockPos rack = rack(realm);
-		if (!within.getBlockState(rack.above(2)).is(Blocks.DARK_OAK_SLAB)) {
-			// a plain rack of dark wood (a stand-in itself, till the editor gives it its use): two posts, a rail and a shelf
-			for (int dz = -1; dz <= 1; dz++) {
-				BlockPos foot = rack.offset(0, 0, dz);
-				boolean post = dz != 0;
-				set(within, foot, post ? Blocks.DARK_OAK_FENCE.defaultBlockState() : Blocks.DARK_OAK_TRAPDOOR.defaultBlockState());
-				set(within, foot.above(), post ? Blocks.DARK_OAK_FENCE.defaultBlockState() : Blocks.AIR.defaultBlockState());
-				set(within, foot.above(2), Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM));
-			}
+		if (!WithinRack.built(within, realm)) {
+			// the weapon rack, where strings are set (an old realm's plain placeholder rack makes way for it)
+			WithinRack.build(within, realm);
 		}
 		WithinDummies.build(within, realm);
 	}
@@ -388,6 +381,10 @@ public final class Within {
 			player.stopRiding();
 		}
 		player.teleportTo(within, at.x, at.y, at.z, Set.of(), player.getYRot(), player.getXRot(), true);
+		if (!visitor) {
+			// the rack shows what its owner can set (a sparring guest's own go up when they use it)
+			WithinRack.fill(within, realm, player);
+		}
 		return at;
 	}
 

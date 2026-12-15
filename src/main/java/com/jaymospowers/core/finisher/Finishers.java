@@ -15,6 +15,7 @@ import com.jaymospowers.power.darktide.DarktideStatus;
 import io.netty.buffer.ByteBuf;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -1604,30 +1605,38 @@ public final class Finishers {
 	}
 
 	/**
-	 * Which standing finisher {@code player}'s hand makes, at random from its pool: a blade's (Through the Guard,
-	 * Collarbone, Back and Across, Knee and Hilt), anything else that finishes (Brought Down, Knee and Hilt), bare hands
-	 * (Knee and Hilt). Null if nothing in hand finishes anyone (a torch, a loaf).
+	 * Which standing finisher {@code player}'s hand makes: the one they picked for this kind of weapon in the Within
+	 * ({@link ExecutionPicks}), else one at random from its pool ({@link #standingPool}). Null if nothing in hand finishes
+	 * anyone (a torch, a loaf).
 	 */
 	static @Nullable Kind standingKind(ServerLevel level, Player player) {
 		ItemStack stack = player.getMainHandItem();
-		if (stack.isEmpty()) {
-			return Kind.B_KNEE;
-		}
-		Kind move = move(player, stack);
-		if (move == null) {
+		List<Kind> pool = standingPool(stack);
+		if (pool.isEmpty()) {
 			return null;
 		}
-		var random = level.getRandom();
-		return switch (kind(stack)) {
-			case SWORD, GREATSWORD, DAGGER, AXE, SPEAR, POLEARM -> switch (random.nextInt(4)) {
-				case 0 -> Kind.B_THRUST;
-				case 1 -> Kind.B_CLEAVE;
-				case 2 -> Kind.B_CROSS;
-				default -> Kind.B_KNEE;
-			};
-			case BLUNT, STAFF, FLAIL -> random.nextBoolean() ? Kind.B_SKULL : Kind.B_KNEE;
-			default -> sword(stack) || stack.is(ItemTags.AXES) ? (random.nextBoolean() ? Kind.B_CLEAVE : Kind.B_THRUST)
-				: Kind.B_KNEE;
+		Kind picked = ExecutionPicks.picked(player, ExecutionPicks.BROKEN, stack);
+		return picked != null && pool.contains(picked) ? picked : pool.get(level.getRandom().nextInt(pool.size()));
+	}
+
+	/**
+	 * The standing finishers a hand holding {@code stack} can make: a blade's (Through the Guard, Collarbone, Back and
+	 * Across, Knee and Hilt), anything blunt's (Brought Down, Knee and Hilt), another sword or axe's (Collarbone, Through
+	 * the Guard), bare hands' and anything else that finishes (Knee and Hilt). Empty if nothing in hand finishes anyone.
+	 * Either side (the Within's editor lists them).
+	 */
+	public static List<Kind> standingPool(ItemStack stack) {
+		if (stack.isEmpty()) {
+			return List.of(Kind.B_KNEE);
+		}
+		Kind kind = kind(stack);
+		if (kind == Kind.FIST && !stack.isDamageableItem()) {
+			return List.of();
+		}
+		return switch (kind) {
+			case SWORD, GREATSWORD, DAGGER, AXE, SPEAR, POLEARM -> List.of(Kind.B_THRUST, Kind.B_CLEAVE, Kind.B_CROSS, Kind.B_KNEE);
+			case BLUNT, STAFF, FLAIL -> List.of(Kind.B_SKULL, Kind.B_KNEE);
+			default -> sword(stack) || stack.is(ItemTags.AXES) ? List.of(Kind.B_CLEAVE, Kind.B_THRUST) : List.of(Kind.B_KNEE);
 		};
 	}
 
@@ -1799,8 +1808,16 @@ public final class Finishers {
 	 */
 	public static Kind cleaveKind(Player player) {
 		ItemStack stack = player.getMainHandItem();
+		Kind own = cleaveKind(stack, stack.isEmpty() && com.jaymospowers.implant.SpringBlades.out(player));
+		// (the Within) the kill picked for this kind of weapon in its editor, where there's a choice (ExecutionPicks)
+		Kind picked = ExecutionPicks.picked(player, ExecutionPicks.CLEAVE, stack);
+		return picked != null && ExecutionPicks.cleaveOptions(own).contains(picked) ? picked : own;
+	}
+
+	/** The Killing Cleave's own kill for a hand holding {@code stack} ({@code bladesOut}: bare, with spring blades out). Either side. */
+	public static Kind cleaveKind(ItemStack stack, boolean bladesOut) {
 		if (stack.isEmpty()) {
-			return com.jaymospowers.implant.SpringBlades.out(player) ? Kind.K_BLADE : Kind.K_FIST;
+			return bladesOut ? Kind.K_BLADE : Kind.K_FIST;
 		}
 		if (com.jaymospowers.boxing.BoxingGear.isGear(stack)) {
 			return Kind.K_FIST;
