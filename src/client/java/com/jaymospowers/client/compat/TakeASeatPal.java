@@ -7,7 +7,9 @@ import com.zigythebird.playeranim.animation.PlayerAnimResources;
 import com.zigythebird.playeranim.animation.PlayerAnimationController;
 import com.zigythebird.playeranim.api.PlayerAnimationAccess;
 import com.zigythebird.playeranim.api.PlayerAnimationFactory;
+import com.zigythebird.playeranimcore.animation.layered.modifier.AbstractFadeModifier;
 import com.zigythebird.playeranimcore.bones.AdvancedPlayerAnimBone;
+import com.zigythebird.playeranimcore.easing.EasingType;
 import com.zigythebird.playeranimcore.enums.PlayState;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
@@ -59,8 +61,14 @@ final class TakeASeatPal {
 	static final Identifier[] FURNACE = set("furnacesit");
 
 	/** One animation on a layer, and whether it leaves the hands to us. */
-	private record Play(Identifier animation, boolean handsFree) {
+	private record Play(Identifier animation, boolean handsFree, int riseUntil) {
+		Play(Identifier animation, boolean handsFree) {
+			this(animation, handsFree, 0);
+		}
 	}
+
+	// Cover the seated clips' descent when changing poses so the hips stay low between them.
+	private static final int SETTLE = 10, CHANGE = 14, RISE = 9;
 
 	private static final Int2ObjectOpenHashMap<Play> SAT = new Int2ObjectOpenHashMap<>(), KNELT = new Int2ObjectOpenHashMap<>();
 	/** Bodies whose kneel leaves the hands to us (read when the kneel starts). */
@@ -148,11 +156,28 @@ final class TakeASeatPal {
 	/** Starts, changes or stops {@code layer}'s animation on {@code player} to {@code want} (null: none). */
 	private static void play(AbstractClientPlayer player, Identifier layer, @Nullable Play want, Int2ObjectOpenHashMap<Play> playing) {
 		int id = player.getId();
-		if (Objects.equals(playing.get(id), want)) {
+		Play current = playing.get(id);
+		if (Objects.equals(current, want)) {
 			return;
 		}
 		if (!(PlayerAnimationAccess.getPlayerAnimationLayer(player, layer) instanceof PlayerAnimationController controller)) {
 			return;
+		}
+		// Only the visual layer lingers. Movement is already free, and a jump or hit cuts the rise short.
+		if (layer == SIT && want == null && current != null && player.onGround() && !player.isDeadOrDying()
+			&& player.hurtTime == 0 && !player.isPassenger() && !player.isSleeping() && Meditate.of(player) == null
+			&& !player.hasAttached(Tending.TEND)) {
+			if (current.riseUntil() == 0) {
+				controller.addModifierLast(AbstractFadeModifier.standardFadeOut(RISE, EasingType.EASE_IN_OUT_SINE));
+				playing.put(id, new Play(current.animation(), false, player.tickCount + RISE));
+				return;
+			}
+			if (player.tickCount < current.riseUntil()) {
+				return;
+			}
+		}
+		if (layer == SIT) {
+			controller.removeModifierIf(modifier -> modifier instanceof AbstractFadeModifier);
 		}
 		if (want == null || !PlayerAnimResources.hasAnimation(want.animation())) {
 			// (an animation Take a Seat doesn't have: our own pose shows)
@@ -166,7 +191,11 @@ final class TakeASeatPal {
 		} else {
 			HANDS_FREE.remove(id);
 		}
-		if (controller.triggerAnimation(want.animation())) {
+		boolean started = layer == SIT
+			? controller.replaceAnimationWithFade(AbstractFadeModifier.standardFadeIn(current == null ? SETTLE : CHANGE,
+				EasingType.EASE_IN_OUT_SINE), want.animation())
+			: controller.triggerAnimation(want.animation());
+		if (started) {
 			playing.put(id, want);
 		} else {
 			playing.remove(id);
