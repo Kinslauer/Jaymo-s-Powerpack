@@ -1535,7 +1535,7 @@ for _metal, (_blade, _dark, _hit) in METALS.items():
                                                                "range_angle": 25, "damage": _hit, "knockback": 0.4,
                                                                "prep": 0.12}},
     }
-AMMO = {"musket_ball": {"stack": 32, "tracer": "#FFE2B0"}, "shot": {"stack": 24, "tracer": "#FFE2B0"},
+AMMO = {"musket_ball": {"stack": 16, "tracer": "#FFE2B0"}, "shot": {"stack": 24, "tracer": "#FFE2B0"},
         "cannonball": {"stack": 8, "tracer": "#FFE2B0"}}
 NAMES = {"musket": ("Musket", "A long smoothbore flintlock: one ball, a long reload, and a hard hit."),
          "blunderbuss": ("Blunderbuss", "A brass flintlock with a bell mouth: a fistful of shot, deadly up close."),
@@ -1712,7 +1712,10 @@ def gun_result(name):
 
 
 def ammo_result(name, count):
-    return {"id": AMMO_ITEM, "count": count, "components": {"minecraft:custom_data": {"AmmoId": f"{NS}:{name}"}}}
+    # (TaCZ gives its ammo its index's stack size only when it sets the ammo id itself, so a crafted one needs it here
+    # too, or it won't stack, nor with the ones TaCZ makes; armory/TaczGuns.flintlockAmmo does the same)
+    return {"id": AMMO_ITEM, "count": count, "components": {"minecraft:custom_data": {"AmmoId": f"{NS}:{name}"},
+                                                             "minecraft:max_stack_size": AMMO[name]["stack"]}}
 
 
 def shaped(pattern, key, result, conds):

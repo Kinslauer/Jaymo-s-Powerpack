@@ -1,6 +1,6 @@
 {
   "name": "jaymospowers.ammo.musket_ball.name",
   "display": "jaymospowers:musket_ball_display",
-  "stack_size": 32,
+  "stack_size": 16,
   "sort": 1
 }
