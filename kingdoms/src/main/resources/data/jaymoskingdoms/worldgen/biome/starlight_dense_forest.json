@@ -32,7 +32,9 @@
     "foliage_color": "#4f4893"
   },
   "features": [
-    [],
+    [
+      "jaymoskingdoms:starlight/fallen_lunar_log"
+    ],
     [
       "jaymoskingdoms:starlight/hot_spring"
     ],
@@ -56,7 +58,9 @@
       "jaymoskingdoms:starlight/upper_starcore_ore",
       "jaymoskingdoms:starlight/lower_starcore_ore"
     ],
-    [],
+    [
+      "jaymoskingdoms:starlight/stellagmite"
+    ],
     [],
     [
       "jaymoskingdoms:starlight/waterside_vegetation",

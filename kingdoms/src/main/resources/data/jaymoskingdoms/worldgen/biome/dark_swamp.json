@@ -32,7 +32,9 @@
     "foliage_color": "#7864c8"
   },
   "features": [
-    [],
+    [
+      "jaymoskingdoms:starlight/fallen_banyin_log"
+    ],
     [
       "jaymoskingdoms:starlight/hot_spring",
       "jaymoskingdoms:starlight/swamp_water"
@@ -60,7 +62,9 @@
       "jaymoskingdoms:starlight/lower_malarite_ore",
       "jaymoskingdoms:starlight/glowing_nightfall_mud_ore"
     ],
-    [],
+    [
+      "jaymoskingdoms:starlight/stellagmite"
+    ],
     [],
     [
       "jaymoskingdoms:starlight/waterside_vegetation",
