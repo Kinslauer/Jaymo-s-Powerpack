@@ -280,7 +280,8 @@ public final class Workers {
 			EarlyGuns.garrison(level, mob, w.factionId());
 			// (0.7.138) one of its MCA guards on their ruler's escort, or leading a prisoner; else, posted in the
 			// throne room or at the gate, at their post while on duty
-			return Rulers.guardStep(level, e) || HallWatch.step(level, e);
+			// ((w3) a town guard with no post of their own: their beat, a wall spot or a door: GuardBeats)
+			return Rulers.guardStep(level, e) || HallWatch.step(level, e) || GuardBeats.step(level, e);
 		}
 		if (mob.entityTags().contains(WarParties.CASTER_TAG) && w instanceof Enlisted e && !mob.isSleeping() && !McaCompat.busy(mob)
 			&& (w.role() == Sorcery.WIZARD || Casters.isOffice(w.role()))) {
