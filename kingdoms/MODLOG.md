@@ -25481,3 +25481,9 @@ Built in CI; not played.
 
 - Monks, priors, recluses and fist teachers still answer "What is the Within?" in a hail, now every time you hail them: the first time they tell you how, after that that you already know. Nobody has to ask first any more, since Powers lets anyone who meditates go within. Bystanders still mutter when they see you go within. (`WithinTalk.offered`)
 - Built; not played.
+
+## 0.20.76 (2026-12-15): Every new world pre-generates its land by itself (#3470)
+
+- **Pre-generation**: 30 s after the server is up, a world that hasn't had it yet starts Chunky on a 3000-block square round the overworld's spawn (`PregenPacing.startOnce`, `RADIUS`). `jaymoskingdoms-pregen.txt` in the world folder marks it started, so restarts carry the saved task on instead of starting again. It runs while people play (Andy, 2026-12-15: "Yes, and give way to players"); the Deck's logs showed no world since 2026-11-26 had any land made ahead. At the rate of the last full run (19 chunks a second) the square takes about two hours. The world live now gets one too on its next start.
+- **Players first, fixed**: the pause while a player waits on land asked `hasChunk`, which is already true for a chunk with a ticket that is still being made, so it may never have seen anyone waiting. It now asks `getChunkNow`.
+- Built; not played.

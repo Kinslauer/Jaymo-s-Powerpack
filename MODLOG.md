@@ -15603,3 +15603,9 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - **Hanging guard**: swords, rapiers, greatswords, a sword pair, the katana's Iai and Kendo, and sword and shield now raise the hand by the right temple with the point hanging down and forward at the foe's face (Hengen, the Ochs, Capo Ferro's prima).
 - Why it was wrong: the stance clips only had high, middle and low guards, so `FieryCombatClient` stood the long guard in the middle guard's clip and the hanging guard in the high guard's, blade across or down. New `_guard_long` and `_guard_hanging` clips (tools/gen_weapon_stances.py `GUARD_FORMS`), picked when the form is held and the stance has one; any other stance keeps the form's line as before. Kingdoms' fighters don't take these forms, so it gets none of the new clips.
 - Built; not played.
+
+## 0.34.83 (2026-12-15): Chunky keeps going while you play; Block Runner no longer freezes the server at the edge of new land (#3470)
+
+- **Pre-generation while you play**: Chunky's task is no longer paused whenever anyone is on. Andy picked "Yes, and give way to players" (2026-12-15) after the Deck's logs showed a ship on new sea meeting a hard edge of land still being made: paused the old way, land was only made while the server sat empty. Kingdoms' PregenPacing now pauses it only while a player waits on land to load. `ChunkyCompat` still continues saved tasks a minute after start-up (only when none is running then) and keeps its stall watchdog.
+- **Block Runner**: its path-speed check looks at the block under you each time you step onto a new block, on the server thread; at the edge of land still being made it waited for that chunk (a 3 s server freeze on the Deck, 2026-12-15 12:25). `BlockRunnerLoadedOnlyMixin` skips Block Runner's check while that chunk isn't loaded; the next step checks again.
+- Built; not played.
