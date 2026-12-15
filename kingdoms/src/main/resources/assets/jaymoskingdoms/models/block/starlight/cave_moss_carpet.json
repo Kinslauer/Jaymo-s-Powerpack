@@ -1,0 +1,6 @@
+{
+  "parent": "jaymoskingdoms:block/starlight/tinted_carpet",
+  "textures": {
+    "wool": "jaymoskingdoms:block/starlight/cave_moss_block"
+  }
+}

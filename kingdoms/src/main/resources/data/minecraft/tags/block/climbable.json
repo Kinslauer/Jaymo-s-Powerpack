@@ -1,6 +1,15 @@
 {
   "values": [
     "jaymoskingdoms:rope",
-    "jaymoskingdoms:climbing_knot"
+    "jaymoskingdoms:climbing_knot",
+    "jaymoskingdoms:cave_moss",
+    "jaymoskingdoms:cave_moss_plant",
+    "jaymoskingdoms:cave_moss_vein",
+    "jaymoskingdoms:berries_vines",
+    "jaymoskingdoms:berries_vines_plant",
+    "jaymoskingdoms:hanging_fantagrass",
+    "jaymoskingdoms:hanging_fantagrass_plant",
+    "jaymoskingdoms:torreya_vines",
+    "jaymoskingdoms:torreya_vines_plant"
   ]
 }

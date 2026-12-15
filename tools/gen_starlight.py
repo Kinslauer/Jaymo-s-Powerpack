@@ -245,6 +245,23 @@ BLOCKS.update({
 })
 POTTED.append("shining_mushroom")
 NO_ITEM.add("potted_shining_mushroom")
+# ---- the caves' and the trees' hanging plants, and the reeds by the water (part 10) --------------------------------
+_CLIMB = ["block/climbable"]
+BLOCKS.update({
+    "cave_moss": ("shears", None, list(_CLIMB)),
+    "cave_moss_plant": (("shears_as", "cave_moss"), None, list(_CLIMB)),
+    "cave_moss_vein": (("shears_as", "cave_moss"), None, _CLIMB + ["block/replaceable"]),
+    "cave_moss_block": ("self", "hoe", []),
+    "cave_moss_carpet": ("self", None, []),
+    "berries_vines": (("berries", "lunar_berries"), None, list(_CLIMB)),
+    "berries_vines_plant": (("berries", "lunar_berries"), None, list(_CLIMB)),
+    "hanging_fantagrass": ("shears", None, list(_CLIMB)),
+    "hanging_fantagrass_plant": (("shears_as", "hanging_fantagrass"), None, list(_CLIMB)),
+    "torreya_vines": ("self", None, list(_CLIMB)),
+    "torreya_vines_plant": (("self_as", "torreya_vines"), None, list(_CLIMB)),
+    "lunar_reed": ("tall_shears", None, list(_GRASS)),
+})
+NO_ITEM |= {"cave_moss_plant", "cave_moss_vein", "berries_vines", "berries_vines_plant", "hanging_fantagrass_plant", "torreya_vines_plant"}
 # the base stone of the Starlight (what ores, ashen snow and some plants take), as upstream's (radianite comes later)
 BASE_STONE = ["minecraft:stone", "minecraft:deepslate", "grimstone", "voidstone", "eternal_ice", "haze_ice"]
 # upstream's vanilla tags that a block of this part may join (and their item tags, for slabs, stairs and walls)
@@ -476,6 +493,16 @@ def loot(name, kind):
             {"type": "minecraft:explosion_decay"}], "name": me}], "rolls": 1}]
     elif kind == "shears":
         pools = [{"condition": "minecraft:tool/can_shear", "entries": [{"type": "minecraft:item", "name": me}], "rolls": 1}]
+    elif kind[0] == "shears_as":
+        # a hanging plant's stem (or the moss's veins) drops the plant, to shears
+        pools = [{"condition": "minecraft:tool/can_shear", "entries": [{"type": "minecraft:item", "name": k(kind[1])}], "rolls": 1}]
+    elif kind[0] == "self_as":
+        pools = [{"condition": {"type": "minecraft:survives_explosion"}, "entries": [{"type": "minecraft:item", "name": k(kind[1])}],
+                  "rolls": 1}]
+    elif kind[0] == "berries":
+        # as vanilla's cave vines: their berries, if they bear any
+        pools = [{"condition": {"type": "minecraft:match_block", "blocks": me, "state": {"berries": "true"}},
+                  "entries": [{"type": "minecraft:item", "name": k(kind[1])}], "rolls": 1}]
     elif kind in ("tall_shears", "tall_self"):
         # as vanilla's large fern (or, without shears, a tall flower): one drop, from whichever half is broken while the
         # other stands
@@ -733,7 +760,7 @@ PORTED = {
 SEAS = ("starlit_sea", "icy_sea", "spiral_kelp_forest", "lush_shallow_sea")
 PERMAFROST = ("starlight_permafrost_forest", "permafrost_peaks")
 # upstream's features in every biome (its base land and sea features, those ported so far): step -> placed features, as
-# upstream (its fallen logs, cave moss and vines, bouldershrooms, stellagmites, voidstone spikes, hot springs and the
+# upstream (its fallen logs, bouldershrooms, stellagmites, voidstone spikes, hot springs and the
 # swamp's malarite come with the blocks they're made of)
 ORE_FEATURES = ["stone_ore", "deepslate_ore", "nightfall_dirt_ore", "dimslag_ore", "glowing_grimstone_ore", "glowing_voidstone_ore",
                 "upper_deepsilver_ore", "lower_deepsilver_ore", "upper_redstone_ore", "lower_redstone_ore", "upper_saltpeter_ore",
@@ -1125,9 +1152,9 @@ def trees():
         "features": [{"chance": 0.1, "feature": {"feature": k("starlight/huge_glowing_mushroom"), "placement": []}},
                      {"chance": 0.01, "feature": {"feature": k("starlight/huge_shining_mushroom"), "placement": []}}]})
 
-    def tree(name, trunk, foliage, leaves_id, log_id):
+    def tree(name, trunk, foliage, leaves_id, log_id, decorators=()):
         write(os.path.join(wg, "feature", "starlight", name + ".json"), {
-            "type": "minecraft:tree", "below_trunk_provider": soil, "decorators": [], "foliage_placer": foliage,
+            "type": "minecraft:tree", "below_trunk_provider": soil, "decorators": list(decorators), "foliage_placer": foliage,
             "foliage_provider": dict(leaves, id=k(leaves_id)), "ignore_vines": True, "minimum_size": {"type": "minecraft:two_layers_feature_size"},
             "trunk_placer": trunk, "trunk_provider": dict(log, id=k(log_id))})
     # upstream's northland trees are vanilla shapes: a giant pine, a tall one and a thin one
@@ -1145,15 +1172,19 @@ def trees():
           pick("starlight/northland", ("starlight/northland_thin", 0.25), ("starlight/northland_tall", 0.25)))
     write(os.path.join(wg, "feature", "starlight", "scarlet_forest_trees.json"), pick("starlight/scarlet"))
     # upstream's torreya grows a 32-block trunk with layers of branches and its own crown, hung with glowing vines; until
-    # those are ported it is a tall straight trunk under a long pine crown of torreya leaves
-    tree("torreya", straight(26, 2, 8), pine(14, 18, 1), "torreya_leaves", "torreya_log")
+    # its shape is ported it is a tall straight trunk under a long pine crown of torreya leaves, with the vines
+    # (the vines and the fantagrass start as a tip under the leaves and grow down from there; upstream hangs them full length)
+    hang = lambda plant, chance: {"type": "minecraft:attached_to_leaves", "block_provider": {"id": k(plant)}, "directions": ["down"],
+                                  "exclusion_radius_xz": 0, "exclusion_radius_y": 0, "probability": chance, "required_empty_blocks": 2}
+    tree("torreya", straight(26, 2, 8), pine(14, 18, 1), "torreya_leaves", "torreya_log", [hang("torreya_vines", 0.125)])
     write(os.path.join(wg, "feature", "starlight", "torreya_forest.json"), pick("starlight/torreya"))
     # upstream's banyins branch out from their trunk (a giant trunk for the huge one) under round crowns, with roots at their
-    # foot and fantagrass hanging from their leaves; until those are ported they are vanilla shapes of banyin wood
+    # foot and fantagrass hanging from their leaves; until their shapes are ported they are vanilla shapes of banyin wood, hung
+    # with the fantagrass
     blob = lambda r, h: {"type": "minecraft:blob_foliage_placer", "height": h, "offset": 0, "radius": r}
-    tree("banyin", straight(6, 2, 4), blob(3, 3), "banyin_leaves", "banyin_log")
+    tree("banyin", straight(6, 2, 4), blob(3, 3), "banyin_leaves", "banyin_log", [hang("hanging_fantagrass", 0.3)])
     tree("banyin_huge", {"type": "minecraft:giant_trunk_placer", "base_height": 7, "height_rand_a": 2, "height_rand_b": 4}, blob(4, 4),
-         "banyin_leaves", "banyin_log")
+         "banyin_leaves", "banyin_log", [hang("hanging_fantagrass", 0.3)])
     # upstream's huge glowing mushroom has its own wide cap; here vanilla's red mushroom shape in glowing mushroom blocks
     faces = lambda up, down: {"down": down, "east": "true", "north": "true", "south": "true", "up": up, "west": "true"}
     write(os.path.join(wg, "feature", "starlight", "huge_glowing_mushroom.json"), {
@@ -1268,6 +1299,9 @@ UPSTREAM_FEATURES.update({f: f for f in ("swamp_vegetation", "water_surface_plan
 UPSTREAM_FEATURES.update({f: f for f in ("mushroom_vegetation", "monolith")})
 UPSTREAM_FEATURES.update({"red_crystal_moss_patch_ceiling": "red_crystal_moss_patch", "blue_crystal_moss_patch_ceiling": "blue_crystal_moss_patch",
                           "starlight_crystal_surface": "starlight_crystal"})
+# (part 10: what hangs in the caves, and the reeds by the water; each biome takes those upstream gives it)
+CAVE_FEATURES = ("waterside_vegetation", "cave_moss", "cave_moss_vein", "cave_moss_patch", "cave_vine", "hanging_fantagrass")
+UPSTREAM_FEATURES.update({f: f for f in CAVE_FEATURES})
 # upstream's own feature types and what they are here (those with no settings)
 OWN_TYPES = {"eternal_starlight:glacite": "starlight/glacite", "eternal_starlight:ashen_snow": "starlight/ashen_snow",
              "eternal_starlight:dead_lunar_tree": "starlight/dead_lunar_tree", "eternal_starlight:starlight_crystal": "starlight/starlight_crystal",
@@ -1349,6 +1383,19 @@ def state_provider(prov):
     if prov["type"] == "minecraft:weighted_state_provider":
         entries = [{"data": block_state(e["data"]), "weight": e["weight"]} for e in prov["entries"]]
         return {"type": "minecraft:weighted", "entries": [e for e in entries if e["data"] is not None]}
+    if prov["type"] == "minecraft:randomized_int_state_provider":
+        # (a property picked evenly from a range: here each value of it as a weighted state)
+        src = prov["source"]
+        states = ([(src["state"], 1)] if src["type"] == "minecraft:simple_state_provider" else
+                  [(e["data"], e["weight"]) for e in src["entries"]])
+        vals = prov["values"]
+        lo, hi = (vals["min_inclusive"], vals["max_inclusive"]) if isinstance(vals, dict) else (vals, vals)
+        entries = []
+        for st, weight in states:
+            for v in range(lo, hi + 1):
+                entries.append({"data": block_state(dict(st, Properties=dict(st.get("Properties", {}), **{prov["property"]: str(v)}))),
+                                "weight": weight})
+        return {"type": "minecraft:weighted", "entries": [e for e in entries if e["data"] is not None]}
     raise SystemExit("unknown state provider " + prov["type"])
 
 
@@ -1396,12 +1443,15 @@ def feature(c):
         return {"type": c["type"], "allowed_placement": predicate(cfg["allowed_placement"]), "direction": cfg["direction"],
                 "prioritize_tip": cfg["prioritize_tip"],
                 "layers": [{"height": l["height"], "provider": state_provider(l["provider"])} for l in cfg["layers"]]}, []
+    if c["type"] == "minecraft:multiface_growth":
+        return dict(cfg, type=c["type"], block=ported_block(cfg["block"]), can_be_placed_on=[
+            b for b in (ported_block(x) for x in cfg["can_be_placed_on"]) if b is not None]), []
     rng = lambda v: [v["min_inclusive"], v["max_inclusive"]] if isinstance(v, dict) else [v, v]
     if c["type"] == "eternal_starlight:block_patch":
         return {"type": k("starlight/block_patch"), "block": ported_block(cfg["place_state"]["state"]["Name"]),
                 "replaceable": cfg["replaceable"].lstrip("#"), "size": rng(cfg["size"])}, []
     if c["type"] == "eternal_starlight:pillar":
-        # (upstream's lush monolith also hangs cave vines and moss on its sides, which come with the caves)
+        # (upstream's lush monolith also hangs cave vines and moss on its sides, which it doesn't here yet)
         out = {"type": k("starlight/pillar")}
         prov = cfg["pillar"]
         entries = sorted(prov["entries"], key=lambda e: -e["weight"])
@@ -1434,7 +1484,8 @@ def biomes():
         features[6] = [k("starlight/" + f) for f in ORE_FEATURES + (["sand_ore"] if name in SEAS else [])]
         for step, own in OWN_FEATURES.get(name, {}).items():
             features[step] += [k("starlight/" + f) for f in own]
-        features[9] = [f if ":" in f else k(f) for f in vegetation]
+        theirs_veg = [f.split(":")[1] for f in theirs_biome["features"][9]]
+        features[9] = [k("starlight/" + f) for f in theirs_veg if f in CAVE_FEATURES] + [f if ":" in f else k(f) for f in vegetation]
         features[10] = ["minecraft:freeze_top_layer"]
         write(os.path.join(wg, "biome", name + ".json"), {
             "attributes": {

@@ -10,6 +10,9 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -136,6 +139,11 @@ public final class Starlight {
 	public static Block TORREYA_LOG, TORREYA_PLANKS, TORREYA_LEAVES, TORREYA_SAPLING;
 	public static Block BANYIN_LOG, BANYIN_PLANKS, BANYIN_LEAVES, BANYIN_SAPLING, NIGHTFALL_MUD, PACKED_NIGHTFALL_MUD, FANTASY_GRASS_BLOCK;
 	public static Block MOONLIGHT_LILY_PAD, STARLIT_LILY_PAD, MOONLIGHT_DUCKWEED, GLOWING_MUSHROOM, SHINING_MUSHROOM, PUNGENCY_FRUIT_VINES;
+	public static Block CAVE_MOSS, CAVE_MOSS_PLANT, BERRIES_VINES, BERRIES_VINES_PLANT, TORREYA_VINES, TORREYA_VINES_PLANT, HANGING_FANTAGRASS,
+		HANGING_FANTAGRASS_PLANT;
+	/** The cave moss's glow, and how fast the hanging plants grow (upstream's: the moss and fantagrass slowly, the torreya vines faster). */
+	static final int CAVE_MOSS_LIGHT = 7;
+	static final double SLOW_GROWTH = 0.02, TORREYA_VINE_GROWTH = 0.1;
 	/** The swamp's crop: pungency fruit, its seeds and the stew made of it. */
 	public static Item PUNGENCY_FRUIT, PUNGENCY_FRUIT_SEEDS, PUNGENCY_STEW;
 	public static Block TWILIGHT_SAND, TWILIGHT_SANDSTONE, CUT_TWILIGHT_SANDSTONE, CHISELED_TWILIGHT_SANDSTONE;
@@ -258,6 +266,7 @@ public final class Starlight {
 		ores();
 		desert();
 		swamp();
+		caves();
 
 		// the ground plants: sprouts, grasses and bushes (the glowing ones light up), tall grasses, flowers and buds
 		plant("night_sprouts", StarlightPlantBlock.LOW, Blocks.NETHER_SPROUTS, MapColor.COLOR_BLUE, 0);
@@ -293,9 +302,9 @@ public final class Starlight {
 		plant("scarlet_grass", BUSH_HEIGHT, Blocks.FERN, MapColor.COLOR_RED, 0);
 		block("mauve_fern", p -> new StarlightPlantBlock(BUSH_HEIGHT, true, p), BlockBehaviour.Properties.ofFullCopy(Blocks.FERN)
 			.mapColor(MapColor.COLOR_PURPLE), NATURE);
-		// (upstream's lunar berries also plant its berry vines, which come with the caves)
-		LUNAR_BERRIES = item("lunar_berries", p -> new Item(p.food(new FoodProperties.Builder().nutrition(BERRY_NUTRITION)
-			.saturationModifier(BERRY_SATURATION).build())), NATURE);
+		// lunar berries plant the berry vines they grow on
+		LUNAR_BERRIES = item("lunar_berries", p -> new BlockItem(BERRIES_VINES, p.useItemDescriptionPrefix().food(new FoodProperties.Builder()
+			.nutrition(BERRY_NUTRITION).saturationModifier(BERRY_SATURATION).build())), NATURE);
 		for (String potted : List.of("crescent_grass", "glowing_crescent_grass", "parasol_grass", "glowing_parasol_grass", "gladespike",
 			"vividstalk", "pink_rose", "starlight_torchflower", "whisperbloom", "starlight_flower", "conebloom", "withered_starlight_flower",
 			"aureate_flower", "lunar_sapling", "northland_sapling", "scarlet_sapling", "dead_lunar_bush", "desert_amethysia",
@@ -588,6 +597,49 @@ public final class Starlight {
 			.saturationModifier(PUNGENCY_SATURATION).build(), queasy())), NATURE);
 		PUNGENCY_STEW = item("pungency_stew", p -> new Item(p.stacksTo(1).food(new FoodProperties.Builder().nutrition(PUNGENCY_STEW_NUTRITION)
 			.saturationModifier(PUNGENCY_SATURATION).build(), queasy()).usingConvertsTo(Items.BOWL)), NATURE);
+	}
+
+	/**
+	 * What hangs in the caves and from the trees: cave moss (and its veins, block and carpet), the lunar berry vines, the
+	 * Dark Swamp's hanging fantagrass and the Torreya Forest's glowing vines; and the lunar reeds by the water.
+	 */
+	private static void caves() {
+		CAVE_MOSS = block("cave_moss", p -> new HangingPlantBlock.Head(HangingPlantBlock.WIDE, SLOW_GROWTH, false, () -> CAVE_MOSS_PLANT, p),
+			copy(Blocks.CAVE_VINES, MapColor.PLANT).lightLevel(state -> CAVE_MOSS_LIGHT), NATURE);
+		CAVE_MOSS_PLANT = bare("cave_moss_plant", p -> new HangingPlantBlock.Body(HangingPlantBlock.WIDE, false, () -> CAVE_MOSS, p),
+			copy(Blocks.CAVE_VINES_PLANT, MapColor.PLANT).lightLevel(state -> CAVE_MOSS_LIGHT));
+		bare("cave_moss_vein", MultifaceBlock::new, copy(Blocks.GLOW_LICHEN, MapColor.PLANT).lightLevel(state -> CAVE_MOSS_LIGHT));
+		block("cave_moss_block", CaveMossBlock::new, copy(Blocks.MOSS_BLOCK, MapColor.PLANT).strength(0.1F), NATURE);
+		block("cave_moss_carpet", CaveMossBlock.Carpet::new, copy(Blocks.MOSS_CARPET, MapColor.PLANT).strength(0.1F), NATURE);
+
+		// (the berries glow, as glow berries do)
+		BERRIES_VINES = bare("berries_vines", p -> new LunarBerryVinesBlock(() -> BERRIES_VINES_PLANT, p),
+			copy(Blocks.CAVE_VINES, MapColor.COLOR_LIGHT_BLUE));
+		BERRIES_VINES_PLANT = bare("berries_vines_plant", p -> new LunarBerryVinesBlock.Plant(() -> BERRIES_VINES, p),
+			copy(Blocks.CAVE_VINES_PLANT, MapColor.COLOR_LIGHT_BLUE));
+
+		HANGING_FANTAGRASS = block("hanging_fantagrass", p -> new HangingPlantBlock.Head(HangingPlantBlock.WIDE, SLOW_GROWTH, true,
+			() -> HANGING_FANTAGRASS_PLANT, p), copy(Blocks.CAVE_VINES, MapColor.PLANT).lightLevel(state -> 0), NATURE);
+		HANGING_FANTAGRASS_PLANT = bare("hanging_fantagrass_plant", p -> new HangingPlantBlock.Body(HangingPlantBlock.WIDE, true,
+			() -> HANGING_FANTAGRASS, p), copy(Blocks.CAVE_VINES_PLANT, MapColor.PLANT).lightLevel(state -> 0));
+		// (only the tip of the torreya vines glows, as upstream)
+		TORREYA_VINES = block("torreya_vines", p -> new HangingPlantBlock.Head(HangingPlantBlock.THIN, TORREYA_VINE_GROWTH, true,
+			() -> TORREYA_VINES_PLANT, p), copy(Blocks.CAVE_VINES, MapColor.COLOR_YELLOW).lightLevel(state -> FULL_LIGHT), NATURE);
+		TORREYA_VINES_PLANT = bare("torreya_vines_plant", p -> new HangingPlantBlock.TopBody(HangingPlantBlock.THIN, true, () -> TORREYA_VINES, p),
+			copy(Blocks.CAVE_VINES_PLANT, MapColor.COLOR_BLACK).lightLevel(state -> 0));
+
+		// the lunar reeds grow on sand too
+		block("lunar_reed", p -> new DoublePlantBlock(p) {
+			@Override
+			protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+				return super.mayPlaceOn(state, level, pos) || state.is(BlockTags.SAND);
+			}
+		}, copy(Blocks.LARGE_FERN, MapColor.COLOR_BLUE).lightLevel(state -> FULL_LIGHT), NATURE, DoubleHighBlockItem::new);
+	}
+
+	/** A block with no item of its own. */
+	private static <B extends Block> B bare(String name, Function<BlockBehaviour.Properties, B> make, BlockBehaviour.Properties properties) {
+		return Registry.register(BuiltInRegistries.BLOCK, key(name), make.apply(properties.setId(key(name))));
 	}
 
 	/** Eating pungency fruit may make one queasy (nausea for 6 seconds), as upstream. */

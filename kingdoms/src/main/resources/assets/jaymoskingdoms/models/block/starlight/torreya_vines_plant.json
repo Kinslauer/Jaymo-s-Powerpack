@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "jaymoskingdoms:block/starlight/torreya_vines_plant"
+  }
+}

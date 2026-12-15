@@ -57,7 +57,11 @@
     ],
     [],
     [],
-    [],
+    [
+      "jaymoskingdoms:starlight/cave_moss",
+      "jaymoskingdoms:starlight/cave_moss_vein",
+      "jaymoskingdoms:starlight/cave_moss_patch"
+    ],
     [
       "minecraft:freeze_top_layer"
     ]
