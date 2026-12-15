@@ -59,7 +59,8 @@ import org.jspecify.annotations.Nullable;
  * instead of a menu"). It stands west of the realm's floor, facing it: {@link #SECTIONS} sections of dark oak, each a post,
  * two rails and two pegs ({@code within_rack}, a baked block model of vanilla's dark oak, so it costs nothing to draw once
  * meshed). On the pegs hang the kinds of weapon whose strings you can set, one item each, and at the first peg a pair of
- * leather wraps for your bare hands when you have a bare-handed string (a boxing style, a Z Fighter's hands, a tail).
+ * leather wraps for your bare hands, always (Andy's picks, 2026-12-15: "wraps always hang"): with no bare-handed string
+ * learnt yet they open on the boxing styles to look at ({@link #viewHands}), each set once it's learnt.
  * <p>
  * <b>Using it</b>: right click the peg a weapon hangs from and the string editor opens on that weapon's string
  * ({@link WithinEditor#open}). The rack shows what its realm's owner can use as they come in, and what whoever last used
@@ -173,14 +174,12 @@ public final class WithinRack {
 
 	/**
 	 * The strings {@code player} can set on the rack, a slot each, at most {@link #SLOTS}: their bare hands ({@link #HANDS})
-	 * first if they have a bare-handed string, then every kind of weapon held this life, and the one in hand, by name
+	 * first, always (Andy's picks, 2026-12-15), then every kind of weapon held this life, and the one in hand, by name
 	 * (Andy, 2026-12-15: no Weapon Forms needed to edit in the Within).
 	 */
 	public static List<String> kinds(Player player) {
 		List<String> out = new ArrayList<>();
-		if (!handKinds(player).isEmpty()) {
-			out.add(HANDS);
-		}
+		out.add(HANDS);
 		List<String> weapons = new ArrayList<>();
 		for (String kind : player.getAttachedOrElse(StringPicks.HELD, Map.of()).keySet()) {
 			if (!BetterCombatClash.attacks(sample(player, kind)).isEmpty()) {
@@ -209,6 +208,23 @@ public final class WithinRack {
 		}
 		if (com.jaymospowers.combat.tail.TailFighters.has(player)) {
 			out.add(StringPicks.TAIL);
+		}
+		return out;
+	}
+
+	/**
+	 * The bare-handed strings the editor shows {@code player}: every boxing style's, learnt or not (an unlearnt one only to
+	 * look at: Andy's picks, 2026-12-15, "look only until learnt"), then a Z Fighter's hands and a tailed fighter's. Either side.
+	 */
+	public static List<String> viewHands(Player player) {
+		List<String> out = new ArrayList<>();
+		for (com.jaymospowers.boxing.Boxing.Style style : com.jaymospowers.boxing.Boxing.Style.values()) {
+			out.add(StringPicks.fistKind(style));
+		}
+		for (String kind : handKinds(player)) {
+			if (!out.contains(kind)) {
+				out.add(kind);
+			}
 		}
 		return out;
 	}
@@ -335,11 +351,14 @@ public final class WithinRack {
 		WithinEditor.open(player, HANDS.equals(open) ? hands(player) : open);
 	}
 
-	/** The bare-handed string the wraps open on: the one {@code player} fights with bare hands just now, else their first. */
-	static String hands(Player player) {
+	/**
+	 * The bare-handed string the wraps open on: the one {@code player} fights with bare hands just now, else their first
+	 * learnt, else the first boxing style's, to look at. Either side.
+	 */
+	public static String hands(Player player) {
 		List<String> hands = handKinds(player);
 		if (hands.isEmpty()) {
-			return "";
+			return viewHands(player).get(0);
 		}
 		String active = StringPicks.activeKind(player);
 		return hands.contains(active) ? active : hands.get(0);

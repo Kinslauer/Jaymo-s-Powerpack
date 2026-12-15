@@ -59,7 +59,9 @@ import org.jspecify.annotations.Nullable;
  */
 public final class WithinEditor {
 	/** What an {@link Edit} asks. */
-	public static final int SIDE = 0, STANCE = 1, EXECUTION = 2, SHADOWBOX = 3, STOP = 4, FOOT_USE = 5, FOOT_MOVES = 6, FOOT_STEP = 7;
+	public static final int SIDE = 0, STANCE = 1, EXECUTION = 2, SHADOWBOX = 3, STOP = 4, FOOT_USE = 5, FOOT_MOVES = 6, FOOT_STEP = 7,
+		/** Open the editor on another string (the editor's own switch, Andy's picks 2026-12-15: no walk back to the rack). */
+		SWITCH = 8;
 	/** A blow's version ({@link #SIDES}): as its clip was made (the right foot leads), or mirrored (the left). */
 	public static final int RIGHT = 0, LEFT = 1;
 	/** {@link #EXECUTION}'s place: a broken guard's standing finisher, or the Killing Cleave's kill. */
@@ -184,6 +186,14 @@ public final class WithinEditor {
 		return !kind.isEmpty() && (WithinRack.kinds(player).contains(kind) || WithinRack.handKinds(player).contains(kind));
 	}
 
+	/**
+	 * Whether {@code player} may open the string kept as {@code kind} in the editor: one they may set ({@link #mayEdit}), or
+	 * an unlearnt boxing style's, to look at ({@link WithinRack#viewHands}).
+	 */
+	public static boolean mayView(Player player, String kind) {
+		return mayEdit(player, kind) || WithinRack.viewHands(player).contains(kind);
+	}
+
 	/** An item of the kind whose executions the string kept as {@code kind} makes: bare hands (empty) for a bare-handed string. */
 	public static ItemStack executionSample(Player player, String kind) {
 		return kind.isEmpty() || kind.startsWith("#") ? ItemStack.EMPTY : WithinRack.sample(player, kind);
@@ -206,7 +216,8 @@ public final class WithinEditor {
 				StanceAbility.set(player, edit.value() >= 0 && edit.value() < all.length ? all[edit.value()] : null);
 			}
 			case EXECUTION -> {
-				if (!edit.kind().isEmpty() && !mayEdit(player, edit.kind())) {
+				// (a bare-handed string's executions are bare hands', whichever style is open, learnt or not)
+				if (!edit.kind().isEmpty() && !mayView(player, edit.kind())) {
 					return;
 				}
 				Finishers.Kind[] all = Finishers.Kind.values();
@@ -219,6 +230,11 @@ public final class WithinEditor {
 				}
 			}
 			case STOP -> SHADOWS.remove(player.getUUID());
+			case SWITCH -> {
+				if (mayView(player, edit.kind())) {
+					open(player, edit.kind());
+				}
+			}
 			case FOOT_USE, FOOT_MOVES, FOOT_STEP -> footings(player, edit);
 			default -> {
 			}
