@@ -161,8 +161,10 @@ public final class BoxingClient {
 		if (style == null) {
 			return;
 		}
+		int level = Boxing.level(player, style);
+		// (a style only open in creative has no level of its own)
 		Component text = Component.translatable("boxing.jaymospowers.hud", Component.translatable("boxing.jaymospowers.style." + style.id),
-			Boxing.level(player, style));
+			level > 0 ? Component.literal(String.valueOf(level)) : Component.translatable("boxing.jaymospowers.hud_creative"));
 		graphics.text(minecraft.font, text, graphics.guiWidth() - minecraft.font.width(text) - STYLE_MARGIN,
 			graphics.guiHeight() - minecraft.font.lineHeight - STYLE_MARGIN, STYLE_COLOR, true);
 	}

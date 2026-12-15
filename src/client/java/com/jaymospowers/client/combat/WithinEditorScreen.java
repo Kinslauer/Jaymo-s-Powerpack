@@ -171,10 +171,13 @@ public final class WithinEditorScreen extends Screen {
 		return sample.isEmpty() ? Component.literal(this.kind) : sample.getHoverName();
 	}
 
-	/** Whether the string open is a boxing style {@code player} hasn't learnt: shown, not set (Andy's picks, 2026-12-15). */
+	/**
+	 * Whether the string open is a boxing style {@code player} hasn't learnt: shown, not set (Andy's picks, 2026-12-15).
+	 * In creative none is ({@code Boxing#known}).
+	 */
 	private boolean locked(LocalPlayer player) {
 		Boxing.Style style = style();
-		return style != null && Boxing.level(player, style) <= 0;
+		return style != null && !Boxing.known(player, style);
 	}
 
 	private Boxing.@Nullable Style style() {

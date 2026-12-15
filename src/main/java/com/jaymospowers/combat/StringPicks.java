@@ -180,10 +180,11 @@ public final class StringPicks {
 
 	/**
 	 * The punch {@code player} picked for the {@code blow}th blow (from 1) of {@code style}'s string, or null for the
-	 * style's own: not learnt, nothing picked there, or a punch the style can't throw ({@code Boxing#pickable}).
+	 * style's own: not known ({@code Boxing#known}: learnt, or in creative), nothing picked there, or a punch the style
+	 * can't throw ({@code Boxing#pickable}).
 	 */
 	public static com.jaymospowers.boxing.Boxing.@Nullable Punch fistPicked(Player player, com.jaymospowers.boxing.Boxing.Style style, int blow, boolean finisher) {
-		if (com.jaymospowers.boxing.Boxing.level(player, style) <= 0) {
+		if (!com.jaymospowers.boxing.Boxing.known(player, style)) {
 			return null;
 		}
 		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
@@ -312,7 +313,8 @@ public final class StringPicks {
 		if (kind.startsWith(FISTS)) {
 			com.jaymospowers.boxing.Boxing.Style style = com.jaymospowers.boxing.Boxing.Style.byId(kind.substring(FISTS.length()));
 			com.jaymospowers.boxing.Boxing.Punch[] punches = com.jaymospowers.boxing.Boxing.Punch.values();
-			return style != null && com.jaymospowers.boxing.Boxing.level(player, style) > 0
+			// (a style they know: learnt, or any style in creative)
+			return style != null && com.jaymospowers.boxing.Boxing.known(player, style)
 				&& (attack == DEFAULT || attack < punches.length && com.jaymospowers.boxing.Boxing.pickable(player, style).contains(punches[attack]));
 		}
 		// (Andy, 2026-12-15: "you should always be able to edit if you are in the within, no more requirement of having
