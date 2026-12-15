@@ -1,4 +1,4 @@
-<!-- Written by tools/vault_sync.py on every sync (2026-12-15 15:07). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
+<!-- Written by tools/vault_sync.py on every sync (2026-12-15 15:37). Only ticking boxes under "Merged, not played yet" sticks; anything else you change here is rewritten. -->
 # Dashboard
 
 Start here. The board of every task is [[Kanban]]; versions and the vault's guides are on [[Home]].
@@ -20,6 +20,9 @@ Nothing stuck.
 
 Merged in the last 30 days and marked "not played" in the MODLOGs, newest first. Tick a line once you've played it: the next sync moves it to [[Played]].
 
+- [ ] #3482 Master of the Abyss: four stages, shown on a staged bar (Powers, 2026-12-15)
+- [ ] #3481 staged boss bars take any number of stages (Kingdoms, 2026-12-15)
+- [ ] #3480 a patron's shade haunts those whose karma and favour go bad (Kingdoms, 2026-12-15)
 - [ ] #3479 readable fights - blow lines everywhere, spar combat mode, Emberborn ice burst, lock dot by mode (Powers, Kingdoms, 2026-12-15)
 - [ ] #3478 ] wheel: a "Press Tab" sign atop the wheel (Powers, Kingdoms, 2026-12-15)
 - [ ] #3477 interact key leaves fights alone (Powers, Kingdoms, Kitchen, 2026-12-15)
@@ -77,10 +80,7 @@ Merged in the last 30 days and marked "not played" in the MODLOGs, newest first.
 - [ ] #3390 Weather Glass in the pack - rain, frost and breath on windows (Powers, 2026-12-14)
 - [ ] #3389 Gravity: Lift's controls now mention the mouse wheel (Powers, 2026-12-14)
 - [ ] #3385 guard stances: every stance is a line, side chevrons and block feedback on the incoming-blow cues (Powers, Kitchen, 2026-12-13)
-- [ ] #3384 The Reactor Implant goes in through the fitting menu (Powers, 2026-12-13)
-- [ ] #3383 drag held fast - a tap drags someone hogtied or netted who is still on their feet (Powers, Kingdoms, 2026-12-13)
-- [ ] #3381 interact key on right-click - a guard so one click doesn't do two things (Kitchen, 2026-12-13)
-- …and 1440 older ones.
+- …and 1443 older ones.
 
 ## Health
 
