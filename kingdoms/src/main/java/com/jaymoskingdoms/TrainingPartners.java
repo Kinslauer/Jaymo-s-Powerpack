@@ -101,7 +101,7 @@ public final class TrainingPartners {
 
 	private static final Map<UUID, Ended> ENDED = new HashMap<>();
 
-	private static @Nullable MethodHandle hold, release, watch, unwatch;
+	private static @Nullable MethodHandle hold, release, watch, unwatch, spar;
 	private static boolean looked;
 
 	private TrainingPartners() {
@@ -142,6 +142,12 @@ public final class TrainingPartners {
 			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' guard lines for training partners", e);
 		}
 		try {
+			Class<?> stance = Class.forName("com.jaymospowers.combat.CombatStance");
+			spar = lookup.findStatic(stance, "spar", MethodType.methodType(void.class, net.minecraft.world.entity.player.Player.class, LivingEntity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' combat mode for training partners", e);
+		}
+		try {
 			Class<?> timing = Class.forName("com.jaymospowers.core.within.StopTiming");
 			watch = lookup.findStatic(timing, "watch", MethodType.methodType(void.class, ServerPlayer.class, LivingEntity.class, int.class));
 			unwatch = lookup.findStatic(timing, "unwatch", MethodType.methodType(void.class, ServerPlayer.class, LivingEntity.class));
@@ -168,6 +174,21 @@ public final class TrainingPartners {
 				release.invoke(mob);
 			} catch (Throwable e) {
 				JaymosKingdoms.LOGGER.debug("A training partner's line wasn't let go", e);
+			}
+		}
+	}
+
+	/**
+	 * (Andy, 2026-12-15: he sparred out of combat mode without knowing, F swapping hands) Powers' combat mode is on for
+	 * {@code player} while they train with {@code mob}, and as they had it after ({@code null}).
+	 */
+	private static void combatMode(ServerPlayer player, @Nullable Mob mob) {
+		look();
+		if (spar != null) {
+			try {
+				spar.invoke((net.minecraft.world.entity.player.Player)player, (LivingEntity)mob);
+			} catch (Throwable e) {
+				JaymosKingdoms.LOGGER.debug("A training partner's combat mode wasn't set", e);
 			}
 		}
 	}
@@ -347,6 +368,7 @@ public final class TrainingPartners {
 			s.nextBlow = level.getGameTime() + FIRST_BLOW;
 			ENDED.remove(player.getUUID());
 			SESSIONS.put(player.getUUID(), s);
+			combatMode(player, mob);
 		}
 		switch (act) {
 			case TRAIN_SPAR -> into(level, player, s, Mode.SPAR);
@@ -414,6 +436,7 @@ public final class TrainingPartners {
 
 	private static void standDown(ServerPlayer player, Session s) {
 		Mob mob = s.partner;
+		combatMode(player, null);
 		release(mob);
 		unwatch(player, mob);
 		PowersCompat.fieryGuarding(mob, false);

@@ -187,6 +187,11 @@ final class NpcKits {
 			|| foe instanceof Player p && (p.isCreative() || p.isSpectator())) {
 			return null;
 		}
+		if (com.jaymoskingdoms.forms.FriendlyBouts.between(npc, foe)) {
+			// (Andy, 2026-12-15: his sparring partner froze him with its frost beam and ice prison) a friendly bout is fought
+			// with the weapon only: the blood's gifts and the kit's moves stay put
+			return null;
+		}
 		return foe;
 	}
 

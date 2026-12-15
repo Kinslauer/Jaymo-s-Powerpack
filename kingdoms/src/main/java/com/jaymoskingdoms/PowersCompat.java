@@ -5,6 +5,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import org.jspecify.annotations.Nullable;
@@ -1560,6 +1561,85 @@ public final class PowersCompat {
 			incoming.invoke(attacker, target, ticks, heavy);
 		} catch (Throwable ignored) {
 			// the cue is only a nicety
+		}
+	}
+
+	private static java.lang.invoke.@Nullable MethodHandle lineFor, tellLine, untell;
+	private static boolean lookedForLines;
+
+	private static void lookForLines() {
+		if (lookedForLines) {
+			return;
+		}
+		lookedForLines = true;
+		if (!FabricLoader.getInstance().isModLoaded("jaymospowers")) {
+			return;
+		}
+		try {
+			Class<?> tells = Class.forName("com.jaymospowers.combat.AttackTells");
+			java.lang.invoke.MethodHandles.Lookup lookup = java.lang.invoke.MethodHandles.publicLookup();
+			lineFor = lookup.findStatic(tells, "lineFor", java.lang.invoke.MethodType.methodType(int.class, Mob.class, LivingEntity.class, long.class));
+			tellLine = lookup.findStatic(tells, "tellLine", java.lang.invoke.MethodType.methodType(void.class, net.minecraft.server.level.ServerLevel.class,
+				LivingEntity.class, LivingEntity.class, int.class, boolean.class, int.class));
+			untell = lookup.findStatic(tells, "cancel", java.lang.invoke.MethodType.methodType(void.class, LivingEntity.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			lineFor = null;
+			tellLine = null;
+			untell = null;
+			JaymosKingdoms.LOGGER.warn("Couldn't find Jaymo's Powers' blow lines", e);
+		}
+	}
+
+	/** Whether Jaymo's Powers shows the lines of blows (its guard stances): {@link #lineFor} and {@link #tellLine} work. */
+	public static boolean blowLines() {
+		lookForLines();
+		return lineFor != null && tellLine != null;
+	}
+
+	/**
+	 * (Andy, 2026-12-15: a sparring guard's blows were unreadable) The line {@code mob}'s blow at {@code target} comes on,
+	 * picked now and held till {@code landsAt} (game time), as Powers' guard stances read it (Powers' {@code AttackTells.lineFor});
+	 * {@link Integer#MIN_VALUE} without Powers.
+	 */
+	public static int lineFor(Mob mob, LivingEntity target, long landsAt) {
+		lookForLines();
+		if (lineFor == null) {
+			return Integer.MIN_VALUE;
+		}
+		try {
+			return (int)lineFor.invoke(mob, target, landsAt);
+		} catch (Throwable e) {
+			return Integer.MIN_VALUE;
+		}
+	}
+
+	/**
+	 * A blow's tell on its {@code line} (Powers' {@code AttackTells.tellLine}): the star at the line's height, the line's
+	 * shape (up arrow, down arrow, straight line), and the incoming cue on {@code target}'s crosshair, landing in {@code windup}
+	 * ticks. False without Powers.
+	 */
+	public static boolean tellLine(net.minecraft.server.level.ServerLevel level, LivingEntity mob, LivingEntity target, int line, boolean heavy, int windup) {
+		lookForLines();
+		if (tellLine == null) {
+			return false;
+		}
+		try {
+			tellLine.invoke(level, mob, target, line, heavy, windup);
+			return true;
+		} catch (Throwable e) {
+			return false;
+		}
+	}
+
+	/** A blow drawn back unlanded: its star and shape go at once (Powers' {@code AttackTells.cancel}). */
+	public static void untell(LivingEntity mob) {
+		lookForLines();
+		if (untell != null) {
+			try {
+				untell.invoke(mob);
+			} catch (Throwable ignored) {
+				// only the star lingers
+			}
 		}
 	}
 

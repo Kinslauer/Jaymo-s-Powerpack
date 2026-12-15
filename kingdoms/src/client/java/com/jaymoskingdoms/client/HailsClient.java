@@ -49,8 +49,9 @@ import org.jspecify.annotations.Nullable;
  * to be able to engage with villagers from a distance outside of talk range"). Within a plain right click's reach of one
  * of MCA's folk, the last spoke is what right click always did there (talk, bow, introduce yourself), and picking it does
  * that right click. The middle shows who
- * they are, their mood and where you stand, hearts and all ({@link WheelCentre}). The dot turns amber, then red, as they
- * grow tense with you ({@code LockOnClient#dotColour}). Andy (2026-12-02): "the right click on an option should remove the wheel,
+ * they are, their mood and where you stand, hearts and all ({@link WheelCentre}). The dot's outline turns amber, then red, as
+ * they grow tense with you ({@code LockOnClient#dotEdge}); the dot itself stays white (Andy, 2026-12-15: the dot is red in
+ * combat mode and white otherwise, so its own colour only ever tells the mode). Andy (2026-12-02): "the right click on an option should remove the wheel,
  * so you know what you entered went through, then you should see your character's actual chat line": once you say
  * something the wheel steps aside and the words you actually said (the server picks them, worded unlike the spoke's
  * label) stand where it was, until they fade or {@link #HUSH_MS}; a scroll brings the wheel back sooner. Andy (2026-12-03):
@@ -129,8 +130,8 @@ public final class HailsClient {
 	}
 	/** Gap (gui pixels) between the dot and the wheel's labels, and the wheel's radius. */
 	static final int GAP = 10, RADIUS = 40;
-	/** The dot's colour as tension rises (ARGB). */
-	static final int CALM = 0xFFFFFFFF, TENSE = 0xFFFFC040, SQUARED = 0xFFFF5A46;
+	/** The dot's outline as tension rises (ARGB; 0: the plain dark outline). */
+	static final int CALM = 0, TENSE = 0xFFFFC040, SQUARED = 0xFFFF5A46;
 	/** One step round per this much wheel (a notch is 1). */
 	static final double SCROLL_STEP = 1.0;
 	/**
@@ -208,7 +209,7 @@ public final class HailsClient {
 			try {
 				Class<?> lock = Class.forName("com.jaymospowers.client.LockOnClient");
 				lock.getField("social").set(null, (Predicate<LivingEntity>)HailsClient::social);
-				lock.getField("dotColour").set(null, (ToIntFunction<LivingEntity>)HailsClient::dot);
+				lock.getField("dotEdge").set(null, (ToIntFunction<LivingEntity>)HailsClient::edge);
 				lock.getField("softScroll").set(null, (DoublePredicate)HailsClient::scroll);
 				dotX = lock.getField("dotX");
 				dotY = lock.getField("dotY");
@@ -231,8 +232,8 @@ public final class HailsClient {
 		return e instanceof Player || Temperaments.humanoid(e) || !(e instanceof Enemy) || e instanceof Mob mob && RaisedPeoples.hailable(mob);
 	}
 
-	/** The dot's colour on {@code e}: white, amber once they're tense with you, red once they square up. */
-	static int dot(LivingEntity e) {
+	/** The dot's outline on {@code e}: plain, amber once they're tense with you, red once they square up. */
+	static int edge(LivingEntity e) {
 		if (offer.id() != e.getId()) {
 			return CALM;
 		}

@@ -35,6 +35,15 @@ public final class CombatStance {
 	public static final AttachmentType<Boolean> MODE = AttachmentRegistry.create(JaymosPowers.id("combat_mode"),
 		builder -> builder.syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all()));
 
+	/**
+	 * Andy (2026-12-15), sparring a guard out of combat mode without knowing it, his F swapping hands instead of guarding. On a
+	 * player in a training partner's spar or repeated attack (Kingdoms' {@code TrainingPartners}, by reflection through
+	 * {@link #spar}): the partner's entity id. While it's on them combat mode is on ({@code ComboClashClient}) and a lock on the
+	 * partner is a fight's; it goes back to as they had it when the session ends. Synced to its player only.
+	 */
+	public static final AttachmentType<Integer> SPAR = AttachmentRegistry.create(JaymosPowers.id("spar_partner"),
+		builder -> builder.syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
+
 	/** Client to server: combat mode went on or off. */
 	public record Mode(boolean on) implements CustomPacketPayload {
 		public static final Type<Mode> TYPE = new Type<>(JaymosPowers.id("combat_mode"));
@@ -101,6 +110,21 @@ public final class CombatStance {
 	/** Whether {@code player} stands ready to fight (both sides). */
 	public static boolean on(Player player) {
 		return !CLASH || Boolean.TRUE.equals(player.getAttached(MODE));
+	}
+
+	/** {@code player} is sparring with {@code partner} now, or with nobody ({@code null}) ({@link #SPAR}). Public for Kingdoms. */
+	public static void spar(Player player, @org.jspecify.annotations.Nullable LivingEntity partner) {
+		if (partner == null) {
+			player.removeAttached(SPAR);
+		} else {
+			player.setAttached(SPAR, partner.getId());
+		}
+	}
+
+	/** The entity id of the one {@code player} is sparring with ({@link #SPAR}), or -1. Both sides. */
+	public static int sparPartner(Player player) {
+		Integer id = player.getAttached(SPAR);
+		return id == null ? -1 : id;
 	}
 
 	/** Whether {@code entity} stands in a fight right now (both sides: a player in combat mode, or a hostile/fighting mob). */

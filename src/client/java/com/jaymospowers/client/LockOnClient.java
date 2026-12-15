@@ -1,8 +1,6 @@
 package com.jaymospowers.client;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.client.power.zfighter.ZFighterKiGlow;
-import com.jaymospowers.core.Powers;
 import com.jaymospowers.core.LockOn;
 import com.jaymospowers.core.LockOnRegions;
 import com.jaymospowers.core.LockOnRegions.Region;
@@ -12,7 +10,6 @@ import java.util.function.DoublePredicate;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
 import com.jaymospowers.client.compat.ComboClashClient;
-import com.jaymospowers.power.zfighter.ZFighterPower;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -45,12 +42,12 @@ import org.jspecify.annotations.Nullable;
  * work across the board"). Middle mouse locks onto the living thing nearest the crosshair within {@link LockOn#RANGE}
  * blocks that he can see, and sends its id to the server ({@link LockOn.Packet}); out of sight for a moment, or past the
  * range, it lets go. While it holds the camera eases round to the target ({@link #EASE}), so whatever he aims (a power, a
- * bow, a blow) goes there, and a small bracket is drawn on it.
+ * bow, a blow) goes there, and a small dot is drawn on it.
  *
  * <p>Andy (2026-11-13): "scrolling should pick the seperate regions you can target on the body (head, legs, limbs) and you
  * swap lock on targets now by having them right on your crosshair when you activate middle mouse". So while locked the
  * scroll wheel moves the aim down the body (scroll down) or up it (scroll up) through the target's regions
- * ({@link LockOnRegions}: head, torso, arms, legs, as its body has them); the camera eases onto that region, the bracket
+ * ({@link LockOnRegions}: head, torso, arms, legs, as its body has them); the camera eases onto that region, the dot
  * sits on it with its name under it, and the server lands his hits there. Middle mouse while locked swaps to whatever
  * living thing is right on the crosshair ({@link #onCrosshair}), or lets go if nothing else is. To get another one onto the
  * crosshair the camera stops easing while he turns it himself ({@link #FREE_LOOK_TICKS}).
@@ -59,12 +56,17 @@ import org.jspecify.annotations.Nullable;
  * what you are looking at, from there you can greet antagonize or compliment npcs and humanoids you encounter". Out of Combo
  * Clash's combat mode the lock is the social one ({@link #soft}): a small dot on them instead of the bracket, and nothing of a
  * fight's lock: {@link #locked} and the server's {@code LockOn.target} say no one, so no locked swings, side-step, region aim or
- * skill bar. The camera still keeps to them. The scroll wheel is then Kingdoms' to pick what to say ({@link #softScroll}),
- * and Kingdoms tints the dot by how tense they are with you ({@link #dotColour}). A lock on a monster, or on anyone set on a
- * fight, puts combat mode on as before ({@link #fightLock}), and the lock is the fight's again.
+ * skill bar. The camera still keeps to them. The scroll wheel is then Kingdoms' to pick what to say ({@link #softScroll}).
+ * A lock on a monster, or on anyone set on a fight, puts combat mode on as before ({@link #fightLock}), and the lock is the
+ * fight's again.
+ * <p>Andy (2026-12-15): "the lock on dot, should go red when in combat mode, and white otherwise, i always lose track of what
+ * mode im in". The dot's own colour tells the mode and nothing else (his picks): white out of combat mode, where Kingdoms'
+ * tint for how tense they are with you is on its outline only ({@link #dotEdge}); in combat mode a red dot
+ * ({@link #FIGHT_DOT}) and no bracket.
  * <p>Andy (2026-12-01): "even in combat mode, the lock on changes to a dot if you are unseen by the target, so that when you
- * get close you get the stealth takedown/kill prompt": a fight's lock on one who hasn't seen you ({@code LockOn#unseen}) is
- * drawn as the dot too (plain white), and goes back to the bracket the moment they see you.
+ * get close you get the stealth takedown/kill prompt": a fight's lock on one who hasn't seen you ({@code LockOn#unseen}) was
+ * drawn as the dot instead of the bracket. With no bracket any more, that difference is gone (a stealth kill still shows
+ * its own prompt).
  * <p>Andy (2026-12-03): "Hails should not lock your view on that character after you manually look away, it should instead
  * just leave that lock, and return to your fov. only for the lock on, and it should kick in 1.5s after looking away now".
  * Once he turns the camera off the one the social lock holds (out of the deadzone, {@link #DEADZONE_DEGREES}), the camera stays his and isn't eased
@@ -86,22 +88,18 @@ public final class LockOnClient {
 	static final float MAX_TURN = 25.0F;
 	/** Ticks out of sight before he lets go (as the server's). */
 	static final int BLIND_TICKS = 15;
-	/** The bracket's colour for anyone but a Z Fighter (his is his ki's). */
+	/** The colour of the picked region's name under combat mode's dot. */
 	static final int COLOR = 0xFFFFE6A0;
-	/** The bracket's half size in pixels, and the length of each corner's arms. */
-	static final int MARKER = 9;
-	static final int ARM = 4;
-	/** The bracket's half size on a region smaller than the torso. */
-	static final int MARKER_SMALL = 6;
 	/**
 	 * Andy (2026-12-02): "The limb target crosshair should fade 2s after selecting a target, this way it isnt visible the
-	 * whole time getting in the way of cut fx and information from the enemy movements". The bracket and the region's name
-	 * stay this long (ms) after a target or a region is picked, then fade out over FADE_MS; a new pick shows them again.
+	 * whole time getting in the way of cut fx and information from the enemy movements". The region's name stays this long
+	 * (ms) after a target or a region is picked, then fades out over FADE_MS; a new pick shows it again.
 	 */
 	static final long SHOWN_MS = 2000L, FADE_MS = 400L;
 	/**
 	 * Andy (2026-12-08: "the lockon needs to go opaque or barely visible, as it is right now i cant tell when im locked
-	 * because it disappears"): the bracket fades only to this much (a share of full), never out; the region's name still goes.
+	 * because it disappears"): the bracket faded only to this much (a share of full), never out. The bracket is gone now (his
+	 * 2026-12-15 pick: combat mode's lock is a solid red dot); the region's name still goes once it has faded this far.
 	 */
 	static final float FADED = 0.3F;
 	/** He's turning the camera himself when it moved more than this many degrees in a tick that the ease didn't make. */
@@ -121,9 +119,9 @@ public final class LockOnClient {
 	static final double CROSSHAIR_SLACK = 0.3;
 	/** One step of the region per this much wheel (a notch is 1; smooth wheels and trackpads send parts of one). */
 	static final double SCROLL_STEP = 1.0;
-	/** The social lock's dot: its half size in pixels (a dot 3 across), and its colour unless Kingdoms tints it. */
+	/** The lock's dot: its half size in pixels (a dot 3 across), white out of combat mode, red in it. */
 	static final int DOT = 1;
-	static final int DOT_COLOR = 0xFFFFFFFF;
+	static final int DOT_COLOR = 0xFFFFFFFF, FIGHT_DOT = 0xFFFF3A2E;
 	/** The dot's outline, so it shows on snow and sky. */
 	static final int DOT_EDGE = 0x90000000;
 
@@ -141,8 +139,8 @@ public final class LockOnClient {
 	 * none; a swing, combat mode on again, or the lock moving to someone else raises it ({@code ComboClashClient}).
 	 */
 	public static int guardDown = -1;
-	/** The social lock's dot colour for the one locked (Kingdoms: by how tense they are with you). */
-	public static ToIntFunction<LivingEntity> dotColour = e -> DOT_COLOR;
+	/** The social lock's dot outline for the one locked (Kingdoms: by how tense they are with you), 0 for the plain one. */
+	public static ToIntFunction<LivingEntity> dotEdge = e -> 0;
 	/** The scroll wheel while the lock is the social one (Kingdoms: what to say); true when it took the scroll. */
 	public static DoublePredicate softScroll = y -> false;
 	/**
@@ -273,6 +271,11 @@ public final class LockOnClient {
 	 */
 	public static boolean fightLock() {
 		LivingEntity target = target(Minecraft.getInstance());
+		Player self = Minecraft.getInstance().player;
+		if (target != null && self != null && target.getId() == com.jaymospowers.combat.CombatStance.sparPartner(self)) {
+			// (a training spar's partner: a fight's lock, CombatStance.SPAR)
+			return true;
+		}
 		return target != null && !PARLEY.contains(target.getId()) && (!social.test(target)
 			|| target.getId() != guardDown && target instanceof Mob mob && com.jaymospowers.combat.CombatStance.fighting(mob));
 	}
@@ -515,7 +518,7 @@ public final class LockOnClient {
 		return target.getBoundingBox().inflate(CROSSHAIR_SLACK).clip(eye, eye.add(look.scale(LockOn.RANGE + 2.0))).isPresent();
 	}
 
-	/** A bracket round the target, in his ki colour, breathing a little; gone a moment after the pick (SHOWN_MS). */
+	/** The lock's dot on the target: white out of combat mode, red in it, with the picked region's name a moment (SHOWN_MS). */
 	private static void marker(GuiGraphicsExtractor graphics, DeltaTracker delta) {
 		Minecraft minecraft = Minecraft.getInstance();
 		LivingEntity target = target(minecraft);
@@ -546,18 +549,16 @@ public final class LockOnClient {
 		int sy = (int)(h / 2.0 * (1.0 - y / z / tan));
 		markX = sx;
 		markY = sy;
-		boolean unseen = LockOn.unseen(player);
-		if (soft() || unseen) {
-			// the social lock, or a lock on one who hasn't seen you (a stealth kill's chance, Andy): one small dot
-			graphics.fill(sx - DOT - 1, sy - DOT - 1, sx + DOT + 2, sy + DOT + 2, DOT_EDGE);
-			graphics.fill(sx - DOT, sy - DOT, sx + DOT + 1, sy + DOT + 1, soft() ? dotColour.applyAsInt(target) : DOT_COLOR);
-			if (soft()) {
-				dotX = sx;
-				dotY = sy;
-			}
+		// one small dot: white out of combat mode (its outline tinted by how tense they are), red in it (Andy, 2026-12-15)
+		int edge = soft() ? dotEdge.applyAsInt(target) : 0;
+		graphics.fill(sx - DOT - 1, sy - DOT - 1, sx + DOT + 2, sy + DOT + 2, edge != 0 ? edge : DOT_EDGE);
+		graphics.fill(sx - DOT, sy - DOT, sx + DOT + 1, sy + DOT + 1, soft() ? DOT_COLOR : FIGHT_DOT);
+		if (soft()) {
+			dotX = sx;
+			dotY = sy;
 			return;
 		}
-		// a new target or region shows the bracket; it fades a moment later (SHOWN_MS)
+		// a new target or region shows the region's name a moment; it fades a moment later (SHOWN_MS)
 		long now = net.minecraft.util.Util.getMillis();
 		if (target.getId() != shownFor || picked != shownRegion) {
 			shownFor = target.getId();
@@ -566,23 +567,12 @@ public final class LockOnClient {
 		}
 		long age = now - shownAt;
 		float fading = age <= SHOWN_MS ? 1.0F : 1.0F - Math.min(1.0F, (age - SHOWN_MS) / (float) FADE_MS);
-		float shown = Math.max(FADED, fading);
-		int alpha = Math.round(255 * shown);
-		Integer form = player.getAttached(ZFighterPower.FORM);
-		int color = Powers.has(player, ZFighterPower.INSTANCE) ? ZFighterKiGlow.color(player, form == null ? 0 : form) : COLOR;
-		color = alpha << 24 | color & 0xFFFFFF;
-		int s = (picked == Region.TORSO ? MARKER : MARKER_SMALL) + Math.round(1.5F * Mth.sin((player.tickCount + partial) * 0.3F));
-		for (int sideX = -1; sideX <= 1; sideX += 2) {
-			for (int sideY = -1; sideY <= 1; sideY += 2) {
-				int cx = sx + sideX * s, cy = sy + sideY * s;
-				graphics.fill(Math.min(cx, cx - sideX * ARM), cy, Math.max(cx, cx - sideX * ARM) + 1, cy + 1, color);
-				graphics.fill(cx, Math.min(cy, cy - sideY * ARM), cx + 1, Math.max(cy, cy - sideY * ARM) + 1, color);
-			}
-		}
+		int alpha = Math.round(255 * fading);
+		int color = alpha << 24 | COLOR & 0xFFFFFF;
 		// the region's name under it, where there's a choice of more than one and he has learned Called Shots to pick one
 		if (fading > FADED && LockOnRegions.regions(target).size() > 1 && com.jaymospowers.core.TreeLocks.has(player, com.jaymospowers.core.TreeLocks.AIM_PARTS)) {
 			Component name = picked.displayName(BodyPlan.of(target));
-			graphics.centeredText(minecraft.font, name, sx, sy + s + 3, color);
+			graphics.centeredText(minecraft.font, name, sx, sy + DOT + 4, color);
 		}
 	}
 }
