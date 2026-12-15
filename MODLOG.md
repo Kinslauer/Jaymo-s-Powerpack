@@ -15681,3 +15681,12 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - His guards, riders and decoys are never caught by these. Like his other moves they're magic, and they come sooner once he's on the wing.
 - `DemonLord` (`markTick`, `lanceTick`/`burst`, `bladeTick`, picked in `pick`).
 - Built; not played.
+
+## 0.34.93 (2026-12-15): Within editor - moving figures, loop arrows, short text (#3487)
+
+- **String page**: each of the four blow boxes is now a small figure of you holding that blow at its hit; point at a box and it swings the move over and over. The figure in the middle throws the whole string in turn at fight speed, pauses about a second, and goes round again; the box and arrow of the blow it is on light up gold. Dotted arrows run round the four boxes (top, right, bottom, left, back to the top) to show the string loops: faint grey where the link flows on, red where it resets your feet. Point at a move in the list and the middle throws the string with that move in the picked blow, and that blow's box swings it.
+- **Short text**: the boxes keep only the blow number and the Left/Right button. The move's name, its footing change, its side and the link are in the box's hover box (press T to pin it). The help line moved behind a "?" beside Shadowbox. The editor is about a quarter taller.
+- **Footings page**: each footing's moves are small figures side by side, held still until pointed at, with where each leaves you under it. The middle throws the picked footing's moves in turn, with the move under the mouse in the list added.
+- You no longer shadowbox under the open editor: the figures are copies of you drawn only in the screen, so your own arms stay still in first person.
+- Classes: `client/combat/WithinFigures` (new), `WithinEditorScreen`, `client/compat/BetterCombatClashClient`.
+- Built by CI; not played.
