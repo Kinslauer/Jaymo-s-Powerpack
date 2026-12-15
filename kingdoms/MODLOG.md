@@ -25487,3 +25487,16 @@ Built in CI; not played.
 - **Pre-generation**: 30 s after the server is up, a world that hasn't had it yet starts Chunky on a 3000-block square round the overworld's spawn (`PregenPacing.startOnce`, `RADIUS`). `jaymoskingdoms-pregen.txt` in the world folder marks it started, so restarts carry the saved task on instead of starting again. It runs while people play (Andy, 2026-12-15: "Yes, and give way to players"); the Deck's logs showed no world since 2026-11-26 had any land made ahead. At the rate of the last full run (19 chunks a second) the square takes about two hours. The world live now gets one too on its next start.
 - **Players first, fixed**: the pause while a player waits on land asked `hasChunk`, which is already true for a chunk with a ticket that is still being made, so it may never have seen anyone waiting. It now asks `getChunkNow`.
 - Built; not played.
+
+## 0.20.77 (2026-12-15): NPCs walk unless urgent, bell time, more talks, guard beats, fight ring spots, beds (#3473)
+
+- **Pace** (NpcStamina): no more sprinting through rain or snow. In rain (not snow), a villager on its way under a roof walks a little faster (+8%, no stamina). They sprint only when it's urgent: a fright, panic, being on fire, fetching help or a guard, a fire, a child in danger, closing on a foe more than 6 blocks off, or being very late (more than 48 blocks off). A late villager answers with a "late" line if you talk to them (TalkBusy LATE) and keeps going. Children walk except at play.
+- **Lag**: an archer's search for a spot no longer reads blocks in chunks that aren't loaded (RangedTactics.ground). This was what put the Deck 9.5 s behind.
+- **Errands**: villagers take up their next errand within about 5 s (Routines.START_CHANCE 0.2).
+- **Bell time** (new BellTime): during MCA's meeting hours, free villagers go to the bell once a day. There they talk standing in twos and threes (SitDownTalks.standAt), go round the stalls and buy one thing at the last, or sit on a bench or step. Then they head straight off to their next task.
+- **Talks** (Neighbours): up to a quarter of a town's free villagers can be talking at once. A friend of both may join as a third. Two who know each other often stop for a two or three line word when they cross paths, and what they were doing waits for them.
+- **Guards** (new GuardBeats): town guards with no post walk a beat (gate, bell, foot of the wall stairs, keep) and look around at each stop. Archers take a free wall post, facing out. One guard in three stands at the gate or a door by the square, facing out. Gate guards (HallWatch) face out too.
+- **Fight ring** (Turns): fighters waiting their turn hold a spot with weapons up, facing the fight. They move only to keep out of each other's way, when the fight moves off, or when it's their turn.
+- **Beds** (new HomelessNights): free beds are handed out to homeless villagers, and the log gets a daily `[homes]` line per town. Towns build another house while they have more people than beds (Planner). At night, anyone still without a bed sits in the tavern, by a fire, or under a roof until morning.
+- **Trade work** (WorkScenes): tradespeople move between their trade's spots. When there's nothing to work on, they tidy quietly instead of wandering.
+- Built; not played.
