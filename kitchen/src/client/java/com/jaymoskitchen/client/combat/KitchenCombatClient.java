@@ -14,6 +14,10 @@ public final class KitchenCombatClient {
 		}
 		com.jaymoskitchen.pw.client.combat.HitShareClient.register();
 		com.jaymoskitchen.pw.client.LockOnClient.init();
+		// (the interact key's gold outline leaves your fight's lock-on alone, and everything living in combat mode)
+		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put(com.jaymoskitchen.client.interact.InteractKey.KITCHEN_FIGHTING,
+			(java.util.function.Predicate<net.minecraft.world.entity.Entity>) e -> e.getId() == com.jaymoskitchen.pw.client.LockOnClient.heldId()
+				|| com.jaymoskitchen.pw.client.combat.CombatModeClient.active() && e instanceof net.minecraft.world.entity.LivingEntity);
 		com.jaymoskitchen.pw.client.combat.GuardClient.init();
 		com.jaymoskitchen.pw.client.combat.FieryCombatClient.init();
 		com.jaymoskitchen.pw.client.combat.PostureBar.init();

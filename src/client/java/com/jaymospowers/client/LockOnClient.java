@@ -190,6 +190,10 @@ public final class LockOnClient {
 		};
 		key = KeyMappingHelper.registerKeyMapping(new KeyMapping(KEY_NAME, InputConstants.Type.MOUSE, InputConstants.MOUSE_BUTTON_MIDDLE,
 			JaymosPowersClient.CATEGORY));
+		// (Andy, 2026-12-15) Kitchen's interact key never outlines your fight's lock-on, nor anything living in combat mode
+		net.fabricmc.loader.api.FabricLoader.getInstance().getObjectShare().put("jaymospowers:interact_fighting",
+			(java.util.function.Predicate<net.minecraft.world.entity.Entity>) e -> e.getId() == heldId()
+				|| ComboClashClient.active() && e instanceof LivingEntity);
 		ClientTickEvents.START_CLIENT_TICK.register(LockOnClient::input);
 		ClientTickEvents.END_CLIENT_TICK.register(LockOnClient::ease);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, JaymosPowers.id("lock_on_marker"), LockOnClient::marker);
