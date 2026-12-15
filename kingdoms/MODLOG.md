@@ -25453,3 +25453,14 @@ Built in CI; not played.
 - Ghouls dig claws first and play the end of their emergence animation when they surface (GnawerWays, GhoulEntity, GhoulRenderer).
 - Each melee swing starts its own animation and can finish when the ghoul reaches the end of its path (GhoulMeleeAttackGoal).
 - Kingdoms built and the packaged tags and animations were checked. Not tested in game.
+
+## 0.20.72 (2026-12-15): Training partners (#3440)
+
+- **Ask a guard or a monk to train**: a hail's new Training topic, to a grown guard or archer, or a monastery's monk, prior or recluse. Three ways, changed by hail at any time (TrainingPartners, Hails):
+  - **Spar with me**: they fight you with their own blows (their weapon's moves, tells and reds, as in any fight), lightly at first; **Harder** and **Go easier** change how long they rest between blows and how much a blow takes.
+  - **Repeat one attack**: the same blow on the same line every time, never red and never a feint, at a steady beat, for you to practise stopping it (MobCombat).
+  - **Just block**: they keep their guard up and throw nothing; your blows land soft, for practising strings.
+  - **That's enough** ends it.
+- Nobody is taken under 30% of their health: the blow that would ends the session. Blows between you are no crime and keep them from other work (GuardDrills, LivingEntityHurtMixin).
+- With Jaymo's Powers, every blow they throw is told back to you as you met it, and the Within's training dummies can fight like them afterwards.
+- Built by the PR checks; not played.
