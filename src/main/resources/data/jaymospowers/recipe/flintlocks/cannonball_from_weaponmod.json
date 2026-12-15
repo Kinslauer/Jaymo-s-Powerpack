@@ -10,7 +10,8 @@
     "components": {
       "minecraft:custom_data": {
         "AmmoId": "jaymospowers:cannonball"
-      }
+      },
+      "minecraft:max_stack_size": 8
     }
   },
   "fabric:load_conditions": [
