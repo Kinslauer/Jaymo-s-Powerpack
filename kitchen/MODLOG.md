@@ -4662,3 +4662,12 @@ Not tested in game: how the swapped legs look on each clip, and how fast a step 
 
 - Entering combat mode stops mining. Clicking or holding attack in combat no longer hits or breaks blocks (CombatModeClient, HeldInputMixin, CombatStance).
 - Built locally. In-game behavior remains untested.
+
+## 0.9.21 (2026-12-15): Shift + attack launcher, with a launcher swing per weapon (#3375)
+
+- **Shift + attack launcher** (Andy: "change the launcher to a buffered crouch (shift) + attack, like deepwoken does it, so there is an animated unique launcher attack per weapon"; the picks, Vanilla+ gets the same input as Reason). In combat mode on the ground, Shift and a click within 0.3 s of each other, in either order, throw the launcher at any point of the string, and the string starts over after it. A click that's already swinging turns into the launcher if Shift comes before its blow lands. It shows a yellow star: it goes through a block but can be parried. It can't be held into a heavy. The 6 s wait between launches is as before, and on the wait Shift + attack is a plain blow. Jump is only ever a jump now (the old attack + Jump hold is gone), and Jump still springs you up after your launched foe.
+- **A launcher swing per weapon**: dagger, claw, fist (bare hands too), sword, rapier, greatsword, axe, mace, hammer, staff, polearm, polehammer and spear each have their own rising swing. Anything else in hand throws its family's usual swing.
+- **The slam** takes the same buffer: Shift and a blow on a juggled foe within 0.3 s of each other, either order.
+- Shift at someone helpless is still the execution. Combat mode no longer mines at all (#3444), so the old Shift + click dig with no fight about is gone.
+- Classes: `pw.combat.CombatMode` (`Launch`, `launchAsked`, `mayLaunch`, `launcherSwing`; `Held` lost its Jump), `pw.combat.StringMoves` (`LAUNCHER_*`, `launcher`), `pw.mortal.AirCombo` (the slam buffer, `launcherReady`), client `pw.client.combat.CombatModeClient` (the buffer); `CombatLauncherInputMixin` removed. 13 clips `player_animations/launcher_*.json` from `tools/launcher_clips.py`, the same as Reason's.
+- Built by the PR checks only (no local build: JDK 25 can't be downloaded in this session); not played.
