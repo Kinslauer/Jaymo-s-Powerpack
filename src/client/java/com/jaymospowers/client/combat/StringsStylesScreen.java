@@ -136,7 +136,8 @@ public final class StringsStylesScreen extends Screen {
 			out.add(new Entry(Kind.TAIL, StringPicks.TAIL, Component.translatable("screen.jaymospowers.strings.tail"), new ItemStack(Items.LEAD), null));
 		}
 		List<Entry> weapons = new ArrayList<>();
-		Component formsLocked = KingdomsCompat.knowsForms(player) ? null : Component.translatable("screen.jaymospowers.strings.locked.forms");
+		// (Andy, 2026-12-15: no Weapon Forms needed to set a weapon's string in the Within)
+		Component formsLocked = null;
 		for (String kind : player.getAttachedOrElse(StringPicks.HELD, Map.of()).keySet()) {
 			ItemStack sample = StringPicks.sample(player, kind);
 			if (!sample.isEmpty() && !BetterCombatClash.attacks(sample).isEmpty()) {
@@ -309,10 +310,6 @@ public final class StringsStylesScreen extends Screen {
 				}
 				List<String> attacks = BetterCombatClash.attacks(sample);
 				for (int i = 0; i < attacks.size(); i++) {
-					// (the Within) only the weapon's own swings and those learnt by seeing and stopping them
-					if (!com.jaymospowers.combat.Learning.knowsAttack(player, sample, i)) {
-						continue;
-					}
 					pool.add(i);
 					names.add(attackName(attacks.get(i), i));
 				}

@@ -54,7 +54,8 @@ import org.jspecify.annotations.Nullable;
  * body plays for it ("swing:jaymospowers:fiery_sword_attack_1"), so the same cut seen from an NPC or a player, with any
  * weapon, is the same move. A weapon's own Better Combat attacks (the ones its default string throws) are known from the
  * start; the swings added after them for string picks (Fiery Combat's and the Hellish Quart cuts,
- * {@code compat.BetterCombatClash}) have to be learnt before {@link StringPicks} throws them or offers them. A Kingdoms
+ * {@code compat.BetterCombatClash}) are counted toward here too, but no longer gate the picks: anything can be set in the
+ * Within and is thrown (Andy, 2026-12-15). A Kingdoms
  * weapon form ("form:cleave") and a boxing style ("box:bastion") learnt by watching (Kingdoms' {@code Watching}) come
  * through here too, taught by whoever registered a {@link #teacher} for them.
  * <p>
@@ -351,21 +352,6 @@ public final class Learning {
 		}
 		Teacher teacher = teacherOf(key);
 		return teacher != null && player instanceof ServerPlayer server && teacher.knows().test(server, key.substring(key.indexOf(':') + 1));
-	}
-
-	/**
-	 * Whether {@code player} may throw the {@code index}th of {@code sample}'s attacks ({@code BetterCombatClash#attacks})
-	 * in their string: one of the weapon's own, or a swing they've learnt. {@link StringPicks#DEFAULT} always. Either side.
-	 */
-	public static boolean knowsAttack(Player player, ItemStack sample, int index) {
-		if (index < 0) {
-			return true;
-		}
-		List<String> attacks = BetterCombatClash.attacks(sample);
-		if (index >= attacks.size()) {
-			return false;
-		}
-		return index < BetterCombatClash.own(sample) || knows(player, SWING + attacks.get(index));
 	}
 
 	/** Points {@code player} has toward {@code key} (server; for tests and menus). */

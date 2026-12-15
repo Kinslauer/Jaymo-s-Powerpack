@@ -1,7 +1,6 @@
 package com.jaymospowers.core.within;
 
 import com.jaymospowers.JaymosPowers;
-import com.jaymospowers.combat.Learning;
 import com.jaymospowers.combat.StanceAbility;
 import com.jaymospowers.combat.StringPicks;
 import com.jaymospowers.combat.moves.MoveData;
@@ -315,7 +314,7 @@ public final class WithinEditor {
 	}
 
 	/**
-	 * The clip of {@code pick} in the string kept as {@code kind}: a weapon's attack (one learnt), a tail move's; for a
+	 * The clip of {@code pick} in the string kept as {@code kind}: a weapon's attack, a tail move's; for a
 	 * place left on default ({@code place} 0 to 3; -1 for none), the weapon's own attack the default string throws there,
 	 * near enough (its first attacks in turn, its last for the finisher). Null where there's no clip to play.
 	 */
@@ -331,7 +330,7 @@ public final class WithinEditor {
 		List<String> attacks = BetterCombatClash.attacks(sample);
 		int own = BetterCombatClash.own(sample);
 		int index = pick;
-		if (index < 0 || index >= attacks.size() || !Learning.knowsAttack(player, sample, index)) {
+		if (index < 0 || index >= attacks.size()) {
 			if (place < 0 || own <= 0) {
 				return null;
 			}

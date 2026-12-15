@@ -5,7 +5,6 @@ import com.jaymospowers.boxing.Boxing;
 import com.jaymospowers.client.PowerScreen;
 import com.jaymospowers.client.UiStyle;
 import com.jaymospowers.client.compat.BetterCombatClashClient;
-import com.jaymospowers.combat.Learning;
 import com.jaymospowers.combat.StanceAbility;
 import com.jaymospowers.combat.StringPicks;
 import com.jaymospowers.combat.tail.TailMove;
@@ -167,7 +166,7 @@ public final class WithinEditorScreen extends Screen {
 		return this.kind.startsWith("#fists/") ? Boxing.Style.byId(this.kind.substring(this.kind.indexOf('/') + 1)) : null;
 	}
 
-	/** Every move {@code player} may put in this string: only those learnt, as the server checks them. */
+	/** Every move {@code player} may put in this string, as the server checks them: all of a weapon's attacks. */
 	private List<Option> options(LocalPlayer player) {
 		List<Option> out = new ArrayList<>();
 		if (this.kind.isEmpty()) {
@@ -186,9 +185,7 @@ public final class WithinEditorScreen extends Screen {
 			ItemStack sample = sample(player);
 			List<String> attacks = BetterCombatClash.attacks(sample);
 			for (int i = 0; i < attacks.size(); i++) {
-				if (Learning.knowsAttack(player, sample, i)) {
-					out.add(new Option(i, StringsStylesScreen.attackName(attacks.get(i), i), attacks.get(i)));
-				}
+				out.add(new Option(i, StringsStylesScreen.attackName(attacks.get(i), i), attacks.get(i)));
 			}
 		}
 		for (TailMove move : TailMoves.pickable(player)) {
