@@ -60,6 +60,12 @@ import org.jspecify.annotations.Nullable;
  * staggers him ({@link #STUN_TICKS}: no moves, and he takes {@link #STUNNED_TAKEN} as much).</li>
  * <li><b>Illusions:</b> he breaks into smoke and {@link #CLONES} copies stand round the floor with him among them. A copy struck
  * bursts and burns its striker; only he trails embers at his feet. Striking him ends them all.</li>
+ * <li><b>The brand</b> (Andy's picks, 2026-12-15, telegraphs): a ring of marks burns under a foe ({@link #MARK_TELEGRAPH}
+ * ticks), then a column of hellfire comes down on it: whoever still stands in the ring ({@link #MARK_RADIUS}) is burned.</li>
+ * <li><b>The lance:</b> a ball of hellfire gathers in his hand ({@link #LANCE_CHARGE}), then flies at where his foe stood, a
+ * beam trailing it, and bursts where it lands or strikes ({@link #LANCE_BURST} across).</li>
+ * <li><b>The soul blade:</b> a sword of souls grows out from him ({@link #BLADE_GROW}), spins round him ({@link #BLADE_SPIN}),
+ * cutting whatever it crosses ({@link #BLADE_LENGTH} long), and shrinks away ({@link #BLADE_SHRINK}). Only the spin cuts.</li>
  * </ul>
  * His stages (Andy's picks, 2026-12-15; {@link DemonLordPhases}), each shown on the staged boss bar:
  * <ul>
@@ -119,9 +125,22 @@ public class DemonLord extends Monster {
 	static final int FALL_TICKS = 100;
 	static final double RISEN_SCALE = 2.5;
 	static final float RISEN_HEALTH = 0.4F;
+	/** The brand: the mark's warning, how wide it burns, how hard, how often. */
+	static final int MARK_TELEGRAPH = 26, MARK_COOLDOWN = 240;
+	static final double MARK_RADIUS = 2.5, MARK_REACH = 20.0, MARK_HEIGHT = 14.0;
+	static final float MARK_DAMAGE = 12.0F;
+	/** The lance: its gathering, speed (blocks a tick), how long it may fly, its burst. */
+	static final int LANCE_CHARGE = 14, LANCE_TICKS = 40, LANCE_COOLDOWN = 200;
+	static final double LANCE_SPEED = 1.1, LANCE_REACH = 28.0, LANCE_NEAREST = 4.0, LANCE_HIT = 1.0;
+	static final float LANCE_BURST = 3.0F, LANCE_DAMAGE = 10.0F;
+	/** The soul blade: grow, spin (degrees a tick), shrink; how long, how hard. */
+	static final int BLADE_GROW = 16, BLADE_SPIN = 28, BLADE_SHRINK = 12, BLADE_COOLDOWN = 380;
+	static final float BLADE_TURN = 15.0F, BLADE_DAMAGE = 8.0F;
+	static final double BLADE_LENGTH = 6.0;
 	static final int SOUL = 0x4FE0D0, HELLFIRE = 0xFF4A1A, BRUISE = 0x5A1030;
 
-	static final int IDLE = 0, FIGHT = 1, CHAIN = 2, NOVA = 3, ILLUSION = 4, STUN = 5, DECOYS = 6, ALOFT = 7, FALLEN = 8;
+	static final int IDLE = 0, FIGHT = 1, CHAIN = 2, NOVA = 3, ILLUSION = 4, STUN = 5, DECOYS = 6, ALOFT = 7, FALLEN = 8, MARK = 9, LANCE = 10,
+		BLADE = 11;
 
 	private static final EntityDataAccessor<Integer> DATA_STATE = SynchedEntityData.defineId(DemonLord.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Boolean> DATA_WINGED = SynchedEntityData.defineId(DemonLord.class, EntityDataSerializers.BOOLEAN);
@@ -142,6 +161,10 @@ public class DemonLord extends Monster {
 	private int stage;
 	/** The stage his bar last showed (-1: none yet), so a new one is announced once. */
 	private int shownStage = -1;
+	private int markIn = 160, lanceIn = 120, bladeIn = 260;
+	private @Nullable Vec3 markAt, lanceAt, lanceGoal;
+	private float bladeYaw;
+	private final java.util.Set<UUID> bladeCut = new java.util.HashSet<>();
 	private final List<UUID> decoys = new ArrayList<>(), guards = new ArrayList<>(), riders = new ArrayList<>(), horses = new ArrayList<>();
 
 	public DemonLord(EntityType<? extends DemonLord> type, Level level) {
@@ -256,12 +279,18 @@ public class DemonLord extends Monster {
 		this.illusionIn--;
 		this.meteorIn--;
 		this.staggerIn--;
+		this.markIn--;
+		this.lanceIn--;
+		this.bladeIn--;
 		switch (state()) {
 			case CHAIN -> chainTick(level);
 			case NOVA -> novaTick(level);
 			case ILLUSION -> illusionTick(level);
 			case DECOYS -> decoyTick(level);
 			case ALOFT -> aloft(level, target);
+			case MARK -> markTick(level);
+			case LANCE -> lanceTick(level);
+			case BLADE -> bladeTick(level);
 			case STUN -> {
 				getNavigation().stop();
 				if (this.stateTicks >= STUN_TICKS) {
@@ -350,9 +379,187 @@ public class DemonLord extends Monster {
 			level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.HOSTILE, 1.5F, 0.6F);
 			return;
 		}
+		if (this.bladeIn <= 0 && far < bladeLength() + 1.0) {
+			this.bladeIn = (int)(BLADE_COOLDOWN * cooldownScale());
+			this.bladeYaw = getYRot() + 90.0F;
+			this.bladeCut.clear();
+			setState(BLADE);
+			level.playSound(null, getX(), getY(), getZ(), SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 1.5F, 0.6F);
+			return;
+		}
+		if (this.markIn <= 0 && far < MARK_REACH) {
+			this.markIn = (int)(MARK_COOLDOWN * cooldownScale());
+			this.markAt = ground(level, target.position());
+			setState(MARK);
+			MagicFx.sigil(level, this.markAt.add(0.0, 0.05, 0.0), (float)MARK_RADIUS, HELLFIRE, MARK_TELEGRAPH + 4);
+			level.playSound(null, this.markAt.x, this.markAt.y, this.markAt.z, SoundEvents.FIRECHARGE_USE, SoundSource.HOSTILE, 1.5F, 0.5F);
+			return;
+		}
+		if (this.lanceIn <= 0 && far < LANCE_REACH && far > LANCE_NEAREST && hasLineOfSight(target)) {
+			this.lanceIn = (int)(LANCE_COOLDOWN * cooldownScale());
+			this.lanceAt = null;
+			this.lanceGoal = null;
+			setState(LANCE);
+			return;
+		}
 		if (winged() && this.meteorIn <= 0) {
 			this.meteorIn = (int)(METEOR_COOLDOWN * cooldownScale());
 			ZFighterDemonThrone.meteor(level, target.position(), true);
+		}
+	}
+
+	// ---- the brand ------------------------------------------------------------------------------------------------------
+
+	/** The ring burns under its foe; then the column comes down on whoever still stands in it. */
+	private void markTick(ServerLevel level) {
+		getNavigation().stop();
+		Vec3 at = this.markAt;
+		if (at == null) {
+			setState(FIGHT);
+			return;
+		}
+		getLookControl().setLookAt(at.x, at.y + 1.0, at.z);
+		if (this.stateTicks < MARK_TELEGRAPH) {
+			if (this.stateTicks % 4 == 0) {
+				// the ring tightens as the column comes
+				float left = 1.0F - this.stateTicks / (float)MARK_TELEGRAPH;
+				MagicFx.ring(level, at.add(0.0, 0.08, 0.0), null, (float)MARK_RADIUS * (0.4F + 0.6F * left), HELLFIRE, 5);
+			}
+			return;
+		}
+		MagicFx.beam(level, at.add(0.0, MARK_HEIGHT, 0.0), at, 0.9F, HELLFIRE, 10);
+		MagicFx.blast(level, at.add(0.0, 0.5, 0.0), (float)MARK_RADIUS + 0.5F, HELLFIRE, 12);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.5F, 0.8F);
+		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(MARK_RADIUS, 3.0, MARK_RADIUS),
+			e -> e != this && e.isAlive() && !(e instanceof DemonLord) && !e.entityTags().contains(DemonLordPhases.TAG)
+				&& horizontal(e.position(), at) <= MARK_RADIUS + e.getBbWidth() * 0.5)) {
+			if (victim.hurtServer(level, damageSources().indirectMagic(this, this), MARK_DAMAGE)) {
+				victim.igniteForSeconds(3);
+			}
+		}
+		this.markAt = null;
+		setState(FIGHT);
+	}
+
+	private static double horizontal(Vec3 a, Vec3 b) {
+		double dx = a.x - b.x, dz = a.z - b.z;
+		return Math.sqrt(dx * dx + dz * dz);
+	}
+
+	// ---- the lance ------------------------------------------------------------------------------------------------------
+
+	/** Gathered in his hand, then flown at where his foe stood, bursting where it lands. */
+	private void lanceTick(ServerLevel level) {
+		getNavigation().stop();
+		LivingEntity target = getTarget();
+		Vec3 hand = position().add(0.0, getBbHeight() * 0.75, 0.0).add(getLookAngle().scale(0.8));
+		if (this.lanceGoal == null) {
+			if (target != null) {
+				getLookControl().setLookAt(target);
+			}
+			float gathered = Math.min(1.0F, this.stateTicks / (float)LANCE_CHARGE);
+			MagicFx.orb(level, hand, 0.15F + 0.35F * gathered, HELLFIRE, 3);
+			if (this.stateTicks < LANCE_CHARGE) {
+				return;
+			}
+			if (target == null || !target.isAlive()) {
+				setState(FIGHT);
+				return;
+			}
+			this.lanceAt = hand;
+			this.lanceGoal = target.position().add(0.0, target.getBbHeight() * 0.5, 0.0);
+			level.playSound(null, getX(), getY(), getZ(), SoundEvents.BLAZE_SHOOT, SoundSource.HOSTILE, 1.5F, 0.6F);
+			return;
+		}
+		Vec3 from = this.lanceAt == null ? hand : this.lanceAt;
+		Vec3 toward = this.lanceGoal.subtract(from);
+		double left = toward.length();
+		Vec3 to = left <= LANCE_SPEED ? this.lanceGoal : from.add(toward.scale(LANCE_SPEED / left));
+		MagicFx.beam(level, from, to, 0.22F, HELLFIRE, 4);
+		MagicFx.orb(level, to, 0.45F, HELLFIRE, 2);
+		this.lanceAt = to;
+		boolean struck = !level.getEntitiesOfClass(LivingEntity.class, new AABB(to, to).inflate(LANCE_HIT),
+			e -> e != this && e.isAlive() && !(e instanceof DemonLord) && !e.entityTags().contains(DemonLordPhases.TAG)).isEmpty();
+		boolean landed = left <= LANCE_SPEED || !level.getBlockState(net.minecraft.core.BlockPos.containing(to)).getCollisionShape(level,
+			net.minecraft.core.BlockPos.containing(to)).isEmpty();
+		if (struck || landed || this.stateTicks >= LANCE_CHARGE + LANCE_TICKS) {
+			burst(level, to);
+		}
+	}
+
+	private void burst(ServerLevel level, Vec3 at) {
+		MagicFx.blast(level, at, LANCE_BURST, HELLFIRE, 14);
+		MagicFx.ring(level, at, null, LANCE_BURST + 1.0F, BRUISE, 12);
+		level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.4F, 1.1F);
+		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(LANCE_BURST),
+			e -> e != this && e.isAlive() && !(e instanceof DemonLord) && !e.entityTags().contains(DemonLordPhases.TAG)
+				&& e.getBoundingBox().getCenter().distanceTo(at) <= LANCE_BURST + e.getBbWidth() * 0.5)) {
+			victim.hurtServer(level, damageSources().indirectMagic(this, this), LANCE_DAMAGE);
+		}
+		this.lanceAt = null;
+		this.lanceGoal = null;
+		setState(FIGHT);
+	}
+
+	// ---- the soul blade -------------------------------------------------------------------------------------------------
+
+	private double bladeLength() {
+		return BLADE_LENGTH * Math.min(getScale(), 1.6);
+	}
+
+	/** It grows out from him, spins round him cutting what it crosses, and shrinks away. */
+	private void bladeTick(ServerLevel level) {
+		getNavigation().stop();
+		int t = this.stateTicks;
+		double length;
+		float turn;
+		if (t < BLADE_GROW) {
+			length = bladeLength() * (t + 1) / BLADE_GROW;
+			turn = 0.0F;
+		} else if (t < BLADE_GROW + BLADE_SPIN) {
+			length = bladeLength();
+			turn = BLADE_TURN;
+		} else if (t < BLADE_GROW + BLADE_SPIN + BLADE_SHRINK) {
+			length = bladeLength() * (1.0 - (t - BLADE_GROW - BLADE_SPIN + 1) / (double)BLADE_SHRINK);
+			turn = BLADE_TURN * 0.4F;
+		} else {
+			this.bladeIn = (int)(BLADE_COOLDOWN * cooldownScale());
+			setState(FIGHT);
+			return;
+		}
+		float before = this.bladeYaw;
+		this.bladeYaw += turn;
+		Vec3 centre = position().add(0.0, getBbHeight() * 0.55, 0.0);
+		double rad = Math.toRadians(this.bladeYaw);
+		Vec3 along = new Vec3(Math.cos(rad), 0.0, Math.sin(rad));
+		Vec3 across = new Vec3(-along.z, 0.0, along.x);
+		Vec3 hilt = centre.add(along.scale(0.7));
+		if (length > 0.8) {
+			// the blade, its edge and its guard
+			MagicFx.stroke(level, hilt, centre.add(along.scale(length)), null, 0.5F, SOUL, 3);
+			MagicFx.stroke(level, hilt.add(across.scale(0.6)), hilt.add(across.scale(-0.6)), null, 0.2F, BRUISE, 3);
+		}
+		if (turn > 0.0F && t % 3 == 0) {
+			level.playSound(null, getX(), getY(), getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 1.2F, 0.5F);
+		}
+		if (t < BLADE_GROW || t >= BLADE_GROW + BLADE_SPIN) {
+			return;
+		}
+		// only the spin cuts: whatever the blade swept past this tick, once each
+		for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(length + 1.0, 1.5, length + 1.0),
+			e -> e != this && e.isAlive() && !(e instanceof DemonLord) && !e.entityTags().contains(DemonLordPhases.TAG)
+				&& !this.bladeCut.contains(e.getUUID()))) {
+			double far = horizontal(victim.position(), position());
+			if (far > length + victim.getBbWidth() * 0.5 || far < 0.3) {
+				continue;
+			}
+			float at = (float)Math.toDegrees(Math.atan2(victim.getZ() - getZ(), victim.getX() - getX()));
+			float swept = Mth.wrapDegrees(at - before);
+			if (swept >= -4.0F && swept <= turn + 4.0F && victim.hurtServer(level, damageSources().indirectMagic(this, this), BLADE_DAMAGE)) {
+				this.bladeCut.add(victim.getUUID());
+				MagicFx.slash(level, centre, centre.add(along.scale(far)).add(across.scale(-0.8)), centre.add(along.scale(far)).add(across.scale(0.8)),
+					0.3F, SOUL, 6);
+			}
 		}
 	}
 
