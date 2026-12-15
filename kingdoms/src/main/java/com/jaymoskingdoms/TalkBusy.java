@@ -63,7 +63,12 @@ public final class TalkBusy {
 	 * running herself.
 	 */
 	enum Why {
-		FIGHT, DANGER, WARY, TALK, TEND, DEAD, PRISONER, LOOT;
+		FIGHT, DANGER, WARY, TALK, TEND, DEAD, PRISONER, LOOT,
+		/**
+		 * Late for work or bed and on the way there ({@link NpcStamina#late}). Andy (2026-12-15, the NPC pace picks, s2): "they
+		 * should say they're late if asked, and keep moving".
+		 */
+		LATE;
 
 		String key() {
 			return "talk_busy.jaymoskingdoms." + name().toLowerCase(java.util.Locale.ROOT);
@@ -120,6 +125,9 @@ public final class TalkBusy {
 		}
 		if (Looters.busy(mob) || Scavengers.busy(mob)) {
 			return Why.LOOT;
+		}
+		if (mob instanceof Villager v && NpcStamina.late(v) && !McaCompat.family(v, player)) {
+			return Why.LATE;
 		}
 		return null;
 	}

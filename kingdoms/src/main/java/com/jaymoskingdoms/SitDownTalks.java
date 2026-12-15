@@ -71,7 +71,10 @@ final class SitDownTalks {
 	static final double WATCHED = 112.0, FOLK = 96.0;
 	/** Those fetched to a place come from this near it. */
 	static final double FETCH = 40.0;
-	/** The most talks a town has at once; on a tavern evening, the tavern's too. */
+	/**
+	 * The fewest talks a town may have at once; on a tavern evening, the tavern's too. (Andy's pace picks, 2026-12-15, t1)
+	 * Past these, as many as keep up to a quarter of the town's free folk talking ({@link Neighbours#room}).
+	 */
 	static final int MOST = 2, TAVERN_MOST = 3;
 	/** By day (time of day) and of an evening; after the evening they're off to bed. */
 	static final long DAY_FROM = 7000L, DAY_TO = 9800L, EVENING_FROM = 11800L, EVENING_TO = 13400L;
@@ -156,6 +159,8 @@ final class SitDownTalks {
 		long stareUntil;
 		@Nullable Villager barkeep, serving;
 		final Map<Villager, Item> held = new HashMap<>();
+		/** (w2) A word at the bell in its meeting hours, standing: it isn't held to the sitting-down hours, and they walk off after. */
+		boolean bell;
 
 		Talk(int faction, Place place, Subject subject, boolean quiet, int colour, long now) {
 			this.faction = faction;
@@ -202,6 +207,17 @@ final class SitDownTalks {
 			PLACES.clear();
 			LOOKED.clear();
 		});
+	}
+
+	/** (t1, {@link Neighbours#talking}) How many of realm {@code faction}'s folk are in a talk just now. */
+	static int talking(int faction) {
+		int n = 0;
+		for (Talk k : TALKS) {
+			if (k.faction == faction) {
+				n += k.who.size();
+			}
+		}
+		return n;
 	}
 
 	/** {@code v} is sitting (or on the way to sit) in a talk, or serving one as barkeep. */
@@ -267,10 +283,18 @@ final class SitDownTalks {
 				mine++;
 			}
 		}
-		if (mine >= (tavern != null ? TAVERN_MOST + 1 : MOST) || random.nextFloat() > START_CHANCE * (tavern != null ? 2.0F : 1.0F)) {
+		List<Villager> folk = new ArrayList<>(Steadings.folk(level, f, FOLK));
+		// ((t1) many more talks: past the fewest, as many as keep up to a quarter of the town's free grown folk talking)
+		int free = 0;
+		for (Villager v : folk) {
+			if (!v.isBaby() && (Routines.free(v, t) || busy(v) || Neighbours.meeting(v))) {
+				free++;
+			}
+		}
+		boolean roomLeft = mine < (tavern != null ? TAVERN_MOST + 1 : MOST) || Neighbours.room(f.id(), free) >= 2;
+		if (!roomLeft || random.nextFloat() > START_CHANCE * (tavern != null ? 2.0F : 1.0F)) {
 			return;
 		}
-		List<Villager> folk = new ArrayList<>(Steadings.folk(level, f, FOLK));
 		folk.removeIf(v -> !fit(v, t, now));
 		if (folk.size() < 2) {
 			return;
@@ -584,6 +608,112 @@ final class SitDownTalks {
 		}
 	}
 
+	// ---- w2: at the bell ----------------------------------------------------------------------------------------------
+
+	/**
+	 * (w2) Andy's pace picks (2026-12-15): at the bell in its meeting hours "they ... stand in twos and threes talking". The
+	 * two or three of {@code who}, met there, stand in a ring a step from where they are, facing in, and have a real talk
+	 * ({@link #write}), each talk in its own colour. False if no ring of standing room was found there, or nothing to say.
+	 */
+	static boolean standAt(ServerLevel level, Faction f, List<Villager> who) {
+		if (who.size() < 2 || who.size() > 3) {
+			return false;
+		}
+		for (Villager v : who) {
+			if (busy(v) || unfit(v)) {
+				return false;
+			}
+		}
+		Vec3 c = Vec3.ZERO;
+		for (Villager v : who) {
+			c = c.add(v.position());
+		}
+		c = c.scale(1.0 / who.size());
+		BlockPos centre = BlockPos.containing(c);
+		if (TALKS.stream().anyMatch(k -> k.place.focus().closerThan(centre, 3.0))) {
+			return false;
+		}
+		List<BlockPos> ring = new ArrayList<>();
+		int[][] round = {{1, 0}, {-1, 1}, {-1, -1}, {-1, 0}, {1, 1}, {1, -1}, {0, 1}, {0, -1}};
+		for (int[] o : round) {
+			BlockPos q = centre.offset(o[0], 0, o[1]);
+			if (standing(level, q)) {
+				ring.add(q);
+			}
+		}
+		// (as far apart round the ring as it allows: two face each other across it, three stand in a triangle)
+		List<BlockPos> spots = new ArrayList<>();
+		while (spots.size() < who.size() && !ring.isEmpty()) {
+			BlockPos best = ring.getFirst();
+			double bestD = -1.0;
+			for (BlockPos q : ring) {
+				double d = Double.MAX_VALUE;
+				for (BlockPos s : spots) {
+					d = Math.min(d, q.distSqr(s));
+				}
+				if (d > bestD) {
+					best = q;
+					bestD = d;
+				}
+			}
+			spots.add(best);
+			ring.remove(best);
+		}
+		if (spots.size() < who.size()) {
+			return false;
+		}
+		List<Seat> seats = new ArrayList<>();
+		for (BlockPos q : spots) {
+			seats.add(new Seat(q, STAND, yaw(Vec3.atBottomCenterOf(q), Vec3.atBottomCenterOf(centre))));
+		}
+		Place place = new Place(centre, seats, false);
+		List<Villager> folk = new ArrayList<>(Steadings.folk(level, f, FOLK));
+		RandomSource random = level.getRandom();
+		Talk k = new Talk(f.id(), place, Subject.WEATHER, false, Chats.colour(random), level.getGameTime());
+		k.bell = true;
+		k.who.addAll(who);
+		k.seats.addAll(seats);
+		if (!write(level, f, k, folk, null, random)) {
+			return false;
+		}
+		TALKS.add(k);
+		for (Villager v : who) {
+			MEMBERS.put(v.getUUID(), k);
+			Courses.fresh(v);
+		}
+		return true;
+	}
+
+	/**
+	 * (w2) "or sit on a bench or step": a free seat with no table (a bench, a step) about the town's square within {@code reach}
+	 * of {@code near}, the nearest first; null if none.
+	 */
+	static @Nullable Seat bench(ServerLevel level, Faction f, BlockPos near, double reach) {
+		long now = level.getGameTime();
+		Seat best = null;
+		double bestD = reach * reach;
+		for (Place p : places(level, f, f.seat().offset(-SQUARE, -UP, -SQUARE), f.seat().offset(SQUARE, UP, SQUARE), false, null, now)) {
+			if (table(level, p.focus())) {
+				continue;
+			}
+			for (Seat s : p.seats()) {
+				double d = s.pos().distSqr(near);
+				if (s.height() >= 0.0 && d < bestD && freeSeat(level, s)) {
+					best = s;
+					bestD = d;
+				}
+			}
+		}
+		return best;
+	}
+
+	/** Room to stand at {@code q}: nothing in the way there or overhead, firm ground under it. */
+	private static boolean standing(ServerLevel level, BlockPos q) {
+		return level.isLoaded(q) && level.getBlockState(q).getCollisionShape(level, q).isEmpty()
+			&& level.getBlockState(q.above()).getCollisionShape(level, q.above()).isEmpty()
+			&& level.getBlockState(q.below()).isFaceSturdy(level, q.below(), Direction.UP);
+	}
+
 	// ---- places -------------------------------------------------------------------------------------------------------
 
 	/** One of {@code places} with at least two seats nobody is in or headed for, or null. */
@@ -808,7 +938,7 @@ final class SitDownTalks {
 				return;
 			}
 		}
-		boolean late = !(t >= DAY_FROM && t < DAY_TO + 400L || t >= EVENING_FROM && t < EVENING_TO);
+		boolean late = k.bell ? t >= Routines.NIGHT : !(t >= DAY_FROM && t < DAY_TO + 400L || t >= EVENING_FROM && t < EVENING_TO);
 		if (late && k.endAt < 0) {
 			k.endAt = now;
 		}
@@ -1246,6 +1376,10 @@ final class SitDownTalks {
 				v.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 			}
 			RESTING.put(v.getUUID(), now + REST);
+			if (k.bell) {
+				// ((w2) "then walk off with a purpose": the next thing taken up at once, not stood about: Routines)
+				Routines.soon(v);
+			}
 		}
 		k.held.clear();
 		k.barkeep = null;
