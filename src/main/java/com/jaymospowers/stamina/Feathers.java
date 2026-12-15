@@ -44,8 +44,8 @@ import net.minecraft.world.level.biome.Biome;
  * speed is scaled with endurance stat"). Only while you're <b>acting</b> in a fight ({@link #acting}) does it stop: a swing
  * from its start until {@link #ACT_AFTER} after it (Better Combat's, a Combo Clash blow, a fist, a kick, shove or bash, a heavy
  * or a bash held charged the whole time it's held), a power's key held or pressed, a spell being cast or channelled. A guard
- * held, a power left running and blows taken don't stop it. Cold (snowy ground, freezing) and hunger ({@link #HUNGRY_FOOD} or
- * less) each halve it. A long enough sleep refills everything.</li>
+ * held, a power left running and blows taken don't stop it. Cold (snowy ground, freezing) halves it; hunger doesn't slow it
+ * (Andy, 2026-12-15: "the held-back part is enough"). A long enough sleep refills everything.</li>
  * <li><b>Strain</b>: with no feathers left you can still spend {@link #STRAIN_MAX} more, as red feathers; they're paid
  * back first, at half speed (twice as fast standing still or crouching). Anything left to spend lets one more move
  * through, but a move that runs past the strain leaves you <b>exhausted</b>: nothing more until the row is
@@ -74,8 +74,12 @@ public final class Feathers {
 	static final float BURN = MAX / 600.0F;
 	/** Run dry, you're slowed this long (ticks). */
 	static final int WINDED_TICKS = 60;
-	/** Hunger holds back its share of the row, at most this much of it. */
+	/**
+	 * Hunger holds back nothing until the food bar is under {@link #HUNGER_FROM} (half full), then a share that grows to
+	 * {@link #HUNGER_MOST} of the row at empty (Andy, 2026-12-15: at 3 drumsticks it held back 70%; now 30%).
+	 */
 	static final float HUNGER_MOST = 0.75F;
+	static final int HUNGER_FROM = 10;
 	/** A ki ward held by someone with no ki: concentration for this long (ticks), spending this a tick with no regrowth. */
 	static final int CONCENTRATE_TICKS = 60;
 	static final float CONCENTRATE_COST = 0.025F;
@@ -94,9 +98,8 @@ public final class Feathers {
 	static final int FIGHT_LOOK = 10;
 	/** A spend this soon (ticks) after the last counts as "in a row" and lengthens the pause. */
 	public static final int STREAK_TICKS = 40;
-	/** Cold and hunger slow regrowth to this share each; at or under this food level you count as hungry. */
-	public static final float COLD_REGEN = 0.5F, HUNGRY_REGEN = 0.5F;
-	public static final int HUNGRY_FOOD = 6;
+	/** Cold slows regrowth to this share. */
+	public static final float COLD_REGEN = 0.5F;
 	/** Strain: red feathers you may go into once the row is empty; repaid at this share of the regrowth speed (doubled at rest). */
 	public static final int STRAIN_MAX = 6;
 	public static final float STRAIN_REGEN = 0.5F, REST_STRAIN_REGEN = 2.0F;
@@ -500,8 +503,7 @@ public final class Feathers {
 		long now = level.getGameTime();
 		s.max = whole(player);
 		int heat = Stacked.in(player, Level.NETHER) && !player.hasEffect(MobEffects.FIRE_RESISTANCE) ? NETHER_PENALTY : 0;
-		int water = 0, hunger = now - s.breathAt <= 2L
-			? Math.round(s.max * Math.min(HUNGER_MOST, (20 - player.getFoodData().getFoodLevel()) / 20.0F)) : 0;
+		int water = 0, hunger = now - s.breathAt <= 2L ? hungerHeld(s.max, player.getFoodData().getFoodLevel()) : 0;
 		for (int i = 0; i < PENALTIES.size(); i++) {
 			int held = Math.max(0, PENALTIES.get(i).applyAsInt(player));
 			switch (CAUSES.get(i)) {
@@ -565,9 +567,6 @@ public final class Feathers {
 		if (s.cold) {
 			rate *= COLD_REGEN;
 		}
-		if (player.getFoodData().getFoodLevel() <= HUNGRY_FOOD) {
-			rate *= HUNGRY_REGEN;
-		}
 		if (s.strain > 0) {
 			boolean resting = player.isCrouching() || player.getDeltaMovement().horizontalDistanceSqr() < 1.0E-4;
 			rate *= STRAIN_REGEN * (resting ? REST_STRAIN_REGEN : 1.0F);
@@ -580,6 +579,14 @@ public final class Feathers {
 			s.growth -= whole;
 			grow(s, whole);
 		}
+	}
+
+	/** How much of a row of {@code max} hunger holds back at {@code food} (0-20). */
+	static int hungerHeld(int max, int food) {
+		if (food >= HUNGER_FROM) {
+			return 0;
+		}
+		return Math.round(max * HUNGER_MOST * (HUNGER_FROM - Math.max(0, food)) / HUNGER_FROM);
 	}
 
 	/** Run dry: slowed, the sprint stopped, a gasp. */
