@@ -9,15 +9,19 @@ import net.minecraft.world.level.block.BasePressurePlateBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.FlowerBedBlock;
+import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Doors, fence gates and pressure plates (vanilla's and any mod's that extend them) can be waterlogged: the mixins in
+ * Small flowers, flower beds, doors, fence gates and pressure plates (vanilla's and any mod's that extend them) can be waterlogged: the mixins in
  * {@code buildblocks.mixin} add vanilla's {@code waterlogged} property to them and this is what they do with it. A state
  * without the property (a mod's block that builds its own state list) is left as it was.
  */
@@ -30,7 +34,36 @@ public final class Waterlogging {
 
 	/** Whether {@code state}'s block is one of the kinds that waterlog. */
 	public static boolean covers(BlockState state) {
-		return state.getBlock() instanceof DoorBlock || state.getBlock() instanceof FenceGateBlock || state.getBlock() instanceof BasePressurePlateBlock;
+		return state.getBlock() instanceof FlowerBlock || state.getBlock() instanceof FlowerBedBlock
+			|| state.getBlock() instanceof DoorBlock || state.getBlock() instanceof FenceGateBlock || state.getBlock() instanceof BasePressurePlateBlock;
+	}
+
+	/** Opt only low ground cover into Flowing Fluids' partial levels, even with automatic expansion disabled. */
+	private static final @Nullable IntegerProperty LEVEL = groundLevel();
+
+	private static @Nullable IntegerProperty groundLevel() {
+		if (!net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("flowing_fluids")) {
+			return null;
+		}
+		try {
+			return (IntegerProperty)Class.forName("traben.flowing_fluids.FFWaterlogging").getField("WATERLOG_LEVEL").get(null);
+		} catch (ReflectiveOperationException | LinkageError | ClassCastException e) {
+			com.jaymospowers.JaymosPowers.LOGGER.warn("Falling back to full waterlogging for ground cover", e);
+			return null;
+		}
+	}
+
+	public static void groundCover(StateDefinition.Builder<Block, BlockState> builder) {
+		builder.add(BlockStateProperties.WATERLOGGED);
+		if (LEVEL != null) {
+			builder.add(LEVEL);
+		}
+	}
+
+	public static BlockState groundWater(BlockState state, FluidState fluid) {
+		boolean wet = fluid.is(net.minecraft.tags.FluidTags.WATER);
+		state = state.setValue(BlockStateProperties.WATERLOGGED, wet);
+		return LEVEL == null ? state : state.setValue(LEVEL, wet ? fluid.getAmount() : 8);
 	}
 
 	/** A new default state starts dry (a boolean property's first value is true, which would put every door under water). */
