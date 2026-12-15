@@ -195,11 +195,11 @@ public final class WithinRack {
 		return out.size() > SLOTS ? List.copyOf(out.subList(0, SLOTS)) : out;
 	}
 
-	/** {@code player}'s bare-handed strings: each boxing style learnt, a Z Fighter's hands, a tailed fighter's. */
+	/** {@code player}'s bare-handed strings: each boxing style they know (learnt, or every one in creative), a Z Fighter's hands, a tailed fighter's. */
 	public static List<String> handKinds(Player player) {
 		List<String> out = new ArrayList<>();
 		for (com.jaymospowers.boxing.Boxing.Style style : com.jaymospowers.boxing.Boxing.Style.values()) {
-			if (com.jaymospowers.boxing.Boxing.level(player, style) > 0) {
+			if (com.jaymospowers.boxing.Boxing.known(player, style)) {
 				out.add(StringPicks.fistKind(style));
 			}
 		}

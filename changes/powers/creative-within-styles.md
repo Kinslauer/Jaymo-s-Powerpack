@@ -1,0 +1,6 @@
+# creative opens every boxing style in the Within
+- **Creative opens every style** (Andy: "Yes, unlock in creative", as costume patterns already are): in creative every boxing style counts as learnt. The weapon rack in the Within lists all of them, the editor lets you set each style's string from every punch of every style (no style shown as only to look at), the server takes those picks, and you can box in any style from the Strings and Styles tab or by scrolling your guard line.
+- A style open only in creative has no level of its own: it fights at level 1's pace, the Strings and Styles tab says "Open in creative", and the boxing HUD shows "(creative)" in place of a level.
+- Leaving creative puts it back: only learnt styles are open, punches go back to the style's own pool until it's mastered, and a style you were boxing in that you never learnt is dropped. Nothing learnt, no level and no pick is wiped; picks set in creative wait until that style is learnt.
+- Boxing.known (new), Boxing.style/pickable/use/boxing, StringPicks.fistPicked/allowed, WithinRack.handKinds, WithinEditorScreen, StringsStylesScreen, BoxingClient, GuardLineScroll.
+- Built in CI only (no local Gradle); not played.

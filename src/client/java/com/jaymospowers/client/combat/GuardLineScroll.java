@@ -81,7 +81,7 @@ public final class GuardLineScroll {
 		};
 		Component shown = Component.translatable("message.jaymospowers.guard_stance." + name);
 		com.jaymospowers.boxing.Boxing.Style style = GuardStances.boxingStyle(GuardStances.lineOf(to));
-		if (com.jaymospowers.boxing.Boxing.boxing(player) && com.jaymospowers.boxing.Boxing.level(player, style) > 0) {
+		if (com.jaymospowers.boxing.Boxing.boxing(player) && com.jaymospowers.boxing.Boxing.known(player, style)) {
 			// a boxer's line is a style too, when they know it
 			shown = Component.translatable("message.jaymospowers.guard_stance.boxing", shown,
 				Component.translatable("boxing.jaymospowers.style." + style.id));
