@@ -28,6 +28,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.damagesource.DamageSource;
@@ -41,6 +42,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
@@ -140,8 +142,9 @@ public final class PocketRooms {
 		JaymosKingdoms.LOGGER.debug("pocket room attachments: {} {}", KILLS, BACK);
 		ServerTickEvents.END_SERVER_TICK.register(PocketRooms::tick);
 		ServerLivingEntityEvents.AFTER_DEATH.register(PocketRooms::killed);
-		// nothing in a room can hurt you, and the room can't be broken
-		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !BY_PLAYER.containsKey(entity.getUUID()));
+		// nothing in a room can hurt you, the copies can't be hurt, and the room can't be broken
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !BY_PLAYER.containsKey(entity.getUUID())
+				&& !(entity.entityTags().contains(TAG) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)));
 		PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !BY_PLAYER.containsKey(player.getUUID()));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			Scene s = BY_PLAYER.get(handler.getPlayer().getUUID());
@@ -270,7 +273,6 @@ public final class PocketRooms {
 				continue;
 			}
 			m.setNoAi(true);
-			m.setInvulnerable(true);
 			m.setSilent(true);
 			m.setPersistenceRequired();
 			m.setHealth(m.getMaxHealth());
@@ -445,7 +447,7 @@ public final class PocketRooms {
 	/** The room: black floor, walls and roof, and a faint light. */
 	private static void build(ServerLevel level, BlockPos centre) {
 		clear(level, centre);
-		BlockState black = Blocks.BLACK_CONCRETE.defaultBlockState();
+		BlockState black = Blocks.CONCRETE.pick(DyeColor.BLACK).defaultBlockState();
 		BlockState light = Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, LIGHT);
 		BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
 		for (int dy = 0; dy <= HIGH + 1; dy++) {
