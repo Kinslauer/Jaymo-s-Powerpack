@@ -331,12 +331,14 @@ public final class ComboClashCompat {
 		long time = player.level().getGameTime();
 		if (swing != null && !swing.launch && !swing.held && !swing.charging && swing.landsAt > time) {
 			int toLand = (int)(swing.landsAt - time);
-			if (com.jaymospowers.combat.Launchers.play(player, toLand)) {
-				// its own motion takes over from the blow's: the set that threw that one stops drawing it
+			if (com.jaymospowers.combat.Launchers.ready(player)) {
+				// its own motion takes over from the blow's: the set that threw that one stops drawing it first (the Great
+				// Ape's pose is the same one his swipe was drawn with)
 				Owned owned = OWNERS.remove(player.getUUID());
 				if (owned != null) {
 					owned.set().cancelled(player);
 				}
+				com.jaymospowers.combat.Launchers.play(player, toLand);
 			}
 			launch(player, swing, toLand);
 			return;
@@ -1922,6 +1924,7 @@ public final class ComboClashCompat {
 		JUMP_FINISHER.remove(player.getUUID());
 		if (launching(player) && target != player) {
 			restartString(player);
+			com.jaymospowers.combat.Launchers.landed(player, target);
 			Vec3 up = com.jaymospowers.mortal.AirCombo.launcher(player, target);
 			if (up != null) {
 				// (its own throw, let go after the hit-stop, would put it back down)
