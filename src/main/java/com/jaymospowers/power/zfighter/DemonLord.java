@@ -718,7 +718,7 @@ public class DemonLord extends Monster {
 				player.hurtServer(level, source, KNOCK_DAMAGE);
 				player.knockback(KNOCK, horse.getX() - player.getX(), horse.getZ() - player.getZ(), source, KNOCK_DAMAGE);
 				player.setDeltaMovement(player.getDeltaMovement().add(0.0, 0.35, 0.0));
-				player.hurtMarked = true;
+				player.needsSync = true;
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_KNOCKBACK, SoundSource.HOSTILE, 1.0F, 0.7F);
 			}
 		}
