@@ -117,6 +117,9 @@ public final class Colossi {
 
 	public static void register() {
 		PatronColossus.register();
+		// (2026-12-15) the patrons' shades, the haunting that karma and favour bring
+		PatronShade.register();
+		Shades.register();
 		JaymosKingdoms.LOGGER.debug("colossus attachment: {}", HAUNT);
 		ServerTickEvents.END_SERVER_TICK.register(Colossi::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> send(handler.player.getUUID()));
@@ -399,6 +402,8 @@ public final class Colossi {
 
 	/** (From {@link Patrons}) an offering made at {@code sp}'s own patron's shrine: a haunted one is forgiven one commandment. */
 	public static void offered(ServerPlayer sp) {
+		// an offering at your own patron's shrine quiets its shade for a day
+		Shades.quiet(sp);
 		if (broken(sp) < OMEN_FROM) {
 			return;
 		}
