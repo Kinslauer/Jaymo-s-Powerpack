@@ -60,6 +60,11 @@ public final class SmallTalk {
 		if (last != null && last == today) {
 			return false;
 		}
+		if (LifeTalks.open(player, v, first)) {
+			// (Andy's pick b12: something weightier on their mind than the weather)
+			LAST.put(pair, today);
+			return true;
+		}
 		String about = about(v);
 		if (about == null) {
 			return false;
