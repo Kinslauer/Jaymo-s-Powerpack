@@ -140,7 +140,7 @@ public final class CharredBones {
 		if (taken >= pieces(bones)) {
 			level.sendParticles(ParticleTypes.ASH, bones.getX(), bones.getY() + 0.2, bones.getZ(), 30, 0.5, 0.15, 0.5, 0.03);
 			level.sendParticles(ParticleTypes.WHITE_ASH, bones.getX(), bones.getY() + 0.2, bones.getZ(), 20, 0.5, 0.15, 0.5, 0.02);
-			level.playSound(null, bones.getX(), bones.getY(), bones.getZ(), SoundEvents.SAND_BREAK, SoundSource.NEUTRAL, 1.0F, 1.2F);
+			level.playSound(null, bones.getX(), bones.getY(), bones.getZ(), com.jaymoskitchen.BlockSfx.breakOf(SoundEvents.SAND), SoundSource.NEUTRAL, 1.0F, 1.2F);
 			bones.discard();
 			return;
 		}

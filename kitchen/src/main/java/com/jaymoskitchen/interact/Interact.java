@@ -497,7 +497,7 @@ public final class Interact {
 		ItemStack stack = new ItemStack(state.getBlock().asItem());
 		level.setBlock(pos, state.getFluidState().createLegacyBlock(), Block.UPDATE_ALL);
 		level.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(player, state));
-		level.playSound(null, pos, state.getSoundType().getBreakSound(), SoundSource.BLOCKS, 0.8F, 1.1F);
+		level.playSound(null, pos, com.jaymoskitchen.BlockSfx.breakOf(state, level), SoundSource.BLOCKS, 0.8F, 1.1F);
 		PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(level, player, pos, state, entity);
 		if (!player.hasInfiniteMaterials() && !stack.isEmpty()) {
 			player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);

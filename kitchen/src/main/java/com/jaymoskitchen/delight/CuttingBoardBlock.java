@@ -80,7 +80,7 @@ public class CuttingBoardBlock extends BaseEntityBlock {
 				int more = Math.min(MOST - lying.getCount(), held.getCount());
 				board.setItem(lying.copyWithCount(lying.getCount() + more));
 				held.consume(more, player);
-				level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.8F, 1.1F);
+				level.playSound(null, pos, BlockSfx.place(SoundEvents.WOOD), SoundSource.BLOCKS, 0.8F, 1.1F);
 			}
 			return InteractionResult.SUCCESS;
 		}

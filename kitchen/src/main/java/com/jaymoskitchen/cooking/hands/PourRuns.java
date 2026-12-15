@@ -121,7 +121,7 @@ final class PourRuns {
 				endWith(result.ordinal(), () -> cue(result));
 			} else if (rolled == null) {
 				rolled = result;
-				table.playBlock(net.minecraft.sounds.SoundEvents.WOOL_PLACE, 0.6F, 1.2F);
+				table.playBlock(com.jaymoskitchen.BlockSfx.place(net.minecraft.sounds.SoundEvents.WOOL), 0.6F, 1.2F);
 				table.sync(table.level.getServer().getTickCount(), true);
 			}
 		}
@@ -166,7 +166,7 @@ final class PourRuns {
 
 		private void cut(int result) {
 			cut = result;
-			table.playBlock(result == 0 ? net.minecraft.sounds.SoundEvents.WOOD_HIT : net.minecraft.sounds.SoundEvents.AXE_STRIP.value(), 0.7F,
+			table.playBlock(result == 0 ? com.jaymoskitchen.BlockSfx.hit(net.minecraft.sounds.SoundEvents.WOOD) : net.minecraft.sounds.SoundEvents.AXE_STRIP.value(), 0.7F,
 				result == 2 ? 1.5F : result == 1 ? 1.2F : 0.8F);
 			table.sync(table.level.getServer().getTickCount(), true);
 		}
