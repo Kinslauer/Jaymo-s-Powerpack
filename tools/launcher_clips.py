@@ -9,13 +9,19 @@ way tools/combat_animations.py writes ours (and with its helpers): the blow land
 of the swing (`combat.Launchers#PEAK`). Every one starts low, drops the weight into the knees and comes up through the
 foe, so the foe goes up with it. The picks (2026-12-13): every weapon kind (13), every power bare-handed (12) and the
 fighting styles (Boxing, the katana forms, Sword Technique, the bayonet musket) get their own; the Great Ape's is a pose
-of his own model (`ApeMoves.LAUNCH`), not a clip.
+of his own model (`ApeMoves.LAUNCH`), not a clip. Vanilla+ (Kitchen) has the same thirteen weapon launchers (the picks:
+"Vanilla+ gets the same input and weapon launchers"), written again into Kitchen's own folder for its string
+(Kitchen pw/combat/StringMoves).
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import combat_animations  # noqa: E402
 from combat_animations import TURN, STANCE_REST, animation, hold, spin, snap  # noqa: E402
+
+KITCHEN_ANIMS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "kitchen", "src", "main",
+                             "resources", "assets", "jaymoskitchen", "player_animations")
 
 HIT, END, STOP = 8, 20, 26
 
@@ -534,6 +540,14 @@ STYLES = (boxing, katana, sword_technique, bayonet)
 def main():
     for make in WEAPONS + POWERS + STYLES:
         make()
+    # Vanilla+: the weapons' again, into Kitchen's folder
+    powers_anims = combat_animations.ANIMS
+    combat_animations.ANIMS = KITCHEN_ANIMS
+    try:
+        for make in WEAPONS:
+            make()
+    finally:
+        combat_animations.ANIMS = powers_anims
 
 
 if __name__ == "__main__":
