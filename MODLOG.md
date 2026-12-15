@@ -15609,3 +15609,9 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - **Pre-generation while you play**: Chunky's task is no longer paused whenever anyone is on. Andy picked "Yes, and give way to players" (2026-12-15) after the Deck's logs showed a ship on new sea meeting a hard edge of land still being made: paused the old way, land was only made while the server sat empty. Kingdoms' PregenPacing now pauses it only while a player waits on land to load. `ChunkyCompat` still continues saved tasks a minute after start-up (only when none is running then) and keeps its stall watchdog.
 - **Block Runner**: its path-speed check looks at the block under you each time you step onto a new block, on the server thread; at the edge of land still being made it waited for that chunk (a 3 s server freeze on the Deck, 2026-12-15 12:25). `BlockRunnerLoadedOnlyMixin` skips Block Runner's check while that chunk isn't loaded; the next step checks again.
 - Built; not played.
+
+## 0.34.84 (2026-12-15): the long and hanging guards wait a second on their line (#3471)
+
+- **Guard forms**: with F held, a notch of the wheel down from the low line only takes you into the long guard once you've held the low line for a second, and a notch up from the high line only into the hanging guard once you've held the high line for a second. Notches sooner are dropped, so a fast scroll stops on the low or high line, as a fast scroll down stops on the knee before prone. (Andy, 2026-12-15: "there should be a buffer like the prone drop, so players arent always entering long and hanging guard".)
+- How: `GuardLineScroll.FORM_AFTER_TICKS` (20 ticks) from the moment the wheel put you on that line; a line you were already on (from before, or set another way) counts as held long enough.
+- Built; not played.

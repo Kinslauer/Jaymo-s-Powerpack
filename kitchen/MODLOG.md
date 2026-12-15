@@ -4682,3 +4682,9 @@ A grabbed mob no longer disappears from view while you hold it. A limp mob is dr
 - **Hanging guard**: swords, rapiers, greatswords, a sword pair and sword and shield now raise the hand by the right temple with the point hanging down and forward at the foe's face.
 - The stance clips only had high, middle and low guards, so both forms stood in the middle or high guard's clip. New `_guard_long` and `_guard_hanging` clips (Powers' tools/gen_weapon_stances.py), picked in `pw.client.combat.FieryCombatClient` when the form is held and the stance has one.
 - Built; not played.
+
+## 0.9.24 (2026-12-15): the long and hanging guards wait a second on their line (#3472)
+
+- **Guard forms**: with F held, a notch of the wheel down from the low line only takes you into the long guard once you've held the low line for a second, and a notch up from the high line only into the hanging guard once you've held the high line for a second. Notches sooner are dropped, so a fast scroll stops on the low or high line, as a fast scroll down stops on the knee before prone. (Andy, 2026-12-15: "there should be a buffer like the prone drop, so players arent always entering long and hanging guard".)
+- How: `GuardLineScroll.FORM_AFTER_TICKS` (20 ticks) from the moment the wheel put you on that line; a line you were already on (from before, or set another way) counts as held long enough.
+- Built; not played.
