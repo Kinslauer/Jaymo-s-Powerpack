@@ -123,7 +123,7 @@ public final class Menace {
 			return;
 		}
 		if (muttersNow(v, now)) {
-			Speech.tell(level, v, player, line("wary", WARY_LINES, level), Speech.YELLOW);
+			Speech.mutter(level, v, player, line("wary", WARY_LINES, level), Speech.YELLOW, Speech.OVERHEARD_RANGE);
 		}
 		v.getLookControl().setLookAt(player);
 		if (v.distanceToSqr(player) < BACK_RANGE * BACK_RANGE) {
@@ -137,7 +137,7 @@ public final class Menace {
 			return;
 		}
 		if (muttersNow(v, now)) {
-			Speech.tell(level, v, player, line("child", CHILD_LINES, level), Speech.YELLOW);
+			Speech.mutter(level, v, player, line("child", CHILD_LINES, level), Speech.YELLOW, Speech.OVERHEARD_RANGE);
 		}
 		Frights.scare(level, v, player.position());
 	}

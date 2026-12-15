@@ -27,20 +27,38 @@ public final class Speech {
 	 * talking to each other share one ({@link Chats#colour}), so whose words answer whose reads at a glance.
 	 */
 	public static final int NO_TINT = -1;
+	/**
+	 * (Andy, 2026-12-15: "if they are saying or muttering something toward you, that is when you should see it, either bold
+	 * or faint respectively, but always outlined or colored specifically") Who a line is for, as each player gets it
+	 * ({@link Said#manner}): said aloud to no one in particular; said to you (bold, in its box); muttered at or about you
+	 * (faint, in its own box); said to someone else (overheard); or a line of a talk between people ({@link #chat}, its
+	 * tinted box). The client shows only what's for you, talks between people, and shouts ({@code SpeechBubbles}).
+	 */
+	public static final int ALOUD = 0, TO_YOU = 1, MUTTER = 2, OVERHEARD = 3, CHAT = 4;
 	/** (0.7.51) How near (blocks) others see words said to one player. */
 	static final double OVERHEARD_RANGE = 16.0;
 
 	/**
 	 * Server → nearby players: {@code entityId} says {@code text}, drawn in {@code color}. {@code toYou} marks words said to
 	 * this player (a hail back, a quest-giver's answer): their bubble gets a solid background so it reads as meant for them.
+	 * {@code manner}: who it's for ({@link #ALOUD}, {@link #TO_YOU}, {@link #MUTTER}, {@link #OVERHEARD}, {@link #CHAT}).
 	 */
-	public record Said(int entityId, Component text, int color, boolean toYou, int tint) implements CustomPacketPayload {
+	public record Said(int entityId, Component text, int color, int manner, int tint) implements CustomPacketPayload {
 		public Said(int entityId, Component text, int color) {
-			this(entityId, text, color, false, NO_TINT);
+			this(entityId, text, color, ALOUD, NO_TINT);
 		}
 
 		public Said(int entityId, Component text, int color, boolean toYou) {
-			this(entityId, text, color, toYou, NO_TINT);
+			this(entityId, text, color, toYou ? TO_YOU : ALOUD, NO_TINT);
+		}
+
+		public Said(int entityId, Component text, int color, boolean toYou, int tint) {
+			this(entityId, text, color, toYou ? TO_YOU : tint >= 0 ? CHAT : ALOUD, tint);
+		}
+
+		/** Words said to this player. */
+		public boolean toYou() {
+			return manner == TO_YOU;
 		}
 
 		public static final Type<Said> TYPE = new Type<>(JaymosKingdoms.id("said"));
@@ -49,10 +67,10 @@ public final class Speech {
 				buf.writeVarInt(p.entityId);
 				ComponentSerialization.STREAM_CODEC.encode(buf, p.text);
 				buf.writeInt(p.color);
-				buf.writeBoolean(p.toYou);
+				buf.writeVarInt(p.manner);
 				buf.writeInt(p.tint);
 			},
-			buf -> new Said(buf.readVarInt(), ComponentSerialization.STREAM_CODEC.decode(buf), buf.readInt(), buf.readBoolean(), buf.readInt()));
+			buf -> new Said(buf.readVarInt(), ComponentSerialization.STREAM_CODEC.decode(buf), buf.readInt(), buf.readVarInt(), buf.readInt()));
 
 		@Override
 		public Type<Said> type() {
@@ -140,7 +158,30 @@ public final class Speech {
 			if (p != player && ServerPlayNetworking.canSend(p, Said.TYPE)) {
 				Component heard = Languages.heard(p, speaker, words);
 				LastWords.heard(speaker, p, heard);
-				ServerPlayNetworking.send(p, new Said(speaker.getId(), heard, color));
+				ServerPlayNetworking.send(p, new Said(speaker.getId(), heard, color, OVERHEARD, NO_TINT));
+			}
+		}
+	}
+
+	/**
+	 * (Andy, 2026-12-15) {@code speaker} mutters {@code words} at or about {@code player}, under their breath: faint over
+	 * their head for that player; anyone else within {@code range} sees it as a line said to no one in particular. Not a
+	 * question put to them, so no open topic, and not their last words to the player for Reply.
+	 */
+	public static void mutter(ServerLevel level, Entity speaker, ServerPlayer player, Component words, int color, double range) {
+		if (speaker instanceof IronGolem || Hush.hushed(speaker)) {
+			return;
+		}
+		for (ServerPlayer p : level.getEntitiesOfClass(ServerPlayer.class, speaker.getBoundingBox().inflate(range))) {
+			if (p != player && Deafened.unheard(p, speaker)) {
+				continue;
+			}
+			Component heard = Languages.heard(p, speaker, words);
+			LastWords.heard(speaker, p, heard);
+			if (ServerPlayNetworking.canSend(p, Said.TYPE)) {
+				ServerPlayNetworking.send(p, new Said(speaker.getId(), heard, color, p == player ? MUTTER : ALOUD, NO_TINT));
+			} else if (p == player) {
+				p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.says", Introductions.called(p, speaker), heard).withColor(color));
 			}
 		}
 	}
@@ -160,6 +201,66 @@ public final class Speech {
 			ServerPlayNetworking.send(player, new Said(speaker.getId(), heard, color, true));
 		}
 		overheard(level, speaker, player, words, color);
+	}
+
+	/** (Andy, 2026-12-15) Said aloud, but to you: facing you from this near (blocks), within this many degrees of you. */
+	static final double FACING_NEAR = 8.0, FACING_DEGREES = 35.0;
+	private static final double FACING_COS = Math.cos(Math.toRadians(FACING_DEGREES));
+
+	/**
+	 * (Andy, 2026-12-15) Words said aloud ({@link #say}) are to {@code player} when they name them, when the speaker is
+	 * fighting them, or when the speaker faces them from near ({@link #FACING_NEAR}) and no other player is nearer in front.
+	 */
+	static boolean towardYou(ServerLevel level, Entity speaker, ServerPlayer player, Component words) {
+		if (speaker == player) {
+			return false;
+		}
+		if (speaker instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == player) {
+			return true;
+		}
+		if (names(words, java.util.Set.of(player.getName().getString(), player.getDisplayName().getString(), Identities.shownName(player).getString()))) {
+			return true;
+		}
+		double near = player.distanceTo(speaker);
+		if (near > FACING_NEAR || !facing(speaker, player)) {
+			return false;
+		}
+		for (ServerPlayer other : level.getEntitiesOfClass(ServerPlayer.class, speaker.getBoundingBox().inflate(near))) {
+			if (other != player && other != speaker && other.distanceTo(speaker) < near && facing(speaker, other)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** {@code speaker}'s head turned toward {@code at}, within {@link #FACING_DEGREES}. */
+	private static boolean facing(Entity speaker, Entity at) {
+		net.minecraft.world.phys.Vec3 to = at.getEyePosition().subtract(speaker.getEyePosition());
+		double length = to.horizontalDistance();
+		if (length < 1.0E-3) {
+			return true;
+		}
+		net.minecraft.world.phys.Vec3 look = net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, speaker.getYHeadRot());
+		return (to.x * look.x + to.z * look.z) / length >= FACING_COS;
+	}
+
+	/** Whether {@code words} name one of {@code names}: as a filled-in part of a line, or a part of its own. */
+	private static boolean names(Component words, java.util.Set<String> names) {
+		if (words.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t) {
+			for (Object arg : t.getArgs()) {
+				if (arg instanceof Component c ? names(c, names) : arg != null && names.contains(arg.toString())) {
+					return true;
+				}
+			}
+		} else if (words.getContents() instanceof net.minecraft.network.chat.contents.PlainTextContents plain && names.contains(plain.text())) {
+			return true;
+		}
+		for (Component sibling : words.getSiblings()) {
+			if (names(sibling, names)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** What a quiet word looks like from too far off to make out: dots, in the talk's colour ({@link #quietly}). */
@@ -188,7 +289,7 @@ public final class Speech {
 				read.add(p);
 			}
 			if (ServerPlayNetworking.canSend(p, Said.TYPE)) {
-				ServerPlayNetworking.send(p, new Said(speaker.getId(), heard, WHITE, false, tint));
+				ServerPlayNetworking.send(p, new Said(speaker.getId(), heard, WHITE, CHAT, tint));
 			} else if (reads) {
 				p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.says", Introductions.called(p, speaker), heard).withColor(WHITE));
 			}
@@ -244,7 +345,8 @@ public final class Speech {
 			// (what they last said in your hearing: the stranger's Confront answers it, IntroTones)
 			LastWords.heard(speaker, p, heard);
 			if (ServerPlayNetworking.canSend(p, Said.TYPE)) {
-				ServerPlayNetworking.send(p, new Said(speaker.getId(), heard, color, false, tint));
+				int manner = tint >= 0 ? CHAT : towardYou(level, speaker, p, words) ? TO_YOU : ALOUD;
+				ServerPlayNetworking.send(p, new Said(speaker.getId(), heard, color, manner, tint));
 			} else {
 				// (a client without the mod: chat, as before)
 				p.sendSystemMessage(Component.translatable("message.jaymoskingdoms.says", Introductions.called(p, speaker), heard)

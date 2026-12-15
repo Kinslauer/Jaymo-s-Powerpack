@@ -527,7 +527,8 @@ public final class Prejudice {
 			: by.isBaby() ? "child." + random.nextInt(CHILD_LINES)
 			: d >= BIOBUILT ? "bio." + random.nextInt(BIO_LINES)
 			: d >= SHRINK_DEGREE ? "high." + random.nextInt(MUTTER_HIGH_LINES) : "low." + random.nextInt(MUTTER_LOW_LINES);
-		Speech.say(level, by, Component.translatable("prejudice.jaymoskingdoms." + key, blood, Identities.shownName(p)), Speech.YELLOW, SPEECH_RANGE);
+		// (muttered at them, faint over the mutterer's head: Speech.mutter)
+		Speech.mutter(level, by, p, Component.translatable("prejudice.jaymoskingdoms." + key, blood, Identities.shownName(p)), Speech.YELLOW, SPEECH_RANGE);
 		Mentions.made(level, by, p);
 		LastWords.slighted(by, p);
 		if (!by.isBaby() && random.nextFloat() < 0.4F) {
