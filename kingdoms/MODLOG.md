@@ -25536,3 +25536,9 @@ Built in CI; not played.
 - At most one visit a day. A prayer at any shrine, or an offering at your patron's, quiets it for a day.
 - `colossus/PatronShade`, `colossus/Shades`, client `champions/ShadeRenderer`; hooks in `Colossi.offered` and `Shrine.pray`.
 - Built; not played.
+
+## 0.20.83 (2026-12-15): staged boss bars take any number of stages (#3481)
+
+- **Staged boss bars for other bosses**: the staged bar (name, notches, trail of lost health, stage gems, stage banner) can now show up to eight stage gems and notch the bar into equal parts, and other mods' bosses can use it (`BossStages.show`, called by Jaymo's Powers' Demon Lord by reflection). Kingdoms' own staged bosses look as before: three gems, notches at two thirds and one third. The stage banner counts past III.
+- `bosses/BossStages` (Stage payload gains a shape), client `bosses/StagedBossBars`.
+- Built; not played.
