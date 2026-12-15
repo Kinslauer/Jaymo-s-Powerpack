@@ -64,6 +64,10 @@ public final class Menace {
 			if (!player.isAlive() || player.isSpectator() || !PowersCompat.threatening(player)) {
 				continue;
 			}
+			if (com.jaymoskingdoms.forms.FriendlyBouts.in(player.getUUID())) {
+				// (Andy, 2026-12-15) a blade drawn for a spar, a drill or a duel is no menace: nobody mutters or warns
+				continue;
+			}
 			ServerLevel level = player.level();
 			long now = level.getGameTime();
 			for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(SEEN), Villager::isAlive)) {
