@@ -209,8 +209,14 @@ public final class ZFighterKingdoms {
 				TRAINED = null;
 			}
 			try {
-				SAY = Class.forName("com.jaymoskingdoms.Speech").getMethod("say", ServerLevel.class, Entity.class,
-					net.minecraft.network.chat.Component.class, int.class, double.class);
+				// (Andy 2026-12-13) said as a scene's line, so the speaker keeps its mood (Kingdoms' SceneMood); an older Kingdoms, plainly
+				Class<?> speech = Class.forName("com.jaymoskingdoms.Speech");
+				Class<?>[] args = {ServerLevel.class, Entity.class, net.minecraft.network.chat.Component.class, int.class, double.class};
+				try {
+					SAY = speech.getMethod("scene", args);
+				} catch (NoSuchMethodException old) {
+					SAY = speech.getMethod("say", args);
+				}
 			} catch (ReflectiveOperationException | LinkageError e) {
 				SAY = null;
 			}
@@ -239,8 +245,9 @@ public final class ZFighterKingdoms {
 	}
 
 	/**
-	 * {@code speaker} says {@code words} in a speech bubble (Kingdoms' Speech, heard within {@code range}); false without
-	 * Kingdoms, and the caller says it its own way.
+	 * {@code speaker} says {@code words} in a speech bubble (Kingdoms' Speech, heard within {@code range}) as a line of a
+	 * scene: they keep its mood a while, with no everyday line of Kingdoms' breaking it. False without Kingdoms, and the
+	 * caller says it its own way.
 	 */
 	static boolean say(Entity speaker, net.minecraft.network.chat.Component words, int color, double range) {
 		if (SAY == null || !(speaker.level() instanceof ServerLevel level)) {

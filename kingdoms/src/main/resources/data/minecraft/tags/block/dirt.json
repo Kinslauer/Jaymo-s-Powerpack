@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "jaymoskingdoms:withered_dirt",
+    "jaymoskingdoms:withered_grass_block",
+    "jaymoskingdoms:nightfall_dirt",
+    "graveyard:tg_rooted_dirt",
+    "graveyard:tg_dirt",
+    "graveyard:tg_coarse_dirt",
+    "minecraft:dirt",
+    "minecraft:coarse_dirt"
+  ]
+}

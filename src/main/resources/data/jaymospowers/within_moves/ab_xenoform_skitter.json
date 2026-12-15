@@ -1,0 +1,43 @@
+{
+ "title": "Ability: Xenoform: Skitter",
+ "kind": "ability",
+ "power": "xenoform:skitter",
+ "moves": [
+  {
+   "name": "Web Tie",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Skitter.java",
+   "place": "landed"
+  },
+  {
+   "name": "Bite",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "bleed"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Skitter.java",
+   "place": "landed"
+  },
+  {
+   "name": "Broodmother",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Skitter.java",
+   "place": "none"
+  }
+ ]
+}

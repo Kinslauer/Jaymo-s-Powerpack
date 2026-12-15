@@ -307,6 +307,12 @@ final class DownedBodies {
 	/** Each kind of beast's belly height as a share of its height, once one has been drawn (else {@link #BEAST_SINK}). */
 	private static final Map<net.minecraft.world.entity.EntityType<?>, Float> SINK = new java.util.concurrent.ConcurrentHashMap<>();
 
+	/** How far a beast of this kind sinks sprawled (share of its height). */
+	static float sink(net.minecraft.world.entity.EntityType<?> type) {
+		Float sink = SINK.get(type);
+		return sink == null ? BEAST_SINK : sink;
+	}
+
 	private static final String[] FRONT_LEGS = {"front_leg", "middle_front_leg"};
 	private static final String[] HIND_LEGS = {"hind_leg", "middle_hind_leg", "leg"};
 	private static final Map<Model<?>, Parts> PARTS = new WeakHashMap<>();

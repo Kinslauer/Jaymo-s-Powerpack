@@ -64,7 +64,8 @@ public final class CoreMotionClient {
 			return;
 		}
 		air++;
-		if (!pressed || spent || air < AIR_TICKS || PowerJumpClient.busy(player) || CoyoteTimeClient.justTook(player) || otherJump(player)) {
+		if (!pressed || spent || air < AIR_TICKS
+			|| com.jaymospowers.client.jump.BulletJumpClient.holds(player, com.jaymospowers.freerun.moves.BulletJump.STEP) || PowerJumpClient.busy(player) || CoyoteTimeClient.justTook(player) || otherJump(player)) {
 			return;
 		}
 		if (step(minecraft)) {
@@ -107,6 +108,11 @@ public final class CoreMotionClient {
 			return true;
 		}
 		return false;
+	}
+
+	/** Whether the Legends Core's evades are played on {@code player} for a dash of theirs that's one ({@code EvadePose} leaves the body to them). */
+	public static boolean drawsDodge(Player player) {
+		return PAL && CoreMotionPal.drawsDodge(player);
 	}
 
 	public static boolean playing(Player player, String group) {

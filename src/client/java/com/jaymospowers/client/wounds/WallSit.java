@@ -1,5 +1,6 @@
 package com.jaymospowers.client.wounds;
 
+import com.jaymospowers.client.CrawlPose.Support;
 import com.jaymospowers.client.PoseBlend;
 import com.jaymospowers.core.Carry;
 import com.jaymospowers.core.Dismember;
@@ -69,16 +70,14 @@ public final class WallSit {
 	 * ({@code RISE_CLIMB}); upright, the head last. It goes in heaves, slipping back a little between them.
 	 * Shares of the rise where each stage ends.
 	 */
-	static final float RISE_GATHER = 0.2F, RISE_PUSH = 0.55F, RISE_CLIMB = 0.88F;
+	static final float RISE_GATHER = 0.2F, RISE_PUSH = 0.55F, RISE_CLIMB = 0.96F;
 	/** The hips above the floor (model pixels): sat, crouched after the push, stood. */
-	static final float RISE_SAT_HIPS = 2.0F, RISE_CROUCH_HIPS = 7.0F, RISE_STAND_HIPS = 11.8F;
+	static final float RISE_SAT_HIPS = 2.0F, RISE_CROUCH_HIPS = 7.0F, RISE_STAND_HIPS = 12.0F;
 	/** The feet ahead of the hips (model pixels): out along the floor sat, drawn in, under them stood. */
-	static final float RISE_FEET_OUT = 11.5F, RISE_FEET_IN = 4.5F, RISE_FEET_STAND = 0.5F;
-	/** The heaves: how many, and how far each slips back (a share of the rise). */
-	static final int RISE_HEAVES = 3;
-	static final float RISE_SLIP = 0.03F;
+	static final float RISE_FEET_OUT = 12.0F, RISE_FEET_IN = 5.5F;
 	/** Hunched forward over the knees in the push (radians, off the lean back), and stood, barely leaning on the wall. */
-	static final float RISE_HUNCH = 0.4F, RISE_STOOD_LEAN = 0.04F;
+	static final float RISE_HUNCH = 0.52F, RISE_STOOD_LEAN = 0.0F;
+	private static final Support STRAIGHT = new Support(0.0F, 0.0F);
 	/** Hard breathing: beats per tick and depth (radians, on the arms and head). */
 	static final float BREATH_RATE = 0.18F, BREATH_DEPTH = 0.05F;
 
@@ -151,7 +150,7 @@ public final class WallSit {
 	 * A downed player sitting (or getting up against the wall, or back down off it): the body as it's drawn, and how far;
 	 * the body's pitch (radians, the legs kept along the floor under it); the arms ({@link WallSitArms#pose}).
 	 */
-	record PlayerSit(Matrix4f body, float p, boolean placed, boolean up, int id, boolean out, int broken, float pitch, float[] arms) {
+	record PlayerSit(Matrix4f body, float p, boolean placed, boolean up, int id, boolean out, int broken, float pitch, float[] arms, Support right, Support left) {
 		/** How far the limbs are the sit's rather than the crawl's (0-1). */
 		float taken() {
 			return this.placed ? 1.0F : PoseBlend.seg(this.p, 0.0F, LIMBS_END);
@@ -478,9 +477,9 @@ public final class WallSit {
 
 	/** The rise as it goes, {@code u} of the way (0 sat, 1 stood): slipping back a little between its heaves. */
 	static float riseEffort(float u) {
-		float s = PoseBlend.seg(u, RISE_GATHER, RISE_CLIMB);
-		float slip = Mth.sin(Mth.PI * RISE_HEAVES * s);
-		return Mth.clamp(u - RISE_SLIP * slip * slip, 0.0F, 1.0F);
+		// One failed lift, then a shorter dip to load the foot before the final drive.
+		return u - 0.095F * PoseBlend.bump(u, 0.36F, 0.43F, 0.44F, 0.56F)
+			- 0.065F * PoseBlend.bump(u, 0.69F, 0.75F, 0.76F, 0.87F);
 	}
 
 	/** The hips' height above the floor rising {@code u} of the way (model pixels). */
@@ -490,23 +489,14 @@ public final class WallSit {
 			: Mth.lerp(PoseBlend.seg(e, RISE_PUSH, RISE_CLIMB), RISE_CROUCH_HIPS, RISE_STAND_HIPS);
 	}
 
-	/** The feet's way ahead of the hips rising {@code u} of the way (model pixels). */
-	private static float riseFeet(float u) {
+	/** Draw the right heel in first, then bring the other foot underneath before straightening. */
+	static Support riseLegs(float u, boolean right) {
 		float e = riseEffort(u);
-		return e < RISE_PUSH ? Mth.lerp(PoseBlend.seg(e, 0.0F, RISE_GATHER), RISE_FEET_OUT, RISE_FEET_IN)
-			: Mth.lerp(PoseBlend.seg(e, RISE_PUSH, RISE_CLIMB), RISE_FEET_IN, RISE_FEET_STAND);
-	}
-
-	/**
-	 * The legs rising {@code u} of the way, hips to feet on the floor: the thigh's turn forward from straight down on the
-	 * body (which leans, {@link #riseLean}, and the legs with it) and the knee's fold (radians). Two halves of six pixels
-	 * each, so the knee folds as far as the hips are short of a leg's length from the feet.
-	 */
-	static float[] riseLegs(float u) {
-		float h = riseHips(u), f = riseFeet(u);
-		float d = Math.min(11.99F, Mth.sqrt(h * h + f * f));
-		float knee = 2.0F * (float) Math.acos(d / 12.0F);
-		return new float[] {(float) Math.atan2(f, h) + knee * 0.5F - riseLean(u), knee};
+		float gather = PoseBlend.seg(e, right ? 0.0F : 0.08F, right ? RISE_GATHER : 0.31F);
+		float plant = PoseBlend.seg(e, right ? 0.63F : RISE_PUSH, right ? RISE_CLIMB : 0.86F);
+		float ahead = Mth.lerp(gather, RISE_FEET_OUT, right ? RISE_FEET_IN : 4.0F) * (1.0F - plant);
+		// A seated heel rests on the back of the leg. Transfer contact to the sole as it turns down.
+		return Support.leg(riseHips(u) - 2.0F * (1.0F - gather), ahead, riseLean(u));
 	}
 
 	/** How far the body leans back rising {@code u} of the way (radians, + the top back): hunched over the knees in the push. */
@@ -518,8 +508,9 @@ public final class WallSit {
 
 	/** The body rising {@code u} of the way up the wall: its back to it, the hips at {@link #riseHips}, hunched in the push. */
 	private static Matrix4f riseBody(Matrix4f m, Seat seat, float u, float bodyRot, float move) {
-		slide(m, seat.sit, bodyRot, move);
-		m.rotateY(Mth.wrapDegrees(bodyRot - seat.sit.yaw()) * Mth.DEG_TO_RAD);
+		float brace = 1.0F - PoseBlend.seg(u, 0.84F, 1.0F);
+		slide(m, seat.sit, bodyRot, move * brace);
+		m.rotateY(Mth.wrapDegrees(bodyRot - seat.sit.yaw()) * Mth.DEG_TO_RAD * brace);
 		m.translate(0.0F, riseHips(u) * LEG / 12.0F, 0.0F);
 		m.rotateX(riseLean(u));
 		m.translate(0.0F, -HIP, 0.0F);
@@ -595,7 +586,9 @@ public final class WallSit {
 	/** As {@link #lolled(boolean, float)}; {@code up}: rising up the wall, the head coming up with them. */
 	private static float lolled(boolean placed, boolean up, float p) {
 		if (up) {
-			return p;
+			float u = 1.0F - p;
+			return p - 0.29F * PoseBlend.bump(u, 0.0F, 0.18F, 0.22F, 0.4F)
+				+ 0.19F * PoseBlend.bump(u, 0.55F, 0.72F, 0.76F, 0.97F);
 		}
 		return placed ? 1.0F : PoseBlend.seg(p, LOLL_FROM, 1.0F);
 	}
@@ -631,7 +624,8 @@ public final class WallSit {
 		float[] arms = upWall ? WallSitArms.rise(room(seat, state.bodyRot, state.scale), seat.up, broken, out, rest)
 			: WallSitArms.pose(room(seat, state.bodyRot, state.scale), seat.plan, p, rest);
 		state.setData(KEY, new PlayerSit(body(seat, p, state.bodyRot, state.scale), p, seat.placed, seat.up >= 0.0F, player.getId(), out, broken,
-			seat.placed ? 0.0F : pitch(p, move), arms));
+			seat.placed ? 0.0F : pitch(p, move), arms,
+			upWall ? riseLegs(seat.up, true) : STRAIGHT, upWall ? riseLegs(seat.up, false) : STRAIGHT));
 	}
 
 	/**
@@ -689,10 +683,9 @@ public final class WallSit {
 		}
 		if (sitting.up() && (sitting.broken() & (Dismember.RIGHT_LEG | Dismember.LEFT_LEG)) == 0) {
 			// rising: the feet planted on the floor, the thighs as the hips' height has them (the knees fold in kneeBend)
-			float[] rise = riseLegs(1.0F - p);
-			for (int leg : new int[] {PoseBlend.RIGHT_LEG, PoseBlend.LEFT_LEG}) {
-				f.mix(leg, -rise[0], sat.get(leg + 1) * (1.0F - rise[1]), sat.get(leg + 2) * 0.5F, k);
-			}
+			float spread = 1.0F - PoseBlend.seg(1.0F - p, 0.1F, RISE_CLIMB);
+			f.mix(PoseBlend.RIGHT_LEG, sitting.right().pitch(), sat.get(PoseBlend.RIGHT_LEG + 1) * spread, 0.04F * spread, k);
+			f.mix(PoseBlend.LEFT_LEG, sitting.left().pitch(), sat.get(PoseBlend.LEFT_LEG + 1) * spread, -0.04F * spread, k);
 		} else {
 			for (int leg : new int[] {PoseBlend.RIGHT_LEG, PoseBlend.LEFT_LEG}) {
 				f.mix(leg, legs, sat.get(leg + 1) * up, sat.get(leg + 2), k);
@@ -711,12 +704,12 @@ public final class WallSit {
 	}
 
 	/** Rising up the wall: how far this player's knees fold (radians, as {@code KneeBend} folds a knee); 0 otherwise. */
-	public static float kneeFold(AvatarRenderState state) {
+	public static float kneeFold(AvatarRenderState state, boolean right) {
 		PlayerSit sitting = state.getData(KEY);
 		if (sitting == null || !sitting.up() || (sitting.broken() & (Dismember.RIGHT_LEG | Dismember.LEFT_LEG)) != 0) {
 			return 0.0F;
 		}
-		return riseLegs(1.0F - sitting.p())[1] * sitting.taken();
+		return (right ? sitting.right() : sitting.left()).fold() * sitting.taken();
 	}
 
 	/** {@code a} turned the short way round from {@code from} (radians). */

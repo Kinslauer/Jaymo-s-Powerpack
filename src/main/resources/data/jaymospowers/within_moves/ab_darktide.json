@@ -1,0 +1,132 @@
+{
+ "title": "Ability: Darktide",
+ "kind": "ability",
+ "power": "darktide",
+ "moves": [
+  {
+   "name": "Dark strike / pounce / water beam",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "dark_strike",
+   "source": "src/main/java/com/jaymospowers/power/darktide/DarktidePower.java",
+   "place": "none"
+  },
+  {
+   "name": "Undertow",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "hook"
+   ],
+   "id": "undertow",
+   "source": "src/main/java/com/jaymospowers/power/darktide/DarktidePower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Geyser",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "geyser",
+   "source": "src/main/java/com/jaymospowers/power/darktide/DarktidePower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Crescent / ink cross / fang barrage",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [
+    "posture",
+    "stagger"
+   ],
+   "id": "crescent",
+   "source": "src/main/java/com/jaymospowers/power/darktide/DarktidePower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Black tide",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "black_tide",
+   "source": "src/main/java/com/jaymospowers/power/darktide/DarktidePower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Strangling lift",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "strangling_lift",
+   "source": "src/main/java/com/jaymospowers/power/darktide/DarktidePower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Stillwater / riptide dash",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "stillwater_riptide",
+   "source": "src/main/java/com/jaymospowers/power/darktide/DarktidePower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Devouring pit",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "ducking"
+   ],
+   "hits": [],
+   "id": "devouring_pit",
+   "source": "src/main/java/com/jaymospowers/power/darktide/DarktidePower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Water needles",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "water_needles",
+   "source": "src/main/java/com/jaymospowers/power/darktide/DarktidePower.java",
+   "place": "none"
+  },
+  {
+   "name": "Maelstrom",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "floor"
+   ],
+   "id": "maelstrom",
+   "source": "src/main/java/com/jaymospowers/power/darktide/DarktidePower.java",
+   "place": "none"
+  }
+ ]
+}

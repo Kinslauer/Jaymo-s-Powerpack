@@ -1,0 +1,24 @@
+{
+ "title": "New moves you asked for",
+ "kind": "melee",
+ "about": "Not in the game yet.",
+ "moves": [
+  {
+   "name": "Killing Cleave",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [
+    "armoured",
+    "double"
+   ],
+   "hits": [
+    "posture",
+    "execute",
+    "guard",
+    "floor",
+    "chip"
+   ],
+   "note": "Attacks twice when fully charged, or every time when enraged."
+  }
+ ]
+}

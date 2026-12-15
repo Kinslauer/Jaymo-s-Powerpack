@@ -32,7 +32,6 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
@@ -61,8 +60,8 @@ import net.minecraft.world.phys.HitResult;
  * <ul>
  * <li>The attack key is still ours (and vanilla's) where its string has nothing to do ({@link #yieldsAttack}, asked by
  * {@code ClientCombatMixin} both for the click and for the key held): in the air (the air combo's juggle, slam and enemy
- * step are the air game; its server keeps every blow of its string on the ground, {@code CombatManagerMixin}), digging a
- * block with no fight about, at someone downed or helpless, unaware, chokeable or worn down for a quick kill (the
+ * step are the air game; its server keeps every blow of its string on the ground, {@code CombatManagerMixin}),
+ * at someone downed or helpless, unaware, chokeable or worn down for a quick kill (the
  * finishers and the Quiet Word, {@link FinisherClient#aimingAtHelpless}), a flail or whip, an item in use or a
  * guard up, riding a dinosaur, a gravity grip, a ledge, the symbiote's hold, and the powers' own held moves (a Z Fighter's
  * grab, ape smash and race hold, Time Flow's lunges, the Staff Surge). Our own attack callbacks also run first
@@ -97,8 +96,6 @@ public final class ComboClashClient {
 	private static final int AIR_TICKS = 3;
 	private static int airTicks;
 
-	/** How near a foe makes a click at a block the string's rather than a dig (blocks). */
-	private static final double FIGHT_NEAR = 6.0;
 
 	private static Field combatMode, syncState;
 	private static Method syncStun;
@@ -150,6 +147,9 @@ public final class ComboClashClient {
 			}
 			// send Held(true) before Combo Clash's own pre-attack sends C2SAction(M1), so the server knows LMB is held on tick 0
 			syncHeld(minecraft, active());
+			if (clickCountArg > 0) {
+				stringBlow(minecraft);
+			}
 			// (busy-fighting picks) a swing raises a lowered guard: combat mode is back on for the lock
 			LockOnClient.guardDown = -1;
 			return false;
@@ -389,7 +389,7 @@ public final class ComboClashClient {
 	private static boolean yields(Minecraft minecraft, LocalPlayer player) {
 		ItemStack main = player.getMainHandItem();
 		// (Shift held is the launcher's here, not a reason to step aside: launcherClick)
-		return airTicks >= AIR_TICKS || player.getAbilities().flying || digging(minecraft, player, main) || FinisherClient.aimingAtHelpless(minecraft)
+		return airTicks >= AIR_TICKS || player.getAbilities().flying || FinisherClient.aimingAtHelpless(minecraft)
 			|| Lash.isFlail(main) || Lash.isWhip(main) || com.jaymospowers.client.combat.SpearCouch.spear(main) || player.isUsingItem() || Guard.raised(player)
 			|| DinoClient.riddenDino() != null || player.getAttached(GravityPower.GRIP) != null && !com.jaymospowers.client.power.gravity.GravityPowerClient.juggleBlow(minecraft, player) || Ledge.onLedge(player)
 			|| WebSymbioteClient.inputLocked()
@@ -399,21 +399,6 @@ public final class ComboClashClient {
 			|| com.jaymospowers.client.implant.ArmToolsClient.holdsAttack(minecraft) || com.jaymospowers.client.TailHoldClient.active(minecraft)
 			|| com.jaymospowers.client.power.darktide.DarktidePowerClient.holdingStrong()
 			|| com.jaymospowers.client.armory.BayonetClient.ownsAttack(player);
-	}
-
-	/** At a block: a pick, shovel or hoe always digs it; anything else does when there's no fight about. */
-	private static boolean digging(Minecraft minecraft, LocalPlayer player, ItemStack main) {
-		if (!(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
-			return false;
-		}
-		if (main.is(ItemTags.PICKAXES) || main.is(ItemTags.SHOVELS) || main.is(ItemTags.HOES)) {
-			return true;
-		}
-		if (LockOnClient.locked() != null) {
-			return false;
-		}
-		return player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(FIGHT_NEAR),
-			mob -> mob.isAlive() && (mob instanceof Enemy || mob.isAggressive())).isEmpty();
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -474,6 +459,22 @@ public final class ComboClashClient {
 			heldSent = down;
 			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new ComboClashCompat.Held(down));
 		}
+	}
+
+	/**
+	 * A click that is the string's: the next blow, for Reason's own string engine ({@code combat.strings.StringEngine}),
+	 * which throws the strings in place of Combo Clash (its own click still goes, and the server turns it down). At what's
+	 * aimed at, with Jump held or not. Sent after the launcher's ask, so the blow it starts can be the launcher.
+	 */
+	private static void stringBlow(Minecraft minecraft) {
+		if (minecraft.player == null || combatMode == null || !active() || minecraft.gui.screen() != null || yieldsAttack()
+			|| !net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.canSend(com.jaymospowers.combat.strings.StringEngine.Blow.TYPE)) {
+			return;
+		}
+		int target = minecraft.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit ? hit.getEntity().getId()
+			: com.jaymospowers.combat.strings.StringEngine.NO_TARGET;
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+			new com.jaymospowers.combat.strings.StringEngine.Blow(target, minecraft.options.keyJump.isDown()));
 	}
 
 	/** Whether this client is currently holding LMB in combat mode for a charged heavy. */

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "berries=false": {
+      "model": "jaymoskingdoms:block/starlight/moonlight_bush"
+    },
+    "berries=true": {
+      "model": "jaymoskingdoms:block/starlight/moonlight_bush_berries"
+    }
+  }
+}

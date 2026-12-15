@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.jaymospowers.JaymosPowers;
 import com.jaymospowers.baubles.Baubles;
+import com.jaymospowers.client.power.web.FirstPersonCompat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -421,7 +422,8 @@ public final class WornLooks {
 			Identifier[] slots = shown.slots();
 			for (int i = 0; i < slots.length; i++) {
 				Look look = slots[i] == null ? null : LOOKS.get(slots[i]);
-				if (look == null) {
+				// The scouter and other head pieces share the camera body's hidden head.
+				if (look == null || i < Baubles.SLOTS.length && Baubles.SLOTS[i] == Baubles.Kind.HEAD && FirstPersonCompat.isCameraBody(state)) {
 					continue;
 				}
 				boolean ringLeft = look.hasRing && i == SECOND_RING_SLOT;

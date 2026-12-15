@@ -1,0 +1,67 @@
+{
+ "title": "Ability: Xenoform: Prowl",
+ "kind": "ability",
+ "power": "xenoform:prowl",
+ "moves": [
+  {
+   "name": "Long Pounce",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Prowl.java",
+   "place": "landed"
+  },
+  {
+   "name": "Rake",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Prowl.java",
+   "place": "landed"
+  },
+  {
+   "name": "Stalk",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Prowl.java",
+   "place": "landed"
+  },
+  {
+   "name": "Roar",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Prowl.java",
+   "place": "landed"
+  },
+  {
+   "name": "Apex",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Prowl.java",
+   "place": "none"
+  }
+ ]
+}

@@ -25,7 +25,7 @@ import net.minecraft.world.phys.Vec3;
  * something to diversify it, as of right now it is just a worse looking enderman." The Graveyard's Nightmare was the
  * enderman with a darker coat: it noticed you when you stared at it, walked up and swung, and blinked about with the
  * enderman's own teleport and sound. Its stare goal, its walk-up chase, its melee goal and both teleports are taken out
- * ({@code mixin.graveyard.NightmareHauntMixin}); this is what it does instead once it has someone to hunt.
+ * ({@code graveyard.entities.NightmareEntity}); this is what it does instead once it has someone to hunt.
  *
  * <p>The haunt, one blow at a time:
  * <ol>
@@ -148,7 +148,7 @@ public final class NightmareHaunt {
 		}
 	}
 
-	/** What the Graveyard's Nightmare lends the haunt (its mixin). */
+	/** What the Graveyard's Nightmare lends the haunt ({@code graveyard.entities.NightmareEntity}). */
 	public interface Body {
 		State jaymoskingdoms$haunt();
 

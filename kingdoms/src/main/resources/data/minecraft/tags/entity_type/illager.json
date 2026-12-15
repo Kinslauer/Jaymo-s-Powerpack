@@ -9,6 +9,10 @@
 		"jaymoskingdoms:illager_inquisitor",
 		"jaymoskingdoms:invoker",
 		"jaymoskingdoms:marauder",
-		"jaymoskingdoms:provoker"
+		"jaymoskingdoms:provoker",
+		"graveyard:acolyte",
+		"graveyard:corrupted_vindicator",
+		"graveyard:corrupted_pillager",
+		"graveyard:corrupted_evoker"
 	]
 }

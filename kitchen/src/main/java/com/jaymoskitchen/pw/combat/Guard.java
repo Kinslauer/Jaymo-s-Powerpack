@@ -254,6 +254,8 @@ public final class Guard {
 	private static final class Raise {
 		long start = Long.MIN_VALUE / 2;
 		boolean up, parried, eager;
+		/** A raise starting up to this game time is rushed ({@link #rush}): it blocks, but has no parry window. */
+		long rushedUntil = Long.MIN_VALUE / 2;
 	}
 
 	/** A riposte owed: on whom, until when, how much harder. */
@@ -267,6 +269,18 @@ public final class Guard {
 	private static final List<Echo> ECHOES = new java.util.ArrayList<>();
 	private static final Map<UUID, Raise> RAISES = new HashMap<>();
 	private static final Map<UUID, Riposte> RIPOSTES = new HashMap<>();
+
+	private static final int DODGE_COUNTER_TICKS = 12;
+	private static final float DODGE_COUNTER_FACTOR = 1.15F;
+
+	/** One melee counter against the attacker. A dodge cannot displace a stronger parry reward. */
+	public static void dodgeCounter(ServerPlayer player, LivingEntity foe) {
+		long now = player.level().getGameTime();
+		Riposte prior = RIPOSTES.get(player.getUUID());
+		if (prior == null || prior.until() < now || prior.factor() <= DODGE_COUNTER_FACTOR) {
+			RIPOSTES.put(player.getUUID(), new Riposte(foe.getUUID(), now + DODGE_COUNTER_TICKS, DODGE_COUNTER_FACTOR));
+		}
+	}
 	/** Until when (game time) each player parries everything that reaches them ({@link #AUTO_PARRY_TICKS}). */
 	private static final Map<UUID, Long> AUTO_PARRY = new HashMap<>();
 	/** Whose guard a blow just ran out of wind: stopped all the same, the guard breaks at the end of the tick. */
@@ -491,10 +505,21 @@ public final class Guard {
 		return hand != null ? weaponGuard(player.getItemInHand(hand)) : BareGuard.can(player);
 	}
 
+	/**
+	 * Andy (2026-12-14): "defense needs to be more responsive". A guard rushed up, pressed in the moment after a blow
+	 * landed ({@code Tempo}'s panic) or held through a swing or a flinch ({@code GuardKey}), still comes up and blocks
+	 * as soon as it can, but it can't parry: a raise by {@code player} starting within {@code ticks} from now is too eager.
+	 */
+	public static void rush(ServerPlayer player, int ticks) {
+		Raise raise = RAISES.computeIfAbsent(player.getUUID(), id -> new Raise());
+		raise.rushedUntil = Math.max(raise.rushedUntil, player.level().getGameTime() + ticks);
+	}
+
 	private static Raise raise(ServerPlayer player) {
 		Raise raise = RAISES.computeIfAbsent(player.getUUID(), id -> new Raise());
 		long now = player.level().getGameTime();
-		raise.eager = now - raise.start < EAGER_TICKS / CombatAttrs.of(player, CombatAttrs.PARRY_RECHARGE) && !raise.parried;
+		raise.eager = now - raise.start < EAGER_TICKS / CombatAttrs.of(player, CombatAttrs.PARRY_RECHARGE) && !raise.parried
+			|| now <= raise.rushedUntil;
 		raise.start = now;
 		raise.parried = false;
 		raise.up = true;
@@ -737,6 +762,8 @@ public final class Guard {
 			}
 			victim.stopUsingItem();
 			level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getEyeY() - 0.3, victim.getZ(), 6, 0.3, 0.2, 0.3, 0.15);
+			// the incoming-blow cue shows it got past
+			IncomingBlows.met(victim, source.getEntity(), IncomingBlows.PAST);
 		}
 		return true;
 	}
@@ -838,6 +865,8 @@ public final class Guard {
 		if (raise != null) {
 			raise.parried = true;
 		}
+		// the incoming-blow cue shows the parry
+		IncomingBlows.met(player, attacker, perfect ? IncomingBlows.PERFECT : IncomingBlows.PARRIED);
 		PARRIED.invoker().parried(player, attacker, perfect);
 	}
 

@@ -1,0 +1,125 @@
+{
+ "title": "Ability: Chrono",
+ "kind": "ability",
+ "power": "chrono",
+ "moves": [
+  {
+   "name": "Overclock flurry",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "overclock_flurry",
+   "source": [
+    "src/main/java/com/jaymospowers/power/chrono/ChronoClash.java",
+    "src/main/java/com/jaymospowers/power/chrono/ChronoFlurry.java"
+   ],
+   "place": "slot"
+  },
+  {
+   "name": "Skip behind",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "sidestep"
+   ],
+   "hits": [
+    "opening"
+   ],
+   "id": "skip_behind",
+   "source": "src/main/java/com/jaymospowers/power/chrono/ChronoSkipBehind.java",
+   "place": "slot"
+  },
+  {
+   "name": "Stasis field",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger",
+    "spoil"
+   ],
+   "id": "stasis_field",
+   "source": "src/main/java/com/jaymospowers/power/chrono/ChronoPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Time bolt",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "chrono_bolt",
+   "source": "src/main/java/com/jaymospowers/power/chrono/ChronoBolt.java",
+   "place": "none"
+  },
+  {
+   "name": "Decoys",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "decoys",
+   "source": "src/main/java/com/jaymospowers/power/chrono/ChronoPower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Chrono punch",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "armoured"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "chrono_punch",
+   "source": "src/main/java/com/jaymospowers/power/chrono/ChronoPunch.java",
+   "place": "none"
+  },
+  {
+   "name": "Time stop",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "time_stop",
+   "source": "src/main/java/com/jaymospowers/power/chrono/ChronoPower.java",
+   "place": "none"
+  },
+  {
+   "name": "Dash flurry",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "dash_flurry",
+   "source": "src/main/java/com/jaymospowers/power/chrono/ChronoDashFlurry.java",
+   "place": "landed"
+  },
+  {
+   "name": "Frozen-time beatdown / shadow blink",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "sidestep"
+   ],
+   "hits": [
+    "opening"
+   ],
+   "id": "chrono_takedown",
+   "source": "src/main/java/com/jaymospowers/combat/Takedowns.java",
+   "place": "landed"
+  }
+ ]
+}

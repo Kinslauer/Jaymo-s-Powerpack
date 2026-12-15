@@ -20,16 +20,10 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.HitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -45,8 +39,7 @@ import org.jspecify.annotations.Nullable;
  * ({@link CombatMode.Launch}; Andy, 2026-12-12: "change the launcher to a buffered crouch (shift) + attack, like
  * deepwoken does it"). Jump is only ever a jump.</li>
  * <li>The click is still vanilla's (and our other moves') where the string has nothing to do ({@link #yieldsAttack}): in
- * the air, digging a block with no fight about (a weapon only one it's the tool for, or anything with Shift held), an
- * execution (Shift at someone helpless), a flail or whip, a couched spear, an item
+ * the air, an execution (Shift at someone helpless), a flail or whip, a couched spear, an item
  * in use or a guard up, on a ledge, in a grapple, or a bash held. Our own attack callbacks run first ({@link
  * #BEFORE_CLASH}).</li>
  * </ul>
@@ -62,8 +55,6 @@ public final class CombatModeClient {
 
 	/** Off the ground this many ticks (or flying), the attack key is vanilla's; a hop over a step stays the string's. */
 	private static final int AIR_TICKS = 3;
-	/** How near a foe makes a click at a block the string's rather than a dig (blocks). */
-	private static final double FIGHT_NEAR = 6.0;
 	/** The sounds of the switch: a blade drawn as it goes on, sheathed as it goes off (heard by you only). */
 	private static final net.minecraft.sounds.SoundEvent DRAW = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(JaymosPowers.id("armed.draw")),
 		SHEATHE = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(JaymosPowers.id("armed.sheathe"));
@@ -222,39 +213,10 @@ public final class CombatModeClient {
 
 	private static boolean yields(Minecraft minecraft, LocalPlayer player) {
 		ItemStack main = player.getMainHandItem();
-		return FinisherClient.aimingAtHelpless(minecraft) || airTicks >= AIR_TICKS || player.getAbilities().flying || digging(minecraft, player, main)
+		return FinisherClient.aimingAtHelpless(minecraft) || airTicks >= AIR_TICKS || player.getAbilities().flying
 			|| Lash.isFlail(main.getItem()) || Lash.isWhip(main) || SpearCouch.spear(main)
 			|| player.isUsingItem() || Guard.raised(player) || Ledge.onLedge(player) || com.jaymoskitchen.pw.combat.Seize.grappling(player)
 			|| BashClient.holdsAttack(minecraft) || ShieldBangClient.holdsAttack(minecraft);
-	}
-
-	/**
-	 * At a block: a pick, shovel or hoe always digs it; anything else does when there's no fight about, but a weapon only
-	 * at a block it's the tool for (an axe at a log). Swung at the ground or the grass it's the string's blow (Andy,
-	 * Vanilla+ 2026-12-11: "the combat animations stopped showing after the first few strikes": the axe swung at the
-	 * grass with no foe near was taken for a dig, and the dig drew nothing). Sneaking still digs anything with no fight about;
-	 * in one, Shift and a click are the launcher.
-	 */
-	private static boolean digging(Minecraft minecraft, LocalPlayer player, ItemStack main) {
-		if (!(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) {
-			return false;
-		}
-		if (main.is(ItemTags.PICKAXES) || main.is(ItemTags.SHOVELS) || main.is(ItemTags.HOES)) {
-			return true;
-		}
-		if (LockOnClient.locked() != null) {
-			return false;
-		}
-		if (!player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(FIGHT_NEAR),
-			mob -> mob.isAlive() && (mob instanceof Enemy || mob.isAggressive())).isEmpty()) {
-			return false;
-		}
-		if (player.isShiftKeyDown() || com.jaymoskitchen.pw.combat.Armed.kind(main) == null) {
-			return true;
-		}
-		BlockState block = player.level().getBlockState(hit.getBlockPos());
-		return block.getDestroySpeed(player.level(), hit.getBlockPos()) > 0.0F
-			&& (main.isCorrectToolForDrops(block) || main.getDestroySpeed(block) > 1.0F);
 	}
 
 	private static void tick(Minecraft minecraft) {

@@ -9,6 +9,7 @@ import com.jaymoskingdoms.MenuNet;
 import com.jaymoskingdoms.Parties;
 import com.jaymoskingdoms.Patron;
 import com.jaymoskingdoms.Patrons;
+import com.jaymoskingdoms.RealmMap;
 import com.jaymoskingdoms.Renown;
 import com.jaymoskingdoms.Skills;
 import com.jaymoskingdoms.TitleChoice;
@@ -32,8 +33,10 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 
 /**
  * (0.7.649) Jaymo's Powers' character menu (H; Andy, after Kageborne's one-screen menu), when Powers is loaded: Kingdoms'
@@ -148,6 +151,7 @@ public final class MenuCompat {
 			listen(menu);
 			Supplier<List<Map.Entry<Component, BlockPos>>> pins = MenuCompat::pins;
 			menu.getMethod("pins", Supplier.class).invoke(null, pins);
+			blankMap(menu);
 		} catch (ReflectiveOperationException | LinkageError e) {
 			// an older or newer Powers without the menu: K and M still work on their own
 			return;
@@ -432,7 +436,17 @@ public final class MenuCompat {
 		return rows;
 	}
 
-	/** The Map page's pins: the settlements you know, and your party in the world you stand in. */
+	/** The Cast Out road empties the Map page too ({@link CastOutMap}), on a Powers that can (an older one has no such hook). */
+	private static void blankMap(Class<?> menu) {
+		try {
+			Supplier<Component> why = () -> CastOutMap.empty() ? Component.translatable("message.jaymoskingdoms.hard.cast.no_map") : null;
+			menu.getMethod("blankMap", Supplier.class).invoke(null, why);
+		} catch (ReflectiveOperationException | LinkageError e) {
+			// an older Powers: its map stays as it is
+		}
+	}
+
+	/** The Map page's pins: the settlements you know, the realms and who holds them, and your party in the world you stand in. */
 	private static List<Map.Entry<Component, BlockPos>> pins() {
 		LocalPlayer player = Minecraft.getInstance().player;
 		List<Map.Entry<Component, BlockPos>> pins = new ArrayList<>();
@@ -443,6 +457,14 @@ public final class MenuCompat {
 		if (info != null && info.here()) {
 			for (MenuNet.Place p : info.places()) {
 				pins.add(new AbstractMap.SimpleImmutableEntry<>(Component.literal(p.name()).withColor(p.color()), p.seat()));
+			}
+		}
+		if (player.level().dimension() == Level.OVERWORLD) {
+			// (Andy, 2026-12-14, with Xaero's gone: "add both") each realm's seat, named with its holder, in the holder's colour
+			for (RealmMap.Realm r : XaeroRealms.realms()) {
+				String name = r.holder().equals(r.name()) ? r.name() : r.name() + " (" + r.holder() + ")";
+				Component label = Component.literal(name).withColor(DyeColor.byId(r.dye()).getTextColor());
+				pins.add(new AbstractMap.SimpleImmutableEntry<>(label, BlockPos.of(r.seat())));
 			}
 		}
 		String here = player.level().dimension().identifier().toString();

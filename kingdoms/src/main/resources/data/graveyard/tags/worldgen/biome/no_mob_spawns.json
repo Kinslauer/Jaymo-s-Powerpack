@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:mushroom_fields",
+    "minecraft:deep_dark",
+    {
+      "id": "#c:is_mushroom",
+      "required": false
+    },
+    "minecraft:sulfur_caves"
+  ]
+}

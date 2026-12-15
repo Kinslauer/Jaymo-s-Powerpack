@@ -4584,3 +4584,81 @@ Not tested in game: how the swapped legs look on each clip, and how fast a step 
 - Now a knockdown starts the ragdoll from where the mob would stand clear of blocks, and getting up stands it clear: first where it already stood (lifted out of the floor, and on getting up onto what its torso lies on, as the get-up-on-a-step fix does), else onto the top of the block it's in (up to 1.25 blocks over the body's lowest point), else slid up to 0.7 blocks along the ground to the nearest clear spot.
 - `ragdoll.MobRagdolls` (`clear`, `free`, used by `knock` and `getUp`). Server side.
 - Built in CI only (this machine can't reach Fabric's maven); not played.
+
+## 0.9.11 (2026-12-13): incoming-blow cues: side chevrons and block feedback (#3385)
+
+- **Side chevrons**: a middle blow, the one from the side, shows a chevron pointing to the side it comes from (the side
+  the attacker's weapon is on as you see it), on the crosshair or screen-edge cue and in the shape beside the blow's
+  star in the world, where it was a flat line. A player's swing forms the chevron of the line it's aimed at as it comes.
+  (`IncomingBlowsClient`, `TellShapeParticle`)
+- **Block feedback**: when a blow meets your guard its cue shows how for half a second: blocked, the chevron flashes
+  steel blue with a ring bursting out; parried, gold; a perfect parry white with a second gold ring; past your guard,
+  red as the chevron breaks apart. The edge glow flashes the same colour. (`IncomingBlows.Met`, `Guard`,
+  `GuardStanceBlockMixin`)
+- The middle guard still stops every blow for wind here, as Andy ruled for Vanilla+ on 2026-12-12.
+- Built by the PR checks; not played.
+
+## 0.9.12 (2026-12-13): interact key on right-click - a guard so one click doesn't do two things (#3381)
+
+- **Interact bound to right-click** (the same button as Use): the key works only on what the crosshair is on, never the walk-up pick, and only does what right-click itself doesn't: lighting and snuffing candles and campfires, and picking up items on the ground and lanterns. Doors, chests, stations, rides, trades and bodies are left to right-click, so a tap on a body is the drag, not a drag and a search.
+- On right-click the key tells the server the prompt it showed, and nothing happens if that changed (a candle right-click snuffed isn't lit again, a door it opened isn't shut).
+- Classes: `client/interact/InteractKey` (`ON_USE`), `interact/Interact.Use.expect`.
+- Built by CI only; not played.
+
+## 0.9.13 (2026-12-14): blood that lands, for Kitchen without Powers (Vanilla+) (#3392)
+
+- **Blood on the ground, walls and ceilings** (Andy, on Splattered's blood: "take whatever we dont have"). Kitchen alone had no blood at all; Jaymo's Powers already does all of this in Reason, so with Powers installed none of it runs. A hit throws drops of the victim's blood away from whatever struck it (more for a harder hit; none from skeletons, golems or armour stands), and Kitchen's own blood (hangings, the blood grate, gutting, scavengers, the chopper, gibs in flight) now flies as drops too. Each drop that lands leaves a splat on the side it struck: a blob stretched the way it flew, longer the flatter it hit, with lobes, fingers and flung drops ahead of it. On a wall a heavy splat runs down and drips off the bottom; a stained ceiling drips now and then. Stains dry from fresh to dark brown over 4 minutes and are gone after 6; rain washes them three times as fast; a stain goes when its block changes.
+- **Footprints, drips, pools**: anyone who walks through fresh blood leaves 8 footprints after, left and right, fading. A mob below half its health drips, more the more hurt. A fresh body bleeds a pool under it over its first 40 seconds.
+- **Setting**: `/kitchenblood normal`, `low` or `off` (kept in `config/jaymoskitchen-blood.txt`), and `/kitchenblood stats`. Low has fewer drops (96, 8 a splat) and stains (512) and draws them less far (32 blocks); it comes on by itself with a shader pack in use or Fast graphics. The gore switch and streamer safe turn it all off.
+- **Cost**: the server sends one small packet a splat to players within 48 blocks; everything else is the client's. A client tick moves at most 256 drops (one ray each), looks over 16 stains and, every 2 ticks, the entities within 24 blocks. A frame draws each stain within 48 blocks that faces the camera as one quad (up to 2,047 stains, one batch per picture sheet) and the drops in one batch, and sends at most 2 picture sheets (256x256 each, up to 8) to the graphics card. Drying is a colour on the quad, so it never resends a sheet.
+- Classes: `blood.Splat`, `blood.Splatter`, `client.splat.*` (`SplatClient`, `Drops`, `Stains`, `Paint`, `StainSheet`, `Bodies`, `BloodSettings`); `KitchenBlood` sends drops without Powers; `Gib.noFleck` for gib drips; lang part `ground_blood.json`. Our own code, made after Splattered's description (All Rights Reserved; nothing of its code, pictures or sounds copied).
+- Not built here (the PR checks are the compile test); not played.
+
+## 0.9.14 (2026-12-14): Raised shields held square before the face (#3396)
+
+- **Shield guards** (Andy, 2026-12-13: the shield clipped through the head in the guard positions): the shield stances' middle and high raised-shield clips (`fiery_<weapon>_shield_{base,move}_guard` and `_guard_high`) are made again from `tools/gen_weapon_stances.py`, the shield turned to face the front as vanilla's block holds it, clear of the head (Powers' note "Bones stay inside the body; raised shields held square before the face" has the details). Not played.
+
+## 0.9.15 (2026-12-14): Guard: quicker, blocks everyone in front, shields stop piercing arrows, big shields held in front (#3401)
+
+- **Quicker guard**: F pressed just after a blow lands raises the guard at once as a plain block (no parry window) instead of the shaky block that held it down; F held through a swing or a flinch raises it the moment it's free, also with no parry window, instead of waiting for F to be pressed again (`pw.combat.Guard.rush`, `Tempo`, `GuardKey`, `GuardKeyClient`).
+- **Open-line blows**: in high or low guard a weapon guard stops its own share of a blow on the line it leaves open (as from anyone in front) instead of a tenth; the middle guard still stops every line whole (`GuardStances.blocked`).
+- **Shields and arrows**: a raised shield facing the shot now stops piercing arrows and bolts too (`GuardStanceBlockMixin`).
+- **Big shields held in front**: the vanilla shield and other big shields stay held up in front in high and low guard instead of moving with the stance; round shields and bucklers still move (`FieryCombatClient.heldInFront`).
+- Built by the PR checks; not played.
+
+## 0.9.16 (2026-12-14): dash and roll: the looks Andy picked back (#3403)
+
+- **Roll**: the held roll is the keyed roll again; Fiery Combat's roll clip no longer plays over it.
+- **Dodge drawn once**: it was drawn twice a frame (two mixins), which turned and rolled the body twice and sank it.
+- **Back and side dashes**: the upright lunge: planted on the feet the way you go, hips dropped, leaning in, guard up,
+  head level, no turn. A dash ahead is still the low skid.
+- **Acrobatic dashes**: anyone with 20 practice Agility (the backflip's) dashes as the Legends Core's evades, played over
+  the dash's 14 ticks. Not in your own first person. Their roll is the keyed one. Your own client shows it once the
+  server's word comes back (its Agility is the server's).
+- Distances, timing, stamina and evasion are as they were.
+- `Dodge.look`, `Dodge.Rolling.look`, `EvadePose.lunge`, `CoreMotionPal`, `FreerunAvatarRendererMixin`.
+- Built by the PR checks only; not played.
+
+## 0.9.17 (2026-12-14): interact outline - fades in and out, and lies flat over a downed body (#3417)
+
+- **The interact key's gold outline** now eases in as something becomes the key's, holds for about a second, and fades away; it's softer than before (three quarters strength at most). The "X: ..." prompt beside the crosshair stays as long as it applies. Looking away and back, or walking up to something new, shows the outline again.
+- **On a body lying down** the outline fits the body, not the standing hitbox: a limp ragdoll or a corpse by its bones, and someone downed (with Jaymo's Powers) by how they lie, read through the object share key `jaymospowers:lying_box`.
+- Classes: `client/interact/InteractKey` (`fade`, `corners`, `FADE_IN`, `FADE_FROM`, `FADE_GONE`, `OUTLINE_ALPHA`, `LYING`).
+- Built by CI only; not played.
+
+## 0.9.18 (2026-12-14): HUD zones: the screen edge zone (#3433)
+
+- New `edge` HUD zone (right edge of the screen, middle), kept the same as Powers' and Kingdoms' copies, for the move-learning rings.
+- Built by the PR checks; not played.
+
+## 0.9.19 (2026-12-14): Heavy swings and perfect dodges in Vanilla+ (#3436)
+
+- Heavy attacks grunt on release and the first-person view follows the swing. Light swings have a short breath cue (AttackTells, CombatMode, HitWeightClient).
+- Evade a hit in the first two ticks of a dodge to hear a rush of air. Strike that attacker within 12 ticks for a 15% damage bonus on one melee hit (Dodge, Guard).
+- Fighters slump as their posture weakens and move more smoothly between walking, guarding and recovery (StaggerPose, FieryAnimations).
+- Built locally. Camera movement, audio balance and timing still need in-game testing.
+
+## 0.9.20 (2026-12-15): Combat swings leave blocks intact (#3444)
+
+- Entering combat mode stops mining. Clicking or holding attack in combat no longer hits or breaks blocks (CombatModeClient, HeldInputMixin, CombatStance).
+- Built locally. In-game behavior remains untested.

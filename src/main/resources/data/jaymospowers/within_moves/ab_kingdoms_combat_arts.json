@@ -1,0 +1,33 @@
+{
+ "title": "Ability: Kingdoms Combat Arts",
+ "kind": "ability",
+ "power": "kingdoms_combat_arts",
+ "moves": [
+  {
+   "name": "Charge",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [
+    "armoured"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "charge",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/CombatArts.java",
+   "place": "slot"
+  },
+  {
+   "name": "War cry",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "war_cry",
+   "source": "kingdoms/src/main/java/com/jaymoskingdoms/CombatArts.java",
+   "place": "slot"
+  }
+ ]
+}

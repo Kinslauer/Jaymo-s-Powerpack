@@ -20,6 +20,8 @@ import net.minecraft.world.phys.Vec3;
  * read through Fabric Loader's object share, so it needs no newer Kitchen than the one Powers builds against):
  * <ul>
  * <li>On someone downed, tied up or out cold, the key opens the body menu ({@link BodyMenu#openMenu}).</li>
+ * <li>(Andy, 2026-12-13) On a horse, the key hauls up whoever you hold (carried or dragged) over its back ({@link Sling}),
+ * and otherwise opens its menu: haul up, take down, check saddlebags, ride.</li>
  * <li>A severed head or limb is picked up (the plain right-click of an empty hand: {@link Carry}).</li>
  * <li>With sneak, a Cooking for Blockheads oven's door opens ({@link BlockChoice#openOvenDoor}).</li>
  * <li>A fire user (Emberborn blood, a Pyre: {@link com.jaymospowers.power.ember.RunningHot#user}) lights a candle with no
@@ -38,13 +40,34 @@ public final class InteractShare {
 			if (BodyMenu.body(entity)) {
 				return "interact.jaymospowers.body_menu";
 			}
+			if (BodyMenu.horse(entity) && Sling.menuFor(player, entity)) {
+				// (Andy, 2026-12-13) holding someone, the key hauls them up over its back; otherwise the horse's menu
+				return Sling.holdsHeavable(player) ? "interact.jaymospowers.haul_up" : "interact.jaymospowers.horse_menu";
+			}
 			return entity instanceof SeveredPart ? "interact.jaymoskitchen.pick_up" : null;
 		};
 		// (a severed part goes on to Kitchen's own: the right-click of an empty hand)
-		BiPredicate<Player, Entity> entityAct = (player, entity) -> player instanceof ServerPlayer server && BodyMenu.body(entity)
-			&& BodyMenu.openMenu(server, entity);
-		BiFunction<Player, BlockPos, String> blockLabel = (player, pos) -> player.isShiftKeyDown() && oven(player.level().getBlockState(pos))
-			? "interact.jaymospowers.open_door" : null;
+		BiPredicate<Player, Entity> entityAct = (player, entity) -> {
+			if (!(player instanceof ServerPlayer server)) {
+				return false;
+			}
+			if (BodyMenu.horse(entity) && !BodyMenu.body(entity) && Sling.menuFor(player, entity)) {
+				if (Sling.offersHaulUp(server, entity)) {
+					Sling.heave(server, entity);
+					return true;
+				}
+				return BodyMenu.openMenu(server, entity);
+			}
+			return BodyMenu.body(entity) && BodyMenu.openMenu(server, entity);
+		};
+		BiFunction<Player, BlockPos, String> blockLabel = (player, pos) -> {
+			BlockState state = player.level().getBlockState(pos);
+			// Kitchen performs the same empty-hand use as a right click after checking reach and protection.
+			if (state.getBlock() instanceof com.jaymospowers.ground.LooseStonesBlock.Flint) {
+				return "interact.jaymoskitchen.pick_up";
+			}
+			return player.isShiftKeyDown() && oven(state) ? "interact.jaymospowers.open_door" : null;
+		};
 		BiPredicate<Player, BlockPos> blockAct = (player, pos) -> {
 			if (!(player instanceof ServerPlayer server) || !player.isShiftKeyDown()) {
 				return false;

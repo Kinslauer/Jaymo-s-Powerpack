@@ -1,0 +1,119 @@
+{
+ "title": "Ability: Smoke",
+ "kind": "ability",
+ "power": "smoke",
+ "moves": [
+  {
+   "name": "Smoke bomb",
+   "speed": "heavy",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "smoke_bomb",
+   "source": "src/main/java/com/jaymospowers/power/smoke/SmokePower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Smother",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "smother",
+   "source": "src/main/java/com/jaymospowers/power/smoke/SmokePower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Banish",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "banish",
+   "source": "src/main/java/com/jaymospowers/power/smoke/SmokePower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Smoke double",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [
+    "daze"
+   ],
+   "id": "smoke_double",
+   "source": "src/main/java/com/jaymospowers/power/smoke/SmokePower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Smoke jet",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "smoke_jet",
+   "source": "src/main/java/com/jaymospowers/power/smoke/SmokeJet.java",
+   "place": "none"
+  },
+  {
+   "name": "Smoke step (locked on)",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "smoke_step_lockon",
+   "source": "src/main/java/com/jaymospowers/power/smoke/SmokePower.java",
+   "place": "landed"
+  },
+  {
+   "name": "Pyroclasm",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture"
+   ],
+   "id": "pyroclasm",
+   "source": "src/main/java/com/jaymospowers/power/smoke/SmokePower.java",
+   "place": "none"
+  },
+  {
+   "name": "Ash storm",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze"
+   ],
+   "id": "ash_storm",
+   "source": "src/main/java/com/jaymospowers/power/smoke/SmokePower.java",
+   "place": "none"
+  },
+  {
+   "name": "Smoke lunge",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "stopping"
+   ],
+   "hits": [
+    "daze"
+   ],
+   "id": "smoke_lunge",
+   "source": "src/main/java/com/jaymospowers/power/smoke/SmokeMoves.java",
+   "place": "landed"
+  }
+ ]
+}

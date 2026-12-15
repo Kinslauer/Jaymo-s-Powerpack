@@ -10,6 +10,7 @@ One layout for every design (u, v, w, h, d of each box, as BeastParts builds the
   wing cover 3x6x1 (0,24)  flight 3x8x1 (10,24)  tip 2x3x1 (20,24)   a folded wing, shoulder to feathertip
   crest 1x4x1 (28,24)   twig trunk 1x4x1 (34,24)   twig 1x3x1 (40,24)   leaf plane 3x3x0 (46,24)
   leg 1x1x6 (0,34)                                              a spider leg's segment
+  cogtail: the tail box is a steel segment with a brass collar, the tip box a spring blade
   gossamer upper 10x12x0 (0,44)   lower 7x8x0 (22,44)          flat wings: front half, then the back half (flipped)
 Run from the project root:  python -I tools/gen_heritage_parts.py
 """
@@ -92,6 +93,31 @@ def tail(img, pal, box, last):
             c = band
         return c
     paint(img, box, f)
+
+
+def cog_tail(img, pal):
+    """The Cogtail's graft: steel plates with a brass collar at each joint, and a spring blade for the tip."""
+    steel, brass, seam, edge = pal["steel"], pal["brass"], pal["seam"], pal["edge"]
+
+    def seg(face, x, y, w, h):
+        if face in ("front", "back"):
+            return seam if (x + y) % 2 else brass
+        along = y if face in ("top", "bottom") else x
+        if along == 0:
+            return brass
+        if face == "bottom":
+            return seam if along % 2 else shade(steel[0], 0.8)
+        return steel[(along + x + y) % len(steel)] if along != 3 else shade(steel[1], 0.75)
+
+    def blade(face, x, y, w, h):
+        along = y if face in ("top", "bottom") else x
+        if along == 0:
+            return brass
+        if face == "top" or (face in ("left", "right") and y == 0):
+            return edge
+        return steel[(x + y) % len(steel)]
+    paint(img, TAIL, seg)
+    paint(img, TIP, blade)
 
 
 def wing(img, pal):
@@ -213,6 +239,8 @@ DESIGNS = {
     "faerie": {"upper": rgb(244, 168, 220), "lower": rgb(190, 150, 240), "vein": rgb(120, 70, 150), "shine": rgb(255, 210, 250), "alpha": 190,
                "spots": (("upper", 6, 3, rgb(255, 240, 200)), ("upper", 8, 5, rgb(255, 240, 200)), ("lower", 3, 4, rgb(255, 240, 200))),
                "parts": ("gossamer",)},
+    "cogtail": {"steel": [rgb(150, 160, 170), rgb(126, 136, 148), rgb(170, 178, 186)], "brass": rgb(184, 142, 64), "seam": rgb(58, 62, 70),
+                "edge": rgb(226, 234, 240), "parts": ("cogtail",)},
     "dryad": {"bark": [rgb(98, 72, 48), rgb(80, 58, 38), rgb(116, 88, 58)], "leaf": [rgb(86, 150, 46), rgb(122, 184, 64), rgb(168, 232, 96)],
               "parts": ("sprig",)},
 }
@@ -228,6 +256,8 @@ for key, pal in DESIGNS.items():
         tail(img, pal, TIP, True)
         if pal.get("glow_tip"):
             paint(glow, TIP, lambda face, x, y, w, h: pal["glow_tip"])
+    if "cogtail" in parts:
+        cog_tail(img, pal)
     if "wing" in parts:
         wing(img, pal)
     if "crest" in parts:

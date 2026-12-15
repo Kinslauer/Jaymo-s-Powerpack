@@ -1292,6 +1292,69 @@ def reaper(rng, solid, glow):
         put(glow, x, y, SOUL)
 
 
+# (Andy's Cogtail picks, 2026-12-14) the Frostborn who built themselves toward Warrior-born blood: cold steel plates with
+# brass rivets, more of them at each level (light touch, half machine, mostly machine), a thin frost-blue light in the seams
+COG_STEEL = [(150, 162, 174, 255), (124, 136, 150, 255), (98, 110, 124, 255)]
+COG_BRASS = [(214, 170, 82, 255), (170, 124, 52, 255)]
+COG_SEAM = (150, 220, 255, 255)
+# the legs' side faces: (x0, x1, top row), as ARMS
+LEGS = ((0, 16, 20), (16, 32, 52))
+
+
+def plate_rows(solid, glow, faces, rows, rivets):
+    """Steel over the bottom {rows} rows of each face in {faces} (x0, x1, top row), riveted every {rivets} px, a lit seam on top."""
+    for x0, x1, y0 in faces:
+        top = y0 + 12 - rows
+        for y in range(top, y0 + 12):
+            for x in range(x0, x1):
+                band = (y - top) % 4
+                put(solid, x, y, COG_STEEL[0] if band == 0 else COG_STEEL[1] if band < 3 else COG_STEEL[2])
+        for x in range(x0, x1):
+            put(glow, x, top, COG_SEAM) if (x - x0) % 4 == 2 else None
+            if (x - x0) % rivets == 1:
+                put(solid, x, top + 1, COG_BRASS[0])
+                put(solid, x, y0 + 11, COG_BRASS[1])
+
+
+def cogtail_marks(level):
+    def draw(rng, solid, glow):
+        # the forearms always: more of the arm the further they've gone
+        plate_rows(solid, glow, ARMS if level > 0 else ARMS[:1], (6, 9, 12)[level], 4)
+        hands(lambda x, y: put(solid, x, y, COG_STEEL[1]))
+        # a steel plate down the spine where the tail is grafted on (body's back)
+        x0, y0, x1, y1 = BODY_BACK
+        for y in range(y0 + 6 - level * 3, y1):
+            for x in range(x0 + 2, x1 - 2):
+                put(solid, x, y, COG_STEEL[(y + x) % 2])
+        for y in range(y0 + 6 - level * 3, y1, 2):
+            put(solid, x0 + 2, y, COG_BRASS[0])
+            put(solid, x1 - 3, y, COG_BRASS[0])
+        if level >= 1:
+            # shin plates, and a temple plate on the right of the head
+            plate_rows(solid, glow, LEGS, (6, 9)[level - 1], 4)
+            for y in range(8, 13):
+                for x in range(0, 5):
+                    put(solid, x, y, COG_STEEL[(x + y) % 2])
+            put(solid, 4, 10, COG_BRASS[0])
+            put(glow, 0, 12, COG_SEAM)
+        if level >= 2:
+            # mostly machine: a jaw plate, the crown half plated, the chest's ribs
+            for x in range(8, 16):
+                put(solid, x, 15, COG_STEEL[1])
+            for x in (8, 15):
+                put(solid, x, 14, COG_STEEL[2])
+            for y in range(0, 8):
+                for x in range(8, 12):
+                    put(solid, x, y, COG_STEEL[(x + y) % 2])
+            for y in (22, 25, 28):
+                for x in range(20, 28):
+                    put(solid, x, y, COG_STEEL[1])
+                put(solid, 20, y, COG_BRASS[1])
+                put(solid, 27, y, COG_BRASS[1])
+                put(glow, 23, y, COG_SEAM)
+    return draw
+
+
 VARIANTS = {"sunfreckled": sunfreckled, "skymarked": skymarked, "obsidian": obsidian, "magmavein": magmavein,
             "reefcrowned": reefcrowned, "abyssal": abyssal, "thornrose": thornrose, "blossomkin": blossomkin,
             "glowcap": glowcap, "mosshide": mosshide, "soulflame": soulflame, "ashen": ashen,
@@ -1303,7 +1366,8 @@ VARIANTS = {"sunfreckled": sunfreckled, "skymarked": skymarked, "obsidian": obsi
             # (0.7.490) the Sylvan fae and elves, the Beastfolk, the Hollow dead
             "dryad": dryad, "changeling": changeling, "sprite": sprite, "nymph": nymph, "faerie": faerie, "highelf": highelf,
             "moonelf": moonelf, "bloodelf": bloodelf, "arachnid": arachnid, "avian": avian, "canine": canine, "feline": feline,
-            "kitsune": kitsune, "serpen": serpen, "zombie": zombie, "skeleton": skeleton, "wraith": wraith, "reaper": reaper}
+            "kitsune": kitsune, "serpen": serpen, "zombie": zombie, "skeleton": skeleton, "wraith": wraith, "reaper": reaper,
+            "cogtail_light": cogtail_marks(0), "cogtail": cogtail_marks(1), "cogtail_full": cogtail_marks(2)}
 # their eyes' colours (client VariantLooks has the same); those missing keep their heritage's eyes
 VARIANT_EYES = {"skymarked": (207, 239, 255), "obsidian": (196, 156, 255), "magmavein": (255, 160, 64),
                 "reefcrowned": (255, 180, 156), "abyssal": (230, 255, 255), "thornrose": (255, 112, 136),

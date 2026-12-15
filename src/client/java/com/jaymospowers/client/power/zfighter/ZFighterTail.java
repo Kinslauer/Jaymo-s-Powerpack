@@ -35,6 +35,8 @@ public final class ZFighterTail {
 	public static final RenderStateDataKey<Integer> KEY = RenderStateDataKey.create(() -> "jaymospowers:zfighter_tail");
 	/** (0.16.36) Whose tail it is: its shape and fur. */
 	public static final RenderStateDataKey<WarriorLooks.Tail> STYLE = RenderStateDataKey.create(() -> "jaymospowers:zfighter_tail_style");
+	/** (Andy's tail fighting picks, 2026-12-14) A tail move under way ({@code combat.tail.TailStrike#pose}), or null. */
+	public static final RenderStateDataKey<float[]> STRIKE = RenderStateDataKey.create(() -> "jaymospowers:zfighter_tail_strike");
 	static final Identifier TEXTURE = JaymosPowers.id("textures/entity/zfighter_tail.png");
 	static final int SEGMENTS = 6;
 	/** Each segment's length (pixels), how much smaller the next is, and how the chain bends. */
@@ -81,6 +83,8 @@ public final class ZFighterTail {
 		}
 		state.setData(KEY, tail);
 		state.setData(STYLE, tail == 0 ? null : WarriorLooks.tail(entity));
+		state.setData(STRIKE, tail == 1 && entity instanceof net.minecraft.world.entity.LivingEntity living
+			? com.jaymospowers.combat.tail.TailStrike.pose(living, state.ageInTicks) : null);
 	}
 
 	static final class Layer extends RenderLayer<AvatarRenderState, PlayerModel> {
@@ -117,6 +121,7 @@ public final class ZFighterTail {
 			float slap = open * open * (3.0F - 2.0F * open) * calm;
 			float roll = 0.5F + 0.5F * Mth.sin(time * 0.04F * speed + phase * 1.3F);
 			roll = roll * roll * roll * calm;
+			float[] strike = state.getData(STRIKE);
 			for (int i = 0; i < segments; i++) {
 				float along = segments == 1 ? 1.0F : i / (float)(segments - 1);
 				float pitch = (i == 0 ? droop - 0.2F * run : curl * (1.0F - 0.3F * run)) + 0.05F * Mth.sin(time * 0.08F + i)
@@ -128,6 +133,12 @@ public final class ZFighterTail {
 				float wander = 0.6F * Mth.sin(time * 0.06F * speed + phase - i * 0.5F) + 0.4F * Mth.sin(time * 0.023F * speed + phase * 1.7F - i * 0.3F);
 				float yaw = sway * calm * wander + 0.3F * slap * Mth.sin(time * 0.7F + phase - i * 0.5F) * (0.4F + 0.6F * along)
 					+ 0.05F * run * Mth.sin(walkPos * 0.6662F - i * 0.5F);
+				if (strike != null) {
+					// a tail move: the root swung by its keyframes, the rest held as stiff as the move wants
+					float hold = 1.0F - strike[2];
+					pitch = i == 0 ? pitch * hold + strike[0] : pitch * hold;
+					yaw = yaw * hold + strike[1] * (i == 0 ? 1.0F : 0.35F);
+				}
 				poseStack.rotate(Axis.XP, pitch);
 				poseStack.rotate(Axis.YP, yaw);
 				poseStack.pushPose();

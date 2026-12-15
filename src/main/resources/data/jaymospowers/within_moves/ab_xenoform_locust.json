@@ -1,0 +1,59 @@
+{
+ "title": "Ability: Xenoform: Locust",
+ "kind": "ability",
+ "power": "xenoform:locust",
+ "moves": [
+  {
+   "name": "Crash Leap",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "hopping"
+   ],
+   "hits": [
+    "floor"
+   ],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Locust.java",
+   "place": "landed"
+  },
+  {
+   "name": "Kick",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "armoured"
+   ],
+   "hits": [
+    "drive"
+   ],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Locust.java",
+   "place": "landed"
+  },
+  {
+   "name": "Wall Bounce",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Locust.java",
+   "place": "landed"
+  },
+  {
+   "name": "Swarmking",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Locust.java",
+   "place": "none"
+  }
+ ]
+}

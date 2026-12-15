@@ -1,0 +1,19 @@
+{
+ "title": "Ability: Xenoform: Duplex",
+ "kind": "ability",
+ "power": "xenoform:duplex",
+ "moves": [
+  {
+   "name": "Split",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Duplex.java",
+   "place": "landed"
+  }
+ ]
+}

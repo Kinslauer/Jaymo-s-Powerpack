@@ -60,7 +60,9 @@ import org.jspecify.annotations.Nullable;
  * then greaves, chest, helmet ({@link #REACH}); lying or crawling on the ground gets it all over.</li>
  * <li><b>Washing</b>: water washes whatever is in it (wading cleans boots and greaves, swimming under washes all of it,
  * quickly); rain washes everything slowly; and by hand: sneak + use an empty hand on a water cauldron to scrub your
- * armour (a level of water each scrub), sneak + use a wet sponge anywhere, or use a dirty piece on a water cauldron.</li>
+ * armour (a level of water each scrub), sneak + use a wet sponge anywhere, or use a dirty piece on a water cauldron. Or,
+ * holding a dirty piece, use it (without sneaking) in or at water and hold to dip and wash it, as rags are washed
+ * ({@link ArmourWashing}; armour now goes on with sneak + use).</li>
  * </ul>
  * Everyone wearing armour near a player is kept, not only players, so guards and villagers come back muddy too.
  * <p>Dust takes the colour of the ground it comes off ({@link Grime#tint}): red off badlands sand, dark brown off a forest

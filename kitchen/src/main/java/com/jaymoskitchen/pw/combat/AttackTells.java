@@ -29,6 +29,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -59,8 +60,8 @@ import org.jspecify.annotations.Nullable;
  * time flow. maybe a star or flash in the respective color". The glint is now our own {@link Glint}: a full-bright
  * four-point star in the tell's colour (the client's {@code TellGlintParticle}) that pops, turns and holds through the
  * wind-up, a small white-hot star at its heart, and a ring of dust in the colour. It's sent to everyone near even on
- * reduced particles. With it comes Time Flow's warning ping (a high note-block bell; a heavy blow's rings low, with a
- * drum under it), heard from the mob. Kingdoms' fighters and gunners use the same glint ({@link #glint}).
+ * reduced particles. The mob sounds a high bell for a light blow or grunts over a low drum for a heavy one.
+ * Kingdoms' fighters and gunners use the same glint ({@link #glint}).
  * <p>
  * Andy: "enemies should telegraph attacks more and get closer before swinging". The wind-up is longer, and the mob
  * holds its arms up through it ({@link #hold}: zombies, skeletons, illagers raise them), steps in
@@ -143,9 +144,17 @@ public final class AttackTells {
 	public static final float TELL_SIZE = 1.2F;
 	/** (0.20.4) The star's size (1 = about a block across), a heavy blow's, and its white heart's share. */
 	public static final float GLINT_SIZE = 0.8F, HEAVY_GLINT_SIZE = 1.1F, YELLOW_GLINT_SIZE = 0.95F, CORE_SHARE = 0.45F;
-	/** (0.20.4) The warning ping: Time Flow's bell (volume, pitch), and a heavy blow's lower bell and drum. */
-	public static final float PING_VOLUME = 0.9F, PING_PITCH = 1.9F, HEAVY_PING_PITCH = 1.1F, DRUM_VOLUME = 0.8F, DRUM_PITCH = 0.7F;
-	/** A yellow tell's ping: the bell pitched between the white and the red, with a soft drum under it (lighter and higher than the red one). */
+	/** (0.20.4) Light blows ring high. Heavy blows use the grapple effort sound with a low drum. */
+	public static final float PING_VOLUME = 0.9F, PING_PITCH = 1.9F, GRUNT_PITCH = 0.95F, DRUM_VOLUME = 0.8F, DRUM_PITCH = 0.7F;
+	public static SoundEvent warningSound(boolean heavy) {
+		return heavy ? Seize.GRUNT : SoundEvents.NOTE_BLOCK_BELL.value();
+	}
+
+	public static float warningPitch(boolean heavy) {
+		return heavy ? GRUNT_PITCH : PING_PITCH;
+	}
+
+	/** A yellow tell's ping: a lower bell than white, with a soft drum under it (lighter and higher than the red one). */
 	public static final float YELLOW_PING_PITCH = 1.45F, YELLOW_DRUM_VOLUME = 0.4F, YELLOW_DRUM_PITCH = 1.0F;
 	/**
 	 * Andy (2026-12-03): "reduce the size of the spark by 80%", then of whose: "every star". Every tell's ring of dust is
@@ -479,7 +488,7 @@ public final class AttackTells {
 
 	/**
 	 * (0.20.4) A tell's glint at {@code at}: the star in white (or red for {@code heavy}), its white heart, a ring of dust,
-	 * and the warning ping. Public for Kingdoms (its {@code PowersCompat}) and our own monsters' wind-ups.
+	 * and the warning sound. Public for Kingdoms (its {@code PowersCompat}) and our own monsters' wind-ups.
 	 */
 	public static void glint(ServerLevel level, Vec3 at, boolean heavy) {
 		glint(level, at, heavy, 0);
@@ -499,7 +508,7 @@ public final class AttackTells {
 			// (Fiery beasts) a glint on a beast (Kingdoms' creatures tell this way too): its body winds up with it
 			BeastMoments.tell(owner, windup, heavy);
 		}
-		level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.HOSTILE, PING_VOLUME, heavy ? HEAVY_PING_PITCH : PING_PITCH);
+		level.playSound(null, at.x, at.y, at.z, warningSound(heavy), SoundSource.HOSTILE, PING_VOLUME, warningPitch(heavy));
 		if (heavy) {
 			level.playSound(null, at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BASEDRUM.value(), SoundSource.HOSTILE, DRUM_VOLUME, DRUM_PITCH);
 			// (a master fused with a fighter near calls it)
@@ -507,8 +516,8 @@ public final class AttackTells {
 	}
 
 	/**
-	 * A yellow tell at {@code at}: a gold star, its white heart, a ring of gold dust, and the ping (a bell between the
-	 * white's and the red's with a soft drum under it). Public for the monsters whose blows can't be blocked
+	 * A yellow tell at {@code at}: a gold star, its white heart, a ring of gold dust, and the ping (a lower bell than
+	 * white with a soft drum under it). Public for the monsters whose blows can't be blocked
 	 * ({@link Guard#UNBLOCKABLE_TAG}) and for Kingdoms.
 	 */
 	public static void yellow(ServerLevel level, Vec3 at, int windup) {

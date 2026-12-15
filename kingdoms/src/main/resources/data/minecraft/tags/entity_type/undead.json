@@ -13,6 +13,12 @@
 		"jaymoskingdoms:reaped_pillager",
 		"jaymoskingdoms:reaped_vindicator",
 		"jaymoskingdoms:reaped_evoker",
-		"jaymoskingdoms:draugr"
+		"jaymoskingdoms:draugr",
+		"graveyard:ghoul",
+		"graveyard:lich",
+		"graveyard:reaper",
+		"graveyard:revenant",
+		"graveyard:skeleton_creeper",
+		"graveyard:wraith"
 	]
 }

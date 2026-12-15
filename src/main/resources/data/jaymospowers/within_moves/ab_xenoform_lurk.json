@@ -1,0 +1,31 @@
+{
+ "title": "Ability: Xenoform: Lurk",
+ "kind": "ability",
+ "power": "xenoform:lurk",
+ "moves": [
+  {
+   "name": "Behind",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ability_2",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Lurk.java",
+   "place": "landed"
+  },
+  {
+   "name": "Fade",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Lurk.java",
+   "place": "landed"
+  }
+ ]
+}

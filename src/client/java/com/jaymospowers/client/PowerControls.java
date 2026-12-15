@@ -91,6 +91,7 @@ public final class PowerControls {
 	}
 
 	private static Mode mode = Mode.FULL;
+	private static Mode lastVisible = Mode.FULL;
 	private static boolean loaded;
 	/** The rows, worked out once a tick (not every frame). */
 	private static List<Row> cached = List.of();
@@ -112,7 +113,14 @@ public final class PowerControls {
 		return mode;
 	}
 
+	public static void toggle() {
+		setMode(mode() == Mode.OFF ? lastVisible : Mode.OFF);
+	}
+
 	public static void setMode(Mode to) {
+		if (mode() != Mode.OFF) {
+			lastVisible = mode;
+		}
 		loaded = true;
 		mode = to;
 		Properties props = new Properties();

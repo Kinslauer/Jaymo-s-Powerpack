@@ -33,7 +33,16 @@ final class BuildCommands {
 	}
 
 	/** The buildings the faction where you stand (or yours) can put up. */
-	private static final SuggestionProvider<CommandSourceStack> BUILDINGS = (c, builder) -> {
+	private static final SuggestionProvider<CommandSourceStack> BUILDINGS = (c, builder) -> SharedSuggestionProvider.suggest(buildings(c), builder);
+
+	/** What a project can be started as: those, and a wing on a standing 5x5 building ({@link Wings}). */
+	private static final SuggestionProvider<CommandSourceStack> PROJECTS = (c, builder) -> {
+		List<String> ids = buildings(c);
+		ids.add(Wings.ID);
+		return SharedSuggestionProvider.suggest(ids, builder);
+	};
+
+	private static List<String> buildings(CommandContext<CommandSourceStack> c) {
 		Faction f = find(c);
 		List<String> ids = new java.util.ArrayList<>();
 		if (f != null) {
@@ -41,8 +50,8 @@ final class BuildCommands {
 		}
 		// (0.7.116) and the world's designs
 		ids.addAll(Designs.ids(c.getSource().getServer()));
-		return SharedSuggestionProvider.suggest(ids, builder);
-	};
+		return ids;
+	}
 
 	static LiteralArgumentBuilder<CommandSourceStack> plot() {
 		return Commands.literal("plot")
@@ -59,7 +68,7 @@ final class BuildCommands {
 	static LiteralArgumentBuilder<CommandSourceStack> project() {
 		return Commands.literal("project").executes(BuildCommands::status)
 			.then(Commands.literal("start").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> start(c, null))
-				.then(Commands.argument("building", StringArgumentType.word()).suggests(BUILDINGS)
+				.then(Commands.argument("building", StringArgumentType.word()).suggests(PROJECTS)
 					.executes(c -> start(c, StringArgumentType.getString(c, "building")))))
 			.then(Commands.literal("finish").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> each(c, true)))
 			.then(Commands.literal("cancel").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(c -> each(c, false)))

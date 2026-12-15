@@ -107,6 +107,24 @@ ICONS = {
         ".....OMOOSO.....",
         ".....OOOOOO.....",
     ],
+    "tail_graft": [
+        "................",
+        "..........OOO...",
+        ".........OBWBO..",
+        "........OBbO.O..",
+        ".......OLLO.....",
+        "......OLMMO.....",
+        ".....OLMMSO.....",
+        "....OLMSSO......",
+        "...OOMSSO.......",
+        "..OLLOSO........",
+        ".OLMMSOO........",
+        ".OMMSSIO........",
+        ".OSSIIO.........",
+        "..OIIO..........",
+        "...OO...........",
+        "................",
+    ],
 }
 
 
@@ -146,6 +164,8 @@ def worn(kind):
                 c = "L"
             elif kind == "escapement" and (x % 3 == 0) != (y % 6 < 3):
                 c = "S"
+            elif kind == "tail_graft" and y % 4 == 0:
+                c = "L" if x % 2 else "S"
             elif kind == "brass_eyepiece" and x < 8 and y < 6:
                 c = "L" if (x + y) % 3 else "S"
             if x % 8 == 1 and y % 8 == 1:

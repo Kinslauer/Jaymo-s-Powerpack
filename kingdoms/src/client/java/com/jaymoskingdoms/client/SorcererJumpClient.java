@@ -28,7 +28,7 @@ final class SorcererJumpClient {
 	private static boolean spent, wasJump;
 	private static int air;
 	/** Jaymo's Powers' answers, looked up once: does the player have a power's jump, does the cloud bottle take this press. */
-	private static @Nullable MethodHandle powerJump, cloudJump, enemyStep;
+	private static @Nullable MethodHandle powerJump, cloudJump, enemyStep, bulletJump;
 	private static boolean looked;
 
 	private SorcererJumpClient() {
@@ -58,6 +58,13 @@ final class SorcererJumpClient {
 		} catch (ReflectiveOperationException | LinkageError e) {
 			// a Jaymo's Powers without the air combo's enemy step
 			enemyStep = null;
+		}
+		try {
+			// a bullet jump off the ground takes this press, or spent the sorcerer's jump
+			bulletJump = MethodHandles.publicLookup().findStatic(Class.forName("com.jaymospowers.client.jump.BulletJumpClient"), "holdsSorcerer",
+				MethodType.methodType(boolean.class, LocalPlayer.class));
+		} catch (ReflectiveOperationException | LinkageError e) {
+			bulletJump = null;
 		}
 	}
 
@@ -95,7 +102,7 @@ final class SorcererJumpClient {
 			return;
 		}
 		look();
-		if (asked(enemyStep, player) || asked(powerJump, player) || asked(cloudJump, player)) {
+		if (asked(enemyStep, player) || asked(powerJump, player) || asked(cloudJump, player) || asked(bulletJump, player)) {
 			return;
 		}
 		spent = true;

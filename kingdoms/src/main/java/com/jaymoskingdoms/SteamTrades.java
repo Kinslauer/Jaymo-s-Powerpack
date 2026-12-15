@@ -129,6 +129,7 @@ public final class SteamTrades {
 		sell(list, 14, SteamGoods.item(p, "tuning_key"), 1);
 		sell(list, 18, SteamGoods.item(p, "spring_blades"), 1);
 		sell(list, 20, SteamGoods.item(p, "wrist_mortar"), 1);
+		sell(list, 26, SteamGoods.item(p, "tail_graft"), 1);
 		sell(list, 30, SteamGoods.item(p, "escapement"), 1);
 		buy(list, Items.COPPER_INGOT, 8, 1);
 		buy(list, Items.IRON_INGOT, 4, 1);

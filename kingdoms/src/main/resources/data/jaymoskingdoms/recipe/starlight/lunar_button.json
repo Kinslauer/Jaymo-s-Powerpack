@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    "jaymoskingdoms:lunar_planks"
+  ],
+  "result": {
+    "count": 1,
+    "id": "jaymoskingdoms:lunar_button"
+  }
+}

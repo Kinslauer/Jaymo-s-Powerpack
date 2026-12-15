@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "jaymoskingdoms:block/starlight/dusted_bricks",
+    "side": "jaymoskingdoms:block/starlight/dusted_bricks",
+    "top": "jaymoskingdoms:block/starlight/dusted_bricks"
+  }
+}

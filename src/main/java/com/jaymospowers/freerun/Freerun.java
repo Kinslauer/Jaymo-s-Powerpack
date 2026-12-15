@@ -302,6 +302,14 @@ public final class Freerun {
 	private static final Map<UUID, Doing> DOING = new HashMap<>();
 	/** Server: wall faces kicked off and run along since the player last touched the ground (bits by 3D index). */
 	private static final Map<UUID, Integer> KICKED = new HashMap<>(), RAN = new HashMap<>(), UP_RAN = new HashMap<>();
+	/**
+	 * The wall-to-wall kick (Andy's movement picks, 2026-12-14): the last kick's face and game time, and the runs taken
+	 * since across to the facing wall. A run onto the face opposite the last kick, soon after it, may take a wall
+	 * already run this air ({@link #switchRun}), at most {@link #SWITCH_MAX} times till you land.
+	 */
+	private static final Map<UUID, long[]> SWITCH = new HashMap<>();
+	/** A run across must start within this long (ticks) of the kick; at most this many runs across before landing. */
+	public static final int SWITCH_TICKS = 20, SWITCH_MAX = 8;
 	/** (review) Player → ticks spent clinging since last on the ground: a new cling doesn't renew the grip. */
 	private static final Map<UUID, Integer> GRIPPED = new HashMap<>();
 	/** Server: until when (game time) a player just off a wall or bar isn't kicked for how they move. */
@@ -333,6 +341,7 @@ public final class Freerun {
 			KICKED.clear();
 			RAN.clear();
 			UP_RAN.clear();
+			SWITCH.clear();
 			GRIPPED.clear();
 			GRACE.clear();
 		});
@@ -343,6 +352,7 @@ public final class Freerun {
 		KICKED.remove(id);
 		RAN.remove(id);
 		UP_RAN.remove(id);
+		SWITCH.remove(id);
 		GRIPPED.remove(id);
 		GRACE.remove(id);
 	}
@@ -709,6 +719,9 @@ public final class Freerun {
 			}
 			case WALL_JUMP -> {
 				KICKED.merge(player.getUUID(), 1 << side.get3DDataValue(), (a, b) -> a | b);
+				long[] across = SWITCH.computeIfAbsent(player.getUUID(), id -> new long[3]);
+				across[0] = side.get3DDataValue();
+				across[1] = level.getGameTime();
 				player.setAttached(MOVE, WALL_JUMP * 8 + side.get3DDataValue() + 1);
 				level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.PLAYERS, 0.6F, 0.8F);
 				WebParkour.dust(level, player, side, 8);
@@ -731,6 +744,10 @@ public final class Freerun {
 				WebParkour.dust(level, player, side, 6);
 			}
 			case WALL_RUN -> {
+			if ((RAN.getOrDefault(player.getUUID(), 0) & 1 << side.get3DDataValue()) != 0) {
+					// a run across from the last kick, onto a wall already run (switchRun)
+					SWITCH.get(player.getUUID())[2]++;
+				}
 			RAN.merge(player.getUUID(), 1 << side.get3DDataValue(), (a, b) -> a | b);
 				player.setAttached(WALL, side.get3DDataValue());
 				player.resetFallDistance();
@@ -758,11 +775,12 @@ public final class Freerun {
 					&& (climbable(level, player, side, SERVER_REACH) || player.hasAttached(com.jaymospowers.core.Ledge.HOLD)
 						&& climbsDownFrom(level, player, side, SERVER_REACH));
 			case WALL_JUMP:
-				return side != null && rank(player, Perk.FREERUNNER) >= 2 && WebWallRun.wallAt(level, player, side, SERVER_REACH)
-					&& (current != null && current.kind == CLING || (KICKED.getOrDefault(player.getUUID(), 0) & 1 << side.get3DDataValue()) == 0);
+				return side != null && (current != null && current.kind == CLING || rank(player, Perk.FREERUNNER) >= 2)
+					&& WebWallRun.wallAt(level, player, side, SERVER_REACH)
+					&& (current != null && (current.kind == CLING || current.kind == WALL_RUN) || (KICKED.getOrDefault(player.getUUID(), 0) & 1 << side.get3DDataValue()) == 0);
 			case WALL_RUN:
 				return side != null && rank(player, Perk.WALL_RUNNER) >= 1 && WebWallRun.wallAt(level, player, side, SERVER_REACH)
-					&& (RAN.getOrDefault(player.getUUID(), 0) & 1 << side.get3DDataValue()) == 0;
+					&& ((RAN.getOrDefault(player.getUUID(), 0) & 1 << side.get3DDataValue()) == 0 || switchRun(level, player, side));
 			case UP_RUN:
 				// (review) it starts from a jump: off the ground and rising
 				return side != null && !player.onGround() && player.getY() > player.yo
@@ -785,6 +803,13 @@ public final class Freerun {
 			default:
 				return false;
 		}
+	}
+
+	/** Whether a run onto {@code side} is one across from {@code player}'s last kick: the facing wall, soon after, runs across to spare. */
+	private static boolean switchRun(ServerLevel level, ServerPlayer player, Direction side) {
+		long[] across = SWITCH.get(player.getUUID());
+		return across != null && across[0] == side.getOpposite().get3DDataValue() && level.getGameTime() - across[1] <= SWITCH_TICKS
+			&& across[2] < SWITCH_MAX;
 	}
 
 	/** The ticks {@code player}'s grip lasts on a wall (Climber's rank, 0 for anyone), before they start to slip. */
@@ -910,6 +935,7 @@ public final class Freerun {
 				KICKED.remove(player.getUUID());
 				RAN.remove(player.getUUID());
 				UP_RAN.remove(player.getUUID());
+				SWITCH.remove(player.getUUID());
 				GRIPPED.remove(player.getUUID());
 			}
 		}

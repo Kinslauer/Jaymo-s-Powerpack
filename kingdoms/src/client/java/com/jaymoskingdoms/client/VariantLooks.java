@@ -134,6 +134,11 @@ public final class VariantLooks {
 		style(Variant.SKELETON, 0xFFF0F4EC, HeritageLooks.Eyes.SOCKET, null, 0, When.ALWAYS);
 		style(Variant.WRAITH, 0xFF9CF0FF, HeritageLooks.Eyes.ALWAYS, CHILL_MOTE, 16, When.ALWAYS);
 		style(Variant.REAPER, 0xFFFF4040, HeritageLooks.Eyes.ALWAYS, ParticleTypes.SMOKE, 14, When.ALWAYS);
+		// (Andy's Cogtail picks, 2026-12-14) the three Cogtail looks, more steel and brass on each; their sparks in the rain are the
+		// server's (Cogtails), so nothing drifts off them here
+		style(Variant.COGTAIL_LIGHT, 0, null, null, 0, When.ALWAYS);
+		style(Variant.COGTAIL, 0, null, null, 0, When.ALWAYS);
+		style(Variant.COGTAIL_FULL, 0, null, null, 0, When.ALWAYS);
 	}
 
 	private VariantLooks() {

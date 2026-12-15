@@ -237,6 +237,11 @@ public final class TemperamentWays {
 	// ---- small helpers ---------------------------------------------------------------------------------------------------
 
 	private static Temperaments.@Nullable Temperament of(LivingEntity e) {
+		// (Andy 2026-12-13) Powers' characters (a demon master, the Judge, a demon village's people...) speak in their part's
+		// own voice, never a temperament's everyday one: a master who raised you doesn't hail you as a stranger
+		if (ZFighterFolk.is(e)) {
+			return null;
+		}
 		return Temperaments.of(e);
 	}
 
@@ -897,7 +902,8 @@ public final class TemperamentWays {
 		Vec3 eye = player.getEyePosition(), look = player.getViewVector(1.0F);
 		Villager at = null;
 		for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(STARE_NEAR),
-			v -> !v.isBaby() && v.isAlive() && !Downed.isDowned(v) && !v.isSleeping() && Temperaments.is(v, Temperaments.Temperament.HOTHEADED))) {
+			v -> !v.isBaby() && v.isAlive() && !Downed.isDowned(v) && !v.isSleeping() && Temperaments.is(v, Temperaments.Temperament.HOTHEADED)
+				&& !ZFighterFolk.is(v) && !SceneMood.held(v))) {
 			Vec3 to = v.getEyePosition().subtract(eye).normalize();
 			if (to.dot(look) > STARE_COS && player.hasLineOfSight(v) && Recollections.leaning(v, player) < Recollections.WARM
 				&& !Approaches.talking(v) && !Retaliation.brawling(v) && !McaCompat.interactingWith(v, player) && !com.jaymoskingdoms.forms.Duels.dueling(v, player)) {
@@ -958,7 +964,8 @@ public final class TemperamentWays {
 				return;
 			}
 			for (Villager o : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(FOLLOW),
-				o -> !o.isBaby() && o.isAlive() && !o.isSleeping() && Temperaments.is(o, Temperaments.Temperament.SUSPICIOUS) && McaCompat.isMca(o))) {
+				o -> !o.isBaby() && o.isAlive() && !o.isSleeping() && Temperaments.is(o, Temperaments.Temperament.SUSPICIOUS) && McaCompat.isMca(o)
+					&& !ZFighterFolk.is(o) && !SceneMood.held(o))) {
 				if (feud(player, o) && !settled(player, o)) {
 					v = o;
 					FOLLOWING.put(player.getUUID(), o);
@@ -1058,7 +1065,7 @@ public final class TemperamentWays {
 		RandomSource random = level.getRandom();
 		for (Villager v : level.getEntitiesOfClass(Villager.class, player.getBoundingBox().inflate(GREET_NEAR),
 			v -> !v.isBaby() && v.isAlive() && !v.isSleeping() && !Downed.isDowned(v) && McaCompat.isMca(v) && !Approaches.talking(v)
-				&& !Retaliation.brawling(v) && !McaCompat.interactingWith(v, player) && v.hasLineOfSight(player))) {
+				&& !SceneMood.held(v) && !Retaliation.brawling(v) && !McaCompat.interactingWith(v, player) && v.hasLineOfSight(player))) {
 			String key = pair(v, player);
 			if (now < GREETED.getOrDefault(key, 0L) || random.nextFloat() >= GREET_CHANCE) {
 				continue;

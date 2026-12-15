@@ -68,6 +68,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		Runnable stallBeat = com.jaymospowers.core.StallWatch.client();
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(client -> stallBeat.run());
 		DreamView.init();
+		// how a downed body lies, for the interact key's outline (Kitchen)
+		com.jaymospowers.client.wounds.LyingBox.register();
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(com.jaymospowers.core.SpiritPanther.TYPE, SpiritPantherRenderer::new);
 		// Powers' training on the experience meter (Kingdoms' SkillMeter)
 		com.jaymospowers.client.hud.MeterFeed.init();
@@ -83,6 +85,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.power.zfighter.DemonRealmClient.init();
 		com.jaymospowers.client.hud.MoveHints.init();
 		com.jaymospowers.client.hud.FlourishHud.init();
+		com.jaymospowers.client.menu.MinimapHud.init();
 		com.jaymospowers.client.hud.BirdCallHud.init();
 		ExpressionBuild.init();
 		com.jaymospowers.client.hud.AdvancementPins.init();
@@ -183,6 +186,8 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.combat.WeaponThrowClient.init();
 		com.jaymospowers.client.combat.CritPunchClient.init();
 		com.jaymospowers.client.combat.IncomingBlowsClient.init();
+		// (the Within) the ring and silhouette of a move being learnt, at the right edge
+		com.jaymospowers.client.combat.LearningHud.init();
 		// (Andy, 2026-12-12) a danger sense's edge cue: the white flash and lightning, for Web and Chrono
 		com.jaymospowers.client.combat.IncomingBlowsClient.sense = player -> Powers.has(player, com.jaymospowers.power.web.WebPower.INSTANCE)
 			|| Powers.has(player, com.jaymospowers.power.chrono.ChronoPower.INSTANCE);
@@ -376,6 +381,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.moving.LateJumps.init();
 		com.jaymospowers.client.moving.BodyWeight.init();
 		com.jaymospowers.client.jump.PowerJumpClient.init();
+		com.jaymospowers.client.jump.BulletJumpClient.init();
 		com.jaymospowers.client.jump.EnemyStepClient.init();
 		com.jaymospowers.client.moving.AutoWalk.init();
 		StanceScroll.init();
@@ -456,6 +462,7 @@ public class JaymosPowersClient implements ClientModInitializer {
 		com.jaymospowers.client.freerun.CoreMotionClient.init();
 		com.jaymospowers.client.combat.KatanaFormsClient.init();
 		com.jaymospowers.client.freerun.moves.RunMovesClient.init();
+		com.jaymospowers.client.freerun.moves.AimGlideClient.init();
 		com.jaymospowers.client.freerun.CameraFollow.init();
 		// (0.19.24) campfire embers and hot spring steam
 		com.jaymospowers.client.wounds.RestClient.init();

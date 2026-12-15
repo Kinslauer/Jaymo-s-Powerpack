@@ -85,7 +85,6 @@ def packMods = [
 	// leaves out too (client/mixin/beezz here and in Kingdoms).
 	[dep: "curse.maven:beezz-craft-extended-1817202:9721844", cf: [1817202, 9721844]],
 	[dep: "maven.modrinth:mezzconfig:GKiA7PV4", cf: [1689768, 9048674]],
-	[dep: "maven.modrinth:xaeros-minimap:eUEhnw8G", cf: [263420, 9265879]],
 	[dep: "maven.modrinth:sodium:bAZQdGpg", cf: [394468, 8888037]],
 	[dep: "maven.modrinth:ok-zoomer:3UXOK2JF", cf: [354047, 8899781]],
 	// Moog's Voyager Structures (MIT): new structures in world generation, and its library (LGPL-3.0)
@@ -513,6 +512,15 @@ def packMods = [
 	// Biome Blends (MIT): smoother colour blending between biomes. 1.5.1.
 	[dep: "maven.modrinth:particle-rain:ddleyxF8", cf: [421897, 9430146]],
 	[dep: "maven.modrinth:biome-blends:JMV9cA1C", cf: [1285135, 8940768]],
+	// Weather Glass (PolyForm Shield 1.0.0, by duffopuffo; it allows shipping it in a pack; downloaded by id from
+	// CurseForge, never copied or edited): rain runs down windows, glass frosts in the cold and fogs with your breath, sand
+	// sticks in dust storms. Client-only by its page (kept off the server too: notOnServer). Andy, 2026-12-14: "lets ship
+	// weather glass too". 0.6.2 for 26.3 Fabric. Left on its own defaults: new installs start at its cheapest Detail
+	// (Vanilla, 16x), about 0.2 ms a tick in rain by its author's untested numbers, nothing when dry. It works with
+	// Particle Rain (keeps Particle Rain's streaks off the glass it draws on, drops lean with its wind), Sodium, Iris and
+	// Continuity by its page; with shaders on the drops take the shader pack's glass look. Settings: Mod Menu, or
+	// config/weatherglass.properties.
+	[dep: "curse.maven:weather-glass-1757481:9613436", cf: [1757481, 9613436]],
 	// Crops Love Rain (MIT, ThePoultryMan): crops grow faster while it rains. Server-side. 3.2.2.
 	[dep: "maven.modrinth:crops-love-rain:2wR3dP9w", cf: [580294, 9211709]],
 	// Building blocks: Macaw's Doors (MIT), Diagonal Windows (MPL-2.0, Fuzs), Beautify: Refabricated (MIT; rope lights,
@@ -529,10 +537,9 @@ def packMods = [
 	// Critter Armory (all rights reserved; linked, never edited): armour for wolves, cats and other pets. 0.6.5.
 	[dep: "maven.modrinth:critter-armory:Qcu5lZ5g", cf: [1198794, 8914440]],
 	// (Kaffee's Dual Ride left: Icy's Better Horses, below in packModsNoCf, takes a second rider behind the owner itself.)
-	// The Graveyard (GPL-3.0, by finallion; github.com/finallion/The_Graveyard; shipped unchanged): graveyards, crypts,
-	// a haunted house, overrun villages, its own undead and the Corrupted Champion. Client and server. 4.0.0 for 26.3.
-	// Needs GeckoLib (above) and VillagersTradingPlus (GPL-3.0, same author; a JSON villager-trade library). 1.1.0.
-	[dep: "maven.modrinth:the-graveyard-fabric:yeFv1Dnk", cf: [514468, 9346789]],
+	// (The Graveyard, by finallion, is folded into Jaymo's Kingdoms now: com.jaymoskingdoms.graveyard, its ids still graveyard:*.)
+	// VillagersTradingPlus (GPL-3.0, by finallion; a JSON villager-trade library): Jaymo's Kingdoms needs it for The
+	// Graveyard's Nameless Hanged and his trades. 1.1.0.
 	[dep: "maven.modrinth:villagerstradingplus:uut3GStm", cf: [1635301, 9346754]],
 	// Re:Animal (all rights reserved, by SSKirillSS and the Re:Animal Team; its page: "feel free to include it" in
 	// modpacks, no reposting; linked, never edited): more wild animals with their own behaviour, taming and breeding.
@@ -912,9 +919,9 @@ def packModsNoCf = [
 	// own. Needs Collective. Client and server. 26.3.0-4.0-fabric+forge+neo for 26.3.
 	[dep: "maven.modrinth:passive-shield:ih2WFeUv", cf: null],
 	// --- Sensible MC picks: map and HUD ---
-	// Xaero's World Map (all rights reserved, thexaero; shipped unchanged): the full-screen world map beside Xaero's
-	// Minimap. Client and server. fabric-26.3-1.47.2 for 26.3.
-	[dep: "maven.modrinth:xaeros-world-map:VM8lNSSM", cf: null],
+	// (Xaero's Minimap and Xaero's World Map left, 2026-12-14. Andy: "remove xaeros, we will use our map for now and no in
+	// game minimap till antique atlas or embers". The character menu's Map page and the journal's map page are the map
+	// now. Their hooks in Powers and Kingdoms stay, and only run if someone installs Xaero's themselves.)
 	// AppleSkin (Unlicense, squeek502): shows saturation and what a food restores. Client and server. 3.0.10+mc26.3 for
 	// 26.3.
 	[dep: "maven.modrinth:appleskin:PHjDtQay", cf: null],
@@ -1198,8 +1205,9 @@ def removedFromProfile = ["t_and_t-", "towns-and-towers-", "travelersbackpack-",
 // VO: Better Dogs and Dasik Library (its wolves stopped the server, see the pack list); Tectonic (its trial ended: Andy,
 // 2026-11-25, it broke the caves and the climate map); Peterwolf's Forest Fire (Andy, 2026-11-30: none of it was used,
 // and it got in the way of the title screen); Turbo for Distant Horizons (2026-12-01: its far land from the world's noise
-// came out as flat sheets and walls)
-def removedIdsFromProfile = ["tectonic", "horseexpert", "kaffees_dual_ride", "ultimate_horseshoes", "citadel", "camerautils", "combat_roll", "immersivevfx", "immersivefx", "streamsreflowing",
+// came out as flat sheets and walls); Xaero's Minimap and Xaero's World Map (2026-12-14, Andy: "remove xaeros", until a
+// 26.3 build of Antique Atlas or Ember's Atlas)
+def removedIdsFromProfile = ["xaerominimap", "xaeroworldmap", "tectonic", "horseexpert", "kaffees_dual_ride", "ultimate_horseshoes", "citadel", "camerautils", "combat_roll", "immersivevfx", "immersivefx", "streamsreflowing",
 	"grassiergrass", "punchy", "punchy_moves", "punchy_expressions", "ragdollified", "ragdollifiedreactions",
 	"vanilla-outsider-better-dogs", "dasik-library", "scalablelux", "peterwolfs_forestfire", "dhturbo"]
 // a jar's fabric.mod.json (null if it isn't a Fabric mod): the profile's CurseForge file names differ from the pack's
@@ -1482,7 +1490,8 @@ tasks.register("curseforgePack", Zip) {
 // server starting (2026-11-19 7:36 AM), and Interactive Foliage needs SWAY and only draws on the client. Distant
 // Horizons runs fine on a server, but its server side hung a new world on the Deck beside Chunky (0.8.118), so the pack
 // keeps it client-only.
-def notOnServer = ["sway-*.jar", "mc2-interactive-foliage-*.jar", "DistantHorizons-*.jar", "distanthorizons-*.jar"]
+// Weather Glass says it's client-only, but its jar couldn't be opened when it joined, so it's kept off the server here too.
+def notOnServer = ["sway-*.jar", "mc2-interactive-foliage-*.jar", "DistantHorizons-*.jar", "distanthorizons-*.jar", "weather-glass-*.jar"]
 // gradlew packwizList: every file of the testers' packwiz pack (docs/Tester-Pack.md), written to
 // build/packwiz-list.json for tools/packwiz_pack.py, which .github/workflows/tester-pack.yml runs after each release.
 // Each mod's side comes from its fabric.mod.json "environment", so client-only mods stay off a packwiz server install.

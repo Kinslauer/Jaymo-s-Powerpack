@@ -741,6 +741,11 @@ public final class CombatMode {
 			return;
 		}
 		swing.swung = true;
+		if (!swing.held) {
+			// One breath when the arm actually moves. A heavy already grunts with its red tell.
+			player.level().playSound(null, player.getX(), player.getEyeY(), player.getZ(), net.minecraft.sounds.SoundEvents.PLAYER_BREATH,
+				net.minecraft.sounds.SoundSource.PLAYERS, 0.24F, 1.55F);
+		}
 		player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 		player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS,
 			0.35F, 1.3F + player.getRandom().nextFloat() * 0.2F);

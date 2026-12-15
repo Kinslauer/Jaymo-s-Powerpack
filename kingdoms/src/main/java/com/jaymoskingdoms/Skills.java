@@ -493,7 +493,10 @@ public final class Skills {
 		// Tools of the Trade, the Rogue's Arts (Stealth's fourth page, between Quick Work and Silent Snap): every weapon's own
 		// stealth kill (Jaymo's Powers' Finishers asks by key; without it the blade's stab and the blunt blow). Dege, picks page
 		// "Stealth kills for every weapon": the new moves come with a perk. Last, so no ordinal moves
-		TOOLS_OF_THE_TRADE(Pillar.STEALTH, 1, 1, 5, 12, 1);
+		TOOLS_OF_THE_TRADE(Pillar.STEALTH, 1, 1, 5, 12, 1),
+		// The Killing Cleave, the Combat Arts (under Charge, beside Bladestorm): with it every charged heavy is the cleave, and
+		// a kill with it goes straight into an execution (Jaymo's Powers' KillingCleave asks by key). Last, so no ordinal moves
+		KILLING_CLEAVE(Pillar.STRENGTH, 1, 2, 24, 7, 0, CHARGE);
 
 		/** Tiers this deep and deeper are on a pillar's second page in the tree's screen. */
 		public static final int PAGE_TIERS = 4;

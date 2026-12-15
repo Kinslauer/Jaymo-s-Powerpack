@@ -22,7 +22,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -34,7 +33,7 @@ import org.joml.Vector3fc;
 
 /**
  * The incoming-blow cue on this side (see {@link IncomingBlows}): for a player's swing, the star at their weapon hand and
- * the warning bell (only you get them); for every blow coming at you, five dots that close in as it comes. White: parry
+ * the warning sound (only you get them); for every blow coming at you, five dots that close in as it comes. White: parry
  * it. Yellow: can't be blocked, parry it or dodge. Red: too heavy, block or dodge. Gold in its last {@link Guard#PERFECT_TICKS} (more while locked on to the one swinging): raise
  * the guard while it's gold for a perfect parry; any time before that is still a parry. The close is brought forward by
  * your own ping (up to {@link #MAX_PING_TICKS}), since your guard reaches the server that much later.
@@ -67,7 +66,15 @@ import org.joml.Vector3fc;
  * and stronger as it comes, with the blow's arrow showing in it once its line is known (no dots sliding in). For one with
  * a danger sense ({@link #sense}: Powers sets it for Web and Chrono), it opens with a white flash and lightning crackles
  * in from that edge ({@link #bolts}), much stronger.
- * </ul>
+ * <p>
+ * Andy (2026-12-13): "Attack indicators from the left or right should show a chevron in their respective direction, we
+ * also need feedback on a succesful block on the indicators". A middle blow, the one that comes from the side, forms a
+ * chevron pointing to the side it comes from as you see it ({@link #weaponSide}: {@link #LEFT} or {@link #RIGHT}),
+ * where it was a flat line; a player's swing forms the chevron of the line it's aimed at ({@link IncomingBlows.Incoming#line})
+ * as it comes. When the blow meets your guard ({@link IncomingBlows.Met}) the cue shows how it went for
+ * {@link #MET_TICKS}: blocked, its chevron flashes steel blue with a ring bursting out of it; parried, gold, a perfect
+ * parry white with a second, gold ring; past the guard (your stance on another line, or knocked aside), red, and the
+ * chevron breaks apart. At the screen's edge the glow flashes the same colour.
  */
 public final class IncomingBlowsClient {
 	/** The arc's radius round the lock mark as the cue starts and as the blow lands (pixels; clear of Powers' bracket). */
@@ -111,9 +118,54 @@ public final class IncomingBlowsClient {
 	 */
 	private static final float[][] UP = {{-2.0F, 1.0F}, {-1.0F, 0.0F}, {0.0F, -1.0F}, {1.0F, 0.0F}, {2.0F, 1.0F}};
 	private static final float[][] DOWN = {{-2.0F, -1.0F}, {-1.0F, 0.0F}, {0.0F, 1.0F}, {1.0F, 0.0F}, {2.0F, -1.0F}};
-	private static final float[][] ACROSS = {{-2.0F, 0.0F}, {-1.0F, 0.0F}, {0.0F, 0.0F}, {1.0F, 0.0F}, {2.0F, 0.0F}};
+	/** A chevron pointing left and one pointing right, for a middle blow from that side (Andy, 2026-12-13). */
+	private static final float[][] LEFT = {{1.0F, -2.0F}, {0.0F, -1.0F}, {-1.0F, 0.0F}, {0.0F, 1.0F}, {1.0F, 2.0F}};
+	private static final float[][] RIGHT = {{-1.0F, -2.0F}, {0.0F, -1.0F}, {1.0F, 0.0F}, {0.0F, 1.0F}, {-1.0F, 2.0F}};
+	/** A player's swing (its line told, not shown beside a star) gathers into its chevron from this share of its way in, set by the second. */
+	static final float TOLD_FORM_FROM = 0.3F, TOLD_FORM_TO = 0.75F;
+	/** How long the cue shows how the blow met your guard (ticks), and the colour of a block. */
+	static final int MET_TICKS = 10, STEEL = 0x8FD3FF;
+	/** The ring bursting out of a blocked or parried cue: its size as it starts and as it fades (pixels, half-width). */
+	static final float MET_RING_START = 4.0F, MET_RING_END = 16.0F;
+	/** A cue past the guard: how far its dots fly apart and drop as it fades (pixels). */
+	static final float BREAK_SPREAD = 9.0F, BREAK_DROP = 7.0F;
 
-	private record Cue(int attacker, long start, int ticks, boolean heavy, boolean yellow) {
+	/** One blow coming at you; once it has met your guard, how ({@link IncomingBlows#BLOCKED} and on) and when. */
+	private static final class Cue {
+		private final int attacker, ticks, line;
+		private final long start;
+		private final boolean heavy, yellow;
+		private int met = -1;
+		private long metAt;
+
+		Cue(int attacker, long start, int ticks, boolean heavy, boolean yellow, int line) {
+			this.attacker = attacker;
+			this.start = start;
+			this.ticks = ticks;
+			this.heavy = heavy;
+			this.yellow = yellow;
+			this.line = line;
+		}
+
+		int attacker() {
+			return this.attacker;
+		}
+
+		long start() {
+			return this.start;
+		}
+
+		int ticks() {
+			return this.ticks;
+		}
+
+		boolean heavy() {
+			return this.heavy;
+		}
+
+		boolean yellow() {
+			return this.yellow;
+		}
 	}
 
 	private static final List<Cue> CUES = new ArrayList<>();
@@ -129,6 +181,7 @@ public final class IncomingBlowsClient {
 
 	public static void init() {
 		ClientPlayNetworking.registerGlobalReceiver(IncomingBlows.Incoming.TYPE, (payload, context) -> received(context.client(), payload));
+		ClientPlayNetworking.registerGlobalReceiver(IncomingBlows.Met.TYPE, (payload, context) -> met(payload.attacker(), payload.result()));
 		ClientPlayNetworking.registerGlobalReceiver(AttackTells.Called.TYPE, (payload, context) -> {
 			TellGlintParticle.calledOff(payload.owner());
 			CUES.removeIf(cue -> cue.attacker() == payload.owner());
@@ -152,9 +205,20 @@ public final class IncomingBlowsClient {
 		if (CUES.size() >= MAX_CUES) {
 			CUES.remove(0);
 		}
-		CUES.add(new Cue(payload.attacker(), now, ticks, payload.heavy(), payload.yellow()));
+		CUES.add(new Cue(payload.attacker(), now, ticks, payload.heavy(), payload.yellow(), payload.line()));
 		if (payload.tell()) {
 			tell(level, living, payload.heavy());
+		}
+	}
+
+	/** {@code attacker}'s blow met your guard, with {@code result}: its cue shows how ({@link #MET_TICKS}). */
+	private static void met(int attacker, int result) {
+		for (Cue cue : CUES) {
+			// (a parry and the block of the same blow: the parry shows)
+			if (cue.attacker() == attacker && !(cue.met >= IncomingBlows.PARRIED && result == IncomingBlows.BLOCKED && now - cue.metAt <= 1)) {
+				cue.met = result;
+				cue.metAt = now;
+			}
 		}
 	}
 
@@ -167,7 +231,7 @@ public final class IncomingBlowsClient {
 		return info == null ? 0 : Mth.clamp(info.getLatency() / 50, 0, MAX_PING_TICKS);
 	}
 
-	/** A player's swing at you: the star at their weapon hand and the bell, as a monster's wind-up shows everyone. */
+	/** A player's swing at you: the star at their weapon hand and the warning sound, as a monster's wind-up shows everyone. */
 	private static void tell(ClientLevel level, LivingEntity attacker, boolean heavy) {
 		Vec3 facing = Vec3.directionFromRotation(0.0F, attacker.getYHeadRot());
 		Vec3 side = new Vec3(-facing.z, 0.0, facing.x).scale(attacker.getMainArm() == HumanoidArm.RIGHT ? -0.35 : 0.35);
@@ -176,8 +240,8 @@ public final class IncomingBlowsClient {
 		float size = heavy ? AttackTells.HEAVY_GLINT_SIZE : AttackTells.GLINT_SIZE;
 		level.addAlwaysVisibleParticle(new AttackTells.Glint(color, size, false), true, at.x, at.y, at.z, 0.0, 0.0, 0.0);
 		level.addAlwaysVisibleParticle(new AttackTells.Glint(0xFFFFFF, size * AttackTells.CORE_SHARE, true), true, at.x, at.y, at.z, 0.0, 0.0, 0.0);
-		level.playLocalSound(at.x, at.y, at.z, SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, AttackTells.PING_VOLUME,
-			heavy ? AttackTells.HEAVY_PING_PITCH : AttackTells.PING_PITCH, false);
+		level.playLocalSound(at.x, at.y, at.z, AttackTells.warningSound(heavy), SoundSource.PLAYERS, AttackTells.PING_VOLUME,
+			AttackTells.warningPitch(heavy), false);
 	}
 
 	private static void tick(Minecraft minecraft) {
@@ -189,7 +253,9 @@ public final class IncomingBlowsClient {
 		for (Iterator<Cue> it = CUES.iterator(); it.hasNext(); ) {
 			Cue cue = it.next();
 			Entity attacker = minecraft.level.getEntity(cue.attacker());
-			if (now - cue.start() > cue.ticks() + LINGER || attacker == null || !attacker.isAlive()) {
+			// (once met, it shows how for its own while, even if the blow killed or ended the one who struck)
+			boolean showing = cue.met >= 0 ? now - cue.metAt <= MET_TICKS : now - cue.start() <= cue.ticks() + LINGER && attacker != null && attacker.isAlive();
+			if (!showing || attacker == null) {
 				it.remove();
 			}
 		}
@@ -242,8 +308,12 @@ public final class IncomingBlowsClient {
 			int keen = shown != null ? shown.keen() : 0;
 			int perfect = Guard.PERFECT_TICKS[keen] + (locked != null && locked.getId() == cue.attacker() ? Guard.LOCK_PERFECT_BONUS[keen] : 0);
 			boolean landed = elapsed >= cue.ticks();
+			// once it met your guard: how, and how long ago
+			float since = cue.met >= 0 ? now - cue.metAt + partial : -1.0F;
 			int rgb;
-			if (cue.heavy()) {
+			if (cue.met >= 0) {
+				rgb = metColor(cue.met);
+			} else if (cue.heavy()) {
 				rgb = RED;
 			} else if (cue.yellow()) {
 				// can't be blocked: parry it in the window or dodge it
@@ -253,21 +323,82 @@ public final class IncomingBlowsClient {
 			} else {
 				rgb = cue.ticks() - elapsed <= perfect ? GOLD : WHITE;
 			}
-			int alpha = landed ? (((int) elapsed & 1) == 0 ? 255 : 90) : Math.round(Mth.lerp(share, 220.0F, 255.0F));
+			int alpha = cue.met >= 0 ? Math.round(255.0F * Mth.clamp(1.0F - since / MET_TICKS, 0.0F, 1.0F))
+				: landed ? (((int) elapsed & 1) == 0 ? 255 : 90) : Math.round(Mth.lerp(share, 220.0F, 255.0F));
 			// a second blow close behind another pulses: a dot bigger every other beat, and a ring round the middle one
-			boolean pulse = !landed && second(cue) && ((int)(elapsed / (PULSE_PERIOD / 2.0F)) & 1) == 0;
-			// the blow's line shape, as far as it has gathered beside the star (none: the dots stay as they are)
+			boolean pulse = cue.met < 0 && !landed && second(cue) && ((int)(elapsed / (PULSE_PERIOD / 2.0F)) & 1) == 0;
+			// the blow's line shape, as far as it has gathered beside the star (none: the dots stay as they are); a player's
+			// swing, its line told, gathers as it comes
 			float form = TellShapeParticle.formed(cue.attacker(), partial);
 			int line = TellShapeParticle.line(cue.attacker());
-			float[][] shape = form < 0.0F ? null : line == GuardStances.HIGH ? UP : line == GuardStances.LOW ? DOWN : ACROSS;
+			if (form < 0.0F && cue.line != IncomingBlows.NO_LINE) {
+				line = cue.line;
+				form = Mth.clamp((share - TOLD_FORM_FROM) / (TOLD_FORM_TO - TOLD_FORM_FROM), 0.0F, 1.0F);
+			}
+			if (cue.met >= 0 && form >= 0.0F) {
+				// met: the shape stands whole
+				form = 1.0F;
+			}
+			// a middle blow comes from the side: its chevron points to the side it comes from
+			float[][] shape = form < 0.0F ? null : line == GuardStances.HIGH ? UP : line == GuardStances.LOW ? DOWN
+				: weaponSide(attacker, partial) > 0 ? RIGHT : LEFT;
 			if (marked && locked.getId() == cue.attacker()) {
 				aroundMark(xs, ys, shape, line, attacker, share, form, partial);
+				met(graphics, xs, ys, cue.met, since, rgb, alpha);
 				dots(graphics, xs, ys, rgb, alpha, pulse);
 			} else {
 				float[] way = way(attacker, eye, yaw, partial, w, h);
 				long seed = cue.attacker() * 31L + cue.start() + (long)(elapsed / BOLT_FLICKER);
-				atEdge(graphics, xs, ys, shape, way[0], way[1], w, h, share, form, rgb, alpha, pulse, elapsed, sense ? seed : -1L);
+				atEdge(graphics, xs, ys, shape, way[0], way[1], w, h, cue.met >= 0 ? 1.0F : share, form, rgb, alpha, pulse, elapsed,
+					sense && cue.met < 0 ? seed : -1L, cue.met, since);
 			}
+		}
+	}
+
+	/** The colour a cue turns once its blow met your guard. */
+	private static int metColor(int result) {
+		return switch (result) {
+			case IncomingBlows.PAST -> RED;
+			case IncomingBlows.PARRIED -> GOLD;
+			case IncomingBlows.PERFECT -> WHITE;
+			default -> STEEL;
+		};
+	}
+
+	/**
+	 * How the blow met your guard, on the cue's dots at ({@code xs}, {@code ys}), {@code since} ticks ago ({@code result}
+	 * below 0: it hasn't): past the guard, they fly apart and drop; blocked or parried, a ring bursts out round them (two
+	 * for a perfect parry, the outer gold).
+	 */
+	private static void met(GuiGraphicsExtractor graphics, float[] xs, float[] ys, int result, float since, int rgb, int alpha) {
+		if (result < 0 || alpha <= 2) {
+			return;
+		}
+		float cx = 0.0F, cy = 0.0F;
+		for (int i = 0; i < DOTS; i++) {
+			cx += xs[i] / DOTS;
+			cy += ys[i] / DOTS;
+		}
+		float t = Mth.clamp(since / MET_TICKS, 0.0F, 1.0F);
+		float out = 1.0F - (1.0F - t) * (1.0F - t);
+		if (result == IncomingBlows.PAST) {
+			// the chevron breaks: its dots thrown out from its middle and falling
+			for (int i = 0; i < DOTS; i++) {
+				float dx = xs[i] - cx, dy = ys[i] - cy;
+				float length = Mth.sqrt(dx * dx + dy * dy);
+				float ux = length > 0.01F ? dx / length : 0.0F, uy = length > 0.01F ? dy / length : -1.0F;
+				xs[i] += ux * BREAK_SPREAD * out;
+				ys[i] += uy * BREAK_SPREAD * out + BREAK_DROP * t * t;
+			}
+			return;
+		}
+		// the ring bursts out from the shape and fades
+		int half = Math.round(Mth.lerp(out, MET_RING_START, MET_RING_END));
+		int x = Math.round(cx), y = Math.round(cy);
+		ring(graphics, x, y, half + 1, alpha / 2 << 24 | SHADOW);
+		ring(graphics, x, y, half, alpha << 24 | rgb);
+		if (result == IncomingBlows.PERFECT) {
+			ring(graphics, x, y, Math.round(half * 1.5F), alpha << 24 | GOLD);
 		}
 	}
 
@@ -335,10 +466,11 @@ public final class IncomingBlowsClient {
 	 * The cue at the screen's edge the way ({@code dx}, {@code dy}) meets: a soft glow in {@code rgb}, faint as it starts
 	 * and full as the blow lands (stronger while it pulses), and the blow's arrow (upright) {@link #EDGE_SHAPE_IN} in from
 	 * the edge as its line is known. {@code seed} 0 or more: a danger sense's cue, stronger, with the white flash as it
-	 * starts and the lightning ({@code seed} picks its shape).
+	 * starts and the lightning ({@code seed} picks its shape). {@code result} 0 or more: the blow met your guard
+	 * {@code since} ticks ago, and the arrow shows how ({@link #met}).
 	 */
 	private static void atEdge(GuiGraphicsExtractor graphics, float[] xs, float[] ys, float[][] shape, float dx, float dy, int w, int h,
-		float share, float form, int rgb, int alpha, boolean pulse, float elapsed, long seed) {
+		float share, float form, int rgb, int alpha, boolean pulse, float elapsed, long seed, int result, float since) {
 		boolean sense = seed >= 0L;
 		float t = edge(dx, dy, w, h, 0.0F);
 		float px = w / 2.0F + dx * t, py = h / 2.0F + dy * t;
@@ -360,6 +492,7 @@ public final class IncomingBlowsClient {
 				xs[i] = sx + shape[i][0] * SHAPE_GAP;
 				ys[i] = sy + shape[i][1] * SHAPE_GAP;
 			}
+			met(graphics, xs, ys, result, since, rgb, Math.round(alpha * form));
 			dots(graphics, xs, ys, rgb, Math.round(alpha * form), pulse);
 		}
 	}

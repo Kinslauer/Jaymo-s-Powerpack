@@ -1,0 +1,118 @@
+{
+ "title": "Ability: Emberborn / Flame Avatar",
+ "kind": "ability",
+ "power": "ember",
+ "moves": [
+  {
+   "name": "Kindle (palm flame)",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "daze",
+    "posture"
+   ],
+   "id": "kindle",
+   "source": [
+    "src/main/java/com/jaymospowers/power/ember/EmberKindle.java",
+    "src/main/java/com/jaymospowers/compat/BloodClash.java"
+   ],
+   "place": "slot"
+  },
+  {
+   "name": "Heat fireball",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive",
+    "posture"
+   ],
+   "id": "fireball",
+   "source": "src/main/java/com/jaymospowers/power/ember/EmberFireball.java",
+   "place": "slot"
+  },
+  {
+   "name": "Cluster shells",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "posture"
+   ],
+   "id": "cluster_shells",
+   "source": "src/main/java/com/jaymospowers/power/ember/EmberShells.java",
+   "place": "landed"
+  },
+  {
+   "name": "Backdraft",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "hook"
+   ],
+   "id": "backdraft",
+   "source": "src/main/java/com/jaymospowers/power/ember/EmberBackdraft.java",
+   "own": [
+    "hook"
+   ],
+   "place": "none"
+  },
+  {
+   "name": "Rise and crash",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "floor"
+   ],
+   "id": "ember_crash",
+   "source": "src/main/java/com/jaymospowers/power/ember/EmberCrash.java",
+   "place": "none"
+  },
+  {
+   "name": "Fire fist",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive",
+    "posture"
+   ],
+   "id": "fire_fist",
+   "source": "src/main/java/com/jaymospowers/power/ember/AvatarMoves.java",
+   "own": [
+    "drive"
+   ],
+   "place": "none"
+  },
+  {
+   "name": "Flaming pillar",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "launch"
+   ],
+   "id": "flaming_pillar",
+   "source": "src/main/java/com/jaymospowers/power/ember/AvatarMoves.java",
+   "own": [
+    "launch"
+   ],
+   "place": "none"
+  },
+  {
+   "name": "Ignition switch",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "drive"
+   ],
+   "id": "ignition",
+   "source": "src/main/java/com/jaymospowers/power/ember/AvatarMoves.java",
+   "place": "none"
+  }
+ ]
+}

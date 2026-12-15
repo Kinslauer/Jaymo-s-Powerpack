@@ -135,13 +135,17 @@ public final class ActionWheelScreen extends Screen {
 		HOLD_WOUND = 50,
 		// (Andy, 2026-12-13: the H menu's magic "should go to the wheel as well, under a new tab called Magic") Jaymo's Kingdoms'
 		// Magic screen as the Magic ring, after Powers on Tab; on no slice of its own
-		MAGIC = 51;
+		MAGIC = 51,
+		// (Andy's Within picks, 2026-12-14: "while meditating, the ] wheel shows ONLY the meditation options") the
+		// Meditation ring, the only one while you sit: Go within (once taught), Come back (in the Within), change how you
+		// sit, stand up (core.within.Within)
+		GO_WITHIN = 52, COME_BACK = 53, SIT_POSE = 54, STAND_UP = 55, RIG_MENU = 56;
 	private static final String[] IDS = {"heritage", "sit", "wave", "taunt", "clap", "whistle", "horse", "snap", "shush", "cheer", "bow", "laugh",
 		"bird_call", "stomp", "expressions", "scouter", "arsenal_places", "arsenal_mark", "arsenal_surface",
 		"combat", "grip", "weapon_string", "class_ability", "darkvision", "dog", "pull_out", "stranger_gift", "spirit_command", "spirit_guard", "spirit_ready",
 		"reaper_ground", "thessaly_thread", "spirit_work", "lie_down", "nanites", "fold_arms", "exec_camera", "tie_hair", "stances",
 		"toolbelt", "arsenal_stances", "tide_forms", "arsenal_travel", "arsenal_wing", "gravity_rocks", "web_moves", "symbiote",
-		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound", "magic"};
+		"zfighter_forms", "zfighter_techniques", "soul_menu", "hold_wound", "magic", "go_within", "come_back", "sit_pose", "stand_up", "rig_menu"};
 	/**
 	 * The Powers ring's key slots, numbered after the slots above (they're readied, not repeated by a tap): the four
 	 * abilities, Power Mode (Z), the ascended ability (C) and the special key (X), as {@link KeyGuide} names them.
@@ -150,10 +154,15 @@ public final class ActionWheelScreen extends Screen {
 	private static final String[] KEY_SLOTS = ReadyMove.SLOTS;
 
 	/** The three slices, clockwise from the top (Andy, 2026-12-08), each with its colour: gold, green, sky blue. */
-	private static final int SKILLS = 0, GESTURES = 1, UTILITY = 2, DRAUGHTS = 3, POWERS = 4, HERITAGE_RING = 5;
-	private static final String[] SECTION_IDS = {"skills", "gestures", "utility", "draughts", "powers", "heritage"};
-	/** The slices' colours: gold, green, sky blue, the draughts' copper red, the Powers ring's violet and the Heritage slice's amber. */
-	private static final int[] ACCENT = {0xFFD8A040, 0xFF7CC46A, 0xFF6CB8E8, 0xFFD86A4A, 0xFFB38CFF, 0xFFE8873A};
+	private static final int SKILLS = 0, GESTURES = 1, UTILITY = 2, DRAUGHTS = 3, POWERS = 4, HERITAGE_RING = 5, MEDITATION = 6;
+	private static final String[] SECTION_IDS = {"skills", "gestures", "utility", "draughts", "powers", "heritage", "meditation"};
+	/**
+	 * The slices' colours: gold, green, sky blue, the draughts' copper red, the Powers ring's violet, the Heritage slice's
+	 * amber and the Meditation ring's pale white-blue.
+	 */
+	private static final int[] ACCENT = {0xFFD8A040, 0xFF7CC46A, 0xFF6CB8E8, 0xFFD86A4A, 0xFFB38CFF, 0xFFE8873A, 0xFFC8E4F4};
+	/** The Meditation ring's slots, clockwise from the top: all there is on the wheel while you sit in meditation. */
+	private static final int[] MEDITATION_SLOTS = {GO_WITHIN, COME_BACK, SIT_POSE, STAND_UP};
 	/** The Draughts ring's slots: this plus the brew's {@link Draught#ordinal}. */
 	private static final int DRAUGHT_BASE = 200;
 	/** The Heritage slice's own tiles: this plus the tile's place in Kingdoms' list of them ({@link #HW_IDS}). */
@@ -174,7 +183,7 @@ public final class ActionWheelScreen extends Screen {
 		{SIT, LIE_DOWN, FOLD_ARMS, WAVE, TAUNT, CLAP, WHISTLE, SNAP, SHUSH, CHEER, BOW, LAUGH, BIRD_CALL, STOMP, EXPRESSIONS},
 		// (Andy, 2026-12-12, of Tie hair: "put it in the utility section")
 		// (Andy's heritage wheel pick, 2026-12-13: Darkvision moves to the Heritage slice)
-		{HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, TOOLBELT, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
+		{HORSE, DOG, SCOUTER, PULL_OUT, TIE_HAIR, TOOLBELT, RIG_MENU, GO_WITHIN, COME_BACK, ARSENAL_STANCES, ARSENAL_TRAVEL, ARSENAL_WING, ARSENAL_PLACES,
 			TIDE_FORMS, SOUL_MENU, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, NANITES}};
 	/** The Powers ring's menus (after its keys). */
 	private static final int[] POWER_MENUS = {NANITES, ARSENAL_PLACES, ARSENAL_MARK, ARSENAL_SURFACE, SPIRIT_COMMAND, SPIRIT_GUARD, SPIRIT_READY, SPIRIT_WORK, REAPER_GROUND, THESSALY_THREAD};
@@ -208,7 +217,7 @@ public final class ActionWheelScreen extends Screen {
 	private static int lastMenu = -2;
 	/** The slots that open a menu of their own. */
 	private static final java.util.Set<Integer> MENUS = java.util.Set.of(NANITES, EXPRESSIONS, SCOUTER, ARSENAL_PLACES, HORSE, DOG, STANCES,
-		TOOLBELT, ARSENAL_STANCES, TIDE_FORMS, ARSENAL_TRAVEL, ARSENAL_WING, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, SOUL_MENU, MAGIC);
+		TOOLBELT, ARSENAL_STANCES, TIDE_FORMS, ARSENAL_TRAVEL, ARSENAL_WING, GRAVITY_ROCKS, WEB_MOVES, SYMBIOTE, ZFIGHTER_FORMS, ZFIGHTER_TECHNIQUES, SOUL_MENU, MAGIC, RIG_MENU);
 
 	private final KeyMapping key;
 	/** {@link #MAIN}, a slice, or {@link #POWERS}. */
@@ -239,14 +248,14 @@ public final class ActionWheelScreen extends Screen {
 		}
 		// back on the ring you were last in, if there's still anything on it
 		int ring = lastView();
-		view = ring != MAIN && player != null && !slots(player, ring).isEmpty() ? ring : MAIN;
+		view = player != null && meditating(player) ? MEDITATION : ring != MAIN && player != null && !slots(player, ring).isEmpty() ? ring : MAIN;
 		openedAt = Util.getMillis();
 	}
 
 	static void open(KeyMapping key) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.gui.screen() == null && minecraft.player != null) {
-			if (lastMenu() >= 0 && usable(minecraft.player, lastMenu())) {
+			if (lastMenu() >= 0 && !meditating(minecraft.player) && usable(minecraft.player, lastMenu())) {
 				// (Andy, 2026-12-11) the menu you were just in, straight away
 				use(minecraft.player, lastMenu());
 				return;
@@ -409,6 +418,10 @@ public final class ActionWheelScreen extends Screen {
 			case HORSE -> horse(player);
 			case DOG -> dog(player);
 			case MAGIC -> magic(player);
+			case RIG_MENU -> com.jaymospowers.client.rig.RigMenuScreen.available(player);
+			case GO_WITHIN -> com.jaymospowers.core.within.Within.taught(player) && !com.jaymospowers.core.within.Within.inside(player);
+			case COME_BACK -> com.jaymospowers.core.within.Within.inside(player);
+			case SIT_POSE, STAND_UP -> meditating(player);
 			case STRANGER_GIFT -> com.jaymospowers.core.StrangerGift.has(player);
 			case SCOUTER -> ZFighterScouter.wearing(player);
 			case DARKVISION -> darkvision(player);
@@ -491,6 +504,14 @@ public final class ActionWheelScreen extends Screen {
 			return heritageSlots(player);
 		}
 		List<Integer> list = new ArrayList<>();
+		if (ring == MEDITATION) {
+			for (int slot : MEDITATION_SLOTS) {
+				if (usable(player, slot)) {
+					list.add(slot);
+				}
+			}
+			return list;
+		}
 		for (int slot : SECTION_SLOTS[ring]) {
 			if (usable(player, slot)) {
 				list.add(slot);
@@ -499,9 +520,13 @@ public final class ActionWheelScreen extends Screen {
 		return list;
 	}
 
-	/** The first ring's slices with anything in them, clockwise from the top (Gestures always has). */
+	/** The first ring's slices with anything in them, clockwise from the top (Gestures always has); sat in meditation, only that. */
 	private static List<Integer> sections(Player player) {
 		List<Integer> list = new ArrayList<>();
+		if (meditating(player)) {
+			list.add(MEDITATION);
+			return list;
+		}
 		for (int s = 0; s < SECTION_SLOTS.length; s++) {
 			if (s == GESTURES || !slots(player, s).isEmpty()) {
 				list.add(s);
@@ -518,6 +543,20 @@ public final class ActionWheelScreen extends Screen {
 
 	private static boolean keySlot(int slot) {
 		return slot >= KEY_BASE && slot < DRAUGHT_BASE;
+	}
+
+	/** Whether the player sits in meditation: the wheel is then the Meditation ring alone ({@link #MEDITATION_SLOTS}). */
+	private static boolean meditating(Player player) {
+		return com.jaymospowers.core.within.Within.meditating(player);
+	}
+
+	private static boolean meditationSlot(int slot) {
+		for (int at : MEDITATION_SLOTS) {
+			if (at == slot) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	// ---- (Andy 2026-12-13) the Heritage slice --------------------------------------------------------------------------
@@ -698,7 +737,11 @@ public final class ActionWheelScreen extends Screen {
 			case ZFIGHTER_FORMS -> Items.GLOWSTONE_DUST;
 			case ZFIGHTER_TECHNIQUES -> Items.BLAZE_ROD;
 			case PULL_OUT -> Items.ARROW;
-			case SIT -> Items.OAK_STAIRS;
+			case SIT, SIT_POSE -> Items.OAK_STAIRS;
+			case RIG_MENU -> Items.IRON_CHESTPLATE;
+			case GO_WITHIN -> Items.QUARTZ;
+			case COME_BACK -> Items.OAK_DOOR;
+			case STAND_UP -> Items.LEATHER_BOOTS;
 			case LIE_DOWN -> Items.CAMPFIRE;
 			case FOLD_ARMS -> Items.CROSSBOW;
 			case TAUNT -> Items.GOAT_HORN;
@@ -789,6 +832,13 @@ public final class ActionWheelScreen extends Screen {
 			onClose();
 		} else if (picked >= 0 && Util.getMillis() - pickedAt >= PICK_MS) {
 			finish();
+		} else if (picked < 0 && !done && meditating(player) != (view == MEDITATION)) {
+			// sat down in meditation with the wheel open: only its ring; up again: the wheel closes
+			if (view == MEDITATION) {
+				onClose();
+			} else {
+				enter(MEDITATION);
+			}
 		}
 	}
 
@@ -854,7 +904,7 @@ public final class ActionWheelScreen extends Screen {
 	 */
 	private void swapPowers() {
 		LocalPlayer player = minecraft.player;
-		if (player == null || picked >= 0 || done) {
+		if (player == null || picked >= 0 || done || meditating(player)) {
 			return;
 		}
 		if (view != POWERS && !powerSlots(player).isEmpty()) {
@@ -899,7 +949,8 @@ public final class ActionWheelScreen extends Screen {
 		if (picked >= 0) {
 			return;
 		}
-		if (view == MAIN) {
+		if (view == MAIN || view == MEDITATION) {
+			// (the Meditation ring has no first ring behind it)
 			onClose();
 		} else {
 			enter(MAIN);
@@ -962,8 +1013,9 @@ public final class ActionWheelScreen extends Screen {
 			setLastMenu(-1);
 			return;
 		}
-		// (the execution camera's switch isn't a tap's repeat: a tap of ] flipping it back would only confuse)
-		if (slot != last() && slot != EXEC_VIEW) {
+		// (the execution camera's switch isn't a tap's repeat: a tap of ] flipping it back would only confuse; nor is a
+		// meditation pick, which a tap while sat does its own way, below)
+		if (slot != last() && slot != EXEC_VIEW && !meditationSlot(slot)) {
 			last = slot;
 			save();
 		}
@@ -981,7 +1033,7 @@ public final class ActionWheelScreen extends Screen {
 	@Override
 	public void removed() {
 		int kept = view;
-		if (kept != lastView()) {
+		if (kept != lastView() && kept != MEDITATION) {
 			lastView = kept;
 			write(viewFile(), kept);
 		}
@@ -998,6 +1050,10 @@ public final class ActionWheelScreen extends Screen {
 	 * {@link #ARMED_NONE}. {@link MeditateClient} then holds that key down while ] is held.
 	 */
 	static int armed(Player player) {
+		if (meditating(player)) {
+			// (sat in meditation, ] is the Meditation ring's: no ability rides on it)
+			return ARMED_NONE;
+		}
 		int slot = last();
 		if (keySlot(slot) && keyLine(player, slot) != null) {
 			return slot - KEY_BASE;
@@ -1029,6 +1085,11 @@ public final class ActionWheelScreen extends Screen {
 	static void tap(Player player) {
 		if (ExpressionBuild.building()) {
 			ExpressionBuild.letGo();
+			return;
+		}
+		if (meditating(player)) {
+			// (sat in meditation, a tap only changes how you sit, as it always did while sat)
+			use(player, SIT_POSE);
 			return;
 		}
 		if (keySlot(last())) {
@@ -1156,6 +1217,11 @@ public final class ActionWheelScreen extends Screen {
 					Minecraft.getInstance().schedule(open);
 				}
 			}
+			// (the Within) the server checks the lesson and seats you if needed, or checks that you are inside
+			case GO_WITHIN -> ClientPlayNetworking.send(new com.jaymospowers.core.within.Within.Ask(com.jaymospowers.core.within.Within.GO));
+			case COME_BACK -> ClientPlayNetworking.send(new com.jaymospowers.core.within.Within.Ask(com.jaymospowers.core.within.Within.OUT));
+			case STAND_UP -> ClientPlayNetworking.send(new com.jaymospowers.core.within.Within.Ask(com.jaymospowers.core.within.Within.STAND));
+			case SIT_POSE -> ClientPlayNetworking.send(new Sitting.Key());
 			case SNAP -> ClientPlayNetworking.send(new Emotes.Play(Emotes.SNAP));
 			case SHUSH -> ClientPlayNetworking.send(new Emotes.Play(Emotes.SHUSH));
 			case CHEER -> ClientPlayNetworking.send(new Emotes.Play(Emotes.CHEER));
@@ -1167,6 +1233,7 @@ public final class ActionWheelScreen extends Screen {
 			// (on the next tick: this screen is still closing)
 			case EXPRESSIONS -> Minecraft.getInstance().schedule(ExpressionWheelScreen::open);
 			case STANCES -> Minecraft.getInstance().schedule(com.jaymospowers.client.combat.StanceWheelScreen::open);
+			case RIG_MENU -> menu(slot, com.jaymospowers.client.rig.RigMenuScreen::openFromWheel);
 			case TOOLBELT -> menu(slot, com.jaymospowers.client.armory.ToolbeltScreen::openBelt);
 			case ARSENAL_STANCES -> menu(slot, com.jaymospowers.client.armory.ToolbeltScreen::openStances);
 			case TIDE_FORMS -> menu(slot, com.jaymospowers.client.armory.ToolbeltScreen::openForms);
@@ -1555,7 +1622,8 @@ public final class ActionWheelScreen extends Screen {
 		int hy = cy - outer - 14;
 		// (over the world, not the wheel: light, with a shadow, on either look)
 		graphics.text(font, head, cx - font.width(head) / 2, hy, accent, true);
-		Component back = Component.translatable(view != POWERS ? "screen.jaymospowers.action_wheel.back"
+		Component back = Component.translatable(view == MEDITATION ? "screen.jaymospowers.action_wheel.meditation.close"
+			: view != POWERS ? "screen.jaymospowers.action_wheel.back"
 			: usable(player, MAGIC) ? "screen.jaymospowers.action_wheel.back_powers_magic" : "screen.jaymospowers.action_wheel.back_powers");
 		graphics.text(font, back, cx - font.width(back) / 2, hy + 10, UiStyle.DIM, true);
 

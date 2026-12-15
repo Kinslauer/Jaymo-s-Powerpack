@@ -2,6 +2,7 @@ package com.jaymospowers.client.combat;
 
 import com.jaymospowers.client.PoseBlend;
 import com.jaymospowers.client.PoseTakeover;
+import com.jaymospowers.client.power.web.FirstPersonCompat;
 import com.jaymospowers.client.power.wind.CombatAnimCompat;
 import com.jaymospowers.combat.Armed;
 import com.jaymospowers.combat.Guard;
@@ -85,6 +86,7 @@ public final class ParryPose {
 	static final float CROSS_LOWER = 0.2F, CROSS_OVER = 0.25F;
 
 	public static final RenderStateDataKey<Parry> KEY = RenderStateDataKey.create(() -> "jaymospowers:parry_pose");
+	private static final RenderStateDataKey<Boolean> FISTS = RenderStateDataKey.create(() -> "jaymospowers:camera_fists");
 	private static final PoseBlend.Channel BLEND = PoseBlend.channel("parry");
 
 	private ParryPose() {
@@ -92,7 +94,14 @@ public final class ParryPose {
 
 	/** From the living renderer's extractRenderState (players and mobs alike). */
 	public static void extract(LivingEntity entity, LivingEntityRenderState state, float partialTicks) {
-		if (entity instanceof net.minecraft.world.entity.player.Player player && FieryCombatClient.overrides(player)) {
+		state.setData(FISTS, null);
+		FieryCombatClient.Clip clip = entity instanceof net.minecraft.world.entity.player.Player player
+			? FieryCombatClient.overrideClip(player) : null;
+		if (clip != null) {
+			if ((clip.group().equals("stance") || clip.group().equals("guard"))
+				&& entity.getMainHandItem().isEmpty() && entity.getOffhandItem().isEmpty()) {
+				state.setData(FISTS, Boolean.TRUE);
+			}
 			state.setData(KEY, null);
 			state.setData(FieryCombatClient.SHOWN, Boolean.TRUE);
 			return;
@@ -124,6 +133,13 @@ public final class ParryPose {
 	public static void applyModel(Model<?> m, Object s) {
 		if (!(m instanceof HumanoidModel<?> h) || !(s instanceof LivingEntityRenderState state)) {
 			return;
+		}
+		// Leave a sightline between the resting fists on the camera body, including its clothing layers.
+		if (Boolean.TRUE.equals(state.getData(FISTS)) && FirstPersonCompat.isCameraBody(state)) {
+			h.rightArm.x -= 1.25F;
+			h.leftArm.x += 1.25F;
+			h.rightArm.y += 1.5F;
+			h.leftArm.y += 1.5F;
 		}
 		Parry parry = state.getData(KEY);
 		boolean on = parry != null && state.deathTime <= 0.0F && !CombatAnimCompat.firstPersonPass(state)

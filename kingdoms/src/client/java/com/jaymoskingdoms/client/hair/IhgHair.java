@@ -313,7 +313,7 @@ public final class IhgHair {
 	private static @Nullable HumanoidModel<?> carrier(HumanoidModel<?> model) {
 		if (model instanceof PlayerEntityExtendedModel<?>) {
 			if (playerCarrier == null) {
-				PlayerEntityExtendedModel<?> made = new PlayerEntityExtendedModel<>(LayerDefinition.create(VillagerEntityModelMCA.hairData(new CubeDeformation(0.125F)),
+				PlayerEntityExtendedModel<?> made = new PlayerEntityExtendedModel<>(LayerDefinition.create(bones(),
 					64, 64).bakeRoot());
 				made.receiveDeferredAnimationPose();
 				playerCarrier = hollow(made);
@@ -322,7 +322,7 @@ public final class IhgHair {
 		}
 		if (model instanceof VillagerEntityModelMCA) {
 			if (villagerCarrier == null) {
-				VillagerEntityModelMCA made = new VillagerEntityModelMCA(LayerDefinition.create(VillagerEntityModelMCA.hairData(new CubeDeformation(0.125F)),
+				VillagerEntityModelMCA made = new VillagerEntityModelMCA(LayerDefinition.create(bones(),
 					64, 64).bakeRoot());
 				made.receiveDeferredAnimationPose();
 				villagerCarrier = hollow(made);
@@ -365,7 +365,7 @@ public final class IhgHair {
 		hair.render(at.last(), texels, 0, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F);
 		bangs.render(at.last(), texels, 0, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F);
 		texels.end();
-		var mesh = VillagerEntityModelMCA.hairData(new CubeDeformation(0.125F));
+		var mesh = bones();
 		var cubes = net.minecraft.client.model.geom.builders.CubeListBuilder.create();
 		for (int[] t : texels.cells.values()) {
 			// a 1x1x1 box shows texel (u, v) on its front face at texOffs (u - 1, v - 1)
@@ -497,6 +497,20 @@ public final class IhgHair {
 		public VertexConsumer setLineWidth(float width) {
 			return this;
 		}
+	}
+
+	/**
+	 * MCA's hair model's parts with no boxes on any of them: the carriers and the cube hair are built on these, so nothing of
+	 * the body can ever be drawn with them. They were full copies of MCA's body with every part's hidden flag set, drawn
+	 * with the hair's grey sheet and no tint, so any part shown again drew a plain grey box (Kitchen's ragdoll halves, for
+	 * one, cut a limb's boxes into new parts that are drawn whatever the limb's flag says). Andy (2026-12-14): "what is this
+	 * white on various npc and player legs?", a grey box over the right leg, even on MCA's character creator with nothing
+	 * worn; and (2026-12-09) "why is everyone's right leg and head highlighted?".
+	 */
+	private static net.minecraft.client.model.geom.builders.MeshDefinition bones() {
+		var mesh = VillagerEntityModelMCA.hairData(new CubeDeformation(0.125F));
+		mesh.getRoot().clearRecursively();
+		return mesh;
 	}
 
 	/** {@code model} with none of its parts drawn (their poses still taken). */

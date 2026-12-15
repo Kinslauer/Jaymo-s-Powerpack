@@ -61,8 +61,8 @@
     },
     "chamber": {
       "do": "zfighter", "op": "wait", "arg": "crown:3",
-      "goal": "Let the ward set in the Time Chamber, behind the door on {place:lookout}",
-      "journal": "In the Chamber I held still while the white filled with the crown's whispers, until the ward set.",
+      "goal": "Let the ward set in the Within, behind the door on {place:lookout}",
+      "journal": "In the Within I held still while the white filled with the crown's whispers, until the ward set.",
       "then": { "?zf=done": "him", "?": "end:set_down" }
     },
     "him": {

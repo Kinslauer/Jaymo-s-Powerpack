@@ -170,6 +170,8 @@
  "screen.jaymospowers.action_wheel.thessaly_thread.desc": "Thessaly strings a thread of script from the block you look at to the far side. It chimes for you alone when anything not yours crosses it.",
  "screen.jaymospowers.action_wheel.spirit_work": "Spirit: Work",
  "screen.jaymospowers.action_wheel.spirit_work.desc": "Your spirit does chores instead of fighting. Tap your spirit key to have it dig with the tool in your hand, carry an animal or villager, or do its own job. It costs nothing out of a fight, and it goes to Command when you're struck.",
+ "screen.jaymospowers.action_wheel.rig_menu": "Rig menu",
+ "screen.jaymospowers.action_wheel.rig_menu.desc": "Click a Rig ability to use it. Right click to return here.",
  "screen.jaymospowers.action_wheel.toolbelt": "Toolbelt",
  "screen.jaymospowers.action_wheel.toolbelt.desc": "Your toolbelt, the same as Tab (Sneak + Tab for an Arsenal). Click a slot to take it out; right click to come back here.",
  "screen.jaymospowers.action_wheel.arsenal_stances": "Arsenal stances",

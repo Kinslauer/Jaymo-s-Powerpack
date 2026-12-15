@@ -506,6 +506,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		LOGGER.debug("two strangers attachment: {}", TwoStrangers.PACT);
 		LOGGER.debug("moments seen attachment: {}", Moments.SEEN);
 		LOGGER.debug("moves watched attachment: {}", Watching.SEEN);
+		// (the Within) with Powers, moves seen are learnt in its one ledger; this hands it the teachers of forms and boxing
+		Watching.register();
 		LOGGER.debug("named gear attachment: {}", NamedGear.KNOWN);
 		HeartPops.register();
 		Customs.register();
@@ -936,6 +938,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.wild.SpiderMinds.register();
 		// small spiders squashed underfoot, bigger ones by a landing jump, and any of them dead to one blow
 		com.jaymoskingdoms.wild.SpiderSquash.register();
+		// spiders live where the webs are: they come out in dark cobwebbed places and cling in the webs
+		com.jaymoskingdoms.wild.WebDwellers.register();
 		com.jaymoskingdoms.wild.SnailSlime.register();
 		// medieval picks: one a spider killed (or who died among spiders underground) wakes webbed up in their lair
 		com.jaymoskingdoms.wild.SpiderLairs.register();
@@ -1060,6 +1064,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Fallen.register();
 		// (Z Fighter beat sheet V1) a demon village's people and those who left it: ashen
 		DemonFolk.register();
+		// (Andy 2026-12-13) one who has just spoken in a story scene keeps its mood: no everyday line breaks it
+		SceneMood.register();
 		NpcKits.register();
 		// (0.7.509) every villager and townsperson holds a faith (patron gods, patch 11a)
 		LOGGER.debug("faith attachment: {}", Faiths.FAITH);
@@ -1126,6 +1132,10 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.forms.Schools.register();
 		// who teaches Jaymo's Powers' boxing styles, and the kills their tasks ask for
 		com.jaymoskingdoms.BoxingTeachers.register();
+		// (Andy's Within picks) monks and fist teachers teach the Within; others mutter about it
+		com.jaymoskingdoms.WithinTalk.register();
+		// (Andy's Within picks) a guard or a monk trains with you, by hail
+		com.jaymoskingdoms.TrainingPartners.register();
 		com.jaymoskingdoms.forms.WizardTrials.register();
 		SchoolHalls.register();
 		// 0.7.385: schooled guards, honour duels, rival schools, festival bouts (Weapon Forms, patch 5; and the duel days' attachment)
@@ -1199,6 +1209,8 @@ public final class JaymosKingdoms implements ModInitializer {
 		Menace.register();
 		TwinbladeSmiths.register();
 		ChromedFolk.register();
+		// (Cogtail picks) the Frostborn who built themselves a tail
+		Cogtails.register();
 		IronVeins.register();
 		Mourning.register();
 		com.jaymoskingdoms.forms.Rivals.register();
@@ -1400,6 +1412,12 @@ public final class JaymosKingdoms implements ModInitializer {
 		com.jaymoskingdoms.inhabitants.Inhabitants.register();
 		// Soulslike Weaponry's Decaying Kingdom in the Nether: its king, the Withered Demon and the kingdom's stone
 		com.jaymoskingdoms.soulslike.Souls.register();
+		com.jaymoskingdoms.bomd.Bomd.register();
+		// Eternal Starlight's dimension: its stone, soil and lunar wood, the Starlight Forest, and the portal and orb that lead there
+		com.jaymoskingdoms.starlight.Starlight.register();
+		// The Graveyard (GPL-3.0, by finallion), folded in: its graveyards, crypts and haunted places, its undead and the
+		// Corrupted Champion (com.jaymoskingdoms.graveyard; ids stay graveyard:*)
+		new com.jaymoskingdoms.graveyard.fabric.GraveyardFabric().onInitialize();
 		// the Elemental Titans (ported from Celestial Ascent): storm, frost, tide and magma, their sigils, shrine altars, drops, shrine maps and constellations
 		com.jaymoskingdoms.titans.Titans.register();
 		// the trade cities (ported from Celestial Ascent): their bank, market stalls, order boards, relic dealer and Titansmith

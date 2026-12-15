@@ -151,6 +151,10 @@ public final class Tripped {
 			// (kept their feet: the caller's fallback, a slow or nothing, has them)
 			return false;
 		}
+		if (com.jaymospowers.combat.tail.TailPassives.keepsFeet(target, false)) {
+			// (tail balance: the tail kept them up)
+			return false;
+		}
 		down(target, level, ticks, true);
 		return true;
 	}
@@ -164,6 +168,10 @@ public final class Tripped {
 		if (!sweepable(target) || !(target.level() instanceof ServerLevel level)) {
 			return false;
 		}
+		if (com.jaymospowers.combat.tail.TailPassives.keepsFeet(target, true)) {
+			// (tail balance)
+			return false;
+		}
 		down(target, level, ticks, true);
 		return true;
 	}
@@ -175,7 +183,8 @@ public final class Tripped {
 	}
 
 	private static void down(LivingEntity target, ServerLevel level, int ticks, boolean back) {
-		int length = Mth.clamp(ticks, MIN_TICKS, MAX_TICKS);
+		// (tail spring: a tailed fighter pushes off the tail and is up sooner)
+		int length = com.jaymospowers.combat.tail.TailPassives.downFor(target, Mth.clamp(ticks, MIN_TICKS, MAX_TICKS));
 		Trip trip = new Trip(level.getGameTime(), length, back);
 		target.setAttached(TRIP, trip);
 		TRACKED.add(target);

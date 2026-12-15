@@ -1,0 +1,9 @@
+{
+	"message.jaymoskitchen.blood.normal": "Kitchen blood is on: drops, stains, footprints and pools. Change it with /kitchenblood normal, low or off.",
+	"message.jaymoskitchen.blood.low": "Kitchen blood is on the lighter setting: fewer drops and stains, drawn less far. Change it with /kitchenblood normal, low or off.",
+	"message.jaymoskitchen.blood.auto_low": "Kitchen blood is on, drawn lighter while a shader pack or Fast graphics is in use. Change it with /kitchenblood normal, low or off.",
+	"message.jaymoskitchen.blood.off": "Kitchen blood is off. Turn it back on with /kitchenblood normal or low.",
+	"message.jaymoskitchen.blood.gore_off": "Gore is switched off (or streamer safe is on), so Kitchen blood isn't shown.",
+	"message.jaymoskitchen.blood.powers": "Jaymo's Powers is installed, so its own blood is shown and its blood settings apply.",
+	"message.jaymoskitchen.blood.stats": "Kitchen blood: %s stains (%s drawn last frame), %s drops in flight, %s picture sheets, %s sent to the graphics card so far."
+}

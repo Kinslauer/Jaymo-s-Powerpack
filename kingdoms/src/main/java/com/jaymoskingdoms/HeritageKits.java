@@ -333,7 +333,9 @@ public final class HeritageKits {
 		FERAL_SPRINT(30), WEB_SNARE(25), WIND_BURST(25), HOWL(60), POUNCE(15), FOXFIRE(40), SHED_SKIN(60),
 		GRAVE_CHILL(35), UNDYING_HUNGER(40), CONSCRIPT_THE_DEAD(60), SPECTRAL_PHASE(60), SOUL_HARVEST(30),
 		VERDANT_BLOOM(45), MIRROR_SHIFT(20), PHASE_SHIFT(30), SIRENS_CHARM(45), FAERIE_BARGAIN(45),
-		ARCANE_REFLEX(25), MOONLIT_VEIL(40), BLOOD_FRENZY(60), STORM_BREATH(30), ACID_BREATH(30), HORN_CHARGE(25);
+		ARCANE_REFLEX(25), MOONLIT_VEIL(40), BLOOD_FRENZY(60), STORM_BREATH(30), ACID_BREATH(30), HORN_CHARGE(25),
+		// (Cogtail picks) a Cogtail's parts run past their limit for a few seconds, then run hot (Cogtails)
+		OVERCLOCK(45);
 
 		public final int cooldown;
 
@@ -371,7 +373,9 @@ public final class HeritageKits {
 		// (Andy's nanite picks B6, Q3) the Swarm's: an iron ingot pressed in mends them; no food or water, minerals for the swarm (Swarms)
 		IRON_MEND, MINERAL_DIET,
 		FIRE_FRAIL, TRIPLE_FIRE, COLD_IRON, SUN_WEAK, SUN_HOLY, SUN_DECAY, HATES_WATER, COLD_BLOODED, BOUND_TO_WATER, LANDBOUND, HEAVY_WATER,
-		WET_GROUNDED, HALF_HEALING, LESS_HEALING, RAVENOUS, HUNGRY, STORM_SCALES;
+		WET_GROUNDED, HALF_HEALING, LESS_HEALING, RAVENOUS, HUNGRY, STORM_SCALES,
+		// (Cogtail picks) fits parts like a skilled Tinkerer and takes more strain (Cogtails); steel that carries lightning
+		TINKER_HANDS, CONDUCTIVE;
 
 		public final Mod[] mods;
 
@@ -465,6 +469,10 @@ public final class HeritageKits {
 		look(HeritageVariants.Variant.SKELETON, Move.CONSCRIPT_THE_DEAD, Perk.ARCHER, Perk.BRITTLE);
 		look(HeritageVariants.Variant.WRAITH, Move.SPECTRAL_PHASE, Perk.GHOSTLY, Perk.SUN_HOLY);
 		look(HeritageVariants.Variant.REAPER, Move.SOUL_HARVEST, Perk.SOUL_TAKER, Perk.HALF_HEALING);
+		// (Cogtail picks) all three of the Frostborn's Cogtail looks: Overclock, a tinker's hands, conductive steel
+		look(HeritageVariants.Variant.COGTAIL_LIGHT, Move.OVERCLOCK, Perk.TINKER_HANDS, Perk.CONDUCTIVE);
+		look(HeritageVariants.Variant.COGTAIL, Move.OVERCLOCK, Perk.TINKER_HANDS, Perk.CONDUCTIVE);
+		look(HeritageVariants.Variant.COGTAIL_FULL, Move.OVERCLOCK, Perk.TINKER_HANDS, Perk.CONDUCTIVE);
 	}
 
 	/** Static attributes the kits touch (each gets a modifier per operation, set or taken off together). */
@@ -853,6 +861,10 @@ public final class HeritageKits {
 		if (kit.has(Perk.ICE_SCALES) && entity.getTicksFrozen() > 0) {
 			entity.setTicksFrozen(0);
 		}
+		if (kit.has(Perk.CONDUCTIVE) && serverTick % Cogtails.SPARK_EVERY == 0 && entity.isInWaterOrRain()) {
+			// (Cogtail picks) rain on the plates spits sparks
+			Cogtails.spark(entity);
+		}
 		if (kit.has(Perk.POISON_PROOF) || kit.has(Perk.UNDEAD_STOMACH)) {
 			entity.removeEffect(MobEffects.POISON);
 			if (kit.has(Perk.UNDEAD_STOMACH)) {
@@ -1064,6 +1076,10 @@ public final class HeritageKits {
 		}
 		if (kit.has(Perk.STORM_SCALES) && source.is(DamageTypeTags.IS_LIGHTNING)) {
 			amount *= STORM_SCALES_TAKEN;
+		}
+		if (kit.has(Perk.CONDUCTIVE) && source.is(DamageTypeTags.IS_LIGHTNING)) {
+			// (Cogtail picks) steel carries it, wet steel more so
+			amount *= target.isInWaterOrRain() ? Cogtails.WET_LIGHTNING_TAKEN : Cogtails.LIGHTNING_TAKEN;
 		}
 		boolean awake = awake(target);
 		if (kit.has(Perk.COLD_IRON) && ironBlow(source)) {
@@ -1898,6 +1914,9 @@ public final class HeritageKits {
 			}
 			case HORN_CHARGE -> {
 				return HornkinBlood.charge(p, level, now, awakened);
+			}
+			case OVERCLOCK -> {
+				return Cogtails.overclock(p, level, now, longer);
 			}
 			default -> {
 				return false;

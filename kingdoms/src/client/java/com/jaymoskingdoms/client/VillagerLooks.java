@@ -132,7 +132,7 @@ public final class VillagerLooks {
 		// (0.7.262) a Bio-built villager (only ever born to a Bio-built parent) shows the first form
 		int variant = kind == null || kind == HeritageLooks.Kind.BIOBUILT ? 0 : HeritageLooks.variant(entity.getUUID(), kind.skin.length);
 		// (0.7.187) one of the Nether's Flame Avatars: wreathed in fire (not in water)
-		boolean avatar = com.jaymoskingdoms.nether.AvatarCamps.avatar(entity);
+		boolean avatar = com.jaymoskingdoms.nether.AvatarCamps.avatar(entity) || com.jaymoskingdoms.ZFighterFolk.flameAvatar(entity);
 		if (avatar && !entity.isInWater() && !entity.isInvisible()) {
 			state.displayFireAnimation = true;
 		}
@@ -333,7 +333,7 @@ public final class VillagerLooks {
 			}
 			RandomSource random = villager.getRandom();
 			VariantLooks.Style style = VariantLooks.of(villager);
-			if (style != null && !com.jaymoskingdoms.nether.AvatarCamps.avatar(villager)) {
+			if (style != null && !com.jaymoskingdoms.nether.AvatarCamps.avatar(villager) && !com.jaymoskingdoms.ZFighterFolk.flameAvatar(villager)) {
 				// (0.7.214) a variant's own particle
 				if (VariantLooks.particleNow(style, villager, random)) {
 					VariantLooks.particle(level, villager, style, random);
@@ -344,7 +344,8 @@ public final class VillagerLooks {
 				continue;
 			}
 			if (heritage == Heritage.Kind.EMBERBORN) {
-				if (com.jaymoskingdoms.nether.AvatarCamps.avatar(villager) && random.nextInt(3) == 0 && !villager.isInWaterOrRain()) {
+				if ((com.jaymoskingdoms.nether.AvatarCamps.avatar(villager) || com.jaymoskingdoms.ZFighterFolk.flameAvatar(villager)) && random.nextInt(3) == 0
+					&& !villager.isInWaterOrRain()) {
 					// (0.7.187) embers and smoke off an avatar's whole body
 					double x = villager.getX() + (random.nextDouble() - 0.5) * villager.getBbWidth();
 					double y = villager.getY() + random.nextDouble() * villager.getBbHeight();

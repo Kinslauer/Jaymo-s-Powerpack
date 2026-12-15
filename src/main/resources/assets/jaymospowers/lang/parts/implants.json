@@ -4,6 +4,7 @@
   "item.jaymospowers.wrist_mortar": "Wrist Mortar",
   "item.jaymospowers.escapement": "Escapement",
   "item.jaymospowers.tuning_key": "Tuning Key",
+  "item.jaymospowers.tail_graft": "Tail Graft",
   "block.jaymospowers.fitting_chair": "Fitting Chair",
 
   "implant.jaymospowers.slot.eyes": "Eyes",
@@ -28,6 +29,7 @@
   "tooltip.jaymospowers.implant.mortar": "Fires the powder bombs you carry from the wrist.",
   "tooltip.jaymospowers.implant.escapement": "Lets the world's clock run slow for a few breaths.",
   "tooltip.jaymospowers.implant.key": "Winds down a clockwork golem, a gun or an engine.",
+  "tooltip.jaymospowers.implant.tail_graft": "A jointed steel tail on the base of the spine, a spring blade folded in its tip. A tail to fight with: tail moves go in your strings. Cut out, it never grows back.",
   "tooltip.jaymospowers.implant.arm_click": "In combat mode with that hand empty, that hand's click works it: attack for the main hand's arm, use for the other.",
   "tooltip.jaymospowers.implant.slot": "Goes in %s. Strain %s.",
   "tooltip.jaymospowers.implant.finish": "Finish: %s",
@@ -53,6 +55,7 @@
   "message.jaymospowers.implant.taken_from_body": "Your %s was cut from the body you left behind.",
   "message.jaymospowers.implant.hold_still": "%s has to hold still: lying down, crouched or sat.",
   "message.jaymospowers.implant.unskilled": "Only a Tinkerer with the Implant perk, or a smith, can fit that.",
+  "message.jaymospowers.implant.reactor_tinkerer": "A smith won't touch a reactor. The Mad Tinkerer will, or a Tinkerer with the Implant perk.",
   "message.jaymospowers.implant.fitted": "The %s is fitted to your %s.",
   "message.jaymospowers.implant.no_metal": "You need %s to refinish it.",
   "message.jaymospowers.implant.poor": "That costs %s.",

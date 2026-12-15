@@ -1,6 +1,7 @@
 package com.jaymospowers.client.freerun.moves;
 
 import com.jaymospowers.freerun.moves.Breach;
+import com.jaymospowers.freerun.moves.BulletJump;
 import com.jaymospowers.freerun.moves.Leap;
 import com.jaymospowers.freerun.moves.LongJump;
 import com.jaymospowers.freerun.moves.RunMoves;
@@ -26,6 +27,8 @@ import org.jspecify.annotations.Nullable;
  * <li>Breach leap: out of the water head first, the water's clean dive ({@code DivePose}) tipped along the leap.</li>
  * <li>Sky dive: laid out flat, belly to the ground, arms and legs spread wide, head up to see where it's going.</li>
  * <li>Leap into prone: the body is already lying flat (the crawl's pose, set the moment of the dive); the arms reach out ahead, the legs trail together.</li>
+ * <li>Bullet jump: a dart tipped along the launch, arms swept back flat to the sides, legs trailing together, the knees
+ * tucking as it comes down.</li>
  * </ul>
  * Laid over the model after the fall's own flailing ({@code FreefallPose}) and before any power's pose, which wins.
  */
@@ -39,13 +42,15 @@ public final class RunMovesPose {
 	static final float LONG_LEAN = 15.0F;
 	/** The breach leap's tip forward from upright (degrees): 90 plus the look's pitch (negative looking up), kept between these. */
 	static final float BREACH_TIP_MIN = 25.0F, BREACH_TIP_MAX = 80.0F;
+	/** The bullet jump's tip forward from upright, as the breach's (degrees), and how far it turns about its length over the jump. */
+	static final float BULLET_TIP_MIN = 20.0F, BULLET_TIP_MAX = 85.0F, BULLET_SPIN = 40.0F;
 	/** The sky dive's tilt (degrees: 90 is flat) and how fast it eases in (share a tick). */
 	static final float SKY_TILT = 82.0F, SKY_EASE = 0.15F;
 	// ================================================================================================================
 
 	public static final int SKY = 100;
 	/** (Track 5) The knees and elbows: the long jump's tuck at its height, the safety tap's landing, the sky dive's arch (radians). */
-	static final float LONG_JUMP_KNEE = 1.3F, SAFETY_KNEE = 1.1F, SKY_KNEE = 0.5F, SKY_ELBOW = 0.6F;
+	static final float LONG_JUMP_KNEE = 1.3F, SAFETY_KNEE = 1.1F, SKY_KNEE = 0.5F, SKY_ELBOW = 0.6F, BULLET_KNEE = 0.9F;
 
 	/** {@code kind}: {@link RunMoves#LONG_JUMP}, {@link RunMoves#SAFETY_TAP} or {@link #SKY}; {@code e}: how far in (0-1). */
 	public record Move(int kind, float age, float time, float e) {
@@ -77,8 +82,8 @@ public final class RunMovesPose {
 		float age = (float)(player.level().getGameTime() - pose[1]) + partialTicks;
 		int kind = (int)pose[0];
 		int length = kind == RunMoves.LONG_JUMP ? LongJump.POSE_TICKS : kind == RunMoves.SAFETY_TAP ? SAFETY_TICKS : kind == RunMoves.BREACH ? Breach.POSE_TICKS
-			: kind == RunMoves.LEAP ? Leap.POSE_TICKS : 0;
-		if (age < 0.0F || age >= length || kind == RunMoves.LEAP && player.onGround() && age > 2.0F) {
+			: kind == RunMoves.LEAP ? Leap.POSE_TICKS : kind == RunMoves.BULLET_JUMP ? BulletJump.POSE_TICKS : 0;
+		if (age < 0.0F || age >= length || (kind == RunMoves.LEAP || kind == RunMoves.BULLET_JUMP) && player.onGround() && age > 2.0F) {
 			return null;
 		}
 		if (kind == RunMoves.LEAP) {
@@ -125,6 +130,14 @@ public final class RunMovesPose {
 				poseStack.rotateDegrees(Axis.XP, -LONG_LEAN * m.e());
 				poseStack.translate(0.0F, -middle, 0.0F);
 			}
+			case RunMoves.BULLET_JUMP -> {
+				// along the launch, as the breach is along its leap, with a quarter turn about its length that eases out
+				float share = Mth.clamp(m.age() / BulletJump.POSE_TICKS, 0.0F, 1.0F);
+				poseStack.translate(0.0F, middle, 0.0F);
+				poseStack.rotateDegrees(Axis.XP, -Mth.clamp(90.0F + state.xRot, BULLET_TIP_MIN, BULLET_TIP_MAX) * m.e());
+				poseStack.rotateDegrees(Axis.YP, BULLET_SPIN * Mth.sin(share * Mth.HALF_PI) * m.e());
+				poseStack.translate(0.0F, -middle, 0.0F);
+			}
 			default -> {
 			}
 		}
@@ -166,6 +179,14 @@ public final class RunMovesPose {
 				set(h.rightLeg, 0.1F, 0.0F, 0.03F, e);
 				set(h.leftLeg, 0.1F, 0.0F, -0.03F, e);
 			}
+			case RunMoves.BULLET_JUMP -> {
+				// a dart: arms swept back flat along the sides, legs together trailing, head up along the flight
+				set(h.rightArm, 0.55F, 0.0F, 0.35F, e);
+				set(h.leftArm, 0.55F, 0.0F, -0.35F, e);
+				set(h.rightLeg, 0.2F, 0.0F, 0.02F, e);
+				set(h.leftLeg, 0.2F, 0.0F, -0.02F, e);
+				h.head.xRot = Mth.lerp(e, h.head.xRot, -0.9F);
+			}
 			case RunMoves.LONG_JUMP -> {
 				// the arms wheel up and over and back down; the legs come up together to reach for the far side
 				float share = Mth.clamp(m.age() / LongJump.POSE_TICKS, 0.0F, 1.0F);
@@ -200,6 +221,8 @@ public final class RunMovesPose {
 		switch (m.kind()) {
 			case RunMoves.LONG_JUMP -> knee = LONG_JUMP_KNEE * Mth.sin(Mth.clamp(m.age() / LongJump.POSE_TICKS, 0.0F, 1.0F) * Mth.PI) * m.e();
 			case RunMoves.SAFETY_TAP -> knee = SAFETY_KNEE * m.e();
+			// straight in the dart, tucking over its last half to land on
+			case RunMoves.BULLET_JUMP -> knee = BULLET_KNEE * Mth.clamp(m.age() / BulletJump.POSE_TICKS * 2.0F - 1.0F, 0.0F, 1.0F) * m.e();
 			case SKY -> {
 				knee = SKY_KNEE * m.e();
 				elbow = SKY_ELBOW * m.e();

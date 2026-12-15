@@ -1,0 +1,40 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "jaymoskingdoms:orange_scarlet_bud",
+        "weight": 1
+      },
+      {
+        "data": "jaymoskingdoms:purple_scarlet_bud",
+        "weight": 1
+      },
+      {
+        "data": "jaymoskingdoms:red_scarlet_bud",
+        "weight": 1
+      },
+      {
+        "data": "jaymoskingdoms:scarlet_grass",
+        "weight": 1
+      },
+      {
+        "data": "jaymoskingdoms:mauve_fern",
+        "weight": 1
+      },
+      {
+        "data": "jaymoskingdoms:whisperbloom",
+        "weight": 1
+      },
+      {
+        "data": "jaymoskingdoms:withered_starlight_flower",
+        "weight": 1
+      },
+      {
+        "data": "jaymoskingdoms:aureate_flower",
+        "weight": 1
+      }
+    ]
+  }
+}

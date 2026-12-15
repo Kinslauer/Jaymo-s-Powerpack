@@ -1,0 +1,37 @@
+{
+  "parent": "minecraft:end/kill_dragon",
+  "display": {
+    "icon": {
+      "id": "jaymoskingdoms:obsidian_heart"
+    },
+    "title": {
+      "translate": "advancements.jaymoskingdoms.bomd.obsidilith_defeat.title"
+    },
+    "description": {
+      "translate": "advancements.jaymoskingdoms.bomd.obsidilith_defeat.description"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "predicate": {
+            "minecraft:entity_type": "jaymoskingdoms:obsidilith"
+          },
+          "entity": "this"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "killed"
+    ]
+  ]
+}

@@ -760,6 +760,9 @@ public final class Boxing {
 			state.step++;
 		}
 		state.last = punch;
+		// (the Within: the punch thrown, among the style's moves or the strong attacks, combat.moves.MoveData)
+		com.jaymospowers.combat.moves.MoveData.thrownId(boxer, strong != null ? "boxing_strong" : style == null ? "" : "boxing_" + style.id,
+			"Boxing.Punch." + punch.name());
 		boxer.setAttached(LOOK, (gassed ? GASSED : tiring(boxer) ? TIRING : FRESH) | punch.ordinal() + 1 << LOOK_PUNCH_SHIFT | (state.shown++ & 0xFF) << LOOK_COUNT_SHIFT
 			| Mth.clamp(windup, 1, 31) << LOOK_WINDUP_SHIFT);
 		state.lastPunch = now;

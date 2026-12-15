@@ -25129,3 +25129,350 @@ Built in CI; not played.
 - **Heritage wheel** (Andy's picks, 2026-12-13): Jaymo's Powers' ] wheel has a Heritage slice, and the tiles come from here (`HeritageWheel`, `client.HeritageWheelClient`). Each player sees only their own: the blood's or look's kit ability, Earth Search (Stoneborn), the vines (Sylvan), the stretching grab (Verdant, Rubber-folk), regrowing a lost limb (an awakened Verdant missing one), rise and crash (Emberborn fire users), Healing Ward and Alight (Divine-born, and those who stayed at the Judge), the tail (Warrior-born), Absorb and Bud copies (Bio-built, budding in the last form) and Swallow (Rubber-folk). A tile does what the key does, without Sneak or Sprint. The server sends the tiles and their waits when the wheel opens, after a tile is used, and when they change.
 - **Frostbind, Thunderclap and Sunflare** are the heritage key's now, not left-mouse holds (Andy: "Frostbind laser should no longer be on left click hold, only bindable and otherwise. Same with thunderclap and sunflare"): `HeritageKits.press` sends Frostbind to the ice prison and the other two to Powers. The kit card says "heritage key" for them, and their words say so.
 - Not built or played here: the PR checks compile it.
+
+## 0.20.34 (2026-12-13): drag netted - someone caught in a net can be dragged (#3383)
+
+- (Andy, 2026-12-13) Anyone in a rope net, or held by webs or roots, standing or not, can be dragged with a tap of right-click and an empty hand (Powers' `Carry.NETTED_CHECKS`, added by `Nets` through `PowersCompat.nettedCheck`). A client knows a rope net by its synced mark.
+
+## 0.20.35 (2026-12-14): lasso rope and captive chains hang like Connectible Chains (#3391)
+
+- **Lasso rope** (and every rope drawn with it: captives led on a rope, ropes tied off on a post): one unbroken tube, smoothed through the rope's physics points, its rings carried along so there are no seams or twists where it bends, and its twist painted at one length all along instead of stretched over each piece. Each point is lit by where it is, so a rope running from a lit room into the dark darkens along it (it used to take the light at its tip for the whole rope) (Andy's pick of Connectible Chains, LGPLv3, its idea only, our own code; `ShackleTether#rope`, `LassoRope`).
+- **Captive chains and tether ropes**: hang as a real chain does (a catenary, `Catenary`), falling away from the neck and coming in low to the stake, with the same slack as before (slack close in, near taut at the chain's reach). The chain's links are now spaced evenly along it (they stretched where it sagged) and each link's turn is carried on from the last, so none flips over as the chain bends (`ShackleTether#chain`).
+- Built by the PR checks only; not played. Costs: the lasso rope draws three times the pieces it did (16 points smoothed to 46, six sides each) and looks up light at 16 points a frame per lasso in view.
+
+## 0.20.36 (2026-12-14): Raised shields held square before the face (#3396)
+
+- **Shield guards** (Andy, 2026-12-13: the shield clipped through the head in the guard positions): the shield stances' middle and high raised-shield clips (`fiery_<weapon>_shield_{base,move}_guard` and `_guard_high`) are made again from `tools/gen_weapon_stances.py`, the shield turned to face the front as vanilla's block holds it, clear of the head (Powers' note "Bones stay inside the body; raised shields held square before the face" has the details). Not played.
+
+## 0.20.37 (2026-12-14): a lighter night sky and glow check, from Andy's spark profile (#3399)
+
+- **The night sky costs less to draw** (Andy's spark profile of 2026-12-14: its render was the heaviest of the pack's own code). It worked out every star's place from scratch each frame, all 8,870 of them, then again for each constellation line. Now the sidereal time is worked out once a frame, each star's declination sine and cosine once for the catalog, and the lines reuse the stars' places. The same stars in the same places, to the last bit.
+- **Deepsense and Bloodscent cost less** with many creatures about. The game asks every creature it draws whether it glows, and each time we looked up your heritage, kit and skills. Now your side of it is worked out once a tick; what glows is the same.
+- Classes: astronomy/SkyMath (directions, direction by index), astronomy/SkyClient, DeepSense (gates).
+- Built by the PR checks only; not played.
+
+## 0.20.38 (2026-12-14): Hearthstead ruins sit in the ground, not on a raised slab (#3402)
+
+- **Hearthstead's ruined houses** (all 57: three houses in each of its 19 styles) no longer stand on a grass slab two
+  or three blocks above the land with their stone foundation showing underneath. The foundation is in the earth, the
+  yard's grass is the ground, and the land round the ruin is smoothed to the yard. Andy, 2026-12-13: "this platform is
+  raised above the ground, it should be embedded."
+- Why: each ruin is drawn with three layers of foundation under its yard, but the game took its bottom layer as its
+  ground. `Hearthstead#groundLevelDelta` gives the ruins' real ground (4 up), and `PoolElementGroundMixin` hands it to the
+  game, which uses that one number both to set the ruin's height and to level the land to it. Hearthstead's villages,
+  towns and hamlets were already flush (their houses hang off streets) and are untouched. No Hearthstead file is changed.
+- Only ruins in land not made yet change; ones already in the world stay as they are.
+- Built; not played.
+
+## 0.20.39 (2026-12-14): The Returning Knight, his Remnants and Dark Sorcerers (from Soulslike Weaponry) (#3412)
+
+- **The Returning Knight**: an eight-block knight in armour with a great mace (500 health, armour 15, fire can't hurt him, healing harms him). Brought out of his egg, he climbs from the ground in soul smoke.
+- **His fight**: Mace of Spades sweeps where his foe stood (20) and then crushes where they stand now (25, throws them up); Obliterate brings the mace down on his foe for 60, and whoever dies under it rises as a Remnant (two below half his health); Blinding Reflection flashes in a close foe's eyes (10, blinds and slows them); Rupture rings twice on the ground and then bursts under everyone within 18 blocks (30, throws them high). He opens with a summons and calls up 2 to 4 Remnants and 1 or 2 Dark Sorcerers round him, slowing his foe, whenever none of his sorcerers still lives. Below half his health he stands unbreakable once, then moves quicker and takes much less from each blow (more so with three or more foes on him). Shots can't hurt him, and arrows that come near him turn back.
+- **Remnants**: see-through ghost warriors (20 health, healing harms them) that fight for him; one in ten carries a shield.
+- **Dark Sorcerers**: robed healers (10 health) who beam their life into the knight from up to 12 blocks, half a heart a tick and more for each foe on him, so kill them first. With no knight near, they beam their foe instead.
+- He is a boss to the pack: his bar shows to those fighting him, he has posture and legendary resistances, his intro film plays, and he counts as a great foe for the world tiers. Struck while boxed in, he breaks the blocks round him (mob griefing on).
+- Not yet: the Cathedral of Resurrection where he and the sorcerers live and the Old Moon Altar that calls him (next), his drops (Nightfall and the Lord Soul), and the Remnants' soul ingot armour and see-through weapons, which come with Soulslike's weapons in Powers. Until then he comes only from his egg and drops experience only. His Obliterate counts as an ordinary blow in the death message.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/ReturningKnight`, `ReturningKnightGoal`, `Remnant`, `DarkSorcerer`; files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.40 (2026-12-14): The Cathedral of Resurrection and the Old Moon Altar (from Soulslike Weaponry) (#3412)
+
+- **The Cathedral of Resurrection**: a great ruined deepslate cathedral that now stands on windswept hills. Dark Sorcerers haunt the whole of it, one to four at a time, on any difficulty but peaceful. Its eight chests hold the old mod's loot: gold, iron, chainmail, golden apples (a rare enchanted one), enchanted books, a Stal disc, name tags and Lost Souls. Its lectern still holds the scholars' notes.
+- **The Old Moon Altar** at its heart: use a Lost Soul on it and the Returning Knight climbs out of it in soul smoke, facing you; the altar is spent in the calling. Soul fire burns in a ring and a pentagram round it, and candle flames on its corners.
+- **Soulfire Lamps**: lit lamps light the halls (light 15). Use a lit lamp to take its Lost Soul out (it goes dark); use a Lost Soul on a dark one to light it again.
+- **Lost Soul**: a rare soul with the old mod's lore lines. It calls the knight; later it will be a weapon metal in Powers.
+- **Its stone**: Block of Moonstone (amethyst-like), Soulfire Stain Block (a cyan, flickering magma that burns like magma and lets only fire-proof mobs spawn on it) and Deepslate Verglas Ore (needs an iron pickaxe; drops itself and no experience until Powers brings verglas).
+- Not yet: the Old Champion's call at the altar (the Draugr greatsword, with Powers' weapons), and the knight's drops.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/OldMoonAltarBlock`, `SoulLampBlock`, the new blocks and the Lost Soul in `Souls`; the structure, its chest tables and the files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.41 (2026-12-14): The Day Stalker (from Soulslike Weaponry) (#3412)
+
+- **The Day Stalker**: a burning knight boss (600 health, yellow bar) with his own moves from the old mod. By day, and in his second phase, he's empowered: quicker, tougher, and his blows and blades set you alight. Shots harm him less while he's empowered on the ground, and below half health a shot makes the air round the shooter burst into flame.
+- **His moves**: Air Combustion, Decimate, Dawnbreaker, Chaos Storm (a field of flame pillars), Flamethrower, Sunfire Rush (sunlight blades), Conflagration (a volley of fireballs), Blaze Barrage, Flames Edge (a ring of flame that bursts) and Flames Reach (a pull and a slam).
+- **His second phase**: when his twin falls, or straight away while he has none, he stands, heals to full and bursts with light, then fights in chains with five more moves: Radiance, Warmth (calls four Warmths that shoot fireballs and strengthen nearby monsters), Overheat (nine lines of pillars), Inferno (a leap and two blasts) and Sky High (up into the sky and down in rings of pillars). In this phase Chaos Storm's pillars leave molten metal that burns and wears down a raised shield, and Conflagration is one sun that swells over him and then falls on you.
+- **Warmth**: a floating ember monster with its own spawn egg; it burns out after a minute and hates water.
+- Spawn eggs for the Day Stalker and the Warmth. He counts as a boss for posture, legendary resistances, rematches and intro films, and his death takes longer in his second phase.
+- Not yet: his twin the Night Prowler and their shared summons (the next PR; till then a lone Day Stalker goes straight into his second phase), and his drops (with Powers' weapons). The soulfire stain from the cathedral PR keeps its light but lost its glowing face, which 26.3 has no hook for.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/DayStalker`, `DayStalkerGoal`, `Warmth`, `FlamePillar`, `AirCombustion`, `MoltenMetal`, `SunFireball`, `Eruption`, `Twin`, the sunlight blades in `Moonlight`, and the files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.42 (2026-12-14): The Night Prowler (from Soulslike Weaponry) (#3412)
+
+- **The Night Prowler**: the Day Stalker's twin, a winged reaper boss (500 health, purple bar) with her own moves from the old mod. By night, and in her second phase, she's empowered: her blows slow you, she heals by what she slays, she sometimes slips away from a blow with a blink, and below half health shots heal her instead of hurting her.
+- **Her moves**: Trinity (up into the sky, handing the ground to her twin), Reaping Slash, Night's Embrace (calls Familiar Ghosts, or Forlorn in her second phase), Ripple Fang (rings of fangs), Blade's Reach (a line of edges from the ground), Soul Reaper (skulls and moonlight blades), Diminishing Light, Darkness Rise (blackflame bursts round her), Engulf (a blinding fog), Blackflame Snake (homing flames that carry you up and explode) and Deathbringer's Grasp.
+- **Her second phase**: when her twin falls, or straight away while she has none, she rises, heals and bursts, then adds Eclipse (a storm of night skulls; each foe that dies to it heals her) and Lunar Displacement (a blink behind you).
+- **The twins together**: they take turns in the air and on the ground and spare each other's blows. When one dies the other mourns and goes into its second phase.
+- **Familiar Ghost and Forlorn**: see-through and plain reaper men with their own spawn eggs, fighting on her side.
+- **Chaos Orb**: throw it into the sky and after five seconds it calls both twins, flying. For now it's in the creative spawn-egg tab only.
+- Spawn eggs for the Night Prowler, the Familiar Ghost and the Forlorn. She counts as a boss for posture, legendary resistances, rematches and intro films. Her explosions follow the mob griefing rule.
+- Not yet: the Chaos Orb's recipe and the twins' drops (they wait on Powers' weapons and their new names), the Decay effect her moves gave in the old mod (it belongs to Powers), and the eclipse's portal, which is particles here.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/NightProwler`, `NightProwlerGoal`, `SoulReaperGhost`, `Forlorn`, `NightsEdge`, `BlackflameExplosion`, `NightWave`, `Fog`, `BlackflameSnake`, `NightSkull`, `DeathSpiral`, `ChaosOrb`, `Spots`, and the files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.43 (2026-12-14): The Monarch of Chaos (from Soulslike Weaponry) (#3412)
+
+- **The Monarch of Chaos**: a staff-wielding sorcerer boss (450 health, purple bar) with his own moves from the old mod. Lightning and wither damage don't touch him, and his rests between moves shorten as he weakens and as more foes crowd him. He hunts the Decaying King too.
+- **His moves**: a blink up to 32 blocks away in a swirl of portal light (with nowhere to land, a blast that throws back everyone round him), a four-blow staff chain where you stood (two sweeps, a thrust and a crushing blow), three widening rings of lightning, a stream of chaos skulls, and a barrage of shots, either all of one kind aimed at you (shulker bullets, bottles o' enchanting, fireballs, snowballs or spectral arrows) or a mix of anything (arrows, tridents, dragon and ghast fireballs, wither skulls, llama spit, eggs, shadow orbs, moonlight blades). Arrows and tridents from it can't be picked up.
+- **Chaos skulls**: wither skulls that hit for anywhere from 1 to 30, sometimes give you a random effect for a few seconds, and where they land call one to five random things: wither skeletons in netherite (that drops nothing), lightning, a random hostile or passive mob, or an explosion (it follows the mob griefing rule).
+- **Calling him**: the Wither now drops a Shard of Uncertainty. Use it on a Blackstone Pedestal (two moonstone blocks over ender pearls and obsidian, on polished blackstone bricks) and he rises above it. The pedestal stays, so each shard calls him again.
+- A spawn egg for him. He counts as a boss for posture, legendary resistances, rematches and intro films.
+- Not yet: the withering ground his steps leave and the Decay effect (their own PR, and Decay belongs to Powers), his drops (the weapon waits on Powers and its new name), the Decaying King's call at the pedestal (the demon heart comes with Powers; its tag is there and empty), and the Big Chungus outcome of the skulls, which was left out as picked.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/ChaosMonarch`, `ChaosMonarchGoal`, `ChaosSkull`, `BlackstonePedestalBlock`, and the files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.44 (2026-12-14): Withered ground round the Monarch of Chaos (from Soulslike Weaponry) (#3412)
+
+- **Withered ground**: the grass and dirt round the Monarch of Chaos wither as he walks, and so do the plants on them: grass, ferns and berry bushes wither, small flowers become hydrangeas and tall flowers become oleanders. It only happens with mob griefing on.
+- **It heals**: in the light, withered ground ages through four looks and turns back into grass or dirt, healing from its edges in, and its plants turn back with it (a hydrangea or oleander into a random vanilla flower). While he stands near, it stays fresh.
+- **It wears your armour**: standing on withered ground or in a hydrangea or oleander wears down your worn armour, as the old mod's Decay did (the effect itself comes with Powers).
+- All nine withered blocks have items in the Natural Blocks tab. Withered dirt and grass are dirt for planting and dig with a shovel; withered grass drops withered dirt without silk touch.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/Withering`, `WitheredGroundBlock`, `WitheredSmallPlantBlock`, `WitheredTallPlantBlock`, and the files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.45 (2026-12-14): The Fallen Icon (from Soulslike Weaponry) (#3412)
+
+- **The Fallen Icon**: an eight-block knight with a mace and a moonlit heart (550 health, armour 20, fire and poison can't hurt him). The Old Moon Altar calls him with Essence of Eventide; brought out of his egg, he climbs from the ground in soul smoke. He is the last and hardest of the Soulslike bosses.
+- **His first phase**: Mace of Spades sweeps where his foe stood (20) and then crushes where they stand (25, throws them up); Obliterate brings the mace down for 50; Rupture rings twice on the ground and then bursts under everyone within 12 blocks (35); he raises 3 to 5 Remnants in netherite round him and slows his foe; Blinding Light flashes round him (20, blinds and slows); and now and then he stands Unbreakable, slowing, weakening and sickening everyone within 20 blocks. Shots never hurt him: he swallows each, three times over, and whoever dies undead under his smashes rises a Remnant.
+- **The Harbinger of Moonlight**: struck down, he rises again whole as the Harbinger, with a greatsword of moonlight and no rest between moves. Sword of Light sends four waves of moonlight, smashes and sends a line of holy moonlight pillars; Moonfall smashes and sends seven lines; Moonveil leaps and blasts everyone round him twice (50, hurls them away); Thrust stabs (40, slows and saps), smashes, swipes and flashes; the Core Beam pours from his heart onto where his foe stood, blasting the ground and climbing (20 and fire each blast); a scatter of pillars bursts all round him; a heavy swing sends one wave eight blocks wide (40); Blinding Light also throws a ring of moonlight blades; and Unbreakable throws the shots he swallowed back down on his foe from above.
+- He is a boss to the pack: his bar shows to those fighting him (blue once he is the Harbinger), he has posture and legendary resistances, his intro film plays, and he counts as a great foe for the world tiers.
+- Not yet: Essence of Eventide itself and his drops (the Moonlight Greatsword, the white Lord Soul, Essence of Luminescence and Moonstone) come with Soulslike's items in Powers; until then he comes only from his egg and drops experience only. His boss music, his dying light and the Thrust's healing block are left out, and his beam and smashes count as ordinary blows in the death message.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/FallenIcon`, `FallenIconGoal`, `Moonveil`, `MoonlightPillar`, `AbsorbedShots`, the altar's call in `OldMoonAltarBlock`, and the files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.46 (2026-12-14): The Rime Giant and the Rime Spectre (from Soulslike Weaponry) (#3412)
+
+- **The Rime Giant** (Soulslike's Frost Giant, renamed beside Kingdoms' own frost giant): a see-through giant of ice (50 health, armour 8). It lumbers at you and brings both fists down on the ground, striking everyone round it (14) and chilling whoever it hits. Fire hurts it twice over and frost not at all; when it dies it stands a moment, then shatters in a burst of ice that hurts and chills those beside it. Drops 1 to 4 ice.
+- **The Rime Spectre**: a see-through ghost of frost (10 health) that drifts through walls and the ground and chills everyone within six blocks of it. Now and then it hangs still and breathes a beam of frost at you that chills hard and nicks all along it, then drifts about near you till it can breathe again. Only magic hurts it in full; any other blow does a tenth. Drops 1 to 4 blue ice.
+- Their chill is frost creeping over you as in powder snow, slowing you while it lasts.
+- Not yet: the old mod has them come only from Frostmourne, a Powers weapon, as the wielder's tame allies; here they are hostile and come from their eggs until Powers calls them up. The Rime Giant's soul ingots and the old mod's Freezing effect come with Powers too.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/RimeGiant`, `RimeSpectre`, `Frost`, and the files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.47 (2026-12-14): The Invading Forlorn and the Soulmass (from Soulslike Weaponry) (#3412)
+
+- **The Invading Forlorn**: a lone Forlorn (30 health, a netherite hoe or an iron sword) that walks the Nether, now and then one at a time, between heights 40 and 100 (never on the forests' wart and stems, shroomlights or basalt). It glows red through walls and hunts players from as far as 250 blocks off. Fire can't hurt it, but lava eats at it all the same.
+- **The Soulmass**: a hulking cage of bone and claws (75 health, armour 10) that stands its ground and works on you from where it is. It claps up rings of fangs round it when you're close and a line of fangs out to you when you're not; now and then it drinks your life down a beam of souls, healing as it hits; and when none of its last are left, it smashes the ground and raises four Familiar Ghosts round it. Dying, it gives itself up: a few seconds later it bursts, and the monsters within 16 blocks of it are slowed, weakened and hurt.
+- The Soulmass drops 2 to 5 Lost Souls (one more a level of Looting) when a player kills it.
+- Not yet: the old mod has the Soulmass come from the Soul Reaper, a Powers weapon, as the wielder's tame ally (sitting, following, healed with Lost Souls); here it is hostile and comes from its egg until Powers calls it up.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): `soulslike/EvilForlorn`, `Soulmass`, and the files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.48 (2026-12-14): The Corrupt Altar and the moonstone and verglas ores (from Soulslike Weaponry) (#3412)
+
+- **The Corrupt Altar**: a ruined court of quartz, diorite and calcite with deepslate tiles and cracked infused blackstone, candles burning and four skulls watching, round an Old Moon Altar, on the plains and savannas. Use a Lost Soul on its altar to call the Returning Knight, as at the cathedral.
+- **Moonstone Ore** and **Deepslate Moonstone Ore**: glowing, shimmering veins deep under the Overworld (up to height 16), four veins a chunk.
+- **Verglas Ore**: small veins all through the Overworld's stone, as the old mod has them (its deepslate kind was already here from the cathedral).
+- All three need an iron pickaxe. Not yet: moonstone and verglas are Powers weapon metals, so till they come the ores drop themselves and give no experience.
+- The old mod built the Corrupt Altar but never placed it in the world; here it has a structure set of its own.
+- Ported from Marium's Soulslike Weaponry by MariumBacchus (CC0; licenses/soulslike-weaponry/NOTICE): the ores in `soulslike/Souls`, and the structure, ore features and files written by `kingdoms/tools/gen_soulslike.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.49 (2026-12-14): Bosses of Mass Destruction groundwork: the shared boss body, timed moves and sounds (#3416)
+
+- Groundwork for porting Bosses of Mass Destruction's four bosses (the Night Lich, the Obsidilith, the Nether Gauntlet and the Void Blossom). Nothing new shows in game yet: the bosses come in the next changes.
+- Their sounds are in (each with a subtitle), and a new kind of blow that goes through a raised shield.
+- Each of these bosses will be a boss to the pack: its bar shows to those fighting it, with posture, rematches and boss intros like the rest.
+- Ported from Bosses of Mass Destruction by miyo6032 (LGPL-3.0; licenses/bosses-of-mass-destruction/LICENSE and NOTICE): `bomd/Bomd`, `BomdBoss`, `Events`, `BomdMath`, `MoveHistory`, `BomdSounds`; files written by `kingdoms/tools/gen_bomd.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.50 (2026-12-14): The Night Lich: a flying boss atop a frozen tower in the cold lands (#3416)
+
+- In the snowy lands a stone tower now and then stands among the ice: skeleton spawners on its floors, chests of old loot, and four chiseled stone altars on its top floor.
+- Slaying undead (zombies, skeletons, phantoms, strays and their kin) now and then drops a Soul Star: one in every fifty you've slain. Thrown, it flies toward the nearest tower like an eye of ender.
+- Set a soul star on each of the four altars and the Night Lich comes: a flying boss that keeps its distance, throws comets that burst where they land, volleys of slowing frost missiles, and phantoms called up out of runes, and teleports away when you get close. At three quarters, half and a quarter of its health it rages.
+- While it lives, the night doesn't end. Its phantoms die with it, and it drops Ancient Anima, diamonds, bones and enchanted books. Slaying it gives the "Night Vanquisher" advancement.
+- Ported from Bosses of Mass Destruction by miyo6032 (LGPL-3.0; licenses/bosses-of-mass-destruction): `bomd/NightLich`, `Lich`, `Flight`, `LichMissile`, `Comet`, `SoulStarEye`, `SoulStarItem`, `LichAltarBlock`, `client/bomd/BomdClient`; files written by `kingdoms/tools/gen_bomd.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.51 (2026-12-14): The Obsidilith: a living obelisk in an arena on the End's islands (#3416)
+
+- Out on the End's islands an arena of purpur and obsidian now and then floats, with an Obsidian Altar at its heart. Set an eye of ender in the altar and five seconds later the Obsidilith stands in its place.
+- It never moves but to fall. It bursts the ground all round itself, sends rings of fire running out toward you, raises frost spikes where you're running to, and leaps high over you to drop like an anvil. Its blows go through shields.
+- At three quarters, half and a quarter of its health it raises four obsidian pillars crowned with runes: while any rune stands within 64 blocks nothing hurts it, so break them (a diamond pickaxe will do).
+- Dying, it builds a pillar of obsidian with a shulker box of loot on top: an Obsidian Heart, End City treasure, purpur and obsidian. Slaying it gives the "Obsidian Obliterator" advancement.
+- New: the Staff of Suppression (Ancient Anima over an Obsidian Heart over obsidian), three blocks tall: no mob spawns of itself within 64 blocks of it.
+- Ported from Bosses of Mass Destruction by miyo6032 (LGPL-3.0; licenses/bosses-of-mass-destruction): `bomd/Obsidilith`, `EndArena`, `ObsidilithRuneBlock`, `ObsidilithFrameBlock`, `MobWardBlock`; the spawn check in `mixin/NaturalSpawnerMixin`; files written by `kingdoms/tools/gen_bomd.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.52 (2026-12-14): The Nether Gauntlet: a giant iron hand sealed in a blackstone shrine under the Nether (#3416)
+
+- Deep in the Nether, now and then, a great arena of blackstone lies buried, with a sealed shrine at its heart crowned by a cross of Ancient Carved Blackstone. Break one of the outer four stones and the Nether Gauntlet rises out of the middle as the shrine crumbles.
+- It hangs still until something strikes it, then flies at you. It punches (a fist flung at you that bursts on whatever it slams into), burns a laser out of the eye in its palm that cuts through blocks, swirls into a charged punch that blasts and sets fires, and below half its health casts a darkness that blinds every player near.
+- Its iron turns blows aside: only the eye in its palm takes harm, so face it, or blast it from the front. With its fist closed the eye is shut away.
+- Dying, it bursts, leaving veins of netherrack ending in ancient debris and a chest with a Blazing Eye. Slaying it gives the "Through the Gauntlet" advancement.
+- New: the Blast Amplifier (obsidian round a Blazing Eye over an Obsidian Heart), two blocks tall, makes every blast within 64 blocks 30% stronger; the Table of Elevation (Ancient Anima, gold and a Blazing Eye over obsidian) lets players fly as in creative in a seven-block-wide column over and under it.
+- Ported from Bosses of Mass Destruction by miyo6032 (LGPL-3.0; licenses/bosses-of-mass-destruction): `bomd/NetherGauntlet`, `NetherArena`, `GauntletBlackstoneBlock`, `BlastAmplifierBlock`, `TableOfElevationBlock`, `mixin/bomd/BlastAmplifierMixin`; files written by `kingdoms/tools/gen_bomd.py`.
+- Built by the PR checks only; not played.
+
+## 0.20.53 (2026-12-14): Eternal Starlight, part 1: the Starlight dimension and its portal (#3415)
+
+- **The Starlight**: a new dimension under a night that never ends. Grimstone hills over voidstone, nightfall grass and dirt, and the Starlight Forest of purple lunar trees.
+- **The way in**: build an upright diamond of Chiseled Voidstone (2 to 10 blocks from the middle to each tip, inside empty) and use the **Orb of Prophecy** on it to light a Starlight Portal. Stand in it for four seconds. Coming back, you step out of the nearest portal, or a new small one is built near the ground. The orb is crafted from glass and Blue Starlight Crystal Shards (the shards' own sources come in a later part).
+- **Blocks**: grimstone and cobbled grimstone, voidstone, cobbled and chiseled voidstone, nightfall dirt and grass, lunar logs, wood, stripped logs and wood, planks, leaves and saplings. Lunar logs strip with an axe; lunar wood burns.
+- Ported from Eternal Starlight by LeoMinecraftModding (MIT, licence in `licenses/eternal-starlight/`): `starlight.Starlight`, `StarlightPortalBlock`, `StarlightGate`, `OrbOfProphecyItem`, `NightfallGrassBlock`, `StarlightSaplingBlock`, `client.starlight.StarlightClient`; art, models, loot, recipes, names and the dimension's worldgen from `tools/gen_starlight.py`. Upstream's own terrain generator, river biomes, branching tree shapes and starfield sky and portal shaders aren't ported yet: the terrain uses upstream's heights and noise in vanilla's generator, the lunar trees are vanilla tree shapes, and the portal is a plain glowing pane.
+- Built by the PR checks only; not played.
+
+## 0.20.54 (2026-12-14): Eternal Starlight, part 2: the Starlight's biomes, shores and seas (#3415)
+
+- **Biomes**: the Starlight now has upstream's climate map. Besides the Starlight Forest there are the **Dense Forest** (lunar trees with cyan and purple leaves), the **Umbral Plains** (open grass, a lone tree here and there), the **Starlit Sea** (dusted gravel floor), the **Warm Shore** (twilight sand) and the **Grim Shore** (bare grimstone). The land rises and falls with the climate, as upstream: low seas, shores at the waterline, and hills where the colder and wetter biomes will be.
+- Biomes not ported yet hold their place with the nearest ported one (taiga, scarlet and permafrost forests show as Starlight Forest, swamp and scrubland as Umbral Plains, the desert as Warm Shore, the other seas as Starlit Sea), already at their own heights.
+- **Blocks**: twilight sand (falls), twilight sandstone, cut and chiseled twilight sandstone, with slabs, stairs and walls; dusted gravel (falls; drops a Dusted Shard now and then), mossy and glowing mossy dusted gravel; dusted bricks from nine shards, with slab, stairs and wall; cyan and purple lunar leaves.
+- From Eternal Starlight by LeoMinecraftModding (MIT): `starlight.Starlight`; climate map, heights, surface rule, biomes and trees from `tools/gen_starlight.py`. Upstream's rivers (shimmer river, ether river, the abyss), its sky islands and its suspicious dusted gravel aren't ported yet.
+- Built by the PR checks only; not played.
+
+## 0.20.55 (2026-12-14): Eternal Starlight, part 3: the Starlight's woods, the taiga and the scarlet forest (#3415)
+
+- **Biomes**: the **Starlight Taiga** (snow-dusted northland pines, a giant pine now and then) and the **Scarlet Forest** (tall red-leaved scarlet trees) take their places on the climate map; the permafrost forest now shows as taiga until it is ported.
+- **Woods**: northland and scarlet logs, wood, stripped logs and wood, planks, leaves and saplings. Northland leaves show snow on their sides when snow lies on them. A northland sapling grows only from four in a square (a giant pine), as upstream; a scarlet sapling grows on its own.
+- **Wood sets**: lunar, northland and scarlet stairs, slabs, fences, fence gates, doors, trapdoors, buttons and pressure plates, with upstream's recipes. An axe strips all three woods.
+- From Eternal Starlight by LeoMinecraftModding (MIT): `starlight.Starlight`, `SnowyLeavesBlock`; trees, biomes and assets from `tools/gen_starlight.py`. The scarlet tree has a round crown here (upstream's own crown shape and falling-leaf particles aren't ported yet), and signs, hanging signs and boats come later.
+- Built by the PR checks only; not played.
+
+## 0.20.56 (2026-12-14): Eternal Starlight, part 4: the Starlight's ground plants (#3415)
+
+- **Plants**: night sprouts, lunar, crescent and parasol grass, lunar bushes (most with a glowing kind that lights the night), tall crescent grass, gladespike and tall gladespike, vividstalk, glintgrass, whisperbloom, pink roses and pink rose bushes, the scarlet forest's buds, scarlet grass and mauve fern, and six flowers: pink rose, starlight torchflower, starlight flower, conebloom, withered starlight flower and aureate flower (each makes its own suspicious stew, as upstream).
+- **Moonlight bush**: bears **lunar berries** in light (glowing while it does); bone meal makes it bear at once; use it to pick them. Lunar berries are food.
+- **Where they grow**: the forests, the umbral plains, the taiga and the scarlet forest each have upstream's own mix of plants; the scarlet forest also has pumpkins. Grasses drop only to shears, as upstream; flowers drop themselves.
+- **Flower pots** take the flowers, the potable grasses and the three saplings.
+- From Eternal Starlight by LeoMinecraftModding (MIT): `starlight.StarlightPlantBlock`, `MoonlightBushBlock`; plants, patches and assets from `tools/gen_starlight.py`. Upstream's berry vines (the other use of lunar berries) and its stardust motes aren't ported yet.
+- Built by the PR checks only; not played.
+
+## 0.20.57 (2026-12-14): The Graveyard folded into Kingdoms (#3405)
+
+- **The Graveyard is part of Jaymo's Kingdoms now** (finallion's mod, GPL-3.0, credited in the code and in `licenses/the-graveyard/`): the pack no longer ships it as its own jar. Every graveyard, crypt, haunted house, overrun village, mob, block, the Chronicle and the Corrupted Champion are still there, under the same `graveyard:` ids, so Kitchen's tags and the catacombs, ghoul and gravestone hooks keep working. It still needs VillagersTradingPlus, which the pack still ships.
+- **The Corrupted Champion is a Kingdoms boss**: it shows the Kingdoms boss bar (to whoever it is fighting, as other great foes do), gets a first-sight entrance, and is in `c:bosses`. `LichEntity.spawn(level, pos, facing)` raises one for a later boss rush.
+- **The Nightmare** hunts the way it did with our old patches, now written into the mob itself.
+- **Quieter**: The Graveyard's advancements show as toasts only, never in chat; "a horde has appeared" shows over the hotbar.
+- Classes: `com.jaymoskingdoms.graveyard.*` (main and client), `kingdoms/tools/gen_graveyard.py`; `BossBars`.
+- Built by CI; not played.
+
+## 0.20.58 (2026-12-14): wings on standing 5x5 buildings (#3419)
+
+- **Wings**: a town's builders now sometimes add a room or two onto a 5x5 building that already stands instead of putting up a new one: a bedroom or a store on a townhouse, a back kitchen or a store on a tavern or a butcher's, more bunks or an arms room on a guardhouse. The wing goes against a side or the back (never the front), in the host's own materials under a flat roof, and when it's finished the builders knock a doorway through the host's wall into it. It's tried when a town has nothing new to build or nowhere left to put it, and one fresh plan in three that would put up a new house (or another 5x5 kind) first. At most two wings a building. The great hall gets none. Operators: `/... project start wing`.
+- Classes: `Wings` (new), `Planner` (entry, plan), `Construction` (finish: the doorway; a wing's racks stocked as its host's), `BuildCommands` (wing in the project start suggestions); lang part `wings.json`; `docs/Rooms-And-Spots-Plan.md` status.
+- Built by the PR checks; not played.
+
+## 0.20.59 (2026-12-14): NPCs keep a scene's mood; the demon master is a Flame Avatar (#3418)
+
+- **A scene's mood holds** (Andy: "when NPCs speak to you they should have a theme or mood to the conversation and stick
+  to it until given reason to do otherwise"): after the demon master said goodbye to the one he raised, he called out
+  "Lovely day for it, stranger!" like anyone in a town. Now anyone who has just said a line of a story scene (all of
+  Jaymo's Powers' lines, through the new `Speech.scene`) keeps that mood for 3 minutes (`SceneMood`). During that time,
+  passing greetings, neighbours' meetings and routine pastimes leave them alone. If you talk to them or hail them
+  yourself, they answer as usual.
+- **Powers' characters speak in their own voice**: the demon masters, the Judge, the Keeper, a demon village's people
+  and the rest of `ZFighterFolk` no longer greet, stare, follow or step in with a temperament's everyday lines
+  (`TemperamentWays`).
+- **The demon master is a Flame Avatar** (Andy: "The master should also be a flame avatar or dragon born like the other
+  npcs there"): every demon master is of Emberborn blood and burns like the avatar camps' people: charred skin, glowing
+  lava veins, embers and flame. He is not a member of any camp. Masters already standing in a world change the next time
+  they are near a player (`ZFighterFolk.step`, `flameAvatar`, `VillagerLooks`).
+- Built; not played.
+
+## 0.20.60 (2026-12-14): The server starts again with the Bosses of Mass Destruction (#3422)
+
+- The Night Lich, Obsidilith and Nether Gauntlet defeat advancements now name their boss the way this game version reads it. Written the old way, they stopped the Deck's server loading its datapacks ("Unknown registry key ... loot_condition_type: jaymoskingdoms:obsidilith").
+- Written like The Graveyard's kill advancement, which loaded on the Deck. Built; no server was started here.
+
+## 0.20.61 (2026-12-14): bullet jump - a Sorcerer's jump can be spent on it (#3424)
+
+- A Sorcerer's air jump waits when Jaymo's Powers' bullet jump takes the press, and stays spent after a bullet jump
+  spent it, till the feet touch down (`SorcererJumpClient`, looked up by name).
+- Built by PR checks only; not played.
+
+## 0.20.62 (2026-12-14): spiders live in cobwebbed places (#3427)
+
+- **Web dwellers**: spiders now live where the webs are. Round each player, every 10 seconds or so, a dark spot with at least two cobwebs in it (a webbed storeroom, a mineshaft, a ruin's cellar) may bring out a spider in one of its webs, at least 10 blocks off and out of every player's sight. It keeps the game's spawn rules (dark enough for a monster, not on peaceful, not with mob spawning off) and its own caps: two spiders a nest, six round a player. They come and go as ordinary spiders do (`wild/WebDwellers`).
+- **At home in the web**: an idle spider with cobwebs within 8 blocks goes to one, walking in or climbing up into it from the floor under it, and clings there for one to two minutes before wandering off and coming back. A spider isn't caught in webs, so the web holds it up. In the dark it drops on a player who comes within 5 blocks; in daylight it only fights back, as before.
+- Webs are found through each chunk section's palette, so places without cobwebs cost nothing to check; one section is read a pass.
+- Built by the PR checks only; not played. Spawning, clinging and the climb into high webs alongside Stormie's Spiders climbing are untested in game.
+
+## 0.20.63 (2026-12-14): Cogtail - a cybernetic Frostborn look with a fighting tail (#3426)
+
+- **Cogtail**: a Frostborn look in three levels (light touch, half machine, mostly machine) for a fighter who fitted themselves out to fight like the Warrior-born. Starts with a steel tail graft, brass eyepiece and a Reactor. Overclock on the key (Haste II and Speed, then a few seconds running hot); fits parts like a skilled Tinkerer with 2 more strain; conductive steel (lightning hurts more, more when wet, rain makes the plates spark).
+- Sneak and the key fold the tail flat up the back; a fight brings it down. A cut-out graft doesn't grow back; Steam Workers sell new ones.
+- Players can pick it; Frostborn villagers are sometimes born one (more often in a steam town); any Frostborn who keeps parts fitted slowly becomes one.
+- Tailed villagers fight with their tails (Powers' tail moves), and the modeled tails and the Bio-built's swing with each move.
+- Classes: `Cogtails`, `TailKinds`, `HeritageVariants`, `HeritageKits`, `Heritage`, `ChromedFolk`, `TinkerPerks`, `tinker.ImplantFitting`, `SteamTrades`; client `BeastParts`, `BioForms`, `VariantLooks`, `TailStrikeLook`.
+- Built in PR checks; not played.
+
+## 0.20.64 (2026-12-14): debug log of what is drawn on the creator figure (#3428)
+
+- **Grey leg box hunt**: while MCA's character creator is open, every model drawn on its figure goes into the log once,
+  with its tint and whether it draws on the right leg, the left leg or neither (and the widest box there). Lines start
+  `[jaymoskingdoms/figure]`, after "Creator opened". For finding the grey box on the bare right leg; to come out once found.
+- FigureDrawLog, McaFigureDrawLogMixin (ModelFeatureRenderer.prepareModel), McaPartCubesAccessor.
+- Built; not played. Draws made outside prepareModel (single parts, custom geometry) are not logged.
+
+## 0.20.65 (2026-12-14): the Within - monks and boxing teachers teach it, others call it nonsense (#3429)
+
+- **Ask about the Within**: a new hail for monks, priors, recluses and boxing teachers. They teach you about the Within, which unlocks Go within on the meditation wheel. Other villagers asked about it call it nonsense.
+- **Muttering**: when you go within, a nearby villager who doesn't know of it may mutter that it's nonsense (once a day each).
+- Lore and tale text that named the Time Chamber now names the Within.
+- Classes: WithinTalk (new), Hails (ASK_WITHIN), JaymosKingdoms.
+- Built by the PR checks; not played.
+
+## 0.20.66 (2026-12-14): the Killing Cleave perk (#3430)
+
+- **Killing Cleave** (Strength, Combat Arts page): 1 rank, 2 points, level 24, under Charge (beside Bladestorm), so Executioner is on its path. Your held heavies don't flinch, break guards and posture, cut through blocks and knock foes flat; held to the end of the wind-up, or while you rage as a Brute, they hit twice; and a kill with one carries straight on into an execution for your weapon. The move itself is Powers' (`core.finisher.KillingCleave`).
+- Built; not played.
+
+## 0.20.67 (2026-12-14): the Within: forms and boxing learnt in Powers' one move ledger (#3433)
+
+- **Watching** with Jaymo's Powers present: weapon forms and boxing styles seen land now count in Powers' move learning (seeing 1, blocking 1, parry or dodge 2, 6 to learn) instead of the old 5 sightings, with the same ring at the screen edge. Schooled guards' moves and adventurer brutes' and thieves' moves are told as they start, so stopping them counts. Without Powers the old count still teaches.
+- Hands Powers the teachers of forms and boxing styles and which weapons belong to a school you joined (`Watching.register`, `PowersCompat.learningTeachers`).
+- HUD zones: new `edge` zone (right edge, middle), kept the same in all three copies.
+- Built by the PR checks; not played.
+
+## 0.20.68 (2026-12-15): debug log: which layer draws what on the creator figure, and its pictures (#3439)
+
+- **Grey leg box hunt, second look**: the first log showed no model drawing on the figure's right leg alone, so the box
+  comes from elsewhere. While MCA's character creator is open, every drawing the figure's renderer and each of its layers
+  asks for (a model, a single part with its boxes, shapes of its own, an item) is logged once, named by the layer that
+  asked, with the picture it is drawn from. Each picture is saved as a .png under `debug/figure/` in the game folder, the
+  ones made in game (MCA's stitched skins, downloaded skins) included.
+- FigureDrawLog (watch, enter, leave, save), McaFigureLayerLogMixin (LivingEntityRenderer.submit and its layer calls),
+  McaRenderTypeSetupAccessor, McaRenderSetupTexturesAccessor.
+- Built; not played. Only for the creator's figure; to come out once the box is found.
+
+## 0.20.69 (2026-12-15): Realms and the Cast Out road on our own maps (#3434)
+
+- **Realms**: with Xaero's Minimap out of the pack (Andy: "add both"), the journal's map page draws each realm's border in its holder's colour and a mark at its seat (hover: the realm and who holds it), with a "Realm" line in its legend; the character menu's Map page lists each seat with its holder (MenuCompat pins). Overworld only, from the realms the server already sends (XaeroRealms, RealmMap).
+- **Cast Out road**: the empty map now empties our own maps too (CastOutMap): the journal's map page is bare parchment with no marks and no you, and the character menu's Map page and the new minimap (Powers' MenuTabs.blankMap) go blank the same way.
+- Build not run here (Fabric's server is out of reach); the PR checks compile it. Not played: how the borders look at each zoom is unseen.
+
+## 0.20.70 (2026-12-15): Melee guards follow through at close range (#3441)
+
+- Cordon, realm and caravan guards, rival parties, bandits and hostile former companions now try to swing at a player they already target within reach, even if MCA skips its melee task. Workers and McaBridge share the usual swing cooldown and check sight, guard and stun state.
+- Built Kingdoms. These encounters haven't been tested in game.
+
+## 0.20.71 (2026-12-15): Ghoul burrowing, melee swings and dismemberment (#3443)
+
+- Ghouls can lose limbs in combat and their bodies can come apart after death.
+- Ghouls dig claws first and play the end of their emergence animation when they surface (GnawerWays, GhoulEntity, GhoulRenderer).
+- Each melee swing starts its own animation and can finish when the ghoul reaches the end of its path (GhoulMeleeAttackGoal).
+- Kingdoms built and the packaged tags and animations were checked. Not tested in game.
+
+## 0.20.72 (2026-12-15): Training partners (#3440)
+
+- **Ask a guard or a monk to train**: a hail's new Training topic, to a grown guard or archer, or a monastery's monk, prior or recluse. Three ways, changed by hail at any time (TrainingPartners, Hails):
+  - **Spar with me**: they fight you with their own blows (their weapon's moves, tells and reds, as in any fight), lightly at first; **Harder** and **Go easier** change how long they rest between blows and how much a blow takes.
+  - **Repeat one attack**: the same blow on the same line every time, never red and never a feint, at a steady beat, for you to practise stopping it (MobCombat).
+  - **Just block**: they keep their guard up and throw nothing; your blows land soft, for practising strings.
+  - **That's enough** ends it.
+- Nobody is taken under 30% of their health: the blow that would ends the session. Blows between you are no crime and keep them from other work (GuardDrills, LivingEntityHurtMixin).
+- With Jaymo's Powers, every blow they throw is told back to you as you met it, and the Within's training dummies can fight like them afterwards.
+- Built by the PR checks; not played.
+
+## 0.20.73 (2026-12-15): Hose read as cloth on the leg, not a white box (#3420)
+
+- **Hose**: every pair (linen hose, joined hose, riding hose, slashed hose, breeches, shorts) is repainted as woven cloth. It has a fine twill, the leg's sides shaded off the front, a seam up the back, creases at the knee, cloth bunched at the ankle and, on hose to the foot, a garter tied under the knee. Pale linen hose, which most villagers wear, no longer show as a flat white block on the legs (Andy, 2026-12-14).
+- **Fit**: hose sit closer to the leg (just past MCA's clothes), so a pair no longer stands out as a box round it (`UnderArmourLayer.HOSE_SIT`).
+- Textures from `kingdoms/tools/gen_heraldry_legs.py` (`weave`, `seams`, `ankles`, the hose painters). Item icons repainted with them.
+- Built in PR checks; not played.
+
+## 0.20.74 (2026-12-15): No grey box on the right leg of anyone with 3D hair (#3425)
+
+- **3D hair**: the hidden model the 3D hair is posed on now has no boxes of its own, so it can't draw a plain grey box over a body part. It was a full copy of MCA's body, drawn with the hair's grey sheet and no tint, and kept out of sight only by each part's hidden flag; anything that showed a part again, or cut it into new parts (Kitchen's ragdoll halves), drew it. Likely the grey box Andy saw over the right leg of NPCs and players, even on MCA's character creator with nothing worn (2026-12-14). The same for the hair made of cubes on a nanite host (`IhgHair.bones`).
+- Built in PR checks; not played, so not yet seen to remove the box.

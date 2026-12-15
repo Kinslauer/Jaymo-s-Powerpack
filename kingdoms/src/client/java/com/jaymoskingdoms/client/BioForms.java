@@ -85,6 +85,8 @@ public final class BioForms {
 	}
 
 	public static final RenderStateDataKey<Shape> KEY = RenderStateDataKey.create(() -> "jaymoskingdoms:bio_form");
+	/** (Andy's tail fighting picks, 2026-12-14) A tail move under way ({@link TailStrikeLook}), or null. */
+	static final RenderStateDataKey<float[]> STRIKE = RenderStateDataKey.create(() -> "jaymoskingdoms:bio_tail_strike");
 
 	enum Attach { HEAD, BODY, RIGHT_ARM, LEFT_ARM, RIGHT_LEG, LEFT_LEG }
 
@@ -187,6 +189,7 @@ public final class BioForms {
 			return;
 		}
 		state.setData(KEY, new Shape(BioBuilt.form(entity), palette(entity), entity.hasAttached(HeritageHold.ABSORBING)));
+		state.setData(STRIKE, TailStrikeLook.of(entity, state.ageInTicks));
 		if (state instanceof AvatarRenderState avatar) {
 			// (the form is the whole body: a skin's own hat, jacket and sleeves would stand out of it)
 			avatar.showHat = false;
@@ -271,7 +274,7 @@ public final class BioForms {
 		parts(poseStack, collector, light, marks, form, palette, headCovered, bodyCovered);
 		Tail tail = TAILS[form];
 		if (tail != null && !shape.absorbing() && !bodyCovered && marks.body.visible) {
-			tail(poseStack, collector, light, marks.body, form, palette, tail, state.ageInTicks);
+			tail(poseStack, collector, light, marks.body, form, palette, tail, state.ageInTicks, state.getData(STRIKE));
 		}
 		return true;
 	}
@@ -284,7 +287,7 @@ public final class BioForms {
 		form = Math.clamp(form, 0, TAILS.length - 1);
 		parts(poseStack, collector, light, model, form, palette, false, false);
 		if (model.body.visible && TAILS[form] != null) {
-			tail(poseStack, collector, light, model.body, form, palette, TAILS[form], age);
+			tail(poseStack, collector, light, model.body, form, palette, TAILS[form], age, null);
 		}
 	}
 
@@ -319,7 +322,8 @@ public final class BioForms {
 	}
 
 	/** The idle tail: a chain of segments off the small of the back, each bent a little more, swaying side to side. */
-	private static void tail(PoseStack poseStack, SubmitNodeCollector collector, int light, ModelPart body, int form, int palette, Tail tail, float age) {
+	private static void tail(PoseStack poseStack, SubmitNodeCollector collector, int light, ModelPart body, int form, int palette, Tail tail, float age,
+		float @Nullable [] strike) {
 		bakeTails();
 		Identifier skin = texture(palette, form + "_parts");
 		poseStack.pushPose();
@@ -329,7 +333,9 @@ public final class BioForms {
 		for (int i = 0; i < tail.bends().length; i++) {
 			// the sway runs down it as a wave, bigger toward the tip
 			float sway = tail.sway() * Mth.sin(age * SWAY_SPEED - i * 0.5F) * (0.3F + i / (float)tail.bends().length);
-			poseStack.rotate(new org.joml.Quaternionf().rotationZYX(0.0F, sway, tail.bends()[i]));
+			float[] posed = {tail.bends()[i], sway};
+			TailStrikeLook.apply(strike, i, posed);
+			poseStack.rotate(new org.joml.Quaternionf().rotationZYX(0.0F, posed[1], posed[0]));
 			poseStack.pushPose();
 			poseStack.scale(thick, thick, tail.length() / SEGMENT[2]);
 			collector.order(1).submitModelPart(segment[form], poseStack, RenderTypes.entityCutout(skin), light, OverlayTexture.NO_OVERLAY, null, -1);

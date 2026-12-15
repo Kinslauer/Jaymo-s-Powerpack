@@ -15224,3 +15224,317 @@ Built in CI; not played.
 - **Thunderclap and Sunflare** are no longer held on left mouse (Andy: "only bindable and otherwise"): Kingdoms' heritage key and the wheel's tile call `HeritageMoves.cast`, and the charge builds by itself, the hand raised as before, and goes off when full. No bare hand needed. A Sylvan's wood path is still held. The Frost-born's ice prison is no longer a left hold either (`RaceHoldClient`, `RaceMoves`, `FrostBeam`); the frost beam is still a blow of the combo string.
 - For Kingdoms: `HeritageMoves.readyIn`/`readyTotal`, `DivineWard.readyIn`, `EmberCrash.readyIn`/`able`, `ZFighterLineage.missingLimbs`.
 - Not built or played here: the PR checks compile it.
+
+## 0.34.42 (2026-12-13): The Reactor Implant goes in through the fitting menu (#3384)
+
+- The Mad Tinkerer's talk no longer has its own "put a Reactor Implant in" choice: his "Fit parts" menu does it, in the chest slot, for his usual Reactor fee (15 silver in the coin of the place, 12 emeralds without Kingdoms). He can take one out there too, for the usual fee to take a part out.
+- Using a Reactor Implant opens your fitting menu, like a brass part: a Tinkerer with the Implant perk fits it on themselves, or on another player who holds still (downed, asleep, crawling, sneaking or sat). The old hold-to-implant is gone.
+- Smiths fit brass parts but leave the Reactor alone, as before; trying it in their menu says so.
+- Cutting a Reactor out of a downed player or a body, and tearing one out with Might, are unchanged.
+- Classes: `implant.Fitting` (Reactor fee and who may work one), `rig.RigImplant` (item opens the menu; `payFee`), `power.zfighter.ZFighterAndroid` (talk); client `implant.FittingScreen` (Reactor price).
+- Built in CI; not played.
+
+## 0.34.43 (2026-12-13): guard stances: every stance is a line, side chevrons and block feedback on the incoming-blow cues (#3385)
+
+- **Middle stance is a line now**: it used to stop every blow at the weapon's guard share, so high and low blows were
+  still blocked from the middle. A raised weapon or shield guard now stops a blow on its stance's line whole and only a
+  tenth of one on any other line, the middle included; its parry window is 2 ticks longer on its line and 2 shorter off
+  it. The powers' own guards (Z Fighter, Darktide) keep the middle as it was. (`GuardStances`, `GuardStanceBlockMixin`)
+- **Shields stop every line**: a shield from the front still stops a blow on any line whole. Met on the line your stance
+  covers, the block takes no wear off the shield and gives back a feather (two halves). (`Guard.shieldMatched`)
+- **Side chevrons**: a middle blow, the one from the side, shows a chevron pointing to the side it comes from (the side
+  the attacker's weapon is on as you see it), on the crosshair or screen-edge cue and in the shape beside the blow's
+  star in the world, where it was a flat line. A player's swing forms the chevron of the line it's aimed at as it comes.
+  (`IncomingBlowsClient`, `TellShapeParticle`)
+- **Block feedback**: when a blow meets your guard its cue shows how for half a second: blocked, the chevron flashes
+  steel blue with a ring bursting out; parried, gold; a perfect parry white with a second gold ring; past your guard
+  (another line, or knocked aside), red as the chevron breaks apart. The edge glow flashes the same colour.
+  (`IncomingBlows.Met`, `Guard`, `IncomingBlowsClient`)
+- Built by the PR checks; not played.
+
+## 0.34.44 (2026-12-13): drag held fast - a tap drags someone hogtied or netted who is still on their feet (#3383)
+
+- **Drag the netted and the hogtied** (Andy, 2026-12-13: "Can you add dragging netted or hogtied standing enemy mobs and players?"): a tap of right-click with an empty hand takes anyone hogtied or caught in a net by the shoulder and drags them, mobs and players alike, as someone downed is (`Carry.heldFast`, `Carry.dragHeldFast`). No skill is asked for the drag; lifting someone hogtied still needs Haul the Bound. The drag lets go once they work free (`Carry` drag tick).
+- Netted means Rogues' spell net (`rogues:net_trap`, looked for here) or any net another mod adds to `Carry.NETTED_CHECKS` (Jaymo's Kingdoms' rope net and webs and roots). Someone netted isn't a body for the body menu, so the server takes them on the click itself (`BodyMenu.onUse`); someone hogtied goes through the tap as before, and the body menu offers Drag on them.
+- The prompt shows Tap Use to drag on anyone netted or hogtied (`ContextHints`).
+- Not built or played here: the PR checks compile it.
+- **A horse's menu** (Andy, 2026-12-13: "let them interact with the horse to haul them up, horses also need a menu, so you can Check their saddlebags or haul"): the interact key on a grown horse, donkey, mule, camel or llama hauls whoever you hold, carried or dragged, up over its back ("Haul them up"). Otherwise it opens the horse's menu ("See to the horse", `BodyMenu.addHorse`): Haul up, Take down whoever is slung over it, Check saddlebags (its own screen, Kitchen's saddlebags included) and Ride. Someone dragged can now be heaved onto a horse with right-click too (`Sling.heavable`), so a hogtied captive goes on horseback without Haul the Bound. Taking a hogtied body down into your arms still needs it; without it they're set down beside the horse.
+
+## 0.34.45 (2026-12-14): chains hang and read like Connectible Chains (#3391)
+
+- **Flail, chain axe and hellfire chains**: the iron chain's two strips now cross at 45 degrees either side of the chain (Andy's pick of Connectible Chains, LGPLv3, its idea only, our own code), so the chain reads from the side and from above instead of going flat and edge-on. The strips are carried along the chain without flipping where it bends and are joined end to end, so a bent chain has no gaps or crossed corners, and both strips take the same light instead of one going dark as it turns. The light now fades along the chain between points instead of stepping (`ChainStrips`, `LashRenderer#chain`).
+- **Dropped chain axe**: the chain from a dropped haft to its buried head hangs as a real chain does (a catenary, `ChainStrips#hang`): its low point sits toward the lower end and it comes in steep at the high one, instead of dipping evenly in the middle.
+- **Rift Chains (Arsenal)**: drawn as one glowing iron-chain mesh per chain, the same crossed strips, instead of an item sprite every third of a block (about three item draws per block of chain before; one piece of geometry now) (`ArsenalChainsRenderer`).
+- Built by the PR checks only; not played. Not profiled with spark: the flail chain draws the same number of quads as before, Rift Chains far fewer draws.
+
+## 0.34.46 (2026-12-14): Weather Glass in the pack - rain, frost and breath on windows (#3390)
+
+- **Weather Glass** (duffopuffo, PolyForm Shield 1.0.0, which allows packs; 0.6.2 for 26.3 Fabric, downloaded by its CurseForge ids) joins Reason (Andy, 2026-12-14: "lets ship weather glass too"). Rain runs down windows, glass frosts in cold biomes and fogs where you breathe on it, and sand sticks to glass in dust storms. Client-only: kept off the server (`notOnServer`).
+- Left on its own defaults, which start new installs at its cheapest Detail (Vanilla, 16x): about 0.2 ms a tick while it rains by its author's own, untested numbers, nothing when dry. Its settings are in Mod Menu or `config/weatherglass.properties`.
+- With Particle Rain it keeps Particle Rain's streaks off the glass it draws on and leans its drops with the wind; its page lists Sodium, Iris and Continuity as working, and with shaders on the drops take the shader pack's glass look.
+- Reason only: Vanilla+ has no mod list of its own in this repo.
+- Not played and not profiled. Its jar couldn't be opened here, so low-end mode doesn't switch it off yet (its config keys aren't known). Its page lists a known glitch on glass panes in groups of four.
+
+## 0.34.47 (2026-12-14): Gravity: Lift's controls now mention the mouse wheel (#3389)
+
+- **Lift**: the key's description, the controls readout and the guide now say that the mouse wheel brings a held target nearer or pushes it farther. The wheel already did this (1 block a notch, from about 1 block plus half the target's width out to 16; not while sneaking, choking or throwing, and not for dropped items); only the text was missing.
+- Text only (lang parts gravity, power_controls, guide_gravity). Built by CI; not played.
+
+## 0.34.48 (2026-12-14): T inspect works, and freezes the screen while the box is up (#3393)
+
+- **Inspect (T)**: pressing T over a hover box now pins it. It never did before: Minecraft 26.3 numbers its keys its own way (T is 23, not the old 84), so the T check never matched. The same fix makes Shift+T item sharing in inventories work again.
+- **Freeze**: while a box is pinned, the screen behind goes dark and holds still. Hovers and highlights stay where they were when you pressed T, and clicks and scrolling don't reach the screen. T or Esc lets go.
+- **Where it opens**: like Baldur's Gate 3's lock, the pinned box opens on the spot the hover box was, grown to fit its full text and kept on screen, instead of in the middle.
+- Classes: `ItemShareClient` (T comes from `InputConstants.KEY_T`), `TooltipInspect` (frozen mouse, dim backdrop, box placed by the hover box's own positioner), `InspectScreenMixin` (now one `@WrapMethod` that passes the frozen mouse to the screen), `InspectTooltipMixin` (passes the hover box's spot along).
+- Not built locally or played: the PR checks build it. Unchecked in game: how dark the backdrop reads, and long boxes scrolling.
+
+## 0.34.49 (2026-12-14): Bones stay inside the body; raised shields held square before the face (#3396)
+
+- **Bones** (Andy, 2026-12-13: "the skeleton within the mob here was clipping through the body, i shouldnt have seen it after knocking the head off"): once a body was opened (a head off, a stump, a chunk out), its whole skeleton drew at the skeleton mob's own size. The rig's pose reset each frame put every bone's width and depth back to 1, so the ribcage was as wide and deep as the trunk and showed through it. Each bone now keeps the width and depth it was fitted with: the ribcage and skull a pixel inside the trunk and head, the arm and leg bones half the limb's thickness. `Bones.Bone` keeps its fitted `xScale`/`zScale` and `lay` sets them every frame.
+- **Shield guards** (Andy, 2026-12-13: "the shield in the various guard positions was modeled wrong and clipping through my head"): the raised shield's clips gave the shield no turn of its own, so with the arm raised the blocking model lay sideways along the head; on the middle line it touched the head, on the high line it went 2 px into it. The shield is now turned to face the front as vanilla's block holds it, whatever the arm:
+  - **Middle**: the arm across before the chest, the shield tipped back a little, centred before the chin, its rim just under the eyes.
+  - **High**: the shoulder up and forward, the shield tipped well back before the brow, its top rim at the crown.
+  - **Low** is unchanged.
+  - For the dagger, sword, axe, mace and one-handed polearm shield stances, standing and walking. `tools/gen_weapon_stances.py` (`SHIELD_GUARD`, `SHIELD_HIGH`, `_shield_angles`; `aim` takes `shield` and `left_pos`), clips `fiery_<weapon>_shield_{base,move}_guard` and `_guard_high`.
+- Checked by working the shipped clip files through vanilla's hand and blocking-model transforms and Player Animation Library's item turn (its `ItemInHandLayer263PlusMixin`) with the round shields' boxes. The shield clears the head by 2.4 px (middle), 1.9 px (high) and 4.6 px (low) on every round shield, and on the tall shield by 1.5, 0.6 and 4.3 px, with the head turned with the chest or kept to the camera. Not checked: the bronze round shield and the netherite shield, which draw their own models. Not built here and not played.
+
+## 0.34.50 (2026-12-14): sword twirl re-keyed in Blockbench (#3397)
+
+- **Swords' second hit** (`combo_sword`: every vanilla sword, and Armory weapons built on it) now plays `sword_twirl_slash_bb`, the twirl re-keyed in Blockbench: the wind-up into the coil eases out, so it settles for an instant before the cut instead of sliding into it at one speed. Same moves and hit timing otherwise.
+- **Blockbench player swings**: `tools/blockbench/player_swings.py` (seed a swing from its Emotecraft file through PAL's own loader, export it back with the beginTick/endTick block Blockbench drops, `--check`), `tools/blockbench/pal_item_preview.js` (a Blockbench plugin that turns the held item as PAL does), the rig in `art/player_swings/player_swings.bbmodel`.
+- Built and checked against PAL's loader; not seen in game.
+
+## 0.34.51 (2026-12-14): one pair of hands on your MCA body while you swing in combat mode (#3398)
+
+- **No plain-skin hands over your MCA look in combat mode** (Andy: "the vanilla hands are still drawn atop the MCA skin", "only in combat mode", swinging bare fists). With First-person Model showing your body, a first-person arm was still drawn over it during combat mode's swings. MCA never puts its look on first-person hands beside First-person Model, so that arm was always your plain skin. Now no first-person arm is drawn while the body is shown and you're in a melee or one of Combo Clash's motions is playing; the body's own arms carry the swing. A gun, the musket, a spear and riding keep their first-person hands as before.
+- Classes: mixin/BodyFirstPersonHandMixin (new, on AvatarRenderer.renderHand), power/web/FirstPersonCompat (vanillaHandsShown).
+- Built by the PR checks only; not played. Combo Clash's own code couldn't be read, so that its arm comes through renderHand is inferred from the plain skin.
+
+## 0.34.52 (2026-12-14): Guard: quicker, blocks everyone in front, shields stop piercing arrows, big shields held in front (#3401)
+
+- **Quicker guard**: F pressed just after a blow lands raises the guard at once as a plain block (no parry window) instead of the shaky block that held it down; F held through a swing or a flinch raises it the moment it's free, also with no parry window, instead of waiting for F to be pressed again (`Guard.rush`, `Tempo`, `GuardKey`, `GuardKeyClient`).
+- **Off-line blows**: a weapon guard stops its own share of a blow off its stance's line (as from anyone in front) instead of a tenth; on its line it still stops all of it (`GuardStances.blocked`).
+- **Shields and arrows**: a raised shield facing the shot now stops piercing arrows and bolts too (`GuardStanceBlockMixin`).
+- **Big shields held in front**: the vanilla shield, the netherite and tall shields and other big shields stay held up in front in high and low guard instead of moving with the stance; round shields and bucklers still move (`FieryCombatClient.heldInFront`).
+- Built by the PR checks; not played.
+
+## 0.34.53 (2026-12-14): a lighter waterfall scan, from Andy's spark profile (#3399)
+
+- **Waterfall ambience costs less** (Andy's spark profile of 2026-12-14). The scan for where falling water lands walked the whole square of columns round you every tick to pick out its one slice in twenty, and looked the chunk up again for every block it read. Now it walks only its slice and looks each column's chunk up once. The same falls are found, the same sounds and spray play.
+- Classes: Ambience (scanFalls, fluid).
+- Built by the PR checks only; not played.
+
+## 0.34.54 (2026-12-14): armour washes in water like rags; sneak + use to put it on (#3400)
+
+- **Putting armour on**: using a piece of armour (helmet, chestplate, leggings, boots, and anything else worn on the head, body, legs or feet that goes on with a right click, elytra and our own head and chest gear included) only puts it on while you sneak. A plain use away from water says how. The inventory's armour slots and dispensers work as before.
+- **Washing it in water**: holding a dirty or bloody piece, stand in water or face it (the same reach rags wash at) and hold use. It's dipped into the water once a second, a splash each time (muddy water off a muddy piece, drips as it comes back out), and each dip takes a fifth of the worst grime and blood off; the "Washing armour" bar shows how clean it is, and it stops with a word once it's clean. Sneak, step away or let go and it stops; the piece keeps what was washed off. A clean piece isn't washed. Using a dirty piece on a water cauldron still rinses it clean at once.
+- **How it looks** for everyone (`WashPose`): with the water at your feet or below them (a puddle, a riverbank) you go down on one knee and lean in, further the lower the water is; wading shin to thigh deep you stand and bend over from the hips, less the deeper it is; chest deep you stay upright. Both hands dip the piece in and lift it out ahead on the same beat as the splashes, scrubbing it while it's under. In first person the piece dips down out of view and back up.
+- Classes: `core/wet/ArmourWashing` (new), `mixin/ArmourWashEquipMixin`, `mixin/ArmourWashItemMixin`, `client/wet/WashPose` (new), `client/mixin/WashFirstPersonMixin`, hooked in `TendAvatarRendererMixin` and `TendModelFeatureRendererMixin`.
+- Built by CI only; not played. The poses' angles are untested in game.
+
+## 0.34.55 (2026-12-14): dash and roll: the looks Andy picked back (#3403)
+
+- **Roll**: the held roll is the rebuild's keyed roll again; Fiery Combat's roll clip no longer plays over it.
+- **Back and side dashes**: the upright lunge of Nov 23 to 30: planted on the feet the way you go, hips dropped, leaning
+  in, guard up, head level, no turn. A dash ahead is still the low skid.
+- **Combo Clash's combat mode**: a forward dash on the ground shows Combo Clash's own dash motion, for everyone.
+- **Acrobatic dashes**: Web and Wind holders and anyone with 20 Agility (the backflip's) dash as the Legends Core's
+  evades: forward, back and side clips, played over the dash's 14 ticks. Not in your own first person. Their roll is the
+  keyed one. Over Combo Clash's dash.
+- Distances, timing, stamina and evasion are as they were.
+- `Dodge.look`, `Dodge.Rolling.look`, `Dodge.Start.clash`, `EvadePose.lunge`, `CoreMotionPal`, `ComboClashCompat.clashDash`.
+- Built by the PR checks only; not played. Combo Clash's clip name ("dash_front") is from our own remap of it, not from its jar.
+
+## 0.34.56 (2026-12-14): interact outline over a downed body - fits the body lying down (#3417)
+
+- **Downed mobs** keep their standing hitbox, so Kitchen's interact outline stood a body's height above one lying in the grass. Powers now tells Kitchen how each downed body lies as it's drawn: long along the way it faces on its front or back, across it curled or on its side, and as high as it's thick; one sat slumped, sprawled or squashed keeps its footprint and sinks. The box rises with a body getting up onto a knee.
+- Classes: `client/wounds/LyingBox` (new), `client/wounds/DownedPose` (`extract` records the pose), `client/wounds/DownedBodies.sink`.
+- Built by CI only; not played.
+
+## 0.34.57 (2026-12-14): Raised by a demon master: the castle start found, a view of the Nether at the end, scene lines keep their mood (#3418)
+
+- **The Forbidden Castle start** (Andy: "this start also needs to be in the specified structure"): the start looks for a
+  Forbidden Castle throne hall further out (4 rings of Incendium's spacing, not 2) and tries up to 6 castles in turn.
+  Before, it took only the nearest castle and fell back to a demon village if that one stood in the ash barrens rather
+  than the Gloam (castles rise in both), was someone else's start or had no floor in its throne hall. Castles in the
+  ash barrens count now. It still searches from the Gloam, or from under spawn when no demon biome is found. A
+  fallback to the village is logged as a warning, and each castle passed over is logged with its reason
+  (`ZFighterStarts.throneHall`, `Scout.find` with an accept test).
+- **The walk out ends looking at the Nether** (Andy: "it ended with a view of netherrack in my face"): in a demon village
+  you walk out whichever of the four ways looks furthest into the Nether from the yard's edge (west past his post when
+  none is clearly better). When the film lets go, you face the longest clear sightline from where you stand, favouring
+  the way you walked (`ZFighterDemonHome.villageLane`, `openView`). The castle's hall walk ends the same way.
+- **His lines are a scene's**: every Powers line said through Kingdoms' speech bubbles goes through Kingdoms'
+  `Speech.scene`, so the speaker keeps that scene's mood (see the Kingdoms note). The one he raised also knows his name
+  from the start (Kingdoms' introductions), so he is never shown or greeted as a stranger to them.
+- Built; not played. Not checked: how far a real castle search reaches on the Deck world, or how long it takes there.
+  The log lines `Demon master start: castle search ...` give the time of each try.
+
+## 0.34.58 (2026-12-14): bullet jump - spend the air jump to shoot off the ground (#3424)
+
+- **Bullet jump** (Andy: "players with a double jump should be able to consume the mid air jump to bullet jump off of
+  the ground for a quicker but shorter distance ... high agility characters with no double jump should get this too"):
+  jump, then press Jump again while still rising (the first 4 ticks off the ground, before any air jump takes a press),
+  or press Jump in a slide. The body shoots off the way you look, up, level or slanting down (never into the ground):
+  0.9 blocks a tick times Agility's factor (1.1x out of a slide), lift kept between 0.18 and 0.62, so it lands sooner
+  and shorter than a jump and a double jump. Costs 2 feathers (`BulletJump`, `BulletJumpClient`).
+- **It spends the air jump you would have had**, in this order: a power's (or the Draught of Mettle's), a Kingdoms
+  Sorcerer's, a core power's step, the gravitite set's, a cloud in a bottle's. That one stays spent till you touch down;
+  Wind keeps its other hops. With none of those, 60 Agility or more gives it for nothing (`BulletJump.source`).
+  `PowerJump`, `CoreMotion` (server) and `PowerJumpClient`, `CoreMotionClient`, `ArtifactBaublesClient`,
+  `AetherGearClient` (client) count it.
+- **The look**: a dart tipped along the launch with a quarter turn about its length, arms swept back, legs trailing,
+  knees tucking for the landing (`RunMovesPose`, move 17). The power's own air-jump burst goes off under the feet
+  (`PowerJump.burst`), else a small puff of air; a sweep and a breeze hop sound.
+- Built by PR checks only; not played. Not checked: how it feels next to the slide jump, the long jump and the air
+  combo's enemy step in play.
+
+## 0.34.59 (2026-12-14): movement picks - eight moves to go with the bullet jump (#3424)
+
+Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agility without an air jump and costs 2 feathers.
+- **Charged launch**: in a slide, hold Jump to charge (the slide stops slowing while you hold); let go to launch. A full
+  charge (12 ticks) goes 45% faster and 30% higher and costs 4 feathers instead of 2; a short tap is the plain launch.
+  Sparks while charging, a burst at full. Fixes the slide launch, which never fired before (`BulletJump`, `BulletJumpClient`,
+  `FreerunClient`, `ChargeJumpMixin`).
+- **Steep launch**: looking well up (past about 50 degrees), the launch's lift cap rises from 0.62 toward 0.95, so a
+  bullet jump can go nearly straight up (`BulletJump.launch`).
+- **Launch off a wall**: Jump on a wall (the kick off a wall run, or grabbing from a wall slide), then Jump again within
+  7 ticks to bullet jump off it, spending the air jump as usual (`BulletJumpClient.takes`).
+- **Wall-to-wall kick**: kicking off a wall toward a facing wall within 4 blocks turns you to it, and you can run the far
+  wall even if you ran it already this air, up to 8 switches, each within a second of the kick (`Freerun.switchRun`,
+  `FreerunClient.tryRunAcross`).
+- **Wall hang**: on a wall run or cling, or just off one, draw a bow, crossbow, spear or trident to stop and hang on the
+  wall for up to 3 seconds to aim, sinking slowly. 1 feather; once per wall face each time you're off the ground. Jump
+  kicks off as usual (`WallHang`, `FreerunClient.tickHang`).
+- **Aimed glide**: falling with a bow, crossbow, spear or trident drawn, you float down slowly for up to 1.5 seconds per
+  time in the air, keeping most of your speed. 1 feather every half second. Only for those who can bullet jump (an air
+  jump or 60 Agility) (`AimGlide`, `AimGlideClient`).
+- **Momentum roll**: after a bullet jump, the air roll (Sprint, with the Air Roll perk) works any time in the flight and
+  keeps all your speed instead of capping it; it ends a glide (`RunMovesClient.airRoll`).
+- **Landing slide**: hold Sneak as you come down from a jump at speed and you land straight into a slide; within 4
+  seconds of a bullet jump the server takes it without a run-up (`Slide.valid`, `FreerunClient.tryLandingSlide`).
+- Reason only, not in Vanilla+. Built by PR checks only; not played.
+
+## 0.34.60 (2026-12-14): spiders hide in bushes and leaves by day (#3427)
+
+- **Leaf spiders by day**: a spider out under the open sky in daylight now soon looks for cover and stays in it until dusk (or until a storm darkens the sky), instead of wandering about in the open. Before, a spider only went to hide on a rare roll at any hour and grew bored after a minute or two. At night it lurks and moves on as before, and hidden by day it still only fights back (`LeafSpiders`).
+- **Bushes count**: cover is now a canopy, a one-block leaf bush on the ground (small spiders fit in one), or a bush, firefly bush, fern, large fern, tall grass or dead bush, which a spider walks into. Spots are looked for a column at a time from the ground up, so a bush near by is found.
+- Built by the PR checks only; not played.
+
+## 0.34.61 (2026-12-14): tail fighting - nine tail moves for every tailed fighter, the tail graft (#3426)
+
+- **Tail moves**: sweep (trips the ring round you), lash (long reach, drives them back), brace kick (launches), stab (a finisher on a floored foe; bleeds with a blade tip or stinger), ankle coil (pulls and trips) and throw (long tails only) are blows placed in strings in Strings and Styles: any weapon's or fists' string, or the new Tail page for bare hands. Guard (while guarding, the tail catches a blow from the side or behind and leaves the striker open), balance (harder to trip or knock down) and spring (up sooner when floored) are always on.
+- **Tails**: light (Warrior-born with the tail out, Beastfolk, Canine, Feline, Kitsune, Prowl, Howl, Slipfin) are quicker with less reach; heavy (Cogtail, Serpen, Scalebound, Bio-built, Gnasher, Great Ape) hit harder. A Kitsune's extra tails add to sweep and lash; the Great Ape's tail breaks soft blocks it hits. Avian has none.
+- **Learning**: sweep, lash, guard, balance and spring come with a tail; brace, stab, coil and throw are learnt by watching another tailed fighter land them 5 times within 16 blocks. Tailed NPCs follow up a landed blow with a tail move now and then, after a short tell.
+- **Tail Graft**: a new spine implant (2 strain) with a spring blade in the tip; anyone with one in has a heavy, long tail.
+- Classes: `combat.tail` (`TailMove`, `TailFighters`, `TailMoves`, `TailStrike`, `TailClash`, `TailPassives`, `Cogtail`), `mixin.TailGuardLivingMixin`; `StringPicks`, `Tripped`, `ApeBreak`, `RigImplant`, `ZFighterTail`, `StringsStylesScreen`. Six new body clips from `tools/combat_animations.py`.
+- Built in PR checks; not played.
+
+## 0.34.62 (2026-12-14): the Within - the Time Chamber becomes a private realm you reach by meditating (#3429)
+
+- **The Within**: the Time Chamber is now called the Within everywhere players see it (the dimension id stays, so worlds keep working). White floor and sky, fixed light, as before.
+- **Go within**: sit and meditate, then open the ] wheel. While you meditate it shows only meditation options: Go within, Come back, change sit pose, stand up. Go within needs you to have been taught about the Within (see Kingdoms); without Kingdoms everyone counts as taught.
+- **Your own realm**: each player gets a private spot in the Within, 512 blocks from the next. Come back returns you exactly where you sat, still meditating.
+- **Your stand-in**: a copy of your character stays where you sat, sitting cross-legged in a light aura. If you are attuned it cannot be hurt. If not, monsters nearby are drawn to it, and a hit on it pulls you back out and you take the blow, so meditate somewhere safe. A blow that would kill you inside the Within instead pulls you back at 1 health.
+- **Sparring**: meditate within 8 blocks of someone who is already within, and Go within sends you to their realm.
+- **Rack**: a dark oak weapon rack stands in each realm (placeholder), with room left for three training dummies later.
+- **Lookout door**: the door to the Within now leads to your own realm. The door inside takes you back to your seat if you came by meditating, otherwise to the Lookout. The Z Fighter tally wall and marks are built in your current realm.
+- Progress (taught, realm, return spot) is kept on the player and cleared on reincarnation.
+- Classes: core/within/Within (new), ZFighterSites, ZFighterTrialBeats, ZFighterChamberWorn, ActionWheelScreen, MeditatePose.
+- Built by the PR checks; not played.
+
+## 0.34.63 (2026-12-14): the Killing Cleave - a heavy that executes what it kills (#3430)
+
+- **Killing Cleave** (Kingdoms' Combat Arts perk; read by key in `core.finisher.KillingCleave`): any held heavy of a player who has it is the cleave. Nothing flinches you or spoils it while it's wound up and swung (`combat.HyperArmor`). It still cuts through every guard, block and parry as a held heavy does, knocks aside the guard it meets (a shield or a weapon's guard for 2 seconds, Combo Clash's block knocked down), takes a heavy blow's posture again on top of the blow's own, and floors what it hits (thrown down limp, or a player on their back). Stance is untouched.
+- **Twice**: held to the very end of its wind-up (`HeavyHold#fullyWound`), or swung while a Brute's rage is on (Kingdoms' `BruteRage`), it hits twice: the first blow holds them where they stand, the second lands 7 ticks later and floors them.
+- **Execute on kill**: a blow of the cleave that kills lays the foe out where it falls, and an execution for the weapon's family plays on it straight away (`Finishers#cleave`); no one can hurt you or the body till it's over. A player it puts down is executed the same tick. Bosses, anything too big to lay out and anything holding a totem are left to die (or go down) as from any other blow. The switch is its own (`KillingCleave#executesOnKill` / `#executeOnKill`), so a move can be given it later.
+- **Four new executions** (`Finishers.Kind` K_BLADE, K_HEAVY, K_BLUNT, K_FIST; poses in `client.finisher.FinisherPose#cleaves`), each picking up from the heavy's follow-through: Cleaved Through (a blade: raised high point down, driven in, ripped out sideways), Felled (an axe or great weapon: carried over the shoulder, one chop through the neck, the head comes off), Hammered Flat (anything blunt: down on the chest, then harder on the head) and Beaten Down (bare hands or fist gear: on a knee, right fist, left fist, both together).
+- Built; not played.
+
+## 0.34.64 (2026-12-14): stance abilities on guard + attack (#3431)
+
+- **F + attack is now your stance ability**, one per character, picked in the Within (until the Within's editor is in, an op sets it with `/powerdebug stance <ability>`; `default` puts it back). Every one answers a blow from the front in a short window, costs feathers, lets the guard down while it runs and has its own wait:
+  - **Side slip** (4 feathers, 5 ticks): slip sideways, and blows and shots miss; hold back to duck (2, 8 ticks: a high blow misses) or forward to hop (2, 8 ticks: a low sweep misses). A miss leaves the thrower open; a right duck or hop readies a riposte.
+  - **Take it** (3, 12 ticks): blows from the front land at half (three quarters for a red one), no flinch, no knockback, no stagger; your posture pays, and a blow that would break it lands whole and ends the brace.
+  - **Turn aside** (2, 6 ticks): a parry that throws the attacker across your front, turns them away and leaves them open. Not red blows. The default.
+  - **Shoulder through** (3, 8 ticks): step in; the first foe in front winding up or swinging has it broken, a heavy posture hit and a push back. A blow that lands is jammed to about a third. Into nothing, you're open a moment.
+  - **Wait and answer** (2, 14 ticks, barely moving): a blow from the front misses and you answer at once, harder than a plain blow, with a stagger and 2 feathers back. Not red blows. An empty wait leaves you open a moment.
+- **The shove kept its own Shove key** (backslash by default), and the beat of an armed foe's blade further out went with it.
+- `StanceAbility` (new; the attachment, the API the Within calls, the `MET` event), `Bash`, `Shove`, `Beat`, `Stances`, `Tempo`, `BashClient`, `BashPose`.
+- Built by the PR checks; not played. NPCs don't use stance abilities yet.
+
+## 0.34.65 (2026-12-14): the Within: move data and on-hit effects for string blows (#3432)
+
+- **Move data**: every move and ability Andy set on the move page (speed, footing, properties, on-hit effects) is now in the pack, one file per group in `data/jaymospowers/within_moves/`, written by `tools/within_moves.py`.
+- **On-hit effects**: a blow of the 4-hit string now lands its move's effects: stagger, daze, posture damage, launch, knock down, guard break, spoiling a wind-up, drive back, hook in, trip, disarm, bleed, a hurt limb, a dented chest piece and a knocked-off helmet, wind drain, an opening, and cutting through a raised guard. Weapons' Better Combat attacks, Fiery extras, bind techniques, close blows, boxing punches, the Z Fighter's bare hands, katana forms, the bayonet and the power strings (Great Ape, Chrono, Webbed Fists, Spring Blades, Sword Technique, the blood beam) all report the move they throw. Effects a move's own code already lands are not doubled, and each effect has a short per-foe cooldown.
+- **Properties**: an armoured move carries its swing through a blow taken, as heavy armour does; a stopping move cuts short a foe's attack it meets; a double move lands a second, lighter hit just after. Ducking, hopping and sidestep wait for the string engine.
+- Abilities' settings are stored and can be looked up, but aren't wired into strings yet. `docs/Within-Strings-Plan.md` plans moving the strings off Combo Clash and the Footings stance.
+- Classes: `combat.moves.MoveData`, `combat.moves.MoveEffects`; `ComboClashCompat`, `BetterCombatClash`, `HyperArmor`, `Stagger`, `Boxing`, `ZFighterCombo`, `KatanaForms`, `ApeClash`, `BloodClash`, `ChronoClash`, `WebClash`, `SpringBlades`, `ZFighterSwordTechnique`, `BayonetClash`.
+- Built by the PR checks; not played.
+
+## 0.34.66 (2026-12-14): the Within: learning moves by seeing and stopping them (#3433)
+
+- **Learning moves by seeing and stopping them** (`combat.Learning`): one ledger for every move a fighter learns this way. Seeing a move land near you and in sight counts 1, blocking it on a raised guard or shield counts 1, stopping it outright (any parry, a dodge it misses, or a stance ability that calls `Learning.stopped`) counts 2; 6 points learn it. Each blow counts once per person (a stop after a sighting of the same blow tops it up). Progress counts at once, is kept through death, and is lost only on Reincarnate (pack attachments `moves_learning`, `moves_learnt`).
+- **String picks offer only what you've learnt**: a weapon's own swings are known from the start; the extra swings added for string picks (Fiery Combat's and the Hellish Quart cuts) must be learnt first. `StringPicks` and the Strings & Styles screen skip unlearnt ones; a saved pick of an unlearnt swing plays the default until it's learnt.
+- **Your own school's moves**: with Kingdoms, a string finisher landed on a foe with a weapon of a school you joined is 1 toward that weapon's next unlearnt swing.
+- **On screen**: no names. A small ring at the right edge of the screen (new HUD zone `edge`, movable on the HUD arrange screen) fades in when a move gets a point, fills to its share, with a faint figure inside posed as the move's blow lands (read from the move's own clip; a plain stance for moves with no readable clip), then fades out. Gold when learnt. Up to 3 at once.
+- Kingdoms' Watching (forms and boxing styles learnt by watching) now counts in this same ledger when Powers is here.
+- Built by the PR checks; not played.
+
+## 0.34.67 (2026-12-14): Getting back up when wounded (#3435)
+
+- On the ground, you push up on your forearms, draw your knees under you and plant one foot to stand. Your first-person view follows the rise (`CrawlPose`).
+- Against a wall, you pull your heels in one at a time, slip a little and brace a hand on the wall for the final push (`WallSit`, `WallSitArms`). Recovery takes the same amount of time.
+- Built locally and checked the joint angles. In-game visuals and performance remain untested.
+
+## 0.34.68 (2026-12-14): Rig and Within shortcuts on the ] wheel (#3437)
+
+- Utility now opens the Rig menu with a Core equipped. Once taught, you can choose Go within to sit and enter, or Come back while inside (ActionWheelScreen, Within).
+- RigMenuScreen hides unavailable abilities and empty groups. KeyGuide hides controls that need missing equipment.
+- Shift + grave hides or restores the top-left controls (PowerControls). Ctrl + grave takes off the backpack on the default binding.
+- Built locally and checked shortcut handling with simulated input. In-game testing remains outstanding.
+
+## 0.34.69 (2026-12-14): Heavy swings, clearer first-person guards and perfect dodges (#3436)
+
+- Heavy attacks grunt as you release them. The view follows the swing and settles after contact. Light swings sound breathier when you're tired (AttackTells, ComboClashCompat, HitWeightClient).
+- Your bare fists sit lower and farther apart. Combo Clash skips its extra skin layer when First-person Model shows your arms (ParryPose, FirstPersonArmsMixin).
+- Evade a hit in the first two ticks of a dodge to hear a rush of air. Strike that attacker within 12 ticks for a 15% damage bonus on one melee hit (Dodge, Guard).
+- Fighters slump as their posture weakens and move more smoothly between walking, guarding and recovery (StaggerPose, FieryAnimations).
+- Built locally. Camera framing, audio balance and timing still need in-game testing.
+
+## 0.34.70 (2026-12-15): Xaero's Minimap and World Map leave the pack, our own maps take over (#3434)
+
+- **Maps**: Xaero's Minimap and Xaero's World Map are out of the pack (Andy: "remove xaeros, we will use our map for now and no in game minimap till antique atlas or embers"). The map is the character menu's Map page (MapScreen) and the journal's map page (Kingdoms' own map). The "Full map" and "World map" buttons that opened Xaero's World Map no longer show.
+- **Minimap for creative and the eyepiece**: a small north-up map in the top-left corner (MinimapHud), only in creative mode or with the brass eyepiece implant fitted (Andy: "Can it be enabled for creative and tech users after implants?", then "Yes, eyepiece"). You in the middle, the Map page's waypoints on it, held to its edge when further off. It's the first row of the top-left rail, so the badges stack under it.
+- **Map page**: lists each realm's seat with its holder, in the holder's colour (from Kingdoms). Kingdoms' Cast Out road can now empty it (MenuTabs.blankMap): a bare map with no waypoints and no you, and the "You don't know these lands yet" line beside it. The minimap hides then too.
+- **Profiles**: the next build moves both Xaero jars out of your CurseForge profile (removedIdsFromProfile), so an old install doesn't keep them. The Deck server's mod list loses Xaero's World Map too.
+- **Left in place**: the Xaero hooks in Powers (the Aether band mixins) and Kingdoms are all optional and stay dormant; they only run if someone installs Xaero's themselves. Xaero waypoints players made and its saved world map are no longer used.
+- Build not run here (Fabric's server is out of reach); the PR checks compile it. Not played: the minimap's look and size, the realm pins and the Cast Out blank are all unseen.
+
+## 0.34.71 (2026-12-15): Clear first-person views, combat swings and shallow water (#3444)
+
+- The brass eyepiece and head accessories stay out of your own first-person view (ImplantLayer, WornLooks).
+- Combat mode prevents block hits and stops mining already in progress (ComboClashClient, HeldInputMixin, CombatStance).
+- Shallow water can run over small flowers, flower beds and loose stone piles (Waterlogging, LooseStonesBlock).
+- Right-click loose flint or use Interact (X by default) to collect one piece (InteractShare, LooseStonesBlock).
+- Built locally. In-game behavior remains untested.
+
+## 0.34.72 (2026-12-15): The Within: training dummies (#3440)
+
+- **Three pads** (chiseled quartz) stand east of every realm's floor in the Within. Use one empty-handed and a training dummy stands up on it; sneak and use the pad to send it away (what it wore comes back to you). Up to three, one a pad (WithinDummies, Within).
+- **It takes blows and never falls**: each blow's number floats up off it, after what it wears, and the blow, the bout's total and the damage a second show above your hotbar, as on the Sparring Dummy (PracticeDummy).
+- **Set it up on the dummy itself**: use armour, a shield or a weapon on it to dress it. Empty-handed, use it to change the setting shown; sneak and use it for the next setting: its guard (open, low, middle, high, or changing after every exchange), its defence on the guarded line (block, parry, dodge, or one of the five stance abilities), whom it fights like, and taking off what it wears. Its name says how it's set.
+- **It fights like an NPC you've met**: any kind you've seen fight (a monster, a guard, a monk, a barbarian: watched landing a blow or having one stopped near you), at the best of that kind you've seen: its speed, its blow, how skilled it is, and whether it throws reds and feints. It steps in, shows its blow's line, strikes, is open for a moment after, and goes back to the middle of its pad. Nothing seen yet, it stands still (SeenFighting).
+- **Timing**: every blow it throws at you is told back as you met it: a perfect parry or a parry and how long your guard had been up, a block and how much too early, a dodge, a stance ability, a blow that came through your guard and on which line, or none and how late (StopTiming). Your own blows are told against its rhythm: struck first (and spoiled its blow), how far into its opening, or how late after its guard came back.
+- A dummy's blow never kills you; at the last it stops short.
+- Guard lines: a mob can be held to one line with no feints, for Kingdoms' training partners (GuardStances, AttackTells).
+- Built by the PR checks; not played.
+
+## 0.34.73 (2026-12-15): the Within: Reason's own string engine, and the Footings stance (#3445)
+
+- **Strings on Reason's own engine**: a click in combat mode is now the next blow of Reason's own string engine instead of Combo Clash's. It is still one looping string per weapon, four places, the Z Fighter's extra light blows and the launcher as before. The engine picks the move, times it from the move's speed (quick, medium, heavy, quicker or slower with the weapon's attack speed), lands it on who is in front within reach (the locked foe or the one aimed at first) and sets the recovery after a hit by the move it was. Heavies, feints, ripostes, dash and dodge cancels, flinches, Combo Clash's block and perfect block, the Killing Cleave, executions and our move sets' motions keep working: the engine keeps each blow in Combo Clash's state the way its own string did. If that state can't be reached, Combo Clash's own strings take over again.
+- **Move properties**: a ducking move lets high blows pass over in its active frames, a hopping move lets low blows pass under, and a sidestep move steps off the line as it starts.
+- **Footings stance** (picked by the player; the string editor sets it): four footings (left lead square, left lead turned, right lead square, right lead turned). Each footing has its own short list of moves (up to 4). In the stance each blow is the next move of the footing you stand in, the last one in the list is that footing's finisher, and the move's footing change (same, switch, turn, both) leaves you in the next footing. A short step changes footing without a blow. Turning the stance on, setting a footing's moves and the step are taken by the server only inside the Within.
+- **Hooks for abilities**: the engine says where a blow is (wind-up, active, recovery), whether a link may go, lets a move cancel a blow outside its active frames and keep the string's place, and tells listeners when each blow starts and lands. Nothing uses them yet.
+- Classes: `combat.strings.StringEngine` (new), `combat.strings.Footings` (new), `combat.StringPicks`, `compat.ComboClashCompat`, `mixin.comboclash.CombatManagerMixin`, `client.compat.ComboClashClient`.
+- Built by the PR checks; not played.

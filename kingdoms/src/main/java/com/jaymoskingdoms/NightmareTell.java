@@ -19,7 +19,7 @@ import net.minecraft.world.entity.LivingEntity;
  * no harm from anything shot or thrown (an arrow, a bolt, WeaponMod's musket and flintlock balls), only from a blow in
  * hand, which is the mod's design. It never showed: the shot simply did nothing. Now a shot goes through it as a puff
  * of smoke with a soul's sigh, and the one who fired is told, now and then, that only steel up close will do
- * ({@code mixin.graveyard.NightmareShotMixin}; skipped without The Graveyard).
+ * (called from {@code graveyard.entities.NightmareEntity#hurtServer}).
  */
 public final class NightmareTell {
 	/** The shooter is told again no sooner than this (ticks). */

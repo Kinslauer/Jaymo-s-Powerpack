@@ -70,6 +70,7 @@ public final class BayonetClash {
 			}
 			int move = blow.fourth() ? 3 : Math.floorMod(ComboClashCompat.blowNumber(player) - 1, 3);
 			MOVE.put(player.getUUID(), move);
+			com.jaymospowers.combat.moves.MoveData.thrown(player, "bayonet_musket", move);
 			String gun = TaczGuns.gunId(held);
 			switch (move) {
 				case 1 -> {

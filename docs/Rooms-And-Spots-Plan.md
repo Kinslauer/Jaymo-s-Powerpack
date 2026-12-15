@@ -186,8 +186,13 @@ column). **Recommend** the video's grid as is, with rooms made of joined cells.
 - PR 3343 (merged): step 1, the roof fix (`Grounded`).
 - PR 3347 (merged): steps 2 and 3, spots (`Spots`, `SpotLife`, `Blueprint.Spot`, `Sketch.spot`).
 - PR 3352 (merged): steps 4 and 5a, the 5x5 generator (`Modules`) with the tavern and the butcher's house.
-- This PR: the great hall (a wealthy kingdom's; `CourtLife` holds an evening feast there on its marked courtier and jester
-  spots), the townhouse (one house in three) and the guardhouse (half the barracks).
+- PR 3358 (merged): the great hall (a wealthy kingdom's; `CourtLife` holds an evening feast there on its marked courtier and
+  jester spots), the townhouse (one house in three) and the guardhouse (half the barracks).
 - Choice made: the great hall does not move the realm's keep or throne. The throne is used in about 60 places (sieges,
   ruins, guard posts, the panic room), so day court stays at the throne and the hall is for the evening feast.
-- Left for later: a planner step that adds a wing to a standing 5x5 building.
+- This PR: step 4's extensions (`Wings`). The planner adds a wing of one or two rooms against a side or the back of a
+  standing 5x5 house, tavern, butcher's or guardhouse (never its front), drawn in the host's kit under a flat roof, and
+  knocks a doorway through the host's wall when it's done. It's tried when a town has nothing new to build or nowhere to
+  put it, and one fresh plan in three that would put up a new house or other 5x5 kind first. At most two wings a building.
+  Operators can start one with `/... project start wing`. The great hall gets none: it's one tall storey, and a wing's
+  roof wouldn't meet its wall.

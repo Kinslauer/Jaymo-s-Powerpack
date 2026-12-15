@@ -1,0 +1,57 @@
+{
+ "title": "Ability: Xenoform: Howl",
+ "kind": "ability",
+ "power": "xenoform:howl",
+ "moves": [
+  {
+   "name": "Pounce",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "hopping"
+   ],
+   "hits": [],
+   "id": "ability_1",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Howl.java",
+   "place": "landed"
+  },
+  {
+   "name": "Scent",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "ducking"
+   ],
+   "hits": [
+    "trip"
+   ],
+   "id": "ability_3",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Howl.java",
+   "place": "landed"
+  },
+  {
+   "name": "Lockjaw",
+   "speed": "medium",
+   "footing": "same",
+   "props": [],
+   "hits": [
+    "bleed"
+   ],
+   "id": "ability_4",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Howl.java",
+   "place": "landed"
+  },
+  {
+   "name": "Alpha",
+   "speed": "medium",
+   "footing": "same",
+   "props": [
+    "double"
+   ],
+   "hits": [],
+   "id": "ultimate",
+   "source": "src/main/java/com/jaymospowers/power/xenoform/forms/Howl.java",
+   "place": "none"
+  }
+ ]
+}

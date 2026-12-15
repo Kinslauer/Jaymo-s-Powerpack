@@ -27,8 +27,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * A shove for everyone (Andy picked it from Hackers 'n Slashers, All Rights Reserved: the idea is its, the code, names and
  * effects are ours). The Shove key (default backslash, rebindable) strikes the one in front of you with whatever you
- * hold, and so does a quick tap of attack with the guard key (F) held ({@link Bash}: held, that tap becomes a charged
- * bash). A weapon in the main hand is a pommel strike, an empty main hand a two-handed push, anything else a shoulder
+ * hold. (That tap of attack with the guard key held is the stance ability now, {@link StanceAbility}; the shove kept
+ * this key, and so did the beat of an armed foe's blade further out than a shove reaches, {@link Beat}.) A weapon in the main hand is a pommel strike, an empty main hand a two-handed push, anything else a shoulder
  * shove. You lunge half a step, what's in front of you within {@link #REACH} is struck and pushed back, and its guard is
  * broken for a moment (a raised shield or weapon guard is knocked aside, as the shield bash does).
  * <p>
@@ -78,7 +78,12 @@ public final class Shove {
 
 	public static void init() {
 		PayloadTypeRegistry.serverboundPlay().register(Press.TYPE, Press.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Press.TYPE, (payload, context) -> shove(context.player()));
+		ServerPlayNetworking.registerGlobalReceiver(Press.TYPE, (payload, context) -> {
+			// further out than a shove reaches, an armed press at an armed foe beats their blade aside (Beat); else the shove
+			if (!Beat.tap(context.player())) {
+				shove(context.player());
+			}
+		});
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> LAST.remove(handler.player.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> LAST.clear());
 	}
@@ -98,7 +103,7 @@ public final class Shove {
 		return user.getMainHandItem().isEmpty();
 	}
 
-	/** The Shove key, or a tap of attack with the guard key held ({@link Bash}): the shove, if it's ready and paid for. */
+	/** The Shove key: the shove, if it's ready and paid for. */
 	static void shove(ServerPlayer player) {
 		ServerLevel level = player.level();
 		long now = level.getGameTime();

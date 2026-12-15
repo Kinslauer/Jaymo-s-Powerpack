@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "jaymoskingdoms:block/chiseled_stone_altar_lit",
+    "side": "jaymoskingdoms:block/dark_chiseled_stone_bricks"
+  }
+}

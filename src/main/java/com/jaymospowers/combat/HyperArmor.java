@@ -32,13 +32,16 @@ public final class HyperArmor {
 		return armor >= HEAVY_ARMOR ? HEAVY : armor >= MAIL_ARMOR ? MAIL : 0;
 	}
 
-	/** After a blow: armour carries the swing only if that blow did not break its poise. */
+	/**
+	 * After a blow: armour carries the swing only if that blow did not break its poise. So does an armoured move of the
+	 * Within's ({@code combat.moves.MoveData#armoured}), whatever is worn.
+	 */
 	public static boolean absorbs(ServerPlayer player, long swingStart) {
-		return hits(player) > 0 && !Poise.brokeNow(player);
+		return com.jaymospowers.core.finisher.KillingCleave.armoured(player) || (hits(player) > 0 || com.jaymospowers.combat.moves.MoveData.armoured(player)) && !Poise.brokeNow(player);
 	}
 
 	/** Before Combo Clash's flinch: whether this blow's impact leaves enough poise for armour to carry the swing. */
 	public static boolean absorbs(ServerPlayer player, LivingEntity attacker, long swingStart) {
-		return hits(player) > 0 && Poise.wouldAbsorb(player, attacker);
+		return com.jaymospowers.core.finisher.KillingCleave.armoured(player) || (hits(player) > 0 || com.jaymospowers.combat.moves.MoveData.armoured(player)) && Poise.wouldAbsorb(player, attacker);
 	}
 }

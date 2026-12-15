@@ -1,0 +1,9 @@
+{
+	"required": false,
+	"package": "com.jaymoskingdoms.graveyard.mixin",
+	"plugin": "com.jaymoskingdoms.graveyard.util.OptionalTargetMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"minVersion": "0.8",
+	"mixins": ["MoonriseEntityChunkMixin"],
+	"injectors": { "defaultRequire": 0 }
+}

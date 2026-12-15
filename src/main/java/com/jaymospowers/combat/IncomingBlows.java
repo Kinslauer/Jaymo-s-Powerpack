@@ -11,8 +11,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Andy (2026-11-05): "is it possible to add an indicator for pvp? as of right now it is hard to parry or defend at all".
@@ -28,6 +31,9 @@ import net.minecraft.world.phys.Vec3;
  * the blow comes from, closing on the crosshair as the blow comes in, white (parry it) or red (too heavy: block or dodge),
  * and gold in its last stretch: a guard raised while it's gold is a perfect parry.</li>
  * </ul>
+ * Andy (2026-12-13): "we also need feedback on a succesful block on the indicators". When the blow meets your guard you
+ * are told how it went ({@link Met}): blocked, past the guard (a stance on another line, or knocked aside), parried or
+ * parried perfectly, and the cue shows it. A player's swing carries the line it's aimed at, so it forms its chevron too.
  * No chat text, no FOV change.
  */
 public final class IncomingBlows {
@@ -37,13 +43,20 @@ public final class IncomingBlows {
 	public static final double REACH_SLACK = 1.5;
 	/** The cue's length is clamped to this (ticks). */
 	public static final int MIN_TICKS = 3, MAX_TICKS = 30;
+	/** {@link Incoming#line} when the blow's line isn't told (a mob's shows beside its star instead). */
+	public static final int NO_LINE = 9;
+	/** How a blow met your guard ({@link Met#result}): stopped, got past it, parried, parried perfectly. */
+	public static final int BLOCKED = 0, PAST = 1, PARRIED = 2, PERFECT = 3;
+	/** A blow the guard stopped no more of than this share got past it. */
+	static final float PAST_SHARE = 0.15F;
 
 	/**
 	 * Server → the one a blow is coming at: from {@code attacker} (entity id), landing in {@code ticks}, too {@code heavy}
 	 * to parry, or {@code yellow}: can't be blocked ({@link Guard#UNBLOCKABLE_TAG}); {@code tell}: the client draws the star and rings the bell itself (a player's swing, whose tell nobody else
-	 * gets), otherwise the server already did (a mob's).
+	 * gets), otherwise the server already did (a mob's); {@code line}: the line it's aimed at ({@link GuardStances}), or
+	 * {@link #NO_LINE}.
 	 */
-	public record Incoming(int attacker, int ticks, boolean heavy, boolean tell, boolean yellow) implements CustomPacketPayload {
+	public record Incoming(int attacker, int ticks, boolean heavy, boolean tell, boolean yellow, int line) implements CustomPacketPayload {
 		public static final Type<Incoming> TYPE = new Type<>(JaymosPowers.id("incoming_blow"));
 		public static final StreamCodec<ByteBuf, Incoming> CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_INT, Incoming::attacker,
@@ -51,10 +64,25 @@ public final class IncomingBlows {
 			ByteBufCodecs.BOOL, Incoming::heavy,
 			ByteBufCodecs.BOOL, Incoming::tell,
 			ByteBufCodecs.BOOL, Incoming::yellow,
+			ByteBufCodecs.VAR_INT, Incoming::line,
 			Incoming::new);
 
 		@Override
 		public Type<Incoming> type() {
+			return TYPE;
+		}
+	}
+
+	/** Server → the one whose guard {@code attacker}'s blow (entity id) just met: how it went ({@link #BLOCKED} and on). */
+	public record Met(int attacker, int result) implements CustomPacketPayload {
+		public static final Type<Met> TYPE = new Type<>(JaymosPowers.id("incoming_blow_met"));
+		public static final StreamCodec<ByteBuf, Met> CODEC = StreamCodec.composite(
+			ByteBufCodecs.VAR_INT, Met::attacker,
+			ByteBufCodecs.VAR_INT, Met::result,
+			Met::new);
+
+		@Override
+		public Type<Met> type() {
 			return TYPE;
 		}
 	}
@@ -64,6 +92,29 @@ public final class IncomingBlows {
 
 	public static void init() {
 		PayloadTypeRegistry.clientboundPlay().register(Incoming.TYPE, Incoming.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(Met.TYPE, Met.CODEC);
+	}
+
+	/** {@code attacker}'s blow met {@code player}'s guard, with {@code result} ({@link #BLOCKED} and on): their cue shows it. */
+	public static void met(@Nullable Entity player, @Nullable Entity attacker, int result) {
+		if (player instanceof ServerPlayer target && attacker != null && attacker != target && ServerPlayNetworking.canSend(target, Met.TYPE)) {
+			ServerPlayNetworking.send(target, new Met(attacker.getId(), result));
+		}
+	}
+
+	/**
+	 * {@code source}'s blow of {@code damage} on {@code victim}'s raised guard or shield, of which it stopped {@code blocked}
+	 * ({@code GuardStanceBlockMixin}): blocked, or past the guard when it stopped next to nothing.
+	 */
+	public static void blocked(LivingEntity victim, DamageSource source, float damage, float blocked) {
+		if (damage > 0.0F && blocked > 0.0F) {
+			boolean past = blocked <= damage * PAST_SHARE;
+			met(victim, source.getEntity(), past ? PAST : BLOCKED);
+			if (!past) {
+				// (the Within) a blocked blow is a step toward learning it
+				Learning.guarded(victim, source.getEntity());
+			}
+		}
 	}
 
 	/**
@@ -92,7 +143,8 @@ public final class IncomingBlows {
 					continue;
 				}
 			}
-			send(target, attacker, upswing, false, false, true);
+			// (the line they aim at, so the cue forms its chevron)
+			send(target, attacker, upswing, false, false, true, GuardStances.lineOfPart(com.jaymospowers.core.Dismember.aimedPart(attacker, target)));
 		}
 	}
 
@@ -107,15 +159,15 @@ public final class IncomingBlows {
 	/** {@link #aimed(LivingEntity, LivingEntity, int, boolean)} for a blow that may be a yellow one: it can't be blocked. */
 	public static void aimed(LivingEntity attacker, LivingEntity target, int ticks, boolean heavy, boolean yellow) {
 		if (target instanceof ServerPlayer player && player != attacker) {
-			send(player, attacker, ticks, heavy, yellow, false);
+			send(player, attacker, ticks, heavy, yellow, false, NO_LINE);
 			// ((0.21.20) for a parry to turn you toward, Crowds)
 			Crowds.incoming(attacker, player, ticks);
 		}
 	}
 
-	private static void send(ServerPlayer target, LivingEntity attacker, int ticks, boolean heavy, boolean yellow, boolean tell) {
+	private static void send(ServerPlayer target, LivingEntity attacker, int ticks, boolean heavy, boolean yellow, boolean tell, int line) {
 		if (ServerPlayNetworking.canSend(target, Incoming.TYPE)) {
-			ServerPlayNetworking.send(target, new Incoming(attacker.getId(), Mth.clamp(ticks, MIN_TICKS, MAX_TICKS), heavy, tell, yellow));
+			ServerPlayNetworking.send(target, new Incoming(attacker.getId(), Mth.clamp(ticks, MIN_TICKS, MAX_TICKS), heavy, tell, yellow, line));
 		}
 		// in Time Flow the blow is marked over its attacker from now, and met as it comes (docs/Crowd-Fights-Plan.md, steps 2 and 3)
 		com.jaymospowers.power.chrono.ChronoFlow.coming(target, attacker, Mth.clamp(ticks, MIN_TICKS, MAX_TICKS), heavy);

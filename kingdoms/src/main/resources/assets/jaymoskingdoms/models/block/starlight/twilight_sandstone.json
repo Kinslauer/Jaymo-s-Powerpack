@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "jaymoskingdoms:block/starlight/twilight_sandstone_bottom",
+    "side": "jaymoskingdoms:block/starlight/twilight_sandstone",
+    "top": "jaymoskingdoms:block/starlight/twilight_sandstone_top"
+  }
+}

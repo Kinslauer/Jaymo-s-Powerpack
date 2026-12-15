@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "jaymoskingdoms:block/old_moon_altar",
+      "y": 270
+    },
+    "facing=north": {
+      "model": "jaymoskingdoms:block/old_moon_altar",
+      "y": 180
+    },
+    "facing=south": {
+      "model": "jaymoskingdoms:block/old_moon_altar"
+    },
+    "facing=west": {
+      "model": "jaymoskingdoms:block/old_moon_altar",
+      "y": 90
+    }
+  }
+}

@@ -17,6 +17,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -42,7 +43,7 @@ public class MapScreen extends Screen {
 	/** Xaero's World Map's open-map key (its name in the controls list). */
 	static final String XAERO_MAP_KEY = "gui.xaero_open_map";
 
-	private record Pin(Component name, BlockPos pos, int color) {
+	record Pin(Component name, BlockPos pos, int color) {
 	}
 
 	private static int lastZoom = DEFAULT_ZOOM;
@@ -123,7 +124,7 @@ public class MapScreen extends Screen {
 	}
 
 	/** Every waypoint in the world you stand in, nearest first. */
-	private List<Pin> pins(LocalPlayer player) {
+	static List<Pin> pins(LocalPlayer player) {
 		List<Pin> pins = new ArrayList<>();
 		String here = player.level().dimension().identifier().toString();
 		List<ArsenalPlaces.Place> marks = ArsenalPlaces.marks(player);
@@ -154,6 +155,18 @@ public class MapScreen extends Screen {
 		int mx = x + MAP_X, my = y + MAP_Y;
 		CharacterScreen.recess(graphics, mx - 1, my - 1, MAP_SIZE + 2, MAP_SIZE + 2);
 		int n = MAP_SIZE / CELL;
+		Component blank = MenuTabs.mapBlank();
+		if (blank != null) {
+			// (Kingdoms' Cast Out road: you don't know these lands yet, so the map is empty, with no waypoints and no you)
+			graphics.fill(mx, my, mx + MAP_SIZE, my + MAP_SIZE, COLOR_BLANK);
+			int lx = mx + MAP_SIZE + 8, lw = x + W - 8 - lx, ly = my;
+			UiStyle.line(graphics, this.font, Component.translatable("menu.jaymospowers.map.waypoints"), lx, ly, lw, PowerScreen.COLOR_GOLD);
+			for (FormattedCharSequence line : this.font.split(blank, lw)) {
+				graphics.text(this.font, line, lx, ly += 12, PowerScreen.COLOR_DIM, false);
+			}
+			super.extractRenderState(graphics, mouseX, mouseY, a);
+			return;
+		}
 		if (this.drawnZoom != this.zoom || this.cells == null) {
 			this.drawnX = player.getBlockX();
 			this.drawnZ = player.getBlockZ();
@@ -245,7 +258,7 @@ public class MapScreen extends Screen {
 	}
 
 	/** The land about ({@code cx}, {@code cz}): one sample per cell, shaded by the slope from the north. */
-	private static int[] draw(ClientLevel level, int cx, int cz, int scale, int n) {
+	static int[] draw(ClientLevel level, int cx, int cz, int scale, int n) {
 		int[] out = new int[n * n];
 		int[] heights = new int[n];
 		for (int row = -1; row < n; row++) {

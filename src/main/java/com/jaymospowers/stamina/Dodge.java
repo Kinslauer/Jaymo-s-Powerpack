@@ -107,11 +107,14 @@ public final class Dodge {
 	public static final float QUICK_SHARE = 0.25F;
 	// ================================================================================================================
 
-	/** Client → server: a dodge started along {@code (x, z)} (a unit vector on the ground): a dash, or a landing roll. */
-	public record Start(float x, float z, boolean dash) implements CustomPacketPayload {
+	/**
+	 * Client → server: a dodge started along {@code (x, z)} (a unit vector on the ground): a dash, or a landing roll.
+	 * {@code clash}: Combo Clash's combat mode is on for them ({@link #look}).
+	 */
+	public record Start(float x, float z, boolean dash, boolean clash) implements CustomPacketPayload {
 		public static final Type<Start> TYPE = new Type<>(JaymosPowers.id("dodge"));
 		public static final StreamCodec<ByteBuf, Start> CODEC = StreamCodec.composite(ByteBufCodecs.FLOAT, Start::x, ByteBufCodecs.FLOAT, Start::z,
-			ByteBufCodecs.BOOL, Start::dash, Start::new);
+			ByteBufCodecs.BOOL, Start::dash, ByteBufCodecs.BOOL, Start::clash, Start::new);
 
 		@Override
 		public Type<Start> type() {
@@ -160,20 +163,64 @@ public final class Dodge {
 		}
 	}
 
+	/**
+	 * Whether {@code player}'s dashes are the acrobatic ones (both sides; the Agility points are only on their own client):
+	 * Web and Wind holders, and anyone with the Agility that gives the backflip.
+	 */
+	public static boolean acrobatic(Player player) {
+		net.minecraft.resources.Identifier power = player.getAttached(com.jaymospowers.core.Powers.POWER);
+		return power != null && ACROBATIC_POWERS.contains(power.getPath())
+			|| com.jaymospowers.core.Agility.points(player) >= com.jaymospowers.freerun.moves.Acrobatics.BACKFLIP_AGILITY;
+	}
+
+	/**
+	 * How a dodge {@code player} starts is drawn ({@link #LOOK_OURS} and the rest; both sides): {@code dash}, a dash and not a
+	 * landing; {@code clash}, Combo Clash's combat mode on; {@code along}, the cosine of its way off where they face.
+	 */
+	public static int look(Player player, boolean dash, boolean clash, double along) {
+		if (!dash || spiritCarries(player) || Boolean.TRUE.equals(player.getAttached(STRETCHY))) {
+			return LOOK_OURS;
+		}
+		if (acrobatic(player)) {
+			return LOOK_LEGENDS;
+		}
+		return clash && along >= CLASH_COS ? LOOK_CLASH : LOOK_OURS;
+	}
+
 	/** Whether {@code player}'s mana spirit carries their dodges now (Kingdoms; both sides). */
 	public static boolean spiritCarries(Player player) {
 		return KingdomsCompat.spiritOut(player);
 	}
 
-	/** A dodge: when it started, which way it goes (a unit vector on the ground), and its kind ({@link #DASH}, {@link #ROLL}, {@link #FLIP}). */
-	public record Rolling(long start, float x, float z, int kind) {
+	/**
+	 * A dodge: when it started, which way it goes (a unit vector on the ground), its kind ({@link #DASH}, {@link #ROLL},
+	 * {@link #FLIP}) and how it's drawn ({@link #look}).
+	 */
+	public record Rolling(long start, float x, float z, int kind, int look) {
 		public static final StreamCodec<ByteBuf, Rolling> STREAM_CODEC = StreamCodec.composite(
 			ByteBufCodecs.VAR_LONG, Rolling::start,
 			ByteBufCodecs.FLOAT, Rolling::x,
 			ByteBufCodecs.FLOAT, Rolling::z,
 			ByteBufCodecs.VAR_INT, Rolling::kind,
+			ByteBufCodecs.VAR_INT, Rolling::look,
 			Rolling::new);
+
+		/** Drawn as our own ({@link #LOOK_OURS}). */
+		public Rolling(long start, float x, float z, int kind) {
+			this(start, x, z, kind, LOOK_OURS);
+		}
 	}
+
+	/**
+	 * How a dash is drawn (Andy, 2026-12-13, picking from every version we'd had: Combo Clash's own dash, and "web, wind and
+	 * high agility should get the legends dodges that are more acrobatic"): our own ({@code EvadePose}), Combo Clash's own
+	 * forward dash in its combat mode, or the Legends Mod Core's evades ({@code CoreMotionPal}). A roll and a flip are always our own.
+	 */
+	public static final int LOOK_OURS = 0, LOOK_CLASH = 1, LOOK_LEGENDS = 2;
+	/** Combo Clash's dash is its forward one: a dash this near straight ahead (cosine off where they face). */
+	public static final double CLASH_COS = 0.5;
+	/** The powers whose holders' dashes are the Legends evades. */
+	public static final java.util.Set<String> ACROBATIC_POWERS = java.util.Set.of("web", "wind");
 
 	/** How long a dodge of this kind is drawn, till the body is back as it was (ticks). */
 	public static int drawn(int kind) {
@@ -227,6 +274,9 @@ public final class Dodge {
 	private static final List<Listener> LISTENERS = new ArrayList<>();
 	/** Server: game time of each player's last dodge. */
 	private static final Map<UUID, Long> LAST = new HashMap<>();
+	/** Start tick of the dodge that already earned an opening, even if several attacks arrive together. */
+	private static final Map<UUID, Long> PERFECT = new HashMap<>();
+	private static final int PERFECT_TICKS = 2;
 	/** The wait owed after each player's last dodge (the usual {@link #COOLDOWN}, or quick feet's gap), and their quick run. */
 	private static final Map<UUID, Integer> GAP = new HashMap<>();
 	private static final Map<UUID, java.util.ArrayDeque<Long>> RUNS = new HashMap<>();
@@ -252,6 +302,7 @@ public final class Dodge {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !(entity instanceof ServerPlayer player && evades(player, source)));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			LAST.remove(handler.player.getUUID());
+			PERFECT.remove(handler.player.getUUID());
 			GAP.remove(handler.player.getUUID());
 			RUNS.remove(handler.player.getUUID());
 			EVADES_UNTIL.remove(handler.player.getUUID());
@@ -279,6 +330,7 @@ public final class Dodge {
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
 			LAST.clear();
+			PERFECT.clear();
 			GAP.clear();
 			RUNS.clear();
 			EVADES_UNTIL.clear();
@@ -425,8 +477,14 @@ public final class Dodge {
 		dir = dir.lengthSqr() < 1.0E-4 ? facing.reverse() : dir.normalize();
 		BACKWARD.put(player.getUUID(), dir.dot(facing) < BACKWARD_COS);
 		// (a landing roll with a spirit out is its pulled dash: upright)
-		player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, start.dash() || spiritCarries(player) ? DASH : ROLL));
+		int kind = start.dash() || spiritCarries(player) ? DASH : ROLL;
+		int look = look(player, start.dash(), start.clash(), dir.dot(facing));
+		player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, kind, look));
 		com.jaymospowers.compat.ComboClashCompat.dodged(player, dir.dot(facing) > -BACKWARD_COS);
+		if (look == LOOK_CLASH && !com.jaymospowers.compat.ComboClashCompat.clashDash(player)) {
+			// (its motion couldn't be played: drawn as our own)
+			player.setAttached(ROLLING, new Rolling(now, (float)dir.x, (float)dir.z, kind, LOOK_OURS));
+		}
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_NODAMAGE, SoundSource.PLAYERS, 0.7F, 1.4F);
 		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.WOOL_STEP, SoundSource.PLAYERS, 0.6F, 0.8F);
 		skid(level, player, dir);
@@ -574,7 +632,16 @@ public final class Dodge {
 			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.8F, 1.2F);
 		}
 		level.sendParticles(ParticleTypes.SWEEP_ATTACK, player.getX(), player.getY() + 1.0, player.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
-		level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.6F, 1.6F);
+		long now = level.getGameTime();
+		Long start = LAST.get(player.getUUID());
+		if (start != null && now >= start && now - start < PERFECT_TICKS && !start.equals(PERFECT.get(player.getUUID()))
+			&& source.getEntity() instanceof LivingEntity foe && foe != player && foe.isAlive()) {
+			PERFECT.put(player.getUUID(), start);
+			com.jaymospowers.combat.Guard.dodgeCounter(player, foe);
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BREEZE_SHOOT, SoundSource.PLAYERS, 0.65F, 1.65F);
+		} else {
+			level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.PLAYER_ATTACK_WEAK, SoundSource.PLAYERS, 0.6F, 1.6F);
+		}
 		for (EvadeListener listener : EVADE_LISTENERS) {
 			listener.evaded(player, source);
 		}

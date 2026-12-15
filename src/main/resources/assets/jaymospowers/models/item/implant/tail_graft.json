@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "jaymospowers:item/implant/tail_graft",
+    "layer1": "jaymospowers:item/implant/tail_graft_detail"
+  }
+}

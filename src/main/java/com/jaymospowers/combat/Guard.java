@@ -151,6 +151,8 @@ public final class Guard {
 	public static final int PARRY_STUN = 12, PARRY_RIPOSTE_TICKS = 25;
 	/** (defence disciplines) A plain parry's feathers back. */
 	public static final int PARRY_REFUND = 2;
+	/** Feathers (halves) a shield block on its stance's line gives back ({@link #shieldMatched}). */
+	public static final int SHIELD_MATCH_REFUND = 2;
 	public static final double PARRY_SHOVE = 0.45;
 	public static final float PARRY_RIPOSTE = 1.25F;
 	/**
@@ -250,6 +252,8 @@ public final class Guard {
 	private static final class Raise {
 		long start = Long.MIN_VALUE / 2;
 		boolean up, parried, eager;
+		/** A raise starting up to this game time is rushed ({@link #rush}): it blocks, but has no parry window. */
+		long rushedUntil = Long.MIN_VALUE / 2;
 	}
 
 	/** A riposte owed: on whom, until when, how much harder. */
@@ -263,6 +267,18 @@ public final class Guard {
 	private static final List<Echo> ECHOES = new java.util.ArrayList<>();
 	private static final Map<UUID, Raise> RAISES = new HashMap<>();
 	private static final Map<UUID, Riposte> RIPOSTES = new HashMap<>();
+
+	private static final int DODGE_COUNTER_TICKS = 12;
+	private static final float DODGE_COUNTER_FACTOR = 1.15F;
+
+	/** One melee counter against the attacker. A dodge cannot displace a stronger parry reward. */
+	public static void dodgeCounter(ServerPlayer player, LivingEntity foe) {
+		long now = player.level().getGameTime();
+		Riposte prior = RIPOSTES.get(player.getUUID());
+		if (prior == null || prior.until() < now || prior.factor() <= DODGE_COUNTER_FACTOR) {
+			RIPOSTES.put(player.getUUID(), new Riposte(foe.getUUID(), now + DODGE_COUNTER_TICKS, DODGE_COUNTER_FACTOR));
+		}
+	}
 	/** Until when (game time) each player parries everything that reaches them ({@link #AUTO_PARRY_TICKS}). */
 	private static final Map<UUID, Long> AUTO_PARRY = new HashMap<>();
 	/** Set while an auto-parry is being made, so it doesn't open its own window again. */
@@ -484,10 +500,21 @@ public final class Guard {
 		return player.isUsingItem() && player.getUseItem().has(DataComponents.BLOCKS_ATTACKS) && !HammerSlam.charging(player);
 	}
 
+	/**
+	 * Andy (2026-12-14): "defense needs to be more responsive". A guard rushed up, pressed in the moment after a blow
+	 * landed ({@code Tempo}'s panic) or held through a swing or a flinch ({@code GuardKey}), still comes up and blocks
+	 * as soon as it can, but it can't parry: a raise by {@code player} starting within {@code ticks} from now is too eager.
+	 */
+	public static void rush(ServerPlayer player, int ticks) {
+		Raise raise = RAISES.computeIfAbsent(player.getUUID(), id -> new Raise());
+		raise.rushedUntil = Math.max(raise.rushedUntil, player.level().getGameTime() + ticks);
+	}
+
 	private static Raise raise(ServerPlayer player) {
 		Raise raise = RAISES.computeIfAbsent(player.getUUID(), id -> new Raise());
 		long now = player.level().getGameTime();
-		raise.eager = now - raise.start < EAGER_TICKS / CombatAttrs.of(player, CombatAttrs.PARRY_RECHARGE) && !raise.parried;
+		raise.eager = now - raise.start < EAGER_TICKS / CombatAttrs.of(player, CombatAttrs.PARRY_RECHARGE) && !raise.parried
+			|| now <= raise.rushedUntil;
 		raise.start = now;
 		raise.parried = false;
 		raise.up = true;
@@ -744,6 +771,8 @@ public final class Guard {
 			}
 			victim.stopUsingItem();
 			level.sendParticles(ParticleTypes.CRIT, victim.getX(), victim.getEyeY() - 0.3, victim.getZ(), 6, 0.3, 0.2, 0.3, 0.15);
+			// the incoming-blow cue shows it got past
+			IncomingBlows.met(victim, source.getEntity(), IncomingBlows.PAST);
 		}
 		return true;
 	}
@@ -754,6 +783,19 @@ public final class Guard {
 		return from != null && source.getDirectEntity() != player
 			&& (source.getDirectEntity() != null || source.getEntity() != null || source.is(DamageTypeTags.IS_EXPLOSION))
 			&& inFront(player, from, 90.0);
+	}
+
+	/**
+	 * A shield met {@code source}'s blow from the front. Andy (2026-12-13): "Shields should block all lines and restore lost
+	 * resources for matching". It stops every line whole; on the line {@code player}'s stance covers it is true, and the
+	 * block takes no wear off the shield and gives back {@link #SHIELD_MATCH_REFUND} feathers (halves).
+	 */
+	public static boolean shieldMatched(ServerPlayer player, DamageSource source) {
+		if (GuardStances.stance(player) != GuardStances.line(player, source)) {
+			return false;
+		}
+		Feathers.refund(player, SHIELD_MATCH_REFUND);
+		return true;
 	}
 
 	public static void repelShieldBlow(ServerPlayer player, LivingEntity attacker, DamageSource source) {
@@ -864,6 +906,8 @@ public final class Guard {
 			raise.parried = true;
 		}
 		ServerPlayNetworking.send(player, new Parried(perfect));
+		// the incoming-blow cue shows the parry
+		IncomingBlows.met(player, attacker, perfect ? IncomingBlows.PERFECT : IncomingBlows.PARRIED);
 		PARRIED.invoker().parried(player, attacker, perfect);
 	}
 

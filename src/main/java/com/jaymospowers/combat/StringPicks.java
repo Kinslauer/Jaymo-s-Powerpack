@@ -51,6 +51,11 @@ public final class StringPicks {
 	public static final int DEFAULT = -1;
 	/** The picks key of a Z Fighter's bare-handed string (picks are his moves' ids). */
 	public static final String ZFIGHTER = "#zfighter";
+	/**
+	 * (Andy's tail fighting picks, 2026-12-14) The picks key of a tailed fighter's bare-handed string when they neither box
+	 * nor fight as a Z Fighter. Every string can hold tail moves too ({@code combat.tail.TailMove#pick}, below 0).
+	 */
+	public static final String TAIL = "#tail";
 	/** The picks key of a boxing style's string, before the style's id (picks are {@code Boxing.Punch} places). */
 	static final String FISTS = "#fists/";
 	/** How often each player's main hand is looked at for a kind of weapon not held before this life (ticks). */
@@ -159,15 +164,17 @@ public final class StringPicks {
 
 	/**
 	 * The attack {@code player} picked for the {@code blow}th blow of their string with {@code stack} (counting from 1),
-	 * or null for the default string's: no Weapon Forms, nothing picked there, or a pick past the weapon's attacks.
+	 * or null for the default string's: no Weapon Forms, nothing picked there, a pick past the weapon's attacks, or a swing
+	 * not learnt yet ({@link Learning}: the weapon's own are known from the start).
 	 */
 	public static @Nullable Integer picked(Player player, ItemStack stack, int blow, boolean finisher, int attacks) {
 		if (!KingdomsCompat.knowsForms(player)) {
 			return null;
 		}
 		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
-		int pick = picks(player, stack).get(place);
-		return pick >= 0 && pick < attacks ? pick : null;
+		int pick = pickAt(player, kind(stack), place);
+		// (the Within) a swing that isn't the weapon's own is thrown only once it's learnt (Learning)
+		return pick >= 0 && pick < attacks && Learning.knowsAttack(player, stack, pick) ? pick : null;
 	}
 
 	/**
@@ -179,7 +186,7 @@ public final class StringPicks {
 			return null;
 		}
 		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
-		int pick = picks(player, fistKind(style)).get(place);
+		int pick = pickAt(player, fistKind(style), place);
 		com.jaymospowers.boxing.Boxing.Punch[] punches = com.jaymospowers.boxing.Boxing.Punch.values();
 		return pick >= 0 && pick < punches.length && com.jaymospowers.boxing.Boxing.pickable(player, style).contains(punches[pick]) ? punches[pick] : null;
 	}
@@ -193,7 +200,7 @@ public final class StringPicks {
 		if (!finisher && (blow < 1 || blow > FINISHER)) {
 			return null;
 		}
-		int pick = picks(player, ZFIGHTER).get(finisher ? FINISHER : blow - 1);
+		int pick = pickAt(player, ZFIGHTER, finisher ? FINISHER : blow - 1);
 		for (int move : pool) {
 			if (move == pick) {
 				return pick;
@@ -202,10 +209,74 @@ public final class StringPicks {
 		return null;
 	}
 
+	/**
+	 * The string {@code player} fights just now: a weapon's kind, the boxing style they box in, a Z Fighter's bare hands,
+	 * else {@link #TAIL}. Either side.
+	 */
+	public static String activeKind(Player player) {
+		ItemStack main = player.getMainHandItem();
+		if (!main.isEmpty()) {
+			return kind(main);
+		}
+		com.jaymospowers.boxing.Boxing.Style style = com.jaymospowers.boxing.Boxing.style(player);
+		if (style != null && com.jaymospowers.boxing.Boxing.boxing(player)) {
+			return fistKind(style);
+		}
+		if (com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.zfighter.ZFighterPower.INSTANCE)) {
+			return ZFIGHTER;
+		}
+		return TAIL;
+	}
+
+	/**
+	 * The tail move {@code player} put at the {@code blow}th blow (from 1) of the string they fight just now, or null: none
+	 * there, or one they don't know or their tail can't throw just now (tail folded, cut, gone). Blows past the fourth's
+	 * place throw the third place's pick, as weapons' do.
+	 */
+	public static com.jaymospowers.combat.tail.@Nullable TailMove tailPicked(Player player, int blow, boolean finisher) {
+		int place = finisher ? FINISHER : Math.clamp(blow - 1, 0, FINISHER - 1);
+		com.jaymospowers.combat.tail.TailMove move = com.jaymospowers.combat.tail.TailMove.ofPick(pickAt(player, activeKind(player), place));
+		if (move == null || !move.blow() || !com.jaymospowers.combat.tail.TailMoves.knows(player, move)) {
+			return null;
+		}
+		return com.jaymospowers.combat.tail.TailFighters.can(com.jaymospowers.combat.tail.TailFighters.tail(player), move) ? move : null;
+	}
+
+	/**
+	 * The pick {@code player}'s blow at {@code place} of the string kept as {@code kind} throws: in the Footings stance, the
+	 * next move of the footing they stand in, as Reason's string engine starts the blow ({@code combat.strings.StringEngine#footingPick});
+	 * else the string's own pick there.
+	 */
+	private static int pickAt(Player player, String kind, int place) {
+		Integer footing = com.jaymospowers.combat.strings.StringEngine.footingPick(player);
+		return footing != null ? footing : picks(player, kind).get(place);
+	}
+
 	private static void set(ServerPlayer player, String kind, int place, int attack) {
-		if (place < 0 || place >= BLOWS || attack < DEFAULT || !allowed(player, kind, attack)) {
+		if (place < 0 || place >= BLOWS || !mayPick(player, kind, attack)) {
 			return;
 		}
+		put(player, kind, place, attack);
+	}
+
+	/**
+	 * Whether {@code player} may put {@code attack} in the string kept as {@code kind} ({@link #DEFAULT} where the string
+	 * is theirs to pick): a tail move in any string a tailed fighter keeps, once they know their tail can throw it; else
+	 * an attack, punch or move of that string they've learnt. Also checks the Footings stance's moves
+	 * ({@code combat.strings.Footings}).
+	 */
+	public static boolean mayPick(ServerPlayer player, String kind, int attack) {
+		com.jaymospowers.combat.tail.TailMove tail = com.jaymospowers.combat.tail.TailMove.ofPick(attack);
+		if (tail != null) {
+			// a tail move: any of the strings a tailed fighter keeps, from those they know their tail can throw
+			return (kind.equals(TAIL) || kind.equals(ZFIGHTER) || kind.startsWith(FISTS)
+				|| player.getAttachedOrElse(HELD, Map.of()).containsKey(kind) || kind.equals(kind(player.getMainHandItem())))
+				&& com.jaymospowers.combat.tail.TailMoves.pickable(player).contains(tail);
+		}
+		return attack >= DEFAULT && allowed(player, kind, attack);
+	}
+
+	private static void put(ServerPlayer player, String kind, int place, int attack) {
 		Map<String, List<Integer>> all = new HashMap<>(player.getAttachedOrElse(PICKS, Map.of()));
 		List<Integer> mine = picks(player, kind);
 		mine.set(place, attack);
@@ -219,6 +290,10 @@ public final class StringPicks {
 
 	/** Whether {@code player} may put {@code attack} in the string kept as {@code kind} (a {@link #DEFAULT} always, where the string is theirs to pick). */
 	private static boolean allowed(ServerPlayer player, String kind, int attack) {
+		if (kind.equals(TAIL)) {
+			// (only tail moves go in it, and putting a place back to default)
+			return attack == DEFAULT;
+		}
 		if (kind.equals(ZFIGHTER)) {
 			if (!com.jaymospowers.core.Powers.has(player, com.jaymospowers.power.zfighter.ZFighterPower.INSTANCE)) {
 				return false;
@@ -245,6 +320,6 @@ public final class StringPicks {
 		ItemStack main = player.getMainHandItem();
 		ItemStack sample = !main.isEmpty() && kind(main).equals(kind) ? main : sample(player, kind);
 		int attacks = sample.isEmpty() ? 0 : BetterCombatClash.attacks(sample).size();
-		return attacks > 0 && attack < attacks;
+		return attacks > 0 && attack < attacks && Learning.knowsAttack(player, sample, attack);
 	}
 }

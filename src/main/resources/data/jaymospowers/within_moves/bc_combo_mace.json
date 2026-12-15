@@ -1,0 +1,60 @@
+{
+ "title": "Mace (Better Combat attacks)",
+ "kind": "melee",
+ "about": "Better Combat category 'mace' (one-handed, reach bonus -0.25). Thrown by Combo Clash's string through src/main/java/com/jaymospowers/compat/BetterCombatClash.java. Default finisher is place 3. After these, picks go on to the extras group 'fiery_greatsword'. Items: anvil_fathers_hammer, combo_mace, copper_forge_hammer, diamond_flanged_mace, golden_flanged_mace, hearthguard, iron_flanged_mace, iron_forge_hammer, netherite_flanged_mace, netherite_forge_hammer, steel_forge_hammer, stone_cudgel, stone_flanged_mace, tidebreaker, venom_club, wooden_cudgel, wooden_flanged_mace.",
+ "animations": [
+  "bettercombat:one_handed_slash_horizontal_right",
+  "bettercombat:one_handed_uppercut_right",
+  "bettercombat:one_handed_slam",
+  "bettercombat:one_handed_slash_horizontal_left"
+ ],
+ "moves": [
+  {
+   "name": "Flat slash from the right",
+   "speed": "quick",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "bettercombat:one_handed_slash_horizontal_right#1",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_mace.json"
+  },
+  {
+   "name": "Rising uppercut swing",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "launch",
+    "stagger"
+   ],
+   "id": "bettercombat:one_handed_uppercut_right#2",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_mace.json"
+  },
+  {
+   "name": "Overhead chop",
+   "speed": "heavy",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "posture",
+    "guard",
+    "stagger"
+   ],
+   "id": "bettercombat:one_handed_slam#3",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_mace.json"
+  },
+  {
+   "name": "Flat slash from the left",
+   "speed": "medium",
+   "footing": "switch",
+   "props": [],
+   "hits": [
+    "stagger"
+   ],
+   "id": "bettercombat:one_handed_slash_horizontal_left#4",
+   "source": "src/main/resources/data/jaymospowers/weapon_attributes/combo_mace.json"
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "jaymoskingdoms:block/starlight/twilight_sandstone_top",
+    "side": "jaymoskingdoms:block/starlight/cut_twilight_sandstone"
+  }
+}

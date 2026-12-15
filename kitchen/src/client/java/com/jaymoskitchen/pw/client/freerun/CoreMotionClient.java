@@ -110,6 +110,11 @@ public final class CoreMotionClient {
 		return false;
 	}
 
+	/** Whether the Legends Core's evades are played on {@code player} for a dash of theirs that's one ({@code EvadePose} leaves the body to them). */
+	public static boolean drawsDodge(Player player) {
+		return PAL && CoreMotionPal.drawsDodge(player);
+	}
+
 	public static boolean playing(Player player, String group) {
 		Minecraft minecraft = Minecraft.getInstance();
 		return PAL && !(player == minecraft.player && minecraft.options.getCameraType().isFirstPerson())
