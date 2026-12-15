@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:random_selector",
+  "default": {
+    "feature": "jaymoskingdoms:starlight/huge_glowing_mushroom",
+    "placement": []
+  },
+  "features": [
+    {
+      "chance": 0.6,
+      "feature": {
+        "feature": "jaymoskingdoms:starlight/huge_glowing_mushroom",
+        "placement": []
+      }
+    },
+    {
+      "chance": 0.4,
+      "feature": {
+        "feature": "jaymoskingdoms:starlight/huge_shining_mushroom",
+        "placement": []
+      }
+    }
+  ]
+}
