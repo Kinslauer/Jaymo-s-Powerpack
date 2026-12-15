@@ -120,6 +120,7 @@ public final class Colossi {
 		// (2026-12-15) the patrons' shades, the haunting that karma and favour bring
 		PatronShade.register();
 		Shades.register();
+		PocketRooms.register();
 		JaymosKingdoms.LOGGER.debug("colossus attachment: {}", HAUNT);
 		ServerTickEvents.END_SERVER_TICK.register(Colossi::tick);
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> send(handler.player.getUUID()));

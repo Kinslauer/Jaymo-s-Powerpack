@@ -186,7 +186,8 @@ public final class Shades {
 
 	/** {@code sp} is alive, playing, and out in the world. */
 	static boolean playing(ServerPlayer sp) {
-		return sp.isAlive() && !sp.isSpectator() && !sp.isCreative() && sp.level().dimension() != ProvingGrounds.GROUNDS;
+		return sp.isAlive() && !sp.isSpectator() && !sp.isCreative() && sp.level().dimension() != ProvingGrounds.GROUNDS
+			&& sp.level().dimension() != PocketRooms.POCKET;
 	}
 
 	// ---- each tick ----
@@ -235,6 +236,10 @@ public final class Shades {
 
 	/** A visit to {@code sp} at {@code stage}: the shade comes, and what the stage lets in. False if it found nowhere to stand. */
 	static boolean visit(ServerPlayer sp, int stage, long now) {
+		// at its worst, a visit can take you away for a few seconds instead
+		if (stage >= 5 && sp.getRandom().nextInt(3) == 0 && PocketRooms.take(sp)) {
+			return true;
+		}
 		ServerLevel level = sp.level();
 		Vec3 at = spot(level, sp, WATCH_MIN, WATCH_MAX, ANGLE_MIN, ANGLE_MAX);
 		if (at == null) {
