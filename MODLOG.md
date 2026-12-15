@@ -15529,3 +15529,12 @@ Andy's picks from the movement list (Dec 14). The bullet jump now needs 60 Agili
 - A dummy's blow never kills you; at the last it stops short.
 - Guard lines: a mob can be held to one line with no feints, for Kingdoms' training partners (GuardStances, AttackTells).
 - Built by the PR checks; not played.
+
+## 0.34.73 (2026-12-15): the Within: Reason's own string engine, and the Footings stance (#3445)
+
+- **Strings on Reason's own engine**: a click in combat mode is now the next blow of Reason's own string engine instead of Combo Clash's. It is still one looping string per weapon, four places, the Z Fighter's extra light blows and the launcher as before. The engine picks the move, times it from the move's speed (quick, medium, heavy, quicker or slower with the weapon's attack speed), lands it on who is in front within reach (the locked foe or the one aimed at first) and sets the recovery after a hit by the move it was. Heavies, feints, ripostes, dash and dodge cancels, flinches, Combo Clash's block and perfect block, the Killing Cleave, executions and our move sets' motions keep working: the engine keeps each blow in Combo Clash's state the way its own string did. If that state can't be reached, Combo Clash's own strings take over again.
+- **Move properties**: a ducking move lets high blows pass over in its active frames, a hopping move lets low blows pass under, and a sidestep move steps off the line as it starts.
+- **Footings stance** (picked by the player; the string editor sets it): four footings (left lead square, left lead turned, right lead square, right lead turned). Each footing has its own short list of moves (up to 4). In the stance each blow is the next move of the footing you stand in, the last one in the list is that footing's finisher, and the move's footing change (same, switch, turn, both) leaves you in the next footing. A short step changes footing without a blow. Turning the stance on, setting a footing's moves and the step are taken by the server only inside the Within.
+- **Hooks for abilities**: the engine says where a blow is (wind-up, active, recovery), whether a link may go, lets a move cancel a blow outside its active frames and keep the string's place, and tells listeners when each blow starts and lands. Nothing uses them yet.
+- Classes: `combat.strings.StringEngine` (new), `combat.strings.Footings` (new), `combat.StringPicks`, `compat.ComboClashCompat`, `mixin.comboclash.CombatManagerMixin`, `client.compat.ComboClashClient`.
+- Built by the PR checks; not played.
